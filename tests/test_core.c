@@ -7291,7 +7291,8 @@ bool soulunite_ready(void) { return true; }
 static bool forms_napalm;
 bool soulunite_has_bn5(int soul) { return (soul >= 7 && soul <= 12) || (forms_napalm && soul == 4); }
 bool soulpower_bn4(int k) { return k == 0; }   /* (ThunSoul's power attack placed) */
-bool save_slot_weekly(void) { return false; }   /* (save.c's: the normal slot, as these tests' runs are) */
+static bool test_weekly;
+bool save_slot_weekly(void) { return test_weekly; }   /* (save.c's: the normal slot, as these tests' runs are) */
 /* (loot_souls.c's lean, which these tests do not link: souls_lean's) */
 void loot_soul_souls(unsigned souls) { (void)souls; }
 void loot_soul_kinds(unsigned more) { (void)more; }
@@ -8400,6 +8401,103 @@ static void test_jobs(void) {
 	CHECK(!jobs_due(&j, 1) && !jobs_due(&j, 3) && jobs_due(&j, 4), "taken before layer 1: due before layer 4");
 	jobs_dev(&j, 7, 4, true, JOB_EXPLORE, JOB_DONE);
 	CHECK(j.act == jobs_act(1) && jobs_due(&j, 4) && j.state == JOB_DONE, "--dev at home: one from the act just played, done");
+}
+
+static void test_new_jobs(void) {
+	for (unsigned seed = 1; seed <= 300; ++seed) {
+		unsigned offered = 0;
+		for (int depth = 1; depth <= 13; depth += 3) {
+			Job hand[JOB_ASKERS];
+			jobs_offers(seed, depth, hand);
+			for (int i = 0; i < JOB_ASKERS; ++i) offered |= 1u << hand[i].kind;
+		}
+		CHECK(offered == (1u << JOB_KINDS) - 2, "seed %u visits all requests in five hands", seed);
+	}
+	Job j;
+	jobs_dev(&j, 1, 4, false, JOB_RANK, 0);
+	CHECK(!jobs_battle(&j, true, 0, 100, 8) && !j.got, "a rank 8 falls short");
+	CHECK(!jobs_battle(&j, true, 10, 100, 9) && jobs_battle(&j, true, 0, 100, 11), "rank 9 then S");
+	jobs_dev(&j, 1, 4, false, JOB_STREAK, 0);
+	jobs_battle(&j, true, 0, 500, 7);
+	CHECK(!jobs_battle(&j, true, 1, 500, 7) && !j.got, "taking damage interrupts the streak");
+	CHECK(!jobs_battle(&j, true, 0, 500, 7) && jobs_battle(&j, true, 0, 500, 7), "two clean wins together");
+	jobs_dev(&j, 1, 4, false, JOB_FLASH, 0);
+	CHECK(!jobs_battle(&j, true, 1, 300, 11) && !jobs_battle(&j, true, 0, 301, 11), "speed and HP both matter");
+	CHECK(jobs_battle(&j, true, 0, 300, 9), "five seconds exactly");
+	jobs_dev(&j, 1, 4, false, JOB_DRY, 0);
+	jobs_recovery(&j);
+	CHECK(j.state == JOB_FAILED && !jobs_guardian(&j, 100, 100, 900), "a Recovery chip ends the job");
+	jobs_dev(&j, 1, 4, false, JOB_DRY, 0);
+	CHECK(jobs_guardian(&j, 10, 100, 900) && j.state == JOB_DONE, "no Recovery used");
+	for (int t = 0; t <= 1801; t += t ? 1 : 1800) {
+		jobs_dev(&j, 1, 4, false, JOB_RACE, 0);
+		CHECK(jobs_guardian(&j, 10, 100, t) && (j.state == JOB_DONE) == (t == 1800), "guardian timer %d", t);
+	}
+	for (int hp = 50; hp <= 51; ++hp) {
+		jobs_dev(&j, 1, 4, false, JOB_RESERVE, 0);
+		CHECK(jobs_guardian(&j, hp, 100, 90) && (j.state == JOB_DONE) == (hp > 50), "strictly over half HP");
+	}
+	jobs_dev(&j, 1, 4, false, JOB_FIELD, 0);
+	jobs_battle(&j, true, 0, 900, 0);
+	CHECK(!jobs_layer_left(&j, 3, 1) && !jobs_layer_left(&j, 3, 2), "clean win and two finds must share a layer");
+	jobs_battle(&j, true, 0, 900, 0);
+	CHECK(jobs_layer_left(&j, 3, 2), "both conditions together");
+	jobs_dev(&j, 1, 4, false, JOB_PICK, 0);
+	CHECK(!jobs_layer_left(&j, 3, 2) && !j.got && !jobs_layer_left(&j, 3, 1) && jobs_layer_left(&j, 3, 1), "one apiece");
+	jobs_dev(&j, 1, 4, false, JOB_PAIR, 0);
+	CHECK(!jobs_layer_left(&j, 3, 1) && !j.got && !jobs_layer_left(&j, 3, 3) && jobs_layer_left(&j, 3, 2), "two or more apiece");
+	jobs_dev(&j, 1, 7, false, JOB_SURVEY, 0);
+	CHECK(!jobs_layer_left(&j, 4, 4) && jobs_layer_left(&j, 4, 3) && j.got == 5, "survey adds finds up to its target");
+}
+
+static void test_achievements(void) {
+	Profile keep = profile;
+	Profile old = { .best_depth = 15, .short_wins = 1, .spins = 63 };
+	memset(&profile, 0, sizeof profile);
+	memcpy(&profile, &old, 3568);
+	achievements_refresh(true);
+	CHECK(achievement_row(0, 2).earned && !achievement_row(0, 3).earned && achievement_row(4, 2).earned, "old records credited");
+	CHECK(!achievement_won_with(FOLDER_STANDARD) && !achievement_notice(), "don't guess a starting folder or flood the map");
+	memset(&profile, 0, sizeof profile);
+	achievement_pin(1, 0);
+	CHECK(achievement_target() && achievement_row(1, 0).pinned, "pin a goal");
+	profile.personal = 1;
+	achievement_battle(1, 301, 11, 4);
+	CHECK(!achievement_target() && achievement_count(true) == 1, "an S on another slot clears the pin");
+	achievement_read(1, 0);
+	achievement_battle(1, 301, 11, 4);
+	CHECK(!achievement_count(true) && achievement_count(false) == 1, "replay doesn't grant or announce twice");
+	achievement_battle(0, 300, 10, 3);
+	CHECK(achievement_count(true) == 2, "one victory may meet several goals");
+	achievement_guardian(100, 100, 900);
+	CHECK(achievement_row(1, 6).earned && !achievement_row(1, 5).earned, "full HP and fifteen seconds together");
+	achievement_guardian(10, 100, 0);
+	CHECK(achievement_row(1, 5).earned, "ten percent is enough");
+	achievement_paid(JOB_BRING);
+	achievement_paid(JOB_BRING);
+	achievements_refresh(false);
+	CHECK(achievement_row(3, 7).value == 1 && achievement_row(3, 1).earned, "distinct jobs, not number of payments");
+	for (int k = 1; k < JOB_KINDS; ++k) achievement_paid(k);
+	achievements_refresh(false);
+	for (int i = 0; i < achievement_rows(3); ++i) CHECK(achievement_row(3, i).earned, "request stamp %d", i);
+	achievement_win(FOLDER_STANDARD);
+	achievement_win(FOLDER_STANDARD);
+	achievement_win(FOLDER_BLADE);
+	achievement_win(FOLDER_EMBER);
+	achievement_win(FOLDER_TIDE);
+	CHECK(achievement_row(6, 5).value == 4, "four different folders");
+	achievement_win(FOLDER_BREAKER);
+	achievements_refresh(false);
+	CHECK(achievement_won_with(FOLDER_BREAKER) && achievement_row(6, 5).earned, "five folders, including late starts");
+	test_weekly = true;
+	achievement_earn(AC_CUP);
+	test_weekly = false;
+	profile.seeded_on = 1;
+	profile.seeded_run = run.seed;
+	achievement_earn(AC_CUP);
+	CHECK(!achievement_row(2, 7).earned, "weekly and typed runs do not claim a personal win");
+	profile = keep;
+	achievements_refresh(true);
 }
 
 /* ---- the anonymous statistics (issue #104): the answer, the events'
@@ -10067,6 +10165,13 @@ static void test_relay(void) {
 }
 
 int main(int argc, char **argv) {
+	if (argc == 2 && !strcmp(argv[1], "--requests")) {
+		test_jobs();
+		test_new_jobs();
+		test_achievements();
+		printf("%d failed\n", failures);
+		return failures != 0;
+	}
 	if (argc == 2 && !strcmp(argv[1], "--layer-make-hash")) {   /* (tools/layer_make.py: the record dev's workflow writes) */
 		printf("%d 0x%08x\n", LAYER_MAKE, layer_make_hash());
 		return 0;
@@ -10097,6 +10202,8 @@ int main(int argc, char **argv) {
 	test_liberation_floor();
 	test_liberation_heal();
 	test_jobs();
+	test_new_jobs();
+	test_achievements();
 	test_economy();
 	test_home_words();
 	test_lz77();

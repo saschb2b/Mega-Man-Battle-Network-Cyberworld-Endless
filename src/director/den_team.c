@@ -89,10 +89,8 @@ void den_team_draw(int x, int y) {
 	int form = partner_form_now(den.ai), pal = virus_palette(den.ai, form);
 	char name[32], line[128];
 	enemy_name(partner_id(den.ai, PET_V1), name, sizeof name);
-	look_screen(x, y, CORE_W, CORE_H, "VIRUS PET CHIP");
-	snprintf(line, sizeof line, "MEGA   %dMB", partner_mb(form));
-	fill_rect(x + 226 - look_caps_width(line), y + 3, look_caps_width(line) + 8, 9, LOOK_BAND);
-	look_caps(x + 230 - look_caps_width(line), y + 5, line, LOOK_GOLD, LOOK_BAND);
+	snprintf(line, sizeof line, "VIRUS PET CHIP  MEGA %dMB", partner_mb(form));
+	look_screen(x, y, CORE_W, CORE_H, line);
 	SDL_Rect r = look_window(x + 7, y + 17, 146, 88, 14, false);
 	snprintf(line, sizeof line, "%s  %s", name, partner_rank(form));
 	look_text(x + 80, y + 20, line, LOOK_PAGE, LOOK_EDGE_LO, TEXT_CENTER);

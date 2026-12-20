@@ -121,7 +121,6 @@ void jobs_offers(uint32_t seed, int depth, Job out[JOB_ASKERS]) {
 	 * was: loot.h, loot_older_share) */
 	int older = loot_older_share;
 	loot_older_share = 0;
-	rng_seed(seed ^ 0x4A4F4253u ^ (uint32_t)depth * 0x9E3779B9u);
 	int a = jobs_act(depth);
 	memset(out, 0, sizeof *out * JOB_ASKERS);
 	for (int k = 0; k < JOB_ASKERS; ++k) {
@@ -129,8 +128,10 @@ void jobs_offers(uint32_t seed, int depth, Job out[JOB_ASKERS]) {
 		j->asker = (uint8_t)k;
 		j->kind = post(seed, a, k);
 		/* Separate the price roll from the deal. */
-		rng_seed(seed ^ 0x4A4F4253u ^ (uint32_t)depth * 0x9E3779B9u);
-		(void)rng_range(0, 1);   /* keep the original first trade */
+		if (j->kind == JOB_BRING) {
+			rng_seed(seed ^ 0x4A4F4253u ^ (uint32_t)depth * 0x9E3779B9u);
+			(void)rng_range(0, 1);   /* keep the original first trade */
+		}
 		j->act = (uint8_t)a;
 		j->depth = (uint16_t)depth;
 		terms(j, a > 255 ? 255 : a, depth);

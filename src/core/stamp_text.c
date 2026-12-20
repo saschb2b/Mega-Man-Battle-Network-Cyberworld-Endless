@@ -1,0 +1,63 @@
+/* A stamped card has a back. A on the picture recalls the moment in
+ * MegaMan's words, A again brings back the exact condition. */
+#include "stamp_text.h"
+
+#include "achievement_view.h"
+
+const char *stamp_memory(int id) {
+	static const char *const memories[AC_COUNT] = {
+		[AC_GUARD] = "The gate lit up!|We made it,Lan!",
+		[AC_SHORT] = "That last jack-out...|Home sure felt good.",
+		[AC_DEEP] = "Layer 13!|Still with me,Lan?",
+		[AC_CYCLE] = "Another Net down here!?|Let's see how deep!",
+		[AC_SECRET] = "So that's what was|behind that door...",
+		[AC_THREE] = "Past threat 2!|How high does it go?",
+		[AC_SIX] = "Those viruses were|fast! So were you!",
+		[AC_TEN] = "Threat 10! We did it!|Tell Dad,Lan!",
+		[AC_S] = "An S! Did you see|our Busting LV,Lan?",
+		[AC_FLASH] = "I blinked and we were|back in the Net!",
+		[AC_THIN] = "They ran out of room|to dodge!",
+		[AC_QUICK] = "That guardian barely|had time to move!",
+		[AC_FULL] = "Look at my HP,Lan!|All the way up!",
+		[AC_THREAD] = "One more hit and...|Whew!",
+		[AC_SPRINT] = "Full HP,and look at|that DeleteTime!",
+		[AC_DRY] = "We saved the Recovery|chips,Lan!",
+		[AC_ORDER] = "Our order's in!|Thanks,AsterLand!",
+		[AC_DUEL] = "Think Chaud wants|another round?",
+		[AC_PROTO] = "ProtoMan sure is fast|with that sword!",
+		[AC_UNDER] = "That warp gave me|the creeps...",
+		[AC_GLITCH] = "Lan? La...n!?|Oh! There you are!",
+		[AC_POT] = "Good call,Lan!|We kept the pot!",
+		[AC_LAB] = "How did our folder|feel in there?",
+		[AC_CUP] = "Hear that,Lan?|They're cheering!",
+		[AC_PAID] = "Our first payday!|What's on the board?",
+		[AC_TRADE] = "Hope that chip wins|his NetBattle!",
+		[AC_VOW] = "We kept our word!|No patch-ups!",
+		[AC_TOWN] = "Word gets around fast|in Central Town!",
+		[AC_BOARD] = "Think he'll call you|kid next time,Lan?",
+		[AC_CLUB] = "The club's got to|let us join now!",
+		[AC_LAB_JOBS] = "Think Dad's seen|our readings yet?",
+		[AC_DOZEN] = "Twelve kinds of jobs!|When did we sleep?",
+		[AC_SHELF] = "Fifty chips already!|Which is your favorite?",
+		[AC_LIBRARY] = "Look how far we have|to scroll now!",
+		[AC_SPINS] = "All six colors!|Let's try the NaviCust!",
+		[AC_PROGRAMS] = "How do we fit all|those programs in?",
+		[AC_CODES] = "Hey,that one fits now!|Nice work,Lan!",
+		[AC_SONGS] = "Which one should we|play back home?",
+		[AC_ARCHIVE] = "Twenty on file!|Thanks,Dad!",
+		[AC_COLORS] = "Which color suits me|best,Lan?",
+		[AC_STANDARD] = "Our first folder can|still go all the way!",
+		[AC_BLADE] = "Nice and close!|Just right for a Sword!",
+		[AC_STORM] = "Thunder sure got|their attention!",
+		[AC_ZCANON] = "The Cannons lined up|just right,Lan!",
+		[AC_BUSTING] = "You kept those chips|coming,Lan!",
+		[AC_LEAN] = "That hand was quick|to pick!",
+		[AC_STEADY] = "We had an answer for|every fight!",
+		[AC_NAVI] = "Good thing we had|our friends along!",
+		[AC_EMBER] = "Hey,Lan! Is it hot|in the PET too?",
+		[AC_TIDE] = "That folder made|quite a splash!",
+		[AC_BREAKER] = "Watch your step!|We cracked a few!",
+		[AC_VARIETY] = "Five starts,all wins!|Pick another one,Lan!",
+	};
+	return memories[id];
+}

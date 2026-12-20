@@ -465,6 +465,7 @@ static void note_draw(int x0, int y0) {
 	int nshut = 0;
 	const char *note = row_note(buf, sizeof buf, shut, &nshut);
 	SDL_Rect r = look_info(x0 + WIN_X, y0 + NOTE_Y, WIN_W, NOTE_H, setup_word(SW_INFORMATION));
+	control_tag(x0 + WIN_X + WIN_W - 3, y0 + NOTE_Y + 1, BTN_START, setup_word(SW_START_HINT));
 	fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 1, LOOK_PAGE);
 	int x = r.x + 6, w = r.w - 12, end = r.y + 1 + NOTE_LINES * LOOK_LINE;
 	if (S.tab == TAB_RUN && row_at() == ROW_PARTNER && S.c.partner) {
@@ -586,10 +587,13 @@ static void run_row_draw(int x0, int y, int row) {
 	bool turns[RUN_ROWS] = { meta_endless_open(), true, forms > 1, soul_form() ? souls > 0 : crosses_open() > 0, true, meta_threat_open() > 0, true };
 	if (row == ROW_FOLDER) setup_folder_count(count, sizeof count, meta_folders_open(), meta_folders());
 	/* (NEW, a folder opened, gives way to a locked one's tag while the row shows one) */
-	bool fresh = row_new(row) && (row != ROW_FOLDER || meta_folder_open(S.look));
+	bool won = row == ROW_FOLDER && achievement_won_with(S.look);
+	bool fresh = !won && row_new(row) && (row != ROW_FOLDER || meta_folder_open(S.look));
 	label_draw(x0, y, setup_word(run_row_word(row)), fresh, row == ROW_FOLDER ? count : NULL);
 	if (row == ROW_PARTNER && S.c.partner) { partner_value(x0, y); return; }
 	if (row == ROW_SEED && S.edit) { seed_edit_draw(x0, y); return; }
+	if (won)
+		look_tag(x0 + VALUE_R - look_text_width(values[row]) - 36, y + 1, 25, 9, "WON", LOOK_GREEN_LO);
 	value_draw(x0, y, values[row], turns[row], row == ROW_FOLDER && !meta_folder_open(S.look) ? setup_word(SW_LOCKED) : NULL);
 }
 
@@ -651,8 +655,6 @@ void title_setup_describe(FILE *f) {
 
 void title_setup_draw(int x0, int y0) {
 	pet_panel_draw(x0, y0, setup_word(SW_TITLE));
-	const char *jack = setup_word(SW_START_HINT);
-	control_hint(x0 + 230 - control_hint_width(BTN_START, jack), y0 + 1, BTN_START, jack);
 	tabs_draw(x0, y0);
 	SDL_Rect win = { x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H };
 	look_window(win.x, win.y, win.w, win.h, 0, true);

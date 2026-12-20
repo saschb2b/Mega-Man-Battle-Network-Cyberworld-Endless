@@ -174,7 +174,7 @@ uint32_t square_pet_keys(uint32_t keys) {
 }
 
 void square_pet_draw(void) {
-	/* (the menu's one key a player would not guess, named at its band's end) */
+	/* (the menu's one key a player would not guess, beside the status strip) */
 	if (S.open && on_menu() && !netpass_screen_shown()) netpass_screen_key_hint();
 	if (S.note && !S.open) cinema_note_box(P.core_x, P.core_y, "Run saved at the gate", S.note, SAVED_NOTE);
 	netpass_screen_draw();

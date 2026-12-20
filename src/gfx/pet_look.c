@@ -85,12 +85,17 @@ static void foot(int x, int y, int w) {
 	span(x, x + w - 1, y + 4, LOOK_METAL_LO);
 }
 
-void look_band(int x, int y, int w, const char *title) {
+void look_band_space(int x, int y, int w, const char *title, int end) {
 	fill_rect(x + 7, y, w - 14, LOOK_BAND_H, LOOK_BAND);
 	band_ends(x, y, w);
 	look_title(x + 16, y + 4, title, LOOK_PAGE);
 	int sx = x + w - 97, after = x + 16 + look_title_width(title) + 12;
-	look_stripes(sx > after ? sx : after, y, x + w - 8, LOOK_BAND_H);
+	if (after < x + end + 10) after = x + end + 10;
+	if (after < x + w - 8) look_stripes(sx > after ? sx : after, y, x + w - 8, LOOK_BAND_H);
+}
+
+void look_band(int x, int y, int w, const char *title) {
+	look_band_space(x, y, w, title, 0);
 }
 
 SDL_Rect look_screen(int x, int y, int w, int h, const char *title) {
@@ -107,12 +112,6 @@ SDL_Rect look_screen(int x, int y, int w, int h, const char *title) {
 
 void look_band_note(int x, int y, int w, const char *s, SDL_Color c) {
 	look_caps(x + w - 10 - look_caps_width(s), y + 12, s, c, LOOK_GREEN_LO);
-}
-
-SDL_Rect look_band_hint(int x, int y, int w, const char *key, const char *what) {
-	int ww = look_hint_width(key, what), hx = x + w - 10 - ww;
-	look_hint(hx, y + 12, key, what);
-	return (SDL_Rect){ hx - 2, y + 9, ww + 4, 11 };
 }
 
 int look_hint_width(const char *key, const char *what) { return look_caps_width(key) + 6 + look_caps_width(what) + 1; }

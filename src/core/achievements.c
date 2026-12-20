@@ -16,9 +16,11 @@ static const int starts[] = {
 	FOLDER_STEADY, FOLDER_NAVI, FOLDER_EMBER, FOLDER_TIDE, FOLDER_BREAKER
 };
 
+_Static_assert(sizeof starts / sizeof starts[0] == AC_VARIETY - AC_STANDARD, "every starting folder has a stamp");
+
 static const struct { const char *name; int first, count; } pages[] = {
 	{ "The Net", AC_GUARD, 8 }, { "Battle", AC_S, 8 }, { "Side trips", AC_ORDER, 8 },
-	{ "Requests", AC_PAID, 8 }, { "Collection", AC_SHELF, 8 }, { "Starting folders", AC_STANDARD, 12 }
+	{ "Requests", AC_PAID, 8 }, { "Collection", AC_SHELF, 8 }, { "Folders I", AC_STANDARD, 6 }, { "Folders II", AC_STEADY, 6 }
 };
 
 static const struct { const char *name, *goal; int target; } goals[AC_COUNT] = {
@@ -31,13 +33,13 @@ static const struct { const char *name, *goal; int target; } goals[AC_COUNT] = {
 	[AC_SIX] = { "High voltage", "Clear the short Net at threat 6 or higher.", 6 },
 	[AC_TEN] = { "Double trouble", "Clear the short Net at threat 10.", 10 },
 	[AC_S] = { "Top marks", "Earn an S in a field battle.", 1 },
-	[AC_FLASH] = { "Blink", "Win a field battle in 5s or less with no net HP loss.", 1 },
-	[AC_THIN] = { "Nowhere to go", "Win a field battle with at most 3 enemy panels left.", 1 },
+	[AC_FLASH] = { "Blink", "Win in 5s or less with no HP lost in the field.", 1 },
+	[AC_THIN] = { "Nowhere to go", "Win with 3 enemy panels or fewer in the field.", 1 },
 	[AC_QUICK] = { "Photo finish", "Beat a guardian in 30 seconds or less.", 1 },
 	[AC_FULL] = { "Good as new", "Finish a guardian battle at full HP.", 1 },
 	[AC_THREAD] = { "Hanging on", "Beat a guardian with at most 10% HP left.", 1 },
-	[AC_SPRINT] = { "Perfect tempo", "Beat a guardian in 15s or less and finish at full HP.", 1 },
-	[AC_DRY] = { "Travel light", "Beat a guardian without using a Recovery chip in that act.", 1 },
+	[AC_SPRINT] = { "Perfect tempo", "Beat a guardian at full HP in 15s or less.", 1 },
+	[AC_DRY] = { "Travel light", "No Recovery chips till the guardian falls.", 1 },
 	[AC_ORDER] = { "Special order", "Order a chip at AsterLand.", 1 },
 	[AC_DUEL] = { "Quick draw", "Win a duel against ProtoMan.", 1 },
 	[AC_PROTO] = { "Clearance", "Win a NetBattle against ProtoMan.", 1 },
@@ -48,7 +50,7 @@ static const struct { const char *name, *goal; int target; } goals[AC_COUNT] = {
 	[AC_CUP] = { "On the podium", "Win a tournament.", 1 },
 	[AC_PAID] = { "First paycheck", "Collect a request reward at home.", 1 },
 	[AC_TRADE] = { "From the Pack", "Trade a requested chip to the NetBattler.", 1 },
-	[AC_VOW] = { "My word", "Collect the reward for keeping the no-patch vow.", 1 },
+	[AC_VOW] = { "My word", "Get paid for the no-patch vow.", 1 },
 	[AC_TOWN] = { "Around town", "Finish a job for each of the three clients.", 3 },
 	[AC_BOARD] = { "Bet on it", "Get paid for 3 different NetBattler jobs.", 3 },
 	[AC_CLUB] = { "Club captain", "Get paid for 3 different club challenges.", 3 },
@@ -58,7 +60,7 @@ static const struct { const char *name, *goal; int target; } goals[AC_COUNT] = {
 	[AC_LIBRARY] = { "Librarian", "Record 180 different chips in the Library.", 180 },
 	[AC_SPINS] = { "Full rotation", "Find all six Spin colors across your runs.", 6 },
 	[AC_PROGRAMS] = { "Toolbox", "Find 16 different NaviCust programs.", 16 },
-	[AC_CODES] = { "Small wonders", "Enter 5 different program compression codes.", 5 },
+	[AC_CODES] = { "Small wonders", "Enter 5 different compression codes.", 5 },
 	[AC_SONGS] = { "On the air", "Collect 6 recordings for the jukebox.", 6 },
 	[AC_ARCHIVE] = { "Second copies", "Archive 20 different chips at the lab.", 20 },
 	[AC_COLORS] = { "Color wheel", "Collect 5 palettes beyond Classic.", 5 },
@@ -73,7 +75,7 @@ static const struct { const char *name, *goal; int target; } goals[AC_COUNT] = {
 	[AC_EMBER] = { "Brush fire", "Clear the short Net starting with Ember.", 1 },
 	[AC_TIDE] = { "High water", "Clear the short Net starting with Tide.", 1 },
 	[AC_BREAKER] = { "Fault line", "Clear the short Net starting with Breaker.", 1 },
-	[AC_VARIETY] = { "Change of plan", "Clear the short Net with 5 different starting folders.", 5 },
+	[AC_VARIETY] = { "Change of plan", "Win the short Net with 5 different folders.", 5 },
 };
 
 static int pending = -1;
@@ -87,6 +89,7 @@ static bool eligible(void) { return achievements_available() && !profile_run_see
 static bool award(int id) {
 	if (earned(id)) return false;
 	BOOK.earned[id / 32] |= bit(id);
+	if (BOOK.pinned == (unsigned)id + 1) BOOK.pinned = 0;
 	if (pending < 0) pending = id;
 	return true;
 }
@@ -99,6 +102,12 @@ const char *achievement_notice(void) {
 	int id = pending;
 	pending = -1;
 	return id >= 0 && eligible() && fresh(id) ? goals[id].name : NULL;
+}
+
+bool achievement_won_with(int folder) {
+	for (int i = 0; i < AC_VARIETY - AC_STANDARD; ++i)
+		if (starts[i] == folder) return earned(AC_STANDARD + i);
+	return false;
 }
 
 void achievement_win(int folder) {
@@ -117,20 +126,24 @@ void achievement_paid(int kind) {
 }
 
 void achievement_battle(int lost, int frames, int rank, int ground) {
-	if (rank == 11) achievement_earn(AC_S);
-	if (lost <= 0 && frames > 0 && frames <= JOB_FLASH_FRAMES) achievement_earn(AC_FLASH);
-	if (ground >= 0 && ground <= 3) achievement_earn(AC_THIN);
+	if (!eligible()) return;
+	bool changed = false;
+	if (rank == 11) changed |= award(AC_S);
+	if (lost <= 0 && frames > 0 && frames <= JOB_FLASH_FRAMES) changed |= award(AC_FLASH);
+	if (ground >= 0 && ground <= 3) changed |= award(AC_THIN);
+	if (changed) profile_save();
 }
 
 void achievement_guardian(int hp, int max_hp, int frames) {
-	achievement_earn(AC_GUARD);
-	if (frames > 0 && frames <= JOB_RACE_FRAMES) achievement_earn(AC_QUICK);
-	if (hp <= 0 || max_hp <= 0) return;
-	if (hp >= max_hp) {
-		achievement_earn(AC_FULL);
-		if (frames > 0 && frames <= 900) achievement_earn(AC_SPRINT);
+	if (!eligible()) return;
+	bool changed = award(AC_GUARD);
+	if (frames > 0 && frames <= JOB_RACE_FRAMES) changed |= award(AC_QUICK);
+	if (max_hp > 0 && hp >= max_hp) {
+		changed |= award(AC_FULL);
+		if (frames > 0 && frames <= 900) changed |= award(AC_SPRINT);
 	}
-	if (hp * 10 <= max_hp) achievement_earn(AC_THREAD);
+	if (hp > 0 && hp * 10 <= max_hp) changed |= award(AC_THREAD);
+	if (changed) profile_save();
 }
 
 static int bits(unsigned v) {
@@ -226,7 +239,7 @@ int achievement_count(bool unread) {
 
 AchievementRow achievement_row(int page, int row) {
 	int id = pages[page].first + row;
-	return (AchievementRow){ goals[id].name, goals[id].goal, value(id), goals[id].target, earned(id), fresh(id) };
+	return (AchievementRow){ goals[id].name, goals[id].goal, value(id), goals[id].target, earned(id), fresh(id), BOOK.pinned == (unsigned)id + 1, id };
 }
 
 void achievement_read(int page, int row) {
@@ -234,4 +247,15 @@ void achievement_read(int page, int row) {
 	if (!fresh(id)) return;
 	BOOK.seen[id / 32] |= bit(id);
 	profile_save();
+}
+
+void achievement_pin(int page, int row) {
+	int id = pages[page].first + row;
+	if (earned(id) || !achievements_available()) return;
+	BOOK.pinned = BOOK.pinned == (unsigned)id + 1 ? 0 : (unsigned)id + 1;
+	profile_save();
+}
+
+const char *achievement_target(void) {
+	return BOOK.pinned && BOOK.pinned <= AC_COUNT && eligible() ? goals[BOOK.pinned - 1].goal : NULL;
 }

@@ -45,8 +45,20 @@ RESUME = [
 
 CONTINUE = [('expect', 'cursor=continue'), *RESUME]
 
+ALBUM = [MENU, ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=stamps')]
+
 MANY = {
-    # no saved run: PRESS START, then NEW GAME and OPTIONS, round; no CONTINUE
+    'stamps-pin': dict(START=FRESH, STEPS=[
+        *ALBUM, ('expect', 'award=Open the gate'), ('expect', 'clippedgoals=0'),
+        ('do', 'press R; wait 6; press DOWN; wait 6; press RIGHT; wait 6; press A; wait 10'),
+        ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
+        ('do', 'press B; wait 10'), ('expect', 'cursor=stamps'),
+        ('restart', FRESH), *ALBUM, ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
+        ('do', 'press A; wait 6'), ('expect', 'pinned=no'),
+        ('do', 'press L; wait 6; press L; wait 6; press LEFT; wait 6'),
+        ('expect', 'award=Brush fire'),
+    ]),
+    # no saved run: PRESS START, then NEW GAME, STAMPS and OPTIONS, round; no CONTINUE
     'rows-without-a-save': dict(START=FRESH, STEPS=[
         ('do', 'wait 30'),
         ('expect', 'title=start'),
@@ -55,6 +67,8 @@ MANY = {
         ('expect', 'title=opening'),              # the prompt is lifting into NEW GAME
         ('until', 'title=menu', 120),
         ('expect', 'cursor=new'),
+        ('do', 'press DOWN; wait 6'),
+        ('expect', 'cursor=stamps'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'cursor=options'),
         ('do', 'press DOWN; wait 6'),
@@ -79,7 +93,7 @@ MANY = {
         ('expect', 'title=menu'),
         ('expect', 'cursor=new'),
         ('do', 'press PAD.dpdown'),
-        ('expect', 'cursor=options'),
+        ('expect', 'cursor=stamps'),
     ]),
     # A starts as START does
     'a-is-start': dict(START=FRESH, STEPS=[
@@ -107,6 +121,8 @@ MANY = {
         MENU,
         ('expect', 'cursor=continue'), *RUNS, ('expect', 'slot=1'),
         ('do', 'press B; wait 6'), ('expect', 'cursor=runs'),
+        ('do', 'press DOWN; wait 6'),
+        ('expect', 'cursor=stamps'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'cursor=options'),
         ('do', 'press DOWN; wait 6'),

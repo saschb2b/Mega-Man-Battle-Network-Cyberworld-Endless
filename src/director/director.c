@@ -10,7 +10,6 @@
  * director_state.h); its parts are director_*.c, what they say *_words.c. */
 #include "director.h"
 
-
 #include <stdio.h>
 
 #include "battle_floor.h"
@@ -408,6 +407,13 @@ static bool gameover_update(void) {
 	return false;
 }
 
+static void guardian_result(bool won, int hp) {
+	if (won) home_jobs_guardian(hp, emu_read16(BN6_NAVI_MAX_HP));
+	boss_battle_over(won);
+	if (won) folder_milestone_guardian();
+	D.pet_refreshed = false;   /* Dad's mails made again */
+}
+
 void director_party_over(bool won, int hp) {
 	if (!boss_fighting()) return;
 	uint8_t b[2] = { (uint8_t)hp, (uint8_t)(hp >> 8) };
@@ -420,10 +426,7 @@ void director_party_over(bool won, int hp) {
 		end_run();
 		return;
 	}
-	if (won) home_jobs_guardian(hp, emu_read16(BN6_NAVI_MAX_HP));
-	boss_battle_over(won);
-	if (won) folder_milestone_guardian();
-	D.pet_refreshed = false;
+	guardian_result(won, hp);
 }
 
 /* The short net's last guardian fallen and its exit open: the run's end
@@ -584,10 +587,7 @@ static void after_forced(void) {
 	/* back from the guardian's battle */
 	if (boss_fighting() && !emu_battle_forcing()) {
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
-		if (won) home_jobs_guardian(emu_read16(BN6_NAVI_HP), emu_read16(BN6_NAVI_MAX_HP));
-		boss_battle_over(won);
-		if (won) folder_milestone_guardian();
-		D.pet_refreshed = false;   /* (Dad's mails made again: the Records, the report) */
+		guardian_result(won, emu_read16(BN6_NAVI_HP));
 	}
 	if (D.challenge && !emu_battle_forcing()) {
 		/* back from the challenge (the game gave its reward, the signal
@@ -729,6 +729,16 @@ static bool astray_update(void) {
 	return false;
 }
 
+static void stamp_notice(void) {
+	if (!on_map() || D.warping || D.in_battle || D.area_card || cinema_busy() ||
+		cinema_note_height() || talk_busy() || emu_read8(BN6_CHATBOX)) return;
+	const char *award = achievement_notice();
+	if (!award) return;
+	char note[48];
+	snprintf(note, sizeof note, "Stamp: %s", award);
+	cinema_note(note, 150);
+}
+
 void director_update(void) {
 	emu_debug_depth(run.depth);   /* (CYBERWORLD_EMU_DEBUG's line: debug.h) */
 	/* (a test battle's frames are its own: nothing of the director's runs
@@ -748,14 +758,7 @@ void director_update(void) {
 	held_watch();
 	if (!D.active) return;
 	netmap_colours();
-	if (on_map() && !D.warping && !D.in_battle && !cinema_busy() && !cinema_note_height() && !talk_busy() && !emu_read8(BN6_CHATBOX)) {
-		const char *award = achievement_notice();
-		if (award) {
-			char note[48];
-			snprintf(note, sizeof note, "Earned: %s", award);
-			cinema_note(note, 150);
-		}
-	}
+	stamp_notice();
 	home_den_frame();
 	if (D.town) { home_update(); return; }
 	++D.frame;

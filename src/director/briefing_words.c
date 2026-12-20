@@ -363,6 +363,8 @@ const char *status_words(void) {
 	/* (a vow held: no patch for us, the dealer's MiniEnrg instead) */
 	if (vow) ADD("@M No patch-ups,Lan. We made a vow!|");
 	if (hurt && (h.heal || h.shop)) k = heal_note(buf, k, (int)sizeof buf, h.heal);
+	const char *target = achievement_target();
+	if (target) ADD("@M Stamp goal: %s|", target);
 	if (run.job.kind && !run.home_depth && !jobs_due(&run.job, run.depth) && !vow) {
 		const Job *j = &run.job;
 		ADD("@M %s|", j->state == JOB_DONE ? "Job done! Let's collect back home!" :

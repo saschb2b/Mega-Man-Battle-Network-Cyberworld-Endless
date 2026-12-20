@@ -264,7 +264,7 @@ shows its impact. Built so ([The PET's screens](ui.md), Ours):
   a moving sky.
   On the 3DS, whose heap holds no second core, the paused game shows
   there.
-- START:DEFAULT on the band puts the page's lines back after BN6's Yes or
+- START:DEFAULT beside the page information puts the page's lines back after BN6's Yes or
   No, Fullscreen, Controls and Statistics kept as set, as Lyra's reset
   leaves what it marks.
 - The note and the scene in one information box, KeyItem's: the scene

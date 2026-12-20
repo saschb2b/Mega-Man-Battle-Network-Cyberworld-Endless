@@ -3,6 +3,10 @@
 #ifndef CW_DIRECTOR_COURIER_H
 #define CW_DIRECTOR_COURIER_H
 
+/* His script setting its heard flag, even on a repeat visit. */
+void home_courier_heard(void);
+void home_requests_open(unsigned posted);
+
 /* As home's places are installed, the askers' flags set: what the town
  * holds for this visit, from the run's state (the same at a CONTINUE).
  * Then each frame at home: whether any of it still waits, his flag and

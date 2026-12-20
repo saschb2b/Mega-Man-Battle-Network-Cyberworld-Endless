@@ -1,5 +1,6 @@
 # The meta layer
 
+* [The Stamp Book](achievements.md) - The 52 achievements shared across personal runs, their seven illustrated pages, how to pin a goal, which records carry over and the game comparisons behind the requests and stamps.
 * [The meta layer](overview.md) - The meta layer, what a run leaves for the next so the tenth starts differently: its design and decisions, the helpers, Spins, compression codes, rumors, DarkChips, Souls, BeastOut, what MegaMan knows and the title's marks.
 * [The arena's door](arena-door.md) - The arena-door save: the run saves the frame MegaMan steps into a guardian's arena, so a quit or crash mid-fight resumes from the door with the HP and chips he walked in with.
 * [The title's marks](title-marks.md) - The title's marks: BN6's own title sprites at their places, standing for a profile's milestones (a short net won, the endless Nest, the Secret Area, the top threat rung, Library comps); trophies, never keys.

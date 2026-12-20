@@ -17,6 +17,8 @@
 #include "letters.h"
 #include "options.h"
 #include "rom.h"
+#include "stamps.h"
+#include "text.h"
 
 #define TILE 32
 #define LW (BN6_PET_LABEL_W * 8)   /* a label's pixels across */
@@ -26,6 +28,7 @@
 #define FORMS_TILES (2 * COLS)     /* Forms' word's tiles, its top row then its bottom: ours, never loaded */
 #define FORMS_FIRST (BN6_PET_LABEL_FIRST + BN6_PET_LABEL_COUNT + ADDED)   /* the numbers Forms' map gives them, past the copy's (pet_options_forms_tile) */
 #define LOOKS_FIRST (FORMS_FIRST + FORMS_TILES)   /* ... and Colours', after them */
+#define STAMPS_FIRST (LOOKS_FIRST + FORMS_TILES)
 #define FORMS_INK BN6_PET_LABEL_INK_NEXT   /* its letters' colour: the one after the eight rows' (the menu sets it, pet_menu_frame.c) */
 #define SAVE 7                     /* the label Forms' is made on: Save's, its last row's */
 #define VRAM_LABELS 0x0600D340u    /* where the load list puts them: BN6_PET_LABEL_FIRST in BG character block 2 */
@@ -56,6 +59,11 @@ static const Pick forms_picks[] = {
 	{ BN6_PET_ENTRY_COMM, 2, false },    /* m */
 	{ BN6_PET_ENTRY_STATUS, 5, false },  /* s */
 };
+static const Pick stamp_picks[] = {
+	{ BN6_PET_ENTRY_STATUS, 0, false }, { BN6_PET_ENTRY_STATUS, 1, false },
+	{ BN6_PET_ENTRY_STATUS, 2, false }, { BN6_PET_ENTRY_COMM, 2, false },
+	{ CHIPFOLDER, 3, false }, { BN6_PET_ENTRY_STATUS, 5, false },
+};
 static const Pick looks_picks[] = {
 	{ CHIPFOLDER, 0, false },            /* C */
 	{ BN6_PET_ENTRY_COMM, 1, false },    /* o */
@@ -75,6 +83,8 @@ static uint8_t forms_tiles[FORMS_TILES][TILE];     /* ... the word's tiles they 
 static bool looks_set;                             /* Colours' word set (it fits Save's columns) */
 static uint16_t looks_map[2 * BN6_PET_LABEL_W];    /* Colours' tile entries, as Forms' */
 static uint8_t looks_tiles[FORMS_TILES][TILE];
+static uint16_t stamp_map[2 * BN6_PET_LABEL_W];
+static uint8_t stamp_tiles[FORMS_TILES][TILE];
 static bool shown;      /* Options opened from the PET, until it closes */
 static uint32_t hush;   /* the keys held as it closed, kept from the game until let go */
 
@@ -154,10 +164,11 @@ bool pet_options_install(void) {
 	}
 	if (top[COLS - 1] != rom_u16(comm + 2u * BN6_PET_LABEL_BLANK) || bottom[COLS - 1] != rom_u16(comm + 2u * (BN6_PET_LABEL_W + BN6_PET_LABEL_BLANK)))
 		return false;
-	static uint8_t word[LH][COLS * 8], forms[LH][COLS * 8], looks[LH][COLS * 8];
+	static uint8_t word[LH][COLS * 8], forms[LH][COLS * 8], looks[LH][COLS * 8], stamps[LH][COLS * 8];
 	if (!cut_as_read(labels) || !set_word(labels, picks, sizeof picks / sizeof *picks, BN6_PET_ENTRY_COMM, ink(BN6_PET_ENTRY_COMM), word) ||
 		!set_word(labels, forms_picks, sizeof forms_picks / sizeof *forms_picks, SAVE, FORMS_INK, forms))
 		return false;
+	if (!set_word(labels, stamp_picks, sizeof stamp_picks / sizeof *stamp_picks, SAVE, FORMS_INK, stamps)) return false;
 	looks_set = set_word(labels, looks_picks, sizeof looks_picks / sizeof *looks_picks, SAVE, FORMS_INK, looks);
 
 	/* the labels' tiles copied, Comm's four columns the word's, its fifth two tiles more */
@@ -173,11 +184,13 @@ bool pet_options_install(void) {
 			uint32_t se = rom_u16(rom_off(entry_map(SAVE)) + 2u * (uint32_t)(r * BN6_PET_LABEL_W + c + 1));
 			forms_map[r * BN6_PET_LABEL_W + c + 1] = (uint16_t)((se & ~0x3FFu) | (FORMS_FIRST + r * COLS + c));
 			/* (and Colours', as Forms') */
+			word_tile(stamps, c, r, stamp_tiles[r * COLS + c]);
+			stamp_map[r * BN6_PET_LABEL_W + c + 1] = (uint16_t)((se & ~0x3FFu) | (STAMPS_FIRST + r * COLS + c));
 			word_tile(looks, c, r, looks_tiles[r * COLS + c]);
 			looks_map[r * BN6_PET_LABEL_W + c + 1] = (uint16_t)((se & ~0x3FFu) | (LOOKS_FIRST + r * COLS + c));
 		}
 	for (int k = 0; k < 2 * BN6_PET_LABEL_W; ++k)
-		if (k % BN6_PET_LABEL_W == 0 || k % BN6_PET_LABEL_W > COLS) looks_map[k] = forms_map[k] = rom_u16(rom_off(entry_map(SAVE)) + 2u * (uint32_t)k);
+		if (k % BN6_PET_LABEL_W == 0 || k % BN6_PET_LABEL_W > COLS) stamp_map[k] = looks_map[k] = forms_map[k] = rom_u16(rom_off(entry_map(SAVE)) + 2u * (uint32_t)k);
 	claims_begin("the PET's Options (pet_options.c)");
 	emu_write(FREE_PET_OPTIONS, block, sizeof block);
 	emu_write32(BN6_PET_LABEL_LOAD, FREE_PET_OPTIONS);
@@ -207,6 +220,16 @@ bool pet_options_looks_map(uint16_t out[2 * BN6_PET_LABEL_W]) {
 	return installed && looks_set;
 }
 
+bool pet_stamps_map(uint16_t out[2 * BN6_PET_LABEL_W]) {
+	if (installed) memcpy(out, stamp_map, sizeof stamp_map);
+	return installed;
+}
+
+void pet_stamps_open(void) {
+	stamps_open(FACE_MEGAMAN);
+	shown = true;
+}
+
 void pet_options_describe(FILE *f) {
 	/* (a PET screen of BN6's, or its menu over the map) */
 	int mode = emu_read8(emu_read32(BN6_TOOLKIT));
@@ -219,6 +242,7 @@ void pet_options_describe(FILE *f) {
 }
 
 const uint8_t *pet_options_forms_tile(int n) {
+	if (installed && n >= STAMPS_FIRST && n < STAMPS_FIRST + FORMS_TILES) return stamp_tiles[n - STAMPS_FIRST];
 	if (installed && looks_set && n >= LOOKS_FIRST && n < LOOKS_FIRST + FORMS_TILES) return looks_tiles[n - LOOKS_FIRST];
 	return installed && n >= FORMS_FIRST && n < FORMS_FIRST + FORMS_TILES ? forms_tiles[n - FORMS_FIRST] : NULL;
 }

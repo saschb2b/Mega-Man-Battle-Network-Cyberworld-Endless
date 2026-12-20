@@ -49,9 +49,9 @@ int job_bring_ask(TextArchive *t);
  * it out, in the poster's own words: what it asks, the pay, where they wait. */
 const char *job_bbs_title(const Job *j);
 const char *job_bbs_post(const Job *j);
-/* The courier in Lan's HP on offer `j`: what it asks and what it pays, in a
- * Mr.Prog's capitals. */
-const char *job_offer_brief(const Job *j);
+/* Plain terms and full payment for the courier's request screen. */
+const char *job_terms(const Job *j);
+const char *job_payment(const Job *j);
 
 /* The courier in Lan's HP settling the held request in its asker's name
  * (issue #841): the asker's pay handed over, the chip asked for taken from
@@ -66,7 +66,6 @@ const char *job_due_words(const Job *job, bool in_hp);
 /* MegaMan in the Net: a request done, a vow broken, the vow's reminder. */
 const char *job_done_words(const Job *j);
 const char *job_progress(const Job *j);
-int job_courier_offers(TextArchive *t, int face, unsigned posted, const char *news);
 const char *job_broken_words(void);
 const char *job_vow_words(void);
 

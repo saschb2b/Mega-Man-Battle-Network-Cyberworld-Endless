@@ -53,7 +53,6 @@ int options_lines(int kinds[LINES_MAX]) {
 #ifndef __3DS__
 		kinds[n++] = LINE_CONTROLS;
 #endif
-		if (achievements_available()) kinds[n++] = LINE_ACHIEVEMENTS;
 		if (touch_here()) kinds[n++] = LINE_TOUCH;
 		kinds[n++] = LINE_FAST;
 		kinds[n++] = LINE_RUN;
@@ -131,14 +130,14 @@ void options_first_start(void) { analytics_ask_offer(); }
 /* (a question over the title or Options: the statistics' or the update box) */
 static bool question_shown(void) { return analytics_ask_shown() || news_box_shown(); }
 
-bool options_shown(void) { return O.open || awards_open() || controls_shown() || question_shown(); }
+bool options_shown(void) { return O.open || stamps_shown() || controls_shown() || question_shown(); }
 
 /* The screen shown, in a word, for a headless run's state (screen_name.c): NULL where none */
 const char *options_screen(void) {
 	static const char *const pages[PAGE_COUNT] = { "options-display", "options-audio", "options-game" };
 	if (news_box_shown()) return "update-box";
 	if (controls_shown()) return "controls";
-	if (awards_open()) return "achievements";
+	if (stamps_shown()) return "stamps";
 	if (O.open) return pages[O.page];
 	return analytics_ask_shown() ? "statistics-question" : NULL;
 }
@@ -380,7 +379,6 @@ static void leave_into(void) {
 
 static void choose(void) {
 	switch (options_line_kind()) {
-	case LINE_ACHIEVEMENTS: options_achievements(); break;
 	case LINE_TITLE: ask(true); break;
 	case LINE_SAVES: if (saves_open()) leave_into(); break;
 	case LINE_ROMS: if (launcher_open()) leave_into(); break;
@@ -451,7 +449,7 @@ void options_update(void) {
 	if (analytics_ask_shown()) { analytics_ask_update(); return; }
 	if (news_box_shown()) { news_box_update(); return; }
 	if (controls_shown()) { controls_update(); return; }
-	if (awards_open()) { awards_update(); return; }
+	if (stamps_shown()) { stamps_update(); return; }
 	if (O.open) {
 		++O.t;
 		nav_update();
@@ -463,7 +461,7 @@ bool options_back(void) {
 	if (analytics_ask_shown()) return analytics_ask_back();
 	if (news_box_shown()) return news_box_back();
 	if (controls_shown()) return controls_back();
-	if (awards_open()) { awards_close(); return true; }
+	if (stamps_shown()) { stamps_close(); return true; }
 	if (!O.open) return false;
 	if (O.asking) answer(false);
 	else leave();
@@ -491,7 +489,7 @@ static void tapped(int at) {
 void options_finger(uint32_t type, SDL_FingerID id, int x, int y) {
 	bool ask = question_shown();
 	if (!ask && controls_shown()) { controls_finger(type, id, x, y); return; }
-	if (!ask && !O.open && !awards_open()) return;
+	if (!ask && !O.open && !stamps_shown()) return;
 	if (type == SDL_FINGERDOWN) {
 		O.finger = id;
 		O.finger_down = true;
@@ -501,6 +499,6 @@ void options_finger(uint32_t type, SDL_FingerID id, int x, int y) {
 	O.finger_down = false;
 	if (news_box_shown()) { news_box_tap(x - P.core_x, y - P.core_y); return; }
 	if (ask) { analytics_ask_tap(x - P.core_x, y - P.core_y); return; }
-	if (awards_open()) { awards_tap(x - P.core_x, y - P.core_y); return; }
+	if (stamps_shown()) { stamps_tap(x - P.core_x, y - P.core_y); return; }
 	tapped(options_tap(x - P.core_x, y - P.core_y));
 }

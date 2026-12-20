@@ -38,6 +38,11 @@ JACK_OUT = [
 ]
 # (the courier in Lan's HP, talked to from below him: home_hp.py's courier-heard)
 COURIER = [('do', 'place -112 -98 7; wait 10; press A; wait 30'), ('expect', 'chat=open')]
+POSTS = [
+    ('do', 'place -112 -98 7; wait 10'),
+    ('repeat', 'press A; wait 30', 'screen=requests', 15),
+    ('expect', 'accept=browse'), ('expect', 'chat=closed'), ('expect', 'clippedposts=0'),
+]
 # (... and back: his front door from the pavement, the stairs up, R at his PC)
 JACK_IN = [
     ('do', 'place -28 216 7; wait 10; hold UP 40'),
@@ -55,20 +60,43 @@ def home(seed, depth, dev):
 
 
 MANY = {
+    'courier-take-after-pay': dict(
+        GUARDS="Settle the lab's old job, then take its new one directly from the third line. The first job stays paid only once.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [PAGED, FREE, ('expect', 'zenny=1000')] + POSTS + [
+            ('do', 'press UP; wait 10'), ('expect', 'client=2'),
+            ('do', 'press A; wait 10'), ('expect', 'accept=no'),
+            ('do', 'press LEFT; wait 10; press A; wait 40'),
+            FREE, ('expect', 'request~taken'), ('expect', 'request~held 1'), ('expect', 'zenny=1000'),
+        ]),
+    'stamp-after-pay': dict(
+        GUARDS="A paid job leaves a stamp in the personal book after a restart. Only visiting its space reads it.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [
+            PAGED, FREE, ('expect', 'zenny=1000'),
+            ('restart', '--scene title'),
+            ('repeat', 'press START; wait 40', 'title=menu'),
+            ('repeat', 'press DOWN; wait 6', 'cursor=stamps', 5),
+            ('do', 'press A; wait 20'), ('expect', 'screen=stamps'),
+            ('expect', 'award=First paycheck'), ('expect', 'awards~new 1'),
+            ('do', 'press A; wait 10'), ('expect', 'memory=yes'), ('expect', 'awards~new 0'),
+            ('do', 'press A; wait 10'), ('expect', 'memory=no'),
+            ('do', 'press B; wait 6; press A; wait 15'), ('expect', 'awards~new 0'),
+        ]),
+
     'courier-take': dict(
         GUARDS="Preview a post in Lan's HP, decline it, take the club's instead, and find the same request held in town.",
         START='--scene home --run-depth 7 --seed 3',
-        STEPS=ARRIVED + COURIER + [
-            ('repeat', 'press A; wait 30', 'choice=1/3', 15),
-            ('do', 'press A; wait 30'),
-            ('repeat', 'press A; wait 30', 'choice=2/2', 10),
-            ('do', 'press A; wait 30'),
-            ('until', 'choice=1/3', 90),
+        STEPS=ARRIVED + POSTS + [
+            ('expect', 'post=1/3 vow'), ('expect', 'pay=2 HPMemory'),
+            ('do', 'press A; wait 9'), ('expect', 'accept=no'),
+            ('do', 'press A; wait 9'), ('expect', 'accept=browse'),
             ('expect', 'request=none held 0 settled 0'),
-            ('do', 'press DOWN; wait 12; press A; wait 30'),
-            ('repeat', 'press A; wait 30', 'choice=2/2', 10),
-            ('do', 'press LEFT; wait 10; press A; wait 40'),
-            PAGED, FREE, ('expect', 'request~taken'), ('expect', 'request~streak taken'),
+            ('do', 'press DOWN; wait 10'), ('expect', 'post=2/3 streak'),
+            ('expect', 'terms=Win twice in a row without losing HP'),
+            ('do', 'press A; wait 9'), ('expect', 'accept=no'),
+            ('do', 'press LEFT; wait 10'), ('expect', 'accept=yes'),
+            ('do', 'press A; wait 40'), FREE, ('expect', 'request~streak taken'),
             ('keep', 'request'),
         ] + JACK_OUT + OUT + LAB_MAN + [PAGED, FREE, ('same', 'request')]),
 

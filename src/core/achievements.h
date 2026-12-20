@@ -9,18 +9,8 @@
 
 typedef struct {
 	uint32_t earned[2], seen[2], jobs;
+	uint32_t pinned;  /* permanent ID plus one, zero for none */
 } Achievements;
-
-/* Save IDs. Keep these numbers when reordering the catalogue. */
-enum {
-	AC_GUARD = 0, AC_SHORT, AC_DEEP, AC_CYCLE, AC_SECRET, AC_THREE, AC_SIX, AC_TEN,
-	AC_S = 8, AC_FLASH, AC_THIN, AC_QUICK, AC_FULL, AC_THREAD, AC_SPRINT, AC_DRY,
-	AC_ORDER = 16, AC_DUEL, AC_PROTO, AC_UNDER, AC_GLITCH, AC_POT, AC_LAB, AC_CUP,
-	AC_PAID = 24, AC_TRADE, AC_VOW, AC_TOWN, AC_BOARD, AC_CLUB, AC_LAB_JOBS, AC_DOZEN,
-	AC_SHELF = 32, AC_LIBRARY, AC_SPINS, AC_PROGRAMS, AC_CODES, AC_SONGS, AC_ARCHIVE, AC_COLORS,
-	AC_STANDARD = 40, AC_BLADE, AC_STORM, AC_ZCANON, AC_BUSTING, AC_LEAN, AC_STEADY, AC_NAVI,
-	AC_EMBER = 48, AC_TIDE, AC_BREAKER, AC_VARIETY, AC_COUNT
-};
 
 void achievements_refresh(bool loading);
 void achievement_earn(int id);

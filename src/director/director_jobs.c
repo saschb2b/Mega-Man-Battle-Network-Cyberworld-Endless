@@ -21,6 +21,7 @@
 #include "flags.h"
 #include "indoors.h"
 #include "job_words.h"
+#include "lanhp.h"
 #include "mapslot.h"
 #include "pack_spares.h"
 #include "request_bbs.h"
@@ -32,6 +33,7 @@ static struct {
 	Job next;             /* fresh post behind the one being settled */
 	int hp_before;        /* MegaMan's HP as the battle began */
 	int frames;           /* how long it has run */
+	bool dry;             /* the no-Recovery dare held as the fight began */
 	bool healed;          /* the layer’s patch, as last seen */
 	const char *words;    /* MegaMan's word to say, NULL none */
 	bool vow_told;        /* the vow's reminder said, this act */
@@ -101,7 +103,7 @@ void home_jobs_visit(void) {
 	 * where more than one kind fits: bring_choice.h) */
 	bring_choice_arm(bring_need);
 	if (run.depth <= 1 && profile.last_job) { profile.last_job = 0; profile_save(); }
-	J.vow_told = false;
+	J.vow_told = J.dry = J.healed = false;
 	J.words = NULL;
 	for (int c = 0; emu_debug_on() && c < job_talk[JOB_BOARD].nbring; ++c) {
 		uint32_t pack = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_PACK);
@@ -125,6 +127,7 @@ void home_jobs_flags(void) {
 
 void home_jobs_flag(int flag) {
 	if (!D.town) return;
+	if (flag == LANHP_COURIER_TOLD_FLAG) { home_courier_heard(); return; }
 	/* (taken on BN6's Request BBS: as its asker's Yes, which their script
 	 * then follows) */
 	int board = request_bbs_taken(flag);
@@ -189,6 +192,7 @@ static bool live(void) {
 }
 
 void home_jobs_battle_start(void) {
+	J.dry = live() && run.job.kind == JOB_DRY;
 	J.hp_before = emu_read16(BN6_NAVI_HP);
 	J.frames = 0;
 }
@@ -228,7 +232,11 @@ void home_jobs_guardian(int hp, int max_hp) {
 }
 
 void home_jobs_watch(void) {
-	if (D.town || !live()) return;
+	if (J.dry && run.job.kind == JOB_DRY && run.job.state == JOB_FAILED) {
+		J.dry = false;
+		J.words = job_done_words(&run.job);
+	}
+	if (!live()) return;
 	bool healed = flag_get(LAYER_HEAL_TOLD_FLAG);
 	if (healed && !J.healed && jobs_heal(&run.job)) J.words = job_broken_words();
 	J.healed = healed;

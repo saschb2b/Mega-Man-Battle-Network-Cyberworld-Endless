@@ -9,8 +9,6 @@
 /* (in OptionsWord's order, its name beside each) */
 static const char *const words[] = {
 	"Options",   /* OW_TITLE */
-	"Achievements",   /* OW_ACHIEVEMENTS */
-	"Your records across personal runs. Stored here, even offline.",   /* OW_ACHIEVEMENTS_NOTE */
 	"Controls",   /* OW_CONTROLS */
 	"Which buttons and keys are A, B, L, R, START and SELECT",   /* OW_CONTROLS_NOTE */
 	"Audio",   /* OW_AUDIO */

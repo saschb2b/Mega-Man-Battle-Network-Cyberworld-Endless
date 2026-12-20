@@ -9,9 +9,9 @@
 /* The panel's name on the band, by its page: the ways on, the ways back */
 const char *fork_text_title(int page);
 const char *fork_text_navigator(void);
-/* The other page's name and the keys that turn to it, for the band's hint ("L/R:GO BACK") */
+/* The name at the other end of the page arrow */
 const char *fork_text_page(int page);
-const char *fork_text_turn(void);
+
 /* A place MegaMan cannot read: the Glitch layer's, a route left unfound */
 const char *fork_text_unknown(void);
 /* What an act's first layer holds beyond what every one does, its strongest

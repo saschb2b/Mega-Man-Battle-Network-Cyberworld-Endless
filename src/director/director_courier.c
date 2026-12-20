@@ -3,13 +3,11 @@
  * for this visit, BN6's "!!" over his head, and says what waits, the
  * most valuable first: the held request, up for settling, which he
  * settles in its asker's name (issue #841: the pay, a chip taken to them,
- * or their word where it was not done), else the
- * new requests on AsterLand's Request BBS while none is held, what each
- * asks and pays, then the keys AsterLand's
- * SubChip seller stocked. What the visit holds is fixed as it begins
+ * or their word where it was not done). Otherwise he gives AsterLand's
+ * stock news and opens the visit's Request BBS. The visit's offers
+ * are fixed as it begins
  * (the run's state); what still waits follows the askers' flags, so a
- * reward taken or a request taken in the town sends him off, and L's word
- * on the requests in the town takes them from his. Heard once, his "!!"
+ * reward taken or a request taken in the town changes his news. Heard once, his "!!"
  * goes, as a BN6 person's does. */
 #include "director_courier.h"
 
@@ -17,6 +15,7 @@
 
 #include "bn6.h"
 #include "debug.h"
+#include "director_home.h"
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
@@ -40,6 +39,8 @@ static struct {
 	int said;            /* what his words name now (what_waits), -1 unwritten */
 } C = { -1, 0, 0, false, false, -1 };
 
+static bool offer_due;
+
 static int what_waits(void) {
 	int w = 0;
 	if (C.reward >= 0 && !flag_get(JOB_SETTLED_FLAG)) w |= WAITS_REWARD;
@@ -49,7 +50,13 @@ static int what_waits(void) {
 	return w;
 }
 
+void home_courier_heard(void) {
+	int w = what_waits();
+	if (home_in_hp() && (w & WAITS_REQUESTS) && !(w & WAITS_REWARD)) offer_due = true;
+}
+
 void home_courier_visit(void) {
+	offer_due = false;
 	/* (done or not: a request not done held the board shut until its
 	 * asker was walked to, for a word) */
 	C.reward = run.job.kind != JOB_NONE && jobs_due(&run.job, run.depth) && run.job.asker < JOB_ASKERS ? run.job.asker : -1;
@@ -77,6 +84,10 @@ void home_courier_refresh(void) { C.said = -1; }
 
 void home_courier_frame(void) {
 	int w = what_waits();
+	if (offer_due && !emu_read8(BN6_CHATBOX) && on_map()) {
+		offer_due = false;
+		if (home_in_hp() && (w & WAITS_REQUESTS) && !run.job.kind) home_requests_open(C.posted);
+	}
 	if (w) flag_clear(LANHP_COURIER_GONE_FLAG);
 	else { flag_set(LANHP_COURIER_GONE_FLAG); flag_set(LANHP_COURIER_TOLD_FLAG); }
 	/* (his words written again as what waits changes, not while a chat
@@ -87,22 +98,18 @@ void home_courier_frame(void) {
 	bool keys = w & WAITS_KEYS, first = true;
 	ta_begin(&t);
 	ta_script(&t);
-	/* (heard, his "!!" goes; new words bring it back as he is met again) */
-	ta_flag_set(&t, LANHP_COURIER_TOLD_FLAG);
-	int n = 0;
-	for (int a = 0; a < JOB_ASKERS && (w & WAITS_REQUESTS); ++a) n += (C.posted >> a) & 1;
-	const char *news = home_courier_words(n, run.depth <= 1, keys ? C.unlockers : 0, keys && C.rush_food, keys && C.www_id);
-	if (w & (WAITS_REWARD | WAITS_REQUESTS)) {
-		/* (the held request settled here, in its asker's name: his first
-		 * script on to it, the news after where it is kept) */
-		uint8_t on[] = { 0xF0, 0x00, 0 };   /* ts_jump */
+	const char *news = home_courier_words(keys ? C.unlockers : 0, keys && C.rush_food, keys && C.www_id);
+	if (w & WAITS_REWARD) {
+		ta_flag_set(&t, LANHP_COURIER_TOLD_FLAG);
 		int at = t.len + 2;
-		ta_bytes(&t, on, sizeof on);
-		int to = w & WAITS_REWARD ? job_courier_script(&t, FACE_PROG, &job_talk[C.reward], news) :
-			job_courier_offers(&t, FACE_PROG, C.posted, news);
+		ta_jump(&t, 0);
+		int to = job_courier_script(&t, FACE_PROG, &job_talk[C.reward], news);
 		if (at < TEXT_MAX_BYTES) t.buf[at] = (uint8_t)to;
 	} else {
-		ta_pages(&t, news, FACE_PROG, &first);
+		/* A free field after the stock news, also with no news at all.
+		 * The script's own event opens the board once, even on a reread. */
+		if (*news) ta_pages(&t, news, FACE_PROG, &first);
+		ta_flag_set(&t, LANHP_COURIER_TOLD_FLAG);
 		ta_end(&t);
 	}
 	int len = ta_build(&t, out);

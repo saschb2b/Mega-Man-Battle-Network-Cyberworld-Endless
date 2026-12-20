@@ -9,7 +9,6 @@
 #include "bracket.h"
 #include "fork_words.h"
 #include "guardians.h"
-#include "jobs.h"
 #include "net.h"
 #include "run.h"
 
@@ -175,29 +174,15 @@ static size_t name_list(char *w, size_t size, size_t k, const char *const *names
 	return k < size ? k : size - 1;
 }
 
-const char *home_courier_words(int n_offers, bool first, int unlockers, bool rush_food, bool www_id) {
-	/* (a homepage's helper relaying the town's posts and AsterLand's stock:
-	 * what each request asks and pays, never what the Net ahead holds; a
-	 * held request he settles himself, job_words.c, issue #841) */
-	static char w[400];
-	const char *names[JOB_ASKERS];
-	size_t k = 0;
+const char *home_courier_words(int unlockers, bool rush_food, bool www_id) {
+	static char w[160];
+	const char *names[3];
 	int n = 0;
-	w[0] = 0;
-	if (n_offers) {
-		/* (at a run's first visit nothing is new yet: a player heard
-		 * "NEW REQUESTS POSTED!" before he had done a thing, session 74) */
-		if (first) k = (size_t)snprintf(w, sizeof w, "%s", n_offers > 1 ? "REQUESTS ARE UP ON\nASTERLAND'S BBS!" : "A REQUEST IS UP ON\nASTERLAND'S BBS!");
-		else k = (size_t)snprintf(w, sizeof w, "%s", n_offers > 1 ? "NEW REQUESTS ON\nASTERLAND'S BBS!" : "A NEW REQUEST ON\nASTERLAND'S BBS!");
-		k += (size_t)snprintf(w + k, sizeof w - k, "|I CAN TAKE YOUR REPLY!");
-		if (k >= sizeof w) k = sizeof w - 1;
-	}
-	n = 0;
 	if (unlockers) names[n++] = unlockers > 1 ? "UNLOCKERS" : "AN UNLOCKER";
 	if (rush_food) names[n++] = "RUSHFOOD";
 	if (www_id) names[n++] = "A WWW-ID";
-	if (!n || k + 2 >= sizeof w) return w;
-	k += (size_t)snprintf(w + k, sizeof w - k, "%sASTERLAND HAS ", k ? "|" : "");
+	if (!n) return "";
+	size_t k = (size_t)snprintf(w, sizeof w, "ASTERLAND HAS ");
 	k = name_list(w, sizeof w, k, names, n);
 	snprintf(w + k, sizeof w - k, "!");
 	return w;

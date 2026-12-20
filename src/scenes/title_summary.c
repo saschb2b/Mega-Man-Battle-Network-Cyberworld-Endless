@@ -13,7 +13,7 @@
 
 #include "audio.h"
 #include "controls_prompt.h"
-#include "options.h"
+#include "stamps.h"
 #include "extras.h"
 #include "game.h"
 #include "gfx.h"
@@ -108,7 +108,7 @@ bool title_summary_update(void) {
 	if (weekly_end_pump) weekly_end_pump();
 	++U.t;
 	if (U.t > TAB_MIN) {
-		if (U.records && !title_dive && btn_pressed(BTN_SELECT)) { options_achievements(); return false; }
+		if (U.records && !title_dive && btn_pressed(BTN_SELECT)) { stamps_open(FACE_MEGAMAN); return false; }
 		if (btn_pressed(BTN_L) || btn_pressed(BTN_LEFT)) { switch_tab(false, SFX_CURSOR); return false; }
 		if (btn_pressed(BTN_R) || btn_pressed(BTN_RIGHT)) { switch_tab(true, SFX_CURSOR); return false; }
 		if (U.records && btn_pressed(BTN_B)) { switch_tab(false, SFX_CANCEL); return false; }
@@ -396,12 +396,15 @@ static void records_middle_draw(int x0, int y0) {
 
 static void records_note_draw(int x0, int y0) {
 	int bx = x0 + BOX_X, by = y0 + NOTE_Y;
-	SDL_Rect r = look_info(bx, by, BOX_W, NOTE_H, summary_text(SM_INFORMATION));
+	SDL_Rect r = look_info(bx, by, BOX_W, NOTE_H, title_dive ? summary_text(SM_INFORMATION) : " ");
 	if (!title_dive) {
 		char code[12], s[32];
 		summary_seed(s, sizeof s, setup_seed_code(code, sizeof code, run.seed));
 		int tw = look_caps_width(s) + 8;
 		look_tag(bx + BOX_W - tw - 3, by + 1, tw, 7, s, LOOK_BAND);
+		const char *label = achievement_count(true) ? "NEW STAMPS" : "STAMPS";
+		if (control_tag_width(BTN_SELECT, label) + tw + 10 > BOX_W) label = "STAMPS";
+		control_tag(bx + 3 + control_tag_width(BTN_SELECT, label), by + 1, BTN_SELECT, label);
 	}
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_PAGE);
 	const char *next = title_dive ? summary_dive_words(true) : profile_run_seeded() ? summary_text(SM_SEEDED) : meta_next_goal();
@@ -411,10 +414,6 @@ static void records_note_draw(int x0, int y0) {
 void title_summary_draw(int x0, int y0) {
 	pet_panel_draw(x0, y0, summary_text(title_dive ? SM_DIVE : SM_RESULT));
 	tabs_draw(x0, y0);
-	if (U.records && !title_dive) {
-		const char *label = achievement_count(true) ? "NEW AWARDS" : "AWARDS";
-		control_hint(x0 + CORE_W - 9 - control_hint_width(BTN_SELECT, label), y0 + 2, BTN_SELECT, label);
-	}
 	if (!U.records) {
 		portrait_draw(x0, y0);
 		dossier_draw(x0, y0);

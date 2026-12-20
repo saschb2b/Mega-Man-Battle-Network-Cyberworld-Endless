@@ -119,6 +119,7 @@ static void leave(void) {
 	pet_leave();
 	director_pick_shut();
 	director_fork_shut();
+	director_requests_shut();
 	director_spar_shut();
 	director_den_shut();
 	online_visit_shutdown();
@@ -292,6 +293,7 @@ static void fast_step(bool dev_fast) {
 /* A screen of the run's choices up, a reward pick or the ROUTE screen: its
  * keys the player's, or the autopilot's, which takes a row of each */
 static bool choice_screen(void) {
+	if (director_requests_shown()) { director_requests_keys(keys_from_buttons()); return true; }
 	bool pick = director_pick_shown();
 	if (!pick && !director_fork_shown()) return false;
 	uint32_t keys = autopilot_on() ? autopilot_keys() : keys_from_buttons();
@@ -394,6 +396,7 @@ static void overlays_draw(void) {
 	TIMED("pet", pet_draw());
 	TIMED("pick", director_draw_pick());
 	TIMED("fork", director_draw_fork());
+	TIMED("requests", director_draw_requests());
 	TIMED("radio", director_draw_radio());
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());

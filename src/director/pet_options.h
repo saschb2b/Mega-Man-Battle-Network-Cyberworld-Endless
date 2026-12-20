@@ -32,6 +32,8 @@ const uint8_t *pet_options_forms_tile(int n);
 void pet_options_describe(FILE *f);
 /* Each game frame: Options taken from the menu opens. */
 void pet_options_update(void);
+void pet_stamps_open(void);
+bool pet_stamps_map(uint16_t out[2 * 9]);
 /* The player's keys: those held as Options closes kept from the game
  * until let go (the A or B that closed it, else the menu's again). */
 uint32_t pet_options_keys(uint32_t keys);

@@ -5,8 +5,7 @@
 #define CW_OPTIONS_STATE_H
 
 #include <SDL.h>
-#include <stdio.h>
-#include "achievement_view.h"
+#include "stamps.h"
 #include <stdbool.h>
 
 /* A line's kind: the Display page's (Fullscreen, Scale, Smooth motion, and
@@ -20,7 +19,7 @@
  * for them, Discord on the desktops (discord.h), and in a run Return to
  * title, last: game.h's emu_to_title) */
 enum { LINE_CONTROLS, LINE_STATS, LINE_UPDATE, LINE_FULLSCREEN, LINE_SCALE, LINE_SMOOTH, LINE_SOUND, LINE_MUSIC, LINE_EFFECTS, LINE_FAST,
-	LINE_VIBRATION, LINE_TRIGGERS, LINE_COLOUR, LINE_BLEND, LINE_LCD3X, LINE_OUTPUT, LINE_VOXEL, LINE_UPDATES, LINE_DISCORD, LINE_TOUCH, LINE_RUN, LINE_REACH, LINE_OP_HUD, LINE_TITLE, LINE_SAVES, LINE_ROMS, LINE_ACHIEVEMENTS };
+	LINE_VIBRATION, LINE_TRIGGERS, LINE_COLOUR, LINE_BLEND, LINE_LCD3X, LINE_OUTPUT, LINE_VOXEL, LINE_UPDATES, LINE_DISCORD, LINE_TOUCH, LINE_RUN, LINE_REACH, LINE_OP_HUD, LINE_TITLE, LINE_SAVES, LINE_ROMS };
 #define LINES_MAX 14
 
 /* A line whose value Left, Right, A or a tap turns, and keeps at once */
@@ -48,13 +47,6 @@ typedef struct {
 	bool finger_down;
 } OptionsState;
 extern OptionsState O;
-
-bool awards_open(void);
-void awards_close(void);
-void awards_update(void);
-void awards_draw(void);
-void awards_tap(int x, int y);
-void awards_describe(FILE *f);
 
 /* The page's lines shown, top to bottom: their kinds, and how many */
 int options_lines(int kinds[LINES_MAX]);

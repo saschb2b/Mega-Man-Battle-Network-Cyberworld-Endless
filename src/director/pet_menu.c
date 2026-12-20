@@ -1,5 +1,5 @@
 /* pet_menu.h. BN6's cursor follows ours, set to the entry's own row each
- * frame the menu takes input (Forms and Colours hold MegaMan's, EXIT 8), so BN6 lights
+ * frame the menu takes input (Forms, Colours and Stamps hold MegaMan's, EXIT 8), so BN6 lights
  * that row and pulses EXIT itself; where BN6 moves its cursor (the menu
  * opened on ChipFolder, a screen left on its row) ours follows it. */
 #include "pet_menu.h"
@@ -14,6 +14,7 @@
 #include "free_space.h"
 #include "looks_screen.h"
 #include "pet_forms.h"
+#include "pet_options.h"
 #include "platform.h"
 #include "rom.h"
 
@@ -22,7 +23,7 @@
 #define DPAD (KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT)
 
 /* the entries' BN6 rows, ChipFolder to Save; Forms and Colours none */
-static const signed char bn6_rows[PM_ENTRIES] = { 0, 1, 2, 3, -1, -1, 4, 5, 6, 7 };
+static const signed char bn6_rows[PM_ENTRIES] = { 0, 1, 2, 3, -1, -1, -1, 4, 5, 6, 7 };
 
 static int cur = PM_FOLDER;        /* our cursor */
 static int written = -1;           /* BN6's cursor as we last set it */
@@ -113,7 +114,7 @@ static void to(int e) {
 /* Up and Down walk the folded list and wrap, EXIT left out of it as BN6
  * leaves it out of its column's (Save to ChipFolder, ChipFolder to Save);
  * Left and Right hop columns on the same row, Right to EXIT from the right
- * column and from Forms, beside it, as BN6's Right reaches EXIT from any
+ * column and from Colours, beside it, as BN6's Right reaches EXIT from any
  * row; EXIT's Up to the entry over it, its Left to the one beside it */
 static void move(void) {
 	int col, row;
@@ -149,6 +150,10 @@ uint32_t pet_menu_keys(uint32_t keys) {
 		pet_forms_open();
 		return keys & ~(uint32_t)(DPAD | KEY_A);
 	}
+	if (cur == PM_STAMPS && (keys & KEY_A) && btn_pressed(BTN_A)) {
+		pet_stamps_open();
+		return keys & ~(uint32_t)(DPAD | KEY_A);
+	}
 	/* (A on Colours: ours too) */
 	if (cur == PM_LOOKS && (keys & KEY_A) && btn_pressed(BTN_A)) {
 		looks_screen_open();
@@ -158,7 +163,7 @@ uint32_t pet_menu_keys(uint32_t keys) {
 }
 
 void pet_menu_describe(FILE *f) {
-	static const char *const names[PM_ENTRIES + 1] = { "ChipFolder", "SubChip", "Library", "MegaMan", "Forms", "Colours", "E-Mail", "KeyItem", "Options", "Save", "EXIT" };
+	static const char *const names[PM_ENTRIES + 1] = { "ChipFolder", "SubChip", "Library", "MegaMan", "Forms", "Colours", "Stamps", "E-Mail", "KeyItem", "Options", "Save", "EXIT" };
 	/* (BG0, BN6's chat box's and the map label's layer, as the renderer draws it: off only while START on the map
 	 * may open the PET, pet_menu_label, issue #1017) */
 	fprintf(f, "bg0 %s\n", emu_video_layer_shown(0) ? "shown" : "hidden");

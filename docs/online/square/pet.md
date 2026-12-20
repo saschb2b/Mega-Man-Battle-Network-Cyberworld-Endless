@@ -90,10 +90,9 @@ checkpoint taken in the Square would save the Square's map as the run's.
 Outside the Square the pass opens from KeyItem, and it does in the
 Square too. START was its one-press key there; R on the PET's menu is
 now, two presses from the map. BN6 leaves L, R and SELECT unused on that
-menu (pressed on it, nothing happens; START and B leave), and its band's
-right end is empty. The hint stands there as E-Mail names its one
-unguessed key, `R:NETPASS`, the key white and the action orange
-(`look_hint`, [The PET's screens](../../engine/ui.md), Keys).
+menu. START and B leave. The NetPass shortcut stands by the status
+strip with the current binding (`control_tag`,
+[The PET's screens](../../engine/ui.md#clear-title-stripes)).
 
 The lens (the game-design skill, interface): the PET is where BN6's
 players look for their folder, so START does there what it does

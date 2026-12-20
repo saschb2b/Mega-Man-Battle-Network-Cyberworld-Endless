@@ -50,12 +50,8 @@ const char *home_missed_words(void);
 const char *home_back_portal_words(int biome, bool taught, int clock);
 /* Home again from a trip back, the Net's clock at `clock`. */
 const char *home_back_words(int clock);
-/* The courier in Lan's HP (docs/world/home/lans-hp.md, piece 2), a box
- * each (a held request he settles, job_courier_script): the `n_offers` requests posted on AsterLand's BBS, new
- * after an act, simply up at the run's first visit (`first`), and what
- * AsterLand's SubChip seller has in stock: `unlockers` Unlockers,
- * RushFood, a WWW-ID. "" for none. */
-const char *home_courier_words(int n_offers, bool first, int unlockers, bool rush_food, bool www_id);
+/* Mr.Prog's news of the keys AsterLand has in stock. */
+const char *home_courier_words(int unlockers, bool rush_food, bool www_id);
 
 /* Their first step into December's snow. */
 const char *home_snow_words(void);

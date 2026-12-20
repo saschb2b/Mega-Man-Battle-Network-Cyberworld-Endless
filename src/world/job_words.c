@@ -9,7 +9,6 @@
 
 #include <stdio.h>
 
-#include "achievements.h"
 #include "bring_choice.h"
 #include "data.h"
 #include "flags.h"
@@ -62,10 +61,10 @@ static const struct { const char *title, *hook, *task; } posts[JOB_KINDS] = {
 	[JOB_STREAK] = { "Back To Back", "Our captain did it once...", "Win twice in a row without losing HP" },
 	[JOB_FLASH] = { "In A Flash", "Don't blink,Lan!", "Win in 5 seconds or less without losing HP" },
 	[JOB_RANK] = { "Honor Roll", "We're picking our next ace!", "Win twice at Busting LV 9 or higher" },
-	[JOB_SURVEY] = { "Wide Search", "Our last sample was too small.", "Survey" },
+	[JOB_SURVEY] = { "Wide Search", "Our last sample was too small.", NULL },
 	[JOB_PAIR] = { "Double Check", "I want to compare two layers.", "Open 2 or more Mystery Data on each of 2 layers" },
 	[JOB_PICK] = { "Tiny Samples", "Too much data jammed the reader!", "Open just 1 Mystery Data on each of 2 layers" },
-	[JOB_FIELD] = { "Field Test", "I need a clean reading,Lan.", "Win without losing HP and open 2 Mystery Data on the same layer" },
+	[JOB_FIELD] = { "Field Test", "I need a clean reading,Lan.", "On one layer, win with no HP loss and open 2 Mystery Data" },
 };
 
 static const char *task(const Job *j) {
@@ -99,7 +98,7 @@ static const char *posting(const Job *j, bool where) {
 }
 
 static const char *offer_words(const Job *j) {
-	if (j->kind < JOB_KINDS && posts[j->kind].task) return posting(j, false);
+	if (j->kind < JOB_KINDS && posts[j->kind].hook) return posting(j, false);
 	static char w[256];
 	switch (j->kind) {
 	case JOB_BRING:
@@ -203,7 +202,7 @@ const char *job_bbs_title(const Job *j) {
 
 /* the post, in its poster's voice, and where they wait: they pay there */
 const char *job_bbs_post(const Job *j) {
-	if (j->kind < JOB_KINDS && posts[j->kind].task) return posting(j, true);
+	if (j->kind < JOB_KINDS && posts[j->kind].hook) return posting(j, true);
 	static char w[256];
 	switch (j->kind) {
 	case JOB_BRING:
@@ -231,56 +230,8 @@ const char *job_bbs_post(const Job *j) {
 	return w;
 }
 
-/* the courier's word on an offer, in his capitals: what it asks, for what */
-const char *job_offer_brief(const Job *j) {
-	static char w[144];
-	snprintf(w, sizeof w, "%s!|PAY IS %s!", task(j), pay_name(j));
-	for (char *c = w; *c; ++c)
-		if (*c >= 'a' && *c <= 'z') *c = (char)(*c - 'a' + 'A');
-	return w;
-}
-
-/* The first script is the courier's jump. No or B at confirmation
- * returns to the list. Only an explicit Yes can set the same flags as
- * the town's offer. Never change the archive while the player reads it. */
-int job_courier_offers(TextArchive *t, int face, unsigned posted, const char *news) {
-	static const char *const who[] = { "THE NETBATTLER", "THE CLUB", "THE LAB" };
-	char titles[JOB_ASKERS][24];
-	const char *labels[JOB_ASKERS];
-	int read[JOB_ASKERS], n = 0;
-	int bye = ta_closing(t);
-	int menu = ta_script(t);
-	/* Reserve the menu's script number so No can return here. */
-	int at = t->len + 2;
-	ta_jump(t, 0);
-	for (int k = 0; k < JOB_ASKERS; ++k) {
-		if (!(posted & (1u << k))) continue;
-		const Job *j = &job_talk[k].job;
-		snprintf(titles[n], sizeof titles[n], "%s%s", achievement_filed(j->kind) ? "+ " : "", job_bbs_title(j));
-		labels[n] = titles[n];
-		read[n++] = ta_script(t);
-		bool first = false;
-		ta_pages(t, job_offer_brief(j), face, &first);
-		char ask[64];
-		snprintf(ask, sizeof ask, "%s\nTAKE THIS JOB?\n", who[k]);
-		ta_ask_in(t, face, ask, menu, true, true);
-		ta_flag_set(t, JOB_TAKE_FLAG + k);
-		ta_flag_set(t, JOB_HELD_FLAG);
-		ta_pages(t, "SENT,SENT!|SEE YOU AFTER THE GUARDIAN!", face, &first);
-		ta_end(t);
-	}
-	int list = ta_script(t);
-	if (at < TEXT_MAX_BYTES) t->buf[at] = (uint8_t)list;
-	ta_mugshot(t, face);
-	ta_clear(t);
-	ta_options(t, labels, n);
-	ta_choose(t, read, n, bye);
-	int start = ta_script(t);
-	bool first = true;
-	ta_pages(t, news, face, &first);
-	ta_jump(t, list);
-	return start;
-}
+const char *job_terms(const Job *j) { return task(j); }
+const char *job_payment(const Job *j) { return pay_name(j); }
 
 /* ---- the scripts ---- */
 

@@ -14,6 +14,7 @@
 #include "emu.h"
 #include "job_words.h"
 #include "layer_objs.h"
+#include "lanhp.h"
 #include "op_battle.h"
 #include "order_sort.h"
 #include "reward_pick.h"
@@ -29,6 +30,7 @@ static HookAct flag_set(HookRegs *r, void *user) {
 	(void)user;
 	if (r->r[0] >= LAYER_FLAG_BASE && r->r[0] < LAYER_FLAG_BASE + LAYER_MAX_CHOICES) hook_post(r, EV_CHOICE);
 	else if ((r->r[0] >= JOB_TAKE_FLAG && r->r[0] < JOB_TAKE_FLAG + JOB_ASKERS) || r->r[0] == JOB_SETTLED_FLAG ||
+		r->r[0] == LANHP_COURIER_TOLD_FLAG ||
 		(r->r[0] >= BN6_FLAG_BBS_TAKEN && r->r[0] < BN6_FLAG_BBS_TAKEN + JOB_ASKERS))
 		hook_post(r, EV_JOB);
 	else if (r->r[0] == REWARD_PICK_FLAG || (r->r[0] >= REWARD_KIND_FLAG && r->r[0] < REWARD_KIND_FLAG + REWARD_KIND_BITS))

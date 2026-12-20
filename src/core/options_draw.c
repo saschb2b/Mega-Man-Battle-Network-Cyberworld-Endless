@@ -1,6 +1,5 @@
 /* Options' picture (options_state.h), in BN6's PET screens' look
- * (pet_look.h): the band named Options, START's hint at its end where the
- * page has lines to put back (E-Mail's START:SORT); the page's lines in a
+ * (pet_look.h): the band named Options, the page's lines in a
  * window whose band names the page between the Library's green arrows,
  * three rows at a time; under them the note on the line under the cursor
  * in KeyItem's information box and, on the Display page, the scene
@@ -16,6 +15,7 @@
 #include "analytics_ask.h"
 #include "analytics_text.h"
 #include "controls.h"
+#include "controls_prompt.h"
 #include "display.h"
 #include "fast_forward.h"
 #include "feel_out.h"
@@ -50,10 +50,10 @@
 #define TABS_L    (WIN_X + LOOK_TABS_IN)   /* the tabs' row, between the arrows (look_tabs') */
 #define TABS_R    (WIN_X + WIN_W - LOOK_TABS_IN)
 
-/* the hint's words and where it lies (look_band_hint's) */
+/* The shortcut and its tap target share the information strip. */
 static SDL_Rect hint_rect(int x0, int y0) {
-	int ww = look_hint_width("START", options_word(OW_DEFAULT)), hx = x0 + CORE_W - 10 - ww;
-	return (SDL_Rect){ hx - 2, y0 + 9, ww + 4, 11 };
+	int w = control_tag_width(BTN_START, options_word(OW_DEFAULT));
+	return (SDL_Rect){ x0 + WIN_X + WIN_W - w - 3, y0 + BOX_Y - 1, w, 11 };
 }
 
 /* KeyItem's information box across the foot */
@@ -166,7 +166,6 @@ static const char *line_name(int kind) {
 		[LINE_VIBRATION] = OW_VIBRATION, [LINE_TRIGGERS] = OW_TRIGGERS, [LINE_COLOUR] = OW_COLOUR, [LINE_BLEND] = OW_BLEND, [LINE_LCD3X] = OW_LCD3X,
 		[LINE_OUTPUT] = OW_OUTPUT, [LINE_VOXEL] = OW_VOXEL, [LINE_DISCORD] = OW_DISCORD, [LINE_TOUCH] = OW_TOUCH, [LINE_RUN] = OW_RUN, [LINE_REACH] = OW_REACH, [LINE_OP_HUD] = OW_OP_HUD, [LINE_TITLE] = OW_TO_TITLE, [LINE_SAVES] = OW_SAVES, [LINE_ROMS] = OW_ROMS };
 	switch (kind) {
-	case LINE_ACHIEVEMENTS: return options_word(OW_ACHIEVEMENTS);
 	case LINE_STATS: return analytics_word(AW_ROW);
 	case LINE_UPDATE: return update_name();
 	case LINE_UPDATES: return update_word(UW_ROW);
@@ -176,7 +175,7 @@ static const char *line_name(int kind) {
 }
 
 void options_describe(FILE *f) {
-	static const char *const lines[] = { [LINE_ACHIEVEMENTS] = "achievements", [LINE_CONTROLS] = "controls", [LINE_STATS] = "statistics", [LINE_UPDATE] = "update",
+	static const char *const lines[] = { [LINE_CONTROLS] = "controls", [LINE_STATS] = "statistics", [LINE_UPDATE] = "update",
 		[LINE_FULLSCREEN] = "fullscreen", [LINE_SCALE] = "scale", [LINE_SMOOTH] = "smooth", [LINE_SOUND] = "sound", [LINE_MUSIC] = "music",
 		[LINE_EFFECTS] = "effects", [LINE_FAST] = "fast", [LINE_VIBRATION] = "vibration", [LINE_TRIGGERS] = "triggers", [LINE_COLOUR] = "colour",
 		[LINE_BLEND] = "blend", [LINE_LCD3X] = "lcd3x", [LINE_OUTPUT] = "output", [LINE_VOXEL] = "depth", [LINE_UPDATES] = "updates",
@@ -184,7 +183,7 @@ void options_describe(FILE *f) {
 	analytics_ask_describe(f);
 	news_box_describe(f);
 	controls_describe(f);
-	if (awards_open()) { awards_describe(f); return; }
+	if (stamps_shown()) { stamps_describe(f); return; }
 	if (!O.open) return;
 	int kind = options_line_kind();
 	const char *value = options_line_turns(kind) ? value_word(kind) : kind == LINE_STATS ? analytics_word(analytics_consent() == ANALYTICS_ON ? AW_ON : AW_OFF) : "-";
@@ -206,11 +205,6 @@ static void line_draw(int x0, int y, int kind, bool on) {
 		look_pointer(l - 5, y, 4, true, PET_ORANGE);
 		look_pointer(r + 4, y, 4, false, PET_ORANGE);
 		return;
-	}
-	if (kind == LINE_ACHIEVEMENTS) {
-		char count[32];
-		snprintf(count, sizeof count, "%s%d/%d", achievement_count(true) ? "NEW " : "", achievement_count(false), achievement_total());
-		look_text(x0 + VALUE_R - look_text_width(count), y, count, LOOK_GOLD, LOOK_SHADE, TEXT_LEFT);
 	}
 	const char *value = kind == LINE_STATS ? analytics_word(analytics_consent() == ANALYTICS_ON ? AW_ON : AW_OFF) :
 		kind == LINE_UPDATE ? update_value() : NULL;
@@ -281,7 +275,6 @@ static const char *note_words(int kind) {
 	const char *audio = audio_note(kind);
 	if (audio) return audio;
 	switch (kind) {
-	case LINE_ACHIEVEMENTS: return options_word(OW_ACHIEVEMENTS_NOTE);
 	case LINE_CONTROLS: return options_word(OW_CONTROLS_NOTE);
 	case LINE_STATS: return analytics_word(AW_ROW_NOTE);
 	case LINE_UPDATE: return update_note();
@@ -325,11 +318,15 @@ static void box_draw(int x0, int y0) {
 	static const OptionsWord asks[PAGE_COUNT] = { OW_ASK_DISPLAY, OW_ASK_AUDIO, OW_ASK_GAME };
 	SDL_Rect b = box_rect(x0, y0), r = page_rect(x0, y0);
 	look_info(b.x, b.y, b.w, b.h, NULL);
-	look_caps(r.x + 2, b.y + 2, options_word(OW_INFORMATION), LOOK_PAGE, (SDL_Color){ 0, 0, 0, 0 });
+	SDL_Rect reset = hint_rect(x0, y0);
+	bool shortcut = !O.asking && options_page_resets();
+	if (!shortcut || r.x + 6 + look_caps_width(options_word(OW_INFORMATION)) <= reset.x)
+		look_caps(r.x + 2, b.y + 2, options_word(OW_INFORMATION), LOOK_PAGE, (SDL_Color){ 0, 0, 0, 0 });
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_PAGE);
 	/* (the scene in STATUS's slot, the box's height, beside the page) */
 	if (O.page == PAGE_DISPLAY) options_scene_draw(look_slot(b.x + 2, b.y + 2, SCENE_W, b.h - 5));
 	int most = (r.h - 2) / LOOK_LINE;
+	if (shortcut) control_tag(reset.x + reset.w, b.y + 1, BTN_START, options_word(OW_DEFAULT));
 	if (!O.asking) {
 		look_wrapped(note_words(options_line_kind()), r.x + TEXT_IN, r.y + 3, r.w - 2 * TEXT_IN, most, LOOK_INK, LOOK_INK_SHADE);
 		return;
@@ -352,7 +349,6 @@ static void options_panel_draw(void) {
 	frame_part_end("options: the scene", part);
 	part = frame_part_begin();
 	pet_panel_draw(x0, y0, options_word(OW_TITLE));
-	if (options_page_resets()) look_band_hint(x0, y0, CORE_W, "START", options_word(OW_DEFAULT));
 	frame_part_end("options: the panel", part);
 	part = frame_part_begin();
 	list_draw(x0, y0);
@@ -368,6 +364,6 @@ void options_draw(void) {
 	if (analytics_ask_shown()) analytics_ask_draw();
 	else if (news_box_shown()) news_box_draw();
 	else if (controls_shown()) controls_draw();
-	else if (awards_open()) awards_draw();
+	else if (stamps_shown()) stamps_draw();
 	else if (O.open) options_panel_draw();
 }
