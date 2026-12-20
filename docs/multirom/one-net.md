@@ -8,12 +8,18 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T17:16:29Z }
 
 # One net: the design (issue #82)
 
-What a run meets once BN5's viruses, Navis, chips, Souls and DarkChips
-all run in BN6's own engine ([Transplanted families](families.md)). Reasoned with
-the game-design skill and decided on the owner's delegation (12 October
-2026: "finish it completely, then come back"); each call stands until the
-owner overturns it. It replaces #57's "territories, no wild mixing",
-which two engines forced.
+Every battle runs in Gregar's engine. The [launcher](overview.md)
+requires Gregar, [Double Team DS](../rom/bn5-ds.md) and either Red Sun
+or Blue Moon for a new run and for Continue, on PSP as on the other
+platforms. The older nets can still be turned off in [Extras](../game/meta/extras.md).
+That choice controls generation, while the three cartridges continue to
+supply the same chip ids, artwork and battle tables.
+
+The design below began on 12 October 2026 for issue #82. The
+[encounter groups](../game/progression/encounter-groups.md) replaced
+its visitor rolls in November. The [registry](chip-registry.md) and
+[Library](../game/meta/library.md) figures reflect 20 December 2026.
+The dated implementation rounds preserve what was tested at each step.
 
 - **The experience:** one Battle Network. The older net's areas keep
   their own viruses and Navis, everything the run carries (its folder,
@@ -70,13 +76,11 @@ The calls:
 3. **Guardians:** BN5's Navis fight in BN6's engine. Where they stand
    stays (half the runs on the acts BN5 dresses, where BN5 sets them
    roaming); in the deep acts both nets' Navis share one pool by band.
-4. **Chips:** every BN5 chip is a chip of the run, registered in BN6's
-   tables; a chip both games have by name is one chip, BN6's. They come
-   into the pack, the folder, the PET's Library (after BN6's, numbered
-   on), the shops and traders of the older net's areas (half their stock),
-   and BN5's viruses drop their own rewards. The starting folders stay
-   BN6's. A run continued without BN5's ROM keeps its BN5 chips: they sit
-   out of battles until the ROM is back, and MegaMan says so.
+4. **Chips.** A chip shared by name keeps one run id in the Pack,
+   folder and Custom screen. Acquiring it fills its numbered slots on
+   each relevant PET Library page. Ordinary finds draw from the area's
+   catalogue and Gregar's. Viruses pay their own translated drops.
+   Starting folders stay Gregar's.
 5. **Souls serve every battle**, not the older net's alone: UNITE on
    BN6's Custom screen, by BN5's rule (the last chip picked, of the Soul's
    kind, given up), once a battle each, for the turns BN5 gives it. One
@@ -88,9 +92,11 @@ The calls:
    owner's call B, unchanged). BN6's own burn a BugFrag a use and fall
    back to their base chip without one; BN5's come into the hand only
    while MegaMan worries (BN5's mood, brought into BN6's battles: the
-   finer calls below). One of each kind, three in a folder (BN6's rule). The flames:
-   BN5's on its acts, offering its kinds; BN6's on its own, offering its
-   four.
+   finer calls below). Keep one of each kind and at most three in a
+   folder. Each net has its own flame offers. BN4's ten include Hole,
+   DrkLine, ElemDark, BugCurse and BlakBarr at the same warning and
+   price. Its 17 own dark Navi grades come from defeating a Navi with
+   dark power.
 7. **Nothing reaches the meta loop:** variety, not power, as before.
 
 The finer calls, made once the run's code was mapped (12 October 2026):
@@ -129,34 +135,28 @@ The finer calls, made once the run's code was mapped (12 October 2026):
 - **A BN5 Navi's Guardian Data** is his own Navi chip, as BN6's guardians
   give theirs: BN5's chips of every kind are in the run's pools now, so the
   key chip of his Soul's kind is no longer needed.
-- **DarkPlus** comes as BN5's chip, by BN5's code, where its ROM is read
-  (NumberMan's Chaos Unison takes it), and BN5's flame offers it there
-  (the owner's call of 13 October 2026); without it, it stays out as now.
-- **DarkInvs** (the owner's call of 13 October 2026): BN5's own replaces
-  BN6's DarkInvs rule wherever BN5's ROM is read, BN5's code in BN6's
-  record 289 as DarkPlus's in 290, the game driving MegaMan; BN6's rule (a
-  BugFrag a use, Invisibl without one, BN6's flame's words) only where
-  BN5's ROM is absent. The price as decided: 20 max HP a battle its dark
-  power ran in, once; one given up for Chaos Unison nothing. Built the
-  same day (The chips' code, DarkInvs, moved).
+- **DarkPlus and DarkInvs** follow BN5's rule in Gregar's slots
+  290 and 289. The [chip code](chips-code.md) uses BN5's versions
+  as decided on 13 October 2026. Giving a chip up for Chaos Unison
+  costs no max HP. Using its dark power costs 20 max HP once in a
+  battle.
 - **A territory's Servers and the duel's race** fight its own records.
 - **Repeats** are kept apart in BN5's pools as in BN6's.
-- **The chips a run can meet are registered**, no more: BN5's standard
-  chips, Megas and DarkChips, Team Colonel's Gigas, the Navi chips of the
-  six Navis who guard runs (V1, SP and DS each) and BN5's Program
-  Advances whose parts are registered. Team ProtoMan's version chips, the
-  Darkloids' and Django's Navi chips (nothing in a run gives them),
-  BugCharg (it reads BN5's NaviCust bugs) and BN5's unfinished Phoenix
-  and DethPhnx stay out. BN6's chip ids are nine bits, and this is what
-  fits.
-- **The Library:** BN6's own Library screen keeps its numbering (its
-  standard tab is a list of 200 and a byte); a BN5 chip shows there only
-  where a tab has room by its own numbers (Mega, Giga, PA), and the run's
-  collection counts every registered chip, the second screen's Library
-  listing BN5's under the older net. (This amends call 4's "numbered on"
-  where BN6's screen cannot.) Amended again on 10 November 2026: the
-  PET's Library is a screen of ours with a page per entry, BN5's its own
-  Library in its own numbers ([The Library, a page per entry](../game/meta/library.md)).
+- **Registered chips.** The [ten-bit registry](chip-registry.md)
+  includes both BN5 teams, Roll, the Darkloids and Django. Of 315
+  DS rows, 187 own their id and 128 share one. The DS catalogue
+  includes Otenko, GunDelEX, OmegaRkt, LeaderR and ChaosL. RollSP,
+  RollDS and BugCurse keep their BN4 ids. BugCharg, Phoenix and
+  DethPhnx remain outside the registry.
+- **BN4's 193 own rows** include 139 ordinary rewards, ten flame
+  offers, 17 dark Navi rewards and 19 Program Advances. BugChain is
+  a loan from the Net Square's Pack for NetBattles. CannMode,
+  SwrdMode and FinalGun are confined to the [Battle Lab](../game/battle-lab.md)
+  Real-Op editor. Marking, ThunPlus, AquaPowr and WoodPowr are
+  checked separately against the source game.
+- **The [PET Library](../game/meta/library.md)** counts numbered
+  permanent acquisitions. The DS page has 271 slots. BN4's table
+  has 275 rows and its page counts 274 after excluding BugChain.
 - **UNITE and the Beast Out emblem share one place** on the Custom screen
   (BN6's emblem is BN5's UNITE button, the same slot): it is UNITE while
   the last chip picked lights a held Soul, and the Beast Out emblem
@@ -211,40 +211,27 @@ run, meta as variety):
   and every battle under the Gentle helper never). The deep's acts never
   take a visitor (the Undernet's and the Graveyard's areas, the Nest, the
   dark warp's Undernet layers and trips back to them).
-- **The deep takes the place of a territory**: until 12 November 2026;
-  since, where BN5's Undernet or Nebula Area dresses the deep's area its
-  battles are that area's own records. As built then: where BN5's Undernet or
-  Nebula Area dresses the deep's area, its battles are still the coin's,
-  both nets'; without BN5's ROM, or where its area there could not be
-  fought in BN6's engine, BN6's alone.
-- **The older net's half of the finds is its catalogue**: every chip of
-  the registry that plays in BN6's battles (BN5's own ids, and those BN6
-  has by name at BN6's id: a chip both nets have comes in either half),
-  of the tier rolled, BN6's of that tier where BN5's has none; never a
-  DarkChip (flames bring them) nor a Program Advance. Half the time on the
-  older net's areas and in the deep, where BN5's ROM is read: the Net
-  Dealers' stock, the Mystery Data, the vaults', Servers' and the gift's
-  picks (all of roll_chip); a Chip or BugFrag Trader's list half each
-  rarity's, BN6's pool's records fitted as before and as many of BN5's
-  catalogue's of each rarity. Home's requests pay in BN6's chips. As
-  BN5's chips' code moves in (Not yet, The chip registry), its own come
-  more often: today a dozen of its own play. Since 12 November 2026 the
-  half is the area's own game's catalogue: BN4's on BN4's areas, made the
-  same way from its chips that play, and in the deep every game's read,
-  one chip one weight ([BN4's chips in a run](bn4-chips.md), Where things
-  stand, unit 7).
-- **The Library**: the profile keeps ids to 511 (Profile.library_x past
-  BN6's 320); the classes' marks (STD, MEGA, GIGA COMP) stay BN6's, so no
-  mark needs BN5's ROM; the older net's own chips are counted apart
-  ("Older Net": those held of those a run can find now) and listed on the
-  second screen's Library, under its counts where it has room (a tab
-  with no card, a larger display); the collection (a vault's count, new
-  this run) counts every chip a run can hold of either net. (Since 10
-  November 2026 BN5's page of the Library is that count and that list:
-  [The Library, a page per entry](../game/meta/library.md).)
+- **The deep's formations** follow the area's own records. This
+  replaced the October coin toss between the two nets on 12 November
+  2026. Older families still appear in the act's encounter groups.
+- **The older net's half of the finds.** With the older nets enabled,
+  `loot_layer_nets` selects the area's game or the union of BN5 and
+  BN4 in the deep. `LOOT_OLDER_SHARE` gives it 50 percent of the
+  draws. `loot_pool_pick` tries that catalogue at the rolled tier and
+  uses Gregar's pool when the tier has no candidate. `chip_pool.c`
+  gives each eligible id one place per catalogue. A shared id has
+  one place in the union even if both games list it.
+  `roll_chip` supplies Mystery Data, dealers and other ordinary
+  rewards. Adding a regular id to the registry reaches future layers
+  through this path. Dark offers, mode-specific chips and advances
+  have separate routes.
+- **The Library** stores ids through 1023. A vault counts a shared
+  chip once. The title's STD, MEGA and GIGA COMP marks remain
+  Gregar's. Each older game's page has its own count.
 - **BN5's viruses' rewards and green Mystery Data** come through the
-  registry: its id for the chip where it plays, the stand-in's 200 zenny
-  where it sits out.
+  registry. `reward_as` pays the 200 zenny substitute for a source
+  reward without a payable id, including restricted chips and records
+  without a Pack entry.
 - **Words**: the act's card says "Older Net" in a territory, "Both Nets"
   in the deep, "Nets meet" in a BN6 area from act 2 where visitors can
   come (none under the Gentle helper); MegaMan names the first native
@@ -270,12 +257,8 @@ patterns of parity across the nets, an honest telegraph, costed power):
 - **A BN5 guardian's Guardian Data** gives his own Navi chip, BN5's V1 of
   him in the first three acts and his SP from the fourth on (and on later
   cycles), as BN6's guardians give V1 there and EX or SP after: BN5 has
-  no EX between them, and its SP stands where BN6's EX and SP do. Where
-  his SP sits out of BN6's battles (its code not moved yet: The chip
-  registry), his V1, so the data never gives a chip that cannot play;
-  never his DS (BN5's dark gate, a chip of the darkness the run prices
-  apart). His reward rows' Navi chips pay an Unlocker's price, as BN6's
-  guardians' do.
+  no EX between them. The DS grade has its own dark gate. His
+  reward rows' Navi chips pay an Unlocker's price, as Gregar's do.
 - **His HP**: his own at the version his act's band takes, capped at
   its top as he spawns (BN6_SPAWN_HP), the Net's clock's tenth a notch on
   the capped HP, BN6's guardians' band (no three-quarters discount: the
@@ -321,8 +304,9 @@ patterns of parity across the nets, an honest telegraph, costed power):
   paid for DrkSword; ShadowSoul's Chaos Unison with DarkInvs given up and
   its DarkInvs fired leaves 100 of 100 and the BugFrags as they were. The autopilot picks no DarkChip of
   either net and never presses A on UNITE or the emblem.
-- **Without BN5's ROM**: its chips sit out and its Souls sleep; MegaMan
-  says both once after a CONTINUE ("I can't feel the old Souls,Lan...").
+- **Continuing a run** requires all three games. The October rule
+  that sidelined BN5's chips and Souls on a partial installation has
+  been retired.
 
 What to watch, and measure ([The meta layer's design](../game/meta/design.md#measuring-it), Measuring it): a visitor whose
 pairing the band does not see (two that pin a row between them); the
@@ -330,7 +314,9 @@ strongest Soul for a folder taken every battle now that it serves every
 battle (each still costs a chip and comes once); a Soul and a Cross read
 as one thing; DarkChips' uses and the max HP they took, per net.
 
-**Its groundwork (M0, in place; nothing a player meets changes yet):** a
+## Implementation history
+
+**The first experiment (M0, October 2026).** A
 record of BN5's becomes an Encounter of BN6's (`src/core/xbattles.c`): its
 foes by BN6's ids (a family both games have by name BN6's, at the tier of
 its version; a family moved into the engine its installed ids), its field
@@ -351,8 +337,7 @@ Nebula Area 3, Oran Area 2, the Undernet 1, End Area none; 44 with
 CanGard alone, before Handi and the lava); the xrecord step fights one
 ([Dev tools](../devtools/overview.md)). Not fought yet: its Navis (M2).
 
-**Native territories, chips in runs, visitors and the deep (D1, in place,
-issue #82):** a territory's random battles are its own records fought in
+**Native territories, chips in runs, visitors and the deep (D1, October 2026).** A territory's random battles are its own records fought in
 BN6's engine where every one of its records can be (all 214 can, with
 BN5's ROM read and its families moved in): `loot_layer_nets` sets the
 layer's territory, `make_encounter` rolls it (`xterritory_encounter`),
@@ -368,7 +353,7 @@ families' roles from `src/core/visitor_families.c`) and the deep's coin
 The chip pools are per net (`src/core/chip_pool.c`), the older net's half
 of finds and stock comes through `loot_pool_pick`, a trader's list of
 both nets is written at `EMU_FREE + 0x168000` ([Running the game's own logic](../engine/emulation/overview.md)). The
-profile's Library holds every id to 511. `build.py pacing` lists the
+profile's Library then held every id to 511. `build.py pacing` lists the
 native territories, the deep's share of the older net's battles and the
 visitors (none past the band); `--dev visitors` gives every battle the
 rules allow a visitor ([Dev tools](../devtools/overview.md)). LAYER_MAKE 92 (the stock rolls

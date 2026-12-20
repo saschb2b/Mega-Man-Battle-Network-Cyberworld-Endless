@@ -1,0 +1,7 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-20",
+  "name": "Five more rewards from the DS cartridge",
+  "result": "All 482 prepared ranges match. The OmegaRkt, LeaderR and ChaosL comparisons reach the return to battle. GunDelEX cancels on tap and deals 46 or 240 on the two longer inputs in both traces. Otenko is present from t34 through t632, with deletion on the last record.",
+  "meaning": "Use the held attack from BN5 for GunDelEX. Keep the 600-tick timer with Gregar’s boost logic for Otenko. The two original RAM palettes are supplied by the DS card bank."
+}

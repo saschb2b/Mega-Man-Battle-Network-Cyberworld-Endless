@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-20",
+  "feature": "BN4's virus families in BN6's engine",
+  "name": "Six BN4 visitors in the battle engine and the encounter pool",
+  "result": "Six xrom-viruses scenarios won. Six independent changes to the first state numbers caught by the differential. All six V1 single battles won by the autopilot, 36 repeat-family battles measured and pressure and cost emitted by tools/encounter_tags.py engine. All 36 version replays passed 1,200 frames each. Three unprotected openings matched for 300 frames each. GutsMan V1 still passed. The hold shader comparison rejected separate changes to each hold timer, each flag, each shader and the clock phase. First encounters in 912 generated layers included all six families in 212 places across 27 distinct versions.",
+  "meaning": "The new visitors can be placed and fought in generated encounters using the same measurements as the existing families.",
+  "link": "../multirom/families.md"
+}

@@ -6,10 +6,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn4.h"
 #include "bn5.h"
 #include "bn6.h"
 #include "rom.h"
 #include "song_table.h"
+#include "xchips_bn4.h"
 #include "xnavi_recipe.h"
 #include "xvirus_bn4_copy.h"
 #include "xvirus_dispatch.h"
@@ -113,10 +115,10 @@ static bool ref_ok(const XVirusFamily *f, XvRef r) {
 	return r.own ? (r.addr & 1) && xvirus_is_code(f, r.addr & ~1u) : bn6_routine(r.addr);
 }
 
-/* the families' region: their code from XV_CODE, their art from XV_ART; their one stub the chip writer's (XV_CHIP_WRITER,
- * their support chips' family BN5's: xvirus_dispatch.c) */
-static const XvRegion families = { XV_CODE, XV_ART, XV_ART, XV_ART_END, XV_CHIP_WRITER, XV_STUBS_END, false, XV_LATE_ART, XV_LATE_ART_END,
-	XV_LATE_CODE, XV_LATE_CODE_END };
+/* the families' region: their code from XV_CODE, their art from XV_ART; the chip writer and the word of panel data
+ * that Dharma reads exactly as AirHoc does (the shared stub's entry alone) */
+const XvRegion xvirus_family_region = { XV_CODE, XV_ART, XV_ART, XV_ART_END, XV_CHIP_WRITER, XV_STUBS_END, false, XV_LATE_ART, XV_LATE_ART_END,
+	XV_LATE_CODE, XV_LATE_CODE_END, .stubs2 = XC4_COLL_PANEL_WORD, .stubs2_end = XC4_COLL_PANEL_WORD + 1 };
 
 static bool blocks_ok(const XVirusFamily *f, const XvRegion *r, char *why, size_t n) {
 	if (f->nblocks < 1) return no(why, n, "no blocks");
@@ -192,24 +194,36 @@ static bool data_ok(const XVirusFamily *f, char *why, size_t n) {
 /* (a hook entered past its routine's push is code of its own blocks; a state never is) */
 static bool refs_ok(const XVirusFamily *f, char *why, size_t n) {
 	for (int i = 0; i < f->nstates; ++i)
-		if (!ref_ok(f, f->states[i]) || f->states[i].entered) return no(why, n, "state %d (%08x)", i, (unsigned)f->states[i].addr);
+		if (!ref_ok(f, f->states[i]) || f->states[i].entered || f->states[i].collision) return no(why, n, "state %d (%08x)", i, (unsigned)f->states[i].addr);
 	for (int i = 0; i < XV_HOOKS; ++i)
-		if (!ref_ok(f, f->hooks[i]) || (f->hooks[i].entered && (!f->hooks[i].own || f->hooks[i].clone)))
+		if (!ref_ok(f, f->hooks[i]) || (f->hooks[i].collision && (i != 2 || !f->hooks[i].entered || f->game != XROM_BN4_RED_SUN_US)) ||
+			(f->hooks[i].entered && (!f->hooks[i].own || f->hooks[i].clone)))
 			return no(why, n, "hook %d (%08x)", i, (unsigned)f->hooks[i].addr);
 	return true;
 }
 
-/* its calls out (each to one of BN6's routines, one of its region's stubs, or the dispatch's spawner for one of its
- * game's) and its immediates */
-/* its XvCallIn: two instructions of its own code made a call, to a stub of its region alone */
+bool xvirus_region_stub(const XvRegion *r, uint32_t to) {
+	return r && ((to >= r->stubs && to < r->stubs_end) || (to >= r->stubs2 && to < r->stubs2_end));
+}
+
+/* A checked pair of instructions can use a stub in this region or one of
+ * the three transformations that the original instruction words identify. */
 static bool calls_in_ok(const XVirusFamily *f, const XvRegion *r, char *why, size_t n) {
 	for (int i = 0; i < f->ncalls_in; ++i) {
 		const XvCallIn *k = &f->calls_in[i];
-		bool stub = (k->to >= r->stubs && k->to < r->stubs_end) || (k->to >= r->stubs2 && k->to < r->stubs2_end);
+		bool stub = xvirus_region_stub(r, k->to);
+		if (k->to == XV_REUSE_COLLISION) stub = f->game == XROM_BN4_RED_SUN_US && k->at == BN4_GAIA_COLLISION && k->was == 0xF974F757u;
+		if (k->to == XV_GAIA_ROCK) stub = f->game == XROM_BN4_RED_SUN_US && k->at == BN4_GAIA_ROCK_ARG && k->was == 0x7DEA9E08u;
+		if (k->to == XV_DAMAGE_COMPARE) stub = f->game == XROM_BN4_RED_SUN_US && k->at == BN4_MOLOKO_GUARD_HIT && k->was == 0x29008D19u;
 		if (!stub || (k->at & 1) || !xvirus_is_code(f, k->at) || !xvirus_is_code(f, k->at + 2))
 			return no(why, n, "its call in at %08x goes to %08x, no stub of its region", (unsigned)k->at, (unsigned)k->to);
 	}
 	return true;
+}
+
+/* A late family can share the same attack its chip installs. */
+bool xvirus_chip_call(const XVirusFamily *f, const XvPair *c) {
+	return f->game == XROM_BN4_RED_SUN_US && c->from == BN4_WEATHER_BREATH && c->to >= XC4_CODE && c->to < XC4_ART;
 }
 
 static bool calls_ok(const XVirusFamily *f, const XvRegion *r, char *why, size_t n) {
@@ -220,11 +234,12 @@ static bool calls_ok(const XVirusFamily *f, const XvRegion *r, char *why, size_t
 		/* (one of BN6's routines, of the moved objects' or its region's stubs, or the second-level dispatch's spawner where it
 		 * calls one of its game's; a chip's unit, a routine of a Navi's copy of a type it runs as theirs: never another) */
 		uint32_t spawner = xvirus_dispatch_spawner(f->game, c->from);
-		bool stub = (c->to >= r->stubs && c->to < r->stubs_end) || (c->to >= r->stubs2 && c->to < r->stubs2_end);
+		bool stub = xvirus_region_stub(r, c->to);
 		/* (a chip unit of BN4's: the page's spawner for a third-kind one, xvirus_dispatch.h) */
+		bool chip = xvirus_chip_call(f, c);
 		bool page = spawner && f->game == XROM_BN4_RED_SUN_US && c->to == xvirus_dispatch4_spawner(c->from);
-		if ((c->to & 1) || (spawner ? c->to != spawner && !page : !stub && !bn6_routine(c->to | 1) && !objects_routine(c->to | 1) && !xvirus_bn4_copy_routine(c->to | 1) &&
-			!(r != &families && navis_routine(c->to | 1))))
+		if ((c->to & 1) || (spawner ? c->to != spawner && !page : !stub && !chip && !bn6_routine(c->to | 1) && !objects_routine(c->to | 1) && !xvirus_bn4_copy_routine(c->to | 1) &&
+			!(r != &xvirus_family_region && navis_routine(c->to | 1))))
 			return no(why, n, "call %08x goes to %08x%s", (unsigned)c->from, (unsigned)c->to, spawner ? ", not the dispatch's spawner" : "");
 		for (int k = 0; k < i; ++k)
 			if (f->calls[k].from == c->from) return no(why, n, "call %08x twice", (unsigned)c->from);
@@ -280,12 +295,13 @@ static bool present_ok(const XVirusFamily *f) {
 	return !f->present || (f->game == XROM_BN4_RED_SUN_US && !(f->present & 1) && xvirus_is_code(f, f->present));
 }
 
-/* the bytes its shims take in its home (XV_HOME_SHIMS on): a pre-step's at most, its ranges', chip compares', effect calls' and
+/* the bytes its shims take in its home (XV_HOME_SHIMS on): a BN5 pre-step's at most (BN4's uses its moved code), its ranges', chip compares', effect calls' and
  * directions', two paused presents (its state 0's and its hook 5's) and its entries' */
 uint32_t xvirus_shims_room(const XVirusFamily *f) {
-	uint32_t room = (f->prestep ? XV_SHIM_PRESTEP_MAX : 0) + (uint32_t)f->nranges * XV_SHIM_RANGE_SIZE + (uint32_t)f->ncmps * XV_SHIM_CMP_SIZE +
+	uint32_t room = (f->prestep && f->game == XROM_BN5_DS_US ? XV_SHIM_PRESTEP_MAX : 0) + (uint32_t)f->nranges * XV_SHIM_RANGE_SIZE + (uint32_t)f->ncmps * XV_SHIM_CMP_SIZE +
 	                (uint32_t)f->nsides * XV_SHIM_SIDE_SIZE;
 	for (int i = 0; i < f->nsound_calls; ++i) room += xvirus_shim_sound_size(f->sound_calls[i].when);
+	for (int i = 0; i < f->ncalls_in; ++i) if (f->calls_in[i].to == XV_DAMAGE_COMPARE) room += XV_SHIM_DAMAGE_SIZE;
 	room += 2u * XV_SHIM_PAUSED_SIZE * (f->present != 0);
 	for (int i = 0; i < f->neffect_calls; ++i) room += (uint32_t)xvirus_shim_effect_size(f->effect_calls[i].n);
 	for (int i = 0; i < XV_HOOKS; ++i) room += f->hooks[i].entered ? XV_SHIM_ENTRY_SIZE : 0;
@@ -395,7 +411,7 @@ bool xvirus_recipe_ok(const XVirusFamily *f, char *why, size_t n) {
 	if (f->home < XV_HOMES || f->home + XV_HOME_SIZE > XV_CODE || (f->home - XV_HOMES) % XV_HOME_SIZE) return no(why, n, "home %08x", (unsigned)f->home);
 	if (!f->struct1 || !f->struct2 || (f->held && (f->held < BUS || f->held >= BN6_END))) return no(why, n, "its records");
 	if (f->ice != XV_ICE_OWN && (f->ice < 0 || f->ice > XV_ICE_MAX)) return no(why, n, "an ice block of size %d", f->ice);
-	return code_ok(f, &families, why, n) && refs_ok(f, why, n) && art_ok(f, &families, why, n) && shims_ok(f, why, n);
+	return code_ok(f, &xvirus_family_region, why, n) && refs_ok(f, why, n) && art_ok(f, &xvirus_family_region, why, n) && shims_ok(f, why, n);
 }
 
 bool xvirus_code_ok(const XVirusFamily *f, const XvRegion *r, char *why, size_t n) {

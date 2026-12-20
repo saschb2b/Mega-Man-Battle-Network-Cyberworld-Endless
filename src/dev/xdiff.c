@@ -275,7 +275,6 @@ static void objects_out(Side *g, const uint8_t *s1, int n1, const uint8_t *s3, i
 }
 
 /* the events its hooks logged since the last record (made with the logs) */
-#define EVENTS_OUT 8192
 static XdEvent *events;
 
 /* BN5's Dark Soul's AI data (BN5_DARK_SOUL_ID's object in play among the first kind's), 0 none */
@@ -292,7 +291,7 @@ static void apart4_out(Side *g);
 
 static void frame_out(Side *g) {
 	const View *v = &g->v;
-	int nev = g->log && events ? xd_take(g->log, events, EVENTS_OUT) : 0;
+	int nev = g->log && events ? xd_take(g->log, events, XD_EVENTS_MAX) : 0;
 	uint8_t s1[BN6_T1_COUNT], s3[BN6_T3_COUNT], s4[BN6_T4_COUNT];
 	int n1 = in_play(v, v->t1, BN6_T1_SIZE, v->nt1, s1), n3 = in_play(v, v->t3, BN6_T1_SIZE, BN6_T3_COUNT, s3);
 	int n4 = in_play(v, v->t4, BN6_T4_SIZE, BN6_T4_COUNT, s4);
@@ -840,7 +839,7 @@ static bool logs_start(Side *a, Side *b, const Spec *s) {
 	a->log = a->out && hooked ? xd_log_start(a->v.game, fams, n, navis) : NULL;
 	b->log = b->out ? xd_log_start(6, fams, n, navis) : NULL;
 	if (!summon_keys(s, a->log, b->log, fams, n)) return false;
-	events = malloc(EVENTS_OUT * sizeof *events);
+	events = malloc(XD_EVENTS_MAX * sizeof *events);
 	if ((a->out && hooked && !a->log) || (b->out && !b->log) || !events) return false;
 	if (s->replay && a->log && b->log) xd_replay(b->log, a->log, s->twins, s->ntwins);
 	if (s->replay && b->log) xd_replay_lag(b->log, s->lag);

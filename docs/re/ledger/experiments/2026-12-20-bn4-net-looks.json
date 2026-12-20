@@ -1,0 +1,7 @@
+{
+  "feature": "The net maps' own pieces on generated layers",
+  "date": "2026-12-20",
+  "name": "BN4 Comp, HP, deep and country maps, their battle stages and Gregar backdrop variants",
+  "result": "Red Sun USA supplied 27 looks on ten Net sheets. Scanning the map and story background selectors identified 22 map stages and four special stages. The host installed all of them. A zero scroll display mask hid the tower animation even as the VRAM tiles changed. Enabling BG3 showed its purple loops. The meteor also needed 256-colour BG3 to show its stars. The last battle number, 9, adds a manual palette transform to 3. The host drew the loop on x34 with matching encounter state every thirty frames against x28 for 1,450 frames. Gregar's eight native pairs all have the same scroll within each pair. A probe switched and restored all eight pairs of records and lists. All were checked in the game.",
+  "meaning": "Preserve each map's own animation and palette, select a venue only for its battle, and keep the original streams compressed. See docs/rom/bn4.md, docs/rom/net-maps.md and docs/world/level-design/identity.md. The Red Sun checks do not verify Blue Moon."
+}

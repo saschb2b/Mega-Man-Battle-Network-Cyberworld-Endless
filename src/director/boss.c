@@ -341,7 +341,8 @@ static void fight_begin(void) {
 	 * a party's, the hook still set, had left him at his own) */
 	if (boss_party_fight && boss_party_fight(&e, own, B.fought_hp)) return;
 	if (!ambush_dark()) emu_battle_hp(own, B.fought_hp);
-	emu_battle_force(&e);
+	if (B.foe == GUARDIAN_BN4_DUO) boss_stage_bn4_fight(&e, -1);
+	else emu_battle_force(&e);
 }
 
 /* Both entrances wait for MegaMan to reach his mark. */

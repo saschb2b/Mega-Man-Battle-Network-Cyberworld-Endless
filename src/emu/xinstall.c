@@ -45,7 +45,10 @@ void xinstall_core(int families, int navis) {
 	 * install, it does nothing) */
 	if (bn5) xchips_code_install();
 	/* (BN5's Navis that spawn the chips' copies of their types, after that code: DarkProto's shield and blade) */
-	if (team) xnavi_install_after_chips();
+	if (team) {
+		xnavi_install_after_chips();
+		xchips_boss_install();
+	}
 	/* (BN4's chips' code where its ROM is read: its own region and numbers, after BN5's so both find the grown tables) */
 	if (bn4) xchips_bn4_code_install();
 	xvirus_install(families, bn5, bn4);

@@ -1,0 +1,15 @@
+{
+ "bn4": "0x122",
+ "bn6": "0x244",
+ "clock": "state",
+ "foes": [
+  "0x13",
+  "0x14",
+  "0x15",
+  "0x16",
+  "0x17",
+  "0x18"
+ ],
+ "what": "Gaia's sound 0x122 in the grown song table",
+ "why": "Gaia builds 0x122 from 0x23 and 0xFF at 0x080BB4A0. The grown table keeps its song at 0x244."
+}

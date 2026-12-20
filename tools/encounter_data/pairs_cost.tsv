@@ -1829,3 +1829,6 @@ label	mode	spec	seed	frames	won	hp_lost	pressure20	own_panels	foe_panels	taken	f
 4:72+4:73	fight	2F0@62/2F6@61	3	2910	0	10	30	b	-	0	2	2
 4:72+4:74	fight	2F0@62/2FC@41	3	2970	0	80	60	b	-	0	2	2
 4:73+4:74	fight	2F6@62/2FC@41	3	3000	0	220	100	b	-	0	2	2
+4:75+4:76	fight	302@62/308@61	3	2970	0	410	180	b	b	0	2	2
+4:75+4:77	fight	302@62/30E@61	3	3000	0	525	165	b	-	0	2	2
+4:76+4:77	fight	308@62/30E@61	3	2640	1	50	35	b	-	0	2	2

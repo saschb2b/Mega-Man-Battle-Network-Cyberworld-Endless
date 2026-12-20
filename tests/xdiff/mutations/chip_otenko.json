@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Otenko keeps the longer timer",
+  "spec": "chip_otenko",
+  "poke6": [
+   "080DCB68:0708"
+  ],
+  "what": "Put back the original Gregar timer of 1,800 ticks. The lifetime check must fail even though the spawn matches."
+ }
+]

@@ -22,6 +22,7 @@
 #define BN6_PANEL_ROW         0x0B        /* u8 its row (0x0800C55C) */
 #define BN6_PANEL_SPOT        0x0C        /* u8 from BN6_PANEL_SPOT_TABLE by row * 8 + column (0x0800C558) */
 #define BN6_PANEL_SPOT_TABLE  0x0800C5B8u /* ... 40 bytes (0x0800C554's literal) */
+#define BN6_PANEL_HOLE_STEP   0x0800C3D4u /* hole timer and the last 60 ticks' blink (0x0800C3F2) */
 #define BN6_PANEL_STATE       0x0E        /* u16 0x258 at the field's start (0x0800C488's r1, stored at 0x0800C562; BN4's +0xC) */
 #define BN6_PANEL_SIDE_TIMER  0x10        /* u16 the side's timer (the setter 0x0800CC14 stores it, BN5's +0x12: tests/xdiff/legit.json's
                                            * panel layout), 0 at the field's start */
@@ -202,6 +203,8 @@
                                              r4 free): where BN5 tests its sea (0xA) too, */
 #define BN6_ARRIVED_END       0x0801A3D8u /* ... its pop {r4,r7,pc} */
 #define BN6_COLL_IMMOBILE     0x22        /* u16 frames left held (BN5's +0x24), BN6_OBJ_IMMOBILIZED cleared at 0 (0x0800E8E2) */
+#define BN6_HOLD_FLASH        0x0801690Au /* the held object's shader from BN6_HOLD_COLOURS by battle timer bit 1 */
+#define BN6_HOLD_COLOURS      0x08016930u /* u16 pair, 0 and 0xFFFF */
 #define BN6_OBJ_IMMOBILIZED   0x4000      /* BN6_COLL_FLAGS: it cannot move (bn6f OBJECT_FLAGS_IMMOBILIZED) */
 #define BN6_OBJ_FLOATS        0x20        /* BN6_COLL_FLAGS: it floats (bn6f OBJECT_FLAGS_FLOATSHOE) */
 #define BN6_SEA_HOLD          0x14        /* the frames BN5's sea holds it (movs r0,#0x14 at 0x080171D4) */

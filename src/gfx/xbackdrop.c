@@ -3,7 +3,7 @@
  * map, its offset, palette, its RAM, its size; BN4's with a buffer after
  * its tiles and after its map, docs/rom/bn4.md), a list of GFXAnim scripts
  * and an entry of scroll callbacks per number. Tiles and map are LZ77,
- * decoded and encoded again as literal blocks; a palette is a size word,
+ * kept compressed; a palette is a size word,
  * then colours; a tile animation's frames are lists of tile numbers (flips
  * in bits 10-11) in a sheet of tiles, a palette animation's frames
  * colours. Callbacks are code: an entry is BN6's own whose callbacks do
@@ -17,10 +17,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn4.h"
+#include "bn6_map.h"
 #include "bytes.h"
 #include "debug.h"
 #include "emu.h"
-#include "lz.h"
 #include "rom.h"
 
 #define XBG_AT   FREE_BACKDROPS          /* (docs/engine/emulation/) */
@@ -29,7 +30,9 @@
 #define XMAP_END FREE_MAP_BACKDROPS_END
 #define BUS      0x08000000u
 #define BN6_BGS  22                      /* BN6's own, 0x00-0x15 */
-#define SCRIPTS_MAX 12                   /* (a battle background's lists hold 2 at most, a net map's 10) */
+#define SPECIAL_BGS 4                    /* Duo and the three tournament venues */
+#define EXTRA_BGS (XAREAS_MAX + SPECIAL_BGS)
+#define SCRIPTS_MAX 12
 #define FRAMES_MAX  64
 #define SHAPE_MAX   64
 /* The staging buffer a tile animation names (bn6f off_8001AB8, the same
@@ -48,7 +51,7 @@ static struct {
 	Space sp;
 	uint32_t tables[3];   /* the copies: BGAnimData pointers, animation lists, scroll entries */
 	int n;
-	struct { int rom, bg, id; } bg[XAREAS_MAX];
+	struct { int rom, bg, id; } bg[EXTRA_BGS];
 } X;
 
 static const uint8_t *xr;   /* the ROM a background comes from */
@@ -86,21 +89,15 @@ static bool record_as_bn6(uint32_t rec, uint8_t out[28]) {
 	for (int i = 0; i < 7; ++i) put32(out + 4 * i, get32(xr + (rec - BUS) + 4u * from[i]));
 	return true;
 }
-/* The LZ77 data at `lz` (a bus address in the other ROM) after a header
- * of `nhead` bytes: decoded, encoded again (where it ends is only known by
- * decoding it); the header's address, 0 where it cannot be. */
+/* Keep the original LZ77 stream after the relocated header. Expanding
+ * every block to literals would exhaust both background regions. */
 static uint32_t copy_lz(uint32_t lz, const uint8_t *head, uint32_t nhead) {
 	if (!xptr(lz, 4)) return 0;
-	size_t n = 0;
-	uint8_t *raw = lz77_decompress(xr + (lz - BUS), ROM_SIZE - (lz - BUS), &n), *out = raw ? malloc(nhead + 4 + n + n / 8 + 8) : NULL;
-	uint32_t at = 0;
-	if (out) {
-		memcpy(out, head, nhead);
-		at = put(out, nhead + (uint32_t)lz_literal(raw, n, out + nhead));
-	}
-	free(out);
-	free(raw);
-	return at;
+	const uint8_t *src = xr + (lz - BUS);
+	size_t n = lz77_span(src, ROM_SIZE - (lz - BUS));
+	if (!n || nhead + n > space->end - space->next) return 0;
+	uint32_t at = put(head, nhead);
+	return at && put(src, (uint32_t)n) ? at : 0;
 }
 
 /* A script's frames: how many come before its end, which it returns (0
@@ -165,6 +162,32 @@ static uint32_t made_now(uint32_t from, uint32_t move, uint32_t to) {
 	return to;
 }
 
+/* BN4's second Panel Comp battle uses a manual palette transform. The
+ * first frame jumps into a shared loop elsewhere in the script table.
+ * Inline that loop, whose parameters are colours, then relocate its jump
+ * to its own first frame. The target is the working BG palette, one
+ * bank of 16 colours. See docs/rom/bn4.md. */
+static uint32_t copy_tint(uint32_t s, uint32_t pal_move) {
+	const uint8_t *h = xr + (s - BUS);
+	if (xwords != 9 || !xptr(s, 28) || get32(h) != 4 || get32(h + 4) != BN4_BG_WORK_PALETTE
+		|| h[10] != 1 || !(get32(h + 12) & 0x80000000u) || get32(h + 20) != 2) return 0;
+	uint32_t loop = get32(h + 24);
+	uint8_t out[20 + 8 * FRAMES_MAX];
+	memcpy(out, h, 20);
+	put32(out + 4, get32(h + 4) + pal_move);
+	for (uint32_t i = 0; i < FRAMES_MAX && xptr(loop + i * 8, 8); ++i) {
+		const uint8_t *frame = xr + (loop - BUS) + i * 8;
+		uint32_t at = 20 + i * 8;
+		memcpy(out + at, frame, 8);
+		if (i && get32(frame) == 2 && get32(frame + 4) == loop) {
+			put32(out + at + 4, space->next + 20);
+			return put(out, at + 8);
+		}
+		if (!(get32(frame) & 0x80000000u)) return 0;
+	}
+	return 0;
+}
+
 static uint32_t copy_script_new(uint32_t s, uint32_t pal_move);
 static uint32_t copy_script(uint32_t s, uint32_t pal_move) {
 	uint32_t was = made_of(s, pal_move);
@@ -175,6 +198,7 @@ static uint32_t copy_script_new(uint32_t s, uint32_t pal_move) {
 	if (!xptr(s, 12)) return 0;
 	const uint8_t *h = xr + (s - BUS);
 	uint8_t cmd = h[8], count = h[10];
+	if (cmd == 0x0C) return copy_tint(s, pal_move);
 	if ((cmd != 0 && cmd != 4 && cmd != 0x18) || (cmd != 0 && (!count || count > STAGE_BIG_TILES))) return 0;
 	uint32_t nf, tiles, term = script_frames(s, cmd, count, &nf, &tiles), unit = cmd == 0x18 ? 64 : 32;
 	if (!nf || term > 2) return 0;
@@ -282,38 +306,40 @@ static int scroll_like(const uint8_t *e) {
 	return 2;
 }
 
-/* Each area names at most one battle background. Size all three tables
- * for that upper bound so the last game's entries always have a slot.
- * Every background the other games' areas bring, then BN6's tables with
- * room for them, then the game's loader pointed at those. */
+/* Area backgrounds first, keeping their existing indices stable. Duo
+ * and the three tournament venues have their own records independent of
+ * the map. All are installed together so a saved battle keeps its index. */
 static void copy_all(void) {
-	static uint8_t bgs[4 * (BN6_BGS + XAREAS_MAX)], anims[4 * (BN6_BGS + XAREAS_MAX)], scroll[16 * (BN6_BGS + XAREAS_MAX)];
+	static uint8_t bgs[4 * (BN6_BGS + EXTRA_BGS)], anims[4 * (BN6_BGS + EXTRA_BGS)], scroll[16 * (BN6_BGS + EXTRA_BGS)];
 	memcpy(bgs, R.data + R.layout->battle_bgs, 4 * BN6_BGS);
 	memcpy(anims, R.data + R.layout->battle_bg_anims, 4 * BN6_BGS);
 	memcpy(scroll, R.data + R.layout->battle_bg_scroll, 16 * BN6_BGS);
 	const uint8_t *own = R.data + (get32(bgs) - BUS);   /* (BN6's first record: the map offset and palette RAM its records name) */
-	for (int k = 0; k < XAREAS_MAX; ++k) {
-		const NetAreaDef *a = net_area_def(NET_AREAS + k);
-		if (!a || !a->xbg) continue;
-		int xi = a->xrom - 1;
+	static const int special[SPECIAL_BGS] = { BN4_BG_DUO, BN4_BG_DEN, BN4_BG_EAGLE, BN4_BG_RED_SUN };
+	for (int k = 0; k < EXTRA_BGS; ++k) {
+		const NetAreaDef *a = k < XAREAS_MAX ? net_area_def(NET_AREAS + k) : NULL;
+		if (k < XAREAS_MAX && (!a || a->held)) continue;
+		int xi = a ? a->xrom - 1 : XROM_BN4_RED_SUN_US;
+		if (!XR[xi].data) continue;
+		uint32_t bg = a ? a->xbg : (uint32_t)special[k - XAREAS_MAX];
 		bool have = false;
-		for (int i = 0; i < X.n; ++i) have |= X.bg[i].rom == xi && X.bg[i].bg == a->xbg;
+		for (int i = 0; i < X.n; ++i) have |= X.bg[i].rom == xi && X.bg[i].bg == (int)bg;
 		if (have) continue;
 		from_rom(xi);
 		const XRomLayout *l = XR[xi].layout;
-		uint32_t rec = get32(xr + l->battle_bgs + 4u * a->xbg), list = get32(xr + l->battle_bg_anims + 4u * a->xbg);
+		uint32_t rec = get32(xr + l->battle_bgs + 4u * bg), list = get32(xr + l->battle_bg_anims + 4u * bg);
 		uint8_t theirs[28];
 		uint32_t to = copy_record(rec, own), an = to && record_as_bn6(rec, theirs) ? copy_anims(list, get32(own + 20) - get32(theirs + 20)) : 0;
 		if (!an) {
-			fprintf(stderr, "xbackdrop: background %d of %s not copied (FREE_BACKDROPS full, or not as BN6's): its battles take BN6's\n", a->xbg, l->name);
+			fprintf(stderr, "xbackdrop: background %u of %s not copied (FREE_BACKDROPS full, or not as BN6's): its battles take BN6's\n", bg, l->name);
 			continue;
 		}
 		int id = BN6_BGS + X.n;
 		put32(bgs + 4 * id, to);
 		put32(anims + 4 * id, an);
-		memcpy(scroll + 16 * id, R.data + R.layout->battle_bg_scroll + 16 * (uint32_t)scroll_like(xr + l->battle_bg_scroll + 16u * a->xbg), 16);
-		X.bg[X.n++] = (__typeof__(X.bg[0])){ xi, a->xbg, id };
-		if (emu_debug_on()) fprintf(stderr, "xbackdrop: background %d of %s as %#x, %u bytes so far\n", a->xbg, l->name, id, X.sp.next - XBG_AT);
+		memcpy(scroll + 16 * id, R.data + R.layout->battle_bg_scroll + 16 * (uint32_t)scroll_like(xr + l->battle_bg_scroll + 16u * bg), 16);
+		X.bg[X.n++] = (__typeof__(X.bg[0])){ xi, (int)bg, id };
+		if (emu_debug_on()) fprintf(stderr, "xbackdrop: background %u of %s as %#x, %u bytes so far\n", bg, l->name, id, X.sp.next - XBG_AT);
 	}
 	uint32_t n = BN6_BGS + (uint32_t)X.n;
 	X.tables[0] = put(bgs, 4 * n);
@@ -327,9 +353,7 @@ static void copy_all(void) {
 	for (int t = 0; t < 3; ++t) emu_write32(BUS + R.layout->battle_bg_refs[t], X.tables[t]);
 }
 
-int xbackdrop_install(int area) {
-	const NetAreaDef *a = net_area_def(area);
-	if (!a || !a->xrom || !a->xbg) return -1;
+static int installed(int rom, int bg) {
 	/* (the core's ROM copy made anew: the backgrounds went with the old) */
 	if (X.n && emu_read32(BUS + R.layout->battle_bg_refs[0]) != X.tables[0]) memset(&X, 0, sizeof X);
 	if (!X.ready) {
@@ -339,9 +363,16 @@ int xbackdrop_install(int area) {
 		copy_all();
 	}
 	for (int i = 0; i < X.n; ++i)
-		if (X.bg[i].rom == a->xrom - 1 && X.bg[i].bg == a->xbg) return X.bg[i].id;
+		if (X.bg[i].rom == rom && X.bg[i].bg == bg) return X.bg[i].id;
 	return -1;
 }
+
+int xbackdrop_install(int area) {
+	const NetAreaDef *a = net_area_def(area);
+	return a && a->xrom && !a->held ? installed(a->xrom - 1, a->xbg) : -1;
+}
+
+int xbackdrop_bn4(int bg) { return installed(XROM_BN4_RED_SUN_US, bg); }
 
 /* ---- Net maps ----
  * A net map's look past its tile set and colours is what its group's
@@ -352,14 +383,16 @@ int xbackdrop_install(int area) {
  * the display bits). BN5's groups keep them so, and its maps move by them:
  * palette banks cycling, the backdrop's tiles turning (docs/rom/).
  * A layer in another game's tiles has its learned map's three, copied, in
- * the BN6 map it takes over; every other layer BN6's own there. */
+ * the BN6 map it takes over. A native variant borrows its matching map's
+ * record and list. All such pairs share their scroll entry. */
 
 typedef struct { uint32_t lists, scroll, records; } MapTables;   /* bus addresses */
 typedef struct { uint16_t v, mask; } Op;                         /* an instruction: its halfword & mask is v */
 
 static struct {
-	bool ready;
+	bool ready, bpp8;
 	Space sp;
+	uint32_t native_record, native_list;   /* native variant to undo before the next map */
 	uint32_t check;   /* the first copy's first word, gone where the core's ROM copy was made anew */
 	struct {
 		bool ok;
@@ -467,7 +500,11 @@ static void scroll_entry(const uint8_t *theirs, const uint8_t *host, uint8_t out
 	for (uint32_t c = 0; c < 2; ++c)
 		for (uint32_t o = 0; o < 2; ++o)
 			if (same_code(xr, get32(theirs + 4 * c), R.data, get32(host + 4 * o))) put32(out + 4 * c, get32(host + 4 * o));
-	put32(out + 12, get32(theirs + 12));
+	/* BN4's tower and meteor records leave BG3 disabled at entry.
+	 * Their story scripts do not run on a generated layer. */
+	uint32_t display = get32(theirs + 12);
+	if (xwords == 9) display |= BN6_DISPCNT_BG3;
+	put32(out + 12, display);
 }
 
 /* Area `k`'s map look copied: the backdrop record, animation list and
@@ -535,11 +572,42 @@ void xbackdrop_map(int area) {
 		}
 		M.check = emu_read32(XMAP_AT);
 	}
+	if (M.native_record) {
+		emu_write32(M.native_record, rom_u32(M.native_record - BUS));
+		emu_write32(M.native_list, rom_u32(M.native_list - BUS));
+		M.native_record = 0;
+	}
 	for (int k = 0; k < XAREAS_MAX; ++k)
 		if (M.area[k].ok) map_point(k, false);
 	int k = area - NET_AREAS;
-	if (k >= 0 && k < XAREAS_MAX && M.area[k].ok) map_point(k, true);
+	M.bpp8 = false;
+	if (k >= 0 && k < XAREAS_MAX && M.area[k].ok) {
+		map_point(k, true);
+		uint32_t tm = emu_read32(M.area[k].record + 8);
+		M.bpp8 = tm && emu_read8(tm + BN6_TILEMAP_COLOURS) == 1;
+	}
 }
+
+/* Native layers can use the backdrop and palette cycles of another map
+ * of the same kind. The Pavilion floors share their Comp's tiles and
+ * palette. Sky 3 has its own moving colours. Read both pointers from the
+ * pristine ROM, even when Lan's HP currently hosts the garden. */
+void xbackdrop_layer(int area, uint32_t seed) {
+	xbackdrop_map(area);
+	const NetAreaDef *a = net_area_def(area);
+	if (!R.data || !a || !a->alt_bg[0] || !(seed & (1u << 16))) return;
+	MapTables host, donor;
+	if (!map_tables(R.data, R.layout->map_enters, R.layout->map_anims, a->group, &host)
+		|| !map_tables(R.data, R.layout->map_enters, R.layout->map_anims, a->alt_bg[0], &donor)) return;
+	uint32_t h = a->host ? a->host - 1u : a->number, n = a->alt_bg[1];
+	M.native_record = host.records + 4 * h;
+	M.native_list = host.lists + 4 * h;
+	emu_write32(M.native_record, entry_at(R.data, donor.records, n));
+	emu_write32(M.native_list, entry_at(R.data, donor.lists, n));
+	if (emu_debug_on()) fprintf(stderr, "xbackdrop: native map %#x:%u borrows %#x:%u\n", (unsigned)a->group, h, (unsigned)a->alt_bg[0], n);
+}
+
+bool xbackdrop_map_256(void) { return M.bpp8; }
 
 void xbackdrop_home(int group, int number, int other) {
 	MapTables t;

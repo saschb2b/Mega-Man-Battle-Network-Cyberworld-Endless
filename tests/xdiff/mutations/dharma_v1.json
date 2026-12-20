@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Dharma's state 9 written as BN4's",
+  "spec": "dharma_v1",
+  "poke": [
+   "080B9CC0:2009:2"
+  ],
+  "what": "Keep BN4's CurAction 9 at 0x080B9CC0 instead of the moved 11. The following state and attack should differ."
+ }
+]

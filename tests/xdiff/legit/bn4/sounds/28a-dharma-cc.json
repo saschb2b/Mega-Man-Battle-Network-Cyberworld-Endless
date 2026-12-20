@@ -1,0 +1,15 @@
+{
+ "bn4": "0xcc",
+ "bn6": "0x28a",
+ "clock": "state",
+ "foes": [
+  "0x3d",
+  "0x3e",
+  "0x3f",
+  "0x40",
+  "0x41",
+  "0x42"
+ ],
+ "what": "Dharma's sound 0xcc in the grown song table",
+ "why": "Dharma's puck uses AirHoc's bounce calls starting at 0x080D29CE, at the same grown slot 0x28A."
+}

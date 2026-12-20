@@ -1,20 +1,20 @@
 /* Another game's songs in BN6: an MP2K song is a header (its tracks, its
  * voice group), the tracks' command streams, and the voice group's voices
  * with what they point at: samples, programmable waves, the sub-voices
- * and key tables of key splits, the 128 sub-voices of a drum kit. A song
- * takes along only the voices it selects (and, from a game whose layout
- * says so, only the kit's keys its tracks play), and a sample two songs
- * share is copied once. */
+ * and key tables of key splits and drum kits. Two songs using the same
+ * sample or drum kit share its copy. Only keys the songs use are filled. */
 #include "xsong.h"
 
 #include <stdio.h>
 #include <string.h>
 
+#include "bn4.h"
 #include "bn4_tournament.h"
 #include "bn5_liberation.h"
 #include "bn5_music.h"
 #include "bn6.h"
 #include "bytes.h"
+#include "claims.h"
 #include "debug.h"
 #include "emu.h"
 #include "rom.h"
@@ -23,11 +23,9 @@
 #define XSONG_AT    FREE_SONGS              /* (docs/engine/emulation/) */
 #define XSONG_END   FREE_SONGS_END
 #define SLOT_FIRST  BN6_SONGS_EMPTY_FIRST   /* BN6's empty song slots: a shared header of no tracks (docs/rom/), */
-#define SLOT_LAST   0x31    /* ... the per-run themes' (issue #82's shared allocations: the tracks' copied sounds above them, each
-                               sound at a fixed slot whichever track copies it, XSOUNDS; a moved family's packed into its own
-                               room, xvirus.c's XvSong, the Navis' copied here; 0x34-0x3F BN4's families', 0x32 and 0x33 the pool
-                               of BN4's Navis' sounds, xnavi_bn4_sounds.h; every theme copied today, 12 with BN5's and BN4's ROMs,
-                               fits below them) */
+#define SLOT_LAST   0x31    /* eight area themes and four battle themes. 0x32 and 0x33 start the Navi pool. */
+#define BOARD_THEME 0x41    /* BN5's board and guardian prelude need a byte too */
+#define WIN_THEME   0x370   /* the four wins pass their numbers in registers (docs/rom/sound.md) */
 #define SOUND_FIRST 0x34                     /* the tracks' sounds' fixed slots: from, */
 #define SOUND_LAST  BN6_SONGS_EMPTY_LAST     /* ... to */
 #define XSONG_GROWN 128                      /* the sounds copied into the grown table's slots (song_table.h) kept track of, at most */
@@ -159,10 +157,7 @@ static struct {
 
 static const uint8_t *xr;   /* the ROM the song comes from */
 static int xr_id;
-/* The song's drum kits' keys, a bit each per program, where its game's are
- * copied for those alone (XRomLayout.kit_keys_played): the keys of every
- * track whose VOICE selects the program */
-static bool by_keys;
+/* The keys of every track whose VOICE selects each program. */
 static uint8_t kit_keys[128][16];
 
 /* `len` bytes into the free space, at a word; 0 where it is full. */
@@ -180,7 +175,8 @@ static uint32_t put(const uint8_t *src, uint32_t len) {
 		told = true;
 	}
 	if (!len || at + len > XSONG_END) return 0;
-	emu_write_audio(at, src, XR[XROM_BN5_DS_US].data ? NULL : src, len);
+	/* Shared play uses Gregar's rows, independent of the local copies. */
+	emu_write_audio(at, src, NULL, len);
 	X.next = (at + len + 3) & ~3u;
 	return at;
 }
@@ -228,26 +224,34 @@ static uint32_t copy_subs(uint32_t ptr, int n) {
 	return keep(ptr, put(subs, (uint32_t)n * 12));
 }
 
-/* A drum kit's sub-voices for the keys `keys` names alone, the others a
- * kit's type with no pointers (the sequencer plays no kit inside a kit:
- * nothing), copied for its song alone; 0 where it cannot be. */
+/* Each kit is keyed by its source ROM and address. The first song
+ * initializes its unused keys to a silent nested kit. A later song
+ * fills only still-silent keys. Previously installed keys and their
+ * wave pointers stay untouched. Standalone packs remain independent. */
 static uint32_t copy_kit(uint32_t ptr, const uint8_t keys[16]) {
-	uint32_t off = ptr - BUS;
+	uint32_t off = ptr - BUS, to = X.buf ? 0 : moved(ptr);
 	if (ptr < BUS || off >= ROM_SIZE || 128 * 12 > ROM_SIZE - off) return 0;
-	uint8_t subs[128 * 12];
-	memset(subs, 0, sizeof subs);
-	for (int k = 0; k < 128; ++k)
-		if (!(keys[k >> 3] >> (k & 7) & 1)) subs[k * 12] = 0x80;
-		else if (!copy_voice(xr + off + (uint32_t)k * 12, subs + k * 12, true, NULL)) return 0;
-	return put(subs, sizeof subs);
+	uint8_t subs[128 * 12] = { 0 };
+	for (int k = 0; k < 128; ++k) {
+		uint32_t pos = 12u * (uint32_t)k;
+		if (!(keys[k >> 3] >> (k & 7) & 1)) subs[pos] = 0x80;
+		else if (!copy_voice(xr + off + pos, subs + pos, true, NULL)) return 0;
+	}
+	if (X.buf) return put(subs, sizeof subs);
+	claims_begin("Shared drum kits (xsong.c)");
+	if (!to) to = keep(ptr, put(subs, sizeof subs));
+	else for (unsigned pos = 0; pos < sizeof subs; pos += 12)
+		if (subs[pos] != 0x80 && emu_read32(to + pos) == 0x80)
+			emu_write_audio(to + pos, subs + pos, NULL, 12);
+	claims_end();
+	return to;
 }
 
 /* A voice (12 bytes: its type first, a pointer at +4 and, for a key
  * split, its key table at +8) with what it points at copied and its
  * pointers moved there; a key split or drum kit inside another, which the
  * sequencer never follows, with its pointers cleared; a drum kit for the
- * keys `keys` names alone where it is given (none: the voice left empty, as
- * no track plays it). */
+ * keys selected by the track (none leaves an empty voice). */
 static bool copy_voice(const uint8_t *v, uint8_t out[12], bool sub, const uint8_t *keys) {
 	memcpy(out, v, 12);
 	uint8_t type = v[0];
@@ -256,9 +260,9 @@ static bool copy_voice(const uint8_t *v, uint8_t out[12], bool sub, const uint8_
 		if (sub) { memset(out + 4, 0, 8); return true; }
 		if (type & 0x80) {
 			uint8_t any = 0;
-			for (int k = 0; keys && k < 16; ++k) any |= keys[k];
-			if (keys && !any) { memset(out, 0, 12); return true; }
-			to = keys ? copy_kit(p, keys) : copy_subs(p, 128);
+			for (int k = 0; k < 16; ++k) any |= keys[k];
+			if (!any) { memset(out, 0, 12); return true; }
+			to = copy_kit(p, keys);
 			put32(out + 4, to);
 			return to != 0;
 		}
@@ -296,7 +300,7 @@ static uint32_t copy_voices(uint32_t group, const uint8_t programs[16]) {
 		/* Program zero is included by default. The DS credits leave it
 		 * empty and select other programs before the first note. */
 		if (!p && last > 0 && xr_id == XROM_BN5_DS_US && !memcmp(voice, (const uint8_t[12]){ 0 }, 12)) continue;
-		if (!copy_voice(voice, voices + p * 12, false, by_keys ? kit_keys[p] : NULL)) return 0;
+		if (!copy_voice(voice, voices + p * 12, false, kit_keys[p])) return 0;
 	}
 	return put(voices, (uint32_t)(last + 1) * 12);
 }
@@ -322,9 +326,8 @@ static uint32_t copy_song(uint32_t header) {
 	if (!xsong_walk(xr + lo, hi - lo, BUS + lo, starts, nt, ptrs, &nptrs, PTRS_MAX, programs)) return 0;
 	/* (each track's keys to the kits its VOICEs select, and key 0, which a
 	 * note before any key's plays: a track begins with it, Clear64byte's) */
-	by_keys = XR[xr_id].layout->kit_keys_played;
 	memset(kit_keys, 0, sizeof kit_keys);
-	for (int t = 0; by_keys && t < nt; ++t) {
+	for (int t = 0; t < nt; ++t) {
 		uint8_t selects[16] = { 0 }, keys[16] = { 1 };
 		if (!xsong_track_keys(xr + lo, hi - lo, BUS + lo, starts[t], selects, keys)) return 0;
 		for (int p = 0; p < 128; ++p)
@@ -367,15 +370,20 @@ static int link_song(int song) {
 }
 
 /* Song `song` of extra ROM `xrom` copied in after those before it, and
- * entered in slot `slot` (a theme's, SLOT_FIRST to SLOT_LAST), played by
+ * entered in slot `slot` (a theme's, theme_slot), played by
  * BN6's music player, or (`own`: a sound's, SOUND_FIRST to SOUND_LAST) by
  * the players its game's entry names (as BN6's and BN5's players are the
  * same 32); false where it cannot be (the slot then stays BN6's empty
  * one). */
 static int sound_player(int xrom, int song);
 
+static bool theme_slot(int slot) {
+	return (slot >= SLOT_FIRST && slot <= SLOT_LAST) || slot == BOARD_THEME || slot == BOARD_THEME + 1 ||
+		((slot == WIN_THEME + 2 || slot == WIN_THEME + 3) && song_slot_ok(slot));
+}
+
 static bool copy_in(int xrom, int song, bool own, int slot) {
-	if ((own ? !sound_slot(slot) : slot < SLOT_FIRST || slot > SLOT_LAST) || X.nsongs >= (int)(sizeof X.song / sizeof *X.song) ||
+	if ((own ? !sound_slot(slot) : !theme_slot(slot)) || X.nsongs >= (int)(sizeof X.song / sizeof *X.song) ||
 		xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data || !XR[xrom].layout->song_table || song < 0 ||
 		(uint32_t)song * 8 + 8 > ROM_SIZE - XR[xrom].layout->song_table)
 		return false;
@@ -389,12 +397,9 @@ static bool copy_in(int xrom, int song, bool own, int slot) {
 	int player = own ? sound_player(xrom, song) : 0;
 	put16(entry + 4, own ? (player ? (uint16_t)player : get16(was + 4)) : BGM_PLAYER);
 	put16(entry + 6, own ? (player ? (uint16_t)player : get16(was + 6)) : BGM_PLAYER);
-	const uint8_t *shared = entry;
-	if (XR[XROM_BN5_DS_US].data) {
-		int common = link_song(song);
-		if (common < 0 || common >= (int)BN6_SONG_COUNT) return false;
-		shared = R.data + R.layout->song_table + (uint32_t)common * 8;
-	}
+	int common = link_song(song);
+	if (common < 0 || common >= (int)BN6_SONG_COUNT) return false;
+	const uint8_t *shared = R.data + R.layout->song_table + (uint32_t)common * 8;
 	song_entry_write(slot, entry, shared);
 	X.song[X.nsongs++] = (__typeof__(X.song[0])){ xrom, song, slot, header };
 	if (emu_debug_on())
@@ -436,8 +441,11 @@ int xsong_install(int xrom, int song, int fallback) {
 		 * on its areas too), its win and a battle's won in one turn
 		 * (docs/multirom/music.md) */
 		static const uint8_t board_songs[] = { BN5_SONG_LIBERATION, BN5_SONG_MISSION_OPEN, BN5_SONG_LIB_WON, BN5_SONG_ONE_TURN_WIN };
-		for (size_t k = 0; XR[XROM_BN5_DS_US].data && k < sizeof board_songs; ++k)
-			if (slot_of(XROM_BN5_DS_US, board_songs[k]) < 0) copy_in(XROM_BN5_DS_US, board_songs[k], false, SLOT_FIRST + X.nsongs);
+		static const int board_slots[] = { BOARD_THEME, BOARD_THEME + 1, WIN_THEME + 2, WIN_THEME + 3 };
+		for (size_t k = 0; k < sizeof board_songs; ++k) {
+			if (board_slots[k] >= (int)SONG_GROWN_FIRST && !song_table_grow()) break;
+			copy_in(XROM_BN5_DS_US, board_songs[k], false, board_slots[k]);
+		}
 	}
 	int slot = slot_of(xrom, song);
 	return slot < 0 ? fallback : slot;
@@ -502,6 +510,9 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	/* The bracket starts its theme with an eight-bit immediate. Keep
 	 * BN5's unused assignment for 0x119 in the grown table instead. */
 	{ XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET, 0x4D, BGM_PLAYER },
+	/* These battles pass the full number at the start hook. */
+	{ XROM_BN4_RED_SUN_US, BN4_SONG_DUO, 0x374, BGM_PLAYER },
+	{ XROM_BN4_RED_SUN_US, BN4_SONG_TOURNAMENT, 0x375, BGM_PLAYER },
 	{ XROM_BN5_DS_US, 0x119, 0x1FB, 14 }, { XROM_BN5_DS_US, 0x8E, 0x4C, 20 }, { XROM_BN5_DS_US, 0x148, 0x4B, 5 },
 	/* (the Darkloids', from the first slot up: the chips' own go down, PileDrvr's 0x148 at 0x4B, from 0x4A) */
 	{ XROM_BN5_DS_US, 0xE3, 0x40, 29 },
@@ -522,7 +533,7 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	 * A on MeddySoul's grey capsule, BN5's 0x08024A20) */
 	{ XROM_BN5_DS_US, 0x167, 0x340, 16 }, { XROM_BN5_DS_US, 0x69, 0x341, 5 },
 	/* (BN5's battles' win songs, its Victory and Fanfare, on its areas' layers: src/director/win_song.c; the Darkloids' next from 0x43) */
-	{ XROM_BN5_DS_US, BN5_SONG_VICTORY, 0x41 }, { XROM_BN5_DS_US, BN5_SONG_FANFARE, 0x42 },
+	{ XROM_BN5_DS_US, BN5_SONG_VICTORY, WIN_THEME }, { XROM_BN5_DS_US, BN5_SONG_FANFARE, WIN_THEME + 1 },
 	/* BN4's families' (tools/xrecipe_bn4.py's SOUND_SLOTS, by install order from the themes' top down: Spikey's, Shrimpy's,
 	 * Walla's, Elmperor's, CirKill's; docs/multirom/bn4.md, Its sounds) */
 	{ XROM_BN4_RED_SUN_US, 0xBC, 0x3F }, { XROM_BN4_RED_SUN_US, 0xC4, 0x3E }, { XROM_BN4_RED_SUN_US, 0x9F, 0x3D },
@@ -537,7 +548,9 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	/* ... Counter's hit (Repair's 0x9A the families' slot 0x39 above) */
 	{ XROM_BN4_RED_SUN_US, 0xBE, SONG_GROWN_FIRST + 3 },
 	/* ... WhitWeb's web */
-	{ XROM_BN4_RED_SUN_US, 0xF7, SONG_GROWN_FIRST + 4 },
+	/* Spidy's web can follow a hit by six frames. BN6 plays that hit on
+	 * player 22, which would silence the web. Player 30 has a free track. */
+	{ XROM_BN4_RED_SUN_US, 0xF7, SONG_GROWN_FIRST + 4, 30 },
 	/* ... Boomer's boomerang */
 	{ XROM_BN4_RED_SUN_US, 0xAB, SONG_GROWN_FIRST + 5 },
 	/* ... MokoRus's Moko */
@@ -594,6 +607,9 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	/* BN4's late families' (tools/xrecipe_bn4.py's LATE_SOUND_SLOTS), the grown table's 0x380 up (xvirus_recipe.h
 	 * XV_BN4_GROWN_SLOT_FIRST; docs/rom/sound.md, The song table grown): Kilby's, MagTect's (its 0xF8 the chips' 0x202 above) */
 	{ XROM_BN4_RED_SUN_US, 0xCD, SONG_GROWN_FIRST + 0x1A6 }, { XROM_BN4_RED_SUN_US, 0xB8, SONG_GROWN_FIRST + 0x1A7 },   /* (0x380, 0x381) */
+	{ XROM_BN4_RED_SUN_US, 0xF6, SONG_GROWN_FIRST + 0x1A8 },   /* (Spidy, 0x382) */
+	{ XROM_BN4_RED_SUN_US, 0xCB, SONG_GROWN_FIRST + 0x1A9 },   /* (Dharma, 0x383) */
+	{ XROM_BN4_RED_SUN_US, 0xC6, SONG_GROWN_FIRST + 0x1AA }, { XROM_BN4_RED_SUN_US, 0xC5, SONG_GROWN_FIRST + 0x1AB },   /* (Moloko, 0x384, 0x385) */
 	/* ... the dark chips' from 0x280 (the range tools/xchiprecipe_bn4.py gives them): the panel changer's, its last two its
 	 * numbers plus 0x17B, as one call plays both (SOUND_ADDS) */
 	{ XROM_BN4_RED_SUN_US, 0x105, 0x280 }, { XROM_BN4_RED_SUN_US, 0x106, 0x281 }, { XROM_BN4_RED_SUN_US, 0x107, 0x282 },

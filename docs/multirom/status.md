@@ -12,23 +12,24 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:27:22Z }
 
 Run `--headless --launcher off --rom-dir DIR --rom-content -` on a
 developer build. With Gregar, Double Team DS and Red Sun on 20 December
-2026 the check learned 39 tile sets (19, 15 and 5, including nine held
-for Liberation), read 20 imported maps' backdrops and animations and
-installed 11 distinct imported battle backgrounds. The three beyond
-the former limit of eight are Park, Net Countries and Undernet.
-All 25 registered BN5 and 11 BN4 virus families loaded, including
+2026 the check learned 61 kits (19, 15 and 27). It read all 42
+imported maps' backdrops and animations, installed 29 distinct
+imported battle backgrounds and checked the four special stages.
+All 25 registered BN5 and 17 BN4 virus families loaded, including
 two BN4 summon families. The Navi installers covered 22 and 19 entries.
 
-The chip check loads all 303 BN5 and 193 BN4 registry rows. The
+The chip check loads all 315 BN5 and 193 BN4 registry rows. The
 [BN4 catalogue](bn4-chips.md) has 139 ordinary rows of its own. The
 other 54 cover 27 dark chips, 19 advances, three Lab orders, one
 NetBattle loan and four source-only controls. Zero rows are pending.
 
 All 111 Jukebox entries produced sound (37, 40 and 34). The same
 playback check covered 361 Gregar, 289 Double Team DS and 357 Red Sun
-effects. The 37 assigned DS effects also matched their installed copies
-in Gregar for 300 frames each. The normal installers use 33 of these.
-The check exercises the remaining four assignments separately.
+effects. The assigned mixes matched for 300 frames each, covering
+11 DS themes, ten BN4 themes, the tournament song, 37 DS effects
+and 92 BN4 effects. Four of the DS effect assignments are tested
+separately from the normal installation. The Jukebox sound test
+also played all 242 DS voice calls and one stereo stream on demand.
 The report lists each pending chip by source id so changes to the
 [chip registry](chip-registry.md) can be checked in a running build.
 
@@ -48,7 +49,7 @@ python3 tools/rom_census.py --runs 512 --bn4-baseline '948cc1901^'
 The default is 16 runs. `--first 173 --runs 1` repeats the cycle containing
 the [tile map regression](../world/level-design/generator.md). The optional
 baseline is a git revision before the BN4 batch. The local files
-under `.build/census/` are `report.md`, `chips.csv` the actor, map, audio and layer CSV files, and `census.json`.
+under `.build/census/` are `report.md`, `chips.csv`, the actor, map, audio and layer CSV files, and `census.json`.
 They carry IDs and measures only. The CSV includes the first seed, depth
 and area for each observed channel. The JSON includes every sampled
 layer, the actor and map joins, [audio](../rom/bn5-ds.md) assignments,
@@ -56,9 +57,9 @@ layer, the actor and map joins, [audio](../rom/bn5-ds.md) assignments,
 
 The chip tables comprise 411 Gregar, 424 DS and 389 Red Sun records.
 Every row counts, including the sentinel, reused IDs, pseudo-chips,
-blank slots and advances. The ordinary catalogues contain 247, 259
-and 254 run IDs respectively. The union of the two older catalogues
-contains 401. Shared IDs can appear through more than one game.
+blank slots and advances. The ordinary catalogues contain 247, 269
+and 255 run IDs respectively. The union of the two older catalogues
+contains 407. Shared IDs can appear through more than one game.
 
 Of the former 82 pending BN4 records, 55 enter ordinary catalogues,
 17 are dark-power Navi prizes and two enter the flame. Three are
@@ -77,7 +78,33 @@ pool picker draw half its eligible rolls from the area's game on
 older ground, or the combined catalogue in the deep. This percentage
 does not apply to every reward or every dealer slot.
 
-The December sweep built 9,728 ordinary layers (512 cycles). All
+With the new rewards installed, 50 complete cycles (indices 0–47,
+117 and 199) gave 950 layers and 521 ordinary IDs. Replaying a further
+71 individual seed and depth pairs through the same director filled
+the gaps. Across the 1,021 distinct layers all 544 eligible IDs appeared,
+520 in Mystery Data and 453 in shops, and all 51 ordinary area kits
+appeared. The extra layers were chosen to find missing IDs and areas.
+Use the full cycles for frequency estimates.
+
+| Find | Run ID | Seed | Depth | `--first` with `--runs 1` |
+| --- | ---: | ---: | ---: | ---: |
+| Otenko | 767 | 3960426772 | 19 | 44 |
+| GunDelEX | 942 | 3961004859 | 13 | 117 |
+| LeaderR | 765 | 3960228797 | 14 | 19 |
+| OmegaRkt | 764 | 3961654217 | 14 | 199 |
+| ChaosL | 766 | 3960181283 | 17 | 13 |
+
+All five were in Mystery Data. Seed 3960276311 (index 25) gave
+[ToyRobo Comp](../world/level-design/identity.md#bn4-maps-in-an-act)
+on depths 7–9 without an area override. Its imported index 21
+is area 40 in the trace, after Gregar's 19. For the other sightings,
+repeat the 50 cycles above and include indices 48, 51, 52, 65, 66,
+69, 73, 75, 82, 106, 107, 119, 120, 141, 189, 210, 212, 223, 251,
+362, 368, 456, 490 and 506. Compare the union of IDs and area kits.
+A full cycle for each includes additional layers.
+
+Before the five additional DS rewards and the new BN4 families,
+the December sweep built 9,728 ordinary layers (512 cycles). All
 539 distinct ordinary IDs appeared. Of the 55 newly eligible BN4 chips,
 55 appeared in Mystery Data (891 placements) and 54 in dealer stocks
 (564 entries). JunkMnSP was seen only in Mystery Data. Blizzard (run
@@ -88,19 +115,20 @@ included 42 identities. Every one of the ten BN4 flame offers occurred.
 These are measures of seeded placements, independent of how often
 players reach, buy or use them.
 
-The 39 kits divide into 29 ordinary, Undernet Zero on the secret
+The 61 kits divide into 51 ordinary, Undernet Zero on the secret
 route and nine Liberation boards. Across the two GBA cartridges and
-the DS view, 251 maps decode. Kits use 68 floor sources, 15 of 22 Net
-tile sets, 34 of 61 Net backdrop records and 32 of 54 populated battle
-background IDs. Of 338 distinct scripts across the map and battle
-tables, 147 are referenced by kits. There are 67 real-world scripts.
+the DS view, 251 maps decode. The kits use 99 floor donors, 22 of 22
+Net tile sets, 61 of 61 Net backdrop records and 50 of 54 populated
+battle background IDs. Duo and the tournaments use the remaining
+four. Of 338 distinct scripts across the map and battle tables,
+240 are referenced by kits. There are 67 real-world scripts.
 A donor need not lead a layer. Home and town uses are tracked separately.
 
-The 1,106 actor IDs include repeats and player forms. Six BN4 virus
-families lack a recipe or a counterpart. Their first IDs are 19, 37,
-61, 73, 79 and 97. Source lists and translated battles have separate
-counts. Ordinary BN4 territory encounters use Gregar's records and
-can also meet BN4 families through generated groups.
+The 1,106 actor IDs include repeats and player forms. Spidy, Boomer,
+Dharma, Weather, Moloko and Gaia now have [battle recipes](families.md)
+for all six grades and enter generated encounters. BN5 record 377
+and BN4 records 196, 200 and 204 have no independent Navi recipes.
+Source lists and translated battles have separate counts.
 
 The physical scan accounts for all 4,478 DS file slots, even the 425
 outside the named index. It measures overlaps with loader reads after
@@ -282,7 +310,7 @@ graphic, branch of a script or undocumented data block has been found.
 - [x] Its DarkChips in runs: all twelve kinds one chip each, BN5's flame
   on its acts, one price in either net (One net, the last round).
 - [x] Its chips in BN6's own chip tables ([The chip registry](chip-registry.md)):
-  303 source rows, 121 shared with BN6, 153 with active records or code
+  315 source rows, 128 shared, 158 with active records or code
   and 29 with special handling. Only eligible chips enter the pools.
 - [x] Its chips judged against BN5's own ([The chips' code](chips-code.md)): each
   used in both games and compared frame by frame; BN6's own and eight of
@@ -317,7 +345,8 @@ graphic, branch of a script or undocumented data block has been found.
 
 ## BN4 Red Sun's areas
 
-Its net's five large areas dress BN6's as BN5's do, held out of runs
+The [current roster](../world/level-design/identity.md) has 27 Red Sun kits.
+The original five large areas dressed BN6's as BN5's do, held out of runs
 (`NetAreaDef.held`) until the owner admitted all five at once on 5
 November 2026 (over the walk's gate of [the core loop](../game/core-loop.md),
 area by area), and how three games share BN6's areas is the owner's call ([Battle Network 4 in a run](bn4.md),

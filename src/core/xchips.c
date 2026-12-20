@@ -74,8 +74,7 @@ int xchips_fit(const uint8_t other[4], const uint8_t bn6[4], const uint8_t folde
 static uint16_t to_bn5[XREG_IDS], from_bn5[BN5_CHIPS];
 static int paired;   /* BN6's chips paired by name (on the main thread: the director's words read them) */
 
-/* BN6's own chips' names, a registry's id of its own "" (none of another
- * game's chips comes back as one of them yet) */
+/* Only Gregar's own names participate in the first pairing pass. */
 static char names6[XCHIPS_BN6][XCHIP_NAME];
 
 static void bn6_names(void) {
@@ -86,12 +85,8 @@ static void bn6_names(void) {
 	}
 }
 
-/* (once, where both ROMs are read; BN5's names in BN6's text codes first:
- * its "M-Cannon" spells the dash otherwise, rom.h's xrom_text_bn6). BN6's
- * own chips by name; the registry's chips of BN5's in BN6's tables
- * (xchips_registry.h) BN5's chips they are, but none of BN5's comes back
- * as one of them yet (a reward of one is the stand-in's zenny, until
- * issue #82's run systems bring BN5's chips into runs) */
+/* Convert the DS names once so punctuation and version marks compare
+ * in Gregar's encoding. Explicit registry rows take precedence. */
 static char names5[BN5_CHIPS][XCHIP_NAME];   /* (BN5's names in BN6's codes, once pair() has read them) */
 
 static void pair(void) {
@@ -101,7 +96,7 @@ static void pair(void) {
 	bn6_names();
 	paired = xchips_pair((const char (*)[XCHIP_NAME])names6, XCHIPS_BN6, (const char (*)[XCHIP_NAME])names5, BN5_CHIPS, to_bn5, from_bn5);
 	for (int i = 0; i < xreg_count; ++i)
-		if (xreg_own(&xreg_rows[i])) to_bn5[xreg_rows[i].bn6] = xreg_rows[i].bn5;
+		if (xreg_own(&xreg_rows[i]) || xreg4_at(xreg_rows[i].bn6)) to_bn5[xreg_rows[i].bn6] = xreg_rows[i].bn5;
 }
 
 static int xchips_paired(void) {
@@ -211,6 +206,8 @@ static int registry_named(int bn4, const char *name) {
  * Navi chips are V1, EX and SP: none is a DS); 0 none */
 static int run_version(int y, int version) {
 	const XChipReg *v1 = xreg_at(y);
+	/* Gregar has ProtoMan and his SP, the DS cartridge has his DS grade. */
+	if (!v1 && version == XCHIPS_VERSION_DS) v1 = xreg_named(y);
 	if (v1) {
 		const XChipReg *r = paired ? xreg_of_bn5(v1->bn5 + version - XCHIPS_VERSION_SP + 1) : NULL;
 		const uint8_t *d5 = XR[XROM_BN5_DS_US].data;

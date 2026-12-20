@@ -204,7 +204,7 @@ the run saved at the gate, and a note says so.
 
 ### The Jukebox
 
-The Jukebox (`0x4B`) starts empty. The first green, blue or purple
+The Jukebox (`0x4B`) starts with an empty album. The first green, blue or purple
 Mystery Data taken on a layer adds a recording alongside the normal
 reward. The field shows its title and cartridge once the box closes.
 The [profile](../engine/saves.md) keeps it immediately. The 111 recordings
@@ -233,7 +233,17 @@ stops with it and goes on where it was once the Jukebox closes; the
 songs play on the engine's own MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md), The
 engine's own sound).
 
-Only collected songs appear. Each cartridge has Towns (real-world
+The PET adds seven **BN5 DS Audio** pages immediately after BN5's
+music, even with no songs collected. The empty album still opens on its
+Mystery Data hint. The first page starts with the stereo stream. The
+242 numbered voices follow in [cartridge order](../rom/bn5-ds.md#the-ds-sound-test),
+with 35 entries per full page. Repeat, In order and Shuffle stay on
+the selected page. The two meters read the actual left and right peaks.
+These clips have their own `clip` key in `jukebox.ini` and never enter
+the album, the Virus Den cabinet, the Battle Lab's song picker or
+Mystery Data.
+
+Only collected songs appear in the album. Each cartridge has Towns (real-world
 places), The Net (areas and comps), Battles, Story and Screens.
 Empty sections disappear. The list filters the table in place.
 New songs go at the end so existing entries keep their order. The Den matches guest

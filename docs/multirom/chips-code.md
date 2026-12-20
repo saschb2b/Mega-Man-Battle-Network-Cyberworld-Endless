@@ -8,6 +8,26 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T23:30:00Z }
 
 # The chips' code
 
+## Five more BN5 rewards
+
+OmegaRkt and ChaosL use the existing Giga tier. LeaderR, Otenko
+and GunDelEX use the existing Mega tier. The [attack checks](../rom/chips-code.md#five-ds-rewards)
+exercise the Custom screen and a held CanladEX. The installer runs the
+units that depend on the moved bosses after those bosses, so ChaosL
+uses the installed art and preserves the byte beside its busy flag.
+
+GunDelEX uses the original sustained attack. A two-frame tap
+cancels it, a 31-frame press yields 23 hits and a full hold yields
+120 in this setup. Each hit costs the target two HP. The input rule
+applies to the DS reward only. Otenko uses Gregar's boost routine
+and the DS sprite, with the owner's choice of 600 ticks. The two
+games agree through the support spawn at t33. Their boost state
+layouts differ from t34. The test checks the object's presence on
+every frame through deletion in each game, separately from that
+initial comparison.
+
+## Earlier chip work
+
 Issue #82's C2 and C3: a chip of BN5's proven to play as BN5 plays it,
 and BN5's own code moved into BN6's engine for the chips BN6 has no code
 of. The registry's ids, records and art stay C1's (above).

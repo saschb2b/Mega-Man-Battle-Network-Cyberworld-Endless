@@ -11,6 +11,8 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:27:22Z }
 | Path | Contents |
 | --- | --- |
 | `tests/test_cw.py` | ROM-free tests of the [agent tools](../devtools/agents-tools.md), scenario definitions, short replies, replay and failure reporting, guide lookups and playtest prompts. |
+| `tests/xdiff/chip_omegarkt.json`, `chip_leaderr.json`, `chip_chaosl.json`, `chip_otenko.json`, `chip_gundelex*.json` | [BN5 rewards](../multirom/chips-code.md#five-more-bn5-rewards) in battle. Check return from summons, the whole Otenko lifetime and three GunDelEX input lengths. The five corresponding files in `tests/xdiff/mutations/` break those attacks one at a time. |
+| `tests/xdiff/{spidy,boomer,dharma,weather,moloko,gaia}_*.json`, `legit/bn4/hold_flash.json` | [BN4 families](../multirom/families.md) across all six grades, three opening damage checks and the shared hit flash. |
 | `tests/xdiff/chip_team_*.json` | Compare the sixteen [Team ProtoMan chip attacks](../rom/bn5-ds.md#chips-and-battle-code) with their original routines for 300 fight frames each, including the DS variants in dark mode. |
 | `tests/scenarios/arena_bn4.py` | Choose BugChain and both DarkNeo recipes in [linked play](../online/arena/overview.md), reading both cores. |
 | `tests/scenarios/lab_operator.py` | Exercise [Real-Op](../game/real-op.md) orders in the Lab’s folder editor and in battle. |

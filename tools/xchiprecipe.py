@@ -206,7 +206,7 @@ HELPER_TYPES = {(3, 0x68): 'Shake'}
 # (XV_TYPE_SHARED), their code copied once. The dispatch moves a type once: WildBird's unit copied LarkMan's blocks again
 # and LarkMan's own chips ran the later copy, their own unwatched (chip_larkman, chip_larkmansp and chip_larkmands_dark
 # FAILed at t34, BN6's calls none)
-UNIT_SHARES = {'WildBird': 'LarkMan'}
+UNIT_SHARES = {'WildBird': 'LarkMan', 'OmegaRkt': 'Blinder', 'LeaderR': 'Blinder'}
 # Raw data whose extent no walk tells (a table read by a number made elsewhere): its bytes
 # Routines a unit hands a table of routines to, in a register (its number): the table's every entry walked and moved or
 # aimed at its twin, as a jump table's (the family deriver stops a table at its first entry far from it)
@@ -327,6 +327,7 @@ DATA_SIZES = {
 # The muzzle flash's numbers a call makes otherwise than by one instruction (the number its r4's low byte), each read from
 # the code: BN5's call site: (the numbers, how)
 FLASH_NUMBERS = {
+    0x080EDDFA: ((0x16,), "GunDelEX uses 0x13 plus its subfamily 3 from AttackVars +3 at 0x080EDDF0-0x080EDDF4"),
     0x080C1A1C: ((3,), "ProtoMan's slash. All five words at 0x080C1A84 have low byte 3."),
     0x080EBC7E: ((0x23, 0x2B, 0x33), "the buster arm's (0x080EBBA6, SideBub's, SpShake's, Pulsar's, WoodNos's, CactBal's): 0x23 "
                                      "by default, 0x2B or 0x33 by his form (AI data +0/+1) and NaviStats +0x2C/+0x4C"),
@@ -450,6 +451,10 @@ UNITS = (
     ('navi', 0x08, 'MagnetMan'),
     ('navi', 0x09, 'Meddy'),
     ('navi', 0x03, 'ProtoMan'),
+    ('support', 0x3E, 'OmegaRkt'),
+    ('navi', 0x15, 'LeaderR'),
+    ('navi', 0x1D, 'ChaosL'),
+    ('attack', 0x2F, 'GunDelEX'),
 )
 # The next units, derived for the report alone (--report) until what each needs is in: its decisions there, and the
 # chips' differential's finding where a spec ran it (docs/multirom/chips-code.md: what remains)
@@ -520,6 +525,8 @@ class ChipDeriver(Deriver):
             return 'engine', (XC_STUBS + SUB_STUB, 'a stub', 'STUB', self.unplayed[t])
         if t in self.helper_at:
             return 'engine', (self.helper_at[t], 'a helper', 'HELPER', 'its copy, installed once for every unit')
+        if f.name == 'LeaderR' and t in LEADER_COMPANION:
+            return 'engine', (LEADER_COMPANION[t], 'Colonel companion', 'LAYOUT', None)
         if t in UNIT_STUBS.get(f.name, {}):
             off, why = UNIT_STUBS[f.name][t]
             return 'engine', (XC_STUBS + off, 'a stub', 'STUB', why)
@@ -1318,6 +1325,7 @@ POINT_OF = 0x08015140
 POINT_ROW = 0x08015164   # (its inner part, called direct too: r0 and r1 the row's category and number, r2 the point)
 POINT_ROWS = {'bn5': (0x080151C4, 0x3C), 'bn6': (0x080188C0, 0x44)}
 POINTS = {
+    0: (0, "LeaderR uses the foot of the sprite, x two pixels further right in Gregar as for point 0x1A"),
     0x1A: (0x1B, "CusVolt's volt's place (0x080DD58E, at his centre, 18 up, 40 pixels ahead): BN5's 0x1A (0, 18) on every row "
                  "of his; BN6's 0x1A another (28, 25), no BN6 code asking for it, its 0x1B the centre (2, 18), as every point of "
                  "his BN6 put 2 pixels further right (0x00 (2, 0) against (0, 0))"),
@@ -1616,6 +1624,7 @@ def effect_of(u, b5, b6, alloc, e):
 # site: (the immediate's instruction, the form, count, why); BN6's ids for base..base+count-1 one run of the same entries
 # (BN6's own where it has them in a row, else the chips' own, taken as a run), the immediate given the run's first
 EFFECT_RANGES = {
+    0x080BED74: (0x080BED62, 'THUMB_ADDS', 3, "LeaderR uses the same three shots as Colonel, effect 0x48 plus object byte 5"),
     0x080BA538: (0x080BA526, 'THUMB_ADDS', 3, "Colonel's soldiers' bursts: 0x48 + its +5 (0x080BA524-0x080BA528), list 4's "
                                               "0x1F, its animations 0-2"),
     0x080BC15E: (0x080BC144, 'THUMB_MOVS', 1, "TomahawkMan's swing's: 0x45 (0x080BC144-0x080BC146, added to the side's high "
@@ -1759,7 +1768,8 @@ NAVI_SPRITE_FIRST = 0x20
 # ... and the Darkloids whose Navis are moved (ShadeMan 13, BlizzardMan 14, CosmoMan 16) and Nebula's (LarkMan 17, GridMan 18):
 # each Navi's seat (src/emu/xnavi_recipe.h, XN_SEAT: the six 0-5, the Dark Soul 6, the Darkloids 7 on, Nebula's 17-18) numbers
 # its sprite (0x20 + seat) and its bit in a unit's `navis`, its AI index in BN6 XN_AI_OF's (tools/xnavirecipe.py, ai_of)
-NAVI_MOVED = tuple(range(1, 7)) + tuple(NAVI_SIX) + (13, 14, 16, 17, 18)
+# ChaosL also draws Bass and Nebula Grey. Keep the one installed copy of each.
+NAVI_MOVED = tuple(range(1, 7)) + tuple(NAVI_SIX) + (13, 14, 16, 17, 18, 19, 20)
 
 
 def navi_seat(n):
@@ -1792,12 +1802,26 @@ NAVI_KIND_ALSO = 2
 NAVI_TRIPLES = {0x0800ED06: (0x0800ED1C, 0x08010E0C), 0x0800EEB6: (0x0800EECC, 0x0801105C)}
 
 
+# LeaderR wraps both companion calls. Its r0 = 7 picks Colonel and its
+# wrapper moves that to r1, then passes kind 2. Bypass the wrapper to
+# use Gregar's grown kind 1 with Colonel's installed AI in r1.
+LEADER_COMPANION = {0x0800F0E4: 0x08010DF6, 0x0800F0FC: 0x08011044}
+
+
 def navi_ai_calls(u, b5=None, b6=None):
     """each call of NAVI_AI_CALLS' routines with the Navis' table: its AI index BN6's for BN5's Navi (one of the six), the
     immediate that makes it; any other a decision"""
     f = u.f
     for w in f.walks.values():
         for site, t in sorted(w.bls.items()):
+            if f.name == 'LeaderR' and t in LEADER_COMPANION:
+                for r, old, new in ((0, 7, 1), (1, 0, navi_ai(7))):
+                    v, chain = T.back_value(w, site, r)
+                    if v != old:
+                        f.decide('companion', f'{site:08X}: unexpected r{r} for Colonel')
+                    else:
+                        X.imm_for(u, chain, r, old, new, "LeaderR uses the installed Colonel companion")
+                continue
             if t not in NAVI_AI_CALLS:
                 continue
             kreg, kind, reg, why = NAVI_AI_CALLS[t]
@@ -1997,8 +2021,10 @@ HEADER_C = '''/* xchips_bn5.c: BN5's chips' code as units for BN6's battle engin
 '''
 
 
-def c_file(units):
+def c_file(units, otenko):
     parts, rows = [HEADER_C], []
+    parts.append(f'const XvSprite xchips_otenko = {{ 3, 0x49, 3, 0x{otenko["to_index"]:02X}, '
+                 f'XC_ART + 0x{otenko["at"] - XC_ART:X}, 0x{otenko["room"]:X} }};\n')
     for slot, u in enumerate(units):
         text_, row = c_unit(u, slot)
         parts.append(text_)
@@ -2105,6 +2131,8 @@ def powers_of(b5):
     roots = {r: label for rs, label, _ in HELPERS for r in rs}
     used = {}
     for bn5, bn6, how in registry_rows():
+        if how == 'SAME' and bn6 >= 512:
+            continue  # The shared BN4 records use BN4's power routines.
         power = b5.u16(BN5_RECORDS + 0x2C * bn5 + 0x1A)
         if power >= 1000 and power - 1000 < BN5_POWER_COUNT:
             routine = b5.u32(BN5_POWERS + 4 * (power - 1000)) & ~1
@@ -2130,7 +2158,7 @@ def moved_rows(units, b5):
             if u.kind == 'attack' and fam == u.n5:
                 rows.append((bn5, bn6, u.number, sub, names.get(bn5, '?'), how, sub in played))
             elif u.kind != 'attack' and fam == (BN5_SUPPORT_FAMILY if u.kind == 'support' else BN5_NAVI_FAMILY) and sub == u.n5:
-                rows.append((bn5, bn6, BN6_SUPPORT_FAMILY if u.kind == 'support' else BN6_NAVI_FAMILY, u.number, names.get(bn5, '?'),
+                rows.append((bn5, bn6, BN6_SUPPORT_FAMILY if u.kind == 'support' else BN6_NAVI_FAMILY, u.number, names.get(bn5) or u.label,
                              how, True))
     # (BN6's own chips by name run BN6's code, a record of a subfamily the unit plays none of its twin's; a DarkChip outside
     # DARK_MOVED plays over its twin's)
@@ -2239,7 +2267,11 @@ def main():
     rows, bad = moved_rows(whole, b5)
     if bad:
         sys.exit('xchiprecipe: the registry does not give these chips XREG_MOVED: ' + ', '.join(bad))
-    out = {OUT_C: c_file(whole), OUT_MOVED: moved_file(rows, powers_of(b5)), OUT_PAS: pas_file(pa_rows(b5))}
+    # Gregar's native object for Otenko needs its DS sprite only.
+    from types import SimpleNamespace
+    native = SimpleNamespace(sprites=[])
+    place_sprite(native, b5, alloc, 3, 0x49)
+    out = {OUT_C: c_file(whole, native.sprites[0]), OUT_MOVED: moved_file(rows, powers_of(b5)), OUT_PAS: pas_file(pa_rows(b5))}
     if a.check:
         same = all(open(p, encoding='utf-8').read() == t if os.path.exists(p) else False for p, t in out.items())
         print(f'xchiprecipe: the three files {"are" if same else "are NOT"} what the generator writes')

@@ -71,7 +71,7 @@ typedef struct {
 	uint8_t xnavi;           /* its bystanders' Navi, a list-6 sprite and mugshot of its own game (0: BN6's) */
 	uint8_t xnavi2;          /* ... and another they take turns with (0: none) */
 	uint8_t xlooks;          /* its own map objects in BN6's place, XLOOK_* */
-	uint8_t xbg;             /* its battles' background in its own game's tables (0: the BN6 area's) */
+	uint8_t xbg;             /* its battles' background in its own game's tables (0 is valid in BN4) */
 	bool held;               /* (another game's) kept out of runs, its look still rough; --net-biome xN draws it (docs/multirom/) */
 	uint8_t xbattles[3][2];  /* (another game's) per layer of an act, the map (group, number) whose battle records its random battles take,
 	                          * fought in BN6's engine (xbattles.h); group 0: its layers fight BN6's battles */
@@ -90,6 +90,7 @@ typedef struct {
 	bool pad_arcs;          /* a white arc on each side where the pad meets a path */
 	uint8_t shape_leads;    /* extra maps that may guide geometry alone */
 	bool plate_layout;       /* use the lead map's square platforms and lengths of their links in the layout */
+	uint8_t alt_bg[2];       /* (group, number) of a matching BN6 map whose backdrop and animations may lead a layer */
 } NetAreaDef;
 
 /* Addresses of the data the engine reads (ROM offsets, not bus addresses). */
@@ -164,9 +165,6 @@ typedef struct {
 	uint8_t prelude_song;                   /* the song its scenes play before a boss's fight: a guardian's prelude on its areas (docs/multirom/) */
 	uint8_t bg_words;                       /* its backgrounds' records (BGAnimData), in words: 0 BN6's 7; BN4's 9, a buffer after its tiles
 	                                         * and after its map (src/gfx/xbackdrop.c) */
-	bool kit_keys_played;                   /* a song's drum kits copied for the keys its tracks play alone (src/audio/xsong.c):
-	                                           BN4's one kit holds other data under keys 0-35; BN5's are copied whole as they
-	                                           always were, a saved state's music player pointing into the copies */
 	const char *file;                       /* its copy's name where a phone or the browser keeps one ("bn5ds.nds") */
 	uint8_t win_songs[2];                   /* its battles' win songs, the numbers BN6's win picks between (its Victory, its Fanfare: the
 	                                           same numbers and the same pick, docs/multirom/music.md); a battle won on its areas plays its
@@ -220,7 +218,7 @@ const XRomLayout *xrom_layout(int xrom);
  * NET_AREAS, in XRomId order, XAREAS_MAX at most); NULL for one whose
  * game's ROM is not read (developer fixtures). NetAreaDef.held
  * keeps a loaded area out of ordinary runs. */
-#define XAREAS_MAX 24
+#define XAREAS_MAX 42
 const NetAreaDef *net_area_def(int area);
 /* Looks for a supported ROM in dir (any *.gba). On failure, msg explains why. */
 bool rom_find(const char *dir, char *msg, size_t msglen);
@@ -243,6 +241,8 @@ static inline uint32_t rom_off(uint32_t ptr) { return ptr - 0x08000000; }
 
 /* GBA BIOS LZ77 (type 0x10). Returns malloc'd data or NULL. */
 uint8_t *lz77_decompress(const uint8_t *src, size_t avail, size_t *out_len);
+/* Compressed bytes consumed (without padding), or 0 for an invalid stream. */
+size_t lz77_span(const uint8_t *src, size_t avail);
 
 /* Decode a text-archive entry into ASCII using the game's character table. */
 void rom_text(uint32_t archive, int index, char *out, size_t outlen);

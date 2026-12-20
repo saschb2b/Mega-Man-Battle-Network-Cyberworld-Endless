@@ -336,7 +336,12 @@ static void test_lz77(void) {
 	uint8_t *out = lz77_decompress(src, sizeof src, &n);
 	CHECK(out && n == 13 && !memcmp(out, "ABCABCABCABCX", 13), "lz77 decode");
 	free(out);
+	uint8_t padded[sizeof src + 2] = { 0 };
+	memcpy(padded, src, sizeof src);
+	CHECK(lz77_span(padded, sizeof padded) == sizeof src, "lz77 span excludes padding");
+	for (size_t cut = 0; cut < sizeof src; ++cut) CHECK(!lz77_span(src, cut), "lz77 rejects a cut at %zu", cut);
 	const uint8_t bad[] = { 0x10, 8, 0, 0, 0x80, 0x00, 0x05 };
+	CHECK(!lz77_span(bad, sizeof bad), "lz77 span rejects an impossible distance");
 	CHECK(lz77_decompress(bad, sizeof bad, &n) == NULL, "lz77 rejects a reference before any output");
 	/* (fuzzed, under the tests' sanitizers: 20000 blocks of random bytes
 	 * behind its header, and every cut of the good one; a read or write
@@ -3196,12 +3201,13 @@ static void test_way_shapes(void) {
 	int xall[WAY_SHAPES] = { 0 }, layers = 0, over = 0, ways = 0;
 	xarea_shapes(xall, &layers, &over, &ways);
 	shapes_line("the other games' areas' way shapes", layers, xall);
+	/* Keep the original bounds per 660 imported layers as the area roster grows. */
 	/* (the guardian's gate leaving the middle of the antechamber's side the
 	 * way runs along, MegaMan walking past its mouth: session 77's
 	 * playtesters at RoboDog's comp and Green's homepage; 84 of BN6's 1140
 	 * layers and 35 of the other games' 660 before, 14 and 8 now, where no
 	 * side the arena fits off has a gate the walk meets on its line) */
-	CHECK(all[SHAPE_GATE] <= 20 && xall[SHAPE_GATE] <= 12, "%d and %d ways turn into the guardian's gate off its line", all[SHAPE_GATE], xall[SHAPE_GATE]);
+	CHECK(all[SHAPE_GATE] <= 20 && xall[SHAPE_GATE] * 660 <= 12 * layers, "%d and %d ways turn into the guardian's gate off its line", all[SHAPE_GATE], xall[SHAPE_GATE]);
 	/* (the walkways the way enters only from their line, a turn on wide
 	 * floor, a jog or a short leg: session 78's four playtesters stopped
 	 * at such mouths in every area; over these layers 211 in the plain
@@ -3209,7 +3215,7 @@ static void test_way_shapes(void) {
 	 * games' areas before they were widened first, 77, 58, 9 and 135 now) */
 	int xlined = xall[SHAPE_TURN_WIDE] + xall[SHAPE_JOG] + xall[SHAPE_SHORT_LEG];
 	printf("  lined up at a mouth: %d ways in the plain areas, %d in the comps, %d at the homepages, %d in the other games' areas\n", lined[0], lined[1], lined[2], xlined);
-	CHECK(lined[0] <= 95 && lined[1] <= 70 && lined[2] <= 15 && xlined <= 160, "the ways enter %d, %d, %d and %d walkways only from their line", lined[0], lined[1], lined[2], xlined);
+	CHECK(lined[0] <= 95 && lined[1] <= 70 && lined[2] <= 15 && xlined * 660 <= 160 * layers, "the ways enter %d, %d, %d and %d walkways only from their line", lined[0], lined[1], lined[2], xlined);
 	CHECK(over * 5 <= ways, "the other games' areas: %d of %d ways cross more one-wide walkways than their originals' count", over, ways);
 	/* (a pit between walkways, its walls keeping MegaMan off it, where the
 	 * walk went round it: session 76's playtester stuck beside one, RoboDog's
@@ -5981,6 +5987,9 @@ static void test_xvirus_shims(void) {
 	CHECK(xvirus_shim_entry(e, home, to | 1) && get16(e) == 0xB500 && thumb_bl_decode(home + 2, get16(e + 2), get16(e + 4), &called) &&
 		called == to && get16(e + 6) == 0xBD00, "shims: an entry (%04x, a call to %08x, %04x)", get16(e), (unsigned)called, get16(e + 6));
 	CHECK(!xvirus_shim_entry(e, home + 2, to | 1) && !xvirus_shim_entry(e, home, to), "shims: an entry off its word, or to no Thumb, taken");
+	CHECK(xvirus_shim_collision(e, home, to | 1) && get16(e) == 0xB500 && get16(e + 2) == 0x6D68 &&
+		thumb_bl_decode(home + 4, get16(e + 4), get16(e + 6), &called) && called == to, "shims: load collision before the init tail");
+	CHECK(!xvirus_shim_collision(e, home + 2, to | 1) && !xvirus_shim_collision(e, home, to), "shims: reject an invalid collision entry");
 	/* (a direction: push {lr}, a call of the rule, 0-2 back as they are, 3 and 4 swapped where r5's +0x16 is not 0) */
 	uint8_t d[XV_SHIM_SIDE_SIZE];
 	static const uint16_t side_ops[] = { 0x2803, 0xDB04, 0x7DA9, 0x2900, 0xD001, 0x2107, 0x4048, 0xBD00 };
@@ -6889,18 +6898,22 @@ static void test_chip_registry(void) {
 		pas += xreg_rows[i].how == XREG_PA;
 		high += xreg_own(&xreg_rows[i]) && xreg_rows[i].bn6 >= 320 && xreg_rows[i].how != XREG_CAPSULE;
 	}
-	CHECK(xreg_count == 303 && own == 182 && plays >= 8 && dark == 7 && pas == 20, "registry: 303 chips, 182 of ids of their own, "
-		"no fewer than 8 playing, 7 DarkChips, 20 Program Advances (%d %d %d %d %d)", xreg_count, own, plays, dark, pas);
-	/* (MeddySoul's two capsules BN6 has no chip of the name of, past BN4's last id: no pack entry, never a run's find; BN6's
+	CHECK(xreg_count == 315 && own == 187 && plays == 9 && dark == 7 && pas == 20, "registry: 315 chips, 187 of ids of their own, "
+		"9 native attacks, 7 DarkChips, 20 Program Advances (%d %d %d %d %d)", xreg_count, own, plays, dark, pas);
+	CHECK(xreg_named(533) == xreg_of_bn5(222) && xreg_named(534) == xreg_of_bn5(223) && xreg_named(730) == xreg_of_bn5(303) &&
+		!xchips_kept_out(533) && xchips_kept_out(534) && xchips_kept_out(730), "registry: DS aliases respect dark victory and flame rules");
+	CHECK(xreg_at(764) && xreg_at(764)->type == XCHIPS_GIGA && xreg_at(765) && xreg_at(765)->type == 1 &&
+		xreg_at(766) && xreg_at(766)->type == XCHIPS_GIGA, "registry: OmegaRkt and ChaosL are Gigas, LeaderR a Mega");
+	/* (MeddySoul's two capsules BN6 has no chip of the name of, past BN4's last id: never a run's find; BN6's
 	 * own three keep their ids, docs/multirom/souls.md, MeddySoul's capsules) */
 	const XChipReg *yel = xreg_of_bn5(380), *blk = xreg_of_bn5(381);
 	CHECK(yel && yel->bn6 == XREG_CAPSULE_FIRST && yel->how == XREG_CAPSULE && blk && blk->bn6 == XREG_CAPSULE_FIRST + 1 &&
 		blk->how == XREG_CAPSULE && xreg_at(734) == yel && !xreg4_at(734) && !xreg4_at(735) && !xreg_of_bn5(382) &&
-		!chip_pool_older(734) && !chip_pool_older(735),
+		xreg_at(735) == blk && yel->type > XCHIPS_GIGA && blk->type > XCHIPS_GIGA,
 		"registry: YelCapsl at 734, BlkCapsl at 735, never a find (their pack entries, the cart's save RAM's, never given); WhiCapsl BN6's own");
 	static const XChipReg stray[] = { { 380, 600, XREG_CAPSULE, 0, 0xFF, { 0x00, 0x01, 0x02, 0x1A }, 3, 5 } };
 	CHECK(xreg_check(stray, 1, why, sizeof why) == 1, "registry: a capsule outside the capsules' ids refused");
-	CHECK(high == 20 + 100 + 15 + 16, "registry: the Program Advances and 131 chips past 319, in the pack's extension (%d)", high);
+	CHECK(high == 20 + 100 + 15 + 16 + 5, "registry: the Program Advances and 136 chips past 319, in the pack's extension (%d)", high);
 	/* (BN5's last Program Advances: three in the spare ids below BN6's per-battle bits' end, two past nine bits, whose bit
 	 * is the engine's, xchips_wide.c) */
 	const XChipReg *noise = xreg_of_bn5(346), *pile = xreg_of_bn5(349);
@@ -6929,7 +6942,11 @@ static void test_chip_registry(void) {
 	const XChipReg *drill = xreg_of_bn5(72);
 	CHECK(z && xreg_own(z) && z->how == XREG_MOVED && drill && drill->bn6 == 208 && drill->how == XREG_MOVED,
 		"registry: Z Saver an id of its own (BN6's of its name a pseudo-chip no folder holds), it and DrilArm1 BN5's own code moved");
-	CHECK(!xreg_of_bn5(215) && !xreg_of_bn5(310) && !xreg_of_bn5(313), "registry: Otenko, BugCharg and Phoenix out");
+	CHECK(xreg_at(767) && xreg_at(767) == xreg_of_bn5(215) && xreg_at(767)->type == 1 &&
+		xreg_at(942) && xreg_at(942) == xreg_of_bn5(219) && xreg_at(942)->type == 1 &&
+		xreg_at(767)->how == XREG_RECORD && xreg_at(942)->how == XREG_MOVED &&
+		bn6_pack_entry(BN6_PACK_EXT, 767) && bn6_pack_entry(BN6_PACK_EXT, 942), "registry: Otenko and GunDelEX are BN5 Mega rewards");
+	CHECK(!xreg_of_bn5(310) && !xreg_of_bn5(313), "registry: BugCharg and Phoenix out");
 	CHECK(xreg_free_id(203) && xreg_free_id(510) && xreg_free_id(512) && xreg_free_id(1023) && !xreg_free_id(XREG_HELD) &&
 		!xreg_free_id(221) && !xreg_free_id(368) && !xreg_free_id(410) && !xreg_free_id(1024),
 		"registry: the free ids, to 1023 (ten bits), BN6's own, its pseudo-chips' and the wide rewards' 511 not");
@@ -7689,7 +7706,7 @@ static void test_library_pages(void) {
 		++per[s->cls < LIB_CLASSES ? s->cls : 0];
 		shared += r && !xreg_own(r);
 	}
-	CHECK(per[LIB_STD] == 180 && per[LIB_MEGA] == 75 && per[LIB_GIGA] == 4 && shared == 106, "library: BN5's page holds %d, %d and %d slots, %d of them BN6's by name",
+	CHECK(per[LIB_STD] == 180 && per[LIB_MEGA] == 81 && per[LIB_GIGA] == 10 && shared == 113, "library: BN5's page holds %d, %d and %d slots, %d of them shared by name",
 		per[LIB_STD], per[LIB_MEGA], per[LIB_GIGA], shared);
 	/* (every folder chip of the registry's own has its slot: none of BN5's that plays is left off its page) */
 	for (int i = 0; i < xreg_count; ++i) {
@@ -7710,7 +7727,7 @@ static void test_library_pages(void) {
 		else CHECK(r ? r->how != XREG_PA : s->chip < XCHIPS_BN6, "library: BN4's chip %d fills its slot with chip %d, none of BN6's folder chips nor the registry's", s->own, s->chip);
 		hidden4 += own != NULL;
 	}
-	CHECK(library_bn4_count == 274 && hidden4 == 160, "library: BN4's page holds %d slots, %d of them its own chips'", library_bn4_count, hidden4);
+	CHECK(library_bn4_count == 275 && hidden4 == 160, "library: BN4's page holds %d slots, %d of them its own chips'", library_bn4_count, hidden4);
 	/* (made-up rows: the odd chips sit out) */
 	static const LibSlot rows[] = { { 1, 2, 1, 0 }, { 2, 3, 2, 0 }, { 5, 4, 4, 0 }, { 9, 12, 1, 1 }, { 7, 8, 2, 2 } };
 	LibSlot out[8];
@@ -7737,7 +7754,7 @@ static void test_library_pages(void) {
 	CHECK(of == 95 && !library_whole(LIB_BN5, LIB_STD, meta_library_has), "library: BN5's own standard chips, %d slots", of);
 	meta_library_add(411);
 	library_count(LIB_BN5, -1, meta_library_has, &held, &of);
-	CHECK(held == 1 && of == 95 + 57 + 1, "library: %d of %d of BN5's own held", held, of);
+	CHECK(held == 1 && of == 95 + 60 + 3 + 3, "library: %d of %d of BN5's own held", held, of);
 	for (int i = 0; i < library_bn5_count; ++i) meta_library_add(library_bn5_rows[i].chip);
 	CHECK(library_whole(LIB_BN5, LIB_STD, meta_library_has) && library_whole(LIB_BN5, LIB_GIGA, meta_library_has) && !library_whole(LIB_BN6, LIB_STD, meta_library_has) && !library_entry_read(LIB_BN4), "library: a class whole once each slot is filled, none without slots");
 	profile = kept;

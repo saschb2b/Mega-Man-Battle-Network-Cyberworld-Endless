@@ -34,11 +34,14 @@ typedef struct { uint32_t from, to; } XvPair;               /* an address of its
  * `clone` is k); a hook of its own `entered` past its routine's push {lr} (BN4's init or update, whose own step is a tail
  * of it after the engine's work): run through a shim of its home that pushes lr and calls in, the tail's pop {pc}
  * returning from the shim (xvirus_shim.h) */
-typedef struct { uint32_t addr; bool own; uint8_t clone; bool entered; } XvRef;
+typedef struct { uint32_t addr; bool own; uint8_t clone; bool entered, collision; } XvRef;   /* collision passes its +0x54 in r0 */
 /* Two instructions of its code (`was`, their halfwords, the first low) made one call to `to`, a stub of its installer's
  * region (XvRegion stubs or stubs2), through a veneer: where BN6 lays the fields they read out otherwise than one
  * instruction can follow (BN4's word of a collision data's +8 to +0xB, BN6's +0xA to +0xD: XC4_COLL_PANEL_WORD) */
 typedef struct { uint32_t at, was, to; } XvCallIn;
+#define XV_REUSE_COLLISION 1u /* substitute the object's existing +0x54 for the call to allocate a second time */
+#define XV_GAIA_ROCK 2u  /* restore the original r4 at the first rock's spawn */
+#define XV_DAMAGE_COMPARE 0u  /* a local shim for the guard's load and compare (xvirus_shim_damage) */
 typedef struct {                                            /* an immediate changed in its instruction, checked first */
 	uint32_t at;
 	ThumbForm form;
@@ -339,6 +342,9 @@ typedef struct {
 	uint32_t stubs2, stubs2_end; /* ... and a second span of stubs its calls may go to (BN4's chips' own routines, xchips_bn4.h
 	                              XC4_FIRST_ACTOR; 0 none) */
 } XvRegion;
+extern const XvRegion xvirus_family_region;
+bool xvirus_region_stub(const XvRegion *r, uint32_t to);
+bool xvirus_chip_call(const XVirusFamily *f, const XvPair *c);
 /* Whether a recipe of code alone holds together (no states, records or held
  * chips: a chip's moved code, xchips_code.h), its blocks, clones and sprites
  * within `r`; where not, why. */

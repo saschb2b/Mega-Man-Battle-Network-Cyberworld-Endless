@@ -19,13 +19,14 @@ typedef struct {
 	int t;
 	int game;                         /* the section's game: 0 BN6, 1 BN5, 2 BN4 */
 	const char *section;              /* its name */
+	char clip_page[16];
 	int section_at, sections;         /* its place among the sections */
-	int rows[JUKE_SECTION_MOST];      /* its songs, indexes of jukebox_songs */
+	int rows[JUKE_SECTION_MOST];      /* its songs, indexes for jukebox_entry */
 	int n, at, top;                   /* their count, the cursor, the first shown */
 	int found, total;
 	bool garden;
 	int owned[JUKE_GAMES], available[JUKE_GAMES];
-	int playing;                      /* the song playing (jukebox_songs), -1 none */
+	int playing;                      /* the entry playing, -1 none */
 	int mode;                         /* JukeMode */
 	int seconds, loops;               /* how long it has played, how often round */
 	uint8_t levels[JUKE_TRACKS];      /* its tracks' loudness, 0-255 */

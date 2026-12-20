@@ -34,7 +34,6 @@
 #include "xsong.h"
 #include "xvirus_families.h"
 
-#define EVENTS_MAX  8192    /* a log's events between two takes (a battle's opening, a frame of the fight) */
 #define DRAWS_MAX   32768   /* the reference's draws kept for the replay: a battle's */
 #define KEYS_MAX    64      /* the keys a frame's draws take */
 #define CHAIN_WORDS 96      /* the stack words looked through for callers further out */
@@ -84,7 +83,7 @@ struct XdLog {
 	bool navis;   /* a foe of the spec's a moved Navi: its code watched, BN6's own songs of a copied sound's number told apart */
 	bool on, seeded, setup;   /* (setup: the battle being set up, its spawns and sprites watched: xd_setup) */
 	uint32_t frame, t;
-	XdEvent ev[EVENTS_MAX];
+	XdEvent ev[XD_EVENTS_MAX];
 	int nev, dropped;
 	XdEvent spawning;   /* a spawn begun, until its end names the object */
 	bool pending;
@@ -199,7 +198,7 @@ static uint32_t running(const XdLog *log) {
 static XdEvent *add(XdLog *log, int kind, int sub) {
 	bool setup = !log->on && log->setup && (kind == XD_SPAWN || kind == XD_SPRITE);
 	if (!log->on && !setup) return NULL;
-	if (log->nev >= EVENTS_MAX) { ++log->dropped; return NULL; }
+	if (log->nev >= XD_EVENTS_MAX) { ++log->dropped; return NULL; }
 	XdEvent *e = &log->ev[log->nev++];
 	*e = (XdEvent){ .kind = (uint8_t)kind, .sub = (uint8_t)sub, .flags = setup ? XD_SETUP : 0, .frame = log->frame, .t = log->t };
 	return e;
@@ -635,15 +634,6 @@ bool xd_navi_copy_apart(const int *ids5, int n, uint32_t to) {
 				if (f->names[v] == ids5[i]) return false;
 		return true;
 	}
-	return false;
-}
-
-bool xd_bn5_family_copy(uint32_t to) {
-	for (int k = 0; k < xvirus_bn5_count; ++k)
-		for (int i = 0; i < xvirus_bn5[k]->nblocks; ++i) {
-			const XvBlock *b = &xvirus_bn5[k]->blocks[i];
-			if (to >= b->at && to < b->at + (b->end - b->start)) return true;
-		}
 	return false;
 }
 

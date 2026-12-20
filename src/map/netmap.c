@@ -421,6 +421,17 @@ void netmap_colours(void) {
 			emu_write(render + 2 * bg, v, sizeof v);
 		}
 	}
+	/* Meteor's tile 513 is at VRAM + 513 * 64. The net's usual BG3
+	 * interprets it as 513 * 32 from character block 2. As for BG1 and
+	 * BG2, leave the menu's own controls alone. */
+	if (xbackdrop_map_256()) {
+		uint16_t was = emu_read16(render + 6);
+		if (was == (map ? BN6_BGCNT_NET_BG3 : BN6_BGCNT_NET_BG3_256)) {
+			uint8_t v[2];
+			put16(v, map ? BN6_BGCNT_NET_BG3_256 : BN6_BGCNT_NET_BG3);
+			emu_write(render + 6, v, sizeof v);
+		}
+	}
 }
 
 /* Where the layer's tiles lie in VRAM, [tiles_lo, tiles_hi) bus addresses:

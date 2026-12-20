@@ -1,0 +1,15 @@
+{
+ "bn4": "0xf6",
+ "bn6": "0x382",
+ "clock": "state",
+ "foes": [
+  "0x4f",
+  "0x50",
+  "0x51",
+  "0x52",
+  "0x53",
+  "0x54"
+ ],
+ "what": "Spidy's sound 0xf6 in the grown song table",
+ "why": "The call at 0x080BF2DA plays song 0xF6 in Red Sun. Spidy's sound shim plays the same song at its fixed slot 0x382, using player 23."
+}

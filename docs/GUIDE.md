@@ -2138,7 +2138,7 @@ what they run. Output and Sound are your own there too.
 
 ## The Jukebox
 
-Your Jukebox starts empty. Open **Mystery Data** on a layer to find
+Your song collection starts empty. Open **Mystery Data** on a layer to find
 a recording along with the usual reward. The first find on each new
 layer adds a song you don't have yet. You keep it even if the run ends
 there. You can find 111 songs across the three cartridges. BN6 has
@@ -2151,7 +2151,7 @@ You can listen right on the layer where you found a song. Open
 pause until you close it. You can also play your collection
 for your friends in the Virus Den.
 
-Each game has five sections. Look in **Towns** for real-world places
+Each game has five music sections. Look in **Towns** for real-world places
 like Queen Bohemia and in **The Net** for areas and comps like ToyRobo
 Comp. The other sections are **Battles**, **Story** and **Screens**.
 **L** and **R** (or
@@ -2165,7 +2165,13 @@ green arrows turn the sections and the panel below the player changes mode.
 | **In order** | the section from the song on, each song that loops twice round, then the next |
 | **Shuffle** | the section in any order, each song that loops twice round |
 
-The lights under the song are its eight tracks, lit as they sound. The
+The PET also has seven **BN5 DS Audio** pages. Turn right from an empty
+collection or look after BN5's music. You can play the stereo stream
+and all 242 voice calls from Double Team DS right away. The two meters
+show the left and right channels. These clips stay in the PET and
+don't count toward your 111 songs.
+
+The lights under a song are its eight tracks, lit as they sound. The
 last song and mode are kept for the next time (`jukebox.ini` in the data
 folder).
 

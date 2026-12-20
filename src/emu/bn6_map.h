@@ -64,6 +64,9 @@
 #define BN6_TOOLKIT_RENDER    0x08        /* eToolkit RenderInfoPtr: RenderInfo (bn6f eRenderInfo, 0x0200AC40) */
 #define BN6_RENDER_BGCNT      0x04        /* RenderInfo +4: BG0CNT to BG3CNT, a u16 each */
 #define BN6_BGCNT_256         0x0080      /* a BG control's 256-colour bit (64 bytes a tile, its pixels colour indices) */
+#define BN6_BGCNT_NET_BG3     0x3F0B      /* the net backdrop, 16 colours from character block 2 */
+#define BN6_BGCNT_NET_BG3_256 0x3F83      /* ... Meteor Comp, 256 colours from character block 0 */
+#define BN6_DISPCNT_BG3       0x0800      /* show BG3 (the map's scroll entry +12) */
 #define BN6_BGCNT_NET_BG1     0x3D03      /* the net's map in RenderInfo, BG1: priority 3, tiles from 0x06000000, its map at 0x0600E800, bit 13
                                            * set (which BG1's register drops: it reads 0x1D03); BG2 the same tiles, priority 2, its map at
                                            * 0x0600F000 (seen on BN6's, BN5's and BN4's layers alike) */

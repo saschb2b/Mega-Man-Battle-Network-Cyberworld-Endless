@@ -17,6 +17,9 @@
 #define BN5_DS_SFX_ARCHIVE    41   /* SDAT files, one SSAR and its effects bank */
 #define BN5_DS_SFX_BANK       42
 #define BN5_DS_SFX_WAVES      125
+#define BN5_DS_VOICE_COUNT    242  /* nonzero-bank SSAR sequences */
+#define BN5_DS_STREAM         208  /* SDAT file after the music SWARs */
+#define BN5_DS_OTENKO_SPRITE  0x605200u
 #define BN5_DS_CARD_PIX       0xB7F400u
 #define BN5_DS_VIEW_PICTURE   0x731B64u
 #define BN5_DS_CHIPS          0x429E8u

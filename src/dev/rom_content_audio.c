@@ -11,6 +11,7 @@
 #include "bn4_tournament.h"
 #include "bn5_ds.h"
 #include "bytes.h"
+#include "ds_clips.h"
 #include "emu.h"
 #include "gba_sound.h"
 #include "jukebox_text.h"
@@ -50,13 +51,18 @@ static bool audible(int slot, int id) {
 	return mix(NULL);
 }
 
-static bool copied(int game, int id, int slot) {
+static bool copied(int game, int id, int slot, bool music) {
 	int game_id = -1;
-	if (xsong_install_at(game - 1, id, slot) != slot ||
-	    xsong_copy_of(slot, &game_id) != id || game_id != game - 1) return false;
+	if (slot < 0) return false;
+	if (xsong_sound_slot(game - 1, id) == slot && xsong_install_at(game - 1, id, slot) != slot) return false;
+	if (xsong_copy_of(slot, &game_id) != id || game_id != game - 1) return false;
 	uint32_t row = song_entry_bus(slot), at = emu_read32(row);
 	unsigned player = emu_read8(row + BN6_SONG_PLAYER);
-	if (at < FREE_SONGS || at >= FREE_SONGS_END || (game == SLOT_BN4 ? player != MP2K_MUSIC : player >= MP2K_MUSIC)) return false;
+	if (music ? player != MP2K_MUSIC : player >= MP2K_MUSIC) return false;
+	/* Virus recipes can also pack their effects in the family's own room. */
+	if (game == SLOT_BN4 && !music) {
+		if (at < EMU_FREE || at >= FREE_END) return false;
+	} else if (at < FREE_SONGS || at >= FREE_SONGS_END) return false;
 	uint32_t source[FRAMES], installed[FRAMES];
 	if (!mp2k_init()) return false;
 	mp2k_song_start_in(game, id);
@@ -68,6 +74,36 @@ static bool copied(int game, int id, int slot) {
 	bool same = mix(installed) && !memcmp(source, installed, sizeof source);
 	mp2k_game_rom(NULL);
 	return same;
+}
+
+/* Let every recording finish. An empty result, a stuck loop and
+ * collapsed stereo all fail independently of the music probes. */
+static bool recording(int id) {
+	int16_t samples[2 * 800];
+	if (!ds_clip_start(id)) return false;
+	bool audible_sample = false, stereo = false;
+	for (int tick = 0; tick < 60 * 60 && ds_clip_playing(NULL); ++tick) {
+		memset(samples, 0, sizeof samples);
+		ds_clip_mix(samples, 800, 256);
+		for (int i = 0; i < 1600; i += 2) {
+			audible_sample |= samples[i] != 0 || samples[i + 1] != 0;
+			stereo |= samples[i] != samples[i + 1];
+		}
+	}
+	bool ok = audible_sample && (id || stereo) && !ds_clip_playing(NULL);
+	ds_clip_stop();
+	return ok;
+}
+
+static bool ds_recordings(FILE *out) {
+	bool stream = recording(0);
+	int voices = 0;
+	for (int i = 1; i <= DS_CLIP_CALLS; ++i) {
+		if (recording(i)) ++voices;
+		else fprintf(out, "BN5 voice %d failed playback\n", i);
+	}
+	fprintf(out, "BN5 sound test %d/%d calls audible, %d/1 stereo stream complete\n", voices, DS_CLIP_CALLS, stream);
+	return stream && voices == DS_CLIP_CALLS;
 }
 
 /* Check the entries the game installs first, then exercise the other
@@ -85,11 +121,56 @@ static bool ds_effects(FILE *out) {
 		if (slot < 0) continue;
 		++assigned;
 		if (xsong_copy_of(slot, NULL) == id) ++active;
-		if (copied(SLOT_BN5, id, slot)) ++matches;
+		if (copied(SLOT_BN5, id, slot, false)) ++matches;
 		else fprintf(out, "BN5 effect %d differs at slot %d\n", id, slot);
 	}
 	fprintf(out, "BN5 effects %d/%d audible, %d/%d assigned mixes match (%d installed in play)\n", heard, count, matches, assigned, active);
 	return count == BN5_DS_SFX_COUNT && heard == count && assigned > 0 && matches == assigned;
+}
+
+/* Every theme the run can choose has a slot in Gregar. Compare each
+ * source with that slot, including fixed cues loaded only for a win or
+ * a particular opponent. The bracket is checked separately below. */
+static bool guest_themes(FILE *out, int game, const char *name) {
+	int count = 0, matches = 0;
+	for (int i = 0; i < jukebox_song_count; ++i) {
+		const JukeSong *song = &jukebox_songs[i];
+		if (song->game != game || (game == SLOT_BN4 && song->song == BN4_SONG_BRACKET)) continue;
+		int slot = xsong_sound_slot(game - 1, song->song);
+		if (slot < 0) slot = xsong_install(game - 1, song->song, -1);
+		if (slot < 0) continue;
+		++count;
+		if (copied(game, song->song, slot, true)) ++matches;
+		else fprintf(out, "%s theme %d differs at slot %d\n", name, song->song, slot);
+	}
+	fprintf(out, "%s themes %d/%d assigned mixes match\n", name, matches, count);
+	return count > 0 && matches == count;
+}
+
+static bool cartridge_effects(FILE *out, int slot, const char *name) {
+	bool own = slot == SLOT_BN6;
+	const uint8_t *rom = own ? R.data : XR[slot - 1].data;
+	uint32_t table = own ? R.layout->song_table : XR[slot - 1].layout->song_table;
+	int count = own ? BN6_SONG_COUNT : BN4_SONG_COUNT;
+	int effects = 0, heard = 0, assigned = 0, matches = 0;
+	/* Slot zero is silence in Gregar (test_jukebox_songs). BN4 uses
+	 * that number for its title. */
+	for (int id = own ? 1 : 0; id < count; ++id) {
+		const uint8_t *row = rom + table + 8u * (uint32_t)id;
+		uint32_t header = get32(row);
+		if (row[4] == 31 || !rom_is_ptr(header) || !rom[rom_off(header)]) continue;
+		++effects;
+		if (audible(slot, id)) ++heard;
+		else fprintf(out, "%s silent effect %d\n", name, id);
+		int fixed = own ? -1 : xsong_sound_slot(slot - 1, id);
+		if (fixed < 0) continue;
+		++assigned;
+		if (copied(slot, id, fixed, false)) ++matches;
+		else fprintf(out, "%s effect %d differs at slot %d\n", name, id, fixed);
+	}
+	fprintf(out, "%s effects %d/%d audible\n", name, heard, effects);
+	if (!own) fprintf(out, "%s effects %d/%d assigned mixes match\n", name, matches, assigned);
+	return effects > 0 && heard == effects && matches == assigned;
 }
 
 bool rom_content_audio(FILE *out, int slot, const char *name) {
@@ -102,32 +183,17 @@ bool rom_content_audio(FILE *out, int slot, const char *name) {
 		else fprintf(out, "%s silent music %d\n", name, s->song);
 	}
 	fprintf(out, "%s Jukebox %d/%d audible\n", name, played, tracks);
-	if (slot == SLOT_BN5) return ds_effects(out) && tracks > 0 && played == tracks;
+	if (slot != SLOT_BN6 && !guest_themes(out, slot, name)) return false;
+	if (slot == SLOT_BN5) return ds_effects(out) && ds_recordings(out) && tracks > 0 && played == tracks;
 	if (slot == SLOT_BN4) {
 		int theme = xsong_sound_slot(XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET);
-		if (theme < 0 || xsong_copy_of(theme, NULL) != BN4_SONG_BRACKET || !copied(slot, BN4_SONG_BRACKET, theme)) {
+		if (theme < 0 || xsong_copy_of(theme, NULL) != BN4_SONG_BRACKET || !copied(slot, BN4_SONG_BRACKET, theme, true)) {
 			fprintf(out, "BN4 tournament music missing or different at slot %d\n", theme);
 			return false;
 		}
 		fprintf(out, "BN4 tournament music matches at slot %d\n", theme);
 	}
-	bool own = slot == SLOT_BN6;
-	const uint8_t *rom = own ? R.data : XR[slot - 1].data;
-	uint32_t table = own ? R.layout->song_table : XR[slot - 1].layout->song_table;
-	int count = own ? BN6_SONG_COUNT : BN4_SONG_COUNT;
-	int effects = 0, heard = 0;
-	/* Slot zero is silence in Gregar (test_jukebox_songs). BN4 uses
-	 * that number for its title. */
-	for (int id = own ? 1 : 0; id < count; ++id) {
-		const uint8_t *row = rom + table + 8u * (uint32_t)id;
-		uint32_t header = get32(row);
-		if (row[4] == 31 || !rom_is_ptr(header) || !rom[rom_off(header)]) continue;
-		++effects;
-		if (audible(slot, id)) ++heard;
-		else fprintf(out, "%s silent effect %d\n", name, id);
-	}
-	fprintf(out, "%s effects %d/%d audible\n", name, heard, effects);
-	return tracks > 0 && played == tracks && effects > 0 && heard == effects;
+	return cartridge_effects(out, slot, name) && tracks > 0 && played == tracks;
 }
 
 #endif

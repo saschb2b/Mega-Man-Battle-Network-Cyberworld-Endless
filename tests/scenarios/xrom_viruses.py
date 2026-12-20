@@ -1,5 +1,5 @@
 """The older nets' foes in BN6's battles: each virus family moved into the
-engine (BN5's 25, BN4's 11) met alone at its first version under its own
+engine (BN5's 25, BN4's 14) met alone at its first version under its own
 name, fought by the autopilot and deleted, MegaMan back on the layer; one
 of BN5's own battle records fought whole, its two CanGards and a Mettaur;
 and BN5's Darkloids at V1, each deleted (DarkMegaMan, one of BN6's player
@@ -8,7 +8,8 @@ kind, among them: src/emu/xnavi_player.h)."""
 # (a family's first enemy id, six a family from 0x200: tests/xdiff/families.json's order, then BN4's from 0x2C0)
 BN5 = ['CanGard', 'Handi', 'Powie', 'Bugtank', 'Dominerd', 'MetFire', 'Shakey', 'NinJoy', 'Lark', 'BomBoy', 'Zomon', 'Drixol', 'Batty',
        'Skarab', 'Draggin', 'Whirly', 'Marina', 'Flashy', 'Eleogre', 'Cactikil', 'WuNote', 'Appley', 'BigBrute', 'TinHawk', 'Bladia']
-BN4 = ['Billy', 'Spikey', 'Shrimpy', 'Walla', 'Elmperor', 'CirKill', 'Mettaur', 'Melody', 'VolGear', 'Kilby', 'MagTect']
+BN4 = ['Billy', 'Spikey', 'Shrimpy', 'Walla', 'Elmperor', 'CirKill', 'Mettaur', 'Melody', 'VolGear', 'Kilby', 'MagTect', 'Spidy', 'Boomer', 'Dharma',
+       'Weather', 'Moloko', 'Gaia']
 
 # (BN6's own first area whatever the ROMs, seed 15; no random battle but the step's)
 START = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 15 --net-biome 0 --dev onehit,quiet'

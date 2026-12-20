@@ -36,6 +36,10 @@ extern const char *const jukebox_mode_names[3];
 extern const char jukebox_title[], jukebox_empty[];
 extern const char *const jukebox_find[3];
 extern const char jukebox_now_label[], jukebox_idle_label[];
+/* DS sound-test rows follow the album in the PET only. */
+JukeSong jukebox_entry(int index, char title[JUKE_TITLE_MOST + 1]);
+void jukebox_clip_page(char *out, int n, int page);
+extern const char jukebox_mono[], jukebox_stereo[];
 /* "No. 13" as the card shows a song's number */
 void jukebox_number_words(char *out, int n, int song);
 /* Completed loops alongside the elapsed time. Empty on the first pass. */

@@ -1,0 +1,15 @@
+{
+  "about": "Gaia V3 in BN4 Red Sun and in BN6 Gregar as a visitor. Compare movement, attacks and recovery with MegaMan in the back corner.",
+  "game": "bn4",
+  "against": "bn6",
+  "dev": [
+    "bn4families"
+  ],
+  "foes": "17@52",
+  "mm": "11",
+  "hp": 4000,
+  "frames": 1200,
+  "seed": "12345678:9ABCDEF0",
+  "rng": "replay",
+  "lag": 1
+}

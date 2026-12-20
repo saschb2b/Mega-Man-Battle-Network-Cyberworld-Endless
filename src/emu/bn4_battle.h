@@ -215,6 +215,41 @@
 #define BN4_MAGTECT_SOUNDS 0x080BEF34u /* its sounds BN6 has no song of: 0xF8 here (movs r0,#0xf8) and 0xB8 at 0x080BEFAA, each
                                        * before bl BN4_PLAY_SOUND: the grown song table's 0x202 (the chips' slot for it) and 0x381 */
 
+/* Six further visitors, from BN4_T1_TYPES by BN4_ENEMY_STATS. See docs/rom/bn4.md. */
+#define BN4_SPIDY_TYPE               0x080BF0E0u
+#define BN4_SPIDY_STATES             0x080BF17Cu
+#define BN4_SPIDY_COLLISION          0x080BF13Eu
+#define BN4_SPIDY_WEB                0x080D4D30u
+#define BN4_BOOMER_TYPE              0x080BA7F4u
+#define BN4_BOOMER_STATES            0x080BA8B4u
+#define BN4_BOOMER_START             0x080BA86Au
+#define BN4_BOOMER_FLIGHT            0x080D3234u
+#define BN4_DHARMA_TYPE              0x080B9B44u
+#define BN4_DHARMA_STATES            0x080B9BE8u
+#define BN4_DHARMA_PUCK              0x080D2788u
+#define BN4_DHARMA_PUCK_PANEL        0x080D288Cu
+#define BN4_DHARMA_TRAIL             0x080D2B04u
+#define BN4_WEATHER_TYPE             0x080BCA20u
+#define BN4_WEATHER_STATES           0x080BCB0Cu
+#define BN4_WEATHER_ROWS             0x080B450Cu
+#define BN4_WEATHER_HIDE_HP          0x08015AF4u
+#define BN4_WEATHER_BREATH           0x080D3B42u
+#define BN4_WEATHER_EFFECTS          0x080D3C44u
+#define BN4_MOLOKO_TYPE              0x080B5C84u
+#define BN4_MOLOKO_STATES            0x080B5D44u
+#define BN4_MOLOKO_GUARD             0x080B5DE4u
+#define BN4_MOLOKO_GUARD_HIT         0x080B5E04u
+#define BN4_MOLOKO_BLOCK             0x0800AFDAu
+#define BN4_MOLOKO_CLEAR_PARALYSIS   0x08013234u
+#define BN4_GAIA_TYPE                0x080BB158u
+#define BN4_GAIA_STATES              0x080BB1ECu
+#define BN4_GAIA_COLLISION           0x080BB1AAu
+#define BN4_GAIA_ROCK_ARG            0x080D06E4u
+#define BN4_GAIA_DELETE              0x080BB210u
+#define BN4_GAIA_ROCKS               0x080D06BEu
+#define BN4_GAIA_BLIND_ROCKS         0x080D0740u
+#define BN4_GAIA_ROCK                0x080D08BCu
+
 /* MegaMan's confusion as a fight starts after an attack DarkChip, his mood and emotion, the dark mood an attack DarkChip's
  * use sets, and Full Synchro's aura (docs/rom/bn4.md; the differential's calm4 and mood4) */
 #define BN4_CONFUSE_STEP  0x0800AECAu /* MegaMan's confusion's countdown, a frame each status step (ldrh r0,[r6,#0x12]; subs #1; strh), its end (0x0800AED2) clearing its flags and mark */

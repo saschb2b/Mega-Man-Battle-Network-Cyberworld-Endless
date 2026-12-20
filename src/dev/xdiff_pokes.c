@@ -11,6 +11,7 @@
 #include "xchips_registry.h"
 #include "xdiff_bn4.h"
 #include "xdiff_events.h"
+#include "xvirus_bn4.h"
 #include "xvirus_bn5.h"
 
 /* the veneer of family f's calls on to BN6's routine `to`, its bus address; 0 none */
@@ -49,15 +50,28 @@ static bool another_navis(const Spec *s, uint32_t to) {
 	return xd_navi_copy_apart(ids, n, to);
 }
 
+/* Equal source addresses in different cartridges are unrelated. MagTect's
+ * copy overlaps LeaderR and a BN5 family overlaps BN4's TimeBomb. */
+static bool family_copy(uint32_t to, bool bn4) {
+	const XVirusFamily *const *families = bn4 ? xvirus_bn4 : xvirus_bn5;
+	int count = bn4 ? xvirus_bn4_count : xvirus_bn5_count;
+	for (int k = 0; k < count; ++k)
+		for (int i = 0; i < families[k]->nblocks; ++i) {
+			const XvBlock *b = &families[k]->blocks[i];
+			if (to >= b->at && to < b->at + (b->end - b->start)) return true;
+		}
+	return false;
+}
+
 /* whether moved range r holds the poke's address and is a copy of the kind poke_range lets take it (below) */
 static bool range_may_take(const Spec *s, const XvMoved *r, const Poke *p) {
 	if (p->at < r->from || p->at >= r->from + r->len) return false;
 	if (!p->bn5 && ((r->to >= FREE_CHIP_MOVED && r->to < FREE_CHIP_MOVED_END) || (r->to >= FREE_CHIP_ART && r->to < FREE_TAIL))) return false;
-	if (p->bn5 && r->to >= FREE_BN4_NAVIS && r->to < FREE_BN4_NAVI_SPRITE) return false;
+	if (p->bn5 && (family_copy(r->to, true) || (r->to >= FREE_BN4_NAVIS && r->to < FREE_BN4_NAVI_SPRITE))) return false;
 	if ((p->bn5 || !xd_spec_bn4_code(s)) && r->to >= FREE_BN4_CHIPS && r->to < FREE_BN4_CHIPS_END) return false;
 	/* (nor BN5's Souls' moved code: BN4's 0x080EBDC0 is BN5's too; nor Team ProtoMan's: MagnetSoul's block of BN5's
 	 * 0x080EC7DE-0x080EC884 lies over BN4's spread chips' state, 0x080EC760-0x080EC842, and took four of its mutations) */
-	return !(s->bn4 && (xd_bn5_family_copy(r->to) || (r->to >= FREE_SOULS && r->to < FREE_SOULS_END) ||
+	return !(s->bn4 && (family_copy(r->to, false) || (r->to >= FREE_SOULS && r->to < FREE_SOULS_END) ||
 	                    (r->to >= FREE_TEAM_SOULS && r->to < FREE_TEAM_SOULS_END)));
 }
 
@@ -82,7 +96,7 @@ static bool bn4_chip_folder(const Spec *s) {
  * code; never BN4's Navis' for a poke5, BN4's addresses of their blocks lying among BN5's (ThunderMan's, WindMan's and
  * FireMan's, moved after it), nor BN4's chips' units' (PanlSht's shot's block, 0x080DCAA4-0x080DCC5C, holds BN5's
  * BlizzardMan's and CloudMan's chips' spawns' addresses); and never a BN5 Navi's copy but the spec's own foes'
- * (another_navis), nor a BN5 virus family's in a spec of BN4's (xd_bn5_family_copy), nor a BN4 chip unit's but xd_spec_bn4_code's;
+ * (another_navis), nor the other cartridge's virus family (family_copy), nor a BN4 chip unit's but xd_spec_bn4_code's;
  * a BN4 Navi's copy in a spec of BN4's that fights him not either, but where no other range holds the address
  * (xd4_navi_copy_apart: 0.26.0's Navis copy the blocks of DarkBomb's and Boomer's that their units do) */
 static int poke_range(const Spec *s, const XvMoved *m, int n, const Poke *p) {
@@ -130,7 +144,7 @@ void xd_pokes_put(const Spec *s, bool ram) {
 		 * Meteors' unit copies alone, in ShotStar's own) */
 		for (int j = 0; k >= 0 && j < k; ++j)
 			if (((m[j].from == m[k].from && m[j].len == m[k].len) || (bn4_chips_code(m[j].to) && bn4_chips_code(m[k].to) &&
-			     p->at >= m[j].from && p->at < m[j].from + m[j].len)) && m[j].to != m[k].to) {
+			     p->at >= m[j].from && p->at < m[j].from + m[j].len)) && m[j].to != m[k].to && range_may_take(s, &m[j], p)) {
 				emu_write(p->at - m[j].from + m[j].to, b, (size_t)p->size);
 				printf("xdiff: poke %08x (%08x, a copy) = %0*x\n", (unsigned)p->at, (unsigned)(p->at - m[j].from + m[j].to), 2 * p->size, (unsigned)p->v);
 			}

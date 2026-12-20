@@ -837,6 +837,7 @@ def direction_as_bn6(role, raw, old, new, side):
 # every +4: BN6's field update, 0x0800C7E8 on, copies +3 to +7 for rows 1-3 and columns 1-6 alone); the timers idle in both read alike (BN4's +0xE 0x3C0 and +0x12 0x80BE at its
 # start, BN6's +0x10 0 and +0x12 BN6_PANEL_TIMER_IDLE 0x708), any count compared as it is. Never a mask: BN6's own
 # record must hold what its init writes, and BN4's own type and side are what it is held to
+PANEL_HOLE, PANEL_PLAIN, PANEL_STATE = 1, 2, 0x0E
 PANEL_TYPE, PANEL_SIDE, PANEL_IN_FIELD, PANEL_SIDE_COPY, PANEL_ANIM, PANEL_SIDE_DRAWN = 0x02, 0x03, 0x00, 0x04, 0x06, 0x07
 PANEL_COLUMN, PANEL_ROW, PANEL_SPOT, PANEL_SIDE_TIMER, PANEL_TIMER = 0x0A, 0x0B, 0x0C, 0x10, 0x12
 BN6_IN_FIELD_TABLE, BN6_SPOT_TABLE, BN4_SIDES = 0x0800C590, 0x0800C5B8, 0x08009218
@@ -880,6 +881,12 @@ def panel_as_bn6(i, p, tabs, panels, start=None):
     out[PANEL_ANIM], out[PANEL_SIDE_DRAWN] = out[PANEL_TYPE], out[PANEL_SIDE]
     out[PANEL_SIDE_COPY] = out[PANEL_SIDE] if border or start is None else start[i][PANEL_SIDE]
     t = out[PANEL_TYPE]
+    # Gregar's hole step (0x0800C3D4) draws plain on bit 1 of the last 60 ticks. Red Sun has no +6, so derive it
+    # from its own timer, leaving the actual type and countdown to compare with Gregar's as usual.
+    if t == PANEL_HOLE:
+        left = u16(out, PANEL_STATE)
+        if left <= 60 and left & 2:
+            out[PANEL_ANIM] = PANEL_PLAIN
     if t in PANEL_TYPES4:
         out[PANEL_TYPE] = out[PANEL_ANIM] = PANEL_TYPES4[t]
         if out[PANEL_FLAGS] & 0xF == t:
@@ -1621,6 +1628,22 @@ def paralysis_flash(d, fa, fb):
     return oa.o16(SHADER) == want(fa.fr['t']) and ob.o16(SHADER) == want(fb.fr['t'])
 
 
+HELD, HOLD_TIMER, HOLD_COLOUR = 0x4000, 0x22, 0xFFFF
+
+
+def hold_flash(d, fa, fb):
+    """Only BN6 flashes MegaMan while held (0x0801690A). Compare both games' flags and hold timers as usual,
+    and allow the shader difference only when both report the same hold and BN6's own timer selects white."""
+    if not (d.part == 'obj' and d.off in (SHADER, SHADER + 1) and isinstance(d.role, tuple) and d.role[:2] == ('T1', MEGAMAN_ID)):
+        return False
+    oa, ob = fa.by_role.get(d.role), fb.by_role.get(d.role)
+    if oa is None or ob is None or oa.coll is None or ob.coll is None:
+        return False
+    return (u32(oa.coll, COLL_FLAGS6) & u32(ob.coll, COLL_FLAGS6) & HELD != 0 and
+            u16(oa.coll, HOLD_TIMER) == u16(ob.coll, HOLD_TIMER) != 0 and
+            fb.fr['t'] & 2 != 0 and oa.o16(SHADER) == 0 and ob.o16(SHADER) == HOLD_COLOUR)
+
+
 LOCKED, GLOW_PERIOD, GLOW_SHIFT = 0x08, 0x20, 5   # (legit.json's bn4 lockout_glow)
 
 
@@ -1919,7 +1942,10 @@ def bn4_renderer(fa, fb, fam, last):
         # does: legit.json's bn4 engine_megaman_art, VideoMan's third kind 0x88 shifting his 0x02's palette slot at t1008)
         mm = [o for o in own if o not in apart and o.kind in SPRITE and o.kind != 'T4' and
               o.o32(SPRITE[o.kind] + 0x18) == MEGAMAN_ART.get(f.game, 0) + 4] if bn4_rule('engine_megaman_art') else []
-        for group in ([o for o in own if o not in apart and o not in mm], apart, mm,
+        # Debris uses each engine's rock art (legit.json's "the rock's debris"). It shares the falling rock's palette
+        # only in Red Sun. Counting it among the moved objects would shift the next palette rank in Gregar (gaia_v3).
+        debris = [o for o in own if isinstance(o.role, tuple) and o.role[:2] == ('T4', 9)]
+        for group in ([o for o in own if o not in apart and o not in mm and o not in debris], apart, mm, debris,
                       [o for o in f.fr['objs'] if is_native(o, fam, f.game)]):
             ranks_into(f, group, last)
 
@@ -2483,6 +2509,7 @@ def compare(spec, ta, tb, canon, show=6):
                       "the hit's spark, each engine's own" if spark_own(d) else
                       "Full Synchro's aura, each engine's own" if synchro_aura(d, fa, fb) else
                       "the paralysis's flash, its gate a state's and its phase the timer's" if paralysis_flash(d, fa, fb) else
+                      "the held player's flash by BN6's timer" if hold_flash(d, fa, fb) else
                       "the lock-out's glow, its gate a state's and its phase the timer's" if lockout_glow(d, fa, fb) else
                       "a buster shot's row of its kind, each game's table" if shot_row(d, fa, fb) else
                       "MegaMan's own art's animation" if own_animation(d, fa, fb) else

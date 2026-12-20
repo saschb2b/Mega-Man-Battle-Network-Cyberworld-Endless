@@ -188,8 +188,8 @@ def summary(report):
                 lines.append(f"- {g.upper()} {field.replace('_', ' ')} {audio[g][field]}.")
     a5 = audio['bn5']['counts']
     lines += [
-        f"- The DS audio archive contains {a5['voice_calls']} voice calls and {a5['streams']} separate stream "
-        'outside the converted music and effects.',
+        f"- The PET Jukebox sound test plays {a5['voice_calls']} DS voice calls and {a5['streams']} stereo stream on demand.",
+        f"- BN4 reserves {report['world']['bn4']['summary']['special_battle_backgrounds']} battle backgrounds for Duo and the tournaments.",
         f"- Of {len(ds['files']):,} DS file slots, {ds['by_overlap']['all']} are fully within loader input ranges, "
         f"{ds['by_overlap']['part']} partially overlap and {ds['by_overlap']['none']:,} have no overlap. "
         'Staging does not establish use in play.',
@@ -251,6 +251,10 @@ def observations(report, directory):
                 uses = [key for key in roles if i in music[key]]
                 uses.extend(key for key, hits in music['effect_references'].items() if i in hits)
                 sounds.append([g, i, kind, ids(uses), slots.get(i), i in music['standalone_pack_failures']])
+    archive = report['audio']['bn5']['sdat']
+    calls = sorted(i for group in archive['voice_calls_by_bank'].values() for i in group)
+    sounds.extend(['bn5', i, 'voice', 'sound_test', slot, ''] for slot, i in enumerate(calls, 1))
+    sounds.extend(['bn5', row['id'], 'stream', 'sound_test', 0, ''] for row in archive['streams'])
     table('actors', 'game id kind version coverage engine_ids routes first_encounter_hits guardian_hits_by_v1', actors)
     table('maps', 'game group number state tile_set_offset tile_set_used_by_layers kit_roles other_uses', maps)
     table('audio', 'game id kind references assigned_slot pack_failed', sounds)

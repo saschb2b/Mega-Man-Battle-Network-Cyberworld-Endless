@@ -38,7 +38,7 @@ ranges with the GBA reference. Nothing from either game is written out.
 | DS files | 4,053 named files and 4,478 allocation entries. | Read the little-endian header fields in `src/emu/bn5_ds.h`. The filename table pointer at `0x40` gives `0x2C1E00`. Walk the eight-byte directory records from id `0xF000`. The allocation table's offset and size at `0x48` and `0x4C` give `0x2D0200` and `0x8BF0`. Each file id selects an eight-byte start and exclusive end pair. |
 | Net maps | All 60 component reads match across 15 maps, counting shared resources once per use. | Follow group `0x90` of [Team Colonel's map and coordinate tables](bn5-world.md). Compare each complete DS file under `data/rom/a/st` with the GBA bytes at the corresponding pointer. DS stage numbers 90 through 94 have 2, 2, 3, 3 and 5 maps respectively. The tool pairs their tile sets, palettes, tile maps and coordinates with GBA slots 0 through 14. |
 | Chip art | 244 of 244 icon ranges match in ARM9. 154 of 155 picture ranges and 293 of 294 palette ranges match in the DS card banks. The remaining palette occurs elsewhere. No exact match anywhere for the picture shared by GBA ids 315–317. | Follow all 424 GBA chip records, once per distinct source pointer per field. Compare icons against ARM9 (offset `0x4000`, size `0x160D78`, header fields `0x20` and `0x2C`), pictures and palettes against `data/rom/c/card_pix.bin` and `card_clt.bin`, then search the full image for misses. These matches say nothing about the DS ids or chip effects. |
-| Battle routines | Only 5 of 447 distinct Team Colonel ranges match raw bytes anywhere in the DS image. The matches are 18, 30, 484, 22 and 4 bytes long. | Check the GBA CRCs from `xvirus_bn5.c`, `xnavi_bn5.c`, `xchips_bn5.c` and `soulcode_bn5.c`, excluding the BN6 HeatMan control. Search once per distinct range. Overlapping ranges count separately. A short match can be incidental. |
+| Battle routines | Only 5 of 460 distinct Team Colonel ranges match raw bytes anywhere in the DS image. The matches are 18, 30, 484, 22 and 4 bytes long. | Check the GBA CRCs from `xvirus_bn5.c`, `xnavi_bn5.c`, `xchips_bn5.c` and `soulcode_bn5.c`, excluding the BN6 HeatMan control. Search once per distinct range. Overlapping ranges count separately. A short match can be incidental. |
 | Music | The file `data/rom/ds/sound_data.sdat` has the SDAT signature and is 4,725,728 bytes long. | Read its allocation entry and signature. The [music installer](../multirom/music.md) reads MP2K tracks, voices and samples. The conversion and playback checks are below. |
 
 ## Preparing the BN5 input
@@ -51,7 +51,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`46a9a4961364f069e7358ea02fa557eb96b15a93` before exposing it. The
+`d67bc530250f4f1e0ca0f8bfbfb4357fca66af0c` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 The addresses below are file offsets unless marked as positions in the
@@ -67,13 +67,17 @@ digest. A new ROM revision needs its own checks.
 | --- | --- | --- |
 | `rom_ds_spans.inc` | `ds_span` rows are DS file offset, view offset, byte count, ordered by source. Matches came from complete resource reads and runs of matching instructions between relocations. | Follow both ends in the verified images. The loader splits spans at chunk boundaries. Test the final view through the consumers below. |
 | `rom_ds_links.inc` | `ds_call` names a Thumb BL site and destination. `ds_pointer` gives a view offset and a pointer in the engine's address space. | Compare branch targets after undoing the PC displacement and follow the pointers from the existing BN5 tables. |
-| `rom_ds_fields.inc` | Each row starts with a view offset. The table name identifies the operand, register, field, size or record to rebase. Matched Thumb control flow exposed DS BLX calls, the division helper, literal loads and the toolkit register. `calls`, `operands` and `records` in `rom_ds.c` express the GBA equivalents. | Check 447 distinct recipe ranges, seven more in `xnavi_darkmega.c` and 15 with CRCs in `bn5.h` and `bn5_chips.h`. All 469 match byte for byte. The original 5/447 measures the unconverted input only. |
-| `BN5_DS_CHIPS`, `BN5_DS_CHIP_SIZE`, `BN5_DS_VIEW_CHIP_SIZE` | The 424-record run at `0x429E8` was located by matching codes, damage and icon pointers at a 40-byte stride. Expand to 44 bytes. The field at +15 moves to +23. | Compare the first 32 bytes of every record, then every icon, picture and ROM palette. The two RAM palettes are outside that comparison. |
+| `rom_ds_fields.inc` | Each row starts with a view offset. The table name identifies the operand, register, field, size or record to rebase. Matched Thumb control flow exposed DS BLX calls, the division helper, literal loads and the toolkit register. `calls`, `operands` and `records` in `rom_ds.c` express the GBA equivalents. | Check 460 distinct recipe ranges, seven more in `xnavi_darkmega.c` and 15 with CRCs in `bn5.h` and `bn5_chips.h`. All 482 match byte for byte. The original 5/460 measures the unconverted input only. |
+| `BN5_DS_CHIPS`, `BN5_DS_CHIP_SIZE`, `BN5_DS_VIEW_CHIP_SIZE` | The 424-record run at `0x429E8` was located by matching codes, damage and icon pointers at a 40-byte stride. Expand to 44 bytes. The field at +15 moves to +23. | Compare the first 32 bytes of every record, then every icon, picture and ROM palette. For the two RAM palettes compare with the DS palette bank below. |
+| `BN5_DS_OTENKO_SPRITE` | Find Team Colonel sprite 3:49 by its complete bytes at DS file offset `0x605200`. | Follow `BN5_DS_VIEW_LISTS` to list 3, entry 0x49 in the view. Compare all `0x689` bytes at `0x3264E4` with that file range and the reference. |
+| Palettes for LeaderR and ChaosL | DS card field +38 in units of 16 bytes from `card_clt.bin` at `0xB7CC00` gives `0xB7EF40` and `0xB7EF60`. The original GBA pointers refer to RAM. | Follow prepared pointers at `0x217AC` and `0x217D8` to `0x735D84` and `0x735DA4`. Compare each 32-byte palette with the DS bank. |
 | `BN5_DS_CARD_PIX`, `BN5_DS_VIEW_PICTURE` | The allocation entry for `card_pix.bin` starts at `0xB7F400`. IDs 315–317 give picture 157 (record +36 in 16-byte units), used at view offset `0x731B64`. | Read that field in all three DS records and compare each 1,344-byte picture with the view. Their different DS picture is intentional. |
 | Names, faces and panels | `BN5_DS_UPPER_NAMES` at view offset `0x540000` leaves room for the longer bank from `0x132700`. The browser reads Colonel's `face95.bin` at `0x46FE00` and the game follows its relocated pointer. Panel tiles come from `bfpix_LZ.bin` at `0x2DB400`. | Check the upper names through `xrom_bn5_archive`, the face through the launcher and the 26,944 panel bytes after the four-byte inner header. The shared battle archives expand three abbreviations at ids 68, 192 and 218. |
 | `BN5_DS_SDAT`, `BN5_DS_SOUND_BYTES` | `sound_data.sdat` starts at `0xFBEC00`. Its FAT at the relative offset in +32 gives size and location for each SSEQ, bank and wave archive. Stage through file 207's end, `0x3AB090` bytes. | Follow sequence ids 1 through `BN5_DS_LAST_MUSIC` (41). Id 10 shares file 1. For each id above 10, subtract one to get the file id. The normal bank and waves are files 123 and 206, the credits' 124 and 207. |
 | `BN5_DS_SONGS` to `BN5_DS_SEQ_END`, `BN5_DS_SAMPLES` to `BN5_DS_SAMPLES_END` | Two gaps between the mapped resources, `[0x140000,0x1C9800)` for the table, instruments and sequences and `[0x760000,0x7E0000)` for PCM. | Check the 41 music headers and track addresses with the tool, then run each through the [music player](../multirom/music.md). All 41 produced samples and reached a loop or ended within 9,000 frames. |
 | `BN5_DS_SFX_ARCHIVE`, `BN5_DS_SFX_BANK`, `BN5_DS_SFX_WAVES` | SDAT file 41 is the SSAR at relative offset `0x389C0`. Bank 0 uses file 42 at `0x3E6A0`, its wave archive file 125 at `0x42700`. | Read the INFO offset at SDAT +24, then the first entries of tables 1, 2 and 3. Follow those file IDs through the FAT. The bank's halfword at INFO entry +4 selects wave archive 0. |
+| `BN5_DS_VOICE_COUNT` | 242 populated SSAR rows with nonzero bank, from row 500 through row 871 with gaps. | At SSAR +28 read the row count. Traverse the 12-byte rows at +32, skipping offset `0xffffffff` and bank zero. Follow bank +4 in each row through INFO tables 2 and 3. Bank N uses files 42 + N and 125 + N. |
+| `BN5_DS_STREAM` | INFO table 7's sole entry names SDAT file 208 at relative offset `0x3AB0A0`, 879,400 bytes. | Follow the file ID through the FAT. The STRM signature, HEAD at +16 and DATA at +96 bound the playback parameters and the stereo blocks. |
 | `BN5_DS_SFX_FIRST`, `BN5_DS_SFX_LAST`, `BN5_DS_SFX_COUNT` | The 289 bank-0 effects have IDs 101–365, 367–371 and 400–418. | At SSAR +28 read 872 rows. Each row at +32 + 12 × ID starts with the offset into the command stream (SSAR +`0x2900`, given at +24), then a bank halfword, volume, two priorities and player. Skip offset `0xFFFFFFFF`, dummy rows 0 and 100 and the voice banks. |
 | `BN5_DS_SLOT_TEST`, `BN5_DS_SLOT_CODES` | ARM9 file offset `0x4EF8` tests the inserted cartridge. Its literal at `0x4FD4` points to the nine US cartridge codes at `0xD0014`. | Follow the comparisons at `0x4F34`. The test at `0x4F58` converts index 6 (4.5) into the no-match value 11. |
 | `BN5_DS_SLOT_SET`, `BN5_DS_SLOT_FLAGS`, `BN5_DS_SLOT_BATTLE` | `0x4E4C` resets the flags at `0xCFFFC` and sets the one for the recognized game. The Thumb selector at `0x926F6` reads battle song +2. | Follow the flags 117 through 123 to the seven checks starting at `0x92700`. When the ordinary theme is 21 the checks select 37, 38, 39, 39, 40, 40 and 41 in order. |
@@ -90,13 +94,49 @@ counts precede the entries at +60. The 83 wave archives hold 493
 samples. Their instrument references divide them into 80 for effects,
 127 for music and 286 for voices. Voice calls (242) are distinct from
 samples. File 208 is an 879,400-byte STRM outside `BN5_DS_SOUND_BYTES`.
-The loader stages neither a playable stream nor a voice-call sequencer.
+The loader keeps the call index and the stream's file range.
+The [sound test](#the-ds-sound-test) reads the compressed data on demand.
 
 The credits (song 29) leave program zero blank. Its twelve zero bytes
 do not name a sample. The song packer includes program zero by default,
 so this used to stop the copy even though the Jukebox could play the
 source. Check the DS sequence selections and the independent packing
 test in `tools/census_audio.py`. The blank entry stays zero in the copy.
+
+## The DS sound test
+
+The [PET's Jukebox](../game/pet.md#the-jukebox) plays DS recordings
+directly. The startup pass in `rom_ds_music.c` indexes the calls in SSAR
+order while the verified SDAT header and voice archives are in memory.
+Read the sequence base at SSAR +24, then add each row's offset. All
+318 notes select a program with command `0x81` and play key 60 at
+velocity 127. The 242 calls reach all 286 sampled voices across 80 banks.
+Each has one to three notes. A nonzero duration advances to the next
+note at the default 120 bpm, 48 ticks per beat. The final zero duration
+plays the wave through its end. These timing and level choices are
+an adaptation. The DS hardware mix has not been compared.
+
+The stereo stream's fields at +24 give format 2, no loop and two
+channels. The halfword at +28 gives 32,728 Hz. Eight words from +32
+give loop start, sample count, data offset, block count and the byte
+and sample counts for a normal and a final block. There are 858 pairs
+of 512-byte blocks, then one pair of 351-byte blocks. Per channel this
+is 858 × 1,016 + 693 = 872,421 samples. Each block resets the IMA ADPCM
+predictor and step index. `ds_clips.c` decodes on the device clock,
+interpolating at 48 kHz with the fractional position carried between
+blocks. The main thread reads the file before connecting the mixer.
+A raw NDS needs at most 58,028 compressed bytes for a selected call
+or 879,400 for the stream. For a ZIP the voice pages share a single
+1,958,448-byte range to avoid inflating the cartridge on every press.
+Leaving clip playback frees it.
+
+**Verification on A5TE.** A separate INFO walk resolved each program
+and calculated its playback length. A sanitizer run checked all 243
+outputs down to the last frame, including 1,279,523 stereo frames for
+the stream. Every entry produced audio. The stream had distinct left
+and right channels. All sample hashes matched between raw, stored ZIP
+and deflated ZIP inputs. Recheck audibility with `--rom-content` and
+the first and last selections with `home-pet/jukebox-ds-audio`.
 
 ## Battle themes and sound effects
 
@@ -158,6 +198,17 @@ In a dark board at depth 5, seed 6, `--dev dark,souls=128,god`, select
 GyroMan and open his command to see the speaking portrait.
 
 ## Chips and battle code
+
+The [five additional rewards](chips-code.md#five-ds-rewards) bring
+the direct recipe count from 447 to 460. Locate the three summoned
+attacks from the support and Navi entries, then check their callees
+and the kind 1, 3 and 4 dispatch pointers. The DS GunDelEX state
+machine starts near ARM9 file offset `0x4B4B4`. Follow its beam
+dispatch to the overlay near `0x283334` and compare the 20 bytes at
+`0xEA234` with the shot and duration tables. The adapter rebases
+the calls and restores the register save around the indirect call.
+`tools/bn5_ds.py` compares the complete installed ranges with Team
+Colonel. Only the DS cartridge supplies the BN5 slot during play.
 
 Following the new Navi records through their dispatch tables adds
 15 distinct recipe ranges to the earlier 432. The new view dispatch

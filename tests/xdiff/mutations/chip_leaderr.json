@@ -1,0 +1,10 @@
+[
+ {
+  "name": "LeaderR misses the effect relocation",
+  "spec": "chip_leaderr",
+  "poke5": [
+   "080BED62:3048"
+  ],
+  "what": "Restore the original addition of 0x48 for the three shots. The moved routine needs the installed Colonel effects."
+ }
+]

@@ -347,7 +347,10 @@ def _viruses(game, data, rows, shared, constants, fams, bands):
                 row['coverage'] = 'counterpart_only'
         if row['coverage'] not in ('native', 'recipe'):
             continue
-        family = fams[f"{game[-1]}:{row['engine_ai']:02d}"]
+        key = f"{game[-1]}:{row['engine_ai']:02d}"
+        if key not in fams:
+            raise ValueError(f'actor census: recipe {key} has no encounter tags')
+        family = fams[key]
         grade = family.ver[v]
         hp, hit = _virus_stats(game, data, row, constants, stats)
         expected = grade['id'], grade['hp'], grade['hit'], family.summoned

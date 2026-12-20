@@ -47,12 +47,25 @@ static const uint8_t navis[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 
 
 int run_debug_xguardian, run_debug_area = -1;
 
-/* (the seed's coin for another game's area k: BN5's fifteen by the bits
- * 16-30 of one word as ever, so a run with BN5 alone dresses as it did;
- * past them, BN4's, a second word's from bit 16 on, every shift under 32) */
+/* Keep the original coin for the first look in each game. BN4 starts
+ * at x15, then wraps to the high half of a second word at x16. */
 static bool dress_coin(int k) {
 	uint32_t h = k < 16 ? run.seed * 2654435761u : (run.seed ^ 0x44525332u) * 2654435761u;   /* ("DRS2") */
 	return h >> (16 + (k & 15)) & 1;
+}
+
+/* Multiple looks for one biome share a single dressing coin. A second
+ * mix of the run seed picks the look without consuming a gameplay roll. */
+static int bn4_look(int biome, int first) {
+	int areas[XAREAS_MAX], n = 1;
+	areas[0] = NET_AREAS + first;
+	for (int k = first + 1; k < XAREAS_MAX; ++k) {
+		const NetAreaDef *x = net_area_def(NET_AREAS + k);
+		if (x && !x->held && x->like == biome && x->xrom == 1 + XROM_BN4_RED_SUN_US) areas[n++] = NET_AREAS + k;
+	}
+	uint32_t h = (run.seed ^ (uint32_t)biome) * 0x85EBCA6Bu;
+	h = (h ^ (h >> 13)) * 0xC2B2AE35u;
+	return areas[(h >> 16) % (uint32_t)n];
 }
 
 int run_dress(int biome) {
@@ -63,7 +76,9 @@ int run_dress(int biome) {
 	if (!run_extra(EXTRA_OLDER)) return biome;
 	for (int k = 0; k < XAREAS_MAX; ++k) {
 		const NetAreaDef *x = net_area_def(NET_AREAS + k);
-		if (x && !x->held && x->like == biome && dress_coin(k)) return NET_AREAS + k;
+		if (!x || x->held || x->like != biome) continue;
+		if (x->xrom == 1 + XROM_BN4_RED_SUN_US) return dress_coin(k) ? bn4_look(biome, k) : biome;
+		if (dress_coin(k)) return NET_AREAS + k;
 	}
 	return biome;
 }

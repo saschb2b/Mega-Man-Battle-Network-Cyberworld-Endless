@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Moloko's state 7 written as BN4's",
+  "spec": "moloko_v1",
+  "poke": [
+   "080B5D9E:2007:2"
+  ],
+  "what": "Keep BN4's CurAction 7 at 0x080B5D9E instead of the moved 9. The following state and attack should differ."
+ }
+]

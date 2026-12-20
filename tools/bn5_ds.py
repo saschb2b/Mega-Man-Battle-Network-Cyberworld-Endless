@@ -145,7 +145,7 @@ def recipes(gba, ds, view):
     sizes = [hi - lo for lo, hi in sorted(direct) if gba[lo:hi] in ds]
     print(f'Battle recipes: {len(sizes)}/{len(direct)} distinct ranges have an exact raw match. Match lengths:', *sizes)
 
-    check(len(direct) >= 447 and len(seen) >= 454, 'incomplete battle coverage')
+    check(len(direct) >= 460 and len(seen) >= 467, 'incomplete battle coverage')
     for header in ('bn5.h', 'bn5_chips.h'):
         fields = constants(header, 'BN5_')
         for k in (field[:-4] for field in fields if field.endswith('_CRC')):
@@ -159,6 +159,13 @@ def recipes(gba, ds, view):
 def prepared(gba, ds, view, files, header):
     h = constants('bn5.h', 'BN5_')
     fields = constants('bn6_chips.h', 'BN6_CHIP_')
+    # Follow the same list and entry the installer copies into Gregar.
+    table = word(view, header['VIEW_LISTS'] + 4 * 3) - BUS
+    sprite = word(view, table + 4 * 0x49) - BUS
+    src = header['OTENKO_SPRITE']
+    size = 0x689
+    check(0 <= sprite <= len(view) - size and view[sprite:sprite+size] == gba[sprite:sprite+size]
+          == ds[src:src+size], 'Otenko sprite 3:49')
     bank = files['data/rom/c/card_pix.bin'][0]
     check(bank == header['CARD_PIX'] and files['data/rom/ds/sound_data.sdat'][0] == header['SDAT'], 'DS banks')
     for i in range(h['CHIPS']):
@@ -167,7 +174,12 @@ def prepared(gba, ds, view, files, header):
         for k, size in enumerate((128, 0x540, 32)):
             at = p + fields['ICON_PTR'] + 4 * k
             addr = word(gba, at) - BUS
-            if not 0 <= addr <= len(gba) - size:  # two live RAM palettes
+            if not 0 <= addr <= len(gba) - size:
+                check(k == 2 and i in (311, 312), f'unexpected RAM art for chip {i}')
+                rec = header['CHIPS'] + header['CHIP_SIZE'] * i
+                start = files['data/rom/c/card_clt.bin'][0] + struct.unpack_from('<H', ds, rec + 38)[0] * 16
+                dest = word(view, at) - BUS
+                check(0 <= dest <= len(view) - size and view[dest:dest+size] == ds[start:start+size], f'DS chip palette {i}')
                 continue
             check(word(view, at) == BUS + addr, f'chip {i} art address {k}')
             expected = gba[addr:addr + size]

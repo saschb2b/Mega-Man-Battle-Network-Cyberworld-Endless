@@ -9,7 +9,7 @@ sources:
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6"
     title: "BN6's chip records: Library type, number and flags"
   - id: bn5-rom
-    resource: "Mega Man Battle Network 5: Team Colonel (USA), SHA-1 5f472f78d8de2df01d5039e045c043cb40969a39"
+    resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
     title: "BN5's chip records: class, order key (+0x1C), the other version's mark (+0x16)"
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -69,23 +69,20 @@ Library that has a Cannon.
 - **A chip two games name fills its slot on each one's page** (the
   owner's call 1). The profile's bit is the run's chip's, so no save data
   is added: BN5's 001 Cannon and BN4's 001 Cannon are BN6's chip 1.
-- **A page counts only what a run can hand out** (call 2). A chip that
-  sits out until its code is moved is not listed and not counted; a chip
-  cut from a release, a DarkChip and a Program Advance never are, nor a
-  dark chip of BN4's (Hole, DrkLine, ElemDark, BugCurse and the rest,
-  `xreg4_dark`) while no find, reward or flame hands one out. The
-  numbers are the game's own, so a gap in them shows where chips are still
-  to come, and every count shown can be reached. The count grows as chips
-  come to play.
-- **Without a game's ROM its page keeps its slots and its count**: the
-  slots are numbers in the tree, not read from the ROM. A chip that game
-  alone has reads as its placeholder (`BN5-12`) until the ROM is back.
+- **A page counts permanent acquisitions with a Library number** (call
+  2). A numbered BN4 chip counts whether it came from a dealer, a flame
+  or a Navi defeated with dark power. The Battle Lab's commands and the
+  Square's loan never enter the collection. Unnumbered chips and Program
+  Advances have no place on these three tabs.
+- **All three entries are present in a run.** The [launcher](../../multirom/overview.md)
+  requires Gregar, Double Team DS and either supported BN4 edition on
+  every platform. Developer fixtures can inspect the numeric tables
+  without loading all the games.
 - **A class whole lights its count** (call 3): the pill turns gold, and an
   entry whose three classes are whole turns its tag's count gold.
   The title keeps BN6's own STD, MEGA and GIGA COMP for BN6's classes
-  ([The title's marks](title-marks.md)): no mark needs another game's ROM,
-  and none goes out when a release adds chips to a page. Trophies, never
-  keys.
+  ([The title's marks](title-marks.md)). Adding a chip to an older
+  game's page leaves those marks alone.
 - **On a second screen** the Library's panel follows the cursor as it
   followed BN6's: the chip as a card the size of the Custom screen's with
   its codes and its copies in the folder and the pack, and under it each
@@ -112,40 +109,39 @@ Library that has a Cannon.
 
 ## What each page lists today
 
-Measured from the three ROMs and the registry by `tools/library_pages.py
---report` (10 November 2026), and BN6's from its records as the game runs:
+The numbers below count the slots that can fill on the PET as of
+20 December 2026. `tools/library_pages.py --report` counts generated
+rows. `library_plays` in `src/core/library_pages.c` decides which count
+toward completion. Gregar's rows come from `chip_pool_class` in the
+running game.
 
-| Page | StdChip | MegaChip | GigaChip | All | Of them BN6's by name |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| BN6 | 200 | 39 | 10 | 249 | all |
-| BN5 (Double Team DS) | 180 | 75 | 4 | 259 | 106 (85, 18, 3) |
-| BN4 (Red Sun) | 160 of its 186 | 26 of its 79 | 4 of its 9 | 190 | 78 (61, 14, 3) |
+| Page | StdChip | MegaChip | GigaChip | Counted | Gregar ids | DS ids | BN4 ids |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BN6 Gregar | 200 | 39 | 8 | 247 | 247 | 0 | 0 |
+| BN5 Double Team DS | 180 | 81 | 10 | 271 | 110 | 158 | 3 |
+| BN4 Red Sun or Blue Moon | 186 | 79 | 9 | 274 | 78 | 37 | 159 |
 
-The BN4 row is 12 November 2026's, read from the registry on dev as
-0.21.0 ships it: beside BN6's 78 by name it holds BN5's own 36 of its
-name (26, 9, 1) and 76 of BN4's own that play (73, 3, 0), GutsMan's SP
-the last to join. BN4's dark chips are left out until a flame offers
-them, and FirePlus, which plays and a run hands out, has no number in
-BN4's Library and so no slot: a run can hand out 77 of BN4's own. `--report` counts the table's slots
-(274 for BN4), not which of them play.
+- **Gregar.** The [Giga art check](../../rom/chips.md) leaves HubBatc
+  and BgDthThd outside the pool. BigHook, BassAnly and CrossDiv have
+  art from Double Team DS and count on Gregar's page.
+- **Double Team DS.** Of 113 shared slots, 110 use Gregar ids. RollSP,
+  RollDS and BugCurse use BN4 ids 533, 534 and 730. Earning RollDS in
+  a dark victory or accepting BugCurse at the BN4 flame fills that
+  chip's slot on both pages. Otenko, GunDelEX, LeaderR, ChaosL and
+  OmegaRkt have DS reward ids of their own.
+- **BN4.** `library_bn4_rows` has 275 rows, including 80 Megas.
+  BugChain, Mega 7, is a [Net Square](../../online/square/pet.md) loan for
+  NetBattles. Omitting its row from the count leaves 79 Megas and
+  274 attainable slots. ProtoMan DS fills Mega 63 with the DS game's
+  id 763. The ten flame offers include five numbered chips (Hole,
+  DrkLine, ElemDark, BugCurse and BlakBarr). All five and the 17
+  dark Navi rewards count. Unnumbered rewards such as FirePlus
+  remain playable outside this list.
 
-The BN5 row was checked again on 17 December 2026. All eighteen of
-Team ProtoMan's Navi chips count. ProtoMan and ProtoMan SP fill the
-same slots in the player's collection as Gregar's copies. BN5's other
-153 are the registry's own that play (95, 57, 1). BN4's other
-36 are BN5's own of its name (26, 9, 1). BN4's own 160 chips (99, 56, 5)
-have their slots in the table by the registry's rows (ids 527 on), and
-those that play are listed (Invis the first; 98 with the Program Advances
-at the 0.21.0 freeze, 12 November 2026), but for its dark chips, which no
-run can reach yet: each other sits out until its code is moved, and joins
-the page as it comes to play (since 12 November
-2026 one held reaches the profile's Library, as BN5's own always did:
-`chip_pool_older` takes BN4's rows; [BN4's chips in a
-run](../../multirom/bn4-chips.md), unit 7); LifeAura's slot is
-BN6's LifeAur's, one chip under two spellings (the owner's call) ([BN4's chips in a run](../../multirom/bn4-chips.md)),
-towards 186, 79 and 9. The slots the
-pages lack are the chips no run has an id for (including the Gigas
-the registry leaves out) and those that sit out.
+The totals overlap. A chip available in more than one game needs a
+single profile bit, and an entry's count includes chips earned outside
+its ordinary reward pool. The [registry](../../multirom/chip-registry.md)
+also contains records that never belong to a page.
 
 ## The order and the numbers
 
@@ -163,37 +159,33 @@ BN5's 5 Vulcan1, 8 Spreader, 9 MrkCan1, 12 Pulsar1, 15 TankCan1, 18
 WideSht1, 21 ElcReel1, 70 AirHoc, BN4's 5 Vulcan1, 9 HeatShot, 12 Bubbler,
 none of which is the chip's id (AirHoc is id 5).
 
-A chip's number is its place in its class among the chips of the reference
-order (Team Colonel, Red Sun). The other version's chips are left out of
-that count: its Megas by bit 0 of the record's +0x16 (its six Navis'
-chips and two more, 20 in each game), its Gigas by their version mark
-there ([Chips, folders and the Library](../../rom/chips.md), The Gigas'
-version marks: bit 2 Team ProtoMan's and Red Sun's, bit 3 Team Colonel's
-and Blue Moon's). That numbers Team Colonel's Megas 1 to 60, ending at
-DjangoDS, and Red Sun's Gigas 1 to 5 from RedSun. Those of the other
-version a run has a chip for follow the class's own, numbered on (Blue
-Moon's ProtoMan is BN4's Mega 61). Double Team DS keeps the existing
-numbers and appends Team ProtoMan's eighteen Megas at 61–78.
+The generator sorts each class by the order key, with the other
+version's chips after the reference version's. The Mega flag is bit 0
+of +0x16. The [Giga version marks](../../rom/chips.md) are bit 2 for
+Team ProtoMan and Red Sun and bit 3 for Team Colonel and Blue Moon.
+Numbering happens before filtering by the registry. The missing
+Giga numbers stay open.
 
-Assumed, not verified in the games: that each version's Library numbers
-its Megas and Gigas so (MMKB's pages were read word for word over the
-standard chips alone); that BN5's Phoenix and DethPhnx, which carry
-neither mark, both count among Team Colonel's Gigas (its four on the page
-are then 1 BigHook, 2 HolyDrem, 4 CrossDiv, 5 BassAnly); and that BN4's
-secret standard chips (151 on, RollAro1) continue its standard chips'
-numbers, where the game may list them on a tab of their own. All of BN4's
-secret chips sit out today.
+In `src/core/library_pages_data.c`, BN5's Mega 60 is DjangoDS and
+61 is LeaderR. Team ProtoMan's eighteen Navi chips occupy 62–79,
+followed by Otenko and GunDelEX at 80 and 81. ChaosL is Giga 8 and
+OmegaRkt Giga 13. BN4's other-version Megas start at 61 with ProtoMan.
+Its secret standard chips continue at 151 with RollAro1. These are
+the run's numbers. Whether each original game's menus group every
+secret and version-exclusive chip the same way remains unverified.
 
-The run's chip in a BN4 slot is the chip the engine pays for it
-(`xchips_bn4_paid`: BN6's own of its name, else the registry's of BN5's,
-else by its Navi's V1 and version); the table was checked against the
-engine with the three ROMs read, 113 of 113 the same (before BN4's own
-rows joined it, which the engine pays as the stand-in until they play).
+`tools/library_pages.py` reads the three inputs through
+`rom_census.load_roms`. The [DS reader](../../rom/bn5-ds.md) prepares
+the BN5 records and supplies the upper name archive address through
+`BN5_DS_UPPER_NAMES`. Blue Moon goes through the BN4 adapter.
+`xchips_bn4_paid` and the generator match the run's existing id by
+name or by Navi and version. LifeAura fills LifeAur's slot. A shared
+V1 can lead to another game's DS grade, as with ProtoMan.
 
 ## Where it lives
 
 - `src/core/library_pages.c`: a page's slots, what plays (`library_plays`:
-  BN6's by its pool, the registry's own over BN6's code or moved), the
+  Gregar by its pool, registered rows by class and route), the
   counts against the profile's bits. `library_pages_data.c` is BN5's and
   BN4's slots (the game's chip id, the run's, its number and class),
   written by `tools/library_pages.py` from the ROMs and the registry;
@@ -226,18 +218,13 @@ rows joined it, which the engine pays as the stand-in until they play).
 - **The game's own Library flags** are still given to each run's game
   (a Chip Trader reads them for a prize new to the Library).
 
-BN4’s numbered chips now include the ones earned at a flame and
-the DS grades earned in dark victories. The [Battle Lab](../battle-lab.md)
-loans and the Net Square’s BugChain stay off the permanent list, as do
-the four source-only controls.
-
 ## Out of scope
 
 - **Program Advances.** BN6's P.A. Memo went with its Library screen, and
   the pages hold folder chips. A P.A. page per entry (the profile already
   keeps a formed Advance's bit, ids 320 on) with its recipe is the next
   piece.
-- **DarkChips**, which BN5 and BN4 list on a tab of their own.
+- **Separate DarkChip tabs.** The numbered BN4 chips above count in their own classes.
 - **The count's digits and the band's letters as BN6's** (two fonts of
   its ROM not located yet; ours are the engine's heavy capitals), and the
   title's second screen.

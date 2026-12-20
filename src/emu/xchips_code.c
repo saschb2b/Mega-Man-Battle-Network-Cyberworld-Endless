@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "bn5.h"
+#include "bn5_chips.h"
 #include "bytes.h"
 #include "claims.h"
 #include "emu.h"
@@ -26,8 +26,8 @@
 
 #define BUS 0x08000000u
 
-static bool installed, installed4, installed4n;
-bool xchips_code_ready(void) { return installed && installed4 && installed4n; }
+static bool installed, installed_bosses, installed4, installed4n;
+bool xchips_code_ready(void) { return installed && installed_bosses && installed4 && installed4n; }
 
 static bool tables_grown;   /* (the stubs and BN6's two routines' tables grown: by whichever game's units install first) */
 static bool powers_grown;   /* (BN6's computed powers grown, XC_POWERS: likewise) */
@@ -469,12 +469,108 @@ static void commit(void) {
  * step, which they are not written in): false where one is not there */
 static bool navi_sprites(void) {
 	for (int i = 0; i < xchips_bn5_count; ++i)
-		for (int n = BN5_NAVI_PROTOMAN; n <= BN5_NAVI_GRIDMAN; ++n)
+		for (int n = BN5_NAVI_PROTOMAN; n <= BN5_NAVI_NEBULA_GREY; ++n)
 			if ((xchips_bn5[i].navis >> XN_SEAT(n) & 1) &&
 				(xnavi_sprite_number(n) != XNAVI_SPRITE_FIRST + XN_SEAT(n) || !xnavi_sprite_install(n))) {
 				fprintf(stderr, "xchips_code: BN5's chips' code not installed (%s): BN5's Navi %d's battle sprite\n", xchips_bn5[i].code.name, n);
 				return false;
 			}
+	return true;
+}
+
+/* Bass and Nebula Grey use objects installed by the first chip pass.
+ * ChaosL in turn needs their cape, attack and effect dispatch entries. */
+static bool boss_chip(const XChipUnit *u) {
+	return (u->navis & ((1u << XN_SEAT(BN5_NAVI_BASS)) | (1u << XN_SEAT(BN5_NAVI_NEBULA_GREY)))) != 0;
+}
+
+/* ChaosL writes a word through the busy flag pointer. Gregar reads the
+ * next byte on exit to decide whether to step MegaMan back in. Narrow
+ * just these two stores to STRB, checking both relocated instructions. */
+static void chaosl_busy(const XVirusFamily *code, uint32_t site, uint16_t store) {
+	uint32_t at = xvirus_code_at(code, site);
+	if (!at || (uint16_t)xv_read32(at) != store) {
+		xv_fail("ChaosL busy store at %08x", (unsigned)site);
+		return;
+	}
+	uint8_t *p = xv_put(at, 2, false);
+	if (p) put16(p, store | 0x1000);
+}
+
+/* Gregar kept Otenko's boost, but his object points at the placeholder
+ * in list 3. Use the same sprite allocator as the moved attacks. */
+static void otenko_stage(void) {
+	const XvSprite *s = &xchips_otenko;
+	if (s->at < XC_ART || s->room > XC_END - XC_ART || s->at > XC_END - s->room || s->to_list != 3) {
+		xv_fail("Otenko sprite outside the chips' room");
+		return;
+	}
+	xvirus_sprite_stage(XROM_BN5_DS_US, s);
+	xv_word(BN6_OTENKO_SPRITE, 0x01000C00u, 0x01000C00u | s->to_index);
+	xv_word(BN6_OTENKO_LIFE, 1800, BN5_OTENKO_TICKS);
+}
+
+static void unit5_stage(const XChipUnit *u, int i, bool fresh) {
+	if (u->home < XC_HOMES || u->home > XC_CODE - XC_HOME_SIZE || (u->home - XC_HOMES) % XC_HOME_SIZE) {
+		xv_fail("its home %08x", (unsigned)u->home);
+		return;
+	}
+	bool helper = u->kind == XCHIP_HELPER;
+	helper_calls_check(u, i);
+	if (!helper) songs_in(u);
+	if (xv_failed() || !xvirus_code_stage(&u->code, helper ? &helpers : &region, u->home, (int)(XC_HOME_SIZE / 12))) return;
+	if (helper) return;
+	if (u->entry == (BN5_CHAOSL_START | 1u)) {
+		chaosl_busy(&u->code, BN5_CHAOSL_BUSY, 0x6039);
+		chaosl_busy(&u->code, BN5_CHAOSL_DONE, 0x6008);
+	}
+	entry_stage(u, &u->code, fresh);
+}
+
+static bool units5_install(bool bosses) {
+	xv_tx_begin();
+	bool fresh = !bosses && tables_stage();
+	int count = 0;
+	const char *at = "BN6's routines' tables";
+	for (int i = 0; i < xchips_bn5_count && !xv_failed(); ++i) {
+		const XChipUnit *u = &xchips_bn5[i];
+		if (boss_chip(u) != bosses) continue;
+		++count;
+		at = u->code.name;
+		unit5_stage(u, i, fresh);
+	}
+	if (!bosses && !xv_failed()) {
+		at = "Otenko";
+		otenko_stage();
+	}
+	if (!bosses && !xv_failed()) {
+		at = "BN6's computed powers";
+		powers_stage();
+	}
+	if (!bosses && !xv_failed()) {
+		at = "BN6's DarkPlus's after-effect";
+		dark_after_stage();
+	}
+	if (!bosses && !xv_failed()) {
+		at = "BN6's Program Advances";
+		pas_stage(true, installed4);
+	}
+	if (xv_failed()) {
+		fprintf(stderr, "xchips_code: BN5's chips' code not installed (%s): %s\n", at, xv_why());
+		xv_tx_end();
+		return false;
+	}
+	uint32_t used = xv_used();
+	commit();
+	xv_tx_end();
+	for (int i = 0; i < xchips_bn5_count; ++i) {
+		if (boss_chip(&xchips_bn5[i]) != bosses) continue;
+		for (int k = 0; k < xchips_bn5[i].code.nblocks; ++k) {
+			const XvBlock *b = &xchips_bn5[i].code.blocks[k];
+			xv_moved_add(b->start, b->at, b->end - b->start);
+		}
+	}
+	printf("xchips_code: %d unit%s of BN5's chips' code (%u bytes written)\n", count, count == 1 ? "" : "s", (unsigned)used);
 	return true;
 }
 
@@ -488,52 +584,14 @@ bool xchips_code_install(void) {
 		fprintf(stderr, "xchips_code: BN5's chips' code not installed: BN6's tables not grown\n");
 		return false;
 	}
-	if (!navi_sprites()) return false;
-	xv_tx_begin();
-	bool fresh = tables_stage();
-	const char *at = "BN6's routines' tables";
-	for (int i = 0; i < xchips_bn5_count && !xv_failed(); ++i) {
-		const XChipUnit *u = &xchips_bn5[i];
-		at = u->code.name;
-		if (u->home < XC_HOMES || u->home + XC_HOME_SIZE > XC_CODE || (u->home - XC_HOMES) % XC_HOME_SIZE) xv_fail("its home %08x", (unsigned)u->home);
-		else if (u->kind == XCHIP_HELPER) {
-			helper_calls_check(u, i);
-			if (!xv_failed()) xvirus_code_stage(&u->code, &helpers, u->home, (int)(XC_HOME_SIZE / 12));
-		} else {
-			helper_calls_check(u, i);
-			songs_in(u);
-			if (!xv_failed() && xvirus_code_stage(&u->code, &region, u->home, (int)(XC_HOME_SIZE / 12))) entry_stage(u, &u->code, fresh);
-		}
-	}
-	if (!xv_failed()) {
-		at = "BN6's computed powers";
-		powers_stage();
-	}
-	if (!xv_failed()) {
-		at = "BN6's DarkPlus's after-effect";
-		dark_after_stage();
-	}
-	if (!xv_failed()) {
-		at = "BN6's Program Advances";
-		pas_stage(true, installed4);
-	}
-	if (xv_failed()) {
-		fprintf(stderr, "xchips_code: BN5's chips' code not installed (%s): %s\n", at, xv_why());
-		xv_tx_end();
-		return false;
-	}
-	uint32_t used = xv_used();
-	commit();
-	xv_tx_end();
-	for (int i = 0; i < xchips_bn5_count; ++i)
-		for (int k = 0; k < xchips_bn5[i].code.nblocks; ++k) {
-			const XvBlock *b = &xchips_bn5[i].code.blocks[k];
-			xv_moved_add(b->start, b->at, b->end - b->start);
-		}
+	if (!navi_sprites() || !units5_install(false)) return false;
 	installed = tables_grown = powers_grown = true;
-	printf("xchips_code: %d units of BN5's chips' code (%u bytes written)\n", xchips_bn5_count, (unsigned)used);
 	xchips_flash_install();
 	return true;
+}
+
+void xchips_boss_install(void) {
+	if (installed && !installed_bosses) installed_bosses = units5_install(true);
 }
 
 /* A unit whose moved object the actors' runner runs (its code's `states`: TimeBomb's bomb): its state table, BN6's

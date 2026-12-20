@@ -8,32 +8,57 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 
 # The chip registry
 
-Issue #82's C1, the ground call 4 stands on: both teams' chips in
-BN6's own chip tables, so the pack, the folder, the Custom screen and
-BN6's battles take them by their ids as they take BN6's, the same ids at
-every boot with the [required games](overview.md). What is registered is the
-finer calls' subset ([One net](one-net.md)). Those that play in BN6's battles
-come into runs' finds, shops, traders and rewards since D1 (One net); the
-chip step gives any one ([Dev tools](../devtools/overview.md)).
+The Pack, folders, Custom screen and battles use one set of stable ids.
+The [required inputs](overview.md) supply Gregar, both BN5 teams from
+[Double Team DS](../rom/bn5-ds.md) and either supported BN4 edition.
+A source row can point to an existing id. A chip's route determines
+where the director may offer it. The [Library](../game/meta/library.md)
+counts permanent acquisitions with a number on that game's page.
 
-- **BN4's rows** (`src/core/xchips_registry_bn4.c`, written by
-  `tools/xreg_bn4.py`; [BN4's chips in a run](bn4-chips.md), unit 2): 193
-  chips of BN4 Red Sun's a run has none of, a table of their own
-  (`XChipReg4`) at ids 527-733, each sitting out until its code plays,
-  its record, name, description and art made from BN4's ROM as BN5's are
-  below. A row on BN6's own code (`XREG_RECORD`)
-  names its twin, the BN6 chip whose family, subfamily and lock-on its
-  record takes, its parameters BN4's: Invis, on Invisibl's, the first
-  (`bn4_chip_invis`).
-- **The registry** (`src/core/xchips_registry.c`, numbers only): 303 of
-  BN5's chips, each with its id in BN6's tables and how it comes in. One
-  chip per name: the 118 BN6 has by name are BN6's own (its id, record
-  and code), and so are three its US release names otherwise (Attck+10
-  and Attck+30, BN6's Atk+10 and Atk+30, which BN6's hand merges into the
-  chip before them by their ids; PitHoky, BN6's PitHocky). The other 182
-  take ids of their own: BN6's records no chip uses (203-220, 291-300,
-  314 and 350-367: blank-named, named by none of its tables, docs/
-  [The chip registry and BN5's chips' code](../rom/chips-code.md), The chip registry) and 411-510, past its 411 records (511 held, no chip's, `XREG_HELD`: the id whose Library flag a chip past 511 sets in BN6's block of them; [BN4's chips in a run](bn4-chips.md), Past 511).
+## Which chips have ids
+
+As of 20 December 2026, `src/core/xchips_registry.c` has 315 DS rows.
+187 own their id and 128 share one. The shared rows are 125
+`XREG_SAME` and three `XREG_ALIAS` (Attck+10, Attck+30 and PitHoky).
+Of the 187, 158 have numbered folder entries, seven are DarkChips,
+20 are Program Advances and two are MeddySoul capsules. The shared
+rows include 113 numbered Library entries. The rules in `xreg_check`
+allow a shared row to point to a BN4 chip as well as a Gregar chip.
+
+| DS source id | Run id | How it enters the run |
+| --- | --- | --- |
+| 215 Otenko, 219 GunDelEX | 767, 942 | Mega rewards in the DS catalogue |
+| 221–223 Roll, RollSP, RollDS | 221, 533, 534 | Gregar's Roll, then BN4's SP and DS. RollDS is earned through a dark victory. |
+| 224–241 Team ProtoMan Navi chips | 748–763 and Gregar 224, 226 | All eighteen grades have slots. ProtoMan and ProtoMan SP share Gregar's records. |
+| 301 Bass, 302 DeltaRay, 304 MetrKnuk | 301, 303, 307 | Gregar's Gigas by name |
+| 303 BugCurse | 730 | The same chip offered by a BN4 flame, with its warning and price |
+| 305 OmegaRkt, 311 LeaderR, 312 ChaosL | 764, 765, 766 | Two Gigas and one Mega in the DS catalogue. LeaderR is the Mega. |
+
+`src/core/xchips_registry_bn4.c`, written by `tools/xreg_bn4.py`,
+holds 193 BN4 rows with their own ids. Shared chips use their existing
+id through `xchips_bn4_paid`. The table has no pending rows. Its
+[reward rules](bn4-chips.md) account for every one.
+
+| Route | Rows | Where to check |
+| --- | ---: | --- |
+| Ordinary BN4 catalogue | 139 | `chip_pool.c`, `xchips.c` and the live content census |
+| Flame | 10 | `src/director/darkchips.c` includes Hole, DrkLine, ElemDark, BugCurse and BlakBarr beside the five DarkChips. |
+| Navi defeated with dark power | 17 | BN4's own DS grades. The price is 20 max HP once in a battle that uses dark power. |
+| NetBattle loan | 1 | BugChain, id 587, in the Net Square's Pack |
+| Real-Op editor | 3 | CannMode, SwrdMode and FinalGun in the [Battle Lab](../game/battle-lab.md) |
+| Source checks only | 4 | Marking, ThunPlus, AquaPowr and WoodPowr |
+| Program Advances | 19 | Results formed from recipes |
+
+The ordinary pool excludes the dark routes, including RollDS and
+BugCurse when the lookup starts in BN5. `xchips_kept_out` enforces
+the same restriction on translated drops. The [one-net design](one-net.md)
+describes which catalogue an area draws from.
+
+## Stable numbers and records
+
+- **Gregar's free records.** The first BN5 chips took ids that Gregar
+  leaves blank, then ids above its 411 records. Id 511 is reserved
+  (`XREG_HELD`) for the Library flag used by a chip past nine bits.
   203-207 and 211-213 are the eight BN6's code already plays under other
   names (AirHoc over AirHocky's family; WideSht1-3 over WideSht's;
   Spreader over Spreadr1's; Geddon1-3 over Geddon's, which cracks, breaks
@@ -67,23 +92,17 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   [Double Team DS](../rom/bn5-ds.md#chips-and-battle-code) adds ids
   748–762 for GyroMan, NapalmMan, SearchMan, MagnetMan and Meddy, three
   consecutive versions each (V1, SP, DS), then 763 for ProtoMan DS.
-  BN5 records 239 and 240 use Gregar's 224 and 226. BN4 keeps 736–747
-  and its own SearchMan records. The registry now has 118 SAME, 3 ALIAS,
-  145 MOVED, 8 RECORD, 7 DARK, 20 PA and 2 CAPSULE rows.
-  A row of its own keeps its codes, library type and MB: what its
-  placeholder needs. The pairs were made by name from both ROMs, which
-  their SHA-1s fix; the unit tests hold the table to its rules
-  (`xreg_check`: every BN5 id once, every own id once and free, every
-  BN6 id one of BN6's folder chips or Program Advances, every twin one of
-  BN6's records). Of BN5's other chips of a name BN6 has, none is in the
-  subset (Team ProtoMan's GunDelEX and Otenko, the Navi chips of Navis
-  who guard no run, BN5's pseudo-chips).
-- **The tables, one place to read them** (`src/core/chips.c`): BN6's
-  records cannot grow where they are (other data follows them), so all
-  512 are made anew from the player's ROMs: BN6's 411 as they are, the
-  registry's at their ids, a blank record at every id past them; the
-  names' and the descriptions' text archives for ids 0-511, BN6's own
-  entries copied and the registry's in BN6's text codes (BN5's read
+  BN4 keeps ids 736–747 for names shown on the Navi attack banner
+  (`XREG_NAMES_FIRST`). These are names alone, with no Pack or Library
+  entry. BN4's own numbered records occupy 527–529, 531–602, 605–623
+  and 635–733. The middle range 605–623 is for its advances.
+  `xreg_of_bn5` looks up a DS source id. `xreg_at` looks up a DS-owned
+  run id. `xreg_named` looks up a shared run id, so a common V1 can
+  still lead to a DS grade that uses another game's id.
+- **The tables, one place to read them** (`src/core/chips.c`).
+  The core builds 1,024 records in memory. Gregar supplies the base
+  table, own rows take their ids and unused slots keep blank records.
+  Names and descriptions occupy four archives each (BN5's read
   through `xrom_text_bn6`, its descriptions' box commands kept); BN5's
   icons, pictures and palettes, a picture or palette two chips share
   copied once. The same bytes go into the core's copy (below) and are
@@ -105,11 +124,9 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   its Library number and flags 0 (out of BN6's Library screen: the
   finer calls' Library), its ID sort key its own id, its ABC place after
   the BN6 chip whose name comes last before its own, no DarkChipID. A
-  power BN5 computes (1001 and up, an index into BN5's own table, past
-  BN6's) is shown as none. A chip whose code BN6 lacks keeps an inert
-  family (BN6's blank records', 0x1C sub 3), no lock-on and no
-  parameters. Its icon is drawn in BN6's icons' palette (BN5's outline is
-  grey where BN6's is teal; its other colours the same or BN6's nearest).
+  power computed in battle follows the [moved chip unit](chips-code.md).
+  The icon uses Gregar's palette, with the nearest colours where the
+  source outline differs.
 - **Isolated fixtures**. Developer tests can start with one game.
   A saved chip from an absent game keeps its ID, codes, library type
   and MB in a placeholder. Players load the [complete set](overview.md)
@@ -118,30 +135,23 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   core before the boot, all or nothing (every word and halfword it
   changes checked against Gregar, its place in free space checked for
   0xFF, repeated calls returning once installed): the image past `EMU_FREE` + `0x400000`
-  ([Running the game's own logic](../engine/emulation/overview.md)), getChip's one literal pointed at the 512 records,
+  ([Running the game's own logic](../engine/emulation/overview.md)), getChip's one literal pointed at the expanded records,
   the 23 words that name the four text archives pointed at the new ones,
-  and BN6's pack routines split so ids 320-511 count in an extension of
-  the pack in EWRAM BN6 leaves alone (`0x02010CE0`-`0x020115DF`, 12 bytes
-  an id: cleared at power-on with the rest of EWRAM, held by every state
-  and so by `run.state`): the count's and the total's lookups, the pack's
-  totals, its list in the folder editor (to id 511) and its clear (the
-  folder editor's exit clears the pack and gives its list back: a clear
-  that left the extension counted it twice). BN6's support and Navi
-  chips tested a pseudo-chip by its id (every id from 0x170): the test is
-  kept to its own (0x170-0x19A), so a chip from 411 is none. Every write
-  and its original bytes: [The chip registry and BN5's chips' code](../rom/chips-code.md), The chip registry.
-- **Sitting out** (a hook at the end of the battle deck's deal, bn6f
-  `sub_800A3E4`): the chips that sit out are taken out of the deck, the
-  rest kept in their order (the Regular chip's and the TagChips' marks
-  cleared where theirs went). They are the registry's chips whose code is
-  not moved yet (pending; a moved chip, `XREG_MOVED`, plays where BN5's
-  ROM is read, its code installed; none pending since issue #82's final
-  engine round), BN5's DarkChips but where BN5's dark rule runs (the
-  Souls installed: shelved, and dealt by the worried rule, Transplanted
-  Souls, S7), its Program Advances (formed on the Custom screen from
-  BN6's list grown with their recipes, never dealt, as BN6's own), and
-  placeholders in an isolated developer test. A player always has the
-  full set on Continue, so there is no missing-chip warning.
+  and Pack lookups routed through `bn6_pack_entry`. The 192 entries
+  in EWRAM (`0x02010CE0`–`0x020115DF`) hold ids 411–602, twelve bytes
+  each. Higher folder ids use save RAM as described below. The folder
+  editor clears and rebuilds all three parts of the Pack on exit.
+  Leaving the extension uncleared would double its counts. The
+  support and Navi checks for pseudo-chips stop at Gregar's own ids
+  (0x170–0x19A). The [ROM map](../rom/chips-code.md) records each
+  write and the original bytes.
+- **Dealing a hand.** `sits_make` in `src/core/chips.c` selects which
+  records can be dealt directly. Advances form on the Custom screen.
+  BN5's DarkChips use the [worried rule](souls.md). MeddySoul's
+  capsules and Real-Op orders belong to their own controls. Rows that
+  cannot be dealt are removed in order at the end of the deal and
+  their Regular and TagChip marks cleared. The complete cartridge set
+  is checked before Continue.
 - **The ids BN6's code tests**: every literal and immediate of a chip
   bound in Gregar (411, 0x170, 0x140, 0x13F, 0x13A) and every range test
   (221-280, the Navi chips) read in bn6f; the pack's bounds and the
@@ -161,31 +171,20 @@ again) with BN5's description, a folder of 29 MrkCan1 dealing a hand of
 its one other chip. In the original check, the autopilot's seeds 1-12 the same, run log for run log, as
 before the tables moved.
 
-Past 511: the registry's ids end at BN6's nine bits, every free one
-taken but ten; [BN4's chips in a run](bn4-chips.md) answers both older
-games' remaining chips with ten-bit ids. Where it stands: the census of
-BN6's code that takes an id in nine bits (`tools/chip_ids.py`, [The chip
-registry and BN5's chips' code](../rom/chips-code.md), Ten-bit chip ids),
-every C reader and writer of a folder entry through
-`src/core/chip_entry.h`, the profile's Library to 1023 and the wire's
-chips to 1023 (protocol v16), and BN6's code patched (`src/emu/xchips_wide.c`):
-ten bits are live. The image holds 1024 records and four archives of
-names and of descriptions (`CHIPS_TABLES` their words), ids 512-1023
-free for the registry, blank records until a row takes one (`--dev
-alias=ID` makes one a copy of Cannon, the proof of an id past 511). An
-id from 512 is whole since ([The chip registry and BN5's chips'
-code](../rom/chips-code.md), The pack past 511): the pack counts ids
-512-602 in the extension's entries of ids 320-410, which no pack ever
-counted (Program Advances and BN6's pseudo-chips; `bn6_pack_entry`), the
-folder editor's items hold ten bits (id << 6 | code), every reader of a
-name or a description takes one of the four archives, a chip given goes
-into the profile's Library without a flag of BN6's (`EV_CHIP_GIVEN_WIDE`),
-and a reward names it in a wide form BN6's split is hooked to read
-(`reward_chip`, `chip_entry.h`). Open: the ids from 603 have no pack
-entry until more RAM is found (91 serve BN5's remaining chips and BN4's
-first units; a Program Advance needs none), and a NetBattle's loadout
-carries the pack to 511 (`ONLINE_PACK_IDS`, with BN4's chips' online
-rule).
+**Past 511.** After the [census of Gregar's id readers](../rom/chips-code.md),
+`src/core/chip_entry.h` and `src/emu/xchips_wide.c` extended the
+folder entries to ten-bit ids. The profile's Library and the wire
+support ids through 1023. A wide chip goes directly to the Library
+through `EV_CHIP_GIVEN_WIDE`. The folder editor uses `id << 6 | code`
+and a reward uses `reward_chip`.
+
+`bn6_pack_entry` counts ids 512–602 in the EWRAM entries Gregar
+leaves unused for ids 320–410. Ids 603–634 are reserved for advances
+and need no Pack entry. The 389 ids from 635 through 1023 have
+twelve bytes each in the emulated cartridge's save RAM, including
+DS reward ids 764–767 and 942. [The Pack in save RAM](../rom/chips-code.md)
+records the range. `ONLINE_PACK_IDS` is the 512-entry snapshot size.
+The [Net Square](../online/square/pet.md) manages the BugChain loan separately.
 
 ## A name in eight cells
 
@@ -249,19 +248,20 @@ and palette. Where the drop row gives no chip, use V1's. By the
 owner's choice the picture stays clear, the list identifies the
 partner by its name and the hand by the heart.
 
-Not yet, each its later milestone's: CustSwrd's power (BN5's computed power 44,
-past BN6's table) and the AntiFire, AntiWatr, AntiElec and AntiWood
-traps (BN6's traps trigger by chip id and it has no elemental kinds);
-BN5's DarkChips and its Program Advances came in issue #82's final
-engine round (the dark rule with the Souls, the recipes in BN6's list:
-the battle's Program Advance bits at `0x0203CA48` hold ids to 383 on
-side 0, the link list, side 1's, BN6's own: [The chip registry and BN5's chips' code](../rom/chips-code.md), BN5's
-Program Advances in BN6's lists); its Navi chips (M7: AntiNavi's
-range, 221-280, and the battle's record of the last Navi chip at
-`0x0203C960`); the Library came as a screen of ours with a page per
-entry, BN5's its own Library in its own numbers
-([The Library, a page per entry](../game/meta/library.md), 10 November 2026); the folder editor's pack list, 0xA000 bytes, holds
-1280 chip-codes where ids to 511 could make 2044 (no run comes near); the
-order stamps' clear at a NEW GAME covers BN6's 320 ids (the extension's
-start at 0 from the power-on clear); the link battle's copy of the pack
-(0xF00 bytes, no run reaches it).
+The [chip comparisons](chips-code.md) cover CustSwrd's power and
+the AntiFire, AntiWatr, AntiElec and AntiWood traps.
+## Earlier limits
+
+The first BN5 integration (issue #82) added DarkChips with the Souls
+and entered Program Advances in Gregar's lists. Side 0's battle bits
+at `0x0203CA48` held ids through 383. Side 1 used Gregar's link list.
+The [ROM map](../rom/chips-code.md) covers the later extension for
+advances. AntiNavi's original range was 221–280 and the game recorded
+the last Navi chip at `0x0203C960`.
+
+The [Library](../game/meta/library.md) gained a page per game on
+10 November 2026. At that stage the folder editor could list 1,280
+chip and code pairs in 0xA000 bytes, out of 2,044 possible with ids
+through 511. Gregar cleared order stamps for its own 320 ids at
+NEW GAME and copied 0xF00 bytes of Pack data for a link battle.
+Today `xchips_pack.c` also preserves the save RAM entries on rollback.
