@@ -10,7 +10,7 @@ sources:
     title: "Changes since 0.28.0"
 ---
 <p align="center">
-<a href="../clips/trailer.mp4"><img src="../clips/trailer-play.png" width="640" alt="Watch Home Away from Home, the 75-second trailer for Cyberworld Endless 0.29.0, with sound"></a>
+<a href="../clips/trailer.mp4"><img src="../clips/trailer-play.png" width="640" alt="Watch Home Away from Home, the 89-second trailer for Cyberworld Endless 0.29.0, with sound"></a>
 </p>
 
 <h2 align="center">Home Away from Home.</h2>

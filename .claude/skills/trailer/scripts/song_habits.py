@@ -7,7 +7,7 @@ pitch classes, the drums' places in the bar and the form, bar by bar.
 
     python3 .claude/skills/trailer/scripts/song_habits.py GAME SONG [--offset TICKS] [--bars] [--detail] [--theory]
 
-GAME is bn6, bn5 or bn4 (the ROMs told by their SHA-1 in build.py's ROM folder),
+GAME is bn6, bn5 or bn4 (Team Colonel on GBA for the music reference),
 SONG the song's number in its game's table (docs/rom/: BN6's at
 0x159F48, BN5's at 0x155BF4, BN4's at 0x155FF8; a title's or battle's number from the
 disassembly or by listening with `build.py shot --render-song`). A song
@@ -33,7 +33,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..',
 sys.path.insert(0, ROOT)
 import build  # noqa: E402  (the ROM folder and the ROMs' SHA-1)
 
-TABLES = {'bn6': (build.BN6_SHA1, 0x159F48), 'bn5': (build.BN5_SHA1, 0x155BF4),
+# These addresses belong to GBA songs. The game's BN5 slot now takes
+# Double Team DS, whose score is in a different format (docs/rom/bn5-ds.md).
+COLONEL = '5f472f78d8de2df01d5039e045c043cb40969a39'
+TABLES = {'bn6': (build.BN6_SHA1, 0x159F48), 'bn5': (COLONEL, 0x155BF4),
           'bn4': (build.BN4_SHA1, 0x155FF8)}   # (docs/rom/bn4.md, Songs)
 LEN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 28, 30, 32, 36, 40,
        42, 44, 48, 52, 54, 56, 60, 64, 66, 68, 72, 76, 78, 80, 84, 88, 90, 92, 96]

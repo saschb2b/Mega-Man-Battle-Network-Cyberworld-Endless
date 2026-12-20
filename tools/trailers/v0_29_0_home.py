@@ -87,6 +87,14 @@ SCHOOL = ('press A; wait 97; press DOWN; wait 9; press LEFT; wait 186; '
 CARDS = 'press L; wait 18; shot; wait 12; ' + 'press RIGHT; ' * 26 + 'wait 24'
 FAMILY_SAMPLES = tuple(range(2, 27 * 6, 6))
 
+# The flippers, stove and aquarium follow tests/scenarios/den_trips.py.
+TRIP = DEN + 'press L; wait 22; press RIGHT; wait 13; press UP; wait 13; hold A 85; wait 8; '
+TREE = 'wait 76; shot; hold A 2; wait 90; hold R 2; wait 60; hold L 3; wait 80'
+LUNCH = ('shot; hold A 2; wait 36; hold A 2; wait 6; hold A 2; wait 8; '
+         + 'hold A 2; wait 22; ' * 6 + 'hold A 2; wait 75')
+HOP = ('shot; press A; wait 7; hold LEFT 20; wait 40; wait 41; hold RIGHT 40; wait 20; '
+       'wait 41; hold LEFT 40; wait 20')
+
 SCENES = {
     'den-cards': take(DEN + CARDS, FULL),
     'hp-walk': take(HOME + 'shot; ' + SKY, FULL, dev=',lab,archive=30,job=2,jobstate=2'),
@@ -111,6 +119,9 @@ SCENES = {
     'den-manor': take(DEN + GAME + 'shot; ' + MANOR, '0x1002'),
     'den-castle': take(DEN + GAME + 'shot; ' + CASTLE, '0x12'),
     'den-school': take(DEN + GAME + 'shot; ' + SCHOOL, '0x06'),
+    'den-tree': take(TRIP.replace('press RIGHT', 'press LEFT') + TREE, '0x8000002'),
+    'den-lunch': take(TRIP + LUNCH, '0x802'),
+    'den-hop': take(TRIP + HOP, '0x42'),
 }
 BN6_ONLY = tuple(SCENES)
 
@@ -147,4 +158,7 @@ MARKS = {
     'den-manor': {63: 'twelve windows lit', 85: 'move the square', 117: 'all sixteen lit'},
     'den-castle': {75: 'vertical sweep', 164: 'line up two cuts', 210: 'horizontal sweep'},
     'den-school': {42: 'first echo', 70: 'in sync', 159: 'second echo', 196: 'three in a row'},
+    'den-tree': {17: 'lower bumpers', 54: 'off the right wall'},
+    'den-lunch': {76: 'line up the egg', 108: 'perfect'},
+    'den-hop': {54: 'between buoys', 90: 'twenty points'},
 }

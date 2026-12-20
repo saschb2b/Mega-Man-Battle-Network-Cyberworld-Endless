@@ -916,3 +916,18 @@ Give the chapter one bar of its own beside the live game. Once it
 starts, let the viewer watch the action. Keep the captions under the
 picture, change V1 to V2 on the reveal and leave the guardian entrances
 wordless. The larger picture uses the same takes on the same beats.
+
+For the second cut on 20 December the owner chose “Extend to about
+85–90 seconds to keep the current highlights and give the new sequences
+room.” The exception is for this release. Seven chapters take 89.4
+seconds including the cards and the split. Three extra bars of the
+pan's answer give the courier four bars on the video clock. Keep
+Request Clear, the Emblem and its page in one take. Visit the Chip
+Archive without a caption. Show all eight Den games in two groups of
+four, keeping a full bar for each evolution.
+
+The band returns at 44.8 seconds with the red Mettaur. Let the player
+save that fight on RESULT, then cut to the exported movie itself.
+Keep only the picture and let Follow Me play through the replay. The
+question over it is for the friend receiving it. Dad signs off at
+1:20 and the credit card still holds for three bars before the split.

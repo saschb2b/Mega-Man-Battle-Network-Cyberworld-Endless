@@ -23,7 +23,7 @@ The players' notes of each release, which the site's versions page renders (`too
 ## In preparation
 
 [Home Away from Home](unreleased.md) is the illustrated draft for 0.29.0.
-It opens with the approved trailer. At release, give the draft its numbered
+It opens with the extended trailer for review. At release, give the draft its numbered
 filename and move it to the list below so the versions page picks it up.
 
 ## The releases
