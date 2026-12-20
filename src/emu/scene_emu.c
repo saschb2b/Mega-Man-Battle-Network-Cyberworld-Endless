@@ -19,7 +19,6 @@
 #include "platform.h"
 #include "rom.h"
 #include "second.h"
-#include "emblem_popup.h"
 #include "tour.h"
 #include "xinstall.h"
 #ifdef __3DS__

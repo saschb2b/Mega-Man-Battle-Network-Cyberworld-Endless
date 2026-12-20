@@ -62,37 +62,9 @@ void archive_plan(ArchiveBatch *b) {
 	int need = goal && !partner_learned(ai, goal) ? partner_food(goal) - profile.growth[ai].food : 0;
 	if (need > 0) b->favorite = den_favorite(ai);
 	inventory(b, need > 0);
+	b->offered = b->count;
 	if (need > 0) need = reserve(b, need, true);
 	if (need > 0) reserve(b, need, false);
-}
-
-/* The individual menu still shows the kinds nearest completion first. */
-static bool before(ArchivePick a, ArchivePick b) {
-	return a.left != b.left ? a.left < b.left : a.id < b.id;
-}
-
-static void insert_pick(ArchiveOffers *list, ArchivePick o) {
-	int k = list->n;
-	if (k < ARCHIVE_LISTED) ++list->n;
-	else if (before(o, list->pick[k - 1])) --k;
-	else return;
-	for (; k && before(o, list->pick[k - 1]); --k) list->pick[k] = list->pick[k - 1];
-	list->pick[k] = o;
-}
-
-void archive_offers(ArchiveOffers *list) {
-	ArchiveBatch b;
-	archive_plan(&b);
-	*list = (ArchiveOffers){ .send = b.count, .kept = b.kept };
-	for (int id = 1; id < CHIPS_IDS; ++id) {
-		unsigned choices = b.give[id] | b.hold[id];
-		if (!choices) continue;
-		const uint8_t *rec = chips_record(id);
-		uint8_t left = (uint8_t)archive_left(id);
-		for (int s = 0; s < 4; ++s)
-			if (choices & (1u << s))
-				insert_pick(list, (ArchivePick){ id, rec[BN6_CHIP_CODES + s], left, (b.hold[id] & (1u << s)) != 0 });
-	}
 }
 
 int archive_take_one(int id, int code) {

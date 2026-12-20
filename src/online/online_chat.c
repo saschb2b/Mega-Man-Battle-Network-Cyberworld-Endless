@@ -13,7 +13,6 @@
 #include <string.h>
 
 #include "bn6_fields.h"
-#include "director.h"
 #include "emote_strip.h"
 #include "emu.h"
 #include "flags.h"
@@ -264,7 +263,7 @@ static bool chosen(void) {
 		flag_clear(BATTLE_FLAG);
 		square_arena_challenge(&C.peer, C.s.latency_ms, flag_get(ARCHIVE_FLAG));
 	}
-	if (flag_get(EDIT_FLAG) && square_arena_idle()) director_archive_online();
+	if (flag_get(EDIT_FLAG)) square_arena_edit();
 	if (flag_get(TEAM_FLAG)) { flag_clear(TEAM_FLAG); square_team_chosen(&C.peer); }
 	/* (the card's Wave: at him) */
 	if (flag_get(WAVE_FLAG)) square_emote_send(WAVE, C.peer.id, now);

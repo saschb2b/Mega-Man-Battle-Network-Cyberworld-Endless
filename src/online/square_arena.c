@@ -129,7 +129,7 @@ static uint32_t asked(unsigned *window) {
 	return SA.latency;
 }
 
-/* (a challenge names its format, a team's: protocol v15) */
+/* Only the challenge selects the format. */
 static void act(unsigned action, uint32_t ref) {
 	uint8_t m[ONLINE_ARENA_BYTES];
 	unsigned form = action == ARENA_ACT_CHALLENGE ? SA.form : 0, window = 0;

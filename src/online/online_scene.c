@@ -6,7 +6,6 @@
 
 #include "bn6_fields.h"
 #include "cinema.h"
-#include "director.h"
 #include "emote_strip.h"
 #include "gfx.h"
 #include "online_chat.h"
@@ -76,7 +75,6 @@ void online_scene_card(const OnlineProfile *card) {
 }
 
 void online_scene_end(void) {
-	director_archive_close();
 	emote_strip_close();
 	square_pet_leave();
 	square_arena_end();
@@ -86,7 +84,6 @@ void online_scene_end(void) {
 }
 
 uint32_t online_scene_keys(uint32_t keys) {
-	if (director_archive_shown()) return 0;
 	/* (Trade Central's screens up over the Square: the game held under them) */
 	if (trade_screen_update()) return 0;
 	/* (BN6's PET up: its keys, the Square's own at rest) */
@@ -165,7 +162,7 @@ VisitEnd online_scene_wait(void) {
  * what a slow system's second in the Square went to, platform.h) */
 #define PART(name, call) do { uint64_t t0_ = frame_part_begin(); call; frame_part_end(name, t0_); } while (0)
 
-VisitEnd online_scene_update(void) {
+VisitEnd online_scene_update(bool editing) {
 	if (!built) return VISIT_END_BROKEN;
 	online_transport_snapshot(&snapshot);
 	/* (back on a resume: what was under way ended before the new session's
@@ -176,7 +173,7 @@ VisitEnd online_scene_update(void) {
 		if (why != VISIT_END_NONE) return why;
 	}
 	PART("sq: mail", online_mail_frame());
-	if (director_archive_shown()) {
+	if (editing) {
 		online_transport_poll(local_x, local_y, local_z, facing);
 		if (snapshot.error[0]) return online_visit_refusal(&snapshot, true);
 		return VISIT_END_NONE;

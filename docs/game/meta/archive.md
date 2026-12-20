@@ -46,6 +46,9 @@ is the idea refined through the game-design skill and built.
   separately. Ready lists every offer, nearest completion first, with
   reserved food last. Missing shows filed and outstanding letters for
   known chips. Done holds the complete kinds that count toward the gift.
+  The selected row alone shows its exact letters on the Navigator page.
+  Menu holds Auto filing, Send all and Arena Folder. With no spare to
+  offer, the screen opens on Menu so the Auto setting is easy to reach.
 - **Filing.** Auto starts on. Turn it off here to save spares for
   trades or folder changes, even with nothing to send. Send all shows
   the count for the whole Pack and asks once. A reserved copy needs

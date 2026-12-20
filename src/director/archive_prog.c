@@ -9,6 +9,8 @@
 #include "archive.h"
 #include "archive_screen.h"
 #include "bn6.h"
+#include "bn6_chips.h"
+#include "chips.h"
 #include "text.h"
 #include "debug.h"
 #include "director.h"
@@ -29,14 +31,17 @@
 #define RELIST_EVERY 120
 
 static struct {
-	ArchiveOffers list;
+	ArchiveBatch list;
 	ArchiveReport news;
 	unsigned t;
 } A;
 
 static bool there(void) { return !save_slot_weekly(); }
 
-void archive_refresh(void) { archive_offers(&A.list); }
+const ArchiveBatch *archive_refresh(void) {
+	archive_plan(&A.list);
+	return &A.list;
+}
 
 static void terminal(void) {
 	static TextArchive t;
@@ -88,7 +93,7 @@ void home_archive_frame(void) {
 /* A PET tag above Mr.Prog's antenna, anchored to the displayed camera,
  * clear of the HP box, the place name and the player's conversations. */
 void director_draw_archive(void) {
-	if (!D.active || !D.home || !D.town || (!A.news.sent && !A.list.send) || !home_in_hp() || director_cover() != COVER_NONE ||
+	if (!D.active || !D.home || !D.town || (!A.news.sent && !A.list.count) || !home_in_hp() || director_cover() != COVER_NONE ||
 	    director_pick_shown() || director_fork_shown() || director_lab_shown() || director_spar_shown() || director_den_shown()) return;
 	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
 	if (cam < BN6_EWRAM || cam > BN6_EWRAM_END - 80) return;
@@ -99,7 +104,7 @@ void director_draw_archive(void) {
 	int y = 81 + (HP_FILE_Y - HP_FILE_X) / 2 - (cy - cx) / 2 + cz - 45;
 	char tag[32];
 	if (A.news.sent) snprintf(tag, sizeof tag, "FILED +%d", A.news.sent);
-	else snprintf(tag, sizeof tag, "SEND %d", A.list.send);
+	else snprintf(tag, sizeof tag, "SEND %d", A.list.count);
 	int w = look_caps_width(tag) + 6;
 	if (x < w / 2 + 2 || x > 238 - w / 2 || y < 19 || y > 139) return;
 	look_tag(P.core_x + x - w / 2, P.core_y + y, w, 10, tag, LOOK_NEW_SHADE);
@@ -107,12 +112,18 @@ void director_draw_archive(void) {
 
 void home_archive_describe(FILE *f) {
 	if (!home_in_hp()) return;
+	int offers = A.list.offered;
 	fprintf(f, "archive %s kinds %d pack %d offers %d", flag_get(LANHP_ARCHIVE_GONE_FLAG) ? "none" : "prog",
-		archive_kinds(), archive_pack(), A.list.n);
-	for (int k = 0; k < A.list.n; ++k) {
-		ArchivePick o = A.list.pick[k];
-		fprintf(f, " %d%c", o.id, o.code >= 26 ? '*' : 'A' + o.code);
+		archive_kinds(), archive_pack(), offers);
+	for (int id = 1; id < CHIPS_IDS && offers; ++id) {
+		int bits = A.list.give[id] | A.list.hold[id];
+		for (int k = 0; bits && k < 4; ++k) {
+			if (!(bits >> k & 1)) continue;
+			int code = chips_record(id)[BN6_CHIP_CODES + k];
+			fprintf(f, " %d%c", id, code == 26 ? '*' : 'A' + code);
+			--offers;
+		}
 	}
 	fprintf(f, "\nfiling %s send %d food %d news %u filled %u\n", profile.archive_manual ? "off" : "on",
-		A.list.send, A.list.kept, A.news.sent, A.news.filled);
+		A.list.count, A.list.kept, A.news.sent, A.news.filled);
 }

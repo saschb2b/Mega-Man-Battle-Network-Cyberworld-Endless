@@ -5,7 +5,7 @@
 #include "save.h"
 #include <stdio.h>
 
-enum { FILE_READY, FILE_NEED, FILE_DONE, FILE_TABS, FILE_ROWS = 3 };
+enum { FILE_READY, FILE_NEED, FILE_DONE, FILE_MENU, FILE_TABS, FILE_ROWS = 3 };
 enum { FILE_AUTO, FILE_SEND, FILE_ARENA, FILE_ACTIONS };
 enum { FILE_NONE, FILE_ONE, FILE_MEAL, FILE_ALL, FILE_REPLACE, FILE_DISCARD };
 typedef struct {
@@ -16,7 +16,7 @@ typedef struct {
 typedef struct {
 	bool up, online, arena, editing, yes;
 	int tab, item, first, action, confirm, n, codes, kinds, notice;
-	int counts[FILE_TABS], preset, invalid;
+	int preset, invalid;
 	ArchiveReport report;
 	ArchiveFolder draft;
 	ArchiveBatch pack;
@@ -25,5 +25,5 @@ typedef struct {
 
 void archive_screen_open(ArchiveReport report);
 void archive_screen_draw(const ArchiveScreen *a, int x, int y);
-void archive_refresh(void);
+const ArchiveBatch *archive_refresh(void);
 #endif

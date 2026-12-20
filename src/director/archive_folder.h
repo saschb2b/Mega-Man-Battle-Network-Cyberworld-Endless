@@ -3,7 +3,7 @@
 #define CW_ARCHIVE_FOLDER_H
 #include "save.h"
 
-enum { ARCHIVE_HP = 1000, ARCHIVE_BUSTER = 3, ARCHIVE_REG = 50, ARCHIVE_MEGA = 5, ARCHIVE_GIGA = 1 };
+enum { ARCHIVE_HP = 1000, ARCHIVE_BUSTER = 3, ARCHIVE_REG = 50, ARCHIVE_MEGA = 5, ARCHIVE_GIGA = 1, ARCHIVE_COPIES = 5 };
 bool archive_folder_preset(int preset, ArchiveFolder *out);
 bool archive_folder_current(ArchiveFolder *out);
 /* First entry needing another code, or -1. Check both players' game rules,

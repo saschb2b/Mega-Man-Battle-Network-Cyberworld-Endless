@@ -16,7 +16,7 @@ bool online_scene_start(uint32_t seed, uint32_t player, const OnlineProfile *car
 void online_scene_card(const OnlineProfile *card);
 void online_scene_end(void);
 /* After a frame of the core: VISIT_END_NONE while the visit goes on. */
-VisitEnd online_scene_update(void);
+VisitEnd online_scene_update(bool editing);
 /* The link quiet or dropped (issue #153, online_transport.h): the core held
  * still while online_scene_wait runs in its frames' place, till the link is
  * back (VISIT_END_NONE, and the Square goes on), refused or given up (its

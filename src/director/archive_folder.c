@@ -62,6 +62,9 @@ int archive_folder_check(const ArchiveFolder *f, bool collection) {
 		uint16_t e = f->chips[i];
 		int id = (int)chip_entry_id(e), slot = slot_of(id, (int)chip_entry_code(e));
 		if (slot < 0 || !archive_takes(id)) return i;
+		int same = 0;
+		for (int k = 0; k < i; ++k) same += chip_entry_id(f->chips[k]) == (unsigned)id;
+		if (same >= ARCHIVE_COPIES) return i;
 		const uint8_t *rec = chips_record(id);
 		if (rec[BN6_CHIP_LIBRARY_TYPE] == 1 && ++mega > ARCHIVE_MEGA) return i;
 		if (rec[BN6_CHIP_LIBRARY_TYPE] == 2 && ++giga > ARCHIVE_GIGA) return i;
@@ -75,8 +78,9 @@ int archive_folder_check(const ArchiveFolder *f, bool collection) {
 }
 
 bool archive_folder_current(ArchiveFolder *out) {
-	if (!profile.arena.chips[0]) return archive_folder_preset(FOLDER_STANDARD, out);
-	*out = profile.arena;
+	if (!profile.arena.chips[0]) {
+		if (!archive_folder_preset(FOLDER_STANDARD, out)) return false;
+	} else *out = profile.arena;
 	return archive_folder_check(out, true) < 0;
 }
 
@@ -87,7 +91,7 @@ static void fill(int id, const ArchiveFolder *base, uint32_t marks) {
 	if (!at) return;
 	const uint8_t *rec = chips_record(id);
 	int mask = archive_mask(id);
-	bool available = rec && pack_listed(id) && archive_takes(id);
+	bool available = rec && archive_takes(id);
 	bool found = available && known(id);
 	bool any = false;
 	for (unsigned s = 0; s < 4; ++s) {
@@ -95,7 +99,7 @@ static void fill(int id, const ArchiveFolder *base, uint32_t marks) {
 		int n = 0;
 		if (code <= 26) {
 			n = copies(base->chips, BN6_FOLDER_ENTRIES, chip_entry((unsigned)id, (unsigned)code));
-			if (mask & (1 << s)) n = 5;
+			if (mask & (1 << s)) n = ARCHIVE_COPIES;
 			else if (found && !n) n = 1;
 		}
 		emu_write8(at + s, (uint8_t)n);

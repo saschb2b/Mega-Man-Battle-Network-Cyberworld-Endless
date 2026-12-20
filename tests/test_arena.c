@@ -336,6 +336,8 @@ static void wire(void) {
 	assert(arena_wire_action(m, ARENA_ACT_OVER, 9, 99999, 0, 99) && m[6] == 0x13 && m[7] == 0x88 && m[8] == 0 && m[9] == ONLINE_ARENA_WINDOW_MOST);
 	assert(!arena_wire_action(m, ARENA_ACT_ACCEPT, 0, 0, 0, 0) && !arena_wire_action(m, 6, 1, 0, 0, 0) && !arena_wire_action(m, 0, 1, 0, 0, 0));
 	assert(!arena_wire_action(m, ARENA_ACT_CHALLENGE, 1, 0, 2, 0));
+	assert(arena_wire_action(m, ARENA_ACT_CHALLENGE, 1, 0, ONLINE_ARENA_ARCHIVE, 0) && m[8] == ONLINE_ARENA_ARCHIVE);
+	assert(!arena_wire_action(m, ARENA_ACT_ACCEPT, 1, 0, ONLINE_ARENA_ARCHIVE, 0));
 	/* (v13: the question seen, the challenged's word) */
 	assert(arena_wire_action(m, ARENA_ACT_SEEN, 7, 0, 0, 0) && m[1] == ONLINE_ARENA_SEEN);
 	/* ARENA_STATE !BBII16sBBB4IBB: START, match 7, the other 9, side 1, delay 8 */
@@ -347,6 +349,12 @@ static void wire(void) {
 	assert(arena_wire_state(st, sizeof st, &s) && s.stage == ARENA_WIRE_START && s.match == 7 && s.other == 9);
 	assert(s.side == 1 && s.delay == 8 && s.identity[15] == 0xAB && ONLINE_ARENA_STATE_BYTES == 47 && !s.form && !s.seats[2]);
 	assert(!arena_wire_state(st, sizeof st - 1, &s));
+	st[28] = ONLINE_ARENA_ARCHIVE;
+	assert(arena_wire_state(st, sizeof st, &s) && s.form == ONLINE_ARENA_ARCHIVE);
+	st[40] = 3;
+	st[44] = 4;
+	assert(!arena_wire_state(st, sizeof st, &s));
+	st[28] = st[40] = st[44] = 0;
 	/* (v31: the own delays, mine 0 and the other's 8; neither past the battle's) */
 	st[46] = 8;
 	assert(arena_wire_state(st, sizeof st, &s) && s.own == 0 && s.other_own == 8);

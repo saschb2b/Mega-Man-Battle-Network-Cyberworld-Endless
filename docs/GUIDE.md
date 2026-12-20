@@ -1279,9 +1279,9 @@ Check the terminal or talk to Mr.Prog. Use **L/R** to switch pages.
 - **Missing** shows the codes you've filed and the ones you still need.
   Filing Cannon A puts A under **Filed** and leaves B, C and \* under **Need**.
 - **Done** lists the chips you've finished. The gift meter counts these.
-
-**Auto** starts on. Turn it off at the top if you're saving spares for
-trades. You can still send chips by hand.
+- **Menu** has **Auto filing**, **Send all** and **Arena Folder**. Auto
+  starts on. Turn it off here to save spares for trades. You can still
+  send chips by hand.
 
 Send every code of a chip (Cannon A, B, C and \*) to archive that kind for
 good. At ten kinds, the chip among the first layer's three gifts comes
@@ -1780,7 +1780,7 @@ When both players have the Arena stamp, pick **Battle** on the
 other player's card. Solo players can choose between two formats.
 
 **Archive Battle** uses your own saved **Arena Folder**. Open it from
-the same menu or at the Chip Archive in Lan's HP. Start with Standard
+the same menu or from **Menu** at the Chip Archive in Lan's HP. Start with Standard
 or load a starting folder you've earned. Each chip in your Library
 gives you a copy in any of its usual codes. File Cannon A and you can
 add more Cannon A right away, up to the folder limit. Editing costs

@@ -25,19 +25,18 @@ static ArchiveScreen S;
 static int nearest(const void *p, const void *q) {
 	const FileRow *a = p, *b = q;
 	if (a->held != b->held) return a->held ? 1 : -1;
+	if ((a->have == 0) != (b->have == 0)) return a->have ? -1 : 1;
 	int d = (a->total - a->have) - (b->total - b->have);
 	if (d) return d;
 	return a->id == b->id ? a->code - b->code : a->id - b->id;
 }
 
 static void add(int page, FileRow row) {
-	++S.counts[page];
 	if (page == S.tab) S.rows[S.n++] = row;
 }
 
 static void list(void) {
 	S.n = S.codes = S.kinds = 0;
-	memset(S.counts, 0, sizeof S.counts);
 	for (int id = 1; id < CHIPS_IDS; ++id) {
 		if (!archive_takes(id)) continue;
 		int n = archive_codes(id), left = archive_left(id);
@@ -55,13 +54,13 @@ static void list(void) {
 		}
 	}
 	qsort(S.rows, S.n, sizeof *S.rows, nearest);
+	if (S.tab == FILE_MENU) S.n = FILE_ACTIONS;
 	if (S.item >= S.n) S.item = S.n - 1;
 	if (S.first > S.n - FILE_ROWS) S.first = S.n > FILE_ROWS ? S.n - FILE_ROWS : 0;
 }
 
 static void refresh(void) {
-	archive_plan(&S.pack);
-	archive_refresh();
+	S.pack = *archive_refresh();
 	list();
 }
 
@@ -86,7 +85,8 @@ void archive_screen_open(ArchiveReport report) {
 	S.up = true;
 	refresh();
 	if (!S.n) {
-		S.tab = S.counts[FILE_NEED] ? FILE_NEED : FILE_DONE;
+		S.tab = FILE_MENU;
+		S.item = FILE_AUTO;
 		list();
 	}
 	audio_sfx(SFX_SELECT);
@@ -129,7 +129,7 @@ static void submit(void) {
 
 static void back(void) {
 	if (!S.arena || S.online) director_archive_close();
-	else { S.arena = false; S.action = FILE_ARENA; }
+	else { S.arena = false; S.action = 0; S.notice = 0; }
 	audio_sfx(SFX_CANCEL);
 }
 
@@ -162,8 +162,9 @@ static void arena_keys(void) {
 		else back();
 		return;
 	}
-	if (btn_pressed(BTN_UP | BTN_DOWN)) { S.action ^= 1; audio_sfx(SFX_CURSOR); }
+	if (btn_pressed(BTN_UP | BTN_DOWN)) { S.notice = 0; S.action ^= 1; audio_sfx(SFX_CURSOR); }
 	if (S.action && btn_pressed(BTN_LEFT | BTN_RIGHT)) {
+		S.notice = 0;
 		int d = btn_pressed(BTN_LEFT) ? -1 : 1;
 		do S.preset = (S.preset + d + FOLDER_COUNT) % FOLDER_COUNT; while (!meta_folder_open(S.preset));
 		audio_sfx(SFX_CURSOR);
@@ -187,23 +188,21 @@ static void edited(void) {
 	audio_sfx(SFX_CONFIRM);
 }
 
+static void page(int tab) {
+	S.tab = tab;
+	S.item = S.first = 0;
+	list();
+}
+
 static void browse(void) {
 	if (btn_pressed(BTN_L | BTN_R)) {
-		S.tab = (S.tab + (btn_pressed(BTN_L) ? FILE_TABS - 1 : 1)) % FILE_TABS;
-		S.item = S.first = 0;
-		list();
-	} else if (btn_repeat(BTN_UP | BTN_DOWN)) {
-		S.item += btn_repeat(BTN_UP) ? -1 : 1;
-		if (S.item >= S.n) S.item = -1;
-		if (S.item < -1) S.item = S.n - 1;
-	} else if (btn_repeat(BTN_LEFT | BTN_RIGHT)) {
-		int d = btn_repeat(BTN_LEFT) ? -1 : 1;
-		if (S.item < 0) S.action = (S.action + d + FILE_ACTIONS) % FILE_ACTIONS;
-		else {
-			S.item += d * FILE_ROWS;
-			if (S.item < 0) S.item = 0;
-			if (S.item >= S.n) S.item = S.n - 1;
-		}
+		page((S.tab + (btn_pressed(BTN_L) ? FILE_TABS - 1 : 1)) % FILE_TABS);
+	} else if (S.n && btn_repeat(BTN_UP | BTN_DOWN)) {
+		S.item = (S.item + (btn_repeat(BTN_UP) ? S.n - 1 : 1)) % S.n;
+	} else if (S.n && btn_repeat(BTN_LEFT | BTN_RIGHT)) {
+		S.item += btn_repeat(BTN_LEFT) ? -FILE_ROWS : FILE_ROWS;
+		if (S.item < 0) S.item = 0;
+		if (S.item >= S.n) S.item = S.n - 1;
 	} else return;
 	S.notice = 0;
 	S.report = (ArchiveReport){ 0 };
@@ -217,15 +216,18 @@ static void desk_keys(void) {
 	browse();
 	if (btn_pressed(BTN_START) && S.pack.count) { ask(FILE_ALL); return; }
 	if (!btn_pressed(BTN_A)) return;
-	if (S.item >= 0 && S.tab == FILE_READY) ask(S.rows[S.item].held ? FILE_MEAL : FILE_ONE);
-	else if (S.item >= 0) { S.item = -1; S.action = FILE_AUTO; }
-	else if (S.action == FILE_AUTO) {
+	if (S.tab == FILE_READY && S.n) ask(S.rows[S.item].held ? FILE_MEAL : FILE_ONE);
+	else if (S.tab != FILE_MENU) {
+		page(FILE_MENU);
+		S.report = (ArchiveReport){ 0 };
+		audio_sfx(SFX_SELECT);
+	} else if (S.item == FILE_AUTO) {
 		profile.archive_manual = !profile.archive_manual;
 		profile_save();
 		audio_sfx(SFX_CONFIRM);
 		S.report = (ArchiveReport){ 0 };
 		S.notice = 0;
-	} else if (S.action == FILE_ARENA) { S.notice = 0; arena_open(); }
+	} else if (S.item == FILE_ARENA) { S.notice = 0; arena_open(); }
 	else if (S.pack.count) ask(FILE_ALL);
 	else audio_sfx(SFX_ERROR);
 }
@@ -245,8 +247,9 @@ void director_archive_draw(void) {
 void director_archive_describe(FILE *f) {
 	if (!S.up) return;
 	const char *page = S.editing ? (archive_folder_seen() ? "editing" : "opening") : S.arena ? "arena" :
-		S.tab == FILE_READY ? "ready" : S.tab == FILE_NEED ? "need" : "done";
+		S.tab == FILE_READY ? "ready" : S.tab == FILE_NEED ? "need" : S.tab == FILE_DONE ? "done" : "menu";
 	fprintf(f, "terminal %s rows %d item %d action %d confirm %d yes %d codes %d complete %d notice %d\n",
 		page, S.n, S.item, S.action, S.confirm, S.yes, S.codes, S.kinds, S.notice);
-	if (S.arena) fprintf(f, "archivefolder preset %d first %04x invalid %d saved %04x\n", S.preset, S.draft.chips[0], S.invalid, profile.arena.chips[0]);
+	if (S.arena) fprintf(f, "archivefolder preset %d first %04x invalid %d saved %04x third %04x\n",
+		S.preset, S.draft.chips[0], S.invalid, profile.arena.chips[0], profile.arena.chips[2]);
 }

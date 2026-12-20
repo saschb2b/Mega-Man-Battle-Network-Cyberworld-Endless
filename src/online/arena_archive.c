@@ -5,7 +5,14 @@
 #include <string.h>
 
 #include "archive_folder.h"
+#include "director.h"
 #include "online_visit.h"
+#include "square_arena.h"
+#include "square_team.h"
+
+void square_arena_edit(void) {
+	if (square_arena_idle() && !square_team_partner()) director_archive_online();
+}
 
 bool arena_archive_load(OnlineLoadout *l) {
 	ArchiveFolder f;

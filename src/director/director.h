@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#include "emblem_popup.h"
+
 /* The Net Square the gate leads to, as it calls it (--dev online's, else
  * the one picked in network.ini), the player's name and his identity there
  * (16 bytes, NETWORK_ID_BYTES): false where no name or identity is kept
