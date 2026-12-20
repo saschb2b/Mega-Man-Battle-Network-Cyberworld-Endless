@@ -281,7 +281,9 @@ MANY = {
             ('expect', 'courier=waiting'),
             ('do', 'place -112 -98 7; wait 10; press A; wait 30'),
             ('expect', 'chat=open'),
-            PAGED, FREE,
+            ('repeat', 'press A; wait 30', 'choice=1/3', 15),
+            ('do', 'press B; wait 40'), FREE,
+            ('expect', 'request=none held 0 settled 0'),
             ('expect', 'courier=heard'),
         ]),
     'jack-out-and-in': dict(

@@ -26,6 +26,7 @@
 #include "sound_filter.h"
 
 void options_open(void);
+void options_achievements(void);
 /* ... on the update's line, after Hide on the title (options_news.h) */
 void options_open_update(void);
 /* The statistics' question, once: the first start where the build can

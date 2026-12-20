@@ -8347,7 +8347,6 @@ static void test_economy(void) {
  * kind each asker posts and none twice, the same at a CONTINUE; pay by
  * the act; each kind's course, and when one is due. */
 static void test_jobs(void) {
-	static const int posts[JOB_ASKERS][2] = { { JOB_BRING, JOB_VOW }, { JOB_QUICK, JOB_CLEAN }, { JOB_EXPLORE, JOB_CLEAN } };
 	for (uint32_t seed = 1; seed <= 300; ++seed)
 		for (int depth = 1; depth <= 19; depth += 3) {
 			Job a[JOB_ASKERS], b[JOB_ASKERS];
@@ -8357,7 +8356,7 @@ static void test_jobs(void) {
 			jobs_offers(seed, depth, b);
 			CHECK(!memcmp(a, b, sizeof a), "seed %u depth %d: the same offers twice", seed, depth);
 			for (int k = 0; k < JOB_ASKERS; ++k) {
-				CHECK(a[k].asker == k && (a[k].kind == posts[k][0] || a[k].kind == posts[k][1]), "seed %u: asker %d posts kind %d", seed, k, a[k].kind);
+				CHECK(a[k].asker == k && jobs_asker(a[k].kind) == k, "seed %u: asker %d posts kind %d", seed, k, a[k].kind);
 				for (int i = 0; i < k; ++i) CHECK(a[i].kind != a[k].kind, "seed %u depth %d: kind %d twice", seed, depth, a[k].kind);
 				CHECK(a[k].state == 0 && a[k].act == jobs_act(depth), "an offer, for its act");
 			}
@@ -8378,24 +8377,24 @@ static void test_jobs(void) {
 	CHECK(jobs_vow_holds(&j, 1) && jobs_vow_holds(&j, 3) && !jobs_vow_holds(&j, 4), "a vow holds through its act, not past it");
 	/* their course */
 	jobs_dev(&j, 7, 1, false, JOB_CLEAN, 0);
-	CHECK(!jobs_battle(&j, true, 10, 100) && j.got == 0, "a win that cost HP is no clean win");
-	CHECK(!jobs_battle(&j, false, 0, 100) && j.got == 0, "a battle left is none");
-	CHECK(!jobs_battle(&j, true, 0, 900) && j.got == 1, "a clean win counts, however long");
-	CHECK(jobs_battle(&j, true, 0, 900) && j.state == JOB_DONE, "the second: done");
-	CHECK(!jobs_battle(&j, true, 0, 900) && j.got == 2, "done, it counts no more");
+	CHECK(!jobs_battle(&j, true, 10, 100, 0) && j.got == 0, "a win that cost HP is no clean win");
+	CHECK(!jobs_battle(&j, false, 0, 100, 0) && j.got == 0, "a battle left is none");
+	CHECK(!jobs_battle(&j, true, 0, 900, 0) && j.got == 1, "a clean win counts, however long");
+	CHECK(jobs_battle(&j, true, 0, 900, 0) && j.state == JOB_DONE, "the second: done");
+	CHECK(!jobs_battle(&j, true, 0, 900, 0) && j.got == 2, "done, it counts no more");
 	jobs_dev(&j, 7, 1, false, JOB_QUICK, 0);
-	CHECK(!jobs_battle(&j, true, 50, JOB_QUICK_FRAMES + 1) && j.got == 0, "a win past ten seconds is no quick win");
-	jobs_battle(&j, true, 50, JOB_QUICK_FRAMES);
+	CHECK(!jobs_battle(&j, true, 50, JOB_QUICK_FRAMES + 1, 0) && j.got == 0, "a win past ten seconds is no quick win");
+	jobs_battle(&j, true, 50, JOB_QUICK_FRAMES, 0);
 	CHECK(j.got == 1, "ten seconds to the frame counts");
 	jobs_dev(&j, 7, 1, false, JOB_EXPLORE, 0);
 	CHECK(!jobs_layer_left(&j, 2, 2) && j.state == JOB_TAKEN, "a layer of two Mystery Data is too few");
 	CHECK(!jobs_layer_left(&j, 4, 3) && j.state == JOB_TAKEN, "one left unopened");
 	CHECK(jobs_layer_left(&j, 4, 4) && j.state == JOB_DONE, "every one of four opened: done");
 	jobs_dev(&j, 7, 1, false, JOB_VOW, 0);
-	CHECK(jobs_heal(&j) && j.state == JOB_FAILED && !jobs_guardian(&j), "a patch breaks the vow, and the guardian's fall then pays nothing");
+	CHECK(jobs_heal(&j) && j.state == JOB_FAILED && !jobs_guardian(&j, 90, 100, 600), "a patch breaks the vow, and the guardian's fall then pays nothing");
 	CHECK(!jobs_vow_holds(&j, 1), "a broken vow holds no more");
 	jobs_dev(&j, 7, 1, false, JOB_VOW, 0);
-	CHECK(jobs_guardian(&j) && j.state == JOB_DONE && !jobs_heal(&j), "the guardian fallen first: done, and a patch after costs nothing");
+	CHECK(jobs_guardian(&j, 90, 100, 600) && j.state == JOB_DONE && !jobs_heal(&j), "the guardian fallen first: done, and a patch after costs nothing");
 	/* due at the visit after its act, not before */
 	jobs_dev(&j, 7, 1, false, JOB_EXPLORE, 0);
 	CHECK(!jobs_due(&j, 1) && !jobs_due(&j, 3) && jobs_due(&j, 4), "taken before layer 1: due before layer 4");

@@ -52,11 +52,10 @@ const char *home_back_portal_words(int biome, bool taught, int clock);
 const char *home_back_words(int clock);
 /* The courier in Lan's HP (docs/world/home/lans-hp.md, piece 2), a box
  * each (a held request he settles, job_courier_script): the `n_offers` requests posted on AsterLand's BBS, new
- * after an act, simply up at the run's first visit (`first`), what each
- * asks and pays a box each (`offers`, boxes apart by '|'), and what
+ * after an act, simply up at the run's first visit (`first`), and what
  * AsterLand's SubChip seller has in stock: `unlockers` Unlockers,
  * RushFood, a WWW-ID. "" for none. */
-const char *home_courier_words(const char *offers, int n_offers, bool first, int unlockers, bool rush_food, bool www_id);
+const char *home_courier_words(int n_offers, bool first, int unlockers, bool rush_food, bool www_id);
 
 /* Their first step into December's snow. */
 const char *home_snow_words(void);

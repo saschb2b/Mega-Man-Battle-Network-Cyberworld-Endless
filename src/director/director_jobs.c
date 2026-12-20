@@ -24,14 +24,15 @@
 #include "mapslot.h"
 #include "pack_spares.h"
 #include "request_bbs.h"
-#include "run.h"
+#include "net.h"
 #include "save.h"
 #include "talk.h"
 
 static struct {
+	Job next;             /* fresh post behind the one being settled */
 	int hp_before;        /* MegaMan's HP as the battle began */
 	int frames;           /* how long it has run */
-	bool healed, beaten;  /* the layer's Mr.Prog's patch, its guardian, as last seen */
+	bool healed;          /* the layer’s patch, as last seen */
 	const char *words;    /* MegaMan's word to say, NULL none */
 	bool vow_told;        /* the vow's reminder said, this act */
 } J;
@@ -88,7 +89,9 @@ void home_jobs_visit(void) {
 		JobTalk *jt = &job_talk[k];
 		memset(jt, 0, sizeof *jt);
 		bool theirs = run.job.kind != JOB_NONE && run.job.asker == k;
+		if (theirs) J.next = offers[k];
 		jt->mode = theirs ? (due ? JOB_TALK_SETTLE : JOB_TALK_WAIT) : JOB_TALK_OFFER;
+		if (!theirs && run_short_nest(run.depth)) jt->mode = JOB_TALK_NONE;
 		jt->job = theirs ? run.job : offers[k];
 		director_hp_cap_pay(&jt->job);
 		if (theirs && due && run.job.kind == JOB_BRING) bring_chips(jt);
@@ -99,6 +102,7 @@ void home_jobs_visit(void) {
 	bring_choice_arm(bring_need);
 	if (run.depth <= 1 && profile.last_job) { profile.last_job = 0; profile_save(); }
 	J.vow_told = false;
+	J.words = NULL;
 	for (int c = 0; emu_debug_on() && c < job_talk[JOB_BOARD].nbring; ++c) {
 		uint32_t pack = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_PACK);
 		int id = job_talk[JOB_BOARD].bring_chip[c];
@@ -136,9 +140,21 @@ void home_jobs_flag(int flag) {
 		runlog_choice(CHOICE_JOB);
 		if (run.job.kind == JOB_VOW) runlog_choice(CHOICE_VOW);
 	} else if (flag == JOB_SETTLED_FLAG) {
-		if (run.job.state == JOB_DONE) runlog_choice(CHOICE_JOB_KEPT);
+		if (run.job.kind == JOB_BRING ? flag_get(JOB_TAKE_FLAG + JOB_BOARD) : run.job.state == JOB_DONE) {
+			runlog_choice(CHOICE_JOB_KEPT);
+			achievement_paid(run.job.kind);
+		}
+		/* Reveal the third post. The in-person script still has its
+		 * thanks, and the Bring inspector keeps its Pack filter. */
+		if (run.job.asker < JOB_ASKERS) {
+			JobTalk *jt = &job_talk[run.job.asker];
+			jt->mode = run_short_nest(run.depth) ? JOB_TALK_NONE : JOB_TALK_OFFER;
+			jt->job = J.next;
+			director_hp_cap_pay(&jt->job);
+		}
 		memset(&run.job, 0, sizeof run.job);
 		bring_choice_arm(0);
+		home_courier_visit();
 	}
 	request_bbs_post();
 	if (emu_debug_on()) fprintf(stderr, "jobs: flag %04x, the run's job now kind %d from %d\n", flag, run.job.kind, run.job.asker);
@@ -168,7 +184,9 @@ void home_jobs_bring(void) {
 
 /* the run's job under way: taken, and its act not over (one left
  * unsettled at home counts on no further) */
-static bool live(void) { return run.job.state == JOB_TAKEN && !jobs_due(&run.job, run_reached()); }
+static bool live(void) {
+	return !D.town && !run.home_depth && run.job.state == JOB_TAKEN && !jobs_due(&run.job, run.depth);
+}
 
 void home_jobs_battle_start(void) {
 	J.hp_before = emu_read16(BN6_NAVI_HP);
@@ -182,7 +200,8 @@ void home_jobs_battle_frame(void) {
 
 void home_jobs_battle_end(bool won, int hp, int frames) {
 	if (frames < 0) frames = J.frames;
-	if (live() && jobs_battle(&run.job, won, J.hp_before - hp, frames)) J.words = job_done_words(run.job.asker);
+	if (won && !D.town && !D.lab) achievement_battle(J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground);
+	if (live() && jobs_battle(&run.job, won, J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING))) J.words = job_done_words(&run.job);
 	if (emu_debug_on() && run.job.state)
 		fprintf(stderr, "jobs: battle %s, %d HP lost, %d frames: %d of %d\n", won ? "won" : "left", J.hp_before - hp, frames, run.job.got, run.job.need);
 }
@@ -198,17 +217,22 @@ void home_jobs_layer_left(void) {
 	int opened = 0;
 	for (int k = 0; k < D.objs.nmd; ++k) opened += flag_get(MAPSLOT_MD_FLAG + k);
 	home_jobs_md_counted();
-	if (live() && jobs_layer_left(&run.job, D.objs.nmd, opened)) J.words = job_done_words(run.job.asker);
-	J.healed = J.beaten = false;
+	if (live() && jobs_layer_left(&run.job, D.objs.nmd, opened)) J.words = job_done_words(&run.job);
+	J.healed = false;
+}
+
+void home_jobs_guardian(int hp, int max_hp) {
+	achievement_guardian(hp, max_hp, J.frames);
+	if (live() && run.side_kind == LAYER_NORMAL && jobs_guardian(&run.job, hp, max_hp, J.frames))
+		J.words = job_done_words(&run.job);
 }
 
 void home_jobs_watch(void) {
 	if (D.town || !live()) return;
-	bool healed = flag_get(LAYER_HEAL_TOLD_FLAG), beaten = boss_beaten();
+	bool healed = flag_get(LAYER_HEAL_TOLD_FLAG);
 	if (healed && !J.healed && jobs_heal(&run.job)) J.words = job_broken_words();
-	if (beaten && !J.beaten && jobs_guardian(&run.job)) J.words = job_done_words(run.job.asker);
 	J.healed = healed;
-	J.beaten = beaten;
+
 	/* (a vow's reminder, once an act, as its first layer begins) */
 	if (run.job.kind == JOB_VOW && run.job.state == JOB_TAKEN && !J.vow_told && !J.words) {
 		J.words = job_vow_words();
@@ -225,7 +249,12 @@ void home_jobs_words(void) {
 
 const char *home_jobs_status(const char *words) {
 	static char buf[512];
-	if (!run.job.kind || !jobs_due(&run.job, run.depth) || flag_get(JOB_SETTLED_FLAG)) return words;
+	if (!run.job.kind) return words;
+	if (!jobs_due(&run.job, run.depth)) {
+		snprintf(buf, sizeof buf, "%s|@M %s", words, job_progress(&run.job));
+		return buf;
+	}
+	if (flag_get(JOB_SETTLED_FLAG)) return words;
 	snprintf(buf, sizeof buf, "%s|%s", words, job_due_words(&run.job, home_in_hp()));
 	return buf;
 }
@@ -246,12 +275,11 @@ static void bring_pack(FILE *f) {
 }
 
 void home_jobs_describe(FILE *f) {
-	static const char *const kinds[JOB_KINDS] = { "none", "clean", "quick", "explore", "bring", "vow" };
 	static const char *const states[] = { "offered", "taken", "done", "failed" };
 	const Job *j = &run.job;
 	if (bring_need && D.town) bring_pack(f);
 	if (!j->kind && !D.town) return;
-	fprintf(f, "request %s", kinds[j->kind % JOB_KINDS]);
+	fprintf(f, "request %s", jobs_name(j->kind));
 	if (j->kind) fprintf(f, " %s got %d of %d", states[j->state & 3], j->got, j->need);
 	fprintf(f, " held %d settled %d\n", flag_get(JOB_HELD_FLAG), flag_get(JOB_SETTLED_FLAG));
 }

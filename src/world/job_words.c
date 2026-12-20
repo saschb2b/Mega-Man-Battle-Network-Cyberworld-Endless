@@ -9,6 +9,7 @@
 
 #include <stdio.h>
 
+#include "achievements.h"
 #include "bring_choice.h"
 #include "data.h"
 #include "flags.h"
@@ -53,7 +54,52 @@ static const char *pay_name(const Job *j) {
 
 /* ---- what each says ---- */
 
+/* The client, the BBS, the courier and both screens use the same test. */
+static const struct { const char *title, *hook, *task; } posts[JOB_KINDS] = {
+	[JOB_DRY] = { "No Recovery", "How far can you go,kid?", "No Recovery chips till the guardian falls" },
+	[JOB_RACE] = { "Beat My Time", "My best time? 31 seconds!", "Beat the guardian in 30 seconds or less" },
+	[JOB_RESERVE] = { "Plenty Left", "Think you can go another round?", "Finish the guardian above half HP" },
+	[JOB_STREAK] = { "Back To Back", "Our captain did it once...", "Win twice in a row without losing HP" },
+	[JOB_FLASH] = { "In A Flash", "Don't blink,Lan!", "Win in 5 seconds or less without losing HP" },
+	[JOB_RANK] = { "Honor Roll", "We're picking our next ace!", "Win twice at Busting LV 9 or higher" },
+	[JOB_SURVEY] = { "Wide Search", "Our last sample was too small.", "Survey" },
+	[JOB_PAIR] = { "Double Check", "I want to compare two layers.", "Open 2 or more Mystery Data on each of 2 layers" },
+	[JOB_PICK] = { "Tiny Samples", "Too much data jammed the reader!", "Open just 1 Mystery Data on each of 2 layers" },
+	[JOB_FIELD] = { "Field Test", "I need a clean reading,Lan.", "Win without losing HP and open 2 Mystery Data on the same layer" },
+};
+
+static const char *task(const Job *j) {
+	static char w[96];
+	if (j->kind == JOB_SURVEY) snprintf(w, sizeof w, "Open %u Mystery Data this act", j->need);
+	else if (j->kind < JOB_KINDS && posts[j->kind].task) return posts[j->kind].task;
+	else switch (j->kind) {
+	case JOB_BRING: snprintf(w, sizeof w, "Trade %s chip from the Pack", an_element(j->need)); break;
+	case JOB_VOW: return "No Mr.Prog patches till the guardian falls";
+	case JOB_QUICK: snprintf(w, sizeof w, "Win %u times in 10 seconds or less each", j->need); break;
+	case JOB_EXPLORE: return "Open all Mystery Data on a layer with at least 3";
+	default: snprintf(w, sizeof w, "Win %u times without losing HP", j->need); break;
+	}
+	return w;
+}
+
+const char *job_progress(const Job *j) {
+	static char w[128];
+	const char *what = task(j);
+	if (j->kind == JOB_FIELD && j->got) return "Clean win! Open 2 Mystery Data here";
+	if (j->kind != JOB_BRING && j->need > 1) snprintf(w, sizeof w, "%s (%u/%u)", what, j->got, j->need);
+	else return what;
+	return w;
+}
+
+static const char *posting(const Job *j, bool where) {
+	static const char *const place[] = { "|I'm at AsterLand!", "|Class 6-1,Lan!", "|I'll be in town." };
+	static char w[256];
+	snprintf(w, sizeof w, "%s|%s!|I'll give you %s!%s", posts[j->kind].hook, task(j), pay_name(j), where ? place[j->asker] : "");
+	return w;
+}
+
 static const char *offer_words(const Job *j) {
+	if (j->kind < JOB_KINDS && posts[j->kind].task) return posting(j, false);
 	static char w[256];
 	switch (j->kind) {
 	case JOB_BRING:
@@ -93,6 +139,7 @@ static const char *const says[JOB_ASKERS][SAYS] = {
 };
 
 static const char *done_words(const Job *j) {
+	if (j->asker == JOB_BOARD && j->kind != JOB_BRING && j->kind != JOB_VOW) return "No kidding!?|You beat me fair and square,kid!";
 	switch (j->asker) {
 	case JOB_BOARD: return j->kind == JOB_VOW ? "You actually did it!?|Not one patch-up... Respect!|Here. You earned it." : "That's the one! Thanks,kid!|A deal's a deal. Here!";
 	case JOB_CLUB: return "You did it,Lan!|The whole club saw it!|Here's your prize!";
@@ -108,8 +155,10 @@ static const char *failed_words(const Job *j) {
 	}
 }
 
-const char *job_done_words(int asker) {
-	switch (asker) {
+const char *job_done_words(const Job *j) {
+	if (j->state == JOB_FAILED) return "@M We missed the dare,Lan...|@M But we got through!";
+	if (j->asker == JOB_BOARD && j->kind != JOB_VOW) return "@M We won the bet,Lan!";
+	switch (j->asker) {
 	case JOB_BOARD: return "@M We did it without a patch-up!|@M The NetBattler owes us,Lan!";
 	case JOB_CLUB: return "@M Lan! That's the club's challenge done!|@M Let's tell them next time we're home!";
 	default: return "@M That's the lab's readings,Lan!|@M Let's tell him next time we're home!";
@@ -140,6 +189,7 @@ const char *job_vow_words(void) { return "@M Remember our vow,Lan!|@M No Mr.Prog
 /* ---- on BN6's Request BBS (request_bbs.c) ---- */
 
 const char *job_bbs_title(const Job *j) {
+	if (j->kind < JOB_KINDS && posts[j->kind].title) return posts[j->kind].title;
 	static char w[16];
 	switch (j->kind) {
 	case JOB_BRING: snprintf(w, sizeof w, "Need %s Chip", element_name(j->need)); break;
@@ -153,6 +203,7 @@ const char *job_bbs_title(const Job *j) {
 
 /* the post, in its poster's voice, and where they wait: they pay there */
 const char *job_bbs_post(const Job *j) {
+	if (j->kind < JOB_KINDS && posts[j->kind].task) return posting(j, true);
 	static char w[256];
 	switch (j->kind) {
 	case JOB_BRING:
@@ -182,17 +233,53 @@ const char *job_bbs_post(const Job *j) {
 
 /* the courier's word on an offer, in his capitals: what it asks, for what */
 const char *job_offer_brief(const Job *j) {
-	static char w[64];
-	switch (j->kind) {
-	case JOB_BRING: snprintf(w, sizeof w, "%s CHIP FOR %s!", an_element(j->need), pay_name(j)); break;
-	case JOB_VOW: snprintf(w, sizeof w, "A GUARDIAN DARE FOR %s!", pay_name(j)); break;
-	case JOB_QUICK: snprintf(w, sizeof w, "%u QUICK WINS FOR %s!", j->need, pay_name(j)); break;
-	case JOB_EXPLORE: snprintf(w, sizeof w, "A LAYER'S DATA FOR %s!", pay_name(j)); break;
-	default: snprintf(w, sizeof w, "%u CLEAN WINS FOR %s!", j->need, pay_name(j)); break;
-	}
+	static char w[144];
+	snprintf(w, sizeof w, "%s!|PAY IS %s!", task(j), pay_name(j));
 	for (char *c = w; *c; ++c)
 		if (*c >= 'a' && *c <= 'z') *c = (char)(*c - 'a' + 'A');
 	return w;
+}
+
+/* The first script is the courier's jump. No or B at confirmation
+ * returns to the list. Only an explicit Yes can set the same flags as
+ * the town's offer. Never change the archive while the player reads it. */
+int job_courier_offers(TextArchive *t, int face, unsigned posted, const char *news) {
+	static const char *const who[] = { "THE NETBATTLER", "THE CLUB", "THE LAB" };
+	char titles[JOB_ASKERS][24];
+	const char *labels[JOB_ASKERS];
+	int read[JOB_ASKERS], n = 0;
+	int bye = ta_closing(t);
+	int menu = ta_script(t);
+	/* Reserve the menu's script number so No can return here. */
+	int at = t->len + 2;
+	ta_jump(t, 0);
+	for (int k = 0; k < JOB_ASKERS; ++k) {
+		if (!(posted & (1u << k))) continue;
+		const Job *j = &job_talk[k].job;
+		snprintf(titles[n], sizeof titles[n], "%s%s", achievement_filed(j->kind) ? "+ " : "", job_bbs_title(j));
+		labels[n] = titles[n];
+		read[n++] = ta_script(t);
+		bool first = false;
+		ta_pages(t, job_offer_brief(j), face, &first);
+		char ask[64];
+		snprintf(ask, sizeof ask, "%s\nTAKE THIS JOB?\n", who[k]);
+		ta_ask_in(t, face, ask, menu, true, true);
+		ta_flag_set(t, JOB_TAKE_FLAG + k);
+		ta_flag_set(t, JOB_HELD_FLAG);
+		ta_pages(t, "SENT,SENT!|SEE YOU AFTER THE GUARDIAN!", face, &first);
+		ta_end(t);
+	}
+	int list = ta_script(t);
+	if (at < TEXT_MAX_BYTES) t->buf[at] = (uint8_t)list;
+	ta_mugshot(t, face);
+	ta_clear(t);
+	ta_options(t, labels, n);
+	ta_choose(t, read, n, bye);
+	int start = ta_script(t);
+	bool first = true;
+	ta_pages(t, news, face, &first);
+	ta_jump(t, list);
+	return start;
 }
 
 /* ---- the scripts ---- */
@@ -287,6 +374,9 @@ static int paid_script(TextArchive *t, const Settler *s, const Job *j) {
 	bool first = false;   /* (after "Lan handed over") */
 	ta_pages(t, s->done, s->face, &first);
 	give_pay(t, j, &first);
+	/* The take flags were cleared on arrival. Mark a paid trade before
+	 * settlement, distinct from giving up with an empty Pack. */
+	ta_flag_set(t, JOB_TAKE_FLAG + JOB_BOARD);
 	settled(t);
 	ta_end(t);
 	return i;

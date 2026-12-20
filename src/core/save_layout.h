@@ -34,7 +34,7 @@ _Static_assert(offsetof(Profile, echo_foe) == 3388 && offsetof(Profile, echo_hp)
 _Static_assert(offsetof(Profile, personal) == 3396 && offsetof(Profile, recent) == 3400 && offsetof(Profile, parked) == 3412, "Run slots moved");
 _Static_assert(sizeof(RunNotes) == 52 && offsetof(RunNotes, library_new) == 32 && offsetof(RunNotes, run_open) == 36, "Parked counters moved");
 _Static_assert(offsetof(RunNotes, loss) == 42 && sizeof(RunLoss) == 10, "Run's loss moved");
-_Static_assert(sizeof(Profile) == 3568, "Profile save size changed");
+_Static_assert(offsetof(Profile, achievements) == 3568 && sizeof(Profile) == 3588, "Profile save size changed");
 _Static_assert(offsetof(Profile, archive) == 1152, "Profile.archive save offset changed");
 _Static_assert(offsetof(Profile, crosses_falzar) == 1109, "Profile.crosses_falzar save offset changed");
 _Static_assert(offsetof(Profile, runs) == 0, "Profile.runs save offset changed");

@@ -64,7 +64,9 @@ int job_courier_script(TextArchive *t, int face, const JobTalk *jt, const char *
  * (`in_hp`), the courier who settles it there. */
 const char *job_due_words(const Job *job, bool in_hp);
 /* MegaMan in the Net: a request done, a vow broken, the vow's reminder. */
-const char *job_done_words(int asker);
+const char *job_done_words(const Job *j);
+const char *job_progress(const Job *j);
+int job_courier_offers(TextArchive *t, int face, unsigned posted, const char *news);
 const char *job_broken_words(void);
 const char *job_vow_words(void);
 

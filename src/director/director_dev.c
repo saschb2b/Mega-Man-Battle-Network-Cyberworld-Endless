@@ -16,6 +16,7 @@
 #include "devtools.h"
 #include "director.h"
 #include "director_folder.h"
+#include "director_jobs.h"
 #include "director_layer.h"
 #include "director_state.h"
 #include "emu.h"
@@ -42,6 +43,7 @@ bool director_dev_next_layer(void) {
 bool director_dev_go_home(void) {
 	/* (as an act's last exit sends the run home: the next layer made, Lan's HP set up, the warp out; a test's step) */
 	if (!director_on_map() || D.town) return false;
+	home_jobs_layer_left();
 	if (run.home_depth) run.depth = run.home_depth - 1;
 	run.home_depth = 0;
 	run.depth++;

@@ -175,7 +175,7 @@ static size_t name_list(char *w, size_t size, size_t k, const char *const *names
 	return k < size ? k : size - 1;
 }
 
-const char *home_courier_words(const char *offers, int n_offers, bool first, int unlockers, bool rush_food, bool www_id) {
+const char *home_courier_words(int n_offers, bool first, int unlockers, bool rush_food, bool www_id) {
 	/* (a homepage's helper relaying the town's posts and AsterLand's stock:
 	 * what each request asks and pays, never what the Net ahead holds; a
 	 * held request he settles himself, job_words.c, issue #841) */
@@ -189,7 +189,7 @@ const char *home_courier_words(const char *offers, int n_offers, bool first, int
 		 * "NEW REQUESTS POSTED!" before he had done a thing, session 74) */
 		if (first) k = (size_t)snprintf(w, sizeof w, "%s", n_offers > 1 ? "REQUESTS ARE UP ON\nASTERLAND'S BBS!" : "A REQUEST IS UP ON\nASTERLAND'S BBS!");
 		else k = (size_t)snprintf(w, sizeof w, "%s", n_offers > 1 ? "NEW REQUESTS ON\nASTERLAND'S BBS!" : "A NEW REQUEST ON\nASTERLAND'S BBS!");
-		k += (size_t)snprintf(w + k, sizeof w - k, "|%s", offers);
+		k += (size_t)snprintf(w + k, sizeof w - k, "|I CAN TAKE YOUR REPLY!");
 		if (k >= sizeof w) k = sizeof w - 1;
 	}
 	n = 0;

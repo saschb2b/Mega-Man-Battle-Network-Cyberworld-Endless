@@ -166,6 +166,7 @@ static const char *line_name(int kind) {
 		[LINE_VIBRATION] = OW_VIBRATION, [LINE_TRIGGERS] = OW_TRIGGERS, [LINE_COLOUR] = OW_COLOUR, [LINE_BLEND] = OW_BLEND, [LINE_LCD3X] = OW_LCD3X,
 		[LINE_OUTPUT] = OW_OUTPUT, [LINE_VOXEL] = OW_VOXEL, [LINE_DISCORD] = OW_DISCORD, [LINE_TOUCH] = OW_TOUCH, [LINE_RUN] = OW_RUN, [LINE_REACH] = OW_REACH, [LINE_OP_HUD] = OW_OP_HUD, [LINE_TITLE] = OW_TO_TITLE, [LINE_SAVES] = OW_SAVES, [LINE_ROMS] = OW_ROMS };
 	switch (kind) {
+	case LINE_ACHIEVEMENTS: return options_word(OW_ACHIEVEMENTS);
 	case LINE_STATS: return analytics_word(AW_ROW);
 	case LINE_UPDATE: return update_name();
 	case LINE_UPDATES: return update_word(UW_ROW);
@@ -175,7 +176,7 @@ static const char *line_name(int kind) {
 }
 
 void options_describe(FILE *f) {
-	static const char *const lines[] = { [LINE_CONTROLS] = "controls", [LINE_STATS] = "statistics", [LINE_UPDATE] = "update",
+	static const char *const lines[] = { [LINE_ACHIEVEMENTS] = "achievements", [LINE_CONTROLS] = "controls", [LINE_STATS] = "statistics", [LINE_UPDATE] = "update",
 		[LINE_FULLSCREEN] = "fullscreen", [LINE_SCALE] = "scale", [LINE_SMOOTH] = "smooth", [LINE_SOUND] = "sound", [LINE_MUSIC] = "music",
 		[LINE_EFFECTS] = "effects", [LINE_FAST] = "fast", [LINE_VIBRATION] = "vibration", [LINE_TRIGGERS] = "triggers", [LINE_COLOUR] = "colour",
 		[LINE_BLEND] = "blend", [LINE_LCD3X] = "lcd3x", [LINE_OUTPUT] = "output", [LINE_VOXEL] = "depth", [LINE_UPDATES] = "updates",
@@ -183,6 +184,7 @@ void options_describe(FILE *f) {
 	analytics_ask_describe(f);
 	news_box_describe(f);
 	controls_describe(f);
+	if (awards_open()) { awards_describe(f); return; }
 	if (!O.open) return;
 	int kind = options_line_kind();
 	const char *value = options_line_turns(kind) ? value_word(kind) : kind == LINE_STATS ? analytics_word(analytics_consent() == ANALYTICS_ON ? AW_ON : AW_OFF) : "-";
@@ -204,6 +206,11 @@ static void line_draw(int x0, int y, int kind, bool on) {
 		look_pointer(l - 5, y, 4, true, PET_ORANGE);
 		look_pointer(r + 4, y, 4, false, PET_ORANGE);
 		return;
+	}
+	if (kind == LINE_ACHIEVEMENTS) {
+		char count[32];
+		snprintf(count, sizeof count, "%s%d/%d", achievement_count(true) ? "NEW " : "", achievement_count(false), achievement_total());
+		look_text(x0 + VALUE_R - look_text_width(count), y, count, LOOK_GOLD, LOOK_SHADE, TEXT_LEFT);
 	}
 	const char *value = kind == LINE_STATS ? analytics_word(analytics_consent() == ANALYTICS_ON ? AW_ON : AW_OFF) :
 		kind == LINE_UPDATE ? update_value() : NULL;
@@ -274,6 +281,7 @@ static const char *note_words(int kind) {
 	const char *audio = audio_note(kind);
 	if (audio) return audio;
 	switch (kind) {
+	case LINE_ACHIEVEMENTS: return options_word(OW_ACHIEVEMENTS_NOTE);
 	case LINE_CONTROLS: return options_word(OW_CONTROLS_NOTE);
 	case LINE_STATS: return analytics_word(AW_ROW_NOTE);
 	case LINE_UPDATE: return update_note();
@@ -360,5 +368,6 @@ void options_draw(void) {
 	if (analytics_ask_shown()) analytics_ask_draw();
 	else if (news_box_shown()) news_box_draw();
 	else if (controls_shown()) controls_draw();
+	else if (awards_open()) awards_draw();
 	else if (O.open) options_panel_draw();
 }

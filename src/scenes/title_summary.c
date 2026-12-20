@@ -12,6 +12,8 @@
 #include <string.h>
 
 #include "audio.h"
+#include "controls_prompt.h"
+#include "options.h"
 #include "extras.h"
 #include "game.h"
 #include "gfx.h"
@@ -106,6 +108,7 @@ bool title_summary_update(void) {
 	if (weekly_end_pump) weekly_end_pump();
 	++U.t;
 	if (U.t > TAB_MIN) {
+		if (U.records && !title_dive && btn_pressed(BTN_SELECT)) { options_achievements(); return false; }
 		if (btn_pressed(BTN_L) || btn_pressed(BTN_LEFT)) { switch_tab(false, SFX_CURSOR); return false; }
 		if (btn_pressed(BTN_R) || btn_pressed(BTN_RIGHT)) { switch_tab(true, SFX_CURSOR); return false; }
 		if (U.records && btn_pressed(BTN_B)) { switch_tab(false, SFX_CANCEL); return false; }
@@ -120,7 +123,7 @@ bool title_summary_update(void) {
 
 static bool records_has_news(void) {
 	const char *open[1];
-	return (!title_dive && title_new_best) || meta_unlocked(open, 1) > 0;
+	return (!title_dive && (title_new_best || achievement_count(true))) || meta_unlocked(open, 1) > 0;
 }
 
 static void tabs_draw(int x0, int y0) {
@@ -408,6 +411,10 @@ static void records_note_draw(int x0, int y0) {
 void title_summary_draw(int x0, int y0) {
 	pet_panel_draw(x0, y0, summary_text(title_dive ? SM_DIVE : SM_RESULT));
 	tabs_draw(x0, y0);
+	if (U.records && !title_dive) {
+		const char *label = achievement_count(true) ? "NEW AWARDS" : "AWARDS";
+		control_hint(x0 + CORE_W - 9 - control_hint_width(BTN_SELECT, label), y0 + 2, BTN_SELECT, label);
+	}
 	if (!U.records) {
 		portrait_draw(x0, y0);
 		dossier_draw(x0, y0);

@@ -131,6 +131,7 @@ void director_stop(void) { crosstalk_stop(); D.active = false; }
  * and into the side layer built meanwhile. */
 static void enter_side_layer(void) {
 	note_folder_codes();
+	home_jobs_layer_left();
 	if (!new_layer(true)) return;
 	D.warping = true;
 	D.checkpoint = true;
@@ -286,6 +287,7 @@ static bool follow_exit_warp(void) {
 	const char *beaten = D.act_guardian;
 	/* a side layer's exit leads one area deeper too; a trip back's home
 	 * (docs/world/home/), the run's own layer made again for it */
+	home_jobs_layer_left();
 	bool back = run.side_kind == LAYER_BACK;
 	if (back) run.depth = run.home_depth;
 	else run.depth++;
@@ -418,6 +420,7 @@ void director_party_over(bool won, int hp) {
 		end_run();
 		return;
 	}
+	if (won) home_jobs_guardian(hp, emu_read16(BN6_NAVI_MAX_HP));
 	boss_battle_over(won);
 	if (won) folder_milestone_guardian();
 	D.pet_refreshed = false;
@@ -581,6 +584,7 @@ static void after_forced(void) {
 	/* back from the guardian's battle */
 	if (boss_fighting() && !emu_battle_forcing()) {
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
+		if (won) home_jobs_guardian(emu_read16(BN6_NAVI_HP), emu_read16(BN6_NAVI_MAX_HP));
 		boss_battle_over(won);
 		if (won) folder_milestone_guardian();
 		D.pet_refreshed = false;   /* (Dad's mails made again: the Records, the report) */
@@ -744,6 +748,14 @@ void director_update(void) {
 	held_watch();
 	if (!D.active) return;
 	netmap_colours();
+	if (on_map() && !D.warping && !D.in_battle && !cinema_busy() && !cinema_note_height() && !talk_busy() && !emu_read8(BN6_CHATBOX)) {
+		const char *award = achievement_notice();
+		if (award) {
+			char note[48];
+			snprintf(note, sizeof note, "Earned: %s", award);
+			cinema_note(note, 150);
+		}
+	}
 	home_den_frame();
 	if (D.town) { home_update(); return; }
 	++D.frame;

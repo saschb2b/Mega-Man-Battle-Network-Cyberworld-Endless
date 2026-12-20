@@ -43,9 +43,8 @@ static struct {
 static int what_waits(void) {
 	int w = 0;
 	if (C.reward >= 0 && !flag_get(JOB_SETTLED_FLAG)) w |= WAITS_REWARD;
-	/* (the requests, unless L named them in the town this visit: a
-	 * playtester heard them twice, session 73) */
-	if (C.posted && !flag_get(JOB_HELD_FLAG) && !D.errands_told) w |= WAITS_REQUESTS;
+	/* Town directions never close the courier’s list. */
+	if (C.posted && !flag_get(JOB_HELD_FLAG)) w |= WAITS_REQUESTS;
 	if (C.unlockers || C.rush_food || C.www_id) w |= WAITS_KEYS;
 	return w;
 }
@@ -90,24 +89,17 @@ void home_courier_frame(void) {
 	ta_script(&t);
 	/* (heard, his "!!" goes; new words bring it back as he is met again) */
 	ta_flag_set(&t, LANHP_COURIER_TOLD_FLAG);
-	/* (the run's first visit, before its first layer: run.depth as the askers' own, director_jobs.c) */
-	/* (each offer's kind and pay, a box each: what a walk to the board
-	 * would read, course check of 26 October 2026) */
-	char offers[200];
 	int n = 0;
-	size_t k = 0;
-	offers[0] = 0;
-	for (int a = 0; a < JOB_ASKERS && (w & WAITS_REQUESTS); ++a)
-		if (C.posted >> a & 1 && k < sizeof offers)
-			k += (size_t)snprintf(offers + k, sizeof offers - k, "%s%s", n++ ? "|" : "", job_offer_brief(&job_talk[a].job));
-	const char *news = home_courier_words(offers, n, run.depth <= 1, keys ? C.unlockers : 0, keys && C.rush_food, keys && C.www_id);
-	if (w & WAITS_REWARD) {
+	for (int a = 0; a < JOB_ASKERS && (w & WAITS_REQUESTS); ++a) n += (C.posted >> a) & 1;
+	const char *news = home_courier_words(n, run.depth <= 1, keys ? C.unlockers : 0, keys && C.rush_food, keys && C.www_id);
+	if (w & (WAITS_REWARD | WAITS_REQUESTS)) {
 		/* (the held request settled here, in its asker's name: his first
 		 * script on to it, the news after where it is kept) */
 		uint8_t on[] = { 0xF0, 0x00, 0 };   /* ts_jump */
 		int at = t.len + 2;
 		ta_bytes(&t, on, sizeof on);
-		int to = job_courier_script(&t, FACE_PROG, &job_talk[C.reward], news);
+		int to = w & WAITS_REWARD ? job_courier_script(&t, FACE_PROG, &job_talk[C.reward], news) :
+			job_courier_offers(&t, FACE_PROG, C.posted, news);
 		if (at < TEXT_MAX_BYTES) t.buf[at] = (uint8_t)to;
 	} else {
 		ta_pages(&t, news, FACE_PROG, &first);

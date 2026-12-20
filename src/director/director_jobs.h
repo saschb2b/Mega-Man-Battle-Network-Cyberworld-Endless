@@ -22,6 +22,7 @@ void home_jobs_bring(void);
 /* A battle begins (MegaMan's HP), runs (its frames), and ends: won or
  * not, MegaMan's HP after it, its frames (-1: as counted). */
 void home_jobs_battle_start(void);
+void home_jobs_guardian(int hp, int max_hp);
 void home_jobs_battle_frame(void);
 void home_jobs_battle_end(bool won, int hp, int frames);
 /* A layer left: its Mystery Data opened or not (and counted, below). */

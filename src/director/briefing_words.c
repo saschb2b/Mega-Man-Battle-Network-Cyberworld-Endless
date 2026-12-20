@@ -19,6 +19,7 @@
 #include "director_way.h"
 #include "emu.h"
 #include "guardians.h"
+#include "job_words.h"
 #include "loot.h"
 #include "netmap.h"
 #include "save.h"
@@ -362,6 +363,11 @@ const char *status_words(void) {
 	/* (a vow held: no patch for us, the dealer's MiniEnrg instead) */
 	if (vow) ADD("@M No patch-ups,Lan. We made a vow!|");
 	if (hurt && (h.heal || h.shop)) k = heal_note(buf, k, (int)sizeof buf, h.heal);
+	if (run.job.kind && !run.home_depth && !jobs_due(&run.job, run.depth) && !vow) {
+		const Job *j = &run.job;
+		ADD("@M %s|", j->state == JOB_DONE ? "Job done! Let's collect back home!" :
+			j->state == JOB_FAILED ? "We missed that request,Lan." : job_progress(j));
+	}
 	k = goal_words(buf, k, (int)sizeof buf, hurt && h.heal, told);
 	#undef ADD
 	goal_way();   /* (the arrow's way, which the words that follow start) */

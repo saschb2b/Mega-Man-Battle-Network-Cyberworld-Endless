@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "achievements.h"
 #include "lab_set.h"
 #include "looks.h"
 #include "partner.h"
@@ -287,6 +288,9 @@ typedef struct {
 	uint8_t personal, removing, gave_up, slots_pad;
 	uint32_t recent[PERSONAL_RUNS];
 	RunNotes parked[PERSONAL_RUNS];
+	/* Shared by all personal slots, including discoveries made before
+	 * the last checkpoint. A shorter profile reads these bytes as zero. */
+	Achievements achievements;
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

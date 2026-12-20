@@ -55,6 +55,23 @@ def home(seed, depth, dev):
 
 
 MANY = {
+    'courier-take': dict(
+        GUARDS="Preview a post in Lan's HP, decline it, take the club's instead, and find the same request held in town.",
+        START='--scene home --run-depth 7 --seed 3',
+        STEPS=ARRIVED + COURIER + [
+            ('repeat', 'press A; wait 30', 'choice=1/3', 15),
+            ('do', 'press A; wait 30'),
+            ('repeat', 'press A; wait 30', 'choice=2/2', 10),
+            ('do', 'press A; wait 30'),
+            ('until', 'choice=1/3', 90),
+            ('expect', 'request=none held 0 settled 0'),
+            ('do', 'press DOWN; wait 12; press A; wait 30'),
+            ('repeat', 'press A; wait 30', 'choice=2/2', 10),
+            ('do', 'press LEFT; wait 10; press A; wait 40'),
+            PAGED, FREE, ('expect', 'request~taken'), ('expect', 'request~streak taken'),
+            ('keep', 'request'),
+        ] + JACK_OUT + OUT + LAB_MAN + [PAGED, FREE, ('same', 'request')]),
+
     'bbs-take-one': dict(
         GUARDS="AsterLand's Request BBS at a run's first visit: a post read and taken is the run's request, held; the board takes no second, and the lab's man in town offers none.",
         START=ROOM,

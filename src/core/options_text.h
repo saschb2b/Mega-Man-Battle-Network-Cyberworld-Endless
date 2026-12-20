@@ -13,6 +13,7 @@
 
 typedef enum {
 	OW_TITLE,           /* the head's name */
+	OW_ACHIEVEMENTS, OW_ACHIEVEMENTS_NOTE,
 	OW_CONTROLS, OW_CONTROLS_NOTE,   /* the Game page's lines */
 	OW_AUDIO,           /* the pages' names: Display, Audio, Game */
 	OW_SOUND,           /* the Audio page's line */
