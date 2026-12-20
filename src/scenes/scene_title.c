@@ -269,7 +269,7 @@ static bool build_logo(void) {
 
 /* How bright a backdrop is undimmed: the mean of its channels, 0-31. */
 static int brightness(void) {
-	static uint32_t px[240 * 160];
+	uint32_t *px = platform_pixels();
 	backdrop_draw(&bd, 0, 0, 0, NULL, 1, px);
 	long sum = 0;
 	for (int i = 0; i < 240 * 160; ++i) sum += ((px[i] >> 16 & 255) + (px[i] >> 8 & 255) + (px[i] & 255)) / 3;
@@ -683,7 +683,7 @@ static void compose(uint32_t *px, int lift) {
 }
 
 static void render(void) {
-	static uint32_t px[CORE_W * CORE_H];
+	uint32_t *px = platform_pixels();
 	uint8_t dim[CORE_H];
 	memset(dim, 1 + S.lift, sizeof dim);
 	int k = S.t - S.shown_at, mosaic = 1;

@@ -361,9 +361,15 @@ static int floor_px_on(const TileGrid *g, TileFloor floor, const void *ctx, int 
 /* floor_px's answers kept per map pixel through a map's pick
  * (tiles_keep_begin): each tile's test asks after a thousand pixels, most
  * of them its neighbours', and again as the pick goes back over it */
+#if defined(__PSP__) || defined(CW_HEAP_PSP)
+#define STRIP_ROWS 128
+#else
+#define STRIP_ROWS 0
+#endif
 static struct {
 	int8_t *px;   /* (-1: not asked yet) */
 	int x0, y0, w, h;
+	int rows[STRIP_ROWS ? STRIP_ROWS : 1];
 	TileFloor floor;
 	const void *ctx;
 	int tw, th, ex, ey, dv;
@@ -381,6 +387,14 @@ static inline int floor_px_k(const TileGrid *g, TileFloor floor, const void *ctx
 	if (k) {
 		unsigned x = (unsigned)(px - kept.x0), y = (unsigned)(py - kept.y0);
 		if (x < (unsigned)kept.w && y < (unsigned)kept.h) {
+			if (STRIP_ROWS && kept.h > STRIP_ROWS) {
+				unsigned row = y % (STRIP_ROWS ? STRIP_ROWS : 1);
+				if (kept.rows[row] != (int)y) {
+					memset(kept.px + row * kept.w, 0xff, (size_t)kept.w);
+					kept.rows[row] = (int)y;
+				}
+				y = row;
+			}
 			int8_t *m = &kept.px[y * kept.w + x];
 			if (*m < 0) *m = (int8_t)floor_px_raw(g, floor, ctx, px, py);
 			return *m;
@@ -404,16 +418,19 @@ uint64_t tl_above_floor(const TileGrid *g, int tx, int ty, TileFloor floor, cons
 
 PlainMemo *tl_plain_memo;
 
-void tiles_keep_begin(const TileGrid *g, TileFloor floor, const void *ctx) {
+void tiles_keep_begin(const TileGrid *g, TileFloor floor, const void *ctx, bool picking) {
 	tiles_keep_end();
-	tl_plain_memo = calloc(MEMO_SIZE, sizeof *tl_plain_memo);
+	if (picking) tl_plain_memo = calloc(MEMO_SIZE, sizeof *tl_plain_memo);
 	/* (the map and a margin round it: a tile looks 40 pixels up at most) */
 	kept.x0 = -64;
 	kept.y0 = -96;
 	kept.w = g->tw * 8 + 128;
 	kept.h = g->th * 8 + 160;
-	if (!(kept.px = malloc((size_t)kept.w * kept.h))) return;
-	memset(kept.px, 0xFF, (size_t)kept.w * kept.h);
+	/* A scan goes across each row and asks mostly for nearby rows. */
+	size_t bytes = (size_t)kept.w * (STRIP_ROWS && kept.h > STRIP_ROWS ? STRIP_ROWS : kept.h);
+	if (!(kept.px = malloc(bytes))) return;
+	memset(kept.rows, 0xff, sizeof kept.rows);
+	memset(kept.px, 0xff, bytes);
 	kept.floor = floor;
 	kept.ctx = ctx;
 	kept.tw = g->tw; kept.th = g->th; kept.ex = g->ex; kept.ey = g->ey; kept.dv = g->dv;
@@ -450,7 +467,7 @@ static inline int ask(const Ask *a, int px, int py) { return floor_px_k(a->g, a-
  * the tile window lies inside kept's margins (all normal map tiles). */
 static void look_up(const Ask *a, int tx, int ty, int reach, Look *l) {
 	int x0 = tx * 8 - OUT, y0 = ty * 8;
-	if (a->k && x0 >= kept.x0 && x0 + WIN <= kept.x0 + kept.w && y0 - reach >= kept.y0 && y0 + 8 <= kept.y0 + kept.h) {
+	if (a->k && !STRIP_ROWS && x0 >= kept.x0 && x0 + WIN <= kept.x0 + kept.w && y0 - reach >= kept.y0 && y0 + 8 <= kept.y0 + kept.h) {
 		int kw = kept.w;
 		int8_t *base = kept.px + (size_t)(y0 - kept.y0) * kw + (x0 - kept.x0);
 		for (int c = 0; c < WIN; ++c) {
@@ -777,6 +794,11 @@ bool tl_skipped(const Src *s, int A, int B) {
 }
 
 void tiles_free(TileBook *b) {
+	while (b->pixels) {
+		TilePixels *p = b->pixels;
+		b->pixels = p->next;
+		free(p);
+	}
 	free(b->cand);
 	free(b->cls);
 	free(b->shapes);

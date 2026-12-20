@@ -33,6 +33,11 @@
 
 Platform P;
 
+uint32_t *platform_pixels(void) {
+	static uint32_t px[CORE_W * CORE_H];
+	return px;
+}
+
 /* The canvas's pixels, the order the textures drawn on it have: on the
  * 3DS one copy a frame turns them into the GPU's (a canvas in the GPU's
  * order converted every sprite and letter drawn on it, 18 ms a frame

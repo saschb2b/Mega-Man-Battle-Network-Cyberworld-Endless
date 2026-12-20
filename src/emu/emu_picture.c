@@ -117,7 +117,7 @@ void emu_picture_draw(int x, int y) {
 		SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
 	}
 	/* mGBA keeps layer flags in the top byte; GL renderers read it as alpha */
-	static uint32_t px[EMU_W * EMU_H];
+	uint32_t *px = platform_pixels();
 	const uint32_t *v = emu_video();
 	bool box = false;
 	int hour = online_visit_away() ? 0 : director_town_tint(&box);
@@ -157,6 +157,9 @@ void emu_picture_draw(int x, int y) {
 	if (battle_3d) stereo_scene_battle_floor(px, v);
 	to_3ds_argb(px, v, stereo_scene_sprites(), stereo_scene_sky(), battle_3d, out ? out : px);
 	if (out) return;
+#elif defined(__PSP__)
+	/* The PSP displays the canvas alone. Drop the unused 3D buffers. */
+	for (int i = 0; i < EMU_W * EMU_H; ++i) px[i] |= 0xFF000000u;
 #else
 	static uint8_t hud[EMU_W * EMU_H];
 	bool voxel = voxel_scene_frame(px, hud);

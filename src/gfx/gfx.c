@@ -507,7 +507,11 @@ void gfx_clip(const SDL_Rect *r) {
 /* ROM tiles as drawn into memory, decoded once: RGBA8888, 0 for colour 0
  * (a second screen's thirty chip icons decoded at each draw were 2 ms of a
  * New 3DS's) */
+#ifdef __PSP__
+#define RAW_TILES 256
+#else
 #define RAW_TILES 1024
+#endif
 static struct { uint32_t tile, pal; int flip; bool used; uint32_t px[64]; } raw_tiles[RAW_TILES];
 static int raw_tiles_used;
 
@@ -633,12 +637,9 @@ static uint8_t vp_glyph[BN6_CHIP_GLYPH];
 #define FONT_TOP 2
 static SDL_Texture *font_tex;
 static uint8_t font_w[256];
-/* the atlas's pixels (ARGB8888), kept for drawing into memory */
-static uint32_t font_px[16 * 16 * 128];
-/* ... and each glyph's drawn texels in their order (ty << 4 | tx, 0x100
- * for the shade), glyph ch's from glyph_first[ch]: drawing into memory
- * walks these alone, not each glyph's 256 (the 3DS's bottom screen) */
-static uint16_t glyph_texels[16 * 16 * 128];
+/* One list for the atlas and for drawing into memory. Each glyph
+ * has up to 8 x 16 texels, with its x, y and a bit for the shade. */
+static uint16_t glyph_texels[8 * 16 * 128];
 static uint16_t glyph_first[129];
 
 static int punctuation_code(unsigned char ch) {
@@ -688,13 +689,19 @@ static int glyph_left(const uint8_t *g) {
 
 /* an atlas's texel as drawn: the fill white, tinted by the text's colour;
  * the shade corrected (lcd_canvas.h), as the colour is */
-static uint32_t font_texel(uint32_t v) { return v == 0xFFFFFFFFu || !v ? v : lcd_canvas_argb(v); }
+static uint32_t font_texel(uint16_t t) { return t & 0x100 ? lcd_canvas_argb(0xFF182040u) : 0xFFFFFFFFu; }
 
-/* the atlas's texture from its pixels */
+/* Only the upload needs a full atlas. */
 static void font_texture(void) {
-	static uint32_t px[16 * 16 * 128];
-	for (int i = 0; i < 16 * 16 * 128; ++i) px[i] = font_texel(font_px[i]);
-	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(px, 16 * 128, 16, 32, 16 * 128 * 4, SDL_PIXELFORMAT_ARGB8888);
+	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 16 * 128, 16, 32, SDL_PIXELFORMAT_ARGB8888);
+	if (!s) return;
+	uint32_t *px = s->pixels;
+	for (int ch = 0; ch < 128; ++ch) {
+		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
+			uint16_t t = glyph_texels[k];
+			px[((t >> 4) & 15) * 16 * 128 + ch * 16 + (t & 15)] = font_texel(t);
+		}
+	}
 	font_tex = SDL_CreateTextureFromSurface(P.renderer, s);
 	SDL_SetTextureBlendMode(font_tex, SDL_BLENDMODE_BLEND);
 	SDL_FreeSurface(s);
@@ -703,13 +710,12 @@ static void font_texture(void) {
 static void build_font(void) {
 	/* Atlas of 16x16 cells indexed by byte 0-127 (1-6 are version marks,
 	 * 32-127 ASCII). Fill is white so it can be tinted; shade stays dark. */
-	uint32_t *px = font_px;
-	memset(font_px, 0, sizeof font_px);
+	int n = 0;
 	chips_vp_mark(vp_glyph, false);
 	for (int ch = 1; ch < 128; ++ch) {
+		glyph_first[ch] = (uint16_t)n;
 		if (ch > CHIPS_VP_MARK && ch < 32) continue;
 		int code = text_code((unsigned char)ch);
-		int cell = ch;
 		if (code < 0) { font_w[ch] = 4; continue; }
 		const uint8_t *g = ch == CHIPS_VP_MARK ? vp_glyph : R.data + FONT_BASE + code * BN6_CHIP_GLYPH;
 		/* (a narrow glyph stands in its 8-pixel cell with blank columns on
@@ -726,21 +732,12 @@ static void build_font(void) {
 					if (!ci) continue;
 					int y = half * 8 + py - FONT_TOP;
 					if (y < 0 || y >= 16) continue;
-					px[y * 16 * 128 + cell * 16 + x - shift] = ci == 1 ? 0xFFFFFFFFu : 0xFF182040u;
+					glyph_texels[n++] = (uint16_t)((ci == 1 ? 0 : 0x100) | (y << 4) | (x - shift));
 					if (x - shift + 1 > maxx) maxx = x - shift + 1;
 				}
 			}
 		}
 		font_w[ch] = (uint8_t)(code == 0 ? 4 : maxx);
-	}
-	int n = 0;
-	for (int ch = 0; ch < 128; ++ch) {
-		glyph_first[ch] = (uint16_t)n;
-		for (int ty = 0; ty < 16; ++ty)
-			for (int tx = 0; tx < 16; ++tx) {
-				uint32_t t = font_px[ty * 16 * 128 + ch * 16 + tx];
-				if (t) glyph_texels[n++] = (uint16_t)((t == 0xFFFFFFFFu ? 0 : 0x100) | ty << 4 | tx);
-			}
 	}
 	glyph_first[128] = (uint16_t)n;
 	font_texture();
@@ -835,7 +832,7 @@ static SDL_Texture *line_tex(const char *s, int scale) {
 		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
 		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
 			int tx = glyph_texels[k] & 15, ty = glyph_texels[k] >> 4 & 15;
-			uint32_t v = font_texel(font_px[ty * 16 * 128 + ch * 16 + tx]);
+			uint32_t v = font_texel(glyph_texels[k]);
 			for (int j = 0; j < scale; ++j)
 				for (int i = 0; i < scale; ++i) {
 					int qx = x + tx * scale + i;

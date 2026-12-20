@@ -18,7 +18,7 @@
 #define MAX_BOOKS (4 * (1 + NET_MORE_MAPS))   /* maps, their mirrors, two heights each */
 
 typedef struct {
-	bool tried, ok;
+	bool ok;
 	int ex, ey, tw, th;
 	TileBook book[MAX_BOOKS]; /* each source map, then its mirror image */
 	PlateProfile plates[1 + NET_MORE_MAPS];   /* each original's ground floor, once */

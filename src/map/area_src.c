@@ -5,6 +5,10 @@
  * panel edges fall in world units. */
 #include "area_src.h"
 
+#ifdef __PSP__
+#include <psppower.h>
+#include <pspsuspend.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 
@@ -143,6 +147,29 @@ static bool draw_map(AreaSrc *a, uint32_t ts, uint32_t pal, uint32_t tm) {
 	return true;
 }
 
+/* The three decoded planes are temporary. The PSP's separate 4 MiB
+ * scratch bank can hold even a large map while it is being learned.
+ * A second, concurrent view still has its own heap storage. */
+#ifdef __PSP__
+static uint8_t *scratch;
+
+static bool scratch_planes(AreaSrc *a, size_t n) {
+	void *base;
+	int bytes;
+	if (scratch || sceKernelVolatileMemTryLock(0, &base, &bytes) < 0) return false;
+	/* Release the planes before allowing suspend to reclaim this bank. */
+	if (3 * n > (size_t)bytes || scePowerLock(0) < 0) {
+		sceKernelVolatileMemUnlock(0);
+		return false;
+	}
+	scratch = memset(base, 0, 3 * n);
+	a->idx = scratch;
+	a->idx0 = scratch + n;
+	a->front = scratch + 2 * n;
+	return true;
+}
+#endif
+
 static bool decode_tiles(AreaSrc *a, bool draw) {
 	uint32_t ts, pal, tm;
 	if (!map_desc(a->group, a->number, &a->desc, &ts, &pal, &tm)) return false;
@@ -161,6 +188,9 @@ static bool decode_tiles(AreaSrc *a, bool draw) {
 	}
 	free(m);
 	if (!draw) return a->layers != 0;
+#ifdef __PSP__
+	if (scratch_planes(a, cells * 64)) return draw_map(a, ts, pal, tm);
+#endif
 	a->idx = calloc(cells * 64, 1);
 	a->idx0 = calloc(cells * 64, 1);
 	a->front = calloc(cells * 64, 1);
@@ -599,6 +629,8 @@ bool area_src_arrow_at(const AreaSrc *a, int X, int Y) {
 }
 
 static bool load(int rom, int group, int number, AreaSrc *a) {
+	if (rom && !xrom_loaded(rom - 1)) return false;
+	use_rom(rom - 1);
 	memset(a, 0, sizeof *a);
 	a->group = group;
 	a->number = number;
@@ -626,14 +658,11 @@ bool area_src_tiles(int group, int number, AreaSrc *a) {
 }
 
 bool area_src_load(int group, int number, AreaSrc *a) {
-	use_rom(-1);
 	return load(0, group, number, a);
 }
 
 bool area_src_load_x(int xrom, int group, int number, AreaSrc *a) {
-	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data) return false;
-	use_rom(xrom);
-	return load(xrom + 1, group, number, a);
+	return xrom >= 0 && xrom < XROM_COUNT && load(xrom + 1, group, number, a);
 }
 
 /* Map a's tiles in one palette bank read as another's, the map drawn again
@@ -656,17 +685,49 @@ static bool recolour(AreaSrc *a, uint32_t pairs) {
 }
 
 bool area_src_load_as(int rom, int group, int number, uint32_t pairs, AreaSrc *a) {
-	if (!(rom ? area_src_load_x(rom - 1, group, number, a) : area_src_load(group, number, a))) return false;
+	if (!load(rom, group, number, a)) return false;
 	if (recolour(a, pairs)) return true;
 	area_src_free(a);
 	return false;
 }
 
-void area_src_free(AreaSrc *a) {
-	for (int l = 0; l < 2; ++l) free(a->tile[l]);
+static void release_planes(AreaSrc *a) {
+#ifdef __PSP__
+	if (scratch && a->idx == scratch) {
+		scratch = NULL;
+		sceKernelVolatileMemUnlock(0);
+		scePowerUnlock(0);
+		a->idx = a->idx0 = a->front = NULL;
+		return;
+	}
+#endif
 	free(a->idx);
 	free(a->idx0);
 	free(a->front);
+	a->idx = a->idx0 = a->front = NULL;
+}
+
+bool area_src_keep_image(AreaSrc *a) {
+#ifdef __PSP__
+	if (scratch && a->idx == scratch) {
+		size_t n = (size_t)a->tw * a->th * 64;
+		uint8_t *image = malloc(n);
+		if (!image) return false;
+		memcpy(image, a->idx, n);
+		release_planes(a);
+		a->idx = image;
+		return true;
+	}
+#endif
+	free(a->idx0);
+	free(a->front);
+	a->idx0 = a->front = NULL;
+	return true;
+}
+
+void area_src_free(AreaSrc *a) {
+	for (int l = 0; l < 2; ++l) free(a->tile[l]);
+	release_planes(a);
 	for (int k = 0; k < 4; ++k) free(a->sec[k]);
 	free(a->hz);
 	free(a->rings);
