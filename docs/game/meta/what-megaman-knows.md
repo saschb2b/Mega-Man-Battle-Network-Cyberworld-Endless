@@ -3,7 +3,7 @@ type: Design
 title: "What MegaMan knows"
 description: "What MegaMan knows: guardians, super bosses and virus families known only after a first battle in any run (`guardian_known` in rivals.sav), hearsay from bystanders and the Net Dealer before, and how a starting folder opens heard in the net."
 tags: [game, meta]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-24T17:28:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:34:42Z }
 ---
 
 # What MegaMan knows (29 September 2026)

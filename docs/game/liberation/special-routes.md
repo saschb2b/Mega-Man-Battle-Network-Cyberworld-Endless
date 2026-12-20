@@ -3,7 +3,7 @@ type: Design
 title: "Special routes"
 description: "Special routes: a sealed region's route found on a dark board is kept for the run (`run.route_found`, `run_route_turns`) and opens a third way at the next fork, or the Nest's second guardian."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-29T23:49:46Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:34:42Z }
 ---
 
 # Special routes
