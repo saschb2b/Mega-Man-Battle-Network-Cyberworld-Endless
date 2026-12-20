@@ -49,7 +49,7 @@ python3 tools/rom_census.py --runs 512 --bn4-baseline '948cc1901^'
 The default is 16 runs. `--first 173 --runs 1` repeats the cycle containing
 the [tile map regression](../world/level-design/generator.md). The optional
 baseline is a git revision before the BN4 batch. The local files
-under `.build/census/` are `report.md`, `chips.csv` the actor, map, audio and layer CSV files, and `census.json`.
+under `.build/census/` are `report.md`, `chips.csv`, the actor, map, audio and layer CSV files, and `census.json`.
 They carry IDs and measures only. The CSV includes the first seed, depth
 and area for each observed channel. The JSON includes every sampled
 layer, the actor and map joins, [audio](../rom/bn5-ds.md) assignments,
@@ -77,6 +77,31 @@ a placement before pickup or purchase. Older Nets lets the ordinary
 pool picker draw half its eligible rolls from the area's game on
 older ground, or the combined catalogue in the deep. This percentage
 does not apply to every reward or every dealer slot.
+
+With the new rewards installed, 50 complete cycles (indices 0–47,
+117 and 199) gave 950 layers and 521 ordinary IDs. Replaying a further
+71 individual seed and depth pairs through the same director filled
+the gaps. Across the 1,021 distinct layers all 544 eligible IDs appeared,
+520 in Mystery Data and 453 in shops, and all 51 ordinary area kits
+appeared. The extra layers were chosen to find missing IDs and areas.
+Use the full cycles for frequency estimates.
+
+| Find | Run ID | Seed | Depth | `--first` with `--runs 1` |
+| --- | ---: | ---: | ---: | ---: |
+| Otenko | 767 | 3960426772 | 19 | 44 |
+| GunDelEX | 942 | 3961004859 | 13 | 117 |
+| LeaderR | 765 | 3960228797 | 14 | 19 |
+| OmegaRkt | 764 | 3961654217 | 14 | 199 |
+| ChaosL | 766 | 3960181283 | 17 | 13 |
+
+All five were in Mystery Data. Seed 3960276311 (index 25) gave
+[ToyRobo Comp](../world/level-design/identity.md#bn4-maps-in-an-act)
+on depths 7–9 without an area override. Its imported index 21
+is area 40 in the trace, after Gregar's 19. For the other sightings,
+repeat the 50 cycles above and include indices 48, 51, 52, 65, 66,
+69, 73, 75, 82, 106, 107, 119, 120, 141, 189, 210, 212, 223, 251,
+362, 368, 456, 490 and 506. Compare the union of IDs and area kits.
+A full cycle for each includes additional layers.
 
 Before the five additional DS rewards and the new BN4 families,
 the December sweep built 9,728 ordinary layers (512 cycles). All
