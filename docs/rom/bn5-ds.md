@@ -3,7 +3,7 @@ type: ROM Map
 title: "Double Team DS and the BN5 slot"
 description: "How the US Double Team DS cartridge supplies the BN5 slot, which bytes match Team Colonel and how to verify the differences."
 tags: [rom, bn5, multirom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:27:22Z }
 sources:
   - id: ds
     resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
@@ -82,6 +82,21 @@ digest. A new ROM revision needs its own checks.
 | `BN5_DS_SOUL_PALS`, `BN5_DS_VIEW_PALS` | `kokoro_clt.bin` + `0xC0` at `0x4A2AC0` maps to view `0x742ADC`. | Compare twelve consecutive 32-byte palettes in the same order. |
 | `BN5_DS_LIB_NAVI_HP` | ARM9 at file offset `0xF1DB8`, twelve rows of ten little-endian halfwords. | Locate the six Team Colonel rows by matching GBA offset `0x4F968` at DS `0xF1E30`. The preceding six have ids lower by six and all nine mission values in common with their partners. |
 | `BN5_GUEST_SONGS` | GBA bus address `0x08155BF4` in the differential guest only. | Follow the original song player's table pointer and step by eight bytes per song. The DS view uses `BN5_DS_SONGS` instead. |
+
+The [census](../multirom/status.md) follows INFO lists 0, 1, 2, 3 and
+7 through all 209 SDAT files. Read the file ID as a halfword. Wave
+archives 81 and 82 have flags above it. At +56 the SBNK and SWAR
+counts precede the entries at +60. The 83 wave archives hold 493
+samples. Their instrument references divide them into 80 for effects,
+127 for music and 286 for voices. Voice calls (242) are distinct from
+samples. File 208 is an 879,400-byte STRM outside `BN5_DS_SOUND_BYTES`.
+The loader stages neither a playable stream nor a voice-call sequencer.
+
+The credits (song 29) leave program zero blank. Its twelve zero bytes
+do not name a sample. The song packer includes program zero by default,
+so this used to stop the copy even though the Jukebox could play the
+source. Check the DS sequence selections and the independent packing
+test in `tools/census_audio.py`. The blank entry stays zero in the copy.
 
 ## Battle themes and sound effects
 

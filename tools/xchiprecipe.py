@@ -1089,7 +1089,7 @@ def chip_actions(u, d):
 SOUND_SLOTS = {
     0x104: 0x44, 0x100: 0x47,   # GyroMan and MagnetMan, the same slots as their Navis (xsong.c)
     0xBC: 0x55, 0xB7: 0x61, 0x6F: 0x54, 0xE4: 0x53, 0x70: 0x5F, 0xBA: 0x60, 0xC0: 0x62,   # (the plan's)
-    0x105: 0x59, 0x115: 0x5A, 0x117: 0x5E, 0x119: 0x4D, 0x8E: 0x4C,                        # (its second amendment's)
+    0x105: 0x59, 0x115: 0x5A, 0x117: 0x5E, 0x119: 0x1FB, 0x8E: 0x4C,                        # (its second amendment's)
     0xA6: 0x51, 0xC6: 0x50, 0xBD: 0x4F, 0x10E: 0x4E, 0x12E: 0x52,                          # (the chips' own, down)
     0xE1: 0x5B,                                                                            # (the Navis' ToadMan's, theirs)
     0x148: 0x4B,                                                                           # (the chips' own, down: PileDrvr's; 0x4A next)
@@ -1128,9 +1128,9 @@ def table_sounds(u, b5, b6, site):
             continue
         u.songs.append((v, slot))
         why = f'{table:08X}\'s row {k}: its sound {v:#x}, BN5\'s copied to BN6\'s slot {slot:#x}'
-        u.bytes.append((at, v & 0xFF, slot, why))
+        u.bytes.append((at, v & 0xFF, slot & 0xFF, why))
         if v >> 8:
-            u.bytes.append((at + 1, v >> 8, 0, why + ' (its high byte)'))
+            u.bytes.append((at + 1, v >> 8, slot >> 8, why + ' (its high byte)'))
 
 
 def chip_sounds(u, b5, b6):
@@ -1169,10 +1169,10 @@ def sound_imms(u, b5, chain, v, slot):
         u.f.decide('immediate', f'{why}: made by {chain}, not movs (and adds #0xFF)')
         return
     a = movs[0][0]
-    u.more_imms.append(dict(at=a, form='THUMB_MOVS', rd=(b5.u16(a) >> 8) & 7, rn=0, was=lo, now=slot, why=why))
+    u.more_imms.append(dict(at=a, form='THUMB_MOVS', rd=(b5.u16(a) >> 8) & 7, rn=0, was=lo, now=min(slot, 0xFF), why=why))
     if adds:
         a = adds[0][0]
-        u.more_imms.append(dict(at=a, form='THUMB_ADDS', rd=(b5.u16(a) >> 8) & 7, rn=0, was=0xFF, now=0, why=why + ' (its high part)'))
+        u.more_imms.append(dict(at=a, form='THUMB_ADDS', rd=(b5.u16(a) >> 8) & 7, rn=0, was=0xFF, now=max(0, slot - 0xFF), why=why + ' (its high part)'))
 
 
 # BN5's panel types BN6 numbers otherwise: its lava and sea BN6's 13 and 14 where src/emu/xpanels.c brings them in

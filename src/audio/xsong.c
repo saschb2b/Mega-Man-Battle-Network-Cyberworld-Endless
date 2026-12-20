@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bn4_tournament.h"
 #include "bn5_liberation.h"
 #include "bn5_music.h"
 #include "bn6.h"
@@ -289,9 +290,14 @@ static uint32_t copy_voices(uint32_t group, const uint8_t programs[16]) {
 	if (last < 0 || group < BUS || off >= ROM_SIZE || (uint32_t)(last + 1) * 12 > ROM_SIZE - off) return 0;
 	uint8_t voices[128 * 12];
 	memset(voices, 0, sizeof voices);
-	for (int p = 0; p <= last; ++p)
-		if (programs[p >> 3] >> (p & 7) & 1 && !copy_voice(xr + off + (uint32_t)p * 12, voices + p * 12, false, by_keys ? kit_keys[p] : NULL))
-			return 0;
+	for (int p = 0; p <= last; ++p) {
+		if (!(programs[p >> 3] >> (p & 7) & 1)) continue;
+		const uint8_t *voice = xr + off + (uint32_t)p * 12;
+		/* Program zero is included by default. The DS credits leave it
+		 * empty and select other programs before the first note. */
+		if (!p && last > 0 && xr_id == XROM_BN5_DS_US && !memcmp(voice, (const uint8_t[12]){ 0 }, 12)) continue;
+		if (!copy_voice(voice, voices + p * 12, false, by_keys ? kit_keys[p] : NULL)) return 0;
+	}
 	return put(voices, (uint32_t)(last + 1) * 12);
 }
 
@@ -493,7 +499,10 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	{ XROM_BN5_DS_US, 0xCF, 0x56, 14 }, { XROM_BN5_DS_US, 0xBC, 0x55, 25 }, { XROM_BN5_DS_US, 0x6F, 0x54, 29 },
 	{ XROM_BN5_DS_US, 0xE4, 0x53, 29 }, { XROM_BN5_DS_US, 0x12E, 0x52, 12 }, { XROM_BN5_DS_US, 0xA6, 0x51, 7 },
 	{ XROM_BN5_DS_US, 0xC6, 0x50, 20 }, { XROM_BN5_DS_US, 0xBD, 0x4F, 9 }, { XROM_BN5_DS_US, 0x10E, 0x4E, 5 },
-	{ XROM_BN5_DS_US, 0x119, 0x4D, 14 }, { XROM_BN5_DS_US, 0x8E, 0x4C, 20 }, { XROM_BN5_DS_US, 0x148, 0x4B, 5 },
+	/* The bracket starts its theme with an eight-bit immediate. Keep
+	 * BN5's unused assignment for 0x119 in the grown table instead. */
+	{ XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET, 0x4D, BGM_PLAYER },
+	{ XROM_BN5_DS_US, 0x119, 0x1FB, 14 }, { XROM_BN5_DS_US, 0x8E, 0x4C, 20 }, { XROM_BN5_DS_US, 0x148, 0x4B, 5 },
 	/* (the Darkloids', from the first slot up: the chips' own go down, PileDrvr's 0x148 at 0x4B, from 0x4A) */
 	{ XROM_BN5_DS_US, 0xE3, 0x40, 29 },
 	/* (Team ProtoMan's from 0x43 up, the Darkloids needing none past 0xE3: GyroMan's three, Meddy's, MagnetMan's; docs/game/team-protoman.md) */

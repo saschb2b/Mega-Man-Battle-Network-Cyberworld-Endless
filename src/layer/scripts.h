@@ -235,19 +235,17 @@ typedef struct {
 	bool comfort;            /* after a run lost early: an HPMemory more first */
 	bool brief;              /* a returning player: one page, not three */
 	bool head_start;         /* the head-start helper's two HPMemory first */
-	int chip, code, power;   /* the chip, its code A=0 .. *=26, what it hits for */
+	int chip, code, hp;      /* chip, code A=0 .. *=26, number of HPMemory */
 	const char *chip_name;
 	/* the chip archive's pack (docs/game/meta/archive.md): the chip above
-	 * is the archive's, and `more` chips more come with it */
+	 * may be from support. Extras always come from the archive */
 	bool archive;
 	int more, more_chip[GIFT_MORE], more_code[GIFT_MORE];
 	const char *more_name[GIFT_MORE];
 	int program, color;      /* the NaviCust program, named by the game */
-	const char *about;       /* what the program does, or NULL */
 } ScriptsGift;
 
-/* The run's first layer: the dive support Mr. Prog offers one of two
- * HPMemory, the chip or the NaviCust program, once. */
-int ta_gift(TextArchive *t, const ScriptsGift *g);
+/* The introduction is shared. Each offer has its own three grants. */
+int ta_gift(TextArchive *t, const ScriptsGift *g, const ScriptsGift *again);
 
 #endif

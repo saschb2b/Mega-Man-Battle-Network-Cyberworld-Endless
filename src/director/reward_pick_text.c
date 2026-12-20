@@ -11,7 +11,7 @@
 
 const char *reward_pick_title(int kind) {
 	static const char *const titles[PICK_KINDS] = {
-		"PROGRAM DATA", "CHIP VAULT", "CHIP ORDER", "MEGACHIP VAULT", "SERVER DATA", "GLITCH DATA", "GIFT", "SYNCHRO DATA",
+		"PROGRAM DATA", "CHIP VAULT", "CHIP ORDER", "MEGACHIP VAULT", "SERVER DATA", "GLITCH DATA", "DIVE GIFT", "SYNCHRO DATA",
 	};
 	return kind >= 0 && kind < PICK_KINDS ? titles[kind] : "";
 }
@@ -24,7 +24,25 @@ const char *reward_pick_items(void) { return "ITEMS"; }
 
 const char *reward_pick_new(void) { return "NEW"; }
 
-void reward_pick_hp_info(char *out, size_t n, int count, int max_hp) { snprintf(out, n, "Max HP %d now.|%d with these.", max_hp, max_hp + count * 20); }
+const char *reward_pick_speaker(void) { return "MEGAMAN"; }
+
+const char *reward_pick_roll(void) { return "Reroll all"; }
+const char *reward_pick_final(void) { return "Reroll used"; }
+const char *reward_pick_support(void) { return "DIVE SUPPORT"; }
+const char *reward_pick_question(void) { return "Replace all current gifts?"; }
+const char *reward_pick_answer(bool yes) { return yes ? "Yes" : "No"; }
+const char *reward_pick_source(bool archived) { return archived ? "FROM THE ARCHIVER" : "ARCHIVE EXTRAS"; }
+
+void reward_pick_odds(char *out, size_t n, int room) {
+	if (room <= 20) snprintf(out, n, "HP stays at +%d", room);
+	else snprintf(out, n, "50%% +20 HP    50%% +%d HP", room < 60 ? room : 60);
+}
+
+void reward_pick_hp_value(char *out, size_t n, int gain) { snprintf(out, n, "+%d HP", gain); }
+
+void reward_pick_hp_info(char *out, size_t n, int gain, int max_hp) {
+	snprintf(out, n, "My max HP will go from %d to %d!", max_hp, max_hp + gain);
+}
 
 void reward_pick_skip_info(char *out, size_t n, int frags) { snprintf(out, n, "The data breaks into %d BugFrags.", frags); }
 

@@ -1896,16 +1896,36 @@
    "header": "Prize script for taking an Operator NaviCust program from Protocol 2's Synchro Pick, setting `taken_flag`.",
    "line": 85
   },
+  "reward_pick_text:reward_pick_final": {
+   "line": 30
+  },
   "reward_pick_text:reward_pick_hp_info": {
-   "header": "What the information box says of HPMemory (`count` against his max HP now) and of the draft's skip (`frags` BugFrags), into `out`; a chip's is its description, BN6's, a program's what it does, MegaMan's words of the NaviCust",
-   "line": 27
+   "line": 43
+  },
+  "reward_pick_text:reward_pick_hp_value": {
+   "line": 41
+  },
+  "reward_pick_text:reward_pick_odds": {
+   "line": 36
   },
   "reward_pick_text:reward_pick_part": {
    "header": "A program's part, on the information box's tag as KeyItem's: a program part, a plus part or either (NAVI_*)",
    "line": 21
   },
-  "reward_pick_text:reward_pick_skip_info": {
+  "reward_pick_text:reward_pick_question": {
+   "line": 32
+  },
+  "reward_pick_text:reward_pick_roll": {
    "line": 29
+  },
+  "reward_pick_text:reward_pick_skip_info": {
+   "line": 47
+  },
+  "reward_pick_text:reward_pick_source": {
+   "line": 34
+  },
+  "reward_pick_text:reward_pick_support": {
+   "line": 31
   },
   "reward_pick_text:reward_pick_title.titles": {
    "line": 13
@@ -1928,6 +1948,9 @@
    "comment": "A Navi gate's question, Yes setting its flag",
    "line": 207
   },
+  "reward_words:gift_offer": {
+   "line": 331
+  },
   "reward_words:reward_items": {
    "comment": "A guardian's Cross, HPMemory, chip and ExpMemry in BN6's own boxes, two things a box (\"MegaMan got:\", each in quotes), each pair given just before its box: what was given; nothing of the Pack and the Folder, BN6's own (a playtester counted fourteen calls from a guardian's last words to the way on, session 63, docs/game/core-loop.md). After an act MegaMan recovers back at Lan's HP. The run's last gives only his chip: no HP or heal for a walk to its exit (a playtester given five HPMemory and a program after the final fight), and it stays in the Library.",
    "line": 109
@@ -1939,7 +1962,7 @@
    "line": 241
   },
   "reward_words:ta_gift": {
-   "line": 331
+   "line": 375
   },
   "reward_words:ta_navi_gate": {
    "line": 213
@@ -3297,7 +3320,7 @@
    "comment": "reward_pick_text.h. The screen speaks as the PET's own screens do: a name on the band, and the information box in KeyItem's voice, a fact a line (docs/voice/rules.md); what a program does is MegaMan's words of the NaviCust (navicust_words.c), a chip's its card's, BN6's own.",
    "domain": "Layers: rewards",
    "kind": "screen",
-   "lines": 11,
+   "lines": 21,
    "shows": [],
    "speaker": "Screen",
    "stem": "reward_pick_text"
@@ -3478,7 +3501,7 @@
    "comment": "The rewards' chats (docs/voice/rules.md): a guardian's Guardian Data, its NaviCust draft and its routes, a Navi gate and its SP chip, a vault, a won Server's pick, an official gate, the first layer's gift.",
    "domain": "Layers: rewards",
    "kind": "speech",
-   "lines": 47,
+   "lines": 45,
    "shows": [
     "screenshots/reward.png"
    ],
@@ -3872,7 +3895,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3560,
+  "boxes": 3558,
   "domains": {
    "Arena": {
     "files": [
@@ -3973,8 +3996,8 @@
      "src/layer/reward_words.c"
     ],
     "flagged": 5,
-    "lines": 58,
-    "speech": 47
+    "lines": 66,
+    "speech": 45
    },
    "Layers: services": {
     "files": [
@@ -4286,15 +4309,15 @@
    "Mr.Prog": {
     "bangs_per_box": 0.02,
     "bn6": "Mr.Prog",
-    "boxes": 286,
+    "boxes": 284,
     "dots_per_box": 0.06,
     "end_ask": 0.08,
     "end_bang": 0.87,
     "end_dots": 0.02,
     "openers": [
      "THE",
-     "ONE",
      "HMM",
+     "ONE",
      "THIS",
      "NET",
      "OH"
@@ -4322,7 +4345,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 3106,
+  "lines": 3114,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4643,15 +4666,15 @@
    "Mr.Prog": {
     "bangs_per_box": 0.02,
     "bn6": "Mr.Prog",
-    "boxes": 286,
+    "boxes": 284,
     "dots_per_box": 0.06,
     "end_ask": 0.08,
     "end_bang": 0.87,
     "end_dots": 0.02,
     "openers": [
      "THE",
-     "ONE",
      "HMM",
+     "ONE",
      "THIS",
      "NET",
      "OH"
@@ -4892,7 +4915,7 @@
     "words_per_box": 5.7
    }
   },
-  "speech": 2324
+  "speech": 2322
  },
  "version": 1,
  "conversations": [
@@ -5086,11 +5109,19 @@
   {"container":"reward_words:ta_copy_pick","domain":"Layers: rewards","file":"src/layer/reward_words.c","id":"reward_words:ta_copy_pick","line":272,"lines":["reward_words:ta_copy_pick:0","reward_words:ta_copy_pick:1","reward_words:ta_copy_pick:2"],"speakers":["MegaMan"],"title":"Copy pick","when":""},
   {"container":"reward_words:ta_official","domain":"Layers: rewards","file":"src/layer/reward_words.c","id":"reward_words:ta_official","line":304,"lines":["reward_words:ta_official:0","reward_words:ta_official:1","reward_words:ta_official:2","reward_words:ta_official:3","reward_words:ta_official:4","reward_words:ta_official:5","reward_words:ta_official:6","reward_words:ta_official:7","reward_words:ta_official:8"],"speakers":["MegaMan"],"title":"Official","when":""},
   {"container":"reward_words:first","domain":"Layers: rewards","file":"src/layer/reward_words.c","id":"reward_words:first","line":329,"lines":["reward_words:first:0"],"speakers":["MegaMan"],"title":"First","when":""},
-  {"container":"reward_words:ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","id":"reward_words:ta_gift","line":334,"lines":["reward_words:ta_gift:0","reward_words:ta_gift:1","reward_words:ta_gift:2","reward_words:ta_gift:3","reward_words:ta_gift:4","reward_words:ta_gift:5","reward_words:ta_gift:6","reward_words:ta_gift:7","reward_words:ta_gift:8","reward_words:ta_gift:9","reward_words:ta_gift:10","reward_words:ta_gift:11"],"speakers":["Mr.Prog","Narration"],"title":"Gift","when":""},
-  {"container":"reward_pick_text:reward_pick_title.titles","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_title.titles","line":14,"lines":["reward_pick_text:reward_pick_title.titles:0","reward_pick_text:reward_pick_title.titles:2","reward_pick_text:reward_pick_title.titles:3","reward_pick_text:reward_pick_title.titles:4","reward_pick_text:reward_pick_title.titles:5","reward_pick_text:reward_pick_title.titles:7"],"speakers":["Screen"],"title":"Reward pick title: titles","when":""},
+  {"container":"reward_words:gift_offer","domain":"Layers: rewards","file":"src/layer/reward_words.c","id":"reward_words:gift_offer","line":356,"lines":["reward_words:gift_offer:0"],"speakers":["Narration"],"title":"Gift offer","when":""},
+  {"container":"reward_words:ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","id":"reward_words:ta_gift","line":378,"lines":["reward_words:ta_gift:0","reward_words:ta_gift:1","reward_words:ta_gift:2","reward_words:ta_gift:3","reward_words:ta_gift:4","reward_words:ta_gift:5","reward_words:ta_gift:6","reward_words:ta_gift:7","reward_words:ta_gift:8"],"speakers":["Mr.Prog"],"title":"Gift","when":""},
+  {"container":"reward_pick_text:reward_pick_title.titles","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_title.titles","line":14,"lines":["reward_pick_text:reward_pick_title.titles:0","reward_pick_text:reward_pick_title.titles:2","reward_pick_text:reward_pick_title.titles:3","reward_pick_text:reward_pick_title.titles:4","reward_pick_text:reward_pick_title.titles:5","reward_pick_text:reward_pick_title.titles:6","reward_pick_text:reward_pick_title.titles:7"],"speakers":["Screen"],"title":"Reward pick title: titles","when":""},
   {"container":"reward_pick_text:reward_pick_part","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_part","line":21,"lines":["reward_pick_text:reward_pick_part:0","reward_pick_text:reward_pick_part:1","reward_pick_text:reward_pick_part:2"],"speakers":["Screen"],"title":"A program's part, on the information box's tag as KeyItem's","when":"A program's part, on the information box's tag as KeyItem's: a program part, a plus part or either (NAVI_*)"},
-  {"container":"reward_pick_text:reward_pick_hp_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_hp_info","line":27,"lines":["reward_pick_text:reward_pick_hp_info:0"],"speakers":["Screen"],"title":"What the information box says of HPMemory","when":"What the information box says of HPMemory (`count` against his max HP now) and of the draft's skip (`frags` BugFrags), into `out`; a chip's is its description, BN6's, a program's what it does, MegaMan's words of the NaviCust"},
-  {"container":"reward_pick_text:reward_pick_skip_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_skip_info","line":29,"lines":["reward_pick_text:reward_pick_skip_info:0"],"speakers":["Screen"],"title":"Reward pick skip info","when":""},
+  {"container":"reward_pick_text:reward_pick_roll","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_roll","line":29,"lines":["reward_pick_text:reward_pick_roll:0"],"speakers":["Screen"],"title":"Reward pick roll","when":""},
+  {"container":"reward_pick_text:reward_pick_final","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_final","line":30,"lines":["reward_pick_text:reward_pick_final:0"],"speakers":["Screen"],"title":"Reward pick final","when":""},
+  {"container":"reward_pick_text:reward_pick_support","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_support","line":31,"lines":["reward_pick_text:reward_pick_support:0"],"speakers":["Screen"],"title":"Reward pick support","when":""},
+  {"container":"reward_pick_text:reward_pick_question","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_question","line":32,"lines":["reward_pick_text:reward_pick_question:0"],"speakers":["Screen"],"title":"Reward pick question","when":""},
+  {"container":"reward_pick_text:reward_pick_source","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_source","line":34,"lines":["reward_pick_text:reward_pick_source:0","reward_pick_text:reward_pick_source:1"],"speakers":["Screen"],"title":"Reward pick source","when":""},
+  {"container":"reward_pick_text:reward_pick_odds","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_odds","line":37,"lines":["reward_pick_text:reward_pick_odds:0","reward_pick_text:reward_pick_odds:1"],"speakers":["Screen"],"title":"Reward pick odds","when":""},
+  {"container":"reward_pick_text:reward_pick_hp_value","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_hp_value","line":41,"lines":["reward_pick_text:reward_pick_hp_value:0"],"speakers":["Screen"],"title":"Reward pick hp value","when":""},
+  {"container":"reward_pick_text:reward_pick_hp_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_hp_info","line":44,"lines":["reward_pick_text:reward_pick_hp_info:0"],"speakers":["Screen"],"title":"Reward pick hp info","when":""},
+  {"container":"reward_pick_text:reward_pick_skip_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","id":"reward_pick_text:reward_pick_skip_info","line":47,"lines":["reward_pick_text:reward_pick_skip_info:0"],"speakers":["Screen"],"title":"Reward pick skip info","when":""},
   {"container":"lock_words:ta_cube_pcode","domain":"Layers: locks","file":"src/layer/lock_words.c","id":"lock_words:ta_cube_pcode","line":29,"lines":["lock_words:ta_cube_pcode:0","lock_words:ta_cube_pcode:1","lock_words:ta_cube_pcode:2"],"speakers":["MegaMan","Narration"],"title":"Cube pcode","when":""},
   {"container":"lock_words:ta_cube_toll","domain":"Layers: locks","file":"src/layer/lock_words.c","id":"lock_words:ta_cube_toll","line":47,"lines":["lock_words:ta_cube_toll:0","lock_words:ta_cube_toll:1","lock_words:ta_cube_toll:2","lock_words:ta_cube_toll:3"],"speakers":["Narration","MegaMan"],"title":"Cube toll","when":""},
   {"container":"lock_words:ta_cube_skull","domain":"Layers: locks","file":"src/layer/lock_words.c","id":"lock_words:ta_cube_skull","line":67,"lines":["lock_words:ta_cube_skull:0","lock_words:ta_cube_skull:1","lock_words:ta_cube_skull:2"],"speakers":["Narration","MegaMan"],"title":"Cube skull","when":""},
@@ -5909,7 +5940,7 @@
   {"group":"net","id":"reward_words:pick_three:1","ids":["reward_words:pick_three:1"],"live":[],"status":"cut","text":"It's in our Pack! Let's add it to our Folder,Lan!","why":"3"},
   {"group":"net","id":"reward_words:ta_gift:1","ids":["reward_words:ta_gift:1"],"live":[],"status":"cut","text":"IT'S IN YOUR PACK! ADD IT TO YOUR FOLDER IN THE PET!","why":"3 (the Pack, the Folder) by a Mr.Prog"},
   {"group":"net","id":"reward_words:ta_gift:3","ids":["reward_words:ta_gift:3"],"live":[],"status":"cut","text":"TO INSTALL IT,OPEN MEGAMAN IN THE PET, THEN NAVICUST!","why":"3 (the PET's menus)"},
-  {"group":"net","id":"reward_words:ta_gift:6","ids":["reward_words:ta_gift:6"],"live":["reward_words:ta_gift:5"],"status":"cut","text":"HELLO,MEGAMAN! / I'M DR.HIKARI'S DIVE SUPPORT PROGRAM! / EVERY DIVE STARTS FROM SCRATCH... / SO HERE'S A GIFT!","why":"1: box 3 \"EVERY DIVE STARTS FROM SCRATCH...\" cut"},
+  {"group":"net","id":"reward_words:ta_gift:6","ids":["reward_words:ta_gift:6"],"live":["reward_words:ta_gift:4"],"status":"cut","text":"HELLO,MEGAMAN! / I'M DR.HIKARI'S DIVE SUPPORT PROGRAM! / EVERY DIVE STARTS FROM SCRATCH... / SO HERE'S A GIFT!","why":"1: box 3 \"EVERY DIVE STARTS FROM SCRATCH...\" cut"},
   {"group":"net","id":"rumor_lines:secret_line:0","ids":["rumor_lines:secret_line:0"],"live":[],"status":"cut","text":"Did you hear? NaviCust programs can shrink! / Hold RIGHT on one and press a secret pattern! / Nobody I know has it,though...","why":"2, 3 (compression), 7"},
   {"group":"net","id":"rumor_lines:secret_line:4","ids":["rumor_lines:secret_line:4"],"live":["rumor_lines:secret_line:3"],"status":"cut","text":"Every layer before a guardian hides a RegUp,off the path! / More Reg memory,a bigger Regular Chip!","why":"3: box 2 (\"More Reg memory,a bigger Regular Chip!\") cut"},
   {"group":"net","id":"service_words:ta_dark_flame:1","ids":["service_words:ta_dark_flame:1"],"live":["service_words:ta_dark_flame:1"],"status":"cut","text":"L-Lan... That flame is dark data! / There's a DarkChip in it. {chip}!{bar}{does} / It only comes when I'm worried. / At a quarter HP,or hit again and again! / It's real power... But it eats at me. / Use one,and I go dark for that battle. / And each battle I use one in... / ...takes {DARK_PRICE} max HP,for this whole dive!","why":"3 (BN5's own worried rule and dark battle): \"At a quarter HP,or hit again and again!\" and \"Use one,and I go dark for that battle.\" cut"},
@@ -6975,12 +7006,22 @@
   {"boxes":[{"pages":[["OFFICIAL VAULT"]],"speaker":"Screen","text":"OFFICIAL VAULT"}],"container":"reward_pick_title.titles","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_title.titles:3","kind":"screen","line":14,"speaker":"Screen","speakers":["Screen"],"text":"OFFICIAL VAULT","text_hash":"693d7c8f3d6c"},
   {"boxes":[{"pages":[["SERVER DATA"]],"speaker":"Screen","text":"SERVER DATA"}],"container":"reward_pick_title.titles","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_title.titles:4","kind":"screen","line":14,"speaker":"Screen","speakers":["Screen"],"text":"SERVER DATA","text_hash":"a4ce11e1d31c"},
   {"boxes":[{"pages":[["GLITCH DATA"]],"speaker":"Screen","text":"GLITCH DATA"}],"container":"reward_pick_title.titles","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_title.titles:5","kind":"screen","line":14,"speaker":"Screen","speakers":["Screen"],"text":"GLITCH DATA","text_hash":"b56b0cda547b"},
+  {"boxes":[{"pages":[["DIVE GIFT"]],"speaker":"Screen","text":"DIVE GIFT"}],"container":"reward_pick_title.titles","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_title.titles:6","kind":"screen","line":14,"speaker":"Screen","speakers":["Screen"],"text":"DIVE GIFT","text_hash":"03327da15949"},
   {"boxes":[{"pages":[["SYNCHRO DATA"]],"speaker":"Screen","text":"SYNCHRO DATA"}],"container":"reward_pick_title.titles","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_title.titles:7","kind":"screen","line":14,"speaker":"Screen","speakers":["Screen"],"text":"SYNCHRO DATA","text_hash":"8982210a3b52"},
   {"boxes":[{"pages":[["PLUS PART"]],"speaker":"Screen","text":"PLUS PART"}],"container":"reward_pick_part","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_part:0","kind":"screen","line":21,"speaker":"Screen","speakers":["Screen"],"text":"PLUS PART","text_hash":"38221c49c0a4"},
   {"boxes":[{"pages":[["ANY PART"]],"speaker":"Screen","text":"ANY PART"}],"container":"reward_pick_part","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_part:1","kind":"screen","line":21,"speaker":"Screen","speakers":["Screen"],"text":"ANY PART","text_hash":"982528bc8eb6"},
   {"boxes":[{"pages":[["PROG PART"]],"speaker":"Screen","text":"PROG PART"}],"container":"reward_pick_part","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_part:2","kind":"screen","line":21,"speaker":"Screen","speakers":["Screen"],"text":"PROG PART","text_hash":"3076009d5f0c"},
-  {"boxes":[{"pages":[["Max HP {max_hp} now."]],"speaker":"Screen","text":"Max HP {max_hp} now."},{"pages":[["{count} with these."]],"speaker":"Screen","text":"{count} with these."}],"container":"reward_pick_hp_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_hp_info:0","kind":"screen","line":27,"placeholders":[{"name":"max_hp","spec":"%d"},{"name":"count","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Max HP {max_hp} now.|{count} with these.","text_hash":"40f5f6ee5079"},
-  {"boxes":[{"pages":[["The data breaks into","{frags} BugFrags."]],"speaker":"Screen","text":"The data breaks into {frags} BugFrags."}],"container":"reward_pick_skip_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_skip_info:0","kind":"screen","line":29,"placeholders":[{"name":"frags","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The data breaks into {frags} BugFrags.","text_hash":"642a1cc4f7c4"},
+  {"boxes":[{"pages":[["Reroll all"]],"speaker":"Screen","text":"Reroll all"}],"container":"reward_pick_roll","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_roll:0","kind":"screen","line":29,"speaker":"Screen","speakers":["Screen"],"text":"Reroll all","text_hash":"4361a8dc8dda"},
+  {"boxes":[{"pages":[["Reroll used"]],"speaker":"Screen","text":"Reroll used"}],"container":"reward_pick_final","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_final:0","kind":"screen","line":30,"speaker":"Screen","speakers":["Screen"],"text":"Reroll used","text_hash":"1cd25e7518e4"},
+  {"boxes":[{"pages":[["DIVE SUPPORT"]],"speaker":"Screen","text":"DIVE SUPPORT"}],"container":"reward_pick_support","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_support:0","kind":"screen","line":31,"speaker":"Screen","speakers":["Screen"],"text":"DIVE SUPPORT","text_hash":"28880b1fd27b"},
+  {"boxes":[{"pages":[["Replace all current","gifts?"]],"speaker":"Screen","text":"Replace all current gifts?"}],"container":"reward_pick_question","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_question:0","kind":"screen","line":32,"speaker":"Screen","speakers":["Screen"],"text":"Replace all current gifts?","text_hash":"3015efd112b5"},
+  {"boxes":[{"pages":[["FROM THE ARCHIVER"]],"speaker":"Screen","text":"FROM THE ARCHIVER"}],"container":"reward_pick_source","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_source:0","kind":"screen","line":34,"speaker":"Screen","speakers":["Screen"],"text":"FROM THE ARCHIVER","text_hash":"18b3034befdd"},
+  {"boxes":[{"pages":[["ARCHIVE EXTRAS"]],"speaker":"Screen","text":"ARCHIVE EXTRAS"}],"container":"reward_pick_source","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_source:1","kind":"screen","line":34,"speaker":"Screen","speakers":["Screen"],"text":"ARCHIVE EXTRAS","text_hash":"ec9d497df88d"},
+  {"boxes":[{"pages":[["HP stays at +{room}"]],"speaker":"Screen","text":"HP stays at +{room}"}],"container":"reward_pick_odds","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_odds:0","kind":"screen","line":37,"placeholders":[{"name":"room","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"HP stays at +{room}","text_hash":"d79d1ad2fd67"},
+  {"boxes":[{"pages":[["50% +20 HP 50% +{room}","HP"]],"speaker":"Screen","text":"50% +20 HP    50% +{room} HP"}],"container":"reward_pick_odds","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_odds:1","kind":"screen","line":38,"placeholders":[{"name":"room","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"50% +20 HP    50% +{room} HP","text_hash":"3307f390a3f6"},
+  {"boxes":[{"pages":[["+{gain} HP"]],"speaker":"Screen","text":"+{gain} HP"}],"container":"reward_pick_hp_value","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_hp_value:0","kind":"screen","line":41,"placeholders":[{"name":"gain","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"+{gain} HP","text_hash":"9bdc434c98c4"},
+  {"boxes":[{"pages":[["My max HP will go","from {max_hp} to {gain}!"]],"speaker":"Screen","text":"My max HP will go from {max_hp} to {gain}!"}],"container":"reward_pick_hp_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_hp_info:0","kind":"screen","line":44,"placeholders":[{"name":"max_hp","spec":"%d"},{"name":"gain","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"My max HP will go from {max_hp} to {gain}!","text_hash":"c59b566080a2"},
+  {"boxes":[{"pages":[["The data breaks into","{frags} BugFrags."]],"speaker":"Screen","text":"The data breaks into {frags} BugFrags."}],"container":"reward_pick_skip_info","domain":"Layers: rewards","file":"src/director/reward_pick_text.c","flags":[],"id":"reward_pick_text:reward_pick_skip_info:0","kind":"screen","line":47,"placeholders":[{"name":"frags","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The data breaks into {frags} BugFrags.","text_hash":"642a1cc4f7c4"},
   {"boxes":[{"pages":[["Heh heh... A","BtlrCard,huh?"]],"speaker":"HeelNavi","text":"Heh heh... A BtlrCard,huh?"},{"pages":[["I used to sell","those."]],"speaker":"HeelNavi","text":"I used to sell those."},{"flags":[{"at":"zenny -> Zenny","code":"spelling"}],"pages":[["Now I spar. No","zenny,no prizes."]],"speaker":"HeelNavi","text":"Now I spar. No zenny,no prizes."}],"container":"ta_spar","domain":"Other","file":"src/director/spar_words.c","flags":["spelling"],"id":"spar_words:ta_spar:0","kind":"speech","line":15,"speaker":"HeelNavi","speakers":["HeelNavi"],"text":"Heh heh... A BtlrCard,huh?|I used to sell those.|Now I spar. No zenny,no prizes.","text_hash":"c90594cbff3f"},
   {"boxes":[{"pages":[["Heh heh... Back to","practice?"]],"speaker":"HeelNavi","text":"Heh heh... Back to practice?"}],"container":"ta_spar","domain":"Other","file":"src/director/spar_words.c","flags":[],"id":"spar_words:ta_spar:1","kind":"speech","line":15,"speaker":"HeelNavi","speakers":["HeelNavi"],"text":"Heh heh... Back to practice?","text_hash":"9573cb60f8af"},
   {"boxes":[{"pages":[["Heh! Not bad,kid!"]],"speaker":"MegaMan","text":"Heh! Not bad,kid!"},{"pages":[["Round {round}'s up next."]],"speaker":"MegaMan","text":"Round {round}'s up next."}],"container":"spar_says","domain":"Other","file":"src/director/spar_words.c","flags":[],"id":"spar_words:spar_says:caseSPAR_SAY_WON.0","kind":"speech","line":25,"placeholders":[{"name":"round","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Heh! Not bad,kid!|Round {round}'s up next.","text_hash":"9dd4d0541419"},
@@ -7791,18 +7832,16 @@
   {"boxes":[{"pages":[["An official","gate,Lan!"]],"speaker":"MegaMan","text":"An official gate,Lan!"},{"pages":[["It needs Chaud's","full clearance."]],"speaker":"MegaMan","text":"It needs Chaud's full clearance."},{"pages":[["The official vault's","behind it. Three","Mega chips!"]],"speaker":"MegaMan","text":"The official vault's behind it. Three Mega chips!"},{"pages":[["That takes three","duel wins against","ProtoMan."]],"speaker":"MegaMan","text":"That takes three duel wins against ProtoMan."},{"pages":[["The last is a","NetBattle with him.","We have {won}."]],"speaker":"MegaMan","text":"The last is a NetBattle with him. We have {won}."}],"container":"ta_official","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":["long-speech"],"id":"reward_words:ta_official:7","kind":"speech","line":315,"placeholders":[{"name":"won","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M An official gate,Lan!|@M It needs Chaud's full clearance.|@M The official vault's behind it. Three Mega chips!|@M That takes three duel wins against ProtoMan.|@M The last is a NetBattle with him. We have {won}.","text_hash":"1a56bc503a3c"},
   {"boxes":[{"pages":[["An official","gate,Lan!"]],"speaker":"MegaMan","text":"An official gate,Lan!"},{"pages":[["It needs Chaud's","first clearance."]],"speaker":"MegaMan","text":"It needs Chaud's first clearance."},{"pages":[["A Chip Order's","behind it. Three","chips we've held!"]],"speaker":"MegaMan","text":"A Chip Order's behind it. Three chips we've held!"},{"pages":[["We get to order one."]],"speaker":"MegaMan","text":"We get to order one."},{"pages":[["One duel win against","ProtoMan opens it."]],"speaker":"MegaMan","text":"One duel win against ProtoMan opens it."},{"pages":[["Not yet,though!"]],"speaker":"MegaMan","text":"Not yet,though!"}],"container":"ta_official","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":["long-speech"],"id":"reward_words:ta_official:8","kind":"speech","line":318,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M An official gate,Lan!|@M It needs Chaud's first clearance.|@M A Chip Order's behind it. Three chips we've held!|@M We get to order one.|@M One duel win against ProtoMan opens it.|@M Not yet,though!","text_hash":"fc4f151caf00"},
   {"boxes":[{"pages":[["the pick shows the","gift's whole pack"]],"speaker":"MegaMan","text":"the pick shows the gift's whole pack"}],"container":"first","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"fragment":true,"id":"reward_words:first:0","kind":"speech","line":329,"speaker":"MegaMan","speakers":["MegaMan"],"text":"the pick shows the gift's whole pack","text_hash":"4542e6403c2c"},
-  {"boxes":[{"pages":[["HAPPY","HOLIDAYS,MEGAMAN!"]],"speaker":"Mr.Prog","text":"HAPPY HOLIDAYS,MEGAMAN!"},{"pages":[["DIVE AS DEEP AS YOU","CAN!"]],"speaker":"Mr.Prog","text":"DIVE AS DEEP AS YOU CAN!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:0","kind":"speech","line":334,"note":"(December's, docs/game/seasons/december.md)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"HAPPY HOLIDAYS,MEGAMAN!|DIVE AS DEEP AS YOU CAN!","text_hash":"83f54109a902"},
-  {"boxes":[{"pages":[["GOOD LUCK,MEGAMAN!"]],"speaker":"Mr.Prog","text":"GOOD LUCK,MEGAMAN!"},{"pages":[["DIVE AS DEEP AS YOU","CAN!"]],"speaker":"Mr.Prog","text":"DIVE AS DEEP AS YOU CAN!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:1","kind":"speech","line":334,"note":"(December's, docs/game/seasons/december.md)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"GOOD LUCK,MEGAMAN!|DIVE AS DEEP AS YOU CAN!","text_hash":"c7ff34e5afaf"},
-  {"boxes":[{"pages":[["MegaMan got:","\""]],"speaker":"Narration","text":"MegaMan got:\n\""}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:2","kind":"speech","line":359,"note":"(the options kept Mr. Prog's)","speaker":"Narration","speakers":["Narration"],"text":"MegaMan got:\n\"","text_hash":"97a0f1f92cf3"},
-  {"boxes":[{"pages":[["YOU'RE BACK,MEGAMAN!"]],"speaker":"Mr.Prog","text":"YOU'RE BACK,MEGAMAN!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:3","kind":"speech","line":375,"note":"(the extras first, then the pick: given just before the options, a head start's two HPMemory read as the first option given twice)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"YOU'RE BACK,MEGAMAN!","text_hash":"169304262efa"},
-  {"boxes":[{"pages":[["YOU'RE BACK,MEGAMAN!"]],"speaker":"Mr.Prog","text":"YOU'RE BACK,MEGAMAN!"},{"pages":[["PICK YOUR GIFT!"]],"speaker":"Mr.Prog","text":"PICK YOUR GIFT!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:4","kind":"speech","line":375,"note":"(the extras first, then the pick: given just before the options, a head start's two HPMemory read as the first option given twice)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"YOU'RE BACK,MEGAMAN!|PICK YOUR GIFT!","text_hash":"cd009af6266d"},
-  {"boxes":[{"pages":[["HELLO,MEGAMAN!"]],"speaker":"Mr.Prog","text":"HELLO,MEGAMAN!"},{"pages":[["I'M DR.HIKARI'S DIVE","SUPPORT PROGRAM!"]],"speaker":"Mr.Prog","text":"I'M DR.HIKARI'S DIVE SUPPORT PROGRAM!"},{"pages":[["SO HERE'S A GIFT!"]],"speaker":"Mr.Prog","text":"SO HERE'S A GIFT!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:5","kind":"speech","line":377,"note":"(the extras first, then the pick: given just before the options, a head start's two HPMemory read as the first option given twice)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"HELLO,MEGAMAN!|I'M DR.HIKARI'S DIVE SUPPORT PROGRAM!|SO HERE'S A GIFT!","text_hash":"12a517743467"},
-  {"boxes":[{"pages":[["FIRST,A HEAD START!","TAKE THESE!"]],"speaker":"Mr.Prog","text":"FIRST,A HEAD START!\nTAKE THESE!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:6","kind":"speech","line":380,"note":"the head-start helper (docs/game/meta/)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"FIRST,A HEAD START!\nTAKE THESE!","text_hash":"75c83bf73905"},
-  {"boxes":[{"pages":[["LAST DIVE ENDED","EARLY,HUH? HERE,","TAKE THIS,TOO!"]],"speaker":"Mr.Prog","text":"LAST DIVE ENDED\nEARLY,HUH? HERE,\nTAKE THIS,TOO!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:7","kind":"speech","line":386,"note":"the last dive ended early: a little more help","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"LAST DIVE ENDED\nEARLY,HUH? HERE,\nTAKE THIS,TOO!","text_hash":"56962d2759ad"},
-  {"boxes":[{"pages":[["ONE CHOICE IS A PACK","OF CHIPS FROM THE","LAB'S ARCHIVE!"]],"speaker":"Mr.Prog","text":"ONE CHOICE IS A PACK OF CHIPS FROM THE LAB'S ARCHIVE!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:8","kind":"speech","line":391,"note":"(the chip archive's, docs/game/meta/archive.md)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ONE CHOICE IS A PACK OF CHIPS FROM THE LAB'S ARCHIVE!","text_hash":"d9fee0199a01"},
-  {"boxes":[{"pages":[["ONE CHOICE IS A CHIP","FROM THE LAB'S","ARCHIVE!"]],"speaker":"Mr.Prog","text":"ONE CHOICE IS A CHIP FROM THE LAB'S ARCHIVE!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:9","kind":"speech","line":391,"note":"(the chip archive's, docs/game/meta/archive.md)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ONE CHOICE IS A CHIP FROM THE LAB'S ARCHIVE!","text_hash":"823c56451ade"},
-  {"boxes":[{"pages":[["NOW PICK ONE!"]],"speaker":"Mr.Prog","text":"NOW PICK ONE!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:10","kind":"speech","line":392,"note":"(the chip archive's, docs/game/meta/archive.md)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NOW PICK ONE!","text_hash":"f1634b011258"},
-  {"boxes":[{"pages":[["NOW,PICK YOUR GIFT!"]],"speaker":"Mr.Prog","text":"NOW,PICK YOUR GIFT!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:11","kind":"speech","line":393,"note":"(the chip archive's, docs/game/meta/archive.md)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NOW,PICK YOUR GIFT!","text_hash":"465541262061"},
+  {"boxes":[{"pages":[["MegaMan got:","\""]],"speaker":"Narration","text":"MegaMan got:\n\""}],"container":"gift_offer","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:gift_offer:0","kind":"speech","line":356,"note":"(the options kept Mr. Prog's)","speaker":"Narration","speakers":["Narration"],"text":"MegaMan got:\n\"","text_hash":"97a0f1f92cf3"},
+  {"boxes":[{"pages":[["HAPPY","HOLIDAYS,MEGAMAN!"]],"speaker":"Mr.Prog","text":"HAPPY HOLIDAYS,MEGAMAN!"},{"pages":[["DIVE AS DEEP AS YOU","CAN!"]],"speaker":"Mr.Prog","text":"DIVE AS DEEP AS YOU CAN!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:0","kind":"speech","line":378,"note":"(December's, docs/game/seasons/december.md)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"HAPPY HOLIDAYS,MEGAMAN!|DIVE AS DEEP AS YOU CAN!","text_hash":"83f54109a902"},
+  {"boxes":[{"pages":[["GOOD LUCK,MEGAMAN!"]],"speaker":"Mr.Prog","text":"GOOD LUCK,MEGAMAN!"},{"pages":[["DIVE AS DEEP AS YOU","CAN!"]],"speaker":"Mr.Prog","text":"DIVE AS DEEP AS YOU CAN!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:1","kind":"speech","line":378,"note":"(December's, docs/game/seasons/december.md)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"GOOD LUCK,MEGAMAN!|DIVE AS DEEP AS YOU CAN!","text_hash":"c7ff34e5afaf"},
+  {"boxes":[{"pages":[["YOU'RE BACK,MEGAMAN!"]],"speaker":"Mr.Prog","text":"YOU'RE BACK,MEGAMAN!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:2","kind":"speech","line":391,"note":"(the extras first, then the pick: given just before the options, a head start's two HPMemory read as the first option given twice)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"YOU'RE BACK,MEGAMAN!","text_hash":"169304262efa"},
+  {"boxes":[{"pages":[["YOU'RE BACK,MEGAMAN!"]],"speaker":"Mr.Prog","text":"YOU'RE BACK,MEGAMAN!"},{"pages":[["PICK YOUR GIFT!"]],"speaker":"Mr.Prog","text":"PICK YOUR GIFT!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:3","kind":"speech","line":391,"note":"(the extras first, then the pick: given just before the options, a head start's two HPMemory read as the first option given twice)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"YOU'RE BACK,MEGAMAN!|PICK YOUR GIFT!","text_hash":"cd009af6266d"},
+  {"boxes":[{"pages":[["HELLO,MEGAMAN!"]],"speaker":"Mr.Prog","text":"HELLO,MEGAMAN!"},{"pages":[["I'M DR.HIKARI'S DIVE","SUPPORT PROGRAM!"]],"speaker":"Mr.Prog","text":"I'M DR.HIKARI'S DIVE SUPPORT PROGRAM!"},{"pages":[["SO HERE'S A GIFT!"]],"speaker":"Mr.Prog","text":"SO HERE'S A GIFT!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:4","kind":"speech","line":393,"note":"(the extras first, then the pick: given just before the options, a head start's two HPMemory read as the first option given twice)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"HELLO,MEGAMAN!|I'M DR.HIKARI'S DIVE SUPPORT PROGRAM!|SO HERE'S A GIFT!","text_hash":"12a517743467"},
+  {"boxes":[{"pages":[["FIRST,A HEAD START!","TAKE THESE!"]],"speaker":"Mr.Prog","text":"FIRST,A HEAD START!\nTAKE THESE!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:5","kind":"speech","line":396,"note":"the head-start helper (docs/game/meta/)","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"FIRST,A HEAD START!\nTAKE THESE!","text_hash":"75c83bf73905"},
+  {"boxes":[{"pages":[["LAST DIVE ENDED","EARLY,HUH? HERE,","TAKE THIS,TOO!"]],"speaker":"Mr.Prog","text":"LAST DIVE ENDED\nEARLY,HUH? HERE,\nTAKE THIS,TOO!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:6","kind":"speech","line":402,"note":"the last dive ended early: a little more help","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"LAST DIVE ENDED\nEARLY,HUH? HERE,\nTAKE THIS,TOO!","text_hash":"56962d2759ad"},
+  {"boxes":[{"pages":[["NOW PICK ONE!"]],"speaker":"Mr.Prog","text":"NOW PICK ONE!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:7","kind":"speech","line":407,"note":"The pick itself identifies what the Archiver sent.","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NOW PICK ONE!","text_hash":"f1634b011258"},
+  {"boxes":[{"pages":[["NOW,PICK YOUR GIFT!"]],"speaker":"Mr.Prog","text":"NOW,PICK YOUR GIFT!"}],"container":"ta_gift","domain":"Layers: rewards","file":"src/layer/reward_words.c","flags":[],"id":"reward_words:ta_gift:8","kind":"speech","line":408,"note":"The pick itself identifies what the Archiver sent.","speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NOW,PICK YOUR GIFT!","text_hash":"465541262061"},
   {"boxes":[{"pages":[["Psst! Got these?","Use 'em in order!"]],"speaker":"Bystander","text":"Psst! Got these?\nUse 'em in order!"},{"pages":[["{name} {c},","{name} {c1},","{name} {c2}..."]],"speaker":"Bystander","text":"{name} {c},\n{name} {c1},\n{name} {c2}..."},{"pages":[["Then... {name}!","A Program Advance!!"]],"speaker":"Bystander","text":"Then... {name}!\nA Program Advance!!"}],"container":"pa_line","domain":"Bystanders","file":"src/layer/rumor_lines.c","flags":[],"id":"rumor_lines:pa_line:0","kind":"speech","line":121,"placeholders":[{"name":"name","spec":"%s"},{"name":"c","spec":"%c"},{"name":"name","spec":"%s"},{"name":"c1","spec":"%c"},{"name":"name","spec":"%s"},{"name":"c2","spec":"%c"},{"name":"name","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"Psst! Got these?\nUse 'em in order!|{name} {c},\n{name} {c1},\n{name} {c2}...|Then... {name}!\nA Program Advance!!","text_hash":"f3c19a817641"},
   {"boxes":[{"pages":[["Psst! Got these?","Use 'em in order!"]],"speaker":"Bystander","text":"Psst! Got these?\nUse 'em in order!"},{"pages":[["{name} {c},","{name} {c},","{name} {c}..."]],"speaker":"Bystander","text":"{name} {c},\n{name} {c},\n{name} {c}..."},{"pages":[["Then... {name}!","A Program Advance!!"]],"speaker":"Bystander","text":"Then... {name}!\nA Program Advance!!"}],"container":"pa_line","domain":"Bystanders","file":"src/layer/rumor_lines.c","flags":[],"id":"rumor_lines:pa_line:1","kind":"speech","line":124,"placeholders":[{"name":"name","spec":"%s"},{"name":"c","spec":"%c"},{"name":"name","spec":"%s"},{"name":"c","spec":"%c"},{"name":"name","spec":"%s"},{"name":"c","spec":"%c"},{"name":"name","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"Psst! Got these?\nUse 'em in order!|{name} {c},\n{name} {c},\n{name} {c}...|Then... {name}!\nA Program Advance!!","text_hash":"1f4f21786938"},
   {"boxes":[{"pages":[["Psst! Got these?","Use 'em in order!"]],"speaker":"Bystander","text":"Psst! Got these?\nUse 'em in order!"},{"pages":[["{name} {c},","{name} {c},"]],"speaker":"Bystander","text":"{name} {c},\n{name} {c},"},{"pages":[["{name} {c},","{name} {c}..."]],"speaker":"Bystander","text":"{name} {c},\n{name} {c}..."},{"pages":[["Then... {name}!","A Program Advance!!"]],"speaker":"Bystander","text":"Then... {name}!\nA Program Advance!!"}],"container":"pa_line","domain":"Bystanders","file":"src/layer/rumor_lines.c","flags":["long-speech"],"id":"rumor_lines:pa_line:2","kind":"speech","line":127,"placeholders":[{"name":"name","spec":"%s"},{"name":"c","spec":"%c"},{"name":"name","spec":"%s"},{"name":"c","spec":"%c"},{"name":"name","spec":"%s"},{"name":"c","spec":"%c"},{"name":"name","spec":"%s"},{"name":"c","spec":"%c"},{"name":"name","spec":"%s"}],"speaker":"Bystander","speakers":["Bystander"],"text":"Psst! Got these?\nUse 'em in order!|{name} {c},\n{name} {c},|{name} {c},\n{name} {c}...|Then... {name}!\nA Program Advance!!","text_hash":"185ab3d8adb8"},

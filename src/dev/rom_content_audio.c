@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "bn4_music.h"
+#include "bn4_tournament.h"
 #include "bn5_ds.h"
 #include "bytes.h"
 #include "emu.h"
@@ -49,16 +50,16 @@ static bool audible(int slot, int id) {
 	return mix(NULL);
 }
 
-static bool copied(int id, int slot) {
+static bool copied(int game, int id, int slot) {
 	int game_id = -1;
-	if (xsong_install_at(XROM_BN5_DS_US, id, slot) != slot ||
-	    xsong_copy_of(slot, &game_id) != id || game_id != XROM_BN5_DS_US) return false;
+	if (xsong_install_at(game - 1, id, slot) != slot ||
+	    xsong_copy_of(slot, &game_id) != id || game_id != game - 1) return false;
 	uint32_t row = song_entry_bus(slot), at = emu_read32(row);
 	unsigned player = emu_read8(row + BN6_SONG_PLAYER);
-	if (at < FREE_SONGS || at >= FREE_SONGS_END || player >= MP2K_MUSIC) return false;
+	if (at < FREE_SONGS || at >= FREE_SONGS_END || (game == SLOT_BN4 ? player != MP2K_MUSIC : player >= MP2K_MUSIC)) return false;
 	uint32_t source[FRAMES], installed[FRAMES];
 	if (!mp2k_init()) return false;
-	mp2k_song_start_in(SLOT_BN5, id);
+	mp2k_song_start_in(game, id);
 	if (!mix(source) || !mp2k_init()) return false;
 	mp2k_game_rom(emu_rom_byte);
 	mp2k_read(MP2K_ROM_GAME);
@@ -84,7 +85,7 @@ static bool ds_effects(FILE *out) {
 		if (slot < 0) continue;
 		++assigned;
 		if (xsong_copy_of(slot, NULL) == id) ++active;
-		if (copied(id, slot)) ++matches;
+		if (copied(SLOT_BN5, id, slot)) ++matches;
 		else fprintf(out, "BN5 effect %d differs at slot %d\n", id, slot);
 	}
 	fprintf(out, "BN5 effects %d/%d audible, %d/%d assigned mixes match (%d installed in play)\n", heard, count, matches, assigned, active);
@@ -102,6 +103,14 @@ bool rom_content_audio(FILE *out, int slot, const char *name) {
 	}
 	fprintf(out, "%s Jukebox %d/%d audible\n", name, played, tracks);
 	if (slot == SLOT_BN5) return ds_effects(out) && tracks > 0 && played == tracks;
+	if (slot == SLOT_BN4) {
+		int theme = xsong_sound_slot(XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET);
+		if (theme < 0 || xsong_copy_of(theme, NULL) != BN4_SONG_BRACKET || !copied(slot, BN4_SONG_BRACKET, theme)) {
+			fprintf(out, "BN4 tournament music missing or different at slot %d\n", theme);
+			return false;
+		}
+		fprintf(out, "BN4 tournament music matches at slot %d\n", theme);
+	}
 	bool own = slot == SLOT_BN6;
 	const uint8_t *rom = own ? R.data : XR[slot - 1].data;
 	uint32_t table = own ? R.layout->song_table : XR[slot - 1].layout->song_table;

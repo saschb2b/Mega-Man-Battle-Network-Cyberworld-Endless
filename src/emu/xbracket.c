@@ -22,7 +22,6 @@
 
 #define XBR_CLAIMS "BN4's bracket screen"
 #define BUS 0x08000000u
-#define SONG_FALLBACK 0x15      /* (BN6's own song where BN4's cannot be copied: the shop's) */
 
 static bool installed;
 
@@ -154,7 +153,11 @@ static void song_stage(void) {
 		xv_fail("its song's immediate at %08x", (unsigned)BN4_BRACKET_SONG_SITE);
 		return;
 	}
-	int slot = xsong_install(XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET, SONG_FALLBACK);
+	int slot = xsong_sound_slot(XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET);
+	if (slot < 0 || slot > 0xFF || xsong_install_at(XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET, slot) != slot) {
+		xv_fail("no song slot for the tournament");
+		return;
+	}
 	uint8_t *p = xv_put(at, 2, false);
 	if (p) put16(p, (uint16_t)(0x2000u | (slot & 0xFF)));
 }

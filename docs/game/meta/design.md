@@ -3,7 +3,7 @@ type: Design
 title: "The meta layer's design"
 description: "The meta layer's design: what you bring against what you find, the loop stack, variety not power, and its pieces: starting folders, Cross starts, the threat staircase, helpers, the Library, gates, routes, run length."
 tags: [game, meta]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T20:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
 ---
 
 # The meta layer's design
@@ -179,9 +179,8 @@ false beside the RECORDS screen). The Library feeds:
   budget (the skill's loadout-as-budget);
 - the programs pool of [The NaviCust](../navicust.md), 7, on the same rule;
 - beside it [the chip archive](archive.md) (issue #918): a spare sent to
-  Dad's lab in each of a chip's codes archives its kind, and archived
-  kinds make the first gift of a dive, one of its three choices, never a
-  head start beside them.
+  Dad's lab in each of a chip's codes archives its kind, and the lab
+  can send a fitting attack and extras as one of the three opening gifts.
 
 Beside it the BtlrCard, BN6's own card of virus data (the owner's
 decision of 25 October 2026; [The Virus Battler](../../world/level-design/virus-battler.md)):

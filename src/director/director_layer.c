@@ -535,6 +535,7 @@ bool new_layer(bool leaving) {
 void forget_heard(void) { D.heard_act = D.dealer_act = 0; D.mail_quiet = false; D.mail_due = 0; }
 
 bool director_start_run(void) {
+	D.gift_rerolled = false;
 	D.echo = (EchoNote){ 0 };
 	director_start_seen();
 	drop_events();
@@ -578,6 +579,7 @@ bool director_start_run(void) {
 }
 
 bool director_start_layer(void) {
+	D.gift_rerolled = false;
 	if (run.depth == 1) D.echo = (EchoNote){ 0 };
 	director_start_seen();
 	drop_events();

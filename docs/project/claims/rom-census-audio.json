@@ -1,9 +1,0 @@
-{
-  "branch": "rom-census-audio",
-  "what": "Census of song and effect tables and player routing",
-  "takes": {},
-  "units": [
-    "ROM inventory of song and effect tables and player routing"
-  ],
-  "run": false
-}

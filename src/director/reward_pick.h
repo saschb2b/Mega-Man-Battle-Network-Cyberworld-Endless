@@ -43,6 +43,7 @@ typedef struct {
 	/* a chip's pack (the gift's from the chip archive): the chips that come
 	 * with it, their ids and codes */
 	uint8_t more;
+	bool archived;      /* the Archiver supplied the lead chip */
 	uint16_t more_id[PICK_MORE];
 	uint8_t more_code[PICK_MORE];
 } PickChoice;
@@ -62,6 +63,8 @@ bool vault_locked(int kind);
  * screen's course, picture and keys go through director.h
  * (director_pick_*), which the game's scene calls */
 void reward_pick_offer(int kind, const PickOffer *o);
+/* The second set of grants made alongside PICK_GIFT. Empty in the week. */
+void reward_pick_reroll(const PickOffer *o);
 /* Open a dynamic pick immediately without touching the layer's archive
  * (used by SciLab's Link Relay so live folder-aware offers never alter
  * layer generation); `on_pick` receives the chosen index, or -1 on B. */

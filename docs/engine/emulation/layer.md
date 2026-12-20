@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "A layer"
 description: "How a layer is built into the game (`net_gen.c`, `netmap.c`, `layer_objs.c`, `mapslot.c`), its exit pad's warp, what `director.c` watches, checkpoints and CONTINUE, the engine's event flags and `talk.c`'s conversations."
 tags: [engine, emulation]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
 ---
 
 # A layer
@@ -81,6 +81,11 @@ lessons) begin once he is free, so each has its set: Chaud's verdict, begun
 in the fade back from ProtoMan's race, had none, and a quit in it went back
 to the layer's start (session 78, kai13: a purchase, two Mystery Data, the
 race won and a Chip Order's chip lost under "From where you left off").
+Confirming a [gift reroll](../../game/reward-pick.md#dive-gift) commits
+the held set from before Mr.Prog's talk and marks the reroll spent in
+`run.act`. CONTINUE rebuilds both offers and opens the second. It never
+needs to restore a live gift script.
+
 The set is what a quit a frame sooner would have saved, so it opens
 nothing to roll again; the profile's records a talk writes (the Library,
 the programs found, lines heard) are the same when it is heard again, and

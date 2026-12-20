@@ -1,9 +1,9 @@
 ---
 type: Design
 title: "The reward pick's screen"
-description: "The run's picks of one reward among several (a guardian's NaviCust draft, a vault's, a Server's and a Glitch copy's three chips, an official gate's, Mr.Prog's first gift) on a screen of ours in BN6's PET look: each choice on the Library's card with its picture and details, the skip a row of its own, and how a pick's script opens it (`src/director/reward_pick.c`)."
+description: "How the PET shows a reward, opens the first dive gift, offers one reroll and gives the selected item through the layer's script."
 tags: [game, ui, navicust, rewards]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T18:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
 ---
 
 # The reward pick's screen
@@ -25,13 +25,13 @@ what is built.
 | An official gate ([the rival](rival.md)) | three chips | leaves, the gate keeps | CHIP ORDER (level 1), MEGACHIP VAULT (level 2) |
 | A won Server's pick | three chips | leaves | SERVER DATA |
 | A Glitch layer's copy ([the Glitch layer](glitch-layer.md)) | three chips | leaves | GLITCH DATA |
-| Mr.Prog's gift on the first layer | HPMemory x2, a chip (from ten archived kinds the chip archive's, a pack of two or three from twenty-five and fifty: its row "+1" or "+2", its box naming them all; [The chip archive](meta/archive.md)), a program | nothing: it waits for a pick | GIFT |
+| Mr.Prog's gift on the first layer | HPMemory, a fitting attack with [archive extras](meta/archive.md) or a NaviCust program | cancels a reroll review, otherwise waits for a pick | DIVE GIFT |
 
 BN6 hands its rewards out one at a time (RESULT's chip, a Mystery Data's
 find, a shop's buy) and has no screen for a pick of one among several;
 none of the PET's screens measured for [the PET's rules](../engine/ui.md)
 is one (assumed from that list, no screen of the kind found). So this one
-is ours to draw, and it composes BN6's own pieces rather than new art.
+uses the PET's own pieces and draws a module for each HPMemory.
 
 ## The design
 
@@ -77,7 +77,34 @@ all three in place without another conversation. The native receipt
 gives one chip and sets the taken flag. A tap selects a row and a tap
 on the selected row works like A.
 
-## What a choice shows
+## Dive gift
+
+Up and Down preview the choices. The lead chip uses the Library's art,
+code, element and power on a short card. One line below the description
+lists the extras by name and code. A takes the entire pack.
+HPMemory shows a module per item, the actual gain and MegaMan's max HP
+before and after. The program shows its shape, colour and part type.
+
+One optional **Reroll all** replaces the three gifts on a personal dive.
+The first offer has two HPMemory (+40). The second has one (+20) or
+three (+60) with equal probability, a new attack and a different program.
+The existing HP cap applies. Bonuses for Head Start and an early loss
+are given before the choice and stay put. The weekly net has no reroll.
+
+The mapped R shortcut opens a review in the same space as MegaMan's
+description. Dive Support shows the HP odds. The player sees all three
+current rows and can take time to weigh the risk. Left or Right changes
+the answer. No is selected first. No, B or R returns to the same offer.
+Yes spends the reroll, retains the cursor's row and lets A rest again
+before a gift can be taken. CONTINUE remembers the decision.
+
+The owner asked to keep knowledge of the draw out of MegaMan's voice.
+[Slay the Spire's Scrap Ooze](https://www.slaythespire.gg/events/Scrap_Ooze)
+puts the chance of success with the choice. [Supergiant's Hades notes](https://www.supergiantgames.com/blog/hades-the-nighty-night-update-patch-notes/)
+describe guaranteeing a fresh selection on a reroll. The PET borrows
+both ideas and uses the Request BBS's existing confirmation pattern.
+
+## What the other picks show
 
 Laid out as BN6's Library, whose card a hardcore player reads at a
 glance: the card at the left, the list in the window at the right, the
@@ -93,7 +120,6 @@ the name in the list, nothing else beside it.
 | --- | --- | --- | --- |
 | A chip | its icon, its name, its code in yellow in a column of its own, E-Mail's NEW where the Library lacks it | the Library's card: BN6's picture, its code at the head's foot as the folder editor's card sets it, element, power; under the head the shops' ITEMS box, each of its codes and the Folder's and Pack's copies in it | BN6's description, as the shops show it on R |
 | A program | its colour's square, its name | its shape in its colour where a chip's picture stands; the ITEMS box, each colour it comes in and its copies on the board | what it does in MegaMan's words of the NaviCust; its part (program, plus) on the box's tag as KeyItem's box carries its tag |
-| HPMemory | HPMemory | the max HP it adds | MegaMan's max HP now and with it |
 | The draft's skip | BugFrags | their count | the data breaks into them |
 
 The code in the row and on the card is set in heavy capitals: the list's
@@ -106,7 +132,7 @@ Everything is read from the player's ROM as it is drawn (the chip's
 picture, icon and description, the program's name and shape); nothing of
 it is kept in the repository.
 
-## The information box
+## The information box on the other picks
 
 The window is fitted to its rows: a row with a chip's icon is the
 Library's 16 pixels tall, the rest the chat font's 13 (as the Liberation

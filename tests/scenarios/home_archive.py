@@ -82,6 +82,19 @@ ALL = OPEN + [
 ]
 
 
+# All * makes each of these ten support chips complete in one batch.
+SUPPORT = '; '.join(f'chip {i} * 1' for i in (162, 166, 170, 171, 174, 175, 177, 183, 184, 190))
+MANY['gift-fallback'] = dict(
+    GUARDS="An archive of ten support kinds cannot displace the ordinary attack on the next dive.",
+    START=HOME + ' --setup short,0,0,8',
+    STEPS=ARRIVED + [('do', SUPPORT + '; wait 150')] + ALL + [('do', 'press A; wait 11')] + READ + [
+        ('do', 'wait 180'), ('expect', 'archive~kinds 10 pack 1'),
+        ('restart', '--scene emu --seed 3 --setup short,0,0,8 --dev quiet'),
+    ] + GIFT + [
+        ('expect', 'giftlead=support direct'), ('expect', 'giftpower>=60'), ('expect', 'giftfits=1'),
+    ])
+
+
 MANY['browse'] = dict(
     GUARDS="Partial progress and complete kinds are visible even when the Pack has no spare left.",
     START=HOME + ' --dev archive=9',

@@ -16,6 +16,7 @@
 #include "netmap.h"
 #include "rom.h"
 #include "rom_content_audio.h"
+#include "rom_routes.h"
 #include "xbackdrop.h"
 #include "xchips_code.h"
 #include "xinstall.h"
@@ -149,6 +150,7 @@ int rom_content_run(const char *path) {
 	}
 	ok &= four_catalogue(out);
 	ok &= areas(out);
+	if (ok) ok = rom_routes(out);
 	if (ferror(out)) ok = false;
 	if (out != stdout && fclose(out)) ok = false;
 	return ok ? 0 : 1;

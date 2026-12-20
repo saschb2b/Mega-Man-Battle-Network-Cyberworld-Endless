@@ -3,7 +3,7 @@ type: Design
 title: "The structure"
 description: "The progression structure: depth decides difficulty, the short and endless nets, per-act HP and damage targets, how battles, BN5's records, areas and guardians are chosen, the battle floor, growth, risk the player chooses, the Cybeast, later cycles."
 tags: [game, progression]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:12:04Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
 ---
 
 # The structure
@@ -299,7 +299,9 @@ MegaMan reaches about 100 HP more per act:
   playtester called the best moment of the game.
 
 A start gift adds a choice before the first battle: on layer 1 a Mr. Prog
-offers one of three (two HPMemory, a ★3 chip, a NaviCust program). If the
+offers [one of three gifts](../reward-pick.md#dive-gift). The opening
+offer has two HPMemory, a fitting attack or a NaviCust program. A single
+reroll replaces all three on a personal dive. If the
 last run ended before the first guardian, he gives an HPMemory first
 (`Profile.last_depth`, which took the place of an unused field).
 

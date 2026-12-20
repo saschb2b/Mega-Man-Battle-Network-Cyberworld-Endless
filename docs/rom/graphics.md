@@ -3,7 +3,7 @@ type: ROM Map
 title: "Sprites, fonts and pictures"
 description: "ROM addresses of BN6's pictures: the sprite pointer lists, fonts, title screen and marks, map and Navi sprites, net and battle backdrops, mugshots, the map-name label and the ROMs screen's faces, each with how it was verified."
 tags: [rom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:27:22Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"
@@ -20,6 +20,7 @@ sources:
 
 | Data | Offset | How it was found / verified |
 | --- | --- | --- |
+| Real-world map animations (`tools/census_world.py`, `real_world_lists`) | The table of group routines ends at `map_enters`, one word per real-world group. Gregar USA `0x030920` (7), Red Sun USA `0x02661C` (6). | Derived from the paired literals in each animation dispatch. At Gregar `0x030A54` and Red Sun `0x02673C` the real-world pointer occurs immediately before the Net pointer (`map_anims`). The census requires that pair exactly once. Every real-world loader matches `group_anims` in `src/gfx/xbackdrop.c` and branches at +8 to the same script loader as its first Net group (Gregar `0x08002354`, Red Sun `0x08002500`). Follow the PC-relative load at +4 to the list pointers by map number. The lists end at `0xFFFFFFFF`. Gregar has 38 lists (7 empty), 39 distinct scripts. Red Sun has 34 lists (24 empty), 28 scripts. Recheck with the ROM census. Changing the first routine, its branch or the dispatch literal separately in a private copy fails the check in both games. This counts references, without testing their appearance in play. |
 | Sprite pointer lists | `0x031CC4` | Ten pointers, the first pointing just past the list (`SpritePointersList`). Every category renders correctly. |
 | Font | `0x6B5A2C` (`BN6_CHIP_FONT`) | 8x16 glyphs indexed by character code (the battle font). The run summary uses it. |
 | The call chip's heart (`xrec_heart_icon`) | `BN6_CHIP_ICON_PTR`, four tiles in the [icon palette](chips-code.md) | Scan the first 269 chips of Gregar USA. Each 16 by 16 icon has the same outside rim. The call keeps both borders from the player's Cannon icon and sets a heart inside it. Check the hand and the Pack beside an ordinary chip. |
