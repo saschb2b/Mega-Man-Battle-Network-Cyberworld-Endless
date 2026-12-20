@@ -1,0 +1,8 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-20",
+  "name": "Both teams' Giga cards in the folder editor",
+  "result": "All 42 art fields in A5TE records 301–314 match their native icons, pictures and palettes. The GBA reference had shared art. Six icons, five pictures and six palettes needed new spans. The 482 battle ranges still match.",
+  "meaning": "Follow each team's own DS card fields. The folder editor shows separate images for BigHook and OmegaRkt and HolyDrem's shot in place of a fist.",
+  "link": "../rom/bn5-ds.md"
+}
