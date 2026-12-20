@@ -44,4 +44,5 @@ controller's Select+Start quit either.
 - [Fast forward](fast-forward.md)
 - [The engine's own sound](engine-sound.md)
 - [Hooks](hooks.md)
+- [Saving a battle clip](battle-clips.md)
 - [Testing](testing.md)

@@ -47,6 +47,7 @@ its course, a tuple each:
   ('link', MODE)                  the link to it broken a way of
                                   scenarios_online.LINKS's (refused, closed
                                   as made, the upgrade cut, a message cut)
+  ('clip', KIND)                  no clip (none), or one decodable win or loss video with sound
   ('damage', FILE)                the saves' FILE cut to half its bytes
   ('untouched', FILE)             ... and still those bytes: no game wrote it
 
@@ -88,6 +89,7 @@ import json
 import os
 import shutil
 import signal
+import subprocess
 import sys
 import threading
 import time
@@ -106,7 +108,7 @@ UNTIL = 6000     # an until's most frames, where the step names none
 REPEAT = 12      # a repeat's most times
 KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'keep': (1, 1), 'same': (1, 1), 'moved': (2, 2),
          'restart': (1, 1), 'server': (1, 1), 'link': (1, 1), 'sleep': (1, 1),
-         'damage': (1, 1), 'untouched': (1, 1)}
+         'damage': (1, 1), 'untouched': (1, 1), 'clip': (1, 1)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
 ROMS = {'bn5': '251ac54ed93e680a64b2fc51f2b806d6b768acfc', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
 BN4_BLUE = '5e017c803ddc768efb8010314b46bc17e9757f71'
@@ -180,6 +182,8 @@ def problems(name, s):
                 cw.condition(step[2])
         except SystemExit as e:
             out.append(f'{name}: step {i} {step!r}: {e.code}')
+        if kind == 'clip' and step[1] not in ('none', 'win', 'loss'):
+            out.append(f'{name}: step {i}: clip expects none, win or loss')
         if kind == 'until' and len(step) == 3 and not isinstance(step[2], int):
             out.append(f'{name}: step {i} {step!r}: its last is a number')
         if kind == 'repeat' and (len(step) > 3 and not isinstance(step[3], int) or len(step) > 4 and not isinstance(step[4], (int, float))):
@@ -516,9 +520,47 @@ def step_run(h, step, state, kept, roms=None):
     elif kind == 'restart':
         quit_game(h)
         return start(h, step[1], False, roms)
+    elif kind == 'clip':
+        check_clip(h, step[1], state)
     elif kind in ('damage', 'untouched'):
         damage(h, step, state, kept)
     return state, 0
+
+
+def check_clip(h, kind, state):
+    """Check the actual export, including cancellation and the final frame."""
+    folder = os.path.join(h, 'data', 'replays')
+    files = os.listdir(folder) if os.path.isdir(folder) else []
+    if kind == 'none' and not files:
+        return
+    if kind == 'none' or len(files) != 1 or not files[0].startswith(kind + '-') or not files[0].endswith('.mov'):
+        raise Failed(f'expected clip {kind}, found {files}', state)
+    frames = int(words(state, ['clipframes'])['clipframes'].split()[1])
+    path = os.path.join(folder, files[0])
+    try:
+        probe = subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', path])
+        video, audio = json.loads(probe)['streams']
+        first = subprocess.check_output(['ffmpeg', '-v', 'error', '-threads', '1', '-i', path,
+                                         '-frames:v', '1', '-pix_fmt', 'gray', '-f', 'rawvideo', 'pipe:1'])
+        if len(first) != 240 * 160 or max(first) - min(first) < 16:
+            raise Failed('battle clip begins with a blank picture', state)
+        # Decode both tracks, keeping just the stereo samples to test audibility.
+        pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-threads', '1', '-i', path,
+                                       '-map', '0:v', '-f', 'null', os.devnull, '-y',
+                                       '-map', '0:a', '-f', 's16le', 'pipe:1'])
+        if (video['codec_name'], video['width'], video['height'], int(video['nb_frames'])) != (
+                'h264', 240, 160, (frames + 1) // 2):
+            raise Failed(f'wrong picture or frame count for {frames} GBA frames', state)
+        if (audio['codec_name'], audio['sample_rate'], audio['channels']) != ('pcm_s16le', '32000', 2):
+            raise Failed('expected 32 kHz stereo game audio', state)
+        seconds = len(pcm) / (32000 * 4)
+        if abs(seconds - frames / 59.73) > 0.04 or abs(seconds - float(video['duration'])) > 0.001:
+            raise Failed(f'out of sync: {frames} GBA frames, {video["duration"]} s video, {seconds} s audio', state)
+        for channel in (1, 3):
+            if not any(1 < b < 254 for b in pcm[channel::4]):
+                raise Failed('silent channel in battle clip', state)
+    except (OSError, subprocess.CalledProcessError, KeyError, ValueError) as e:
+        raise Failed(f'cannot decode battle video with ffprobe and ffmpeg: {e}', state) from e
 
 
 def damage(h, step, state, kept):

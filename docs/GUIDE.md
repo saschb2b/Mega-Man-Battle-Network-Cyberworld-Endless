@@ -1467,6 +1467,24 @@ ROM folder or a folder you choose, and **SAVES** on the title exports one
 file on every system ([Moving saves between devices](#moving-saves-between-devices)).
 Import and Undo swap the whole set of runs, the dive and the profile together.
 
+### Saving a battle clip
+
+On a run battle's **RESULT**, press **SELECT** for **Save video**. If the
+battle ended your run, wait for **RESULT** after GAME OVER. You can still
+switch back from **RECORDS** before leaving the summary.
+
+The game renders the video with battle music and sound effects only when
+you ask. **B** cancels the export. You can try again while the result is
+open. Leave the result and the game forgets the unsaved battle.
+
+To share a video, copy the `.mov` from **replays/** in your data folder.
+The filename starts with `win-` or `loss-` and includes the date and time.
+Nothing uploads automatically.
+
+Available on PortMaster handhelds and other native mGBA builds except
+New 3DS. The browser, PSP, Battle Lab, Virus Battler and online Arena
+don't offer this action.
+
 ### Moving saves between devices
 
 Press L on the title (Q on a keyboard) to open **SAVES**: three pages,

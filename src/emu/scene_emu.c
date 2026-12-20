@@ -114,6 +114,7 @@ static void enter(void) {
 }
 
 static void leave(void) {
+	if (!title_summary) battle_clip_close();
 	music_fast_drop();
 	music_carry_drop();
 	pet_leave();
@@ -304,6 +305,7 @@ static void update(void) {
 	emu_drawing = false;
 	director_fork_tick();
 	if (soft_reset()) return;
+	if (battle_clip_update(false)) return;
 	/* (a NetBattle from the Net Square: the game's core holds still under it) */
 	if (online_visit_held()) { music_fast_held(); online_visit_held_frame(keys_from_buttons()); return; }
 	/* (the link to the Square dropped: the game's core holds still under the wait) */
@@ -398,6 +400,7 @@ static void overlays_draw(void) {
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
 	TIMED("den", director_draw_den());
+	battle_clip_draw(P.core_x, P.core_y, false);
 }
 
 static void draw(void) {

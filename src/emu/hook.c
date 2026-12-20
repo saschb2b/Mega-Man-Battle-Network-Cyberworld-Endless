@@ -12,6 +12,8 @@
 /* (on mGBA; a build on gpSP has hook_gpsp.c instead: CW_GPSP) */
 #ifndef CW_GPSP
 
+#include "battle_tape.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -63,9 +65,18 @@ static struct mCore *here(void) { return (running ? running : first)->core; }
 uint8_t hook_read8(uint32_t a) { return (uint8_t)here()->rawRead8(here(), a, -1); }
 uint16_t hook_read16(uint32_t a) { return (uint16_t)here()->rawRead16(here(), a, -1); }
 uint32_t hook_read32(uint32_t a) { return here()->rawRead32(here(), a, -1); }
-void hook_write8(uint32_t a, uint8_t v) { here()->rawWrite8(here(), a, -1, v); }
-void hook_write16(uint32_t a, uint16_t v) { here()->rawWrite16(here(), a, -1, v); }
-void hook_write32(uint32_t a, uint32_t v) { here()->rawWrite32(here(), a, -1, v); }
+void hook_write8(uint32_t a, uint8_t v) {
+	if (!running || running == first) tape_write(a, v, 1);
+	here()->rawWrite8(here(), a, -1, v);
+}
+void hook_write16(uint32_t a, uint16_t v) {
+	if (!running || running == first) tape_write(a, v, 2);
+	here()->rawWrite16(here(), a, -1, v);
+}
+void hook_write32(uint32_t a, uint32_t v) {
+	if (!running || running == first) tape_write(a, v, 4);
+	here()->rawWrite32(here(), a, -1, v);
+}
 
 _Static_assert(HOOK_MAX < 65536, "a bucket holds a slot + 1 in 16 bits");
 
@@ -160,7 +171,10 @@ void hook_kept_load(int slot, const void *in) {
 
 /* (as the BIOS's Halt: the CPU idle, its cycles skipped, until an enabled
  * interrupt is raised) */
-void hook_halt(void) { GBAHalt((struct GBA *)here()->board); }
+void hook_halt(void) {
+	if (tape_live && running == first) tape_halt();
+	GBAHalt((struct GBA *)here()->board);
+}
 
 static void hit(HookCore *c, struct ARMCore *cpu, bool arm) {
 	/* (the PC runs two instructions ahead of the one executing) */
@@ -168,21 +182,23 @@ static void hit(HookCore *c, struct ARMCore *cpu, bool arm) {
 	Hook *h = find(c, at);
 	if (!h || h->arm != arm) { ++hook_strays; return; }
 	++hook_hits;
+	HookRegs r = { .sp = (uint32_t)cpu->gprs[ARM_SP], .lr = (uint32_t)cpu->gprs[ARM_LR], .pc = at };
+	for (int i = 0; i < 13; ++i) r.r[i] = (uint32_t)cpu->gprs[i];
 	HookAct act = HOOK_CONTINUE;
 	if (h->live) {
-		HookRegs r = { .sp = (uint32_t)cpu->gprs[ARM_SP], .lr = (uint32_t)cpu->gprs[ARM_LR], .pc = at };
-		for (int i = 0; i < 13; ++i) r.r[i] = (uint32_t)cpu->gprs[i];
 		HookCore *was = running;
 		running = c;
 		if (h->fn) act = h->fn(&r, h->user);
 		else enqueue(c, h->addr, h->kind, &r);
 		running = was;
-		for (int i = 0; i < 13; ++i) cpu->gprs[i] = (int32_t)r.r[i];
-		cpu->gprs[ARM_LR] = (int32_t)r.lr;
 	}
-	if (act == HOOK_RETURN) ARMRunFake(cpu, arm ? ARM_BX_LR : THUMB_BX_LR);
-	else if (act == HOOK_JUMP) ARMRunFake(cpu, arm ? ARM_BX_R12 : THUMB_BX_R12);
-	else ARMRunFake(cpu, h->original);
+	uint32_t op = h->original;
+	if (act == HOOK_RETURN) op = arm ? ARM_BX_LR : THUMB_BX_LR;
+	else if (act == HOOK_JUMP) op = arm ? ARM_BX_R12 : THUMB_BX_R12;
+	if (tape_live && c == first) tape_answer(cpu, at, op, r.r, r.lr);
+	for (int i = 0; i < 13; ++i) cpu->gprs[i] = (int32_t)r.r[i];
+	cpu->gprs[ARM_LR] = (int32_t)r.lr;
+	ARMRunFake(cpu, op);
 }
 
 static void on_bkpt16(struct ARMCore *cpu, int imm) {
@@ -226,6 +242,7 @@ HookCore *hook_core(struct mCore *core) {
 }
 
 static void put_original(HookCore *c, const Hook *h) {
+	if (c == first) tape_write(h->addr, h->original, h->arm ? 4 : 2);
 	if (h->arm) c->core->rawWrite32(c->core, h->addr, -1, h->original);
 	else c->core->rawWrite16(c->core, h->addr, -1, (uint16_t)h->original);
 }
@@ -267,6 +284,7 @@ static uint32_t original_of(const HookCore *c, const Hook *h, uint32_t now) {
 
 static void put_bkpt(HookCore *c, Hook *h) {
 	struct mCore *core = c->core;
+	if (c == first) tape_write(h->addr, h->arm ? ARM_BKPT : THUMB_BKPT, h->arm ? 4 : 2);
 	if (h->arm) {
 		h->original = original_of(c, h, core->rawRead32(core, h->addr, -1));
 		core->rawWrite32(core, h->addr, -1, ARM_BKPT);
