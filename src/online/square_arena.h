@@ -47,7 +47,7 @@ void square_arena_reset(void);
 void square_arena_end(void);
 /* Battle chosen for `peer`, my latency in ms; on the player our open
  * challenge asks, Call off; on another, MegaMan says we already asked */
-void square_arena_challenge(const OnlinePeer *peer, uint32_t latency_ms);
+void square_arena_challenge(const OnlinePeer *peer, uint32_t latency_ms, bool archive);
 /* The challenge this game has open, as the Square shows it (square_ask.h,
  * protocol v13): the one asked, his name, the ms since his question came
  * up on his screen (0 not yet); false none (or a rematch's, on the card) */

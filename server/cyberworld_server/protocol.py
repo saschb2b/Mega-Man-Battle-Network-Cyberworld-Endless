@@ -377,14 +377,15 @@ def read_arena(data):
     if len(data) != ARENA.size or data[0] != SPEC["arena"]:
         raise ProtocolError("Malformed ARENA")
     _, action, ref, latency, form, window = ARENA.unpack(data)
-    if (not 1 <= action <= SPEC["arena_seen"] or not ref or latency > 5000 or form > SPEC["team_side_by_side"]
+    if (not 1 <= action <= SPEC["arena_seen"] or not ref or latency > 5000
+            or (form > SPEC["team_side_by_side"] and not (action == 1 and form == SPEC["arena_archive"]))
             or window > SPEC["arena_window_most"]):
         raise ProtocolError("Invalid arena action")
     return action, ref, latency, form, window
 
 
 def arena_state(stage, match_id, other, identity, side=0, delay=0, form=0, seats=(0, 0, 0, 0), own=None, other_own=None):
-    """ARENA_STATE: `side` START's (a 2v2's: the recipient's seat, 0..3), `form` a team challenge's format (v15),
+    """ARENA_STATE: `side` START's (a 2v2's: the recipient's seat, 0..3), `form` the challenge format,
     `seats` a 2v2 START's four sessions in seat order; `own` and `other_own` START's own delays, the recipient's keys'
     and the other GBA's player's (v31, issue #180: each at most `delay`, which they are where not given)"""
     own = delay if own is None else min(own, delay)

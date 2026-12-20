@@ -4,6 +4,12 @@
 
 const char *arena_battle_option(void) { return "Battle"; }
 
+const char *arena_archive_words(const char *name) {
+	static char s[160];
+	snprintf(s, sizeof s, "%s wants an\nArchive Battle!|Arena Folders only.\n1000 HP each and\na Lv3 Buster!", name);
+	return s;
+}
+
 const char *arena_sent_words(const char *name) {
 	static char s[128];
 	snprintf(s, sizeof s, "OK! Let's see\nif %s\ntakes us on!", name);
@@ -32,7 +38,7 @@ const char *arena_no_stamp_words(void) { return "Hmm... The Arena\nwon't let tha
 
 static const char *arena_challenged_words(const char *name) {
 	static char s[160];
-	snprintf(s, sizeof s, "%s's\nMegaMan wants a\nPractice NetBattle!", name);
+	snprintf(s, sizeof s, "%s's\nMegaMan wants a\nRun Battle!", name);
 	return s;
 }
 

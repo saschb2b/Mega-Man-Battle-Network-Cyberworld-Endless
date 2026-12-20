@@ -90,7 +90,7 @@ MANY = {
         START=HOME, STEPS=ARRIVED + [
             ('do', 'wait 60; hold UP+RIGHT 144; hold DOWN+RIGHT 126; wait 12'),
             ('expect', 'bay=Chip Archive'),
-            ('do', 'press A; wait 32'), ('expect', 'chat=open'),
+            ('do', 'press A; wait 32'), ('expect', 'screen=archive'),
         ]),
     'den-lookout': dict(
         GUARDS="Before the BtlrCard the last lower turn is an ordinary lookout, even over the future ring.",

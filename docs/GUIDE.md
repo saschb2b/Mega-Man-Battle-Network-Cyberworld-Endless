@@ -1269,12 +1269,19 @@ everything, and its summary names what was off.
 **What does the Chip Archive take?** When you return to Lan's HP after
 a Guardian, Mr.Prog files one spare per missing code. He checks all three
 folders first. He also leaves enough food in your Pack for your active
-partner's next form if you have it, keeping preferred chips first. Look
-for **NEW** over his head to hear what he filed.
+partner's next form if you have it, keeping preferred chips first. **Filed +3** above
+him means three new codes, even if none finished a chip.
 
-Saving chips to trade? Set **Auto** to **OFF** at the archive. **Send all**
-shows the number he'll take and keeps the same food aside. **Pick a chip**
-lets you send one yourself, even a reserved chip if you confirm.
+Check the terminal or talk to Mr.Prog. Use **L/R** to switch pages.
+
+- **Ready** lists each spare you can send. Choose one or use **Send all**.
+  Both ask first. Only a single pick lets you spend a chip marked **Food**.
+- **Missing** shows the codes you've filed and the ones you still need.
+  Filing Cannon A puts A under **Filed** and leaves B, C and \* under **Need**.
+- **Done** lists the chips you've finished. The gift meter counts these.
+
+**Auto** starts on. Turn it off at the top if you're saving spares for
+trades. You can still send chips by hand.
 
 Send every code of a chip (Cannon A, B, C and \*) to archive that kind for
 good. At ten kinds, the chip among the first layer's three gifts comes
@@ -1769,8 +1776,20 @@ and answering take the Trade stamp, on both sides.
 
 #### NetBattles
 
-**Battle** on a player's card, there when you both hold the Arena
-stamp, asks him for a Practice NetBattle. You fight with your MegaMen as
+When both players have the Arena stamp, pick **Battle** on the
+other player's card. Solo players can choose between two formats.
+
+**Archive Battle** uses your own saved **Arena Folder**. Open it from
+the same menu or at the Chip Archive in Lan's HP. Start with Standard
+or load a starting folder you've earned. Each chip in your Library
+gives you a copy in any of its usual codes. File Cannon A and you can
+add more Cannon A right away, up to the folder limit. Editing costs
+nothing and leaves your run's chips alone.
+
+Both players get 1,000 HP and a level 3 buster. Programs, forms and
+virus partners sit out. Your Regular and TagChips go with the folder.
+
+**Run Battle** brings the build from this dive. You fight with your MegaMen as
 they are (HP, NaviCust, buster, Crosses, BN5's chips in your folder) and
 with your Souls: UNITE on the Custom screen as in a run, and the other
 player sees your Soul too. Where more than one of your folders holds

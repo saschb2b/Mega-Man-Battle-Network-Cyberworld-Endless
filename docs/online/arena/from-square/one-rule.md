@@ -14,7 +14,7 @@ games hold the NetPass's Arena stamp, which takes the full set of ROMs
 and in the pack's extension (every id of the chip registry, BN6's blanks
 among them), and so do MegaMan's Souls: UNITE on the Custom screen as in
 a run. Both pair cores of each game hold BN5's installs ([Full
-rules](full-rules.md), below). Nothing on the wire names the rules: v9
+rules](full-rules.md), below). The wire assumes that same ROM set. Protocol v9
 took the rules byte out of ARENA, ARENA_STATE, STANDS and WATCH_STATE,
 and the server holds the pair to the full set instead (NOTICE 28).
 
@@ -26,6 +26,19 @@ Pack's nearest BN6 chip for that battle (`arena_standin.c`, the owner's
 interim decision of 18 October 2026). The server refused full rules
 otherwise (NOTICE 19). v9 has no mixed pairs, so BN6 rules, the
 stand-ins and NOTICE 19 went with them.
+
+**Solo formats.** Since protocol v36 a solo Battle on a card offers
+Run Battle, Archive Battle and Arena Folder. A Run Battle keeps the
+carried build. An Archive Battle (format 4) uses the [Chip Archive](../../../game/meta/archive.md)
+folder, 1,000 HP, level 3 attack, speed and charge, 50 MB Regular
+memory, five Mega and one Giga. Both players leave programs, forms
+and partners behind. The server keeps this choice on the challenge
+and START. Rematch answers and score apply to the same format.
+
+`arena_archive.c` builds the record separately and checks both players'
+shared limits. Each game checks its own unlocks locally. The server
+has no record of offline collections. A peer can check the format and
+chips but cannot prove where a player earned them.
 
 **The folder.** A run's MegaMan holds Folder1, Folder2 and the Extra
 Folder (BN6's names; the second's Regular and TagChips at NaviStats

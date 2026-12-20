@@ -129,6 +129,7 @@ VisitEnd online_visit_refusal(const OnlineSnapshot *s, bool away) {
 
 static void put_back(void) {
 	run = V.run;
+	V.profile.arena = profile.arena;
 	profile = V.profile;
 	rng_restore(V.rng);
 	loot_memory_set(&V.battle);

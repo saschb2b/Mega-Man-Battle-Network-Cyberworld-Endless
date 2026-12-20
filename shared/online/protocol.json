@@ -1,5 +1,5 @@
 {
-  "version": 35,
+  "version": 36,
   "square_make": 4,
   "square_hash": 4028176689,
   "rom_code": "BR5E",
@@ -139,6 +139,7 @@
   "seats": 4,
   "team_relay": 0,
   "team_side_by_side": 1,
+  "arena_archive": 4,
   "stands_side_by_side": 255,
   "week_party": 2,
   "week_pulled": 4,

@@ -10,15 +10,16 @@ ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 2
 # the pack: Cannon A and Cannon B both spares; the Prog's list looked at
 # again within 120 frames)
 SPARES = [('do', 'chip 1 B 1; wait 150'), ('expect', 'archive=prog kinds 0 pack 0 offers 2 1A 1B')]
-# (in front of him, his talk paged to the list, its first chip picked
-# until the Pack holds `left`, his word paged)
+OPEN = [('do', 'place -144 84 3; wait 20; press A; wait 65'), ('expect', 'screen=archive')]
+READ = [('do', 'press B; wait 30'), FREE]
+YES = 'press RIGHT; wait 5; press A; wait 10'
+
+
 def send(left):
-    return [
-        ('do', 'place -144 84 3; wait 10'),
-        ('repeat', 'press A; wait 40', f'chips={left}', 30),
-        ('repeat', 'press A; wait 40', 'chat=closed', 10),
-        FREE,
-    ]
+    return OPEN + [
+        ('expect', 'terminal~ready'), ('do', 'press A; wait 8'), ('expect', 'terminal~confirm 1 yes 0'),
+        ('do', YES), ('expect', f'chips={left}'), ('expect', 'terminal~notice 1'),
+    ] + READ
 
 
 # (the first layer's gift talk paged to its pick screen, as layer_first.py's)
@@ -67,8 +68,6 @@ PARTNER = [
 ]
 BACK = [('do', 'press R; wait 150'), ('expect', "place=Lan's HP")]
 STOCK = 'chip 1 B 1; chip 1 C 1; chip 1 * 1; chip 2 R 1; chip 3 E 1; chip 4 A 1; chip 5 A 1; chip 6 A 1; chip 7 A 1; chip 131 A 1; chip 131 A 1'
-AT_DESK = ('do', 'place -144 84 3; wait 20')
-READ = [('repeat', 'press A; wait 60', 'chat=closed', 16), FREE]
 CONTINUE = [
     ('restart', '--scene title'),
     ('repeat', 'press START; wait 40', 'title=menu'),
@@ -77,11 +76,33 @@ CONTINUE = [
     ('repeat', 'mash A 60', 'held=none', 20),
     ('do', 'wait 150'),
 ]
-ALL = [
-    AT_DESK, ('repeat', 'press A; wait 70', 'choice=1/3', 18),
-    ('do', 'press DOWN; wait 15'), ('expect', 'choice=2/3'),
-    ('repeat', 'press A; wait 70', 'choice=1/2', 8),
+ALL = OPEN + [
+    ('do', 'press START; wait 12'), ('expect', 'terminal~confirm 3 yes 0'),
+    ('do', 'press RIGHT; wait 12'), ('expect', 'terminal~confirm 3 yes 1'),
 ]
+
+
+MANY['browse'] = dict(
+    GUARDS="Partial progress and complete kinds are visible even when the Pack has no spare left.",
+    START=HOME + ' --dev archive=9',
+    STEPS=ARRIVED + OPEN + [
+        ('expect', 'terminal~complete 9'), ('expect', 'terminal~item -1'),
+        ('repeat', 'press R; wait 6', 'terminal~done rows 9', 3),
+        ('do', 'press R; wait 6'), ('expect', 'terminal~ready rows 0'),
+        ('do', 'press R; wait 6'), ('expect', 'terminal~need'),
+    ] + READ)
+
+MANY['arena-folder'] = dict(
+    GUARDS="File one code. The Arena's own editor starts on Standard and returns the run's first chip and every spare.",
+    START=HOME,
+    STEPS=ARRIVED + SPARES + OPEN + [
+        ('do', 'press A; wait 6; ' + YES), ('expect', 'terminal~codes 1 complete 0'),
+        ('keep', 'chips folder spares'),
+        ('do', 'press UP; wait 6; press LEFT; wait 6; press A; wait 10'), ('expect', 'terminal~arena'),
+        ('do', 'press A; wait 80'), ('expect', 'terminal~editing'),
+        ('do', 'press B; wait 60'), ('expect', 'terminal~arena'), ('expect', 'terminal~notice 3'),
+        ('do', 'press B; wait 10'), ('expect', 'terminal~ready'),
+    ] + READ + [('same', 'chips folder spares')] + CONTINUE + [('same', 'chips folder spares')])
 
 
 MANY['auto-at-guardian'] = dict(
@@ -107,23 +128,22 @@ MANY['auto-at-guardian'] = dict(
         ('keep', 'chips folder spares'),
     ] + CONTINUE + [
         ('same', 'chips folder spares'), ('expect', 'filing=on send 0 food 2 news 13 filled 3'),
-        ('keep', 'saves'), AT_DESK, ('repeat', 'press A; wait 60', 'choice=1/2', 16),
-        ('do', 'press B; wait 20'),
-    ] + READ + [
+        ('keep', 'saves'),
+    ] + OPEN + [('expect', 'terminal~codes 13 complete 3')] + READ + [
         ('expect', 'filing=on send 0 food 2 news 0 filled 0'), ('same', 'chips folder spares saves'),
     ] + CONTINUE + [('same', 'chips folder spares'), ('expect', 'filing=on send 0 food 2 news 0 filled 0')])
 
 MANY['send-all'] = dict(
-    GUARDS="Cancel a manual batch, then send all twelve codes from a six-row list. "
+    GUARDS="Cancel a manual batch, then send all twelve codes from the full list. "
            "Even with three favorite spares only one goes to the lab. Keep the others and save once.",
     START=WITH_PET,
     STEPS=PARTNER + BACK + [
         ('do', STOCK + '; wait 150'), ('expect', 'archive~offers 6'), ('expect', 'filing=on send 12 food 2 news 0 filled 0'),
         ('keep', 'folder chips saves'),
     ] + ALL + [
-        ('do', 'press B; wait 110'), ('expect', 'choice=1/3'), ('same', 'folder chips saves'),
-        ('do', 'press DOWN; wait 16'), ('repeat', 'press A; wait 70', 'choice=1/2', 8),
-        ('do', 'press A; wait 60'), ('expect', 'talk=director'), ('moved', 'chips', -12),
+        ('do', 'press B; wait 10'), ('expect', 'terminal~ready rows 12'), ('same', 'folder chips saves'),
+        ('do', 'press RIGHT; wait 10'), ('expect', 'terminal~item 4'),
+        ('do', 'press START; wait 8; ' + YES), ('expect', 'terminal~notice 1'), ('moved', 'chips', -12),
     ] + READ + [
         ('same', 'folder'), ('moved', 'saves', 1), ('expect', 'spares~131Ax2'),
         ('expect', 'filing=on send 0 food 2 news 0 filled 0'),
@@ -146,10 +166,10 @@ MANY['reserve-one'] = dict(
            "Confirm an override explicitly and only then take it.",
     START=WITH_PET,
     STEPS=PARTNER + BACK + [
-        ('expect', 'filing=on send 0 food 1 news 0 filled 0'), ('keep', 'folder chips'), AT_DESK,
-        ('repeat', 'press A; wait 70', 'choice=1/2', 18),
-        ('do', 'press A; wait 100'), ('expect', 'chat=open'),   # WhiCaps * alone
-        ('repeat', 'press A; wait 70', 'choice=1/2', 8), ('same', 'folder chips'),
+        ('expect', 'filing=on send 0 food 1 news 0 filled 0'), ('keep', 'folder chips'),
+    ] + OPEN + [
+        ('expect', 'terminal~ready rows 1'), ('do', 'press A; wait 8'),
+        ('expect', 'terminal~confirm 2 yes 0'), ('same', 'folder chips'),
         ('do', 'press DOWN; wait 15; press A; wait 55'), ('moved', 'chips', -1),
     ] + READ + [('same', 'folder'), ('expect', 'filing=on send 0 food 0 news 0 filled 0')])
 
@@ -190,10 +210,8 @@ MANY['meal-started'] = dict(
 MANY['auto-off'] = dict(
     GUARDS="Even with no offers the player can turn auto off. A real act clear in the next run keeps every spare.",
     START=HOME,
-    STEPS=ARRIVED + [
-        AT_DESK, ('repeat', 'press A; wait 70', 'choice=1/2', 18),
-        ('do', 'press A; wait 120; press A; wait 110'), ('expect', 'choice=1/2'),
-        ('do', 'press DOWN; wait 15; press A; wait 50'), ('expect', 'filing~off send'),
+    STEPS=ARRIVED + OPEN + [
+        ('expect', 'terminal~item -1 action 0'), ('do', 'press A; wait 8'), ('expect', 'filing~off send'),
     ] + READ + [
         ('restart', 'CYBERWORLD_AUTOPILOT=weak --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet'),
         ('until', 'exitpad=open', 9000), ('keep', 'folder chips spares'),

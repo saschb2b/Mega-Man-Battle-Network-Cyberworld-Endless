@@ -25,6 +25,12 @@ typedef struct {
 	uint16_t name[ARCHIVE_NAMED];
 } ArchiveReport;
 
+/* The complete inventory in chip record order, for the terminal. */
+typedef struct {
+	uint8_t give[1024], hold[1024];
+	int favorite, extra[2], kept, count;
+} ArchiveBatch;
+void archive_plan(ArchiveBatch *b);
 void archive_offers(ArchiveOffers *list);
 /* Return ARCHIVE_NONE unless the Pack actually gave up a spare. */
 int archive_take_one(int id, int code);

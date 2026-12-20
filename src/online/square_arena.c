@@ -132,7 +132,7 @@ static uint32_t asked(unsigned *window) {
 /* (a challenge names its format, a team's: protocol v15) */
 static void act(unsigned action, uint32_t ref) {
 	uint8_t m[ONLINE_ARENA_BYTES];
-	unsigned form = action == ARENA_ACT_CHALLENGE && square_team_partner() ? SA.form : 0, window = 0;
+	unsigned form = action == ARENA_ACT_CHALLENGE ? SA.form : 0, window = 0;
 	uint32_t latency = asked(&window);
 	if (arena_wire_action(m, action, ref, latency, form, window)) online_transport_send(m, sizeof m);
 }
@@ -213,6 +213,13 @@ static void fail(const char *why, ArenaStop stop) { fail_as(why, stop, false); }
  * carried), `fits` the folders that can; else MegaMan says why. The
  * carried MegaMan checked as the other game will. */
 static bool mine_goes(unsigned *fits) {
+	static OnlineLoadout carried;
+	if (SA.form == ONLINE_ARENA_ARCHIVE) {
+		*fits = 1u;
+		if (arena_archive_load(&carried) && arena_archive_valid(&carried)) return true;
+		talk_start(arena_cant_words(), FACE_MEGAMAN);
+		return false;
+	}
 	const OnlineLoadout *l = online_visit_loadout();
 	*fits = l ? arena_folders_fitting(l) : 1u;
 	if (!l) return true;
@@ -221,7 +228,6 @@ static bool mine_goes(unsigned *fits) {
 		talk_start(arena_no_folder_words(), FACE_MEGAMAN);
 		return false;
 	}
-	static OnlineLoadout carried;
 	char why[120];
 	uint8_t bytes[ONLINE_ARENA_LOADOUT_MAX];
 	arena_format_carry(l, arena_folder_first(*fits), &carried);
@@ -275,13 +281,14 @@ bool square_arena_open(uint32_t *other, const char **name, uint32_t *seen_ms) {
 
 uint32_t square_arena_asking(void) { return (SA.stage == SA_ASKING || SA.stage == SA_ASKED) && !SA.ended ? SA.other : 0; }
 
-void square_arena_challenge(const OnlinePeer *peer, uint32_t latency_ms) {
+void square_arena_challenge(const OnlinePeer *peer, uint32_t latency_ms, bool archive) {
 	/* (a challenge open: Call off on his card, MegaMan's word on another's) */
 	if (open_to(peer->id)) { call_off(); return; }
 	if (SA.stage == SA_SENT || SA.stage == SA_WAITING) { talk_start(arena_asked_already_words(SA.name), FACE_MEGAMAN); return; }
 	if (!CW_ARENA || SA.stage != SA_IDLE) return;
 	/* (our own partner: said at once, as the server's NOTICE 29 would) */
 	if (peer->id && peer->id == square_team_partner()) { talk_start(arena_team_partner_words(peer->name), FACE_MEGAMAN); return; }
+	SA.form = archive && !square_team_partner() ? ONLINE_ARENA_ARCHIVE : ONLINE_TEAM_RELAY;
 	unsigned fits;
 	if (!mine_goes(&fits)) return;
 	SA.latency = SA.pings.n ? arena_pings_latency(&SA.pings) : latency_ms;
@@ -292,7 +299,6 @@ void square_arena_challenge(const OnlinePeer *peer, uint32_t latency_ms) {
 	SA.team = false;
 	snprintf(SA.name, sizeof SA.name, "%s", peer->name);
 	SA.folder = arena_folder_first(fits);
-	SA.form = ONLINE_TEAM_RELAY;
 	/* (a team's challenge: its format asked first; --dev teamform=N answers it) */
 	if (square_team_partner() && dev.team_form > 0) SA.form = (uint8_t)(dev.team_form - 1);
 	else if (square_team_partner() && square_team_format_ask()) { SA.stage = SA_FORMAT; return; }
@@ -315,6 +321,10 @@ static void format_picked(void) {
 /* START: my MegaMan sent, and kept as the other reads him */
 static void start(const ArenaWireState *w) {
 	unsigned side = w->side & 1u, delay = w->delay;
+	if ((w->form == ONLINE_ARENA_ARCHIVE) != (SA.form == ONLINE_ARENA_ARCHIVE)) {
+		fail("Archive Battle format changed", ARENA_STOP_CANT);
+		return;
+	}
 	/* (a rematch's answer spent: the next is asked after this battle's result) */
 	memset(&SA_AGAIN, 0, sizeof SA_AGAIN);
 	/* (a rematch from the card: the last battle's pair kept as it began,
@@ -334,12 +344,15 @@ static void start(const ArenaWireState *w) {
 	const OnlineLoadout *carried = online_visit_loadout();
 	static OnlineLoadout tried;
 	/* (the folder picked as the one he fights with) */
-	if (carried) {
+	if (SA.form == ONLINE_ARENA_ARCHIVE) {
+		if (!arena_archive_load(&tried)) { fail("Archive folder unavailable", ARENA_STOP_CANT); return; }
+		carried = &tried;
+	} else if (carried) {
 		arena_format_carry(carried, SA.folder, &tried);
 		carried = &tried;
 	}
 	/* (arenahp=N: the carried MegaMan's max HP made N, a test's short battle) */
-	if (carried && dev.arena_hp > 0) tried.max_hp = tried.base_hp = (uint16_t)dev.arena_hp;
+	if (carried && SA.form != ONLINE_ARENA_ARCHIVE && dev.arena_hp > 0) tried.max_hp = tried.base_hp = (uint16_t)dev.arena_hp;
 	/* (a NetBattle begins whole; a Team NetBattle's winner goes on with what he has left) */
 	if (carried) tried.hp = SA.team && SA.carry && SA.carry < tried.max_hp ? SA.carry : tried.max_hp;
 	if (carried) square_bout_mine(&tried);
@@ -425,6 +438,7 @@ static bool again_folder(void) {
 /* the rematch's battle, as the last one's other player */
 static void again_as(bool challenger) {
 	SA.other = SA_AGAIN.other;
+	SA.form = SA_AGAIN.form;
 	SA.challenger = challenger;
 	SA.ended = false;
 	snprintf(SA.name, sizeof SA.name, "%s", SA_AGAIN.name);
@@ -454,7 +468,7 @@ void square_arena_again_send(void) {
  * answer is kept: taken, turned down, or held for Lan's; false where it
  * is a challenge as ever */
 static bool again_in(const ArenaWireState *s) {
-	if (!again_on() || s->other != SA_AGAIN.other) return false;
+	if (!again_on() || s->other != SA_AGAIN.other || s->form != SA_AGAIN.form) return false;
 	if (SA_AGAIN.answer == AGAIN_NO) {
 		act(ARENA_ACT_LEAVE, s->match);
 		printf("arena: %s's rematch turned down (match %u)\n", SA_AGAIN.name, s->match);
@@ -526,6 +540,10 @@ static void loadout_in(unsigned seat, const uint8_t *data, size_t size) {
 		char said[160];
 		snprintf(said, sizeof said, "the other MegaMan can't go: %s", why);
 		fail(said, ARENA_STOP_CANT);
+		return;
+	}
+	if (SA.form == ONLINE_ARENA_ARCHIVE && (!*carried || !arena_archive_valid(to))) {
+		fail("invalid Archive Battle loadout", ARENA_STOP_CANT);
 		return;
 	}
 	if (!SA.four) { SA.theirs_in = true; return; }
@@ -668,7 +686,7 @@ void square_arena_update(const OnlineSnapshot *s) {
 	else if (SA.stage == SA_FORMAT && !open) format_picked();
 	else if (SA.stage == SA_ASKING && !open) {
 		if (dev.arena_both) bot_yes();
-		else if (arena_folder_challenge(SA.name, square_team_partner() != 0, SA.form == ONLINE_TEAM_SIDE_BY_SIDE, SA.other)) {
+		else if (arena_folder_challenge(SA.name, square_team_partner() != 0, SA.form, SA.other)) {
 			/* (the question up: the server's clock for the answer starts now, and the challenger sees it) */
 			SA.stage = SA_ASKED;
 			act(ARENA_ACT_SEEN, SA.match);
@@ -742,12 +760,13 @@ static void ready(void) {
  * one player in a row, and the rematch's answer to come */
 static void bouts(unsigned result) {
 	SquareBout *b = &SA_LAST.bout;
-	if (SA_LAST.other != SA.other || strcmp(SA_LAST.name, SA.name)) b->won = b->lost = 0;
+	if (SA_LAST.form != SA.form || SA_LAST.other != SA.other || strcmp(SA_LAST.name, SA.name)) b->won = b->lost = 0;
 	b->result = result == 1 || result == 2 || result == 4 ? result : 3;
 	b->won += result == 1;
 	b->lost += result == 2;
 	++b->bouts;
 	SA_LAST.other = SA.other;
+	SA_LAST.form = SA.form;
 	snprintf(SA_LAST.name, sizeof SA_LAST.name, "%s", SA.name);
 	memset(&SA_AGAIN, 0, sizeof SA_AGAIN);
 	/* (a bout broken off offers no rematch: his next challenge is asked as ever) */
@@ -755,6 +774,7 @@ static void bouts(unsigned result) {
 	SA_AGAIN.other = SA.other;
 	SA_AGAIN.since = SDL_GetTicks();
 	SA_AGAIN.folder = SA.folder;
+	SA_AGAIN.form = SA.form;
 	snprintf(SA_AGAIN.name, sizeof SA_AGAIN.name, "%s", SA.name);
 }
 
@@ -823,6 +843,7 @@ void square_arena_team_begun(void) {
 
 bool square_arena_bout(uint32_t bout, uint32_t other, const char *name, uint16_t carry) {
 	if (!CW_ARENA || !square_arena_idle()) return false;
+	SA.form = ONLINE_TEAM_RELAY;
 	unsigned fits;
 	if (!mine_goes(&fits)) { act(ARENA_ACT_LEAVE, bout); return true; }
 	SA.match = bout;

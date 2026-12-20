@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "bn6_fields.h"
+#include "director.h"
 #include "emote_strip.h"
 #include "emu.h"
 #include "flags.h"
@@ -34,6 +35,8 @@
 
 /* The Square's event flags (its own map's, free while MegaMan is there) */
 #define FIRST_FLAG   0x1480   /* (0x1480-0x148D were L's phrases and emotes, before the strip: issue #178) */
+#define ARCHIVE_FLAG 0x1480
+#define EDIT_FLAG    0x1481
 #define QUIET_FLAG   0x14D0   /* L's Quiet please or Let them talk (issue #176) */
 #define NEXT_FLAG    0x148E
 #define LAST_FLAG    0x148F
@@ -155,7 +158,8 @@ static void peer_talk_arena(TextArchive *t, uint8_t *out, bool muted) {
 		{ square_peer_option(0, muted), square_peer_option(1, muted), square_more() },
 		{ square_peer_option(2, muted), square_back(), NULL },
 	};
-	static const int to[3][3] = { { 4, 5, 2 }, { 6, 7, 3 }, { 8, 1, 0 } };
+	bool solo = square_arena_idle() && !square_team_partner();
+	const int to[3][3] = { { solo ? 10 : 4, 5, 2 }, { 6, 7, 3 }, { 8, 1, 0 } };
 	static const int counts[3] = { 3, 3, 2 };
 	for (int b = 0; b < 3; ++b) {
 		ta_script(t);
@@ -171,6 +175,19 @@ static void peer_talk_arena(TextArchive *t, uint8_t *out, bool muted) {
 		ta_end(t);
 	}
 	ta_closing(t);
+	if (solo) {
+		const char *options[] = { square_battle_mode(0), square_battle_mode(1), square_battle_mode(2) };
+		ta_script(t);
+		ta_clear(t);
+		ta_options(t, options, 3);
+		ta_choose(t, (int[]){ 4, 11, 12 }, 3, 1);
+		ta_script(t);
+		ta_flag_set(t, ARCHIVE_FLAG);
+		ta_end(t);
+		ta_script(t);
+		ta_flag_set(t, EDIT_FLAG);
+		ta_end(t);
+	}
 	int n = ta_build(t, out);
 	if (n <= SQUARE_TALK_ROOM) {
 		emu_write(online_square_talk_room(), out, (size_t)n);
@@ -243,7 +260,11 @@ static uint32_t facing_peer(void) { return square_emote_faced(&C.s); }
 static bool chosen(void) {
 	bool home = false;
 	uint32_t now = SDL_GetTicks();
-	if (flag_get(BATTLE_FLAG)) { flag_clear(BATTLE_FLAG); square_arena_challenge(&C.peer, C.s.latency_ms); }
+	if (flag_get(BATTLE_FLAG) || flag_get(ARCHIVE_FLAG)) {
+		flag_clear(BATTLE_FLAG);
+		square_arena_challenge(&C.peer, C.s.latency_ms, flag_get(ARCHIVE_FLAG));
+	}
+	if (flag_get(EDIT_FLAG) && square_arena_idle()) director_archive_online();
 	if (flag_get(TEAM_FLAG)) { flag_clear(TEAM_FLAG); square_team_chosen(&C.peer); }
 	/* (the card's Wave: at him) */
 	if (flag_get(WAVE_FLAG)) square_emote_send(WAVE, C.peer.id, now);

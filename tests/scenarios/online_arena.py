@@ -30,7 +30,26 @@ MEET = online.course(PAIR, soon('peer~Beta at 116 -52'))
 # (his card paged to its options, Battle the first: the challenge)
 CHALLENGE = [('repeat', 'press A; wait 10', 'choice=1/3', 20), *online.pick('challenge~to Beta|visit=battle')]
 
+BATTLE_MENU = [
+    ('repeat', 'press A; wait 10', 'choice=1/3', 20),
+    ('do', 'wait 35; press A; wait 60'), ('expect', 'choice=1/3'),
+]
+
 MANY = {
+    'archive-battle': dict(CAST, START=FIGHT, GAMES={'beta': FIGHT_WEAK}, STEPS=online.course(
+        MEET, BATTLE_MENU,
+        ('do', 'press DOWN; wait 12'), ('expect', 'choice=2/3'),
+        online.pick('challenge~to Beta|visit=battle'),
+        soon('arena=battle', '', 1200), soon('arena=battle', 'beta', 900),
+        ('expect', 'arenaform~4 hp 1000/1000 buster 3/3/3'),
+        ('@beta', 'expect', 'arenaform~4 hp 1000/1000 buster 3/3/3'),
+    )),
+    'archive-edit': dict(CAST, START=FIGHT, GAMES={'beta': FIGHT_WEAK}, STEPS=online.course(
+        MEET, BATTLE_MENU, ('do', 'press UP; wait 12'), ('expect', 'choice=3/3'),
+        online.pick('terminal~arena'), ('do', 'press A; wait 90'), ('expect', 'terminal~editing'),
+        ('do', 'press B; wait 60'), ('expect', 'terminal~notice 3'),
+        ('do', 'press B; wait 45'), ('expect', 'visit=square'), ('expect', 'arena=idle'),
+    )),
     # The match starts in the plaza. A third player sees it there, takes the Arena warp,
     # asks the referee to watch and comes back to the stands. Gamma enters first so
     # the walk starts on the centre lane and Alpha is Gamma's first reported peer.

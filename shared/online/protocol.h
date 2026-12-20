@@ -3,7 +3,7 @@
 #ifndef CW_ONLINE_PROTOCOL_H
 #define CW_ONLINE_PROTOCOL_H
 
-#define ONLINE_PROTOCOL_VERSION 35
+#define ONLINE_PROTOCOL_VERSION 36
 #define ONLINE_MAX_PLAYERS 8
 #define ONLINE_NAME_BYTES 16
 #define ONLINE_MAX_MESSAGE 512
@@ -143,6 +143,7 @@
 #define ONLINE_SEATS 4                /* a 2v2's seats: 0 and 1 the GBAs' players, 2 and 3 side 0's and side 1's partners */
 #define ONLINE_TEAM_RELAY 0           /* a team challenge's format: the relay, one bout at a time */
 #define ONLINE_TEAM_SIDE_BY_SIDE 1    /* ... two MegaMen a side on one field */
+#define ONLINE_ARENA_ARCHIVE 4        /* solo Archive Battle, distinct from both team and party formats */
 #define ONLINE_STANDS_SIDE_BY_SIDE 255 /* STANDS's bout byte for a side-by-side battle (a relay's bout its number) */
 
 /* (protocol v19, issue #589: the shared dive; shared/online/README.md,
