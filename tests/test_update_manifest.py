@@ -5,7 +5,9 @@ notes (the tagline, the summary, sections, headings, points; pictures,
 rules and tables left off) and from a made-up CHANGELOG where a release
 has no notes (headlines marked, sub-points kept, markdown and other
 letters left off), a long one cut at a heading with the rest named."""
+import datetime
 import hashlib
+import json
 import os
 import struct
 import sys
@@ -117,6 +119,48 @@ class Changes(unittest.TestCase):
                 'url': f'https://github.com/{update_manifest.REPO}/releases/download/v9.9.9/{name}',
                 'size': 7, 'sha256': hashlib.sha256(b'package').hexdigest(),
             })
+
+    def test_3ds_unistore(self):
+        """One subscription, with both downloads pinned to the displayed release."""
+        with tempfile.TemporaryDirectory() as folder:
+            store = os.path.join(folder, 'cyberworld-endless.unistore')
+            cia, homebrew = 'cyberworld-endless.cia', 'cyberworld-endless.3dsx'
+            with open(os.path.join(folder, cia), 'wb') as f:
+                f.write(b'cia')
+            update_manifest.manifest('v9.9.9', folder, self.path)
+            self.assertFalse(os.path.exists(store))
+            with open(os.path.join(folder, homebrew), 'wb') as f:
+                f.write(b'3dsx')
+            release = update_manifest.manifest('v9.9.9', folder, self.path)
+            with open(store, encoding='utf-8') as f:
+                data = json.load(f)
+        info = data['storeInfo']
+        self.assertEqual(info['version'], 4)
+        self.assertEqual(info['file'], os.path.basename(store))
+        self.assertEqual(info['url'], f'https://github.com/{update_manifest.REPO}/releases/latest/download/{info["file"]}')
+        self.assertGreater(info['revision'], 0)
+        entry, = data['storeContent']
+        self.assertEqual(entry['info']['version'], 'v9.9.9')
+        self.assertRegex(entry['info']['last_updated'], r'^\d{4}-\d\d-\d\d at \d\d:\d\d \(UTC\)$')
+        self.assertEqual(entry[homebrew], [
+            {'type': 'downloadFile', 'file': release['files']['3ds-3dsx']['url'], 'output': '%3DSX%/' + homebrew},
+        ])
+        download, install, cleanup = entry[cia]
+        self.assertEqual(download['type'], 'downloadFile')
+        self.assertEqual(download['file'], release['files']['3ds-cia']['url'])
+        temp = '/3ds/Universal-Updater/' + cia
+        self.assertEqual(download['output'], 'sdmc:' + temp)
+        self.assertEqual(install, {'type': 'installCia', 'file': temp})
+        self.assertEqual(cleanup, {'type': 'deleteFile', 'file': download['output']})
+
+    def test_unistore_refresh(self):
+        files = {'3ds-cia': {'url': 'cia'}, '3ds-3dsx': {'url': 'homebrew'}}
+        first = datetime.datetime(2026, 12, 31, 23, 59, tzinfo=datetime.timezone.utc)
+        old = update_manifest.unistore('0.9.9', files, first)
+        new = update_manifest.unistore('0.10.0', files, first + datetime.timedelta(minutes=1))
+        self.assertEqual(new['storeInfo']['url'], old['storeInfo']['url'])
+        self.assertGreater(new['storeInfo']['revision'], old['storeInfo']['revision'])
+        self.assertEqual(new['storeContent'][0]['info']['last_updated'], '2027-01-01 at 00:00 (UTC)')
 
     def test_cut(self):
         """Past the limit the box gets the entries whole that fit, and a line naming the rest."""

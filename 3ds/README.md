@@ -16,14 +16,8 @@ GBA core alone takes longer than a frame there.
 - **The Homebrew Launcher:** copy `cyberworld-endless.3dsx` to
   `sdmc:/3ds/` and start it there. It is the same game, with the same
   saves.
-- **Updates**: at each start the game looks on GitHub for a newer
-  version (Options' **Updates** switches it off), and the title says
-  when one is out. The `.3dsx` updates itself: A on Options' **Update
-  to** line downloads `NAME.3dsx.update` beside it (to the SD card as it
-  comes, never into memory), and the game ends and puts it in your
-  file's place; start it again from the Homebrew Launcher. The CIA's
-  note names the releases page, where the new CIA is
-  (docs/engine/updates.md, The consoles).
+- The game checks for **updates** at startup unless you switch them
+  off in Options. [Both versions can update without scanning a code](#updates).
 - The ROM, Mega Man Battle Network 6: Cybeast Gregar (USA), goes in
   `sdmc:/3ds/cyberworld-endless/rom/`, or stays where 3DS players keep GBA
   games (`sdmc:/roms/gba`, `sdmc:/roms`, `sdmc:/gba`). Any file name works:
@@ -86,6 +80,40 @@ GBA core alone takes longer than a frame there.
 It runs at full speed, 60 frames a second, every one shown. A new run's
 first layer takes about 20 seconds to make ("Building the net..."), as
 does CONTINUE's.
+
+## Updates
+
+### From the Homebrew Launcher
+
+In the game's update box, press A on **Update now**.
+If you dismissed it, open **OPTIONS → Game → Update to** on the title
+screen. The game downloads the new `.3dsx` beside the old one, checks it
+and replaces it when the game closes. Start it again from the Launcher.
+
+### From the HOME Menu
+
+Close the game and use
+[Universal-Updater](https://universal-team.net/projects/universal-updater).
+The project's own store follows the latest release.
+
+1. Once a release includes `cyberworld-endless.unistore`, copy that file
+   to `sdmc:/3ds/Universal-Updater/stores/`. Or in Universal-Updater open
+   **Settings → Select UniStore → +** and enter this address once.
+
+       https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases/latest/download/cyberworld-endless.unistore
+
+2. In **Select UniStore**, highlight **Cyberworld Endless**. Press START
+   to refresh it, then A to open it.
+3. Choose `cyberworld-endless.cia` and confirm the install. Wait for the
+   queue to finish before starting the game from the HOME Menu. Next time
+   start at step 2. You can switch back to Universal-DB in **Select UniStore**.
+
+The store also offers `cyberworld-endless.3dsx` in Universal-Updater's
+configured 3DSX folder. If you renamed or moved your copy, use the game's
+own **Update now** to replace it in place. FBI still works for the CIA.
+The game's **QR code** opens a release page on a phone. Use the
+[download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/#3ds)
+for FBI's install code.
 
 ## Building
 
@@ -238,14 +266,15 @@ What differs from the other builds:
 - **The update** (docs/engine/updates.md, The consoles): a release build
   one version behind, as a `.3dsx` in `sdmc:/3ds/`, started from the
   Homebrew Launcher (3dslink's copy names the releases page). With the
-  statistics off and on: `log.txt`'s `update:` lines, the title's `New
-  vX.Y.Z`, Options' line and its notes (the game closes; start it again),
-  A, the percent through the download (some 4.5 MB), the game closing
+  statistics off and on: `log.txt`'s `update:` lines, the **NEW** badge
+  beside **OPTIONS**, the update box and **Update now**, the percent
+  through the download, the game closing
   back to the Launcher with `update: ... in place`, and the new version
   starting from it; `NAME.3dsx.update` and `NAME.3dsx.old` gone, and with
   `frame_log = on` the heap's high-water mark no higher than without the
-  download. The CIA: its note names the releases page, and A does
-  nothing.
+  download. For the CIA, check that **QR code** shows the release page
+  for a phone. Close the game, refresh the project's UniStore, install
+  the CIA and check the new version and the same saves from the HOME Menu.
 - Luma3DS keeps crash dumps in `sdmc:/luma/dumps/arm11/`: registers at 40
   bytes in, then the code and the stack; `arm-none-eabi-addr2line -f -e
   build/3ds/cyberworld-endless.elf ADDRESS` in the image names the place.

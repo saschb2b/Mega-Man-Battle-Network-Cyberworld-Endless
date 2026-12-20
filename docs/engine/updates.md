@@ -136,6 +136,25 @@ not its API, which limits a machine to 60 calls an hour.
 the project's own) and compares versions part by part; the unit tests
 read the tool's own output (`tests/test_update.c`).
 
+## The New 3DS UniStore
+
+With both 3DS files present, the same tool writes
+`cyberworld-endless.unistore` alongside `update.json`. The release workflow
+checksums and publishes both. The store follows
+[Universal-Updater's format](https://github.com/Universal-Team/Universal-Updater/wiki/UniStore-example)
+(version 4). Its refresh address follows GitHub's latest release. Its
+revision counts minutes since the Unix epoch, and the entry shows the
+same UTC minute. Both download addresses come from the manifest at the
+tag shown in the entry, even if a newer release arrives during an install.
+
+[Universal-Updater](https://universal-team.net/projects/universal-updater)
+installs the CIA after the game closes. It stages the CIA in its own
+directory on the SD card and deletes that download after installation.
+Its other choice writes the named `.3dsx` to the player's configured
+`%3DSX%` directory. The [in-game swap](#the-consoles) follows the actual
+path of the running `.3dsx`. See [the player's guide](../GUIDE.md#on-a-new-3ds)
+for the one-time setup. A listing in Universal-DB is a separate submission.
+
 ## The look
 
 `src/update/update.c`. The title's first frame (or Options', on a start
@@ -188,7 +207,8 @@ starts a browser or package installer.
 | Android's app (the release's APK however it came: the browser, Obtainium, `adb`) | Installs itself (`android`) | Downloads the new APK into the app's cache, checks it and hands it to Android's installer while the game waits on the title. From Android 12 on, once the player has let the game install apps, Android puts it in place without a tap; before that, or the first time, Android's own prompt comes up over the game. Android ends the game as it replaces the app, and the player opens the new version from its icon ([below](#android)) |
 | The Switch's `.nro`, started from the Homebrew Menu | Installs itself (`switch`) | Downloads `NAME.nro.update` beside it, checks it, and as the game ends swaps it in and has the Homebrew Menu's loader start it ([The consoles](#the-consoles)) |
 | The New 3DS's `.3dsx`, started from the Homebrew Launcher | Installs itself (`3ds-3dsx`) | Downloads `NAME.3dsx.update` beside it, checks it, and as the game ends swaps it in: the Homebrew Launcher comes back, and the player starts the new version there (the note says so) |
-| The 3DS's CIA, a copy sent by nxlink or 3dslink | The releases page | Nothing: the note names the releases page |
+| The New 3DS's CIA | The releases page | A shows the page's QR code for a phone. After closing the game the player can use [the UniStore](#the-new-3ds-unistore) or FBI |
+| A copy sent by nxlink or 3dslink | The releases page | A shows the release page's QR code for a phone |
 | The Vita's VPK | The releases page | Nothing: the note names the releases page, from which VitaShell installs it |
 | The PS5's app | Its store (Prospero Store) | Nothing: the note names Prospero Store, whose listing follows the releases, and the releases page |
 
@@ -328,7 +348,7 @@ player starts it again (Options' notes say the game closes, and while it
 downloads, that it is to be started again).
 
 **The 3DS's memory.** The download is written to the SD card as it comes
-(curl's 16 KB at a time), never held whole: a `.3dsx` is some 4.5 MB,
+(curl's 16 KB at a time), never held whole. The 0.28.1 `.3dsx` is 5.4 MB,
 and the heap holds the emulator's ROM copies ([The 3DS's
 memory](emulation/3ds-memory.md)). The look and the download take the
 network for their GET alone (`network_3ds_begin`, the sockets' megabyte

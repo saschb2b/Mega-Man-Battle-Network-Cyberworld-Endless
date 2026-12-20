@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-20T01:27:13Z
+* **Update**: GUIDE.md (New 3DS updates without scanning, #1028), engine/updates.md (the project’s UniStore and both install paths), code/update.md (store generation), code/platforms.md (release files).
