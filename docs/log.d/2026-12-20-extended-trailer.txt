@@ -1,4 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-20T04:30:02Z
-* **Update**: releases/unreleased.md (the extended Home Away from Home trailer), releases/overview.md (cut for review), code/tools.md (request and replay takes, run slots and the longer score).
-* **Update**: research/sources.md (DustMan's cloud in the original and the trailer), rom/net-maps.md (checking the cloud's opening on Underground 1).

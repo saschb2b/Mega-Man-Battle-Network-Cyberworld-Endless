@@ -3,7 +3,7 @@ type: Research
 title: "Sources"
 description: "Where to look for claims about BN6 and BN5 (romlab, the bn6f disassembly, community wikis, players), how a claim is verified, and the findings: Japanese names, link battles, Chip Trader codes, Liberation, BN4's reception, music, players' reports."
 tags: [research]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:01:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T04:30:02Z }
 ---
 
 # Sources

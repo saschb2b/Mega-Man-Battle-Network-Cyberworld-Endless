@@ -243,6 +243,14 @@
       "link": null
     },
     {
+      "feature": "The net maps' own pieces on generated layers",
+      "date": "2026-12-20",
+      "name": "Underground 1's cloud disappears in a single step",
+      "result": "Cleared the present bit of handler 3's cloud in Gregar USA on libmgba 0.10.5. In two identical 50-frame recordings the cloud was whole through frame two and gone on frame three. It stayed with the flag set. The uncut Endless take also went directly from cloud to open floor.",
+      "meaning": "The original holds for DustMan's sound and the result message. The Link Navi obstacle needs no extra vanishing frames.",
+      "link": null
+    },
+    {
       "feature": "Double Team DS as a BN5 source",
       "date": "2026-12-17",
       "name": "Both teams through the DS loader and the battle differential",
