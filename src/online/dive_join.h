@@ -10,8 +10,8 @@
  * every game in into one field (party_play_crew), the battle made alike
  * from the layer's seed and its index (director_crew_battle), each
  * joiner's walk toward his next battle reset; nobody joining, the owner
- * fights it alone as ever (CREW_STATE alone). A game that cannot run the
- * one field (the New 3DS, the PSP) offers and joins nothing. */
+ * fights it alone as ever (CREW_STATE alone). The New 3DS joins crews
+ * but cannot share a field. The PSP plays offline. */
 #ifndef CW_DIVE_JOIN_H
 #define CW_DIVE_JOIN_H
 

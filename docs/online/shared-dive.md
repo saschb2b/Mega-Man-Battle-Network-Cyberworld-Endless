@@ -131,7 +131,7 @@ Verified on `dev`, 15 November 2026:
 | Scaling | (22 November 2026, issue #754) The guardian's version a diver alone meets, his HP times the party: per head the same fight as going alone, measured ([A party's guardian](#a-partys-guardian-22-november-2026)) | (15 November's call, as built till then) two meet his next version, three or four the one after, HP times the party: a fighter paid up to 3.3 times the solo's time and 9.4 times his HP lost; one version up from act 3 on; one version up and HP 1.5 times a fighter; HP alone; none; harder hits past SP; a cap at SP |
 | A drop | The missing MegaMen leave the field in each game, and each game finishes its own battle | Broken off, back to the door; the dropped run ended |
 | Deleted in a party | At a guardian: the run is over, as alone. In a crew's random battle the crew wins: pulled back once a dive, paid in the crew's HP, the dive marked (21 November 2026, issue #718; A deletion in a crew, below) | Pulled out at 1 HP and carried by a win; pulled out to fight again; (21 November) as at a guardian; back once a dive, free; at a guardian's party too; a fixed 100 HP a helper; the helper with the most HP paying alone; revived dives ranked below the rest |
-| Systems without the Arena | The New 3DS and the PSP join as linked fighters: their own battle, their damage into the field's guardian | Alone only; the whole party linked |
+| Systems without the Arena | New 3DS players fight on their own field and share the guardian's HP. The PSP plays offline. | Alone only; the whole party linked |
 | After a dive ends | Dive again from layer 1 into the live pack, as often as one likes, the best kept | Once a day; the first dive alone counted |
 | A quit mid-dive | (22 November 2026, issue #759) The title's CONTINUE straight back into the dive at its checkpoint, the link taken up as the portal does (Back to the dive, below) | A question at the title; the way back through the gate and the portal, as it was |
 | The Board | Its ranking unchanged (layer, a win, minutes); a mark for each guardian fought in a party; who dives now and on which layer; the week's fastest bust of each guardian, alone and by party size; (22 November 2026, issue #759) a dive's end posted by the server from DIVE end, no visit to the Square waited for | (all four taken); the Board alone fixed, the diver's own post kept as the only way |
@@ -176,10 +176,9 @@ points to, and is his to turn over.
 | What is said | Nothing at a forming or a split: the crew's sign (#716, [below](#the-crews-sign-21-november-2026)) and its display (#717) show it, the log says it (`dive: crew now: ...`) | "Alright! We're a team with Beta!" at every forming, which would fill the band |
 
 The fairness rule is untouched: a crew shares battles and company, never
-a chip, HP, zenny or a layer. Systems without the one field (the New 3DS,
-the PSP) are in crews as anyone and are never offered their battles. The
-statistics' `deepnet-together` keeps counting the biggest crew a dive
-saw, now one formed by nearness rather than asked for.
+a chip, HP, zenny or a layer. New 3DS players join crews and fight
+their random battles alone. The `deepnet-together` statistic records
+the largest crew formed by proximity during the dive.
 
 ## On screen only (22 November 2026)
 
@@ -610,9 +609,10 @@ the field once it closed.
   its own battle, his HP the party's: seat 0's game counts every seat's
   damage (its own, PARTY_DAMAGE from the others) and tells the HP it keeps
   (PARTY_HP); no game ever raises its guardian's HP over what its own
-  battle left him. Linked is now the New 3DS's and the PSP's way (their
-  HELLO says `hello_no_arena`), and every party's where seat 0's system is
-  one of them; the others fight on one field (below). Seen headless with two games on a local server at layer 3's
+  battle left him. A New 3DS reports `hello_no_arena` in HELLO and
+  fights linked. If it leads in seat 0, the whole party fights linked.
+  Otherwise the other systems share one field (below). Seen headless
+  with two games on a local server at layer 3's
   guardian (BN4's FireMan, 1200 HP for two): the queue's band on both, the
   leader's A, both in the fight; Beta's hits (1200 to 1193) on Alpha's
   guardian and Alpha's (to 1191) on Beta's; Alpha's last hit deleted him in
@@ -777,10 +777,10 @@ the field once it closed.
   the results, where rolling the run's own would have needed a Busting
   Level no run's battle had; it comes from the rows of each game's ROM
   copy, so the run's leaning of a row's codes reaches it only where an
-  earlier battle of the run leaned that row. The server offers nothing to,
-  or from, a game without the one field (HELLO's `hello_no_arena`: the
-  New 3DS and the PSP), and a field the games built apart lets the
-  server's battle go (ARENA leave), the owner fighting alone. The dev's
+  earlier battle of the run leaned that row. The server skips New 3DS
+  players when sending and receiving crew battle offers (HELLO's
+  `hello_no_arena`). If the games build different fields, they leave the
+  shared battle (ARENA leave) and the owner fights alone. The dev's
   `battle` step on a dive with the crew near comes through BN6's roll
   (its way on to StartBattle taken by hand, the branch reading the flags
   the roll left), and a headless game holding for a party's field now
@@ -802,8 +802,8 @@ the field once it closed.
   on each, so the next battle's index and split are the layer's. Not yet
   seen: a deletion in a crew's battle (Beta at 1 HP was never hit by the
   bots' layer-1 viruses; the guardian's path, `director_party_over`, is
-  the same), a crew of three or four, and a crewmate on a New 3DS or a
-  PSP in a real crew.
+  the same), a crew of three or four, and a crewmate on a New 3DS
+  in a real crew.
   Unasked (21 November 2026): two crewed games on a local server, Beta
   on Alpha's spot; Alpha's battle 0 held and the crew called, Beta's
   game "jumping into Alpha's battle 0, unasked" with no key pressed,
@@ -966,7 +966,7 @@ the field once it closed.
   AquaMan's data; every diver's feed said "Alpha's party of 2 beat layer
   3".
 - **Switched on** (15 November 2026, `online_transport.c`'s HELLO): every
-  system but the New 3DS and the PSP stops saying `hello_no_arena`, so the
+  online system except the New 3DS stops saying `hello_no_arena`, so the
   server seats them on one field; `dive_party.c` hands a START of format
   `arena_party` to the party's core and a seat gone to it, and fights
   `arena_linked` as before; a crew's join-in battles take the same START
@@ -1088,8 +1088,8 @@ colour.
   as a two-a-side's partner does (`arena_team_view_hp`).
 - **When.** While the field fights, not over a partner's own Custom
   screen, and on the field's Custom screen the HP box alone, as the
-  Arena's. A MegaMan deleted or gone has none. A linked fighter (New 3DS,
-  PSP) fights alone and has nothing to mark.
+  Arena's. A MegaMan deleted or gone has none. A linked fighter has a
+  separate field and has nothing to mark.
 
 As built (`src/online/party_marks.c`, drawn by `party_play_draw`): our own
 drawing over the field's picture, read from the field's core as it
@@ -1730,8 +1730,8 @@ and the owner's four answers:
   end carries a mark to the Board, `*` after its layer ("*:pulled back
   once by the crew."), ranked with the rest. A field lost (BN6 ends a
   battle when no MegaMan of side 0 stands), a guardian's party, a diver
-  alone and a linked fighter (the New 3DS, the PSP: they get no crew
-  battles, and their guardian is their own battle): as before.
+  alone and a linked fighter all keep the previous rule. New 3DS
+  players get no crew battles and fight guardians on their own field.
 - **How it is built.** Every game of the field reads each seat's HP as
   the field ended (`party_core_hp`), his max and whether his pull-back
   is spent (the loadout's flags' second bit, ARENA_LOADOUT, v22) and
