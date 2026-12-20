@@ -541,7 +541,7 @@ build/host/test_tiles_order: tests/test_tiles_order.c src/map/tiles.c src/map/ti
 TEST_LAYER_ART := tests/test_layer_art.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
 TEST_LAYER_ART += src/map/aquarium.c
 TEST_LAYER_ART += src/map/judge_tree.c
-TEST_LAYER_ART += src/map/rim_runs.c src/map/circuit.c
+TEST_LAYER_ART += src/map/rim_runs.c src/map/circuit.c src/map/bn4_net.c
 TEST_LAYER_ART += src/map/toyrobo.c src/map/voids.c
 build/host/test_layer_art: $(TEST_LAYER_ART) src/map/*.h
 	@mkdir -p build/host
