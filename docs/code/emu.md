@@ -3,7 +3,7 @@ type: Code Map
 title: "The emulator, its hooks and the moved code"
 description: "What `src/emu/` holds, file by file: the mGBA core, hooks and gamecalls, the moved virus families, Navis, chips and Souls, BN5's panels, free space and write claims, and the bn6*.h headers naming BN6's addresses."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T02:20:43Z }
 ---
 
 # The emulator, its hooks and the moved code
