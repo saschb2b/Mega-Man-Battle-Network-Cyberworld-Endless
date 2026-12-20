@@ -457,6 +457,7 @@ bool nm_learn(int area, Learned *L) {
 	L->bn4_net = bn4_net_learn(&a);
 	L->circuit = circuit_learn(&a);
 	L->comp = comp_learn(&a);
+	L->plateau = plateau_learn(&a);
 	learn_roads(&a, area, more, L);
 	learn_decor(&a, na, L);
 	if (!na->xrom && na->group == 0x82 && na->number == 2) L->judge = judge_tree_learn(&a);

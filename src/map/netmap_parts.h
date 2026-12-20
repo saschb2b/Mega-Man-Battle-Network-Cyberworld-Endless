@@ -57,6 +57,7 @@ typedef struct {
 	uint8_t rebank_to[128];   /* the first-layer tiles its maps draw in rebank[1] (a bit each) */
 	bool pads_seen;           /* its maps have pads, whose look its layers' pads take */
 	HubRim rim;
+	Plateau *plateau;
 } Learned;
 
 extern const int nm_ornament_tile[3];

@@ -421,3 +421,111 @@ void rim_star(uint16_t *map, const TileGrid *g, const TilePanels *p, const TileP
 			if (marks) marks[at] |= NETMAP_PASTED_PAD;
 		}
 }
+
+/* CopyBot Comp's raised pools. The picker can take a pink walkway for
+ * the outer half of the rim, leaving a step at every panel. The first
+ * plane has the whole five-panel pool, its crystal tips and its wall. */
+struct Plateau { uint16_t tile[33][40]; };
+
+Plateau *plateau_learn(const AreaSrc *a) {
+	if (a->rom || a->group != 0x85 || a->number != 4 || !a->tile[0]) return NULL;
+	/* Centre of panel (2, -11) on the first plateau, at height 32. */
+	int x = area_px(a->tw, a->ex + 80, a->ey - 336) / 8;
+	int y = (area_py(a->th, a->ex + 80, a->ey - 336) - 32) / 8;
+	if (x < 20 || y < 14 || x + 20 > a->tw || y + 19 > a->th) return NULL;
+	Plateau *p = malloc(sizeof *p);
+	if (p)
+		for (int j = 0; j < 33; ++j)
+			for (int i = 0; i < 40; ++i)
+				p->tile[j][i] = a->tile[0][(y + j - 14) * a->tw + x - 20 + i];
+	return p;
+}
+
+static bool pool(int f) { return (f & (TILE_APART | TILE_PAD)) == TILE_APART; }
+
+/* Keep each outer panel and its inner neighbour, repeating the middle
+ * on long runs. In a three-wide pool the centre borders both rims. */
+static int pool_axis(TileFloor floor, int a, int b, int da, int db) {
+	if (!pool(floor(a - da, b - db, NULL))) return -64;
+	if (!pool(floor(a + da, b + db, NULL))) return 64;
+	bool low = !pool(floor(a - 2 * da, b - 2 * db, NULL));
+	bool high = !pool(floor(a + 2 * da, b + 2 * db, NULL));
+	return 32 * (high - low);
+}
+
+typedef struct { int u, v; bool over; } PoolTile;
+
+static PoolTile pool_top(TileFloor floor, int a, int b, int phase) {
+	/* Tile centres in this map are two pixels into each 4-unit phase. */
+	int dx = 4 * (phase / 8) - 14, dy = 4 * (phase % 8) - 14;
+	int ax = pool_axis(floor, a, b, 1, 0), by = pool_axis(floor, a, b, 0, 1);
+	/* A re-entrant corner joins two straight rims across the diagonal
+	 * of the panel between them. */
+	if (abs(ax) < 64 && abs(by) < 64) {
+		for (int da = -1; da <= 1; da += 2)
+			for (int db = -1; db <= 1; db += 2) {
+				if (pool(floor(a + da, b + db, NULL))) continue;
+				if (da * dx < db * dy) ax = 64 * da;
+				else by = 64 * db;
+			}
+	}
+	ax += dx;
+	by += dy;
+	int u = ax + by, v = (by - ax) / 2;
+	/* The back edge shares a tile with the adjoining path. Leave the
+	 * pick underneath, also under the notch at each side crystal. */
+	bool over = (abs(u) == 140 && v == -8) || (ax >= 74 && floor(a + 1, b, NULL))
+	         || (by <= -74 && floor(a, b - 1, NULL)) || ((ax >= 74 || by <= -74) && floor(a + 1, b - 1, NULL));
+	return (PoolTile){ u, v, over };
+}
+
+/* The dock cuts into the right face. Reflect the opposite face so the
+ * landing only appears where the layer sets an actual stair. */
+static uint16_t pool_tile(const Plateau *p, int u, int v) {
+	if (abs(u) >= 160 || v < -112 || v > 144) return 0;
+	bool dock = u > 0 && u / 2 + v >= 62;
+	if (dock) u = -u;
+	uint16_t e = p->tile[14 + v / 8][(u + 160) / 8];
+	if (!(e & 0x3FF)) return 0;
+	return dock ? e ^ 0x400 : e;
+}
+
+/* Follow each column down the projected floor. The wall continues
+ * below the last pool tile until it meets another floor. Above the
+ * rim only the crystals extend into the gap, clear of the path above. */
+void plateau_draw(const Plateau *p, const TileGrid *g, TileFloor floor, uint16_t *map) {
+	if (!p) return;
+	for (int tx = 0; tx < g->tw; ++tx) {
+		PoolTile t = { 0 };
+		int wall = 0, gap = 0;
+		for (int ty = 0; ty < g->th; ++ty) {
+			int phase, a, b;
+			tile_class(g, tx, ty, &phase, &a, &b);
+			int f = floor(a, b, NULL);
+			int at = ty * g->tw + tx, front = at + g->tw * g->th;
+			if (pool(f)) {
+				t = pool_top(floor, a, b, phase);
+				for (int i = 1; i < gap && i <= 5; ++i) {
+					uint16_t e = pool_tile(p, t.u, t.v - 8 * i);
+					if (e) map[at - i * g->tw] = e;
+				}
+				gap = 0;
+				wall = 8;
+				if (t.over) {
+					map[front] = pool_tile(p, t.u, t.v);
+					continue;
+				}
+			} else if (f) {
+				wall = gap = 0;
+				continue;
+			} else {
+				++gap;
+				if (!wall) continue;
+				--wall;
+				t.v += 8;
+			}
+			map[at] = pool_tile(p, t.u, t.v);
+			map[front] = 0;
+		}
+	}
+}

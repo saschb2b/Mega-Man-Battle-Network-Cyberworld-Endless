@@ -12,7 +12,7 @@
 enum { BLACK_EARTH, UNDERNET, GOLD_COUNTRY, GREEN_COUNTRY, WHITE_COUNTRY, BLUE_TOWN };
 typedef struct { uint16_t tile[16][28]; } Plate;
 typedef struct { uint16_t tile[8][12]; } Joint;
-enum { ELBOW, TOP, FOOT, STRAIGHT, NJOINTS };
+enum { ELBOW, TOP, FOOT, STRAIGHT, END_NW, END_SW, NJOINTS };
 struct Bn4Net {
 	int kind;
 	Plate room, ring, upper;
@@ -107,6 +107,13 @@ Bn4Net *bn4_net_learn(const AreaSrc *src) {
 		plate(&p->room, src, 1024, 720, FROM_RIGHT);
 		joint(&p->joint[ELBOW], src, 544, 320);
 		joint(&p->joint[FOOT], src, 320, 432);
+		/* Two steel hubs with opposite approaches. The lower hub meets a
+		 * second connector on its right. Close it with the upper one's rim. */
+		joint(&p->joint[END_NW], src, 800, 448);
+		joint(&p->joint[END_SW], src, 800, 576);
+		for (int y = 0; y < 8; ++y)
+			for (int x = 6; x < 12; ++x)
+				p->joint[END_SW].tile[y][x] = p->joint[END_NW].tile[y][x];
 		/* The upward bend meets a second joint. Turn the elbow's bare
 		 * shoulder above the pin, its connected shoulder below it. */
 		for (int y = 0; y < 8; ++y)
@@ -287,10 +294,16 @@ static bool clear_sides(const Paint *p, int a, int b) {
 	return true;
 }
 
+static int track_end(int arms, bool *mirror) {
+	*mirror = arms == NE || arms == SE;
+	return arms == NE || arms == NW ? END_NW : END_SW;
+}
+
 static int part(const Paint *p, int a, int b, bool *mirror) {
 	if (cell(p, a, b) != TRACK || raised(p, a, b)) return -1;
 	int arms = (on(p, a + 1, b) ? NE : 0) | (on(p, a, b + 1) ? SE : 0)
 	         | (on(p, a - 1, b) ? SW : 0) | (on(p, a, b - 1) ? NW : 0);
+	if (p->art->kind == UNDERNET && arms && !(arms & (arms - 1))) return track_end(arms, mirror);
 	*mirror = arms == (NE | SE) || arms == (NE | SW);
 	if (arms == (SW | NW) && !on(p, a - 1, b - 1)) return ELBOW;
 	if (arms == (NE | SE) && !on(p, a + 1, b + 1)) return ELBOW;
@@ -313,6 +326,15 @@ static bool in_joint(int k, int u, int v, bool steel) {
 	return abs(u / 2 + v) <= 22 && abs(u / 2 - v) <= 22;
 }
 
+/* The teeth at the back and front of a neighbouring path can
+ * reach just beyond its panel. Keep them clear of the end cap. */
+static bool in_end(const Paint *p, int a, int b, int u, int v) {
+	if (v <= -12 && cell(p, a + 1, b - 1) == TRACK) return false;
+	if (v >= 20 && cell(p, a - 1, b + 1) == TRACK) return false;
+	int side = u > 0 ? 1 : -1;
+	return abs(u) <= 28 || !on(p, a + side, b + side);
+}
+
 /* Place a whole bend at the turn. Its shoulders stop at the adjacent
  * panel's centre. Never lend a joint to the middle of a broad road. */
 static void joins(const Paint *p, int a, int b, int dx, int dy, int pos) {
@@ -322,6 +344,7 @@ static void joins(const Paint *p, int a, int b, int dx, int dy, int pos) {
 		int k = part(p, a + da, b + db, &mirror);
 		if (k < 0 || !p->art->joint[k].tile[4][6]) continue;
 		int u = dx + dy - 32 * (da + db), v = (dy - dx) / 2 + 16 * (da - db);
+		if (k >= END_NW && ((i && on(p, a, b)) || !in_end(p, a + da, b + db, u, v))) continue;
 		if (mirror) u = -u;
 		/* The left shoulder of the green seam includes another branch. */
 		if (p->art->kind == GREEN_COUNTRY && k == STRAIGHT && u < 0) continue;

@@ -69,6 +69,7 @@ static void forget(Learned *L) {
 	free(L->judge);
 	free(L->circuit);
 	free(L->comp);
+	free(L->plateau);
 	free(L->bn4_net);
 	free(L->toy);
 	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
@@ -573,6 +574,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	static TileBook led[MAX_BOOKS];
 	int ndeck, nled = nm_lead_books(L, led, &ndeck);
 	const uint64_t *openwork = pick_floors(L, &grid, led, nled, ndeck, map);
+	plateau_draw(L->plateau, &grid, floor_cb, map);
 	if (nled) nm_paste_stars(L, &grid, led, map, floor_cb);
 	uint16_t *beside = nm_pick_beside_pads(L, &grid, led, nled, floor_cb);
 	bn4_net_draw(L->bn4_net, &grid, floor_cb, nm_cur->nstairs && !level_look ? one_floor_cb : NULL, map);
