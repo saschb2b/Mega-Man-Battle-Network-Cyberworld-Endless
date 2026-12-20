@@ -50,7 +50,7 @@ static int battles(FILE *out, int depth, int biome, int kind, const char *label)
 	static int hps[ROLLS];
 	/* an opening battle aims low but may take the act's whole band */
 	PacingBand band = pacing_band(depth, kind == ENC_CHALLENGE, false);
-	int over = 0, navis = 0, maxdmg = 0, versions[6] = { 0 }, families[64] = { 0 }, gems = 0, blocks = 0, older = 0;
+	int over = 0, navis = 0, maxdmg = 0, versions[6] = { 0 }, families[FAMILY_MASK_BITS] = { 0 }, gems = 0, blocks = 0, older = 0;
 	for (int r = 0; r < ROLLS; ++r) {
 		Encounter e = make_encounter(depth, biome, kind);
 		loot_battle_fought(&e);   /* each roll as a battle fought */
@@ -59,8 +59,8 @@ static int battles(FILE *out, int depth, int biome, int kind, const char *label)
 		 * indexes, the families moved into its engine from 32) */
 		FamilyMask in = FAMILY_MASK_NONE;
 		for (int i = 0; i < e.nfoes; ++i)
-			if (e.foes[i].kind == FOE_VIRUS && e.foes[i].family < 64) family_mask_add(&in, e.foes[i].family);
-		for (int f = 1; f < 64; ++f) families[f] += family_mask_has(in, f);
+			if (e.foes[i].kind == FOE_VIRUS) family_mask_add(&in, e.foes[i].family);
+		for (int f = 1; f < FAMILY_MASK_BITS; ++f) families[f] += family_mask_has(in, f);
 		/* (the field's objects: a Mystery Data, and rocks or cubes) */
 		bool gem = false, block = false;
 		for (int i = 0; i < e.nobj; ++i) {
@@ -88,7 +88,7 @@ static int battles(FILE *out, int depth, int biome, int kind, const char *label)
 	if (older) fprintf(out, "  older net's %d", older);
 	if (navis) fprintf(out, "  SP navi %d", navis);
 	fprintf(out, "  families");
-	for (int f = 1; f < 64; ++f) if (families[f]) fprintf(out, " %d:%d", f, families[f]);
+	for (int f = 1; f < FAMILY_MASK_BITS; ++f) if (families[f]) fprintf(out, " %d:%d", f, families[f]);
 	fprintf(out, "%s\n", over ? "  OVER" : "");
 	return over;
 }
@@ -126,8 +126,7 @@ static int territories(FILE *out, int act, int loop, int biome) {
  * past their band */
 static int act_area(FILE *out, int act, int loop, int b, uint32_t seed) {
 	int flagged = 0, first = loop * CYCLE_LAYERS + act * 3 + 1, last = act == 6 ? first : first + 2;
-	/* (the deep's acts draw on both nets, a coin a battle, where BN5's
-	 * ROM is read: docs/multirom/one-net.md) */
+	/* The native roll and the groups that replace it are measured separately. */
 	bool deep = loot_layer_nets(b, b) && loot_deep[0] >= 0;
 	fprintf(out, "\nact %d cycle %d  %s%s\n", act + 1, loop + 1, guardian_area_name(b), deep ? " (the deep: both nets' battles, the older net's counted)" : "");
 	rng_seed(seed);

@@ -17,10 +17,10 @@ Neither changes what a player's run holds.
 ```bash
 python3 tools/encounter_tags.py dump      # the ROMs' families into tools/encounter_data/tags.tsv (every ROM beside BN6's)
 python3 tools/encounter_danger.py families --out tools/encounter_data/families.tsv   # each family alone: pressure and tricks
-python3 tools/encounter_danger.py pairs --out tools/encounter_data/pairs.tsv   # every two families together at V1 (1,830 runs; --most N a portion, a run stopped goes on)
+python3 tools/encounter_danger.py pairs --out tools/encounter_data/pairs.tsv   # every two families together at V1 (--most N for a portion, resumes by label)
 python3 tools/encounter_danger.py battles FIELDS.tsv --modes fight --seeds 1,2,3,4 --out tools/encounter_data/fields.tsv   # the fields' pass: one harmless pair on every field (lines "2C<TAB>1@52/272@51/field@2C")
 python3 tools/encounter_danger.py battles MULTIPLES.tsv --modes idle,fight --seeds 3,5 --out tools/encounter_data/multiples.tsv   # two and three of each family (lines "6:01x2<TAB>1@42/1@51")
-python3 tools/encounter_danger.py pairs --modes fight --out tools/encounter_data/pairs_cost.tsv   # the pairs' cost: every pair fought once by the autopilot (about three hours; stopped, it goes on)
+python3 tools/encounter_danger.py pairs --modes fight --out tools/encounter_data/pairs_cost.tsv   # the pairs' cost: every pair fought once by the autopilot, resumes by label
 python3 tools/encounter_tags.py sample    # .build/encounter/battles.tsv: each act's own battles and the templates' fillings
 python3 tools/encounter_danger.py battles .build/encounter/battles.tsv --out tools/encounter_data/danger.tsv
 python3 tools/encounter_tags.py report [--write]   # the tables (--write: into the measured concept, after its mark)
@@ -106,10 +106,23 @@ family press and cost together (`GroupMulti`, each one more than the
 number, 0 not fought), from `pairs_cost.tsv`, where it is there, what a
 pair costs past its two families' own; and the caps by act
 (`group_caps`: the three-quarter marks of the acts' own battles as the
-tags predict them);
-`--check` fails where the file is not what it would write. After a
-family is moved in: `dump`, `encounter_danger.py families` for the new
-one, `engine`, `report --write`.
+tags predict them).
+
+`engine` and `engine --check` require both V1 measurements for every
+pair in the pool. Each pass must contain exactly one row per pair with
+the expected mode, enemy IDs and panels. A missing measurement used to
+look like a pair whose excess was below the threshold. The check runs
+in `build.py test` and compares the resulting table with the C source.
+The table is sorted by the two engine family numbers so a candidate
+can check its partners by binary search.
+
+After adding a family, refresh the dump and its solo and multiple
+measurements. Run both `pairs` commands above, then `engine`,
+`engine --check` and `report --write`. A changed placement or ID needs a
+fresh measurement under that label. Both passes skip labels already in
+the output file. The report lists which families fit an act alone but
+have no legal template under both caps. Act 1 uses the full band in
+those tables and the eased band in the actual arc.
 
 The engine's groups (`src/core/groups.c`; in players' runs since 12
 November 2026, `--dev groups` making every random battle one) and

@@ -1,27 +1,26 @@
 ---
 type: Research
 title: "Encounter groups, measured"
-description: "The encounter groups' measured numbers of 11 November 2026: every virus family in the engine tagged (versions, element, weakness, role, pressure, tricks, reward row), each ROM set's pool by act, how many ways each template fills, and what sampled battles cost a standing MegaMan and the autopilot."
+description: "Virus families by act, the templates they can fill before and after the caps, V1 pair measurements and sample battles against a standing target and the autopilot."
 tags: [game, progression, multirom]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T23:00:00Z }
 sources:
   - id: tools
-    resource: "tools/encounter_tags.py report --write, from tools/encounter_data/ (tags.tsv, families.tsv, danger.tsv)"
-    title: "The tagging tool's report on dev at b04cdad6, BN6 Gregar, BN5 Team Colonel and BN4 Red Sun (USA) read"
+    resource: "tools/encounter_tags.py report --write and tools/encounter_data/"
+    title: "Gregar, Double Team DS and Red Sun roster and pair sweep, 21 December 2026"
+  - id: sample
+    resource: "tools/encounter_data/danger.tsv"
+    title: "The original sample of native battles and template fillings, November 2026"
 ---
 
 # Encounter groups, measured
 
-The numbers [encounter groups](encounter-groups.md) rest on, written by
-`tools/encounter_tags.py report --write` ([Encounter tags and
-danger](../../devtools/encounter-tags.md)) from the three files of
-`tools/encounter_data/`. Everything under the mark is the tool's; run it
-again after a family is moved or a band changes. The families were read
-on `dev` at b04cdad6; the fill counts are since 11 November 2026 without
-the limit of one pooled BN4 family a battle, which their fixed sound
-slots lifted, and the engine's own pool gives the same counts
-(`build.py pacing`, [Encounter groups](encounter-groups.md), Step 1,
-built).
+[Encounter groups](encounter-groups.md) uses the family and pair measurements
+below. The December sweep adds the remaining BN4 pairings to the November
+measurements. The Danger sample of whole battles is still November's.
+The [measuring tool](../../devtools/encounter-tags.md) rewrites the tables
+below the mark from `tools/encounter_data/` with
+`tools/encounter_tags.py report --write`.
 
 How to read it:
 
@@ -40,8 +39,9 @@ How to read it:
 - **Role** is the visitors' (`visitor_role`); **lean** where most of its
   game's records set it, with the placements in the enemy's first, middle
   and last column.
-- **Stage**: 0 the surface, 1 the Undernet, 2 the Graveyard, as its own
-  game first sets it; `-` a family none of the records read places.
+- **Stage** runs from 0 on the surface through 1 in the Undernet to
+  2 in the Graveyard. Stage 3 stays out of mixed groups. A dash means
+  none of the records read places that family.
 - **Pressure**: the HP a MegaMan standing at his middle panel loses in 20
   seconds to one of it at V1. **Autopilot**: how long the test autopilot's
   starting folder takes to delete that one and the HP it loses, `open`
@@ -58,6 +58,10 @@ How to read it:
   round brackets those of two nets or more; in square brackets, for acts
   1 to 4, the fewest and the most an area of the act's pool holds one of
   its own families in. **none** marks a template the ROM set cannot fill.
+  The tables under both caps also count distinct families across all
+  fillings and list those that passed the individual checks alone. These
+  are normal bands. The [pacing report](../../devtools/pacing-report.md)
+  measures the actual arcs, including the eased first act.
 - **Families that can carry an act**: those that fill three templates or
   more, of the act's pool.
 - **Danger**: each act's own battles (as the act takes them: the highest
@@ -70,7 +74,7 @@ How to read it:
 
 ## The families
 
-65 families in the engine with every ROM read: 29 of BN6, 25 of BN5, 11 of BN4.
+71 families in the engine with every ROM read: 29 of BN6, 25 of BN5, 17 of BN4.
 Read from the ROMs by `tools/encounter_tags.py dump`; pressure and tricks fought by `tools/encounter_danger.py families`.
 
 | Family | Versions | HP | Hit | Element | Weak to | Second wheel | Role (the visitors') | Lean (front/middle/back placements) | Stage | Pressure | Autopilot at V1 (time, HP) | Tricks | Chip entries of 10, V1 to top (kinds a row at most) | Note |
@@ -133,13 +137,19 @@ Read from the ROMs by `tools/encounter_tags.py dump`; pressure and tricks fought
 | 4:65 | 6 | 60-330 | 20-250 | fire | aqua | - | free | free 28/38/42 | 0 | 90 | 16 s, -30 | - | 5-2 (1) |  |
 | 4:66 | 6 | 60-280 | 20-250 | aqua | elec | - | free | front 45/24/29 | 0 | 90 | 42 s, -50 | - | 5-3 (1) |  |
 | 4:67 | 6 | 100-260 | 20-200 | none | - | - | free | back 9/23/37 | 0 | 140 | 3 s, -0 | - | 3-2 (1) |  |
-| 4:68 | 6 | 100-300 | 30-200 | none | - | - | free | free 4/9/3 | 1 | 210 | 2 s, -0 | - | 0-0 (0) |  |
-| 4:69 | 6 | 110-300 | 30-200 | none | - | - | free | back 13/4/17 | 0 | 210 | open, -80 | tough | 0-0 (0) |  |
+| 4:68 | 6 | 100-300 | 30-200 | none | - | - | free | free 4/9/3 | 1 | 210 | 2 s, -0 | - | 3-4 (4) |  |
+| 4:69 | 6 | 110-300 | 30-200 | none | - | - | free | back 13/4/17 | 0 | 210 | open, -80 | tough | 2-2 (1) |  |
 | 4:70 | 6 | 40-250 | 10-200 | none | - | - | free | free 0/0/0 | - | 80 | 2 s, -0 | - | 5-3 (1) | summoned only |
-| 4:71 | 6 | 80-280 | 15-200 | none | - | - | free | free 0/0/0 | - | 45 | 14 s, -15 | - | 0-0 (0) | summoned only |
+| 4:71 | 6 | 80-280 | 15-200 | none | - | - | free | free 0/0/0 | - | 45 | 14 s, -15 | - | 3-2 (1) | summoned only |
 | 4:72 | 6 | 80-320 | 20-250 | fire | aqua | - | free | back 11/28/29 | 0 | 80 | open, -70 | tough | 2-2 (1) |  |
 | 4:73 | 6 | 90-300 | 20-200 | wood | fire | - | free | back 8/6/14 | 0 | 120 | 42 s, -70 | - | 3-2 (1) |  |
 | 4:74 | 6 | 90-300 | 20-200 | elec | wood | - | free | front 20/17/10 | 0 | 120 | 5 s, -0 | - | 3-2 (1) |  |
+| 4:75 | 6 | 80-260 | 40-200 | wood | fire | - | free | back 0/6/13 | 1 | 320 | 18 s, -200 | - | 4-4 (1) |  |
+| 4:76 | 6 | 60-260 | 15-250 | none | - | - | free | back 2/10/32 | 0 | 0 | 32 s, -50 | - | 4-3 (1) |  |
+| 4:77 | 6 | 90-300 | 15-200 | none | - | - | free | back 2/17/19 | 0 | 60 | 41 s, -35 | - | 4-2 (1) |  |
+| 4:78 | 6 | 80-380 | 30-250 | none | - | - | front | front 21/14/6 | 0 | 80 | 28 s, -20 | panels:grass panels:ice | 3-4 (4) |  |
+| 4:79 | 6 | 60-280 | 20-200 | none | - | - | free | free 14/18/14 | 0 | 160 | 31 s, -0 | - | 2-2 (1) |  |
+| 4:80 | 6 | 100-380 | 20-200 | none | - | - | free | back 6/17/26 | 0 | 60 | 43 s, -0 | - | 2-2 (1) |  |
 
 ## Each ROM set's pool by act
 
@@ -171,25 +181,25 @@ Read from the ROMs by `tools/encounter_tags.py dump`; pressure and tricks fought
 
 | Act | Band | Cap | Families | Front | Back | Free | None | Fire | Aqua | Elec | Wood | Panels | Field or area | Summons | Tough |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 90-160 | 30 | 19 | 3 | 8 | 8 | 8 | 3 | 3 | 2 | 3 | 0 | 1 | 0 | 2 |
-| 2 | 150-280 | 80 | 23 | 3 | 10 | 10 | 9 | 4 | 4 | 3 | 3 | 0 | 2 | 0 | 2 |
-| 3 | 200-360 | 120 | 31 | 3 | 12 | 16 | 13 | 6 | 4 | 5 | 3 | 0 | 2 | 0 | 4 |
-| 4 | 280-420 | 160 | 31 | 3 | 12 | 16 | 13 | 6 | 4 | 5 | 3 | 0 | 2 | 0 | 4 |
-| 5 | 350-500 | 200 | 36 | 3 | 14 | 19 | 16 | 5 | 6 | 5 | 4 | 1 | 3 | 0 | 6 |
-| 6 | 400-580 | 240 | 36 | 3 | 14 | 19 | 16 | 5 | 6 | 5 | 4 | 1 | 3 | 0 | 6 |
-| Nest | 450-650 | 280 | 36 | 3 | 14 | 19 | 16 | 5 | 6 | 5 | 4 | 1 | 3 | 0 | 6 |
+| 1 | 90-160 | 30 | 24 | 4 | 11 | 9 | 13 | 3 | 3 | 2 | 3 | 1 | 1 | 0 | 2 |
+| 2 | 150-280 | 80 | 28 | 4 | 13 | 11 | 14 | 4 | 4 | 3 | 3 | 1 | 2 | 0 | 2 |
+| 3 | 200-360 | 120 | 37 | 4 | 16 | 17 | 18 | 6 | 4 | 5 | 4 | 1 | 2 | 0 | 4 |
+| 4 | 280-420 | 160 | 37 | 4 | 16 | 17 | 18 | 6 | 4 | 5 | 4 | 1 | 2 | 0 | 4 |
+| 5 | 350-500 | 200 | 42 | 4 | 18 | 20 | 21 | 5 | 6 | 5 | 5 | 2 | 3 | 0 | 6 |
+| 6 | 400-580 | 240 | 42 | 4 | 18 | 20 | 21 | 5 | 6 | 5 | 5 | 2 | 3 | 0 | 6 |
+| Nest | 450-650 | 280 | 42 | 4 | 18 | 20 | 21 | 5 | 6 | 5 | 5 | 2 | 3 | 0 | 6 |
 
 **BN6+BN5+BN4**
 
 | Act | Band | Cap | Families | Front | Back | Free | None | Fire | Aqua | Elec | Wood | Panels | Field or area | Summons | Tough |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 90-160 | 30 | 33 | 3 | 12 | 18 | 18 | 4 | 4 | 2 | 5 | 2 | 2 | 0 | 6 |
-| 2 | 150-280 | 80 | 39 | 3 | 15 | 21 | 21 | 5 | 5 | 3 | 5 | 3 | 3 | 0 | 7 |
-| 3 | 200-360 | 120 | 53 | 4 | 19 | 30 | 26 | 8 | 6 | 7 | 6 | 3 | 3 | 1 | 11 |
-| 4 | 280-420 | 160 | 53 | 4 | 19 | 30 | 26 | 8 | 6 | 7 | 6 | 3 | 3 | 1 | 11 |
-| 5 | 350-500 | 200 | 60 | 5 | 22 | 33 | 30 | 7 | 8 | 8 | 7 | 4 | 4 | 1 | 14 |
-| 6 | 400-580 | 240 | 60 | 5 | 22 | 33 | 30 | 7 | 8 | 8 | 7 | 4 | 4 | 1 | 14 |
-| Nest | 450-650 | 280 | 60 | 5 | 22 | 33 | 30 | 7 | 8 | 8 | 7 | 4 | 4 | 1 | 14 |
+| 1 | 90-160 | 30 | 38 | 4 | 15 | 19 | 23 | 4 | 4 | 2 | 5 | 3 | 2 | 0 | 6 |
+| 2 | 150-280 | 80 | 44 | 4 | 18 | 22 | 26 | 5 | 5 | 3 | 5 | 4 | 3 | 0 | 7 |
+| 3 | 200-360 | 120 | 59 | 5 | 23 | 31 | 31 | 8 | 6 | 7 | 7 | 4 | 3 | 1 | 11 |
+| 4 | 280-420 | 160 | 59 | 5 | 23 | 31 | 31 | 8 | 6 | 7 | 7 | 4 | 3 | 1 | 11 |
+| 5 | 350-500 | 200 | 66 | 6 | 26 | 34 | 35 | 7 | 8 | 8 | 8 | 5 | 4 | 1 | 14 |
+| 6 | 400-580 | 240 | 66 | 6 | 26 | 34 | 35 | 7 | 8 | 8 | 8 | 5 | 4 | 1 | 14 |
+| Nest | 450-650 | 280 | 66 | 6 | 26 | 34 | 35 | 7 | 8 | 8 | 8 | 5 | 4 | 1 | 14 |
 
 ## The templates, and how many ways each fills
 
@@ -229,33 +239,33 @@ Read from the ROMs by `tools/encounter_tags.py dump`; pressure and tricks fought
 
 | Template | Act 1 | Act 2 | Act 3 | Act 4 | Act 5 | Act 6 | Nest |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| wall and artillery | 11 (6) [5-8] | 48 (28) [5-25] | 82 (44) [7-54] | 77 (44) [7-50] | 109 (59) | 94 (54) | 78 (48) |
-| panel war | **none** | **none** | **none** | **none** | 17 (3) | 11 (3) | 7 (3) |
+| wall and artillery | 21 (9) [7-10] | 76 (37) [6-30] | 126 (64) [8-68] | 121 (64) [8-64] | 162 (88) | 145 (81) | 127 (73) |
+| panel war | 7 (4) [3-4] | 11 (8) [0-6] | 17 (13) [0-10] | 17 (13) [2-10] | 38 (20) | 32 (20) | 28 (20) |
 | summoner and guard | **none** | **none** | **none** | **none** | **none** | **none** | **none** |
-| clashing answers | 17 (9) [3-10] | 45 (26) [0-28] | 77 (34) [0-65] | 62 (34) [4-50] | 108 (48) | 85 (47) | 62 (46) |
-| one element | 7 (4) [2-4] | 15 (11) [0-9] | 34 (19) [0-27] | 28 (19) [3-21] | 53 (26) | 40 (24) | 30 (24) |
-| pincer | 2 (2) [2-2] | 338 (286) [34-263] | 1123 (866) [159-961] | 1268 (946) [255-1106] | 2289 (1499) | 2291 (1499) | 2268 (1499) |
-| swarm | 2 [1-1] | 14 [0-6] | 23 [0-9] | 28 [2-14] | 32 | 29 | 32 |
-| held ground | 2 [1-2] | 19 (8) [2-14] | 23 (8) [2-23] | 19 (8) [11-19] | 35 (12) | 27 (12) | 13 (11) |
-| glass cannons | **none** | 1 [0-1] | 16 (9) [0-14] | 19 (19) [0-19] | 28 (18) | 15 (13) | **none** |
-| bulwark | **none** | 5 (2) [0-5] | 26 (7) [3-24] | 8 [0-8] | 5 | **none** | **none** |
-| nets meet | 10 (10) [8-8] | 15 (15) [0-11] | 39 (39) [0-30] | 39 (39) [6-30] | 48 (48) | 48 (48) | 46 (46) |
+| clashing answers | 17 (9) [3-10] | 45 (26) [0-28] | 88 (41) [0-70] | 73 (41) [5-55] | 120 (56) | 97 (55) | 70 (50) |
+| one element | 7 (4) [2-4] | 15 (11) [0-9] | 37 (21) [0-29] | 31 (21) [3-23] | 57 (29) | 44 (27) | 34 (27) |
+| pincer | 3 (3) [3-3] | 640 (517) [50-442] | 1905 (1538) [202-1509] | 2089 (1657) [365-1693] | 3480 (2580) | 3482 (2580) | 3459 (2580) |
+| swarm | 2 [1-1] | 18 [0-6] | 29 [0-9] | 34 [2-14] | 38 | 35 | 38 |
+| held ground | 3 (1) [1-3] | 25 (14) [2-17] | 31 (16) [2-31] | 27 (16) [15-27] | 47 (24) | 38 (23) | 23 (21) |
+| glass cannons | **none** | 2 (1) [0-2] | 22 (15) [0-19] | 26 (26) [0-26] | 44 (31) | 28 (21) | 1 |
+| bulwark | **none** | 8 (5) [0-7] | 29 (10) [3-27] | 10 (2) [0-10] | 6 (1) | **none** | **none** |
+| nets meet | 15 (15) [12-12] | 22 (22) [0-16] | 52 (52) [0-40] | 51 (51) [7-39] | 64 (64) | 64 (64) | 59 (59) |
 
 **BN6+BN5+BN4**
 
 | Template | Act 1 | Act 2 | Act 3 | Act 4 | Act 5 | Act 6 | Nest |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| wall and artillery | 25 (18) [8-12] | 139 (96) [10-46] | 283 (189) [15-116] | 278 (189) [15-112] | 377 (255) | 357 (245) | 329 (227) |
-| panel war | 14 (7) [4-4] | 49 (25) [0-15] | 87 (47) [0-29] | 87 (47) [5-29] | 128 (74) | 122 (74) | 115 (71) |
-| summoner and guard | **none** | **none** | 14 (7) [0-2] | 14 (7) [0-2] | 17 (9) | 17 (9) | 16 (8) |
-| clashing answers | 26 (18) [4-11] | 76 (54) [0-35] | 180 (117) [0-110] | 165 (117) [9-95] | 242 (157) | 215 (152) | 190 (149) |
-| one element | 12 (9) [2-5] | 29 (24) [0-15] | 79 (58) [0-49] | 73 (58) [5-43] | 117 (82) | 102 (78) | 89 (75) |
-| pincer | 3 (3) [3-3] | 1460 (1332) [53-800] | 6826 (5982) [534-3982] | 8052 (7016) [933-4866] | 12723 (10981) | 12745 (11001) | 12721 (11000) |
-| swarm | 2 [1-1] | 23 [0-6] | 40 [0-9] | 48 [2-14] | 55 | 52 | 56 |
-| held ground | 3 (1) [1-3] | 44 (28) [3-24] | 56 (34) [3-43] | 52 (34) [19-39] | 81 (50) | 71 (48) | 54 (44) |
-| glass cannons | **none** | 5 (4) [0-4] | 33 (26) [0-28] | 52 (49) [0-42] | 77 (60) | 54 (41) | 3 (2) |
-| bulwark | **none** | 12 (8) [0-10] | 55 (32) [3-43] | 28 (18) [0-26] | 16 (8) | 8 (5) | 1 |
-| nets meet | 47 (47) [26-29] | 121 (121) [0-75] | 262 (262) [0-169] | 260 (260) [31-167] | 314 (314) | 311 (311) | 293 (293) |
+| wall and artillery | 39 (25) [10-14] | 185 (123) [11-51] | 366 (248) [16-130] | 361 (248) [16-126] | 474 (328) | 452 (316) | 422 (296) |
+| panel war | 26 (16) [7-8] | 74 (47) [0-21] | 121 (77) [0-39] | 121 (77) [7-39] | 166 (108) | 160 (108) | 153 (105) |
+| summoner and guard | **none** | **none** | 15 (8) [0-2] | 15 (8) [0-2] | 18 (10) | 18 (10) | 17 (9) |
+| clashing answers | 26 (18) [4-11] | 76 (54) [0-35] | 195 (128) [0-115] | 180 (128) [10-100] | 259 (170) | 232 (165) | 203 (158) |
+| one element | 12 (9) [2-5] | 29 (24) [0-15] | 85 (63) [0-51] | 79 (63) [5-45] | 124 (88) | 109 (84) | 96 (81) |
+| pincer | 4 (4) [4-4] | 2223 (2024) [72-1097] | 9392 (8438) [616-5078] | 10846 (9700) [1143-6085] | 16408 (14556) | 16430 (14576) | 16406 (14575) |
+| swarm | 2 [1-1] | 27 [0-6] | 46 [0-9] | 54 [2-14] | 61 | 58 | 62 |
+| held ground | 4 (2) [1-4] | 53 (37) [3-27] | 68 (46) [3-51] | 64 (46) [23-47] | 97 (66) | 86 (63) | 68 (58) |
+| glass cannons | **none** | 6 (5) [0-5] | 40 (33) [0-33] | 65 (62) [0-49] | 102 (82) | 75 (57) | 6 (4) |
+| bulwark | **none** | 16 (12) [0-12] | 59 (36) [3-46] | 30 (20) [0-28] | 17 (9) | 9 (6) | 1 |
+| nets meet | 59 (59) [30-33] | 139 (139) [0-80] | 289 (289) [0-179] | 286 (286) [32-176] | 344 (344) | 341 (341) | 320 (320) |
 
 ## Families that can carry an act
 
@@ -263,8 +273,8 @@ Read from the ROMs by `tools/encounter_tags.py dump`; pressure and tricks fought
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | BN6 | 1 of 11 | 11 of 15 | 18 of 22 | 19 of 22 | 24 of 27 | 23 of 27 | 15 of 27 |
 | BN6+BN5 | 9 of 25 | 30 of 31 | 44 of 44 | 44 of 44 | 51 of 51 | 51 of 51 | 51 of 51 |
-| BN6+BN4 | 10 of 19 | 21 of 23 | 31 of 31 | 30 of 31 | 35 of 36 | 33 of 36 | 32 of 36 |
-| BN6+BN5+BN4 | 18 of 33 | 38 of 39 | 53 of 53 | 53 of 53 | 60 of 60 | 60 of 60 | 60 of 60 |
+| BN6+BN4 | 11 of 24 | 27 of 28 | 37 of 37 | 37 of 37 | 41 of 42 | 40 of 42 | 39 of 42 |
+| BN6+BN5+BN4 | 19 of 38 | 43 of 44 | 59 of 59 | 59 of 59 | 66 of 66 | 66 of 66 | 66 of 66 |
 
 ## Danger
 
@@ -322,10 +332,11 @@ Read from the ROMs by `tools/encounter_tags.py dump`; pressure and tricks fought
 
 ### The pairs' pass
 
-1830 pairs, every two families of the pool once, each at V1 where its lean puts it, MegaMan standing: the HP he loses in 20 seconds against the sum of the two families' own pressures. The median pair presses 0.71 of its sum (-60 HP); 27 press past 1.25 of it, and the most any presses past it is 120 HP. A pair 40 HP or more past its sum is tagged (27 pairs): a group that holds it is predicted that much harder, by the larger of the two families' hits at the version fought over their V1's.
+2211 measured pairs, each at V1 where its lean puts it, MegaMan standing: the HP he loses in 20 seconds against the sum of the two families' own pressures. The median pair presses 0.73 of its sum (-60 HP); 31 press past 1.25 of it, and the most any presses past it is 380 HP. A pair 40 HP or more past its sum is tagged (32 pairs): a group that holds it is predicted that much harder, by the larger of the two families' hits at the version fought over their V1's.
 
 | Pair | Together | Their own, added | Past the sum |
 | --- | --- | --- | --- |
+| 6:07 + 4:75 | 910 | 530 | +380 |
 | 6:17 + 6:21 | 210 | 90 | +120 |
 | 6:05 + 6:21 | 220 | 100 | +120 |
 | 6:02 + 6:21 | 140 | 20 | +120 |
@@ -334,6 +345,7 @@ Read from the ROMs by `tools/encounter_tags.py dump`; pressure and tricks fought
 | 6:19 + 6:25 | 530 | 440 | +90 |
 | 6:19 + 5:43 | 240 | 150 | +90 |
 | 6:21 + 6:28 | 230 | 150 | +80 |
+| 6:18 + 4:75 | 520 | 440 | +80 |
 | 6:12 + 6:21 | 280 | 200 | +80 |
 | 6:15 + 5:49 | 480 | 410 | +70 |
 | 6:22 + 5:35 | 210 | 150 | +60 |
@@ -345,16 +357,19 @@ Read from the ROMs by `tools/encounter_tags.py dump`; pressure and tricks fought
 | 6:15 + 5:38 | 580 | 520 | +60 |
 | 6:13 + 5:35 | 210 | 150 | +60 |
 | 6:09 + 5:35 | 210 | 150 | +60 |
+| 6:09 + 4:76 | 60 | 0 | +60 |
 | 6:05 + 5:36 | 700 | 640 | +60 |
 | 6:01 + 6:21 | 130 | 70 | +60 |
+| 6:19 + 4:75 | 360 | 320 | +40 |
 | 6:18 + 5:54 | 280 | 240 | +40 |
 | 6:16 + 6:21 | 340 | 300 | +40 |
 | 6:16 + 6:18 | 460 | 420 | +40 |
 | 6:06 + 6:21 | 160 | 120 | +40 |
+| 6:05 + 4:75 | 460 | 420 | +40 |
 | 6:02 + 6:12 | 260 | 220 | +40 |
 | 6:02 + 5:34 | 100 | 60 | +40 |
 
-The pairs' cost: the same 1830 pairs fought once each by the test autopilot with the starting folder (50 seconds at most; it deleted 729 of them in that time), the HP it lost against its two families' own costs added up. The median pair costs +0 past its sum, but 646 cost 40 HP or more past it, 290 cost 100 or more, 53 cost 200 or more, and the most is 400: cost adds up to more than its parts far more often than pressure does. A fight's cost swings with its seed, and each pair was fought once, so a pair is tagged from 100 HP past its sum (290 pairs).
+The pairs' cost: the same 2211 pairs fought once each by the test autopilot with the starting folder (50 seconds at most; it deleted 909 of them in that time), the HP it lost against its two families' own costs added up. The median pair costs +10 past its sum, but 806 cost 40 HP or more past it, 377 cost 100 or more, 98 cost 200 or more, and the most is 410: cost adds up to more than its parts far more often than pressure does. A fight's cost swings with its seed, and each pair was fought once, so a pair is tagged from 100 HP past its sum (377 pairs).
 
 ### The fields
 
@@ -395,7 +410,7 @@ The pairs' cost: the same 1830 pairs fought once each by the test autopilot with
 | 6 | 47 | 0 | 712 | 1040 | 3680 | 600 |
 | Nest | 18 | 240 | 773 | 935 | 1560 | 700 |
 
-The same battles by what they are predicted to cost the test autopilot (each family's HP lost deleting its V1 alone, added up): the second cap, on what the pressure cap does not see, how long a fight lasts and what lands on a MegaMan who lines up to shoot.
+Predicted cost for the same battles includes the measured extra loss for pairs and the measurements for repeated enemies. This second cap accounts for attacks that land while the autopilot lines up a shot.
 
 | Act | Predicted cost: least | Median | Three-quarter mark (the cap) | Most |
 | --- | --- | --- | --- | --- |
@@ -422,22 +437,62 @@ The same battles by what they are predicted to cost the test autopilot (each fam
 | glass cannons | **none** | 1 | 5 | **none** | 6 | **none** | **none** |
 | bulwark | **none** | 2 | 14 | 6 | 4 | **none** | **none** |
 | nets meet | **none** | **none** | **none** | **none** | **none** | **none** | **none** |
+| Families in a legal group | 3 | 11 | 20 | 19 | 25 | 27 | 25 |
+| Eligible alone, absent from groups | 6:04, 6:06, 6:15, 6:20, 6:22, 6:23, 6:24, 6:27 | 6:06, 6:08, 6:15, 6:22 | 6:22, 6:25 | 6:15, 6:22, 6:25 | 6:16, 6:25 | none | 6:15, 6:25 |
+
+**BN6+BN5, under both caps**
+
+| Template | Act 1 | Act 2 | Act 3 | Act 4 | Act 5 | Act 6 | Nest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| wall and artillery | **none** | 3 | 87 | 35 | 76 | 141 | 48 |
+| panel war | 7 | 13 | 54 | 30 | 58 | 94 | 38 |
+| summoner and guard | **none** | **none** | 8 | 4 | 7 | 10 | 5 |
+| clashing answers | 2 | 16 | 73 | 40 | 66 | 101 | 36 |
+| one element | **none** | 6 | 31 | 14 | 31 | 44 | 20 |
+| pincer | **none** | 13 | 1317 | 961 | 3284 | 6674 | 3700 |
+| swarm | 1 | 8 | 24 | 20 | 30 | 38 | 31 |
+| held ground | **none** | 10 | 32 | 15 | 35 | 33 | 11 |
+| glass cannons | **none** | 2 | 10 | 4 | 14 | 8 | **none** |
+| bulwark | **none** | 4 | 29 | 14 | 8 | 4 | **none** |
+| nets meet | 10 | 33 | 136 | 73 | 107 | 154 | 56 |
+| Families in a legal group | 8 | 22 | 42 | 36 | 49 | 51 | 50 |
+| Eligible alone, absent from groups | 5:35, 5:37, 5:39, 5:41, 5:42, 5:43, 5:47, 5:53, 5:54, 5:55, 6:04, 6:15, 6:20, 6:22, 6:23, 6:24, 6:27 | 5:33, 5:35, 5:39, 5:53, 5:54, 5:55, 5:56, 6:15, 6:22 | 6:22, 6:25 | 5:33, 5:38, 5:39, 5:46, 5:56, 6:15, 6:22, 6:25 | 6:16, 6:25 | none | 6:25 |
+
+**BN6+BN4, under both caps**
+
+| Template | Act 1 | Act 2 | Act 3 | Act 4 | Act 5 | Act 6 | Nest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| wall and artillery | 1 | 23 | 66 | 23 | 34 | 71 | 18 |
+| panel war | 2 | 11 | 16 | 16 | 19 | 28 | 18 |
+| summoner and guard | **none** | **none** | **none** | **none** | **none** | **none** | **none** |
+| clashing answers | 3 | 17 | 49 | 15 | 38 | 56 | 9 |
+| one element | 1 | 4 | 27 | 9 | 18 | 25 | 5 |
+| pincer | **none** | 145 | 968 | 804 | 1560 | 2955 | 1419 |
+| swarm | 1 | 9 | 19 | 17 | 26 | 28 | 26 |
+| held ground | **none** | 11 | 21 | 10 | 23 | 23 | 5 |
+| glass cannons | **none** | 2 | 7 | 1 | 8 | 11 | **none** |
+| bulwark | **none** | 6 | 23 | 8 | 5 | **none** | **none** |
+| nets meet | 4 | 13 | 42 | 22 | 30 | 29 | 13 |
+| Families in a legal group | 9 | 25 | 35 | 33 | 40 | 42 | 41 |
+| Eligible alone, absent from groups | 4:65, 4:66, 4:67, 4:69, 4:72, 4:73, 4:76, 4:77, 4:80, 6:04, 6:15, 6:20, 6:22, 6:24, 6:27 | 4:69, 6:15, 6:22 | 6:22, 6:25 | 4:75, 6:15, 6:22, 6:25 | 6:16, 6:25 | none | 6:25 |
 
 **BN6+BN5+BN4, under both caps**
 
 | Template | Act 1 | Act 2 | Act 3 | Act 4 | Act 5 | Act 6 | Nest |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| wall and artillery | 1 | 18 | 156 | 53 | 106 | 196 | 57 |
-| panel war | 8 | 15 | 61 | 34 | 65 | 105 | 44 |
-| summoner and guard | **none** | **none** | 11 | 7 | 10 | 13 | 7 |
-| clashing answers | 6 | 34 | 124 | 58 | 99 | 151 | 57 |
+| wall and artillery | 3 | 35 | 203 | 82 | 143 | 257 | 94 |
+| panel war | 12 | 30 | 90 | 60 | 96 | 141 | 71 |
+| summoner and guard | **none** | **none** | 12 | 8 | 11 | 14 | 8 |
+| clashing answers | 6 | 34 | 125 | 58 | 100 | 152 | 57 |
 | one element | 1 | 11 | 56 | 22 | 44 | 67 | 29 |
-| pincer | **none** | 145 | 2984 | 2229 | 6013 | 11471 | 6232 |
-| swarm | 1 | 9 | 28 | 22 | 34 | 45 | 37 |
-| held ground | **none** | 12 | 40 | 15 | 37 | 37 | 11 |
-| glass cannons | **none** | 2 | 11 | 4 | 16 | 15 | **none** |
-| bulwark | **none** | 5 | 35 | 14 | 8 | 4 | **none** |
-| nets meet | 15 | 51 | 206 | 113 | 158 | 215 | 85 |
+| pincer | **none** | 302 | 4184 | 3165 | 7747 | 14420 | 8028 |
+| swarm | 1 | 12 | 32 | 26 | 38 | 49 | 41 |
+| held ground | **none** | 19 | 49 | 21 | 46 | 47 | 16 |
+| glass cannons | **none** | 3 | 12 | 5 | 16 | 21 | **none** |
+| bulwark | **none** | 8 | 38 | 16 | 9 | 5 | **none** |
+| nets meet | 16 | 55 | 224 | 119 | 163 | 221 | 86 |
+| Families in a legal group | 13 | 35 | 57 | 50 | 64 | 66 | 65 |
+| Eligible alone, absent from groups | 4:65, 4:66, 4:67, 4:69, 4:72, 4:73, 4:76, 4:77, 4:80, 5:35, 5:37, 5:39, 5:41, 5:42, 5:43, 5:47, 5:53, 5:54, 5:55, 6:04, 6:15, 6:20, 6:22, 6:24, 6:27 | 4:69, 5:33, 5:39, 5:53, 5:54, 5:55, 5:56, 6:15, 6:22 | 6:22, 6:25 | 4:75, 5:33, 5:38, 5:39, 5:46, 5:56, 6:15, 6:22, 6:25 | 6:16, 6:25 | none | 6:25 |
 
 ### Every battle sampled
 

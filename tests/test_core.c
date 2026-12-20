@@ -10196,19 +10196,30 @@ static void test_groups(void) {
 	GroupLimits act1 = group_limits_kind(2, 0, GROUP_NETS_ALL, GROUP_PLAIN), act3 = group_limits_kind(8, 0, GROUP_NETS_ALL, GROUP_EASED);
 	CHECK(act1.cost == group_cost_cap(0) && act3.cost == group_cost_cap(2) * 2 / 3 && group_cost_cap(1) > group_cost_cap(0),
 		"groups: an act's cap on cost, an eased battle's two thirds of it");
+}
 
-	/* (the pairs' pass: two families that press harder together are predicted that much harder, by the larger of their
-	 * hits over their V1's; the table's first pair, made a wall and its artillery here) */
+static void test_group_pairs(void) {
+	const GroupVer none = { -1, 0, 0, 0 };
+	Fills f = { 0, { { 0 } } };
 	CHECK(group_pairs_count > 0, "groups: the pairs' pass has its pairs");
+	for (int i = 0; i < group_pairs_count; ++i) {
+		const GroupPair *p = &group_pairs[i];
+		CHECK(p->family_a < p->family_b && (p->extra || p->cost) &&
+			group_pair_extra(p->net_a, p->family_a, p->net_b, p->family_b) == p->extra &&
+			group_pair_extra(p->net_b, p->family_b, p->net_a, p->family_a) == p->extra &&
+			group_pair_cost(p->net_a, p->family_a, p->net_b, p->family_b) == p->cost &&
+			group_pair_cost(p->net_b, p->family_b, p->net_a, p->family_a) == p->cost,
+			"groups: measured pair %d and %d found in both orders", p->family_a, p->family_b);
+		CHECK(!group_pair_extra(-1, p->family_a, p->net_b, p->family_b) &&
+			!group_pair_cost(p->net_b, p->family_b, -1, p->family_a), "groups: a pair needs both matching nets");
+	}
 	/* (the first pair that presses harder, and the first that costs more: the table holds both kinds) */
 	const GroupPair *gp = &group_pairs[0], *gc = &group_pairs[0];
 	for (int i = 0; i < group_pairs_count && !gp->extra; ++i) gp = &group_pairs[i];
 	for (int i = 0; i < group_pairs_count && !gc->cost; ++i) gc = &group_pairs[i];
-	int extra = group_pair_extra(gp->net_a, gp->family_a, gp->net_b, gp->family_b);
-	CHECK(extra == gp->extra && extra > 0 && group_pair_extra(gp->net_b, gp->family_b, gp->net_a, gp->family_a) == extra &&
-		!group_pair_extra(gp->net_a, gp->family_a, gp->net_a, gp->family_a), "groups: a pair's excess either way round, none with itself");
-	CHECK(gc->cost > 0 && group_pair_cost(gc->net_a, gc->family_a, gc->net_b, gc->family_b) == gc->cost &&
-		group_pair_cost(gc->net_b, gc->family_b, gc->net_a, gc->family_a) == gc->cost, "groups: a pair's cost past its families' own, either way round");
+	int extra = gp->extra;
+	CHECK(extra > 0 && gc->cost > 0 && !group_pair_extra(gp->net_a, gp->family_a, gp->net_a, gp->family_a),
+		"groups: both excesses measured, none with itself");
 	/* (... which a group's predicted cost adds, by the larger of its two families' hits over their V1's) */
 	GroupFam costly[2] = {
 		{ gc->family_a, gc->net_a, GROUP_FRONT, 0, 0, 5, { { 10, 50, 10, 0 }, { 11, 60, 20, 0 }, none, none, none, none }, 10 },
@@ -10578,6 +10589,7 @@ int main(int argc, char **argv) {
 	test_analytics_online();
 	test_visitors();
 	test_groups();
+	test_group_pairs();
 	test_carriers();
 	test_group_arc();
 	test_group_rebuild();

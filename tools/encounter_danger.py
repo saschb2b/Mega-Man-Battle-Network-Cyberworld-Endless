@@ -101,14 +101,7 @@ def pair_battles(done):
     import encounter_tags as tags
     fams = tags.load()[0]
     tags.measured(fams)
-    pool = sorted((f for f in fams.values() if not f.summoned and not f.bound and f.pressure is not None and 0 in f.ver), key=lambda f: (f.net, f.ai))
-    out = []
-    for i, a in enumerate(pool):
-        for b in pool[i + 1:]:
-            label = f'{a.key}+{b.key}'
-            if label not in done:
-                out.append((label, tags.spec_of(tags.place([a, b], [0, 0]))))
-    return out
+    return [(label, spec) for label, spec in tags.pair_specs(fams).items() if label not in done]
 
 
 def main():

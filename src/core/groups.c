@@ -20,12 +20,19 @@ const GroupTag *group_tag(int net, int family) {
 
 bool group_field_fair(int field) { return field >= 0 && field < 256 && (group_fair_fields[field >> 3] >> (field & 7) & 1); }
 
+/* A fill checks every pair at many versions. The measured table is
+ * sorted by the two engine family numbers, lower number first. */
 static const GroupPair *pair_of(int net_a, int family_a, int net_b, int family_b) {
-	for (int i = 0; i < group_pairs_count; ++i) {
-		const GroupPair *p = &group_pairs[i];
-		if ((p->net_a == net_a && p->family_a == family_a && p->net_b == net_b && p->family_b == family_b) ||
-			(p->net_a == net_b && p->family_a == family_b && p->net_b == net_a && p->family_b == family_a))
-			return p;
+	bool swap = family_b < family_a;
+	int a = swap ? family_b : family_a, b = swap ? family_a : family_b;
+	int lo = 0, hi = group_pairs_count;
+	while (lo < hi) {
+		int mid = lo + (hi - lo) / 2;
+		const GroupPair *p = &group_pairs[mid];
+		if (p->family_a < a || (p->family_a == a && p->family_b < b)) lo = mid + 1;
+		else if (p->family_a != a || p->family_b != b) hi = mid;
+		else if (swap) return p->net_a == net_b && p->net_b == net_a ? p : NULL;
+		else return p->net_a == net_a && p->net_b == net_b ? p : NULL;
 	}
 	return NULL;
 }

@@ -151,6 +151,12 @@ int pacing_groups_report(FILE *out) {
 		group_pressure_cap(0), group_pressure_cap(1), group_pressure_cap(2), group_pressure_cap(3), group_pressure_cap(4), group_pressure_cap(5),
 		group_pressure_cap(6), group_cost_cap(0), group_cost_cap(1), group_cost_cap(2), group_cost_cap(3), group_cost_cap(4), group_cost_cap(5),
 		group_cost_cap(6));
+	/* A family missing from the dump never passes a cap, so the rolls alone cannot catch it. */
+	for (int i = 0; i < n; ++i) {
+		if (pool[i].pressure >= 0 && pool[i].cost >= 0) continue;
+		fprintf(out, "  OVER missing measurements for net %d family %d\n", pool[i].net, pool[i].family);
+		++flagged;
+	}
 	for (unsigned s = 0; s < sizeof SETS / sizeof *SETS; ++s)
 		if ((SETS[s].nets & have) == SETS[s].nets) set_report(out, pool, n, SETS[s].name, SETS[s].nets);
 	fprintf(out, "\nGroup battles rolled with the ROMs read (%d a line: the layer's seed and the battle's index): HP lowest / median /\n"
@@ -196,10 +202,40 @@ static int pays_kinds(const Pays *p) {
 
 #define ARCS 200   /* runs' arcs rolled an act's area */
 
+/* Pool membership alone does not say which families survive the caps,
+ * the signature and the choice of partners. Count the resulting fights. */
+typedef struct {
+	int count, trios, hp, hit, pressure, cost;
+	FamilyMask families;
+} BeatStats;
+
+static void count_beat(BeatStats *s, const Encounter *e, int hp, int hit, int pressure, int cost) {
+	++s->count;
+	s->trios += e->nfoes == 3;
+	s->hp += hp;
+	s->hit += hit;
+	s->pressure += pressure;
+	s->cost += cost;
+	family_mask_join(&s->families, e->from_families);
+}
+
+static void print_curve(FILE *out, const BeatStats *curve) {
+	fprintf(out, "\nFirst Net, ordinary arc battles only, each area's seeds weighted equally. Layer 1 uses the second battle.\n"
+		"  layer   rolls   families   trios   mean group HP   hardest hit (mean)   mean pressure   mean cost\n");
+	for (int i = 0; i < CYCLE_LAYERS; ++i) {
+		const BeatStats *s = &curve[i];
+		int n = s->count, kinds = 0;
+		if (!n) continue;
+		for (int f = 1; f < FAMILY_MASK_BITS; ++f) kinds += family_mask_has(s->families, f);
+		fprintf(out, "  %5d %7d %10d %6d%% %15d %20d %15d %11d\n", i + 1, n, kinds, s->trios * 100 / n,
+			s->hp / n, s->hit / n, s->pressure / n, s->cost / n);
+	}
+}
+
 /* One beat of an arc as its battle, against limits `l`: 1 where it lies
  * past one (HP over the top, or under the floor where `floor`; the hit;
  * the pressure; a panel), its pressure into *most where it is more */
-typedef struct { uint32_t seed; int area; Pays *pays; FILE *list; } ArcRun;
+typedef struct { uint32_t seed; int area; Pays *pays; FILE *list; BeatStats *curve; } ArcRun;
 
 /* (a beat's battle listed once, as the `foes` step takes it: enemy ids in hex at column and row from 1, for
  * tools/encounter_danger.py battles; act 1's alone, whose beats are few enough to fight each) */
@@ -225,13 +261,14 @@ static int beat_over(const ArcRun *run_, int depth, bool challenge, const GroupL
 	if (!challenge && loot_paying_id(&e)) pays_row(run_->pays, loot_paying_id(&e));
 	if (run_->list && !challenge) beat_listed(run_->list, &e, e.arc_beat);
 	measure(&e, &hp, &hit, &pressure, &cost);
+	if (!challenge && run_->curve) count_beat(&run_->curve[depth - 1], &e, hp, hit, pressure, cost);
 	if (pressure > *most) *most = pressure;
 	return (floor && hp < l->band.lo) || hp > l->band.hi || hit > l->band.cap || pressure < 0 || pressure > l->pressure || cost > l->cost ||
 		misplaced(&e) || !e.signature;
 }
 
 /* ARCS runs' arcs of act `act` (0-5, 6 the Nest; cycle `loop`) in area `b` */
-static int arcs(FILE *out, int act, int loop, int b) {
+static int arcs(FILE *out, int act, int loop, int b, BeatStats *curve) {
 	int first = loop * CYCLE_LAYERS + act * 3 + 1, stage = loot_stage_allowed(first), made = 0, home = 0, over = 0, challenges = 0;
 	int most[ARC_BEATS + 1] = { 0 }, seen[GROUP_POOL_MAX] = { 0 }, kinds = 0;
 	Pays arc_pays = { 0, 0, 0, { 0 } }, own_pays = { 0, 0, 0, { 0 } };
@@ -253,7 +290,7 @@ static int arcs(FILE *out, int act, int loop, int b) {
 		++made;
 		home += arc.home;
 		kinds += !seen[arc.signature]++;
-		ArcRun of = { seed, b, &arc_pays, act == 0 && loop == 0 ? out : NULL };
+		ArcRun of = { seed, b, &arc_pays, act == 0 && loop == 0 ? out : NULL, curve };
 		if (act == 6) {
 			over += beat_over(&of, first, false, &plain, true, &most[ARC_CONSTELLATION]);
 			continue;
@@ -416,6 +453,7 @@ static int endless_at(FILE *out, int depth) {
 
 int pacing_arcs_report(FILE *out) {
 	int flagged = 0;
+	BeatStats curve[CYCLE_LAYERS] = { 0 };
 	fprintf(out, "\nThe acts' arcs (group_arc.h; every run's, --dev noarc without): %d runs' arcs an act's area, by their seeds. How\n"
 		"many acts have one, the share whose signature is one of the area's own (three quarters of act 1's, half, a third, a\n"
 		"quarter; the deep any family), how many families were a signature, the most pressure of each beat against its cap, and\n"
@@ -423,13 +461,15 @@ int pacing_arcs_report(FILE *out) {
 	for (int act = 0; act < PACING_ACTS; ++act) {
 		uint8_t areas[PACING_AREA_POOL] = { act == 4 ? BIOME_UNDERNET : act == 5 ? BIOME_GRAVEYARD : BIOME_NEST };
 		int na = act < 4 ? pacing_area_pool(act, areas) : 1;
-		for (int i = 0; i < na; ++i) flagged += arcs(out, act, 0, areas[i]);
+		for (int i = 0; i < na; ++i) flagged += arcs(out, act, 0, areas[i], curve);
 	}
-	flagged += arcs(out, 0, 1, BIOME_CENTRAL) + arcs(out, 3, 1, BIOME_SKY);
+	print_curve(out, curve);
+	flagged += arcs(out, 0, 1, BIOME_CENTRAL, NULL) + arcs(out, 3, 1, BIOME_SKY, NULL);
 	flagged += arcs_apart_report(out);
 	flagged += rebuilds(out, CYCLE_LAYERS + 1);
 	flagged += rebuilds(out, 2 * CYCLE_LAYERS + 1);
-	static const int deep[] = { 200, 390, 941 };
+	/* Compare the same position in act 4 as the third role opens up. */
+	static const int deep[] = { 29, 48, 67, 86, 162, 200, 390, 941 };
 	for (unsigned i = 0; i < sizeof deep / sizeof *deep; ++i) flagged += endless_at(out, deep[i]);
 	return flagged;
 }
