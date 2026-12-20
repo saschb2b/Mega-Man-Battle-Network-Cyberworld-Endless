@@ -263,6 +263,7 @@ static void write_state(const char *path) {
 	if (!f) return;
 	fprintf(f, "frame %llu\nscene %s\n", (unsigned long long)P.frame, scene_current() ? scene_current()->name : "none");
 	fprintf(f, "screen %s\n", screen_name());
+	fprintf(f, "uidensity %d\n", P.density ? P.density : 1);
 	if (scene_current() == &scene_emu) director_describe(f);
 	/* (online play's lines: the visit, the Square, a trade, a NetBattle) */
 	if (scene_current() == &scene_emu) online_screen_describe(f);

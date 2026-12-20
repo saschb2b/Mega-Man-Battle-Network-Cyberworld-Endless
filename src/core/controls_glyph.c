@@ -7,15 +7,11 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "controls_glyph_detail.h"
 #include "gfx.h"
 #include "minifont.h"
 #include "padmap.h"
 #include "pet_look.h"
-
-enum {
-	PLAIN, KEY, BUTTON, CROSS, CIRCLE, SQUARE, TRIANGLE, MENU, VIEW, PLUS, MINUS,
-	ENTER, SPACE, TAB, BACKSPACE, LEFT_LIP, RIGHT_LIP
-};
 
 /* The same letter can be a key, a round face button or a shoulder. */
 int controls_glyph(int style, const char *name) {
@@ -86,6 +82,7 @@ static const uint16_t *shape(int glyph, bool small) {
 }
 
 void controls_glyph_draw(int x, int y, int glyph, const char *name, bool small, bool lit) {
+	if (controls_glyph_detail(x, y, glyph, name, small, lit)) return;
 	const uint16_t *rows = shape(glyph, small);
 	int n = small ? 7 : 11;
 	SDL_Color ink = LOOK_NAVY_LO;

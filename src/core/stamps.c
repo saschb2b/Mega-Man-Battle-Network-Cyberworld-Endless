@@ -139,7 +139,9 @@ static void navigator(int x, int y, AchievementRow r) {
 	if (r.earned) action = !A.memory ? "CHAT" : achievement_count(true) ? "NEXT" : "GOAL";
 	const char *words = A.memory ? stamp_memory(r.id) : r.goal;
 	look_title(box.x + 4, box.y + 5, r.name, LOOK_NAVY);
-	fill_rect(box.x + 3, box.y + 15, box.w - 6, 1, LOOK_INK_SHADE);
+	look_rule(box.x + 3, box.y + 15, box.w - 6, LOOK_INK_SHADE);
+	if (P.density && r.target > 1 && r.value > 0)
+		look_rule(box.x + 3, box.y + 15, (box.w - 6) * r.value / r.target, LOOK_GREEN_LO);
 	look_tag(x + 229 - look_caps_width(action) - 8, y + 97, look_caps_width(action) + 8, 7, action, LOOK_BAND);
 	if (r.fresh) look_new(x + 80, y + 98, "NEW");
 	else if (r.pinned) look_new(x + 80, y + 98, "PINNED");

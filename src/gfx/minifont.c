@@ -2,6 +2,8 @@
 #include "minifont.h"
 
 #include "gfx.h"
+#include "pet_type.h"
+#include "platform.h"
 
 /* Each glyph is five rows of three pixels, the top row in the highest
  * bits, the left pixel the row's highest bit; a row is written as its
@@ -81,6 +83,7 @@ int minifont_width(const char *s, int scale) {
 }
 
 void minifont_draw(int x, int y, const char *s, SDL_Color c, int scale) {
+	if (P.density && scale == 1 && pet_type_mini(x, y, s, c)) return;
 	SDL_Rect px[256];
 	int n = 0;
 	for (; *s; ++s, x += 4 * scale) {

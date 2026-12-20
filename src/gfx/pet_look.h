@@ -155,6 +155,8 @@ void look_pointer(int x, int y, int size, bool left, SDL_Color c);
  * a pixel right and below (alpha 0: none) */
 #define LOOK_CAPS_H 5
 int look_caps_width(const char *s);
+/* A one-texel rule, centred within a logical row. */
+void look_rule(int x, int y, int w, SDL_Color ink);
 void look_caps(int x, int y, const char *s, SDL_Color c, SDL_Color shade);
 /* minifont's small letters on the body, `c` with the body's dark shade under them */
 void look_note(int x, int y, const char *s, SDL_Color c);

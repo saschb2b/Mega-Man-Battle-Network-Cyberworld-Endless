@@ -193,6 +193,7 @@ static void tabs_draw(int x0, int y0) {
 	for (size_t n = strlen(name); n > 1 && minifont_width(name, 1) > right - end - 8; ) name[--n] = 0;
 	look_note(x0 + right - minifont_width(name, 1), y0 + HEAD_Y + 2, name, C.tab == TAB_PAD && !C.has_pad ? LOOK_GREEN_HI : LOOK_PAGE);
 	int main_x = MAIN_X + CELL_W - 8 - look_caps_width("Main"), also_x = ALSO_X + CELL_W - 8 - look_caps_width("Also");
+	if (P.density) { main_x = MAIN_X; also_x = ALSO_X; }
 	look_caps(x0 + main_x, y0 + COL_Y, "Main", LOOK_PAGE, LOOK_EDGE_LO);
 	look_caps(x0 + also_x, y0 + COL_Y, "Also", LOOK_PAGE, LOOK_EDGE_LO);
 }
@@ -263,6 +264,7 @@ void controls_describe(FILE *f) {
 static void bottom_draw(int x0, int y0) {
 	int a[ITEMS], b[ITEMS], y = y0 + BOTTOM_Y;
 	item_spans(a, b);
+	if (P.density) look_rule(x0 + 14, y - 1, CORE_W - 32, LOOK_SLOT);
 	for (int i = 0; i < ITEMS; ++i) {
 		bool on = C.row == ROW_BOTTOM && C.item == i && !C.ask && !C.confirm;
 		look_text(x0 + a[i], y + 1, item_name(i), on ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
@@ -286,6 +288,10 @@ static void note_words(char *s, size_t n) {
 
 bool controls_note_draw(int cx, int y, const char *s, SDL_Color c) {
 	/* (the bold letters, narrower than the list's: a line of them, or two of the small ones) */
+	if (P.density && look_text_width(s) <= CORE_W - 12) {
+		look_text(cx, y, s, c, LOOK_NAVY_LO, TEXT_CENTER);
+		return false;
+	}
 	if (text_width(s) <= CORE_W - 12) {
 		text_draw(cx, y, s, c, TEXT_CENTER);
 		return false;

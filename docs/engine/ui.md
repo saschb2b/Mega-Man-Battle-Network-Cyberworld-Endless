@@ -122,6 +122,34 @@ information strip. The result offers Save video here, and Records uses
 the same position for Stamps. During export the strip gives progress
 and Cancel.
 
+### Display density
+
+The field still fits the whole 240 by 160 picture. The owner asked for
+extra precision in the engine's own screens on 20 December 2026.
+A PET panel or a mapped glyph can start a finer drawing grid partway
+through a frame. Draw the field once, copy it across at whole scale,
+then continue in order. A later window, fade or cursor still covers
+what came before. A frame without these elements skips the extra pass.
+
+Keep layout and taps in the same logical coordinates.
+[SDL's drawing scale](https://wiki.libsdl.org/SDL2/SDL_RenderSetScale)
+lets the panel use those coordinates. Inside a label or button the
+renderer positions strokes in individual texels. The small labels
+use seven rows of letter design in the old five-row space. Body text
+joins diagonal strokes from the player's chat font. Word wrapping
+keeps the original advances. The courier uses thin row dividers.
+A counted stamp fills its underline in proportion to the goal.
+
+At least two output pixels per game pixel on both axes are needed.
+Use a whole density from two to four, preferring a divisor of the
+display scale. Reuse the sharp-fill target where it fits. The density
+budget limits the page to one megapixel. On PSP and 3DS, during smooth
+motion blending, on a software display or when the target is unavailable,
+keep the native page. The second screen keeps its own drawing surface.
+Headless display checks can use a software renderer to exercise the
+larger grids. Compare whole `--screen-shot` frames at the actual display
+sizes. A `--shot` capture measures the logical canvas.
+
 ### Keys in play
 
 The owner's call on 15 December 2026 applies to new screens and to

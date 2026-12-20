@@ -48,6 +48,15 @@ CONTINUE = [('expect', 'cursor=continue'), *RESUME]
 ALBUM = [MENU, ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=stamps')]
 
 MANY = {
+    'stamps-density': dict(START=FRESH + ' --size 720x480', STEPS=[
+        *ALBUM, ('expect', 'uidensity=3'), ('expect', 'clippedgoals=0'),
+        ('do', 'press R; wait 6; press A; wait 10'), ('expect', 'pinned=yes'),
+        ('do', 'press B; wait 10'), ('expect', 'uidensity=1'),
+        ('restart', FRESH + ' --size 240x160'), *ALBUM,
+        ('expect', 'uidensity=1'), ('expect', 'award=Top marks'), ('expect', 'pinned=yes'),
+        ('restart', FRESH + ' --size 640x480'), *ALBUM,
+        ('expect', 'uidensity=3'), ('expect', 'award=Top marks'), ('expect', 'pinned=yes'),
+    ]),
     'stamps-pin': dict(START=FRESH, STEPS=[
         *ALBUM, ('expect', 'award=Open the gate'), ('expect', 'clippedgoals=0'),
         ('do', 'press R; wait 6; press DOWN; wait 6; press RIGHT; wait 6; press A; wait 10'),

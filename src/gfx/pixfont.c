@@ -10,6 +10,8 @@
 #include <string.h>
 
 #include "gfx.h"
+#include "pet_type.h"
+#include "platform.h"
 
 typedef struct {
 	char ch;
@@ -194,6 +196,7 @@ void pixfont_draw(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int
 	if (!runs_built) build_runs();
 	if (align == PIXFONT_CENTER) x -= pixfont_width(s, scale) / 2;
 	else if (align == PIXFONT_RIGHT) x -= pixfont_width(s, scale);
+	if (P.density && scale == 1 && pet_type_pixel(x, y, s, c, shade, widths)) return;
 	if (shade.a) draw_pass(x + scale, y + scale, s, shade, scale);
 	draw_pass(x, y, s, c, scale);
 }

@@ -22,6 +22,8 @@ typedef struct {
 	SDL_Window *window;
 	SDL_Renderer *renderer;
 	SDL_Texture *canvas;
+	SDL_Texture *detail; /* PET page over the field, only on frames that need it */
+	int density;         /* its pixels per logical pixel, 0 on the normal canvas */
 	int screen_w, screen_h;
 	int w, h;          /* logical canvas */
 	int scale;
@@ -102,6 +104,10 @@ int platform_keys_pressed(int *out, int most);
  * open, else the touch controls (platform_poll's, and --taps' in tests). */
 void platform_finger(uint32_t type, SDL_FingerID id, float x, float y);
 void platform_begin_frame(void);
+/* From here the PET can use a finer grid. Positions and taps stay logical. */
+void platform_detail_begin(void);
+void platform_detail_reset(void);
+void platform_detail_snapshot(void);
 void platform_end_frame(void);
 /* Apply fx_mosaic and fx_fade to the canvas (called once the scene has drawn). */
 void platform_apply_effects(void);
