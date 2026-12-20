@@ -1,0 +1,9 @@
+{
+  "branch": "rom-census-world",
+  "what": "Census of map groups, tile sets, backdrops and animations",
+  "takes": {},
+  "units": [
+    "ROM inventory of map groups, tile sets, backdrops and animations"
+  ],
+  "run": false
+}
