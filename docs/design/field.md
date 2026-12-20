@@ -10,7 +10,7 @@ roles: ["LOOK_BAND_H", "LOOK_RAIL", "LOOK_FRAME", "LOOK_TEXT"]
 ja_rules: {"Usage": "位置を確かめるときはマップ、一時的な出来事には短い通知を使います。地名を見出しに置き、マスを空けます。", "Avoid": "到着した地名をマップの上に残すと現在地と競合します。地図には専用の見出しを使います。", "Accessibility": "原寸で地名、数、位置の印を読みます。消音し、通知がHPや次の操作を隠さないか確認します。", "Behaviour": "経路、価格、時間は情報として示し、脅威の動きは危険なときに限ります。ライバル自身の言葉を使い、登場までは正体を伏せます。", "Review": "最初の表示から静止までを見ます。未知の相手と標語だけの寄り道を比べ、地図の終了と通知からメニューへの切替を実際の画面で確認します。"}
 site: {"story": "map", "label": ["Map", "マップ"], "also": {"act": ["New act", "次の章の到着"], "arrival": ["Area arrival", "エリア到着"], "guardian": ["Guardian", "ガーディアン"]}}
 ja: ["フィールド上の表示", "到着時や移動中、セーブ時や戦闘直前にもフィールドの様子が分かります。", "HPを残し、反対側の隅を小さな通知に使います。到着時には中央にエリア名を出し、マップでは地名を見出しにします。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

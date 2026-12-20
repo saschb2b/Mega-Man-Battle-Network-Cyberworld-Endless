@@ -11,7 +11,7 @@ variants:
   result: [7, 33, 226, 58, ["Result · foe and remaining HP", "結果・相手と残りHP"]]
   records: [7, 33, 226, 73, ["Records · collection and loadout", "記録・収集と構成"]]
 ja: ["周回のまとめ", "結果で原因と集計を示し、記録で周回の位置付けを伝えます。", "タブの下に相手とHP、集計、短い説明を並べます。保存操作は結果に添えます。", "結果にコレクション全体を載せず、閲覧用の記録に操作カーソルを付けません。", "高さ58の結果欄で相手と残りHPのバーと数字を並べ、下に高さ22の集計と高さ37の説明を置きます。", "バーの色に頼らず勝敗、相手、HPの数値を読みます。記録と往復して使える操作を確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/outcome.md
   - resource: docs/engine/ui.md

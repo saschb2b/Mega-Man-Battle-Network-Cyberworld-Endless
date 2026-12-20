@@ -3,7 +3,7 @@ type: Feature
 title: "From the Net Square"
 description: "Challenging a player from his card in the Net Square: Battle and Team up in BN6's chat boxes, offered where both devices support NetBattles, the question and answer, and the New 3DS declining."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T17:58:02Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # From the Net Square

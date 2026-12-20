@@ -12,7 +12,7 @@ variants:
   arrival: [0, 43, 240, 71, ["Area · name and motto", "エリア・名前と標語"]]
   guardian: [0, 116, 240, 44, ["Reveal · name and epithet", "登場・名前と二つ名"]]
 ja: ["到着と登場", "到着では地名、登場では判明した相手を大きく示します。", "静止中に場所を読めるようにし、相手の名前は登場してから示します。", "未確認の信号を実名にせず、セーブ通知で地名を隠しません。", "章や場所を中央の帯に、標語を下に置きます。判明した相手の登場では姿と名前を別の領域に置きます。", "消音して静止中に止め、動きや色に頼らず名前、警告、セーブの表示を確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/field.md
   - resource: docs/engine/ui.md

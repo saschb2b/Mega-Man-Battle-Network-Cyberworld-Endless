@@ -16,7 +16,7 @@ variants:
   request: [10, 20, 218, 24, ["Objective with payment", "目的と報酬"]]
   library: [89, 32, 135, 16, ["Collection entry · name and code", "一覧・名前とコード"]]
 ja: ["選択行", "実行できない項目にも説明を読むために選択が移る場合があります。", "名前、利用可否、結果を一緒に見せます。途絶えた道も矢印で指して理由を読めます。", "カーソルがあるだけで決定できると判断しません。質問に移ったら元の矢印を弱めます。", "名前と必要な説明を行に置き、右端に費用や状態を置きます。進めない道も選択中の矢印と不可の説明を同時に示します。", "信号消失に移り、閉じた理由を読んで別の行に移れ、進める未知の道と区別できるか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/lists.md
   - resource: docs/engine/ui.md

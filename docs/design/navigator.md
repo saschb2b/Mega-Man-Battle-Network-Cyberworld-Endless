@@ -11,7 +11,7 @@ ja_rules: {"Usage": "事実だけなら説明欄、話し手がいるならナ�
 states: [[["Object", "物"], ["Label the facts in the information box.", "説明欄に対象の情報を置きます。"]], [["Speaker", "話し手"], ["Reserve the face slot and up to three lines.", "顔の位置と最大3行を確保します。"]], [["Question", "質問"], ["Keep both answers on the last line.", "最後の行に答えを2つ並べます。"]]]
 site: {"story": "gift", "label": ["Dive Gift · memory", "ギフト・メモリ"]}
 ja: ["ナビと情報欄", "話し手と選んだもの、その説明を一か所で読めるようにします。", "物の説明は情報欄に。ナビが話すときは顔と白い紙面を添えます。標準のナビ欄には40×48の顔と最大3行の文章が入ります。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

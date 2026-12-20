@@ -10,7 +10,7 @@ roles: ["LOOK_BAND", "LOOK_GOLD", "LOOK_NAVY_LO", "LOOK_TEXT", "LOOK_NAV_H", "LO
 ja_rules: {"Usage": "各ルートの費用と特徴を比べます。選択行から図の枠をたどり、警告を読みます。", "Avoid": "未登場の相手を名指しすると正体が分かってしまいます。信号の強さと判明している立ち寄り先だけを出します。", "Accessibility": "経路を静止させて消音し、選択行、終点の枠、警告が一致するか見ます。最長の地名と費用を並べて読みます。", "Behaviour": "枠、金色の印、矢印を同じ行に結びます。未知の行き先と失った信号を区別し、戦利品は約束しません。ナビが感知できることだけを伝えます。", "Review": "再訪に移り最初のタブに戻り、費用のかかる道と封じられた3行目を確認します。携帯機の大きさで、経路が止まっても読めるかを見ます。"}
 site: {"story": "fork", "label": ["Risk", "危険な道"], "also": {"missed": ["Signal lost", "失われた信号"]}}
 ja: ["ルート選択", "パネルの上で道を比べ、選んだルートを目的地までたどれます。", "画面名はROUTE。別のページがあるときだけタブを出し、移動先に対応するボタンを表示します。名前と費用は同じ行に、立ち寄り先はその下に置きます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

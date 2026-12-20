@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-20T16:50:50Z
-* **Update**: devtools/tile-test.md (Red Sun's Net floors, their joins and how to check the moving backdrops), code/net-and-map.md (the drawing pass), code/tests.md (the synthetic plates).

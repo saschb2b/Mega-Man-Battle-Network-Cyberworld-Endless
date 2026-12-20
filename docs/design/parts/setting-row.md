@@ -15,7 +15,7 @@ variants:
   display: [9, 41, 211, 17, ["Display · switch a setting", "画面・設定切替"]]
   records: [10, 60, 220, 44, ["Reference · read-only loadout", "参照・変更できない構成"]]
 ja: ["設定行", "左の名前に、値、色見本、別画面への入口を組み合わせます。", "その場で変更する値は左右の印で挟みます。操作設定では編集画面を開く矢印を一つ置きます。", "閲覧専用の数値を矢印で挟みません。記録は終わった周回の情報です。", "設定では行を13ピクセルずつ送ります。左端の矢印の後に名前、右側には値と左右の印、または進む印を1つ置きます。", "最長の値で消音して移動し、子画面、閲覧専用、変更可能な項目が見分けられるか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/settings.md
   - resource: docs/engine/ui.md

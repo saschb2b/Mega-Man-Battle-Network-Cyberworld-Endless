@@ -3,7 +3,7 @@ type: Feature
 title: "Emotes"
 description: "Emotes in the Square (issue #176, protocol v14): twelve emotes in BN6's own poses and sounds (`square_emote.c`), favourites on L and a direction, the SELECT strip and the palette (issue #178), aimed waves, the beat."
 tags: [online]
-generated: { by: claude-code/unrecorded, at: 2026-10-22T20:25:41Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # Emotes

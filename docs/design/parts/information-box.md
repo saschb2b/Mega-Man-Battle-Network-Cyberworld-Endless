@@ -19,7 +19,7 @@ variants:
   records: [5, 106, 230, 49, ["Run seed and log action", "シードとログ操作"]]
   vault: [5, 104, 230, 51, ["Locked · missing requirement", "施錠中・不足条件"]]
 ja: ["説明欄", "選んだ項目や設定を話し手なしで説明します。", "選択に合わせて説明を替え、見本がある場合は効果をその横に示します。", "機械的な設定に話す顔を付けません。誰かが話す場合はナビ欄を使います。", "白い本文はラベル帯の下です。キーの幅を取ってから折り返し、画面設定は見本の横の残り幅を使います。", "240×160で最長の説明を出し、行を替えても末尾と初期化キーが読めるか確認します。見本を隠してもう一度読みます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/navigator.md
   - resource: docs/engine/ui.md

@@ -3,7 +3,7 @@ type: Tool
 title: "The Net Square: two games at once"
 description: "Testing the Net Square on a local server: `python3 build.py server-run`, a data folder's `network.ini` or `--dev online=URL`, two `tools/play.py` games, dev steps (`emote`, `trade`, `reconnect`, `look`) and `tools/link_relay.py` for dropped links."
 tags: [devtools]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-25T16:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # The Net Square: two games at once

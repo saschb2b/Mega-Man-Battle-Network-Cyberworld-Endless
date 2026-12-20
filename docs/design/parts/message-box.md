@@ -26,7 +26,7 @@ variants:
   records: [7, 108, 226, 46, ["Records · seed and shortcut", "記録・シードと操作"]]
   defaults: [6, 90, 228, 65, ["Settings · reset question", "設定・初期化の確認"]]
 ja: ["メッセージ欄", "下の読み取り領域に見出し、補足、本文を置き、必要に応じて顔や回答を加えます。", "事実はlook_infoで示し、話者がいれば顔を加えます。質問は対象を残して最終行を両方の答えに空けます。", "どの欄も顔付きと同じ高さに固定しません。余白、文字、順序をそろえ、中身に合わせて高さを決めます。", "本文とラベル帯が基本です。標準の顔付きは高さ59、ルートは状態帯を含めて61、結果の短い説明は37ピクセルです。", "顔、操作、質問を順に出して最長の文を読みます。最後の答えが見え、長押しを離しても次の操作が決まらないか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/navigator.md
   - resource: docs/engine/ui.md

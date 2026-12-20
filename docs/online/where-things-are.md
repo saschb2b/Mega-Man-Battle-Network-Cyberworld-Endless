@@ -3,7 +3,7 @@ type: Code Map
 title: "Where things are"
 description: "Where online play lives: the game's side in `src/online/` with the gate in `director_gate.c`, the server in `server/`, the wire in `shared/online/`, each part's builds and tests; the server imports no game code."
 tags: [online]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T14:18:42Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # Where things are

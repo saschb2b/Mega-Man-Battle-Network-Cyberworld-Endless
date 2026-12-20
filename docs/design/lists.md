@@ -11,7 +11,7 @@ ja_rules: {"Usage": "項目は行、値の調整は左右の小さな矢印で�
 states: [[["Browse", "移動"], ["The row arrow moves. Its explanation follows.", "行の矢印と説明が一緒に変わります。"]], [["Scroll", "スクロール"], ["Keep the selected row visible and move the thumb.", "選択行を残し、つまみを動かします。"]], [["At a limit", "端"], ["Remove the unavailable direction mark.", "進めない方向の印を消します。"]], [["Question open", "確認中"], ["The triangle identifies the active answer.", "三角が現在の答えを示します。"]]]
 site: {"story": "audio", "label": ["Audio", "音声"]}
 ja: ["リストとカーソル", "いま選んでいる項目と、先に続くページや行を見分けられるようにします。", "水色の枠に主なリストを一つ置き、長いときは右端にスクロールバーを出します。オレンジの矢印は行、緑の三角は質問の答えを指します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

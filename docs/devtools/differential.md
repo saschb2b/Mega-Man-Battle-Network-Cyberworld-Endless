@@ -3,7 +3,7 @@ type: Tool
 title: "The differential: a moved family against its own game"
 description: "`python3 build.py xdiff` (`tools/xdiff.py`) fights each `tests/xdiff` spec in BN5's engine and BN6's with the moved family, Navi, chip or Soul, comparing traces frame by frame to PASS or FAIL; `--mutations` tests the comparator."
 tags: [devtools]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:35:45Z }
 ---
 
 # The differential: a moved family against its own game

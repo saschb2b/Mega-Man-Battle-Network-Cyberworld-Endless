@@ -37,7 +37,7 @@ variants:
   spares: [5, 0, 230, 15, ["Trade list", "交換リスト"]]
   defaults: [5, 0, 230, 15, ["Options · reset", "設定・初期化"]]
 ja: ["タイトル帯", "どの画面を開いているかを示します。", "画面名は一つです。子画面では名前を入れ替え、2本の斜線を残します。", "階層表示や操作名を斜線に重ねません。操作は対象のそばに移します。", "メインの帯の下には1ピクセルの区切りがあり、左右にレールが続きます。名前と数は斜線の手前までに収めます。", "最小表示で短い名前と長い名前を試し、タイトル、数、斜線が重ならないか見ます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/frames.md
   - resource: docs/engine/ui.md

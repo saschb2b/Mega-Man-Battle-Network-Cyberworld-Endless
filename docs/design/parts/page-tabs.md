@@ -20,7 +20,7 @@ variants:
   missed: [5, 14, 230, 19, ["Route · same tab with a lost signal", "ルート・失われた信号"]]
   defaults: [5, 16, 230, 21, ["Current tab during reset", "初期化中のタブ"]]
 ja: ["ページタブ", "同じ目的の画面内で内容を切り替えます。", "準備、設定、結果では同列のページを共通のL/R行で切り替えます。ルートの2つの一覧では選択タブと行をつなぎ、別のタブに割り当てを出します。", "1ページだけの画面にタブを付けたり、二つの操作を同時に選択中に見せたりしません。", "共通のL/R行は両端の余白と間隔を引いた幅を等分し、現在のページにはlook_button、ほかにはlook_pillを使います。ルートは一覧内の高さ10ピクセルの見出しで選択タブと枠をつなぎ、別のタブにキーの幅を確保します。", "白黒で形から選択中のページを探します。パッドと再割り当てしたキーで往復し、設定では各タブの端をタップします。切替後の行と説明が同じページか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/lists.md
   - resource: docs/engine/ui.md

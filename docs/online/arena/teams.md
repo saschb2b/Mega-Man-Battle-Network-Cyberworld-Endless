@@ -3,7 +3,7 @@ type: Feature
 title: "Team NetBattles"
 description: "Team NetBattles (epic #167, protocol v12): relay teams of two, Team up and Split up on a card, the captains' blind order, the winner staying on with his HP, the wire (`teams.py`), the four-game proof."
 tags: [online, arena]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T01:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # Team NetBattles

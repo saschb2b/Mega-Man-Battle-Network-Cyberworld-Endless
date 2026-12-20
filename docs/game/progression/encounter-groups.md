@@ -3,7 +3,7 @@ type: Design
 title: "Encounter groups"
 description: "The encounter rework, approved 11 November 2026: one pool of virus families across every ROM tagged by what they do, authored constellations beside each area's own battles, an arc per act around a signature family, rewards from the group fought; what replaces the visitors and the deep's coin, what was measured, and the phases."
 tags: [game, progression, multirom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:12:04Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:10:41Z }
 sources:
   - id: rebuilt
     resource: "Owner's calls of 16 December 2026 on ordinary Endless encounters after Gregar, src/core/group_endless.c, src/core/group_pool.c and src/director/director_echo.c"

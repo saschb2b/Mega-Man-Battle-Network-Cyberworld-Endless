@@ -23,7 +23,7 @@ variants:
   missed: [70, 104, 40, 48, ["Message for the lost route", "失われた道の説明"]]
   accept: [177, 30, 45, 52, ["Rival · same face after selection", "ライバル・選択後も同じ顔"]]
 ja: ["顔の枠", "顔で話し手を示したり、選んだ外見を確認したりします。", "通常の静止した顔は40×48の枠に保ち、話し手と文を同時に替えます。", "無言の説明で口を動かしたり、システムの自動通知に顔を付けたりしません。", "標準のナビの顔は40×48です。ライバルと外見の見本には専用の枠があります。姿勢が変わっても中心を固定します。", "各姿勢で止め、行頭を隠さず、切替の動きを見なくても話者の変更が分かるか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/portraits.md
   - resource: docs/engine/ui.md

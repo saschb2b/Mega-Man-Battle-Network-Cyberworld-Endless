@@ -11,7 +11,7 @@ variants:
   setup: [82, 80, 64, 22, ["Next · focused, with triangle", "次へ・三角で選択中"]]
   lab: [10, 137, 74, 22, ["Battle · focus still on the list", "バトル・一覧を選択中"]]
 ja: ["主操作ボタン", "一覧の横や下に、次に進むための明るいボタンを置きます。", "準備の次へとラボのバトルは同じボタンを使います。ボタンが選択中のときだけ三角を添えます。", "すべての行を主操作ボタンにしません。選択が移るまで矢印は一覧に残します。", "明るい面の中央に大文字を置きます。左に三角用の余白を取り、ラボでは右に数の欄を置きます。", "パッドだけで行と操作を往復します。操作に移ると三角が付き、元の行が選択中に見えないか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/lists.md
   - resource: docs/engine/ui.md

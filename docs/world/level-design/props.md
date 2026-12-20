@@ -3,7 +3,7 @@ type: Design
 title: "Props"
 description: "Props on a layer, cut whole from BN6's maps (`src/map/props.c`) and placed by measured rules (`net_landmarks.c`): the Net Dealer's counter, each area's landmark, rows and signs, pads' warp centrepieces, framed pads and emblems."
 tags: [world, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T23:08:26Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:28:03Z }
 ---
 
 # Props

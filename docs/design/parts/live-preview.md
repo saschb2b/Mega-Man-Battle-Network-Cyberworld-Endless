@@ -12,7 +12,7 @@ variants:
   looks: [6, 17, 51, 99, ["Colours · face and body", "カラー・顔と全身"]]
   den: [13, 40, 61, 54, ["Den · resident beside facts", "庭・情報の横のウイルス"]]
 ja: ["ライブプレビュー", "操作できる状態を保ったまま選択の効果を見せます。", "画面設定は説明欄に見本を入れます。カラーは顔と全身を独立した列に置き、色見本を残します。", "動く見本を操作対象に見せません。ラボのパネル配置には専用の操作状態が必要です。", "画面設定は説明の隣の枠に見本を置き、カラーは動く全身と顔に1列使います。操作欄に選択を残します。", "明るい瞬間と暗い瞬間で止め、アニメの終了を待たずに選択した値とカーソルを確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/settings.md
   - resource: docs/engine/ui.md

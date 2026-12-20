@@ -3,7 +3,7 @@ type: Feature
 title: "The way in, the battle and the result"
 description: "The NetBattle's PET screens (issue #167): refusals in MegaMan's words, the way in's panel (`square_card.c`), the name plate and the bars-only link badge with its stall notes (`arena_view.c`), and the result card."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T14:31:15Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # The way in, the battle and the result

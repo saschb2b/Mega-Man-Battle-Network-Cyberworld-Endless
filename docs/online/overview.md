@@ -3,7 +3,7 @@ type: Overview
 title: "Online: the Net Square"
 description: "The online folder (epic #120): the Net Square on a server, reached from a gate in Lan's HP, giving variety never power, with Trade Central, the week's net, the Arena and the wire."
 tags: [online]
-generated: { by: claude-code/unrecorded, at: 2026-10-20T21:21:53Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # Online: the Net Square

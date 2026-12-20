@@ -11,7 +11,7 @@ ja_rules: {"Usage": "ギフトを3つとも交換するなど、結果を伴う�
 states: [[["Open reroll", "質問を開く"], ["Keep the offers visible. Start on No.", "候補を残し「いいえ」から始めます。"]], [["Cancel", "取り消す"], ["Restore the original row and offers.", "元の行と候補を戻します。"]], [["Accept", "決定する"], ["Replace the offers. Wait for a fresh press to pick.", "候補を更新し、次の入力で選びます。"]]]
 site: {"story": "reroll", "label": ["Reroll", "引き直し"]}
 ja: ["その場で確認", "選んだものを残したまま、直前まで読んでいた場所に質問を出します。", "説明欄を質問に切り替え、選んだ答えに緑の三角を付けます。システムからの質問に顔は付けず、誰かが尋ねるときはその人の顔を出します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

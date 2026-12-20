@@ -12,7 +12,7 @@ variants:
   records: [7, 33, 226, 25, ["Records · Library and best layer", "記録・ライブラリと最高階層"]]
   lab: [4, 106, 111, 31, ["Lab · HP and deletions", "ラボ・HPと撃破数"]]
 ja: ["集計パネル", "短いラベルごとに結果を示す閲覧専用の枠です。", "比較する数値を隣り合わせにし、新記録には別の印を付けます。", "合計にカーソルや調整矢印を付けません。操作できる場所に限ります。", "結果は高さ22ピクセルに3つの欄、記録は広い2欄で新着を添えられます。名前は値の上です。", "最大と最小の数を並べて読みます。色を隠してもNEWの文字で新記録を確認できるか見ます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/outcome.md
   - resource: docs/engine/ui.md

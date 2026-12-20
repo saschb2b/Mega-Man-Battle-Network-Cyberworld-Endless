@@ -11,7 +11,7 @@ ja_rules: {"Usage": "手に入るものに合わせて見本を選びます。Ma
 states: [[["Browse", "閲覧"], ["Move the arrow and update the preview together.", "矢印と見本を同時に変えます。"]], [["Owned", "所持"], ["Keep ownership marks attached to the object.", "所持の印を対象に残します。"]], [["Unknown", "未確認"], ["Keep the slot in place and withhold the picture.", "位置を保ち、絵を伏せます。"]]]
 site: {"story": "chip", "label": ["Dive Gift · keyboard", "ギフト・キー"]}
 ja: ["カードとプレビュー", "選んだものが、手に入れた後と同じ見た目で分かります。", "チップは絵、名前、コード、属性、攻撃力をカードで表します。小さい枠ではコードを絵に残し、説明を下に移します。プログラムはマス目で、メモリは専用のくぼみに表示します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

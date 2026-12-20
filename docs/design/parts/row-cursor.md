@@ -29,7 +29,7 @@ variants:
   recording: [94, 82, 15, 16, ["Selected recording", "選択中の曲"]]
   lab: [6, 22, 15, 18, ["Lab · first enemy", "ラボ・最初の敵"]]
 ja: ["行カーソル", "次の操作を受ける項目を矢印で指します。", "移動しても文字色を保ちます。ルートでは選択行を暗くし、経路と結びます。", "選択が別の行にあるとき、所持品に矢印を置きません。所持と選択を分けます。", "左端の余白で右に1、0、2ピクセルずらし、各位置を6フレーム保ちます。", "3つの姿勢で止めて、先頭の文字に触れず同じ行を指すか確認します。質問を開いたら回答に選択が移ることを見ます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/lists.md
   - resource: docs/engine/ui.md

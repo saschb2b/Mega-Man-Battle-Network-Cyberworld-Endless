@@ -3,7 +3,7 @@ type: Feature
 title: "The stands"
 description: "The stands (issue #128, protocol v7): a NetBattle watched for real by rebuilding its pair from both players' keys (`arena_watch.c`, `stands.py`), the catch-up, the referee's report and cheers every game gets, and the three-game proof."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-22T17:15:21Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # The stands

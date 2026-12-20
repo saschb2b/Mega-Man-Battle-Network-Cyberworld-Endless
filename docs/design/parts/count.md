@@ -21,7 +21,7 @@ variants:
   vault: [124, 105, 109, 13, ["Library requirement · 12 of 30", "必要な収集数・30個中12個"]]
   lab: [84, 138, 33, 20, ["Placed enemies · 0 of 4", "配置した敵・4体中0体"]]
 ja: ["カウンター", "対象のそばに合計や残りの数を小さく示します。", "対象の近くに数を置き、最も幅の広い値を確保してから隣の語を入れます。", "数が増えても見出しの斜線にかかったり操作表示を押し出したりしないようにします。", "現在数、区切り、合計を一つの欄に収めます。ナビログでは全体と現在のページの数を分けます。", "ナビログの2つの数を白黒で読み、桁が増えてもページと全体のどちらの数か判別できるか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/frames.md
   - resource: docs/engine/ui.md

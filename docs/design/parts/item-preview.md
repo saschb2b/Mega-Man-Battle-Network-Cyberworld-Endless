@@ -18,7 +18,7 @@ variants:
   log: [5, 15, 71, 78, ["Emblem beside the collection", "一覧の隣のエンブレム"]]
   spares: [6, 16, 86, 136, ["Trade list · description on the card", "交換リスト・説明あり"]]
 ja: ["アイテムの見本", "選択中の項目で何を得られるかを見せます。", "対象に合わせてチップのコード、プログラムの占有マス、メモリの増加量を見せます。", "無関係な物にチップの枠を使ったり、選択より1行遅れて見本を替えたりしません。", "ギフトは左の68×78を使い、メモリは増加量、プログラムは形、チップは小型カードを示します。ナビログのエンブレムには番号と等級があります。", "種類の違う項目を素早く移動し、止めて絵、名前、説明を比べます。色がなくても形や言葉で種類を判別できるか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/cards.md
   - resource: docs/engine/ui.md

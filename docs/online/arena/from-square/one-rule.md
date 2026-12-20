@@ -3,7 +3,7 @@ type: Feature
 title: "One rule: full rules"
 description: "Every NetBattle by full rules since protocol v9, the BN6 rules and stand-ins of v4 to v8 retired: the folder Lan picks (`arena_folder.c`), ARENA_LOADOUT, the ready hash, the 60-frame hashes, the battle's end."
 tags: [online, arena]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # One rule: full rules

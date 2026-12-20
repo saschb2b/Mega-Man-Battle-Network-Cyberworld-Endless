@@ -30,7 +30,7 @@ variants:
   revisit: [5, 15, 230, 140, ["Body · revisit list", "本文・再訪リスト"]]
   missed: [5, 15, 230, 140, ["Body · three routes", "本文・3行の道"]]
 ja: ["PETの外枠", "見出しと両側のレールと下枠で画面の本文領域を決めます。", "look_screenが返す内枠に一覧、下の説明、見本を収めます。", "リストを別の外枠で囲んだり、メインのレールをサブ画面へ引き伸ばしたりしません。", "240×160では本文の左上が(5, 15)、大きさが230×140です。下と左右のレールは同じ太さです。", "原寸で末尾、両側のレール、操作できる最初の行を確認します。拡大しても範囲と操作位置が一致するか比べます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/frames.md
   - resource: docs/engine/ui.md

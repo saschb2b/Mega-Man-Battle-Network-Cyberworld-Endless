@@ -3,7 +3,7 @@ type: Code Map
 title: "The site, screenshots and clips"
 description: "What `web/` (the GitHub Pages site in BN6's PET look, its Japanese pages, the player and downloads), `docs/screenshots/` and `docs/clips/` (the trailer included) hold."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 ---
 
 # The site, screenshots and clips

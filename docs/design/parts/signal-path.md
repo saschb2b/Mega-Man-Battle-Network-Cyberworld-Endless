@@ -13,7 +13,7 @@ variants:
   fork: [5, 94, 61, 61, ["Risk · selected branch", "危険・選択中の枝"]]
   missed: [5, 94, 61, 61, ["Signal lost · broken link", "信号消失・途切れた経路"]]
 ja: ["信号の経路", "光る線で選択中のルートと行き先を結びます。", "枠と線と選択を合わせ、脅威に応じて信号のリズムを変え、価格は固定します。", "未知の相手を明かしたり、移動費を脅威と同じように点滅させたりしません。", "ナビの隣の幅60ピクセルに置きます。起点、光る枝、終点の板、枠は同じ選択を示し、光が道をたどります。", "最暗部で止め、信号消失と未知の行き先を比べます。動く光がなくても枠から選択行をたどれるか見ます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/signals.md
   - resource: docs/engine/ui.md

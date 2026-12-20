@@ -3,7 +3,7 @@ type: Tool
 title: "UI Atlas"
 description: "Build a searchable PET design system from its OKF concepts, compare the game’s actual frames and publish selected examples on the site."
 tags: [design, pet, ui, tools, site]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:52:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: tools/ui_atlas.py
   - resource: tools/ui_design.py

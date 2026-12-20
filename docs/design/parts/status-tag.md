@@ -16,7 +16,7 @@ variants:
   display: [167, 90, 66, 13, ["Bound action · reset", "操作・初期化"]]
   result: [7, 115, 83, 11, ["Bound action · save video", "操作・動画保存"]]
 ja: ["状態ラベル", "説明の補足や実行できる操作を小さなラベルに収めます。", "ナビログでは等級と操作を両端に置き、間に状態を収めます。", "等級をボタンのように見せません。割り当てを添えるのは操作だけです。", "小さな大文字の幅を測ります。ナビログの等級と操作にはラベルの幅に12ピクセルを足して確保します。", "STANDARDとUNPINを並べ、等級、状態、操作を区別でき、話者の1行目に重ならないか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/navigator.md
   - resource: docs/engine/ui.md

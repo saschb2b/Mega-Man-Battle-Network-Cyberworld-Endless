@@ -3,7 +3,7 @@ type: Feature
 title: "11. The Net Square's gate"
 description: "The Net Square's gate (epic #120): going online at BN6's white teleporter in Lan's HP, beside a Mr.Prog keeper (`lanhp.c`, `director_gate.c`), not from a menu; consent, name, servers in `network.ini`."
 tags: [world, home]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # 11. The Net Square's gate

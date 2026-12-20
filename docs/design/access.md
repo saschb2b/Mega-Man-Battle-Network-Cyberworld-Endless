@@ -11,7 +11,7 @@ ja_rules: {"Usage": "今すぐ挑むか後にするかを選べるときは答�
 states: [[["Invitation", "挑戦状"], ["Keep the target visible with Later selected.", "目標を示し「あとで」を選択します。"]], [["Locked", "施錠中"], ["Explain what is missing. Allow dismissal.", "足りない条件を示し、閉じられるようにします。"]], [["Unlocked", "解錠後"], ["Finish the scan before the chip can be selected.", "スキャンを終えてからチップを選べます。"]]]
 site: {"story": "invitation", "label": ["Rival challenge", "ライバルの挑戦"], "also": {"accept": ["Race selected", "挑戦を選択"], "vault": ["Chip vault", "チップ金庫"]}}
 ja: ["挑戦とロック", "選べる場面と、まだ開けられない場面を分け、報酬の前に条件を示します。", "挑戦状には相手と目標を並べ、その下に二つの答えを置きます。ロック中の宝物庫ではセキュリティキューブと不足している条件を表示し、開いたらチップの絵に切り替えます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:40:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: docs/game/rival.md

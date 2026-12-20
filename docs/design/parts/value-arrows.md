@@ -14,7 +14,7 @@ variants:
   looks: [109, 38, 36, 17, ["Preset · Look A", "プリセット・外見A"]]
   setup: [136, 52, 81, 17, ["Difficulty · Standard", "難易度・標準"]]
 ja: ["調整の矢印", "値の隣の小さな矢印は変更できる方向を示します。", "実際の値の幅に合わせて矢印を置き、範囲の両端でも収まるようにします。", "選べない方向は表示しません。操作設定は別の画面を開くため進む矢印だけです。", "設定では右端に値の幅を取り、サイズ4の印を2つ描きます。子画面はサイズ3の矢印1つです。どちらもlook_pointerを使います。", "同じ画面の操作設定と早送りを比べます。印の数と向きだけで、開く項目と調整する項目が分かりますか。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/lists.md
   - resource: docs/engine/ui.md

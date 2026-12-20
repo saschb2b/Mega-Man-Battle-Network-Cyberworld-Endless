@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The New 3DS"
 description: "Why the New 3DS builds the Arena but offers no NetBattle: a pair frame takes 25.8 ms on one ARM11 core; the shared ROM copy that fits memory, and the two-core cable driver still needed."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-20T18:18:06Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # The New 3DS

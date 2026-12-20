@@ -3,7 +3,7 @@ type: Code Map
 title: "Developer tools inside the game"
 description: "What `src/dev/` holds: `--dev` and its switches, the atlas, tour and pacing report, headless input and pictures (`capture.c`), and the tools run in the game's place (`--economy`, `--xdiff`, `--xrecords`)."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:27:22Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:35:45Z }
 ---
 
 # Developer tools inside the game

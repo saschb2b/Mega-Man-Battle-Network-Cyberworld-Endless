@@ -14,7 +14,7 @@ variants:
   chip: [76, 77, 157, 18, ["Keyboard · E", "キー・E"]]
   program: [76, 77, 157, 18, ["Same action for a program", "プログラムでも共通"]]
 ja: ["候補の操作帯", "選択中の一行とは別に、候補全体への操作を帯に置きます。", "左にキーと操作、右に残り回数を置き、確認中は同じ候補を残します。", "引き直しを4つ目のギフトに見せません。使用後は最終候補の表示に切り替えます。", "候補のすぐ下に157×16の帯を置きます。キー幅を先に測り、使用後はキーと回数を最終候補の文に替えます。", "キーとパッドを比べます。質問中も押し続けてから離し、取り消して3候補と選択が元どおりか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/rewards.md
   - resource: docs/engine/ui.md

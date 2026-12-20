@@ -3,7 +3,7 @@ type: Redirect Map
 title: "Where the old docs went"
 description: "Where each of the 27 old flat docs (EMULATION, ROM_DATA and the rest) and every section and ROM data row went, by old anchor, for the old names in commits, issues and notes."
 tags: [project]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-25T00:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # Where the old docs went

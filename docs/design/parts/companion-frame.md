@@ -17,7 +17,7 @@ variants:
   second-navicust: [48, 264, 320, 44, ["Two displays · NaviCust", "2画面・ナビカス"]]
   second-town: [48, 264, 320, 44, ["Two displays · Home", "2画面・自宅"]]
 ja: ["サブ画面の外枠", "サブ画面では変化するパネルの上に現在地と資源を残します。", "サブ画面用の内枠を使います。周回中はメインが切り替わってもHP、ゼニー、バグのかけらを同じ位置に保ちます。", "メインのレールを拡大せず、別の選択も作りません。サブ画面はメインに従います。", "サブ画面の見出しは20ピクセルで、y=24から高さ16の資源帯が入ります。本文は周回中ならy=44、周回外ならy=26からです。", "メインを切り替えてから下を見て、見出しと選択が一致するか確認します。サブ画面を見なくてもメインを操作できるか試します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/second-screen.md
   - resource: docs/engine/ui.md

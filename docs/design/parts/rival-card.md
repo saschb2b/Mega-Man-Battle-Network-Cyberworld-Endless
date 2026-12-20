@@ -11,7 +11,7 @@ variants:
   invitation: [14, 24, 212, 111, ["ProtoMan · Later selected by default", "ブルース・初期選択はあとで"]]
   accept: [14, 24, 212, 111, ["Same challenge · Race selected", "同じ挑戦・レースを選択"]]
 ja: ["ライバルの挑戦", "ライバルのカードは目標タイム、挑戦者、条件を一緒に見せます。", "回答を替えても目標と報酬を固定し、あとで挑めることを示します。", "閉じた金庫には使いません。足りない条件を説明し、閉じられるようにします。", "212×111のパネルに目標、顔、報酬を置き、区切り線の下に回答を並べます。答えを替えると三角が移ります。", "挨拶中に押し続けてから離し、あとでが選択中か確認します。両方の答えで目標タイムを比べ、取消で閉じるか試します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/access.md
   - resource: docs/engine/ui.md

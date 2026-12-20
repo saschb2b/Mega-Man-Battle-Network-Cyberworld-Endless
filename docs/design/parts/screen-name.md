@@ -16,7 +16,7 @@ variants:
   trade: [13, 1, 72, 13, ["Task · Chip Trade", "作業・チップ交換"]]
   result: [13, 1, 55, 13, ["Task · Result", "作業・結果"]]
 ja: ["画面名", "左上の太い大文字で現在の作業や場所を示します。", "数値を置く前に画面名を測ります。リストが変わってもROUTEを残します。", "子画面に親の名前を重ねたり、斜線に別の見出しを置いたりしません。", "太い大文字を1行で測ります。メイン画面では帯の端に2本の斜線を残します。", "原寸で長い名前と最大の数を読みます。子画面を開き直し、選択を動かす前に画面の目的が分かるか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/type-and-space.md
   - resource: docs/engine/ui.md

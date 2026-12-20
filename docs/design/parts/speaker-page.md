@@ -20,7 +20,7 @@ variants:
   request: [5, 94, 230, 61, ["Request · courier and objective", "依頼・配達員と目標"]]
   missed: [67, 94, 168, 61, ["Lost signal · character response", "失われた信号への反応"]]
 ja: ["ナビ欄", "話し手が選択内容や効果、次の判断について説明します。", "最初に顔の幅を取り、帯には状態と操作、顔の隣には最大3行を置きます。", "顔や長い等級、キー表示で最終行を押し出したり数字を隠したりしません。", "標準では左に顔、右に最大3行を置きます。ルートとナビログは61ピクセルの枠に少し高い補足帯があります。", "顔が出ている間に選択を替え、文、顔、状態がそろって変化し、3行目が顔に重ならないか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/navigator.md
   - resource: docs/engine/ui.md

@@ -10,7 +10,7 @@ roles: ["LOOK_CARD_GREY", "LOOK_CARD_FOOT", "LOOK_FRAME_BAR", "LOOK_CURSOR_W", "
 ja_rules: {"Usage": "項目を比べるときはリストに見本を添えます。ライブラリでは番号の行を追ってもカードが見えます。", "Avoid": "未確認の枠に実物を描くと収集済みに見えます。番号と未確認の印を保ちます。", "Accessibility": "見本の隣で番号と名前を読みます。パッドで最終行とページの両端へ移り、つまみや矢印の表示が合うか確認します。", "Behaviour": "追加項目の下に原作のメニューを保ち、ライブラリは作品をまたいでまとめます。ページ名と移動できる方向を示し、補助操作と主カーソルを競わせません。", "Review": "ページの両端で切替を試し、隣のリストへ移り、未所持の項目を見ます。見本が動く間も長いラベルを確認します。"}
 site: {"story": "library", "label": ["Library", "ライブラリ"], "also": {"recording": ["Jukebox", "ジュークボックス"]}}
 ja: ["PETのコレクション", "チップ、フォーム、カラー、曲ごとに見本を用意し、選択は一つに絞ります。", "PETは背景を暗くして2列で表示します。ライブラリにはカード、フォームには使用中と予備の一覧、カラーには見本、ジュークボックスには再生中の曲を添えます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

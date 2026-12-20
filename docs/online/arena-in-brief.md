@@ -3,7 +3,7 @@ type: Feature
 title: "The Arena, in brief"
 description: "The Arena, the stands and Team NetBattles in brief: a challenge, BN6's Practice NetBattle on two linked cores per game by full rules, rematches, the referee, watching for real, relay teams and side by side."
 tags: [online]
-generated: { by: claude-code/unrecorded, at: 2026-10-22T15:15:49Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # The Arena

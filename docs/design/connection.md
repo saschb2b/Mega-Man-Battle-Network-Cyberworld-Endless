@@ -10,7 +10,7 @@ roles: ["LOOK_CARD_FOOT", "LOOK_NAV_H", "LOOK_CHOICE_W", "LOOK_NAV_LINE"]
 ja_rules: {"Usage": "交換では渡すものと受け取るものを並べます。接続中断では時間と終了操作を示す欄を使います。", "Avoid": "提案中に成功の印を出すと交換済みに見えます。選んでいる間は質問を残します。", "Accessibility": "色を消して交換をたどります。文中の両方の名前とコード、形で選んだ答えを確認し、音なしで待機中だと分かるか見ます。", "Behaviour": "状態を言葉と印で示し、提案と完了を区別します。再接続の時間のそばには割り当てた操作を置きます。ローカルの見本は取引も外部接続も行いません。", "Review": "長いチップ名、個数、価格を確認し、待機に移っても何を交換するか追えるか試します。"}
 site: {"story": "trade", "label": ["Chip trade", "チップ交換"], "also": {"spares": ["Trade list", "交換リスト"]}}
 ja: ["通信と交換", "接続、取引、一時的な通信切れを見分けられるようにします。", "交換の質問の上にはお互いの品を並べます。再接続中は状態、残り時間、退出方法をまとめて表示します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

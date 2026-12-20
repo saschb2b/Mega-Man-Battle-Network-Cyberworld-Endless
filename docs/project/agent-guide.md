@@ -3,7 +3,7 @@ type: Process
 title: "Agent instructions by task"
 description: "Project rules, commands and verification steps selected by topic with `tools/guide.py`."
 tags: [project, testing, agents]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-18T01:20:59Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 sources:
   - { resource: "AGENTS.md at 50257fabc", title: "Owner's instructions and verification table" }
   - { resource: "tools/guide.py" }

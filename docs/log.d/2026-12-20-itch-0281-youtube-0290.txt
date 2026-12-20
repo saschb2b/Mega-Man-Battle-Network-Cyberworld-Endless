@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-20T18:30:00Z
-* **Update**: project/youtube.md (0.29.0's trailer uploaded ahead of its release and kept private, its row and what is left for the release).

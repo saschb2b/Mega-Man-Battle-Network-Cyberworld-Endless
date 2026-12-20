@@ -17,7 +17,7 @@ variants:
   second-shop: [56, 310, 304, 132, ["Shop · item and owned copies", "ショップ・品物と所持数"]]
   lower: [9, 47, 301, 135, ["Folder · codes and totals", "フォルダ・コードと集計"]]
 ja: ["サブ画面の詳細", "メイン画面で選んだ品物や人物の詳細を下の画面に出します。", "チップは横長カード、プログラムは形のマス、送信者と能力値は見出し付きの行で示します。", "次のドローは伏せ、未確認カードの場所も確保し、補足の行を固定します。", "横長のチップカードは高さ100ピクセルです。プログラムは8ピクセルのマスを縦横7個並べ、補足行は18ピクセルずつ送ります。", "名前とコードで上の選択と下のカードを照合します。最終行を読み、フォルダとパックの数を区別できるか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/second-screen.md
   - resource: docs/engine/ui.md

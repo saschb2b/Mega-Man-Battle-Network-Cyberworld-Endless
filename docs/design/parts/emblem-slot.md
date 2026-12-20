@@ -12,7 +12,7 @@ variants:
   emblem: [6, 116, 25, 27, ["Earned · field notice", "獲得・フィールド通知"]]
   hold: [6, 116, 25, 27, ["Hold · badge stays in place", "長押し中も印を固定"]]
 ja: ["エンブレム枠", "一覧と獲得通知で同じ実績を小さなバッジで示します。", "一覧では四隅で選択を示し、通知では獲得した印と名前を並べます。", "通知の印にカーソルを付けず、実績にチップの威力やコードを付けません。", "16×16のアイコンの下に等級を示す端子が3つあります。獲得の縁、選択の四隅、ピンは別々の状態です。", "消音して未獲得から獲得済みへ移動します。端子の数を読み、縁の色に頼らず四隅で選択を探します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/progress.md
   - resource: docs/engine/ui.md

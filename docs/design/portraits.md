@@ -11,7 +11,7 @@ ja_rules: {"Usage": "話し手の位置を静止した顔で示します。外�
 states: [[["Reading", "説明"], ["Use the resting portrait in its slot.", "枠に静止した顔を置きます。"]], [["Dialogue", "会話"], ["Follow the game’s speaker sequence.", "原作の話者の動きに従います。"]], [["Preview", "見本"], ["Apply the look to the face and full body.", "顔と全身の両方に外見を反映します。"]]]
 site: {"story": "looks", "clip": "colours-pick", "label": ["Colours", "カラー"]}
 ja: ["顔と話し手", "待機中のナビ、会話中の人物、動く見本を描き分けます。", "ナビの顔は決まった位置に置き、会話には原作の表情の動きを使います。ウイルスの庭では全身が動き、カラー選択では体と顔の両方に色が反映されます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

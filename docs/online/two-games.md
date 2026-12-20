@@ -3,7 +3,7 @@ type: Feature
 title: "Two games at once"
 description: "Running two games in one Net Square for a test: a local server (`build.py server-run`), a `network.ini` or `--dev online=URL`, two `tools/play.py` sessions, and `tools/online_browser.html` for a browser beside a native game."
 tags: [online]
-generated: { by: claude-code/unrecorded, at: 2026-10-20T18:18:06Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # Two games at once

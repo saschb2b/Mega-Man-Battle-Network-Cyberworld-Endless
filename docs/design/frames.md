@@ -11,7 +11,7 @@ ja_rules: {"Usage": "場所が変われば見出しも変えます。準備画�
 states: [[["Switch tab", "タブ切替"], ["Keep the screen name. Replace the body.", "画面名を残し、中身を入れ替えます。"]], [["Open child", "子画面"], ["Give the child the whole heading.", "子画面の名前に切り替えます。"]], [["Field panel", "パネル"], ["Dim the field behind the foreground task.", "操作するパネルの背後を暗くします。"]]]
 site: {"story": "setup", "label": ["Setup", "準備"]}
 ja: ["フレームと見出し", "画面名は一度だけ表示し、見出しの斜線に文字を重ねません。", "左右のレールと上の帯で画面を囲みます。数値は斜線が始まる前に収め、変動するスコアの幅を空けておきます。フィールドでパネルを開くと背景が暗くなります。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

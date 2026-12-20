@@ -10,7 +10,7 @@ contains: ["screen-frame", "screen-name", "count"]
 variants:
   map: [8, 17, 224, 136, ["Map · grid, route and position", "マップ・地形と経路と位置"]]
 ja: ["マップ表示", "地名の下の枠に地形、経路、位置の印を収めます。", "地図には本文領域を使い、数は隅に置き、経路と印を同じ座標系で描きます。", "地図の印を行カーソルにせず、選択用の経路図を縮尺地図に使いません。", "地図枠は本文の左右から3ピクセル、上下から2ピクセル内側です。地形、現在地、目的地を同じ座標系で示します。", "静止画で現在地と数を探し、表示範囲の端を確認します。閉じるとフィールドの操作が戻るか試します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:02:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/field.md
   - resource: docs/engine/ui.md

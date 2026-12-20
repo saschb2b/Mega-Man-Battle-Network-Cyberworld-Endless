@@ -11,7 +11,7 @@ ja_rules: {"Usage": "セーブの合図は控えめにし、受賞時にはバ�
 states: [[["Request clear", "依頼達成"], ["Finish the ribbon before the award appears.", "達成の帯が消えてから報酬を出します。"]], [["Hold Start", "長押し"], ["Fill the line under the award name.", "報酬名の下で線が伸びます。"]], [["Hold complete or tap", "長押し完了・タップ"], ["Open Navi Log at the earned entry.", "ナビログで獲得した項目を開きます。"]]]
 site: {"story": "emblem", "label": ["Emblem", "エンブレム"]}
 ja: ["通知と報酬", "出来事の大きさに合わせて目立たせ方を変え、次にできることを伝えます。", "セーブはHPを隠さない小さな合図で知らせます。依頼達成には帯を、エンブレム獲得にはバッジと名前、操作の表示が入る広さを取ります。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

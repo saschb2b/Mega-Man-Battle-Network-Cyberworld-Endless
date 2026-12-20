@@ -3,7 +3,7 @@ type: Feature
 title: "Its life"
 description: "The Square's life (`square_life.c`, words in `square_life_words.c`): two walkers on wall clock routes, a parade, BN6's log-in beam, check text, players answered together, the chat box talk, and Look around to find the parts."
 tags: [online]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T23:42:12Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
 ---
 
 # Its life

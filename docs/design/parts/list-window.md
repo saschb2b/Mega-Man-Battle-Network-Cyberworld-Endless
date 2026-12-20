@@ -29,7 +29,7 @@ variants:
   spares: [92, 16, 142, 134, ["Trade · spare chips", "交換・余ったチップ"]]
   defaults: [6, 37, 228, 52, ["Reset · keep current values visible", "初期化・現在の値を残す"]]
 ja: ["リスト枠", "同じ選択操作で移動する行を水色の枠にまとめます。", "内枠に行を収め、画面外に続く場合は右端にスクロール用の幅を取ります。", "説明までリストの枠で囲みません。選択中の項目の説明は説明欄に置きます。", "枠と任意の見出しを除いた内側が行の領域です。スクロール欄があれば右の余白を増やします。", "先頭、最初のスクロール、末尾を試します。選択行全体が見え、子画面から想定の位置に戻るか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T16:50:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
 sources:
   - resource: docs/design/lists.md
   - resource: docs/engine/ui.md
