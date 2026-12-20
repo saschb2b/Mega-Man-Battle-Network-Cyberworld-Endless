@@ -1,6 +1,9 @@
 # The knowledge base's log
 
 ## 2026-12-20
+* **Update**: world/level-design/link-navi-obstacles.md, world/level-design/set-pieces.md (all ten Crosses can open pockets, including spares and Crosses won on the layer).
+* **Update**: research/sources.md, rom/net-maps.md (both games' Link Navi checks and helper sounds in Gregar's map archives).
+* **Update**: world/level-design/heights.md (fit Oran’s ground flight), research/sources.md (measure both landings and rails), rom/bn5-world.md (correct the ramp survey), world/level-design/oran-tiles.md (follow long rims around cut corners), world/level-design/generator.md (keep a straight crossing through hub branches), code/tests.md (walk up and back beside both rails).
 * **Update**: GUIDE.md (smaller Android battle videos), engine/emulation/battle-clips.md (AAC timing and PCM fallback), code/emu.md (Android replay audio encoder).
 * **Update**: GUIDE.md (sharing a battle video from Android or copying one on PortMaster), engine/emulation/battle-clips.md (Android share sheet and temporary read grant), code/platforms.md (private replay provider).
 * **Update**: engine/emulation/battle-clips.md (a run battle rendered to video with sound on request), engine/emulation/overview.md (link to battle clips), GUIDE.md (how to save and find a clip), code/emu.md (recorder, export and writer), code/tests.md (win, deletion and cancellation scenarios), devtools/scenarios.md (check the exported movie), code/tools.md (clip step), code/third-party.md (minih264 provenance).

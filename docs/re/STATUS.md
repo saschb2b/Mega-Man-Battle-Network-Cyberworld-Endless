@@ -3,12 +3,12 @@ type: Status
 title: "Research status: Cyberworld Endless: online Net Squares (epic #120)"
 description: "Where each reverse-engineering feature stands, written by tools/re_status.py from docs/re/ledger/: its state, what is done and left, the changes since, experiments and decisions needed."
 tags: [re]
-generated: { by: process:re_status, at: 2026-12-17T00:00:00Z }
+generated: { by: process:re_status, at: 2026-12-20T00:00:00Z }
 ---
 
 # Research status: Cyberworld Endless: online Net Squares (epic #120)
 
-Updated 17 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
+Updated 20 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
 
 | Feature | Status | Now | What is left | Updated |
 | --- | --- | --- | --- | --- |
@@ -38,9 +38,9 @@ Updated 17 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 | [MegaMan's look](../rom/megaman-colours.md) | Proven in research, not built | Measured (epic #854, step 1): his battle, field, mugshot and emotion-window palettes and their ramps (two blue channels, armour and suit, in battle and on the field; the helmet alone in the mugshot and the face), the code that picks his battle palette by form, and BN6's renderer giving OBJ palette slots by content (12 on the maps, 10 in battle; the Square's plaza 9 of 12 given). A throwaway spike rotated the armour's hue in the ROM copy: field, chat box, battle and emotion face recoloured, HeatCross in its own colours, the look back after it. | Step 2 onward: the channels and Classic in the profile, the PET screen; the Square's peers each in a sprite of their own; a NetBattle's looks from the Square's wire (its two sides proven under the dev switch), the stands' and two a side's. | 24 Nov 2026 |
 | [Double Team DS as a BN5 source](../rom/bn5-ds.md) | Works | Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 291 portrait frames and 108 original HP values. All 18 Team ProtoMan Navi chips count in the Library. | The DS mix reduces tracks and sample rates. Gregar supplies effects. One chip illustration differs. Test low-memory hardware with a loose DS file. | 17 Dec 2026 |
 
-## Since the last update (16 Dec 2026)
+## Since the last update (17 Dec 2026)
 
-- 17 Dec 2026: Made Double Team DS the only BN5 cartridge, converted talking portraits and added both teams' sprites, Soul faces and Navi chips.
+- Nothing.
 
 ## Experiments
 
@@ -48,6 +48,7 @@ One line each, newest first; each stands on its own.
 
 | Date | Feature | Experiment | Result | What it means |
 | --- | --- | --- | --- | --- |
+| 20 Dec 2026 | The net maps' own pieces on generated layers | Both pairs of helpers survive in Gregar's obstacle checks | Read the four targets of EF 2F and the FD 00 sounds of their replies in Gregar USA's Internet archives. All five kinds match bn6f's ts_check_navi_all branches, including SpoutMan's silent reply at a geyser. All twenty Cross and obstacle pairs opened in play. | Use the same four helpers for placement and the check at A. The five appearances keep their meanings when a Falzar Cross is held. |
 | 17 Dec 2026 | Double Team DS as a BN5 source | [Both teams through the DS loader and the battle differential](../rom/bn5-ds.md) | Five more field sprites, twelve Soul portraits and palettes, and every visible object across 291 dialogue frames matched the DS files. All 16 new attacks passed 300 fight frames each. Each of six HP pairs agreed across all nine missions. | Dialogue requires three scripts sharing one tile bank. The DS cartridge supplies both teams. The owner kept median board HP and gave both teams the same chip rules. |
 | 17 Dec 2026 | BN5's areas' kit and win music | [Nebula Area 4’s two paths through the same coordinates](../rom/net-maps.md) | The US Double Team DS room 0x90:14 in the mGBA layer slot, original coordinates and gates open. The walk from (236, -212) reached z64, crossed the first plate and both conveyors and came down at (40, 344). The branch reached (-170, -276) at 64. The lower walk from (-76, -52) to (227, -52) stayed at 0. | The section 1 range 32 to 64 supports a floor at 64. A lower path can occupy the same world cells. The atlas at 64 recovers 59 panels and both plates. |
 | 16 Dec 2026 | BN4 Red Sun's ROM | [Blue Moon as the BN4 cartridge](../rom/bn4.md#blue-moon) | Both US ROMs through tools/bn4_blue.py. All 656 recipe blocks verified, three bracket CRCs specific to Blue Moon. The 4,663 encounter entries and all 253 enemy and adapted reward rows agree. A seeded ACDC Area frame matched and all four brackets opened without Red Sun. A mixed-edition NetBattle stopped on 55 differing bytes. Normalizing the WindSoul call, drum kit key zero and four icon stripes made all 3,951,439 installed bytes match. The mixed match finished. | One BN4 slot accepts either edition. Tournament art and six native Soul portraits follow the cartridge. |
