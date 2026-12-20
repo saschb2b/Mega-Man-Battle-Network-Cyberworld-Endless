@@ -3,7 +3,7 @@ type: Feature
 title: "The PET in the Square"
 description: "BN6's PET in the Net Square (`square_pet.c`): START opens it there as everywhere, what each of its screens writes, the record that carries those bytes home onto the gate's checkpoint (`pet_carry.c`, `run.pet`), Save's note, R:NETPASS on its menu, and what a folder made there means for a NetBattle and a trade."
 tags: [online, pet]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
 ---
 
 # The PET in the Square

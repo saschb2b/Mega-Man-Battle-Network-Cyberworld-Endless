@@ -3,7 +3,7 @@ type: Design
 title: "SciLab Link Relay and Real Operation"
 description: "Operation Battle (BN4.5/BN5 Real Operation) replicated inside BN6's battle engine as the SciLab Link Relay spawnable event (Protocols 1–3) and an unlocked Battle Lab toggle."
 tags: [game, battle, events]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-14T12:50:32Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
 ---
 
 # SciLab Link Relay and Real Operation
