@@ -28,6 +28,12 @@ game's C, built by the NDK as `libmain.so` with SDL2 and the GBA core.
   write) and looked in again at each start while BN5 or BN4 is missing
   (`romsLook`); a file seen before (its document, size
   and date) is not opened again. Nothing of them leaves the device.
+- After [saving a battle video](../docs/GUIDE.md#saving-a-battle-clip),
+  SELECT on RESULT calls `GameActivity.shareReplay` on the game's thread.
+  The UI thread opens Android's share sheet. `ReplayProvider` grants read
+  access to the chosen movie in `files/data/replays/`. No storage
+  permission is needed. The movie stays private until shared and is
+  removed if the app is uninstalled.
 - The anonymous play statistics (docs/GUIDE.md, Anonymous statistics), once
   the player said yes, are posted by `GameActivity.statsSend` with
   `HttpURLConnection` on an executor of their own (one at a time, eight
@@ -207,6 +213,12 @@ checkpoint back in `files/data/savedata`, and CONTINUE goes on from the
 same layer (the emulator, with `adb root`, can hash the files against
 the ones before). **SAVES › IMPORT** takes a file from anywhere else;
 see [Moving saves between devices](../docs/GUIDE.md#moving-saves-between-devices).
+
+To check sharing, save a win and a defeat from their respective result
+screens. Press SELECT again, cancel the chooser, then reopen it. Pick a
+local app that accepts video. Check the attachment's name, size and both
+tracks against the saved movie. Return to the game and check the same
+result is open and there is still just one movie per fight.
 
 Joy-Cons can be tried there without the hardware: `tools/jc_uinput.c`
 (built with this image's NDK, the command in its first lines) makes a left
