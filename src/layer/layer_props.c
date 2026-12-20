@@ -1,6 +1,6 @@
 /* A layer's sprite props as BN6's own map objects (docs/world/level-design/props.md,
- * Props), and the other objects of the map's object list: another game's
- * prop, Rush and his bones, the obstacles. */
+ * Props), and the other objects of the map's object list:
+ * Rush and his bones, the obstacles. */
 #include "layer_props.h"
 
 #include <stdio.h>
@@ -13,7 +13,6 @@
 #include "netmap.h"
 #include "rom.h"
 #include "rush.h"
-#include "xnavi.h"
 
 /* The sprite props' map objects (docs/world/level-design/props.md): the
  * originals' objects by their OverworldMapObjects ids, each at its panel's
@@ -34,19 +33,6 @@ static const struct { uint8_t look; uint8_t id; int8_t dx, dy; int16_t dz; } pro
 };
 
 #define RUSH_OBJECTS_MAX 12   /* Rush and its bones in each panel of two gaps */
-
-/* BN5's dark hole on Nebula Area's layers (XLOOK_DARK_HOLE): a vortex in
- * the void past the back rim of the layer's best room, where its own maps
- * stand theirs past a platform's edge, the Graveyard's monument's place;
- * the layer itself unchanged (a handler-3 object of blockers.c's, as
- * BN6's map objects' table has no room for an id of the engine's) */
-static int xprops_objects(uint8_t *recs, int n, int max) {
-	int x, y, cx, cy;
-	if (!(layer_objs_xlooks & XLOOK_DARK_HOLE) || xnavi_object(XOBJ_DARK_HOLE) < 0 || !layer_landmark_void(&x, &y)) return n;
-	netmap_world(x, y, &cx, &cy);
-	if (emu_debug_on()) fprintf(stderr, "prop: BN5's dark hole at %d,%d (world %d,%d)\n", x, y, cx, cy);
-	return blockers_xprop(recs, n, max, cx, cy);
-}
 
 int layer_prop_objects(NpcList *npcs, const NetProp *p, int cz, uint8_t *recs, int n, int max) {
 	/* (its sprites first: a piece without its sprite would draw noise) */
@@ -74,16 +60,15 @@ int layer_prop_objects(NpcList *npcs, const NetProp *p, int cz, uint8_t *recs, i
 }
 
 uint32_t layer_props_objects(NpcList *npcs) {
-	static uint8_t recs[(MAX_PROPS * 3 + 1 + RUSH_OBJECTS_MAX + MAX_BLOCKS + 2) * 20];
+	static uint8_t recs[(MAX_PROPS * 3 + RUSH_OBJECTS_MAX + MAX_BLOCKS + 2) * 20];
 	int n = 0;
 	for (int i = 0; i < layer.nprops; ++i) {
 		const NetProp *p = &layer.props[i];
 		if (p->kind != PROP_SPRITE) continue;
 		n = layer_prop_objects(npcs, p, layer.level[p->y][p->x] ? layer.rise : 0, recs, n, MAX_PROPS * 3);
 	}
-	n = xprops_objects(recs, n, MAX_PROPS * 3 + 1);
-	n = rush_objects(recs, n, MAX_PROPS * 3 + 1 + RUSH_OBJECTS_MAX);
-	n = blockers_objects(recs, n, MAX_PROPS * 3 + 1 + RUSH_OBJECTS_MAX + MAX_BLOCKS + 1);
+	n = rush_objects(recs, n, MAX_PROPS * 3 + RUSH_OBJECTS_MAX);
+	n = blockers_objects(recs, n, MAX_PROPS * 3 + RUSH_OBJECTS_MAX + MAX_BLOCKS + 1);
 	if (!n) return 0;
 	memset(recs + n * 20, 0, 4);
 	recs[n * 20] = 0xFF;

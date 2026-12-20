@@ -131,6 +131,15 @@ eleven-wide ring has eight around the outside and a ninth in the middle
 on a short spur. The outer loop is still one room. The arena keeps its
 own shape, and stairs and path widening still follow.
 
+On the same leads, a slab signature becomes an open group of squares.
+Their centres are four panels apart. Area 2 has groups of three with
+gaps between them. The generator adds two paths to make an elbow the
+player can cross. Area 4 has neighbours joined at the middle of a side,
+so its group has four plates and three paths, leaving one side open.
+A room eleven panels wide extends the row and each leg by one plate.
+The whole group counts as one room. Ordinary platforms still take the
+lead's mix of shapes.
+
 A ring could lose its corners again when the tile fitter adjusted the
 floor (#1152). Just before fitting, `layer_keep_plates` finds the complete
 squares left after widening. It protects the nine panels and the three
@@ -153,11 +162,52 @@ The web at depth 2, seed 18720, has a wider approach next to the ring.
 Its seams fell from 203 to 160, but the fitter missed an exact match
 on 102 of 145 panels, formerly 74 of 122 (#1154).
 
+## Walks through open groups (#1145, #1153)
+
+On 20 December, `--atlas DIR:a3:40` gave 120 matching floors at depths
+2 and 3. Against `3bc3e258d` the 45 slab signatures gained 73 complete
+plates after fitting (157 to 230). Five-by-five outlines found on either
+ground grid rose from 23.2% to 32.7% of their panels. Breaks per 100
+panels fell from 192.3 to 161.8. The 75 rings kept their floor plans.
+
+Across all 120 floors the exit and dealer walks went from 418 exact
+stops and 27 narrow junctions in 7,172 panels to 405 and 22 in 7,110.
+The chains gained five stops, the webs lost six and the guardian floors
+lost twelve. All 40 arenas fit. On the chain at seed 34558, the walks
+went from five stops and five narrow junctions to three stops and none.
+Player movement and the rules for widening a path are unchanged.
+
+The depth-five stair samples are selected separately. At seed 50413
+the new floor has 141 panels instead of 127. Its stair still connects
+the raised plate. The long two-wide link has broken edges, with 225
+breaks across the floor, up from 177. The second sample now uses seed
+58332. Both floors are in the [tile test](../../devtools/tile-test.md).
+
+## White emblems on wide rooms
+
+Nebula Area 2's twelve pale emblems each occupy their own centre.
+Neither ground map has a pair on adjacent panels. A generated platform
+wider than three can have several interior panels that each look like a
+centre to the tile picker. Chain seed 50396 had a band of fourteen
+adjoining emblems even after the slab change.
+
+`nm_paste_stars` uses Area 4's plain centre where two ground centres
+share a side. Only opaque tiles in the middle of the plate are replaced.
+An isolated plate keeps the lead map's centre, the raised crossing keeps
+its own tiles and the guardian's floor has its own pass.
+
+On the same 120 floors, adjoining emblems appeared on 27 floors before
+the layout change and 25 after it. After the drawing change none had a
+pair. The check sampled the pale colour on all four arms of each emblem
+and looked for another centre 32 pixels across and 16 up or down.
+All 160 coordinate hashes and floor materials matched the layout-only
+build, including the 40 stair samples.
+
 ## The guardian's floor (#1155)
 
 The protected five-wide and seven-wide floors used to repeat the middle
 of a plate across nine panels. Setting four centres apart left pieces of
-the emblem at the joins. Instead, `nm_paste_arena` keeps the fitted floor
+the emblem at the joins. Instead, `nm_paste_stars` keeps the fitted floor
 and sets one star over its middle before the floor coverage check.
 `rim_star` takes the centre from the lead map, including the emblem on
 Area 2. Area 4 supplies the plain ground and the lines between that

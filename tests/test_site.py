@@ -28,12 +28,15 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, 'web')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import site_design  # noqa: E402
+import ui_design  # noqa: E402
 import site_versions  # noqa: E402
 import site_wiki  # noqa: E402
 import trailers  # noqa: E402
 
 SITE_URL = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
-PAGES = ('', 'download/', 'play/', 'versions/', 'press/')
+PAGES = ('', 'download/', 'play/', 'versions/', 'press/', 'design/')
+DESIGN = ui_design.catalog()
 LANGS = {'en': '', 'ja': 'ja/'}
 LOCALES = {'en': 'en_US', 'ja': 'ja_JP'}
 # what build.py site puts beside the pages: the screenshots, the clips, the
@@ -77,6 +80,8 @@ class Page(html.parser.HTMLParser):
         lang = next((l for l, ps in site_versions.STAMPED.items() if path in [p + 'index.html' for p in ps]), None)
         if lang:
             self.text = site_versions.stamp(self.text, lang, RELEASES)
+        if path in [p + 'index.html' for p in site_design.PAGES.values()]:
+            self.text = site_design.fill(self.text, 'ja' if path.startswith('ja/') else 'en', DESIGN)
         self.feed(self.text)
 
     def handle_starttag(self, tag, attrs):
@@ -137,6 +142,8 @@ def target(path):
     for prefix, folder in BUILT.items():
         if path.startswith(prefix):
             return os.path.join(folder, path[len(prefix):])
+    if path.startswith('design/') and path.endswith('.md'):
+        return os.path.join(ROOT, 'docs', path)
     if path == 'LICENSE.txt':
         return os.path.join(ROOT, 'LICENSE')
     return os.path.join(WEB, path + 'index.html' if path == '' or path.endswith('/') else path)
@@ -225,6 +232,13 @@ for (lang, page), p in pages.items():
 # The title artwork and the link to the current release come from the build.
 for lang, prefix in LANGS.items():
     home = pages[lang, '']
+    design = pages[lang, 'design/']
+    check('href="design/" data-umami-event="go-design"' in home.text, f'{prefix}home links the design system')
+    check([p['id'] for p in DESIGN['pages']] == design.ids, f'{prefix}all design entries in index order')
+    check('data:image' not in design.text and '.build/' not in design.text, f'{prefix}design uses only public media')
+    for page in DESIGN['pages']:
+        check('shots/ui-' + page['site']['story'] + '.png' in design.media, f"{prefix}public frame for {page['id']}")
+        check(all(link in design.ids for link in page['related']), f"{prefix}related links for {page['id']}")
     check('assets/logo.png' in home.media and 'assets/hero.png' in home.media,
           f'{prefix}index.html: the shared logo and Net artwork')
     check(home.site(home.trailer.get('poster', '')) == 'clips/trailer.png',
@@ -365,6 +379,7 @@ entries = feed.findall('{http://www.w3.org/2005/Atom}entry')
 check(len(entries) == len(dated), f'versions/feed.xml: one entry a release ({len(entries)} of {len(dated)})')
 
 # the press page: what a writer takes from it
+check('design/' in build.SITE_PAGES, 'build.py: the design system is in the sitemap')
 check('press/' in build.SITE_PAGES, 'build.py: the press page is in the sitemap')
 down = pages.get(('en', 'download/'))
 for lang, prefix in LANGS.items():

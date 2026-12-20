@@ -262,3 +262,16 @@ footer.site p:first-child:has(+ p) a { word-spacing: normal; font-weight: 600; t
 
 /* read aloud and by search engines, not shown */
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* The home and design pages have one more destination beside the wiki. */
+@media (min-width: 561px) and (max-width: 1180px) {
+	.pet-bar nav:has(.design) { gap: 16px; }
+	.pet-bar nav:has(.design) .repo { display: none; }
+	.pet-bar nav:has(.design) .lang { margin-left: auto; }
+}
+@media (min-width: 561px) and (max-width: 900px) {
+	.pet-bar nav:has(.design) .home { display: none; }
+}
+@media (min-width: 561px) and (max-width: 640px) {
+	.pet-bar nav:has(.design) .opt:not(.design) { display: none; }
+}

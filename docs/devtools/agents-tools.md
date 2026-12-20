@@ -144,6 +144,8 @@ Nothing in the server keeps state: the games are `play.py`'s folders in
 and opens no connection: the server can be restarted, or two run, at any
 time.
 
+For a family of screens the [UI Atlas](ui-atlas.md) runs named examples through these same tools and compares the samples side by side.
+
 ## Repeating a check
 
 Use the worktree's `tools/verify.py` to keep the inputs of a check across

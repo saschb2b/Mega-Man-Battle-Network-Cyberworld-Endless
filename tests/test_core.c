@@ -3693,6 +3693,23 @@ static void test_hub_rings(void) {
 	}
 }
 
+/* The open group, as one room with three or four complete plates.
+ * An eleven-wide group continues the row and its legs. */
+static void test_plate_slab(void) {
+	uint8_t seen[MAP_H][MAP_W];
+	for (int side = 7; side <= 11; side += 4)
+		for (int linked = 0; linked <= 1; ++linked) {
+			memset(&layer, 0, sizeof layer);
+			int x = WIN_C - side / 2, n = 1 + (side - 3) / 4 * (2 + linked);
+			int r = sig_plate_slab(x, x, side, linked);
+			CHECK(r == 0 && layer.sig_room == r && layer.nrooms == 1, "plate group: one signature room");
+			PlateProfile p;
+			layer_measure_plates(&p, layer.cell[0], MAP_W);
+			CHECK(p.plates == n && p.runs[0] == 2 * (n - 1), "plate group: %d corners and centred links", n);
+			CHECK(reachable_cells(layer.rooms[0].ax, layer.rooms[0].ay, seen) == 10 * n - 1, "plate group: unreachable corner");
+		}
+}
+
 static void test_plate_ring(void) {
 	uint32_t saved_seed = run.seed;
 	for (int side = 7; side <= 11; side += 4) {
@@ -10444,6 +10461,7 @@ int main(int argc, char **argv) {
 	test_street_layouts();
 	test_seaside();
 	test_plate_ring();
+	test_plate_slab();
 	test_hub_rings();
 	test_hub_crossings();
 	test_plate_layouts();

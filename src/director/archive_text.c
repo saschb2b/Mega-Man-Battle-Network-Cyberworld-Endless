@@ -18,7 +18,7 @@ static char letter(int code) { return code == 26 ? '*' : (char)('A' + code); }
 static void count(int right, int y, const char *s) {
 	int w = look_caps_width(s) + 10;
 	look_slot(right - w, y + 1, w, 12);
-	look_caps(right - w + 5, y + 4, s, PET_GOLD, LOOK_NAVY_LO);
+	look_caps(right - w + 5, y + 4, s, LOOK_PANEL_GOLD, LOOK_NAVY_LO);
 }
 
 /* Flat tabs keep the bright selection on the chip itself. Leave room
@@ -36,8 +36,8 @@ static void tabs(const ArchiveScreen *a, int x, int y) {
 	for (int k = 0; k < FILE_TABS; ++k) {
 		int w = look_caps_width(names[k]);
 		bool lit = k == a->tab;
-		look_caps(at, y + 5, names[k], lit ? PET_GOLD : LOOK_PAGE, LOOK_GREEN_LO);
-		if (lit) look_rule(at - 2, y + 12, w + 4, PET_GOLD);
+		look_caps(at, y + 5, names[k], lit ? LOOK_PANEL_GOLD : LOOK_PAGE, LOOK_GREEN_LO);
+		if (lit) look_rule(at - 2, y + 12, w + 4, LOOK_PANEL_GOLD);
 		at += w + gap;
 	}
 }
@@ -45,7 +45,7 @@ static void tabs(const ArchiveScreen *a, int x, int y) {
 static void row(const ArchiveScreen *a, int n, int x, int y) {
 	char name[32], value[32];
 	bool lit = a->item == n;
-	SDL_Color right = lit ? PET_GOLD : PET_CYAN;
+	SDL_Color right = lit ? LOOK_PANEL_GOLD : LOOK_EDGE;
 	if (a->tab == FILE_MENU) {
 		const char *labels[] = { "Auto filing", "Send all" };
 		snprintf(name, sizeof name, "%s", labels[n]);
@@ -58,7 +58,7 @@ static void row(const ArchiveScreen *a, int n, int x, int y) {
 		if (a->tab == FILE_READY) snprintf(name, sizeof name, "%s %c", chip, letter(r.code));
 		else snprintf(name, sizeof name, "%s", chip);
 		snprintf(value, sizeof value, "%d/%d", r.have, r.total);
-		if (r.held) { snprintf(value, sizeof value, "Food"); right = PET_ORANGE; }
+		if (r.held) { snprintf(value, sizeof value, "Food"); right = LOOK_ADJUST; }
 	}
 	if (lit) {
 		fill_rect(x + 12, y, 211, 17, LOOK_NAVY_LO);
@@ -66,7 +66,7 @@ static void row(const ArchiveScreen *a, int n, int x, int y) {
 	}
 	look_text(x + 29, y + 2, name, lit ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	if (a->tab == FILE_NEED && a->rows[n].id == profile.archive_target)
-		look_caps(x + 135, y + 6, "TRACKED", PET_GOLD, LOOK_NAVY_LO);
+		look_caps(x + 135, y + 6, "TRACKED", LOOK_PANEL_GOLD, LOOK_NAVY_LO);
 	look_text(x + 215, y + 2, value, right, LOOK_SHADE, TEXT_RIGHT);
 }
 
@@ -157,7 +157,7 @@ static void arena(const ArchiveScreen *a, int x, int y) {
 	look_window(x + 7, y + 16, 226, 78, 0, false);
 	char s[72];
 	snprintf(s, sizeof s, "%d HP    BUSTER LV%d    NO FORMS", ARCHIVE_HP, ARCHIVE_BUSTER);
-	look_caps(x + 24, y + 25, s, PET_CYAN, LOOK_NAVY_LO);
+	look_caps(x + 24, y + 25, s, LOOK_EDGE, LOOK_NAVY_LO);
 	for (int i = 0; i < 2; ++i) {
 		int top = y + 37 + 25 * i;
 		bool lit = a->action == i;
@@ -168,8 +168,8 @@ static void arena(const ArchiveScreen *a, int x, int y) {
 		look_text(x + 27, top + 5, i ? "Load preset" : "Edit folder", lit ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	}
 	const char *status = a->invalid >= 0 ? "NOT SAVED" : a->notice == 3 ? "SAVED" : "READY";
-	look_caps(x + 215 - look_caps_width(status), y + 46, status, a->invalid >= 0 ? PET_ORANGE : PET_GOLD, LOOK_NAVY_LO);
-	look_text(x + 173, y + 67, meta_folder(a->preset)->name, PET_GOLD, LOOK_SHADE, TEXT_CENTER);
+	look_caps(x + 215 - look_caps_width(status), y + 46, status, a->invalid >= 0 ? LOOK_ADJUST : LOOK_PANEL_GOLD, LOOK_NAVY_LO);
+	look_text(x + 173, y + 67, meta_folder(a->preset)->name, LOOK_PANEL_GOLD, LOOK_SHADE, TEXT_CENTER);
 	if (meta_folders_open() > 1) {
 		look_arrow(x + 126, y + 70, false);
 		look_arrow(x + 213, y + 70, true);

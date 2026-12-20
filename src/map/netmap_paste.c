@@ -17,16 +17,37 @@
 
 /* ---- output ---- */
 
+/* A wide platform can have a row of interior panels. Area 2 has one
+ * pale emblem per plate, never a row of them. Use Area 4's plain centre
+ * where two centres meet. The guardian has its own single star below. */
+static void plain_centres(uint16_t *map, const TileGrid *grid, const TilePanels *plain, TileFloor floor) {
+	for (int y = 1; y < nm_cur->gh - 1; ++y)
+		for (int x = 1; x < nm_cur->gw - 1; ++x) {
+			if (nm_kind(x, y) != K_FLOOR) continue;
+			if (x >= nm_cur->ax && x < nm_cur->ax + nm_cur->aw && y >= nm_cur->ay && y < nm_cur->ay + nm_cur->ah) continue;
+			int a, b;
+			nm_grid_to_panel(x, y, &a, &b);
+			if ((floor(a, b, NULL) & 3) != TILE_A) continue;
+			for (int d = 0; d < 4; ++d)
+				if ((floor(a + dir_dx[d], b + dir_dy[d], NULL) & 3) == TILE_A) {
+					rim_star(map, grid, plain, plain, nm_last.pasted, (RimArena){ a, b, 1 });
+					break;
+				}
+		}
+}
+
 /* Only Nebula Area 2 and 4 share this star. Use the lead map's
  * centre and the first (unmirrored) ground of Area 4 for the rays. */
-void nm_paste_arena(const Learned *L, const TileGrid *grid, const TileBook *lead, uint16_t *map) {
+void nm_paste_stars(const Learned *L, const TileGrid *grid, const TileBook *lead, uint16_t *map, TileFloor floor) {
 	if (L->def->xrom != 1 + XROM_BN5_DS_US || L->def->group != 0x90 || L->def->number != 13) return;
-	if (nm_cur->aw != nm_cur->ah || (nm_cur->aw != 5 && nm_cur->aw != 7)) return;
 	for (int i = 0; i < L->nbooks; ++i) {
 		if (L->book_map[i] != 1 || L->book[i].deck) continue;
+		const TilePanels *plain = &L->book[i].panels;
+		if (plain->panel != lead->panels.panel) plain_centres(map, grid, plain, floor);
+		if (nm_cur->aw != nm_cur->ah || (nm_cur->aw != 5 && nm_cur->aw != 7)) return;
 		RimArena arena = { .radius = nm_cur->aw / 2 };
 		nm_grid_to_panel(nm_cur->ax + arena.radius, nm_cur->ay + arena.radius, &arena.a, &arena.b);
-		rim_star(map, grid, &lead->panels, &L->book[i].panels, nm_last.pasted, arena);
+		rim_star(map, grid, &lead->panels, plain, nm_last.pasted, arena);
 		return;
 	}
 }

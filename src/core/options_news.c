@@ -559,8 +559,8 @@ static void page_draw(SDL_Rect f) {
 		if (y + p->h <= 0 || y >= VIEW_H) continue;
 		switch (p->kind) {
 		case P_PICTURE: picture_draw(p, f, y); break;
-		case P_TAGLINE: bold_draw(p, f, y, true, PET_GOLD); break;
-		case P_HEADING: case P_SECTION: bold_draw(p, f, y, false, PET_GOLD); break;
+		case P_TAGLINE: bold_draw(p, f, y, true, LOOK_PANEL_GOLD); break;
+		case P_HEADING: case P_SECTION: bold_draw(p, f, y, false, LOOK_PANEL_GOLD); break;
 		case P_POINT:
 			if (y >= 0 && y + LOOK_LINE <= VIEW_H) look_pointer(f.x + TEXT_IN, f.y + y + 1, 3, false, LOOK_GOLD);
 			thin_draw(p, f, y, POINT_IN, LOOK_TEXT);
@@ -584,8 +584,8 @@ static void head_draw(int x0, int y0) {
 		snprintf(count, sizeof count, "%d/%d", K.page + 1, K.pages);
 		int w = look_caps_width(count), r = end - 6;
 		look_caps(r - w, y0 + HEAD_Y + 1, count, LOOK_TEXT, LOOK_SHADE);
-		if (K.page > 0) look_pointer(r - w - 8, y0 + HEAD_Y, 4, true, PET_ORANGE);
-		if (K.page + 1 < K.pages) look_pointer(r + 3, y0 + HEAD_Y, 4, false, PET_ORANGE);
+		if (K.page > 0) look_pointer(r - w - 8, y0 + HEAD_Y, 4, true, LOOK_ADJUST);
+		if (K.page + 1 < K.pages) look_pointer(r + 3, y0 + HEAD_Y, 4, false, LOOK_ADJUST);
 		end = r - w - 12;
 	}
 	if (K.full && page_picture()) {
@@ -593,10 +593,10 @@ static void head_draw(int x0, int y0) {
 		control_tag(end, y0 + HEAD_Y, BTN_SELECT, label);
 		end -= control_tag_width(BTN_SELECT, label) + 3;
 	}
-	if (start + look_caps_width(s) <= end) look_caps(start, y0 + HEAD_Y + 1, s, PET_GOLD, LOOK_SHADE);
+	if (start + look_caps_width(s) <= end) look_caps(start, y0 + HEAD_Y + 1, s, LOOK_PANEL_GOLD, LOOK_SHADE);
 	else {
 		s[(end - start) / 4] = 0;
-		minifont_draw(start, y0 + HEAD_Y + 1, s, PET_GOLD, 1);
+		minifont_draw(start, y0 + HEAD_Y + 1, s, LOOK_PANEL_GOLD, 1);
 	}
 }
 
@@ -650,10 +650,10 @@ static void status_draw(int x0, int y0) {
 	if (browser()) control_tag(x0 + WIN_X + WIN_W - 2, y0 + HEAD_Y, BTN_SELECT, update_word(UW_COPY_LINK));
 	char s[64];
 	snprintf(s, sizeof s, "%s v%s", update_word(UW_GET), update_version());
-	look_caps(x0 + WIN_X + 2, y0 + HEAD_Y + 1, s, PET_GOLD, LOOK_SHADE);
+	look_caps(x0 + WIN_X + 2, y0 + HEAD_Y + 1, s, LOOK_PANEL_GOLD, LOOK_SHADE);
 	SDL_Rect f = look_window(x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H, 0, false);
 	int x = f.x + 7, y = f.y + 8, w = f.w - 14;
-	text_draw(x, y, update_word(titles[K.view]), PET_GOLD, TEXT_LEFT);
+	text_draw(x, y, update_word(titles[K.view]), LOOK_PANEL_GOLD, TEXT_LEFT);
 	y += 20;
 	if (K.view == N_PROGRESS) {
 		int percent = update_percent();

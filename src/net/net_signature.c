@@ -165,6 +165,28 @@ int sig_plate_ring(int x, int y, int side) {
 	return r;
 }
 
+/* An open group in place of the Graveyard slab (#1145). A lead
+ * with links between neighbouring plates continues down both sides.
+ * On the other lead make an elbow. The long row is a direct crossing. */
+int sig_plate_slab(int x, int y, int side, int linked) {
+	int last = side - 3;
+	for (int i = 0; i <= last; i += 4) {
+		carve_shape(SHAPE_RECT, x + i, y, 3, 3);
+		if (i) put(x + i - 1, y + 1);
+		if (i && (i != last || !linked)) continue;
+		for (int j = 4; j <= last; j += 4) {
+			carve_shape(SHAPE_RECT, x + i, y + j, 3, 3);
+			put(x + i + 1, y + j - 1);
+		}
+	}
+	int r = add_room(x, y, side, side, ROOM_FIELD);
+	if (r < 0) return -1;
+	layer.sig_room = r;
+	layer.rooms[r].ax = x + 1;
+	layer.rooms[r].ay = y + 1;
+	return r;
+}
+
 /* A pair of squares with the street entering the middle of each.
  * Join them on the far side too for the walk round a lagoon. */
 static void street_end(int x, int y, int w, int d, bool join) {

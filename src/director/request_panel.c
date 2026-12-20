@@ -112,8 +112,8 @@ static void row(int x, int y, int at) {
 		look_cursor(x + 2, y + 8);
 	}
 	if (P.density && at + 1 < board.count) look_rule(x + 16, y + 21, 195, LOOK_SLOT);
-	look_caps(x + 16, y + 2, clients[j->asker], PET_CYAN, LOOK_NAVY_LO);
-	if (achievement_filed(j->kind)) look_caps(x + 94, y + 2, "FILED", PET_GOLD, LOOK_NAVY_LO);
+	look_caps(x + 16, y + 2, clients[j->asker], LOOK_EDGE, LOOK_NAVY_LO);
+	if (achievement_filed(j->kind)) look_caps(x + 94, y + 2, "FILED", LOOK_PANEL_GOLD, LOOK_NAVY_LO);
 	look_text(x + 16, y + 8, job_bbs_title(j), lit ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	const char *pay = job_payment(j);
 	if (j->pay_kind == PAY_CHIP) {
@@ -121,7 +121,7 @@ static void row(int x, int y, int at) {
 		if (icon >= x + 20 + look_text_width(job_bbs_title(j))) second_chip_icon(j->pay, icon, y + 3);
 	}
 	look_caps(x + 193, y + 2, "PAY", LOOK_GREEN_HI, LOOK_NAVY_LO);
-	look_text(x + 211, y + 8, pay, lit ? PET_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_RIGHT);
+	look_text(x + 211, y + 8, pay, lit ? LOOK_PANEL_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_RIGHT);
 }
 
 void director_draw_requests(void) {
