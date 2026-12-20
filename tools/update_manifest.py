@@ -14,9 +14,12 @@ release's notes as plain text, which the update box shows a page an entry
 else its CHANGELOG section. A paragraph a line, marked by what it is:
 "= " the tagline, "> " the summary under it, "## " a section, "# " an
 entry's heading, "- " a point, nothing a paragraph.
+With both New 3DS files present it also writes cyberworld-endless.unistore
+in the release folder for Universal-Updater.
 
     python3 tools/update_manifest.py vX.Y.Z build/release > update.json
 """
+import datetime
 import hashlib
 import json
 import os
@@ -29,6 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHANGES_MAX = 40000   # (the game's buffer is 48 KB: past this, the rest on the releases page)
 MORE = 'More on the releases page'
 PICTURES = 'update-pictures.bin'   # (each entry's first picture, as the box shows it)
+UNISTORE = 'cyberworld-endless.unistore'
 try:
     from PIL import Image as _Image  # noqa: F401
     HAS_PIL = True
@@ -264,6 +268,40 @@ def changes(version, changelog, notes=None, pictures=None):
     return '\n'.join(out)
 
 
+def unistore(version, files, now):
+    """Universal-Updater's v4 store. Refresh the store from latest, but
+    install the version shown even if another release appears meanwhile.
+    https://github.com/Universal-Team/Universal-Updater/wiki/UniStore-example
+    """
+    app = {
+        'title': 'Cyberworld Endless', 'author': 'saschb2b',
+        'description': 'New 3DS family only. Requires your own Mega Man Battle Network 6: Cybeast Gregar (USA) ROM.',
+    }
+    cia, homebrew = FILES['3ds-cia'], FILES['3ds-3dsx']
+    # installCia takes an SD-relative path. Only the download and removal use the device prefix.
+    temp = '/3ds/Universal-Updater/' + cia
+    return {
+        'storeInfo': {
+            **app, 'version': 4, 'revision': int(now.timestamp() // 60),
+            'file': UNISTORE, 'url': f'https://github.com/{REPO}/releases/latest/download/{UNISTORE}',
+        },
+        'storeContent': [{
+            'info': {
+                **app, 'console': ['3DS'], 'category': ['game'], 'version': 'v' + version,
+                'last_updated': now.strftime('%Y-%m-%d at %H:%M (UTC)'),
+            },
+            cia: [
+                {'type': 'downloadFile', 'file': files['3ds-cia']['url'], 'output': 'sdmc:' + temp},
+                {'type': 'installCia', 'file': temp},
+                {'type': 'deleteFile', 'file': 'sdmc:' + temp},
+            ],
+            homebrew: [
+                {'type': 'downloadFile', 'file': files['3ds-3dsx']['url'], 'output': '%3DSX%/' + homebrew},
+            ],
+        }],
+    }
+
+
 def manifest(tag, folder, changelog=os.path.join(ROOT, 'CHANGELOG.md')):
     version = tag[1:] if tag.startswith('v') else tag
     # (the notes' pictures into the folder first, a file of the release's like the rest)
@@ -281,6 +319,10 @@ def manifest(tag, folder, changelog=os.path.join(ROOT, 'CHANGELOG.md')):
                 'size': os.path.getsize(path),
                 'sha256': digest(path),
             }
+    if '3ds-cia' in files and '3ds-3dsx' in files:
+        with open(os.path.join(folder, UNISTORE), 'w', encoding='utf-8') as f:
+            json.dump(unistore(version, files, datetime.datetime.now(datetime.timezone.utc)), f, indent=1)
+            f.write('\n')
     return {
         'version': version,
         'notes': f'https://github.com/{REPO}/releases/tag/{tag}',

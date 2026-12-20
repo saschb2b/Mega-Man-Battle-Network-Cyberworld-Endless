@@ -418,6 +418,20 @@ it on the HOME Menu, with its icon and banner. Or copy the CIA to the SD
 card and install it from FBI's SD browser. `cyberworld-endless.3dsx` is the
 same game for the Homebrew Launcher (`sdmc:/3ds/`).
 
+**Updating without a QR code** works differently for the two copies.
+
+- From the Homebrew Launcher, choose **Update now** in the game. If you
+  dismissed the offer, open **OPTIONS → Game → Update to** on the title
+  screen. Start the game again from the Launcher when it closes.
+- For the HOME Menu, close the game. Once a release includes
+  `cyberworld-endless.unistore`, put that file in
+  `sdmc:/3ds/Universal-Updater/stores/` once, or
+  [add its address](../3ds/README.md#updates) in
+  [Universal-Updater](https://universal-team.net/projects/universal-updater).
+  In **Settings → Select UniStore**, highlight **Cyberworld Endless**,
+  press START to refresh it and A to open it. Choose `cyberworld-endless.cia`
+  and confirm. When the queue finishes, start the game from the HOME Menu.
+
 Put your ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where you
 keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any file
 name works. Double Team DS (USA) goes beside it, or in any of those folders,
@@ -2099,7 +2113,8 @@ check, the box tells you what went wrong and offers **Retry**.
 | Android | Downloads the new APK and hands it to Android, which installs it and closes the game: open it again from its icon. The first time, Android asks you to allow installs from the game and to confirm; from Android 12 on, every update after that goes in without a tap (before Android 12, Android asks each time) |
 | The Switch, from the Homebrew Menu | Downloads the new `.nro` beside yours, and the game ends, puts it in your file's place and starts it again |
 | The New 3DS, from the Homebrew Launcher (the `.3dsx`) | Downloads the new `.3dsx` beside yours, and the game ends and puts it in your file's place: the Homebrew Launcher comes back, and you start the game again there |
-| The 3DS's CIA, the PS Vita | **QR code** (A) shows the release's page as a code for your phone's camera, where the new CIA or VPK is |
+| The New 3DS, from the HOME Menu (the CIA) | Close the game and install the new CIA from [the project's UniStore](#on-a-new-3ds) or through FBI. The game's **QR code** opens the release page on a phone |
+| The PS Vita | **QR code** (A) shows the release's page as a code for your phone's camera, where the new VPK is |
 | The PSP | Nothing: it plays offline and does not look; the new zip unpacked over the old folder updates it |
 | The PS5 | Nothing: the note names Prospero Store, which lists the new version, and the releases page |
 
