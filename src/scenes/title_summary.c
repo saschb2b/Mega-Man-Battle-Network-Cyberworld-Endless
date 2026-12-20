@@ -414,7 +414,7 @@ void title_summary_draw(int x0, int y0) {
 		dossier_draw(x0, y0);
 		stats_strip_draw(x0, y0);
 		navigator_note_draw(x0, y0);
-	battle_clip_draw(x0, y0, true);
+		battle_clip_draw(x0, y0, true);
 	} else {
 		records_cards_draw(x0, y0);
 		records_middle_draw(x0, y0);

@@ -1,4 +1,4 @@
-"""Save a battle GIF from RESULT or the deletion summary. Cancel, save
+"""Save a battle video from RESULT or the deletion summary. Cancel, save
 again and continue without paying the reward twice or reviving the run."""
 
 START = '--scene emu --seed 1 --run-depth 2 --dev onehit,fragile'
@@ -16,10 +16,10 @@ FIGHT = [
 ]
 SAVE = [
     ('expect', 'clip=ready'),
-    ('expect', 'clipframes>=1'),
     ('clip', 'none'),
     ('do', 'shot; hold SELECT 1'),
     ('expect', 'clip=saving'),
+    ('expect', 'clipframes>=1'),
     ('do', 'wait 3; shot; press B'),
     ('expect', 'clip=ready'),
     ('clip', 'none'),
@@ -44,6 +44,7 @@ BACK = [
 ]
 WIN = WON + SAVE + [('clip', 'win')] + BACK
 NO_FOLDER = WON + [
+    ('do', 'wait 60'),
     ('do', 'press SELECT'),
     ('expect', 'clip=retry'),
     ('do', 'press SELECT'),

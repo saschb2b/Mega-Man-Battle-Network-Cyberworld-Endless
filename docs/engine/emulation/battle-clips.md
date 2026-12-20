@@ -1,13 +1,14 @@
 ---
 type: Engine Mechanism
 title: "Saving a battle clip"
-description: "How the client keeps a run battle in memory and renders a shareable GIF on request from RESULT or the deletion summary."
+description: "How the client keeps a run battle in memory and renders a video with stereo sound on request from RESULT or the deletion summary."
 tags: [engine, emulation, battle, replay]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:18Z }
 sources:
   - { id: clip, resource: "src/emu/battle_clip.c", title: "Battle lifetime, export and prompts" }
   - { id: tape, resource: "src/emu/battle_tape.c", title: "Inputs and host changes on the original and playback cores" }
-  - { id: gif, resource: "src/emu/clip_gif.c", title: "Streaming GIF writer" }
+  - { id: video, resource: "src/emu/clip_video.c", title: "Frame conversion, H.264 and the playback core's stereo sound" }
+  - { id: mov, resource: "src/emu/clip_mov.c", title: "QuickTime tracks and their shared clock" }
 ---
 
 # Saving a battle clip
@@ -38,7 +39,7 @@ the fight through GAME OVER and the summary's tabs. A reset discards it.
 The Battle Lab, Virus Battler and the Arena use different battle paths.
 The browser, New 3DS and gpSP builds leave the feature out. [^clip]
 
-## On Save GIF
+## On Save video
 
 A private mGBA core gets the opening cartridge and snapshot. Its breakpoint
 handlers play back the recorded effects and instructions. They never call
@@ -47,13 +48,24 @@ hook address, a different order of frames and hooks or a different final
 VRAM checksum fails the export. [^tape]
 
 Rendering advances in short batches between input polls so the mapped
-Cancel button works throughout. The GIF streams to the data folder's
+Cancel button works throughout. The movie streams to the data folder's
 `replays/` directory, with a timestamp and a sequence number to keep
 existing clips. A cancelled or failed write removes the incomplete file
 and leaves the fight available to try again. [^clip]
 
-The silent GIF takes one frame in three at the game's normal pace, skips
-blank opening frames and holds the player's RESULT at the end of a win. The first frame covers
-240 by 160 pixels. Later frames give unchanged pixels a transparent
-index and use a local palette for the changed rectangle. Only the GIF
-leaves memory. [^gif]
+On a win the recording includes up to two seconds of RESULT, ending
+sooner if the player asks to save. The replay skips a solid opening
+screen and the sound that went with it. It keeps flashes during the
+fight. The last picture comes from the same core as the rest. [^clip]
+
+[Minih264](../../code/third-party.md) encodes one 240 by 160 picture
+per two GBA frames, about 30 pictures a second. Every frame contributes
+to the sound, even when its picture is skipped. The playback core runs
+at the GBA's pace. Its two channels go straight to the movie at 32 kHz,
+independent of the device volume and the live audio buffer. [^video]
+
+The QuickTime file pairs each H.264 picture with its 16-bit stereo PCM
+samples. Their count sets the picture's duration, so rounding the GBA's
+frame rate cannot accumulate drift. The writer streams both tracks and
+keeps only the index in memory until the file closes. The handheld needs
+no separate encoder. [^mov]

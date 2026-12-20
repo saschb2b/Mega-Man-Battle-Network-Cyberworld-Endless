@@ -194,7 +194,6 @@ bool tape_step(void) {
 	if (T.mismatch) return false;
 	c->setKeys(c, keys);
 	c->runFrame(c);
-	emu_audio_drop_from(c);
 	if (++T.played == T.frames) {
 		/* The director may have written once more after the last frame. */
 		take(TAPE_END);

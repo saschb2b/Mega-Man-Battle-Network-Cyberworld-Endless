@@ -47,7 +47,7 @@ its course, a tuple each:
   ('link', MODE)                  the link to it broken a way of
                                   scenarios_online.LINKS's (refused, closed
                                   as made, the upgrade cut, a message cut)
-  ('clip', KIND)                  no clip (none), or one decodable win or loss GIF
+  ('clip', KIND)                  no clip (none), or one decodable win or loss video with sound
   ('damage', FILE)                the saves' FILE cut to half its bytes
   ('untouched', FILE)             ... and still those bytes: no game wrote it
 
@@ -89,6 +89,7 @@ import json
 import os
 import shutil
 import signal
+import subprocess
 import sys
 import threading
 import time
@@ -532,19 +533,34 @@ def check_clip(h, kind, state):
     files = os.listdir(folder) if os.path.isdir(folder) else []
     if kind == 'none' and not files:
         return
-    if kind == 'none' or len(files) != 1 or not files[0].startswith(kind + '-') or not files[0].endswith('.gif'):
+    if kind == 'none' or len(files) != 1 or not files[0].startswith(kind + '-') or not files[0].endswith('.mov'):
         raise Failed(f'expected clip {kind}, found {files}', state)
     frames = int(words(state, ['clipframes'])['clipframes'].split()[1])
-    expected = (frames + 2) // 3 + (kind == 'win')
-    with pics.Image.open(os.path.join(folder, files[0])) as gif:
-        if gif.format != 'GIF' or gif.size != (240, 160) or gif.n_frames != expected:
-            raise Failed(f'expected {expected} frames of 240x160 GIF, got {gif.n_frames} of {gif.size}', state)
-        for i in range(expected):
-            gif.seek(i)
-            gif.load()
-        gif.seek(0)
-        if gif.convert('RGB').getcolors(1):
+    path = os.path.join(folder, files[0])
+    try:
+        probe = subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', path])
+        video, audio = json.loads(probe)['streams']
+        first = subprocess.check_output(['ffmpeg', '-v', 'error', '-threads', '1', '-i', path,
+                                         '-frames:v', '1', '-pix_fmt', 'gray', '-f', 'rawvideo', 'pipe:1'])
+        if len(first) != 240 * 160 or max(first) - min(first) < 16:
             raise Failed('battle clip begins with a blank picture', state)
+        # Decode both tracks, keeping just the stereo samples to test audibility.
+        pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-threads', '1', '-i', path,
+                                       '-map', '0:v', '-f', 'null', os.devnull, '-y',
+                                       '-map', '0:a', '-f', 's16le', 'pipe:1'])
+        if (video['codec_name'], video['width'], video['height'], int(video['nb_frames'])) != (
+                'h264', 240, 160, (frames + 1) // 2):
+            raise Failed(f'wrong picture or frame count for {frames} GBA frames', state)
+        if (audio['codec_name'], audio['sample_rate'], audio['channels']) != ('pcm_s16le', '32000', 2):
+            raise Failed('expected 32 kHz stereo game audio', state)
+        seconds = len(pcm) / (32000 * 4)
+        if abs(seconds - frames / 59.73) > 0.04 or abs(seconds - float(video['duration'])) > 0.001:
+            raise Failed(f'out of sync: {frames} GBA frames, {video["duration"]} s video, {seconds} s audio', state)
+        for channel in (1, 3):
+            if not any(1 < b < 254 for b in pcm[channel::4]):
+                raise Failed('silent channel in battle clip', state)
+    except (OSError, subprocess.CalledProcessError, KeyError, ValueError) as e:
+        raise Failed(f'cannot decode battle video with ffprobe and ffmpeg: {e}', state) from e
 
 
 def damage(h, step, state, kept):

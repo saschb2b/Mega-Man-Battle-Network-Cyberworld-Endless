@@ -1,7 +1,7 @@
 # Running the game's own logic
 
 * [Running the game's own logic](overview.md) - How BN6's own code runs from the player's ROM on an embedded mGBA core, the engine directing it: why an emulator, the memory it writes, hooks, layers, boot, threads, time, sound and testing.
-* [Saving a battle clip](battle-clips.md) - How the client keeps a run battle in memory and renders a shareable GIF on request from RESULT or the deletion summary.
+* [Saving a battle clip](battle-clips.md) - How the client keeps a run battle in memory and renders a video with stereo sound on request from RESULT or the deletion summary.
 * [The browser's memory](browser-memory.md) - The browser build's WebAssembly memory, from 64 MB at the title to about 133 MB in a run with BN5's ROM, measured in headless Chrome; some 27 MB less since the guest core left runs.
 * [The core's time](time.md) - Where the GBA core's time goes, measured (issue #35): the picture, BN6's busy wait for VBlank halted by the idle hook (`src/emu/idle.c`, about 30% less), and why no routine is done in C.
 * [The PSP and the DS, measured](psp-and-ds.md) - Whether the game could run on a PSP or a Nintendo DS, measured in PPSSPP at 333 MHz (14 November 2026): mGBA takes 19 to 25 ms of a 16.7 ms frame on BN6, libretro gpSP's MIPS dynarec 6 to 7.4; the PSP build on gpSP, its ROM held once and its memory cut, plays a run at 60 frames a second in a 12.6 MB heap; a DS has neither the speed nor the memory for any GBA core.

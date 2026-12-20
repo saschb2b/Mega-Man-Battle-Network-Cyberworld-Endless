@@ -56,6 +56,9 @@ OBJS := $(patsubst src/%.c,$(OUT)/obj/%.o,$(SRCS))
 # Others' code kept as its authors released it (third_party/, docs/code/third-party.md):
 # built with the game's flags but none of its warnings, its headers the system's
 THIRD_SRCS := third_party/monocypher/monocypher.c
+ifeq ($(filter gpsp web 3ds,$(CORE) $(TARGET)),)
+THIRD_SRCS += third_party/minih264/encode.c
+endif
 OBJS += $(patsubst %.c,$(OUT)/obj/%.o,$(THIRD_SRCS))
 
 # The version the title shows: build.py passes its own (the tag, or the tag
@@ -81,7 +84,7 @@ APP_VER = $(shell echo '$(VERSION)' | sed -nE 's/^([0-9]+)\.([0-9]+).*/\1 \2/p' 
 WARN := -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wshadow -Wmissing-prototypes \
         -Wstrict-prototypes -Wformat=2 -Wcast-qual -Wwrite-strings -Wundef -Wvla -Wnull-dereference -Wredundant-decls
 WARN_GCC := -Wlogical-op -Wduplicated-cond -Wduplicated-branches
-CFLAGS += -Ishared/online -isystem third_party/monocypher -std=c11 -O2 -g $(WARN) $(if $(filter web macos ios ps4 ps5,$(TARGET)),,$(WARN_GCC)) \
+CFLAGS += -Ishared/online -isystem third_party/monocypher -isystem third_party/minih264 -std=c11 -O2 -g $(WARN) $(if $(filter web macos ios ps4 ps5,$(TARGET)),,$(WARN_GCC)) \
           -D_DEFAULT_SOURCE -MMD -MP $(addprefix -I,$(SRC_DIRS)) $(patsubst -I%,-isystem %,$(shell $(PKGCONF) --cflags sdl2))
 # CI builds with WERROR=1: a warning in the game's own code fails the build
 ifdef WERROR
