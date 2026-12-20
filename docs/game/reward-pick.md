@@ -54,23 +54,24 @@ uses the PET's own pieces and draws a module for each HPMemory.
   the gift's chip and program, a vault chip's description and a "Take
   TrplShot J? We only get one!" before each take) are gone.
 
-## The vault door
+## Capsule access
 
 The collector's vault, Chip Order and MegaChip vault share the glass
 capsule from the Battle Lab. A travel pad stays flat. The capsule stands
-upright. On the map a lock becomes a chip when the prize is available.
+upright. On the map an X becomes a chip when the prize is available.
 Once the native receipt is through, the capsule and its mark go together.
 L leaves it out of the directions.
 
-Checking a capsule opens the PET directly. A closed door shows one
-condition. It reads the Library count fixed on layer entry or the
-official clearance after this layer's duel. The field still belongs
-to the player on leaving. A closed door gives no hint of the rolls.
+Checking a capsule opens the PET directly. A Security Cube guards the
+chip data. The PET checks the Library count fixed on layer entry or
+the official clearance after this layer's duel. While sealed, it shows
+one condition and gives no hint of the rolls.
 
-The lock status and the progress counter use the PET information
-strip. Its white page holds one instruction, inset twelve pixels with
-space above and below. The wheel turns and the door opens within
-the time A already rests.
+The lock status and any count share the PET information strip. Its
+white page holds one instruction, inset twelve pixels with space above
+and below. With access, the cube clears and the PET scans in the choices
+during the time A already rests.
+
 The same Library card, list, codes, ITEMS counts and chip descriptions
 as the other picks are inside. The tag says how many to take. B leaves
 all three in place without another conversation. The native receipt
@@ -171,7 +172,8 @@ makes). Without it a first A pressed at the screen in its second and a
 half, the choice seen, did nothing, three picks of three, and read as a
 frozen screen (session 78); the press that took the gift unseen came at
 the same time after the screen opened, so the time alone cannot tell
-them apart, and the arrow tells the player instead. Up and Down move once the fade is done and the vault door is clear. B
+them apart, and the arrow tells the player instead. Up and Down move once
+the fade and the capsule scan have finished. B
 takes nothing (it leaves a pick that keeps, or goes to the draft's
 skip row). No confirmation follows A: the
 screen is the look a question gave before.

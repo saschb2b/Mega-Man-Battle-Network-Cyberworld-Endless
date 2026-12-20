@@ -426,7 +426,7 @@ static void gift(int x, int y) {
 static void other_pick(int x0, int y0) {
 	SDL_Rect body = look_screen(x0, y0, CORE_W, CORE_H, reward_pick_title(RP.kind));
 	if (RP.locked) {
-		vault_door(body);
+		vault_access(body);
 		return;
 	}
 	card(x0 + CARD_X, y0 + CARD_Y);
@@ -434,7 +434,7 @@ static void other_pick(int x0, int y0) {
 	SDL_Rect f = look_window(x0 + WIN_X, y0 + WIN_Y, WIN_W, wh, 0, false);
 	for (int r = 0; r < reward_pick_rows(); ++r) row(f, r);
 	info(x0 + WIN_X, y0 + INFO_Y(wh), INFO_H(wh));
-	if (RP.vault) vault_door(body);
+	if (RP.vault) vault_access(body);
 }
 
 void director_draw_pick(void) {

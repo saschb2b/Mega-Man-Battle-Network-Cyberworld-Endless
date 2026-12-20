@@ -451,12 +451,13 @@ void map_art_icon(int x, int y, int kind, SDL_Color c, int frame, bool on_map) {
 	case MAP_TRADER: icon_trader(x, y, c); break;
 	case MAP_BOSS: icon_boss(x, y, c, frame, on_map); break;
 	case MAP_SEALED:
-		fill_rect(x - 2, y - 4, 5, 4, MAP_OUTLINE);
-		fill_rect(x - 1, y - 3, 3, 3, WHITE);
-		fill_rect(x, y - 2, 1, 2, MAP_OUTLINE);
-		fill_rect(x - 3, y - 1, 7, 5, MAP_OUTLINE);
-		fill_rect(x - 2, y, 5, 3, c);
-		fill_rect(x, y + 1, 1, 2, MAP_OUTLINE);
+		fill_rect(x - 4, y - 3, 9, 7, MAP_OUTLINE);
+		fill_rect(x - 3, y - 4, 7, 9, MAP_OUTLINE);
+		fill_rect(x - 3, y - 3, 7, 7, c);
+		for (int i = -2; i <= 2; ++i) {
+			fill_rect(x + i, y + i, 1, 1, MAP_OUTLINE);
+			fill_rect(x - i, y + i, 1, 1, MAP_OUTLINE);
+		}
 		break;
 	case MAP_VAULT:
 		fill_rect(x - 3, y - 4, 7, 9, MAP_OUTLINE);

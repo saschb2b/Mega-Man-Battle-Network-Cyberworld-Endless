@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "audio.h"
+#include "blockers.h"
 #include "bn6.h"
 #include "director.h"
 #include "chip_entry.h"
@@ -121,6 +122,8 @@ static void open_kind(int kind) {
 	RP.vault = kind == PICK_VAULT || kind == PICK_ORDER || kind == PICK_OFFICIAL;
 	if (RP.vault) {
 		RP.locked = vault_locked(kind);
+		Sprite *cube = sprite_get(SPR_OBJECT, SECURITY_CUBE_SPRITE);
+		if (cube) anim_play(&RP.cube, cube, 0);
 		platform_picture_taps(true);
 		audio_sfx(RP.locked ? SFX_SELECT : SFX_CHIP_SELECT);
 		/* No rows, scripts or chip IDs exposed while the lock holds. */
@@ -228,6 +231,10 @@ void director_pick_keys(uint32_t keys) {
 	RP.rest = keys & KEY_A ? 0 : RP.rest + 1;
 	int x, y;
 	bool tap = RP.vault && platform_tap(&x, &y);
+	if (RP.cube.spr && (RP.locked || RP.t < VAULT_OPEN)) {
+		if (!RP.locked && RP.t == VAULT_RELEASE) anim_play(&RP.cube, RP.cube.spr, 1);
+		else anim_update(&RP.cube);
+	}
 	if (RP.locked) {
 		if (RP.t >= 12 && (tap || (now & (KEY_A | KEY_B)))) choose(-1, -1);
 		return;

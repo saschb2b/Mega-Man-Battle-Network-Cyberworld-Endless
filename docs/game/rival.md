@@ -217,11 +217,12 @@ stands on every act's duel layer, beside ProtoMan, the only gate there:
 level one in the first two acts, two from the third. A gate elsewhere opens once
 the clearance reaches its level. Beside ProtoMan it takes a win on this
 layer as well. The director sets `LAYER_CLEARED_FLAG` (0x1456) for the
-[vault screen](reward-pick.md#the-vault-door). An invitation names the reward within reach. A player with
+[capsule](reward-pick.md#capsule-access). An invitation names the
+reward within reach. A player with
 full clearance can still win the local gate after the rivalry cycles
 back to a race.
 
-- **Sealed.** The glass capsule shows the lock on the PET. The readout
+- **Sealed.** The PET shows a Security Cube. The readout
   distinguishes a missing clearance from a duel still to win here and
   a lost duel. It reads the result again on arrival at the capsule.
   No choice appears while the lock holds.

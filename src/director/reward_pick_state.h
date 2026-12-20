@@ -4,8 +4,8 @@
 #define CW_REWARD_PICK_STATE_H
 
 #include <stdbool.h>
-#include <SDL.h>
 
+#include "gfx.h"
 #include "reward_pick.h"
 
 /* Keys rest this long after it opens, its fade in among them, and A counts
@@ -30,6 +30,7 @@ enum { ROLL_OFF, ROLL_READY, ROLL_NO, ROLL_YES, ROLL_USED };
 
 typedef struct {
 	bool up, vault, locked;
+	Anim cube;           /* the capsule's Security Cube on the PET */
 	int kind;            /* PICK_* */
 	PickOffer o;         /* what it offers */
 	int cursor;          /* a choice's row, or o.n for the skip's */
@@ -51,8 +52,8 @@ typedef struct {
 extern PickState RP;
 
 /* The vault's three rows double as its touch targets. */
-enum { VAULT_LIST_X = 92, VAULT_LIST_Y = 24, VAULT_ROW = 16, VAULT_RELEASE = 23, VAULT_OPEN = 44 };
-void vault_door(SDL_Rect room);
+enum { VAULT_LIST_X = 92, VAULT_LIST_Y = 24, VAULT_ROW = 16, VAULT_RELEASE = 20, VAULT_OPEN = 44 };
+void vault_access(SDL_Rect room);
 
 static inline bool roll_asking(void) { return RP.roll == ROLL_NO || RP.roll == ROLL_YES; }
 

@@ -127,8 +127,8 @@ want.
 Then vaults, keyed by the collection rather than a milestone (the Library,
 5): from act 2, on one normal layer in five before the guardian's, where
 no other gate or dark warp stands, the glass capsule of a collector's vault
-shows the Library count on arrival against the number needed on its
-[door](../reward-pick.md#the-vault-door). It takes 30 kinds of chips
+shows the Library count on arrival against the number needed for
+[access](../reward-pick.md#capsule-access). It takes 30 kinds of chips
 in act 2, 60 in act 3 and 90 later. Open,
 it holds three rare chips (rolled as a Server's prize is, two layers
 deeper, in the folder's codes where they come in them), and MegaMan takes

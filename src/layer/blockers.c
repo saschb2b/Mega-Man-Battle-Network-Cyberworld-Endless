@@ -55,7 +55,7 @@
  * obstacles). */
 enum { V_CUBE, V_WATER = 4, V_TREE, V_FLAMES, V_CYCLONE, V_CLOUD, V_XCUBE, V_XWALL, V_XHOLE = V_XWALL + 2, V_SCUBE, VARIANTS };
 /* (BN6's Security Cube, its id 0x09's record) */
-static const uint8_t security_cube[10] = { 0x1C, 0x01, 0, 1, 0, 0, 2, 0xFF, 0x74, 0 };
+static const uint8_t security_cube[10] = { 0x1C, SECURITY_CUBE_SPRITE, 0, 1, 0, 0, 2, 0xFF, 0x74, 0 };
 #define XPROP_SLOT 3   /* the slot of another game's prop: its present flag set while it stands, its walls and check named by no cell */
 static const uint8_t templates[V_XCUBE][10] = {
 	{ 0x1C, CYBERBARRIER_SPRITE, 0, 0, 0x38, 0, 2, 0xFF, 0x74, 0 },
