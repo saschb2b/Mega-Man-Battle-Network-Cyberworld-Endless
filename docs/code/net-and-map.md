@@ -3,7 +3,7 @@ type: Code Map
 title: "Layer generation and layers as game maps"
 description: "What `src/net/` (layer generation: plan, signature rooms, detours, landmarks, set pieces) and `src/map/` (layers as BN6's maps: tiles learned, the map tables, Lan's HP) hold, file by file."
 tags: [code]
-generated: { by: claude-code/claude-haiku-5-5, at: 2026-12-19T12:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:10Z }
 ---
 
 # Layer generation and layers as game maps

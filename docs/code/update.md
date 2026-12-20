@@ -3,7 +3,7 @@ type: Code Map
 title: "The game's own updates"
 description: "What `src/update/` holds: the look at the release's update.json and the download's thread, the manifest's reading, SHA-256, each system's way to put a new version in place, the Switch's and the 3DS's swap of their own file, and the updater's words."
 tags: [code, updates]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:36:15Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:27:13Z }
 ---
 
 # The game's own updates
