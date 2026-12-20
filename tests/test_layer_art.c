@@ -35,8 +35,8 @@ static void test_bn4_net(void) {
 		src[1][i] = 22;
 	}
 	/* The raised roads in the countries come from the first plane. */
-	src[0][(352 / 8 + 1) * W + 832 / 8 - 1] = 33;
-	src[0][296 / 8 * W + 816 / 8 - 1] = 33;
+	src[0][(352 / 8 + 1) * W + 832 / 8] = 33;
+	src[0][296 / 8 * W + 816 / 8] = 33;
 	AreaSrc s = { .rom = 1 + XROM_BN4_RED_SUN_US, .tw = W, .th = H, .layers = 2, .tile = { src[0], src[1] } };
 	static const int looks[][4] = {
 		{ BN4_GROUP_UNDERNET, BN4_MAP_BLACK_EARTH + 1, 4, 12 },
