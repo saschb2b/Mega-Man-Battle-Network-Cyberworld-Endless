@@ -2,7 +2,7 @@
 title: NetBattles
 summary: A NetBattle is BN6's Practice NetBattle between two players in the Net Square, each with the MegaMan their run built, played with rollback; nothing is won or lost, and others watch from the stands.
 categories: Online
-sources: docs/releases/v0.28.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/netpass.md, docs/online/not-yet.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/not-yet.md
 redirects: NetBattle, Arena_(online), Team_NetBattles
 hatnote: This page is about battles between players. For ProtoMan's netbattle in a run, see [[Rival]].
 image: shots/online-battle.png
@@ -10,7 +10,7 @@ caption: Two players' MegaMen in the Arena
 infobox:
   Kind: Battle between players
   Reached: **Battle** on another player's card in the [[Net_Square]]
-  Needs: The Arena stamp on both players' [[NetPass]]
+  Needs: Two players on systems that support NetBattles
   Players: 2, or 4 as two teams
   Stakes: None: nothing is won or lost
   Systems: Every one that goes online but the [[New_3DS]]
@@ -22,7 +22,7 @@ infobox:
 
 ![A challenge sent: the strip at the top, the other's PET ringing](shots/challenge-sent.png)
 
-**A** facing another player's MegaMan shows their card; **Battle** is on it when both passes hold the Arena stamp. Before you ask, the Square shows who is free: a small mark over a player's name says they are in a NetBattle, watching one or at a trade.
+**A** facing another player's MegaMan shows their card; **Battle** is on it when both devices support NetBattles. Before you ask, the Square shows who is free: a small mark over a player's name says they are in a NetBattle, watching one or at a trade.
 
 Once you ask, a strip at the top of your screen shows their PET ringing, then their half minute to answer running down once they read your challenge; **Call off** on their card takes it back. When someone asks you, your PET rings, a "!" stands over their name, and MegaMan reads you their card before asking whether to take it. Your half minute starts only when the question is up.
 
@@ -48,7 +48,7 @@ Afterwards a result card shows WIN or LOSE, the HP each side has left, the chips
 
 ## Common ground
 
-Two players never meet with different sets of games. A NetBattle is offered only where both passes hold the Arena stamp, and that stamp needs the full set of [[ROMs]] (BN6's, [[Battle_Network_5|BN5 Double Team DS's]] and [[Battle_Network_4|BN4's (Red Sun or Blue Moon)]]), so every chip and every Soul in either folder is one both games can run. There are no stand-in chips and no second, smaller format for mixed pairs.
+Both players start the game with all three [[ROMs]], so both can use the chips and Souls in either folder.
 
 A chip of BN4's whose code is not yet moved sits out of the deck on both sides, as it does in a run.
 
@@ -104,9 +104,9 @@ Nothing. A NetBattle wins no chip, no zenny and no record, and a loss takes noth
 
 ## Systems
 
-NetBattles run on computers, phones and tablets, [[PortMaster]] handhelds, the [[Steam_Deck]], the [[Nintendo_Switch]], the [[PS_Vita]], the [[PS4]], the [[PS5]] and in the [[Browser|browser]]. The [[New_3DS]] has none: running both players' GBAs takes it half again a frame's time, so Battle is not offered there whatever the pass, and a challenge sent to one is declined. A 3DS still gets the referee's calls and the Board's posts.
+NetBattles run on computers, phones and tablets, [[PortMaster]] handhelds, the [[Steam_Deck]], the [[Nintendo_Switch]], the [[PS_Vita]], the [[PS4]], the [[PS5]] and in the [[Browser|browser]]. The [[New_3DS]] has none: running both players' GBAs takes it half again a frame's time, so Battle is not offered there. A 3DS still gets the referee's calls and the Board's posts.
 
-Anyone else in the channel whose pass holds the Arena stamp can watch a NetBattle from the stands, from its first frame however late they came, and cheer; the players hear the cheers from the referee afterwards. [[Net_Square#Watching|Watching]] in the Square has the stands' buttons.
+Anyone else in the channel on a supported device can watch a NetBattle from the stands, from its first frame however late they came, and cheer; the players hear the cheers from the referee afterwards. [[Net_Square#Watching|Watching]] in the Square has the stands' buttons.
 
 ## Notes
 

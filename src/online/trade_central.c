@@ -4,13 +4,7 @@
  * names at a time, then the chip on the spares list (trade_screen.h, issue
  * #145), MegaMan's spare chips beside a card of the one under the cursor.
  * An offer that comes in is MegaMan's news wherever he stands, answered at
- * the desk the same way. Trades need the NetPass's Trade stamp on both games
- * (netpass.h, issue #131): without it the clerk says so and offers
- * nothing; with it he lists the Navis whose pass has it too (each peer's
- * ROMs the server's word, which refuses the rest with NOTICE 28), and
- * every spare chip the other's game holds too (the pair's common ground,
- * netpass_peer_holds: two full passes differ where one's system reads one
- * extra ROM, protocol v18). Once both chips are known the chip trade's
+ * the desk the same way. Once both chips are known the chip trade's
  * screen shows them, You and Them, the cursor on No deal; the server
  * commits when both said Deal!, the cards swap, and the swap is kept on
  * disk at once until the run has it at home (online_trade.c).
@@ -35,7 +29,6 @@
 #include "chips.h"
 #include "emu.h"
 #include "flags.h"
-#include "netpass.h"
 #include "online_board.h"
 #include "online_square.h"
 #include "online_trade.h"
@@ -140,8 +133,8 @@ static void clerk(void) {
 	const TradeView *v = online_trade_view();
 	/* (the top bit set: never 0, so the first words are written alone in
 	 * the channel too, not the desk's empty archive) */
-	bool diving = weekly_on(), stamp = netpass_has(STAMP_TRADE);
-	uint32_t now = 1u << 31 | (uint32_t)v->stage << 24 | (v->serial & 0xFFFF) << 8 | (uint32_t)C.s.peer_count << 1 | (C.traded || diving || !stamp);
+	bool diving = weekly_on();
+	uint32_t now = 1u << 31 | (uint32_t)v->stage << 24 | (v->serial & 0xFFFF) << 8 | (uint32_t)C.s.peer_count << 1 | (C.traded || diving);
 	if (now == C.clerk || emu_read8(BN6_CHATBOX)) return;
 	static TextArchive t;
 	static uint8_t out[TEXT_ARCHIVE_MAX];
@@ -150,8 +143,8 @@ static void clerk(void) {
 	int n = 3, flags[3] = { OFFER_FLAG, BOARD_FLAG, -1 };
 	ta_begin(&t);
 	bool first = true;
-	if (diving || !stamp) {
-		ta_say(&t, FACE_PROG, stamp ? trade_diving() : trade_no_stamp());
+	if (diving) {
+		ta_say(&t, FACE_PROG, trade_diving());
 		if (online_square_trade_say(out, ta_build(&t, out))) C.clerk = now;
 		return;
 	}
@@ -211,17 +204,14 @@ static void pages(TextArchive *t, const char *words, const char *const *labels, 
 	}
 }
 
-/* whom to trade with: the channel's Navis whose NetPass has the Trade
- * stamp, where MegaMan has a spare, two a page, More going on */
+/* The channel's Navis, two a page. */
 static void who(void) {
 	if (!C.s.peer_count) { talk_start(trade_none_here(), FACE_PROG); return; }
 	static TradeChip spares[TRADE_LIST_MOST];
 	static uint8_t count[TRADE_LIST_MOST];
 	if (!online_trade_spares(spares, count, TRADE_LIST_MOST)) { talk_start(trade_no_spares(), FACE_PROG); return; }
-	C.nwho = 0;
-	for (size_t i = 0; i < C.s.peer_count; ++i)
-		if (netpass_peer_has(C.s.peers[i].roms, STAMP_TRADE)) C.who[C.nwho++] = C.s.peers[i].id;
-	if (!C.nwho) { talk_start(trade_none_stamped(), FACE_PROG); return; }
+	C.nwho = (int)C.s.peer_count;
+	for (int i = 0; i < C.nwho; ++i) C.who[i] = C.s.peers[i].id;
 	static TextArchive t;
 	const char *labels[SQUARE_PEERS] = { 0 };
 	int n = C.nwho, pick = (n + 1) / 2;
@@ -258,23 +248,11 @@ int trade_central_spares(TradeRow *rows) {
 	return n;
 }
 
-/* (a Navi's ROMs as the server says them, 0 where he is gone: BN6's chips alone) */
-static uint8_t roms_of(uint32_t id) {
-	for (size_t i = 0; i < C.s.peer_count; ++i) if (C.s.peers[i].id == id) return C.s.peers[i].roms;
-	return 0;
-}
-
-/* the chip for `partner` (0: one to put up on the board), of the kind
- * `want` (-1 any): the spares list, those his game holds too (the pair's
- * common ground) that meet it */
+/* The board can ask for a particular kind of spare. */
 static void pick(uint32_t partner, int want) {
 	static TradeRow all[TRADE_LIST_MOST], fit[TRADE_LIST_MOST];
-	int n = trade_central_spares(all), shared = 0;
+	int n = trade_central_spares(all);
 	if (!n) { talk_start(trade_no_spares(), FACE_PROG); return; }
-	for (int i = 0; i < n; ++i)
-		if (!partner || netpass_peer_holds(roms_of(partner), all[i].chip.id)) all[shared++] = all[i];
-	if (!shared) { talk_start(trade_none_shared(name_of(partner)), FACE_PROG); return; }
-	n = shared;
 	int m = trade_list_filter(all, n, want, online_board_meets, fit);
 	if (!m) { talk_start(trade_take_none(name_of(partner), want), FACE_PROG); return; }
 	TradeChip theirs = C.mode == TRADE_FOR_ANSWER ? online_trade_view()->theirs : (TradeChip){ 0, 0 };

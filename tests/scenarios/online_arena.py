@@ -8,13 +8,12 @@ fought to its end (protocol v21, issue #180)."""
 import scenarios_online as online
 from scenarios_online import soon
 
-NEEDS = ('bn5', 'bn4')   # (a NetBattle takes the NetPass's full set on both games)
 # (arenaboth: a game takes a challenge at once and plays its battle by script, charged shots; arenahp: its own MegaMan's
 # HP. The scripts are the same on both sides and the link's timing decides between equals (9 to 0 one run, 0 to 4 the
 # next), so Alpha comes with HP no script's shots take and Beta with one shot's)
 FIGHT = online.HOME + ',arenaboth,arenadelay=6,arenahp=200'
 FIGHT_WEAK = online.HOME + ',arenaboth,arenadelay=6,arenahp=5'
-CAST = dict(NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL})
+CAST = dict(NEEDS=online.NEEDS, SERVER=True)
 # (issue #854: each MegaMan in his player's look, given by the dev switch until the Square carries the peer's: Alpha's
 # armour red and suit green, Beta's armour yellow, suit purple and accent green; each game names its own look first)
 LOOK_A, LOOK_B, LOOK_C = '0306FF0207FF', '06040B010309', '0B0B0B050507'

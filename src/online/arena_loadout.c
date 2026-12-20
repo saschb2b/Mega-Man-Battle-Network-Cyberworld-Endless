@@ -22,7 +22,7 @@
 
 /* a chip id the cores hold: one this game has a record of, BN6's own or
  * the chip registry's (BN5's chips and BN4's from protocol v17, the same
- * in every game of the NetPass's full set, docs/multirom/chip-registry.md;
+ * in every game, docs/multirom/chip-registry.md;
  * online_chips.h), a pending one sitting out of the deck on both cores */
 static bool chip_held(unsigned id) { return partner_ai((int)id) || online_chip_known(id); }
 

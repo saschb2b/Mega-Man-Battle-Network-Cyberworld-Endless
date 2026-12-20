@@ -61,7 +61,7 @@ These are the engine's own, for what BN6 has no screen or text for.
 | What people say | Every line of a bystander, a shop Navi, a guardian or a townsperson, written in the game's text script |
 | The run's setup and summary | Screens of the engine's in the look of BN6's PET screens, measured from the game pixel by pixel |
 | The layer map | Drawn by the engine: the floor MegaMan has seen and marks for what he senses |
-| The [[Jukebox]], [[Options]], [[Saves|SAVES]], the [[ROMs_screen|ROMs screen]], the [[NetPass]] | Screens BN6 never had, in the PET's look |
+| The [[Jukebox]], [[Options]], [[Saves|SAVES]], the [[ROMs_screen|ROMs screen]] | Screens BN6 never had, in the PET's look |
 | The [[Second_screen|second screen]] | The 3DS's lower screen and a second display on Android, as the DS games' PETs follow theirs |
 | [[Fast_forward]], rumble, the town's hour | Additions that leave BN6's frames as they are |
 | The picture | 240x160 at a whole-number scale, or filled where the player or the screen's shape asks |
@@ -74,7 +74,7 @@ Falzar's Navis, Crosses and Gigas are in Gregar's ROM and play in runs. Where Gr
 
 ## Online
 
-The [[Net_Square]] is built the same way as a layer, from BN6's own nets and sprites, and [[NetBattles]] are BN6's battle engine on both players' games. The server never runs the game and holds none of it. The screens around it (the NetPass, [[Trade_Central]], the cards) are the engine's, in the PET's look.
+The [[Net_Square]] is built the same way as a layer, from BN6's own nets and sprites, and [[NetBattles]] are BN6's battle engine on both players' games. The server never runs the game and holds none of it. The screens around it ([[Trade_Central]], the cards) are the engine's, in the PET's look.
 
 ## Departures from BN6
 

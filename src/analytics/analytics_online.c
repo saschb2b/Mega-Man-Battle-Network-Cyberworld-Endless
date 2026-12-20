@@ -14,38 +14,28 @@
 
 /* The visit's end as the statistics name it */
 static const char *visit_end(int ended) {
-	switch (ended) {
-	case VISIT_END_LEFT: return "left";
-	case VISIT_END_CANCELLED: return "called off";
-	case VISIT_END_UNREACHABLE: return "no answer";
-	case VISIT_END_VERSION: return "another version";
-	case VISIT_END_ROM: return "another ROM";
-	case VISIT_END_NAME: return "name refused";
-	case VISIT_END_FULL: return "full";
-	case VISIT_END_BARRED: return "barred";
-	case VISIT_END_REMOVED: return "removed";
-	case VISIT_END_LOST: return "lost";
-	case VISIT_END_BROKEN: return "not built";
-	case VISIT_END_DIVE: return "dive";
-	/* (issue #153: the server under maintenance, older than the game, or
-	 * another Square after a dropped link came back) */
-	case VISIT_END_MAINTENANCE: return "maintenance";
-	case VISIT_END_OLD_SERVER: return "older server";
-	case VISIT_END_MOVED: return "another Square";
-	default: return "closed";
-	}
+	static const char *const words[] = {
+		[VISIT_END_NONE] = "closed",             [VISIT_END_LEFT] = "left",
+		[VISIT_END_CANCELLED] = "called off",    [VISIT_END_UNREACHABLE] = "no answer",
+		[VISIT_END_VERSION] = "another version", [VISIT_END_ROM] = "another ROM",
+		[VISIT_END_NAME] = "name refused",       [VISIT_END_FULL] = "full",
+		[VISIT_END_BARRED] = "barred",           [VISIT_END_REMOVED] = "removed",
+		[VISIT_END_LOST] = "lost",               [VISIT_END_BROKEN] = "not built",
+		[VISIT_END_DIVE] = "dive",               [VISIT_END_MAINTENANCE] = "maintenance",
+		[VISIT_END_OLD_SERVER] = "older server", [VISIT_END_MOVED] = "another Square",
+	};
+	return ended >= 0 && ended < (int)(sizeof words / sizeof *words) && words[ended] ? words[ended] : "closed";
 }
 
 /* (seconds as whole minutes, rounded) */
 static int minutes(int seconds) { return (seconds + 30) / 60; }
 
-void analytics_visit(int ended, bool full, int seconds, bool official) {
+void analytics_visit(int ended, int seconds, bool official) {
 	if (!analytics_sends()) return;
 	char out[ANALYTICS_PAYLOAD];
 	Json j;
 	analytics_event_begin(&j, out, sizeof out, "online-visit");
 	json_member(&j, "system", analytics_system());
-	json_member(&j, "pass", full ? "full" : "square");
 	json_member(&j, "ended", visit_end(ended));
 	if (seconds >= 0) json_int(&j, "minutes", minutes(seconds));
 	json_bool(&j, "official", official);

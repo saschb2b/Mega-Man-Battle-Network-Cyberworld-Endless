@@ -329,14 +329,13 @@ graphic, branch of a script or undocumented data block has been found.
   whole; [How it is built](how-it-is-built.md), Platforms). In 0.21.0:
   its areas in runs (below), its moved families in the acts' encounter
   groups, nine of its Navis guarding its areas and twelve in the
-  tournament, 84 of its chips and 17 of its 19 Program Advances
-  ([BN4's chips in a run](bn4-chips.md)), its 34 songs in the Jukebox,
-  and its place in the NetPass's full set (protocol v17).
+  tournament, [chips and Program Advances](bn4-chips.md), and 34 songs
+  in the Jukebox.
 - [x] All 19 BN4 advances have recipes. The Lab and NetBattle cards
   stay in their own modes. The [flame](../game/meta/darkchips.md) on
   a BN4 area offers its own dark chips.
 - [x] [BN4 Blue Moon (USA)](../rom/bn4.md#blue-moon) fills the same slot as
-  Red Sun with the same content, drops and NetPass stamp.
+  Red Sun with the same content and drops.
 - [ ] BN6 Falzar.
 
 ## BN4 Red Sun's areas

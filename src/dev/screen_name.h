@@ -6,7 +6,7 @@
 #include <stdio.h>
 
 /* Ours over the game first (the dev menu, Options, the Jukebox, the
- * NetPass), then the scene's name ("title", "saves"), or in the game
+ * Library), then the scene's name ("title", "saves"), or in the game
  * BN6's screen ("map", "battle", "pet", "keyitem": second_screen_word).
  * It only looks. */
 const char *screen_name(void);

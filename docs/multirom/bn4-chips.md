@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "BN4's chips in a run"
-description: "Phase 4 of BN4 Red Sun in a run, designed and scoped, its pairings (unit 0), its chips in the finds (unit 7), BN5's first batch and ten-bit chip ids (unit 1) built, an id past 511 whole to 602, every BN4 folder chip given a pack entry (ids 635-1023 in the cart's save RAM) and BN4 in the NetPass's full set (unit 8, protocol v17): the census of BN4's 388 chip records against BN6's and BN5's registry (191 new to a run, 6 on BN6's code, the rest in 66 units of BN4's code), chip ids past 511 by ten bits for BN4's chips and BN5's alike (BN5's ShadeMan and BlizzardMan chips at 505-510, 511 held), the design (BN4's own chips found on BN4's ground, by its own records), the online rule, the build plan in units with their proofs, and the owner's calls."
+description: "Phase 4 of BN4 Red Sun in a run, designed and scoped, its pairings (unit 0), its chips in the finds (unit 7), BN5's first batch and ten-bit chip ids (unit 1) built, an id past 511 whole to 602, every BN4 folder chip given a pack entry (ids 635-1023 in the cart's save RAM) and BN4 in the online registry (unit 8): the census of BN4's 388 chip records against BN6's and BN5's registry (191 new to a run, 6 on BN6's code, the rest in 66 units of BN4's code), chip ids past 511 by ten bits for BN4's chips and BN5's alike (BN5's ShadeMan and BlizzardMan chips at 505-510, 511 held), the design (BN4's own chips found on BN4's ground, by its own records), the online rule, the build plan in units with their proofs, and the owner's calls."
 tags: [multirom, bn4, chips, design]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
 sources:
@@ -306,21 +306,15 @@ catalogue, and a visitor's reward of one pays the stand-in's zenny
 (`reward_as` asks `bn6_pack_holds`, since the pack's entries from 635:
 the next paragraph).
 
-**Unit 8, online, built: BN4 Red Sun is in the NetPass's full set**
-(protocol v17; [The NetPass](../online/netpass.md), A game joins the
-set), the owner's call 1. HELLO carries BN4's identity, the server
-keeps its bit (`roms_bn4`) and `roms_full` takes it, so a game without
-BN4's ROM keeps the Square and loses the Arena, Trade and DeepNet stamps
-until it adds it; the greeter says so once to a pass that was full
-before, and the stamp moment plays again when the larger set fills. A
+**Unit 8, online.** HELLO carries BN4's identity from protocol v17.
+Since [v37](../online/server-and-wire.md) the server requires one of
+the two US editions on every connection. A
 NetBattle's folder may hold any chip the game has a record of to id
 1023 (`online_chips.h`, both games' `arena_loadout_check`), where it
 refused every id past 511 before: a chip of BN4's whose code is not
 moved yet sits out of the deck on both cores, as in a run. A trade, an
 answer, a board offer and the spares list take only a chip that plays
-(`online_chip_plays`), so a pending one never shows. The board leaves
-BN4's own chips (from `bn4_chip_first`, 527) out of a game without
-BN4's ROM, as BN5's are left out of one without BN5's.
+(`online_chip_plays`), so a pending one never shows.
 
 **Every BN4 folder chip has a pack entry** (10 November 2026; [The chip
 registry and BN5's chips' code](../rom/chips-code.md), The pack in the
@@ -1501,13 +1495,9 @@ keeps its items as id << 7 | code in a halfword, ten bits id << 6 | code
   the profile's Library grows to 1023 (its version bumped, an old one
   read into the larger array); a `.cwsave` carries the profile's version
   ([Moving saves](../engine/saves.md)).
-- **Trades and the NetPass:** the wire's `chip_last` to 1023 and the
-  protocol's version bumped (two builds that differ never pair). A chip
-  is named by its id on every game that registers it, as BN5's are, and
-  the board leaves an offer out for a game that cannot name its chip, as
-  it does BN5's for a game without BN5's ROM. BN5's new rows are BN5's:
-  inside the NetPass's full set already, they trade and fight as BN5's
-  chips do. BN4's chips follow call 1 (Online, below).
+- **Trades:** the wire's `chip_last` is 1023. The server requires
+  matching protocol versions and all three ROMs. Both players see
+  the same offers and use the same chip IDs.
 - **NetBattles:** both games' pair cores install the same build's
   registry and compare the installs' record, as now; the ids change
   nothing there.
@@ -1772,8 +1762,8 @@ V1, settled for all of them.
   the table's column, Roll's row). A DS is a dark chip, its cost in
   `dev` since PR #351: the DS rows wait for their proof with Holes on
   the field. The other Navis' SPs follow as their Navis' units do.
-- **Not done:** a NetBattle (BN4 is not in the NetPass's set yet, unit
-  8): the pool's override and the rooms' record are one core's, as the
+- **Not done at that point:** a NetBattle. The pool's override and the
+  rooms' record are one core's, as the
   battle's rooms are.
 
 ## The design
@@ -1888,29 +1878,10 @@ run](bn4.md), Its viruses' rewards).
 
 ### Online
 
-The rule today is the NetPass's ([The NetPass](../online/netpass.md)):
-the Arena, trades and the DeepNet dive need the full set of ROMs (BN6's
-and BN5's), so no pair ever lacks a chip the other holds. "A future game
-is one entry there", its stamps open again until a player has it in. BN4
-is not in the set: its viruses, areas and Navis touch no collection, so
-nothing of BN4's crossed. Its chips will.
-
-**Built** (unit 8, above): the owner chose the first way, BN4 in the
-full set now, with protocol v17. What follows is the choice as it was put.
-
-Two ways keep a pair whole. BN4 joins the full set (the NetPass's way: no
-rule to learn, but every player without BN4's ROM loses the Arena and
-trades until he adds it), or **BN4's chips stay home**: they sit out of
-every NetBattle on both games' pair cores (the deck's sit-out by id,
-which both games know from the folder), are left off the spares list and
-the trade board, and the NetPass stays BN6's and BN5's. The second is one
-rule ("the oldest chips stay home", said once at the Arena's desk), no
-ROM's bytes cross, and no player loses a stamp. The NetPass's own
-precedent took its full set at BN5's measured 87% of sessions; BN4's
-share is not measured yet (0.20.0 is its first release). Recommended:
-they stay home until the run-start events show BN4's share near that,
-then BN4 joins the set with the notice the NetPass asks for (the owner's
-call 1, below).
+The owner chose to require BN4 for online battles and trades in
+protocol v17 (unit 8). All platforms now require it to start. Protocol
+v37 checks the ROM identities once, at login. That keeps both sides
+of a trade and both cores of a NetBattle on the same chip registry.
 
 ### EXTRAS
 
@@ -2002,12 +1973,9 @@ of one agent.
    and with all three, fresh data folders, the run logs read; captures of
    a BN4 chip in a dealer's stock, on a results screen and as a round's
    prize.
-8. **Online and EXTRAS: built** (Where things stand; 1 day, after 7). The rule the owner chooses
-   (call 1): the sit-out on both pair cores, the spares list's and the
-   board's filter, the Arena desk's one line (a words file), or BN4's
-   entry in `netpass.c` with the protocol's bump; `test_extras` with
-   Older nets off and BN4 read. Proof: `build.py online-pair` with a BN4
-   chip in one folder; a trade refused and offered as the rule says.
+8. **Online and EXTRAS: built** (after 7). The owner chose the shared
+   registry (call 1). Check a BN4 chip in the folder in `build.py
+   online-pair` and a trade using a BN4 chip.
 
 In parallel: 0 at once; 1, 2 and 3 side by side (other files: the
 engine's id sites, the registry and records, the tools and specs); 4, 6
@@ -2020,12 +1988,8 @@ release it is proved by.
 
 Asked and answered on 9 November 2026:
 
-1. **Online: BN4 joins the NetPass's full set now**, over the
-   recommendation to wait. BN4's chips go into NetBattles and trades
-   as they are proved, and BN4 Red Sun's ROM becomes part of the
-   common ground the Arena and Trade Central ask of a pair. A player
-   without BN4's ROM loses them, so the change is announced ahead as the
-   NetPass asks (unit 8; [The NetPass](../online/netpass.md)).
+1. **Online.** Include BN4 in the required games. Its chips enter
+   NetBattles and trades as they are proved (unit 8).
 2. **Ten-bit chip ids first, for both games**, as recommended: the
    pairings (unit 0) ship before them, and BN5's ShadeMan and BlizzardMan
    chips take the free ids meanwhile.

@@ -8990,18 +8990,18 @@ static void test_analytics_online(void) {
 	CHECK(analytics_dev("statistics=on") && analytics_dev("statsurl=http://127.0.0.1:9/api/send"), "online statistics: a test's yes");
 	stats_begin(settings, false, "0.11.0");
 	stats_posts = 0;
-	analytics_visit(VISIT_END_LEFT, true, 754, true);
+	analytics_visit(VISIT_END_LEFT, 754, true);
 	CHECK(stats_posts == 1 && strstr(stats_sent[0], "\"url\":\"/linux\"") &&
-		strstr(stats_sent[0], "\"name\":\"online-visit\",\"data\":{\"system\":\"linux\",\"pass\":\"full\",\"ended\":\"left\",\"minutes\":13,\"official\":true}"),
-		"online statistics: online-visit names the system, the NetPass, the end, the minutes and the official server (%s)", stats_sent[0]);
-	analytics_visit(VISIT_END_UNREACHABLE, false, -1, false);
-	CHECK(stats_posts == 2 && strstr(stats_sent[1], "\"pass\":\"square\",\"ended\":\"no answer\",\"official\":false}") &&
+		strstr(stats_sent[0], "\"name\":\"online-visit\",\"data\":{\"system\":\"linux\",\"ended\":\"left\",\"minutes\":13,\"official\":true}"),
+		"online statistics: online-visit names the system, the end, the minutes and the official server (%s)", stats_sent[0]);
+	analytics_visit(VISIT_END_UNREACHABLE, -1, false);
+	CHECK(stats_posts == 2 && strstr(stats_sent[1], "\"ended\":\"no answer\",\"official\":false}") &&
 		!strstr(stats_sent[1], "\"minutes\""), "online statistics: a visit that never got to the Square, no minutes (%s)", stats_sent[1]);
 	/* every end its own word; a game closed in the Square "closed" */
 	char ends[VISIT_END_MOVED + 1][48];
 	for (int e = 0; e <= VISIT_END_MOVED; ++e) {
 		stats_posts = 0;
-		analytics_visit(e, true, 60, false);
+		analytics_visit(e, 60, false);
 		const char *w = strstr(stats_sent[0], "\"ended\":\"");
 		snprintf(ends[e], sizeof ends[e], "%.*s", w ? (int)strcspn(w + 9, "\"") : 0, w ? w + 9 : "");
 		CHECK(stats_posts == 1 && ends[e][0], "online statistics: the visit's end %d has a word", e);
@@ -9041,7 +9041,7 @@ static void test_analytics_online(void) {
 		strstr(stats_sent[3], "\"name\":\"deepnet-post\",\"data\":{\"layer\":17,\"act\":3,\"won\":false}"),
 		"online statistics: online-trade, online-watch and deepnet-post (%s %s %s)", stats_sent[0], stats_sent[1], stats_sent[3]);
 	/* nothing but the keys named, every payload within its size */
-	analytics_visit(VISIT_END_LEFT, true, 60, true);
+	analytics_visit(VISIT_END_LEFT, 60, true);
 	b = (AnalyticsBattle){ ANALYTICS_BATTLE_APART, 0, 30, 16, 1 << 30, 1 << 30, 1 << 30, 1e9, 1 << 30 };
 	analytics_netbattle(&b);
 	for (int i = 0; i < stats_posts; ++i) {
@@ -9053,7 +9053,7 @@ static void test_analytics_online(void) {
 	CHECK(analytics_dev("statistics=off"), "online statistics: a test's no");
 	stats_begin(settings, false, "0.11.0");
 	stats_posts = 0;
-	analytics_visit(VISIT_END_LEFT, true, 60, true);
+	analytics_visit(VISIT_END_LEFT, 60, true);
 	analytics_netbattle(&b);
 	analytics_trade(false);
 	analytics_watch(ANALYTICS_WATCH_END, 60);

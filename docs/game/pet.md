@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "The PET"
-description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items, the NetPass and the Jukebox, and the hooks that take them over."
+description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items and the Jukebox, and the hooks that take them over."
 tags: [game, pet]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
 ---
@@ -19,7 +19,7 @@ a use of its own.
 | ChipFolder, SubChip, MegaMan | BN6's own |
 | Library | The run's own over the PET: a page per entry (BN6, BN5, BN4) |
 | E-Mail | BN6's screen: Dad's mails, the dive and the records first, the Battle Lab's once the lab has sent it ([the Battle Lab](battle-lab.md)), then the battle data on each guardian met |
-| KeyItem | BN6's screen: the profile's own items beside the run's; A on the NetPass opens the pass |
+| KeyItem | BN6's screen: the profile's own items beside the run's |
 | Options (BN6's Comm) | The game's Options over the PET |
 | Forms (after MegaMan) | The forms screen: the run's Crosses, five marked for CROSSSELECT, and its Souls |
 | Save | Saves the run where MegaMan stands |
@@ -152,7 +152,6 @@ three open the golden gate) and five of the profile's, in the ids
 | NaviCode | once a guardian has been deleted twice (the Navi gates' code, [The meta layer](meta/overview.md)) | whose codes MegaMan holds, two by name, and that each opens its gate |
 | DarkPass | once the Secret Area has been cleared in any run | that the dark way to the Undernet is open |
 | LibCard | always | how many chips the Library holds, and at how many a vault on this layer opens |
-| NetPass | always | what the player's games open online, as stamps; A opens the pass (in the Net Square R on the PET's menu opens it too) |
 | Jukebox | always | the recordings found in Mystery Data |
 | LabPass | once the Battle Lab is there ([the Battle Lab](battle-lab.md)) | that it is the lab's pass, and on how many virus families the battle data is complete |
 | BtlrCard | once the first Virus Battler has given it ([The Virus Battler](../world/level-design/virus-battler.md)) | BN6's own words; A opens BN6's own VIRUS LIST of the card: the families on it, their V1's data and descriptions |
@@ -161,27 +160,18 @@ The BtlrCard (`0x40`) is BN6's own key item, and its screen BN6's: the
 card's flags, the profile's (`src/director/btlr_card.c`), are set in the
 run's game as MegaMan comes onto each layer, and the item with them.
 
-The profile's five are given on each layer as it begins, and at home
-wherever the game's state lacks them (`pet_text_items`, from `pet.c`'s
-frame): a NEW GAME's PET, and the week's dive's, held only the PET in
-Lan's room and Lan's HP until the first layer, so the NetPass the
-greeter had just stamped was nowhere in KeyItem (session 74).
+The profile's items are given on each new layer and at home wherever
+the game's state lacks them (`pet_text_items`). Older checkpoints can
+still carry the former Square key item at `0x4A`. Clear it on load and
+leave the following IDs in place.
 
 The Spins show with BN6's own words, those the profile has found in the
 net, one a run ([The meta layer](meta/overview.md)): each lets a held NaviCust program of its
 colour turn with L and R. The descriptions that count are made again on
 each layer.
 
-### The NetPass
+### The KeyItem cursor
 
-The NetPass (`0x4A`, after NaviCode `0x47`, DarkPass `0x48` and LibCard
-`0x49`) is the one key item that opens a screen: the pass of
-[The NetPass](../online/netpass.md), its four stamps (Square, Arena,
-Trade, DeepNet), the cartridge slots of the games that earn them and a
-line of PET text, drawn by the engine in the project's own pixel art
-over the KeyItem screen. A on it opens the pass; A or B closes it. The
-game's keys are held from the core while it is up, so BN6's list does
-not move under it.
 
 BN6 itself opens a screen from A on a key item (bn6f's `sub_8128BF0`,
 for key item `0x40`), so a key item that opens one is BN6's own way. The
@@ -191,16 +181,11 @@ at `0x02009A30` while it takes input (+0x01 and +0x02 both 4), +0x0D the
 column, +0x20 the row, +0x24 the scroll, and the list of held items at
 `0x0201BF00`, two bytes an entry, the entry under the cursor at
 (scroll + row) * 2 + column ([ROM data](../rom/overview.md), the KeyItem
-screen's cursor). A on any item but `0x40` does nothing in BN6, so the A
-that opens the pass is also kept from the game.
+screen's cursor).
 
-In the Net Square the PET opens as everywhere, and what it changes there
-comes home onto the gate's checkpoint
-([The PET in the Square](../online/square/pet.md)): it was shut there
-until 11 November 2026, START the NetPass's, since the Square's RAM goes
-on the way home. The pass opens from KeyItem there too, and by R on the
-PET's menu, named on its band (`R:NETPASS`). Save there saves nothing,
-the run saved at the gate, and a note says so.
+In the Net Square the PET opens as everywhere. Its changes come home
+onto the gate's checkpoint ([The PET in the Square](../online/square/pet.md)).
+Save explains that the run was saved at the gate.
 
 ### The Jukebox
 
@@ -226,7 +211,7 @@ recordings for the residents. The Battle Lab keeps its choice of backing
 music.
 
 A on it opens a PET screen over the
-KeyItem screen in the look of the NetPass and Trade Central (our own
+KeyItem screen in the look of Trade Central (our own
 drawing: BN6 has no screen of the kind). Under it the game holds still,
 its core's frames not run (`pet_holds` in `scene_emu.c`), so its music
 stops with it and goes on where it was once the Jukebox closes; the

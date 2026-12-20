@@ -304,7 +304,7 @@ for page in PAGES:
 
 # the FAQ's old addresses: forwarding pages, each of the 25 letters' anchors an
 # article and section of the wiki that answers it (docs/project/wiki.md, The switch-over)
-LETTERS = ('rom', 'bn5', 'bn4', 'online', 'netpass', 'netbattle', 'deepnet', 'server', 'host', 'why-rom', 'upload',
+LETTERS = ('rom', 'bn5', 'bn4', 'online', 'netbattle', 'deepnet', 'server', 'host', 'why-rom', 'upload',
            'statistics', 'where', 'deck', 'run', 'stronger', 'deleted', 'carries', 'saves', 'keep-saves', 'keys',
            'original', 'how', 'bug', 'news')
 ANSWERS = 'wiki/Frequently_asked_questions/'

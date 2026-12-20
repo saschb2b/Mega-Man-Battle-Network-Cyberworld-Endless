@@ -9,7 +9,5 @@
 
 /* The whole screen, w x h: the frame without the run's strip, the palette in its body */
 void second_palette_draw(int w, int h, const PaletteView *v);
-/* ... the two tabs alone, over the NetPass's body (the other tab's) */
-void second_palette_tabs(int w, int h, const PaletteView *v);
 
 #endif

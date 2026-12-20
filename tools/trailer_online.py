@@ -16,7 +16,7 @@ A scene is a dict: `seed` (the Square's), optional `weeks` (the Board's
 entries this week: (name, layer, won, minutes)), and `games`, each a dict:
 `name` (the folder's and the operator's), `script` (--input), `args`
 (more of the game's), `first` and `last` (the frames kept; none where
-the game is only there to be seen), `bn5` (False: BN6's ROM alone),
+the game is only there to be seen),
 `delay` (seconds after the first game starts). A cut lists its scenes and
 calls capture(); --keep in tools/trailer.py keeps what is there.
 
@@ -29,7 +29,6 @@ the scenes by the clock.
 
     python3 tools/trailer_online.py VERSION [SCENE ...]   (a cut's online scenes, again)
 """
-import glob
 import hashlib
 import json
 import os
@@ -44,7 +43,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import build  # noqa: E402  (the ROM folder and the ROMs' SHA-1)
+import build  # noqa: E402  (the ROM folder)
 
 BINARY = os.path.join(ROOT, 'build', 'linux', 'cyberworld')
 SERVER = os.path.join(ROOT, 'build', 'server', 'cyberworld-server.pyz')
@@ -56,21 +55,6 @@ WEEK, WEEK_EPOCH = 604800, 345600       # (server/cyberworld_server/week.py, sha
 HOME = ['--scene', 'home', '--run-depth', '7', '--seed', '3']
 PAGED = '600:,' + '6:A,94:,' * 6
 GATE = PAGED + '0:place 16 72 3,40:,6:LEFT,20:,6:A,'
-
-
-def rom_dirs(work):
-    """The ROM folder with both games, and one with BN6's alone (a link
-    to it in WORK), for the players who have only BN6."""
-    full = build.default_rom_dir()
-    bn6 = os.path.join(work, 'data-roms-bn6')
-    if not os.path.isdir(bn6):
-        os.makedirs(bn6)
-        for path in sorted(glob.glob(os.path.join(full, '*.gba'))):
-            with open(path, 'rb') as f:
-                if hashlib.sha1(f.read()).hexdigest() == build.BN6_SHA1:
-                    os.symlink(path, os.path.join(bn6, 'bn6.gba'))
-                    break
-    return full, bn6
 
 
 def free_port():
@@ -147,7 +131,7 @@ def run_game(work, scene, g, url, roms):
         dev = ','.join(['quiet'] + g.get('dev', []))
     else:
         dev = ','.join(['quiet', f'online={url}', f'onlinename={operator}'] + g.get('dev', []))
-    args = [BINARY, '--headless', '--rom-dir', roms[0] if g.get('bn5', True) else roms[1], '--data-dir', data,
+    args = [BINARY, '--headless', '--rom-dir', roms, '--data-dir', data,
             *g.get('args', HOME), '--dev', dev, '--input', g['script'], '--frames', str(g.get('frames') or g['last'] + 1)]
     if g.get('first') is not None:
         args += ['--shot-range', f'{g["first"]}:{g["last"]}:{out}/f']
@@ -175,7 +159,7 @@ def run_game(work, scene, g, url, roms):
 def capture_scene(work, scene, spec):
     """A scene: its server, then its games at once (each after its
     `delay`), until every one has ended."""
-    roms = rom_dirs(work)
+    roms = build.default_rom_dir()
     server = Server(os.path.join(work, f'data-server-{scene}'), spec.get('seed', 120), spec.get('weeks', ()))
     try:
         threads = []
@@ -216,7 +200,7 @@ class Remote:
     WORK/SCENE-NAME/NNNN.png (the canvas's middle 240 x 160) as they come,
     so a scene of minutes needs no more room than its pictures."""
 
-    def __init__(self, work, scene, name, port, roms, dev, args=HOME, files=None, first=1000, bn5=True):
+    def __init__(self, work, scene, name, port, roms, dev, args=HOME, files=None, first=1000):
         self.name, self.first = name, first
         self.dir = os.path.join(work, f'data-{scene}-{name}')
         shutil.rmtree(self.dir, ignore_errors=True)
@@ -231,14 +215,12 @@ class Remote:
         with open(os.path.join(data, 'network.ini'), 'w') as f:
             f.write(f'identity={hashlib.sha1(name.encode()).hexdigest()[:32]}\nname={operator}\nnamed=1\nselected=0\n'
                     f'consent=1\nserver=ws://127.0.0.1:{port}/presence\n')
-        with open(os.path.join(data, 'netpass.ini'), 'w') as f:
-            f.write('stamps=4\n')
         for fname, text in (files or {}).items():
             with open(os.path.join(data, fname), 'w') as f:
                 f.write(text)
         self.log = os.path.join(self.dir, 'log.txt')
         env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', CYBERWORLD_EMU_DEBUG='1')
-        args = [BINARY, '--headless', '--remote', self.dir, '--rom-dir', roms[0] if bn5 else roms[1], '--data-dir', data,
+        args = [BINARY, '--headless', '--remote', self.dir, '--rom-dir', roms, '--data-dir', data,
                 *args, '--dev', ','.join(['quiet'] + list(dev)), '--shot-range', f'{first}:99999999:{self.raw}/f']
         self.proc = subprocess.Popen(args, stdout=open(self.log, 'w'), stderr=subprocess.STDOUT, env=env, cwd=ROOT)
         for _ in range(500):
@@ -361,7 +343,7 @@ def reactive(work, scene, run):
     course (`run(work, scene, port, roms)`, its games Remote's)."""
     server = Server(os.path.join(work, f'data-server-{scene}'), 120)
     try:
-        run(work, scene, server.port, rom_dirs(work))
+        run(work, scene, server.port, build.default_rom_dir())
     finally:
         server.stop()
     open(os.path.join(work, f'{scene}.done'), 'w').close()
@@ -377,7 +359,6 @@ def capture(work, scenes, keep=False, only=None):
     if not os.path.exists(BINARY) or not os.path.exists(SERVER):
         sys.exit('the online footage needs build/linux/cyberworld and build/server: '
                  'python3 build.py linux && python3 build.py server')
-    rom_dirs(work)
     threads = []
     for scene, spec in scenes.items():
         if only and scene not in only:

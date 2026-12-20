@@ -2,7 +2,7 @@
 title: ネットバトル
 summary: ネットバトルは、ネットスクエアで出会ったふたりが、ランで育てたロックマンのまま戦うエグゼ6の練習ネットバトル。ロールバックで動き、勝っても負けても得るものも失うものもなく、ほかの人は観客席から観戦できます。
 categories: Online
-sources: docs/releases/v0.28.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/netpass.md, docs/online/not-yet.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/not-yet.md
 redirects: NetBattle, Arena_(online), Team_NetBattles
 hatnote: このページはプレイヤーどうしのバトルについてです。ランの中でのブルースとのネットバトルは[[Rival|ライバル]]へ。
 image: shots/online-battle.png
@@ -10,7 +10,7 @@ caption: アリーナで戦うふたりのロックマン
 infobox:
   種類: プレイヤーどうしのバトル
   始め方: [[Net_Square|ネットスクエア]]で相手のカードの**Battle**
-  必要なもの: おたがいの[[NetPass]]にArenaのスタンプ
+  必要なもの: ネットバトルに対応した機種2台
   人数: 2人、またはチームで4人
   かかるもの: なし（得るものも失うものもなし）
   対応機種: オンライン対応の機種のうち[[New_3DS]]以外
@@ -22,7 +22,7 @@ infobox:
 
 ![申しこんだところ：画面の上に帯、相手のPETが鳴っている](shots/challenge-sent.png)
 
-ほかのプレイヤーのロックマンに向かって**A**でカードが出ます。ふたりのパスにArenaのスタンプがあれば、そこに**Battle**があります。申しこむ前に、だれが空いているかはスクエアでわかります。名前の上の小さなマークは、ネットバトル中、観戦中、トレード中のしるしです。
+ほかのプレイヤーのロックマンに向かって**A**でカードが出ます。おたがいの機種がネットバトルに対応していれば、そこに**Battle**があります。申しこむ前に、だれが空いているかはスクエアでわかります。名前の上の小さなマークは、ネットバトル中、観戦中、トレード中のしるしです。
 
 申しこむと、画面の上の帯に、相手のPETが鳴っていること、相手が読んだあとは答えるまでの30秒が減っていくようすが出ます。相手のカードの**Call off**で取り下げられます。申しこまれた側は、PETが鳴り、相手の名前の上に「!」が出て、ロックマンが相手のカードを読み上げてから受けるかどうかたずねます。30秒が始まるのは、その質問が出てからです。
 
@@ -48,7 +48,7 @@ infobox:
 
 ## 共通の土台
 
-持っているゲームがちがうふたりが戦うことはありません。ネットバトルは、ふたりのパスにArenaのスタンプがあるときだけ申しこめて、そのスタンプには[[ROMs|ROM]]のフルセット（北米版のエグゼ6、[[Battle_Network_5|エグゼ5（Double Team DS）]]、[[Battle_Network_4|エグゼ4（Red Sun または Blue Moon）]]）が必要です。だから、どちらのフォルダのチップもソウルも、両方のゲームで動かせます。代わりのチップに置きかえることも、ROMがちがう組のための小さなルールもありません。
+ゲームの起動には3本の[[ROMs|ROM]]が必要なので、どちらのフォルダのチップもソウルも両方のゲームで使えます。
 
 コードがまだ移されていないエグゼ4のチップは、ランと同じく、両方の側でデッキから外れます。
 
@@ -104,9 +104,9 @@ Side by side。4人のロックマンがひとつのフィールドで2対2で�
 
 ## 対応機種
 
-ネットバトルができるのは、PC、スマホとタブレット、[[PortMaster]]対応の携帯ゲーム機、[[Steam_Deck]]、[[Nintendo_Switch]]、[[PS_Vita]]、[[PS4]]、[[PS5]]、そして[[Browser|ブラウザ]]です。[[New_3DS]]ではできません。ふたり分のGBAを動かすと1フレームの時間の1.5倍かかるため、パスに関係なくBattleは出ず、3DSへの申しこみは断られます。それでも3DSには、レフェリーの実況と掲示板の記事が届きます。
+ネットバトルができるのは、PC、スマホとタブレット、[[PortMaster]]対応の携帯ゲーム機、[[Steam_Deck]]、[[Nintendo_Switch]]、[[PS_Vita]]、[[PS4]]、[[PS5]]、そして[[Browser|ブラウザ]]です。[[New_3DS]]ではできません。ふたり分のGBAを動かすと1フレームの時間の1.5倍かかるため、Battleは出ません。それでも3DSには、レフェリーの実況と掲示板の記事が届きます。
 
-同じチャンネルにいて、パスにArenaのスタンプがあるプレイヤーは、だれでもスタンドからネットバトルを観戦できます。途中から来ても最初のフレームから見られ、応援も送れます。応援は、バトルのあとで審判が2人に伝えます。スタンドでのボタンは[[Net_Square#Watching|ネットスクエアの「観戦」]]へ。
+同じチャンネルにいて、対応機種を使うプレイヤーは、だれでもスタンドからネットバトルを観戦できます。途中から来ても最初のフレームから見られ、応援も送れます。応援は、バトルのあとで審判が2人に伝えます。スタンドでのボタンは[[Net_Square#Watching|ネットスクエアの「観戦」]]へ。
 
 ## メモ
 

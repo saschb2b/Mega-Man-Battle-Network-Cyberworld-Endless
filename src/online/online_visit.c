@@ -11,7 +11,6 @@
 #include "emu.h"
 #include "game.h"
 #include "loot.h"
-#include "netpass.h"
 #include "online_field.h"
 #include "online_scene.h"
 #include "online_trade.h"
@@ -79,13 +78,9 @@ void online_visit_news_again(const char *words) { V.news = words; }
 
 VisitStage online_visit_stage(void) { return V.stage; }
 
-/* The statistics' visit over (analytics_online.h): how, the NetPass (the
- * full set's, every stamp: a full pass of the Square's and Trade's on a
- * system of one extra ROM counts with the Square's, as the server's daily
- * totals count it), the time in the Square where MegaMan got there (below
- * 0 none) */
+/* Count time in the Square only after arrival. */
 static void counted(VisitEnd why, bool away) {
-	analytics_visit((int)why, netpass_stamps() == STAMP_COUNT, away ? (int)((SDL_GetTicks() - V.arrived_at) / 1000) : -1, V.official);
+	analytics_visit((int)why, away ? (int)((SDL_GetTicks() - V.arrived_at) / 1000) : -1, V.official);
 }
 
 bool online_visit_begin(const char *url, const char *name, const uint8_t identity[ONLINE_IDENTITY_BYTES], bool official) {
@@ -119,11 +114,8 @@ bool online_visit_begin(const char *url, const char *name, const uint8_t identit
  * the gate; `away`: it came in the Square */
 VisitEnd online_visit_refusal(const OnlineSnapshot *s, bool away) {
 	switch (s->error_code) {
-	/* (2 and 3: the game older than the server; 15: BN5's identity not the
-	 * one the server knows, which this game checked as it read the ROM: the
-	 * server's build is another) */
-	case 2: case 3: case 15: return VISIT_END_VERSION;
-	case 4: return VISIT_END_ROM;
+	case 2: case 3: return VISIT_END_VERSION;
+	case 4: case 15: return VISIT_END_ROM;
 	case 5: return VISIT_END_NAME;
 	case 7: return VISIT_END_FULL;
 	case 10: case 11: return VISIT_END_BARRED;

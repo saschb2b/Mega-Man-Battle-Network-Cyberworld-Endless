@@ -22,8 +22,7 @@
 #include "online_types.h"
 
 /* the Battle choice and watching offered at all on this system (CW_ARENA:
- * not the New 3DS's); on a card, where both games' NetPass holds its Arena
- * stamp too (online_chat.c, netpass.h) */
+ * not on New 3DS). A challenge also needs a capable peer. */
 bool square_arena_offered(void);
 /* The last battle fought from the Square in this game, as its referee
  * tells it. */

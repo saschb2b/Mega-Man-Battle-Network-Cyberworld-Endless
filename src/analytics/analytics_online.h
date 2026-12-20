@@ -3,8 +3,8 @@
  * sent as they are, off the frame loop. Counts and settings only: never a
  * name, an identity, a server's address or anything typed.
  *
- *   online-visit  a visit to a Net Square over: the system, the NetPass
- *                 (pass: square or full), how it ended (the visit's own
+ *   online-visit  a visit to a Net Square over: the system,
+ *                 how it ended (the visit's own
  *                 ends, online_visit.h), the minutes in the Square where
  *                 MegaMan got there, whether the server was the official
  *                 one (a flag, never the address)
@@ -32,10 +32,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* A visit over: `ended` the visit's end (VisitEnd, online_visit.h), `full`
- * the NetPass's full set, `seconds` in the Square (below 0: MegaMan never
+/* A visit over: `ended` the visit's end (VisitEnd, online_visit.h),
+ * `seconds` in the Square (below 0: MegaMan never
  * got there), `official` the gate's official server */
-void analytics_visit(int ended, bool full, int seconds, bool official);
+void analytics_visit(int ended, int seconds, bool official);
 
 /* How a NetBattle ended */
 enum {

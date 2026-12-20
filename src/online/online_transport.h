@@ -61,10 +61,6 @@ bool online_transport_datagram(const uint8_t *body, size_t size);
  * dive taken up again however long its link was away). False where it
  * was never started */
 bool online_transport_again(void);
-/* The ROMs this game has besides BN6's, as HELLO tells the server
- * (ONLINE_ROMS_BN5 where BN5 Double Team DS's is read, ONLINE_ROMS_BN4
- * where BN4 Red Sun's is): the NetPass's set against each peer's roms */
-uint8_t online_transport_roms(void);
 /* A test's dropped link (the dev step `reconnect cut N`, docs/online/arena/dropped-link.md):
  * the socket closed now without a goodbye, as a lost network leaves it,
  * and each try again failing for `ms`; a native system's worker only */

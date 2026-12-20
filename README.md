@@ -53,14 +53,14 @@ and <a href="https://buymeacoffee.com/saschb2b">a coffee</a> helps pay for the N
 <tr>
 <td align="center"><img src="docs/screenshots/online-stands.png" width="250" alt="Watching Kei VS Mira from the stands: R the other side, L cheer, B leave"><br><b>Watch</b><br><sub>The referee calls every battle in the channel. Watch from the stands, and cheer.</sub></td>
 <td align="center"><img src="docs/screenshots/online-deepnet.png" width="250" alt="The Net Square's Board: the week's DeepNet, 1. Mira: 10!, 2. Dex: 9, 3. Rio: 8"><br><b>The week's DeepNet</b><br><sub>Every Monday each server opens one net for everyone. The Board ranks the deepest dives.</sub></td>
-<td align="center"><img src="docs/screenshots/online-netpass-bn4.png" width="250" alt="The NetPass, a full pass: Lan and MegaMan, the Square, Arena, Trade and DeepNet stamps, BN6, BN5 and BN4 in"><br><b>The NetPass</b><br><sub>The Square is everyone's. NetBattles, trades and the DeepNet take BN5 and BN4 beside BN6.</sub></td>
+<td align="center"><img src="docs/screenshots/online-looks.png" width="250" alt="Players showing their colours in the Net Square"><br><b>Looks</b><br><sub>Pick your colours in the PET. Everyone in the Square sees your look.</sub></td>
 </tr>
 </table>
 
 <p align="center">
-The way there is the gate in Lan's HP, where every run begins and comes home. Nothing in the Square makes a run stronger;
-the one thing that comes home is a chip you traded. Every system goes online, NetBattles everywhere but the New 3DS,
-and anyone can <a href="server/README.md">host a server</a>. <a href="docs/GUIDE.md#online-the-net-square">Online, in the guide</a>.
+Step on the gate in Lan's HP to visit the Square. Trades and PET changes come home with you.
+The PSP is offline. On New 3DS you can trade and dive, but cannot fight or watch NetBattles.
+Anyone can <a href="server/README.md">host a server</a>. <a href="docs/GUIDE.md#online-the-net-square">Online, in the guide</a>.
 </p>
 
 <h2 align="center">One run</h2>
@@ -127,7 +127,6 @@ for his Soul, and UNITE with it in every battle after.
 backgrounds, with its viruses, its chips and its Navis as guardians. Now and then a layer holds
 a tournament: three Navis in a row on BN4's own bracket, bigger each time you win one.
 Deep in the endless net, the two games' last bosses wait beyond the guardian, for those who choose them.
-Online, the two fill your NetPass.
 </p>
 
 <h2 align="center">Runs leave options, not power</h2>

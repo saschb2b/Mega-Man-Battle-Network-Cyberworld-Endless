@@ -93,7 +93,7 @@ class UdpTests(unittest.IsolatedAsyncioTestCase):
     async def connect(self, name):
         client = Client()
         self.clients.append(client)
-        welcome = await client.open(self.port, name, key=name.encode().ljust(16, b"."), bn5=True, bn4=True)
+        welcome = await client.open(self.port, name, key=name.encode().ljust(16, b"."))
         session = struct.unpack("!I", welcome[5:9])[0]
         data = await client.message(SPEC["udp_offer"])
         self.assertEqual(len(data), SPEC["udp_offer_bytes"])
@@ -192,7 +192,7 @@ class UdpTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await gb.take())[0], udp.KEYS_KIND)
         again = Client()
         self.clients.append(again)
-        await again.open(self.port, "Beta", key=b"Beta".ljust(16, b"."), bn5=True, bn4=True, resume=True)
+        await again.open(self.port, "Beta", key=b"Beta".ljust(16, b"."), resume=True)
         _, _, resumed = struct.unpack("!BH16s", await again.message(SPEC["udp_offer"]))
         self.assertEqual(resumed, key)
 

@@ -9,12 +9,11 @@ on all four games."""
 import scenarios_online as online
 from scenarios_online import soon
 
-NEEDS = ('bn5', 'bn4')   # (a NetBattle takes the NetPass's full set on every game)
 # (arenaboth: a game takes a challenge at once and plays its battle by script: the leads' keys the bot's, the
 # partners' their stood-in script's; Alpha's team with HP no script's shots take, Gamma's with one shot's)
 STRONG = online.HOME + ',arenaboth,arenadelay=6,arenahp=200'
 WEAK = online.HOME + ',arenaboth,arenadelay=6,arenahp=5'
-CAST = dict(NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL})
+CAST = dict(NEEDS=online.NEEDS, SERVER=True)
 
 
 def team_up(asker, asked, name):

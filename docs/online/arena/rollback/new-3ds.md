@@ -64,7 +64,6 @@ the local link's lag 4, the window its own (0): over at frame 3,404 with
   the edge: 10.4 ms a core and 5 for the picture on one of them, 15.4 of
   the tick's 16.7 before the threads meet and the frame is shown.
 
-The 3DS so builds the Arena and offers neither NetBattles nor watching;
-its NetPass holds the Arena stamp with BN5's ROM, as the server's rule
-has it, and says "Every game in! No NetBattles on this PET."
-([The NetPass](../../netpass.md)).
+The New 3DS builds the Arena but cannot fight or watch NetBattles.
+It sets `hello_no_arena` at login. [The server](../../server-and-wire.md)
+signals this to peers so neither side offers a challenge.

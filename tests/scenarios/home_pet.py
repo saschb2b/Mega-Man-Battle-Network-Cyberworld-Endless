@@ -154,7 +154,7 @@ MANY = {
         STEPS=[
             FIND, ('expect', 'recording=0 03'), ('keep', 'pos'),
             ('do', 'wait 180; press START; wait 45; ' + entry('keyitem')),
-            ('expect', 'screen=keyitem'), ('do', 'press DOWN; press RIGHT; wait 16; press A; wait 35'),
+            ('expect', 'screen=keyitem'), ('do', 'press DOWN; wait 16; press A; wait 35'),
             ('expect', 'screen=jukebox'), ('expect', 'where=layer'),
             ('do', 'press A; wait 66'), ('expect', 'jukebox~playing bn6:03 mode repeat'),
             ('do', 'press START; wait 33'), ('expect', 'jukebox~mode order'),

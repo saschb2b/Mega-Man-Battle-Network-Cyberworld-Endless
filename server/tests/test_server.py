@@ -113,7 +113,7 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(peer[1], welcome[14:30])
         self.assertEqual(peer[2:6], (123, -234, 12, 7))
         self.assertEqual(peer[6].rstrip(b"\0"), b"Lan")
-        self.assertEqual(peer[7], 0)        # (its ROMs besides BN6's: none)
+        self.assertEqual(peer[7], 0)        # Free, no link bars yet, Arena available.
         await first.close()
         self.clients.remove(first)
         for _ in range(20):
@@ -125,17 +125,20 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_rejects_incompatible_identity(self):
         # (v10: a game newer than the server told apart from an older one, so it says where the newer one is)
-        for identity, code in ((dict(version=protocol.SPEC["version"] - 1), 2), (dict(version=protocol.SPEC["version"] + 1), 17),
+        for identity, code in ((dict(bn5_code="", bn5_sha1="00" * 20), 15),
+                               (dict(bn4_code="", bn4_sha1="00" * 20), 15),
+                               (dict(bn5_code="", bn5_sha1="00" * 20, bn4_code="", bn4_sha1="00" * 20, resume=True), 15),
+                               (dict(version=protocol.SPEC["version"] - 1), 2), (dict(version=protocol.SPEC["version"] + 1), 17),
                                (dict(square_make=protocol.SPEC["square_make"] + 1), 17), (dict(square_make=0), 3),
                                (dict(square_hash=protocol.SPEC["square_hash"] ^ 1), 3), (dict(rom_code="BAD!"), 4),
-                               (dict(rom_sha1="00" * 20), 4), (dict(bn5=True, bn5_code="BRKP"), 15),
-                               (dict(bn5=True, bn5_code="BRKE"), 15),
-                               (dict(bn5=True, bn5_code="BRBE"), 15),
-                               (dict(bn5=True, bn5_sha1="5f472f78d8de2df01d5039e045c043cb40969a39"), 15),
-                               (dict(bn5=True, bn5_code="BRKE", bn5_sha1="5f472f78d8de2df01d5039e045c043cb40969a39"), 15),
-                               (dict(bn5=True, bn5_sha1="00" * 20), 15), (dict(bn5=True, bn4_code="B4BE"), 15),
-                               (dict(bn4=True, bn4_sha1=protocol.SPEC["bn4_blue_sha1"]), 15),
-                               (dict(bn5=True, bn4_sha1="00" * 20), 15)):
+                               (dict(rom_sha1="00" * 20), 4), (dict(bn5_code="BRKP"), 15),
+                               (dict(bn5_code="BRKE"), 15),
+                               (dict(bn5_code="BRBE"), 15),
+                               (dict(bn5_sha1="5f472f78d8de2df01d5039e045c043cb40969a39"), 15),
+                               (dict(bn5_code="BRKE", bn5_sha1="5f472f78d8de2df01d5039e045c043cb40969a39"), 15),
+                               (dict(bn5_sha1="00" * 20), 15), (dict(bn4_code="B4BE"), 15),
+                               (dict(bn4_sha1=protocol.SPEC["bn4_blue_sha1"]), 15),
+                               (dict(bn4_sha1="00" * 20), 15)):
             client, response = await self.connect(**identity)
             self.assertEqual(response[:3], struct.pack("!BH", protocol.SPEC["error"], code))
             await client.close()
@@ -238,7 +241,7 @@ class ContractTests(unittest.TestCase):
                      "social", "event", "channel", "notice", "identity_bytes", "board_cells", "phrase_count",
                      "emote_count", "profile_bytes", "peer_bytes", "welcome_bytes", "trade", "trade_state", "arena",
                      "arena_state", "arena_loadout", "arena_input", "arena_hash", "chip_last", "code_last", "trade_bytes",
-                     "trade_state_bytes", "arena_bytes", "arena_state_bytes", "arena_loadout_max", "arena_input_max", "bn6_chip_last", "hello_bytes", "roms_bn5", "roms_bn4", "roms_full", "roms_one_extra", "hello_one_extra", "notice_ground", "bn4_chip_first", "bn5_team_first", "bn5_team_last", "notice_pass",
+                     "trade_state_bytes", "arena_bytes", "arena_state_bytes", "arena_loadout_max", "arena_input_max", "bn6_chip_last", "hello_bytes", "peer_no_arena",
                      "stands", "arena_status", "watch", "watch_state", "watch_relay", "watch_keys", "stands_entry_bytes",
                      "stands_max", "arena_status_bytes", "watch_bytes", "watch_state_bytes", "watch_keys_head", "watch_keys_max",
                      "watch_most", "bye", "hello_resume", "error_maintenance", "error_server_older", "maintenance_bytes",
@@ -292,49 +295,15 @@ class ContractTests(unittest.TestCase):
         self.assertLessEqual(protocol.WATCH_KEYS.size + 2 * protocol.SPEC["watch_keys_max"], protocol.SPEC["max_message"])
         self.assertLessEqual(2 + 7 + protocol.SPEC["arena_loadout_max"], protocol.SPEC["max_message"])
         self.assertIn(f'#define ONLINE_SUBPROTOCOL "{protocol.SPEC["subprotocol"]}"', header)
-        # (protocol v9: the pairs' rules gone with mixed pairs, the full set a session's ROMs)
         for gone in ("format_bn6", "format_full"):
             self.assertNotIn(gone, protocol.SPEC)
             self.assertNotIn("ONLINE_" + gone.upper(), header)
-        # (every bit of the full set one a HELLO can carry: read_hello learns a new game's before roms_full names it)
-        self.assertEqual(protocol.SPEC["roms_full"] & ~(protocol.SPEC["roms_bn5"] | protocol.SPEC["roms_bn4"]), 0)
-        self.assertTrue(protocol.full_set(protocol.SPEC["roms_full"]))
-        # (v17: BN4 Red Sun's in the set, its bit clear of SNAPSHOT's others: busy's and link's, bits 1-4)
-        self.assertEqual(protocol.SPEC["roms_full"], protocol.SPEC["roms_bn5"] | protocol.SPEC["roms_bn4"])
-        self.assertFalse(protocol.full_set(protocol.SPEC["roms_bn5"]) or protocol.full_set(protocol.SPEC["roms_bn4"]))
-        self.assertGreaterEqual(protocol.SPEC["roms_bn4"], 1 << (protocol.SPEC["link_shift"] + 2))
         self.assertEqual(protocol.HELLO.size, protocol.SPEC["hello_bytes"])
-        self.assertFalse(protocol.full_set(0))
-        # (v18: a system of one extra ROM at most. Its bit past the games', the busy and the link bits in SNAPSHOT's
-        # byte, its HELLO bit clear of the resume's and of every channel; its pass full with one game, never the
-        # full set; any other system's with every game alone)
-        bn5, bn4, one = protocol.SPEC["roms_bn5"], protocol.SPEC["roms_bn4"], protocol.SPEC["roms_one_extra"]
-        self.assertEqual(one, protocol.SPEC["roms_bn4"] << 1)
-        self.assertLess(one, 256)
-        self.assertFalse(protocol.SPEC["hello_one_extra"] & protocol.SPEC["hello_resume"])
-        self.assertGreater(protocol.SPEC["hello_one_extra"], 256)
-        self.assertEqual([protocol.pass_full(r) for r in (0, one, bn5, bn4, one | bn5, one | bn4, bn5 | bn4)],
-                         [False, False, False, False, True, True, True])
-        self.assertFalse(protocol.full_set(one | bn5) or protocol.full_set(one | bn4))
-        # (whose game a chip is, BN4's own first, and what a game holds)
-        self.assertEqual([protocol.chip_game(c) for c in (5, 214, 411, protocol.SPEC["bn4_chip_first"] - 1, protocol.SPEC["bn4_chip_first"], 700)],
-                         [0, bn5, bn5, bn5, bn4, bn4])
-        self.assertTrue(protocol.holds(0, 5) and protocol.holds(one | bn5, 411) and protocol.holds(bn4, 700))
-        self.assertFalse(protocol.holds(one | bn5, 700) or protocol.holds(bn4, 411) or protocol.holds(one, 214))
         # (BN5's identity as the game checks its ROM: src/core/rom.c's xlayouts, web/play/app.js)
         rom = (ROOT / "src/core/rom.c").read_text()
         self.assertIn(f'"{protocol.SPEC["bn5_sha1"]}", "{protocol.SPEC["bn5_code"]}"', rom)
         self.assertIn(f'.sha1 = "{protocol.SPEC["bn4_blue_sha1"]}", .code = "{protocol.SPEC["bn4_blue_code"]}"', rom)
         self.assertIn(f'.sha1 = "{protocol.SPEC["bn4_sha1"]}", .code = "{protocol.SPEC["bn4_code"]}"', rom)
-        # (BN4's first own id, as src/core/xchips_registry.h names it)
-        registry = (ROOT / "src/core/xchips_registry.h").read_text()
-        self.assertEqual(int(re.search(r"#define XREG4_PACK_FIRST (\d+)", registry)[1]), protocol.SPEC["bn4_chip_first"])
-        # (BN6's blank records, where BN5's chips are installed, as src/emu/bn6_chips.h names them)
-        chips = (ROOT / "src/emu/bn6_chips.h").read_text()
-        blank = re.search(r"#define BN6_CHIP_BLANK\(id\)\s+(.*)", chips)[1]
-        for low, high in protocol.SPEC["bn6_blank"]:
-            self.assertIn(str(low), blank)
-            self.assertIn(str(high), blank)
 
     def test_ten_bit_chip_ids(self):
         """Protocol v16: a chip past BN6's 511 (ten-bit chip ids, to 1023) is
@@ -342,12 +311,6 @@ class ContractTests(unittest.TestCase):
         trade = protocol.TRADE.pack(protocol.SPEC["trade"], 3, 7, 600, 2, 1023, 26)
         self.assertEqual(protocol.read_trade(trade), (3, 7, (600, 2), (1023, 26)))
         self.assertEqual(protocol.read_offer(protocol.OFFER.pack(protocol.SPEC["offer"], 600, 2, 0)), ((600, 2), 0))
-        self.assertTrue(protocol.chip_bn5(600))
-        # (v17: BN4's own ids, from bn4_chip_first; BN5's below it)
-        for chip in range(748, 764):
-            self.assertEqual(protocol.chip_game(chip), protocol.SPEC["roms_bn5"])
-        self.assertTrue(protocol.chip_bn4(700) and protocol.chip_bn4(protocol.SPEC["bn4_chip_first"]))
-        self.assertFalse(protocol.chip_bn4(protocol.SPEC["bn4_chip_first"] - 1) or protocol.chip_bn4(411) or protocol.chip_bn4(5))
         for bad in (protocol.TRADE.pack(protocol.SPEC["trade"], 3, 7, 1024, 0, 1, 0), protocol.OFFER.pack(protocol.SPEC["offer"], 1024, 0, 0)):
             with self.assertRaises(protocol.ProtocolError):
                 (protocol.read_trade if bad[0] == protocol.SPEC["trade"] else protocol.read_offer)(bad)
@@ -358,37 +321,24 @@ class ContractTests(unittest.TestCase):
                 protocol.read_state(data)
         with self.assertRaises(protocol.ProtocolError):
             protocol.read_hello(protocol.hello("Lan") + b"trailing")
-        # (v17: each game's bit as its identity came)
-        bn5, bn4 = protocol.SPEC["roms_bn5"], protocol.SPEC["roms_bn4"]
-        for kw, roms in ((dict(), 0), (dict(bn5=True), bn5 | bn4), (dict(bn5=True, bn4=False), bn5), (dict(bn4=True), bn4)):
-            self.assertEqual(protocol.read_hello(protocol.hello("Lan", **kw))[3], roms)
-        blue = dict(bn4=True, bn4_code=protocol.SPEC["bn4_blue_code"], bn4_sha1=protocol.SPEC["bn4_blue_sha1"])
-        self.assertEqual(protocol.SPEC["bn5_code"], "A5TE")
-        for have5 in (False, True):
-            hello = protocol.hello("Lan", bn5=have5, **blue)
-            self.assertEqual(protocol.read_hello(hello)[3], bn4 | (bn5 if have5 else 0))
-        # (v18: a system of one extra ROM says so in the channel word, beside the channel and the resume bit; a
-        # HELLO naming both games reads both, whatever it says)
-        one = protocol.SPEC["roms_one_extra"]
-        for kw, roms in ((dict(one_extra=True), one), (dict(bn5=True, bn4=False, one_extra=True), bn5 | one),
-                         (dict(bn4=True, one_extra=True), bn4 | one), (dict(bn5=True, one_extra=True), bn5 | bn4)):
-            self.assertEqual(protocol.read_hello(protocol.hello("Lan", **kw))[3], roms)
-        self.assertEqual(protocol.read_hello(protocol.hello("Lan", channel=3, resume=True, bn5=True, bn4=False, one_extra=True))[2:],
-                         (3, bn5 | one, True, False))
-        # (v19: its bit clear of the resume's, the one extra's and every channel (256 at most); SNAPSHOT's bit 7, the
-        # last free, clear of the ROMs', busy's and link's bits; every message the dive adds within max_message)
         spec = protocol.SPEC
-        self.assertFalse(spec["hello_no_arena"] & (spec["hello_resume"] | spec["hello_one_extra"]))
+        self.assertEqual(spec["bn5_code"], "A5TE")
+        for edition in ({}, dict(bn4_code=spec["bn4_blue_code"], bn4_sha1=spec["bn4_blue_sha1"])):
+            hello = protocol.hello("Lan", channel=3, resume=True, **edition)
+            self.assertEqual(protocol.read_hello(hello)[2:], (3, True, False))
+        with self.assertRaises(protocol.ProtocolError):
+            protocol.read_hello(protocol.hello("Lan", channel=0x4001))
+        self.assertFalse(spec["hello_no_arena"] & spec["hello_resume"])
         self.assertGreater(spec["hello_no_arena"], 256)
         self.assertEqual(spec["peer_diving"], 0x80)
-        self.assertFalse(spec["peer_diving"] & (spec["roms_bn5"] | spec["roms_bn4"] | spec["roms_one_extra"] | 3 << spec["busy_shift"]
+        self.assertFalse(spec["peer_diving"] & (spec["peer_no_arena"] | 3 << spec["busy_shift"]
                                                 | 3 << spec["link_shift"]))
         for size in ("dive_enter_bytes", "crew_state_bytes", "queue_state_bytes", "week_splits_bytes", "dive_place_bytes"):
             self.assertLessEqual(spec[size], spec["max_message"])
         self.assertLessEqual(spec["divers_head"] + spec["divers_most"] * spec["divers_entry_bytes"], spec["max_message"])
         # (a system that cannot run the Arena says so in the channel word too, clear of the channel and the others)
-        self.assertEqual(protocol.read_hello(protocol.hello("Lan", channel=5, one_extra=True, bn5=True, bn4=False, no_arena=True))[2:],
-                         (5, bn5 | one, False, True))
+        self.assertEqual(protocol.read_hello(protocol.hello("Lan", channel=5, no_arena=True))[2:],
+                         (5, False, True))
 
 
 if __name__ == "__main__":

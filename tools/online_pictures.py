@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The release pictures of online play (issue #132): the Net Square with
-eight players and their phrases round its landmark, the gate and the
-NetPass, Trade Central's chip trade, a NetBattle on the Arena's ring, the
+eight players and their phrases round its landmark, the gate,
+Trade Central's chip trade, a NetBattle on the Arena's ring, the
 stands and the week's DeepNet on the Board.
 
 A visit needs a server and other players, so these are not single
@@ -42,8 +42,7 @@ WORK = os.path.join(ROOT, '.build', 'online-pictures')
 # docs/screenshots/NAME.png: (scene, game, sample), a sample being the
 # game's every second frame from its first kept (trailer_online.run_game)
 SHOTS = {
-    'online-gate': ('gate', 'kei', 90),         # MegaMan's question at the gate, the NetPass's strip over it
-    'online-netpass': ('gate', 'kei', 360),     # the full pass, after the greeter stamped it
+    'online-gate': ('gate', 'kei', 90),         # MegaMan's question at the gate
     'online-deepnet': ('gate', 'kei', 930),     # the Board's DeepNet: the week's deepest dives, the Board by MegaMan
     'online-square': ('meet', 'kei', 600),      # eight players round the landmark, their phrases over them
     'online-trade': ('trade', 'deal', 30),      # the chip trade, MegaMan's question, the cursor on Yes
@@ -51,7 +50,6 @@ SHOTS = {
     'online-stands': ('battle', 'dex', 474),    # Dex in the stands watching it (Kei's shot landing), the referee's keys under it
     'online-pet': ('pet', 'kei', 130),          # 0.21.0: START in the Square opens BN6's PET there, the plaza behind it
     'online-pet-folder': ('pet', 'kei', 330),   # ... and its Chip Folder, opened in the Square
-    'online-netpass-bn4': ('grown', 'kei', 255),   # 0.21.0: the pass after BN4's stamps landed, three games in
 }
 
 # 0.22.0's notes: saves, the dive, systems
@@ -80,16 +78,12 @@ BROWSER = ('online-browser',)
 # docs/clips/NAME.*: (scene, game, first sample, last sample, poster sample)
 CLIPS = {
     'online-square': ('meet', 'kei', 480, 710, 600),      # round the landmark, the channel's phrases popping
-    'online-netpass': ('gate', 'kei', 150, 430, 360),     # the greeter's STAMP,STAMP,STAMP!, the stamps landing
     'online-trade': ('trade', 'deal', 0, 185, 30),        # Yes, waiting on Beta, the cards crossing
     'online-battle': ('battle', 'kei', 296, 616, 396),    # charged shots both ways, from Kei's side
     'online-pet': ('pet', 'kei', 40, 420, 130),           # 0.21.0: START in the Square, the PET's menu, its Chip Folder, a folder's chips
-    'online-netpass-bn4': ('grown', 'kei', 15, 290, 255),   # 0.21.0: the greeter on the grown set, the stamps landing again with BN4's ROM
 }
 
 
-# (a pass stamped full since BN4 joined the set: no greeter's ceremony; cut.STAMPED's, written before it, brings his word on the grown set)
-FULL_SET = {'netpass.ini': 'stamps=4\ngames=3\n'}
 
 # ---- the scenes: the Square of seed 120 (Central Area, the Undernet's
 # statue ringed by braziers), its panels from square_plan.c ----
@@ -138,19 +132,13 @@ def meet_game(i):
     v.at(26 + 0.4 * i, cut.emote(v, i % 2))
     v.at(40)
     first = 1150 if i < 2 else v.frame(12)
-    return dict(name=OPERATORS[i].lower(), operator=OPERATORS[i], delay=DELAYS[i], script=v.s, files=cut.STAMPED,
+    return dict(name=OPERATORS[i].lower(), operator=OPERATORS[i], delay=DELAYS[i], script=v.s,
                 first=first, last=v.t)
 
 
 def gate_scene():
-    """Kei through the gate as a player goes, his first visit with the full
-    pass (the greeter's stamp moment by the arrival), then the Board's posts
-    and the week's DeepNet, from its front (its entries seeded on the
-    server)."""
+    """Kei through the gate, then the Board and the week on a seeded server."""
     v = cut.Visit(0, ask=True)
-    v.at(2.6, '6:A,')          # (the greeter's first page)
-    v.at(4.6, '6:A,')          # (... and "STAMP,STAMP,STAMP!": the pass opens, the stamps land)
-    v.at(11, '6:A,')           # (the full pass closed)
     v.at(12.5, at(3, -4, 1) + '20:,6:A,')      # (the Board, past the plaza's back rim, from its front)
     for k in range(10):
         v.at(14 + 2.2 * k, '6:A,')
@@ -181,38 +169,24 @@ def battle_scene():
     dex.at(55)
     hp = ['arenahp=40']
     return {'seed': SEED, 'games': [
-        dict(name='mira', operator='Mira', delay=0, script=mira.s, dev=['arenaboth'] + hp, files=cut.STAMPED,
+        dict(name='mira', operator='Mira', delay=0, script=mira.s, dev=['arenaboth'] + hp,
              first=mira.frame(4), last=mira.t),
-        dict(name='kei', operator='Kei', delay=1, script=kei.s, dev=['arenaboth'] + hp, files=cut.STAMPED,
+        dict(name='kei', operator='Kei', delay=1, script=kei.s, dev=['arenaboth'] + hp,
              first=kei.frame(4), last=kei.t),
-        dict(name='dex', operator='Dex', delay=2, script=dex.s, files=cut.STAMPED,
+        dict(name='dex', operator='Dex', delay=2, script=dex.s,
              first=dex.frame(9), last=dex.t),
     ]}
 
 
 def pet_scene():
-    """Kei in the Square with the full pass (0.21.0, the PET in the Net
-    Square): START opens BN6's PET there, A its Chip Folder, A a folder's
-    menu, A its chips."""
+    """Kei opens the PET in the Square, then Chip Folder and a folder."""
     v = cut.Visit(0)
     v.at(6, '6:START,')
     v.at(9, '6:A,')
     v.at(11, '6:A,')
     v.at(13, '6:A,')
     v.at(18)
-    return dict(name='kei', operator='Kei', script=v.s, files=FULL_SET, first=v.frame(4), last=v.t)
-
-
-def grown_scene():
-    """Kei's first visit since BN4 Red Sun joined the NetPass's full set
-    (0.21.0), every ROM in his folder and a pass stamped full before it
-    (netpass.ini without its games): the greeter's word, STAMP,STAMP,STAMP!,
-    the pass open and its stamps landing again, BN4's slot in."""
-    v = cut.Visit(0)
-    v.at(3.5, '6:A,')
-    v.at(6, '6:A,')
-    v.at(12)
-    return dict(name='kei', operator='Kei', script=v.s, files=cut.STAMPED, first=v.frame(1), last=v.t)
+    return dict(name='kei', operator='Kei', script=v.s, first=v.frame(4), last=v.t)
 
 
 def online_scenes():
@@ -223,7 +197,6 @@ def online_scenes():
         'gate': {'seed': SEED, 'weeks': cut.WEEK, 'games': [gate_scene()]},
         'meet': {'seed': SEED, 'games': [meet_game(i) for i in range(8)]},
         'pet': {'seed': SEED, 'games': [pet_scene()]},
-        'grown': {'seed': SEED, 'games': [grown_scene()]},
         'battle': battle_scene(),
         'trade': cut.online_scenes()['trade'],
     }
@@ -277,7 +250,7 @@ def looks_course():
     for game, look, _ in LOOKS_PEERS:
         p = look.split(',')
         steps += cast.soon(f'peerlooks~{game.capitalize()} {".".join(p[:3])}/{".".join(p[3:])} drawn', '', 600)
-    return dict(start=LOOKS_HOME + 'Kei', server=True, files={'netpass.ini': cast.SEEN_SQUARE},
+    return dict(start=LOOKS_HOME + 'Kei', server=True, files={},
                 games={game: LOOKS_HOME + '{name}' for game, _, _ in LOOKS_PEERS}, steps=steps + [('do', 'wait 240')])
 
 
@@ -291,7 +264,7 @@ def course_shot(name):
     s = COURSES[name]()
     roms = scenarios.have_roms()
     h = os.path.join(scenarios.WORK, 'pictures--' + name)
-    cast = scenarios.online.Cast(h, s, scenarios.rom_folder(roms, ()), scenarios.start, scenarios.step_run)
+    cast = scenarios.online.Cast(h, s, scenarios.rom_folder(roms, scenarios.online.NEEDS), scenarios.start, scenarios.step_run)
     at, step = 0, ('start', s['start'])
     try:
         cast.start()

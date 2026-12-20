@@ -21,7 +21,7 @@
 #define SQUARE_DIVE_OVER_FLAG 0x1493
 
 /* The week's net in the state's words (online_describe.h): what the portal
- * offers (`weekoffer none|new|again|on|trade|stamp`), the week (`week N`)
+ * offers (`weekoffer none|new|again|on|trade`), the week (`week N`)
  * and the Board's posts of it as the plaza's Board lists them (`weekboard
  * WORDS`, its boxes and lines apart by spaces) */
 void square_week_describe(FILE *f);

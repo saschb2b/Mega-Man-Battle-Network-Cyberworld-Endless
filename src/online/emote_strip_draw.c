@@ -1,6 +1,6 @@
 /* emote_strip_draw.h. The Custom screen's manner (the chips in rows, the
- * one under the cursor large in a window with its name), drawn as the
- * NetPass and Trade Central's screens are, in BN6's PET screens' look
+ * one under the cursor large in a window with its name), drawn like
+ * Trade Central, in BN6's PET screens' look
  * (pet_look.h): the band, slim windows on the body's green. MegaMan's poses are his overworld
  * sprite's frames, read from the player's ROM as they are drawn. */
 #include "emote_strip_draw.h"
@@ -12,7 +12,7 @@
 #include "chatbox.h"
 #include "emote_strip_text.h"
 #include "minifont.h"
-#include "netpass_draw.h"
+#include "platform.h"
 #include "online_text.h"
 #include "pet_look.h"
 #include "pixfont.h"
@@ -90,6 +90,24 @@ static int way_of(const StripView *v, int item) {
 
 static const char *item_name(int item) { return item < SQUARE_PHRASE ? online_emotes[item] : online_phrases[item - SQUARE_PHRASE]; }
 
+static bool dark(SDL_Color c) { return c.r < 40 && c.g < 130 && c.b < 140; }
+
+void strip_panel(int x, int y, int w, int h, SDL_Color fill, SDL_Color edge) {
+	if (!dark(fill)) {
+		fill_rect(x + 1, y, w - 2, h, edge);
+		fill_rect(x, y + 1, w, h - 2, edge);
+		fill_rect(x + 1, y + 1, w - 2, h - 2, fill);
+		return;
+	}
+	bool off = edge.r == PET_SLOT_EDGE.r && edge.g == PET_SLOT_EDGE.g && edge.b == PET_SLOT_EDGE.b;
+	look_box(x, y, w, h, off ? LOOK_NAVY_LO : LOOK_NAVY);
+	/* (a gold or white edge marks the one chosen: a ring of it round the frame) */
+	if (edge.r > 200) {
+		SDL_Rect ring[4] = { { x + 1, y, w - 2, 1 }, { x + 1, y + h - 1, w - 2, 1 }, { x, y + 1, 1, h - 2 }, { x + w - 1, y + 1, 1, h - 2 } };
+		fill_rects(ring, 4, edge);
+	}
+}
+
 /* MegaMan in pose `anim`, frame `frame`, his feet at (x, y), kept inside `clip` */
 static void megaman(int anim, int frame, int x, int y, SDL_Rect clip) {
 	Sprite *s = sprite_get(SPR_NPC, BN6_OW_MEGAMAN);
@@ -103,7 +121,7 @@ static void megaman(int anim, int frame, int x, int y, SDL_Rect clip) {
  * pose (a phrase over his head), whom it goes to */
 static void preview(int x, int y, const StripView *v) {
 	const char *name = item_name(v->cursor);
-	netpass_panel(x + PV_X, y + PV_Y, PV_W, NAME_H, PET_SLOT, PET_CYAN);
+	strip_panel(x + PV_X, y + PV_Y, PV_W, NAME_H, PET_SLOT, PET_CYAN);
 	text_draw(x + PV_X + PV_W / 2, y + PV_Y + 1, name, PET_WHITE, TEXT_CENTER);
 	fill_rect(x + PV_X - 1, y + WIN_Y - 1, PV_W + 2, WIN_H + 2, PET_CYAN_HI);
 	fill_rect(x + PV_X, y + WIN_Y, PV_W, WIN_H, FACE_BACK);
@@ -114,7 +132,7 @@ static void preview(int x, int y, const StripView *v) {
 		chatbox_bubble(x + PV_X + (PV_W - w) / 2, y + WIN_Y + 2, w, 18);
 		chatbox_text(x + PV_X + (PV_W - w) / 2 + 5, y + WIN_Y + 5, name, -1);
 	}
-	netpass_panel(x + PV_X, y + AIM_Y, PV_W, AIM_H, TRAY_BACK, PET_SLOT_EDGE);
+	strip_panel(x + PV_X, y + AIM_Y, PV_W, AIM_H, TRAY_BACK, PET_SLOT_EDGE);
 	const char *aim = strip_text_aim(v->aims ? v->aim : "");
 	minifont_draw_centered(x + PV_X + PV_W / 2, y + AIM_Y + 3, aim, v->aims && v->aim[0] ? PET_GOLD : PET_DIM, 1);
 }
@@ -123,14 +141,14 @@ static void preview(int x, int y, const StripView *v) {
 static void band(int x, int y, const StripView *v) {
 	int by = y + TRAY_Y;
 	/* (BN6's band: pet_look.h) */
-	fill_rect(x, by, NETPASS_W, BAND_H, LOOK_BAND);
-	fill_rect(x, by + BAND_H - 1, NETPASS_W, 1, LOOK_GREEN_LO);
+	fill_rect(x, by, CORE_W, BAND_H, LOOK_BAND);
+	fill_rect(x, by + BAND_H - 1, CORE_W, 1, LOOK_GREEN_LO);
 	look_arrow(x + 5, by + 2, false);
 	look_arrow(x + 122, by + 2, true);
 	for (int p = 0; p < 2; ++p) {
 		SDL_Rect r = strip_tab(p);
 		bool on = p == v->page;
-		if (on) netpass_panel(x + r.x, y + r.y, r.w, r.h, PET_SLOT, PET_CYAN_HI);
+		if (on) strip_panel(x + r.x, y + r.y, r.w, r.h, PET_SLOT, PET_CYAN_HI);
 		pixfont_draw(x + r.x + r.w / 2, y + r.y + 1, strip_text_pages[p], on ? PET_WHITE : LOOK_EDGE_HI, on ? INK : (SDL_Color){ 0, 0, 0, 0 }, PIXFONT_CENTER, 1);
 	}
 }
@@ -141,7 +159,7 @@ static void icon(int x, int y, int e, const StripView *v) {
 	bool under = v->cursor == e;
 	r.x += x;
 	r.y += y;
-	netpass_panel(r.x, r.y, r.w, r.h, under ? PET_NAVY : FACE_BACK, under ? PET_GOLD : PET_SLOT_EDGE);
+	strip_panel(r.x, r.y, r.w, r.h, under ? PET_NAVY : FACE_BACK, under ? PET_GOLD : PET_SLOT_EDGE);
 	if (under) fill_rect(r.x + 1, r.y + 1, r.w - 2, 1, PET_GOLD);
 	/* (I'm beat's icon is him down, the pose's last frame; Got it! shares Wave's pose, a sparkle beside it) */
 	int anim = square_emote_anim(e, FACING, 0), frame = anim == BN6_OW_ANIM_COLLAPSE ? 2 : 0;
@@ -163,7 +181,7 @@ static void plate(int x, int y, int i, const StripView *v) {
 	bool under = v->cursor == item;
 	r.x += x;
 	r.y += y;
-	netpass_panel(r.x, r.y, r.w, r.h, under ? PET_NAVY : FACE_BACK, under ? PET_GOLD : PET_SLOT_EDGE);
+	strip_panel(r.x, r.y, r.w, r.h, under ? PET_NAVY : FACE_BACK, under ? PET_GOLD : PET_SLOT_EDGE);
 	if (way >= 0) {
 		fill_rect(r.x + 2, r.y + 3, 7, 7, v->kept == way && v->t / 4 % 2 ? PET_WHITE : PET_GOLD);
 		strip_arrow(r.x + 3, r.y + 4, way, INK);
@@ -173,12 +191,12 @@ static void plate(int x, int y, int i, const StripView *v) {
 
 /* the favourites' box: L's four, as the D-pad holds them */
 static void favourites(int x, int y, const StripView *v) {
-	netpass_panel(x + FAV_X, y + CELLS_Y, FAV_W, 56, TRAY_BACK, PET_SLOT_EDGE);
+	strip_panel(x + FAV_X, y + CELLS_Y, FAV_W, 56, TRAY_BACK, PET_SLOT_EDGE);
 	minifont_draw(x + FAV_X + 4, y + CELLS_Y + 4, strip_text_favourites, LOOK_EDGE_HI, 1);
 	for (int k = 0; k < 4; ++k) {
 		SDL_Rect r = strip_favourite(k);
 		bool lit = v->kept == k;
-		netpass_panel(x + r.x, y + r.y, r.w, r.h, lit ? PET_GOLD : PET_SLOT, lit ? PET_WHITE : PET_SLOT_EDGE);
+		strip_panel(x + r.x, y + r.y, r.w, r.h, lit ? PET_GOLD : PET_SLOT, lit ? PET_WHITE : PET_SLOT_EDGE);
 		strip_arrow(x + r.x + 2, y + r.y + 3, k, lit ? INK : PET_GOLD);
 		char name[16];
 		snprintf(name, sizeof name, "%s", item_name(v->favourites[k]));
@@ -192,7 +210,7 @@ static void favourites(int x, int y, const StripView *v) {
 
 void strip_draw(int x, int y, const StripView *v) {
 	preview(x, y, v);
-	netpass_ground(x, y + TRAY_Y, NETPASS_W, NETPASS_H - TRAY_Y);
+	fill_rect(x, y + TRAY_Y, CORE_W, CORE_H - TRAY_Y, LOOK_GREEN);
 	band(x, y, v);
 	if (v->page) for (int i = 0; i < ONLINE_PHRASE_COUNT; ++i) plate(x, y, i, v);
 	else for (int e = 0; e < ONLINE_EMOTE_COUNT; ++e) icon(x, y, e, v);

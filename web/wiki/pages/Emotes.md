@@ -9,7 +9,6 @@ caption: The emote strip: the tray, and MegaMan playing the emote under the curs
 infobox:
   Kind: Social
   Reached: **SELECT** in the [[Net_Square]]; **L** held with a direction for a favourite
-  Needs: The Square stamp, which every [[NetPass]] holds
   Emotes: 12
   Phrases: 8
   Free text: None
@@ -67,7 +66,7 @@ The strip opens on the last one you sent, so SELECT, A sends it again. The Squar
 
 ![The palette on a second screen](clips/emote-palette.gif)
 
-On a [[Second_screen|second screen]] (the 3DS's bottom screen, an Android handheld's lower one) every emote and phrase is a button: one tap sends it. The favourites are marked with their direction, and its **NETPASS** tab shows the pass.
+On a [[Second_screen|second screen]] (the 3DS's bottom screen, an Android handheld's lower one) every emote and phrase is a button: one tap sends it. The favourites are marked with their direction.
 
 ## Waving back
 

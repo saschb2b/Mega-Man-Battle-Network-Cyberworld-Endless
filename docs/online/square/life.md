@@ -73,7 +73,7 @@ words their own archives in the layer's scratch.
 box (`online_chat.c`, words in `square_words.c`): L for Look around and
 the quiet ([Emotes](emotes.md)), SELECT for the emote strip and its phrases, L
 held with a direction for a favourite, A facing another MegaMan for his card (HP, act and layer,
-Crosses, Souls) and Battle (where both passes hold the Arena stamp),
+Crosses, Souls) and Battle (where both devices support NetBattles),
 Wave, Mute, Block; R or the pad for home, stepped on as drawn or A on
 it (its zone its middle stretched towards the screen's front, as Lan's
 HP's portals are: a player stood on its front 21 units from its middle

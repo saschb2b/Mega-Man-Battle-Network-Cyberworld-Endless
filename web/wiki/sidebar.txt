@@ -14,7 +14,7 @@ Chips and foes | チップと敵
 Events | イベント
   Liberation_Missions, Glitch_layer, Tournament, Link_Relay, Virus_Battler, Rival, Jobs
 Online | オンライン
-  Net_Square, NetPass, Trade_Central, NetBattles, DeepNet, Servers
+  Net_Square, Trade_Central, NetBattles, DeepNet, Servers
 Between runs | ランのあいだ
   Unlocks, Starting_folders, Library, Battle_Lab, PET, Jukebox
 Project | プロジェクト

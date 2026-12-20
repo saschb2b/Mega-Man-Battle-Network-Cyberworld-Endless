@@ -32,7 +32,7 @@ typedef enum {
 	SECOND_SHOP,         /* a shop */
 	SECOND_TRADER,       /* the Chip Trader */
 	SECOND_OTHER,        /* a screen of BN6's not named here */
-	SECOND_SQUARE,       /* the Net Square: the emotes' palette, the NetPass (docs/online/square/emotes.md, The NetPass) */
+	SECOND_SQUARE,       /* Emotes and phrases (docs/online/square/emotes.md). */
 	SECOND_FORMS,        /* the forms screen over the PET's menu (src/forms/) */
 	SECOND_CONTEXTS
 } SecondContext;
@@ -139,7 +139,7 @@ typedef struct {
 	char nc_bug[128];             /* why RUN would bug as the board stands, "" for none */
 	struct { char name[16]; int color; } nc_board[8];   /* on RUN: the programs on the board */
 	int nc_nboard;
-	/* the Net Square (issue #178): the palette's tab, the button lit, the favourites, whom an aimed emote goes to */
+	/* the Net Square (issue #178): the button lit, the favourites, whom an aimed emote goes to */
 	PaletteView palette;
 	/* a dive's crew on the map's panel (issue #729): its rows as the top screen's plates write them, each one's link's bars (0 none) */
 	CrewRow crew[ONLINE_PARTY_MOST];

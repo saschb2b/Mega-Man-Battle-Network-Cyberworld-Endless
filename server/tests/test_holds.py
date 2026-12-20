@@ -52,7 +52,7 @@ class HoldTests(unittest.IsolatedAsyncioTestCase):
     async def connect(self, name, key=None, resume=False, channel=0):
         client = Client()
         self.clients.append(client)
-        welcome = await client.open(self.port, name, key=key, bn5=True, resume=resume, channel=channel)
+        welcome = await client.open(self.port, name, key=key, resume=resume, channel=channel)
         return client, welcome
 
     async def dropped(self, client):

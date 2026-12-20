@@ -10,9 +10,7 @@
  * Side 0 tells the server the battle is over; a failure or a leave tells
  * it too, unless the server has already said it is.
  *
- * Every battle is fought by full rules (issue #131): both games hold the
- * NetPass's Arena stamp (netpass.h), Battle offered only where both do
- * (online_chat.c), the server refusing the rest (NOTICE 28). Where more than one of MegaMan's three
+ * Only peers with Arena support can battle. Where more than one of MegaMan's three
  * folders holds chips, Lan picks the one carried in BN6's chat box; where
  * none does, MegaMan says so. The carried MegaMan is then checked, the
  * same check on both games.
@@ -501,7 +499,6 @@ static void state_in(const ArenaWireState *s) {
 	if (s->stage == ARENA_WIRE_CHALLENGED) {
 		const char *name = square_arena_name_of(s->other);
 		bool blocked = online_people_flags(s->identity) & ONLINE_BLOCKED;
-		/* (a game without the NetPass's Arena stamp is never challenged: the server's NOTICE 28) */
 		if (!CW_ARENA || SA.stage != SA_IDLE || blocked || !name) { act(ARENA_ACT_LEAVE, s->match); return; }
 		SA.match = s->match;
 		SA.other = s->other;
@@ -636,10 +633,10 @@ static void folder_picked(void) {
 }
 
 /* a challenge the server refused with a notice (protocol.json's codes:
- * busy, no longer here, the Arena closed, the NetPass's stamp): MegaMan
+ * busy, no longer here, the Arena closed): MegaMan
  * says so in the chat box, the corner's notice left unshown
  * (square_arena_notice) */
-static bool refusal(uint16_t code) { return code == 16 || code == 17 || code == 18 || code == ONLINE_NOTICE_PASS || code == ONLINE_NOTICE_TEAM; }
+static bool refusal(uint16_t code) { return code == 16 || code == 17 || code == 18 || code == ONLINE_NOTICE_TEAM; }
 
 /* NOTICE 29: our partner himself, or a team and a lone Navi */
 static const char *team_refusal(void) {
@@ -651,7 +648,6 @@ static void refused(uint16_t code) {
 	SA.stage = SA_IDLE;
 	printf("arena: the challenge to %s refused (notice %u)\n", SA.name, (unsigned)code);
 	say(code == 16 ? arena_busy_words(SA.name) : code == 17 ? arena_not_here_words(SA.name) : code == 18 ? arena_closed_words() :
-		code == ONLINE_NOTICE_PASS ? arena_no_stamp_words() :
 		code == ONLINE_NOTICE_TEAM ? team_refusal() : arena_declined_words());
 }
 

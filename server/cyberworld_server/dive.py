@@ -13,8 +13,7 @@ in it as in a Square channel and the Square never sees a diver; SNAPSHOT
 marks each diver `peer_diving`. DIVE leave goes back to a Square channel
 as CHANNEL 0 does (a fresh WELCOME); CHANNEL from a diver is a leave to
 that channel. A diver trades, challenges, teams up and watches nothing
-(NOTICE notice_dive_in). Only a session with the NetPass's DeepNet stamp
-dives, the full set WEEK_POST takes (NOTICE notice_pass), and only into
+(NOTICE notice_dive_in). A diver can enter only
 this week's or the last's net, its seed that week's (NOTICE 23 and 24).
 
 What a diver leaves on a layer (an end, a find, a phrase, a Wave, a
@@ -170,8 +169,6 @@ class Dive:
 
     async def enter(self, player, week, seed, depth, side, way):
         server = self.server
-        if await server.without_pass(player):
-            return
         this = week_of(server.weeks.clock())
         if week not in (this, this - 1):
             await server.notice(player, 23, "That week's net is closed")

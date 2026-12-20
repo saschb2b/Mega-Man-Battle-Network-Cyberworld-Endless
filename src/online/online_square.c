@@ -38,7 +38,7 @@
 #define DESK_SPRITE 0x78   /* list 7's reception desk, two robot clerks at it: Trade Central */
 #define DESK_ANIM 0        /* its one animation: the clerks at work */
 #define DESK_RADIUS 28     /* walked into and spoken to as far from its middle */
-#define PORTAL_PAD 0x22    /* list 7's exit pad: the week's portal where BN5's dark hole is not read */
+#define PORTAL_PAD 0x22    /* list 7's exit pad: the week's portal if its sprite cannot be allocated */
 #define PORTAL_RADIUS 20   /* the portal spoken to as far from its middle */
 #define TALK_ROOM SQUARE_TALK_ROOM   /* the Square's chats (online_chat.c), one archive at a time */
 /* The pad home draws in front of its middle, as Lan's HP's portals draw
@@ -118,10 +118,7 @@ static void props(NpcList *npcs) {
 
 static int level_z(int gx, int gy) { return plan.level[gy][gx] ? rise : 0; }
 
-/* the week's portal in the greeter's place (the shared dive, issue #589):
- * BN5's dark hole where its ROM is read (the DeepNet stamp's divers all have
- * it), else BN6's exit pad, spoken to as the greeter was, his words' room
- * its own */
+/* BN5's dark hole marks the week's portal. Keep the pad if the sprite cannot be allocated. */
 static uint32_t portal(NpcList *npcs, int x, int y, int z, uint32_t text) {
 	int hole = xnavi_object(XOBJ_DARK_HOLE);
 	if (hole >= 0 && npc_need_sprite(npcs, 7, hole)) {

@@ -16,8 +16,6 @@
 #include "emote_strip.h"
 #include "emu.h"
 #include "flags.h"
-#include "netpass.h"
-#include "netpass_screen.h"
 #include "online_people.h"
 #include "online_square.h"
 #include "online_transport.h"
@@ -58,7 +56,6 @@ static struct {
 	OnlinePeer peer;          /* the one being talked to */
 	int waiting;              /* frames a peer's talk has waited for his card */
 	bool home, open;          /* the question home asked; a chat of ours open */
-	int stamp;                /* the stamp moment: 1 the greeter's word open, 2 the pass up; the set grown: 3, 4 (netpass_screen.h) */
 	unsigned keeper_said;     /* channel, channels and navis the keeper's words name, packed */
 	bool on_exit;
 	bool card_open;           /* a peer's card open in the chat box (online_chat_card_open) */
@@ -67,7 +64,6 @@ static struct {
 
 void online_chat_reset(void) {
 	memset(&C, 0, sizeof C);
-	netpass_seen_forget();   /* (the visit's stamps asked of the file anew: netpass_screen.h) */
 	C.on_exit = true;   /* (arrived beside it: it asks once he steps on it) */
 	trade_central_reset();
 	square_life_reset();
@@ -147,7 +143,7 @@ static void peer_talk_arena(TextArchive *t, uint8_t *out, bool muted) {
 	ta_begin(t);
 	ta_script(t);
 	bool first = true;
-	ta_pages(t, square_peer_words(C.peer.name, card_of(C.peer.id), true, true), FACE_MEGAMAN, &first);
+	ta_pages(t, square_peer_words(C.peer.name, card_of(C.peer.id)), FACE_MEGAMAN, &first);
 	ta_jump(t, 1);
 	/* (our challenge to him open: Call off in Battle's place, protocol v13) */
 	const char *battle = square_arena_option(C.peer.id);
@@ -196,11 +192,11 @@ static void peer_talk(void) {
 	static uint8_t out[TEXT_ARCHIVE_MAX];
 	bool muted = online_people_flags(C.peer.identity) & ONLINE_MUTED;
 	C.card_open = true;
-	if (square_arena_offered() && netpass_has(STAMP_ARENA) && netpass_peer_has(C.peer.roms, STAMP_ARENA)) { peer_talk_arena(&t, out, muted); return; }
+	if (square_arena_offered() && !C.peer.no_arena) { peer_talk_arena(&t, out, muted); return; }
 	ta_begin(&t);
 	ta_script(&t);
 	bool first = true;
-	ta_pages(&t, square_peer_words(C.peer.name, card_of(C.peer.id), netpass_peer_full(C.peer.roms), netpass_peer_has(C.peer.roms, STAMP_ARENA)), FACE_MEGAMAN, &first);
+	ta_pages(&t, square_peer_words(C.peer.name, card_of(C.peer.id)), FACE_MEGAMAN, &first);
 	ta_mugshot(&t, FACE_MEGAMAN);
 	ta_clear(&t);
 	const char *labels[SQUARE_PEER_OPTIONS];
@@ -297,12 +293,6 @@ bool online_chat_update(const OnlineSnapshot *s) {
 	/* (BN6's own talk with the keeper sets its flags too) */
 	if (chosen()) return true;
 	C.open = false;
-	/* (the stamp moment, once MegaMan is free: the greeter's word, then the pass with its new stamps landing) */
-	if (C.stamp == 1) { C.stamp = 2; netpass_stamp_begin(); return false; }
-	if (!C.stamp && netpass_stamp_due() && talk_start(square_greeter_stamp_words(netpass_stamps() == STAMP_COUNT), FACE_PROG)) { C.stamp = 1; return false; }
-	/* (the set grown since the pass was full: the greeter's word once, then the pass with its new open slot) */
-	if (C.stamp == 3) { C.stamp = 4; netpass_grew_begin(); return false; }
-	if (!C.stamp && netpass_grew_due() && talk_start(square_greeter_grew_words(netpass_full()), FACE_PROG)) { C.stamp = 3; return false; }
 	if (C.waiting && (card_of(C.peer.id) || --C.waiting <= 0)) { C.waiting = 0; peer_talk(); return false; }
 	bool on = online_square_on_exit(bn6_player_x(), bn6_player_y());
 	if (on && !C.on_exit && talk_ask("", FACE_MEGAMAN, square_home_question(), HOME_FLAG)) C.home = true;
@@ -348,8 +338,6 @@ static bool strip_keys(uint32_t keys, uint32_t *out) {
 }
 
 uint32_t online_chat_keys(uint32_t keys) {
-	/* (the NetPass up over the Square: the game held under it) */
-	if (netpass_screen_update()) return 0;
 	uint32_t strip;
 	if (strip_keys(keys, &strip)) return strip;
 	/* (MegaMan's own emote under way, its script BN6's chat box's: he

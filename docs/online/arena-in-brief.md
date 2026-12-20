@@ -8,8 +8,8 @@ generated: { by: claude-code/unrecorded, at: 2026-10-22T15:15:49Z }
 
 # The Arena
 
-Battle on a card, offered where both games' passes hold the Arena stamp
-(above), sends a challenge; if the other player takes it, both
+Battle on a card, offered where both devices support it, sends a
+challenge. If the other player takes it, both
 games run BN6's Practice NetBattle on **two linked cores each**, the two
 MegaMen carried as they are (folder, NaviCust, HP, buster, Crosses,
 Souls), and only the players' keys cross the server. Every NetBattle is
@@ -38,10 +38,9 @@ before the question, and the link between two players as bars, never a
 number ([The Square before a
 NetBattle](arena/from-square/square-before.md)). A hash of the
 pair every 60 frames catches two games apart and stops both. Nothing is
-won or lost. It runs on every system but the New 3DS, the browser
-among them; the New 3DS builds it but does not offer it (`CW_ARENA`: a
-frame of the pair takes half again a 60th of a second there): Battle is
-not offered there, whatever the pass, and a challenge is declined. [The Arena](arena/overview.md) has the engine, the wire,
+won or lost. The browser and all online systems except New 3DS can
+fight and watch. A frame of the linked pair takes too long on New
+3DS (`CW_ARENA` is off). [The Arena](arena/overview.md) has the engine, the wire,
 the lockstep and the two-client proof.
 
 ## The stands
@@ -49,15 +48,15 @@ the lockstep and the two-client proof.
 [Issue #128](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/128),
 the owner's decision of 19 October 2026: the Arena's wing has stands. A
 NetBattle in the channel is **watched for real** by a game that can build
-its pair (the Arena built there, and the Arena stamp on its pass): the
+its linked pair. The
 referee by the ring asks "WANNA WATCH?", and Yes turns the screen to the
 battle, its two cores built and run here from both players' keys as the server hands them on,
 a second and a half behind them, from the battle's first frame however
 late the spectator came (he catches up faster than real time). R shows
 the other GBA's side, L cheers, B goes back to where MegaMan stood. The
 spectator checks the players' hashes and stops, saying so, where they
-disagree. Every game, the New 3DS and a game without the Arena stamp
-among them, gets **the report**: the referee calls the channel's battle (who fights whom, each
+disagree. Every game, including the New 3DS, gets **the report**. The
+referee calls the channel's battle (who fights whom, each
 MegaMan's HP, the last chip each used, how many watch, the winner and
 the cheers) and the Board posts it, from what the cable's first game
 reads off its own pair and sends now and then. A phrase or emote said
@@ -66,8 +65,8 @@ battle is over; the referee then tells them. The stands give nothing
 toward a run. How it is built, and its design: [The
 stands](arena/stands.md); the wire (protocol v7: STANDS,
 ARENA_STATUS, WATCH and the server's three WATCH messages; v9 took the
-rules byte out of STANDS and WATCH_STATE and refuses a WATCH from a game
-without the full set, NOTICE 28):
+rules byte out of STANDS and WATCH_STATE, v37 rejects WATCH from
+unsupported devices with NOTICE 18) is in
 [shared/online/README.md](../../shared/online/README.md).
 
 ## Team NetBattles

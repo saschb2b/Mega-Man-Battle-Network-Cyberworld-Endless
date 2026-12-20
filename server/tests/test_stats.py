@@ -65,10 +65,10 @@ class DailyTests(unittest.IsolatedAsyncioTestCase):
             await self.server.close()
             self.server = None
 
-    async def connect(self, name, full=True, key=None):
+    async def connect(self, name, key=None):
         client = Client()
         self.clients.append(client)
-        welcome = await client.open(self.port, name, key=key or name.encode().ljust(16, b"k"), bn5=full)
+        welcome = await client.open(self.port, name, key=key or name.encode().ljust(16, b"k"))
         self.identities.append(welcome[14:30].hex())
         return client, struct.unpack("!I", welcome[5:9])[0]
 
@@ -84,7 +84,7 @@ class DailyTests(unittest.IsolatedAsyncioTestCase):
     async def test_a_day_counts_joins_identities_the_peak_and_the_versions(self):
         await self.start()
         a, _ = await self.connect("Alpha")
-        b, _ = await self.connect("Beta", full=False)
+        b, _ = await self.connect("Beta")
         # (Alpha again from another session: a join, the same identity)
         await self.connect("Alpha")
         # (a game of another protocol version: refused, its version counted)
@@ -98,7 +98,7 @@ class DailyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(today["day"], "2026-10-22")
         self.assertEqual((today["joins"], today["identities"], today["peak"]), (3, 2, 2))
         self.assertEqual(today["versions"], {str(SPEC["version"]): 3, str(SPEC["version"] - 1): 1})
-        self.assertEqual(today["passes"], {"full": 2, "square": 1})
+        self.assertNotIn("passes", today)
         self.assertEqual(body["days"], [])
         self.assert_nothing_personal(json.dumps(body))
 
@@ -184,7 +184,7 @@ class DailyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(days[0]), {"day", "joins", "identities", "peak", "trades", "battles_started",
                                         "battles_finished", "watched", "dives", "transfers_held", "transfers_taken",
                                         "sync_pulls", "sync_pushes", "sync_slots", "dives_flagged",
-                                        "versions", "passes"})
+                                        "versions"})
 
     async def test_kept_stats_days_by_the_retention_and_none_where_zero(self):
         old = [dict(stats.fresh(stats.day_of(NOW - k * DAY)), joins=k) for k in (400, 366, 365, 364, 1)]
