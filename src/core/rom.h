@@ -203,8 +203,6 @@ static inline unsigned roms_missing(void) { return ROMS_REQUIRED & ~roms_loaded(
 
 /* Reads the extra ROMs in dir (a .gba, .nds or single-game .zip); how many are read now. */
 int xrom_find(const char *dir);
-/* True until every extra game has been read. */
-bool xrom_missing(void);
 /* ... the one in `path`, where it is one of them, unchanged, and not read
  * yet: true once it is read */
 bool xrom_load(const char *path);

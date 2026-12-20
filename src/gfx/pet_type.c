@@ -80,7 +80,7 @@ static SDL_Texture *make_font(int face, int k) {
 
 /* Subpixel bearings and the shorter shadow use device texels. The caller
  * still measures words with the PET's advances, including fixed cells. */
-static bool draw(int face, int x, int y, const char *s, SDL_Color ink, SDL_Color shade, const uint8_t *widths, int cell, int spare) {
+static bool draw(int face, int x, int y, const char *s, SDL_Color ink, SDL_Color shade, PetSpacing spacing) {
 	int k = P.density;
 	if (!k || gfx_in_memory() || SDL_GetRenderTarget(P.renderer) != P.detail) return false;
 	if (k != scale || lost != P.textures_lost) {
@@ -95,6 +95,7 @@ static bool draw(int face, int x, int y, const char *s, SDL_Color ink, SDL_Color
 	int w = wide[face] * k, h = tall[face] * k;
 	/* Spread at most one extra texel between letters when the measured
 	 * line has room. Even a tightly wrapped page keeps the same breaks. */
+	int cell = spacing.cell, spare = spacing.spare;
 	int gaps = spare > 0 ? (int)strlen(s) - 1 : 0;
 	int space = gaps > 0 && spare * k < gaps ? spare * k : gaps;
 	SDL_RenderSetScale(P.renderer, 1, 1);
@@ -109,7 +110,7 @@ static bool draw(int face, int x, int y, const char *s, SDL_Color ink, SDL_Color
 			SDL_Rect src = { (ch % 16) * w, (ch / 16) * h, w, h };
 			SDL_Rect dst = { px, y * k + offset, face == CAPS && cell == 4 ? 3 * k : w, h };
 			if (ch != ' ') SDL_RenderCopy(P.renderer, t, &src, &dst);
-			px += (cell ? cell : widths[ch] + (face == PIXEL)) * k;
+			px += (cell ? cell : spacing.widths[ch] + (face == PIXEL)) * k;
 			carry += space;
 			if (gaps > 0 && carry >= gaps) { ++px; carry -= gaps; }
 		}
@@ -118,21 +119,21 @@ static bool draw(int face, int x, int y, const char *s, SDL_Color ink, SDL_Color
 	return true;
 }
 
-bool pet_type_text(int x, int y, const char *s, SDL_Color ink, SDL_Color shade, const uint8_t *widths, int cell, int spare) {
-	return draw(CHAT, x, y, s, ink, shade, widths, cell, spare);
+bool pet_type_text(int x, int y, const char *s, SDL_Color ink, SDL_Color shade, PetSpacing spacing) {
+	return draw(CHAT, x, y, s, ink, shade, spacing);
 }
 
 bool pet_type_caps(int x, int y, const char *s, SDL_Color ink, SDL_Color shade) {
-	return draw(CAPS, x, y, s, ink, shade, NULL, 6, 0);
+	return draw(CAPS, x, y, s, ink, shade, (PetSpacing){ .cell = 6 });
 }
 
 bool pet_type_mini(int x, int y, const char *s, SDL_Color ink) {
-	return draw(CAPS, x, y, s, ink, rgba(0, 0, 0, 0), NULL, 4, 0);
+	return draw(CAPS, x, y, s, ink, rgba(0, 0, 0, 0), (PetSpacing){ .cell = 4 });
 }
 
 bool pet_type_pixel(int x, int y, const char *s, SDL_Color ink, SDL_Color shade, const uint8_t *widths) {
 	if (gfx_in_memory()) return false;
 	float k;
 	SDL_RenderGetScale(P.renderer, &k, NULL);
-	return k > 1 && draw(PIXEL, x, y, s, ink, shade, widths, 0, 0);
+	return k > 1 && draw(PIXEL, x, y, s, ink, shade, (PetSpacing){ .widths = widths });
 }

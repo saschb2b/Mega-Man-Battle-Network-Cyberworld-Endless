@@ -129,7 +129,7 @@ static bool set_word(uint8_t labels[][LH][LW], const Pick *p, size_t n, int on, 
 		/* NaviLog's leading N is missing from the row labels. */
 		static const uint8_t cap[] = { 25, 29, 29, 31, 23, 23, 19 };
 		LetterStrip m = { &labels[MEGAMAN][0][0], LW, LH, ink(MEGAMAN) };
-		x = letters_shape(&w, 0, letters_top(&m), cap, 5, 7, to, BN6_PET_LABEL_SHADE);
+		x = letters_shape(&w, 0, letters_top(&m), (LetterShape){ cap, 5, 7 }, to, BN6_PET_LABEL_SHADE);
 	}
 	for (size_t i = 0; i < n && x >= 0; ++i) {
 		int e = p[i].entry;

@@ -309,6 +309,14 @@ static int map_tip(char *buf, int k, int size) {
 	return k + snprintf(buf + k, k < size ? (size_t)(size - k) : 0, "@M Hold SELECT for a map of where we've been!|");
 }
 
+static const char *request_status(bool vow) {
+	const Job *j = &run.job;
+	if (!j->kind || run.home_depth || jobs_due(j, run.depth) || vow) return NULL;
+	if (j->state == JOB_DONE) return "Job done! Let's collect back home!";
+	if (j->state == JOB_FAILED) return "We missed that request,Lan.";
+	return job_progress(j);
+}
+
 /* What MegaMan says when L is pressed: where they are, what is ahead. */
 const char *status_words(void) {
 	static char buf[1400];
@@ -365,11 +373,8 @@ const char *status_words(void) {
 	if (hurt && (h.heal || h.shop)) k = heal_note(buf, k, (int)sizeof buf, h.heal);
 	const char *target = achievement_target();
 	if (target) ADD("@M Log goal: %s|", target);
-	if (run.job.kind && !run.home_depth && !jobs_due(&run.job, run.depth) && !vow) {
-		const Job *j = &run.job;
-		ADD("@M %s|", j->state == JOB_DONE ? "Job done! Let's collect back home!" :
-			j->state == JOB_FAILED ? "We missed that request,Lan." : job_progress(j));
-	}
+	const char *request = request_status(vow);
+	if (request) ADD("@M %s|", request);
 	k = goal_words(buf, k, (int)sizeof buf, hurt && h.heal, told);
 	#undef ADD
 	goal_way();   /* (the arrow's way, which the words that follow start) */

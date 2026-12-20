@@ -44,6 +44,20 @@ static void hp_cap_describe(FILE *f) {
 	fprintf(f, "richdata none\n");
 }
 
+static const char *standing_on(void) {
+	/* (the teleport pad MegaMan stands on) */
+	int px = -1, py = -1;
+	const char *on = "floor";
+	if (!netmap_panel(bn6_player_x(), bn6_player_y(), &px, &py)) on = "none";
+	for (int k = 0; k < 2 && layer.nteleports; ++k)
+		if (px == layer.teleport_x[k] && py == layer.teleport_y[k]) on = k ? "teleport2" : "teleport1";
+	/* (... or the set piece's panels: Rush's gap, an arrow lane, an invisible path) */
+	for (int k = 0; k < layer.ngaps; ++k) if (on_run(px, py, layer.gap[k].x, layer.gap[k].y, layer.gap[k].dir, layer.gap[k].len)) on = "gap";
+	for (int k = 0; k < layer.nlanes; ++k) if (on_run(px, py, layer.lane[k].x, layer.lane[k].y, layer.lane[k].dir, layer.lane[k].len)) on = "lane";
+	for (int k = 0; k < layer.npaths; ++k) if (on_run(px, py, layer.path[k].x, layer.path[k].y, layer.path[k].dir, layer.path[k].len)) on = "path";
+	return on;
+}
+
 void layer_describe(FILE *f) {
 	int taken[3] = { 0, 0, 0 };
 	for (int k = 0; k < D.objs.nmd; ++k)
@@ -62,16 +76,6 @@ void layer_describe(FILE *f) {
 	/* (a Navi gate's Navi, and whether his code is earned) */
 	if (D.objs.gate_navi)
 		fprintf(f, "gate %s %s\n", guardian(D.objs.gate_navi)->name, rival(D.objs.gate_navi)->megaman_won >= GATE_CODE ? "earned" : "sealed");
-	/* (the teleport pad MegaMan stands on) */
-	int px = -1, py = -1;
-	const char *on = "floor";
-	if (!netmap_panel(bn6_player_x(), bn6_player_y(), &px, &py)) on = "none";
-	for (int k = 0; k < 2 && layer.nteleports; ++k)
-		if (px == layer.teleport_x[k] && py == layer.teleport_y[k]) on = k ? "teleport2" : "teleport1";
-	/* (... or the set piece's panels: Rush's gap, an arrow lane, an invisible path) */
-	for (int k = 0; k < layer.ngaps; ++k) if (on_run(px, py, layer.gap[k].x, layer.gap[k].y, layer.gap[k].dir, layer.gap[k].len)) on = "gap";
-	for (int k = 0; k < layer.nlanes; ++k) if (on_run(px, py, layer.lane[k].x, layer.lane[k].y, layer.lane[k].dir, layer.lane[k].len)) on = "lane";
-	for (int k = 0; k < layer.npaths; ++k) if (on_run(px, py, layer.path[k].x, layer.path[k].y, layer.path[k].dir, layer.path[k].len)) on = "path";
-	fprintf(f, "on %s\n", on);
+	fprintf(f, "on %s\n", standing_on());
 	hp_cap_describe(f);
 }

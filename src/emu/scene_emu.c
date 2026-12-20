@@ -308,6 +308,23 @@ static bool choice_screen(void) {
 	return true;
 }
 
+/* Screens that consume a frame while the GBA is held. The archive can
+ * close during an online update, before the screen gets the keys. */
+static bool panel_frame(void) {
+	if (director_archive_shown()) {
+		emu_sync();
+		if (online_visit_away()) online_visit_update();
+		if (director_archive_shown()) director_archive_update(keys_from_buttons());
+		return true;
+	}
+	if (choice_screen()) return true;
+	if (director_den_shown()) director_den_keys(keys_from_buttons());
+	else if (director_spar_shown()) director_spar_keys(keys_from_buttons());
+	else if (director_lab_shown()) director_lab_keys(keys_from_buttons());
+	else return false;
+	return true;
+}
+
 static void update(void) {
 	emu_drawing = false;
 	director_fork_tick();
@@ -317,33 +334,7 @@ static void update(void) {
 	if (online_visit_held()) { music_fast_held(); online_visit_held_frame(keys_from_buttons()); return; }
 	/* (the link to the Square dropped: the game's core holds still under the wait) */
 	if (online_visit_waiting()) { music_fast_held(); online_visit_wait_frame(); return; }
-	/* (a reward pick up, docs/game/reward-pick.md: the game's core holds still under it, its keys the screen's) */
-	/* (the ROUTE screen up, docs/game/ways-on.md: the same) */
-	if (director_archive_shown()) {
-		emu_sync();
-		if (online_visit_away()) online_visit_update();
-		if (director_archive_shown()) director_archive_update(keys_from_buttons());
-		held();
-		return;
-	}
-	if (choice_screen()) { held(); return; }
-	/* (the sparring HeelNavi's screen up, docs/world/level-design/virus-battler.md: the same) */
-	if (director_den_shown()) {
-		director_den_keys(keys_from_buttons());
-		held();
-		return;
-	}
-	if (director_spar_shown()) {
-		director_spar_keys(keys_from_buttons());
-		held();
-		return;
-	}
-	/* (the Battle Lab's builder up, docs/game/battle-lab.md: the same) */
-	if (director_lab_shown()) {
-		director_lab_keys(keys_from_buttons());
-		held();
-		return;
-	}
+	if (panel_frame()) { held(); return; }
 	/* (the PET's Jukebox or Library up: the game's core, its music with it, holds still under it) */
 	if (pet_holds()) {
 		held();

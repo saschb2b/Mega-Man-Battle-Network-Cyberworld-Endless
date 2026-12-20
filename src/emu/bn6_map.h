@@ -16,7 +16,8 @@
 #define BN6_HP_RIM_BANK       8
 #define BN6_HP_BLUE_BANK     11  /* the arrival ring and its four blues */
 #define BN6_HP_EXIT_BANK     12  /* Lan's HP, exit core and rim, docs/rom/net-maps.md */
-#define BN6_HP_EXIT_FIRST    11  /* the four cycling inks inside that rim */
+#define BN6_HP_EXIT_FIRST    11  /* first cycling ink inside the rim */
+#define BN6_HP_EXIT_COLOURS   4  /* native cycle on both pads */
 #define BN6_HP_TRACK_EDGE     9
 #define BN6_HP_TRACK_CENTRE   10
 

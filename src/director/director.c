@@ -9,7 +9,6 @@
  * This file is the frame's course (director_update) and its state (D,
  * director_state.h); its parts are director_*.c, what they say *_words.c. */
 #include "director.h"
-#include "emblem_popup.h"
 
 #include <stdio.h>
 

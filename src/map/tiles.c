@@ -697,7 +697,7 @@ void tl_calibrate(const AreaSrc *a, const Src *src, TileGrid *g) {
 	if (g->undernet && g->hang < 18 - OUT) g->hang = 18 - OUT;
 }
 
-int tl_cmp_cand(const void *a, const void *b) {
+static int tl_cmp_cand(const void *a, const void *b) {
 	const TileCand *x = a, *y = b;
 	if (x->key != y->key) return x->key < y->key ? -1 : 1;
 	if (x->e0 != y->e0) return x->e0 < y->e0 ? -1 : 1;

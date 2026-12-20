@@ -7,6 +7,19 @@
 #include "net_signature.h"
 #include "run.h"
 
+int biome_for_depth(int depth) {
+	int p = (depth - 1) % CYCLE_LAYERS;
+	if (p >= 18 || run_short_nest(depth)) return BIOME_NEST;
+	return run.biome_order[p / 3];
+}
+
+int layer_in_act(int depth) { return ((depth - 1) % CYCLE_LAYERS) % 3; }
+
+bool is_boss_depth(int depth) {
+	int p = (depth - 1) % CYCLE_LAYERS;
+	return p % 3 == 2 || p == 18 || run_short_nest(depth);
+}
+
 /* The last exit of an act leads to Lan's HP. The short Nest goes
  * straight to its next fight or to the end of the run. */
 bool guardian_leads_home(void) {
