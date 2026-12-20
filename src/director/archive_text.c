@@ -174,11 +174,11 @@ static void arena(const ArchiveScreen *a, int x, int y) {
 		uint16_t e = a->draft.chips[a->invalid];
 		char name[24];
 		chips_name((int)chip_entry_id(e), name, sizeof name);
-		snprintf(s, sizeof s, "File %s %c for more copies, or change that chip.", name, letter((int)chip_entry_code(e)));
+		snprintf(s, sizeof s, "File %s %c or swap it out.", name, letter((int)chip_entry_code(e)));
 		body = s;
 	} else if (a->notice == 2) body = "Couldn't open the editor.";
-	else if (a->notice == 3) body = "Arena Folder saved! Your run keeps its own folder and Pack.";
-	else if (a->action) body = "Start over with this folder. Your run stays the same.";
+	else if (a->notice == 3) body = "I'll keep this folder for your next battle.";
+	else if (a->action) body = "Use this preset as your new Arena Folder.";
 	look_wrapped(body, p.x + 4, p.y + 3, p.w - 8, 3, LOOK_INK, LOOK_INK_SHADE);
 }
 
