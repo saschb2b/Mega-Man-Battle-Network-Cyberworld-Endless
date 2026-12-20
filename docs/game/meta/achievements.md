@@ -49,8 +49,10 @@ The owner wanted both features to last through long sessions and asked
 for a playable collection at the top level, with room for players who
 stay offline. The community examples paired a table of challenges from
 Emerald Rogue with a request for achievements independent of Google.
-A stamp is a keepsake. It changes no drop, damage, starting choice or
-price. The [core loop](../core-loop.md) still gives a player a reason
+A stamp records an accomplishment once per profile. It grants no
+reward. Only the client pays for a request, in the run where Lan
+turns it in. Even abandoning the last run keeps the stamp and its
+read status. The [core loop](../core-loop.md) still gives a player a reason
 to turn down a request if the route or the folder wants something else.
 
 ## Finding and filling a space

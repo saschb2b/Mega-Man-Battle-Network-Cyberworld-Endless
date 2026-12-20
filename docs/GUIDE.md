@@ -1328,8 +1328,10 @@ one for MegaMan to remember on **L** in the Net. Press **A** again to
 unpin it. The book opens on new stamps first. Press **A** on a filled
 space to hear what MegaMan remembers about it.
 
-All three personal runs share the book offline. The 52 stamps are
-keepsakes. A loss leaves them safe. Try a five-second clean win, a
+All three personal runs share the book offline. Each of the 52 stamps
+records a goal once. Clients pay for requests during a run. Stamps give
+no rewards. Losing or abandoning a run leaves your book intact.
+Try a five-second clean win, a
 guardian finish with a scrap of HP or a new starting folder. Look for
 **WON** when choosing a folder you've already taken through the short
 Net. Weekly dives have their own rules and typed seeds keep no personal

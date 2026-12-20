@@ -70,7 +70,7 @@ MANY = {
             FREE, ('expect', 'request~taken'), ('expect', 'request~held 1'), ('expect', 'zenny=1000'),
         ]),
     'stamp-after-pay': dict(
-        GUARDS="A paid job leaves a stamp in the personal book after a restart. Only visiting its space reads it.",
+        GUARDS="The client pays once. Reading the stamp and abandoning the only run leave the profile's stamp intact.",
         START=home(7, 10, 'job=3,jobstate=2'),
         STEPS=ARRIVED + COURIER + [
             PAGED, FREE, ('expect', 'zenny=1000'),
@@ -78,10 +78,17 @@ MANY = {
             ('repeat', 'press START; wait 40', 'title=menu'),
             ('repeat', 'press DOWN; wait 6', 'cursor=stamps', 5),
             ('do', 'press A; wait 20'), ('expect', 'screen=stamps'),
-            ('expect', 'award=First paycheck'), ('expect', 'awards~new 1'),
+            ('expect', 'award=First request'), ('expect', 'awards~new 1'),
             ('do', 'press A; wait 10'), ('expect', 'memory=yes'), ('expect', 'awards~new 0'),
             ('do', 'press A; wait 10'), ('expect', 'memory=no'),
             ('do', 'press B; wait 6; press A; wait 15'), ('expect', 'awards~new 0'),
+            ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+            ('expect', 'slots=1'), ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'title=runs'),
+            ('do', 'press START; wait 6; press DOWN; wait 6; press A; wait 6; press LEFT; wait 6; press A; wait 6'),
+            ('expect', 'slots=0'), ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+            ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=stamps'),
+            ('repeat', 'press R; wait 6', 'category=Requests', 7),
+            ('expect', 'award=First request'), ('expect', 'progress=1/1'), ('expect', 'awards~new 0'),
         ]),
 
     'courier-take': dict(

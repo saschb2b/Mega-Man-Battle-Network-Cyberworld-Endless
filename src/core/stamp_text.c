@@ -30,7 +30,7 @@ const char *stamp_memory(int id) {
 		[AC_POT] = "Good call,Lan!|We kept the pot!",
 		[AC_LAB] = "How did our folder|feel in there?",
 		[AC_CUP] = "Hear that,Lan?|They're cheering!",
-		[AC_PAID] = "Our first payday!|What's on the board?",
+		[AC_PAID] = "Our first job,Lan!|Who needs us next?",
 		[AC_TRADE] = "Hope that chip wins|his NetBattle!",
 		[AC_VOW] = "We kept our word!|No patch-ups!",
 		[AC_TOWN] = "Word gets around fast|in Central Town!",
