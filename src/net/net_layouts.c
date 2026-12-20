@@ -492,16 +492,51 @@ static void ladder_heart(int sig, int biome, int along, int across, int o0, int 
 
 /* The first plank's start and the last one's end. A hub has its
  * own straight approach. A grass block joins the rest in connect_all. */
-static void ladder_end(int along, int across, int t, int o, int d, const PlateProfile *plates) {
+static int ladder_end(int along, int across, int t, int o, int d, const PlateProfile *plates) {
 	int x = WIN_C + dir_dx[along] * t + dir_dx[across] * o;
 	int y = WIN_C + dir_dy[along] * t + dir_dy[across] * o;
 	if (choose_plate(plates)) {
-		if (floor_at(x, y)) pad_spur(x, y, d, spur_length(plates, 1, 3));
-		return;
+		if (!floor_at(x, y)) return -1;
+		return pad_spur(x, y, d, layer.boss_layer ? spur_length(plates, 1, 3) : 1);
 	}
 	int w = rng_range(4, 6), h = rng_range(4, 5);
 	bool horizontal = along == DIR_E;
 	platform(x + 4 * dir_dx[d], y + 4 * dir_dy[d], horizontal ? w : h, horizontal ? h : w, SHAPE_RECT, ROOM_PLATFORM);
+	return -1;
+}
+
+static bool extend_pad(int room, int d) {
+	if (room < 0) return false;
+	const Room *r = &layer.rooms[room];
+	return pad_spur(r->ax + dir_dx[d], r->ay + dir_dy[d], d, 1) >= 0;
+}
+
+/* Spend ordinary spurs first on the crossing, then on a branch at
+ * each inner hub. The tips win ties for the farthest walk (#1171).
+ * Arena approaches still need the space beyond the last hub. */
+static int ladder_spurs(int first, int last, int along, int across) {
+	if (layer.boss_layer) return 0;
+	int made = extend_pad(first, across + 2);
+	made += extend_pad(last, across);
+	for (int k = 0; k < 2; ++k) {
+		int end = k ? last : first, side = along + 2 * rng_range(0, 1);
+		if (extend_pad(end, side) || extend_pad(end, (side + 2) % 4)) ++made;
+	}
+	return made;
+}
+
+static int crossing_line(const int *start, int rails, int len, bool compact) {
+	int lo_all = start[0], hi_all = start[0];
+	for (int r = 1; r < rails; ++r) {
+		if (start[r] > lo_all) lo_all = start[r];
+		if (start[r] < hi_all) hi_all = start[r];
+	}
+	hi_all += len - 1;
+	/* Four planks span -4 to +5. Both pairs of hubs fit on 0 or 1. */
+	int line = compact ? rng_range(0, 1) : rng_range(-2, 2);
+	if (line < lo_all + 1) line = lo_all + 1;
+	if (line > hi_all - 2) line = hi_all - 2;
+	return line;
 }
 
 /* Parallel planks joined by rungs, grass blocks at their ends, and the
@@ -510,10 +545,16 @@ static void ladder(int biome, int size, int sig, const PlateProfile *plates) {
 	bool along_x = rng_range(0, 1);
 	int along = along_x ? DIR_E : DIR_S, across = along_x ? DIR_S : DIR_E;
 	int rails = 4 + (size > 0), len = 14 + 2 * size + rng_range(0, 3);
+	bool direct = plates && !layer.boss_layer;
 	int start[5] = { 0 }, base = -(rails - 1) * 3 / 2;
 	for (int r = 0; r < rails; ++r) {
 		start[r] = -len / 2 + rng_range(-2, 2);
 		int o = base + 3 * r;
+		/* bridge_line drops the entire plank for one end outside. */
+		if (direct) {
+			if (start[r] < o - WIN_U) start[r] = o - WIN_U;
+			if (start[r] + len - 1 > o + WIN_U) start[r] = o + WIN_U - len + 1;
+		}
 		int x = WIN_C + dir_dx[along] * (start[r] - 1) + dir_dx[across] * o;
 		int y = WIN_C + dir_dy[along] * (start[r] - 1) + dir_dy[across] * o;
 		bridge_line(x, y, along, len);
@@ -528,15 +569,7 @@ static void ladder(int biome, int size, int sig, const PlateProfile *plates) {
 	 * every plank, a lane to line up on a one-panel walkway each, some
 	 * twenty calls of stops for a playtester, sessions 60 and 61), then one
 	 * or two more a pair at random, to wander by */
-	int lo_all = start[0], hi_all = start[0];
-	for (int r = 1; r < rails; ++r) {
-		if (start[r] > lo_all) lo_all = start[r];
-		if (start[r] < hi_all) hi_all = start[r];
-	}
-	hi_all += len - 1;
-	int line = rng_range(-2, 2);
-	if (line < lo_all + 1) line = lo_all + 1;
-	if (line > hi_all - 2) line = hi_all - 2;
+	int line = crossing_line(start, rails, len, direct && !size);
 	for (int r = 0; r + 1 < rails; ++r)
 		for (int k = 0; k < 2 + rng_range(0, 1); ++k) {
 			int lo = start[r] > start[r + 1] ? start[r] : start[r + 1];
@@ -546,17 +579,36 @@ static void ladder(int biome, int size, int sig, const PlateProfile *plates) {
 				put(WIN_C + dir_dx[along] * t + dir_dx[across] * (o + s), WIN_C + dir_dy[along] * t + dir_dy[across] * (o + s));
 		}
 	if (sig) ladder_heart(sig, biome, along, across, base - 1, base + 3 * (rails - 1) + 1, line);
-	/* Keep the hubs at either end of the straight crossing. */
+	int want = 4 + size;
 	if (plates) {
-		ladder_end(along, across, line, base, (across + 2) % 4, plates);
-		ladder_end(along, across, line, base + 3 * (rails - 1), across, plates);
+		int first = ladder_end(along, across, line, base, across + 2, plates);
+		int last = ladder_end(along, across, line, base + 3 * (rails - 1), across, plates);
+		want -= ladder_spurs(first, last, along, across);
 	} else {
-		ladder_end(along, across, start[0], base, (along + 2) % 4, NULL);
+		ladder_end(along, across, start[0], base, along + 2, NULL);
 		ladder_end(along, across, start[rails - 1] + len - 1, base + 3 * (rails - 1), along, NULL);
 	}
-	spurs(4 + size, plates ? 1 : 2, 3, plates);
+	spurs(want, plates ? 1 : 2, 3, plates);
 	if (plates) hub_docks(plates);
 	else stubs(2, false);
+}
+
+/* Start with the two pads joined through every circuit, so a tie at
+ * either end of the walk favours the crossing. Put the small layout's
+ * extra spur at the end nearest the planned arrival side. */
+static bool ring_pads(int radius, unsigned through, bool extra) {
+	static const int order[] = { 0, 2, 1, 3 };
+	int axis = (through & 5) == 5 ? DIR_E : (through & 10) == 10 ? DIR_S : -1;
+	bool direct = extra && !layer.boss_layer && axis >= 0;
+	int pads[4];
+	for (int k = 0; k < 4; ++k) {
+		int d = direct ? (order[k] + axis) % 4 : k;
+		pads[d] = pad_spur(WIN_C + radius * dir_dx[d], WIN_C + radius * dir_dy[d], d, 1);
+	}
+	if (!direct) return false;
+	bool low = layer.arrive_side == SIDE_TOP || layer.arrive_side == (axis == DIR_S ? SIDE_RIGHT : SIDE_LEFT);
+	int d = low ? axis + 2 : axis;
+	return extend_pad(pads[d], d);
 }
 
 /* SciLab's concentric circuits. Resample the breaks between spokes
@@ -564,7 +616,7 @@ static void ladder(int biome, int size, int sig, const PlateProfile *plates) {
 static void ring_hub(const PlateProfile *plates, int size) {
 	int rings = !size && plates->rings > 2 ? 2 : plates->rings;
 	int radius = 1 + 2 * rings, turn = rng_range(0, 3);
-	unsigned spokes = plates->spokes;
+	unsigned spokes = plates->spokes, through = 15;
 	platform(WIN_C, WIN_C, 3, 3, SHAPE_RECT, ROOM_PLATFORM);
 	for (int r = 3; r <= radius; r += 2) {
 		int gap = rng_range(0, 3), offset = rng_range(1, r - 1);
@@ -572,15 +624,15 @@ static void ring_hub(const PlateProfile *plates, int size) {
 			int a = (d + 1) % 4;
 			if (spokes & (1u << ((d + turn) % 4)))
 				put(WIN_C + (r - 1) * dir_dx[d], WIN_C + (r - 1) * dir_dy[d]);
+			else through &= ~(1u << d);
 			for (int t = -r; t < r; ++t)
 				if (d != gap || t != offset)
 					put(WIN_C + r * dir_dx[d] + t * dir_dx[a], WIN_C + r * dir_dy[d] + t * dir_dy[a]);
 		}
 		spokes >>= 4;
 	}
-	for (int d = 0; d < 4; ++d)
-		pad_spur(WIN_C + radius * dir_dx[d], WIN_C + radius * dir_dy[d], d, 1);
-	if (rings < plates->rings) spurs(1, 1, 3, plates);
+	bool extra = rings < plates->rings;
+	if (!ring_pads(radius, through, extra) && extra) spurs(1, 1, 3, plates);
 }
 
 /* A centre (the signature, where the layer has one) with mirrored spokes to

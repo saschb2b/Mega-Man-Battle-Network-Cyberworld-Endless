@@ -202,7 +202,79 @@ static void shape_of(const AreaSrc *a, const int *cells, int n, RampShape *s) {
 	}
 }
 
-static const char *unfit(const AreaSrc *a, const RampShape *s, int n, int ex, int ey, int z0, int have_rise) {
+/* Oran Area 1. Its lower flight has five cells of tread between rails
+ * six cells apart. Centre those 48 units in the two-panel way. This
+ * shifts the origin eight across (four down on screen), taking BOTH
+ * rails, and puts the tiles on Area 2's grid. Never move a tile alone.
+ * The next flight starts on the upper landing, at a different height. */
+static bool oran_flight(const AreaSrc *a) {
+	return a->rom == 1 + XROM_BN5_DS_US && a->group == 0x90 && a->number == 2;
+}
+
+/* Five clear lanes on the ground, sixteen increasing steps, then
+ * a full panel of level floor at the top. Check each lane separately
+ * so a doubled cell cannot stand in for a missing one. */
+static bool flight_floor(const AreaSrc *a, const Box *b) {
+	unsigned lanes[20] = { 0 };
+	for (int i = 0; i < a->nsec[1]; ++i) {
+		const CoordCell *c = &a->sec[1][i];
+		int x = c->x + 4 - b->x0, y = c->y + 4 - b->y0;
+		if (x < -PANEL || x >= b->w + PANEL || y < 16 || y > 48) continue;
+		if (x < 0 || c->z || x % 8 || y % 8) return false;
+		if (x < b->w) {
+			if (c->type != 0x13 || c->value != 1 || c->height != x / 2 + 4) return false;
+		} else if (c->type != 0x11 || c->height != 64) return false;
+		lanes[x / 8] |= 1u << ((y - 16) / 8);
+	}
+	for (int i = 0; i < 20; ++i) if (lanes[i] != 31) return false;
+	return true;
+}
+
+static bool complete_flight(const AreaSrc *a, const Box *b) {
+	if (b->z0 || b->w != 128 || b->h != 64 || a->layers != 2 || !a->tile[0] || !a->tile[1]) return false;
+	unsigned left = 0, right = 0;
+	for (int i = 0; i < a->nsec[0]; ++i) {
+		const CoordCell *c = &a->sec[0][i];
+		int x = c->x + 4 - b->x0, y = c->y + 4 - b->y0;
+		if (x < -PANEL || x >= b->w + PANEL || y <= 0 || y >= b->h) continue;
+		if (y != 8 && y != 56) return false;
+		if (x < 0 || x >= b->w) continue;
+		if (c->z || x % 8 || c->height < x / 2 + 4) return false;
+		if (y == 8 && c->type == 4) left |= 1u << (x / 8);
+		if (y == 56 && c->type == 3) right |= 1u << (x / 8);
+	}
+	return left == 0xFFFF && right == 0xFFFF && flight_floor(a, b);
+}
+
+/* The tread changes plane halfway up. Its two sides follow x+y,
+ * its ends x-2y, measured from the centred corner. Include the small
+ * lip at the foot and stop where the upper hub's face starts. */
+static bool cut_flight(const AreaSrc *a, const Box *b, StairTemplate *t) {
+	int x0 = b->x0 + b->y0 + a->tw * 4;
+	int y0 = (b->y0 - b->x0) / 2 + a->th * 4;
+	t->tiles = calloc(24 * 24, sizeof *t->tiles);
+	if (!t->tiles) return false;
+	for (int ty = y0 / 8 - 19; ty <= y0 / 8 + 4; ++ty)
+		for (int tx = x0 / 8; tx < x0 / 8 + 24; ++tx) {
+			int x = tx * 8 + 4 - x0, y = ty * 8 + 4 - y0;
+			int across = x + y, along = x - 2 * y;
+			if (across < 12 || across > 92 || along > 380) continue;
+			/* The approach crosses under a different walkway on
+			 * the front plane. Take just its back tiles. */
+			if (along < (across >= 84 ? -12 : across >= 36 ? -28 : 0)) continue;
+			if (across == 12 && along == 12) continue;   /* open corner outside the foot */
+			if (tx < 0 || tx >= a->tw || ty < 0 || ty >= a->th) return false;
+			int at = ty * a->tw + tx;
+			uint16_t e = along < 0 ? 0 : a->tile[1][at];
+			if (!(e & 0x3FF)) e = a->tile[0][at];
+			if (!(e & 0x3FF)) return false;
+			t->tiles[t->ntiles++] = (StairTile){ .px = tx * 8 - x0, .py = ty * 8 - y0, .e1 = e };
+		}
+	t->front = true;
+	return t->ntiles > 0;
+}
+
+static const char *unfit(const AreaSrc *a, const RampShape *s, int n, int ex, int ey, Box *box, int have_rise) {
 	if (s->across < 1 || s->across > 2) return "not one or two panels wide";
 	if (s->along < 2 || s->along > 4) return "not two to four panels long";
 	if (s->rise % PANEL || s->rise > 2 * PANEL) return "its rise not one panel's height or two";
@@ -210,14 +282,17 @@ static const char *unfit(const AreaSrc *a, const RampShape *s, int n, int ex, in
 	if (s->top_cells < 2) return "no top row";
 	if (have_rise && s->rise != have_rise) return "another rise than the area's other stairs";
 	/* nothing else's ramp in its box */
-	int x0 = a->ex + PANEL * s->A0, y0 = a->ey + PANEL * s->B0, inbox = 0;
-	Box box = { x0, y0, PANEL * s->na, PANEL * s->nb, z0 };
+	if (oran_flight(a)) {
+		box->y0 -= 8;
+		if (!complete_flight(a, box)) return "no complete ground flight with both landings";
+	}
+	int x0 = box->x0, y0 = box->y0, inbox = 0;
 	for (int i = 0; i < a->nsec[1]; ++i)
-		if (is_ramp(&a->sec[1][i]) && inside(&a->sec[1][i], &box)) ++inbox;
+		if (is_ramp(&a->sec[1][i]) && inside(&a->sec[1][i], box)) ++inbox;
 	if (inbox != n) return "another ramp in its box";
 	/* its tiles where a generated map's grid has them (an even number of
 	 * tiles a side, its panel edges the area's own map's) */
-	if (mod8(x0 + y0 + a->tw * 4) != mod8(ex + ey) || mod8((y0 - x0) / 2 - z0 + a->th * 4) != mod8((ey - ex) / 2)) return "its tiles off the layer's grid";
+	if (mod8(x0 + y0 + a->tw * 4) != mod8(ex + ey) || mod8((y0 - x0) / 2 - box->z0 + a->th * 4) != mod8((ey - ex) / 2)) return "its tiles off the layer's grid";
 	return NULL;
 }
 
@@ -233,15 +308,21 @@ void stairs_learn(const AreaSrc *a, int ex, int ey, StairKit out, bool report) {
 		int n = component(a, i, cells, seen);
 		RampShape sh;
 		shape_of(a, cells, n, &sh);
-		const char *why = unfit(a, &sh, n, ex, ey, s->z, stairs_rise((const StairTemplate (*)[STAIR_WIDTHS])out));
+		Box box = { a->ex + PANEL * sh.A0, a->ey + PANEL * sh.B0, PANEL * sh.na, PANEL * sh.nb, s->z };
+		const char *why = unfit(a, &sh, n, ex, ey, &box, stairs_rise((const StairTemplate (*)[STAIR_WIDTHS])out));
 		int width = sh.across == 1 ? STAIR_NARROW : STAIR_WIDE;
 		if (!why && out[dir][width].ok) why = "one of its way and width learned already";
+		StairTemplate *t = &out[dir][width];
+		if (!why && oran_flight(a) && !cut_flight(a, &box, t)) {
+			free(t->tiles);
+			t->tiles = NULL;
+			t->ntiles = 0;
+			why = "incomplete flight tiles";
+		}
 		if (report)
 			fprintf(stderr, "stair map %02X:%d type %02X foot z %d rise %d panels %d along %d across, %d cells: %s\n", a->group, a->number,
 				s->type, s->z, sh.rise, sh.along, sh.across, n, why ? why : "learned");
 		if (why) continue;
-		StairTemplate *t = &out[dir][width];
-		Box box = { a->ex + PANEL * sh.A0, a->ey + PANEL * sh.B0, PANEL * sh.na, PANEL * sh.nb, s->z };
 		t->rise = sh.rise;
 		t->len = sh.along;
 		t->wide = sh.across;
@@ -250,7 +331,7 @@ void stairs_learn(const AreaSrc *a, int ex, int ey, StairKit out, bool report) {
 		t->ramp = cut(a->sec[1], a->nsec[1], &box, &t->nramp);
 		t->walls = cut(a->sec[0], a->nsec[0], &box, &t->nwalls);
 		t->prio = cut(a->sec[2], a->nsec[2], &box, &t->nprio);
-		cut_tiles(a, cells, n, &box, t);
+		if (!oran_flight(a)) cut_tiles(a, cells, n, &box, t);
 		t->ok = t->ramp && t->walls && t->prio && t->tiles;
 	}
 	free(seen);

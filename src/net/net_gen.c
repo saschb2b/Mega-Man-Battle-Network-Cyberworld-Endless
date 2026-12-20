@@ -529,6 +529,7 @@ static void finish_rooms(uint32_t seed, const LayerKit *kit) {
 		fill_pits();   /* (a pit left between walkways: session 76's playtester stuck beside one) */
 	}
 	/* (a dark layer flat: the board's units stand on one floor) */
+	if (kit && kit->hub_rooms && kit->rise && !ng_fits(kit->rise)) kit = NULL;
 	layer_raise_rooms(seed, layer.dark ? NULL : kit);
 }
 
@@ -948,7 +949,10 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	 * seed even if a crowded layout has to give way to another. */
 	uint32_t original = seed;
 	seed += again * 0x9E3779B9u;
-	int rise = kit ? kit->rise : 0;
+	/* Oran can use a flight only on an occasional long approach.
+	 * Fit the hubs and arena as usual, then check for headroom in
+	 * finish_rooms. A flat layer needs no extra screen space. */
+	int rise = kit && !kit->hub_rooms ? kit->rise : 0;
 	memset(&layer, 0, sizeof layer);
 	memset(ng_reserved, 0, sizeof ng_reserved);
 	memset(ng_hushed, 0, sizeof ng_hushed);
@@ -982,7 +986,7 @@ static void layer_generate_seed(uint32_t seed, int depth, int biome, int kind, c
 	finish_rooms(seed, kit);
 	place_ends(kind, biome, &arena);
 	/* (a dark layer's floor is its board: the director places the rest) */
-	if (!layer.dark) fill_layer(kind == LAYER_GLITCH ? original : seed, depth, biome, kind, size, rise, kit);
+	if (!layer.dark) fill_layer(kind == LAYER_GLITCH ? original : seed, depth, biome, kind, size, rise ? rise : layer.rise, kit);
 }
 
 /* (a guardian's layer no try of build_layout gave an arena to, rare, is made
