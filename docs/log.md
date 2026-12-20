@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-20
+* **Update**: world/home/jobs.md (a full cycle of 21 requests and the named chip prizes), game/meta/achievements.md (59 Emblems, three grades, Trials and the console comparison), game/meta/index.md (Navi Log title and summary).
 * **Update**: game/meta/achievements.md (the Navi Log, recognition across personal runs, the new Emblem shortcut and game comparisons), world/home/jobs.md (fifteen requests, their rotation and the clear animation), world/home/lans-hp.md (take a job from the courier), game/pet-menu.md (Stamps at the fold), engine/saves.md (the appended personal record), code/core.md (Emblems, records, input symbols and PET density), code/gfx-and-audio.md (higher resolution lettering), code/third-party.md (Kenney artwork), code/director.md (courier screen, completed post and new Emblem notice), engine/ui.md (clear title stripes, contextual shortcuts and display density), engine/settings-screens.md (Defaults), online/square/pet.md (NetPass shortcut), game/fidelity.md (PET components), GUIDE.md (how to take a request and pin a goal).
 * **Update**: world/level-design/link-navi-obstacles.md, world/level-design/set-pieces.md (all ten Crosses can open pockets, including spares and Crosses won on the layer).
 * **Update**: research/sources.md, rom/net-maps.md (both games' Link Navi checks and helper sounds in Gregar's map archives).
