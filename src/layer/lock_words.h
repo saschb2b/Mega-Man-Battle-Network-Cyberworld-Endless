@@ -2,8 +2,10 @@
 #ifndef CW_LOCK_WORDS_H
 #define CW_LOCK_WORDS_H
 
-const char *obstacle_stuck_words(const char *what, const char *a, const char *b);
-const char *obstacle_cross_words(const char *what, const char *cross, const char *deed);
-const char *obstacle_answer_words(void);
+#include "text.h"
+
+/* A at the obstacle. Each matching Cross can open it, otherwise MegaMan
+ * names the four Link Navis who could help. */
+int ta_obstacle(TextArchive *t, int present, const char *what, int kind);
 
 #endif

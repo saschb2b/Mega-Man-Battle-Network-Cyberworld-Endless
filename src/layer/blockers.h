@@ -1,5 +1,5 @@
 /* The Link Navi obstacles on a layer (issue #42): BN6's own map objects
- * (handler 3), which the run's Crosses clear as Gregar's Link Navis do. */
+ * (handler 3), which the run's Crosses clear as BN6's Link Navis do. */
 #ifndef CW_BLOCKERS_H
 #define CW_BLOCKERS_H
 

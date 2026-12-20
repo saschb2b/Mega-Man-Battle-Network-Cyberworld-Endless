@@ -9,13 +9,12 @@
  * trigger cells before it runs a script of the map's own text archive.
  * BN6's text opens one only for the right Link Navi in the PET; a run has
  * MegaMan alone, so the talk is the engine's, and the run's Crosses clear
- * the obstacles Gregar's Link Navis clear. */
+ * the obstacles BN6's Link Navis clear. */
 #include "blockers.h"
 
 #include <stdio.h>
 #include <string.h>
 
-#include "bn6.h"
 #include "bn6_map.h"
 #include "bytes.h"
 #include "debug.h"
@@ -30,7 +29,7 @@
 #include "run.h"
 #include "layer_objs.h"
 #include "lock_words.h"
-#include "script_kit.h"
+#include "scripts.h"
 #include "shop.h"
 #include "xnavi.h"
 
@@ -208,43 +207,14 @@ int blockers_objects(uint8_t *recs, int n, int max) {
 	return n;
 }
 
-/* Each kind: what MegaMan calls it, and per Link Navi who clears it (Gregar's
- * pairs) his name, his mugshot, his sound and what he does */
+/* What MegaMan calls each kind. */
 static const char *const block_names[BLOCK_KINDS] = { "A geyser of cyberwater", "A cybertree", "A pillar of flames", "A cyclone", "A cloud" };
 /* ... or, in another game's look, what it is there */
 static const char *block_name(const NetBlock *b) { int v = variant_of(b); return v == V_XWALL || v == V_XWALL + 1 ? "A wall of dark flames" : block_names[b->kind]; }
-static const struct { int navi, mugshot, sound; const char *name, *deed; } helpers[] = {
-	{ 1, 0x47, 0xF7, "HeatMan", "burn" },
-	{ 2, 0x49, 0xC6, "ElecMan", "short out" },
-	{ 3, 0x4B, 0xFA, "SlashMan", "cut" },
-	{ 4, 0x50, 0xC7, "EraseMan", "erase" },
-	{ 5, 0x4F, 0xE4, "ChargeMan", "ram" },
-};
-
 const char *blockers_pcode(void) {
 	static char code[8];
 	snprintf(code, sizeof code, "%04u", (unsigned)(run.layer_seed >> 7) % 9000u + 1000u);
 	return code;
-}
-
-static int helper_talk(TextArchive *t, int k, int h) {
-	const NetBlock *b = &layer.block[k];
-	int i = ta_script(t);
-	bool first = true;
-	/* (HeatMan takes a fire in, where he burns a tree: "burn it" before a
-	 * pillar of flames read as a fire set on fire, session 64) */
-	const char *deed = helpers[h].navi == 1 && b->kind == BLOCK_FLAMES ? "swallow" : helpers[h].deed;
-	ta_pages(t, obstacle_cross_words(block_name(b), helpers[h].name, deed), FACE_MEGAMAN, &first);
-	ta_page(t, helpers[h].mugshot, obstacle_answer_words(), false);
-	/* (his sound, a moment, and the present flag cleared: the obstacle
-	 * plays its opening while the box is still open) */
-	int sound = h == 2 && b->kind == BLOCK_CYCLONE ? 0x164 : helpers[h].sound;
-	uint8_t act[] = { 0xFD, 0x00, (uint8_t)sound, (uint8_t)(sound >> 8), 0xEE, 0x00, 30, 0,
-		0xEA, 0x01, (uint8_t)(BLOCK_PRESENT_FLAG + k), (uint8_t)((BLOCK_PRESENT_FLAG + k) >> 8) };
-	ta_bytes(t, act, sizeof act);
-	ta_wait(t);
-	ta_end(t);
-	return i;
 }
 
 static int talk(TextArchive *t, int k) {
@@ -256,24 +226,7 @@ static int talk(TextArchive *t, int k) {
 	/* (the Undernet's doors, issue #47) */
 	if (b->kind == BLOCK_SKULL) return ta_cube_skull(t, BLOCK_PRESENT_FLAG + k, ITEM_WWW_ID);
 	if (b->kind == BLOCK_NUMBER) return ta_cube_number(t, BLOCK_PRESENT_FLAG + k, LAYER_NUMBER_SEALED_FLAG, layer.braziers, run.layer_seed >> 11);
-	/* The layer planner estimates which locks will open. At A, check the
-	 * same ownership flags as Forms, including Crosses won on this layer. */
-	unsigned can = block_openers(b->kind);
-	enum { BLOCK_HELPERS = sizeof helpers / sizeof *helpers };
-	int answer[BLOCK_HELPERS];
-	for (int h = 0; h < BLOCK_HELPERS; ++h)
-		answer[h] = can >> helpers[h].navi & 1 ? helper_talk(t, k, h) : -1;
-	int i = ta_script(t);
-	const char *who[2] = { NULL, NULL };
-	for (int h = 0, n = 0; h < BLOCK_HELPERS && n < 2; ++h) {
-		if (answer[h] < 0) continue;
-		ta_if_flag(t, BN6_FLAG_HEAT_CROSS + helpers[h].navi - 1, answer[h]);
-		who[n++] = helpers[h].name;
-	}
-	bool first = true;
-	ta_pages(t, obstacle_stuck_words(block_name(b), who[0], who[1]), FACE_MEGAMAN, &first);
-	ta_end(t);
-	return i;
+	return ta_obstacle(t, BLOCK_PRESENT_FLAG + k, block_name(b), b->kind);
 }
 
 static bool checks_write(int group, int number, TextArchive *t) {

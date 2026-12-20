@@ -78,6 +78,19 @@ article; nothing was done, and its facts below come from search excerpts.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
 
+## Which Link Navis clear each obstacle
+
+**Verified in Gregar USA and bn6f** (20 December 2026). In bn6f's
+`data/textscript/compressed/`, read the four branches of
+`ts_check_navi_all` in `CompText875F038` script 7 (geyser),
+`CompText87601FC` script 3 (cyclone), `CompText87605E0` script 2
+(flames) and `CompText8760910` scripts 4 and 5 (cloud and tree).
+The replies give the actions and `ts_sound_play00` tracks. Gregar's
+[map archives](../rom/net-maps.md) keep both games' branches with the
+same tracks. SpoutMan calms a geyser without a separate sound.
+The original checks use the Navi in the PET. Endless lets MegaMan
+call the same helpers through [their Crosses](../world/level-design/link-navi-obstacles.md).
+
 ## Which way a guardian looks
 
 **Verified in play and in bn6f** (15 December 2026). The owner asked
