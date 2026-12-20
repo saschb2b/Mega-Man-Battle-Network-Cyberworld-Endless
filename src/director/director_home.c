@@ -93,6 +93,19 @@ int director_route_portal(void) {
 	return -1;
 }
 
+int home_next_clock(void) { return run.clock < 250 ? run.clock + 1 : run.clock; }
+
+uint32_t home_back_seed(int depth, int clock) {
+	return run_layer_seed(depth, LAYER_BACK) ^ (uint32_t)clock * 0x9E3779B9u;
+}
+
+unsigned home_back_holds(int k) {
+	int biome = home_older(k);
+	if (biome < 0) return 0;
+	int depth = older[k - HOME_WAYS];
+	return layer_holds(home_back_seed(depth, home_next_clock()), depth, biome, LAYER_BACK);
+}
+
 bool home_go_back(int k) {
 	if (home_older(k) < 0) return false;
 	int j = k - HOME_WAYS;
@@ -101,7 +114,7 @@ bool home_go_back(int k) {
 	run.home_depth = (uint16_t)run.depth;
 	run.depth = older[j];
 	run.side_kind = LAYER_BACK;
-	if (run.clock < 250) ++run.clock;
+	run.clock = (uint8_t)home_next_clock();
 	if (emu_debug_on()) fprintf(stderr, "home: back to depth %d area %d, the Net's clock at %d\n", run.depth, biome_for_depth(run.depth), run.clock);
 	if (!new_layer(false)) {
 		/* (none made: the portal goes on leading home) */

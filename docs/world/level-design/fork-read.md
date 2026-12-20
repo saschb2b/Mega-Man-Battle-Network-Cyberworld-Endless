@@ -93,7 +93,7 @@ layer's services.
 
 This changed what every seed makes: `LAYER_MAKE` 109 and its hash
 (`src/net/layer_make.h`). `tests/test_core.c`'s `test_fork_read` builds
-300 layers (normal and Undernet, every act) and holds the read to the
+300 layers (normal, Undernet and Glitch, every act) and holds the read to the
 objects built: the Server, vendor, traders, dealer and dark warp, none
 read and not built, none built and not read. In the game (seed 30 at layer
 4; seed 7's Lan's HP before act 3) the Undernet behind the warp held the
@@ -118,18 +118,30 @@ cursor, in its NAVIGATOR box. What changed here:
 - **Where he reads.** No longer within three panels of the exit pad
   (`fork_pad_read` is gone), nor at a dark warp or a link, which stand no
   more: on the screen, at the exit pad of an act's first layer from the
-  second act and at Lan's HP's pink pad. Where the pink pad is the one
+  second act and at the Net link in Lan's HP. Where the link is the one
   way, A facing it still has him read it.
 - **The forks.** A layer's fork is no roll of its own (12% of layers)
   but every act's, at its first layer's exit: the act's second layer as
   it is, or a risked layer in its place. The act's fork in Lan's HP no
-  longer holds a dark layer behind one way, so "Part of it's gone dark"
-  is said no more there; of a dark layer's row he says "Lan... It's gone
-  dark!" and "Dark panels,like Nebula's!".
+  longer hides a dark layer behind an area. On the dark row MegaMan
+  feels the link go dark and wonders if Nebula is involved.
 - **No opener.** "Where this pad leads..." and "Out there..." are cut,
   the owner's direction at the first build
   ([the voice rules](../../voice/rules.md), Directions from the owner):
-  he says the call alone, "A strong virus signal!", and with nothing of
-  note "It's quiet,Lan.". The row names where the way leads.
+  the sensation comes first. The row names where the way leads.
 - **The same roll.** The rows' own words come from `layer_holds` as the
   read does (`fork_panel_text.c`).
+
+## What reaches MegaMan
+
+On [ROUTE](../../game/ways-on.md) the PET lists stops and costs. The
+bracket shows whether the roads meet. MegaMan hears someone call out
+or feels a signal drop. He can recognize a guardian he has fought or
+remember finding a link behind a barrier. At home the area's feel and
+the guardian leave room for one more call. At an exit he can pick out
+two. Each fits one NAVIGATOR page.
+
+The Undernet and Glitch layer can roll a heal. Their rows say "No shop"
+when they do, "No shop/heal" otherwise. The dark board and Crosstalk
+have neither. Revisit rows use the trip's seed with the next clock
+value, including when a later cycle no longer guarantees a heal.

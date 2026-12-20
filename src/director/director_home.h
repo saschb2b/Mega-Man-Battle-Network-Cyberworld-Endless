@@ -83,6 +83,11 @@ bool home_hp_check(void);
 /* The area older portal `k` goes back to (docs/world/home/going-back.md), -1
  * where `k` is none, or taken this visit. */
 int home_older(int k);
+/* The clock and services the ROUTE panel quotes for the trip. The
+ * preview and the trip itself use the same seed. */
+int home_next_clock(void);
+uint32_t home_back_seed(int depth, int clock);
+unsigned home_back_holds(int k);
 /* Way back `k` taken: a notch on the Net's clock, the trip's layer
  * built (the older act's band, LAYER_BACK) and its portal pointed at it;
  * the run comes home to its own depth (run.home_depth). False where none

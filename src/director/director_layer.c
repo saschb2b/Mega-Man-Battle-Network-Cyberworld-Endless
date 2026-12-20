@@ -430,9 +430,8 @@ static bool build_layer(void) {
 	run.biome = biome;
 	D.layer_tiles = tiles;
 	/* The crossing's seed includes the wiring frozen at the fork. */
-	if (run.side_kind != LAYER_CROSSTALK) run.layer_seed = run_layer_seed(run.depth, run.side_kind);
-	/* (each trip back another layer: the clock counts them) */
-	if (run.side_kind == LAYER_BACK) run.layer_seed ^= (uint32_t)run.clock * 0x9E3779B9u;
+	if (run.side_kind == LAYER_BACK) run.layer_seed = home_back_seed(run.depth, run.clock);
+	else if (run.side_kind != LAYER_CROSSTALK) run.layer_seed = run_layer_seed(run.depth, run.side_kind);
 	LayerKit kit;
 	netmap_kit(tiles, &kit);
 	/* (a dark layer: its map's floor a liberation's board, docs/game/liberation/;

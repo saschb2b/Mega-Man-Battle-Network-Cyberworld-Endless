@@ -41,11 +41,16 @@ bool home_forks(void) {
 	return n > 1 || home_lit_back();
 }
 
+static void area_name(ForkWay *f, int biome) {
+	snprintf(f->name, sizeof f->name, "%s", guardian_area_in_text(biome, LAYER_NORMAL));
+	if (f->name[0] >= 'a' && f->name[0] <= 'z') f->name[0] = (char)(f->name[0] - 'a' + 'A');
+	f->short_name = guardian_area_short(biome);
+}
+
 static void way_on(ForkWay *f, const RunWay *w, bool dark_way) {
 	memset(f, 0, sizeof *f);
 	f->kind = w->legend ? WAY_LEGEND : w->route ? WAY_SPECIAL : WAY_LINE;
-	snprintf(f->name, sizeof f->name, "%s", guardian_area_in_text(w->biome, LAYER_NORMAL));
-	if (f->name[0] >= 'a' && f->name[0] <= 'z') f->name[0] = (char)(f->name[0] - 'a' + 'A');
+	area_name(f, w->biome);
 	f->known = w->meets && guardian_known(w->meets);
 	const char *who = f->known ? guardian(w->meets)->name : NULL;
 	f->boss_chip = (uint16_t)(f->known && !guardian_moved(w->meets) && navi_chip(w->meets, 0) > 0 ? navi_chip(w->meets, 0) : 0);
@@ -67,20 +72,18 @@ static void way_on(ForkWay *f, const RunWay *w, bool dark_way) {
 	}
 	/* (the Nest is its act's one layer) */
 	f->steps = (uint8_t)(w->biome == BIOME_NEST ? 1 : 3);
-	f->mark = -1;
 }
 
 /* a way back: the area won it goes to, and its price */
-static void way_back(ForkWay *f, int biome) {
+static void way_back(ForkWay *f, int portal) {
+	int biome = home_older(portal);
 	memset(f, 0, sizeof *f);
 	f->kind = WAY_BACK;
 	f->page = FORK_PAGE_BACK;
-	f->mark = -1;
-	snprintf(f->name, sizeof f->name, "%s", guardian_area_in_text(biome, LAYER_NORMAL));
-	if (f->name[0] >= 'a' && f->name[0] <= 'z') f->name[0] = (char)(f->name[0] - 'a' + 'A');
+	area_name(f, biome);
 	/* (as a risked layer's row: what it holds under the name, its price in gold beside it) */
-	snprintf(f->fact, sizeof f->fact, "%s", fork_text_back());
-	fork_text_back_price(f->side, sizeof f->side, run.clock);
+	snprintf(f->fact, sizeof f->fact, "%s", fork_text_back(home_back_holds(portal)));
+	fork_text_back_price(f->side, sizeof f->side, home_next_clock());
 	f->side_ink = INK_COST;
 	f->side_guardian = f->known = true;
 	snprintf(f->read, sizeof f->read, "%s", home_back_portal_words(biome, profile.back_taught, run.clock));
@@ -95,7 +98,6 @@ static void shut_row(ForkOffer *o, int kind, const char *name, const char *side,
 	row_way[o->n++] = -1;
 	memset(f, 0, sizeof *f);
 	f->kind = (uint8_t)kind;
-	f->mark = -1;
 	snprintf(f->name, sizeof f->name, "%s", name);
 	snprintf(f->side, sizeof f->side, "%s", side);
 	snprintf(f->read, sizeof f->read, "%s", read);
@@ -119,14 +121,14 @@ static void fork_open(void) {
 	for (int k = BACK_FIRST; k < LANHP_PORTALS && o.n < FORK_WAYS; ++k) {
 		if (home_older(k) < 0) continue;
 		row_way[o.n] = k;
-		way_back(&o.w[o.n++], home_older(k));
+		way_back(&o.w[o.n++], k);
 	}
 	rows = o.n;
 	/* (rows that differ: a first-layer call every way on shares says nothing of the choice, and goes) */
 	bool same = n > 1;
 	for (int k = 1; k < n && k < o.n; ++k) same &= !strcmp(o.w[k].fact, o.w[0].fact);
 	for (int k = 0; same && k < n && k < o.n; ++k) o.w[k].fact[0] = 0;
-	fork_text_back_note(o.note[FORK_PAGE_BACK], sizeof o.note[0], run.clock);
+	fork_text_back_note(o.note[FORK_PAGE_BACK], sizeof o.note[0], home_next_clock());
 	fork_panel_open(&o);
 	if (emu_debug_on()) fprintf(stderr, "home: the pink pad's panel, %d ways on%s, %d rows\n", n, sealed ? " and the sealed dark way" : "", rows);
 }
