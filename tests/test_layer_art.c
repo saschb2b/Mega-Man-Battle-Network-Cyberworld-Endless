@@ -939,6 +939,7 @@ static void test_wire(bool flip) {
 	assert(!circuit_learn(&a));
 }
 
+void test_plateau(void);
 int main(void) {
 	test_wire(false);
 	test_wire(true);
@@ -978,6 +979,7 @@ int main(void) {
 	test_stops();
 	test_bn4_net();
 	test_hub_rim();
+	test_plateau();
 	test_arena_star();
 	crossing();
 	judge_tree();

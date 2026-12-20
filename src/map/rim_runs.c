@@ -472,6 +472,19 @@ static PoolTile pool_top(TileFloor floor, int a, int b, int phase) {
 	ax += dx;
 	by += dy;
 	int u = ax + by, v = (by - ax) / 2;
+	/* The middle diamonds repeat every 32 pixels across, 16 down.
+	 * Align their rings on screen so a repeat never cuts one in two. */
+	if (ax < 40 && by > -40 && ax > -44 && by < 44) {
+		u = ((u + 16) & 31) - 16;
+		v = (((dy - dx) / 2 + 16 * (b - a) + 16) & 31) - 16;
+		/* Leave the diamonds under the back rim plain. Their centres
+		 * sit four pixels below the line between their two rows. */
+		int offset = (v & 8) - 4;
+		if (abs(u) == 4 && (v < 0 || ax - u / 2 + offset > 32 || by - u / 2 - offset < -32)) {
+			u += 32;
+			v = (v & 8) - 16;
+		}
+	}
 	/* The back edge shares a tile with the adjoining path. Leave the
 	 * pick underneath, also under the notch at each side crystal. */
 	bool over = (abs(u) == 140 && v == -8) || (ax >= 74 && floor(a + 1, b, NULL))
@@ -485,6 +498,12 @@ static uint16_t pool_tile(const Plateau *p, int u, int v) {
 	if (abs(u) >= 160 || v < -112 || v > 144) return 0;
 	bool dock = u > 0 && u / 2 + v >= 62;
 	if (dock) u = -u;
+	/* The second pool clips two pendants off the bottom of the
+	 * first. Take the same pair one panel closer to the corner. */
+	if ((u == -76 || u == -68) && v == 104) {
+		u += 32;
+		v += 16;
+	}
 	uint16_t e = p->tile[14 + v / 8][(u + 160) / 8];
 	if (!(e & 0x3FF)) return 0;
 	return dock ? e ^ 0x400 : e;
@@ -493,7 +512,7 @@ static uint16_t pool_tile(const Plateau *p, int u, int v) {
 /* Follow each column down the projected floor. The wall continues
  * below the last pool tile until it meets another floor. Above the
  * rim only the crystals extend into the gap, clear of the path above. */
-void plateau_draw(const Plateau *p, const TileGrid *g, TileFloor floor, uint16_t *map) {
+void plateau_draw(const Plateau *p, const TileGrid *g, TileFloor floor, uint16_t *map, const uint8_t *keep) {
 	if (!p) return;
 	for (int tx = 0; tx < g->tw; ++tx) {
 		PoolTile t = { 0 };
@@ -507,14 +526,11 @@ void plateau_draw(const Plateau *p, const TileGrid *g, TileFloor floor, uint16_t
 				t = pool_top(floor, a, b, phase);
 				for (int i = 1; i < gap && i <= 5; ++i) {
 					uint16_t e = pool_tile(p, t.u, t.v - 8 * i);
-					if (e) map[at - i * g->tw] = e;
+					int above = at - i * g->tw;
+					if (e && !(keep && keep[above])) map[above] = e;
 				}
 				gap = 0;
 				wall = 8;
-				if (t.over) {
-					map[front] = pool_tile(p, t.u, t.v);
-					continue;
-				}
 			} else if (f) {
 				wall = gap = 0;
 				continue;
@@ -523,9 +539,11 @@ void plateau_draw(const Plateau *p, const TileGrid *g, TileFloor floor, uint16_t
 				if (!wall) continue;
 				--wall;
 				t.v += 8;
+				t.over = false;
 			}
-			map[at] = pool_tile(p, t.u, t.v);
-			map[front] = 0;
+			if (keep && keep[at]) continue;
+			if (!t.over) map[front] = 0;
+			map[t.over ? front : at] = pool_tile(p, t.u, t.v);
 		}
 	}
 }

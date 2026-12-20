@@ -574,7 +574,6 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	static TileBook led[MAX_BOOKS];
 	int ndeck, nled = nm_lead_books(L, led, &ndeck);
 	const uint64_t *openwork = pick_floors(L, &grid, led, nled, ndeck, map);
-	plateau_draw(L->plateau, &grid, floor_cb, map);
 	if (nled) nm_paste_stars(L, &grid, led, map, floor_cb);
 	uint16_t *beside = nm_pick_beside_pads(L, &grid, led, nled, floor_cb);
 	bn4_net_draw(L->bn4_net, &grid, floor_cb, nm_cur->nstairs && !level_look ? one_floor_cb : NULL, map);
@@ -590,6 +589,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	nm_paste_bushes(L, map, tw, th);
 	nm_paste_sides(L, map, tw, th);
 	picking = true;   /* (the safety net: a hole in the floor's top filled, voids.h; a road's panels as the pick tells them) */
+	plateau_draw(L->plateau, &grid, floor_cb, map, nm_last.pasted);
 	int voids_left;
 	VoidFloor voids = { led, nled, &grid, floor_cb, NULL, voids_opaque(L->def->xrom, L->def->group, L->def->number), openwork };
 	const TilePanels *ends = oran_hubs(L->def) ? &L->book[0].panels : NULL;

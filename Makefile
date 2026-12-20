@@ -538,7 +538,7 @@ build/host/test_tiles_order: tests/test_tiles_order.c src/map/tiles.c src/map/ti
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
 		-o $@ tests/test_tiles_order.c src/map/tiles.c -lm
 
-TEST_LAYER_ART := tests/test_layer_art.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
+TEST_LAYER_ART := tests/test_layer_art.c tests/test_plateau.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
 TEST_LAYER_ART += src/map/aquarium.c
 TEST_LAYER_ART += src/map/judge_tree.c
 TEST_LAYER_ART += src/map/rim_runs.c src/map/circuit.c src/map/bn4_net.c

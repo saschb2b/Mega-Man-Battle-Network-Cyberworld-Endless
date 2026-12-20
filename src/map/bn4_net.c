@@ -12,7 +12,7 @@
 enum { BLACK_EARTH, UNDERNET, GOLD_COUNTRY, GREEN_COUNTRY, WHITE_COUNTRY, BLUE_TOWN };
 typedef struct { uint16_t tile[16][28]; } Plate;
 typedef struct { uint16_t tile[8][12]; } Joint;
-enum { ELBOW, TOP, FOOT, STRAIGHT, END_NW, END_SW, NJOINTS };
+enum { ELBOW, TOP, FOOT, STRAIGHT, END_NW, END_SW, FORK_NE, FORK_SE, NJOINTS };
 struct Bn4Net {
 	int kind;
 	Plate room, ring, upper;
@@ -75,6 +75,17 @@ static void joint(Joint *j, const AreaSrc *src, int cx, int cy) {
 			j->tile[y][x] = src->tile[0][(cy / 8 + y - 4) * src->tw + cx / 8 + x - 6];
 }
 
+/* The elbow provides the two arms on the left of each fork.
+ * Reflect one of the end caps to make the single arm on the right. */
+static void fork_joint(Joint *fork, const Joint *elbow, const Joint *end) {
+	*fork = *elbow;
+	for (int y = 0; y < 8; ++y)
+		for (int x = 6; x < 12; ++x) {
+			uint16_t e = end->tile[y][11 - x];
+			fork->tile[y][x] = e ? e ^ 0x400 : 0;
+		}
+}
+
 static int net_kind(const AreaSrc *area) {
 	if (area->rom != 1 + XROM_BN4_RED_SUN_US) return -1;
 	if (area->group == BN4_GROUP_UNDERNET && area->number == BN4_MAP_BLACK_EARTH + 1) return BLACK_EARTH;
@@ -114,6 +125,8 @@ Bn4Net *bn4_net_learn(const AreaSrc *src) {
 		for (int y = 0; y < 8; ++y)
 			for (int x = 6; x < 12; ++x)
 				p->joint[END_SW].tile[y][x] = p->joint[END_NW].tile[y][x];
+		fork_joint(&p->joint[FORK_NE], &p->joint[ELBOW], &p->joint[END_NW]);
+		fork_joint(&p->joint[FORK_SE], &p->joint[ELBOW], &p->joint[END_SW]);
 		/* The upward bend meets a second joint. Turn the elbow's bare
 		 * shoulder above the pin, its connected shoulder below it. */
 		for (int y = 0; y < 8; ++y)
@@ -294,16 +307,26 @@ static bool clear_sides(const Paint *p, int a, int b) {
 	return true;
 }
 
-static int track_end(int arms, bool *mirror) {
-	*mirror = arms == NE || arms == SE;
-	return arms == NE || arms == NW ? END_NW : END_SW;
+static int steel_joint(int arms, bool *mirror) {
+	int n = tl_popcount64(arms);
+	if (n == 1) {
+		*mirror = arms == NE || arms == SE;
+		return arms == NE || arms == NW ? END_NW : END_SW;
+	}
+	if (n != 3) return -1;
+	int missing = (NE | SE | NW | SW) ^ arms;
+	*mirror = missing == NW || missing == SW;
+	return missing == NW || missing == NE ? FORK_SE : FORK_NE;
 }
 
 static int part(const Paint *p, int a, int b, bool *mirror) {
 	if (cell(p, a, b) != TRACK || raised(p, a, b)) return -1;
 	int arms = (on(p, a + 1, b) ? NE : 0) | (on(p, a, b + 1) ? SE : 0)
 	         | (on(p, a - 1, b) ? SW : 0) | (on(p, a, b - 1) ? NW : 0);
-	if (p->art->kind == UNDERNET && arms && !(arms & (arms - 1))) return track_end(arms, mirror);
+	if (p->art->kind == UNDERNET) {
+		int joint = steel_joint(arms, mirror);
+		if (joint >= 0) return joint;
+	}
 	*mirror = arms == (NE | SE) || arms == (NE | SW);
 	if (arms == (SW | NW) && !on(p, a - 1, b - 1)) return ELBOW;
 	if (arms == (NE | SE) && !on(p, a + 1, b + 1)) return ELBOW;
@@ -327,10 +350,13 @@ static bool in_joint(int k, int u, int v, bool steel) {
 }
 
 /* The teeth at the back and front of a neighbouring path can
- * reach just beyond its panel. Keep them clear of the end cap. */
-static bool in_end(const Paint *p, int a, int b, int u, int v) {
+ * reach just beyond its panel. Keep them clear of the caps and forks. */
+static bool in_steel_joint(const Paint *p, int k, int a, int b, int u, int v) {
 	if (v <= -12 && cell(p, a + 1, b - 1) == TRACK) return false;
 	if (v >= 20 && cell(p, a - 1, b + 1) == TRACK) return false;
+	/* Keep the fork between the three approaches, even when one
+	 * of them runs straight into the teeth of a plate. */
+	if (k >= FORK_NE) return abs(u) <= 28 && abs(v) <= 20;
 	int side = u > 0 ? 1 : -1;
 	return abs(u) <= 28 || !on(p, a + side, b + side);
 }
@@ -344,7 +370,7 @@ static void joins(const Paint *p, int a, int b, int dx, int dy, int pos) {
 		int k = part(p, a + da, b + db, &mirror);
 		if (k < 0 || !p->art->joint[k].tile[4][6]) continue;
 		int u = dx + dy - 32 * (da + db), v = (dy - dx) / 2 + 16 * (da - db);
-		if (k >= END_NW && ((i && on(p, a, b)) || !in_end(p, a + da, b + db, u, v))) continue;
+		if (k >= END_NW && ((i && on(p, a, b)) || !in_steel_joint(p, k, a + da, b + db, u, v))) continue;
 		if (mirror) u = -u;
 		/* The left shoulder of the green seam includes another branch. */
 		if (p->art->kind == GREEN_COUNTRY && k == STRAIGHT && u < 0) continue;

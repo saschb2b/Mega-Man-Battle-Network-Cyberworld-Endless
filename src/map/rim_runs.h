@@ -34,5 +34,5 @@ void rim_star(uint16_t *map, const TileGrid *g, const TilePanels *p, const TileP
 /* CopyBot Comp's pool from the first plane, with its own rim and wall. */
 typedef struct Plateau Plateau;
 Plateau *plateau_learn(const AreaSrc *a);
-void plateau_draw(const Plateau *p, const TileGrid *g, TileFloor floor, uint16_t *map);
+void plateau_draw(const Plateau *p, const TileGrid *g, TileFloor floor, uint16_t *map, const uint8_t *keep);
 #endif
