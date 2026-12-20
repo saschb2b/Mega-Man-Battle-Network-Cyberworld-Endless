@@ -379,17 +379,13 @@ int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms, const 
 	return i;
 }
 
-/* The Undernet's detour at a layer's fork (docs/game/ways-on.md), MegaMan's
- * read of it on the ROUTE panel, a talk's boxes: the Undernet's viruses,
- * its richer Mystery Data and BugFrag Trader (a playtester kept off one,
- * not knowing what it was for), a Server's signal where the layer behind
- * it holds one, read from its seed (docs/world/level-design/fork-read.md),
- * and where its exit leads; `deeper` from the Undernet's own layers */
+/* The PET gives the stakes. MegaMan can hear the viruses and the
+ * BugFrag Trader, and pick a Server out of the noise. */
 const char *undernet_way_words(bool deeper, bool server) {
-	static char words[240];
-	snprintf(words, sizeof words, "%s%s|@M %s",
-		deeper ? "@M Even tougher viruses down there!|@M And richer data,too!" : "@M Tougher viruses,and richer data!|@M A BugFrag Trader,too!",
-		server ? "|@M And a strong virus signal!" : "", deeper ? "Its exit leads back to the main path." : "Its exit leads to the next layer.");
+	static char words[160];
+	snprintf(words, sizeof words, "%s|@M %s",
+		deeper ? "@M Even down here... More viruses!?" : "@M Lan,those virus signals are huge!",
+		server ? "One's drowning out the rest!" : "Did somebody say BugFrags?");
 	return words;
 }
 

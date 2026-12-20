@@ -17,10 +17,8 @@ static void glitch_ask(TextArchive *t, ScriptsChoice c, const char *question, in
 
 int ta_glitch_pad(TextArchive *t) { return ta_say(t, FACE_MEGAMAN, "It's still changing,Lan..."); }
 
-/* (what it is, as he senses it, and where its exit leads: the fork's two
- * ways told apart, as the Undernet's tells its own) */
 const char *glitch_way_words(void) {
-	return "@M W-Whoa... Lan,this one's wrong.|@M It keeps changing! Like it can't decide...|@M Its exit leads to the next layer,though.";
+	return "@M Huh? I lost the signal!|@M There! ...It's gone again!";
 }
 
 int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v, bool met) {

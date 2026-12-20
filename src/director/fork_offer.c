@@ -40,19 +40,20 @@ static void way_line(ForkWay *w) {
 	fork_text_middle(w->fact, sizeof w->fact, holds);
 	snprintf(w->read, sizeof w->read, "%s", fork_words(holds, false, FORK_PAD));
 	w->steps = 2;
-	w->mark = -1;
 }
 
 /* The risked layer in its place: the Undernet's by its name, a dark layer,
- * the Glitch layer's by none; what each is and pays, what every one gives
- * up (the act's second layer's dealer and heal), and what MegaMan says */
+ * the Glitch layer's by none; what each is and pays, what it gives up
+ * (the dealer, and the heal unless its own roll has one), and what MegaMan says */
 static void way_side(ForkWay *w, int side) {
 	memset(w, 0, sizeof *w);
 	w->alt = true;
-	w->mark = -1;
 	w->steps = 2;
 	w->side_ink = INK_COST;
-	snprintf(w->side, sizeof w->side, "%s", fork_text_stake());
+	unsigned holds = 0;
+	if (side == ALT_UNDERNET) holds = fork_holds(run.depth + 1, LAYER_UNDERNET);
+	if (side == ALT_GLITCH) holds = fork_holds(run.depth + 1, LAYER_GLITCH);
+	snprintf(w->side, sizeof w->side, "%s", fork_text_stake(holds));
 	if (side == ALT_CROSSTALK) {
 		w->kind = WAY_CROSSTALK;
 		snprintf(w->name, sizeof w->name, "%s", fork_text_radio());
@@ -77,7 +78,7 @@ static void way_side(ForkWay *w, int side) {
 	w->kind = WAY_UNDERNET;
 	const char *name = guardian_area_in_text(BIOME_UNDERNET, LAYER_UNDERNET);
 	snprintf(w->name, sizeof w->name, "%s", !strncmp(name, "the ", 4) ? name + 4 : name);
-	bool server = (fork_holds(run.depth + 1, LAYER_UNDERNET) & HOLDS_SERVER) != 0;
+	bool server = (holds & HOLDS_SERVER) != 0;
 	snprintf(w->fact, sizeof w->fact, "%s", fork_text_undernet());
 	snprintf(w->read, sizeof w->read, "%s", undernet_way_words(run.biome == BIOME_UNDERNET, server));
 }
@@ -91,6 +92,7 @@ void fork_offer_open(int side) {
 	/* (the act's guardian past either: known where MegaMan has met him) */
 	int g = run_layer_guardian();
 	o.w[0].known = o.w[1].known = g && guardian_known(g);
+	if (guardian_legend(g)) o.w[0].signal = o.w[1].signal = SIGNAL_DARK;
 	o.w[0].boss_chip = o.w[1].boss_chip = (uint16_t)(g && !guardian_moved(g) && navi_chip(g, 0) > 0 ? navi_chip(g, 0) : 0);
 	fork_panel_open(&o);
 	if (emu_debug_on()) fprintf(stderr, "fork: the exit pad's panel, %s or %s\n", o.w[0].name, o.w[1].name);

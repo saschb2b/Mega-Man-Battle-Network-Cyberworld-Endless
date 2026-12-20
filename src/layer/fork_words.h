@@ -11,7 +11,7 @@
 enum { FORK_PAD, FORK_PORTAL };
 
 /* His read of a layer that holds `holds` (HOLDS_* bits, net.h), `dark` a
- * dark layer's board: its two strongest calls, boxes marked as ta_talk's;
+ * dark layer's board: up to two calls at a pad, one at home, as ta_talk's boxes;
  * NULL at a portal with nothing to tell (the Net Dealer waits on every
  * act's first layer) */
 const char *fork_words(unsigned holds, bool dark, int where);

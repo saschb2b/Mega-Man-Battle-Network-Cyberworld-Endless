@@ -110,18 +110,18 @@ const char *legend_reward_words(int navi) {
 
 /* (the warning: what waits down the legend's way, as MegaMan feels it; sensed, never named, before they have met) */
 const char *legend_read(int navi, bool known) {
-	static char buf[200];
+	static char buf[120];
 	if (known) {
 		const Guardian *g = guardian(navi);
-		snprintf(buf, sizeof buf, "@M %s is down this way!|@M Stronger than any guardian,Lan.", g && g->name ? g->name : "It");
+		snprintf(buf, sizeof buf, "@M %s!? I know that signal!|@M Lan,let's get ready!", g && g->name ? g->name : "Huh");
 		return buf;
 	}
-	if (navi == LEGEND_NEBULA_GREY) return "@M Lan,it's so dark down this way...|@M Something old is there. And huge!";
-	if (navi == LEGEND_DUO) return "@M Something's down this way,Lan...|@M It's not from this Net at all!";
-	return "@M A dark signal's down this way!|@M It's stronger than any guardian!";
+	if (navi == LEGEND_NEBULA_GREY) return "@M Lan... It's getting darker.|@M Something HUGE is in there!";
+	if (navi == LEGEND_DUO) return "@M Lan,can you feel that!?|@M Is that even a Navi?";
+	return "@M What a dark signal...|@M I can feel it from here!";
 }
 
-const char *legend_fact(void) { return "Beyond any guardian"; }
+const char *legend_fact(void) { return "Stronger than a guardian"; }
 
 const char *legend_arrival(int navi, bool known) {
 	static char buf[160];

@@ -6,10 +6,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* The panel's name on the band, by its page: the ways on, the ways back */
-const char *fork_text_title(int page);
+/* The band names the panel on either page. */
+const char *fork_text_title(void);
+const char *fork_text_here(void);
 const char *fork_text_navigator(void);
-/* The name at the other end of the page arrow */
+/* The two tabs in Lan's HP, where an earlier area can be revisited. */
 const char *fork_text_page(int page);
 
 /* A place MegaMan cannot read: the Glitch layer's, a route left unfound */
@@ -32,16 +33,16 @@ const char *fork_text_dark_name(void);
 const char *fork_text_glitch(void);
 const char *fork_text_radio(void);
 const char *fork_text_air(void);
-const char *fork_text_stake(void);
+const char *fork_text_stake(unsigned holds);
 const char *fork_text_sealed(void);
 const char *fork_text_sealed_side(void);
 /* A dark layer's route left unfound, beside its row's "???": where it stayed */
 const char *fork_text_missed_side(void);
 /* A way back: what the trip holds; its price beside the name, behind the
  * slot's diamond, how much every guardian ahead grows with the Net's clock
- * at `clock` before it; and the same in words over the slot, two lines
+ * at `clock` after the trip; and the same in words over the slot, two lines
  * apart by '|' */
-const char *fork_text_back(void);
+const char *fork_text_back(unsigned holds);
 void fork_text_back_price(char *out, size_t n, int clock);
 void fork_text_back_note(char *out, size_t n, int clock);
 /* MegaMan's HP, the NAVIGATOR box's tag: the panel stands over the field's HP box */

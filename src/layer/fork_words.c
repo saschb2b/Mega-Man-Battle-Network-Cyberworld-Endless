@@ -9,34 +9,33 @@
 #include "fork_words.h"
 
 #include <stdio.h>
-#include <string.h>
 
 #include "net.h"
 
-/* What he can sense, strongest first: a call each (`first`, `too` when it
- * follows another) */
-static const struct { unsigned holds; bool portal; const char *first, *too; } calls[] = {
-	{ HOLDS_GUARDIAN, false, "A strong Navi's signal!", NULL },   /* (always first) */
-	{ HOLDS_TOURNEY, true, "A crowd of Navis' signals!", "A crowd of Navis' signals,too!" },   /* (a tournament: docs/game/tournament.md) */
-	{ HOLDS_RELAY, true, "That's Dad's Link Relay!", "Dad's Link Relay's there,too!" },   /* (SciLab Link Relay: docs/game/real-op.md) */
-	{ HOLDS_SERVER, true, "A strong virus signal!", "A strong virus signal,too!" },
-	{ HOLDS_PROGRAMS, true, "Someone's selling programs!", "Someone's selling programs,too!" },
-	{ HOLDS_TRADER | HOLDS_BUGTRADER, true, "A trader's calling out!", "A trader's calling out,too!" },
-	{ HOLDS_DEALER, false, "Someone's selling chips!", "Someone's selling chips,too!" },
+/* At home the area and guardian already have a box each. Leave room
+ * for one more sound. At the exit, let him pick out two. */
+static const struct { unsigned holds; bool portal; const char *line; } calls[] = {
+	{ HOLDS_GUARDIAN, false, "Whoa! What a strong Navi signal!" },
+	{ HOLDS_TOURNEY, true, "Lan,hear that crowd cheering!?" },
+	{ HOLDS_RELAY, true, "Hey! Is that Dad's relay?" },
+	{ HOLDS_SERVER, true, "That signal's from a virus!?" },
+	{ HOLDS_PROGRAMS, true, "Huh? Programs for sale?" },
+	{ HOLDS_TRADER, true, "Ka-chunk! A Chip Trader?" },
+	{ HOLDS_BUGTRADER, true, "Who's asking for BugFrags?" },
+	{ HOLDS_DEALER, false, "Is that a Net Dealer I hear?" },
 };
 
 const char *fork_words(unsigned holds, bool dark, int where) {
 	static char words[200];
 	bool pad = where == FORK_PAD;
-	if (dark) return pad ? "@M Lan... It's gone dark!|@M Dark panels,like Nebula's!" : NULL;
-	int k = 0, said = 0;
-	words[0] = 0;
-	for (size_t i = 0; i < sizeof calls / sizeof *calls && said < 2; ++i) {
+	if (dark) return pad ? "@M Lan!? It just went dark!|@M This feeling... Nebula!?" : NULL;
+	int k = 0, left = pad ? 2 : 1;
+	for (size_t i = 0; i < sizeof calls / sizeof *calls && left; ++i) {
 		if (!(holds & calls[i].holds) || (!pad && !calls[i].portal)) continue;
-		k += snprintf(words + k, sizeof words - (size_t)k, "%s@M %s", said ? "|" : "", said ? calls[i].too : calls[i].first);
-		++said;
+		k += snprintf(words + k, sizeof words - (size_t)k, "%s@M %s", k ? "|" : "", calls[i].line);
+		--left;
 	}
-	if (said) return words;
+	if (k) return words;
 	return pad ? "@M It's quiet,Lan." : NULL;
 }
 

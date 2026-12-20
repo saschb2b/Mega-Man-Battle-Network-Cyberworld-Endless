@@ -40,64 +40,49 @@ const char *home_words(const char *beaten, int ways, bool sealed, bool route) {
 	return words;
 }
 
-const char *home_missed_words(void) { return "@M Lan... That dark spot,back there.|@M What was it hiding?"; }
+const char *home_missed_words(void) { return "@M Lan,remember that barrier?|@M What was behind it...?"; }
 
-/* What MegaMan reads of an area through a link he has not taken: its data,
- * never its name (docs/game/meta/what-megaman-knows.md) */
+/* Just what reaches him through the link. The PET has the area name. */
 static const char *area_feel(int biome) {
-	static const struct { int biome; const char *line; } feels[] = {
-		{ BIOME_CENTRAL, "@M Busy data over there,Lan." },
-		{ BIOME_SEASIDE, "@M Whoa,salty data! Like the sea!" },
-		{ BIOME_SKY, "@M The data's so light... Like wind!" },
-		{ BIOME_GREEN, "@M Wild data,growing everywhere!" },
-		{ BIOME_GRAVEYARD, "@M Brr... Cold,deleted data." },
-		{ BIOME_UNDERNET, "@M Lan... Dark,rough data. Careful." },
-		{ BIOME_SECRET, "@M Something really strong is over there..." },
-		{ BIOME_NEST, "@M Lan... This one goes way down.|@M It has to be the Nest!" },
-		{ BIOME_COMP, "@M Circuit data. A comp,maybe?" },
-		{ BIOME_HOMEPAGE, "@M Friendly data... Someone's homepage?" },
-		{ BIOME_COMP_B, "@M Hmm... Humming machines over there." },
-		{ BIOME_ROBOT_COMP, "@M Machine data... Robots,maybe?" },
-		{ BIOME_AQUARIUM_COMP, "@M Water data... And fish!?" },
-		{ BIOME_JUDGE_COMP, "@M Hmm... Old data,deep as roots." },
-		{ BIOME_WEATHER_COMP, "@M Brr! Snowy,cloudy data..." },
-		{ BIOME_COPYBOT_COMP, "@M Huh? The same data,over and over..." },
-	};
-	if (biome >= 0 && biome < BIOME_COUNT && guardian_area_older(biome)) return "@M Whoa... The data over there is old!";
-	for (size_t i = 0; i < sizeof feels / sizeof *feels; ++i)
-		if (feels[i].biome == biome) return feels[i].line;
-	/* (the towns' homepages, and what no line reads) */
-	return biome >= BIOME_ACDC_HP && biome <= BIOME_SKY_HP ? "@M Cozy data... A town's homepage?" : "@M Hmm... I can't read much from here.";
+	if (guardian_area_older(biome)) return "@M Wow... How old is this data!?";
+	switch (biome) {
+	case BIOME_CENTRAL: return "@M Lan,listen to all those Navis!";
+	case BIOME_SEASIDE: return "@M Hear that,Lan? Like waves...";
+	case BIOME_SKY: return "@M Whoa! I can feel the wind!";
+	case BIOME_GREEN: return "@M Hear those leaves rustle?";
+	case BIOME_GRAVEYARD: return "@M Brr... I just got the chills.";
+	case BIOME_UNDERNET: return "@M I've got a bad feeling,Lan...";
+	case BIOME_SECRET: return "@M Whoa! I can feel its power!";
+	case BIOME_NEST: return "@M I can't see the bottom...";
+	case BIOME_COMP: return "@M Huh? Was that a bark!?";
+	case BIOME_HOMEPAGE: return "@M Lan,hear that? A splash!";
+	case BIOME_COMP_B: return "@M What's that humming noise?";
+	case BIOME_ROBOT_COMP: return "@M Clank,clank... A robot?";
+	case BIOME_AQUARIUM_COMP: return "@M I hear bubbles,Lan!";
+	case BIOME_JUDGE_COMP: return "@M Roots? They go so deep...";
+	case BIOME_WEATHER_COMP: return "@M Brr! Is it snowing!?";
+	case BIOME_COPYBOT_COMP: return "@M Huh? Two signals just alike!";
+	case BIOME_ACDC_HP: return "@M Lan,doesn't it feel like home?";
+	case BIOME_GREEN_HP: return "@M Mmm... Smells like grass!";
+	case BIOME_SKY_HP: return "@M Is that wind whistling?";
+	default: return "@M Hmm... I can barely hear it.";
+	}
 }
 
 const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool route, unsigned holds) {
 	static char words[400];
-	/* (the Cybeast below the endless Nest: a growl, never a Navi's signal;
-	 * docs/game/bosses/super-bosses.md) */
-	bool beast = navi == SUPER_CYBEAST, known = navi && guardian_known(navi);
-	if (!known) navi = 0;
+	if (sealed) return "@M There's a barrier,Lan.|@M I can't get through!";
+	/* He remembers finding the link. He hasn't seen the other end. */
+	const char *feel = route ? "@M The link we found in the dark!" :
+		dark ? "@M It's pitch black... Lan,stay close!" : area_feel(biome);
+	bool known = navi && guardian_known(navi);
 	char signal[64];
-	if (beast) snprintf(signal, sizeof signal, "%s", known ? "@M The Cybeast's down there,Lan. Waiting." : "@M Something's growling down there...|@M Like the beast in me.");
-	else if (navi) snprintf(signal, sizeof signal, "@M That signal... It's %s!", guardian(navi)->name);
-	else snprintf(signal, sizeof signal, "@M And a strong Navi's signal...");
-	if (sealed)
-		snprintf(words, sizeof words, "@M A dark way leads down here...|@M It's sealed. Clearing the Secret Area would open it.");
-	else if (dark)
-		snprintf(words, sizeof words, "@M Lan... This one's dark. Really dark.|@M It feels like the Undernet...|%s", signal);
-	else
-		snprintf(words, sizeof words, "%s|%s", area_feel(biome), signal);
-	/* (what the way's first layer holds, read from its seed: Hades' doors,
-	 * docs/world/level-design/fork-read.md) */
-	size_t k = strlen(words);
-	const char *read = sealed ? NULL : fork_words(holds, false, FORK_PORTAL);
-	if (read) snprintf(words + k, sizeof words - k, "|%s", read);
-	/* (the special route's way: the one they found on a dark layer's
-	 * board, so MegaMan knows it, not where it leads) */
-	if (route && !sealed) {
-		static char ours[sizeof words + 48];
-		snprintf(ours, sizeof ours, "@M Lan,look! Our route from the dark!|%s", words);
-		return ours;
-	}
+	if (navi == SUPER_CYBEAST)
+		snprintf(signal, sizeof signal, "%s", known ? "That growl! It's the Cybeast!" : "That growl... Like the beast in me!");
+	else if (known) snprintf(signal, sizeof signal, "I know that signal! %s!", guardian(navi)->name);
+	else snprintf(signal, sizeof signal, "A Navi! What a strong signal!");
+	const char *read = fork_words(holds, false, FORK_PORTAL);
+	snprintf(words, sizeof words, "%s|@M %s%s%s", feel, signal, read ? "|" : "", read ? read : "");
 	return words;
 }
 
@@ -114,19 +99,13 @@ const char *home_hp_status(const char *way, int clock) {
 }
 
 const char *home_back_portal_words(int biome, bool taught, int clock) {
-	static char words[240];
+	static char words[200];
 	const char *area = guardian_area_in_text(biome, LAYER_NORMAL);
-	if (!taught)
-		snprintf(words, sizeof words, "@M This one leads back to %s!|@M We could stock up there,Lan.|@M But the Net's clock keeps running...|"
-			"@M Each trip back,the guardians ahead get tougher!", area);
-	else if (clock)
-		snprintf(words, sizeof words, "@M This one goes back to %s.|@M Another notch on the Net's clock,though...", area);
-	else
-		snprintf(words, sizeof words, "@M This one goes back to %s.|@M It'd cost a notch on the Net's clock.", area);
+	const char *cost = !taught ? "@M But while we're gone...|@M The guardians get stronger!" :
+		clock ? "@M That clock's still ticking..." : "@M That'll start the Net's clock.";
+	snprintf(words, sizeof words, "@M Back to %s,Lan?|%s", area, cost);
 	return words;
 }
-
-
 
 const char *home_back_words(int clock) {
 	if (clock >= 4) return "@M Home again,Lan...|@M The Net's copying fast now.|@L Then no more stalling! Let's dive!";

@@ -63,6 +63,8 @@
 #include "fork_words.h"
 #include "fork_panel.h"
 #include "fork_read.h"
+#include "legend.h"
+#include "legend_lines.h"
 #include "glitch_words.h"
 #include "super_boss.h"
 #include "home_words.h"
@@ -1908,17 +1910,17 @@ static void test_fork_read(void) {
 	for (int i = 0; i < 6; ++i) run.biome_order[i] = (uint8_t)i;
 	static const struct { int type; unsigned holds; } told[] = {
 		{ OBJ_CHALLENGE, HOLDS_SERVER }, { OBJ_PROGRAMS, HOLDS_PROGRAMS }, { OBJ_TRADER, HOLDS_TRADER },
-		{ OBJ_BUGTRADER, HOLDS_BUGTRADER }, { OBJ_SHOP, HOLDS_DEALER },
+		{ OBJ_BUGTRADER, HOLDS_BUGTRADER }, { OBJ_SHOP, HOLDS_DEALER }, { OBJ_HEAL, HOLDS_HEAL },
 	};
 	int wrong = 0, read = 0;
 	for (uint32_t s = 1; s <= 300; ++s) {
-		int depth = 1 + (int)(s * 7 % 18), kind = s % 4 == 0 ? LAYER_UNDERNET : LAYER_NORMAL;
+		int depth = 1 + (int)(s * 7 % 18), kind = s % 4 == 0 ? LAYER_UNDERNET : s % 4 == 1 ? LAYER_GLITCH : LAYER_NORMAL;
 		int biome = kind == LAYER_UNDERNET ? BIOME_UNDERNET : s % 3 ? (int)(s % 6) : biome_for_depth(depth);
 		uint32_t seed = s * 2654435761u ^ 0xF0F0u;
 		unsigned holds = layer_holds(seed, depth, biome, kind);
 		layer_generate(seed, depth, biome, kind, &kit);
 		for (size_t k = 0; k < sizeof told / sizeof *told; ++k) {
-			if (told[k].type == OBJ_SHOP && (holds & HOLDS_GUARDIAN)) continue;   /* (the last stop's, unread) */
+			if ((holds & HOLDS_GUARDIAN) && (told[k].type == OBJ_SHOP || told[k].type == OBJ_HEAL)) continue;   /* (the last stop's, unread) */
 			bool there = false;
 			for (int i = 0; i < layer.nobj; ++i) there |= layer.obj[i].type == told[k].type;
 			if (there != ((holds & told[k].holds) != 0)) {
@@ -1972,6 +1974,9 @@ static void check_route_read(const char *what, const char *read) {
 	ForkReadPage page;
 	int pages = fork_read_page(read, 0, FORK_READ_W, widest_letters, &page);
 	CHECK(pages >= 1, "%s: no page: \"%s\"", what, read);
+	int boxes = 1;
+	for (const char *q = read; *q; ++q) boxes += *q == '|';
+	CHECK(pages == boxes, "%s: a line spills onto another page: %s", what, read);
 	const char *p = read;
 	char want[64], got[64];
 	for (int k = 0; k < pages; ++k) {
@@ -1998,9 +2003,20 @@ static void check_route_read(const char *what, const char *read) {
 static void test_route_reads(void) {
 	Run before = run;
 	char what[96];
-	for (unsigned h = 0; h < 1u << 10; ++h) check_route_read("an act's fork, the second layer", fork_words(h, false, FORK_PAD));
+	for (unsigned h = 0; h < 1u << 12; ++h) check_route_read("an act's fork, the second layer", fork_words(h, false, FORK_PAD));
 	check_route_read("an act's fork, a dark layer", fork_words(0, true, FORK_PAD));
 	check_route_read("an act's fork, the Glitch layer", glitch_way_words());
+	check_route_read("an act's fork, Crosstalk", fork_radio_words());
+	for (int k = 0; legend_at(k); ++k) {
+		int navi = legend_at(k);
+		const char *name = guardian(navi)->name;
+		const char *read = legend_read(navi, false);
+		CHECK(!strstr(read, name), "a legend named before its first meeting: %s", read);
+		check_route_read("an unknown legend", read);
+		read = legend_read(navi, true);
+		CHECK(strstr(read, name), "a familiar legend unrecognized: %s", read);
+		check_route_read("a known legend", read);
+	}
 	for (int deeper = 0; deeper <= 1; ++deeper)
 		for (int server = 0; server <= 1; ++server) check_route_read("an act's fork, the Undernet", undernet_way_words(deeper, server));
 	static const unsigned portal[] = { HOLDS_TOURNEY, HOLDS_SERVER, HOLDS_PROGRAMS, HOLDS_TRADER };
@@ -10312,6 +10328,13 @@ static void test_relay(void) {
 }
 
 int main(int argc, char **argv) {
+	if (argc == 2 && !strcmp(argv[1], "--route-reads")) {
+		test_home_words();
+		test_fork_read();
+		test_route_reads();
+		printf("%d failed\n", failures);
+		return failures != 0;
+	}
 	if (argc == 2 && !strcmp(argv[1], "--requests")) {
 		test_jobs();
 		test_new_jobs();

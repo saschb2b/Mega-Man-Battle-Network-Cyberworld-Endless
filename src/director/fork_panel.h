@@ -37,6 +37,7 @@ enum { INK_PLAIN, INK_COST, INK_NEW };
 typedef struct {
 	uint8_t kind;               /* WAY_* */
 	char name[28];              /* where it leads, as the PET names places */
+	const char *short_name;    /* the PET's short area name when a long guardian shares the line */
 	char side[20];              /* beside its name, at the row's right end: its price, or its guardian; "" none */
 	char fact[40];              /* under its name: what it holds or pays; "" none */
 	uint8_t side_ink, fact_ink; /* INK_* */
@@ -46,7 +47,6 @@ typedef struct {
 	uint16_t boss_chip;         /* ... his Navi chip, its icon his picture there; 0 none */
 	uint8_t signal;             /* ... SIGNAL_*, the wave drawn there for one not met (the Cybeast's always) */
 	uint8_t steps;              /* the slot: its layers up to the guardian's, that one counted */
-	int8_t mark;                /* (unused by the picture now: a dark layer's node is its kind's shape) */
 	bool alt;                   /* ... a layer in the place of the first way's first, back on its line at its next */
 	uint8_t page;               /* FORK_PAGE_* */
 } ForkWay;
