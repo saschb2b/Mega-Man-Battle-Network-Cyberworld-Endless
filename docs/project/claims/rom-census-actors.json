@@ -1,0 +1,9 @@
+{
+  "branch": "rom-census-actors",
+  "what": "Census of foe, virus and Navi tables and encounter routes",
+  "takes": {},
+  "units": [
+    "ROM inventory of foe, virus and Navi tables and encounter routes"
+  ],
+  "run": false
+}
