@@ -50,5 +50,7 @@ void street_open(void);
 
 /* Its seven- or eleven-wide ring built of plates on one-panel links. */
 int sig_plate_ring(int x, int y, int side);
+/* An open group of plates, joined on one or both flanks. */
+int sig_plate_slab(int x, int y, int side, int linked);
 
 #endif

@@ -57,8 +57,7 @@
 /* Chaud's call on a duel layer was made (a CONTINUE does not make it
  * again). */
 #define LAYER_DUEL_CALLED_FLAG 0x1457
-/* (0x1458-0x145F: the obstacles' and cubes' present flags, issue #42, and
- * another game's prop's) */
+/* (0x1458-0x145F: the obstacles' and cubes' present flags, issue #42) */
 /* MegaMan's HP is full (the director keeps it on a layer's map, each
  * frame): a Recovery Mr. Prog keeps his patch (session 75). */
 #define LAYER_HP_FULL_FLAG     0x1464

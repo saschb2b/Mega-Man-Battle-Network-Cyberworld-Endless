@@ -1133,8 +1133,12 @@ pieces: under his feet, where BN6 writes an enemy's HP; in front of him,
 its foot on his feet' line in the next column; behind him; over his
 head. A plate keeps to the player's half of the picture (never over an
 enemy), under BN6's gauge, beside its HP box and emotion window, over
-its chip name and the joiner's band at the foot. Where no spot is clear,
-the one that covers least. The player's own is placed first, then the
+its chip name and the joiner's band at the foot. When all four spots
+are blocked (#1264), slide the whole plate along its row first. This
+keeps the name beside its owner and off the chip icons overhead. If the
+row is full, try the nearest clear space along the edges of the bodies,
+plates, HUD and field. Only if none fits, take the usual spot with the
+least overlap. The player's own is placed first, then the
 partners by seat. In the lead's column of three every plate stands in
 front of its MegaMan, its foot on his feet' line; with four, the one
 behind the lead keeps his under his feet. A plate moves only when
@@ -1158,6 +1162,9 @@ local server with a crew of two, three and four games (Alpha, Beta, Gamma
 and Delta; the scenarios `online-party-marks/dev-field-four`,
 `crew-of-two`, `crew-of-three` and `crew-of-four`): on every game every
 MegaMan whole, each plate beside its own, `plates N clear`.
+The extra `crew-of-four-end` case fixes the week seed at `4ed840b6`.
+Two occupied rows next to the left edge used to leave the fourth
+player's name and HP over Alpha even while all four names stood apart.
 
 The state keeps the field's record as drawn too, from its seats to the
 next field's (`party_marks_record_describe`, issue #1033): `marksdrawn N

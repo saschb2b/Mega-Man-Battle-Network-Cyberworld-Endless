@@ -188,6 +188,11 @@ static void test_arena_star(void) {
 	TilePanels lead = { .n = 1, .panel = &panel, .tile = &centre, .grid = index,
 		.grid_a0 = -1, .grid_b0 = -1, .grid_w = 3, .grid_h = 3 }, plain = lead;
 	plain.tile = &ray;
+	/* A repeated centre takes the plain plate, leaving the rim and
+	 * the whole centre of the next panel alone. */
+	rim_star(map, &g, &plain, &plain, marks, (RimArena){ 0, 0, 1 });
+	assert(map[stop_tile(0, 0, 4, 0)] == 21 && map[stop_tile(0, 0, 4, 0) + N] == 22);
+	assert(!marks[stop_tile(0, 0, 36, 16)] && !marks[stop_tile(0, 0, 60, 0)]);
 	for (int radius = 2; radius <= 3; ++radius) {
 		memset(map, 0, sizeof map);
 		memset(marks, 0, sizeof marks);

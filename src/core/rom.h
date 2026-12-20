@@ -25,7 +25,7 @@ enum { NET_APART_NONE, NET_APART_PADS, NET_APART_PLATFORMS };
  * Cube for the security cubes, its wall of dark flames for the pillar of
  * flames, a dark hole past the rim of the layer's best room (the
  * landmark's place). */
-enum { XLOOK_CUBE = 1, XLOOK_DARK_WALL = 2, XLOOK_DARK_HOLE = 4 };
+enum { XLOOK_CUBE = 1, XLOOK_DARK_WALL = 2 };
 
 /* NetAreaDef.sides bit 8: its pieces behind a floor stand in rows along a
  * whole walkway run, a run in five, and a third of those runs are lined in
