@@ -108,6 +108,8 @@ static int platform(int cx, int cy, int w, int h, int shape, int kind) {
 static int sig_fit(int sig, int biome, int cx, int cy, int size, int most, const PlateProfile *plates) {
 	int w, h;
 	sig_box(sig, biome, size, &w, &h);
+	bool plate_slab = plates && plates->runs[0] && sig == SIG_SLAB;
+	if (plate_slab) w = h = w < 11 ? 7 : 11;
 	w = w > most ? most : w;
 	h = h > most ? most : h;
 	int x = cx - w / 2, y = cy - h / 2;
@@ -116,6 +118,7 @@ static int sig_fit(int sig, int biome, int cx, int cy, int size, int most, const
 		int r = sig_streets(sig, x, y, w, h, plates->street);
 		if (r >= 0) return r;
 	}
+	if (plate_slab) return sig_plate_slab(x, y, w, plates->linked);
 	if (plates && plates->runs[0] && sig == SIG_RING && w == h && (w == 7 || w == 11)) return sig_plate_ring(x, y, w);
 	return sig_carve(sig, biome, x, y, w, h);
 }
