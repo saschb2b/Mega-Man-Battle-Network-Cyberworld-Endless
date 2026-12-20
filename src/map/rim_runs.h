@@ -30,4 +30,9 @@ void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *
  * Mark only the opaque tiles set whole over the floor picks. */
 typedef struct { int a, b, radius; } RimArena;
 void rim_star(uint16_t *map, const TileGrid *g, const TilePanels *p, const TilePanels *lines, uint8_t *marks, RimArena arena);
+
+/* CopyBot Comp's pool from the first plane, with its own rim and wall. */
+typedef struct Plateau Plateau;
+Plateau *plateau_learn(const AreaSrc *a);
+void plateau_draw(const Plateau *p, const TileGrid *g, TileFloor floor, uint16_t *map, const uint8_t *keep);
 #endif

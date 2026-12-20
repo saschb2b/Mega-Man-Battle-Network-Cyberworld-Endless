@@ -470,6 +470,13 @@ bool comp_draw(const CompArt *art, const TileGrid *g, uint16_t *map) {
 				if (!comp_inlays(art)) memset(map, 0, (size_t)g->tw * g->th * 2 * sizeof *map);
 				return false;
 			}
+			/* Two gold rims meeting above a gap. The picker can
+			 * borrow the green circuit's join here. Take the two
+			 * ends of the gold field's bottom panel instead. */
+			if (comp_inlays(art) && on(x + 1, y) && on(x, y + 1) && !on(x + 1, y + 1)) {
+				dst[2 * g->tw - 1] = art->piece[FRAME + 8].tile[3][7];
+				dst[2 * g->tw] = art->piece[FRAME + 8].tile[3][0];
+			}
 			Face face = floor_at(art, plan, x, y);
 			for (int dir = 0; dir < 4; ++dir) {
 				Face piece = face;

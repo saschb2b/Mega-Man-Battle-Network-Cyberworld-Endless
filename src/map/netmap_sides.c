@@ -70,6 +70,7 @@ typedef struct {
 	const uint64_t *opaque;
 	const TileSeams *seams;
 	int lift;   /* pixels a piece is set higher: the raised floor's rise, for one round a raised platform */
+	uint8_t *keep;   /* preserve the sides when drawing the pool walls */
 } SideMap;
 
 /* Whether the first layer shows the same round second-layer tile `e1`
@@ -132,7 +133,10 @@ static bool kept_free(const SidePiece *p, int k, const SideMap *m, const uint16_
 
 /* Piece p's tile t on map cell `at`; a foot over the floor's art marked so
  * (NETMAP_PASTED_FOOT). */
-static void side_put(const SidePiece *p, const StairTile *t, uint16_t *map, size_t cells, size_t at) {
+static void side_put(const SidePiece *p, const StairTile *t, const SideMap *m, size_t at) {
+	uint16_t *map = m->map;
+	size_t cells = (size_t)m->tw * m->th;
+	if (m->keep) m->keep[at] |= NETMAP_PASTED_SIDE;
 	if (!p->both) { (p->hang ? map : map + cells)[at] = p->hang ? t->e0 : t->e1; return; }
 	if (nm_last.pasted && map[at] && t->foot) nm_last.pasted[at] |= NETMAP_PASTED_FOOT;
 	if (t->e0) map[at] = t->e0;
@@ -185,7 +189,7 @@ static bool side_set(const SidePiece *p, const SideMap *m, int x, int y) {
 	int A, B;
 	nm_grid_to_panel(x, y, &A, &B);
 	int px0 = area_px(m->tw, nm_place.ex + 32 * A, nm_place.ey + 32 * B), py0 = area_py(m->th, nm_place.ex + 32 * A, nm_place.ey + 32 * B) - m->lift;
-	for (int k = 0; k < p->ntiles; ++k) side_put(p, &p->tiles[k], m->map, (size_t)m->tw * m->th, (size_t)((py0 + p->tiles[k].py) / 8) * m->tw + (px0 + p->tiles[k].px) / 8);
+	for (int k = 0; k < p->ntiles; ++k) side_put(p, &p->tiles[k], m, (size_t)((py0 + p->tiles[k].py) / 8) * m->tw + (px0 + p->tiles[k].px) / 8);
 	return true;
 }
 
@@ -511,7 +515,7 @@ void nm_paste_sides(const Learned *L, uint16_t *map, int tw, int th) {
 	paste_hole(L, map, tw, th);
 	if (!L->sides.n) return;
 	int set[SIDES_A_LAYER][2], nset = 0, nhang = 0;
-	SideMap m = { map, tw, th, voids_opaque(L->def->xrom, L->def->group, L->def->number), &L->seams };
+	SideMap m = { map, tw, th, voids_opaque(L->def->xrom, L->def->group, L->def->number), &L->seams, .keep = L->plateau ? nm_last.pasted : NULL };
 	Grown grown = { .n = 0 };
 	for (int y = 1; y < MAP_H - 1 && nset < SIDES_A_LAYER; ++y)
 		for (int x = 1; x < MAP_W - 1 && nset < SIDES_A_LAYER; ++x) {
