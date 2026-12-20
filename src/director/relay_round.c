@@ -132,7 +132,7 @@ void relay_round_offer(int rank, int navi, int ver, PickOffer *out) {
 	}
 	/* Protocol 3: defeated Rogue Navi's own chip + 2 high-tier SP/Giga-band chips. */
 	if (navi > 0) {
-		int c = 26, id = bracket_chip(navi, ver, run.depth, &c);
+		int c = 26, id = bracket_chip(navi, ver, run.depth, false, &c);
 		if (id > 0) add_chip(out, id, (uint8_t)c);
 	}
 	while (out->n < PICK_MOST) add_rolled_chip(out, run.depth + 4, 5);

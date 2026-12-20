@@ -66,4 +66,68 @@
                                              it where r1 is set, and 0x2000, or with r1 0x4000, ORed into its collision's BN4_COLL_STRUCK
                                              (BN6_OBSTACLE_KICKED, 0x1000 and 0x2000 there) */
 
+
+#define BN4_HAWKCUT_CHIP_OBJECT        0x080E95E0u /* HawkCut, fourth kind 0x68, support routine 0x39 */
+#define BN4_HAWKCUT_CHIP_NAVI          0x080C8A28u /* HawkCut, first kind 0x44, to 0x080C8CC4 */
+#define BN4_HAWKCUT_CHIP_SPAWN         0x080C8C9Eu /* HawkCut's spawner */
+#define BN4_NUMBRBL_CHIP_OBJECT        0x080E970Cu /* NumbrBl, fourth kind 0x69, support routine 0x3A */
+#define BN4_NUMBRBL_CHIP_NAVI          0x080C8CC4u /* NumbrBl, first kind 0x45, to 0x080C8EC0 */
+#define BN4_NUMBRBL_CHIP_SPAWN         0x080C8E98u /* NumbrBl's spawner */
+#define BN4_WINDMAN_CHIP_OBJECT        0x080E6E68u /* WindMan, fourth kind 0x46, support routine 0x21 */
+#define BN4_WINDMAN_CHIP_NAVI          0x080C3DA8u /* WindMan, first kind 0x34, to 0x080C3FB4 */
+#define BN4_WINDMAN_CHIP_SPAWN         0x080C3F8Eu /* WindMan's spawner */
+#define BN4_SEARCHMAN_CHIP_NAVI        0x080C355Cu /* SearchMan, first kind 0x31, to 0x080C37F4 */
+#define BN4_SEARCHMAN_CHIP_SPAWN       0x080C37D4u /* SearchMan's spawner in MetalMan's table */
+#define BN4_FIREMAN_CHIP_OBJECT        0x080E30BCu /* FireMan, fourth kind 0x0F, support routine 0x04 */
+#define BN4_FIREMAN_CHIP_NAVI          0x080B92A2u /* FireMan, first kind 0x12, to 0x080B94E4 */
+#define BN4_FIREMAN_CHIP_SPAWN         0x080B9482u /* FireMan's spawner */
+#define BN4_THUNDERMAN_CHIP_NAVI       0x080C5920u /* ThunderMan, first kind 0x37, to 0x080C5B84 */
+#define BN4_THUNDERMAN_CHIP_SPAWN      0x080C5B64u /* ThunderMan's spawner in MetalMan's table */
+#define BN4_JUNKMAN_CHIP_NAVI          0x080C95E8u /* JunkMan, first kind 0x48, to 0x080C980C */
+#define BN4_JUNKMAN_CHIP_SPAWN         0x080C97EEu /* JunkMan's spawner in MetalMan's table */
+#define BN4_AQUAMAN_CHIP_OBJECT        0x080E3958u /* AquaMan, fourth kind 0x16, support routine 0x07 */
+#define BN4_AQUAMAN_CHIP_NAVI          0x080BAF88u /* AquaMan, first kind 0x1A, to 0x080BB158 */
+#define BN4_AQUAMAN_CHIP_SPAWN         0x080BB132u /* AquaMan's spawner */
+#define BN4_WOODMAN_CHIP_OBJECT        0x080E9DDCu /* WoodMan, fourth kind 0x70, support routine 0x3F */
+#define BN4_WOODMAN_CHIP_NAVI          0x080C980Cu /* WoodMan, first kind 0x49, to 0x080C9AEC */
+#define BN4_WOODMAN_CHIP_SPAWN         0x080C9A70u /* WoodMan's spawner */
+#define BN4_TOPMAN_CHIP_OBJECT         0x080E2B54u /* TopMan, fourth kind 0x0B, support routine 0x01 */
+#define BN4_TOPMAN_CHIP_NAVI           0x080B8520u /* TopMan, first kind 0x0E, to 0x080B87AC */
+#define BN4_TOPMAN_CHIP_SPAWN          0x080B8748u /* TopMan's spawner */
+#define BN4_BURNERMAN_CHIP_OBJECT      0x080E3AE8u /* BurnerMan, fourth kind 0x18, support routine 0x08 */
+#define BN4_BURNERMAN_CHIP_NAVI        0x080BE168u /* BurnerMan, first kind 0x23, to 0x080BE34C */
+#define BN4_BURNERMAN_CHIP_SPAWN       0x080BE328u /* BurnerMan's spawner */
+#define BN4_SPARKMAN_CHIP_OBJECT       0x080E2FECu /* SparkMan, fourth kind 0x0E, support routine 0x03 */
+#define BN4_SPARKMAN_CHIP_NAVI         0x080B89C0u /* SparkMan, first kind 0x10, to 0x080B8BB8 */
+#define BN4_SPARKMAN_CHIP_SPAWN        0x080B8B94u /* SparkMan's spawner */
+#define BN4_CHIP_MOVEMENT              0x0800AE10u /* WindMan checks movement here */
+#define BN4_OBSTACLE_THROW             0x0800B2C2u /* throw a field object towards r2,r3 with power r6 */
+#define BN4_BLIND_MARK_TABLE           0x080E22C0u /* blindness marker animation table */
+#define BN4_BLIND_MARK_SPRITE          0x083DBF10u /* blindness marker sprite */
+#define BN4_SPARKMAN_FLASH             0x080E2B38u /* SparkMan calls this to spawn the fourth kind’s 0x0A */
+#define BN4_OBSTACLE_WAIT              0x0800B3E8u /* wait for the thrown obstacles in JunkMan’s chip */
+
+#define BN4_POPUP_OBJECT      0x080E6470u /* support 0x1E, fourth kind 0x3D */
+#define BN4_POPUP_BODY        0x080CCF5Cu /* first kind 0x5D */
+#define BN4_POPUP_SPAWN       0x080CD14Eu /* its spawner, r4 1 for the hide sequence */
+#define BN4_POPUP_TIME        0x080CD130u /* 240 twice, to BN4_HIDE */
+#define BN4_BODY_SPRITE       0x0800B90Au /* list and number by Navi and form */
+#define BN4_BODY_PALETTE      0x0800BFFEu /* the player's palette */
+#define BN4_BODY_DECORATE     0x0800B812u /* attach its decoration and store it at r7 */
+#define BN4_BODY_REMOVE       0x0800B5DAu /* release the decoration if there is one */
+#define BN4_BODY_HIDE         0x080E2D56u /* hide its owner */
+#define BN4_BODY_RESTORE      0x080E2DCCu /* restore its owner */
+
+#define BN4_BLAKWEAP_OBJECT 0x080EABFCu /* support 0x4B, fourth kind 0x7E */
+#define BN4_BLAKWEAP_BODY   0x080CC93Cu /* temporary body, first kind 0x5A */
+#define BN4_BLAKWEAP_SPAWN  0x080CCA9Cu /* that body's spawner */
+#define BN4_BLAKWEAP_STATS  0x080CCA60u /* writes to the side's NaviStats at +0x0E, +0x2B, +7 and +6 */
+#define BN4_BODY_ALT_PALETTE 0x0800B990u /* its flash's second palette, BN4_NAVI_PALETTE_NUMBERS indexed by Navi */
+#define BN4_AUTO_ATTACK     0x080222B4u /* automated attack chooser, reads NaviStats +0x2B at 0x080222D6 */
+
+#define BN4_SEARCHMAN_SIGHT_INIT       0x080E6B9Au /* sight, fourth kind 0x43, 300 ticks at +0x22 */
+#define BN4_SEARCHMAN_SIGHT_MOVE       0x080E6C1Au /* step from the front row, delay by grade */
+#define BN4_SEARCHMAN_SIGHT_DELAY      0x080E6C80u /* wait 6 ticks, or 4 for SP and DS */
+#define BN4_SEARCHMAN_SIGHT_TARGET     0x080E6D22u /* chosen panel to SearchMan's +0x14 and +0x15 */
+#define BN4_SEARCHMAN_SHOTS            0x080C36E8u /* five shots at the sight's panel */
 #endif

@@ -1,0 +1,7 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-20",
+  "name": "Double Team DS effects and five alternate battle themes",
+  "result": "All 289 sound effects and 40 distinct songs audible. Each of the 37 assigned sound slots matched its source over 300 stereo frames. The mixer caught a silent envelope on 190 and the wrong copy at 186. The five alternate battle themes all looped. Both Jukebox scenarios passed. The PSP view retained 75 spare pages.",
+  "meaning": "The assigned effects play from the DS archive. The adapter uses approximate instrument envelopes and reduced sample rates. The Jukebox can play the 4.5 arrangement even though the US cartridge recognition code excludes 4.5."
+}

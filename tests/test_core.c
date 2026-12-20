@@ -1260,7 +1260,35 @@ static void test_battler(void) {
  * each other and from the run's guardians, this act's too, wherever another
  * fits; the Navi the last one ended on back in the second round; the
  * rounds' bands and versions as the design's table */
-static void test_bracket_stand_in(const BracketPool *pool);
+/* The list of opponents and their V1, SP and DS triplets part company
+ * after SparkMan. Verify the source records and the run's grades. */
+static void test_bn4_prize(void) {
+	static const uint16_t source[][2] = {
+		{ 0x80, 221 }, { 0x84, 224 }, { 0x88, 227 }, { 0x8C, 230 }, { 0x90, 233 }, { 0x94, 236 },
+		{ 0xA0, 245 }, { 0xA4, 248 }, { 0xA8, 251 }, { 0xAC, 254 }, { 0xB0, 257 }, { 0xB8, 263 },
+		{ 0xBC, 266 }, { 0xC0, 269 }, { 0xD0, 272 }, { 0xD4, 275 }, { 0xD8, 278 },
+	};
+	for (unsigned i = 0; i < sizeof source / sizeof *source; ++i) {
+		int navi = GUARDIAN_BN4_FIRST + BN4_NAVI_SEAT(source[i][0]);
+		for (int v = 0; v <= 3; ++v) {
+			/* Roll V1 is paired by name when the player's ROMs are read. */
+			if (source[i][1] != BN4_NAVI_CHIPS || v == 3) {
+				const XChipReg4 *r = xreg4_of(source[i][1] + (v == 3));
+				CHECK(r && xguardian_bn4_chip(navi, v, false) == r->bn6 && !xchips_kept_out(r->bn6),
+					"BN4 opponent %d, version %d did not pay his own chip", navi, v);
+			}
+			const XChipReg4 *ds = xreg4_of(source[i][1] + 2);
+			CHECK(ds && xguardian_bn4_chip(navi, v, true) == ds->bn6 && xchips_kept_out(ds->bn6) && xreg4_dark(ds->bn6),
+				"BN4 opponent %d, version %d must pay DS on a dark win only", navi, v);
+		}
+	}
+	CHECK(!xguardian_bn4_chip(GUARDIAN_BN4_DUO, 3, true) && !xguardian_bn4_chip(GUARDIAN_BN4_BASS, 0, true) &&
+		!xguardian_bn4_chip(1, 0, true), "a legend or BN6 opponent gave a BN4 DS chip");
+	const XChipReg4 *neo = xreg4_of(320);
+	CHECK(neo && neo->how == XREG_PA && dark_ran_add(0, neo->bn6, 0xFF) == DARK_RAN_BN4 && xchips_kept_out(neo->bn6) &&
+		!dark_ran_add(0, XREG_BUGCHAIN, 0xFF) && xchips_kept_out(XREG_BUGCHAIN), "DarkNeo qualifies on use, BugChain never does");
+}
+
 static void test_bracket_draw(void) {
 	static const struct { int navi, hp[3]; } bn6[] = {
 		{ 1, { 400, 800, 1200 } }, { 2, { 500, 1000, 1500 } }, { 3, { 600, 1100, 1600 } }, { 4, { 700, 1200, 1700 } },
@@ -1311,7 +1339,7 @@ static void test_bracket_draw(void) {
 			CHECK(hp >= bands[0][r][0] && hp <= bands[0][r][1] && hp == b.hp[r] && b.version[r] == 0, "seed %u: round %d's navi %d at %d HP, version %d, outside %d-%d",
 				(unsigned)s, r + 1, b.navi[r], hp, b.version[r], bands[0][r][0], bands[0][r][1]);
 			CHECK(b.navi[r] != 1 && b.navi[r] != 5 && b.navi[r] != 8, "seed %u: round %d's navi %d one of the run's guardians", (unsigned)s, r + 1, b.navi[r]);
-			CHECK(b.prize[r] == b.navi[r] && b.prize_version[r] == b.version[r], "seed %u: round %d's chip not its Navi's", (unsigned)s, r + 1);
+			CHECK(!b.dark[r], "seed %u: round %d drawn with a dark win", (unsigned)s, r + 1);
 			if (r == 0 && b.navi[r] > 0 && b.navi[r] < 19) seen[b.navi[r]]++;
 		}
 		CHECK(b.navi[0] != b.navi[1] && b.navi[0] != b.navi[2] && b.navi[1] != b.navi[2], "seed %u: the rounds %d, %d and %d", (unsigned)s, b.navi[0], b.navi[1],
@@ -1328,47 +1356,8 @@ static void test_bracket_draw(void) {
 	}
 	/* (each Navi that fits as likely as another: round 1's two, DiveMan and SpoutMan) */
 	CHECK(seen[2] > 200 && seen[3] > 200, "round 1 drew DiveMan %d and SpoutMan %d times in 600, not each about half", seen[2], seen[3]);
-	test_bracket_stand_in(&pool);
+	test_bn4_prize();
 	run = before;
-}
-
-/* A stand-in's round (BN4's GutsMan, navi 35, until BN4's chips come: the
- * owner's call of 6 November 2026) counts one of BN6's own Navis' chips
- * drawn from its band toward the prize; the rounds are drawn as without it */
-static void test_bracket_stand_in(const BracketPool *pool) {
-	int lo, hi;
-	BracketPool with = *pool, plain;
-	with.navi[with.n] = 35;
-	with.older[with.n] = with.stand_in[with.n] = true;
-	const int16_t guts[4] = { 500, 900, 1300, 1700 };
-	memcpy(with.hp[with.n], guts, sizeof guts);
-	++with.n;
-	plain = with;
-	plain.stand_in[plain.n - 1] = false;
-	int stood = 0;
-	for (uint32_t s = 1; s <= 300; ++s) {
-		memset(&run, 0, sizeof run);
-		run.seed = s * 2654435761u;
-		RunBracket b, c;
-		run_bracket_draw(7, 0, 0, &with, &b);
-		run_bracket_draw(7, 0, 0, &plain, &c);
-		for (int r = 0; r < 3; ++r) {
-			CHECK(b.navi[r] == c.navi[r] && b.version[r] == c.version[r] && b.hp[r] == c.hp[r], "seed %u: round %d drawn otherwise with a stand-in", (unsigned)s, r + 1);
-			CHECK(c.prize[r] == c.navi[r] && c.prize_version[r] == c.version[r], "seed %u: round %d's own chip not its Navi's", (unsigned)s, r + 1);
-			if (b.navi[r] != 35) {
-				CHECK(b.prize[r] == b.navi[r] && b.prize_version[r] == b.version[r], "seed %u: round %d's chip not its Navi's", (unsigned)s, r + 1);
-				continue;
-			}
-			++stood;
-			int hp = -1;
-			pacing_round_band(2, 0, r, &lo, &hi);
-			for (int i = 0; i < pool->n; ++i)
-				if (pool->navi[i] == b.prize[r] && b.prize_version[r] >= 0 && b.prize_version[r] < 3) hp = pool->hp[i][b.prize_version[r]];
-			CHECK(hp >= lo && hp <= hi, "seed %u: GutsMan's round %d counts navi %d's chip at version %d (%d HP), outside %d-%d", (unsigned)s, r + 1,
-				b.prize[r], b.prize_version[r], hp, lo, hi);
-		}
-	}
-	CHECK(stood > 20, "GutsMan drawn in %d rounds of 900, too few to check his stand-in", stood);
 }
 
 /* The run's extras switched off (docs/game/meta/extras.md): no Glitch
@@ -5371,9 +5360,9 @@ static void test_free_space(void) {
 			if (f->songs[k].at >= XN_BN4_ART && f->songs[k].at < XN_BN4_END && f->songs[k].at + f->songs[k].room - XN_BN4_ART > art4)
 				art4 = f->songs[k].at + f->songs[k].room - XN_BN4_ART;
 	}
-	CHECK(XN_BN4_CHIP_SPRITE_SIZE >= 60988u && art4 && art4 <= XN_BN4_CHIP_ART_END - XN_BN4_CHIP_ART && art4 <= XN_BN4_END - XN_BN4_ART &&
+	CHECK(XN_BN4_CHIP_SPRITE_SIZE >= 65464u && art4 && art4 <= XN_BN4_CHIP_ART_END - XN_BN4_CHIP_ART && art4 <= XN_BN4_END - XN_BN4_ART &&
 		XN_BN4_HELD + XN_BN4_HELD_WITH < XN_BN4_CODE && XN_BN4_HELD >= XN_BN4_ARTS + XN_BN4_SEATS,
-		"free space: a BN4 Navi chip's Navi's rooms hold GutsMan's sprite and the largest Navi's art (%#x of %#x)", (unsigned)art4,
+		"free space: a BN4 Navi chip's Navi's rooms hold Bass's sprite and the largest Navi's art (%#x of %#x)", (unsigned)art4,
 		(unsigned)(XN_BN4_CHIP_ART_END - XN_BN4_CHIP_ART));
 	int navi4 = 0;
 	for (int i = 0; i < xchips_bn4_count; ++i) {
@@ -5381,11 +5370,14 @@ static void test_free_space(void) {
 		if (u->kind != XCHIP_NAVI) continue;
 		const XChipReg4 *row = NULL;
 		for (int k = 0; k < xreg4_count && !row; ++k)
-			if (xreg4_rows[k].how == XREG_MOVED && xreg4_rows[k].twin && xreg4_rows[k].sub == u->number) row = &xreg4_rows[k];
+			if ((xreg4_rows[k].how == XREG_MOVED || xreg4_rows[k].how == XREG_PA) &&
+				xreg4_rows[k].twin && xreg4_rows[k].sub == u->number) row = &xreg4_rows[k];
 		bool seat = false;
 		for (int k = 0; k < xnavi_bn4_count; ++k) seat = seat || xnavi_bn4[k]->code.first_id == (int)(XN_BN4_FIRST_ID + 4u * (unsigned)(u->navis - 1));
-		navi4 += row && seat && u->navis && u->number == XC4_FIRST_SUPPORT + u->bn5 && !u->share;
-		CHECK(row && seat, "chips: BN4's Navi chip unit %s has a row that takes its number and an installed Navi at its seat", u->code.name);
+		/* (or a sprite alone, a Navi no battle moved: the seat no moved Navi's, its number BN4's list 2's of the sprite) */
+		bool lone = u->sprite && !seat && u->sprite == u->navis;
+		navi4 += row && (seat || lone) && u->navis && u->number == XC4_FIRST_SUPPORT + u->bn5 && !u->share;
+		CHECK(row && (seat || lone) && (!u->sprite || lone), "chips: BN4's Navi chip unit %s has a row that takes its number and an installed Navi at its seat, or a sprite alone at a seat no moved Navi has", u->code.name);
 	}
 	CHECK(navi4 >= 1, "chips: BN4's Navi chips' units, each with its row and its Navi (%d)", navi4);
 	/* (a unit whose object sounds as it steps MegaMan in, XChipUnit.step_in: a Navi chip's alone, no wrapper's place taken
@@ -5405,7 +5397,8 @@ static void test_free_space(void) {
 	int waits = 0;
 	for (int i = 0; i < xchips_bn4_count; ++i) {
 		const XChipUnit *u = &xchips_bn4[i];
-		if (!u->waits[0] && !u->waits[1]) continue;
+		if (!u->waits[0] && !u->waits[1] && !u->waits[2]) continue;
+		CHECK(!u->waits[2] || (u->waits[0] == 0x1E && u->waits[2] == 0x1E), "chips: a third wait keeps BN6's outer counts");
 		bool ok = u->kind == XCHIP_NAVI && !u->wait && !u->step_in && !u->code.nstates && u->waits[0] >= 2 && u->waits[1] >= 3;
 		waits += ok;
 		CHECK(ok, "chips: %s's waits are a Navi chip's unit's, its home's states' place its own", u->code.name);
@@ -5475,10 +5468,10 @@ static void test_free_space(void) {
 		{ "the panels' flags", XP_FLAGS, XP_FLAGS + XPANEL_TYPES * 4 }, { "the lava's cooling", XP_STUB, XP_TILES },
 		{ "the tile table", XP_TILES, XP_TILES + XP_TILES_SIZE }, { "the magnet's pull", XP_PULL, XP_PULL + 0x100 },
 	};
-	/* (BN6's 13 types, lava 13, sea 14, the magnet panel 15, BN4's Hole 16; a type past 31 would reach the flags' side bits,
+	/* (BN6's 13 types, lava 13, sea 14, the magnet panel 15, BN4's Hole 16 and holding panel 17; a type past 31 would reach the flags' side bits,
 	 * docs/rom/battle.md, BN6's panel types and who holds each) */
 	CHECK(XP_AT == FREE_PANELS && XPANEL_LAVA == 13 && XPANEL_SEA == 14 && XPANEL_MAGNET == 15 && XPANEL_HOLE == 16 &&
-		XPANEL_TYPES == XPANEL_HOLE + 1 && XPANEL_TYPES <= 32 && XP_TILES_SIZE == XPANEL_TYPES * 6 * 32,
+		XPANEL_HOLDING == 17 && XPANEL_TYPES == XPANEL_HOLDING + 1 && XPANEL_TYPES <= 32 && XP_TILES_SIZE == XPANEL_TYPES * 6 * 32,
 		"free space: the panels at %08x, %d types", (unsigned)XP_AT, XPANEL_TYPES);
 	regions_apart("the lava and sea", panels, (int)(sizeof panels / sizeof *panels), FREE_PANELS, FREE_PANELS_END);
 	/* (the Navis' room's battle sprites first, one copy for every track: the Navis' track's xnavi_sprites.c) */
@@ -6529,8 +6522,16 @@ static void test_xchips(void) {
 		"xchips: BN6's SP by its mark, its EX and V1 not");
 	CHECK(!xchips_bn4_paid(205) && xchips_reward_bn4(205 | 18 << 9) == (0x4000 | XCHIPS_STAND_IN), "xchips: no BN4 chip paired without the ROMs, the stand-in");
 	/* (a dark chip of BN4's never a reward, though it plays: BN4's row 114 names ElemDark; FlmLine1, GutsMan and Cannon not kept out) */
-	CHECK(xchips_kept_out(0) && xchips_kept_out(697) && xchips_kept_out(601) && xchips_kept_out(527) && xchips_kept_out(730) &&
-		!xchips_kept_out(595) && !xchips_kept_out(535) && !xchips_kept_out(1), "xchips: BN4's dark chips kept out of rewards, the rest not");
+	const XChipReg4 *chain = xreg4_of(211);
+	CHECK(chain && chain->bn6 == XREG_BUGCHAIN && chain->codes[1] == CHIP_CODE_STAR && chain->how == XREG_MOVED,
+		"xchips: the Square lends BugChain *");
+	const int excluded[] = { 281, 286, 287, 288 };
+	for (unsigned i = 0; i < sizeof excluded / sizeof excluded[0]; ++i) {
+		const XChipReg4 *row = xreg4_of(excluded[i]);
+		CHECK(row && row->how == XREG_EXCLUDED && !library_plays(row->bn6), "xchips: source-only BN4 chips stay out");
+	}
+	CHECK(xchips_kept_out(0) && xchips_kept_out(697) && xchips_kept_out(601) && xchips_kept_out(527) && xchips_kept_out(730) && xchips_kept_out(XREG_BUGCHAIN) &&
+		!xchips_kept_out(595) && !xchips_kept_out(535) && !xchips_kept_out(1), "xchips: BN4's dark chips and BugChain kept out of solo rewards");
 	/* (a reward entry of BN5's as BN6's: no chip paired without the ROMs,
 	 * the stand-in's zenny; zenny, BugFrags and none as they are) */
 	CHECK(xchips_reward_bn6(0x0001) == (0x4000 | XCHIPS_STAND_IN) && xchips_reward_bn6(0x43E8) == 0x43E8 && xchips_reward_bn6(0xC003) == 0xC003 &&
@@ -7111,6 +7112,7 @@ static void test_chip_records(void) {
 	 * a row that plays, BN6's kinds; with BN5's they fit the list's room, a word each for BN6's 43, theirs and the 0) */
 	uint32_t pa_bytes = 0;
 	bool pas4_ok = true;
+	unsigned darkneo = 0;
 	for (int i = 0; i < xchips_pas_count; ++i) pa_bytes += 4u + 2u * (xchips_pas[i].kind == 4 ? xchips_pas[i].n : 1u);
 	for (int i = 0; i < xchips_pas4_count; ++i) {
 		const XChipPa *q = &xchips_pas4[i];
@@ -7119,9 +7121,14 @@ static void test_chip_records(void) {
 		pas4_ok = pas4_ok && pa && pa->how == XREG_PA && pa->sub != 0xFF && (q->kind == 0 || q->kind == 4) && q->n <= XCHIP_PA_PARTS;
 		for (int j = 0; pas4_ok && j < (q->kind == 4 ? q->n : 1); ++j) {
 			const XChipReg4 *part = xreg4_at(q->parts[j]);
-			pas4_ok = part && (part->how == XREG_MOVED || part->how == XREG_RECORD);
+			if (q->pa == 605 && j == 2) {
+				pas4_ok = q->kind == 4 && q->n == 3 && q->parts[0] == 528 && q->parts[1] == 587 &&
+					(q->parts[2] == 301 || q->parts[2] == 306) && pa->twin && pa->sub == 0xC6;
+				darkneo |= q->parts[2] == 301 ? 1u : 2u;
+			} else pas4_ok = part && (part->how == XREG_MOVED || part->how == XREG_RECORD);
 		}
 	}
+	CHECK(darkneo == 3u && xchips_kept_out(XREG_BUGCHAIN), "DarkNeo requires DrkLine, NetBattle-only BugChain and native Bass or BassAnly");
 	CHECK(pas4_ok && xchips_pas4_count > 0 && pa_bytes + 4u * (BN6_PA_COUNT + (uint32_t)(xchips_pas_count + xchips_pas4_count) + 1u) <= FREE_CHIP_PAS_END - FREE_CHIP_PAS,
 		"Program Advances: BN4's recipes are of rows that name their unit, their parts rows that play, and fit the list's room with BN5's (%u bytes)", (unsigned)pa_bytes);
 	/* (one whose code is moved, XREG_MOVED: BN6's support family and the row's subfamily; a Navi chip's, the family its row's
@@ -7446,7 +7453,7 @@ static void test_darkchips(void) {
 		if (dark_bn6_id(k)) bad += dark_bn6_id(k) != dark_chip_id(k);
 	}
 	CHECK(!bad, "dark: %d of the twelve kinds off their chips (BN5's 187-198 by the registry)", bad);
-	CHECK(dark_chip_kind(0x47) < 0 && dark_chip_kind(0) < 0 && dark_chip_kind(213) < 0 && dark_chip_kind(221) < 0 && !dark_chip_id(12) && !dark_chip_id(-1),
+	CHECK(dark_chip_kind(0x47) < 0 && dark_chip_kind(0) < 0 && dark_chip_kind(213) < 0 && dark_chip_kind(221) < 0 && !dark_chip_id(DARK_TOTAL) && !dark_chip_id(-1),
 		"dark: other chips and kinds are none");
 	unsigned six = dark_kinds_offered(false, false), five = dark_kinds_offered(true, false);
 	CHECK(six == (1u << 1 | 1u << 6 | 1u << 7 | 1u << 2), "dark: BN6's flame offers its four (%#x)", six);
@@ -7505,6 +7512,17 @@ static void test_darkchips(void) {
 	int k8 = dark_flame_of(99, 8, 0, true, six);
 	CHECK(k8 >= 0 && k8 != k, "dark: the next act's flame another kind (%d, %d)", k8, k);
 	CHECK(dark_flame_of(99, 8, 0, false, five) >= 0, "dark: BN5's flame on that layer picked anew, not BN6's kept");
+	for (int j = 0; j < DARK_FOUR; ++j) {
+		int depth = 11 + 3 * j;
+		int offer = dark_flame_four(99, depth, 0);
+		CHECK(offer >= DARK_KINDS && offer < DARK_TOTAL && !dark_count(offer), "dark: BN4 offers a fresh kind");
+		const XChipReg4 *row = xreg4_at(dark_chip_id(offer));
+		CHECK(row && xreg4_dark(row->bn6) && memchr(row->codes, dark_flame_code(offer), sizeof row->codes),
+			"dark: a BN4 offer has its own dark row and valid code");
+		dark_give(offer);
+		CHECK(dark_count(offer) && dark_flame_four(99, depth, 0) == offer, "dark: kept on its layer");
+	}
+	CHECK(dark_flame_four(99, 50, 0) < 0, "dark: all BN4 flame chips taken");
 	dark_new_run(99);
 	int v[3];
 	dark_price_hp(100, 120, 50, v);
@@ -7629,8 +7647,8 @@ static double filtered_rms(SoundFilter mode, double hz) { return side_rms(mode, 
 static double db(double r) { return 20.0 * log10(r); }
 
 /* The Jukebox's songs (docs/game/pet.md, The Jukebox): every song of each
- * game's music player once (BN6's 0x01-0x25; BN5's 0x01-0x24 but its
- * empty 0x0A: docs/rom/), each in a section, each name a row's */
+ * game's music player once (BN6's 0x01-0x25; BN5's 0x01-0x29 but its
+ * duplicate title 0x0A, docs/rom/bn5-ds.md), each in a section, each name a row's */
 /* The chip archive (archive.h, docs/game/meta/archive.md): the gift's pack
  * by the kinds archived, its steps rising and capped; a chip's codes whole
  * as a mask; and with no ROM no chip is a kind it takes, so nothing is sent
@@ -7686,7 +7704,8 @@ static void test_library_pages(void) {
 		const XChipReg *r = xreg_at(s->chip);
 		const XChipReg4 *own = xreg4_of(s->own);
 		/* (its own row's id where it has one, sitting out until its code plays, on BN6's or moved; else the run's chip of its name: BN6's or BN5's) */
-		if (own) CHECK(own->bn6 == s->chip && own->how != XREG_PA && library_plays(s->chip) == ((own->how == XREG_RECORD || own->how == XREG_MOVED) && !xreg4_dark(s->chip)),
+		if (own) CHECK(own->bn6 == s->chip && own->how != XREG_PA &&
+			library_plays(s->chip) == ((own->how == XREG_RECORD || own->how == XREG_MOVED) && own->bn4 != 211),
 			"library: BN4's chip %d fills its slot with its own row's id, hidden until it plays and while it is dark", s->own);
 		else CHECK(r ? r->how != XREG_PA : s->chip < XCHIPS_BN6, "library: BN4's chip %d fills its slot with chip %d, none of BN6's folder chips nor the registry's", s->own, s->chip);
 		hidden4 += own != NULL;
@@ -7707,9 +7726,10 @@ static void test_library_pages(void) {
 	CHECK(library_rows_check(back, 2) == 2 && library_rows_check(twice, 2) == 2 && library_rows_check(cls, 1) == 1 && library_rows_check(none, 1) == 1 && !library_rows_check(rows, 5),
 		"library: a number out of order, a chip twice, a fourth class and no chip refused");
 	/* (what plays: the registry's own over BN6's code or moved, no DarkChip, no Program Advance; BN6's by its pool, none without its ROM) */
-	/* (a dark chip of BN4's that plays, unlisted while nothing hands one out: Hole, DrkLine, ElemDark, BugCurse; FlmLine1 listed) */
-	CHECK(!library_plays(527) && !library_plays(528) && !library_plays(697) && !library_plays(730) && library_plays(595),
-		"library: BN4's dark chips that play are not listed, FlmLine1 is");
+	CHECK(library_plays(534) && library_plays(726) && !library_plays(XREG_BUGCHAIN) && !library_plays(XREG4_FINAL_GUN),
+		"library: DS chips can be earned. A loan or command is not a permanent acquisition");
+	CHECK(library_plays(527) && library_plays(528) && library_plays(697) && library_plays(730) && library_plays(595),
+		"library: the flame makes BN4's numbered dark chips collectible");
 	CHECK(library_plays(411) && !library_plays(214) && !library_plays(350) && !library_plays(1) && !library_plays(603), "library: MrkCan1 plays, a DarkChip, a Program Advance and an id of no chip do not");   /* (603: between BN4's pack ids and its Program Advances, XREG4_PACK_FIRST on) */
 	/* (BN5's page without BN6's ROM: its own chips' slots, filled from the profile's Library) */
 	Profile kept = profile;
@@ -7731,16 +7751,16 @@ static void test_library_pages(void) {
  * next ROM's songs cannot be forgotten. */
 static const struct { const char *name; int first, last; } juke_music[] = {
 	{ "BN6", 0x01, 0x25 },   /* (its 0x00 no song) */
-	{ "BN5", 0x01, 0x24 },   /* (its 0x00 no song) */
+	{ "BN5", 0x01, 0x29 },   /* (its 0x00 no song) */
 	{ "BN4", 0x00, 0x21 },   /* its title is 0x00 */
 };
 static const struct { int game, song; const char *why; } juke_left_out[] = {
-	{ 1, 0x0A, "an empty header on player 0, no music" },
+	{ 1, 0x0A, "Double Team DS shares the title cue at 0x01" },
 };
 
 static void test_recordings(void) {
 	uint32_t songs[ALBUM_SLOTS] = { 0 };
-	CHECK(!album_count(songs, 7) && album_count(NULL, 7) == 106, "a blank Jukebox, three cartridges");
+	CHECK(!album_count(songs, 7) && album_count(NULL, 7) == 111, "a blank Jukebox, three cartridges");
 	for (int ai = 0; ai <= PARTNER_FAMILIES; ++ai) {
 		const JukeSong *s = album_favourite(ai);
 		CHECK((s != NULL) == partner_family(ai) && (!s || (!s->game && album_fan(s) == ai)), "a signature song for family %d", ai);
@@ -7755,10 +7775,10 @@ static void test_recordings(void) {
 	for (uint32_t key = 100; key < 136; ++key)
 		CHECK(album_find(songs, 1, key, 1), "a new BN6 recording");
 	CHECK(!album_find(songs, 1, 144, 0) && album_count(songs, 1) == 37, "every BN6 recording once");
-	for (uint32_t key = 200; key < 269; ++key)
+	for (uint32_t key = 200; key < 274; ++key)
 		CHECK(album_find(songs, 7, key, 0), "the guest cartridges expand the collection");
-	CHECK(!album_find(songs, 7, 270, 0) && album_count(songs, 7) == 106, "a full album");
-	CHECK(album_count(songs, 1) == 37 && album_count(songs, 5) == 71 && album_count(songs, 3) == 72,
+	CHECK(!album_find(songs, 7, 275, 0) && album_count(songs, 7) == 111, "a full album");
+	CHECK(album_count(songs, 1) == 37 && album_count(songs, 5) == 71 && album_count(songs, 3) == 77,
 		"putting a cartridge away hides only its recordings");
 }
 
@@ -7791,7 +7811,7 @@ static void test_jukebox_songs(void) {
 		}
 		for (int k = 0; k < JUKE_KINDS; ++k) CHECK(per[g][k] <= JUKE_SECTION_MOST, "jukebox: section %d of %s holds %d", k, juke_music[g].name, per[g][k]);
 	}
-	CHECK(jukebox_song_count == want && want == 37 + 35 + 34, "jukebox: %d songs, %d wanted", jukebox_song_count, want);
+	CHECK(jukebox_song_count == want && want == 37 + 40 + 34, "jukebox: %d songs, %d wanted", jukebox_song_count, want);
 }
 
 static void test_sound_filter(void) {

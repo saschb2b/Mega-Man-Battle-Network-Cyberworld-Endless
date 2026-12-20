@@ -122,7 +122,14 @@ MegaMan's HP is full, the director's each frame on the map, so he keeps
 his patch; `0x1452` that a super
 boss's staging has Bass's stone shake and crack (it was the Guardian
 Data's second way on, until the act's ways became ports at home, issue
-#86; [Super bosses](../../game/bosses/super-bosses.md)); `0x1453`
+#86; [Super bosses](../../game/bosses/super-bosses.md)).
+On a BN4 guardian's layer without a legend the same flag is
+`LAYER_BN4_DS_FLAG`. It selects the DS chip in the Guardian Data
+script after a win with dark power. The script holds both prizes
+from generation, sharing the HP cap and the draft. The flag survives
+a Continue with the data still there. A super boss's seal and this
+choice never share a layer.
+`0x1453` records
 that the layer's collector's vault gave its chip; `0x1454` that the super
 boss strikes his pose out of the white (it was the Guardian Data's dark
 way into the Undernet); `0x1455` that the

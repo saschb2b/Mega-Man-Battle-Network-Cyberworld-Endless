@@ -1,0 +1,28 @@
+[
+ {
+  "name": "RedSun has no base power",
+  "spec": "bn4_chip_redsun",
+  "poke": [
+   "080195DA:2000:2"
+  ],
+  "what": "Set the base power in the moved RedSun routine to zero. The test should catch it when MegaMan reads the power."
+ },
+ {
+  "name": "RedSun loses its sound",
+  "spec": "bn4_chip_redsun",
+  "poke": [
+   "080DDCE8:46C0:2",
+   "080DDCEA:46C0:2"
+  ],
+  "what": "Remove the attack's call to play its own sound."
+ },
+ {
+  "name": "RedSun fails to restore the user",
+  "spec": "bn4_chip_redsun",
+  "poke": [
+   "080E861C:46C0:2",
+   "080E861E:46C0:2"
+  ],
+  "what": "Remove the second call to the effect that hides and restores MegaMan. He should remain hidden after the chip finishes."
+ }
+]

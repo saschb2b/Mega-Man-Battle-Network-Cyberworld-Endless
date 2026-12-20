@@ -1,0 +1,12 @@
+{
+ "bn4": "0xA1",
+ "bn6": "0x20C",
+ "clock": "state",
+ "chips": [
+  "0xFB",
+  "0xFC",
+  "0xFD"
+ ],
+ "what": "AquaManChip's sound 0xA1, its copy",
+ "why": "The AquaManChip unit calls PlaySoundEffect at 080D361C in BN4. Its moved code calls the shim for the same song in BN6's grown table, slot 0x20C (tools/xchiprecipe_bn4.py SOUND_SLOTS and src/audio/xsong.c XSOUNDS). Only for this unit's chips."
+}

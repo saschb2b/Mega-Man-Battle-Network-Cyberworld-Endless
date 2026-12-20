@@ -619,6 +619,12 @@ is used.
     game's first folder inside the battle's snapshot, its chips owned as
     BN6 marks a chip it gives, so the run's folder is what it was
     afterwards.
+  - With Real-Op on, the [operator's editor](real-op.md) works on a
+    copy for this visit and adds CannMode, SwrdMode and FinalGun. Its
+    changes stay in the builder's state. The saved Lab folder and the
+    run's folder stay untouched. Both editors offer eligible held BN4
+    rows from the wider pack. Chip marks and keys stop at 511. BugChain
+    stays in NetBattles.
   - *It is changed in BN6's own folder editor*, not a screen of ours. A
     on the row puts the held battle back, keeps the game again as a test
     battle does, fills the pack with every chip the profile has held in

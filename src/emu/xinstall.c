@@ -23,7 +23,7 @@
 /* before each frame where BN4's ROM is read: a Navi chip's Navi's rooms (xnavi_bn4_chip.h), then the pool's pointing; BN4's
  * united Soul's room (soullook.h) */
 static void bn4_frame(void) {
-	xnavi_bn4_chip_frame();
+	xnavi_bn4_chip_frame(false);
 	xnavi_bn4_sounds_frame();
 	soullook_frame();
 }

@@ -15,6 +15,6 @@ int economy_tourney_prize(int depth, int chip[3], int code[3]) {
 	if (!run_tourney_at(depth) || !(h >> 8 & 1)) return 0;
 	RunBracket b;
 	bracket_draw(depth, 0, 0, &b);
-	chip[0] = bracket_chip(b.prize[2], b.prize_version[2], depth, &code[0]);
+	chip[0] = bracket_chip(b.navi[2], b.version[2], depth, false, &code[0]);
 	return chip[0] > 0 ? 1 : 0;
 }

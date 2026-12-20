@@ -135,11 +135,13 @@ static void fight(void) {
 
 bool tourney_fighting(void) { return T.state == T_FIGHT; }
 
-void tourney_battle_over(bool won, bool spared) {
+void tourney_battle_over(bool won, bool spared, bool dark) {
 	if (T.state != T_FIGHT) return;
 	tourney_round_record(&T.b, T.round, won);
-	if (won) ++T.round;
-	else {
+	if (won) {
+		T.b.dark[T.round] = dark;
+		++T.round;
+	} else {
 		/* (out: kept at once, nothing owed him; one try) */
 		T.out = true;
 		T.spared = spared;

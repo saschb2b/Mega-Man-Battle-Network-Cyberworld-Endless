@@ -1,0 +1,103 @@
+{
+ "game": "bn4",
+ "against": "bn6",
+ "dev": [
+  "bn4families"
+ ],
+ "foes": "06@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 210,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "lag": 1,
+ "about": "Red Sun's Roll DS (223, registry 534). Play after taking 200 damage, at frame 120 against a 250 HP Mettaur with two Hole panels, one on each side. Compare the power from BN4's 1023 in both engines. BN6's Roll uses its own animation and sound. Check every frame of the damage and recovery, each three times the attack power (120). Red Sun requires dark karma to play DS chips.",
+ "folder4": [
+  "22DF"
+ ],
+ "folder6": [
+  "216:11"
+ ],
+ "cust4": {
+  "1": [
+   [
+    "",
+    10
+   ],
+   [
+    "A",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "START",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "A",
+    2
+   ]
+  ]
+ },
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "keys": [
+  [
+   120,
+   "A",
+   2
+  ]
+ ],
+ "subject": "megaman",
+ "panels": [
+  "13:B/10@1",
+  "61:B/10@1"
+ ],
+ "karma4": 0,
+ "effect_hp": [
+  [
+   1,
+   2000,
+   250
+  ],
+  [
+   89,
+   1800,
+   250
+  ],
+  [
+   124,
+   1920,
+   130
+  ]
+ ]
+}

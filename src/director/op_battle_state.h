@@ -7,6 +7,11 @@
 #include <stdint.h>
 
 #include "bn6_chips.h"
+#include "xchips_registry.h"
+
+#define OP_MODE_TIME    480     /* BN4's side timer for a Cannon or Sword order */
+#define OP_FINAL_CHARGE 120     /* FinalGun's wind-up, in running battle frames */
+#define OP_LONG_SWORD   73      /* BN6's LongSwrd, fired at BN4's power */
 
 #define OP_SLOTS        3       /* live chips shown along the bottom bar */
 #define OP_COST_STD     0x2000  /* 50% Custom gauge: Standard / support chip */
@@ -32,6 +37,7 @@ typedef struct {
 	int col_order;                  /* OP_COL_BACK, OP_COL_MID, OP_COL_FRONT */
 	int pa_id;                      /* > 0 when all 3 live slots form a Program Advance */
 	uint16_t pending_chip;          /* chip currently injected in BN6_BATTLE_HAND, 0xFFFF none */
+	int mode, mode_ticks;           /* Lab order and its time left (FinalGun fires at zero) */
 	int pending_frames;             /* frames waiting for MegaMan AI to execute pending_chip */
 	int boost_atk;                  /* armed Atk+10/30 boost waiting for next compatible attack */
 	int boost_navi;                 /* armed Navi+20 boost waiting for next Navi chip */
@@ -57,6 +63,9 @@ typedef struct {
 } OpBattleState;
 
 extern OpBattleState OP;
+
+/* The AI has lined up its next shot. Queue it once, with the held order's power. */
+void op_mode_shot(int id);
 
 /* The player's order relative to the front of the field. The HUD shows
  * owned ground even where MegaMan has found an obstacle. */

@@ -70,10 +70,31 @@ SHAPE_WORD = ('push', 'push', 'movs', 'bl', 'adds3', 'pop', 'bcc', 'strb', 'strb
               'movs', 'str', 'pop')
 WORD_STORES = ('str r7, [r0, #0x4c]', 'str r1, [r7, #0x0]')
 # ... KendoMan's (0x080C89C0) the same but that his Navi keeps the word's address at +0x48 (his 0x080C2498-side clears read it there)
-WORD_STORES_KEPT = ('str r7, [r0, #0x4c]', 'str r7, [r0, #0x48]')
+# WoodMan's 0x080C9A70 keeps it at +0x40 with the same word store.
+WORD_STORES_KEPT = ('str r7, [r0, #0x4c]', 'str r7, [r0, #0x48]', 'str r7, [r0, #0x40]')
 # BN4's Navi chip objects read against BN6's Navi object (NAVI_OBJECT6), each by hand in both ROMs: BN4's fourth-kind type ->
 # why BN6's object serves in its place. One not here is a decision
+SPRITE_ONLY = {7: "ProtoMan's (HawkCut's Navi)", 8: "NumberMan's (NumbrBl's Navi)"}
 OBJECTS = {
+    0x46: "WindMan's (0x080E6E68): FireMan's 0x0F with registers r4, r6 and r7 saved and restored, the parameter "
+          "at +4 a word, the spawner 0x080C3F8E. Only the wait after his attack differs (WAITS)",
+    0x16: "AquaMan's (0x080E3958): GutsMan's 0x10 with extra saved registers r4, r6 and r7 and a call "
+          "at 0x080E3A18 to his spawner (0x080BB132). The same check of the user's version byte",
+    0x0F: "FireMan's (0x080E30BC): GutsMan's 0x10 without the user's version check, his parameter just "
+          "the low byte of +4 (the upper three bytes zero in all three chip records), his spawner 0x080B9482",
+    0x70: "WoodMan's (0x080E9DDC): ColdMan's 0x7B with the call at 0x080E9E60 to his spawner (0x080C9A70), "
+          "the word's address held at +0x40",
+    0x0B: "TopMan's (0x080E2B54): ColdMan's 0x7B with his own spawner (0x080B8748), r4 from +4 a byte "
+          "where ColdMan's object loads a word. The upper three bytes are zero in all three chip records",
+    0x18: "BurnerMan's (0x080E3AE8): as TopMan's 0x0B, his spawner 0x080BE328. The same three zero parameter bytes",
+    0x0E: "SparkMan's (0x080E2FEC): as TopMan's 0x0B, his spawner 0x080B8B94. The same three zero parameter bytes",
+    0x69: "NumbrBl's (0x080E970C): HawkCut's object (0x68) with the call at 0x080E97BA to NumberMan's spawner "
+          "(0x080C8E98), the same registers and waits",
+    0x68: "HawkCut's (0x080E95E0): RollAro's object (0x63) but for the registers its state that calls the Navi's spawner "
+          "uses on the way (r7 for the power's low half where RollAro's uses r3; the side in r3 before them): the same "
+          "words handed, r3 his side, which his spawner (GutsMan's shape) overwrites before it reads it",
+    0x78: "DarkNeo's object (0x080EA668), as ColdMan's, with the same waits: step out by side, r3 zero for "
+          "the first kind's 0x51 (0x080CB6E4), its word at +0x48, and step in on the frame the second count expires",
     0x10: "GutsMan's (0x080E31E8): its four states are BN6's Navi object's instruction for instruction (MegaMan stepped out and "
           "0x1E frames, the Navi's spawner called and his word waited for, 0x1E frames, MegaMan stepped in and 0x1E frames) but "
           "for three things. It steps MegaMan out by BN4's fourth-kind 0x0C (0x080E2D26, by his side), BN6 by its first-kind "
@@ -127,6 +148,12 @@ IN_NOW = {
 # at stubs of the unit's home that, for this unit's number alone, set BN6's timers so that the Navi is called and MegaMan
 # stepped in on BN4's frames (src/emu/xchips_code.c waits_stage)
 WAITS = {
+    0x46: ((0x1E, 0x3C, 0x1E), "WindMan's state 8 (0x080E6F30) waits 0x3C before the step in, the other counts BN6's"),
+    0x70: ((0x0A, 0x14), "WoodMan's object (0x080E9DDC) counts the same frames in ColdMan's states"),
+    0x0B: ((0x0A, 0x14), "TopMan's object (0x080E2B54) counts the same frames in ColdMan's states"),
+    0x18: ((0x0A, 0x14), "BurnerMan's object (0x080E3AE8) counts the same frames in ColdMan's states"),
+    0x0E: ((0x0A, 0x14), "SparkMan's object (0x080E2FEC) counts the same frames in ColdMan's states"),
+    0x78: ((0x0A, 0x14), "DarkNeo's object waits as ColdMan's (0x080EA6BC, 0x080EA6F6)"),
     0x7B: ((0x0A, 0x14), "ColdMan's object steps MegaMan out and counts 0x0A down in the same frame (0x080EAADC-0x080EAAF2), "
                          "calls the Navi's spawner on the frame its count goes under 0 (the eleventh), counts 0x14 down only "
                          "while his word is 0 (0x080EAB16-0x080EAB22) and steps MegaMan in and ends on the frame that count "
@@ -154,10 +181,16 @@ def navi_blocks():
     file names it, the Navi)"""
     with open(NAVIS_C, encoding='utf-8') as fh:
         text = fh.read()
+    # A routine between a copied function and its literal pool can lie inside the block while
+    # its bytes were zeroed. WindMan's movement test at 0x0800AE10 is in just such a gap.
+    gaps = {}
+    for name, body in re.findall(r'static const XvData (\w+)_data\[\] = \{(.*?)\};', text, re.S):
+        zero = re.findall(r'\{ 0x([0-9A-F]{8}), 0x([0-9A-F]{8}), XV_ZERO \}', body)
+        gaps[name] = [(int(lo, 16), int(hi, 16)) for lo, hi in zero]
     out = []
     for name, body in re.findall(r'static const XvBlock (\w+)_blocks\[\] = \{(.*?)\};', text, re.S):
         for lo, hi, base, off in re.findall(r'\{ 0x([0-9A-F]{8}), 0x([0-9A-F]{8}), (XN_BN4_CODE) \+ 0x([0-9A-F]+),', body):
-            out.append((int(lo, 16), int(hi, 16), base, int(off, 16), name))
+            out.append((int(lo, 16), int(hi, 16), base, int(off, 16), name, gaps.get(name, ())))
     return out
 
 
@@ -301,6 +334,12 @@ def begin(b4, b6, f, ty4):
     ty1, lo1, hi1 = hit
     f.entry, f.ty, f.lo, f.hi = spawner, ty1, lo1, hi1
     f.regions, f.roots = [(lo1, hi1, ('1', ty1))], [spawner, lo1]
+    if ty1 == 0x12:
+        # FireMan's key sequence table starts ten bytes before his dispatch entry. His code's two
+        # pointers to that table and its pointer to the sequence move with the block (X4.pointers).
+        if b4.u32(lo1 - 10) != lo1 - 6 or b4.u32(lo1 - 6) != 0x00100080 or b4.u16(lo1 - 2):
+            f.decide('object', "FireMan's command sequence is not before his routine")
+        f.regions[0] = (lo1 - 10, hi1, ('1', ty1))
     f.moved1 = {ty1: dict(lo=lo1, hi=hi1, routine=lo1)}
     f.navi_blocks, f.navi_calls = navi_blocks(), {}
     f.notes.append(f'the chip\'s Navi, the first kind\'s {ty1:#x} ({lo1:08X}-{hi1:08X}), which his spawner ({spawner:08X}) spawns: moved')
@@ -309,8 +348,8 @@ def begin(b4, b6, f, ty4):
 
 def navi_block(f, t):
     """the Navi's moved block that holds `t` (the first to install it): the copy's place as the C file names it, else None"""
-    for lo, hi, base, off, name in getattr(f, 'navi_blocks', ()):
-        if lo <= t < hi:
+    for lo, hi, base, off, name, gaps in getattr(f, 'navi_blocks', ()):
+        if lo <= t < hi and not any(a <= t < b for a, b in gaps):
             return f'{base} + 0x{off + t - lo:X}', name
     return None
 
@@ -349,12 +388,30 @@ def spawns1(f, alloc):
 def battle_sprite(f, site, chain, num):
     """his battle sprite (list 2): the moved Navi's own number there, which the Navis' rooms fill (src/emu/xnavi_bn4_room.h);
     True where answered"""
-    hit = navi_sprites().get(num)
+    moved = navi_sprites()
+    hit = moved.get(num)
     if hit is None:
-        f.decide('sprite', f'{site:08X}: his battle sprite 2:{num:#x} is no moved BN4 Navi\'s (src/emu/xnavi_bn4.c)')
+        # (a Navi BN4's battles have not moved: his sprite alone, at his seat's number of list 2, a seat a list 2 number
+        # (Roll's 1 seat 0); the chips' sprite room filled from BN4's ROM as his chip runs, XChipUnit.sprite)
+        seat = num - 1
+        if num not in SPRITE_ONLY or seat in [to - SPRITE_FIRST for to, _ in moved.values()]:
+            f.decide('sprite', f'{site:08X}: his battle sprite 2:{num:#x} is no moved BN4 Navi\'s (src/emu/xnavi_bn4.c) and none of SPRITE_ONLY')
+            return True
+        f.seat, f.sprite = seat, num
+        f.notes.append(f'his battle sprite 2:{num:#x} ({site:08X}): {SPRITE_ONLY[num]}, no moved Navi\'s: his sprite alone at list 2\'s {SPRITE_FIRST + seat:#x} (seat {seat})')
+        f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=2, rn=0, was=num, now=SPRITE_FIRST + seat,
+                           why=f'his battle sprite: BN4\'s list 2 {num:#x}, his seat\'s {SPRITE_FIRST + seat:#x} in BN6 (the sprite alone)'))
         return True
     to, name = hit
     f.seat = to - SPRITE_FIRST
+    if site == 0x080CB382:
+        f.imms.append(dict(at=0x080CB3C0, form='THUMB_ADDS', rd=4, rn=0, was=num, now=to,
+                           why="DarkNeo's shadow: the battle sprite as the second byte of r4 at 0x080CB3C6"))
+    # A Navi's effect that uses his battle sprite (DarkNeo's Bass, 0x59) is installed by the Navi already.
+    with open(NAVIS_C, encoding='utf-8') as fh:
+        found = re.search(r'static const XvId ' + re.escape(name) + r'_effects\[\] = \{(.*?)\};', fh.read(), re.S)
+    if found:
+        f.navi_effects = {(num, int(k, 16)): int(v, 16) for k, v in re.findall(r'\{ 0x([0-9A-F]+), 0x([0-9A-F]+) \}', found[1])}
     f.notes.append(f'his battle sprite 2:{num:#x} ({site:08X}): {name}\'s, list 2\'s {to:#x} (seat {f.seat})')
     f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=2, rn=0, was=num, now=to,
                        why=f'his battle sprite: BN4\'s list 2 {num:#x}, the moved Navi\'s {to:#x} in BN6 ({name}\'s)'))

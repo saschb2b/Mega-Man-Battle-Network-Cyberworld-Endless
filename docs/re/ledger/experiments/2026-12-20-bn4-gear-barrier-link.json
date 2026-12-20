@@ -1,0 +1,7 @@
+{
+  "feature": "BN4's chips in BN6's tables",
+  "date": "2026-12-20",
+  "name": "Metal gears, GodHammr, SignlRed, BlakBarr and BugChain",
+  "result": "All three gears hit the target in paired battles. GodHammr and SignlRed passed 300 frames, the signal also passed 530. The barrier took hits at 89 and 365 and recharged at 269. Removing its tag fails the comparison. BugChain had no solo effect over 300 frames. A two-player trade scenario verified the loan and return. A separate unit test copies the seven bug families in both directions. In arena-bn4/bugchain both cores saw hand 587. Attack+1 on the command line produced Buster 6/1, which changed the opponent’s 0/0 to 6/1. Checking for ROM battle settings instead kept the pair 0/0. Both turn-three DarkNeo recipes reached hand 605 and seat 13, with 48 matching hashes and 416 identical seven-frame replays apiece. Removing the linked art fill lost both seat readings.",
+  "meaning": "Share MetalMan’s obstacle runner. Match the first frame of the signal, regenerate the 150 HP barrier after 180 frames and transfer the acting player’s bugs only to the opposing side of a link battle."
+}

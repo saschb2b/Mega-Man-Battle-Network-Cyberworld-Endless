@@ -108,4 +108,10 @@
 
 #include "bn6_battler.h"   /* the Virus Battler's mode, its own loop: the BtlrCard's data, the five Battlers' records */
 
+/* BN6's equivalent helpers for FinalGun's copy (docs/rom/bn4.md). */
+#define BN6_COPY_BODY     0x080BA2ACu /* a copy of the owner's sprite, palette and position */
+#define BN6_COPY_SPRITE   0x0800FC9Eu /* r0 Navi, r1 form, r1 and r2 out */
+#define BN6_COPY_HIDE     0x080E268Eu /* r0 user, r1 mask */
+#define BN6_COPY_REVEAL   0x080E2718u /* r0 user */
+
 #endif

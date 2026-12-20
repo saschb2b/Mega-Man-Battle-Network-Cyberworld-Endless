@@ -1,0 +1,14 @@
+{
+ "bn4": {
+  "table": "0x080E22C0",
+  "sprite": "0x083DBF10"
+ },
+ "bn6": {
+  "table": "0x080E1C28",
+  "sprite": "0x083AB724"
+ },
+ "why": "The fourth kind's type 6, kind 1 follows a blinded actor. A mark links to the actor's collision data at +0x70 in BN4, +0x4C in BN6. Only a native mark pointing back to the same blinded host is read in the other game's terms. Compare the host, remaining frames, animation and position. BN6 keeps the host's panel on the mark, adds its height to the sprite position and puts the frame data another 0x40 bytes into the sprite.",
+ "evidence": [
+  "bn4_chip_sparkman, t34 through t300. On the first frame both hosts have 478 frames of blindness left, 477 at t35. The animation pointers advance by the same offsets in both games."
+ ]
+}

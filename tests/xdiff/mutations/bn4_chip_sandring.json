@@ -1,0 +1,18 @@
+[
+ {
+  "name": "SandRing leaves a conveyor",
+  "spec": "bn4_chip_sandring",
+  "poke": [
+   "080DB088:220A:2"
+  ],
+  "what": "Return the panel immediate to 10 at the ring's hit, a conveyor in BN6. The test should catch it when the ring sets the panel."
+ },
+ {
+  "name": "SandRing plays ThunSoul's sound",
+  "spec": "bn4_chip_sandring",
+  "poke": [
+   "080DAFBB:91:1"
+  ],
+  "what": "Use ThunSoul's 0x91 in the ring's kind 3 instead of SandRing's 0x8D. The guarded sound calls must choose different slots."
+ }
+]

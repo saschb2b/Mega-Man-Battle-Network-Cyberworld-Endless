@@ -46,7 +46,8 @@ bool chip_pool_older(int id) {
 	const XChipReg *r = xreg_at(id);
 	if (r) return xreg_own(r) && r->how != XREG_DARK && r->how != XREG_PA && r->how != XREG_CAPSULE && r->type <= 2;
 	const XChipReg4 *r4 = xreg4_at(id);
-	return r4 && r4->how != XREG_PA && r4->type <= 2 && r4->mb != XREG4_DARKCHIP_MB;
+	return r4 && id != XREG_BUGCHAIN && (r4->how == XREG_RECORD || r4->how == XREG_MOVED) &&
+	       r4->type <= 2 && r4->mb != XREG4_DARKCHIP_MB;
 }
 
 /* (one of BN5's own or BN4's: by its registry row, where it plays in BN6's
@@ -116,8 +117,8 @@ static void load(void) {
 	for (int x = 1; loaded_bn4 && x < BN4_CHIP_COUNT; ++x) {
 		int id = xchips_bn4_paid(x);
 		/* (never a dark chip of its own, xreg4_dark: one costs 20 max HP a battle it is used in, and a find tells no
-		 * price. The owner's call 10 of docs/multirom/bn4-chips.md; no flame offers BN4's yet, unit 7) */
-		add(CHIP_NET_BN4, id, id > 0 && !xreg4_dark(id) ? chip_pool_tier(id) : -1);
+		 * price. The flame and dark victories offer those chips (docs/multirom/bn4-chips.md, call 10)) */
+		add(CHIP_NET_BN4, id, id > 0 && !xchips_kept_out(id) ? chip_pool_tier(id) : -1);
 	}
 	for (int net = CHIP_NET_BN5; net <= CHIP_NET_BN4; ++net)
 		for (int i = 0; i < listed[net]; ++i) add(CHIP_NET_OLDER, ids[net][i], tiers[net][i]);

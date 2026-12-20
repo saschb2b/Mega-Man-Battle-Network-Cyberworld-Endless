@@ -131,8 +131,8 @@
 #define FREE_BN4_SOUL_LOOK_END (EMU_FREE + 0x2FB000u)
 #define FREE_NEBULA_GREY_ART (EMU_FREE + 0x2FB000u)  /* BN5's Nebula Grey in BN6's engine (seat 21): his battle sprite (BN5's list 2 0x14, 45,984 bytes) and the shared art's sixth room, his attacks' sprites (xnavi_install.c, xnavi_sprites.c) */
 #define FREE_NEBULA_GREY_ART_END (EMU_FREE + 0x320000u)
-#define FREE_BN4_CHIP_SPRITE (EMU_FREE + 0x320000u)  /* a BN4 Navi chip's Navi's battle sprite as the chip is used, one room (the largest of the moved Navis', GutsMan's, 60,988 bytes); in the world zone, the one with room left (xnavi_bn4_chip.c) */
-#define FREE_BN4_CHIP_SPRITE_END (EMU_FREE + 0x32F000u)
+#define FREE_BN4_CHIP_SPRITE (EMU_FREE + 0x320000u)  /* a BN4 Navi chip's Navi's battle sprite as the chip is used, one room (the largest of the moved Navis', Bass's, 65,464 bytes); in the world zone, the one with room left (xnavi_bn4_chip.c) */
+#define FREE_BN4_CHIP_SPRITE_END (EMU_FREE + 0x330000u)
 
 /* ---- code: +0x330000-+0x7A0000, other games' code homes and their per-battle rooms (issue #82): fixed places, the same at every boot with the same ROMs ---- */
 #define FREE_VIRUS_ROOM      (EMU_FREE + 0x330000u)  /* BN6's tables grown for the families, the second-level dispatch (xvirus_grow.c) */
@@ -177,9 +177,9 @@
 #define FREE_CHIP_ART_END    (EMU_FREE + 0x700000u)
 #define FREE_SOULS_ART       (EMU_FREE + 0x700000u)  /* the Souls' art past their room: BN5's effects BN6 redrew, copied (soulcode.c, soulcolonel.c) */
 #define FREE_SOULS_ART_END   (EMU_FREE + 0x710000u)
-#define FREE_BN4_CHIP_STUBS  (EMU_FREE + 0x710000u)  /* BN4's chips' own routines BN6 has no twin of: a side's first actor (BugCurse's target), RollSoul's step out of his shot's lag, a side's player's AI data (LaserMan's chip) (xchips_code.c) */
-#define FREE_BN4_CHIP_STUBS_END (EMU_FREE + 0x7100C0u)
-#define FREE_TAIL            (EMU_FREE + 0x7100C0u)  /* free to FREE_LATE_CODE (free) */
+#define FREE_BN4_CHIP_STUBS  (EMU_FREE + 0x710000u)  /* BN4's chips' own routines BN6 has no twin of: a side's first actor (BugCurse's target), RollSoul's step out of his shot's lag, a side's player's AI data (LaserMan's chip), a temporary body's decoration (PopUp, BlakWeap), BlakWeap's HP bug periods (xchips_code.c) */
+#define FREE_BN4_CHIP_STUBS_END (EMU_FREE + 0x710130u)
+#define FREE_TAIL            (EMU_FREE + 0x710130u)  /* free to FREE_LATE_CODE (free) */
 #define FREE_LATE_CODE       (EMU_FREE + 0x711000u)  /* the late families' code, block by block, past the families' own room (xvirus.c) */
 #define FREE_LATE_CODE_END   (EMU_FREE + 0x720000u)
 #define FREE_BN4_NAVIS       (EMU_FREE + 0x720000u)  /* BN4's Navis in BN6's engine (xnavi_recipe.h XN_BN4_*): their homes (xnavi_bn4.c) */
@@ -302,7 +302,7 @@
 	X("FREE_DEN_WALLS", (EMU_FREE + 0x2DF000u), (EMU_FREE + 0x2E1000u), "", "world") \
 	X("FREE_BN4_SOUL_LOOK", (EMU_FREE + 0x2E1000u), (EMU_FREE + 0x2FB000u), "", "world") \
 	X("FREE_NEBULA_GREY_ART", (EMU_FREE + 0x2FB000u), (EMU_FREE + 0x320000u), "", "world") \
-	X("FREE_BN4_CHIP_SPRITE", (EMU_FREE + 0x320000u), (EMU_FREE + 0x32F000u), "", "world") \
+	X("FREE_BN4_CHIP_SPRITE", (EMU_FREE + 0x320000u), (EMU_FREE + 0x330000u), "", "world") \
 	X("FREE_VIRUS_ROOM", (EMU_FREE + 0x330000u), (EMU_FREE + 0x348000u), "", "code") \
 	X("FREE_FAMILIES", (EMU_FREE + 0x348000u), (EMU_FREE + 0x400000u), "", "code") \
 	X("FREE_CHIPS", (EMU_FREE + 0x400000u), (EMU_FREE + 0x480000u), "", "code") \
@@ -333,8 +333,8 @@
 	X("FREE_TEAM_SOULS", (EMU_FREE + 0x640000u), (EMU_FREE + 0x6A0000u), "", "code") \
 	X("FREE_CHIP_ART", (EMU_FREE + 0x6A0000u), (EMU_FREE + 0x700000u), "", "code") \
 	X("FREE_SOULS_ART", (EMU_FREE + 0x700000u), (EMU_FREE + 0x710000u), "", "code") \
-	X("FREE_BN4_CHIP_STUBS", (EMU_FREE + 0x710000u), (EMU_FREE + 0x7100C0u), "", "code") \
-	X("FREE_TAIL", (EMU_FREE + 0x7100C0u), (EMU_FREE + 0x711000u), "", "code") \
+	X("FREE_BN4_CHIP_STUBS", (EMU_FREE + 0x710000u), (EMU_FREE + 0x710130u), "", "code") \
+	X("FREE_TAIL", (EMU_FREE + 0x710130u), (EMU_FREE + 0x711000u), "", "code") \
 	X("FREE_LATE_CODE", (EMU_FREE + 0x711000u), (EMU_FREE + 0x720000u), "", "code") \
 	X("FREE_BN4_NAVIS", (EMU_FREE + 0x720000u), (EMU_FREE + 0x730000u), "", "code") \
 	X("FREE_BN4_NAVI_CODE", (EMU_FREE + 0x730000u), (EMU_FREE + 0x750000u), "", "code") \

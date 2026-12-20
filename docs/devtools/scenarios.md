@@ -229,6 +229,14 @@ the pack's counts are the spare chips alone.
 
 ## A server and other games
 
+`arena-bn4` plays locally with the two linked cores, including rollback.
+`--dev arena,arenabn4=1` brings Attack+1 on the command line and BugChain.
+`arenabn4=2` and `3` bring DrkLine, BugChain and either Bass or BassAnly.
+The scenario chooses them from the third deal. `arenahand0` and
+`arenahand1` read the resulting id, `arenabugs0` and `arenabugs1` read
+both players’ Buster bug and level, and `arenanavi0` and `arenanavi1`
+report the active chip sprite seat once the core points at its art.
+
 Online play is played against a Net Square server of this machine, and
 mostly by two games ([The Net Square: two games at once](net-square.md)).
 A scenario asks for them (`tools/scenarios_online.py`, the runner's cast):
@@ -644,6 +652,13 @@ battles back for a copy that was gone (the settled state was the
 session's alone; BN6's flag says it now, `glitch_update`).
 
 ## The older nets in the state
+
+`packbn4` lists the BN4 registry IDs present in the Pack in increasing
+order, once each, outside the folder. Roll's V1 uses BN6's own record.
+`battle-guardian-continue/data/gutsman-dark` and `gutsman-base` inspect
+the actual chip after Continue. `extras-tourney/dark-first` and
+`dark-final` move the only DrkCanon fired between rounds and check
+the two BN4 chips out of the three the champion takes.
 
 The `xrom_*.py` scenarios play with BN5's and BN4's ROMs beside BN6's
 (`NEEDS`) and read these, from `older_describe`

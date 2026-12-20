@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "BN4's Navis as guardians"
-description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs, and Duo, one of the older Net's legends: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his Navi chip, a BN6 kin's while his own sits out; no Soul until the owner's call)."
+description: "Nine of BN4 Red Sun's proved Navis guarding the areas BN4 dresses, as BN5's six guard theirs, and Duo, one of the older Net's legends: where its net's records set each, how often, the version and HP band, the staging in his own sprite and face, and his Guardian Data (his own Navi chip, DS after a win with dark power)."
 tags: [game, bosses, bn4, design]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
 sources:
@@ -173,42 +173,19 @@ unseen there (15 November 2026).
 
 ## His Guardian Data
 
-Five HPMemory and the NaviCust's draft, as with BN6's guardians,
-and his Navi chip: his own from BN4 where the registry's row plays in
-BN6's battles (V1 in the first three acts, his SP from the fourth, as
-BN5's), else a stand-in, the Navi chip of the BN6 Navi of his element, or
-of his kind where he has none, at the version he is fought at (V1, V2 and V3
-as EX, SP):
+Five HPMemory, the NaviCust draft and the guardian's own Navi chip.
+For BN4 the first three acts give V1 and the fourth onward SP. If
+MegaMan used dark power in the win, the chip is DS in any act. The
+other prizes stay the same. Duo and Bass keep their GigaChips.
 
-| BN4's | BN6's kin | Why |
-| --- | --- | --- |
-| FireMan, ThunderMan, AquaMan, WoodMan | HeatMan, ElecMan, SpoutMan, TomahawkMan | the same element |
-| WindMan | TenguMan | wind |
-| GutsMan | GroundMan | a brawler who breaks the field |
-| JunkMan | DustMan | scrap |
-| SearchMan | EraseMan | the unseen hunter's aim |
-| Roll | CircusMan | a summoner |
-| TopMan | ChargeMan | no element: a charge down the row, his top's |
-| SparkMan | ElecMan | the same element |
-| BurnerMan | HeatMan | the same element |
-| MetalMan | GroundMan | no element: a fist that breaks the field |
-| LaserMan | EraseMan | no element: a deleter's beam down the row |
-| Duo | JudgeMan | no element: by his kind, the judge of mankind (BN4 has no Duo chip); as a legend his data pays a GigaChip instead |
-| Bass | none | BN4's Bass has no Navi chip (its "Bass" record is DarkNeo's part, no chip), and BN6's Bass chip is the super boss's Giga: as a legend his data pays a GigaChip |
-| KendoMan | SlashMan | no element: a swordsman |
-| VideoMan | CircusMan | no element: a showman, his act played back on his screens |
-
-On 12 November 2026 every one of BN4's Navi chips is still `XREG_PENDING`
-(another session moves them, [BN4's chips in a run](../../multirom/bn4-chips.md)):
-each comes in its guardian's place by itself once its row plays.
-ColdMan's V1 plays since 7 December 2026 (`bn4_chip_coldman`): his Data
-gives it at every depth while his SP sits out (`src/layer/xguardian.c`,
-`bn4_chip_of`). LaserMan's V1 and SP play since the same day
-(`bn4_chip_laserman`, `bn4_chip_laserman_sp`): his Data gives his own, V1
-in the first three acts and his SP from the fourth, so his EraseMan
-stand-in is never reached in the deep.
-KendoMan's V1 plays since the same day too (`bn4_chip_kendoman`): his
-Data gives his own chip, SlashMan's no longer.
+The V1 chip number lives beside the V1 enemy in
+`src/layer/xguardian_bn4.c`. Each V1 chip has SP and DS in the next
+two records. The enemies and chips part company after SparkMan.
+LaserMan, KendoMan and VideoMan start at 272, 275 and 278. Only Roll's
+V1 shares BN6's record. Sixteen of the seventeen families can leave
+Guardian Data. LaserMan guards the deep alone and VideoMan has no
+field sprite, so his three chips come through the tournament.
+See [BN4's chips in a run](../../multirom/bn4-chips.md) for the grades and their checks.
 
 **No power yet.** BN6's guardians give their Cross, BN5's their Soul; BN4's
 Souls are being built (ThunSoul first, [BN4's Souls](../../multirom/bn4-souls.md)),

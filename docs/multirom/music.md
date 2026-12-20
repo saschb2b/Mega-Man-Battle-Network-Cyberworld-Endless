@@ -13,8 +13,22 @@ The GBA references below describe Team Colonel. With [Double Team DS](../rom/bn5
 keeps up to eight parts, converts the 48-tick timings to 24 and decodes
 the two banks' IMA ADPCM to signed 8-bit PCM at a reduced rate. Instrument
 envelopes are approximate. Some DS controller events have no counterpart.
-Effects use Gregar's rows, with substitutes for empty slots. The Arena
-uses shared Gregar rows for copied songs on both peers when BN5 is present.
+The [DS effects bank](../rom/bn5-ds.md#battle-themes-and-sound-effects)
+supplies the effects assigned to BN5 in `XSOUNDS`. The two players in
+an Arena match still use shared Gregar rows for the copies.
+
+Each DS effect selects from a compact table of voices. For a sequence
+with one program change, the table starts at that voice. This lets
+`xsong` copy just the one entry. A run with all three games installed
+used 515,148 bytes of the 655,360-byte song region at startup, 538,092
+with Final Battle and the two win songs. Installing the four unused
+effect assignments as well brought the total to 543,600 bytes.
+The [PSP's page allocator](../engine/emulation/psp-and-ds.md#all-three-roms)
+still found 75 spare pages in the prepared view.
+
+The [Jukebox](../game/pet.md#the-jukebox) adds all five of Double Team
+DS's alternate Virus Busting arrangements. The run's battle choices stay
+the same.
 
 
 Where a run has a moment BN5 has, BN5's song for it plays there, as BN5

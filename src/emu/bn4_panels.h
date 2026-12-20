@@ -50,7 +50,7 @@
                                        * changer of the kind its +4 holds, the chip's first parameter (Hole 9, DrkLine 0xA) */
 #define BN4_T4_DRKSTAGE   0x6A        /* DrkStage's object (0x080E9838, support subfamily 0x3B's routine 0x080E98BC): two changers at once,
                                        * kinds 0xC and 0xD: Holes on MegaMan's side, poison on the other */
-#define BN4_T4_BLAKWEAP   0x7E        /* BlakWeap's object (0x080EABFC, support subfamily 0x4B's routine 0x080EAC76): one third-kind 0x5A
+#define BN4_T4_BLAKWEAP   0x7E        /* BlakWeap's object (0x080EABFC, support subfamily 0x4B's routine 0x080EAC76): one first-kind 0x5A
                                        * spawned by 0x080CCA9C; its record (289) has no Library number and BN4's blank picture */
 
 /* How a panel looks (BN6_PANEL_TILES' and BN6_PANEL_TILESET's formats; xpanels_look.c draws the Hole from them) */

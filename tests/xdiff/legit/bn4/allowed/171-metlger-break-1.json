@@ -1,0 +1,11 @@
+{
+ "name": "BN6's second wheel in the gear's support object's spawn's r2",
+ "whose": "engine",
+ "kind": "T4",
+ "type": "0x49",
+ "part": "obj",
+ "offset": "0x38",
+ "bit": "0x10",
+ "direction": "BN6 has it, BN4 not",
+ "why": "The fourth kind's spawn holds the same element in r2, stored at +0x38 with the Break flag. Only bit 0x10 in the gear's record. bn4_chip_metlger1."
+}

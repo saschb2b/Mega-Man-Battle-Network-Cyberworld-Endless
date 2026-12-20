@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bn4.h"
 #include "bn5.h"
 #include "bn6.h"
 #include "bytes.h"
@@ -14,6 +15,8 @@
 #include "emu.h"
 #include "rom.h"
 #include "thumb_reloc.h"
+#include "xnavi_bn4.h"
+#include "xnavi_install.h"
 #include "xnavi_bn5.h"
 #include "xnavi_objects.h"
 #include "xpanels.h"
@@ -83,6 +86,17 @@ static HookAct sea_test(HookRegs *r, void *user) {
 typedef struct { uint32_t at, sp; } Back;
 static Back backs[HOOK_CORES];   /* (one a core: the Arena's two run in turn, a run loop at a time) */
 
+/* PopUp gives the player BN4's hide status. BN6 leaves its hide step uncalled and its marker draws
+ * another sprite. Run SearchMan's moved BN4_HIDE_STEP here for a player with that flag or its marker.
+ * Its return to the hooked call uses the same Back as a sea marker's spawn. */
+static uint32_t popup_hide;
+
+static bool player_hiding(uint32_t obj) {
+	if (obj != hook_read32(BN6_BATTLE_PLAYERS) && obj != hook_read32(BN6_BATTLE_PLAYERS + BN6_BATTLE_PLAYER_STEP)) return false;
+	uint32_t coll = hook_read32(obj + BN6_T1_COLLISION);
+	return coll && ((hook_read32(coll + BN6_COLL_FLAGS) & BN6_OBJ_HIDDEN) || hook_read32(coll + BN6_COLL_HIDE_MARKER));
+}
+
 static HookAct sea_hide(HookRegs *r, void *user) {
 	(void)user;
 	Back *back = &backs[hook_slot()];
@@ -91,7 +105,14 @@ static HookAct sea_hide(HookRegs *r, void *user) {
 		return HOOK_CONTINUE;
 	}
 	uint32_t obj = r->r[5], bit = bit_of(obj);
-	if (!bit) return HOOK_CONTINUE;
+	if (popup_hide && player_hiding(obj)) {
+		back->at = r->pc;
+		back->sp = r->sp;
+		r->lr = r->pc | 1;
+		r->r[12] = popup_hide;
+		return HOOK_JUMP;
+	}
+	if (!bit || !xpanels_ready()) return HOOK_CONTINUE;
 	uint32_t at = marker_at(bit), marker = hook_read32(at);
 	if (hook_read32(XSEA_MASK) & bit) {
 		hook_write8(obj, (uint8_t)(hook_read8(obj) & ~BN6_OBJ_VISIBLE));
@@ -307,8 +328,16 @@ static const char *unready(uint32_t *spawn) {
 void xsea_install(void) {
 	hook_keep_slots(backs, sizeof *backs);   /* (a rollback's: docs/online/arena/) */
 	static bool done;
-	if (done || !xpanels_ready() || !R.data || !emu_ready()) return;
+	if (done || !R.data || !emu_ready()) return;
 	done = true;
+	int id = xnavi_bn4_id(BN4_V1_SEARCHMAN);
+	for (int i = 0; i < xnavi_bn4_count; ++i)
+		if (xnavi_bn4[i]->code.first_id == id)
+			popup_hide = xvirus_code_at(&xnavi_bn4[i]->code, BN4_HIDE_STEP | 1);
+	if (!xpanels_ready()) {
+		if (popup_hide && emu_read16(BN6_STATUS_HIDE) == 0xF7FE) emu_hook(BN6_STATUS_HIDE, sea_hide, NULL);
+		return;
+	}
 	uint32_t spawn = 0;
 	uint8_t code[CODE_SIZE], hidden[BN6_HIT_HIDDEN_SPAN], hidden2[BN6_HIT_HIDDEN2_SPAN];
 	const char *why = unready(&spawn);

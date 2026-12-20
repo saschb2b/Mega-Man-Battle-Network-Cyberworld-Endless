@@ -43,6 +43,26 @@ def battle(pick, use):
 
 
 MANY = {
+    'flame-bn4': dict(
+        GUARDS="A BN4 area's flame offers its own chip, keeps the offer at CONTINUE and gives it once.",
+        START=FLAME + ' --net-biome x15 --talk dark:800', NEEDS=('bn4', 'bn5'),
+        STEPS=[
+            *ARRIVE,
+            ('expect', 'flamenet=bn4'),
+            ('keep', 'flamechip'),
+            ('until', 'chat=open', 900),
+            ('repeat', YES, 'flame=taken', 60),
+            ('repeat', 'press A; wait 30', 'chat=closed', 30),
+            ('until', 'darkpack=1', 600),
+            ('expect', 'darkchips=1'),
+            ('expect', 'basehp=100'),
+            ('restart', '--scene title --net-biome x15'),
+            *TITLE_CONTINUE,
+            ('expect', 'flame=taken'),
+            ('same', 'flamechip'),
+            ('do', 'wait 300'),
+            ('expect', 'darkpack=1'),
+        ]),
     'flame-taken': dict(
         GUARDS="The flame of darkness's Yes: the run holds its DarkChip, the chip in the Pack, the flame gone, the profile "
                'taught; a quit and CONTINUE on its layer gives nothing twice.',

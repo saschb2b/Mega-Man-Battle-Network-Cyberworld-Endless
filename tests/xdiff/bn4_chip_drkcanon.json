@@ -1,0 +1,83 @@
+{
+ "game": "bn4",
+ "against": "bn6",
+ "dev": [
+  "bn4families"
+ ],
+ "foes": "06@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 135,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "lag": 1,
+ "about": "DrkCanon A (187, registry 695), BN4's Cannon family 0x0B, subfamily 3. Use at full HP against a 250 HP Mettaur. Power 1046 gives zero. Compare its entire attack, sound, arm and shot. calm4 ends the selected chip's charge bug, which a run does not take. Also see bn4_chip_drkcanon_wounded.",
+ "folder4": [
+  "00BB"
+ ],
+ "folder6": [
+  "2B7:00"
+ ],
+ "cust4": {
+  "1": [
+   [
+    "",
+    10
+   ],
+   [
+    "A",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "START",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "A",
+    2
+   ]
+  ]
+ },
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "keys": [
+  [
+   30,
+   "A",
+   2
+  ]
+ ],
+ "subject": "megaman",
+ "calm4": 1,
+ "mood4": 1
+}

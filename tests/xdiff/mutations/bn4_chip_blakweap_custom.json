@@ -1,0 +1,18 @@
+[
+ {
+  "name": "BlakWeap with lower Speed",
+  "spec": "bn4_chip_blakweap_custom",
+  "poke": [
+   "080CCA7A:2200:2"
+  ],
+  "what": "The moved body's Speed write changed from 4 to 0. Check the stat and shots before and after Custom."
+ },
+ {
+  "name": "BlakWeap with lower Charge",
+  "spec": "bn4_chip_blakweap_custom",
+  "poke": [
+   "080CCA72:2200:2"
+  ],
+  "what": "The moved body's Charge write changed from 4 to 0. Check the stat and shots before and after Custom."
+ }
+]

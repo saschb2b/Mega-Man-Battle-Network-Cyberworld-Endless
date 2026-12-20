@@ -28,12 +28,16 @@ ARRIVE = online.course(
     online.paged(),
     ('do', 'chip 20 F 1; chip 1 A 1; wait 10'),
     ('expect', BEFORE),
+    ('expect', 'bugchain=0'),
     online.paged('beta'),
     ('@beta', 'do', 'chip 411 M 1; chip 1 A 1; wait 10'),
     ('@beta', 'expect', BEFORE_BETA),
     online.into_square(),
     online.into_square('beta'),
     soon('peers~Beta'),
+    ('expect', 'bugchain=1'),
+    ('expect', BEFORE),                       # a loan is never a spare
+    ('@beta', 'expect', 'bugchain=1'),
 )
 # (Alpha at the desk: the clerk's hello paged to his options, "Offer a chip", then Beta, then FireBrn1 F on the spares list)
 OFFER = online.course(
@@ -81,6 +85,25 @@ def unchanged():
 
 
 MANY = {
+    'netbattle-loan': dict(CAST, STEPS=online.course(
+        ARRIVE,
+        ('expect', 'chainfolder=0'),
+        ('repeat', 'press START; wait 40', 'screen=pet', 6),
+        ('do', 'press A; wait 60'),
+        ('until', 'screen=folders', 300),
+        ('do', 'wait 30'),
+        ('repeat', 'press A; wait 40', 'screen=folder-edit', 6),
+        ('do', 'wait 40; press RIGHT; wait 26; shot'),  # BugChain * is the first spare in the editor
+        ('do', 'press A; wait 15; press LEFT; wait 15; press A; wait 17; shot'),
+        ('repeat', 'press B; wait 45', 'visit=square', 8),
+        ('do', 'wait 50'),
+        ('expect', 'chainfolder=1'),
+        ('expect', BEFORE),                            # the displaced Cannon A still belongs to the home folder
+        online.home_again(),
+        ('expect', 'bugchain=0'),
+        ('expect', 'chainfolder=0'),
+        ('expect', BEFORE),
+    )),
     'chip-for-chip': dict(CAST, STEPS=online.course(
         ARRIVE, OFFER, ANSWER,
         deal('beta'),
@@ -99,6 +122,7 @@ MANY = {
         ('repeat', 'press A; wait 10', 'tradescreen=none', 6),
         page(),                                    # "Deal! ... is ours once we're home!"
         online.home_again(),
+        ('expect', 'bugchain=0'),
         ('expect', AFTER),                         # home has it, and nothing is left to settle
         ('expect', 'pending=none'),
     )),

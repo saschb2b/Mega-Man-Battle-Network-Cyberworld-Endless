@@ -90,7 +90,41 @@ WALL = [
     ('expect', 'data=waiting'),
 ]
 
+def dark_prize(chip, base_hp, reward):
+    """Use one chip against GutsMan. Quit at the crystal and collect it after CONTINUE."""
+    options = f'--net-biome x15 --dev quiet,onehit,god,folder={chip}'
+    cont = [('repeat', 'press START; wait 40', 'title=menu'), ('repeat', 'press A; wait 40', 'scene=emu')]
+    return dict(
+        START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 6 --run-depth 3 {options}',
+        NEEDS=('bn4', 'bn5'),
+        GUARDS="Only a dark power used in the winning fight gives GutsMan's DS. Guardian Data keeps the grade through CONTINUE.",
+        STEPS=[
+            ('until', 'battle=guardian', 6000),
+            ('restart', f'--scene title {options}'),   # Take over at the door. The autopilot avoids DarkChips.
+            *cont,
+            ('repeat', 'mash A 30; wait 10', 'battle=guardian', 120),
+            ('until', 'turn>=1', 1800),
+            ('do', 'wait 90; press A; wait 20; press START; wait 10; press A'),
+            ('until', 'custom>0', 600),
+            ('expect', f'nextchip={chip}'),
+            ('do', 'wait 20; press A; wait 100'),
+            ('expect', 'hand=0'),
+            ('do', 'wipe'),
+            ('repeat', 'press A; wait 40', 'guardian~beaten', 90),
+            ('expect', f'basehp={base_hp}'),
+            ('repeat', 'mash A 15; wait 30', 'data=fresh|data=waiting', 60),
+            ('restart', f'CYBERWORLD_AUTOPILOT=1 --scene title {options}'),
+            *cont,
+            ('until', 'data=taken', 5000),
+            ('until', 'guardian=GutsMan done', 3000),
+            ('expect', 'chips=31'),
+            ('expect', f'packbn4~{reward}'),
+        ])
+
+
 MANY = {
+    'data/gutsman-dark': dark_prize(695, 80, 537),    # DrkCanon
+    'data/gutsman-base': dark_prize(286, 100, 535),   # DrkSword without a BugFrag ran as Sword
     'wall': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet', STEPS=WALL),
     'opening': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet', STEPS=OPENING),
     'data/heatman': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet',

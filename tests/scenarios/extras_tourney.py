@@ -44,7 +44,44 @@ def CONTINUE(start='--scene title --dev quiet,tourney'):
         ('repeat', 'wait 10', 'screen=map', 300),
     ]
 
+
+def prize_round(foe, first=False, dark=False):
+    # Pick DrkCanon every time. Fire it only in the selected round.
+    # The dev menu remembers its fifth row after the first win.
+    win = 'hold SELECT 4; hold SELECT+R 4; wait 6; ' + ('press DOWN; ' * 4 if first else '') + 'press A; wait 60'
+    return [
+        ('repeat', 'mash A 30; wait 10', 'battle=tourney', 150),
+        ('expect', f'roundfoe={foe}'),
+        ('repeat', 'press A; wait 6', 'turn>=1', 180),
+        ('do', 'wait 90; press A; wait 20; press START; wait 10; press A'),
+        ('until', 'custom>0', 600),
+        ('expect', 'nextchip=695'),
+        ('do', 'wait 20; press A; wait 100' if dark else 'wait 35'),
+        ('do', win),
+        ('repeat', 'press A; wait 40', 'doing=map', 90),
+        ('expect', 'chips=30'),
+    ]
+
+
+def dark_prize(first):
+    return dict(
+        NEEDS=('bn4', 'bn5'),
+        GUARDS="Only the round won with dark power pays DS. Holding DrkCanon through another win keeps the usual prize.",
+        START='--scene emu --seed 8 --run-depth 7 --dev quiet,tourney,tourneyyes,tourneyrank=2,onehit,god,folder=695',
+        STEPS=[
+            *prize_round('SparkMan', first=True, dark=first),
+            *prize_round('ChargeMan'),
+            *prize_round('FireMan', dark=not first),
+            ('expect', 'basehp=80'),
+            ('repeat', 'mash A 25; wait 15', 'bracket=won', 150),
+            ('repeat', 'mash A 25; wait 10', 'chips=33', 120),
+            ('expect', 'packbn4=544 717' if first else 'packbn4=546 715'),
+        ])
+
+
 MANY = {
+    'dark-first': dark_prize(True),
+    'dark-final': dark_prize(False),
     'won': dict(
         NEEDS=BN4,
         GUARDS="A tournament won: BN4's screen, three rounds one after another with nothing paid on the way, then the "

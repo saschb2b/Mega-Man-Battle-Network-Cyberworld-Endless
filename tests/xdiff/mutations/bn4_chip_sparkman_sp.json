@@ -1,0 +1,10 @@
+[
+ {
+  "name": "SprkMnSP with reduced power",
+  "spec": "bn4_chip_sparkman_sp",
+  "poke": [
+   "08C07B2A:000A:2"
+  ],
+  "what": "Record 716's power changed from 1017 to 10 in the grown chip table, at +0x1A. Replaces BN4's computed power with a fixed one."
+ }
+]

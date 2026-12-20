@@ -1,0 +1,13 @@
+{
+ "bn4": "0xD5",
+ "bn6": "0x292",
+ "clock": "state",
+ "chips": [
+  "0x20",
+  "0x21",
+  "0x22",
+  "0xDB"
+ ],
+ "what": "GunSol's sound 0xD5, its copy",
+ "why": "GunSol plays 0xD5 at 0x080EDE82. The generator points this call at the copy of the same song in BN6's slot 0x292."
+}

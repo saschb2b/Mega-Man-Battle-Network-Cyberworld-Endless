@@ -51,7 +51,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`a3b04a7c25c2a468123db0b4ff3771683f4f6815` before exposing it. The
+`46a9a4961364f069e7358ea02fa557eb96b15a93` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 The addresses below are file offsets unless marked as positions in the
@@ -71,13 +71,51 @@ digest. A new ROM revision needs its own checks.
 | `BN5_DS_CHIPS`, `BN5_DS_CHIP_SIZE`, `BN5_DS_VIEW_CHIP_SIZE` | The 424-record run at `0x429E8` was located by matching codes, damage and icon pointers at a 40-byte stride. Expand to 44 bytes. The field at +15 moves to +23. | Compare the first 32 bytes of every record, then every icon, picture and ROM palette. The two RAM palettes are outside that comparison. |
 | `BN5_DS_CARD_PIX`, `BN5_DS_VIEW_PICTURE` | The allocation entry for `card_pix.bin` starts at `0xB7F400`. IDs 315–317 give picture 157 (record +36 in 16-byte units), used at view offset `0x731B64`. | Read that field in all three DS records and compare each 1,344-byte picture with the view. Their different DS picture is intentional. |
 | Names, faces and panels | `BN5_DS_UPPER_NAMES` at view offset `0x540000` leaves room for the longer bank from `0x132700`. The browser reads Colonel's `face95.bin` at `0x46FE00` and the game follows its relocated pointer. Panel tiles come from `bfpix_LZ.bin` at `0x2DB400`. | Check the upper names through `xrom_bn5_archive`, the face through the launcher and the 26,944 panel bytes after the four-byte inner header. The shared battle archives expand three abbreviations at ids 68, 192 and 218. |
-| `BN5_DS_SDAT`, `BN5_DS_SOUND_BYTES` | `sound_data.sdat` starts at `0xFBEC00`. Its FAT at the relative offset in +32 gives size and location for each SSEQ, bank and wave archive. Stage through file 207's end, `0x3AB090` bytes. | Follow sequence ids 1 through `BN5_DS_LAST_MUSIC` (36). Id 10 shares file 1. For each id above 10, subtract one to get the file id. The normal bank and waves are files 123 and 206, the credits' 124 and 207. |
-| `BN5_DS_SONGS` to `BN5_DS_SEQ_END`, `BN5_DS_SAMPLES` to `BN5_DS_SAMPLES_END` | Two gaps between the mapped resources, `[0x140000,0x1C9800)` for the table, instruments and sequences and `[0x760000,0x7E0000)` for PCM. | Check the 36 headers and track addresses with the tool, then run each through the [music player](../multirom/music.md). All 36 produced samples and reached a loop or ended within 9,000 frames. |
+| `BN5_DS_SDAT`, `BN5_DS_SOUND_BYTES` | `sound_data.sdat` starts at `0xFBEC00`. Its FAT at the relative offset in +32 gives size and location for each SSEQ, bank and wave archive. Stage through file 207's end, `0x3AB090` bytes. | Follow sequence ids 1 through `BN5_DS_LAST_MUSIC` (41). Id 10 shares file 1. For each id above 10, subtract one to get the file id. The normal bank and waves are files 123 and 206, the credits' 124 and 207. |
+| `BN5_DS_SONGS` to `BN5_DS_SEQ_END`, `BN5_DS_SAMPLES` to `BN5_DS_SAMPLES_END` | Two gaps between the mapped resources, `[0x140000,0x1C9800)` for the table, instruments and sequences and `[0x760000,0x7E0000)` for PCM. | Check the 41 music headers and track addresses with the tool, then run each through the [music player](../multirom/music.md). All 41 produced samples and reached a loop or ended within 9,000 frames. |
+| `BN5_DS_SFX_ARCHIVE`, `BN5_DS_SFX_BANK`, `BN5_DS_SFX_WAVES` | SDAT file 41 is the SSAR at relative offset `0x389C0`. Bank 0 uses file 42 at `0x3E6A0`, its wave archive file 125 at `0x42700`. | Read the INFO offset at SDAT +24, then the first entries of tables 1, 2 and 3. Follow those file IDs through the FAT. The bank's halfword at INFO entry +4 selects wave archive 0. |
+| `BN5_DS_SFX_FIRST`, `BN5_DS_SFX_LAST`, `BN5_DS_SFX_COUNT` | The 289 bank-0 effects have IDs 101–365, 367–371 and 400–418. | At SSAR +28 read 872 rows. Each row at +32 + 12 × ID starts with the offset into the command stream (SSAR +`0x2900`, given at +24), then a bank halfword, volume, two priorities and player. Skip offset `0xFFFFFFFF`, dummy rows 0 and 100 and the voice banks. |
+| `BN5_DS_SLOT_TEST`, `BN5_DS_SLOT_CODES` | ARM9 file offset `0x4EF8` tests the inserted cartridge. Its literal at `0x4FD4` points to the nine US cartridge codes at `0xD0014`. | Follow the comparisons at `0x4F34`. The test at `0x4F58` converts index 6 (4.5) into the no-match value 11. |
+| `BN5_DS_SLOT_SET`, `BN5_DS_SLOT_FLAGS`, `BN5_DS_SLOT_BATTLE` | `0x4E4C` resets the flags at `0xCFFFC` and sets the one for the recognized game. The Thumb selector at `0x926F6` reads battle song +2. | Follow the flags 117 through 123 to the seven checks starting at `0x92700`. When the ordinary theme is 21 the checks select 37, 38, 39, 39, 40, 40 and 41 in order. |
 | `BN5_DS_VIEW_LISTS` | View `0x03272C`, lists 6 and 8, slots `0x40–0x44`. Match the filenames in `data/rom/b/` by adding `0x50` to each slot. | Follow both pointer lists after preparing the view. Compare the five bodies byte for byte and the faces by frame as below. |
 | `BN5_DS_SOUL_FACES`, `BN5_DS_VIEW_FACES` | `kokoro_pix.bin` + `0x900` at `0x4A6300` maps to view `0x7411FC`. | Compare twelve consecutive 256-byte emotion portraits. The six before Colonel now have art. |
 | `BN5_DS_SOUL_PALS`, `BN5_DS_VIEW_PALS` | `kokoro_clt.bin` + `0xC0` at `0x4A2AC0` maps to view `0x742ADC`. | Compare twelve consecutive 32-byte palettes in the same order. |
 | `BN5_DS_LIB_NAVI_HP` | ARM9 at file offset `0xF1DB8`, twelve rows of ten little-endian halfwords. | Locate the six Team Colonel rows by matching GBA offset `0x4F968` at DS `0xF1E30`. The preceding six have ids lower by six and all nine mission values in common with their partners. |
 | `BN5_GUEST_SONGS` | GBA bus address `0x08155BF4` in the differential guest only. | Follow the original song player's table pointer and step by eight bytes per song. The DS view uses `BN5_DS_SONGS` instead. |
+
+## Battle themes and sound effects
+
+The five extra battle themes use SDAT files 36–40 and music bank 81.
+The Slot-2 flags correspond to BN1, BN2, both editions of BN3, both
+editions of BN4 and 4.5. The last arrangement remains in the US data
+even though the code check excludes its cartridge. The
+[Jukebox](../game/pet.md#the-jukebox) lists 40 distinct DS songs.
+The title and ID 10 share file 1. In a playback probe all five new
+themes reached their first loop in 3,259, 2,280, 1,921, 1,871 and 1,945
+MP2K frames respectively.
+
+The SSAR holds 533 populated entries. Bank 0 provides the effects.
+Its 419 program slots include 80 sampled voices, seven pulse programs
+and a noise program. The other 80 banks hold 242 voice calls, separate
+from the effects. `tools/bn5_ds.py` checks the archive against the view.
+The 289 effects use 273 single-track, 15 two-track and one three-track
+sequence. The adapter handles note waits, plays a zero-duration sample
+to its end or holds its loop, and maps the pulse and noise programs to
+the PSG. Envelope shapes, modulation and pitch bends are approximations.
+
+The two music banks and one effects bank use 489,656 bytes of the
+524,288-byte PCM region. The loader already stages all three banks.
+The converter's 48,128-byte allocation stays the same. A comparison of
+the prepared views under the PSP and 3DS build flags found the previous
+36 music headers, tracks and samples and all non-audio ranges unchanged.
+
+The [content check](../multirom/status.md) starts each effect from
+silence. For the 37 effects assigned slots in Gregar it also compares
+300 stereo frames from the view and the relocated copy, hashing every
+sample in each frame. The 33 assignments in use are installed by
+the game. The check installs the four reserved IDs 111, 281, 297 and 363
+itself. The MP2K player assignments come from the Team Colonel table.
+The DS sound data comes entirely from A5TE.
 
 ## Bodies and dialogue
 
@@ -140,5 +178,6 @@ BN4 cartridge. Run `python3 build.py scenarios --jobs 6`. The loader
 test separately checks both rejected GBA codes, the digest and duplicate
 handling. Check a guardian, each teammate's dialogue, the Library and
 the Jukebox in the game. The DS soundtrack is adapted to at most eight
-tracks per cue with reduced sample rates. Gregar supplies sound effects.
+tracks per cue with reduced sample rates. The assigned BN5 effects use
+the DS sound archive.
 The checks cover the portions of BN5 that Cyberworld Endless uses.

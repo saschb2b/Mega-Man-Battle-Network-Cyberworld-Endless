@@ -2325,3 +2325,35 @@ format, its game 4: the trace's header names it):
     reads as a plain number matched as one.
   - **His pool sounds** paired by slot in his battles alone (`foes`),
     twelve.
+
+## BN4 card effects
+
+A spec with `effect_hp` checks a measured sequence of
+`[fight frame, MegaMan HP, foe HP]` changes, beginning with both
+starting values at t1. Both traces must contain the full requested
+fight. At every frame the two roles and their panel positions must
+match, and both HP values must equal the last change at or before that
+frame. Only the existing whole-battle lag applies. The output says
+`effect_hp` because this checks the effect alone. Roll uses each
+engine's own sound, animation and recovery object. DrkCanon has a
+full-state test at full HP and an effect test while MegaMan blinks
+after a hit.
+
+An `effect_hp` spec can add `effect_sounds` rows of
+`[fight frame, BN4 song, BN6 song, count]`. The entire trace must
+contain exactly that many of each named event, all at the requested
+frame after the ordinary lag. The FinalGun specs count twelve shots
+and twelve or five impacts at t34. The fight timer stops for all
+twelve shots. This checks their sound counts and damage at resumption.
+
+For a paired BN4 fight, `expect.foe_hp` holds pairs of fight frame and
+remaining HP of the first listed foe. The frame is BN4’s. BN6’s trace
+must show the same HP at that frame plus the battle’s `lag`. A missing
+foe at a required frame fails the test, as does a matching miss in both
+games when the shot should have landed.
+
+The BlakBarr case checks 520 fight frames. Both traces must recover
+150 HP at the same tick, absorb the next hit and lose HP on a later
+unprotected hit. Removing the recharge tag fails at the expected tick.
+The four excluded chips are original-game controls. They do not claim
+that a card was ported.

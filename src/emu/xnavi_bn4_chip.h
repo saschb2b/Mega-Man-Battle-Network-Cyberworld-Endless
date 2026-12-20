@@ -23,7 +23,9 @@
 
 /* Before each frame of BN6's core (xinstall.c's step, before the pool's
  * pointing): the rooms filled for the BN4 Navi chip whose Navi object runs
- * its own states, the pool's override set while it does and ended after. */
-void xnavi_bn4_chip_frame(void);
+ * its own states, the pool's override set while it does and ended after.
+ * A linked core runs the same check in the object runner's hook, and
+ * the hook writes that core's own cartridge copy. */
+void xnavi_bn4_chip_frame(bool linked);
 
 #endif

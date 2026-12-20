@@ -1,0 +1,106 @@
+{
+ "dev": [
+  "bn4families"
+ ],
+ "foes": "01@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 300,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "follow",
+ "about": "P.Driver, GunSol1 + GunSol2 + GunSol3 in G, against a Mettaur in the row at (5,2). Verify the PA fires and the target receives the hit with P.Driver's sounds. ThunSoul held and unused, so xd_spec_bn4_code routes mutations to the BN4 unit.",
+ "folder6": [
+  "27F:06",
+  "280:06",
+  "281:06"
+ ],
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "RIGHT",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "RIGHT",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "keys": [
+  [
+   30,
+   "A",
+   2
+  ]
+ ],
+ "subject": "megaman",
+ "deck6": [
+  "27F:06",
+  "280:06",
+  "281:06"
+ ],
+ "kind": "engine",
+ "safe": true,
+ "expect": {
+  "foe_hp": [
+   [
+    30,
+    40
+   ],
+   [
+    35,
+    0
+   ]
+  ],
+  "sounds": [
+   "0x294",
+   "0x295"
+  ],
+  "virus_hits_at_least": 1
+ },
+ "souls6": "40"
+}

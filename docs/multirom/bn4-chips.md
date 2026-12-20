@@ -20,11 +20,10 @@ sources:
 
 Phase 4 of [Battle Network 4 in a run](bn4.md): BN4 Red Sun's own chips
 in BN6's tables, designed and scoped, then built unit by unit (Where
-things stand, below). In 0.21.0, 84 of its chips play and 17 of its 19
-Program Advances form: 101 of the registry's 193 rows
+things stand, below). In 0.21.0, 84 of its chips played and 17 of its 19
+Program Advances formed: 101 of the registry's 193 rows
 (`src/core/xchips_registry_bn4.c`: 83 on BN4's code moved, one on BN6's
-record, 19 Program Advances, 90 waiting). Its dark chips, moved or not,
-reach no run. The census is read from both ROMs (scratch reads, not kept;
+record, 19 Program Advances, 90 waiting). Back then, dark chips stayed out of runs. The census is read from both ROMs (scratch reads, not kept;
 How the census was made, below), the design reasoned with the
 game-design skill and checked against [the core loop](../game/core-loop.md),
 the scoping by the reverse-engineering skill's Locate and Understand.
@@ -32,6 +31,189 @@ What BN5's chips took is the road: [the chip registry](chip-registry.md)
 and [the chips' code](chips-code.md).
 
 ## Where things stand
+
+### Complete registry, 20 December 2026
+
+The 82 open folder records now have an explicit destination. Of those,
+74 have a battle effect and a route into a run, one is a NetBattle
+loan, three are Real-Op orders and four stay in Red Sun controls. All
+193 BN4 rows now resolve as follows.
+
+| Use | Rows | How to check |
+| --- | ---: | --- |
+| Ordinary BN4 catalogue | 139 | Match every id to the actual generated reward list in `--rom-content -`. |
+| Dark | 27 | Ten at the flame and 17 DS Navi grades. These stay out of shops and ordinary finds. |
+| NetBattle | 1 | The [Square’s Pack](../online/square/pet.md) lends BugChain in star code. |
+| Battle Lab | 3 | The [operator editor](../game/real-op.md) offers the three commands for this visit. |
+| Source-only | 4 | Marking, ThunPlus, AquaPowr and WoodPowr have separate 300-frame controls in Red Sun. |
+| Program Advances | 19 | Every registered advance has a unit and a recipe. |
+
+The generator fails on an unclassified record. A live report checks
+that all three groups of chip routines installed and compares the
+catalogue with the registry. This exposed FirePlus and BlakWeap. Their
+Red Sun pictures and descriptions are blank, and the catalogue filters
+blank pictures. Their cards now use the player’s Gregar art for GrasSeed
+and BusterUp, with descriptions of the grass field and the buster’s
+Speed and Charge boost with HP drain. The codes and effects stay BN4’s.
+
+The attack families cover the four breaths, Binder, Ball, CircGun,
+SandRing, GunSol and the two Gigas. RedSun and BlueMoon read an empty
+side record for bonus power, as the run keeps no Red Sun side count.
+The gear chips use MetalMan’s obstacle runner. GodHammr shares the
+hammer unit. SignlRed’s first sprite step accounts for one extra stopped
+tick, checked through expiry. BlakBarr uses a tagged 150 HP barrier that
+can return 180 frames after breaking. See the [ROM map](../rom/bn4.md)
+for the readers and the checks on the two games.
+
+P.Driver forms from GunSol1, 2 and 3 in G. DarkNeo forms from DrkLine
+and BugChain in star code and either Bass or BassAnly in F. Both advance
+tests compare the whole off-row sequence and exercise the hit separately.
+P.Driver deals 800. DarkNeo takes 750 from GutsMan SP and 1,000 from
+TopMan SP in the corresponding hits. The targets’ native flinch and
+injury routines differ after impact. Relay cannot offer the loan as a
+missing part. A team partner’s compact selection still has room only for
+the native advance numbers.
+
+### The Square’s NetBattles
+
+Only the two fighting cores in an Arena match register for the transfer.
+The Square’s PET, the setup pair, a spare Custom screen and a Party are
+outside it. In `arena-bn4/bugchain`, Attack+1 on the command line gives
+the left player a Buster bug of 6/1. His BugChain changes the opposing
+0/0 to 6/1 on both cores. A gate checking for a ROM settings pointer
+leaves it 0/0 because the linked settings are in RAM.
+
+The linked cores stay in the PET. Each one fills its Navi sprite,
+attacks and sound slots as its object runner starts. A slot cache hit
+still checks the room tags and sprite pointer. On seed 71, taking five
+chips twice gives the third deal DrkLine, BugChain and Bass or BassAnly.
+The two cores read hand 605 and point seat 13 at the chip sprite room.
+Both wins reached 2,914 paired frames with 48 agreed hashes and 416
+identical replays of seven frames. Skipping the linked fill kept the
+hand but lost the sprite on both routes. See the [linked check](../devtools/scenarios.md#a-server-and-other-games).
+
+### Twelve more summons
+
+HawkCut and NumbrBl bring ProtoMan and NumberMan into a battle by their
+chip sprites alone. List 2’s numbers 7 and 8 have seats 6 and 7. A chip
+can use that seat without installing a boss with that name. HawkCut’s
+second slash takes its side from the flip returned by a call, shifted
+eight places. NumbrBl’s three grades hit three, four and five times.
+With 2,041 HP each hit costs the target 41 HP. The three replays leave
+a 250 HP Mettaur at 127, 86 and 45 HP.
+
+WindMan, SearchMan, FireMan, ThunderMan, JunkMan, AquaMan, WoodMan,
+TopMan, BurnerMan and SparkMan each bring three grades. SearchMan,
+ThunderMan and JunkMan share MetalMan’s fourth-kind object 0x42.
+The chip record’s third parameter chooses the first-kind spawner.
+The differential uses the record’s subfamily to identify that object.
+WindMan keeps the longer pause after his attack. His movement test
+falls in an uncopied gap of GutsMan’s code, so a call can use another
+unit’s copy only where the copy keeps the instructions.
+
+The 36 chip replays each catch a change of power to 10. The DS tests
+set two holes on the field. JunkMan’s user plays RockCube first and
+the tossed cube takes 100, 100 or 120 HP from Elmperor. SparkMan’s
+target lives to show the blindness marker. The differential checks its
+owner and animation in each game and compares the timer as it runs.
+
+SearchMan’s sight runs to its timeout. Its five shots at (6, 1) for
+the base chip and (4, 1) for SP and DS leave a 250 HP Mettaur at 150,
+125 and 75 HP. All 36 tests check the victim’s HP one frame before
+damage and when it lands, frame 181 for JunkMan and 34 for the rest.
+
+### Additional grades and temporary bodies
+
+The SP and DS grades of GutsMan, MetalMan, ColdMan, LaserMan, KendoMan
+and VideoMan share each base chip's Navi unit. The registry generator
+checks family, subfamily and version (0, 3 and 4) before it shares that
+unit. Each record keeps its own computed power. A DS chip plays with
+dark karma in Red Sun's reference battle, and costs a run the existing
+dark-chip HP price. The Hole tests put one on each side. Their per-hit
+powers for the six Navis in that order rise from 100, 200, 130, 120,
+80 and 30 to 120, 220, 150, 140, 90 and 40. MetalMan's test puts the
+target on the panel in front of him. KendoMan's three strikes leave
+the 300 HP Elmperor at 30.
+
+RollSP and RollDS (533 and 534) use BN6's own Roll with the moved
+power routines. Their tests injure MegaMan first. After he takes 200,
+the three 30 hits heal 90, or the three 40 hits heal 120 with two
+Holes on the field. Each engine supplies its own sounds, art and
+recovery effect. The tests compare the two actors' positions and
+exact HP every fight frame.
+
+DrkCanon (695) has the Cannon family's own shot at attack family
+0xE4, with Spreads' arm and ProtSoul's shot types shared. Its song
+0x8C takes slot 0x2C0. Its computed power is missing HP up to 999.
+The ordinary Cannon keeps its native family. The full-health test
+checks all 135 frames, including the zero-damage shot, and the wounded
+test checks the HP and positions during the two games' different
+post-hit blink cycles.
+
+PopUp (134) runs the fourth kind’s 0x3D and its temporary body, the
+first kind’s 0x5D. That body loads the native player’s sprite and
+decoration. It gives the player 480 frames of hiding. BN6 keeps the
+timer but never calls the routine that draws its marker, so the status
+hook that handles submerging runs SearchMan’s copy of BN4’s hide step
+for a hidden player. Its sprite, list 3 number 0x2D, loads from the
+chips’ room on demand even in a battle without SearchMan. The 580-frame
+`bn4_chip_popup` replay follows the timer and marker through expiry,
+and `searchman_v1` checks the same sprite on its original owner.
+
+BlakWeap (289, registry id 602) uses the fourth kind’s 0x7E. Its
+temporary body is the **first** kind’s 0x5A. Its last state sets Speed
+and Charge to level 5 and starts an HP bug with a period of six frames.
+BN4 writes the period itself. BN6 reads a table by severity, so the
+installer copies the original eight periods and adds a ninth, six. The
+temporary bodies and that table take the tail of `FREE_BN4_CHIP_STUBS`,
++0x7100C0 through +0x710130 exclusive. BN4 also writes an automatic
+attack modifier at +0x2B. The only reader found is the automatic
+attack chooser, a path absent from the run. The wrapper leaves BN6’s
+unrelated field alone.
+
+`bn4_chip_blakweap` checks the HP drain frame for frame. That counter
+and current HP change with the battle’s clock, even while BN6’s support
+state holds MegaMan a frame longer. The differential reads both on
+that clock while the bug is active. The native buster’s charge fields
+and attack animations differ between games, so
+`bn4_chip_blakweap_custom` checks BN6’s buster directly. The second
+Custom screen pauses 157 video frames at fight frame 524. On each
+side of it the same three taps and one charged shot take 13 HP in all.
+The two controls removing Speed or Charge change both the stats and
+the shots. Their pokes use BN4’s source addresses, resolved to the
+chip’s copy ahead of a BN5 family covering the same addresses.
+
+### Orders in the Lab
+
+**Verified in Red Sun and in the Lab.** CannMode (282, run id 727),
+SwrdMode (284, 728) and FinalGun (290, 729) use misc routine 0x0E.
+They change the orders of an operating Navi. Three 556-frame controls
+exercise a manually controlled MegaMan, whose buster remains unchanged.
+The link's Operation Battle sets flag 0x1187, enabling the side record
+and its countdown. The Lab has its [own Real Operation controller](../game/real-op.md).
+Only its operator editor offers these `XREG_OP` rows, by the owner's
+choice. Only that battle's deck hook admits them. FinalGun's card
+issues hidden chip 386 after charging. Support routine 0x4D moves as
+0xCD, including its copy of MegaMan, its cannon arm and song 0x6A
+at 0x2C1. With the three ROMs installed, all twelve shots sounded in
+both games. GutsMan SP fell from 1300 to 700 at fight frame 34 and a
+250 HP Mettaur took five hits before deletion. The other seven shots
+still sounded after deletion.
+
+**Calls 12 and 13 checked separately.** The flag check at
+`BN4_OP_SIDE_INIT` resolves which mode enables Marking. Its 600-frame
+timer keeps the mark on the user and, in the absence of an active
+order, forces the controller's default routine 0 at `0x080EEE06`.
+The Plus timers count down before the flag check, separately from
+the order timer. The three order routines read none of them. The
+prior ordinary-battle tests and the [timer readers](../rom/bn4.md)
+give no evidence of an elemental bonus to these attacks. Marking,
+ThunPlus, AquaPowr and WoodPowr remain unavailable for rewards.
+
+### Earlier implementation records
+
+The dated entries below describe each step as it shipped. The registry
+and acquisition rules above supersede the earlier waiting lists.
 
 **Unit 7, into runs, built: BN4's chips are in the finds** (12 November
 2026; The build plan). On BN4's areas the older Net's half of the finds
@@ -73,20 +255,9 @@ the games: one older Net (call 5 of [Battle Network 4 in a
 run](bn4.md)), no roll added, and nothing changes there while BN4's ROM
 is not read.
 
-**A run without BN4's ROM is what it was, roll for roll.** BN5's catalogue
-keeps its chips and their order, the deep's whole is BN5's alone without
-BN4, and no pick draws another number. Proved by the autopilot's seeds
-1-12 over 15,000 frames with BN6 alone and with BN6 and BN5, this build
-against `dev`'s: 24 run logs the same, and their debug logs (every
-dealer's stock, every layer's lines) line for line. With BN4 read the same
-seeds ran with BN6 and BN4 and with all three, and again on BN4's five
-areas (`--net-biome x15` to `x19`, 30,000 frames), each run ended by its
-act's guardian as the autopilot's runs end, none by a fault (152
-battles begun, 141 won); on BN4's ground dealers stocked Invis,
-PanlSht1, Counter1 and 3, WhitWeb1 and 2, Boomer1 and 3, Mystery Data
-held Repair, PanlSht2, WhitWeb1, Boomer1 and 3, a gift Counter1 to 3.
-`LAYER_MAKE` 115: with BN4's ROM read a layer's stock rolls otherwise on
-BN4's areas and in the deep.
+The three games are required on every platform. The earlier tests
+of partial sets described the migration. The current content check
+uses all three cartridges together.
 
 **What it measured** (`build.py economy`, its new table The older Net's
 half; [Measuring it](../game/economy/measuring.md)). The tier is rolled
@@ -582,9 +753,9 @@ the launcher's element at BN6's place (the registries' bn4
 object_element, by type). PitHoky1-3 (12 November 2026) are AirHoc's
 state with powers of 100, 150 and 200, three AirHoc of codes in a row:
 `bn4_pa_pithoky1`-`3` pass to the frame before the Mettaur's deletion,
-two mutations caught. **Waiting on their parts:** P.Driver (GunSol1-3) and DarkNeo (DrkLine, BugChain and
-Bass; a dark Program Advance, the dark chips' price its own question):
-`tools/xreg_bn4.py` says so for each as it writes. Seen on the way,
+two mutations caught. P.Driver and DarkNeo followed on
+20 December 2026, with both of DarkNeo’s recipes verified.
+Seen on the way,
 none of it this unit's: the spread shot's collision data differs at the
 frame it strikes an Elmperor (BN4's is struck back by the Elmperor's
 body, flags and a tally at its +0x0C and +0x6C on, BN6's is not), a
@@ -1650,6 +1821,15 @@ placeholder kept) and never enters a run's pools.
 
 ### How they enter a run
 
+All seventeen Navi families pay their own V1, SP and DS grades.
+Fifteen can pay through both Guardian Data and the tournament.
+LaserMan is a deep guardian alone and VideoMan an entrant alone. A DS
+takes the place of the usual chip when MegaMan used dark power in
+that win. `EV_DARK_RAN` belongs to the battle where it fired. Holding
+a DarkChip, sacrificing it for Chaos or running a BN6 chip's ordinary
+fallback without a BugFrag leaves the usual prize. The Rogue Navi
+reward stays separate.
+
 - **BN4's families' rewards** (a visitor's as this was designed; since
   12 November 2026 a battle of an act's signature family, which pays
   from that family's own rows:
@@ -1946,8 +2126,8 @@ Asked and answered on 12 November 2026 (unit 7, Where things stand):
     `0x08007000`-`0x08030000`. Not tried: the buster and the charge shot
     under a timer, a foe's attack against MegaMan under one, a
     NetBattle. So the three are not moved: no unit, their rows left
-    out of play and their ids (564 to 566) kept retired, as BugChain's
-    is until its call, and nothing of a run hands them out or lists
+    out of play and their ids (564 to 566) kept retired,
+    and nothing of a run hands them out or lists
     them. FirePlus (563) is moved for what it does to a battle, the
     grass; its timer is kept nowhere in BN6 and its HUD icon is not
     moved (Where things stand, FirePlus). Call 7 stands for the other three of its six: FirePlus,
@@ -1973,47 +2153,24 @@ Asked and answered on 12 November 2026 (unit 7, Where things stand):
     battle. Where it counts, each frame gives the user's collision data
     a status (its +0x1C 2 and flag 8, `0x0800B018`) whose tick
     (`0x0800AF62`) spawns the mark over an object's head, the fourth
-    kind's 0x06. What sets the record's first byte, which mode of BN4's,
-    was not searched. So Marking is not moved: no unit, its row out of
+    kind's 0x06. The Operation Battle side initializer
+    `BN4_OP_SIDE_INIT` sets the byte when flag 0x1187 is on. The owner
+    kept Marking in its separate Red Sun control. Its row stays out of
     play and its id (556) kept, as the three Plus chips of call 12.
     Call 7 stands for FirePlus and BlakWeap.
 
-Open:
+The following questions are also settled.
 
-8. **BN4's Hole panel: moved into BN6's engine, or left out?** Asked 12
-   November 2026. Hole, DrkLine and DrkStage make it, and a DS Navi
-   chip's power counts it (Where things stand, The dark units, read):
-   from its floor with no Hole to up to double with ten. BN6 has no
-   such panel. (a) **Moved**: a panel type of the engine's own at BN6's
-   free 15, plain's flags, BN4's tiles and colours copied as BN5's lava
-   and sea were, counted by BN4's own routine moved with the DS chips'
-   powers. Several days (every background palette is in use), and the
-   three panel chips and the DS chips then play as BN4 made them: a
-   battle's 20 max HP buys Holes, the Holes buy power. (b) **Left out**:
-   a DS chip always hits at its floor (the no-Hole column), Hole and
-   DrkLine are cut (they would only make panels plain at 20 max HP), and
-   DrkStage is BN4's without its Holes: poison on the other side.
-   Recommended: (a), as the DS chips are 17 of the 28 dark rows and
-   their powers hinge on it; until it is built the DS chips can be
-   proved against BN4's battle with no Hole on the field and play at
-   their floor, which (b) would make final. Until answered Hole, DrkLine
-   and DrkStage sit out.
-11. **BugChain: cut, or its bugs mapped onto BN6's?** Asked 11 November
-    2026. By its code (read in the ROM: its object's routine `0x080E668E`)
-    BugChain copies seven bytes from one side's battle Navi stats to the
-    other's, the NaviCust bugs a side fights under (BN4's record, 0x40
-    bytes a side at `0x0203BEC0`, through `0x0800D742`): one side's bugs
-    become both sides'. Only a Navi a player steers reads that record, so
-    against viruses and the run's guardians the chip changes nothing that
-    was found (their code reads none of it: assumed from the readers met,
-    not searched to the end); it is a NetBattle chip. BN6 keeps the same
-    record in another layout (0x64 bytes a side at `0x0203CE00`,
-    `0x08013682`) and its own set of bugs, so moving it means pairing
-    each of the seven fields with BN6's by its reader in both games, and
-    deciding what a bug BN6 has none of becomes. Recommended: cut it from
-    runs' pools and rewards (its row left out of play, id 587 kept
-    retired) and take it up with the Arena, where a second player's
-    record exists. Until answered it sits out.
+8. **The Hole panel is implemented.** The moved units for Hole,
+   DrkLine and DrkStage use it. The DS tests check the power both
+   without Holes and with one on each side.
+11. **BugChain is for NetBattles only.** On 20 December the owner
+    chose the Square’s Pack. The loan is one star-code copy, so both
+    DarkNeo combinations work. The original marks run, and the link
+    hook copies seven bug families onto the other player's battle
+    stats, leaving stronger bugs in place.
+14. **Real-Op commands stay in the Battle Lab.** CannMode, SwrdMode
+    and FinalGun are temporary additions to its operator editor only.
 
 Decided here by the data and the standing rules, not asked: no EXTRAS
 switch of BN4's own (call 5's one older Net); BN4's DarkChips by BN6's

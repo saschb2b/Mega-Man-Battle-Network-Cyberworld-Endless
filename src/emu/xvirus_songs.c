@@ -55,8 +55,7 @@ void xvirus_songs_set(const XVirusFamily *f) {
 		uint8_t *p = xv_put(s->at, s->room, true);
 		uint32_t header = p ? xsong_pack(f->game, s->from, s->at, p, s->room) : 0;
 		if (!header) { xv_fail("its sound %#x (%u bytes of room)", s->from, (unsigned)s->room); return; }
-		const uint8_t *row = f->game == XROM_BN5_DS_US && xrom_ds_effect(s->from) ?
-			R.data + R.layout->song_table + 8u * (uint32_t)xrom_ds_song(s->from) : x->data + x->layout->song_table + 8u * s->from;
+		const uint8_t *row = x->data + x->layout->song_table + 8u * s->from;
 		uint32_t player = get32(row + 4);
 		if (s->player) player = s->player | (uint32_t)s->player << 16;   /* (BN6's player for it, where the recipe names one) */
 		xv_word(song_entry_bus(s->slot), empty[0], header);

@@ -1857,12 +1857,7 @@ def frame_diffs(fa, fb):
     # each game plays on another player, asked for in both, begun or not as its own player there is free: maps, sound; a
     # family's sound BN6 has under another number by that number, canon.snd)
     apart = requested(fa) & requested(fb) & fa.canon.players_apart
-    # DS uses Gregar's sound bank. Only the sound that actually began
-    # changes when its slot is empty (xrom_ds_song). Still check every
-    # PlaySoundEffect call against the original request, including its time.
-    begun = {0xE0: 0xE1, 0x104: 0x105, 0x117: 0x119, 0x148: 0x147,
-             0x150: 0x147, 0x167: 0x146, 0x16B: 0x146} if fa.game == 5 and fb.game == 6 else {}
-    sa = sorted(fa.canon.snd(fa.game, begun.get(s, s)) for _, s in fa.fr['sounds'] if s not in apart)
+    sa = sorted(fa.canon.snd(fa.game, s) for _, s in fa.fr['sounds'] if s not in apart)
     sb = sorted(fb.canon.snd(fb.game, s) for _, s in fb.fr['sounds'] if s not in apart)
     if sa != sb:
         out.append(Diff(t, 'battle', 'sounds', 0, sa, sb))

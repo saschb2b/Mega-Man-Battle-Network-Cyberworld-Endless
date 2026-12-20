@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-20",
+  "what": "BN4's DrkCanon and NumbrBl computed powers located and moved (bn4_chips.h BN4_DRKCANON_POWER 0x080195AE and BN4_NUMBRBL_POWER 0x0801963E). DrkCanon's state 0x080EB854, subfamily branch 0x080EB8BC and kinds 0x080EB9B4 and 0x080EB9BB, the charge bug in the battle stats and Roll's heal at 0x080C1988 located. Six Navi units gain missing SP and DS grades, and Roll SP and DS use the same moved power table on native Roll."
+}

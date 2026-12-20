@@ -1,0 +1,28 @@
+[
+ {
+  "name": "BlueMoon has no base power",
+  "spec": "bn4_chip_bluemoon",
+  "poke": [
+   "08019612:2000:2"
+  ],
+  "what": "Set the base power in the moved BlueMoon routine to zero. The test should catch it when MegaMan reads the power."
+ },
+ {
+  "name": "BlueMoon loses its sound",
+  "spec": "bn4_chip_bluemoon",
+  "poke": [
+   "080DE1C2:46C0:2",
+   "080DE1C4:46C0:2"
+  ],
+  "what": "Remove the attack's call to play its own sound."
+ },
+ {
+  "name": "BlueMoon fails to restore the user",
+  "spec": "bn4_chip_bluemoon",
+  "poke": [
+   "080E8742:46C0:2",
+   "080E8744:46C0:2"
+  ],
+  "what": "Remove the second call to the effect that hides and restores MegaMan. He should remain hidden after the chip finishes."
+ }
+]

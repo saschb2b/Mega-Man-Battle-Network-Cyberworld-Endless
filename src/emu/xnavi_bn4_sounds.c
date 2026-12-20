@@ -113,13 +113,28 @@ void xnavi_bn4_sounds_chip(int first_id, const uint32_t *headers) {
 }
 
 /* the pool pointed at the chip's Navi's songs, each slot where it names another (the core's copy of the song table only) */
+static void chip_pool(int which, const uint32_t *headers, bool linked) {
+	const Navi *n = &navis[which];
+	for (int k = 0; k < n->n; ++k) {
+		uint32_t slot = song_entry_bus(n->slot[k]), header = headers && headers[k] ? headers[k] : n->entry[k][0];
+		if (linked) {
+			hook_write32(slot, header);
+			hook_write32(slot + 4, n->entry[k][1]);
+		} else {
+			if (emu_read32(slot) != header) emu_write32(slot, header);
+			if (emu_read32(slot + 4) != n->entry[k][1]) emu_write32(slot + 4, n->entry[k][1]);
+		}
+	}
+}
+
+void xnavi_bn4_sounds_link(int first_id, const uint32_t *headers) {
+	int which = navi_of((uint32_t)first_id);
+	if (which >= 0) chip_pool(which, headers, true);
+}
+
 static void point_chip(void) {
 	claims_begin(XN_CLAIMS);
-	for (int k = 0; k < navis[chip].n; ++k) {
-		uint32_t slot = song_entry_bus(navis[chip].slot[k]), header = chip_headers[k] ? chip_headers[k] : navis[chip].entry[k][0];
-		if (emu_read32(slot) != header) emu_write32(slot, header);
-		if (emu_read32(slot + 4) != navis[chip].entry[k][1]) emu_write32(slot + 4, navis[chip].entry[k][1]);
-	}
+	chip_pool(chip, chip_headers, false);
 	claims_end();
 	pointed = -1;
 }

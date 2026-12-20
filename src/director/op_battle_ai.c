@@ -146,6 +146,7 @@ typedef struct {
 static int panel_cost(const AiGoal *g, int x, int y, int p, bool *hit_out) {
 	bool in_row = false;
 	bool hit = g->has_chip && g->aims && hits_foe(x, y, g->lo, g->hi, g->rows, &in_row);
+	if (OP.mode && OP.mode != XREG4_FINAL_GUN && field.nfoes && OP.pending_chip == 0xFFFF) hit = field.foes[0].y == y;
 	if (!g->aims) hits_foe(x, y, 1, 5, 0, &in_row);
 	*hit_out = hit;
 	int d = panel_danger(x, y);
@@ -222,6 +223,33 @@ static uint32_t buster_keys(int mx, int my, bool has_chip, bool ready) {
 	return KEY_B;
 }
 
+/* BN4's operating AI aims at the first opponent's row. For SwrdMode it advances to the
+ * edge of its own territory. FinalGun backs off while it charges and needs no row. */
+static bool mode_order(AiGoal *g, bool ready) {
+	if (!OP.mode || g->has_chip) return false;
+	if (OP.mode == XREG4_FINAL_GUN) {
+		g->want_col = 1;
+		if (OP.mode_ticks || !ready || !field.nfoes) return false;
+		op_mode_shot(XREG4_FINAL_GUN);
+		return true;
+	}
+	if (!field.nfoes) return false;
+	bool sword = OP.mode == XREG4_SWRD_MODE;
+	g->has_chip = g->aims = true;
+	if (sword) {
+		g->want_col = field.front;
+		g->hi = 2;
+	}
+	if (!ready || field.foes[0].y != g->my) return false;
+	if (sword) {
+		if (g->mx >= 6) return false;
+		uint32_t p = BN6_FIELD_PANELS + (uint32_t)(g->my * BN6_FIELD_COLUMNS + g->mx + 1) * BN6_PANEL_SIZE;
+		if (!emu_read8(p + BN6_PANEL_ALLIANCE)) return false;
+	}
+	op_mode_shot(sword ? OP_LONG_SWORD : BN6_CHIP_CANNON);
+	return true;
+}
+
 uint32_t op_ai_keys(void) {
 	uint32_t me = read_actors();
 	if (!me) return 0;
@@ -231,9 +259,10 @@ uint32_t op_ai_keys(void) {
 	int cur_d = panel_danger(mx, my);
 	track_threat(mx, my, cur_d);
 	AiGoal g = { mx, my, op_ordered_col(field.front), OP.pending_chip != 0xFFFF, false, 1, 5, 0 };
-	g.aims = g.has_chip && chip_reach_of(OP.pending_chip, &g.lo, &g.hi, &g.rows);
+	g.aims = g.has_chip && OP.pending_chip != XREG4_FINAL_GUN && chip_reach_of(OP.pending_chip, &g.lo, &g.hi, &g.rows);
 	bool ready = emu_read8(me + BN6_T1_ACTION) == BN6_MEGAMAN_READY, in_row = false;
-	if (g.has_chip && ready) {
+	if (mode_order(&g, ready)) return KEY_A;
+	if (OP.pending_chip != 0xFFFF && ready) {
 		bool fire = !g.aims || hits_foe(mx, my, g.lo, g.hi, g.rows, &in_row) || OP.pending_frames >= AI_CHIP_WAIT;
 		if (fire && (cur_d < AI_DANGER_ON || OP.pending_frames >= AI_CHIP_WAIT)) {
 			OP.ai_last_x = mx; OP.ai_last_y = my;
@@ -242,7 +271,7 @@ uint32_t op_ai_keys(void) {
 	}
 	int tx = mx, ty = my;
 	pick_panel(&g, &tx, &ty);
-	uint32_t out = buster_keys(mx, my, g.has_chip, ready);
+	uint32_t out = buster_keys(mx, my, g.has_chip || OP.mode, ready);
 	bool reacting = cur_d >= AI_DANGER_ON && OP.ai_react_t < AI_REACT_DELAY;
 	if (!reacting && (tx != mx || ty != my) && OP.ai_step_cd <= 0) {
 		out |= step_toward(mx, my, tx, ty);

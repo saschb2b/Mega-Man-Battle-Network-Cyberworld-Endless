@@ -1,0 +1,12 @@
+{
+ "bn4": "0xBB",
+ "bn6": "0x283",
+ "clock": "state",
+ "chips": [
+  "0x42",
+  "0x43",
+  "0x44"
+ ],
+ "what": "CircGun's shots' sound 0xBB, its copy",
+ "why": "CircGun plays 0xBB at 0x080DE952. The generator points this call at the same song in BN6's slot 0x283, shared with DrkVulcn."
+}

@@ -1,0 +1,12 @@
+{
+ "bn4": "0xC3",
+ "bn6": "0x28E",
+ "clock": "state",
+ "chips": [
+  "0x26",
+  "0x27",
+  "0x28"
+ ],
+ "what": "Binder's sound 0xC3, its copy",
+ "why": "The binding object plays 0xC3 at 0x080D26EE. The generator points this call at the copy of the same song in BN6's slot 0x28E."
+}

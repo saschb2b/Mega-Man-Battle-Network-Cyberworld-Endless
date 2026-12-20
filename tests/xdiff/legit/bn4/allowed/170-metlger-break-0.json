@@ -1,0 +1,11 @@
+{
+ "name": "BN6's second wheel in the gear's support object's element",
+ "whose": "engine",
+ "kind": "T4",
+ "type": "0x49",
+ "part": "obj",
+ "offset": "0x0E",
+ "bit": "0x10",
+ "direction": "BN6 has it, BN4 not",
+ "why": "The support spawner at 080E72EC stores the element at +0x17, translated to +0x0E. Gregar's chip supplies the Break flag. Only bit 0x10 in the gear's record. bn4_chip_metlger1."
+}

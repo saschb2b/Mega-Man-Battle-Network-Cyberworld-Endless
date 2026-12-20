@@ -1,0 +1,113 @@
+{
+ "dev": [
+  "bn4families"
+ ],
+ "foes": "01@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 300,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "follow",
+ "about": "DarkNeo formed from DrkLine *, BugChain * and BassAnly F. Hit a Mettaur in MegaMan's row, leave a Hole on his tile and play the original shot's sound. ThunSoul held and unused, so xd_spec_bn4_code routes mutations to the BN4 unit.",
+ "folder6": [
+  "210:1A",
+  "24B:1A",
+  "132:05"
+ ],
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "RIGHT",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "RIGHT",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "keys": [
+  [
+   9,
+   "A",
+   2
+  ]
+ ],
+ "subject": "megaman",
+ "deck6": [
+  "210:1A",
+  "24B:1A",
+  "132:05"
+ ],
+ "kind": "engine",
+ "safe": true,
+ "souls6": "40",
+ "expect": {
+  "foe_hp": [
+   [
+    9,
+    40
+   ],
+   [
+    14,
+    0
+   ]
+  ],
+  "sounds": [
+   "0x29b",
+   "0x31c"
+  ],
+  "virus_hits_at_least": 1,
+  "panels": [
+   [
+    14,
+    "22",
+    16
+   ]
+  ]
+ }
+}

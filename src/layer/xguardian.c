@@ -177,25 +177,10 @@ static int navi_chip_of(int navi, int v) {
 	return r && !chips_sits_out(r->bn6) && chips_record(r->bn6) ? r->bn6 : 0;
 }
 
-/* BN4's Navi `navi`'s own chip `v` (0 V1, 1 SP), BN6's id, where the registry has it and it plays in BN6's battles here: BN4's
- * Navi chips three a seat from Roll's (BN4_NAVI_CHIPS: V1, SP, DS); 0 none */
-static int bn4_chip_of(int navi, int v) {
-	int seat = navi - GUARDIAN_BN4_FIRST;
-	const XChipReg4 *r = guardian_bn4(navi) && navi != GUARDIAN_BN4_DUO && navi != GUARDIAN_BN4_BASS ? xreg4_of(BN4_NAVI_CHIPS + 3 * seat + v) : NULL;   /* (BN4 has no Duo chip; Bass has none: his seat's three are BN4's ShadeMan's, his record DarkNeo's part) */
-	return r && !chips_sits_out(r->bn6) && chips_record(r->bn6) ? r->bn6 : 0;
-}
-
-/* (his chip, the version his act gives: his own game's V1 in the first three acts, his SP from the fourth (where BN6's
- * guardians give EX: BN5 and BN4 have none between), his V1 where his SP sits out; BN4's where his own sits out, his BN6 kin's
- * at the version he is fought at, V2 and V3 as EX: xguardian_bn4_kin) */
+/* The first three acts pay the base chip, the fourth on pay SP. */
 static int chip_at(int navi, int depth) {
 	bool late = pacing_act(depth) >= 3 || pacing_loop(depth) > 0;
-	if (guardian_bn4(navi)) {
-		int id = late ? bn4_chip_of(navi, 1) : 0;
-		if (!id) id = bn4_chip_of(navi, 0);
-		int v = xguardian_version(navi, depth), kin = xguardian_bn4_kin(navi);
-		return id ? id : kin ? navi_chip(kin, v <= 0 ? 0 : v >= 3 ? 2 : 1) : 0;
-	}
+	if (guardian_bn4(navi)) return xguardian_bn4_chip(navi, late ? XCHIPS_VERSION_SP : 0, false);
 	int id = late ? navi_chip_of(navi, 1) : 0;
 	return id ? id : navi_chip_of(navi, 0);
 }
@@ -223,13 +208,9 @@ bool xguardian_navi_chip(int chip) {
 			const XChipReg *r = xreg_of_bn5(navi_chips[k] + v);
 			if (r && r->bn6 == chip) return true;
 		}
-	/* (BN4's of the Navis a run meets: BN4_NAVI_CHIPS' three a seat) */
-	for (int k = 0; chip > 0 && k < xguardian_bn4_count(); ++k)
-		for (int v = 0; v < 3 && xguardian_bn4_navi(k) != GUARDIAN_BN4_DUO && xguardian_bn4_navi(k) != GUARDIAN_BN4_BASS; ++v) {
-			const XChipReg4 *r = xreg4_of(BN4_NAVI_CHIPS + 3 * (xguardian_bn4_navi(k) - GUARDIAN_BN4_FIRST) + v);
-			if (r && r->bn6 == chip) return true;
-		}
-	return false;
+	/* Roll's shared base chip is already in BN6's own Navi family. */
+	const XChipReg4 *r4 = xreg4_at(chip);
+	return r4 && r4->bn4 >= BN4_NAVI_CHIPS && r4->bn4 < BN4_NAVI_CHIPS + 20 * 3;
 }
 
 const char *xguardian_soul_words(int navi) {

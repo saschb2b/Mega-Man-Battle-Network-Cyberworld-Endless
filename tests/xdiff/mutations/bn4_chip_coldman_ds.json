@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Red Sun's ColdMan DS with power 1",
+  "spec": "bn4_chip_coldman_ds",
+  "poke": [
+   "08018CA6:0001"
+  ],
+  "what": "The moved BN4_DS_POWERS row 15, column 10 gives 1 instead of 130 per hit. The Mettaur keeps more HP."
+ }
+]

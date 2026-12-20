@@ -7,6 +7,7 @@
 
 #include "bn4.h"
 #include "bn4_battle.h"
+#include "bn4_chips.h"
 #include "bn6.h"
 #include "bn6_panels.h"
 #include "bytes.h"
@@ -325,6 +326,15 @@ void xd4_start_confusion(const Spec *s, int game) {
 		guest_write16(BN4_BATTLE_NAVI + (BN4_NAVI_BUG & ~1), (uint16_t)(w & 0xFF));
 		if (!bug4) printf("xdiff: BN4's MegaMan's bug from the attack DarkChip, %#x, cleared (calm4)\n", w >> 8);
 		bug4 = true;
+	}
+	/* DrkCanon also gives the user's charged shot a bug, a dark rule the run does not take. Restore his plain
+	 * loadout before BN4 copies it to the AI. No change to his chip's power or the cannon family. */
+	if (game == 4 && s->calm4 && s->nfolder[0] == 1 && (s->folder[0][0] & 0x1FF) == BN4_DRKCANON_CHIP) {
+		uint16_t power = guest_read16(BN4_BATTLE_NAVI + BN4_NAVI_CHARGED);
+		if ((power & 0xFF) == BN4_CHARGED_BUG) {
+			guest_write16(BN4_BATTLE_NAVI + BN4_NAVI_CHARGED, (uint16_t)((power & 0xFF00) | BN4_CHARGED_PLAIN));
+			printf("xdiff: BN4's DrkCanon charge bug cleared (calm4)\n");
+		}
 	}
 	if (game == 4 && s->calm4 && !done4) {
 		uint32_t coll = guest_read32(BN4_T1_OBJECTS + BN4_T1_COLLISION);

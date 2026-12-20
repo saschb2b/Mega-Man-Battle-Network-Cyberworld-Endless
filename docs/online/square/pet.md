@@ -121,6 +121,22 @@ folder in the Square's PET, challenged Mira, and both games dealt his
 side that folder (`0x1414` its first chip); 20 of 20 hashes agreed to
 the result.
 
+## BugChain in the Square
+
+The Pack gains one BugChain in star code after the gate saves the
+run. The loan works with either Bass recipe for DarkNeo. Trade Central
+rejects it on either side. The [Arena](../arena/overview.md) reads the
+edited folder, and the effect checks the battle mode before it can
+transfer a bug to the opposing side.
+
+The visit remembers the last three folders without the loan, along with
+Regular and Tag choices. If a folder still contains BugChain when the
+PET closes, the changes carried home use those remembered folders.
+Copies they need remain reserved against trading. Putting BugChain back
+into the Pack lets the next folder edits travel home normally. Other
+PET changes and valid trades continue to travel home. An interrupted
+visit records the same projection, so the loan never enters the carry.
+
 ## A trade and the PET
 
 A done trade used to wait for home in `trade.pending`. With the PET
@@ -150,3 +166,8 @@ one Cannon A less and no FireBrn2 S spare.
 Seen on the Linux build headless. The second screen follows the PET's
 screens in the Square as at home (its folder panel seen); the consoles,
 phones and the browser run the same code, untried there.
+
+The two-client scenario `online-trade/netbattle-loan` puts BugChain
+into the first slot through the PET, checks the displaced Cannon A
+never becomes an extra spare, and walks home. The loan is gone from
+both Pack and folder and the spare counts match the ones on arrival.

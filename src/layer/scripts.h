@@ -110,6 +110,8 @@ typedef struct {
 	const char *power;       /* a power's words before the items (a Cross kept, a Soul, the Nest's call, a super boss's), ta_talk's boxes; NULL for none */
 	int chip, code;          /* his navi chip, 0 for none; its code A=0 .. *=26 */
 	const char *chip_name;
+	int ds_chip, ds_code;   /* a BN4 guardian's chip for a dark win instead, 0 where none */
+	const char *ds_name;
 	bool last;               /* the run's last guardian: only what carries over */
 	bool heal_at_home;       /* after an act, the full heal waits for Lan's HP */
 	int taken_flag;          /* event flag set on every branch of the draft */

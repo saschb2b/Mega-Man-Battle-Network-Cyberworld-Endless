@@ -13,6 +13,7 @@
 #include "rom.h"
 #include "xchips_code.h"
 #include "xnavi.h"
+#include "xnavi_bn4_chip.h"
 #include "xvirus_grow.h"
 #include "xvirus_tx.h"
 
@@ -141,12 +142,15 @@ static HookAct load(HookRegs *r, void *user) {
 	return HOOK_CONTINUE;
 }
 
+static int main_slot;
+
 /* (BN6_OBJECT_RUNNER_IN, before the run list's objects run) every sprite an object in play points at in the
  * room, there: after a rollback or a loaded state the objects are another moment's and the room's bytes are not */
 static HookAct frame(HookRegs *r, void *user) {
 	(void)r;
 	(void)user;
 	int at;
+	if (hook_slot() != main_slot) xnavi_bn4_chip_frame(true);
 	in_play(-1, &at, true);
 	return HOOK_CONTINUE;
 }
@@ -155,6 +159,7 @@ bool xchips_bn4_art_install(void) {
 	static bool done;
 	if (done) return true;
 	if (!XR[XROM_BN4_RED_SUN_US].data || !emu_ready()) return false;
+	main_slot = hook_slot();
 	claims_begin(XC_CLAIMS);
 	done = emu_hook(BN6_SPRITE_LOAD_IN, load, NULL) && emu_hook(BN6_OBJECT_RUNNER_IN, frame, NULL);
 	claims_end();

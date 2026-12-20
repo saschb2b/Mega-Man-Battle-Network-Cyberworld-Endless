@@ -1,0 +1,10 @@
+[
+ {
+  "name": "drkcanon wounded",
+  "spec": "bn4_chip_drkcanon_wounded",
+  "poke": [
+   "080197D8:00000064:4"
+  ],
+  "what": "Cap missing HP at 100 instead of 999 in the moved table's routine. The Mettaur keeps 150 HP, expected 50."
+ }
+]

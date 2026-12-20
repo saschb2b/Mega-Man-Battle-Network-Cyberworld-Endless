@@ -213,9 +213,6 @@ int xrom_of_code(const char *code);
 /* The exact edition (and digest) of a four-byte game code, NULL if unknown. */
 const XRomLayout *xrom_edition(const char *code);
 bool xrom_blue_moon(void);
-/* Double Team DS uses Gregar for effects. Link cores also use its rows for music. */
-bool xrom_ds_effect(int song);
-int xrom_ds_song(int song);
 /* ... in the folder BN6's ROM was found in. */
 int xrom_find_beside(void);
 /* Extra ROM `xrom`'s layout, read or not (its name, SHA-1, game code,

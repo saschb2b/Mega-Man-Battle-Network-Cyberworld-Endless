@@ -19,9 +19,16 @@ the former limit of eight are Park, Net Countries and Undernet.
 All 25 registered BN5 and 11 BN4 virus families loaded, including
 two BN4 summon families. The Navi installers covered 22 and 19 entries.
 
-All 106 Jukebox entries produced sound (37, 35 and 34). The same
-playback check covered 361 Gregar and 357 Red Sun effects. BN5 effects
-use Gregar's sound table. These counts measure the registered content.
+The chip check loads all 303 BN5 and 193 BN4 registry rows. The
+[BN4 catalogue](bn4-chips.md) has 139 ordinary rows of its own. The
+other 54 cover 27 dark chips, 19 advances, three Lab orders, one
+NetBattle loan and four source-only controls. Zero rows are pending.
+
+All 111 Jukebox entries produced sound (37, 40 and 34). The same
+playback check covered 361 Gregar, 289 Double Team DS and 357 Red Sun
+effects. The 37 assigned DS effects also matched their installed copies
+in Gregar for 300 frames each. The normal installers use 33 of these.
+The check exercises the remaining four assignments separately.
 The report lists each pending chip by source id so changes to the
 [chip registry](chip-registry.md) can be checked in a running build.
 
@@ -29,7 +36,8 @@ The report lists each pending chip by source id so changes to the
 
 - [x] [Double Team DS (USA)](../rom/bn5-ds.md) is the sole BN5 source.
   Both teams contribute guardians, Souls, portraits and Navi chips.
-  The DS music uses up to eight tracks and Gregar supplies the effects.
+  The DS music uses up to eight tracks. The DS effects bank supplies
+  the sounds assigned to BN5's imported attacks.
   One picture shared by three chips differs from the GBA reference.
 - [x] BN5's map and coordinate
   tables, its maps drawn through the engine's map reader (`--atlas
@@ -221,9 +229,9 @@ The report lists each pending chip by source id so changes to the
   tournament, 84 of its chips and 17 of its 19 Program Advances
   ([BN4's chips in a run](bn4-chips.md)), its 34 songs in the Jukebox,
   and its place in the NetPass's full set (protocol v17).
-- [ ] Of BN4's still open: its own battle records and bystanders on its
-  areas, its Souls, its dark chips in a run, and the chips and Navis not
-  yet moved.
+- [x] All 19 BN4 advances have recipes. The Lab and NetBattle cards
+  stay in their own modes. The [flame](../game/meta/darkchips.md) on
+  a BN4 area offers its own dark chips.
 - [x] [BN4 Blue Moon (USA)](../rom/bn4.md#blue-moon) fills the same slot as
   Red Sun with the same content, drops and NetPass stamp.
 - [ ] BN6 Falzar.

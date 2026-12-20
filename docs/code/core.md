@@ -15,7 +15,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 | `src/core/rom_blue.c`, `rom_blue.h` | Prepares the verified [Blue Moon](../rom/bn4.md#blue-moon) content buffer for the BN4 installers and keeps rewards common to both editions. |
 | `src/core/rom_ds.c`, `rom_ds.h` | Gathers [Double Team DS](../rom/bn5-ds.md) resources and adapts the verified cartridge for BN5. |
 | `src/core/rom_ds_spans.inc`, `rom_ds_links.inc`, `rom_ds_fields.inc` | Numeric DS source ranges, calls, pointers and field adjustments used by `rom_ds.c`. |
-| `src/core/rom_ds_music.c`, `rom_ds_music.h` | Reads the two DS music banks and turns the sequences into [MP2K music](../multirom/music.md). |
+| `src/core/rom_ds_music.c`, `rom_ds_music.h` | Converts the two DS music banks and the effects bank to [MP2K music and sound effects](../multirom/music.md). |
 | `src/core/run_crosstalk.c`, `platform_radio.h`, `platform_radio.c` | [Crosstalk](../game/crosstalk.md) fork selection and the local Wi-Fi signal reading. |
 | `src/core/partner.c`, `partner.h`, `xchips_partner.h` | [Virus partners](../game/virus-partner.md), the card's families, care, gifts, battle feats and learned forms across dives, with a chip id for each form. |
 | `src/core/platform_drop.c` | Keeps every path dropped during one SDL poll in order. The [ROMs screen](../GUIDE.md#the-roms-screen) and SAVES consume the paths before the next poll clears the rest. |

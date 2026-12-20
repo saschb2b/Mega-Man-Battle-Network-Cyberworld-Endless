@@ -365,6 +365,15 @@ rest, blinking and speech. All twelve Soul faces and palettes matched.
 The twelve Liberation HP rows give identical values in pairs for all
 nine missions. The owner kept the existing median rule for Team ProtoMan.
 
+**Verified on 20 December 2026** using the A5TE image, the GBA reference
+for its sound player assignments and the [SDAT checks](../rom/bn5-ds.md#battle-themes-and-sound-effects).
+The US edition has five alternate battle arrangements. Following its
+cartridge test through the flags and music selector shows how each
+replaces Virus Busting. The US test rejects the 4.5 code even though
+the selector and the sequence include it. The sound archive also holds
+289 effects, two dummy rows and 242 separate voice calls. Only the 289
+effects are included in the playback count.
+
 ## BN5's Liberation Missions have no special routes
 
 **Verified in the ROM** (25 October 2026, for [Liberation Missions](../game/liberation/overview.md)'s

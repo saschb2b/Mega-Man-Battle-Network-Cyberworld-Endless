@@ -620,20 +620,6 @@ static const XRomLayout blue_moon = {
 
 XRom XR[XROM_COUNT];
 
-bool xrom_ds_effect(int song) { return song > BN5_DS_LAST_MUSIC; }
-
-int xrom_ds_song(int song) {
-	/* Empty slots in Gregar's sound table. */
-	switch (song) {
-	case 0xe0: return 0xe1;
-	case 0x104: return 0x105;
-	case 0x117: return 0x119;
-	case 0x148: case 0x150: return 0x147;
-	case 0x167: case 0x16b: return 0x146;
-	default: return song;
-	}
-}
-
 bool xrom_blue_moon(void) { return XR[XROM_BN4_RED_SUN_US].layout == &blue_moon; }
 
 const NetAreaDef *net_area_def(int area) {
@@ -714,7 +700,7 @@ static bool ds_load(const char *path, uint8_t *view) {
 	if (!ok) return false;
 	/* Pin the complete result, including the code, art and audio. */
 	sha1_hex(view, ROM_SIZE, hex);
-	return !strcmp(hex, "a3b04a7c25c2a468123db0b4ff3771683f4f6815");
+	return !strcmp(hex, "46a9a4961364f069e7358ea02fa557eb96b15a93");
 }
 
 bool xrom_load(const char *path) {

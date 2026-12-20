@@ -8,17 +8,16 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "bn4_music.h"
-#include "bn6_sound.h"
-#include "bytes.h"
+#include "chip_pool.h"
 #include "chips.h"
+#include "xchips.h"
+#include "xchips_pas.h"
 #include "emu.h"
-#include "gba_sound.h"
-#include "jukebox_text.h"
-#include "mp2k.h"
 #include "netmap.h"
 #include "rom.h"
+#include "rom_content_audio.h"
 #include "xbackdrop.h"
+#include "xchips_code.h"
 #include "xinstall.h"
 #include "xnavi_bn4.h"
 #include "xnavi_bn5.h"
@@ -40,13 +39,42 @@ static bool registry(FILE *out, int slot) {
 		if (how == XREG_PENDING) {
 			fprintf(out, " %d", ds ? xreg_rows[i].bn5 : xreg4_rows[i].bn4);
 			++pending;
-		} else if (how == XREG_PA || how == XREG_DARK || how == XREG_CAPSULE) ++special;
+		} else if (how == XREG_PA || how == XREG_DARK || how == XREG_CAPSULE || how == XREG_EXCLUDED || how == XREG_OP) ++special;
 		else if (!chips_sits_out(id)) ++active;
 		else ++missing;
 	}
 	fprintf(out, "\n%s registry %d, shared rows %d, active record/code %d, special %d, pending %d, missing %d\n",
 		game[slot], rows, shared, active, special, pending, missing);
-	return !missing;
+	return !missing && !pending;
+}
+
+/* A registered row can still be lost to a same-name alias or a pool
+ * filter. Check the actual catalogue and recipes after installation. */
+static bool four_catalogue(FILE *out) {
+	short pool[XREG_IDS];
+	bool listed[XREG_IDS] = { false }, formed[XREG_IDS] = { false };
+	int n = chip_pool_list(CHIP_NET_BN4, pool, XREG_IDS);
+	for (int i = 0; i < n; ++i) listed[pool[i]] = true;
+	for (int i = 0; i < xchips_pas4_count; ++i) formed[xchips_pas4[i].pa] = true;
+	int normal = 0, dark = 0, pa = 0, orders = 0, loans = 0, controls = 0;
+	bool ok = true;
+	for (int i = 0; i < xreg4_count; ++i) {
+		const XChipReg4 *r = &xreg4_rows[i];
+		bool pay = false;
+		if (r->how == XREG_PA) pa += formed[r->bn6] && r->sub != 0xFF;
+		else if (r->how == XREG_OP) ++orders;
+		else if (r->how == XREG_EXCLUDED) ++controls;
+		else if (r->bn6 == XREG_BUGCHAIN) ++loans;
+		else if (xreg4_dark(r->bn6)) ++dark;
+		else { pay = true; ++normal; }
+		if (listed[r->bn6] != pay) {
+			fprintf(out, "BN4 catalogue source %d, chip %d, expected %d, found %d\n", r->bn4, r->bn6, pay, listed[r->bn6]);
+			ok = false;
+		}
+	}
+	fprintf(out, "BN4 own rows, catalogue %d, dark %d, NetBattle %d, Real-Op %d, source-only %d, advances %d\n",
+		normal, dark, loans, orders, controls, pa);
+	return ok && normal + dark + loans + orders + controls + pa == xreg4_count;
 }
 
 static bool enemies(FILE *out, int slot) {
@@ -68,55 +96,6 @@ static bool enemies(FILE *out, int slot) {
 	}
 	fprintf(out, "%s virus families %d/%d (%d summon-only), Navis %d/%d\n", game[slot], viruses, nv, summons, navis, nn);
 	return viruses == nv && navis == nn;
-}
-
-/* Start from silence for every header. A previous mix, a held voice or
- * a higher-priority effect must not make the next test pass or fail. */
-static bool audible(int slot, int id) {
-	if (!mp2k_init()) return false;
-	mp2k_song_start_in(slot, id);
-	for (int frame = 0; frame < 300; ++frame) {
-		mp2k_frame();
-		gba_sound_frame(mp2k_mix_right(), mp2k_mix_left(), mp2k_per_frame());
-		int16_t samples[2048];
-		int n = gba_sound_read(samples, 1024);
-		for (int i = 0; i < 2 * n; ++i)
-			if (samples[i] > 4 || samples[i] < -4) return true;
-	}
-	return false;
-}
-
-static bool audio_check(FILE *out, int slot) {
-	int tracks = 0, played = 0;
-	for (int i = 0; i < jukebox_song_count; ++i) {
-		const JukeSong *s = &jukebox_songs[i];
-		if (s->game != slot) continue;
-		++tracks;
-		if (audible(slot, s->song)) ++played;
-		else fprintf(out, "%s silent music %d\n", game[slot], s->song);
-	}
-	fprintf(out, "%s Jukebox %d/%d audible\n", game[slot], played, tracks);
-	if (slot == SLOT_BN5) {
-		fprintf(out, "BN5 effects use Gregar's sound table\n");
-		return tracks > 0 && played == tracks;
-	}
-	bool own = slot == SLOT_BN6;
-	const uint8_t *rom = own ? R.data : XR[slot - 1].data;
-	uint32_t table = own ? R.layout->song_table : XR[slot - 1].layout->song_table;
-	int count = own ? BN6_SONG_COUNT : BN4_SONG_COUNT;
-	int effects = 0, heard = 0;
-	/* Slot zero is silence in Gregar (test_jukebox_songs). BN4 uses
-	 * that number for its title. */
-	for (int id = own ? 1 : 0; id < count; ++id) {
-		const uint8_t *row = rom + table + 8u * (uint32_t)id;
-		uint32_t header = get32(row);
-		if (row[4] == 31 || !rom_is_ptr(header) || !rom[rom_off(header)]) continue;
-		++effects;
-		if (audible(slot, id)) ++heard;
-		else fprintf(out, "%s silent effect %d\n", game[slot], id);
-	}
-	fprintf(out, "%s effects %d/%d audible\n", game[slot], heard, effects);
-	return tracks > 0 && played == tracks && effects > 0 && heard == effects;
 }
 
 static bool areas(FILE *out) {
@@ -157,7 +136,7 @@ static bool areas(FILE *out) {
 }
 
 int rom_content_run(const char *path) {
-	if (roms_missing() || !emu_init(R.data, ROM_SIZE) || !xinstall_bn5()) return 1;
+	if (roms_missing() || !emu_init(R.data, ROM_SIZE) || !xinstall_bn5() || !xchips_code_ready()) return 1;
 	FILE *out = !strcmp(path, "-") ? stdout : fopen(path, "w");
 	if (!out) return 1;
 	bool ok = true;
@@ -166,8 +145,9 @@ int rom_content_run(const char *path) {
 			ok &= registry(out, slot);
 			ok &= enemies(out, slot);
 		}
-		ok &= audio_check(out, slot);
+		ok &= rom_content_audio(out, slot, game[slot]);
 	}
+	ok &= four_catalogue(out);
 	ok &= areas(out);
 	if (ferror(out)) ok = false;
 	if (out != stdout && fclose(out)) ok = false;

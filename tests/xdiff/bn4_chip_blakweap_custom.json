@@ -1,0 +1,221 @@
+{
+ "subject": "megaman",
+ "mm": "22",
+ "hp": 2000,
+ "seed": "12345678:9ABCDEF0",
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ],
+  "2": [
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "folder6": [
+  "25A:00",
+  "0001",
+  "0001",
+  "0001",
+  "0001",
+  "0001"
+ ],
+ "keys": [
+  [
+   30,
+   "A",
+   2
+  ],
+  [
+   81,
+   "B",
+   2
+  ],
+  [
+   93,
+   "B",
+   2
+  ],
+  [
+   105,
+   "B",
+   2
+  ],
+  [
+   140,
+   "B",
+   67
+  ],
+  [
+   520,
+   "L",
+   3
+  ],
+  [
+   551,
+   "B",
+   2
+  ],
+  [
+   563,
+   "B",
+   2
+  ],
+  [
+   575,
+   "B",
+   2
+  ],
+  [
+   610,
+   "B",
+   67
+  ]
+ ],
+ "kind": "engine",
+ "foes": "184@62",
+ "safe": true,
+ "hold": 60,
+ "buster": "0:0:0",
+ "rng": "follow",
+ "frames": 710,
+ "about": "BlakWeap on BN6's MegaMan, Speed and Charge at their lowest. Use at t30. Fire a short burst and a charged shot before and after the second Custom screen.",
+ "deck6": [
+  "25A:00",
+  "0001",
+  "0001",
+  "0001",
+  "0001",
+  "0001"
+ ],
+ "expect": {
+  "megaman": {
+   "speed": [
+    [
+     1,
+     0
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     525,
+     4
+    ],
+    [
+     710,
+     4
+    ]
+   ],
+   "charge": [
+    [
+     1,
+     0
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     525,
+     4
+    ],
+    [
+     710,
+     4
+    ]
+   ],
+   "hp": [
+    [
+     34,
+     2000
+    ],
+    [
+     40,
+     1999
+    ],
+    [
+     524,
+     1919
+    ],
+    [
+     710,
+     1888
+    ]
+   ]
+  },
+  "foe_hp": [
+   [
+    92,
+    2999
+   ],
+   [
+    104,
+    2998
+   ],
+   [
+    116,
+    2997
+   ],
+   [
+    218,
+    2997
+   ],
+   [
+    220,
+    2987
+   ],
+   [
+    562,
+    2986
+   ],
+   [
+    574,
+    2985
+   ],
+   [
+    586,
+    2984
+   ],
+   [
+    688,
+    2984
+   ],
+   [
+    690,
+    2974
+   ]
+  ]
+ },
+ "expect_why": "BlakWeap writes 4 to Speed and Charge, and the six-frame HP bug drains even while firing. Three single shots a dozen frames apart followed by a ten-damage charge in both turns, across the second Custom screen. The target is held still, as in bn4_chips_thirty."
+}

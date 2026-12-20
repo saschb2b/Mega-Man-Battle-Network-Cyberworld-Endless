@@ -76,17 +76,21 @@ static void bring_watch(void) {
 	home_courier_refresh();
 }
 
+static void bring_matches(void) {
+	memset(bring_fits, 0, sizeof bring_fits);
+	if (!bring_need) return;
+	for (int id = 1; id < PACK_CHIPS; ++id)
+		if (pack_listed(id) && chip_hits_with(id) == bring_need)
+			bring_fits[id >> 3] |= (uint8_t)(1u << (id & 7));
+}
+
 void home_jobs_visit(void) {
 	home_job_clear(NULL);
 	Job offers[JOB_ASKERS];
 	jobs_offers(run.seed, run.depth, offers);
 	bool due = jobs_due(&run.job, run.depth);
 	bring_need = due && run.job.kind == JOB_BRING ? run.job.need : 0;
-	memset(bring_fits, 0, sizeof bring_fits);
-	if (bring_need)
-		for (int id = 1; id < PACK_CHIPS; ++id)
-			if ((pack_listed(id) || (id >= 527 && pack_entry(id))) && chip_hits_with(id) == bring_need)
-				bring_fits[id >> 3] |= (uint8_t)(1u << (id & 7));
+	bring_matches();
 	for (int k = 0; k < JOB_ASKERS; ++k) {
 		JobTalk *jt = &job_talk[k];
 		memset(jt, 0, sizeof *jt);
@@ -256,15 +260,10 @@ void home_jobs_words(void) {
 }
 
 const char *home_jobs_status(const char *words) {
-	static char buf[512];
 	if (!run.job.kind) return words;
-	if (!jobs_due(&run.job, run.depth)) {
-		snprintf(buf, sizeof buf, "%s|@M %s", words, job_progress(&run.job));
-		return buf;
-	}
-	if (flag_get(JOB_SETTLED_FLAG)) return words;
-	snprintf(buf, sizeof buf, "%s|%s", words, job_due_words(&run.job, home_in_hp()));
-	return buf;
+	bool due = jobs_due(&run.job, run.depth);
+	if (due && flag_get(JOB_SETTLED_FLAG)) return words;
+	return job_status_words(words, &run.job, due, due && home_in_hp());
 }
 
 /* the Pack's chips of the visit's Bring request's element, id:code:copies */

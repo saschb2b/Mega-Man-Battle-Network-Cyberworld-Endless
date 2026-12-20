@@ -1,8 +1,11 @@
-/* The PET's words for a saved chip from an unavailable game. */
+/* Chip descriptions and partner status for the PET. */
 #ifndef CW_XCHIPS_TEXT_H
 #define CW_XCHIPS_TEXT_H
 
 #include <stddef.h>
+
+/* Cards with a special effect or Real Operation order, three lines of up to nine cells. */
+const char *const *xchips_text_card(int id);
 
 /* The partner's current form and health in the native chip card. */
 void xchips_text_partner(char lines[3][16], int form, int hp, int max);

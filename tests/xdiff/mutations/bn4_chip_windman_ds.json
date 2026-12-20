@@ -1,0 +1,10 @@
+[
+ {
+  "name": "WindMnDS with reduced power",
+  "spec": "bn4_chip_windman_ds",
+  "poke": [
+   "08C05D6E:000A:2"
+  ],
+  "what": "Record 543's power changed from 1025 to 10 in the grown chip table, at +0x1A. Replaces BN4's computed power with a fixed one."
+ }
+]

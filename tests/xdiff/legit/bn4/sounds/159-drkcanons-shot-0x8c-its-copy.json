@@ -1,0 +1,10 @@
+{
+ "bn4": "0x8C",
+ "bn6": "0x2C0",
+ "clock": "state",
+ "chips": [
+  "0xBB"
+ ],
+ "what": "DrkCanon's shot 0x8C, its copy",
+ "why": "The cannon state's call to PlaySoundEffect at 0x080EB96A, 0x8C loaded at 0x080EB968, uses the unit's sound shim for the same song at 0x2C0. SparkMan's copy in his own battle occupies his pool slot 0x32."
+}

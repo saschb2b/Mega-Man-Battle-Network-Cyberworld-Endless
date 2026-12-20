@@ -103,7 +103,11 @@ static void info_text(char *s, size_t n) {
 	} else if (LS.page == LAB_PAGE_STAGE) {
 		/* (the row's value in full: an area's or a song's name is wider than its row) */
 		char v[64];
-		if (LS.row[LAB_PAGE_STAGE] == LAB_ROW_FOLDER) { lab_info_folder(s, n, profile.lab_folder_on); return; }
+		if (LS.row[LAB_PAGE_STAGE] == LAB_ROW_FOLDER) {
+			if (profile.lab_folder_on && profile.lab_realop_on && (profile.realop_open || LS.all)) lab_info_op_folder(s, n);
+			else lab_info_folder(s, n, profile.lab_folder_on);
+			return;
+		}
 		if (LS.row[LAB_PAGE_STAGE] == LAB_ROW_REALOP) { lab_info_realop(s, n, profile.lab_realop_on); return; }
 		if (LS.row[LAB_PAGE_STAGE]) lab_stage_song_name(LS.set.song, v, sizeof v);
 		else lab_stage_area_name(LS.set.area, v, sizeof v);

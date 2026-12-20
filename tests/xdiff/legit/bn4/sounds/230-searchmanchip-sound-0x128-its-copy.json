@@ -1,0 +1,12 @@
+{
+ "bn4": "0x128",
+ "bn6": "0x20D",
+ "clock": "state",
+ "chips": [
+  "0xE6",
+  "0xE7",
+  "0xE8"
+ ],
+ "what": "SearchManChip's sound 0x128, its copy",
+ "why": "The SearchManChip unit calls PlaySoundEffect at 080E6C0C in BN4. Its moved code calls the shim for the same song in BN6's grown table, slot 0x20D (tools/xchiprecipe_bn4.py SOUND_SLOTS and src/audio/xsong.c XSOUNDS). Only for this unit's chips."
+}

@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "bn6.h"
 #include "lab.h"
 #include "lab_battle.h"
 
@@ -33,6 +34,7 @@ typedef struct {
 typedef struct {
 	bool up;
 	bool fighting;       /* its battle is on: the screen is away until it ends */
+	uint16_t operator_folder[BN6_FOLDER_ENTRIES]; /* this visit's Real Operation folder, initially the saved Lab folder */
 	bool editing;        /* the Lab's folder is in BN6's folder editor: the same */
 	bool show_due;       /* the set is to be shown as the next frame's keys are read: opened inside the director's update */
 	LabSet shown;        /* the set BN6's field shows now (lab_battle_show) */

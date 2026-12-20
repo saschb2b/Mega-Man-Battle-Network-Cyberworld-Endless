@@ -95,11 +95,11 @@ either **BN4 Red Sun** or **Blue Moon** (`.gba`).
   VolGear, Kilby and MagTect) join the ones an act can be about, or stand
   beside its virus, in BN6's areas and in BN5's where BN5 is there too,
   MegaMan naming them as the older Net's the first time. Each pays from
-  its own game's rewards. 77 of BN4's own chips play in BN6's battles and
-  seventeen of its Program Advances form on the Custom screen: half the
-  chips a layer of BN4's areas hands out are BN4's, which the Library
-  lists on BN4's page. A chip of BN4's that does not play yet pays 200
-  zenny, and its dark chips stay out of a run. You can collect its songs for the
+  its own game's rewards. BN4 adds 139 chips to the ordinary reward pool.
+  All 19 of its Program Advances can form, including DarkNeo in a NetBattle.
+  A flame on a BN4 layer can offer one of ten more chips. Using dark power
+  costs 20 max HP once per battle. If you use it to win against a BN4 Navi,
+  his chip prize becomes the DS version. You can also collect songs for the
   [Jukebox](#the-jukebox), and online its ROM is part of the
   [NetPass](#the-netpass)'s full set. It
   also brings tournaments: now and then a Mr.Prog runs one off the way
@@ -1439,6 +1439,13 @@ run is afterwards exactly as it was, HP and all. L on the Custom screen
 folder or the Lab's own: A on STAGE's Folder, turned to the Lab's, opens
 BN6's folder editor with every chip your profile has held in any run, in
 each of its codes. The run's folder and Pack stay as they are.
+
+Turn **Real-Op** on and open the Lab's folder to find **CannMode**,
+**SwrdMode** and **FinalGun** in the Pack. The first two cost half a gauge
+and give MegaMan eight seconds with Cannon or LongSwrd. FinalGun takes a
+full gauge and charges for two seconds before firing. Your edits to this
+folder last for the visit. Switch Real-Op off to see your usual Lab folder.
+
 Back in the Lab you see the time, the busting level and the HP lost, and
 a set keeps its best.
 
@@ -1615,6 +1622,12 @@ next CONTINUE puts him there.
 a NetBattle, run the NaviCust, use a SubChip. What you change there
 comes home with you (also if the game is closed in the Square). Save
 there saves nothing new: the run was saved at the gate.
+
+The Square lends you one **BugChain** in star code for NetBattles.
+It copies NaviCust bugs to your opponent. For DarkNeo, pick `DrkLine *`,
+`BugChain *` and either Bass F or BassAnly F. You can't trade the loan.
+To keep your folder edits, put BugChain back in the Pack before leaving.
+Otherwise you'll go home with the last set of folders you had without it.
 
 The keeper changes your name or the server: the official Square (he
 asks first, the cursor on **No**), or another one's address (`host` or
@@ -2123,9 +2136,10 @@ what they run. Output and Sound are your own there too.
 Your Jukebox starts empty. Open **Mystery Data** on a layer to find
 a recording along with the usual reward. The first find on each new
 layer adds a song you don't have yet. You keep it even if the run ends
-there. There are 37 songs to find with BN6, another 35 with BN5 and
-34 with BN4. Put a ROM back to hear its recordings again. The week's
-DeepNet has its own save slot, so songs found there stay in that dive.
+there. You can find 111 songs across the three cartridges. BN6 has
+37, BN5 has 40 and BN4 has 34. Look for five alternate battle themes
+in the BN5 collection. The week's DeepNet has its own save slot, so
+songs found there stay in that dive.
 
 You can listen right on the layer where you found a song. Open
 **KeyItem** in the PET and choose **Jukebox**. The game and its music

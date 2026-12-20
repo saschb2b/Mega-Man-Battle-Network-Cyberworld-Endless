@@ -1,0 +1,12 @@
+{
+ "bn4": "0x6f",
+ "bn6": "0x245",
+ "clock": "state",
+ "chips": [
+  "0xAF",
+  "0xB0",
+  "0xB1"
+ ],
+ "what": "MetlGer's sound 0x6f and its copy",
+ "why": "The call at 080DBF34 plays Red Sun's song in the slot given by SOUND_SLOTS (tools/xchiprecipe_bn4.py). Only in these chips' specs."
+}

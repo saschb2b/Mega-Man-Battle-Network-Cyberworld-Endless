@@ -1,0 +1,112 @@
+{
+ "game": "bn4",
+ "against": "bn6",
+ "dev": [
+  "bn4families"
+ ],
+ "foes": "86@52",
+ "mm": "22",
+ "hp": 2000,
+ "frames": 90,
+ "seed": "12345678:9ABCDEF0",
+ "rng": "replay",
+ "lag": 1,
+ "about": "FinalGun's shot after charging. Pick Red Sun's hidden chip 386 and its moved code (registry 729), play at frame 30 against GutsMan SP. Twelve 50 HP shots in a single time stop, leaving 700 HP of 1300 at t34. Compare combatants each frame and verify all twelve gunshots and hits.",
+ "folder4": [
+  "3582"
+ ],
+ "folder6": [
+  "2D9:00",
+  "001:00"
+ ],
+ "cust4": {
+  "1": [
+   [
+    "",
+    10
+   ],
+   [
+    "A",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "START",
+    2
+   ],
+   [
+    "",
+    18
+   ],
+   [
+    "A",
+    2
+   ]
+  ]
+ },
+ "cust6": {
+  "1": [
+   [
+    "A",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "START",
+    4
+   ],
+   [
+    "",
+    8
+   ],
+   [
+    "A",
+    4
+   ]
+  ]
+ },
+ "keys": [
+  [
+   30,
+   "A",
+   2
+  ]
+ ],
+ "subject": "megaman",
+ "deck6": [
+  "2D9:00",
+  "001:00"
+ ],
+ "effect_hp": [
+  [
+   1,
+   2000,
+   1300
+  ],
+  [
+   34,
+   2000,
+   700
+  ]
+ ],
+ "effect_sounds": [
+  [
+   34,
+   106,
+   705,
+   12
+  ],
+  [
+   34,
+   109,
+   109,
+   12
+  ]
+ ]
+}

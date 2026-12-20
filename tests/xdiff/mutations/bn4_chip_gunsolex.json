@@ -1,0 +1,10 @@
+[
+ {
+  "name": "GunSolEX listens to the wrong key",
+  "spec": "bn4_chip_gunsolex",
+  "poke": [
+   "080EDF1A:2102:2"
+  ],
+  "what": "Read B in place of A at 0x080EDF1A. The beam should end as soon as the attack checks the player's held keys."
+ }
+]

@@ -20,6 +20,7 @@
 #define BUS 0x08000000u
 #define CHIP_IDS CHIPS_IDS   /* (BN6's chip ids, ten bits) */
 
+static bool dark_used;   /* retained through the verdict, even if the price was already taken */
 static unsigned ran, base_ran;   /* the battle's DarkChips: those that ran (dark_ran_add's bits); BN6's whose base chip ran, by DarkChipID */
 static int powered = -1;         /* the records' power as last written: 1 their own, 0 their base chips', -1 not yet */
 
@@ -124,7 +125,10 @@ void darkbn6_sync(void) {
 	if (own != powered) power(own);
 }
 
+bool darkbn6_power_ran(void) { return dark_used; }
+
 void darkbn6_battle_begins(void) {
+	dark_used = false;
 	ran = base_ran = 0;
 	darkbn6_sync();
 }
@@ -136,6 +140,7 @@ void darkbn6_event(const HookEvent *e) {
 		const uint8_t *rec = record(id);
 		unsigned bit = dark_ran_add(0, id, rec ? rec[BN6_CHIP_DARK_ID] : 0xFF);
 		ran |= bit;
+		dark_used = ran != 0;
 		if (bit == DARK_RAN_BN5 && emu_debug_on()) fprintf(stderr, "dark: DarkChip %d ran by BN5's rule, no BugFrag\n", id);
 		if (bit == DARK_RAN_BN4 && emu_debug_on()) fprintf(stderr, "dark: chip %d, a dark chip of BN4's, ran\n", id);
 		if (!(bit & DARK_RAN_BN6)) return;

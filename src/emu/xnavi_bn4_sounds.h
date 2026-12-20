@@ -40,6 +40,8 @@ void xnavi_bn4_sounds_frame(void);
  * where his install named them, the battle's room holding him); -1 ends it, the pool the battle's again from the next
  * frame's step */
 void xnavi_bn4_sounds_chip(int first_id, const uint32_t *headers);
+/* The linked core's pool at this Navi's songs, without changing the run's override. */
+void xnavi_bn4_sounds_link(int first_id, const uint32_t *headers);
 /* The pool pointed at once at the songs of the BN4 Navi enemy `id` (BN6's) is, or of the Navi it is summoned by, as the battle's
  * first frame would point it: the differential's BN6 run, before its pokes, so a poke of a pool slot's entry holds in the
  * battle (src/dev/xdiff_bn4.c) */

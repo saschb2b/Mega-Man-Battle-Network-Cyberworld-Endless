@@ -4,9 +4,11 @@
 #include <stdio.h>
 
 #include "bytes.h"
+#include "chip_entry.h"
 #include "emu.h"
 #include "free_space.h"
 #include "thumb_reloc.h"
+#include "xchips_registry.h"
 #include "xdiff_bn4.h"
 #include "xdiff_events.h"
 #include "xvirus_bn5.h"
@@ -59,6 +61,22 @@ static bool range_may_take(const Spec *s, const XvMoved *r, const Poke *p) {
 	                    (r->to >= FREE_TEAM_SOULS && r->to < FREE_TEAM_SOULS_END)));
 }
 
+/* whether `to`, a moved range's copy, is in BN4's chips' code (FREE_BN4_CHIPS) */
+static bool bn4_chips_code(uint32_t to) {
+	return to >= FREE_BN4_CHIPS && to < FREE_BN4_CHIPS_END;
+}
+
+/* An engine-only spec with a moved BN4 chip in the folder. BlakWeap's writes at 0x080CCA72
+ * and 0x080CCA7A also land in a BN5 family. Give BN4's unit precedence for a plain poke. */
+static bool bn4_chip_folder(const Spec *s) {
+	if (s->bn4 || s->bn5 || !s->bn6) return false;
+	for (int i = 0; i < s->nfolder[1]; ++i) {
+		const XChipReg4 *chip = xreg4_at((int)chip_entry_id(s->folder[1][i]));
+		if (chip && chip->how == XREG_MOVED) return true;
+	}
+	return false;
+}
+
 /* the moved range a poke's address is in, -1 none: the family's own ranges, moved last, first (BN6's tables grown are
  * among the ranges too); the chips' moved code for a poke5 alone, its BN5 addresses lying among BN6's own attack families'
  * code; never BN4's Navis' for a poke5, BN4's addresses of their blocks lying among BN5's (ThunderMan's, WindMan's and
@@ -68,6 +86,10 @@ static bool range_may_take(const Spec *s, const XvMoved *r, const Poke *p) {
  * a BN4 Navi's copy in a spec of BN4's that fights him not either, but where no other range holds the address
  * (xd4_navi_copy_apart: 0.26.0's Navis copy the blocks of DarkBomb's and Boomer's that their units do) */
 static int poke_range(const Spec *s, const XvMoved *m, int n, const Poke *p) {
+	if (!p->bn5 && bn4_chip_folder(s)) {
+		for (int i = n - 1; i >= 0; --i)
+			if (bn4_chips_code(m[i].to) && p->at >= m[i].from && p->at < m[i].from + m[i].len) return i;
+	}
 	int other = -1;   /* (a poke5's) another Navi's copy holding it */
 	for (int k = n - 1; k >= 0; --k)
 		if (range_may_take(s, &m[k], p)) {
@@ -76,11 +98,6 @@ static int poke_range(const Spec *s, const XvMoved *m, int n, const Poke *p) {
 			if ((p->bn5 || apart4) && other < 0) other = k;
 		}
 	return other;
-}
-
-/* whether `to`, a moved range's copy, is in BN4's chips' code (FREE_BN4_CHIPS) */
-static bool bn4_chips_code(uint32_t to) {
-	return to >= FREE_BN4_CHIPS && to < FREE_BN4_CHIPS_END;
 }
 
 /* the comparator's own test: bytes written into BN6's copy after the

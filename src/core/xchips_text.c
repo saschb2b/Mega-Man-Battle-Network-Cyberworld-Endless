@@ -1,9 +1,24 @@
-/* The PET's words for a saved chip from an unavailable game (xchips_text.h). */
+/* Chip descriptions and partner status for the PET (xchips_text.h). */
 #include "xchips_text.h"
 
 #include <stdio.h>
 
 #include "xchips_partner.h"
+#include "xchips_registry.h"
+
+/* Descriptions for Red Sun cards with an empty text box. */
+const char *const *xchips_text_card(int id) {
+	static const char *const lines[5][3] = {
+		{ "Fire the", "Cannon", "for 8 sec" },
+		{ "Swing the", "LongSwrd", "for 8 sec" },
+		{ "Charge 2s", "then fire", "12 shots" },
+		{ "Turn all", "panels to", "grass!" },
+		{ "Speed 5", "Charge 5", "HP drains" },
+	};
+	if (id == XREG4_FIRE_PLUS) return lines[3];
+	if (id == XREG4_BLAK_WEAP) return lines[4];
+	return lines[id == XREG4_CANN_MODE ? 0 : id == XREG4_SWRD_MODE ? 1 : 2];
+}
 
 void xchips_text_name(int game, int chip, char *out, size_t n) { snprintf(out, n, "BN%d-%d", game, chip); }
 

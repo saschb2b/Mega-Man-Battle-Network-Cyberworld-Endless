@@ -1,23 +1,24 @@
-/* xpanels_look.h: BN5's lava and sea and BN4's Hole drawn in BN6's battles.
+/* xpanels_look.h: BN5's and BN4's extra panels drawn in BN6's battles.
  *
  * Their tiles are their games' own (each game's panel tile set), written
  * into VRAM after BN6's 498 panel tiles, at tiles 0x295 on (lava, the sea,
- * then the Hole), which no battle draws from (every battle background of
+ * the magnet, Hole and holding panels), which no battle draws from (every battle background of
  * BN6's and BN5's copied ones takes its tiles below 0x51; docs/rom/), by
  * the panels' draw on a battle's first frame with them; a battle without
  * them loads and runs as it did, BN6's tile set its own (a larger set,
  * decompressed by the game, would cost every battle's start its cycles).
- * BN6's tile table grows to 16 types, each kind's entries its game's (its
+ * BN6's tile table grows to 18 types, each kind's entries its game's (its
  * tiles moved there), a type no ROM read gives BN6's type 0's. Their
  * colours: every BG palette is in use, so they stand where their games
  * give them, in the panel palettes those share with BN6 (lava with poison
- * in 2 and 6, the sea with ice in 3 and 7, the Hole with plain panels in
+ * in 2 and 6, the sea and holding panels with ice in 3 and 7, the Hole with plain panels in
  * 1 and 5), each pixel's colour moved to BN6's room for it: lava's five
  * where BN6 keeps its volcano's, the sea's four where it keeps the
  * conveyors', the Hole's three dark ones where it keeps grass's; the
  * sea's glints are BN5's ice colours, there BN6's ice colours, the Hole's
  * rims BN4's plain panel's, there BN6's. Each frame a battle shows lava
- * (and no volcano), sea (and no conveyor) or a Hole (and no grass), those
+ * (and no volcano), sea (and no conveyor) a Hole (and no grass) or a holding panel
+ * (and no ice, sea or conveyor), those
  * colours are written over BN6's, by their games' animations, after BN6's
  * palettes have stepped. Their frames and colours come from the player's
  * ROMs as the core starts. */
@@ -31,6 +32,7 @@
 #include "bn5.h"
 #include "bn5_team_protoman.h"
 #include "bn6.h"
+#include "bn6_holding.h"
 #include "bytes.h"
 #include "lz.h"
 #include "rom.h"
@@ -46,7 +48,7 @@
 #define TILES_MAX  90                     /* a kind's tiles at most: 15 a panel, its three rows on its two sides */
 #define LZ77_HEAD(n) (0x10u | (uint32_t)(n) << 8)   /* an LZ77 stream's first word: its type, its length */
 #define FRAMES_MAX 16                     /* an animation's frames */
-#define COLOURS    5                      /* a kind's own colours at most */
+#define COLOURS    10                      /* a kind's own colours at most */
 
 /* A kind of another game's panels as BN6 draws it */
 typedef struct {
@@ -68,7 +70,7 @@ typedef struct {
 	bool staged;
 } Kind;
 
-enum { KIND_LAVA, KIND_SEA, KIND_MAGNET, KIND_HOLE, KINDS };
+enum { KIND_LAVA, KIND_SEA, KIND_MAGNET, KIND_HOLE, KIND_HOLDING, KINDS };
 
 static Kind kinds[KINDS] = {
 	{ XROM_BN5_DS_US, BN5_PANEL_LAVA, XPANEL_LAVA, BN5_PANEL_TILES, BN5_PANEL_TILESET, BN5_TILES_N, { 2, 6 }, 6, 7, 5,
@@ -86,11 +88,15 @@ static Kind kinds[KINDS] = {
 	{ XROM_BN4_RED_SUN_US, BN4_PANEL_HOLE, XPANEL_HOLE, BN4_PANEL_TILES, BN4_PANEL_TILESET, BN4_PANEL_TILES_N, { 1, 5 }, 13, 13, 3,
 		BN6_PANEL_GRASS, BN6_PANEL_GRASS, 54, { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 0xFF, 0xFF, 13, 14, 15 },
 		0, 0, { 0 }, { { { 0 } } }, 0, false },
+	/* BN4's holding panel uses palette 3 or 7, rim 1-5, face 6-11 and outline 15. */
+	{ XROM_BN4_RED_SUN_US, BN4_PANEL_HOLDING, XPANEL_HOLDING, BN4_PANEL_TILES, BN4_PANEL_TILESET, BN4_PANEL_TILES_N, { 3, 7 }, 6, 6, 10,
+		BN6_PANEL_ICE, BN6_PANEL_ICE, 54, { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0xFF, 0xFF, 0xFF, 15 },
+		0, 0, { 0 }, { { { 0 } } }, 0, false },
 };
 
 _Static_assert(TYPES * ENTRIES * ENTRY == XP_TILES_SIZE && XP_TILES + XP_TILES_SIZE <= XP_END, "the grown tile table past its room");
-_Static_assert(XPANEL_HOLE < TYPES, "the Hole past the grown table");
-#define TILES_ALL  (2 * TILES_MAX + 2 * 54)   /* lava's and the sea's 90, the magnet panel's and the Hole's 54 */
+_Static_assert(XPANEL_HOLDING < TYPES, "the holding panel past the grown table");
+#define TILES_ALL  (2 * TILES_MAX + 3 * 54)   /* lava's and the sea's 90, magnet, Hole and holding panels 54 each */
 _Static_assert(BN6_TILE_PANELS + BN6_TILES_N + TILES_ALL <= 0x400, "the kinds' tiles past a battle's free ones (0x295-0x3FF)");
 
 static struct {
@@ -227,11 +233,12 @@ static bool kind_anim_bn5(const uint8_t *bn5, Kind *k, int side) {
  * frames, after the two literals its step reads, the palette's place in
  * RAM and the list's address */
 static bool kind_anim_bn4(const uint8_t *bn4, Kind *k, int side) {
-	uint32_t list = side ? BN4_PANEL_ANIM_5 : BN4_PANEL_ANIM_1;
+	bool holding = k->src == BN4_PANEL_HOLDING;
+	uint32_t list = holding ? (side ? BN4_PANEL_ANIM_7 : BN4_PANEL_ANIM_3) : (side ? BN4_PANEL_ANIM_5 : BN4_PANEL_ANIM_1);
 	if (get32(bn4 + (list - 8 - BUS)) != BN4_BG_PALETTE_RAM + 0x20u * (uint32_t)k->pals[side] || get32(bn4 + (list - 4 - BUS)) != list) return false;
-	k->frames = BN4_PANEL_ANIM_FRAMES;
-	k->period = BN4_PANEL_ANIM_FRAMES * BN4_PANEL_ANIM_DELAY;
-	for (int f = 0; f < BN4_PANEL_ANIM_FRAMES; ++f) {
+	k->frames = holding ? BN4_HOLD_ANIM_FRAMES : BN4_PANEL_ANIM_FRAMES;
+	k->period = (uint32_t)k->frames * BN4_PANEL_ANIM_DELAY;
+	for (int f = 0; f < k->frames; ++f) {
 		uint32_t src = get32(bn4 + (list - BUS) + 4u * (uint32_t)f);
 		if (!rom_is_ptr(src)) return false;
 		k->delay[f] = BN4_PANEL_ANIM_DELAY;
@@ -265,6 +272,7 @@ static HookAct drawn(HookRegs *r, void *user) {
 				theirs[i] |= t >= kinds[i].other_lo && t <= kinds[i].other_hi;
 			}
 		}
+	theirs[KIND_HOLDING] |= theirs[KIND_SEA] || on[KIND_SEA];   /* conveyors and sea also use palettes 3 and 7 */
 	uint32_t clock = hook_read16(BN6_FRAME_COUNT);
 	for (int i = 0; i < KINDS; ++i) {
 		if (on[i]) kind_load(i);

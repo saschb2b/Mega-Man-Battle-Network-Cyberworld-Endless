@@ -1,0 +1,10 @@
+[
+ {
+  "name": "PopUp hides for half the time",
+  "spec": "bn4_chip_popup",
+  "poke": [
+   "080CD130:2078:2"
+  ],
+  "what": "The body's movs r0,#240 before the doubling and call to BN4_HIDE reduced to 120. Both timers and the marker's disappearance are in the replay."
+ }
+]

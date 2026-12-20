@@ -1,0 +1,11 @@
+[
+ {
+  "name": "silent DarkNeo",
+  "spec": "bn4_pa_darkneo_anly",
+  "what": "Drop the firing sound of the copy using BassAnly.",
+  "poke": [
+   "080E11BA:46C0:2",
+   "080E11BC:46C0:2"
+  ]
+ }
+]

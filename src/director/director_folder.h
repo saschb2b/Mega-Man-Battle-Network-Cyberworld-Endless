@@ -60,7 +60,7 @@ int chip_copies(int id);
  * printed; nothing changed */
 void pack_report(int id);
 /* Whether the pack lists chip `id`: BN6's 1-314, as its list does (0x13A,
- * BN6_PACK_LIST_END), and the registry's of BN5's */
+ * BN6_PACK_LIST_END), and the older games' registry entries */
 bool pack_listed(int id);
 
 void set_start_folder(void);

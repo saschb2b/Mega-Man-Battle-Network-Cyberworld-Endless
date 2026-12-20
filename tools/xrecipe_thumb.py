@@ -168,10 +168,10 @@ class Walk:
         self.indirect, self.calls_ind, self.bad = [], [], []
 
 
-def walk(rom, entry, limit=0x2000, region=None):
+def walk(rom, entry, limit=0x2000, region=None, taken=()):
     """The routine at `entry` (bit 0 ignored): every instruction reached by its branches from the entry (calls noted,
     not followed), stopping at returns and indirect jumps (mov lr,pc; bx rN is a call); `region` (lo, hi) the branches
-    may not leave"""
+    may not leave. For a specialized unit, `taken` names conditional branches proved always taken."""
     entry &= ~1
     w = Walk(entry)
     todo = [entry]
@@ -202,6 +202,8 @@ def walk(rom, entry, limit=0x2000, region=None):
                 break
             elif i.form == 'bcc':
                 todo.append(i.target)
+                if pc in taken:
+                    break
             elif i.form == 'bx':
                 if i.f[0] == 14:
                     break

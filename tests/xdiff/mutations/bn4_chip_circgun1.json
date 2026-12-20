@@ -1,0 +1,11 @@
+[
+ {
+  "name": "no shot sound",
+  "spec": "bn4_chip_circgun1",
+  "poke": [
+   "080DE952:46C0:2",
+   "080DE954:46C0:2"
+  ],
+  "what": "Remove the call at 0x080DE952 in the moved object. Check its shot sound."
+ }
+]

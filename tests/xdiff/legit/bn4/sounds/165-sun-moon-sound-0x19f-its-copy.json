@@ -1,0 +1,10 @@
+{
+ "bn4": "0x19f",
+ "bn6": "0x297",
+ "clock": "state",
+ "chips": [
+  "0x130"
+ ],
+ "what": "RedSun sound 0x19f, its copy",
+ "why": "The call at 0x080DDCE8 uses BN4's 0x19f. The moved unit directs the call to the same song in BN6's slot 0x297."
+}

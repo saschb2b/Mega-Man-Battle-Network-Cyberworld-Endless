@@ -200,7 +200,7 @@ void tourney_resume(void);
 void tourney_asked(bool projector);
 void tourney_update(void);
 bool tourney_fighting(void);
-void tourney_battle_over(bool won, bool spared);
+void tourney_battle_over(bool won, bool spared, bool dark);
 /* SciLab's Link Relay on the layer (link_relay.c; docs/game/real-op.md) and
  * its Operation Battle engine hooks (op_battle.c). */
 void relay_begin_layer(void);

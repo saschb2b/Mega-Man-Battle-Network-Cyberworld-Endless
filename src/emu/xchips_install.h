@@ -23,5 +23,7 @@ bool xchips_install(void);
  * battle's deck (on) where BN5's mood and its DarkChip rule shelve them
  * (soulmood.c), or sat out of it as before (off) */
 void xchips_dark_shelved(bool on);
+/* Permit the three Real Operation commands through the shuffle in Lab Real-Op only. */
+void xchips_deal_operator(bool on);
 
 #endif

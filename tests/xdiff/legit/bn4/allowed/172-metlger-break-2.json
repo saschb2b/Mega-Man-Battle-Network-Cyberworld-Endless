@@ -1,0 +1,11 @@
+{
+ "name": "BN6's second wheel in the gear's collision data",
+ "whose": "engine",
+ "kind": "T3",
+ "type": "0x76",
+ "part": "coll",
+ "offset": "0x19",
+ "bit": "0x10",
+ "direction": "BN6 has it, BN4 not",
+ "why": "Gregar's element setter at 08019F8C stores the high nibble in the collision data's second wheel. Its low nibble agrees with Red Sun's. Only bit 0x10 in the gear's record. bn4_chip_metlger1."
+}

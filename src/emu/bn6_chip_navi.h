@@ -24,4 +24,18 @@
 #define BN6_CHIP_NAVI_STEP    0x080E266Eu /* MegaMan stepped out (r1 1) or in (r1 0) for a Navi chip: r0 his object; the first kind's 0x2D
                                              (0x080C27C2), which knows his forms */
 
+#define BN6_BODY_ADD          0x08011420u /* r0 the Navi, r1 the form, r2 1. Adds its decoration at +0x50 */
+#define BN6_BODY_IDENTIFY     0x0800F29Cu /* the type and number by the player's +0x28 for BN6_BODY_REMOVE */
+#define BN6_BODY_REMOVE       0x08011044u /* release the decoration by type and number */
+#define BN6_BODY_STAT         0x08013774u /* r1 a stat of the side of r5, read as a byte */
+#define BN6_CHIP_MOVEMENT              0x0800E6E8u /* WindMan checks movement here */
+#define BN6_OBSTACLE_THROW             0x0800F6ACu /* throw a field object towards r2,r3 with power r6 */
+#define BN6_BLIND_MARK_TABLE           0x080E1C28u /* blindness marker animation table */
+#define BN6_BLIND_MARK_SPRITE          0x083AB724u /* blindness marker sprite */
+#define BN6_BODY_SPRITE       0x0800FC9Eu /* list and number by Navi and form */
+#define BN6_BODY_HIDE         0x080E268Eu /* hide the body’s owner */
+#define BN6_BODY_RESTORE      0x080E2718u /* show its owner again */
+#define BN6_HP_BUG_PERIODS_REF 0x080102A0u /* the HP bug's ldr r1 at 0x0801024C */
+#define BN6_HP_BUG_PERIODS     0x080102A4u /* eight frame counts indexed by NaviStats +0x18 */
+#define BN6_BODY_ALT_PALETTE 0x0800FD44u /* its flash's second palette by Navi, 1 for MegaMan */
 #endif

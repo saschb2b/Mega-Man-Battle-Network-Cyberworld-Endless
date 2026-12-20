@@ -48,11 +48,9 @@ uint16_t xchips_reward_bn6(uint16_t v);
  * moved yet); the others as they are
  * (docs/multirom/bn4.md, Its viruses' rewards) */
 uint16_t xchips_reward_bn4(uint16_t v);
-/* Chip `id` never a reward, whatever plays: none, or a dark chip of BN4's
- * (xreg4_dark). One costs 20 max HP a battle it is used in, a reward
- * tells no price, and no flame offers BN4's yet (docs/multirom/bn4-chips.md,
- * unit 7); BN4's reward rows name ElemDark (row 114) and others, so one
- * pays the stand-in's zenny */
+/* Ordinary finds never pay out a mode-specific loan or BN4's dark
+ * chips. The latter cost 20 max HP a battle and need a warning, so the
+ * flame and dark victories handle them (docs/multirom/bn4-chips.md). */
 bool xchips_kept_out(int id);
 /* The run's chip BN4's chip `x` is, 0 none (docs/multirom/bn4-chips.md,
  * the build plan's unit 0): BN6's own of its name, whatever their classes;

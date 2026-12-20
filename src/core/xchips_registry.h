@@ -29,6 +29,8 @@ enum {
 	XREG_CAPSULE,   /* an id of its own for one of MeddySoul's capsules (BN5's pseudo-chips 380 and 381, YelCapsl and BlkCapsl; BN6 has
 	                   the other three by name, 382-384): its record, name and art for the Custom screen's capsules (src/emu/
 	                   soulcapsule.c), never a run's find, a reward, a folder or the Library */
+	XREG_EXCLUDED,  /* a source-only entry checked on its original game and kept out of normal battles */
+	XREG_OP,        /* BN4's Real Operation commands. The Battle Lab offers them only in that mode. */
 };
 
 typedef struct {
@@ -41,6 +43,7 @@ typedef struct {
 } XChipReg;
 
 #define XREG_IDS 1024   /* BN6's chip ids: ten bits (chip_entry.h), 512-1023 free */
+#define XREG_BUGCHAIN 587   /* BN4 source 211, loaned by the Square for NetBattles */
 #define XREG_CAPSULE_FIRST 734   /* XREG_CAPSULE's ids, past BN4's last (733): BN5's 380 and 381 (their pack entries the cart's save RAM's,
                                   * BN6_PACK_SAVE_FIRST on, which nothing fills: no run gives one) */
 #define XREG_CAPSULES 2
@@ -79,7 +82,8 @@ int xreg_check(const XChipReg *rows, int n, char *why, size_t len);
  * their own, so that what walks BN5's rows meets none of them. */
 typedef struct {
 	uint16_t bn4, bn6;   /* BN4's chip id; its id in BN6's tables */
-	uint8_t how;         /* XREG_PENDING: its code is not in BN6's engine yet, it sits out; XREG_PA: a Program Advance, unformed until its recipe
+	uint8_t how;         /* XREG_OP: the Lab's Real Operation editor only.
+	                        XREG_PENDING: its code is not in BN6's engine yet, it sits out; XREG_PA: a Program Advance, unformed until its recipe
 	                        is listed; XREG_RECORD: its record over a BN6 chip's family (`twin`), BN6's own code: it plays where BN4's ROM is read;
 	                        XREG_MOVED: its code moved into BN6's engine (src/emu/xchips_bn4.h's units): it plays where BN4's ROM is read */
 	uint16_t twin;       /* (XREG_RECORD) the BN6 chip whose family, lock-on and lock-on type its record takes; 0 none; (XREG_MOVED) the BN6
@@ -93,9 +97,17 @@ typedef struct {
 	uint8_t type, mb;    /* its class (BN6's library type: 0 standard, 1 Mega, 2 Giga, 4 a Program Advance) and its MB */
 } XChipReg4;
 
+#define XREG4_FIRE_PLUS 563
+#define XREG4_BLAK_WEAP 602
+#define XREG4_CANN_MODE 727
+#define XREG4_SWRD_MODE 728
+#define XREG4_FINAL_GUN 729
+static inline bool xreg4_operator(int id) {
+	return id == XREG4_CANN_MODE || id == XREG4_SWRD_MODE || id == XREG4_FINAL_GUN;
+}
 #define XREG4_DARKCHIP_MB 99   /* a DarkChip of BN4's (DrkCanon, DarkBomb, DrkVulcn, DrkSpred, DrkStage): its record's MB, no other row's;
                                 * BN4's Library lists none (its +0x1C is 0), a run's finds and rewards hold none (chip_pool.h,
-                                * xchips_kept_out), and no flame offers one yet (docs/multirom/bn4-chips.md, unit 7) */
+                                * xchips_kept_out), and BN4 areas offer them at the flame (docs/multirom/bn4-chips.md, unit 7) */
 #define XREG4_FIRST_ATTACK 0xD0 /* a moved row's `sub` from here: an attack family's number (src/emu/xattack_grow.h XATTACK_BN4; test_core holds the two alike) */
 #define XREG4_POWER_FIRST 0xCC /* BN4's computed power 1000 + i (an entry of its table, BN4_CHIP_POWERS) in a moved row's record: BN6's
                                 * 1000 + XREG4_POWER_FIRST + i, past BN5's in BN6's grown table (src/emu/xchips_code.h XC_POWERS); its
@@ -109,6 +121,10 @@ extern const int xreg4_count;
 /* BN4's chips that are a chip of BN6's under another spelling (LifeAura, BN6's LifeAur): BN4's id and BN6's, no row */
 extern const uint16_t xreg4_alias[][2];
 extern const int xreg4_alias_count;
+/* A row on BN6's code (XREG_RECORD) whose first parameter BN6's routine reads otherwise than BN4's: BN4's id and the
+ * parameter its record takes (BlakBarr's barrier's kind, BN6's number of BN4's 150 HP: tools/xreg_bn4.py ROW_PARAMS) */
+extern const uint16_t xreg4_params[][2];
+extern const int xreg4_params_count;
 /* BN4's dark chips among the rows, by their id in BN6's tables (docs/game/meta/darkchips.md, the owner's call of 10 November
  * 2026): a record BN4 marks dark (its alignment, BN4_CHIP_ALIGN: played only for a dark MegaMan there) or a DarkChip
  * (BN4_CHIP_DARK); a battle one is used in costs what every dark chip's does */

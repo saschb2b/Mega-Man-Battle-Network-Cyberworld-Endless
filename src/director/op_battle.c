@@ -21,6 +21,8 @@
 #include "op_battle_ai.h"
 #include "op_battle_state.h"
 #include "run.h"
+#include "xchips_install.h"
+#include "xchips.h"
 
 OpBattleState OP;
 
@@ -245,7 +247,7 @@ static uint16_t chip_base_power(int id) {
 }
 
 static void inject_chip(int id, uint16_t boost) {
-	uint16_t dmg = chip_base_power(id);
+	uint16_t dmg = chip_base_power(OP.mode ? OP.mode : id);
 	emu_write8(BN6_BATTLE_HAND, 0);
 	wr16(BN6_BATTLE_HAND + BN6_HAND_CHIPS, (uint16_t)id);
 	wr16(BN6_BATTLE_HAND + BN6_HAND_CHIPS_NEXT, 0xFFFF);
@@ -254,6 +256,11 @@ static void inject_chip(int id, uint16_t boost) {
 	wr16(BN6_BATTLE_HAND + BN6_HAND_EXTRA, 0);
 	OP.pending_chip = (uint16_t)id;
 	OP.pending_frames = 0;
+}
+
+void op_mode_shot(int id) {
+	inject_chip(id, 0);
+	if (id == XREG4_FINAL_GUN) OP.mode = 0;
 }
 
 /* Keys on a threaded core precede the draw. Show the spend with the new
@@ -275,6 +282,7 @@ static bool slot_in_pressed(void) {
 	int cost = op_slot_cost(OP.cursor);
 	if (gauge < cost) { audio_sfx(SFX_ERROR); return false; }
 	if (OP.pa_id > 0) {
+		OP.mode = OP.mode_ticks = 0;
 		int pa = OP.pa_id;
 		spend(gauge, cost);
 		pa_mark_used(pa);
@@ -291,8 +299,15 @@ static bool slot_in_pressed(void) {
 	uint16_t entry = OP.slot[OP.cursor];
 	if (entry == 0xFFFF) { audio_sfx(SFX_ERROR); return false; }
 	int id = (int)chip_entry_id(entry);
+	if (xreg4_operator(id) && !OP.lab_exit_allowed) return false;
 	spend(gauge, cost);
-	if (op_chip_is_mod(id)) {
+	OP.mode = OP.mode_ticks = 0;
+	if (xreg4_operator(id)) {
+		OP.mode = id;
+		OP.mode_ticks = id == XREG4_FINAL_GUN ? OP_FINAL_CHARGE : OP_MODE_TIME;
+		OP.ai_charge = 0;
+		audio_sfx(SFX_CONFIRM);
+	} else if (op_chip_is_mod(id)) {
 		if (id == BN6_CHIP_ATK10) OP.boost_atk += 10;
 		else if (id == BN6_CHIP_ATK30) OP.boost_atk += 30;
 		else if (id == BN6_CHIP_NAVI20) OP.boost_navi += 20;
@@ -337,6 +352,7 @@ void op_battle_arm(bool on, bool overclock, bool lab_exit) {
 	OP.armed = on;
 	OP.overclock = overclock;
 	OP.lab_exit_allowed = lab_exit;
+	xchips_deal_operator(on && lab_exit);
 	OP.col_order = OP_COL_MID;
 	OP.pending_chip = 0xFFFF;
 	for (int i = 0; i < OP_SLOTS; ++i) OP.slot[i] = 0xFFFF;
@@ -400,18 +416,23 @@ void op_battle_update(void) {
 	if (OP.cycle_cd > 0) --OP.cycle_cd;
 	if (OP.flash_t > 0) --OP.flash_t;
 	if (OP.col_flash > 0) --OP.col_flash;
+	bool running = !battle_paused() && !(emu_read16(BN6_BATTLE_FLAGS) & BN6_TIME_STOP);
+	if (running && OP.mode_ticks > 0) {
+		--OP.mode_ticks;
+		if (!OP.mode_ticks && OP.mode != XREG4_FINAL_GUN) OP.mode = 0;
+	}
 	/* Detect when BN6 has consumed our injected chip (BattleHand index advanced off 0). */
 	if (OP.pending_chip != 0xFFFF) {
 		if (emu_read8(BN6_BATTLE_HAND) != 0) {
 			OP.pending_chip = 0xFFFF;
 			OP.pending_frames = 0;
-		} else if (!battle_paused() && !(emu_read16(BN6_BATTLE_FLAGS) & BN6_TIME_STOP)) {
+		} else if (running) {
 			++OP.pending_frames;
 		}
 	}
 	/* Protocol 3 Overclock */
 	int gauge = emu_read16(BN6_CUSTOM_GAUGE);
-	if (OP.overclock && !battle_paused() && !(emu_read16(BN6_BATTLE_FLAGS) & BN6_TIME_STOP)) {
+	if (OP.overclock && running) {
 		/* FastGauge: double fill delta */
 		if (gauge > OP.gauge_last && gauge < BN6_GAUGE_FULL) {
 			int next = gauge + (gauge - OP.gauge_last);
@@ -472,6 +493,7 @@ static int missing_kind4(const uint16_t *folder, int n, const int req[3], int *o
 	}
 	if (hits != 2) return 0;
 	int miss = have_code[0] < 0 ? 0 : have_code[1] < 0 ? 1 : 2;
+	if (xchips_kept_out(req[miss])) return 0;   /* Relay's PA reward cannot lend BugChain to finish DarkNeo */
 	int letter = -1;
 	for (int r = 0; r < 3; ++r)
 		if (have_code[r] >= 0 && have_code[r] != 26) letter = have_code[r];

@@ -1,0 +1,12 @@
+{
+ "bn4": "0xBA",
+ "bn6": "0x20B",
+ "clock": "state",
+ "chips": [
+  "0x10D",
+  "0x10E",
+  "0x10F"
+ ],
+ "what": "SparkManChip's sound 0xBA, its copy",
+ "why": "The SparkManChip unit calls PlaySoundEffect at 080B8B2E in BN4. Its moved code calls the shim for the same song in BN6's grown table, slot 0x20B (tools/xchiprecipe_bn4.py SOUND_SLOTS and src/audio/xsong.c XSOUNDS). Only for this unit's chips."
+}

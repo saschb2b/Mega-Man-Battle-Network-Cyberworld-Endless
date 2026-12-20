@@ -147,6 +147,10 @@ void xchips_dark_shelved(bool on) {
 	sits_shelved();
 }
 
+static bool operator_deck;
+
+void xchips_deal_operator(bool on) { operator_deck = on; }
+
 static HookAct deal(HookRegs *r, void *user) {
 	(void)r;
 	(void)user;
@@ -156,6 +160,10 @@ static HookAct deal(HookRegs *r, void *user) {
 	unsigned gone;
 	uint8_t here[sizeof sits];
 	memcpy(here, sits, sizeof here);
+	if (operator_deck) {
+		for (int id = XREG4_CANN_MODE; id <= XREG4_FINAL_GUN; ++id)
+			here[id >> 3] &= (uint8_t)~(1u << (id & 7));
+	}
 	int out = partner_call_out();
 	if (out) here[out >> 3] |= (uint8_t)(1u << (out & 7));
 	int taken = xrec_deck_sit_out(deck, BN6_DECK_SIZE, here, reg + tags, &gone);

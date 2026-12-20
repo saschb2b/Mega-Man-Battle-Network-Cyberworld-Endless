@@ -1,0 +1,7 @@
+{
+  "feature": "BN4's chips in BN6's tables",
+  "date": "2026-12-20",
+  "name": "BN4's SP and DS powers, Roll's heal and DrkCanon's missing HP",
+  "result": "With all three player ROMs present, xdiff passed 15 full comparisons across GutsMan, MetalMan, ColdMan, LaserMan, KendoMan and VideoMan, three effect_hp comparisons for Roll and full and wounded comparisons for DrkCanon. All 20 mutations were caught. After a 200 HP hit Roll healed 90 or 120 and dealt the same at t124. DrkCanon fired for 200 at t142. Lowering its cap in the copied power routine to 100 failed at t142. BN4's ordinary Cannon control kept its recorded first difference at t33.",
+  "meaning": "The six moved Navi units preserve the distinct grade parameters and computed powers. Roll uses BN6's own presentation. DrkCanon's timed shot needs a specialized copy of BN4's state 0x0B."
+}

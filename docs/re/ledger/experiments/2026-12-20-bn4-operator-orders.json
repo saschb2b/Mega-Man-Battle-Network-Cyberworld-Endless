@@ -1,0 +1,7 @@
+{
+  "feature": "BN4's chips in BN6's tables",
+  "date": "2026-12-20",
+  "name": "Red Sun's operating Navi and FinalGun's twelve shots",
+  "result": "Three 556-frame control pairs matched. The FinalGun effect tests counted twelve gunshots, twelve hits against 1300 HP GutsMan SP and five against the 250 HP Mettaur. Reducing the shot counter from twelve to four failed both tests. Headless editor and combat scenarios verified the Lab-only cards and measured Cannon at 40 and LongSwrd at 80.",
+  "meaning": "The original order activates under Operation Battle's control selector. The Lab implements the orders in its own controller, firing the moved hidden chip after the FinalGun charge. Ordinary folders keep all three out."
+}

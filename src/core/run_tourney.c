@@ -96,19 +96,6 @@ static int round_draw(const Draw *d, const bool *rounds, const bool *past, int r
 	return round_pick(d, rounds, round, h, true);
 }
 
-/* A stand-in's chip for round `round` of a draw whose Navi is a stand_in
- * one: BN6's own Navis (neither another game's nor a stand-in), drawn from
- * the round's band as its Navi is, by `h`; into prize and prize_version */
-static void prize_draw(const Draw *d, RunBracket *b, int round, uint32_t h) {
-	const BracketPool *p = d->p;
-	bool out[BRACKET_POOL];
-	for (int i = 0; i < p->n; ++i) out[i] = p->older[i] || p->stand_in[i];
-	int k = round_pick(d, out, round, h, true), hp;
-	b->prize[round] = k >= 0 ? p->navi[k] : 0;
-	b->prize_version[round] = 0;
-	if (k >= 0) round_miss(d, k, round, &b->prize_version[round], &hp);
-}
-
 void run_bracket_draw(int depth, int rank, int rematch, const BracketPool *p, RunBracket *b) {
 	int loop = (depth - 1) / CYCLE_LAYERS, act = (depth - 1) % CYCLE_LAYERS / 3;
 	bool rounds[BRACKET_POOL] = { false }, past[BRACKET_POOL] = { false };
@@ -126,14 +113,12 @@ void run_bracket_draw(int depth, int rank, int rematch, const BracketPool *p, Ru
 	b->rank = d.rank;
 	for (int r = 0; r < 3; ++r) {
 		int k = r == 1 && back >= 0 ? back : round_draw(&d, rounds, past, r, mix(seed + (uint32_t)r * 0x27D4EB2Fu));
-		b->navi[r] = b->prize[r] = k >= 0 ? p->navi[k] : 0;
-		b->version[r] = b->hp[r] = b->prize_version[r] = 0;
+		b->navi[r] = k >= 0 ? p->navi[k] : 0;
+		b->version[r] = b->hp[r] = 0;
+		b->dark[r] = false;
 		if (k < 0) continue;
 		rounds[k] = true;
 		round_miss(&d, k, r, &b->version[r], &b->hp[r]);
-		b->prize_version[r] = b->version[r];
-		/* (a stand-in's chip: its own draw, "PRZE", the rounds' unchanged) */
-		if (p->stand_in[k]) prize_draw(&d, b, r, mix(seed ^ 0x50525A45u ^ (uint32_t)r * 0x27D4EB2Fu));
 	}
 	/* (the four who fill BN4's other places and lose their matches: any of
 	 * the pool's but the three, by the seed) */

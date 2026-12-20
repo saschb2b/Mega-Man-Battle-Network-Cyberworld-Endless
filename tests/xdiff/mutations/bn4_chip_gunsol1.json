@@ -1,0 +1,11 @@
+[
+ {
+  "name": "no beam sound",
+  "spec": "bn4_chip_gunsol1",
+  "poke": [
+   "080E71E6:46C0:2",
+   "080E71E8:46C0:2"
+  ],
+  "what": "Remove the call at 0x080E71E6 in the moved object. Check its beam sound."
+ }
+]

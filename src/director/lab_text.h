@@ -16,6 +16,7 @@ extern const char lab_ask_leave[], lab_yes[], lab_no[];
 /* a STAGE row's value in the information box: its name as a line, ended as the box's other lines end */
 void lab_info_value(char *out, size_t n, const char *name);
 /* STAGE's folder row: whose folder the battle is fought with, and how the Lab's is changed */
+void lab_info_op_folder(char *out, size_t n);
 void lab_info_folder(char *out, size_t n, bool labs);
 /* STAGE's Real-Op row: whether MegaMan fights autonomously */
 void lab_info_realop(char *out, size_t n, bool on);

@@ -1,0 +1,10 @@
+[
+ {
+  "name": "BurnMan with reduced power",
+  "spec": "bn4_chip_burnman",
+  "poke": [
+   "08C079F6:000A:2"
+  ],
+  "what": "Record 709's power changed from 60 to 10 in the grown chip table, at +0x1A."
+ }
+]
