@@ -28,7 +28,8 @@
 static uint8_t *footprint(const AreaSrc *a, int reach) {
 	int W = a->tw * 8, H = a->th * 8;
 	if (!reach) reach = FACE_REACH;
-	uint8_t *fp = calloc((size_t)W * H, 1);
+	uint8_t *fp = calloc((size_t)a->tw * H, 1);
+	if (!fp) return NULL;
 	for (int A = -64; A < 64; ++A)
 		for (int B = -64; B < 64; ++B) {
 			int X = a->ex + 16 + 32 * A, Y = a->ey + 16 + 32 * B;
@@ -44,7 +45,7 @@ static uint8_t *footprint(const AreaSrc *a, int reach) {
 				int top = cy - half - PAD, bottom = cy + half + reach + PAD;
 				for (int y = top; y <= bottom; ++y) {
 					int x = cx + dx;
-					if (x >= 0 && y >= 0 && x < W && y < H) fp[(size_t)y * W + x] = 1;
+					if (x >= 0 && y >= 0 && x < W && y < H) fp[(size_t)y * a->tw + x / 8] |= (uint8_t)(1u << (x % 8));
 				}
 			}
 		}
@@ -100,12 +101,9 @@ static bool same_piece(const DecorPiece *p, const DecorPiece *q) {
 		!memcmp(p->e0, q->e0, (size_t)p->w * p->h * 2) && !memcmp(p->e1, q->e1, (size_t)p->w * p->h * 2);
 }
 
-void decor_learn(const AreaSrc *a, bool bg_in_map, int reach, DecorBook *out) {
-	if (!a->rings) return;
+/* Classify the original tiles before grouping touching scenery. */
+static void scenery_tiles(const AreaSrc *a, bool bg_in_map, const uint8_t *fp, uint8_t *kind, uint8_t *pixels) {
 	int W = a->tw * 8, tw = a->tw, th = a->th;
-	uint8_t *fp = footprint(a, reach);
-	/* 1: scenery, 2: taken into a piece, 3: floor and whatever touches it */
-	uint8_t *kind = calloc((size_t)tw * th, 1), *pixels = calloc((size_t)tw * th, 1);
 	for (int ty = 0; ty < th; ++ty)
 		for (int tx = 0; tx < tw; ++tx) {
 			int drawn = 0, on_floor = 0;
@@ -114,13 +112,24 @@ void decor_learn(const AreaSrc *a, bool bg_in_map, int reach, DecorBook *out) {
 					size_t i = (size_t)(ty * 8 + y) * W + tx * 8 + x;
 					if (!(bg_in_map ? a->idx0 : a->idx)[i]) continue;
 					++drawn;
-					on_floor += fp[i];
+					on_floor += fp[i / 8] >> (i % 8) & 1;
 				}
 			if (drawn && !on_floor && !flat(a, tx, ty)) kind[ty * tw + tx] = 1;
 			else if (drawn) kind[ty * tw + tx] = 3;   /* other art */
 			pixels[ty * tw + tx] = (uint8_t)drawn;
 		}
-	static int qx[256 * 256], qy[256 * 256];
+}
+
+void decor_learn(const AreaSrc *a, bool bg_in_map, int reach, DecorBook *out) {
+	if (!a->rings) return;
+	int tw = a->tw, th = a->th;
+	uint8_t *fp = footprint(a, reach);
+	/* 1: scenery, 2: taken into a piece, 3: floor and whatever touches it */
+	uint8_t *kind = calloc((size_t)tw * th, 1), *pixels = calloc((size_t)tw * th, 1);
+	if (!fp || !kind || !pixels) { free(fp); free(kind); free(pixels); return; }
+	scenery_tiles(a, bg_in_map, fp, kind, pixels);
+	/* Source map dimensions are bytes. */
+	static uint8_t qx[256 * 256], qy[256 * 256];
 	for (int sy = 0; sy < th; ++sy)
 		for (int sx = 0; sx < tw; ++sx) {
 			if (kind[sy * tw + sx] != 1) continue;
@@ -156,6 +165,7 @@ void decor_learn(const AreaSrc *a, bool bg_in_map, int reach, DecorBook *out) {
 			p->w = (uint8_t)w; p->h = (uint8_t)hh;
 			p->e0 = calloc((size_t)w * hh, 2);
 			p->e1 = calloc((size_t)w * hh, 2);
+			if (!p->e0 || !p->e1) { free(p->e0); free(p->e1); continue; }
 			for (int k = 0; k < n; ++k) {
 				size_t src = (size_t)qy[k] * tw + qx[k], dst = (size_t)(qy[k] - y0) * w + (qx[k] - x0);
 				p->e0[dst] = a->tile[0][src];

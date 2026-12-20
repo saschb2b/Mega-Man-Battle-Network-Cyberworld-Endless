@@ -36,10 +36,10 @@ enum {
  * every boot with the same ROMs), with BN5's battlefields (xfields.h); BN6's
  * tables grown first (xvirus_grow.h), wherever a family is installed.
  * Their enemy ids then spawn them, and data.c reads those ids as the
- * engine does (EnemyMoved). Where BN5's ROM is not read yet nothing is
- * done, and a later call (a core's next start, the ROM put in on the ROMs
- * screen meanwhile) installs them. */
-void xvirus_install(int which);
+ * engine does (EnemyMoved). xinstall_core selects the sources once. */
+void xvirus_install(int which, bool bn5, bool bn4);
+/* Installed families, including summons. Used to refresh encounter pools. */
+int xvirus_count(void);
 /* One family into the core's ROM copy (BN6's tables grown first where they
  * are not yet): true once it is there (now or before); false, nothing of it
  * written, where any check failed (the log says which). Its reward rows are

@@ -7,10 +7,12 @@ https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/
 
 Your ROM
 --------
-You need Mega Man Battle Network 6: Cybeast Gregar (USA) as an unmodified
-.gba file (SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6). Nothing from the
-game is included here. The first start looks for it in your Downloads
-folder and asks for the file if it is not there; it keeps a copy in
+Bring three unmodified US ROMs from your own cartridges.
+- Mega Man Battle Network 6: Cybeast Gregar (.gba)
+- Mega Man Battle Network 5: Double Team DS (.nds)
+- Mega Man Battle Network 4: Red Sun or Blue Moon (.gba, either edition)
+No game data is included. On first start the game looks in Downloads,
+asks for any missing files and keeps copies in
 %LOCALAPPDATA%\cyberworld-endless\rom\. Any file name works: the game checks
 the contents.
 

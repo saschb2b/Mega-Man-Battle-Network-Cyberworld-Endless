@@ -243,7 +243,8 @@ static void crossing(void) {
 	tl_plane_end(&a);
 	for (int i = 0; i < 64; ++i) assert(mask[i] == (i < 32) && rear[i] == 1 && pixels[i] == 1 + mask[i]);
 
-	TileCand t;
+	uint16_t colours[64];
+	TileCand t = { .px = colours };
 	TileStyle style = { 0 };
 	uint64_t half = UINT32_MAX;
 	assert(!tl_read_tile(&a, &style, 0, 0, half, ~half, &t));
@@ -396,6 +397,7 @@ static void join(bool hole, bool cut) {
 	TileSeams seams = { 0 };
 	seams_add(&seams, &src, false);
 	TileGrid grid = { .tw = 2, .th = 1 };
+	uint16_t colours[3][64];
 	TileCand pair[3] = { 0 };
 	TileClass cls[2];
 	TileBook book = { .cand = pair, .n = 3, .cls = cls, .ncls = 2 };
@@ -403,6 +405,7 @@ static void join(bool hole, bool cut) {
 		int phase, a, b;
 		tile_class(&grid, i == 2, 0, &phase, &a, &b);
 		TileCand *c = &pair[i];
+		c->px = colours[i];
 		c->key = KEY(phase, 0x1FF, 0);
 		c->e0 = i == 2 ? 2 : 1;
 		c->e1 = i + 3;
@@ -499,11 +502,11 @@ static void undernet(void) {
 }
 
 static void solid_rim(void) {
-	uint8_t pixels[64], art[64];
+	uint8_t pixels[64];
+	uint64_t art = UINT64_MAX;
 	memset(pixels, 1, sizeof pixels);
-	memset(art, 1, sizeof art);
 	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 } };
-	Src src = { .a = &a, .styles = TILES_BRANCHES, .art = art };
+	Src src = { .a = &a, .styles = TILES_BRANCHES, .art = &art };
 	TileGrid grid = { .tw = 1, .th = 1 };
 	assert(!tl_filler(&src, &grid, 0, 0, true));
 	assert(tl_filler(&src, &grid, 0, 0, false));
@@ -512,7 +515,7 @@ static void solid_rim(void) {
 	src.styles = TILES_ONE_WIDE;
 	assert(tl_filler(&src, &grid, 0, 0, true));
 	src.styles = TILES_BRANCHES;
-	art[63] = 0;
+	art &= ~(UINT64_C(1) << 63);
 	assert(tl_filler(&src, &grid, 0, 0, true));
 	src.art = NULL;
 	assert(tl_filler(&src, &grid, 0, 0, true));

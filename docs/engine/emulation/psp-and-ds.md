@@ -1,7 +1,7 @@
 ---
 type: Measurement
 title: "The PSP and the DS, measured"
-description: "Whether the game could run on a PSP or a Nintendo DS, measured in PPSSPP at 333 MHz (14 November 2026): mGBA takes 19 to 25 ms of a 16.7 ms frame on BN6, libretro gpSP's MIPS dynarec 6 to 7.4; the PSP build on gpSP, its ROM held once and its memory cut, plays a run at 60 frames a second in a 12.6 MB heap; a DS has neither the speed nor the memory for any GBA core."
+description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-14T14:23:41Z }
 ---
@@ -153,7 +153,8 @@ with mGBA's copy still in it). The rest came with gpSP as the PSP's core
   alone, so no NetBattles, no Arena and no second core for Options'
   scene; gpSP skips BN6's wait for VBlank itself, the idle hook off.
 
-Measured in PPSSPP at 333 MHz on 14 November 2026, the autopilot from a
+With Gregar alone, measured in PPSSPP at 333 MHz on 14 November 2026,
+the autopilot from a
 run's first layer (`args.txt`'s `--scene emu`, `env.txt`'s
 `CYBERWORLD_AUTOPILOT=1`, ten emulated minutes, `frame_log = on`): two
 battles won, the act's guardian reached, the run's end screen; 60 frames
@@ -172,6 +173,66 @@ The old 3DS is the same question: mGBA alone takes longer than a frame
 on its 268 MHz ARM11 (`3ds/README.md`), and gpSP has an ARM dynarec for
 it that would need the same call out written; its 64 MB would hold what
 the PSP's 52 do.
+
+### All three ROMs
+
+PSP uses the same three verified slots as [the other systems](../../multirom/overview.md).
+The [ZIP reader](../zipped-roms.md) keeps a 32 KiB history for Double Team DS.
+It feeds the digest and the prepared view without holding the entire 32 MiB
+cartridge. The three resident views take 24 MiB together.
+
+The area cache reserves one record for each area it can keep. On PSP and
+New 3DS that is one. When the area changes, its maps are released before
+its record is reused. Learning sorts a sample's position, entries and masks
+before it reads the distinct pairs' pixels back from the same view. Each
+book shares identical tile pictures across its entries and releases
+the unused end of its variation table. The pick's
+memo is allocated only for picking. PSP keeps 128 rows of floor answers
+at a time and recomputes an evicted row on demand. A panel row is
+allocated only when the map has a tile in it. The art pass packs the
+foreground mask into bits and reuses its space, except where that pass
+needs the original foreground.
+
+A host probe on 20 December 2026 learned areas 0 through 34 and then 0
+and 22 again, with one area kept, Gregar, Double Team DS and Red Sun.
+Above the three ROMs, peak heap use fell from
+19.51 to 7.94 MiB and the most left after learning from 7.34 to
+1.97 MiB. The books' pair keys, counts, colours, masks, edges, panel
+shapes, variation weights and whole panels matched on all 37 passes.
+Those measurements cover learning in isolation, excluding the emulator
+and display. The PSP can also put a source map's three temporary pixel
+planes in its separate 4 MiB volatile bank while the map is in use.
+The town learns its two orientations from the same source, then keeps
+just the composite image on the heap until the visit ends.
+
+The PSP build leaves out desktop reports and the online game's extra
+cores. It builds for size and reuses a single frame buffer for uploads.
+The music player needs mGBA's PSG, sync, timing and blip buffer only.
+The engine supplies the PSG sequencer, so that library can be built
+without the second emulator. gpSP keeps its 2 MiB ROM translation
+cache. Its branch lookup uses 16,384 buckets instead of 65,536, saving
+192 KiB. Both fonts release their upload surfaces. The battle font
+keeps one list of drawn pixels, shared by texture uploads and in-memory
+drawing. The roads' walk queues each cell once until it takes its turn,
+using the latest cost even if a shorter route has turned up in the meantime.
+
+After the DS image has passed verification, gpSP can use empty 32 KiB
+pages in the prepared view for its private copies of written pages.
+Source spans, chip records and the audio regions are reserved even when
+their contents are zero. Every other page must be entirely zero to be
+available. A host check on the verified US DS view walked all 75 pages
+(2,400 KiB) and checked each byte against the reserved ranges and all
+previous pages. No file on the memory stick is modified by this reuse.
+
+A second probe ran gpSP under PPSSPP with the PSP application's 52 MiB
+budget on 20 December 2026. All 39 area fingerprints and a second visit
+to area 22 matched the host. The instrumented run peaked at 33,635 KiB
+live, with a largest arena of 34,983 KiB and no failed allocation.
+The last three BN4 battle backgrounds ran in separate two-layer tests.
+Skipping writes of unchanged bytes also kept gpSP from discarding its
+translated code each frame. Of 508 samples, 19 fell below 50 fps
+including loads and none below 21. These are emulator measurements.
+Hardware timing still needs checking.
 
 ## The DS
 

@@ -1,6 +1,6 @@
 ---
 title: PSP
-summary: カスタムファームウェアを入れたPSP-2000以降で遊ぶCyberworld Endless。エグゼ6のネットだけをオフラインで、ほかの機種とは別のGBAコアで動かす。
+summary: カスタムファームウェアを入れたPSP-2000以降で遊ぶCyberworld Endless。3本のROMを使い、gpSPでオフラインで遊ぶ。
 categories: Systems
 sources: docs/GUIDE.md, psp/README.md, docs/code/platforms.md, docs/engine/emulation/psp-and-ds.md, docs/engine/updates.md
 redirects: PlayStation_Portable
@@ -16,17 +16,17 @@ infobox:
   アップデート: 手動：新しいzipを古いフォルダに上書き
   対応開始: {{v|0.22.0}}
 ---
-**PSP**版のCyberworld Endlessは、カスタムファームウェア（6.61 PROかARK-4）を入れたPSP-2000、PSP-3000、PSP go、PSP Streetで動きます。オフラインで、エグゼ6のROMだけで遊ぶただ1つの機種で、GBAのコアがmGBAではないただ1つの機種でもあります。
+**PSP**版のCyberworld Endlessは、カスタムファームウェア（6.61 PROかARK-4）を入れたPSP-2000、PSP-3000、PSP go、PSP Streetで動きます。ほかの機種と同じ3本の[[ROMs|ROM]]が必要です。GBAコアはgpSPで、オフライン専用です。
 
 ## インストール
 
 1. [ダウンロードページ](site:download/)の`cyberworld-endless-psp.zip`を、メモリースティックのルートに展開します。ゲームは`PSP/GAME/cyberworld-endless/`に入ります（PSP goの本体メモリでは`ef0:/PSP/GAME/`）。
-2. ROMを`PSP/GAME/cyberworld-endless/rom/`に置きます。
+2. 北米版のGregar、Double Team DS、Red SunまたはBlue Moonの3本のROMを`PSP/GAME/cyberworld-endless/rom/`に置きます。
 3. XMBの「ゲーム」、「メモリースティック」から起動します。
 
 ## ROMとセーブ
 
-ROMは、PSPでGBAのゲームをよく置く場所（`ms0:/ROMS/GBA`、`ms0:/ROMS`、`ms0:/PSP/GAME/gpSP`）にそのまま置いてもかまいません。ファイル名も何でもかまいません。PSPには、エグゼ6の横にエグゼ5やエグゼ4のROMを置く余裕がなく、探しもしません。
+ROMは、PSPでGBAのゲームをよく置く場所（`ms0:/ROMS/GBA`、`ms0:/ROMS`、`ms0:/PSP/GAME/gpSP`）にそのまま置いてもかまいません。ファイル名も何でもかまいません。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`はEBOOTの横にあります。
 
@@ -34,7 +34,7 @@ ROMは、PSPでGBAのゲームをよく置く場所（`ms0:/ROMS/GBA`、`ms0:/RO
 
 ![PSPでのレイヤー](shots/psp-layer.png)
 
-**エグゼ6のネットだけ、オフライン。** [[Battle_Network_5]]も[[Battle_Network_4]]もなく、オンラインもありません：[[Net_Square|ネットスクエア]]、[[NetBattles|ネットバトル]]、トレード、[[DeepNet|ディープネット]]、クラウドセーブ。セーブをファイルでほかの機種とやりとりすることはできます（[[Saves]]）。
+**オフライン。** [[Battle_Network_5]]も[[Battle_Network_4]]もなく、オンラインもありません：[[Net_Square|ネットスクエア]]、[[NetBattles|ネットバトル]]、トレード、[[DeepNet|ディープネット]]、クラウドセーブ。セーブをファイルでほかの機種とやりとりすることはできます（[[Saves]]）。
 
 **PSPにないもの：** [[Anonymous_statistics|匿名の統計]]（たずねません）、[[Second_screen|2画面目]]、振動、Depth lighting。
 

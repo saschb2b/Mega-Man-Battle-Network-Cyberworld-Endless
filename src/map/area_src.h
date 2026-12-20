@@ -84,6 +84,8 @@ bool area_src_slots(int group, int number, uint32_t *desc, uint32_t *coord_slot)
  * surface in another's shades: BN5's Undernet its raised courts' pale
  * stone and purple slime, its plates' mauve stone and lava. */
 bool area_src_load_as(int rom, int group, int number, uint32_t recolour, AreaSrc *a);
+/* Release the separate layers after learning a town's two views. */
+bool area_src_keep_image(AreaSrc *a);
 void area_src_free(AreaSrc *a);
 /* The map as the game shows it as ARGB pixels (tw * 8 x th * 8), `empty`
  * where nothing is drawn, for a picture of it (free them); NULL where the

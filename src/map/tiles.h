@@ -45,7 +45,7 @@ typedef struct {
 	uint8_t pad;          /* seen on a pad of the original */
 	uint8_t other;        /* draws colours the area's own map never shows on its floors */
 	uint64_t mask;
-	uint16_t px[64];
+	uint16_t *px;        /* one 8x8 picture per distinct look in the book */
 	uint32_t side[4];     /* its pixels along its left, top, right and bottom sides, as a strip takes them (seams_side) */
 } TileCand;
 
@@ -83,9 +83,9 @@ typedef struct {
 /* A class's pairs: from its first to the next class's. */
 typedef struct { uint32_t key; int first; } TileClass;
 
-/* Sorted by key and then most common first. */
-typedef struct TileBook {
+typedef struct TileBook {   /* sorted by key and then most common first */
 	TileCand *cand;
+	struct TilePixels *pixels;
 	int n;
 	TileClass *cls;                     /* its classes in order (a pick passes a class whole) */
 	int ncls;
@@ -388,7 +388,7 @@ bool tiles_pick(const TileBook *books, int nbooks, const TileGrid *g, int tx, in
 bool tiles_in_front(const TileGrid *g, int tx, int ty, TileFloor fa, const void *ca, TileFloor fb, const void *cb);
 /* From here to tiles_keep_end, what `floor` answers for grid g's pixels is
  * kept per pixel: the floor must not change meanwhile (a map's pick). */
-void tiles_keep_begin(const TileGrid *g, TileFloor floor, const void *ctx);
+void tiles_keep_begin(const TileGrid *g, TileFloor floor, const void *ctx, bool picking);
 void tiles_keep_end(void);
 /* A panel's neighbourhood: its 3 x 3 panels' floors (bit k: panel
  * (A + k % 3 - 1, B + k / 3 - 1)) and whether it lies on a pad. */

@@ -60,7 +60,7 @@ Nothing in the Square makes a run stronger: the one thing that comes home is a t
 | Handhelds with [[PortMaster]] | All of it |
 | [[Nintendo_Switch]], [[PS_Vita]], [[PS4]], [[PS5]] (custom firmware) | All of it |
 | [[New_3DS]] | All but NetBattles |
-| [[PSP]] | None: BN6's net, offline |
+| [[PSP]] | None (offline) |
 
 [[Installation]] has the way onto each of them, and [[Saves]] how a run moves between them.
 

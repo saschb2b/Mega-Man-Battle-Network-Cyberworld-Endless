@@ -21,14 +21,14 @@ The **Android** app of Cyberworld Endless is one APK for phones, tablets and And
 
 1. Download `cyberworld-endless.apk` from the [download page](site:download/) on the device and open it. Android asks once to allow installs from the browser or file manager.
 2. The first start opens the [[ROMs_screen|ROMs screen]]. Tap BN6's slot and choose the folder the ROMs are in, with Android's own folder picker. The app needs no storage permission for it.
-3. The app opens only the `.gba` files there and copies BN6's and, if they are there, BN5's and BN4's into its own storage. It names any `.gba` it refuses, and why ("BN6 Cybeast Falzar, not Gregar").
+3. The app opens the `.gba` and `.nds` files there and copies all three required ROMs into its own storage. It names any file it refuses, and why ("BN6 Cybeast Falzar, not Gregar").
 4. **PLAY** starts the game.
 
 Android 11 and later keep apps out of the Download folder itself. Put the ROMs in a folder inside it, such as Download/ROMs, or tap **ADD FILES** and pick BN6 and the others together (hold one to select more).
 
 ## ROMs and saves
 
-The folder is looked in again at each start, so BN5 or BN4 put there later comes in by itself. R on the title opens the ROMs screen again, as does holding the app's icon and tapping **ROMs** (Android 7.1 and later). Nothing of the ROMs leaves the device.
+The folder is looked in again at each start. R on the title opens the ROMs screen again, as does holding the app's icon and tapping **ROMs** (Android 7.1 and later). Nothing of the ROMs leaves the device.
 
 Uninstalling the app deletes its own files, the saves among them. So the game keeps a copy, `cyberworld-endless.cwsave`, in the ROM folder or in a folder chosen with **SAVES › FILE › Folder**, written a few seconds after each save. After a reinstall, choose that folder again and the game offers the copy back. It never writes over a file another device left there without asking. Android's own backup, where it is turned on, keeps the saves and settings too, never the ROMs. [[Saves]] has the rest.
 

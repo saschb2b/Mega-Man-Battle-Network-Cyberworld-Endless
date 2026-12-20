@@ -12,12 +12,7 @@ const ENGINE_VERSION = '';
 const DATA = '/cyberworld-endless', ROM_DIR = DATA + '/rom';
 // The ROMs the game takes, each told by its header's game code, checked by
 // its SHA-1 and kept under its own name in ROM_DIR, where the game finds
-// BN5's beside BN6's (src/core/rom.c): BN6's, which a run needs, and BN5's,
-// optional, whose net areas, viruses, Navis and chips then join runs, fought in
-// BN6's engine (docs/multirom/). An extra ROM is taken where the game offers it
-// (offered: rom.c's xrom_offered): BN5's and either US BN4 edition's, whose viruses visit
-// a run's battles (?dev=showbn4, from before BN4 was offered, changes nothing now).
-// The names and words of Android's ROM page.
+// all three at startup. Either verified US edition fills the BN4 slot.
 const JA = LANG === 'ja';
 const ROMS = {
 	bn6: { code: 'BR5E', sha1: '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', file: 'bn6g.gba', tag: JA ? '北米版 BN6 Cybeast Gregar' : 'BN6 Cybeast Gregar (USA)', named: 'BN6 Gregar' },
@@ -26,7 +21,6 @@ const ROMS = {
 };
 const BLUE_MOON = { code: 'B4BE', sha1: '5e017c803ddc768efb8010314b46bc17e9757f71', file: 'bn4bm.gba', tag: JA ? '北米版 BN4 Blue Moon' : 'BN4 Blue Moon (USA)', version: 'Blue Moon' };
 function editions(id) { return id === 'bn4' ? [ROMS.bn4, BLUE_MOON] : [ROMS[id]]; }
-const SHOW_BN4 = new URLSearchParams(location.search).get('dev') === 'showbn4';
 // Battle Network 6's and 5's other versions, by their game code: a player
 // who has one is told which it is (on the Japanese page in Japanese, the
 // Japanese versions by their own titles)
@@ -59,15 +53,14 @@ const OTHERS = JA ? {
 	B4BJ: 'Rockman EXE 4 Blue Moon (Japan), not the USA version',
 	B4WJ: 'Rockman EXE 4 Red Sun (Japan), not the USA version',
 };
-// (each named where its game is offered: BN4's while BN4's is)
 const OTHER_OF = (code) => code.startsWith('B4') ? 'bn4' : /^BR[BK]/.test(code) ? 'bn5' : 'bn6';
 // "not BN6 Gregar or BN5 Double Team DS", the games offered named
 function otherGame() {
-	const names = Object.keys(ROMS).filter(offered).map((id) => ROMS[id].named);
+	const names = Object.keys(ROMS).map((id) => ROMS[id].named);
 	if (JA) return names.join(' でも ') + ' でもありません';
 	return 'not ' + (names.length > 2 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names.join(' or '));
 }
-// The offered extra ROMs among `ids`, by their short names: "BN5", "BN5 and BN4"
+// The ROMs among `ids`, by their short names: "BN5", "BN5 and BN4"
 function tags(ids) {
 	const t = ids.map((id) => id.toUpperCase());
 	return t.length > 1 ? t.slice(0, -1).join(', ') + (JA ? ' と ' : ' and ') + t[t.length - 1] : t.join('');
@@ -78,12 +71,11 @@ const W = JA ? {
 	stopped: (what) => 'エンジンが止まりました：' + what,
 	today: '今日 ',
 	runSaved: (when) => 'ランのセーブ：' + when + '。', ready: '準備OK。',
-	extraCan: (what) => '\n今すぐプレイするか、任意の ' + what + ' を追加できます。',
-	extraIn: (what) => what + ' が入りました。北米版 BN6 グレイガを追加してください。',
+	missing: (what) => 'あと ' + what + ' のROMを追加してください。',
 	chooseRoms: '複数のROMをまとめて選べます。', dropRoms: 'ROMをまとめて選ぶか、ここにドロップしてください。',
 	noRoms: '対応するROMが見つかりません。フォルダとその直下のサブフォルダを確認してください。',
 	emptyZip: 'ZIP内に .gba または .nds がありません', addFiles: 'ROMを追加', pickFiles: 'ROMを選ぶ',
-	cartReady: '：準備OK', cartNeeded: '：必須、選んでください', cartOptional: '：任意、選んでください',
+	cartReady: '：準備OK', cartNeeded: '：必須、選んでください',
 	game: 'ゲーム',
 	notGba: 'GBA または DS の ROM を選んでください', changed: (tag) => tag + 'ですが、中身が違います（パッチ済み、切り詰め、または吸い出しの不良）',
 	loading: '少々お待ちください。エンジンを読み込んでいます。',
@@ -91,12 +83,12 @@ const W = JA ? {
 	unreadable: '読み込めませんでした',
 	zipped: (name) => name + ' は圧縮されています。先に展開してください。', refused: (name, why) => name + '：' + why + '。',
 	more: (n) => 'ほか ' + n + ' 件。',
-	savesNeedRom: 'SAVES を開くには、先に BN6 の ROM を選んでください。',
+	savesNeedRom: 'SAVES を開くには、先に3本のROMをセットしてください。',
 	savesAtTitle: 'SAVES はタイトル画面で開きます。ランの途中では開けません。',
 	savesPick: '「バックアップを読み込む」を押して、ファイルを選んでください。',
 	backedUp: (file) => 'バックアップを保存しました：' + file + '。',
 	forget: 'このブラウザから ROM とすべてのセーブを消しますか？',
-	keptIn: 'あり', keptNotYet: 'まだ', keptOptional: 'なし（任意）', keptNone: 'まだなし', never: 'まだなし',
+	keptIn: 'あり', keptNotYet: 'まだ', keptNone: 'まだなし', never: 'まだなし',
 	move: '移動', fast: '早送り',
 	smooth: (on) => 'なめらか表示：' + (on ? 'オン' : 'オフ'),
 	sound: (word) => 'サウンド：' + ({ soft: 'ソフト', mgba: 'mGBA' }[word] || 'GBA'),
@@ -104,12 +96,11 @@ const W = JA ? {
 	stopped: (what) => 'The engine stopped: ' + what,
 	today: 'Today ',
 	runSaved: (when) => 'Run saved ' + when + '.', ready: 'Ready to play.',
-	extraCan: (what) => '\nYou can add ' + what + ' now or later.',
-	extraIn: (what) => what + (what.includes(' and ') ? ' are' : ' is') + ' ready. Add BN6 Gregar (USA) to play.',
+	missing: (what) => 'Add ' + what + ' to play.',
 	chooseRoms: 'Choose one or more ROMs together.', dropRoms: 'Choose your ROMs together or drop files or a folder here.',
 	noRoms: 'No matching ROMs. Check the USA versions in this folder or one level inside it.',
 	emptyZip: 'no .gba or .nds file in this ZIP', addFiles: 'Add ROMs', pickFiles: 'Choose ROMs',
-	cartReady: ': ready', cartNeeded: ': needed, choose it', cartOptional: ': optional, choose it',
+	cartReady: ': ready', cartNeeded: ': needed, choose it',
 	game: 'Game',
 	notGba: 'expected a GBA or DS ROM', changed: (tag) => tag + ', but changed: patched, trimmed or a bad dump',
 	loading: 'One moment: the engine is still loading.',
@@ -117,12 +108,12 @@ const W = JA ? {
 	unreadable: 'could not be read',
 	zipped: (name) => name + ' could not be opened. Extract the ROM first.', refused: (name, why) => name + ': ' + why + '.',
 	more: (n) => 'and ' + n + ' more.',
-	savesNeedRom: 'Choose your BN6 ROM before opening SAVES.',
+	savesNeedRom: 'Add all three ROMs before opening SAVES.',
 	savesAtTitle: 'SAVES opens on the title: go there first.',
 	savesPick: 'Choose the file with Load backup.',
 	backedUp: (file) => 'Backup saved: ' + file + '.',
 	forget: 'Remove your ROMs and all saves from this browser?',
-	keptIn: 'In', keptNotYet: 'Not yet', keptOptional: 'Not in (optional)', keptNone: 'None yet', never: 'Never',
+	keptIn: 'In', keptNotYet: 'Not yet', keptNone: 'None yet', never: 'Never',
 	move: 'Move', fast: 'Fast',
 	smooth: (on) => 'Smooth motion: ' + (on ? 'on' : 'off'),
 	sound: (word) => 'Sound: ' + ({ soft: 'soft', mgba: 'mGBA' }[word] || 'GBA'),
@@ -177,10 +168,6 @@ var Module = {
 		});
 	}],
 	onRuntimeInitialized: async () => {
-		// (BN4 offered for review as --dev showbn4 offers it on the ROMs screen)
-		if (SHOW_BN4) Module.ccall('cw_rom_research', null, [], []);
-		for (const [id, rom] of Object.entries(ROMS))
-			if (id !== 'bn6' && Module.ccall('cw_rom_offered', 'number', ['string'], [rom.code]) === 1) offers.add(id);
 		const damaged = await restoreRoms();
 		ready = true;
 		offer(damaged.join('\n'));
@@ -195,17 +182,11 @@ var Module = {
 	cwSmooth: (on) => { keepSmooth(on); },
 };
 
-// whether the game takes ROM `id` (ROMS): BN6's, and an extra one's where
-// it is offered (src/core/rom.c's cw_rom_offered), once the engine is up
-const offers = new Set(['bn6']);
-function offered(id) { return offers.has(id); }
-
-// A damaged browser copy must leave its slot open for a replacement.
 const verified = new Map();
-function kept(id) { return offered(id) && verified.has(id); }
+function kept(id) { return verified.has(id); }
 async function restoreRoms() {
 	const damaged = [];
-	for (const id of Object.keys(ROMS).filter(offered)) for (const rom of editions(id)) {
+	for (const id of Object.keys(ROMS)) for (const rom of editions(id)) {
 		if (kept(id)) break;
 		const path = ROM_DIR + '/' + rom.file;
 		try {
@@ -236,27 +217,25 @@ function when(d) {
 
 // What is kept, in words
 function keptWords() {
+	const missing = Object.keys(ROMS).filter((id) => !kept(id));
+	if (missing.length === Object.keys(ROMS).length) return touchPlay ? W.chooseRoms : W.dropRoms;
+	if (missing.length) return W.missing(tags(missing));
 	const run = lastRun();
-	const extras = Object.keys(ROMS).filter((id) => id !== 'bn6' && offered(id)), missing = extras.filter((id) => !kept(id));
-	if (kept('bn6')) return (run ? W.runSaved(run) : W.ready) + (missing.length ? W.extraCan(tags(missing)) : '');
-	if (missing.length < extras.length) return W.extraIn(tags(extras.filter(kept)));
-	return touchPlay ? W.chooseRoms : W.dropRoms;
+	return run ? W.runSaved(run) : W.ready;
 }
 
-function complete() { return Object.keys(ROMS).filter(offered).every(kept); }
+function complete() { return Object.keys(ROMS).every(kept); }
 
-// A player can launch with BN6, or finish adding ROMs without a reload.
 function offer(note) {
-	const six = kept('bn6'), full = complete();
-	$('insert').hidden = six;
+	const full = complete();
+	$('insert').hidden = full;
 	$('pick').hidden = full;
-	$('pick').classList.toggle('secondary', six);
-	$('pick').querySelector('span').textContent = six ? W.addFiles : W.pickFiles;
+	$('pick').querySelector('span').textContent = verified.size ? W.addFiles : W.pickFiles;
 	$('pick-folder').hidden = full || !('webkitdirectory' in $('folder'));
-	$('play').hidden = !six;
+	$('play').hidden = !full;
 	for (const id of Object.keys(ROMS)) showCart(id);
 	say(note ? note + '\n' + keptWords() : keptWords(), !!note);
-	if (six) $('play').focus({ preventScroll: true });
+	if (full) $('play').focus({ preventScroll: true });
 }
 
 // ---- the cartridges: an open spot, or the cartridge with its game's face ----
@@ -270,11 +249,10 @@ const drawn = {};
 
 function showCart(id) {
 	const cart = $('cart-' + id), here = kept(id);
-	cart.hidden = !offered(id);
 	cart.classList.toggle('in', here);
 	const rom = verified.get(id) || ROMS[id];
 	const tag = !here && id !== 'bn6' ? id.toUpperCase() + ' ' + cart.querySelector('.caption').textContent : rom.tag;
-	cart.setAttribute('aria-label', tag + (here ? W.cartReady : id === 'bn6' ? W.cartNeeded : W.cartOptional));
+	cart.setAttribute('aria-label', tag + (here ? W.cartReady : W.cartNeeded));
 	if (!here || drawn[id]) return;
 	drawn[id] = true;
 	if (id !== 'bn6') {
@@ -355,11 +333,11 @@ function face(rom, where, canvas) {
 }
 
 function start() {
-	if (!ready || started || checking || !kept('bn6')) return;
+	if (!ready || started || checking || !complete()) return;
 	started = true;
 	$('menu-place').textContent = W.game;
 	document.body.classList.add('playing');
-	track('game-start', { input: touchPlay ? 'touch' : 'keys', bn5: kept('bn5') ? 'yes' : 'no' });
+	track('game-start', { input: touchPlay ? 'touch' : 'keys' });
 	gate.hidden = true;
 	if (touchPlay) {
 		// (the canvas takes its size from the page: SDL follows it, rotations too)
@@ -368,17 +346,15 @@ function start() {
 		canvas.style.removeProperty('height');
 		if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 		keepAwake();
-		Module.callMain(['--rom-dir', ROM_DIR, '--data-dir', DATA, '--window', '--touch', '--smooth-motion', smoothOn() ? 'on' : 'off'].concat(soundArgs(), devArgs()));
+		Module.callMain(['--rom-dir', ROM_DIR, '--data-dir', DATA, '--window', '--touch', '--smooth-motion', smoothOn() ? 'on' : 'off'].concat(soundArgs()));
 		return;
 	}
 	fit();
 	window.scrollTo(0, 0);
 	canvas.focus();
-	Module.callMain(['--rom-dir', ROM_DIR, '--data-dir', DATA, '--window', '--size', '240x160', '--smooth-motion', smoothOn() ? 'on' : 'off'].concat(soundArgs(), devArgs()));
+	Module.callMain(['--rom-dir', ROM_DIR, '--data-dir', DATA, '--window', '--size', '240x160', '--smooth-motion', smoothOn() ? 'on' : 'off'].concat(soundArgs()));
 }
 
-// (?dev=showbn4: the game told too, so that it reads BN4's file kept here)
-function devArgs() { return SHOW_BN4 ? ['--dev', 'showbn4'] : []; }
 
 // the screen stays on while the game plays (asked again when the tab returns)
 async function keepAwake() {
@@ -426,8 +402,8 @@ async function checkRom(file) {
 	if (head.length < 0xB0) return { why: W.notGba, reason: 'other-game' };
 	const ds = String.fromCharCode(...head.subarray(12, 16));
 	const code = ds === ROMS.bn5.code ? ds : String.fromCharCode(...head.subarray(0xAC, 0xB0));
-	const id = Object.keys(ROMS).find((k) => offered(k) && editions(k).some((r) => r.code === code));
-	const other = OTHERS[code] && offered(OTHER_OF(code)) ? OTHERS[code] : null;
+	const id = Object.keys(ROMS).find((k) => editions(k).some((r) => r.code === code));
+	const other = OTHERS[code];
 	if (!id) return { slot: other && OTHER_OF(code), why: other || otherGame(), reason: other ? 'version' : 'other-game' };
 	const rom = editions(id).find((r) => r.code === code);
 	const changed = W.changed(rom.tag);
@@ -541,7 +517,7 @@ const SAVES_PICKED = '/tmp/cw-import.cwsave';
 // progress is the title's to keep first)
 function openSaves() {
 	if (!ready) { say(W.loading); return false; }
-	if (!kept('bn6')) { say(W.savesNeedRom); return false; }
+	if (checking || !complete()) { say(W.savesNeedRom); return false; }
 	if (!started) start();
 	if (!Module.ccall('cw_saves_open', 'number', [], [])) { say(W.savesAtTitle); return false; }
 	closeMenu();
@@ -661,11 +637,7 @@ menu.addEventListener('mouseover', (e) => {
 });
 
 function showKept() {
-	$('kept-bn6').textContent = kept('bn6') ? W.keptIn : W.keptNotYet;
-	for (const id of Object.keys(ROMS).filter((k) => k !== 'bn6')) {
-		$('kept-' + id).textContent = kept(id) ? W.keptIn : W.keptOptional;
-		$('kept-' + id).hidden = $('kept-' + id).previousElementSibling.hidden = !offered(id);
-	}
+	for (const id of Object.keys(ROMS)) $('kept-' + id).textContent = kept(id) ? W.keptIn : W.keptNotYet;
 	$('kept-run').textContent = lastRun() || W.keptNone;
 	let at = null;
 	try { at = localStorage.getItem('cw-backup-at'); } catch (e) { /* not kept */ }

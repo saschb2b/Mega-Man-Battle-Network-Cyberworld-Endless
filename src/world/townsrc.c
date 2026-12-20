@@ -52,7 +52,6 @@ typedef struct {
 
 typedef struct {
 	uint64_t key, pk;      /* the tile's key; its own pixels' materials at the key's points */
-	uint8_t px[64];        /* the colour index of each of its pixels */
 	uint16_t e0, e1;       /* its map entries, front and back layer */
 	uint16_t tx, ty;
 	uint8_t view, tex;
@@ -88,13 +87,14 @@ static int view_cell(const View *v, int cx, int cy) {
 /* the source's colour indices by material (TownMatOf) */
 static TownMatOf mat_of_index;
 
-static void classify(View *v) {
+static bool classify(View *v) {
 	const AreaSrc *a = &v->a;
 	int W = a->tw * 8, H = a->th * 8;
 	int r = (a->tw * 4 + a->th * 8) / 16 + 2;
 	v->cx0 = v->cy0 = -r;
 	v->cw = v->ch = 2 * r;
 	v->cell = malloc((size_t)v->cw * v->ch);
+	if (!v->cell) return false;
 	for (int y = 0; y < v->ch; ++y)
 		for (int x = 0; x < v->cw; ++x) {
 			int cx = x + v->cx0, cy = y + v->cy0, count[TM_COUNT] = { 0 };
@@ -123,14 +123,16 @@ static void classify(View *v) {
 			if (area_src_walled_floor(a, (cx + 1) * 8 + 4, cy * 8 + 4) == 1 || area_src_walled_floor(a, cx * 8 + 4, (cy - 1) * 8 + 4) == 1)
 				v->cell[(size_t)y * v->cw + x] = TM_VOID;
 		}
+	return true;
 }
 
 /* Where Lan walks in the original: floor its walls ring, less the wall
  * cells themselves (walls lifted by an event flag, value 0x80 and up, do
  * not count: the town has no events). */
-static void learn_walk(View *v) {
+static bool learn_walk(View *v) {
 	const AreaSrc *a = &v->a;
 	v->walk = calloc((size_t)v->cw * v->ch, 1);
+	if (!v->walk) return false;
 	for (int y = 0; y < v->ch; ++y)
 		for (int x = 0; x < v->cw; ++x)
 			v->walk[(size_t)y * v->cw + x] = area_src_walled_floor(a, (x + v->cx0) * 8 + 4, (y + v->cy0) * 8 + 4) == 1;
@@ -139,18 +141,21 @@ static void learn_walk(View *v) {
 		int x = div_floor(c->x, 8) - v->cx0, y = div_floor(c->y, 8) - v->cy0;
 		if (c->value < 0x80 && x >= 0 && y >= 0 && x < v->cw && y < v->ch) v->walk[(size_t)y * v->cw + x] = 0;
 	}
+	return true;
 }
 
 /* The front layer's pieces: 8-connected runs of its tiles, each standing
  * on the cell under its lowest pixels (where the game would sort it). */
-static void learn_parts(TownBook *b) {
+static bool learn_parts(TownBook *b) {
 	const AreaSrc *a = &b->v[0].a;
 	int tw = a->tw, th = a->th, W = tw * 8;
 	b->part = malloc(sizeof(int) * (size_t)tw * th);
+	if (!b->part) return false;
 	for (int i = 0; i < tw * th; ++i) b->part[i] = -1;
-	if (a->layers < 2) return;
+	if (a->layers < 2) return true;
 	b->foot = malloc(sizeof(TownFoot) * (size_t)tw * th);
 	int *stack = malloc(sizeof(int) * (size_t)tw * th);
+	if (!b->foot || !stack) { free(stack); return false; }
 	for (int start = 0; start < tw * th; ++start) {
 		if (b->part[start] >= 0 || !(a->tile[1][start] & 0x3FF)) continue;
 		int id = b->nparts++, top = 0, low = -1, xsum = 0, xn = 0;
@@ -184,6 +189,7 @@ static void learn_parts(TownBook *b) {
 		b->foot[id].cy = (int16_t)div_floor(div_floor(ax + by, 2), 8);
 	}
 	free(stack);
+	return true;
 }
 
 /* The colours inside each material: pixels of cells whose eight
@@ -309,8 +315,6 @@ static void add_view_entries(TownBook *b, int vi) {
 			e->key = k;
 			for (int i = 0; i < SAMPLES; ++i)
 				e->pk |= (uint64_t)mat_of_index(a->idx[(size_t)(ty * 8 + samp[i][1]) * W + tx * 8 + samp[i][0]]) << (3 * i);
-			for (int y = 0; y < 8; ++y)
-				for (int x = 0; x < 8; ++x) e->px[y * 8 + x] = a->idx[(size_t)(ty * 8 + y) * W + tx * 8 + x];
 			for (int l = 0; l < 2; ++l) {
 				uint16_t t = a->tile[l] ? a->tile[l][(size_t)ty * a->tw + tx] : 0;
 				if (!(t & 0x3FF)) t = 0;
@@ -335,13 +339,22 @@ static int find_profile(const TownProfile *list, int n, const TownProfile *p) {
 
 #define MAX_PROFILES 4096
 
+static void merge_profiles(TownBook *b, const TownProfile *mine, int nmine, bool only_new) {
+	for (int i = 0; i < nmine; ++i) {
+		int at = find_profile(b->prof, b->nprof, &mine[i]);
+		if (at < 0 && b->nprof < MAX_PROFILES) b->prof[b->nprof++] = mine[i];
+		else if (at >= 0 && !only_new) b->prof[at].count += mine[i].count;
+	}
+}
+
 /* Counts the view's profiles, then adds them to the book's: all of the
  * original's, only those it lacks of the mirror's. */
-static void learn_profiles(TownBook *b, int vi, bool only_new) {
+static bool learn_profiles(TownBook *b, int vi, bool only_new) {
 	const View *v = &b->v[vi];
 	int n = v->cw;
 	uint8_t *line = malloc((size_t)n);
 	TownProfile *mine = calloc(MAX_PROFILES, sizeof(TownProfile));
+	if (!line || !mine) { free(line); free(mine); return false; }
 	int nmine = 0;
 	for (int o = 0; o < 2; ++o)
 		for (int u = 0; u < v->ch; ++u) {
@@ -371,32 +384,17 @@ static void learn_profiles(TownBook *b, int vi, bool only_new) {
 				i = j;
 			}
 		}
-	for (int i = 0; i < nmine; ++i) {
-		int at = find_profile(b->prof, b->nprof, &mine[i]);
-		if (at < 0 && b->nprof < MAX_PROFILES) b->prof[b->nprof++] = mine[i];
-		else if (at >= 0 && !only_new) b->prof[at].count += mine[i].count;
-	}
+	merge_profiles(b, mine, nmine, only_new);
 	free(mine);
 	free(line);
+	return true;
 }
 
-TownBook *townsrc_learn(int group, int number, TownMatOf mat_of) {
-	TownBook *b = calloc(1, sizeof *b);
-	mat_of_index = mat_of;
-	if (!b) return NULL;
-	if (!area_src_load(group, number, &b->v[0].a) || !b->v[0].a.idx) { free(b); return NULL; }
-	if (!area_src_mirror(&b->v[0].a, &b->v[1].a)) { area_src_free(&b->v[0].a); free(b); return NULL; }
-	b->tw = b->v[0].a.tw;
-	b->th = b->v[0].a.th;
-	for (int vi = 0; vi < 2; ++vi) classify(&b->v[vi]);
-	learn_walk(&b->v[0]);
-	learn_parts(b);
-	learn_palettes(b);
-	b->e = malloc(sizeof(Entry) * (size_t)b->tw * b->th * 2);
-	for (int vi = 0; vi < 2; ++vi) add_view_entries(b, vi);
+static bool index_entries(TownBook *b) {
 	qsort(b->e, (size_t)b->ne, sizeof(Entry), cmp_key);
 	/* frequencies: entries alike in key, texture phase and tiles */
 	Entry **by = malloc(sizeof(Entry *) * (size_t)b->ne);
+	if (!by) return false;
 	for (int i = 0; i < b->ne; ++i) by[i] = &b->e[i];
 	qsort(by, (size_t)b->ne, sizeof(Entry *), cmp_alike);
 	for (int i = 0; i < b->ne;) {
@@ -416,6 +414,7 @@ TownBook *townsrc_learn(int group, int number, TownMatOf mat_of) {
 	free(by);
 	/* the unique keys, and each tile's entry */
 	b->keys = malloc(sizeof(Key) * (size_t)(b->ne + 1));
+	if (!b->keys) return false;
 	for (int i = 0; i < b->ne;) {
 		int j = i;
 		while (j < b->ne && b->e[j].key == b->e[i].key) ++j;
@@ -424,12 +423,41 @@ TownBook *townsrc_learn(int group, int number, TownMatOf mat_of) {
 	}
 	for (int vi = 0; vi < 2; ++vi) {
 		b->v[vi].entry = malloc(sizeof(int) * (size_t)b->tw * b->th);
+		if (!b->v[vi].entry) return false;
 		for (int i = 0; i < b->tw * b->th; ++i) b->v[vi].entry[i] = -1;
 	}
 	for (int i = 0; i < b->ne; ++i) b->v[b->e[i].view].entry[b->e[i].ty * b->tw + b->e[i].tx] = i;
+	return true;
+}
+
+TownBook *townsrc_learn(int group, int number, TownMatOf mat_of) {
+	TownBook *b = calloc(1, sizeof *b);
+	mat_of_index = mat_of;
+	if (!b) return NULL;
+	AreaSrc *a = &b->v[0].a, *mirror = &b->v[1].a;
+	if (!area_src_load(group, number, a)) { free(b); return NULL; }
+	b->tw = a->tw;
+	b->th = a->th;
+	if (!classify(&b->v[0]) || !learn_walk(&b->v[0]) || !learn_parts(b)) { townsrc_free(b); return NULL; }
+	learn_palettes(b);
+	b->e = malloc(sizeof(Entry) * (size_t)b->tw * b->th * 2);
+	if (!b->e) { townsrc_free(b); return NULL; }
+	add_view_entries(b, 0);
+	/* Both views use the same picture. Turn it back before scoring
+	 * entries and keep just the composite pixels for the visit. */
+	if (!area_src_mirror_in(a, mirror)) { townsrc_free(b); return NULL; }
+	bool ok = classify(&b->v[1]);
+	if (ok) add_view_entries(b, 1);
+	area_src_mirror_end(a, mirror);
+	if (!ok) { townsrc_free(b); return NULL; }
+	/* Empty tiles never became entries. Give their space back before
+	 * retaining the image and building the two indexes. */
+	Entry *entries = realloc(b->e, ((size_t)b->ne + 1) * sizeof *entries);
+	if (entries) b->e = entries;
+	if (!area_src_keep_image(a)) { townsrc_free(b); return NULL; }
+	if (!index_entries(b)) { townsrc_free(b); return NULL; }
 	b->prof = calloc(MAX_PROFILES, sizeof(TownProfile));
-	learn_profiles(b, 0, false);
-	learn_profiles(b, 1, true);
+	if (!b->prof || !learn_profiles(b, 0, false) || !learn_profiles(b, 1, true)) { townsrc_free(b); return NULL; }
 	return b;
 }
 
@@ -528,9 +556,16 @@ static const TownBook *fit_book;
 static int full_agree(const Entry *e, uint64_t k, const uint8_t want[64], bool uniform) {
 	(void)k; (void)uniform;
 	int n = 0;
-	/* (half as much near another material, where curbs belong) */
-	for (int i = 0; i < 64; ++i)
-		if (!fit_book->allowed[want[i] & 0x7F][e->px[i]]) n -= want[i] & 0x80 ? 1 : 2;
+	/* The mirror's colours are the same row read from the right. */
+	const AreaSrc *a = &fit_book->v[0].a;
+	int w = 8 * a->tw, tx = e->view ? w - 1 - 8 * e->tx : 8 * e->tx;
+	for (int y = 0; y < 8; ++y) {
+		const uint8_t *row = a->idx + (size_t)(e->ty * 8 + y) * w + tx;
+		for (int x = 0; x < 8; ++x) {
+			uint8_t material = want[y * 8 + x];
+			if (!fit_book->allowed[material & 0x7F][row[e->view ? -x : x]]) n -= material & 0x80 ? 1 : 2;
+		}
+	}
 	return n;
 }
 

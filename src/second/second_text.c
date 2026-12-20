@@ -262,11 +262,7 @@ void second_layer_next(int guardian_navi, char *out, size_t n) {
 	else snprintf(out, n, "Find the exit pad");
 }
 
-void second_xrom_line(const char *found, const char *missing, char *out, size_t n) {
-	bool many = strchr(found, '+') != NULL;
-	if (found[0]) snprintf(out, n, "%s found: the older %s the runs", found, many ? "nets join" : "net joins");
-	else snprintf(out, n, "%s not found beside BN6", missing);
-}
+const char second_nets[] = "BN6 + BN5 + BN4";
 
 /* (where a chip's copies are, a shop's and the Library's) */
 static const char *const copies_in[2] = { "In the folder", "In the pack" };

@@ -22,16 +22,10 @@ GBA core alone takes longer than a frame there.
   `sdmc:/3ds/cyberworld-endless/rom/`, or stays where 3DS players keep GBA
   games (`sdmc:/roms/gba`, `sdmc:/roms`, `sdmc:/gba`). Any file name works:
   the game reads the header and checks the contents.
-- Mega Man Battle Network 5: Double Team DS (USA), if you have it, goes
-  beside BN6's ROM, or in any of those folders. Its net joins the runs as
-  on every other system (docs/GUIDE.md, What you need): BN5's areas, their
-  viruses, Navis, chips, Souls and DarkChips. The start then takes a few
-  seconds more, as the game reads and checks BN5's file, and the title
-  says "BN5 found" in its top right corner.
-- Mega Man Battle Network 4: Red Sun or Blue Moon (USA) goes there the same way, and
-  its net joins the runs too: BN4's areas, viruses, chips and Navis,
-  the title saying "BN4 found". A New 3DS reads both beside BN6's (until
-  0.24.0 it read one, BN5's where both were there: Memory, below).
+- You also need Mega Man Battle Network 5: Double Team DS (USA) and
+  Mega Man Battle Network 4: Red Sun or Blue Moon (USA). Put them beside
+  Gregar or in any of the same folders. A missing game stops startup
+  before the title and the screen names the file you need.
 - The first NEW GAME boots BN6 from power-on once, about 15 seconds of black
   screen; later starts load what it kept (`boot-3.state`).
 - The picture fills the top screen's height (1.5x, its pixels mixed at their
@@ -62,7 +56,7 @@ GBA core alone takes longer than a frame there.
   collection, E-Mail the mail's sender by face and name; in a shop it
   shows the entry under the cursor with what the run holds of it, at a
   trader what it takes and gives; on the title, the PET at rest with
-  the profile's record, and whether BN5's or BN4's net joins the runs.
+  the profile's record and the three games.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `sdmc:/3ds/cyberworld-endless/`.
 - The 3DS's buttons are the GBA's: A, B, L, R, START, SELECT, and the D-Pad
@@ -204,9 +198,7 @@ What differs from the other builds:
   measure it on the device (docs/online/arena/rollback/new-3ds.md). The
   Net Square, its cards and the referee's calls of the channel's battles
   work as elsewhere.
-- **The NetPass** is every other system's: with BN5's and BN4's ROMs it
-  is full, it trades, and the week's dive is open; with one of the two it
-  holds the Square's stamp alone, as everywhere. NetBattles and watching
+- **The NetPass** is full. You can trade and take the week's dive. NetBattles and watching
   are not offered on a 3DS, whose one core cannot run the battle's two
   GBAs in a frame. A New 3DS on 0.24.0 or older read one extra ROM and
   held a "Trade pass" with it (docs/online/netpass.md, A system with room
@@ -241,19 +233,18 @@ What differs from the other builds:
   allocates or a run keeps: the margin rule, `--cases bn6,bn5,bn4 --cap
   86` refusing nothing over seeds 1-12 (docs/engine/emulation/3ds-memory.md, The
   budget and the margin rule).
-- **BN5 on the 3DS**, on a New 3DS with both ROMs (BN5's beside BN6's):
+- **BN5 on the 3DS**, on a New 3DS with all three ROMs:
   `log.txt` says "mGBA's ROM buffer given back to the heap, 16384 KB",
   "BN5 found: Mega Man Battle Network 5: Double Team DS (USA)", "BN5 read
   and checked in N ms" with the heap, and after NEW GAME "the core
   started, the installs done" with the heap, beside the installs' own
-  lines (BN5's Navis, chips' code, families); the title's "BN5 found" note
-  and the PET's home ("BN5 found: the older net joins the runs"); a layer
+  lines (BN5's Navis, chips' code, families). Check a layer
   of each of BN5's areas, over 3dslink with `-- --scene emu --net-biome
   x0` (to `x5`), or new games until an act's card names one, its music,
   bystanders and a battle of its viruses; with `frame_log = on`, the
   heap's high-water mark through a few acts, under the heap's size;
-  CONTINUE on one of its layers; and BN5's ROM taken away: the PET says
-  "BN5 not found beside BN6", and a run continued goes on in BN6's tiles.
+  CONTINUE on one of its layers. With BN5 removed, check that startup
+  names Double Team DS. Restore the file and continue the same save.
 - **3dslink** (`/opt/devkitpro/tools/bin/3dslink -a 3DS-ADDRESS FILE.3dsx`,
   Y in the Homebrew Launcher) sends the build and shows its output here
   (`-s`, a line at a time). Arguments follow `--`: `--data-dir

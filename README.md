@@ -32,8 +32,8 @@ Jack MegaMan into a net that is new every run, and meet other players' MegaMen i
 </p>
 
 <p align="center">
-Everything you see and hear is BN6 itself, running from your own ROM:
-its battles, chips, PET, shops and music. Cyberworld Endless builds the net
+Your own ROMs supply the battles, chips, PET, shops and music.
+BN6 runs them in its own engine. Cyberworld Endless builds the net
 around it, one layer at a time, keeps the run going, and links players' games in a Net Square.
 </p>
 
@@ -117,13 +117,13 @@ purple data an Unlocker opens, security cubes and their P-Codes, arrow lanes, te
 </table>
 
 <p align="center">
-Put <i>Double Team DS (USA)</i> beside your BN6 ROM, and BN5's areas, viruses, chips and Navis join the runs,
+<i>Double Team DS (USA)</i> brings BN5's areas, viruses, chips and Navis to the runs,
 in its own tiles, music and bystanders, fought in BN6's engine. In a SOUL BN5 run, beat one of its Navis
 for his Soul, and UNITE with it in every battle after.
 </p>
 
 <p align="center">
-Put <i>Red Sun or Blue Moon (USA)</i> there too, and BN4's five areas join the runs in its own tiles, music and battle
+<i>Red Sun or Blue Moon (USA)</i> brings BN4's five areas in its own tiles, music and battle
 backgrounds, with its viruses, its chips and its Navis as guardians. Now and then a layer holds
 a tournament: three Navis in a row on BN4's own bracket, bigger each time you win one.
 Deep in the endless net, the two games' last bosses wait beyond the guardian, for those who choose them.
@@ -163,7 +163,7 @@ Online, the two fill your NetPass.
 | **New 3DS** | the `.cia`, or the `.3dsx` | all but NetBattles | [On a New 3DS](docs/GUIDE.md#on-a-new-3ds) |
 | **Switch** with custom firmware | the `.nro` | all of it | [On a Switch](docs/GUIDE.md#on-a-switch) |
 | **PS Vita** with custom firmware | the `.vpk` | all of it | [On a PS Vita](docs/GUIDE.md#on-a-ps-vita) |
-| **PSP** with custom firmware | the PSP zip | BN6's net, offline | [On a PSP](docs/GUIDE.md#on-a-psp) |
+| **PSP** with custom firmware | the PSP zip | Offline | [On a PSP](docs/GUIDE.md#on-a-psp) |
 | **PS4** with GoldHEN | the `.pkg` | all of it | [On a PS4](docs/GUIDE.md#on-a-ps4) |
 | **PS5**, jailbroken | the app folder's `.zip`, or Prospero Store | all of it | [On a PS5](docs/GUIDE.md#on-a-ps5) |
 
@@ -171,10 +171,11 @@ Every file is on the [releases page](https://github.com/saschb2b/Mega-Man-Battle
 the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/) leads with your system.
 
 > [!IMPORTANT]
-> **You need your own ROM:** *Mega Man Battle Network 6: Cybeast Gregar (USA)*, unmodified.
-> *Battle Network 5: Double Team DS (USA)* and *Battle Network 4: Red Sun or Blue Moon (USA)* beside it are optional: their
-> areas and viruses join the runs, BN4's tournament too, and online the two fill the NetPass (NetBattles, trades, the week's DeepNet). No download and no page contains Capcom data; without the ROM there is
-> no game. [What the game checks](docs/GUIDE.md#what-you-need).
+> **Bring three unmodified US ROMs** from your own cartridges.
+> You need *Battle Network 6: Cybeast Gregar* (.gba), *Battle Network 5: Double Team DS* (.nds)
+> and **one** edition of *Battle Network 4*, either *Red Sun* or *Blue Moon* (.gba).
+> No download or page includes game data.
+> [What the game checks](docs/GUIDE.md#what-you-need).
 
 <p align="center">
 <a href="docs/GUIDE.md"><b>The player's guide</b></a>: the install on each system, the controls, a run in full, saving, online play, the screen and the statistics<br>

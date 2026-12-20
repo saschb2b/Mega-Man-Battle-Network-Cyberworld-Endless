@@ -292,8 +292,6 @@ static void building_word(void) {
 void director_net_biome_arg(const char *v) {
 	if (v[0] == 'x') {
 		director_debug_area = run_debug_area = NET_AREAS + atoi(v + 1);
-		/* (a held area of a game read for research alone, BN4's: read and shown) */
-		xarea_review(director_debug_area);
 	} else director_debug_biome = atoi(v);
 }
 
@@ -348,7 +346,7 @@ static void layer_host(int tiles, int *group, int *number) {
 	layer_objs_bystander = a->xrom > 0 && a->xnavi ? xnavi_slot(a->xrom - 1, a->xnavi, LAYER_BYSTANDER) : LAYER_BYSTANDER;
 	layer_objs_bystander2 = a->xrom > 0 && a->xnavi2 ? xnavi_slot(a->xrom - 1, a->xnavi2, layer_objs_bystander) : layer_objs_bystander;
 	layer_objs_xlooks = a->xrom > 0 ? a->xlooks : 0;
-	encounter_backdrop = a->xrom > 0 && a->xbg ? xbackdrop_install(a->xrom - 1, a->xbg, -1) : -1;
+	encounter_backdrop = xbackdrop_install(tiles);
 	xbackdrop_map(tiles);
 	/* (and its battles: its game's records for the map fought in BN6's
 	 * engine where every one of them can be, the deep's both nets', the

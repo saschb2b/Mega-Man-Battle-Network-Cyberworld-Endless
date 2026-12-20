@@ -33,7 +33,6 @@ static const uint8_t *rom_data(int rom) {
 void mp2k_read(int rom) {
 	M.game = rom == MP2K_ROM_GAME && game_byte;
 	M.data = M.game ? NULL : rom_data(rom);
-	if (!M.game && !M.data) M.data = R.data;
 }
 
 uint8_t mp2k_u8(uint32_t addr) {

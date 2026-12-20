@@ -97,9 +97,8 @@ void title_describe(FILE *f);
  * screen, how the run ended and where, its rows, the battle data a loss
  * gave, what it opened */
 void title_summary_describe(FILE *f);
-/* The title's note of the other games' ROMs read ("BN5 found: its Net joins ours"), in the state's words: `found` and
- * `foundnote`, and `unloaded`, up or none, the note of a checkpoint that did not load (scene_title.c) */
-void title_found_describe(FILE *f);
+/* Whether the title is showing a failed CONTINUE. */
+void title_unloaded_describe(FILE *f);
 extern char title_cause[48];       /* ... where MegaMan was deleted ("by DiveMan in Sky HP") */
 extern char title_cause_short[40]; /* ... the same with the area's short name, "" for none */
 extern char title_learned[24];     /* ... the guardian whose battle data that first fight gave, "" for none */
@@ -137,6 +136,9 @@ extern TitleEnd title_end;
 
 
 void error_show(const char *msg);
+void error_roms(const char *folder);
+/* The read-only cartridge check on a system without a picker. */
+void launcher_draw_check(int tick, char note_lines[][96], int count);
 
 /* Seeded PRNG (xorshift). The run seed makes a run reproducible. */
 uint32_t rng_next(void);

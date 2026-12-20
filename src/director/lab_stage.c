@@ -22,7 +22,7 @@ int lab_stage_backdrop(int area) {
 	if (a < NET_AREAS) return biome_backdrop(a, area & LAB_AREA_SECOND ? 1 : 0);
 	/* (another game's: its own background, copied into BN6; one kept out of runs is not offered) */
 	const NetAreaDef *x = net_area_def(a);
-	return x && x->xrom > 0 && x->xbg && !x->held && !(area & LAB_AREA_SECOND) ? xbackdrop_install(x->xrom - 1, x->xbg, -1) : -1;
+	return x && !x->held && !(area & LAB_AREA_SECOND) ? xbackdrop_install(a) : -1;
 }
 
 int lab_stage_biome(int area) {

@@ -20,7 +20,7 @@ the 3DS's malloc does. Each case is a 3DS:
   bn4    the same with BN4 Red Sun's beside BN6's, read whole, its six
          families installed (the visitors, docs/multirom/bn4.md)
   all    the same with both, BN5's and BN4's, beside BN6's
-  psp    BN6's ROM alone with the PSP's rules (the host built with
+  psp    All three ROMs with the PSP's rules (the host built with
          CW_HEAP_PSP: one area's maps kept, no town kept between visits,
          no installs' log); give its heap with --cap
          (docs/engine/emulation/psp-and-ds.md)
@@ -56,7 +56,7 @@ AS_3DS = 'build/heap3ds/cyberworld'   # the host build with CW_HEAP_3DS: the 3DS
 AS_PSP = 'build/heap3ds-psp/cyberworld'   # ... and with CW_HEAP_PSP, the PSP's (no town kept between visits)
 # each case: the extra ROMs beside BN6's, mGBA's buffer held, the binary
 CASES = {'today': ((), BUFFER, HOST), 'bn6': ((), 0, AS_3DS), 'bn5': (('bn5',), 0, AS_3DS), 'bn4': (('bn4',), 0, AS_3DS),
-         'all': (('bn5', 'bn4'), 0, AS_3DS), 'psp': ((), 0, AS_PSP)}
+         'all': (('bn5', 'bn4'), 0, AS_3DS), 'psp': (('bn5', 'bn4'), 0, AS_PSP)}
 
 
 def build_py():
@@ -118,7 +118,7 @@ def one(bp, rom, case, seed, frames, cap, refuse='', shots=0, more_dev=''):
     mounts = [(os.path.join(rom, 'bn6.gba'), '/rom/bn6.gba:ro')]
     mounts += [(os.path.join(rom, k), f'/rom/{k}:ro') for k in SHA1 if k[:-4] in extras]
     dev = 'god,onehit' + (',' + more_dev if more_dev else '')
-    env = [('LD_PRELOAD', '/src/.build/heap3ds/heap3ds.so'), ('HEAP3DS_CAP', cap), ('HEAP3DS_FIXED', fixed),
+    env = [('CYBERWORLD_TEST_ROMS', 'partial'), ('LD_PRELOAD', '/src/.build/heap3ds/heap3ds.so'), ('HEAP3DS_CAP', cap), ('HEAP3DS_FIXED', fixed),
            ('HEAP3DS_KEEP', CORE_COPY), ('CYBERWORLD_AUTOPILOT', '1')] + ([('HEAP3DS_REFUSE', refuse)] if refuse else [])
     rel = os.path.relpath(data, ROOT).replace(os.sep, '/')   # (the container's path: / on Windows too)
     pictures = ['--shot', ','.join(f'{f}:/src/{rel}/f{f:06d}.bmp' for f in range(shots, frames + 1, shots)[:64])] if shots else []

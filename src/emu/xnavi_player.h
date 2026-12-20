@@ -96,9 +96,8 @@ typedef struct {
 
 extern const XnPlayer xnavi_darkmega;
 
-/* DarkMegaMan into the core's ROM copy where BN5's ROM is read and `which`
- * (xnavi_install.h's XNAVI_*) puts BN5's Navis in: true once he is there */
-bool xnavi_player_install(int which);
+/* Install DarkMegaMan alongside the other BN5 Navis. */
+bool xnavi_player_install(void);
 /* His HP at `version` (0 V1 .. 3 SP) as his set-up gives it, BN5's own numbers (bn5_darkmega.h); -1 where BN5's ROM is not read */
 int xnavi_player_hp(int version);
 

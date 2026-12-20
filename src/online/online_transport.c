@@ -115,9 +115,6 @@ static uint32_t retry_wait(unsigned tries) {
 
 /* HELLO as a resume: the channel MegaMan stood in, the resume bit set, so
  * the server gives back the place it held (protocol v10) */
-/* (HELLO's channel word's own bits: v18, a system that reads fewer extra
- * ROMs than there are, rom.h's xroms_short, the New 3DS: the server's
- * rule for its pass, protocol.py's pass_full) */
 /* (no_arena: a dive's party fights on one field, the party's core, where
  * the system runs one beside its own (party_core.h); the New 3DS, whose
  * Arena's cores do not fit a frame, and the PSP, whose core is gpSP's,
@@ -127,10 +124,9 @@ static uint32_t retry_wait(unsigned tries) {
 #else
 #define HELLO_ARENA 0
 #endif
-static uint16_t hello_says(void) { return (uint16_t)((xroms_short() ? ONLINE_HELLO_ONE_EXTRA : 0) | HELLO_ARENA); }
 
 static void hello_resume(uint16_t channel) {
-	online_put16(transport.hello + HELLO_CHANNEL, (uint16_t)(channel | ONLINE_HELLO_RESUME | hello_says()));
+	online_put16(transport.hello + HELLO_CHANNEL, (uint16_t)(channel | ONLINE_HELLO_RESUME | HELLO_ARENA));
 }
 
 /* the link ended without a word from the server (no ERROR, nothing
@@ -190,7 +186,7 @@ static bool build_hello(const char *name, const uint8_t identity[ONLINE_IDENTITY
 	}
 	size_t length = strlen(name);
 	memcpy(out + HELLO_KEY, identity, ONLINE_IDENTITY_BYTES);
-	online_put16(out + HELLO_CHANNEL, hello_says());
+	online_put16(out + HELLO_CHANNEL, HELLO_ARENA);
 	out[HELLO_CHANNEL + 2] = (uint8_t)length;
 	memcpy(out + ONLINE_HELLO_BYTES, name, length);
 	transport.hello_size = ONLINE_HELLO_BYTES + length;

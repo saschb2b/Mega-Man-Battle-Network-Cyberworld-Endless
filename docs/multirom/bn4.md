@@ -351,7 +351,7 @@ their battles, guardians and bystanders stay BN6's (no records of BN4's
 in a run yet), a guardian's prelude BN6's (so on that day: nine of BN4's
 Navis guard these areas since 12 November 2026,
 [BN4's Navis as guardians](../game/bosses/bn4-navis.md)). `--net-biome x15`-`x19`, the
-atlas's `x1` and `--dev showbn4` work as before. Its six families
+atlas's `x1` worked as before. The `--dev showbn4` switch has since been retired. Its six families
 install wherever its ROM is read, after BN5's where BN5's is read and
 alone where it is not (`src/emu/xvirus.c`'s `xvirus_install`; before,
 only beside BN5's and with `--dev bn4families`), and the visitors'

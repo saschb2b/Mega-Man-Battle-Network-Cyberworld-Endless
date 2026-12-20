@@ -13,7 +13,7 @@ hatnote: For the ROM files themselves, see [[ROMs]]. For building the game from 
 ## What every install needs
 
 - **The system's file.** Every release carries all of them on its [releases page](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases). The site's [download page](site:download/) leads with the system it is visited from and lists every other. All of them are free.
-- **The ROM.** BN6 Cybeast Gregar (USA) as an unmodified `.gba` file from the player's own cartridge. No download holds Capcom's data, and without the ROM there is no game. [[Battle_Network_5|BN5 Double Team DS]] and [[Battle_Network_4|BN4 Red Sun or Blue Moon]] (USA) are optional beside it on every system but the [[PSP]]. Any file name works: the game checks the contents.
+- **The ROMs.** Bring unmodified US copies of BN6 Cybeast Gregar, [[Battle_Network_5|BN5 Double Team DS]] and [[Battle_Network_4|BN4 Red Sun or Blue Moon]]. File names do not matter. The game checks the contents.
 - **Custom firmware on the consoles.** A game that runs and patches another game's ROM cannot be a signed title, so on Nintendo's and Sony's systems homebrew is the only way.
 
 A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its first start, where the files are chosen. A handheld or a console has a folder the ROM is copied into, and also looks where its players keep GBA games.
@@ -35,7 +35,7 @@ A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its 
 | [[New_3DS]], New 3DS XL, New 2DS XL (Luma3DS) | `cyberworld-endless.cia`, a HOME Menu title FBI installs from a QR code, or `cyberworld-endless.3dsx` for the Homebrew Launcher | `sdmc:/3ds/cyberworld-endless/rom/` | The bottom screen is the PET; 3D depth; no [[NetBattles]] |
 | [[Nintendo_Switch]] (Atmosphère) | `cyberworld-endless.nro` | `sdmc:/switch/cyberworld-endless/rom/` | Started from the Homebrew Menu, opened over a game |
 | [[PS_Vita]], PS TV (HENkaku or h-encore) | `cyberworld-endless.vpk` | `ux0:data/cyberworld-endless/rom/` | Closing it ends it at once |
-| [[PSP]]-2000 or later (6.61 PRO or ARK-4) | `cyberworld-endless-psp.zip` | `PSP/GAME/cyberworld-endless/rom/` | BN6's net alone, offline; another GBA core |
+| [[PSP]]-2000 or later (6.61 PRO or ARK-4) | `cyberworld-endless-psp.zip` | `PSP/GAME/cyberworld-endless/rom/` | Offline; another GBA core |
 
 ## Consoles
 

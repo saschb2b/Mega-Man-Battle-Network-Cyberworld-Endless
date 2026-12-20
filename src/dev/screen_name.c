@@ -17,7 +17,11 @@
 #include "saves_cloud.h"
 #include "second.h"
 
-void online_screen_describe(FILE *f) { online_describe(f); }
+void online_screen_describe(FILE *f) {
+#ifndef __PSP__
+	online_describe(f);
+#endif
+}
 
 const char *screen_name(void) {
 	if (devtools_open()) return "devmenu";

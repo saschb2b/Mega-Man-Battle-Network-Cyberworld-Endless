@@ -4,23 +4,22 @@ summary: 北米版エグゼ5『Double Team DS』のROMをエグゼ6のROMの横�
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
-hatnote: このページは、あれば使えるROMと、それで加わるものについてです。なくては始まらないROMは[[ROMs]]へ。
+hatnote: 機種ごとに必要なファイルは[[ROMs]]へ。
 image: shots/bn5-oran.png
 caption: ランに現れたオラン島エリア。タイルはエグゼ5のもの
 infobox:
   ゲーム: 北米版『Mega Man Battle Network 5: Double Team DS』
   ゲームコード: A5TE
   SHA-1: [[ROMs|対応ROM]]
-  必要か: いいえ。エグゼ6のROMだけで遊べます
+  必要か: 必要
   エリア: 6
   ウイルス: 25種類
   ガーディアン: 14人
   ソウル: 12種類
   ジュークボックスの曲: 35曲
-  読めない機種: [[PSP]]
   追加: {{v|0.6.0}}
 ---
-**ロックマンエグゼ5**は、北米版『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。なくても困りません。ROMがなければ、ランはエグゼ6だけのものになります。
+**ロックマンエグゼ5**は、北米版『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。
 
 日本版の『チーム オブ カーネル』『チーム オブ ブルース』には対応していません。ゲーム内の文章は北米版の英語のままなので、このページのウイルスやチップの名前も、ゲームに出るとおりの英語で書きます。
 
@@ -30,12 +29,11 @@ infobox:
 
 | 機種 | ROMの置き場所 |
 | --- | --- |
-| [[PortMaster]]対応の携帯ゲーム機、[[New_3DS]]、[[Nintendo_Switch]]、[[PS_Vita]]、[[PS4]]、[[PS5]] | BN6のROMと同じフォルダ |
+| [[PortMaster]]対応の携帯ゲーム機、[[New_3DS]]、[[Nintendo_Switch]]、[[PS_Vita]]、[[PSP]]、[[PS4]]、[[PS5]] | BN6のROMと同じフォルダ |
 | [[Windows]]、[[macOS]]、[[Linux]]、[[Steam_Deck]] | BN6のROMの横。または、タイトルでRを押して開く[[ROMs_screen|ROMの画面]]のBN5のスロット |
 | [[Android]]、[[iPhone_and_iPad]] | ROM用に選んだフォルダ。またはROMの画面のスロット |
 | [[Browser]] | プレイのページのBN5のスロット |
 
-あとから置いても、次の起動で見つかります。起動時に、タイトル画面の右上に**BN5 found: its Net joins ours**と出ます。[[PSP]]が読むのはBN6のROMだけです。もう1本を置く余裕がありません。
 
 ランの準備のEXTRASにある**Older nets**で、ほかのゲームのエリア、ナビ、ウイルスをまとめて切ったり入れたりできます。この行は、ほかのゲームのROMを読んだときに出ます。
 
@@ -107,7 +105,7 @@ infobox:
 
 ## オンライン
 
-オンラインでは、エグゼ5のROMは[[NetPass]]のフルセットの1本です。Arena、Trade、DeepNetのスタンプには、BN6、BN5、[[Battle_Network_4|BN4]]の3本が必要です。[[NetBattles|ネットバトル]]では、フォルダのエグゼ5のチップとソウルで戦えます。[[Net_Square|ネットスクエア]]そのものは、BN6だけで入れます。
+オンラインでは、エグゼ5のROMは[[NetPass]]のフルセットの1本です。Arena、Trade、DeepNetのスタンプには、BN6、BN5、[[Battle_Network_4|BN4]]の3本が必要です。[[NetBattles|ネットバトル]]では、フォルダのエグゼ5のチップとソウルで戦えます。
 
 ## まだ移していないもの
 

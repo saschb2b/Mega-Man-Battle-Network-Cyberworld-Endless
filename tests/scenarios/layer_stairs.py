@@ -2,7 +2,7 @@
 Walk up and back down to ground level inside the original map's bridge
 rectangle. Priority 3 there hid him under the last step on both trips."""
 
-START = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 8 --net-biome 14 --run-depth 8 --dev quiet,xroms=0'
+START = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 8 --net-biome 14 --run-depth 8 --dev quiet'
 STEPS = [
     ('do', 'wait 150; mash A 300; wait 400'),
     ('expect', 'held=none'),

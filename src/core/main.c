@@ -56,8 +56,10 @@ static const Scene *scene_by_name(const char *n) {
 static bool scene_given;
 
 static const Scene *first_scene(const Scene *s, bool headless) {
+#ifndef __PSP__   /* the offline PSP has no Arena or party core */
 	if (dev.rollbench) return &scene_rollbench;   /* (--dev rollbench: src/dev/rollbench.c; with arena, the Arena's after it) */
 	if (dev.arena) return &scene_arena;   /* (--dev arena: src/online/arena_scene.c) */
+#endif
 	if (!s) s = &scene_title;
 	return s == &scene_title && !scene_given && !headless ? &scene_intro : s;
 }
@@ -319,13 +321,7 @@ static int run_option(const char *a, const char *v, Options *o) {
 	/* --marks HEX: the title's marks as if earned, for a capture */
 	else if (!strcmp(a, "--marks")) o->marks_spec = (int)strtol(v, NULL, 16);
 	else if (!strcmp(a, "--talk")) director_dev_talks = v;
-	else if (!strcmp(a, "--dev")) {
-		/* (bn4families and showbn4 ask nothing of the ROMs now: BN4 Red Sun
-		 * is offered, its families installed wherever it is read, xvirus_bn4.h;
-		 * the differential still names the families' battles by the one) */
-		devtools_parse(v);
-		xroms_dev(v);
-	}
+	else if (!strcmp(a, "--dev")) devtools_parse(v);
 	else if (!strcmp(a, "--tour")) { tour_parse(v); o->start_scene = "emu"; }
 	else if (!strcmp(a, "--launcher")) o->launcher = !strcmp(v, "open") ? LAUNCHER_OPEN : !strcmp(v, "off") ? LAUNCHER_OFF : LAUNCHER_AUTO;
 	else return 0;
@@ -496,6 +492,22 @@ static void start_scene(const Options *o) {
 /* The game from the ROM read: its font, the saves, the dev tools' veteran
  * and marks; false where it cannot be decoded (the error says so) */
 static bool game_ready(const Options *o) {
+	/* Headless regression fixtures isolate individual games. Every player
+	 * entry, including --rom and --launcher off, needs the verified set. */
+	unsigned missing = roms_missing();
+	const char *fixture = o->headless && devtools_built() ? getenv("CYBERWORLD_TEST_ROMS") : NULL;
+	if (missing && !(fixture && !strcmp(fixture, "partial") && R.data)) {
+		char why[256];
+		snprintf(why, sizeof why, "Add the missing USA ROMs to your ROM folder and restart.\n%s%s%s",
+			missing & ROM_BN6_BIT ? "BN6 Cybeast Gregar (.gba)\n" : "",
+			missing & ROM_X_BIT(XROM_BN5_DS_US) ? "BN5 Double Team DS (.nds)\n" : "",
+			missing & ROM_X_BIT(XROM_BN4_RED_SUN_US) ? "BN4 Red Sun or Blue Moon (.gba)" : "");
+		fprintf(stderr, "%s\n", why);
+		const char *problem = rom_problem();
+		if (problem) error_show(problem);
+		else error_roms(o->rom_dir ? o->rom_dir : o->rom_file ? NULL : "rom/");
+		return false;
+	}
 	if (!gfx_init()) {
 		error_show("The ROM could not be decoded.");
 		return false;
@@ -522,8 +534,9 @@ static int game_start(const Options *o, bool rom_ok, const char *msg) {
 	if (launcher_start(o->launcher, o->rom_dir, defaults, game_begin)) return -1;
 	if (!rom_ok && !R.data) {
 		fprintf(stderr, "%s\n", msg);
-		error_show(msg);
-		return -1;
+		/* Preserve a specific read or edition error. An empty folder
+		 * gets the same cartridge check as any other partial set. */
+		if (o->rom_file || (rom_find_close && !rom_problem())) { error_show(msg); return -1; }
 	}
 	if (!game_ready(o)) return -1;
 	int r = tools_run();

@@ -962,20 +962,17 @@ bool xvirus_code_stage(const XVirusFamily *f, const XvRegion *r, uint32_t veneer
 
 uint32_t xvirus_code_at(const XVirusFamily *f, uint32_t a) { return moved_to(f, a); }
 
+int xvirus_count(void) { return ninstalled; }
+
 const XVirusFamily *xvirus_installed(int game, int src_ai) {
 	for (int i = 0; i < ninstalled; ++i)
 		if (installed[i]->game == game && installed[i]->src_ai == src_ai) return installed[i];
 	return NULL;
 }
 
-void xvirus_install(int which) {
+void xvirus_install(int which, bool bn5, bool bn4) {
 	static bool done;
-	if (done || !emu_ready()) return;
-	/* (BN5's families and battlefields where its ROM is read, BN4's where
-	 * its is: none latched before one is, so a ROM put in on the ROMs
-	 * screen within a session comes in as the next run's core starts) */
-	bool bn5 = XR[XROM_BN5_DS_US].data, bn4 = XR[XROM_BN4_RED_SUN_US].data;
-	if (which == XVIRUS_FAMILIES && !bn5 && !bn4) return;
+	if (done) return;
 	done = true;
 	/* (the families' room and the families claim what they write; the
 	 * battlefields theirs, within: claims.h) */
@@ -987,7 +984,7 @@ void xvirus_install(int which) {
 		bool placed = bn5 && xg_grow() && xattack_grow() && xattack_set(XV_SUPPORT_FAMILY, XV_SUPPORT | 1u);
 		if (bn5 && !placed) fprintf(stderr, "xvirus: BN5's support family's timing not placed: no family installed\n");
 		for (int i = 0; placed && i < xvirus_bn5_count; ++i) xvirus_install_family(xvirus_bn5[i]);
-		xfields_install(XROM_BN5_DS_US);
+		if (bn5) xfields_install(XROM_BN5_DS_US);
 		/* (BN4 Red Sun's, where its ROM is read, after BN5's: the visitors, docs/multirom/bn4.md) */
 		if (bn4 && xvirus_bn4_copy_install())
 			for (int i = 0; i < xvirus_bn4_count; ++i) xvirus_install_family(xvirus_bn4[i]);

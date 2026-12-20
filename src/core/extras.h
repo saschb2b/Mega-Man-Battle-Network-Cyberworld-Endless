@@ -7,9 +7,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* Whether the setup shows extra `e`: every one, but the older nets only
- * where another game's ROM is read, as nothing of theirs comes without */
-bool extra_shown(int e);
 /* The names of the extras switched off in `off` (1 << EXTRA_* each), apart
  * by `sep`, into buf; how many */
 int extras_off_names(char *buf, size_t n, unsigned off, const char *sep);

@@ -336,8 +336,11 @@ static void test_import_undo(const char *base) {
 	snprintf(old, sizeof old, "%s/savedata.old/profile.sav", g_data_dir);
 	size_t on = 0;
 	uint8_t *before = backup_read_file(old, &on);
+	XR[XROM_BN4_RED_SUN_US].data = NULL;
 	CHECK(choose(SAVES_UNDO) && SV.view == SAVES_RESULT && SV.undone && local_runs() == 3 && !strcmp(saves_label(SAVES_UNDO), "UNDO"),
 		"saves: UNDO IMPORT at once, no preview; the result offers UNDO");
+	CHECK(shows(SAVES_DONE) && !shows(SAVES_CONTINUE), "saves: no CONTINUE from the launcher with a missing cartridge");
+	XR[XROM_BN4_RED_SUN_US].data = R.data;
 	size_t nn = 0;
 	uint8_t *after = backup_read_file(now, &nn);
 	CHECK(before && after && on == nn && !memcmp(before, after, on), "saves: Undo brings the saves back byte for byte");
@@ -590,7 +593,8 @@ int main(void) {
 	cw_mkdir(place);
 	P.w = 240;
 	P.h = 160;
-	R.data = (uint8_t *)base;   /* (a ROM read: CONTINUE offered, no byte of it used) */
+	R.data = (uint8_t *)base;   /* Verified slots, no ROM bytes used. */
+	for (int x = 0; x < XROM_COUNT; ++x) XR[x].data = R.data;
 	bool made = progress(g_data_dir, 3, 9, 4);
 	CHECK(made, "saves: invented local saves");
 	if (made) {

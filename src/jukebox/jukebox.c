@@ -39,25 +39,18 @@ static struct {
 	JukeView v;
 } J = { .playing = -1 };
 
-static bool game_there(int game) {
-	if (game == 0) return R.data != NULL;
-	return game - 1 < XROM_COUNT && XR[game - 1].data && XR[game - 1].layout;
-}
+_Static_assert(JUKE_GAMES == 1 + XROM_COUNT && JUKE_BN5 == 1 + XROM_BN5_DS_US && JUKE_BN4 == 1 + XROM_BN4_RED_SUN_US,
+	"Albums use the cartridge mask in rom.h");
 
-unsigned jukebox_games(void) {
-	unsigned games = 0;
-	for (int g = 0; g < JUKE_GAMES; ++g)
-		if (game_there(g)) games |= 1u << g;
-	return games;
-}
+unsigned jukebox_games(void) { return roms_loaded(); }
 
 static bool found(int i) { return !J.songs || J.songs[album_slot(&jukebox_songs[i])] != 0; }
 
 /* the sections of the games there, each with a song, by game then kind */
-static void sections_find(void) {
+static void sections_find(unsigned games) {
 	J.nsec = 0;
 	for (int g = 0; g < JUKE_GAMES; ++g) {
-		if (!game_there(g)) continue;
+		if (!(games & (1u << g))) continue;
 		for (int k = 0; k < JUKE_KINDS && J.nsec < SECTIONS_MOST; ++k)
 			for (int i = 0; i < jukebox_song_count; ++i)
 				if (found(i) && jukebox_songs[i].game == g && jukebox_songs[i].kind == k) {
@@ -276,7 +269,8 @@ static void view(const int *rows, int n) {
 
 void jukebox_open(const uint32_t *songs, bool garden) {
 	J.songs = songs;
-	sections_find();
+	unsigned games = jukebox_games();
+	sections_find(games);
 	J.shown = true;
 	J.section = J.at = J.top = 0;
 	J.playing = -1;
@@ -284,7 +278,6 @@ void jukebox_open(const uint32_t *songs, bool garden) {
 	J.v.playing = -1;
 	J.chosen = NULL;
 	J.v.garden = garden;
-	unsigned games = jukebox_games();
 	J.v.found = album_count(songs, games);
 	J.v.total = album_count(NULL, games);
 	for (int g = 0; g < JUKE_GAMES; ++g) {

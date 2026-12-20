@@ -10,18 +10,14 @@
  * (chips_sits_out).
  *
  * All or nothing: every word and halfword changed is read first and must
- * be BN6's own (or already the install's), the place the image goes must
- * be free (0xFF, as emu.c pads it) or the install's; then it is written.
+ * be BN6's own and the destination must be free (0xFF).
  * Not in a state: every boot with the same ROMs writes the same. */
 #ifndef CW_XCHIPS_INSTALL_H
 #define CW_XCHIPS_INSTALL_H
 
 #include <stdbool.h>
 
-/* Once a core as it starts, and again where the ROMs read changed since
- * (BN5's put in on the ROMs screen: its chips for their placeholders), BN5's
- * chips' moved code installed first where its ROM is read (xchips_code.h);
- * true where the core's copy holds the chips' tables. */
+/* Once per core, after the launcher has verified all three games. */
 bool xchips_install(void);
 /* BN5's DarkChips of their own (the registry's XREG_DARK) dealt into the
  * battle's deck (on) where BN5's mood and its DarkChip rule shelve them

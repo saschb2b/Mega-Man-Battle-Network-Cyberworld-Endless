@@ -13,8 +13,11 @@
 static const char *const words[] = {
 	"ROMS",   /* W_TITLE */
 	"NEEDED",   /* W_NEEDED */
-	"OPTIONAL",   /* W_OPTIONAL */
 	"READY",   /* W_READY */
+	"ROM CHECK",   /* W_CHECK */
+	"QUIT",   /* W_QUIT */
+	"Add the missing US ROMs, then restart.",   /* W_RESTART */
+	"Use US ROMs and restart.",   /* W_REPLACE */
 	"CHOOSE FILES",   /* W_CHOOSE_FILES */
 	"ADD FOLDER",   /* W_FOLDER */
 	"ADD FILES",   /* W_FILES */
@@ -43,7 +46,7 @@ const char *launcher_word(LauncherWord w) { return (unsigned)w < W_COUNT ? words
 /* The edition on each cartridge and what it adds to a run. */
 static const struct { const char *shortname, *caption, *brief, *label[3], *tag, *named, *adds; } slots[SLOTS] = {
 	[SLOT_BN6] = { "BN6", "Cybeast Gregar (USA)", "Gregar (USA)", { "GREGAR", "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)",
-		"BN6 Gregar", "" },
+		"BN6 Gregar", "Runs the game." },
 	[SLOT_BN5] = { "BN5", "Double Team DS (USA)", "Double Team DS", { "DS", "DOUBLE", "TEAM DS" }, "BN5 Double Team DS (USA)",
 		"BN5 Double Team DS", "Adds both teams, areas, viruses and chips." },
 	[SLOT_BN4] = { "BN4", "Red Sun (USA)", "Red Sun (USA)", { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)",
@@ -65,6 +68,13 @@ const char *slot_label(int slot, int line, bool large) {
 	return slots[clamp_slot(slot)].label[large ? 1 + (line ? 1 : 0) : 0];
 }
 
+/* The read-only check has room to spell out both BN4 editions. */
+const char *slot_check_line(int slot, int line) {
+	if (line == 2) return slot == SLOT_BN5 ? ".nds" : ".gba";
+	if (slot == SLOT_BN4 && !xrom_loaded(XROM_BN4_RED_SUN_US)) return line ? "BLUE MOON" : "RED SUN OR";
+	return slot_label(slot, line, true);
+}
+
 /* The cartridges in a set, in screen order. */
 static void list_of(unsigned bits, char *out, size_t n) {
 	int count = 0, done = 0;
@@ -79,11 +89,13 @@ static void list_of(unsigned bits, char *out, size_t n) {
 	}
 }
 
+static const char *needed(int slot) {
+	return slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
+}
+
 void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
-	const char *tag = slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
-	if (!(ROMS_REQUIRED & (1u << slot)))
-		snprintf(out, n, "%s. %s", tag, slots[clamp_slot(slot)].adds);
-	else if (kind & PICK_FILES)
+	const char *tag = needed(slot);
+	if (kind & PICK_FILES)
 		snprintf(out, n, "Add %s to play. Choose a folder or select ROMs.", tag);
 	else if (kind & PICK_FILE)
 		snprintf(out, n, "Add %s to play. Drop files or a folder here (.gba, .nds or .zip).", tag);
@@ -93,16 +105,11 @@ void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
 
 void note_slot_ready(int slot, char *out, size_t n) {
 	int s = clamp_slot(slot);
-	snprintf(out, n, "%s verified. %s", s == SLOT_BN4 && xrom_blue_moon() ? "BN4 Blue Moon (USA)" : slots[s].tag, s == SLOT_BN6 ? "Ready to play." : slots[s].adds);
+	snprintf(out, n, "%s verified. %s", s == SLOT_BN4 && xrom_blue_moon() ? "BN4 Blue Moon (USA)" : slots[s].tag, slots[s].adds);
 }
 
-void note_play(unsigned in, unsigned missing, bool from_title, char *out, size_t n) {
-	char with[64], later[64];
-	list_of(in, with, sizeof with);
-	list_of(missing, later, sizeof later);
-	if (from_title) snprintf(out, n, "Return to the title with %s.", with);
-	else if (!missing) snprintf(out, n, "All ROMs ready. Play with %s.", with);
-	else snprintf(out, n, "Play with %s. Add %s later from the title under Options > Game > ROMs.", with, later);
+void note_play(bool from_title, char *out, size_t n) {
+	snprintf(out, n, "%s", from_title ? "Return to the title." : "All ROMs ready. Play with BN6, BN5 and BN4.");
 }
 
 void note_alt(unsigned kind, char *out, size_t n) {
@@ -117,7 +124,7 @@ void note_added(unsigned added, unsigned already, unsigned in, char *out, size_t
 	unsigned need = ROMS_REQUIRED & ~in;
 	for (int s = 0; s < SLOTS; ++s) {
 		if (!(need & (1u << s))) continue;
-		snprintf(out, n, "%s ready. Add %s to play.", games, slots[s].tag);
+		snprintf(out, n, "%s %s. Add %s to play.", games, added ? "ready" : "already here", needed(s));
 		return;
 	}
 	snprintf(out, n, "%s %s. Ready to play.", games, added ? "added" : "already here");
@@ -143,57 +150,21 @@ void note_problem(const char *why, int rejected, unsigned added, char *out, size
 	else snprintf(out, n, "%s", why);
 }
 
-void note_gone(unsigned gone, char *out, size_t n) {
-	char games[64];
-	list_of(gone, games, sizeof games);
-	snprintf(out, n, "Missing %s. Add %s again or play without %s.", games, gone & (gone - 1) ? "them" : "it", gone & (gone - 1) ? "them" : "it");
+int refuse_slot(const char code[4]) {
+	const RomRefusal *r = rom_other(code);
+	return r ? r->slot : -1;
 }
 
-/* The other versions of the games on the cartridges, by their header's
- * game code (android/.../RomLook.java's and src/core/ios.m's), each named
- * where its cartridge is shown */
-static const struct { int slot; const char *code, *why; } others[] = {
-	{ SLOT_BN6, "BR6E", "BN6 Cybeast Falzar, not Gregar" },
-	{ SLOT_BN6, "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)" },
-	{ SLOT_BN6, "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
-	{ SLOT_BN6, "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
-	{ SLOT_BN6, "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
-	{ SLOT_BN5, "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN4, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
-	{ SLOT_BN4, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
-};
-
-int refuse_slot(const char code[4], unsigned shown) {
-	for (size_t i = 0; i < sizeof others / sizeof *others; ++i)
-		if ((shown >> others[i].slot & 1) && !memcmp(code, others[i].code, 4)) return others[i].slot;
-	return -1;
-}
-
-const char *refuse_why(const char code[4], int slot_of_code, bool changed, unsigned shown) {
+const char *refuse_why(const char code[4], int slot_of_code) {
 	static char s[128];
-	if (changed && slot_of_code >= 0) {
+	if (slot_of_code >= 0) {
 		snprintf(s, sizeof s, "Use an unmodified copy of %s",
 			slot_of_code == SLOT_BN4 && !memcmp(code, "B4BE", 4) ? "BN4 Blue Moon (USA)" : slots[clamp_slot(slot_of_code)].tag);
 		return s;
 	}
-	for (size_t i = 0; i < sizeof others / sizeof *others; ++i)
-		if ((shown >> others[i].slot & 1) && !memcmp(code, others[i].code, 4)) return others[i].why;
-	/* ("not BN6 Gregar or BN5 Double Team DS") */
-	int count = 0, done = 0;
-	for (int k = 0; k < SLOTS; ++k) count += (shown >> k) & 1;
-	snprintf(s, sizeof s, "not ");
-	for (int k = 0; k < SLOTS; ++k) {
-		if (!((shown >> k) & 1)) continue;
-		size_t m = strlen(s);
-		const char *sep = !done ? "" : done == count - 1 ? " or " : ", ";
-		snprintf(s + m, sizeof s - m, "%s%s", sep, slots[k].named);
-		++done;
-	}
+	const RomRefusal *other = rom_other(code);
+	if (other) return other->why;
+	snprintf(s, sizeof s, "not %s, %s or %s", slots[SLOT_BN6].named, slots[SLOT_BN5].named, slots[SLOT_BN4].named);
 	return s;
 }
 

@@ -180,7 +180,7 @@ static int lock_words(char *buf, int k, int size, int lock) {
  * of them, two at most), and the locks it is behind, appended to `buf` at
  * `k`; the new length. */
 static int prize_note(char *buf, int k, int size, int most) {
-	const char *where[2];
+	const char *where[2] = { NULL, NULL };
 	int n = 0, lock[2] = { -1, -1 };
 	for (int i = 0; i < D.objs.nmd && n < most && n < 2; ++i) {
 		int at = -1;

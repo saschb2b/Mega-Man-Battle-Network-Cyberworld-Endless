@@ -1,35 +1,35 @@
 ---
 title: ROMs
-summary: The ROM files Cyberworld Endless takes (Battle Network 6 Cybeast Gregar, and optionally Battle Network 5 Double Team DS and Battle Network 4 Red Sun or Blue Moon, all USA), their SHA-1s, what the game refuses and why, and why no game is included.
+summary: The ROM files Cyberworld Endless takes (Battle Network 6 Cybeast Gregar, Battle Network 5 Double Team DS and Battle Network 4 Red Sun or Blue Moon, all USA), their SHA-1s, what the game refuses and why, and why no game is included.
 categories: Setup
 sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
 redirects: ROM
-hatnote: For the screen that takes the files, see [[ROMs_screen]]. For what the two optional games add to a run, see [[Battle_Network_5]] and [[Battle_Network_4]].
+hatnote: For the screen that takes the files, see [[ROMs_screen]]. For what BN5 and BN4 add to a run, see [[Battle_Network_5]] and [[Battle_Network_4]].
 image: shots/launcher-bn4-line.png
 caption: BN6 and BN5 in their slots, BN4's still open
 infobox:
   Needed: *Mega Man Battle Network 6: Cybeast Gregar* (USA)
-  Optional: *Battle Network 5: Double Team DS* (USA), *Battle Network 4: Red Sun or Blue Moon* (USA)
+  Also required: *Battle Network 5: Double Team DS* (USA), *Battle Network 4: Red Sun or Blue Moon* (USA)
   Format: Unmodified `.gba` (8 MiB) or `.nds` (32 MiB)
   Checked by: SHA-1
   Included: None: the player's own
 ---
-**ROMs** are the game files Cyberworld Endless runs from. It needs one, *Mega Man Battle Network 6: Cybeast Gregar* (USA), as an unmodified `.gba` file dumped from the player's own cartridge, and takes two more if they are there: *Battle Network 5: Double Team DS* (USA) and *Battle Network 4: Red Sun or Blue Moon* (USA). No download and no page of the project contains one.
+**ROMs** are the game files Cyberworld Endless runs from. Bring unmodified US dumps of BN6 Cybeast Gregar, BN5 Double Team DS and either BN4 Red Sun or Blue Moon. No download or page includes ROMs.
 
 ## The files
 
 | Game | Needed | Game code | SHA-1 |
 | --- | --- | --- | --- |
 | *Mega Man Battle Network 6: Cybeast Gregar* (USA) | Yes | `BR5E` | `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` |
-| *Mega Man Battle Network 5: Double Team DS* (USA) | No | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
-| *Mega Man Battle Network 4: Red Sun* (USA) | No | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
-| *Mega Man Battle Network 4: Blue Moon* (USA) | No | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
+| *Mega Man Battle Network 5: Double Team DS* (USA) | Required | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
+| *Mega Man Battle Network 4: Red Sun* (USA) | Either edition | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
+| *Mega Man Battle Network 4: Blue Moon* (USA) | Either edition | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
 
 The file's name does not matter: the game reads the game code in the file's header, then the whole file's SHA-1, and takes it only where both are right. Each GBA file is 8 MiB. Double Team DS is 32 MiB.
 
 A PC, a Mac, the browser, PortMaster handhelds and consoles can read one game per .zip. The Android and iOS apps need the extracted .gba or .nds.
 
-The optional ROMs can go beside BN6 or in other folders the game checks. When one is found, that game's areas, viruses, chips and Navis join the [[Run|runs]], fought in BN6's engine, and a note in the title's top right corner says "BN5 found" or "BN4 found" as the game starts. One added later is found at the next start.
+Put the ROMs together or in separate folders the game checks. BN5 and BN4 bring their areas, viruses, chips and Navis into [[Run|runs]]. All battles run in BN6's engine.
 
 ## What is refused
 
@@ -60,7 +60,7 @@ Because the ROM is the game. BN6's battles, chips, viruses, PET, shops and music
 
 The game reads the file and never writes it. What it changes, it changes in its copy in memory.
 
-The browser does not upload it. The player's page checks each file, BN6's, and BN5's and BN4's if they are added, and keeps them, with the saves, in the browser's own storage (IndexedDB) on the device. The next visit starts straight away, and **Forget all** in its menu removes them.
+The browser does not upload it. The player's page checks all three ROMs and keeps them, with the saves, in the browser's own storage (IndexedDB) on the device. The next visit starts straight away, and **Forget all** in its menu removes them.
 
 Nothing else carries a ROM away either. A save file holds none ([[Saves]]), and the [[Anonymous_statistics|anonymous statistics]] send neither the ROMs nor their hashes.
 

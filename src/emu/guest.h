@@ -14,7 +14,7 @@
 #include "hook.h"
 
 /* Makes the guest core for extra ROM `xrom` (rom.h, XR: BN5 Team Colonel
- * or BN4 Red Sun, whose ROM it reads beside BN6's, xrom_research) and boots
+ * or BN4 Red Sun) and boots
  * it to a playable state (its title, NEW GAME and intro, pressed through
  * once and kept as a state in the data directory, xdiff-bn5.state or
  * xdiff-bn4.state; that state loaded later), at once, on this thread. One

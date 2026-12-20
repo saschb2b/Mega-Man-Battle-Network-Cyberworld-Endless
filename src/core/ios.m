@@ -31,8 +31,7 @@ int main(int argc, char *argv[]) {
 /* The ROMs the game takes, as android/.../RomLook.java has them: their
  * header's game code, their SHA-1, their copy's name and the name a
  * player knows: BN6's (IOS_ROM_BN6), then each extra ROM's from its
- * layout (rom.h; bit IOS_ROM_X), taken where it is offered (xrom_offered:
- * BN5's; BN4's once its research switch is off) */
+ * layout (rom.h; bit IOS_ROM_X). */
 typedef struct { const char *code, *sha1, *file; char tag[64], named[48]; } Known;
 #define KNOWN (1 + XROM_COUNT)
 static Known edition(const XRomLayout *x) {
@@ -56,31 +55,28 @@ static Known known_rom(int i) {
 	}
 	return k;
 }
-static BOOL taken(int i) { return i == 0 || xrom_offered(i - 1); }
-/* The other versions of the games taken, by their game code: a player
- * who has one is told which it is (rom.c names BN6's the same way; each
- * named where its game is taken, `of` its place in known_rom) */
-static const struct { int of; const char *code, *why; } others[] = {
-	{ 0, "BR6E", "BN6 Cybeast Falzar, not Gregar" },
-	{ 0, "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)" },
-	{ 0, "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
-	{ 0, "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
-	{ 0, "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
-	{ 1 + XROM_BN5_DS_US, "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
-	{ 1 + XROM_BN5_DS_US, "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
-	{ 1 + XROM_BN5_DS_US, "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ 1 + XROM_BN5_DS_US, "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ 1 + XROM_BN5_DS_US, "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ 1 + XROM_BN5_DS_US, "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ 1 + XROM_BN4_RED_SUN_US, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
-	{ 1 + XROM_BN4_RED_SUN_US, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
+/* Identify unsupported editions by their game code. */
+static const struct { const char *code, *why; } others[] = {
+	{ "BR6E", "BN6 Cybeast Falzar, not Gregar" },
+	{ "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)" },
+	{ "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
+	{ "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
+	{ "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
+	{ "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
+	{ "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
+	{ "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
+	{ "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
+	{ "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
+	{ "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
+	{ "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
+	{ "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
 };
 
 /* "not BN6 Gregar or BN5 Double Team DS": the games taken */
 static NSString *other_game(void) {
 	NSMutableArray<NSString *> *names = [NSMutableArray new];
 	for (int i = 0; i < KNOWN; ++i)
-		if (taken(i)) [names addObject:@(known_rom(i).named)];
+		[names addObject:@(known_rom(i).named)];
 	NSString *last = names.lastObject;
 	[names removeLastObject];
 	return names.count ? [NSString stringWithFormat:@"not %@ or %@", [names componentsJoinedByString:@", "], last] : [NSString stringWithFormat:@"not %@", last];
@@ -211,7 +207,7 @@ static BOOL offer(NSURL *url, NSString *name, unsigned want, NSString *dir, CWLo
 	BOOL ds = !memcmp(h.bytes + BN5_DS_CODE, "A5TE", 4);
 	const char *code = (const char *)h.bytes + (ds ? BN5_DS_CODE : 0xAC);
 	for (int i = 0; i < KNOWN; ++i) {
-		if (!taken(i) || (i ? xrom_of_code(code) != i - 1 : memcmp(code, known_rom(0).code, 4))) continue;
+		if (i ? xrom_of_code(code) != i - 1 : memcmp(code, known_rom(0).code, 4)) continue;
 		Known k = edition(i ? xrom_edition(code) : NULL);
 		if (!(want & (1u << i)) || kept_file(dir, known_rom(i).file) ||
 		    (i == 1 + XROM_BN4_RED_SUN_US && kept_file(dir, xrom_edition("B4BE")->file))) { l.had |= 1u << i; return YES; }
@@ -221,7 +217,7 @@ static BOOL offer(NSURL *url, NSString *name, unsigned want, NSString *dir, CWLo
 		return YES;
 	}
 	for (size_t k = 0; k < sizeof others / sizeof *others; ++k)
-		if (taken(others[k].of) && !memcmp(h.bytes + 0xAC, others[k].code, 4)) { [l refuse:name why:@(others[k].why) battleNetwork:YES]; return YES; }
+		if (!memcmp(code, others[k].code, 4)) { [l refuse:name why:@(others[k].why) battleNetwork:YES]; return YES; }
 	[l refuse:name why:other_game() battleNetwork:NO];
 	return YES;
 }
@@ -378,9 +374,7 @@ static int picked;   /* (ios_pick_result) */
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
 	(void)controller;
 	@autoreleasepool {
-		unsigned want = IOS_ROM_BN6;
-		for (int i = 0; i < XROM_COUNT; ++i)
-			if (xrom_offered(i)) want |= IOS_ROM_X(i);
+		unsigned want = ROMS_REQUIRED;
 		CWLook *l;
 		fetching = NO;
 		if (self.what == IOS_PICK_FOLDER) {

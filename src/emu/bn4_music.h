@@ -6,6 +6,8 @@
 #ifndef CW_BN4_MUSIC_H
 #define CW_BN4_MUSIC_H
 
+#define BN4_SONG_COUNT 457   /* XRomLayout.song_table entries, including empty headers (docs/rom/bn4.md) */
+
 /* What starts a song (r0 the song, its number in the song table 0x08155FF8) */
 #define BN4_PLAY_MUSIC_AGAIN  0x08000586u /* PlayMusic begun even where it is the one playing (the title's) */
 #define BN4_PLAY_MUSIC_FADE   0x080005F2u /* ... faded in: r1 the fade's speed, r2 the player; the BGM byte set for songs up to 0x21 */

@@ -27,11 +27,11 @@ Characters in the Square speak only of stamps. The pass is the one place that na
 | **Trade** | A trade at Trade Central, posting or answering an offer on the trade board | The full set |
 | **DeepNet** | The week's DeepNet dive and its place on the Board | The full set |
 
-A pass holds one stamp of four or all four: the three that need the set come together. Without one of them the Square says so in its own way. The referee still calls the channel's battles and does not ask whether to watch; Trade Central's clerk says the pass has no Trade stamp, and the offers still read; the week's portal says the DeepNet is open and that the pass has no stamp for it. **Battle** is on another player's card only where both passes hold the Arena stamp.
+The current game requires all three ROMs before play. An older client can still visit with one stamp of four or all four. The three that need the set come together. Without one of them the Square says so in its own way. The referee still calls the channel's battles and does not ask whether to watch; Trade Central's clerk says the pass has no Trade stamp, and the offers still read; the week's portal says the DeepNet is open and that the pass has no stamp for it. **Battle** is on another player's card only where both passes hold the Arena stamp.
 
 ## The full set
 
-The full set is every game this version supports online: *Mega Man Battle Network 6: Cybeast Gregar* (USA), *Battle Network 5: Double Team DS* (USA) and *Battle Network 4: Red Sun or Blue Moon* (USA). Put BN5's and BN4's ROMs beside BN6's and all four stamps are yours.
+The full set is every game this version supports online: *Mega Man Battle Network 6: Cybeast Gregar* (USA), *Battle Network 5: Double Team DS* (USA) and *Battle Network 4: Red Sun or Blue Moon* (USA). Both BN4 editions count toward all four stamps.
 
 The rule is the same for everyone so that no two players ever meet with different chips to trade or fight with. What touches a collection (a chip traded, a folder fought with, a dive's depth posted) happens only where every collection is whole, and the Square stays one crowd for every game.
 
@@ -58,7 +58,7 @@ BN4's chips go into NetBattles and trades as each is proved to play the same on 
 
 ## On a New 3DS
 
-A [[New_3DS]] reads both extra ROMs since 0.24.1, and its pass is everyone's: full with BN5's and BN4's, it trades and dives the week's DeepNet; with one of the two it holds the Square stamp alone. NetBattles and watching are not offered there whatever the pass holds, because a 3DS cannot run a battle's two games at full speed, and the pass says so.
+A [[New_3DS]] reads both games since 0.24.1. It can trade and dive the week's DeepNet. The 3DS cannot run two games at full speed for NetBattles or spectating.
 
 From 0.21.0 to 0.24.0 a 3DS had room for one extra ROM, and its pass with that one game was a **Trade pass**: the Square's and Trade's stamps, two of four. A 3DS still on one of those versions keeps its Trade pass, and a trade with it stays within the chips both games hold.
 

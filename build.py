@@ -232,16 +232,19 @@ def default_rom_dir():
     return os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
 
 
+ROM_INSTRUCTIONS = ('Copy your three unmodified US ROMs into this folder.\n'
+                    'Mega Man Battle Network 6: Cybeast Gregar (.gba)\n'
+                    'Mega Man Battle Network 5: Double Team DS (.nds)\n'
+                    'Mega Man Battle Network 4: Red Sun or Blue Moon (.gba, either edition)\n')
 BN6_SHA1 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
-BN5_SHA1 = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'   # Double Team DS (USA), optional beside it (docs/multirom/)
+BN5_SHA1 = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'   # Double Team DS (USA), required (docs/multirom/)
 BN4_SHA1 = 'a97e96a7da03abd70f7953328e511b9fa29179f1'   # Red Sun (USA)
 BN4_BLUE_SHA1 = '5e017c803ddc768efb8010314b46bc17e9757f71'   # Blue Moon (USA)
 
 
 def docs_rom_mounts(bn5=False):
-    """The ROM folder as the docs' pictures see it: BN6's ROM alone, as most
-    players have it (BN5's beside it dresses some areas as its own, seed by
-    seed), or the whole folder for a picture of BN5's areas."""
+    """The ROM folder for a capture. Older shots isolate Gregar to reproduce
+    the route their seed took before the other games joined the pool."""
     import glob
     import hashlib
     rom_dir = default_rom_dir()
@@ -298,6 +301,9 @@ def docker(*cmd, mounts=(), image=IMAGE, env=()):
     args = docker_run() + ['--rm', '-u', docker_user(), '-v', f'{ROOT}:/src', '-w', '/src']
     for host, guest in mounts:
         args += ['-v', f'{host}:{guest}']
+    # A capture mounting individual cartridges isolates a recorded route.
+    if any(guest == '/rom/bn6.gba:ro' for _, guest in mounts):
+        args += ['-e', 'CYBERWORLD_TEST_ROMS=partial']
     for name, value in env:
         args += ['-e', f'{name}={value}']
     for var in ('CYBERWORLD_AUDIO_DUMP', 'CYBERWORLD_SOUND_MUTE', 'CYBERWORLD_SOUND_PHASE', 'CYBERWORLD_SFX_LOG', 'CYBERWORLD_AUDIO_OFFLINE', 'CYBERWORLD_EMU_DEBUG', 'CYBERWORLD_FREE_SPACE', 'CYBERWORLD_WATCH', 'CYBERWORLD_BTRACE', 'CYBERWORLD_AUTOPILOT_BACK', 'CYBERWORLD_AUTOPILOT_ROUTE', 'CYBERWORLD_TILE_AT', 'CYBERWORLD_VOIDS', 'CYBERWORLD_AUTOPILOT', 'CYBERWORLD_TOWN_DEBUG', 'CYBERWORLD_TOWN_STYLE', 'CYBERWORLD_TOWN_VARIANT', 'CYBERWORLD_TOWN_TILE', 'CYBERWORLD_TOWN_START', 'CYBERWORLD_EMU_THREAD', 'CYBERWORLD_XDRAWS', 'CYBERWORLD_XBRACKET_MUTATE', 'CYBERWORLD_XBRACKET_FACES', 'CYBERWORLD_BATTLE_PROBE', 'CYBERWORLD_ARENA_LOOKS_PROBE'):
@@ -461,8 +467,7 @@ def linux_release():
     shutil.copy2(os.path.join(ROOT, 'linux', 'install.sh'), stage)
     shutil.copy2(os.path.join(ROOT, RECOMPLAUNCHER_JSON), stage)
     with open(os.path.join(stage, 'rom', 'PUT_YOUR_ROM_HERE.txt'), 'w') as f:
-        f.write('Copy your own Mega Man Battle Network 6: Cybeast Gregar (USA) .gba file into this folder,\n'
-                'or into ~/.local/share/cyberworld-endless/rom/.\n')
+        f.write(ROM_INSTRUCTIONS + 'You can also use ~/.local/share/cyberworld-endless/rom/.\n')
     shutil.copytree(os.path.join(ROOT, 'linux', 'icons'), os.path.join(stage, 'icons'))
     copy_steam(os.path.join(stage, 'steam'))
     archive = os.path.join(RELEASE, LINUX_NAME + '.tar.gz')
@@ -681,7 +686,7 @@ PSP_ZIP = 'cyberworld-endless-psp.zip'
 
 def psp_release():
     """build/psp/cyberworld-endless-psp.zip: the memory stick's PSP/GAME/cyberworld-endless/
-    with the EBOOT, an empty rom/ for BN6, and the licenses; gpSP, which the PSP's
+    with the EBOOT, a rom/ for the three games, and the licenses; gpSP, which the PSP's
     build links, is GPL-2.0, so the source's place goes with it (psp/README.md)."""
     import zipfile
     out = os.path.join(ROOT, 'build', 'psp')
@@ -701,7 +706,7 @@ def psp_release():
     archive = os.path.join(out, PSP_ZIP)
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(out, 'EBOOT.PBP'), base + 'EBOOT.PBP')
-        z.writestr(base + 'rom/', '')
+        z.writestr(base + 'rom/README.txt', ROM_INSTRUCTIONS)
         z.write(os.path.join(ROOT, 'LICENSE'), base + 'LICENSE.txt')
         for name in ('gpSP.txt', 'mGBA.txt'):
             z.write(os.path.join(out, 'licenses', name), base + 'licenses/' + name)
@@ -867,8 +872,9 @@ def deb():
                 'Description: roguelike on Mega Man Battle Network 6\n'
                 ' Every run builds a new net in the style of Mega Man Battle Network 6\n'
                 ' and the game runs it: its battles, chips, Navis and music. It needs the\n'
-                ' player\'s own Mega Man Battle Network 6: Cybeast Gregar (USA) ROM; no game\n'
-                ' data is included. Unofficial, not affiliated with Capcom.\n')
+                ' player\'s own US ROMs of BN6 Cybeast Gregar, BN5 Double Team DS and BN4\n'
+                ' Red Sun or Blue Moon. No game data is included. Unofficial, not affiliated\n'
+                ' with Capcom.\n')
     os.chmod(os.path.join(root, 'DEBIAN', 'control'), 0o644)
     out = os.path.join(RELEASE, DEB_NAME)
     if os.name == 'nt':
@@ -1091,7 +1097,7 @@ def package():
     shutil.copyfile(os.path.join(ROOT, 'build', 'aarch64', 'licenses', 'mGBA.txt'),
                     os.path.join(game, 'licenses', 'LICENSE.mgba.txt'))
     with open(os.path.join(game, 'rom', 'PUT_YOUR_ROM_HERE.txt'), 'w') as f:
-        f.write('Copy your own Mega Man Battle Network 6: Cybeast Gregar (USA) .gba file into this folder.\n')
+        f.write(ROM_INSTRUCTIONS)
     if nightly():
         nightly_port(port, game)
     print('packaged', port)

@@ -1,12 +1,7 @@
-/* The launcher (game.h's scene_launcher, issue #97): cartridge slots
- * before the game, BN6 Cybeast Gregar's (needed) and one each extra ROM
- * offered (optional: BN5 Double Team DS's and BN4 Red Sun's, rom.h's
- * xrom_offered), each an open spot until
- * its ROM is in, then the cartridge with its label; PLAY the moment BN6
- * is in. A start shows it where it is wanted (no BN6, the first start, an
- * extra ROM gone since the last; --launcher open, Android's ROMs
- * shortcut); the title's R brings it back over the game, to add ROMs. The
- * ROMs come from the system's own chooser (pick.h), a file dropped on the
+/* The launcher (game.h's scene_launcher, issue #97). One slot each for
+ * Gregar, Double Team DS and either US BN4 edition. The first empty slot
+ * gets the cursor until all are ready. The title can reopen the screen.
+ * The ROMs come from the system's own chooser (pick.h), a file dropped on the
  * window, or the places the game looks; on a phone the folder chosen may
  * hold the saves a reinstall left there (mirror.h), which SAVES compares
  * with this device's (src/saves/). Its layout and
@@ -85,7 +80,7 @@ static void saves_line(void) {
 }
 
 int launcher_target(void) {
-	unsigned missing = ROMS_REQUIRED & ~roms_shown_set(true);
+	unsigned missing = roms_missing();
 	for (int s = 0; s < SLOTS; ++s)
 		if (missing & (1u << s)) return s;
 	return FOCUS_PLAY;
@@ -100,10 +95,8 @@ void launcher_cursor_note(char *out, size_t n, int *kind) {
 	}
 	int slot = L.focus == FOCUS_PLAY ? launcher_target() : L.focus;
 	if (slot == FOCUS_ALT) note_alt(L.kinds, out, n);
-	else if (slot == FOCUS_PLAY) {
-		unsigned in = roms_shown_set(true);
-		note_play(in, roms_shown_set(false) & ~in, L.from_title, out, n);
-	} else if (roms_have(slot)) note_slot_ready(slot, out, n);
+	else if (slot == FOCUS_PLAY) note_play(L.from_title, out, n);
+	else if (roms_have(slot)) note_slot_ready(slot, out, n);
 	else note_slot_empty(slot, L.kinds, out, n);
 }
 
@@ -112,7 +105,7 @@ void launcher_cursor_note(char *out, size_t n, int *kind) {
 static void report(RomScan *scan, bool automatic) {
 	char msg[700];
 	int kind = roms_result(scan, L.rom_dir, msg, sizeof msg);
-	unsigned in = roms_shown_set(true);
+	unsigned in = roms_loaded();
 	if (scan->copy_failed) L.copy_failed = true;
 	if (in != scan->before) L.focus = launcher_target();
 	else if (automatic && (L.note[0] || kind != NOTE_BAD)) return;
@@ -124,7 +117,7 @@ static void report(RomScan *scan, bool automatic) {
 /* A phone's picker copies files before returning. Read them even if the
  * player brought only BN4 or BN5. Keep the provider's recovery advice. */
 static void reload(bool automatic, const PickResult *reply) {
-	RomScan scan = { .before = roms_shown_set(true) };
+	RomScan scan = { .before = roms_loaded() };
 	char msg[512] = "";
 	if (!reply && (L.kinds & PICK_FILES) && L.folder[0]) pick_look(msg, sizeof msg);
 	roms_reload(L.rom_dir, use_defaults, &scan);
@@ -134,7 +127,7 @@ static void reload(bool automatic, const PickResult *reply) {
 		scan.rejected = 1;
 		snprintf(scan.problem, sizeof scan.problem, "%.*s", (int)sizeof scan.problem - 1, said);
 	}
-	if (*said && scan.before == roms_shown_set(true)) {
+	if (*said && scan.before == roms_loaded()) {
 		if (!automatic || !L.note[0]) say(said, NOTE_BAD);
 	} else report(&scan, automatic);
 }
@@ -151,7 +144,7 @@ static void picked(void) {
 		return;
 	}
 	if (r.path) {
-		RomScan scan = { .before = roms_shown_set(true) };
+		RomScan scan = { .before = roms_loaded() };
 		do {
 			if (r.status > 0) roms_take(r.text, &scan);
 			else if (!scan.rejected++) snprintf(scan.problem, sizeof scan.problem, "%s", launcher_word(W_FAILED));
@@ -175,7 +168,7 @@ static bool save_path(const char *path) {
 static bool dropped(void) {
 	if (pick_busy() || pick_saves_busy() || !platform_drop_peek()) return false;
 	char path[1024], save[1024] = "";
-	RomScan scan = { .before = roms_shown_set(true) };
+	RomScan scan = { .before = roms_loaded() };
 	bool any = false;
 	while (platform_dropped(path, sizeof path)) {
 		cw_path_from_utf8(path, sizeof path);
@@ -239,24 +232,15 @@ static void activate(int what) {
  * buttons, the first over the second button and the rest over PLAY, or
  * (held upright) all in one column */
 static int neighbour(int from, int dx, int dy, bool upright, bool alt) {
-	int column[FOCUSES], n = 0, at = -1;
-	for (int s = 0; s < SLOTS; ++s)
-		if (roms_shown(s)) column[n++] = s;
-	int carts = n;
-	column[n++] = FOCUS_PLAY;
-	column[n++] = FOCUS_ALT;
-	for (int i = 0; i < n; ++i)
-		if (column[i] == from) at = i;
 	int to = -1;
-	if (at < 0) return -1;
 	if (upright) {
-		int step = dx + dy;
-		if (at + step >= 0 && at + step < n) to = column[at + step];
+		int at = from + dx + dy;
+		if (at >= 0 && at < FOCUSES) to = at;
 	} else if (from < SLOTS) {
-		if (dx) to = at + dx >= 0 && at + dx < carts ? column[at + dx] : -1;
-		else if (dy > 0) to = at == 0 ? FOCUS_ALT : FOCUS_PLAY;
-	} else if (from == FOCUS_ALT) to = dx > 0 ? FOCUS_PLAY : dy < 0 ? column[0] : -1;
-	else to = dx < 0 ? FOCUS_ALT : dy < 0 ? column[carts - 1] : -1;
+		if (dx) to = from + dx >= 0 && from + dx < SLOTS ? from + dx : -1;
+		else if (dy > 0) to = from == 0 ? FOCUS_ALT : FOCUS_PLAY;
+	} else if (from == FOCUS_ALT) to = dx > 0 ? FOCUS_PLAY : dy < 0 ? 0 : -1;
+	else to = dx < 0 ? FOCUS_ALT : dy < 0 ? SLOTS - 1 : -1;
 	if (to == FOCUS_ALT && !alt) to = upright ? -1 : from < SLOTS ? FOCUS_PLAY : -1;
 	return to;
 }
@@ -338,8 +322,7 @@ static void update(void) {
 	if (dialog) picked();
 	if (dropped()) return;
 	launcher_saves.tick();
-	if (!dialog && L.t - L.looked_at >= LOOK_FRAMES && (!R.data || xrom_missing()) &&
-		(!L.kinds || !R.data || L.folder[0])) reload(true, NULL);
+	if (!dialog && L.t - L.looked_at >= LOOK_FRAMES && roms_missing()) reload(true, NULL);
 	fills();
 	saves_line();
 	if (dialog) return;
@@ -363,10 +346,10 @@ void launcher_describe(FILE *f) {
 	static const char *const kinds[] = { [NOTE_INFO] = "info", [NOTE_GOOD] = "good", [NOTE_BAD] = "bad" };
 	fprintf(f, "roms");
 	for (int s = 0; s < SLOTS; ++s) if (roms_have(s)) fprintf(f, " %s", names[s]);
-	fprintf(f, "%s\n", roms_shown_set(true) ? "" : " none");
+	fprintf(f, "%s\n", roms_loaded() ? "" : " none");
 	if (scene_current() != &scene_launcher) return;
 	fprintf(f, "cartridges");
-	for (int s = 0; s < SLOTS; ++s) if (roms_shown(s)) fprintf(f, " %s", names[s]);
+	for (int s = 0; s < SLOTS; ++s) fprintf(f, " %s", names[s]);
 	char note[1100];
 	int kind;
 	launcher_cursor_note(note, sizeof note, &kind);
@@ -394,25 +377,9 @@ bool launcher_start(int mode, const char *rom_dir, bool defaults, void (*begin)(
 	clear();
 	reload(true, NULL);
 	if (mode == LAUNCHER_OFF) return false;
-	RomRecord now = roms_record_now(), last = roms_record_read();
-	unsigned gone = 0;
-	bool changed = false;
-	for (int s = 0; s < SLOTS; ++s) {
-		changed |= roms_shown(s) && last.have[s] != now.have[s];
-		if (last.have[s] && !now.have[s]) gone |= 1u << s;
-	}
-	if (!roms_launcher_wanted(mode == LAUNCHER_OPEN, now, last) && !L.copy_failed) {
-		if (changed) roms_record_write();
-		return false;
-	}
+	if (mode != LAUNCHER_OPEN && !roms_missing() && !L.copy_failed && roms_visited()) return false;
 	L.begin = begin;
 	if (R.data) gfx_init();
-	if (gone && launcher_target() == FOCUS_PLAY && L.note_kind != NOTE_BAD) {
-		note_gone(gone, L.note, sizeof L.note);
-		L.note_kind = NOTE_BAD;
-		for (int s = 0; s < SLOTS; ++s)
-			if (gone & (1u << s)) { L.focus = L.note_focus = s; break; }
-	}
 	scene_set(&scene_launcher);
 	return true;
 }

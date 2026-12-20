@@ -72,7 +72,7 @@ mended: the pads found in a map's floor
 Other places in the map's learning still use an allocation unchecked
 (`tests/lint/analyzer.txt`'s `decor.c`, `props.c`, `stairs.c`). The model
 counts bytes, not the 3DS's fragmentation, so the device's own numbers are
-`log.txt`'s: the heap after the ROMs are read ("3ds: BN5 read and checked
+`log.txt`'s: the heap after the ROMs are read ("3ds: ROMs checked
 ... heap N KB in use, M KB at most of 98304 KB") and after the installs
 ("3ds: the core started, the installs done"), and with `frame_log = on`
 each second's line, whose "at most" is the heap's high-water mark (malloc's

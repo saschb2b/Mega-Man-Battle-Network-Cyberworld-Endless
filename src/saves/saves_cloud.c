@@ -43,8 +43,6 @@ static struct {
  * buttons') */
 static CloudState shown;
 
-static bool bn5(void) { return XR[XROM_BN5_DS_US].data != NULL; }
-
 /* (home's CLOUD page, its cursor on its first line, as the link stands now) */
 static void focus_first(void) {
 	if (cloud_link()) cloud_link()->state(&shown);
@@ -121,8 +119,8 @@ void saves_cloud_start(void) {
  * slot's generation, the title shown again with them */
 static void take_in(uint8_t *bytes, size_t n, uint32_t generation, const BackupInfo *cloud) {
 	const CloudLink *c = cloud_link();
-	BackupStatus status = backup_check(cloud, bn5());
-	if (status == BACKUP_OK) status = backup_restore(g_data_dir, bytes, n, bn5());
+	BackupStatus status = backup_check(cloud, xrom_loaded(XROM_BN5_DS_US));
+	if (status == BACKUP_OK) status = backup_restore(g_data_dir, bytes, n, xrom_loaded(XROM_BN5_DS_US));
 	free(bytes);
 	char text[160];
 	if (status != BACKUP_OK) {

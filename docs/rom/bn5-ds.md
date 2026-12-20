@@ -44,10 +44,11 @@ ranges with the GBA reference. Nothing from either game is written out.
 ## Preparing the BN5 input
 
 `src/core/rom.c` checks the size, code and complete SHA-1 before the
-decoder runs. A loose DS file is read in 64 KiB pieces. During hashing
-`rom_ds_feed` copies the selected spans and stages only the cards and sound
-data, under 4 MiB beyond the 8 MiB view. A ZIP needs another 32 MiB to
-inflate. Prefer the loose file on handhelds. The view is sparse and lives
+decoder runs. Both loose and zipped DS files stream through 32 KiB
+windows. During hashing, `rom_ds_feed` copies the selected spans and
+stages only the cards and sound data, under 4 MiB beyond the 8 MiB view.
+A deflated member uses a rolling history for back references.
+The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
 `a3b04a7c25c2a468123db0b4ff3771683f4f6815` before exposing it. The

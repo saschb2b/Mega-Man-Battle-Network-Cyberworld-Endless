@@ -11,7 +11,6 @@
 
 static struct {
 	SDL_Texture *tex;
-	uint32_t px[EMU_W * EMU_H];
 	LcdHistory *history;
 	uint32_t seen;       /* the pictures made when the last was blended */
 	bool grabbed;        /* the paused game's picture kept this frame (P.fx_copy) */
@@ -55,10 +54,11 @@ static bool scene_picture(void) {
 		SDL_SetTextureBlendMode(V.tex, SDL_BLENDMODE_NONE);
 	}
 	if (!V.history) V.history = lcd_history_new();
-	for (int i = 0; i < EMU_W * EMU_H; ++i) V.px[i] = pic[i] | 0xFF000000u;
-	lcd_frame_in(V.history, V.px, EMU_W * EMU_H, made != V.seen);
+	uint32_t *px = platform_pixels();
+	for (int i = 0; i < EMU_W * EMU_H; ++i) px[i] = pic[i] | 0xFF000000u;
+	lcd_frame_in(V.history, px, EMU_W * EMU_H, made != V.seen);
 	V.seen = made;
-	SDL_UpdateTexture(V.tex, NULL, V.px, EMU_W * 4);
+	SDL_UpdateTexture(V.tex, NULL, px, EMU_W * 4);
 	return true;
 }
 

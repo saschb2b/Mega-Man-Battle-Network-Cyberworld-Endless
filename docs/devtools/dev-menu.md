@@ -140,13 +140,7 @@ November 2026:
 Billy as AI 64, ids 0x2C0-0x2C5, for the foes step, `0:foes 2C0@52`; Walla
 as AI 67, ids 0x2D2-0x2D7; Elmperor as AI 68, ids 0x2D8-0x2DD; CirKill as
 AI 69, ids 0x2DE-0x2E3;
-[Transplanted families](../multirom/families.md)), `showbn4` (a ROM read for
-research alone offered as players would see it; BN4 Red Sun's, which it
-was made for, is offered to every player now, so it changes nothing today;
-[How it is built](../multirom/how-it-is-built.md), Platforms),
-`xroms=N` (the build acts as a system that reads N extra ROMs beside
-BN6's at most, `rom.h`'s `xroms_most`: `xroms=1` the NetPass and HELLO of a New 3DS on 0.24.0 or older, on any build, the ROMs read as ever;
-[A system with room for one game](../online/netpass.md#a-system-with-room-for-one-game)), and
+[Transplanted families](../multirom/families.md)),
 `xnavicontrol` (the control Navi installed instead of BN5's Navis: BN6's
 own HeatMan moved as Navi AI 25, ids 0x1C4-0x1C9, for the foes step and
 `tools/xcontrol.py --navi`; [Transplanted Navis](../multirom/navis.md)), and
