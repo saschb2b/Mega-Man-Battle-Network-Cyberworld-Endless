@@ -1,0 +1,15 @@
+{
+  "branch": "bn4-comp-art",
+  "what": "ElecTower, Meteor, Dracky and Panel Comp floors and animated backgrounds",
+  "takes": {},
+  "units": [
+    "BN4 layer art and backdrop x20",
+    "BN4 layer art and backdrop x22",
+    "BN4 layer art and backdrop x27",
+    "BN4 layer art and backdrop x28",
+    "BN4 layer art and backdrop x34",
+    "BN4 layer art and backdrop x35",
+    "BN4 layer art and backdrop x41"
+  ],
+  "run": false
+}
