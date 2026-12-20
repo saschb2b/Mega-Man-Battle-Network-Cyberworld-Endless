@@ -245,7 +245,7 @@ static int first_words(char *buf, int k, int size) {
  * prize for a fight (a Server's), a vault, Chaud's gate last. */
 static const struct { int type; const char *name; } event_talk[] = {
 	{ OBJ_SECRET_GATE, "the golden gate" }, { OBJ_NAVI_GATE, NULL },
-	{ OBJ_CHALLENGE, "a strong virus signal" }, { OBJ_VAULT, "a collector's vault" }, { OBJ_OFFICIAL, "an official gate" },
+	{ OBJ_CHALLENGE, "a strong virus signal" }, { OBJ_VAULT, "a collector's vault" }, { OBJ_OFFICIAL, "a Chip Order" },
 };
 
 /* The first of the map's violet marks on the layer, as L says it ("I
@@ -254,9 +254,10 @@ static const struct { int type; const char *name; } event_talk[] = {
 static int event_words(char *buf, int k, int size) {
 	for (unsigned e = 0; e < sizeof event_talk / sizeof *event_talk; ++e)
 		for (int i = 0; i < layer.nobj; ++i) {
-			if (layer.obj[i].type != event_talk[e].type) continue;
+			if (layer.obj[i].type != event_talk[e].type || map_left_out(event_talk[e].type)) continue;
 			char sealed[48];
 			const char *name = event_talk[e].name;
+			if (layer.obj[i].type == OBJ_OFFICIAL && layer_objs_official_level == 2) name = "a MegaChip vault";
 			if (!name) {
 				snprintf(sealed, sizeof sealed, "a gate with %s's code", guardian(D.objs.gate_navi)->name);
 				name = sealed;

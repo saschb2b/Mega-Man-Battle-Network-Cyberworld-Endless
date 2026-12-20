@@ -79,6 +79,10 @@
  * (docs/game/core-loop.md, Phase 2). */
 #define LAYER_SERVER_WON_FLAG   0x147E
 #define LAYER_SERVER_TAKEN_FLAG 0x147F
+/* net_services.c excludes Servers on duel layers. Their two layer-local
+ * flags record the rival's entrance, towards the left or the right. */
+#define LAYER_RIVAL_LEFT_FLAG   LAYER_SERVER_WON_FLAG
+#define LAYER_RIVAL_RIGHT_FLAG  LAYER_SERVER_TAKEN_FLAG
 /* A Glitch layer's copy was deleted: its talk opens its pick of three,
  * and the pick gave its chip (docs/game/glitch-layer.md). */
 #define LAYER_COPY_WON_FLAG     0x147A
@@ -128,6 +132,8 @@ typedef struct {
 	int spin_colour;           /* its colour (1-6), 0 for none on this layer */
 	int look_palette;          /* the run's rare find of colours in a Mystery Data here (looks_routes.h), -1 none */
 	int script_of[OBJ_KINDS];   /* each kind's first talker's script, -1 none (for --talk) */
+	int rival_x, rival_y, rival_z;  /* the duel platform, at its own height */
+	int vault_count;              /* the collector's Library count as the layer opened */
 	int gate_navi, gate_reward;    /* the Navi gate's Navi and the script his SP chip is given by, -1 none */
 	int trader_kind;           /* the layer's trader's script in the game's trader archive (TraderKind), -1 none (for --talk) */
 	int dark_flame;            /* the flame of darkness's script, -1 none (for --talk) */

@@ -80,14 +80,23 @@ clearance opens), which only matter to a player who plays on.
    tie Chaud wants to settle it. After Lan stopped the fight he asks
    about a rematch. The total score alone could never tell those apart.
    L and the map still help the player find ProtoMan.
+   On approach the beam rises on his actual platform. He logs in and
+   steps towards the side MegaMan came from. BN5 also stages ProtoMan's
+   [arrivals with a jack-in](https://gamefaqs.gamespot.com/ps4/371763-mega-man-battle-network-legacy-collection/faqs/38674).
+   Here the step stays inside one panel, even on a raised platform with
+   a gap beside it. There is no forced walk. When the player talks to
+   him, the camera frames both Navis above the box. It returns for the
+   invitation. Coming back after **Later** skips both moves.
+
 2. **The invitation.** On the first visit ProtoMan names the size of the
    squad and MegaMan recognises real viruses. For the NetBattle, Lan
    says what he intends to do if the fight goes badly. The [voice
    rule](../voice/rules.md#directions-from-the-owner) applies to menu
    text too. Nobody predicts a rescue.
 
-   The field holds under one PET window. Read the challenge, the time
-   to beat or the opponent, then the prize. The only bright green mark
+   The field holds under one PET window. ProtoMan faces his time, his
+   portrait and a single red stripe on the right. He sets the target
+   in his own voice. The prize sits below it. The only bright green mark
    is the choice triangle. **Later** starts selected. B leaves too.
    Talking again goes straight to the same invitation. Only **Race** or
    **Battle** spends the attempt. The clock comes from the same roll as
@@ -208,13 +217,14 @@ stands on every act's duel layer, beside ProtoMan, the only gate there:
 level one in the first two acts, two from the third. A gate elsewhere opens once
 the clearance reaches its level. Beside ProtoMan it takes a win on this
 layer as well. The director sets `LAYER_CLEARED_FLAG` (0x1456) for the
-gate script. An invitation names the reward within reach. A player with
+[vault screen](reward-pick.md#the-vault-door). An invitation names the reward within reach. A player with
 full clearance can still win the local gate after the rivalry cycles
 back to a race.
 
-- **Sealed**, MegaMan says for whom it opens: "It opens once we've won a
-  duel against ProtoMan. Not yet!", "It takes three duel wins against
-  ProtoMan, the last in a netbattle with him. We have 1."
+- **Sealed.** The glass capsule shows the lock on the PET. The readout
+  distinguishes a missing clearance from a duel still to win here and
+  a lost duel. It reads the result again on arrival at the capsule.
+  No choice appears while the lock holds.
 - **Level one also brings the TagChip system** (issue #51, [The meta layer](meta/overview.md)):
   BN6's TagChip key item in every run after, the folder EDIT's "Choose
   TagChip"; Chaud says so with the clearance, naming it, not explaining

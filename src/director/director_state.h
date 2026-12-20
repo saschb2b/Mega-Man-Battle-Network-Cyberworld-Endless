@@ -41,6 +41,7 @@ typedef struct {
 	bool duel, duel_hit, duel_call_due, duel_verdict_due;
 	int duel_time;
 	int duel_card, duel_age;  /* the offer or verdict and its age */
+	int duel_pan;
 	bool duel_opened;
 	int duel_offer;  /* choice index + 1, while waiting for the greeting to close */
 	uint32_t duel_hush;

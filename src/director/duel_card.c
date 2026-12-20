@@ -3,11 +3,16 @@
 #include "director_duel.h"
 
 #include "audio.h"
+#include "bn6.h"
+#include "bn6_fields.h"
+#include "boss.h"
+#include "cinema.h"
 #include "director.h"
 #include "director_see.h"
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
+#include "guardians.h"
 #include "text.h"
 #include "pet_look.h"
 #include "platform.h"
@@ -27,13 +32,38 @@ bool director_duel_shown(void) { return D.duel_card == DUEL_CARD_OFFER; }
 
 void director_duel_shut(void) {
 	if (director_duel_shown()) platform_picture_taps(false);
-	D.duel_card = D.duel_offer = 0;
+	if (D.duel_pan) camera_focus(0, 0, 0);
+	D.duel_card = D.duel_offer = D.duel_pan = 0;
+}
+
+/* The approach never takes the controls. The actor and his step stay
+ * on his own panel even across gaps. Only the greeting moves the camera,
+ * easing to the midpoint and lifting both pairs of feet above the chat. */
+static void meeting(void) {
+	const LayerObjs *o = &D.objs;
+	if (o->script_of[OBJ_DUEL] < 0 || layer_objs_duel_later) return;
+	int x = o->rival_x, y = o->rival_y, dx = x - bn6_player_x(), dy = y - bn6_player_y();
+	int across = dx + dy, down = (dy - dx) / 2 + bn6_player_z() - o->rival_z;
+	bool near = across > -99 && across < 99 && down > -43 && down < 63;
+	if (near && !D.warping && !cinema_busy() && !flag_get(LAYER_RIVAL_LEFT_FLAG) && !flag_get(LAYER_RIVAL_RIGHT_FLAG))
+		flag_set(across > 0 ? LAYER_RIVAL_LEFT_FLAG : LAYER_RIVAL_RIGHT_FLAG);
+	if (!D.duel_offer || !near || boss_cinematic() || !emu_read8(BN6_CHATBOX)) {
+		if (D.duel_pan) camera_focus(0, 0, 0);
+		D.duel_pan = 0;
+		return;
+	}
+	enum { PAN = 18 };
+	if (D.duel_pan < PAN) ++D.duel_pan;
+	int t = D.duel_pan * 256 / PAN;
+	int weight = t * t * (768 - 2 * t) / 65536;
+	camera_focus(x - dx / 2 - 20, y - dy / 2 + 20, weight);
 }
 
 /* Once the greeting ends, hold the field as ROUTE does. Only a fresh
  * press can take a duel. Leaving never sets the one-fight flag. */
 void duel_card_frame(void) {
 	if (director_duel_shown()) return;
+	meeting();
 	if (D.duel_card == DUEL_CARD_RESULT) {
 		if (!talk_busy()) D.duel_card = DUEL_CARD_OFF;
 		else if (director_cover() == COVER_CHAT && D.duel_age < 60) {
@@ -42,7 +72,7 @@ void duel_card_frame(void) {
 		}
 		return;
 	}
-	if (D.duel_offer && !talk_busy() && director_cover() == COVER_NONE && !(D.chosen & (1u << (D.duel_offer - 1)))) {
+	if (D.duel_offer && !talk_busy() && !emu_read8(BN6_CHATBOX) && director_cover() == COVER_NONE && !(D.chosen & (1u << (D.duel_offer - 1)))) {
 		D.duel_card = DUEL_CARD_OFFER;
 		D.duel_age = 0;
 		panel.take = false;
@@ -146,15 +176,23 @@ static void scorecard(void) {
 static void challenge_panel(void) {
 	int x = P.core_x, y = P.core_y, mid = x + 120;
 	int rung = layer_objs_duel_rung;
-	const char *goal = rung == 2 ? "NETBATTLE" : rung ? "PROTOMAN'S NO-HIT RACE" : "BEAT PROTOMAN'S TIME";
+	const char *goal = rung == 2 ? "NETBATTLE" : rung ? "NO-HIT RACE" : "BEAT MY TIME";
 	char time[16];
 	duel_clock(time, (uint32_t)layer_objs_duel_frames);
 	fill_rect(x, y, CORE_W, CORE_H, rgba(4, 20, 40, 211));
-	look_box(x + 16, y + 27, 208, 106, LOOK_NAVY_LO);
-	look_title(mid - look_title_width(goal) / 2, y + 41, goal, SOFT);
-	pixfont_draw(mid, y + 56, rung == 2 ? "ProtoMan" : time, WHITE, (SDL_Color){ 0 }, PIXFONT_CENTER, 3);
+	look_box(x + 14, y + 24, 212, 111, rgba(24, 35, 57, 255));
+	/* His visor faces the target. Keep the red on his side of the
+	 * panel, behind the same 40 x 48 portrait as the greeting. */
+	Sprite *mug = sprite_get(SPR_MUGSHOT, guardian_face(11));
+	for (int k = 0; k < 48; ++k) {
+		int left = 160 + k / 3;
+		fill_rect(x + left, y + 32 + k, 223 - left, 1, rgba(174, 28, 62, 255));
+	}
+	if (mug) sprite_draw_frame(mug, 0, 0, x + 199, y + 56, false, 0, 0);
+	look_title(x + 92 - look_title_width(goal) / 2, y + 36, goal, SOFT);
+	pixfont_draw(x + 92, y + 53, rung == 2 ? "ProtoMan" : time, WHITE, (SDL_Color){ 0 }, PIXFONT_CENTER, 3);
 	look_text(mid, y + 85, prize(false), LOOK_TEXT, INK, TEXT_CENTER);
-	look_rule(x + 29, y + 104, 182, LOOK_SHADE);
+	look_rule(x + 27, y + 104, 186, LOOK_SHADE);
 	look_text(x + 57, y + 111, rung == 2 ? "Battle" : "Race", LOOK_TEXT, INK, TEXT_LEFT);
 	look_text(x + 150, y + 111, "Later", LOOK_TEXT, INK, TEXT_LEFT);
 	look_choice(x + (panel.take ? 44 : 137), y + 111);

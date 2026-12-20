@@ -29,6 +29,7 @@
 
 /* Overworld objects (sprite list 7) */
 #define SPR_GATE        0x36
+#define SPR_VAULT       61    /* the Battle Lab's glass capsule (lanhp.c) */
 #define SPR_CHIP_TRADER 0x5C
 /* Mr. Progs and navis (sprite list 6) */
 #define SPR_PROG        60
@@ -108,6 +109,7 @@ typedef struct {
 	 * at (sx, sy) from where it stands */
 	bool behind;
 	int anim, sx, sy;   /* (anim -1: a Navi stands facing down, 4, an object in its first) */
+	bool rival;
 	bool looks;         /* a Glitch warp: its look changed by the director (npc_talker_looks) */
 } Talker;
 
@@ -154,21 +156,6 @@ static void official_picks(int level, ScriptsVault *v) {
 		chip_info(id, &ci);
 		vault_chip(v, k, id, ci.ncodes ? ci.codes[0] : '*');
 	}
-}
-
-/* Whether an object of `type` stands on the layer. */
-static bool layer_has(int type) {
-	for (int i = 0; i < layer.nobj; ++i)
-		if (layer.obj[i].type == type) return true;
-	return false;
-}
-
-/* Whether the official gate is the prize of ProtoMan's duel beside it (it
- * opens to the winner); where the duel waits for a later act, it opens to
- * the clearance, as any other (it had stayed sealed, a duel's prize with
- * no duel). */
-static bool official_duel_prize(int level) {
-	return layer_has(OBJ_DUEL) && !layer_objs_duel_later && rival_clearance() >= level;
 }
 
 /* The layer's warp pads: the exit's (warp 1), and a teleport pair's (issue
@@ -697,6 +684,10 @@ static void install_gift(Install *in, Talker *tk) {
 static bool install_duel(Install *in, Talker *tk, int wx, int wy) {
 	tk->cat = 6;
 	tk->sprite = guardian_sprite(11);
+	tk->rival = !layer_objs_duel_later;
+	in->out->rival_x = wx;
+	in->out->rival_y = wy;
+	in->out->rival_z = tk->z;
 	npc_need_sprite(&in->npcs, 6, tk->sprite);
 	if (layer_objs_duel_later) tk->script = ta_say(in->text, guardian_face(11), netbattle_later_words());
 	if (emu_debug_on()) fprintf(stderr, "duel: ProtoMan at %d %d, his time %d frames\n", wx, wy, layer_objs_duel_frames);
@@ -761,20 +752,18 @@ static bool install_navi_gate(Install *in, const NetObj *o, Talker *tk) {
  * Order, standard chips the Library holds (held in any run), as BN6's Chip
  * Order orders them; at level 2 Mega chips */
 static void install_official(Install *in, const NetObj *o, Talker *tk) {
-	tk->cat = 7; tk->sprite = SPR_GATE; tk->floor = true;
+	tk->cat = 7; tk->sprite = SPR_VAULT; tk->gone_flag = LAYER_OFFICIAL_FLAG;
 	int level = o->param >= 2 ? 2 : 1;
 	layer_objs_official_level = level;
 	ScriptsVault v = { 0 };
 	official_picks(level, &v);
-	tk->script = ta_official(in->text, LAYER_OFFICIAL_FLAG, LAYER_CLEARED_FLAG, level, profile.duel_won, official_duel_prize(level), &v);
+	tk->script = ta_vault(in->text, tk->gone_flag, level, &v);
 }
 
-/* A collector's vault (docs/game/meta/phase-two.md, gates): sealed until the profile's
- * Library holds enough chips, its talk then says how many; open, three
- * rare chips, one to take, in the folder's codes where they come in them */
+/* The Library count on arrival is the lock's count for this layer. */
 static void install_vault(Install *in, Talker *tk) {
-	tk->cat = 7; tk->sprite = SPR_GATE; tk->floor = true;
-	int need = meta_vault_need(run.depth), have = meta_library_count(-1);
+	tk->cat = 7; tk->sprite = SPR_VAULT; tk->gone_flag = LAYER_VAULT_FLAG;
+	in->out->vault_count = meta_library_count(-1);
 	ScriptsVault v = { 0 };
 	for (int k = 0; k < 3; ++k) {
 		char code = '*';
@@ -787,7 +776,7 @@ static void install_vault(Install *in, Talker *tk) {
 		}
 		vault_chip(&v, k, id, code);
 	}
-	tk->script = ta_vault(in->text, LAYER_VAULT_FLAG, need, have, &v);
+	tk->script = ta_vault(in->text, tk->gone_flag, 0, &v);
 }
 
 /* A Yes/No the director acts on (out->choice): its flag, not chosen yet,
@@ -934,6 +923,11 @@ static void install_talkers(Install *in, uint32_t archive) {
 		const Talker *t = &in->talkers[i];
 		uint32_t a = t->archive ? t->archive : archive;
 		NpcTalk looks = { t->cat, t->sprite, t->x, t->y, t->z, a, t->script, t->gone_flag, t->anim, t->floor };
+		if (t->rival && t->gone_flag >= 0) {
+			NpcBody left = guardian_body(11, 5), right = guardian_body(11, 3);
+			npcs->script[npcs->n++] = npc_rival(&looks, &left, &right, LAYER_RIVAL_LEFT_FLAG, LAYER_RIVAL_RIGHT_FLAG);
+			continue;
+		}
 		npcs->script[npcs->n++] = t->looks ? npc_talker_looks(&looks, &in->out->glitch_warp)
 			: t->behind ? npc_counter_talker(t->cat, t->sprite, t->x, t->y, t->z, t->anim, a, t->script, t->sx, t->sy)
 			: npc_talker(t->cat, t->sprite, t->x, t->y, t->z, t->anim >= 0 ? t->anim : t->cat == 7 ? 0 : 4, a, t->script, t->gone_flag, t->floor);

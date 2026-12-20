@@ -10,6 +10,8 @@ void duel_card_frame(void);
 void duel_card_describe(FILE *f);
 void duel_deleted(void);
 void resume_duel(void);
+bool duel_fought(void);
+bool duel_layer(void);
 void official_sync(bool resumed);
 void duel_roll(void);
 /* whether Chaud has called Lan before (his first words said) */

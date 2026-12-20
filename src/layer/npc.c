@@ -30,13 +30,6 @@
 #include "rom.h"
 #include "script_kit.h"
 
-/* A navi's radius (the game's is 4 units; a panel is 32), for talking and
- * collision both: with MegaMan's facing probes widened (npc_reach_install)
- * 10 answered 17 of 24 approaches in a measured test, 4 only 14. A wall's
- * push-out on a walkway can wedge MegaMan inside it; the director frees
- * him (unwedge). */
-#define NPC_TALK_RADIUS 10
-
 /* The commands that place a floor sprite at world (x, y, z) (12 bytes). */
 static int floor_place(uint8_t *s, int x, int y, int z) {
 	x += NPC_FLOOR_BACK; y -= NPC_FLOOR_BACK; z -= NPC_FLOOR_BACK;

@@ -53,6 +53,7 @@ const char *camera_holder(void) {
 	uint32_t cam = camera_at();
 	if (!cam) return "other";
 	if (board_holds()) return "board";
+	if (focused && D.duel_pan && !D.town) return "rival";
 	if (focused) return D.town ? "archive" : "arena";
 	uint8_t mode = emu_read8(cam + BN6_CAMERA_MODE);
 	if (mode == 0) return "still";

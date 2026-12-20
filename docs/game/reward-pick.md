@@ -21,8 +21,8 @@ what is built.
 | Pick | Its choices | B | Screen's name |
 | --- | --- | --- | --- |
 | A guardian's Guardian Data ([the NaviCust](navicust.md), 2) | up to three programs, then the BugFrags of none | to the BugFrags' row | PROGRAM DATA |
-| A collector's vault ([phase two](meta/phase-two.md)) | three chips | leaves, the vault keeps | VAULT |
-| An official gate ([the rival](rival.md)) | three chips | leaves, the gate keeps | CHIP ORDER (level 1), OFFICIAL VAULT (level 2) |
+| A collector's vault ([phase two](meta/phase-two.md)) | three chips | leaves, the vault keeps | CHIP VAULT |
+| An official gate ([the rival](rival.md)) | three chips | leaves, the gate keeps | CHIP ORDER (level 1), MEGACHIP VAULT (level 2) |
 | A won Server's pick | three chips | leaves | SERVER DATA |
 | A Glitch layer's copy ([the Glitch layer](glitch-layer.md)) | three chips | leaves | GLITCH DATA |
 | Mr.Prog's gift on the first layer | HPMemory x2, a chip (from ten archived kinds the chip archive's, a pack of two or three from twenty-five and fifty: its row "+1" or "+2", its box naming them all; [The chip archive](meta/archive.md)), a program | nothing: it waits for a pick | GIFT |
@@ -53,6 +53,29 @@ is ours to draw, and it composes BN6's own pieces rather than new art.
   moves; the words before the pick that said it (Mr.Prog's two boxes on
   the gift's chip and program, a vault chip's description and a "Take
   TrplShot J? We only get one!" before each take) are gone.
+
+## The vault door
+
+The collector's vault, Chip Order and MegaChip vault share the glass
+capsule from the Battle Lab. A travel pad stays flat. The capsule stands
+upright. On the map a lock becomes a chip when the prize is available.
+Once the native receipt is through, the capsule and its mark go together.
+L leaves it out of the directions.
+
+Checking a capsule opens the PET directly. A closed door shows one
+condition. It reads the Library count fixed on layer entry or the
+official clearance after this layer's duel. The field still belongs
+to the player on leaving. A closed door gives no hint of the rolls.
+
+The lock status and the progress counter use the PET information
+strip. Its white page holds one instruction, inset twelve pixels with
+space above and below. The wheel turns and the door opens within
+the time A already rests.
+The same Library card, list, codes, ITEMS counts and chip descriptions
+as the other picks are inside. The tag says how many to take. B leaves
+all three in place without another conversation. The native receipt
+gives one chip and sets the taken flag. A tap selects a row and a tap
+on the selected row works like A.
 
 ## What a choice shows
 
@@ -122,8 +145,7 @@ makes). Without it a first A pressed at the screen in its second and a
 half, the choice seen, did nothing, three picks of three, and read as a
 frozen screen (session 78); the press that took the gift unseen came at
 the same time after the screen opened, so the time alone cannot tell
-them apart, and the arrow tells the player instead. The hold is A's
-alone, for every kind: Up and Down move once the fade is done, and B
+them apart, and the arrow tells the player instead. Up and Down move once the fade is done and the vault door is clear. B
 takes nothing (it leaves a pick that keeps, or goes to the draft's
 skip row). No confirmation follows A: the
 screen is the look a question gave before.
@@ -151,8 +173,8 @@ screen is the look a question gave before.
   the screen's.
 - A choice closes it and starts the script that gives it through
   `talk_script`, in BN6's own "MegaMan got:" box; the taken flag is set
-  there as before, so a guardian's exit opens and a vault stands empty
-  as they did.
+  there as before. A guardian's exit opens. A claimed vault leaves
+  the field.
 - The autopilot presses A with rests on it, taking the first row, as it
   took the chat box's first option.
 - The state's `screen` line says `reward-pick` while it is up.

@@ -487,7 +487,7 @@ static bool build_layer(void) {
 	D.spin_due = false;
 	D.duel = false;
 	D.duel_verdict_due = false;
-	D.duel_card = D.duel_age = D.duel_offer = 0;
+	D.duel_card = D.duel_age = D.duel_offer = D.duel_pan = 0;
 	D.duel_hush = 0;
 	spins_sync();
 	D.bugs_known = false;

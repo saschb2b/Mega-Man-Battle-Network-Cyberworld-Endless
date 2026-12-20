@@ -358,8 +358,8 @@ int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms) {
 	int i = ta_script(t);
 	ta_if_told(t, c, again);
 	bool first = true;
+	ta_told(t, c);   /* frame the pair as he speaks */
 	ta_pages(t, terms, face, &first);
-	ta_told(t, c);
 	ta_end(t);
 	return i;
 }

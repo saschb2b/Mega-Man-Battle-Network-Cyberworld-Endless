@@ -23,6 +23,7 @@
 #include "gfx.h"
 #include "net_shapes.h"
 #include "platform.h"
+#include "reward_pick.h"
 #include "talk.h"
 
 Seen seen;
@@ -133,6 +134,12 @@ bool lock_shut(int k) { return D.active && !D.town && k < layer.nblocks && flag_
 
 static void see_locks(void) {
 	seen.locks = 0;
+	seen.vault_taken = seen.official_taken = seen.vault_locked = false;
+	if (D.active && !D.town) {
+		seen.vault_taken = flag_get(LAYER_VAULT_FLAG);
+		seen.official_taken = flag_get(LAYER_OFFICIAL_FLAG);
+		seen.vault_locked = vault_locked(layer_objs_official_level ? PICK_OFFICIAL : PICK_VAULT);
+	}
 	for (int k = 0; k < layer.nblocks && k < 8; ++k)
 		if (lock_shut(k)) seen.locks |= (uint8_t)(1u << k);
 	seen.flame = D.active && !D.town && flame_here();

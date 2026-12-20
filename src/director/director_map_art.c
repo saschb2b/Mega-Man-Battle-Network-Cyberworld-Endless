@@ -450,6 +450,20 @@ void map_art_icon(int x, int y, int kind, SDL_Color c, int frame, bool on_map) {
 	case MAP_SHOP: icon_shop(x, y, c); break;
 	case MAP_TRADER: icon_trader(x, y, c); break;
 	case MAP_BOSS: icon_boss(x, y, c, frame, on_map); break;
+	case MAP_SEALED:
+		fill_rect(x - 2, y - 4, 5, 4, MAP_OUTLINE);
+		fill_rect(x - 1, y - 3, 3, 3, WHITE);
+		fill_rect(x, y - 2, 1, 2, MAP_OUTLINE);
+		fill_rect(x - 3, y - 1, 7, 5, MAP_OUTLINE);
+		fill_rect(x - 2, y, 5, 3, c);
+		fill_rect(x, y + 1, 1, 2, MAP_OUTLINE);
+		break;
+	case MAP_VAULT:
+		fill_rect(x - 3, y - 4, 7, 9, MAP_OUTLINE);
+		fill_rect(x - 2, y - 3, 5, 5, c);
+		fill_rect(x - 1, y - 2, 3, 2, WHITE);
+		for (int i = -2; i <= 2; i += 2) fill_rect(x + i, y + 2, 1, 2, WHITE);
+		break;
 	case MAP_EVENT: icon_event(x, y, c); break;
 	case MAP_RIVAL: icon_rival(x, y, c); break;
 	default: break;
@@ -478,6 +492,11 @@ static void sensed_glyph(int x, int y, int kind, SDL_Color c) {
 	case MAP_RIVAL:
 		fill_rect(x - 1, y - 1, 3, 1, WHITE);
 		fill_rect(x - 1, y, 3, 2, c);
+		break;
+	case MAP_VAULT:
+		fill_rect(x - 1, y - 2, 3, 3, c);
+		fill_rect(x - 1, y + 1, 1, 1, WHITE);
+		fill_rect(x + 1, y + 1, 1, 1, WHITE);
 		break;
 	case MAP_EVENT:
 		fill_rect(x, y - 2, 1, 2, c);

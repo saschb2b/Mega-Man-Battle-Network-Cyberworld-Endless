@@ -33,7 +33,7 @@
  * information box under the window to the body's foot */
 #define CARD_X 7
 #define CARD_Y 17
-#define WIN_X 92
+#define WIN_X VAULT_LIST_X
 #define WIN_Y 17
 #define WIN_W (CORE_W - WIN_X - 7)
 /* The window fitted to its rows, the information box under it to the
@@ -41,7 +41,7 @@
  * the chat font's 13, as the Liberation pick's (a draft's four, its
  * programs and the BugFrags). Every pick then leaves the box four lines
  * whole; a longer text scrolls (info()), and --pick-fit lists them. */
-#define ROW_CHIP_H 16
+#define ROW_CHIP_H VAULT_ROW
 #define ROW_TEXT_H 13
 #define WIN_H(rows, row_h) (2 * LOOK_FRAME + 4 + (rows) * (row_h))
 #define INFO_Y(win_h) (WIN_Y + (win_h) + 2)
@@ -260,7 +260,8 @@ static void pack_info(const PickChoice *c, char *s, size_t n) {
 }
 
 static void info(int x, int y, int h) {
-	SDL_Rect r = look_info(x, y, WIN_W, h, reward_pick_label());
+	const char *label = RP.vault ? (RP.kind == PICK_ORDER ? "ORDER ONE" : "TAKE ONE") : reward_pick_label();
+	SDL_Rect r = look_info(x, y, WIN_W, h, label);
 	fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 1, LOOK_PAGE);
 	char s[200] = "";
 	if (RP.cursor >= RP.o.n) reward_pick_skip_info(s, sizeof s, RP.o.frags);
@@ -286,11 +287,17 @@ static void info(int x, int y, int h) {
 void director_draw_pick(void) {
 	if (!RP.up) return;
 	int x0 = P.core_x, y0 = P.core_y;
-	look_screen(x0, y0, CORE_W, CORE_H, reward_pick_title(RP.kind));
+	SDL_Rect body = look_screen(x0, y0, CORE_W, CORE_H, reward_pick_title(RP.kind));
+	if (RP.locked) {
+		vault_door(body);
+		look_fade_in(x0, y0, CORE_W, CORE_H, RP.t);
+		return;
+	}
 	card(x0 + CARD_X, y0 + CARD_Y);
 	int wh = win_h();
 	SDL_Rect f = look_window(x0 + WIN_X, y0 + WIN_Y, WIN_W, wh, 0, false);
 	for (int r = 0; r < reward_pick_rows(); ++r) row(f, r);
 	info(x0 + WIN_X, y0 + INFO_Y(wh), INFO_H(wh));
+	if (RP.vault) vault_door(body);
 	look_fade_in(x0, y0, CORE_W, CORE_H, RP.t);
 }

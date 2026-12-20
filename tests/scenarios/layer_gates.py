@@ -39,6 +39,16 @@ def words_only(start, what, *first):
     ])
 
 
+def sealed(start, what, kind):
+    """One readout, no chat or choice, no payment."""
+    return dict(START=start, STEPS=ARRIVE + [
+        ('do', f'by {what}; wait 10; press A; wait 40'),
+        ('expect', f'vaultlock={kind}'), ('expect', 'chat=closed'),
+        ('do', 'press B; wait 30'),
+        ('expect', 'screen=map'), ('same', HOLDS),
+    ])
+
+
 def asked(start, what, answer):
     """`what`'s question, its cursor on No as it comes up; No: the map, and
     nothing changed; Yes: its battle."""
@@ -63,11 +73,11 @@ MANY = {
     'navi-gate-declined': asked(f'{GATE},veteran', 'navigate', 'no'),
     'navi-gate-opens': asked(f'{GATE},veteran', 'navigate', 'yes'),
     # a collector's vault and a small Library: shut
-    'vault-shut': words_only(VAULT, 'vault'),
+    'vault-shut': sealed(VAULT, 'vault', 'vault'),
     # ... a Library that opens it: one of its three chips taken, and the vault is empty after
     'vault-pays-one-chip': dict(START=f'{VAULT},library=1', STEPS=ARRIVE + [
         ('do', 'by vault; wait 10'),
-        ('repeat', 'press A; wait 30', 'pickat=1/3', 30),
+        ('do', 'press A; wait 40'), ('expect', 'pickat=1/3'),
         ('expect', 'pickof=chip'),
         ('until', 'pickready=yes', 300),
         ('do', 'press A; wait 30'),
@@ -83,17 +93,17 @@ MANY = {
     # ... B leaves it shut and whole: nothing taken, the pick there again at the next A
     'vault-left-keeps': dict(START=f'{VAULT},library=1', STEPS=ARRIVE + [
         ('do', 'by vault; wait 10'),
-        ('repeat', 'press A; wait 30', 'pickat=1/3', 30),
+        ('do', 'press A; wait 40'), ('expect', 'pickat=1/3'),
         ('until', 'pickready=yes', 300),
         ('do', 'press B; wait 60'),
-        PAGED,                                                  # MegaMan's word on leaving it
+        ('expect', 'chat=closed'),
         ('expect', 'screen=map'),
         ('same', 'chips'),
         ('do', 'by vault; wait 10'),
-        ('repeat', 'press A; wait 30', 'pickat=1/3', 30),
+        ('do', 'press A; wait 40'), ('expect', 'pickat=1/3'),
     ]),
     # an official gate while ProtoMan is unbeaten here: its words, nothing given
-    'official-gate-shut': words_only(OFFICIAL, 'official'),
+    'official-gate-shut': sealed(OFFICIAL, 'official', 'order'),
     # a Server's strong virus signal: its offer on No
     'server-declined': asked(SERVER, 'challenge', 'no'),
     'server-taken': asked(SERVER, 'challenge', 'yes'),

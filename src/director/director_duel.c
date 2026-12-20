@@ -19,7 +19,7 @@
 
 /* Whether this run's duel on this layer is fought (the profile keeps the
  * last one's layer). */
-static bool duel_fought(void) {
+bool duel_fought(void) {
 	return run.side_kind == LAYER_NORMAL && profile.duel_depth == run.depth && profile.duel_run == run.seed;
 }
 
@@ -49,14 +49,14 @@ bool duel_called_before(void) {
 }
 
 /* Whether ProtoMan's duel stands on the layer. */
-static bool duel_layer(void) {
+bool duel_layer(void) {
 	for (int i = 0; i < layer.nobj; ++i)
 		if (layer.obj[i].type == OBJ_DUEL) return true;
 	return false;
 }
 
 /* The layer's official gate open where Chaud's clearance reaches its level
- * (its script reads LAYER_CLEARED_FLAG, docs/game/rival.md); the one beside
+ * (the pick reads LAYER_CLEARED_FLAG, docs/game/rival.md); the one beside
  * ProtoMan's duel opens to its winner alone, as the duel is won, and stays
  * as a CONTINUE (`resumed`) finds it (a playtester with the clearance found
  * it open before the duel, which then paid nothing but the record). Where

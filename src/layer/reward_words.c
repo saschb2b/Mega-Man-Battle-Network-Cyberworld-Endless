@@ -251,16 +251,11 @@ int ta_gate_reward(TextArchive *t, const char *navi, int chip, const char *chip_
 	return i;
 }
 
-int ta_vault(TextArchive *t, int flag, int need, int have, const ScriptsVault *v) {
-	char s[240];
-	if (have < need) {
-		/* (the telegraph first: the count it wants, and ours) */
-		snprintf(s, sizeof s, "@M A vault,Lan! With a collector's lock.|@M It opens for a Library of %d chips.|@M Ours has %d.|"
-			"@M Every chip we get counts,from any dive!", need, have);
-		return ta_say(t, FACE_MEGAMAN, s);
-	}
-	snprintf(s, sizeof s, "Our Library of %d opens the lock!|Three rare chips inside!|We can take one,Lan.", have);
-	return pick_three(t, PICK_VAULT, flag, v, s, "The vault's open,Lan.|We took our pick.", "Let's leave them for now.|The vault will keep.");
+/* No greeting between checking a capsule and seeing its contents.
+ * Its lock is read at the screen, including a duel just fought here. */
+int ta_vault(TextArchive *t, int flag, int level, const ScriptsVault *v) {
+	int kind = level == 0 ? PICK_VAULT : level == 1 ? PICK_ORDER : PICK_OFFICIAL;
+	return pick_three(t, kind, flag, v, NULL, NULL, NULL);
 }
 
 int ta_server_pick(TextArchive *t, int taken_flag, const ScriptsVault *v) {
@@ -275,13 +270,15 @@ int ta_copy_pick(TextArchive *t, int taken_flag, const ScriptsVault *v) {
 
 /* Three chips, one to take (event flag `flag` set as it is, after which
  * `empty` is said instead), on the pick's screen (reward_pick.h), which
- * shows each one's card; B leaves them (`leave`). A pick on the chat box
+ * shows each one's card. The three text arguments are NULL for a
+ * capsule. It leaves without a box on B and retires on a claim.
+ * A pick on the chat box
  * asked once more ("Take TrplShot J?") on a playtester's A pressed
  * through the words before it, which took the first for good (session
  * 55): the screen's keys rest as it opens instead (reward_pick_state.h). */
 static int pick_three(TextArchive *t, int kind, int flag, const ScriptsVault *v, const char *open, const char *empty_words, const char *leave_words) {
-	int empty = ta_say(t, FACE_MEGAMAN, empty_words);
-	PickOffer o = { .n = 3, .skip = (int16_t)ta_say(t, FACE_MEGAMAN, leave_words) };
+	int empty = empty_words ? ta_say(t, FACE_MEGAMAN, empty_words) : ta_closing(t);
+	PickOffer o = { .n = 3, .skip = leave_words ? (int16_t)ta_say(t, FACE_MEGAMAN, leave_words) : PICK_B_LEAVES };
 	for (int k = 0; k < 3; ++k) {
 		o.c[k] = (PickChoice){ .what = PICK_CHIP, .id = (uint16_t)v->chip[k], .code = (uint8_t)v->code[k], .script = (int16_t)ta_script(t) };
 		bool first = true;
@@ -291,38 +288,12 @@ static int pick_three(TextArchive *t, int kind, int flag, const ScriptsVault *v,
 		ta_end(t);
 	}
 	int i = ta_script(t);
-	uint8_t done[] = { 0xEF, 0x00, (uint8_t)flag, (uint8_t)(flag >> 8), (uint8_t)empty, 0xFF };  /* ts_check_flag */
-	ta_bytes(t, done, sizeof done);
-	bool first = true;
-	ta_pages(t, open, FACE_MEGAMAN, &first);
+	ta_if_flag(t, flag, empty);
+	if (open) {
+		bool first = true;
+		ta_pages(t, open, FACE_MEGAMAN, &first);
+	}
 	pick_open(t, kind, &o);
-	return i;
-}
-
-int ta_official(TextArchive *t, int flag, int open_flag, int level, int won, bool duel_prize, const ScriptsVault *v) {
-	char s[300];
-	snprintf(s, sizeof s, level >= 2 ? "Chaud's full clearance opens it!|The official vault,Lan!|Three Mega chips. We can take one."
-		: "Chaud's first clearance opens it!|An official Chip Order,Lan!|Chips we've held,delivered!|We can order one.");
-	int open = pick_three(t, level >= 2 ? PICK_OFFICIAL : PICK_ORDER, flag, v, s, "The gate's open,Lan.|We took our pick.", "Let's leave them for now.|The gate will keep.");
-	/* sealed until `open_flag`, which the director sets where Chaud's
-	 * clearance reaches the gate's level, as the layer begins or as a duel
-	 * on it is won (a gate beside the duel opens at once): the telegraph
-	 * first, whose clearance, and how far we are */
-	if (duel_prize)
-		snprintf(s, sizeof s, "@M ProtoMan's official gate,Lan.|@M %s|@M It opens if we beat him here!",
-			level >= 2 ? "The official vault's behind it.|@M Three Mega chips!" : "An official Chip Order's behind it!|@M Three chips we've held. We order one.");
-	else if (level >= 2)
-		snprintf(s, sizeof s, "@M An official gate,Lan!|@M It needs Chaud's full clearance.|@M The official vault's behind it. Three Mega chips!|"
-			"@M That takes three duel wins against ProtoMan.|@M The last is a NetBattle with him. We have %d.", won);
-	else
-		snprintf(s, sizeof s, "@M An official gate,Lan!|@M It needs Chaud's first clearance.|@M A Chip Order's behind it. Three chips we've held!|"
-			"@M We get to order one.|@M One duel win against ProtoMan opens it.|@M Not yet,though!");
-	int i = ta_script(t);
-	uint8_t check[] = { 0xEF, 0x00, (uint8_t)open_flag, (uint8_t)(open_flag >> 8), (uint8_t)open, 0xFF };  /* ts_check_flag */
-	ta_bytes(t, check, sizeof check);
-	bool first = true;
-	ta_pages(t, s, FACE_MEGAMAN, &first);
-	ta_end(t);
 	return i;
 }
 

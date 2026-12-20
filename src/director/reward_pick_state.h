@@ -4,6 +4,7 @@
 #define CW_REWARD_PICK_STATE_H
 
 #include <stdbool.h>
+#include <SDL.h>
 
 #include "reward_pick.h"
 
@@ -26,7 +27,7 @@
 #define PICK_VARIANTS 4
 
 typedef struct {
-	bool up;
+	bool up, vault, locked;
 	int kind;            /* PICK_* */
 	PickOffer o;         /* what it offers */
 	int cursor;          /* a choice's row, or o.n for the skip's */
@@ -45,6 +46,10 @@ typedef struct {
 } PickState;
 
 extern PickState RP;
+
+/* The vault's three rows double as its touch targets. */
+enum { VAULT_LIST_X = 92, VAULT_LIST_Y = 24, VAULT_ROW = 16, VAULT_RELEASE = 23, VAULT_OPEN = 44 };
+void vault_door(SDL_Rect room);
 
 /* The rows: the choices, and the skip's where it has one */
 int reward_pick_rows(void);
