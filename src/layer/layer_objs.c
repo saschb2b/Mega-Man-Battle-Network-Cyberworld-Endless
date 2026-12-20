@@ -39,7 +39,7 @@
 #define SPR_DEALER      62   /* GreenNavi, the Net Dealer's keeper in the game */
 #define SPR_TECH        69   /* GirlNavi, the NaviCust vendor */
 bool layer_objs_dealer_again, layer_objs_dealer_named;
-int layer_objs_duel_frames, layer_objs_duel_rung;
+int layer_objs_duel_frames, layer_objs_duel_rung, layer_objs_duel_foes;
 int layer_objs_official_level;
 bool layer_objs_duel_later;
 
@@ -801,7 +801,7 @@ static void install_choice(Install *in, const NetObj *o, Talker *tk) {
 	static char terms[GUARDIAN_TERMS_MAX];
 	if (o->type == OBJ_DUEL) {
 		if (layer_objs_duel_rung == 2) guardian_netbattle_terms(terms, sizeof terms);
-		else duel_terms(terms, sizeof terms, layer_objs_duel_rung);
+		else duel_terms(terms, sizeof terms, layer_objs_duel_foes, layer_objs_duel_rung);
 		/* (he logs out as the duel begins: one a layer) */
 		tk->gone_flag = flag;
 	}

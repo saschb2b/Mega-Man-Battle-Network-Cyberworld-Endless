@@ -3,13 +3,11 @@
 #include "director_duel.h"
 
 #include "audio.h"
-#include "data.h"
 #include "director.h"
 #include "director_see.h"
 #include "director_state.h"
-#include "director_folder.h"
-#include "duel_words.h"
 #include "emu.h"
+#include "flags.h"
 #include "text.h"
 #include "pet_look.h"
 #include "platform.h"
@@ -21,7 +19,6 @@ enum { LAND = 8, SEAL = 14 };
 static const SDL_Color INK = { 4, 24, 49, 255 }, SOFT = { 181, 214, 231, 255 };
 
 static struct {
-	int hp, max;
 	uint32_t was;
 	bool take;
 } panel;
@@ -39,8 +36,10 @@ void duel_card_frame(void) {
 	if (director_duel_shown()) return;
 	if (D.duel_card == DUEL_CARD_RESULT) {
 		if (!talk_busy()) D.duel_card = DUEL_CARD_OFF;
-		else if (director_cover() == COVER_CHAT && D.duel_age < 60 && ++D.duel_age == SEAL && profile.duel_beat)
-			audio_sfx(SFX_CHIP_OK);
+		else if (director_cover() == COVER_CHAT && D.duel_age < 60) {
+			++D.duel_age;
+			if (D.duel_age == SEAL && profile.duel_beat) audio_sfx(SFX_CHIP_OK);
+		}
 		return;
 	}
 	if (D.duel_offer && !talk_busy() && director_cover() == COVER_NONE && !(D.chosen & (1u << (D.duel_offer - 1)))) {
@@ -48,7 +47,6 @@ void duel_card_frame(void) {
 		D.duel_age = 0;
 		panel.take = false;
 		panel.was = KEY_A | KEY_LEFT | KEY_RIGHT;
-		director_megaman_hp(&panel.hp, &panel.max);
 		platform_picture_taps(true);
 		audio_sfx(SFX_SELECT);
 	}
@@ -59,7 +57,7 @@ void director_duel_keys(uint32_t keys) {
 	panel.was = keys;
 	if (D.duel_age < 60) ++D.duel_age;
 	int x, y;
-	if (platform_tap(&x, &y) && y >= P.core_y + 123 && y < P.core_y + 151 && x >= P.core_x + 16 && x < P.core_x + 224) {
+	if (platform_tap(&x, &y) && y >= P.core_y + 105 && y < P.core_y + 133 && x >= P.core_x + 16 && x < P.core_x + 224) {
 		bool take = x < P.core_x + 120;
 		now = take == panel.take ? KEY_A : KEY_LEFT;
 	}
@@ -82,12 +80,12 @@ void director_duel_keys(uint32_t keys) {
 /* A high gate can stay shut after a time trial, even a winning one.
  * Say what this particular race pays, before and after the fight. */
 static const char *prize(bool result) {
-	if (result && !profile.duel_beat) return "Gate closed";
-	if (layer_objs_official_level == 1) return result ? "Chip Order open" : "Chip Order";
+	if (result && !profile.duel_beat) return profile.duel_last.result == DUEL_STOPPED ? "Lan stopped the battle" : "Gate closed";
+	if (layer_objs_official_level == 1) return result ? "Chip Order open" : "Unlock Chip Order";
 	bool opens = result ? D.duel_opened : layer_objs_duel_rung == 2 || rival_clearance() == 2;
-	if (opens) return result ? "Vault open" : "MegaChip vault";
-	if ((!result && !profile.duel_won) || (result && profile.duel_won == 1)) return "First clearance";
-	return result ? "NetBattle next" : "A NetBattle next";
+	if (opens) return result ? "Vault open" : "Open the MegaChip vault";
+	if ((!result && !profile.duel_won) || (result && profile.duel_won == 1)) return result ? "First clearance" : "Earn first clearance";
+	return result ? "NetBattle next" : "Earn a NetBattle";
 }
 
 static const char *headline(void) {
@@ -95,7 +93,7 @@ static const char *headline(void) {
 	case DUEL_TIED: return "TIE";
 	case DUEL_HIT: return "HIT";
 	case DUEL_SLOW: return "SLOW";
-	case DUEL_STOPPED: return "STOP";
+	case DUEL_STOPPED: return "LOSS";
 	case DUEL_WITHDREW:
 	case DUEL_RAN: return "RAN";
 	default: return "WIN";
@@ -131,11 +129,11 @@ static void scorecard(void) {
 		label(x + 10, y + 18, "ProtoMan", SOFT, PIXFONT_LEFT);
 		label(x + 108, y + 8, a, WHITE, PIXFONT_RIGHT);
 		label(x + 108, y + 18, b, WHITE, PIXFONT_RIGHT);
-	} else look_text(x + 10, y + 10, "NetBattle", LOOK_TEXT, INK, TEXT_LEFT);
+	} else look_text(x + 10, y + 10, last.result == DUEL_RAN ? "Virus battle" : "NetBattle", LOOK_TEXT, INK, TEXT_LEFT);
 	int w = 164;
 	look_rule(x + 10, y + 28, w, LOOK_SHADE);
 	if (D.duel_age >= SEAL) {
-		pixfont_draw(x + 150, y + 10, headline(), WHITE, INK, PIXFONT_CENTER, 2);
+		pixfont_draw(x + 150, y + 10, headline(), WHITE, (SDL_Color){ 0 }, PIXFONT_CENTER, 2);
 		label(x + 92, y + 31, prize(true), LOOK_TEXT, PIXFONT_CENTER);
 		if (profile.duel_beat && D.duel_age < SEAL + 12)
 			fill_rect(x + 10 + (D.duel_age - SEAL) * 13, y + 28, 17, 1, WHITE);
@@ -143,58 +141,23 @@ static void scorecard(void) {
 	gfx_clip(NULL);
 }
 
-/* Keep repeats together. A long formation falls back to its size. */
-static void squad(char *out, size_t size) {
-	const Encounter *e = &D.duel_enc;
-	int ids[MAX_FOES], n = 0;
-	for (int i = 0; i < e->nfoes; ++i) {
-		const Foe *f = &e->foes[i];
-		if (f->kind != FOE_ROCK) ids[n++] = f->id >= 0 ? f->id : enemy_id(f->kind == FOE_NAVI, f->family, f->version);
-	}
-	size_t k = 0;
-	for (int i = 0; i < n && k < size; ++i) {
-		if (ids[i] == -2) continue;
-		char name[24] = "";
-		if (ids[i] >= 0) enemy_name(ids[i], name, sizeof name);
-		if (!name[0]) { k = 0; break; }
-		int count = 1;
-		for (int j = i + 1; j < n; ++j)
-			if (ids[j] == ids[i]) { ids[j] = -2; ++count; }
-		k += (size_t)snprintf(out + k, size - k, "%s%s", k ? ", " : "", name);
-		if (count > 1 && k < size) k += (size_t)snprintf(out + k, size - k, " x%d", count);
-	}
-	if (!k || k >= size || look_text_width(out) > 144) snprintf(out, size, "%d viruses", n);
-}
-
 /* One invitation over the field. The biggest type belongs to the one
  * thing to beat. The PET triangle alone marks the answer. */
 static void challenge_panel(void) {
 	int x = P.core_x, y = P.core_y, mid = x + 120;
 	int rung = layer_objs_duel_rung;
-	bool battle = rung == 2;
-	char hp[32], target[16], group[96], reward[64];
-	snprintf(hp, sizeof hp, "HP %d/%d", panel.hp, panel.max);
-	snprintf(reward, sizeof reward, "Win: %s", prize(false));
+	const char *goal = rung == 2 ? "NETBATTLE" : rung ? "PROTOMAN'S NO-HIT RACE" : "BEAT PROTOMAN'S TIME";
+	char time[16];
+	duel_clock(time, (uint32_t)layer_objs_duel_frames);
 	fill_rect(x, y, CORE_W, CORE_H, rgba(4, 20, 40, 211));
-	look_box(x + 16, y + 9, 208, 142, LOOK_NAVY_LO);
-	look_title(x + 28, y + 20, battle ? "NetBattle" : "ProtoMan", LOOK_TEXT);
-	label(x + 212, y + 20, hp, SOFT, PIXFONT_RIGHT);
-	const char *goal = battle ? "ONE ON ONE" : rung ? "BEAT HIS TIME WITHOUT A HIT" : "BEAT HIS TIME";
-	look_caps(mid - look_caps_width(goal) / 2, y + 38, goal, SOFT, INK);
-	if (battle) {
-		pixfont_draw(mid, y + 51, "ProtoMan", WHITE, INK, PIXFONT_CENTER, 3);
-	} else {
-		duel_clock(target, (uint32_t)layer_objs_duel_frames);
-		pixfont_draw(mid, y + 51, target, WHITE, INK, PIXFONT_CENTER, 3);
-		squad(group, sizeof group);
-		look_text(mid, y + 77, group, LOOK_TEXT, INK, TEXT_CENTER);
-	}
-	look_text(mid, y + 94, reward, LOOK_TEXT, INK, TEXT_CENTER);
-	label(mid, y + 111, duel_risk_words(rung), SOFT, PIXFONT_CENTER);
-	look_rule(x + 28, y + 124, 184, LOOK_SHADE);
-	look_text(x + 59, y + 129, battle ? "Battle" : "Race", LOOK_TEXT, INK, TEXT_LEFT);
-	look_text(x + 151, y + 129, "Later", LOOK_TEXT, INK, TEXT_LEFT);
-	look_choice(x + (panel.take ? 46 : 138), y + 129);
+	look_box(x + 16, y + 27, 208, 106, LOOK_NAVY_LO);
+	look_title(mid - look_title_width(goal) / 2, y + 41, goal, SOFT);
+	pixfont_draw(mid, y + 56, rung == 2 ? "ProtoMan" : time, WHITE, (SDL_Color){ 0 }, PIXFONT_CENTER, 3);
+	look_text(mid, y + 85, prize(false), LOOK_TEXT, INK, TEXT_CENTER);
+	look_rule(x + 29, y + 104, 182, LOOK_SHADE);
+	look_text(x + 57, y + 111, rung == 2 ? "Battle" : "Race", LOOK_TEXT, INK, TEXT_LEFT);
+	look_text(x + 150, y + 111, "Later", LOOK_TEXT, INK, TEXT_LEFT);
+	look_choice(x + (panel.take ? 44 : 137), y + 111);
 	look_fade_in(x, y, CORE_W, CORE_H, D.duel_age);
 }
 

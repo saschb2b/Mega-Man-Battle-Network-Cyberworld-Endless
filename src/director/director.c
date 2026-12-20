@@ -39,6 +39,7 @@
 #include "gamecall.h"
 #include "guardians.h"
 #include "loot.h"
+#include "looks_due.h"
 #include "nets_words.h"
 #include "netmap.h"
 #include "pet_text.h"
@@ -743,6 +744,9 @@ static bool astray_update(void) {
 static void emblem_notice(void) {
 	bool field = on_map() && !D.warping && !D.in_battle && !D.duel_verdict_due && (D.town || !D.area_card) && !cinema_busy() &&
 		!cinema_note_height() && !talk_busy() && !emu_read8(BN6_CHATBOX);
+	/* Full clearance also earns the colours. Their dialogue starts after
+	 * a short quiet spell that would otherwise consume the Emblem. */
+	if (field && looks_due_here()) field = false;
 	if (D.town && home_job_clear_frame(field)) field = false;
 	emblem_popup_frame(field);
 }

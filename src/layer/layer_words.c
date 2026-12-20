@@ -151,9 +151,12 @@ ShopWords vendor_words(char names[][16], int n) {
 	return (ShopWords){ hello, "More programs? Take a look!", "Sold out!|Everything I brought is yours!" };
 }
 
-/* The PET holds both the terms and the danger at the decision. */
-void duel_terms(char *terms, size_t n, int rung) {
-	snprintf(terms, n, "%s", rung ? "Fast enough,MegaMan. Now stay sharp." : "Let's see that speed,MegaMan.");
+/* ProtoMan knows his squad. MegaMan recognises a real threat. */
+void duel_terms(char *terms, size_t n, int foes, int rung) {
+	static const char *const count[] = { "Viruses", "One virus", "Two viruses", "Three viruses", "Four viruses" };
+	const char *who = count[foes >= 1 && foes <= 4 ? foes : 0];
+	snprintf(terms, n, "%s. %s|@M Real viruses,Lan! If they delete me,it's over!",
+		who, rung ? "Don't let them touch you." : "Your turn,MegaMan.");
 }
 
 /* The net's word on the act's guardian `navi`, a bystander's: who he is

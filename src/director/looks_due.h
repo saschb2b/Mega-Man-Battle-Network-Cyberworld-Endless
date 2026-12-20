@@ -4,10 +4,13 @@
 #ifndef CW_LOOKS_DUE_H
 #define CW_LOOKS_DUE_H
 
+#include <stdbool.h>
 #include <stdio.h>
 
 /* Each frame on a layer or at home. */
 void looks_due_frame(void);
+/* A palette which will be announced on this field, after it settles. */
+bool looks_due_here(void);
 /* The key item the game gave (EV_ITEM_GIVEN): the run's rare find picked
  * up, where `palette` is the layer's (layer_objs.h's look_palette). */
 void looks_item_given(int item, int palette);

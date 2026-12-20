@@ -5,7 +5,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-const char *duel_risk_words(int rung);
 const char *duel_call_words(void);
 void verdict_words(char *out, size_t size, int previous, bool promoted);
 

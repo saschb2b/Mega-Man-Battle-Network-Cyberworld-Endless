@@ -72,7 +72,7 @@ void official_sync(bool resumed) {
 }
 
 /* the last verdict this game gave, for the state: beat (his time, and on
- * the second rung unhit), slow, hit (in time, but hit on the second rung),
+ * the second rung unhit), slow, tie, hit (in time but hit on the second rung),
  * lost (the battle itself), none yet */
 static const char *verdict_said = "none";
 
@@ -156,6 +156,9 @@ void duel_roll(void) {
 	 * of BN5's Powies made another's act 1 race "mostly luck", session 76) */
 	for (int tries = 0; layer_objs_duel_rung != 2 && tries < 8 && !duel_race_fair(&D.duel_enc); ++tries)
 		D.duel_enc = make_encounter(run.depth, run.biome, ENC_NORMAL);
+	layer_objs_duel_foes = 0;
+	for (int i = 0; i < D.duel_enc.nfoes; ++i)
+		if (D.duel_enc.foes[i].kind == FOE_VIRUS) ++layer_objs_duel_foes;
 	if (emu_debug_on()) {
 		fprintf(stderr, "duel squad (rung %d):", layer_objs_duel_rung);
 		for (int k = 0; k < D.duel_enc.nfoes; ++k) fprintf(stderr, " %d/%d/%d", D.duel_enc.foes[k].kind, D.duel_enc.foes[k].family, D.duel_enc.foes[k].version);

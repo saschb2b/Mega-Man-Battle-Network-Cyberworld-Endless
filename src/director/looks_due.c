@@ -55,6 +55,8 @@ static void moments(void) {
 	if (D.active && D.town && run_season() == SEASON_DECEMBER) looks_milestone(LOOK_HOLIDAY);
 }
 
+bool looks_due_here(void) { return (looks_untold() & ~L.home) != 0; }
+
 void looks_due_frame(void) {
 	looks_milestones();
 	moments();

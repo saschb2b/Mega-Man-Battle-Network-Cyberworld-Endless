@@ -60,8 +60,8 @@ clearance opens), which only matter to a player who plays on.
   rivalry adds one term, so each duel teaches one thing.
 - **Telegraph honestly**: the squad, ProtoMan's time and the term are said
   before the player accepts; the verdict is BN6's own DeleteTime.
-- **Fair challenge, cheap retry**: a lost duel costs only the HP spent,
-  the time to beat stays known, and ProtoMan comes back.
+- **Fair challenge, cheap retry**: missing the time costs only the HP spent.
+  The viruses can still delete MegaMan. ProtoMan comes back.
 - **Meta as variety, not power**: Chaud's clearance opens places, not
   stats: official gates, whose chips are a pick of three, not a stat.
 - **The risky elite** (Hades' Charon, Slay the Spire's burning elites):
@@ -73,39 +73,26 @@ clearance opens), which only matter to a player who plays on.
 
 ## The duel
 
-1. **Chaud's call.** On a duel's layer, after the arrival words, Lan's
-   PET rings: "Lan. It's Chaud. ProtoMan's on this layer. He busted a
-   squad here in 0:14.20. Think MegaMan can do better?", and Lan answers
-   ("You're on, Chaud!"). Before the first win Chaud says what it earns:
-   "Beat it, and you'll have my first clearance: the official Chip Orders
-   open for it." L's briefing names ProtoMan's way, and the map
-   marks him. Who Chaud is (the Endless Net, the Nest's copies, ProtoMan
-   the real thing) he says the first time alone, Lan's "Huh!? Chaud!?"
-   right after his name; to a profile that has heard him (a duel in the
-   record, or a call of his heard: the profile keeps it as the call
-   plays, `HEARD_CHAUD`) he opens with the record, or "Lan, it's Chaud
-   again." where none was fought. Before, the record alone chose, and
-   Lan's surprise came after seven boxes of Chaud's: a playtester heard
-   the first words again in a second run (session 76). Then the depth a
-   run had reached stood in for a call heard, and counted a test start's
-   dropped in deeper and deleted before any call: two fresh profiles'
-   first call opened "it's Chaud again" (session 77).
-2. **The ring.** ProtoMan stands on the layer, off the way on. His words
-   give the terms: the squad's size ("a pair of viruses"), his time and
-   the rung's rule; then MegaMan the stake ("Real viruses, Lan. If they
-   delete us, the dive's over, so let's be at full HP."). The choice
-   starts on No: MegaMan's "Race his time?" for a race, as he asks the
-   layer's other risks (ProtoMan's "Take the duel?" read as a fight with
-   him, session 76), ProtoMan's "Take the duel?" for the netbattle.
-   ProtoMan greets MegaMan as the old rival he is, and names the race
-   Chaud's call set, not a second one: "MegaMan. You heard Chaud. Three
-   viruses here. 0:12.00. Beat that." (he had said who he was and the
-   time again, nine boxes on every talk: a playtester read two
-   challenges, or one told twice, session 76). A later talk on the
-   layer, after a No, is his time in one box ("...Well? 0:09.70. Beat
-   it.", "Without a hit." on the no-hit rung, "...Well,MegaMan? I'm
-   waiting." for the netbattle) and the question: kai13 sat through his
-   terms again (session 78).
+1. **Chaud's call.** After the arrival, Chaud gives Lan a target or
+   challenges him to a NetBattle. The first call distinguishes the real
+   ProtoMan from the Nest's copies. Hearing it sets `HEARD_CHAUD` even if
+   Lan walks away. A later call can pick up the last result. After a
+   tie Chaud wants to settle it. After Lan stopped the fight he asks
+   about a rematch. The total score alone could never tell those apart.
+   L and the map still help the player find ProtoMan.
+2. **The invitation.** On the first visit ProtoMan names the size of the
+   squad and MegaMan recognises real viruses. For the NetBattle, Lan
+   says what he intends to do if the fight goes badly. The [voice
+   rule](../voice/rules.md#directions-from-the-owner) applies to menu
+   text too. Nobody predicts a rescue.
+
+   The field holds under one PET window. Read the challenge, the time
+   to beat or the opponent, then the prize. The only bright green mark
+   is the choice triangle. **Later** starts selected. B leaves too.
+   Talking again goes straight to the same invitation. Only **Race** or
+   **Battle** spends the attempt. The clock comes from the same roll as
+   Chaud's call. A first race on a vault layer can earn clearance for
+   Chip Orders while that vault stays sealed.
 3. **The squad.** One of the act's own formations, in its band: the same
    viruses ProtoMan busted, fixed by the layer's seed alone. Not by the
    battles fought before it, which keep the random battles from
@@ -138,12 +125,20 @@ clearance opens), which only matter to a player who plays on.
      leaves the screen, before the player can act);
    - rung 2: the netbattle: ProtoMan faces MegaMan himself (below);
    - after it, the rungs again, tighter.
-6. **The verdict.** BN6's results screen shows the DeleteTime; then
-   Chaud: a win ("...0:12.80. Not bad, Lan. ProtoMan, we train
-   harder."), a loss ("0:15.10. Too slow."), a hit taken on rung 1 ("You
-   took a hit. That doesn't count.").
-7. **The record.** Wins and losses in the profile; Dad's Records mail
-   lists "Chaud and ProtoMan 2-1", and the run's summary names a duel won.
+6. **The verdict.** After BN6's results, a small window beside the HP
+   shows both times during Chaud's reply. A tie goes to ProtoMan. A
+   faster time with a hit on the second rung reads HIT. A NetBattle has
+   no clock. The line below the result names the gate opened or what
+   was earned when the gate stayed shut. The [Emblem
+   notice](meta/achievements.md#the-emblem-as-a-shortcut) waits for the
+   field to be free, including the first announcement of ProtoMan's
+   colours.
+7. **The record.** Dad's Records mail gives the score and next challenge.
+   If the last duel was a completed race, another page compares its
+   times. The Navi Log keeps the score beside Quick draw and Clearance.
+   CHAT is MegaMan's recollection. A race lost to deletion skips the
+   reply on the field but still gives Chaud something to remember.
+
    A duel counts once: the profile keeps the last one's run and layer and
    its result, and a CONTINUE from the layer's checkpoint, made before it,
    finds it fought: ProtoMan gone, Chaud's call made, the gate beside him
@@ -161,8 +156,8 @@ plays: the rivalry's top rung sounds like none of its races or guardians
 - **From the third act.** His attacks are his 1800 HP version's: his first
   slash deleted a 100 HP MegaMan. Before the third act (a later run's
   first acts), Chaud's call and ProtoMan's words say where he will wait,
-  in the net's own words ("past the next two guardians"), and what a win
-  opens, and nothing is asked; the official gate on that layer opens to
+  in the net's own words ("past the next two guardians"). The invitation
+  waits until then. The official gate on that layer opens to
   Chaud's clearance, as any other does, having no duel to be the prize
   of. From it on, his HP is half the act's guardian band's top at most
   (500 in act 3), given as he spawns (a hook on BN6's spawn, docs/
@@ -187,11 +182,9 @@ plays: the rivalry's top rung sounds like none of its races or guardians
   and the battle ends at once as BN6's draw ends one, its DRAW! not shown,
   as an escape ends (result 3, no reward, his HP as it stands;
   `src/director/battle_spare.c`; [BN6's battles, the battle loop and
-  banners](../rom/battle.md)). Lan stopped the battle: Chaud's "Hmph. You stopped it just
-  in time. That one's ProtoMan's,Lan.", the duel lost, the clearance not
-  given. The stake is said before the choice as it is: "He hits hard,
-  Lan..." and Lan's "If it goes bad,I'm stopping it!". The battle still
-  lets him run (a loss, Chaud's "You ran,Lan?").
+  banners](../rom/battle.md)). Lan stopped the battle. The duel is lost.
+  Lan can promise to stop it beforehand. MegaMan can thank him when it
+  actually happens. Running from the fight counts as a loss too.
   Until 0.15.1 the deletion ended the run, the stake said ("If ProtoMan
   deletes us, the dive's over."). The statistics of 6 to 26 October 2026
   had it ending 30 of 88 lost runs, for 24 players, 12 of them on layer 8,
@@ -202,7 +195,7 @@ plays: the rivalry's top rung sounds like none of its races or guardians
   still lasted 12 seconds, 90 to 150 a hit. The owner's call, 26 October
   2026: a lost netbattle costs the HP and the clearance, never the run.
   A race's squad (rungs 0 and 1) deletes as any battle does.
-- **Won**, Chaud: "...Log out, ProtoMan. You beat him, Lan." and his full
+- **Won**, Chaud: "...Jack out, ProtoMan. You beat him, Lan." and his full
   clearance.
 
 ## Chaud's clearance
@@ -212,19 +205,12 @@ netbattle). Official gates stand on normal layers from the second act,
 one layer in four (from the layer's seed, not its rolls), never with a
 Navi gate, a vault or a dark warp; each is level one or two. And one
 stands on every act's duel layer, beside ProtoMan, the only gate there:
-level one in the first two acts, two from the third. Chaud's call says so
-("There's one on this layer"). A gate elsewhere opens as soon as the
-clearance reaches its level; the one beside ProtoMan is his duel's prize
-and opens to its winner alone, the clearance at its level (a first win
-earns both at once), MegaMan saying it will (event flag `0x1456`, which
-the director sets as a layer begins and as a duel is won; the gate's
-script reads it). A playtester's promise of official gates had pointed at
-gates he never met; a later one, cleared, found ProtoMan's gate open
-before the duel, which then paid the record alone. For one already
-cleared, Chaud's call names what the win opens ("Beat it, and the
-official gate beside him opens"), and after the second rung's win the
-next rung and its door ("Next time, no race: ProtoMan faces MegaMan
-himself. Beat him, and my full clearance is yours.").
+level one in the first two acts, two from the third. A gate elsewhere opens once
+the clearance reaches its level. Beside ProtoMan it takes a win on this
+layer as well. The director sets `LAYER_CLEARED_FLAG` (0x1456) for the
+gate script. An invitation names the reward within reach. A player with
+full clearance can still win the local gate after the rivalry cycles
+back to a race.
 
 - **Sealed**, MegaMan says for whom it opens: "It opens once we've won a
   duel against ProtoMan. Not yet!", "It takes three duel wins against
@@ -239,12 +225,8 @@ himself. Beat him, and my full clearance is yours.").
   uncommon and rare ones, the common ones only while it holds too few (a
   playtester's order offered IceSeed at 10). Each shows what it hits for.
 - **Level two: the official vault.** Three Mega chips, one to take.
-- Chaud says so as the clearance is earned: "You've earned my first
-  clearance, Lan. The official Chip Orders open for you now.", then "My
-  full clearance, Lan. Every official gate opens for you now." The gates
-  name the level that opens them ("Chaud's first clearance opens it!"): a
-  playtester read "Chaud's clearance" at a Chip Order as the full one,
-  which Chaud had just said was still to win.
+- Chaud names the clearance when Lan earns it. After the second win he
+  offers full clearance for beating ProtoMan himself.
 
 ## What BN6 gives it
 
@@ -254,6 +236,9 @@ himself. Beat him, and my full clearance is yours.").
   [ROM data](../rom/overview.md).
 - A hit: BN6's object_subtractHP taking HP from MegaMan's battle object,
   seen by a hook while the duel's battle runs ([Hooks](../engine/emulation/hooks.md)).
+- The white circle on ProtoMan's helmet is in the original portrait.
+  Comparing the field greeting to Gregar's own chat at the same blink
+  matched all 1,920 pixels of the 40 by 48 face.
 - Chaud's face (the chat's `@C`), ProtoMan's overworld sprite (`0x3B`)
   and his navi (`11`, for the netbattle): his AI and attacks BN6's, but
   for his cross, which in BN6 can leave him untouchable for the rest of
@@ -279,7 +264,7 @@ himself. Beat him, and my full clearance is yours.").
   guardian's layer, and never forced.
 - **A netbattle that ends a run unfairly**: it did, a third of lost runs
   (The netbattle, above); now his deleting blow ends the battle, not the
-  run. Optional, starting on No, its stake said, a run from it allowed,
+  run. Optional, starting on Later, its stake said, a run from it allowed,
   from the third act only, with his HP at half the act's guardian band's
   top and his tells in Dad's mail. What to watch now is the other side: a
   loss too cheap to fear. It leaves MegaMan at 1 HP with a layer's heal

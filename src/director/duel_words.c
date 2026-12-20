@@ -12,10 +12,10 @@
 static const char *challenge(void) {
 	switch (profile.duel_last.result) {
 	case DUEL_FASTER: return "You had the speed,Lan.";
-	case DUEL_CLEAN: return "You didn't take a single hit.";
+	case DUEL_CLEAN: return "You met my terms,Lan.";
 	case DUEL_HIT: return "That hit cost you the race,Lan.";
 	case DUEL_TIED: return "Same time down to the last digit...|@C Let's settle it,Lan.";
-	case DUEL_SLOW: return "Hmph. Think you can catch us now,Lan?";
+	case DUEL_SLOW: return "Still chasing us,Lan?";
 	case DUEL_RAN: return "Planning to stick around this time,Lan?";
 	case DUEL_DELETED: return "MegaMan's all right,Lan?|@L You bet! We're back for a rematch!";
 	case DUEL_VICTORY: return "ProtoMan's been training since you beat him.|@C How about you,Lan?";
@@ -39,12 +39,14 @@ const char *duel_call_words(void) {
 	else {
 		char time[16];
 		duel_clock(time, (uint32_t)layer_objs_duel_frames);
-		snprintf(test, sizeof test, "ProtoMan busted these viruses in %s.|@C %s", time,
+		snprintf(test, sizeof test, "ProtoMan cleared a squad here in %s.|@C %s", time,
 			layer_objs_duel_rung ? "Beat that without taking a hit." : "Think MegaMan's faster?");
 	}
-	const char *stake = !rival_clearance() ? "|@C Beat him and I'll clear you for Chip Orders."
-		: layer_objs_duel_rung == 2 && rival_clearance() == 1 ? "|@C Win and I'll clear you for the vaults." : "";
-	snprintf(call, sizeof call, "@C %s|@C %s%s|@L You're on,Chaud!", opening, test, stake);
+	const char *stake = !rival_clearance() ? "|@C Win and I'll clear you for Chip Orders."
+		: layer_objs_duel_rung == 2 && rival_clearance() == 1 ? "|@C Win and I'll clear you for the vaults."
+		: layer_objs_official_level > rival_clearance() ? "|@C The vault waits till you beat ProtoMan himself." : "";
+	snprintf(call, sizeof call, "@C %s|@C %s%s|@L %s", opening, test, stake,
+		layer_objs_duel_rung == 2 ? "Finally!" : "Hey,MegaMan! Hear that!?");
 	return call;
 }
 
@@ -62,8 +64,8 @@ static const char *reaction(int previous) {
 		if (previous == DUEL_STOPPED) return "@L Didn't have to stop it this time!|@C ...No. You beat us fair and square.";
 		return profile.duel_won == 3 ? "@C ...Jack out,ProtoMan.|@C You beat him,Lan."
 			: "@C Hmph. We trained for that,too...|@L Good battle,ProtoMan!";
-	case DUEL_CLEAN: return previous == DUEL_HIT ? "@C ...Not a scratch this time.|@L How's THAT,Chaud!?"
-		: "@C ...Not a scratch.|@L We did it,MegaMan!";
+	case DUEL_CLEAN: return previous == DUEL_HIT ? "@C You made it look easy this time.|@L How's THAT,Chaud!?"
+		: "@C Fast and clean,Lan.|@L We did it,MegaMan!";
 	default:
 		if (previous == DUEL_TIED) return "@C ...That settles it.|@L We got him,MegaMan!";
 		if (profile.duel_won == 1 && profile.duel_lost) return "@L We finally beat his time!!|@C ...Not bad,Lan.";
@@ -89,8 +91,4 @@ void verdict_words(char *out, size_t size, int previous, bool promoted) {
 		break;
 	}
 	snprintf(out, size, "%s%s", reaction(previous), next);
-}
-
-const char *duel_risk_words(int rung) {
-	return rung == 2 ? "Lan stops the fight at 1 HP." : "Deletion ends the dive.";
 }

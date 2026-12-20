@@ -213,9 +213,9 @@ extern bool layer_objs_dealer_again;
 extern bool layer_objs_dealer_named;
 /* Set before layer_objs_install on a duel's layer (docs/game/rival.md): ProtoMan's
  * time to beat, in frames, the rivalry's rung (0 his time, 1 his time
- * without a hit, 2 a netbattle with him), and whether the netbattle waits
+ * without a hit, 2 a netbattle with him), his virus count and whether it waits
  * for a later act (ProtoMan then names it, and asks nothing). */
-extern int layer_objs_duel_frames, layer_objs_duel_rung;
+extern int layer_objs_duel_frames, layer_objs_duel_rung, layer_objs_duel_foes;
 /* The bystanders' Navi, its list-6 sprite and mugshot: BN6's HeelNavi,
  * or another game's on its area's layers, and the one they take turns
  * with (the same, or another the area lends; set before

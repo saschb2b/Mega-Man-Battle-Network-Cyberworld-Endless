@@ -434,6 +434,12 @@ them applied: docs/voice/README.md says how.
 Standing directions from the dashboard land here, in the owner's words
 with the date, and outrank the rest of this page where they differ.
 
+- **20 December 2026, on ProtoMan's invitation.** Check [what the speaker
+  can know](../game/meta/what-megaman-knows.md) at that moment. This applies to descriptions and the Navi Log
+  as well as dialogue. Lan can promise to stop a dangerous NetBattle.
+  MegaMan cannot predict the rescue or the HP he would have left. He
+  can thank Lan after it happens. See [the duel](../game/rival.md#the-duel).
+
 - **29 November 2026, on MegaMan's read at a fork** ("Where this pad
   leads... Someone's selling programs!"): "that is so ai speak. no way
   that is how megaman would talk". He says what he senses, straight; no

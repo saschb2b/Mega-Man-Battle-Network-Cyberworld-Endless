@@ -277,7 +277,10 @@ void emu_to_title(void) {
 static int frames_speed(void) { return director_lab_loading() ? LAB_LOAD_SPEED : dev.speed; }
 /* whether the i-th of the game's frames to the one shown runs: a speed's count of them (the Lab's ending as its field
  * is up), or fast forward's */
-static bool frame_goes_on(int i, int speed) { return speed > 1 ? i < speed && !director_lab_shown() : fast_forward_goes_on(i); }
+static bool frame_goes_on(int i, int speed) {
+	if (i && director_duel_shown()) return false;
+	return speed > 1 ? i < speed && !director_lab_shown() : fast_forward_goes_on(i);
+}
 
 /* the game held under a screen of the engine's this frame, and the scene's
  * own Options and the touch controls' menu (main.c): its music carried on

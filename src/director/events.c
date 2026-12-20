@@ -22,7 +22,7 @@
 #include "xchips_wide.h"
 
 /* SetEventFlag runs for every flag the game sets, many a frame: an event
- * only for a layer's choice, which a Yes in its chat sets (the chat's
+ * only for a layer's greeting or choice, set from its script (the chat's
  * EA 00 command), for a request taken or settled at home, on BN6's
  * Request BBS too, and for a reward pick's flags, which its script sets
  * (the pick opens from these alone, issue #734) */
