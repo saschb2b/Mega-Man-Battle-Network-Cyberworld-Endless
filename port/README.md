@@ -11,8 +11,8 @@ for its map of the game's data.
 
 Keep your own **Mega Man Battle Network 6: Cybeast Gregar (USA)** in
 the `gba` folder beside `ports`, or copy it to `ports/cyberworld/rom/`.
-The game checks both for BN6 and the optional BN5 Double Team DS and BN4
-Red Sun or Blue Moon (USA). Use a `.gba`, a `.nds` or one game per ZIP. File names do not matter. Nothing from the game is included in this port.
+You also need **BN5 Double Team DS (USA)** and **BN4 Red Sun or Blue Moon
+(USA)**. The game checks both folders for all three games. Use a `.gba`, a `.nds` or one game per ZIP. File names do not matter. Nothing from the game is included in this port.
 
 Saves go to `ports/cyberworld/savedata/`.
 

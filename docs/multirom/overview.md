@@ -1,7 +1,7 @@
 ---
 type: Overview
 title: "Other games' ROMs"
-description: "Optional ROMs of other Battle Network games, BN5 first: what their data lends a run (net areas, music, virus families, Navis, chips, Souls), how it moves into BN6's engine, and where it stands."
+description: "The required BN5 and BN4 ROMs, the PSP exception and what their data lends a run (net areas, music, virus families, Navis, chips, Souls), how it moves into BN6's engine, and where it stands."
 tags: [multirom, bn5]
 generated: { by: claude-code/unrecorded, at: 2026-09-30T23:07:06Z }
 ---
@@ -9,10 +9,14 @@ generated: { by: claude-code/unrecorded, at: 2026-09-30T23:07:06Z }
 # Other games' ROMs
 
 Cyberworld Endless runs Battle Network 6: Cybeast Gregar in mGBA and
-directs it. Where a player has other Battle Network games' ROMs beside
-BN6's, they can lend a run what their data holds: more net areas, towns,
-music, bystanders. BN6 stays the one ROM a run needs; each other is
-optional, and the more there are, the bigger the pools a run draws from.
+directs it. On every system except PSP, starting or continuing also needs
+Battle Network 5: Double Team DS and one edition of Battle Network 4, Red
+Sun or Blue Moon. All three are unmodified US dumps. See [What you need](../GUIDE.md#what-you-need)
+for the hashes and [How it is built](how-it-is-built.md) for the checks.
+
+PSP runs on Gregar alone. Its roughly 27 MB heap cannot hold the measured
+BN6 run and two more 8 MB buffers. It skips both files even when they are
+beside Gregar.
 
 ## Contents
 

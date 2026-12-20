@@ -38,7 +38,7 @@ Explore **{{articles}} articles** about [[Cyberworld_Endless]], from your [[Inst
 
 **Cyberworld Endless** is a roguelike for *Mega Man Battle Network 6: Cybeast Gregar*. Its battles, chips, PET, shops and music are BN6's own, running from the player's ROM; the game builds a net around them that is new on every run, one layer at a time. A [[Run|run]] goes three [[Acts|acts]] down to the [[Nest|Cybeast Nest]], each act ending at a [[Guardians|guardian]]'s arena, with [[Home|home]] in [[Central_Town]] between them.
 
-With the ROMs of [[Battle_Network_5]] and [[Battle_Network_4]] beside BN6's, their areas, viruses, chips and Navis join the runs. Through the gate in [[Lan's_HP]] a run reaches the [[Net_Square]], where players meet, [[Trade_Central|trade chips]] and fight [[NetBattles]].
+All systems except [[PSP]] also require [[Battle_Network_5]] Double Team DS and either edition of [[Battle_Network_4]]. Their areas, viruses, chips and Navis join the runs. Through the gate in [[Lan's_HP]] a run reaches the [[Net_Square]], where players meet, [[Trade_Central|trade chips]] and fight [[NetBattles]].
 
 Raise a partner in the [[Virus_Den]] or read about the [[Unlocks|other things you keep between runs]].
 

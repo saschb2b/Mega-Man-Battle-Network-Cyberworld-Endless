@@ -7,7 +7,8 @@ the PortMaster handheld port: the same game in a window on a Linux PC.
 
 You need **Mega Man Battle Network 6: Cybeast Gregar (USA)** as an
 unmodified `.gba` file (SHA-1 `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`).
-Copy it into either:
+You also need **BN5 Double Team DS (USA)** (`.nds`) and **BN4 Red Sun
+or Blue Moon (USA)** (`.gba`). Copy all three into either folder.
 
 - `~/.local/share/cyberworld-endless/rom/` (created on the first start), or
 - the `rom/` folder next to `cyberworld-endless`.

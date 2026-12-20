@@ -10,15 +10,15 @@ hatnote: A fault in the game is not a question: see [[Reporting_bugs]]. A game t
 
 ## Which ROM do I need?
 
-*Mega Man Battle Network 6: Cybeast Gregar* (USA), unmodified, as the `.gba` file dumped from your own cartridge. Its SHA-1 is `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. The file's name does not matter: the game checks what is in it. Cybeast Falzar, other regions and the Legacy Collection's version do not work yet. [[ROMs]] has the files the game takes and what it says when it refuses one.
+Only [[PSP]] runs on Gregar alone. Other systems require the US versions of BN6 Cybeast Gregar, BN5 Double Team DS and either BN4 Red Sun or Blue Moon. Use *Mega Man Battle Network 6: Cybeast Gregar* (USA), unmodified, as the `.gba` file dumped from your own cartridge. Its SHA-1 is `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. The file's name does not matter: the game checks what is in it. Cybeast Falzar, other regions and the Legacy Collection's version do not work yet. [[ROMs]] has the files the game takes and what it says when it refuses one.
 
 ## Can Battle Network 5 join in?
 
-Yes, if you have it. Put *Mega Man Battle Network 5: Double Team DS* (USA), unmodified, in the same folder as the BN6 ROM, and six of BN5's net areas turn up in runs in their own tiles and music, with BN5's viruses, chips, DarkChips and Navis, all fought in BN6's engine. In a SOUL BN5 run a beaten Navi of BN5's gives his Soul. The title says **BN5 found** as the game starts. [[Battle_Network_5]] lists what the ROM brings and how the game finds it.
+Yes, on every system except PSP. Put *Mega Man Battle Network 5: Double Team DS* (USA), unmodified, in the same folder as the BN6 ROM, and six of BN5's net areas turn up in runs in their own tiles and music, with BN5's viruses, chips, DarkChips and Navis, all fought in BN6's engine. In a SOUL BN5 run a beaten Navi of BN5's gives his Soul. [[Battle_Network_5]] lists what the ROM brings and how the game finds it.
 
 ## Can Battle Network 4 join in?
 
-Yes, the same way. *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) beside the BN6 ROM adds five of BN4's net areas, nine of its Navis as guardians, nine virus families, its chips and Program Advances, and a tournament of three Navis in a row on BN4's own bracket. The title says **BN4 found**. [[Battle_Network_4]] has the lists.
+Yes, the same way. *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) beside the BN6 ROM adds five of BN4's net areas, nine of its Navis as guardians, nine virus families, its chips and Program Advances, and a tournament of three Navis in a row on BN4's own bracket. [[Battle_Network_4]] has the lists.
 
 ## How do I play online?
 
@@ -26,7 +26,7 @@ Through the gate in Lan's HP, where every run begins and where MegaMan comes hom
 
 ## What is the NetPass?
 
-What your games open online, as four stamps. **Square** is everyone's, with BN6 alone: walking, phrases and emotes, cards, the board and reading the trade offers. **Arena**, **Trade** and **DeepNet** need every game this version supports online: BN6 Cybeast Gregar, BN5 Team Colonel and BN4 Red Sun or Blue Moon, all USA. It is a key item in the PET, and it shows at the gate before you go. [[NetPass]] says what each stamp opens.
+What your games open online, as four stamps. **Square** is everyone's: walking, phrases and emotes, cards, the board and reading the trade offers. **Arena**, **Trade** and **DeepNet** need every game this version supports online: BN6 Cybeast Gregar, BN5 Double Team DS and BN4 Red Sun or Blue Moon, all USA. It is a key item in the PET, and it shows at the gate before you go. [[NetPass]] says what each stamp opens.
 
 ## How do NetBattles work?
 

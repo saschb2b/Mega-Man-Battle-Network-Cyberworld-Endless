@@ -16,7 +16,7 @@ hatnote: For each system's own steps, see [[Installation]].
 | "... is not an 8 MB GBA ROM", "changed: patched, trimmed or a bad dump" | The file is patched, trimmed, compressed or badly dumped. Dump it again, unpatched |
 | "zipped: unzip it first" | Extract the .gba for the browser, phone or tablet. Desktop builds, PortMaster handhelds and consoles also read .zip files. |
 | No file chooser opens (a Steam Deck's Gaming Mode, a Linux PC without `zenity` or `kdialog`, the Flatpak) | Put the file in Downloads: the ROMs screen finds it within a few seconds |
-| The title does not say "BN5 found" or "BN4 found" | The optional ROM is not beside BN6's, or is not the USA version: R on the title opens the ROMs screen, whose slot says why |
+| PLAY is missing | Fill all three slots. BN5 needs Double Team DS (.nds). For BN4 use either Red Sun or Blue Moon (.gba). Check the US editions in [[ROMs]]. |
 | The ROMs screen comes back at a start | BN6's ROM is missing from where it was, or BN5's or BN4's has gone |
 
 ## Buttons

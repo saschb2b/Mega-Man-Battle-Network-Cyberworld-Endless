@@ -4,14 +4,14 @@ summary: What the ROM of Mega Man Battle Network 5 Double Team DS (USA) adds to 
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
-hatnote: This page is about the optional ROM and what it brings. For the ROM the game cannot do without, see [[ROMs]].
+hatnote: For the files required on each system, see [[ROMs]].
 image: shots/bn5-oran.png
 caption: Oran Area in a run, in BN5's own tiles
 infobox:
   Game: *Mega Man Battle Network 5: Double Team DS* (USA)
   Game code: A5TE
   SHA-1: [[ROMs|ROM table]]
-  Needed: No. BN6's ROM alone plays
+  Needed: Yes, except on PSP
   Areas: 6
   Virus families: 25
   Guardians: 14
@@ -20,7 +20,7 @@ infobox:
   Not read on: [[PSP]]
   Since: {{v|0.6.0}}
 ---
-**Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Double Team DS* (USA) stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works. The game needs none of it: without the ROM a run is BN6's alone.
+**Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Double Team DS* (USA) stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works.
 
 ## The ROM
 
@@ -33,9 +33,9 @@ The slot takes Double Team DS (USA), a 32 MiB `.nds` file. See [[ROMs]] for its 
 | [[Android]], [[iPhone_and_iPad]] | In the folder chosen for the ROMs, or the ROMs screen's slot |
 | [[Browser]] | The BN5 slot on the player's page |
 
-Added later, it is found at the next start. As the game starts, a note in the title's top right corner says **BN5 found: its Net joins ours**. The [[PSP]] reads BN6's ROM alone: it has no room for another.
+The [[PSP]] has room for Gregar alone.
 
-**Older nets** in the run setup's EXTRAS switches the other games' areas, Navis and viruses off and on; the line shows once another game's ROM is read.
+**Older nets** in the run setup's EXTRAS switches the other games' areas, Navis and viruses off and on on every platform except PSP.
 
 ## Areas
 
@@ -105,7 +105,7 @@ A BN5 area plays BN5's net or Undernet theme, its battles BN5's battle and boss 
 
 ## Online
 
-Online, BN5's ROM is part of the [[NetPass]]'s full set, with BN6's and [[Battle_Network_4|BN4's]]: the Arena, Trade and DeepNet stamps need all three. In a [[NetBattles|NetBattle]] a MegaMan fights with the BN5 chips in his folder and his Souls. The [[Net_Square]] itself asks for BN6 alone.
+Online, BN5's ROM is part of the [[NetPass]]'s full set, with BN6's and [[Battle_Network_4|BN4's]]: the Arena, Trade and DeepNet stamps need all three. In a [[NetBattles|NetBattle]] a MegaMan fights with the BN5 chips in his folder and his Souls.
 
 ## Not moved yet
 

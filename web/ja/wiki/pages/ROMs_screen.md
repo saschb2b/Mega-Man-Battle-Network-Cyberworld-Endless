@@ -10,10 +10,10 @@ caption: Gregar、Double Team DSの隣に、青いラベルのBlue Moon
 infobox:
   開くとき: 初回起動時。以降はタイトルのOptions → Game → ROMsかR
   機種: [[Windows]]、[[macOS]]、[[Linux]]、[[Steam_Deck]]、[[Android]]、[[iPhone_and_iPad]]
-  スロット: BN6（必要）、BN5、BN4
+  スロット: BN6、BN5、BN4（すべて必要）
   登場: {{v|0.11.0}}
 ---
-**ROMの画面**は、PC、Mac、Android、iPhone、iPadで、ゲームがプレイヤーの[[ROMs|ROMファイル]]を受け取る画面です。カートリッジのスロットが3つあります。BN6 Cybeast Gregarが入れば**PLAY**でゲームが始まります。BN5とBN4は任意です。北米版BN5はDouble Team DSの紫のラベルになります。BN4は最初に確認できた北米版の1本が入り、Red Sunなら赤、Blue Moonなら青のラベルになります。
+**ROMの画面**は、PC、Mac、Android、iPhone、iPadで、ゲームがプレイヤーの[[ROMs|ROMファイル]]を受け取る画面です。カートリッジのスロットが3つあります。3本がそろうと**PLAY**でゲームが始められます。北米版BN5はDouble Team DSの紫のラベルになります。BN4は最初に確認できた北米版の1本が入り、Red Sunなら赤、Blue Moonなら青のラベルになります。
 
 ## ROMを入れる
 
@@ -29,7 +29,7 @@ infobox:
 
 ## 2回目からの起動
 
-2回目からは、そのままタイトルへ進みます。この画面が自分から出てくるのは、BN6が見つからないときと、BN5かBN4がなくなったときだけです。あとからROMを足すには、タイトルのOptions → Game → ROMsかRで開き、スロットを選びます。**DONE**でタイトルに戻ります。
+2回目からは、そのままタイトルへ進みます。この画面が自分から出てくるのは、BN6が見つからないときと、BN5かBN4がなくなったときだけです。ROMを確認するには、タイトルのOptions → Game → ROMsかRで開き、スロットを選びます。**DONE**でタイトルに戻ります。
 
 ## セーブの場所
 

@@ -34,8 +34,8 @@ page of their own, EXTRAS, beside the run's choices and the
 | Older nets | Other games' areas, Navis and viruses in BN6's net ([other games' ROMs](../../multirom/overview.md)) | `run_dress`, `run_xguardian_at`, `run_darkloid` (`src/core/run.c`), `group_nets` (`src/core/group_pool.c`: the acts' arcs draw on BN6's families alone), `loot_layer_nets` (`src/core/loot.c`): BN6's own areas, guardians, Darkloids, battles and finds; no Soul, as no Navi of BN5's is met |
 | Seasonal | The time of year: a run begun in December dressed for it ([seasons](../seasons/overview.md)) | `run_take_season` (`src/core/run.c`): the run takes no season, so `run_season` is none wherever a season is asked for (the town's snow, the icy fields, BlizzardMan's odds, Dad's gift and mail, the words) |
 
-Older nets is shown only where another game's ROM is read (`extra_shown`,
-`src/core/extras.c`): without one there is nothing of theirs to leave out.
+Only PSP hides Older nets (`extra_shown` in `src/core/extras.c`).
+Switching it off changes the run, and all three ROMs are still required.
 The tournament's line was shown before the bracket reached runs, a dim
 note under it saying so (the owner's call); with the bracket in runs
 (0.20.0) the note is gone.

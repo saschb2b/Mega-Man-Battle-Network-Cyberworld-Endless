@@ -190,8 +190,8 @@ Copy the APK to the device and open it (Android asks once to allow installs
 from the file manager or browser), or with a cable: `adb install -r
 cyberworld-endless.apk`. The first start opens the ROMs screen, whose BN6
 slot asks for the folder the ROMs are in: Mega Man Battle Network 6:
-Cybeast Gregar (USA), unmodified, the same file every other build takes,
-and optionally Mega Man Battle Network 5: Double Team DS (USA) and Mega Man
+Cybeast Gregar (USA),
+Mega Man Battle Network 5: Double Team DS (USA) and Mega Man
 Battle Network 4: Red Sun or Blue Moon (USA).
 
 To try it in the emulator, push copies of the ROMs into its storage, for

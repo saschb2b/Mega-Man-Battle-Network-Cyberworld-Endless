@@ -110,13 +110,12 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   family (BN6's blank records', 0x1C sub 3), no lock-on and no
   parameters. Its icon is drawn in BN6's icons' palette (BN5's outline is
   grey where BN6's is teal; its other colours the same or BN6's nearest).
-- **Without BN5's ROM, placeholders**: the registry's chips keep their
-  ids, codes, library type and MB, so a saved folder or pack never names
-  garbage and the folder's rules (MB, Mega and Giga counts) still hold;
-  each reads "BN5-<its BN5 number>", its card "Needs BN5 / ROM back / to
-  battle", Null, BN6's blank art. BN5's ROM put in later (the ROMs
-  screen) brings its chips in for theirs as a game is next entered: the
-  image is made again and written over the placeholders'.
+- **Saved chips on PSP**. A chip transferred from a system with BN5 or
+  BN4 keeps its ID, codes, library type and MB, so the folder rules
+  still hold. Its name is the source game and number, such as "BN5-12".
+  The card uses blank art and says "Unusable on this system". The same
+  placeholder serves both games and isolated test fixtures. Every other
+  platform loads the [complete set](overview.md) before play.
 - **The install** (`src/emu/xchips_install.c`), at every start of the
   core before the boot, all or nothing (every word and halfword it
   changes read first and BN6's own or already its; its place in the free

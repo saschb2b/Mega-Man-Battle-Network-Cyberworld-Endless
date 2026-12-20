@@ -19,16 +19,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T19:34:33Z }
    coordinates in memory. Desktop imports keep the verified original.
    The browser and phones also keep the original under `bn4bm.gba`.
    The cartridge label is cobalt for Blue Moon and red for Red Sun.
-   A layout marked `research` is read only when a dev tool sets
-   `xrom_research` (the atlas, the differential's guest, `--dev
-   showbn4`), so a run, the ROMs screen and the 3DS's heap never meet a
-   ROM that lends nothing yet, and its areas are shown only to a dev tool
-   reviewing them (`xarea_review`: `--net-biome xN`, the atlas). No game
-   is so marked today: BN4 Red Sun's mark went on 5 November 2026, when
-   the owner turned BN4 on whole ([Battle Network 4 in a run](bn4.md)),
-   its ROM offered, its families installed and its areas dressing BN6's
-   with their themes and battle backgrounds. One area can still be held
-   alone (`NetAreaDef.held`, the walk's gate), which `run_dress` passes
+   An area can still be held alone (`NetAreaDef.held`, the walk's gate), which `run_dress` passes
    over.
 2. **A map from any of them** (`area_src_load_x`): the map reader takes
    its maps from the game's ROM; what learns from a map (`tiles_learn.c`,
@@ -55,7 +46,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T19:34:33Z }
    records are 9 words to BN6's 7 (`XRomLayout.bg_words`) and its
    LoadBGAnim is its EnterMapGroup's fifth call, both read so.
 4. **Pools by source**: each area, town, song and bystander is an entry
-   with the game it came from; BN6 alone is today's game.
+   with the game it came from.
 5. **Runs follow the games there**: an area of another game dresses the BN6
    area it is like (`run_dress`): its layouts, guardian and battles are
    that area's, its tiles, name and theme its own. A theme (`xsong`, a song
@@ -70,24 +61,15 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T19:34:33Z }
    area, BN5's by the bits 16-30 of one word as ever, BN4's by a second
    word's, BN5's first where both dress one BN6 area, so with all three
    BN4's dresses such an area in a quarter of the runs, and one BN5 has
-   none for in half): a run continued without
-   the other ROM goes on in the BN6 area's tiles.
-6. **Platforms**: desktop first. Every place a player brings ROMs takes
-   the extra ROMs as data, the list `XRomId` names, each offered or not
-   (`xrom_offered`): one whose layout is marked `research` is neither
-   read, shown, copied nor named for a player until the mark goes, which
-   is then the one line that offers it everywhere; `--dev showbn4` (the
-   browser's `?dev=showbn4`) shows such a one for review. BN4 Red Sun's
-   mark went on 5 November 2026, so its cartridge, pickers, file and
-   found lines are a player's on every platform. The
-   ROMs screen (`src/launcher/`) has a cartridge for BN6's and one each
-   extra ROM offered, its label in its game's colours and its face from
-   its own ROM (`XRomLayout.face`: BN5's Colonel, BN4's Duo), three side
-   by side in a compact size where a small screen has no room for more;
-   on short portrait screens the captions sit beside them.
-   `ROMS_REQUIRED` in `launcher_text.h` marks the slots needed for PLAY
-   (BN6 alone). `launcher_roms.c` gathers a selection or a scan before
-   reporting the result. An extra ROM can fill its slot before BN6.
+   none for in half). The [Older nets switch](../game/meta/extras.md)
+   is a run choice. It leaves the file requirements in place.
+6. **Platforms**. `ROMS_REQUIRED` in `src/core/rom.h` names the slots to
+   fill. PSP needs only Gregar. Everywhere else the launcher, phone
+   pickers, PLAY, saved-game Continue and the last check before game
+   setup all use the same three bits. A player can supply the files in
+   any order. If one goes missing the launcher reopens. On systems with
+   no picker, and with explicit paths, startup lists the missing games.
+   `launcher_roms.c` gathers a selection or scan before reporting its result.
    The desktop checks each usual folder until all offered slots are full.
    A file pick looks beside it and an explicit folder includes its direct
    subfolders. A copy uses the bytes already checked, under a game-specific
@@ -105,21 +87,8 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T19:34:33Z }
    title opens the ROMs screen again to add one (issue #97). The
    browser's play page (`web/play/app.js`) takes BN5's and BN4's files
    beside BN6's, each told by its header's game code and checked by its
-   SHA-1, and keeps them in IndexedDB beside BN6's (`rom/bn5c.gba`,
-   `rom/bn4rs.gba` or `rom/bn4bm.gba`), where
-   `xrom_find_beside` reads it (issue #68); it asks the engine which extra
-   ROMs it offers (`cw_rom_offered`) and hides the others' cartridges,
-   refusing their files as another game's. The [browser player](../GUIDE.md#in-a-browser)
-   keeps Play beside the pickers until the set is complete.
-   The New 3DS reads each extra
-   ROM offered whole (one of them, BN5's first, until 0.24.0), beside
-   BN6's or in the 3DS's other ROM folders (`src/core/start_3ds.c`); its
-   96 MB heap has room for them: mGBA's 3DS setup had taken a 16 MB ROM buffer it never
-   used, which the game now gives back, so with BN5's 8 MB read the
-   heap's fixed part is 8 MB smaller than the 3DS's with BN6 alone was
-   ([The 3DS's memory](../engine/emulation/3ds-memory.md)). Two extra ROMs do not fit: modelled
-   with BN5's and BN4's both read, 9 of 12 long runs had allocations
-   refused (73, among them maps' mirror images and raised views not
-   learned), where BN4's alone had none and BN5's alone 18 in 6.
-   A second extra ROM, or one a 3DS short of room cannot hold, is left
-   unread, the run going on without it, and its log and PET say so.
+   SHA-1, and keeps them in IndexedDB (`rom/bn5ds.nds`, `rom/bn4rs.gba`
+   or `rom/bn4bm.gba`). The [browser player](../GUIDE.md#in-a-browser)
+   enables Play when all three slots verify. The New 3DS reads both
+   additional games, as it has since 0.24.1. See [The 3DS's memory](../engine/emulation/3ds-memory.md)
+   for the measured cost.

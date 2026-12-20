@@ -1,6 +1,6 @@
 # Other games' ROMs
 
-* [Other games' ROMs](overview.md) - Optional ROMs of other Battle Network games, BN5 first: what their data lends a run (net areas, music, virus families, Navis, chips, Souls), how it moves into BN6's engine, and where it stands.
+* [Other games' ROMs](overview.md) - The required BN5 and BN4 ROMs, the PSP exception and what their data lends a run (net areas, music, virus families, Navis, chips, Souls), how it moves into BN6's engine, and where it stands.
 * [The chips' code](chips-code.md) - Issue #82's C2 and C3: BN5's chips proved against BN5's own battle frame by frame, and BN5's code for those BN6 lacks moved in as units (`tools/xchiprecipe.py`, `src/emu/xchips_code.c`), DarkInvs and Program Advances among them.
 * [Data, not code](data-not-code.md) - BN4, BN5 and BN6 share formats, so another game's maps, songs, sprites and chip tables play in BN6 as data, its code only once moved; each pool a second ROM fills and its cost.
 * [How it is built](how-it-is-built.md) - Extra ROMs found by game code and SHA-1 (`src/core/rom.c`), their maps learned and tile sets copied into BN6's free space (BN4's 256-colour ones shown so), areas dressed by `run_dress` or held for review, songs copied by `xsong.c`, and the extra ROMs offered on each platform (BN4's whole since 5 November 2026).
