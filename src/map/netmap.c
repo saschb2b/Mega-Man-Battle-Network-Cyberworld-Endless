@@ -69,6 +69,7 @@ static void forget(Learned *L) {
 	free(L->judge);
 	free(L->circuit);
 	free(L->bn4_net);
+	free(L->toy);
 	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
 	free(L->sides.piece);
 	free(L->hole.tiles);
@@ -494,6 +495,7 @@ static int one_floor_cb(int A, int B, const void *ctx) {
 }
 
 static void pick_floors(const Learned *L, const TileGrid *grid, const TileBook *led, int nled, int ndeck, uint16_t *map) {
+	if (L->toy && toyrobo_draw(L->toy, map, grid->tw, grid->th, level_look)) return;
 	if (!ndeck || !nm_cur->nstairs || level_look) {
 		tilemap_pick(led, nled, &L->seams, grid, floor_cb, NULL, map, nm_last.seams);
 		return;
@@ -557,7 +559,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	static TileBook led[MAX_BOOKS];
 	int ndeck, nled = nm_lead_books(L, led, &ndeck);
 	pick_floors(L, &grid, led, nled, ndeck, map);
-	if (nled) nm_paste_arena(L, &grid, led, map);
+	if (nled) nm_paste_stars(L, &grid, led, map, floor_cb);
 	uint16_t *beside = nm_pick_beside_pads(L, &grid, led, nled, floor_cb);
 	bn4_net_draw(L->bn4_net, &grid, floor_cb, nm_cur->nstairs && !level_look ? one_floor_cb : NULL, map);
 	picking = false;

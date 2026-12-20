@@ -138,12 +138,12 @@ A map loads at most 12 compressed sprites and 0x8800 bytes of them (the
 game's loader); a prop whose sprite no longer fits is left out whole, not
 shown as noise.
 
-On Nebula Area's layers (BN5's, [Other games' ROMs](../../multirom/overview.md)), whose own maps set no
-props of BN6's, BN5's dark hole stands where the Graveyard's monument would:
-in the void past the back rim of the best room, by the landmark's rules,
-read off the layer once it is made (`layer_landmark_void`), so the layer
-is the same with BN5 or without it. It keeps out of a Rush gap's and an
-invisible path's panels.
+Nebula Area used to put a purple vortex beyond the back of a large
+room. At layer seed 34558 it looked like a route off the platform.
+The [original doors](../../research/sources.md) give the vortex a
+purpose. The owner chose to leave it off generated layers on
+20 December 2026. In the Net Square the same sprite still opens
+the [shared dive](../../online/shared-dive.md).
 
 ## Pads' centrepieces: warps only (built)
 

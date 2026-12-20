@@ -200,6 +200,14 @@ its dashboard) are `dev`'s workflow's to write, not a branch's
 
 ## display
 
+- Start in the [PET design system](../design/). Find the part, its
+  neighbours and the measured rule before changing it. The [UI Atlas](../devtools/ui-atlas.md)
+  lists the C helpers and stories with `python3 build.py ui-atlas --list`.
+  Preview a story or helper by name and compare against a base with
+  `--ref REF`. For a new state, update the concept and its story together.
+  Run `python3 build.py ui-atlas --check` and inspect the affected frames.
+  Refresh a changed public example with `--site-frames` after review.
+
 - Where BN6 has a screen for something (the Custom screen, chip select,
   menus, chat boxes), drive BN6's own code to show it (a spare core
   outside a battle's determinism if need be); never redraw a copy. Our

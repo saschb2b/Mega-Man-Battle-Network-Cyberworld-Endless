@@ -64,21 +64,22 @@ void cinema_title_grand(const char *top, const char *name, const char *sub, cons
  * back over `out` (a super boss's reveal, as BN6's own scenes fade): no
  * flashing, one slow fade. */
 void cinema_whiteout(int in, int hold, int out);
-/* A card between areas: `small` over `big`, then up to two lines. */
-void cinema_card(const char *small, const char *big, const char *line1, const char *line2, SDL_Color accent, int frames);
+/* A card between areas: `small` over `big`, then up to two lines.
+ * An unidentified guardian carries ROUTE's moving signal on the last line. */
+void cinema_card(const char *small, const char *big, const char *line1, const char *line2, SDL_Color accent, int frames, bool signal);
 /* The card that shows, in the state's words: its kind (title, area,
  * grand) and what it says, its lines in one. */
 void cinema_describe(FILE *f);
-/* A short note in the picture's top right corner for `frames` on the
- * map ("Run saved"). */
+/* A short note in the picture's top right corner on the map.
+ * Only a confirmed save carries a check mark. */
 void cinema_note(const char *text, int frames);
+void cinema_saved(int frames);
 /* The height the corner note takes while it shows, its gap below too (a
  * box stacked under it), 0 none. */
 int cinema_note_height(void);
 /* Its box with `text`, `t` frames into its `len` (fading in and out), in
- * the corner of the picture at (x0, y0): the map's notes, and the title's
- * "BN5 found". */
-void cinema_note_box(int x0, int y0, const char *text, int t, int len);
+ * the corner of the picture at (x0, y0), also used in the Square. */
+void cinema_note_box(int x0, int y0, const char *text, int t, int len, bool saved);
 /* A title or card is showing. */
 bool cinema_busy(void);
 /* An area's card fades out at once, where a chat has opened under it (an A

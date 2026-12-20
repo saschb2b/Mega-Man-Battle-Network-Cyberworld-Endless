@@ -12,6 +12,7 @@
 #include "debug.h"
 #include "judge_tree.h"
 #include "legal.h"
+#include "netmap_parts.h"
 #include "panels.h"
 #include "props.h"
 #include "rim_runs.h"
@@ -242,6 +243,11 @@ static void test_arena_star(void) {
 	TilePanels lead = { .n = 1, .panel = &panel, .tile = &centre, .grid = index,
 		.grid_a0 = -1, .grid_b0 = -1, .grid_w = 3, .grid_h = 3 }, plain = lead;
 	plain.tile = &ray;
+	/* A repeated centre takes the plain plate, leaving the rim and
+	 * the whole centre of the next panel alone. */
+	rim_star(map, &g, &plain, &plain, marks, (RimArena){ 0, 0, 1 });
+	assert(map[stop_tile(0, 0, 4, 0)] == 21 && map[stop_tile(0, 0, 4, 0) + N] == 22);
+	assert(!marks[stop_tile(0, 0, 36, 16)] && !marks[stop_tile(0, 0, 60, 0)]);
 	for (int radius = 2; radius <= 3; ++radius) {
 		memset(map, 0, sizeof map);
 		memset(marks, 0, sizeof marks);
@@ -314,7 +320,7 @@ static void crossing(void) {
 	assert(!tl_read_tile(&a, &style, 0, 0, half, ~half, &t));
 }
 
-static void ramp(bool up_x, bool split) {
+static void ramp(bool up_x, bool split, bool toy) {
 	static uint8_t front[256 * 256], pixels[256 * 256];
 	static uint16_t back[32 * 32], top[32 * 32];
 	CoordCell cells[24];
@@ -332,19 +338,26 @@ static void ramp(bool up_x, bool split) {
 	int x0 = up_x ? 27 : 16;
 	top[y0 / 8 * 32 + x0] = 3;
 	top[(y0 / 8 + 4) * 32 + x0] = 4;
+	/* The outer corners on ToyRobo's two rails. */
+	top[(y0 / 8 + 2) * 32 + x0] = 5;
+	top[y0 / 8 * 32 + x0 + (up_x ? -7 : 7)] = 6;
+	if (toy) { a.rom = 1 + XROM_BN4_RED_SUN_US; a.group = BN4_GROUP_TOY; }
 	if (split) front[(y0 + 4) * 256 + (up_x ? 196 : 156)] = 0;
 	StairKit kit = { 0 };
 	stairs_learn(&a, 0, 0, kit, false);
 	const StairTemplate *t = &kit[up_x ? STAIR_UP_NY : STAIR_UP_NX][STAIR_NARROW];
 	assert(t->ok && t->front == !split);
-	bool corner = false;
+	bool corner = false, near_rail = false, far_rail = false;
 	for (int i = 0; i < t->ntiles; ++i) {
 		const StairTile *tile = &t->tiles[i];
 		assert(tile->e0 == (split ? 1 : 0));
 		if (!split) assert(tile->e1 != 4);
 		if (tile->e1 == 3) corner = true;
+		if (tile->e1 == 5) near_rail = true;
+		if (tile->e1 == 6) far_rail = true;
 	}
 	assert(corner);
+	if (!split) assert(near_rail == toy && far_rail == toy);
 	stairs_free(kit);
 }
 
@@ -404,6 +417,78 @@ void netmap_world(int x, int y, int *wx, int *wy) {
 }
 
 bool emu_debug_on(void) { return false; }
+
+/* ToyRobo's two planes on a straight way and a pink spur. */
+const NetLayout *nm_cur;
+
+int nm_kind(int x, int y) {
+	if (x < 0 || y < 0 || x >= nm_cur->gw || y >= nm_cur->gh) return K_VOID;
+	return nm_cur->cell[y * nm_cur->gw + x] ? K_FLOOR : K_VOID;
+}
+
+bool nm_walkway(int x, int y) {
+	return !nm_cur->pad[y * nm_cur->gw + x];
+}
+
+bool area_src_opaque(int rom, int group, int number, uint64_t out[1024]) {
+	assert(rom == 1 + XROM_BN4_RED_SUN_US && group == BN4_GROUP_TOY && number == 0);
+	memset(out, 0xff, 1024 * sizeof *out);
+	return true;
+}
+
+static int toy_centre(int w, int x, int y) {
+	return (w / 2 + 2 * (x + y - 1)) * w + w / 2 + 4 * (x - y);
+}
+
+static void test_toyrobo(void) {
+	enum { W = 96, N = W * W, G = 9 };
+	static uint16_t back[154 * 112], front[154 * 112], map[2 * N];
+	AreaSrc a = { .rom = 1 + XROM_BN4_RED_SUN_US, .group = BN4_GROUP_TOY, .number = 3,
+		.layers = 2, .tw = 154, .th = 110, .tile = { back, front } };
+	uint8_t cell[G * G] = { 0 }, pad[G * G] = { 0 }, way[G * G] = { 0 };
+	NetLayout lay = { .gw = G, .gh = G, .cell = cell, .pad = pad, .way = way };
+	for (int k = 2; k <= 6; k += 4)
+		for (int y = k - 1; y <= k + 1; ++y)
+			for (int x = k - 1; x <= k + 1; ++x) pad[y * G + x] = cell[y * G + x] = 1;
+	for (int x = 2; x <= 7; ++x) way[2 * G + x] = cell[2 * G + x] = 1;
+	for (int y = 3; y < 6; ++y) cell[y * G + 6] = 1;
+	nm_cur = &lay;
+	ToyRobo *kit = NULL;
+	toyrobo_learn(&kit, &a);
+	assert(!kit);   /* Dracky shares the group. */
+	for (int i = 0; i < 3; ++i) {
+		a.number = i;
+		a.tw = i ? 152 : 154;
+		a.th = i == 0 ? 110 : i == 1 ? 108 : 112;
+		for (int j = 0; j < a.tw * a.th; ++j) {
+			back[j] = 11 + i * 10;
+			front[j] = 12 + i * 10;
+		}
+		/* Distinguish the straight pink face from the rounded end. */
+		if (!i) back[192 / 8 * a.tw + 408 / 8] = 15;
+		assert(!toyrobo_draw(kit, map, W, W, false));
+		toyrobo_learn(&kit, &a);
+	}
+	assert(toyrobo_draw(kit, map, W, W, false));
+	assert((map[N + toy_centre(W, 2, 2) - W] & 0x3FF) == 12);   /* through station */
+	assert((map[N + toy_centre(W, 2, 2)] & 0x3FF) == 22);   /* lower ramp */
+	assert((map[N + toy_centre(W, 5, 2)] & 0x3FF) == 12);   /* track */
+	/* The thin lower lip crosses a tile one diagonal farther out. */
+	int lip = N + toy_centre(W, 5, 2) + 2 * W - 4;
+	assert((map[lip] & 0x3FF) == 12 && !map[lip - 1]);
+	assert((map[N + toy_centre(W, 6, 6)] & 0x3FF) == 11);   /* side station */
+	assert((map[toy_centre(W, 6, 4)] & 0x3FF) == 15 && !map[N + toy_centre(W, 6, 4)]);
+	/* A wide approach or a larger room cannot leave a framed
+	 * square in the middle of a second floor. */
+	cell[5 * G + 4] = 1;
+	memset(map, 0, sizeof map);
+	assert(toyrobo_draw(kit, map, W, W, false));
+	assert(!map[N + toy_centre(W, 6, 6)] && map[toy_centre(W, 6, 6)]);
+	assert(!map[N + toy_centre(W, 6, 4)]);
+	assert((map[N + toy_centre(W, 2, 2)] & 0x3FF) == 22);
+	free(kit);
+	nm_cur = NULL;
+}
 
 static void judge_tree(void) {
 	enum { W = 80, N = W * W };
@@ -864,9 +949,12 @@ int main(void) {
 	test_arena_star();
 	crossing();
 	judge_tree();
-	ramp(false, false);
-	ramp(true, false);
-	ramp(false, true);
+	test_toyrobo();
+	ramp(false, false, false);
+	ramp(true, false, false);
+	ramp(false, true, false);
+	ramp(false, false, true);
+	ramp(true, false, true);
 	test_inset_stair();
 	join(false, false);
 	join(true, false);

@@ -78,6 +78,8 @@ A core loop is `act → feedback → reward → repeat`, nested by timescale: mo
 
 ## The interface layer
 
+In Cyberworld Endless start with `docs/design/index.md` and the owner's calls in `docs/engine/ui.md`. Use `python3 build.py ui-atlas --list` to find existing parts, their renderer and related examples. Keep a new state with its story and review the whole 240×160 frame (`docs/devtools/ui-atlas.md`).
+
 A mechanic the player cannot perceive, parse, or operate is broken, so the interface is part of the design, not paint over it. Sort most interface problems with two questions (the theory is in [interface.md](./references/interface/interface.md)): is it a usability fault ("I didn't know I could", "I clicked the wrong thing") or an engageability one ("it got boring")? The fixes do not transfer. And where should a piece of information live on the diegesis matrix, diegetic, non-diegetic, spatial, or meta? From there the surfaces split out, each with its own page in the bundle below: menus, screens, and the HUD; transitions between them; onboarding and how the game teaches; dialogue and choice UI; in-world guidance and feedback; input prompts and button glyphs; and the accessibility floor. The throughlines are respect the player's time, telegraph honestly, never carry information on color or sound alone, and never let polish hide the state.
 
 ## Critique smells

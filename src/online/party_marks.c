@@ -131,8 +131,8 @@ static bool seen(struct mCore *c, unsigned mine, unsigned n, Seen *v) {
 /* where each MegaMan's plate stands on the picture (issue #886): the first of four spots beside him that covers no
  * MegaMan's body, no plate placed before it, nor BN6's HP box, emotion window or gauge, nor the enemies' half, nor
  * BN6's chip name and the band at the picture's foot. Under his feet first, where BN6 writes an enemy's HP; then in front of him
- * (the next column, the plate's foot on his feet' line), behind him, over his head. Where none is clear, the one
- * that covers least. The player's own is placed first, then the partners by seat */
+ * (the next column, the plate's foot on his feet' line), behind him, over his head. If boxed in, try the clear space
+ * between those spots (#1264). The player's own is placed first, then the partners by seat */
 typedef struct { int left, top, w, h; } Box;
 typedef struct { Box pair; int name_w, arrow, digits; } Placed;
 
@@ -156,25 +156,71 @@ static unsigned digits(unsigned hp) {
 	return n;
 }
 
-/* the spot `k` (0 under, 1 in front, 2 behind, 3 over) of a plate w x h for a MegaMan at (x, y); false where it leaves
- * the side's half of the picture or meets BN6's own pieces */
-static bool spot(int k, int x, int y, int w, int h, Box *b) {
-	static const Box hud[] = { { 0, 0, HUD_W, HUD_H }, { 0, 0, 240, GAUGE_H } };
-	*b = (Box){ x - w / 2, y + BELOW, w, h };
-	if (k == 1) *b = (Box){ x + BODY_HALF + 1, y - h, w, h };
-	if (k == 2) *b = (Box){ x - BODY_HALF - 1 - w, y - h, w, h };
-	if (k == 3) b->top = y - BODY - h;
-	if (b->left < 0 || b->left + b->w > HALF || b->top + b->h > FOOT) return false;
-	for (size_t i = 0; i < sizeof hud / sizeof hud[0]; ++i)
-		if (meets(*b, hud[i])) return false;
-	return true;
+static bool on_field(Box b) {
+	return b.left >= 0 && b.left + b.w <= HALF && b.top >= GAUGE_H && b.top + b.h <= FOOT &&
+	       (b.left >= HUD_W || b.top >= HUD_H);
+}
+
+static int overlap(Box b, const Box *blocked, unsigned n) {
+	int cost = 0;
+	for (unsigned j = 0; j < n; ++j) cost += covered(b, blocked[j]);
+	return cost;
+}
+
+/* Beside two occupied rows even the last seat's best usual spot can
+ * cover the lead. Keep the plate on its row first, away from the chip
+ * icons above the next row. Otherwise the closest clear spot lines
+ * up with the feet or rests against an edge on each axis. Try just those
+ * coordinates, including the edges of the HUD and the field. */
+static Box nearby(int x, int y, Box plate, const Box *blocked, unsigned n) {
+	int xs[4 + 4 * PARTY_MOST] = { x - plate.w / 2, 0, HALF - plate.w, HUD_W };
+	int ys[4 + 4 * PARTY_MOST] = { y - plate.h, GAUGE_H, FOOT - plate.h, HUD_H };
+	unsigned count = 4;
+	for (unsigned i = 0; i < n; ++i) {
+		Box b = blocked[i];
+		xs[count] = b.left - plate.w;
+		ys[count++] = b.top - plate.h;
+		xs[count] = b.left + b.w;
+		ys[count++] = b.top + b.h;
+	}
+	int best = -1;
+	for (unsigned j = 0; j < count; ++j) {
+		for (unsigned i = 0; i < count; ++i) {
+			Box b = { xs[i], ys[j], plate.w, plate.h };
+			int dx = b.left - xs[0], dy = b.top - ys[0], dist = dx * dx + dy * dy;
+			if ((best < 0 || dist < best) && on_field(b) && !overlap(b, blocked, n)) {
+				plate = b;
+				best = dist;
+			}
+		}
+		if (!j && best >= 0) break;
+	}
+	return plate;
+}
+
+static Box place(int x, int y, int w, int h, const Box *blocked, unsigned n) {
+	Box spots[] = {
+		{ x - w / 2, y + BELOW, w, h },
+		{ x + BODY_HALF + 1, y - h, w, h },
+		{ x - BODY_HALF - 1 - w, y - h, w, h },
+		{ x - w / 2, y - BODY - h, w, h },
+	};
+	Box best = spots[0];
+	int least = -1;
+	for (size_t i = 0; i < sizeof spots / sizeof spots[0]; ++i) {
+		if (!on_field(spots[i])) continue;
+		int cost = overlap(spots[i], blocked, n);
+		if (!cost) return spots[i];
+		if (least < 0 || cost < least) { least = cost; best = spots[i]; }
+	}
+	return nearby(x, y, best, blocked, n);
 }
 
 static void layout(const Seen *v, unsigned mine, int ox, int oy, Placed out[PARTY_MOST]) {
-	Box bodies[PARTY_MOST], done[PARTY_MOST];
-	unsigned order[PARTY_MOST], n = 0, placed = 0;
+	Box blocked[2 * PARTY_MOST];
+	unsigned order[PARTY_MOST], n = 0;
 	for (unsigned i = 0; i < v->count; ++i) {
-		bodies[i] = body(v->x[i] - ox, v->y[i] - oy);
+		blocked[i] = body(v->x[i] - ox, v->y[i] - oy);
 		if (v->seat[i] == mine) order[n++] = i;
 	}
 	for (unsigned i = 0; i < v->count; ++i)
@@ -187,18 +233,8 @@ static void layout(const Seen *v, unsigned mine, int ox, int oy, Placed out[PART
 		p->name_w = pixfont_width(tags[v->seat[i]], 1) + p->arrow + 2 * PAD + 1;   /* (+1: the shade's pixel) */
 		p->digits = own ? 0 : (int)digits(v->hp[i]) * BN6_HP_DIGIT_STEP;
 		int w = p->name_w > p->digits ? p->name_w : p->digits, h = NAME_H + (own ? 0 : HP_GAP + BN6_HP_DIGIT_H);
-		int x = v->x[i] - ox, y = v->y[i] - oy, least = -1;
-		for (int k = 0; k < 4; ++k) {
-			Box b;
-			if (!spot(k, x, y, w, h, &b)) continue;
-			int cost = 0;
-			for (unsigned j = 0; j < v->count; ++j) cost += covered(b, bodies[j]);
-			for (unsigned j = 0; j < placed; ++j) cost += covered(b, done[j]);
-			if (least < 0 || cost < least) { least = cost; p->pair = b; }
-			if (!cost) break;
-		}
-		if (least < 0) p->pair = (Box){ x - w / 2, y + BELOW, w, h };
-		done[placed++] = p->pair;
+		p->pair = place(v->x[i] - ox, v->y[i] - oy, w, h, blocked, n + o);
+		blocked[n + o] = p->pair;
 	}
 }
 

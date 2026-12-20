@@ -206,8 +206,8 @@ static void preset_draw(int x0, int y) {
 	/* (the PET's small arrows: Left and Right change it) */
 	int r = x0 + MAIN_X + 6 + look_text_width(v) + 3;
 	for (int i = 0; i < 4; ++i) {
-		fill_rect(x0 + MAIN_X + 3 - i, y + 2 + i, 1, 8 - 2 * i, PET_ORANGE);
-		fill_rect(r + i, y + 2 + i, 1, 8 - 2 * i, PET_ORANGE);
+		fill_rect(x0 + MAIN_X + 3 - i, y + 2 + i, 1, 8 - 2 * i, LOOK_ADJUST);
+		fill_rect(r + i, y + 2 + i, 1, 8 - 2 * i, LOOK_ADJUST);
 	}
 }
 

@@ -240,3 +240,5 @@
 	.need { font-size: 0.81rem; }
 	.hero .wrap { gap: 24px; }
 }
+
+.resources a[href="design/"] { grid-column: 1 / -1; }

@@ -26,7 +26,7 @@ void rim_learn(HubRim *rim, const AreaSrc *a);
  * one-wide dead ends. SciLab keeps its own circuit ends. */
 void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *keep, const TilePanels *p, const HubRim *rim);
 
-/* Nebula's guardian floor, centred at panel (a,b), radius 2 or 3.
+/* Nebula's plate (radius 1) or guardian floor (2 or 3), centred at (a,b).
  * Mark only the opaque tiles set whole over the floor picks. */
 typedef struct { int a, b, radius; } RimArena;
 void rim_star(uint16_t *map, const TileGrid *g, const TilePanels *p, const TilePanels *lines, uint8_t *marks, RimArena arena);

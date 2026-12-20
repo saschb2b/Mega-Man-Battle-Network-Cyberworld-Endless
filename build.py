@@ -40,6 +40,7 @@ PortMaster serves), the Linux desktop release in `cyberworld-linux`
   python3 build.py tour [BIOMES] the game itself warped through every room of
                                 each area's layer, one sheet per area in
                                 .build/tour (docs/devtools/)
+  python3 build.py ui-atlas [NAME ...] [--ref REF]  PET design system and local story viewer
   python3 build.py atlas [BIOMES] [SEEDS] [--baseline]
                                 every area's layers drawn, one sheet per area
                                 in .build/atlas, compared with (or written to,
@@ -894,7 +895,7 @@ def deb():
 
 
 SITE_URL = 'https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/'
-SITE_PAGES = ('', 'download/', 'play/', 'versions/', 'press/')
+SITE_PAGES = ('', 'download/', 'play/', 'versions/', 'press/', 'design/')
 # (each page's Japanese one: web/ja/, the same pages; tests/test_site.py keeps them in step)
 SITE_JA = 'ja/'
 # (the wiki's article of short answers, which took the FAQ's place: docs/project/wiki.md, The switch-over)
@@ -959,6 +960,8 @@ def site(analytics=True):
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import site_versions
     site_versions.build(out)
+    import site_design
+    site_design.build(out)
     # (the wiki's articles from their sources, web/wiki/pages; in the sitemap once none is planned: docs/project/wiki.md)
     import site_wiki
     wiki_pages = site_wiki.build(out)
@@ -4738,7 +4741,7 @@ def online_pair(rest):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('action', nargs='?', default='all', choices=['all', 'host', 'device', 'linux', 'windows', 'android', 'macos', 'ios', 'flatpak', '3ds', 'switch', 'vita', 'psp', 'ps4', 'ps5', 'run', 'web', 'serve', 'release', 'nightly', 'package', 'shot', 'asan', 'test', 'lint', 'clean', 'atlas', 'tiles', 'sizes', 'tour', 'pacing', 'economy', 'npc-anims', 'xdiff', 'xrecords', 'scenarios', 'screenshots', 'clips', 'town', 'world', 'symbols', 'server', 'server-run', 'server-test', 'online-pair'])
+    ap.add_argument('action', nargs='?', default='all', choices=['all', 'host', 'device', 'linux', 'windows', 'android', 'macos', 'ios', 'flatpak', '3ds', 'switch', 'vita', 'psp', 'ps4', 'ps5', 'run', 'web', 'serve', 'release', 'nightly', 'package', 'shot', 'asan', 'test', 'lint', 'clean', 'ui-atlas', 'atlas', 'tiles', 'sizes', 'tour', 'pacing', 'economy', 'npc-anims', 'xdiff', 'xrecords', 'scenarios', 'screenshots', 'clips', 'town', 'world', 'symbols', 'server', 'server-run', 'server-test', 'online-pair'])
     ap.add_argument('rest', nargs=argparse.REMAINDER)
     a = ap.parse_args()
     global ACTION
@@ -4781,6 +4784,8 @@ def main():
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_generated.py')])
         if code == 0:   # the agents' tools (tools/cw.py and its MCP server)
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_cw.py')])
+        if code == 0:   # PET concepts, story coverage and renderer links, without ROMs
+            code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_ui_atlas.py')])
         if code == 0:   # tools/itch.py's download, each file checked against the release's sums before a push
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_itch.py')])
         if code == 0:
@@ -4896,6 +4901,8 @@ def main():
     if a.action == 'xdiff':
         # (local only: both ROMs; the tool builds the host binary and runs it once a spec)
         sys.exit(run_forwarded([sys.executable, os.path.join(ROOT, 'tools', 'xdiff.py'), *a.rest]))
+    if a.action == 'ui-atlas':
+        sys.exit(run_forwarded([sys.executable, os.path.join(ROOT, 'tools', 'ui_atlas.py'), *a.rest]))
     if a.action == 'scenarios':
         # (local only: the ROM; the game played through scripted courses, its state checked on the way, tests/scenarios)
         sys.exit(run_forwarded([sys.executable, os.path.join(ROOT, 'tools', 'scenarios.py'), *a.rest]))

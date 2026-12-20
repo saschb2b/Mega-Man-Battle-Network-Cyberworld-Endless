@@ -131,6 +131,19 @@ cloaked view needs no flip. Toggle it at the throw only on seed 3.
 For Gregar use depth 19, seed 2. MegaMan stands on the right, and the
 old flip turned the beast away from him.
 
+## The purple vortex at the edge of a platform
+
+**Verified in Team Colonel USA** (20 December 2026). The owner asked
+whether the turning purple hole meant a player could go somewhere.
+The [Nebula Area walkthrough](https://en.wikibooks.org/wiki/Mega_Man_Battle_Network/Walkthroughs/Mega_Man_Battle_Network_5/Nebula_Area)
+and [Nebula Area FAQ](https://gamefaqs.gamespot.com/gba/924452-mega-man-battle-network-5-team-protoman/faqs/37936)
+describe the gold Mr. Prog opening the way in Undernet 2 and a second
+door in Nebula Area 3. The [map objects](../rom/bn5-world.md) at the
+two ends of each passage use the very flags the scripts set on opening
+and clear on closing. This verifies what their appearance means. It
+doesn't tell us whether pressing A on the sprite itself does anything.
+The always-visible one in Nebula Area 6 has no such flag.
+
 ## Nebula Grey's body
 
 **Verified in Team Colonel USA and in play** (15 December 2026).
@@ -641,6 +654,15 @@ Advance list), against the ROM:
   plain battle leaves 0). Which mode sets it was not searched:
   [BN4's chips in a run](../multirom/bn4-chips.md), the owner's call 13,
   which leaves it out of a run.
+
+## BN4's ToyRobo Comp (20 December 2026)
+
+The owner pointed out that the squares stand free of the surrounding
+floor. Verified against both tile planes of the three Red Sun USA maps
+in the [BN4 table](../rom/bn4.md). The [generated route](../world/level-design/roads.md#toyrobo-comp)
+uses their track to mark the way to the exit. That use is a design
+choice here. The check covered the maps and a generated layer in play,
+without testing the original game's traversal rules or Blue Moon.
 
 ## BN4's Park Area: its orange and yellow paths (13 November 2026)
 

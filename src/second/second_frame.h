@@ -3,21 +3,21 @@
 #ifndef CW_SECOND_FRAME_H
 #define CW_SECOND_FRAME_H
 
-#include "gfx.h"
+#include "pet_look.h"
 
-/* Gregar's green PET, as tools/site_art.py measured it from BN6's screens */
-#define PET_GREEN     rgba(8, 189, 115, 255)
-#define PET_LINE      rgba(74, 231, 115, 255)
-#define PET_DARK      rgba(0, 123, 74, 255)
-#define PET_CYAN      rgba(66, 198, 231, 255)
-#define PET_CYAN_HI   rgba(107, 222, 255, 255)
-#define PET_NAVY      rgba(16, 82, 107, 255)
-#define PET_SLOT      rgba(16, 99, 107, 255)
-#define PET_SLOT_EDGE rgba(33, 74, 82, 255)
-#define PET_EXIT      rgba(0, 49, 74, 255)
-#define PET_GOLD      rgba(255, 214, 16, 255)
-#define PET_WHITE     rgba(247, 255, 247, 255)
-#define PET_DIM       rgba(107, 156, 173, 255)   /* what has passed: a chip used */
+/* The second screen, launcher and SAVES use the same PET palette. */
+#define PET_GREEN     LOOK_GREEN
+#define PET_LINE      LOOK_GREEN_HI
+#define PET_DARK      LOOK_GREEN_LO
+#define PET_CYAN      LOOK_EDGE
+#define PET_CYAN_HI   LOOK_EDGE_HI
+#define PET_NAVY      LOOK_NAVY
+#define PET_SLOT      LOOK_SLOT
+#define PET_SLOT_EDGE LOOK_SLOT_EDGE
+#define PET_EXIT      LOOK_EXIT
+#define PET_GOLD      LOOK_LABEL_GOLD
+#define PET_WHITE     LOOK_TEXT
+#define PET_DIM       LOOK_SPENT
 
 /* Text in lines no wider than `w` (a '|' breaks one too), at most `most`
  * of them, each SECOND_WRAP long at most: how many it made */

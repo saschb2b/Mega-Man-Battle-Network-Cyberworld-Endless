@@ -279,7 +279,7 @@ static void roll_strip(int x, int y) {
 	int key = control_key_width(BTN_R);
 	control_key(x + 8, y + 2, BTN_R, roll_asking());
 	look_text(x + 14 + key, y + 2, reward_pick_roll(), LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_LEFT);
-	look_text(x + 149, y + 2, "x1", PET_GOLD, LOOK_PANEL_SHADE, TEXT_RIGHT);
+	look_text(x + 149, y + 2, "x1", LOOK_PANEL_GOLD, LOOK_PANEL_SHADE, TEXT_RIGHT);
 }
 
 /* Dive Support knows the distribution. No speaker, no outcome revealed. */
@@ -310,10 +310,10 @@ static void gift_row(int x, int y, int r) {
 		second_chip_icon(c->id, x + 15, y + 2);
 		chips_name(c->id, name, sizeof name);
 		char code[2] = { c->code == CHIP_CODE_STAR ? '*' : (char)('A' + c->code), 0 };
-		look_title(x + 111, y + 7, code, PET_GOLD);
+		look_title(x + 111, y + 7, code, LOOK_PANEL_GOLD);
 		if (c->more) {
 			char more[3] = { '+', (char)('0' + c->more), 0 };
-			look_title(x + 126, y + 7, more, PET_CYAN);
+			look_title(x + 126, y + 7, more, LOOK_EDGE);
 		} else if (!meta_library_has(c->id)) look_new(x + 125, y + 7, reward_pick_new());
 	} else if (c->what == PICK_PROGRAM) {
 		second_color_swatch(c->code, x + 19, y + 6, 8);
@@ -323,7 +323,7 @@ static void gift_row(int x, int y, int r) {
 		snprintf(name, sizeof name, "%s", reward_pick_hp_name());
 		char count[8];
 		snprintf(count, sizeof count, "x%d", c->id);
-		look_text(x + 141, y + 4, count, PET_CYAN, LOOK_SHADE, TEXT_RIGHT);
+		look_text(x + 141, y + 4, count, LOOK_EDGE, LOOK_SHADE, TEXT_RIGHT);
 	}
 	look_text(x + 35, y + 4, name, lit ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 }
@@ -333,7 +333,7 @@ static void memory(int x, int y) {
 	fill_rect(x - 1, y + 1, 38, 29, LOOK_NAVY_LO);
 	fill_rect(x + 1, y - 1, 34, 33, LOOK_NAVY_LO);
 	fill_rect(x, y + 2, 36, 26, LOOK_EDGE_LO);
-	fill_rect(x + 2, y, 32, 29, PET_CYAN);
+	fill_rect(x + 2, y, 32, 29, LOOK_EDGE);
 	fill_rect(x + 3, y + 1, 30, 2, LOOK_PAGE);
 	fill_rect(x + 3, y + 4, 30, 22, LOOK_NAVY);
 	fill_rect(x + 4, y + 5, 28, 19, LOOK_GREEN_LO);
@@ -341,7 +341,7 @@ static void memory(int x, int y) {
 	hp_plus(x + 10, y + 7, 5, LOOK_PAGE);
 	for (int i = 0; i < 6; ++i) {
 		fill_rect(x + 4 + 5 * i, y + 27, 3, 4, LOOK_ORANGE);
-		fill_rect(x + 4 + 5 * i, y + 27, 2, 3, PET_GOLD);
+		fill_rect(x + 4 + 5 * i, y + 27, 2, 3, LOOK_PANEL_GOLD);
 	}
 }
 
@@ -367,7 +367,7 @@ static void gift_preview(int x, int y, const PickChoice *c) {
 		}
 		char value[16];
 		reward_pick_hp_value(value, sizeof value, RP.hp_gain);
-		look_title(x + 34 - look_title_width(value) / 2, y + 59, value, PET_GOLD);
+		look_title(x + 34 - look_title_width(value) / 2, y + 59, value, LOOK_PANEL_GOLD);
 	}
 }
 
