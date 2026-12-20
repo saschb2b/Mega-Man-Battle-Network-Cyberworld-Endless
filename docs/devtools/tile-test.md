@@ -732,6 +732,42 @@ losing a cloud fragment and the notch under the last step. Sky seed
 already read 68 off near on the comparison build (40 in the older
 baseline) and stayed at 68, with 20 fewer breaks and 20 fewer nicks.
 
+## Red Sun's Net plates and rings
+
+Compare the maps in Red Sun (USA) with the layers made by
+`--atlas DIR:a29:2` and the same for 36 through 40. Check the main
+source's two planes separately. A wire beside a plate, a stair across
+a joint and a road behind a disc can all look like part of the floor.
+The secondary maps still supply shapes to the fit. The drawing in
+`src/map/bn4_net.c` reads whole pieces from the main map on the
+player's cartridge, after that fit and before stairs, objects and
+working arrows.
+
+- Black Earth (94/7, x29) has green slabs and a second, teal rim on
+  the upper islands. Keep the two rims separate. The small free-standing
+  squares take the teal one, leaving the warp in the source map.
+- On 93/0 and 93/3 (x36, x38) the gold and white plates repeat their
+  middle along each edge. Leave the diamonds on the rim. Use the raised
+  roads' lime and mint strips, both on the first tile plane.
+- On 93/1 and 91/3 (x37, x40) the green and blue rings sit on the
+  pale road. Centre a whole disc between panels on an even width.
+  At a turn curve the inside, keeping the walkable outside corner.
+- On 94/3 (x39) look for red on the ground, gold above the stairs.
+  The eye belongs to the front plane of a wide red platform. Look at
+  seed 4 at (35, 91) on the first layer. At a steel edge the teeth
+  hang over the path, which must stay behind them even where just a
+  corner of an eight-pixel tile reaches it.
+
+For the motion use [a live capture](headless-shot.md) with
+`--scene emu --net-biome x29 --seed 2` and each other look in turn.
+Read the type 4 frames with `tools/map_anims.py` from Red Sun's
+`BN4_MAP_ANIMS`, applying the tile flips. Compare their bytes with
+the same VRAM range in `dump` every two frames through a full cycle.
+The six steps of Black Earth take 96 frames, the two of Undernet
+eight. The sixteen steps of 93/0 take 252 frames and those of the
+other two countries and Town 260. Check the long holds as well as
+the short changes. A still or two can miss both.
+
 ## Where a straight walkway reaches a framed square
 
 For the last joins, `tl_visible` follows each pixel column up to the

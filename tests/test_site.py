@@ -21,6 +21,7 @@ import html.parser
 import json
 import os
 import re
+import struct
 import sys
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -234,9 +235,36 @@ for lang, prefix in LANGS.items():
     home = pages[lang, '']
     design = pages[lang, 'design/']
     check('href="design/" data-umami-event="go-design"' in home.text, f'{prefix}home links the design system')
-    check([p['id'] for p in DESIGN['pages']] == design.ids, f'{prefix}all design entries in index order')
+    public = ui_design.public_frames(DESIGN['pages'])
+    tabs = ('', '/specs', '/guidelines', '/accessibility')
+    ids = ['components'] + ['components/' + p['id'] + tab for p in DESIGN['parts'] for tab in tabs]
+    ids += ['compositions'] + ['compositions/' + story for story in public]
+    ids += [p['id'] + tab for p in DESIGN['pages'] for tab in tabs]
+    check(ids == design.ids, f'{prefix}all parts, frames and guide sections in index order')
+    check(all(u[1:] in ids for u in design.urls if u.startswith('#')), f'{prefix}all design links resolve')
+    for story, site in public.items():
+        with open(target('shots/' + site['file'] + '.png'), 'rb') as f:
+            size = struct.unpack('>II', f.read(24)[16:])
+        check(size == tuple(site.get('size', (240, 160))), f'{prefix}highlight canvas for {story}')
+    for part in DESIGN['parts']:
+        key = part['id']
+        article = design.text.split(f'id="components/{key}"', 1)[1].split('</article>', 1)[0]
+        rules = part['ja'][2:] if lang == 'ja' else dict(part['sections']).values()
+        check(all(html.escape(rule) in article for rule in rules), f'{prefix}{key} usage guidance')
+        check(all(f'href="#components/{key}{tab}"' in article for tab in tabs), f'{prefix}{key} section links')
+        check(all(name in article for name in part['roles'] + part['symbols']), f'{prefix}{key} part specs')
+        check(all(f'href="#components/{k}"' in article for k in part['contains']), f'{prefix}{key} part links')
+        for story, box in part['variants'].items():
+            check(f'href="#compositions/{story}"' in article and html.escape(box[4][lang == 'ja']) in article,
+                  f'{prefix}{key} in {story}')
+            view = design.text.split(f'id="compositions/{story}"', 1)[1].split('</article>', 1)[0]
+            check(f'href="#components/{key}"' in view, f'{prefix}{story} links back to {key}')
     check('data:image' not in design.text and '.build/' not in design.text, f'{prefix}design uses only public media')
     for page in DESIGN['pages']:
+        article = design.text.split(f'id="{page["id"]}"', 1)[1].split('</article>', 1)[0]
+        rules = page['ja_rules'] if lang == 'ja' else dict(page['sections'])
+        check(all(html.escape(r) in article for r in rules.values()), f"{prefix}rules for {page['id']}")
+        check(all(name in article for name in page['roles'] + page['symbols']), f"{prefix}specs for {page['id']}")
         check('shots/ui-' + page['site']['story'] + '.png' in design.media, f"{prefix}public frame for {page['id']}")
         check(all(link in design.ids for link in page['related']), f"{prefix}related links for {page['id']}")
     check('assets/logo.png' in home.media and 'assets/hero.png' in home.media,

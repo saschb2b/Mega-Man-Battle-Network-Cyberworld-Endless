@@ -651,8 +651,8 @@ static const NetAreaDef bn4_areas[] = {
 		.xguard = { BN4_V1_THUNDERMAN, BN4_V1_WINDMAN }, .song = 0x13, .xsong = BN4_SONG_NET, .xbg = bg, \
 		.name = "Net countries", .short_name = "Countries", .motto = "The nets of far countries"
 	{ BN4_COUNTRY(0, 7), .styles = 0x22008000, .pad_rooms = 64, .skip_styles = 0x9078, .apart = NET_APART_PLATFORMS, .lay = 32 | 128 },
-	/* The second map has only round islands. Use the other countries'
-	 * rooms from the same sheet in its colours, omitting the green rings. */
+	/* The other countries supply room shapes for the fit. bn4_net.c
+	 * lays the second map's pale roads and whole green rings. */
 	{ BN4_COUNTRY(1, 19), .styles = 0x2000E000, .skip_styles = 0x8030, .lay = 15,
 		.more = { { BN4_GROUP_COUNTRIES, 3 }, { BN4_GROUP_COUNTRIES, 2 } } },
 	{ BN4_COUNTRY(3, 21), .styles = 0x2000C000, .apart = NET_APART_PLATFORMS, .lay = 32 | 128 },
@@ -661,8 +661,8 @@ static const NetAreaDef bn4_areas[] = {
 		.apart = NET_APART_PLATFORMS, .lay = 32 | 128, .xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x92, 0 }, .like = 5,
 		.xguard = { BN4_V1_SEARCHMAN, BN4_V1_JUNKMAN }, .song = 0x14, .xsong = BN4_SONG_UNDERNET, .xbg = 8,
 		.name = "Undernet", .short_name = "Undernet", .motto = "Older depths, darker still" },
-	/* Town 4 has its own script and uses Park's sheet. The long walk on
-	 * this map has no room interior, so learn the framed platforms too. */
+	/* Town 4 keeps its script. Learn Park's rooms for the fit, then
+	 * draw Town's own blue rings and connectors (bn4_net.c). */
 	{ .group = BN4_GROUP_TOWN, .number = 3, .more = { { BN4_GROUP_PARK, 0 }, { BN4_GROUP_PARK, 2 } },
 		.styles = 0x2000E000, .walk_styles = 0x8000, .lay = 15, .skip_styles = 0x8030,
 		.xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x91, 1 }, .like = 1, .xguard = { BN4_V1_FIREMAN, BN4_V1_ROLL },

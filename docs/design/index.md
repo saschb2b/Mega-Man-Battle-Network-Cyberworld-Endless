@@ -1,6 +1,6 @@
 # PET Design System
 
-Start with the player’s task. Follow the links to the parts, the behaviour and the frame that demonstrates each choice. Use `python3 build.py ui-atlas --list` to find a story or C helper. Run `python3 build.py ui-atlas`, then open `.build/ui-atlas/index.html`. Use `--ref origin/dev` to compare frames, or `--check` for a check without game data.
+Start with the player’s task below or compare a [reusable atom or component](parts/) across screens. Each part describes its anatomy, when to use it, what to avoid and how to check it in play. Use `python3 build.py ui-atlas --list` to find a story or C helper. Run `python3 build.py ui-atlas`, then open `.build/ui-atlas/index.html`. Use `--ref origin/dev` to compare frames, or `--check` for a check without game data.
 
 ## Foundations
 

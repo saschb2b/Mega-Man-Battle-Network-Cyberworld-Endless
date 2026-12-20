@@ -375,6 +375,7 @@ static void learn_more(const AreaSrc *grid, int area, Learned *L) {
 		AreaSrc b;
 		if (!load_map(na, na->more[k][0], na->more[k][1], &b)) continue;
 		learn_map(&b, grid, area, k + 1, L);
+		comp_more(L->comp, &b);
 		learn_decor(&b, na, L);
 		rebank_seen(&b, na->rebank[1], L);
 		for (int o = 0; o < 3 && !na->xrom; ++o)
@@ -453,7 +454,9 @@ bool nm_learn(int area, Learned *L) {
 		: na->host && !area_src_slots(na->group, na->host - 1, &L->desc, &L->coord_slot)) { area_src_free(&a); return false; }
 	L->nbooks = 0;
 	learn_map(&a, &a, area, 0, L);
+	L->bn4_net = bn4_net_learn(&a);
 	L->circuit = circuit_learn(&a);
+	L->comp = comp_learn(&a);
 	learn_roads(&a, area, more, L);
 	learn_decor(&a, na, L);
 	if (!na->xrom && na->group == 0x82 && na->number == 2) L->judge = judge_tree_learn(&a);

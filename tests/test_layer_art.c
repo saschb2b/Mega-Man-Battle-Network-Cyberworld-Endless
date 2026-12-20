@@ -6,6 +6,7 @@
 
 #include "aquarium.h"
 #include "bn4.h"
+#include "bn4_net.h"
 #include "circuit.h"
 #include "decor.h"
 #include "debug.h"
@@ -20,6 +21,58 @@
 #include "tilemap.h"
 #include "tiles_learn.h"
 #include "tiles_parts.h"
+
+/* A five-panel plate with a one-panel approach. */
+static int net_plate(int a, int b, const void *ctx) {
+	if (abs(a) <= 2 && abs(b) <= 2) return TILE_A;
+	return a > 2 && a < 7 && !b ? TILE_B : TILE_VOID;
+}
+
+static void test_bn4_net(void) {
+	enum { W = 160, H = 120, N = W * H };
+	static uint16_t src[2][N], map[2 * N];
+	for (int i = 0; i < N; ++i) {
+		src[0][i] = 11;
+		src[1][i] = 22;
+	}
+	/* The raised roads in the countries come from the first plane. */
+	src[0][(352 / 8 + 1) * W + 832 / 8] = 33;
+	src[0][296 / 8 * W + 816 / 8] = 33;
+	AreaSrc s = { .rom = 1 + XROM_BN4_RED_SUN_US, .tw = W, .th = H, .layers = 2, .tile = { src[0], src[1] } };
+	static const int looks[][4] = {
+		{ BN4_GROUP_UNDERNET, BN4_MAP_BLACK_EARTH + 1, 4, 12 },
+		{ BN4_GROUP_COUNTRIES, 0, 12, 12 }, { BN4_GROUP_COUNTRIES, 1, 20, 12 },
+		{ BN4_GROUP_COUNTRIES, 3, 12, 20 }, { BN4_GROUP_UNDERNET, 3, 12, 20 },
+		{ BN4_GROUP_TOWN, 3, 20, 12 }
+	};
+	for (size_t i = 0; i < sizeof looks / sizeof *looks; ++i) {
+		s.group = looks[i][0];
+		s.number = looks[i][1];
+		TileGrid g = { W, H, looks[i][2], looks[i][3] };
+		Bn4Net *art = bn4_net_learn(&s);
+		assert(art);
+		memset(map, 0, sizeof map);
+		bn4_net_draw(art, &g, net_plate, NULL, map);
+		int cx = W * 4 + g.ex + g.ey + 32, cy = H * 4 + (g.ey - g.ex) / 2 + 4;
+		int at = cy / 8 * W + cx / 8;
+		assert((map[at] & 1023) == 11);
+		/* Black Earth has no disc. The eye is on the other plane. */
+		assert((map[N + at] & 1023) == (i == 0 ? 0 : i == 4 ? 22 : 11));
+		assert(!map[0] && !map[N]);
+		if (i == 1 || i == 3 || i == 4) {
+			memset(map, 0, sizeof map);
+			bn4_net_draw(art, &g, net_plate, net_plate, map);
+			assert((map[at] & 1023) == (i == 4 ? 22 : 33) && !map[N + at]);
+		}
+		free(art);
+	}
+	s.rom = 0;
+	assert(!bn4_net_learn(&s));
+	s.rom = 1 + XROM_BN4_RED_SUN_US;
+	s.group = BN4_GROUP_COUNTRIES;
+	s.number = 2;
+	assert(!bn4_net_learn(&s));
+}
 
 #define RIM_T 160
 
@@ -891,6 +944,7 @@ int main(void) {
 	pad_sides();
 	test_rim_runs();
 	test_stops();
+	test_bn4_net();
 	test_hub_rim();
 	test_arena_star();
 	crossing();

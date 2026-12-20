@@ -253,6 +253,7 @@ int voids_mend(const VoidFloor *f, uint16_t *map, int *left) {
 			uint64_t drawn = voids_entry_px(opaque, map[i]) | voids_entry_px(opaque, map[cells + i]);
 			if (drawn == ~0ull || !by_floor(&p, tx, ty)) continue;
 			uint64_t top = top_of(&p, tx, ty);
+			if (f->openwork) top &= ~voids_entry_px(f->openwork, map[i]);
 			if (tl_popcount64(top & ~drawn) <= VOID_SLACK || hole_is_art(&p, tx, ty, top & ~drawn)) continue;
 			if (last) last[i] = VOID_FOUND;
 			if (voids_on && mend(&p, tx, ty, top, drawn, &map[i], &map[cells + i])) {

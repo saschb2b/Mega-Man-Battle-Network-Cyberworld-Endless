@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-20T16:45:14Z
+* **Update**: world/level-design/bn4-homepages.md (the eight gardens, paths and backdrops beside their original maps), world/level-design/identity.md (their drawing in an act), code/net-and-map.md (the homepage floor pass), rom/bn4.md (the common sheet and scroll routines), research/sources.md (the Red Sun check).

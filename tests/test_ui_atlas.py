@@ -59,12 +59,49 @@ class Atlas(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unknown stories'):
             ui_design.validate(pages, self.stories)
 
+    def test_comparison_requires_a_real_region_and_role(self):
+        def overrun(part):
+            next(iter(part['variants'].values()))[2] = 500
+
+        for message, change in (
+                ('highlight outside', overrun),
+                ('labelled public example', lambda p: next(iter(p['variants'].values()))[4].pop()),
+                ('another part', lambda p: p.update(compare=[p['id']])),
+                ('unknown token role', lambda p: p['roles'].append('LOOK_UNKNOWN')),
+                ('helper outside', lambda p: p['symbols'].append('look_unknown'))):
+            with self.subTest(message=message):
+                parts = deepcopy(self.data['parts'])
+                change(parts[0])
+                with self.assertRaisesRegex(ValueError, message):
+                    ui_design.check_parts(self.data['pages'], parts, self.data['tokens'])
+
+    def test_composition_links(self):
+        parts = deepcopy(self.data['parts'])
+        parent, child = [p for p in parts if p['group'] == 'Components'][:2]
+        parent['contains'] = [child['id']]
+        child['contains'] = [parent['id']]
+        with self.assertRaisesRegex(ValueError, 'cyclic component nesting'):
+            ui_design.check_parts(self.data['pages'], parts, self.data['tokens'])
+        frames = ui_design.public_frames(self.data['pages'])
+        self.assertTrue(frames['second-library']['paired'])
+        self.assertNotIn('second-library', {story for p in parts for story in p['stories']})
+
+    def test_missing_translation(self):
+        raw = (ui_design.DOCS / 'lists.md').read_text(encoding='utf-8')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'lists.md'
+            path.write_text(raw.replace('"Accessibility":', '"missing":'), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'missing Japanese Accessibility'):
+                ui_design.concept(path)
+
     def test_select(self):
         pick = lambda *args: {s.key for s in ui_design.select(self.data, self.stories, args)}
         self.assertEqual(pick('chip-pad'), {'chip-pad'})
         self.assertTrue({'chip-pad', 'chip', 'program'} <= pick('rewards'))
         self.assertTrue(pick('rewards') <= pick('control_tag'))
         self.assertIn('display', pick('look_screen'))
+        self.assertTrue({'chip', 'chip-pad'} <= pick('key-face'))
+        self.assertTrue(pick('key-face') <= pick('control_key'))
         with self.assertRaisesRegex(ValueError, 'no story'):
             pick('imaginary')
 
@@ -76,6 +113,11 @@ class Atlas(unittest.TestCase):
             self.assertIn('odsf_version: "0.2"', (out / 'index.md').read_text(encoding='utf-8'))
             self.assertIn('examples: ["index.html#routes"]', (out / 'routes.md').read_text(encoding='utf-8'))
             self.assertNotIn('examples:', (out / 'access.md').read_text(encoding='utf-8'))
+            part = out / 'parts/key-face.md'
+            self.assertIn('../index.html#key-face', part.read_text(encoding='utf-8'))
+            self.assertNotIn('examples:', (out / 'parts/field-notice.md').read_text(encoding='utf-8'))
+            ui_design.export(out, self.data)
+            self.assertIn('../index.html#components/key-face', part.read_text(encoding='utf-8'))
             palette = (out / 'palette.md').read_text(encoding='utf-8')
             self.assertEqual(json.loads(re.search('^tokens: (.+)$', palette, re.M)[1]), data['tokens'])
             html = (out / 'index.html').read_text(encoding='utf-8')

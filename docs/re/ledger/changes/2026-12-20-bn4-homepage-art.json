@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-20",
+  "what": "Traced the eight Red Sun homepage maps on one sheet. The horizontal and vertical scroll callbacks match Gregar's first maps in groups 0x81 and 0x80. The other six use diagonal motion or animate in place."
+}

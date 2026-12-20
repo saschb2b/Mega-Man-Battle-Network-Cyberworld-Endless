@@ -68,7 +68,9 @@ static inline uint32_t area_src_px0(const AreaSrc *a, size_t i) { return area_sr
 bool area_src_load(int group, int number, AreaSrc *a);
 /* Just a BN6 map's tile entries, dimensions and layer count, without
  * expanding either plane to pixels or reading its walls. area_src_free
- * releases it, as for the whole map. */
+ * releases it, as for the whole map. _as takes the ROM slot instead
+ * (0 for BN6 or 1 + XRomId for another game). */
+bool area_src_tiles_as(int rom, int group, int number, AreaSrc *a);
 bool area_src_tiles(int group, int number, AreaSrc *a);
 /* The same from an extra game's ROM (XRomId, docs/multirom/), where it
  * has been read. */
