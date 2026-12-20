@@ -27,6 +27,20 @@ _Static_assert(sizeof(Run) == 124, "Run changed: old saves no longer read as the
 
 Profile profile;
 
+DuelRecord duel_record(void) {
+	return (DuelRecord){ profile.duel_won, profile.duel_lost, profile.duel_last };
+}
+
+/* BN6 truncates its frame count to hundredths on the results screen. */
+void duel_clock(char out[16], uint32_t frames) {
+	snprintf(out, 16, "%u:%02u.%02u", frames / 3600, frames / 60 % 60, frames % 60 * 100 / 60);
+}
+
+const char *duel_next(int wins) {
+	static const char *const steps[] = { "Time trial", "No-hit race", "NetBattle" };
+	return steps[wins % 3];
+}
+
 /* (the week's net's slot, weekly.h: its files beside the others in
  * savedata/, each name after "weekly-", so the carrier, its staged install
  * and Undo keep one flat folder; weekly.sav, the slot's own record, is

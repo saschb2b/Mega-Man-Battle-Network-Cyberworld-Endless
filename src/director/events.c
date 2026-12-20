@@ -29,6 +29,7 @@
 static HookAct flag_set(HookRegs *r, void *user) {
 	(void)user;
 	if (r->r[0] >= LAYER_FLAG_BASE && r->r[0] < LAYER_FLAG_BASE + LAYER_MAX_CHOICES) hook_post(r, EV_CHOICE);
+	else if (r->r[0] >= LAYER_TOLD_BASE && r->r[0] < LAYER_TOLD_BASE + LAYER_MAX_CHOICES) hook_post(r, EV_CHOICE);
 	else if (r->r[0] == LANHP_COURIER_TOLD_FLAG) hook_post(r, EV_COURIER);
 	else if ((r->r[0] >= JOB_TAKE_FLAG && r->r[0] < JOB_TAKE_FLAG + JOB_ASKERS) || r->r[0] == JOB_SETTLED_FLAG ||
 		(r->r[0] >= BN6_FLAG_BBS_TAKEN && r->r[0] < BN6_FLAG_BBS_TAKEN + JOB_ASKERS))

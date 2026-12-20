@@ -2,7 +2,10 @@
  * MegaMan's words, A again brings back the exact condition. */
 #include "emblem_text.h"
 
+#include <stdio.h>
+
 #include "achievement_view.h"
+#include "duel_record.h"
 
 /* Each memory and its chip picture share the same permanent save ID.
  * Pictures come from the chip records, independent of ownership. */
@@ -24,8 +27,8 @@ static const struct { int chip; const char *memory; } entries[AC_COUNT] = {
 	[AC_SPRINT] = { 168, "Full HP,and look at|that DeleteTime!" },
 	[AC_DRY] = { 189, "We saved the Recovery|chips,Lan!" },
 	[AC_ORDER] = { 174, "Our order's in!|Thanks,AsterLand!" },
-	[AC_DUEL] = { 73, "Think Chaud wants|another round?" },
-	[AC_PROTO] = { 224, "ProtoMan sure is fast|with that sword!" },
+	[AC_DUEL] = { 73, NULL },
+	[AC_PROTO] = { 224, NULL },
 	[AC_UNDER] = { 167, "That warp gave me|the creeps..." },
 	[AC_GLITCH] = { 36, "Lan? La...n!?|Oh! There you are!" },
 	[AC_POT] = { 40, "Good call,Lan!|We kept the pot!" },
@@ -69,4 +72,32 @@ static const struct { int chip; const char *memory; } entries[AC_COUNT] = {
 };
 
 int emblem_subject(int id) { return entries[id].chip; }
-const char *emblem_memory(int id) { return entries[id].memory; }
+
+/* Both of the rival's Emblems remain useful after earning them. The
+ * next challenge always follows the shared score, even on an old save. */
+const char *emblem_memory(int id) {
+	if (id != AC_DUEL && id != AC_PROTO) return entries[id].memory;
+	DuelRecord record = duel_record();
+	static char words[96];
+	if (id == AC_PROTO) {
+		snprintf(words, sizeof words, "NetBattles won  %d|Next up  %s", record.wins / 3, duel_next(record.wins));
+		return words;
+	}
+	const char *last;
+	switch (record.last.result) {
+	case DUEL_FASTER: last = "We beat his time!"; break;
+	case DUEL_CLEAN: last = "Not a scratch,Lan!"; break;
+	case DUEL_HIT: last = "We got hit,Lan..."; break;
+	case DUEL_SLOW: last = "He was faster,Lan."; break;
+	case DUEL_TIED: last = "We tied,Lan!"; break;
+	case DUEL_DELETED: last = "Those viruses..."; break;
+	case DUEL_VICTORY: last = "We beat ProtoMan!!"; break;
+	case DUEL_STOPPED: last = "You saved me,Lan."; break;
+	case DUEL_RAN:
+	case DUEL_WITHDREW: last = "We got away..."; break;
+	default: last = "Chaud called again?"; break;
+	}
+	snprintf(words, sizeof words, "%s|%s", last, record.wins % 3 == 2 ? "It's a NetBattle next!" :
+		record.wins % 3 == 1 ? "No hits next time!" : "Let's race again!");
+	return words;
+}

@@ -85,10 +85,11 @@ void duel_describe(FILE *f) {
 	if (duel_layer()) fprintf(f, "rung %d\n", layer_objs_duel_rung);
 	fprintf(f, "duelswon %d\nduelslost %d\nclearance %d\nchaud %s\nverdict %s\n", profile.duel_won, profile.duel_lost, rival_clearance(),
 		duel_called_before() ? "known" : "new", verdict_said);
+	duel_card_describe(f);
 }
 
-/* The rival's time to beat for a squad of `hp` (docs/game/rival.md): three
- * seconds and one for every thirty HP, eight percent faster for every two
+/* The rival's time to beat for a squad of `hp` (docs/game/rival.md): four
+ * seconds and one for every twenty HP, eight percent faster for every two
  * duels ProtoMan has lost (a rung's round), never under six tenths of it. */
 static int duel_frames(int hp) {
 	/* (loose at first: a playtester's act 1 hand took 27.5 s to ProtoMan's
@@ -155,7 +156,6 @@ void duel_roll(void) {
 	 * of BN5's Powies made another's act 1 race "mostly luck", session 76) */
 	for (int tries = 0; layer_objs_duel_rung != 2 && tries < 8 && !duel_race_fair(&D.duel_enc); ++tries)
 		D.duel_enc = make_encounter(run.depth, run.biome, ENC_NORMAL);
-	layer_objs_duel_foes = D.duel_enc.nfoes;
 	if (emu_debug_on()) {
 		fprintf(stderr, "duel squad (rung %d):", layer_objs_duel_rung);
 		for (int k = 0; k < D.duel_enc.nfoes; ++k) fprintf(stderr, " %d/%d/%d", D.duel_enc.foes[k].kind, D.duel_enc.foes[k].family, D.duel_enc.foes[k].version);
@@ -179,38 +179,45 @@ void duel_roll(void) {
 	D.duel_call_due = true;
 }
 
-/* The duel's verdict (docs/game/rival.md): MegaMan's DeleteTime against
- * ProtoMan's, and on rung 1 no hit taken; the record kept, and Chaud's
- * words queued, with both times as the results screen shows them (and
- * whether Lan stopped the netbattle short of MegaMan's deletion). */
+/* A race lost to deletion skips the conversation on the field. */
+void duel_deleted(void) {
+	profile.duel_lost++;
+	profile.duel_last = (DuelFinish){ .result = DUEL_DELETED };
+	profile_save();
+}
+
+static DuelFinish finish(bool won, bool spared, int rung) {
+	if (rung == 2) return (DuelFinish){ .result = won ? DUEL_VICTORY : spared ? DUEL_STOPPED : DUEL_WITHDREW };
+	if (!won) return (DuelFinish){ .result = DUEL_RAN };
+	int mine = D.duel_time, his = layer_objs_duel_frames;
+	int result = mine > his ? DUEL_SLOW : mine == his ? DUEL_TIED :
+		rung == 0 ? DUEL_FASTER : D.duel_hit ? DUEL_HIT : DUEL_CLEAN;
+	return (DuelFinish){ .mine = (uint32_t)mine, .his = (uint32_t)his, .result = (uint8_t)result };
+}
+
+/* Keep one result for the call, the PET and the decision about the gate.
+ * The checkpoint's own flags stay local to its run (issue #20). */
 void duel_verdict(bool won, bool spared) {
 	D.duel = false;
-	int mine = D.duel_time, his = layer_objs_duel_frames, rung = layer_objs_duel_rung, before = rival_clearance();
-	bool beat = won && (rung == 2 || (mine < his && !(rung == 1 && D.duel_hit)));
-
-	verdict_said = beat ? "beat" : !won ? "lost" : rung != 2 && mine < his ? "hit" : "slow";
+	int rung = layer_objs_duel_rung, before = rival_clearance();
+	int previous = profile.duel_last.result;
+	profile.duel_last = finish(won, spared, rung);
+	int result = profile.duel_last.result;
+	bool beat = result == DUEL_FASTER || result == DUEL_CLEAN || result == DUEL_VICTORY;
+	verdict_said = beat ? "beat" : !won ? "lost" : result == DUEL_HIT ? "hit" : result == DUEL_TIED ? "tie" : "slow";
 	if (beat) profile.duel_won++;
 	else profile.duel_lost++;
-	/* (the run's choices: a race or the netbattle taken, and won) */
-	runlog_choice(rung == 2 ? CHOICE_NETBATTLE : CHOICE_DUEL);
-	if (beat) runlog_choice(rung == 2 ? CHOICE_NETBATTLE_WON : CHOICE_DUEL_WON);
 	profile.duel_run = run.seed;
 	profile.duel_depth = (uint16_t)run.depth;
 	profile.duel_beat = beat;
-	profile_save();
-	/* (what his respect opens: docs/game/rival.md; the first clearance brings
-	 * the TagChip system, for good: issue #51) */
 	int after = rival_clearance();
-	if (after > before && after == 1) {
-		profile.tag_taught = 1;
-		profile_save();
-	}
-	/* (and the gate beside the duel opens at once to its winner: the prize
-	 * where it was offered) */
-	bool opened = beat && layer_objs_official_level && after >= layer_objs_official_level;
-	if (opened) flag_set(LAYER_CLEARED_FLAG);
-	DuelVerdict v = { won, beat, opened, spared, rung, mine, his, before, after };
-	verdict_words(D.duel_verdict, (int)sizeof D.duel_verdict, &v);
+	if (after > before && after == 1) profile.tag_taught = 1;
+	runlog_choice(rung == 2 ? CHOICE_NETBATTLE : CHOICE_DUEL);
+	if (beat) runlog_choice(rung == 2 ? CHOICE_NETBATTLE_WON : CHOICE_DUEL_WON);
+	profile_save();
+	D.duel_opened = beat && layer_objs_official_level && after >= layer_objs_official_level;
+	if (D.duel_opened) flag_set(LAYER_CLEARED_FLAG);
+	verdict_words(D.duel_verdict, sizeof D.duel_verdict, previous, after > before);
 	/* (a form run: the netbattle won pays ProtoMan's kind, issue #774) */
 	if (beat && rung == 2) forms_rival_pay(D.duel_verdict, sizeof D.duel_verdict);
 	D.duel_verdict_due = true;

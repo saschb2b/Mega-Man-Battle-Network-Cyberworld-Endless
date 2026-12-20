@@ -311,6 +311,16 @@ static void exit_flag(bool entered) {
 	else flag_clear(BN6_FLAG_WARP_OFF + 1);
 }
 
+/* Flags the layer setup already cleared belonged to the story. The
+ * greeting asks for the PET. Only the player's answer starts a duel. */
+static void choice_event(int flag) {
+	if (!flag_get(flag)) return;
+	int k = flag - LAYER_TOLD_BASE;
+	if (k >= 0 && k < D.objs.nchoices && D.objs.choice[k].type == OBJ_DUEL) D.duel_offer = k + 1;
+	for (int i = 0; i < D.objs.nchoices; ++i)
+		if (D.objs.choice[i].flag == flag) D.choices_due |= 1u << i;
+}
+
 #define DUEL_GRACE 60   /* frames of a duel's fight before a hit counts against its no-hit rung */
 
 /* What the hooks saw in the frames since the last update (events.h). */
@@ -335,11 +345,7 @@ static void take_events(void) {
 		 * lost before he could act, session 65) */
 		case EV_MEGAMAN_HIT: if (emu_read32(BN6_BATTLE_TIMER) >= DUEL_GRACE) D.duel_hit = true; break;
 		case EV_MAP_ENTER: if (on_layer) exit_flag(true); else if (D.active) home_entered(); break;
-		case EV_CHOICE:
-			/* (still set: one the layer's setup cleared was a story's) */
-			for (int k = 0; on_layer && k < D.objs.nchoices; ++k)
-				if (D.objs.choice[k].flag == (int)ev[i].r[0] && flag_get(D.objs.choice[k].flag)) D.choices_due |= 1u << k;
-			break;
+		case EV_CHOICE: if (on_layer) choice_event((int)ev[i].r[0]); break;
 		case EV_ITEM_GIVEN: if (on_layer) item_given((int)ev[i].r[0]); break;
 		case EV_COURIER: if (D.town) home_courier_heard(); break;
 		case EV_JOB: home_jobs_flag((int)ev[i].r[0]); break;
@@ -398,7 +404,7 @@ static bool gameover_update(void) {
 		/* (deleted in a duel: a duel lost, which the verdict, never
 		 * reached, would have counted; Chaud's next call knew nothing of
 		 * it) */
-		if (D.duel) { profile.duel_lost++; profile_save(); }
+		if (D.duel) duel_deleted();
 		boss_lost();
 	}
 	if (D.gameover) {
@@ -649,8 +655,11 @@ static void rival_update(void) {
 	/* the rival (docs/game/rival.md): Chaud's verdict after the duel, his call
 	 * once the layer's arrival has been said */
 	if (D.duel_verdict_due && on_map() && !cinema_busy() && !talk_busy() && !emu_read8(BN6_CHATBOX) &&
-		talk_start(D.duel_verdict, FACE_CHAUD))
+		talk_start(D.duel_verdict, FACE_CHAUD)) {
 		D.duel_verdict_due = false;
+		D.duel_card = DUEL_CARD_RESULT;
+		D.duel_age = 0;
+	}
 	if (D.duel_call_due && !D.reward_due && !D.mail_due && !D.area_card && !D.beat[0] && !cinema_busy() && !talk_busy() &&
 		!emu_read8(BN6_CHATBOX) && !boss_cinematic() && D.frame > 60) {
 		const char *call = duel_call_words();
@@ -732,7 +741,7 @@ static bool astray_update(void) {
 }
 
 static void emblem_notice(void) {
-	bool field = on_map() && !D.warping && !D.in_battle && (D.town || !D.area_card) && !cinema_busy() &&
+	bool field = on_map() && !D.warping && !D.in_battle && !D.duel_verdict_due && (D.town || !D.area_card) && !cinema_busy() &&
 		!cinema_note_height() && !talk_busy() && !emu_read8(BN6_CHATBOX);
 	if (D.town && home_job_clear_frame(field)) field = false;
 	emblem_popup_frame(field);
@@ -787,6 +796,7 @@ void director_update(void) {
 	exit_flag(false);
 	guardian_update();
 	arrival_update();
+	duel_card_frame();
 	echo_update();
 	lib_update();
 	crosstalk_update();

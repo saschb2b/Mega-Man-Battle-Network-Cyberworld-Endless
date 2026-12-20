@@ -54,11 +54,9 @@ typedef struct { int flag, told; } ScriptsChoice;
 /* Words that set `flag` as they are said (a bystander's news the director
  * keeps: docs/game/meta/what-megaman-knows.md). */
 int ta_say_flag(TextArchive *t, int face, const char *s, int flag);
-/* The rival's duel (docs/game/rival.md): ProtoMan's terms (boxes apart by '|'),
- * then the question, starting on No (a `race` against his time MegaMan's,
- * the netbattle ProtoMan's); Yes sets `c.flag`; told, `again` (a box of
- * his) and the question. */
-int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms, const char *again, bool race);
+/* The greeting's last flag opens the PET's challenge. Only accepting
+ * on that screen sets c.flag. */
+int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms);
 /* A shopkeeper with `face`: `greeting` (ta_talk's boxes), then shop
  * `shop`'s screen; with `again` and a flag, the greeting the first time
  * (the flag set) and `again` after; `sold_out` instead of both, and no

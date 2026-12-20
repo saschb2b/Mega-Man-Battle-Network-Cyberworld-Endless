@@ -123,6 +123,7 @@ static void leave(void) {
 	director_pick_shut();
 	director_fork_shut();
 	director_requests_shut();
+	director_duel_shut();
 	director_spar_shut();
 	director_den_shut();
 	online_visit_shutdown();
@@ -299,6 +300,7 @@ static void fast_step(bool dev_fast) {
 /* A screen of the run's choices up, a reward pick or the ROUTE screen: its
  * keys the player's, or the autopilot's, which takes a row of each */
 static bool choice_screen(void) {
+	if (director_duel_shown()) { director_duel_keys(autopilot_on() ? KEY_B : keys_from_buttons()); return true; }
 	if (director_requests_shown()) { director_requests_keys(keys_from_buttons()); return true; }
 	bool pick = director_pick_shown();
 	if (!pick && !director_fork_shown()) return false;

@@ -39,7 +39,7 @@
 #define SPR_DEALER      62   /* GreenNavi, the Net Dealer's keeper in the game */
 #define SPR_TECH        69   /* GirlNavi, the NaviCust vendor */
 bool layer_objs_dealer_again, layer_objs_dealer_named;
-int layer_objs_duel_frames, layer_objs_duel_rung, layer_objs_duel_foes;
+int layer_objs_duel_frames, layer_objs_duel_rung;
 int layer_objs_official_level;
 bool layer_objs_duel_later;
 
@@ -799,18 +799,13 @@ static void install_choice(Install *in, const NetObj *o, Talker *tk) {
 	out->choice[out->nchoices].type = o->type;
 	out->choice[out->nchoices++].flag = flag;
 	static char terms[GUARDIAN_TERMS_MAX];
-	char again[64] = "";
 	if (o->type == OBJ_DUEL) {
-		/* his terms: the time to beat and the rung's rule (layer_words.c);
-		 * the netbattle's, his own */
 		if (layer_objs_duel_rung == 2) guardian_netbattle_terms(terms, sizeof terms);
-		else duel_terms(terms, sizeof terms, profile.duel_won + profile.duel_lost, layer_objs_duel_foes, layer_objs_duel_frames,
-			layer_objs_duel_rung);
-		duel_again(again, sizeof again, layer_objs_duel_frames, layer_objs_duel_rung);
+		else duel_terms(terms, sizeof terms, layer_objs_duel_rung);
 		/* (he logs out as the duel begins: one a layer) */
 		tk->gone_flag = flag;
 	}
-	tk->script = o->type == OBJ_DUEL ? ta_duel(in->text, c, guardian_face(11), terms, again, layer_objs_duel_rung != 2)
+	tk->script = o->type == OBJ_DUEL ? ta_duel(in->text, c, guardian_face(11), terms)
 		: o->type == OBJ_CHALLENGE ? ta_challenge(in->text, c, LAYER_SERVER_WON_FLAG, out->challenge_reward, &in->server, layer_objs_server_navi)
 		: o->type == OBJ_NAVI_GATE ? ta_navi_gate(in->text, c, guardian(o->param)->name, GATE_CODE, GATE_CODE)
 		: o->type == OBJ_BATTLER ? battler_offer(in->text, flag, o->param)

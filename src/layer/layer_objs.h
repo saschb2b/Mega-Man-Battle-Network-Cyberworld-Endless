@@ -215,7 +215,7 @@ extern bool layer_objs_dealer_named;
  * time to beat, in frames, the rivalry's rung (0 his time, 1 his time
  * without a hit, 2 a netbattle with him), and whether the netbattle waits
  * for a later act (ProtoMan then names it, and asks nothing). */
-extern int layer_objs_duel_frames, layer_objs_duel_rung, layer_objs_duel_foes;
+extern int layer_objs_duel_frames, layer_objs_duel_rung;
 /* The bystanders' Navi, its list-6 sprite and mugshot: BN6's HeelNavi,
  * or another game's on its area's layers, and the one they take turns
  * with (the same, or another the area lends; set before

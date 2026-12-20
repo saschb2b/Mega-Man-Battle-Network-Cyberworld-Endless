@@ -40,6 +40,10 @@ typedef struct {
 	bool server_rolled;
 	bool duel, duel_hit, duel_call_due, duel_verdict_due;
 	int duel_time;
+	int duel_card, duel_age;  /* the offer or verdict and its age */
+	bool duel_opened;
+	int duel_offer;  /* choice index + 1, while waiting for the greeting to close */
+	uint32_t duel_hush;
 	int duel_cap;       /* the netbattle's ProtoMan at most this HP (half the act's guardian band's top), 0 none */
 	bool lost_duel;     /* MegaMan deleted in the rival's duel (the summary says so) */
 	char duel_verdict[512];

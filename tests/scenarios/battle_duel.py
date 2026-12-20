@@ -7,14 +7,21 @@ declined, a duel won and then a CONTINUE (fought once, counted once),
 and MegaMan deleted in a race (the summary says where, and the record counts the
 loss, which the verdict never reached)."""
 
-# (the layer's duel talk opened once the arrival's words are paged; LEFT
-# before each A: his question stands on No)
-TAKE = [
+OFFER = [
     ('do', 'wait 150; mash A 300; wait 20'),
     ('repeat', 'mash A 60; wait 30', 'chat=closed'),
     ('expect', 'duel=waiting'),
-    ('until', 'chat=open', 1200),             # --talk duel: ProtoMan's terms
-    ('repeat', 'press LEFT; press A; wait 30', 'battle=duel', 30),
+    ('until', 'chat=open', 1200),             # --talk duel: ProtoMan's greeting
+    ('repeat', 'press A; wait 30', 'screen=duel', 30),
+    ('expect', 'chat=closed'),
+    ('expect', 'duelanswer=later'),
+]
+TAKE = [
+    *OFFER,
+    ('do', 'press LEFT; wait 5'),
+    ('expect', 'duelanswer=take'),
+    ('do', 'press A; wait 30'),
+    ('until', 'battle=duel', 600),
     ('expect', 'duel=on'),
     ('until', 'phase=custom', 600),
 ]
@@ -23,7 +30,11 @@ OK = [('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight')]
 SHOOT = 'mash B 40; press UP; mash B 40; press DOWN; mash B 40; press DOWN; mash B 40; press UP'
 RESULT = [('repeat', 'press A; wait 20', 'screen=map', 40), ('repeat', 'wait 10', 'duel=fought', 60)]
 # Chaud's verdict paged
-VERDICT = [('until', 'chat=open', 600), ('repeat', 'press A; wait 30', 'chat=closed', 40)]
+VERDICT = [
+    ('until', 'chat=open', 600), ('until', 'duelcard=result', 60),
+    ('expect', 'emblemnotice=off'),
+    ('repeat', 'press A; wait 30', 'chat=closed', 40),
+]
 
 
 def start(dev, duels=0, seed=1, depth=2):
@@ -46,6 +57,17 @@ MANY = {
         ('expect', 'clearance=1'),            # his respect's first rung: the TagChip system
         *VERDICT,
         ('expect', 'duel=fought'),            # once a layer
+        ('expect', 'duelnext=No-hit race'),
+        ('restart', '--scene title'),
+        ('repeat', 'press START; wait 40', 'title=menu'),
+        ('repeat', 'press DOWN; wait 6', 'cursor=navi-log', 8),
+        ('do', 'press A; wait 20'),
+        ('repeat', 'press R; wait 6', 'category=Side trips', 10),
+        ('do', 'press RIGHT; wait 6; press A; wait 20'),
+        ('expect', 'award=Quick draw'),
+        ('expect', 'duellog=1-0 No-hit race'),
+        ('expect', 'duelchat~We beat his time!'),
+        ('expect', 'clippedgoals=0'),
     ]),
     'slow': dict(START=start('onehit,god'), STEPS=[
         *TAKE,
@@ -82,21 +104,20 @@ MANY = {
         *RESULT,
         *VERDICT,
         ('expect', 'duelswon=1'),
+        ('keep', 'duellast'),
         ('restart', '--scene title --dev onehit,god,quiet'),
         ('repeat', 'press START; wait 40', 'title=menu'),
         ('expect', 'cursor=continue'),
         ('repeat', 'press A; wait 40', 'scene=emu'),
         ('until', 'screen=map', 2400),
         ('expect', 'duel=fought'),            # once a layer, across a CONTINUE too
+        ('same', 'duellast'),
         ('expect', 'duelswon=1'),
         ('expect', 'clearance=1'),
     ]),
     'declined': dict(START=start('onehit,god'), STEPS=[
-        ('do', 'wait 150; mash A 300; wait 20'),
-        ('repeat', 'mash A 60; wait 30', 'chat=closed'),
-        ('until', 'chat=open', 1200),         # --talk duel: ProtoMan's terms
-        ('repeat', 'press A; wait 30', 'chat=closed', 40),   # A alone: his question stands on No
-        ('do', 'wait 120'),
+        *OFFER,
+        ('do', 'press A; wait 120'),
         ('expect', 'screen=map'),
         ('expect', 'duel=waiting'),           # he waits; nothing in the record
         ('expect', 'duelswon=0'),
@@ -114,6 +135,34 @@ MANY = {
         ('expect', 'duelswon=3'),
         ('expect', 'clearance=2'),
         *VERDICT,
+    ]),
+    'later-then-take': dict(START='CYBERWORLD_STATE_POS=1 --scene emu --seed 3 --run-depth 2 --dev quiet', STEPS=[
+        ('do', 'wait 150; mash A 300; wait 20'),
+        ('repeat', 'mash A 60; wait 30', 'chat=closed'),
+        ('do', 'by duel; wait 10'),
+        ('repeat', 'press A; wait 30', 'screen=duel', 30),
+        ('keep', 'duelprize'),
+        ('do', 'press LEFT; press B; wait 60'),
+        ('expect', 'screen=map'), ('expect', 'duel=waiting'),
+        ('do', 'press A; wait 45'),             # no greeting on the second visit
+        ('expect', 'screen=duel'), ('expect', 'duelanswer=later'),
+        ('same', 'duelprize'),
+        ('do', 'press LEFT; press A; wait 30'),
+        ('until', 'battle=duel', 600),
+    ]),
+    'early-win-at-vault': dict(START=start('onehit,god', 0, 1, 8), STEPS=[
+        *TAKE, *OK, ('repeat', SHOOT, 'phase=results', 30), *RESULT,
+        ('until', 'duelcard=result', 600),
+        ('expect', 'clearance=1'),
+        ('expect', 'duelprize=First clearance'),
+        ('expect', 'duelnext=No-hit race'),
+    ]),
+    'stopped': dict(START=start('fragile', 2, 1, 8), STEPS=[
+        *TAKE, *OK,
+        ('until', 'duelcard=result', 6000),
+        ('expect', 'duelmark=STOP'), ('expect', 'hp=1/100'),
+        ('expect', 'duelslost=1'), ('expect', 'duelnext=NetBattle'),
+        ('expect', 'clearance=1'),
     ]),
     'deleted': dict(START=start('fragile', 0, 2), STEPS=[
         *TAKE,

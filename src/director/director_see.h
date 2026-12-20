@@ -18,6 +18,7 @@ typedef struct {
 	int heal_x, heal_y;
 	bool fade, chat;                /* BN6's fade or a warp under way; its chat box open (director_cover, asked as the divers' names and the dive's band are drawn) */
 	uint32_t timer;
+	int duel_still;  /* hide the race clock while DeleteTime holds */
 	int tent_x, tent_y;
 	int md_taken[3], md_known[3];   /* the layer's Mystery Data MegaMan knows of, by colour (green, blue, purple): taken, known */
 	int counts_a;                   /* L's overlay of them: its alpha, 0 hidden */
