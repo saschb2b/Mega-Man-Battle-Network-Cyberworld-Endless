@@ -1,25 +1,35 @@
 {
- "branch": "bn4-navi-powers",
- "what": "BN4's computed powers moved (its table 0x08019380: SP 1001-1022, DS 1023-1044) and the Navi chips' SP and DS on them, GutsMan's SP first; DrkCanon (695) after the powers land, its power BN4's computed 1046",
- "takes": {
-  "chip_powers": [
-   [
-    "0xCC",
-    "0xFE"
-   ]
+  "branch": "bn4-navi-powers",
+  "what": "BN4 computed powers, DrkCanon and the SP and DS variants of the installed Navi units",
+  "takes": {
+    "chip_powers": [
+      [
+        "0xCC",
+        "0xFE"
+      ]
+    ],
+    "song_slots": [
+      [
+        "0x2C0",
+        "0x2FF"
+      ]
+    ]
+  },
+  "units": [
+    "BN4 computed powers",
+    "BN4 chip GutsMan SP",
+    "BN4 chip GutsMan DS",
+    "BN4 chip DrkCanon",
+    "BN4 chip RollSP",
+    "BN4 chip RollDS",
+    "BN4 chip MetlMnDS",
+    "BN4 chip ColdMnSP",
+    "BN4 chip ColdMnDS",
+    "BN4 chip LasrMnDS",
+    "BN4 chip KendMnSP",
+    "BN4 chip KendMnDS",
+    "BN4 chip VideMnSP",
+    "BN4 chip VideMnDS"
   ],
-  "song_slots": [
-   [
-    "0x2C0",
-    "0x2FF"
-   ]
-  ]
- },
- "units": [
-  "BN4 computed powers",
-  "BN4 chip GutsMan SP",
-  "BN4 chip GutsMan DS",
-  "BN4 chip DrkCanon"
- ],
- "run": false
+  "run": false
 }
