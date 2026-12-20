@@ -24,7 +24,7 @@
 
 static struct {
 	enum { EMPTY, PLAYING, READY, SAVING, SAVED, RETRY, UNAVAILABLE } state;
-	bool loss, summary, share_failed;
+	bool loss, summary, share_failed, plain_audio;
 	ArenaCoreSnap *snap;
 	unsigned frames, at, blanks, result_frames;
 	struct mCore *player;
@@ -109,7 +109,7 @@ static bool open_file(void) {
 	for (unsigned i = 0; i < 1000; ++i) {
 		snprintf(C.path, sizeof C.path, "%s/%s-%s-%03u.mov", dir, C.loss ? "loss" : "win", when, i);
 		C.file = fopen(C.path, "wbx");
-		if (C.file) return (C.video = clip_video_open(C.file, C.player)) != NULL;
+		if (C.file) return (C.video = clip_video_open(C.file, C.player, !C.plain_audio)) != NULL;
 		if (errno != EEXIST) break;
 	}
 	return false;
@@ -170,6 +170,9 @@ bool battle_clip_update(bool summary) {
 				forget();
 			} else C.state = RETRY;
 		}
+		/* If the phone's encoder failed mid-export, Retry save can
+		 * still deliver the movie with uncompressed sound. */
+		if (C.state == RETRY) C.plain_audio = true;
 		return true;
 	}
 	if (!btn_pressed(BTN_SELECT) || btn_held(BTN_START)) return false;

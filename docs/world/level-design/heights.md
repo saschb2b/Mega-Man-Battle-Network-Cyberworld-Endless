@@ -1,9 +1,9 @@
 ---
 type: Design
 title: "Heights"
-description: "How a layer climbs: every original ramp surveyed (one or two panels wide, two to four long, rising 32 or 64, half a cell off the panels towards its foot), the stairs twelve areas learn from all their maps (`stairs.c`), and the floor raised on them, a room the rest meets only from its front or a terrace behind a line across the screen (`net_height.c`)."
+description: "How a layer climbs: every original ramp surveyed (one or two panels wide, two to four long, rising 32 or 64, half a cell off the panels towards its foot), the stairs thirteen areas learn from all their maps (`stairs.c`), and the floor raised on them, a room the rest meets only from its front or a terrace behind a line across the screen (`net_height.c`)."
 tags: [world, level-design, rom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-13T04:31:13Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:01:45Z }
 ---
 
 # Heights
@@ -91,10 +91,10 @@ Those follow world positions on the original map. They could hide
 MegaMan behind the last step as soon as he reached z 0. The new
 coordinate cells govern his priority throughout the climb and descent.
 
-Twelve areas learn stairs (were two): Sky (two wide both ways), Green (ladders
+Thirteen areas learn stairs (were two): Sky (two wide both ways), Green (ladders
 both ways), the Graveyard and Mr. Weather Comp (ladders rising 64 both
 ways), the Undernet and Undernet Zero (two by two), CopyBot Comp (a ladder
-towards grid -x), BN5's End Area, Nebula Area and Undernet, and BN4's Town
+towards grid -x), BN5's Oran Area, End Area, Nebula Area and Undernet, and BN4's Town
 Area and countries. Left, with why:
 
 - **The Aquarium's** stairs rise 16, half a panel's height. A layer draws
@@ -102,15 +102,35 @@ Area and countries. Left, with why:
   (netmap.c, `floor_raw`), so its glass pads stay level with the water,
   drawn apart on their legs (side pieces).
 - **The Underground's** ramp bends its slope halfway, and **Undernet
-  Zero's** own and **Oran Area 1's** are three panels wide or have another
-  ramp in their box.
-- **Oran Area 1's** two-wide ramp draws its tiles off the grid of Oran
-  Area 2, its lead map.
+  Zero's** own is too wide.
+- **Oran Area 2** has a 48-unit climb starting at height 16 and
+  overlapping slopes. **Oran Area 1** has a second flight starting
+  at height 64. A layer needs a ground approach.
 - **Sky's own ladders** are learned but not used: a way with a stair two
   wide keeps to it (`kit_stairs`, netmap.c). Sky Area 1's one-wide stairs
   stand among its catwalks at 32 and 64, and cut whole they came out
   notched where the catwalks' faces hang under their foot (seen in the
   tile test's stair layers); its two-wide ones draw clean, as before.
+
+### Oran Area's ground flight
+
+The [lower flight in room 2](../../research/sources.md#orans-two-flights-20-december-2026)
+fits a four-panel climb between two hubs (#1170). Its rails are 48 units
+apart. Centre them in a 64-unit corridor by moving the source box eight
+units towards −Y. This changes the screen row by four pixels, enough
+to align the tiles with room 3. The treads, walls and drawing keep
+their positions relative to one another.
+
+Check all five lanes across the approach, sixteen rising cells per
+lane and a full panel of upper floor. The stair changes drawing planes
+midway. At the foot only the back plane belongs to it. Leave the front
+walkway behind. The usual [step at the crest](../../rom/net-maps.md)
+carries MegaMan onto the raised room. Fit the layout and arena first.
+If the finished layer has no headroom for a rise of 64, keep it flat.
+
+Run `tools/verify.py scenarios oran-ramp` to walk up and back near
+both rails on run 249, layer 5. The midpoint reads 32 going up and
+33 coming down. The upper hub reads 64 and the lower one 0.
 
 ## Where a layer raises floor (`layer_raise_rooms`)
 

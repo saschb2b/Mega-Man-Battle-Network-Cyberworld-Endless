@@ -3,7 +3,11 @@ type: Design
 title: "The generator"
 description: "The layer generator's rules, measured from BN6's maps: a cap on the way's one-wide walkways (`net_way.c`), each area's layouts (`net_layouts.c`), the guardian's arena, walkway joins, tile picking and the floor legalizer (`legal.c`)."
 tags: [world, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T15:44:27Z }
+sources:
+  - id: hub-walks
+    resource: "Atlas a4:10 and a1:10 at 78ea0e5 (Team Colonel USA), b151d05b1 and a32a201a3 (Double Team DS USA), 20 December 2026"
+    title: "Arrival to goal and dealer walks after floor fitting"
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:01:45Z }
 ---
 
 # The generator
@@ -394,6 +398,16 @@ an extra pad to reach the minimum floor area. Larger layouts can keep
 all three. The other leads keep the ordinary spoke layout. Widening,
 collision and the guardian's arena use the usual rules.
 
+On the compact layouts, spend the first spurs on the straight crossing
+(#1171). Shift a plank inward when its end would be outside the window,
+where the whole plank would otherwise be lost. Oran's four planks
+span −4 to +5. Rungs at 0 or 1 leave space for two hubs at either
+end. The inner hubs carry the side branches. SciLab finds the pair
+of opposite spokes present in every ring, orders those pads first
+to settle ties and extends the approach on the arrival side. The
+other paths still turn and branch. Guardian layers keep room for
+the arena. Arrival, exit selection and movement are unchanged.
+
 Against 78ea0e5, the same thirty layers per area in the Team Colonel
 atlas (`a4:10` and `a1:10`, 13 December 2026) give these totals. The
 outline match is the mean across layers. The walks include dealers.
@@ -407,6 +421,35 @@ SciLab's routes account for most of its drop in breaks. On the ten
 forced hub layouts the shorter walks through the old shapes were
 simpler. The new ones have 29 lineups over 349 panels against 21 over
 283, and 199 breaks per 100 panels against 184 (#1169, #1171).
+
+### Walks through the compact hubs
+
+The same ten seeds per row after #1171. Each entry gives lineups per
+100 walked panels, with the counts in parentheses. These are turns
+and lane entries counted by `walk_counts`. They do not measure time
+or player stops. The goal on a guardian layer is the antechamber.[^hub-walks]
+
+| Walk | Before compact hubs (78ea0e5) | Before #1171 (b151d05b1) | With direct crossings |
+| --- | ---: | ---: | ---: |
+| Oran route | 3.32 (19/573) | 3.12 (20/641) | 3.12 (20/641) |
+| Oran ladder | 5.42 (30/554) | 8.57 (30/350) | 5.62 (23/409) |
+| Oran guardian | 6.17 (40/648) | 8.33 (32/384) | 8.33 (32/384) |
+| SciLab route | 2.52 (15/596) | 3.86 (21/544) | 3.86 (21/544) |
+| SciLab hub | 7.42 (21/283) | 8.31 (29/349) | 6.84 (24/351) |
+| SciLab guardian | 4.92 (21/427) | 6.56 (32/488) | 6.56 (32/488) |
+
+On Oran ladder 50527 the walks went from five lineups over 45 panels
+to three over 46. On SciLab hub 18458 they went from four over 30
+to one over 24. All 60 goals remained reachable. The 20 guardian
+layers kept their coordinate hashes.
+
+All 68 pads on the ladders and 90 on the hubs kept their nine panels.
+The [outline test](../../devtools/map-use.md) also requires clear flanks
+outside the square. Widening some of the new links takes one of
+those cells. Across the 30 layers per area that stricter count went
+from 158 to 144 in Oran and 165 to 161 in SciLab. The five-by-five
+match against the base maps went from 26.1% to 25.8% and 26.7% to
+26.5% respectively.
 
 Every layout an area draws must build as planned on most seeds (`build.py
 test` checks 40): one that does not fit the window falls back to another

@@ -3630,6 +3630,35 @@ static void test_seaside(void) {
 	run.seed = saved;
 }
 
+/* Branches and circuit gaps can move. A small Oran ladder or
+ * SciLab circuit still has a direct walk between its outer hubs. */
+static bool crosses_hubs(int length) {
+	for (int i = 0; i < layer.nrooms; ++i)
+		for (int j = i + 1; j < layer.nrooms; ++j) {
+			const Room *a = &layer.rooms[i], *b = &layer.rooms[j];
+			int dx = b->ax - a->ax, dy = b->ay - a->ay;
+			if ((dx && dy) || abs(dx) + abs(dy) != length) continue;
+			int k = 0;
+			while (k <= length && floor_at(a->ax + k * (dx / length), a->ay + k * (dy / length))) ++k;
+			if (k > length) return true;
+		}
+	return false;
+}
+
+static void test_hub_crossings(void) {
+	for (int ring = 0; ring < 2; ++ring) {
+		PlateProfile p = { .centres = 1, .plates = 1, .runs = { 25, 11, 1 }, .rings = ring ? 3 : 0, .spokes = 0x7FD };
+		for (uint32_t seed = 1; seed <= 48; ++seed) {
+			memset(&layer, 0, sizeof layer);
+			layer.arrive_side = seed % SIDE_COUNT;
+			rng_seed(seed);
+			layout_build(ring ? LAYOUT_HUB : LAYOUT_LADDER, ring ? BIOME_SKY : BIOME_GREEN, 0, SIG_NONE, &p);
+			CHECK(crosses_hubs(ring ? 20 : 23), "hub crossing %d seed %u: through walk lost", ring, seed);
+			CHECK(layer.nrooms == 6, "hub crossing %d seed %u: %d hubs", ring, seed, layer.nrooms);
+		}
+	}
+}
+
 /* The three nested paths can put their gaps in different places.
  * Read them back from the actual layout, then break the innermost. */
 static void test_hub_rings(void) {
@@ -7292,7 +7321,7 @@ static bool forms_napalm;
 bool soulunite_has_bn5(int soul) { return (soul >= 7 && soul <= 12) || (forms_napalm && soul == 4); }
 bool soulpower_bn4(int k) { return k == 0; }   /* (ThunSoul's power attack placed) */
 static bool test_weekly;
-bool save_slot_weekly(void) { return test_weekly; }   /* (save.c's: the normal slot, as these tests' runs are) */
+bool save_slot_weekly(void) { return test_weekly; }
 /* (loot_souls.c's lean, which these tests do not link: souls_lean's) */
 void loot_soul_souls(unsigned souls) { (void)souls; }
 void loot_soul_kinds(unsigned more) { (void)more; }
@@ -7301,6 +7330,39 @@ bool soulbn4_read(int k, SoulBn4 *out) {
 	memset(out, 0, sizeof *out);
 	out->form = 6;   /* (ThunSoul, the first moved) */
 	return true;
+}
+
+/* Each Cross has two uses. A layer remembers the ones held on arrival,
+ * including the spares, even when rebuilt after a guardian's reward. */
+static void test_obstacle_crosses(void) {
+	static const int kinds[RUN_CROSS_NAVIS][2] = {
+		{ BLOCK_TREE, BLOCK_FLAMES }, { BLOCK_WATER, BLOCK_CLOUD }, { BLOCK_TREE, BLOCK_CYCLONE },
+		{ BLOCK_WATER, BLOCK_CLOUD }, { BLOCK_FLAMES, BLOCK_CYCLONE }, { BLOCK_WATER, BLOCK_FLAMES },
+		{ BLOCK_TREE, BLOCK_CLOUD }, { BLOCK_FLAMES, BLOCK_CYCLONE }, { BLOCK_TREE, BLOCK_WATER }, { BLOCK_CYCLONE, BLOCK_CLOUD },
+	};
+	for (int n = 0; n < RUN_CROSS_NAVIS; ++n)
+		for (int k = 0; k < BLOCK_KINDS; ++k)
+			CHECK(!!(block_openers(k) & (1u << (n + 1))) == (k == kinds[n][0] || k == kinds[n][1]), "Cross %d at obstacle %d", n + 1, k);
+
+	memset(&run, 0, sizeof run);
+	run.form = RUN_FORM_CROSS;
+	run.seed = 15;
+	run.cross = 1;
+	run.cross_layer = run.cross_held = run.cross_active = 1;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_FLAMES, "HeatCross draws flames in the Nest");
+	run.cross_held |= 1u << 9;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_FLAMES, "DustCross won here leaves the flames in place");
+	run.cross_layer = run.cross_held;
+	CHECK(layer_block_kind(2, BIOME_NEST) == BLOCK_CLOUD, "DustCross in reserve opens the Nest's cloud");
+	run.cross = 0;
+	test_weekly = true;
+	CHECK(!layer_crosses(2), "the week's layer is independent of one diver's Crosses");
+	test_weekly = false;
+	run.form = RUN_FORM_SOUL_BN5;
+	CHECK(!layer_crosses(2), "a Soul run plans no Crosses");
+	run.form = RUN_FORM_MIX;
+	run.cross = 3;
+	CHECK(layer_crosses(2) == 1u << 3, "a pre-Forms run keeps its starting Cross alone");
 }
 
 static void test_forms_pay(void) {
@@ -10213,6 +10275,7 @@ int main(int argc, char **argv) {
 	test_home_words();
 	test_lz77();
 	test_pad_art();
+	test_obstacle_crosses();
 	test_generation();
 	test_guardian_arenas();
 	test_mouths();
@@ -10234,6 +10297,7 @@ int main(int argc, char **argv) {
 	test_seaside();
 	test_plate_ring();
 	test_hub_rings();
+	test_hub_crossings();
 	test_plate_layouts();
 	test_identity();
 	test_arrivals();

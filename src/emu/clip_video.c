@@ -29,7 +29,7 @@ static uint8_t *aligned_plane(uint8_t *p) {
 	return (uint8_t *)(((uintptr_t)p + 31) & ~(uintptr_t)31);
 }
 
-ClipVideo *clip_video_open(FILE *file, struct mCore *player) {
+ClipVideo *clip_video_open(FILE *file, struct mCore *player, bool compress) {
 	H264E_create_param_t params = {
 		.width = EMU_W, .height = EMU_H, .gop = 60, .num_layers = 1,
 		.enableNEON = 1, .const_input_flag = 1,
@@ -47,7 +47,7 @@ ClipVideo *clip_video_open(FILE *file, struct mCore *player) {
 	v->encoder = (void *)enc;
 	v->scratch = (void *)aligned_plane(enc + persist);
 	if (H264E_init(v->encoder, &params)) { free(v); return NULL; }
-	v->movie = clip_mov_open(file);
+	v->movie = clip_mov_open(file, compress);
 	if (!v->movie) { free(v); return NULL; }
 	v->left = player->getAudioChannel(player, 0);
 	v->right = player->getAudioChannel(player, 1);

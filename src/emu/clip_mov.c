@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "clip_aac.h"
 #include "emu.h"
 
 typedef struct {
@@ -14,6 +15,7 @@ typedef struct {
 
 struct ClipMov {
 	FILE *file;
+	ClipAac *aac;
 	bool error;
 	uint32_t mdat, duration, count, keys, room;
 	Chunk pending, *chunks;
@@ -60,10 +62,11 @@ static void done(ClipMov *m, uint32_t start) {
 	if (fseek(m->file, end, SEEK_SET)) m->error = true;
 }
 
-ClipMov *clip_mov_open(FILE *file) {
+ClipMov *clip_mov_open(FILE *file, bool compress) {
 	ClipMov *m = calloc(1, sizeof *m);
 	if (!m) return NULL;
 	m->file = file;
+	if (compress) m->aac = clip_aac_open(file);
 	put32(m, 20);
 	bytes(m, "ftypqt  ", 8);
 	put32(m, 0x200);
@@ -105,17 +108,37 @@ bool clip_mov_audio(ClipMov *m, const int16_t *audio, unsigned samples) {
 	m->keys += m->pending.key;
 	m->chunks[m->count++] = m->pending;
 	m->duration += samples;
-	/* All native targets use little-endian samples (sowt). */
-	bytes(m, audio, samples * 2 * sizeof *audio);
+	if (m->aac) {
+		if (!clip_aac_write(m->aac, audio, samples)) return false;
+	} else bytes(m, audio, samples * 2 * sizeof *audio);
 	m->pending = (Chunk){ .offset = position(m) };
 	return !m->error && !ferror(m->file);
+}
+
+/* MPEG-4 Elementary Stream descriptor for AAC-LC. All lengths fit in
+ * one byte, including the codec's short AudioSpecificConfig (tag 5). */
+static void aac_description(ClipMov *m) {
+	unsigned n = m->aac->config_size;
+	uint32_t esds = atom(m, "esds");
+	put32(m, 0);
+	const uint8_t head[] = {
+		3, 23 + n, 0, 2, 0,                /* stream 2 */
+		4, 15 + n, 0x40, 0x15, 0, 8, 0,    /* MPEG-4 audio */
+	};
+	bytes(m, head, sizeof head);
+	put32(m, CLIP_AAC_RATE);
+	put32(m, CLIP_AAC_RATE);
+	put16(m, 0x500 | n);
+	bytes(m, m->aac->config, n);
+	bytes(m, "\6\1\2", 3);
+	done(m, esds);
 }
 
 static void description(ClipMov *m, bool sound) {
 	uint32_t stsd = atom(m, "stsd");
 	put32(m, 0);
 	put32(m, 1);
-	uint32_t entry = atom(m, sound ? "sowt" : "avc1");
+	uint32_t entry = atom(m, !sound ? "avc1" : m->aac ? "mp4a" : "sowt");
 	zeros(m, 6);
 	put16(m, 1);
 	if (sound) {
@@ -124,6 +147,7 @@ static void description(ClipMov *m, bool sound) {
 		put16(m, 16);
 		put32(m, 0);
 		put32(m, CLIP_RATE << 16);
+		if (m->aac) aac_description(m);
 	} else {
 		zeros(m, 16);
 		put16(m, EMU_W);
@@ -157,15 +181,40 @@ static uint32_t table(ClipMov *m, const char *name, uint32_t count) {
 	return start;
 }
 
-/* One chunk per picture in each track. A picture lasts as many ticks
- * as the number of PCM samples in the matching audio chunk. */
+/* PCM shares picture boundaries. AVC and AAC each use a single
+ * compressed sample per chunk, indexed separately in the file. */
+static void chunks(ClipMov *m, bool sound) {
+	const ClipAac *a = sound ? m->aac : NULL;
+	bool pcm = sound && !a;
+	unsigned count = a ? a->count : m->count;
+	uint32_t t = table(m, "stsc", pcm ? count : 1);
+	for (unsigned i = 0; i < (pcm ? count : 1); ++i) {
+		put32(m, i + 1);
+		put32(m, pcm ? m->chunks[i].samples : 1);
+		put32(m, 1);
+	}
+	done(m, t);
+	t = table(m, "stsz", pcm ? 4 : 0);
+	put32(m, pcm ? m->duration : count);
+	if (!pcm)
+		for (unsigned i = 0; i < count; ++i) put32(m, a ? a->packets[i].size : m->chunks[i].size);
+	done(m, t);
+	t = table(m, "stco", count);
+	for (unsigned i = 0; i < count; ++i) {
+		if (a) put32(m, a->packets[i].offset);
+		else put32(m, m->chunks[i].offset + (pcm ? m->chunks[i].size : 0));
+	}
+	done(m, t);
+}
+
+/* Picture durations always count the original stereo samples. */
 static void samples(ClipMov *m, bool sound) {
 	uint32_t stbl = atom(m, "stbl");
 	description(m, sound);
 	uint32_t t = table(m, "stts", sound ? 1 : m->count);
 	if (sound) {
-		put32(m, m->duration);
-		put32(m, 1);
+		put32(m, m->aac ? m->aac->count : m->duration);
+		put32(m, m->aac ? CLIP_AAC_FRAME : 1);
 	} else for (unsigned i = 0; i < m->count; ++i) {
 		put32(m, 1);
 		put32(m, m->chunks[i].samples);
@@ -177,22 +226,7 @@ static void samples(ClipMov *m, bool sound) {
 			if (m->chunks[i].key) put32(m, i + 1);
 		done(m, t);
 	}
-	t = table(m, "stsc", sound ? m->count : 1);
-	for (unsigned i = 0; i < (sound ? m->count : 1); ++i) {
-		put32(m, i + 1);
-		put32(m, sound ? m->chunks[i].samples : 1);
-		put32(m, 1);
-	}
-	done(m, t);
-	t = table(m, "stsz", sound ? 4 : 0);
-	put32(m, sound ? m->duration : m->count);
-	if (!sound)
-		for (unsigned i = 0; i < m->count; ++i) put32(m, m->chunks[i].size);
-	done(m, t);
-	t = table(m, "stco", m->count);
-	for (unsigned i = 0; i < m->count; ++i)
-		put32(m, m->chunks[i].offset + (sound ? m->chunks[i].size : 0));
-	done(m, t);
+	chunks(m, sound);
 	done(m, stbl);
 }
 
@@ -216,11 +250,23 @@ static void track(ClipMov *m, bool sound) {
 	put32(m, sound ? 0 : EMU_W << 16);
 	put32(m, sound ? 0 : EMU_H << 16);
 	done(m, tkhd);
+	const ClipAac *a = sound ? m->aac : NULL;
+	if (a) {
+		/* Present exactly the original PCM interval, omitting priming
+		 * and the padding in the final AAC packet. */
+		uint32_t edts = atom(m, "edts");
+		uint32_t elst = table(m, "elst", 1);
+		put32(m, m->duration);
+		put32(m, a->delay);
+		put32(m, 65536);
+		done(m, elst);
+		done(m, edts);
+	}
 	uint32_t mdia = atom(m, "mdia");
 	uint32_t mdhd = atom(m, "mdhd");
 	zeros(m, 12);
 	put32(m, CLIP_RATE);
-	put32(m, m->duration);
+	put32(m, a ? a->count * CLIP_AAC_FRAME : m->duration);
 	put32(m, 0);
 	done(m, mdhd);
 	uint32_t hdlr = atom(m, "hdlr");
@@ -247,6 +293,7 @@ static void track(ClipMov *m, bool sound) {
 }
 
 bool clip_mov_end(ClipMov *m, bool keep) {
+	if (keep && m->aac && !clip_aac_finish(m->aac)) keep = false;
 	if (keep && m->count && !m->error) {
 		done(m, m->mdat);
 		uint32_t moov = atom(m, "moov");
@@ -266,6 +313,7 @@ bool clip_mov_end(ClipMov *m, bool keep) {
 		done(m, moov);
 	}
 	bool ok = keep && m->count && !m->error && !ferror(m->file);
+	clip_aac_free(m->aac);
 	free(m->chunks);
 	free(m);
 	return ok;

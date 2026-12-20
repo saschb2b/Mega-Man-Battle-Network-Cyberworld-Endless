@@ -11,6 +11,8 @@ CUBE = f'{RUN} --seed 1 --dev quiet'          # RoboDog Comp: a Security Cube, a
 TOLL = f'{RUN} --seed 6 --dev quiet'          # ... a toll's
 GAP = f'{RUN} --seed 5 --dev quiet'           # Seaside Area: Rush's gap, one panel
 GEYSER = f'{RUN} --seed 2 --net-biome 1 --dev quiet,pieces=40'   # ... a geyser of cyberwater
+CLOUD = 'CYBERWORLD_STATE_POS=map --scene emu --seed 15 --run-depth 2 --net-biome 7 --dev quiet,pieces=8'
+SKY = '--net-biome 2 --guardian 2 --dev quiet,onehit,god,hp=2000,pieces=8'
 TELEPORT = f'{RUN} --seed 2 --dev quiet'      # Central Area: a teleport pair
 LANE = f'{RUN} --seed 1 --net-biome 7 --dev quiet,pieces=32'     # the Cybeast Nest: an arrow lane
 PATH = f'{RUN} --seed 3 --dev quiet,pieces=64'                   # Seaside Area: an invisible path
@@ -25,6 +27,14 @@ ARRIVE = [
 PAGED = ('repeat', 'press A; wait 30', 'held=none')             # a chat's boxes to its end, MegaMan free again
 # (A at the lock, twice: on this seed the first takes the Mystery Data that stands beside the cube)
 AT_LOCK = [('do', 'by block; wait 10; press A; wait 40'), PAGED, ('do', 'by block; wait 10; press A; wait 40'), PAGED]
+OPEN_CLOUD = [
+    ('expect', 'block~cloud'),
+    ('expect', 'locks=1'),
+    ('do', 'by block; wait 10; press A; wait 40'),
+    ('expect', 'chat=open'),
+    ('repeat', 'press A; wait 30', 'held=none', 30),
+    ('expect', 'locks=0'),
+]
 
 
 def rush_bridge(start, approach):
@@ -135,6 +145,45 @@ MANY = {
         ('repeat', 'press A; wait 30', 'held=none', 30),
         ('expect', 'locks=0'),
     ]),
+    # The five in the report, all gained after the map was made.
+    'cloud-crosses-in-forms': dict(START=CLOUD, STEPS=ARRIVE + [
+        ('do', 'flags 0xE2 0xE5 1; flags 0xEB 0xEB 1; wait 4'),
+        ('expect', 'crossesfive=HeatCross,ElecCross,SlashCross,EraseCross,DustCross'),
+        *OPEN_CLOUD,
+    ]),
+    # The only matching Cross is a spare. Using it leaves the battle five alone.
+    'cloud-spare-dust': dict(START=CLOUD, STEPS=ARRIVE + [
+        ('do', 'flags 0xE2 0xE2 1; flags 0xE4 0xE4 1; flags 0xE6 0xE7 1; flags 0xE9 0xE9 1; wait 4; flags 0xEB 0xEB 1; wait 4'),
+        ('expect', 'crossesheld=HeatCross,SlashCross,ChargeCross,SpoutCross,TenguCross,DustCross'),
+        ('expect', 'crossesfive=HeatCross,SlashCross,ChargeCross,SpoutCross,TenguCross'),
+        ('keep', 'crossesfive'),
+        *OPEN_CLOUD,
+        ('same', 'crossesfive'),
+    ]),
+    # Turned away with just HeatCross, come back to the same cloud with EraseCross.
+    'cloud-retry-with-erase': dict(START=CLOUD, STEPS=ARRIVE + [
+        ('do', 'flags 0xE2 0xE2 1; wait 4'),
+        ('do', 'by block; wait 10; press A; wait 40'),
+        ('expect', 'chat=open'),
+        PAGED,
+        ('expect', 'locks=1'),
+        ('do', 'flags 0xE5 0xE5 1; wait 4'),
+        ('expect', 'crossesfive=HeatCross,EraseCross'),
+        *OPEN_CLOUD,
+    ]),
+    # Win ElecCross from the guardian, then CONTINUE on the same layer.
+    'cloud-guardian-cross': dict(
+        START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 2 --run-depth 3 --setup endless,0,0,0,3 {SKY}',
+        STEPS=[
+            ('until', 'data=taken', 10000),
+            ('restart', f'CYBERWORLD_STATE_POS=map --scene title {SKY}'),
+            ('repeat', 'press START; wait 40', 'title=menu'),
+            ('repeat', 'press A; wait 40', 'scene=emu'),
+            ('until', 'screen=map', 1200),
+            ('repeat', 'mash A 60; wait 30', 'held=none'),
+            ('expect', 'crossesfive=ElecCross,SlashCross'),
+            *OPEN_CLOUD,
+        ]),
     # an arrow lane: a step onto it and it carries MegaMan to its far end, no button held
     'lane-carries': dict(START=LANE, STEPS=ARRIVE + [
         ('do', 'by lane; wait 10'),

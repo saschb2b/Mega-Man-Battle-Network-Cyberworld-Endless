@@ -2045,6 +2045,11 @@
 0874B180 panel_tiles_through_0x70c340_chip_icon
 0874BDBC icons_palette
 08750200 descriptions_through
+0875CF74 internet_archives_through_0x08040798_above_gregar
+0875D360 link_navi_helpers
+0875D9F4 link_navi_helpers_2
+0875E138 link_navi_helpers_3
+0875E51C link_navi_helpers_4
 08782844 BN6_VB_TEXT_5
 0879B9B0 BN6_VB_TEXT_1
 0879D0F4 BN6_HEELNAVI_TEXT
