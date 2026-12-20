@@ -254,14 +254,18 @@ void area_card(void) {
 	 * who (docs/game/meta/what-megaman-knows.md, what MegaMan knows; his
 	 * element alone gave SpoutMan away) */
 	char ahead[48] = "";
+	bool signal = false;
 	if (run.side_kind == LAYER_NORMAL || (run.side_kind == LAYER_SECRET && layer.boss_layer)) {
 		int navi = run.side_kind == LAYER_NORMAL ? run_guardian(biome) : run.boss_order[biome];
 		bool heard = run.side_kind == LAYER_NORMAL && guardian_heard(), met = guardian_met(navi);
+		signal = !met;
 		snprintf(ahead, sizeof ahead, "Guardian: %s%s", met || heard ? guardian(navi)->name : "???", !met && heard ? "?" : "");
 	}
 	/* (a CONTINUE by a guardian already deleted: it said he waited) */
-	if (D.objs.guardian.navi && boss_beaten())
+	if (D.objs.guardian.navi && boss_beaten()) {
+		signal = false;
 		snprintf(ahead, sizeof ahead, "%s deleted", guardian(D.objs.guardian.navi)->name);
+	}
 	/* (a trip back: what it has cost, docs/world/home/) */
 	if (run.side_kind == LAYER_BACK) snprintf(ahead, sizeof ahead, "The Net's clock: %d", run.clock);
 	size_t k = strlen(act);
@@ -269,7 +273,7 @@ void area_card(void) {
 	SDL_Color accent;
 	const char *motto = card_motto(biome, &accent);
 	const char *area = run.side_kind == LAYER_CROSSTALK ? fork_text_radio() : guardian_area_name(biome);
-	cinema_card(act, area, motto, ahead[0] ? ahead : NULL, accent, 200);
+	cinema_card(act, area, motto, ahead[0] ? ahead : NULL, accent, 200, signal);
 }
 
 /* Leaving an area past its beaten guardian. */
@@ -279,7 +283,7 @@ void clear_card(void) {
 	snprintf(who, sizeof who, "%s deleted", D.act_guardian ? D.act_guardian : "Guardian");
 	snprintf(stats, sizeof stats, "Viruses %d   Time %d:%02d", run.viruses_deleted - D.act_viruses, secs / 60, secs % 60);
 	/* (an act continued from a checkpoint has no whole count) */
-	cinema_card(guardian_area_name(run.biome), "AREA CLEAR", who, D.act_resumed ? NULL : stats, rgba(248, 208, 88, 255), 220);
+	cinema_card(guardian_area_name(run.biome), "AREA CLEAR", who, D.act_resumed ? NULL : stats, rgba(248, 208, 88, 255), 220, false);
 }
 
 /* The short net won and its exit open: its end said on the map, before

@@ -307,7 +307,7 @@ void arena_door_save(void) {
 	save_checkpoint();
 	D.checkpoint_door = false;
 	D.saved_at = "Run saved at the arena's door";
-	cinema_note("Run saved", 66);   /* in the lower bar, clear by the login beam */
+	cinema_saved(66);   /* in the lower bar, clear by the login beam */
 }
 
 /* (the PET's Save says so in its own box, pet.c; the others in the
@@ -316,7 +316,7 @@ static void home_save(bool pet) {
 	save_checkpoint();
 	D.saved_at = "Run saved at home";
 	if (pet) pet_said = true;
-	else cinema_note("Run saved", 150);
+	else cinema_saved(150);
 }
 
 /* Home's saves once MegaMan (or Lan) is free: its checkpoint in Lan's HP,
@@ -355,7 +355,7 @@ void checkpoint_update(void) {
 	D.saved_at = D.checkpoint_here ? "Run saved where you saved it" : D.checkpoint_data ? "Run saved at the Guardian Data" :
 		"Run saved at the layer's start";
 	if (D.checkpoint_here) pet_said = true;
-	else cinema_note("Run saved", 150);
+	else cinema_saved(150);
 	D.checkpoint_data = D.checkpoint_here = false;
 	if (D.nest_cleared) { D.nest_cleared = false; profile.nest_clears++; profile_save(); }
 }

@@ -108,6 +108,8 @@ static int platform(int cx, int cy, int w, int h, int shape, int kind) {
 static int sig_fit(int sig, int biome, int cx, int cy, int size, int most, const PlateProfile *plates) {
 	int w, h;
 	sig_box(sig, biome, size, &w, &h);
+	bool plate_slab = plates && plates->runs[0] && sig == SIG_SLAB;
+	if (plate_slab) w = h = w < 11 ? 7 : 11;
 	w = w > most ? most : w;
 	h = h > most ? most : h;
 	int x = cx - w / 2, y = cy - h / 2;
@@ -116,6 +118,7 @@ static int sig_fit(int sig, int biome, int cx, int cy, int size, int most, const
 		int r = sig_streets(sig, x, y, w, h, plates->street);
 		if (r >= 0) return r;
 	}
+	if (plate_slab) return sig_plate_slab(x, y, w, plates->linked);
 	if (plates && plates->runs[0] && sig == SIG_RING && w == h && (w == 7 || w == 11)) return sig_plate_ring(x, y, w);
 	return sig_carve(sig, biome, x, y, w, h);
 }
@@ -222,10 +225,9 @@ static void random_cell(int *x, int *y) {
 	*y = rng_range(WIN_C - 20, WIN_C + 20);
 }
 
-/* Each centre in the lead map votes once. Even a map of mostly
- * plates can lend the layout a larger platform. */
+/* Each centre votes once. ToyRobo always uses a whole station. */
 static bool choose_plate(const PlateProfile *p) {
-	return p && p->plates && rng_range(1, p->centres) <= p->plates;
+	return p && (layer.stations || (p->plates && rng_range(1, p->centres) <= p->plates));
 }
 
 static int spur_length(const PlateProfile *p, int lo, int hi) {
@@ -244,7 +246,7 @@ static int spur_length(const PlateProfile *p, int lo, int hi) {
 static bool spur_start(int x, int y, int d, const PlateProfile *plates) {
 	int i = x + dir_dx[d], j = y + dir_dy[d], side = (d + 1) % 4;
 	if (floor_at(i, j) || !square_on(x, y, d)) return false;
-	return !plates || !plates->street ||
+	return !plates || (!plates->street && !layer.stations) ||
 		(!floor_at(i + dir_dx[side], j + dir_dy[side]) && !floor_at(i - dir_dx[side], j - dir_dy[side]));
 }
 
@@ -355,18 +357,16 @@ static bool long_string(const PlateProfile *p) {
 	return p && p->straight && p->plates && rng_state() % p->plates < p->linked;
 }
 
-/* Platforms in a chain winding down the window, its signature two or three
- * platforms in (a slab's chain, its steps longer, one or two; a guardian's
- * layer one sooner, its arena wanting room past it: the chain's heart, the
- * way runs through it, about the window's middle), then pads and stubs. */
+/* A chain with its signature near the middle. Slabs take longer
+ * steps and a guardian needs space for an arena, so both place it sooner. */
 static void route(int biome, int size, bool slabs, int sig, const PlateProfile *plates) {
-	const PlateProfile *robot = biome == BIOME_ROBOT_COMP ? plates : NULL;
-	if (robot) plates = NULL;   /* keep the long white slabs */
+	bool slabs_and_pads = biome == BIOME_ROBOT_COMP && !layer.stations;
+	const PlateProfile *robot = slabs_and_pads ? plates : NULL;
+	if (slabs_and_pads) plates = NULL;   /* keep the long white slabs */
 	Chain c = { biome, size, sig, 0, WIN_C - 10 + rng_range(-2, 2), 0, slabs };
 	c.y = WIN_C - 10 + rng_range(-2, 2);
 	int chain[10], n = 0, sh, sig_at = sig ? 2 - slabs - layer.boss_layer + rng_range(0, 1) : -1;
-	/* (eleven a side at most: a chain wanders, and a bigger one seldom found
-	 * room in it) */
+	/* A winding chain seldom has room for a larger signature. */
 	if (sig) {
 		sig_box(sig, biome, size, &c.sw, &sh);
 		c.sw = c.sw > 11 ? 11 : c.sw;
@@ -387,7 +387,7 @@ static void route(int biome, int size, bool slabs, int sig, const PlateProfile *
 	 * floor minimum even when most of its links are short. */
 	bool hubs = !slabs && plates && !plates->street;
 	int want = (hubs ? 4 : 2) + size;
-	if (biome == BIOME_ROBOT_COMP && layer.nrooms)
+	if (slabs_and_pads && layer.nrooms)
 		want -= pad_string(0, DIR_E, long_string(robot) ? want : 1);
 	if (want) spurs(want, 1, 3, plates);
 	if (hubs) hub_docks(plates);
@@ -722,14 +722,18 @@ static void web(int biome, int size, int sig, const PlateProfile *plates) {
 	stubs(5 + 2 * size, plates != NULL);
 }
 
-/* Plus-shaped platforms on a lattice around a big block (the signature,
- * where the layer has one, its neighbours pushed out a panel round it and
- * six from the next ones). The window is narrow across the screen, so the
- * lattice runs along its diagonal: 5-wide pluses 7 apart fit where
- * |i - j| <= 1 (and |i + j| <= 3). */
+/* A pair of stations already joined has no second lane alongside it. */
+static void lattice_loop(int a, int b) {
+	if (a < 0 || b < 0 || !rng_range(0, 1)) return;
+	if (layer.stations) bridge_l(layer.rooms[a].ax, layer.rooms[a].ay, layer.rooms[b].ax, layer.rooms[b].ay, true);
+	else link(a, b);
+}
+
+/* Five-wide crosses seven apart fit on the diagonal of the window.
+ * ToyRobo keeps that spacing with smaller, separate stations. */
 static void crosses(int biome, int size, int sig, const PlateProfile *plates) {
 	enum { STEP = 7, N = 7, M = N / 2 };
-	int node[N][N], s = 7, e = 0;
+	int node[N][N], s = layer.stations ? 3 : 7, e = 0;
 	for (int j = 0; j < N; ++j)
 		for (int i = 0; i < N; ++i) node[j][i] = -1;
 	if (sig) {
@@ -742,7 +746,7 @@ static void crosses(int biome, int size, int sig, const PlateProfile *plates) {
 	}
 	#define AT(k) (WIN_C + ((k) - M) * STEP + ((k) == M + 1 ? e : (k) == M - 1 ? -e : 0))
 	/* grow a tree over the lattice from its middle */
-	int want = 6 + size, have = 0, qi[N * N], qj[N * N], nq = 0;
+	int want = (layer.stations ? 9 : 6) + size, have = 0, qi[N * N], qj[N * N], nq = 0;
 	node[M][M] = heart(sig, biome, WIN_C, WIN_C, s, s, SHAPE_RECT);
 	if (node[M][M] < 0) return;
 	qi[nq] = M; qj[nq++] = M; ++have;
@@ -750,7 +754,8 @@ static void crosses(int biome, int size, int sig, const PlateProfile *plates) {
 		int k = rng_range(0, nq - 1), d = rng_range(0, 3);
 		int i = qi[k] + dir_dx[d], j = qj[k] + dir_dy[d];
 		if (i < 0 || j < 0 || i >= N || j >= N || node[j][i] >= 0) continue;
-		int r = platform(AT(i), AT(j), 5, 5, SHAPE_PLUS, ROOM_PLATFORM);
+		int r = layer.stations ? platform(AT(i), AT(j), 3, 3, SHAPE_RECT, ROOM_PLATFORM)
+		                       : platform(AT(i), AT(j), 5, 5, SHAPE_PLUS, ROOM_PLATFORM);
 		if (r < 0) continue;
 		node[j][i] = r;
 		link(node[qj[k]][qi[k]], r);
@@ -762,8 +767,9 @@ static void crosses(int biome, int size, int sig, const PlateProfile *plates) {
 		int i = rng_range(0, N - 2), j = rng_range(0, N - 1);
 		bool across = rng_range(0, 1);
 		int a = across ? node[i][j] : node[j][i], b = across ? node[i + 1][j] : node[j][i + 1];
-		if (a >= 0 && b >= 0 && rng_range(0, 1)) link(a, b);
+		lattice_loop(a, b);
 	}
+	if (layer.stations) { spurs(2, 1, 3, plates); return; }
 	/* Leave the lattice intact where the guardian needs an arena.
 	 * Its approach widened the short links through the middle pad. */
 	if (biome != BIOME_ROBOT_COMP || layer.boss_layer || !long_string(plates) || !cross_string()) spurs(2, 2, 3, NULL);
@@ -962,10 +968,11 @@ static void catwalks(int biome, int size, int sig) {
 
 void layout_build(int layout, int biome, int size, int sig, const PlateProfile *plates) {
 	const PlateProfile *town = plates && plates->street >= 7 ? plates : NULL;
-	if (plates && !plates->plates) plates = NULL;
+	if (plates && !plates->plates && !plates->stations) plates = NULL;
 	layer.sig = sig;
 	layer.sig_room = -1;
 	layer.streets = false;
+	layer.stations = plates && plates->stations;
 	if (layer.waterfront && (layout == LAYOUT_ROUTE || layout == LAYOUT_FIELD)) {
 		layout_seaside(layout == LAYOUT_ROUTE, size, sig);
 		return;

@@ -100,7 +100,7 @@ def crew_battle(others):
         ('do', 'battle; wait 10'),
         *[soon(f'partyfield~{n} seat', g, 1200) for g in games],
         # (Alpha's field drawn, not held under his own Custom screen or BATTLE START!: every plate clear, its picture)
-        soon(f'marks={n} apart', '', 3600), soon(f'plates={n} clear', '', 3600), ('do', 'shot'),
+        soon(f'marks={n} apart', '', 3600), ('expect', f'plates={n} clear'), ('do', 'shot'),
         # (and every game's field over all its frames drawn, read after it as during it: the bots win the field in six
         # seconds, which the games read in turn outlasted under load, issue #1033)
         *[step for g in games for step in (soon(f'marksdrawn~{n} apart', g, 3600), soon(f'platesdrawn={n} clear', g, 600),
@@ -111,3 +111,6 @@ def crew_battle(others):
 MANY['crew-of-two'] = crew_battle(('beta',))
 MANY['crew-of-three'] = crew_battle(('beta', 'gamma'))
 MANY['crew-of-four'] = crew_battle(('beta', 'gamma', 'delta'))
+
+# Issue #1264. End Area puts a fourth crewmate against the left edge, beside two occupied rows.
+MANY['crew-of-four-end'] = dict(MANY['crew-of-four'], SERVER=dict(settings=dict(week_seed=0x4ed840b6)))

@@ -10,8 +10,7 @@
 
 /* The obstacles' present flags, one a slot (layer.block[]): set, the
  * obstacle stands; cleared, it opens and stays open (docs/rom/).
- * After the two pockets come the arena's cyberbarrier and another
- * game's prop. */
+ * The arena gate follows the two pockets. */
 #define BLOCK_PRESENT_FLAG 0x1458
 #define SECURITY_CUBE_SPRITE 0x01
 #define CYBERBARRIER_SPRITE 0x03
@@ -39,9 +38,5 @@ const char *blockers_pcode(void);
 /* Appends the obstacles' spawn records to `recs` from record n, `max` at
  * most; the new count. */
 int blockers_objects(uint8_t *recs, int n, int max);
-/* ... and another game's prop standing at world (x, y) as one of handler
- * 3's objects that never opens (BN5's dark hole, docs/multirom/: its
- * present flag the last slot's, set here), where it was copied in. */
-int blockers_xprop(uint8_t *recs, int n, int max, int x, int y);
 
 #endif

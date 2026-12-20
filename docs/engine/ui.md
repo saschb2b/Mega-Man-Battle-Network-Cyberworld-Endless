@@ -8,6 +8,11 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
 
 # The PET's screens: Battle Network's rules
 
+Start with the [PET Design System](../design/) to find parts by task.
+The [UI Atlas](../devtools/ui-atlas.md) connects their rules to actual frames,
+renderer functions and callers. The measurements and owner’s decisions
+here remain the reference when an example drifts.
+
 The screens the engine draws where BN6 has none ([Fidelity](../game/fidelity.md), The
 PET's look) follow the rules below, each measured from BN6's own screens.
 They were captured from Gregar running headless on 23 October 2026: the
@@ -449,3 +454,24 @@ remapping screen: what Enter, Backspace and Tab do there is its content),
 and the ROMs screen's and SAVES' words (before a ROM is read, in the
 engine's pixel font). On phones the rows and buttons are the tap targets;
 no hint says so.
+
+### Arriving on the Net
+
+On an [act's first layer](../game/progression/structure.md), the area
+name comes into focus between two traces. A light runs out from the act
+and back in towards the guardian. The motto sits below the name in the
+PET's chat letters. Long names such as Robot Control Comp use narrower
+letters so the title still stands out.
+
+The moving wave from [ROUTE](../game/ways-on.md#the-way-taken) marks a
+signal [MegaMan hasn't identified](../game/meta/what-megaman-knows.md).
+It keeps moving beside a rumoured name. Once he has met that guardian,
+the name stands still in white. Return costs and clear times use the
+same space without a wave. A side route with nothing to show there
+closes the strip below its motto.
+
+The corner note opposite HP has a thin cyan edge. A mint check settles
+beside “Run saved” once. The note on CONTINUE says where the run resumed
+and carries no check. The arena door keeps its save in the lower bar.
+`cinema.c` draws both the note and the card. The native canvas reuses
+the settled card as a texture and draws the live wave over it.

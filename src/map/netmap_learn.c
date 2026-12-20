@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn4.h"
 #include "debug.h"
 #include "panels.h"
 #include "tiles_learn.h"
@@ -99,6 +100,7 @@ static void ring_learn_both(AreaSrc *r, SideBook *out) {
 static void learn_map(AreaSrc *src, const AreaSrc *grid_of, int area, int map, Learned *L) {
 	bool own = !map;
 	rim_learn(&L->rim, src);
+	toyrobo_learn(&L->toy, src);
 	int count[256] = { 0 }, first = L->nbooks;
 	for (int i = 0; src->hz && i < src->hw * src->hh; ++i) count[src->hz[i]]++;
 	const NetAreaDef *na = net_area_def(area);
@@ -555,6 +557,7 @@ void nm_kit_profiles(const Learned *L, LayerKit *kit) {
 	for (int k = 0; k < kit->nleads; ++k) {
 		PlateProfile *p = &kit->plates[k];
 		*p = L->plates[may[k]];
+		p->stations = L->def->xrom == 1 + XROM_BN4_RED_SUN_US && L->def->group == BN4_GROUP_TOY && !L->def->number;
 		if (street && !p->centres) {
 			p->centres = L->plates[0].centres;
 			p->plates = L->plates[0].plates;

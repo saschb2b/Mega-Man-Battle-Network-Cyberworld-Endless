@@ -47,7 +47,7 @@ void emblem_notice_draw(const EmblemNotice *n, int x, int y, int hold) {
 		if (d < 12) fill_rect(x + cut + 2, y + i, w - 2 * cut - 4, 1, i < 13 ? LOOK_NAVY_LO : LOOK_PANEL_SHADE);
 	}
 	emblem_slot(x + 3, y + 2, r, false, n->age);
-	look_caps(x + 30, y + 5, title, PET_GOLD, LOOK_CARD_DARK);
+	look_caps(x + 30, y + 5, title, LOOK_PANEL_GOLD, LOOK_CARD_DARK);
 	look_text(x + 30, y + 13, r.name, LOOK_TEXT, LOOK_CARD_DARK, TEXT_LEFT);
 	if (hold >= 0 && touch_shown()) {
 		look_caps(x + w - 5 - look_caps_width("TAP"), y + 5, "TAP", LOOK_TEXT, LOOK_CARD_DARK);
@@ -56,7 +56,7 @@ void emblem_notice_draw(const EmblemNotice *n, int x, int y, int hold) {
 		look_caps(k - 3 - look_caps_width("HOLD"), y + 5, "HOLD", LOOK_TEXT, LOOK_CARD_DARK);
 		control_key(k, y + 1, BTN_START, hold > 0);
 	}
-	if (hold > 0) fill_rect(x + 4, y + 24, (w - 8) * hold / EMBLEM_HOLD, 2, PET_GOLD);
+	if (hold > 0) fill_rect(x + 4, y + 24, (w - 8) * hold / EMBLEM_HOLD, 2, LOOK_PANEL_GOLD);
 	if (n->age >= 8 && n->age < 26) {
 		int t = 4 - (n->age - 8) / 5;
 		fill_rect(x + 24 - t, y + 3, 2 * t + 1, 1, LOOK_TEXT);

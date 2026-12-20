@@ -1,0 +1,1 @@
+Nebula’s slab rooms use square platforms with paths between their side centres.

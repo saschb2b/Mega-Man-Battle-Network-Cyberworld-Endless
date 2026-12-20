@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn4.h"
 #include "rom.h"
 
 #define PANEL 32
@@ -88,6 +89,12 @@ static bool front_run(const AreaSrc *a, int x0, int top, int width, int len, boo
 	return true;
 }
 
+/* ToyRobo's gold rail and pink face cross the corners of the next
+ * row of tiles. Missing them cuts a notch every eight pixels. */
+static int ramp_rim(const AreaSrc *a) {
+	return a->rom == 1 + XROM_BN4_RED_SUN_US && a->group == BN4_GROUP_TOY && a->number < 3 ? 8 : 0;
+}
+
 /* A stair drawn on the second layer can travel on its own, without the
  * source landing, crossing walkway or void behind it. Reflect a +X climb
  * so both run down-right from the left corner of the upper landing. In
@@ -102,12 +109,13 @@ static bool cut_front(const AreaSrc *a, const Box *b, bool up_x, StairTemplate *
 	int top = y0 - t->rise + (up_x ? (width - len) / 2 : 0);
 	if (!front_run(a, x0, top, width, len, up_x)) return false;
 	int foot = 3 * len + (a->rom == 1 + XROM_BN5_DS_US ? 0 : a->rom ? 4 : 12);
+	int rim = ramp_rim(a);
 	bool weather = !a->rom && a->group == 0x83;
 	for (int ty = floordiv(top - width / 2 + 8, 8); ty <= floordiv(top + len + 12, 8); ++ty)
 		for (int tx = floordiv(x0, 8); tx <= floordiv(x0 + span - 1, 8); ++tx) {
 			int x = tx * 8 + 4 - x0, y = ty * 8 + 4 - top;
 			if (up_x) x = span - x;
-			if (x - y < -12 || x - y > width * 3 / 2 || x + 2 * y < 0 || x + 2 * y > foot) continue;
+			if (x - y < -12 - rim || x - y > width * 3 / 2 + rim || x + 2 * y < 0 || x + 2 * y > foot) continue;
 			/* Weather's crest shares its tiles with a cloud. The next
 			 * identical tread, 16 pixels down, goes under the new rim. */
 			bool crest = weather && x + 2 * y <= 48;

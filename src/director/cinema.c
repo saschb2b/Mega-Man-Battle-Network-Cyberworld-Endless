@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "bn6_fields.h"
@@ -9,9 +10,14 @@
 #include "boss_actor.h"
 #include "boss_stage.h"
 #include "emu.h"
+#include "fork_panel.h"
 #include "gfx.h"
+#include "minifont.h"
+#include "pet_look.h"
+#include "pixfont.h"
 #include "platform.h"
 
+#define NOTE_H     (PIXFONT_CAP + 6)
 #define BAR_H      18   /* letterbox bars at full height */
 #define BAR_FRAMES 12
 #define EASE_IN    16   /* frames a card's parts take to slide in */
@@ -46,6 +52,7 @@ static struct {
 	int white_t, white_in, white_hold, white_out;   /* a slow fade to white and back, its frame and its parts */
 	int shake, shake_amp;
 	int card, card_t, card_len;
+	bool signal;
 	char top[48], name[48], line1[48], line2[48];
 	SDL_Color accent;
 	int arrow_dir, arrow_t, arrow_len;   /* the way-on arrow: screen direction 0-7, frames shown, of */
@@ -56,6 +63,7 @@ static struct {
 	bool arrow_box;                      /* a chat box open at the picture's foot */
 	int arrow_push, arrow_vis;           /* pixels it stands farther out, clear of him; its opacity, 0-255 */
 	char note[24];
+	bool saved;
 	int note_t, note_len;                /* a corner note: frames shown, of */
 } C;
 
@@ -89,14 +97,25 @@ void cinema_arrow_turn(int dir) { C.arrow_dir = dir & 7; }
 void cinema_arrow_heal(bool heal) { C.arrow_heal = heal; }
 int cinema_arrow_dir(void) { return C.arrow_dir; }
 void cinema_arrow_quiet(bool quiet) { C.arrow_quiet = quiet; }
-void cinema_note(const char *text, int frames) { snprintf(C.note, sizeof C.note, "%s", text); C.note_t = 0; C.note_len = frames; }
+
+void cinema_note(const char *text, int frames) {
+	snprintf(C.note, sizeof C.note, "%s", text);
+	C.note_t = 0;
+	C.note_len = frames;
+	C.saved = false;
+}
+
+void cinema_saved(int frames) {
+	cinema_note("Run saved", frames);
+	C.saved = true;
+}
 
 /* Off the map, or under BN6's fade: a jack-in's white, a warp's, a
  * jack-out's (a playtester saw the way-on arrow over the jack-in's white,
  * session 76). What shows on the map waits it out unseen. */
 static bool unseen(void) { return C.off_map || C.faded; }
 
-int cinema_note_height(void) { return C.note_len && !unseen() ? TEXT_H + 6 : 0; }
+int cinema_note_height(void) { return C.note_len && !unseen() ? NOTE_H + 2 : 0; }
 
 /* The arrow's way on the picture, a unit (0 right, then clockwise in
  * eighths; a diagonal along the isometric floor's, as a walkway runs) */
@@ -203,7 +222,8 @@ void cinema_title(const char *top, const char *name, const char *epithet, SDL_Co
 
 int cinema_title_left(void) { return C.card == CARD_GUARDIAN || C.card == CARD_GRAND ? C.card_len - C.card_t : 0; }
 
-void cinema_card(const char *small, const char *big, const char *line1, const char *line2, SDL_Color accent, int frames) {
+void cinema_card(const char *small, const char *big, const char *line1, const char *line2, SDL_Color accent, int frames, bool signal) {
+	C.signal = signal;
 	card(CARD_AREA, small, big, line1, line2, accent, frames);
 }
 
@@ -359,35 +379,111 @@ static void draw_guardian(int x0, int y0) {
 	if (light) text_draw(mid, y + 28, first ? C.line2 : C.line1, pale, TEXT_CENTER);
 }
 
-/* The area card's parts at (x0, y0), `a` its opacity and `t` its frame */
-static void area_parts(int x0, int y0, int a, int t) {
-	int y = y0 + 44;
-	fill_rect(x0, y - 8, CORE_W, C.line2[0] ? 80 : 68, rgba(0, 0, 16, 150 * a / 255));
-	text_draw(x0 + CORE_W / 2, y, C.top, with_alpha(C.accent, a * ease(t, 0) / 255), TEXT_CENTER);
-	int in = ease(t, 4);
-	int sc = name_scale(C.name);
-	text_draw_scaled(x0 + CORE_W / 2, y + 12 + (2 - sc) * TEXT_H / 2 - (255 - in) * 8 / 255, C.name, with_alpha(WHITE, a * in / 255), TEXT_CENTER, sc);
-	int line = 150 * ease(t, 10) / 255;
-	fill_rect(x0 + (CORE_W - line) / 2, y + 38, line, 1, with_alpha(C.accent, a));
-	text_draw(x0 + CORE_W / 2, y + 42, C.line1, with_alpha(rgba(216, 216, 232, 255), a * ease(t, 14) / 255), TEXT_CENTER);
-	text_draw(x0 + CORE_W / 2, y + 42 + TEXT_H, C.line2, with_alpha(rgba(216, 216, 232, 255), a * ease(t, 18) / 255), TEXT_CENTER);
+/* The name and its motto share a strip of the field. The act and the
+ * last reading sit across its edges, with room either side for the
+ * PET's paired stripes. An act without a reading has no empty slot. */
+enum { CARD_H = 86, CARD_SHORT = 67, READING_AT = 19, CARD_STILL = READING_AT + EASE_IN, WAVE_W = 20 };
+
+static int reading_width(void) {
+	return text_width(C.line2) + (C.signal ? WAVE_W : 0);
 }
 
-/* The card whole once its parts have come in (its last line EASE_IN
- * frames after its 22nd), drawn once into a texture: drawn anew each frame,
- * its box and lines blended on the canvas a pixel at a time, it cost the
- * 3DS's frame 5.6 ms of its 16.7 for the seconds it stood */
-#define CARD_STILL (22 + EASE_IN)
-static struct { SDL_Texture *tex; int serial, lost, h; } still;
+/* A glint runs out from the act, then back in to the reading. */
+static void card_trace(int mid, int y, int half, int a, int t, bool foot) {
+	int reach = CORE_W / 2 - half;
+	int w = reach * ease(t, foot ? 14 : 0) / 255;
+	if (w <= 0) return;
+	int start = foot ? CORE_W / 2 - w : half;
+	SDL_Color hi = with_alpha(C.accent, a), lo = with_alpha(LOOK_EDGE_LO, a);
+	for (int side = -1; side <= 1; side += 2) {
+		int x = mid + (side < 0 ? -start - w : start);
+		fill_rect(x, y, w, 1, hi);
+		fill_rect(x, y + (foot ? -1 : 1), w, 1, lo);
+		if (w <= 3 || w >= reach - 2) continue;
+		int tip = mid + side * (foot ? start : start + w);
+		fill_rect(tip - 2, y, 5, 1, with_alpha(WHITE, a));
+		fill_rect(tip, y - 1, 1, 3, with_alpha(WHITE, a));
+	}
+}
 
-static bool area_still(int x0, int y0) {
-	int h = C.line2[0] ? 80 : 68;
-	if (!still.tex || still.serial != card_serial || still.lost != P.textures_lost || still.h != h) {
+static void card_edge(int mid, int y, int width, int a, int t, bool foot) {
+	int half = width ? (width + 1) / 2 + 13 : 0;
+	card_trace(mid, y, half, a, t, foot);
+	if (!width) return;
+	/* Batch both edges and the diagonal stripes. The tallest plate
+	 * has seventeen inner rows and two pairs of seven-row stripes. */
+	SDL_Rect face[17], rim[2 + 2 * 17 + 4 * 7];
+	int bevel = foot ? 9 : 8, n = 0, m = 0;
+	for (int r = -bevel; r <= bevel; ++r) {
+		int w = half - abs(r);
+		if (abs(r) == bevel) {
+			rim[n++] = (SDL_Rect){ mid - w, y + r, 2 * w, 1 };
+			continue;
+		}
+		face[m++] = (SDL_Rect){ mid - w + 1, y + r, 2 * w - 2, 1 };
+		rim[n++] = (SDL_Rect){ mid - w, y + r, 1, 1 };
+		rim[n++] = (SDL_Rect){ mid + w - 1, y + r, 1, 1 };
+		if (half + 13 < CORE_W / 2 && abs(r) <= 3) {
+			for (int k = 0; k < 2; ++k) {
+				int d = half + 4 + r + 4 * k;
+				rim[n++] = (SDL_Rect){ mid - d - 2, y + r, 2, 1 };
+				rim[n++] = (SDL_Rect){ mid + d, y + r, 2, 1 };
+			}
+		}
+	}
+	fill_rects(face, m, with_alpha(LOOK_NAVY_LO, a));
+	fill_rects(rim, n, with_alpha(C.accent, a));
+}
+
+static void area_parts(int mid, int y, int a, int t, bool cache) {
+	int edge = C.line2[0] ? CARD_H - 10 : CARD_SHORT - 1;
+	SDL_Color back = rgba(4, 17, 44, 196 * a / 255);
+	if (cache) {
+		/* Store straight alpha. Blending onto transparent black would
+		 * darken the field again when the texture takes over. */
+		SDL_Color c = lcd_canvas_colour(back);
+		SDL_SetRenderDrawColor(P.renderer, c.r, c.g, c.b, c.a);
+		SDL_RenderFillRect(P.renderer, &(SDL_Rect){ 0, 8, CORE_W, edge - 7 });
+	} else fill_rect(mid - CORE_W / 2, y + 8, CORE_W, edge - 7, back);
+	int header = look_title_width(C.top);
+	bool small = header > CORE_W - 32;
+	if (small) header = pixfont_width(C.top, 1);
+	bool tight = header > CORE_W - 26;
+	card_edge(mid, y + 8, tight ? minifont_width(C.top, 1) : header, a, t, false);
+	SDL_Color ink = with_alpha(rgba(189, 247, 255, 255), a * ease(t, 0) / 255);
+	if (tight) minifont_draw(mid - minifont_width(C.top, 1) / 2, y + 6, C.top, ink, 1);
+	else if (small) pixfont_draw(mid, y + 4, C.top, ink, (SDL_Color){ 0 }, PIXFONT_CENTER, 1);
+	else look_title(mid - header / 2, y + 5, C.top, ink);
+
+	int in = ease(t, 3), ny = y + 19 - (255 - in) * 5 / 255;
+	ink = with_alpha(WHITE, a * in / 255);
+	/* A long name keeps its weight in the narrower PET letters. */
+	if (name_scale(C.name) == 2) text_draw_scaled(mid, ny, C.name, ink, TEXT_CENTER, 2);
+	else {
+		pixfont_draw(mid, ny + 5, C.name, ink, with_alpha(LOOK_NAVY_LO, ink.a), PIXFONT_CENTER, 2);
+		pixfont_draw(mid + 1, ny + 5, C.name, ink, (SDL_Color){ 0 }, PIXFONT_CENTER, 2);
+	}
+	int motto = a * ease(t, 10) / 255;
+	SDL_Color light = C.line2[0] ? rgba(206, 239, 255, 255) : C.accent;
+	look_text(mid, y + 49, C.line1, with_alpha(light, motto), rgba(0, 8, 24, motto), TEXT_CENTER);
+
+	int read = a * ease(t, 14) / 255;
+	card_edge(mid, y + edge, reading_width(), read, t, true);
+	if (C.line2[0]) text_draw(mid + (C.signal ? WAVE_W / 2 : 0), y + edge - 7, C.line2,
+		with_alpha(C.signal ? LOOK_GOLD : LOOK_TEXT, a * ease(t, READING_AT) / 255), TEXT_CENTER);
+}
+
+/* Keep the moving signal out of the texture. Blending the entire
+ * card anew each frame used 5.6 ms of the 3DS's 16.7 ms. */
+static struct { SDL_Texture *tex; int serial, lost; unsigned colour; } still;
+
+static bool area_still(int x, int y) {
+	if (!still.tex || still.serial != card_serial || still.lost != P.textures_lost || still.colour != lcd_canvas_gen()) {
 		if (still.tex && still.lost == P.textures_lost) SDL_DestroyTexture(still.tex);
-		still.tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, CORE_W, h);
+		still.tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, CORE_W, CARD_H);
 		still.serial = card_serial;
 		still.lost = P.textures_lost;
-		still.h = h;
+		still.colour = lcd_canvas_gen();
 		SDL_Texture *was = SDL_GetRenderTarget(P.renderer);
 		if (!still.tex || SDL_SetRenderTarget(P.renderer, still.tex)) {
 			if (still.tex) SDL_DestroyTexture(still.tex);
@@ -397,18 +493,25 @@ static bool area_still(int x0, int y0) {
 		SDL_SetRenderDrawBlendMode(P.renderer, SDL_BLENDMODE_NONE);
 		SDL_SetRenderDrawColor(P.renderer, 0, 0, 0, 0);
 		SDL_RenderClear(P.renderer);
-		area_parts(0, -36, 255, CARD_STILL);
+		area_parts(CORE_W / 2, 0, 255, CARD_STILL, true);
 		SDL_SetRenderTarget(P.renderer, was);
 		SDL_SetTextureBlendMode(still.tex, SDL_BLENDMODE_BLEND);
 	}
 	SDL_SetTextureAlphaMod(still.tex, (Uint8)card_alpha());
-	SDL_RenderCopy(P.renderer, still.tex, NULL, &(SDL_Rect){ x0, y0 + 36, CORE_W, h });
-	return true;
+	return SDL_RenderCopy(P.renderer, still.tex, NULL, &(SDL_Rect){ x, y, CORE_W, CARD_H }) == 0;
 }
 
 static void draw_area(int x0, int y0) {
-	if (C.card_t >= CARD_STILL && area_still(x0, y0)) return;
-	area_parts(x0, y0, card_alpha(), C.card_t);
+	platform_detail_begin();
+	int y = y0 + (CORE_H - (C.line2[0] ? CARD_H : CARD_SHORT)) / 2;
+	int mid = x0 + CORE_W / 2, t = C.card_t, a = card_alpha();
+	if (P.density || t < CARD_STILL || !area_still(x0, y)) area_parts(mid, y, a, t, false);
+	if (C.signal && t > READING_AT) {
+		/* A short swell as the trace arrives, then one per second. */
+		int beat = (t - READING_AT) % 60;
+		int amp = beat < 24 ? 8 - abs(12 - beat) / 4 : 5;
+		fork_panel_wave(mid - reading_width() / 2 + 7, y + CARD_H - 10, t / 4, amp, a * ease(t, READING_AT) / 255);
+	}
 }
 
 /* Whether the pixel (x, y) lies in the triangle */
@@ -469,15 +572,28 @@ static void draw_arrow(int x0, int y0) {
 	}
 }
 
-/* The note: a small dark box in the top right corner, the HP's opposite,
- * fading in and out. */
-void cinema_note_box(int x0, int y0, const char *text, int t, int len) {
+/* A tucked PET tag opposite HP. The check settles once, then the
+ * confirmation stays quiet even if it shares a frame with an arrival. */
+void cinema_note_box(int x0, int y0, const char *text, int t, int len, bool saved) {
 	int left = len - t;
 	int a = t < 8 ? t * 255 / 8 : left < 16 ? left * 255 / 16 : 255;
-	int w = text_width(text) + 8, x = x0 + CORE_W - w - 3, y = y0 + 3;
-	fill_rect(x, y, w, TEXT_H + 4, rgba(0, 16, 40, 170 * a / 255));
-	fill_rect(x, y + TEXT_H + 3, w, 1, rgba(120, 248, 255, 200 * a / 255));
-	text_draw(x + 4, y + 2, text, rgba(200, 236, 255, (Uint8)a), TEXT_LEFT);
+	if (!a) return;
+	platform_detail_begin();
+	int w = pixfont_width(text, 1) + 12 + (saved ? 11 : 0);
+	int x = x0 + CORE_W - w - 3, y = y0 + 3;
+	/* The slim PET box, with the rim fading along with its face. */
+	SDL_Color light = with_alpha(LOOK_EDGE_HI, a), shade = with_alpha(LOOK_EDGE_LO, a);
+	fill_rect(x + 1, y + 1, w - 2, NOTE_H - 2, with_alpha(LOOK_NAVY_LO, a));
+	fill_rect(x + 1, y, w - 2, 1, light);
+	fill_rect(x, y + 1, 1, NOTE_H - 2, light);
+	fill_rect(x + 1, y + NOTE_H - 1, w - 2, 1, shade);
+	fill_rect(x + w - 1, y + 1, 1, NOTE_H - 2, shade);
+	if (saved) {
+		int in = ease(t, 2);
+		pixfont_draw(x + 5, y + 3 - (255 - in) * 2 / 255, PIXFONT_CHECK,
+			rgba(173, 255, 189, a * in / 255), (SDL_Color){ 0 }, PIXFONT_LEFT, 1);
+	}
+	pixfont_draw(x + w - 6, y + 3, text, with_alpha(LOOK_TEXT, a), (SDL_Color){ 0 }, PIXFONT_RIGHT, 1);
 }
 
 static void draw_note(int x0, int y0) {
@@ -488,7 +604,7 @@ static void draw_note(int x0, int y0) {
 			text_draw(x0 + CORE_W / 2, y0 + CORE_H - BAR_H + 2, C.note, rgba(200, 236, 255, a), TEXT_CENTER);
 		return;
 	}
-	cinema_note_box(x0, y0, C.note, C.note_t, C.note_len);
+	cinema_note_box(x0, y0, C.note, C.note_t, C.note_len, C.saved);
 }
 
 /* The slow white: up over its `in`, held, down over its `out` */

@@ -35,7 +35,7 @@ void nm_paste_pads(const Learned *L, uint16_t *map, const uint16_t *beside, int 
  * void, `floor` the layer's as the classes read it, for the stamp to stand
  * flush with them (freed by the caller); NULL where no pad touches one. */
 uint16_t *nm_pick_beside_pads(const Learned *L, const TileGrid *grid, const TileBook *led, int nled, TileFloor floor);
-void nm_paste_arena(const Learned *L, const TileGrid *grid, const TileBook *lead, uint16_t *map);
+void nm_paste_stars(const Learned *L, const TileGrid *grid, const TileBook *lead, uint16_t *map, TileFloor floor);
 void nm_paste_emblems(const Learned *L, uint16_t *map, int tw, int th);
 void nm_paste_arrows(const Learned *L, uint16_t *map, int tw, int th);
 void nm_paste_bushes(const Learned *L, uint16_t *map, int tw, int th);

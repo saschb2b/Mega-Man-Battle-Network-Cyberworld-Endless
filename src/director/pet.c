@@ -109,7 +109,7 @@ void pet_update(void) {
 	}
 	/* the checkpoint taken: the PET's box says so, and takes the next A,
 	 * as BN6's own Save ends on its words (HandleSaveMenu8132B88, bn6f) */
-	if (director_pet_saved() && !talk_start(pet_saved_text(), FACE_NONE)) cinema_note("Run saved", 150);
+	if (director_pet_saved() && !talk_start(pet_saved_text(), FACE_NONE)) cinema_saved(150);
 }
 
 int pet_key_item(void) {

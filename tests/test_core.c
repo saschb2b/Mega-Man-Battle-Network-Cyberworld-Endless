@@ -3485,6 +3485,29 @@ static void test_robot_strings(void) {
 	}
 }
 
+/* A station's only neighbours are paths from the middle of its
+ * sides. Count the complete squares and walk to every one. */
+static void test_toyrobo_stations(void) {
+	PlateProfile toy = { .stations = true, .runs = { 2, 1, 1 } };
+	for (int l = 0; l < LAYOUT_COUNT; ++l) {
+		if (!layout_weight(BIOME_ROBOT_COMP, l)) continue;
+		for (uint32_t seed = 1; seed <= 120; ++seed) {
+			memset(&layer, 0, sizeof layer);
+			layer.biome = BIOME_ROBOT_COMP;
+			rng_seed(seed);
+			layout_build(l, BIOME_ROBOT_COMP, (int)(seed % 3), SIG_NONE, &toy);
+			PlateProfile p;
+			layer_measure_plates(&p, layer.cell[0], MAP_W);
+			CHECK(p.plates == layer.nrooms && p.centres == p.plates,
+				"ToyRobo %s seed %u: %d clear squares, %d centres, %d rooms", layout_names[l], seed, p.plates, p.centres, layer.nrooms);
+			uint8_t seen[MAP_H][MAP_W];
+			reachable_cells(layer.rooms[0].ax, layer.rooms[0].ay, seen);
+			for (int i = 0; i < layer.nrooms; ++i)
+				CHECK(seen[layer.rooms[i].ay][layer.rooms[i].ax], "ToyRobo %s seed %u: lost station", layout_names[l], seed);
+		}
+	}
+}
+
 /* Original panels are stored with B running down the array. Count
  * only complete pairs, with a crossing every other panel. */
 static void test_streets(void) {
@@ -3691,6 +3714,23 @@ static void test_hub_rings(void) {
 		layer_measure_plates(&measured, layer.cell[0], MAP_W);
 		CHECK(measured.rings == 2 && measured.plates >= 5, "hub %u: compact layout lost its inner paths", seed);
 	}
+}
+
+/* The open group, as one room with three or four complete plates.
+ * An eleven-wide group continues the row and its legs. */
+static void test_plate_slab(void) {
+	uint8_t seen[MAP_H][MAP_W];
+	for (int side = 7; side <= 11; side += 4)
+		for (int linked = 0; linked <= 1; ++linked) {
+			memset(&layer, 0, sizeof layer);
+			int x = WIN_C - side / 2, n = 1 + (side - 3) / 4 * (2 + linked);
+			int r = sig_plate_slab(x, x, side, linked);
+			CHECK(r == 0 && layer.sig_room == r && layer.nrooms == 1, "plate group: one signature room");
+			PlateProfile p;
+			layer_measure_plates(&p, layer.cell[0], MAP_W);
+			CHECK(p.plates == n && p.runs[0] == 2 * (n - 1), "plate group: %d corners and centred links", n);
+			CHECK(reachable_cells(layer.rooms[0].ax, layer.rooms[0].ay, seen) == 10 * n - 1, "plate group: unreachable corner");
+		}
 }
 
 static void test_plate_ring(void) {
@@ -10439,11 +10479,13 @@ int main(int argc, char **argv) {
 	test_layouts_build();
 	test_plate_measure();
 	test_robot_strings();
+	test_toyrobo_stations();
 	test_streets();
 	test_street_entrances();
 	test_street_layouts();
 	test_seaside();
 	test_plate_ring();
+	test_plate_slab();
 	test_hub_rings();
 	test_hub_crossings();
 	test_plate_layouts();

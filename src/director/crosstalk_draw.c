@@ -81,7 +81,7 @@ static void reading(int x, int y) {
 	look_text(f.x + 3, f.y + 2, ci.name, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	look_text(f.x + f.w - 3, f.y + 2, code, LOOK_GOLD, LOOK_SHADE, TEXT_RIGHT);
 	const char *tag = !i ? "PET" : i == 1 ? "Router" : "Tower";
-	fork_panel_wave(f.x + 10, f.y + 23, CT.frame / (2 + i), 5);
+	fork_panel_wave(f.x + 10, f.y + 23, CT.frame / (2 + i), 5, 255);
 	char word[24];
 	snprintf(word, sizeof word, "%s", CT.known[foe] ? CT.names[foe] : tag);
 	fork_panel_fit(word, f.w - 24);

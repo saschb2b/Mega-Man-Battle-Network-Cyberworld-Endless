@@ -37,26 +37,25 @@
 #define H3_TABLE     0x080A6144u   /* ... BN6's 86 (ids 0x00-0x55) */
 #define H3_ORIGINALS 86
 #define BLOCKERS_AT  FREE_BLOCKERS         /* BN6's records, then the engine's (docs/engine/emulation/) */
-#define BLOCK_ID0    0x56          /* the engine's: + variant x 8 + slot */
-#define BLOCK_SLOTS  4           /* (a layer's two locks, the arena gate and another game's prop) */
+#define BLOCK_ID0    0x56          /* the engine's: + variant x BLOCK_SLOTS + slot */
+#define BLOCK_SLOTS  4           /* (two locks, the arena gate and a spare) */
 #define NET_CHECKS   0x08034728u   /* per internet group from 0x80, per map: the 16 checks' scripts */
 #define NET_ARCHIVES 0x08040798u   /* per internet group from 0x80, per map: its LZ77 text archive */
 
 /* The variants: the cyberbarrier looking each of four ways (issue #45),
  * then the five obstacles, then another game's looks for them
  * (docs/multirom/): BN5's Security Cube, its wall of dark flames across a
- * walkway along world Y and along X, and its dark hole, a prop that never
- * opens; then BN6's own Security Cube; bytes 6-15 of their records as
+ * walkway along world Y and along X, then BN6's own Security Cube;
+ * bytes 6-15 of their records as
  * BN6's own (sprite list, sprite, idle and open animations, a sprite
  * field, palette, priority, a spare, sound 0x74). BN6 names the gold cube
  * with X faces its Security Cube, asking a P-Code (Central Area 1's and
  * Seaside Area 2's, ids 0x09 and 0x52), and the striped walls, its 37
  * story blocks, the cyberbarrier (docs/rom/net-maps.md, Link Navi
  * obstacles). */
-enum { V_CUBE, V_WATER = 4, V_TREE, V_FLAMES, V_CYCLONE, V_CLOUD, V_XCUBE, V_XWALL, V_XHOLE = V_XWALL + 2, V_SCUBE, VARIANTS };
+enum { V_CUBE, V_WATER = 4, V_TREE, V_FLAMES, V_CYCLONE, V_CLOUD, V_XCUBE, V_XWALL, V_SCUBE = V_XWALL + 2, VARIANTS };
 /* (BN6's Security Cube, its id 0x09's record) */
 static const uint8_t security_cube[10] = { 0x1C, SECURITY_CUBE_SPRITE, 0, 1, 0, 0, 2, 0xFF, 0x74, 0 };
-#define XPROP_SLOT 3   /* the slot of another game's prop: its present flag set while it stands, its walls and check named by no cell */
 static const uint8_t templates[V_XCUBE][10] = {
 	{ 0x1C, CYBERBARRIER_SPRITE, 0, 0, 0x38, 0, 2, 0xFF, 0x74, 0 },
 	{ 0x1C, CYBERBARRIER_SPRITE, 1, 1, 0x38, 0, 2, 0xFF, 0x74, 0 },
@@ -71,15 +70,13 @@ static const uint8_t templates[V_XCUBE][10] = {
 /* Variant v's record bytes 6-15: another game's look with its sprite's
  * number in BN6 (xnavi.c), or BN6's own look where it was not copied
  * (BN5's Security Cube standing, then opening; its wall of dark flames
- * standing across a walkway along world Y or X, then burning out; its
- * dark hole turning, behind the floor's front; their sound BN6's cubes'
+ * standing across a walkway along world Y or X, then burning out; their sound BN6's cubes'
  * and obstacles') */
 static void template_of(int v, uint8_t out[10]) {
 	static const struct { int obj, bn6; uint8_t rec[10]; } xlook[] = {
 		{ XOBJ_CUBE, V_CUBE, { 0x1C, 0, 0, 1, 0, 0, 2, 0xFF, 0x74, 0 } },
 		{ XOBJ_DARK_WALL, V_FLAMES, { 0x1C, 0, 0, 2, 0, 0, 2, 0xFF, 0x74, 0 } },
 		{ XOBJ_DARK_WALL, V_FLAMES, { 0x1C, 0, 1, 3, 0, 0, 2, 0xFF, 0x74, 0 } },
-		{ XOBJ_DARK_HOLE, V_FLAMES, { 0x1C, 0, 0, 0, 0, 0, 3, 0xFF, 0x74, 0 } },
 	};
 	if (v == V_SCUBE) { memcpy(out, security_cube, 10); return; }
 	int slot = v < V_XCUBE ? -1 : xnavi_object(xlook[v - V_XCUBE].obj);
@@ -162,19 +159,6 @@ static void spot(int dir, int kind, int edge, int side, int *x, int *y) {
 		*x = side + (dir == 1 ? 8 : 6);
 		*y = edge + (dir == 1 ? 22 : -20);
 	}
-}
-
-int blockers_xprop(uint8_t *recs, int n, int max, int x, int y) {
-	if (n >= max || xnavi_object(XOBJ_DARK_HOLE) < 0) return n;
-	flag_set(BLOCK_PRESENT_FLAG + XPROP_SLOT);
-	uint8_t *r = recs + n++ * 20;
-	memset(r, 0, 20);
-	r[0] = 5;
-	r[1] = 3;
-	put32(r + 4, (uint32_t)(x * 65536));
-	put32(r + 8, (uint32_t)(y * 65536));
-	put32(r + 16, (uint32_t)(BLOCK_ID0 + V_XHOLE * BLOCK_SLOTS + XPROP_SLOT));
-	return n;
 }
 
 int blockers_objects(uint8_t *recs, int n, int max) {

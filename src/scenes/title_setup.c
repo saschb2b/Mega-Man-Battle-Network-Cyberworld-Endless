@@ -518,8 +518,8 @@ static void value_draw(int x0, int y, const char *v, bool turns, const char *shu
 		look_tag(l - 5 - 4 - 3 - w, y + 1, w, 9, shut, LOOK_SHADE);
 	}
 	if (!turns) return;
-	look_pointer(l - 5, y, 4, true, PET_ORANGE);
-	look_pointer(r + 4, y, 4, false, PET_ORANGE);
+	look_pointer(l - 5, y, 4, true, LOOK_ADJUST);
+	look_pointer(r + 4, y, 4, false, LOOK_ADJUST);
 }
 
 /* a RUN row's name (a switch: the consoles' GCC read a table of them as
@@ -546,8 +546,8 @@ static void seed_edit_draw(int x0, int y) {
 	for (int i = 0; i < SEED_DIGITS; ++i) {
 		char one[2] = { code[i], 0 };
 		int x = l + i * SEED_CELL;
-		look_text(x, y, one, i == S.digit ? PET_ORANGE : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
-		if (i == S.digit) fill_rect(x - 1, y + 11, SEED_CELL - 1, 1, PET_ORANGE);
+		look_text(x, y, one, i == S.digit ? LOOK_ADJUST : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+		if (i == S.digit) fill_rect(x - 1, y + 11, SEED_CELL - 1, 1, LOOK_ADJUST);
 	}
 }
 
@@ -562,8 +562,8 @@ static void partner_value(int x0, int y) {
 		look_arrow(x + 4, y + 2, false);
 		look_arrow(x + 26, y + 2, true);
 	} else {
-		look_pointer(x - look_text_width(name) - 5, y, 4, true, PET_ORANGE);
-		look_pointer(x + 4, y, 4, false, PET_ORANGE);
+		look_pointer(x - look_text_width(name) - 5, y, 4, true, LOOK_ADJUST);
+		look_pointer(x + 4, y, 4, false, LOOK_ADJUST);
 	}
 	fill_rect(x + 13, y, 12, 12, LOOK_NAVY_LO);
 	look_text(x + 19, y, code, LOOK_GOLD, LOOK_NAVY_LO, TEXT_CENTER);

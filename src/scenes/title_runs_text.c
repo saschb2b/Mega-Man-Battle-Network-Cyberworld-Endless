@@ -33,9 +33,9 @@ static const char *mode(const SavedRun *s) { return s->run.mode == RUN_SHORT ? "
 static void identity(int x, int y, const SavedRun *s, int slot, bool on) {
 	char text[32];
 	snprintf(text, sizeof text, "%02d", slot + 1);
-	label(x + 26, y, text, on ? PET_GOLD : LOOK_EDGE_HI);
+	label(x + 26, y, text, on ? LOOK_PANEL_GOLD : LOOK_EDGE_HI);
 	if (!s->readable) {
-		label(x + 44, y, "Unavailable", PET_GOLD);
+		label(x + 44, y, "Unavailable", LOOK_PANEL_GOLD);
 		return;
 	}
 	label(x + 44, y, mode(s), LOOK_TEXT);
@@ -59,7 +59,7 @@ static void rows(const TitleRuns *l, int x, int y) {
 		if (i == l->at) highlight(x, top, RUNS_ROW_H);
 		else if (i & 1) fill_rect(x + 12, top, WIDTH - 10, RUNS_ROW_H, rgba(12, 73, 97, 255));
 		if (i == l->count) {
-			label(x + 28, top + 6, "+", PET_GOLD);
+			label(x + 28, top + 6, "+", LOOK_PANEL_GOLD);
 			label(x + 44, top + 6, "New run", LOOK_GREEN_HI);
 			snprintf(text, sizeof text, "%d free", PERSONAL_RUNS - l->count);
 			right(x, top + 6, text, LOOK_EDGE_HI);
@@ -72,7 +72,7 @@ static void actions(const TitleRuns *l, int x, int y, const SavedRun *s) {
 	identity(x, y + 26, s, l->order[l->at], true);
 	highlight(x, y + RUNS_ROW_Y + l->action * 26 + 2, 22);
 	label(x + 28, y + RUNS_ROW_Y + 9, "Back to runs", LOOK_TEXT);
-	label(x + 28, y + RUNS_ROW_Y + 35, s->readable ? "Abandon run" : "Remove unreadable run", PET_GOLD);
+	label(x + 28, y + RUNS_ROW_Y + 35, s->readable ? "Abandon run" : "Remove unreadable run", LOOK_PANEL_GOLD);
 }
 
 static void ask(const TitleRuns *l, const SavedRun *s, int x, int y) {

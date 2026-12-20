@@ -164,9 +164,9 @@ typedef struct {
 	int nrooms;
 	NetObj obj[MAX_OBJS];
 	int nobj;
-	int biome;
-	int kind;
+	int biome, kind;
 	bool boss_layer;
+	bool stations;       /* paths out of a square leave the middle of its side */
 	bool waterfront;      /* Seaside's flat field and boardwalks */
 	bool streets;         /* signature has parallel walkways with alternating links */
 	int street_y, street_step, street_rows;   /* first street beside the squares, direction and depth of the grid */
@@ -229,6 +229,7 @@ typedef struct {
 	uint8_t rings;   /* consecutive paths around a hub, one opening apiece */
 	uint16_t spokes;   /* one bit per direction per ring, innermost first */
 	uint16_t docks, bare;   /* one-panel dead ends and sides with no floor */
+	bool stations;   /* ToyRobo Comp: separate squares with a single lane into the middle of a side */
 } PlateProfile;
 
 /* A square grid of span by span panels, zero void, every other
@@ -325,11 +326,6 @@ int layer_detour(int x, int y);
 /* Whether (x, y) lies on the open floor of the layer's signature, out of
  * every other room: seen from the way that crosses it, no detour's end. */
 bool layer_detour_open(int x, int y);
-/* The void panel past the back rim of the layer's best room for a
- * landmark, as the Graveyard's monument stands, on the layer as built:
- * read only, for a prop the map side adds to the layer (another game's,
- * docs/multirom/); false where none fits. */
-bool layer_landmark_void(int *x, int *y);
 /* The way's cell a walk to (x, y) leaves the way from (its branch: the
  * cells of a spur, a room off the way and what lies past them share it),
  * as y * MAP_W + x; -1 off the floor. */

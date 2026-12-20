@@ -550,7 +550,7 @@ static const NetAreaDef bn5_areas[] = {
 		.leads = 3, .sides = 16, .name = "End Area", .short_name = "End Area", .motto = "Highways to the old net's end", .xsong = 0x13, .xnavi = 60, .xnavi2 = 62, .xbg = 15, .xlooks = XLOOK_CUBE,
 		.xbattles = { { 0x93, 0 }, { 0x86, 3 }, { 0x93, 1 } }, .xguard = { BN5_NAVI_NUMBERMAN, BN5_NAVI_TOADMAN } },   /* End Area 1-3: one-wide yellow roads in grey, rings round posts and grey pads; no floor two wide but the pads, so every room is drawn as one and the way kept one wide (TILES_ONE_WIDE, issue #164) */
 	{ 0x90, 13, 0xC980, 0x8440, false, 0x13, 0, 0, 0, { { 0x90, 14 } }, .xrom = 1 + XROM_BN5_DS_US, .over = { 0x92, 0 }, .like = 4, .narrows = 4, .plate_layout = true,
-		.leads = 1, .lay = 31 | 64, .name = "Nebula Area", .short_name = "Nebula", .motto = "Where Nebula once ruled", .xsong = 0x14, .xnavi = 60, .xbg = 25, .xlooks = XLOOK_DARK_WALL | XLOOK_DARK_HOLE,
+		.leads = 1, .lay = 31 | 64, .name = "Nebula Area", .short_name = "Nebula", .motto = "Where Nebula once ruled", .xsong = 0x14, .xnavi = 60, .xbg = 25, .xlooks = XLOOK_DARK_WALL,
 		.xbattles = { { 0x86, 6 }, { 0x94, 3 }, { 0x86, 7 } } },   /* Nebula Area 2 and 4: small purple platforms with an emblem, on long cobbled paths whose stones turn purple and teal by turns: told by shape among its hues (purple, teal, magenta), not its pale arrows; its plates purple to their rims, stones at their corners, as plain platform floor (TILES_NO_PAD_LOOK: in its pads' look every room wider than a plate was its paths' cobbles round a plate), its floor picked tile by tile round panels laid whole (lay 31 | 64; docs/world/level-design/nebula-tiles.md) */
 	{ 0x90, 3, 0x20008000, 0x8000, false, 0x13, 0, 0, 0, { { 0x90, 2 } }, .plate_layout = true, .pad_rooms = 64, .lay = 11, .skip_styles = 0x21C1, .recolour = 0x524231,
 		.xrom = 1 + XROM_BN5_DS_US, .over = { 0x92, 1 }, .like = 3,
@@ -607,7 +607,8 @@ static const NetAreaDef bn4_areas[] = {
 	{ .group = BN4_GROUP_TOWER, .number = 0, .more = { { BN4_GROUP_TOWER, 1 } }, .styles = 0x20001000, .walk_styles = 3,
 		.lay = 15, BN4_COMPUTER(14, 0x0F, 0),
 		.name = "ElecTower Comp", .short_name = "ElecTower", .motto = "The tower's live wires" },
-	{ .group = BN4_GROUP_TOY, .number = 0, .more = { { BN4_GROUP_TOY, 1 }, { BN4_GROUP_TOY, 2 } }, .styles = 0x22008000, .walk_styles = 0x8000,
+	{ .group = BN4_GROUP_TOY, .number = 0, .more = { { BN4_GROUP_TOY, 1 }, { BN4_GROUP_TOY, 2 } }, .styles = 0x21008000, .walk_styles = 0x8000,
+		.plate_layout = true, .shape_leads = 3,
 		.pad_rooms = 64, .apart = NET_APART_PLATFORMS, .lay = 32 | 128, BN4_COMPUTER(11, 0x10, 1),
 		.name = "ToyRobo Comp", .short_name = "ToyRobo", .motto = "Inside the park's robots" },
 	{ .group = BN4_GROUP_METEOR, .number = 0, .more = { { BN4_GROUP_METEOR, 1 }, { BN4_GROUP_METEOR, 2 }, { BN4_GROUP_METEOR, 3 } },
