@@ -165,6 +165,7 @@ video_only=true`; [Discord](discord.md), Releases there).
 | 0.24.0 | <https://youtu.be/dzqTUNPFKKU> | 2026-11-25 |
 | 0.25.0 | <https://youtu.be/tl8kvmpyqT0> | 2026-11-30 |
 | 0.27.0 | <https://youtu.be/5EWpWHgw_Qo> | 2026-12-11 |
+| 0.29.0 | <https://youtu.be/DQAx9Gz4MXg> (private until its release) | 2026-12-20 |
 
 0.22.0's master, thumbnails and words were made on 15 November 2026,
 ahead of its release (the owner: the video and the release need not go
@@ -194,3 +195,17 @@ before its tag, got its release date and its release's link then, and the
 cut's extra sentence on the dive went once the notes said it themselves.
 0.21.0's still, which Studio had picked when the day's custom thumbnails
 ran out, went with that.
+
+0.29.0's went up on 20 December 2026, before its tag, and stays
+**Privat** until the release (the owner: the trailer up ahead, not
+public yet). Its master is the cut committed that morning, from git, in
+19 pieces joined and hash-checked in the page; the details reused from
+0.27.0's, thumbnail A, and Studio's copyright check with no issue. Its
+description was written from the draft notes (`docs/releases/unreleased.md`),
+so it names no release date and no release page yet, and its recording
+date is the day of the upload. At the release: `python3
+tools/trailer_youtube.py 0.29.0` again for the description with both,
+the recording date set to the tag's, then **Öffentlich**; B and C go to
+Test & compare once it is public (Studio's edit page now shows a
+**Tests** button), B with its region lowered past the black strip at the
+top of its `grey-rise` frame.
