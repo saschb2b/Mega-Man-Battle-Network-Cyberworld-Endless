@@ -229,9 +229,9 @@ for reproducing a layer in the game.
 | The two small Comps | Panel Comp (27, 28, 34) |
 
 Each map keeps its palette, backdrop and animation list. The tower's
-grey platforms and live red lines are told apart by hue. The ring
-homepage has no broad floor outside its rings. Two other maps on its
-sheet lend their room interiors in its cyan. The countries' round
+grey platforms and live red lines are told apart by hue. The [eight homepages](bn4-homepages.md)
+fit their gardens, rings and two-colour paths to the floor using
+their common sheet. The countries' round
 islands and Town 4's walkways likewise borrow room shapes only from
 maps on the same sheet. Check the pictures with `--atlas DIR:aN` beside
 the original maps from `--atlas DIR:x1`. Seed 811's first layer in
