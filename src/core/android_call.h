@@ -21,6 +21,8 @@ typedef struct {
 bool android_call_begin(AndroidCall *c, const char *name, const char *sig);
 /* the call's end: false where it threw */
 bool android_call_end(AndroidCall *c);
+/* A single string argument. False on failure or a false result. */
+bool android_call_bool_string(const char *name, const char *arg);
 #endif
 
 #endif

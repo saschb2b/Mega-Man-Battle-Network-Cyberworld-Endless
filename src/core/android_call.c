@@ -23,6 +23,16 @@ bool android_call_end(AndroidCall *c) {
 	(*c->env)->DeleteLocalRef(c->env, c->activity);
 	return ok;
 }
+
+/* name(String) returning a boolean */
+bool android_call_bool_string(const char *name, const char *arg) {
+	AndroidCall c;
+	if (!android_call_begin(&c, name, "(Ljava/lang/String;)Z")) return false;
+	jstring s = (*c.env)->NewStringUTF(c.env, arg);
+	jboolean v = s ? (*c.env)->CallBooleanMethod(c.env, c.activity, c.m, s) : JNI_FALSE;
+	if (s) (*c.env)->DeleteLocalRef(c.env, s);
+	return android_call_end(&c) && v;
+}
 #else
 typedef int android_call_unused;
 #endif
