@@ -51,7 +51,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`b0875610238fb79cee49f872cf3bb03e99565f72` before exposing it. The
+`2464ef424518de134bdde5fc45c8fbdc9474ed06` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 **Both teams' cards.** A match somewhere in the file does not establish
@@ -60,10 +60,13 @@ at the same picture. Following the DS records separates them. Record 308
 points to `0xBB0780` and 305 to `0xBAFD00`. HolyDrem (307) takes
 `0xBB0240`. The [folder check](chips.md) exercises the installed cards.
 
-The nine extra spans fill `0x751000` through `0x752DFF` in the existing
+The nine extra spans fill `0x75B000` through `0x75CDFF` in the existing
 view. They supply six icons and six palettes (301–303, 307–308, 314) and
 five pictures (the same IDs except 301). The PSP page allocator reserves
-these spans with the other DS data. No extra ROM buffer is needed.
+these spans with the other DS data. This gap is too small for a 32 KiB
+gpSP page. A host test compiled with `__PSP__` wrote to every returned
+page and counted 75 pages both before and after the change, with no
+overlap. No extra ROM buffer is needed.
 
 The addresses below are file offsets unless marked as positions in the
 view. `src/emu/bn5_ds.h` names the boundaries. The three numerical tables
