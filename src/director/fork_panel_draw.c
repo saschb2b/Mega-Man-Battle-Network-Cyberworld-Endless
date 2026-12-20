@@ -505,13 +505,10 @@ void fork_panel_radio(int x, int y, const int chips[2], int age, int go) {
 static void screen(int x0, int y0) {
 	int at[FORK_MOST], other[FORK_MOST], n = fork_panel_rows(FK.page, at);
 	look_screen(x0, y0, CORE_W, CORE_H, fork_text_title(FK.page));
-	/* (the band's right end: where the panel has a second page, the keys
-	 * that turn to it and its name, as E-Mail names START:SORT; else nothing) */
 	if (fork_panel_rows(!FK.page, other) > 0) {
-		/* (clear of the band's stripes, which ran through its letters) */
-		int hw = look_hint_width(fork_text_turn(), fork_text_page(!FK.page));
-		fill_rect(x0 + CORE_W - 10 - hw - 4, y0 + 9, hw + 8, 9, LOOK_GREEN);
-		look_band_hint(x0, y0, CORE_W, fork_text_turn(), fork_text_page(!FK.page));
+		int u = x0 + 24 + look_title_width(fork_text_title(FK.page));
+		look_arrow(u, y0 + 3, !FK.page);
+		look_caps(u + 12, y0 + 5, fork_text_page(!FK.page), LOOK_PAGE, LOOK_GREEN_LO);
 	}
 	SDL_Rect f = look_window(x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H, 0, false);
 	int h = f.h / (n > 2 ? n : 2);

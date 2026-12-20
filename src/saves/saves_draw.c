@@ -132,17 +132,17 @@ static int page_index(const SavesPage *pages, int n) {
  * the page */
 static SDL_Rect info_page(SDL_Rect b) {
 	look_info(b.x, b.y, b.w, b.h, NULL);
-	look_caps(b.x + 4, b.y + 2, saves_word_information(), LOOK_PAGE, (SDL_Color){ 0, 0, 0, 0 });
+	if (!SV.undo || saves_home_asking() >= 0 || look_caps_width(saves_word_information()) + look_hint_width("START", saves_word_undo()) + 14 < b.w)
+		look_caps(b.x + 4, b.y + 2, saves_word_information(), LOOK_PAGE, (SDL_Color){ 0, 0, 0, 0 });
 	SDL_Rect page = { b.x + 2, b.y + 2 + LOOK_CAPS_H + 2, b.w - 4, b.h - LOOK_CAPS_H - 7 };
 	fill_rect(page.x, page.y, page.w, page.h, LOOK_PAGE);
 	return page;
 }
 
-/* (START:UNDO IMPORT at the band's right end, where an import can be undone) */
-static SDL_Rect undo_hint(void) {
-	const char *what = saves_word_undo();
-	int w = look_hint_width("START", what), x = P.w - 8 - w;
-	return (SDL_Rect){ x - 2, 4, w + 4, 12 };
+/* The undo action has the same bounds for the picture and for touch. */
+static SDL_Rect undo_hint(SDL_Rect b) {
+	int w = look_hint_width("START", saves_word_undo());
+	return (SDL_Rect){ b.x + b.w - w - 6, b.y - 1, w + 4, 11 };
 }
 
 /* This device's run and record in a slim strip, named THIS DEVICE (the
@@ -223,14 +223,15 @@ static void home_view(const SavesLayout *l) {
 	const char *names[SAVES_PAGES];
 	for (int i = 0; i < n; ++i) names[i] = saves_page_name(pages[i]);
 	if (n > 1) look_tabs(l->tabs.x, l->tabs.y, l->tabs.w, n, page_index(pages, n), names);
-	if (SV.undo) {
-		SDL_Rect h = undo_hint();
-		look_hint(h.x + 2, 8, "START", saves_word_undo());
-	}
 	strip(l->here);
 	look_window(l->list.x, l->list.y, l->list.w, l->list.h, 0, false);
 	for (int i = 0; i < l->count; ++i) line(l->buttons[i]);
 	SDL_Rect page = info_page(l->info);
+	if (SV.undo && saves_home_asking() < 0) {
+		SDL_Rect h = undo_hint(l->info);
+		fill_rect(h.x, h.y + 2, h.w, 7, LOOK_BAND);
+		look_hint(h.x + 2, h.y + 3, "START", saves_word_undo());
+	}
 	if (saves_home_asking() >= 0) {
 		question(page);
 		return;
@@ -253,8 +254,7 @@ void saves_draw(void) {
 	if (backs) look_arrow(4, 6, false);
 	look_title(backs ? 15 : 8, 6, title, LOOK_PAGE);
 	int sx = 29 + look_title_width(title);
-	/* (the stripes stop short of a hint at the band's right end) */
-	int right = SV.view == SAVES_HOME && SV.undo ? undo_hint().x - 6 : P.w - 4;
+	int right = P.w - 4;
 	if (right > sx) look_stripes(sx > P.w / 2 ? sx : P.w / 2, 0, right, 20);
 	SavesLayout l = layout();
 	if (SV.view == SAVES_SEND_CODE) send_view(&l);
@@ -295,7 +295,7 @@ static bool home_tap(SDL_Point p, const SavesLayout *l, void (*turn)(int step)) 
 		}
 		return true;
 	}
-	SDL_Rect h = undo_hint();
+	SDL_Rect h = undo_hint(l->info);
 	if (!SV.undo || !SDL_PointInRect(&p, &h)) return false;
 	saves_home_choose(SAVES_UNDO);
 	return true;

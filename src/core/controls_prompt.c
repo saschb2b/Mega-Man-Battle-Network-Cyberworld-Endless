@@ -4,15 +4,16 @@
 
 #include <string.h>
 #include "controls.h"
+#include "controls_glyph.h"
 #include "minifont.h"
 #include "pet_look.h"
 
 /* Long keyboard names keep both ends, including the keypad number.
  * The cap never exceeds 47 pixels on a 240-wide field. */
-static const char *binding(uint32_t button, char short_name[11]) {
-	const char *s = controls_word(button);
-	if (!strcmp(s, "Cross")) return "X";
-	if (!strcmp(s, "Circle")) return "O";
+static const char *binding(uint32_t button, char short_name[11], int *glyph) {
+	int style;
+	const char *s = controls_binding(button, &style);
+	*glyph = controls_glyph(style, s);
 	size_t n = strlen(s);
 	if (n <= 10) return s;
 	memcpy(short_name, s, 5);
@@ -28,12 +29,19 @@ static int key_width(const char *s) {
 
 int control_key_width(uint32_t button) {
 	char name[11];
-	return key_width(binding(button, name));
+	int glyph;
+	const char *s = binding(button, name, &glyph);
+	return glyph ? GLYPH_WIDTH : key_width(s);
 }
 
 void control_key(int x, int y, uint32_t button, bool lit) {
 	char name[11];
-	const char *s = binding(button, name);
+	int glyph;
+	const char *s = binding(button, name, &glyph);
+	if (glyph) {
+		controls_glyph_draw(x, y, glyph, s, false, lit);
+		return;
+	}
 	int w = key_width(s);
 	SDL_Color rim = lit ? LOOK_GOLD : LOOK_METAL_HI;
 	SDL_Color face = lit ? LOOK_GOLD : LOOK_NAVY_LO;
@@ -59,16 +67,29 @@ void control_hint(int x, int y, uint32_t button, const char *action) {
 	look_caps(x + control_key_width(button) + 3, y + 3, action, LOOK_GOLD, LOOK_PANEL_SHADE);
 }
 
-void control_shoulders(int right, int y, const char *action) {
-	int x = right - control_hint_width(BTN_R, action);
-	int left = x - control_key_width(BTN_L) - 1;
-	if (right - left > 126) {
-		look_arrow(right - 23, y + 2, false);
-		look_arrow(right - 10, y + 2, true);
-		return;
-	}
-	control_key(left, y, BTN_L, false);
-	control_hint(x, y, BTN_R, action);
+int control_tag_width(uint32_t button, const char *action) {
+	char name[11];
+	int glyph;
+	const char *s = binding(button, name, &glyph);
+	if (glyph) return GLYPH_SMALL + 7 + look_caps_width(action);
+	return (strlen(s) > 5 ? minifont_width(s, 1) : look_caps_width(s)) + 15 + look_caps_width(action);
+}
+
+void control_tag(int right, int y, uint32_t button, const char *action) {
+	char name[11];
+	int w = control_tag_width(button, action), x = right - w;
+	fill_rect(x + 1, y, w - 2, 7, LOOK_BAND);
+	fill_rect(x, y + 1, w, 5, LOOK_BAND);
+	int glyph;
+	const char *s = binding(button, name, &glyph);
+	if (glyph) {
+		controls_glyph_draw(x + 1, y, glyph, s, true, false);
+		look_caps(x + GLYPH_SMALL + 3, y + 1, action, LOOK_GOLD, LOOK_GREEN_LO);
+	} else if (strlen(s) > 5) {
+		minifont_draw(x + 4, y + 1, s, LOOK_PAGE, 1);
+		look_caps(x + 5 + minifont_width(s, 1), y + 1, ":", LOOK_PAGE, LOOK_GREEN_LO);
+		look_caps(right - look_caps_width(action) - 4, y + 1, action, LOOK_GOLD, LOOK_GREEN_LO);
+	} else look_hint(x + 4, y + 1, s, action);
 }
 
 static void action_line(char *line, int x, int y) {

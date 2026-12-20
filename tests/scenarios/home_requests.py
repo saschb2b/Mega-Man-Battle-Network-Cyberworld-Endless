@@ -38,6 +38,11 @@ JACK_OUT = [
 ]
 # (the courier in Lan's HP, talked to from below him: home_hp.py's courier-heard)
 COURIER = [('do', 'place -112 -98 7; wait 10; press A; wait 30'), ('expect', 'chat=open')]
+POSTS = [
+    ('do', 'place -112 -98 7; wait 10'),
+    ('repeat', 'press A; wait 30', 'screen=requests', 15),
+    ('expect', 'accept=browse'), ('expect', 'chat=closed'), ('expect', 'clippedposts=0'),
+]
 # (... and back: his front door from the pavement, the stairs up, R at his PC)
 JACK_IN = [
     ('do', 'place -28 216 7; wait 10; hold UP 40'),
@@ -55,6 +60,53 @@ def home(seed, depth, dev):
 
 
 MANY = {
+    'courier-take-after-pay': dict(
+        GUARDS="Settle the lab's old job, then take its new one directly from the third line. The first job stays paid only once.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [PAGED, FREE, ('expect', 'zenny=1000')] + POSTS + [
+            ('do', 'press UP; wait 10'), ('expect', 'client=2'),
+            ('do', 'press A; wait 10'), ('expect', 'accept=no'),
+            ('do', 'press LEFT; wait 10; press A; wait 40'),
+            FREE, ('expect', 'request~taken'), ('expect', 'request~held 1'), ('expect', 'zenny=1000'),
+        ]),
+    'emblem-after-pay': dict(
+        GUARDS="The client pays once. Reading the emblem and abandoning the only run leave the profile's emblem intact.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [
+            PAGED, FREE, ('expect', 'zenny=1000'),
+            ('restart', '--scene title'),
+            ('repeat', 'press START; wait 40', 'title=menu'),
+            ('repeat', 'press DOWN; wait 6', 'cursor=navi-log', 5),
+            ('do', 'press A; wait 20'), ('expect', 'screen=navi-log'),
+            ('expect', 'award=First request'), ('expect', 'awards~new 1'),
+            ('do', 'press A; wait 10'), ('expect', 'memory=yes'), ('expect', 'awards~new 0'),
+            ('do', 'press A; wait 10'), ('expect', 'memory=no'),
+            ('do', 'press B; wait 6; press A; wait 15'), ('expect', 'awards~new 0'),
+            ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+            ('expect', 'slots=1'), ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'title=runs'),
+            ('do', 'press START; wait 6; press DOWN; wait 6; press A; wait 6; press LEFT; wait 6; press A; wait 6'),
+            ('expect', 'slots=0'), ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+            ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=navi-log'),
+            ('repeat', 'press R; wait 6', 'category=Requests', 7),
+            ('expect', 'award=First request'), ('expect', 'progress=1/1'), ('expect', 'awards~new 0'),
+        ]),
+
+    'courier-take': dict(
+        GUARDS="Preview a post in Lan's HP, decline it, take the club's instead, and find the same request held in town.",
+        START='--scene home --run-depth 7 --seed 3',
+        STEPS=ARRIVED + POSTS + [
+            ('expect', 'post=1/3 vow'), ('expect', 'pay=2 HPMemory'),
+            ('do', 'press A; wait 9'), ('expect', 'accept=no'),
+            ('do', 'press A; wait 9'), ('expect', 'accept=browse'),
+            ('expect', 'request=none held 0 settled 0'),
+            ('do', 'press DOWN; wait 10'), ('expect', 'post=2/3 streak'),
+            ('expect', 'terms=Win twice in a row without losing HP'),
+            ('do', 'press A; wait 9'), ('expect', 'accept=no'),
+            ('do', 'press LEFT; wait 10'), ('expect', 'accept=yes'),
+            ('do', 'press A; wait 40'), FREE, ('expect', 'request~streak taken'),
+            ('keep', 'request'),
+        ] + JACK_OUT + OUT + LAB_MAN + [PAGED, FREE, ('same', 'request')]),
+
     'bbs-take-one': dict(
         GUARDS="AsterLand's Request BBS at a run's first visit: a post read and taken is the run's request, held; the board takes no second, and the lab's man in town offers none.",
         START=ROOM,
@@ -137,6 +189,39 @@ MANY = {
             ('expect', 'bugfrags>0'),
             ('expect', 'request~settled 1'),
         ]),
+    'emblem-shortcut': dict(
+        GUARDS="The notice waits for Request Clear. Hold Start to inspect this emblem and return directly to the field.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [
+            PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35), ('expect', 'emblemnotice=off'),
+            ('until', 'emblemnotice=First request', 180), ('expect', 'requestfx=off'),
+            ('do', 'hold START 12'), ('expect', 'emblemhold=12'), ('expect', 'screen=town'),
+            ('do', 'hold START 15'), ('expect', 'screen=navi-log'), ('expect', 'award=First request'),
+            ('expect', 'category=Requests'), ('expect', 'awards~new 1'),
+            ('do', 'press B; wait 40'), ('expect', 'emblemnotice=off'), ('expect', 'screen=town'),
+            ('expect', 'zenny=1000'), ('do', 'press START; wait 40'), ('expect', 'screen=pet'),
+        ]),
+    'emblem-tap-start': dict(
+        GUARDS="Tapping Start during the notice still opens the usual PET, and the notice stays dismissed.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [
+            PAGED, ('until', 'emblemnotice=First request', 240), ('do', 'press START; wait 40'),
+            ('expect', 'screen=pet'), ('expect', 'petmenu~at ChipFolder'),
+            ('do', 'press B; wait 60'), ('expect', 'emblemnotice=off'), ('expect', 'screen=town'),
+        ]),
+    'clear-ribbon': dict(
+        GUARDS="The paid post gets a single clear ribbon. It leaves on its own with no input, extra pay or replay on reload.",
+        START=home(7, 10, 'job=3,jobstate=2'),
+        STEPS=ARRIVED + COURIER + [
+            PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35), ('expect', 'held=none'),
+            ('expect', 'clearedpost=Data Readings'), ('expect', 'zenny=1000'),
+            ('repeat', 'wait 4', 'requestfx=out', 30), ('until', 'requestfx=off', 30),
+            ('expect', 'zenny=1000'), ('expect', 'request=none held 0 settled 1'),
+            ('until', 'emblemnotice=First request', 60), ('until', 'emblemnotice=off', 200),
+            ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
+            ('do', 'press A; wait 60'), ('until', 'where=town', 1200),
+            ('do', 'wait 60'), ('expect', 'requestfx=off'), ('expect', 'emblemnotice=off'),
+        ]),
     'paid-once': dict(
         GUARDS="Issue #122: a finished request is settled by its asker at the next visit, its zenny paid; after a jack-in at Lan's PC and a jack-out he pays nothing more.",
         START=home(7, 10, 'job=3,jobstate=2'),
@@ -146,7 +231,7 @@ MANY = {
             ('expect', 'courier=waiting'),
             ('expect', 'zenny=0'),
         ] + JACK_OUT + OUT + LAB_MAN + [
-            PAGED, FREE,
+            PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35), FREE,
             ('expect', 'zenny=1000'),
             ('expect', 'request~settled 1'),
         ] + JACK_IN + JACK_OUT + OUT + LAB_MAN + [
@@ -161,7 +246,7 @@ MANY = {
         ] + JACK_OUT + OUT + LAB_MAN + [
             PAGED, FREE,
             ('expect', 'zenny=0'),
-            ('expect', 'request~settled 1'),
+            ('expect', 'requestfx=off'), ('expect', 'request~settled 1'),
         ]),
     'courier-pays': dict(
         GUARDS="Issue #841: a finished request's pay is taken in Lan's HP from the courier, in its asker's name; the board opens again, and the asker in town pays nothing more.",

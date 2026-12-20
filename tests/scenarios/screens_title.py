@@ -45,8 +45,29 @@ RESUME = [
 
 CONTINUE = [('expect', 'cursor=continue'), *RESUME]
 
+NAVI_LOG = [MENU, ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=navi-log')]
+
 MANY = {
-    # no saved run: PRESS START, then NEW GAME and OPTIONS, round; no CONTINUE
+    'navi-log-density': dict(START=FRESH + ' --size 720x480', STEPS=[
+        *NAVI_LOG, ('expect', 'uidensity=3'), ('expect', 'clippedgoals=0'),
+        ('do', 'press R; wait 6; press A; wait 10'), ('expect', 'pinned=yes'),
+        ('do', 'press B; wait 10'), ('expect', 'uidensity=1'),
+        ('restart', FRESH + ' --size 240x160'), *NAVI_LOG,
+        ('expect', 'uidensity=1'), ('expect', 'award=Top marks'), ('expect', 'pinned=yes'),
+        ('restart', FRESH + ' --size 640x480'), *NAVI_LOG,
+        ('expect', 'uidensity=3'), ('expect', 'award=Top marks'), ('expect', 'pinned=yes'),
+    ]),
+    'navi-log-pin': dict(START=FRESH, STEPS=[
+        *NAVI_LOG, ('expect', 'award=Open the gate'), ('expect', 'clippedgoals=0'),
+        ('do', 'press R; wait 6; press DOWN; wait 6; press RIGHT; wait 6; press A; wait 10'),
+        ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
+        ('do', 'press B; wait 10'), ('expect', 'cursor=navi-log'),
+        ('restart', FRESH), *NAVI_LOG, ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
+        ('do', 'press A; wait 6'), ('expect', 'pinned=no'),
+        ('do', 'press L; wait 6; press L; wait 6; press LEFT; wait 6'),
+        ('expect', 'award=Brush fire'),
+    ]),
+    # no saved run: PRESS START, then NEW GAME, NAVI LOG and OPTIONS, round; no CONTINUE
     'rows-without-a-save': dict(START=FRESH, STEPS=[
         ('do', 'wait 30'),
         ('expect', 'title=start'),
@@ -55,6 +76,8 @@ MANY = {
         ('expect', 'title=opening'),              # the prompt is lifting into NEW GAME
         ('until', 'title=menu', 120),
         ('expect', 'cursor=new'),
+        ('do', 'press DOWN; wait 6'),
+        ('expect', 'cursor=navi-log'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'cursor=options'),
         ('do', 'press DOWN; wait 6'),
@@ -79,7 +102,7 @@ MANY = {
         ('expect', 'title=menu'),
         ('expect', 'cursor=new'),
         ('do', 'press PAD.dpdown'),
-        ('expect', 'cursor=options'),
+        ('expect', 'cursor=navi-log'),
     ]),
     # A starts as START does
     'a-is-start': dict(START=FRESH, STEPS=[
@@ -107,6 +130,8 @@ MANY = {
         MENU,
         ('expect', 'cursor=continue'), *RUNS, ('expect', 'slot=1'),
         ('do', 'press B; wait 6'), ('expect', 'cursor=runs'),
+        ('do', 'press DOWN; wait 6'),
+        ('expect', 'cursor=navi-log'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'cursor=options'),
         ('do', 'press DOWN; wait 6'),
@@ -156,7 +181,7 @@ MANY = {
     ]),
     'switch-via-return-to-title': dict(START=SAVED, STEPS=[
         *TWO, *RUNS, ('do', 'press UP; wait 6'), *RESUME,
-        ('do', 'wait 60; press START; wait 40' + '; press DOWN' * 8 + '; press A; wait 60'),
+        ('do', 'wait 60; press START; wait 40; press UP; press UP; press A; wait 60'),
         ('expect', 'screen=options-display'), ('do', 'press L; wait 20; press UP; wait 12'),
         ('expect', 'line=title'), ('do', 'press A; wait 12; press LEFT; wait 6; press A; wait 60'),
         ('expect', 'title=menu'), ('expect', 'cursor=continue'), ('expect', 'slots=2'),
@@ -209,7 +234,7 @@ MANY = {
     # Saves and ROMs open from Options' Game page on the title
     'options-opens-saves-and-roms': dict(START=FRESH, STEPS=[
         MENU,
-        ('do', 'press DOWN; wait 6; press A; wait 20'),
+        ('do', 'press DOWN; wait 6; press DOWN; wait 6; press A; wait 20'),
         ('expect', 'screen=options-display'),
         ('repeat', 'press L; wait 20', 'screen=options-game', 3),
         ('repeat', 'press UP; wait 6', 'line=roms', 4),

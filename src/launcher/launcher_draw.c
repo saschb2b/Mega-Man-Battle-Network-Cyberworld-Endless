@@ -6,7 +6,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "controls_prompt.h"
 #include "game.h"
 #include "launcher_art.h"
 #include "launcher_roms.h"
@@ -28,10 +27,6 @@
 
 static SDL_Color none(void) { return (SDL_Color){ 0, 0, 0, 0 }; }
 static SDL_Color ink_shade(void) { return rgba(0, 49, 74, 255); }
-
-/* whether the keys' line says anything: a keyboard or a controller in hand
- * (a phone's fingers need none) */
-static bool hint_wanted(void) { return DESKTOP || platform_pad_present() || P.keyboard_last; }
 
 /* ---- the layout ---- */
 
@@ -162,23 +157,8 @@ static void heading(SDL_Rect hd) {
 	snprintf(count, sizeof count, "%d/%d %s", ready, total, launcher_word(W_READY));
 	int sx = tx + look_title_width(title) + 7;
 	art_chip(sx, hd.y + 4, count, LOOK_NAVY_LO, PET_WHITE, false);
-	sx += art_chip_width(count, false) + 6;
-	look_stripes(sx, hd.y, hd.x + hd.w - 4, HEAD_H);
-	if (!hint_wanted() || pick_busy()) return;
-	int right = hd.x + hd.w - 6;
-	bool play = launcher_target() == FOCUS_PLAY;
-	bool add = L.focus == FOCUS_ALT || (L.focus < SLOTS && !roms_have(L.focus)) || (L.focus == FOCUS_PLAY && !play);
-	for (int i = 0; i < 2; ++i) {
-		if (i == 0 ? !play : !add) continue;
-		uint32_t button = i ? BTN_A : L.from_title ? BTN_B : BTN_START;
-		LauncherWord action = i ? (L.kinds ? W_ADD : W_SCAN) : L.from_title ? W_BACK : W_PLAY;
-		const char *word = launcher_word(action);
-		int x = right - control_hint_width(button, word);
-		if (x < sx + 2) continue;
-		fill_rect(x - 3, hd.y, right - x + 6, HEAD_H, LOOK_BAND);
-		control_hint(x, hd.y + 4, button, word);
-		right = x - 6;
-	}
+	sx += art_chip_width(count, false) + HEAD_H - 2;
+	if (sx < hd.x + hd.w - 4) look_stripes(sx, hd.y, hd.x + hd.w - 4, HEAD_H);
 }
 
 

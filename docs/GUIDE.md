@@ -928,17 +928,20 @@ colours](#megamans-colours)). Beside the counter the
 SubChip seller stocks the keys the act ahead asks for, and its Chip
 Trader trades as in BN6, START sorting your Pack there.
 
-At each visit three people post a request for the act ahead: the
-NetBattler at AsterLand's request board, the NetBattle club in class 6-1
-and the man from the lab in the town. Win battles without a scratch or
-in ten seconds each, search every Mystery Data of a layer, hand over a
-chip of an element from the Pack, or vow to take no Mr.Prog's patch
-until the guardian falls. Lan takes one or none, as BN6's Request BBS
-has it, and the one who asked pays at the next visit: the Mr.Prog in
-Lan's HP hands it over in their name, or they do, where they stand in
-the town, for whoever goes to them first. On a second
-screen, the PET at home names the hour, the request held and how far
-along it is, and the ways on.
+**Take a request right in Lan's HP.** Talk to the courier or read the
+board beside him. The Request BBS shows the three clients and their
+pay together. Move up or down to hear what each one wants. **FILED**
+means you've already collected pay for that kind of job. Press **A** to
+choose. The question starts on No. Choose Yes to take it, No to keep
+looking or **B** from the list to leave with none. AsterLand's board, the club in class 6-1 and the lab's
+man in town share those same offers.
+
+Each client has five kinds of work. One day the lab wants every Mystery
+Data on a layer. Another day it wants just one on each of two layers.
+The club might want a pair of clean wins in a row. The NetBattler might
+bet you can't finish the guardian above half HP. Pick one job for the
+act and press **L** in the Net to check on it. At the next visit, collect
+from the client or the courier. Then you can take the next job.
 
 <p align="center">
 <img src="screenshots/home-pc.png" width="240" alt="Lan at his PC in his room: Jack in! MegaMan, Execute!!">
@@ -1316,6 +1319,30 @@ endless net's Nest, the S for the Secret Area, the green disc for a win on
 the top threat rung, STD, MEGA and GIGA COMP for a class of the Library
 complete.
 
+### The Navi Log
+
+Choose **NAVI LOG** on the title screen, go right from ChipFolder in
+the PET or press **SELECT** on RECORDS after a personal run. **L** and
+**R** switch categories. Move over an Emblem to see its goal. Press
+**A** to pin the goal for MegaMan to remember on **L** in the Net.
+Press **A** again to unpin it. When a socket lights up, press **A**
+to hear what MegaMan remembers about that moment.
+
+Listen for a chime and watch for **EMBLEM GET!**. Hold **START** while
+the notice shows or tap it on a touchscreen. The log opens on that
+Emblem. **B** takes you straight back to the field. A quick press of
+**START** still opens the PET. If the run ends as you earn an Emblem,
+look for it on RECORDS and press **SELECT**.
+
+All three personal runs share the Navi Log offline. Each of the 52
+Emblems records a goal once. Clients pay for requests during a run.
+Emblems give no rewards. Losing or abandoning a run leaves the log intact.
+Try a five-second clean win, a
+guardian finish with a scrap of HP or a new starting folder. Look for
+**WON** when choosing a folder you've already taken through the short
+Net. Weekly dives have their own rules and typed seeds keep no personal
+performance records.
+
 ### MegaMan's colours
 
 **Colours** in the PET's menu opens a screen for MegaMan's look. His
@@ -1471,7 +1498,8 @@ Import and Undo swap the whole set of runs, the dive and the profile together.
 
 On a run battle's **RESULT**, press **SELECT** for **Save video**. If the
 battle ended your run, wait for **RESULT** after GAME OVER. You can still
-switch back from **RECORDS** before leaving the summary.
+switch back from **RECORDS** before leaving the summary. On **RECORDS**,
+the same button opens **NAVI LOG**. Close the log to return to the record.
 
 The game renders the video with battle music and sound effects only when
 you ask. **B** cancels the export. You can try again while the result is

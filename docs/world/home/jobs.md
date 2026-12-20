@@ -8,6 +8,67 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T21:30:20Z }
 
 # 5. Jobs (the Request BBS)
 
+## The three offers now
+
+The owner asked for the choice to last through a long run and for a
+player to take requests right in [Lan's HP](lans-hp.md). Talk to the
+courier or read the board by him. The field pauses for the Request BBS.
+Each row names the client, title and pay. Moving the cursor changes
+Mr.Prog's explanation immediately. A asks for confirmation with No
+selected. Declining returns to the list and B can leave it. FILED marks
+a kind the profile has already been paid for. AsterLand's BBS and the clients in
+town still use the same job. A player can take just one for the act.
+
+| Client | Offers in their rotation | What it costs |
+| --- | --- | --- |
+| NetBattler | Bring, Guardian Dare, No Recovery, Beat My Time, Plenty Left | Give up a Pack chip, forgo Mr.Prog's patches, save Recovery chips, beat the guardian within 30 seconds or finish above half HP. |
+| Academy club | Speed Busting, Clean Sweep, Back To Back, In A Flash, Honor Roll | Three ten-second wins, two or three clean wins, two clean wins running, a clean five-second win or two wins ranked 9 or higher. |
+| Lab | Data Readings, Wide Search, Double Check, Tiny Samples, Field Test | Empty a layer with at least three data, collect four or five across the act, open at least two on two layers, open exactly one on two layers or combine a clean win and two finds on one layer. |
+
+A clean win ends with at least the HP it started with. The club counts
+field battles. A guardian's timer counts only for the guardian's own
+dare. Data count on leaving a layer, so a player who opens a second
+item can still change the result of Tiny Samples. L repeats the terms
+and progress. Either the client or the courier can settle the job next
+visit. The courier then offers the full set again, including the client
+who just paid. A failed job earns no emblem. A chip held back is still
+due until Lan hands it over or gives up.
+
+Each client shuffles a hand of five from the run seed. The first hand
+always opens with a trade, a speed or clean challenge and a search.
+The first five visits in Endless therefore show every kind. The one-layer
+Nest gets In A Flash and Field Test in place of multi-layer assignments.
+The last visit before the short Nest has no later payday and offers no
+new jobs. Taking, skipping and continuing leave the deal alone. Pay
+stays in this run, using the existing act prices for zenny and BugFrags,
+the trade chip or two HPMemory for the patch vow. The [Navi Log](../../game/meta/achievements.md)
+keeps the distinct kinds paid, so another run can fill in what was missed.
+
+## Closing a post
+
+[Monster Hunter](https://news.capcomusa.com/2015/05/14/graduates-tip-hats-to-monster-hunter/)
+pairs its quest completion music with a seal.
+[Final Fantasy XIV](https://www.youtube.com/watch?v=782ixXwQ6F8)
+gives accepting and completing a quest different sounds. In
+[Fallout 4](https://www.reddit.com/r/FalloutMods/comments/110t934)
+even a corner animation can get in the way on repeat jobs, as one
+player's request to turn it off illustrates.
+
+Here a successful handoff sends the named post across the field.
+A gold check lands in a PET socket, the chime sounds and a light
+runs along the rule below REQUEST CLEAR! The whole beat lasts about
+a second and two thirds. The player can walk immediately or open
+another screen. There is no extra button press. A new emblem waits
+its turn. It grants no reward.
+
+The same successful settlement starts the effect in town and in
+Lan's HP, even for a request type the player has turned in before.
+Failure and giving up stay quiet. Loading a checkpoint cannot replay
+the effect. The client handles all payment before the animation.
+Nothing in the drawing can change a job or a balance.
+
+## Original design and first implementation
+
 At each visit up to three townsfolk have a job for the next act, and Lan
 takes one, or none: BN6's own rule, one request at a time. A job asks
 what an act can give, in one of a few kinds:

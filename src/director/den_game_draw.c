@@ -310,31 +310,28 @@ static void pool(const DenGame *g, int x, int y) {
 
 static void score(const DenGame *g, int x, int y) {
 	if (g->finish >= AGAIN) {
-		int done = x + 230 - control_hint_width(BTN_B, "DONE");
-		int again = done - 9 - control_hint_width(BTN_A, "AGAIN");
-		const char *title = g->record ? "NEW BEST" : "RESULT";
-		look_band(x, y, 240, again - x > 20 + look_title_width(title) ? title : "END");
-		control_hint(again, y + 1, BTN_A, "AGAIN");
-		control_hint(done, y + 1, BTN_B, "DONE");
+		look_band(x, y, 240, g->record ? "NEW BEST" : "RESULT");
+		int again = control_tag_width(BTN_A, "AGAIN"), done = control_tag_width(BTN_B, "DONE");
+		int right = x + (240 + again + done + 6) / 2;
+		control_tag(right - done - 6, y + 148, BTN_A, "AGAIN");
+		control_tag(right, y + 148, BTN_B, "DONE");
 		return;
 	}
 	if (g->ai != DIG && g->ai != RALLY) return;
 	bool dig = g->ai == DIG;
-	look_band(x, y, 240, den_game_name(g->ai));
 	char line[16];
-	int quit = x + 230 - control_hint_width(BTN_B, "QUIT");
-	control_hint(quit, y + 1, BTN_B, "QUIT");
+	const char *name = den_game_name(g->ai);
 	snprintf(line, sizeof line, "%d%s", g->points, dig ? "m" : "");
-	look_text(x + (dig ? 83 : 98), y + 1, line, LOOK_GOLD, LOOK_GREEN_LO, TEXT_LEFT);
+	int first = 24 + look_title_width(name), after = first + look_text_width(line) + 10;
+	look_band_space(x, y, 240, name, after + (dig ? SWINGS * 7 : 28));
+	look_text(x + first, y + 1, line, LOOK_GOLD, LOOK_GREEN_LO, TEXT_LEFT);
 	if (dig) {
-		fill_rect(quit - 53, y + 1, 46, 12, LOOK_BAND);
 		for (int k = 0; k < SWINGS; ++k)
-			fill_rect(quit - 50 + k * 7, y + 4, 5, 6, k < SWINGS - g->swings ? LOOK_PAGE : LOOK_GREEN_LO);
+			fill_rect(x + after + k * 7, y + 4, 5, 6, k < SWINGS - g->swings ? LOOK_PAGE : LOOK_GREEN_LO);
 	} else {
 		int left = (RALLY_TIME - g->elapsed + 59) / 60;
 		snprintf(line, sizeof line, "%ds", left);
-		fill_rect(quit - 36, y + 1, 34, 13, LOOK_BAND);
-		look_text(quit - 6, y + 1, line, left <= 5 ? LOOK_GOLD : LOOK_PAGE, LOOK_GREEN_LO, TEXT_RIGHT);
+		look_text(x + after, y + 1, line, left <= 5 ? LOOK_GOLD : LOOK_PAGE, LOOK_GREEN_LO, TEXT_LEFT);
 		if (g->chain >= 3) {
 			snprintf(line, sizeof line, "x%d", den_game_multiplier(g));
 			look_text(x + 14, y + 135, line, LOOK_GOLD, LOOK_NAVY_LO, TEXT_LEFT);

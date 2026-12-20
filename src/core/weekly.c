@@ -78,6 +78,7 @@ static void standard_profile(void) {
 	p.personal = p.removing = p.gave_up = p.run_open = p.seeded_on = 0;
 	memset(p.recent, 0, sizeof p.recent);
 	memset(p.parked, 0, sizeof p.parked);
+	p.achievements = (Achievements){ 0 };
 	p.runs = p.best_depth = p.last_depth = p.bosses = p.viruses = p.secret_clears = p.nest_clears = 0;
 	p.first_guardian = p.first_area = p.area_before = p.guardian_before = 0;
 	p.threat_open = 0;

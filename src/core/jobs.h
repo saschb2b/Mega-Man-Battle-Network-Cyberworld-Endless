@@ -9,11 +9,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* What a job asks: battles won without losing HP; battles won in
- * JOB_QUICK_FRAMES at most; every Mystery Data of one layer opened (three
- * at least); a chip of an element handed over at home; no Mr.Prog's patch
- * until the act's guardian falls. */
-enum { JOB_NONE, JOB_CLEAN, JOB_QUICK, JOB_EXPLORE, JOB_BRING, JOB_VOW, JOB_KINDS };
+/* Append only. IDs are also bits in the personal achievement record. */
+enum { JOB_NONE, JOB_CLEAN, JOB_QUICK, JOB_EXPLORE, JOB_BRING, JOB_VOW,
+	JOB_DRY, JOB_RACE, JOB_RESERVE, JOB_STREAK, JOB_FLASH, JOB_RANK,
+	JOB_SURVEY, JOB_PAIR, JOB_PICK, JOB_FIELD, JOB_KINDS };
+#define JOB_RACE_FRAMES 1800
+#define JOB_FLASH_FRAMES 300
 #define JOB_QUICK_FRAMES 600   /* 10 seconds */
 #define JOB_EXPLORE_LEAST 3
 /* Who posts them: AsterLand's request board, the Academy's NetBattle club,
@@ -26,8 +27,8 @@ enum { JOB_TAKEN = 1, JOB_DONE, JOB_FAILED };
 
 typedef struct {
 	uint8_t kind, asker;
-	uint8_t need;        /* battles (CLEAN, QUICK); the element, ELEM_* (BRING) */
-	uint8_t got;         /* battles so far */
+	uint8_t need;        /* target count or the element, ELEM_* (BRING) */
+	uint8_t got;         /* progress, FIELD keeps the current layer’s clean win */
 	uint8_t state;       /* 0 an offer, JOB_TAKEN, JOB_DONE, JOB_FAILED */
 	uint8_t act;         /* the act it is for (the shops' act: act + 7 a cycle) */
 	uint8_t pay_kind;
@@ -39,6 +40,8 @@ typedef struct {
 /* The act a layer's job is for, as the shops price by (pacing_act and its
  * cycles). */
 int jobs_act(int depth);
+int jobs_asker(int kind);
+const char *jobs_name(int kind);
 /* The visit's offers for the act beginning on layer `depth`, one an asker,
  * from the run's seed (the same at a CONTINUE): kinds of their own, none
  * twice. */
@@ -54,13 +57,14 @@ bool jobs_vow_holds(const Job *j, int depth);
 /* A taken job's progress; each returns whether it just came done (or, for
  * a heal, broke its vow). A battle: won or not, the HP MegaMan lost in it
  * and how long it ran (frames); a guardian's own counts for none. */
-bool jobs_battle(Job *j, bool won, int hp_lost, int frames);
+bool jobs_battle(Job *j, bool won, int hp_lost, int frames, int rank);
 /* A layer left: its Mystery Data, and how many of them were opened. */
 bool jobs_layer_left(Job *j, int nmd, int opened);
 /* A Mr.Prog's patch taken. */
 bool jobs_heal(Job *j);
 /* The act's guardian fell. */
-bool jobs_guardian(Job *j);
+bool jobs_guardian(Job *j, int hp, int max_hp, int frames);
+void jobs_recovery(Job *j);
 
 /* For a test (--dev job=K,jobstate=S): `j` a request of kind K (none: 0)
  * in state S (0: taken), offered at the visit before layer `depth`, or at

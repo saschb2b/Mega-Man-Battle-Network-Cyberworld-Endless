@@ -14,7 +14,7 @@
 #include "bn6.h"
 #include "data.h"
 #include "guardians.h"
-#include "jobs.h"
+#include "job_words.h"
 #include "library_pages.h"
 #include "meta.h"
 #include "navicust.h"
@@ -175,18 +175,10 @@ void second_home_ways(const DirectorWay *ways, int n, char *out, size_t size) {
 
 void second_home_job(char *out, size_t n) {
 	static const char *const who[JOB_ASKERS] = { "NetBattler", "The club", "The lab" };
-	static const char *const elements[] = { "", "Fire", "Aqua", "Elec", "Wood" };
 	const Job *j = &run.job;
 	if (!j->kind || j->asker >= JOB_ASKERS) { if (n) out[0] = 0; return; }
-	char what[64];
-	switch (j->kind) {
-	case JOB_CLEAN: snprintf(what, sizeof what, "%u wins without damage, %u so far", j->need, j->got); break;
-	case JOB_QUICK: snprintf(what, sizeof what, "%u wins in 10 s each, %u so far", j->need, j->got); break;
-	case JOB_EXPLORE: snprintf(what, sizeof what, "every Mystery Data of a layer"); break;
-	case JOB_BRING: snprintf(what, sizeof what, "%s chip from the Pack", j->need <= 4 ? elements[j->need] : "a"); break;
-	default: snprintf(what, sizeof what, "no Mr.Prog patch-ups"); break;
-	}
-	snprintf(out, n, "%s: %s%s", who[j->asker], what, j->state == JOB_DONE ? ". Done: paid at home" : j->state == JOB_FAILED ? ". Broken" : "");
+	snprintf(out, n, "%s: %s", who[j->asker], j->state == JOB_DONE ? "Done! Collect at home" :
+		j->state == JOB_FAILED ? "Request failed" : job_progress(j));
 }
 
 const char *second_hour_name(int hour) {

@@ -5,6 +5,7 @@
 #define CW_OPTIONS_STATE_H
 
 #include <SDL.h>
+#include "navi_log.h"
 #include <stdbool.h>
 
 /* A line's kind: the Display page's (Fullscreen, Scale, Smooth motion, and

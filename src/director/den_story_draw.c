@@ -332,14 +332,13 @@ static void school(const DenGame *g, int x, int y) {
 }
 
 static void tally(const DenGame *g, int x, int y) {
-	look_band(x, y, 240, den_game_name(g->ai));
-	int quit = x + 230 - control_hint_width(BTN_B, "QUIT");
-	control_hint(quit, y + 1, BTN_B, "QUIT");
 	char s[20];
 	if (g->ai == MANOR) snprintf(s, sizeof s, "%d/16", den_window_count(g));
 	else snprintf(s, sizeof s, "%d", g->points);
-	fill_rect(x + 107, y + 1, 50, 13, LOOK_BAND);
-	look_text(x + 111, y + 1, s, LOOK_GOLD, LOOK_GREEN_LO, TEXT_LEFT);
+	const char *name = den_game_name(g->ai);
+	int left = 24 + look_title_width(name);
+	look_band_space(x, y, 240, name, left + look_text_width(s));
+	look_text(x + left, y + 1, s, LOOK_GOLD, LOOK_GREEN_LO, TEXT_LEFT);
 	if (g->ai == CASTLE && !g->finish) {
 		snprintf(s, sizeof s, "%d/%d", g->castle.wave + 1, GUARDS);
 		caption(x + 198, y + 38, s, LOOK_PAGE);

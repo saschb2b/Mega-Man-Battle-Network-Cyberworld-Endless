@@ -12,6 +12,8 @@
 #include <string.h>
 
 #include "audio.h"
+#include "controls_prompt.h"
+#include "navi_log.h"
 #include "extras.h"
 #include "game.h"
 #include "gfx.h"
@@ -76,6 +78,7 @@
 static struct {
 	bool up;
 	bool records;
+	EmblemNotice emblem;
 	int t;
 	SDL_Texture *snap_tex;
 	bool snap_ready;
@@ -107,6 +110,14 @@ bool title_summary_update(void) {
 	if (!U.records && battle_clip_update(true)) return false;
 	++U.t;
 	if (U.t > TAB_MIN) {
+		if (U.records && !title_dive) {
+			emblem_notice_tick(&U.emblem);
+			if (btn_pressed(BTN_SELECT)) {
+				navi_log_open_notice(FACE_MEGAMAN, &U.emblem);
+				U.emblem.count = 0;
+				return false;
+			}
+		}
 		if (btn_pressed(BTN_L) || btn_pressed(BTN_LEFT)) { switch_tab(false, SFX_CURSOR); return false; }
 		if (btn_pressed(BTN_R) || btn_pressed(BTN_RIGHT)) { switch_tab(true, SFX_CURSOR); return false; }
 		if (U.records && btn_pressed(BTN_B)) { switch_tab(false, SFX_CANCEL); return false; }
@@ -121,7 +132,7 @@ bool title_summary_update(void) {
 
 static bool records_has_news(void) {
 	const char *open[1];
-	return (!title_dive && title_new_best) || meta_unlocked(open, 1) > 0;
+	return (!title_dive && (title_new_best || achievement_count(true))) || meta_unlocked(open, 1) > 0;
 }
 
 static void tabs_draw(int x0, int y0) {
@@ -308,7 +319,7 @@ static void stats_strip_draw(int x0, int y0) {
 
 /* Modifiers pill (helpers / extras off / threat) on the NAVIGATOR bar's right,
  * keeping the top band's diagonal stripes completely unobstructed. */
-static void modifiers_tag_draw(int bx, int by, int bw) {
+static void modifiers_tag_draw(int bx, int by, int bw, int used) {
 	char names[64] = "", off[96], s[160] = "";
 	int on = 0, out = extras_off_names(off, sizeof off, run.extras_off, " ");
 	for (int h = 0; h < HELPERS; ++h)
@@ -317,7 +328,7 @@ static void modifiers_tag_draw(int bx, int by, int bw) {
 			snprintf(names + m, sizeof names - m, "%s%s", m ? " " : "", meta_helper(h)->name);
 			++on;
 		}
-	int max_w = bw - look_caps_width(summary_text(SM_NAVIGATOR)) - 22;
+	int max_w = bw - used - 22;
 	if (on || out) {
 		summary_band(s, sizeof s, on ? names : NULL, out ? off : NULL);
 		if (look_caps_width(s) > max_w) summary_band_count(s, sizeof s, on, out);
@@ -326,14 +337,21 @@ static void modifiers_tag_draw(int bx, int by, int bw) {
 	} else {
 		return;
 	}
+	if (look_caps_width(s) > max_w) return;
 	int tw = look_caps_width(s) + 8;
 	look_tag(bx + bw - tw - 3, by + 1, tw, 7, s, LOOK_BAND);
 }
 
 static void navigator_note_draw(int x0, int y0) {
 	int bx = x0 + BOX_X, by = y0 + NAV_Y;
-	SDL_Rect r = look_info(bx, by, BOX_W, NAV_H, summary_text(SM_NAVIGATOR));
-	modifiers_tag_draw(bx, by, BOX_W);
+	SDL_Rect r = look_info(bx, by, BOX_W, NAV_H, " ");
+	int used = battle_clip_draw(bx + 3, by + 1, true);
+	if (!used) {
+		const char *label = summary_text(SM_NAVIGATOR);
+		look_caps(bx + 4, by + 2, label, LOOK_PAGE, rgba(0, 0, 0, 0));
+		used = look_caps_width(label);
+	}
+	modifiers_tag_draw(bx, by, BOX_W, used);
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_PAGE);
 	int first = title_won ? SUMMARY_WON : SUMMARY_LOST_HOW;
 	int then = title_won ? SUMMARY_WON_HOW
@@ -394,14 +412,22 @@ static void records_middle_draw(int x0, int y0) {
 
 static void records_note_draw(int x0, int y0) {
 	int bx = x0 + BOX_X, by = y0 + NOTE_Y;
-	SDL_Rect r = look_info(bx, by, BOX_W, NOTE_H, summary_text(SM_INFORMATION));
+	SDL_Rect r = look_info(bx, by, BOX_W, NOTE_H, title_dive ? summary_text(SM_INFORMATION) : " ");
 	if (!title_dive) {
 		char code[12], s[32];
 		summary_seed(s, sizeof s, setup_seed_code(code, sizeof code, run.seed));
 		int tw = look_caps_width(s) + 8;
 		look_tag(bx + BOX_W - tw - 3, by + 1, tw, 7, s, LOOK_BAND);
+		const char *label = achievement_count(true) ? "NEW EMBLEMS" : "NAVI LOG";
+		if (control_tag_width(BTN_SELECT, label) + tw + 10 > BOX_W) label = "NAVI LOG";
+		control_tag(bx + 3 + control_tag_width(BTN_SELECT, label), by + 1, BTN_SELECT, label);
 	}
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_PAGE);
+	if (U.emblem.count) {
+		emblem_notice_draw(&U.emblem, r.x + (r.w - emblem_notice_width(&U.emblem, false)) / 2,
+			r.y + (r.h - EMBLEM_NOTICE_H) / 2, -1);
+		return;
+	}
 	const char *next = title_dive ? summary_dive_words(true) : profile_run_seeded() ? summary_text(SM_SEEDED) : meta_next_goal();
 	if (next) look_wrapped(next, r.x + 5, r.y + 1, r.w - 10, NOTE_LINES, LOOK_INK, LOOK_INK_SHADE);
 }
@@ -414,7 +440,6 @@ void title_summary_draw(int x0, int y0) {
 		dossier_draw(x0, y0);
 		stats_strip_draw(x0, y0);
 		navigator_note_draw(x0, y0);
-		battle_clip_draw(x0, y0, true);
 	} else {
 		records_cards_draw(x0, y0);
 		records_middle_draw(x0, y0);
@@ -428,6 +453,7 @@ void title_summary_draw(int x0, int y0) {
  * culprit, kind, remaining HP and snapshot flag. Reads alone. */
 void title_summary_describe(FILE *f) {
 	if (!U.up) return;
+	if (U.records) fprintf(f, "emblemnotice %s\n", U.emblem.count ? achievement_row(U.emblem.page, U.emblem.row).name : "off");
 	const char *open[OPENED_ROWS];
 	int n = meta_unlocked(open, OPENED_ROWS);
 	fprintf(f, "page %s\nended %s\ncause %s\nreached %d\nviruses %d\nnavis %d\nlearned %s\nnewbest %s\nopened", U.records ? "records" : "result",

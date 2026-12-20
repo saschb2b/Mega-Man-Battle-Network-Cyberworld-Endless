@@ -24,6 +24,7 @@
 void home_describe(FILE *f) {
 	static const char *const hours[] = { "morning", "afternoon", "evening", "night" };
 	home_jobs_describe(f);
+	director_requests_describe(f);
 	home_den_describe(f);
 	if (!D.town) return;
 	if (home_in_hp() || home_in_den()) fprintf(f, "bay %s\n", home_hp_label());

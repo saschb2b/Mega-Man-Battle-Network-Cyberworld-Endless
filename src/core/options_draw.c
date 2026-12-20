@@ -1,6 +1,5 @@
 /* Options' picture (options_state.h), in BN6's PET screens' look
- * (pet_look.h): the band named Options, START's hint at its end where the
- * page has lines to put back (E-Mail's START:SORT); the page's lines in a
+ * (pet_look.h): the band named Options, the page's lines in a
  * window whose band names the page between the Library's green arrows,
  * three rows at a time; under them the note on the line under the cursor
  * in KeyItem's information box and, on the Display page, the scene
@@ -16,6 +15,7 @@
 #include "analytics_ask.h"
 #include "analytics_text.h"
 #include "controls.h"
+#include "controls_prompt.h"
 #include "display.h"
 #include "fast_forward.h"
 #include "feel_out.h"
@@ -26,7 +26,6 @@
 #include "options_state.h"
 #include "options_text.h"
 #include "pet_panel.h"
-#include "platform.h"
 #include "sound_heard.h"
 #include "touch.h"
 #include "update.h"
@@ -50,10 +49,10 @@
 #define TABS_L    (WIN_X + LOOK_TABS_IN)   /* the tabs' row, between the arrows (look_tabs') */
 #define TABS_R    (WIN_X + WIN_W - LOOK_TABS_IN)
 
-/* the hint's words and where it lies (look_band_hint's) */
+/* The shortcut and its tap target share the information strip. */
 static SDL_Rect hint_rect(int x0, int y0) {
-	int ww = look_hint_width("START", options_word(OW_DEFAULT)), hx = x0 + CORE_W - 10 - ww;
-	return (SDL_Rect){ hx - 2, y0 + 9, ww + 4, 11 };
+	int w = control_tag_width(BTN_START, options_word(OW_DEFAULT));
+	return (SDL_Rect){ x0 + WIN_X + WIN_W - w - 3, y0 + BOX_Y - 1, w, 11 };
 }
 
 /* KeyItem's information box across the foot */
@@ -183,6 +182,7 @@ void options_describe(FILE *f) {
 	analytics_ask_describe(f);
 	news_box_describe(f);
 	controls_describe(f);
+	if (navi_log_shown()) { navi_log_describe(f); return; }
 	if (!O.open) return;
 	int kind = options_line_kind();
 	const char *value = options_line_turns(kind) ? value_word(kind) : kind == LINE_STATS ? analytics_word(analytics_consent() == ANALYTICS_ON ? AW_ON : AW_OFF) : "-";
@@ -317,11 +317,15 @@ static void box_draw(int x0, int y0) {
 	static const OptionsWord asks[PAGE_COUNT] = { OW_ASK_DISPLAY, OW_ASK_AUDIO, OW_ASK_GAME };
 	SDL_Rect b = box_rect(x0, y0), r = page_rect(x0, y0);
 	look_info(b.x, b.y, b.w, b.h, NULL);
-	look_caps(r.x + 2, b.y + 2, options_word(OW_INFORMATION), LOOK_PAGE, (SDL_Color){ 0, 0, 0, 0 });
+	SDL_Rect reset = hint_rect(x0, y0);
+	bool shortcut = !O.asking && options_page_resets();
+	if (!shortcut || r.x + 6 + look_caps_width(options_word(OW_INFORMATION)) <= reset.x)
+		look_caps(r.x + 2, b.y + 2, options_word(OW_INFORMATION), LOOK_PAGE, (SDL_Color){ 0, 0, 0, 0 });
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_PAGE);
 	/* (the scene in STATUS's slot, the box's height, beside the page) */
 	if (O.page == PAGE_DISPLAY) options_scene_draw(look_slot(b.x + 2, b.y + 2, SCENE_W, b.h - 5));
 	int most = (r.h - 2) / LOOK_LINE;
+	if (shortcut) control_tag(reset.x + reset.w, b.y + 1, BTN_START, options_word(OW_DEFAULT));
 	if (!O.asking) {
 		look_wrapped(note_words(options_line_kind()), r.x + TEXT_IN, r.y + 3, r.w - 2 * TEXT_IN, most, LOOK_INK, LOOK_INK_SHADE);
 		return;
@@ -344,7 +348,6 @@ static void options_panel_draw(void) {
 	frame_part_end("options: the scene", part);
 	part = frame_part_begin();
 	pet_panel_draw(x0, y0, options_word(OW_TITLE));
-	if (options_page_resets()) look_band_hint(x0, y0, CORE_W, "START", options_word(OW_DEFAULT));
 	frame_part_end("options: the panel", part);
 	part = frame_part_begin();
 	list_draw(x0, y0);
@@ -360,5 +363,6 @@ void options_draw(void) {
 	if (analytics_ask_shown()) analytics_ask_draw();
 	else if (news_box_shown()) news_box_draw();
 	else if (controls_shown()) controls_draw();
+	else if (navi_log_shown()) navi_log_draw();
 	else if (O.open) options_panel_draw();
 }

@@ -257,6 +257,7 @@ static bool navi_chip_id(int id) { return (id >= 221 && id <= 280) || chip_famil
 bool meta_chip_watched(int id) { return recovery(id) || program_advance(id) || navi_chip_id(id); }
 
 void meta_chip_used(int id) {
+	if (recovery(id) && !run.home_depth && !jobs_due(&run.job, run.depth)) jobs_recovery(&run.job);
 	if (program_advance(id) && !(profile.folder_feats & FEAT_PA)) {
 		profile.folder_feats |= FEAT_PA;
 		profile_save();
@@ -281,8 +282,10 @@ void meta_guardian_deleted(void) {
 		profile_save();
 	}
 	/* (an act's own guardian: the Secret Area's master ends no act) */
-	if (run.side_kind == LAYER_SECRET || (profile.folder_feats & FEAT_DRY_ACT)) return;
+	if (run.side_kind == LAYER_SECRET) { achievement_earn(AC_SECRET); return; }
 	if (profile.recov_run == run.seed && profile.recov_act == act_key()) return;
+	achievement_earn(AC_DRY);
+	if (profile.folder_feats & FEAT_DRY_ACT) return;
 	profile.folder_feats |= FEAT_DRY_ACT;
 	profile_save();
 }
@@ -618,7 +621,10 @@ void meta_run_over(bool won) {
 	else if (profile.lab_sent && data) say("battle data on %d families", data);
 	/* the endless net, once a short one is won */
 	if (won && run.mode == RUN_SHORT && !meta_endless_open()) { say("%s", "the endless net"); profile.setup_new |= SETUP_NEW_NET; }
-	if (won) profile.short_wins += run.mode == RUN_SHORT;
+	if (won && run.mode == RUN_SHORT) {
+		++profile.short_wins;
+		achievement_win(run.folder);
+	}
 	/* the next threat rung, once the Nest falls on this one */
 	/* (the best rung won with the run's form, the setup's FORM row's record) */
 	if (won && run.form < sizeof profile.form_best && run.threat + 1 > profile.form_best[run.form]) profile.form_best[run.form] = (uint8_t)(run.threat + 1);

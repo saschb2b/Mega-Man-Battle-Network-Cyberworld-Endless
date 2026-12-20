@@ -114,6 +114,14 @@ void director_draw_pick(void);
 void director_pick_shut(void);
 /* ... in the state's words: which pick, its rows' offers, the cursor's row and what it is, whether A would take it */
 void director_pick_describe(FILE *f);
+/* The courier's board holds the field until the player accepts or leaves. */
+bool director_requests_shown(void);
+void director_requests_keys(uint32_t keys);
+void director_requests_shut(void);
+uint32_t director_requests_after(uint32_t keys);
+void director_draw_requests(void);
+void director_draw_request_clear(void);
+void director_requests_describe(FILE *f);
 /* The ROUTE panel (fork_panel.h; docs/game/ways-on.md): up while the run's
  * ways on are chosen at a pink pad, the game held under it; a frame of its
  * keys, its picture over the darkened field, put away as the scene is

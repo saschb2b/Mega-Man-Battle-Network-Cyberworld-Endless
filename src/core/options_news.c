@@ -20,6 +20,7 @@
 
 #include "audio.h"
 #include "controls.h"
+#include "controls_prompt.h"
 #include "gfx.h"
 #include "options.h"
 #include "pet_panel.h"
@@ -495,7 +496,11 @@ void news_box_tap(int x, int y) {
 		K.zoom = K.coding = false;
 		return;
 	}
-	if (browser() && y < LOOK_BAND_H && x >= CORE_W / 2) { copy_link(); return; }
+	if (y >= LOOK_BAND_H && y < WIN_Y && x >= CORE_W / 2) {
+		if (browser()) copy_link();
+		else if (K.view == N_NEWS && K.full && page_picture()) { K.zoom = true; audio_sfx(SFX_SELECT); }
+		return;
+	}
 	for (int b = 0; b < buttons(); ++b) {
 		SDL_Rect r = button_rect(b);
 		if (x < r.x || x >= r.x + r.w || y < r.y - 2 || y >= r.y + r.h + 2) continue;
@@ -573,13 +578,26 @@ static void head_draw(int x0, int y0) {
 	if (pg->section >= 0) snprintf(s, sizeof s, "%s", par_text(&K.par[pg->section]));
 	else snprintf(s, sizeof s, "%s v%s", update_word(UW_BOX_NEWS), update_version());
 	for (char *c = s; *c; ++c) *c = (char)(*c >= 'a' && *c <= 'z' ? *c - 32 : *c);
-	look_caps(x0 + WIN_X + 2, y0 + HEAD_Y + 1, s, PET_GOLD, LOOK_SHADE);
-	if (K.pages < 2) return;
-	snprintf(s, sizeof s, "%d/%d", K.page + 1, K.pages);
-	int w = look_caps_width(s), r = x0 + CORE_W - WIN_X - 8;
-	look_caps(r - w, y0 + HEAD_Y + 1, s, LOOK_TEXT, LOOK_SHADE);
-	if (K.page > 0) look_pointer(r - w - 8, y0 + HEAD_Y, 4, true, PET_ORANGE);
-	if (K.page + 1 < K.pages) look_pointer(r + 3, y0 + HEAD_Y, 4, false, PET_ORANGE);
+	int start = x0 + WIN_X + 2, end = x0 + WIN_X + WIN_W - 2;
+	if (K.pages > 1) {
+		char count[24];
+		snprintf(count, sizeof count, "%d/%d", K.page + 1, K.pages);
+		int w = look_caps_width(count), r = end - 6;
+		look_caps(r - w, y0 + HEAD_Y + 1, count, LOOK_TEXT, LOOK_SHADE);
+		if (K.page > 0) look_pointer(r - w - 8, y0 + HEAD_Y, 4, true, PET_ORANGE);
+		if (K.page + 1 < K.pages) look_pointer(r + 3, y0 + HEAD_Y, 4, false, PET_ORANGE);
+		end = r - w - 12;
+	}
+	if (K.full && page_picture()) {
+		const char *label = update_word(UW_BOX_PICTURE);
+		control_tag(end, y0 + HEAD_Y, BTN_SELECT, label);
+		end -= control_tag_width(BTN_SELECT, label) + 3;
+	}
+	if (start + look_caps_width(s) <= end) look_caps(start, y0 + HEAD_Y + 1, s, PET_GOLD, LOOK_SHADE);
+	else {
+		s[(end - start) / 4] = 0;
+		minifont_draw(start, y0 + HEAD_Y + 1, s, PET_GOLD, 1);
+	}
 }
 
 static void buttons_draw(int x0, int y0) {
@@ -629,7 +647,7 @@ static void status_draw(int x0, int y0) {
 		[N_PROGRESS] = UW_DOWNLOADING, [N_FAILED] = UW_STOPPED, [N_READY] = UW_INSTALLING,
 		[N_SAVED] = UW_DEB_SAVED, [N_NO_INSTALLER] = UW_DEB_SAVED
 	};
-	if (browser()) look_band_hint(x0, y0, CORE_W, controls_word(BTN_SELECT), update_word(UW_COPY_LINK));
+	if (browser()) control_tag(x0 + WIN_X + WIN_W - 2, y0 + HEAD_Y, BTN_SELECT, update_word(UW_COPY_LINK));
 	char s[64];
 	snprintf(s, sizeof s, "%s v%s", update_word(UW_GET), update_version());
 	look_caps(x0 + WIN_X + 2, y0 + HEAD_Y + 1, s, PET_GOLD, LOOK_SHADE);
@@ -677,9 +695,6 @@ void news_box_draw(void) {
 		return;
 	}
 	bool long_page = scroll_most() > 0;
-	/* (the band's hint: SELECT's picture where the page has one, else Up and Down's scroll) */
-	if (K.full && page_picture()) look_band_hint(x0, y0, CORE_W, controls_word(BTN_SELECT), update_word(UW_BOX_PICTURE));
-	else if (long_page) look_band_hint(x0, y0, CORE_W, "UP/DOWN", update_word(UW_BOX_SCROLL));
 	head_draw(x0, y0);
 	SDL_Rect f = look_window(x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H, 0, long_page);
 	page_draw(f);

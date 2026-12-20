@@ -138,12 +138,12 @@ Mr.Prog's capitals, the most valuable first, a box each (`home_words.c`):
 the held request, once it is up for settling, he settles himself in its
 asker's name (issue #841, [Jobs](jobs.md), Settled in Lan's HP: the pay
 handed over, "DELIVERY,DELIVERY!", a Bring request's chip taken to
-AsterLand, or the asker's word where it was not done), else the new requests posted while none is held, by
-place ("NEW REQUESTS POSTED! ASTERLAND,THE ACADEMY AND TOWN!"; at the
-run's first visit, before its first layer, when nothing is new yet,
-"REQUESTS ARE UP AT ASTERLAND,THE ACADEMY AND TOWN!", session 74), then the
-keys AsterLand's SubChip seller stocked ("ASTERLAND HAS UNLOCKERS!"). He
-relays the town's posts and the shop's stock, never the Net ahead. What
+AsterLand, or the asker's word where it was not done). With no job
+held he gives any shop news first, then opens the Request BBS
+(`request_panel.c`). Its three rows compare clients and payouts. His
+portrait and the highlighted job's terms share the lower panel. The
+question starts on No. Choosing Yes sets the same flags as accepting in
+town. After collecting pay, talk again to see the new board. What
 the visit holds is fixed as it begins, from the run's state, so a
 CONTINUE finds him as he was; what still waits follows the askers' flags
 every frame at home (a reward taken, a request taken), which keeps flag
@@ -152,9 +152,7 @@ words are written again as what waits changes. Nothing waiting, no
 courier. He speaks only when spoken to. Heard once, his burst goes, as a
 BN6 person's does once heard: his words end by setting flag `0x1472`,
 which sends the burst off and which the director clears as his words
-change. And the requests are left out of them once L has named them in
-the town this visit (a playtester heard the same news from both,
-session 73).
+change. Hearing town directions on L leaves the offer menu available.
 
 ### Earlier layouts
 

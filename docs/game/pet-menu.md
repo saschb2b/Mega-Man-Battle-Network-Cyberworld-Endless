@@ -46,7 +46,7 @@ changed is in issue #793.
   the band's right stripe in the band's navy, its letters BN6's.
 - **One grid of two columns**, BN6's 72 x 16 buttons with their labels at
   BN6's 16-pixel pitch, each with its BN6 row icon 3 pixels before it. A
-  column holds as many rows as the entries and EXIT fill (six for ten
+  column holds as many rows as the entries and EXIT fill (six for eleven
   entries), so no row stands half empty; the grid stands in the middle,
   19 pixels from each side. The cursor's row is lit as BN6 lights it: its
   label white and its icon stepped 8 pixels out. Forms' button is Save's
@@ -59,7 +59,7 @@ changed is in issue #793.
   epic #854) is made the same way, its word set from the same letters (C
   and r ChipFolder's, l ChipFolder's, o Comm's, u and s Status's), its
   icon MegaMan's own, his colours being what it opens.
-- **EXIT** in the grid's last place, under Save and beside Forms: BN6's
+- **EXIT** in the grid's last place, under Save and beside Colours: BN6's
   capsule, its plain body repeated so it spans the cell from the icons'
   column to the buttons' right edge, its letters in the labels' column. It
   pulses white while the cursor is on it, as BN6's does.
@@ -77,45 +77,48 @@ BN6's own list folded down the left column, then the right:
 
 | Left | Right |
 | --- | --- |
-| ChipFolder | E-Mail |
-| SubChip | KeyItem |
-| Library | Options (Comm's place) |
-| MegaMan | Save |
-| Forms | EXIT |
-| Colours | |
+| ChipFolder | [Navi Log](meta/achievements.md) |
+| SubChip | E-Mail |
+| Library | KeyItem |
+| MegaMan | Options (Comm's place) |
+| Forms | Save |
+| Colours | EXIT |
 
 So BN6's counts from ChipFolder hold at both ends: Down 1-3 SubChip,
 Library, MegaMan; Up 1-4 Save, Options, KeyItem, E-Mail. New entries go
 only in the middle, after Forms and before E-Mail, and none is ever shown or
 hidden during a run (Forms with no Cross yet opens to an empty screen).
 Colours, the tenth, added the sixth row, room for eleven and EXIT, and the
-gaps closed to 9, 8 and 8 pixels; Down 5 is Colours and Up 5 from
-ChipFolder too, across the fold.
+gaps closed to 9, 8 and 8 pixels. Down 5 is Colours. Up 5 or Right
+from ChipFolder is Navi Log, the eleventh entry. On the PET the label
+fits as NaviLog, like ChipFolder. Its N is drawn to match the row and
+the other letters come from the row labels. A 16 by 16 gold circuit
+steps out and lifts with the lit row. The same mark lights up on a
+completed Emblem. KeyItem alone keeps the key. B returns to Navi Log.
 
 ## The keys
 
-- Up and Down walk the folded list and wrap (Colours to E-Mail, Save to
+- Up and Down walk the folded list and wrap (Colours to Navi Log to E-Mail, Save to
   ChipFolder, Up from ChipFolder to Save). EXIT stays out of it, as out of
   BN6's column, so BN6's counts hold.
-- Left and Right hop to the same row in the other column. Right from Forms,
-  beside EXIT, from Colours, under it, and from the right column goes to EXIT, as BN6's Right
-  reaches EXIT from any row. Left from the left column does nothing.
-- On EXIT, Up goes to Save, over it, and Left to Forms, beside it.
+- Left and Right hop to the same row in the other column. Right from Colours
+  or from the right column goes to EXIT. Left from the left column does nothing.
+- On EXIT, Up goes to Save, over it, and Left to Colours, beside it.
 - A opens the entry; on EXIT it closes. B and START close, as BN6's do.
 - START opens on ChipFolder every time, as BN6's menu does (measured); a
   screen left gives the menu back on its entry.
 
 ## Under it, BN6
 
-BN6's menu runs underneath and draws everything the picture shows
+BN6's menu runs underneath and supplies the button and cursor states
 (`src/director/pet_menu.c`, `pet_menu_frame.c`). Each frame the menu takes
-input, BN6's cursor is set to the entry's own BN6 row (Forms and
-Colours hold MegaMan's, EXIT BN6's 8), so BN6 lights that row and pulses EXIT itself;
+input, BN6's cursor is set to the entry's own BN6 row (Forms, Colours and
+Navi Log hold MegaMan's, EXIT BN6's 8), so BN6 lights that row and pulses EXIT itself;
 the d-pad is ours and never reaches BN6. A on an entry is passed to BN6 on
 its own row, so ChipFolder, SubChip, MegaMan, E-Mail and KeyItem open as BN6
 opens them, with its sound and its transition, and Library, Options and Save
 through `pet.c`'s hook as before; A on Forms opens the forms screen, on Colours the colours
-screen (`src/looks/`). Where
+screen (`src/looks/`), on Navi Log the Emblems (`src/core/navi_log.c`). Where
 BN6 moves its cursor itself (the menu opened, a screen given back) ours
 follows it.
 

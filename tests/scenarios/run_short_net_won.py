@@ -21,6 +21,9 @@ STEPS = [
     ('repeat', 'press A; wait 40', 'page=records'),
     ('expect', 'opened~the endless net'),
     ('expect', 'opened~threat 1'),
+    ('expect', 'emblemnotice=Home in time'),
+    ('do', 'press SELECT; wait 20'), ('expect', 'screen=navi-log'), ('expect', 'award=Home in time'),
+    ('do', 'press B; wait 12'), ('expect', 'page=records'), ('expect', 'emblemnotice=off'),
     ('repeat', 'press A; wait 40', 'title=start'),
     ('repeat', 'press START; wait 40', 'title=menu'),
     ('expect', 'cursor=new'),                 # won: nothing to continue
