@@ -228,7 +228,7 @@ MANY = {
             ('do', 'press L; wait 20'),
             ('expect', 'waypage=back'),
         ] + TAKE + ON_LAYER + [
-            ('expect', 'back=from layer 7'),
+            ('expect', 'back=from layer 7'), ('expect', 'exitlink=home'),
             ('expect', 'clock=1'),
             ('expect', 'layer<7'),
         ]),

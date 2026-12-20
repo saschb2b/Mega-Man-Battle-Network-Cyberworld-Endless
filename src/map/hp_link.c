@@ -15,7 +15,7 @@
 
 /* The garden packs its static colours from bank 1 upward. The two
  * original colour cycles still own 11 and 12. */
-enum { LINK_BANK = 10, DEEP = 8, EDGE = 9, WAVE = 10, STEPS = 6 };
+enum { LINK_BANK = 10, DEEP = 8, EDGE = 9, WAVE = 10, STEPS = HP_LINK_STEPS };
 #define INK(r, g, b) ((r) | ((g) << 5) | ((b) << 10))
 #define NIGHT INK(1, 1, 6)
 
@@ -40,14 +40,14 @@ void lanhp_link_frame(void) {
 /* In the plane of the opening two arms of light wind into a dark well.
  * The turns get tighter toward the centre. The colours advance along
  * the arms toward the centre once every 48 game frames. */
-static int portal(int x, int y) {
-	double dx = x + 0.5, dy = (y + 2.5) * 1.8;
+int hp_link_ink(double dx, double dy, bool compact) {
+	dy *= 1.8;
 	double r = sqrt(dx * dx + dy * dy);
 	if (r > 20.0) return 7;
 	if (r > 18.2) return EDGE;
 	if (r < 3.6) return DEEP;
 	double turn = 1.0 + atan2(dy, dx) / 3.14159265;
-	double depth = sqrt(r) * 1.52 + turn;
+	double depth = sqrt(r) * (compact ? 1.06 : 1.52) + turn;
 	if (depth - floor(depth) > 0.54) return DEEP;
 	return WAVE + (int)(r * 0.44 + turn * 3) % STEPS;
 }
@@ -66,7 +66,7 @@ static bool link_tile(HpTiles *art, uint16_t *entry, int x, int y) {
 		if (ink < BN6_HP_EXIT_FIRST || ink >= BN6_HP_EXIT_FIRST + 4) continue;
 		int u = (i % 8) ^ ((e & 0x400) ? 7 : 0);
 		int v = (i / 8) ^ ((e & 0x800) ? 7 : 0);
-		int colour = portal(x + u, y + v);
+		int colour = hp_link_ink(x + u + 0.5, y + v + 2.5, false);
 		copy[i / 2] = (uint8_t)((copy[i / 2] & ~(15 << shift)) | colour << shift);
 		changed = true;
 	}
@@ -77,13 +77,17 @@ static bool link_tile(HpTiles *art, uint16_t *entry, int x, int y) {
 	return true;
 }
 
+void hp_link_colours(uint8_t *pal, unsigned phase) {
+	put16(pal + DEEP * 2, NIGHT);
+	put16(pal + EDGE * 2, INK(6, 30, 31));
+	lights(pal + WAVE * 2, phase);
+}
+
 bool hp_link_build(HpTiles *art, int u, int v) {
 	if (art->banks > LINK_BANK) return false;
 	uint8_t *pal = art->pal[LINK_BANK];
 	memcpy(pal, art->pal[BN6_HP_EXIT_BANK], 32);
-	put16(pal + DEEP * 2, NIGHT);
-	put16(pal + EDGE * 2, INK(6, 30, 31));
-	lights(pal + WAVE * 2, 0);
+	hp_link_colours(pal, 0);
 	for (int y = -24; y < 24; y += 8)
 		for (int x = -40; x < 40; x += 8) {
 			int k = (HP_TH / 2 + (v + y) / 8) * HP_TW + HP_TW / 2 + (u + x) / 8;

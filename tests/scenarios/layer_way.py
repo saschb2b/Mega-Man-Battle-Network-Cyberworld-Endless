@@ -41,13 +41,13 @@ MANY = {
     ]),
     # the exit pad, stepped on: the next layer, its own arrival's words, and on a guardian's layer the pad shut
     'exit-pad-leads-down': dict(START=MIDDLE, STEPS=ARRIVE + [
-        ('keep', 'area'),
+        ('keep', 'area'), ('expect', 'exitlink=net'),
         ('do', 'by exit; wait 2'),
         ('until', 'layer=3', 600),
         *ARRIVE,
         ('same', 'area'),
         ('expect', 'guardian~waiting'),
-        ('expect', 'exitpad=shut'),
+        ('expect', 'exitlink=home'), ('expect', 'exitpad=shut'),
     ]),
     # ... shut while the guardian stands: stepped on, it leads nowhere
     'exit-pad-shut-before-the-guardian': dict(START=LAST, STEPS=ARRIVE + [
@@ -92,6 +92,7 @@ MANY = {
         *ARRIVE,
         ('expect', 'layer=5'),
         ('expect', 'sidelayer=undernet'),
+        ('expect', 'exitlink=net'),
         ('do', 'by return; wait 2'),                            # a side layer's pad out
         ('until', 'layer=6', 600),
         *ARRIVE,

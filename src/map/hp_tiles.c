@@ -70,7 +70,7 @@ static int bank(Source *s, int from) {
 		s->bad = true;
 		return 0;
 	}
-	if (s->map.group == LANHP_GROUP && (from == 11 || from == 12)) {
+	if (s->map.group == LANHP_GROUP && (from == BN6_HP_BLUE_BANK || from == BN6_HP_EXIT_BANK)) {
 		memcpy(a->pal[from], s->gfx.pal + 32 * from, 32);
 		s->bank[from] = from;
 		return from;
@@ -214,7 +214,21 @@ static void flowers(Source *s, const HpVisit *visit) {
 }
 
 static void blue_pad(Source *s, int u, int v) {
-	stamp(s, u - 40, v - 24, (Cut){ 88, 264, 80, 48, 1, (1 << 11) | (1 << BN6_HP_RIM_BANK) });
+	stamp(s, u - 40, v - 24, (Cut){ 88, 264, 80, 48, 1, (1 << BN6_HP_BLUE_BANK) | (1 << BN6_HP_RIM_BANK) });
+}
+
+/* A layer uses this same rim and the same four core inks. On a
+ * bare sheet they land on plane zero. */
+bool hp_ring_tiles(HpTiles *art) {
+	Source *s = calloc(1, sizeof *s);
+	if (!s) return false;
+	s->art = art;
+	art->count = art->banks = 1;
+	if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false)) blue_pad(s, 0, 0);
+	close_map(s);
+	bool ok = !s->bad;
+	free(s);
+	return ok;
 }
 
 static void home(Source *s, const HpVisit *visit) {

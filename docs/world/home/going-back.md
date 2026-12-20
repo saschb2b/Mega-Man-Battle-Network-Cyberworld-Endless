@@ -8,7 +8,7 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
 
 # 3. Going back, and the Net's clock
 
-Since 29 November 2026 a way back is a row on the pink pad's ROUTE
+Since 29 November 2026 a way back is a row on the Net link's ROUTE
 screen, its second page, GO BACK
 ([A layer's ways on, chosen at the pad](../../game/ways-on.md)): the area
 by name, what the trip holds under it, and its price in gold beside it,
@@ -55,8 +55,8 @@ As built (issue #95):
   run's own layers hold stays there, `run.home_depth` the layer it comes
   home to). Its layout is new each trip (the clock is in its seed), dressed
   as its act was. Its card says "A trip back" and the clock, MegaMan "We're
-  back in Seaside Area,Lan!", L "The exit pad takes us home." Its exit pad
-  leads to Lan's HP: the run's own layer is made again, MegaMan says "Home
+  back in Seaside Area,Lan!", L "The exit pad takes us home." Its blue ring
+  leads to Lan's HP. The run's own layer is made again, MegaMan says "Home
   again,Lan!", and the run is saved there.
 - **What it pays.** What the area's layer holds: its battles' chips and
   zenny (MegaMan is stronger than when he left it, so they go quickly), its

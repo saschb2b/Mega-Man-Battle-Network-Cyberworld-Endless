@@ -30,7 +30,8 @@ int encounter_kind(int index);
 bool new_layer(bool leaving);
 void forget_heard(void);
 /* What stands on the layer, for a state (director_describe; tests/scenarios
- * reads them): `exitpad` shut or open (a guardian's, a dark layer's), `heard`
+ * reads them): `exitpad` shut or open (a guardian's, a dark layer's),
+ * `exitlink` net or home (original on fallback), `heard`
  * yes once a Navi has named the act's guardian, and the Mystery Data
  * taken by colour, `greentaken`, `bluetaken`, `purpletaken`, `locks` the
  * locks still standing (a cube, a door, a Link Navi's obstacle) and

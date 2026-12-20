@@ -14,10 +14,16 @@
 /* Lan's HP (docs/rom/net-maps.md, Lan's HP garden). The native
  * tracks run through the rim tiles of both pads. */
 #define BN6_HP_RIM_BANK       8
+#define BN6_HP_BLUE_BANK     11  /* the arrival ring and its four blues */
 #define BN6_HP_EXIT_BANK     12  /* Lan's HP, exit core and rim, docs/rom/net-maps.md */
 #define BN6_HP_EXIT_FIRST    11  /* the four cycling inks inside that rim */
 #define BN6_HP_TRACK_EDGE     9
 #define BN6_HP_TRACK_CENTRE   10
+
+/* The layer portal takes the unused list-7 entry and the two-object
+ * frame layout of the layer's old exit. See docs/rom/net-maps.md. */
+#define BN6_PAD_SLOT          0x05
+#define BN6_PAD_TEMPLATE      0x22
 
 /* Judge Tree Comp 3, the first band of its second plane (docs/rom/net-maps.md, Judge Tree). */
 #define BN6_JUDGE_TREE_W 27

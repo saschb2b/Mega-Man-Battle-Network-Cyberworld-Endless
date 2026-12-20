@@ -140,7 +140,7 @@ static void measure(void) {
 	if (s > G.stage) G.stage = s;
 }
 
-/* The warp's next look: a pad of another kind the map loaded, under BN6's
+/* The warp's next look: another current in the ring, under BN6's
  * mosaic (its talker's look snippet, npc_talker_looks); on a Glitch layer
  * its copy's, another of its forms' bodies (Its copy), at a block slipped
  * or a flip, and never while a box is open */

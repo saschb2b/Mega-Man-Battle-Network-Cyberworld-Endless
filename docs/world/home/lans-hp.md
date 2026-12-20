@@ -72,6 +72,9 @@ the services takes its cue from [Iceborne's Gathering Hub](https://news.capcomus
 
 ### What the pads do
 
+The spiral in the Net link also marks the [way deeper](../../game/ways-on.md#reading-the-portal)
+on a layer. A blue ring like the landing here marks the way home.
+
 Since issue #922 every choice is at the Net link. A single way forward
 takes the link warp directly. With more ways, [ROUTE](../../game/ways-on.md)
 opens on the ways on. The second page holds the [ways back](going-back.md).

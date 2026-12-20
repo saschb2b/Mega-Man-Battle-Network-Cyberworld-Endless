@@ -962,8 +962,10 @@ from the client or the courier. Then you can take the next job.
 </p>
 
 Each layer is a new layout of platforms and walkways in the style of one of
-the game's areas. Find the exit pad to go one layer deeper. On the way, the
-game's own random battles come up, with the viruses of that area. How hard
+the game's areas. Look for the swirling portal to go deeper. A blue ring
+like the one you landed on in Lan's HP takes you home.
+
+On the way, the game's own random battles come up, with the viruses of that area. How hard
 a battle is depends on how deep you are, not on the area: the viruses grow
 stronger (V2, V3, SP) act by act, and a battle never holds more than MegaMan
 can be expected to handle at that point. The first battles of a run, and
@@ -991,7 +993,7 @@ the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
 battles went. You can see the exit pad down a narrow path past the
 guardian. Take the Guardian Data left behind after the battle and the
-purple cyberbarrier lifts. At the end of an act, the pad takes MegaMan
+purple cyberbarrier lifts. At the end of an act, the blue ring takes MegaMan
 home to Lan's HP. As he and Lan finish talking, watch his HP climb in green. If your partner needed rest too,
 you'll hear one recovery chime for both of them.
 

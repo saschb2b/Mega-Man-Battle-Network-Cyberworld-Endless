@@ -133,7 +133,7 @@ MANY['first-return'] = dict(
     GUARDS="Filing leaves the field free. Mr.Prog keeps his count at the desk until it is read. "
            "He opens on Missing so the player can track a chip.",
     START=GUARDIAN,
-    STEPS=[('until', 'exitpad=open', 9000)] + HOME_AGAIN + [
+    STEPS=[('until', 'exitpad=open', 9000), ('expect', 'exitlink=home')] + HOME_AGAIN + [
         ('expect', 'desktag=FILED +1'), ('expect', 'chat=closed'),
     ] + CONTINUE + [('expect', 'desktag=FILED +1')] + OPEN + [
         ('expect', 'terminal~need'), ('expect', 'desktag=off'),
