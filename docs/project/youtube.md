@@ -165,7 +165,7 @@ video_only=true`; [Discord](discord.md), Releases there).
 | 0.24.0 | <https://youtu.be/dzqTUNPFKKU> | 2026-11-25 |
 | 0.25.0 | <https://youtu.be/tl8kvmpyqT0> | 2026-11-30 |
 | 0.27.0 | <https://youtu.be/5EWpWHgw_Qo> | 2026-12-11 |
-| 0.29.0 | <https://youtu.be/DQAx9Gz4MXg> (private until its release) | 2026-12-20 |
+| 0.29.0 | <https://youtu.be/DQAx9Gz4MXg> (unlisted until its release) | 2026-12-20 |
 
 0.22.0's master, thumbnails and words were made on 15 November 2026,
 ahead of its release (the owner: the video and the release need not go
@@ -196,10 +196,12 @@ cut's extra sentence on the dive went once the notes said it themselves.
 0.21.0's still, which Studio had picked when the day's custom thumbnails
 ran out, went with that.
 
-0.29.0's went up on 20 December 2026, before its tag, and stays
-**Privat** until the release (the owner: the trailer up ahead, not
-public yet). Its master is the cut committed that morning, from git, in
-19 pieces joined and hash-checked in the page; the details reused from
+0.29.0's went up on 20 December 2026, before its tag, as
+**Privat**, and the same evening became **Nicht gelistet** so its link
+can be shared ahead of the release (the owner: the trailer up ahead, not
+public yet; anyone with the link can watch it, it shows on no channel
+page, search or feed, and it keeps its link when it goes public).
+Its master is the cut committed that morning, from git, in 19 pieces joined and hash-checked in the page; the details reused from
 0.27.0's, thumbnail A, and Studio's copyright check with no issue. Its
 description was written from the draft notes (`docs/releases/unreleased.md`),
 so it names no release date and no release page yet, and its recording
