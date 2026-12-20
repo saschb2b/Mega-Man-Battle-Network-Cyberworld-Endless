@@ -37,6 +37,7 @@ ranges with the GBA reference. Nothing from either game is written out.
 | Identity | 32 MiB, `A5TE` at file offset `0x0C`. The 8 MiB Team Colonel image has no contiguous match. | Search all 32 MiB for the verified GBA file. The four letters `BRKE` elsewhere in the image are insufficient evidence of an embedded cartridge. |
 | DS files | 4,053 named files and 4,478 allocation entries. | Read the little-endian header fields in `src/emu/bn5_ds.h`. The filename table pointer at `0x40` gives `0x2C1E00`. Walk the eight-byte directory records from id `0xF000`. The allocation table's offset and size at `0x48` and `0x4C` give `0x2D0200` and `0x8BF0`. Each file id selects an eight-byte start and exclusive end pair. |
 | Net maps | All 60 component reads match across 15 maps, counting shared resources once per use. | Follow group `0x90` of [Team Colonel's map and coordinate tables](bn5-world.md). Compare each complete DS file under `data/rom/a/st` with the GBA bytes at the corresponding pointer. DS stage numbers 90 through 94 have 2, 2, 3, 3 and 5 maps respectively. The tool pairs their tile sets, palettes, tile maps and coordinates with GBA slots 0 through 14. |
+| Liberation boards | All nine maps, origins and 1,862 panel records match, including the end markers. | Start at ARM9 file offset `0xF179C`. The first mission has one record, each later one has two. Step by `0x5C`. Compare bytes 0–1 and 6–7 with the corresponding GBA mission. Follow the pointer at +16 relative to the ARM9 load address, adding the ARM9 file offset. Compare four bytes per panel up to the first `0xFF` kind. Repeat through the prepared view's GBA pointers. |
 | Chip art | 244 of 244 icon ranges match in ARM9. 154 of 155 picture ranges and 293 of 294 palette ranges match in the DS card banks. The remaining palette occurs elsewhere. No exact match anywhere for the picture shared by GBA ids 315–317. | Follow all 424 GBA chip records, once per distinct source pointer per field. Compare icons against ARM9 (offset `0x4000`, size `0x160D78`, header fields `0x20` and `0x2C`), pictures and palettes against `data/rom/c/card_pix.bin` and `card_clt.bin`, then search the full image for misses. These matches say nothing about the DS ids or chip effects. |
 | Battle routines | Only 5 of 460 distinct Team Colonel ranges match raw bytes anywhere in the DS image. The matches are 18, 30, 484, 22 and 4 bytes long. | Check the GBA CRCs from `xvirus_bn5.c`, `xnavi_bn5.c`, `xchips_bn5.c` and `soulcode_bn5.c`, excluding the BN6 HeatMan control. Search once per distinct range. Overlapping ranges count separately. A short match can be incidental. |
 | Music | The file `data/rom/ds/sound_data.sdat` has the SDAT signature and is 4,725,728 bytes long. | Read its allocation entry and signature. The [music installer](../multirom/music.md) reads MP2K tracks, voices and samples. The conversion and playback checks are below. |
@@ -51,7 +52,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`2464ef424518de134bdde5fc45c8fbdc9474ed06` before exposing it. The
+`12d1be517061d7ac1ea0c3fbca089bdce927ce21` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 **Both teams' cards.** A match somewhere in the file does not establish
@@ -67,6 +68,12 @@ these spans with the other DS data. This gap is too small for a 32 KiB
 gpSP page. A host test compiled with `__PSP__` wrote to every returned
 page and counted 75 pages both before and after the change, with no
 overlap. No extra ROM buffer is needed.
+
+**Liberation floors.** The first three boards previously had partial
+panel lists. The six remaining boards had no list in the prepared view.
+Without the list the floor learner inferred a different outline from the
+map walls. The complete lists use one more 32 KiB page of the view.
+The same host check now finds [74 spare pages](../engine/emulation/psp-and-ds.md).
 
 The addresses below are file offsets unless marked as positions in the
 view. `src/emu/bn5_ds.h` names the boundaries. The three numerical tables
