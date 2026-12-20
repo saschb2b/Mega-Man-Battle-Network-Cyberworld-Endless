@@ -341,12 +341,16 @@ SDL_Rect look_navigator(int x, int y, int w, const char *label, int face) {
 	 * 40 x 48 from 3 in and 8 down, the page from the face to 2 short of
 	 * the box's right, as tall as the face) */
 	look_info(x, y, w, LOOK_NAV_H, label);
-	SDL_Rect page = { x + 43, y + 8, w - 45, 48 };
+	return look_navigator_page(x, y + 8, w, face);
+}
+
+SDL_Rect look_navigator_page(int x, int y, int w, int face) {
+	SDL_Rect page = { x + 43, y, w - 45, 48 };
 	fill_rect(page.x, page.y, page.w, page.h, LOOK_PAGE);
-	fill_rect(x + 3, y + 8, 40, 48, LOOK_SLOT);
+	fill_rect(x + 3, y, 40, 48, LOOK_SLOT);
 	Sprite *mug = sprite_get(SPR_MUGSHOT, face);
 	/* (a mugshot's origin is its middle) */
-	if (mug) sprite_draw_frame(mug, 0, 0, x + 3 + 20, y + 8 + 24, false, 0, 0);
+	if (mug) sprite_draw_frame(mug, 0, 0, x + 3 + 20, y + 24, false, 0, 0);
 	return page;
 }
 

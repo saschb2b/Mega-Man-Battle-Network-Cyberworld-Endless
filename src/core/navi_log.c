@@ -5,6 +5,7 @@
 #include "achievement_view.h"
 #include "audio.h"
 #include "pet_panel.h"
+#include "pixfont.h"
 #include "emblem_art.h"
 #include "emblem_text.h"
 
@@ -122,47 +123,61 @@ void navi_log_describe(FILE *f) {
 		achievement_total(), achievement_count(true), achievement_page(A.page), r.name, r.value, r.target, r.pinned ? "yes" : "no");
 }
 
-static void counter(int right, int y, int have, int total) {
+/* Centre the fraction on the same seven rows as the heading. Keep the
+ * frame stationary as the earned count goes from one digit to two. */
+static void counter(int x, int y, int w, int have, int total) {
 	char count[24];
-	snprintf(count, sizeof count, "%d/%d", have, total);
-	int w = look_title_width(count) + 10;
-	look_slot(right - w, y, w, 12);
-	look_title(right - w + 5, y + 2, count, have == total ? PET_GOLD : LOOK_TEXT);
+	snprintf(count, sizeof count, "%d / %d", have, total);
+	look_box(x, y - 3, w, PIXFONT_CAP + 6, LOOK_NAVY_LO);
+	pixfont_draw(x + w / 2, y, count, have == total ? PET_GOLD : LOOK_TEXT, (SDL_Color){ 0 }, PIXFONT_CENTER, 1);
 }
 
 static void sheet(int x, int y) {
 	int n = columns(), have = 0;
-	look_window(x + 75, y + 16, 158, 78, 13, false);
-	look_arrow(x + 80, y + 20, false);
-	look_arrow(x + 220, y + 20, true);
-	look_title(x + 94, y + 21, achievement_page(A.page), LOOK_PAGE);
+	look_window(x + 75, y + 15, 158, 78, 13, false);
+	look_arrow(x + 80, y + 19, false);
+	look_arrow(x + 220, y + 19, true);
+	look_title(x + 94, y + 20, achievement_page(A.page), LOOK_PAGE);
 	for (int i = 0; i < achievement_rows(A.page); ++i) {
 		AchievementRow r = achievement_row(A.page, i);
 		int cx = GRID_X + (2 * (i % n) + 1) * GRID_W / (2 * row_size(i / n));
-		emblem_slot(x + cx - 10, y + GRID_Y + 2 + STEP * (i / n), r, i == A.at, A.tick);
+		emblem_slot(x + cx - 10, y + GRID_Y + 1 + STEP * (i / n), r, i == A.at, A.tick);
 		have += r.earned;
 	}
-	counter(x + 215, y + 19, have, achievement_rows(A.page));
+	counter(x + 174, y + 20, 39, have, achievement_rows(A.page));
+}
+
+/* Keep the grade and action at fixed edges. Centre the status in the
+ * gap they leave, including the widest combination, STANDARD and UNPIN. */
+static void navigator_strip(int x, int y, AchievementRow r) {
+	const char *action = r.pinned ? "UNPIN" : "PIN";
+	if (r.earned) action = !A.memory ? "CHAT" : achievement_count(true) ? "NEXT" : "GOAL";
+	const char *grade = achievement_grade(r.grade);
+	const char *status = r.fresh ? "NEW" : r.pinned ? "PINNED" : NULL;
+	look_caps(x + 11, y + 2, "NAVIGATOR", LOOK_PAGE, (SDL_Color){ 0 });
+	int grade_w = look_caps_width(grade) + 12, action_w = look_caps_width(action) + 12;
+	int left = x + 74, right = x + 228 - action_w;
+	look_tag(left, y, grade_w, 9, grade, LOOK_NAVY_LO);
+	look_tag(right, y, action_w, 9, action, LOOK_BAND);
+	if (status) {
+		int sx = (left + grade_w + right - look_caps_width(status)) / 2;
+		look_caps(sx, y + 2, status, LOOK_NAVY_LO, (SDL_Color){ 0 });
+	}
 }
 
 static void navigator(int x, int y, AchievementRow r) {
-	SDL_Rect box = look_navigator(x + 6, y + 96, 228, "NAVIGATOR", A.navigator);
-	const char *action = r.pinned ? "UNPIN" : "PIN";
-	if (r.earned) action = !A.memory ? "CHAT" : achievement_count(true) ? "NEXT" : "GOAL";
+	look_info(x + 6, y + 94, 228, 61, NULL);
+	navigator_strip(x, y + 96, r);
+	SDL_Rect box = look_navigator_page(x + 6, y + 106, 228, A.navigator);
 	const char *words = A.memory ? emblem_memory(r.id) : r.goal;
 	look_title(box.x + 4, box.y + 5, r.name, LOOK_NAVY);
 	look_rule(box.x + 3, box.y + 15, box.w - 6, LOOK_INK_SHADE);
 	if (P.density && r.target > 1 && r.value > 0)
 		look_rule(box.x + 3, box.y + 15, (box.w - 6) * r.value / r.target, LOOK_GREEN_LO);
-	look_tag(x + 229 - look_caps_width(action) - 8, y + 97, look_caps_width(action) + 8, 7, action, LOOK_BAND);
-	const char *grade = achievement_grade(r.grade);
-	look_tag(x + 80, y + 97, look_caps_width(grade) + 8, 7, grade, LOOK_NAVY_LO);
-	if (r.fresh) look_new(x + 140, y + 98, "NEW");
-	else if (r.pinned) look_new(x + 140, y + 98, "PINNED");
 	if (r.target > 1) {
 		char progress[24];
-		snprintf(progress, sizeof progress, "%d/%d", r.value, r.target);
-		look_caps(box.x + box.w - look_caps_width(progress) - 5, box.y + 5, progress, LOOK_NAVY, LOOK_INK_SHADE);
+		snprintf(progress, sizeof progress, "%d / %d", r.value, r.target);
+		look_caps(box.x + box.w - look_caps_width(progress) - 5, box.y + 6, progress, LOOK_NAVY, LOOK_INK_SHADE);
 	}
 	look_wrapped(words, box.x + 3, box.y + 18, WORD_W, 2, LOOK_INK, LOOK_INK_SHADE);
 }
@@ -174,8 +189,8 @@ void navi_log_draw(void) {
 		look_text(x + 16, y + 64, "Emblems stay with personal runs.", LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 		return;
 	}
-	counter(x + 108, y + 1, achievement_count(false), achievement_total());
-	emblem_card(x + 7, y + 16, selected(), A.tick);
+	counter(x + 78, y + 4, 51, achievement_count(false), achievement_total());
+	emblem_card(x + 7, y + 15, selected(), A.tick);
 	sheet(x, y);
 	navigator(x, y, selected());
 }

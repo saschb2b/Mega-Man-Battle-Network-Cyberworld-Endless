@@ -107,6 +107,9 @@ SDL_Rect look_info(int x, int y, int w, int h, const char *label);
 #define LOOK_NAV_H 59
 #define LOOK_NAV_LINE 14
 SDL_Rect look_navigator(int x, int y, int w, const char *label, int face);
+/* Just the portrait and page, starting at the portrait's top, for an
+ * information box with its own heading. x and w belong to the box. */
+SDL_Rect look_navigator_page(int x, int y, int w, int face);
 /* A tag on the information box (its KEYITEM): a green pill, `s` in small
  * capitals, white, in its middle */
 void look_tag(int x, int y, int w, int h, const char *s, SDL_Color fill);
