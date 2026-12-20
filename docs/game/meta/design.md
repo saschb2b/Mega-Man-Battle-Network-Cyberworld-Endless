@@ -179,9 +179,8 @@ false beside the RECORDS screen). The Library feeds:
   budget (the skill's loadout-as-budget);
 - the programs pool of [The NaviCust](../navicust.md), 7, on the same rule;
 - beside it [the chip archive](archive.md) (issue #918): a spare sent to
-  Dad's lab in each of a chip's codes archives its kind, and archived
-  kinds make the first gift of a dive, one of its three choices, never a
-  head start beside them.
+  Dad's lab in each of a chip's codes archives its kind, and the lab
+  can send a fitting attack and extras as one of the three opening gifts.
 
 Beside it the BtlrCard, BN6's own card of virus data (the owner's
 decision of 25 October 2026; [The Virus Battler](../../world/level-design/virus-battler.md)):

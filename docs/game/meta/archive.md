@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "The chip archive"
-description: "The chip archive (issue #918): a run's spare chips sent to Dad's lab from Lan's HP, one in each of a chip's codes to archive its kind for good, and the first gift of a dive drawn from the archived kinds once there are ten, a pack of two at twenty-five and three at fifty; the design, the player's proposal and what changed from it."
+description: "Filing every code of a spare chip completes its kind for good, lets the Archiver match dive gifts to the starting folder and opens copies for Archive Battles."
 tags: [game, meta, home, chips]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 sources:
@@ -71,15 +71,31 @@ is the idea refined through the game-design skill and built.
   been sent (Cannon: four, A, B, C and \*; a chip of one code, one). It
   stays archived in every run after. Every chip a run can hold counts:
   standard, Mega and Giga, BN6's and the older games' alike.
-- **The gift.** The dive support Mr.Prog on a run's first layer offers
-  one of three: two HPMemory, a chip, a NaviCust program. From ten
-  archived kinds the chip is one of the archived standard kinds instead of
-  his own roll; from twenty-five it is a pack of two, from fifty a pack of
-  three, each a different kind, each in the folder's code where it comes
-  in one. He says so before the pick ("ONE CHOICE IS A PACK OF CHIPS FROM
-  THE LAB'S ARCHIVE!"); the pick's row shows the first chip and "+1" or
-  "+2", its information box names them all. The pack goes to the Pack, as
-  every gift does.
+- **The gift.** On the first layer, dive support offers two HPMemory,
+  a chip or a NaviCust program. The [gift screen](../reward-pick.md)
+  shows the whole pack and offers a single reroll on personal dives.
+
+## What the Archiver sends
+
+The owner wanted a full archive to stay useful after a player reported
+getting worse gifts for filing more kinds. Every permanent entry stays.
+The first chip in either offer has the same job from the first dive on.
+
+- Look for a standard direct attack with at least 60 displayed power,
+  room under its copy limit and one of the starting folder's three most
+  common letters or `*`. Use the folder snapshot from layer generation.
+  Recovery and conditional damage cannot earn the slot on power alone.
+- At ten completed kinds the first qualifying attack in a seeded shuffle
+  of completed standard kinds takes the lead. If none qualifies, keep a
+  fitting ordinary attack or find one in the opening pool. On a reroll
+  exclude the previous lead and prefer a kind outside the old pack.
+- At 25 kinds add one archived standard chip and at 50 add two. Fill
+  distinct slots with compatible extras first. Prefer new kinds within
+  each group. Off-code extras follow, then kinds already at the copy
+  limit. A profile with too few distinct standard kinds can supply fewer
+  extras. The lead stays an attack even if the collection only has support.
+- Taking this row gives every chip displayed to the Pack. The player
+  decides what goes in the Folder. The weekly net keeps its original gift.
 
 ## Arena Folder
 
@@ -136,16 +152,15 @@ draft open for repair or discard and retain the last valid save.
 | A starter pack given at every new run, lost if skipped, an option to auto-take it | The pack is one of the dive support Mr.Prog's three gifts | A pack on top of the gift moves act 1, which is kept scarce on purpose ([The opening plan](../economy/opening-plan.md)), and meta power is the stance's exception, not its rule. As a choice it costs the HPMemory or the program, and "skipped" is simply the other pick. |
 | Its first level at 20 kinds donated | The first step at 10 kinds, and it changes the gift's chip, not their number | A first reward within two or three runs, as the meta layer's teaching asks; the first step adds no power at all. |
 | Levels: more and better chips, * codes, rares guaranteed, a chance of a Mega or Giga | Two chips at 25 kinds, three at 50; standard chips only, in the folder's code where they have it | Megas and Gigas at the start and guaranteed rares are power across runs ([The meta layer's design](design.md), variety not power). The pack's size is the one dial, and at its most it is two chips more than a gift ever gave, still under the flat economy's act 1. |
-| The pool from the donated chips | The pool is the archived kinds alone | As proposed: the chase decides what the pack can hold. Only whole kinds count, so a pack is never a chip in a code the player never sent. |
+| The pool from the donated chips | Only finished kinds can come from the lab. Dive support can supply the lead. | Filing a support chip should never cost the player a useful opening attack. |
 | Donating at the homepage, or on a random layer | In Lan's HP alone | Home is reached after every act and at the run's start; a layer's Mr.Prog already has his errands. One place keeps the rule clear. |
 
 ## Its numbers
 
 The steps are `ARCHIVE_STEP_1`-`3` (10, 25, 50) in `src/core/archive.h`.
-What a run hands out is unchanged for a profile with fewer than 25 kinds:
-the first step swaps the gift's chip for another, and `build.py economy`
-runs on a profile with no archive. At 25 and 50 the gift's chip row holds
-one or two chips more, taken in place of two HPMemory or a program: act
+The first step changes the pool and keeps the count at one.
+`build.py economy` runs on a profile with no archive. At 25 and 50 the
+chip row holds one or two chips more. If the player takes it, act
 1's chips rise from about 9.5 to 11.5 at most where it is picked, below
 the flat plan's 12.2 ([The opening plan](../economy/opening-plan.md),
 Before and after). The statistics' run-start and run-end events say
@@ -175,9 +190,10 @@ read first if the steps are to move.
   unread news. Reading clears just the receipt in that note.
 - `src/emu/pack_spares.c`: the Pack's copies of a chip in a code, the
   folders', the spares past them; Trade Central's spares read the same.
-- `src/layer/gift_archive.c` (`gift_archive`, called by `layer_objs.c`'s
-  gift) and `reward_words.c`: the gift's pack, given chip by chip; `src/director/reward_pick_draw.c`: its
-  row's "+N" and its box.
+- `src/layer/gift_archive.c` prepares both offers on private random
+  streams after the usual gift draws. `reward_words.c` builds the grant
+  scripts. `src/director/reward_pick_draw.c` marks the Archiver's part
+  on the gift itself, saving a page of dialogue.
 - `--dev archive=N` archives the first N standard kinds at the start, for
   pictures and `tests/scenarios/home_archive.py`.
 
