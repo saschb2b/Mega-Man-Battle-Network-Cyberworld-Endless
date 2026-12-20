@@ -507,6 +507,21 @@ static void scroll_entry(const uint8_t *theirs, const uint8_t *host, uint8_t out
 	put32(out + 12, display);
 }
 
+/* Central's two callbacks cover still and diagonal motion. The first
+ * maps in Gregar's first two internet groups also have Lime's vertical
+ * drift and Aqua's horizontal one. Use the native routine only when
+ * its instructions match the page's (docs/rom/bn4.md). */
+static void homepage_scroll(const uint8_t *theirs, uint8_t out[16]) {
+	uint32_t want = get32(theirs + 4);
+	if (same_code(xr, want, R.data, get32(out + 4))) return;
+	for (int g = BN6_GROUP_INTERNET; g < BN6_GROUP_INTERNET + 2; ++g) {
+		MapTables t;
+		if (!map_tables(R.data, R.layout->map_enters, R.layout->map_anims, g, &t)) continue;
+		uint32_t fn = entry_at(R.data, t.scroll, 1);
+		if (same_code(xr, want, R.data, fn)) { put32(out + 4, fn); return; }
+	}
+}
+
 /* Area `k`'s map look copied: the backdrop record, animation list and
  * scroll entry of the map it learns from, for the map it takes over. */
 static void copy_map(int k, const NetAreaDef *a) {
@@ -540,7 +555,9 @@ static void copy_map(int k, const NetAreaDef *a) {
 	e->scroll_at = own.scroll - BUS + 16 * h;
 	e->list = list;
 	e->record = to;
-	scroll_entry(xr + (theirs.scroll - BUS) + 16 * m, R.data + e->scroll_at, e->scroll);
+	const uint8_t *motion = xr + (theirs.scroll - BUS) + 16 * m;
+	scroll_entry(motion, R.data + e->scroll_at, e->scroll);
+	if (a->xrom == SLOT_BN4 && group == BN4_GROUP_HP) homepage_scroll(motion, e->scroll);
 	e->ok = true;
 	if (emu_debug_on())
 		fprintf(stderr, "xbackdrop: %s map %#x:%d's backdrop and animations for %#x:%d, %u bytes so far\n", l->name, (unsigned)group, number,

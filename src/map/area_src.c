@@ -645,14 +645,19 @@ static bool load(int rom, int group, int number, AreaSrc *a) {
 	return true;
 }
 
-bool area_src_tiles(int group, int number, AreaSrc *a) {
-	if (!use_rom(SLOT_BN6)) return false;
+bool area_src_tiles_as(int rom, int group, int number, AreaSrc *a) {
+	if (!use_rom(rom)) return false;
 	memset(a, 0, sizeof *a);
 	a->group = group;
 	a->number = number;
+	a->rom = (int8_t)rom;
 	if (decode_tiles(a, false)) return true;
 	area_src_free(a);
 	return false;
+}
+
+bool area_src_tiles(int group, int number, AreaSrc *a) {
+	return area_src_tiles_as(SLOT_BN6, group, number, a);
 }
 
 bool area_src_load(int group, int number, AreaSrc *a) {
