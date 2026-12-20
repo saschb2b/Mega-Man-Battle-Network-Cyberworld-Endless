@@ -3,7 +3,7 @@ type: Feature
 title: "5. Jobs (the Request BBS)"
 description: "Jobs on the Request BBS (`jobs.c`, `director_jobs.c`, `request_bbs.c`, issue #88): three townsfolk post a request each visit on BN6's own Request BBS at AsterLand, Lan takes one at most, the asker pays at the next visit or the courier in Lan's HP in their name, and how vows work."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-29T21:30:20Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 ---
 
 # 5. Jobs (the Request BBS)

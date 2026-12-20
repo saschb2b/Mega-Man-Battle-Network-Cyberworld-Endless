@@ -3,7 +3,7 @@ type: Code Map
 title: "Others' code"
 description: "What `third_party/` holds: libraries kept as their authors released them (Monocypher for saves sent by a code and minih264 for battle videos), how each is built apart from the game's warnings and lint, and how one is checked and updated."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 ---
 
 # Others' code

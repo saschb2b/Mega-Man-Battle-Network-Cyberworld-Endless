@@ -3,7 +3,7 @@ type: Feature
 title: "The Navi Log"
 description: "The 52 achievements shared across personal runs, their seven illustrated pages, how to pin a goal, which records carry over and the game comparisons behind the requests and emblems."
 tags: [game, meta, achievements, requests]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:28:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 sources:
   - id: ps5
     resource: "https://www.playstation.com/en-us/support/account/manage-notifications-ps5/"
