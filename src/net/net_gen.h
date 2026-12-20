@@ -21,7 +21,8 @@ bool ng_beside_narrow(int x, int y);
 bool ng_behind_gap(int x, int y);
 bool ng_by_walkway(int x, int y);
 extern uint8_t ng_way_band[MAP_H][MAP_W];
-/* (net_way.c) */
+/* Widen one-wide walkways above the area's cap (net_way.c). */
+void layer_widen_way(int biome, int narrows, int gx, int gy);
 void ng_mark_way(int sx, int sy, int gx, int gy);
 #define SIG_PAST 10000
 void ng_walk_past_signature(int16_t d[MAP_H][MAP_W]);

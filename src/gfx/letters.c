@@ -74,11 +74,12 @@ int letters_put_closed(const LetterStrip *s, int n, LetterWord *w, int x, uint8_
 	return x + cols;
 }
 
-int letters_shape(LetterWord *w, int x, int y, const uint8_t *rows, int width, int height, uint8_t fill, uint8_t shade) {
+int letters_shape(LetterWord *w, int x, int y, LetterShape shape, uint8_t fill, uint8_t shade) {
+	int width = shape.width, height = shape.height;
 	if (x < 0 || y < 0 || width > 8 || x + width >= w->w || y + height >= w->h) return -1;
 	for (int i = 0; i < height; ++i)
 		for (int j = 0; j < width; ++j) {
-			if (!(rows[i] & (1u << (width - j - 1)))) continue;
+			if (!(shape.rows[i] & (1u << (width - j - 1)))) continue;
 			uint8_t *p = &w->px[(y + i) * w->w + x + j];
 			p[0] = fill;
 			p[1] = p[w->w] = p[w->w + 1] = shade;

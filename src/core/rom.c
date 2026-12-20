@@ -741,7 +741,7 @@ int xrom_of_code(const char *code) {
 	return -1;
 }
 
-bool xrom_missing(void) { return (roms_missing() & ~ROM_BN6_BIT) != 0; }
+static bool xrom_missing(void) { return (roms_missing() & ~ROM_BN6_BIT) != 0; }
 
 int xrom_find(const char *dir) {
 	DIR *d = xrom_missing() ? opendir(dir) : NULL;

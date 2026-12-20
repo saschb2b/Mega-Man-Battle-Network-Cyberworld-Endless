@@ -39,6 +39,11 @@ int letters_put(const LetterStrip *s, int n, LetterWord *w, int x, int dy, const
 int letters_put_closed(const LetterStrip *s, int n, LetterWord *w, int x, uint8_t fill, uint8_t shade);
 
 /* An original letter absent from the source labels, one bit per pixel. */
-int letters_shape(LetterWord *w, int x, int y, const uint8_t *rows, int width, int height, uint8_t fill, uint8_t shade);
+typedef struct {
+	const uint8_t *rows;
+	int width, height;
+} LetterShape;
+
+int letters_shape(LetterWord *w, int x, int y, LetterShape shape, uint8_t fill, uint8_t shade);
 
 #endif

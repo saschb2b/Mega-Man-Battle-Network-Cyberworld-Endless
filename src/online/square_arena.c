@@ -318,13 +318,8 @@ static void format_picked(void) {
 	send_challenge();
 }
 
-/* START: my MegaMan sent, and kept as the other reads him */
-static void start(const ArenaWireState *w) {
+static void start_link(const ArenaWireState *w) {
 	unsigned side = w->side & 1u, delay = w->delay;
-	if ((w->form == ONLINE_ARENA_ARCHIVE) != (SA.form == ONLINE_ARENA_ARCHIVE)) {
-		fail("Archive Battle format changed", ARENA_STOP_CANT);
-		return;
-	}
 	/* (a rematch's answer spent: the next is asked after this battle's result) */
 	memset(&SA_AGAIN, 0, sizeof SA_AGAIN);
 	/* (a rematch from the card: the last battle's pair kept as it began,
@@ -341,6 +336,15 @@ static void start(const ArenaWireState *w) {
 	/* (each player's own delay, a battle of two's: v31, issue #180) */
 	else arena_link_net_own(&SA.link, w->own, w->other_own);
 	arena_link_net_udp(&SA.link, out_udp, NULL);
+}
+
+/* START: my MegaMan sent, and kept as the other reads him */
+static void start(const ArenaWireState *w) {
+	if ((w->form == ONLINE_ARENA_ARCHIVE) != (SA.form == ONLINE_ARENA_ARCHIVE)) {
+		fail("Archive Battle format changed", ARENA_STOP_CANT);
+		return;
+	}
+	start_link(w);
 	const OnlineLoadout *carried = online_visit_loadout();
 	static OnlineLoadout tried;
 	/* (the folder picked as the one he fights with) */

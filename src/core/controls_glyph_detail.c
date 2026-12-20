@@ -25,6 +25,25 @@ static void face(int x, int y, int n, int radius, int glyph, SDL_Color c) {
 	fill_rects(rows, n, c);
 }
 
+/* The two overlapping windows on the View button. */
+static bool view_mark(int u, int v, int r, int line) {
+	int edge = r - line;
+	return (u <= r / 3 && v <= r / 3 && (u < -edge || v < -edge || (u > r / 3 - line && v < -r / 3) ||
+		(v > r / 3 - line && u < -r / 3))) || (u >= -r / 3 && v >= -r / 3 &&
+		(u > edge || v > edge || u < line - r / 3 || v < line - r / 3));
+}
+
+static bool key_mark(int glyph, int u, int v, int r, int line) {
+	int a = SDL_abs(u), b = SDL_abs(v), edge = r - line;
+	switch (glyph) {
+	case SPACE: return v >= 0 && (v > edge / 2 || (a > edge && v <= r / 2));
+	case TAB: return SDL_abs(b - r / 2) <= line / 2 || (v < 0 ? u : -u) >= edge - b / 2;
+	case ENTER:
+	case BACKSPACE: return (glyph == ENTER && u > edge && v < 0) || b <= line / 2 || (u <= 0 && b <= r / 2 && u + r >= b && u + r < b + line);
+	default: return false;
+	}
+}
+
 static bool symbol(int glyph, int u, int v, int r, int line) {
 	int a = SDL_abs(u), b = SDL_abs(v), edge = r - line;
 	switch (glyph) {
@@ -33,17 +52,10 @@ static bool symbol(int glyph, int u, int v, int r, int line) {
 	case SQUARE: return a > edge || b > edge;
 	case TRIANGLE: return a * 2 <= v + r && (v > edge || a * 2 + 2 * line > v + r);
 	case MENU: return b <= line / 2 || b > edge;
-	case VIEW:
-		return (u <= r / 3 && v <= r / 3 && (u < -edge || v < -edge || (u > r / 3 - line && v < -r / 3) ||
-			(v > r / 3 - line && u < -r / 3))) || (u >= -r / 3 && v >= -r / 3 &&
-			(u > edge || v > edge || u < line - r / 3 || v < line - r / 3));
+	case VIEW: return view_mark(u, v, r, line);
 	case PLUS: return a <= line / 2 || b <= line / 2;
 	case MINUS: return b <= line / 2;
-	case SPACE: return v >= 0 && (v > edge / 2 || (a > edge && v <= r / 2));
-	case TAB: return SDL_abs(b - r / 2) <= line / 2 || (v < 0 ? u : -u) >= edge - b / 2;
-	case ENTER:
-	case BACKSPACE: return (glyph == ENTER && u > edge && v < 0) || b <= line / 2 || (u <= 0 && b <= r / 2 && u + r >= b && u + r < b + line);
-	default: return false;
+	default: return key_mark(glyph, u, v, r, line);
 	}
 }
 

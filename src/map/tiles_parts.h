@@ -109,7 +109,6 @@ unsigned tl_tile_panels(const TileGrid *g, int tx, int ty, int out, int up, int 
 bool tl_filler(const Src *src, const TileGrid *g, int tx, int ty, bool walkway);
 uint64_t tl_drawn(const AreaSrc *a, bool first, int tx, int ty, uint16_t px[64]);
 void tl_calibrate(const AreaSrc *a, const Src *src, TileGrid *g);
-int tl_cmp_cand(const void *a, const void *b);
 int tl_cmp_u32(const void *a, const void *b);
 int tl_cmp_count(const void *a, const void *b);
 void tl_find_plain(TileBook *b);

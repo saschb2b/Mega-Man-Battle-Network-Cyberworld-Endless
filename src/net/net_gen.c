@@ -29,19 +29,6 @@
 
 Layer layer;
 
-int biome_for_depth(int depth) {
-	int p = (depth - 1) % CYCLE_LAYERS;
-	if (p >= 18 || run_short_nest(depth)) return BIOME_NEST;
-	return run.biome_order[p / 3];
-}
-
-int layer_in_act(int depth) { return ((depth - 1) % CYCLE_LAYERS) % 3; }
-
-bool is_boss_depth(int depth) {
-	int p = (depth - 1) % CYCLE_LAYERS;
-	return p % 3 == 2 || p == 18 || run_short_nest(depth);
-}
-
 NetObj *ng_add_obj(int type, int x, int y) {
 	if (layer.nobj >= MAX_OBJS) return NULL;
 	if (type == OBJ_MYSTERY && ng_on_ring(x, y)) return NULL;   /* (no data on a tournament's ring) */

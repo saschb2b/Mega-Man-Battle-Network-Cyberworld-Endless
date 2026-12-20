@@ -586,7 +586,7 @@ int look_text_width(const char *s) {
 static void chat_text(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int cell) {
 	if (!have_font()) { minifont_draw(x, y + 4, s, c, 1); return; }
 	if (!runs_built) build_runs();
-	if (P.density && pet_type_text(x, y, s, c, shade, run_w, cell, 0)) return;
+	if (P.density && pet_type_text(x, y, s, c, shade, (PetSpacing){ .widths = run_w, .cell = cell })) return;
 	SDL_Rect r[2][384];
 	int n[2] = { 0, 0 };
 	for (; *s; ++s) {
@@ -611,7 +611,7 @@ void look_text(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int al
 void look_text_cells(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int cell) { chat_text(x, y, s, c, shade, cell); }
 
 static void line_draw(int x, int y, const char *s, int width, SDL_Color c, SDL_Color shade) {
-	if (P.density && have_font() && pet_type_text(x, y, s, c, shade, run_w, 0, width - look_text_width(s))) return;
+	if (P.density && have_font() && pet_type_text(x, y, s, c, shade, (PetSpacing){ .widths = run_w, .spare = width - look_text_width(s) })) return;
 	look_text(x, y, s, c, shade, TEXT_LEFT);
 }
 

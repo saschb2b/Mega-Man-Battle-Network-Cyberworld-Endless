@@ -8,7 +8,6 @@
 #include <string.h>
 
 #include "bn6_fields.h"
-#include "emblem_popup.h"
 #include "boss.h"
 #include "cinema.h"
 #include "director.h"

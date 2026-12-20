@@ -107,15 +107,19 @@ static void folder_board(int i, int x, int y) {
 		if (clear_row(i, y + d)) { boards[i].y = y + d; return; }
 }
 
+/* Let the clerks and the stage fill the view as you reach them.
+ * The referee keeps his sign during bouts. */
+static bool beside_board(const SquareGuide *g, int x, int y) {
+	return (g->to == SQ_COUNTER || g->to == SQ_APRON) && !g->lit &&
+		abs(x - EMU_W / 2) < 94 && abs(y - EMU_H / 2) < 56;
+}
+
 static void place_board(int i, const int camera[3]) {
 	const SquareGuide *g = &guides[i];
 	int fx, fy;
 	map_label_floor(g->x, g->y, g->z, camera, &fx, &fy);
-	/* Let the clerks and the stage fill the view as you reach them.
-	 * The referee keeps his sign during bouts. */
 	boards[i].y = -20;
-	if ((g->to == SQ_COUNTER || g->to == SQ_APRON) && !g->lit &&
-	    abs(fx - EMU_W / 2) < 94 && abs(fy - EMU_H / 2) < 56) return;
+	if (beside_board(g, fx, fy)) return;
 	int w = pixfont_width(square_route_name(g->to), 1) + 13;
 	if (*g->detail) w += 5 + pixfont_width(g->detail, 1);
 	boards[i].w = w;

@@ -933,6 +933,19 @@ static void log_shop_chip(const ShopItem *item) {
 	fprintf(stderr, "shop chip %s %c %dz\n", ci.name, item->code == 26 ? '*' : 'A' + item->code, item->price * 100);
 }
 
+static void install_talkers(Install *in, uint32_t archive) {
+	NpcList *npcs = &in->npcs;
+	for (int i = 0; i < in->ntalk && npcs->n < 32; ++i) {
+		const Talker *t = &in->talkers[i];
+		uint32_t a = t->archive ? t->archive : archive;
+		NpcTalk looks = { t->cat, t->sprite, t->x, t->y, t->z, a, t->script, t->gone_flag, t->anim, t->floor };
+		npcs->script[npcs->n++] = t->looks ? npc_talker_looks(&looks, &in->out->glitch_warp)
+			: t->behind ? npc_counter_talker(t->cat, t->sprite, t->x, t->y, t->z, t->anim, a, t->script, t->sx, t->sy)
+			: npc_talker(t->cat, t->sprite, t->x, t->y, t->z, t->anim >= 0 ? t->anim : t->cat == 7 ? 0 : 4, a, t->script, t->gone_flag, t->floor);
+		if (t->variation) npc_variation(npcs->script[npcs->n - 1]);
+	}
+}
+
 bool layer_objs_install(int group, int number, LayerObjs *out) {
 	mapslot_reset();
 	static TextArchive text;
@@ -974,15 +987,7 @@ bool layer_objs_install(int group, int number, LayerObjs *out) {
 	blockers_install();
 	blockers_checks(group, number, &text);
 	if (out->guardian.navi) guardian_actors(npcs, archive, &out->guardian);
-	for (int i = 0; i < in.ntalk && npcs->n < 32; ++i) {
-		const Talker *t = &in.talkers[i];
-		uint32_t a = t->archive ? t->archive : archive;
-		NpcTalk looks = { t->cat, t->sprite, t->x, t->y, t->z, a, t->script, t->gone_flag, t->anim, t->floor };
-		npcs->script[npcs->n++] = t->looks ? npc_talker_looks(&looks, &out->glitch_warp)
-			: t->behind ? npc_counter_talker(t->cat, t->sprite, t->x, t->y, t->z, t->anim, a, t->script, t->sx, t->sy)
-			: npc_talker(t->cat, t->sprite, t->x, t->y, t->z, t->anim >= 0 ? t->anim : t->cat == 7 ? 0 : 4, a, t->script, t->gone_flag, t->floor);
-		if (t->variation) npc_variation(npcs->script[npcs->n - 1]);
-	}
+	install_talkers(&in, archive);
 	rush_install(group, number);
 	more_npcs(npcs);
 	return mapslot_install(group, number, npcs, in.md, in.nmd);

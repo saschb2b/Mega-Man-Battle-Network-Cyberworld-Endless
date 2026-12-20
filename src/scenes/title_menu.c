@@ -93,7 +93,7 @@ static int menu_word(const char *label, uint32_t argb[WORD_H][WORD_W]) {
 		static const uint8_t l[] = { 48, 48, 48, 48, 48, 48, 48, 63, 63 };
 		if (*label == ' ') x += 3;
 		else if (*label == 'V' || *label == 'L')
-			x = letters_shape(&w, x, letters_top(&c), *label == 'V' ? v : l, *label == 'V' ? 7 : 6, 9, LETTERS_FILL, MENU_SHADE);
+			x = letters_shape(&w, x, letters_top(&c), *label == 'V' ? (LetterShape){ v, 7, 9 } : (LetterShape){ l, 6, 9 }, LETTERS_FILL, MENU_SHADE);
 		else if (*label == 'G') x = letters_put(&game, 3, &w, x, 0, from_cont);
 		else if (letter) x = letters_put(&c, (int)(letter - cont_letters), &w, x, 0, from_cont);
 		else {

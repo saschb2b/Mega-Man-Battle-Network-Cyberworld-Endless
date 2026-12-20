@@ -296,10 +296,8 @@ int layer_npcs(void);
 /* Lifts rooms onto stairs (net_height.c): those the floor around them
  * reaches only from where the kit's stairs climb. */
 void layer_raise_rooms(uint32_t seed, const LayerKit *kit);
-/* The one-wide walkways the way from the arrival to (gx, gy) crosses, past
- * the area's cap widened to two panels (net_way.c, docs/world/level-design/generator.md,
- * Navigation); and how many it crosses, from (sx, sy). */
-void layer_widen_way(int biome, int narrows, int gx, int gy);
+/* The one-wide walkways the way from (sx, sy) to (gx, gy) crosses
+ * (net_way.c, docs/world/level-design/generator.md, Navigation). */
 int layer_way_runs(int sx, int sy, int gx, int gy);
 /* ... and every one-wide walkway the way crosses, between platforms of any
  * size (each a mouth MegaMan lines up at) */
