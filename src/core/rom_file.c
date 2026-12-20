@@ -154,3 +154,25 @@ bool rom_file_read(const char *path, uint8_t *out, size_t n) {
 	fclose(f);
 	return ok;
 }
+
+bool rom_file_chunks(const char *path, size_t n, RomChunk receive, void *ctx) {
+	FILE *f = fopen(path, "rb");
+	if (!f) return false;
+	Member m = { 0 };
+	bool zip = rom_file_zipped(path);
+	bool ok = !zip || (!zip_member(f, &m) && m.size == n && (m.method || m.packed >= n));
+	uint8_t *buf = ok ? malloc(INFLATE_WINDOW) : NULL;
+	if (!buf) ok = false;
+	if (ok && m.method) {
+		Packed p = { f, m.packed };
+		ok = inflate_chunks(packed_read, &p, buf, n, receive, ctx);
+	} else while (ok && n) {
+		size_t len = n < INFLATE_WINDOW ? n : INFLATE_WINDOW;
+		ok = fread(buf, 1, len, f) == len;
+		if (ok) receive(ctx, buf, len);
+		n -= len;
+	}
+	free(buf);
+	fclose(f);
+	return ok;
+}

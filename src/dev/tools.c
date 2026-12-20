@@ -4,6 +4,12 @@
  * xsong.c copies it), --pick-fit (pick_fit.c) and --encounter-tags (encounter_tags.c), each run in the game's place once the
  * ROM is read. */
 #include "tools.h"
+/* The PSP has no use for desktop reports. Leave their working
+ * storage out of the EBOOT, retaining the autopilot and frame log. */
+#ifdef __PSP__
+bool tools_option(const char *a, const char *v) { (void)a; (void)v; return false; }
+int tools_run(void) { return -1; }
+#else
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -109,3 +115,4 @@ int tools_run(void) {
 	if (anims_spec) return npc_anims_run(anims_spec);
 	return -1;
 }
+#endif

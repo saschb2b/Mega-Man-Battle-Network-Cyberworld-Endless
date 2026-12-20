@@ -33,6 +33,7 @@
 #include "free_space_watch.h"
 #include "hook_gpsp.h"
 #include "platform.h"
+#include "rom_ds.h"
 #include "save_queue.h"
 #include "save_mask.h"
 #include "sound_quiet.h"
@@ -74,7 +75,12 @@ static bool rom_written, ram_code_written;
 static uint8_t *rom_write_at(uint32_t a) {
 	uint32_t i = (a & (EMU_ROM_SIZE - 1)) / PAGE;
 	if (!owned[i]) {
-		uint8_t *p = malloc(PAGE);
+		uint8_t *p = NULL;
+#ifdef __PSP__
+		_Static_assert(PAGE == DS_PAGE_SIZE, "gpSP and the DS view use the same page size");
+		p = rom_ds_spare_page();
+#endif
+		if (!p) p = malloc(PAGE);
 		if (!p) return NULL;
 		memcpy(p, cw_rom_pages[i], PAGE);
 		owned[i] = p;
@@ -263,11 +269,16 @@ static bool cb_environment(unsigned cmd, void *data) {
 }
 
 /* ---- the core ---- */
+#ifdef __PSP__
+/* gpSP is the only core here. mGBA supplies just the audio library. */
+void emu_log_quiet(void) { }
+#else
 static void quiet(struct mLogger *l, int c, enum mLogLevel lv, const char *f, va_list a) {
 	(void)l; (void)c; (void)lv; (void)f; (void)a;
 }
 static struct mLogger logger = { .log = quiet };
 void emu_log_quiet(void) { mLogSetDefaultLogger(&logger); }
+#endif
 
 bool emu_init(const uint8_t *rom, size_t len) {
 	if (ready) return true;
@@ -442,10 +453,14 @@ void emu_io_write32(uint32_t a, uint32_t v) {
 }
 
 void emu_write(uint32_t a, const void *data, size_t len) {
+	emu_write_audio(a, data, data, len);
+}
+
+void emu_write_audio(uint32_t a, const void *data, const void *shared, size_t len) {
 	const uint8_t *p = data;
 	claims_note(a, (uint32_t)len);
 	free_space_write(a, (uint32_t)len);
-	xlog_write(a, data, len);
+	if (shared) xlog_write(a, shared, len);
 	for (size_t i = 0; ready && i < len; ++i) raw_write8(a + (uint32_t)i, p[i]);
 }
 

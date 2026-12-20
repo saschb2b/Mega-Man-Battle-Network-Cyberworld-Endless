@@ -254,3 +254,40 @@ bool rom_ds_prepare(uint8_t *view, const DsSource *src) {
 	put16(view + BN5_CHIP_ICON_PAL + 18, 8 * 0x421);   /* grey outline in the BN6 palette */
 	return portraits(view) && rom_ds_music(view, src->sound);
 }
+
+#ifdef __PSP__
+/* The prepared DS view is sparse. A gpSP page can start between two
+ * page boundaries, so track space in smaller blocks. Reserve every
+ * source span, even zero-filled ones, plus records and converted music. */
+#define DS_BLOCK 4096u
+static uint8_t reserved[ROM_SIZE / DS_BLOCK];
+
+static void reserve_view(uint32_t start, uint32_t end) {
+	for (uint32_t i = start / DS_BLOCK; i < sizeof reserved && i * DS_BLOCK < end; ++i) reserved[i] = 1;
+}
+
+static void reserve_data(void) {
+	reserve_view(BN5_DS_SONGS, BN5_DS_SEQ_END);
+	reserve_view(BN5_DS_SAMPLES, BN5_DS_SAMPLES_END);
+	reserve_view(BN5_CHIP_RECORDS, BN5_CHIP_RECORDS + BN5_CHIPS * BN5_DS_VIEW_CHIP_SIZE);
+	EACH(ds_span) reserve_view(r[1], r[1] + r[2]);
+}
+
+uint8_t *rom_ds_spare_page(void) {
+	static uint32_t next;
+	if (!xrom_loaded(XROM_BN5_DS_US)) return NULL;
+	if (!next) reserve_data();
+	uint8_t *view = XR[XROM_BN5_DS_US].data;
+	uint32_t gap = 0;
+	while (next < ROM_SIZE) {
+		uint32_t start = next;
+		next += DS_BLOCK;
+		/* The view has passed its digest. Skip fixups outside the spans too. */
+		uint32_t i = start;
+		if (!reserved[start / DS_BLOCK]) while (i < next && !view[i]) ++i;
+		gap = i == next ? gap + DS_BLOCK : 0;
+		if (gap == DS_PAGE_SIZE) return view + next - DS_PAGE_SIZE;
+	}
+	return NULL;
+}
+#endif

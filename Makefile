@@ -260,7 +260,7 @@ endif
 # PSP-2000's and later's 52 MB (a PSP-1000 has 24, too few: psp/README.md)
 ifeq ($(TARGET),psp)
 PSPSDK := /usr/local/pspdev/psp/sdk
-CFLAGS := $(filter-out -g,$(CFLAGS)) -G0 -ffunction-sections -fdata-sections -D_PSP_FW_VERSION=600 -isystem $(PSPSDK)/include -Wno-format
+CFLAGS := $(filter-out -g -O2,$(CFLAGS)) -Os -G0 -ffunction-sections -fdata-sections -D_PSP_FW_VERSION=600 -isystem $(PSPSDK)/include -Wno-format
 LDLIBS := $(PSPSDK)/lib/prxexports.o $(MGBA)/lib/libmgba.a $(shell $(PKGCONF) --libs sdl2) -lpspdebug -lpspdisplay -lpspge \
           -lpspctrl -lpsppower -lpsprtc -lpspnet -lpspnet_apctl -lm -L$(PSPSDK)/lib -specs=$(PSPSDK)/lib/prxspecs \
           -Wl,-q,-T$(PSPSDK)/lib/linkfile.prx -Wl,-zmax-page-size=128 -Wl,--gc-sections

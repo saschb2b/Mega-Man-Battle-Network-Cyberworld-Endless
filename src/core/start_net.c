@@ -14,6 +14,9 @@
 #include "transfer.h"
 
 void start_net(bool headless, bool plain) {
+#ifndef __PSP__
+	/* Registering the desktop presence observer on the offline PSP
+	 * would pull the Arena scene and link cores into the EBOOT. */
 	analytics_net_start(headless, plain);
 	discord_start((plain && !headless) || dev.discord);
 	frame_watch = discord_game_frame;
@@ -25,4 +28,5 @@ void start_net(bool headless, bool plain) {
 	/* (a dive's layers with little room for the divers: dive_people.h) */
 	if (dev.dive_room > 0) dive_people_dev_room(dev.dive_room);
 	if (dev.dive_looks > 0) dive_looks_dev_room(dev.dive_looks);
+#endif
 }

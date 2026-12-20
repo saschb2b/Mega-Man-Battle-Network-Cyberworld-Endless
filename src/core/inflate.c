@@ -19,6 +19,8 @@ typedef struct {
 	int bitcnt;
 	bool bad;      /* (the input ran out) */
 	uint8_t *out;
+	InflateWrite emit;
+	void *to;
 	size_t n_out, got;
 	bool full;
 } Inf;
@@ -50,7 +52,11 @@ static int bits(Inf *s, int need) {
 
 /* One byte out; false once out is full, which ends the unpacking. */
 static bool put(Inf *s, uint8_t b) {
-	s->out[s->got++] = b;
+	size_t i = s->emit ? s->got % INFLATE_WINDOW : s->got;
+	s->out[i] = b;
+	++s->got;
+	if (s->emit && (i + 1 == INFLATE_WINDOW || s->got == s->n_out))
+		s->emit(s->to, s->out, i + 1);
 	if (s->got == s->n_out) s->full = true;
 	return !s->full;
 }
@@ -116,8 +122,10 @@ static const short dext[30] = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 
 /* A copy of len bytes from dist back; false once out is full. */
 static int copy_back(Inf *s, int len, int dist) {
 	if ((size_t)dist > s->got) return -11;
-	while (len--)
-		if (!put(s, s->out[s->got - (size_t)dist])) return 1;
+	while (len--) {
+		size_t i = s->got - (size_t)dist;
+		if (!put(s, s->out[s->emit ? i % INFLATE_WINDOW : i])) return 1;
+	}
 	return 0;
 }
 
@@ -209,12 +217,14 @@ static int dynamic(Inf *s) {
 	return codes(s, &lencode, &distcode);
 }
 
-bool inflate_stream(InflateRead read, void *ctx, uint8_t *out, size_t n_out, size_t *got) {
+static bool unpack(InflateRead read, void *ctx, uint8_t *out, size_t n_out, size_t *got, InflateWrite emit, void *to) {
 	static Inf s;   /* (4 KB of buffer, off the stack of the systems with little) */
 	memset(&s, 0, sizeof s);
 	s.read = read;
 	s.ctx = ctx;
 	s.out = out;
+	s.emit = emit;
+	s.to = to;
 	s.n_out = n_out;
 	s.full = n_out == 0;
 	int err = 0, last = 0;
@@ -229,6 +239,15 @@ bool inflate_stream(InflateRead read, void *ctx, uint8_t *out, size_t n_out, siz
 	}
 	if (got) *got = s.got;
 	return s.full || (!err && !s.bad);
+}
+
+bool inflate_stream(InflateRead read, void *ctx, uint8_t *out, size_t n_out, size_t *got) {
+	return unpack(read, ctx, out, n_out, got, NULL, NULL);
+}
+
+bool inflate_chunks(InflateRead read, void *ctx, uint8_t *window, size_t n_out, InflateWrite emit, void *to) {
+	size_t got;
+	return emit && unpack(read, ctx, window, n_out, &got, emit, to) && got == n_out;
 }
 
 typedef struct {

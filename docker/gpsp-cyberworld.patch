@@ -286,3 +286,14 @@ index dfa4833..a64ffbc 100644
  #define arm_process_cheats()                                                  \
    generate_c_function_call(process_cheats);
  
+diff --git a/gpsp_config.h b/gpsp_config.h
+--- a/gpsp_config.h
++++ b/gpsp_config.h
+@@ -27,3 +27,7 @@
+ /* Hash table size for ROM trans cache lookups */
++#if defined(PSP)
++#define ROM_BRANCH_HASH_BITS                           14
++#else
+ #define ROM_BRANCH_HASH_BITS                           16
++#endif
+ #define ROM_BRANCH_HASH_SIZE   (1 << ROM_BRANCH_HASH_BITS)

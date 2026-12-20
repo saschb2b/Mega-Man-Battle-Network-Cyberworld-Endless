@@ -20,8 +20,8 @@
 #include "emu.h"
 #include "rom.h"
 
-/* (every build but the 3DS's, whose heap holds no second core) */
-#if !defined(__3DS__)
+/* (PSP and New 3DS have room for one core) */
+#if !defined(__3DS__) && !defined(__PSP__)
 
 #include <mgba/core/blip_buf.h>
 #include <mgba/core/core.h>
@@ -367,7 +367,7 @@ bool guest_state_save(const char *path) {
 	return ok;
 }
 
-#else   /* (one core: the 3DS) */
+#else   /* (one core) */
 
 bool guest_start(int xrom) { (void)xrom; return false; }
 uint8_t guest_read8(uint32_t a) { (void)a; return 0; }
