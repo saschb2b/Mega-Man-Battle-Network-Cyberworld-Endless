@@ -33,16 +33,9 @@
 _Static_assert(SLOTS == 1 + XROM_COUNT && SLOT_BN5 == 1 + XROM_BN5_DS_US && SLOT_BN4 == 1 + XROM_BN4_RED_SUN_US,
 	"a cartridge an extra ROM, in XRomId's order");
 
-bool roms_have(int slot) { return slot == SLOT_BN6 ? R.data != NULL : slot > 0 && slot < SLOTS && XR[slot - 1].data != NULL; }
+bool roms_have(int slot) { return slot == SLOT_BN6 ? R.data != NULL : slot > 0 && xrom_loaded(slot - 1); }
 
 bool roms_shown(int slot) { return slot == SLOT_BN6 || (slot > 0 && slot < SLOTS && xrom_offered(slot - 1)); }
-
-unsigned roms_shown_set(bool read) {
-	unsigned bits = 0;
-	for (int s = 0; s < SLOTS; ++s)
-		if (roms_shown(s) && (!read || roms_have(s))) bits |= 1u << s;
-	return bits;
-}
 
 static const char *base_name(const char *path) {
 	const char *a = strrchr(path, '/'), *b = strrchr(path, '\\');
@@ -138,7 +131,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	int x = xrom_of_code(code);
 	int slot = !memcmp(code, BN6_CODE, 4) ? SLOT_BN6 : xrom_offered(x) ? 1 + x : -1;
 	if (slot < 0) {
-		unsigned shown = roms_shown_set(false);
+		unsigned shown = ROMS_REQUIRED;
 		int other = refuse_slot(code, shown);
 		if (picked || other >= 0) refused(scan, other, file, refuse_why(code, -1, false, shown), picked);
 		return -1;
@@ -149,7 +142,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	bool ok = (size_t)size == (slot == SLOT_BN5 ? BN5_DS_SIZE : ROM_SIZE) && (have ? same_rom(path, slot, (size_t)size) :
 		slot == SLOT_BN6 ? rom_load_file(path, msg, sizeof msg) : xrom_load(path));
 	if (!ok) {
-		refused(scan, slot, file, refuse_why(code, slot, true, roms_shown_set(false)), picked);
+		refused(scan, slot, file, refuse_why(code, slot, true, ROMS_REQUIRED), picked);
 		return -1;
 	}
 	if (have) scan->already |= 1u << slot;
@@ -162,7 +155,7 @@ static bool scan_folder(const char *dir, RomScan *scan, bool children) {
 	DIR *d = opendir(dir);
 	if (!d) return false;
 	struct dirent *e;
-	while ((!R.data || xrom_missing()) && (e = readdir(d))) {
+	while (roms_missing() && (e = readdir(d))) {
 		if (e->d_name[0] == '.') continue;
 		bool candidate = rom_file_ours(e->d_name);
 		if (!candidate && !children) continue;
@@ -184,7 +177,7 @@ void roms_take(const char *path, RomScan *scan) {
 		return;
 	}
 	int slot = read_one(path, scan, true);
-	if (slot < 0 || (R.data && !xrom_missing())) return;
+	if (slot < 0 || !roms_missing()) return;
 	/* rom_load_file has already looked beside a newly loaded Gregar. */
 	if (slot == SLOT_BN6 && !(scan->before & (1u << SLOT_BN6))) return;
 	char dir[1024];
@@ -200,15 +193,15 @@ void roms_take(const char *path, RomScan *scan) {
 #ifdef CW_DESKTOP
 static bool visit(const char *dir, void *ctx) {
 	scan_folder(dir, ctx, false);
-	return R.data && !xrom_missing();
+	return !roms_missing();
 }
 #endif
 
 void roms_reload(const char *rom_dir, bool defaults, RomScan *scan) {
 	if (rom_dir) scan_folder(rom_dir, scan, false);
-	scan->local = roms_shown_set(true);
+	scan->local = roms_loaded();
 #ifdef CW_DESKTOP
-	if (!defaults || (R.data && !xrom_missing())) return;
+	if (!defaults || !roms_missing()) return;
 	char dirs[4][600];
 	int n = desktop_rom_dirs(dirs);
 	for (int i = 1; i < n; ++i)
@@ -225,7 +218,7 @@ void roms_reload(const char *rom_dir, bool defaults, RomScan *scan) {
 /* The set changed only after every file in the drop has had its turn.
  * One bad pick cannot hide the good ones, or vice versa. */
 int roms_result(RomScan *scan, const char *rom_dir, char *out, size_t n) {
-	unsigned in = roms_shown_set(true), added = in & ~scan->before, lost = 0;
+	unsigned in = roms_loaded(), added = in & ~scan->before, lost = 0;
 #ifdef CW_DESKTOP
 	for (int i = 0; i < SLOTS; ++i)
 		if ((added & ~scan->local) & (1u << i))
@@ -244,57 +237,24 @@ int roms_result(RomScan *scan, const char *rom_dir, char *out, size_t n) {
 	return lost || *why ? NOTE_BAD : added ? NOTE_GOOD : NOTE_INFO;
 }
 
-/* ---- the last start ---- */
+/* ---- first visit ---- */
 
 static void record_path(char *out, size_t n) { snprintf(out, n, "%s/launcher.ini", g_data_dir); }
 
-/* (a cartridge's key in the file: its short name, lower case: "bn5") */
-static void record_key(int slot, char *out, size_t n) {
-	snprintf(out, n, "%s", slot_short(slot));
-	for (char *c = out; *c; ++c)
-		if (*c >= 'A' && *c <= 'Z') *c = (char)(*c - 'A' + 'a');
-}
-
-RomRecord roms_record_read(void) {
-	RomRecord r = { 0 };
-	char path[600], line[128];
+bool roms_visited(void) {
+	char path[600];
 	record_path(path, sizeof path);
-	FILE *f = fopen(path, "r");
-	if (!f) return r;
-	r.known = true;
-	while (fgets(line, sizeof line, f)) {
-		char key[16], val[16], want[16];
-		if (line[0] == '#' || sscanf(line, " %15[a-z0-9] = %15s", key, val) != 2) continue;
-		/* (a cartridge not shown now, as BN4's after a --dev showbn4 start, is not missed) */
-		for (int s = 0; s < SLOTS; ++s) {
-			record_key(s, want, sizeof want);
-			if (!strcmp(key, want) && roms_shown(s)) r.have[s] = !strcmp(val, "yes");
-		}
-	}
-	fclose(f);
-	return r;
-}
-
-RomRecord roms_record_now(void) {
-	RomRecord r = { .known = true };
-	for (int s = 0; s < SLOTS; ++s) r.have[s] = roms_have(s);
-	return r;
+	struct stat st;
+	return stat(path, &st) == 0;
 }
 
 void roms_record_write(void) {
+	if (roms_visited()) return;
 	char path[600];
 	record_path(path, sizeof path);
 	FILE *f = fopen(path, "w");
 	if (!f) return;
-	fprintf(f, "# Cyberworld Endless: the ROMs the last start played with. The ROMs\n"
-		"# screen shows again at a start where one of them is gone; delete this\n"
-		"# file to see it at the next start.\n\n");
-	/* (the cartridges shown alone: one read for research is no player's) */
-	for (int s = 0; s < SLOTS; ++s) {
-		char key[16];
-		record_key(s, key, sizeof key);
-		if (roms_shown(s)) fprintf(f, "%s = %s\n", key, roms_have(s) ? "yes" : "no");
-	}
+	fputs("# Delete this file to see the ROMs screen at the next start.\n", f);
 	fclose(f);
 	platform_persist();
 }

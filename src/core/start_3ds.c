@@ -156,7 +156,7 @@ void console_start(bool data_dir_given) {
  * modelled there before a 3DS reads it. */
 _Static_assert(XROM_COUNT == 2, "a third extra ROM: model the 3DS's heap with it (tools/heap3ds.py --cases all --cap 86) before it is read here");
 
-/* A cartridge in a .gba or a zip, as for BN6. Keep the first match for
+/* A cartridge in a .gba, .nds or a zip, as for BN6. Keep the first match for
  * the log, even if none of the candidates passes the full check. */
 static void xrom_in(const char *dir, int xrom, char *first, size_t n) {
 	DIR *d = opendir(dir);
@@ -183,7 +183,6 @@ static void extras_3ds(const char *const *places, size_t count) {
 	char *slash = strrchr(beside, '/');
 	if (slash) *slash = 0;
 	for (int x = 0; x < XROM_COUNT; ++x) {
-		if (!xrom_offered(x)) continue;
 		const char *tag = xrom_layout(x)->tag;
 		char first[sizeof R.path] = "";
 		u64 t0 = osGetTime();
@@ -195,8 +194,8 @@ static void extras_3ds(const char *const *places, size_t count) {
 		char heap[120];
 		start_3ds_heap(heap, sizeof heap);
 		if (XR[x].data) printf("3ds: %s read and checked in %llu ms (%s); %s\n", tag, (unsigned long long)(osGetTime() - t0), XR[x].path, heap);
-		else if (first[0]) printf("3ds: %s is not %s unchanged, or did not read; a run without it\n", first, xrom_layout(x)->name);
-		else printf("3ds: no %s ROM beside BN6's or in the 3DS's ROM folders; a run without it\n", tag);
+		else if (first[0]) printf("3ds: %s is not %s unchanged, or did not read\n", first, xrom_layout(x)->name);
+		else printf("3ds: no %s ROM beside BN6's or in the 3DS's ROM folders\n", tag);
 	}
 }
 

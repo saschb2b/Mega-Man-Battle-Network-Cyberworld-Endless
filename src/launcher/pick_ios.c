@@ -48,9 +48,7 @@ bool pick_done(PickResult *r) {
 }
 
 int pick_look(char *msg, size_t n) {
-	unsigned want = R.data ? 0 : IOS_ROM_BN6;
-	for (int i = 0; i < XROM_COUNT; ++i)
-		if (xrom_offered(i) && !XR[i].data) want |= IOS_ROM_X(i);
+	unsigned want = roms_missing();
 	if (!want) return 0;
 	char dir[600];
 	rom_dir(dir, sizeof dir);

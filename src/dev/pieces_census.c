@@ -87,8 +87,6 @@ static void one_run(uint32_t seed) {
 }
 
 int pieces_census_run(const char *dir, int runs) {
-	/* (the other games' ROMs as a run finds them: no research game's areas) */
-	xrom_find_beside();
 	char path[600];
 	snprintf(path, sizeof path, "%s/pieces.txt", dir);
 	FILE *out = fopen(path, "w");

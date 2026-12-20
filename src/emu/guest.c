@@ -252,11 +252,6 @@ bool guest_start(int xrom) {
 	if (ready || failed) return ready && G == g;   /* (one game a process) */
 	failed = true;
 	if (!g) return false;
-	/* (BN4's ROM is read only for research: asked for here, beside BN6's) */
-	if (g == &bn4 && !XR[xrom].data) {
-		xrom_research = true;
-		xrom_find_beside();
-	}
 	/* The differential's guest executes an original Red Sun ROM. Blue
 	 * Moon's prepared buffer and Double Team DS only supply data to the BN6 installers. */
 	if (!XR[xrom].data || (g == &bn4 && xrom_blue_moon())) return false;

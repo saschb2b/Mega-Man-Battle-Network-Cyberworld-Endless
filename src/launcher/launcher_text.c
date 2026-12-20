@@ -13,7 +13,6 @@
 static const char *const words[] = {
 	"ROMS",   /* W_TITLE */
 	"NEEDED",   /* W_NEEDED */
-	"OPTIONAL",   /* W_OPTIONAL */
 	"READY",   /* W_READY */
 	"CHOOSE FILES",   /* W_CHOOSE_FILES */
 	"ADD FOLDER",   /* W_FOLDER */
@@ -43,7 +42,7 @@ const char *launcher_word(LauncherWord w) { return (unsigned)w < W_COUNT ? words
 /* The edition on each cartridge and what it adds to a run. */
 static const struct { const char *shortname, *caption, *brief, *label[3], *tag, *named, *adds; } slots[SLOTS] = {
 	[SLOT_BN6] = { "BN6", "Cybeast Gregar (USA)", "Gregar (USA)", { "GREGAR", "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)",
-		"BN6 Gregar", "" },
+		"BN6 Gregar", "Runs the game." },
 	[SLOT_BN5] = { "BN5", "Double Team DS (USA)", "Double Team DS", { "DS", "DOUBLE", "TEAM DS" }, "BN5 Double Team DS (USA)",
 		"BN5 Double Team DS", "Adds both teams, areas, viruses and chips." },
 	[SLOT_BN4] = { "BN4", "Red Sun (USA)", "Red Sun (USA)", { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)",
@@ -79,11 +78,13 @@ static void list_of(unsigned bits, char *out, size_t n) {
 	}
 }
 
+static const char *needed(int slot) {
+	return slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
+}
+
 void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
-	const char *tag = slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
-	if (!(ROMS_REQUIRED & (1u << slot)))
-		snprintf(out, n, "%s. %s", tag, slots[clamp_slot(slot)].adds);
-	else if (kind & PICK_FILES)
+	const char *tag = needed(slot);
+	if (kind & PICK_FILES)
 		snprintf(out, n, "Add %s to play. Choose a folder or select ROMs.", tag);
 	else if (kind & PICK_FILE)
 		snprintf(out, n, "Add %s to play. Drop files or a folder here (.gba, .nds or .zip).", tag);
@@ -93,16 +94,11 @@ void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
 
 void note_slot_ready(int slot, char *out, size_t n) {
 	int s = clamp_slot(slot);
-	snprintf(out, n, "%s verified. %s", s == SLOT_BN4 && xrom_blue_moon() ? "BN4 Blue Moon (USA)" : slots[s].tag, s == SLOT_BN6 ? "Ready to play." : slots[s].adds);
+	snprintf(out, n, "%s verified. %s", s == SLOT_BN4 && xrom_blue_moon() ? "BN4 Blue Moon (USA)" : slots[s].tag, slots[s].adds);
 }
 
-void note_play(unsigned in, unsigned missing, bool from_title, char *out, size_t n) {
-	char with[64], later[64];
-	list_of(in, with, sizeof with);
-	list_of(missing, later, sizeof later);
-	if (from_title) snprintf(out, n, "Return to the title with %s.", with);
-	else if (!missing) snprintf(out, n, "All ROMs ready. Play with %s.", with);
-	else snprintf(out, n, "Play with %s. Add %s later from the title under Options > Game > ROMs.", with, later);
+void note_play(bool from_title, char *out, size_t n) {
+	snprintf(out, n, "%s", from_title ? "Return to the title." : "All ROMs ready. Play with BN6, BN5 and BN4.");
 }
 
 void note_alt(unsigned kind, char *out, size_t n) {
@@ -117,7 +113,7 @@ void note_added(unsigned added, unsigned already, unsigned in, char *out, size_t
 	unsigned need = ROMS_REQUIRED & ~in;
 	for (int s = 0; s < SLOTS; ++s) {
 		if (!(need & (1u << s))) continue;
-		snprintf(out, n, "%s ready. Add %s to play.", games, slots[s].tag);
+		snprintf(out, n, "%s %s. Add %s to play.", games, added ? "ready" : "already here", needed(s));
 		return;
 	}
 	snprintf(out, n, "%s %s. Ready to play.", games, added ? "added" : "already here");
@@ -141,12 +137,6 @@ void note_problem(const char *why, int rejected, unsigned added, char *out, size
 	if (rejected > 1) snprintf(out, n, "%d skipped. %s", rejected, why);
 	else if (added) snprintf(out, n, "%s added. %s", games, why);
 	else snprintf(out, n, "%s", why);
-}
-
-void note_gone(unsigned gone, char *out, size_t n) {
-	char games[64];
-	list_of(gone, games, sizeof games);
-	snprintf(out, n, "Missing %s. Add %s again or play without %s.", games, gone & (gone - 1) ? "them" : "it", gone & (gone - 1) ? "them" : "it");
 }
 
 /* The other versions of the games on the cartridges, by their header's

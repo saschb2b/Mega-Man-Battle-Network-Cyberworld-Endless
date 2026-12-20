@@ -7171,7 +7171,7 @@ static void test_chips_image(void) {
 	chip_desc(204, desc, sizeof desc);
 	CHECK(!strcmp(ci.name, "BN5-9") && !strcmp(ci.codes, "LMN") && ci.mb == 10 && chips_sits_out(204) && !chips_sits_out(1) && chips_bn5(204) && !chips_from_bn5(),
 		"chips: BN5's WideSht1 without its ROM a placeholder of its codes, sitting out (%s %s %d)", ci.name, ci.codes, ci.mb);
-	CHECK(!strcmp(desc, "Needs BN5 ROM back to battle"), "chips: the placeholder's description (%s)", desc);
+	CHECK(!strcmp(desc, "Unusable on this system"), "chips: the placeholder's description (%s)", desc);
 	test_pet_card();
 	CHECK(chips_record(511) && chips_record(1023) && !chips_record(1024) && get16(chips_record(204) + BN6_CHIP_ID_SORT) == 204,
 		"chips: 1024 records, the registry's its id's sort place");
@@ -7179,7 +7179,7 @@ static void test_chips_image(void) {
 	chip_info(527, &ci);
 	chip_desc(527, desc, sizeof desc);
 	CHECK(!strcmp(ci.name, "BN4-82") && !strcmp(ci.codes, "*") && ci.mb == 23 && chips_sits_out(527) && chips_bn4(527) && !chips_bn5(527) && !chips_bn4(204) &&
-		!strcmp(desc, "Needs BN4 ROM back to battle") && get16(chips_record(527) + BN6_CHIP_ID_SORT) == 527,
+		!strcmp(desc, "Unusable on this system") && get16(chips_record(527) + BN6_CHIP_ID_SORT) == 527,
 		"chips: BN4's Hole without its ROM a placeholder of its code and MB, sitting out (%s %s %d: %s)", ci.name, ci.codes, ci.mb, desc);
 	/* (BN6's own DarkChips, which BN6 keeps no description for: ours without BN5's ROM; every DarkChip a run can hand out, the twelve
 	 * kinds' chips and BN4's dark ones, has a description) */
@@ -7990,26 +7990,28 @@ static void test_qr(void) {
 /* The launcher (src/launcher/, issue #97): when it shows at a start, and
  * what it says of the saves */
 static void test_launcher(void) {
-	RomRecord none = { 0 }, both = { true, { true, true } }, six = { true, { true, false } }, all = { true, { true, true, true } };
-	RomRecord now_none = { true, { false } };
-	CHECK(roms_launcher_wanted(false, six, none), "launcher: shown at a first start");
-	CHECK(roms_launcher_wanted(false, now_none, both), "launcher: shown without BN6");
-	CHECK(roms_launcher_wanted(false, six, both), "launcher: shown where BN5 has gone");
-	CHECK(roms_launcher_wanted(false, both, all), "launcher: shown where BN4 has gone");
-	CHECK(!roms_launcher_wanted(false, both, six), "launcher: not shown for BN5 come since (the title says so)");
-	CHECK(!roms_launcher_wanted(false, six, six) && !roms_launcher_wanted(false, both, both), "launcher: not shown where nothing changed");
-	CHECK(roms_launcher_wanted(true, both, both), "launcher: shown when asked for");
 	char said[400];
-	/* its notes for the cartridges shown: BN5's as before BN4 was added, BN4's beside it */
 	unsigned two = 1u << SLOT_BN6 | 1u << SLOT_BN5, three = two | 1u << SLOT_BN4;
-	note_play(1u << SLOT_BN6, 1u << SLOT_BN5, false, said, sizeof said);
-	CHECK(strstr(said, "Play with BN6") && strstr(said, "BN5 later"), "launcher: no other game needed (%s)", said);
-	note_play(three, 0, true, said, sizeof said);
-	CHECK(strstr(said, "title") && strstr(said, "BN6, BN5 and BN4"), "launcher: all ready on return (%s)", said);
+	uint8_t byte, *six = R.data, *five = XR[XROM_BN5_DS_US].data, *four = XR[XROM_BN4_RED_SUN_US].data;
+	for (unsigned in = 0; in <= three; ++in) {
+		R.data = in & (1u << SLOT_BN6) ? &byte : NULL;
+		XR[XROM_BN5_DS_US].data = in & (1u << SLOT_BN5) ? &byte : NULL;
+		XR[XROM_BN4_RED_SUN_US].data = in & (1u << SLOT_BN4) ? &byte : NULL;
+		CHECK(roms_loaded() == in && roms_missing() == (three & ~in), "launcher: exactly the empty slots still needed for %u", in);
+	}
+	R.data = six;
+	XR[XROM_BN5_DS_US].data = five;
+	XR[XROM_BN4_RED_SUN_US].data = four;
+	note_play(false, said, sizeof said);
+	CHECK(strstr(said, "BN6, BN5 and BN4"), "launcher: all ready (%s)", said);
+	note_slot_ready(SLOT_BN6, said, sizeof said);
+	CHECK(!strstr(said, "Ready to play"), "launcher: Gregar alone never promises play (%s)", said);
+	note_added(1u << SLOT_BN6, 0, 1u << SLOT_BN6, said, sizeof said);
+	CHECK(strstr(said, "Double Team DS"), "launcher: BN5 must be the DS edition (%s)", said);
+	note_added(1u << SLOT_BN5, 0, two, said, sizeof said);
+	CHECK(strstr(said, "Red Sun or Blue Moon"), "launcher: both choices for the last slot (%s)", said);
 	note_slot_ready(SLOT_BN4, said, sizeof said);
 	CHECK(strstr(said, "Red Sun (USA)") && strstr(said, "chips"), "launcher: what BN4 lends (%s)", said);
-	note_gone(three & ~ROMS_REQUIRED, said, sizeof said);
-	CHECK(strstr(said, "BN5 and BN4") && strstr(said, "play"), "launcher: two missing (%s)", said);
 	note_added(1u << SLOT_BN4, 0, 1u << SLOT_BN4, said, sizeof said);
 	CHECK(strstr(said, "BN4 ready") && strstr(said, "Gregar (USA)"), "launcher: bring BN4 first (%s)", said);
 	note_added(three, 0, three, said, sizeof said);

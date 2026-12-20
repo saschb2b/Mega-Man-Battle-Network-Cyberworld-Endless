@@ -91,7 +91,7 @@ static int row_new(int row) {
 }
 
 /* a page's rows: the run's four; the helpers shown; the extras shown, by
- * EXTRA_* (the older nets only where another game's ROM is read) */
+ * EXTRA_* (the older nets on every system except PSP) */
 static int rows_of(int tab, int row[ROWS_MAX]) {
 	int n = 0;
 	if (tab == TAB_RUN)

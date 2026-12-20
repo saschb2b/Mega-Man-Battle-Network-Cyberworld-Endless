@@ -79,11 +79,8 @@ static struct {
 	SDL_Texture *tex;
 } S;
 
-/* the "BN5 found" note (found_words): from the title's frame FOUND_AT, on
- * its first entry only, so a run's end does not say it again */
-#define FOUND_AT 30
-#define FOUND_LEN 150
-/* ... and the last update's word (title_version_note), after it where both are said */
+/* The last update on the first visit to the title. */
+#define UPDATED_AT 30
 #define UPDATED_LEN 180
 /* ... and that CONTINUE's checkpoint did not load (issue #1000) */
 #define UNLOADED_LEN 420
@@ -348,8 +345,8 @@ static void jack_in(void);
 /* SELECT, on the title and its menu: Options, as the menu's OPTIONS
  * (a quiet shortcut the hint no longer names: the row is what shows);
  * with L held, the developer's sprite gallery, which SELECT alone opened
- * before. R: the ROMs' screen, the launcher, to add BN5 after the first
- * start (issue #97), where the build has one. L alone: SAVES (saves.h),
+ * before. R opens the ROMs screen (issue #97) where the build has one.
+ * L alone: SAVES (saves.h),
  * kept off the menu's ROM-drawn rows. True when it took the press. */
 static bool select_pressed(void) {
 	if (btn_pressed(BTN_R) && launcher_open()) {
@@ -704,42 +701,12 @@ static void render(void) {
 	SDL_UpdateTexture(S.tex, NULL, px, 240 * 4);
 }
 
-/* Other ROMs found beside BN6's, said once at startup. The note's age
- * goes into *t even with no other ROM, for the update note that follows. */
-static bool found_words(char *s, size_t len, int *t) {
-	int n = 0;
-	s[0] = 0;
-	*t = entries == 1 ? S.t - FOUND_AT : 0;
-	for (int i = 0; i < XROM_COUNT; ++i)
-		if (XR[i].data && xrom_offered(i)) {
-			size_t m = strlen(s);
-			snprintf(s + m, len - m, "%s%s", m ? " + " : "", XR[i].layout->tag);
-			++n;
-		}
-	if (!s[0]) return false;
-	/* (and what it lends: "BN5 found" told a playtester nothing of his
-	 * run, session 62; its areas, towns, songs and Navis join the net's,
-	 * docs/multirom/) */
-	size_t m = strlen(s);
-	/* (two or more: what each lends is not one Net, and the line must fit the picture's width) */
-	snprintf(s + m, len - m, n > 1 ? " found: both join ours" : " found: its Net joins ours");
-	return true;
-}
-
-/* The note in the state's words (capture.c; tests/scenarios' xrom_*):
- * `found` what it says, "nothing" where BN6's ROM stands alone, and
- * `foundnote` whether it is up now, due (the title's first frames), gone,
- * or none */
-void title_found_describe(FILE *f) {
-	char s[64];
-	int t;
-	bool any = found_words(s, sizeof s, &t);
-	fprintf(f, "found %s\nfoundnote %s\n", any ? s : "nothing", !any ? "none" : t <= 0 ? (entries == 1 ? "due" : "gone") : t < FOUND_LEN ? "up" : "gone");
+void title_unloaded_describe(FILE *f) {
 	fprintf(f, "unloaded %s\n", S.unloaded && S.t < UNLOADED_LEN ? "up" : "none");
 }
 
 /* Only the topmost notice gets the line. A failed CONTINUE takes
- * precedence over sync, then the ROMs found and the last update. */
+ * precedence over sync, then the last update. */
 static bool top_note(char *s, size_t n, int *t, int *len) {
 	if (S.unloaded && S.t < UNLOADED_LEN) {
 		snprintf(s, n, "%s", saves_unloaded_note());
@@ -748,12 +715,8 @@ static bool top_note(char *s, size_t n, int *t, int *len) {
 		return true;
 	}
 	if (saves_cloud_note(s, n, t, len)) return true;
-	if (entries != 1 || S.t <= FOUND_AT) return false;
-	if (found_words(s, n, t)) {
-		*len = FOUND_LEN;
-		if (*t < FOUND_LEN) return true;
-		*t -= FOUND_LEN;
-	}
+	if (entries != 1) return false;
+	*t = S.t - UPDATED_AT;
 	*len = UPDATED_LEN;
 	return *t > 0 && *t < UPDATED_LEN && title_version_note(s, n);
 }

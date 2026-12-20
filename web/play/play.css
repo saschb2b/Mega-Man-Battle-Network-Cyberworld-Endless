@@ -188,7 +188,7 @@ body:not(.playing) .hints, .touch-play > .console > #app > .pet-band { display: 
 /* The cartridge slots follow the game's launcher (src/launcher/):
  * an open spot until the ROM is in, then the cartridge, its label in its
  * game's colours with the game's face, drawn from the ROM by app.js (never
- * a file of the site). BN6 leads, the two optional games beside it. */
+ * a file of the site). All three slots must be filled. */
 .carts { display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: calc(3 * var(--px, 3px)); }
 .cart.main { --k: max(1.5px, calc(0.88 * var(--px, 3px))); }
 .cart.extra { --k: max(1.2px, calc(0.64 * var(--px, 3px))); }
@@ -222,8 +222,7 @@ body:not(.playing) .hints, .touch-play > .console > #app > .pet-band { display: 
 .cart:hover .spot, .cart:focus-visible .spot { background-image: url(../assets/ui/cart-spot-on.png); }
 .cart .spot b { font: 700 calc(11 * var(--k))/0.8 var(--caps); color: #6bdeff; }
 .cart .spot .big { font: 700 calc(13 * var(--k))/1 var(--caps); color: #6bdeff; text-shadow: var(--k) var(--k) 0 #00314a; }
-.cart .spot .need { font: 700 calc(4.5 * var(--k))/1 var(--caps); color: var(--pet-dim); text-transform: uppercase; }
-#cart-bn6 .spot .need { color: var(--orange); }
+.cart .spot .need { font: 700 calc(4.5 * var(--k))/1 var(--caps); color: var(--orange); text-transform: uppercase; }
 .cart:hover .spot b, .cart:focus-visible .spot b, .cart:hover .spot .need, .cart:focus-visible .spot .need { color: var(--gold); }
 .cart .shell { display: none; background-image: url(../assets/ui/cart-bn6.png); }
 #cart-bn5 .shell { background-image: url(../assets/ui/cart-bn5.png); }

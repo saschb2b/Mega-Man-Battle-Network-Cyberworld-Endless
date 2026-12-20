@@ -109,14 +109,16 @@ MANY = {
     ]),
     **{f'helper-{name}': dict(START=SETUP, STEPS=switched('help', k, 'helpers', 0, 1 << k)) for k, name in enumerate(HELPERS)},
     **{f'extra-{name}-off': dict(START=SETUP, STEPS=switched('extras', k, 'extrasoff', 0, 1 << k)) for k, name in enumerate(EXTRAS)},
-    # the older nets' row shows only with another game's ROM read (BN5's here)
-    'extra-older-nets-off': dict(START=SETUP, NEEDS=('bn5',), STEPS=switched('extras', 5, 'extrasoff', 0, 32)),
+    # All three games are required, but a player may still switch off Older nets.
+    'extra-older-nets-off': dict(START=SETUP, NEEDS=('bn5', 'bn4'), STEPS=switched('extras', 5, 'extrasoff', 0, 32)),
     'extra-seasonal-off': dict(START=SETUP, STEPS=switched('extras', 6, 'extrasoff', 0, 64)),
-    'extra-older-nets-not-shown-without-another-rom': dict(START=SETUP, STEPS=[
+    'extra-older-nets-between-dark-and-seasonal': dict(START=SETUP, STEPS=[
         ('repeat', 'press R; wait 10', 'tab=extras', 3),
         ('repeat', 'press DOWN; wait 6', 'row=4', 8),
         ('do', 'press DOWN; wait 6'),
-        ('expect', 'row=6'),                      # DarkChips, the fifth, then Seasonal: the older nets' row not there
+        ('expect', 'row=5'),
+        ('do', 'press DOWN; wait 6'),
+        ('expect', 'row=6'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'row=foot'),
     ]),

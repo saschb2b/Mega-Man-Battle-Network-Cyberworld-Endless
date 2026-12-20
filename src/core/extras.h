@@ -7,8 +7,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* Whether the setup shows extra `e`: every one, but the older nets only
- * where another game's ROM is read, as nothing of theirs comes without */
+/* Only the PSP lacks the older nets. */
 bool extra_shown(int e);
 /* The names of the extras switched off in `off` (1 << EXTRA_* each), apart
  * by `sep`, into buf; how many */

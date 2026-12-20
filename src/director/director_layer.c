@@ -292,8 +292,6 @@ static void building_word(void) {
 void director_net_biome_arg(const char *v) {
 	if (v[0] == 'x') {
 		director_debug_area = run_debug_area = NET_AREAS + atoi(v + 1);
-		/* (a held area of a game read for research alone, BN4's: read and shown) */
-		xarea_review(director_debug_area);
 	} else director_debug_biome = atoi(v);
 }
 

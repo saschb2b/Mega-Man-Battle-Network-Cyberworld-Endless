@@ -113,8 +113,7 @@ void launcher_layout(LauncherLayout *lay) {
 	lay->body = (SDL_Rect){ sl + FRAME, st + HEAD_H + FRAME, w - 2 * FRAME, h - HEAD_H - 2 * FRAME };
 	int iw = lay->body.w - 2 * PAD, ih = lay->body.h - 2 * PAD, ix = lay->body.x + PAD, iy = lay->body.y + PAD;
 	int slot[SLOTS], n = shown_slots(slot);
-	bool missing = roms_shown_set(true) != roms_shown_set(false);
-	bool alt = missing && (L.kinds || launcher_target() == FOCUS_PLAY);
+	bool alt = roms_missing() && L.kinds;
 	int bh = lay->upright ? BUTTON_H + 4 + (alt ? BUTTON_H + 9 : 0) : BUTTON_H;
 	lay->rows = lay->upright && carts_h(lay, n) + 2 * GAP + 3 * LINE + bh > ih;
 	if (lay->rows) bh = BUTTON_H;
@@ -146,8 +145,7 @@ void launcher_layout(LauncherLayout *lay) {
 
 /* ---- the picture ---- */
 
-/* A count of verified cartridges, independent of the requirement for
- * Play. Give the available action its bound key on the right. */
+/* Count the verified cartridges. Give the available action its bound key on the right. */
 static void heading(SDL_Rect hd) {
 	const char *title = launcher_word(W_TITLE);
 	int tx = hd.x + 8, ty = hd.y + (HEAD_H - 7) / 2;
@@ -231,12 +229,10 @@ static void cartridge_or_spot(const LauncherLayout *lay, int slot) {
 	art_plus(cx, mid - (lay->size == CART_COMPACT ? 11 : 12), lit ? PET_GOLD : PET_CYAN_HI);
 	pixfont_draw(cx, mid - 3, slot_short(slot), lit ? PET_WHITE : PET_CYAN_HI, ink_shade(), PIXFONT_CENTER, 2);
 	/* Keep the requirement visible under the cursor too. */
-	bool required = (ROMS_REQUIRED & (1u << slot)) != 0;
-	LauncherWord w = busy ? W_WAITING : required ? W_NEEDED : W_OPTIONAL;
-	SDL_Color c = busy || lit || required ? PET_GOLD : PET_WHITE;
+	LauncherWord w = busy ? W_WAITING : W_NEEDED;
 	char word[32];
 	snprintf(word, sizeof word, "%s%s", launcher_word(w), busy ? &"..."[2 - (L.t / 12) % 3] : "");
-	pixfont_draw(cx, r.y + r.h - (lay->size == CART_COMPACT ? 11 : 13), word, c, ink_shade(), PIXFONT_CENTER, 1);
+	pixfont_draw(cx, r.y + r.h - (lay->size == CART_COMPACT ? 11 : 13), word, PET_GOLD, ink_shade(), PIXFONT_CENTER, 1);
 }
 
 static void captions(const LauncherLayout *lay) {

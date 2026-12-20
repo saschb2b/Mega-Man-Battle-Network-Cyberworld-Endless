@@ -1,21 +1,18 @@
 /* MegaMan and Lan where the nets meet (docs/multirom/one-net.md: the
  * telegraph; docs/voice/rules.md): an older net's area fought our way, the first
- * visitor of the other net, the deep's both nets; and, a run continued
- * without BN5's ROM, the chips and Souls of BN5's that wait for it. */
+ * visitor of the other net, the deep's both nets. */
 #include "nets_words.h"
 
 #include <stdio.h>
 #include <string.h>
 
-#include "chips.h"
+#include "bn6.h"
 #include "cinema.h"
 #include "data.h"
-#include "director_folder.h"
 #include "director_state.h"
 #include "emu.h"
 #include "powers.h"
 #include "save.h"
-#include "souls.h"
 #include "talk.h"
 #include "visitor_families.h"
 #include "visitors.h"
@@ -89,7 +86,7 @@ static bool quiet(void) {
 /* MegaMan on the first family of another net a profile met: one of the older Net's
  * (BN5's or BN4's) in a battle of ours, or one of ours in the older Net's
  * (docs/multirom/one-net.md, One net: the telegraph), named by its family */
-static void visitor_words(void) {
+void nets_words_due(void) {
 	if (!D.visitor_due || !quiet()) return;
 	char name[24], words[240];
 	enemy_name(visitor_id(visitor_net(D.visitor_family), D.visitor_family, 0), name, sizeof name);
@@ -115,35 +112,4 @@ static void visitor_words(void) {
 	D.visitor_due = 0;
 	profile.visitor_taught = 1;
 	profile_save();
-}
-
-/* (a run continued: the folder's chips and the run's Souls of BN5's that
- * wait for its ROM, looked for once) */
-static void resumed(void) {
-	if (!D.resumed) return;
-	D.resumed = false;
-	D.old_chips_due = folder_old_chips_out();
-	D.old_souls_due = souls_held() && !chips_from_bn5();
-}
-
-/* After a CONTINUE without BN5's ROM (docs/multirom/one-net.md, One net: the
- * design, call 4): the run's folder holding chips of BN5's, they sit out of
- * battles until it is back; the run holding Souls, they sleep till then.
- * MegaMan says so, on the map, once. */
-static void old_net_words(void) {
-	if ((!D.old_chips_due && !D.old_souls_due) || !quiet()) return;
-	char words[320];
-	int k = 0;
-	if (D.old_chips_due)
-		k = snprintf(words, sizeof words, "@M Huh? Some of our chips came from the older Net...|@L And its cartridge isn't here!|"
-			"@M Right. They'll sit out until it's back!");
-	if (D.old_souls_due && k < (int)sizeof words)
-		snprintf(words + k, sizeof words - (size_t)k, "%s@M I can't feel the old Souls,Lan...|@M Not till the older Net's back.", k ? "|" : "");
-	if (talk_start(words, FACE_MEGAMAN)) D.old_chips_due = D.old_souls_due = false;
-}
-
-void nets_words_due(void) {
-	resumed();
-	visitor_words();
-	old_net_words();
 }

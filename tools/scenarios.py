@@ -215,6 +215,10 @@ def have_roms():
     return have
 
 
+# Only fixtures deliberately isolating games can skip the full-set check.
+PARTIAL_FOLDERS = set()
+
+
 def rom_folder(roms, needs):
     """A folder of BN6's ROM and those a scenario needs, no other (links, in
     .build): a scenario plays the same game whatever else the ROM folder
@@ -223,6 +227,8 @@ def rom_folder(roms, needs):
     names = ['bn6', *sorted(needs)]
     d = os.path.join(WORK, '.roms', '+'.join(names))
     os.makedirs(d, exist_ok=True)
+    if set(needs) != set(ROMS):
+        PARTIAL_FOLDERS.add(d)
     for name in names:
         link = os.path.join(d, name + ('.nds' if name == 'bn5' else '.gba'))
         if os.path.realpath(link) != os.path.realpath(roms[name]):
@@ -418,6 +424,8 @@ def start(h, spec, fresh, roms):
     LIVE.add(h)
     commands, args, env, _ = cw.parse_start(placed(h, spec))
     seed, args = cw.take_seed(args, 1)
+    if roms in PARTIAL_FOLDERS:
+        env.setdefault('CYBERWORLD_TEST_ROMS', 'partial')
     # (every game a scenario or the fuzz starts goes online on this machine alone: tools/scenarios_online.py)
     play.launch(h, seed, fresh, args + ['--rom-dir', roms], {**online.ENV, **env}, cw.BIN, keep_bin=False,
                 stopping=lambda: bool(STOPPING), spawn_lock=online.SPAWN_LOCK)

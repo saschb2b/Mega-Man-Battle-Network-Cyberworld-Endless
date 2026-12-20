@@ -93,19 +93,16 @@ bool netpass_screen_shown(void) { return N.shown; }
 /* (a set grown since, a game more in it: the stamps it took away land again) */
 static bool grown(Seen seen) { return seen.games < netpass_games(); }
 
-/* (a full pass holds every stamp, or, on a system of one extra ROM, the Square's and Trade's: netpass_stamps) */
 bool netpass_stamp_due(void) {
 	Seen seen = seen_read();
 	int held = netpass_stamps();
 	return netpass_full() && (seen.stamps < held || (grown(seen) && seen.stamps == held));
 }
 
-/* (stamps taken by the set's growth: all but the Square's from a game whose pass is no longer full, the Arena's and the
- * DeepNet's from a full pass on a system of one extra ROM; on such a system with no game in, nothing is said until one is:
- * its new slot could not bring back what the greeter's word names) */
+/* Only old partial fixtures can lose stamps when the set grows. */
 bool netpass_grew_due(void) {
 	Seen seen = seen_read();
-	return seen.stamps == STAMP_COUNT && seen.stamps > netpass_stamps() && grown(seen) && (netpass_full() || !netpass_one_extra());
+	return seen.stamps == STAMP_COUNT && !netpass_full() && grown(seen);
 }
 
 void netpass_grew_begin(void) {

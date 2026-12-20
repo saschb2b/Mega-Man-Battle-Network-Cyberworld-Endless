@@ -12,15 +12,12 @@
  * xrom_offered); a set of them as bits, 1 << SLOT_* */
 enum { SLOT_BN6, SLOT_BN5, SLOT_BN4, SLOTS };
 
-/* The launcher's gate, independent of discovery order. */
-enum { ROMS_REQUIRED = 1u << SLOT_BN6 };
-
 /* What a note is about: its colour */
 enum { NOTE_INFO, NOTE_GOOD, NOTE_BAD };
 
 /* The words that stand alone */
 typedef enum {
-	W_TITLE, W_NEEDED, W_OPTIONAL, W_READY,
+	W_TITLE, W_NEEDED, W_READY,
 	W_CHOOSE_FILES, W_FOLDER, W_FILES, W_LOOK_AGAIN, W_WAITING,
 	W_PLAY, W_DONE, W_ADD, W_BACK, W_SCAN,
 	W_NO_MATCH, W_NO_FILES, W_RESCAN, W_CANCELLED, W_FAILED,
@@ -39,7 +36,7 @@ const char *slot_label(int slot, int line, bool large);
 /* The cursor's note and the results of a whole selection. */
 void note_slot_empty(int slot, unsigned kind, char *out, size_t n);
 void note_slot_ready(int slot, char *out, size_t n);
-void note_play(unsigned in, unsigned missing, bool from_title, char *out, size_t n);
+void note_play(bool from_title, char *out, size_t n);
 void note_alt(unsigned kind, char *out, size_t n);
 void note_added(unsigned added, unsigned already, unsigned in, char *out, size_t n);
 void note_not_kept(unsigned lost, char *out, size_t n);
@@ -47,7 +44,6 @@ void note_refused(const char *file, const char *why, char *out, size_t n);
 void note_problem(const char *why, int rejected, unsigned added, char *out, size_t n);
 int refuse_slot(const char code[4], unsigned shown);
 const char *refuse_why(const char code[4], int slot_of_code, bool changed, unsigned shown);
-void note_gone(unsigned gone, char *out, size_t n);
 
 /* The saves' line: where they are kept. A phone's is two lines, the first
  * one standing alone where there is room for no more: its folder's name

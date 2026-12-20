@@ -9,11 +9,7 @@
 #include "run.h"
 
 bool extra_shown(int e) {
-	if (e < 0 || e >= EXTRAS) return false;
-	if (e != EXTRA_OLDER) return true;
-	for (int x = 0; x < XROM_COUNT; ++x)
-		if (XR[x].data && xrom_offered(x)) return true;
-	return false;
+	return e >= 0 && e < EXTRAS && (e != EXTRA_OLDER || ROMS_REQUIRED != ROM_BN6_BIT);
 }
 
 int extras_off_names(char *buf, size_t n, unsigned off, const char *sep) {

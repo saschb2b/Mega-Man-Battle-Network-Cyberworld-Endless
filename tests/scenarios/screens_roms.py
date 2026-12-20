@@ -1,14 +1,12 @@
-"""The ROMs screen (src/launcher/, issue #97): with no ROM (add files, a
-wrong file and an archive refused with a reason, BN6 dropped in and
-played, its copy found by the next start), with BN6 alone, with BN5 or
-BN4 beside it or dropped in later, and brought back from the title with
-R; and a start with no ROM and no ROMs screen, which says where to put
-it."""
+"""Three verified ROMs before PLAY. Selections may arrive in any order,
+or together. A partial set stays in the launcher or stops at the error
+screen on a system without a picker."""
 
 # (HOME the game's own folder: with no ROM the screen looks where downloads
 # and front ends keep theirs, and would find this machine's)
 LAUNCHER = 'HOME={dir} --scene launcher'
-TITLE = 'HOME={dir} --scene title'
+TITLE = 'CYBERWORLD_TEST_ROMS=strict HOME={dir} --scene title'
+ALL = ('bn5', 'bn4')
 PLAY = [   # PLAY: the game begins on its title
     ('expect', 'romfocus=play'),
     ('do', 'press A; wait 10'),
@@ -18,25 +16,26 @@ PLAY = [   # PLAY: the game begins on its title
 
 
 def beside(game):
-    """Another game's ROM in the folder beside BN6's: read at the start, its cartridge in."""
+    missing = 'bn5' if game == 'bn4' else 'bn4'
     return dict(START=LAUNCHER, NEEDS=(game,), STEPS=[
-        ('expect', f'roms~{game}'),
-        ('expect', 'roms~bn6'),
-        *PLAY,
-        ('expect', f'roms~{game}'),
+        ('expect', f'roms=bn6 {game}'),
+        ('expect', f'romfocus={missing}'),
+        ('do', 'press START; wait 20'),
+        ('expect', 'screen=launcher'),
     ])
 
 
 def dropped(game):
-    """... dropped on the screen later: taken, its copy kept, read again by the next start."""
-    return dict(START=LAUNCHER, NEEDS=(game,), ROMS=('bn6',), STEPS=[
-        ('expect', 'roms=bn6'),
+    other = 'bn5' if game == 'bn4' else 'bn4'
+    return dict(START=LAUNCHER, NEEDS=ALL, ROMS=('bn6', other), STEPS=[
+        ('expect', f'romfocus={game}'),
         ('do', 'drop {%s}; wait 30' % game),
-        ('until', f'roms~{game}', 600),
+        ('until', 'roms=bn6 bn5 bn4', 600),
         ('expect', 'romnotekind=good'),
         *PLAY,
         ('restart', TITLE),
-        ('expect', f'roms~{game}'),
+        ('expect', 'screen=title'),
+        ('expect', 'roms=bn6 bn5 bn4'),
     ])
 
 
@@ -45,18 +44,20 @@ MANY = {
         ('expect', 'screen=launcher'),
         ('expect', 'roms=bn6'),
         ('expect', 'cartridges=bn6 bn5 bn4'),     # the other games' spots stand open
-        *PLAY,
-        ('expect', 'roms=bn6'),
+        ('expect', 'romfocus=bn5'),
+        ('expect', 'romnote~Double Team DS'),
+        ('do', 'press START; wait 20'),
+        ('expect', 'screen=launcher'),
     ]),
-    # START plays from any place on the screen once BN6 is in
-    'start-plays': dict(START=LAUNCHER, STEPS=[
+    # START plays from any place on the screen with a complete set.
+    'start-plays': dict(START=LAUNCHER, NEEDS=ALL, STEPS=[
         ('do', 'wait 20; press UP; wait 6'),
         ('expect', 'romfocus!=play'),
         ('do', 'press START; wait 10'),
         ('until', 'screen=title', 600),
     ]),
     # the cursor walks the cartridges and the buttons; an empty spot with no chooser says where to put the ROM
-    'the-cursor-walks': dict(START=LAUNCHER, STEPS=[
+    'the-cursor-walks': dict(START=LAUNCHER, NEEDS=ALL, STEPS=[
         ('expect', 'romfocus=play'),
         ('do', 'press UP; wait 6'),
         ('expect', 'romfocus=bn4'),               # over PLAY: the last cartridge
@@ -98,17 +99,22 @@ MANY = {
         ('expect', 'roms=none'),
         ('expect', 'romfocus=bn6'),
     ]),
-    # BN6 dropped on the empty screen: its cartridge in, the cursor on PLAY, the game; its copy
-    # kept in the ROM folder, where the next start finds it
-    'bn6-dropped-in-and-played': dict(START=LAUNCHER, ROMS=(), STEPS=[
-        ('expect', 'roms=none'),
+    'one-at-a-time': dict(START=LAUNCHER, NEEDS=ALL, ROMS=(), STEPS=[
         ('do', 'wait 20; drop {bn6}; wait 30'),
-        ('until', 'roms=bn6', 600),
-        ('expect', 'romnotekind=good'),
+        ('expect', 'romfocus=bn5'),
+        ('expect', 'romnote~Double Team DS'),
+        ('do', 'drop {bn5}; wait 30'),
+        ('expect', 'romfocus=bn4'),
+        ('expect', 'romnote~Red Sun or Blue Moon'),
+        ('do', 'press START; wait 20'),
+        ('expect', 'screen=launcher'),
+        ('restart', LAUNCHER),
+        ('expect', 'romfocus=bn4'),
+        ('do', 'drop {bn4}; wait 30'),
         *PLAY,
         ('restart', TITLE),
         ('expect', 'screen=title'),
-        ('expect', 'roms=bn6'),
+        ('expect', 'roms=bn6 bn5 bn4'),
     ]),
     # BN6 chosen with another game's ROM beside it: both come
     'bn6-dropped-in-brings-bn5-beside-it': dict(START=LAUNCHER, NEEDS=('bn5',), ROMS=(), STEPS=[
@@ -116,7 +122,7 @@ MANY = {
         ('do', 'wait 20; drop {roms}/bn6.gba; wait 30'),
         ('until', 'roms=bn6 bn5', 600),
         ('expect', 'romnotekind=good'),
-        *PLAY,
+        ('expect', 'romfocus=bn4'),
     ]),
     # Any cartridge identifies the collection. A drop can be the folder itself.
     'choose-bn4-first': dict(START=LAUNCHER, NEEDS=('bn5', 'bn4'), ROMS=(), STEPS=[
@@ -156,27 +162,27 @@ MANY = {
         ('do', 'drop {bn5}; wait 30; drop {bn5}; wait 30'),
         ('expect', 'roms=bn6 bn5'),
         ('expect', 'romnote~already'),
-        *PLAY,
+        ('expect', 'romfocus=bn4'),
     ]),
-    'drop-on-the-title': dict(START=TITLE, NEEDS=('bn4',), ROMS=('bn6',), STEPS=[
+    'drop-on-the-title': dict(START=TITLE, NEEDS=ALL, STEPS=[
         ('do', 'wait 40; drop {bn4}; wait 20'),
         ('expect', 'screen=launcher'),
-        ('expect', 'roms=bn6 bn4'),
+        ('expect', 'roms=bn6 bn5 bn4'),
         ('do', 'press B; wait 30'),
         ('expect', 'screen=title'),
         ('restart', TITLE),
-        ('expect', 'roms=bn6 bn4'),
+        ('expect', 'roms=bn6 bn5 bn4'),
     ]),
     'bn5-beside-bn6': beside('bn5'),
     'bn4-beside-bn6': beside('bn4'),
     'bn5-dropped-in': dropped('bn5'),
     'bn4-dropped-in': dropped('bn4'),
     # R on the title brings the screen back over the game; B, or PLAY, returns to the title
-    'r-on-the-title-brings-it-back': dict(START=TITLE, STEPS=[
+    'r-on-the-title-brings-it-back': dict(START=TITLE, NEEDS=ALL, STEPS=[
         ('repeat', 'press START; wait 40', 'title=menu'),
         ('do', 'press R; wait 20'),
         ('expect', 'screen=launcher'),
-        ('expect', 'roms=bn6'),
+        ('expect', 'roms=bn6 bn5 bn4'),
         ('do', 'press B; wait 20'),
         ('expect', 'screen=title'),
         ('do', 'wait 30; press R; wait 20'),
@@ -185,6 +191,9 @@ MANY = {
         ('do', 'press A; wait 20'),
         ('expect', 'screen=title'),
     ]),
+    **{f'no-launcher-missing-{game}': dict(START=TITLE + ' --launcher off', NEEDS=needs, STEPS=[
+        ('expect', 'scene=error'),
+    ]) for game, needs in [('bn4', ('bn5',)), ('bn5', ('bn4',)), ('both', ())]},
     # no ROM and no ROMs screen (a handheld's start): the error says so, no game
     'no-rom-and-no-roms-screen': dict(START=TITLE, ROMS=(), STEPS=[
         ('do', 'wait 30'),

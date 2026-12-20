@@ -140,7 +140,7 @@ void saves_refusal(BackupStatus status, const BackupInfo *file, char *out, size_
 		snprintf(made, sizeof made, "Made by %s, newer than this one: update the game first.", file->version[0] ? file->version : "a newer build");
 		why = made;
 		break;
-	case BACKUP_NEEDS_BN5: why = "This run needs BN5 (USA), Colonel or DS."; break;
+	case BACKUP_NEEDS_BN5: why = "This run needs BN5 Double Team DS (USA)."; break;
 	case BACKUP_IO: why = "The saves could not be written here."; break;
 	default: why = "Not a saves file, or damaged."; break;
 	}
@@ -247,7 +247,7 @@ void saves_cloud_compare_note(const BackupInfo *here, bool have, bool unreadable
 void saves_cloud_refused(BackupStatus status, const BackupInfo *cloud, char *out, size_t n) {
 	if (status == BACKUP_NEWER_BUILD || status == BACKUP_NEWER_FORMAT || status == BACKUP_INCOMPATIBLE_RUN)
 		snprintf(out, n, "Cloud: made by %s. Update first.", cloud->version[0] ? cloud->version : "a newer build");
-	else if (status == BACKUP_NEEDS_BN5) snprintf(out, n, "Cloud: its run needs BN5 (USA), Colonel or DS.");
+	else if (status == BACKUP_NEEDS_BN5) snprintf(out, n, "Cloud: its run needs BN5 Double Team DS (USA).");
 	else snprintf(out, n, "Cloud: its saves could not be taken in.");
 }
 

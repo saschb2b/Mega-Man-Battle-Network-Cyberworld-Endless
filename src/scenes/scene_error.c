@@ -9,7 +9,6 @@
 #include "gfx.h"
 #include "minifont.h"
 #include "platform.h"
-#include "rom.h"
 
 static char error_msg[512];
 
@@ -41,17 +40,12 @@ static int wrap_lines(const char *text, int cols, char out[][64], int max) {
 	return n;
 }
 
-/* The message, in the ROM's font when there is one, else in the engine's
- * own (a handheld without its ROM showed a row of bars). */
+/* Even when Gregar is present, the game's font has not been initialised.
+ * Use the same wrapped message for every incomplete set. */
 static void error_draw(void) {
 	SDL_Color bg = lcd_canvas_colour(rgba(8, 16, 48, 255));
 	SDL_SetRenderDrawColor(P.renderer, bg.r, bg.g, bg.b, 255);
 	SDL_RenderClear(P.renderer);
-	if (R.data) {
-		text_draw(P.w / 2, 40, "Cyberworld Endless", WHITE, TEXT_CENTER);
-		text_draw(P.w / 2, 70, error_msg, WHITE, TEXT_CENTER);
-		return;
-	}
 	/* (in the picture's place: a phone held upright has the canvas below
 	 * it for its controls) */
 	char lines[12][64];

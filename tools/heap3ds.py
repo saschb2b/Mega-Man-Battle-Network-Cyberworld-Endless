@@ -118,7 +118,7 @@ def one(bp, rom, case, seed, frames, cap, refuse='', shots=0, more_dev=''):
     mounts = [(os.path.join(rom, 'bn6.gba'), '/rom/bn6.gba:ro')]
     mounts += [(os.path.join(rom, k), f'/rom/{k}:ro') for k in SHA1 if k[:-4] in extras]
     dev = 'god,onehit' + (',' + more_dev if more_dev else '')
-    env = [('LD_PRELOAD', '/src/.build/heap3ds/heap3ds.so'), ('HEAP3DS_CAP', cap), ('HEAP3DS_FIXED', fixed),
+    env = [('CYBERWORLD_TEST_ROMS', 'partial'), ('LD_PRELOAD', '/src/.build/heap3ds/heap3ds.so'), ('HEAP3DS_CAP', cap), ('HEAP3DS_FIXED', fixed),
            ('HEAP3DS_KEEP', CORE_COPY), ('CYBERWORLD_AUTOPILOT', '1')] + ([('HEAP3DS_REFUSE', refuse)] if refuse else [])
     rel = os.path.relpath(data, ROOT).replace(os.sep, '/')   # (the container's path: / on Windows too)
     pictures = ['--shot', ','.join(f'{f}:/src/{rel}/f{f:06d}.bmp' for f in range(shots, frames + 1, shots)[:64])] if shots else []

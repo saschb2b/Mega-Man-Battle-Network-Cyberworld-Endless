@@ -608,54 +608,23 @@ int xrom_ds_song(int song) {
 }
 
 bool xrom_blue_moon(void) { return XR[XROM_BN4_RED_SUN_US].layout == &blue_moon; }
-int xroms_most = XROMS_MOST;
-
-void xroms_dev(const char *spec) {
-	const char *at = strstr(spec, "xroms=");
-	if (at && (at == spec || at[-1] == ',')) xroms_most = atoi(at + 6);
-}
-bool xrom_research;
-static int reviewed = -1;   /* (the area a dev tool reviews, XAREA_ALL every one; -1 none) */
-
-/* The game whose area `area` is (an XRomId), its index among that game's in `*k`; -1 for BN6's or none */
-static int xrom_of_area(int area, int *k) {
-	*k = area - NET_AREAS;
-	for (int i = 0; i < XROM_COUNT && area >= NET_AREAS && *k < XAREAS_MAX; ++i) {
-		if (*k < xlayouts[i].nareas) return i;
-		*k -= xlayouts[i].nareas;
-	}
-	return -1;
-}
 
 const NetAreaDef *net_area_def(int area) {
 	if (area < 0) return NULL;
 	if (area < NET_AREAS) return R.layout ? &R.layout->net_area[area] : NULL;
-	int k, i = xrom_of_area(area, &k);
-	if (i < 0 || !XR[i].data) return NULL;
-	/* (a game read for research: its areas only as a dev tool reviews them) */
-	if (xlayouts[i].research && reviewed != XAREA_ALL && reviewed != area) return NULL;
-	return &xlayouts[i].areas[k];
+	int k = area - NET_AREAS;
+	for (int i = 0; i < XROM_COUNT && k < XAREAS_MAX; ++i) {
+		if (k < xlayouts[i].nareas) return XR[i].data ? &xlayouts[i].areas[k] : NULL;
+		k -= xlayouts[i].nareas;
+	}
+	return NULL;
 }
 
-void xarea_review(int area) {
-	int k, i = xrom_of_area(area, &k);
-	reviewed = area;
-	if (area == XAREA_ALL || (i >= 0 && xlayouts[i].research)) xrom_research = true;
-}
-
-bool xrom_offered(int xrom) { return xrom >= 0 && xrom < XROM_COUNT && (!xlayouts[xrom].research || xrom_research); }
+bool xrom_offered(int xrom) { return xrom >= 0 && xrom < XROM_COUNT && (ROMS_REQUIRED & ROM_X_BIT(xrom)); }
 
 const XRomLayout *xrom_layout(int xrom) { return xrom >= 0 && xrom < XROM_COUNT ? &xlayouts[xrom] : NULL; }
 
 #ifdef __EMSCRIPTEN__
-/* The browser's page (web/play/app.js) asks before it takes a file: 1
- * where the extra ROM of header game code `code` is offered */
-int cw_rom_offered(const char *code);
-EMSCRIPTEN_KEEPALIVE int cw_rom_offered(const char *code) { return code && strlen(code) == 4 && xrom_offered(xrom_of_code(code)); }
-/* ... and with ?dev=showbn4, the research ROMs offered for review, as --dev showbn4 */
-void cw_rom_research(void);
-EMSCRIPTEN_KEEPALIVE void cw_rom_research(void) { xrom_research = true; }
-
 /* A local HTTP server on the player's LAN may lack Web Crypto. */
 const char *cw_rom_digest(void);
 EMSCRIPTEN_KEEPALIVE const char *cw_rom_digest(void) {
@@ -761,11 +730,7 @@ int xrom_of_code(const char *code) {
 	return -1;
 }
 
-bool xrom_missing(void) {
-	for (int i = 0; i < XROM_COUNT; ++i)
-		if (xrom_offered(i) && !XR[i].data) return true;
-	return false;
-}
+bool xrom_missing(void) { return (roms_missing() & ~ROM_BN6_BIT) != 0; }
 
 int xrom_find(const char *dir) {
 	DIR *d = xrom_missing() ? opendir(dir) : NULL;

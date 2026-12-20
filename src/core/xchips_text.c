@@ -1,17 +1,13 @@
-/* The PET's words for a chip of BN5's without its ROM (xchips_text.h). */
+/* The PET's words for a saved chip from an unavailable game (xchips_text.h). */
 #include "xchips_text.h"
 
 #include <stdio.h>
 
 #include "xchips_partner.h"
 
-void xchips_text_name(int bn5, char *out, size_t n) { snprintf(out, n, "BN5-%d", bn5); }
+void xchips_text_name(int game, int chip, char *out, size_t n) { snprintf(out, n, "BN%d-%d", game, chip); }
 
-const char *const xchips_text_desc[3] = { "Needs BN5", "ROM back", "to battle" };
-
-void xchips_text_name4(int bn4, char *out, size_t n) { snprintf(out, n, "BN4-%d", bn4); }
-
-const char *const xchips_text_desc4[3] = { "Needs BN4", "ROM back", "to battle" };
+const char *const xchips_text_desc[3] = { "Unusable", "on this", "system" };
 
 /* BN6's own DarkChips (286-290, BN5's names) where BN5's ROM is not read: BN6 keeps no description for them (its archive's
  * entries are three empty lines), so ours, nine letters a line as BN6's are (docs/game/meta/bn6-darkchips.md: each power takes

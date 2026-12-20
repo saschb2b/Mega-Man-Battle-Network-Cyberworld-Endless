@@ -15,9 +15,7 @@
     {
       "id": "bn5",
       "label": "Mega Man Battle Network 5: Double Team DS (USA) ROM (.nds)",
-      "help": "Optional: BN5's net areas, viruses and Navis join your runs.",
-      "role": "dlc",
-      "optional": true,
+      "help": "Use Double Team DS. The GBA editions cannot fill this slot.",
       "formats": [{ "type": "file", "extensions": ["nds", "zip"] }],
       "check": { "ids": ["A5TE"] },
       "dumps": [
@@ -27,9 +25,7 @@
     {
       "id": "bn4",
       "label": "Mega Man Battle Network 4: Red Sun or Blue Moon (USA) ROM (.gba)",
-      "help": "Optional: BN4's net areas, viruses and Navis join your runs.",
-      "role": "dlc",
-      "optional": true,
+      "help": "Choose either Red Sun or Blue Moon.",
       "formats": [{ "type": "file", "extensions": ["gba", "zip"] }],
       "check": { "ids": ["B4WE", "B4BE"] },
       "dumps": [

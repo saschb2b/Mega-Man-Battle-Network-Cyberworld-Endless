@@ -451,8 +451,6 @@ static void world_sources(const char *dir) {
  * world's groups and its internet's, read from beside the BN6 ROM: what
  * its areas could lend a run. */
 static void xrom_sources(const char *dir, int xrom) {
-	xrom_research = true;
-	if (xrom >= 0 && xrom < XROM_COUNT) xrom_find_beside();
 	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data) { printf("extra ROM %d: not found beside %s\n", xrom, R.path); return; }
 	const XRomLayout *x = XR[xrom].layout;
 	printf("%s\n", x->name);
@@ -485,7 +483,6 @@ static void stair_layers(const char *dir, FILE *report, int biome, int area, int
  * an area's art draws whole. */
 static void hand_floor(const char *dir, int area) {
 	static uint8_t cell[MAP_H][MAP_W], pad[MAP_H][MAP_W], way[MAP_H][MAP_W];
-	if (area >= NET_AREAS) { xarea_review(area); xrom_find_beside(); }
 	if (!net_area_def(area)) { printf("atlas: no area %d\n", area); return; }
 	const char *file = getenv("CYBERWORLD_FLOOR");
 	FILE *f = file ? fopen(file, "r") : NULL;
@@ -601,8 +598,6 @@ static int env_int(const char *name, int none);
 /* Another game's net area N alone. */
 static void xrom_area(const char *dir, int n, int seeds) {
 	int area = NET_AREAS + n;
-	xarea_review(area);
-	xrom_find_beside();
 	if (!net_area_def(area)) { printf("area %d: its game's ROM is not beside %s\n", area, R.path); return; }
 	char path[600];
 	snprintf(path, sizeof path, "%s/report.txt", dir);
@@ -733,7 +728,7 @@ static int letter_spec(const char *dir, const char *biomes, int seeds) {
 	case 'x': xrom_sources(dir, atoi(biomes + 1)); return 0;
 	case 'a': if (biomes[1] < '0' || biomes[1] > '9') return -1; xrom_area(dir, atoi(biomes + 1), seeds); return 0;
 	case 'h': hand_floor(dir, atoi(biomes + 1)); return 0;
-	case 'r': xarea_review(XAREA_ALL); xrom_find_beside(); return run_layer(dir, biomes + 1);
+	case 'r': return run_layer(dir, biomes + 1);
 	default: return -1;
 	}
 }
@@ -778,9 +773,8 @@ int atlas_run(const char *spec) {
 	for (int b = 0; b < BIOME_COUNT; ++b)
 		if (want[b]) area_layers(dir, report, b, seeds);
 	/* (and every area another game beside BN6's lends a run, numbered after
-	 * BN6's, held ones and those of a game read for research too:
+	 * BN6's, including held ones:
 	 * docs/multirom/) */
-	if (!strcmp(biomes, "all")) { xarea_review(XAREA_ALL); xrom_find_beside(); }
 	for (int k = 0; k < XAREAS_MAX && !strcmp(biomes, "all"); ++k)
 		if (net_area_def(NET_AREAS + k)) area_layers(dir, report, NET_AREAS + k, seeds);
 	fclose(report);

@@ -58,8 +58,6 @@ static bool xmap_way(int xrom, int group, int number, uint8_t *cells, int *narro
  * layers are held to where fewer than the BN6 area they are laid out as
  * (NetAreaDef.narrows; docs/world/level-design/generator.md, Navigation). */
 static void xareas_run(uint8_t *cells) {
-	xarea_review(XAREA_ALL);
-	xrom_find_beside();
 	for (int k = 0; k < XAREAS_MAX; ++k) {
 		const NetAreaDef *d = net_area_def(NET_AREAS + k);
 		if (!d || d->held) continue;

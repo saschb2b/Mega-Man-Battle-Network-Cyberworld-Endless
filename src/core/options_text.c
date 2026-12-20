@@ -124,7 +124,7 @@ static const char *const words[] = {
 	"Saves",   /* OW_SAVES */
 	"Export, import, or sync your saves across devices",   /* OW_SAVES_NOTE */
 	"ROMs",   /* OW_ROMS */
-	"Add BN5 or BN4 ROMs, or change your ROM folder",   /* OW_ROMS_NOTE */
+	"Check your ROMs or choose a ROM folder",   /* OW_ROMS_NOTE */
 };
 _Static_assert(sizeof words / sizeof *words == OW_COUNT, "a word for each OptionsWord");
 

@@ -84,14 +84,6 @@ void pack_report(int id) {
 
 bool pack_listed(int id) { return (id > 0 && id <= 314) || chips_bn5(id); }
 
-bool folder_old_chips_out(void) {
-	uint16_t folder[BN6_FOLDER_ENTRIES];
-	folder_now(folder);
-	for (int i = 0; i < BN6_FOLDER_ENTRIES && !chips_from_bn5(); ++i)
-		if (folder[i] != 0xFFFF && chips_bn5((int)chip_entry_id(folder[i]))) return true;
-	return false;
-}
-
 /* The folder as the layer was made: its codes are the run's (run.codes),
  * its copies of each chip beside the checkpoint ("run.folder"), so a
  * CONTINUE makes the same stock before the game's memory is back. */

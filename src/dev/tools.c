@@ -31,8 +31,6 @@ static const char *atlas_spec, *pacing_spec, *economy_spec, *render_spec, *sheet
 	*pack_spec, *fit_spec, *tags_spec, *texts_spec, *anims_spec;
 
 bool tools_option(const char *a, const char *v) {
-	/* (another game's song, xN/: the games read for research alone read too, BN4's) */
-	if ((!strcmp(a, "--render-song") || !strcmp(a, "--xsong-pack")) && v[0] == 'x') xrom_research = true;
 	if (!strcmp(a, "--render-song")) render_spec = v;
 	else if (!strcmp(a, "--xsong-pack")) pack_spec = v;
 	else if (!strcmp(a, "--sheet")) sheet_spec = v;
