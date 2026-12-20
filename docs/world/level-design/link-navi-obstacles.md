@@ -17,13 +17,29 @@ of Gregar's Link Navis clear each. A layer sets one the same way:
   Seaside's geysers and cyclones, Green's trees, Sky's clouds, flames and
   geysers, the Underground's clouds, cyclones and flames under the Nest,
   all five in the Graveyard; none in Central, as in BN6.
-- **The run's Crosses are its keys:** the Cross brought (alone) or each
-  won from a guardian before this layer clears the obstacles its Navi
-  clears in Gregar. Four pockets in five take a kind the run can clear,
-  else one it can't, a hint for the next run's Cross; a run that can clear
-  none of the area's meets one two layers in five, else none (a pocket a
-  run can never open is dead weight). So the setup's Cross is a bet on the
-  net's locks as well as on its battles.
+- **Every Cross held in this run counts**, including a spare on the
+  [Forms screen](../../game/meta/forms-screen.md) and a Cross just won on
+  this layer. When MegaMan checks the obstacle, its script tests each
+  helper's Cross flag in order. With neither, he names both. With either,
+  the first one he has answers. The pairs are Gregar's
+  ([Link Navi obstacles and security cubes](../../rom/net-maps.md)).
+
+  | Obstacle | First helper | Second helper |
+  | --- | --- | --- |
+  | Cloud or geyser | ElecMan | EraseMan |
+  | Cybertree | HeatMan | SlashMan |
+  | Flames | HeatMan | ChargeMan |
+  | Cyclone | SlashMan | ChargeMan |
+
+- **Placement uses an estimate.** `layer_crosses` in `net_pieces.c`
+  counts the starting Cross alone or, without one, the earlier Gregar
+  Link Navi guardians. Where the area offers a match, four picks in
+  five favour a match. Where it offers none, two picks in five place
+  an obstacle anyway. The estimate keeps the layout independent of
+  rewards earned during play. It can miss [a guardian's actual
+  reward](../../game/meta/forms.md) or predict a Cross in a Soul run.
+  Using it to decide the talk once left a cloud shut with both ElecCross
+  and EraseCross in Forms (`tests/scenarios/layer_locks.py`).
 - **Its pocket** (`ng_plan_obstacle` in `net_set_pieces.c`): a walkway's first panel
   off a wider floor, off the way, whose closing cuts off 6 to 40 panels and
   nothing the way, a service or the guardian needs; seen from the way
@@ -44,7 +60,9 @@ of Gregar's Link Navis clear each. A layer sets one the same way:
   where BN6 sets one in a walkway's mouth, a line of wall cells across the
   walkway flagged with its slot, and its check cells where the engine's A
   probe lands from the floor before it; the check runs the layer's talk
-  from the map's own archive: MegaMan names it, and with the Cross, the
+  from the map's own archive. The checks have a separate archive so the
+  two helpers' replies leave room for every NPC's talk. MegaMan names the
+  obstacle, and with the Cross, the
   Navi's mugshot says "Leave it to me!" over his sound, and the obstacle
   opens, for good (its present flag is kept in the run's state).
 - **Another game's look**: on Nebula Area's layers (BN5's, [Other games' ROMs](../../multirom/overview.md))

@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bn6.h"
 #include "bn6_map.h"
 #include "bytes.h"
 #include "debug.h"
@@ -29,7 +30,7 @@
 #include "run.h"
 #include "layer_objs.h"
 #include "lock_words.h"
-#include "scripts.h"
+#include "script_kit.h"
 #include "shop.h"
 #include "xnavi.h"
 
@@ -226,28 +227,10 @@ const char *blockers_pcode(void) {
 	return code;
 }
 
-static int talk(TextArchive *t, int k) {
+static int helper_talk(TextArchive *t, int k, int h) {
 	const NetBlock *b = &layer.block[k];
-	/* (a security cube's: a P-Code told on the layer, or a toll, 200
-	 * zenny in act 1 and 100 more an act: half the Net Dealer's answer) */
-	if (b->kind == BLOCK_PCODE) return ta_cube_pcode(t, BLOCK_PRESENT_FLAG + k, LAYER_PCODE_FLAG, blockers_pcode());
-	if (b->kind == BLOCK_TOLL) return ta_cube_toll(t, BLOCK_PRESENT_FLAG + k, 200 + 100 * (pacing_act(run.depth) + 7 * pacing_loop(run.depth)), blocker_is_cube(k));
-	/* (the Undernet's doors, issue #47) */
-	if (b->kind == BLOCK_SKULL) return ta_cube_skull(t, BLOCK_PRESENT_FLAG + k, ITEM_WWW_ID);
-	if (b->kind == BLOCK_NUMBER) return ta_cube_number(t, BLOCK_PRESENT_FLAG + k, LAYER_NUMBER_SEALED_FLAG, layer.braziers, run.layer_seed >> 11);
-	unsigned can = block_openers(b->kind), held = layer_crosses(run.depth) & can;
 	int i = ta_script(t);
 	bool first = true;
-	const char *who[2] = { NULL, NULL };
-	for (int h = 0, n = 0; h < 5; ++h) if (can >> helpers[h].navi & 1 && n < 2) who[n++] = helpers[h].name;
-	if (!held) {
-		/* (the hint for the next run's Cross, said as it is) */
-		ta_pages(t, obstacle_stuck_words(block_name(b), who[0], who[1]), FACE_MEGAMAN, &first);
-		ta_end(t);
-		return i;
-	}
-	int h = 0;
-	while (!(held >> helpers[h].navi & 1)) ++h;
 	/* (HeatMan takes a fire in, where he burns a tree: "burn it" before a
 	 * pillar of flames read as a fire set on fire, session 64) */
 	const char *deed = helpers[h].navi == 1 && b->kind == BLOCK_FLAMES ? "swallow" : helpers[h].deed;
@@ -264,14 +247,41 @@ static int talk(TextArchive *t, int k) {
 	return i;
 }
 
-void blockers_talks(TextArchive *t, int scripts[2]) {
-	for (int k = 0; k < 2; ++k) scripts[k] = k < layer.nblocks ? talk(t, k) : -1;
+static int talk(TextArchive *t, int k) {
+	const NetBlock *b = &layer.block[k];
+	/* (a security cube's: a P-Code told on the layer, or a toll, 200
+	 * zenny in act 1 and 100 more an act: half the Net Dealer's answer) */
+	if (b->kind == BLOCK_PCODE) return ta_cube_pcode(t, BLOCK_PRESENT_FLAG + k, LAYER_PCODE_FLAG, blockers_pcode());
+	if (b->kind == BLOCK_TOLL) return ta_cube_toll(t, BLOCK_PRESENT_FLAG + k, 200 + 100 * (pacing_act(run.depth) + 7 * pacing_loop(run.depth)), blocker_is_cube(k));
+	/* (the Undernet's doors, issue #47) */
+	if (b->kind == BLOCK_SKULL) return ta_cube_skull(t, BLOCK_PRESENT_FLAG + k, ITEM_WWW_ID);
+	if (b->kind == BLOCK_NUMBER) return ta_cube_number(t, BLOCK_PRESENT_FLAG + k, LAYER_NUMBER_SEALED_FLAG, layer.braziers, run.layer_seed >> 11);
+	/* The layer planner estimates which locks will open. At A, check the
+	 * same ownership flags as Forms, including Crosses won on this layer. */
+	unsigned can = block_openers(b->kind);
+	enum { BLOCK_HELPERS = sizeof helpers / sizeof *helpers };
+	int answer[BLOCK_HELPERS];
+	for (int h = 0; h < BLOCK_HELPERS; ++h)
+		answer[h] = can >> helpers[h].navi & 1 ? helper_talk(t, k, h) : -1;
+	int i = ta_script(t);
+	const char *who[2] = { NULL, NULL };
+	for (int h = 0, n = 0; h < BLOCK_HELPERS && n < 2; ++h) {
+		if (answer[h] < 0) continue;
+		ta_if_flag(t, BN6_FLAG_HEAT_CROSS + helpers[h].navi - 1, answer[h]);
+		who[n++] = helpers[h].name;
+	}
+	bool first = true;
+	ta_pages(t, obstacle_stuck_words(block_name(b), who[0], who[1]), FACE_MEGAMAN, &first);
+	ta_end(t);
+	return i;
 }
 
-static bool checks_write(int group, int number, const TextArchive *t, const int scripts[2]) {
+static bool checks_write(int group, int number, TextArchive *t) {
+	ta_begin(t);
 	uint8_t table[16];
 	memset(table, 0xFF, sizeof table);
-	for (int k = 0; k < layer.nblocks && k < 2; ++k) table[k] = (uint8_t)scripts[k];
+	for (int k = 0; k < layer.nblocks && k < 2; ++k) table[k] = (uint8_t)talk(t, k);
+	if (t->full) return false;
 	/* the archive the map decompresses as it is entered (to 0x02033400,
 	 * read from +4, after its size) */
 	static uint8_t raw[0x1600], packed[0x1600 + 0x1600 / 8 + 16];
@@ -304,11 +314,11 @@ static void checks_restore(int group, int number) {
 			emu_write32(tables[i] + n, get32(R.data + (tables[i] + n - 0x08000000u)));
 }
 
-void blockers_checks(int group, int number, const TextArchive *t, const int scripts[2]) {
+void blockers_checks(int group, int number, TextArchive *t) {
 	if (!layer.nblocks) { checks_restore(group, number); return; }
 	/* (no talk, no obstacle: one that could never open would lock its
 	 * pocket for good) */
-	if (group < 0x80 || !checks_write(group, number, t, scripts)) {
+	if (group < 0x80 || !checks_write(group, number, t)) {
 		checks_restore(group, number);
 		for (int k = 0; k < layer.nblocks; ++k) flag_clear(BLOCK_PRESENT_FLAG + k);
 	}
