@@ -93,6 +93,16 @@ On Oran seed 104752, scan columns 232 through 327 from row
 below a gap. The same check on seed 837855 starts at (264, 141).
 The small triangles inside the orange stripe belong to the original.
 
+The [tile test](../../devtools/tile-test.md) counts joins the original
+maps never use. The continuous sides add such joins. On SciLab seed
+209478 the count went from 265 to 542 on the same 191 panels.
+All three leads kept the five rooms with cut corners and the square
+arena without a floor hole. The 128 off-near tiles still locate
+the same plain interiors. On ten Oran guardian layers the total
+went from 2,794 to 2,738 breaks. The baseline records the changed
+rooms, the [new crossings](generator.md#walks-through-the-compact-hubs)
+and the two stair samples separately.[^long-rims]
+
 ## The breaks it showed
 
 Six layers, two seeds a layout, 809 panels, 2683 breaks, counted by
