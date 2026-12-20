@@ -5,6 +5,7 @@
 
 #include "audio.h"
 #include "buttons.h"
+#include "controls_glyph.h"
 #include "controls_state.h"
 #include "pads.h"
 #include "platform.h"
@@ -422,6 +423,12 @@ void controls_finger(uint32_t type, SDL_FingerID id, int x, int y) {
 bool controls_keyboard_only(void) { return !platform_pad_present() && !touch_shown(); }
 
 const char *controls_word(uint32_t bit) {
+	int style;
+	return controls_binding(bit, &style);
+}
+
+const char *controls_binding(uint32_t bit, int *device) {
+	*device = PAD_STYLE_GENERIC;
 	static char s[32];
 	int gba = 0, family, style;
 	const char *name;
@@ -429,10 +436,13 @@ const char *controls_word(uint32_t bit) {
 	if (touch_shown()) return padmap_gba_name(gba);
 	if (!P.keyboard_last && pads_last(&family, &style, &name)) {
 		int in = pads_map()->in[family][gba][0];
-		return in == PAD_NONE ? padmap_gba_name(gba) : padmap_label_of(family, style, in);
+		if (in == PAD_NONE) return padmap_gba_name(gba);
+		*device = style;
+		return padmap_label_of(family, style, in);
 	}
 	if (!KEYS) return padmap_gba_name(gba);
 	platform_keys_label(NULL, gba, s, sizeof s);
+	if (*s) *device = GLYPH_KEYBOARD;
 	char *comma = strchr(s, ',');
 	if (comma) *comma = 0;
 	return s[0] ? s : padmap_gba_name(gba);

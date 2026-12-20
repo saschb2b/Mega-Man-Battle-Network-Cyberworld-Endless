@@ -1490,7 +1490,8 @@ Import and Undo swap the whole set of runs, the dive and the profile together.
 
 On a run battle's **RESULT**, press **SELECT** for **Save video**. If the
 battle ended your run, wait for **RESULT** after GAME OVER. You can still
-switch back from **RECORDS** before leaving the summary.
+switch back from **RECORDS** before leaving the summary. On **RECORDS**,
+the same button opens **STAMPS**. Close the book to return to the record.
 
 The game renders the video with battle music and sound effects only when
 you ask. **B** cancels the export. You can try again while the result is

@@ -78,7 +78,9 @@ const char *emu_saved_place(uint32_t seed, int depth, bool *home, int *area);
 /* Save the battle from its RESULT or, after GAME OVER, the summary. */
 void battle_clip_watch(bool active, bool deleted);
 bool battle_clip_update(bool summary);
-void battle_clip_draw(int x, int y, bool summary);
+/* The seven-pixel strip at y. On the summary it starts at x, otherwise
+ * centred below the battle. Returns the occupied width, zero if absent. */
+int battle_clip_draw(int x, int y, bool summary);
 void battle_clip_close(void);
 void battle_clip_describe(FILE *f);
 extern bool title_summary;          /* the title opens on the finished run's summary */

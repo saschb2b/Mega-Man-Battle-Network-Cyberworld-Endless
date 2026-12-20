@@ -102,6 +102,26 @@ show how a control reminder follows a change of binding. At 240 by 160
 the existing information strip has room for a shortcut without taking
 a line away from the description.
 
+### Device glyphs
+
+Use the shape of the current binding. A keyboard A sits on a square
+key. A controller A sits on a disc. A PlayStation cross and the letter
+X have different marks. The controller preset, swaps and the last input
+device all feed the same lookup as Controls. Controls itself previews
+the mapping being edited, including the second slot, before applying it.
+Unknown bindings, stick directions and numbered joystick buttons keep
+their names. No glyph changes which input the player must press.
+
+[Kenney's Input Prompts](https://kenney.nl/assets/input-prompts) supplied
+the silhouettes and symbols. The [art sources](../code/third-party.md)
+include only the selected vectors. The game draws the adapted pixels
+directly, using the PET font for letters. The full face uses eleven
+pixels inside a dark edge. A live timing cue lifts and turns gold.
+The small cut occupies seven lines beside an action in the existing
+information strip. The result offers Save video here, and Records uses
+the same position for Stamps. During export the strip gives progress
+and Cancel.
+
 ### Keys in play
 
 The owner's call on 15 December 2026 applies to new screens and to

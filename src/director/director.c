@@ -341,6 +341,7 @@ static void take_events(void) {
 				if (D.objs.choice[k].flag == (int)ev[i].r[0] && flag_get(D.objs.choice[k].flag)) D.choices_due |= 1u << k;
 			break;
 		case EV_ITEM_GIVEN: if (on_layer) item_given((int)ev[i].r[0]); break;
+		case EV_COURIER: if (D.town) home_courier_heard(); break;
 		case EV_JOB: home_jobs_flag((int)ev[i].r[0]); break;
 		case EV_PICK: director_pick_flag((int)ev[i].r[0]); break;
 		}

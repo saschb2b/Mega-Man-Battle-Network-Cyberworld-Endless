@@ -339,6 +339,19 @@ void home_resume(void) {
 
 void director_dev_hush_home(void) { D.intro_said = D.hp_said = true; }
 
+bool director_dev_go_home(void) {
+	/* (as an act's last exit sends the run home: the next layer made, Lan's HP set up, the warp out; a test's step) */
+	if (!director_on_map() || D.town) return false;
+	home_jobs_layer_left();
+	if (run.home_depth) run.depth = run.home_depth - 1;
+	run.home_depth = 0;
+	run.depth++;
+	run.side_kind = LAYER_NORMAL;
+	if (!new_layer(true)) return false;
+	director_dev_home();
+	return true;
+}
+
 void director_dev_home(void) {
 	if (!home_begin(NULL)) return;
 	int x, y;

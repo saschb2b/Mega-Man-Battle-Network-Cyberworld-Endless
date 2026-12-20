@@ -21,7 +21,6 @@
 #include "flags.h"
 #include "indoors.h"
 #include "job_words.h"
-#include "lanhp.h"
 #include "mapslot.h"
 #include "pack_spares.h"
 #include "request_bbs.h"
@@ -127,7 +126,6 @@ void home_jobs_flags(void) {
 
 void home_jobs_flag(int flag) {
 	if (!D.town) return;
-	if (flag == LANHP_COURIER_TOLD_FLAG) { home_courier_heard(); return; }
 	/* (taken on BN6's Request BBS: as its asker's Yes, which their script
 	 * then follows) */
 	int board = request_bbs_taken(flag);

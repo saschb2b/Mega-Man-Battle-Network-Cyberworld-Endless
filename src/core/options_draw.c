@@ -26,7 +26,6 @@
 #include "options_state.h"
 #include "options_text.h"
 #include "pet_panel.h"
-#include "platform.h"
 #include "sound_heard.h"
 #include "touch.h"
 #include "update.h"

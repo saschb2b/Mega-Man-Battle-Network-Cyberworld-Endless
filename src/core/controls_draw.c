@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "buttons.h"
+#include "controls_glyph.h"
 #include "controls_state.h"
 #include "gfx.h"
 #include "minifont.h"
@@ -187,6 +188,8 @@ static void tabs_draw(int x0, int y0) {
 	char name[40];
 	snprintf(name, sizeof name, "%s", C.tab == TAB_KEYS ? "US key positions" : C.has_pad ? C.name : "No controller");
 	int right = CORE_W - 9;
+	char *suffix = strstr(name, " Controller");
+	if (suffix && suffix != name && minifont_width(name, 1) > right - end - 8) *suffix = 0;
 	for (size_t n = strlen(name); n > 1 && minifont_width(name, 1) > right - end - 8; ) name[--n] = 0;
 	look_note(x0 + right - minifont_width(name, 1), y0 + HEAD_Y + 2, name, C.tab == TAB_PAD && !C.has_pad ? LOOK_GREEN_HI : LOOK_PAGE);
 	int main_x = MAIN_X + CELL_W - 8 - look_caps_width("Main"), also_x = ALSO_X + CELL_W - 8 - look_caps_width("Also");
@@ -208,6 +211,12 @@ static void preset_draw(int x0, int y) {
 }
 
 static void cell_draw(int x, int y, const char *words, bool focus) {
+	int glyph = controls_glyph(C.tab == TAB_KEYS ? GLYPH_KEYBOARD : C.style, words);
+	if (glyph) {
+		controls_glyph_draw(x, y, glyph, words, false, focus);
+		if (strlen(words) <= 2 || look_text_width(words) + GLYPH_WIDTH + 6 > CELL_W) return;
+		x += GLYPH_WIDTH + 2;
+	}
 	char s[48];
 	snprintf(s, sizeof s, "%s", words);
 	fit(s, CELL_W - 4);

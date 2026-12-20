@@ -311,7 +311,7 @@ static void stats_strip_draw(int x0, int y0) {
 
 /* Modifiers pill (helpers / extras off / threat) on the NAVIGATOR bar's right,
  * keeping the top band's diagonal stripes completely unobstructed. */
-static void modifiers_tag_draw(int bx, int by, int bw) {
+static void modifiers_tag_draw(int bx, int by, int bw, int used) {
 	char names[64] = "", off[96], s[160] = "";
 	int on = 0, out = extras_off_names(off, sizeof off, run.extras_off, " ");
 	for (int h = 0; h < HELPERS; ++h)
@@ -320,7 +320,7 @@ static void modifiers_tag_draw(int bx, int by, int bw) {
 			snprintf(names + m, sizeof names - m, "%s%s", m ? " " : "", meta_helper(h)->name);
 			++on;
 		}
-	int max_w = bw - look_caps_width(summary_text(SM_NAVIGATOR)) - 22;
+	int max_w = bw - used - 22;
 	if (on || out) {
 		summary_band(s, sizeof s, on ? names : NULL, out ? off : NULL);
 		if (look_caps_width(s) > max_w) summary_band_count(s, sizeof s, on, out);
@@ -329,14 +329,21 @@ static void modifiers_tag_draw(int bx, int by, int bw) {
 	} else {
 		return;
 	}
+	if (look_caps_width(s) > max_w) return;
 	int tw = look_caps_width(s) + 8;
 	look_tag(bx + bw - tw - 3, by + 1, tw, 7, s, LOOK_BAND);
 }
 
 static void navigator_note_draw(int x0, int y0) {
 	int bx = x0 + BOX_X, by = y0 + NAV_Y;
-	SDL_Rect r = look_info(bx, by, BOX_W, NAV_H, summary_text(SM_NAVIGATOR));
-	modifiers_tag_draw(bx, by, BOX_W);
+	SDL_Rect r = look_info(bx, by, BOX_W, NAV_H, " ");
+	int used = battle_clip_draw(bx + 3, by + 1, true);
+	if (!used) {
+		const char *label = summary_text(SM_NAVIGATOR);
+		look_caps(bx + 4, by + 2, label, LOOK_PAGE, rgba(0, 0, 0, 0));
+		used = look_caps_width(label);
+	}
+	modifiers_tag_draw(bx, by, BOX_W, used);
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_PAGE);
 	int first = title_won ? SUMMARY_WON : SUMMARY_LOST_HOW;
 	int then = title_won ? SUMMARY_WON_HOW
@@ -420,7 +427,6 @@ void title_summary_draw(int x0, int y0) {
 		dossier_draw(x0, y0);
 		stats_strip_draw(x0, y0);
 		navigator_note_draw(x0, y0);
-		battle_clip_draw(x0, y0, true);
 	} else {
 		records_cards_draw(x0, y0);
 		records_middle_draw(x0, y0);

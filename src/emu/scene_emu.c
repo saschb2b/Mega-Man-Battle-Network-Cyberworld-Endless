@@ -403,7 +403,7 @@ static void overlays_draw(void) {
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
 	TIMED("den", director_draw_den());
-	battle_clip_draw(P.core_x, P.core_y, false);
+	battle_clip_draw(P.core_x, P.core_y + CORE_H - 8, false);
 }
 
 static void draw(void) {

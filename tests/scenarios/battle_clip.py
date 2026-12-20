@@ -61,6 +61,10 @@ LOSS = ARRIVE + [('do', 'foes 01@52 01@41 01@63')] + FIGHT + [
     ('expect', 'page=result'),
     ('expect', 'ended=deleted'),
     ('repeat', 'press A; wait 40', 'page=records'),
+    ('do', 'press SELECT; wait 15'), ('expect', 'screen=stamps'),
+    ('do', 'press B; wait 15'), ('expect', 'page=records'),
+    ('do', 'press LEFT; wait 16'), ('expect', 'page=result'), ('expect', 'clip=saved'),
+    ('repeat', 'press A; wait 40', 'page=records'),
     ('repeat', 'press A; wait 40', 'title=start'),
     ('expect', 'clip=none'),
 ]
