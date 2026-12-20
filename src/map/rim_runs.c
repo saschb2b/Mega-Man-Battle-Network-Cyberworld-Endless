@@ -16,6 +16,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 
+#include "netmap.h"
 #include "panels.h"
 
 #define RUN_MAX 16     /* panels along a side, at most */
@@ -245,5 +246,58 @@ void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *
 				End e = { .dir = sides[k] };
 				if (end_at(&w, A, B, &e)) fit_end(&w, p, A, B, e);
 			}
+		}
+}
+
+/* Nebula's three-panel star on the guardian's wider floor (#1155).
+ * The centre stays whole. Beyond it carry the rays straight on, by
+ * one tile on the axes and two across for one down on the diagonals. */
+typedef struct { const TilePanels *p; Point centre; } Star;
+
+static bool star_find(const TilePanels *p, Star *star) {
+	for (int i = 0; i < p->n; ++i) {
+		const TilePanel *t = &p->panel[i];
+		if (t->shape == PANEL_SHAPE(0x10, 0x1EF, 0) && !t->rare) {
+			*star = (Star){ p, { t->A, t->B } };
+			return true;
+		}
+	}
+	return false;
+}
+
+/* Screen offsets from the star. The emblem fits in the middle 80 x 40
+ * pixels. The horizontal ray shades the row below it. The plain tile
+ * between rays is at (44,-8), or (30,14) along the panel axes. */
+static const PanelTile *star_tile(Star star, Star plain, int u, int v) {
+	int x = abs(u), y = abs(v), slope = x - 2 * y;
+	if (x + 2 * y <= 44 && x <= 36 && y <= 16) return sample(star.p, star.centre, u / 2 - v, u / 2 + v);
+	if (x <= 4) y = v < 0 ? 8 : 16;
+	else if (!y || (v == 8 && x >= 36)) x = 28;
+	else if (slope >= -12 && slope <= (v < 0 ? 12 : 4)) {
+		while (y > 16 || x > 36) { x -= 16; y -= 8; }
+	} else return sample(plain.p, plain.centre, 30, 14);
+	if (u < 0) x = -x;
+	if (v < 0) y = -y;
+	return sample(plain.p, plain.centre, x / 2 - y, x / 2 + y);
+}
+
+void rim_star(uint16_t *map, const TileGrid *g, const TilePanels *p, const TilePanels *lines, uint8_t *marks, RimArena arena) {
+	Star star, plain;
+	if (!star_find(p, &star) || !star_find(lines, &plain)) return;
+	int cx = g->tw * 4 + g->ex + g->ey + 32 * (arena.a + arena.b + 1);
+	int cy = g->th * 4 + (g->ey - g->ex) / 2 + 16 * (arena.b - arena.a);
+	/* Keep the outside half panel and a tile's clearance for the rim.
+	 * The seven-wide octagon also loses its four projecting tips. */
+	for (int ty = cy / 8 - 7; ty <= cy / 8 + 7; ++ty)
+		for (int tx = cx / 8 - 15; tx < cx / 8 + 15; ++tx) {
+			if (tx < 0 || ty < 0 || tx >= g->tw || ty >= g->th) continue;
+			int u = tx * 8 + 4 - cx, v = ty * 8 + 4 - cy;
+			if (abs(u) + 2 * abs(v) > arena.radius * 64 - 12) continue;
+			const PanelTile *t = star_tile(star, plain, u, v);
+			if (!t || t->mask != UINT64_MAX) continue;
+			size_t at = (size_t)ty * g->tw + tx;
+			map[at] = t->e0;
+			map[at + (size_t)g->tw * g->th] = t->e1;
+			if (marks) marks[at] |= NETMAP_PASTED_PAD;
 		}
 }
