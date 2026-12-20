@@ -1,4 +1,4 @@
-"""Home Away from Home. 45 bars on the house clock, including 12 slower
+"""Home Away from Home. 54 bars on the house clock, including 15 slower
 bars at the pond. A glimpse of the partner's wave, then the path from
 the boardwalk to that battle. A wordless glimpse after the end card.
 See docs/releases/overview.md for the players' side.
@@ -25,7 +25,7 @@ YOUTUBE_HOOK = 'Raise a Virus Pet'
 THUMBNAILS = [
     dict(hero=('den-evolve', 348), region=(15, 22, 160), words=('VIRUS', 'PETS!'), lit=1),
     dict(hero=('grey-rise', 57), region=(0, 8, 240), words=('GUARDIANS', 'AWAKEN!'), lit=1, side='right'),
-    dict(hero=('den-dig', 54), region=(0, 12, 240), words=('5 DEN', 'GAMES'), lit=0, side='right'),
+    dict(hero=('den-dig', 54), region=(0, 12, 240), words=('8 DEN', 'GAMES'), lit=0, side='right'),
 ]
 
 
@@ -71,31 +71,40 @@ HELLO = Narration('dad-hello', [(0, "Hi,everyone! It's Lan's dad."),
                             (12.5, 'den-rare', 8, 1.9), (14, 'den-rare', 43, 1.4)])
 THANKS = Narration('dad-thanks', [(0, "And that's 0.29.0!"), (4, 'Thanks for diving in,everyone!'),
                                   (8, 'Take care of each other,OK?')],
-                   backdrop=[(0, 'beast-fire', 86, 1), (4, 'hp-walk', 16, 1), (8, 'den-fetch', 10, 1.4)])
+                   backdrop=[(0, 'beast-fire', 86, 1), (4, 'den-full', 120, 1.65), (8, 'den-fetch', 10, 1.4)])
 
 
 def segments():
     return [
         Chapter("Lan's\nHP", 'Welcome back to\nthe sky garden.', ('hp-walk', 0, 2.5), [
             Shot('Sky garden', 'Two stairs. One bridge.', [(0, 'hp-walk', 154, 2.32)]),
-            Shot('The Den pad', 'A short hop to the Virus Den', [(0, 'hp-pad', 5, 1.3), (2, 'hp-pad', 66, 1)]),
-            Shot('The meadow', 'The woods part as your Den grows', [(0, 'den-full', 101, 1.45)]),
+            Shot('Chip Archive', '', [(0, 'archive', 1, 1), (2, 'archive', 50, 1)]),
         ]),
-        Chapter('The Virus\nDen', 'Anyone up\nfor fetch?', ('den-fetch', 0, 2.25), [
+        Chapter('Requests', 'Three offers.\nWhich one?', ('posts', 46, 1), [
+            Shot('Request BBS', '21 requests in rotation', [(0, 'posts', 94, 1.4)]),
+            Shot('Box Them In', 'Earn AreaGrab *', [(0, 'clear', 92, 1.25)]),
+            Shot('Emblem', 'Hold Start to open the log', [(0, 'clear', 152, 1)]),
+            Shot('Navi Log', '59 achievements across runs', [(0, 'clear', 200, 1)]),
+        ]),
+        Chapter('The Virus\nDen', 'Take the blue ring\nto the meadow.', ('hp-pad', 6, 2.2), [
             Shot('The families', '27 virus families', [(0, 'den-cards', 0, 1)], bars=2),
             Shot('Jukebox', 'Find a song. Find its biggest fan.', [(0, 'den-song', 14, 1), (2, 'den-dance', 104, 1.6)]),
-            Shot('Play time', '', [
-                (0, 'den-dig', 233, 1.35), (1.67, 'den-rally', 109, 1.42), (3.33, 'den-manor', 93, 1.6),
-                (5, 'den-castle', 188, 1.55), (6.5, 'den-school', 177, 1.4)], bars=2),
+            Shot('Play time', 'Eight games by the pond', [(0, 'den-dig', 190, 1)], bars=2),
         ]),
         Chapter('Virus\nPets', 'Choose a partner\nand a code.', ('den-team', 20, 1.36), [
             Shot('The VP chip', 'Put your partner in your Folder', [(0, 'vp-folder', 4, 1), (2.5, 'den-hand', 52, 1)]),
             Shot('Growth', 'Care, spare chips and a knockout', [(0, 'den-evolve', 138, 1.8)]),
             Shot('Evolution', '', evolutions(), bars=3),
         ]),
-        Chapter('Back on\nthe Net', 'Call in your new\nMettaur V2.', ('den-power', 12, 1.82), [
-            Shot('Net Square', 'Follow the lights to the Arena', [(0, 'promenade-lan', 102, 1.6), (2.5, 'promenade-lan', 211, 1.4)]),
+        Chapter('Battle\nvideos', 'Win or lose,\nsave the fight.', ('save-battle', 8, 1.6), [
+            Shot('Mettaur V2', 'A counter, then a double delete', [(0, 'save-battle', 85, 1.55)]),
+            Shot('RESULT', 'Save the battle as a movie', [(0, 'save-battle', 276, 1.55)]),
+            Shot('Share', 'Send the .mov to a friend', [(0, 'movie', 182, 0.88)]),
+            Shot('Replay', 'Could you dodge that wave?', [(0, 'movie', 224, 0.9)]),
+        ]),
+        Chapter('Back on\nthe Net', 'Follow the lights\nto the Arena.', ('promenade-lan', 102, 2.4), [
             Shot('Seaside', 'Wind along the new boardwalks', [(0, 'boardwalk', 27, 1.2)]),
+            Shot('All 10 Crosses', 'Even a spare can clear a path', [(0, 'dust', 128, 1.65)]),
             Shot('Crosstalk', 'Three signals. Which one do you cut?', [(0, 'signals', 2, 1.12)]),
             Shot('Two relays', 'Trace both signals on Wi-Fi', [(0, 'signals', 127, 1.94)]),
             Shot('Glitch', 'Other areas tear through the floor', [(0, 'fracture', 23, 1.5), (2, 'fracture', 145, 1.8)]),
@@ -110,9 +119,11 @@ def segments():
     ]
 
 
-GAMES = {'den-dig': ('Mettaur', 'Gem Dig'), 'den-rally': ('Gunner', 'Pond Rally'),
-         'den-manor': ('Haunted Candle', 'Manor Lights'), 'den-castle': ('Swordy', 'Castle Cut'),
-         'den-school': ('Piranha', 'School Call')}
+# Two pages of four games. Every resident gets a full bar of play.
+GAMES = (
+    (('den-dig', 203), ('den-rally', 99), ('den-manor', 71), ('den-castle', 174)),
+    (('den-school', 155), ('den-tree', 17), ('den-lunch', 76), ('den-hop', 54)),
+)
 FORMS = {'den-gunner': ('Gunner', 352), 'den-swordy': ('Swordy', 352), 'den-evolve': ('Mettaur', 304)}
 
 
@@ -158,23 +169,28 @@ class HomeTrailer(pet.Trailer):
         if shot.tag == 'The families':
             first = first_card(shot, fr)
             return shot.caption, f'BtlrCards {first + 1:02d}–{first + 9:02d}'
-        if shot.tag in ('Play time', 'Evolution'):
+        if shot.tag == 'Evolution':
             scene, sample = shot.sample(fr, self.beat)
-            if shot.tag == 'Play time':
-                return GAMES[scene]
             name, reveal = FORMS[scene]
             return shot.tag, name + (' V2' if sample >= reveal else ' V1')
         return super().labels(shot, fr)
 
     def arrive(self, small, old, new, fr, shot, seg):
-        # A cut out of nine full frames cannot wipe from one unrelated
-        # card. Give the first transformation its entire opening too.
-        if shot.tag in ('Jukebox', 'Evolution'):
+        # Cut cleanly out of the grids and keep continuous takes intact
+        # when only the caption changes.
+        if shot.tag in ('Jukebox', 'Evolution', 'Emblem', 'Navi Log', 'Replay'):
             small.paste(new, h.PIC)
         else:
             super().arrive(small, old, new, fr, shot, seg)
 
     def picture(self, seg, shot, fr):
+        if shot.tag == 'Play time':
+            page, offset = divmod(fr - shot.start, self.bar)
+            grid = Image.new('RGB', (960, 640))
+            for i, (scene, start) in enumerate(GAMES[page]):
+                frame = h.pic(scene, start + offset)
+                grid.paste(pet.enlarge(frame, 2), (480 * (i % 2), 320 * (i // 2)))
+            return grid
         if shot.tag != 'The families':
             return super().picture(seg, shot, fr)
         # One whole card at 2x in the middle and eight at native size.
@@ -190,10 +206,13 @@ class HomeTrailer(pet.Trailer):
 
 T = HomeTrailer(
     version=VERSION, name=NAME, music=music, accent=ACCENT, field=field, cut=ripple,
+    foot=("Use your own US ROMs. Mega Man Battle Network 6: Cybeast Gregar is required.",
+          "For BN5, use Double Team DS. For BN4, use Red Sun or Blue Moon.",
+          "An unofficial fan project, not affiliated with Capcom."),
     status='PREVIEW' if VERSION in PREVIEWS else 'OUT NOW',
     cold=[(0, 'fracture', 98, 1.96), (4, 'den-call', 327, 1.14)],
     hello=HELLO, thanks=THANKS, segments=segments(),
-    recap=[Tile('hp-files', 276, ('Chip Archive', 'Send a batch')),
+    recap=[Tile('run-slots', 0, ('Three run slots', 'Pick up where you left off'), rate=1),
            Tile('den-rare', 26, ('Rare find', 'New neighbour'), rate=1.5),
            Tile('snow-tracks', 6, ('December', 'Footprints'), rate=1),
            Tile('living-room', 65, ("Lan's TV", 'NT Warrior'), rate=1)],
@@ -213,6 +232,8 @@ def online_scenes():
 
 def footage(keep):
     online.capture(kit.WORK, online_scenes(), keep)
+    runs.movie(kit.WORK, keep)
+    runs.slots(kit.WORK, keep)
     runs.rift(kit.WORK, keep)
 
 

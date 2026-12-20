@@ -1,8 +1,8 @@
 """Follow Me, 0.29.0. The owner's pick, pair A, 15 December 2026.
 
 The greeting and the dive play in F minor. Stop on the last beat of
-the greeting and leave the way open for the Den. Its 12 bars at 112.5
-occupy exactly 16 at 150. The little falling call drops an octave and
+the greeting and leave the way open for the Den. Its 15 bars at 112.5
+occupy exactly 20 at 150. The little falling call drops an octave and
 passes from saw to steel pan. The last two bars turn back towards F
 minor. Hand drums hand the pulse back to the band's toms and the same
 partner comes in on the downbeat. The two bands share a single mix.
@@ -23,16 +23,18 @@ from trailers import sketch_home_lib as H
 from trailers import sketch_route_lib as R
 from trailers.sketch_route_lib import (BPM, CHORD_SAMPLES, DS_LEVEL, HARDWARE, MIX, REVERB, SOUNDFONT)
 
-SEGMENTS = (4, 6, 6, 6, 6)
+HOME_BARS = (3, 5, 6, 6)
+AWAY_BARS = (5, 6, 6)
+SEGMENTS = HOME_BARS + AWAY_BARS
 FORM = B.form(SEGMENTS)
 BARS = B.bars(FORM)
 # Video frames from the end of the three-bar card. Two ticks per frame.
 RIFT_IN, RIFT_TEAR, RIFT_OUT = 12, 46, 72
 TAIL = 3.0
 START = B.first(FORM, 'segment')
-RETURN = B.first(FORM, 'segment', 3)
+RETURN = B.first(FORM, 'segment', len(HOME_BARS))
 HOME, AWAY = (bar * 240 / BPM for bar in (START, RETURN))
-BANNER = (B.first(FORM, 'segment', 4) * 240 / BPM, 2.9)
+BANNER = (B.first(FORM, 'segment', -1) * 240 / BPM, 2.9)
 BANNER_AUDIO = '3ds/banner-0.29.0.wav'
 SAMPLED_PARTS = {k: v + H.SAMPLED_PARTS[k] for k, v in B.SAMPLED_PARTS.items()}
 SAMPLED_LEADS = B.SAMPLED_LEADS + H.SAMPLED_LEADS
@@ -72,16 +74,20 @@ def shore():
     lines = garden.MELODY + (garden.MELODY[2], garden.MELODY[3],
                              'F4/3 F4/1 Ab4/2 F4/2 Bb4/3 Bb4/1 Ab4/2 F4/2',
                              'Ab4/2 C5/3 C5/1 Ab4/2 G4/4 ./4')
-    assert len(chords) * BPM == (RETURN - START) * H.BPM
+    # The board and the log add four bars on the video clock. Give
+    # the pan three bars to answer, resolving as we land in the Den.
+    chords = chords[:4] + [chords[i] for i in (5, 2, 3)] + chords[4:]
+    lines = lines[:4] + tuple(lines[i] for i in (5, 2, 7)) + lines[4:]
+    assert len(chords) == len(lines) and len(chords) * BPM == (RETURN - START) * H.BPM
     for i, (harmony, line) in enumerate(zip(chords, lines)):
-        H.garden_bar(s, i, harmony, H.line(line), i in (4, 5, 10), i in (3, 5, 9))
+        H.garden_bar(s, i, harmony, H.line(line), i in (4, 5, 7, 8, 13), i in (3, 6, 8, 12))
     return s
 
 
 def arrangement():
-    # Build the house band's two action segments consecutively so the
+    # Build the house band's three action segments consecutively so the
     # reprise has its own climb before the full doubled climax.
-    band = R.arrangement(B.form(SEGMENTS[3:]), action.TUNE)
+    band = R.arrangement(B.form(AWAY_BARS), action.TUNE)
     pond = shore()
     at, back = START * BAR, RETURN * BAR
     final_bar = (BARS - 1) * BAR
