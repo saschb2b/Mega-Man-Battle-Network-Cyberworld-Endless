@@ -237,6 +237,11 @@ maps on the same sheet. Check the pictures with `--atlas DIR:aN` beside
 the original maps from `--atlas DIR:x1`. Seed 811's first layer in
 each of the 22 additional looks left no open holes in the floor.
 
+[ToyRobo's track](roads.md#toyrobo-comp) follows the way through
+free-standing stations. Each of its three maps can lead the layout.
+The branches meet the middle of each square, leaving the animated
+background visible around its corners.
+
 The imported backgrounds keep their compressed streams. With Gregar,
 Double Team DS and Red Sun the copies took 111,436 of 131,072 bytes
 for the maps and 82,196 of 98,304 for the battles, including Duo's stage
