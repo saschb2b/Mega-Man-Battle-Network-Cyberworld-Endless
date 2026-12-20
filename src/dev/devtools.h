@@ -178,6 +178,8 @@ typedef struct {
 	                   the chip under the cursor before OK and uses it in the fight every four seconds; side 1 (2) carries the
 	                   checkpoint's MegaMan as side 0 does (the full-rules audit's proofs: DarkInvs on side 1, issue #182) */
 	int arena_desync; /* arenadesync=N: a Net Square battle's keys from the other player corrupted at frame N on this side, as a link that went wrong (the hashes' stop seen) */
+	int arena_bn4;  /* arenabn4=N: --dev arena with BugChain and Attack+1 on the command line (1), or the DarkNeo parts
+	                   including Bass (2) or BassAnly (3). tests/scenarios/arena_bn4.py plays each through its Custom screens. */
 } DevFlags;
 
 extern DevFlags dev;

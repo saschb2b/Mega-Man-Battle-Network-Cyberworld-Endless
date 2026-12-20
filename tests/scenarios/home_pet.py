@@ -166,12 +166,24 @@ MANY = {
         GUARDS="A release picture can play all three cartridges. A normal restart still has the empty album.",
         START='jukebox --dev recordings', NEEDS=('bn5', 'bn4'),
         STEPS=[
-            ('expect', 'jukebox~section 1 of 15'), ('expect', 'songs~0 of 106'),
+            ('expect', 'jukebox~section 1 of 15'), ('expect', 'songs~0 of 111'),
             ('do', 'press LEFT; press LEFT; press LEFT; press LEFT; wait 20'),
             ('expect', 'jukebox~section 12 of 15'),
             ('do', 'press DOWN; press DOWN; press DOWN; press A; wait 45'),
             ('expect', 'jukebox~playing bn4:10'), ('do', 'press B; wait 20'),
             ('restart', 'jukebox'), ('expect', 'jukebox~row 0 of 0'),
+        ]),
+    'jukebox-ds-battles': dict(
+        GUARDS="Double Team DS adds five alternate battle recordings. The four original battle rows stay in place.",
+        START='jukebox --dev recordings', NEEDS=('bn5', 'bn4'),
+        STEPS=[
+            ('do', 'press RIGHT; ' * 7 + 'wait 20'),
+            ('expect', 'jukebox~section 8 of 15 row 1 of 9'),
+            ('do', 'press DOWN; ' * 3 + 'press A; wait 20'),
+            ('expect', 'jukebox~playing bn5:17'),
+            *[step for song in range(0x25, 0x2a) for step in (
+                ('do', 'press DOWN; press A; wait 45'),
+                ('expect', f'jukebox~playing bn5:{song:02X}'))],
         ]),
     'jukebox-plays': dict(
         GUARDS="The Jukebox, KeyItem's: A plays the song under the cursor, another row another song, START turns the mode, B closes it back to KeyItem, and it opens again on the song and the mode it was left with.",

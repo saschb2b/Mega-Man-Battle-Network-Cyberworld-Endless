@@ -17,6 +17,10 @@
 #define LAYER_EXIT_OPEN_FLAG     0x144C   /* the exit pad shows */
 #define LAYER_SUPER_SEAL_FLAG    0x1452   /* a super boss's staging (docs/game/bosses/): Bass's stone shakes */
 #define LAYER_SUPER_POSE_FLAG    0x1454   /* ... and he strikes his pose, out of the white */
+/* The seal is used only for a super boss. A BN4 guardian with a
+ * Navi chip uses its flag to select the DS reward after a dark win. */
+#define LAYER_BN4_DS_FLAG LAYER_SUPER_SEAL_FLAG
+
 /* The code a Navi chip `chip` of BN6's is given in (0-25, 26 its *): its
  * letter where the run's folder holds it, else its * where BN6 has one */
 int guardian_chip_code(int chip);

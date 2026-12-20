@@ -85,6 +85,25 @@ def unchanged():
 
 
 MANY = {
+    'netbattle-loan': dict(CAST, STEPS=online.course(
+        ARRIVE,
+        ('expect', 'chainfolder=0'),
+        ('repeat', 'press START; wait 40', 'screen=pet', 6),
+        ('do', 'press A; wait 60'),
+        ('until', 'screen=folders', 300),
+        ('do', 'wait 30'),
+        ('repeat', 'press A; wait 40', 'screen=folder-edit', 6),
+        ('do', 'wait 40; press RIGHT; wait 26; shot'),  # BugChain * is the first spare in the editor
+        ('do', 'press A; wait 15; press LEFT; wait 15; press A; wait 17; shot'),
+        ('repeat', 'press B; wait 45', 'visit=square', 8),
+        ('do', 'wait 50'),
+        ('expect', 'chainfolder=1'),
+        ('expect', BEFORE),                            # the displaced Cannon A still belongs to the home folder
+        online.home_again(),
+        ('expect', 'bugchain=0'),
+        ('expect', 'chainfolder=0'),
+        ('expect', BEFORE),
+    )),
     'chip-for-chip': dict(CAST, STEPS=online.course(
         ARRIVE, OFFER, ANSWER,
         deal('beta'),

@@ -5,6 +5,8 @@
 #include "xchips_pas.h"
 
 const XChipPa xchips_pas4[] = {
+	{ 0x080211C4, 3, 4, 605, { 528, 587, 301, 0 } },   /* DarkNeo: DrkLine + BugChain + Bass */
+	{ 0x080211CE, 3, 4, 605, { 528, 587, 306, 0 } },   /* DarkNeo: DrkLine + BugChain + BassAnly */
 	{ 0x080211D8, 3, 4, 606, { 588, 589, 590, 0 } },   /* HeatSprd: HeatShot + Heat-V + HeatSide */
 	{ 0x080211E2, 3, 4, 623, { 639, 640, 641, 0 } },   /* P.Driver: GunSol1 + GunSol2 + GunSol3 */
 	{ 0x08021200, 3, 0, 606, { 588, 0, 0, 0 } },   /* HeatSprd: 3 HeatShot of codes in a row */

@@ -3,7 +3,6 @@
 
 #include <stddef.h>
 
-#include "bn4.h"
 #include "bn6_chips.h"
 #include "chip_pool.h"
 #include "chips.h"
@@ -48,12 +47,7 @@ bool library_plays(int chip) {
 	 * and the Net Square's loan stay in their own modes. Dark Navi
 	 * versions are earned in battle, outside the ordinary reward pool. */
 	const XChipReg4 *r4 = xreg4_at(chip);
-	if (r4) {
-		if (r4->type > XCHIPS_GIGA || (r4->how != XREG_RECORD && r4->how != XREG_MOVED)) return false;
-		if (xreg4_dark(chip)) return r4->mb == XREG4_DARKCHIP_MB ||
-			(r4->bn4 >= BN4_NAVI_CHIPS && r4->bn4 < BN4_NAVI_CHIPS + 60 && (r4->bn4 - BN4_NAVI_CHIPS) % 3 == 2);
-		return chip != XREG_BUGCHAIN;
-	}
+	if (r4) return r4->type <= XCHIPS_GIGA && (r4->how == XREG_RECORD || r4->how == XREG_MOVED) && chip != XREG_BUGCHAIN;
 	return chip > 0 && chip < XCHIPS_BN6 && chip_pool_tier(chip) >= 0;
 }
 

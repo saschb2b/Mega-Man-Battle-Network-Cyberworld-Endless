@@ -226,6 +226,11 @@ rows joined it, which the engine pays as the stand-in until they play).
 - **The game's own Library flags** are still given to each run's game
   (a Chip Trader reads them for a prize new to the Library).
 
+BN4’s numbered chips now include the ones earned at a flame and
+the DS grades earned in dark victories. The [Battle Lab](../battle-lab.md)
+loans and the Net Square’s BugChain stay off the permanent list, as do
+the four source-only controls.
+
 ## Out of scope
 
 - **Program Advances.** BN6's P.A. Memo went with its Library screen, and
@@ -233,8 +238,6 @@ rows joined it, which the engine pays as the stand-in until they play).
   keeps a formed Advance's bit, ids 320 on) with its recipe is the next
   piece.
 - **DarkChips**, which BN5 and BN4 list on a tab of their own.
-- **BN4's own chips on the page**: their slots are in the table, and
-  each is listed as its code is moved (`library_plays` reads its row).
 - **The count's digits and the band's letters as BN6's** (two fonts of
   its ROM not located yet; ours are the engine's heavy capitals), and the
   title's second screen.

@@ -93,6 +93,8 @@ OBJECTS = {
     0x68: "HawkCut's (0x080E95E0): RollAro's object (0x63) but for the registers its state that calls the Navi's spawner "
           "uses on the way (r7 for the power's low half where RollAro's uses r3; the side in r3 before them): the same "
           "words handed, r3 his side, which his spawner (GutsMan's shape) overwrites before it reads it",
+    0x78: "DarkNeo's object (0x080EA668), as ColdMan's, with the same waits: step out by side, r3 zero for "
+          "the first kind's 0x51 (0x080CB6E4), its word at +0x48, and step in on the frame the second count expires",
     0x10: "GutsMan's (0x080E31E8): its four states are BN6's Navi object's instruction for instruction (MegaMan stepped out and "
           "0x1E frames, the Navi's spawner called and his word waited for, 0x1E frames, MegaMan stepped in and 0x1E frames) but "
           "for three things. It steps MegaMan out by BN4's fourth-kind 0x0C (0x080E2D26, by his side), BN6 by its first-kind "
@@ -151,6 +153,7 @@ WAITS = {
     0x0B: ((0x0A, 0x14), "TopMan's object (0x080E2B54) counts the same frames in ColdMan's states"),
     0x18: ((0x0A, 0x14), "BurnerMan's object (0x080E3AE8) counts the same frames in ColdMan's states"),
     0x0E: ((0x0A, 0x14), "SparkMan's object (0x080E2FEC) counts the same frames in ColdMan's states"),
+    0x78: ((0x0A, 0x14), "DarkNeo's object waits as ColdMan's (0x080EA6BC, 0x080EA6F6)"),
     0x7B: ((0x0A, 0x14), "ColdMan's object steps MegaMan out and counts 0x0A down in the same frame (0x080EAADC-0x080EAAF2), "
                          "calls the Navi's spawner on the frame its count goes under 0 (the eleventh), counts 0x14 down only "
                          "while his word is 0 (0x080EAB16-0x080EAB22) and steps MegaMan in and ends on the frame that count "
@@ -401,6 +404,14 @@ def battle_sprite(f, site, chain, num):
         return True
     to, name = hit
     f.seat = to - SPRITE_FIRST
+    if site == 0x080CB382:
+        f.imms.append(dict(at=0x080CB3C0, form='THUMB_ADDS', rd=4, rn=0, was=num, now=to,
+                           why="DarkNeo's shadow: the battle sprite as the second byte of r4 at 0x080CB3C6"))
+    # A Navi's effect that uses his battle sprite (DarkNeo's Bass, 0x59) is installed by the Navi already.
+    with open(NAVIS_C, encoding='utf-8') as fh:
+        found = re.search(r'static const XvId ' + re.escape(name) + r'_effects\[\] = \{(.*?)\};', fh.read(), re.S)
+    if found:
+        f.navi_effects = {(num, int(k, 16)): int(v, 16) for k, v in re.findall(r'\{ 0x([0-9A-F]+), 0x([0-9A-F]+) \}', found[1])}
     f.notes.append(f'his battle sprite 2:{num:#x} ({site:08X}): {name}\'s, list 2\'s {to:#x} (seat {f.seat})')
     f.imms.append(dict(at=chain[0][0], form='THUMB_MOVS', rd=2, rn=0, was=num, now=to,
                        why=f'his battle sprite: BN4\'s list 2 {num:#x}, the moved Navi\'s {to:#x} in BN6 ({name}\'s)'))

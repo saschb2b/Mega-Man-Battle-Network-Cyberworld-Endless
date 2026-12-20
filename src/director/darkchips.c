@@ -67,7 +67,7 @@ int dark_bn6_id(int k) {
 }
 
 static const XChipReg4 *flame_row(int k) {
-	static const uint16_t source[DARK_FOUR] = { 187, 189, 190, 192, 193 };
+	static const uint16_t source[DARK_FOUR] = { 187, 189, 190, 192, 193, 82, 216, 213, 303, 308 };
 	return k >= DARK_KINDS && k < DARK_TOTAL ? xreg4_of(source[k - DARK_KINDS]) : NULL;
 }
 

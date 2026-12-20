@@ -45,6 +45,7 @@
 #include "idle.h"
 #include "ram_survey.h"
 #include "soulunite.h"
+#include "xchips_bn4.h"
 #include "xchips_pack.h"
 #include "xinstall_log.h"
 
@@ -232,7 +233,8 @@ static bool attach(ArenaPair *p, unsigned side) {
 /* full rules: BN5's hooks on the core's own table, after its state (a hook in RAM stands on what the state put there), and
  * its player's Souls for UNITE; --dev arena2v2's hooks (arena_team.h) */
 static bool installs(struct mCore *core, unsigned side, unsigned souls) {
-	return xlog_hook_core(core) && soulunite_held_core(core, souls) && (!arena_seats_on() || arena_team_hooks(core, side)) &&
+	return xlog_hook_core(core) && soulunite_held_core(core, souls) && xchips_netbattle_core(core, true) &&
+		(!arena_seats_on() || arena_team_hooks(core, side)) &&
 		(arena_seats_on() || arena_looks_hooks(core, side));
 }
 
@@ -295,6 +297,7 @@ void arena_pair_close(ArenaPair *p) {
 		GBASIOSetDriver(&((struct GBA *)p->core[side]->board)->sio, NULL, SIO_MULTI);
 		if (p->node[side].p) GBASIOLockstepDetachNode(&p->cable, &p->node[side]);
 		soulunite_held_core(p->core[side], 0);
+		xchips_netbattle_core(p->core[side], false);
 		hook_detach(p->core[side]);
 		arena_core_free(p->core[side]);
 	}

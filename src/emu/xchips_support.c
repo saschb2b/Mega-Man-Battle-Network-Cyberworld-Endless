@@ -10,9 +10,20 @@
 #include "emu.h"
 #include "xvirus.h"
 
+/* Arena enters BN6's battle from its PET and uses a RAM settings
+ * block. Register only its two fighting cores, never the run, the
+ * partner's Custom screen or a Party battle. */
+static bool arena[HOOK_CORES];
+
+bool xchips_netbattle_core(struct mCore *core, bool on) {
+	int slot = hook_slot_of(core);
+	if (slot < 0) return false;
+	arena[slot] = on;
+	return true;
+}
+
 static bool netbattle(void) {
-	uint32_t settings = hook_read32(BN6_BATTLE_SETTINGS);
-	return settings >= 0x08000000u && hook_read8(settings + BN6_SETTINGS_MODE) == BN6_BATTLE_LINK;
+	return arena[hook_slot()];
 }
 
 static HookAct chain_gate(HookRegs *r, void *user) {

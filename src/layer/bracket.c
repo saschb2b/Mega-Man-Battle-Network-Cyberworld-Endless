@@ -58,7 +58,7 @@ static void pool_bn4(BracketPool *p) {
 		/* (not one BN4's bracket has no plate of, met in the deep alone: xguardian_bn4_deep) */
 		if (!xguardian_bn4_fightable(navi) || xguardian_bn4_plate(navi) < 0) continue;
 		p->navi[p->n] = (uint8_t)navi;
-		p->older[p->n] = p->stand_in[p->n] = true;   /* (a BN6 Navi chip for his round till his own comes: the owner's call) */
+		p->older[p->n] = true;
 		for (int v = 0; v < 4; ++v) p->hp[p->n][v] = (int16_t)xguardian_bn4_hp(navi, v);
 		++p->n;
 	}
@@ -99,12 +99,10 @@ void bracket_draw(int depth, int rank, int rematch, RunBracket *b) {
 	run_bracket_draw(depth, rank, rematch, &p, b);
 }
 
-int bracket_chip(int navi, int version, int depth, int *code) {
+int bracket_chip(int navi, int version, int depth, bool dark, int *code) {
 	*code = 26;
 	if (guardian_older(navi) || guardian_team(navi)) return xguardian_chip(navi, depth, code);
-	/* (BN4's own: his Navi chip is no prize yet, though GutsMan's plays; his round pays a stand-in's, RunBracket.prize) */
-	if (guardian_bn4(navi)) return 0;
-	int chip = navi_chip(navi, version);
+	int chip = guardian_bn4(navi) ? xguardian_bn4_chip(navi, version, dark) : navi_chip(navi, version);
 	if (chip <= 0) return 0;
 	/* (its letter where the folder holds it, else its *, as a guardian's Navi chip comes) */
 	*code = guardian_chip_code(chip);

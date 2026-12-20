@@ -123,6 +123,12 @@ UNIT_AIMS = {
                  0x080019B4: (0x0800138E, "the matching clear: bics r2,r0 in both, their battle states' +0x64 and +0x5C"),
                  0x080406A4: ('XC_STUBS', "flag 0x1187 before clearing a BN4 mode flag, clear as in MetalMan's chip"),
                  0x08015B9E: ('XC_STUBS', "only if 0x1187 is set, clears bit 17 at 0x020363F0+0x4C, unused on Gregar")},
+    'DarkNeo': {0x08002BA6: ('XC_STUBS', "r0 0xE4, Bass's battle sprite unpacked. BN6 uses his Navi seat"),
+                0x08002D3A: (0x08002CCE, "clear sprite flags 0xC after blinking, the copy after 0x08002C7A as in BN4"),
+                0x0800B90A: (0x0800FC9E, "the native sprite's list and index from Navi and form as in BN6's 0x080C26BA"),
+                0x0800B990: (0x0800FD44, "the Navi's alternate palette, both use a table by Navi, 1 for MegaMan"),
+                0x0800B812: ('XC_STUBS', "MegaMan's copy needs no form companion in BN6 (0x08010F68 returns immediately)"),
+                0x0800B5DA: ('XC_STUBS', "the companion removed only if it was set, none in +0x60")},
     'BugChain': {0x0800D742: ('BN6_NAVI_STATS_ADDR', "r0 a side, r0 its battle NaviStats. The whole transfer is hooked "
                                                      "to use Gregar's bug layout and levels (xchips_support.c)")},
     'MetlGer': {0x0801427A: ('XN_BN4_OBSTACLE_RUN', "MetalMan's gear uses the same obstacles' runner as his Navi, "
@@ -545,6 +551,7 @@ UNITS = (
     ('support', 0x2D, 'RedSun'),
     ('support', 0x2E, 'BlueMoon'),
     ('support', 0x4D, 'FinalGun'),
+    ('navi', 0x46, 'DarkNeo'),
 )
 CANDIDATES = ()
 # BN4's sounds a unit plays that BN6 has no song of (xrecipe.song_sig), each copied into a slot of BN6's grown song table
@@ -600,6 +607,7 @@ SOUND_SLOTS = {0x1C6: 0x1DA, 0xBF: 0x1DB,   # (PanlSht's shot's)
                0xC3: 0x28E,                 # (Binder)
                0xD5: 0x292, 0x160: 0x293,   # (GunSol)
                0x19E: 0x296, 0x19F: 0x297, 0x1A0: 0x298,  # (RedSun and BlueMoon)
+               0x127: 0x29A, 0x139: 0x29B,   # DarkNeo
                0x161: 0x294, 0x162: 0x295,  # (P.Driver)
                0xE5: 0x28B, 0xE6: 0x28C, 0x11F: 0x28D,   # (the breaths: their trail's two, the breath)
                # (the Souls' line's from 0x300 up, a block of its own: ThunSoul's ring, SandRing's too)
@@ -631,7 +639,8 @@ SOUND_ADDS = {
 }
 # ... and a sound a BN4 family plays too, at the family's fixed slot (tools/xrecipe_bn4.py SOUND_SLOTS, xsong.c's XSOUNDS:
 # one slot a sound whichever track copies it), a byte a movs names
-FAMILY_SLOTS = {0x70: 0x3A,                 # (ShotStar's star's burst: Walla's)
+FAMILY_SLOTS = {0xFC: 0x35,                 # DarkNeo: Bass's sound
+                0x70: 0x3A,                 # (ShotStar's star's burst: Walla's)
                 0x9A: 0x39,                 # (Repair's: Walla's)
                 0x9F: 0x3D, 0xBC: 0x3F,
                 0x9D: 0x36,                 # (FlmLine's flames: CirKill's)
@@ -697,7 +706,7 @@ TABLES = {
                          "copied with the unit, three rows"),
     # (the arm, BN4_T3_02_KINDS: tools/bn4_twins.py TABLES has it with Roll's kind; here the kinds the chips' states spawn,
     # each state's own bytes of them by subfamily read by hand, a row's sprite its list's offset and its number)
-    0x080CD524: dict(size=0xD4, entry=4, kinds=(0x0A, 0x06, 0x0E, 0x32, 0x0C, 0x23, 0x24, 0x25, 0x2F, 0x2C, 0x31, 0x11, 0x1D, 0x05, 0x0F, 0x18, 0x19, 0x1A, 0x1B, 0x04, 0x2A, 0x1F, 0x20, 0x21, 0x22, 0x30, 0x10), sprite=(0, 1), list=None, loads={0x080CD628},
+    0x080CD524: dict(size=0xD4, entry=4, kinds=(0x0A, 0x06, 0x0E, 0x32, 0x0C, 0x23, 0x24, 0x25, 0x2F, 0x2C, 0x31, 0x11, 0x1D, 0x05, 0x0F, 0x18, 0x19, 0x1A, 0x1B, 0x04, 0x2A, 0x1F, 0x20, 0x21, 0x22, 0x30, 0x10, 0x1E, 0x2E), sprite=(0, 1), list=None, loads={0x080CD628},
                      why="the arm's kinds (the third kind's 0x02: 53 of 4 bytes, its sprite's list offset and number, its "
                          "palette, its +0xC), read by its init (0x080CD61E, by +4); the spread state spawns 0x0A, 0x06, 0x0E "
                          "and 0x32 by subfamily (its bytes at 0x080EC814), FlmLine's 0x0C (0x080ECAF6), MagBolt's 0x23 + its "
@@ -707,7 +716,8 @@ TABLES = {
                          "byte from NaviStats +0x23; ThunSoul's charged shot, his buster's flash where the attack's +0xC is not 3), GutsSoul's punch's 0x05 (0x080EBF9A: "
                          "movs r4,#5, family 0x12's first frame), and WoodSoul's tornado's 0x0F (0x080ECF86: movs r2,#0xf, its high "
                          "byte twice NaviStats +0x23; 0x26 for the state's subfamily 2, Static's, which no row plays); the breaths' kinds 0x18-0x1B are 0x17 plus the element at 0x080ED44E. "
-                         "GunSol's 0x080EDE6E adds the subfamily to 0x1F. DrkCanon uses 0x30 (0x080EB9B4, entry 3)"),
+                         "GunSol's 0x080EDE6E adds the subfamily to 0x1F. DrkCanon uses 0x30 (0x080EB9B4, entry 3). "
+                         "DarkNeo uses 0x1E (Bass at 0x080CB496) and 0x2E (the shot at 0x080E11A8)"),
     0x080E7130: dict(size=4, entry=2, kinds=(0, 1), sprite=(0, 1), list=None, loads={0x080E7164},
                      why="GunSol's beam. Its fourth-kind 0x48 reads its sprite list and number by +4 (0 regular, 1 EX)"),
     0x080DF674: dict(size=0x18, entry=12, kinds=(0, 1), sprite=(0, 1), list=3, loads={0x080DF6C4}, sound=(0x0A, {0x080DF762}),
@@ -833,6 +843,10 @@ IMMS = {
                          "BN6's +0xA0 (BN6_AI_ATTACK_VARS)"),
     0x080E67CA: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29,
                      why="BugChain's mark over its Navi, as BugCurse's (BN4_NAVI_NAVI to BN6_NAVI_SIDE_NAVI)"),
+    0x080CB4C4: dict(form='THUMB_MOVS', rd=2, rn=0, was=0x0B, now=0x10, why="DarkNeo flashing its Hole panel (XPANEL_HOLE)"),
+    0x080CB4F2: dict(form='THUMB_MOVS', rd=2, rn=0, was=0x0B, now=0x10, why="DarkNeo setting its Hole panel (XPANEL_HOLE)"),
+    0x080CB4FA: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x24, now=0x2C, why="DarkNeo's copy: BN4_NAVI_FORM, BN6_NAVI_FORM"),
+    0x080CB504: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29, why="DarkNeo's copy: BN4_NAVI_NAVI, BN6_NAVI_SIDE_NAVI"),
     0x080DD4D4: dict(form='THUMB_MOVS', rd=1, rn=0, was=0x23, now=0x29,
                      why="BugCurse's curse placed by the other side's battle NaviStats' Navi (its offsets by Navi at 0x080DD4FC): "
                          "BN4 +0x23 (BN4_NAVI_NAVI), BN6 +0x29 (BN6_NAVI_SIDE_NAVI), 0 for a virus side in both"),
@@ -1855,6 +1869,19 @@ def sprites_of(b4, b6, f, alloc):
             if f.name in BODIES and site in (0x080CCFA6, 0x080CC982, 0x080CCB12) and w.bls.get(site - 6) == 0x0800B90A:
                 f.notes.append(f"{site:08X} loads the user's body by the native sprite lookup (BODY_AIMS)")
                 continue
+            if f.name == 'DarkNeo' and site == 0x080E1062 and any(g.bls.get(0x080CB50C) == 0x0800B90A for g in f.walks.values()):
+                f.notes.append("the copy's sprite by the native Navi and form, r4 at 0x080CB51E from the call at 0x080CB50C")
+                continue
+            if f.name == 'DarkNeo' and site == 0x080E4F8C and any(g.bls.get(0x080E13EC) == 0x080E5020 for g in f.walks.values()):
+                # His shot's afterimage (the same object as AirHoc's spark): its spawn's r4 holds the sprite,
+                # list 3 (0xC) at 0x080E13E0 and the movs r1,#0x43 at 0x080E13DA, the shot's sprite too.
+                i = T.decode(b4, 0x080E13DA)
+                if i.text == 'movs r1, #0x43' and T.decode(b4, 0x080E13E0).text == 'adds r4, #0xc':
+                    c = list3_copy(b4, f, alloc, i.f[1], 3)
+                    if c:
+                        f.imms.append(dict(at=0x080E13DA, form='THUMB_MOVS', rd=1, rn=0, was=i.f[1], now=c['to_index'],
+                                           why="DarkNeo's shot's afterimage, the shot's sprite in the spawn's r4"))
+                        continue
             if site in SPAWN_WORD_SPRITES:
                 spawn_word_sprites(b4, f, alloc, site)
                 continue
@@ -1960,6 +1987,10 @@ def table_sprites(b4, b6, f, alloc):
             num = b4.u8(at)
             # (the list a row's own where the table keeps it, its offset: the arm's)
             lst = t['list'] if t['sprite'][0] is None else b4.u8(v + t['entry'] * k + t['sprite'][0]) // 4
+            if lst == 2 and num in NV.navi_sprites():
+                tw, name = NV.navi_sprites()[num]
+                f.bytes.append((at, num, tw, f"its table's kind {k}: {name}'s battle sprite, loaded at its Navi chip's seat"))
+                continue
             c = list3_copy(b4, f, alloc, num, lst)
             tw, how = (c['to_index'], 'copied') if c else (None, '')
             if tw is None:

@@ -12,6 +12,7 @@
 
 #include <SDL.h>
 
+#include "arena_bn4.h"
 #include "arena_card.h"
 #include "arena_carry.h"
 #include "arena_folder.h"
@@ -27,7 +28,6 @@
 #include "devtools.h"
 #include "emu.h"
 #include "platform.h"
-#include "protocol.h"
 #include "rom.h"
 #include "xinstall.h"
 #include "xinstall_log.h"
@@ -190,7 +190,8 @@ static void enter(void) {
 	 * second player the game's start's) */
 	installs();
 	/* (the first folder that holds chips, as the Net Square's challenge carries him) */
-	if (arena_carry_read(&carried_all)) {
+	if (dev.arena_bn4) arena_bn4_loadout(&S.carried, dev.arena_bn4);
+	else if (arena_carry_read(&carried_all)) {
 		arena_format_carry(&carried_all, arena_folder_first(arena_folders_fitting(&carried_all)), &S.carried);
 		/* (arenahp=N: the carried MegaMan's max HP made N, the installer seen in the battle) */
 		if (dev.arena_hp > 0) S.carried.max_hp = S.carried.base_hp = (uint16_t)dev.arena_hp;
@@ -307,5 +308,7 @@ static void draw(void) {
 	if (waited >= STALL_NOTE) arena_view_stall(arena_other, waited < STALL_END ? STALL_END - waited : 0, STALL_END - STALL_NOTE, false);
 	arena_card_fade(255 - (int)S.t * 255 / FADE, true);
 }
+
+void arena_scene_describe(FILE *f) { arena_bn4_describe(f, S.arena); }
 
 const Scene scene_arena = { "arena", enter, update, draw, leave, NULL };

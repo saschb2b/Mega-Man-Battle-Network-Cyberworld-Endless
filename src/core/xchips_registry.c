@@ -463,7 +463,7 @@ static bool moved4_ok(const XChipReg4 *r) {
  * names one, and a twin is one of BN6's records */
 static bool twin4_ok(const XChipReg4 *r) {
 	if (r->how == XREG_RECORD && !r->twin) return false;
-	if (r->twin && r->how != XREG_RECORD && r->how != XREG_MOVED) return false;
+	if (r->twin && r->how != XREG_RECORD && r->how != XREG_MOVED && !(r->how == XREG_PA && r->sub != 0xFF)) return false;
 	return r->twin < 411;
 }
 

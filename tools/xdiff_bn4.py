@@ -382,7 +382,7 @@ CHIP_RECORDS, CHIP_RECORD_SIZE, CHIP_SUBFAMILY, BN6_CHIPS = {4: 0x197EC, 6: 0x21
 XREG4_ROW = re.compile(r'\{\s*(\d+),\s*(\d+),\s*XREG_\w+,')
 XREG4_TWIN = re.compile(r'\{\s*\d+,\s*(\d+),\s*XREG_RECORD,\s*(\d+),\s*0x([0-9A-Fa-f]{2}),')
 XREG4_MOVED = re.compile(r'\{\s*\d+,\s*(\d+),\s*XREG_(?:MOVED|PA|OP),\s*\d+,\s*0x([0-9A-Fa-f]{2}),')   # (a Program Advance's row too, once it names its unit)
-XREG4_MOVED_TWIN = re.compile(r'\{\s*\d+,\s*(\d+),\s*XREG_MOVED,\s*([1-9]\d*),')
+XREG4_MOVED_TWIN = re.compile(r'\{\s*\d+,\s*(\d+),\s*XREG_(?:MOVED|PA),\s*([1-9]\d*),')
 SUPPORT_STATE4, CHIP_FAMILY = 0x0C, 0x0B   # (BN4's support state, its Navi chips' too: bn4_chips.h; a record's family, +0xB)
 MOVED_FAMILY = {}   # (the run's id of a moved row that names a twin for its family, a Navi chip's: the twin, chip_ids)
 
@@ -2361,6 +2361,21 @@ def mark_leftovers(f, left):
         o.leftover = o.role in roles
 
 
+def expected_foe_hp(spec, ta, tb, canon, lag):
+    """Check the first listed foe against the measured HP on both sides. A matching miss must fail too."""
+    samples = spec.get('expect', {}).get('foe_hp')
+    if not samples:
+        return None
+    target = ('T1', canon.nid(4, int(spec['foes'].split('@', 1)[0], 16)), 0)
+    for trace, shift in ((ta, 0), (tb, lag)):
+        frames = {f['t']: f['objs'] for f in trace['frames']}
+        for t, want in samples:
+            got = next((o.o16(0x24) for o in frames.get(t + shift, ()) if o.role == target), None)
+            if got != want:
+                return t, f'  BN{trace["game"]} foe HP at t{t + shift} was {got}, expected {want}'
+    return None
+
+
 def compare(spec, ta, tb, canon, show=6):
     """('PASS'|'FAIL'|'INCONCLUSIVE', the frame of it, lines): against BN6's, the first frame with a difference no
     BN4_LACKS mask explains in the family's own records (family_roles) fails it; one in the world's alone (MegaMan, the
@@ -2542,6 +2557,10 @@ def compare(spec, ta, tb, canon, show=6):
     if len(ta['frames']) + lag != len(tb['frames']):
         lines.append(f'  the traces are {len(ta["frames"])} and {len(tb["frames"])} fight frames long' + (f' (BN6\'s {lag} more)' if lag else ''))
         return 'FAIL', min(len(ta['frames']), len(tb['frames'])), lines
+    if against:
+        mismatch = expected_foe_hp(spec, ta, tb, canon, lag)
+        if mismatch:
+            return 'FAIL', mismatch[0], lines + [mismatch[1]]
     return 'PASS', None, lines
 
 

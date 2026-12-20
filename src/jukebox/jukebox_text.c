@@ -118,6 +118,12 @@ const JukeSong jukebox_songs[] = {
 	{ 2, 0x10, JUKE_NET, "ToyRobo Comp" },
 	{ 2, 0x11, JUKE_NET, "Meteor Comp" },
 	{ 2, 0x20, JUKE_NET, "Dracky Comp" },
+	/* Double Team DS's alternate battle themes, in cartridge order. */
+	{ 1, 0x25, JUKE_BATTLES, "BN1 Battle" },
+	{ 1, 0x26, JUKE_BATTLES, "BN2 Battle" },
+	{ 1, 0x27, JUKE_BATTLES, "BN3 Battle" },
+	{ 1, 0x28, JUKE_BATTLES, "BN4 Battle" },
+	{ 1, 0x29, JUKE_BATTLES, "BN4.5 Battle" },
 };
 const int jukebox_song_count = (int)(sizeof jukebox_songs / sizeof *jukebox_songs);
 

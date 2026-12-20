@@ -1,8 +1,8 @@
 {
   "name": "Double Team DS as a BN5 source",
   "state": "works",
-  "now": "Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 291 portrait frames and 108 original HP values. All 18 Team ProtoMan Navi chips count in the Library.",
-  "left": "The DS mix reduces tracks and sample rates. Gregar supplies effects. One chip illustration differs. Test low-memory hardware with a loose DS file.",
-  "updated": "2026-12-17",
+  "now": "Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 291 portrait frames and 108 original HP values. All 18 Team ProtoMan Navi chips count in the Library. All 40 distinct DS songs and 289 effects produced audio. The mixes of the 37 assigned effects matched their relocated copies.",
+  "left": "The mix reduces music tracks and sample rates. The 242 voice calls are separate from the effects. One chip illustration differs. Test low-memory hardware with a loose DS file.",
+  "updated": "2026-12-20",
   "link": "../rom/bn5-ds.md"
 }

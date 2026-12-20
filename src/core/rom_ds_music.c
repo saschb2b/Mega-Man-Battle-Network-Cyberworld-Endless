@@ -1,5 +1,5 @@
-/* Double Team DS music for the two MP2K players. Only the two banks and
- * the SSEQ commands in A5TE, after SHA-1 verification. See docs/rom/bn5-ds.md. */
+/* Double Team DS music and effects for both MP2K players. A5TE only,
+ * after SHA-1 verification. See docs/rom/bn5-ds.md. */
 #include "rom_ds_music.h"
 
 #include <stdlib.h>
@@ -144,25 +144,30 @@ static unsigned duration(unsigned n) {
 	return k;
 }
 
+static void wait_ticks(Music *m, unsigned n) {
+	while (n) {
+		unsigned k = duration(n);
+		emit(m, 0x80 + k);
+		n -= ticks[k];
+	}
+}
+
+static void note(Music *m, unsigned key, unsigned velocity, unsigned gate) {
+	unsigned k = duration(gate);
+	emit(m, 0xcf + k);
+	emit(m, key);
+	emit(m, velocity);
+	if (gate > ticks[k]) emit(m, gate - ticks[k] > 127 ? 127 : gate - ticks[k]);
+}
+
 static void event(Music *m, unsigned cmd, const uint8_t *s, unsigned *p) {
 	unsigned velocity = cmd < 128 ? s[(*p)++] : 0;
 	unsigned value = variable(s, p);
 	if (cmd == 0x81) {
 		emit(m, 0xbd);
 		emit(m, value);
-	} else if (cmd == 0x80) {
-		for (unsigned n = (value + 1) / 2; n;) {
-			unsigned k = duration(n);
-			emit(m, 0x80 + k);
-			n -= ticks[k];
-		}
-	} else {
-		unsigned gate = value ? (value + 1) / 2 : 1, k = duration(gate);
-		emit(m, 0xcf + k);
-		emit(m, cmd);
-		emit(m, velocity);
-		if (gate > ticks[k]) emit(m, gate - ticks[k] > 127 ? 127 : gate - ticks[k]);
-	}
+	} else if (cmd == 0x80) wait_ticks(m, (value + 1) / 2);
+	else note(m, cmd, velocity, value ? (value + 1) / 2 : 1);
 }
 
 static bool branch(Music *m, unsigned cmd, unsigned target) {
@@ -200,6 +205,20 @@ static bool control(Music *m, unsigned cmd, const uint8_t *s, unsigned *p) {
 	return true;
 }
 
+static bool finish(Music *m, const unsigned *starts, unsigned tracks, unsigned id, uint32_t group, unsigned player, unsigned priority) {
+	for (int i = 0; i < m->branches; ++i) put32(m->d + m->at[i], m->pos[m->target[i]]);
+	m->next = (m->next + 3) & ~3u;
+	uint8_t *header = m->d + m->next;
+	header[0] = (uint8_t)tracks;
+	header[2] = (uint8_t)priority;
+	put32(header + 4, group);
+	for (unsigned i = 0; i < tracks; ++i) put32(header + 8 + 4 * i, m->pos[starts[i]]);
+	put32(m->d + BN5_DS_SONGS + 8 * id, BUS + m->next);
+	put32(m->d + BN5_DS_SONGS + 8 * id + 4, player * 0x10001u);
+	m->next += 8 + 4 * tracks;
+	return true;
+}
+
 static bool sequence(Music *m, const uint8_t *file, unsigned id, uint32_t group) {
 	unsigned n = get32(file + 8) - 28, p = 3, starts[TRACKS], tracks = 1;
 	const uint8_t *s = file + 28;
@@ -218,16 +237,215 @@ static bool sequence(Music *m, const uint8_t *file, unsigned id, uint32_t group)
 		if (cmd <= 0x81) event(m, cmd, s, &p);
 		else if (!control(m, cmd, s, &p)) return false;
 	}
-	for (int i = 0; i < m->branches; ++i) put32(m->d + m->at[i], m->pos[m->target[i]]);
-	m->next = (m->next + 3) & ~3u;
-	uint8_t *header = m->d + m->next;
-	header[0] = (uint8_t)tracks;
-	put32(header + 4, group);
-	for (unsigned i = 0; i < tracks; ++i) put32(header + 8 + 4 * i, m->pos[starts[i]]);
-	put32(m->d + BN5_DS_SONGS + 8 * id, BUS + m->next);
-	put32(m->d + BN5_DS_SONGS + 8 * id + 4, 31u * 0x10001u);
-	m->next += 8 + 4 * tracks;
+	return finish(m, starts, tracks, id, group, 31, 0);
+}
+
+/* SSAR offsets are relative to the whole archive's command stream.
+ * It numbers programs up to 418, with gaps. Assign compact MP2K numbers
+ * to the 88 present in BANK_SE. Keep the primary music banks untouched. */
+typedef struct {
+	uint32_t group;
+	uint8_t number[BN5_DS_SFX_LAST + 1];
+} Effects;
+
+/* The three-track jingle uses the same pulse program on all three
+ * channels. MP2K assigns a PSG channel by voice type. Supply a separate
+ * square voice per track, using wave RAM for the third. */
+static void pulse(Music *m, uint8_t *voice, unsigned duty) {
+	for (unsigned track = 0; track < 3; ++track, voice += VOICE) {
+		voice[0] = (uint8_t)(track + 1);
+		voice[1] = 60;
+		voice[10] = 15;
+		if (track < 2) voice[4] = duty < 2 ? (uint8_t)duty : duty == 3 ? 2 : 3;
+		else {
+			put32(voice + 4, BUS + m->next);
+			for (unsigned i = 0; i < 16; ++i) emit(m, i < 2 * (duty + 1) ? 0xff : 0);
+		}
+	}
+}
+
+static bool effect_bank(Music *m, Effects *e, const uint8_t *bank, const uint8_t *waves) {
+	uint32_t cache[PROGRAMS] = { 0 };
+	unsigned count = get32(bank + 56), n = 0;
+	if (count > sizeof e->number || m->next + PROGRAMS * VOICE + 7 * 16 > BN5_DS_SEQ_END) return false;
+	e->group = BUS + m->next;
+	uint8_t *group = m->d + m->next;
+	m->next += PROGRAMS * VOICE;
+	memset(e->number, 0xff, sizeof e->number);
+	for (unsigned i = 0; i < count; ++i) {
+		const uint8_t *row = bank + 60 + 4 * i, *s = bank + get16(row + 1);
+		if (!row[0]) continue;
+		unsigned add = row[0] == 2 ? 3 : 1;
+		if (n + add > PROGRAMS) return false;
+		e->number[i] = (uint8_t)n;
+		uint8_t *v = group + VOICE * n;
+		if (row[0] == 1) {
+			if (!instrument(m, waves, cache, s, v, false)) return false;
+		} else if (row[0] == 2) pulse(m, v, get16(s));
+		else if (row[0] == 3) {
+			v[0] = 4;
+			v[1] = s[4];
+			v[10] = 15;
+		} else return false;
+		n += add;
+	}
 	return true;
+}
+
+typedef struct {
+	unsigned base, track, level, volume, expression, tempo;
+	uint32_t selection;
+	unsigned changes;
+	const uint8_t *voice;
+	bool wait;
+} EffectTrack;
+
+static void level(Music *m, const EffectTrack *t) {
+	emit(m, 0xbe);
+	emit(m, t->level * t->volume * t->expression / (127 * 127));
+}
+
+/* With note-wait set, the next event follows the gate implicitly.
+ * Zero-length notes in these effects are samples. They play to the end
+ * of the wave, or until explicitly stopped for the looping helicopter. */
+static bool effect_note(Music *m, EffectTrack *t, unsigned key, const uint8_t *s, unsigned *p) {
+	unsigned velocity = s[(*p)++], gate = (variable(s, p) + 1) / 2;
+	if (!gate) {
+		if (!t->voice || t->voice[0]) return false;
+		const uint8_t *w = m->d + (get32(t->voice + 4) - BUS);
+		if (w[3] & 0x40) {
+			note(m, key, velocity, 0);
+			uint32_t loop = BUS + m->next;
+			wait_ticks(m, 96);
+			emit(m, 0xb2);
+			put32(m->d + m->next, loop);
+			m->next += 4;
+			return true;
+		}
+		uint32_t pitch = get32(w + 4);
+		for (unsigned k = key; k < 60; ++k) pitch = (uint32_t)(((uint64_t)pitch * 61858) >> 16);
+		for (unsigned k = key; k > 60; --k) pitch = (uint32_t)(((uint64_t)pitch * 69433) >> 16);
+		gate = 1 + (unsigned)((uint64_t)get32(w + 12) * 1024 * t->tempo * 24 / (60 * pitch));
+	}
+	note(m, key, velocity, gate);
+	if (t->wait) wait_ticks(m, gate);
+	return true;
+}
+
+/* XCMD replaces one byte of the current tone's envelope. A PSG
+ * attack, decay or release counts frames, with zero instantaneous. */
+static void effect_envelope(Music *m, const EffectTrack *t, unsigned cmd, unsigned v) {
+	unsigned value = cmd == 0xd2 ? v >> 3 : (127 - v) >> 4;
+	if (cmd == 0xd1 && !value) value = 1;
+	if (t->voice && !t->voice[0]) {
+		/* DirectSound uses a gain increment for attack, multipliers for
+		 * decay and release and an absolute sustain level. */
+		unsigned pcm[] = { 1 + 2 * v, 255 - v / 8, 2 * v, 254 - v };
+		value = pcm[cmd - 0xd0];
+	}
+	emit(m, 0xcd);
+	emit(m, 4 + cmd - 0xd0);
+	emit(m, value);
+}
+
+static bool effect_control(Music *m, EffectTrack *t, unsigned cmd, const uint8_t *s, unsigned *p) {
+	unsigned v = s[*p];
+	switch (cmd) {
+	case 0x95: {
+		unsigned target = get32(s + *p) & 0xffffffu;
+		*p += 3;
+		return branch(m, 0xb3, target - t->base);
+	}
+	case 0xc1: t->volume = v; level(m, t); break;
+	case 0xc7: t->wait = v != 0; break;
+	case 0xca: emit(m, 0xc4); emit(m, v); break;
+	case 0xcb: emit(m, 0xc2); emit(m, v); break;
+	case 0xd0: case 0xd1: case 0xd2: case 0xd3: effect_envelope(m, t, cmd, v); break;
+	case 0xd5: t->expression = v; level(m, t); break;
+	case 0xe0: emit(m, 0xc3); emit(m, v); ++*p; break;
+	case 0xe1: t->tempo = get16(s + *p); return control(m, cmd, s, p);
+	default: return control(m, cmd, s, p);
+	}
+	++*p;
+	return true;
+}
+
+static bool effect_track(Music *m, const Effects *e, EffectTrack *t, const uint8_t *s, unsigned start, unsigned end) {
+	t->volume = t->expression = 127;
+	t->wait = true;
+	level(m, t);
+	if (!t->track) { emit(m, 0xbb); emit(m, t->tempo / 2); }
+	unsigned p = start;
+	while (p < end) {
+		if (m->next + 256 >= BN5_DS_SEQ_END) return false;
+		m->pos[p] = BUS + m->next;
+		unsigned cmd = s[p++];
+		if (cmd < 128) {
+			if (!effect_note(m, t, cmd, s, &p)) return false;
+		} else if (cmd == 0x81) {
+			unsigned v = variable(s, &p);
+			if (v >= sizeof e->number || e->number[v] >= PROGRAMS) return false;
+			unsigned id = e->number[v];
+			t->voice = m->d + (e->group - BUS) + VOICE * id;
+			emit(m, 0xbd);
+			t->selection = m->next;
+			++t->changes;
+			emit(m, id + (t->voice[0] == 1 ? t->track : 0));
+		} else if (cmd == 0x80) event(m, cmd, s, &p);
+		else if (!effect_control(m, t, cmd, s, &p)) return false;
+	}
+	return p == end;
+}
+
+static bool effect(Music *m, const Effects *e, const uint8_t *ssar, unsigned id, unsigned end) {
+	const uint8_t *row = ssar + 32 + 12 * id;
+	EffectTrack t = { .base = get32(row), .level = row[6], .tempo = 120 };
+	const uint8_t *s = ssar + get32(ssar + 24) + t.base;
+	unsigned p = s[0] == 0xfe ? 3 : 0, tracks = 1, starts[TRACKS + 1];
+	if (end - t.base > SEQ_SIZE || get16(row + 4)) return false;
+	while (s[p] == 0x93) {
+		if (tracks == 3) return false;
+		starts[tracks++] = (get32(s + p + 1) >> 8) - t.base;
+		p += 5;
+	}
+	starts[0] = p;
+	starts[tracks] = end - t.base;
+	m->branches = 0;
+	for (; t.track < tracks; ++t.track) {
+		unsigned start = starts[t.track], limit = starts[t.track + 1];
+		if (start >= limit || limit > end - t.base) return false;
+		uint32_t at = BUS + m->next;
+		if (!effect_track(m, e, &t, s, start, limit)) return false;
+		m->pos[start] = at;
+	}
+	/* xsong copies the table through the highest selected program. Let
+	 * a single voice be its own table so each copy costs just 12 bytes. */
+	uint32_t group = e->group;
+	if (t.changes == 1) {
+		group += VOICE * m->d[t.selection];
+		m->d[t.selection] = 0;
+	}
+	/* DS player 26's stereo sample needs two tracks. MP2K gives it one. */
+	return finish(m, starts, tracks, id, group, tracks == 1 ? row[9] : 0, 2u * row[7]);
+}
+
+static bool effects(Music *m, const uint8_t *sdat) {
+	Effects e;
+	const uint8_t *ssar = sound_file(sdat, BN5_DS_SFX_ARCHIVE);
+	if (!effect_bank(m, &e, sound_file(sdat, BN5_DS_SFX_BANK), sound_file(sdat, BN5_DS_SFX_WAVES))) return false;
+	/* The next occupied row bounds this sequence, including any code
+	 * called after its final track. Voice calls start at the next bank. */
+	unsigned count = 0, prev = 0;
+	for (unsigned i = BN5_DS_SFX_FIRST; i < get32(ssar + 28); ++i) {
+		const uint8_t *row = ssar + 32 + 12 * i;
+		if (get32(row) == UINT32_MAX) continue;
+		if (prev && !effect(m, &e, ssar, prev, get32(row))) return false;
+		if (get16(row + 4)) break;
+		if (i > BN5_DS_SFX_LAST) return false;
+		prev = i;
+		++count;
+	}
+	return count == BN5_DS_SFX_COUNT;
 }
 
 bool rom_ds_music(uint8_t *view, const uint8_t *sdat) {
@@ -243,6 +461,7 @@ bool rom_ds_music(uint8_t *view, const uint8_t *sdat) {
 		unsigned file = i == 10 ? 1 : i > 10 ? i - 1 : i;
 		ok = sequence(m, sound_file(sdat, file), i, i == 29 ? credits : band);
 	}
+	if (ok) ok = effects(m, sdat);
 	free(m);
 	return ok;
 }

@@ -1124,6 +1124,8 @@ def move_effect(b4, f, alloc, e4):
     s1 = getattr(f, 's1', None) or {}
     # (a Navi's effect drawn with his own battle sprite, list 2 at his init's number: SparkMan's 0x24; the installer finds it
     # among his sprites, his battle sprite's row its first, xvirus.c sprite_of: list 2 at his seat's number)
+    if row[0] == 8 and (idx, e4) in getattr(f, 'navi_effects', {}):
+        return f.navi_effects[idx, e4]   # the chip's Navi already installed this effect on his own battle sprite
     own = not row[0] & 3 and lst == 2 and s1.get('list') == 2 and idx == s1.get('index') and hasattr(f, 'slot')
     if (row[0] & 3 or lst not in (3, 4, 5)) and not own:
         f.decide('effect', f'its effect {e4:#x}\'s sprite {row[0]:#x}:{idx:#x}: the generator moves lists 3, 4 and 5\'s alone')

@@ -546,12 +546,15 @@ guardian's weakness, the final's.
 **Not built.** BN4's tournament song for the rounds (they play the boss
 theme, as a guardian's battle); the statistics' round (the guardian
 event names the round's Navi, not the round).
-For BN4's Navis, their own Navi chips: until Phase 4 brings BN4's chips,
-a round against one pays a stand-in, one of BN6's own Navis' chips drawn
-from that round's band as a round's Navi is (the owner's call 7, below):
-the pool marks him `stand_in`, and `run_bracket_draw` draws the chip's
-Navi and version (`RunBracket.prize`) from the seed apart from the rounds,
-which are drawn as without it (`tests/test_core.c`, the stand-in's test).
+The champion takes the final's Navi chip in the Den, the last two
+rounds' in Eagle, all three in Red Sun and Free. Each qualifying BN4
+opponent gives his own chip. V1 through V3 give V1 and SP gives SP.
+A round won with dark power gives that Navi's DS in either case.
+`RunBracket.dark` remembers each round separately until the payout,
+even after the HP cost comes due. No chip leaves a lost bracket.
+Sixteen BN4 families have a plate here, including VideoMan. LaserMan
+has none.
+
 His meetings are kept: `rivals.sav`'s fourth version ("CWR4") holds every
 navi number to Team ProtoMan's last (`RIVAL_NAVIS` 65; BN4's seats 34-58),
 a third version's 59 records and a second's 32 read whole into it, so the

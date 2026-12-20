@@ -66,6 +66,8 @@ const char *job_due_words(const Job *job, bool in_hp);
 /* MegaMan in the Net: a request done, a vow broken, the vow's reminder. */
 const char *job_done_words(const Job *j);
 const char *job_progress(const Job *j);
+/* The request line appended to the run's status chat. */
+const char *job_status_words(const char *words, const Job *job, bool due, bool in_hp);
 const char *job_broken_words(void);
 const char *job_vow_words(void);
 

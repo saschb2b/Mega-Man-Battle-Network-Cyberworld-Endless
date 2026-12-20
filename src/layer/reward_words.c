@@ -148,6 +148,27 @@ static void reward_rest(TextArchive *t, const ScriptsReward *r, bool first, bool
 	ta_jump(t, menu);
 }
 
+static int capped_reward(TextArchive *t, const ScriptsReward *r, bool first, int menu) {
+	if (r->last) return -1;
+	int i = ta_script(t);
+	reward_rest(t, r, first, true, menu, -1);
+	return i;
+}
+
+/* Alternative chip only, with the same cap, draft and way on. */
+static int dark_reward(TextArchive *t, const ScriptsReward *r, bool first, int menu) {
+	if (!r->ds_chip) return -1;
+	ScriptsReward ds = *r;
+	ds.chip = r->ds_chip;
+	ds.code = r->ds_code;
+	ds.chip_name = r->ds_name;
+	int capped = capped_reward(t, &ds, first, menu);
+	int i = ta_script(t);
+	if (capped >= 0) ta_if_flag(t, LAYER_HP_CAPPED_FLAG, capped);
+	reward_rest(t, &ds, first, false, menu, -1);
+	return i;
+}
+
 int ta_guardian_reward(TextArchive *t, const ScriptsReward *r) {
 	/* (the way on, then the draft's branches first: the choices jump to
 	 * them) */
@@ -159,11 +180,8 @@ int ta_guardian_reward(TextArchive *t, const ScriptsReward *r) {
 	/* (the head and the power said first in either: the items as they
 	 * stand at BN6's cap of HPMemory, LAYER_HP_CAPPED_FLAG, its own script) */
 	bool first = !r->head && !r->power;
-	int capped = -1;
-	if (!r->last) {
-		capped = ta_script(t);
-		reward_rest(t, r, first, true, menu, next);
-	}
+	int dark = dark_reward(t, r, first, menu);
+	int capped = capped_reward(t, r, first, menu);
 	int i = ta_script(t);
 	/* (the crystal gone as it is checked, as the boxes say MegaMan got it:
 	 * it stood through them and the pick until the taken flag at their
@@ -179,6 +197,7 @@ int ta_guardian_reward(TextArchive *t, const ScriptsReward *r) {
 		first = false;
 	}
 	if (r->power) ta_pages(t, r->power, FACE_NONE, &first);
+	if (dark >= 0) ta_if_flag(t, LAYER_BN4_DS_FLAG, dark);
 	if (capped >= 0) ta_if_flag(t, LAYER_HP_CAPPED_FLAG, capped);
 	reward_rest(t, r, first, false, menu, next);
 	return i;

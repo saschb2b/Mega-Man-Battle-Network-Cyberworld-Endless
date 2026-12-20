@@ -719,6 +719,7 @@ static const XcSong sidbmbo_songs[] = { { 0x8E, 0x1E1 } };
 /* its table 080CD524's kind 34: sprite 3:0x3b in BN4, 0x7e in BN6 (copied) */
 /* its table 080CD524's kind 48: sprite 3:0x1 in BN4, 0x7f in BN6 (copied) */
 /* its table 080CD524's kind 16: sprite 3:0x6 in BN4, 0x80 in BN6 (copied) */
+/* its table 080CD524's kind 46: sprite 3:0x43 in BN4, 0x81 in BN6 (copied) */
 /* its effect 0x25 (its table 080CF3DC's): BN6's 0xca, moved (no effect of BN6's draws its sprite's bytes) */
 /* its sound 0x9f (its table 080CF3DC's): BN4's song at slot 0x3d, the families' slot for it (FAMILY_SLOTS) */
 /* its effect 0x29 (its table 080CF3DC's): BN6's 0xc9, moved (no effect of BN6's draws its sprite's bytes) */
@@ -839,10 +840,11 @@ static const XvSprite spreads_sprites[] = {
 	{ 3, 0x3B, 3, 0x7E, XC4_ROOM_ROW(24), 0x1700 },   /* BN4's 3:0x3b, the room's row 24 */
 	{ 3, 0x01, 3, 0x7F, XC4_ROOM_ROW(25), 0x5800 },   /* BN4's 3:0x1, the room's row 25 */
 	{ 3, 0x06, 3, 0x80, XC4_ROOM_ROW(26), 0x1000 },   /* BN4's 3:0x6, the room's row 26 */
-	{ 3, 0x1A, 4, 0x9C, XC4_ROOM_ROW(27), 0x1100 },   /* BN4's 3:0x1a, the room's row 27 */
-	{ 5, 0x11, 5, 0xEA, XC4_ROOM_ROW(28), 0x2F00 },   /* BN4's 5:0x11, the room's row 28 */
-	{ 5, 0x0F, 5, 0xE9, XC4_ROOM_ROW(29), 0xA00 },   /* BN4's 5:0xf, the room's row 29 */
-	{ 5, 0x04, 5, 0xE8, XC4_ROOM_ROW(30), 0xE00 },   /* BN4's 5:0x4, the room's row 30 */
+	{ 3, 0x43, 3, 0x81, XC4_ROOM_ROW(27), 0x1C00 },   /* BN4's 3:0x43, the room's row 27 */
+	{ 3, 0x1A, 4, 0x9C, XC4_ROOM_ROW(28), 0x1100 },   /* BN4's 3:0x1a, the room's row 28 */
+	{ 5, 0x11, 5, 0xEA, XC4_ROOM_ROW(29), 0x2F00 },   /* BN4's 5:0x11, the room's row 29 */
+	{ 5, 0x0F, 5, 0xE9, XC4_ROOM_ROW(30), 0xA00 },   /* BN4's 5:0xf, the room's row 30 */
+	{ 5, 0x04, 5, 0xE8, XC4_ROOM_ROW(31), 0xE00 },   /* BN4's 5:0x4, the room's row 31 */
 };
 static const XvId spreads_effects[] = { { 0x25, 0xCA }, { 0x29, 0xC9 }, { 0x6A, 0xC8 }, { 0x64, 0xC7 } };
 static const XvByte spreads_bytes[] = {
@@ -873,6 +875,8 @@ static const XvByte spreads_bytes[] = {
 	{ 0x080CD5AD, 0x3B, 0x7E },   /* its table's kind 34: list 3 0x3b in BN4, 0x7e in BN6 (copied) */
 	{ 0x080CD5E5, 0x01, 0x7F },   /* its table's kind 48: list 3 0x1 in BN4, 0x7f in BN6 (copied) */
 	{ 0x080CD565, 0x06, 0x80 },   /* its table's kind 16: list 3 0x6 in BN4, 0x80 in BN6 (copied) */
+	{ 0x080CD59D, 0x19, 0x4D },   /* its table's kind 30: bass's battle sprite, loaded at its Navi chip's seat */
+	{ 0x080CD5DD, 0x43, 0x81 },   /* its table's kind 46: list 3 0x43 in BN4, 0x81 in BN6 (copied) */
 	{ 0x080CF3EE, 0x25, 0xCA },   /* its table's kind 0x4's effect: 0x25 in BN4, 0xca in BN6 (moved) */
 	{ 0x080CF3EF, 0x9F, 0x3D },   /* its table's kind 0x4's sound: BN4's 0x9f at BN6's slot 0x3d */
 	{ 0x080CF3F2, 0x25, 0xCA },   /* its table's kind 0x5's effect: 0x25 in BN4, 0xca in BN6 (moved) */
@@ -980,7 +984,7 @@ static const XvType flmline_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite flmline_sprites[] = {
-	{ 4, 0x0A, 4, 0x9B, XC4_ROOM_ROW(31), 0x1F00 },   /* BN4's 4:0xa, the room's row 31 */
+	{ 4, 0x0A, 4, 0x9B, XC4_ROOM_ROW(32), 0x1F00 },   /* BN4's 4:0xa, the room's row 32 */
 };
 static const XcSong flmline_songs[] = { { 0x9D, 0x36 } };
 
@@ -1067,7 +1071,7 @@ static const XvType thunder_types[] = {
 	{ 3, 0x2A, XV_TYPE_MOVED4, 0x2A },   /* BN4's third-kind 0x2a, moved, the chips' page */
 };
 static const XvSprite thunder_sprites[] = {
-	{ 4, 0x11, 4, 0x9A, XC4_ROOM_ROW(32), 0xB00 },   /* BN4's 4:0x11, the room's row 32 */
+	{ 4, 0x11, 4, 0x9A, XC4_ROOM_ROW(33), 0xB00 },   /* BN4's 4:0x11, the room's row 33 */
 };
 static const XvSoundCall thunder_sound_calls[] = {
 	{ 0x080D20B0, 0x201 },   /* its sound 0xad: BN4's song at the grown table's slot 0x201 */
@@ -1157,7 +1161,7 @@ static const XvType twnfng_types[] = {
 	{ 3, 0x51, XV_TYPE_MOVED4, 0x51 },   /* BN4's third-kind 0x51, moved, the chips' page */
 };
 static const XvSprite twnfng_sprites[] = {
-	{ 4, 0x27, 4, 0x99, XC4_ROOM_ROW(33), 0x300 },   /* BN4's 4:0x27, the room's row 33 */
+	{ 4, 0x27, 4, 0x99, XC4_ROOM_ROW(34), 0x300 },   /* BN4's 4:0x27, the room's row 34 */
 };
 static const XcSong twnfng_songs[] = { { 0xA6, 0x38 } };
 
@@ -1347,8 +1351,8 @@ static const XvType propbom_types[] = {
 	{ 3, 0x8C, XV_TYPE_MOVED4, 0x8C },   /* BN4's third-kind 0x8c, moved, the chips' page */
 };
 static const XvSprite propbom_sprites[] = {
-	{ 4, 0x2B, 4, 0x98, XC4_ROOM_ROW(34), 0x700 },   /* BN4's 4:0x2b, the room's row 34 */
-	{ 5, 0x00, 5, 0xE7, XC4_ROOM_ROW(35), 0x1C00 },   /* BN4's 5:0x0, the room's row 35 */
+	{ 4, 0x2B, 4, 0x98, XC4_ROOM_ROW(35), 0x700 },   /* BN4's 4:0x2b, the room's row 35 */
+	{ 5, 0x00, 5, 0xE7, XC4_ROOM_ROW(36), 0x1C00 },   /* BN4's 5:0x0, the room's row 36 */
 };
 static const XvId propbom_effects[] = { { 0x00, 0xC6 } };
 static const XvSoundCall propbom_sound_calls[] = {
@@ -1374,8 +1378,8 @@ static const XcSong propbom_songs[] = { { 0x8D, 0x200 }, { 0xC8, 0x205 }, { 0x13
 /* MegaMan's state 0x47 (080EDC5A-080EDD2E), the family of its chips' records: moved */
 /* ThunSoul's power attack 0x58 (0800D298), which returns the family: copied with it */
 /* its third-kind 0x2: Spreads's copy, the dispatch's 0x2, shared (its spawner copied) */
-/* its sprite 3:0x3a (080DAFF4): BN6's 3:0x81, copied */
-/* its sprite 3:0x37 (080DAFF4, by 080DAFE6): BN6's 3:0x82, copied */
+/* its sprite 3:0x3a (080DAFF4): BN6's 3:0x82, copied */
+/* its sprite 3:0x37 (080DAFF4, by 080DAFE6): BN6's 3:0x83, copied */
 /* its sound 0x91 (its table 080DAFB0's kind 0x0): BN4's song at the grown table's slot 0x300, played through the unit's shim */
 /* its sound 0x8d (its table 080DAFB0's kind 0x3): BN4's song at the grown table's slot 0x200, played through the unit's shim */
 
@@ -1433,8 +1437,8 @@ static const XvPair thunsoul_words[] = {
 };
 static const XvImm thunsoul_imms[] = {
 	{ 0x0800D2B0, THUMB_MOVS, 0, 0, 0x47, 0xD7 },   /* ThunSoul's power attack 0x58: the family it returns, BN4's 0x47, BN6's grown 0xd7 */
-	{ 0x080DAFE6, THUMB_MOVS, 2, 0, 0x37, 0x82 },   /* its object's sprite on its other path: list 3 0x37 in BN4, 0x82 in BN6 (copied) */
-	{ 0x080DAFEE, THUMB_MOVS, 2, 0, 0x3A, 0x81 },   /* its object's sprite: list 3 0x3a in BN4, 0x81 in BN6 (copied) */
+	{ 0x080DAFE6, THUMB_MOVS, 2, 0, 0x37, 0x83 },   /* its object's sprite on its other path: list 3 0x37 in BN4, 0x83 in BN6 (copied) */
+	{ 0x080DAFEE, THUMB_MOVS, 2, 0, 0x3A, 0x82 },   /* its object's sprite: list 3 0x3a in BN4, 0x82 in BN6 (copied) */
 	{ 0x080DB078, THUMB_LDR, 0, 1, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
 	{ 0x080DB088, THUMB_MOVS, 2, 0, 0xA, 0x11 },   /* SandRing's holding panel (XPANEL_HOLDING) */
 	{ 0x080DB0E0, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
@@ -1445,8 +1449,8 @@ static const XvType thunsoul_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite thunsoul_sprites[] = {
-	{ 3, 0x3A, 3, 0x81, XC4_ROOM_ROW(36), 0x500 },   /* BN4's 3:0x3a, the room's row 36 */
-	{ 3, 0x37, 3, 0x82, XC4_ROOM_ROW(37), 0xD00 },   /* BN4's 3:0x37, the room's row 37 */
+	{ 3, 0x3A, 3, 0x82, XC4_ROOM_ROW(37), 0x500 },   /* BN4's 3:0x3a, the room's row 37 */
+	{ 3, 0x37, 3, 0x83, XC4_ROOM_ROW(38), 0xD00 },   /* BN4's 3:0x37, the room's row 38 */
 };
 static const XvSoundCall thunsoul_sound_calls[] = {
 	{ 0x080DB05C, 0x300, false, 0x91 },   /* its table 080DAFB0's kind 0x0's sound 0x91: BN4's song at the grown table's slot 0x300 */
@@ -1665,7 +1669,7 @@ static const XvType seekbom_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite seekbom_sprites[] = {
-	{ 4, 0x24, 4, 0x97, XC4_ROOM_ROW(38), 0x600 },   /* BN4's 4:0x24, the room's row 38 */
+	{ 4, 0x24, 4, 0x97, XC4_ROOM_ROW(39), 0x600 },   /* BN4's 4:0x24, the room's row 39 */
 };
 static const XvSoundCall seekbom_sound_calls[] = {
 	{ 0x080EB454, 0x206 },   /* its sound 0x90: BN4's song at the grown table's slot 0x206 */
@@ -1732,7 +1736,7 @@ static const XvType meteors_types[] = {
 /* its fourth-kind 0x27 (080E4C3C-080E4F5C), which its routine (080E4CA6) spawns: moved */
 /* its fourth-kind 0x24 (080E4A0A-080E4AD4): no BN6 type of its body, moved with him */
 /* its third-kind 0x4b is an actor (080D6CB8: the actors' runner with its table 080D6CCC, 7 states): its table in BN6's layout, 9 states, its own from 8 */
-/* its sprite 3:0x23 (080D6C28): BN6's 3:0x83, copied */
+/* its sprite 3:0x23 (080D6C28): BN6's 3:0x84, copied */
 /* its effect 0x0: 0xc6, as PropBom moved it */
 /* its effect 0x0's sprite 5:0x0 is listed by PropBom (5:0xe7): installed with it */
 /* its effect 0x0 (its table 080E4A00's): BN6's 0xc6, moved (no effect of BN6's draws its sprite's bytes) */
@@ -1849,7 +1853,7 @@ static const XvPair timebomb_words[] = {
 	{ 0x080112C5, 0x08017CC1 },   /* project:project:chips, SAME */
 };
 static const XvImm timebomb_imms[] = {
-	{ 0x080D6C26, THUMB_MOVS, 2, 0, 0x23, 0x83 },   /* its object's sprite: list 3 0x23 in BN4, 0x83 in BN6 (copied) */
+	{ 0x080D6C26, THUMB_MOVS, 2, 0, 0x23, 0x84 },   /* its object's sprite: list 3 0x23 in BN4, 0x84 in BN6 (copied) */
 	{ 0x080D6D10, THUMB_MOVS, 4, 0, 0x15, 0xCB },   /* its effect: 0x15 in BN4, 0xcb in BN6 (moved) */
 	{ 0x080D6D46, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080D6E06, THUMB_LDRB, 0, 0, 0x1, 0x3 },   /* a panel's side: BN4 +0x1, BN6 +0x3 */
@@ -1882,8 +1886,8 @@ static const XvType timebomb_types[] = {
 	{ 4, 0x97, XV_TYPE_MOVED, 0x27 },   /* BN4's fourth-kind 0x27, moved, the dispatch's 0x97 */
 };
 static const XvSprite timebomb_sprites[] = {
-	{ 3, 0x23, 3, 0x83, XC4_ROOM_ROW(39), 0xC00 },   /* BN4's 3:0x23, the room's row 39 */
-	{ 5, 0x02, 5, 0xEC, XC4_ROOM_ROW(40), 0x1300 },   /* BN4's 5:0x2, the room's row 40 */
+	{ 3, 0x23, 3, 0x84, XC4_ROOM_ROW(40), 0xC00 },   /* BN4's 3:0x23, the room's row 40 */
+	{ 5, 0x02, 5, 0xEC, XC4_ROOM_ROW(41), 0x1300 },   /* BN4's 5:0x2, the room's row 41 */
 };
 static const XvId timebomb_effects[] = { { 0x02, 0xC5 } };
 static const XvByte timebomb_bytes[] = {
@@ -1914,8 +1918,8 @@ static const XcSong timebomb_songs[] = { { 0x70, 0x3A }, { 0xB0, 0x1E2 }, { 0xBC
 /* ---- Ligtnin: BN4's misc 0xc (080DF98D) as BN6's 0x8c; its chips 166 (677), 167 (678), 168 (679), 181 (689), 182 (690), 183 (691), 184 (692), 185 (693), 186 (694) ---- */
 /* its routine (080DF98C) lies in the third-kind 0x93's code (080DF7F8-080DF9B0), which it spawns: moved */
 /* its sprite 5:0x14 (080DF01C): BN6's 5:0xe6, copied */
-/* its table 080DF674's kind 0: sprite 3:0x25 in BN4, 0x84 in BN6 (copied) */
-/* its table 080DF674's kind 1: sprite 3:0xb in BN4, 0x85 in BN6 (copied) */
+/* its table 080DF674's kind 0: sprite 3:0x25 in BN4, 0x85 in BN6 (copied) */
+/* its table 080DF674's kind 1: sprite 3:0xb in BN4, 0x86 in BN6 (copied) */
 /* its effect 0x6b: BN6's 0xc4, moved (no effect of BN6's draws its sprite's bytes) */
 /* its table 080DF674's kind 0: its sound 0x120, BN4's song copied into the grown song table's slot 0x240 */
 /* its table 080DF674's kind 1: its sound 0x13e, BN4's song copied into the grown song table's slot 0x241 */
@@ -2017,15 +2021,15 @@ static const XvType ligtnin_types[] = {
 	{ 3, 0x93, XV_TYPE_MOVED4, 0x93 },   /* BN4's third-kind 0x93, moved, the chips' page */
 };
 static const XvSprite ligtnin_sprites[] = {
-	{ 5, 0x14, 5, 0xE6, XC4_ROOM_ROW(41), 0x700 },   /* BN4's 5:0x14, the room's row 41 */
-	{ 3, 0x25, 3, 0x84, XC4_ROOM_ROW(42), 0x1900 },   /* BN4's 3:0x25, the room's row 42 */
-	{ 3, 0x0B, 3, 0x85, XC4_ROOM_ROW(43), 0x1800 },   /* BN4's 3:0xb, the room's row 43 */
-	{ 5, 0x05, 5, 0xE5, XC4_ROOM_ROW(44), 0x5500 },   /* BN4's 5:0x5, the room's row 44 */
+	{ 5, 0x14, 5, 0xE6, XC4_ROOM_ROW(42), 0x700 },   /* BN4's 5:0x14, the room's row 42 */
+	{ 3, 0x25, 3, 0x85, XC4_ROOM_ROW(43), 0x1900 },   /* BN4's 3:0x25, the room's row 43 */
+	{ 3, 0x0B, 3, 0x86, XC4_ROOM_ROW(44), 0x1800 },   /* BN4's 3:0xb, the room's row 44 */
+	{ 5, 0x05, 5, 0xE5, XC4_ROOM_ROW(45), 0x5500 },   /* BN4's 5:0x5, the room's row 45 */
 };
 static const XvId ligtnin_effects[] = { { 0x6B, 0xC4 } };
 static const XvByte ligtnin_bytes[] = {
-	{ 0x080DF675, 0x25, 0x84 },   /* its table's kind 0: list 3 0x25 in BN4, 0x84 in BN6 (copied) */
-	{ 0x080DF681, 0x0B, 0x85 },   /* its table's kind 1: list 3 0xb in BN4, 0x85 in BN6 (copied) */
+	{ 0x080DF675, 0x25, 0x85 },   /* its table's kind 0: list 3 0x25 in BN4, 0x85 in BN6 (copied) */
+	{ 0x080DF681, 0x0B, 0x86 },   /* its table's kind 1: list 3 0xb in BN4, 0x86 in BN6 (copied) */
 	{ 0x080DF67E, 0x20, 0x40 },   /* its table's kind 0: its sound 0x120 in BN4, the grown table's slot 0x240 in BN6 (byte 0) */
 	{ 0x080DF67F, 0x01, 0x02 },   /* its table's kind 0: its sound 0x120 in BN4, the grown table's slot 0x240 in BN6 (byte 1) */
 	{ 0x080DF68A, 0x3E, 0x41 },   /* its table's kind 1: its sound 0x13e in BN4, the grown table's slot 0x241 in BN6 (byte 0) */
@@ -2283,7 +2287,7 @@ static const XcSong drkvulcn_songs[] = { { 0xBB, 0x283 } };
 /* MegaMan's state 0x60 (080EE2AE-080EE426), the family of its chips' records: moved */
 /* its fourth-kind 0x1f (080E4354-080E4584): no BN6 type of its body, moved with him */
 /* its third-kind 0x2: Spreads's copy, the dispatch's 0x2, shared (its spawner copied) */
-/* its sprite 3:0xe (080CE320): BN6's 3:0x86, copied */
+/* its sprite 3:0xe (080CE320): BN6's 3:0x87, copied */
 /* its table 080E423C's row 0x1: +0x0 0x8, none of BN6's, left as BN4's (+0 a row's panel type: BN4's plain 2, poison 4, grass 6 and ice 7 BN6's numbers too, its holy 9 BN6's 5 (BN4_PANEL_HOLY: BN6's 5's word), its Hole 0xB the engine's 16 (XPANEL_HOLE); its 5, 8 and 0xA (rows 5, 1 and 4) BN6 has none of, rows no moved chip's parameter names (docs/rom/bn4.md, The panel changer and the Hole panel)) */
 /* its table 080E423C's row 0x4: +0x0 0xa, none of BN6's, left as BN4's (+0 a row's panel type: BN4's plain 2, poison 4, grass 6 and ice 7 BN6's numbers too, its holy 9 BN6's 5 (BN4_PANEL_HOLY: BN6's 5's word), its Hole 0xB the engine's 16 (XPANEL_HOLE); its 5, 8 and 0xA (rows 5, 1 and 4) BN6 has none of, rows no moved chip's parameter names (docs/rom/bn4.md, The panel changer and the Hole panel)) */
 /* its table 080E423C's row 0x5: +0x0 0x5, none of BN6's, left as BN4's (+0 a row's panel type: BN4's plain 2, poison 4, grass 6 and ice 7 BN6's numbers too, its holy 9 BN6's 5 (BN4_PANEL_HOLY: BN6's 5's word), its Hole 0xB the engine's 16 (XPANEL_HOLE); its 5, 8 and 0xA (rows 5, 1 and 4) BN6 has none of, rows no moved chip's parameter names (docs/rom/bn4.md, The panel changer and the Hole panel)) */
@@ -2364,7 +2368,7 @@ static const XvPair elem_words[] = {
 	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
 };
 static const XvImm elem_imms[] = {
-	{ 0x080CE31E, THUMB_MOVS, 2, 0, 0xE, 0x86 },   /* its object's sprite: list 3 0xe in BN4, 0x86 in BN6 (copied) */
+	{ 0x080CE31E, THUMB_MOVS, 2, 0, 0xE, 0x87 },   /* its object's sprite: list 3 0xe in BN4, 0x87 in BN6 (copied) */
 	{ 0x080CE358, THUMB_LDRB, 0, 5, 0xE, 0xF },   /* its palette: BN4 +0x0E, BN6 +0x0F (its +0x0E the element) */
 	{ 0x080CE3D2, THUMB_LDR, 0, 7, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
 	{ 0x080CE47E, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
@@ -2385,7 +2389,7 @@ static const XvType elem_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite elem_sprites[] = {
-	{ 3, 0x0E, 3, 0x86, XC4_ROOM_ROW(45), 0x900 },   /* BN4's 3:0xe, the room's row 45 */
+	{ 3, 0x0E, 3, 0x87, XC4_ROOM_ROW(46), 0x900 },   /* BN4's 3:0xe, the room's row 46 */
 };
 static const XvByte elem_bytes[] = {
 	{ 0x080E42B4, 0x09, 0x05 },   /* its table's row 0x6: +0x0 0x9 in BN4, 0x5 in BN6 */
@@ -2552,7 +2556,7 @@ static const XcSong fireplus_songs[] = { { 0x105, 0x280 }, { 0x106, 0x281 }, { 0
 /* its third-kind 0x2: Spreads's copy, the dispatch's 0x2, shared (its spawner copied) */
 /* its sprite 3:0x2: list 3 0x77, as Spreads copied it */
 /* its sprite 3:0x2 (080CE0D0): BN6's 3:0x77, copied */
-/* its sprite 3:0x11 (080CE4FC): BN6's 3:0x87, copied */
+/* its sprite 3:0x11 (080CE4FC): BN6's 3:0x88, copied */
 /* its sprite 5:0x12 (080CF32C): BN6's 5:0xe4, copied */
 /* its effect 0x2b's sprite 5:0x0 is listed by PropBom (5:0xe7): installed with it */
 /* its effect 0x2b (its table 080CE277's): BN6's 0xc3, moved (no effect of BN6's draws its sprite's bytes) */
@@ -2664,7 +2668,7 @@ static const XvImm darkbomb_imms[] = {
 	{ 0x080CE290, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080CE2A8, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080CE2CA, THUMB_STRB, 1, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
-	{ 0x080CE4F8, THUMB_MOVS, 2, 0, 0x11, 0x87 },   /* its object's sprite: list 3 0x11 in BN4, 0x87 in BN6 (copied) */
+	{ 0x080CE4F8, THUMB_MOVS, 2, 0, 0x11, 0x88 },   /* its object's sprite: list 3 0x11 in BN4, 0x88 in BN6 (copied) */
 	{ 0x080CE570, THUMB_LDR, 0, 0, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
 	{ 0x080CE5A2, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080CF328, THUMB_MOVS, 2, 0, 0x12, 0xE4 },   /* its object's sprite: list 5 0x12 in BN4, 0xe4 in BN6 (copied) */
@@ -2682,9 +2686,9 @@ static const XvType darkbomb_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite darkbomb_sprites[] = {
-	{ 3, 0x11, 3, 0x87, XC4_ROOM_ROW(46), 0xD00 },   /* BN4's 3:0x11, the room's row 46 */
-	{ 5, 0x12, 5, 0xE4, XC4_ROOM_ROW(47), 0x1800 },   /* BN4's 5:0x12, the room's row 47 */
-	{ 5, 0x00, 5, 0xE7, XC4_ROOM_ROW(48), 0x1C00 },   /* BN4's 5:0x0, the room's row 48 */
+	{ 3, 0x11, 3, 0x88, XC4_ROOM_ROW(47), 0xD00 },   /* BN4's 3:0x11, the room's row 47 */
+	{ 5, 0x12, 5, 0xE4, XC4_ROOM_ROW(48), 0x1800 },   /* BN4's 5:0x12, the room's row 48 */
+	{ 5, 0x00, 5, 0xE7, XC4_ROOM_ROW(49), 0x1C00 },   /* BN4's 5:0x0, the room's row 49 */
 };
 static const XvId darkbomb_effects[] = { { 0x2B, 0xC3 } };
 static const XvByte darkbomb_bytes[] = {
@@ -2784,7 +2788,7 @@ static const XcSong gutpnch_songs[] = { { 0xA4, 0x207 }, { 0xB0, 0x1E2 } };
 	.sound_calls = gutpnch_sound_calls, .nsound_calls = (int)(sizeof gutpnch_sound_calls / sizeof *gutpnch_sound_calls) }
 /* ---- BugCurse: BN4's support 0x2a (080E825F) as BN6's 0xaa; its chips 303 (730) ---- */
 /* its fourth-kind 0x56 (080E81C4-080E8284), which its routine (080E825E) spawns: moved */
-/* its sprite 3:0x3f (080DD3C8): BN6's 3:0x88, copied */
+/* its sprite 3:0x3f (080DD3C8): BN6's 3:0x89, copied */
 /* its sound 0x141 (080DD40C): BN4's song copied into the grown song table's slot 0x288, on BN4's player 25 */
 /* its chip 303 is a dark chip of BN4's (row 730): a battle it is used in costs 20 max HP */
 
@@ -2841,7 +2845,7 @@ static const XvPair bugcurse_words[] = {
 	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
 };
 static const XvImm bugcurse_imms[] = {
-	{ 0x080DD3C6, THUMB_MOVS, 2, 0, 0x3F, 0x88 },   /* its object's sprite: list 3 0x3f in BN4, 0x88 in BN6 (copied) */
+	{ 0x080DD3C6, THUMB_MOVS, 2, 0, 0x3F, 0x89 },   /* its object's sprite: list 3 0x3f in BN4, 0x89 in BN6 (copied) */
 	{ 0x080DD4AC, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080DD4D4, THUMB_MOVS, 1, 0, 0x23, 0x29 },   /* BugCurse's curse placed by the other side's battle NaviStats' Navi (its offsets by Navi at 0x080DD4FC): BN4 +0x23 (BN4_NAVI_NAVI), BN6 +0x29 (BN6_NAVI_SIDE_NAVI), 0 for a virus side in both */
 	{ 0x080DD522, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
@@ -2857,7 +2861,7 @@ static const XvType bugcurse_types[] = {
 	{ 4, 0x9F, XV_TYPE_MOVED, 0x56 },   /* BN4's fourth-kind 0x56, moved, the dispatch's 0x9f */
 };
 static const XvSprite bugcurse_sprites[] = {
-	{ 3, 0x3F, 3, 0x88, XC4_ROOM_ROW(49), 0x1100 },   /* BN4's 3:0x3f, the room's row 49 */
+	{ 3, 0x3F, 3, 0x89, XC4_ROOM_ROW(50), 0x1100 },   /* BN4's 3:0x3f, the room's row 50 */
 };
 static const XvSoundCall bugcurse_sound_calls[] = {
 	{ 0x080DD40C, 0x288 },   /* its sound 0x141: BN4's song at the grown table's slot 0x288 */
@@ -2991,7 +2995,7 @@ static const XvType airhoc_types[] = {
 	{ 4, 0xA0, XV_TYPE_MOVED, 0x28 },   /* BN4's fourth-kind 0x28, moved, the dispatch's 0xa0 */
 };
 static const XvSprite airhoc_sprites[] = {
-	{ 4, 0x12, 4, 0x96, XC4_ROOM_ROW(50), 0x300 },   /* BN4's 4:0x12, the room's row 50 */
+	{ 4, 0x12, 4, 0x96, XC4_ROOM_ROW(51), 0x300 },   /* BN4's 4:0x12, the room's row 51 */
 };
 static const XvSoundCall airhoc_sound_calls[] = {
 	{ 0x080D282C, 0x289 },   /* its sound 0xc0: BN4's song at the grown table's slot 0x289 */
@@ -3076,7 +3080,7 @@ static const XvType rollaro_types[] = {
 	{ 1, 0xA2, XV_TYPE_MOVED, 0x41 },   /* BN4's first-kind 0x41, moved, the dispatch's 0xa2 */
 };
 static const XvSprite rollaro_sprites[] = {
-	{ 4, 0x17, 4, 0x95, XC4_ROOM_ROW(51), 0x800 },   /* BN4's 4:0x17, the room's row 51 */
+	{ 4, 0x17, 4, 0x95, XC4_ROOM_ROW(52), 0x800 },   /* BN4's 4:0x17, the room's row 52 */
 };
 static const XvId rollaro_effects[] = { { 0x2E, 0xC2 } };
 static const XvSoundCall rollaro_sound_calls[] = {
@@ -3217,7 +3221,7 @@ static const XvType bighamr_types[] = {
 	{ 4, 0xA1, XV_TYPE_MOVED, 0x26 },   /* BN4's fourth-kind 0x26, moved, the dispatch's 0xa1 */
 };
 static const XvSprite bighamr_sprites[] = {
-	{ 1, 0x04, 1, 0x7D, XC4_ROOM_ROW(52), 0x2800 },   /* BN4's 1:0x4, the room's row 52 */
+	{ 1, 0x04, 1, 0x7D, XC4_ROOM_ROW(53), 0x2800 },   /* BN4's 1:0x4, the room's row 53 */
 };
 static const XvSoundCall bighamr_sound_calls[] = {
 	{ 0x080D6ABE, 0x243 },   /* its sound 0xa2: BN4's song at the grown table's slot 0x243 */
@@ -3334,7 +3338,7 @@ static const XvCallIn gutsrapid_calls_in[] = {
 static const XvType gutsrapid_types[] = {
 };
 static const XvSprite gutsrapid_sprites[] = {
-	{ 3, 0x06, 4, 0x94, XC4_ROOM_ROW(53), 0x1000 },   /* BN4's 3:0x6, the room's row 53 */
+	{ 3, 0x06, 4, 0x94, XC4_ROOM_ROW(54), 0x1000 },   /* BN4's 3:0x6, the room's row 54 */
 };
 static const XvId gutsrapid_effects[] = { { 0x05, 0xC1 } };
 static const XvSoundCall gutsrapid_sound_calls[] = {
@@ -3420,7 +3424,7 @@ static const XvType srchsoul_types[] = {
 	{ 4, 0xA4, XV_TYPE_MOVED, 0x44 },   /* BN4's fourth-kind 0x44, moved, the dispatch's 0xa4 */
 };
 static const XvSprite srchsoul_sprites[] = {
-	{ 4, 0x23, 4, 0x93, XC4_ROOM_ROW(54), 0x500 },   /* BN4's 4:0x23, the room's row 54 */
+	{ 4, 0x23, 4, 0x93, XC4_ROOM_ROW(55), 0x500 },   /* BN4's 4:0x23, the room's row 55 */
 };
 static const XvId srchsoul_effects[] = { { 0x52, 0xBF } };
 static const XvSoundCall srchsoul_sound_calls[] = {
@@ -3443,7 +3447,7 @@ static const XcSong srchsoul_songs[] = { { 0xBB, 0x283 } };
 /* ---- NumSoul: BN4's attack 0x15 (080EC165) as BN6's 0xdb; its chips  ---- */
 /* MegaMan's state 0x15 (080EC164-080EC22E), the family of its chips' records: moved */
 /* NumSoul's power attack 0x11 (0800CE08), which returns the family: copied with it */
-/* its sprite 3:0xa (080CDA24): BN6's 3:0x89, copied */
+/* its sprite 3:0xa (080CDA24): BN6's 3:0x8a, copied */
 /* its effect 0x0: 0xc6, as PropBom moved it */
 /* its effect 0x0's sprite 5:0x0 is listed by PropBom (5:0xe7): installed with it */
 /* its effect 0x0: BN6's 0xc6, moved (no effect of BN6's draws its sprite's bytes) */
@@ -3527,7 +3531,7 @@ static const XvPair numsoul_words[] = {
 };
 static const XvImm numsoul_imms[] = {
 	{ 0x0800CE24, THUMB_MOVS, 0, 0, 0x15, 0xDB },   /* NumSoul's power attack 0x11: the family it returns, BN4's 0x15, BN6's grown 0xdb */
-	{ 0x080CDA20, THUMB_MOVS, 2, 0, 0xA, 0x89 },   /* its object's sprite: list 3 0xa in BN4, 0x89 in BN6 (copied) */
+	{ 0x080CDA20, THUMB_MOVS, 2, 0, 0xA, 0x8A },   /* its object's sprite: list 3 0xa in BN4, 0x8a in BN6 (copied) */
 	{ 0x080CDA42, THUMB_STRB, 0, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080CDAB4, THUMB_LDR, 0, 0, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
 	{ 0x080CDADC, THUMB_MOVS, 4, 0, 0x15, 0xCB },   /* its effect: 0x15 in BN4, 0xcb in BN6 (moved) */
@@ -3544,7 +3548,7 @@ static const XvType numsoul_types[] = {
 	{ 3, 0x05, XV_TYPE_MOVED4, 0x05 },   /* BN4's third-kind 0x5, moved, the chips' page */
 };
 static const XvSprite numsoul_sprites[] = {
-	{ 3, 0x0A, 3, 0x89, XC4_ROOM_ROW(55), 0x1500 },   /* BN4's 3:0xa, the room's row 55 */
+	{ 3, 0x0A, 3, 0x8A, XC4_ROOM_ROW(56), 0x1500 },   /* BN4's 3:0xa, the room's row 56 */
 };
 static const XvSoundCall numsoul_sound_calls[] = {
 	{ 0x080EC192, 0x206 },   /* its sound 0x90: BN4's song at the grown table's slot 0x206 */
@@ -3729,7 +3733,7 @@ static const XcSong metlsoul_songs[] = { { 0xA2, 0x243 }, { 0xB7, 0x37 } };
 /* MegaMan's state 0x28 (080ECF44-080ED02A), the family of its chips' records: moved */
 /* WoodSoul's power attack 0x57 (0800D270), which returns the family: copied with it */
 /* its third-kind 0x2: Spreads's copy, the dispatch's 0x2, shared (its spawner copied) */
-/* its sprite 3:0x17 (080D3014): BN6's 3:0x8a, copied */
+/* its sprite 3:0x17 (080D3014): BN6's 3:0x8b, copied */
 /* its sound 0x126 (080D3096): BN4's song copied into the grown song table's slot 0x303, on BN4's player 16 */
 /* its chip 8 has no row of the registry (the run's by name, or none) */
 /* its chip 27 has no row of the registry (the run's by name, or none) */
@@ -3791,7 +3795,7 @@ static const XvPair woodsoul_words[] = {
 };
 static const XvImm woodsoul_imms[] = {
 	{ 0x0800D28E, THUMB_MOVS, 0, 0, 0x28, 0xDE },   /* WoodSoul's power attack 0x57: the family it returns, BN4's 0x28, BN6's grown 0xde */
-	{ 0x080D3012, THUMB_MOVS, 2, 0, 0x17, 0x8A },   /* its object's sprite: list 3 0x17 in BN4, 0x8a in BN6 (copied) */
+	{ 0x080D3012, THUMB_MOVS, 2, 0, 0x17, 0x8B },   /* its object's sprite: list 3 0x17 in BN4, 0x8b in BN6 (copied) */
 	{ 0x080D305A, THUMB_LDRB, 0, 0, 0x0, 0x2 },   /* a panel's type: BN4 +0, BN6 +2 */
 	{ 0x080D305C, THUMB_CMP, 0, 0, 0xA, 0x11 },   /* BN4's panel type 0xa, BN6's 0x11 */
 	{ 0x080D30BC, THUMB_LDR, 0, 7, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
@@ -3805,7 +3809,7 @@ static const XvType woodsoul_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite woodsoul_sprites[] = {
-	{ 3, 0x17, 3, 0x8A, XC4_ROOM_ROW(56), 0x900 },   /* BN4's 3:0x17, the room's row 56 */
+	{ 3, 0x17, 3, 0x8B, XC4_ROOM_ROW(57), 0x900 },   /* BN4's 3:0x17, the room's row 57 */
 };
 static const XvSoundCall woodsoul_sound_calls[] = {
 	{ 0x080D3096, 0x303 },   /* its sound 0x126: BN4's song at the grown table's slot 0x303 */
@@ -3826,7 +3830,7 @@ static const XcSong woodsoul_songs[] = { { 0x126, 0x303 } };
 /* MegaMan's state 0x25 (080ECCF2-080ECE14), the family of its chips' records: moved */
 /* ProtSoul's power attack 0x6a (0800D3C0), which returns the family: copied with it */
 /* JunkSoul's taking of the form 10 (0800E146, BN4_FORM_ENTERS), which spawns his object: copied with it */
-/* its sprite 3:0x1b (080D2250): BN6's 3:0x8b, copied */
+/* its sprite 3:0x1b (080D2250): BN6's 3:0x8c, copied */
 /* its sound 0x8b (080CFC6E): BN4's song copied into the grown song table's slot 0x305, on BN4's player 9 */
 /* its sound 0xc1 (080D227E): BN4's song copied into the grown song table's slot 0x304, on BN4's player 8 */
 /* its chip 88 has no row of the registry (the run's by name, or none) */
@@ -3924,7 +3928,7 @@ static const XvImm protsoul_imms[] = {
 	{ 0x080CD38A, THUMB_STRB, 0, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080CD3E8, THUMB_LDR, 1, 0, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
 	{ 0x080CFCA6, THUMB_LDR, 0, 7, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
-	{ 0x080D224C, THUMB_MOVS, 2, 0, 0x1B, 0x8B },   /* its object's sprite: list 3 0x1b in BN4, 0x8b in BN6 (copied) */
+	{ 0x080D224C, THUMB_MOVS, 2, 0, 0x1B, 0x8C },   /* its object's sprite: list 3 0x1b in BN4, 0x8c in BN6 (copied) */
 	{ 0x080ECCF6, THUMB_ADDS, 7, 0, 0x70, 0xA0 },   /* MegaMan's AI data's +0x70 in BN4, +0xa0 in BN6: the attack's variables */
 };
 static const XvType protsoul_types[] = {
@@ -3933,7 +3937,7 @@ static const XvType protsoul_types[] = {
 	{ 3, 0x2B, XV_TYPE_MOVED4, 0x2B },   /* BN4's third-kind 0x2b, moved, the chips' page */
 };
 static const XvSprite protsoul_sprites[] = {
-	{ 3, 0x1B, 3, 0x8B, XC4_ROOM_ROW(57), 0xE00 },   /* BN4's 3:0x1b, the room's row 57 */
+	{ 3, 0x1B, 3, 0x8C, XC4_ROOM_ROW(58), 0xE00 },   /* BN4's 3:0x1b, the room's row 58 */
 };
 static const XvSoundCall protsoul_sound_calls[] = {
 	{ 0x080CFC6E, 0x305 },   /* its sound 0x8b: BN4's song at the grown table's slot 0x305 */
@@ -3954,7 +3958,7 @@ static const XcSong protsoul_songs[] = { { 0x8B, 0x305 }, { 0xC1, 0x304 } };
 /* ---- RollSoul: BN4's attack 0x1b (080EC575) as BN6's 0xe0; its chips  ---- */
 /* MegaMan's state 0x1b (080EC574-080EC642), the family of its chips' records: moved */
 /* RollSoul's power attack 0x22 (0800CF20), which returns the family: copied with it */
-/* its table 080CE5B0's kind 0: sprite 3:0x10 in BN4, 0x8c in BN6 (copied) */
+/* its table 080CE5B0's kind 0: sprite 3:0x10 in BN4, 0x8d in BN6 (copied) */
 /* its effect 0x56: BN6's 0xbe, moved (no effect of BN6's draws its sprite's bytes) */
 /* its sound 0x132 (080EC5E2): BN4's song copied into the grown song table's slot 0x208, on BN4's player 27 */
 
@@ -4030,12 +4034,12 @@ static const XvType rollsoul_types[] = {
 	{ 3, 0x0B, XV_TYPE_MOVED4, 0x0B },   /* BN4's third-kind 0xb, moved, the chips' page */
 };
 static const XvSprite rollsoul_sprites[] = {
-	{ 3, 0x10, 3, 0x8C, XC4_ROOM_ROW(58), 0x200 },   /* BN4's 3:0x10, the room's row 58 */
-	{ 4, 0x15, 4, 0x92, XC4_ROOM_ROW(59), 0x800 },   /* BN4's 4:0x15, the room's row 59 */
+	{ 3, 0x10, 3, 0x8D, XC4_ROOM_ROW(59), 0x200 },   /* BN4's 3:0x10, the room's row 59 */
+	{ 4, 0x15, 4, 0x92, XC4_ROOM_ROW(60), 0x800 },   /* BN4's 4:0x15, the room's row 60 */
 };
 static const XvId rollsoul_effects[] = { { 0x56, 0xBE } };
 static const XvByte rollsoul_bytes[] = {
-	{ 0x080CE5B6, 0x10, 0x8C },   /* its table's kind 0: list 3 0x10 in BN4, 0x8c in BN6 (copied) */
+	{ 0x080CE5B6, 0x10, 0x8D },   /* its table's kind 0: list 3 0x10 in BN4, 0x8d in BN6 (copied) */
 };
 static const XvSoundCall rollsoul_sound_calls[] = {
 	{ 0x080EC5E2, 0x208 },   /* its sound 0x132: BN4's song at the grown table's slot 0x208 */
@@ -4168,8 +4172,8 @@ static const XvType coldmanchip_types[] = {
 	{ 1, 0xA3, XV_TYPE_MOVED, 0x56 },   /* BN4's first-kind 0x56, moved, the dispatch's 0xa3 */
 };
 static const XvSprite coldmanchip_sprites[] = {
-	{ 4, 0x02, 4, 0x91, XC4_ROOM_ROW(60), 0x1300 },   /* BN4's 4:0x2, the room's row 60 */
-	{ 5, 0x0D, 5, 0xEB, XC4_ROOM_ROW(61), 0x2300 },   /* BN4's 5:0xd, the room's row 61 */
+	{ 4, 0x02, 4, 0x91, XC4_ROOM_ROW(61), 0x1300 },   /* BN4's 4:0x2, the room's row 61 */
+	{ 5, 0x0D, 5, 0xEB, XC4_ROOM_ROW(62), 0x2300 },   /* BN4's 5:0xd, the room's row 62 */
 };
 static const XvId coldmanchip_effects[] = { { 0x13, 0xBD } };
 static const XvSoundCall coldmanchip_sound_calls[] = {
@@ -4482,7 +4486,7 @@ static const XvType kendomanchip_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite kendomanchip_sprites[] = {
-	{ 3, 0x14, 4, 0x90, XC4_ROOM_ROW(62), 0x2500 },   /* BN4's 3:0x14, the room's row 62 */
+	{ 3, 0x14, 4, 0x90, XC4_ROOM_ROW(63), 0x2500 },   /* BN4's 3:0x14, the room's row 63 */
 };
 static const XvId kendomanchip_effects[] = { { 0x17, 0xBC } };
 static const XvSoundCall kendomanchip_sound_calls[] = {
@@ -4658,10 +4662,10 @@ static const XvType breath_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite breath_sprites[] = {
-	{ 4, 0x18, 4, 0x8F, XC4_ROOM_ROW(63), 0x1100 },   /* BN4's 4:0x18, the room's row 63 */
-	{ 4, 0x19, 4, 0x8E, XC4_ROOM_ROW(64), 0x1000 },   /* BN4's 4:0x19, the room's row 64 */
-	{ 3, 0x0C, 4, 0x8D, XC4_ROOM_ROW(65), 0xE00 },   /* BN4's 3:0xc, the room's row 65 */
-	{ 4, 0x1A, 4, 0x8C, XC4_ROOM_ROW(66), 0xB00 },   /* BN4's 4:0x1a, the room's row 66 */
+	{ 4, 0x18, 4, 0x8F, XC4_ROOM_ROW(64), 0x1100 },   /* BN4's 4:0x18, the room's row 64 */
+	{ 4, 0x19, 4, 0x8E, XC4_ROOM_ROW(65), 0x1000 },   /* BN4's 4:0x19, the room's row 65 */
+	{ 3, 0x0C, 4, 0x8D, XC4_ROOM_ROW(66), 0xE00 },   /* BN4's 3:0xc, the room's row 66 */
+	{ 4, 0x1A, 4, 0x8C, XC4_ROOM_ROW(67), 0xB00 },   /* BN4's 4:0x1a, the room's row 67 */
 };
 static const XvId breath_effects[] = { { 0x38, 0x8D }, { 0x39, 0x8C }, { 0x3A, 0x8B }, { 0x3B, 0x8A }, { 0x3C, 0x89 }, { 0x3D, 0x88 }, { 0x3E, 0x87 }, { 0x3F, 0x86 } };
 static const XvByte breath_bytes[] = {
@@ -4825,8 +4829,8 @@ static const XvType binderball_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite binderball_sprites[] = {
-	{ 1, 0x0A, 1, 0x7C, XC4_ROOM_ROW(67), 0x1100 },   /* BN4's 1:0xa, the room's row 67 */
-	{ 5, 0x05, 5, 0xE5, XC4_ROOM_ROW(68), 0x5500 },   /* BN4's 5:0x5, the room's row 68 */
+	{ 1, 0x0A, 1, 0x7C, XC4_ROOM_ROW(68), 0x1100 },   /* BN4's 1:0xa, the room's row 68 */
+	{ 5, 0x05, 5, 0xE5, XC4_ROOM_ROW(69), 0x5500 },   /* BN4's 5:0x5, the room's row 69 */
 };
 static const XvId binderball_effects[] = { { 0x12, 0x85 } };
 static const XvSoundCall binderball_sound_calls[] = {
@@ -4944,8 +4948,8 @@ static const XvType circgun_types[] = {
 	{ 4, 0xA2, XV_TYPE_MOVED, 0x5E },   /* BN4's fourth-kind 0x5e, moved, the dispatch's 0xa2 */
 };
 static const XvSprite circgun_sprites[] = {
-	{ 4, 0x22, 4, 0x8B, XC4_ROOM_ROW(69), 0x600 },   /* BN4's 4:0x22, the room's row 69 */
-	{ 5, 0x04, 5, 0xE8, XC4_ROOM_ROW(70), 0xE00 },   /* BN4's 5:0x4, the room's row 70 */
+	{ 4, 0x22, 4, 0x8B, XC4_ROOM_ROW(70), 0x600 },   /* BN4's 4:0x22, the room's row 70 */
+	{ 5, 0x04, 5, 0xE8, XC4_ROOM_ROW(71), 0xE00 },   /* BN4's 5:0x4, the room's row 71 */
 };
 static const XvId circgun_effects[] = { { 0x27, 0x84 } };
 static const XvSoundCall circgun_sound_calls[] = {
@@ -5040,7 +5044,7 @@ static const XvType hawkcut_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite hawkcut_sprites[] = {
-	{ 3, 0x14, 4, 0x90, XC4_ROOM_ROW(71), 0x2500 },   /* BN4's 3:0x14, the room's row 71 */
+	{ 3, 0x14, 4, 0x90, XC4_ROOM_ROW(72), 0x2500 },   /* BN4's 3:0x14, the room's row 72 */
 };
 static const XvId hawkcut_effects[] = { { 0x18, 0x83 } };
 static const XvSoundCall hawkcut_sound_calls[] = {
@@ -5147,7 +5151,7 @@ static const XvType numbrbl_types[] = {
 	{ 1, 0xA9, XV_TYPE_MOVED, 0x45 },   /* BN4's first-kind 0x45, moved, the dispatch's 0xa9 */
 };
 static const XvSprite numbrbl_sprites[] = {
-	{ 4, 0x05, 4, 0x8A, XC4_ROOM_ROW(72), 0x1000 },   /* BN4's 4:0x5, the room's row 72 */
+	{ 4, 0x05, 4, 0x8A, XC4_ROOM_ROW(73), 0x1000 },   /* BN4's 4:0x5, the room's row 73 */
 };
 static const XvSoundCall numbrbl_sound_calls[] = {
 	{ 0x080DF5CA, 0x310 },   /* its sound 0xaa: BN4's song at the grown table's slot 0x310 */
@@ -5349,7 +5353,7 @@ static const XvType metlger_types[] = {
 	{ 4, 0xA3, XV_TYPE_MOVED, 0x49 },   /* BN4's fourth-kind 0x49, moved, the dispatch's 0xa3 */
 };
 static const XvSprite metlger_sprites[] = {
-	{ 4, 0x33, 4, 0x89, XC4_ROOM_ROW(73), 0x900 },   /* BN4's 4:0x33, the room's row 73 */
+	{ 4, 0x33, 4, 0x89, XC4_ROOM_ROW(74), 0x900 },   /* BN4's 4:0x33, the room's row 74 */
 };
 static const XvSoundCall metlger_sound_calls[] = {
 	{ 0x080DBF34, 0x245 },   /* its sound 0x6f: BN4's song at the grown table's slot 0x245 */
@@ -5373,7 +5377,7 @@ static const XcSong metlger_songs[] = { { 0x6F, 0x245 }, { 0xA0, 0x209 }, { 0x14
 /* ---- BugChain: BN4's support 0x1f (080E666D) as BN6's 0x9f; its chips 211 (587) ---- */
 /* its fourth-kind 0x3f (080E65E0-080E6718), which its routine (080E666C) spawns: moved */
 /* its fourth-kind 0x40 (080E6718-080E6820): no BN6 type of its body, moved with him */
-/* its sprite 3:0x32 (080E6744): BN6's 3:0x8d, copied */
+/* its sprite 3:0x32 (080E6744): BN6's 3:0x8e, copied */
 /* its sound 0x15d (080E679C): BN4's song copied into the grown song table's slot 0x248, on BN4's player 28 */
 
 static const XvBlock bugchain_blocks[] = {
@@ -5425,7 +5429,7 @@ static const XvPair bugchain_words[] = {
 static const XvImm bugchain_imms[] = {
 	{ 0x080E6670, THUMB_MOVS, 0, 0, 0x3F, 0xA8 },   /* its object's type 0x3f: moved, the dispatch's 0xa8 */
 	{ 0x080E6680, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
-	{ 0x080E6740, THUMB_MOVS, 2, 0, 0x32, 0x8D },   /* its object's sprite: list 3 0x32 in BN4, 0x8d in BN6 (copied) */
+	{ 0x080E6740, THUMB_MOVS, 2, 0, 0x32, 0x8E },   /* its object's sprite: list 3 0x32 in BN4, 0x8e in BN6 (copied) */
 	{ 0x080E67CA, THUMB_MOVS, 1, 0, 0x23, 0x29 },   /* BugChain's mark over its Navi, as BugCurse's (BN4_NAVI_NAVI to BN6_NAVI_SIDE_NAVI) */
 	{ 0x080E680E, THUMB_MOVS, 0, 0, 0x40, 0xA9 },   /* its object's type 0x40: moved, the dispatch's 0xa9 */
 };
@@ -5434,7 +5438,7 @@ static const XvType bugchain_types[] = {
 	{ 4, 0xA9, XV_TYPE_MOVED, 0x40 },   /* BN4's fourth-kind 0x40, moved, the dispatch's 0xa9 */
 };
 static const XvSprite bugchain_sprites[] = {
-	{ 3, 0x32, 3, 0x8D, XC4_ROOM_ROW(74), 0x1000 },   /* BN4's 3:0x32, the room's row 74 */
+	{ 3, 0x32, 3, 0x8E, XC4_ROOM_ROW(75), 0x1000 },   /* BN4's 3:0x32, the room's row 75 */
 };
 static const XvSoundCall bugchain_sound_calls[] = {
 	{ 0x080E679C, 0x248 },   /* its sound 0x15d: BN4's song at the grown table's slot 0x248 */
@@ -5454,7 +5458,7 @@ static const XcSong bugchain_songs[] = { { 0x15D, 0x248 } };
 /* ---- SignlRed: BN4's support 0x2b (080E8473) as BN6's 0xab; its chips 305 (732) ---- */
 /* its fourth-kind 0x58 (080E83F8-080E8494), which its routine (080E8472) spawns: moved */
 /* its third-kind 0x81 is an actor (080DD5E4: the actors' runner with its table 080DD5F8, 7 states): its table in BN6's layout, 9 states, its own from 8 */
-/* its sprite 3:0x33 (080DD568): BN6's 3:0x8e, copied */
+/* its sprite 3:0x33 (080DD568): BN6's 3:0x8f, copied */
 /* its effect 0x0: 0xc6, as PropBom moved it */
 /* its effect 0x0's sprite 5:0x0 is listed by PropBom (5:0xe7): installed with it */
 /* its effect 0x0: BN6's 0xc6, moved (no effect of BN6's draws its sprite's bytes) */
@@ -5538,7 +5542,7 @@ static const XvPair signlred_words[] = {
 	{ 0x080112C5, 0x08017CC1 },   /* project:project:chips, SAME */
 };
 static const XvImm signlred_imms[] = {
-	{ 0x080DD566, THUMB_MOVS, 2, 0, 0x33, 0x8E },   /* its object's sprite: list 3 0x33 in BN4, 0x8e in BN6 (copied) */
+	{ 0x080DD566, THUMB_MOVS, 2, 0, 0x33, 0x8F },   /* its object's sprite: list 3 0x33 in BN4, 0x8f in BN6 (copied) */
 	{ 0x080DD63A, THUMB_MOVS, 0, 0, 0x6, 0x8 },   /* CurAction 6 written */
 	{ 0x080DD6F8, THUMB_MOVS, 4, 0, 0x15, 0xCB },   /* its effect: 0x15 in BN4, 0xcb in BN6 (moved) */
 	{ 0x080DD70E, THUMB_MOVS, 4, 0, 0x0, 0xC6 },   /* its effect: 0x0 in BN4, 0xc6 in BN6 (moved) */
@@ -5566,7 +5570,7 @@ static const XvType signlred_types[] = {
 	{ 4, 0xAA, XV_TYPE_MOVED, 0x58 },   /* BN4's fourth-kind 0x58, moved, the dispatch's 0xaa */
 };
 static const XvSprite signlred_sprites[] = {
-	{ 3, 0x33, 3, 0x8E, XC4_ROOM_ROW(75), 0x700 },   /* BN4's 3:0x33, the room's row 75 */
+	{ 3, 0x33, 3, 0x8F, XC4_ROOM_ROW(76), 0x700 },   /* BN4's 3:0x33, the room's row 76 */
 };
 static const XvSoundCall signlred_sound_calls[] = {
 	{ 0x080DD636, 0x209 },   /* its sound 0xa0: BN4's song at the grown table's slot 0x209 */
@@ -5646,8 +5650,8 @@ static const XcSong drkcanon_songs[] = { { 0x8C, 0x2C0 } };
 /* MegaMan's state 0x58 (080EDE0E-080EE012), the family of its chips' records: moved */
 /* its fourth-kind 0x48 (080E7134-080E7244): no BN6 type of its body, moved with him */
 /* its third-kind 0x2: Spreads's copy, the dispatch's 0x2, shared (its spawner copied) */
-/* its table 080E7130's kind 0: sprite 3:0x3c in BN4, 0x8f in BN6 (copied) */
-/* its table 080E7130's kind 1: sprite 3:0x47 in BN4, 0x90 in BN6 (copied) */
+/* its table 080E7130's kind 0: sprite 3:0x3c in BN4, 0x90 in BN6 (copied) */
+/* its table 080E7130's kind 1: sprite 3:0x47 in BN4, 0x91 in BN6 (copied) */
 /* its sound 0xd5 (080EDE82): BN4's song copied into the grown song table's slot 0x292, on BN4's player 23 */
 /* its sound 0x160 (080E71E6): BN4's song copied into the grown song table's slot 0x293, on BN4's player 4 */
 
@@ -5720,12 +5724,12 @@ static const XvType gunsol_types[] = {
 	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
 };
 static const XvSprite gunsol_sprites[] = {
-	{ 3, 0x3C, 3, 0x8F, XC4_ROOM_ROW(76), 0x800 },   /* BN4's 3:0x3c, the room's row 76 */
-	{ 3, 0x47, 3, 0x90, XC4_ROOM_ROW(77), 0xA00 },   /* BN4's 3:0x47, the room's row 77 */
+	{ 3, 0x3C, 3, 0x90, XC4_ROOM_ROW(77), 0x800 },   /* BN4's 3:0x3c, the room's row 77 */
+	{ 3, 0x47, 3, 0x91, XC4_ROOM_ROW(78), 0xA00 },   /* BN4's 3:0x47, the room's row 78 */
 };
 static const XvByte gunsol_bytes[] = {
-	{ 0x080E7131, 0x3C, 0x8F },   /* its table's kind 0: list 3 0x3c in BN4, 0x8f in BN6 (copied) */
-	{ 0x080E7133, 0x47, 0x90 },   /* its table's kind 1: list 3 0x47 in BN4, 0x90 in BN6 (copied) */
+	{ 0x080E7131, 0x3C, 0x90 },   /* its table's kind 0: list 3 0x3c in BN4, 0x90 in BN6 (copied) */
+	{ 0x080E7133, 0x47, 0x91 },   /* its table's kind 1: list 3 0x47 in BN4, 0x91 in BN6 (copied) */
 };
 static const XvSoundCall gunsol_sound_calls[] = {
 	{ 0x080EDE82, 0x292 },   /* its sound 0xd5: BN4's song at the grown table's slot 0x292 */
@@ -6258,7 +6262,7 @@ static const XvType aquamanchip_types[] = {
 	{ 1, 0xAF, XV_TYPE_MOVED, 0x1A },   /* BN4's first-kind 0x1a, moved, the dispatch's 0xaf */
 };
 static const XvSprite aquamanchip_sprites[] = {
-	{ 4, 0x10, 4, 0x88, XC4_ROOM_ROW(78), 0x3100 },   /* BN4's 4:0x10, the room's row 78 */
+	{ 4, 0x10, 4, 0x88, XC4_ROOM_ROW(79), 0x3100 },   /* BN4's 4:0x10, the room's row 79 */
 };
 static const XvSoundCall aquamanchip_sound_calls[] = {
 	{ 0x080D352C, 0x209 },   /* its sound 0xa0: BN4's song at the grown table's slot 0x209 */
@@ -6553,7 +6557,7 @@ static const XvType windmanchip_types[] = {
 	{ 1, 0xB2, XV_TYPE_MOVED, 0x34 },   /* BN4's first-kind 0x34, moved, the dispatch's 0xb2 */
 };
 static const XvSprite windmanchip_sprites[] = {
-	{ 4, 0x2F, 4, 0x87, XC4_ROOM_ROW(79), 0xA00 },   /* BN4's 4:0x2f, the room's row 79 */
+	{ 4, 0x2F, 4, 0x87, XC4_ROOM_ROW(80), 0xA00 },   /* BN4's 4:0x2f, the room's row 80 */
 };
 static const XvSoundCall windmanchip_sound_calls[] = {
 	{ 0x080C3E62, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
@@ -6662,8 +6666,8 @@ static const XcSong junkmanchip_songs[] = { { 0xB0, 0x1E2 } };
 	.sound_calls = junkmanchip_sound_calls, .nsound_calls = (int)(sizeof junkmanchip_sound_calls / sizeof *junkmanchip_sound_calls) }
 /* ---- PDriver: BN4's support 0x3e (080E9CD5) as BN6's 0xbe; its chips 345 (623) ---- */
 /* its fourth-kind 0x6f (080E9C30-080E9DDC), which its routine (080E9CD4) spawns: moved */
-/* its sprite 3:0x46 (080E0344): BN6's 3:0x91, copied */
-/* its sprite 3:0x4a (080E04D0): BN6's 3:0x92, copied */
+/* its sprite 3:0x46 (080E0344): BN6's 3:0x92, copied */
+/* its sprite 3:0x4a (080E04D0): BN6's 3:0x93, copied */
 /* its sound 0x161 (080E03BC): BN4's song copied into the grown song table's slot 0x294, on BN4's player 25 */
 /* its sound 0x162 (080E054C): BN4's song copied into the grown song table's slot 0x295, on BN4's player 3 */
 /* its chip 345 (id 623) is a Program Advance, formed by BN4's recipes (src/core/xchips_pas_bn4.c) */
@@ -6728,10 +6732,10 @@ static const XvPair pdriver_words[] = {
 	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
 };
 static const XvImm pdriver_imms[] = {
-	{ 0x080E0340, THUMB_MOVS, 2, 0, 0x46, 0x91 },   /* its object's sprite: list 3 0x46 in BN4, 0x91 in BN6 (copied) */
+	{ 0x080E0340, THUMB_MOVS, 2, 0, 0x46, 0x92 },   /* its object's sprite: list 3 0x46 in BN4, 0x92 in BN6 (copied) */
 	{ 0x080E0426, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E048C, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
-	{ 0x080E04CC, THUMB_MOVS, 2, 0, 0x4A, 0x92 },   /* its object's sprite: list 3 0x4a in BN4, 0x92 in BN6 (copied) */
+	{ 0x080E04CC, THUMB_MOVS, 2, 0, 0x4A, 0x93 },   /* its object's sprite: list 3 0x4a in BN4, 0x93 in BN6 (copied) */
 	{ 0x080E05B0, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E05E4, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E9C90, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
@@ -6745,8 +6749,8 @@ static const XvType pdriver_types[] = {
 	{ 4, 0xAE, XV_TYPE_MOVED, 0x6F },   /* BN4's fourth-kind 0x6f, moved, the dispatch's 0xae */
 };
 static const XvSprite pdriver_sprites[] = {
-	{ 3, 0x46, 3, 0x91, XC4_ROOM_ROW(80), 0x800 },   /* BN4's 3:0x46, the room's row 80 */
-	{ 3, 0x4A, 3, 0x92, XC4_ROOM_ROW(81), 0xE00 },   /* BN4's 3:0x4a, the room's row 81 */
+	{ 3, 0x46, 3, 0x92, XC4_ROOM_ROW(81), 0x800 },   /* BN4's 3:0x46, the room's row 81 */
+	{ 3, 0x4A, 3, 0x93, XC4_ROOM_ROW(82), 0xE00 },   /* BN4's 3:0x4a, the room's row 82 */
 };
 static const XvSoundCall pdriver_sound_calls[] = {
 	{ 0x080E03BC, 0x294 },   /* its sound 0x161: BN4's song at the grown table's slot 0x294 */
@@ -6843,7 +6847,7 @@ static const XvType popup_types[] = {
 	{ 1, 0xB4, XV_TYPE_MOVED, 0x5D },   /* BN4's first-kind 0x5d, moved, the dispatch's 0xb4 */
 };
 static const XvSprite popup_sprites[] = {
-	{ 3, 0x2D, 4, 0xDA, XC4_ROOM_ROW(82), 0x500 },   /* BN4's 3:0x2d, the room's row 82 */
+	{ 3, 0x2D, 4, 0xDA, XC4_ROOM_ROW(83), 0x500 },   /* BN4's 3:0x2d, the room's row 83 */
 };
 static const XvSoundCall popup_sound_calls[] = {
 	{ 0x080CD13E, 0x20F },   /* its sound 0x109: BN4's song at the grown table's slot 0x20f */
@@ -6943,7 +6947,7 @@ static const XvType blakweap_types[] = {
 /* ---- RedSun: BN4's support 0x2d (080E863B) as BN6's 0xad; its chips 304 (731) ---- */
 /* its fourth-kind 0x5a (080E8534-080E865C), which its routine (080E863A) spawns: moved */
 /* its fourth-kind 0x11 (080E3328-080E33E8): no BN6 type of its body, moved with him */
-/* its sprite 3:0x40 (080DDB60): BN6's 3:0x93, copied */
+/* its sprite 3:0x40 (080DDB60): BN6's 3:0x94, copied */
 /* its sprite 3:0x31: list 3 0x71, as ShotStar copied it */
 /* its table 080DDDE8's kind 0: sprite 3:0x31 in BN4, 0x71 in BN6 (copied) */
 /* its effect 0x6: 0xcf, as ShotStar moved it */
@@ -7054,7 +7058,7 @@ static const XvPair redsun_words[] = {
 	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
 };
 static const XvImm redsun_imms[] = {
-	{ 0x080DDB5C, THUMB_MOVS, 2, 0, 0x40, 0x93 },   /* its object's sprite: list 3 0x40 in BN4, 0x93 in BN6 (copied) */
+	{ 0x080DDB5C, THUMB_MOVS, 2, 0, 0x40, 0x94 },   /* its object's sprite: list 3 0x40 in BN4, 0x94 in BN6 (copied) */
 	{ 0x080DDB86, THUMB_STRB, 0, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080DDD08, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080DDD46, THUMB_MOVS, 4, 0, 0x6, 0xCF },   /* its effect: 0x6 in BN4, 0xcf in BN6 (moved) */
@@ -7075,7 +7079,7 @@ static const XvType redsun_types[] = {
 	{ 4, 0xB2, XV_TYPE_MOVED, 0x5A },   /* BN4's fourth-kind 0x5a, moved, the dispatch's 0xb2 */
 };
 static const XvSprite redsun_sprites[] = {
-	{ 3, 0x40, 3, 0x93, XC4_ROOM_ROW(83), 0x1F00 },   /* BN4's 3:0x40, the room's row 83 */
+	{ 3, 0x40, 3, 0x94, XC4_ROOM_ROW(84), 0x1F00 },   /* BN4's 3:0x40, the room's row 84 */
 };
 static const XvByte redsun_bytes[] = {
 	{ 0x080E85A4, 0xA8, 0xE8 },   /* the user's object for BN6's third-kind 0x2D */
@@ -7109,8 +7113,8 @@ static const XcSong redsun_songs[] = { { 0x70, 0x3A }, { 0xA0, 0x209 }, { 0x146,
 	.bytes = redsun_bytes, .nbytes = (int)(sizeof redsun_bytes / sizeof *redsun_bytes) }
 /* ---- BlueMoon: BN4's support 0x2e (080E8761) as BN6's 0xae; its chips 309 (733) ---- */
 /* its fourth-kind 0x5b (080E865C-080E8784), which its routine (080E8760) spawns: moved */
-/* its sprite 3:0x41 (080DE018): BN6's 3:0x94, copied */
-/* its sprite 3:0x4e (080DE190): BN6's 3:0x95, copied */
+/* its sprite 3:0x41 (080DE018): BN6's 3:0x95, copied */
+/* its sprite 3:0x4e (080DE190): BN6's 3:0x96, copied */
 /* its sound 0xa0 (080DE076): BN4's song copied into the grown song table's slot 0x209, on BN4's player 29 */
 /* its sound 0x19e (080DE08C): BN4's song copied into the grown song table's slot 0x296, on BN4's player 22 */
 /* its sound 0x1a0 (080DE1C2): BN4's song copied into the grown song table's slot 0x298, on BN4's player 2 */
@@ -7176,11 +7180,11 @@ static const XvPair bluemoon_words[] = {
 	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
 };
 static const XvImm bluemoon_imms[] = {
-	{ 0x080DE014, THUMB_MOVS, 2, 0, 0x41, 0x94 },   /* its object's sprite: list 3 0x41 in BN4, 0x94 in BN6 (copied) */
+	{ 0x080DE014, THUMB_MOVS, 2, 0, 0x41, 0x95 },   /* its object's sprite: list 3 0x41 in BN4, 0x95 in BN6 (copied) */
 	{ 0x080DE03E, THUMB_STRB, 0, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080DE0EE, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080DE148, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
-	{ 0x080DE18E, THUMB_MOVS, 2, 0, 0x4E, 0x95 },   /* its object's sprite: list 3 0x4e in BN4, 0x95 in BN6 (copied) */
+	{ 0x080DE18E, THUMB_MOVS, 2, 0, 0x4E, 0x96 },   /* its object's sprite: list 3 0x4e in BN4, 0x96 in BN6 (copied) */
 	{ 0x080DE230, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080DE2BC, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
 	{ 0x080E86F6, THUMB_LDRB, 2, 5, 0x17, 0xE },   /* its element: BN4 +0x17, BN6 +0x0E */
@@ -7193,8 +7197,8 @@ static const XvType bluemoon_types[] = {
 	{ 4, 0xB3, XV_TYPE_MOVED, 0x5B },   /* BN4's fourth-kind 0x5b, moved, the dispatch's 0xb3 */
 };
 static const XvSprite bluemoon_sprites[] = {
-	{ 3, 0x41, 3, 0x94, XC4_ROOM_ROW(84), 0x1D00 },   /* BN4's 3:0x41, the room's row 84 */
-	{ 3, 0x4E, 3, 0x95, XC4_ROOM_ROW(85), 0xF00 },   /* BN4's 3:0x4e, the room's row 85 */
+	{ 3, 0x41, 3, 0x95, XC4_ROOM_ROW(85), 0x1D00 },   /* BN4's 3:0x41, the room's row 85 */
+	{ 3, 0x4E, 3, 0x96, XC4_ROOM_ROW(86), 0xF00 },   /* BN4's 3:0x4e, the room's row 86 */
 };
 static const XvByte bluemoon_bytes[] = {
 	{ 0x080E86CC, 0xA8, 0xE8 },   /* the user's object for BN6's third-kind 0x2D */
@@ -7317,6 +7321,202 @@ static const XcSong finalgun_songs[] = { { 0x6A, 0x2C1 } };
 	.numbers = finalgun_numbers, .nnumbers = (int)(sizeof finalgun_numbers / sizeof *finalgun_numbers), \
 	.types = finalgun_types, .ntypes = (int)(sizeof finalgun_types / sizeof *finalgun_types), \
 	.sound_calls = finalgun_sound_calls, .nsound_calls = (int)(sizeof finalgun_sound_calls / sizeof *finalgun_sound_calls) }
+/* ---- DarkNeo: BN4's navi 0x46 (080CB6E5) as BN6's 0xc6; its chips 320 (605) ---- */
+/* its object, the fourth kind's 0x78 (080EA668-080EA7D8), not moved: BN6's Navi object in its place */
+/* its object waits ('0xa', '0x14') frames, BN6's Navi object ('0x1e', '0x1e', '0x1e'): the unit's waits (DarkNeo's object waits as ColdMan's (0x080EA6BC, 0x080EA6F6)) */
+/* his spawner (080CB6E4) sets a word at BN6's object's +0x18 (SHAPE_WORD): the waits' stubs know the unit by +0x3C */
+/* its object hands his spawner (080CB6E4) r3 0, his height (+0x3C) as BN4's spawn sets it, which BN6's Navi object hands its routine's address: the unit's entry a wrapper that sets it (R3_ZERO) */
+/* the chip's Navi, the first kind's 0x51 (080CB320-080CB70C), which his spawner (080CB6E4) spawns: moved */
+/* its fourth-kind 0x28 (080E4F5C-080E503C): no BN6 type of its body, moved with him */
+/* its third-kind 0x2: Spreads's copy, the dispatch's 0x2, shared (its spawner copied) */
+/* his battle sprite 2:0x19 (080CB382): bass's, list 2's 0x4d (seat 13) */
+/* the copy's sprite by the native Navi and form, r4 at 0x080CB51E from the call at 0x080CB50C */
+/* its sprite 3:0x43: list 3 0x81, as Spreads copied it */
+/* its sprite 3:0x43 (080E12B8): BN6's 3:0x81, copied */
+/* its sprite 3:0x43: list 3 0x81, as Spreads copied it */
+/* its effect 0x13: 0xbd, as ColdManChip moved it */
+/* its effect 0x13's sprite 5:0xd is listed by MokoRus (5:0xeb): installed with it */
+/* its effect 0x13: BN6's 0xbd, moved (no effect of BN6's draws its sprite's bytes) */
+/* its effect 0x59: BN6's 0xd9, moved (no effect of BN6's draws its sprite's bytes) */
+/* its effect 0x6c's sprite 5:0x5 is listed by Ligtnin (5:0xe5): installed with it */
+/* its effect 0x6c: BN6's 0x82, moved (no effect of BN6's draws its sprite's bytes) */
+/* its effect 0x6c's sprite 5:0x5, which Ligtnin lists: listed by it too, the same number (5:0xe5), as its effect's row needs its sprite among its own */
+/* its sound 0x88 (080E131C): BN4's song copied into the grown song table's slot 0x31c, on BN4's player 9 */
+/* its sound 0xb0 (080CB3B4, 080E10A2): BN4's song copied into the grown song table's slot 0x1e2, on BN4's player 23 */
+/* its sound 0xfc: BN4's song at slot 0x35, the families' slot for it (FAMILY_SLOTS) */
+/* its sound 0x105 (080CB486, 080CB4DC): BN4's song copied into the grown song table's slot 0x280, on BN4's player 15 */
+/* its sound 0x127 (080CB5BC): BN4's song copied into the grown song table's slot 0x29a, on BN4's player 9 */
+/* its sound 0x139 (080E11BA): BN4's song copied into the grown song table's slot 0x29b, on BN4's player 29 */
+/* its chip 320 is a dark chip of BN4's (row 605): a battle it is used in costs 20 max HP */
+/* its chip 320 (id 605) is a Program Advance, formed by BN4's recipes (src/core/xchips_pas_bn4.c) */
+
+static const XvBlock darkneo_blocks[] = {
+	{ 0x080CB320, 0x080CB70C, XC4_CODE + 0x102B0, 0x6EC1F197u },
+	{ 0x080E1028, 0x080E128C, XC4_CODE + 0x106A0, 0x5957A3B9u },
+	{ 0x080E128C, 0x080E13FC, XC4_CODE + 0x10910, 0x818403FFu },
+	{ 0x080E4F5C, 0x080E503C, XC4_CODE + 0x10A80, 0x12DCA5A7u },
+	{ 0x080CD6E0, 0x080CD708, XC4_CODE + 0x10B60, 0x6FFE1431u },
+};
+static const XvData darkneo_data[] = {
+	{ 0x080CB332, 0x080CB334, XV_RAW },
+	{ 0x080CB334, 0x080CB338, XV_POOL },
+	{ 0x080CB338, 0x080CB344, XV_TABLE },
+	{ 0x080CB406, 0x080CB408, XV_RAW },
+	{ 0x080CB408, 0x080CB40C, XV_POOL },
+	{ 0x080CB40C, 0x080CB418, XV_TABLE },
+	{ 0x080CB43A, 0x080CB43C, XV_RAW },
+	{ 0x080CB43C, 0x080CB440, XV_POOL },
+	{ 0x080CB44E, 0x080CB450, XV_RAW },
+	{ 0x080CB450, 0x080CB454, XV_POOL },
+	{ 0x080CB454, 0x080CB464, XV_TABLE },
+	{ 0x080CB5C6, 0x080CB5C8, XV_RAW },
+	{ 0x080CB5C8, 0x080CB5D0, XV_POOL },
+	{ 0x080CB638, 0x080CB640, XV_POOL },
+	{ 0x080CB640, 0x080CB650, XV_RAW },
+	{ 0x080CB6DA, 0x080CB6E0, XV_RAW },
+	{ 0x080CB6E0, 0x080CB6E4, XV_POOL },
+	{ 0x080CB708, 0x080CB70C, XV_POOL },
+	{ 0x080E103A, 0x080E103C, XV_RAW },
+	{ 0x080E103C, 0x080E1040, XV_POOL },
+	{ 0x080E1040, 0x080E104C, XV_TABLE },
+	{ 0x080E10AC, 0x080E10B0, XV_POOL },
+	{ 0x080E10B0, 0x080E10CE, XV_RAW },
+	{ 0x080E10DC, 0x080E10E0, XV_POOL },
+	{ 0x080E10E0, 0x080E10F4, XV_TABLE },
+	{ 0x080E1254, 0x080E1258, XV_POOL },
+	{ 0x080E1258, 0x080E1264, XV_RAW },
+	{ 0x080E128A, 0x080E128C, XV_RAW },
+	{ 0x080E129E, 0x080E12A0, XV_RAW },
+	{ 0x080E12A0, 0x080E12A4, XV_POOL },
+	{ 0x080E12A4, 0x080E12B0, XV_TABLE },
+	{ 0x080E1322, 0x080E1324, XV_RAW },
+	{ 0x080E1324, 0x080E1328, XV_POOL },
+	{ 0x080E137A, 0x080E137C, XV_RAW },
+	{ 0x080E137C, 0x080E1380, XV_POOL },
+	{ 0x080E1380, 0x080E1384, XV_TABLE },
+	{ 0x080E13F2, 0x080E13F4, XV_RAW },
+	{ 0x080E13F4, 0x080E13FC, XV_POOL },
+	{ 0x080E4F6A, 0x080E4F6C, XV_RAW },
+	{ 0x080E4F6C, 0x080E4F70, XV_POOL },
+	{ 0x080E4F70, 0x080E4F7C, XV_TABLE },
+};
+static const XvPair darkneo_calls[] = {
+	{ 0x08000560, 0x080005CC },   /* project:research, SAME */
+	{ 0x0800283C, 0x080026A4 },   /* project:research, SAME */
+	{ 0x0800285C, 0x080026C4 },   /* project:after-state, SAME */
+	{ 0x0800287C, 0x080026E4 },   /* project:research, SAME */
+	{ 0x08002BA6, XC_STUBS },   /* r0 0xE4, Bass's battle sprite unpacked. BN6 uses his Navi seat */
+	{ 0x08002CE6, 0x08002C7A },   /* search, SAME */
+	{ 0x08002D3A, 0x08002CCE },   /* clear sprite flags 0xC after blinking, the copy after 0x08002C7A as in BN4, AIMED (audited) */
+	{ 0x08002DEC, 0x08002D80 },   /* project:research, SAME */
+	{ 0x08002E10, 0x08002DA4 },   /* project:research, SAME */
+	{ 0x08002E56, 0x08002DEA },   /* project:research, SAME */
+	{ 0x08002E96, 0x08002E3C },   /* project:research, SAME */
+	{ 0x08002EAC, 0x08002E52 },   /* search, SAME */
+	{ 0x08002F22, 0x08002ED0 },   /* search, SAME */
+	{ 0x08002FAE, 0x08002F5C },   /* project:research, SAME */
+	{ 0x08002FE2, 0x08002F90 },   /* project:research, SAME */
+	{ 0x08003010, 0x08002FBE },   /* search, SAME */
+	{ 0x08003026, 0x08002FD4 },   /* search, SAME */
+	{ 0x080032B8, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x080032F0, XV_SPAWN4_3 },   /* the dispatch's spawner */
+	{ 0x08003344, XV_SPAWN_4 },   /* the dispatch's spawner */
+	{ 0x080033D4, 0x08003458 },   /* project:research, SAME */
+	{ 0x08009A86, 0x0800C8F8 },   /* project:research, LAYOUT */
+	{ 0x08009DC4, 0x0800CC0A },   /* project:families-2, DIFF (audited) */
+	{ 0x08009E38, 0x0800CC52 },   /* project:project:chips, DIFF (audited) */
+	{ 0x08009E8C, 0x0800CC66 },   /* project:research, SAME */
+	{ 0x08009EAC, 0x0800CC86 },   /* project:research, SAME */
+	{ 0x0800AB20, 0x0800E258 },   /* project:research, SAME */
+	{ 0x0800AB3E, 0x0800E276 },   /* project:research, SAME */
+	{ 0x0800AB64, 0x0800E29C },   /* project:research, SAME */
+	{ 0x0800AB74, 0x0800E2AC },   /* project:research, SAME */
+	{ 0x0800AB88, 0x0800E2C0 },   /* project:research, SAME */
+	{ 0x0800ACA6, 0x0800E456 },   /* project:research, DIFF (audited) */
+	{ 0x0800B5DA, XC_STUBS },   /* the companion removed only if it was set, none in +0x60 */
+	{ 0x0800B812, XC_STUBS },   /* MegaMan's copy needs no form companion in BN6 (0x08010F68 returns immediately) */
+	{ 0x0800B90A, 0x0800FC9E },   /* the native sprite's list and index from Navi and form as in BN6's 0x080C26BA, AIMED (audited) */
+	{ 0x0800B990, 0x0800FD44 },   /* the Navi's alternate palette, both use a table by Navi, 1 for MegaMan, AIMED (audited) */
+	{ 0x0800D772, 0x080136CC },   /* project:project:chips, SAME */
+	{ 0x08012496, 0x08019892 },   /* project:research, DIFF (audited) */
+	{ 0x080129AC, 0x08019FB4 },   /* project:research, DIFF (audited) */
+	{ 0x080129FC, 0x0801A00E },   /* project:thunder, DIFF (audited) */
+	{ 0x08012D62, 0x0801A018 },   /* project:research, DIFF (audited) */
+	{ 0x08012D9A, 0x0801A04C },   /* project:research, DIFF (audited) */
+	{ 0x08012DC0, 0x0801A074 },   /* project:research, SAME */
+	{ 0x08012DC8, 0x0801A07C },   /* project:research, SAME */
+	{ 0x08012F44, 0x0801A0D4 },   /* project:research, DIFF (audited) */
+	{ 0x08012F74, 0x0801A140 },   /* project:thunder, LAYOUT */
+	{ 0x080143FC, 0x0801BBAC },   /* project:thunder, DIFF (audited) */
+	{ 0x08014446, XN_BN4_CODE + 0x5732 },   /* fireman's copy of BN4's 08014446 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x08014620, 0x0801BDDE },   /* search, SAME */
+	{ 0x0802608C, 0x080302A8 },   /* project:research, SAME */
+	{ 0x080B3878, 0x0800EC48 },   /* project:research, SAME */
+	{ 0x080C4A44, XN_BN4_CODE + 0x18410 },   /* bass's copy of BN4's 080C4A44 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080CC5F4, XN_BN4_CODE + 0x47CC },   /* fireman's copy of BN4's 080CC5F4 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080CC614, XN_BN4_CODE + 0x47EC },   /* fireman's copy of BN4's 080CC614 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080CD708, XN_BN4_CODE + 0x9BD0 },   /* roll's copy of BN4's 080CD708 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+	{ 0x080CD81E, 0x080C6C16 },   /* project:project:chips, SAME */
+	{ 0x080E18EE, 0x080E1932 },   /* project:research, SAME */
+	{ 0x080E7100, XN_BN4_CODE + 0x19E7C },   /* bass's copy of BN4's 080E7100 (src/emu/xnavi_bn4.c): the Navi's own object's code, one copy run by both */
+};
+static const XvPair darkneo_words[] = {
+	{ 0x080033D5, 0x08003459 },   /* project:research, SAME */
+	{ 0x08010561, 0x080D0B95 },   /* project:spikey, SAME */
+};
+static const XvImm darkneo_imms[] = {
+	{ 0x080CB352, THUMB_MOVS, 4, 0, 0x13, 0xBD },   /* its effect: 0x13 in BN4, 0xbd in BN6 (moved) */
+	{ 0x080CB380, THUMB_MOVS, 2, 0, 0x19, 0x4D },   /* his battle sprite: BN4's list 2 0x19, the moved Navi's 0x4d in BN6 (bass's) */
+	{ 0x080CB3C0, THUMB_ADDS, 4, 0, 0x19, 0x4D },   /* DarkNeo's shadow: the battle sprite as the second byte of r4 at 0x080CB3C6 */
+	{ 0x080CB4C4, THUMB_MOVS, 2, 0, 0xB, 0x10 },   /* DarkNeo flashing its Hole panel (XPANEL_HOLE) */
+	{ 0x080CB4F2, THUMB_MOVS, 2, 0, 0xB, 0x10 },   /* DarkNeo setting its Hole panel (XPANEL_HOLE) */
+	{ 0x080CB4FA, THUMB_MOVS, 1, 0, 0x24, 0x2C },   /* DarkNeo's copy: BN4_NAVI_FORM, BN6_NAVI_FORM */
+	{ 0x080CB504, THUMB_MOVS, 1, 0, 0x23, 0x29 },   /* DarkNeo's copy: BN4_NAVI_NAVI, BN6_NAVI_SIDE_NAVI */
+	{ 0x080CB66E, THUMB_MOVS, 0, 0, 0xFC, 0x35 },   /* its sound 0xfc: BN4's copied into BN6's slot 0x35, a BN4 family's too */
+	{ 0x080CB682, THUMB_ADDS, 4, 0, 0x59, 0xD9 },   /* its effect: 0x59 in BN4, 0xd9 in BN6 (moved) */
+	{ 0x080CB6E8, THUMB_MOVS, 0, 0, 0x51, 0xB7 },   /* the chip's Navi's type 0x51 (the first kind): moved, the dispatch's 0xb7 */
+	{ 0x080CB6F8, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080E1210, THUMB_ADDS, 4, 0, 0x6C, 0x82 },   /* its effect: 0x6c in BN4, 0x82 in BN6 (moved) */
+	{ 0x080E1278, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080E12B4, THUMB_MOVS, 2, 0, 0x43, 0x81 },   /* its object's sprite: list 3 0x43 in BN4, 0x81 in BN6 (copied) */
+	{ 0x080E1334, THUMB_LDR, 0, 1, 0x54, 0x70 },   /* collision data +0x54 in BN4, +0x70 in BN6 */
+	{ 0x080E13BC, THUMB_STRB, 3, 0, 0x17, 0xE },   /* the object it spawned: element: BN4 +0x17, BN6 +0x0E */
+	{ 0x080E13DA, THUMB_MOVS, 1, 0, 0x43, 0x81 },   /* DarkNeo's shot's afterimage, the shot's sprite in the spawn's r4 */
+	{ 0x080E5024, THUMB_MOVS, 0, 0, 0x28, 0xB5 },   /* its object's type 0x28: moved, the dispatch's 0xb5 */
+};
+static const XvType darkneo_types[] = {
+	{ 3, 0xA1, XV_TYPE_MOVED4, 0xA1 },   /* BN4's third-kind 0xa1, moved, the chips' page */
+	{ 3, 0xA2, XV_TYPE_MOVED4, 0xA2 },   /* BN4's third-kind 0xa2, moved, the chips' page */
+	{ 4, 0xB5, XV_TYPE_MOVED, 0x28 },   /* BN4's fourth-kind 0x28, moved, the dispatch's 0xb5 */
+	{ 1, 0xB7, XV_TYPE_MOVED, 0x51 },   /* BN4's first-kind 0x51, moved, the dispatch's 0xb7 */
+	{ 3, 0x02, XV_TYPE_SHARED4, 0x02 },   /* BN4's third-kind 0x2, Spreads's copy */
+};
+static const XvSprite darkneo_sprites[] = {
+	{ 5, 0x05, 5, 0xE5, XC4_ROOM_ROW(87), 0x5500 },   /* BN4's 5:0x5, the room's row 87 */
+};
+static const XvId darkneo_effects[] = { { 0x6C, 0x82 } };
+static const XvSoundCall darkneo_sound_calls[] = {
+	{ 0x080E131C, 0x31C },   /* its sound 0x88: BN4's song at the grown table's slot 0x31c */
+	{ 0x080CB3B4, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
+	{ 0x080E10A2, 0x1E2 },   /* its sound 0xb0: BN4's song at the grown table's slot 0x1e2 */
+	{ 0x080CB486, 0x280 },   /* its sound 0x105: BN4's song at the grown table's slot 0x280 */
+	{ 0x080CB4DC, 0x280 },   /* its sound 0x105: BN4's song at the grown table's slot 0x280 */
+	{ 0x080CB5BC, 0x29A },   /* its sound 0x127: BN4's song at the grown table's slot 0x29a */
+	{ 0x080E11BA, 0x29B },   /* its sound 0x139: BN4's song at the grown table's slot 0x29b */
+};
+static const XcSong darkneo_songs[] = { { 0x88, 0x31C }, { 0xB0, 0x1E2 }, { 0xFC, 0x35 }, { 0x105, 0x280 }, { 0x127, 0x29A }, { 0x139, 0x29B } };
+
+#define DARKNEO_CODE { .name = "DarkNeo (BN4's)", .game = XROM_BN4_RED_SUN_US, \
+	.home = XC4_SHIMS_HOME(XC4_HOMES + 0x12C00), \
+	.blocks = darkneo_blocks, .nblocks = (int)(sizeof darkneo_blocks / sizeof *darkneo_blocks), \
+	.data = darkneo_data, .ndata = (int)(sizeof darkneo_data / sizeof *darkneo_data), \
+	.calls = darkneo_calls, .ncalls = (int)(sizeof darkneo_calls / sizeof *darkneo_calls), \
+	.words = darkneo_words, .nwords = (int)(sizeof darkneo_words / sizeof *darkneo_words), \
+	.imms = darkneo_imms, .nimms = (int)(sizeof darkneo_imms / sizeof *darkneo_imms), \
+	.types = darkneo_types, .ntypes = (int)(sizeof darkneo_types / sizeof *darkneo_types), \
+	.sound_calls = darkneo_sound_calls, .nsound_calls = (int)(sizeof darkneo_sound_calls / sizeof *darkneo_sound_calls), \
+	.sprites = darkneo_sprites, .nsprites = (int)(sizeof darkneo_sprites / sizeof *darkneo_sprites), \
+	.effects = darkneo_effects, .neffects = (int)(sizeof darkneo_effects / sizeof *darkneo_effects) }
 const XChipUnit xchips_bn4[] = {
 	{ XCHIP_SUPPORT, 0x26, 0xA6, 0x080E7A59, XC4_HOMES + 0x0, PANLSHT_CODE, panlsht_songs, (int)(sizeof panlsht_songs / sizeof *panlsht_songs), 0, 0 },
 	{ XCHIP_SUPPORT, 0x19, 0x99, 0x080E5D79, XC4_HOMES + 0x400, SHOTSTAR_CODE, shotstar_songs, (int)(sizeof shotstar_songs / sizeof *shotstar_songs), 0, 0 },
@@ -7393,6 +7593,7 @@ const XChipUnit xchips_bn4[] = {
 	{ XCHIP_SUPPORT, 0x2D, 0xAD, 0x080E863B, XC4_HOMES + 0x12000, REDSUN_CODE, redsun_songs, (int)(sizeof redsun_songs / sizeof *redsun_songs), 0, 0 },
 	{ XCHIP_SUPPORT, 0x2E, 0xAE, 0x080E8761, XC4_HOMES + 0x12400, BLUEMOON_CODE, bluemoon_songs, (int)(sizeof bluemoon_songs / sizeof *bluemoon_songs), 0, 0 },
 	{ XCHIP_SUPPORT, 0x4D, 0xCD, 0x080EADD3, XC4_HOMES + 0x12800, FINALGUN_CODE, finalgun_songs, (int)(sizeof finalgun_songs / sizeof *finalgun_songs), 0, 0 },
+	{ XCHIP_NAVI, 0x46, 0xC6, 0x080CB6E5, XC4_HOMES + 0x12C00, DARKNEO_CODE, darkneo_songs, (int)(sizeof darkneo_songs / sizeof *darkneo_songs), 14, 0, 0x00, 0x0, XC4_R3_ZERO, { 0x0A, 0x14 } },
 };
 const int xchips_bn4_count = (int)(sizeof xchips_bn4 / sizeof *xchips_bn4);
 

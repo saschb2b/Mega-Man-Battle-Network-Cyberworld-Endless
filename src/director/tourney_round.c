@@ -51,7 +51,7 @@ bool tourney_prize_talk(const RunBracket *b) {
 	const char *name[3];
 	int chip[3], code[3], n = 0;
 	for (int r = 3 - tourney_prize_chips(b->rank); r < 3; ++r) {
-		int c, id = bracket_chip(b->prize[r], b->prize_version[r], run.depth, &c);
+		int c, id = bracket_chip(b->navi[r], b->version[r], run.depth, b->dark[r], &c);
 		if (id <= 0) continue;
 		ChipInfo ci;
 		chip_info(id, &ci);

@@ -105,7 +105,7 @@ static void fill(int id, const ArchiveFolder *base, uint32_t marks) {
 		emu_write8(at + s, (uint8_t)n);
 		any |= n != 0;
 	}
-	if (any && marks >= BN6_EWRAM && marks < BN6_EWRAM_END)
+	if (any && id < BN6_PACK_EXT_IDS && marks >= BN6_EWRAM && marks < BN6_EWRAM_END)
 		emu_write8(marks + (unsigned)id, (uint8_t)(emu_read8(BN6_CHIP_KEYS + (unsigned)id) ^ BN6_CHIP_KEY_XOR));
 }
 

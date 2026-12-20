@@ -269,8 +269,8 @@ static void own_text4(const XChipReg4 *r, bool desc, Entries *e) {
 			r->bn4 & 0xFFu, BN4_TEXT_END, &s);
 	if (!desc) {
 		n = (uint32_t)xchips_cells_fit(4, r->bn4, b, xrom_text_bn6(XROM_BN4_RED_SUN_US, s, got, b, sizeof b));
-	} else if (r->how == XREG_OP) {
-		const char *const *text = xchips_text_order(r->bn6);
+	} else if (r->how == XREG_OP || r->bn6 == XREG4_FIRE_PLUS || r->bn6 == XREG4_BLAK_WEAP) {
+		const char *const *text = xchips_text_card(r->bn6);
 		for (int l = 0; l < 3; ++l) len[l] = (uint32_t)ta_encode(text[l], line[l], (int)sizeof line[l]);
 		n = box_make(b, sizeof b, lines, len, 3);
 	} else {
@@ -421,8 +421,15 @@ static void record4_make(int id, const XChipReg4 *r4, const uint8_t *table, uint
 	 * codes, MB and element but run the shot's own record. */
 	if (id == XREG4_FINAL_GUN) in.bn4 = bn4_picture(r4);
 	memcpy(in.art, M.art[id], sizeof in.art);
+	/* These two BN4 records have the blank picture and an empty box.
+	 * Read the three art pointers from Gregar's GrasSeed and BusterUp
+	 * cards. Only the art is shared. See docs/rom/bn4.md. */
+	if (id == XREG4_FIRE_PLUS || id == XREG4_BLAK_WEAP) {
+		const uint8_t *card = table + (id == XREG4_FIRE_PLUS ? 68u : 175u) * XREC_SIZE;
+		for (int k = 0; k < 3; ++k) in.art[k] = get32(card + BN6_CHIP_ICON_PTR + 4 * k);
+	}
 	/* (a moved row that names a twin takes its family alone: a Navi chip's, BN6's Navi family) */
-	if (r4->how == XREG_MOVED && r4->twin) in.family = table[XREC_SIZE * r4->twin + BN6_CHIP_FAMILY];
+	if ((r4->how == XREG_MOVED || r4->how == XREG_PA) && r4->twin) in.family = table[XREC_SIZE * r4->twin + BN6_CHIP_FAMILY];
 	xrec_from_bn4(&in, out);
 	if (id == XREG4_FINAL_GUN) {
 		memcpy(out + BN6_CHIP_CODES, r4->codes, sizeof r4->codes);

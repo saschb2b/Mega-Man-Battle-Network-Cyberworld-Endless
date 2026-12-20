@@ -38,8 +38,8 @@ int xguardian_bn4_stand(int navi, int face);
 /* The diagonal animation `anim` of his overworld sprite shows him in: 0 up-right, 1 down-right, 2 down-left, 3 up-left (the
  * first and last his back); -1 past the views his sprite holds (BN4_OW_VIEWS*) */
 int xguardian_bn4_view(int navi, int anim);
-/* The BN6 Navi (guardians.h's number) whose Navi chip his Guardian Data gives while his own sits out: his element's, else
- * his kind's (docs/game/bosses/bn4-navis.md, His Guardian Data); 0 none */
-int xguardian_bn4_kin(int navi);
+/* His chip in the run, base for V1 to V3, SP for SP, DS instead if
+ * MegaMan used dark power in that battle. A legend has no Navi chip. */
+int xguardian_bn4_chip(int navi, int version, bool dark);
 
 #endif

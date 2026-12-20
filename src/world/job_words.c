@@ -98,6 +98,13 @@ const char *job_progress(const Job *j) {
 	return w;
 }
 
+const char *job_status_words(const char *words, const Job *job, bool due, bool in_hp) {
+	static char buf[512];
+	if (due) snprintf(buf, sizeof buf, "%s|%s", words, job_due_words(job, in_hp));
+	else snprintf(buf, sizeof buf, "%s|@M %s", words, job_progress(job));
+	return buf;
+}
+
 static const char *posting(const Job *j, bool where) {
 	static const char *const place[] = { "|I'm at AsterLand!", "|Class 6-1,Lan!", "|I'll be in town." };
 	static char w[256];

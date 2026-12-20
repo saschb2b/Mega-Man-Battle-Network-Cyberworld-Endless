@@ -28,7 +28,7 @@
 #include "trader.h"
 #include "xchips_shown.h"
 
-/* The run's folder as the game holds it (30 entries, chip | code << 9;
+/* The run's folder as the game holds it (30 entries, chip | code << CHIP_ID_BITS;
  * zeros where its data is not there) */
 void folder_now(uint16_t folder[BN6_FOLDER_ENTRIES]) {
 	uint32_t data = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CHIPS);
@@ -53,8 +53,15 @@ int chip_copies(int id) {
 
 void holds_describe(FILE *f) {
 	int chips = 0, programs = 0;
-	for (int id = 1; id < PACK_CHIPS; ++id)
+	/* Report the BN4 registry IDs actually in the Pack. A total alone
+	 * cannot distinguish a Navi's regular chip from his SP or DS. */
+	fputs("packbn4", f);
+	for (int id = 1; id < PACK_CHIPS; ++id) {
+		int before = chips;
 		for (uint32_t k = 0, e = pack_entry(id); e && k < 4; ++k) chips += emu_read8(e + k);
+		if (chips > before && chips_bn4(id)) fprintf(f, " %d", id);
+	}
+	fputc('\n', f);
 	for (int v = 0; v < BN6_NCMENU_RUN - BN6_PROGRAM_ITEMS; ++v) programs += key_item(BN6_PROGRAM_ITEMS + v);
 	/* (Reg memory as BN6 sums it, bn6f sub_803CFB0: 4 MB and the RegUPs') */
 	int reg = 4 + key_item(SCRIPTS_REG_UP1) + 2 * key_item(SCRIPTS_REG_UP1 + 1) + 3 * key_item(SCRIPTS_REG_UP1 + 2);
@@ -82,7 +89,7 @@ void pack_report(int id) {
 	fflush(stdout);   /* (a play session's log is read while the game runs) */
 }
 
-bool pack_listed(int id) { return (id > 0 && id <= 314) || chips_bn5(id); }
+bool pack_listed(int id) { return (id > 0 && id <= 314) || chips_bn5(id) || (chips_bn4(id) && !chips_sits_out(id)); }
 
 /* The folder as the layer was made: its codes are the run's (run.codes),
  * its copies of each chip beside the checkpoint ("run.folder"), so a

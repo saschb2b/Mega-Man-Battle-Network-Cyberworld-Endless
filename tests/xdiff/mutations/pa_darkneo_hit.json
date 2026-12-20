@@ -1,0 +1,11 @@
+[
+ {
+  "name": "no DarkNeo shots",
+  "spec": "pa_darkneo_hit",
+  "what": "Drop the call that places the shots. Their sound must be absent.",
+  "poke": [
+   "080E11E8:46C0:2",
+   "080E11EA:46C0:2"
+  ]
+ }
+]

@@ -2123,9 +2123,10 @@ what they run. Output and Sound are your own there too.
 Your Jukebox starts empty. Open **Mystery Data** on a layer to find
 a recording along with the usual reward. The first find on each new
 layer adds a song you don't have yet. You keep it even if the run ends
-there. There are 37 songs to find with BN6, another 35 with BN5 and
-34 with BN4. Put a ROM back to hear its recordings again. The week's
-DeepNet has its own save slot, so songs found there stay in that dive.
+there. You can find 111 songs across the three cartridges. BN6 has
+37, BN5 has 40 and BN4 has 34. Look for five alternate battle themes
+in the BN5 collection. The week's DeepNet has its own save slot, so
+songs found there stay in that dive.
 
 You can listen right on the layer where you found a song. Open
 **KeyItem** in the PET and choose **Jukebox**. The game and its music

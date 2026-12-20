@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "DarkChips"
-description: "DarkChips (issue #82): twelve kinds, each played by its own net's rule, offered by a flame of darkness on each act's middle layer, priced at 20 max HP per battle a dark power ran in."
+description: "The flame offers twelve BN5 kinds or a subset under BN6 rules, and ten more on BN4 layers. Using dark power costs 20 max HP per battle."
 tags: [game, meta]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T15:26:08Z }
 ---
@@ -12,7 +12,7 @@ BN5's DarkChips came into runs with BN5's battles (issue #64, the
 owner's decisions): power for a run, at a price the run carries. Until
 issue #82's last round they played only in BN5's own engine, on the
 guest core ([Guest battles](../../multirom/guest-battles.md)); now every battle is BN6's
-engine's, and all twelve kinds play there, each by its own net's rule
+engine's, and all twelve BN5 kinds play there alongside BN4's dark chips
 ([One net: the design](../../multirom/one-net.md), call 6 and the last round).
 
 - **The dialectic** is survival now against strength later: a DarkChip
@@ -51,8 +51,8 @@ engine's, and all twelve kinds play there, each by its own net's rule
   act): BN5's flame (Nebula Area's, copied from the player's BN5 ROM as
   its HeelNavi is, and turned purple: the owner's "dark purple ghost
   flame") on the acts BN5's areas dress, offering every kind, DarkPlus
-  among them where BN5's code plays it; BN6's own flame elsewhere,
-  offering its four, never DarkPlus. MegaMan names the chip, what DarkPlus
+  among them where BN5's code plays it. A BN4 area's flame offers one of
+  its ten chips. BN6's areas offer their four, never DarkPlus. MegaMan names the chip, what DarkPlus
   does ("My next attack chip hits 50 harder!", its power the record's),
   when it comes and its price before it is taken, all of it the first
   time a profile meets one (a returning playtester heard only "when I'm
@@ -116,6 +116,15 @@ engine's, and all twelve kinds play there, each by its own net's rule
   "Same 20 max HP". One rule for every dark chip: a battle a dark chip
   of BN4's is used in is a battle a dark power ran in, 20 max HP for the
   rest of the run, once a battle, whichever net's chip it was.
+  **BN4 areas, 20 December 2026.** The middle layer’s flame draws
+  from DrkCanon, DarkBomb, DrkVulcn, DrkSpred, DrkStage, Hole, DrkLine,
+  ElemDark, BugCurse and BlakBarr. It offers an unowned chip and names
+  the 20 max HP price. The player gets star code where available, else
+  its first valid code. The run’s dark save appends these holdings and
+  keeps the layer’s offer. Earlier saves load with that tail empty.
+  The BN5 explanation of worried mode stays with its own flame. The
+  DS Navi chips come from dark victories. See the [chip routes](../../multirom/bn4-chips.md).
+
   **Built** (10 November 2026): the registry lists BN4's dark rows
   (`xreg4_dark_ids`, written by `tools/xreg_bn4.py` from BN4's records:
   an alignment of dark, or a DarkChip by its effect flags), 28 of its

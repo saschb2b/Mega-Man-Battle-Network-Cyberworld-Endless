@@ -187,6 +187,72 @@ def prepared(gba, ds, view, files, header):
     print(f"Music: {header['LAST_MUSIC']} MP2K headers with tracks inside their sequence region")
 
 
+def sounds(gba, ds, view, h):
+    """Use SDAT's directory and Team Colonel's MP2K table as independent checks."""
+    sdat = h['SDAT']
+    info = sdat + word(ds, sdat + 24)
+    fat = sdat + word(ds, sdat + 32)
+
+    def half(at):
+        return struct.unpack_from('<H', ds, at)[0]
+
+    def entry(kind, number):
+        table = info + word(ds, info + 8 + 4 * kind)
+        check(number < word(ds, table), 'SDAT entry')
+        return info + word(ds, table + 4 + 4 * number)
+
+    def file(kind, number, field):
+        index = word(ds, entry(kind, number))
+        check(index == h[field], field)
+        start, size = struct.unpack_from('<II', ds, fat + 12 + 16 * index)
+        check(start + size <= h['SOUND_BYTES'], field + ' outside staged SDAT')
+        return sdat + start
+
+    seq = file(1, 0, 'SFX_ARCHIVE')
+    bank = file(2, 0, 'SFX_BANK')
+    waves = file(3, half(entry(2, 0) + 4), 'SFX_WAVES')
+    check(ds[seq:seq + 4] == b'SSAR' and ds[bank:bank + 4] == b'SBNK' and ds[waves:waves + 4] == b'SWAR', 'effects files')
+    kinds = ds[bank + 60:bank + 60 + 4 * word(ds, bank + 56):4]
+    check([kinds.count(k) for k in (1, 2, 3)] == [80, 7, 1], 'sampled, pulse and noise programs')
+    count = word(ds, waves + 56)
+    check(count == 80 and all(ds[waves + word(ds, waves + 60 + i * 4)] == 2 for i in range(count)), 'IMA ADPCM waves')
+    records = {i: seq + 32 + 12 * i for i in range(word(ds, seq + 28))}
+    present = {i: row for i, row in records.items() if word(ds, row) != 0xffffffff}
+    effects = {i: row for i, row in present.items() if not half(row + 4) and i not in (0, 100)}
+    check(len(effects) == h['SFX_COUNT'] and max(effects) == h['SFX_LAST'], 'effects in bank 0')
+    check(len(present) - len(effects) - 2 == 242, 'separate voice calls')
+    for i in range(h['SFX_FIRST'], h['SFX_LAST'] + 1):
+        addr = word(view, h['SONGS'] + 8 * i)
+        if i not in effects:
+            check(not addr, f'empty sound {i}')
+            continue
+        seq_pos = seq + word(ds, seq + 24) + word(ds, effects[i])
+        tracks = 1
+        if ds[seq_pos] == 0xfe:
+            while ds[seq_pos + 3 + (tracks - 1) * 5] == 0x93:
+                tracks += 1
+        check(h['SONGS'] < addr - BUS < h['SEQ_END'] and view[addr - BUS] == tracks, f'effect {i} tracks')
+    # Only the player assignment numbers come from the reference.
+    table = constants('bn5_music.h', 'BN5_')['GUEST_SONGS'] - BUS
+    text = (ROOT / 'src/audio/xsong.c').read_text()
+    pairs = re.findall(r'\{ XROM_BN5_DS_US, (0x[0-9A-F]+), 0x[0-9A-F]+, (\d+) \}', text)
+    assigned = {int(i, 0): int(player) for i, player in pairs if int(i, 0) >= h['SFX_FIRST']}
+    check(len(assigned) == 37 and all(i in effects and gba[table + i * 8 + 4] == p for i, p in assigned.items()), 'effect players')
+    print(f'Effects: {len(effects)} sequences, {count} samples, {len(assigned)} MP2K player assignments')
+    # Seven cartridges, including both editions of BN3 and BN4. US
+    # recognition excludes index 6 even though its battle song is present.
+    check(tuple(ds[h['SLOT_CODES'] + i * 4:h['SLOT_CODES'] + i * 4 + 4] for i in range(7)) ==
+          (b'AREE', b'AE2E', b'A6BE', b'A3XE', b'B4WE', b'B4BE', b'BR4J'), 'Slot-2 cartridge IDs')
+    check(word(ds, h['SLOT_TEST'] + 0x60) & 255 == 6 and word(ds, h['SLOT_TEST'] + 0x64) & 255 == 11, 'excluded Slot-2 index')
+    check(word(ds, h['SLOT_SET'] + 0x60) == h['SLOT_FLAGS'] + word(ds, h['ARM9'] + 8) - word(ds, h['ARM9']), 'cartridge flag table')
+    for i, song in enumerate((37, 38, 39, 39, 40, 40, 41)):
+        test = h['SLOT_BATTLE'] + 12 + i * 14
+        check(half(test) == 0x2100 + half(h['SLOT_FLAGS'] + 2 * i), 'cartridge flag test')
+        check(half(test + 8) == 0x2000 + song, 'alternate battle cue')
+        check(word(ds, entry(0, song)) == song - 1 and half(entry(0, song) + 4) == 81, 'alternate music file and bank')
+    print('Double Team DS: five alternate Virus Busting themes')
+
+
 def portrait(src, dst, name):
     """Compare every visible object in all three sequences, including its palette, timing and tile bytes."""
     def objects(sprite, frame, index):
@@ -275,6 +341,7 @@ def main():
     maps(view, ds, files)
     recipes(gba, ds, view)
     prepared(gba, ds, view, files, h)
+    sounds(gba, ds, view, h)
     teams(gba, ds, view, files, h)
 
 

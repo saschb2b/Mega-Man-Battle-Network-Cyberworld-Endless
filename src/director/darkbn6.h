@@ -23,6 +23,9 @@ void darkbn6_install(void);
 /* As a BN6 battle begins (EV_BATTLE_START): its dark power forgotten, the
  * records' power as the BugFrags held say. */
 void darkbn6_battle_begins(void);
+/* For the verdict of this battle alone. Neither a chip kept in hand
+ * nor the base attack of a DarkChip without its BugFrag counts. */
+bool darkbn6_power_ran(void);
 /* The four records' power as the BugFrags held say: their own with one or
  * more, their base chip's with none, which is what lands (an honest
  * Custom screen); on the map, where the BugFrags change. */

@@ -207,10 +207,11 @@ the run saved at the gate, and a note says so.
 The Jukebox (`0x4B`) starts empty. The first green, blue or purple
 Mystery Data taken on a layer adds a recording alongside the normal
 reward. The field shows its title and cartridge once the box closes.
-The [profile](../engine/saves.md) keeps it immediately. BN6 offers 37
-songs. BN5 adds 35 to the pool and BN4 adds 34. Only the installed
-cartridges count toward the total. Removing one hides its recordings
-until it returns. A [weekly dive](../online/weekly-net.md) writes only
+The [profile](../engine/saves.md) keeps it immediately. The 111 recordings
+include 37 songs from BN6, 40 from BN5 and 34 from BN4. The last five
+BN5 Battles rows are [Double Team DS's alternate battle themes](../rom/bn5-ds.md#battle-themes-and-sound-effects).
+Existing recordings retain their cartridge and song numbers.
+A [weekly dive](../online/weekly-net.md) writes only
 to the week's profile, as it does for other finds.
 
 `den_music_frame` observes a rise in the number taken. The first
@@ -234,8 +235,8 @@ engine's own sound).
 
 Only collected songs appear. Each cartridge has Towns (real-world
 places), The Net (areas and comps), Battles, Story and Screens.
-Empty sections disappear. The list filters the original table in place
-so the same seed still picks the same recording. The Den matches guest
+Empty sections disappear. The list filters the table in place.
+New songs go at the end so existing entries keep their order. The Den matches guest
 songs to residents by cartridge and number independently of the section.
 A unit test (`tests/test_core.c`, test_jukebox_songs)
 holds the list to each game's music player: every song of each range

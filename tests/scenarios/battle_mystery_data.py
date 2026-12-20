@@ -33,5 +33,6 @@ MANY = {
     'zenny': battle(34, 420, 'Catack+Armadill', 'zenny 450', 'zenny 2560', 0, 3010),
     'other-foes': battle(5, 419, 'FgtrPlne+Puffy', 'chip 104 G', 'chip 151 O', 2, 0, gem=True),
     'star': battle(5, 420, 'FgtrPlne+Puffy', 'zenny 350', 'chip 191 *', 1, 350, gem=True),
-    'wide': battle(10, 419, 'Skarab+ShakeyEX', 'chip 441 S', 'chip 642 B', 2, 0, gem=True, older=True),
+    # Keep the BN5 prize and a BN4 chip above 511 in the same results.
+    'wide': battle(11, 419, 'Skarab+ShakeyEX', 'chip 441 S', 'chip 567 *', 2, 0, gem=True, older=True),
 }

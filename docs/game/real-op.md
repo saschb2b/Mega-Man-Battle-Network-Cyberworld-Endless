@@ -154,3 +154,34 @@ Meeting a Link Relay in a run sets `profile.realop_open = 1`, revealing a
 Lab's clean pre-battle snapshot and enters with Real Operation armed so players
 can test any folder against any unlocked foe or Navi; pressing `START` then
 `SELECT` exits back to the Lab with RAM restored byte-for-byte.
+
+### Red Sun's three operator commands
+
+The owner chose to lend all three in the Battle Lab's Real-Op editor
+only. On STAGE, turn Real-Op on and choose the Lab's folder. Open the
+folder to add a command from the Pack. The first edit starts with the
+saved Lab folder, or MegaMan's folder when no Lab folder exists. The
+operator edits a copy for this visit. Turning Real-Op off restores the
+ordinary Lab folder. Turning it back on during the visit recalls the
+operator's copy. Leaving the Lab discards it. No command enters a run's
+rewards, the Library, a Relay deck or the profile's saved folder.
+
+- CannMode and SwrdMode each spend half a gauge. For 480 running
+  frames MegaMan lines up on the first foe's row and uses Cannon (40)
+  or moves to the front of his territory to use LongSwrd (80).
+- FinalGun spends the full gauge. MegaMan backs up and charges for
+  120 running frames. Red Sun's own firing routine targets the first
+  opposing actor with twelve shots of 50 during a time stop.
+
+Another order replaces the mode. The bar beside the column order drains
+for the two timed modes and fills during FinalGun's charge. Red Sun
+gives the commands blank pictures and descriptions. The Lab shows the
+picture and icon of each actual attack and a three-line explanation.
+The normal Lab pack also includes eligible BN4 chips the profile has
+held. BugChain remains exclusive to NetBattles.
+
+The operating AI uses the Lab's own movement and threat model and BN6's
+Cannon and LongSwrd animations. The [Red Sun orders](../rom/bn4.md)
+supply their targets, powers and timers. The [headless scenarios](../devtools/scenarios.md)
+in `tests/scenarios/lab_operator.py` exercise the editor and all three
+orders inside BN6's battle loop.

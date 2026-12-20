@@ -348,6 +348,18 @@ static bool slot_empty(int slot) {
 	return at && emu_read32(at) == e[0] && emu_read32(at + 4) == e[1];
 }
 
+static int link_song(int song) {
+	/* NetBattles use one common table. Skip Gregar's silent entries. */
+	switch (song) {
+	case 0xe0: return 0xe1;
+	case 0x104: return 0x105;
+	case 0x117: return 0x119;
+	case 0x148: case 0x150: return 0x147;
+	case 0x167: case 0x16b: return 0x146;
+	default: return song;
+	}
+}
+
 /* Song `song` of extra ROM `xrom` copied in after those before it, and
  * entered in slot `slot` (a theme's, SLOT_FIRST to SLOT_LAST), played by
  * BN6's music player, or (`own`: a sound's, SOUND_FIRST to SOUND_LAST) by
@@ -363,10 +375,8 @@ static bool copy_in(int xrom, int song, bool own, int slot) {
 		return false;
 	xr = XR[xrom].data;
 	xr_id = xrom;
-	bool ds = xrom == XROM_BN5_DS_US && xrom_ds_effect(song);
-	const uint8_t *was = ds ? R.data + R.layout->song_table + (uint32_t)xrom_ds_song(song) * 8 :
-		xr + XR[xrom].layout->song_table + (uint32_t)song * 8;
-	uint32_t header = ds ? get32(was) : copy_song(get32(was));
+	const uint8_t *was = xr + XR[xrom].layout->song_table + (uint32_t)song * 8;
+	uint32_t header = copy_song(get32(was));
 	if (!header) return false;
 	uint8_t entry[8];
 	put32(entry, header);
@@ -375,7 +385,7 @@ static bool copy_in(int xrom, int song, bool own, int slot) {
 	put16(entry + 6, own ? (player ? (uint16_t)player : get16(was + 6)) : BGM_PLAYER);
 	const uint8_t *shared = entry;
 	if (XR[XROM_BN5_DS_US].data) {
-		int common = xrom_ds_song(song);
+		int common = link_song(song);
 		if (common < 0 || common >= (int)BN6_SONG_COUNT) return false;
 		shared = R.data + R.layout->song_table + (uint32_t)common * 8;
 	}
@@ -431,8 +441,6 @@ uint32_t xsong_pack(int xrom, int song, uint32_t at, uint8_t *out, uint32_t room
 	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data || !XR[xrom].layout || !XR[xrom].layout->song_table || song < 0 || (at & 3) ||
 		(uint32_t)song * 8 + 8 > ROM_SIZE - XR[xrom].layout->song_table)
 		return 0;
-	if (xrom == XROM_BN5_DS_US && xrom_ds_effect(song))
-		return get32(R.data + R.layout->song_table + (uint32_t)xrom_ds_song(song) * 8);
 	/* (the music's copies and what they share kept aside: a pack shares nothing with them) */
 	static __typeof__(X) kept;
 	const uint8_t *kept_xr = xr;
@@ -474,33 +482,36 @@ int xsong_copy_of(int slot, int *xrom) {
  * amendments; docs/rom/sound.md, BN6's empty song slots): copied by the
  * first install that needs it, found there by the others */
 /* (`player`: the music player BN6 plays it on, where its game's would share one with a BN6 sound played with it; 0 its game's) */
+/* Keep Team Colonel's MP2K player assignments for the DS effects.
+ * SSAR player 0 alone would cut off the previous sound on every hit.
+ * tools/bn5_ds.py checks these overrides against the GBA reference. */
 static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player; } XSOUNDS[] = {
-	{ XROM_BN5_DS_US, 0xC0, 0x62 }, { XROM_BN5_DS_US, 0xB7, 0x61 }, { XROM_BN5_DS_US, 0xBA, 0x60 },
-	{ XROM_BN5_DS_US, 0x70, 0x5F }, { XROM_BN5_DS_US, 0x117, 0x5E }, { XROM_BN5_DS_US, 0x129, 0x5D },
-	{ XROM_BN5_DS_US, 0x16B, 0x5C }, { XROM_BN5_DS_US, 0xE1, 0x5B }, { XROM_BN5_DS_US, 0x115, 0x5A },
-	{ XROM_BN5_DS_US, 0x105, 0x59 }, { XROM_BN5_DS_US, 0x10C, 0x58 }, { XROM_BN5_DS_US, 0x10D, 0x57 },
-	{ XROM_BN5_DS_US, 0xCF, 0x56 }, { XROM_BN5_DS_US, 0xBC, 0x55 }, { XROM_BN5_DS_US, 0x6F, 0x54 },
-	{ XROM_BN5_DS_US, 0xE4, 0x53 }, { XROM_BN5_DS_US, 0x12E, 0x52 }, { XROM_BN5_DS_US, 0xA6, 0x51 },
-	{ XROM_BN5_DS_US, 0xC6, 0x50 }, { XROM_BN5_DS_US, 0xBD, 0x4F }, { XROM_BN5_DS_US, 0x10E, 0x4E },
-	{ XROM_BN5_DS_US, 0x119, 0x4D }, { XROM_BN5_DS_US, 0x8E, 0x4C }, { XROM_BN5_DS_US, 0x148, 0x4B },
+	{ XROM_BN5_DS_US, 0xC0, 0x62, 6 }, { XROM_BN5_DS_US, 0xB7, 0x61, 14 }, { XROM_BN5_DS_US, 0xBA, 0x60, 11 },
+	{ XROM_BN5_DS_US, 0x70, 0x5F, 29 }, { XROM_BN5_DS_US, 0x117, 0x5E, 16 }, { XROM_BN5_DS_US, 0x129, 0x5D, 17 },
+	{ XROM_BN5_DS_US, 0x16B, 0x5C, 29 }, { XROM_BN5_DS_US, 0xE1, 0x5B, 5 }, { XROM_BN5_DS_US, 0x115, 0x5A, 18 },
+	{ XROM_BN5_DS_US, 0x105, 0x59, 14 }, { XROM_BN5_DS_US, 0x10C, 0x58, 7 }, { XROM_BN5_DS_US, 0x10D, 0x57, 6 },
+	{ XROM_BN5_DS_US, 0xCF, 0x56, 14 }, { XROM_BN5_DS_US, 0xBC, 0x55, 25 }, { XROM_BN5_DS_US, 0x6F, 0x54, 29 },
+	{ XROM_BN5_DS_US, 0xE4, 0x53, 29 }, { XROM_BN5_DS_US, 0x12E, 0x52, 12 }, { XROM_BN5_DS_US, 0xA6, 0x51, 7 },
+	{ XROM_BN5_DS_US, 0xC6, 0x50, 20 }, { XROM_BN5_DS_US, 0xBD, 0x4F, 9 }, { XROM_BN5_DS_US, 0x10E, 0x4E, 5 },
+	{ XROM_BN5_DS_US, 0x119, 0x4D, 14 }, { XROM_BN5_DS_US, 0x8E, 0x4C, 20 }, { XROM_BN5_DS_US, 0x148, 0x4B, 5 },
 	/* (the Darkloids', from the first slot up: the chips' own go down, PileDrvr's 0x148 at 0x4B, from 0x4A) */
-	{ XROM_BN5_DS_US, 0xE3, 0x40 },
+	{ XROM_BN5_DS_US, 0xE3, 0x40, 29 },
 	/* (Team ProtoMan's from 0x43 up, the Darkloids needing none past 0xE3: GyroMan's three, Meddy's, MagnetMan's; docs/game/team-protoman.md) */
-	{ XROM_BN5_DS_US, 0x103, 0x43 }, { XROM_BN5_DS_US, 0x104, 0x44 }, { XROM_BN5_DS_US, 0x14C, 0x45 },
-	{ XROM_BN5_DS_US, 0xE0, 0x46 }, { XROM_BN5_DS_US, 0x100, 0x47 },
+	{ XROM_BN5_DS_US, 0x103, 0x43, 16 }, { XROM_BN5_DS_US, 0x104, 0x44, 15 }, { XROM_BN5_DS_US, 0x14C, 0x45, 3 },
+	{ XROM_BN5_DS_US, 0xE0, 0x46, 6 }, { XROM_BN5_DS_US, 0x100, 0x47, 19 },
 	/* (Nebula's LarkMan's after them: docs/multirom/navis.md, LarkMan) */
-	{ XROM_BN5_DS_US, 0x13C, 0x48 },
+	{ XROM_BN5_DS_US, 0x13C, 0x48, 17 },
 	/* (Nebula Grey's, issue #1057's claim: 0x6B by one movs, at the fixed slots' next up; 0x146 and 0x147 at the grown table's
 	 * last two its movs and adds #0xFF reach) */
-	{ XROM_BN5_DS_US, 0x6B, 0x49 }, { XROM_BN5_DS_US, 0x146, 0x1FD }, { XROM_BN5_DS_US, 0x147, 0x1FE },
+	{ XROM_BN5_DS_US, 0x6B, 0x49, 22 }, { XROM_BN5_DS_US, 0x146, 0x1FD, 7 }, { XROM_BN5_DS_US, 0x147, 0x1FE, 6 },
 	/* ... and his battle's, BN5's Final Battle, on BN6's music player 31, past the themes' slots (all twelve taken): begun by
 	 * the battle's start's hook (win_song.h) */
 	{ XROM_BN5_DS_US, 0x17, 0x1FC, 31 },
 	/* (Bass's at 0x4A, the fixed slots' next past Nebula Grey's: his Hell's Rolling's ring's; docs/multirom/navis.md, Bass) */
-	{ XROM_BN5_DS_US, 0xB3, 0x4A },
+	{ XROM_BN5_DS_US, 0xB3, 0x4A, 18 },
 	/* (Team ProtoMan's Souls', the grown table's 0x340 up, docs/project/claims: GyroSoul's propeller set, BN5's 0x080102F4;
 	 * A on MeddySoul's grey capsule, BN5's 0x08024A20) */
-	{ XROM_BN5_DS_US, 0x167, 0x340 }, { XROM_BN5_DS_US, 0x69, 0x341 },
+	{ XROM_BN5_DS_US, 0x167, 0x340, 16 }, { XROM_BN5_DS_US, 0x69, 0x341, 5 },
 	/* (BN5's battles' win songs, its Victory and Fanfare, on its areas' layers: src/director/win_song.c; the Darkloids' next from 0x43) */
 	{ XROM_BN5_DS_US, BN5_SONG_VICTORY, 0x41 }, { XROM_BN5_DS_US, BN5_SONG_FANFARE, 0x42 },
 	/* BN4's families' (tools/xrecipe_bn4.py's SOUND_SLOTS, by install order from the themes' top down: Spikey's, Shrimpy's,
@@ -595,6 +606,7 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	{ XROM_BN4_RED_SUN_US, 0xE5, 0x28B }, { XROM_BN4_RED_SUN_US, 0xE6, 0x28C }, { XROM_BN4_RED_SUN_US, 0x11F, 0x28D },   /* the breaths (family 0x33): their trail's two, the breath */
 	{ XROM_BN4_RED_SUN_US, 0xC3, 0x28E },   /* Binder */
 	{ XROM_BN4_RED_SUN_US, 0xD5, 0x292 }, { XROM_BN4_RED_SUN_US, 0x160, 0x293 },   /* GunSol */
+	{ XROM_BN4_RED_SUN_US, 0x127, 0x29A }, { XROM_BN4_RED_SUN_US, 0x139, 0x29B },   /* DarkNeo */
 	{ XROM_BN4_RED_SUN_US, 0x19E, 0x296 }, { XROM_BN4_RED_SUN_US, 0x19F, 0x297 }, { XROM_BN4_RED_SUN_US, 0x1A0, 0x298 },   /* RedSun and BlueMoon */
 	{ XROM_BN4_RED_SUN_US, 0x161, 0x294 }, { XROM_BN4_RED_SUN_US, 0x162, 0x295 },   /* P.Driver */
 };

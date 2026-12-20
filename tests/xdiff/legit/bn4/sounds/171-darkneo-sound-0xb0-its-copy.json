@@ -1,0 +1,10 @@
+{
+ "bn4": "0xb0",
+ "bn6": "0x1e2",
+ "clock": "state",
+ "chips": [
+  "0xd3"
+ ],
+ "what": "DarkNeo sound 0xb0, its copy",
+ "why": "The DarkNeo call at 0x080CB3B4 and 0x080E10A2 uses BN4's 0xb0. The moved unit directs the call to the same song in BN6's slot 0x1e2. Both recipes include BugChain."
+}

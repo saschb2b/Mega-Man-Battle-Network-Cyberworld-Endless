@@ -5,18 +5,30 @@
 
 #define BN5_DS_SIZE          0x02000000u
 #define BN5_DS_SDAT           0xFBEC00u
-#define BN5_DS_SOUND_BYTES    0x3AB090u    /* through the second SWAR */
+#define BN5_DS_SOUND_BYTES    0x3AB090u    /* through music bank 2's SWAR */
 #define BN5_DS_SONGS          0x140000u
 #define BN5_DS_SEQ_END        0x1C9800u
 #define BN5_DS_SAMPLES        0x760000u
 #define BN5_DS_SAMPLES_END    0x7E0000u
-#define BN5_DS_LAST_MUSIC     36
+#define BN5_DS_LAST_MUSIC     41
+#define BN5_DS_SFX_FIRST      101
+#define BN5_DS_SFX_LAST       418
+#define BN5_DS_SFX_COUNT      289
+#define BN5_DS_SFX_ARCHIVE    41   /* SDAT files, one SSAR and its effects bank */
+#define BN5_DS_SFX_BANK       42
+#define BN5_DS_SFX_WAVES      125
 #define BN5_DS_CARD_PIX       0xB7F400u
 #define BN5_DS_VIEW_PICTURE   0x731B64u
 #define BN5_DS_CHIPS          0x429E8u
 #define BN5_DS_CHIP_SIZE      40
 #define BN5_DS_VIEW_CHIP_SIZE 44
 #define BN5_DS_UPPER_NAMES    0x540000u
+/* Slot-2 battle music selection in A5TE, file offsets in ARM9. */
+#define BN5_DS_SLOT_CODES     0xD0014u
+#define BN5_DS_SLOT_TEST      0x4EF8u
+#define BN5_DS_SLOT_FLAGS     0xCFFFCu
+#define BN5_DS_SLOT_SET       0x4E4Cu
+#define BN5_DS_SLOT_BATTLE    0x926F6u
 /* The verification tool checks these against the FAT and the prepared view.
  * The two teams' original HP rows are reference material only. */
 #define BN5_DS_LIB_NAVI_HP    0xF1DB8u

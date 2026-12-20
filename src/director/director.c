@@ -589,6 +589,7 @@ static void after_forced(void) {
 	/* back from the guardian's battle */
 	if (boss_fighting() && !emu_battle_forcing()) {
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
+		if (won && guardian_bn4(boss_foe()) && !guardian_legend(boss_foe()) && darkbn6_power_ran()) flag_set(LAYER_BN4_DS_FLAG);
 		guardian_result(won, emu_read16(BN6_NAVI_HP));
 	}
 	if (D.challenge && !emu_battle_forcing()) {
@@ -597,7 +598,7 @@ static void after_forced(void) {
 		D.challenge = false;
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
 		if (D.duel) { duel_verdict(won, emu_battle_unwatch()); D.pet_refreshed = false; }
-		else if (tourney_fighting()) tourney_battle_over(won, emu_battle_unwatch());
+		else if (tourney_fighting()) tourney_battle_over(won, emu_battle_unwatch(), darkbn6_power_ran());
 		else if (relay_fighting()) relay_battle_over(won, emu_battle_unwatch());
 		else if (run.side_kind == LAYER_CROSSTALK) crosstalk_over(won);
 		else if (D.battler) battler_round_over(emu_read8(BN6_BATTLE_RESULT));

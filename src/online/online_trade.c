@@ -268,6 +268,7 @@ void online_trade_describe(FILE *f, bool visiting) {
 	static uint8_t count[TRADE_LIST_MOST];
 	int n = online_trade_spares(chips, count, TRADE_LIST_MOST);
 	fprintf(f, "bugchain %d\n", pack_held(XREG_BUGCHAIN, CHIP_CODE_STAR));
+	fprintf(f, "chainfolder %d\n", pack_in_folders(XREG_BUGCHAIN, CHIP_CODE_STAR));
 	fprintf(f, "spares %d:", n);
 	for (int i = 0; i < n; ++i) {
 		fprintf(f, " %u%c", chips[i].id, online_trade_code(chips[i].code));

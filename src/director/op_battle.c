@@ -22,6 +22,7 @@
 #include "op_battle_state.h"
 #include "run.h"
 #include "xchips_install.h"
+#include "xchips.h"
 
 OpBattleState OP;
 
@@ -492,6 +493,7 @@ static int missing_kind4(const uint16_t *folder, int n, const int req[3], int *o
 	}
 	if (hits != 2) return 0;
 	int miss = have_code[0] < 0 ? 0 : have_code[1] < 0 ? 1 : 2;
+	if (xchips_kept_out(req[miss])) return 0;   /* Relay's PA reward cannot lend BugChain to finish DarkNeo */
 	int letter = -1;
 	for (int r = 0; r < 3; ++r)
 		if (have_code[r] >= 0 && have_code[r] != 26) letter = have_code[r];

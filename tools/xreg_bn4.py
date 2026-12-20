@@ -149,6 +149,7 @@ OP = {282: None, 284: None, 290: 0xCD}
 # (no folder chip, no pack entry); its recipes are listed (src/core/xchips_pas_bn4.c) once it is here and every part of
 # them plays, each proved by its bn4_pa_* spec against BN4's own battle first
 PAS = {
+    320: 0xC6,   # DarkNeo, BN4's support 0x46. Both recipes need NetBattle-only BugChain.
     345: 0xBE,   # P.Driver, BN4's support 0x3E
     321: 0xD0, 322: 0xD0,   # HeatSprd, BubSprd: the spread family's state, its subfamilies 1 and 2 with the shot's kinds 0xB and 7 (bn4_pa_heatsprd, bn4_pa_bubsprd)
     329: 0xD1, 330: 0xD1, 331: 0xD1,   # FlmCros1-3: FlmLine's state, its subfamily 1 (bn4_pa_flmcros1-3)
@@ -335,7 +336,7 @@ def text(rws):
     L = [HEAD]
     for x, to, how, rec, nm in rws:
         codes = ', '.join(f'0x{c:02X}' for c in rec[0:4])
-        twin, sub = ON_BN6.get(x, (NAVI_TWIN if x in NAVI else 0, PAS.get(x) if how == 'XREG_PA' else OP.get(x, MOVED.get(x))))
+        twin, sub = ON_BN6.get(x, (NAVI_TWIN if x in NAVI or x == 320 else 0, PAS.get(x) if how == 'XREG_PA' else OP.get(x, MOVED.get(x))))
         L.append(f'\t{{ {x:3}, {to:4}, {how}, {twin:3}, 0x{0xFF if sub is None else sub:02X}, {{ {codes} }}, {rec[BN4_CLASS]}, {rec[BN4_MB]:2} }},   /* {nm} */\n')
     L.append('};\nconst int xreg4_count = (int)(sizeof xreg4_rows / sizeof *xreg4_rows);\n')
     L.append('/* BN4\'s chips that are a chip of BN6\'s under another spelling: BN4\'s id, BN6\'s (pair_bn4) */\n')
@@ -380,7 +381,14 @@ def pa_recipes(r, rws):
 def pas_text(r, rws):
     """the recipes' file, and the registry's Program Advances that wait: {its name: why}"""
     row = {x: (to, how, nm) for x, to, how, rec, nm in rws}
-    plays = lambda x: x in row and row[x][1] in ('XREG_RECORD', 'XREG_MOVED')   # noqa: E731
+    # DarkNeo's last part, the native chip of the same name and id. Check the names and both versions' codes.
+    # DrkLine and BugChain are * in the picks. The listed recipes compare ids alone (BN4_PA_CHECK_LISTED).
+    for x in (301, 306):
+        nm = name(r['bn4'], 'bn4', x)
+        if x in row or not nm or name(r['bn6'], 'bn6', x) != nm or r['bn4'][RECORDS['bn4'] + REC * x] != 23 or r['bn6'][RECORDS['bn6'] + REC * x] != 5:
+            sys.exit(f'xreg_bn4: DarkNeo part {x} is not the native chip in X and F')
+        row[x] = x, 'XREG_SAME', spell(nm)
+    plays = lambda x: x in row and row[x][1] in ('XREG_RECORD', 'XREG_MOVED', 'XREG_SAME')   # noqa: E731
     L, waits = [HEAD_PAS], {}
     for x in PAS:
         if row.get(x, (0, ''))[1] != 'XREG_PA':

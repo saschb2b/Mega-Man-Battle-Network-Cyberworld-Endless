@@ -1,5 +1,5 @@
 /* DarkChips on the run (docs/game/meta/): the flame of darkness on each act's
- * middle layer, BN5's or BN6's own, the chip taken, its price in max HP
+ * middle layer, the chip taken, its price in max HP
  * after a battle a dark power ran in, either net's, and the chips in the
  * Pack. */
 #include "director_dark.h"
@@ -72,8 +72,8 @@ static void dark6_flame_setup(int k, int flame) {
 /* A flame of darkness on the middle layer of each act (docs/game/meta/darkchips.md,
  * DarkChips): a DarkChip the run lacks, from the run's seed and the act, in
  * its last bystander's place (layer_objs_dark_flame): BN5's flame on the
- * acts its areas dress, where its DarkChips play, offering its kinds (BN6's
- * four among them); BN6's own elsewhere, offering its four; none where the
+ * acts its areas dress, offering its kinds (BN6's
+ * four among them), BN4's offers on its own layers, BN6's four elsewhere. None where the
  * run holds every one. Its words follow the rule the chip plays by. A
  * CONTINUE on its layer finds the flame it was made with (dark_flame_of). */
 void dark_flame_setup(void) {
@@ -113,7 +113,7 @@ void dark_flame_setup(void) {
 }
 
 /* ... and taken: the run holds it (its flag, from the flame's Yes), and
- * BN6's chip of its kind goes to the Pack (dark_pack: a BN6 flame's words
+ * the chip in one of its own codes goes to the Pack (dark_pack: a BN6 flame's words
  * say where, and how it goes in the folder); one held already was taken
  * before a CONTINUE on its layer */
 void dark_flame_watch(void) {

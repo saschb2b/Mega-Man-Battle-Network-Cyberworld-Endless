@@ -58,10 +58,7 @@ static const Guardian *guardian_faced(int navi) {
 	return guardian(navi);
 }
 
-/* The chip his Guardian Data gives: his Navi chip at the version fought,
- * BN5's and BN4's his own registered (V1, or SP from the fourth act:
- * docs/game/bosses/bn5-navis.md, BN5's Navis; BN4's a BN6 kin's while his
- * own sits out, docs/game/bosses/bn4-navis.md); its code into *code, 0 none */
+/* The chip uses a letter in the folder, else * where it has one. */
 int guardian_chip_code(int chip) {
 	ChipInfo ci;
 	chip_info(chip, &ci);
@@ -204,6 +201,15 @@ void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz
 		.heal_at_home = guardian_leads_home(),
 		.taken_flag = LAYER_REWARD_TAKEN_FLAG, .shown_flag = LAYER_REWARD_FLAG, .hp_memories = run.threat >= 9 ? SCRIPTS_BOSS_HP_MEMORIES - 1 : SCRIPTS_BOSS_HP_MEMORIES,
 		.draft = &draft, .head = super_boss(g->navi) ? super_reward_head(g->navi) : run_legend_is(g->navi) ? legend_reward_head(g->navi) : NULL };
+	/* Build both versions from the same layer seed. The verdict selects
+	 * one using the layer's event flag, which survives a checkpoint. */
+	ChipInfo ds = { 0 };
+	reward.ds_chip = xguardian_bn4_chip(g->navi, g->version, true);
+	if (reward.ds_chip > 0) {
+		chip_info(reward.ds_chip, &ds);
+		reward.ds_code = guardian_chip_code(reward.ds_chip);
+		reward.ds_name = ds.name;
+	}
 	g->reward = ta_guardian_reward(text, &reward);
 	g->prelude = ta_music(text, super_grand(g->navi) ? GUARDIAN_PRELUDE : guardian_prelude_song);   /* (a super boss's staging BN6's: docs/game/bosses/) */
 	g->hush = ta_music(text, SONG_STOP);

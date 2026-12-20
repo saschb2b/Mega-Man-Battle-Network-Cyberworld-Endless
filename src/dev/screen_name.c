@@ -3,6 +3,7 @@
  * (tools/cw.py, docs/devtools/agents-tools.md). */
 #include "screen_name.h"
 
+#include "arena_bn4.h"
 #include "devtools.h"
 #include "director.h"
 #include "game.h"
@@ -51,4 +52,7 @@ void screens_describe(FILE *f) {
 	saves_describe(f);
 	saves_cloud_describe(f);
 	launcher_describe(f);
+#ifndef __PSP__
+	if (dev.arena_bn4 && scene_current() == &scene_arena) arena_scene_describe(f);
+#endif
 }

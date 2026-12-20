@@ -1,0 +1,11 @@
+[
+ {
+  "name": "no DarkNeo Hole",
+  "spec": "bn4_pa_darkneo_bass",
+  "what": "Drop the Hole creation. The panel under MegaMan must change.",
+  "poke": [
+   "080CB4F4:46C0:2",
+   "080CB4F6:46C0:2"
+  ]
+ }
+]

@@ -97,6 +97,11 @@
 bool xchips_barrier_install(void);
 bool xchips_support_install(void);
 
+/* Only the two fighting cores of the Arena may pass BugChain's gate.
+ * Register after attaching their hooks, clear before detaching them. */
+struct mCore;
+bool xchips_netbattle_core(struct mCore *core, bool on);
+
 /* The units (XChipUnit, xchips_bn5.h: `bn5` BN4's subfamily, `navis` 0) */
 extern const XChipUnit xchips_bn4[];
 extern const int xchips_bn4_count;

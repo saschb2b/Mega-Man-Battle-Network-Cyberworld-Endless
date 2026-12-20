@@ -20,7 +20,7 @@
 #include <stdint.h>
 
 #define DARK_KINDS 12              /* BN5's DarkChips, ids 187 (DarkCirc) to 198 (DrkSonic) */
-#define DARK_FOUR 5                /* BN4's distinct DarkChips at the flame */
+#define DARK_FOUR 10               /* the five DarkChips and five other dark, non-Navi chips */
 #define DARK_TOTAL (DARK_KINDS + DARK_FOUR)
 #define DARK_FIRST_BN5_ID 187
 #define DARK_PRICE 20              /* max HP a battle with one used costs: one HPMemory (the owner's) */

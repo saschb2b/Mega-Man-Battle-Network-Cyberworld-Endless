@@ -820,7 +820,12 @@ int xchips_bn4_sound(int song) {
 
 bool xchips_bn4_code_install(void) {
 	if (installed4) return true;
-	installed4 = units4_install(false) && xchips_barrier_install() && xchips_support_install();
+	if (!units4_install(false) || !xchips_barrier_install()) return false;
+	/* These three hooks replace Thumb instructions owned by this
+	 * install, in the relocated BugChain and SignlRed units. */
+	claims_begin(XC_CLAIMS);
+	installed4 = xchips_support_install();
+	claims_end();
 	return installed4;
 }
 
