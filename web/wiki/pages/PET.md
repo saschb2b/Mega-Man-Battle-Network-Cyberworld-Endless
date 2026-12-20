@@ -2,7 +2,7 @@
 title: PET
 summary: The PET in a run is BN6's own, opened with START: its start menu laid out in two columns, with Save, E-Mail, KeyItem, the Library, Forms, Colours and Options given a use of the run's own.
 categories: PET
-sources: docs/game/pet.md, docs/game/pet-menu.md, docs/GUIDE.md, docs/game/meta/library.md, docs/game/meta/forms-screen.md, docs/game/looks.md, docs/game/looks-earning.md, docs/game/meta/rumors.md, docs/game/meta/compression-codes.md, docs/online/netpass.md, docs/game/fidelity.md
+sources: docs/game/pet.md, docs/game/pet-menu.md, docs/GUIDE.md, docs/game/meta/library.md, docs/game/meta/forms-screen.md, docs/game/looks.md, docs/game/looks-earning.md, docs/game/meta/rumors.md, docs/game/meta/compression-codes.md, docs/game/fidelity.md
 redirects: PET_menu, Start_menu, E-Mail, KeyItem
 image: shots/pet-menu-columns.png
 caption: The start menu over a darkened layer: two columns, EXIT under Save
@@ -83,7 +83,6 @@ BN6's list shows the run's items (ScrtData: three open the golden gate) and the 
 | NaviCode | Once a guardian has been deleted twice | Whose codes MegaMan holds, and that each opens its gate |
 | DarkPass | Once the Secret Area has been cleared | That the dark way to the Undernet is open |
 | LibCard | Always | How many chips the Library holds, and at how many a vault on this layer opens |
-| NetPass | Always | What the player's games open online; A opens the pass ([[NetPass]]) |
 | Jukebox | Always | A opens the [[Jukebox]] |
 | LabPass | Once the Battle Lab is there | On how many virus families the battle data is complete |
 | BtlrCard | Once the first [[Virus_Battler]] has given it | BN6's own words; A opens BN6's VIRUS LIST of the card |
@@ -105,7 +104,6 @@ While the menu is open, a [[Second_screen|second screen]] dims its home panel un
 ## History
 
 - {{v|0.8.0}}: the Endless Net BBS's mail.
-- {{v|0.13.0}}: the NetPass in KeyItem.
 - {{v|0.14.1}}: the Jukebox in KeyItem.
 - {{v|0.21.0}}: the Library row opens the run's own Library.
 - {{v|0.24.0}}: the menu in two columns, with Forms and Colours.

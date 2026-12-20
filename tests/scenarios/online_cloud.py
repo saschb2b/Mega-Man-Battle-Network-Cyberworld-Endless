@@ -14,8 +14,8 @@ from scenarios_online import soon
 LINKED = 'secret ' + '5a' * 32 + '\ngeneration 0\nhash 00000000\nsynced 0\n'
 
 MANY = {
-    'push-in-square': dict(START=online.HOME, SERVER=True,
-                           FILES={'netpass.ini': online.SEEN_SQUARE, 'cloud.ini': LINKED}, STEPS=online.course(
+    'push-in-square': dict(NEEDS=online.NEEDS, START=online.HOME, SERVER=True,
+                           FILES={'cloud.ini': LINKED}, STEPS=online.course(
         ('expect', 'cloud=idle'),
         online.into_square(),
         ('expect', 'link=up'),

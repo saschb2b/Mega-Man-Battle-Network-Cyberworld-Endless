@@ -12,8 +12,8 @@ configuration, the page's origin allowed), never the official one. Alpha
 is the Linux build headless (build/linux), as docs/devtools/net-square.md's two games
 at once are; the page's game is the play page's own start, its arguments
 and a few more added (the scene, the gate's server and name, the scripted
-input), both ROMs chosen in its own file input. Each goes through the gate
-in Lan's HP, past the greeter's stamps, and says a phrase. The picture is
+input), all three ROMs chosen in its own file input. Each goes through the gate
+in Lan's HP, and says a phrase. The picture is
 the page's player as the viewport shows it, one screenshot a second from
 34 to 52 seconds after the ROMs are chosen, the one with the phrase's
 bubble kept (its black, which the Square's floor and the names' labels
@@ -46,16 +46,14 @@ WORK = os.path.join(ROOT, '.build', 'online-browser-picture')
 OUT = os.path.join(ROOT, 'docs', 'screenshots', 'online-browser.png')
 SESSION = 'cw-online-browser'
 # (home after act 2 at seed 3, the arrival's words paged, onto the gate
-# and Yes, as tools/online_browser.html goes; then the greeter's stamps
-# paged, and a phrase from SELECT's strip (its phrases' page, issue #178):
+# and Yes, as tools/online_browser.html goes; then a phrase from SELECT's strip (its phrases' page, issue #178):
 # the two side by side by the arrival, facing each other, the page's
 # MegaMan's Hello!, and Alpha's Nice build! a moment later. Their places
 # are the plaza's panels (2.25, 1) and (3.25, 0) from its landmark in the
 # example server's Square, seed 120: tools/online_pictures.py's floor())
-GATE = '450:,4:A,60:,4:A,60:,4:A,60:,4:A,60:,1:place 16 72 3,120:,4:LEFT,30:,4:A,300:,200:,4:A,60:,4:A,60:,4:A,90:,4:A,90:,4:A,60:,'
-WORDS = '4:B,50:,' * 4   # (the greeter's last pages, with B: an A with no box open would read a card)
-PAGE_INPUT = GATE + WORDS + '1:place -12 116 2,64:,6:SELECT,20:,6:R,10:,6:A,400:'
-ALPHA_INPUT = GATE + WORDS + '1:place 20 148 6,173:,6:SELECT,20:,6:R,10:,6:RIGHT,6:,6:A,400:,6000:'
+GATE = '450:,4:A,60:,4:A,60:,4:A,60:,4:A,60:,1:place 16 72 3,120:,4:LEFT,30:,4:A,300:,840:,'
+PAGE_INPUT = GATE + '1:place -12 116 2,64:,6:SELECT,20:,6:R,10:,6:A,400:'
+ALPHA_INPUT = GATE + '1:place 20 148 6,173:,6:SELECT,20:,6:R,10:,6:RIGHT,6:,6:A,400:,6000:'
 SCENE = ['--scene', 'home', '--run-depth', '7', '--seed', '3']
 SECONDS = range(34, 53)
 
@@ -67,16 +65,17 @@ def free_port():
 
 
 def roms():
-    """BN6's and BN5's ROMs in the developer's ROM folder, told by their SHA-1."""
+    """All three ROMs in the developer's ROM folder, told by their SHA-1."""
     found = {}
     for path in sorted(path for ext in ('*.gba', '*.nds') for path in glob.glob(os.path.join(build.default_rom_dir(), ext))):
         with open(path, 'rb') as f:
             digest = hashlib.sha1(f.read()).hexdigest()
-        for game, sha1 in (('bn6', build.BN6_SHA1), ('bn5', build.BN5_SHA1)):
+        for game, sha1 in (('bn6', build.BN6_SHA1), ('bn5', build.BN5_SHA1),
+                           ('bn4', build.BN4_SHA1), ('bn4', build.BN4_BLUE_SHA1)):
             if digest == sha1:
                 found.setdefault(game, path)
-    if len(found) < 2:
-        sys.exit('the browser picture needs both ROMs in ' + build.default_rom_dir())
+    if len(found) < 3:
+        sys.exit('the browser picture needs all three ROMs in ' + build.default_rom_dir())
     return found
 
 
@@ -134,7 +133,7 @@ def main():
         browser('open', f'http://127.0.0.1:{site_port}/play/')
         browser('wait', '4000')
         browser('eval', page_arguments(url))
-        browser('upload', '#rom', rom['bn6'], rom['bn5'])
+        browser('upload', '#rom', rom['bn6'], rom['bn5'], rom['bn4'])
         start, shots = time.time(), []
         for t in SECONDS:
             time.sleep(max(0.0, start + t - time.time()))

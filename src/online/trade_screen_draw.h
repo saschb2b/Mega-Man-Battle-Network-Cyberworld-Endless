@@ -1,6 +1,5 @@
 /* Trade Central's two screens drawn (trade_screen_draw.c, issue #145): PET
- * screens of the project's own in the NetPass's colours and parts
- * (netpass_draw.h, tools/site_art.py), 240 x 160 over the game's picture.
+ * screens in BN6's PET colours, 240 x 160 over the game's picture.
  * A chip's card is read from the player's ROM as it is drawn (its picture
  * and palette, icon, element, name, code, power and description; BN5's
  * chips through the chip registry), never kept in a file. Drawing only: it

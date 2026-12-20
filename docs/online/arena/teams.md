@@ -57,7 +57,7 @@ which the match breaks off; a proposal to team up waits 30 seconds
 
 ## Forming a team
 
-On another player's card, where both passes hold the Arena stamp, the
+On another player's card, where both devices support NetBattles, the
 chat box offers `Battle`, `Team up` and `More...`, then `Wave`, `Mute`,
 `More...`, then `Block` and `Back` (BN6's box holds three; Team up beside
 Battle). Team up asks him (TEAM propose): MegaMan says "Let's see if NAME

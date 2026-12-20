@@ -15,6 +15,6 @@
 
 # Subdirectories
 
-* [From the Net Square](from-square/) - Challenging a player from his card in the Net Square: Battle and Team up in BN6's chat boxes, offered where both NetPasses hold the Arena stamp, the question and answer, and the New 3DS declining.
+* [From the Net Square](from-square/) - Challenging a player from his card in the Net Square: Battle and Team up in BN6's chat boxes, offered where both devices support NetBattles, the question and answer, and the New 3DS declining.
 * [Rollback](rollback/) - Rollback in every NetBattle (issue #128): the other player's missing keys guessed as his last held, the pair's snapshot kept, frames run again after a wrong guess, the input delay down to 2 frames.
 * [Two MegaMen a side](two-a-side/) - Two MegaMen a side (epic #167, issue #181): four MegaMen in one BN6 battle via hooks at `BN6_SPAWN_ENTITIES` and `BN6_KEY_COPY`, `--dev arena2v2`, and the rule that both GBAs run the same battle iteration by iteration.

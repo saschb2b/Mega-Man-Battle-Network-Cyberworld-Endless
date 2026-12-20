@@ -35,6 +35,8 @@ SDL_Rect strip_favourite(int way);
 /* An arrow 5 x 5 pointing way `way` (0 up, 1 right, 2 down, 3 left) from
  * (x, y): a favourite's way of L, here and on the palette */
 void strip_arrow(int x, int y, int way, SDL_Color c);
+/* A slot shared by the strip and the touch palette. */
+void strip_panel(int x, int y, int w, int h, SDL_Color fill, SDL_Color edge);
 /* The strip, its picture at (x, y) */
 void strip_draw(int x, int y, const StripView *v);
 

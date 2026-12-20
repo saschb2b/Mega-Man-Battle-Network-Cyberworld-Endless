@@ -17,7 +17,7 @@ void online_chat_reset(void);
  * the player chose to head home. */
 bool online_chat_update(const OnlineSnapshot *s);
 /* The pad's keys before BN6 takes them: L, R and A on a peer opening a
- * chat, START the NetPass and SELECT the emote strip, kept from BN6's PET. */
+ * chat, and SELECT opening the emote strip. START opens the PET. */
 uint32_t online_chat_keys(uint32_t keys);
 /* A player's card as it came (INSPECT, each peer's asked once), NULL not
  * yet: the question of his challenge reads it (epic #167, P5) */

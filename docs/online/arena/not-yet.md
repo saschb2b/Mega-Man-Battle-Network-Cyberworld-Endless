@@ -66,7 +66,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:00:00Z }
   server on one machine; not yet over a real network or on a handheld.
   Which sound BN6's PET rings with for a call is not yet checked (the
   ring is BN6's effect `0x7E` for now); a question opened under another
-  screen (the NetPass's stamp moment) is told seen as it opens. A
+  screen is told seen as it opens. A
   spectator goes the whole way in for a rematch (his pair kept from the
   bout before would do, untried); a Team bout keeps no pair for the next
   (its MegaMen differ). The challenged player's game still waits for a
@@ -108,9 +108,6 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:00:00Z }
   core and no cable, so MrkCan1 against a stepping MegaMan is compared
   against the Dark Soul (`chip_mrkcan1_darksoul`), not against BN5's
   NetBattle.
-- The NetPass's rule in the Arena ([One rule](from-square/one-rule.md)):
-  every proof above with a game without BN5's ROM in it predates v9;
-  what v9's rule was seen doing between games: (to be filled).
 - The stands ([The stands](stands.md)): watching on Android and iOS
   (built, untried), and a catch-up's pace in a window and on a handheld
   (measured headless, eight frames a tick); a spectator too slow to

@@ -100,9 +100,8 @@ either **BN4 Red Sun** or **Blue Moon** (`.gba`).
   A flame on a BN4 layer can offer one of ten more chips. Using dark power
   costs 20 max HP once per battle. If you use it to win against a BN4 Navi,
   his chip prize becomes the DS version. You can also collect songs for the
-  [Jukebox](#the-jukebox), and online its ROM is part of the
-  [NetPass](#the-netpass)'s full set. It
-  also brings tournaments: now and then a Mr.Prog runs one off the way
+  [Jukebox](#the-jukebox). BN4 also brings tournaments. Now and then
+  a Mr.Prog runs one off the way
   on a layer, three Navis in a row on BN4's own bracket, BN4's among
   them ([A run](#a-run)).
 
@@ -1690,32 +1689,9 @@ it says the Square's server is behind, its host has to update it. If it
 says the Square is **under maintenance**, its host has closed it for a
 while, and the sign on the gate says until when.
 
-#### The NetPass
-
-The NetPass says what your games open online, as four stamps:
-
-| Stamp | What it opens | What it needs |
-| --- | --- | --- |
-| **Square** | Walking, phrases and emotes, cheering, cards, the referee's calls, the board and its posts, reading the trade offers, the week's ranking | BN6 Cybeast Gregar (USA): everyone has it |
-| **Arena** | NetBattles, and watching them | The full set |
-| **Trade** | Trading at Trade Central, and posting or answering a trade offer | The full set |
-| **DeepNet** | The week's DeepNet dive | The full set |
-
-The three ROMs you need to play fill the [NetPass](#the-netpass).
-Mr.Prog stamps it on your next visit. Either US edition of BN4 counts.
-Older versions can still visit the Square with a partial pass.
-
-On a New 3DS you can trade and dive into the week's DeepNet. The 3DS
-cannot run two games at full speed for NetBattles or spectating.
-A 3DS still on 0.24.0 or older keeps its Trade pass, and a trade with it
-stays within the chips both games hold.
-
-It is a key item: **KeyItem** in the PET, then A on **NetPass**; A or B
-closes it. In the Square **R** on the PET's menu opens it too (the menu
-says so: R:NETPASS).
-It also shows across the top of the screen while MegaMan asks about
-going, and on a second screen (the 3DS's bottom screen, an Android
-handheld's second display) while you are in the Square.
+PSP plays offline. On New 3DS you can visit the Square, trade, and
+dive into the week's DeepNet. Fighting and watching NetBattles require
+a system that can run both players' games at once.
 
 #### In the Square
 
@@ -1751,8 +1727,7 @@ DeepNet.
   every screen. Emote together with other players round the landmark or
   on the stage, and the Square cheers, the louder the more join.
 - **On a second screen** (the 3DS's bottom screen, an Android handheld's
-  lower one), every emote and phrase is a button: one tap sends it. Its
-  **NETPASS** tab shows your NetPass.
+  lower one), tap an emote or phrase to send it.
 - **L** tapped holds **Look around**, where MegaMan says which way Trade
   Central and the Arena are from where you stand (both off the plaza,
   Trade Central to its upper left and the Arena to its lower left), and
@@ -1779,12 +1754,11 @@ want for it (anything, a chip of an element, a Sword, Wind, Break or
 Cursor chip, or a Mega), and everyone in your channel reads it, there
 and on the welcome plaza's board, until you take it down, leave or trade.
 To answer an offer, pick it at the desk: the list shows only your spares
-that fit its want. Reading the offers is everyone's; trading, posting
-and answering take the Trade stamp, on both sides.
+that fit its want.
 
 #### NetBattles
 
-When both players have the Arena stamp, pick **Battle** on the
+When both systems support NetBattles, pick **Battle** on the
 other player's card. Solo players can choose between two formats.
 
 **Archive Battle** uses your saved **Arena Folder**. Look for the orange
@@ -1851,9 +1825,7 @@ server over UDP where that gets through, so a lost packet holds back
 nothing behind it.
 
 NetBattles run on computers, phones and tablets, PortMaster handhelds,
-the Steam Deck, the Switch, the PS Vita, the PS4, the PS5 and in the browser. The New 3DS has none: running both
-players' GBAs takes it half again a frame's time. There a full pass
-trades and dives, and the pass says so.
+the Steam Deck, the Switch, the PS Vita, the PS4, the PS5 and in the browser.
 
 #### Watching
 
@@ -1861,11 +1833,11 @@ The Mr.Prog by the Arena's ring tells how a NetBattle is asked for.
 Once you have fought, he calls each bout as you come back and keeps the
 count while you go again with the same player. While two others fight he
 calls their NetBattle too (their HP, the last chips they used, the
-winner), and with the Arena stamp he asks whether to watch: you see the
+winner). On supported systems he asks whether to watch. You see the
 battle itself, a moment behind the players, from its start however late
 you came. **R** shows the other side, **L** cheers, **B** takes you
-back. The players hear the cheers from him after their battle. Without
-the stamp, and on the New 3DS, you get his calls and the board's post.
+back. The players hear the cheers from him after their battle. New 3DS
+players get the referee's calls and the Board's post.
 
 #### The week's DeepNet
 
@@ -1873,8 +1845,8 @@ Every Monday (00:00 UTC) each server opens a net of its own for the
 week, and everyone on that server who dives it dives the same net, its
 layers' random battles the same for everyone, from the same start: the short net, the Standard folder, threat 0, no helpers
 and no Cross, nothing your other runs unlocked. The portal in the
-welcome plaza, a purple vortex, offers it to a pass with the DeepNet
-stamp in one question that says how many dive right now ("3 NAVIS
+welcome plaza, a purple vortex, tells you how many Navis are diving
+and asks whether to join them ("3 NAVIS
 DIVING! DIVE IN?"), and Yes warps MegaMan straight onto the dive's first
 layer. Your first dive of a week hears the week's dates first, its
 cursor on No; after that the cursor starts on Yes.
@@ -2292,7 +2264,7 @@ rollback are tuned on real networks.
 
 | When | What is sent |
 | --- | --- |
-| A visit to a Net Square ends | the system, your NetPass (the Square's or the full set), how it ended (left, called off, no answer, another version, another ROM, the name refused, full, barred, removed, the connection lost, gone to dive, under maintenance, an older server, another Square after the connection came back, the game closed), the minutes in the Square, and whether the server was the official one (never its address) |
+| A visit to a Net Square ends | the system, how it ended (left, called off, no answer, another version, another ROM, the name refused, full, barred, removed, the connection lost, gone to dive, under maintenance, an older server, another Square after the connection came back, the game closed), the minutes in the Square, and whether the server was the official one (never its address) |
 | A NetBattle ends | the system, which side of the cable you were, the input delay and rollback window, the rollbacks and the deepest, the longest tick in milliseconds, the stalls waiting for the other's keys, its seconds, and how it ended (won, lost, disconnected, the two games apart, stopped, left) |
 | A trade is done | that one was, and whether it began with a trade board's offer |
 | You stop watching a battle | how (its end, left, too slow, stopped, the connection lost) and its seconds |

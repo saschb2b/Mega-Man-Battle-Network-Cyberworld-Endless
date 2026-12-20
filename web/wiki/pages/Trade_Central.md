@@ -2,14 +2,14 @@
 title: Trade Central
 summary: Trade Central is the Net Square's trade desk, where one spare chip is swapped for another player's, once a visit, and where a board lists what each player offers and wants.
 categories: Online
-sources: docs/GUIDE.md, docs/online/trade-central.md, docs/online/netpass.md, docs/online/weekly-net.md, docs/online/not-yet.md
+sources: docs/GUIDE.md, docs/online/trade-central.md, docs/online/weekly-net.md, docs/online/not-yet.md
 redirects: Trades, Trade_board
 image: shots/online-trade.png
 caption: The chip trade: both chips' cards, and MegaMan asking before the deal
 infobox:
   Kind: Place
   Reached: The warp to the upper left of the [[Net_Square]]'s welcome plaza
-  Needs: The Trade stamp on both players' [[NetPass]]; reading the offers needs none
+  Needs: A spare chip and another player in your channel
   Trades: One spare chip for one spare chip
   Limit: One trade a visit
   Costs: Nothing: no zenny, no fee
@@ -27,7 +27,7 @@ A trade is one chip for one chip. There is no zenny in it and no price, so nothi
 
 ![The trade: your chip, theirs, and Deal](clips/online-trade.gif)
 
-1. At the desk, pick a player. The clerk lists only the Navis in your channel whose pass holds the Trade stamp.
+1. At the desk, choose another player in your channel.
 2. Pick your chip on the **spares list**: each row a chip, its code and how many are spare, the card of the chip under the cursor beside it. **START** sorts the list by ID, ABCDE or Code.
 3. The other player's MegaMan hears the offer wherever they stand. They go to the desk and pick a chip back on the same list, or say no.
 4. The **chip trade** shows both cards, and MegaMan asks whether to trade, the cursor on **No**. When you both say Yes, the cards cross and the chip is in your Pack.
@@ -49,22 +49,18 @@ A trade needs two players at the desk at once. The board says who wants what bef
 
 Everyone in the channel reads the offers, at the desk, on the board beside Trade Central's warp and on the welcome plaza's Board, until the poster takes the offer down, leaves, changes channel or trades. To answer one, pick it at the desk: the list shows only your spares that fit its want. The trade then begins with both chips named, and both say Yes as in any trade.
 
-Reading the offers is everyone's. Trading, posting and answering take the Trade stamp, on both sides.
-
 ## Limits
 
 - **One trade a visit.** The chip comes home with you before the next; the clerk says so after a trade is done.
 - **A promised chip stays a spare.** A chip you offered, or put up on the board, and then put in a folder is no spare any more: the offer comes down or the trade is off.
 - **One offer a player** on the board, and it lives only while its poster is in the channel. There are no Giga chips among the wants.
 - **Divers don't trade.** On a dive of the week's [[DeepNet]] every diver plays the same chips, so the clerk turns a diver away and their offer comes down.
-- **Both games must be able to hold the chip.** With a [[New_3DS]] still on a version from 0.21.0 to 0.24.0, which holds a Trade pass with one extra ROM, the list shows only the chips both games hold.
 
 ## Notes
 
 - If the [[Net_Square#If_the_connection_drops|connection drops]], a trade not yet agreed is off and nothing changes hands; one both had agreed to still comes home.
 - A trade waits beside the saves until it is home. It is not carried in a save moved to another system ([[Saves]]): moved between a trade and coming home, the swap stays on the system the trade was made on.
 - The spares list has no touch of its own on its rows: on a phone the touch controls' D-pad and **A** pick a chip.
-- On a second screen the NetPass's panel shows during a trade, not the chips.
 - The [[Servers|server]] keeps a log of each trade for 14 days: when, both players' identities on that server and the chip each gave.
 
 ## History

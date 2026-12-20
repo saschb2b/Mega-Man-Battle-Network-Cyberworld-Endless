@@ -134,17 +134,13 @@ static uint16_t pad_keys(void) {
 	return k;
 }
 
-/* Full rules, every NetBattle's: BN5's installs made on the game's core
- * first as a run's start makes them (scene_emu.c, game_hooks.c), for the
- * pair to take (xinstall_log.h); without BN5's ROM the way in stops,
- * saying so */
 /* the checkpoint's MegaMan as read, every folder of his (--dev arena2v2's partner takes another) */
 static OnlineLoadout carried_all;
 
 static void installs(void) {
-	/* (made once: --dev rollbench,arena made them before) */
-	if (!XR[XROM_BN5_DS_US].data || !emu_init(R.data, ROM_SIZE) || (!xlog_hash() && !xinstall_bn5()))
-		printf("arena: BN5's installs not made: a NetBattle needs BN5's ROM beside BN6's\n");
+	/* The pair replays the run's installs. A preceding rollbench may have made them. */
+	if (!emu_init(R.data, ROM_SIZE) || (!xlog_hash() && !xinstall_bn5()))
+		printf("arena: could not prepare the battle installs\n");
 }
 
 /* a bout: its link, the Arena from the last bout's pair where one is kept

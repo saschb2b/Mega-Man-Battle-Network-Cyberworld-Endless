@@ -9,7 +9,6 @@ the field sees no results of BN6's, whose reward is not his."""
 import scenarios_online as online
 from scenarios_online import soon
 
-NEEDS = ('bn5', 'bn4')   # (the dive takes the NetPass's DeepNet stamp: the full set)
 PORTAL = 'place -108 182 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
 MENU = 'hold SELECT 4; hold SELECT+R 4; wait 6; '
 WIN = MENU + 'press DOWN; ' * 4 + 'press A; wait 60'          # the dev menu's Win this battle
@@ -46,7 +45,7 @@ MANY = {
     ]),
     # Two games over a server: Beta hit to 90 in a battle of his own, then Alpha's crew battle joined: Beta's own
     # Custom screen and results his 90, not Alpha's 100
-    'two-games': dict(START=CREW, NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL}, GAMES={'beta': CREW},
+    'two-games': dict(START=CREW, NEEDS=online.NEEDS, SERVER=True, GAMES={'beta': CREW},
                       STEPS=online.course(
         online.into_square(), dive(), online.into_square('beta'), dive('beta'),
         ('sleep', 1.5),

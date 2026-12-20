@@ -1,13 +1,9 @@
 /* The Arena's pair (issue #120, docs/online/arena/): two BN6 cores
  * linked by mGBA's own cable (its GBASIOLockstep) in one process, each
- * client running both. Under BN6's rules the cores are the player's ROM
- * as it is: no hook, no install, no other game's data, so that every
- * client builds the same two whatever ROMs each player has. Under full
- * rules (two games with BN5's ROM) each core takes BN5's installs as this
- * game's own core has them (src/emu/xinstall_log.h): their bytes in its
- * ROM copy, their hooks on its own table, the same on every client whose
- * ROMs and build are the same, which the pair's hash holds to. Their
- * flash saves live in memory. */
+ * client running both. Both cores take the same installs as this game's
+ * own core (src/emu/xinstall_log.h), with the hooks on each core's own
+ * table. The pair's hash checks that both clients agree. Flash saves live
+ * in memory. Helpers that only inspect a loadout can use a plain core. */
 #ifndef CW_ARENA_PAIR_H
 #define CW_ARENA_PAIR_H
 

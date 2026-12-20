@@ -105,8 +105,8 @@ def promenade():
     gate = online.PAGED + '0:place 16 72 3,285:,'
 
     def player(name, script, film=False):
-        return dict(name=name, script=gate + script, files={'netpass.ini': 'stamps=1\n'},
-                    first=1380 if film else None, last=1940, frames=1941, bn5=False)
+        return dict(name=name, script=gate + script,
+                    first=1380 if film else None, last=1940, frames=1941)
 
     return dict(seed=120, games=[
         player('mira', '0:place 212 44 3,420:'),

@@ -69,7 +69,6 @@ src/director/liberation_darkloid.c -> dev/devtools.h
 src/director/liberation_pick.c -> dev/devtools.h
 src/director/liberation_team.c -> dev/devtools.h
 src/director/liberation_way.c -> dev/devtools.h
-src/director/pet.c -> online/netpass_screen.h
 src/director/pet.c -> online/online_visit.h
 src/director/pet.c -> online/square_pet.h
 src/director/reward_pick_draw.c -> second/second_card.h
@@ -128,7 +127,6 @@ src/online/arena_view.c -> second/second_frame.h
 src/online/arena_watch.c -> dev/devtools.h
 src/online/emote_palette.c -> second/second_frame.h
 src/online/emote_strip_draw.c -> second/second_frame.h
-src/online/netpass_draw.c -> second/second_frame.h
 src/online/online_field.c -> second/second_frame.h
 src/online/square_arena.c -> dev/devtools.h
 src/online/square_ask.c -> second/second_frame.h

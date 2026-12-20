@@ -2,7 +2,7 @@
 title: PET
 summary: ランの中のPETはエグゼ6のもの。STARTで開くメニューは2列に並べなおされ、Save、E-Mail、KeyItem、Library、Forms、Colours、Optionsにランのための役目がある。
 categories: PET
-sources: docs/game/pet.md, docs/game/pet-menu.md, docs/GUIDE.md, docs/game/meta/library.md, docs/game/meta/forms-screen.md, docs/game/looks.md, docs/game/looks-earning.md, docs/game/meta/rumors.md, docs/game/meta/compression-codes.md, docs/online/netpass.md, docs/game/fidelity.md
+sources: docs/game/pet.md, docs/game/pet-menu.md, docs/GUIDE.md, docs/game/meta/library.md, docs/game/meta/forms-screen.md, docs/game/looks.md, docs/game/looks-earning.md, docs/game/meta/rumors.md, docs/game/meta/compression-codes.md, docs/game/fidelity.md
 redirects: PET_menu, Start_menu, E-Mail, KeyItem
 image: shots/pet-menu-columns.png
 caption: 暗くなったレイヤーの上のメニュー。2列で、Saveの下にEXIT
@@ -83,7 +83,6 @@ SaveはPETを閉じ、レイヤーに着いたときと同じように、ロッ�
 | NaviCode | 同じガーディアンを2回デリートしてから | だれのコードを持っているか。それぞれがそのゲートを開くこと |
 | DarkPass | シークレットエリアをクリアしてから | ウラインターネットへの闇の道が開いていること |
 | LibCard | いつも | ライブラリのチップ数と、このレイヤーの金庫が何枚で開くか |
-| NetPass | いつも | プレイヤーのゲームでオンラインの何が開くか。Aでパスを開く（[[NetPass]]） |
 | Jukebox | いつも | Aで[[Jukebox|ジュークボックス]]を開く |
 | LabPass | バトルラボが来てから | バトルデータがそろったウイルスの種類の数 |
 | BtlrCard | 最初の[[Virus_Battler|ウイルスバトラー]]からもらってから | エグゼ6のままの文。Aでエグゼ6のVIRUS LISTを開く |
@@ -105,7 +104,6 @@ SaveはPETを閉じ、レイヤーに着いたときと同じように、ロッ�
 ## 歴史
 
 - {{v|0.8.0}}：エンドレスネットBBSのメール。
-- {{v|0.13.0}}：KeyItemにNetPass。
 - {{v|0.14.1}}：KeyItemにジュークボックス。
 - {{v|0.21.0}}：Libraryの行が、ランのライブラリを開く。
 - {{v|0.24.0}}：メニューが2列に。FormsとColoursが加わる。

@@ -74,8 +74,7 @@ pays. A loss leaves the emblem in the log.
 
 The PET stores achievements in the **Navi Log**. A completed goal lights
 up an **Emblem**. The gold circuit on the menu also appears on the
-Library picture when a scan line crosses it. This keeps the NetPass's
-[stamps](../../online/square/pet.md) distinct from personal goals.
+Library picture when a scan line crosses it.
 
 The owner wanted both features to last through long sessions and asked
 for a playable collection at the top level, with room for players who

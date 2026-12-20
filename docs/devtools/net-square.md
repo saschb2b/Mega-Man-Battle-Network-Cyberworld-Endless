@@ -1,7 +1,7 @@
 ---
 type: Tool
 title: "The Net Square: two games at once"
-description: "Testing the Net Square on a local server: `python3 build.py server-run`, a data folder's `network.ini` or `--dev online=URL`, two `tools/play.py` games, dev steps (`emote`, `netpass`, `trade`, `reconnect`, `look`) and `tools/link_relay.py` for dropped links."
+description: "Testing the Net Square on a local server: `python3 build.py server-run`, a data folder's `network.ini` or `--dev online=URL`, two `tools/play.py` games, dev steps (`emote`, `trade`, `reconnect`, `look`) and `tools/link_relay.py` for dropped links."
 tags: [devtools]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-11-25T16:30:00Z }
 ---
@@ -42,33 +42,9 @@ it from `--scene home --run-depth 7`: `place 16 72 3` puts MegaMan on the
 gate, LEFT and A answer Yes; the log names the Square's area and arrival
 ("online: square area 0, arrival at X,Y") and every visit's end and
 trade. A visit plays at the clock's pace even headless, so the two meet.
-A trade, a NetBattle, watching one and the week's dive take the
-NetPass's full set ([The NetPass](../online/netpass.md)): BN5's ROM beside
-BN6's in each game's `--rom-dir`; a game with BN6's alone tries the
-Square stamp's side, the referee's and the clerk's word on a missing
-stamp among it. Never point a test at the official server.
-
-The NetPass ([The NetPass](../online/netpass.md)) opens over any screen with the
-dev step `netpass` (`0:netpass` in a shot's `--input`, `netpass` in
-`tools/play.py`), and its stamp moment with `netpass stamp`, which also
-writes the data folder's `netpass.ini` as the greeter does. A set grown
-([A game joins the set](../online/netpass.md#a-game-joins-the-set)) has
-two: `netpass grew` the greeter's line, in BN6's chat box once no other
-box is open (page it with B where a Navi stands in front: A talks to
-him), and `netpass grown` the pass as it then opens, writing
-`netpass.ini`'s `stamps=1` and `games=`. `--dev xroms=1` makes the build
-act as a system that reads one extra ROM at most, as a New 3DS on 0.24.0 or older is
-([A system with room for one game](../online/netpass.md#a-system-with-room-for-one-game)):
-with a folder of BN6's ROM and one of BN5's or BN4's, the "Trade pass",
-and in a Square on a local server its trades with a game of all three,
-each one's spares list showing the chips the other's game holds. A folder of BN6's ROM alone
-(`CYBERWORLD_ROM_DIR` naming one) gives the Square pass, and one of
-BN6's and BN5's the pass with BN4's slot open:
-
-```bash
-python3 build.py shot --scene emu --run-depth 2 --frames 420 --input "300:,0:netpass" --shot "360:/src/.build/np/full.bmp"
-python3 build.py shot --scene emu --run-depth 2 --frames 560 --input "300:,0:netpass stamp" --shot-range 300:500:/src/.build/np/stamp
-```
+All games in a visit need the three US ROMs in `--rom-dir`. Server
+tests exercise missing or mismatched identities before a visit starts.
+Never point a test at the official server.
 
 Trade Central's two screens ([Trade Central](../online/trade-central.md#the-two-screens), The two screens) open in a
 run, out of the Square, with the dev step `trade`: `trade list` lists
@@ -117,9 +93,9 @@ carried (a mutation: the edit must then be gone), and with
 `CYBERWORLD_EMU_DEBUG=1` the log names each byte a PET session changed
 ("square pet: 02002178 9b to 14").
 
-The gate's strip shows while MegaMan asks "To the Net Square,Lan?": a
-data folder whose `network.ini` names a server and its consent (above),
-the arrival's chats paged, `0:place 16 72 3` and a step off and on.
+For MegaMan's "To the Net Square,Lan?" prompt, use a data folder whose
+`network.ini` names a local server with consent recorded. Page the
+arrival and step onto the gate with `0:place 16 72 3`.
 
 MegaMan's look is set in the slot worn by the dev step `look
 P,P,P,C,C,C` (a palette and a colour a channel, 255 BN6's own; `look

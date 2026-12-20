@@ -1,6 +1,6 @@
 /* online_describe.h. Each part says its own lines: the visit and how the
  * last one ended, the Square (its part under MegaMan, who else is there,
- * what was last said) and the NetPass here; Trade Central's trade and its
+ * what was last said); Trade Central's trade and its
  * spares, the Arena's bout, the week's net and a dive's divers each in
  * its own module (online_trade_describe, trade_screen_describe,
  * online_board_describe, square_arena_describe, square_week_describe,
@@ -13,7 +13,6 @@
 #include "dive_link.h"
 #include "emu.h"
 #include "netmap.h"
-#include "netpass.h"
 #include "online_board.h"
 #include "online_square.h"
 #include "online_trade.h"
@@ -105,9 +104,7 @@ static void square(FILE *f, const OnlineSnapshot *s) {
 }
 
 void online_describe(FILE *f) {
-	static const char *const passes[] = { "square", "square", "trade", "trade", "full" };
 	visit(f);
-	fprintf(f, "netpass %s\nstamps %d\n", passes[netpass_stamps() <= STAMP_COUNT ? netpass_stamps() : 0], netpass_stamps());
 	fprintf(f, "dive %s\ndivelink %s\n", weekly_on() ? "on" : "none", dive_link_on() ? "on" : "off");
 	/* (each part's own lines: the spares a trade could give and a swap kept, a dive's divers and crew; in the Square
 	 * the trade under way, its screens and board, the Arena's challenge, battle and card, the week's net) */

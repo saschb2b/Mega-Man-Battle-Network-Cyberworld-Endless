@@ -62,8 +62,7 @@ bool online_trade_spare(TradeChip c);
 bool online_trade_cancel(void);
 
 /* MegaMan's spare chips in the running game: the Pack's copies past those
- * in his three folders (the pack's extension's too: both games of a trade
- * hold the full NetPass, BN5's chips with it); at most `cap` into `out`
+ * in his three folders, including the Pack extension. At most `cap` into `out`
  * (stock in `count`), how many. */
 int online_trade_spares(TradeChip *out, uint8_t *count, int cap);
 

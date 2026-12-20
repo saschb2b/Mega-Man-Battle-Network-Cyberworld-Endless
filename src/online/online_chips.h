@@ -1,5 +1,5 @@
-/* online_chips.h: which chips go online (docs/online/netpass.md, What
- * crosses): a NetBattle's folder may hold any chip this game has a record
+/* Which chips go online (docs/online/trade-central.md). A NetBattle's
+ * folder may hold any chip this game has a record
  * of, BN6's own and the chip registry's (BN5's, and BN4's from protocol
  * v17), a pending one sitting out of the deck on both cores as in a run;
  * (arena_loadout_check asks it of every folder chip, the sender's game

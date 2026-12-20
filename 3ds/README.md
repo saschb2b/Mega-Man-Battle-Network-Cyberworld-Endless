@@ -198,11 +198,8 @@ What differs from the other builds:
   measure it on the device (docs/online/arena/rollback/new-3ds.md). The
   Net Square, its cards and the referee's calls of the channel's battles
   work as elsewhere.
-- **The NetPass** is full. You can trade and take the week's dive. NetBattles and watching
-  are not offered on a 3DS, whose one core cannot run the battle's two
-  GBAs in a frame. A New 3DS on 0.24.0 or older read one extra ROM and
-  held a "Trade pass" with it (docs/online/netpass.md, A system with room
-  for one game).
+- **Trading and the weekly dive** work on New 3DS. Fighting and watching
+  NetBattles would require running two GBAs in a single frame.
 - **Closing** from the HOME Menu: no frame is drawn once the system asks
   the game to close (the GPU is the HOME Menu's then; waiting on it hung
   the console), and the core's threads end before the game does.

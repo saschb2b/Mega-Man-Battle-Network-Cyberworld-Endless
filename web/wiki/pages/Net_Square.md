@@ -10,7 +10,7 @@ caption: The signs show who is at Trade Central and the Arena
 infobox:
   Kind: Place
   Reached: The gate in [[Lan's_HP]]
-  Needs: BN6's [[ROMs|ROM]] and a run in progress; the [[NetPass]] says what else a visit opens
+  Needs: A run in progress and an online connection
   Players: 8 a channel
   Parts: Welcome plaza, [[Trade_Central]], the Arena, the stage
   Systems: Every one but the [[PSP]]
@@ -18,7 +18,7 @@ infobox:
 ---
 **Net Square** is the game's online place: a small net of its own on a [[Servers|server]], reached through the great white gate in [[Lan's_HP]], where up to eight players' MegaMen a channel walk, say a phrase, read each other's cards, trade a spare chip, NetBattle, watch each other's NetBattles and dive the same net each week.
 
-Nothing in the Square makes a [[Run|run]] stronger. It has no battles of the net, no heal, no shop and no save; what comes home is a chip traded at [[Trade_Central]] and what was changed in the PET there. Every system goes online, the [[Browser|browser]] too, except the [[PSP]]. The [[NetPass]] says which parts a player's ROMs open.
+Nothing in the Square makes a [[Run|run]] stronger. It has no battles of the net, no heal, no shop and no save; what comes home is a chip traded at [[Trade_Central]] and what was changed in the PET there. Every system goes online, the [[Browser|browser]] too, except the [[PSP]].
 
 ## Going online
 
@@ -26,7 +26,7 @@ Nothing in the Square makes a [[Run|run]] stronger. It has no battles of the net
 
 The gate is on the lower path at the middle crossing in Lan’s HP, where every run begins after the jack-in and where MegaMan comes [[Home|home]] after each act. There is no going online without a run: with none in progress, start one and walk to the gate.
 
-Step on it. The first time, the Mr.Prog who keeps it asks for the name other players will see (up to 16 letters, digits, spaces, `-` and `_`), says what the server learns (the PET's address, that name, and MegaMan as he is) and asks before you go, the cursor on **No**. After that MegaMan asks each time, and a strip over the top of the screen shows the NetPass's four stamps, so what this visit opens is seen before the Yes. Yes saves the run right there, and you go; the gate flickers while the server answers, and **B** calls it off. If the run cannot be saved, MegaMan stays home.
+Step on it. The first time, the Mr.Prog who keeps it asks for the name other players will see (up to 16 letters, digits, spaces, `-` and `_`), says what the server learns (the PET's address, that name, and MegaMan as he is) and asks before you go, the cursor on **No**. After that MegaMan asks each time. Yes saves the run right there, and you go; the gate flickers while the server answers, and **B** calls it off. If the run cannot be saved, MegaMan stays home.
 
 Talked to, the keeper says where the gate leads and changes it: the official Square, or [[Servers#Choosing_a_server|another server]] by its address. He changes the name too.
 
@@ -63,7 +63,7 @@ The Board in the welcome plaza lists who is here, the last trade and NetBattle, 
 
 ### The PET
 
-**START** opens the PET in the Square as anywhere: edit a [[Folder|folder]] before a NetBattle, run the [[NaviCust]], use a SubChip. What is changed there comes home with you, also if the game is closed in the Square. Save there saves nothing new: the run was saved at the gate. **R** on the PET's menu opens the NetPass.
+**START** opens the PET in the Square as anywhere: edit a [[Folder|folder]] before a NetBattle, run the [[NaviCust]], use a SubChip. What is changed there comes home with you, also if the game is closed in the Square. Save there saves nothing new: the run was saved at the gate.
 
 ## Coming home
 
@@ -86,9 +86,9 @@ The gate can also turn a visit away, and its keeper says why: a newer version of
 
 ## Watching
 
-The Mr.Prog at the foot of the Arena's ring is its referee. He tells how a NetBattle is asked for, and while two players in the channel fight he calls their bout: their HP, the last chips they used, the winner. Every game hears his calls and reads the Board's post, whatever its NetPass.
+The Mr.Prog at the foot of the Arena's ring is its referee. He tells how a NetBattle is asked for, and while two players in the channel fight he calls their bout: their HP, the last chips they used, the winner. Every game hears his calls and reads the Board's post.
 
-With the Arena stamp he also asks whether to watch. Yes shows the battle itself, a moment behind the players, from its first frame however late you came. **R** shows the other side, **L** cheers, **B** takes you back to where MegaMan stood. A phrase or an emote sent in the channel while a battle is on is a cheer, and the players hear the cheers from the referee after their battle. Watching gives nothing toward a run.
+On systems that support NetBattles, he also asks whether to watch. Yes shows the battle itself, a moment behind the players, from its first frame however late you came. **R** shows the other side, **L** cheers, **B** takes you back to where MegaMan stood. A phrase or an emote sent in the channel while a battle is on is a cheer, and the players hear the cheers from the referee after their battle. Watching gives nothing toward a run.
 
 ## Notes
 
@@ -96,7 +96,7 @@ With the Arena stamp he also asks whether to watch. Yes shows the battle itself,
 - A Cross or a Soul is not shown on anyone in the Square: every MegaMan walks in his plain body, in his colours. A part of the Square has room for only so many looks at once (three besides your own in the plaza), so in a crowd some MegaMen wear BN6's own blue.
 - A game that gives up on a dropped link cannot say goodbye: the others see its MegaMan stand until the server lets the spot go, up to about a minute.
 - Not yet: a warning with a countdown before a server restarts for an update.
-- With the player's yes to the [[Anonymous_statistics|anonymous statistics]], a visit sends counts and settings only (how it ended, its minutes, the NetPass), never a name, a server's address or anything said.
+- With the player's yes to the [[Anonymous_statistics|anonymous statistics]], a visit sends counts and settings only (how it ended, its minutes), never a name, a server's address or anything said.
 
 ## History
 

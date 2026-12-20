@@ -153,7 +153,7 @@ def post(week, role=None):
         f'one net for every navi, as many dives as you like. how deep do you get? it closes <t:{week["ends"]}:R>',
         (mark + '\n' if mark else '') + board(week),
         'how to get there -> the gate in lan\'s hp, then the portal by the board in the square\'s plaza. '
-        'the board reads on every game, a dive needs the full netpass (bn6, bn5 and bn4)\n'
+        'everyone dives the same layers and the board tracks how far you get\n'
         'dived it? start a thread on this post and show the picture',
     ]
     return {

@@ -8,15 +8,14 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 
 # One rule: full rules
 
-Every NetBattle is by full rules since protocol v9 (issue #131): both
-games hold the NetPass's Arena stamp, which takes the full set of ROMs
-([The NetPass](../../netpass.md)), so BN5's chips go, in the folder
+Every NetBattle uses full rules since protocol v9 (issue #131).
+Both players have all three games, so BN5's chips go in the folder
 and in the pack's extension (every id of the chip registry, BN6's blanks
 among them), and so do MegaMan's Souls: UNITE on the Custom screen as in
 a run. Both pair cores of each game hold BN5's installs ([Full
 rules](full-rules.md), below). The wire assumes that same ROM set. Protocol v9
-took the rules byte out of ARENA, ARENA_STATE, STANDS and WATCH_STATE,
-and the server holds the pair to the full set instead (NOTICE 28).
+took the rules byte out of ARENA, ARENA_STATE, STANDS and WATCH_STATE.
+Since v37 the server checks all three identities at login.
 
 From protocol v4 to v8 a challenge named one of two formats, chosen from
 both players' ROMs: **full rules** between two games with BN5's ROM, and

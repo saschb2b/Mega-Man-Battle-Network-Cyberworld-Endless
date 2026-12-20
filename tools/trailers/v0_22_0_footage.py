@@ -75,7 +75,7 @@ LOCK = ARRIVE + '24:UP+RIGHT,20:,60:DOWN+LEFT,10:,' + '6:A,116:,' * 4 + '6:A,60:
 # Options from the title (SELECT), Up to Display's last line, Depth lighting: On, Off, On
 OPTIONS_3D = '60:,4:SELECT,100:,4:UP,6:,90:,4:RIGHT,6:,170:,4:LEFT,6:,130:,4:RIGHT,6:,170:'
 # Lan's room, the PET, KeyItem's Jukebox (tools/cw_routes.py's route)
-JUKEBOX = '40:,' + '6:A,4:,' * 46 + '30:,6:START,6:,40:,' + '6:DOWN,6:,' * 5 + '6:A,6:,60:,6:DOWN,6:,6:RIGHT,6:,14:,6:A,6:,40:,'
+JUKEBOX = '40:,' + '6:A,4:,' * 46 + '30:,6:START,6:,40:,' + '6:DOWN,6:,' * 8 + '6:A,6:,60:,6:DOWN,6:,14:,6:A,6:,40:,'
 # L from BN6's Towns is BN4's Unused (three songs); six more, back through BN4's sections, BN5's (seven)
 UNUSED = JUKEBOX + '40:,6:L,60:,6:DOWN,40:,6:DOWN,60:,' + '6:L,10:,' * 6 + '60:,' + '6:DOWN,40:,' * 5 + '40:'
 # the Game page with the touch controls shown (--touch: the line is listed only where there is touch), Auto to Off
@@ -187,7 +187,6 @@ GATE = '600:,' + '6:A,94:,' * 6 + '0:place 16 72 3,'
 # the server's clock (time.time alone, patched before its main runs) started in week 2966, 9 to 15 November 2026
 SERVER_KEY = bytes.fromhex('506cdb77859d9c279fa901fd0e0a45b5e412de7aa5a2e4c988e1a2705b818c1b')
 SERVER_TIME = 345600 + 2966 * 604800 + 302400
-STAMPED = {'netpass.ini': 'stamps=4\ngames=3\n'}     # the full pass, BN4 in its set: the week's net asks for it
 
 
 class Clock:
@@ -217,7 +216,7 @@ def online_game(work, scene, g, url, binary=HOST, logs=False):
     data = os.path.join(work, f'data-{scene}-{g["name"]}')
     shutil.rmtree(data, ignore_errors=True)
     os.makedirs(data)
-    for fname, text in g.get('files', STAMPED).items():
+    for fname, text in g.get('files', {}).items():
         with open(os.path.join(data, fname), 'w', encoding='utf-8') as f:
             f.write(text)
     rel = os.path.relpath(work, build.ROOT)

@@ -1,6 +1,6 @@
 # From the Net Square
 
-* [From the Net Square](overview.md) - Challenging a player from his card in the Net Square: Battle and Team up in BN6's chat boxes, offered where both NetPasses hold the Arena stamp, the question and answer, and the New 3DS declining.
+* [From the Net Square](overview.md) - Challenging a player from his card in the Net Square: Battle and Team up in BN6's chat boxes, offered where both devices support NetBattles, the question and answer, and the New 3DS declining.
 * [Full rules](full-rules.md) - Full rules in the Arena: BN5's installs recorded once (`xinstall_log.c`) and taken into both pair cores, the record's hash in the pair's, Souls carried across the cable (`arena_souls.c`), what one GBA alone writes.
 * [Rematches and the referee](rematches.md) - Rematches from the result card (issue #167): Again with NAME?, both Yeses needed, sent as ARENA's challenge answered at once (`square_arena.c`), and the referee by the ring calling bouts and keeping the count.
 * [The two-client proof](two-client-proof.md) - The two-client proof of 18 October 2026: two host builds fight a NetBattle from the Square through a local server, stalls, hashes, a desync and a reset caught, a mixed pair before v9, a rematch.

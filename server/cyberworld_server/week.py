@@ -42,13 +42,7 @@ an older build carries none (`start_none`) and is taken as before. Like
 the rest these are the game's claims: they catch a broken install or an
 edited save, not a modified game.
 
-The Board is every game's to read (a WEEK_BOARD after every WELCOME);
-posting a dive takes the full set (protocol v9, protocol.full_set), a
-post from a game without it refused with NOTICE notice_pass. A system
-that reads one extra ROM at most (v18) trades with one game beside BN6's
-and still posts none: what a seed makes of a dive goes by the ROMs read
-(BN4's areas, Navis, viruses and chips), so its dive is not the net the
-Board's others dived (docs/online/netpass.md).
+Every player receives WEEK_BOARD after WELCOME.
 
 GET /week (`Weeks.public`) says of the week what the Board says, to
 anyone, over HTTP: its number and its first and last second, how many
@@ -299,8 +293,6 @@ class Weeks:
 
     async def handle(self, player, data):
         entry = read_post(data)
-        if await self.server.without_pass(player):
-            return
         identity = player.identity.hex()
         refused = self.refusal(entry, identity)
         if refused:
@@ -326,8 +318,7 @@ class Weeks:
                      flags=(WON if won else 0) | (flags & PULLED), minutes=minutes, hash=1, party=party,
                      pulled=bool(flags & PULLED), start=start)
         identity = player.identity.hex()
-        refused = None if protocol.full_set(player.roms) else (0, "no full NetPass")
-        refused = refused or self.refusal(entry, identity)
+        refused = self.refusal(entry, identity)
         if refused:
             LOG.info("week: %s's dive end not posted: %s", player.name, refused[1])
             return

@@ -48,6 +48,7 @@ bool online_wire_look(const uint8_t look[2 * ONLINE_LOOK_CHANNELS]) {
 
 static bool read_peers(const uint8_t *data, size_t size, uint32_t now, OnlineSnapshot *snapshot) {
 	if (size < 2 || data[1] >= ONLINE_MAX_PLAYERS || size != 2 + (size_t)data[1] * ONLINE_PEER_BYTES) return false;
+	const unsigned flags = ONLINE_PEER_NO_ARENA | ONLINE_PEER_DIVING | (3u << ONLINE_BUSY_SHIFT) | (3u << ONLINE_LINK_SHIFT);
 	snapshot->peer_count = data[1];
 	for (size_t i = 0; i < snapshot->peer_count; ++i) {
 		const uint8_t *in = data + 2 + i * ONLINE_PEER_BYTES;
@@ -58,16 +59,13 @@ static bool read_peers(const uint8_t *data, size_t size, uint32_t now, OnlineSna
 		peer->facing = in[32];
 		memcpy(peer->name, in + 33, ONLINE_NAME_BYTES);
 		peer->name[ONLINE_NAME_BYTES] = '\0';
-		/* (v13: his ROMs, what he is busy with and his link's bars; v17: BN4's ROM, bit 5; v18: bit 6, his system reads
-		 * one extra ROM at most; v19: bit 7, he dives; every bit has its meaning) */
-		const uint8_t roms = ONLINE_ROMS_BN5 | ONLINE_ROMS_BN4 | ONLINE_ROMS_ONE_EXTRA;
-		peer->roms = in[49] & roms;
+		peer->no_arena = (in[49] & ONLINE_PEER_NO_ARENA) != 0;
 		peer->busy = (uint8_t)(in[49] >> ONLINE_BUSY_SHIFT & 3u);
 		peer->link = (uint8_t)(in[49] >> ONLINE_LINK_SHIFT & 3u);
 		peer->diving = in[49] & ONLINE_PEER_DIVING;
 		/* (v30: his look's six bytes, bounded as the server bounds them) */
 		memcpy(peer->look, in + 50, sizeof peer->look);
-		if ((in[49] & ~(roms | ONLINE_PEER_DIVING)) >> (ONLINE_LINK_SHIFT + 2) || !peer->id || peer->id == snapshot->player_id || peer->facing > 7 ||
+		if ((in[49] & ~flags) || !peer->id || peer->id == snapshot->player_id || peer->facing > 7 ||
 		    !online_wire_name(peer->name) || !identity_valid(peer->identity) || !online_wire_look(peer->look)) return false;
 		if (peer->x < -ONLINE_COORDINATE_LIMIT || peer->x > ONLINE_COORDINATE_LIMIT ||
 		    peer->y < -ONLINE_COORDINATE_LIMIT || peer->y > ONLINE_COORDINATE_LIMIT ||

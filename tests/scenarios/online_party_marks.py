@@ -17,7 +17,6 @@ as on the dev's field of four."""
 import scenarios_online as online
 from scenarios_online import soon
 
-NEEDS = ('bn5', 'bn4')   # (the dive takes the NetPass's DeepNet stamp: the full set)
 PORTAL = 'place -108 182 3; wait 10'    # before the week's portal, facing it (seed 120's Square)
 LONG = 'wwwwwwwwwwwwwwww'              # a name of sixteen wide letters, the most a name has: cut to a panel
 # (the field's turns go on, each game's keys there a bot's; not quiet: the battle step goes through BN6's roll)
@@ -54,7 +53,7 @@ MANY = {
             ('expect', 'mark2~crew'),
         ]),
     'crew-battle': dict(
-        START=BOT, NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL}, GAMES={LONG: BOT}, STEPS=online.course(
+        START=BOT, NEEDS=online.NEEDS, SERVER=True, GAMES={LONG: BOT}, STEPS=online.course(
             online.into_square(), dive(),
             online.into_square(LONG), dive(LONG),
             soon('divers~Www', '', 600),
@@ -92,7 +91,7 @@ def crew_battle(others):
     games = [''] + list(others)
     n = len(games)
     names = ' '.join(g.capitalize() for g in ['alpha'] + list(others))
-    return dict(START=BOT, NEEDS=NEEDS, SERVER=True, FILES={'netpass.ini': online.SEEN_FULL}, GAMES={g: BOT for g in others},
+    return dict(START=BOT, NEEDS=online.NEEDS, SERVER=True, GAMES={g: BOT for g in others},
                 STEPS=online.course(
         *[part for g in games for part in online.course(online.into_square(g), dive(g))],
         ('sleep', 1.5),

@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "11. The Net Square's gate"
-description: "The Net Square's gate (epic #120): going online at BN6's white teleporter in Lan's HP, beside a Mr.Prog keeper (`lanhp.c`, `director_gate.c`), not from a menu; consent, name, the NetPass strip, servers in `network.ini`."
+description: "The Net Square's gate (epic #120): going online at BN6's white teleporter in Lan's HP, beside a Mr.Prog keeper (`lanhp.c`, `director_gate.c`), not from a menu; consent, name, servers in `network.ini`."
 tags: [world, home]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T01:20:45Z }
 ---
@@ -33,16 +33,6 @@ pad leads on or back and the white one leads to other players. Built in
 - with no name chosen yet, he asks for one first: the name field opens
   over the game, then his question;
 - after that MegaMan asks "To the Net Square,Lan?" each time.
-
-While he asks, the NetPass's stamps show in a strip over the top of the
-screen: the pass's level ("Square pass", or "★ Full pass") and its four
-stamps, Square, Arena, Trade and DeepNet, each held or open (issue #131,
-[The NetPass](../../online/netpass.md)). The player sees what this visit opens
-before saying Yes: with BN6's ROM alone the Square, with BN5's beside it
-NetBattles, trades and the week's dive too. It is the pass Lan's PET
-opens ([The PET](../../game/pet.md#the-netpass), The NetPass), the honest feedforward of the
-game-design skill: no character says which game earns a stamp, and the
-strip asks nothing of its own.
 
 A Yes saves the run where MegaMan stands (the write confirmed: a failed
 save keeps him home, the game's note "Run not saved" and MegaMan's "Let's

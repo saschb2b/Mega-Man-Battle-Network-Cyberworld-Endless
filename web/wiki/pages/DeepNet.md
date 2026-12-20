@@ -2,14 +2,13 @@
 title: DeepNet
 summary: The week's DeepNet is a net each server opens every Monday, the same for everyone who dives it and dived together from the same start, with a Board of the deepest dives; it pays nothing.
 categories: Online
-sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/GUIDE.md, docs/online/weekly-net.md, docs/online/shared-dive.md, docs/game/meta/weekly-net.md, docs/online/netpass.md, docs/online/not-yet.md, server/README.md
+sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/GUIDE.md, docs/online/weekly-net.md, docs/online/shared-dive.md, docs/game/meta/weekly-net.md, docs/online/not-yet.md, server/README.md
 redirects: Weekly_net, Week's_DeepNet, Dive
 image: shots/weekly-29.png
 caption: The purple portal at the weekly dock
 infobox:
   Kind: Weekly net
   Reached: The weekly dock in [[Net_Square]]; the title's CONTINUE while a dive is unfinished
-  Needs: The DeepNet stamp on the [[NetPass]], which takes the full set: BN6, BN5 and BN4's ROMs. The Board's ranking reads without it
   Opens: Every Monday, 00:00 UTC, a net a server
   Start: The short net, the Standard folder, [[Threat|threat]] 0, no helpers, no Cross
   Crew: Up to 4
@@ -26,7 +25,7 @@ So is the start: the short net, the Standard [[Starting_folders|folder]], threat
 
 ## Diving
 
-Follow WEEKLY from the welcome plaza to the dock. The purple portal offers the dive to a pass with the DeepNet stamp in one question that says how many dive right now ("3 NAVIS DIVING! DIVE IN?"). Yes warps MegaMan straight onto the dive's first layer. Your first dive of a week hears the week's dates first, its cursor on **No**; after that the cursor starts on Yes.
+Follow WEEKLY from the welcome plaza to the dock. The purple portal offers the dive in one question that says how many dive right now ("3 NAVIS DIVING! DIVE IN?"). Yes warps MegaMan straight onto the dive's first layer. Your first dive of a week hears the week's dates first, its cursor on **No**; after that the cursor starts on Yes.
 
 Your run in progress waits in its own save, untouched. While a dive is unfinished the title's CONTINUE takes you straight back onto its layer (it says "Dive L3"), linked to the Square again as you land. When the dive ends, won or [[Deletion|deleted]], CONTINUE is your run again. The portal also offers an unfinished dive: **Keep diving**, **Start over** or **Not now**.
 

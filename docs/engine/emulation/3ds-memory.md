@@ -111,10 +111,9 @@ others 1-6):
 
 So all three leave 14 MB under the rule. A third extra ROM is modelled
 this way before a 3DS reads it (`start_3ds.c`'s `_Static_assert` on
-`XROM_COUNT` stops the build until someone has). Online, a system that
-reads fewer games than there are is still a thing on the wire, for the
-3DS games of 0.24.0 and older
-([A system with room for one game](../../online/netpass.md#a-system-with-room-for-one-game)).
+`XROM_COUNT` stops the build until someone has). Since [protocol
+v37](../../online/server-and-wire.md), the server requires all three
+game identities at login on every system.
 
 What the limit was measured by, kept as it was written: modelled on 4
 November 2026 (`python3 tools/heap3ds.py --cases bn5,bn4,all --seeds

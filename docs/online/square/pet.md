@@ -1,18 +1,15 @@
 ---
 type: Feature
 title: "The PET in the Square"
-description: "BN6's PET in the Net Square (`square_pet.c`): START opens it there as everywhere, what each of its screens writes, the record that carries those bytes home onto the gate's checkpoint (`pet_carry.c`, `run.pet`), Save's note, R:NETPASS on its menu, and what a folder made there means for a NetBattle and a trade."
+description: "BN6's PET in the Net Square (`square_pet.c`): START opens it there as everywhere, what each of its screens writes, the record that carries those bytes home onto the gate's checkpoint (`pet_carry.c`, `run.pet`), Save's note, and what a folder made there means for a NetBattle and a trade."
 tags: [online, pet]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
 ---
 
 # The PET in the Square
 
-The owner, 11 November 2026: in the Net Square START opened the NetPass,
-and nothing opened BN6's PET, so a folder could not be tuned before a
-NetBattle. "Online pass should not block our normal mmbn menu." START
-now opens BN6's own PET there, every screen of it BN6's own on the
-game's own core, and what it changes comes home.
+START opens BN6's PET in the Net Square. A player can tune a folder
+before a NetBattle and bring the changes home.
 
 ## Why it was shut
 
@@ -23,7 +20,7 @@ Everything the Square's game wrote goes with it. A NetBattle and the
 card other players read were made from MegaMan as read once on arrival
 (`online_snapshot_read`). So a folder edited in the Square's PET was lost
 at home and was not the folder the next NetBattle fought with. The PET
-was shut for that, START given to the NetPass instead.
+was shut for that reason.
 
 Measured (the game on a local server, `--dev nocarry` for the old way
 home; the dev step `dump` writes the work RAM and the save RAM now, two
@@ -43,7 +40,7 @@ Square, against BN6's kept data (its save block, `0x02000000` to
 | MegaMan, NaviCust RUN | the board's grid and placed list, a key item's count and its check (`0x02004A8C` on), NaviStats, the command line's list (`BN6_NAVICUST_LINE`) | yes |
 | SubChip | a key item's count and its check, HP | yes |
 | E-Mail, KeyItem | nothing (Dad's mails are never marked) | - |
-| Library, Options, the Jukebox, the NetPass | nothing of the game's (the engine's own screens) | - |
+| Library, Options, the Jukebox | nothing of the game's (the engine's own screens) | - |
 | Save | nothing: the run was saved at the gate | a note says so |
 
 As the PET closes BN6 enters the map again, which clears its
@@ -85,25 +82,6 @@ corner as a run's "Run saved" does: "Run saved at the gate". No
 character says it ([Voice](../../voice/rules.md), What nobody says). A
 checkpoint taken in the Square would save the Square's map as the run's.
 
-## The NetPass
-
-Outside the Square the pass opens from KeyItem, and it does in the
-Square too. START was its one-press key there; R on the PET's menu is
-now, two presses from the map. BN6 leaves L, R and SELECT unused on that
-menu. START and B leave. The NetPass shortcut stands by the status
-strip with the current binding (`control_tag`,
-[The PET's screens](../../engine/ui.md#clear-title-stripes)).
-
-The lens (the game-design skill, interface): the PET is where BN6's
-players look for their folder, so START does there what it does
-everywhere (consistency, Hodent and Nielsen); the pass is a status card
-read now and then, so it costs a press more and is named where the
-player already is (a contextual prompt on the one screen it works from,
-recognition over recall), not a chord on the map nobody would find.
-SELECT would read against the menu's own SELECT label; L and R are the
-PET's page keys. Whether the hint shows outside the Square too is the
-owner's call (asked 11 November 2026).
-
 ## A NetBattle after an edit
 
 Each time the PET closes with something changed, MegaMan as carried is
@@ -111,9 +89,8 @@ read again from the Square's game and his card sent again
 (`online_visit_carried_again`). The next challenge checks him as before
 (`mine_goes`, `arena_loadout_check`), the same checks the other game
 makes: BN6's own editor keeps a folder at thirty chips and within its
-Mega and Giga limits, and the Arena takes only games with the full pass,
-so every chip of his folder is one the other game holds
-([The NetPass](../netpass.md)). A rematch whose MegaMan changed goes the
+Mega and Giga limits. Both games have the same chip registry. A
+rematch whose MegaMan changed goes the
 whole way in again, not from the kept pair.
 
 Shown, two games on a local server: Kei put FireBrn1 F first in his

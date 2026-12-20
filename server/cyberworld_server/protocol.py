@@ -97,15 +97,8 @@ class ProtocolError(Exception):
 
 
 def read_hello(data):
-    """HELLO checked: its name, guest key, channel, the ROMs its game has
-    (protocol.json's roms_bn5 bit where BN5 Double Team DS's identity came,
-    roms_bn4 where BN4's did, v17; roms_one_extra where its system
-    reads one game's ROM beside BN6's at most, the channel's hello_one_extra
-    bit, v18: pass_full)
-    and whether it takes back a place held (the channel's hello_resume bit,
-    protocol v10: a game come back after its link dropped, holds.py), and
-    whether its system cannot run the Arena (hello_no_arena, v19: a party's
-    linked fighter, party.py)."""
+    """Validate all three cartridge identities before creating or resuming a session.
+    Return name, guest key, requested channel, resume and Arena limitation."""
     # (which side is behind, so the game can say where the newer one is: the
     # version read first, as another version's HELLO may be shaped otherwise; v10)
     version = hello_version(data)
@@ -126,13 +119,9 @@ def read_hello(data):
         raise ProtocolError("Square generation mismatch", 3)
     if rom != SPEC["rom_code"].encode() or digest.hex() != SPEC["rom_sha1"]:
         raise ProtocolError("BN6 identity mismatch", 4)
-    # (BN5's: all zeros, or the code and hash of Double Team DS (USA))
-    bn5 = any(rom5) or any(digest5)
-    if bn5 and (rom5 != SPEC["bn5_code"].encode() or digest5.hex() != SPEC["bn5_sha1"]):
+    if rom5 != SPEC["bn5_code"].encode() or digest5.hex() != SPEC["bn5_sha1"]:
         raise ProtocolError("BN5 identity mismatch", 15)
-    # (BN4's, v17: the same, either US edition or none)
-    bn4 = any(rom4) or any(digest4)
-    if bn4 and (rom4, digest4.hex()) not in (
+    if (rom4, digest4.hex()) not in (
             (SPEC["bn4_code"].encode(), SPEC["bn4_sha1"]),
             (SPEC["bn4_blue_code"].encode(), SPEC["bn4_blue_sha1"])):
         raise ProtocolError("BN4 identity mismatch", 15)
@@ -142,12 +131,10 @@ def read_hello(data):
     if not re.fullmatch(rb"[A-Za-z0-9][A-Za-z0-9 _-]{0,15}", name):
         raise ProtocolError("Use 1-16 ASCII letters, digits, spaces, _ or -", 5)
     resume = bool(channel & SPEC["hello_resume"])
-    roms = (SPEC["roms_bn5"] if bn5 else 0) | (SPEC["roms_bn4"] if bn4 else 0)
-    # (v18: a system that reads one extra ROM at most says so; one that names both games' ROMs reads both)
-    if channel & SPEC["hello_one_extra"] and not (bn5 and bn4):
-        roms |= SPEC["roms_one_extra"]
-    bits = SPEC["hello_resume"] | SPEC["hello_one_extra"] | SPEC["hello_no_arena"]
-    return name.decode("ascii").rstrip(), key, channel & ~bits, roms, resume, bool(channel & SPEC["hello_no_arena"])
+    requested = channel & ~(SPEC["hello_resume"] | SPEC["hello_no_arena"])
+    if requested > 256:
+        raise ProtocolError("Invalid channel")
+    return name.decode("ascii").rstrip(), key, requested, resume, bool(channel & SPEC["hello_no_arena"])
 
 
 def hello_version(data):
@@ -158,50 +145,12 @@ def hello_version(data):
     return struct.unpack_from("!H", data, 1)[0]
 
 
-def full_set(roms):
-    """Whether a session's ROMs (HELLO's bits, as read_hello keeps them) are
-    the full set: every bit of protocol.json's roms_full, BN5 Double Team DS's
-    and BN4's (v17; BN6's identity every session has). The Square is every game's;
-    the Arena, Trade Central and the week's posts take the full set, and
-    refuse a session without it with NOTICE notice_pass (docs/online/netpass.md,
-    The NetPass)."""
-    return (roms & SPEC["roms_full"]) == SPEC["roms_full"]
-
-
-def pass_full(roms):
-    """Whether a session's pass is full (v18): every game of the set its
-    system can read is in. The full set; or, on a system that reads one extra
-    ROM at most (roms_one_extra, HELLO's word: the New 3DS), one game of the
-    set beside BN6's. It opens Trade Central, within the pair's common ground
-    (holds); the Arena, the stands and the week's posts take full_set, the
-    same installs and the same dive on every game (docs/online/netpass.md,
-    A system with room for one game)."""
-    return full_set(roms) or bool(roms & SPEC["roms_one_extra"] and roms & SPEC["roms_full"])
-
-
-def chip_game(chip):
-    """The bit of the game whose ROM a chip takes (roms_bn4, roms_bn5), 0 for
-    one of BN6's own, every game's: BN4's own ids first, as chip_bn5 counts
-    every id past BN6's."""
-    return SPEC["roms_bn4"] if chip_bn4(chip) else SPEC["roms_bn5"] if chip_bn5(chip) else 0
-
-
-def holds(roms, chip):
-    """Whether a game with these ROMs holds a chip: the common ground of a
-    trade's two games is what both hold (v18)."""
-    game = chip_game(chip)
-    return not game or bool(roms & game)
-
-
-def hello(name, key=None, channel=0, bn5=False, resume=False, bn4=None, one_extra=False, no_arena=False, **overrides):
+def hello(name, key=None, channel=0, resume=False, no_arena=False, **overrides):
     spec = dict(SPEC, **overrides)
     name = name.encode("ascii")
-    rom5 = (spec["bn5_code"].encode(), bytes.fromhex(spec["bn5_sha1"])) if bn5 else (bytes(4), bytes(20))
-    # (BN4's with BN5's unless said: the full set, as a game with every ROM sends it)
-    bn4 = bn5 if bn4 is None else bn4
-    rom4 = (spec["bn4_code"].encode(), bytes.fromhex(spec["bn4_sha1"])) if bn4 else (bytes(4), bytes(20))
+    rom5 = (spec["bn5_code"].encode(), bytes.fromhex(spec["bn5_sha1"]))
+    rom4 = (spec["bn4_code"].encode(), bytes.fromhex(spec["bn4_sha1"]))
     channel |= spec["hello_resume"] if resume else 0
-    channel |= spec["hello_one_extra"] if one_extra else 0
     channel |= spec["hello_no_arena"] if no_arena else 0
     return HELLO.pack(spec["hello"], spec["version"], spec["square_make"],
                       spec["square_hash"], spec["rom_code"].encode(),
@@ -225,19 +174,6 @@ def read_state(data):
     if any(abs(value) > SPEC["coordinate_limit"] for value in (x, y, z)) or facing > 7:
         raise ProtocolError("Position or facing outside limits", 6)
     return x, y, z, facing
-
-
-def snapshot(players, recipient, flags=None, hidden=()):
-    """SNAPSHOT: the recipient's channel's other players, each one's byte
-    his ROMs (bits 0 and 5; bit 6, v18, a system of one extra ROM at most)
-    and, since v13, `flags` (peer_flags): what he is busy with and his
-    link's bars"""
-    room = players[recipient].channel
-    # (v26: a diver at home between acts is no one on the layer, `hidden`)
-    peers = [player for player in players.values() if player.id != recipient and player.channel == room and player.id not in hidden]
-    data = bytes((SPEC["snapshot"], len(peers)))
-    flags = flags or {}
-    return data + b"".join(PEER.pack(p.id, p.identity, *p.position, p.name.encode(), p.roms | flags.get(p.id, 0), p.look) for p in peers)
 
 
 def read_look(data):
@@ -269,10 +205,10 @@ def link_bars(round_trip):
     return 3 if round_trip < SPEC["link_good_ms"] else 2 if round_trip < SPEC["link_fair_ms"] else 1
 
 
-def peer_byte(busy, round_trip):
-    """SNAPSHOT's per-peer bits beside the ROMs: busy (0 free, busy_battle,
-    busy_watch, busy_trade) and the link's bars"""
-    return busy << SPEC["busy_shift"] | link_bars(round_trip) << SPEC["link_shift"]
+def peer_byte(player, busy):
+    """Hardware, activity and latency in a SNAPSHOT peer record."""
+    return ((SPEC["peer_no_arena"] if player.no_arena else 0)
+            | busy << SPEC["busy_shift"] | link_bars(player.round_trip) << SPEC["link_shift"])
 
 
 def read_ping(data):
@@ -319,23 +255,9 @@ def error(exc):
 
 
 def chip_valid(chip, code):
-    """A chip id of BN6's tables as a game with BN5 grows them (to 511) and
-    a code (A..Z, * as 26); whose chip it is, chip_bn5 says."""
+    """A ten-bit trade chip and its code (A..Z or *)."""
     # Den calls travel with a battle folder only (xchips_partner.h).
     return 1 <= chip <= SPEC["chip_last"] and not 768 <= chip < 942 and 0 <= code <= SPEC["code_last"]
-
-
-def chip_bn5(chip):
-    """A chip only a game with BN5's ROM holds: past BN6's own ids, or one of
-    BN6's blank records, where BN5's chips are installed (src/emu/bn6_chips.h)."""
-    return chip > SPEC["bn6_chip_last"] or any(low <= chip <= high for low, high in SPEC["bn6_blank"])
-
-
-def chip_bn4(chip):
-    """A chip only a game with BN4's ROM holds (v17): BN4's own ids,
-    from protocol.json's bn4_chip_first (src/core/xchips_registry.h's
-    XREG4_PACK_FIRST); BN4's chips of a name BN6 or BN5 has are theirs."""
-    return chip >= SPEC["bn4_chip_first"] and not SPEC["bn5_team_first"] <= chip <= SPEC["bn5_team_last"]
 
 
 def read_trade(data):

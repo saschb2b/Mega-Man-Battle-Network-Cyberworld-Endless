@@ -51,7 +51,7 @@ ROUTES = {
     'pet': (TOWN, PET, 'pet'),
     **{f'pet/{name}': (TOWN, pet_entry(row), screen) for row, (name, screen) in
        enumerate(zip(PET_ROWS, ('folders', 'subchip', 'library', 'status', 'forms', 'looks', 'navi-log', 'mail', 'keyitem', 'options-display')))},
-    'jukebox': (TOWN, pet_entry(PET_ROWS.index('keyitem')) + '; press DOWN; press RIGHT; wait 14; press A; wait 40', 'jukebox'),
+    'jukebox': (TOWN, pet_entry(PET_ROWS.index('keyitem')) + '; press DOWN; wait 14; press A; wait 40', 'jukebox'),
     'layer': (NET, LAYER, 'map'),
     'battle': (NET, LAYER + '; battle; wait 240', 'battle'),
     **{f'darkloid/{name}': (NET, LAYER + f'; foes {v1:X}@52; wait 200', 'battle') for name, v1 in DARKLOIDS.items()},

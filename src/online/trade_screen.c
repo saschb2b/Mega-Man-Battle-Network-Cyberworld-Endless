@@ -177,7 +177,7 @@ static void deal_frame(void) {
 	} else if (v->stage == TRADE_WAIT) {
 		if (btn_pressed(BTN_B)) close_with(TRADE_EVENT_DECLINE, SFX_CANCEL);
 	} else if (v->stage == TRADE_SWAP) {
-		/* (the cards cross, then land with BN6's jingle, as a stamp of the NetPass's lands) */
+		/* (the cards cross, then land with BN6's jingle) */
 		if (++v->swap_t >= TRADE_SWAP_FRAMES) {
 			v->stage = TRADE_SWAPPED;
 			audio_sfx(SFX_GOT);

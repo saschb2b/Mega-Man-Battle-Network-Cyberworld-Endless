@@ -2,8 +2,7 @@
 plaza, each sees the other where he stands and as he moves, a wave from
 his card and a phrase from the strip are heard by the other, and one who
 heads home is gone from the other's Square; the plaza walked to a warp and
-each part reached through its gem; the greeter's stamp moment on a first
-visit; a full channel and the keeper's way to the next; and the server
+each part reached through its gem; an uninterrupted first visit; a full channel and the keeper's way to the next; and the server
 gone in the middle, B giving up for home or the Square going on once it
 is back; and the link broken at every stage of a try at it again, the
 game back each time, or home past the wait (issue #925)."""
@@ -11,7 +10,7 @@ import scenarios_online as online
 from scenarios_online import soon
 
 MANY = {
-    'two-meet': dict(START=online.HOME, SERVER=True, GAMES={'beta': online.HOME}, FILES={'netpass.ini': online.SEEN_SQUARE}, STEPS=online.course(
+    'two-meet': dict(NEEDS=online.NEEDS, START=online.HOME, SERVER=True, GAMES={'beta': online.HOME}, STEPS=online.course(
         online.into_square(),
         ('expect', 'peers=0'),
         ('expect', 'part=plaza'),
@@ -20,9 +19,11 @@ MANY = {
         soon('peers~Beta'),
         ('@beta', 'do', 'place 116 -52 5; wait 10'),   # Beta walks off: seen where he stands
         soon('peer~Beta at 116 -52 in plaza'),
-        # (A facing him from within reach: his card paged to its options, Wave the first)
+        # (A facing him from within reach: his card paged to More, then Wave)
         ('do', 'place 92 -52 1; wait 10'),
         ('repeat', 'press A; wait 10', 'choice=1/3', 20),
+        ('repeat', 'press DOWN; wait 6', 'choice=3/3', 8),
+        online.pick('choice=1/3'),
         online.pick('sentlast~emote 0'),
         soon('heardlast~emote 0 from Alpha', 'beta'),
         ('@beta', 'do', 'press SELECT; wait 20; press R; wait 10; press A; wait 10'),   # the strip's phrases: "Hello!"
@@ -34,7 +35,7 @@ MANY = {
     )),
 }
 
-SQUARE = dict(START=online.HOME, SERVER=True, FILES={'netpass.ini': online.SEEN_SQUARE})
+SQUARE = dict(NEEDS=online.NEEDS, START=online.HOME, SERVER=True)
 
 # (seed 120's Square, square_plan.c's places in the game's world: MegaMan arrives at 72 44, the landmark at 20 44; the
 # warps' gems in the plaza: Trade Central's 20 -148, the Arena's 212 44, the stage's -172 44; the pad's ways: UP+RIGHT is
@@ -81,18 +82,19 @@ MANY['parts-by-their-gems'] = dict(SQUARE, STEPS=online.course(
     ('do', 'place -492 -20 1; wait 10'),
     soon('part=plaza'),
 ))
-# (the full set and no netpass.ini: a full pass whose stamps were never seen)
-MANY['first-visit-stamp'] = dict(START=online.HOME, SERVER=True, NEEDS=('bn5', 'bn4'), STEPS=online.course(
-    online.paged(),
-    ('do', 'place 16 72 3; wait 10'),
-    soon('visit=square', '', 900),
-    soon('chat=open', '', 600),                    # the greeter's word on the stamp
-    ('repeat', 'press A; wait 10', 'screen=netpass', 20),   # the pass up, its stamp landing
+# On either visit control returns after the login beam, with no extra inputs.
+MANY['first-and-return-visit'] = dict(SQUARE, STEPS=online.course(
+    online.into_square(),
     ('do', 'wait 120'),
-    ('repeat', 'press A; wait 10', 'screen=square', 20),
-    soon('held=none'),
+    ('expect', 'screen=square'),
+    ('expect', 'chat=closed'),
+    ('expect', 'held=none'),
+    ('expect', 'weekoffer=new'),
+    ('repeat', 'press START; wait 40', 'screen=pet', 6),
+    ('do', 'press R; wait 20'),
+    ('expect', 'screen=pet'),
+    ('repeat', 'press B; wait 45', 'visit=square', 6),
     online.home_again(),
-    # (the second visit: no moment)
     ('do', 'place -40 -8 7; wait 20; place 16 72 3; wait 10'),
     soon('visit=square', '', 900),
     soon('held=none', '', 600),

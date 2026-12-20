@@ -63,11 +63,10 @@ class StandsTests(unittest.IsolatedAsyncioTestCase):
         await self.server.close()
         self.dir.cleanup()
 
-    async def connect(self, name, full=True, **identity):
-        """A game in the channel: with the full set (BN6's, BN5's and BN4's ROMs), or BN6's alone; `identity` what else its HELLO says."""
+    async def connect(self, name, **identity):
         client = Client()
         self.clients.append(client)
-        welcome = await client.open(self.port, name, bn5=full, **identity)
+        welcome = await client.open(self.port, name, **identity)
         return client, struct.unpack("!I", welcome[5:9])[0]
 
     async def battle(self):
@@ -152,18 +151,13 @@ class StandsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(over[-1][8:], (40, 100, 0, 100, 1, 5, 1, 2, 1, 0))   # (the last: no team bout, v12)
         self.assertFalse(self.server.stands.watching)
 
-    async def test_watching_needs_the_full_set_and_the_stands_are_every_games(self):
+    async def test_spectating_needs_arena_support_but_everyone_sees_the_stands(self):
         a, b, a_id, b_id, match = await self.battle()
-        c, _ = await self.connect("Gamma", full=False)
+        c, _ = await self.connect("Gamma", no_arena=True)
         entries = await self.stands_until(c, lambda e: e and e[0][0] == match)
         self.assertEqual((entries[0][1:3], entries[0][5]), ((a_id, b_id), 1))
         await c.send(watch(1, match))
-        self.assertEqual(struct.unpack("!H", (await c.message(SPEC["notice"]))[1:3])[0], SPEC["notice_pass"])
-        self.assertFalse(self.server.stands.watching)
-        # (v18: nor a system of one extra ROM, its pass full with one game: it could not build the battle's pair)
-        e, _ = await self.connect("Epsilon", bn4=False, one_extra=True)
-        await e.send(watch(1, match))
-        self.assertEqual(struct.unpack("!H", (await e.message(SPEC["notice"]))[1:3])[0], SPEC["notice_pass"])
+        self.assertEqual(struct.unpack("!H", (await c.message(SPEC["notice"]))[1:3])[0], 18)
         self.assertFalse(self.server.stands.watching)
         await c.send(watch(2, match))       # (a stop: never refused)
         await c.send(bytes((SPEC["ping"],)) + b"\0\0\0\1")

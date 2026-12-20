@@ -137,7 +137,7 @@ static void mix_sources(int16_t *out, int frames) {
 		return;
 	}
 	external(out, frames);
-	/* (a PET screen's sounds over the held game: the Arena's way in and its card, the NetPass, Trade Central;
+	/* (a PET screen's sounds over the held game: the Arena's way in and its card, Trade Central;
 	 * the engine's music while a screen of its own holds the game: the game's song carried on, music_carry.h) */
 	if (in_ring || !mp2k_busy()) return;
 	static int16_t fx[4096 * 2];

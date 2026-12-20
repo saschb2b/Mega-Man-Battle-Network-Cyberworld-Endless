@@ -107,7 +107,7 @@ BN4's net and Undernet themes, its battle and boss themes and its tournament son
 
 ## Online
 
-BN4's ROM is the third game of the [[NetPass]]'s full set: the Arena, Trade and DeepNet stamps need BN6's, BN5's and BN4's. A BN4 chip that plays can be traded and fought with in a [[NetBattles|NetBattle]].
+A BN4 chip that plays can be traded and fought with in a [[NetBattles|NetBattle]].
 
 ## Not moved yet
 
@@ -118,7 +118,6 @@ BN4's ROM is the third game of the [[NetPass]]'s full set: the Arena, Trade and 
 ## History
 
 - {{v|0.20.0}}: Battle Network 4 joins the runs.
-- {{v|0.21.0}}: it joins the NetPass's full set.
 - {{v|0.24.1}}: the New 3DS reads BN4's ROM beside BN5's.
 - {{v|0.25.0}}: SOUL BN4 became a form for the whole run. The tournament moved to its own ring.
 - {{v|0.26.0}}: LaserMan and the December guest ColdMan can guard deep acts. Four more Navis joined the tournament. Bass and Duo can appear on a crowned route.

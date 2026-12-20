@@ -9,8 +9,7 @@ battle's setup and then all of it, from the first frame, a little a tick
 his game builds the same pair and runs it from the keys, behind the
 players. Nothing a spectator sends reaches the battle, and a slow
 spectator only falls behind: the players' relay never waits on him.
-Watching takes the full set as fighting does (protocol.full_set; NOTICE
-notice_pass otherwise).
+Watching needs a system that can run the battle.
 
 Every game of the channel, a game that cannot watch among them, is told
 the channel's battles in STANDS: who fights whom, how many watch and
@@ -181,14 +180,11 @@ class Stands:
 
     async def watch(self, player, data):
         action, match_id = protocol.read_watch(data)
-        # (a stop is never refused: only watching takes the full set)
         if action == 2:
             self.stop(player.id)
             return
-        if not self.server.arena_on:
-            await self.server.notice(player, 18, "The Arena is closed on this server")
-            return
-        if await self.server.without_pass(player):
+        if not self.server.arena_on or player.no_arena:
+            await self.server.notice(player, 18, "The Arena is unavailable")
             return
         book = self.books.get(match_id)
         if not book or book.over_time is not None or book.broken or book.channel != player.channel:

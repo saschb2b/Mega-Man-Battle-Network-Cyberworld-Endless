@@ -42,7 +42,6 @@ BN6_ONLY = ()
 
 # ---- the footage: games in a Square of their own, at once ----
 
-STAMPED = {'netpass.ini': 'stamps=4\n'}   # (the stamp moment seen before: no greeter's ceremony)
 ARRIVE = 1232                             # (in the Square, the log-in beam: the frame, through the gate at once)
 
 
@@ -138,7 +137,7 @@ def meet_game(i):
     v.at(26 + 0.4 * i, emote(v, i % 2))
     v.at(40)
     first = 1150 if i < 2 else v.frame(12)
-    return dict(name=OPERATORS[i].lower(), operator=OPERATORS[i], delay=DELAYS[i], script=v.s, files=STAMPED,
+    return dict(name=OPERATORS[i].lower(), operator=OPERATORS[i], delay=DELAYS[i], script=v.s,
                 first=first, last=v.t)
 
 
@@ -181,11 +180,11 @@ def battle_scene():
     dex.at(55)
     hp = ['arenahp=40']
     return {'games': [
-        dict(name='mira', operator='Mira', delay=0, script=mira.s, dev=['arenaboth'] + hp, files=STAMPED,
+        dict(name='mira', operator='Mira', delay=0, script=mira.s, dev=['arenaboth'] + hp,
              first=mira.frame(4), last=mira.t),
-        dict(name='kei', operator='Kei', delay=1, script=kei.s, dev=['arenaboth'] + hp, files=STAMPED,
+        dict(name='kei', operator='Kei', delay=1, script=kei.s, dev=['arenaboth'] + hp,
              first=kei.frame(4), last=kei.t),
-        dict(name='dex', operator='Dex', delay=2, script=dex.s, files=STAMPED,
+        dict(name='dex', operator='Dex', delay=2, script=dex.s,
              first=dex.frame(9), last=dex.t),
     ]}
 

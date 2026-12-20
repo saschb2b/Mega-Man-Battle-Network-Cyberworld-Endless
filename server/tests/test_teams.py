@@ -45,10 +45,10 @@ class TeamTests(unittest.IsolatedAsyncioTestCase):
         await self.server.close()
         self.dir.cleanup()
 
-    async def connect(self, name, full=True, resume=False):
+    async def connect(self, name, resume=False):
         client = Client()
         self.clients.append(client)
-        welcome = await client.open(self.port, name, bn5=full, key=name.encode().ljust(16, b"k"), resume=resume)
+        welcome = await client.open(self.port, name, key=name.encode().ljust(16, b"k"), resume=resume)
         return client, struct.unpack("!I", welcome[5:9])[0]
 
     async def dropped(self, who):

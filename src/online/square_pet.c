@@ -13,7 +13,6 @@
 #include "gamecall.h"
 #include "jukebox.h"
 #include "library.h"
-#include "netpass_screen.h"
 #include "online_square.h"
 #include "online_visit.h"
 #include "pet.h"
@@ -127,12 +126,6 @@ bool square_pet_open(void) {
 	return mode == BN6_MODE_SUBMENU || mode == BN6_MODE_MAIL || (mode == BN6_MODE_GAME && emu_read8(BN6_GAMESTATE) == BN6_SUB_PET);
 }
 
-/* the PET's first menu, taking input */
-static bool on_menu(void) {
-	return emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME && emu_read8(BN6_GAMESTATE) == BN6_SUB_PET &&
-		(emu_read8(BN6_PET_MENU_OPEN) & 1) && !emu_read8(BN6_PET_HOLD);
-}
-
 void square_pet_noting(void) {
 	if (!S.known || !S.w) return;
 	regions_read(S.w->was);
@@ -179,24 +172,14 @@ bool square_pet_frame(void) {
 		S.saved = false;
 		S.note = 1;
 	}
+	/* The director rests in the Square. Give BN6's menus and shops their
+	 * own keys while MegaMan is off the map. */
+	cinema_on_map(emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME);
 	return changed;
 }
 
-uint32_t square_pet_keys(uint32_t keys) {
-	keys = pet_keys(keys);
-	/* (R on the PET's menu, which BN6 leaves unused there: the NetPass, its key kept from the game) */
-	if (on_menu() && !netpass_screen_shown() && btn_pressed(BTN_R)) {
-		netpass_screen_open();
-		return 0;
-	}
-	return keys;
-}
-
 void square_pet_draw(void) {
-	/* (the menu's one key a player would not guess, beside the status strip) */
-	if (S.open && on_menu() && !netpass_screen_shown()) netpass_screen_key_hint();
 	if (S.note && !S.open) cinema_note_box(P.core_x, P.core_y, "Run saved at the gate", S.note, SAVED_NOTE, true);
-	netpass_screen_draw();
 	if (!S.open) return;
 	jukebox_draw();
 	library_draw();

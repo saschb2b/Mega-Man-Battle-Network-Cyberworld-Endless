@@ -19,12 +19,10 @@ const char *arena_sent_words(const char *name);
 const char *arena_declined_words(void);
 const char *arena_gone_words(void);
 /* ... refused by the server: `name` busy (in a NetBattle, watching one, at
- * Trade Central), no longer here, the Arena closed on this server, his
- * NetPass or ours without the Arena's stamp */
+ * Trade Central), no longer here or the Arena closed. */
 const char *arena_busy_words(const char *name);
 const char *arena_not_here_words(const char *name);
 const char *arena_closed_words(void);
-const char *arena_no_stamp_words(void);
 /* Challenged by `name`: the boxes, his MegaMan's card after them
  * (square_card_facts' pages; NULL or empty: none come), read before the
  * question (its end a '\n'; epic #167, P5) */

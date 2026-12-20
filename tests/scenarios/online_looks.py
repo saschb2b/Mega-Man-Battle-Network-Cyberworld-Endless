@@ -16,7 +16,7 @@ def said(look):
     return '.'.join(p[:3]) + '/' + '.'.join(p[3:])
 
 
-SQUARE = dict(START=online.HOME, SERVER=True, FILES={'netpass.ini': online.SEEN_SQUARE})
+SQUARE = dict(NEEDS=online.NEEDS, START=online.HOME, SERVER=True)
 
 MANY = {
     'looks-seen': dict(SQUARE, GAMES={'beta': online.HOME, 'gamma': online.HOME}, STEPS=online.course(

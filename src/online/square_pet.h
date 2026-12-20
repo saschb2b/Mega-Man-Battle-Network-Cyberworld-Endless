@@ -3,8 +3,7 @@
  * Square's keys and chats rest while it is up. What it changes is noted
  * each time it closes (pet_carry.h) and carried home onto the gate's
  * checkpoint, so a folder made in the Square is the run's. Save stays the
- * gate's: a note says where the run was saved. On the PET's menu R opens
- * the NetPass, named on its band. */
+ * gate's: a note says where the run was saved. */
 #ifndef CW_SQUARE_PET_H
 #define CW_SQUARE_PET_H
 
@@ -22,11 +21,7 @@ bool square_pet_open(void);
  * with something changed: MegaMan as carried is read again (online_visit.h),
  * and a chip up for trade that is no spare any more comes down (trade_central.h) */
 bool square_pet_frame(void);
-/* The keys while the PET is up: BN6's, but for the engine's own screens
- * over it (pet.h) and R on its menu, the NetPass */
-uint32_t square_pet_keys(uint32_t keys);
-/* Over the Square's picture: the NetPass while it is up; over the PET, the
- * Jukebox and the Library too, and the menu's key hint */
+/* The saved note, Jukebox and Library over the Square. */
 void square_pet_draw(void);
 /* The PET shut and the map back for a few frames: a chat box may open */
 bool square_pet_calm(void);

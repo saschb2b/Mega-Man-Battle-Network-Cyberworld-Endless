@@ -2,14 +2,13 @@
 title: 今週のディープネット
 summary: 今週のディープネットは、各サーバーが毎週月曜に開くネット。ダイブする全員に同じネットで、同じスタートからいっしょに潜り、いちばん深いダイブが掲示板に並びます。もらえるものはありません。
 categories: Online
-sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/GUIDE.md, docs/online/weekly-net.md, docs/online/shared-dive.md, docs/game/meta/weekly-net.md, docs/online/netpass.md, docs/online/not-yet.md, server/README.md
+sources: CHANGELOG.md, docs/releases/v0.28.0.md, docs/GUIDE.md, docs/online/weekly-net.md, docs/online/shared-dive.md, docs/game/meta/weekly-net.md, docs/online/not-yet.md, server/README.md
 redirects: Weekly_net, Week's_DeepNet, Dive
 image: shots/weekly-29.png
 caption: 今週のダイブに向かう紫のポータル
 infobox:
   種類: 週がわりのネット
   行き方: [[Net_Square|ネットスクエア]]の「WEEKLY」の先にあるポータル。ダイブの途中ならタイトルのCONTINUE
-  必要なもの: [[NetPass]]のDeepNetのスタンプ。エグゼ6、5、4のROMがそろって押される。掲示板のランキングはなくても読めます
   開く日: 毎週月曜0時（UTC）、サーバーごとに1つ
   スタート: 短いネット、Standardフォルダ、[[Threat|脅威度]]0、助っ人なし、クロスなし
   クルー: 4人まで
@@ -26,7 +25,7 @@ infobox:
 
 ## ダイブする
 
-ウェルカム広場から「WEEKLY」の表示をたどると、紫のうずのポータルに着きます。DeepNetのスタンプがあるパスには、いま何人がダイブしているかを添えた質問がひとつ出ます（「3 NAVIS DIVING! DIVE IN?」）。Yesで、ロックマンはそのままダイブの最初のレイヤーへ。その週の最初のダイブでは、まず週の日付を聞き、カーソルは**No**にあります。2回目からはYesです。
+ウェルカム広場から「WEEKLY」の表示をたどると、紫のうずのポータルに着きます。いま何人がダイブしているかを添えた質問がひとつ出ます（「3 NAVIS DIVING! DIVE IN?」）。Yesで、ロックマンはそのままダイブの最初のレイヤーへ。その週の最初のダイブでは、まず週の日付を聞き、カーソルは**No**にあります。2回目からはYesです。
 
 進行中のランは別のセーブで、手つかずのまま待っています。ダイブが終わっていないあいだ、タイトルのCONTINUEはそのレイヤーにまっすぐ戻り（「Dive L3」と出ます）、着くと同時にスクエアとまたつながります。ダイブが終われば（勝っても、[[Deletion|デリート]]されても）、CONTINUEはいつものランに戻ります。ポータルでも途中のダイブを選べます：**Keep diving**（続ける）、**Start over**（やり直す）、**Not now**（あとで）。
 

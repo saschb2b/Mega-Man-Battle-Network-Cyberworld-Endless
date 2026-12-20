@@ -9,11 +9,10 @@ generated: { by: claude-code/unrecorded, at: 2026-10-22T17:15:21Z }
 # The stands
 
 The owner's decision on issue #128 (19 October 2026): a NetBattle in the
-Square is watched both ways. A game with the NetPass's Arena stamp that
-can build the battle's pair **watches it for real**, the same two cores
-run from the players' keys a second or two behind them; every game, one
-that cannot watch among them (the New 3DS, a game without the Arena
-stamp, a machine too slow to catch up), gets **the report**: each
+Square is watched both ways. A device that can build the battle's
+pair **watches it for real**, the same two cores
+run from the players' keys a second or two behind them. Every game,
+including the New 3DS, gets **the report**. It gives each
 MegaMan's HP, the last chip each used and the winner, from the referee by
 the ring and on the Board.
 
@@ -47,9 +46,8 @@ the battle itself goes on.
 
 The spectator's game (`src/online/arena_watch.c`) builds the same pair a
 player's does (`arena_boot`, both carried MegaMen as their bytes came,
-BN5's installs from its own record), so only a game with the Arena stamp
-is offered a battle to watch, and the server refuses a WATCH from one
-without the full set (NOTICE 28). At the Custom screen its pair's hash must be the players'
+BN5's installs from its own record). The server refuses WATCH on
+unsupported devices (NOTICE 18). At the Custom screen its pair's hash must be the players'
 ready, or it stops ("the two PETs here came out apart from theirs";
 "this PET's BN5 is not theirs" where the installs' records differ). Then
 it runs the pair as `arena.c` does, frame N once both sides' keys for N
@@ -72,9 +70,7 @@ is over, without both cores out of it, end it as broken off.
 In the Square (`src/online/square_watch.c`, its words in
 `stands_words.c` and `stands_text.c`): the referee's archive is his
 words, then the channel's battle as the report says it, then, where this
-game can watch it, "WANNA WATCH?" with the cursor on Yes. To a game
-without the Arena stamp he says "NO ARENA STAMP ON YOUR NETPASS!", calls
-the battle all the same and asks nothing. Yes sets the
+game can watch it, "WANNA WATCH?" with the cursor on Yes. Yes sets the
 Square's flag `0x14C4`; as the chat closes the game sends WATCH and, on
 WATCH_STATE, holds the Square's core as a battle of its own does
 (`online_visit_held`): the screen is the pair's picture, the cable's
@@ -113,9 +109,7 @@ watch and cheer, the report. The referee says it in BN6's
 Mr.Prog voice ("A NETBATTLE'S ON! ALPHA VS BETA!", "ALPHA HAS 40 HP!
 BETA HAS 20!", "ALPHA USED MINIBOMB!", "2 NAVIS WATCHING!", then "ALPHA
 BEAT BETA! WHAT A BOUT!" and the cheers), and the Board posts it
-(">NetBattle now! Alpha vs Beta", ">Alpha beat Beta! 3 cheers."). A
-chip of BN5's is named only by a game with BN5's ROM; another leaves its
-line out.
+(">NetBattle now! Alpha vs Beta", ">Alpha beat Beta! 3 cheers.").
 
 A phrase or emote said in the channel while a battle is on is a cheer:
 the server counts it for the battle and holds its EVENT from the battle's

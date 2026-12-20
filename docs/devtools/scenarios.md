@@ -245,11 +245,10 @@ A scenario asks for them (`tools/scenarios_online.py`, the runner's cast):
 import scenarios_online as online
 from scenarios_online import soon
 
-NEEDS = ('bn5', 'bn4')                 # a trade, a NetBattle and the dive take the NetPass's full set
+NEEDS = online.NEEDS                  # all three ROMs in each game
 START = online.HOME                    # Lan's HP after act 2, the gate at {server} as {name}
 SERVER = True                          # or dict(seed=120, weeks=[(name, depth, won, minutes[, pulled])], settings=dict(capacity=2))
 GAMES = {'beta': online.HOME}          # other games, started beside the first
-FILES = {'netpass.ini': online.SEEN_FULL}   # into each game's data folder before it starts
 STEPS = online.course(
     online.into_square(), online.into_square('beta'),
     soon('peers~Beta'),                # the first game's state: it sees him
@@ -324,8 +323,7 @@ STEPS = online.course(
 The state says online play in lines of its own (`online_describe`,
 `src/online/online_describe.c`; a feature's own function each): `visit
 home|calling|square|battle|watching|waiting|pet`, `visits N`, `visitended
-left|unreachable|lost|maintenance|full|name|dive|...`, `netpass
-square|trade|full`, `stamps N`, `spares N: 1Ax2 20F` (the chips a trade
+left|unreachable|lost|maintenance|full|name|dive|...`, `spares N: 1Ax2 20F` (the chips a trade
 could give, id and code), `pending 20F for 411M` (a swap kept for home),
 `dive on|none`, `divelink on|off`; in the Square `chat`, `held`, `choice
 K/N`, `squarex`, `squarey`, `facing`, `part plaza|trade|arena|stage`,
@@ -340,7 +338,7 @@ none|offered|waiting|answered|accepted|done|cancelled` with `tradewith`,
 battle|over` with `arenacard won|lost|stopped`, `arenahp MINE HIS`, `rematch`,
 `arenalooks on|none` (the bout's looks, [Looks in a NetBattle](../online/arena/looks.md))
 and `arenastop apart|left|...` (why the last match stopped), `arenaask MS ms window W guessed|kept|first|set|delay past MS` (the last challenge's or Yes's ask: the round trip, the window and where it came from, what of the trip it leaves uncovered) (`square_arena_describe`), `bouts N`, `bout won against NAME won 1 lost 0`,
-`weekoffer none|new|again|on|trade|stamp`, `week N`, `weekboard WORDS`; on
+`weekoffer none|new|again|on|trade`, `week N`, `weekboard WORDS`; on
 a dive with its link `divers N: NAMES`, `diver NAME at X Y`, `tags N:
 NAMES` (the names shown over the divers' heads, `NAME+K` where K more
 stand under one, `NAME*` a crewmate's; `dive_people_describe`), `rings

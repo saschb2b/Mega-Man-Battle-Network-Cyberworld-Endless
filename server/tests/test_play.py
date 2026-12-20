@@ -46,13 +46,10 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         await self.server.close()
         self.dir.cleanup()
 
-    async def connect(self, name, full=True, bn4=None, one_extra=False):
-        """A game in the channel: with the full set (BN6's, BN5's and BN4's ROMs), or BN6's alone; `bn4` False
-        the full set less BN4's (v17), True with `full` False BN4's alone; `one_extra` on a system that reads one
-        extra ROM at most (v18: the New 3DS)."""
+    async def connect(self, name, **identity):
         client = Client()
         self.clients.append(client)
-        welcome = await client.open(self.port, name, bn5=full, bn4=full if bn4 is None else bn4, one_extra=one_extra)
+        welcome = await client.open(self.port, name, **identity)
         return client, struct.unpack("!I", welcome[5:9])[0]
 
     async def trade_state(self, client):
@@ -254,25 +251,24 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         a, a_id = await self.connect("Alpha")
         b, b_id = await self.connect("Beta")
         c, _ = await self.connect("Gamma")
-        bn5 = SPEC["roms_full"]   # (a game of the full set: BN5's bit and BN4's, v17)
         # (a round trip said in PING: Beta's link three bars, then one)
         await b.send(bytes((SPEC["ping"],)) + b"\0\0\0\1" + struct.pack("!H", 60))
-        await self.snapshot_byte(c, b_id, bn5 | 3 << SPEC["link_shift"])
+        await self.snapshot_byte(c, b_id, 3 << SPEC["link_shift"])
         await b.send(bytes((SPEC["ping"],)) + b"\0\0\0\2" + struct.pack("!H", 250))
-        await self.snapshot_byte(c, b_id, bn5 | 1 << SPEC["link_shift"])
+        await self.snapshot_byte(c, b_id, 1 << SPEC["link_shift"])
         # (a challenge waiting is not busy; a battle under way is, both of them)
         await a.send(arena(1, b_id, 40))
         match_id = (await self.arena_state(a))[2]
-        await self.snapshot_byte(c, a_id, bn5)
+        await self.snapshot_byte(c, a_id, 0)
         await b.send(arena(2, match_id, 40))
         busy = SPEC["busy_battle"] << SPEC["busy_shift"]
-        await self.snapshot_byte(c, a_id, bn5 | busy)
-        await self.snapshot_byte(c, b_id, bn5 | busy | 1 << SPEC["link_shift"])
+        await self.snapshot_byte(c, a_id, busy)
+        await self.snapshot_byte(c, b_id, busy | 1 << SPEC["link_shift"])
         self.assertEqual(protocol.link_bars(0), 0)
         self.assertEqual([protocol.link_bars(ms) for ms in (99, 100, 199, 200)], [3, 2, 2, 1])
 
-    async def test_bn5_chips_trade_between_two_full_sets(self):
-        a, a_id = await self.connect("Alpha")
+    async def test_bn5_chips_trade_without_arena(self):
+        a, a_id = await self.connect("Alpha", no_arena=True)
         c, c_id = await self.connect("Gamma")
         await a.send(trade(1, c_id, (411, 12)))
         trade_id = (await self.trade_state(a))[2]
@@ -284,38 +280,6 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         await c.send(trade(3, trade_id, (214, 3), (411, 12)))
         done = await self.trade_state(c)
         self.assertEqual((done[1:4], done[5:]), ((5, trade_id, a_id), (214, 3, 411, 12)))
-
-    async def test_trade_central_needs_the_full_set(self):
-        a, a_id = await self.connect("Alpha")
-        b, b_id = await self.connect("Beta", full=False)
-        c, c_id = await self.connect("Gamma")
-        # (from a game without it: a proposal, a take, a post; to one: a proposal, a take of its offer)
-        await b.send(trade(1, a_id, (5, 2)))
-        self.assertEqual(await self.notice(b), SPEC["notice_pass"])
-        await a.send(trade(1, b_id, (5, 2)))
-        self.assertEqual(await self.notice(a), SPEC["notice_pass"])
-        self.assertFalse(self.server.trades.open)
-        await c.send(offer((5, 2), 0))
-        self.assertEqual(await self.board(b, 1), [(c_id, 5, 2, 0)])     # (the board is every game's to read)
-        await b.send(trade(5, c_id, (10, 0), (5, 2)))
-        self.assertEqual(await self.notice(b), SPEC["notice_pass"])
-        await b.send(offer((5, 2), 0))
-        self.assertEqual(await self.notice(b), SPEC["notice_pass"])
-        self.assertNotIn(b_id, self.server.trades.offers)
-        await b.send(offer())       # (a take-down: never refused)
-        await self.no_notice(b)
-        self.server.trades.offers[b_id] = ((7, 1), 0)    # (an offer of a game without it, as no wire puts one up)
-        await a.send(trade(5, b_id, (10, 0), (7, 1)))
-        self.assertEqual(await self.notice(a), SPEC["notice_pass"])
-        self.assertFalse(self.server.trades.open)
-        # (an answer from a game without it: refused before it touches the trade, which goes on)
-        await a.send(trade(1, c_id, (5, 2)))
-        trade_id = (await self.trade_state(a))[2]
-        await self.trade_state(c)
-        await b.send(trade(2, trade_id, (10, 0), (5, 2)))
-        self.assertEqual(await self.notice(b), SPEC["notice_pass"])
-        await c.send(trade(2, trade_id, (10, 0), (5, 2)))
-        self.assertEqual((await self.trade_state(a))[1], 3)
 
     async def test_an_offer_on_the_board_taken_trades_once(self):
         a, a_id = await self.connect("Alpha")
@@ -346,13 +310,13 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.notice(c), 21)
         self.assertFalse(self.server.trades.offers)
 
-    async def test_offers_go_with_their_poster_and_bn5_chips_where_they_can_be_named(self):
+    async def test_channel_sees_all_offers_until_poster_leaves(self):
         a, a_id = await self.connect("Alpha")
-        b, _ = await self.connect("Beta", full=False)
+        b, _ = await self.connect("Beta", no_arena=True)
         c, _ = await self.connect("Gamma")
         await a.send(offer((411, 12), 3))
         self.assertEqual(await self.board(c, 1), [(a_id, 411, 12, 3)])
-        self.assertEqual(await self.board(b, 0), [])     # (BN5's chip left out for a game without its ROM)
+        self.assertEqual(await self.board(b, 1), [(a_id, 411, 12, 3)])
         # (a second post within the second: refused; then the offer changed)
         await a.send(offer((5, 2), 0))
         self.assertEqual(await self.notice(a), 22)
@@ -364,124 +328,22 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.board(b, 0), [])
         self.assertFalse(self.server.trades.offers)
 
-    async def test_bn4_joins_the_full_set(self):
-        """v17: a game with BN5's ROM and not BN4's lacks the full set: no challenge, trade or post, and the board's
-        BN4 chips are left out of its BOARD as BN5's are of a game without BN5."""
+    async def test_unavailable_arena_on_either_end(self):
         a, a_id = await self.connect("Alpha")
-        b, b_id = await self.connect("Beta", bn4=False)
-        c, _ = await self.connect("Gamma")
-        await b.send(arena(1, a_id, 0))
-        self.assertEqual(await self.notice(b), SPEC["notice_pass"])
-        await a.send(arena(1, b_id, 0))
-        self.assertEqual(await self.notice(a), SPEC["notice_pass"])
-        await b.send(offer((411, 12), 3))
-        self.assertEqual(await self.notice(b), SPEC["notice_pass"])
-        await a.send(trade(1, b_id, (700, 2)))
-        self.assertEqual(await self.notice(a), SPEC["notice_pass"])
-        await a.send(offer((700, 2), 3))
-        self.assertEqual(await self.board(c, 1), [(a_id, 700, 2, 3)])
-        self.assertEqual(await self.board(b, 0), [])     # (BN4's chip left out for a game without its ROM)
-        await asyncio.sleep(1.05)
-        await a.send(offer((411, 12), 3))
-        self.assertEqual(await self.board(b, 1), [(a_id, 411, 12, 3)])   # (BN5's it holds)
-        self.assertFalse(self.server.arena.matches)
-
-    async def test_a_system_of_one_extra_rom_trades_on_common_ground(self):
-        """v18: a system that reads one extra ROM at most (HELLO's hello_one_extra) holds a full pass with one game
-        beside BN6's. It trades with a full set, a chip both games hold; a chip of the game it lacks is refused
-        (NOTICE notice_ground) from either side. It neither battles nor is battled. With no game beside BN6's it is
-        refused as ever, and so is an ordinary system with BN5's ROM alone."""
-        ground, no_pass = SPEC["notice_ground"], SPEC["notice_pass"]
-        a, a_id = await self.connect("Alpha")
-        b, b_id = await self.connect("Beta", bn4=False, one_extra=True)
-        self.assertEqual(self.server.players[b_id].roms, SPEC["roms_bn5"] | SPEC["roms_one_extra"])
-        # (SNAPSHOT tells the others: his game, and that his system reads one at most)
-        self.assertEqual(protocol.snapshot(self.server.players, a_id)[-7], SPEC["roms_bn5"] | SPEC["roms_one_extra"])
-        # (a BN4 chip to it, and one it could not hold from it: outside the common ground, nothing begun)
-        await a.send(trade(1, b_id, (700, 2)))
-        self.assertEqual(await self.notice(a), ground)
-        await b.send(trade(1, a_id, (700, 2)))
-        self.assertEqual(await self.notice(b), ground)
-        await b.send(offer((700, 2), 0))
-        self.assertEqual(await self.notice(b), ground)
-        self.assertFalse(self.server.trades.open or self.server.trades.offers)
-        # (the board: BN4's offer left out of its BOARD, and a take of it refused though it names the chip)
-        await a.send(offer((700, 2), 0))
-        self.assertEqual(await self.board(a, 1), [(a_id, 700, 2, 0)])
-        self.assertEqual(await self.board(b, 0), [])
-        await b.send(trade(5, a_id, (5, 2), (700, 2)))
-        self.assertEqual(await self.notice(b), ground)
-        self.assertFalse(self.server.trades.open)
-        # (an answer with a BN4 chip to its proposal: called off for both)
-        await b.send(trade(1, a_id, (411, 12)))
-        trade_id = (await self.trade_state(b))[2]
-        self.assertEqual((await self.trade_state(a))[5:], (0, 0, 411, 12))
-        await a.send(trade(2, trade_id, (700, 2), (411, 12)))
-        self.assertEqual(await self.notice(a), ground)
-        self.assertEqual(((await self.trade_state(a))[1], (await self.trade_state(b))[1]), (6, 6))
-        self.assertFalse(self.server.trades.open)
-        # (no NetBattle from it or with it: the two games' installs differ)
-        await b.send(arena(1, a_id, 0))
-        self.assertEqual(await self.notice(b), no_pass)
-        await a.send(arena(1, b_id, 0))
-        self.assertEqual(await self.notice(a), no_pass)
-        self.assertFalse(self.server.arena.matches)
-        # (within the common ground: its BN5 chip for one of BN6's, done)
-        await b.send(trade(1, a_id, (411, 12)))
-        trade_id = (await self.trade_state(b))[2]
-        await self.trade_state(a)
-        await a.send(trade(2, trade_id, (5, 2), (411, 12)))
-        self.assertEqual(((await self.trade_state(a))[1], (await self.trade_state(b))[1]), (3, 3))
-        await b.send(trade(3, trade_id, (411, 12), (5, 2)))
-        await self.trade_state(b)
-        await a.send(trade(3, trade_id, (5, 2), (411, 12)))
-        done = await self.trade_state(b)
-        self.assertEqual((done[1], done[5:]), (5, (411, 12, 5, 2)))
-
-    async def test_a_full_pass_takes_a_game_or_every_game(self):
-        """v18: on a system of one extra ROM, no game beside BN6's is no pass; on any other, one game is none
-        either: its full set is still all three. BN4's alone on a system of one trades BN4's chips, not BN5's."""
-        ground, no_pass = SPEC["notice_ground"], SPEC["notice_pass"]
-        a, a_id = await self.connect("Alpha")
-        c, c_id = await self.connect("Gamma", full=False, one_extra=True)
-        d, d_id = await self.connect("Delta", bn4=False)
-        e, e_id = await self.connect("Epsilon", full=False, bn4=True, one_extra=True)
-        for other, other_id in ((c, c_id), (d, d_id)):
-            await other.send(trade(1, a_id, (5, 2)))
-            self.assertEqual(await self.notice(other), no_pass)
-            await a.send(trade(1, other_id, (5, 2)))
-            self.assertEqual(await self.notice(a), no_pass)
-            await other.send(offer((5, 2), 0))
-            self.assertEqual(await self.notice(other), no_pass)
-        self.assertFalse(self.server.trades.open or self.server.trades.offers)
-        self.assertEqual([protocol.pass_full(self.server.players[i].roms) for i in (a_id, c_id, d_id, e_id)], [True, False, False, True])
-        self.assertEqual([protocol.full_set(self.server.players[i].roms) for i in (a_id, c_id, d_id, e_id)], [True, False, False, False])
-        # (BN4's alone: its offer of a BN4 chip up, read by the full set and not by BN5's game; a BN5 chip to it refused)
-        await e.send(offer((700, 2), 0))
-        self.assertEqual(await self.board(a, 1), [(e_id, 700, 2, 0)])
-        self.assertEqual(await self.board(d, 0), [])
-        await a.send(trade(1, e_id, (411, 12)))
-        self.assertEqual(await self.notice(a), ground)
-        await a.send(trade(5, e_id, (701, 0), (700, 2)))
-        self.assertEqual((await self.trade_state(a))[1], 3)
-        self.assertEqual((await self.trade_state(e))[5:], (700, 2, 701, 0))
-
-    async def test_the_arena_needs_the_full_set(self):
-        a, a_id = await self.connect("Alpha")
-        b, b_id = await self.connect("Beta", full=False)
+        b, b_id = await self.connect("Beta", no_arena=True)
         c, c_id = await self.connect("Gamma")
-        # (a challenge from a game without it, and to one)
+        await self.snapshot_byte(c, b_id, SPEC["peer_no_arena"])
         await b.send(arena(1, a_id, 0))
-        self.assertEqual(await self.notice(b), SPEC["notice_pass"])
+        self.assertEqual(await self.notice(b), 18)
         await a.send(arena(1, b_id, 0))
-        self.assertEqual(await self.notice(a), SPEC["notice_pass"])
+        self.assertEqual(await self.notice(a), 18)
         self.assertFalse(self.server.arena.matches)
         # (an answer from one: refused before the battle is looked at; a leave never is)
         await a.send(arena(1, c_id, 0))
         match_id = (await self.arena_state(a))[2]
         self.assertEqual((await self.arena_state(c))[1:3], (1, match_id))
         await b.send(arena(2, match_id, 0))
-        self.assertEqual(await self.notice(b), SPEC["notice_pass"])
+        self.assertEqual(await self.notice(b), 18)
         await b.send(arena(3, match_id))
         self.assertEqual(await self.notice(b), 17)
         self.assertFalse(self.server.arena.matches[match_id].started)

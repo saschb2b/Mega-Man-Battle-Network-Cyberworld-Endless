@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include "bn6_fields.h"
-#include "cinema.h"
 #include "emote_strip.h"
 #include "gfx.h"
 #include "online_chat.h"
@@ -16,13 +15,14 @@
 #include "online_square.h"
 #include "online_trade.h"
 #include "online_transport.h"
+#include "pet.h"
 #include "platform.h"
 #include "reconnect_draw.h"
 #include "square_arena.h"
 #include "square_pet.h"
 #include "square_watch.h"
-#include "trade_screen.h"
 #include "square_week.h"
+#include "trade_screen.h"
 
 static OnlineSnapshot snapshot;
 static OnlineSnapshot shown;
@@ -87,7 +87,7 @@ uint32_t online_scene_keys(uint32_t keys) {
 	/* (Trade Central's screens up over the Square: the game held under them) */
 	if (trade_screen_update()) return 0;
 	/* (BN6's PET up: its keys, the Square's own at rest) */
-	if (built && square_pet_open()) return square_pet_keys(keys);
+	if (built && square_pet_open()) return pet_keys(keys);
 	return online_chat_keys(keys);
 }
 
@@ -183,9 +183,6 @@ VisitEnd online_scene_update(bool editing) {
 	PART("sq: looks", square_looks_update(&snapshot, up));
 	/* (BN6's PET: what it changed noted as it closes, square_pet.h) */
 	PART("sq: pet", square_pet_frame());
-	/* (the director rests here: the cinema told when a screen of BN6's,
-	 * a shop, takes MegaMan off the map, so its keys reach it) */
-	cinema_on_map(emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME);
 	uint32_t now = SDL_GetTicks();
 	/* (a challenge's refusal MegaMan says himself: square_arena_notice) */
 	if (snapshot.notice_serial != notice_serial) {
@@ -242,7 +239,7 @@ void online_scene_draw(void) {
 	PART("sq: labels drawn", online_labels_draw());
 	/* (SELECT's emote strip: online_chat.c) */
 	PART("sq: strip drawn", emote_strip_draw());
-	/* (Trade Central's screens, and the NetPass over it all: square_pet.h) */
+	/* (Trade Central and the PET: square_pet.h) */
 	PART("sq: screens drawn", trade_screen_draw(); square_pet_draw());
 	if (notice_at && SDL_GetTicks() - notice_at < 4000) {
 		fill_rect(x, y + 112, EMU_W, 28, rgba(9, 24, 42, 240));

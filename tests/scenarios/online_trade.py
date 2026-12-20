@@ -5,13 +5,11 @@ and at home; an offer refused, a deal declined, one trade a visit; a trade
 cut off by a game closed or the server gone before it is committed (no
 chip moves on either side) and by a game closed after (the swap is the
 run's at CONTINUE, once); an offer on the trade board, read and answered
-by another; and a game without the Trade stamp, which the clerk offers
-nothing."""
+by another."""
 import scenarios_online as online
 from scenarios_online import soon
 
-NEEDS = ('bn5', 'bn4')   # (a trade takes the NetPass's full set on both games)
-CAST = dict(START=online.HOME, NEEDS=NEEDS, SERVER=True, GAMES={'beta': online.HOME}, FILES={'netpass.ini': online.SEEN_FULL})
+CAST = dict(START=online.HOME, NEEDS=online.NEEDS, SERVER=True, GAMES={'beta': online.HOME})
 DESK = 'place 20 -372 7; wait 10'      # before Trade Central's clerk, facing him (seed 120's Square)
 BEFORE = 'spares=2: 1Ax2 20Fx2'        # Alpha's spares as he comes: two Cannon A, two FireBrn1 F
 BEFORE_BETA = 'spares=2: 1Ax2 411Mx2'  # Beta's: two Cannon A, two MrkCan1 M
@@ -242,17 +240,5 @@ MANY = {
         ('repeat', 'press A; wait 10', 'tradescreen=deal', 20),
         ('expect', 'gives=20F'),
         ('expect', 'gets=411M'),
-    )),
-    'no-stamp': dict(START=online.HOME, NEEDS=(), SERVER=True, FILES={'netpass.ini': online.SEEN_SQUARE}, STEPS=online.course(
-        online.paged(),
-        ('do', 'chip 20 F 1; chip 1 A 1; wait 10'),
-        ('expect', BEFORE),
-        online.into_square(),
-        ('expect', 'netpass=square'),
-        ('do', DESK),
-        ('repeat', 'press A; wait 10', 'chat=open', 6),
-        ('repeat', 'press A; wait 10', 'chat=closed', 20),   # the clerk's word on the stamp, and no options
-        ('expect', 'tradescreen=none'),
-        ('expect', 'trade=none'),
     )),
 }

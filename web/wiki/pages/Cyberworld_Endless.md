@@ -47,7 +47,7 @@ With *Mega Man Battle Network 5: Double Team DS* (USA) beside the BN6 ROM, BN5's
 
 ## Online
 
-The gate in Lan's HP leads to the [[Net_Square]], a plaza on a server for eight players a channel. They talk in [[Emotes|phrases and emotes]] from a fixed list, never free text; trade one spare chip for one at [[Trade_Central]]; and fight [[NetBattles]] with rollback, which others watch from the stands. Every Monday each server opens one net for everyone, the week's [[DeepNet]]. The [[NetPass]] shows what a player's ROMs open there.
+The gate in Lan's HP leads to the [[Net_Square]], a plaza on a server for eight players a channel. They talk in [[Emotes|phrases and emotes]] from a fixed list, never free text; trade one spare chip for one at [[Trade_Central]]; and fight [[NetBattles]] with rollback, which others watch from the stands. Every Monday each server opens one net for everyone, the week's [[DeepNet]].
 
 Nothing in the Square makes a run stronger: the one thing that comes home is a traded chip. Anyone can [[Hosting_a_server|host a server]].
 

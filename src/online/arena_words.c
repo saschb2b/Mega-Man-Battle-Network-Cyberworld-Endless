@@ -36,7 +36,6 @@ const char *arena_not_here_words(const char *name) {
 
 const char *arena_closed_words(void) { return "Aw... No NetBattles\non this Square."; }
 
-const char *arena_no_stamp_words(void) { return "Hmm... The Arena\nwon't let that\nNetBattle through."; }
 
 static const char *arena_challenged_words(const char *name) {
 	static char s[160];

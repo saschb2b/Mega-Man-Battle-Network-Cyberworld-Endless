@@ -60,7 +60,7 @@ expect('last week\'s top three, as reported:\n1. Gamma -> layer 10, cleared in 5
        '2. Mega\\_Fan\\-2 -> layer 10, cleared in 70 min\n3. Delta -> layer 5, 31 min\n5 navis dived\n'
        'the board is open -> nobody has posted yet, first dive leads' in text,
        'the three as the Board orders them, a name\'s underscore no emphasis')
-expect('gate in lan\'s hp' in text and 'full netpass' in text and 'thread' in text, 'the way there, the pass, the thread')
+expect('gate in lan\'s hp' in text and 'same layers' in text and 'thread' in text, 'the way there, the shared layers, the thread')
 plain = text.replace(f'<t:{MONDAY + dw.WEEK}:R>', '')
 for name in ('Gamma', 'Mega\\_Fan\\-2', 'Delta'):
     plain = plain.replace(name, '')
