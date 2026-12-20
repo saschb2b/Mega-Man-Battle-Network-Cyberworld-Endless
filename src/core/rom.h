@@ -179,15 +179,16 @@ typedef struct {
 } XRom;
 extern XRom XR[XROM_COUNT];
 
-/* Slot 0 is Gregar, then one per XRomId. Only verified files count.
- * PSP has room for Gregar alone (docs/engine/emulation/psp-and-ds.md). */
+/* Slot 0 is Gregar, then one per XRomId. Only verified files count. */
+enum { SLOT_BN6, SLOT_BN5 = 1 + XROM_BN5_DS_US, SLOT_BN4 = 1 + XROM_BN4_RED_SUN_US, ROM_SLOTS = 1 + XROM_COUNT };
+typedef struct { int slot; const char *code, *why; } RomRefusal;
+const RomRefusal *rom_other(const char code[4]);
+/* A recognised wrong edition for a slot still missing at startup. */
+const char *rom_problem(void);
+
 #define ROM_BN6_BIT 1u
 #define ROM_X_BIT(x) (2u << (x))
-#ifdef __PSP__
-#define ROMS_REQUIRED ROM_BN6_BIT
-#else
 #define ROMS_REQUIRED ((2u << XROM_COUNT) - 1u)
-#endif
 
 static inline bool xrom_loaded(int x) { return x >= 0 && x < XROM_COUNT && XR[x].data != NULL; }
 
@@ -202,7 +203,7 @@ static inline unsigned roms_missing(void) { return ROMS_REQUIRED & ~roms_loaded(
 
 /* Reads the extra ROMs in dir (a .gba, .nds or single-game .zip); how many are read now. */
 int xrom_find(const char *dir);
-/* True until every extra game offered has been read. */
+/* True until every extra game has been read. */
 bool xrom_missing(void);
 /* ... the one in `path`, where it is one of them, unchanged, and not read
  * yet: true once it is read */
@@ -217,14 +218,12 @@ bool xrom_ds_effect(int song);
 int xrom_ds_song(int song);
 /* ... in the folder BN6's ROM was found in. */
 int xrom_find_beside(void);
-/* A valid extra slot for this platform. */
-bool xrom_offered(int xrom);
 /* Extra ROM `xrom`'s layout, read or not (its name, SHA-1, game code,
  * tag, face and copy's name); NULL past the last */
 const XRomLayout *xrom_layout(int xrom);
 /* The net areas: BN6's (0 to NET_AREAS - 1), then the other games' (from
  * NET_AREAS, in XRomId order, XAREAS_MAX at most); NULL for one whose
- * game's ROM is not read (PSP, developer fixtures). NetAreaDef.held
+ * game's ROM is not read (developer fixtures). NetAreaDef.held
  * keeps a loaded area out of ordinary runs. */
 #define XAREAS_MAX 24
 const NetAreaDef *net_area_def(int area);

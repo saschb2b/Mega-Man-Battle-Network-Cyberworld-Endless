@@ -56,8 +56,10 @@ static const Scene *scene_by_name(const char *n) {
 static bool scene_given;
 
 static const Scene *first_scene(const Scene *s, bool headless) {
+#ifndef __PSP__   /* the offline PSP has no Arena or party core */
 	if (dev.rollbench) return &scene_rollbench;   /* (--dev rollbench: src/dev/rollbench.c; with arena, the Arena's after it) */
 	if (dev.arena) return &scene_arena;   /* (--dev arena: src/online/arena_scene.c) */
+#endif
 	if (!s) s = &scene_title;
 	return s == &scene_title && !scene_given && !headless ? &scene_intro : s;
 }
@@ -501,7 +503,9 @@ static bool game_ready(const Options *o) {
 			missing & ROM_X_BIT(XROM_BN5_DS_US) ? "BN5 Double Team DS (.nds)\n" : "",
 			missing & ROM_X_BIT(XROM_BN4_RED_SUN_US) ? "BN4 Red Sun or Blue Moon (.gba)" : "");
 		fprintf(stderr, "%s\n", why);
-		error_show(why);
+		const char *problem = rom_problem();
+		if (problem) error_show(problem);
+		else error_roms(o->rom_dir ? o->rom_dir : o->rom_file ? NULL : "rom/");
 		return false;
 	}
 	if (!gfx_init()) {
@@ -530,8 +534,9 @@ static int game_start(const Options *o, bool rom_ok, const char *msg) {
 	if (launcher_start(o->launcher, o->rom_dir, defaults, game_begin)) return -1;
 	if (!rom_ok && !R.data) {
 		fprintf(stderr, "%s\n", msg);
-		error_show(msg);
-		return -1;
+		/* Preserve a specific read or edition error. An empty folder
+		 * gets the same cartridge check as any other partial set. */
+		if (o->rom_file || (rom_find_close && !rom_problem())) { error_show(msg); return -1; }
 	}
 	if (!game_ready(o)) return -1;
 	int r = tools_run();

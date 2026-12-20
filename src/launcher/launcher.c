@@ -232,24 +232,15 @@ static void activate(int what) {
  * buttons, the first over the second button and the rest over PLAY, or
  * (held upright) all in one column */
 static int neighbour(int from, int dx, int dy, bool upright, bool alt) {
-	int column[FOCUSES], n = 0, at = -1;
-	for (int s = 0; s < SLOTS; ++s)
-		if (roms_shown(s)) column[n++] = s;
-	int carts = n;
-	column[n++] = FOCUS_PLAY;
-	column[n++] = FOCUS_ALT;
-	for (int i = 0; i < n; ++i)
-		if (column[i] == from) at = i;
 	int to = -1;
-	if (at < 0) return -1;
 	if (upright) {
-		int step = dx + dy;
-		if (at + step >= 0 && at + step < n) to = column[at + step];
+		int at = from + dx + dy;
+		if (at >= 0 && at < FOCUSES) to = at;
 	} else if (from < SLOTS) {
-		if (dx) to = at + dx >= 0 && at + dx < carts ? column[at + dx] : -1;
-		else if (dy > 0) to = at == 0 ? FOCUS_ALT : FOCUS_PLAY;
-	} else if (from == FOCUS_ALT) to = dx > 0 ? FOCUS_PLAY : dy < 0 ? column[0] : -1;
-	else to = dx < 0 ? FOCUS_ALT : dy < 0 ? column[carts - 1] : -1;
+		if (dx) to = from + dx >= 0 && from + dx < SLOTS ? from + dx : -1;
+		else if (dy > 0) to = from == 0 ? FOCUS_ALT : FOCUS_PLAY;
+	} else if (from == FOCUS_ALT) to = dx > 0 ? FOCUS_PLAY : dy < 0 ? 0 : -1;
+	else to = dx < 0 ? FOCUS_ALT : dy < 0 ? SLOTS - 1 : -1;
 	if (to == FOCUS_ALT && !alt) to = upright ? -1 : from < SLOTS ? FOCUS_PLAY : -1;
 	return to;
 }
@@ -358,7 +349,7 @@ void launcher_describe(FILE *f) {
 	fprintf(f, "%s\n", roms_loaded() ? "" : " none");
 	if (scene_current() != &scene_launcher) return;
 	fprintf(f, "cartridges");
-	for (int s = 0; s < SLOTS; ++s) if (roms_shown(s)) fprintf(f, " %s", names[s]);
+	for (int s = 0; s < SLOTS; ++s) fprintf(f, " %s", names[s]);
 	char note[1100];
 	int kind;
 	launcher_cursor_note(note, sizeof note, &kind);

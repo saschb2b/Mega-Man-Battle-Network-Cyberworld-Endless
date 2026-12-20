@@ -423,40 +423,73 @@ static bool rom_hash_check(const char *path, const uint8_t *data, size_t len, co
 }
 
 /* ---- Discovery ---- */
+/* The other versions of the games on the cartridges, by their header's
+ * game code (android/.../RomLook.java's and src/core/ios.m's) */
+static const RomRefusal others[] = {
+	{ SLOT_BN6, "BR6E", "BN6 Cybeast Falzar, not Gregar" },
+	{ SLOT_BN6, "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)" },
+	{ SLOT_BN6, "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
+	{ SLOT_BN6, "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
+	{ SLOT_BN6, "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
+	{ SLOT_BN5, "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN4, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
+	{ SLOT_BN4, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
+};
+
+const RomRefusal *rom_other(const char code[4]) {
+	for (size_t i = 0; i < sizeof others / sizeof *others; ++i)
+		if (!memcmp(code, others[i].code, 4)) return &others[i];
+	return NULL;
+}
+
+static const char *rejected[ROM_SLOTS];
+
+static const char *wrong_edition(const char code[4]) {
+	const RomRefusal *r = rom_other(code);
+	if (!r) return NULL;
+	rejected[r->slot] = r->why;
+	return r->why;
+}
+
+const char *rom_problem(void) {
+	unsigned missing = roms_missing();
+	for (int s = 0; s < ROM_SLOTS; ++s)
+		if ((missing & (1u << s)) && rejected[s]) return rejected[s];
+	return NULL;
+}
+
 bool rom_load_file(const char *path, char *msg, size_t msglen) {
+	const char *file = strrchr(path, '/');
+	file = file ? file + 1 : path;
 	/* (the header's game code first: a folder of other games' ROMs, a 3DS's
 	 * or an emulator's, is passed over without reading each whole; a .zip's
 	 * ROM is unpacked only that far, docs/engine/zipped-roms.md) */
 	uint8_t head[0xB0];
 	long size = rom_file_head(path, head, sizeof head);
-	if (size == ROM_FILE_NONE) { snprintf(msg, msglen, "%s holds no .gba or .nds", path); return false; }
+	if (size == ROM_FILE_NONE) { snprintf(msg, msglen, "%s holds no .gba or .nds", file); return false; }
 	if (size < 0) {
-		snprintf(msg, msglen, rom_file_zipped(path) ? "Cannot unzip %s" : "Cannot open %s", path);
+		snprintf(msg, msglen, rom_file_zipped(path) ? "Cannot unzip %s" : "Cannot open %s", file);
 		return false;
 	}
-	if (size != ROM_SIZE) { snprintf(msg, msglen, "%s is not an 8 MB GBA ROM", path); return false; }
+	if (size != ROM_SIZE) { snprintf(msg, msglen, "%s is not an 8 MB GBA ROM", file); return false; }
 	char code[5] = "";
 	memcpy(code, head + 0xAC, 4);
 	bool known = false;
 	for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i) known |= !memcmp(code, layouts[i].code, 4);
 	if (!known) {
-		/* (Battle Network 6's other versions named: a 3DS player's ROM was
-		 * the European Gregar, and the message said only where to put one) */
-		static const struct { const char *code, *name; } others[] = {
-			{ "BR5P", "Cybeast Gregar (Europe)" }, { "BR6E", "Cybeast Falzar (USA)" }, { "BR6P", "Cybeast Falzar (Europe)" },
-			{ "BR5J", "Rockman EXE 6 Gregar (Japan)" }, { "BR6J", "Rockman EXE 6 Falzar (Japan)" },
-		};
-		const char *name = NULL;
-		for (size_t i = 0; i < sizeof others / sizeof *others; ++i) if (!memcmp(code, others[i].code, 4)) name = others[i].name;
-		const char *file = strrchr(path, '/');
-		file = file ? file + 1 : path;
-		if (name) snprintf(msg, msglen, "%s is %s: only Cybeast Gregar (USA) works so far", file, name);
-		else snprintf(msg, msglen, "%s is not a supported ROM (game code %.4s)", path, code);
+		const char *why = wrong_edition(code);
+		if (why) snprintf(msg, msglen, "%s", why);
+		else snprintf(msg, msglen, "%s is not a supported ROM (game code %.4s)", file, code);
 		return false;
 	}
 	uint8_t *data = malloc(ROM_SIZE);
-	if (!data) { snprintf(msg, msglen, "Not enough memory to read %s", path); return false; }
-	if (!rom_file_read(path, data, ROM_SIZE)) { free(data); snprintf(msg, msglen, "Short read on %s", path); return false; }
+	if (!data) { snprintf(msg, msglen, "Not enough memory to read %s", file); return false; }
+	if (!rom_file_read(path, data, ROM_SIZE)) { free(data); snprintf(msg, msglen, "Short read on %s", file); return false; }
 	char hex[41] = "";
 	for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i) {
 		if (rom_hash_check(path, data, ROM_SIZE, layouts[i].sha1, hex)) {
@@ -465,18 +498,12 @@ bool rom_load_file(const char *path, char *msg, size_t msglen) {
 			R.version = (RomVersion)i;
 			R.layout = &layouts[i];
 			snprintf(R.path, sizeof R.path, "%s", path);
-#if !defined(__3DS__)
-			/* (other games' ROMs beside it lend a run their areas,
-			 * docs/multirom/: the 3DS's own start reads them where
-			 * its heap has room, start_3ds.c; a browser holds the files
-			 * chosen on its page, BN5's beside BN6's in its storage) */
 			xrom_find_beside();
-#endif
 			return true;
 		}
 	}
 	free(data);
-	snprintf(msg, msglen, "%s is not a supported ROM (SHA-1 %.12s...)", path, hex);
+	snprintf(msg, msglen, "%s is not a supported ROM (SHA-1 %.12s...)", file, hex);
 	return false;
 }
 
@@ -620,8 +647,6 @@ const NetAreaDef *net_area_def(int area) {
 	return NULL;
 }
 
-bool xrom_offered(int xrom) { return xrom >= 0 && xrom < XROM_COUNT && (ROMS_REQUIRED & ROM_X_BIT(xrom)); }
-
 const XRomLayout *xrom_layout(int xrom) { return xrom >= 0 && xrom < XROM_COUNT ? &xlayouts[xrom] : NULL; }
 
 #ifdef __EMSCRIPTEN__
@@ -663,27 +688,22 @@ EMSCRIPTEN_KEEPALIVE int cw_rom_unpack(void) {
 }
 #endif
 
-/* A raw DS cartridge is four times the size of a GBA one. Hash and
- * gather it in one pass so handhelds need only the view and its scratch.
- * ZIP inflation still needs its whole output for back-references. */
+/* Hash and gather the DS cartridge in one pass, including inside a ZIP.
+ * Both the file and each chunk are multiples of a SHA-1 block. */
+typedef struct { Sha1 hash; DsSource *src; uint8_t *view; uint32_t off; } DsRead;
+
+static void ds_chunk(void *ctx, const uint8_t *data, size_t n) {
+	DsRead *r = ctx;
+	for (size_t i = 0; i < n; i += 64) sha1_block(&r->hash, data + i);
+	rom_ds_feed(r->src, r->view, data, r->off, (uint32_t)n);
+	r->off += (uint32_t)n;
+}
+
 static bool ds_read(const char *path, uint8_t *view, DsSource *src, char hex[41]) {
-	bool zip = rom_file_zipped(path);
-	uint32_t chunk = zip ? BN5_DS_SIZE : 65536;
-	uint8_t *buf = malloc(chunk);
-	if (!buf) return false;
-	FILE *f = zip ? NULL : fopen(path, "rb");
-	Sha1 hash = sha1_initial;
-	bool ok = true;
-	for (uint32_t off = 0; off < BN5_DS_SIZE && ok; off += chunk) {
-		ok = zip ? rom_file_read(path, buf, chunk) : f && fread(buf, 1, chunk, f) == chunk;
-		if (!ok) break;
-		for (uint32_t i = 0; i < chunk; i += 64) sha1_block(&hash, buf + i);
-		rom_ds_feed(src, view, buf, off, chunk);
-	}
-	if (f) fclose(f);
-	free(buf);
-	sha1_end(hash, NULL, BN5_DS_SIZE, 0, hex);
-	return ok && !strcmp(hex, xlayouts[XROM_BN5_DS_US].sha1);
+	DsRead r = { sha1_initial, src, view, 0 };
+	if (!rom_file_chunks(path, BN5_DS_SIZE, ds_chunk, &r)) return false;
+	sha1_end(r.hash, NULL, r.off, 0, hex);
+	return !strcmp(hex, xlayouts[XROM_BN5_DS_US].sha1);
 }
 
 static bool ds_load(const char *path, uint8_t *view) {
@@ -703,7 +723,8 @@ bool xrom_load(const char *path) {
 	if (size != ROM_SIZE && size != BN5_DS_SIZE) return false;
 	const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
 	int id = xrom_of_code(code);
-	if (!xrom_offered(id) || XR[id].data) return false;
+	if (id < 0) { wrong_edition(code); return false; }
+	if (XR[id].data) return false;
 	const XRomLayout *layout = xrom_edition(code);
 	bool ds = id == XROM_BN5_DS_US;
 	if (ds != (size == BN5_DS_SIZE)) return false;
@@ -711,7 +732,11 @@ bool xrom_load(const char *path) {
 	char hex[41] = "";
 	if (!data) return false;
 	bool ok = ds ? ds_load(path, data) : rom_file_read(path, data, ROM_SIZE) && rom_hash_check(path, data, ROM_SIZE, layout->sha1, hex);
-	if (!ok) { free(data); return false; }
+	if (!ok) {
+		rejected[1 + id] = ds ? "Check your copy of BN5 Double Team DS." : "Check your copy of BN4 Red Sun or Blue Moon.";
+		free(data);
+		return false;
+	}
 	if (layout == &blue_moon) rom_blue_prepare(data);
 	XR[id] = (XRom){ data, layout, "" };
 	snprintf(XR[id].path, sizeof XR[id].path, "%s", path);
@@ -778,10 +803,12 @@ bool rom_find(const char *dir, char *msg, size_t msglen) {
 		if (found) break;
 		long size = rom_file_head(path, head, sizeof head);
 		const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
-		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && xrom_offered(xrom_of_code(code)))) continue;
+		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && xrom_of_code(code) >= 0)) continue;
 		snprintf(last, sizeof last, "%s", why);
 	}
 	closedir(d);
+	/* Show the other verified slots even when Gregar is missing. */
+	if (!found) xrom_find(dir);
 	if (!found && last[0]) snprintf(msg, msglen, "%s", last);
 	rom_find_close = !found && last[0];
 	return found;
@@ -799,6 +826,7 @@ bool rom_find_in(const char *const *places, size_t count, char *msg, size_t n) {
 		if (!i) snprintf(first, sizeof first, "%s", msg);
 		if (rom_find_close && !close[0]) snprintf(close, sizeof close, "%s", msg);
 	}
+	rom_find_close = close[0] != 0;
 	snprintf(msg, n, "%s", close[0] ? close : first);
 	return false;
 }

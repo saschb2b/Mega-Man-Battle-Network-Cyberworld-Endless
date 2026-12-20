@@ -85,14 +85,13 @@ int lib_navi_sprite(int navi) {
 
 int lib_team_held(uint8_t navi[LIB_HELD]) {
 	int n = 0;
-	if (XR[XROM_BN5_DS_US].data && soulunite_ready())
+	if (soulunite_ready())
 		for (int k = 0; k < SOULS; ++k)
 			if (souls_held() >> k & 1) navi[n++] = (uint8_t)(MATE_COLONEL + k);
 	/* (a held Team ProtoMan Soul brings its Navi, where the Soul stands in
 	 * BN6's engine) */
-	if (XR[XROM_BN5_DS_US].data)
-		for (int s = MATE_PROTOMAN; s <= MATE_MEDDY; ++s)
-			if ((souls_held_bn5() >> (s - 1) & 1) && soulunite_has_bn5(s)) navi[n++] = (uint8_t)s;
+	for (int s = MATE_PROTOMAN; s <= MATE_MEDDY; ++s)
+		if ((souls_held_bn5() >> (s - 1) & 1) && soulunite_has_bn5(s)) navi[n++] = (uint8_t)s;
 	for (int c = 1; c <= MATE_CHARGEMAN - MATE_HEATMAN + 1; ++c)
 		if (powers_cross_held(c)) navi[n++] = (uint8_t)(MATE_HEATMAN + c - 1);
 	return n;

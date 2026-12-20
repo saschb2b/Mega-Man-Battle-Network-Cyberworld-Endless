@@ -8017,20 +8017,26 @@ static void test_launcher(void) {
 	note_added(three, 0, three, said, sizeof said);
 	CHECK(strstr(said, "BN6, BN5 and BN4") && strstr(said, "play"), "launcher: one folder (%s)", said);
 	note_refused("A long file name that would have pushed the correction out of sight.gba",
-		refuse_why("BR6E", -1, false, three), said, sizeof said);
+		refuse_why("BR6E", -1), said, sizeof said);
 	CHECK(strstr(said, "Falzar") && strstr(said, "Gregar") && strstr(said, "Gregar") < strstr(said, "long"), "launcher: reason first (%s)", said);
-	CHECK(refuse_slot("B4BJ", two) < 0 && refuse_slot("B4BJ", three) == SLOT_BN4, "launcher: only show offered near misses");
+	CHECK(refuse_slot("B4BJ") == SLOT_BN4, "launcher: identify Japanese Blue Moon");
 	CHECK(xrom_of_code("A5TE") == XROM_BN5_DS_US && !xrom_edition("BRKE") && !xrom_edition("BRBE"), "only Double Team DS fills BN5");
-	CHECK(refuse_slot("BRKE", two) == SLOT_BN5 && strstr(refuse_why("BRKE", -1, false, two), "Double Team DS"), "guide GBA players to DS");
-	CHECK(!strcmp(refuse_why("XXXX", -1, false, two), "not BN6 Gregar or BN5 Double Team DS"), "launcher: another game refused as before");
-	CHECK(!strcmp(refuse_why("XXXX", -1, false, three), "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
-	CHECK(!strcmp(refuse_why("B4BE", -1, false, two), "not BN6 Gregar or BN5 Double Team DS"), "launcher: Blue Moon not named while BN4 is not shown");
-	CHECK(refuse_slot("B4BE", three) < 0 && strstr(refuse_why("B4BE", SLOT_BN4, true, three), "Blue Moon"), "launcher: damaged Blue Moon named");
+	CHECK(refuse_slot("BRKE") == SLOT_BN5 && strstr(refuse_why("BRKE", -1), "Double Team DS"), "guide GBA players to DS");
+	CHECK(!strcmp(refuse_why("XXXX", -1), "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
+	CHECK(refuse_slot("B4BE") < 0 && strstr(refuse_why("B4BE", SLOT_BN4), "Blue Moon"), "launcher: damaged Blue Moon named");
 	CHECK(xrom_of_code("B4BE") == XROM_BN4_RED_SUN_US && xrom_of_code("B4WE") == XROM_BN4_RED_SUN_US &&
 		!xrom_edition("B4BJ") && !xrom_edition("B4WJ"), "launcher: either US BN4 in one slot");
 	const XRomLayout *blue = xrom_edition("B4BE"), *red = xrom_edition("B4WE");
 	CHECK(blue && red && blue->areas == red->areas && blue->nareas == red->nareas && blue->sprite_lists != red->sprite_lists &&
 		!strcmp(blue->sha1, "5e017c803ddc768efb8010314b46bc17e9757f71") && strcmp(red->sha1, blue->sha1), "BN4: two layouts and identities");
+	CHECK(!strcmp(slot_check_line(SLOT_BN5, 2), ".nds") && !strcmp(slot_check_line(SLOT_BN6, 2), ".gba") &&
+		!strcmp(slot_check_line(SLOT_BN4, 2), ".gba"), "ROM check: DS file for BN5 and GBA files for BN6 and BN4");
+	XRom saved = XR[XROM_BN4_RED_SUN_US];
+	XR[XROM_BN4_RED_SUN_US] = (XRom){ 0 };
+	CHECK(!strcmp(slot_check_line(SLOT_BN4, 0), "RED SUN OR") && !strcmp(slot_check_line(SLOT_BN4, 1), "BLUE MOON"), "ROM check: either BN4 fills the slot");
+	XR[XROM_BN4_RED_SUN_US] = (XRom){ &byte, blue, "" };
+	CHECK(!strcmp(slot_check_line(SLOT_BN4, 0), "BLUE") && !strcmp(slot_check_line(SLOT_BN4, 1), "MOON"), "ROM check: show the supplied BN4 edition");
+	XR[XROM_BN4_RED_SUN_US] = saved;
 	note_slot_empty(SLOT_BN4, 0, said, sizeof said);
 	CHECK(strstr(said, "Red Sun or Blue Moon (USA)"), "launcher: either BN4 (%s)", said);
 	/* a phone's saves' line: two lines, a long folder's name cut */

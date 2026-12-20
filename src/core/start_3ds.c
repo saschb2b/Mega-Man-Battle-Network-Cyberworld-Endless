@@ -1,17 +1,14 @@
 /* start_3ds.h. The 3DS's own start, before the game's: libctru's memory
  * split replaced, mGBA's unused ROM buffer given back, the third core
  * probed, the SD card's folders, the output to 3dslink or log.txt, the
- * ROMs (an extra one, BN5's, where the heap has room for it) and the
- * heap's use. */
+ * three ROMs and the heap's use. */
 #include "start_3ds.h"
 
 #ifdef __3DS__
-#include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <strings.h>
 #include <sys/stat.h>
 
 /* (libctru's parts, not <3ds.h>: its Friends service has a Profile too) */
@@ -32,7 +29,6 @@
 #include "game.h"
 #include "rom.h"
 #include "bn5_ds.h"
-#include "rom_file.h"
 #include "start_console.h"
 
 /* (the main thread's stack: libctru's 32 KB is tight for the game's
@@ -147,7 +143,7 @@ void console_start(bool data_dir_given) {
 	buffer_give_back();
 }
 
-/* The extra ROMs offered (rom.h's xrom_offered: BN5's, then BN4's) read
+/* The extra ROMs (BN5's, then BN4's) read
  * beside BN6's, each of them: 8 MB a file in a 96 MB heap. Until 0.24.0 a
  * New 3DS read one, as with both a long run outgrew the heap; since the
  * learned maps shrank (14 November 2026) twelve long runs with both peak
@@ -156,69 +152,13 @@ void console_start(bool data_dir_given) {
  * modelled there before a 3DS reads it. */
 _Static_assert(XROM_COUNT == 2, "a third extra ROM: model the 3DS's heap with it (tools/heap3ds.py --cases all --cap 86) before it is read here");
 
-/* A cartridge in a .gba, .nds or a zip, as for BN6. Keep the first match for
- * the log, even if none of the candidates passes the full check. */
-static void xrom_in(const char *dir, int xrom, char *first, size_t n) {
-	DIR *d = opendir(dir);
-	struct dirent *e;
-	while (d && !XR[xrom].data && (e = readdir(d))) {
-		if (!rom_file_ours(e->d_name)) continue;
-		char path[sizeof R.path];
-		uint8_t head[0xB0];
-		if (snprintf(path, sizeof path, "%s/%s", dir, e->d_name) >= (int)sizeof path) continue;
-		long size = rom_file_head(path, head, sizeof head);
-		if ((size != ROM_SIZE && size != BN5_DS_SIZE) ||
-			xrom_of_code((const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC)) != xrom) continue;
-		if (!first[0]) snprintf(first, n, "%s", path);
-		xrom_load(path);
-	}
-	if (d) closedir(d);
-}
-
-/* ... each looked for beside BN6's ROM first, then in the 3DS's other ROM
- * folders (`places`) */
-static void extras_3ds(const char *const *places, size_t count) {
-	char beside[sizeof R.path];
-	snprintf(beside, sizeof beside, "%s", R.path);
-	char *slash = strrchr(beside, '/');
-	if (slash) *slash = 0;
-	for (int x = 0; x < XROM_COUNT; ++x) {
-		const char *tag = xrom_layout(x)->tag;
-		char first[sizeof R.path] = "";
-		u64 t0 = osGetTime();
-		for (size_t i = 0; i <= count && !XR[x].data; ++i) {
-			const char *dir = i ? places[i - 1] : beside;
-			if (i && !strcmp(dir, beside)) continue;
-			xrom_in(dir, x, first, sizeof first);
-		}
-		char heap[120];
-		start_3ds_heap(heap, sizeof heap);
-		if (XR[x].data) printf("3ds: %s read and checked in %llu ms (%s); %s\n", tag, (unsigned long long)(osGetTime() - t0), XR[x].path, heap);
-		else if (first[0]) printf("3ds: %s is not %s unchanged, or did not read\n", first, xrom_layout(x)->name);
-		else printf("3ds: no %s ROM beside BN6's or in the 3DS's ROM folders\n", tag);
-	}
-}
-
 bool console_rom(const char *rom_dir, char *msg, size_t n) {
-	/* (the game's own rom folder, then where 3DS players keep GBA ROMs: a
-	 * header check passes over the other games without reading them) */
-	if (rom_dir) {
-		bool found = rom_find(rom_dir, msg, n);
-		if (found) extras_3ds(NULL, 0);
-		return found;
-	}
-	bool rom_ok = false;
-	/* (the game's own folder's too where --data-dir gave another, a test's over 3dslink) */
 	const char *places[] = { rom_3ds, "sdmc:/3ds/cyberworld-endless/rom", "sdmc:/roms/gba", "sdmc:/roms", "sdmc:/gba" };
-	char first[512] = "", close[512] = "";
-	for (size_t i = 0; !rom_ok && i < sizeof places / sizeof *places; ++i) {
-		rom_ok = rom_find(places[i], msg, n);
-		if (!i) snprintf(first, sizeof first, "%s", msg);
-		if (!rom_ok && rom_find_close && !close[0]) snprintf(close, sizeof close, "%s", msg);
-	}
-	/* (a near miss, the wrong version found, says more than where to put one) */
-	if (!rom_ok) snprintf(msg, n, "%s", close[0] ? close : first);
-	else extras_3ds(places, sizeof places / sizeof *places);
-	return rom_ok;
+	u64 t0 = osGetTime();
+	bool found = rom_dir ? rom_find(rom_dir, msg, n) : rom_find_in(places, sizeof places / sizeof *places, msg, n);
+	char heap[120];
+	start_3ds_heap(heap, sizeof heap);
+	printf("3ds: ROMs checked in %llu ms, %s\n", (unsigned long long)(osGetTime() - t0), heap);
+	return found;
 }
 #endif

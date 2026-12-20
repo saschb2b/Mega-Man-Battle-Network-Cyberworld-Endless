@@ -121,14 +121,9 @@ int desktop_rom_dirs(char dirs[4][600]) {
 static bool desktop_rom(char *msg, size_t msglen) {
 	char dirs[4][600];
 	int n = desktop_rom_dirs(dirs);
-	char first[512] = "";
-	for (int i = 0; i < n; ++i) {
-		if (rom_find(dirs[i], msg, msglen)) return true;
-		/* a .gba that is not the right one says so; else the data folder is the place */
-		if (!first[0] || strncmp(msg, "Put your", 8)) snprintf(first, sizeof first, "%s", msg);
-	}
-	snprintf(msg, msglen, "%s", first);
-	return false;
+	const char *places[4];
+	for (int i = 0; i < n; ++i) places[i] = dirs[i];
+	return rom_find_in(places, (size_t)n, msg, msglen);
 }
 #endif
 

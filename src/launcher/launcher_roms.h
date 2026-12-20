@@ -12,9 +12,6 @@
 /* Whether cartridge `slot` (launcher_text.h's SLOT_*) is read: BN6's ROM
  * (rom.h's R) or an extra one's (XR) */
 bool roms_have(int slot);
-/* ... whether it is on the screen: BN6's always, an extra one's where its
- * ROM is offered (rom.h's xrom_offered) */
-bool roms_shown(int slot);
 /* One selection, drop or automatic scan. Initialise before with the
  * slots already in use. The rest starts empty. */
 typedef struct {

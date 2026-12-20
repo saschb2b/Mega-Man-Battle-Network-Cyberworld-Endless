@@ -6,56 +6,47 @@
 #include <string.h>
 
 #include "game.h"
-#include "gfx.h"
-#include "minifont.h"
+#include "pixfont.h"
 #include "platform.h"
 
-static char error_msg[512];
+static char note[3][96];
+static int lines, tick;
 
-void error_show(const char *msg) {
-	snprintf(error_msg, sizeof error_msg, "%s", msg);
+void error_roms(const char *folder) {
+	tick = lines = 0;
+	if (!folder) snprintf(note[0], sizeof note[0], "Copy beside Cybeast Gregar");
+	else {
+		size_t len = strlen(folder), first = len > 48 ? len - 48 : 0;
+		do {
+			snprintf(note[0], sizeof note[0], "Folder  %s%s", first ? "..." : "", folder + first);
+			if (pixfont_width(note[0], 1) <= CORE_W - 32) break;
+		} while (++first < len);
+	}
 	scene_set(&scene_error);
 }
 
-/* Lines of `text` at most `cols` (under 64) characters wide, broken at
- * newlines, spaces, and after a slash, dot or hyphen (a long path breaks at
- * its folders); returns how many. */
-static int wrap_lines(const char *text, int cols, char out[][64], int max) {
-	int n = 0;
-	const char *p = text;
-	while (*p && n < max) {
-		while (*p == ' ') ++p;
-		if (!*p) break;
-		int len = 0, cut = 0;
-		while (p[len] && p[len] != '\n' && len < cols) ++len;
-		if (!p[len] || p[len] == '\n') cut = len;
-		else {
-			for (int i = len; i > 0 && !cut; --i) if (p[i] == ' ' || strchr("/.-", p[i - 1])) cut = i;
-			if (!cut) cut = len;
-		}
-		snprintf(out[n++], 64, "%.*s", cut, p);
-		p += cut;
-		if (*p == '\n') ++p;
+void error_show(const char *msg) {
+	/* A long path must leave room for the reason the file was refused.
+	 * The full diagnostic is also in the log. */
+	char short_msg[192];
+	if (pixfont_width(msg, 1) > 2 * (CORE_W - 32)) {
+		const char *end = msg + strlen(msg);
+		while (end > msg && pixfont_width(end - 1, 1) <= CORE_W - 32) --end;
+		snprintf(short_msg, sizeof short_msg, "%.27s...%s", msg, end);
+		msg = short_msg;
 	}
-	return n;
+	lines = pixfont_wrap(msg, CORE_W - 32, 1, note, 3);
+	tick = 0;
+	scene_set(&scene_error);
 }
 
-/* Even when Gregar is present, the game's font has not been initialised.
- * Use the same wrapped message for every incomplete set. */
+/* The game's font is not available until all three games are verified. */
 static void error_draw(void) {
-	SDL_Color bg = lcd_canvas_colour(rgba(8, 16, 48, 255));
-	SDL_SetRenderDrawColor(P.renderer, bg.r, bg.g, bg.b, 255);
-	SDL_RenderClear(P.renderer);
-	/* (in the picture's place: a phone held upright has the canvas below
-	 * it for its controls) */
-	char lines[12][64];
-	int n = wrap_lines(error_msg, 54, lines, 12), x = P.core_x + CORE_W / 2;
-	minifont_draw_centered(x, P.core_y + 24, "CYBERWORLD ENDLESS", rgba(120, 200, 248, 255), 2);
-	for (int i = 0; i < n; ++i) minifont_draw_centered(x, P.core_y + 56 + i * 8, lines[i], WHITE, 1);
-	minifont_draw_centered(x, P.core_y + CORE_H - 20, "START OR B: QUIT", rgba(160, 170, 200, 255), 1);
+	launcher_draw_check(tick, note, lines);
 }
 
 static void error_update(void) {
+	tick = (tick + 1) % 120;
 	if (btn_pressed(BTN_START) || btn_pressed(BTN_B)) P.quit = true;
 }
 

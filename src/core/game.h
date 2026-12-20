@@ -134,6 +134,9 @@ extern TitleEnd title_end;
 
 
 void error_show(const char *msg);
+void error_roms(const char *folder);
+/* The read-only cartridge check on a system without a picker. */
+void launcher_draw_check(int tick, char note_lines[][96], int count);
 
 /* Seeded PRNG (xorshift). The run seed makes a run reproducible. */
 uint32_t rng_next(void);

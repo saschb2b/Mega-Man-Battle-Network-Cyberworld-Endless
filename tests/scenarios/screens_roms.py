@@ -194,6 +194,12 @@ MANY = {
     **{f'no-launcher-missing-{game}': dict(START=TITLE + ' --launcher off', NEEDS=needs, STEPS=[
         ('expect', 'scene=error'),
     ]) for game, needs in [('bn4', ('bn5',)), ('bn5', ('bn4',)), ('both', ())]},
+    # The read-only check can show the other two even with no Gregar.
+    'no-launcher-missing-bn6': dict(START=TITLE + ' --launcher off', NEEDS=ALL, ROMS=ALL, STEPS=[
+        ('do', 'wait 30'),
+        ('expect', 'scene=error'),
+        ('expect', 'roms=bn5 bn4'),
+    ]),
     # no ROM and no ROMs screen (a handheld's start): the error says so, no game
     'no-rom-and-no-roms-screen': dict(START=TITLE, ROMS=(), STEPS=[
         ('do', 'wait 30'),

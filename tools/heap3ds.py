@@ -20,7 +20,7 @@ the 3DS's malloc does. Each case is a 3DS:
   bn4    the same with BN4 Red Sun's beside BN6's, read whole, its six
          families installed (the visitors, docs/multirom/bn4.md)
   all    the same with both, BN5's and BN4's, beside BN6's
-  psp    BN6's ROM alone with the PSP's rules (the host built with
+  psp    All three ROMs with the PSP's rules (the host built with
          CW_HEAP_PSP: one area's maps kept, no town kept between visits,
          no installs' log); give its heap with --cap
          (docs/engine/emulation/psp-and-ds.md)
@@ -56,7 +56,7 @@ AS_3DS = 'build/heap3ds/cyberworld'   # the host build with CW_HEAP_3DS: the 3DS
 AS_PSP = 'build/heap3ds-psp/cyberworld'   # ... and with CW_HEAP_PSP, the PSP's (no town kept between visits)
 # each case: the extra ROMs beside BN6's, mGBA's buffer held, the binary
 CASES = {'today': ((), BUFFER, HOST), 'bn6': ((), 0, AS_3DS), 'bn5': (('bn5',), 0, AS_3DS), 'bn4': (('bn4',), 0, AS_3DS),
-         'all': (('bn5', 'bn4'), 0, AS_3DS), 'psp': ((), 0, AS_PSP)}
+         'all': (('bn5', 'bn4'), 0, AS_3DS), 'psp': (('bn5', 'bn4'), 0, AS_PSP)}
 
 
 def build_py():

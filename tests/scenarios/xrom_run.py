@@ -1,5 +1,5 @@
 """The full set in a run and the Older nets switch. Also exercise the
-PSP's BN6-only run and the single-game fixtures used by developer tools."""
+partial sets in the isolated fixtures used by developer tools."""
 
 # (seed 5: its first act an older net's with either ROM; the title's menu, then Lan's PC, by the autopilot; a first
 # NEW GAME is the short net, three acts)

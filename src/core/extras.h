@@ -7,8 +7,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* Only the PSP lacks the older nets. */
-bool extra_shown(int e);
 /* The names of the extras switched off in `off` (1 << EXTRA_* each), apart
  * by `sep`, into buf; how many */
 int extras_off_names(char *buf, size_t n, unsigned off, const char *sep);

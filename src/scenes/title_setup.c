@@ -10,7 +10,6 @@
 #include "audio.h"
 #include "controls_prompt.h"
 #include "data.h"
-#include "extras.h"
 #include "extras_text.h"
 #include "forms.h"
 #include "meta.h"
@@ -91,7 +90,7 @@ static int row_new(int row) {
 }
 
 /* a page's rows: the run's four; the helpers shown; the extras shown, by
- * EXTRA_* (the older nets on every system except PSP) */
+ * EXTRA_* */
 static int rows_of(int tab, int row[ROWS_MAX]) {
 	int n = 0;
 	if (tab == TAB_RUN)
@@ -101,7 +100,7 @@ static int rows_of(int tab, int row[ROWS_MAX]) {
 		for (int h = 0; h < meta_helpers_shown(); ++h) row[n++] = h;
 	if (tab == TAB_EXTRAS)
 		for (int e = 0; e < EXTRAS; ++e)
-			if (extra_shown(e)) row[n++] = e;
+			row[n++] = e;
 	return n;
 }
 

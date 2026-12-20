@@ -52,14 +52,6 @@ static int saves_split(int w, char lines[3][96]) {
 	return n;
 }
 
-/* the cartridges shown (launcher_roms.h), in order: how many */
-static int shown_slots(int out[SLOTS]) {
-	int n = 0;
-	for (int s = 0; s < SLOTS; ++s)
-		if (roms_shown(s)) out[n++] = s;
-	return n;
-}
-
 /* A short portrait screen has room for a label beside each cartridge.
  * At 160 x 240 this leaves three lines for the result and both buttons. */
 static int carts_h(const LauncherLayout *lay, int n) {
@@ -68,11 +60,10 @@ static int carts_h(const LauncherLayout *lay, int n) {
 	return (lay->upright ? n : 1) * (h + 2 + CAPTION_H) + (lay->upright ? n - 1 : 0) * GAP;
 }
 
-static void place_carts(LauncherLayout *lay, const int *slot, int n, SDL_Rect box) {
+static void place_carts(LauncherLayout *lay, int n, SDL_Rect box) {
 	int cw = art_cart_w(lay->size), ch = art_cart_h(lay->size);
 	int gap = (box.w - n * cw) / (n + 1);
-	for (int i = 0; i < n; ++i) {
-		int s = slot[i];
+	for (int s = 0; s < n; ++s) {
 		if (lay->rows) {
 			lay->cart[s] = (SDL_Rect){ box.x, box.y, cw, ch };
 			lay->caption[s] = (SDL_Rect){ box.x + cw + GAP, box.y, box.w - cw - GAP, ch };
@@ -82,12 +73,12 @@ static void place_carts(LauncherLayout *lay, const int *slot, int n, SDL_Rect bo
 			lay->caption[s] = (SDL_Rect){ box.x, box.y + ch + 2, box.w, CAPTION_H };
 			box.y += ch + 2 + CAPTION_H + GAP;
 		} else {
-			int x = box.x + gap + i * (cw + gap);
+			int x = box.x + gap + s * (cw + gap);
 			lay->cart[s] = (SDL_Rect){ x, box.y, cw, ch };
 			lay->caption[s] = (SDL_Rect){ x - gap / 2, box.y + ch + 2, cw + gap, CAPTION_H };
 			int half = pixfont_width(slot_caption(s, false), 1) / 2, mid = x + cw / 2;
 			lay->brief |= mid - half < box.x || mid + half > box.x + box.w;
-			if (i) lay->brief |= half + pixfont_width(slot_caption(slot[i - 1], false), 1) / 2 + 3 > cw + gap;
+			if (s) lay->brief |= half + pixfont_width(slot_caption(s - 1, false), 1) / 2 + 3 > cw + gap;
 		}
 	}
 }
@@ -112,7 +103,7 @@ void launcher_layout(LauncherLayout *lay) {
 	lay->head = (SDL_Rect){ sl, st, w, HEAD_H };
 	lay->body = (SDL_Rect){ sl + FRAME, st + HEAD_H + FRAME, w - 2 * FRAME, h - HEAD_H - 2 * FRAME };
 	int iw = lay->body.w - 2 * PAD, ih = lay->body.h - 2 * PAD, ix = lay->body.x + PAD, iy = lay->body.y + PAD;
-	int slot[SLOTS], n = shown_slots(slot);
+	int n = SLOTS;
 	bool alt = roms_missing() && L.kinds;
 	int bh = lay->upright ? BUTTON_H + 4 + (alt ? BUTTON_H + 9 : 0) : BUTTON_H;
 	lay->rows = lay->upright && carts_h(lay, n) + 2 * GAP + 3 * LINE + bh > ih;
@@ -136,7 +127,7 @@ void launcher_layout(LauncherLayout *lay) {
 	while (saves && GAP + saves * LINE > room) --saves;
 	if (saves) room -= GAP + saves * LINE;
 	int y = iy + room / 4;
-	place_carts(lay, slot, n, (SDL_Rect){ ix, y, iw, ch });
+	place_carts(lay, n, (SDL_Rect){ ix, y, iw, ch });
 	y += ch + GAP + (room - room / 4) / 3;
 	lay->note = (SDL_Rect){ ix, y, iw, lay->note_lines * LINE };
 	if (saves) lay->saves = (SDL_Rect){ ix, y + lay->note.h + GAP, iw, saves * LINE };
@@ -146,24 +137,27 @@ void launcher_layout(LauncherLayout *lay) {
 /* ---- the picture ---- */
 
 /* Count the verified cartridges. Give the available action its bound key on the right. */
-static void heading(SDL_Rect hd) {
-	const char *title = launcher_word(W_TITLE);
+static void heading(SDL_Rect hd, bool check) {
+	const char *title = launcher_word(check ? W_CHECK : W_TITLE);
 	int tx = hd.x + 8, ty = hd.y + (HEAD_H - 7) / 2;
 	look_title(tx, ty, title, LOOK_PAGE);
-	int ready = 0, total = 0;
-	for (int i = 0; i < SLOTS; ++i) {
-		if (!roms_shown(i)) continue;
-		++total;
-		ready += roms_have(i);
-	}
+	int ready = 0;
+	for (int i = 0; i < SLOTS; ++i) ready += roms_have(i);
 	char count[32];
-	snprintf(count, sizeof count, "%d/%d %s", ready, total, launcher_word(W_READY));
+	snprintf(count, sizeof count, "%d/%d %s", ready, SLOTS, launcher_word(W_READY));
 	int sx = tx + look_title_width(title) + 7;
 	art_chip(sx, hd.y + 4, count, LOOK_NAVY_LO, PET_WHITE, false);
 	sx += art_chip_width(count, false) + 6;
 	look_stripes(sx, hd.y, hd.x + hd.w - 4, HEAD_H);
-	if (!hint_wanted() || pick_busy()) return;
 	int right = hd.x + hd.w - 6;
+	if (check) {
+		const char *quit = launcher_word(W_QUIT);
+		int x = right - control_hint_width(BTN_B, quit);
+		fill_rect(x - 3, hd.y, right - x + 6, HEAD_H, LOOK_BAND);
+		control_hint(x, hd.y + 4, BTN_B, quit);
+		return;
+	}
+	if (!hint_wanted() || pick_busy()) return;
 	bool play = launcher_target() == FOCUS_PLAY;
 	bool add = L.focus == FOCUS_ALT || (L.focus < SLOTS && !roms_have(L.focus)) || (L.focus == FOCUS_PLAY && !play);
 	for (int i = 0; i < 2; ++i) {
@@ -185,7 +179,7 @@ static void frame(const LauncherLayout *lay) {
 	SDL_Rect hd = lay->head, b = lay->body;
 	fill_rect(0, 0, P.w, P.h, LOOK_GREEN);
 	fill_rect(0, 0, P.w, hd.y + hd.h, LOOK_BAND);
-	heading(hd);
+	heading(hd, lay->check);
 	/* the body: a window's raised edge (light, then blue) and its cyan band round the navy */
 	SDL_Rect band[4] = { { b.x - 1, b.y - 1, b.w + 2, 1 }, { b.x - 1, b.y + b.h, b.w + 2, 1 }, { b.x - 1, b.y, 1, b.h }, { b.x + b.w, b.y, 1, b.h } };
 	SDL_Rect light[2] = { { b.x - 1, b.y - 2, b.w + 2, 1 }, { b.x - 2, b.y - 1, 1, b.h + 2 } }, dark[2] = { { b.x - 1, b.y + b.h + 1, b.w + 2, 1 }, { b.x + b.w + 1, b.y - 1, 1, b.h + 2 } };
@@ -203,15 +197,15 @@ static int drop(int slot, int room, int *flash) {
 	return k < 10 && height > 0 ? -(10 - k) * (10 - k) * height / 100 : 0;
 }
 
-static void cartridge_or_spot(const LauncherLayout *lay, int slot) {
+static void cartridge_or_spot(const LauncherLayout *lay, int slot, int tick) {
 	SDL_Rect r = lay->cart[slot];
-	bool lit = L.focus == slot;
+	bool lit = !lay->check && L.focus == slot;
 	if (!r.w) return;
 	if (roms_have(slot)) {
 		/* The label stays inside its row, clear of the header and the
 		 * preceding cartridge's caption even in the smallest layout. */
 		int room = lay->upright && slot ? (lay->rows ? 2 : GAP) : r.y - lay->body.y - 1;
-		int flash, dy = drop(slot, room, &flash);
+		int flash = 0, dy = lay->check ? 0 : drop(slot, room, &flash);
 		SDL_Rect at = { r.x, r.y + dy, r.w, r.h };
 		if (lit) art_cursor(r, L.t);
 		art_cartridge(slot, at, lay->size, flash);
@@ -221,8 +215,8 @@ static void cartridge_or_spot(const LauncherLayout *lay, int slot) {
 		art_chip(at.x + at.w - cw - 3, at.y + at.h - CHIP_H - 1, ready, rgba(16, 140, 82, 255), PET_WHITE, true);
 		return;
 	}
-	bool busy = pick_busy() && (L.busy_slot == slot || L.busy_slot == FOCUS_ALT);
-	art_open_spot(r, L.t / 6, lit);
+	bool busy = !lay->check && pick_busy() && (L.busy_slot == slot || L.busy_slot == FOCUS_ALT);
+	art_open_spot(r, tick / 6, lit || lay->check);
 	int cx = r.x + r.w / 2;
 	/* (a compact spot's pieces closer: the plus, the name and the word one under another) */
 	int mid = lay->size == CART_COMPACT ? r.y + 20 : r.y + r.h / 2;
@@ -288,7 +282,7 @@ static void lines_under(const LauncherLayout *lay) {
 
 void launcher_draw_all(const LauncherLayout *lay) {
 	frame(lay);
-	for (int s = 0; s < SLOTS; ++s) cartridge_or_spot(lay, s);
+	for (int s = 0; s < SLOTS; ++s) cartridge_or_spot(lay, s, L.t);
 	captions(lay);
 	note(lay);
 	buttons(lay);
@@ -299,5 +293,41 @@ void launcher_draw_all(const LauncherLayout *lay) {
 		int qw = pixfont_width(q, 1) + 16;
 		fill_rect((P.w - qw) / 2, P.h / 2 - 10, qw, 20, rgba(0, 0, 0, 220));
 		pixfont_draw(P.w / 2, P.h / 2 - 3, q, PET_WHITE, none(), PIXFONT_CENTER, 1);
+	}
+}
+
+/* No picker on this system. Keep the cartridges and their status, with
+ * the editions, file types and destination in place of the picker. */
+void launcher_draw_check(int tick, char note_lines[][96], int count) {
+	int st, sl, sb, sr;
+	platform_safe_edges(&st, &sl, &sb, &sr);
+	int w = P.w - sl - sr, x = sl, y = P.core_y, cx = x + w / 2;
+	if (w < CORE_W) { x = P.core_x; w = CORE_W; cx = x + w / 2; }
+	LauncherLayout lay = {
+		.check = true, .size = CART_COMPACT,
+		.head = { x, y, w, HEAD_H },
+		.body = { x + FRAME, y + HEAD_H + FRAME, w - FRAME * 2, CORE_H - HEAD_H - FRAME * 2 },
+	};
+	frame(&lay);
+	int gap = (w - SLOTS * CART_COMPACT_W) / (SLOTS + 1);
+	for (int s = 0; s < SLOTS; ++s) {
+		int mid = cx + (s - 1) * (CART_COMPACT_W + gap);
+		lay.cart[s] = (SDL_Rect){ mid - CART_COMPACT_W / 2, y + 29, CART_COMPACT_W, CART_COMPACT_H };
+		cartridge_or_spot(&lay, s, tick);
+		for (int i = 0; i < 2; ++i)
+			pixfont_draw(mid, y + 81 + i * LINE, slot_check_line(s, i), PET_WHITE, ink_shade(), PIXFONT_CENTER, 1);
+		if (count) continue;
+		const char *ext = slot_check_line(s, 2);
+		art_chip(mid - art_chip_width(ext, false) / 2, y + 103, ext, LOOK_NAVY_LO, PET_CYAN_HI, false);
+	}
+	int top = count ? 104 : 119;
+	look_box(x + 8, y + top, w - 16, 152 - top, LOOK_NAVY_LO);
+	if (count) {
+		for (int i = 0; i < count; ++i)
+			pixfont_draw(cx, y + 108 + (3 - count) * 5 + i * LINE, note_lines[i], PET_WHITE, ink_shade(), PIXFONT_CENTER, 1);
+		pixfont_draw(cx, y + 141, launcher_word(W_REPLACE), PET_GOLD, ink_shade(), PIXFONT_CENTER, 1);
+	} else {
+		pixfont_draw(cx, y + 125, launcher_word(W_RESTART), PET_WHITE, ink_shade(), PIXFONT_CENTER, 1);
+		pixfont_draw(cx, y + 137, note_lines[0], PET_GOLD, ink_shade(), PIXFONT_CENTER, 1);
 	}
 }

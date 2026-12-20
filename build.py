@@ -237,7 +237,7 @@ ROM_INSTRUCTIONS = ('Copy your three unmodified US ROMs into this folder.\n'
                     'Mega Man Battle Network 5: Double Team DS (.nds)\n'
                     'Mega Man Battle Network 4: Red Sun or Blue Moon (.gba, either edition)\n')
 BN6_SHA1 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
-BN5_SHA1 = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'   # Double Team DS (USA), required except on PSP (docs/multirom/)
+BN5_SHA1 = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'   # Double Team DS (USA), required (docs/multirom/)
 BN4_SHA1 = 'a97e96a7da03abd70f7953328e511b9fa29179f1'   # Red Sun (USA)
 BN4_BLUE_SHA1 = '5e017c803ddc768efb8010314b46bc17e9757f71'   # Blue Moon (USA)
 
@@ -686,7 +686,7 @@ PSP_ZIP = 'cyberworld-endless-psp.zip'
 
 def psp_release():
     """build/psp/cyberworld-endless-psp.zip: the memory stick's PSP/GAME/cyberworld-endless/
-    with the EBOOT, an empty rom/ for BN6, and the licenses; gpSP, which the PSP's
+    with the EBOOT, a rom/ for the three games, and the licenses; gpSP, which the PSP's
     build links, is GPL-2.0, so the source's place goes with it (psp/README.md)."""
     import zipfile
     out = os.path.join(ROOT, 'build', 'psp')
@@ -706,7 +706,7 @@ def psp_release():
     archive = os.path.join(out, PSP_ZIP)
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(out, 'EBOOT.PBP'), base + 'EBOOT.PBP')
-        z.writestr(base + 'rom/', '')
+        z.writestr(base + 'rom/README.txt', ROM_INSTRUCTIONS)
         z.write(os.path.join(ROOT, 'LICENSE'), base + 'LICENSE.txt')
         for name in ('gpSP.txt', 'mGBA.txt'):
             z.write(os.path.join(out, 'licenses', name), base + 'licenses/' + name)

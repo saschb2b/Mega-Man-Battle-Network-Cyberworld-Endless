@@ -23,20 +23,10 @@
 /* (SDL2main names the module and starts the main thread in user mode
  * with the VFPU, and its HOME button's exit; here the stack the 3DS's and
  * the Vita's have, 1 MB, for a layer's making, and the heap all the memory
- * the PSP gives the game but a megabyte, for the system's own allocations:
+ * the PSP gives the game less newlib's reserve for system allocations:
  * MEMSIZE=1 in PARAM.SFO asks for a PSP-2000's 52 MB) */
 PSP_MAIN_THREAD_STACK_SIZE_KB(1024);
-PSP_HEAP_SIZE_KB(-1024);
-
-/* (mGBA built with FIXED_ROM_BUFFER, as on the 3DS, so the game's 16 MB
- * copy is patched in place: the buffer its own loaders would fill, which
- * the game never calls, is none) */
-uint32_t *romBuffer;
-size_t romBufferSize;
-
-/* (mGBA's file layer asks for it; newlib's PSP lacks it, and the game
- * never shortens a file through mGBA) */
-int ftruncate(int fd, off_t len) { (void)fd; (void)len; return -1; }
+PSP_HEAP_SIZE_KB(-1024);   /* negative selects the maximum less newlib's reserve */
 
 static char rom_psp[600];   /* the game's own rom folder */
 
@@ -110,17 +100,6 @@ bool console_rom(const char *rom_dir, char *msg, size_t n) {
 	/* (the game's own rom folder, then where PSP players keep GBA ROMs for
 	 * their emulators: a header check passes over the other games) */
 	const char *places[] = { rom_psp, "ms0:/ROMS/GBA", "ms0:/ROMS", "ms0:/PSP/GAME/gpSP", "ef0:/ROMS/GBA" };
-	size_t count = sizeof places / sizeof *places;
-	char first[512] = "", close[512] = "";
-	bool rom_ok = false;
-	for (size_t i = 0; !rom_ok && i < count; ++i) {
-		rom_ok = rom_find(places[i], msg, n);
-		if (!i) snprintf(first, sizeof first, "%s", msg);
-		if (!rom_ok && rom_find_close && !close[0]) snprintf(close, sizeof close, "%s", msg);
-	}
-	if (!rom_ok) snprintf(msg, n, "%s", close[0] ? close : first);
-	/* (BN6's net alone: a PSP has no room for BN5's or BN4's ROM beside it,
-	 * psp/README.md) */
-	return rom_ok;
+	return rom_find_in(places, sizeof places / sizeof *places, msg, n);
 }
 #endif

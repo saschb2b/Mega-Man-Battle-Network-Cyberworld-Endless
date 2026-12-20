@@ -1,7 +1,6 @@
 /* pick.h on the iPhone and iPad: Files' pickers over the game (ios.m), the
  * folder the ROMs are in (kept as a bookmark, looked in again at each
- * start) or files, several at once; BN6's and the extra ROMs offered
- * (rom.h's xrom_offered), checked by their SHA-1, copied into the app's
+ * start) or files, several at once; all three ROMs, checked by their SHA-1, copied into the app's
  * rom/ folder; and SAVES' pickers and its transfer place: the folder
  * chosen there, else the ROM folder (ios_saves.m; mirror.h reads it once
  * a start). */

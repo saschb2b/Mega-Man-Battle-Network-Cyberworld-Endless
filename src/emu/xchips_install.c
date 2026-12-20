@@ -96,42 +96,27 @@ static uint32_t ref_value(int which, bool own) {
 	return ours[which];
 }
 
-/* ---- the checks: every change BN6's own or every one the install's ---- */
-
+/* Check the unpatched core against both the expected instructions and
+ * the verified cartridge before writing a single change. */
 static char why[160];
 
-/* a change's state in the core's copy: 0 BN6's (the player's ROM's too),
- * 1 the install's, -1 neither */
-static int change_state(const Change *c) {
-	bool bn6 = true, ours = true;
-	for (int i = 0; i < c->n; ++i) {
-		uint32_t a = c->at + 2u * (uint32_t)i;
-		uint16_t now = emu_read16(a), file = rom_u16(a - BUS);
-		bn6 &= now == c->was[i] && file == c->was[i];
-		ours &= now == c->now[i];
-	}
-	return bn6 ? 0 : ours ? 1 : -1;
-}
-
-static int ref_state(int i) {
-	uint32_t now = emu_read32(refs[i].at);
-	bool bn6 = now == ref_value(refs[i].which, true) && rom_u32(refs[i].at - BUS) == now;
-	return bn6 ? 0 : now == ref_value(refs[i].which, false) ? 1 : -1;
-}
-
-/* every change and word in one state: 0 BN6's, 1 the install's, -1 not */
-static int changes_state(void) {
-	int all = -2;
-	for (int i = 0; i < NCODE + NREFS; ++i) {
-		int s = i < NCODE ? change_state(&code_changes[i]) : ref_state(i - NCODE);
-		uint32_t at = i < NCODE ? code_changes[i].at : refs[i - NCODE].at;
-		if (s < 0 || (all != -2 && s != all)) {
-			snprintf(why, sizeof why, "%08x is neither BN6's own nor the install's (or not as the rest)", (unsigned)at);
-			return -1;
+static bool unchanged(void) {
+	for (int i = 0; i < NCODE; ++i) {
+		const Change *c = &code_changes[i];
+		for (int k = 0; k < c->n; ++k) {
+			uint32_t at = c->at + 2u * (uint32_t)k;
+			if (emu_read16(at) == c->was[k] && rom_u16(at - BUS) == c->was[k]) continue;
+			snprintf(why, sizeof why, "unexpected instruction at %08x", (unsigned)at);
+			return false;
 		}
-		all = s;
 	}
-	return all;
+	for (int i = 0; i < NREFS; ++i) {
+		uint32_t at = refs[i].at, expected = ref_value(refs[i].which, true);
+		if (emu_read32(at) == expected && rom_u32(at - BUS) == expected) continue;
+		snprintf(why, sizeof why, "unexpected table reference at %08x", (unsigned)at);
+		return false;
+	}
+	return true;
 }
 
 /* the place from `from` (`n` bytes) free: 0xFF, as emu.c pads the copy */
@@ -186,18 +171,12 @@ static HookAct deal(HookRegs *r, void *user) {
 
 /* ---- the install ---- */
 
-static const uint8_t *installed_rom5;   /* the BN5 ROM the core's image was made with */
-static uint32_t installed_len;          /* the image's bytes in the core's copy, 0 none */
-
 /* the image, the routines and the changes written (all checked) */
 static void write_all(const uint8_t *img, uint32_t len) {
 	emu_write(CHIPS_FREE, img, len);
-	/* (the pack's routines; written again, not the instruction their clear's hook stands on, the hook's since the first time) */
 	uint8_t code[XPACK_SIZE];
 	xchips_pack_code(code);
-	emu_write(CHIPS_CODE, code, XPACK_CLEAR_HOOK);
-	if (!installed_len) emu_write(CHIPS_CODE + XPACK_CLEAR_HOOK, code + XPACK_CLEAR_HOOK, 2);
-	emu_write(CHIPS_CODE + XPACK_CLEAR_HOOK + 2u, code + XPACK_CLEAR_HOOK + 2, XPACK_SIZE - XPACK_CLEAR_HOOK - 2);
+	emu_write(CHIPS_CODE, code, sizeof code);
 	for (int i = 0; i < NCODE; ++i)
 		for (int k = 0; k < code_changes[i].n; ++k) {
 			uint16_t v = code_changes[i].now[k];
@@ -230,22 +209,15 @@ static void install_vp_mark(void) {
 
 static bool install(void) {
 	if (!emu_ready() || !R.data || !R.layout) return false;
-	/* (BN5's chips' moved code where its ROM is read: the families its moved chips' records name; again it does nothing) */
+	/* The complete set is fixed before a core starts. */
+	if (chips_table_bus() == CHIPS_RECORDS) return true;
 	xchips_code_install();
-	xchips_bn4_code_install();   /* (BN4's likewise, where its ROM is read) */
-	const uint8_t *rom5 = XR[XROM_BN5_DS_US].data;
-	if (installed_len && installed_rom5 == rom5) return true;
-	/* (--dev alias=ID: chip ID a copy of Cannon, past BN6's records: chips_alias) */
-	static bool aliased;
-	if (dev.alias && !aliased) { chips_alias(dev.alias, 1); aliased = true; }
+	xchips_bn4_code_install();
+	if (dev.alias) chips_alias(dev.alias, 1);
 	uint32_t len;
 	const uint8_t *img = chips_image(&len);
 	why[0] = 0;
-	int state = img && len <= CHIPS_FREE_END - CHIPS_FREE ? changes_state() : -1;
-	/* (the place: free past what an earlier install wrote, its code's room too) */
-	bool fresh = state >= 0 && (installed_len ? place_free(CHIPS_FREE + installed_len, len > installed_len ? len - installed_len : 0)
-	                                          : place_free(CHIPS_FREE, len));
-	if (state < 0 || !fresh || (state == 1) != (installed_len != 0)) {
+	if (!img || len > CHIPS_FREE_END - CHIPS_FREE || !unchanged() || !place_free(CHIPS_FREE, len)) {
 		fprintf(stderr, "chips: BN6's chip tables not moved: %s\n", why[0] ? why : "no image, or the core's copy changed since");
 		return false;
 	}
@@ -257,16 +229,14 @@ static bool install(void) {
 	xv_moved_add(ref_value(0, true), CHIPS_RECORDS, CHIPS_BN6_RECORDS * BN6_CHIP_RECORD_SIZE);
 	memcpy(sits, chips_sit_bits(), sizeof sits);
 	sits_shelved();
-	if (!installed_len) install_hooks();
+	install_hooks();
 	claims_end();
-	if (!installed_len && !partner_call_install()) fprintf(stderr, "chips: virus call could not be installed\n");
+	if (!partner_call_install()) fprintf(stderr, "chips: virus call could not be installed\n");
 	xchips_wide_install();
-	xncp_install();   /* (BN5's NaviCust program SoulT+1 as BN6's program 48, where BN5's ROM is read) */
+	xncp_install();   /* (BN5's NaviCust program SoulT+1 as BN6's program 48, from Double Team DS) */
 	xnavi_dark_records_remake();   /* (the chip AI's records from the grown tables: the moved chips' among them, xnavi_dark.h) */
-	installed_len = len;
-	installed_rom5 = rom5;
 	chips_installed(true);
-	if (emu_debug_on()) fprintf(stderr, "chips: 512 records, names and art in the core's copy (%u bytes, BN5's %s)\n", (unsigned)len, rom5 ? "read" : "placeholders");
+	if (emu_debug_on()) fprintf(stderr, "chips: 512 records, names and art in the core's copy (%u bytes)\n", (unsigned)len);
 	return true;
 }
 

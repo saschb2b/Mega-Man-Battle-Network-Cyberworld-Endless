@@ -14,6 +14,10 @@ static const char *const words[] = {
 	"ROMS",   /* W_TITLE */
 	"NEEDED",   /* W_NEEDED */
 	"READY",   /* W_READY */
+	"ROM CHECK",   /* W_CHECK */
+	"QUIT",   /* W_QUIT */
+	"Add the missing US ROMs, then restart.",   /* W_RESTART */
+	"Use original US ROMs, then restart.",   /* W_REPLACE */
 	"CHOOSE FILES",   /* W_CHOOSE_FILES */
 	"ADD FOLDER",   /* W_FOLDER */
 	"ADD FILES",   /* W_FILES */
@@ -62,6 +66,13 @@ const char *slot_caption(int slot, bool brief) {
 const char *slot_label(int slot, int line, bool large) {
 	if (slot == SLOT_BN4 && xrom_blue_moon()) return large ? (line ? "MOON" : "BLUE") : "BLUE";
 	return slots[clamp_slot(slot)].label[large ? 1 + (line ? 1 : 0) : 0];
+}
+
+/* The read-only check has room to spell out both BN4 editions. */
+const char *slot_check_line(int slot, int line) {
+	if (line == 2) return slot == SLOT_BN5 ? ".nds" : ".gba";
+	if (slot == SLOT_BN4 && !xrom_loaded(XROM_BN4_RED_SUN_US)) return line ? "BLUE MOON" : "RED SUN OR";
+	return slot_label(slot, line, true);
 }
 
 /* The cartridges in a set, in screen order. */
@@ -139,51 +150,21 @@ void note_problem(const char *why, int rejected, unsigned added, char *out, size
 	else snprintf(out, n, "%s", why);
 }
 
-/* The other versions of the games on the cartridges, by their header's
- * game code (android/.../RomLook.java's and src/core/ios.m's), each named
- * where its cartridge is shown */
-static const struct { int slot; const char *code, *why; } others[] = {
-	{ SLOT_BN6, "BR6E", "BN6 Cybeast Falzar, not Gregar" },
-	{ SLOT_BN6, "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)" },
-	{ SLOT_BN6, "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
-	{ SLOT_BN6, "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
-	{ SLOT_BN6, "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
-	{ SLOT_BN5, "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN4, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
-	{ SLOT_BN4, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
-};
-
-int refuse_slot(const char code[4], unsigned shown) {
-	for (size_t i = 0; i < sizeof others / sizeof *others; ++i)
-		if ((shown >> others[i].slot & 1) && !memcmp(code, others[i].code, 4)) return others[i].slot;
-	return -1;
+int refuse_slot(const char code[4]) {
+	const RomRefusal *r = rom_other(code);
+	return r ? r->slot : -1;
 }
 
-const char *refuse_why(const char code[4], int slot_of_code, bool changed, unsigned shown) {
+const char *refuse_why(const char code[4], int slot_of_code) {
 	static char s[128];
-	if (changed && slot_of_code >= 0) {
+	if (slot_of_code >= 0) {
 		snprintf(s, sizeof s, "Use an unmodified copy of %s",
 			slot_of_code == SLOT_BN4 && !memcmp(code, "B4BE", 4) ? "BN4 Blue Moon (USA)" : slots[clamp_slot(slot_of_code)].tag);
 		return s;
 	}
-	for (size_t i = 0; i < sizeof others / sizeof *others; ++i)
-		if ((shown >> others[i].slot & 1) && !memcmp(code, others[i].code, 4)) return others[i].why;
-	/* ("not BN6 Gregar or BN5 Double Team DS") */
-	int count = 0, done = 0;
-	for (int k = 0; k < SLOTS; ++k) count += (shown >> k) & 1;
-	snprintf(s, sizeof s, "not ");
-	for (int k = 0; k < SLOTS; ++k) {
-		if (!((shown >> k) & 1)) continue;
-		size_t m = strlen(s);
-		const char *sep = !done ? "" : done == count - 1 ? " or " : ", ";
-		snprintf(s + m, sizeof s - m, "%s%s", sep, slots[k].named);
-		++done;
-	}
+	const RomRefusal *other = rom_other(code);
+	if (other) return other->why;
+	snprintf(s, sizeof s, "not %s, %s or %s", slots[SLOT_BN6].named, slots[SLOT_BN5].named, slots[SLOT_BN4].named);
 	return s;
 }
 

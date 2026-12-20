@@ -35,8 +35,6 @@ _Static_assert(SLOTS == 1 + XROM_COUNT && SLOT_BN5 == 1 + XROM_BN5_DS_US && SLOT
 
 bool roms_have(int slot) { return slot == SLOT_BN6 ? R.data != NULL : slot > 0 && xrom_loaded(slot - 1); }
 
-bool roms_shown(int slot) { return slot == SLOT_BN6 || (slot > 0 && slot < SLOTS && xrom_offered(slot - 1)); }
-
 static const char *base_name(const char *path) {
 	const char *a = strrchr(path, '/'), *b = strrchr(path, '\\');
 	if (b && (!a || b > a)) a = b;
@@ -129,11 +127,10 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	}
 	const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
 	int x = xrom_of_code(code);
-	int slot = !memcmp(code, BN6_CODE, 4) ? SLOT_BN6 : xrom_offered(x) ? 1 + x : -1;
+	int slot = !memcmp(code, BN6_CODE, 4) ? SLOT_BN6 : x >= 0 ? 1 + x : -1;
 	if (slot < 0) {
-		unsigned shown = ROMS_REQUIRED;
-		int other = refuse_slot(code, shown);
-		if (picked || other >= 0) refused(scan, other, file, refuse_why(code, -1, false, shown), picked);
+		int other = refuse_slot(code);
+		if (picked || other >= 0) refused(scan, other, file, refuse_why(code, -1), picked);
 		return -1;
 	}
 	bool have = roms_have(slot);
@@ -142,7 +139,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	bool ok = (size_t)size == (slot == SLOT_BN5 ? BN5_DS_SIZE : ROM_SIZE) && (have ? same_rom(path, slot, (size_t)size) :
 		slot == SLOT_BN6 ? rom_load_file(path, msg, sizeof msg) : xrom_load(path));
 	if (!ok) {
-		refused(scan, slot, file, refuse_why(code, slot, true, ROMS_REQUIRED), picked);
+		refused(scan, slot, file, refuse_why(code, slot), picked);
 		return -1;
 	}
 	if (have) scan->already |= 1u << slot;
