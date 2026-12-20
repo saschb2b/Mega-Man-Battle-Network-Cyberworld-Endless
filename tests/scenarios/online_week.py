@@ -908,7 +908,10 @@ MANY['crew-down-told'] = dict(crew_fight(DOWN), STEPS=online.course(
 # battle busy (crew-down-told's failures, Mr.Prog's "HELLO, MEGAMAN!"). Both stand by the layer's first NPC, facing it
 # (his A there opens its chat: something to talk to); Beta deleted on the field, A held through his fall and the
 # field's end into the layer; no chat opens there, and the next battle has him again.
-MANY['crew-a-held-over'] = dict(crew_fight(DOWN), STEPS=online.course(
+# Keep a first-layer NPC in reach for the opening chat. A random weekly
+# seed can give the layer no one to talk to before the battle.
+WEEK_NPC = dict(settings=dict(week_seed=0xABAEDAFA))
+MANY['crew-a-held-over'] = dict(crew_fight(DOWN), SERVER=WEEK_NPC, STEPS=online.course(
     MANY['dive-together']['STEPS'],
     ('do', 'by npc; wait 10'),
     ('@beta', 'do', 'by npc; wait 10'),
