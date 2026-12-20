@@ -530,6 +530,15 @@ static bool oran_hubs(const NetAreaDef *area) {
 	return area->xrom == 1 + XROM_BN5_DS_US && area->group == 0x90 && area->number == 3;
 }
 
+/* With only the pads laid whole, the rest of the floor keeps its
+ * ordinary edges. Whole floor panels can stand eight pixels above them. */
+static int panel_wall(const Learned *L, unsigned rules) {
+	if ((rules & LAY_PADS_WHOLE) && !(L->def->lay & LAY_WHOLE) && !(L->def->styles & TILES_WHOLE)) return 0;
+	for (int k = 0; k < L->nbooks; ++k)
+		if (L->book[k].panels.n) return 8;
+	return 0;
+}
+
 /* Both tile planes, tw x th, in L's tiles. Stamp whole pieces over the
  * picks (the layer area's own props if requested), then apply palette
  * banks and scenery. The caller frees the map. */
@@ -551,8 +560,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 		grid.walks = L->book + L->nbooks - L->nwalks; grid.nwalks = L->nwalks;
 	}
 	grid.gaps_apart = L->def->styles & TILES_GAPS_APART;
-	/* (where its pads' panels alone are laid whole, LAY_PADS_WHOLE, the rest is picked as before) */
-	for (int k = 0; k < L->nbooks && !(((L->def->lay | netmap_rules_forced) & LAY_PADS_WHOLE) && !(L->def->lay & LAY_WHOLE) && !(L->def->styles & TILES_WHOLE)); ++k) grid.wall = L->book[k].panels.n ? 8 : grid.wall;
+	grid.wall = panel_wall(L, grid.rules);
 	free(nm_last.seams);
 	nm_last.seams = calloc(cells, 1);
 	free(nm_last.pasted);

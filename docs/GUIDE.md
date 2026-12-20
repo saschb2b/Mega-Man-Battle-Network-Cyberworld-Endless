@@ -1879,8 +1879,8 @@ the net.
   it is ("Alpha's battle!"), and an ally's HP stands under his name. A
   crewmate with a chat, the PET or a shop open stays where he is. A crew
   of four fights up to about 1.4 times as many battles as a diver alone,
-  each of them together. On the New 3DS and the PSP you are in crews as
-  anyone, but their battles are not offered you.
+  each of them together. On the New 3DS you can join a crew and
+  explore together. You fight random battles on your own.
 - **Pulled back.** A crewmate deleted in a crew's random battle that the
   crew wins is pulled back onto the layer, once a dive: each crewmate
   still standing gives a quarter of the HP he has left, and the fallen
@@ -1898,8 +1898,9 @@ the net.
   meets the guardian a diver alone meets, his HP times the party, and
   fights him on one field, every MegaMan with his own folder and chips,
   the guardian taking aim at each in turn. A MegaMan deleted in it ends
-  his own dive, even if the party wins. On the New 3DS and the PSP each
-  of the party fights him on a field of his own, his HP shared.
+  his own dive, even if the party wins. On the New 3DS you fight on
+  your own field and share the guardian's HP with the party. If you
+  lead on a New 3DS, everyone fights on a separate field.
 - **A dropped link.** The dive goes on while the link is down. The band
   says **Reconnecting...**, then that you dive alone, and the game keeps
   calling the Square for as long as the dive lasts; **Back online!**,

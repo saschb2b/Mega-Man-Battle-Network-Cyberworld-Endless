@@ -514,7 +514,8 @@ static void scroll_entry(const uint8_t *theirs, const uint8_t *host, uint8_t out
 static void homepage_scroll(const uint8_t *theirs, uint8_t out[16]) {
 	uint32_t want = get32(theirs + 4);
 	if (same_code(xr, want, R.data, get32(out + 4))) return;
-	for (int g = BN6_GROUP_INTERNET; g < BN6_GROUP_INTERNET + 2; ++g) {
+	for (int i = 0; i < 2; ++i) {
+		int g = BN6_GROUP_INTERNET + i;
 		MapTables t;
 		if (!map_tables(R.data, R.layout->map_enters, R.layout->map_anims, g, &t)) continue;
 		uint32_t fn = entry_at(R.data, t.scroll, 1);

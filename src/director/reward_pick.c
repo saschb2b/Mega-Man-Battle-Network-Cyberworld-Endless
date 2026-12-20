@@ -221,6 +221,21 @@ static bool roll_gifts(uint32_t now) {
 	return true;
 }
 
+/* A locked cube takes a dismissal. While a vault opens, only Back
+ * reaches the list so the player can still leave. */
+static bool vault_waiting(uint32_t now, bool tap) {
+	if (RP.cube.spr && (RP.locked || RP.t < VAULT_OPEN)) {
+		if (!RP.locked && RP.t == VAULT_RELEASE) anim_play(&RP.cube, RP.cube.spr, 1);
+		else anim_update(&RP.cube);
+	}
+	if (RP.locked) {
+		if (RP.t >= 12 && (tap || (now & (KEY_A | KEY_B)))) choose(-1, -1);
+		return true;
+	}
+	if (RP.vault && RP.t == VAULT_RELEASE) audio_sfx(SFX_SELECT);
+	return RP.vault && RP.t < VAULT_OPEN && !(now & KEY_B);
+}
+
 void director_pick_keys(uint32_t keys) {
 	if (!RP.up) return;
 	/* (as the cursor showed it the frame before) */
@@ -231,16 +246,7 @@ void director_pick_keys(uint32_t keys) {
 	RP.rest = keys & KEY_A ? 0 : RP.rest + 1;
 	int x, y;
 	bool tap = RP.vault && platform_tap(&x, &y);
-	if (RP.cube.spr && (RP.locked || RP.t < VAULT_OPEN)) {
-		if (!RP.locked && RP.t == VAULT_RELEASE) anim_play(&RP.cube, RP.cube.spr, 1);
-		else anim_update(&RP.cube);
-	}
-	if (RP.locked) {
-		if (RP.t >= 12 && (tap || (now & (KEY_A | KEY_B)))) choose(-1, -1);
-		return;
-	}
-	if (RP.vault && RP.t == VAULT_RELEASE) audio_sfx(SFX_SELECT);
-	if (RP.vault && RP.t < VAULT_OPEN && !(now & KEY_B)) return;
+	if (vault_waiting(now, tap)) return;
 	if (RP.t < PICK_LOCK || roll_gifts(now)) return;
 	int rows = reward_pick_rows(), was = RP.cursor;
 	if (tap && x >= P.core_x + VAULT_LIST_X && x < P.core_x + CORE_W &&

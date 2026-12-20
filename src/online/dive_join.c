@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "arena_pair.h"
 #include "bn6.h"
 #include "bn6_fields.h"
 #include "boss.h"
@@ -24,13 +25,6 @@
 
 #define LATE_MS 3000          /* past the window, an answer given up on */
 #define NAMED_MS 2500         /* whose battle it is, said this long from the join (issue #750) */
-
-/* (the one field runs a core beside the game's: not on the New 3DS, nor on the PSP's gpSP, which fight linked) */
-#if defined(__3DS__) || defined(__PSP__)
-#define ONE_FIELD false
-#else
-#define ONE_FIELD true
-#endif
 
 enum { JOIN_NONE, JOIN_CALLING, JOIN_JOINED, JOIN_FIGHTING };
 
@@ -66,7 +60,7 @@ static void send(unsigned action, uint32_t ref, unsigned value) {
 
 /* MegaMan free on the layer's map: no chat, no door, no fight of a party's */
 static bool free_here(void) {
-	return ONE_FIELD && director_on_layer() && director_on_map() && !emu_read8(BN6_CHATBOX) && !talk_busy() && !boss_at_door() &&
+	return CW_ARENA && director_on_layer() && director_on_map() && !emu_read8(BN6_CHATBOX) && !talk_busy() && !boss_at_door() &&
 		!party_play_held();
 }
 

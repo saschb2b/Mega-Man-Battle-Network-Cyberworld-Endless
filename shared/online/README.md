@@ -658,9 +658,9 @@ Arena's count and seats in queue order, each told with ARENA_STATE START
 (its seat, the delay from the seats' round trips, its format, the
 seats' sessions) after QUEUE_STATE started. A seat's format is
 `arena_party` where both its system and seat 0's run the Arena, else
-`arena_linked` (HELLO's `hello_no_arena`: the New 3DS and the PSP join
-as linked fighters, their own battle, their damage into the field's
-guardian). Party seats' ARENA_LOADOUT, ARENA_INPUT and ARENA_HASH go to
+`arena_linked`. The New 3DS sets `hello_no_arena` and fights on its
+own field, sharing the guardian's HP. With a New 3DS in seat 0 every
+seat is linked. The PSP plays offline. Party seats' ARENA_LOADOUT, ARENA_INPUT and ARENA_HASH go to
 the other party seats as ARENA_SEAT; a linked fighter's PARTY_DAMAGE
 goes to seat 0 as ARENA_SEAT; seat 0's PARTY_HP goes to the linked
 fighters. Seat 0 reports with ARENA_STATUS and ends the battle with ARENA
