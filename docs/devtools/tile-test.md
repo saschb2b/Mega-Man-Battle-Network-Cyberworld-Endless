@@ -747,8 +747,8 @@ working arrows.
   the upper islands. Keep the two rims separate. The small free-standing
   squares take the teal one, leaving the warp in the source map.
 - On 93/0 and 93/3 (x36, x38) the gold and white plates repeat their
-  middle along each edge. Leave the diamonds on the rim. Take a road's
-  colour across its width, the raised road's from the upper plane.
+  middle along each edge. Leave the diamonds on the rim. Use the raised
+  roads' lime and mint strips, both on the first tile plane.
 - On 93/1 and 91/3 (x37, x40) the green and blue rings sit on the
   pale road. Centre a whole disc between panels on an even width.
   At a turn curve the inside, keeping the walkable outside corner.

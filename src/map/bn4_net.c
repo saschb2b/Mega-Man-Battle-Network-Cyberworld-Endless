@@ -56,10 +56,13 @@ static void plate(Plate *p, const AreaSrc *src, int cx, int cy, enum Face face) 
 /* The green rings and Town's blue ones join paths of the same pale
  * colour. Follow one clean cross section of each all the way round
  * the platform, with the usual half-tile step at the edge. */
-static void ribbon(uint16_t *side, const AreaSrc *src, int cx, int cy, int slope, int plane) {
-	if (cx < 8 || cy < 32 || cx + 8 > src->tw * 8 || cy + 40 > src->th * 8 || plane >= src->layers) return;
+static void ribbon(uint16_t *side, const AreaSrc *src, int cx, int cy, int slope, int extra) {
+	if (cx < 8 || cy < 32 + 8 * extra || cx + 8 > src->tw * 8 || cy + 32 + 8 * extra > src->th * 8) return;
 	for (int i = 0; i < 16; ++i) {
-		uint16_t e = src->tile[plane][(cy / 8 + i / 2 - 4) * src->tw + cx / 8 - ((i & 1) == (slope > 0))];
+		/* The green deck is a tile wider on either side. Use both
+		 * edges without widening its projection on the layer. */
+		int row = cy / 8 + i / 2 - 4 + (i < 8 ? -extra : extra);
+		uint16_t e = src->tile[0][row * src->tw + cx / 8 - ((i & 1) == (slope > 0))];
 		side[i] = e && slope > 0 ? e ^ 0x400 : e;
 	}
 }
@@ -124,7 +127,7 @@ Bn4Net *bn4_net_learn(const AreaSrc *src) {
 	}
 	if (kind == WHITE_COUNTRY) {
 		ribbon(p->side, src, 352, 768, 1, 0);
-		ribbon(p->high, src, 736, 256, 1, 1);
+		ribbon(p->high, src, 816, 296, 1, 0);
 		joint(&p->joint[STRAIGHT], src, 384, 784);
 		plate(&p->room, src, 448, 368, TILED);
 		plate(&p->ring, src, 192, 656, FROM_LEFT);
@@ -330,6 +333,7 @@ static void joins(const Paint *p, int a, int b, int dx, int dy, int pos) {
 
 static uint16_t platform_tile(const Paint *p, int a, int b, int dx, int dy) {
 	if (!closest(p, &a, &b, &dx, &dy)) return 0;
+	if (p->art->high[8] && raised(p, a, b)) return 0;
 	int sx = edge(p, a, b, 1, 0), sy = edge(p, a, b, 0, 1);
 	int da = dx > 0 ? 1 : -1, db = dy > 0 ? 1 : -1;
 	if (sx != da && sy != db && !block(p, a + da, b + db)) {
