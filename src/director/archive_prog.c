@@ -8,18 +8,18 @@
 
 #include "archive.h"
 #include "archive_screen.h"
-#include "bn6.h"
 #include "bn6_chips.h"
 #include "chips.h"
-#include "text.h"
 #include "debug.h"
 #include "director.h"
 #include "director_save.h"
+#include "director_see.h"
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
 #include "hp_garden.h"
 #include "lanhp.h"
+#include "map_label.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "save.h"
@@ -31,6 +31,8 @@
 static struct {
 	ArchiveBatch list;
 	ArchiveReport news;
+	char tag[40];
+	int x, y, width;
 	unsigned t;
 } A;
 
@@ -106,23 +108,27 @@ static bool desk_tag(char *tag, size_t size) {
 	return true;
 }
 
-/* A PET tag above Mr.Prog's antenna, anchored to the displayed camera,
- * clear of the HP box, the place name and the player's conversations. */
+/* Read the map and its camera alongside the rest of the finished frame.
+ * The next GBA frame can run while the tag is drawn. */
+void home_archive_see(void) {
+	A.width = 0;
+	if (!D.active || !seen.on_map || !home_in_hp() || !there()) return;
+	int camera[3], x, y;
+	if (!map_label_camera(camera)) return;
+	map_label_floor(HP_FILE_X, HP_FILE_Y, 0, camera, &x, &y);
+	y -= 46;   /* above Mr.Prog's antenna */
+	if (x < 0 || x >= 240 || y < 19 || y > 139 || !desk_tag(A.tag, sizeof A.tag)) return;
+	int w = look_caps_width(A.tag) + 6;
+	if (x < w / 2 + 2 || x > 238 - w / 2) return;
+	A.x = x - w / 2;
+	A.y = y;
+	A.width = w;
+}
+
 void director_draw_archive(void) {
-	if (!D.active || !home_in_hp() || !there() || director_cover() != COVER_NONE || talk_busy() || emu_read8(BN6_CHATBOX) ||
+	if (!A.width || director_cover() != COVER_NONE || talk_busy() ||
 	    director_pick_shown() || director_fork_shown() || director_lab_shown() || director_spar_shown() || director_den_shown()) return;
-	char tag[40];
-	if (!desk_tag(tag, sizeof tag)) return;
-	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
-	if (cam < BN6_EWRAM || cam > BN6_EWRAM_END - 80) return;
-	int cx = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_X) >> 16;
-	int cy = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Y) >> 16;
-	int cz = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Z) >> 16;
-	int x = 120 + HP_FILE_X + HP_FILE_Y - cx - cy;
-	int y = 81 + (HP_FILE_Y - HP_FILE_X) / 2 - (cy - cx) / 2 + cz - 45;
-	int w = look_caps_width(tag) + 6;
-	if (x < w / 2 + 2 || x > 238 - w / 2 || y < 19 || y > 139) return;
-	look_tag(P.core_x + x - w / 2, P.core_y + y, w, 10, tag, LOOK_NEW_SHADE);
+	look_tag(P.core_x + A.x, P.core_y + A.y, A.width, 10, A.tag, LOOK_NEW_SHADE);
 }
 
 void home_archive_describe(FILE *f) {

@@ -30,6 +30,7 @@ typedef struct {
 } Seen;
 extern Seen seen;
 void house_tv_see(void);
+void home_archive_see(void);
 
 bool md_on_map(int k);
 bool md_known(int k, bool taken);
