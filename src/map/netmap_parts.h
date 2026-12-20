@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "bn4_net.h"
 #include "breaks.h"
 #include "circuit.h"
 #include "decor.h"
@@ -35,6 +36,7 @@ typedef struct {
 	JudgeTree *judge;          /* the whole tree and console from Judge Tree Comp 3 */
 	ToyRobo *toy;             /* ToyRobo Comp's track, pink paths and landings */
 	Circuit *circuit;          /* green runs with their cyan joins and wire tufts */
+	Bn4Net *bn4_net;          /* whole plates and rings from Red Sun's Net maps */
 	SideBook sides;           /* what they hang on their floors' sides (sides.h) */
 	SidePiece hole;           /* what one of them sets in a walled hole in its floor, its layers' landmark (hole_learn; ntiles 0: none) */
 	uint32_t desc, coord_slot;   /* the map its layers take over (net_area.host) */

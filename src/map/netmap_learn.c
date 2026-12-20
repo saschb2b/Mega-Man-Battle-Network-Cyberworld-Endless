@@ -453,6 +453,7 @@ bool nm_learn(int area, Learned *L) {
 		: na->host && !area_src_slots(na->group, na->host - 1, &L->desc, &L->coord_slot)) { area_src_free(&a); return false; }
 	L->nbooks = 0;
 	learn_map(&a, &a, area, 0, L);
+	L->bn4_net = bn4_net_learn(&a);
 	L->circuit = circuit_learn(&a);
 	learn_roads(&a, area, more, L);
 	learn_decor(&a, na, L);
