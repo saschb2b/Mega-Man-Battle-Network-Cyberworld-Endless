@@ -554,10 +554,10 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	static TileBook led[MAX_BOOKS];
 	int ndeck, nled = nm_lead_books(L, led, &ndeck);
 	pick_floors(L, &grid, led, nled, ndeck, map);
+	if (nled) nm_paste_arena(L, &grid, led, map);
 	uint16_t *beside = nm_pick_beside_pads(L, &grid, led, nled, floor_cb);
 	picking = false;
-	free(floor_memo);
-	floor_memo = NULL;
+	free(floor_memo); floor_memo = NULL;
 	if (!level_look) nm_paste_stairs(L, map, tw, th);
 	if (props) nm_paste_props(map, tw, th);
 	nm_paste_pads(L, map, beside, tw, th);

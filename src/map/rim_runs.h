@@ -21,4 +21,9 @@ int rim_runs_continue(uint16_t *map, const TileGrid *g, TileFloor floor, const v
 /* Oran Area 2 only. Fit its hub edges and one-wide dead ends from
  * the original, unmirrored base grid before the floor coverage check. */
 void rim_ends(uint16_t *map, const TileGrid *g, TileFloor floor, const uint8_t *keep, const TilePanels *p);
+
+/* Nebula's guardian floor, centred at panel (a,b), radius 2 or 3.
+ * Mark only the opaque tiles set whole over the floor picks. */
+typedef struct { int a, b, radius; } RimArena;
+void rim_star(uint16_t *map, const TileGrid *g, const TilePanels *p, const TilePanels *lines, uint8_t *marks, RimArena arena);
 #endif

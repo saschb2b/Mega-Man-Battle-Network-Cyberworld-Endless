@@ -11,10 +11,25 @@
 #include "net_shapes.h"
 #include "netmap_learn.h"
 #include "pad_art.h"
+#include "rim_runs.h"
 #include "tilemap.h"
 #include "voids.h"
 
 /* ---- output ---- */
+
+/* Only Nebula Area 2 and 4 share this star. Use the lead map's
+ * centre and the first (unmirrored) ground of Area 4 for the rays. */
+void nm_paste_arena(const Learned *L, const TileGrid *grid, const TileBook *lead, uint16_t *map) {
+	if (L->def->xrom != 1 + XROM_BN5_DS_US || L->def->group != 0x90 || L->def->number != 13) return;
+	if (nm_cur->aw != nm_cur->ah || (nm_cur->aw != 5 && nm_cur->aw != 7)) return;
+	for (int i = 0; i < L->nbooks; ++i) {
+		if (L->book_map[i] != 1 || L->book[i].deck) continue;
+		RimArena arena = { .radius = nm_cur->aw / 2 };
+		nm_grid_to_panel(nm_cur->ax + arena.radius, nm_cur->ay + arena.radius, &arena.a, &arena.b);
+		rim_star(map, grid, &lead->panels, &L->book[i].panels, nm_last.pasted, arena);
+		return;
+	}
+}
 
 /* A stair block's corner with the lowest panel indices, in world units. */
 void nm_stair_origin(const Stair *st, int *X0, int *Y0) {
