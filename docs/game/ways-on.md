@@ -224,20 +224,19 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 - **The cursor never starts on a risked way.** It starts on the first
   plain row ([the structure](progression/structure.md)'s third
   principle: extra risk is a choice that pays).
-- **The slot**, foot left: the route, drawn as BN draws a bracket (BN4's
-  tournament's: plates joined by lines that run straight and turn
-  square). Where MegaMan stands at the foot; a plate a layer in STATUS's
-  pill colours, its kind's shape on it; at the head the guardian in a
-  slot of his own, his Navi chip's icon from the ROM where MegaMan has
-  met him, his signal where he has not (The teases). The way under the cursor is the
-  cursor's gold, its traces a pixel wider, EQUIP's orange corners round
-  the guardian it leads to. A risked layer stands beside the layer it
-  replaces, both traces meeting again under the one guardian: one layer
-  swapped, the same guardian. In Lan's HP a guardian's slot a way, side
-  by side; a way back a plate with its arrowhead, and over them its
-  price in words, "GUARDIANS +10% HP". Its first drawing, squares on
-  slanted lines after the layer's map, the owner called amateur and not
-  BN's, and the layer's map no reference either.
+- **The slot at the lower left** uses the square turns of BN4's
+  tournament bracket. A white spark follows the selected gold trace
+  from the spinning Net link to a guardian. EQUIP's corners mark that
+  guardian even while the spark is under a plate. A familiar guardian
+  has his Navi chip icon. An unknown one has a moving signal.
+  Separate routes out of Lan's HP have separate signals. A risked layer
+  and the layer it replaces meet again at the same guardian.
+- **The light in the link** follows the cursor. The Undernet casts
+  amber, a dark layer or legend violet, a route found in the dark
+  green. The Glitch layer tears two lines of the opening with the row.
+  A sealed or missed way ends short and carries no spark. On REVISIT
+  AREAS the spark runs back from the arrowhead into the blue ring.
+  The price stays above it in words, "GUARDIANS +10% HP".
 - **The NAVIGATOR box** gives MegaMan's impression of the selected
   way. His HP stays in a fixed place and notches show which part of
   his read is playing. Each thought fits one page of three lines in
@@ -364,11 +363,10 @@ Four beats:
 2. **The way taken, shown.** On A the row blinks as a list's choice
    does and the other rows and lines go dim. A light runs the route's
    picture from where MegaMan stands along the way's line to where it
-   leads, white with a short tail, and a square opens round its end as
-   it arrives. Each kind its own manner: a dark layer's in Nebula's
-   purple, the Glitch layer's falling back a step (under three times a
-   second: no flash), a way back's out to its plate and home again. The
-   game is still held. 34 frames for a plain way, 44 for a risked one
+   leads. A square opens inside the guardian's frame on arrival. The
+   light turns purple on a dark layer and falls back a step on the
+   Glitch layer. On a trip back it travels to the plate and home again,
+   sending a ripple across the blue ring. The game is still held. 34 frames for a plain way, 44 for a risked one
    or a trip back; a second A cuts it short, and B leaves it no more.
 3. **The screen opens onto the warp.** Its halves part from the middle
    over the game in 14 frames, BN6's warp already begun under them: the
@@ -597,6 +595,8 @@ leaves the layer ([the shared dive](../online/shared-dive.md)).
 20 December 2026. The owner preferred tabs to a GO BACK prompt in
 the title, asked for MegaMan to speak from what he can know and preferred
 the previous bracket to one with extra stops and a labelled start.
+The owner asked for the link and time crack's quality of animation in
+the bracket, with handheld performance in mind.
 
 Mine, made by eye within the rules: the layout, the shapes, the rows'
 words, the cursor's start on a plain way.

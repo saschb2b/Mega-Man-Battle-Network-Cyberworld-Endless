@@ -276,10 +276,13 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   when there is a second page. The inactive tab shows its mapped key.
   The dark selection, gold plate and orange arrow move together. The
   name and price share a line, with the stops below where they fit.
-  STATUS's slot at the foot shows the bracket. Its gold trace follows
-  the selected way to the guardian or a revisit. EQUIP's corners
-  mark its destination. The NAVIGATOR strip carries the page marks
-  and HP above MegaMan's read. A and B go unnamed.
+  A spark follows the gold trace in STATUS's slot to the guardian
+  marked by EQUIP's corners. On a revisit it runs home to the blue
+  ring. The NAVIGATOR strip carries the page marks and HP above
+  MegaMan's read. A and B go unnamed.
+  `fork_link.c` samples the field spiral once and updates a 56×32
+  texture every four frames, immediately on a change of kind or a
+  Glitch tear. The memory path draws the same pixels in runs.
 - The Battle Lab's builder ([the Battle Lab](../game/battle-lab.md), The
   builder's screen) is Options' kin laid over BN6's own battle, held
   still with its field up: the field, the foes and MegaMan are the
