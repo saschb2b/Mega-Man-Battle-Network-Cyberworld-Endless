@@ -154,7 +154,7 @@ static void go(void) {
 	}
 	G.going = 0;
 	if (!home_gate_save()) { stay(); return; }
-	cinema_note("Run saved", 150);
+	cinema_saved(150);
 	const char *url = dev.online ? dev.online : G.prefs.servers[G.prefs.selected];
 	const char *name = dev.online_name ? dev.online_name : G.prefs.name;
 	if (!G.identity) store();
