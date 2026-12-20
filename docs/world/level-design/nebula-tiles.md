@@ -168,7 +168,7 @@ On 20 December, `--atlas DIR:a3:40` gave 120 matching floors at depths
 2 and 3. Against `3bc3e258d` the 45 slab signatures gained 73 complete
 plates after fitting (157 to 230). Five-by-five outlines found on either
 ground grid rose from 23.2% to 32.7% of their panels. Breaks per 100
-panels fell from 192.3 to 162.5. The 75 rings kept their floors.
+panels fell from 192.3 to 161.8. The 75 rings kept their floor plans.
 
 Across all 120 floors the exit and dealer walks went from 418 exact
 stops and 27 narrow junctions in 7,172 panels to 405 and 22 in 7,110.
@@ -195,6 +195,13 @@ adjoining emblems even after the slab change.
 share a side. Only opaque tiles in the middle of the plate are replaced.
 An isolated plate keeps the lead map's centre, the raised crossing keeps
 its own tiles and the guardian's floor has its own pass.
+
+On the same 120 floors, adjoining emblems appeared on 27 floors before
+the layout change and 25 after it. After the drawing change none had a
+pair. The check sampled the pale colour on all four arms of each emblem
+and looked for another centre 32 pixels across and 16 up or down.
+All 160 coordinate hashes and floor materials matched the layout-only
+build, including the 40 stair samples.
 
 ## The guardian's floor (#1155)
 
