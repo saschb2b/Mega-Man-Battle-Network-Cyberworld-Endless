@@ -45,8 +45,9 @@ def concept(path):
             page['sections'].append([title, ' '.join(words.split())])
     if not page['related'] or not page['stories'] or page['group'] not in GROUPS:
         raise ValueError(f'{path}: need a group, related concept and story')
-    if 'Structure' not in dict(page['sections']):
-        raise ValueError(f'{path}: missing Structure')
+    for section in ('Structure', 'Behaviour', 'Review'):
+        if not dict(page['sections']).get(section):
+            raise ValueError(f'{path}: missing {section}')
     if page['site']['story'] not in page['stories'] or len(page['ja']) != 3 or not all(page['ja']):
         raise ValueError(f'{path}: need a listed site story and Japanese title, description and structure')
     clip = page['site'].get('clip')
@@ -88,6 +89,7 @@ def references(pages):
 def validate(pages, stories):
     import cw
     import play
+    import scenarios
     ids = {p['id'] for p in pages}
     keys = {s.key for s in stories}
     if len(keys) != len(stories):
@@ -104,18 +106,16 @@ def validate(pages, stories):
     for s in stories:
         if not re.fullmatch('[a-z][a-z0-9-]*', s.key) or not 1 <= s.frames <= 16 or s.stride < 1 or (s.second and s.frames != 1):
             raise ValueError(f'{s.key}: invalid id or sample range')
+        steps = s.setup() + [('expect', s.expect)]
+        for step in steps:
+            if not step or step[0] not in ('do', 'expect', 'repeat', 'until', 'keep', 'same'):
+                raise ValueError(f'{s.key}: unsupported step {step!r}')
+        # Share the scenario runner's argument, input and state checks.
+        errors = scenarios.problems(s.key, dict(start=s.start, steps=steps, guards=s.label, needs=()))
+        if errors:
+            raise ValueError('\n'.join(errors))
         route, _, _, _ = cw.parse_start(s.start)
         play.steps(route)
-        cw.condition(s.expect)
-        for step in s.steps:
-            if isinstance(step, str):
-                step = ('do', step)
-            if step[0] not in ('do', 'expect', 'repeat', 'until', 'keep', 'same'):
-                raise ValueError(f'{s.key}: unsupported step {step[0]}')
-            if step[0] in ('do', 'repeat'):
-                play.steps(step[1])
-            if step[0] in ('expect', 'until', 'repeat'):
-                cw.condition(step[2 if step[0] == 'repeat' else 1])
 
 
 def catalog():

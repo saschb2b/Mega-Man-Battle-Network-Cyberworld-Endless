@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a local, offline UI Atlas from the PET design system and real frames."""
 import argparse
+import base64
 import json
 from pathlib import Path
 import shutil
@@ -69,7 +70,7 @@ def generate(data, stories, args):
     for i, story in enumerate(stories, 1):
         try:
             sample = ui_capture.capture(story, cw.BIN, ref, args.native)
-        except (ValueError, OSError, SystemExit) as exc:
+        except (ValueError, KeyError, OSError, SystemExit) as exc:
             print(f'FAIL {story.key}: {exc}', flush=True)
             errors += 1
             continue
@@ -88,7 +89,6 @@ def generate(data, stories, args):
         raise SystemExit(f'{errors} stories failed. The previous atlas was left in place.')
     if args.site_frames:
         # Keep candidates out of the public tree until someone checks them.
-        import base64
         stage = OUT.parent / 'ui-frames'
         stage.mkdir(exist_ok=True)
         for key, sample in data['stories'].items():

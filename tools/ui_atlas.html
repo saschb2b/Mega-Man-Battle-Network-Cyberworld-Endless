@@ -71,7 +71,7 @@ summary{cursor:pointer;overflow-wrap:anywhere}
 summary code{color:var(--accent);font-weight:bold;font-size:13px}
 summary small{float:right}
 details p{font:12px/1.75 var(--mono);overflow-wrap:anywhere;margin:9px 0 4px 17px}
-#tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:7px;margin:12px 0 25px}
+#tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:7px;margin:12px 0 25px}
 #tokens div{display:flex;gap:9px;align-items:center;background:white;border:1px solid var(--rule);padding:8px;border-radius:6px}
 #tokens i{display:block;width:32px;height:32px;flex-shrink:0;border-radius:5px;border:1px solid #0002}
 #tokens small{display:block}
@@ -103,7 +103,7 @@ details p{font:12px/1.75 var(--mono);overflow-wrap:anywhere;margin:9px 0 4px 17p
 <div id="canvas"></div>
 <div class="toolbar"><button id="play">Play</button><button id="prev" aria-label="Previous sample">‹</button>
 <input id="scrub" aria-label="Frame" min="0" type="range"><button id="next" aria-label="Next sample">›</button>
-<small id="compare"></small><small id="clock"></small></div>
+<button id="split" hidden>Hide reference</button><small id="compare"></small><small id="clock"></small></div>
 </div>
 <div id="variants" aria-label="Examples"></div>
 </section>
@@ -123,7 +123,7 @@ const $=id=>document.getElementById(id);
 const pages=data.pages.filter(p=>p.stories.some(k=>data.stories[k]));
 const find=id=>pages.find(p=>p.id===id);
 const nav=document.querySelector('nav');
-let page,key,story,view,timer,frame=0;
+let page,key,story,view,timer,frame=0,split=Boolean(data.ref);
 function add(parent,tag,text,cls){
   const el=document.createElement(tag);
   if(text!==undefined) el.textContent=text;
@@ -177,7 +177,7 @@ function rules(){
     for(const [name,value] of Object.entries(data.tokens[group])){
       const cell=add(tokens,'div');
       if(group==='colors') add(cell,'i').style.background=value;
-      const label=add(cell,'code',name);
+      add(cell,'code',name);
       add(label,'small',value+(group==='colors'?'':group==='motion'?' frames':' px'));
     }
   }
@@ -203,7 +203,7 @@ function paint(n){
   $('clock').textContent='Frame '+story.times[frame]+(story.times.length>1?' · '+(frame+1)+'/'+story.times.length:'');
   $('current').src=view.frames[frame];
   if(view.before){
-    $('prior').src=view.before[frame]||view.frames[frame];
+    if($('prior')) $('prior').src=view.before[frame]||view.frames[frame];
     $('compare').textContent=view.differences[frame].toLocaleString()+' px changed'+
       (story.oldTimes[frame]===story.times[frame]?'':' · prior frame '+story.oldTimes[frame]);
   }
@@ -220,7 +220,7 @@ function canvas(){
     img.width=Number($('zoom').value)?Number($('zoom').value)*view.size[0]:view.size[0]*4;
     if(data.ref) add(fig,'figcaption',label);
   };
-  if(view.before) panel('prior',data.ref);
+  if(view.before && split) panel('prior',data.ref);
   panel('current','Working tree');
   paint(frame);
 }
@@ -281,6 +281,12 @@ $('play').onclick=()=>{
 $('next').onclick=()=>{stop();paint(frame+1)};
 $('prev').onclick=()=>{stop();paint(frame-1)};
 $('scrub').oninput=()=>{stop();paint(Number($('scrub').value))};
+$('split').hidden=!data.ref;
+$('split').onclick=()=>{
+  split=!split;
+  $('split').textContent=split?'Hide reference':'Show reference';
+  canvas();
+};
 $('mode').onchange=canvas;
 $('zoom').onchange=canvas;
 $('device').onchange=()=>{location.hash=page.id+'/'+$('device').value};

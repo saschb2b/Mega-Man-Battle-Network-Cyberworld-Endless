@@ -5,7 +5,7 @@ description: "Reserve attention in proportion to the event and keep the next act
 tags: [design, pet, ui]
 group: Patterns
 symbols: ["cinema_note_box", "director_draw_request_clear", "emblem_notice_draw", "emblem_popup_draw"]
-stories: ["save", "clear", "emblem", "hold", "log", "arrival", "guardian"]
+stories: ["save", "clear", "emblem", "hold", "log", "act", "arrival", "guardian"]
 site: {"story": "emblem", "label": ["Emblem", "エンブレム"]}
 ja: ["通知と報酬", "出来事の大きさに合わせて目立たせ方を変え、次にできることを伝えます。", "セーブはHPを隠さない小さな合図で知らせます。依頼達成には帯を、エンブレム獲得にはバッジと名前、操作の表示が入る広さを取ります。"]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }

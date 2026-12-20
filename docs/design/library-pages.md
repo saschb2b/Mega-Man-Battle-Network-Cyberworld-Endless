@@ -5,7 +5,7 @@ description: "Browse chips, forms, colours and music with a distinct preview and
 tags: [design, pet, ui]
 group: Screens
 symbols: ["pet_menu_frame", "library_draw_view", "forms_screen_draw", "looks_screen_draw", "jukebox_draw"]
-stories: ["pet", "library", "forms", "looks", "jukebox"]
+stories: ["pet", "library", "forms", "swap", "looks", "jukebox", "recording"]
 site: {"story": "library", "label": ["Library", "ライブラリ"]}
 ja: ["PETのコレクション", "チップ、フォーム、カラー、曲ごとに見本を用意し、選択は一つに絞ります。", "PETは背景を暗くして2列で表示します。ライブラリにはカード、フォームには使用中と予備の一覧、カラーには見本、ジュークボックスには再生中の曲を添えます。"]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }

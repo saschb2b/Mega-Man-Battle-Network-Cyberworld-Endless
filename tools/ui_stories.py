@@ -19,15 +19,26 @@ class Story:
     device: str = ''
     second: bool = False
 
+    def setup(self):
+        return [('do', step) if isinstance(step, str) else step for step in self.steps]
+
 
 def scenario(name):
     path = Path(__file__).resolve().parents[1] / 'tests' / 'scenarios' / (name + '.py')
     return SimpleNamespace(**runpy.run_path(str(path)))
 
 
+def through(case, expect):
+    """Reuse the scenario up to a named assertion, even when its setup grows."""
+    steps = case['STEPS']
+    return steps[:steps.index(('expect', expect)) + 1]
+
+
 def stories():
     hp = scenario('home_hp')
     controls = scenario('screens_controls')
+    swap = scenario('home_forms').MANY['swap']
+    jukebox = scenario('home_pet').MANY['jukebox-pictures']
     way = scenario('layer_way')
     gift = scenario('run_opening_gift')
     job = scenario('home_requests')
@@ -82,7 +93,9 @@ def stories():
               gates.ARRIVE + ['by vault; wait 10; press A; wait 1'], 16, 3),
         Story('guardian', 'Guardian announced', boss.START, 'card=title',
               [('until', 'staging=approach', 3000), ('repeat', 'wait 4', 'card=title', 90)], 16, 5),
-        Story('arrival', 'Layer arrival', way.FORK, 'card=area', way.MANY['way-taken-shown']['STEPS'], 16, 6),
+        Story('act', 'Arrival · unknown guardian', hp.HOME, 'card=area',
+              setup + ['press A; wait 4', ('repeat', 'wait 4', 'card=area', 300)], 16, 6),
+        Story('arrival', 'Arrival · Undernet', way.FORK, 'card=area', way.MANY['way-taken-shown']['STEPS'], 16, 6),
         Story('save', 'Run saved', hp.HOME, 'held=none', hp.ARRIVED, 16, 8),
         Story('map', 'Layer map', way.MIDDLE, 'map=open', way.ARRIVE + ['press SELECT; wait 60'], 10, 6),
         Story('board', 'Liberation board', board.DARK, 'board=move', board.BRIEFED),
@@ -102,9 +115,13 @@ def stories():
               ['wait 60; press PAD.dpup; wait 6', *controls.OPEN], device='Xbox'),
         Story('pet', 'PET menu', 'pet', 'screen=pet'),
         Story('library', 'Library', 'pet/library', 'screen=library'),
-        Story('forms', 'Forms', 'pet/forms', 'screen=forms'),
+        Story('forms', 'Forms · empty', 'pet/forms', 'screen=forms'),
+        Story('swap', 'Forms · swap', swap['START'], 'forms~at SpoutCross taken ElecCross',
+              through(swap, 'forms~at SpoutCross taken ElecCross')),
         Story('looks', 'Colours', 'pet/looks', 'screen=looks', frames=12, stride=6),
-        Story('jukebox', 'Jukebox', 'jukebox', 'screen=jukebox'),
+        Story('jukebox', 'Jukebox · empty', 'jukebox', 'screen=jukebox'),
+        Story('recording', 'Jukebox · playing', jukebox['START'], 'jukebox~playing bn4:10',
+              through(jukebox, 'jukebox~playing bn4:10'), 10, 4),
         Story('pass', 'NetPass', 'hp', 'screen=netpass', ['netpass; wait 35']),
         Story('spares', 'Trade · spare chips', 'hp', 'screen=town', ['chip 20 F 1; chip 1 A 1; wait 8; trade list; wait 35']),
         Story('trade', 'Trade offer', 'hp', 'screen=town', ['trade deal 20 5 411 12; wait 35']),

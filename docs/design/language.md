@@ -5,7 +5,7 @@ description: "Give every mark a job in the network, from an almost silent save t
 tags: [design, pet, ui]
 group: Foundations
 symbols: ["look_screen", "look_navigator", "control_tag"]
-stories: ["route", "gift", "log", "arrival", "save", "emblem", "guardian"]
+stories: ["route", "gift", "log", "act", "arrival", "save", "emblem", "guardian"]
 site: {"story": "route", "label": ["Next act", "次の章"]}
 ja: ["PETの動き", "セーブを知らせる小さな合図から、ガーディアンの登場まで。画面の印には一つずつ役割があります。", "何を選ぶと、どうなるのか。選択肢と結果を並べ、ナビが一言添えます。光の走る回路やスキャン、表情の変化で、いま起きたことを伝えます。"]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:32:00Z }

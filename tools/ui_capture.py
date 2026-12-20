@@ -28,9 +28,7 @@ def play_story(story, binary, display=None):
             if screen and not cw.condition(f'screen={screen}')(state):
                 raise ValueError(f'route missed {screen}')
             kept = {}
-            for step in story.steps:
-                if isinstance(step, str):
-                    step = ('do', step)
+            for step in story.setup():
                 try:
                     state, _ = scenarios.step_run(home, step, state, kept)
                 except scenarios.Failed as e:

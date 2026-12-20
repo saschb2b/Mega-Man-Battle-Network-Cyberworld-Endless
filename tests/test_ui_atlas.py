@@ -53,6 +53,8 @@ class Atlas(unittest.TestCase):
             ui_design.validate(pages, self.stories + [replace(self.stories[0], key='orphan')])
         with self.assertRaisesRegex(ValueError, 'invalid id or sample range'):
             ui_design.validate(pages, [replace(self.stories[0], frames=0), *self.stories[1:]])
+        with self.assertRaisesRegex(ValueError, 'never kept'):
+            ui_design.validate(pages, [replace(self.stories[0], steps=[('same', 'hp')]), *self.stories[1:]])
         pages[0]['stories'].append('missing')
         with self.assertRaisesRegex(ValueError, 'unknown stories'):
             ui_design.validate(pages, self.stories)
