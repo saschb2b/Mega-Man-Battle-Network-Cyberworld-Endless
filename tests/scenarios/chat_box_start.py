@@ -9,12 +9,12 @@ hides the label as before."""
 HOME = '--scene home --run-depth 7 --seed 3'
 FREE = ('until', 'held=none', 600)
 ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE]
-# (in front of the archive's Mr.Prog, his talk open: home_archive.py's spot)
-TALK = [('do', 'place -144 84 3; wait 10'), ('do', 'press A; wait 40'), ('expect', 'chat=open')]
+# (the Requests board, a native chat on the same map)
+TALK = [('do', 'place -134 -128 7; wait 10'), ('do', 'press A; wait 40'), ('expect', 'chat=open')]
 
 MANY = {
     'start-held': dict(
-        GUARDS="START held through the archive Prog's talk: BG0, his chat box's layer, stays drawn.",
+        GUARDS="START held through the Requests board's talk: BG0, his chat box's layer, stays drawn.",
         START=HOME,
         STEPS=ARRIVED + TALK + [
             ('do', 'hold START 30'),
@@ -22,7 +22,7 @@ MANY = {
             ('expect', 'bg0=shown'),
         ]),
     'select-held': dict(
-        GUARDS="SELECT held through the archive Prog's talk: BG0 stays drawn.",
+        GUARDS="SELECT held through the Requests board's talk: BG0 stays drawn.",
         START=HOME,
         STEPS=ARRIVED + TALK + [
             ('do', 'hold SELECT 30'),

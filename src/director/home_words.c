@@ -109,7 +109,7 @@ static const char *clock_feel(int clock) {
 
 const char *home_hp_status(const char *way, int clock) {
 	static char words[200];
-	snprintf(words, sizeof words, "@M The pink pad's %s,Lan!%s", way, clock_feel(clock));
+	snprintf(words, sizeof words, "@M Lan,the link's %s!%s", way, clock_feel(clock));
 	return words;
 }
 
@@ -162,9 +162,17 @@ const char *home_door_words(const char *words, const char *door) {
 	return buf;
 }
 
+const char home_spot_keeper[] = "Lan,look! A new Mr.Prog!";
+const char home_ready[] = "The Endless Net's up ahead! Ready,Lan?";
+
+const char *home_keeper_words(bool manual) {
+	return manual ? "I'M THE ARCHIVER!\nBRING ME SPARE CHIPS\nFOR DIVE GIFTS!" :
+		"I'M THE ARCHIVER!\nI FILE SPARE CHIPS\nFOR DIVE GIFTS!";
+}
+
 const char *home_hp_words(bool taught) {
-	if (taught) return "@M Our HP,Lan! The pink pad's waiting!";
-	return "@M Our HP,Lan! Home sweet home!|@M The Endless Net's linked in here now...|@M The pink pad leads into it!";
+	if (taught) return "@M Let's see how far we get this time,Lan!";
+	return "@M Our HP,Lan! Home sweet home!|@M The Endless Net's up ahead!|@M Ready,Lan?";
 }
 
 /* "A,B AND C" of `n` names into `w` from `k`; the new length */

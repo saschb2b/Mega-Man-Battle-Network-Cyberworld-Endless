@@ -66,7 +66,7 @@ const char *square_look_words(const SquareFacts *f);
 const char *square_sign_words(int part, const SquareFacts *f);
 /* The destinations of the Square's signs. The first four are the
  * parts themselves, the last three the attractions in their order. */
-enum { SQ_DOCK = SQ_PARTS, SQ_HOME, SQ_COUNTER, SQ_STANDS, SQ_APRON, SQ_DESTINATIONS };
+enum { SQ_DOCK = SQ_PARTS, SQ_HOME, SQ_COUNTER, SQ_STANDS, SQ_APRON, SQ_FOLDER_SIGN, SQ_DESTINATIONS };
 const char *square_route_name(int to);
 void square_route_detail(char *s, size_t n, int to, unsigned navis, const char *name, unsigned activity);
 /* Over the ambient Navis' heads when `together` MegaMen emote together at

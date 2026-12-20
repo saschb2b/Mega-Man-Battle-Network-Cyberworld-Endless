@@ -22,5 +22,12 @@ bool den_meadow(HpTiles *art);
 enum { DEN_VIEW_W = 256, DEN_VIEW_H = 176 };
 bool den_playfield(uint32_t *pixels, bool pool);
 bool hp_tiles(HpTiles *art, const HpVisit *visit, StairKit kit);
+/* Recut the exit's core in the installed map at the centre of its rim. */
+bool hp_link_build(HpTiles *art, int u, int v);
+/* The same rings for a layer's smaller floor sprite. */
+bool hp_ring_tiles(HpTiles *art);
+int hp_link_ink(double x, double y, bool compact);
+enum { HP_LINK_STEPS = 6 };
+void hp_link_colours(uint8_t *pal, unsigned phase);
 
 #endif

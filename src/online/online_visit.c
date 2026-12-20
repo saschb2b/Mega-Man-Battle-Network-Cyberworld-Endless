@@ -138,6 +138,7 @@ VisitEnd online_visit_refusal(const OnlineSnapshot *s, bool away) {
 
 static void put_back(void) {
 	run = V.run;
+	V.profile.arena = profile.arena;
 	profile = V.profile;
 	rng_restore(V.rng);
 	loot_memory_set(&V.battle);
@@ -147,6 +148,7 @@ static void put_back(void) {
  * the Square: loaded again, the layer and home rebuilt as CONTINUE does) */
 static void come_home(VisitEnd why) {
 	bool away = V.stage == VISIT_AWAY;
+	director_archive_close();
 	online_scene_end();
 	/* (a dive keeps the link: the portal's warp into one, or a visit from
 	 * one back to it; dive_link.h) */
@@ -208,7 +210,7 @@ void online_visit_update(void) {
 	if (OFFLINE) return;
 	if (V.stage == VISIT_HOME) { dive_link_frame(); return; }
 	if (V.stage == VISIT_AWAY) {
-		VisitEnd why = online_scene_update();
+		VisitEnd why = online_scene_update(director_archive_shown());
 		if (why != VISIT_END_NONE) come_home(why);
 		return;
 	}
@@ -237,7 +239,7 @@ uint32_t online_visit_keys(uint32_t keys) {
 	if (OFFLINE) return keys;
 	held_after &= keys;
 	keys &= ~(held_after & ~(uint32_t)(KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT));
-	if (V.stage == VISIT_AWAY) return online_scene_keys(keys);
+	if (V.stage == VISIT_AWAY) return director_archive_shown() ? 0 : online_scene_keys(keys);
 	/* (a dive's: a phrase left on its layer, dive_traces.h) */
 	if (V.stage == VISIT_HOME) return dive_link_keys(keys);
 	if (V.stage != VISIT_CALLING) return keys;
@@ -296,6 +298,7 @@ void online_visit_shutdown(void) {
 	if (OFFLINE) return;
 	if (V.stage == VISIT_HOME) { dive_link_scene_left(); return; }
 	emu_sync();
+	director_archive_close();
 	online_scene_end();
 	online_transport_end();
 	counted(VISIT_END_NONE, V.stage == VISIT_AWAY);

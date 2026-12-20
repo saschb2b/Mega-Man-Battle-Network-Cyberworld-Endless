@@ -19,7 +19,6 @@
 #include "platform.h"
 #include "rom.h"
 #include "second.h"
-#include "emblem_popup.h"
 #include "tour.h"
 #include "xinstall.h"
 #ifdef __3DS__
@@ -116,6 +115,7 @@ static void enter(void) {
 
 static void leave(void) {
 	emblem_popup_close();
+	director_archive_close();
 	if (!title_summary) battle_clip_close();
 	music_fast_drop();
 	music_carry_drop();
@@ -180,6 +180,7 @@ static void after_frame(void) {
 /* The game left for the run's title: a Net Square visit's connection
  * closed, the director stopped, the checkpoint as it stands. */
 static void to_title(void) {
+	director_archive_close();
 	online_visit_shutdown();
 	emu_sync();
 	director_stop();
@@ -197,6 +198,7 @@ static bool soft_reset(void) {
 	 * chord still held after it is no reset, and BN6 never sees it, whose
 	 * own soft reset it is) */
 	if (from_square) return true;
+	director_archive_close();
 	if (online_visit_away()) { online_visit_leave(VISIT_END_LEFT); from_square = true; return true; }
 	to_title();
 	return true;
@@ -230,6 +232,7 @@ static void save_runs_out(void) {
 }
 
 void emu_keep_run(void) {
+	director_archive_close();
 	/* (fast forward's music given back: the game's own kept where it was heard) */
 	music_fast_held();
 	save_runs_out();
@@ -316,6 +319,13 @@ static void update(void) {
 	if (online_visit_waiting()) { music_fast_held(); online_visit_wait_frame(); return; }
 	/* (a reward pick up, docs/game/reward-pick.md: the game's core holds still under it, its keys the screen's) */
 	/* (the ROUTE screen up, docs/game/ways-on.md: the same) */
+	if (director_archive_shown()) {
+		emu_sync();
+		if (online_visit_away()) online_visit_update();
+		if (director_archive_shown()) director_archive_update(keys_from_buttons());
+		held();
+		return;
+	}
 	if (choice_screen()) { held(); return; }
 	/* (the sparring HeelNavi's screen up, docs/world/level-design/virus-battler.md: the same) */
 	if (director_den_shown()) {
@@ -422,6 +432,7 @@ static void draw(void) {
 	if (dx || dy) gfx_clip(NULL);
 	if (!revealed) { fill_rect(P.core_x, P.core_y, EMU_W, EMU_H, BLACK); return; }
 	if (revealed < REVEAL_FRAMES) { P.fx_fade = REVEAL_FRAMES - revealed; P.fx_fade_color = BLACK; }
+	if (director_archive_shown()) { director_archive_draw(); return; }
 	if (online_visit_away()) { TIMED("square", online_visit_draw()); return; }
 	overlays_draw();
 }

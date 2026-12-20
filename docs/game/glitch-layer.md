@@ -142,8 +142,9 @@ the exit to the next layer).
 Since 29 November 2026 the warp is the exit pad itself
 ([A layer's ways on, chosen at the pad](ways-on.md), issue #922): no
 second pad stands on a spur. The exit pad of the act's first layer
-glitches as the warp did (torn rows, another pad's look under BN6's
-mosaic), stepping on it opens the ROUTE screen, and the Glitch layer is
+keeps the [spiral](ways-on.md#reading-the-portal) visible beneath the
+torn rows and BN6's mosaic. The light changes colour and can reverse or
+skip between opposite phases. Stepping on it opens ROUTE. The Glitch layer is
 its second row, "???" with its letters breaking up, MegaMan's read of it
 his old words at the warp. It stands in the act's second layer's place,
 at that layer's depth, and its exit leads to the guardian's layer: taking

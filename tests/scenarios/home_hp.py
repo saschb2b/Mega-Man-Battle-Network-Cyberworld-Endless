@@ -90,7 +90,7 @@ MANY = {
         START=HOME, STEPS=ARRIVED + [
             ('do', 'wait 60; hold UP+RIGHT 144; hold DOWN+RIGHT 126; wait 12'),
             ('expect', 'bay=Chip Archive'),
-            ('do', 'press A; wait 32'), ('expect', 'chat=open'),
+            ('do', 'press A; wait 32'), ('expect', 'screen=archive'),
         ]),
     'den-lookout': dict(
         GUARDS="Before the BtlrCard the last lower turn is an ordinary lookout, even over the future ring.",
@@ -228,7 +228,7 @@ MANY = {
             ('do', 'press L; wait 20'),
             ('expect', 'waypage=back'),
         ] + TAKE + ON_LAYER + [
-            ('expect', 'back=from layer 7'),
+            ('expect', 'back=from layer 7'), ('expect', 'exitlink=home'),
             ('expect', 'clock=1'),
             ('expect', 'layer<7'),
         ]),

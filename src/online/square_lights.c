@@ -25,7 +25,7 @@ static struct {
 SDL_Color square_route_colour(int to) {
 	switch (to) {
 	case SQ_PART_TRADE: case SQ_COUNTER: return LOOK_EDGE_HI;
-	case SQ_PART_ARENA: case SQ_STANDS: return rgba(255, 145, 90, 255);
+	case SQ_PART_ARENA: case SQ_STANDS: case SQ_FOLDER_SIGN: return rgba(255, 145, 90, 255);
 	case SQ_PART_STAGE: case SQ_APRON: return rgba(140, 255, 123, 255);
 	case SQ_DOCK: return rgba(231, 173, 255, 255);
 	default: return LOOK_GOLD;

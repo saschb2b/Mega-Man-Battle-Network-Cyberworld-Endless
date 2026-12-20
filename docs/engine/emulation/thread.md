@@ -75,10 +75,12 @@ Three things hold it now:
   `frame_log_drawn`; a quit's save or a test's state read after it is no
   drawing), and the [frame log](../../devtools/frame-log.md) names the part
   the last one waited in. Since the start it is the state's `drawwaits`.
-- **The scenario.** `tests/scenarios/draw_waits.py` plays a layer, SELECT's
-  map left open, the PET's menu, a battle and the town with the core on its
-  own thread and holds `drawwaits` at 0
-  ([Scenarios](../../devtools/scenarios.md)).
+- **The scenario.** `tests/scenarios/draw_waits.py` holds `drawwaits` at 0
+  on a layer, with SELECT's map or the PET menu open, in battle, in town,
+  at the [Archiver](../../game/meta/archive.md) and in the Virus Den.
+  The Archiver's tag takes its text and position from `home_archive_see`
+  during the update. Even checking which map was up during drawing
+  used to make town and the Den wait ([Scenarios](../../devtools/scenarios.md)).
 - **A whole look.** The count sees a frame's first read alone (the ones
   after it find the frame done), so one fixed can uncover the next, as the
   PET menu's uncovered `director_cover`'s. To find them all at once, every

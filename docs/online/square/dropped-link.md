@@ -132,7 +132,7 @@ HELLO (seen with a copy of the server speaking v11: the keeper's two
 boxes, and the server's log "Protocol version mismatch", code 2).
 
 **The Square.** The server sends a seed; each game plans the same Square
-from it ([the plan](layout.md), `SQUARE_MAKE` 4) in one of BN6's busy daylight
+from it ([the plan](layout.md), `SQUARE_MAKE` 5) in one of BN6's busy daylight
 nets (Central, Sky or Green Area; not Seaside, whose layers stand in
 another map's slot). Whatever the area, the Square plays its own music:
 BN6's Navi Customizer theme (song 0x1E, `BN6_SONG_NAVI_CUSTOMIZER`, the

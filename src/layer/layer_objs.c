@@ -28,8 +28,6 @@
 #include "xguardian.h"
 
 /* Overworld objects (sprite list 7) */
-#define SPR_EXIT_PAD    0x22
-#define SPR_RETURN_PAD  0x81
 #define SPR_GATE        0x36
 #define SPR_CHIP_TRADER 0x5C
 /* Mr. Progs and navis (sprite list 6) */
@@ -545,16 +543,17 @@ static void install_begin(Install *in) {
 /* The exit (or return) pad: the game's own warp pad, trigger cells taking
  * warp 1. An arena with a cyberbarrier shows the pad beyond it from the start. */
 static void install_exit(Install *in, const NetObj *o, int wx, int wy, int wz) {
-	int pad = o->type == OBJ_EXIT ? SPR_EXIT_PAD : SPR_RETURN_PAD;
+	/* Side trips normally lead deeper too (follow_exit_warp). */
+	int pad = layer_pad_sprite(in->out, run.side_kind == LAYER_BACK || guardian_leads_home());
 	in->out->exit_x = wx; in->out->exit_y = wy;
 	set_pads(in->group, in->number, wx, wy);
 	npc_need_sprite(&in->npcs, 7, pad);
 	/* (the pad that leads to the run's Glitch layer too, docs/game/ways-on.md:
-	 * its own look first, the other pads the map loads for the director to
-	 * switch it between, as the Glitch warp was; checked with A, a word) */
+	 * the same ring, with two more animations for the director to switch
+	 * to between glitches; checked with A, a word) */
 	if (o->type == OBJ_EXIT && run.side_kind == LAYER_NORMAL && !layer.boss_layer && !layer.dark && run_glitch_at(run.depth) && in->ntalk < 16) {
 		Talker tk = { wx, wy, wz, 7, pad, ta_glitch_pad(in->text), -1, true, false, 0, false, -1, 0, 0, true };
-		glitch_warp_looks(&in->npcs, in->out);
+		glitch_warp_looks(in->out, pad);
 		in->talkers[in->ntalk++] = tk;
 		return;
 	}

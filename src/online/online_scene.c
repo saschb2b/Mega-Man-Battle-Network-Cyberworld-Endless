@@ -162,7 +162,7 @@ VisitEnd online_scene_wait(void) {
  * what a slow system's second in the Square went to, platform.h) */
 #define PART(name, call) do { uint64_t t0_ = frame_part_begin(); call; frame_part_end(name, t0_); } while (0)
 
-VisitEnd online_scene_update(void) {
+VisitEnd online_scene_update(bool editing) {
 	if (!built) return VISIT_END_BROKEN;
 	online_transport_snapshot(&snapshot);
 	/* (back on a resume: what was under way ended before the new session's
@@ -173,6 +173,11 @@ VisitEnd online_scene_update(void) {
 		if (why != VISIT_END_NONE) return why;
 	}
 	PART("sq: mail", online_mail_frame());
+	if (editing) {
+		online_transport_poll(local_x, local_y, local_z, facing);
+		if (snapshot.error[0]) return online_visit_refusal(&snapshot, true);
+		return VISIT_END_NONE;
+	}
 	/* (the look each player is known by, for the Arena's pairing; MegaMan's
 	 * own sent where the PET's screen changed it: square_looks.h) */
 	PART("sq: looks", square_looks_update(&snapshot, up));

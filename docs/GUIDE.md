@@ -816,10 +816,9 @@ copying. Dad calls the first time; after that Lan and MegaMan talk it
 over as they go, and L asks MegaMan where they are.
 
 A run begins at home, in Lan's room in Central Town. Step up to his PC
-and press R: Lan jacks MegaMan in to their homepage, Lan's HP, and its
-pink pad leads into the net. After each act MegaMan comes back here.
-Follow the boardwalk straight from the blue pad to the pink one, or
-take a turn when you have something to do at home.
+and press R to jack MegaMan into Lan's HP. Follow the boardwalk straight
+ahead to the link to the Endless Net. After each act MegaMan comes back
+here. Take a side path when you have something to do at home.
 
 - The first crossing leads to **Requests** on the upper left and the
   **Chip Archive** on the lower right.
@@ -892,8 +891,8 @@ branches and switch between forms you've learned. Progress carries
 over, and your chosen form starts the next run at full strength. In
 the Net Square your best form joins you at full HP.
 
-Where the run forks, stepping on the pink pad opens the ROUTE
-screen: a row for each way into the next act, its area and its guardian
+Where the run forks, stepping into the link opens the ROUTE
+screen with a row for each way into the next act, its area and its guardian
 (NEW for one never met), the route drawn at its foot, and MegaMan's
 read of the row under the cursor with his HP beside it. He has not been
 through a way yet, so he only says what he reads through it, the data's
@@ -956,8 +955,10 @@ from the client or the courier. Then you can take the next job.
 </p>
 
 Each layer is a new layout of platforms and walkways in the style of one of
-the game's areas. Find the exit pad to go one layer deeper. On the way, the
-game's own random battles come up, with the viruses of that area. How hard
+the game's areas. Look for the swirling portal to go deeper. A blue ring
+like the one you landed on in Lan's HP takes you home.
+
+On the way, the game's own random battles come up, with the viruses of that area. How hard
 a battle is depends on how deep you are, not on the area: the viruses grow
 stronger (V2, V3, SP) act by act, and a battle never holds more than MegaMan
 can be expected to handle at that point. The first battles of a run, and
@@ -985,11 +986,11 @@ the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
 battles went. You can see the exit pad down a narrow path past the
 guardian. Take the Guardian Data left behind after the battle and the
-purple cyberbarrier lifts. At the end of an act, the pad takes MegaMan
+purple cyberbarrier lifts. At the end of an act, the blue ring takes MegaMan
 home to Lan's HP. As he and Lan finish talking, watch his HP climb in green. If your partner needed rest too,
 you'll hear one recovery chime for both of them.
 
-The pink pad's ROUTE screen lists the ways into the next act. For
+The ROUTE screen lists the ways into the next act. For
 each he reads its data and its guardian's signal, naming him where he
 has battled him, so you choose the fight your folder answers, and what
 he senses on its first layer: a strong virus signal (a Server), someone
@@ -1259,15 +1260,26 @@ in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
-**What does the Chip Archive take?** When you return to Lan's HP after
-a Guardian, Mr.Prog files one spare per missing code. He checks all three
-folders first. He also leaves enough food in your Pack for your active
-partner's next form if you have it, keeping preferred chips first. Look
-for **NEW** over his head to hear what he filed.
+**What does the Chip Archive take?** Mr.Prog introduces himself on
+your first jack-in to Lan's HP. Look for him across from Requests.
+When you return after a Guardian, he files one spare per missing code.
+He checks all three folders first. He also leaves enough food for your active
+partner's next form if you have it, keeping preferred chips first. **Filed +3** above
+him means three new codes, even if none finished a chip.
 
-Saving chips to trade? Set **Auto** to **OFF** at the archive. **Send all**
-shows the number he'll take and keeps the same food aside. **Pick a chip**
-lets you send one yourself, even a reserved chip if you confirm.
+Check the terminal or talk to Mr.Prog. Use **L/R** to switch pages.
+
+- **Ready** lists each spare you can send. Choose one or use **Send all**.
+  Both ask first. Only a single pick lets you spend a chip marked **Food**.
+- **Missing** shows the codes you've filed and the ones you still need.
+  Filing Cannon A puts A under **Filed** and leaves B, C and \* under **Need**.
+  Choose **Track** on Cannon and the tag above Mr.Prog shows **Cannon 1/4**.
+  When it says **Cannon done**, check the desk to see the complete set.
+  You can switch chips or stop tracking whenever you like.
+- **Done** lists the chips you've finished. The gift meter counts these.
+- **Menu** has **Auto filing** and **Send all**. Auto
+  starts on. Turn it off here to save spares for trades. You can still
+  send chips by hand.
 
 Send every code of a chip (Cannon A, B, C and \*) to archive that kind for
 good. At ten kinds, the chip among the first layer's three gifts comes
@@ -1283,7 +1295,7 @@ Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
 Back on the layer, watch it warp from your card into the garden as you
-walk. In Lan's HP, take the last turn on the right before the pink pad.
+walk. In Lan's HP, take the last turn on the right before the Net link.
 The blue ring beside Mettaur takes you to the **Virus Den**. You can
 also talk to Mettaur. Visit your new friend, team up or pick it for a
 Virus Battler match. Each new family starts at V1. Later forms come
@@ -1617,6 +1629,8 @@ that show where each route leads.
 
 - **Trade Central** is to the upper left. Check the offers on the
   board beside the warp or by the clerks.
+- **Arena Folder** marks the Mr.Prog beside the arrival spot. Talk to
+  him to build your Archive Battle folder, even if you're here alone.
 - **The Arena** is to the upper right. LIVE means a NetBattle is on.
   See the referee by the ring to watch.
 - **The stage** is to the lower left. Step into the footlights and
@@ -1749,8 +1763,21 @@ and answering take the Trade stamp, on both sides.
 
 #### NetBattles
 
-**Battle** on a player's card, there when you both hold the Arena
-stamp, asks him for a Practice NetBattle. You fight with your MegaMen as
+When both players have the Arena stamp, pick **Battle** on the
+other player's card. Solo players can choose between two formats.
+
+**Archive Battle** uses your saved **Arena Folder**. Look for the orange
+**Arena Folder** sign above Mr.Prog by the Net Square entrance. Talk to him
+to edit your folder or load a starting folder you've earned. You can play
+right away with Standard. Your edits save when you leave the editor. Each chip in your Library
+gives you a copy in any of its usual codes. File Cannon A and you can
+add more Cannon A right away, up to the folder limit. Editing costs
+nothing and leaves your run's chips alone.
+
+Both players get 1,000 HP and a level 3 buster. Programs, forms and
+virus partners sit out. Your Regular and TagChips go with the folder.
+
+**Run Battle** brings the build from this dive. You fight with your MegaMen as
 they are (HP, NaviCust, buster, Crosses, BN5's chips in your folder) and
 with your Souls: UNITE on the Custom screen as in a run, and the other
 player sees your Soul too. Where more than one of your folders holds

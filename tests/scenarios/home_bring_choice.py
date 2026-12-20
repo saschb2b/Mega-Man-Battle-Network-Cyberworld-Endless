@@ -99,9 +99,9 @@ MANY = {
             ('expect', 'bringpack=37:B:2'),
             # (archive the spare RiskyHoney1 B at the Chip Archive Prog in Lan's HP, leaving none in the Pack)
             ('do', 'place -144 84 3; wait 10'),
-            ('repeat', 'press A; wait 40', 'choice=1/2', 20),
-            ('repeat', 'press A; wait 40', 'bringpack=37:B:1', 20),
-            ('repeat', 'press A; wait 40', 'chat=closed', 20), FREE,
+            ('do', 'press A; wait 65'), ('expect', 'terminal~ready'),
+            ('do', 'press A; wait 10; press RIGHT; wait 10; press A; wait 12'),
+            ('expect', 'bringpack=37:B:1'), ('do', 'press B; wait 30'), FREE,
             ('do', 'press R; wait 40'),
             ('repeat', 'press A; wait 30', 'choice=2/2'),
             ('do', 'press LEFT; wait 20'),

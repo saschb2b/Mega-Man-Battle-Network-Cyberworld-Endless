@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#include "emblem_popup.h"
+
 /* The Net Square the gate leads to, as it calls it (--dev online's, else
  * the one picked in network.ini), the player's name and his identity there
  * (16 bytes, NETWORK_ID_BYTES): false where no name or identity is kept
@@ -98,6 +100,12 @@ void director_draw_map(void);
 /* The layer's Mystery Data counters over the picture, a few seconds after L. */
 void director_draw_counts(void);
 void director_draw_archive(void);
+bool director_archive_shown(void);
+void director_archive_online(void);
+void director_archive_close(void);
+void director_archive_update(uint32_t keys);
+void director_archive_draw(void);
+void director_archive_describe(FILE *f);
 /* ... the picture's row under them while they show, else 0 */
 int director_counts_bottom(void);
 /* The run's reward pick (reward_pick.h): a pick's flag as its script set

@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 
+#include "archive_folder.h"
+#include "data.h"
 #include "bn6.h"
 #include "bn6_chips.h"
 #include "bn6_pet.h"
@@ -24,6 +26,7 @@
 #define SPARES 5         /* copies of a chip in each of its codes: the most a folder takes of one */
 
 static struct {
+	ArchiveFolder *arena;
 	bool on, seen;       /* under way; BN6's editor has been up */
 	int t, since, held;  /* frames since it began, since the last key pressed for the player, and that key's frames left */
 	uint32_t key;        /* ... the key */
@@ -92,7 +95,17 @@ bool lab_folder_opening(void) { return F.on && !F.seen; }
 /* The editor left, or never reached: the folder kept where it was, then the game put back */
 static void end(bool kept) {
 	uint32_t data = folder_at();
-	if (kept && data) {
+	if (F.arena) {
+		ArchiveFolder *f = F.arena;
+		if (kept && data) {
+			for (unsigned i = 0; i < BN6_FOLDER_ENTRIES; ++i) f->chips[i] = emu_read16(data + 2 * i);
+			f->regular = emu_read8(BN6_NAVI_FOLDER1_REG);
+			f->tag[0] = emu_read8(BN6_NAVI_FOLDER1_TAG);
+			f->tag[1] = emu_read8(BN6_NAVI_FOLDER1_TAG2);
+		} else f->chips[0] = 0;
+		star_records(chips_all_star());
+		F.arena = NULL;
+	} else if (kept && data) {
 		for (uint32_t i = 0; i < BN6_FOLDER_ENTRIES; ++i) profile.lab_folder[i] = emu_read16(data + 2 * i);
 		profile_save();
 	}
@@ -123,4 +136,36 @@ uint32_t lab_folder_keys(uint32_t keys) {
 	F.held = KEY_HELD - 1;
 	F.since = 0;
 	return F.key;
+}
+
+/* The Arena Folder attendant uses the same editor inside a separate snapshot.
+ * Only these frames reach it, never the Square PET's carry record. */
+static ArchiveFolder draft;
+
+bool archive_folder_edit(const ArchiveFolder *folder) {
+	uint32_t data = folder_at();
+	if (!data || F.on || !lab_battle_keep()) return false;
+	draft = *folder;
+	F = (__typeof__(F)){ .on = true, .since = KEY_GAP, .arena = &draft };
+	archive_folder_install(folder, data);
+	return true;
+}
+
+void archive_folder_cancel(void) {
+	if (F.arena) end(false);
+}
+
+bool archive_folder_seen(void) { return F.arena && F.seen; }
+
+bool archive_folder_frame(uint32_t keys, ArchiveFolder *out) {
+	int steps = F.seen ? 1 : 24;
+	for (int k = 0; F.arena && k < steps; ++k) {
+		emu_frame(lab_folder_keys(keys));
+		emu_sync();
+		lab_folder_frame();
+		if (F.seen) break;
+	}
+	if (F.arena) return false;
+	*out = draft;
+	return true;
 }

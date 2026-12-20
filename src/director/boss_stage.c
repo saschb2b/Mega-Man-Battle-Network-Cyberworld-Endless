@@ -92,7 +92,7 @@ static void frame_arena(const GuardianStage *g, int path, int t) {
 	int across = headroom && g->stand_face >= 0 ? (g->stand_x - g->x) * (256 - path) / (256 * margin) : 0;
 	int x = g->x + across + headroom + (dx * door / 16 - headroom) * path / 256;
 	int y = g->y + across - headroom + (dy * door / 16 + headroom) * path / 256;
-	camera_arena(x, y, S.strength);
+	camera_focus(x, y, S.strength);
 }
 
 /* Track the barrier to the login beam, the stone before it cracks,
@@ -105,7 +105,7 @@ void boss_stage_frame(int phase, int t) {
 	bool giant = guardian_giant(g->navi);
 	boss_actor_frame(g->navi, g->version, phase, t);
 	if (phase != ARENA_SEAL && phase != ARENA_FALL) S.shadow = 0;
-	if (!phase) { camera_arena(0, 0, 0); return; }
+	if (!phase) { camera_focus(0, 0, 0); return; }
 	int path = 0;
 	switch (phase) {
 	case ARENA_SEAL: {

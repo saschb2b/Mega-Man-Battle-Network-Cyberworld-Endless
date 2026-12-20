@@ -70,6 +70,7 @@ bool home_counter(uint32_t *archive, int *script) {
 void home_entered(void) {
 	if (!home_in_hp()) return;
 	lanhp_lit(home_lit());
+	if (on_map()) lanhp_link_frame();
 	flag_clear(BN6_FLAG_NO_JACK);
 }
 
@@ -142,22 +143,27 @@ static bool settled(void) {
 	return D.town_seen && on_map() && emu_read8(BN6_WARP_PENDING) == 0 && D.town_frames > 40 && !cinema_busy();
 }
 
+static void hp_greeting(void) {
+	if (D.home ? D.intro_said : D.hp_said) return;
+	bool introduce = !D.home && !save_slot_weekly() && !(profile.heard & HEARD_ARCHIVE);
+	bool teach = !D.home && !profile.hp_taught;
+	if (introduce) {
+		if (!home_archive_greet(profile.hp_taught)) return;
+	} else if (!talk_start(D.home ? arrival_words() : home_hp_words(profile.hp_taught), FACE_MEGAMAN)) return;
+	if (D.home) D.intro_said = true;
+	else D.hp_said = true;
+	if (introduce) profile.heard |= HEARD_ARCHIVE;
+	if (teach) profile.hp_taught = 1;
+	if (introduce || teach) profile_save();
+}
+
 /* Their words (in the town at the run's start, Dad's call the first time;
  * in Lan's HP the act just done, or what it is the run's first time
  * there), once a place */
 static void home_talk(void) {
 	if (!settled()) return;
 	home_snow_talk();
-	if (home_in_hp()) {
-		if (D.home ? D.intro_said : D.hp_said) return;
-		if (!talk_start(D.home ? arrival_words() : home_hp_words(profile.hp_taught), FACE_MEGAMAN)) return;
-		if (D.home) D.intro_said = true;
-		else D.hp_said = true;
-		/* (three boxes at every run's first jack-in were one too many for a
-		 * returning player, session 69) */
-		if (!D.home && !profile.hp_taught) { profile.hp_taught = 1; profile_save(); }
-		return;
-	}
+	if (home_in_hp()) { hp_greeting(); return; }
 	if (D.home || D.intro_said || !talk_script(town_info()->talk_archive, town_info()->intro)) return;
 	D.intro_said = true;
 	if (!profile.seen_intro) { profile.seen_intro = true; profile_save(); }

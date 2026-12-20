@@ -19,6 +19,11 @@ const char *square_greeter_grew_words(bool trades) {
 	return "OH! YOUR NETPASS\nGOT A NEW SLOT!|ARENA,TRADE AND\nDEEPNET STAY SHUT\nTILL IT'S FILLED!|HAVE A LOOK!";
 }
 
+const char *square_battle_mode(int k) {
+	static const char *const modes[] = { "Run Battle", "Archive Battle" };
+	return modes[k];
+}
+
 const char *square_more(void) { return "More..."; }
 
 const char *square_quiet_option(bool quiet) { return quiet ? "Let them talk" : "Quiet please"; }

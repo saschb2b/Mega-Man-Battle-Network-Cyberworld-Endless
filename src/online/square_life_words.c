@@ -182,7 +182,7 @@ const char *square_look_words(const SquareFacts *f) {
 	int n;
 	if (f->part <= SQ_PART_PLAZA)
 		n = snprintf(s, sizeof s, "Lan,Trade Central's to the upper left!|The Arena's upper right,the stage lower left!|"
-			"The week's portal? Down past the %s!", landmark_name(f->landmark));
+			"Mr.Prog by the entrance handles our Arena Folder!|The week's portal? Down past the %s!", landmark_name(f->landmark));
 	else n = snprintf(s, sizeof s, "The warp we came in on goes back to the plaza,Lan!");
 	if (f->battle_on) n += snprintf(s + n, sizeof s - (size_t)n, "|A NetBattle's on! Let's see the referee!");
 	if (f->parade) n += snprintf(s + n, sizeof s - (size_t)n, "|Hey,the parade's going by!");
@@ -213,7 +213,7 @@ const char *square_sign_words(int part, const SquareFacts *f) {
  * Keep showing both even when their destinations stand empty. */
 const char *square_route_name(int to) {
 	static const char *const names[SQ_DESTINATIONS] = {
-		"PLAZA", "TRADE", "ARENA", "STAGE", "WEEKLY", "HOME", "CLERKS", "REFEREE", "STAGE"
+		"PLAZA", "TRADE", "ARENA", "STAGE", "WEEKLY", "HOME", "CLERKS", "REFEREE", "STAGE", "ARENA FOLDER"
 	};
 	return to >= 0 && to < SQ_DESTINATIONS ? names[to] : "";
 }

@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "A layer's ways on, chosen at the pad"
-description: "Issue #922: every choice of where the run goes next made on one ROUTE screen at the pink pad (`fork_panel.c`, `director_fork.c`, `home_fork.c`): an act's area and guardian and the ways back in Lan's HP, and inside every act from the second its second layer as it is or a risked layer in its place (the Undernet's, a dark layer, the Glitch layer, Crosstalk); the second pads on a layer and Lan's HP's links gone; the statistics before it, other run-based games compared, the iterations, three rounds of review by players of those games, and the owner's calls."
+description: "Issue #922: every choice of where the run goes next made on one ROUTE screen at the portal (`fork_panel.c`, `director_fork.c`, `home_fork.c`): an act's area and guardian and the ways back in Lan's HP, and inside every act from the second its second layer as it is or a risked layer in its place (the Undernet's, a dark layer, the Glitch layer, Crosstalk); the second pads on a layer and Lan's HP's links gone; the statistics before it, other run-based games compared, the iterations, three rounds of review by players of those games, and the owner's calls."
 tags: [game, design, ui, progression]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T20:13:53Z }
 sources:
@@ -18,7 +18,7 @@ sources:
     resource: "deadcells.wiki.gg/wiki/Biomes; riskofrain2.wiki.gg/wiki/Teleporter; balatrowiki.org/w/Blinds_and_Antes; enterthegungeon.wiki.gg/wiki/Oubliette; bindingofisaacrebirth.wiki.gg/wiki/Downpour; gamedeveloper.com, Road to the IGF: Mega Crit Games' Slay the Spire; justingarydesign.substack.com, Casey Yano: Designing with Detail"
     title: "How other run-based games show the way on (read 29 November 2026)"
   - id: code
-    resource: "src/director/fork_panel.c, fork_panel_draw.c, fork_panel_text.c (the panel), director_fork.c (a layer's exit pad), home_fork.c (Lan's HP's pink pad), src/core/run.h (run_ways, run_dark_area, run_glitch_at), src/net/net_services.c (the rolls), tests/scenarios/layer_way.py, home_hp.py, extras_undernet.py, extras_glitch.py"
+    resource: "src/director/fork_panel.c, fork_panel_draw.c, fork_panel_text.c (the panel), director_fork.c (a layer's exit pad), home_fork.c (the Net link in Lan's HP), src/core/run.h (run_ways, run_dark_area, run_glitch_at), src/net/net_services.c (the rolls), tests/scenarios/layer_way.py, home_hp.py, extras_undernet.py, extras_glitch.py"
     title: "The panel as built, and the branches under it"
 ---
 
@@ -176,6 +176,22 @@ on the exit, every option in one view.
    asked). Every way in view, room for what each holds. Taken, first as
    a panel over the darkened field; the review made it a screen.
 
+## Reading the portal
+
+The link in [Lan's HP](../world/home/lans-hp.md) and the portals leading
+deeper have the same spiral. The blue ring marks the trip home. It appears
+at the end of a regular act and on a [trip back](../world/home/going-back.md).
+The Undernet and other side layers that advance the run keep the spiral.
+The short Net's Nest also keeps it, including the first of two guardians
+at threat 10. Its final exit ends the run.
+
+`install_exit` follows the destinations in `follow_exit_warp` through
+`guardian_leads_home()` and `LAYER_BACK`. The internal name `OBJ_RETURN`
+alone covers both kinds of trip. The [floor sprite](../rom/net-maps.md)
+changes only the art. The position, trigger cells, barrier and ROUTE
+choices stay the same. The state reports `exitlink net`, `exitlink home`
+or `exitlink original` when the game had to use the old pad.
+
 ## The screen
 
 A PET screen in [the PET's rules](../engine/ui.md)' kinds and colours,
@@ -183,7 +199,7 @@ from `pet_look.c`'s pieces (`fork_panel_draw.c`). It began as a panel
 over the darkened field with a row's facts in small capitals and a pill
 for its kind; three rounds of review changed it ([The review](#the-review)).
 
-- **It opens** as MegaMan stands on, or walks onto, a pink pad with more
+- **It opens** as MegaMan stands on, or walks onto, a portal with more
   than one way: a layer's exit, Lan's HP's. The game holds still under
   it; it fades up as BN6's screens do. The pad's own warp is off while
   the choice is not made.
@@ -399,9 +415,9 @@ shown.
 
 - **The dark warp and the Glitch warp leave the layer's floor.** The
   exit pad itself glitches where a Glitch way is behind it, as the warp
-  did (torn rows, another pad's look under BN6's mosaic), so the
+  did (torn rows, the current shifting under BN6's mosaic), so the
   owner's "what is happening here" still starts on the floor.
-- **No link square in Lan's HP is lit.** The pink pad holds every way
+- **No link square in Lan's HP is lit.** The Net link holds every way
   on and, on its second page, every way back (the owner, at the first
   build: "we should also eliminate the other two portals that let one
   redo one with cost and integrate that in this view instead"). A way
@@ -525,16 +541,16 @@ act's map, for a fork two ways wide and one layer deep.
   `lib_dark_offered` (`run_dark_act`), else the Undernet's. What a seed
   makes changed (`LAYER_MAKE` 179).
 - **Lan's HP** (`home_fork.c`): where `run_ways` gives more than one way
-  or a way back waits, the pink pad's own warp is off (`home_lit`) and
+  or a way back waits, the Net link's own warp is off (`home_lit`) and
   it opens the screen; a way on is taken as its portal was
   (`home_take_way`), a way back as its link's Yes was (`home_go_back`),
-  and the pink pad's warp plays to the layer built. Where it is the one
+  and the Net link's warp plays to the layer built. Where it is the one
   way the pad warps as BN6's does, and A facing it still has MegaMan
   read it. The portal's tint in BN5's dark colours went with the dark
   way (`liberation_way.c`).
 - **The exit pad that glitches** is the pad itself made the old warp's
   kind of object (`install_exit`, `glitch_layer_begin`): its own look
-  first, the other pads under BN6's mosaic; A facing it, "It's still
+  first, then a reversed or skipping current under BN6's mosaic; A facing it, "It's still
   changing,Lan...".
 - **Words**: the arrival in Lan's HP says how many ways are open ("Two
   ways open this time!"); "Go this way,Lan?" and "Go back,Lan?" are
@@ -551,7 +567,7 @@ act's map, for a fork two ways wide and one layer deep.
 - **Tested**: `tests/scenarios/layer_way.py` (the pad asks, B, asked
   again, each row, a held A, the Undernet's layer in the second's place
   and its exit to the guardian's, an act's second layer with one way),
-  `home_hp.py` (the pink pad's screen, both ways on, the ways back's
+  `home_hp.py` (the Net link's screen, both ways on, the ways back's
   page and a trip, no link a way), `extras_undernet.py`,
   `extras_glitch.py` and `extras_off.py` (each risked layer by its row,
   a quit and CONTINUE, the Undernet's where the others are off).
@@ -564,7 +580,7 @@ leaves the layer ([the shared dive](../online/shared-dive.md)).
 
 29 November 2026.
 
-1. **The pink pad holds every way**, on and back; no link square in
+1. **The Net link holds every way**, on and back; no link square in
    Lan's HP is lit. ("Yes, build it" took the ways back on their links;
    at the first build: "eliminate the other two portals ... and
    integrate that in this view instead".)
