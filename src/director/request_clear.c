@@ -88,14 +88,14 @@ static void badge(int x, int y, int t) {
 			int px = x - 11 + i, py = y + (i < 8 ? i - 2 : 14 - i) - kick;
 			if (pass == 0) fill_rect(px - 1, py - 1, 4, 8, DEEP);
 			if (pass == 1) fill_rect(px, py - 1, 2, 6, AMBER);
-			if (pass == 2) fill_rect(px, py - 1, 2, 4, d < 4 ? WHITE : PET_GOLD);
+			if (pass == 2) fill_rect(px, py - 1, 2, 4, d < 4 ? WHITE : LOOK_PANEL_GOLD);
 		}
 	}
 	if (d >= 0 && d < 24) {
 		static const int8_t rays[][2] = { {-8,-4}, {-4,-7}, {2,-7}, {7,-5}, {6,6}, {0,8}, {-6,6}, {-8,1} };
 		for (int i = 0; i < 8; ++i) {
 			int length = 19 + d * (42 - d) / (i % 3 + 15);
-			shine(x + rays[i][0] * length / 8, y + rays[i][1] * length / 8, 3 - d / 8, i % 2 ? LIME : PET_GOLD);
+			shine(x + rays[i][0] * length / 8, y + rays[i][1] * length / 8, 3 - d / 8, i % 2 ? LIME : LOOK_PANEL_GOLD);
 		}
 	}
 }
@@ -123,7 +123,7 @@ void director_draw_request_clear(void) {
 	for (int i = 0; i < 2; ++i)
 		rail(x + 207 + 5 * i, y + 1, 3, 38, i ? LOOK_EDGE : LIME);
 	headline(x + 45, y + 6, "REQUEST", WHITE);
-	headline(x + 135, y + 6, "CLEAR!", t < HIT ? LOOK_EDGE : PET_GOLD);
+	headline(x + 135, y + 6, "CLEAR!", t < HIT ? LOOK_EDGE : LOOK_PANEL_GOLD);
 	look_text(x + 46, y + 24, clear.post, LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_LEFT);
 	if (t >= HIT) {
 		int px = (t - HIT) * 6;

@@ -137,7 +137,7 @@ static void counter(int x, int y, int w, int have, int total) {
 	char count[24];
 	snprintf(count, sizeof count, "%d / %d", have, total);
 	look_box(x, y - 3, w, PIXFONT_CAP + 6, LOOK_NAVY_LO);
-	pixfont_draw(x + w / 2, y, count, have == total ? PET_GOLD : LOOK_TEXT, (SDL_Color){ 0 }, PIXFONT_CENTER, 1);
+	pixfont_draw(x + w / 2, y, count, have == total ? LOOK_PANEL_GOLD : LOOK_TEXT, (SDL_Color){ 0 }, PIXFONT_CENTER, 1);
 }
 
 static void sheet(int x, int y) {

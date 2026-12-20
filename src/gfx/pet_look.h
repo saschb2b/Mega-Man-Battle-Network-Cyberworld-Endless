@@ -34,6 +34,15 @@
 #define LOOK_GOLD      rgba(255, 206, 24, 255)  /* the cursor's, for what is marked */
 #define LOOK_DIM       rgba(99, 156, 173, 255)  /* a list's line that cannot be taken */
 
+/* Keep these accents separate. A mark under the cursor, a highlighted
+ * value and a label on the second screen have different neighbours. */
+#define LOOK_PANEL_GOLD rgba(255, 230, 90, 255)  /* values and awards on a PET panel */
+#define LOOK_ADJUST     rgba(255, 170, 40, 255)  /* an adjustable value and its pointers */
+#define LOOK_LABEL_GOLD rgba(255, 214, 16, 255)  /* labels on the second screen and launcher */
+#define LOOK_SPENT      rgba(107, 156, 173, 255) /* a used chip on the second screen */
+#define LOOK_SLOT_EDGE  rgba(33, 74, 82, 255)    /* a second screen slot's edge */
+#define LOOK_EXIT       rgba(0, 49, 74, 255)     /* dark ink on the PET frame */
+
 /* The screen in w x h from (x, y): the metal rails round it, the dark
  * band with `title` in heavy capitals and its stripes running off to the
  * right, the green body: the body inside the rails, under the band */

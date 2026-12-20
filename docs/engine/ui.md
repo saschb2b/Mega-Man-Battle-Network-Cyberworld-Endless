@@ -8,6 +8,11 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
 
 # The PET's screens: Battle Network's rules
 
+Start with the [PET Design System](../design/) to find parts by task.
+The [UI Atlas](../devtools/ui-atlas.md) connects their rules to actual frames,
+renderer functions and callers. The measurements and owner’s decisions
+here remain the reference when an example drifts.
+
 The screens the engine draws where BN6 has none ([Fidelity](../game/fidelity.md), The
 PET's look) follow the rules below, each measured from BN6's own screens.
 They were captured from Gregar running headless on 23 October 2026: the

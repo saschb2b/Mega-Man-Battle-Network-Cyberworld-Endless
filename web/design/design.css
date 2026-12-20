@@ -1,0 +1,56 @@
+.intro { padding-block: 36px 26px; }
+.intro .band { margin-bottom: 10px; }
+.intro .band a { margin-left: auto; font-size: .9rem; }
+.intro p { margin: 0; max-width: 76ch; color: var(--muted); font-size: 1.07rem; }
+.guide { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: clamp(18px, 2.4vw, 36px); align-items: start; }
+.guide aside { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow: auto; padding: 4px 10px 12px 4px; scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
+.picker { position: sticky; top: 0; z-index: 1; background: var(--night); }
+.picker :is(input, select) { display: block; width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 4px; background: var(--night); color: var(--white); font: inherit; }
+.picker input::placeholder { color: var(--muted); }
+.picker select { display: none; }
+.topics h2, .copy small { color: var(--gold); font: 400 .88rem/1.5 var(--caps); }
+.topics h2 { margin: 20px 8px 6px; }
+.topics a { display: block; padding: 6px 10px; border-left: 3px solid transparent; color: var(--white); font: 500 .95rem/1.45 var(--body); text-decoration: none; }
+.topics a:hover { background: var(--panel); }
+.topics a[aria-current] { border-color: var(--gold); color: var(--gold); background: var(--lit); }
+.topics a[hidden] { display: none; }
+.examples article { margin-bottom: 32px; }
+.specimen { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: clamp(20px, 2vw, 32px); align-items: center; }
+.example { display: block; background: var(--night); border: 3px solid var(--night); box-shadow: 0 0 0 1px var(--line); }
+.example img, .preview video { display: block; width: 100%; height: auto; }
+.preview summary { padding: 10px 0; font-weight: 600; color: var(--cyan); }
+.copy h2 { margin: 4px 0 12px; font: 700 clamp(1.6rem, 2.2vw, 2.1rem)/1.12 var(--pixel); }
+.copy p { margin: 0 0 14px; }
+.copy p + p { color: var(--muted); font-size: .97rem; }
+.copy .notes { font-size: .9rem; }
+.related { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 22px; }
+.related b { font-size: .86rem; }
+.related a { padding: 5px 10px; background: var(--night); border: 1px solid var(--line); border-radius: 4px; font-size: .9rem; text-decoration: none; }
+.related a:hover { border-color: var(--cyan); }
+.tokens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 253px),1fr)); gap: 2px; margin: 20px 0 0; padding: 0; list-style: none; }
+.tokens li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--night); }
+.tokens i { width: 26px; height: 26px; border: 1px solid #fff5; }
+.tokens code { color: var(--white); font-size: .8rem; }
+.tokens b { margin-left: auto; color: var(--cyan); font: .85rem var(--mono); white-space: nowrap; }
+@media (max-width: 1130px) {
+	.specimen { grid-template-columns: minmax(0,1fr); }
+	.preview { width: min(100%, 480px); margin: auto; }
+}
+@media (max-width: 790px) {
+	.guide { grid-template-columns: minmax(0,1fr); }
+	.guide aside { position: static; max-height: none; padding: 0; overflow: visible; }
+	.picker select { display: block; border-color: var(--cyan); }
+	.picker input, .picker:not([hidden]) + .topics { display: none; }
+	.intro { padding-block: 24px 18px; }
+	.intro .band a { margin: 0; }
+	.intro p { font-size: 1rem; }
+}
+.samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px,1fr)); gap: 12px; margin-top: 20px; }
+.samples a { padding: 5px; background: var(--night); border: 2px solid var(--line); border-radius: 4px; color: var(--white); font-size: .85rem; text-decoration: none; text-align: center; }
+.samples a:hover { border-color: var(--cyan); }
+.samples a[aria-current] { border-color: var(--gold); color: var(--gold); }
+.samples img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; margin-bottom: 4px; }
+@media (max-width: 550px) {
+	.samples { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+	.samples a { font-size: .78rem; padding: 3px; }
+}

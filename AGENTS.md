@@ -57,8 +57,10 @@ and decisions briefly. Avoid repeating plans, logs, code or unchanged results.
   Patch only in memory. Document offsets, use named addresses and claims.
 - Gameplay, menus and balance require `design` and the game-design skill
   first. Check new systems against docs/game/core-loop.md. Meta unlocks
-  give variety only. Never teach BN6 basics. Read `display` for UI and
-  controls. Drive BN6's own screens with the documented exceptions.
+  give variety only. Never teach BN6 basics. Read `display` and start UI and
+  controls work in the [PET design system](docs/design/index.md).
+  Use `python3 build.py ui-atlas --list` to find related examples.
+  Drive BN6's own screens with the documented exceptions.
   Check 240x160 by eye, explain visual choices. Read `lines` for dialogue,
   `public` for public writing and `trailers release` for releases.
 - Read `docs` for OKF edits. Add new files to the relevant docs/code/

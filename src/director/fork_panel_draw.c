@@ -124,12 +124,12 @@ static void shape(int x, int y, int kind, SDL_Color c, int tear) {
  * stand round the guardian it leads to. (Its first drawing, squares on
  * slanted lines, the owner called amateur and not BN's.) */
 
-#define TRACE_OFF rgba(66, 198, 231, 255)     /* a way's trace: STATUS's pill */
-#define TRACE_OFF_LO rgba(16, 140, 239, 255)
-#define TRACE_ON rgba(255, 206, 24, 255)      /* ... the cursor's way: the cursor's lit orange */
+#define TRACE_OFF LOOK_EDGE     /* a way's trace: STATUS's pill */
+#define TRACE_OFF_LO LOOK_EDGE_LO
+#define TRACE_ON LOOK_GOLD      /* ... the cursor's way: the cursor's lit orange */
 #define TRACE_ON_LO rgba(214, 107, 0, 255)
-#define PLATE_HI rgba(107, 222, 255, 255)
-#define PLATE_INK rgba(10, 58, 80, 255)
+#define PLATE_HI LOOK_EDGE_HI
+#define PLATE_INK LOOK_NAVY_LO
 
 #define ROUTE_INK rgba(107, 255, 140, 255)    /* a route found in the dark: a liberated panel's green */
 #define ROUTE_INK_LO rgba(24, 148, 82, 255)

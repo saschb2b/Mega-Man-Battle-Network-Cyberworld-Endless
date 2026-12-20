@@ -201,8 +201,8 @@ static void line_draw(int x0, int y, int kind, bool on) {
 		const char *v = value_word(kind);
 		int r = x0 + VALUE_R, l = r - look_text_width(v);
 		look_text(l, y, v, LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
-		look_pointer(l - 5, y, 4, true, PET_ORANGE);
-		look_pointer(r + 4, y, 4, false, PET_ORANGE);
+		look_pointer(l - 5, y, 4, true, LOOK_ADJUST);
+		look_pointer(r + 4, y, 4, false, LOOK_ADJUST);
 		return;
 	}
 	const char *value = kind == LINE_STATS ? analytics_word(analytics_consent() == ANALYTICS_ON ? AW_ON : AW_OFF) :

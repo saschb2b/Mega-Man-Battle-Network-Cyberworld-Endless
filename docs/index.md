@@ -10,6 +10,7 @@ What the project knows, for the agents and people who change it: an Open Knowled
 
 * [The run: how it plays](game/) - Progression, the meta layer, the economy, Liberation Missions, guardians, the NaviCust, the rival, the PET and what is original
 * [Where it is played](world/) - The net's generated layers, home and the real world
+* [PET Design System](design/) - Foundations, components, patterns, motion and screens, with real frames and renderer references in the UI Atlas.
 * [Running BN6](engine/) - The emulator and the memory it writes, hooks, sound, saves and the screens drawn in BN6's look
 * [Other games' ROMs](multirom/) - BN5's battles, Navis, chips and Souls in BN6's engine
 * [Online](online/) - The Net Square, the NetPass, Trade Central, the week's net, the Arena and the link cable
