@@ -75,13 +75,21 @@ static CoordCell *cut(const CoordCell *src, int n, const Box *b, int *count) {
 	return out;
 }
 
+/* The last panel of Park's four-panel flights is split. Above it
+ * the rear plane holds a crossing that must stay on the source map. */
+static bool park_foot(const AreaSrc *a, int width, int len) {
+	return a->rom == 1 + XROM_BN4_RED_SUN_US && a->group == BN4_GROUP_PARK && a->number == 2 &&
+		width == PANEL && len == 4 * PANEL;
+}
+
 /* A split stair (BN5's End Area, for instance) needs both entries.
  * Check the middle of every step before taking the front alone. BN4's
  * countries split the landing itself, even with a solid centre line. */
 static bool front_run(const AreaSrc *a, int x0, int top, int width, int len, bool up_x) {
 	if (a->layers < 2 || !a->tile[1] || !a->front) return false;
 	if (a->rom == 1 + XROM_BN4_RED_SUN_US && a->group == 0x93) return false;
-	for (int i = 4; i < len; i += 8) {
+	int stop = park_foot(a, width, len) ? len - PANEL : len;
+	for (int i = 4; i < stop; i += 8) {
 		int x = x0 + width / 2 + (up_x ? len - i : i);
 		int y = top + i - width / 4;
 		if (x < 0 || y < 0 || x >= a->tw * 8 || y >= a->th * 8 || !a->front[y * a->tw * 8 + x]) return false;
@@ -93,6 +101,13 @@ static bool front_run(const AreaSrc *a, int x0, int top, int width, int len, boo
  * row of tiles. Missing them cuts a notch every eight pixels. */
 static int ramp_rim(const AreaSrc *a) {
 	return a->rom == 1 + XROM_BN4_RED_SUN_US && a->group == BN4_GROUP_TOY && a->number < 3 ? 8 : 0;
+}
+
+/* Two extra tiles finish Park's bottom tread. The one across the
+ * far edge would bring along the landing. */
+static bool on_tread(int x, int y, int width, int rim, int foot, bool park) {
+	if (park && x > y) foot += 8;
+	return x - y >= -12 - rim && x - y <= width * 3 / 2 + rim && x + 2 * y >= 0 && x + 2 * y <= foot;
 }
 
 /* A stair drawn on the second layer can travel on its own, without the
@@ -110,18 +125,21 @@ static bool cut_front(const AreaSrc *a, const Box *b, bool up_x, StairTemplate *
 	if (!front_run(a, x0, top, width, len, up_x)) return false;
 	int foot = 3 * len + (a->rom == 1 + XROM_BN5_DS_US ? 0 : a->rom ? 4 : 12);
 	int rim = ramp_rim(a);
+	bool park = park_foot(a, width, len);
 	bool weather = !a->rom && a->group == 0x83;
 	for (int ty = floordiv(top - width / 2 + 8, 8); ty <= floordiv(top + len + 12, 8); ++ty)
 		for (int tx = floordiv(x0, 8); tx <= floordiv(x0 + span - 1, 8); ++tx) {
 			int x = tx * 8 + 4 - x0, y = ty * 8 + 4 - top;
 			if (up_x) x = span - x;
-			if (x - y < -12 - rim || x - y > width * 3 / 2 + rim || x + 2 * y < 0 || x + 2 * y > foot) continue;
+			if (!on_tread(x, y, width, rim, foot, park)) continue;
 			/* Weather's crest shares its tiles with a cloud. The next
 			 * identical tread, 16 pixels down, goes under the new rim. */
 			bool crest = weather && x + 2 * y <= 48;
 			int sx = tx + (crest ? (up_x ? -2 : 2) : 0), sy = ty + (crest ? 2 : 0);
 			if (sx < 0 || sy < 0 || sx >= a->tw || sy >= a->th) continue;
-			uint16_t e = a->tile[1][sy * a->tw + sx];
+			int at = sy * a->tw + sx;
+			uint16_t e = a->tile[1][at];
+			if (!(e & 0x3FF) && park && y >= len - PANEL) e = a->tile[0][at];
 			if (!(e & 0x3FF)) continue;
 			if (t->ntiles == cap) { t->ntiles = 0; return false; }
 			t->tiles[t->ntiles++] = (StairTile){ .px = (int16_t)(tx * 8 - x0), .py = (int16_t)(ty * 8 - y0),

@@ -74,6 +74,13 @@ int main(void) {
 	floor.openwork = openwork;
 	mended = voids_mend(&floor, map, &left);
 	assert(mended == 0 && left == 1 && map[h] == 2 && map[f] == (2 | 0x800));
+	/* The same grate in front of a partial wall. */
+	map[h] = 0;
+	map[cells + h] = 2;
+	mended = voids_mend(&floor, map, &left);
+	assert(mended == 0 && left == 1 && !map[h] && map[cells + h] == 2);
+	map[h] = 2;
+	map[cells + h] = 0;
 	openwork[2] >>= 8;
 	mended = voids_mend(&floor, map, &left);
 	assert(mended == 1 && left == 1);

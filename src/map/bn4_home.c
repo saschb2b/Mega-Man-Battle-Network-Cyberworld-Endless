@@ -51,14 +51,15 @@ static void place(const Home *h, Point p, int dx, int dy, uint16_t t, bool flip)
 		h->map[v * h->tw + u] = flip ? t ^ 0x400 : t;
 }
 
-/* Four, eight, four tiles. Adjacent diamonds share no entries. A pair
- * of diagonal tips can meet at a single point. Give the front tip the
- * overlap, as on the little holes in Grid's lattice. */
+/* Four, eight, four tiles. Adjacent diamonds share no entries. */
 static void diamond(const Home *h, Point dest, Sample from, bool flip) {
 	const AreaSrc *a = h->src[from.page];
 	Point src = step(origin[from.page], from.x, from.y);
 	for (int dy = 0; dy < 3; ++dy) {
 		int r = dy == 1 ? 4 : 2;
+		/* Keep the pool wall but take the crown of the duck below
+		 * from the row that faces the same way as its body. */
+		if (from.page == AMBER && from.x == 1 && from.y == -2 && dy == 2) src = step(origin[AMBER], 1, -3);
 		for (int dx = -r; dx < r; ++dx) {
 			/* The two flanks of Aqua's pool touch its rounded outer
 			 * lip. Leave the corner of the new frame there. */
@@ -86,13 +87,20 @@ static const Sample corners[2][16] = {
 static bool floor_at(int x, int y) { return nm_kind(x, y) != K_VOID; }
 
 static void pave(const Home *h, const Sample *set) {
+	Home front = *h;
+	front.map += h->tw * h->th;
 	for (int y = 0; y <= nm_cur->gh; ++y)
 		for (int x = 0; x <= nm_cur->gw; ++x) {
 			int mask = floor_at(x - 1, y - 1) + 2 * floor_at(x, y - 1) + 4 * floor_at(x - 1, y) + 8 * floor_at(x, y);
 			if (!mask) continue;
 			Point p = vertex(h, x, y);
-			if (mask == 9) { diamond(h, p, set[1], false); mask = 8; }
-			if (mask == 6) { diamond(h, p, set[2], false); mask = 4; }
+			/* Opposite tips meet inside one tile. Keep the first tip
+			 * visible through the clear pixels of the second. */
+			if (mask == 6 || mask == 9) {
+				diamond(h, p, set[mask == 6 ? 2 : 1], false);
+				diamond(&front, p, set[mask == 6 ? 2 : 8], mask == 6);
+				continue;
+			}
 			bool mirror = mask == 4 || mask == 5 || mask == 11 || mask == 12;
 			if (mirror) mask ^= 6;
 			if (mask == 15 && h->page == GOLD) diamond(h, p, (Sample){ GOLD, 4, -1 }, false);
@@ -175,7 +183,7 @@ static void welcome(const Home *h, int x, int y) {
 	Point q = step(origin[GOLD], 2, -6);
 	for (int dy = -2; dy <= 4; ++dy)
 		for (int dx = -2; dx <= 7; ++dx)
-			if (dx + 2 * dy >= 4 && dx + 2 * dy <= 9)
+			if (dx + 2 * dy >= 2 && dx + 2 * dy <= 9)
 				place(h, p, dx, dy, source(h->src[GOLD], q.u + dx, q.v + dy), false);
 }
 
@@ -205,6 +213,11 @@ static Sample garden(int page, Box b, int x, int y) {
 	Box s = beds[page];
 	int col = x == b.w ? s.w : x != 0;
 	int row = y == b.h ? s.h : y != 0;
+	/* Aqua's first row and column include the pool's highlight.
+	 * Pink's third row keeps both halves of each bear facing us. */
+	if (page == AQUA && x > 1 && x < b.w) col = 2;
+	if (page == AQUA && y > 1 && y < b.h) row = 2;
+	if (page == PINK && y && y < b.h) row = 3;
 	if (page == GRID && y > 1 && y < b.h) row = 2;
 	return (Sample){ page, s.x + col, s.y + row };
 }
@@ -224,8 +237,9 @@ static Sample ducks(Box b, int x, int y) {
 	if (y == b.h) return (Sample){ AMBER, x == b.w ? 6 : 1 + x, 4 };
 	if (!x) return (Sample){ AMBER, 0, y ? -3 : -4 };
 	if (x == b.w) return (Sample){ AMBER, 6, x == y + 1 ? 2 : 3 };
-	if (x >= y) return (Sample){ AMBER, x, y - 4 };
-	return (Sample){ AMBER, 1, -2 };
+	if (x > y) return (Sample){ AMBER, x, y - 4 };
+	if (x == y) return x == 1 ? (Sample){ AMBER, 1, -3 } : (Sample){ AMBER, 3, -1 };
+	return x == 1 ? (Sample){ AMBER, 1, -2 } : (Sample){ AMBER, 5, 3 };
 }
 
 /* The unmarked, non-warp end of Pink's left spur. Mirror its free

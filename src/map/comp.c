@@ -83,8 +83,9 @@ static void meteor(CompArt *art, const AreaSrc *a) {
 	cut(art, PLAIN, a, -8, 2);
 	cut(art, SPINE_SHORT, a, -8, 5);
 	cut(art, SPINE_START, a, 0, 4);
+	/* This end has open space under its lip. The other end beside
+	 * a switch brings a strip of orange into the void. */
 	cut(art, SPINE_END, a, 0, 7);
-	cut(art, CAP, a, -2, -7);
 	cut(art, RIB, a, 0, 5);
 	cut(art, DASH, a, 0, 6);
 }
@@ -106,6 +107,10 @@ static void tower(CompArt *art, const AreaSrc *a) {
 	cut(art, DASH, a, 4, -6);
 	cut(art, TURN, a, -7, -9);
 	cut(art, CAP, a, -4, -6);
+	/* Two wires enter the exposed shoulder. Continue the clean
+	 * silver edge of the truss across their tips. */
+	art->piece[TURN].tile[1][2] = art->piece[PLAIN].tile[1][5] ^ 0x400;
+	art->piece[TURN].tile[2][0] = art->piece[PLAIN].tile[2][7] ^ 0x400;
 }
 
 /* Remove the centre jewel from the adjoining edge pieces as well.
@@ -284,7 +289,7 @@ static int spine(int x, int y, bool flip) {
 	int i = run_length(x, y, flip ? NE : NW);
 	int tail = run_length(x, y, flip ? SW : SE);
 	if (!i) return tail ? SPINE_START : PLAIN;
-	if (!tail) return i == 1 ? SPINE_SHORT : i % 2 ? SPINE_END : CAP;
+	if (!tail) return i == 1 ? SPINE_SHORT : SPINE_END;
 	return tail % 2 ? DASH : RIB;
 }
 
@@ -326,7 +331,9 @@ static Face dracky_edge(Face f, int dir, bool open) {
 
 static Face edge_of(const CompArt *art, Face f, int dir, bool open) {
 	if (art->group == BN4_GROUP_TOY) return dracky_edge(f, dir, open);
-	if (art->group == BN4_GROUP_TOWER && open) {
+	if (art->group == BN4_GROUP_TOWER) {
+		if (!open && f.role == DASH && dir < 2) return (Face){ CAP, dir == NW };
+		if (!open) return f;
 		if (f.role == HUB && dir < 2) return (Face){ TURN, dir == NE };
 		if (f.role == DASH && dir >= 2) return (Face){ CAP, dir == SE };
 	}
@@ -343,7 +350,7 @@ static Face edge_of(const CompArt *art, Face f, int dir, bool open) {
 
 static int lip_of(const CompArt *art, int role, int dir) {
 	int lip = dir < 2 ? 0 : 1;
-	if (art->group == BN4_GROUP_METEOR) return lip + (role == RIB || role == DASH || role == SPINE_END || role == SPINE_SHORT || role == CAP);
+	if (art->group == BN4_GROUP_METEOR) return lip + (role == RIB || role == DASH || role == SPINE_END || role == SPINE_SHORT);
 	return art->group >= BN4_GROUP_COMP || role >= FRAME ? 2 * lip : lip;
 }
 
@@ -380,9 +387,20 @@ static int join(const CompArt *art, const Mark *plan, Face *f, int dir, int x, i
 	return f->role == BLUE || f->role == RED ? WHOLE : INSIDE;
 }
 
+/* The outside of a steel plate has transparent corners. Where
+ * another plate or truss touches it, use a solid steel join. */
+static uint16_t steel_join(const CompArt *art, Face f, int dir, uint16_t e) {
+	if (f.role < FRAME || dir >= 2) return e;
+	bool left = (dir == NW) != f.flip;
+	int pos = f.role - FRAME;
+	if (left ? pos % 3 != 0 : pos >= 3) return e;
+	return art->piece[FRAME + 3].tile[1][4] ^ (left ? 0x400 : 0);
+}
+
 /* Half of a diagonal boundary is on either of the panels it joins.
  * With open space beyond it take the whole edge, including its lip. */
-static void wedge(const CompArt *art, uint16_t *dst, int w, Face f, int dir, int side) {
+static void wedge(const CompArt *art, uint16_t *dst, const TileGrid *g, Face f, int dir, int side) {
+	int w = g->tw;
 	int sx = (dir & 1) ? 1 : -1, sy = dir < 2 ? -1 : 1;
 	int rx = sx > 0 ? 0 : -1, ry = sy > 0 ? 0 : -1;
 	int lip = lip_of(art, f.role, dir);
@@ -397,7 +415,13 @@ static void wedge(const CompArt *art, uint16_t *dst, int w, Face f, int dir, int
 			int y = ry + row * sy;
 			uint16_t e = s->tile[3 + y][source];
 			if (art->group == BN4_GROUP_TOY && (f.role == FRAME + 4 || f.role == CYAN + 4)) e = s->tile[1][0];
-			if (e & 0x3FF) dst[y * w + x] = e ^ (f.flip ? 0x400 : 0);
+			if (art->group == BN4_GROUP_TOWER && side == SHARED && row == edge) e = steel_join(art, f, dir, e);
+			if (!(e & 0x3FF)) continue;
+			/* A foreground corner can overlap the hanging face of
+			 * the previous platform. Keep that wall behind it. */
+			int at = y * w + x;
+			if (open && dir < 2 && dst[at] && (art->group == BN4_GROUP_TOY || art->group == BN4_GROUP_TOWER)) at += w * g->th;
+			dst[at] = e ^ (f.flip ? 0x400 : 0);
 		}
 	}
 }
@@ -443,7 +467,7 @@ bool comp_draw(const CompArt *art, const TileGrid *g, uint16_t *map) {
 			uint16_t *dst = centre(g, map, x, y);
 			if (!dst) {
 				free(plan);
-				if (!comp_inlays(art)) memset(map, 0, (size_t)g->tw * g->th * sizeof *map);
+				if (!comp_inlays(art)) memset(map, 0, (size_t)g->tw * g->th * 2 * sizeof *map);
 				return false;
 			}
 			Face face = floor_at(art, plan, x, y);
@@ -451,7 +475,7 @@ bool comp_draw(const CompArt *art, const TileGrid *g, uint16_t *map) {
 				Face piece = face;
 				int side = join(art, plan, &piece, dir, x + dx[dir], y + dy[dir]);
 				if (side == OUTSIDE && comp_inlays(art)) continue;
-				wedge(art, dst, g->tw, piece, dir, side);
+				wedge(art, dst, g, piece, dir, side);
 			}
 		}
 	if (art->group == BN4_GROUP_TOY || art->group == BN4_GROUP_TOWER)

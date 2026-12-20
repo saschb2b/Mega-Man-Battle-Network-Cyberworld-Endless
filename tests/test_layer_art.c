@@ -361,6 +361,38 @@ static void ramp(bool up_x, bool split, bool toy) {
 	stairs_free(kit);
 }
 
+/* The last step is on the back plane with a crossing farther up. */
+static void park_flight(bool up_x) {
+	static uint8_t front[512 * 512];
+	static uint16_t rear[64 * 64], top[64 * 64];
+	CoordCell cells[48];
+	AreaSrc a = { .rom = 1 + XROM_BN4_RED_SUN_US, .group = BN4_GROUP_PARK, .number = 2,
+		.tw = 64, .th = 64, .layers = 2, .tile = { rear, top },
+		.idx = front, .front = front, .sec = { NULL, cells }, .nsec = { 0, 48 } };
+	for (int i = 0; i < 16; ++i)
+		for (int j = 0; j < 3; ++j) {
+			int x = up_x ? 116 - i * 8 : j * 8, y = up_x ? j * 8 : i * 8;
+			cells[i * 3 + j] = (CoordCell){ x, y, 0, 1, 64 - i * 4, up_x ? 0x13 : 0x14 };
+		}
+	memset(front, 1, sizeof front);
+	for (int i = 0; i < 64 * 64; ++i) { rear[i] = 4; top[i] = 2; }
+	int x = 256 + 16 + (up_x ? 20 : 108), y = (up_x ? 144 : 192) + 100;
+	front[y * 512 + x] = 0;
+	top[y / 8 * 64 + x / 8] = 0;
+	rear[y / 8 * 64 + x / 8] = 3;
+	StairKit kit = { 0 };
+	stairs_learn(&a, 0, 0, kit, false);
+	const StairTemplate *t = &kit[up_x ? STAIR_UP_NY : STAIR_UP_NX][STAIR_NARROW];
+	assert(t->ok && t->front);
+	int feet = 0;
+	for (int i = 0; i < t->ntiles; ++i) {
+		assert(!t->tiles[i].e0 && t->tiles[i].e1 != 4);
+		feet += t->tiles[i].e1 == 3;
+	}
+	assert(feet == 1);
+	stairs_free(kit);
+}
+
 /* A 48-unit flight between two rails fits the two-panel way only
  * centred. The landing, every tread and the two rails must agree. */
 static void test_inset_stair(void) {
@@ -950,6 +982,8 @@ int main(void) {
 	crossing();
 	judge_tree();
 	test_toyrobo();
+	park_flight(false);
+	park_flight(true);
 	ramp(false, false, false);
 	ramp(true, false, false);
 	ramp(false, true, false);
