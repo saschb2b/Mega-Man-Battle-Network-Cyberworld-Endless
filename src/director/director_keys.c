@@ -578,6 +578,8 @@ uint32_t director_keys(uint32_t keys) {
 	keys = director_lab_after(keys);
 	keys = director_spar_after(keys);
 	keys = director_requests_after(keys);
+	D.duel_hush &= keys;
+	keys &= ~D.duel_hush;
 	keys = director_den_after(keys);
 	talk_only_update();
 	/* (a field of the Net Square's gate open over the game) */

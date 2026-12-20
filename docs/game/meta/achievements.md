@@ -113,6 +113,11 @@ On a filled space A opens CHAT, a line about that particular feat.
 A again turns to the next unread emblem if there is one, otherwise back
 to the goal. B returns to the screen that opened the log.
 
+Quick draw and Clearance show the [ProtoMan](../rival.md#the-duel)
+win and loss totals. Quick draw's CHAT remembers the most recent duel.
+Clearance recalls facing ProtoMan himself. Dad keeps the next challenge
+and the clocks in Records.
+
 ### The Emblem as a shortcut
 
 The [PS5 notification](https://www.playstation.com/en-us/support/account/manage-notifications-ps5/)
@@ -125,8 +130,8 @@ emblem unread.
 
 The lower left of the field leaves the HP display and the area name
 clear. The socket slides in with the grade and name. One chime
-sounds. The notice lasts three seconds. It waits through a battle, speech and
-[Request Clear](../../world/home/jobs.md). Multiple emblems earned
+sounds. The notice lasts three seconds. It waits through a battle,
+speech, an incoming palette announcement and [Request Clear](../../world/home/jobs.md). Multiple emblems earned
 together share one chime and a count. The name and picture belong
 to the first of that group in log order. The shortcut takes you to
 that exact space even with older emblems unread. At the end of a run,

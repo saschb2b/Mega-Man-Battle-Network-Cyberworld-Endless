@@ -13,6 +13,7 @@
  * After the two pockets come the arena's cyberbarrier and another
  * game's prop. */
 #define BLOCK_PRESENT_FLAG 0x1458
+#define SECURITY_CUBE_SPRITE 0x01
 #define CYBERBARRIER_SPRITE 0x03
 
 /* Readies the layer's obstacles: their records (once a core) and their

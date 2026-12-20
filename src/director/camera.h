@@ -4,7 +4,8 @@
 #define CW_DIRECTOR_CAMERA_H
 
 /* The camera's holder, for the state in words: "megaman" (BN6's map
- * follows him, mode 1 on BN6_PLAYER_X), "archive" (the keeper), "arena" (the guardian), "board" (a liberation's pan
+ * follows him, mode 1 on BN6_PLAYER_X), "archive" (the keeper), "rival" (the first greeting), "arena" (the
+ * guardian), "board" (a liberation's pan
  * holds it), "still" (mode 0 and no one of ours holding it: the view
  * stuck while he walks), "other" (BN6's own, another mode or place) */
 const char *camera_holder(void);

@@ -6,8 +6,9 @@
 #include <string.h>
 
 #include "audio.h"
-#include "director.h"
+#include "blockers.h"
 #include "bn6.h"
+#include "director.h"
 #include "chip_entry.h"
 #include "data.h"
 #include "director_folder.h"
@@ -15,8 +16,10 @@
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
+#include "meta.h"
 #include "loot.h"
 #include "navicust.h"
+#include "platform.h"
 #include "reward_pick_state.h"
 #include "run.h"
 #include "talk.h"
@@ -107,10 +110,25 @@ static void count_held(void) {
 	}
 }
 
+bool vault_locked(int kind) {
+	if (kind == PICK_VAULT) return D.objs.vault_count < meta_vault_need(run.depth);
+	return (kind == PICK_ORDER || kind == PICK_OFFICIAL) && !flag_get(LAYER_CLEARED_FLAG);
+}
+
 static void open_kind(int kind) {
 	memset(&RP, 0, sizeof RP);
 	RP.up = true;
 	RP.kind = kind;
+	RP.vault = kind == PICK_VAULT || kind == PICK_ORDER || kind == PICK_OFFICIAL;
+	if (RP.vault) {
+		RP.locked = vault_locked(kind);
+		Sprite *cube = sprite_get(SPR_OBJECT, SECURITY_CUBE_SPRITE);
+		if (cube) anim_play(&RP.cube, cube, 0);
+		platform_picture_taps(true);
+		audio_sfx(RP.locked ? SFX_SELECT : SFX_CHIP_SELECT);
+		/* No rows, scripts or chip IDs exposed while the lock holds. */
+		if (RP.locked) return;
+	}
 	if (kind == PICK_GIFT && reroll.n) RP.roll = D.gift_rerolled ? ROLL_USED : ROLL_READY;
 	RP.o = RP.roll == ROLL_USED ? reroll : offers[kind];
 	count_held();
@@ -160,6 +178,10 @@ void director_pick_watch(void) {
 }
 
 static void choose(int script, int idx) {
+	if (RP.vault) {
+		platform_picture_taps(false);
+		audio_sfx(idx < 0 ? SFX_CANCEL : SFX_CHIP_OK);
+	}
 	RP.up = false;
 	if (pick_cb) {
 		void (*cb)(int) = pick_cb;
@@ -207,8 +229,26 @@ void director_pick_keys(uint32_t keys) {
 	uint32_t now = keys & ~RP.was;
 	RP.was = keys;
 	RP.rest = keys & KEY_A ? 0 : RP.rest + 1;
+	int x, y;
+	bool tap = RP.vault && platform_tap(&x, &y);
+	if (RP.cube.spr && (RP.locked || RP.t < VAULT_OPEN)) {
+		if (!RP.locked && RP.t == VAULT_RELEASE) anim_play(&RP.cube, RP.cube.spr, 1);
+		else anim_update(&RP.cube);
+	}
+	if (RP.locked) {
+		if (RP.t >= 12 && (tap || (now & (KEY_A | KEY_B)))) choose(-1, -1);
+		return;
+	}
+	if (RP.vault && RP.t == VAULT_RELEASE) audio_sfx(SFX_SELECT);
+	if (RP.vault && RP.t < VAULT_OPEN && !(now & KEY_B)) return;
 	if (RP.t < PICK_LOCK || roll_gifts(now)) return;
 	int rows = reward_pick_rows(), was = RP.cursor;
+	if (tap && x >= P.core_x + VAULT_LIST_X && x < P.core_x + CORE_W &&
+	    y >= P.core_y + VAULT_LIST_Y && y < P.core_y + VAULT_LIST_Y + rows * VAULT_ROW) {
+		int row = (y - P.core_y - VAULT_LIST_Y) / VAULT_ROW;
+		now = row == was ? KEY_A : 0;
+		RP.cursor = row;
+	}
 	if (now & KEY_UP) RP.cursor = (RP.cursor + rows - 1) % rows;
 	else if (now & KEY_DOWN) RP.cursor = (RP.cursor + 1) % rows;
 	else if ((now & KEY_A) && ready) {
@@ -221,14 +261,16 @@ void director_pick_keys(uint32_t keys) {
 		else if (RP.o.skip >= 0) choose(RP.o.skip, -1);
 	}
 	if (RP.cursor != was) {
-		if (RP.kind == PICK_GIFT) audio_sfx(SFX_CURSOR);
 		RP.moved = RP.t;
+		if (RP.vault) audio_sfx(SFX_CHIP_CURSOR);
+		else if (RP.kind == PICK_GIFT) audio_sfx(SFX_CURSOR);
 	}
 }
 
 bool director_pick_shown(void) { return RP.up; }
 
 void director_pick_shut(void) {
+	if (RP.up && RP.vault) platform_picture_taps(false);
 	RP.up = false;
 	due = -1;
 	pick_cb = NULL;
@@ -268,6 +310,10 @@ void director_pick_describe(FILE *f) {
 	static const char *const what[3] = { "chip", "program", "hpmemory" };
 	static const char *const of[3] = { "chip", "program", "hp" };
 	if (!RP.up) return;
+	if (RP.locked) {
+		fprintf(f, "vaultlock %s\n", kinds[RP.kind]);
+		return;
+	}
 	fprintf(f, "pick %s\noffers", kinds[RP.kind]);
 	for (int k = 0; k < RP.o.n; ++k) fprintf(f, " %s:%d", what[RP.o.c[k].what % 3], RP.o.c[k].id);
 	fprintf(f, "%s\npickrows %d\npickrow %d\npickat %d/%d\npickof %s\npickready %s\n", RP.o.frags > 0 ? " bugfrags" : "", reward_pick_rows(),

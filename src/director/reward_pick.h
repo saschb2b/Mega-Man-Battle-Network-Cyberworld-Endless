@@ -55,6 +55,9 @@ typedef struct {
 	int16_t frags;      /* the skip's BugFrags, its row under the choices (0: no row) */
 } PickOffer;
 
+/* The same lock state for the capsule and its mark on the map. */
+bool vault_locked(int kind);
+
 /* Kind `kind`'s offer, made as its scripts are built (reward_words.c):
  * a layer's are made again with it, so they follow run.layer_seed; its
  * screen's course, picture and keys go through director.h

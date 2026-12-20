@@ -54,11 +54,9 @@ typedef struct { int flag, told; } ScriptsChoice;
 /* Words that set `flag` as they are said (a bystander's news the director
  * keeps: docs/game/meta/what-megaman-knows.md). */
 int ta_say_flag(TextArchive *t, int face, const char *s, int flag);
-/* The rival's duel (docs/game/rival.md): ProtoMan's terms (boxes apart by '|'),
- * then the question, starting on No (a `race` against his time MegaMan's,
- * the netbattle ProtoMan's); Yes sets `c.flag`; told, `again` (a box of
- * his) and the question. */
-int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms, const char *again, bool race);
+/* The greeting's last flag opens the PET's challenge. Only accepting
+ * on that screen sets c.flag. */
+int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms);
 /* A shopkeeper with `face`: `greeting` (ta_talk's boxes), then shop
  * `shop`'s screen; with `again` and a flag, the greeting the first time
  * (the flag set) and `again` after; `sold_out` instead of both, and no
@@ -178,16 +176,9 @@ typedef struct {
 	int chip[3], code[3];
 	char name[3][20];
 } ScriptsVault;
-/* The vault's talk: while the Library's `have` is short of `need`, its
- * words say so; else the three chips, one to take (event flag `flag` set
- * as it is, after which the vault stands empty; B leaves them). */
-int ta_vault(TextArchive *t, int flag, int need, int have, const ScriptsVault *v);
-/* An official gate (docs/game/rival.md): sealed while the rival's duels `won`
- * are short of `need`, its words say for whom it opens; else its three
- * chips, one to take (a Chip Order from the Library at level 1, Mega
- * chips at level 2). `duel_prize`: the one beside ProtoMan, the clearance
- * held, waiting on his duel's winner. */
-int ta_official(TextArchive *t, int flag, int open_flag, int level, int won, bool duel_prize, const ScriptsVault *v);
+/* A glass capsule. Level 0 is the collector's vault, 1 Chip Order,
+ * 2 the official vault. The native receipt sets `flag` and retires it. */
+int ta_vault(TextArchive *t, int flag, int level, const ScriptsVault *v);
 /* A Server's challenge (docs/game/core-loop.md, Phase 2): its signal and
  * the three chips `v` it holds, then Yes sets `c.flag` (cleared again where
  * MegaMan ran from the battle: the signal stands, and asks again). Once

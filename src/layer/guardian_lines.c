@@ -124,8 +124,7 @@ const char *guardian_warning(int navi) {
  * the stake as it is: a blow that would delete MegaMan ends the netbattle,
  * Lan stopping the battle, battle_spare.h) */
 int guardian_netbattle_terms(char *out, size_t n) {
-	return snprintf(out, n, "Enough,MegaMan. No more racing.|Chaud says you're ready. Face me.|"
-		"@M He hits hard,Lan...|@L If it goes bad,I'm stopping it!");
+	return snprintf(out, n, "Enough racing,MegaMan. Face me.|@L If it goes bad,I'm stopping it!");
 }
 
 /* (a first meeting's hint: the net's gossip, which lives in that world and

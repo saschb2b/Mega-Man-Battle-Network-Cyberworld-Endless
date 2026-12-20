@@ -349,33 +349,18 @@ int ta_dark_rumor(TextArchive *t, int face) {
 	return i;
 }
 
-/* The duel's choice, which starts on No (a duel costs HP;
- * docs/game/rival.md); a race's asked by MegaMan, as the layer's other
- * risks are, after his own words on it (ProtoMan's "Take the duel?" read
- * as a fight with him, where L and Chaud had said a race against his
- * time, session 76); Yes sets its flag */
-static void duel_ask(TextArchive *t, ScriptsChoice c, int face, int no, bool race) {
-	if (race) ta_ask_in(t, FACE_MEGAMAN, "Race his time?\n", no, true, true);
-	else ta_ask_in(t, face, "Take the duel?\n", no, true, true);
-	ta_flag_set(t, c.flag);
-	ta_end(t);
-}
-
-int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms, const char *again, bool race) {
-	int no = ta_closing(t);
-	/* (his terms said on the layer, a later talk is his box and the
-	 * choice: kai13 sat through them again after a No, session 78) */
-	int later = ta_script(t);
-	bool first = true;
-	ta_pages(t, again, face, &first);
-	duel_ask(t, c, face, no, race);
-	int i = ta_script(t);
-	ta_if_told(t, c, later);
-	/* ProtoMan's terms, then the choice */
-	first = true;
-	ta_pages(t, terms, face, &first);
+/* The first talk ends with a request for the challenge screen. Talking
+ * again after leaving goes straight back to the same terms. */
+int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms) {
+	int again = ta_script(t);
 	ta_told(t, c);
-	duel_ask(t, c, face, no, race);
+	ta_end(t);
+	int i = ta_script(t);
+	ta_if_told(t, c, again);
+	bool first = true;
+	ta_told(t, c);   /* frame the pair as he speaks */
+	ta_pages(t, terms, face, &first);
+	ta_end(t);
 	return i;
 }
 

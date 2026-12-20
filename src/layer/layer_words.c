@@ -151,30 +151,12 @@ ShopWords vendor_words(char names[][16], int n) {
 	return (ShopWords){ hello, "More programs? Take a look!", "Sold out!|Everything I brought is yours!" };
 }
 
-/* ProtoMan's terms for a race (docs/game/rival.md), into `terms`: the time to
- * beat (`frames`), as the results screen shows a DeleteTime (seconds and
- * hundredths, cut), and the rung's rule; the squad (`foes` viruses) and the
- * stake said before the choice (a playtester took it at 100 HP, nothing
- * saying it was a real fight; and the two are old rivals, not strangers).
- * Chaud's call has said who he is and his time on this layer: ProtoMan
- * names the same race, not a second one (he had said it all again, nine
- * boxes on every talk: "two challenges, or one told twice?", session 76);
- * one met in a duel before (`met`) he greets as such. To heal first goes
- * unsaid, and the stake is noted (the voice sweep,
- * docs/voice/sweep/net.md). */
-void duel_terms(char *terms, size_t n, int met, int foes, int frames, int rung) {
-	static const char *const count[] = { "", "One virus", "Two viruses", "Three viruses", "Four viruses" };
-	int f = frames, sec = f / 60, cs = (f % 60) * 100 / 60;
-	int nf = foes >= 1 && foes <= 4 ? foes : 3;
-	snprintf(terms, n, "%s%s here. %d:%02d.%02d.|Beat that%s.|@M Real viruses,Lan!|@M If they delete us,the dive's over.",
-		met ? "Back again,MegaMan? Chaud's watching.|" : "MegaMan. You heard Chaud.|",
-		count[nf], sec / 60, sec % 60, cs, rung == 1 ? " without taking a hit" : "");
-}
-
-void duel_again(char *s, size_t n, int frames, int rung) {
-	int sec = frames / 60, cs = (frames % 60) * 100 / 60;
-	if (rung == 2) snprintf(s, n, "...Well,MegaMan? I'm waiting.");
-	else snprintf(s, n, "...Well? %d:%02d.%02d. %s", sec / 60, sec % 60, cs, rung == 1 ? "Without a hit." : "Beat it.");
+/* ProtoMan knows his squad. MegaMan recognises a real threat. */
+void duel_terms(char *terms, size_t n, int foes, int rung) {
+	static const char *const count[] = { "Viruses", "One virus", "Two viruses", "Three viruses", "Four viruses" };
+	const char *who = count[foes >= 1 && foes <= 4 ? foes : 0];
+	snprintf(terms, n, "%s. %s|@M Real viruses,Lan! If they delete me,it's over!",
+		who, rung ? "Don't let them touch you." : "Your turn,MegaMan.");
 }
 
 /* The net's word on the act's guardian `navi`, a bystander's: who he is

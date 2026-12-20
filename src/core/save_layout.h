@@ -36,7 +36,7 @@ _Static_assert(sizeof(RunNotes) == 52 && offsetof(RunNotes, library_new) == 32 &
 _Static_assert(offsetof(RunNotes, loss) == 42 && sizeof(RunLoss) == 10, "Run's loss moved");
 _Static_assert(offsetof(Profile, achievements) == 3568 && sizeof(Achievements) == 24, "Achievements moved");
 _Static_assert(offsetof(Profile, arena) == 3592 && sizeof(ArchiveFolder) == 64, "Archive folder moved");
-_Static_assert(offsetof(Profile, archive_target) == 3656 && sizeof(Profile) == 3660, "Profile save size changed");
+_Static_assert(offsetof(Profile, archive_target) == 3656 && offsetof(Profile, duel_last) == 3660 && sizeof(Profile) == 3672, "Profile save size changed");
 _Static_assert(offsetof(Profile, archive) == 1152, "Profile.archive save offset changed");
 _Static_assert(offsetof(Profile, crosses_falzar) == 1109, "Profile.crosses_falzar save offset changed");
 _Static_assert(offsetof(Profile, runs) == 0, "Profile.runs save offset changed");

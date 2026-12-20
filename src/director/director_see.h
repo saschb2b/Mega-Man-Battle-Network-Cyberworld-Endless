@@ -18,11 +18,13 @@ typedef struct {
 	int heal_x, heal_y;
 	bool fade, chat;                /* BN6's fade or a warp under way; its chat box open (director_cover, asked as the divers' names and the dive's band are drawn) */
 	uint32_t timer;
+	int duel_still;  /* hide the race clock while DeleteTime holds */
 	int tent_x, tent_y;
 	int md_taken[3], md_known[3];   /* the layer's Mystery Data MegaMan knows of, by colour (green, blue, purple): taken, known */
 	int counts_a;                   /* L's overlay of them: its alpha, 0 hidden */
 	uint16_t md_marked;             /* the ones the map marks, a bit each: untaken, on a panel it shows, or purple with an Unlocker held */
 	uint8_t locks;                  /* the layer's locks still shut (layer.block[k], a bit each): the map marks them */
+	bool vault_taken, official_taken, vault_locked;
 	bool flame;                     /* ... and the flame of darkness while it burns (flame_here) */
 	char bug_note[160];             /* the NaviCust's bug as its RUN leaves it, over the PET a few seconds */
 	int bug_note_t;

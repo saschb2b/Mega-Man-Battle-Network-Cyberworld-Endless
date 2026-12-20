@@ -6,6 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "npc.h"
+
 typedef struct {
 	int appear;   /* the guardian logs in */
 	int gone;     /* the guardian logs out, deleted */
@@ -24,6 +26,9 @@ typedef struct {
 	bool mirror, turn_pose;   /* mirror from the start, toggle on the signature pose */
 	int log_in, pose, log_out;
 } NpcBody;
+
+/* The rival logs in on approach, then stands as a regular talker. */
+uint32_t npc_rival(const NpcTalk *t, const NpcBody *left, const NpcBody *right, int from_left, int from_right);
 
 /* The guardian: body `b` at world (x, y, z); on `appear` it logs in and
  * strikes its pose; on `gone` it logs out and leaves, as BN6's Navis do on

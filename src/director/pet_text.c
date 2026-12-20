@@ -347,7 +347,16 @@ static void records_text(char *s, int size) {
 	for (unsigned i = 0; i < sizeof navis; ++i)
 		if (rival(navis[i])->megaman_won >= GATE_CODE) { ADD("\"code\" means we hold his NaviCode.\n"); break; }
 	/* (the rival's duels: docs/game/rival.md) */
-	if (profile.duel_won + profile.duel_lost) ADD("ProtoMan duels %d-%d\n", profile.duel_won, profile.duel_lost);
+	if (profile.duel_won + profile.duel_lost) {
+		ADD("\fProtoMan duels\n%dW  %dL\nNext: %s", profile.duel_won, profile.duel_lost, duel_next(profile.duel_won));
+		DuelFinish last = profile.duel_last;
+		if (last.his) {
+			char mine[16], his[16];
+			duel_clock(mine, last.mine);
+			duel_clock(his, last.his);
+			ADD("\fLast race\nUs  %s\nHim %s", mine, his);
+		}
+	}
 	ADD("\f%d of %d guardians met. Your best dive reached layer %d", met, (int)sizeof navis, profile.best_depth);
 	if (profile.nest_clears) ADD(",and you beat the Nest %d time%s", profile.nest_clears, profile.nest_clears == 1 ? "" : "s");
 	ADD(".");
@@ -610,6 +619,7 @@ static bool records_news(void) {
 		const Rival *r = rival(navis[i]);
 		mark = mark * 31u + (uint32_t)(r->met * 7 + r->megaman_won * 101 + r->navi_won * 1009);
 	}
+	mark += ((uint32_t)profile.duel_won << 16) | profile.duel_lost;
 	if (mark == profile.records_mark) return false;
 	profile.records_mark = mark;
 	profile_save();

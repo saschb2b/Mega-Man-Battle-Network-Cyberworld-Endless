@@ -65,6 +65,7 @@ static const SDL_Color map_color[MAP_KEYS] = {
 	[MAP_BOSS]   = { 255, 62, 62, 255 },
 	[MAP_EVENT]  = { 214, 110, 255, 255 },
 	[MAP_RIVAL]  = RIVAL_MARK,
+	[MAP_VAULT]  = { 214, 110, 255, 255 },
 };
 
 static int map_kind(int type) {
@@ -74,8 +75,9 @@ static int map_kind(int type) {
 	case OBJ_HEAL: return MAP_HEAL;
 	case OBJ_SHOP: case OBJ_PROGRAMS: return MAP_SHOP;
 	case OBJ_TRADER: case OBJ_BUGTRADER: return MAP_TRADER;
-	case OBJ_SECRET_GATE: case OBJ_CHALLENGE: case OBJ_NAVI_GATE: case OBJ_VAULT: case OBJ_OFFICIAL: case OBJ_RELAY:
+	case OBJ_SECRET_GATE: case OBJ_CHALLENGE: case OBJ_NAVI_GATE: case OBJ_RELAY:
 		return MAP_EVENT;
+	case OBJ_VAULT: case OBJ_OFFICIAL: return MAP_VAULT;
 	case OBJ_DUEL: return MAP_RIVAL;
 	default: return -1;
 	}
@@ -83,7 +85,9 @@ static int map_kind(int type) {
 
 /* a mark the map leaves out: a Server's once its battle is taken, ProtoMan's
  * once his duel is done or put off, the guardian's once he is deleted */
-static bool map_left_out(int type) {
+bool map_left_out(int type) {
+	if (type == OBJ_VAULT) return seen.vault_taken;
+	if (type == OBJ_OFFICIAL) return seen.official_taken;
 	if (type == OBJ_BOSS) return boss_beaten() && !boss_reward_waiting();
 	if (type == OBJ_EXIT || type == OBJ_RETURN) return !boss_exit_open();
 	if (type == OBJ_RELAY) return flag_get(LAYER_RELAY_TAKEN_FLAG) || flag_get(LAYER_RELAY_LOST_FLAG);
@@ -224,6 +228,7 @@ static void map_mark(const MapView *m, int type, int kind, int x, int y, SDL_Col
 		return;
 	}
 	if (!map_inside(m, sx, sy, 5)) return;
+	if (kind == MAP_VAULT && seen.vault_locked) kind = MAP_SEALED;
 	map_art_icon(sx, sy, kind, c, D.frame, true);
 }
 

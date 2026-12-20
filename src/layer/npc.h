@@ -10,6 +10,12 @@
 
 /* How far back in depth a floor sprite stands (npc.c). */
 #define NPC_FLOOR_BACK 64
+/* A navi's radius (the game's is 4 units; a panel is 32), for talking and
+ * collision both: with MegaMan's facing probes widened (npc_reach_install)
+ * 10 answered 17 of 24 approaches in a measured test, 4 only 14. A wall's
+ * push-out on a walkway can wedge MegaMan inside it; the director frees
+ * him (unwedge). */
+#define NPC_TALK_RADIUS 10
 
 /* A Mystery Data crystal for flag MAPSLOT_MD_FLAG + index; the game places
  * it at its placement and gives its content when taken. */

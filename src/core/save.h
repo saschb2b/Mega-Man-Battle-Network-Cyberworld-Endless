@@ -6,6 +6,7 @@
 #include <stddef.h>
 
 #include "achievements.h"
+#include "duel_record.h"
 #include "lab_set.h"
 #include "looks.h"
 #include "partner.h"
@@ -300,6 +301,10 @@ typedef struct {
 	Achievements achievements;
 	ArchiveFolder arena;
 	uint16_t archive_target;  /* Missing chip to follow on returns to Lan's HP, or 0 */
+	/* Leave the old profile's trailing padding unread. This is the last
+	 * result across slots, separate from each checkpoint's duel_beat. */
+	uint8_t archive_pad[2];
+	DuelFinish duel_last;
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

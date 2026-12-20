@@ -206,8 +206,11 @@ void director_tint_board(uint32_t *px);
  * (glitch.c, docs/game/glitch-layer.md). Reads the update's state. */
 void director_glitch_frame(uint32_t *px);
 void director_draw_board(void);
-/* The rival's duel: its clock against ProtoMan's time, in battle (docs/game/rival.md). */
+/* The rival's scorecard on the field and the clock in battle (docs/game/rival.md). */
 void director_draw_duel(void);
+bool director_duel_shown(void);
+void director_duel_keys(uint32_t keys);
+void director_duel_shut(void);
 /* SciLab Real Operation (Operation Battle): live 3-chip bar, gauge tick
  * and tactical column bracket over BN6's battle frame (docs/game/real-op.md). */
 void director_draw_op_battle(void);

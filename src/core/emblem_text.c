@@ -3,6 +3,7 @@
 #include "emblem_text.h"
 
 #include "achievement_view.h"
+#include "duel_record.h"
 
 /* Each memory and its chip picture share the same permanent save ID.
  * Pictures come from the chip records, independent of ownership. */
@@ -25,7 +26,7 @@ static const struct { int chip; const char *memory; } entries[AC_COUNT] = {
 	[AC_DRY] = { 189, "We saved the Recovery|chips,Lan!" },
 	[AC_ORDER] = { 174, "Our order's in!|Thanks,AsterLand!" },
 	[AC_DUEL] = { 73, "Think Chaud wants|another round?" },
-	[AC_PROTO] = { 224, "ProtoMan sure is fast|with that sword!" },
+	[AC_PROTO] = { 224, "We beat the real|ProtoMan,Lan!" },
 	[AC_UNDER] = { 167, "That warp gave me|the creeps..." },
 	[AC_GLITCH] = { 36, "Lan? La...n!?|Oh! There you are!" },
 	[AC_POT] = { 40, "Good call,Lan!|We kept the pot!" },
@@ -69,4 +70,23 @@ static const struct { int chip; const char *memory; } entries[AC_COUNT] = {
 };
 
 int emblem_subject(int id) { return entries[id].chip; }
-const char *emblem_memory(int id) { return entries[id].memory; }
+
+/* CHAT is a memory. The schedule belongs to Dad's Records. */
+const char *emblem_memory(int id) {
+	if (id != AC_DUEL && id != AC_PROTO) return entries[id].memory;
+	DuelRecord record = duel_record();
+	if (id == AC_PROTO) return record.wins >= 6 ? "Remember our first|win over ProtoMan?" : entries[id].memory;
+	switch (record.last.result) {
+	case DUEL_FASTER: return "We beat his time!|Did you see it,Lan?";
+	case DUEL_CLEAN: return "We beat his time|again,Lan!";
+	case DUEL_HIT: return "I got hit,Lan...|We were so close!";
+	case DUEL_SLOW: return "We got them all,but|he was faster...";
+	case DUEL_TIED: return "The exact same time!|Can you believe it?";
+	case DUEL_DELETED: return "Those viruses...|That was rough,Lan.";
+	case DUEL_VICTORY: return "We beat ProtoMan!!|We really did it!";
+	case DUEL_STOPPED: return "Thanks for stopping|the battle,Lan.";
+	case DUEL_RAN:
+	case DUEL_WITHDREW: return "We got away...|You OK,Lan?";
+	default: return entries[id].memory;
+	}
+}

@@ -4,6 +4,7 @@
 
 #include "achievement_view.h"
 #include "audio.h"
+#include "duel_record.h"
 #include "pet_panel.h"
 #include "pixfont.h"
 #include "emblem_art.h"
@@ -105,6 +106,8 @@ void navi_log_tap(int x, int y) {
 	} else choose();
 }
 
+static bool rival_goal(int id) { return id == AC_DUEL || id == AC_PROTO; }
+
 void navi_log_describe(FILE *f) {
 	AchievementRow r = selected();
 	int overflow = 0;
@@ -117,6 +120,11 @@ void navi_log_describe(FILE *f) {
 				++overflow;
 			}
 		}
+	if (rival_goal(r.id)) {
+		DuelRecord record = duel_record();
+		fprintf(f, "duellog %d-%d %s\n", record.wins, record.losses, duel_next(record.wins));
+		if (A.memory) fprintf(f, "duelchat %s\n", emblem_memory(r.id));
+	}
 	fprintf(f, "grade %s\n", achievement_grade(r.grade));
 	fprintf(f, "clippedgoals %d\nmemory %s\n", overflow, A.memory ? "yes" : "no");
 	fprintf(f, "awards %d/%d new %d\ncategory %s\naward %s\nprogress %d/%d\npinned %s\n", achievement_count(false),
@@ -174,9 +182,12 @@ static void navigator(int x, int y, AchievementRow r) {
 	look_rule(box.x + 3, box.y + 15, box.w - 6, LOOK_INK_SHADE);
 	if (P.density && r.target > 1 && r.value > 0)
 		look_rule(box.x + 3, box.y + 15, (box.w - 6) * r.value / r.target, LOOK_GREEN_LO);
-	if (r.target > 1) {
+	if (r.target > 1 || rival_goal(r.id)) {
 		char progress[24];
-		snprintf(progress, sizeof progress, "%d / %d", r.value, r.target);
+		if (rival_goal(r.id)) {
+			DuelRecord record = duel_record();
+			snprintf(progress, sizeof progress, "%uW %uL", (unsigned)record.wins, (unsigned)record.losses);
+		} else snprintf(progress, sizeof progress, "%d / %d", r.value, r.target);
 		look_caps(box.x + box.w - look_caps_width(progress) - 5, box.y + 6, progress, LOOK_NAVY, LOOK_INK_SHADE);
 	}
 	look_wrapped(words, box.x + 3, box.y + 18, WORD_W, 2, LOOK_INK, LOOK_INK_SHADE);
