@@ -371,8 +371,9 @@ The US edition has five alternate battle arrangements. Following its
 cartridge test through the flags and music selector shows how each
 replaces Virus Busting. The US test rejects the 4.5 code even though
 the selector and the sequence include it. The sound archive also holds
-289 effects, two dummy rows and 242 separate voice calls. Only the 289
-effects are included in the playback count.
+289 effects, two dummy rows and 242 separate voice calls. The [separate sound-test check](../rom/bn5-ds.md#the-ds-sound-test)
+reached all 286 voice waves through those calls and played the one stereo
+stream. The counts distinguish these from the 289 battle effects.
 
 ## BN5's Liberation Missions have no special routes
 
@@ -1007,3 +1008,14 @@ For Options' Audio ([The sound out](../engine/sound-out.md)):
 | A+B+Select+Start resets Gregar to its own title, escaping Cyberworld Endless's director | Mattwj, issue #113 | Yes: bn6f's `main_static_screen_fade_8000454` checks the four held low bits (`0x0F`) and a newly pressed one before reinitializing the toolkit and game. The local byte match locates the same function in Gregar. Reproduced with scripted input in the town; the core returned to Gregar's title while the Cyberworld scene stayed active. |
 | BN6 keeps DarkChips from the Japan-only Beast Link Gate: if one is in the folder it spends a BugFrag per use, and without BugFrags it is its base chip (DrkSword a Sword); an unused MegaMan line limits them in a folder | CybeastID, issue #64, 4 October 2026 | Yes, by the code and in play (issue #70's spike; [The chip registry and BN5's chips' code](../rom/chips-code.md), BN6's own DarkChips): five records in Gregar (DrkSword, DarkThnd, DrkRecov, DarkInvs, DarkPlus; ids 286-290) whose `DarkChipID` (+0x1F) every chip use reads (bn6f `sub_8010D58`); used with a BugFrag in hand it takes one at once, from the save and the battle's count, and the DarkChip runs; with none it is its base chip (Sword, Thunder, Recov10, Invisibl, Atk+10), seen for all five. The line is MegaMan's, in the folder editor's NAVIGATOR box ("You can use only 3 of the same DarkChips."), and comes only with BN6's DarkChip flag (effect flags 0x20), which no US record carries: seen with the flag set in the core's copy. What the account leaves out: each paid use also gives MegaMan the NaviCust's HP bug for the rest of that battle (DrkSword +2, DarkThnd +1, DrkRecov to 7, the most, DarkPlus +4, DarkInvs none); DarkPlus never joins the chip before it in the US version, so alone it does nothing at that price; DarkInvs is eight seconds untouchable while the game fights for MegaMan; the US version hides them from the pack, so its folder editor cannot take them in, and left their sort keys 0, by which the editor takes any two of them for one chip and lets one in for another past the three (found building them, issue #70); their icons are placeholders reading their id in hex (not kept, as this row first said) over the shared blank picture `0x086F3AF0`. bn6f `sub_800F4B2` spends a BugFrag for both the DarkChips and the Giga chips BugRSwrd's and BgDthThd's charged shots (`sub_8011E40`, `sub_8011E78`). The US text still names a "BeastLink Gate" (that it is not connected, bn6f `CompText86DA1B8`) and a Chip Gate; that the DarkChips came with it is the player's word, not verified |
 | Silence's music playing while ProtoMan dashes his X-shaped charge left him untouchable after it, attacks passing through him with no clank of armor or shield, for several turns; perhaps BN6's own | CybeastID, issue #55, 3 October 2026 | Yes, and BN6's own, in romlab on the plain ROM ([BN6's battles](../rom/battle.md), ProtoMan's cross): his cross's dash (bn6f `sub_80FCB64`) turns his collision region off at any contact and on again in each new column, and its end (bn6f `sub_80FCC4C`) does not turn it on. Silence's music strikes every enemy on the field with a zero-damage blind every few frames (bn6f `sub_80D43E8`), so a pulse after the last stroke's last column leaves him on no panel: 23 buster shots after it in his row, no damage. Silence only makes it likely: MegaMan standing where the last stroke ends does it too. It lasts until his next cross, which needs him at half his HP or less and MegaMan on the middle row's middle or front panel; off them, for the rest of the fight. Mended by a hook ([Fidelity](../game/fidelity.md)) |
+
+### Five DS chip attacks, 20 December 2026
+
+Verified against the US Team Colonel battle, the prepared US Double
+Team DS view and US Gregar, following the [chip routines](../rom/chips-code.md#five-ds-rewards).
+The shot tables alone gave a false positive for GunDelEX. Early release
+cancels the BN5 attack and Gregar continues. The held burst deals the
+same damage on this target. Otenko's original timer is 600 in BN5 and
+1,800 in Gregar. The original sprite and timer were checked independently
+of Gregar's boost logic. See the [replays](../multirom/chips-code.md#five-more-bn5-rewards)
+for the scope of each comparison.

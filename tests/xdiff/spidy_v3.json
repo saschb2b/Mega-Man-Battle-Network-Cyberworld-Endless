@@ -1,0 +1,16 @@
+{
+  "about": "Spidy V3 in BN4 Red Sun and in BN6 Gregar as a visitor. Compare movement and attacks with MegaMan protected at (2,2). The companion hit replay compares both hits before Gregar’s anger changes how he takes the next one.",
+  "game": "bn4",
+  "against": "bn6",
+  "dev": [
+    "bn4families"
+  ],
+  "foes": "53@52",
+  "mm": "22",
+  "hp": 4000,
+  "frames": 1200,
+  "seed": "12345678:9ABCDEF0",
+  "rng": "replay",
+  "lag": 1,
+  "safe": true
+}

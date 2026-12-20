@@ -64,6 +64,8 @@
  * are, now or before; false where BN5's ROM is not read yet, or a check
  * failed (nothing of them written, the log says which). */
 bool xchips_code_install(void);
+/* Install the chips that spawn the late BN5 bosses' objects. */
+void xchips_boss_install(void);
 /* Both cartridges' support and Navi routines installed in this core. */
 bool xchips_code_ready(void);
 /* BN4's units (xchips_bn4.h) likewise, where BN4's ROM is read: each a

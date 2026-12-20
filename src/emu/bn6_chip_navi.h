@@ -24,6 +24,16 @@
 #define BN6_CHIP_NAVI_STEP    0x080E266Eu /* MegaMan stepped out (r1 1) or in (r1 0) for a Navi chip: r0 his object; the first kind's 0x2D
                                              (0x080C27C2), which knows his forms */
 
+/* The DS Megas on Gregar's existing routines, docs/rom/chips-code.md */
+#define BN6_OTENKO_ENTRY     0x080E8A14u
+#define BN6_OTENKO_SPAWN     0x080DCB36u
+#define BN6_OTENKO_BOOST     0x080DCA50u
+#define BN6_OTENKO_SPRITE    0x080DCB60u /* struct1, Gregar points at list 3's placeholder */
+#define BN6_OTENKO_LIFE      0x080DCB68u /* its timer, 1,800 ticks */
+#define BN6_GUNDEL_INIT      0x080EEE54u
+#define BN6_GUNDEL_SHOTS     0x080EEEF8u
+#define BN6_GUNDEL_TIMES     0x080EEF08u
+
 #define BN6_BODY_ADD          0x08011420u /* r0 the Navi, r1 the form, r2 1. Adds its decoration at +0x50 */
 #define BN6_BODY_IDENTIFY     0x0800F29Cu /* the type and number by the player's +0x28 for BN6_BODY_REMOVE */
 #define BN6_BODY_REMOVE       0x08011044u /* release the decoration by type and number */

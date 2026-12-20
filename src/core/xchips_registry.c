@@ -1,7 +1,7 @@
 /* The chip registry (xchips_registry.h): Double Team DS chips a run can
  * meet (docs/multirom/one-net.md, the finer calls: its standard chips, Megas and
  * DarkChips, Team Colonel's Gigas, both teams' Navi chips, V1, SP and DS, and its Program Advances whose parts are
- * registered; excluding Team ProtoMan's Gigas, BugCharg, Phoenix or
+ * registered; including OmegaRkt, LeaderR and ChaosL, excluding BugCharg, Phoenix or
  * DethPhnx), in BN5's order; the Darkloids' and Nebula's Navi chips,
  * ShadeMan's to Django's (docs/multirom/bn4-chips.md, Past 511).
  *
@@ -240,10 +240,15 @@ const XChipReg xreg_rows[] = {
 	{ 212, 291, XREG_MOVED,     0, 0xFF, { 0x09, 0xFF, 0xFF, 0xFF }, 1, 35 },   /* Jealousy */
 	{ 213, 292, XREG_MOVED,     0, 0xFF, { 0x0F, 0xFF, 0xFF, 0xFF }, 1, 40 },   /* Poltrgst */
 	{ 214, 293, XREG_MOVED,     0, 0xFF, { 0x16, 0xFF, 0xFF, 0xFF }, 1, 58 },   /* BlakWing */
+	{ 215, 767, XREG_RECORD, 153, 0xFF, { 0x0E, 0xFF, 0xFF, 0xFF }, 1, 66 },   /* Otenko */
 	{ 216, 140, XREG_SAME },   /* JustcOne */
 	{ 217,  83, XREG_SAME },   /* NeoVari */
 	{ 218, 294, XREG_MOVED,     0, 0xFF, { 0x19, 0xFF, 0xFF, 0xFF }, 1, 80 },   /* Z Saver */
+	{ 219, 942, XREG_MOVED,    0, 0xFF, { 0x06, 0xFF, 0xFF, 0xFF }, 1, 80 },   /* GunDelEX */
 	{ 220,   8, XREG_SAME },   /* SuprVulc */
+	{ 221, 221, XREG_SAME },   /* Roll */
+	{ 222, 533, XREG_SAME },   /* RollSP */
+	{ 223, 534, XREG_SAME },   /* RollDS */
 	{ 224, 748, XREG_MOVED,     0, 0xFF, { 0x06, 0xFF, 0xFF, 0xFF }, 1, 32 },   /* GyroMan */
 	{ 225, 749, XREG_MOVED,     0, 0xFF, { 0x06, 0xFF, 0xFF, 0xFF }, 1, 66 },   /* GyroMan[SP] */
 	{ 226, 750, XREG_MOVED,     0, 0xFF, { 0x06, 0xFF, 0xFF, 0xFF }, 1, 66 },   /* GyroManDS */
@@ -301,10 +306,17 @@ const XChipReg xreg_rows[] = {
 	{ 278, 524, XREG_MOVED,     0, 0xFF, { 0x03, 0xFF, 0xFF, 0xFF }, 1, 40 },   /* Django */
 	{ 279, 525, XREG_MOVED,     0, 0xFF, { 0x03, 0xFF, 0xFF, 0xFF }, 1, 68 },   /* Django[SP] */
 	{ 280, 526, XREG_MOVED,     0, 0xFF, { 0x03, 0xFF, 0xFF, 0xFF }, 1, 68 },   /* DjangoDS */
+	{ 301, 301, XREG_SAME },   /* Bass */
+	{ 302, 303, XREG_SAME },   /* DeltaRay */
+	{ 303, 730, XREG_SAME },   /* BugCurse */
+	{ 304, 307, XREG_SAME },   /* MetrKnuk */
+	{ 305, 764, XREG_MOVED,     0, 0xFF, { 0x11, 0xFF, 0xFF, 0xFF }, 2, 89 },   /* OmegaRkt */
 	{ 306, 306, XREG_SAME },   /* BassAnly */
 	{ 307, 314, XREG_MOVED,     0, 0xFF, { 0x07, 0xFF, 0xFF, 0xFF }, 2, 92 },   /* HolyDrem */
 	{ 308, 302, XREG_SAME },   /* BigHook */
 	{ 309, 308, XREG_SAME },   /* CrossDiv */
+	{ 311, 765, XREG_MOVED,     0, 0xFF, { 0x0B, 0xFF, 0xFF, 0xFF }, 1, 99 },   /* LeaderR */
+	{ 312, 766, XREG_MOVED,     0, 0xFF, { 0x17, 0xFF, 0xFF, 0xFF }, 2, 99 },   /* ChaosL */
 	{ 320, 320, XREG_SAME },   /* GigaCan1 */
 	{ 321, 321, XREG_SAME },   /* GigaCan2 */
 	{ 322, 322, XREG_SAME },   /* GigaCan3 */
@@ -385,6 +397,14 @@ static int bad(int i, char *why, size_t len, const char *what) {
 	return i + 1;
 }
 
+/* A BN4 attack shared by both older games stays at its existing id.
+ * These records have matching source numbers in both cartridges. */
+static bool shared_record(const XChipReg *r) {
+	if (r->bn6 && (r->bn6 <= 313 || (r->bn6 >= 320 && r->bn6 <= 349))) return true;
+	const XChipReg4 *four = xreg4_at(r->bn6);
+	return r->how == XREG_SAME && four && four->bn4 == r->bn5 && (four->how == XREG_MOVED || four->how == XREG_RECORD);
+}
+
 int xreg_check(const XChipReg *rows, int n, char *why, size_t len) {
 	static uint8_t bn5_seen[BN5_IDS], own_seen[XREG_IDS];
 	memset(bn5_seen, 0, sizeof bn5_seen);
@@ -396,7 +416,7 @@ int xreg_check(const XChipReg *rows, int n, char *why, size_t len) {
 		if ((r->how == XREG_CAPSULE) != (r->bn6 >= XREG_CAPSULE_FIRST && r->bn6 < XREG_CAPSULE_FIRST + XREG_CAPSULES))
 			return bad(i, why, len, "a capsule's id is not the capsules', or the capsules' another chip's");
 		if (!xreg_own(r)) {
-			if (!r->bn6 || (r->bn6 > 313 && (r->bn6 < 320 || r->bn6 > 349))) return bad(i, why, len, "BN6's chip of its name is no folder chip");
+			if (!shared_record(r)) return bad(i, why, len, "no matching folder chip or advance");
 			continue;
 		}
 		if (!xreg_free_id(r->bn6) || own_seen[r->bn6]++) return bad(i, why, len, "its own id is not free, or taken twice");

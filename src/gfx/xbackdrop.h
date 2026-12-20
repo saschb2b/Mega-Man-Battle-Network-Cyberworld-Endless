@@ -17,6 +17,9 @@
  * imported battle backgrounds into the core. -1 leaves the battle's own
  * choice in place for a native area, an unassigned look or a copy error. */
 int xbackdrop_install(int area);
+/* As above, by BN4 record number. Its story battles also have venues
+ * which no ordinary map names. */
+int xbackdrop_bn4(int bg);
 
 /* The map net area `area`'s layers take over (net_area_def) set to move as
  * the area's own: for another game's area, its learned map's backdrop
@@ -25,6 +28,11 @@ int xbackdrop_install(int area);
  * areas take over set back. The first call copies in every other game's
  * area's, in their order; again where the core's ROM copy was made anew. */
 void xbackdrop_map(int area);
+/* As above, with the layer seed choosing matching native variants. */
+void xbackdrop_layer(int area, uint32_t seed);
+/* Whether the installed backdrop, independently of the floor, draws
+ * 256-colour tiles at a character base of zero. */
+bool xbackdrop_map_256(void);
 
 /* Use another homepage's backdrop and scroll on a homepage in the same
  * group. Keep the two pads' own palette animation scripts. */

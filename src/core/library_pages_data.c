@@ -203,6 +203,9 @@ const LibSlot library_bn5_rows[] = {
 	{ 214,  293,  16, 1 },   /* BlakWing */
 	{ 216,  140,  17, 1 },   /* JustcOne */
 	{ 218,  294,  18, 1 },   /* Z Saver */
+	{ 221,  221,  19, 1 },   /* Roll */
+	{ 222,  533,  20, 1 },   /* RollSP */
+	{ 223,  534,  21, 1 },   /* RollDS */
 	{ 245,  272,  22, 1 },   /* Colonel */
 	{ 246,  274,  23, 1 },   /* ColonelSP */
 	{ 247,  492,  24, 1 },   /* ColonelDS */
@@ -242,28 +245,37 @@ const LibSlot library_bn5_rows[] = {
 	{ 278,  524,  58, 1 },   /* Django */
 	{ 279,  525,  59, 1 },   /* DjangoSP */
 	{ 280,  526,  60, 1 },   /* DjangoDS */
-	{ 239,  224,  61, 1 },   /* ProtoMan */
-	{ 240,  226,  62, 1 },   /* ProtoMnSP */
-	{ 241,  763,  63, 1 },   /* ProtoMnDS */
-	{ 224,  748,  64, 1 },   /* GyroMan */
-	{ 225,  749,  65, 1 },   /* GyroManSP */
-	{ 226,  750,  66, 1 },   /* GyroManDS */
-	{ 230,  754,  67, 1 },   /* SerchMan */
-	{ 231,  755,  68, 1 },   /* SerchMnSP */
-	{ 232,  756,  69, 1 },   /* SerchMnDS */
-	{ 227,  751,  70, 1 },   /* NapalmMn */
-	{ 228,  752,  71, 1 },   /* NaplmMnSP */
-	{ 229,  753,  72, 1 },   /* NaplmMnDS */
-	{ 233,  757,  73, 1 },   /* MagnetMn */
-	{ 234,  758,  74, 1 },   /* MagntMnSP */
-	{ 235,  759,  75, 1 },   /* MagntMnDS */
-	{ 236,  760,  76, 1 },   /* Meddy */
-	{ 237,  761,  77, 1 },   /* MeddySP */
-	{ 238,  762,  78, 1 },   /* MeddyDS */
+	{ 311,  765,  61, 1 },   /* LeaderR */
+	{ 239,  224,  62, 1 },   /* ProtoMan */
+	{ 240,  226,  63, 1 },   /* ProtoMnSP */
+	{ 241,  763,  64, 1 },   /* ProtoMnDS */
+	{ 224,  748,  65, 1 },   /* GyroMan */
+	{ 225,  749,  66, 1 },   /* GyroManSP */
+	{ 226,  750,  67, 1 },   /* GyroManDS */
+	{ 230,  754,  68, 1 },   /* SerchMan */
+	{ 231,  755,  69, 1 },   /* SerchMnSP */
+	{ 232,  756,  70, 1 },   /* SerchMnDS */
+	{ 227,  751,  71, 1 },   /* NapalmMn */
+	{ 228,  752,  72, 1 },   /* NaplmMnSP */
+	{ 229,  753,  73, 1 },   /* NaplmMnDS */
+	{ 233,  757,  74, 1 },   /* MagnetMn */
+	{ 234,  758,  75, 1 },   /* MagntMnSP */
+	{ 235,  759,  76, 1 },   /* MagntMnDS */
+	{ 236,  760,  77, 1 },   /* Meddy */
+	{ 237,  761,  78, 1 },   /* MeddySP */
+	{ 238,  762,  79, 1 },   /* MeddyDS */
+	{ 215,  767,  80, 1 },   /* Otenko */
+	{ 219,  942,  81, 1 },   /* GunDelEX */
 	{ 308,  302,   1, 2 },   /* BigHook */
 	{ 307,  314,   2, 2 },   /* HolyDrem */
 	{ 309,  308,   4, 2 },   /* CrossDiv */
 	{ 306,  306,   5, 2 },   /* BassAnly */
+	{ 312,  766,   8, 2 },   /* ChaosL */
+	{ 302,  303,   9, 2 },   /* DeltaRay */
+	{ 301,  301,  10, 2 },   /* Bass */
+	{ 303,  730,  11, 2 },   /* BugCurse */
+	{ 304,  307,  12, 2 },   /* MetrKnuk */
+	{ 305,  764,  13, 2 },   /* OmegaRkt */
 };
 const int library_bn5_count = (int)(sizeof library_bn5_rows / sizeof *library_bn5_rows);
 
@@ -516,6 +528,7 @@ const LibSlot library_bn4_rows[] = {
 	{ 280,  726,  60, 1 },   /* VideMnDS */
 	{ 239,  224,  61, 1 },   /* ProtoMan */
 	{ 240,  226,  62, 1 },   /* ProtoMSP */
+	{ 241,  763,  63, 1 },   /* ProtoMDS */
 	{ 242,  489,  64, 1 },   /* NumbrMan */
 	{ 243,  490,  65, 1 },   /* NumbMnSP */
 	{ 244,  491,  66, 1 },   /* NumbMnDS */

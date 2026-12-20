@@ -134,12 +134,14 @@ static void collection(SDL_Rect f, const JukeView *v) {
 
 static void now_playing(SDL_Rect f, const JukeView *v) {
 	int x = f.x + 2, w = f.w - 4;
-	const JukeSong *s = &jukebox_songs[v->playing];
+	char title[JUKE_TITLE_MOST + 1];
+	JukeSong s = jukebox_entry(v->playing, title);
 	look_caps(x, f.y + 3, jukebox_now_label, LOOK_PAGE, NONE);
-	track_name(x, f.y + 11, w, s->title);
-	look_tag(x, f.y + 39, 25, 10, game_tag(s->game), game_color(s->game));
+	track_name(x, f.y + 11, w, s.title);
+	look_tag(x, f.y + 39, 25, 10, game_tag(s.game), game_color(s.game));
 	char num[16], time[16], loops[32];
-	jukebox_number_words(num, sizeof num, s->song);
+	if (s.kind == JUKE_KINDS) snprintf(num, sizeof num, "%s", s.song ? jukebox_mono : jukebox_stereo);
+	else jukebox_number_words(num, sizeof num, s.song);
 	look_caps(x + 31, f.y + 41, num, LOOK_GOLD, NONE);
 	lights(x, f.y + 53, w, v);
 	snprintf(time, sizeof time, "%d:%02d", v->seconds / 60, v->seconds % 60);
@@ -162,16 +164,22 @@ SDL_Rect jukebox_row_rect(int i) {
 SDL_Rect jukebox_turn_rect(int right) { return (SDL_Rect){ right ? LIST_X + LIST_W - 22 : LIST_X, BODY_Y, 22, LOOK_FRAME + LIST_TOP }; }
 
 static void row(int x, int y, int w, int song, bool lit, bool playing) {
-	const JukeSong *s = &jukebox_songs[song];
+	char title[JUKE_TITLE_MOST + 1];
+	JukeSong s = jukebox_entry(song, title);
 	if (lit) look_cursor(x + 2, y + 4);
-	if (playing && look_text_width(s->title) <= w - 24) jukebox_note(x + w - 10, y + 4, LOOK_GOLD);
+	if (playing && look_text_width(s.title) <= w - 24) jukebox_note(x + w - 10, y + 4, LOOK_GOLD);
 	else if (playing && !lit) jukebox_note(x + 3, y + 4, LOOK_GOLD);
-	look_text(x + 13, y + 1, s->title, playing ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+	look_text(x + 13, y + 1, s.title, playing ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 }
 
 static void list_panel(int x, int y, const JukeView *v) {
 	bool bar = v->n > JUKE_ROWS;
 	look_window(x + LIST_X, y + BODY_Y, LIST_W, BODY_H, LIST_TOP, bar);
+	/* (the Library's page arrows, where L and R turn to another section) */
+	if (v->sections > 1) {
+		look_arrow(x + LIST_X + 4, y + BODY_Y + 5, false);
+		look_arrow(x + LIST_X + LIST_W - 12, y + BODY_Y + 5, true);
+	}
 	/* (the section in the band over its songs, between its arrows: its game's tag and its name) */
 	if (!v->n) {
 		int cx = x + LIST_X + LIST_W / 2;
@@ -186,11 +194,6 @@ static void list_panel(int x, int y, const JukeView *v) {
 	char name[40];
 	snprintf(name, sizeof name, "%s %s", game_tag(v->game), v->section ? v->section : "");
 	look_text(x + LIST_X + LIST_W / 2, y + BODY_Y + 3, name, LOOK_TEXT, LOOK_EDGE_LO, TEXT_CENTER);
-	/* (the Library's page arrows, where L and R turn to another section) */
-	if (v->sections > 1) {
-		look_arrow(x + LIST_X + 4, y + BODY_Y + 5, false);
-		look_arrow(x + LIST_X + LIST_W - 12, y + BODY_Y + 5, true);
-	}
 	for (int i = 0; i < JUKE_ROWS && v->top + i < v->n; ++i) {
 		SDL_Rect r = jukebox_row_rect(i);
 		int song = v->rows[v->top + i];
@@ -201,7 +204,7 @@ static void list_panel(int x, int y, const JukeView *v) {
 
 void jukebox_draw_view(int x, int y, const JukeView *v) {
 	look_screen(x, y, W, H, jukebox_title);
-	bool modes = v->found && !v->garden;
+	bool modes = (v->n || v->playing >= 0) && !v->garden;
 	int height = modes ? BODY_H - MODE_H - MODE_GAP : BODY_H;
 	SDL_Rect f = look_panel(x + CARD_X, y + BODY_Y, CARD_W, height);
 	if (v->playing >= 0) now_playing(f, v);

@@ -65,6 +65,8 @@ uint32_t xvirus_drop_row(int id);
  * the step open (xvirus_tx.h), false (the step failed) where a check did not
  * pass. */
 bool xvirus_code_stage(const XVirusFamily *f, const XvRegion *r, uint32_t veneers, int nveneers);
+/* One sprite for a native attack, inside the caller's staged install. */
+void xvirus_sprite_stage(int game, const XvSprite *sprite);
 /* Where an address of a recipe's blocks is moved to (its Thumb bit kept), 0
  * for one outside them. */
 uint32_t xvirus_code_at(const XVirusFamily *f, uint32_t a);

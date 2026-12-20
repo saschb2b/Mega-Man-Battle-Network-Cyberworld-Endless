@@ -1,0 +1,7 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-20",
+  "name": "Direct DS voice and stereo playback in the PET",
+  "result": "INFO and FAT resolved 242 calls, 318 notes and all 286 voice waves. The A5TE stereo stream yielded 1,279,523 output frames at 48 kHz. Every selection completed audibly at its independently calculated length under ASan and UBSan. All PCM hashes matched for raw NDS, stored ZIP and deflated ZIP. Six Jukebox scenarios passed.",
+  "meaning": "The PET can audition the DS recordings without adding MP2K slots or changing the collected album. Timing, interpolation and gain are adaptations. The comparison checks the source data and the engine output, not the DS hardware mixer."
+}

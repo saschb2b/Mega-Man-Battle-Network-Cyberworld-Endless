@@ -7,6 +7,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "foes.h"
+
 enum {
 	ARENA_OFF, ARENA_SEAL, ARENA_TITLE, ARENA_AFTER, ARENA_FALL, ARENA_DROP, ARENA_OPEN
 };
@@ -14,6 +16,10 @@ enum {
 enum {
 	SEAL_SILENCE = 40, SEAL_DATA = 24, SEAL_HANDOFF = 24, SEAL_OPEN = 36, SEAL_END = 84,
 };
+
+/* Start one of BN4's story battles at its venue with its own theme.
+ * Tournament number as on its bracket, or -1 for Duo. */
+void boss_stage_bn4_fight(Encounter *e, int tournament);
 
 /* His entrance, until he is in place and the title begins. */
 bool boss_stage_enter(int t, bool there);

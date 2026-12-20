@@ -6,19 +6,36 @@
 #include <stdlib.h>
 
 #include "blockers.h"
+#include "bn4.h"
 #include "bn6_fields.h"
 #include "boss_actor.h"
 #include "boss_rounds.h"
 #include "cinema.h"
 #include "director_see.h"
 #include "director_state.h"
+#include "encounter.h"
 #include "flags.h"
 #include "gamecall.h"
 #include "gfx.h"
 #include "guardians.h"
 #include "platform.h"
+#include "rom.h"
+#include "xbackdrop.h"
+#include "xsong.h"
 
 enum { SEAL_HUSH = 24, SEAL_LOCK = 36, SEAL_LOGIN = 66, SEAL_LAND = 78, SEAL_TITLE = 96 };
+
+void boss_stage_bn4_fight(Encounter *e, int tournament) {
+	static const int venues[] = { BN4_BG_DEN, BN4_BG_EAGLE, BN4_BG_RED_SUN };
+	if (tournament >= BN4_TOURNAMENT_FREE) {
+		emu_battle_force(e);
+		return;
+	}
+	int bg = xbackdrop_bn4(tournament < 0 ? BN4_BG_DUO : venues[tournament]);
+	int song = tournament < 0 ? BN4_SONG_DUO : BN4_SONG_TOURNAMENT;
+	e->song = xsong_install_sound(XROM_BN4_RED_SUN_US, song, e->song);
+	emu_battle_force_venue(e, bg);
+}
 
 /* The music falls away as MegaMan walks. The barrier comes into view.
  * The beam has its own sound, the prelude lands on his pose. */

@@ -635,8 +635,8 @@ ICON_BN5_TO_BN6 = (0, 1, 2, 3, 10, 4, 5, 10, 6, 7, 8, 9, 10, 11)
 
 
 def own_id(v):
-    """an id the registry gives a chip of BN5's own (src/core/xchips_registry.c, xreg_free_id): BN6's blank records and 411 on"""
-    return 203 <= v <= 220 or 291 <= v <= 300 or v == 314 or 350 <= v <= 367 or 411 <= v <= 526 or 748 <= v <= 763
+    """Runtime records have no Gregar bytes at this index. Read their attack variables directly."""
+    return v >= 411 or v in REGISTRY_RECORDS
 
 
 def icon_flag(canon, chip6):
@@ -703,6 +703,10 @@ def registry_rows(rel):
 def registry_ids(rel):
     """BN5's chip ids as BN6's: the registry's rows"""
     return {a: r[0] for a, r in registry_rows(rel).items()}
+
+
+REGISTRY_RECORDS = {v for v, how, _, _ in registry_rows('src/core/xchips_registry.c').values()
+                    if how not in ('SAME', 'ALIAS')}
 
 
 # ---- roles ----

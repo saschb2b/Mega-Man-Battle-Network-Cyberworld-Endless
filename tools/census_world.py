@@ -28,6 +28,7 @@ PROBE = r'''
 #include "run.c"
 #include "xbackdrop.c"
 #include "bn6_map.h"
+#include "bn4_tournament.h"
 #include "academy.h"
 #include "aster_land.h"
 #include "lan_house.h"
@@ -117,6 +118,10 @@ static void kit(int k, const NetAreaDef *a) {
     printf("kit %d %d %d %d %d\n", k, a->held ? 1 : k == BIOME_SECRET ? 2 : 0, a->xrom ? a->like : k, g, n);
     role(k, "primary", a->group, a->number);
     role(k, "backdrop", a->xrom ? a->group : g, a->xrom ? a->number : n);
+    if (!a->xrom) {
+        role(k, "backdrop", a->alt_bg[0], a->alt_bg[1]);
+        role(k, "layer_pad", LANHP_GROUP, LANHP_NUMBER);
+    }
     role(k, "counter", a->counter[0], a->counter[1]);
     for (int i = 0; i < NET_MORE_MAPS && a->more[i][0]; i++) {
         role(k, "extra", a->more[i][0], a->more[i][1]);
@@ -131,7 +136,7 @@ static void kit(int k, const NetAreaDef *a) {
         printf("roll %d %d %d\n", k, biome_backdrop(k, 0), biome_backdrop(k, 1));
         for (int i = 0; i < a->nmaps; i++) role(k, "encounter", a->battles, a->first + i);
     } else {
-        if (a->xbg) printf("roll %d %d\n", k, a->xbg);
+        if (!a->held) printf("roll %d %d\n", k, a->xbg);
         for (int i = 0; i < 3; i++) role(k, "encounter", a->xbattles[i][0], a->xbattles[i][1]);
     }
 }
@@ -139,6 +144,7 @@ static void kit(int k, const NetAreaDef *a) {
 int main(int argc, char **argv) {
     if (argc != 2 || fread(view, 1, ROM_SIZE, stdin) != ROM_SIZE) return 1;
     int game = atoi(argv[1]);
+    if (game == 4) printf("special %d %d %d %d\n", BN4_BG_DUO, BN4_BG_DEN, BN4_BG_EAGLE, BN4_BG_RED_SUN);
     if (game == 6) {
         printf("indoor %d %d %d\n", LAN_HOUSE_GROUP, LAN_HOUSE, LAN_ROOM);
         printf("indoor %d %d\n", ASTER_GROUP, ASTER_LAND);
@@ -200,13 +206,14 @@ def _word(rom, offset):
 
 def _script(rom, at):
     command = rom[at + 8]
-    kind = {0: 'palette', 4: 'tiles_4bpp', 0x18: 'tiles_8bpp'}.get(command, 'other')
+    kind = {0: 'palette', 4: 'tiles_4bpp', 0x0C: 'palette_transform', 0x18: 'tiles_8bpp'}.get(command, 'other')
     row = dict(id=at, command=command, kind=kind)
     if kind == 'other':
         return row
     frame = at + 12
     while _word(rom, frame) > 2:
-        _offset(rom, _word(rom, frame))
+        if kind != 'palette_transform':
+            _offset(rom, _word(rom, frame))
         frame += 8
     row.update(frames=(frame - at - 12) // 8, end=_word(rom, frame))
     return row
@@ -268,8 +275,10 @@ def _battle(rom, game, rows, graphics):
     result = []
     for i in slots:
         bg = graphics.read(b + i*4, a + i*4, scroll + i*16)
-        result.append(dict(id=i, kits=kits[i], background=bg))
-    if any(row['kits'] and not row['background'] for row in result) or set(kits) - set(slots):
+        special = next((ids for ids in rows['special'] if i in ids), None)
+        route = ('duo' if i == special[0] else 'tournament') if special else None
+        result.append(dict(id=i, kits=kits[i], special=route, background=bg))
+    if any((row['kits'] or row['special']) and not row['background'] for row in result) or set(kits) - set(slots):
         raise ValueError('world census: missing battle background used by a kit')
     return result
 
@@ -326,7 +335,7 @@ def _kits(rows, maps, aliases):
     for k, g, n in rows['encounter']:
         kits[k].setdefault('encounter_keys', []).append(g*256+n)
     unresolved = []
-    for role in ('primary', 'extra', 'alternate_lead', 'shape_lead', 'arrows', 'sides', 'counter', 'backdrop'):
+    for role in ('primary', 'extra', 'alternate_lead', 'shape_lead', 'arrows', 'sides', 'counter', 'layer_pad', 'backdrop'):
         for k, g, n in rows[role]:
             # Same resolution as xbackdrop.c own_map, notably for BN5 0x90:n.
             key = aliases.get(starts[g] + 12*n)
@@ -383,6 +392,7 @@ DS_ASSET = re.compile(r'data/(rom(?:_usa)?)/([abk])/(?:[bk]_)?(st|bg|bf)'
 DS_STAGE = re.compile(r'data/rom_usa/a/st([0-9a-f]{4})_([abcdxz])_LZ.bin')
 PARTS = dict(tile_set='pib', tile_map='srb', palette='clb', coordinates='scb')
 FLOOR = {'primary', 'extra'}
+LAYER_TILES = FLOOR | {'layer_pad'}
 LEAD = {'primary', 'alternate_lead'}
 
 
@@ -478,7 +488,7 @@ def _summary(maps, kits, battle, scripts):
                 floor_donors=len(donor), lead_maps=len(leads),
                 tile_sets=len({m['tile_set'] for m in decoded}),
                 net_tile_sets=len({m['tile_set'] for m in net}),
-                layer_tile_sets=len({m['tile_set'] for m in donor}),
+                layer_tile_sets=len({m['tile_set'] for m in net if LAYER_TILES.intersection(m['roles'])}),
                 tile_maps=len({m['tile_map'] for m in decoded}),
                 palettes=len({m['palette'] for m in decoded}),
                 coordinate_sets=len({m['coordinates'] for m in decoded}),
@@ -488,6 +498,7 @@ def _summary(maps, kits, battle, scripts):
                 map_backgrounds=len({m['background']['record'] for m in bg}),
                 layer_map_backgrounds=len({m['background']['record'] for m in bg if 'backdrop' in m['roles']}),
                 battle_backgrounds=len(fights),
+                special_battle_backgrounds=sum(bool(r['special']) for r in fights),
                 battle_records=len({r['background']['record'] for r in fights}),
                 layer_battle_backgrounds=sum(bool(r['kits']) for r in fights),
                 real_world_scripts=len({s for m in decoded for s in m.get('ambient_scripts') or []}),
@@ -504,7 +515,7 @@ def _game(program, game, roms):
     if game == 'bn6':
         _gregar_home(rows, maps)
     battle = _battle(rom, game, rows, graphics)
-    donors = {m['tile_set'] for m in maps.values() if FLOOR.intersection(m['roles'])}
+    donors = {m['tile_set'] for m in maps.values() if LAYER_TILES.intersection(m['roles'])}
     for m in maps.values():
         if m['state'] == 'decoded':
             m['layer_tile_set'] = m['tile_set'] in donors

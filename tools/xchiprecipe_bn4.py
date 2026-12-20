@@ -469,7 +469,7 @@ PAGE_SPAWNERS = {'XV_SPAWN_3': 'XV_SPAWN4_3', 'XV_SPAWN_3_LAST': 'XV_SPAWN4_3_LA
 # not yet moved will (tools/bn5_twins.py dispatch_reserved names those; numbers_reserved here and build.py lint refuse one
 # of them in this tuple). Its second half is the 40 numbers the chips' units held or had ahead before their page.
 TYPES3_NAVIS = (0x48, 0x47, 0x46, 0x32, 0x2E, 0x2D, 0x2C, 0x28, 0x1A, 0x13, 0x11, 0x0F, 0x0A, 0x08, 0x06, 0x03, 0x01,
-                0xC9, 0xC5, 0xC4, 0xC3, 0xC2, 0xB9, 0xB4, 0xAE, 0xAD, 0xA9, 0xA3, 0xA2, 0xA1, 0xA0, 0x9F, 0x9E, 0x9C,   # (0xCA Nebula Grey's since issue #1057, the highest: BN5's 0x2A, tools/xnavirecipe.py RENUMBERED)
+                0xC9, 0xC5, 0xC4, 0xC3, 0xC2, 0xB4, 0xAE, 0xAD, 0xA9, 0xA3, 0xA2, 0xA1, 0xA0, 0x9F, 0x9E, 0x9C,   # (0xCA Nebula Grey's since issue #1057, the highest: BN5's 0x2A, tools/xnavirecipe.py RENUMBERED)
                 0x96, 0x91, 0x8E, 0x80, 0x7D, 0x7A, 0x77, 0x76, 0x6E,   # (0x73 Bass's since issue #1057: his ring's pieces)
                 0x65, 0x55, 0x54, 0x53, 0x52,
                 0x50, 0x4E, 0x4C, 0x4B, 0x49)
@@ -676,6 +676,9 @@ TABLES = {
                      why="the star's kinds (the third kind's 0x56: 6 bytes each, its sprite's number in list 3, its animation, its "
                          "collision's two arguments), read by its init (0x080D85D2, by +4); ShotStar's object spawns kind 1 "
                          "(0x080E5D3E: movs r4,#1), Meteors' controller kind 6 (0x080EAE56: movs r4,#6; SHARED3)"),
+    0x080D3C44: dict(size=4, entry=1, kinds=(), sprite=(None, 0), list=3, loads=set(),
+                     bytes={0: X4.WEATHER_EFFECTS}, bytes_why="Weather's two effects per element",
+                     why="the breath reads these bases only when its +5 is set. Its phases add 0 and 1"),
     0x080D3DF4: dict(size=4, entry=1, kinds=(), sprite=(None, 0), list=3, loads=set(),
                      bytes={0: {8: 13, 7: 7, 6: 6, 3: 3}}, bytes_why="the four panels of the breaths, including XPANEL_LAVA",
                      why="the breath's trail by its kind. BN4's type 8 is lava, XPANEL_LAVA in the grown panel table"),
@@ -767,13 +770,13 @@ for _v, _t in ROW_TABLES.items():
     TABLES[_v] = dict(size=_t['size'], entry=_t['entry'], kinds=(), sprite=(None, 0), list=3, loads=set(), why=_t['why'])
 
 # The numbers the chips' copies take, each from the top of its range down (the late families' way, tools/xrecipe_bn4.py):
-# effect ids 0xCF-0xBC, then 0x8D-0x78 (CHIP_EFFECT_SKIP passes over both games' Navis and BN4's families, whose late
-# effects are 0x8F and 0x8E, tools/xrecipe_bn4.py LATE_EFFECTS). BN5's Navis reach 0xBB with Bass. BN5's families end
+# effect ids 0xCF-0xBC, then 0x8D-0x81 (CHIP_EFFECT_SKIP passes over both games' Navis and BN4's families, whose late
+# effects are 0x8F, 0x8E and 0x78-0x80, tools/xrecipe_bn4.py). BN5's Navis reach 0xBB with Bass. BN5's families end
 # at 0x77. Pass over the Souls' ids as well (soul_effects reads the recipe, currently 0xC0 and 0xD0).
 # List 5's 0xEF-0xC0 and list 4's 0x9F-0x80 are above the Navis' LIST5_MORE and LIST4_MORE. List 3's 0x70 up to
 # 0xDF are past BN6's own 105, below BN5's chips' 0xE4 on. List 1's 0x7F-0x40 lie between BN5's families' 0x20-0x36
 # and BN4's families' 0xC0 on.
-CHIP_EFFECTS, CHIP_LIST5, CHIP_LIST4, CHIP_LIST3, CHIP_LIST1 = (0xCF, 0x78), (0xEF, 0xC0), (0x9F, 0x80), (0x70, 0xE0), (0x7F, 0x40)
+CHIP_EFFECTS, CHIP_LIST5, CHIP_LIST4, CHIP_LIST3, CHIP_LIST1 = (0xCF, 0x81), (0xEF, 0xC0), (0x9F, 0x80), (0x70, 0xE0), (0x7F, 0x40)
 CHIP_EFFECT_SKIP = tuple(range(X4.LATE_EFFECTS[1], 0xBC))
 SOULCODE = os.path.join(EMU, 'soulcode_bn5.c')
 

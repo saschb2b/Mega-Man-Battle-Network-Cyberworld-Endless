@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "bn6_fields.h"
+#include "boss_stage.h"
 #include "bracket.h"
 #include "data.h"
 #include "debug.h"
@@ -31,7 +32,7 @@ int tourney_round_fight(const RunBracket *b, int round) {
 	emu_battle_watch(0, true);
 	emu_battle_unpaid();
 	emu_battle_hp(own, fought);
-	emu_battle_force(&e);
+	boss_stage_bn4_fight(&e, bracket_tournament(b->rank));
 	D.challenge = true;
 	if (emu_debug_on()) fprintf(stderr, "tournament: round %d, navi %d, enemy id %#x, version %d, HP %d fought at %d\n", round + 1, navi, e.foes[0].id,
 		e.foes[0].version, own, fought);

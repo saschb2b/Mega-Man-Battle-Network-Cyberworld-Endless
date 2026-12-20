@@ -582,6 +582,14 @@ TYPES = {
                                         "(list 2's 0x28)"),
     (3, 0xB2): ('moved', None, 'chips', "the Navi chip BlizMan's snowball: " + NO_TWIN),
     (3, 0xB7): ('moved', None, 'chips', "the Navi chip BlizMan's snowball's trail: " + NO_TWIN),
+    (3, 0xB9): ('moved', None, 'chips', "OmegaRkt: " + NO_TWIN),
+    (4, 0x48): ('moved', None, 'chips', "GunDelEX's beam, sustained by the held attack: " + NO_TWIN),
+    (4, 0x79): ('moved', None, 'chips', "OmegaRkt: " + NO_TWIN),
+    (1, 0x20): ('moved', None, 'chips', "LeaderR: " + NO_TWIN),
+    (1, 0x22): ('moved', None, 'chips', "LeaderR: " + NO_TWIN),
+    (4, 0x85): ('moved', None, 'chips', "LeaderR: " + NO_TWIN),
+    (1, 0x51): ('moved', None, 'chips', "ChaosL: " + NO_TWIN),
+    (4, 0x47): ('moved', None, 'chips', "ChaosL: " + NO_TWIN),
     (1, 0x1F): ('moved', None, 'chips', "the Navi chip GridMan's GridMan: " + NO_TWIN + "; his battle sprite BN5's, copied "
                                         "at a number of the chips' in list 2 (his Navi is not moved)"),
     (4, 0x58): ('moved', None, 'navis', "GridMan's tackle's effect, and his Navi chip's: " + NO_TWIN + " (the Navis' copy, GridMan "

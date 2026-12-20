@@ -18,6 +18,13 @@ sources:
 
 # BN6 Gregar's own gaps
 
+**Reading this audit on 20 December 2026.** The November survey
+checked Gregar's original records. An unused Gregar record can now
+have a playable counterpart from [Double Team DS](../rom/bn5-ds.md)
+or BN4. See [the registry](chip-registry.md) for shared ids and
+[the Library](../game/meta/library.md) for the actual page totals.
+The estimates and recommendations below preserve the original audit.
+
 The owner's goal of 11 November 2026, "everything from everything",
 reaches BN6 Cybeast Gregar itself: [What is not ported yet](gaps.md)
 audits BN5 and BN4, and this audits what BN6's own ROM holds that a run
@@ -34,7 +41,8 @@ it froze (power meta, any change to BN6's battle) and the owner's calls.
 ## Program Advances
 
 BN6's Custom screen checks 43 recipes (`BN6_PA_LIST`, `0x0802BCB0`: 13
-listed, 30 of codes in a row), then a run's BN5 rows
+listed, 30 of codes in a row). The expanded list also includes
+BN5 and BN4 recipes
 ([The chips' code](chips-code.md)). The 20 recipes after them in the
 ROM (`0x0802BB98` on: Cannon, Cannon, TankCan1 for GigaCan1 and the
 like) are the link battles' list's alone (`0x0802BC60`, 20 of its own
@@ -63,33 +71,40 @@ Program Advance's id from the first fight frame, used at t30
 | StreamHd (336) | AuraHed3 F, G, H | All three AuraHeds | `pa_bn6_streamhd` |
 | PitHocky (341) | AirHocky L, M, N | AirHocky | `pa_bn6_pithocky` |
 | PoisPhar (342) | PoisSeed P, PoisSeed P, Anubis P | Both | `pa_bn6_poisphar` |
-| CrosOver (349) | Django D, Django2 D, Django3 D | **None**: BN6's Django chips have no art of their own (cut from the US version), so the pool leaves them out | `pa_bn6_crosover` |
+| CrosOver (349) | Django D, Django2 D, Django3 D | The US records have no art. The run uses the recipe for DS rewards 524–526. | `pa_bn6_crosover` |
 
 StreamHd's, PitHocky's and PoisPhar's own records hold no codes (`FF`
 at +0 to +3; the other 27 hold A, B, C, \*), and BN6's check reads none
 of them (`0x08029520`: the recipe's kind routine, then the per-battle
 bit, `0x08029652`): they form and play all the same. CrosOver forms
 from BN6's Django ids and its attack lands (the foe deleted at t67, as
-DblHero's), so only its parts are missing; a run's Django chips are
-BN5's V1, SP and DS (524-526, [The chip registry](chip-registry.md)).
+DblHero's). The run supplies Django V1, SP and DS from Double Team DS (524-526, [The chip registry](chip-registry.md)).
 
 | Gap | Verified how | Size | Who decides |
 | --- | --- | --- | --- |
-| CrosOver from a run's Django chips (V1, SP and DS in D, where BN5's ROM is read), a row beside BN5's in BN6's grown list | **Built** (11 November 2026): `tools/xchiprecipe.py`'s `BN6_PA_BORROWED`, BN6's own recipe with the registry's Django chips of BN5's same ids (524-526); `pa_crosover_run` PASS (CrosOver's id from the first fight frame, used at t30), and FAIL without the row (MegaMan keeps Django) | **S** | Built without a call: BN6's recipe as it is, its three versions the run's three |
+| CrosOver from a run's Django chips (V1, SP and DS in D), a row beside BN5's in BN6's grown list | **Built** (11 November 2026): `tools/xchiprecipe.py`'s `BN6_PA_BORROWED`, BN6's own recipe with the registry's Django chips of BN5's same ids (524-526); `pa_crosover_run` PASS (CrosOver's id from the first fight frame, used at t30), and FAIL without the row (MegaMan keeps Django) | **S** | Built without a call: BN6's recipe as it is, its three versions the run's three |
 | A DS chip folded into a Program Advance pays no dark price | The price is charged for the chip MegaMan runs (`src/director/director_dark.c`, darkbn6.c's hook), and a Program Advance is not dark: CrosOver's DjangoDS as BigNoise's, CsmoPris's, WildBird's and Football's DS rows today | **S** | The owner: the price on a Program Advance made with a dark part, or as now |
 | The BattleChip Gate's 20 recipes in single-player battles | ROM read (`0x0802BB98`-`0x0802BC5F`); BN6's check walks `0x0802BCB0` alone outside a link battle (`0x08029556`) | **S** | The owner: more ways to the same 20 results (two GigaCan1 and a TankCan1 for a GigaCan1) makes Program Advances easier; recommended no, as BN6 USA's single player never had them |
 | The P.A. Memo | Out of scope by design ([The Library](../game/meta/library.md)) | | Decided |
 
 ## Chips
 
-BN6's ids 1-313 that a run never hands out, by `chip_pool_tier`'s rules
-(ROM read of every record, 11 November 2026):
+The live [content census](status.md#cartridge-census-and-generated-layers)
+counts 247 ordinary Gregar ids. `chip_pool_class` also gives its
+Library 200 standard chips, 39 Megas and eight Gigas. Gregar's
+[other-version Giga art](../rom/chips.md) duplicates another card's
+picture. `record6_make` in `src/core/chips.c` uses Double Team DS art
+for BigHook, BassAnly and CrossDiv. HubBatc and BgDthThd remain out.
+
+The following exclusions describe the original Gregar ids 1–313,
+checked against the records on 11 November 2026. Where a different
+id supplies a reward, the last column records it.
 
 | Chips | Why the pool leaves them out | Verified how | Size, who decides |
 | --- | --- | --- | --- |
 | Falzar's Navi chips: SpoutMan, TmhkMan, TenguMan, GrndMan, DustMan (V1, EX, SP each, 242-256) | Library flags bit 0, the other version's | Each has art of its own in Gregar's ROM, and an engine spec of each V1 (one chip, used at t30) forms and plays it: SpoutMan's, TenguMan's, GrndMan's and DustMan's delete the foe at t67 as ProtoMan's does; TmhkMan's battle runs its 600 frames without a crash | **S** (the flag test in the pool); the owner: Falzar's content without Falzar's ROM. Recommended yes, at the tiers of Gregar's Navi chips |
-| GunDelEX (18), Otenko (153) | Bit 0, and no art of their own | ROM read | Out: no picture |
-| HackJack V1-SP (275-277), Django 1-3 (278-280) | No art of their own (cut from the US version) | ROM read; HackJack's chip ends an engine spec's battle at t33, two frames after its use, so it does not play whole | Out; Django's are BN5's in a run (above) |
+| GunDelEX (18), Otenko (153) | The US records lack their own pictures | Gregar records, `xreg_rows` and `library_bn5_rows` | Both are available as DS Mega rewards. GunDelEX uses run id 942 and Otenko 767. These are BN5 Library numbers 81 and 80. |
+| HackJack V1-SP (275-277), Django 1-3 (278-280) | No art of their own (cut from the US version) | ROM read; HackJack's chip ends an engine spec's battle at t33, two frames after its use, so it does not play whole | Gregar's ids remain outside the pool. Django V1, SP and DS use ids 524–526 from BN5 (above). |
 | PunchArm, NeedlArm, PuzzlArm, BoomrArm, SyncTrgr (281-285) | Flags 0x30, unused | ROM read | Out, as BN6 has them |
 | DrkSword, DarkThnd, DrkRecov, DarkInvs, DarkPlus (286-290) | Flags 0x30: BN6's DarkChips | ROM read | Not a gap: a flame's ([BN6's DarkChips](../game/meta/bn6-darkchips.md)) |
 | DblBeast, Gregar, Falzar (311-313) | Flags 0x10, the Beast chips | ROM read | Left for later with the super bosses ([Super bosses](../game/bosses/super-bosses.md)) |

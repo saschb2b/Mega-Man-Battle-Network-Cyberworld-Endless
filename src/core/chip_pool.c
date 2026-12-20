@@ -112,7 +112,8 @@ static void load(void) {
 	for (int id = 1; id < MAX_CHIPS; ++id) add(CHIP_NET_BN6, id, chips_bn5(id) ? -1 : chip_pool_tier(id));
 	for (int i = 0; loaded_bn5 && i < xreg_count; ++i) {
 		const XChipReg *r = &xreg_rows[i];
-		add(CHIP_NET_BN5, r->bn6, r->how == XREG_DARK || r->how == XREG_PA || r->how == XREG_CAPSULE ? -1 : chip_pool_tier(r->bn6));
+		if (r->how == XREG_DARK || r->how == XREG_PA || r->how == XREG_CAPSULE || xchips_kept_out(r->bn6)) continue;
+		add(CHIP_NET_BN5, r->bn6, chip_pool_tier(r->bn6));
 	}
 	for (int x = 1; loaded_bn4 && x < BN4_CHIP_COUNT; ++x) {
 		int id = xchips_bn4_paid(x);

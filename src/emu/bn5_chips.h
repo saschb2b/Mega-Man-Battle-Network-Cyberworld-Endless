@@ -6,6 +6,29 @@
 #ifndef CW_BN5_CHIPS_H
 #define CW_BN5_CHIPS_H
 
+#include "bn5.h"
+
+/* DS attacks in the adapter's Team Colonel address space, docs/rom/chips-code.md */
+#define BN5_OTENKO_ENTRY      0x080E76B0u
+#define BN5_OTENKO_OBJECT     0x080E7644u
+#define BN5_OTENKO_TICKS      600
+#define BN5_GUNDEL_ENTRY      0x080EDDA0u
+#define BN5_GUNDEL_FLASH      0x080EDDFAu
+#define BN5_GUNDEL_HELD       0x080EDE38u
+#define BN5_GUNDEL_BEAM       0x080E5CB8u
+#define BN5_GUNDEL_SHOTS      0x080EDEA0u
+#define BN5_OMEGARKT_START    0x080E972Au
+#define BN5_OMEGARKT_CHIP_ID  0x080E9748u
+#define BN5_LEADERR_START     0x080BE53Eu
+#define BN5_LEADERR_ADD       0x080BEC3Au
+#define BN5_LEADERR_BURST     0x080BED62u
+#define BN5_LEADERR_REMOVE    0x080BEE04u
+#define BN5_LEADERR_FOOT      0x080EA228u
+#define BN5_CHAOSL_START      0x080C3366u
+#define BN5_CHAOSL_BUSY       0x080C3386u /* str r1,[r7] sets its parent's busy flag */
+#define BN5_CHAOSL_DONE       0x080C2FE2u /* str r0,[r1] clears it */
+#define BN5_CHAOSL_SPRITE     0x080C301Eu
+
 /* DarkPlus's green flash (BN5's AIData +0x3C, a u16 of frames: xchips_flash.c) */
 #define BN5_FLASH_STORE       0x0800E1D4u /* the misc family's subfamily 3: strh r0,[r1,#0x3c] after movs r0,#0x18 (the power stored in the hand's next chip) */
 #define BN5_FLASH_STORE_GATE  0x0800E228u /* ... the same in its Chip Gate branch (a link battle's, 0x080090E8) */

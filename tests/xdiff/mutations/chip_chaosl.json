@@ -1,0 +1,10 @@
+[
+ {
+  "name": "ChaosL clears the return flag",
+  "spec": "chip_chaosl",
+  "poke5": [
+   "080C3386:6039"
+  ],
+  "what": "Restore the word store for the busy flag. This clobbers the adjacent byte that Gregar tests when MegaMan steps back in."
+ }
+]

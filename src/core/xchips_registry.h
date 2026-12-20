@@ -18,7 +18,7 @@
 
 /* How a registered chip comes into BN6's tables */
 enum {
-	XREG_SAME,      /* BN6 has a chip of its name: BN6's id, BN6's record (one chip per name) */
+	XREG_SAME,      /* a chip already in the run, from BN6 or BN4, keeps its id and record */
 	XREG_ALIAS,     /* BN6 has it under its US release's other name (Attck+10 is Atk+10): BN6's id and record */
 	XREG_RECORD,    /* an id of its own, its record over a BN6 chip's family (`twin`): it plays now, where BN5's ROM is read */
 	XREG_DARK,      /* a DarkChip of its own: its record ready, it sits out until BN5's dark rule comes into BN6's battles */
@@ -57,7 +57,7 @@ bool xreg_own(const XChipReg *r);
 const XChipReg *xreg_of_bn5(int bn5);
 /* The row whose own id is `bn6`, NULL where BN6's id `bn6` is BN6's own */
 const XChipReg *xreg_at(int bn6);
-/* The row of BN5's chip paired by name with BN6's own chip `bn6` (XREG_SAME
+/* The row of BN5's chip paired by name with the run's chip `bn6` (XREG_SAME
  * or XREG_ALIAS: the first, where two names share it), NULL where none is */
 const XChipReg *xreg_named(int bn6);
 

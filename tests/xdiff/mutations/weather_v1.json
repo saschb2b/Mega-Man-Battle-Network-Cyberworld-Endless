@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Weather's state 11 written as BN4's",
+  "spec": "weather_v1",
+  "poke": [
+   "080BCC4C:200B:2"
+  ],
+  "what": "Keep BN4's CurAction 11 at 0x080BCC4C instead of the moved 13. The following state and attack should differ."
+ }
+]

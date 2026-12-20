@@ -1,9 +1,0 @@
-{
-  "branch": "integrate-world",
-  "what": "Additional BN4 layers, background pools and map donors",
-  "takes": {},
-  "units": [
-    "Additional BN4 layers, background pools and map donors"
-  ],
-  "run": false
-}

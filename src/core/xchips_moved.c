@@ -181,6 +181,10 @@ const XChipMoved xchips_moved[] = {
 	{ 761, 0x1B, 0x26 },   /* Meddy{9e} */
 	{ 762, 0x1B, 0x26 },   /* Meddy{9f} */
 	{ 763, 0x1B, 0x20 },   /* ProtoMn{9f} */
+	{ 764, 0x15, 0x68 },   /* OmegaRkt */
+	{ 765, 0x1B, 0x32 },   /* LeaderR */
+	{ 766, 0x1B, 0x3A },   /* ChaosL */
+	{ 942, 0x7F, 0x03 },   /* GunDelEX */
 };
 const int xchips_moved_count = (int)(sizeof xchips_moved / sizeof *xchips_moved);
 

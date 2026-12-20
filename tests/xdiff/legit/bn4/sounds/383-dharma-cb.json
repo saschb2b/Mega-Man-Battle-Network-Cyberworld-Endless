@@ -1,0 +1,15 @@
+{
+ "bn4": "0xcb",
+ "bn6": "0x383",
+ "clock": "state",
+ "foes": [
+  "0x3d",
+  "0x3e",
+  "0x3f",
+  "0x40",
+  "0x41",
+  "0x42"
+ ],
+ "what": "Dharma's sound 0xcb in the grown song table",
+ "why": "Red Sun plays song 0xCB at 0x080BA05C. The copy plays the same song in the slot 0x383 reserved for Dharma."
+}

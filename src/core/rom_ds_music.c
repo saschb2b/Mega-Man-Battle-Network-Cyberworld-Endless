@@ -30,7 +30,7 @@ static const uint8_t *sound_file(const uint8_t *sdat, unsigned id) {
 }
 
 /* IMA ADPCM, low nibble first. */
-static int decode(int sample, int *index, unsigned code) {
+int rom_ds_adpcm(int sample, int *index, unsigned code) {
 	static const int steps[] = {
 		7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,
 		143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,
@@ -64,7 +64,7 @@ static uint32_t wave(Music *m, const uint8_t *sw, int root) {
 	for (unsigned j = 0, k = 0; j < len; ++j) {
 		int sum = 0;
 		for (unsigned i = 0; i < stride; ++i, ++k) {
-			sample = decode(sample, &index, (unsigned)sw[16 + k / 2] >> ((k & 1) * 4));
+			sample = rom_ds_adpcm(sample, &index, (unsigned)sw[16 + k / 2] >> ((k & 1) * 4));
 			sum += sample;
 		}
 		out[16 + j] = (uint8_t)(sum / (256 * (int)stride));
@@ -448,6 +448,61 @@ static bool effects(Music *m, const uint8_t *sdat) {
 	return count == BN5_DS_SFX_COUNT;
 }
 
+/* DS-only recordings. The archive is still in the boot staging area.
+ * Keep just the ranges and sequence timing. The Jukebox opens the
+ * selected recording on demand. See docs/rom/bn5-ds.md. */
+static DsCall calls[BN5_DS_VOICE_COUNT];
+static DsRecordings recordings;
+
+const DsRecordings *rom_ds_recordings(void) { return &recordings; }
+
+static bool call_note(DsNote *note, const uint8_t *sdat, unsigned bank, unsigned program) {
+	const uint8_t *b = sound_file(sdat, BN5_DS_SFX_BANK + bank);
+	if (program >= get32(b + 56) || b[60 + 4 * program] != 1) return false;
+	const uint8_t *p = b + get16(b + 61 + 4 * program);
+	const uint8_t *waves = sound_file(sdat, BN5_DS_SFX_WAVES + bank);
+	if (get16(p + 2) || p[4] != 60 || get16(p) >= get32(waves + 56)) return false;
+	const uint8_t *sw = waves + get32(waves + 60 + 4 * get16(p));
+	unsigned bytes = 4 * (1 + get32(sw + 8));
+	if (sw[0] != 2 || sw[1] || !get16(sw + 2) || get16(sw + 6) != 1 || bytes <= 4 || bytes > UINT16_MAX) return false;
+	note->offset = BN5_DS_SDAT + (uint32_t)(sw + 12 - sdat);
+	note->bytes = (uint16_t)bytes;
+	note->rate = get16(sw + 2);
+	if (note->offset < recordings.voices.start) recordings.voices.start = note->offset;
+	if (note->offset + bytes > recordings.voices.end) recordings.voices.end = note->offset + bytes;
+	return true;
+}
+
+static bool index_calls(const uint8_t *sdat) {
+	const uint8_t *ssar = sound_file(sdat, BN5_DS_SFX_ARCHIVE);
+	const uint8_t *stream = sdat + get32(sdat + 32) + 12 + 16 * BN5_DS_STREAM;
+	recordings = (DsRecordings){ .voices.start = BN5_DS_SIZE };
+	recordings.stream.start = BN5_DS_SDAT + get32(stream);
+	recordings.stream.end = recordings.stream.start + get32(stream + 4);
+	unsigned count = 0;
+	for (unsigned i = 0; i < get32(ssar + 28); ++i) {
+		const uint8_t *row = ssar + 32 + 12 * i;
+		unsigned bank = get16(row + 4);
+		if (!bank || get32(row) == UINT32_MAX) continue;
+		if (count >= BN5_DS_VOICE_COUNT) return false;
+		DsCall *call = &calls[count++];
+		*call = (DsCall){ .row = (uint16_t)i, .volume = row[6] };
+		const uint8_t *s = ssar + get32(ssar + 24) + get32(row);
+		unsigned pos = 0;
+		while (s[pos] != 0xff) {
+			if (s[pos++] != 0x81 || call->count >= sizeof call->notes / sizeof *call->notes) return false;
+			unsigned program = variable(s, &pos);
+			DsNote *note = &call->notes[call->count++];
+			if (s[pos++] != 60 || s[pos++] != 127 || !call_note(note, sdat, bank, program)) return false;
+			note->gate = (uint16_t)variable(s, &pos);
+		}
+		if (!call->count || call->notes[call->count - 1].gate) return false;
+	}
+	if (count != BN5_DS_VOICE_COUNT) return false;
+	recordings.calls = calls;
+	return true;
+}
+
 bool rom_ds_music(uint8_t *view, const uint8_t *sdat) {
 	Music *m = calloc(1, sizeof *m);
 	if (!m) return false;
@@ -461,7 +516,7 @@ bool rom_ds_music(uint8_t *view, const uint8_t *sdat) {
 		unsigned file = i == 10 ? 1 : i > 10 ? i - 1 : i;
 		ok = sequence(m, sound_file(sdat, file), i, i == 29 ? credits : band);
 	}
-	if (ok) ok = effects(m, sdat);
+	if (ok) ok = effects(m, sdat) && index_calls(sdat);
 	free(m);
 	return ok;
 }

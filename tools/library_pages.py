@@ -19,19 +19,20 @@ Numbers only: the game's chip id, the run's, its number and class; the names are
 chip comes from. Local only (CYBERWORLD_ROM_DIR, ~/.cache/mmbn-ref/roms)."""
 import argparse
 import collections
-import hashlib
+from pathlib import Path
 import os
 import re
 import struct
 import sys
 
+import rom_census
+from bn5_ds import constants
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
 OUT = os.path.join(ROOT, 'src', 'core', 'library_pages_data.c')
-SHA1 = {'bn6': '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', 'bn5': '5f472f78d8de2df01d5039e045c043cb40969a39',
-        'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
 # (ROM offsets, as src/core/rom.c's layout and src/emu/bn5.h, bn4.h name them)
-NAMES = {'bn6': (0x6E88D0, 0x6E92D8), 'bn5': (0x736084, 0x736AB8), 'bn4': (0x7481D8, 0x748C14)}
+NAMES = {'bn6': (0x6E88D0, 0x6E92D8), 'bn5': (0x736084, constants('bn5_ds.h', 'BN5_DS_')['UPPER_NAMES']), 'bn4': (0x7481D8, 0x748C14)}
 RECORDS = {'bn6': 0x21DA8, 'bn5': 0x1E210, 'bn4': 0x197EC}
 COUNT = {'bn6': 314, 'bn5': 424, 'bn4': 389}
 REC = 0x2C
@@ -47,19 +48,7 @@ CLASSES = ('StdChip', 'MegaChip', 'GigaChip')
 
 
 def roms():
-    found = {}
-    for name in sorted(os.listdir(ROM_DIR)) if os.path.isdir(ROM_DIR) else []:
-        path = os.path.join(ROM_DIR, name)
-        if name.lower().endswith('.gba') and os.path.getsize(path) == 0x800000:
-            with open(path, 'rb') as f:
-                data = f.read()
-            for k, v in SHA1.items():
-                if hashlib.sha1(data).hexdigest() == v:
-                    found[k] = data
-    missing = [k for k in SHA1 if k not in found]
-    if missing:
-        sys.exit(f'library_pages: no {", ".join(missing).upper()} ROM in {ROM_DIR}')
-    return found
+    return rom_census.load_roms(Path(ROM_DIR))
 
 
 def bn5_code(c):
@@ -130,7 +119,7 @@ def numbers(game, recs):
 
 def pages(r):
     rec = lambda g, i: r[g][RECORDS[g] + REC * i:RECORDS[g] + REC * (i + 1)]   # noqa: E731
-    names = {g: {i: name(r[g], g, i) for i in range(1, COUNT[g])} for g in SHA1}
+    names = {g: {i: name(r[g], g, i) for i in range(1, COUNT[g])} for g in COUNT}
     reg5 = registry(os.path.join(ROOT, 'src', 'core', 'xchips_registry.c'), r'\{\s*(\d+),\s*(\d+),\s*XREG_(\w+)')
     reg4 = registry(os.path.join(ROOT, 'src', 'core', 'xchips_registry_bn4.c'), r'\{\s*(\d+),\s*(\d+),\s*XREG_(\w+)')
     own5 = {v[0] for v in reg5.values() if v[1] not in ('SAME', 'ALIAS')}
@@ -146,7 +135,10 @@ def pages(r):
         if not s:
             continue
         if x in reg5 and reg5[x][1] not in ('DARK', 'PA'):
-            out['bn5'].append((s[0], s[1], x, reg5[x][0], 'bn6' if reg5[x][1] in ('SAME', 'ALIAS') else 'own', spell(names['bn5'][x])))
+            owner = 'own'
+            if reg5[x][1] in ('SAME', 'ALIAS'):
+                owner = 'bn4' if reg5[x][0] in {v[0] for v in reg4.values()} else 'bn6'
+            out['bn5'].append((s[0], s[1], x, reg5[x][0], owner, spell(names['bn5'][x])))
         else:
             left['bn5'].append((s[0], s[1], spell(names['bn5'][x])))
     # BN4's: the chip a run pays for it (pair_bn4's three rules), else its own row
@@ -176,6 +168,8 @@ def pages(r):
         if v not in paid or rv[CLASS['bn4']] != 1 or rv[PARAMS] != 0 or rv[FAMILY:SUB + 1] != rx[FAMILY:SUB + 1]:
             continue
         v5 = next((j for j in reg5 if reg5[j][0] == paid[v][0] and reg5[j][1] not in ('SAME', 'ALIAS')), 0)
+        if not v5 and rx[PARAMS] == DS:
+            v5 = next((j for j in reg5 if reg5[j][0] == paid[v][0]), 0)
         if v5:
             j = v5 + rx[PARAMS] - SP + 1
             if j in reg5 and reg5[j][1] not in ('SAME', 'ALIAS') and rec('bn5', j)[PARAMS] == rx[PARAMS]:
@@ -227,7 +221,7 @@ def report(out, left):
             gone = [f'{n} {nm}' for c, n, nm in left[g] if c == cls]
             print(f'  {CLASSES[cls]}: {sum(by.values())} of {KEYS[g][cls][1] - KEYS[g][cls][0] + 1} numbers'
                   f' (BN6\'s by name {by["bn6"]}, BN5\'s own {by["bn5"] if g == "bn4" else by["own"]}'
-                  + (f', its own {by["own"]}' if g == 'bn4' else '') + f'); no chip of the run: {len(gone)}')
+                  + (f', its own {by["own"]}' if g == 'bn4' else f', BN4 shared {by["bn4"]}') + f'); no chip of the run: {len(gone)}')
             if gone:
                 print('    ' + ', '.join(gone))
 

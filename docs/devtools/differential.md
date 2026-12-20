@@ -1195,6 +1195,15 @@ table at `0x080D31EC`), and the latest Navi's range took the poke, so
 `bn4_chip_darkbomb`'s blast-effect mutation and `bn4_chip_boomer3`'s
 speed mutation passed (8 December 2026).
 
+The same rule applies in both directions for virus families. BN4's
+MagTect covers the source address of LeaderR's effect addition.
+An explicit BN5 mutation used to change MagTect instead, leaving the
+chip test green. `range_may_take` checks the source game on the first
+copy and any repeated copies. The [LeaderR check](../rom/chips-code.md#five-ds-rewards)
+then catches the original effect number at t34. Long time stops can
+produce more than 8,192 events in a fight frame. Both the producer
+and reader use `XD_EVENTS_MAX` (16,384) and report drops.
+
 Team ProtoMan's Souls' copy of BN5's code (`FREE_TEAM_SOULS`) takes no
 poke of a BN4 spec either (`range_may_take`, `src/dev/xdiff_pokes.c`): MagnetSoul's block of
 BN5's `0x080EC7DE`-`0x080EC884` lies over BN4's spread chips' state
@@ -1563,6 +1572,14 @@ format, its game 4: the trace's header names it):
   list 4's 0x0D into 0x0E, his rocks'); and the rocks' debris, the fourth
   kind's 0x09 whose twin inits set up each game's own rock art, allowed on
   its sprite state alone ("the rock's debris, each engine's own art").
+  Rank it apart from the moved objects. Red Sun's rock and debris
+  share a palette. In Gregar the rock still draws Red Sun's palette
+  and the debris uses Gregar's. Counting that extra palette shifted
+  the rank of the next impact effect at t893 in `gaia_v3` with
+  MegaMan at (2,2). For [a hole a rock opened](../rom/bn4.md),
+  `panel_as_bn6` derives the type drawn at +6 from Red Sun's timer
+  by Gregar's rule. In the last 60 ticks it draws plain while bit 1
+  is set. Both the actual type and the remaining time still compare.
   `thunderman_v1` ([BN4's Navis in BN6's engine](../multirom/bn4-navis.md),
   ThunderMan built) PASSes over its 1200 frames once his companion and cloud,
   which run no state, are gated a frame into BN6's fight with his first own
@@ -1819,6 +1836,11 @@ format, its game 4: the trace's header names it):
       five bits through one table of 32 (BN4 `0x080103E8`, BN6
       `0x080168A8`), before his state steps: each game's by its own
       frame before and its own timer (`lockout_glow`).
+    - [Gaia's hold](../rom/bn4.md) flashes MegaMan white in Gregar
+      only. `hold_flash` checks the flag in both games and identical
+      nonzero hold timers. It accepts only Red Sun's zero and Gregar's
+      0xFFFF while Gregar's battle timer has bit 1 set. The flags and
+      timer themselves still compare in full.
     - a buster shot (the third kind's 0, each engine's own) keeps its
       kind's row of its game's table at +0x4C (BN4's rows of 9 bytes at
       `0x080CD2A8`, BN6's of 12 at `0x080C64E8`): the same where both are

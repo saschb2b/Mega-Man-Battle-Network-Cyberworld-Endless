@@ -163,7 +163,7 @@ def route(game, row, pools, reused, flame):
         return {'op': 'real_op', 'excluded': 'excluded', 'capsule': 'capsule'}[row['registry']]
     if game == 'bn4' and i == 211:
         return 'netbattle_loan'
-    if game == 'bn4' and row['dark']:
+    if game in ('bn4', 'bn5') and row['dark']:
         return 'flame' if i in flame else 'dark_navi'
     if game == 'bn5' and 187 <= i <= 198:
         return 'dark_system'

@@ -1,0 +1,15 @@
+{
+ "bn4": "0xa2",
+ "bn6": "0x243",
+ "clock": "state",
+ "foes": [
+  "0x13",
+  "0x14",
+  "0x15",
+  "0x16",
+  "0x17",
+  "0x18"
+ ],
+ "what": "Gaia's sound 0xa2 in the grown song table",
+ "why": "The slam calls song A2 at 0x080BB518. The moved sound uses the same song as the chip with that slot."
+}

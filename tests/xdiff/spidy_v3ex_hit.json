@@ -1,0 +1,15 @@
+{
+  "about": "Spidy V3EX in BN4 Red Sun and in BN6 Gregar as a visitor. Compare both opening hits without protection, including the damage that triggers Gregar’s anger.",
+  "game": "bn4",
+  "against": "bn6",
+  "dev": [
+    "bn4families"
+  ],
+  "foes": "54@52",
+  "mm": "22",
+  "hp": 4000,
+  "frames": 300,
+  "seed": "12345678:9ABCDEF0",
+  "rng": "replay",
+  "lag": 1
+}

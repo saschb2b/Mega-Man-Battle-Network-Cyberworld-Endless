@@ -8,6 +8,9 @@ sources:
   - id: bn5-rom
     resource: "Mega Man Battle Network 5: Team Colonel (USA), SHA-1 5f472f78d8de2df01d5039e045c043cb40969a39, read through tools/xrecipe.py's readers by scratch scripts (not in git)"
     title: "The owner's BN5 Team Colonel ROM"
+  - id: ds
+    resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
+    title: "The current BN5 input for both teams"
   - id: registry
     resource: "src/core/xchips_registry.c (its rows and its header comment)"
     title: "The chip registry"
@@ -18,10 +21,16 @@ sources:
 
 # What is not ported yet
 
-The audit for the version after 0.20.0, which the owner wants to be a
-content filler: what Battle Network 5 Team Colonel (USA) has that a run
-does not use, kind by kind, then BN4 Red Sun's open phases, then a
-ranked list. Every claim names how it was checked: a ROM table read (the
+**Current scope, 20 December 2026.** This is the 9 November audit of
+the Team Colonel reference cartridge, with later results marked below.
+Use the [live census](status.md#cartridge-census-and-generated-layers)
+for current coverage. The player supplies [Double Team DS](../rom/bn5-ds.md)
+for both BN5 teams. The GBA cartridge used for the original research
+is only a reference. A run requires Gregar and one supported edition
+of BN4 alongside the DS game.
+
+The original audit covered the gaps after 0.20.0, followed by BN4's
+open phases and a ranked list. Every claim names how it was checked: a ROM table read (the
 readers of `tools/xrecipe.py` on the owner's ROM, from scratch scripts
 that write nothing to git), the code that reads it, or the concept that
 records it ([Status](status.md) is the checklist this audit extends). A
@@ -36,8 +45,9 @@ battle) and the owner's calls.
 BN6 Gregar's own content a run leaves out is audited apart, in [BN6
 Gregar's own gaps](bn6-gaps.md).
 
-BN5 is the main path: 147 of 166 release runs carried it in October (the
-core loop's statistics), so a gap on its areas reaches nine runs in ten.
+In the October statistics, 147 of 166 release runs carried BN5.
+That predates the complete cartridge requirement. Area, music and
+town lists below record the November survey.
 
 ## Net areas
 
@@ -71,11 +81,11 @@ presence is what counts) for each Navi's ids.
 
 | AI | Navi | In the story's records | In a run | Gap |
 | --- | --- | --- | --- | --- |
-| 1-6 | Team ProtoMan's six: ProtoMan, GyroMan, SearchMan, NapalmMan, MagnetMan, Meddy | V1, V2 and DS of each | No | **L**: six recipes by `tools/xnavirecipe.py`'s walk (M each, their objects to sort as the six's were); the owner's call (below) |
+| 1-6 | ProtoMan, GyroMan, SearchMan, NapalmMan, MagnetMan, Meddy | V1, V2 and DS of each | [All six as guardians](../game/team-protoman.md) since 23 November 2026 | All six Souls and eighteen Navi chips are in the run. |
 | 7-12 | Team Colonel's six | V1, V2, V3 and DS | Guardians of BN5's areas, V1 to SP by band | DS left out by design ([Transplanted Navis](navis.md)) |
-| 13-14 | ShadeMan, BlizzardMan | V2, V3 | Dark layers' Darkloids ([Stage 4](../game/liberation/building/stage-4-darkloids.md)) | Their chips (Chips, below) |
+| 13-14 | ShadeMan, BlizzardMan | V2, V3 | Dark layers' Darkloids ([Stage 4](../game/liberation/building/stage-4-darkloids.md)) | Their chips are registered (Chips, below). |
 | 15-16 | CloudMan, CosmoMan | V2, V3 | Dark layers' Darkloids, both moved and proved (CosmoMan 9 November, CloudMan 12 November 2026: [Transplanted Navis](navis.md)) | None |
-| 17-18 | LarkMan, GridMan | V1, V2, V3 | Both moved and proved (12 November 2026, [Transplanted Navis](navis.md)), not yet met in a run | **M**: each as his area's second guardian where BN5's records set his SP (LarkMan's on Undernet 2, `0x08122488`; GridMan's on Oran Area 2, `0x08121650`: [BN5's Navis](../game/bosses/bn5-navis.md)) |
+| 17-18 | LarkMan, GridMan | V1, V2, V3 | [The deep acts’ guardian pool](../game/bosses/bn5-navis.md) | Their Guardian Data gives Navi chips. |
 | 19 | Bass (V1-V3, SP, DS, BassXX) | V1-V3 | Moved and proved (7 December 2026, [Transplanted Navis](navis.md)); the older Net's legend of act 5 where BN5 dresses the Undernet ([Legends](../game/bosses/legends.md)); BN6's own Bass stays the super boss | DS and BassXX left out, as every DS ([Transplanted Navis](navis.md)) |
 | 20 | Nebula Grey | Its two records, music 0x17 | Moved and proved (7 December 2026, [Transplanted Navis](navis.md)); the run's last act's guardian where BN5 dresses the Graveyard as its Nebula Area, in half those runs, to BN5's Final Battle ([BN5's Navis](../game/bosses/bn5-navis.md)) | V2 and V3 (records 0x50, 0x51) fought by the band's rule as the six's; DS left out, as every DS |
 | 22 | The Dark Soul | | Chaos Unison's failure | None |
@@ -83,19 +93,11 @@ presence is what counts) for each Navi's ids.
 
 ## Souls
 
-Team Colonel's six are whole, Chaos Unison and BN5's mood with them
-([Transplanted Souls](souls.md), S0-S7). Team ProtoMan's six are not
-offered. Read for this audit: BN5's form tables hold rows for forms 1-6
-as for 7-12, each its own loadout (`0x0801CA18`, six bytes), its
-element (`0x0800E62C`: form 4 Fire, form 5 Elec) and its passives'
-entry (`0x08011BA4`); forms 2 and 9 alone have enter and leave routines.
-Their sprites, charged shots and code paths were not checked, and that
-Team Colonel never lets MegaMan unite with them is assumed (version
-exclusives; to verify in [Sources](../research/sources.md)' references).
-BN4's Blue Moon Souls run in Red Sun's ROM the same way
-([BN4's Souls](bn4-souls.md)), which makes it likely. **L**: `tools/xsoul.py`
-over forms 1-6, after their Navis (above), whose defeat gives a Soul in a
-run. The owner's call (below).
+[Team Colonel's six](souls.md) and [Team ProtoMan's six](../game/team-protoman.md)
+all unite. A guardian's defeat gives the Soul. The DS cartridge supplies
+both teams. The November audit began by checking the twelve form rows
+and their loadouts, elements and passives. Later battle and Custom
+screen checks are recorded on the two linked pages.
 
 ## DarkChips
 
@@ -108,31 +110,29 @@ their chips (512-517), and both Navis are moved now.
 
 ## Chips and Program Advances
 
-The registry holds 257 of BN5's 424 chip ids; all 257 play (no row is
-`XREG_PENDING`). Of the rest, 105 have a name in BN5's archive (read for
-this audit: the names at `BN5_CHIP_NAMES_LOW`/`HIGH`, the records at
-`BN5_CHIP_RECORDS`, against the registry's rows):
+The 9 November survey found 257 registered ids in the 424 source
+slots. The [registry](chip-registry.md) now holds 315 DS rows, 187
+with their own ids and 128 shared. The [Library](../game/meta/library.md)
+has 271 numbered BN5 slots. The remaining registry rows are advances,
+DarkChips and MeddySoul capsules. The table keeps the source ids from
+the audit and records the routes as of 20 December.
 
 | Group | Ids (BN5's) | Verified how | What it takes |
 | --- | --- | --- | --- |
-| The Darkloids' and Nebula's Navi chips: ShadeMan, BlizMan, CloudMan, CosmoMan, LarkMan, GridMan, Django, each V1, SP and DS | 260-280 | Their records: Mega, attack family 0x41 (the Navi chips'), subfamilies 0x01, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13; the SP's power computed (1014-1019, 1022), the DS dark-gated (+0x15 = 2) | **None left** (9 November 2026): ShadeMan's and BlizzardMan's at 505-510, the other fifteen at 512-526, each unit moved, 28 `chip_*` specs PASS ([The chips' code](chips-code.md)). CloudMan's, LarkMan's and GridMan's chips play though their Navis are not moved (each unit copies its Navi's sprite) |
-| Team ProtoMan's Navi chips, Roll's, GunDelEX, Otenko | 215, 219, 221-241 | The registry's header leaves out "Team ProtoMan's version chips"; their records family 0x41, subfamilies 0x02, 0x03, 0x06-0x09, 0x19 | With Team ProtoMan's Navis, if ever |
+| The Darkloids' and Nebula's Navi chips: ShadeMan, BlizMan, CloudMan, CosmoMan, LarkMan, GridMan, Django, each V1, SP and DS | 260-280 | Their records: Mega, attack family 0x41 (the Navi chips'), subfamilies 0x01, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13; the SP's power computed (1014-1019, 1022), the DS dark-gated (+0x15 = 2) | **None left** (9 November 2026): ShadeMan's and BlizzardMan's at 505-510, the other fifteen at 512-526, each unit moved, 28 `chip_*` specs PASS ([The chips' code](chips-code.md)). Their Navis also fight in Gregar's engine. |
+| Team ProtoMan's Navi chips, Roll, Otenko, GunDelEX | 215, 219, 221–241 | `xreg_rows` and `library_bn5_rows` | All eighteen Team ProtoMan grades are registered. Roll shares Gregar's id. RollSP and RollDS share BN4's, including the dark victory for RollDS. Otenko and GunDelEX enter the DS Mega rewards. |
 | Program Advances: BigNoise, CsmoPris, WildBird, Football, PileDrvr | 343-349 | BN5's list of recipes (`0x08028020`): each is two of a standard chip and a Navi chip's SP or DS (Pulsar3 and ShadeMan's, Astroid3 and CosmoMan's, Katana1 and LarkMan's, MrkCan2 and GridMan's, GunDelS3 and Django's) | **Built** (9 November 2026): a unit each, at 365-367, 603 and 604, five `pa_*` specs PASS ([The chips' code](chips-code.md)). PileDrvr forms only with every chip in \* (BN6's GunDelS3 shares no code with Django): the owner's call whether that stands |
-| Gigas: FinalGun, Bass, DeltaRay, BugCurse, MetrKnuk, OmegaRkt, BugCharg, Phoenix, DethPhnx | 290, 301-305, 310, 313-314 | Traced, 9 November 2026 ([Chips, folders and the Library](../rom/chips.md), The Gigas' version marks): their records' version bit (+0x16: 0x04 on Bass, DeltaRay, BugCurse, MetrKnuk and OmegaRkt; 0x08 on the registry's four and BugCharg; neither on Phoenix and DethPhnx; FinalGun unlisted), and Team Colonel's reward rows, which give BassAnly and BigHook alone and none of the 0x04 five | **None to build now; a cut list.** FinalGun: a pseudo-chip of BN5's battles, as BN6's of the name. Bass, DeltaRay, MetrKnuk: Team ProtoMan's, and BN6's chips by name, which a run hands out as BN6's (one chip per name). BugCurse, OmegaRkt: Team ProtoMan's, new names: with Team ProtoMan's Navi chips below, the owner's call (**M** each: support 0x21 and 0x3E). BugCharg: out, it reads BN5's NaviCust's bugs ([One net](one-net.md)). Phoenix, DethPhnx: no version, no row gives them: out, as before |
+| Team ProtoMan Gigas and the remaining cuts | 290, 301–305, 310, 313–314 | [Version marks](../rom/chips.md) and `xreg_rows` | Bass, DeltaRay and MetrKnuk share Gregar ids. BugCurse uses the BN4 flame. OmegaRkt has run id 764. BugCharg, Phoenix and DethPhnx remain outside the registry. BN5 FinalGun is a battle record. The Real-Op order uses BN4's row. |
+| LeaderR and ChaosL | 311, 312 | DS records and `library_bn5_rows` | LeaderR is Mega 61, id 765. ChaosL is Giga 8, id 766. Both enter ordinary DS rewards. |
 | Pseudo-chips no folder holds: the Mode chips and their like, BatCan1-4, the capsules and other copies, the Liberation teammates' chips (C-Cannon, T-Swing, S-Melody, KCrusher, NumTrap, DieBomb, SplitUp, Team ProtoMan's seven) | 281-289, 315-318, 369-388, 401-422 | Library type 3 or codes A, B, C and * alike; read by name, what each runs not traced (Soul charged shots and Liberation pieces, assumed) | Only 401-422 are felt: Liberation, below |
 
-Two things bound this work:
-
-- **Ids.** BN6's folder entry is a chip and its code in sixteen bits
-  (chip | code << 9), so ids end at 511. The registry leaves ten free
-  (365-367, 505-511: [The chip registry](chip-registry.md)). ShadeMan's
-  and BlizzardMan's six fit; the other fifteen Navi chips and five
-  Program Advances do not, nor BN4's chips (Phase 4, being designed now).
-  Whatever answers BN4's past 512 answers these too: the two pieces of
-  work share one decision. Answered since: ten-bit ids, and an id from
-  512 whole in the pack, the folder editor, names, the Library and
-  rewards, to 602 ([BN4's chips in a run](bn4-chips.md), Where things
-  stand); BN5's remaining chips take ids from 512.
+- **Ids.** The nine-bit limit from the first survey has gone.
+  [Ten-bit ids](chip-registry.md) cover the Pack, folder editor,
+  names, Library and rewards. Ids 512–602 use work RAM, 603–634
+  are reserved for advances and 635–1023 use emulated save RAM.
+- **Capsules.** MeddySoul's YelCapsl and BlkCapsl take 734 and
+  735 for the Custom screen alone. Gregar has the other three by
+  name.
 - **Formed or not.** InfVulc2-3 and Boxer1-3 never form under BN6's codes
   and recipes, by decision ([The chips' code](chips-code.md)); not a gap.
 
@@ -221,32 +221,36 @@ section above.
 
 ## Anything else a BN5 player would miss
 
-- **Team ProtoMan**: Navis, Souls, chips, the version as a whole (open in
-  [Status](status.md)); its six's commands already serve BN6's Crosses on
-  the board.
+- **Team ProtoMan** was the November survey's largest gap. The
+  [six guardians and Souls](../game/team-protoman.md) and their
+  Navi chips are now available from Double Team DS.
 - **The DS Navis** (version 4 of each), BN5's post-game: left out by
   design. Their chip AI is moved (the Dark Soul's), so they would cost an
   M each if the design changed; not proposed.
 
 ## BN4 Red Sun's gaps
 
-Listed with sizes, not redesigned ([Battle Network 4 in a run](bn4.md),
-The plan; [BN4's Navis](bn4-navis.md); [BN4's Souls](bn4-souls.md)):
+These are the November candidates. Red Sun and Blue Moon now
+supply the same run through the BN4 reader. The [chip routes](bn4-chips.md)
+and [encounter groups](../game/progression/encounter-groups.md)
+supersede the early estimates.
 
 | Gap | State | Size |
 | --- | --- | --- |
-| Phase 4, its chips (174 folder chips and 19 Program Advances a run has none of; [BN4's chips in a run](bn4-chips.md)) | Registered (unit 2, 10 November 2026): ids 527-733, records, names, descriptions and art from BN4's ROM, each sitting out until its code plays, Invis the first that does (on BN6's Invisibl's code, proved against BN4's battle, 10 November 2026); the generator's BN4 path and the moved units next; only 527-602 have a pack entry | **L** |
+| [BN4 chips](bn4-chips.md) | All 193 own rows have a route. The 139 ordinary entries, ten flame offers, 17 dark Navi rewards and 19 advances account for 185. BugChain is a NetBattle loan, three commands are Real-Op only and four controls stay in source tests. | Complete under the owner's rules |
 | Its Navis | **18 of 18 moved** (GutsMan, ThunderMan, WindMan, FireMan, SearchMan, AquaMan, WoodMan, Roll, JunkMan, TopMan, SparkMan, BurnerMan, ColdMan, MetalMan, his MetalGears the first obstacles of BN4's obstacles' runner, LaserMan, KendoMan, Duo and VideoMan, the last on 8 December 2026: [MetalMan built](bn4-navis.md#metalman-built), [LaserMan built](bn4-navis.md#laserman-built), [KendoMan built](bn4-navis.md#kendoman-built), [Duo built](bn4-navis.md#duo-built), [VideoMan built](bn4-navis.md#videoman-built)), and Bass past BN4's seats on BN4's ShadeMan's ([Bass built](bn4-navis.md#bass-built), #1067); the attack-name banner they share built with ColdMan's IceCube, each further attack's name an id of `xreg4_names` ([ColdMan built](bn4-navis.md#coldman-built)) | done |
-| Its moved Navis as guardians of its own areas | **Built 12 November 2026**: the nine proved guard the areas its records set them in, in half the runs, at the band's HP, a BN6 kin's Navi chip as his Guardian Data until his own plays ([BN4's Navis as guardians](../game/bosses/bn4-navis.md)); no Soul until the owner's call | done |
-| Its remaining families: VolGear, Gaia, Boomer, MagTect, Dharma, Kilby, Weather, Spidy, Moloko, and Black Earth's NavBlack and NavShado | 7 moved (Billy, Spikey, Shrimpy, Walla, Elmperor, CirKill visiting; Melody and Mettaur for Roll's summon) | **M** each; its areas' own random battles wait on them (call 10) |
-| Its Souls, all twelve | None built; ThunSoul first, then AquaSoul and GutsSoul | **M** for ThunSoul, **L** for all; which a run gives is the owner's call there |
+| Its [guardians](../game/bosses/bn4-navis.md) | The initial nine received Guardian Data in November. The chip registry now includes their own grades. | See the guardian rules for the current roster. |
+| [Virus families](families.md) | VolGear, MagTect and Kilby were joined by Gaia, Boomer, Dharma, Weather, Spidy and Moloko. All 17 recipes load. Fifteen families enter encounters and two remain summons. | All six added families appeared in the first battles of the 48-cycle sample. |
+| [The twelve Souls](bn4-souls.md) | All twelve forms have battle implementations, from ThunSoul to JunkSoul. | See each form's checks. |
 | Its areas: a layout kit of its own (one-wide ways ending in studs, squares four by four, hubs on spurs, conveyors, exit arrows), Black Earth not drawn, its bystanders BN6's | [Status](status.md), BN4 Red Sun's areas | **M** |
 | The Undernet's faint pale marks | Named in this audit's brief; no concept records them yet (a search of `docs/` for "faint" and "pale mark" found none) | **S** |
 | Its music: the boss theme's swell and its mixing level | Call 10 | **S** |
 
 ## For a content-filler version
 
-Ranked by what a player would feel, on how many runs, for the cost. A
+This ranking records the priorities of 9 November 2026. Check the
+updated sections above before taking one as open. The estimates
+weighed what a player would feel, on how many runs, for the cost. A
 filler adds variety and choices at the same power: none of these is
 meta power, and none touches BN6's battle (the core loop's "Not
 proposed").
@@ -291,8 +295,8 @@ proposed").
     eleven others.
 11. **BN5's win song on its areas** (**S**). A small cue a BN5 player
     hears after every battle there.
-12. **Team ProtoMan's Navis** (**L**), then their Souls (**L**): the
-    largest pool left; the owner wants them as enemies with their Souls (below).
+12. **Team ProtoMan's Navis and Souls** (then **L** each). All six
+    guardians, Souls and their Navi chips are now available.
 
 ## The owner's calls
 

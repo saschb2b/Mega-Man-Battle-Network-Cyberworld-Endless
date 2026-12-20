@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Spidy's state 7 written as BN4's",
+  "spec": "spidy_v1",
+  "poke": [
+   "080BF210:2007:2"
+  ],
+  "what": "Keep BN4's CurAction 7 at 0x080BF210 instead of the moved 9. The following state and attack should differ."
+ }
+]

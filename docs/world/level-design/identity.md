@@ -207,3 +207,64 @@ Rush's gaps 3407 and 3228 (Sky's 655 to 529), teleport pairs 1067 and
   of one (the Aquarium, the Judge Tree, Mr. Weather).
 - **A name per layer**, and signatures with play of their own: the
   owner's (The design, above).
+
+## BN4 maps in an act
+
+With the older nets on, `run_dress` still tries BN5 first. BN4 gets a
+single coin for the biome. A separate mix of the run seed and biome
+chooses among its matching looks. Four countries therefore share the
+same chance of dressing Sky as one did. Going back to an act gives it
+the same look. Choosing the look consumes no gameplay roll.
+
+The [map and background tables](../../rom/bn4.md) supply 27 BN4 looks
+from ten tile sets. The numbers below are the `--net-biome xN` indices
+for reproducing a layer in the game.
+
+| BN6 act | BN4 looks |
+| --- | --- |
+| Central, Seaside, Green | ACDC (15), Town (16, 40), Park (17) |
+| Sky, Undernet, Graveyard | Countries (18, 36–38), Undernet (19, 39), Black Earth (29) |
+| Weather, Robot Control, CopyBot | ElecTower (20), ToyRobo and Dracky (21, 35), Meteor (22, 41) |
+| ACDC HP, Homepage, Green HP, Sky HP | The eight homepages in pairs (23 and 30, 24 and 31, 25 and 32, 26 and 33) |
+| The two small Comps | Panel Comp (27, 28, 34) |
+
+Each map keeps its palette, backdrop and animation list. The tower's
+grey platforms and live red lines are told apart by hue. The ring
+homepage has no broad floor outside its rings. Two other maps on its
+sheet lend their room interiors in its cyan. The countries' round
+islands and Town 4's walkways likewise borrow room shapes only from
+maps on the same sheet. Check the pictures with `--atlas DIR:aN` beside
+the original maps from `--atlas DIR:x1`. Seed 811's first layer in
+each of the 22 additional looks left no open holes in the floor.
+
+The imported backgrounds keep their compressed streams. With Gregar,
+Double Team DS and Red Sun the copies took 111,436 of 131,072 bytes
+for the maps and 82,196 of 98,304 for the battles, including Duo's stage
+and three tournament venues. The [battle records](../../rom/bn4.md)
+give those fights their stage and theme for the duration of the fight.
+
+Two panel Comps keep the green backdrop of battle 3. Group 0x8E
+(x34) draws the same panels with battle 9's pulsing violet wash. The
+group repeats the same floor across its sixteen maps. The colour
+cycle distinguishes its battles without changing their encounters.
+
+## Gregar's matching backdrops
+
+The [native map tables](../../rom/net-maps.md) also supply eight
+alternate records. The Pavilion Comps match their floors, with an
+extra palette animation for Robot Control, Judge Tree and Mr. Weather.
+The two small Comps share their records' graphics with the matching
+0x8D maps. Sky Area 3 brings its own palette. Lan's HP lends its
+backdrop to ACDC HP. The variant comes from the layer seed even when
+the older nets are off.
+
+To check the selections, try depth 1 with seed 811 and `--net-biome`
+16, 12, 13, 14 or 10, seed 982 for 2, seed 2517 for 11 and seed 1187
+for 8. The log names each source with `CYBERWORLD_EMU_DEBUG=1`.
+
+Lan's HP itself is a single walled court between two rings. In six tests
+using its tiles as a complete floor, fragments of walls and rings
+appeared across the walkways. Its sheet instead supplies
+the rim and moving inks of the [layer's warp pad](../../rom/net-maps.md)
+through `layer_pad_sprite` and `hp_ring_tiles`. The same source draws
+the pads at [home](../home/lans-hp.md).

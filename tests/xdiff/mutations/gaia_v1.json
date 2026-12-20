@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Gaia's state 8 written as BN4's",
+  "spec": "gaia_v1",
+  "poke": [
+   "080BB2B6:2008:2"
+  ],
+  "what": "Keep BN4's CurAction 8 at 0x080BB2B6 instead of the moved 10. The following state and attack should differ."
+ }
+]

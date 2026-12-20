@@ -28,6 +28,9 @@ TWINS = (
     (0x08014446, 0x0801BBF4, 'research'), (0x0802608C, 0x080302A8, 'research'), (0x080B3878, 0x0800EC48, 'research'),
     (0x080CD7E2, 0x080C6BDA, 'research'), (0x080D520C, 0x080CD6F2, 'research'), (0x080D528E, 0x080CD774, 'research'),
     (0x080E18EE, 0x080E1932, 'research'),
+    (0x0800AFDA, 0x0800E9FA, 'moloko'), (0x08012FA6, 0x0801A176, 'moloko'),
+    (0x080E3FE4, 0x0810A952, 'held chip'), (0x080E4CA6, 0x0810A952, 'held chip'),
+    (0x080B54B4, 0x0810A952, 'held chip'),
     # Billy's code audit's (the field-by-field reading of its states, .build/bn4-billy): its aims, each compared again
     (0x080D2156, 0x080CADBC, 'billy'), (0x0800AFBC, 0x0800E9DC, 'billy'), (0x080143A8, 0x0801BB1C, 'billy'),
     (0x08044AEC, 0x080011EC, 'billy'), (0x080E514E, 0x0810A952, 'billy'), (0x080BE634, 0x0810A952, 'billy'),
@@ -70,6 +73,7 @@ TWINS = (
     # ... its generic state 0 and BN4's summoned appear copied with it (SUMMON_APPEAR): their calls out
     (0x0800FE00, 0x08016396, 'mettaur'), (0x0800FCDE, 0x08016396, 'mettaur'), (0x0800FF26, 0x080164A0, 'mettaur'),
     (0x0800B018, 0x0800EAFA, 'mettaur'), (0x0800B026, 0x0800EB08, 'mettaur'), (0x08007E46, 0x080011EC, 'mettaur'),
+    (0x08015AF4, 0x0801DD34, 'weather'),
     (0x08015ABC, 0x0801DC7C, 'mettaur'),
     # Melody's (docs/multirom/bn4-navis.md, Roll's summons; each body read): its collision's region changed (its states'), BN6's
     # routine of the same steps at BN6's offsets
@@ -94,6 +98,10 @@ GENERIC4 = {0: 0x0800FCAC, 1: 0x0801013A, 2: 0x0801014C, 3: 0x08010276, 4: 0x080
 # (BN4, BN6) -> (verdict, why): a pair whose bodies differ judged against what BN4's code asks of it (Billy's code audit,
 # read from both games' code); any other DIFF pair a family reaches stays an open decision in the generator's report
 AUDITS = {
+    (0x080E3FE4, 0x0810A952): ('ok', "a held chip's spawner, guarded by 0x080B52E4 at 0x080BB2F8. No chip is held in BN6"),
+    (0x080E4CA6, 0x0810A952): ('ok', "a held TimeBomb, guarded by 0x080B52E4 at 0x080BB33C. No chip is held in BN6"),
+    (0x0800AFDA, 0x0800E9FA): ('ok', "discard a guarded hit. Each clears the strike flags and pending damage, BN6 for its extra elements"),
+    (0x08012FA6, 0x0801A176): ('ok', "clear the selected bits of collision flags 2, +0x68 in BN4, +0x40 in BN6"),
     (0x08009AEC, 0x0800C938): ('ok', "a panel cracked (r0, r1): a floor (0x10) not yet cracked (0x40) made cracked (type 3, flags + 0x40), "
                                      "a cracked one broken (type 1), the crack's sound, 1 back; BN6's the same at its offsets (flags "
                                      "+0x14, type +2 and its drawn type +6) and its own sound, but BN4's test of flag 0x20000 first "
@@ -113,6 +121,7 @@ AUDITS = {
                                      "BN4's path in a plain battle (to be checked on the guest core)"),
     (0x080E514E, 0x0810A952): ('ok', "a held chip's attack spawned: dead in BN6 while its +0x2A stays 0xFFFF (it holds none): BN6's "
                                      "family nullsub"),
+    (0x080B54B4, 0x0810A952): ('ok', "the held chip spent, guarded by +0x2A at 0x080BAA9E. No chip is held in BN6"),
     (0x080BE634, 0x0810A952): ('ok', "a held chip used: dead in BN6 while its +0x2A stays 0xFFFF (it holds none): BN6's family nullsub"),
     (0x08009ABC, 0x0800C90A): ('ok', "getPanel: each game's veneer (ldr r2,=; mov lr,pc; bx r2, its pool a word further in BN4's) to "
                                      "its routine in IWRAM, back r0 the panel at column r0, row r1 (its type BN4's +0, BN6's +2)"),
@@ -208,6 +217,7 @@ AUDITS = {
                                      "(0x08010114), both ways then showing the HP of a virus of the enemies' side (0x08010118-0x08010122; "
                                      "BN6's battle state +0xD and the object's +0x16 the same): 0 back, BN6's routine that returns 0, "
                                      "as no battle of BN6's is BN4's 0x44"),
+    (0x08015AF4, 0x0801DD34): ('ok', "hide HP. Both find the active entry owned by r5 (+4, BN6 +0xC) and clear its first byte"),
     (0x08015ABC, 0x0801DC7C): ('ok', "an enemy's HP shown (r0, r1 its offset: an entry of BN4's 0x0203DC90, BN6's 0x0203EB50): BN6's, "
                                      "which BN6's own appears call in the same place (0x08016598), BN6's also giving its NameIDs "
                                      "0xEB and 0x49-0x4E a kind of their own"),
@@ -308,8 +318,18 @@ SIDED = {
                 "+0xC from 0x0800E468): its 3 and 4 swapped on side 1, up, down and none as they are (cirkill_v1 parted at t43 "
                 "on its +0xC, BN6's copy writing BN4's 3 for a move to the left on side 1, where BN6's rule gives 4)",
 }
+# Helpers copied for a virus only. Chips may already call the Navi's installed version.
+FAMILY_COPIED = {
+    0x080D06BE: "Gaia's rocks, the player's panel and two others",
+    0x080D0740: "Gaia's rocks at random when confused or blind",
+    0x08013234: "cancel paralysis after a guarded hit. Remap its collision timer and both flag calls",
+    0x08009EF6: "highlight a pattern (BN4_PANEL_PATTERN). Its side is plain, BN6's packed. Both read DATA_TWINS' offsets",
+    0x080B450C: "Weather's search of the three rows in a column, r7 the panel list",
+}
 # a copied routine's data past its pool, copied with it as it is (raw): entry -> (start, end, what)
 COPIED_DATA = {
+    0x080D0740: (0x080D07B4, 0x080D07C4, "Gaia's rock panel masks, two words a side"),
+    0x080B450C: (0x080B4564, 0x080B4566, "the signed row steps -1, +2"),
     0x080B552A: (0x080B5584, 0x080B5594, "its masks: two words a side, BN6's bits (bn6f's PanelData flags)"),
     0x080B56A4: (0x080B56D4, 0x080B56E4, "its masks: two words a side, BN6's bits (bn6f's PanelData flags)"),
 }
@@ -320,11 +340,18 @@ INIT_ENGINE = {
                 "virus init keeps its own (Billy's code audit took BN6's init whole)",
 }
 # the ObjectFlags1 an init sets, as BN6's virus init sets them by its struct2's flags (+3): the bit there each takes
+# Flag sets BN6's traits cannot express. The checked init tail runs them.
+TAIL_FLAGS = {0x080BB1C4: 1, 0x080BA86C: 1, 0x080B5D0C: 0x40}
 INIT_FLAGS = {0x08000000: 0x10, 0x02000000: 0x08, 0x20: 0x04, 0x10: 0x02, 0x20000: 0x01}
 
 # A hook entered past its routine's push {lr} (XvRef.entered: its init's or update's own step after the engine's work,
 # which BN6's init or dispatcher does), read from its code: entry -> why (no register but r5 live there)
 ENTRIES = {
+    0x080BB18C: "Gaia's animation 1, its palette and collision and flag 1 before its update",
+    0x080B5CC8: "Moloko sets +0x2E, then its collision, guard, animation and flag 0x40",
+    0x080BCA46: "Weather's height at +0x3c, 180 above the ground at entry",
+    0x080BA86A: "Boomer's flag 1, initial direction in +7 from the starting row, and timer 120 at +0x22",
+    0x080BF13E: "Spidy's collision set-up with the existing collision in r0 (INIT_AGAIN), with its region 0x39, and its movement flags",
     0x080BA48A: "Spikey's update past its pre-step, state and present (BN6's dispatcher runs each): its animation 2 back to "
                 "0 at its last frame",
     0x080BA13E: "Shrimpy's update past its pre-step, state and present (BN6's dispatcher runs each): its animation 1 back "
@@ -343,6 +370,7 @@ ENTRIES = {
 
 # Its pools' words that look like addresses and are numbers, kept: value -> why
 NUMBERS = {
+    0x04000000: "the panel alliance bit tested by Moloko at 0x080B605C",
     0x2A800000: "the flags its hits left it, tested as 0x0A800000 is, with 0x20000000: a word of both games' collision masks' "
                 "tables (BN4's 0x0801268C, BN6's BN6_COLL_MASKS' 0x08019CA8)",
     0x0B800000: "a panel's flags it may not have (object_checkPanelParameters, BN6's 0x0800CC86 the same body): the support and "
@@ -418,6 +446,11 @@ PANEL4TO6 = {
 # (the installer's shim, after BN6's own pre-step, before its state: the place BN4 runs it), its calls to the pre-step,
 # the runner and the present aimed at BN6's family nullsub: update -> why
 PRESTEP = {
+    0x080B5D26: "Moloko's guard and break animation before its state",
+    0x080BCAA4: "Weather hides its collision and HP above height 24, restores both as it lands",
+    0x080B9BC4: "Dharma releases the puck at +0x64 once its +0 is clear, keeping the sentinel 1",
+    0x080BA88E: "Boomer's returning boomerang released once its +0 is clear (the pointer in +0x60)",
+    0x080BF162: "Spidy's hit effect before the state step (BN4_HIT_EFFECT, BN6's 0x0801A0D4)",
     0x080C2808: "Elmperor's: unless time stops (battle_isTimeStop, BN6's 0x0800A098), 0x080C286C: its collision data's poison "
                 "timer (+6, BN6's +8) held at 0xFF, poison panels never striking it, and while its +0x60 is set 1 HP back "
                 "every few frames (object_addHP)",
@@ -431,6 +464,12 @@ PRESTEP = {
 # A family's generic state of its own (its state table's entry 0-5 another routine than BN4's): a wrapper of the generic
 # state, run in BN6's place, its call to BN4's generic state paired with BN6's: entry -> why
 OWN_STATES = {
+    0x080BB210: "Gaia releases its collision at +0x64 on deletion, then runs the generic state",
+    0x080B5D6C: "Moloko returns to its first state after BN4's generic state 5",
+    0x080B9C28: "Dharma's state 4 clears +0x64 on entry if set to 1, then runs the generic state",
+    0x080B9C10: "Dharma's state 5 makes the same check, then runs the generic state",
+    0x080BA91A: "Boomer's paralysis, then flag 1 and its own state 7 on exit",
+    0x080BA8DC: "Boomer's state 5, then its recovery with or without the boomerang in flight",
     0x080B3658: "Mettaur's state 1: on its first frame (+0xA 0) into the appear queue (its turn's, QUEUED) and +7 0, then BN4's "
                 "generic state 1, BN6's in its place",
     0x080B366E: "Mettaur's state 2 (deletion's): on its first frame out of the appear queue, then BN4's generic state 2, BN6's",
@@ -467,6 +506,10 @@ TABLES = {
 # kind 0x1A with its table's sprite byte BN4's (tools/xnavirecipe_bn4.py, his spawns' kinds no constant), his to settle with
 # his spec (docs/multirom/bn4-navis.md)
 FAMILY_TABLES = {
+    0x080D2768: dict(size=0x1E, entry=3, kinds=(), sprite=(None, 0), loads=(),
+                     why="the puck's ten kinds, as for the AirHoc chip"),
+    0x080D31EC: dict(size=0x48, entry=12, kinds=(), sprite=(None, 0), loads=(),
+                     why="the boomerang's six flights (BN4_BOOMERANG_FLIGHTS), as for the Boomer chip"),
     0x080D013C: dict(size=0x12, entry=6, kinds=(0, 1, 2), sprite=(None, 0), loads=(0x080D019E,),
                      why="the third kind's 0x1A's kinds (3 of 6 bytes, before its routine: its sprite's number in list 4, its "
                          "+0x20, its element at +4), read by its init (0x080D018C, r4 its kind by +4: its literal 0x080D0230); "
@@ -489,6 +532,18 @@ SUMMON_APPEAR = {
 # took (and nothing its set-up does not write again), its set-up BN6's run again with its own arguments: init -> its entry,
 # those aims (BN4 -> (BN6, why)), why
 INIT_AGAIN = {
+    0x080BB17C: dict(at=0x080BB18C, aims={},
+        why="Gaia starts in animation 1 before it sets its collision up"),
+    0x080B5CB8: dict(at=0x080B5CC8, aims={
+        0x08012496: (0x0801A074, "the collision BN6 already allocated, as Melody's")},
+        why="Moloko sets +0x2E by version before the collision and initializes its guard after"),
+    0x080BCA44: dict(at=0x080BCA46, aims={
+        0x0800287C: (0x0810A952, "BN6 has loaded Weather's sprite already"),
+        0x08012496: (0x0801A074, "the collision BN6 already allocated, as Melody's")},
+        why="Weather sets height 180 before it sets its collision up"),
+
+    0x080BF104: dict(at=0x080BF13E, collision=True, aims={},
+        why="Spidy sets flags 0x20 and 0x10 but takes region 0x39, not the general float region 0x10"),
     0x080B8BDC: dict(at=0x080B8C08, aims={
         0x08012496: (0x0801A074, "its collision data as BN6's init took it: BN6's 0x0801A074 gives back its +0x54 and clears its "
                                  "+1, which BN6's set-up after it writes 1 again (0x08019FD6)")},

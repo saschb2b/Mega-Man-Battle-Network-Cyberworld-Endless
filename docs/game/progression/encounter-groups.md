@@ -820,6 +820,37 @@ ceiling.
 
 [Measuring it](measuring.md) describes the checks at depth.
 
+## The six further BN4 families
+
+On 20 December 2026 the [six new visitors](../../multirom/families.md#the-six-visitors-added-on-20-december-2026)
+joined the same one-, two- and three-enemy draws. The existing caps
+still apply. `tools/encounter_tags.py engine` reads the ROM-backed
+version, placement and reward rows and the measured battles in
+`tools/encounter_data/`. These are the V1 losses on the same plain
+field with a standing player over 20 seconds and then with the
+autopilot fighting to deletion.
+
+| Family | AI | HP lost standing | HP lost fighting |
+| --- | --- | --- | --- |
+| Spidy | 75 | 320 | 200 |
+| Boomer | 76 | 0 | 50 |
+| Dharma | 77 | 60 | 35 |
+| Weather | 78 | 80 | 20 |
+| Moloko | 79 | 160 | 0 |
+| Gaia | 80 | 60 | 0 |
+
+The same measurements for two or three of each are in
+`multiples.tsv`. An idle target takes no damage from Boomer on this
+layout, but the moving autopilot takes 50. That is why the two
+measurements stay separate.
+
+The content census sampled the first encounter on each of 912
+ordinary layers across 48 seeded cycles. It counted these six
+families 212 times, covering 27 distinct versions. Gaia appeared
+33 times, Boomer 19, Dharma 44, Weather 80, Spidy 5 and Moloko 31.
+All 36 versions are in the roster. A sample need not draw every
+version under the existing cost and act limits.
+
 ## The five calls, decided
 
 The measuring phase left five calls to the owner, each with this page's

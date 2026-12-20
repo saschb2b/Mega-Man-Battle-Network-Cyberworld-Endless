@@ -50,7 +50,8 @@ SHA1 = {'bn6': '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', 'bn4': 'a97e96a7da03a
 # versions' ids from there (BN4_ENEMY_STATS' records name the type, checked)
 FAMILIES = ((0x13, 'Billy', 13), (0x17, 'Spikey', 25), (0x16, 'Shrimpy', 31), (0x25, 'Walla', 103), (0x2E, 'Elmperor', 109),
             (0x20, 'CirKill', 91), (0x02, 'Mettaur', 1), (0x11, 'Melody', 55), (0x08, 'VolGear', 7), (0x1E, 'Kilby', 67),
-            (0x26, 'MagTect', 49))
+            (0x26, 'MagTect', 49), (0x27, 'Spidy', 79), (0x18, 'Boomer', 37), (0x15, 'Dharma', 61), (0x1F, 'Weather', 73),
+            (0x07, 'Moloko', 97), (0x1B, 'Gaia', 19))
 # the families moved for a Navi's summon alone: Mettaur, which BN6 has by name (the owner's call of 8 November 2026: Roll's
 # summon brings BN4's own Mettaur; docs/multirom/bn4.md, Only what is new visits), and Melody, Roll V3's 0x39, whose sounds
 # live in her pool (SUMMONER_POOL): never a net's kin nor a visitor (XVirusFamily.summoned)
@@ -110,11 +111,11 @@ TYPE_MORE = {3: (0xCC, TYPE_0)}
 # kind's dispatch numbers from 0xDF down (the Navis' from 0xCC up, TYPE_MORE, to below the lowest a late family took), list
 # 4's from 0xBF down to 0xBB (below the first eight's 0xC0, past BN5's Navis' 0xA0-0xBA, tools/xnavirecipe.py
 # NAVI_LIST_NUMBERS); their effects' ids 0x8F and 0x8E (the families' effects' range 0x6C-0x9F, tools/xnavirecipe.py:
-# below BN4's 0x90-0x9F, above the chips' 0x78-0x8D and BN5's families' 0x6C-0x77) and their list 5 numbers from 0x97 down to
+# below BN4's 0x90-0x9F, above the chips' 0x81-0x8D, Weather and Moloko's 0x78-0x80 and BN5's families' 0x6C-0x77) and their list 5 numbers from 0x97 down to
 # 0x83 (below BN4's 0x98-0x9F, above BN5's families' 0x80-0x82; bn5_ranges_clear checks both): kind or list -> (the first
 # taken, the last)
 LATE_FROM = 8
-LATE_TYPES, LATE_LIST4 = {3: (0xDF, TYPE_MORE[3][0])}, (0xBF, 0xBB)
+LATE_TYPES, LATE_LIST4 = {3: (0xDF, 0xDE), 4: (0xFF, 0xF2)}, (0xBF, 0xBB)
 LATE_EFFECTS, LATE_LIST5 = (0x8F, 0x8E), (0x97, 0x83)
 LATE_SKIP = ()   # (ids inside a late range another installer takes, passed over: the chips' run sets the Souls', tools/xchiprecipe_bn4.py)
 # ... and their art in a room of their own, the families' second room holding its sounds' copies to its end (ART0): the
@@ -156,7 +157,17 @@ SOUND_POOL = (0x32, 0x33, 0x63, 0xD0, 0xE0, 0x104, 0x117, 0x148, 0x150, 0x155, 0
 LATE_SLOT0, LATE_SLOT_END = 0x380, 0x400
 LATE_SOUND_SLOTS = {0xCD: 0x380,   # (Kilby's)
                     0xB8: 0x381,   # (MagTect's)
+                    0xCB: 0x383,   # (Dharma)
+                    0xA2: 0x243, 0x122: 0x244, 0xA3: 0x312,   # (Gaia)
+                    0xC5: 0x385, 0xC6: 0x384, 0xC7: 0x1E0,   # (Moloko, the third shared with Mokorus)
+                    0xC0: 0x289, 0xCC: 0x28A,  # (the puck, shared with AirHoc)
+                    0xAB: 0x1DF,   # (Boomer, shared with the Boomer chip)
+                    0xF6: 0x382,   # (Spidy)
+                    0xF7: 0x1DE,   # (Spidy, shared with WhitWeb)
                     0xF8: 0x202}   # (MagTect's: the chips' slot for it, MagBolt's bolt)
+# Weather's breath fires two consecutive effects of each of four elements.
+# The shared attack indexes the base plus its phase (0 then 1).
+WEATHER_EFFECTS = {k: 0x78 + k - 0x30 for k in range(0x30, 0x38)}
 LATE_LISTED = {}   # (a late family's sound -> the family whose recipe lists its song, the first moved that plays it)
 # their copies' rooms: in the families' second room past its families' art (ART2 on), below the first six's sprites
 # (ART0), as their sprites leave no room past theirs (ART_END); each its bytes rounded up to SONG_STEP (song_bytes, an upper
@@ -168,14 +179,14 @@ SONG_ART_END, SONG_STEP = ART0, 0x40
 # a list BN6 has not grown for them (3) listed in list 4, as BN5's are (tools/xrecipe.py, BN6_EFFECT_LIST)
 EFFECT0, EFFECT_END, LIST5_0, LIST5_END, ROOM_EFFECT, EFFECT_LIST = 0x90, 0xA0, 0x98, 0xA0, 0x100, 4
 # ... and once 0x90-0x9F are spent (at SparkMan, the eleventh BN4 Navi), BN4's Navis' effects in the ids the chips' generator
-# leaves them (split on 11 November 2026, tools/xchiprecipe_bn4.py CHIP_EFFECTS 0xCF down to 0xBC, then 0x8D down to 0x78): 0xE0-0xEC, which no
+# leaves them (split on 11 November 2026, tools/xchiprecipe_bn4.py CHIP_EFFECTS 0xCF down to 0xBC, then 0x8D down to 0x81): 0xE0-0xEC, which no
 # recipe names, in that order; then, past them at Duo (7 December 2026), 0xDF down to 0xD0, the bottom of BN5's chips'
 # descending range (tools/xchiprecipe.py CHIP_EFFECT_BOTTOM; theirs reach 0xEE), which no recipe names. (0xB1, once their
 # last, is BN5's Navis' since they grew past 0xB0, xnavi_bn5.c; no BN4 Navi reached it)
 EFFECT_MORE = tuple(range(0xE0, 0xED)) + tuple(range(0xDF, 0xCF, -1))
 # ... and their lists' numbers past their own ranges likewise (list 5's 0x98-0x9F, list 4's from LIST4_0 up to BN5's chips'
 # 0xEF): the bottom of the chips' descending ranges (tools/xchiprecipe_bn4.py CHIP_LIST5 0xEF down, CHIP_LIST4 0x9F down)
-LIST4_END, LIST4_MORE, LIST5_MORE = 0xEF, (0x70, 0x80), (0xB0, 0xC0)
+LIST4_END, LIST4_MORE, LIST5_MORE = 0xEF, (0x70, 0x7F), (0xB0, 0xC0)
 
 
 def lists_room(alloc):
@@ -248,6 +259,7 @@ class Family:
         self.sides = []   # (its calls to BN4's direction rule, each through a shim: side_sites)
         self.queue_calls = []   # (its calls to BN4's appear queue, each through a shim that gives r0 the queue: queued_sites)
         self.after = None
+        self.calls_in = []
 
     def decide(self, kind, detail):  # noqa: D401
         self.decisions.append((kind, detail))
@@ -265,6 +277,7 @@ class Alloc:
         self.effect_owner = {}   # (BN4's effect moved: the family that moved it and lists it)
         # (the late families' next numbers, each taken from the top down: LATE_TYPES, LATE_LIST4)
         self.late_types, self.late_list4 = {k: top for k, (top, _) in LATE_TYPES.items()}, LATE_LIST4[0]
+        self.late_extra = 0
         self.late_effect, self.late_list5 = LATE_EFFECTS[0], LATE_LIST5[0]
 
 
@@ -377,7 +390,7 @@ def init_of(f):
     # (its own fields before its set-up: what BN6's virus init writes of none, past its sprite's +0x10 and +0x11)
     own = [a for a in addrs if a < setup[0] and w.insns[a].form in ('str', 'strb', 'strh') and w.insns[a].f[1] == 5
            and w.insns[a].f[2] not in (0x10, 0x11)]
-    if (args[0] not in (1, 0x10) and args[1:] == [2, 3]) or own:
+    if (args[0] not in (1, 0x10) and args[1:] == [2, 3]) or own or f.init in bn4_twins.INIT_AGAIN:
         init_again(f, setup[0], f'its collision set up with {args}' + (f', its own +{w.insns[own[0]].f[2]:#x} before' if own else ''))
     elif args not in ([1, 2, 3], [0x10, 2, 3]):
         f.decide('init', f'its collision set up with {args}, which BN6\'s virus init makes of no flags')
@@ -386,6 +399,8 @@ def init_of(f):
     for site, t in sorted(w.bls.items()):
         if t == BN4['set_flag']:
             v, chain = const_of(w, site, 0)
+            if bn4_twins.TAIL_FLAGS.get(site) == v and v is not None:
+                continue   # the hook sets this flag itself
             if v not in bn4_twins.INIT_FLAGS or site < setup[0]:
                 f.decide('init', f'{site:08X}: its init sets flags {v if v is None else hex(v)}, which BN6\'s virus init sets by none of its flags')
                 continue
@@ -394,19 +409,19 @@ def init_of(f):
         elif t in bn4_twins.INIT_ENGINE:
             used.add(site)
             f.notes.append(f'its init\'s call {t:08X} left to BN6\'s virus init: {bn4_twins.INIT_ENGINE[t]}')
-    if (args[0] == 0x10) != bool(f.flags & 4):
+    if not bn4_twins.INIT_AGAIN.get(f.init, {}).get('collision') and (args[0] == 0x10) != bool(f.flags & 4):
         f.decide('init', 'its collision floats or it sets flag 0x20 (FLOATSHOE), not both, as BN6\'s virus init does by flag 4')
     tail = [a for a in after if a not in used and store is not None and a < store - 2]
     for site, t in sorted(w.bls.items()):
         # (a call of its own step's is the family's: in its tail; any other BN6's virus init must make something of)
         if t not in INIT_STD and t != f.update and t != BN4['set_flag'] and t not in bn4_twins.INIT_ENGINE and site not in tail:
             f.decide('init', f'{site:08X}: its init calls {t:08X}, which BN6\'s virus init makes nothing of')
-    if not tail:
+    if not tail or (getattr(f, 'again', None) and f.again[0] <= tail[0]):
         return
     if f.hooks[2] != ('BN6', NULLSUB6):
         f.decide('init', f'{tail[0]:08X}: its init\'s own step past its region\'s, both its hook 5')
         return
-    if any(a > tail[0] for a in used):
+    if any(a > tail[0] and w.bls.get(a) not in bn4_twins.INIT_ENGINE for a in used):
         f.decide('init', f'{tail[0]:08X}: its init\'s own step comes before flags it sets (BN6\'s init sets them first)')
     first = w.insns[tail[0]]
     if len(tail) == 1 and first.form == 'bl' and f.lo <= first.target < f.hi:
@@ -429,6 +444,8 @@ def init_again(f, site, what):
     f.again = (again['at'], site)
     f.notes.append(f'its init again at its spawn\'s end from {again["at"]:08X} ({what}): {again["why"]}')
     enter(f, 2, again['at'], 'its init')
+    if again.get('collision'):
+        f.hooks[2] = ('COLLISION', again['at'] | 1)
 
 
 def after_of(f, tw):
@@ -436,6 +453,10 @@ def after_of(f, tw):
     whose BN6 twin skips it while the battle is paused (bn4_twins.COPIED): copied with it and run after its state 0 (its
     appear) and its hook 5 (its spawn done) while BN6's skips it for the pause alone (XVirusFamily.present)"""
     ts = sorted(tw.bls.items())
+    # During a time stop only the guard-break animation has a different
+    # presenter. BN6 skips both presenters during the pause at spawn.
+    if f.lo == 0x080B5C84 and [t for _, t in ts] == [0x08007948, 0x08014446, BN4['after']]:
+        ts = ts[-1:]
     if [t for _, t in ts] != [BN4['after']]:
         f.decide('after-state', f'its type routine calls {", ".join(f"{t:08X}" for _, t in ts)}, not BN4\'s after-state alone')
         return
@@ -449,8 +470,7 @@ def update_of(f, uw):
     """its update past the pre-step, the state runner and the present (BN6's dispatcher runs each): hook 3, the tail
     entered (ENTRIES), where there is one; or its own work between the pre-step and the runner, its pre-step"""
     calls = sorted(uw.bls.items())
-    ts = [t for _, t in calls]
-    if ts[:3] != [BN4['prestep'], BN4['runner'], BN4['present']] and f.update in bn4_twins.PRESTEP:
+    if f.update in bn4_twins.PRESTEP:
         prestep_of(f, uw, calls)
         return
     if [t for _, t in calls[:3]] != [BN4['prestep'], BN4['runner'], BN4['present']]:
@@ -494,6 +514,9 @@ def walk_code(b4, f, roots, skip, pairs):
     """its states and hooks and every routine they reach in its regions (their jump tables followed), the routines of
     BN4's they call that BN6 has no twin of, copied (bn4_twins.COPIED), and the third-kind types its code spawns that BN6
     has no twin of, moved (their regions walked from their routines): each walked, the rest of the calls out noted"""
+    copied = set(bn4_twins.COPIED)
+    if getattr(f, 'family', False):
+        copied.update(bn4_twins.FAMILY_COPIED)
     todo = list(roots)
     while todo:
         e = todo.pop() & ~1
@@ -505,7 +528,7 @@ def walk_code(b4, f, roots, skip, pairs):
         for site, t in w.bls.items():
             # (a routine of the engine's that lies in its region, a call out all the same: ENGINE_IN_REGION)
             if t == f.update or t in ENGINE_IN_REGION or \
-                    (own_region(f, t) is None and t not in bn4_twins.COPIED and moved3_of(b4, f, t, pairs) is None):
+                    (own_region(f, t) is None and t not in copied and moved3_of(b4, f, t, pairs) is None):
                 f.calls.setdefault(t, []).append(site)
             else:
                 todo.append(t)
@@ -524,14 +547,37 @@ def walk_code(b4, f, roots, skip, pairs):
                         f.outs.setdefault(x, []).append(v)
         todo += [r for r in f.regions_roots if (r & ~1) not in f.walks]
         f.regions_roots = []
-    f.copied = sorted(e for e in f.walks if e in bn4_twins.COPIED)
+    f.copied = sorted(e for e in f.walks if e in copied)
+
+
+def chip_target(at):
+    """The spawner as installed with the chips, by its containing block."""
+    with open(os.path.join(ROOT, 'src', 'emu', 'xchips_bn4.c'), encoding='utf-8') as fp:
+        for lo, hi, offset in re.findall(r'{ (0x[0-9A-F]+), (0x[0-9A-F]+), XC4_CODE \+ (0x[0-9A-F]+),', fp.read()):
+            if int(lo, 16) <= at < int(hi, 16):
+                return f'XC4_CODE + 0x{int(offset, 16) + at - int(lo, 16):X}'
+    raise ValueError(f'no installed chip routine covers {at:08X}')
 
 
 def moved3_of(b4, f, t, pairs):
     """a call of its code into a third-kind type's code BN6 has no twin of: the type moved (its region one of the family's,
     walked from its routine), else None"""
+    if getattr(f, 'family', False) and t == 0x080D3B42:
+        # Weather and the breath chips share a spawner and all eight trail effects.
+        f.aim[t] = (chip_target(t), "the breaths' spawner (third kind 0x36), installed by the chips")
+        return None
     if t in pairs.twins:
         return None
+    if getattr(f, 'family', False) and t == 0x080E5020:
+        # Dharma's puck draws its trail with BN4_VIDEOMAN_AFTERIMAGE.
+        lo, hi = region_of(b4, 0x28, 0x08003F78, 130)
+        if not lo <= t < hi:
+            f.decide('type', 'the afterimage is outside its fourth-kind block')
+            return None
+        f.moved4 = {0x28: dict(lo=lo, hi=hi, routine=lo)}
+        f.regions.append((lo, hi, 0x28))
+        f.regions_roots.append(lo)
+        return 0x28
     hit = t3_of(b4, t)
     if hit is None:
         return None
@@ -541,7 +587,9 @@ def moved3_of(b4, f, t, pairs):
         return None
     # (its spawner: the routine called spawns that type through BN4's own spawner, r0 the type)
     w = T.walk(b4, t, region=(lo, hi))
-    if not any(s in SPAWNERS4 and T.back_value(w, a, 0)[0] == ty for a, s in w.bls.items()):
+    # Gaia can release the third-kind collision before the walker reaches its spawn.
+    release = getattr(f, 'family', False) and t == 0x080DCD84 and ty == 0x7C
+    if not release and not any(s in SPAWNERS4 and T.back_value(w, a, 0)[0] == ty for a, s in w.bls.items()):
         return None
     if ty not in f.moved3:
         f.moved3[ty] = dict(lo=lo, hi=hi, routine=lo)
@@ -821,12 +869,23 @@ def type_number(f, alloc, kind, ty=None):
     them (`ty` its game's own number, which the chips' page runs it by: tools/xchiprecipe_bn4.py's)"""
     if getattr(f, 'late', False) and kind in LATE_TYPES:
         n, floor = alloc.late_types[kind], LATE_TYPES[kind][1]
+        # After VolGear the Navis have taken 0xCC-0xDD. The remaining
+        # shared numbers go to families from the top, Navis from the bottom.
+        if n < floor and kind == 3:
+            import xchiprecipe_bn4
+            pool = sorted(xchiprecipe_bn4.TYPES3_NAVIS, reverse=True)
+            if alloc.late_extra < len(pool):
+                alloc.late_extra += 1
+                return pool[alloc.late_extra - 1]
         if n < floor:
             f.decide('type', f'the late families\' dispatch numbers of the {kind} kind are spent ({n:#x} wanted)')
             return 0
         alloc.late_types[kind] -= 1
         return n
     n = alloc.types[kind]
+    if kind == 4 and n > getattr(alloc, 'late_types', {}).get(4, 0xFF):
+        f.decide('type', f'the fourth-kind number {n:#x} is reserved for a family')
+        return 0
     alloc.types[kind] += 1
     if n <= 0xFF:
         return n
@@ -839,7 +898,7 @@ def type_number(f, alloc, kind, ty=None):
     k = lo + n - 0x100 - hi
     import xchiprecipe_bn4   # (here, not at the top: it imports this module)
     more = sorted(xchiprecipe_bn4.TYPES3_NAVIS) if kind == 3 else []
-    if k >= len(more):
+    if k >= len(more) - getattr(alloc, 'late_extra', 0):
         f.decide('type', f'the dispatch\'s numbers of the {kind} kind are spent ({n:#x} wanted)')
         return 0
     return more[k]
@@ -907,6 +966,9 @@ def pair_calls(f, pairs):
             continue
         if t in f.spawn_calls:
             f.pairs.append((t, f.spawn_calls[t], 'the dispatch\'s spawner', None, sites, False))
+            continue
+        if t in bn4_twins.INIT_ENGINE and all(f.init <= s < f.update for s in sites):
+            f.pairs.append((t, NULLSUB6 & ~1, bn4_twins.INIT_ENGINE[t], None, sites, False))
             continue
         if t == f.update:
             f.pairs.append((t, NULLSUB6 & ~1, 'its update: BN6\'s dispatcher runs its state and present, its own step is hook 3',
@@ -1037,10 +1099,40 @@ def derive(b4, b6, pairs, ty, name, first, slot, alloc):
     words_of(f, pairs)
     art_of(b4, b6, f, alloc)
     effects_of(b4, b6, f, alloc)
+    if f.init == 0x080B5CB8:
+        # SparkMan and his successors installed their own copy before the
+        # late families gained theirs. Do not renumber the Navis' effects.
+        del alloc.effects[1], alloc.effect_owner[1], alloc.effect_sprites[(5, 2)]
     sounds_of(b4, b6, f)
     f.interim += list(bn4_twins.INTERIMS.get(name, ()))
     if f.prestep and any(not f.lo <= s < f.hi for s in f.calls.get(BN4['runner'], [])):
         f.decide('pre-step', f'BN4\'s state runner called out of its update too: not to be aimed at a bx r0')
+    if f.init == 0x080BB17C:
+        # Gaia's rocks need fresh allocations. Only its spawn borrows BN6's.
+        if f.walks[0x080BB18C].bls.get(0x080BB1AA) != BN4['create_coll']:
+            f.decide('collision', 'unknown Gaia collision call')
+        f.calls_in.append((0x080BB1AA, b4.u32(0x080BB1AA), 'XV_REUSE_COLLISION'))
+        # The first rock inherits r4. BN4 leaves the family's first id
+        # there, while Gregar's caller leaves a pointer to the AI. r6
+        # remains the damage from entry to the redundant reload here.
+        f.calls_in.append((0x080D06E4, b4.u32(0x080D06E4), 'XV_GAIA_ROCK'))
+    if f.init == 0x080B5CB8:
+        # ldrh r1,[r3,#0x28]; cmp r1,#0. +0x80 needs a register.
+        site = 0x080B5E04
+        if b4.u32(site) != 0x29008D19 or b4.u16(0x080B5DE4) != 0xB500:
+            f.decide('collision', 'unknown guard damage check')
+        f.calls_in.append((site, b4.u32(site), 'XV_DAMAGE_COMPARE'))
+        f.imms = [i for i in f.imms if i['at'] != site]
+    if 0x2E in f.moved3:
+        from xchiprecipe_bn4 import panel_fields
+        panel_fields(f)
+        # AirHoc and Dharma run the same puck. The complete word that held the
+        # panel is no longer aligned. The chip installer's helper joins it.
+        site = 0x080D288C
+        if b4.u32(site) != 0x68806D68:
+            f.decide('collision', 'unknown puck panel load')
+        f.calls_in.append((site, b4.u32(site), 'XC4_COLL_PANEL_WORD'))
+        f.imms = [i for i in f.imms if not site <= i['at'] < site + 4]
     f.imms.sort(key=lambda x: x['at'])
     return f
 
@@ -1069,6 +1161,12 @@ def effects_of(b4, b6, f, alloc):
                     f.decide('effect', f'an effect spawned at {site:08X} by an id made otherwise ({chain})')
                     continue
                 ids.setdefault(v, []).append((chain[0][0], 'THUMB_MOVS'))
+    if getattr(f, 'family', False) and f.init == 0x080B5CB8:
+        alloc.effects[1], alloc.effect_owner[1] = 0x80, f.name
+    if getattr(f, 'family', False) and f.init == 0x080BCA44:
+        for v, number in WEATHER_EFFECTS.items():
+            alloc.effects[v], alloc.effect_owner[v] = number, f.name
+            ids[v] = []
     for v, at in sorted(ids.items()):
         e6, how = effect_twin(b4, b6, v), 'the same look'
         if e6 is None:
@@ -1165,7 +1263,8 @@ def move_effect(b4, f, alloc, e4):
                            f'installed with it')
         return e6
     p, raw = sprite(b4, BN4['sprites'], lst, idx)
-    to_list = 5 if lst == 5 else EFFECT_LIST
+    # Weather's landing effect fits list 5 once the families' list 4 is full.
+    to_list = 5 if lst == 5 or (getattr(f, 'family', False) and e4 == 0x2F) else EFFECT_LIST
     late = getattr(f, 'late', False)
     lists_room(alloc)
     num = (alloc.late_list5 if late else alloc.list5) if to_list == 5 else (alloc.late_list4 if late else alloc.list4)
@@ -1293,7 +1392,8 @@ def late_song(b4, b6, f, v, sites):
                           f'{LATE_SLOT0:#x}-{LATE_SLOT_END - 1:#x}, docs/rom/sound.md)')
         return
     for site, chain in sorted(sites):
-        if len(chain) != 1 or chain[0][1] != 'movs':
+        gaia = site == 0x080BB4A4 and v == 0x122 and [op[1:] for op in chain] == [('adds8', 255), ('movs', 35)]
+        if not gaia and (len(chain) != 1 or chain[0][1] != 'movs'):
             f.decide('sound', f'its sound {v:#x} at {site:08X} named otherwise than by a movs ({chain})')
             continue
         f.queue_calls.append(dict(at=site, slot=slot, why=f'its sound {v:#x} at the grown song table\'s slot {slot:#x}, past a byte'))
@@ -1308,7 +1408,8 @@ def late_song(b4, b6, f, v, sites):
         return
     alloc = f.alloc
     room = rounded(song_bytes(b4, v, BN4['songs']), SONG_STEP)
-    f.late_songs.append(dict(song=v, slot=slot, at=alloc.art, room=room))
+    # Player 22 also handles BN6's hit 0x6B. A hit would cut Spidy's web.
+    f.late_songs.append(dict(song=v, slot=slot, at=alloc.art, room=room, player=30 if v == 0xF7 else 0))
     alloc.art += room
     if alloc.art > alloc.art_end:
         f.decide('room', f'its sound {v:#x}\'s song ends at {alloc.art:08X}, past {alloc.room}\'s art ({alloc.art_end:08X})')
@@ -1319,7 +1420,7 @@ def late_song(b4, b6, f, v, sites):
 def xchip_slot(slot):
     """whether `slot` is one of the grown table's that BN4's chips' units take (tools/xchiprecipe_bn4.py SOUND_SLOT0 up to the
     late families')"""
-    return 0x1DA <= slot < 0x310
+    return 0x1DA <= slot < 0x310 or slot == 0x312  # ColdMan's ice block and Gaia's rocks
 
 
 def songs_room(b4, whole, alloc):
@@ -1463,9 +1564,16 @@ def art_of(b4, b6, f, alloc):
             continue
         for site, t in sorted(w.bls.items()):
             tab = next((v for v, x in tables_of(f).items() if site in x['loads']), None)
-            if t == BN4['sprite_load'] and tab is not None:
+            if t == BN4['sprite_load'] and site == 0x080E4F8C and getattr(f, 'family', False) and 0x2E in f.moved3:
+                # The puck's trail carries its sprite in the spawn's r4.
+                sp = list4_sprite(b4, f, alloc, 0x12)
+                if sp and b4.u32(0x080D2B04) == 0x1210:
+                    f.numbers.append((0x080D2B04, 0x1210, sp['to_index'] << 8 | 0x10, 'the puck sprite in its trail'))
+                else:
+                    f.decide('sprite', 'no puck sprite for the trail')
+            elif t == BN4['sprite_load'] and tab is not None:
                 table_art(b4, f, alloc, tab)
-            elif t == BN4['sprite_load']:
+            elif t == BN4['sprite_load'] and t not in f.aim:
                 attack_sprite(b4, f, alloc, w, site)
 
 
@@ -1473,6 +1581,8 @@ def list4_number(f, alloc):
     """list 4's next number of its own: the families' and Navis' next (alloc.list4), a late family's from the top of its range
     down (LATE_LIST4)"""
     if getattr(f, 'late', False):
+        if getattr(f, 'family', False) and f.init == 0x080BB17C:
+            return LIST4_MORE[1]  # 0x7F, the rock's reserved entry past the Navis
         n = alloc.late_list4
         if n < LATE_LIST4[1]:
             f.decide('sprite', f'the late families\' list 4 numbers are spent ({n:#x} wanted)')
@@ -1565,10 +1675,12 @@ HEADER = '''/* xvirus_bn4.c: BN4 Red Sun's virus families' recipes, written by t
 #include "bn4.h"
 #include "bn6.h"
 #include "rom.h"
+#include "xchips_bn4.h"
 
 #define OWN(a) { (a), true, 0 }
 #define BN6(a) { (a), false, 0 }
 #define ENTERED(a) { (a), true, 0, true }
+#define COLLISION(a) { (a), true, 0, true, true }
 '''
 
 
@@ -1611,6 +1723,9 @@ def c_recipe(f):
     L += [f'\t{{ 0x{lo:08X}, 0x{hi:08X}, XV_{k} }},' for lo, hi, k in f.data]
     L += ['};', f'static const XvPair {n}_calls[] = {{']
     L += [pair_text(t, tw, how, cls, audited) for t, tw, how, cls, sites, audited in f.pairs]
+    if f.calls_in:
+        L += ['};', f'static const XvCallIn {n}_calls_in[] = {{']
+        L += [f'\t{{ 0x{at:08X}, 0x{was:08X}, {to} }},' for at, was, to in f.calls_in]
     L += ['};', f'static const XvImm {n}_imms[] = {{']
     for i in f.imms:
         L.append(f'\t{{ 0x{i["at"]:08X}, {i["form"]}, {i["rd"]}, {i["rn"]}, 0x{i["was"]:X}, 0x{i["now"]:X} }},   /* {i["why"]} */')
@@ -1664,7 +1779,7 @@ def c_family(f, n):
     L = ['', f'static const XVirusFamily bn4_{n} = {{', f'\t.name = "{f.name} (BN4\'s)",', '\t.game = XROM_BN4_RED_SUN_US,',
          f'\t.src_ai = 0x{f.ty:02X},   /* (its first-kind type: BN4 has no AI index) */', f'\t.ai = {f.ai},',
          f'\t.first_id = XV_FIRST_ID + 0x{f.first_id - XV_FIRST_ID:X},', f'\t.home = XV_HOMES + 0x{f.home - XV_HOMES:X},']
-    for field, there in (('blocks', True), ('data', True), ('calls', True), ('words', f.words), ('imms', True), ('ranges', f.ranges),
+    for field, there in (('blocks', True), ('data', True), ('calls', True), ('words', f.words), ('calls_in', f.calls_in), ('imms', True), ('ranges', f.ranges),
                          ('sides', f.sides), ('sound_calls', getattr(f, 'queue_calls', None)), ('numbers', f.numbers), ('bytes', f.bytes),
                          ('types', f.types), ('states', True)):
         if there:
@@ -1714,7 +1829,8 @@ def report_family(f):
          f'element {f.element}; struct2\'s flags {f.flags:#x}',
          f'- hooks: ' + ', '.join(f'{3 + k} {ref_text(h)}' for k, h in enumerate(f.hooks) if h != ('BN6', NULLSUB6)),
          f'- as AI {f.ai}, ids {f.first_id:#x}-{f.first_id + 5:#x}, home {f.home:08X}',
-         f'- moved types: ' + ', '.join(f'3:{t:#x} as {a:#x} ({f.moved3[t]["lo"]:08X}-{f.moved3[t]["hi"]:08X})' for k, a, t in f.types),
+         f'- moved types: ' + ', '.join(f'{k}:{t:#x} as {a:#x} ({m["lo"]:08X}-{m["hi"]:08X})'
+                                        for k, a, t in f.types for m in [(f.moved3 if k == 3 else f.moved4)[t]]),
          f'- blocks: ' + ', '.join(f'{lo:08X}-{hi:08X} at {at:08X}' for lo, hi, at, _ in f.blocks),
          f'- sprites: ' + ', '.join(f'{s["list"]}:{s["index"]:#x} as {s["to_list"]}:{s["to_index"]:#x} at {s["at"]:08X}'
                                     for s in [f.sprite] + f.attack_sprites),

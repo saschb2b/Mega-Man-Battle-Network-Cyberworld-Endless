@@ -19,6 +19,13 @@
                                        * objects freed, BN4_BRACKET_SETUP, the mode written) */
 #define BN4_GAMESTATE_TO_FREE 0x2C    /* ... and BN4_MODE_BRACKET_FREE (0x080051C8) */
 
+/* Story records' battle backgrounds, by their opponent pools and songs
+ * (docs/rom/bn4.md). The Free Tournament has no fourth venue. */
+#define BN4_BG_DUO 23
+#define BN4_BG_DEN 24
+#define BN4_BG_EAGLE 25
+#define BN4_BG_RED_SUN 26
+
 /* The bracket screen */
 #define BN4_OPEN_BRACKET  0x08005792u /* r0 the tournament, r1 1 where a script waits on it, r2 the script's argument: its entered byte
                                        * (BN4_TOURNAMENT_ENTERED) set, the three into BN4_BRACKET, MegaMan's place kept in the game

@@ -1,9 +1,6 @@
-/* Battle Network 4: Red Sun (USA): what is mapped of it, read for research
- * alone so far (docs/rom/bn4.md; docs/multirom/bn4.md, the plan). BN4's
- * engine is BN5's and BN6's elder: its toolkit is BN6's from +0x3C shifted
- * by 4, its chip records 0x2C bytes, its battle records and enemy data its
- * own. Its save block (the game state, NaviStats, folders, flags) moves in
- * RAM at each change of mode: read through eToolkit, never as a constant. */
+/* Battle Network 4, Red Sun (USA), docs/rom/bn4.md. Its save block
+ * moves with the mode. Read it through eToolkit. From BN6's +0x3C,
+ * BN4's toolkit fields sit four bytes later. */
 #ifndef CW_BN4_H
 #define CW_BN4_H
 
@@ -213,7 +210,7 @@
 #define BN4_M4A_INIT_MODE 0x0811282Cu /* m4aSoundInit's own m4aSoundMode word, 0x0093C400: master volume 12, where BN6's (0x08150458,
                                        * 0x0093F400) sets 15; BN6_SOUND_INFO +0x07 */
 #define BN4_DRUM_KIT      0x08153CD4u /* the music's one drum kit: keys 37-73 played, 0-35 a run of other pointers (xsong.c copies the
-                                       * keys a song plays: XRomLayout.kit_keys_played) */
+                                       * keys a song plays, as in the other cartridge) */
 #define BN4_MAP_MUSIC     0x0802AFD0u /* four lists by the game state's +7, 8 bytes an entry (the group, a pointer to a song per map), 0xFF
                                        * ending them, as BN5's (0x080361C8); read at 0x0802BCCC */
 #define BN4_MODE_SONGS    0x08007510u /* the songs of battle modes 0x46 on (BN4_RECORD_MODE - 0x46): 14 14 15 15 17 17 17 */
@@ -372,26 +369,29 @@
                                         * read 0 at every frame of a plain battle (xdiff's BN4 watch, xd4_watch) */
 #define BN4_OBJECT_RUNNING 0x0200B48Cu /* u32 the node of the object running, 0 outside the runner (its literal at 0x080031CC, written at
                                         * 0x08003160 and 0x080031A4; BN6_OBJECT_RUNNING) */
-#define BN4_BATTLE_BGS    0x0808563Cu /* its battle backgrounds' records, a pointer each, 27 (BN6 22), read by the loader at 0x08085430 */
-#define BN4_BATTLE_BG_COUNT 27        /* the backgrounds, ids 0x00-0x1A (3 and 9 share a record) */
-#define BN4_BG_RECORD_SIZE 0x24       /* a background's record: 9 words (BN5's and BN6's 7): tiles, their EWRAM buffer, VRAM; the map, its
-                                       * buffer, its place; the palette, its RAM (BN4_BG_PALETTE_RAM) and size */
-#define BN4_BG_PALETTE_RAM 0x03002A50u /* the record's +0x1C: where its colours go (BN5's 0x03003960, BN6's 0x03001960) */
-#define BN4_BATTLE_BG_ANIMS 0x08085A50u /* per background its animation scripts' list, 0xFFFFFFFF ending it (14 empty), BN6's scripts' header */
-#define BN4_BATTLE_BG_SCROLL 0x08085488u /* per background its scroll callbacks, 16 bytes (the second word the motion, as BN6's) */
-#define BN4_MAP_BACKDROPS 0x08085BD0u /* per net group (group - 0x80) a pointer to a byte per map: the background of a record whose
-                                       * BN4_RECORD_BACKDROP is 0xFF (0x08085BAC): ACDC Area 4, Town Area 5, Park Area 6, the Undernet 8 */
+#define BN4_BATTLE_BGS    0x0808563Cu /* battle background records, one pointer each (loader at 0x08085430) */
+#define BN4_BATTLE_BG_COUNT 27        /* ids 0x00-0x1A (3 and 9 share a record) */
+#define BN4_BG_RECORD_SIZE 0x24       /* nine words, including two buffers skipped when read as BN6's seven */
+#define BN4_BG_PALETTE_RAM 0x03002A50u /* record +0x1C (BN5's 0x03003960, BN6's 0x03001960) */
+#define BN4_BG_PANEL_TINT  9           /* Panel Comp with one bank of the working BG palette transformed */
+#define BN4_BG_TINT_HANDLER 0x080024BCu /* GFXAnim command 0x0C, manual palette transform */
+#define BN4_BG_WORK_PALETTE (BN4_BG_PALETTE_RAM + 0x200u) /* the working copy for the transform */
+#define BN4_BATTLE_BG_ANIMS 0x08085A50u /* per background, list ending 0xFFFFFFFF */
+#define BN4_BATTLE_BG_SCROLL 0x08085488u /* 16 bytes, the second word the motion, as BN6's */
+#define BN4_MAP_BACKDROPS 0x08085BD0u /* group - 0x80 -> byte per map when BN4_RECORD_BACKDROP is 0xFF */
+#define BN4_GROUP_TOWER   0x80        /* two tower maps */
+#define BN4_GROUP_TOY     0x81        /* three ToyRobo maps, then Dracky */
+#define BN4_GROUP_METEOR  0x82        /* five meteor maps */
+#define BN4_GROUP_HP      0x88        /* eight homepages */
+#define BN4_GROUP_COMP    0x8C        /* groups 0x8C through 0x8E share two panel floors */
 #define BN4_GROUP_ACDC    0x90        /* its net's large areas, a map group each, its maps from 0 (docs/rom/bn4.md, Net areas in BN6): ACDC Area 1-3, */
 #define BN4_GROUP_TOWN    0x91        /* ... Town Area 1-4, */
 #define BN4_GROUP_PARK    0x92        /* ... Park Area 1-3, */
 #define BN4_GROUP_COUNTRIES 0x93      /* ... the four countries' areas, a look each, */
-#define BN4_GROUP_UNDERNET 0x94       /* ... the Undernet 1-6 and Black Earth 1-2 (maps 6 and 7). Every map's tiles are 256-colour
-                                       * (BN6_TILEMAP_COLOURS), their colours in banks 1-12 */
+#define BN4_GROUP_UNDERNET 0x94       /* maps 0-5 Undernet, 6-7 Black Earth */
 #define BN4_MUGSHOT_FACE  0x61        /* sprite list 8's (XRomLayout.sprite_lists 0x0802793C) Duo: BN4's face on the ROMs screen's cartridge */
-#define BN4_MAP_ENTERS    0x08026634u /* the net's groups' EnterMapGroup routines (21, 0x80-0x94; stubs where a group has no maps), its
-                                       * dispatch 0x080266E8 as BN5's; LoadBGAnim the routine's fifth call, not its first as BN5's */
-#define BN4_MAP_ANIMS     0x08026688u /* ... their LoadGFXAnims routines (dispatch 0x08026718), called before EnterMapGroup as in BN6 */
-
+#define BN4_MAP_ENTERS    0x08026634u /* net groups' EnterMapGroup routines, LoadBGAnim the fifth call */
+#define BN4_MAP_ANIMS     0x08026688u /* ... their LoadGFXAnims routines, called before EnterMapGroup */
 #include "bn4_navis.h"   /* BN4's Navis: their types, routines and the engine's they share (docs/rom/bn4.md) */
 #include "bn4_battle.h"  /* BN4's battle structures past these: its panels' fields, its rewards (docs/rom/bn4.md) */
 #include "bn4_tournament.h" /* BN4's tournaments: its main modes, the bracket screen, the entrants in RAM (docs/rom/bn4.md) */

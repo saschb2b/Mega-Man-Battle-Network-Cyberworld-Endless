@@ -1,0 +1,10 @@
+[
+ {
+  "name": "OmegaRkt loses the chip that fired it",
+  "spec": "chip_omegarkt",
+  "poke5": [
+   "080E9748:46C0"
+  ],
+  "what": "Skip the store to +0x30 of the fourth kind’s object 0x79. Its id must equal the mapped chip."
+ }
+]

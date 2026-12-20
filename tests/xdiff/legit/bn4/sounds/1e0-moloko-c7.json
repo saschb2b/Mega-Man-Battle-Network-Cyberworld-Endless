@@ -1,0 +1,15 @@
+{
+ "bn4": "0xc7",
+ "bn6": "0x1e0",
+ "clock": "state",
+ "foes": [
+  "0x61",
+  "0x62",
+  "0x63",
+  "0x64",
+  "0x65",
+  "0x66"
+ ],
+ "what": "Moloko's sound 0xc7 in the grown song table",
+ "why": "Moloko at 0x080B5ED6 and 0x080B6078 and Mokorus play the same BN4 song C7."
+}

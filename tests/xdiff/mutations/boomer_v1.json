@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Boomer's state 8 written as BN4's",
+  "spec": "boomer_v1",
+  "poke": [
+   "080BAA50:2008:2"
+  ],
+  "what": "Keep BN4's CurAction 8 at 0x080BAA50 instead of the moved 10. The following state and attack should differ."
+ }
+]

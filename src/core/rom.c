@@ -49,21 +49,21 @@ static const RomLayout layouts[] = {
 		.net_area = {
 			{ 0x90, 0, 0x100018, 0x0040, false, 0x13, 0x90, 0, 3, { { 0x90, 1 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(TREE) | L(SIGN), .pad_hues = 0x0040 },     /* Central Area 1 (its framed pads, their blue recess, cut whole); battles of Central 1-3; the Net Dealer's capsule is Sky Area 3's, in the same tiles as Central Area 2's (bank 3), in Central's colours */
 			{ 0x91, 0, 0x2040, 0x0006, false, 0x11, 0x91, 0, 3, { { 0x91, 1 }, { 0x91, 2 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(BBS) | L(SIGN), .pad_hues = 0x0006, .host = 2, .skip_styles = 0x8C00, .leads = 3, .split_floors = true },     /* Seaside Area 1 (its framed pads, their yellow recess, cut whole); Seaside 1-3 (and their colours: TILES_MORE_COLOURS, Seaside 2 and 3's yellow panels are its second floor's only fields); its layers in Seaside Area 2's slot (Area 1 draws sprites behind its second layer) */
-			{ 0x94, 1, 0x505000, 0x0040, false, 0x0A, 0x94, 0, 3, { { 0x94, 0 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(TREE) | L(SIGN), .pad_hues = 0x0F00, .arrow_maps = { { 0x94, 2 } }, .leads = 1, .lay = 16, .glass_edges = true },     /* Sky Area 2 (its framed pads, their lavender recess, cut whole; its walkways the cyan glass catwalks alone: the lavender ones' walls and pieces turned up at every bend of the cyan ones; its fields the panels of their hue in blocks, the catwalks those a panel wide, TILES_WALK_NARROW; its arena a field, TILES_ARENA_FLOOR); Sky 1-3 (not the look of its pads, round pods: TILES_NO_PAD_LOOK); the Net Dealer's capsule of Sky Area 3 */
+			{ 0x94, 1, 0x505000, 0x0040, false, 0x0A, 0x94, 0, 3, { { 0x94, 0 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(TREE) | L(SIGN), .pad_hues = 0x0F00, .arrow_maps = { { 0x94, 2 } }, .leads = 1, .lay = 16, .glass_edges = true, .alt_bg = { 0x94, 2 } },     /* Sky Area 2 (its framed pads, their lavender recess, cut whole; its walkways the cyan glass catwalks alone: the lavender ones' walls and pieces turned up at every bend of the cyan ones; its fields the panels of their hue in blocks, the catwalks those a panel wide, TILES_WALK_NARROW; its arena a field, TILES_ARENA_FLOOR); Sky 1-3 (not the look of its pads, round pods: TILES_NO_PAD_LOOK); the Net Dealer's capsule of Sky Area 3 */
 			{ 0x92, 0, 0x100010, 0x0001, false, 0x12, 0x92, 0, 2, { { 0 } }, 0, NET_APART_PLATFORMS, .counter = { 0x92, 1, -28, -468 }, .looks = L(TREE) | L(GIANT_TREE) | L(SIGN), .arrow_maps = { { 0x92, 1 } }, .lay = 31 | 128 },     /* Green Area 1; Green 1-2 (its planks reach the raised grass by stairs, never flush); the Net Dealer's NetCafe desk of Green Area 2 */
 			{ 0x96, 1, 0x11000, 0x0100, false, 0x09, 0x96, 0, 3, .looks = L(MONUMENT) | L(GRAVE), .emblem = 0x56C0, .rebank = { 2, 1 } },     /* Graveyard; Graveyard 1-3 (its cyan crosses; its pale platforms' tiles drawn in its dark slabs' colours); its slabs' edges are rims with clips at the panels' joins (TILES_RIMMED) */
 			{ 0x95, 0, 0x811000, 0x0C01, true, 0x14, 0x95, 0, 3, { { 0x95, 2 } }, .looks = L(STATUE) | L(BRAZIER), .emblem = 0x7D3F, .skip_styles = 0x8038, .joint_hues = 0x0006, .sides = 1 | SIDES_BEHIND_FRONT, .side_maps = { { 0x95, 1 } } },      /* Undernet 1; Undernet 1-3 (mauve stone plateaus in a red lip with spikes, TILES_RIMMED; its magenta crosses; its red striped bridges turn and end in joints with a yellow gem, redder: walkway floor too) */
 			{ 0x95, 1, 0x811000, 0x0C01, true, 0x20, 0x95, 2, 2, .looks = L(STATUE) | L(BRAZIER), .emblem = 0x7D3F, .joint_hues = 0x0006, .sides = 1 | SIDES_BEHIND_FRONT, .side_maps = { { 0x95, 0 }, { 0x95, 2 } } },      /* Undernet Zero; Undernet 3-4 (the same plateaus, crosses and bridges) */
 			{ 0x93, 1, 0x211000, 0x0004, true, 0x21, 0x93, 0, 2, { { 0x93, 0 } }, .leads = 1, .emblem = 0x5340, .sides = 1 | 8 },     /* Underground 2; Underground 1-2 (grey stone platforms in a magenta lip with spikes, TILES_RIMMED; its walkways the magenta links with a yellow gem; no scenery: its one piece, a grey cube, is debris under the altar, TILES_NO_SCENERY) */
-			{ 0x8C, 0, 0x80002, 0x0008, false, 0x13, 0x8C, 0, 16 },    /* a comp (orange, green; its green crosses its orange fields in stripes, TILES_CROSSING); the comps of group 0x8C */
+			{ 0x8C, 0, 0x80002, 0x0008, false, 0x13, 0x8C, 0, 16, .alt_bg = { 0x8D, 2 } },    /* a comp (orange, green; its green crosses its orange fields in stripes, TILES_CROSSING); the comps of group 0x8C */
 			{ 0x88, 3, 0x80800, 0x0020, false, 0x13, 0x88, 1, 6 },     /* a homepage (pink, teal); the homepages */
-			{ 0x8C, 1, 0x800C0, 0x0400, false, 0x13, 0x8D, 0, 16 },    /* a comp (blue, pink); the comps of group 0x8D */
-			{ 0x80, 1, 0x171000, 0x0200, false, 0x10, 0x80, 0, 2, { { 0x80, 0 }, { 0x85, 3 } }, 9, .pad_hues = 0x0040, .scenery_reach = 20, .robot_scenery = true, .pad_arcs = true, .shape_leads = 3 },     /* Robot Control Comp 2 (white, violet walkways; its teal pads are flat inside and would fill the platforms). Its white platforms are framed by two bands half a panel deep (TILES_RIMMED); the walls inside them ring the grey cubes that stand on them, no holes (TILES_INNER_WALLS); its one small platform is the striped conveyor before the robot's door, so its pads take the look of Comp 1's and the Pavilion's raised white platforms (TILES_MORE_PADS); its guardian's arena in its platforms' floor, its circuits a panel wide (TILES_ARENA_FLOOR) */
-			{ 0x81, 2, 0x00C0, 0x0000, false, 0x11, 0x81, 0, 3, { { 0x81, 0 }, { 0x81, 1 }, { 0x85, 0 } }, 16, NET_APART_PADS, .leads = 6, .sides = 2 | 32 },     /* Aquarium Comp 3 (water; its mazes are water too, its yellow fish two panels long; its platforms are glass pads, raised on legs and reached by stairs) */
-			{ 0x82, 2, 0x4003, 0x0000, false, 0x12, 0x82, 0, 3, { { 0x82, 0 }, { 0x82, 1 }, { 0x85, 1 } }, 0, NET_APART_NONE, 0x0001, .pad_hues = 0x0003, .leads = 7, .sides = 64 },     /* Judge Tree Comp 3 (brick; the tiles of its flat red courts are left out, and its pads' look, round stumps: TILES_NO_PAD_LOOK; pad_hues cuts the stump's lit centre from its own map, stamped inside the ring alone: netmap_paste.c, inside_centre) */
-			{ 0x83, 2, 0x4110180, 0x1000, true, 0x0A, 0x83, 0, 3, { { 0x83, 0 }, { 0x83, 1 }, { 0x85, 2 } }, .host = 1, .skip_styles = 0x4000, .leads = 3 },     /* Mr. Weather Comp 3 (lavender; its pale conveyor belts the walkways; snow and clouds on the back layer, their drifts too ragged to learn; its guardian's arena in its platforms' floor, its lamps a panel wide, TILES_ARENA_FLOOR; its fields' edges are rims, TILES_RIMMED; its fan belts and the clouds on its fields lend no tiles, SKIP_PALE; its walled slots, sunken floor, are no floor to lay in a gap between two of a layer's floors, TILES_GAPS_APART, issue 836); its layers in Comp 1's slot (mapslot.c clears its original bridge priority) */
+			{ 0x8C, 1, 0x800C0, 0x0400, false, 0x13, 0x8D, 0, 16, .alt_bg = { 0x8D, 0 } },    /* a comp (blue, pink); the comps of group 0x8D */
+			{ 0x80, 1, 0x171000, 0x0200, false, 0x10, 0x80, 0, 2, { { 0x80, 0 }, { 0x85, 3 } }, 9, .pad_hues = 0x0040, .scenery_reach = 20, .robot_scenery = true, .pad_arcs = true, .shape_leads = 3, .alt_bg = { 0x85, 3 } },     /* Robot Control Comp 2 (white, violet walkways; its teal pads are flat inside and would fill the platforms). Its white platforms are framed by two bands half a panel deep (TILES_RIMMED); the walls inside them ring the grey cubes that stand on them, no holes (TILES_INNER_WALLS); its one small platform is the striped conveyor before the robot's door, so its pads take the look of Comp 1's and the Pavilion's raised white platforms (TILES_MORE_PADS); its guardian's arena in its platforms' floor, its circuits a panel wide (TILES_ARENA_FLOOR) */
+			{ 0x81, 2, 0x00C0, 0x0000, false, 0x11, 0x81, 0, 3, { { 0x81, 0 }, { 0x81, 1 }, { 0x85, 0 } }, 16, NET_APART_PADS, .leads = 6, .sides = 2 | 32, .alt_bg = { 0x85, 0 } },     /* Aquarium Comp 3 (water; its mazes are water too, its yellow fish two panels long; its platforms are glass pads, raised on legs and reached by stairs) */
+			{ 0x82, 2, 0x4003, 0x0000, false, 0x12, 0x82, 0, 3, { { 0x82, 0 }, { 0x82, 1 }, { 0x85, 1 } }, 0, NET_APART_NONE, 0x0001, .pad_hues = 0x0003, .leads = 7, .sides = 64, .alt_bg = { 0x85, 1 } },     /* Judge Tree Comp 3 (brick; the tiles of its flat red courts are left out, and its pads' look, round stumps: TILES_NO_PAD_LOOK; pad_hues cuts the stump's lit centre from its own map, stamped inside the ring alone: netmap_paste.c, inside_centre) */
+			{ 0x83, 2, 0x4110180, 0x1000, true, 0x0A, 0x83, 0, 3, { { 0x83, 0 }, { 0x83, 1 }, { 0x85, 2 } }, .host = 1, .skip_styles = 0x4000, .leads = 3, .alt_bg = { 0x85, 2 } },     /* Mr. Weather Comp 3 (lavender; its pale conveyor belts the walkways; snow and clouds on the back layer, their drifts too ragged to learn; its guardian's arena in its platforms' floor, its lamps a panel wide, TILES_ARENA_FLOOR; its fields' edges are rims, TILES_RIMMED; its fan belts and the clouds on its fields lend no tiles, SKIP_PALE; its walled slots, sunken floor, are no floor to lay in a gap between two of a layer's floors, TILES_GAPS_APART, issue 836); its layers in Comp 1's slot (mapslot.c clears its original bridge priority) */
 			{ 0x85, 4, 0x8000, 0x8000, false, 0x20, 0x85, 0, 5, { { 0 } }, 0, NET_APART_PLATFORMS, .lay = 31 | 32, .sides = 1 | 4 | SIDES_STANDS },     /* CopyBot Comp, its floors told by shape (TILES_BY_SHAPE): hue cannot part its purple plateaus in stone rims from its pink and white walkways with teal discs; its plateaus stand on pods, reached by ladders; the Pavilion comps' battles */
-			{ 0x88, 1, 0x80003, 0x1000, false, 0x13, 0x88, 1, 1 },     /* ACDC HP (yellow, grey) */
+			{ 0x88, 1, 0x80003, 0x1000, false, 0x13, 0x88, 1, 1, .alt_bg = { 0x88, 0 } },     /* ACDC HP (yellow, grey) */
 			{ 0x88, 5, 0x80002, 0x0008, false, 0x13, 0x88, 5, 1 },     /* Green HP (brown, green) */
 			{ 0x88, 6, 0x80100, 0x00C0, false, 0x13, 0x88, 6, 1 },     /* Sky HP (purple, cyan) */
 		},
@@ -138,34 +138,49 @@ void sha1_hex(const uint8_t *data, size_t len, char out[41]) {
 }
 
 /* ---- LZ77 ---- */
+/* Walk the same stream to measure or decode. A back-reference may
+ * overlap the bytes it writes, so copy it in order. */
+static size_t lz77_walk(const uint8_t *src, size_t avail, size_t n, uint8_t *out) {
+	size_t p = 4, o = 0;
+	while (o < n) {
+		if (p >= avail) return 0;
+		uint8_t flags = src[p++];
+		for (int i = 0; i < 8 && o < n; ++i, flags <<= 1) {
+			if (flags & 0x80) {
+				if (p + 1 >= avail) return 0;
+				unsigned v = src[p] << 8 | src[p + 1];
+				p += 2;
+				size_t len = (v >> 12) + 3, dist = (v & 0xFFF) + 1;
+				if (dist > o) return 0;
+				if (len > n - o) len = n - o;
+				if (out) for (size_t k = 0; k < len; ++k) out[o + k] = out[o + k - dist];
+				o += len;
+			} else {
+				if (p >= avail) return 0;
+				if (out) out[o] = src[p];
+				++o;
+				++p;
+			}
+		}
+	}
+	return p;
+}
+
+size_t lz77_span(const uint8_t *src, size_t avail) {
+	return avail < 4 || src[0] != 0x10 ? 0 : lz77_walk(src, avail, src[1] | src[2] << 8 | src[3] << 16, NULL);
+}
+
 uint8_t *lz77_decompress(const uint8_t *src, size_t avail, size_t *out_len) {
 	if (avail < 4 || src[0] != 0x10) return NULL;
 	size_t n = src[1] | src[2] << 8 | src[3] << 16;
 	uint8_t *out = malloc(n ? n : 1);
 	if (!out) return NULL;   /* (the 3DS runs short: the analyzer found it written unchecked, issue #19) */
-	size_t p = 4, o = 0;
-	while (o < n) {
-		if (p >= avail) goto fail;
-		uint8_t flags = src[p++];
-		for (int i = 0; i < 8 && o < n; ++i, flags <<= 1) {
-			if (flags & 0x80) {
-				if (p + 1 >= avail) goto fail;
-				unsigned v = src[p] << 8 | src[p + 1];
-				p += 2;
-				size_t len = (v >> 12) + 3, dist = (v & 0xFFF) + 1;
-				if (dist > o) goto fail;
-				for (size_t k = 0; k < len && o < n; ++k, ++o) out[o] = out[o - dist];
-			} else {
-				if (p >= avail) goto fail;
-				out[o++] = src[p++];
-			}
-		}
+	if (!lz77_walk(src, avail, n, out)) {
+		free(out);
+		return NULL;
 	}
 	if (out_len) *out_len = n;
 	return out;
-fail:
-	free(out);
-	return NULL;
 }
 
 /* ---- Text ---- */
@@ -555,17 +570,17 @@ static const NetAreaDef bn5_areas[] = {
 #undef LIB_MAP
 };
 
-/* Battle Network 4 Red Sun's five large net areas (docs/rom/bn4.md: its
- * groups 0x90-0x94, each a group of its own, not run on as BN5's are),
+/* Battle Network 4's net areas (docs/rom/bn4.md),
  * each dressing the BN6 area it is like in runs by the seed (run_dress;
  * admitted by the owner's call of 5 November 2026, docs/multirom/bn4.md):
  * --net-biome xN draws one, BN4's areas numbered after BN5's (x15 ACDC
- * Area to x19 the Undernet).
+ * Area to x19 the Undernet, x20 on the Comp and homepage looks and
+ * the other palettes of the countries and the deep).
  * Their battles are BN6's (no xbattles: BN4's records are its own,
  * docs/rom/bn4.md, Battle records); their guardians, in half the runs, the
  * Navis its net's records set in each (docs/game/bosses/bn4-navis.md), else
  * BN6's; their bystanders BN6's; their battle backgrounds the map's own (BN4_MAP_BACKDROPS),
- * their themes BN4's net and Undernet songs (BN4_SONG_NET, BN4_SONG_UNDERNET). */
+ * their themes the net, Undernet and Comp songs. */
 static const NetAreaDef bn4_areas[] = {
 	{ BN4_GROUP_ACDC, 2, 0x2008000, 0x8000, false, 0x13, 0, 0, 0, { { BN4_GROUP_ACDC, 0 }, { BN4_GROUP_ACDC, 1 } }, .pad_rooms = 64, .apart = NET_APART_PLATFORMS, .narrows = 2,
 		.skip_styles = 0x90C5, .xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x90, 0 }, .like = 0, .xguard = { BN4_V1_GUTSMAN, BN4_V1_AQUAMAN },
@@ -578,17 +593,90 @@ static const NetAreaDef bn4_areas[] = {
 		.lay = 32 | 128, .name = "Park Area", .short_name = "Park Area", .motto = "The net under the park", .xsong = 0x12, .xbg = 6 },   /* Park Area 1: pink walkways in blue rims, peach framed platforms, told by shape, the pale pink walkway floor however wide (TILES_WALK_HUE: grey, the peach hue bucket 0); its orange and yellow paths lend its walkways no tiles (SKIP_ANY_PIXEL | hue buckets 1-2; plain floor in the map's data, docs/rom/bn4.md), and are found and learned apart as its roads, which a layer's way to its exit is drawn in (docs/world/level-design/roads.md); its other maps' looks, mixed in, doubled the seams; its one platform touches no walkway (a ramp climbs to it), so its platforms are drawn apart, whole, a walkway ending at their rim (the owner's call, 13 November 2026); that platform read as one where its overpass crosses over it and the walls ring its far half (TILES_UNDER, TILES_INNER_WALLS), and its panels laid whole (TILES_WHOLE): its frame, its corners' marks and the wall on its upper edges; its small rooms platforms as the large (TILES_NO_PAD_LOOK: its one pad is its Navi's round hub, whose look a square room took in pieces) */
 	{ BN4_GROUP_COUNTRIES, 2, 0x2800C006, 0x0008, false, 0x13, 0, 0, 0, { { 0 } }, .apart = NET_APART_PLATFORMS, .narrows = 2,
 		.skip_styles = 0x8040, .xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x94, 1 }, .like = 2, .xguard = { BN4_V1_THUNDERMAN, BN4_V1_WINDMAN },
-		.lay = 15 | 32 | 128, .name = "Net countries", .short_name = "Countries", .motto = "The nets of far countries", .xsong = 0x12, .xbg = 0x14 },   /* the countries' third map: green floor in red and yellow rims, cream framed platforms drawn apart, told by shape, the green walkway floor however wide (TILES_WALK_HUE: hue bucket 3, the cream and its frames 1 and 2), where its middles stood in the platforms' as green blotches; its cyan arrows lend no tiles (SKIP_ANY_PIXEL | hue bucket 6); the four countries are four looks, so one is learned (which country is which map is not traced); its maps' panels laid whole (TILES_WHOLE), its small rooms platforms as the large, not pads (TILES_NO_PAD_LOOK): every room its framed cream platform */
+		.lay = 15 | 32 | 128, .name = "Net countries", .short_name = "Countries", .motto = "The nets of far countries", .xsong = 0x12, .xbg = 0x14 },   /* the countries' third map: green floor in red and yellow rims, cream framed platforms drawn apart, told by shape, the green walkway floor however wide (TILES_WALK_HUE: hue bucket 3, the cream and its frames 1 and 2), where its middles stood in the platforms' as green blotches; its cyan arrows lend no tiles (SKIP_ANY_PIXEL | hue bucket 6); each country has its own look (which country is which map is not traced); its maps' panels laid whole (TILES_WHOLE), its small rooms platforms as the large, not pads (TILES_NO_PAD_LOOK): every room its framed cream platform */
 	{ BN4_GROUP_UNDERNET, 4, 0x20008000, 0x8000, false, 0x14, 0, 0, 0, { { BN4_GROUP_UNDERNET, 2 } }, .apart = NET_APART_PLATFORMS, .narrows = 1,
 		.joint_hues = 0x1000, .emblem = 0x75C0, .xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x92, 0 }, .like = 5, .xguard = { BN4_V1_SEARCHMAN, BN4_V1_JUNKMAN },
-		.leads = 1, .lay = 32, .sides = 1 | 4 | SIDES_RUNS, .name = "Undernet", .short_name = "Undernet", .motto = "Older depths, darker still", .xsong = 0x13, .xbg = 8 },   /* the Undernet 5 and 3: orange cushions a panel each on paths a panel wide, grey square plates framed in steel with orange corners, drawn apart, told by shape; its steel joints, grey among the cushions, in a look of their own at the paths' ends, turns and crossings (JOINT_GREY, 0x1000, src/map/tiles.h); its plates plain, as the Undernet 5 lays them, the Undernet 3's blue cross its emblem (its middle's blue, 0x75C0, shown nowhere else); Black Earth (0x94:6-7) not drawn; its maps' panels laid whole (TILES_WHOLE): its cushions' paths without other paths' scraps at their joints */
+		.leads = 1, .lay = 32, .sides = 1 | 4 | SIDES_RUNS, .name = "Undernet", .short_name = "Undernet", .motto = "Older depths, darker still", .xsong = 0x13, .xbg = 8 },   /* the Undernet 5 and 3: orange cushions a panel each on paths a panel wide, grey square plates framed in steel with orange corners, drawn apart, told by shape; its steel joints, grey among the cushions, in a look of their own at the paths' ends, turns and crossings (JOINT_GREY, 0x1000, src/map/tiles.h); its plates plain, as the Undernet 5 lays them, the Undernet 3's blue cross its emblem (its middle's blue, 0x75C0, shown nowhere else); Black Earth (0x94:6-7) learned separately; its maps' panels laid whole (TILES_WHOLE): its cushions' paths without other paths' scraps at their joints */
+	/* BN4's Comp and HP maps are separate looks. Keep each with its own
+	 * palette and scripts, even where the sheet is shared. The map we draw
+	 * over is a BN6 net map whose loader preserves the imported palette. */
+#define BN4_COMPUTER(area, theme, bg) .xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x90, 0 }, \
+		.like = area, .song = 0x13, .xsong = theme, .xbg = bg
+	/* Grey plates and live red lines, separated by hue. Shape alone mixes
+	 * the two on every edge and turns whole platforms into switches. */
+	{ .group = BN4_GROUP_TOWER, .number = 0, .more = { { BN4_GROUP_TOWER, 1 } }, .styles = 0x20001000, .walk_styles = 3,
+		.lay = 15, BN4_COMPUTER(14, 0x0F, 0),
+		.name = "ElecTower Comp", .short_name = "ElecTower", .motto = "The tower's live wires" },
+	{ .group = BN4_GROUP_TOY, .number = 0, .more = { { BN4_GROUP_TOY, 1 }, { BN4_GROUP_TOY, 2 } }, .styles = 0x22008000, .walk_styles = 0x8000,
+		.pad_rooms = 64, .apart = NET_APART_PLATFORMS, .lay = 32 | 128, BN4_COMPUTER(11, 0x10, 1),
+		.name = "ToyRobo Comp", .short_name = "ToyRobo", .motto = "Inside the park's robots" },
+	{ .group = BN4_GROUP_METEOR, .number = 0, .more = { { BN4_GROUP_METEOR, 1 }, { BN4_GROUP_METEOR, 2 }, { BN4_GROUP_METEOR, 3 } },
+		.styles = 0x2000C000, .walk_styles = 0x8000, .lay = 15, BN4_COMPUTER(15, 0x11, 10),
+		.name = "Meteor Comp", .short_name = "Meteor", .motto = "The net in outer space" },
+#define BN4_HP(n, area, bg, title, words) { .group = BN4_GROUP_HP, .number = n, .styles = 0x2000C000, .walk_styles = 0x8000, \
+		.lay = 15, BN4_COMPUTER(area, BN4_SONG_NET, bg), .name = title, .short_name = title, .motto = words }
+	BN4_HP(0, 16, 2, "Aqua HP", "A sea of little crests"),
+	BN4_HP(1, 9, 11, "Pink HP", "Four rings round a garden"),
+	BN4_HP(2, 17, 12, "Lime HP", "A long walk in green"),
+	BN4_HP(3, 18, 13, "Amber HP", "A staircase in gold"),
+#define BN4_COMP(g, area, bg) { .group = g, .number = 0, .more = { { BN4_GROUP_COMP, 7 } }, .styles = 0x2000C000, .walk_styles = 0x8000, \
+		.lay = 15, BN4_COMPUTER(area, BN4_SONG_NET, bg), .name = "Panel Comp", .short_name = "Panel", .motto = "Green paths in golden panels" }
+	BN4_COMP(BN4_GROUP_COMP, 8, 3),
+	BN4_COMP(BN4_GROUP_COMP + 1, 10, 3),
+	{ .group = BN4_GROUP_UNDERNET, .number = BN4_MAP_BLACK_EARTH + 1, .more = { { BN4_GROUP_UNDERNET, BN4_MAP_BLACK_EARTH } },
+		.styles = 0x2000C000, .walk_styles = 0x8000, .apart = NET_APART_PLATFORMS, .lay = 32 | 128,
+		BN4_COMPUTER(4, BN4_SONG_UNDERNET, 17), .name = "Black Earth", .short_name = "BlackEarth", .motto = "Beyond the old Undernet" },
+	BN4_HP(4, 16, 14, "Gold HP", "A circuit in gold"),
+	BN4_HP(5, 9, 15, "Arrow HP", "Three arrows out"),
+	BN4_HP(6, 17, 16, "Grid HP", "A garden of squares"),
+	/* Its paths are a panel wide. The other two HP maps on this sheet
+	 * supply room interiors. Keep their outlines clear of the purple rings. */
+	{ .group = BN4_GROUP_HP, .number = 7, .more = { { BN4_GROUP_HP, 4 }, { BN4_GROUP_HP, 5 } },
+		.styles = 0x2000E000, .walk_styles = 0x8000, .skip_styles = 0x83A0, .lay = 15,
+		BN4_COMPUTER(18, BN4_SONG_NET, 22), .name = "Ring HP", .short_name = "Ring HP", .motto = "Five rings in violet" },
+	/* The last group repeats the panel maps. Give its battles the same
+	 * artwork with the alternate palette cycle (docs/rom/bn4.md). */
+	BN4_COMP(BN4_GROUP_COMP + 2, 10, BN4_BG_PANEL_TINT),
+#undef BN4_HP
+#undef BN4_COMP
+	{ .group = BN4_GROUP_TOY, .number = 3, .styles = 0x2000C000, .walk_styles = 0x8000,
+		.lay = 15, BN4_COMPUTER(11, 0x20, 18),
+		.name = "Dracky Comp", .short_name = "Dracky", .motto = "The park after dark" },
+#undef BN4_COMPUTER
+	/* The countries share a sheet, but their floors and colours differ.
+	 * Keep the same act, bystanders and guardians across all four. */
+#define BN4_COUNTRY(n, bg) .group = BN4_GROUP_COUNTRIES, .number = n, .walk_styles = 0x8000, \
+		.xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x94, 1 }, .like = 2, \
+		.xguard = { BN4_V1_THUNDERMAN, BN4_V1_WINDMAN }, .song = 0x13, .xsong = BN4_SONG_NET, .xbg = bg, \
+		.name = "Net countries", .short_name = "Countries", .motto = "The nets of far countries"
+	{ BN4_COUNTRY(0, 7), .styles = 0x22008000, .pad_rooms = 64, .skip_styles = 0x9078, .apart = NET_APART_PLATFORMS, .lay = 32 | 128 },
+	/* The second map has only round islands. Use the other countries'
+	 * rooms from the same sheet in its colours, omitting the green rings. */
+	{ BN4_COUNTRY(1, 19), .styles = 0x2000E000, .skip_styles = 0x8030, .lay = 15,
+		.more = { { BN4_GROUP_COUNTRIES, 3 }, { BN4_GROUP_COUNTRIES, 2 } } },
+	{ BN4_COUNTRY(3, 21), .styles = 0x2000C000, .apart = NET_APART_PLATFORMS, .lay = 32 | 128 },
+#undef BN4_COUNTRY
+	{ .group = BN4_GROUP_UNDERNET, .number = 3, .styles = 0x2000C000, .walk_styles = 0x8000,
+		.apart = NET_APART_PLATFORMS, .lay = 32 | 128, .xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x92, 0 }, .like = 5,
+		.xguard = { BN4_V1_SEARCHMAN, BN4_V1_JUNKMAN }, .song = 0x14, .xsong = BN4_SONG_UNDERNET, .xbg = 8,
+		.name = "Undernet", .short_name = "Undernet", .motto = "Older depths, darker still" },
+	/* Town 4 has its own script and uses Park's sheet. The long walk on
+	 * this map has no room interior, so learn the framed platforms too. */
+	{ .group = BN4_GROUP_TOWN, .number = 3, .more = { { BN4_GROUP_PARK, 0 }, { BN4_GROUP_PARK, 2 } },
+		.styles = 0x2000E000, .walk_styles = 0x8000, .lay = 15, .skip_styles = 0x8030,
+		.xrom = 1 + XROM_BN4_RED_SUN_US, .over = { 0x91, 1 }, .like = 1, .xguard = { BN4_V1_FIREMAN, BN4_V1_ROLL },
+		.song = 0x13, .xsong = BN4_SONG_NET, .xbg = 5, .name = "Town Area", .short_name = "Town Area", .motto = "The net between the towns" },
+	{ .group = BN4_GROUP_METEOR, .number = 4, .more = { { BN4_GROUP_METEOR, 0 }, { BN4_GROUP_METEOR, 3 } },
+		.styles = 0x2000E000, .walk_styles = 0x8000, .lay = 15, .xrom = 1 + XROM_BN4_RED_SUN_US,
+		.over = { 0x90, 0 }, .like = 15, .song = 0x13, .xsong = 0x11, .xbg = 10,
+		.name = "Meteor Comp", .short_name = "Meteor", .motto = "The net in outer space" },
 };
 
 static const XRomLayout xlayouts[XROM_COUNT] = {
 	/* (tables found by their structure beside BN6's own, docs/rom/) */
 	[XROM_BN5_DS_US] = { "Mega Man Battle Network 5: Double Team DS (USA)", "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "A5TE",
 		0x0331B4u, 0x0331CCu, 0x033FACu, 0x033FC4u, 6, 21, bn5_areas, (int)(sizeof bn5_areas / sizeof *bn5_areas), BN5_DS_SONGS,
-		0x03272Cu, { 0x15, 0x16 }, 0x08C5E8u, 0x08C9DCu, 0x08C39Cu, 0x031414u, 0x031468u, "BN5", 0x45, 0x1C, .file = "bn5ds.nds", .kit_keys_played = true,
+		0x03272Cu, { 0x15, 0x16 }, 0x08C5E8u, 0x08C9DCu, 0x08C39Cu, 0x031414u, 0x031468u, "BN5", 0x45, 0x1C, .file = "bn5ds.nds",
 		.win_songs = { BN5_SONG_VICTORY, BN5_SONG_FANFARE } },
 	/* (its tables as docs/rom/bn4.md found them; its battle backgrounds and
 	 * map routines named in bn4.h, as their records are 9 words to BN5's 7) */
@@ -601,8 +689,7 @@ static const XRomLayout xlayouts[XROM_COUNT] = {
 		.battle_songs = { BN4_SONG_BATTLE, BN4_SONG_BOSS },
 		.areas = bn4_areas, .nareas = (int)(sizeof bn4_areas / sizeof *bn4_areas),
 		.battle_bgs = 0x08563Cu, .battle_bg_anims = 0x085A50u, .battle_bg_scroll = 0x085488u, .bg_words = 9,
-		.map_enters = 0x026634u, .map_anims = 0x026688u, .tag = "BN4", .face = BN4_MUGSHOT_FACE, .file = "bn4rs.gba",
-		.kit_keys_played = true },
+		.map_enters = 0x026634u, .map_anims = 0x026688u, .tag = "BN4", .face = BN4_MUGSHOT_FACE, .file = "bn4rs.gba" },
 };
 
 /* Its own pointer trees, the same areas and slot. The remaining reads
@@ -615,7 +702,6 @@ static const XRomLayout blue_moon = {
 	.areas = bn4_areas, .nareas = (int)(sizeof bn4_areas / sizeof *bn4_areas),
 	.battle_bgs = 0x085648u, .battle_bg_anims = 0x085A5Cu, .battle_bg_scroll = 0x085494u, .bg_words = 9,
 	.map_enters = 0x026638u, .map_anims = 0x02668Cu, .tag = "BN4", .face = BN4_MUGSHOT_FACE, .file = "bn4bm.gba",
-	.kit_keys_played = true,
 };
 
 XRom XR[XROM_COUNT];
@@ -700,7 +786,7 @@ static bool ds_load(const char *path, uint8_t *view) {
 	if (!ok) return false;
 	/* Pin the complete result, including the code, art and audio. */
 	sha1_hex(view, ROM_SIZE, hex);
-	return !strcmp(hex, "46a9a4961364f069e7358ea02fa557eb96b15a93");
+	return !strcmp(hex, "d67bc530250f4f1e0ca0f8bfbfb4357fca66af0c");
 }
 
 bool xrom_load(const char *path) {

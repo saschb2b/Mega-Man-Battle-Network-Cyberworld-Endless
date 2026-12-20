@@ -1,0 +1,10 @@
+[
+ {
+  "name": "GunDelEX ignores A during startup",
+  "spec": "chip_gundelex_tap",
+  "poke5": [
+   "080EDE3E:46C0"
+  ],
+  "what": "Omit the branch on a released A. A short tap must cancel before damage."
+ }
+]

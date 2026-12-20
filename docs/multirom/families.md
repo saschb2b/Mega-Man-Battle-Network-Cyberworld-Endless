@@ -531,8 +531,8 @@ rooms filled:
   eight's last, up) stay what they were and a Navi moved later still finds
   his: the third kind's dispatch numbers from 0xDF down (VolGear's 0x19
   and 0x1A at 0xDF and 0xDE; the Navis' from 0xCC up, to below the lowest
-  a late family took), list 4's from 0xBF down to 0xB6 (below the first
-  eight's 0xC0, past BN5's Navis' 0xA0-0xB5; VolGear's fire at 0xBF,
+  a late family took), list 4's from 0xBF down to 0xBB (below the first
+  eight's 0xC0, past BN5's Navis' 0xA0-0xBA; VolGear's fire at 0xBF,
   Kilby's effect's sprite at 0xBE), their effects' ids from 0x8F down to
   0x78 and list 5's numbers from 0x97 down to 0x83 (`LATE_EFFECTS`,
   `LATE_LIST5`: below BN4's own 0x90-0x9F and 0x98-0x9F, which its Navis
@@ -601,11 +601,54 @@ rooms filled:
   game unchanged, the owner's call 7's rule). `magtect_v1`-`v3` PASS
   (MagTect's readings), four mutations caught; it visits as the others do.
 
-The other seven (Gaia, Boomer, Dharma, Weather, Spidy, Moloko, and
-Black Earth's NavShado and NavBlack) wait on their own work, their sounds'
-place decided (the pool). Measured by the generator on 9 November 2026 (a
-scratch run with each added): Spidy two sounds, its init's region 57 and
-floating, its update's order; Boomer one, its states 4 and 5 its own, its
-init's flags; Dharma three, Gaia two, Weather five (the pool's five
-slots a movs names, all of them) and Moloko two, with more of the
-engine's work their own.
+### The six visitors added on 20 December 2026
+
+All six versions of each family are installed from the player's Red Sun
+cartridge. The records feed both [encounter groups](../game/progression/encounter-groups.md)
+and the visitor roster. The two summons above keep their original role.
+The [BN4 table map](../rom/bn4.md) records how to find each state's code
+and the helpers that its attack calls.
+
+| Family | AI | Enemy ids | What the move needs |
+| --- | --- | --- | --- |
+| Spidy | 75 | 0x302–0x307 | Region 0x39 as well as float, web in third kind 0xC9. Its web sound runs on player 30 so Gregar's hit on player 22 can play at the same time. |
+| Boomer | 76 | 0x308–0x30D | Its first direction by row and its own recovery states. The returning attack uses third kind 0xC5. |
+| Dharma | 77 | 0x30E–0x313 | The puck in third kind 0xC4, its trail in fourth kind 0xFF. The puck and AirHoc share the unaligned panel read. |
+| Weather | 78 | 0x314–0x319 | Its height controls when it can be struck. Weather uses the breath chip's installed spawner. Four pairs of effects at 0x78–0x7F and the landing at 0x8E use list 5 number 0x97. |
+| Moloko | 79 | 0x31A–0x31F | The guard absorbs pending damage before the state runs. Its break effect uses id 0x80 and list 5 number 0x96. |
+| Gaia | 80 | 0x320–0x325 | It opens in animation 1. Its rocks and collision use third kinds 0xC3 and 0xC2. The allocation already taken by Gregar is reused only for Gaia itself. |
+
+The five new third-kind numbers come from the unused end of the BN4
+Navis' spare numbers. The recipes reserve them before allocating Navi
+numbers. Spidy, Boomer and Dharma take list 4 numbers 0xBD–0xBB.
+Gaia takes 0x7F above the Navis' current list 4 use. The six battle
+sprites occupy list 1 numbers 0xCB–0xD0. Their songs use fixed slots
+including 0x382–0x385 and the chip slots for shared sounds.
+
+Run `tools/xrecipe_bn4.py --check` with both cartridges, and check
+`tools/xnavirecipe_bn4.py --check` and `tools/xchiprecipe_bn4.py --check`
+against the same inputs. The battle comparisons are named by family
+and version, from `spidy_v1` through `gaia_v3ex`. In addition to
+comparing the two games, the mutation tests put an original state
+number into each guest's moved code. Every one changes the action
+seen by the comparison. The `xrom-viruses/bn4` scenarios check the
+battle name, deletion, result and return to a layer.
+
+Each of the 36 comparisons passes 1,200 fight frames. Weather and Gaia
+start with MegaMan at (1,1). `weather_v1_hit` also puts him at (2,2)
+for 300 frames, with a 20 HP hit at t92 in Red Sun and t93 in Gregar.
+Spidy V3 and V3EX run the long comparison with MegaMan protected.
+Their two unprotected 300-frame comparisons include hits of 160 and
+320 HP for V3 and 200 and 400 for V3EX. The second hit starts
+[Gregar's anger](../devtools/differential.md) in both cases. If the
+battle continues, the next hit makes Red Sun's MegaMan flinch and
+Gregar's stay in his action. That engine difference remains in play.
+No status or timing changes are made to MegaMan in the run.
+
+The [differential](../devtools/differential.md) compares Gaia's
+immobilization and hole countdowns directly. It derives Gregar's
+white flash and the closing panel's blink from their timers. On the
+t198 and t199 pair with MegaMan at (2,2), changing either hold
+duration, either flag, either shader or the timer phase independently
+rejected the flash comparison. GutsMan V1 still passes with his
+rock debris ranked separately.

@@ -1,0 +1,15 @@
+{
+ "bn4": "0xa8",
+ "bn6": "0x285",
+ "clock": "state",
+ "foes": [
+  "0x49",
+  "0x4a",
+  "0x4b",
+  "0x4c",
+  "0x4d",
+  "0x4e"
+ ],
+ "what": "Weather's breath sound 0xa8 in the grown song table",
+ "why": "Weather's breath plays 0xa8 at 0x080D3E80. The breath chips install the same song in slot 0x285 for all callers."
+}

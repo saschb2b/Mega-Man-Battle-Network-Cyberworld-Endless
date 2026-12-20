@@ -55,6 +55,8 @@
 #define XV_SHIM_RANGE_SIZE   16   /* a NameID range's shim */
 #define XV_SHIM_CMP_SIZE     28   /* a chip compare's */
 #define XV_SHIM_PRESTEP_MAX  0x70 /* a pre-step's, at most */
+#define XV_SHIM_DAMAGE_SIZE  8
+void xvirus_shim_damage(uint8_t out[XV_SHIM_DAMAGE_SIZE]);
 #define XV_SHIM_ENTRY_SIZE   8    /* an entry's */
 #define XV_SHIM_SIDE_SIZE    24   /* a direction's (XVirusFamily.sides) */
 #define XV_SHIM_PAUSED_SIZE  28   /* a paused present's */
@@ -97,6 +99,10 @@ uint32_t xvirus_shim_r4_to(uint32_t was);
  * within a call's reach: a tail of a routine past its push {lr}), then pops
  * pc: false where it is not. */
 bool xvirus_shim_entry(uint8_t out[XV_SHIM_ENTRY_SIZE], uint32_t at, uint32_t to);
+
+/* The same entry for a collision set-up. Its tail returns with pop {pc}.
+ * Supply the allocation from its object so the projectile can allocate its own. */
+bool xvirus_shim_collision(uint8_t out[XV_SHIM_ENTRY_SIZE], uint32_t at, uint32_t to);
 
 /* The shim at `at` (word-aligned) a call to its game's direction rule is
  * aimed at (BN4's, 0 none, 1 up, 2 down, 3 left and 4 right by the screen):

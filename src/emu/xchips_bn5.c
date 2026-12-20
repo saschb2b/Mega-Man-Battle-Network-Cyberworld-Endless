@@ -12,6 +12,8 @@
 #include "xchips_code.h"
 #include "xnavi_recipe.h"
 
+const XvSprite xchips_otenko = { 3, 0x49, 3, 0xE3, XC_ART + 0x50800, 0x800 };
+
 /* ---- BusterArm: BN5's 080EBB97, a helper (installed once, before the units) ---- */
 
 static const XvBlock busterarm_blocks[] = {
@@ -5341,6 +5343,324 @@ static const XvType protoman_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 1, 0x3C,
 	.imms = protoman_imms, .nimms = (int)(sizeof protoman_imms / sizeof *protoman_imms), \
 	.numbers = protoman_numbers, .nnumbers = (int)(sizeof protoman_numbers / sizeof *protoman_numbers), \
 	.types = protoman_types, .ntypes = (int)(sizeof protoman_types / sizeof *protoman_types) }
+/* ---- OmegaRkt: BN5's support 0x3e (080E972B) as BN6's 0x68 ---- */
+
+static const XvBlock omegarkt_blocks[] = {
+	{ 0x080DD5B4, 0x080DD820, XC_CODE + 0x10850, 0xEFB451B0u },
+	{ 0x080E1240, 0x080E125C, XC_CODE + 0x10AC0, 0x5DA9105Fu },
+	{ 0x080E96A4, 0x080E974C, XC_CODE + 0x10AE0, 0x30ABEC1Du },
+};
+static const XvData omegarkt_data[] = {
+	{ 0x080DD5C2, 0x080DD5C4, XV_RAW },
+	{ 0x080DD5C4, 0x080DD5C8, XV_POOL },
+	{ 0x080DD5C8, 0x080DD5D4, XV_TABLE },
+	{ 0x080DD63E, 0x080DD640, XV_RAW },
+	{ 0x080DD640, 0x080DD644, XV_POOL },
+	{ 0x080DD644, 0x080DD650, XV_TABLE },
+	{ 0x080DD7F8, 0x080DD7FC, XV_POOL },
+	{ 0x080DD7FC, 0x080DD810, XV_RAW },
+	{ 0x080DD810, 0x080DD820, XV_POOL },
+	{ 0x080E96B2, 0x080E96B4, XV_RAW },
+	{ 0x080E96B4, 0x080E96B8, XV_POOL },
+	{ 0x080E96B8, 0x080E96C4, XV_TABLE },
+	{ 0x080E96D2, 0x080E96D4, XV_RAW },
+	{ 0x080E96D4, 0x080E96D8, XV_POOL },
+	{ 0x080E96D8, 0x080E96E8, XV_TABLE },
+};
+static const XvPair omegarkt_calls[] = {
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x0800F198, 0x08011504 },   /* map:bytes, SAME */
+	{ 0x08016B1A, 0x0801A018 },   /* project:cangard, DIFF (audited) */
+	{ 0x080167B0, 0x0801A00E },   /* project:cangard, DIFF (audited) */
+	{ 0x080186A8, 0x0801BBAC },   /* project:cangard, SAME */
+	{ 0x08016B88, 0x0801A074 },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x0800C6AC, 0x0800E2AC },   /* project:cangard, SAME */
+	{ 0x08016B60, 0x0801A04C },   /* project:cangard, SAME */
+	{ 0x08030E1C, 0x080302A8 },   /* map:calls, SAME */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x0800F1EE, 0x0801155A },   /* map:bytes, SAME */
+	{ 0x080C4EAE, 0x080C6C16 },   /* map:calls+bytes, SAME */
+	{ 0x0800C676, 0x0800E276 },   /* project:cangard, SAME */
+	{ 0x080DFFD2, 0x080E1932 },   /* project:cangard, SAME */
+	{ BN5_SPAWN_4, XV_SPAWN_4 },   /* the dispatch's spawner */
+};
+static const XvPair omegarkt_words[] = {
+	{ 0x08009FB3, 0x0800B917 },
+	{ 0x08009FE9, 0x0800B94D },
+	{ 0x0800A01B, 0x0800B9B1 },
+	{ 0x0800A2F1, 0x0800BC89 },
+	{ 0x0800A327, 0x0800BD35 },
+	{ 0x080138EB, 0x08016C8B },
+};
+static const XvImm omegarkt_imms[] = {
+	{ 0x080DD604, THUMB_LDR, 1, 0, 0x68, 0x70 },   /* collision data +0x68 in BN5, +0x70 in BN6 */
+};
+static const XvNumber omegarkt_numbers[] = {
+	{ 0x080DD810, 0x01000C51, 0x01000CE4 },
+	{ 0x080DD814, 0x06050300, 0x06050300 },
+	{ 0x080DD818, 0x0405FF04, 0x0405FF04 },
+	{ 0x080DD81C, 0x0405FF0F, 0x0405FF0F },
+};
+static const XvSprite omegarkt_sprites[] = {
+	{ 3, 0x51, 3, 0xE4, XC_ART + 0x4A800, 0x800 },
+};
+static const XvType omegarkt_types[] = { { 3, 0xB9, XV_TYPE_MOVED }, { 4, 0x0A, XV_TYPE_SHARED }, { 4, 0x79, XV_TYPE_MOVED } };
+
+#define OMEGARKT_CODE { .name = "OmegaRkt (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = omegarkt_blocks, .nblocks = (int)(sizeof omegarkt_blocks / sizeof *omegarkt_blocks), \
+	.data = omegarkt_data, .ndata = (int)(sizeof omegarkt_data / sizeof *omegarkt_data), \
+	.calls = omegarkt_calls, .ncalls = (int)(sizeof omegarkt_calls / sizeof *omegarkt_calls), \
+	.words = omegarkt_words, .nwords = (int)(sizeof omegarkt_words / sizeof *omegarkt_words), \
+	.imms = omegarkt_imms, .nimms = (int)(sizeof omegarkt_imms / sizeof *omegarkt_imms), \
+	.numbers = omegarkt_numbers, .nnumbers = (int)(sizeof omegarkt_numbers / sizeof *omegarkt_numbers), \
+	.sprites = omegarkt_sprites, .nsprites = (int)(sizeof omegarkt_sprites / sizeof *omegarkt_sprites), \
+	.types = omegarkt_types, .ntypes = (int)(sizeof omegarkt_types / sizeof *omegarkt_types) }
+/* ---- LeaderR: BN5's navi 0x15 (080BE53F) as BN6's 0x32 ---- */
+
+static const XvBlock leaderr_blocks[] = {
+	{ 0x080BE2B0, 0x080BE6C4, XC_CODE + 0x10B90, 0x1280DAA5u },
+	{ 0x080BEBD8, 0x080BEEE4, XC_CODE + 0x10FB0, 0xEAD6068Au },
+	{ 0x080E1240, 0x080E125C, XC_CODE + 0x112C0, 0x5DA9105Fu },
+	{ 0x080EA1D4, 0x080EA2A4, XC_CODE + 0x112E0, 0x1E0BD4FDu },
+};
+static const XvData leaderr_data[] = {
+	{ 0x080BE2C2, 0x080BE2C4, XV_RAW },
+	{ 0x080BE2C4, 0x080BE2C8, XV_POOL },
+	{ 0x080BE2C8, 0x080BE2D4, XV_TABLE },
+	{ 0x080BE33C, 0x080BE340, XV_POOL },
+	{ 0x080BE340, 0x080BE354, XV_TABLE },
+	{ 0x080BE3EC, 0x080BE3F0, XV_POOL },
+	{ 0x080BE3F0, 0x080BE400, XV_TABLE },
+	{ 0x080BE5CA, 0x080BE5CC, XV_RAW },
+	{ 0x080BE5CC, 0x080BE5D0, XV_POOL },
+	{ 0x080BE5D0, 0x080BE5D8, XV_RAW },
+	{ 0x080BE644, 0x080BE648, XV_POOL },
+	{ 0x080BE648, 0x080BE650, XV_RAW },
+	{ 0x080BE678, 0x080BE67C, XV_POOL },
+	{ 0x080BE67C, 0x080BE684, XV_RAW },
+	{ 0x080BE69E, 0x080BE6A0, XV_RAW },
+	{ 0x080BE6A0, 0x080BE6A4, XV_POOL },
+	{ 0x080BE6A4, 0x080BE6AC, XV_RAW },
+	{ 0x080BE6AC, 0x080BE6C4, XV_POOL },
+	{ 0x080BEBEA, 0x080BEBEC, XV_RAW },
+	{ 0x080BEBEC, 0x080BEBF0, XV_POOL },
+	{ 0x080BEBF0, 0x080BEBFC, XV_TABLE },
+	{ 0x080BEC5A, 0x080BEC5C, XV_RAW },
+	{ 0x080BEC5C, 0x080BEC60, XV_POOL },
+	{ 0x080BEC60, 0x080BEC74, XV_TABLE },
+	{ 0x080BECF8, 0x080BECFC, XV_POOL },
+	{ 0x080BECFC, 0x080BED04, XV_TABLE },
+	{ 0x080BEDA8, 0x080BEDAC, XV_POOL },
+	{ 0x080BEDAC, 0x080BEDB8, XV_RAW },
+	{ 0x080BEEB8, 0x080BEEC0, XV_POOL },
+	{ 0x080BEEC0, 0x080BEEC8, XV_RAW },
+	{ 0x080BEEC8, 0x080BEED0, XV_RAW },
+	{ 0x080BEED0, 0x080BEEE4, XV_POOL },
+	{ 0x080EA1E6, 0x080EA1E8, XV_RAW },
+	{ 0x080EA1E8, 0x080EA1EC, XV_POOL },
+	{ 0x080EA1EC, 0x080EA1F8, XV_TABLE },
+	{ 0x080EA242, 0x080EA244, XV_RAW },
+	{ 0x080EA244, 0x080EA248, XV_POOL },
+	{ 0x080EA248, 0x080EA250, XV_TABLE },
+	{ 0x080EA298, 0x080EA2A0, XV_RAW },
+	{ 0x080EA2A0, 0x080EA2A4, XV_POOL },
+};
+static const XvPair leaderr_calls[] = {
+	{ 0x080186F0, 0x0801BBF4 },   /* map:bytes, SAME */
+	{ 0x08018926, 0x0801BE2A },   /* map:bytes, SAME */
+	{ 0x0800DA82, 0x0800FCFC },   /* map:bytes, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800B368, 0x0800CCA6 },   /* map:calls+bytes, SAME */
+	{ 0x080EA298, 0x080EAF40 },   /* search, by place, SAME */
+	{ 0x0800D1D2, 0x0800F2B6 },   /* map:bytes, SAME */
+	{ 0x080B9CAE, XN_OBJECTS + 0x252 },   /* the moved objects, SAME */
+	{ 0x080C4EAE, 0x080C6C16 },   /* map:calls+bytes, SAME */
+	{ 0x0800C88E, 0x0800E456 },   /* project:cangard, SAME */
+	{ 0x0800C676, 0x0800E276 },   /* project:cangard, SAME */
+	{ 0x080DFFD2, 0x080E1932 },   /* project:cangard, SAME */
+	{ 0x08030E1C, 0x080302A8 },   /* map:calls, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ 0x0800B334, 0x0800CC72 },   /* map:bytes, SAME */
+	{ 0x0800B348, 0x0800CC86 },   /* map:bytes, SAME */
+	{ 0x0800AFB0, 0x0800C8F8 },   /* map:calls, LAYOUT */
+	{ 0x0800F0E4, 0x08010DF6 },   /* Colonel companion, LAYOUT */
+	{ 0x0800F0FC, 0x08011044 },   /* Colonel companion, LAYOUT */
+	{ BN5_SPAWN_4, XV_SPAWN_4 },   /* the dispatch's spawner */
+	{ 0x080186A8, 0x0801BBAC },   /* project:cangard, SAME */
+	{ 0x08015140, 0x08018810 },   /* map:calls, DIFF (audited) */
+};
+static const XvPair leaderr_words[] = {
+	{ 0x0800325D, 0x08003459 },
+};
+static const XvImm leaderr_imms[] = {
+	{ 0x080BEC34, THUMB_MOVS, 0, 0, 0x7, 0x1 },   /* LeaderR uses the installed Colonel companion */
+	{ 0x080BEC36, THUMB_MOVS, 1, 0, 0x0, 0x20 },   /* LeaderR uses the installed Colonel companion */
+	{ 0x080BED62, THUMB_ADDS, 0, 0, 0x48, 0xA8 },   /* its effects 0x48-0x4a in BN5, 0xa8-0xaa in BN6: LeaderR uses the same three shots as Colonel, effect 0x48 plus object byte 5 */
+	{ 0x080BEE00, THUMB_MOVS, 0, 0, 0x7, 0x1 },   /* LeaderR uses the installed Colonel companion */
+	{ 0x080BEE02, THUMB_MOVS, 1, 0, 0x0, 0x20 },   /* LeaderR uses the installed Colonel companion */
+	{ 0x080EA222, THUMB_MOVS, 1, 0, 0x0, 0x0 },   /* MegaMan's point 0x0: LeaderR uses the foot of the sprite, x two pixels further right in Gregar as for point 0x1A */
+};
+static const XvNumber leaderr_numbers[] = {
+	{ 0x080BE6AC, 0x01030801, 0x0103082B },
+	{ 0x080BE6BC, 0x0705FF04, 0x0705FF04 },
+	{ 0x080BEED0, 0x01030807, 0x01030820 },
+	{ 0x080EA2A0, 0x00001408, 0x000014FA },
+};
+static const XvSprite leaderr_sprites[] = {
+	{ 5, 0x08, 5, 0xFA, XC_ART + 0x4B000, 0x3800 },
+};
+static const XvType leaderr_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 1, 0x20, XV_TYPE_MOVED }, { 1, 0x22, XV_TYPE_MOVED }, { 4, 0x0A, XV_TYPE_SHARED }, { 4, 0x85, XV_TYPE_MOVED } };
+
+#define LEADERR_CODE { .name = "LeaderR (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = leaderr_blocks, .nblocks = (int)(sizeof leaderr_blocks / sizeof *leaderr_blocks), \
+	.data = leaderr_data, .ndata = (int)(sizeof leaderr_data / sizeof *leaderr_data), \
+	.calls = leaderr_calls, .ncalls = (int)(sizeof leaderr_calls / sizeof *leaderr_calls), \
+	.words = leaderr_words, .nwords = (int)(sizeof leaderr_words / sizeof *leaderr_words), \
+	.imms = leaderr_imms, .nimms = (int)(sizeof leaderr_imms / sizeof *leaderr_imms), \
+	.numbers = leaderr_numbers, .nnumbers = (int)(sizeof leaderr_numbers / sizeof *leaderr_numbers), \
+	.sprites = leaderr_sprites, .nsprites = (int)(sizeof leaderr_sprites / sizeof *leaderr_sprites), \
+	.types = leaderr_types, .ntypes = (int)(sizeof leaderr_types / sizeof *leaderr_types) }
+/* ---- ChaosL: BN5's navi 0x1d (080C3367) as BN6's 0x3a ---- */
+
+static const XvBlock chaosl_blocks[] = {
+	{ 0x080C2FA0, 0x080C33A6, XC_CODE + 0x113B0, 0x8C51FDCDu },
+	{ 0x080C399E, 0x080C39BE, XC_CODE + 0x117C2, 0x94C16A2Eu },
+	{ 0x080D6AB0, 0x080D6AE2, XC_CODE + 0x117F0, 0x6F0489AEu },
+	{ 0x080E5B28, 0x080E5CB2, XC_CODE + 0x11830, 0x96E84C57u },
+	{ 0x080E6098, 0x080E60CE, XC_CODE + 0x119C0, 0xA1AF9740u },
+};
+static const XvData chaosl_data[] = {
+	{ 0x080C2FB2, 0x080C2FB4, XV_RAW },
+	{ 0x080C2FB4, 0x080C2FB8, XV_POOL },
+	{ 0x080C2FB8, 0x080C2FC4, XV_TABLE },
+	{ 0x080C30DE, 0x080C30E0, XV_RAW },
+	{ 0x080C30E0, 0x080C30E4, XV_POOL },
+	{ 0x080C30E4, 0x080C30F4, XV_RAW },
+	{ 0x080C30F4, 0x080C30FC, XV_POOL },
+	{ 0x080C310A, 0x080C310C, XV_RAW },
+	{ 0x080C310C, 0x080C3110, XV_POOL },
+	{ 0x080C3110, 0x080C3124, XV_TABLE },
+	{ 0x080C31A2, 0x080C31A4, XV_RAW },
+	{ 0x080C31A4, 0x080C31A8, XV_POOL },
+	{ 0x080C31A8, 0x080C31C8, XV_RAW },
+	{ 0x080C3268, 0x080C326C, XV_POOL },
+	{ 0x080C3310, 0x080C3318, XV_POOL },
+	{ 0x080E5B36, 0x080E5B38, XV_RAW },
+	{ 0x080E5B38, 0x080E5B3C, XV_POOL },
+	{ 0x080E5B3C, 0x080E5B48, XV_TABLE },
+	{ 0x080E5B9A, 0x080E5B9C, XV_RAW },
+	{ 0x080E5B9C, 0x080E5BA0, XV_POOL },
+	{ 0x080E5BA0, 0x080E5BAC, XV_TABLE },
+};
+static const XvPair chaosl_calls[] = {
+	{ 0x080186F0, 0x0801BBF4 },   /* map:bytes, SAME */
+	{ 0x080DFFD2, 0x080E1932 },   /* project:cangard, SAME */
+	{ 0x080C39BE, 0x080C5F20 },   /* search, by place, SAME */
+	{ 0x0800325C, 0x08003458 },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0810567C, 0x0810AA2A },   /* project:handi, SAME */
+	{ 0x08012C1E, 0x08015E46 },   /* map:bytes, SAME */
+	{ 0x080029B8, 0x08E00C00 },   /* a stub, STUB */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x0800C676, 0x0800E276 },   /* project:cangard, SAME */
+	{ 0x0800C69C, 0x0800E29C },   /* project:cangard, SAME */
+	{ 0x08002650, 0x080026E4 },   /* project:cangard, SAME */
+	{ 0x08002DF4, 0x08002F90 },   /* project:cangard, SAME */
+	{ 0x08002C10, 0x08002DA4 },   /* project:cangard, SAME */
+	{ 0x08002610, 0x080026A4 },   /* project:cangard, SAME */
+	{ 0x08002CA8, 0x08002E3C },   /* map:bytes, SAME */
+	{ 0x08002E22, 0x08002FBE },   /* map:bytes, SAME */
+	{ 0x08002BEC, 0x08002D80 },   /* project:cangard, SAME */
+	{ 0x0800C88E, 0x0800E456 },   /* project:cangard, SAME */
+	{ 0x08002DC0, 0x08002F5C },   /* project:cangard, SAME */
+	{ 0x08002D34, 0x08002ED0 },   /* map:bytes, SAME */
+	{ BN5_SPAWN_1, XV_SPAWN_1 },   /* the dispatch's spawner */
+	{ BN5_SPAWN_3, XV_SPAWN_3 },   /* the dispatch's spawner */
+	{ 0x08002630, 0x080026C4 },   /* map:calls+bytes, SAME */
+	{ 0x08002D5A, 0x08002EF6 },   /* map:bytes, SAME */
+	{ 0x08002AE6, 0x08002C7A },   /* map:calls+bytes, SAME */
+	{ BN5_SPAWN_4, XV_SPAWN_4 },   /* the dispatch's spawner */
+};
+static const XvPair chaosl_words[] = {
+	{ 0x0800325D, 0x08003459 },
+};
+static const XvImm chaosl_imms[] = {
+	{ 0x080C31D4, THUMB_MOVS, 2, 0, 0x1C, 0xF9 },   /* its sprite: list 5 0x1c in BN5, 0xf9 in BN6 (BN5's copied there) */
+	{ 0x080C3206, THUMB_MOVS, 2, 0, 0x13, 0x33 },   /* BN5's Navi 19's battle sprite: list 2 0x13 in BN5, 0x33 in BN6 (the Navis') */
+	{ 0x080E5B4E, THUMB_MOVS, 2, 0, 0x14, 0x35 },   /* BN5's Navi 20's battle sprite: list 2 0x14 in BN5, 0x35 in BN6 (the Navis') */
+};
+static const XvSprite chaosl_sprites[] = {
+	{ 5, 0x1C, 5, 0xF9, XC_ART + 0x4E800, 0x2000 },
+};
+static const XvType chaosl_types[] = { { 1, 0x51, XV_TYPE_MOVED }, { 1, 0x57, XV_TYPE_SHARED }, { 3, 0x82, XV_TYPE_SHARED }, { 4, 0x47, XV_TYPE_MOVED }, { 4, 0x4B, XV_TYPE_SHARED } };
+
+#define CHAOSL_CODE { .name = "ChaosL (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = chaosl_blocks, .nblocks = (int)(sizeof chaosl_blocks / sizeof *chaosl_blocks), \
+	.data = chaosl_data, .ndata = (int)(sizeof chaosl_data / sizeof *chaosl_data), \
+	.calls = chaosl_calls, .ncalls = (int)(sizeof chaosl_calls / sizeof *chaosl_calls), \
+	.words = chaosl_words, .nwords = (int)(sizeof chaosl_words / sizeof *chaosl_words), \
+	.imms = chaosl_imms, .nimms = (int)(sizeof chaosl_imms / sizeof *chaosl_imms), \
+	.sprites = chaosl_sprites, .nsprites = (int)(sizeof chaosl_sprites / sizeof *chaosl_sprites), \
+	.types = chaosl_types, .ntypes = (int)(sizeof chaosl_types / sizeof *chaosl_types) }
+/* ---- GunDelEX: BN5's attack 0x2f (080EDDA1) as BN6's 0x7f ---- */
+
+static const XvBlock gundelex_blocks[] = {
+	{ 0x080E5CB8, 0x080E5CD8, XC_CODE + 0x11A00, 0x4236A9FBu },
+	{ 0x080E5D2C, 0x080E5DC4, XC_CODE + 0x11A20, 0x7F1E2EAAu },
+	{ 0x080EDDA0, 0x080EDF8C, XC_CODE + 0x11AC0, 0x17C17095u },
+};
+static const XvData gundelex_data[] = {
+	{ 0x080E5CC6, 0x080E5CC8, XV_RAW },
+	{ 0x080E5CC8, 0x080E5CCC, XV_POOL },
+	{ 0x080E5CCC, 0x080E5CD8, XV_TABLE },
+	{ 0x080EDDC0, 0x080EDDC8, XV_POOL },
+	{ 0x080EDDC8, 0x080EDDD4, XV_TABLE },
+	{ 0x080EDE92, 0x080EDE94, XV_RAW },
+	{ 0x080EDE94, 0x080EDEA0, XV_POOL },
+	{ 0x080EDEA0, 0x080EDEB0, XV_RAW },
+	{ 0x080EDEB0, 0x080EDEB4, XV_RAW },
+	{ 0x080EDF7E, 0x080EDF80, XV_RAW },
+	{ 0x080EDF80, 0x080EDF8C, XV_POOL },
+};
+static const XvPair gundelex_calls[] = {
+	{ 0x08008A78, 0x0800A098 },   /* project:cangard, SAME */
+	{ 0x08000598, 0x080005CC },   /* project:cangard, SAME */
+	{ 0x0800C6C0, 0x0800E2C0 },   /* map:calls+bytes, SAME */
+	{ 0x080186A8, 0x0801BBAC },   /* project:cangard, SAME */
+	{ BN5_SPAWN_4, XV_SPAWN_4 },   /* the dispatch's spawner */
+	{ 0x0800DD5E, 0x0800FFFE },   /* map:calls+bytes, SAME */
+	{ 0x0800E2C2, 0x0801056A },   /* map:calls, DIFF (audited) */
+	{ 0x08016C42, 0x0801A152 },   /* project:cangard, SAME */
+	{ 0x0800D1D2, 0x0800F2B6 },   /* map:bytes, SAME */
+	{ 0x0800DB3C, 0x0800FDB6 },   /* map:calls+bytes, SAME */
+	{ 0x080B9CAE, XN_OBJECTS + 0x252 },   /* the moved objects, SAME */
+	{ 0x080090E8, 0x0800A8F8 },   /* map:bytes, SAME */
+	{ 0x0800E0B0, 0x0801032C },   /* map:bytes, SAME */
+	{ 0x08010DEE, 0x08013774 },   /* map:calls+bytes, SAME */
+	{ 0x0800C6CA, 0x0800E2CA },   /* project:cangard, SAME */
+	{ 0x08008B6E, 0x0800A18E },   /* project:cangard, SAME */
+	{ 0x080C4E72, 0x080C6BDA },   /* map:bytes, SAME */
+	{ 0x0800AFC2, 0x0800C90A },   /* map:bytes, DIFF (audited) */
+	{ 0x080E5DC4, 0x080E707E },   /* search, by place, SAME */
+};
+static const XvPair gundelex_words[] = {
+	{ 0x0800325D, 0x08003459 },
+	{ 0x080E5CD9, 0x080E6F8D },
+	{ 0x080EDF8D, 0x080EEFB9 },
+};
+static const XvType gundelex_types[] = { { 1, 0x05, XV_TYPE_SHARED }, { 4, 0x48, XV_TYPE_MOVED } };
+
+#define GUNDELEX_CODE { .name = "GunDelEX (BN5's)", .game = XROM_BN5_DS_US, \
+	.blocks = gundelex_blocks, .nblocks = (int)(sizeof gundelex_blocks / sizeof *gundelex_blocks), \
+	.data = gundelex_data, .ndata = (int)(sizeof gundelex_data / sizeof *gundelex_data), \
+	.calls = gundelex_calls, .ncalls = (int)(sizeof gundelex_calls / sizeof *gundelex_calls), \
+	.words = gundelex_words, .nwords = (int)(sizeof gundelex_words / sizeof *gundelex_words), \
+	.types = gundelex_types, .ntypes = (int)(sizeof gundelex_types / sizeof *gundelex_types) }
 const XChipUnit xchips_bn5[] = {
 	{ XCHIP_HELPER, 0x00, 0x00, 0x080EBB97, XC_HOMES + 0x0, BUSTERARM_CODE, NULL, 0, 0x00 },
 	{ XCHIP_HELPER, 0x00, 0x00, 0x080D3287, XC_HOMES + 0x400, SHAKE_CODE, NULL, 0, 0x00 },
@@ -5412,5 +5732,9 @@ const XChipUnit xchips_bn5[] = {
 	{ XCHIP_NAVI, 0x08, 0x25, 0x080BB1A3, XC_HOMES + 0x10C00, MAGNETMAN_CODE, magnetman_songs, (int)(sizeof magnetman_songs / sizeof *magnetman_songs), 0x8000 },
 	{ XCHIP_NAVI, 0x09, 0x26, 0x080BBD45, XC_HOMES + 0x11000, MEDDY_CODE, NULL, 0, 0x10000 },
 	{ XCHIP_NAVI, 0x03, 0x20, 0x080C1AE9, XC_HOMES + 0x11400, PROTOMAN_CODE, NULL, 0, 0x800 },
+	{ XCHIP_SUPPORT, 0x3E, 0x68, 0x080E972B, XC_HOMES + 0x11800, OMEGARKT_CODE, NULL, 0, 0x00 },
+	{ XCHIP_NAVI, 0x15, 0x32, 0x080BE53F, XC_HOMES + 0x11C00, LEADERR_CODE, NULL, 0, 0x801 },
+	{ XCHIP_NAVI, 0x1D, 0x3A, 0x080C3367, XC_HOMES + 0x12000, CHAOSL_CODE, NULL, 0, 0x280000 },
+	{ XCHIP_ATTACK, 0x2F, 0x7F, 0x080EDDA1, XC_HOMES + 0x12400, GUNDELEX_CODE, NULL, 0, 0x00 },
 };
 const int xchips_bn5_count = (int)(sizeof xchips_bn5 / sizeof *xchips_bn5);

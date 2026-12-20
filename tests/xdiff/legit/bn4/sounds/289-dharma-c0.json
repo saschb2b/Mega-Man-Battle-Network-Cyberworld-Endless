@@ -1,0 +1,15 @@
+{
+ "bn4": "0xc0",
+ "bn6": "0x289",
+ "clock": "state",
+ "foes": [
+  "0x3d",
+  "0x3e",
+  "0x3f",
+  "0x40",
+  "0x41",
+  "0x42"
+ ],
+ "what": "Dharma's sound 0xc0 in the grown song table",
+ "why": "Red Sun plays the puck launch through 0x080D282C. Dharma shares AirHoc's launch in the grown slot 0x289."
+}

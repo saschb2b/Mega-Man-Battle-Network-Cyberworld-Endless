@@ -204,6 +204,23 @@ bool xvirus_shim_entry(uint8_t out[XV_SHIM_ENTRY_SIZE], uint32_t at, uint32_t to
 	return done(&a) && a.n == XV_SHIM_ENTRY_SIZE;
 }
 
+/* Moloko's guard reads BN4_COLL_FINAL_DAMAGE into r1, then compares it to 0.
+ * BN6's offset is past the limit of an immediate ldrh. */
+void xvirus_shim_damage(uint8_t out[XV_SHIM_DAMAGE_SIZE]) {
+	put16(out, 0x2100 | BN6_COLL_FINAL_DAMAGE);   /* movs r1,#offset */
+	put16(out + 2, 0x5A59);                      /* ldrh r1,[r3,r1] */
+	put16(out + 4, 0x2900);                      /* cmp r1,#0 */
+	put16(out + 6, 0x4770);                      /* bx lr */
+}
+
+bool xvirus_shim_collision(uint8_t out[XV_SHIM_ENTRY_SIZE], uint32_t at, uint32_t to) {
+	Asm a = { out, XV_SHIM_ENTRY_SIZE, 0, at, (at & 3) != 0 || !(to & 1), { 0 }, { { 0 } }, 0 };
+	half(&a, PUSH_LR);
+	half(&a, LDR_I(0, 5, BN6_T1_COLLISION));
+	bl(&a, to & ~1u);   /* the init tail ends in pop {pc} */
+	return done(&a) && a.n == XV_SHIM_ENTRY_SIZE;
+}
+
 /* ---- a direction numbered by the side ---- */
 
 bool xvirus_shim_side(uint8_t out[XV_SHIM_SIDE_SIZE], uint32_t at, uint32_t rule) {

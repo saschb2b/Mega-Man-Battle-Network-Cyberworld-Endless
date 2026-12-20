@@ -66,6 +66,7 @@ typedef struct {
 	uint8_t sprite;        /* Sprite only, for a BN4 chip whose Navi has no moved battle. Its list 2 number, 0 otherwise. */
 } XChipUnit;
 
+extern const XvSprite xchips_otenko;
 extern const XChipUnit xchips_bn5[];
 extern const int xchips_bn5_count;
 

@@ -5,7 +5,7 @@ ROMs (docs/multirom/bn4-chips.md, The build plan's unit 2).
 A BN4 chip takes a row where the run has no chip it is: none of BN6's own of its name, none of the registry's of BN5's
 of its name, and for an SP or a DS none by its Navi's V1 (the engine's rules, src/core/xchips.c's pair_bn4, mirrored
 here on the names in BN6's codes). BugCharg has none (it reads the NaviCust's bugs: the owner's rule for BN5's), and
-ProtoMan's DS none (BN6's ProtoMan has no DS chip; it pays the stand-in). Numbers only: BN4's id, its id in BN6's
+ProtoMan's DS uses the DS cartridge's chip. Numbers only: BN4's id, its id in BN6's
 tables, its codes, class and MB, which a placeholder keeps where BN4's ROM is not read; the names are comments.
 
 The ids, fixed here for good (a saved folder names them): 527-602, which have a pack entry today (docs/rom/chips-code.md,
@@ -284,7 +284,6 @@ def rows(r):
         else:
             new.append(x)
     # (an SP or a DS whose Navi's V1 the run has: the run's chip of that version, where it has one)
-    out_by_navi = set()
     for x in list(new):
         rx = rec('bn4', x)
         if rx[BN4_CLASS] != 1 or rx[PARAMS] not in (SP, DS):
@@ -292,13 +291,18 @@ def rows(r):
         v = x - (rx[PARAMS] - SP + 1)
         rv = rec('bn4', v)
         if v in paid and rv[BN4_CLASS] == 1 and rv[PARAMS] == 0 and rv[FAMILY:SUB + 1] == rx[FAMILY:SUB + 1]:
-            # (the registry's row of BN5's id as many after the V1's; BN6's own SP; else none: Roll's two and ProtoMan's DS)
+            # (the registry's row of BN5's id as many after the V1's; BN6's own SP; else none)
             v5 = next((j for j in reg if reg[j][0] == paid[v] and reg[j][1] not in ('SAME', 'ALIAS')), 0)
-            if v5 and (v5 + rx[PARAMS] - SP + 1) in reg:
+            if not v5 and rx[PARAMS] == DS:
+                v5 = next((j for j in reg if reg[j][0] == paid[v] and reg[j][1] == 'SAME'), 0)
+            j = v5 + rx[PARAMS] - SP + 1
+            if v5 and j in reg and reg[j][1] not in ('SAME', 'ALIAS') and rec('bn5', j)[PARAMS] == rx[PARAMS]:
                 new.remove(x)
-            elif not v5 and spell(names['bn4'][v]) == 'ProtoMan':
-                new.remove(x)
-                out_by_navi.add(x)
+            elif not v5 and rx[PARAMS] == SP:
+                group = rec('bn6', paid[v])[FAMILY:SUB + 1]
+                if any(rec('bn6', i)[FAMILY:SUB + 1] == group and names['bn6'][i].endswith(b'\x43')
+                       for i in range(1, COUNT['bn6'])):
+                    new.remove(x)
     new = [x for x in new if x not in OUT_OF]
     missing = [x for x in FIRST if x not in new and x not in ALIAS]
     if missing or len(set(FIRST)) != len(FIRST) or len(FIRST) != PACK_END - PACK_FIRST:

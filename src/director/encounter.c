@@ -152,7 +152,7 @@ void emu_encounter_drop(void) { crew_held = false; }
 
 void emu_encounter_roll_next(void) { roll_next = true; }
 
-void emu_encounter_set(const Encounter *e) {
+static void set_record(const Encounter *e, int backdrop) {
 	uint8_t list[4 * (MAX_FOES + 1 + MAX_FIELD_OBJS) + 1], *p = list;
 	int next = slot ^ 1;
 	win_song_area(encounter_game);   /* (its win's songs, the layer's area's game's) */
@@ -214,7 +214,7 @@ void emu_encounter_set(const Encounter *e) {
 	 * battlefield, the area's background and the virus or boss theme */
 	int bg = biome_bg(e->biome);   /* (rolled either way) */
 	if (e->backdrop_set) bg = e->backdrop;
-	if (encounter_backdrop >= 0) bg = encounter_backdrop;
+	if (backdrop >= 0) bg = backdrop;
 	/* (a super boss's: the map's own background and BN6's music for him,
 	 * as his story record has them, docs/game/bosses/) */
 	if (e->map_backdrop) bg = BG_MAP_OWN;
@@ -230,6 +230,13 @@ void emu_encounter_set(const Encounter *e) {
 	put32(s + 12, settings + 0x20);
 	emu_write(settings, s, sizeof s);
 	record = settings;
+}
+
+void emu_encounter_set(const Encounter *e) { set_record(e, encounter_backdrop); }
+
+void emu_battle_force_venue(const Encounter *e, int bg) {
+	set_record(e, bg);
+	forcing = true;
 }
 
 int emu_encounter_slot(void) { return slot; }

@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bn4_tournament.h"
+#include "bn6_chips.h"
 #include "chip_pool.h"
 #include "chips.h"
 #include "xchips.h"
@@ -51,6 +53,26 @@ static bool registry(FILE *out, int slot) {
 
 /* A registered row can still be lost to a same-name alias or a pool
  * filter. Check the actual catalogue and recipes after installation. */
+static bool ds_catalogue(FILE *out) {
+	short pool[XREG_IDS];
+	bool listed[XREG_IDS] = { false };
+	int n = chip_pool_list(CHIP_NET_BN5, pool, XREG_IDS);
+	for (int i = 0; i < n; ++i) listed[pool[i]] = true;
+	int missing = 0;
+	for (int i = 0; i < xreg_count; ++i) {
+		const XChipReg *r = &xreg_rows[i];
+		const uint8_t *record = chips_record(r->bn6);
+		bool pay = record && record[BN6_CHIP_LIBRARY_TYPE] <= XCHIPS_GIGA && !xchips_kept_out(r->bn6) &&
+			r->how != XREG_DARK && r->how != XREG_PA && r->how != XREG_CAPSULE && (r->bn5 < 187 || r->bn5 > 198);
+		if (!record || listed[r->bn6] != pay || (pay && xchips_run_chip(r->bn5) != r->bn6)) {
+			fprintf(out, "BN5 catalogue source %d, chip %d, expected %d, found %d\n", r->bn5, r->bn6, pay, listed[r->bn6]);
+			++missing;
+		}
+	}
+	fprintf(out, "BN5 catalogue %d ordinary IDs, %d mismatches\n", n, missing);
+	return !missing;
+}
+
 static bool four_catalogue(FILE *out) {
 	short pool[XREG_IDS];
 	bool listed[XREG_IDS] = { false }, formed[XREG_IDS] = { false };
@@ -99,6 +121,19 @@ static bool enemies(FILE *out, int slot) {
 	return viruses == nv && navis == nn;
 }
 
+static bool special_backgrounds(FILE *out) {
+	static const int ids[] = { BN4_BG_DUO, BN4_BG_DEN, BN4_BG_EAGLE, BN4_BG_RED_SUN };
+	for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) {
+		int bg = xbackdrop_bn4(ids[i]);
+		if (bg < 0 || bg >= 255) {
+			fprintf(out, "BN4 special battle background %d failed\n", ids[i]);
+			return false;
+		}
+	}
+	fprintf(out, "BN4 Duo and tournament backgrounds 4/4 installed\n");
+	return true;
+}
+
 static bool areas(FILE *out) {
 	int learned[ROM_SLOTS] = { 0 }, maps[ROM_SLOTS] = { 0 }, held = 0, battles = 0;
 	bool seen[256] = { false }, ok = true;
@@ -120,7 +155,7 @@ static bool areas(FILE *out) {
 			fprintf(out, "area %d missing map backdrop or animations\n", id);
 			ok = false;
 		}
-		if (!a->xbg) continue;
+		if (a->held) continue;
 		int bg = xbackdrop_install(id);
 		if (bg < 0 || bg >= 255) {
 			fprintf(out, "area %d missing battle background %d\n", id, a->xbg);
@@ -148,8 +183,10 @@ int rom_content_run(const char *path) {
 		}
 		ok &= rom_content_audio(out, slot, game[slot]);
 	}
+	ok &= ds_catalogue(out);
 	ok &= four_catalogue(out);
 	ok &= areas(out);
+	ok &= special_backgrounds(out);
 	if (ok) ok = rom_routes(out);
 	if (ferror(out)) ok = false;
 	if (out != stdout && fclose(out)) ok = false;

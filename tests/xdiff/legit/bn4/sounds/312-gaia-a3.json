@@ -1,0 +1,15 @@
+{
+ "bn4": "0xa3",
+ "bn6": "0x312",
+ "clock": "state",
+ "foes": [
+  "0x13",
+  "0x14",
+  "0x15",
+  "0x16",
+  "0x17",
+  "0x18"
+ ],
+ "what": "Gaia's sound 0xa3 in the grown song table",
+ "why": "The falling rock calls A3 at 0x080D0A16. The moved song uses the same slot as ColdMan's ice block."
+}

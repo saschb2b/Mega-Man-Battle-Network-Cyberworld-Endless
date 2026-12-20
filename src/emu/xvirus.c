@@ -35,8 +35,6 @@
 
 _Static_assert(XV_IDS <= ENEMY_IDS_MAX, "data.c is told of every id a family may take");
 
-/* ---- the family's game: its ROM, its per-family tables and its viruses' names ---- */
-
 typedef struct {
 	const uint8_t *rom;
 	uint32_t tables, count, step;   /* its per-family tables: the first, entries each, bytes apart */
@@ -82,9 +80,6 @@ static bool game_of(int game, Game *g) {
 
 static bool in_rom(uint32_t a, uint32_t n) { return a >= BUS && a - BUS <= ROM_SIZE && n <= ROM_SIZE - (a - BUS); }
 static uint32_t rom32(const uint8_t *rom, uint32_t a) { return get32(rom + (a - BUS)); }
-
-/* ---- a family's code ---- */
-
 typedef struct {
 	const XVirusFamily *f;
 	const uint8_t *rom;
@@ -93,7 +88,7 @@ typedef struct {
 	uint32_t missing;   /* a call the recipe does not name */
 	const XvClone *clone;   /* the clone being moved: its call aimed otherwise */
 	uint32_t shims;     /* the next free byte of its home's shims (XV_HOME_SHIMS on) */
-	const XvRegion *region; /* (code alone, xvirus_code_stage) its installer's region: its calls may go to its stubs */
+	const XvRegion *region; /* its installer's region: its calls may go to its stubs */
 } Ctx;
 
 /* where an address of a copied block is in BN6 (its Thumb bit kept); 0 for none */
@@ -128,12 +123,10 @@ static uint32_t resolve(uint32_t target, void *user) {
 	for (int i = 0; i < c->f->ncalls; ++i)
 		if (c->f->calls[i].from == target) {
 			uint32_t to = c->f->calls[i].to & ~1u;
-			/* (one of BN6's routines, one of the second-level dispatch's spawners, one of the Navis' stubs in their code's room,
-			 * xnavi_install.c, or the moved objects'; a BN4 Navi's shim in its code's room, its summon's (xnavi_init.c); or a stub or a helper of the installer's region, xvirus_code_stage's: the
-			 * chips', xchips_code.h) */
-			bool own = c->region && ((to >= c->region->stubs && to < c->region->stubs_end) || (to >= c->region->stubs2 && to < c->region->stubs2_end));
+			/* BN6, the dispatch, the Navis, a shared chip spawner or a stub of this region. */
+			bool own = xvirus_region_stub(c->region, to);
 			if (!in_rom(to, 2) && !xvirus_dispatch_is_spawner(to, NULL, NULL) && to != XV_CHIP_WRITER && !xvirus_dispatch_is_gate(to) &&
-				!navi_room(to) && !own && !xvirus_bn4_copy_routine(to | 1)) break;
+				!navi_room(to) && !own && !xvirus_bn4_copy_routine(to | 1) && !xvirus_chip_call(c->f, &c->f->calls[i])) break;
 			return thumb_veneer_get(&c->pool, to);
 		}
 	c->missing = target;
@@ -269,8 +262,6 @@ static void imms_patch(const XVirusFamily *f, const XvBlock *b, uint8_t *code) {
 /* (a block's BLs at most: DarkProto's code, BN5's ProtoMan's, holds 272 in one block) */
 #define BLS_MAX 512
 
-/* ---- its shims (xvirus_shim.h), in its home after its held chips ---- */
-
 /* room for n bytes of shim in its home, word-aligned: the address, 0 where its shims are full */
 static uint32_t shim_room(Ctx *c, uint32_t n) {
 	uint32_t at = c->f->home + XV_HOME_SHIMS + c->shims;
@@ -354,13 +345,24 @@ static void reg_set(Ctx *c, const XvBlock *b, uint8_t *code, uint32_t site, cons
 	shim_put(b, code, site, at, shim, n);
 }
 
-/* its XvCallIn: the two instructions checked, then made a call to the stub through its veneer, written at the block's place */
 static void calls_in_set(Ctx *c, const XvBlock *b, uint8_t *code) {
 	for (int i = 0; i < c->f->ncalls_in && !xv_failed(); ++i) {
 		const XvCallIn *k = &c->f->calls_in[i];
 		if (k->at < b->start || k->at + 4 > b->end) continue;
+		if ((k->to == XV_REUSE_COLLISION || k->to == XV_GAIA_ROCK) && rom32(c->rom, k->at) == k->was) {
+			if (k->to == XV_GAIA_ROCK) put16(code + (k->at - b->start), 0x2413);   /* movs r4,#19 */
+			else put32(code + (k->at - b->start), 0x28006D68u);   /* ldr r0,[r5,#0x54] then cmp r0,#0 */
+			continue;
+		}
+		if (k->to == XV_DAMAGE_COMPARE && get32(code + (k->at - b->start)) == k->was) {
+			uint8_t shim[XV_SHIM_DAMAGE_SIZE];
+			uint32_t at = shim_room(c, sizeof shim);
+			xvirus_shim_damage(shim);
+			if (at) shim_put(b, code, k->at, at, shim, sizeof shim);
+			continue;
+		}
 		uint32_t off = k->at - b->start, v = thumb_veneer_get(&c->pool, k->to);
-		bool stub = c->region && ((k->to >= c->region->stubs && k->to < c->region->stubs_end) || (k->to >= c->region->stubs2 && k->to < c->region->stubs2_end));
+		bool stub = xvirus_region_stub(c->region, k->to);
 		if (!stub || (k->at & 1) || get32(code + off) != k->was || !v || !thumb_bl_write(code, off, b->at, v)) {
 			xv_fail("its call in at %08x (to %08x)", (unsigned)k->at, (unsigned)k->to);
 			return;
@@ -415,7 +417,8 @@ static void entries_set(Ctx *c, uint32_t entry[XV_TABLES]) {
 		if (!c->f->hooks[k].entered) continue;
 		uint8_t shim[XV_SHIM_ENTRY_SIZE];
 		uint32_t at = shim_room(c, sizeof shim);
-		if (!at || !xvirus_shim_entry(shim, at, entry[3 + k])) { xv_fail("its hook %d's entry (%08x)", k, (unsigned)c->f->hooks[k].addr); return; }
+		bool collision = c->f->hooks[k].collision;
+		if (!at || !(collision ? xvirus_shim_collision : xvirus_shim_entry)(shim, at, entry[3 + k])) { xv_fail("its hook %d's entry (%08x)", k, (unsigned)c->f->hooks[k].addr); return; }
 		uint8_t *p = xv_put(at, sizeof shim, true);
 		if (p) memcpy(p, shim, sizeof shim);
 		entry[3 + k] = at | 1;
@@ -516,8 +519,6 @@ static void clone_move(Ctx *c, const XvClone *k) {
 	c->clone = NULL;
 }
 
-/* ---- its records and its entries in BN6's grown tables ---- */
-
 static uint32_t ref_to(const XVirusFamily *f, XvRef r) {
 	if (r.clone) {
 		const XvClone *k = r.clone <= f->nclones ? &f->clones[r.clone - 1] : NULL;
@@ -553,8 +554,6 @@ static void ice_set(const XVirusFamily *f, const Game *g) {
 	const uint8_t b = (uint8_t)size;
 	xg_set(XG_ICE, (uint32_t)f->ai, &b);
 }
-
-/* ---- the names of its ids, after those already in the families' archive ---- */
 
 static struct {
 	uint8_t text[XV_VERSIONS][NAME_BYTES];   /* (BN6's codes, each ended) */
@@ -592,14 +591,8 @@ static void names_set(const XVirusFamily *f, const Game *g) {
 	}
 }
 
-/* ---- what it draws: its sprites and effects, and its attacks' types ---- */
-
-/* Its sprites copied (a compressed one decompressed: BN6 draws a battle
- * sprite whose pointer has bit 31 only once its battle's start put it in
- * a cache) and listed in their grown lists, each number one that BN6's
- * placeholder holds there; a sprite an install before placed at its place
- * and number (the Navis' shared art, xnavi_recipe.h) kept, its bytes
- * checked */
+/* Battle sprites are decompressed for use outside the boot cache.
+ * A shared list entry must already contain the same bytes. */
 static void sprites_set(const XVirusFamily *f, const Game *g) {
 	for (int i = 0; i < f->nsprites && !xv_failed(); ++i) {
 		const XvSprite *s = &f->sprites[i];
@@ -625,6 +618,12 @@ static void sprites_set(const XVirusFamily *f, const Game *g) {
 		free(d);
 		xg_set_word(XG_LIST + xvirus_list_slot(s->to_list), s->to_index, s->at);
 	}
+}
+
+void xvirus_sprite_stage(int game, const XvSprite *sprite) {
+	Game g;
+	if (!game_of(game, &g)) xv_fail("missing sprite source %d", game);
+	else sprites_set(&(XVirusFamily){ .sprites = sprite, .nsprites = 1 }, &g);
 }
 
 /* Its arm points' record (BN6 finds an object's by its struct1's list and number, list 1's grown: XG_ARMS) at its battle
@@ -880,6 +879,7 @@ bool xvirus_install_family(const XVirusFamily *f) {
 	static Ctx c;
 	memset(&c, 0, sizeof c);
 	c.f = f;
+	c.region = &xvirus_family_region;
 	c.pool = (ThumbVeneers){ c.veneers, f->home + XV_HOME_VENEERS, (int)(sizeof c.veneers / THUMB_VENEER_SIZE), 0 };
 	if (ninstalled >= INSTALLED_MAX) xv_fail("too many families");
 	else if (!emu_ready() || !game_of(f->game, &g)) xv_fail("its game's ROM is not read");

@@ -460,6 +460,12 @@ def check_expect(name, game, trace, canon, expect):
         got = foe(r)[0] if r and foe(r) else None
         if got != act:
             bad.append(f'{game}: the virus\'s CurAction at t{t} {got}, not {act}')
+    for kind, first, last in expect.get('attack_window', []):
+        # Every fight frame, including a gap or second spawn after deletion.
+        actual = [r['t'] for r in tl for role, *_ in r.get('t3', []) if role[1] == int(kind, 0)]
+        if actual != list(range(first, last + 1)) or not tl or tl[-1]['t'] <= last:
+            bad.append(f'{game}: type {kind} should be on the field exactly once each frame t{first}-t{last}, '
+                       f'saw {len(actual)} records from {actual[:1]} to {actual[-1:]}')
     reticle = int(expect.get('reticle_type', '0'), 0)
     seen = {}
     for r in tl:
