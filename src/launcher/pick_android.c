@@ -47,16 +47,6 @@ static bool call_bool_int(const char *name, int arg) {
 	return android_call_end(&c) && v;
 }
 
-/* name(String) returning a boolean */
-static bool call_bool_string(const char *name, const char *arg) {
-	AndroidCall c;
-	if (!android_call_begin(&c, name, "(Ljava/lang/String;)Z")) return false;
-	jstring s = (*c.env)->NewStringUTF(c.env, arg);
-	jboolean v = s ? (*c.env)->CallBooleanMethod(c.env, c.activity, c.m, s) : JNI_FALSE;
-	if (s) (*c.env)->DeleteLocalRef(c.env, s);
-	return android_call_end(&c) && v;
-}
-
 static bool busy;
 
 /* The other games' ROMs offered, told to RomLook by their game codes
@@ -67,7 +57,7 @@ static void offer(void) {
 		size_t m = strlen(codes);
 		if (xrom_offered(i)) snprintf(codes + m, sizeof codes - m, "%s%s", m ? " " : "", xrom_layout(i)->code);
 	}
-	call_bool_string("romsOffer", codes);
+	android_call_bool_string("romsOffer", codes);
 }
 
 unsigned pick_kinds(void) { return PICK_FOLDER | PICK_FILES; }
@@ -118,7 +108,7 @@ static int call_int_string(const char *name, const char *arg) {
 }
 
 static int saves_get(const char *to) { return call_int_string("savesGet", to); }
-static bool saves_put(const char *from) { return call_bool_string("savesPut", from); }
+static bool saves_put(const char *from) { return android_call_bool_string("savesPut", from); }
 
 int pick_saves_read(uint8_t **bytes, size_t *n) { return saves_read_through(saves_get, bytes, n); }
 bool pick_saves_put(const uint8_t *bytes, size_t n) { return saves_put_through(saves_put, bytes, n); }

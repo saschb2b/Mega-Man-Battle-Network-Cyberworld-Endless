@@ -3,11 +3,14 @@ type: Engine Mechanism
 title: "Saving a battle clip"
 description: "How the client keeps a run battle in memory and renders a video with stereo sound on request from RESULT or the deletion summary."
 tags: [engine, emulation, battle, replay]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T02:07:10Z }
 sources:
   - { id: clip, resource: "src/emu/battle_clip.c", title: "Battle lifetime, export and prompts" }
   - { id: tape, resource: "src/emu/battle_tape.c", title: "Inputs and host changes on the original and playback cores" }
   - { id: video, resource: "src/emu/clip_video.c", title: "Frame conversion, H.264 and the playback core's stereo sound" }
+  - { id: android, resource: "android/app/src/main/java/io/github/saschb2b/cyberworldendless/GameActivity.java", title: "Android chooser launched by shareReplay" }
+  - { id: provider, resource: "android/app/src/main/java/io/github/saschb2b/cyberworldendless/ReplayProvider.java", title: "Single movie read grant and attachment metadata" }
+  - { id: manifest, resource: "android/app/src/main/AndroidManifest.xml", title: "Private provider and per-build authority" }
   - { id: mov, resource: "src/emu/clip_mov.c", title: "QuickTime tracks and their shared clock" }
 ---
 
@@ -69,3 +72,20 @@ samples. Their count sets the picture's duration, so rounding the GBA's
 frame rate cannot accumulate drift. The writer streams both tracks and
 keeps only the index in memory until the file closes. The handheld needs
 no separate encoder. [^mov]
+
+## Sharing a saved movie on Android
+
+The saved movie is private to the app. After the file closes successfully,
+the same mapped button offers **Share video** on RESULT. Each press uses
+the completed file's path. Backing out of Android's chooser leaves the
+result, reward and movie in place. Leaving the result clears the shortcut.
+[^clip] [^android]
+
+`ReplayProvider` accepts a single win or loss filename in
+`files/data/replays/`. Android's [share sheet](https://developer.android.com/training/sharing/send)
+gets a `video/quicktime` attachment with a temporary read grant for that
+one content URI. The receiving app can read its name, size and bytes.
+The provider is private, with a different authority for the
+[nightly](../nightly.md) and release. It runs outside the game process
+so the recipient can still open the movie while the game is stopped.
+[^provider] [^manifest]

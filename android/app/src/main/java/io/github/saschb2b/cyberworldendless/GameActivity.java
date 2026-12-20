@@ -14,6 +14,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.InputStream;
@@ -136,6 +137,21 @@ public class GameActivity extends SDLActivity {
     }
 
     // ---- the launcher's calls (src/launcher/pick_android.c, the game's thread) ----
+
+    /** SELECT again after saving a battle. The player chooses the recipient. */
+    public boolean shareReplay(String path) {
+        Intent send = ReplayProvider.share(this, new File(path));
+        if (send == null) return false;
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            try {
+                startActivity(Intent.createChooser(send, null));
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Toast.makeText(this, "Video saved. Could not open sharing.", Toast.LENGTH_SHORT).show();
+            }
+        });
+        return true;
+    }
 
     /** Opens Android's picker: the folder the ROMs are in (0), or the files
      *  themselves, several at once (1). False where one is open already. */

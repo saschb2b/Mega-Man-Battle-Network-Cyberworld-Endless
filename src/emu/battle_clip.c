@@ -9,6 +9,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "android_call.h"
 #include "arena_pair.h"
 #include "bn6.h"
 #include "bn6_battler.h"
@@ -23,7 +24,7 @@
 
 static struct {
 	enum { EMPTY, PLAYING, READY, SAVING, SAVED, RETRY, UNAVAILABLE } state;
-	bool loss, summary;
+	bool loss, summary, share_failed;
 	ArenaCoreSnap *snap;
 	unsigned frames, at, blanks, result_frames;
 	struct mCore *player;
@@ -171,7 +172,16 @@ bool battle_clip_update(bool summary) {
 		}
 		return true;
 	}
-	if ((C.state != READY && C.state != RETRY) || !btn_pressed(BTN_SELECT) || btn_held(BTN_START)) return false;
+	if (!btn_pressed(BTN_SELECT) || btn_held(BTN_START)) return false;
+#ifdef __ANDROID__
+	/* The file is closed. Returning from the chooser keeps this RESULT
+	 * and the same movie available, even after cancelling. */
+	if (C.state == SAVED) {
+		C.share_failed = !android_call_bool_string("shareReplay", C.path);
+		return true;
+	}
+#endif
+	if (C.state != READY && C.state != RETRY) return false;
 	if (tape_live) {
 		emu_sync();
 		finish(C.loss);
@@ -186,6 +196,12 @@ int battle_clip_draw(int x, int y, bool summary) {
 	if (!offered(summary)) return 0;
 	const char *action = C.state == RETRY ? "Retry save" : "Save video";
 	const char *note = C.state == SAVED ? "Saved to replays" : C.state == UNAVAILABLE ? "No replay" : NULL;
+#ifdef __ANDROID__
+	if (C.state == SAVED) {
+		note = NULL;
+		action = C.share_failed ? "Retry share" : "Share video";
+	}
+#endif
 	char progress[32];
 	if (C.state == SAVING) {
 		snprintf(progress, sizeof progress, "Saving %u%%", (unsigned)(100ull * C.at / C.frames));
@@ -193,11 +209,14 @@ int battle_clip_draw(int x, int y, bool summary) {
 	}
 	int w = note ? look_caps_width(note) + 8 : control_tag_width(BTN_SELECT, action);
 	int cancel = C.state == SAVING ? control_tag_width(BTN_B, "Cancel") + 4 : 0;
-	int left = summary ? x : x + (EMU_W - w - cancel) / 2;
+	int saved = C.state == SAVED && !note ? look_caps_width("Saved") + 12 : 0;
+	int total = w + cancel + saved;
+	int left = summary ? x : x + (EMU_W - total) / 2;
+	if (saved) look_tag(left, y, saved - 4, 7, "Saved", LOOK_BAND);
 	if (note) look_tag(left, y, w, 7, note, LOOK_BAND);
-	else control_tag(left + w, y, BTN_SELECT, action);
+	else control_tag(left + saved + w, y, BTN_SELECT, action);
 	if (cancel) control_tag(left + w + cancel, y, BTN_B, "Cancel");
-	return w + cancel;
+	return total;
 }
 
 void battle_clip_describe(FILE *f) {
