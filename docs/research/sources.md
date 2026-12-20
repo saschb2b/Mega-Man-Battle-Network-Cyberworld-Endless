@@ -91,6 +91,25 @@ same tracks. SpoutMan calms a geyser without a separate sound.
 The original checks use the Navi in the PET. Endless lets MegaMan
 call the same helpers through [their Crosses](../world/level-design/link-navi-obstacles.md).
 
+### DustMan and the disappearing cloud
+
+**Verified in Gregar USA, bn6f and Endless** (20 December 2026).
+The owner spotted the abrupt cut from a full cloud to an empty path
+in the trailer. On Underground 1 the original cloud also disappears
+between two consecutive game frames. In romlab, clear the present bit
+of [handler 3's record 0x3B](../rom/net-maps.md) with the cloud on
+screen. Two frames still show the full cloud and the third shows open
+floor. Repeating from the same state gives the same 50 frames. Leaving
+the bit set keeps the cloud in view.
+
+Falzar's `CompText87601FC` scripts 12 and 13 play DustMan's sound,
+wait 30 frames and let the player acknowledge the result before
+clearing the flag. In Endless, `helper_talk` plays the same sound and
+waits 30 frames, then clears the flag while DustMan's answer is up.
+The trailer's `dust` take, recorded again at every game frame, shows
+the cloud on frame 882 and open floor on 883. The score replaces
+the game's sound in the trailer.
+
 ## Which way a guardian looks
 
 **Verified in play and in bn6f** (15 December 2026). The owner asked
