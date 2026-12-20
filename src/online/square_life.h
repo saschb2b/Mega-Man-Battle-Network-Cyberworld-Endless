@@ -26,8 +26,8 @@ bool square_life_talk(int x, int y, int face);
  * talk began. */
 bool square_life_look(void);
 /* World anchors and live notices for the destinations in this part.
- * At most the plaza's three gems, the weekly dock and the pad home. */
-#define SQUARE_GUIDES 5
+ * At most the plaza's three gems, folder attendant, weekly dock and home. */
+#define SQUARE_GUIDES 6
 typedef struct { int to, x, y, z; bool lit; char detail[24]; } SquareGuide;
 int square_life_guides(SquareGuide *out);
 /* The same parade, walkers and shared cheer as the people on the map. */

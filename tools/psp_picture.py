@@ -10,8 +10,8 @@ at an emulated second.
 
 A picture: its second, and args.txt's words (the command line a PSP's
 start has not; none is the game's own start). The memory stick is made
-afresh under .build/psp-picture, BN6's ROM copied into its rom/ for the
-run and removed after it. PPSSPP writes its 512-wide buffer; the screen
+afresh under .build/psp-picture, the ROM folder mounted read-only for the
+run. PPSSPP writes its 512-wide buffer; the screen
 is its left 480.
 """
 import argparse
@@ -43,19 +43,15 @@ def picture(name, bench):
     game = os.path.join(work, 'ms', 'PSP', 'GAME', 'cyberworld-endless')
     os.makedirs(os.path.join(game, 'rom'))
     shutil.copy(os.path.join(ROOT, 'build', 'psp', 'EBOOT.PBP'), game)
-    rom = os.path.join(game, 'rom', 'bn6.gba')
-    shutil.copy(build.docs_rom_mounts()[0][0], rom)
     if args:
         with open(os.path.join(game, 'args.txt'), 'w', encoding='utf-8') as f:
             f.write(args + '\n')
-    try:
-        code = subprocess.call(['docker', 'run', '--rm', '--name', f'cw-psp-picture-{os.getpid()}-{name}', '--user',
-                                in_docker.user(), '-e', 'HOME=/tmp', '-v', f'{bench}:/w:ro', '-v', f'{work}:/s',
-                                psp_bench.PPSSPP_IMAGE, '/w/ppsspp/build-headless/PPSSPPHeadless', '--memstick=/s/ms',
-                                '--timeout-wall=600', f'--timeout-emulated={second + 1}', f'--screenshot-at={second}:/s/shot.png',
-                                '/s/ms/PSP/GAME/cyberworld-endless/EBOOT.PBP'], stdout=subprocess.DEVNULL)
-    finally:
-        os.remove(rom)
+    code = subprocess.call(['docker', 'run', '--shm-size=256m', '--rm', '--name', f'cw-psp-picture-{os.getpid()}-{name}', '--user',
+                            in_docker.user(), '-e', 'HOME=/tmp', '-v', f'{bench}:/w:ro', '-v', f'{work}:/s',
+                            '-v', f'{build.default_rom_dir()}:/s/ms/PSP/GAME/cyberworld-endless/rom:ro',
+                            psp_bench.PPSSPP_IMAGE, '/w/ppsspp/build-headless/PPSSPPHeadless', '--memstick=/s/ms',
+                            '--timeout-wall=600', f'--timeout-emulated={second + 1}', f'--screenshot-at={second}:/s/shot.png',
+                            '/s/ms/PSP/GAME/cyberworld-endless/EBOOT.PBP'], stdout=subprocess.DEVNULL)
     shot = os.path.join(work, 'shot.png')
     if not os.path.exists(shot):
         print(f'{name}: no picture (PPSSPP ended with {code})')

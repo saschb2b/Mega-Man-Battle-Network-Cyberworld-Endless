@@ -243,38 +243,50 @@ static bool put(uint32_t at_bus, uint32_t end_bus, uint32_t slot, const uint8_t 
 	return true;
 }
 
-static bool write_at(uint32_t at_bus, uint32_t end_bus, uint32_t slot, const CoordPad *pads, int npads, const CoordExtra *extra) {
-	enum { WALLS_MAX = 16384, TRIGGERS_MAX = PAD_CELLS * 16 };
-	static Cell sec[4][WALLS_MAX];
-	int n[4] = { 0 };
+enum { WALLS_MAX = 16384, TRIGGERS_MAX = PAD_CELLS * 16 };
+
+static int wall_cells(Cell *sec, const CoordExtra *extra) {
+	int n = 0;
 	int rise = fixed_floor || raw_only ? 0 : netmap_rise();
-	if (!raw_only) n[0] = walls(sec[0], WALLS_MAX, 0, 0, rise);
-	if (!fixed_floor && !raw_only) n[0] += gap_mouths(sec[0] + n[0], WALLS_MAX - n[0], rise, sec[0], n[0]);
-	if (rise) n[0] += walls(sec[0] + n[0], WALLS_MAX - n[0], 1, rise, rise);
+	if (!raw_only) n = walls(sec, WALLS_MAX, 0, 0, rise);
+	if (!fixed_floor && !raw_only) n += gap_mouths(sec + n, WALLS_MAX - n, rise, sec, n);
+	if (rise) n += walls(sec + n, WALLS_MAX - n, 1, rise, rise);
 	/* a prop's walls in place of the floor's own at their cells */
 	if (extra && extra->nover) {
 		static uint8_t taken[254 * 254];
 		memset(taken, 0, sizeof taken);
 		for (int i = 0; i < extra->nover; ++i) taken[from(&extra->over[i]).key] = 1;
 		int k = 0;
-		for (int i = 0; i < n[0]; ++i)
-			if (!taken[sec[0][i].key]) sec[0][k++] = sec[0][i];
-		n[0] = k;
-		for (int i = 0; i < extra->nover && n[0] < WALLS_MAX; ++i) sec[0][n[0]++] = from(&extra->over[i]);
+		for (int i = 0; i < n; ++i)
+			if (!taken[sec[i].key]) sec[k++] = sec[i];
+		n = k;
+		for (int i = 0; i < extra->nover && n < WALLS_MAX; ++i) sec[n++] = from(&extra->over[i]);
 	}
-	for (int i = 0; i < npads && n[3] + PAD_CELLS <= TRIGGERS_MAX; ++i) n[3] += pad(sec[3] + n[3], &pads[i]);
-	/* raised floor heights, stairs' ramps, walls and layer priorities */
-	for (int s = 0; extra && s < 4; ++s)
-		for (int i = 0; i < extra->n[s] && n[s] < WALLS_MAX; ++i) sec[s][n[s]++] = from(&extra->cells[s][i]);
-	if (emu_debug_on() && !fixed_floor && !raw_only) debug_print(sec[0], n[0]);
-	size_t cap = 32 + (size_t)(n[0] + n[1] + n[2] + n[3]) * 8;
-	uint8_t *d = calloc(cap, 1);
+	return n;
+}
+
+static bool write_at(uint32_t at_bus, uint32_t end_bus, uint32_t slot, const CoordPad *pads, int npads, const CoordExtra *extra) {
+	/* Serialize each section before reusing its sorting space. */
+	static Cell sec[WALLS_MAX];
+	int n = wall_cells(sec, extra);
+	size_t cells = (size_t)n + (npads ? TRIGGERS_MAX : 0);
+	if (extra) for (int s = 0; s < 4; ++s) cells += (size_t)extra->n[s];
+	uint8_t *d = calloc(32 + cells * 8, 1);
+	if (!d) return false;
 	size_t at[4], len = 0;
 	for (int s = 0; s < 4; ++s) {
+		if (s == 3)
+			for (int i = 0; i < npads && n + PAD_CELLS <= TRIGGERS_MAX; ++i) n += pad(sec + n, &pads[i]);
+		/* raised floor heights, stairs' ramps, walls and layer priorities */
+		if (extra)
+			for (int i = 0; i < extra->n[s] && n < WALLS_MAX; ++i) sec[n++] = from(&extra->cells[s][i]);
+		if (!s && emu_debug_on() && !fixed_floor && !raw_only) debug_print(sec, n);
 		at[s] = len;
-		len += section(d + len, sec[s], n[s]);
+		len += section(d + len, sec, n);
+		n = 0;
 	}
 	uint8_t *out = malloc(16 + len + len / 8 + 16);
+	if (!out) { free(d); return false; }
 	for (int s = 0; s < 4; ++s) put32(out + s * 4, (uint32_t)at[s]);
 	size_t lz = lz_literal(d, len, out + 16);
 	layer_bytes = 16 + lz;

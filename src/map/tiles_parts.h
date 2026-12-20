@@ -7,6 +7,13 @@
 
 #include "tiles.h"
 
+/* Multiple phases, neighbourhoods and variations share these colours.
+ * The hash chains are needed only while learning, the list until eviction. */
+typedef struct TilePixels {
+	uint16_t px[64];
+	struct TilePixels *next, *same_hash;
+} TilePixels;
+
 #define SLACK 2    /* stray pixels a tile may have */
 
 int tl_floordiv(int a, int b);
@@ -25,7 +32,7 @@ typedef struct {
 	int8_t *drawn;   /* ... whether each is floor of this view at all */
 	bool inner_walls;   /* rings of walls inside the floor ring no holes (TILES_INNER_WALLS) */
 	const uint8_t *pads;   /* its pads (find_pads), once found: SKIP_OFF_PADS spares them */
-	const uint8_t *art;   /* the map's pixels that are its floor's own art, a byte each: 0 none, else the floor panel it belongs to (tiles_art.c); or NULL */
+	const uint64_t *art;  /* one floor mask per tile (tiles_art.c), or NULL */
 	int8_t *skipped;   /* SPAN x SPAN: tl_skipped of each panel, -1 until asked (asked again once the pads are set) */
 } Src;
 
@@ -59,7 +66,11 @@ static inline int tl_popcount64(uint64_t x) {
 /* unplain's answers through a map's pick as well: a pair and the tile's
  * deep pixels decide them, and a map's tiles share them (the pick's passes
  * ask again besides) */
+#if defined(__PSP__) || defined(CW_HEAP_PSP)
+#define MEMO_SIZE (1 << 12)
+#else
 #define MEMO_SIZE (1 << 16)
+#endif
 
 #define MEMO_PROBES 8
 

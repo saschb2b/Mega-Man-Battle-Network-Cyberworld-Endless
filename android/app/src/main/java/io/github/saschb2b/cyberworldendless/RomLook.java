@@ -28,9 +28,7 @@ import java.util.Set;
 /**
  * The ROMs from the folder the player chose in the launcher (src/launcher/),
  * or the files picked there. Each ROM is told by its header's game code;
- * Mega Man Battle Network 6: Cybeast Gregar (USA)'s and each other game's
- * the game offers (5: Double Team DS (USA)'s; 4: either USA edition,
- * src/core/rom.c's xrom_offered, told by romsOffer) are checked by their
+ * the three USA games (either edition for BN4) are checked by their
  * SHA-1 and those alone copied into the app's own ROM folder, where the
  * game reads them; every other ROM is named with why it was refused. The folder is kept (its access persisted, read
  * and write) and looked in again at each start, so BN5 put there later comes
@@ -65,28 +63,21 @@ final class RomLook {
     static final long DS_SIZE = 32L * 1024 * 1024;
     static final Rom BLUE_MOON = new Rom("B4BE", "5e017c803ddc768efb8010314b46bc17e9757f71", "bn4bm.gba",
             "Mega Man Battle Network 4: Blue Moon (USA)", "BN4 Blue Moon (USA)", "BN4 Blue Moon");
-    /** The other games' codes the game offers (romsOffer, src/launcher/pick_android.c):
-     *  their ROMs alone taken, BN6's always. */
-    static volatile String offered = "";
-    static boolean taken(int i) { return i == BN6 || offered.contains(ROMS[i].code); }
-    /** The other versions of the games taken, by their header's game code:
-     *  a player who has one is told which it is, where its game is taken
-     *  (the third column its game's code; src/launcher/launcher_text.c
-     *  names them the same way). */
+    /** Other editions by header code, as in src/launcher/launcher_text.c. */
     static final String[][] OTHERS = {
-        { "BR6E", "BN6 Cybeast Falzar, not Gregar", "BR5E" },
-        { "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)", "BR5E" },
-        { "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)", "BR5E" },
-        { "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version", "BR5E" },
-        { "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version", "BR5E" },
-        { "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)", "A5TE" },
-        { "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)", "A5TE" },
-        { "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)", "A5TE" },
-        { "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)", "A5TE" },
-        { "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)", "A5TE" },
-        { "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)", "A5TE" },
-        { "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version", "B4WE" },
-        { "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version", "B4WE" },
+        { "BR6E", "BN6 Cybeast Falzar, not Gregar" },
+        { "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)" },
+        { "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
+        { "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
+        { "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
+        { "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
+        { "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
+        { "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
+        { "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
+        { "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
+        { "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
+        { "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
+        { "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
     };
 
     /** `names` as a list read aloud: "A", "A or B", "A, B or C" (`last` the word before the last) */
@@ -100,7 +91,7 @@ final class RomLook {
     /** "not BN6 Gregar or BN5 Double Team DS": the games taken */
     static String otherGame() {
         List<String> names = new ArrayList<>();
-        for (int i = 0; i < ROMS.length; ++i) if (taken(i)) names.add(i == BN4 ? "BN4 Red Sun or Blue Moon" : ROMS[i].named);
+        for (int i = 0; i < ROMS.length; ++i) names.add(i == BN4 ? "BN4 Red Sun or Blue Moon" : ROMS[i].named);
         return "not " + listed(names, "or");
     }
 
@@ -113,7 +104,7 @@ final class RomLook {
 
     /** Whether every ROM taken has its copy kept */
     static boolean allKept(Context c) {
-        for (int i = 0; i < ROMS.length; ++i) if (taken(i) && !kept(c, i)) return false;
+        for (int i = 0; i < ROMS.length; ++i) if (!kept(c, i)) return false;
         return true;
     }
     static final String[] COLUMNS = {
@@ -214,7 +205,7 @@ final class RomLook {
         String lost;                                    // the folder could not be opened: why
         int files, gba, battleNetwork;                  // files picked; .gba looked at; Battle Network ROMs refused
         final boolean[] kept = new boolean[ROMS.length];   // copied in now
-        final boolean[] had = new boolean[ROMS.length];    // offered, a copy kept already
+        final boolean[] had = new boolean[ROMS.length];    // a copy kept already
         final List<String> refused = new ArrayList<>();    // "name: why", Battle Network ROMs first
         final List<String> zipped = new ArrayList<>();
 
@@ -320,7 +311,7 @@ final class RomLook {
         String code = ROMS[BN5].code.equals(ds) ? ds : new String(head, 0xAC, 4, StandardCharsets.US_ASCII);
         for (int i = 0; i < ROMS.length; ++i) {
             Rom edition = i == BN4 && BLUE_MOON.code.equals(code) ? BLUE_MOON : ROMS[i];
-            if (!taken(i) || !edition.code.equals(code)) continue;
+            if (!edition.code.equals(code)) continue;
             if (kept(ctx, i)) { l.had[i] = true; return true; }
             String why = size >= 0 && size != (edition == ROMS[BN5] ? DS_SIZE : ROM_SIZE) ? edition.changed() : copy(uri, edition);
             if (why == null) l.kept[i] = true;
@@ -329,9 +320,8 @@ final class RomLook {
         }
         for (String[] o : OTHERS) {
             if (!o[0].equals(code)) continue;
-            boolean of = false;
-            for (int i = 0; i < ROMS.length; ++i) of |= taken(i) && ROMS[i].code.equals(o[2]);
-            if (of) { l.refuse(name, o[1], true); return true; }
+            l.refuse(name, o[1], true);
+            return true;
         }
         l.refuse(name, otherGame(), false);
         return true;
@@ -390,9 +380,9 @@ final class RomLook {
         if (l.bits() != 0) {
             s.append("Took ").append(tags(l.bits())).append(l.where != null ? " from " + l.where : "").append('.');
         } else if (kept(ctx, BN6)) {
-            int missing = 0, count = 0;
-            for (int i = 1; i < ROMS.length; ++i) if (taken(i)) { ++count; if (!kept(ctx, i)) missing |= 1 << i; }
-            if (missing == 0) s.append(count > 1 ? "All the ROMs are in already." : "Both ROMs are in already.");
+            int missing = 0;
+            for (int i = 1; i < ROMS.length; ++i) if (!kept(ctx, i)) missing |= 1 << i;
+            if (missing == 0) s.append("All the ROMs are in already.");
             else s.append("No ").append(tags(missing).replace(" and ", " or ")).append(l.where != null ? " in " + l.where : " there").append('.');
         } else if (l.where != null) {
             s.append(l.gba == 0 ? "No .gba or .nds file in " + l.where + " or the folders in it." : "No " + ROMS[BN6].tag + " in " + l.where + ".");

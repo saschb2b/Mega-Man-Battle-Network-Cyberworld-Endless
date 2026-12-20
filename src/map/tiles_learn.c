@@ -120,23 +120,69 @@ void tl_index_classes(TileBook *b) {
 		if (!i || b->cand[i].key != b->cand[i - 1].key) b->cls[b->ncls++] = (TileClass){ b->cand[i].key, i };
 }
 
-/* One entry per pair, counted, the most common first, kept at the size
- * they hold, as the shapes are. */
-static void keep_cands(TileCand *c, size_t n, TileBook *out) {
-	qsort(c, n, sizeof *c, tl_cmp_cand);
+/* Most source tiles repeat. Sort their positions and the two masks
+ * needed to read the pair again, then keep pixels only for distinct
+ * pairs. The order here is the same as tl_cmp_cand. */
+typedef struct {
+	uint32_t key;
+	uint16_t e0, e1, tx, ty;
+	uint8_t pad;
+	uint64_t must, never;
+} Sample;
+
+static int sample_order(const void *a, const void *b) {
+	const Sample *x = a, *y = b;
+	if (x->key != y->key) return x->key < y->key ? -1 : 1;
+	if (x->e0 != y->e0) return x->e0 < y->e0 ? -1 : 1;
+	if (x->e1 != y->e1) return x->e1 < y->e1 ? -1 : 1;
+	return x->pad - y->pad;
+}
+
+/* A repeated image in different classes needs only one copy. Check
+ * the complete picture so collisions never change what the pick sees. */
+#define PIXEL_BUCKETS 512
+static uint16_t *keep_pixels(TileBook *out, TilePixels **table, const uint16_t *px) {
+	unsigned h = 0;
+	for (int k = 0; k < 64; ++k) h = h * 31 + px[k];
+	TilePixels **bucket = &table[h % PIXEL_BUCKETS];
+	for (TilePixels *p = *bucket; p; p = p->same_hash)
+		if (!memcmp(p->px, px, sizeof p->px)) return p->px;
+	TilePixels *p = malloc(sizeof *p);
+	if (!p) return NULL;
+	memcpy(p->px, px, sizeof p->px);
+	p->next = out->pixels;
+	p->same_hash = *bucket;
+	out->pixels = *bucket = p;
+	return p->px;
+}
+
+/* One entry per pair, counted, the most common first. */
+static void keep_cands(const AreaSrc *a, const TileStyle *style, Sample *c, size_t n, TileBook *out) {
+	TilePixels *table[PIXEL_BUCKETS] = { 0 };
+	qsort(c, n, sizeof *c, sample_order);
 	int nu = 0;
+	for (size_t i = 0; i < n; ++i) nu += !i || sample_order(&c[i - 1], &c[i]);
+	out->cand = malloc(((size_t)nu + 1) * sizeof *out->cand);
+	if (!out->cand) { free(c); return; }
 	for (size_t i = 0; i < n;) {
-		size_t j = i;
-		while (j < n && c[j].key == c[i].key && c[j].e0 == c[i].e0 && c[j].e1 == c[i].e1 && c[j].pad == c[i].pad) ++j;
-		c[nu] = c[i];
-		tiles_sides(c[nu].px, c[nu].mask, c[nu].side);
-		c[nu++].count = (uint32_t)(j - i);
+		const Sample *s = &c[i];
+		size_t j = i + 1;
+		while (j < n && !sample_order(s, &c[j])) ++j;
+		uint16_t px[64];
+		TileCand *t = &out->cand[out->n++];
+		t->px = px;
+		tl_read_tile(a, style, s->tx, s->ty, s->must, s->never, t);
+		t->px = keep_pixels(out, table, px);
+		if (!t->px) { out->n = 0; free(c); return; }
+		t->key = s->key;
+		t->pad = s->pad;
+		t->other = 0;
+		t->count = (uint32_t)(j - i);
+		tiles_sides(t->px, t->mask, t->side);
 		i = j;
 	}
-	qsort(c, (size_t)nu, sizeof *c, tl_cmp_count);
-	TileCand *kept_c = realloc(c, ((size_t)nu + 1) * sizeof *c);
-	out->cand = kept_c ? kept_c : c;
-	out->n = nu;
+	free(c);
+	qsort(out->cand, (size_t)nu, sizeof *out->cand, tl_cmp_count);
 	int ncls = 0;
 	for (int i = 0; i < nu; ++i) ncls += !i || out->cand[i].key != out->cand[i - 1].key;
 	out->cls = malloc(((size_t)ncls + 1) * sizeof *out->cls);
@@ -342,6 +388,10 @@ static void learn_variety(TileBook *out) {
 			out->vary_weight[i] = (uint32_t)((uint64_t)out->vary_weight[i] * all / held);
 	}
 	out->vary_first[64] = nv;
+	TileCand *tiles = realloc(out->vary, ((size_t)nv + 1) * sizeof *tiles);
+	uint32_t *weights = realloc(out->vary_weight, ((size_t)nv + 1) * sizeof *weights);
+	if (tiles) out->vary = tiles;
+	if (weights) out->vary_weight = weights;
 }
 
 /* What learning a map's tiles holds as it goes over them. */
@@ -411,9 +461,11 @@ bool tl_read_tile(const AreaSrc *a, const TileStyle *style, int tx, int ty, uint
 	return tl_misses(t->mask, must, never) <= SLACK;
 }
 
-/* Tile (tx, ty) of the map: its pair in *t where it is one of the floor's
+/* Tile (tx, ty) of the map: its sample in *sample where it is one of the floor's
  * (true); and for the map's panels, the tile or what its panel lacks. */
-static bool learn_tile(const Learning *L, int tx, int ty, TileCand *t) {
+static bool learn_tile(const Learning *L, int tx, int ty, Sample *sample) {
+	uint16_t px[64];
+	TileCand tile = { .px = px }, *t = &tile;
 	const AreaSrc *a = L->a;
 	int phase, A, B;
 	tile_class(L->g, tx, ty, &phase, &A, &B);
@@ -455,10 +507,7 @@ static bool learn_tile(const Learning *L, int tx, int ty, TileCand *t) {
 		to_panel(L, at, tx, ty, must, never);
 		return false;
 	}
-	t->key = KEY(phase, oa, ob);
-	t->count = 1;
-	t->other = 0;
-	t->pad = tl_pad_look(L->src, L->pads, A, B);
+	*sample = (Sample){ KEY(phase, oa, ob), t->e0, t->e1, (uint16_t)tx, (uint16_t)ty, tl_pad_look(L->src, L->pads, A, B), must, never };
 	/* (nothing on the first layer: the second may draw the panel's there) */
 	if (L->whole && !t->mask) to_panel(L, at, tx, ty, must, never);
 	else panels_tile(L->whole, at, t->e0, t->e1, t->mask, t->px);
@@ -497,31 +546,33 @@ void tiles_learn(const AreaSrc *a, const AreaSrc *layout, const TileStyle *style
 	out->dv = g.dv;
 	out->face = g.face;
 	out->hang = g.hang;
-	TileCand *c = malloc(((size_t)a->tw * a->th + 1) * sizeof *c);
-	if (!c) { src_close(&src); free(pads); return; }   /* (a book of nothing) */
 	size_t n = 0;
-	Learning L = { a, &src, &g, pads, style, styles & TILES_WHOLE ? panels_begin() : NULL };
+	Learning L = { a, &src, &g, pads, style, NULL };
 	/* (the original map's pixels kept as its tiles are tested: learning an
 	 * area asked after each a thousand times, three quarters of the time) */
-	tiles_keep_begin(&g, tl_src_floor, &src);
+	tiles_keep_begin(&g, tl_src_floor, &src, false);
 	/* (the floor's own art, for its panels' borders; from its pads' colours
 	 * alone where it lends only them) */
 	uint8_t *seeds = styles & TILES_PADS_ALONE ? tl_pad_colours(&src, &g) : NULL;
-	uint8_t *art = L.whole || seeds ? tl_own_art(&src, &g, seeds) : NULL;
+	uint64_t *art = (styles & TILES_WHOLE) || seeds ? tl_own_art(&src, &g, seeds) : NULL;
 	free(seeds);
 	src.art = art;
+	Sample *c = malloc(((size_t)a->tw * a->th + 1) * sizeof *c);
+	if (!c) { tiles_keep_end(); src_close(&src); free(pads); free(art); return; }
+	if (styles & TILES_WHOLE) L.whole = panels_begin();
 	for (int ty = 0; ty < a->th; ++ty)
 		for (int tx = 0; tx < a->tw; ++tx) n += learn_tile(&L, tx, ty, &c[n]);
 	tiles_keep_end();
+	free(art);
+	src.art = NULL;
 	if (a == layout) learn_shapes(&src, pads, out);
-	keep_cands(c, n, out);
+	keep_cands(a, style, c, n, out);
 	tl_find_plain(out);
 	learn_patch(a, &src, &g, pads, out);
 	for (int i = 0; i < out->n; ++i) out->joins += KEY_A(out->cand[i].key) && KEY_B(out->cand[i].key);
 	panels_end(L.whole, &src, pads, out);
 	src_close(&src);
 	free(pads);
-	free(art);
 }
 
 _Static_assert(TILES_SRC_SPAN == SPAN, "the panels a map's reading spans");

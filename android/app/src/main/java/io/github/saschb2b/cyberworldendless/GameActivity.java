@@ -190,14 +190,6 @@ public class GameActivity extends SDLActivity {
         return r;
     }
 
-    /** The other games' ROMs the game offers, by their header's game codes
-     *  ("A5TE", "A5TE B4WE"): the looks take those alone beside BN6's
-     *  (src/core/rom.c's xrom_offered, told before each pick and look). */
-    public boolean romsOffer(String codes) {
-        RomLook.offered = codes == null ? "" : codes;
-        return true;
-    }
-
     /** The folder kept looked in again (a quick look) for the ROMs the app
      *  lacks: "bits copied in (1 BN6, 2 BN5, 4 BN4)\nwhat it found", "-1\nwhy"
      *  where it cannot be opened, null for no folder kept. */

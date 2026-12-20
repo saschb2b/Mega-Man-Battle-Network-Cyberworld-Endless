@@ -175,18 +175,9 @@ void xrec_from_bn4(const XRecordFrom4 *in, uint8_t out[XREC_SIZE]) {
 }
 
 void xrec_placeholder4(const XChipReg4 *reg, uint16_t abc, const uint32_t blank[3], uint8_t out[XREC_SIZE]) {
-	memset(out, 0, XREC_SIZE);
-	memcpy(out + BN6_CHIP_CODES, reg->codes, 4);
-	out[BN6_CHIP_ELEMENT] = 10;   /* (Null) */
-	out[BN6_CHIP_LIBRARY_TYPE] = reg->type;
-	out[BN6_CHIP_MB] = reg->mb;
-	out[BN6_CHIP_FAMILY] = XREC_INERT_FAMILY;
-	out[BN6_CHIP_SUBFAMILY] = XREC_INERT_SUB;
-	put16(out + BN6_CHIP_ALPHA_SORT, abc);
-	put16(out + BN6_CHIP_ID_SORT, reg->bn6);
-	out[BN6_CHIP_GATE] = 1;
-	out[BN6_CHIP_DARK_ID] = 0xFF;
-	art_put(out, blank);
+	XChipReg row = { .bn6 = reg->bn6, .type = reg->type, .mb = reg->mb };
+	memcpy(row.codes, reg->codes, sizeof row.codes);
+	xrec_placeholder(&row, abc, blank, out);
 }
 
 /* names compared as the editor's ABC sort reads them, case aside */

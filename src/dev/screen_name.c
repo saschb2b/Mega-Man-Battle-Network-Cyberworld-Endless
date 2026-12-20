@@ -17,7 +17,11 @@
 #include "saves_cloud.h"
 #include "second.h"
 
-void online_screen_describe(FILE *f) { online_describe(f); }
+void online_screen_describe(FILE *f) {
+#ifndef __PSP__
+	online_describe(f);
+#endif
+}
 
 const char *screen_name(void) {
 	if (devtools_open()) return "devmenu";
@@ -29,6 +33,7 @@ const char *screen_name(void) {
 	if (director_fork_shown()) return "route";
 	if (director_requests_shown()) return "requests";
 	if (director_den_shown()) return "den";
+	if (director_archive_shown()) return "archive";
 	if (director_spar_shown()) return "spar";
 	if (jukebox_shown()) return "jukebox";
 	if (library_shown()) return "library";
@@ -41,6 +46,7 @@ const char *screen_name(void) {
 /* (Options and what shows over it, SAVES, the ROMs: each its own lines
  * where it is up, docs/devtools/scenarios.md, The screens' lines) */
 void screens_describe(FILE *f) {
+	director_archive_describe(f);
 	options_describe(f);
 	saves_describe(f);
 	saves_cloud_describe(f);

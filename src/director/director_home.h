@@ -124,6 +124,9 @@ void home_spar_describe(FILE *f);
  * Install his choices at home and refresh them as the Pack changes.
  * Absent from the week's net. */
 void home_archive_visit(void);
+bool home_archive_greet(bool taught);
+bool home_archive_pan(void);
+void home_archive_end_pan(void);
 /* Once after an act, before the home checkpoint. Only news is restored
  * on CONTINUE, never the action that moved the chips. */
 void home_archive_collect(void);

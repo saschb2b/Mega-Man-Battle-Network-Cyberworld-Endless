@@ -38,20 +38,29 @@ static bool way_ends(int gw, int gh, int end[2]) {
 
 /* What the walk from cell `from` over the floor costs to each cell (INT32_MAX: not reached). */
 static void walk_costs(int gw, int gh, int from, int32_t cost[MAP_H][MAP_W]) {
-	static int16_t queue[MAP_H * MAP_W * 8];
+	/* Repricing a cell already in the queue changes the cost read on
+	 * its turn. One entry per cell is enough even on a full map. */
+	static int16_t queue[MAP_H * MAP_W];
+	static bool queued[MAP_H * MAP_W];
+	memset(queued, 0, sizeof queued);
 	size_t head = 0, tail = 0, size = sizeof queue / sizeof *queue;
 	for (int y = 0; y < MAP_H; ++y) for (int x = 0; x < MAP_W; ++x) cost[y][x] = INT32_MAX;
 	cost[from / MAP_W][from % MAP_W] = 0;
 	queue[tail++ % size] = (int16_t)from;
+	queued[from] = true;
 	while (head != tail) {
 		int c = queue[head++ % size], x = c % MAP_W, y = c / MAP_W;
+		queued[c] = false;
 		for (int d = 0; d < 4; ++d) {
 			int nx = x + d4[d][0], ny = y + d4[d][1];
 			if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || !nm_kind(nx, ny)) continue;
 			int32_t to = cost[y][x] + STEP + !on_way(nx, ny);
-			if (to >= cost[ny][nx] || tail - head >= size) continue;
+			if (to >= cost[ny][nx]) continue;
 			cost[ny][nx] = to;
-			queue[tail++ % size] = (int16_t)(ny * MAP_W + nx);
+			int next = ny * MAP_W + nx;
+			if (queued[next]) continue;
+			queued[next] = true;
+			queue[tail++ % size] = (int16_t)next;
 		}
 	}
 }

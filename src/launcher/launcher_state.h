@@ -11,7 +11,7 @@
 
 /* What the cursor can be on: a cartridge (its SLOT_*), the second
  * button, PLAY */
-enum { FOCUS_ALT = SLOTS, FOCUS_PLAY, FOCUSES };
+enum { FOCUS_PLAY = SLOTS, FOCUS_ALT, FOCUSES };
 
 typedef struct {
 	bool copy_failed;         /* tell even a returning player about a copy that failed */
@@ -38,6 +38,7 @@ extern Launcher L;
 /* Where the pieces stand: computed for the canvas each frame, the same
  * for the frame's input and its picture */
 typedef struct {
+	bool check;              /* show the verified set without picker actions */
 	bool upright;            /* stacked, a phone held upright */
 	bool rows;               /* short portrait: captions beside the cartridges */
 	int size;                /* the cartridges' size (launcher_art.h's CART_*) */

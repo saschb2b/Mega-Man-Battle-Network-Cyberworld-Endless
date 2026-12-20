@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T02:20:43Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 ---
 
 # The player's guide
@@ -21,6 +21,10 @@ statistics, troubleshooting and building the game yourself.
 
 ## What you need
 
+Bring **three unmodified US ROMs** from your own cartridges. You need
+**BN6 Cybeast Gregar** (`.gba`), **BN5 Double Team DS** (`.nds`) and
+either **BN4 Red Sun** or **Blue Moon** (`.gba`).
+
 - A handheld with PortMaster installed (AmberELEC, ArkOS, Knulli, muOS,
   ROCKNIX and others), a Steam Deck, an
   x86-64 Linux PC (glibc 2.34 or newer: Ubuntu 22.04, Debian 12, Fedora 35
@@ -36,10 +40,10 @@ statistics, troubleshooting and building the game yourself.
   file, dumped from your own cartridge. Its SHA-1 is
   `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. Cybeast Falzar, other regions
   and the Legacy Collection version do not work yet.
-- For BN5, use **Double Team DS (USA)**, an unmodified 32 MiB `.nds`
+- **Mega Man Battle Network 5: Double Team DS (USA)**, an unmodified 32 MiB `.nds`
   (SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`). The one cartridge
   supplies both teams. If you used Team Colonel before, add the DS file
-  to bring BN5 back into your runs. Keep your saves. The [DS music](rom/bn5-ds.md)
+  before starting the game. Keep your saves. The [DS music](rom/bn5-ds.md)
   uses up to eight tracks and Gregar provides sound effects.
   BN5's net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
@@ -72,15 +76,8 @@ statistics, troubleshooting and building the game yourself.
   that family's own rewards. Half the chips their shops and
   Mystery Data hold are BN5's, which the Library lists on BN5's page, and its
   flames of darkness hold BN5's DarkChips. You can collect its songs for the
-  [Jukebox](#the-jukebox). Online, with BN4's ROM beside it too, it completes the
-  [NetPass](#the-netpass): NetBattles, trades and the week's DeepNet. A note in
-  the title's top right corner says "BN5 found" as the game starts. On
-  Linux, macOS, Windows, the Steam Deck, PortMaster handhelds, Android,
-  iPhones and iPads, a New 3DS, a Switch, a PS Vita and in the browser. Add it beside BN6
-  or in another folder the game checks. On a PC, Mac, phone or tablet, R
-  on the title also opens the [ROMs screen](#the-roms-screen) to add it,
-  and in the browser its slot on the player's screen does.
-- Optional: **Mega Man Battle Network 4: Red Sun or Blue Moon (USA)**.
+  [Jukebox](#the-jukebox).
+- **Mega Man Battle Network 4: Red Sun or Blue Moon (USA)**.
   Use one unmodified cartridge dump. Both editions fill the same BN4 slot
   and unlock the same content. Red Sun's SHA-1 is
   `a97e96a7da03abd70f7953328e511b9fa29179f1` and Blue Moon's is
@@ -107,12 +104,9 @@ statistics, troubleshooting and building the game yourself.
   [NetPass](#the-netpass)'s full set. It
   also brings tournaments: now and then a Mr.Prog runs one off the way
   on a layer, three Navis in a row on BN4's own bracket, BN4's among
-  them ([A run](#a-run)). The
-  title's note says "BN4 found" as the game starts. Wherever BN5 can be added, BN4 can, the same ways, the
-  New 3DS among them: it reads both (until 0.24.0, one of them).
+  them ([A run](#a-run)).
 
-No download and no page contains Capcom data. Without the ROM there is no
-game.
+No download or page includes game data.
 
 ## Install
 
@@ -120,7 +114,7 @@ Every system has its own download on the [releases page](https://github.com/sasc
 yours from the table. The project's
 [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/)
 leads with the system you visit it with, and lists every other. Each needs your own
-ROM ([What you need](#what-you-need)); none contains game data.
+ROMs ([What you need](#what-you-need)); none contains game data.
 
 | You play on | Download | Steps |
 | --- | --- | --- |
@@ -140,8 +134,8 @@ ROM ([What you need](#what-you-need)); none contains game data.
 | A browser, a phone's too | nothing: [the player](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/play/) | [In a browser](#in-a-browser) |
 
 On Windows, Linux and a Mac, [RecompLauncher](https://recomplauncher.com/game/mega-man-battle-network-cyberworld-endless)
-installs and updates the game for you: it asks for your BN6 ROM, and BN5's
-and BN4's if you have them, checks them and starts the game on the title,
+installs and updates the game for you: it asks for all three ROMs,
+checks them and starts the game on the title,
 keeping its saves and settings in the game's own folder there
 ([RecompLauncher](engine/recomplauncher.md)).
 
@@ -157,11 +151,14 @@ is the first that looks: install it by hand once, as before.
 
 ### The ROMs screen
 
-You can add all three ROMs at once, in any order. **BN6 Cybeast Gregar
-(USA)** is the only one you need to play. **BN5 Double Team DS (USA)** and
-**BN4 Red Sun or Blue Moon (USA)** are optional. Each extra slot takes the first
+Add the three ROMs together or one at a time, in any order. Each slot takes the first
 verified cartridge for that game. Double Team DS has a purple label. BN4 is red for Red Sun and blue for Blue Moon.
 A check mark means the file passed its SHA-1 check. File names do not matter.
+
+On systems without a file picker, **ROM CHECK** shows which cartridges
+are **READY** and which are **NEEDED**. Quit, copy the missing games into
+the indicated folder and start again. If it names a different edition,
+replace that file with the US edition shown in the slot.
 
 ![Blue Moon in the BN4 slot beside Gregar and Double Team DS](screenshots/launcher-desktop.png)
 
@@ -183,12 +180,12 @@ A check mark means the file passed its SHA-1 check. File names do not matter.
 
 If you add BN4 or BN5 first, it stays ready while you find BN6. A wrong
 edition or damaged file leaves the good ones in place. **PLAY** appears
-as soon as BN6 is ready. Each cartridge shows its game's face, drawn
+when all three slots are ready. Each cartridge shows its game's face, drawn
 from your ROM.
 
-Later starts go straight to the game unless a ROM from the last start
-is missing. You can play without a missing optional ROM. To add one
-later, open **Options › Game › ROMs** or press R on the title screen.
+Later starts go straight to the game. If a ROM is missing, the screen
+opens again so you can replace it before starting or continuing a run.
+To review the files, open **Options › Game › ROMs** or press R on the title screen.
 On a desktop you can also drop ROMs or a folder directly on the title.
 **DONE** returns you to the title.
 
@@ -323,8 +320,7 @@ on the phone, tablet or handheld and open it (Android asks once to allow
 installs from your browser or file manager). The first start opens the
 [ROMs screen](#the-roms-screen): tap BN6's slot and choose the folder your
 ROMs are in, with Android's own folder picker. The app opens only the
-`.gba` and `.nds` files there and keeps copies of BN6's and, if they are there,
-BN5's and BN4's in its own storage, beside your saves. It names any ROM it refuses,
+`.gba` and `.nds` files there and keeps copies of all three ROMs in its own storage, beside your saves. It names any ROM it refuses,
 and why ("BN6 Cybeast Falzar, not Gregar"). Android 11 and later keep apps
 out of Download itself: put the ROMs in a folder in it, such as
 Download/ROMs, or tap **ADD FILES** and pick BN6 and the others
@@ -368,8 +364,7 @@ marketplaceID").
    app lasts seven days: SideStore renews it, and offers each new version.
 4. Start it: the [ROMs screen](#the-roms-screen) opens. Tap BN6's slot
    and pick the folder your ROMs are in, in Files. The app opens only the
-   `.gba` and `.nds` files there, copies BN6's and, if they are there, BN5's and
-   BN4's in, and looks in the folder again at each start, so BN5 or BN4
+   `.gba` and `.nds` files there, copies all three ROMs in, and looks in the folder again at each start, so BN5 or BN4
    put there later comes in by itself. A file in iCloud Drive that is not on the phone yet is
    downloaded first (in a big folder, download BN6's in Files yourself).
    Or tap **ADD FILES** and pick the ROMs, or put them in Files, **On
@@ -490,10 +485,10 @@ PRO or ARK-4), unpack `cyberworld-endless-psp.zip` onto the memory stick
 `PSP/GAME/cyberworld-endless/` and shows on the XMB under Game, Memory
 Stick. A PSP-1000 has too little memory for it.
 
-Put your ROM in `PSP/GAME/cyberworld-endless/rom/`, or leave it where you
-keep GBA games (`ms0:/ROMS/GBA`, `ms0:/ROMS`, `ms0:/PSP/GAME/gpSP`): any
-file name works. A PSP holds BN6's net alone, with no room for BN5's or
-BN4's ROM beside it, and plays offline: no Net Square, NetBattles, trades
+Put your three unmodified US ROMs (two `.gba` files and one `.nds`) in
+`PSP/GAME/cyberworld-endless/rom/`. The game also checks `ms0:/ROMS/GBA`,
+`ms0:/ROMS` and `ms0:/PSP/GAME/gpSP`. Any file names work.
+PSP plays offline, with no Net Square, NetBattles, trades
 or cloud saves. Cross is the GBA's A and Circle its B. HOME's Exit Game
 ends it at once, so a run goes on from its last checkpoint. A new
 version is the new zip unpacked over the old folder; your saves stay
@@ -519,7 +514,7 @@ asks. [ps4/README.md](../ps4/README.md) has the rest.
 On a jailbroken PS5, the game is a native app: install it from Prospero
 Store, or unzip `cyberworld-endless-ps5.zip` and copy its `CWEN00001/`
 folder into `/data/homebrew/`, where ShadowMountPlus registers it. Your
-ROM goes where the PS4's does, `/data/cyberworld-endless/rom/` or a USB
+ROMs go where the PS4's do, `/data/cyberworld-endless/rom/` or a USB
 drive, and the saves beside it, outside the app, so an update keeps them.
 Cross is the GBA's A, and the touchpad's press is SELECT (BN6's map): the
 Create button is the PS5's own, for its screenshots. Online is as
@@ -532,8 +527,8 @@ Open **[the player](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworl
 checks that folder and its immediate subfolders. A ZIP can hold one
 game. Extract archives over 40 MiB first.
 
-**Play** is available as soon as BN6 is ready. Add BN5 and BN4 now or
-when you next visit. Adding the last game starts play automatically
+**Play** is available once all three games are ready.
+Adding the last game starts play automatically
 unless a file needs attention. The page checks each ROM by SHA-1 and
 keeps it with your saves in this browser (IndexedDB). Nothing is uploaded.
 Next time choose **Play**. The game uses the largest whole scale the
@@ -543,9 +538,7 @@ motion, the controls, **Save backup** and **Load backup**, which open the
 game's **SAVES** screen over the title ([Moving saves between devices](#moving-saves-between-devices)),
 and **Forget all**, which removes the ROMs and saves. SAVES exports one
 `cyberworld-endless.cwsave` file or imports one through the browser's own
-file chooser; the same file works on the other systems. BN5's areas,
-viruses, Navis and chips run in the same emulator as BN6's: nothing more to
-start up, and the page's memory BN6's and BN5's ROM file.
+file chooser. The same file works on the other systems.
 
 On a phone or tablet the game fills the screen and draws its own buttons
 round the picture, sized for a thumb: a D-pad, A, B, L, R, Start and
@@ -823,10 +816,9 @@ copying. Dad calls the first time; after that Lan and MegaMan talk it
 over as they go, and L asks MegaMan where they are.
 
 A run begins at home, in Lan's room in Central Town. Step up to his PC
-and press R: Lan jacks MegaMan in to their homepage, Lan's HP, and its
-pink pad leads into the net. After each act MegaMan comes back here.
-Follow the boardwalk straight from the blue pad to the pink one, or
-take a turn when you have something to do at home.
+and press R to jack MegaMan into Lan's HP. Follow the boardwalk straight
+ahead to the link to the Endless Net. After each act MegaMan comes back
+here. Take a side path when you have something to do at home.
 
 - The first crossing leads to **Requests** on the upper left and the
   **Chip Archive** on the lower right.
@@ -899,7 +891,7 @@ branches and switch between forms you've learned. Progress carries
 over, and your chosen form starts the next run at full strength. In
 the Net Square your best form joins you at full HP.
 
-Step onto the pink pad to open **ROUTE** where the run forks.
+Step into the Net link to open **ROUTE** where the run forks.
 **NEXT ACT** lists the areas and their guardians. NEW marks a guardian
 MegaMan hasn't fought. Move up or down and follow the gold line
 at the lower left to see which guardian each choice leads to. MegaMan tells you what he senses.
@@ -907,7 +899,7 @@ A takes the highlighted route. B closes the screen.
 
 Press Left, Right, L or R to switch to **REVISIT AREAS** when it's
 available. You can stock up in each of the last two areas you cleared
-once per visit. The exit pad brings you home. Each trip advances
+once per visit. The blue ring brings you home. Each trip advances
 the Net's clock and gives later guardians another 10% HP. The gold
 number shows the total after the trip.
 
@@ -965,8 +957,10 @@ from the client or the courier. Then you can take the next job.
 </p>
 
 Each layer is a new layout of platforms and walkways in the style of one of
-the game's areas. Find the exit pad to go one layer deeper. On the way, the
-game's own random battles come up, with the viruses of that area. How hard
+the game's areas. Look for the swirling portal to go deeper. A blue ring
+like the one you landed on in Lan's HP takes you home.
+
+On the way, the game's own random battles come up, with the viruses of that area. How hard
 a battle is depends on how deep you are, not on the area: the viruses grow
 stronger (V2, V3, SP) act by act, and a battle never holds more than MegaMan
 can be expected to handle at that point. The first battles of a run, and
@@ -994,11 +988,11 @@ the card names it, and on its layer he warns you of its way of
 fighting from his battle data. Guardians remember how your earlier
 battles went. You can see the exit pad down a narrow path past the
 guardian. Take the Guardian Data left behind after the battle and the
-purple cyberbarrier lifts. At the end of an act, the pad takes MegaMan
+purple cyberbarrier lifts. At the end of an act, the blue ring takes MegaMan
 home to Lan's HP. As he and Lan finish talking, watch his HP climb in green. If your partner needed rest too,
 you'll hear one recovery chime for both of them.
 
-The pink pad's ROUTE screen lists the ways into the next act. For
+The ROUTE screen lists the ways into the next act. For
 each he reads its data and its guardian's signal, naming him where he
 has battled him, so you choose the fight your folder answers, and what
 he senses on its first layer: a strong virus signal (a Server), someone
@@ -1269,15 +1263,26 @@ in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
-**What does the Chip Archive take?** When you return to Lan's HP after
-a Guardian, Mr.Prog files one spare per missing code. He checks all three
-folders first. He also leaves enough food in your Pack for your active
-partner's next form if you have it, keeping preferred chips first. Look
-for **NEW** over his head to hear what he filed.
+**What does the Chip Archive take?** Mr.Prog introduces himself on
+your first jack-in to Lan's HP. Look for him across from Requests.
+When you return after a Guardian, he files one spare per missing code.
+He checks all three folders first. He also leaves enough food for your active
+partner's next form if you have it, keeping preferred chips first. **Filed +3** above
+him means three new codes, even if none finished a chip.
 
-Saving chips to trade? Set **Auto** to **OFF** at the archive. **Send all**
-shows the number he'll take and keeps the same food aside. **Pick a chip**
-lets you send one yourself, even a reserved chip if you confirm.
+Check the terminal or talk to Mr.Prog. Use **L/R** to switch pages.
+
+- **Ready** lists each spare you can send. Choose one or use **Send all**.
+  Both ask first. Only a single pick lets you spend a chip marked **Food**.
+- **Missing** shows the codes you've filed and the ones you still need.
+  Filing Cannon A puts A under **Filed** and leaves B, C and \* under **Need**.
+  Choose **Track** on Cannon and the tag above Mr.Prog shows **Cannon 1/4**.
+  When it says **Cannon done**, check the desk to see the complete set.
+  You can switch chips or stop tracking whenever you like.
+- **Done** lists the chips you've finished. The gift meter counts these.
+- **Menu** has **Auto filing** and **Send all**. Auto
+  starts on. Turn it off here to save spares for trades. You can still
+  send chips by hand.
 
 Send every code of a chip (Cannon A, B, C and \*) to archive that kind for
 good. At ten kinds, the chip among the first layer's three gifts comes
@@ -1293,7 +1298,7 @@ Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
 Back on the layer, watch it warp from your card into the garden as you
-walk. In Lan's HP, take the last turn on the right before the pink pad.
+walk. In Lan's HP, take the last turn on the right before the Net link.
 The blue ring beside Mettaur takes you to the **Virus Den**. You can
 also talk to Mettaur. Visit your new friend, team up or pick it for a
 Virus Battler match. Each new family starts at V1. Later forms come
@@ -1538,7 +1543,7 @@ screen settings, volumes and your statistics answer stay on each.
 **FILE.** **Export** writes your progress, unlocks, Library, records and
 the current run's checkpoint to one file, `cyberworld-endless.cwsave` (no
 ROM in it). Copy it to the other device, start the game there with your
-own ROM and choose **Import**. In the browser, **Save backup** in the
+own ROMs and choose **Import**. In the browser, **Save backup** in the
 player's menu opens SAVES over the title, and **Load backup** opens it
 with the file chooser.
 
@@ -1571,9 +1576,8 @@ left there, and asks once which saves to keep. **Auto-copy** turns the
 copy on or off; elsewhere it starts off and goes to Downloads (a PC or a
 Mac) or the data folder (a PortMaster handheld, the 3DS).
 
-A file from a newer version of the game, a damaged one, or a run that
-needs BN5 where **BN5 Double Team DS (USA)** is missing (always on the 3DS)
-is refused, and your saves stay as they were.
+The game refuses damaged files and files from a newer version. Your
+current saves stay as they were.
 
 ### Online: the Net Square
 
@@ -1628,6 +1632,8 @@ that show where each route leads.
 
 - **Trade Central** is to the upper left. Check the offers on the
   board beside the warp or by the clerks.
+- **Arena Folder** marks the Mr.Prog beside the arrival spot. Talk to
+  him to build your Archive Battle folder, even if you're here alone.
 - **The Arena** is to the upper right. LIVE means a NetBattle is on.
   See the referee by the ring to watch.
 - **The stage** is to the lower left. Step into the footlights and
@@ -1677,26 +1683,14 @@ The NetPass says what your games open online, as four stamps:
 | **Trade** | Trading at Trade Central, and posting or answering a trade offer | The full set |
 | **DeepNet** | The week's DeepNet dive | The full set |
 
-The full set is every game this version supports online: BN6 Cybeast
-Gregar (USA), BN5 Double Team DS (USA) and BN4 Red Sun or Blue Moon (USA). With BN5's
-and BN4's ROMs beside BN6's, all four stamps are yours, and the greeter
-Mr.Prog stamps them on your next visit. With fewer you hold the Square
-stamp: the whole Square but NetBattles, trades and the dive. If a later
-version supports another game online, the stamps that need it open again
-until you add that game; the release notes and the project's site say so
-ahead of time. BN4 Red Sun joined the set this way: a pass that was full
-before shows a new open slot, the greeter tells you once, and the stamps
-land again when you add BN4's ROM. BN4's chips go into NetBattles and
-trades as each is proved; one not yet proved stays out.
+The three ROMs you need to play fill the [NetPass](#the-netpass).
+Mr.Prog stamps it on your next visit. Either US edition of BN4 counts.
+Older versions can still visit the Square with a partial pass.
 
-A New 3DS reads both ROMs now, and its pass is everyone's:
-full with BN5's and BN4's, it trades and the week's
-DeepNet dive is open. With one of the two it holds the Square's stamp
-alone, as on every system, where 0.24.0 and older gave it a "Trade pass"
-on one ROM: add the other and it trades again. NetBattles and watching
-are still not offered there; the 3DS cannot run a battle's two games at
-full speed. A 3DS still on 0.24.0 or older keeps its Trade pass, and a
-trade with it stays within the chips both games hold.
+On a New 3DS you can trade and dive into the week's DeepNet. The 3DS
+cannot run two games at full speed for NetBattles or spectating.
+A 3DS still on 0.24.0 or older keeps its Trade pass, and a trade with it
+stays within the chips both games hold.
 
 It is a key item: **KeyItem** in the PET, then A on **NetPass**; A or B
 closes it. In the Square **R** on the PET's menu opens it too (the menu
@@ -1772,8 +1766,21 @@ and answering take the Trade stamp, on both sides.
 
 #### NetBattles
 
-**Battle** on a player's card, there when you both hold the Arena
-stamp, asks him for a Practice NetBattle. You fight with your MegaMen as
+When both players have the Arena stamp, pick **Battle** on the
+other player's card. Solo players can choose between two formats.
+
+**Archive Battle** uses your saved **Arena Folder**. Look for the orange
+**Arena Folder** sign above Mr.Prog by the Net Square entrance. Talk to him
+to edit your folder or load a starting folder you've earned. You can play
+right away with Standard. Your edits save when you leave the editor. Each chip in your Library
+gives you a copy in any of its usual codes. File Cannon A and you can
+add more Cannon A right away, up to the folder limit. Editing costs
+nothing and leaves your run's chips alone.
+
+Both players get 1,000 HP and a level 3 buster. Programs, forms and
+virus partners sit out. Your Regular and TagChips go with the folder.
+
+**Run Battle** brings the build from this dive. You fight with your MegaMen as
 they are (HP, NaviCust, buster, Crosses, BN5's chips in your folder) and
 with your Souls: UNITE on the Custom screen as in a run, and the other
 player sees your Soul too. Where more than one of your folders holds
@@ -2292,11 +2299,14 @@ has for this alone.
 ## Troubleshooting
 
 - **"Put your Mega Man Battle Network 6: Cybeast Gregar (USA) ROM in ..."**:
-  the game found no ROM. Check that the `.gba` file is in
+  the game could not find Gregar. Check that its `.gba` file is in
   `ports/cyberworld/rom/`.
 - **"... is not a supported ROM"** or **"... is not an 8 MB GBA ROM"**: the
   file is a different game, version or region, or it is patched or
-  compressed. Only the unmodified US Cybeast Gregar works.
+  compressed. Check the [US versions and file hashes](#what-you-need).
+- **"Add the missing USA ROMs"** means the game found Gregar but still
+  needs Double Team DS (`.nds`), Red Sun or Blue Moon (`.gba`), or both.
+  Add the files named on screen and restart. Your saves stay in place.
 - **Anything else**: the last start's output is in `ports/cyberworld/log.txt`.
   Please attach it when you report a problem.
 - **Reporting a bug**: the

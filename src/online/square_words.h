@@ -19,6 +19,7 @@ const char *square_greeter_stamp_words(bool every);
  * `trades`: the pass still full on a system with no room for the new game, its Trade stamp kept */
 const char *square_greeter_grew_words(bool trades);
 /* ... a box of options goes on with this (a peer's card's). */
+const char *square_battle_mode(int k);
 const char *square_more(void);
 /* ... L's option to hide everyone else's phrases and emotes, or, where
  * hidden (`quiet`), to show them again (square_emote.h). */

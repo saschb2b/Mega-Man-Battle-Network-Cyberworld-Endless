@@ -3,10 +3,16 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
+
+Recorded courses that mount only part of the ROM set use
+`CYBERWORLD_TEST_ROMS=partial`. Only a headless developer build accepts
+it and Gregar is still required. The ROMs screen always checks every
+slot. Use `CYBERWORLD_TEST_ROMS=strict` to test normal startup with
+incomplete folders, as in `screens_roms.py`.
 
 ```bash
 python3 build.py scenarios                 # every scenario, four games at a time

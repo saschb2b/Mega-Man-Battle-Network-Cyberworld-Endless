@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The 3DS's memory"
 description: "How the New 3DS's 96 MB heap holds BN6's ROM, the core's 16 MB copy and both extra ROMs, BN5's and BN4's (`src/core/start_3ds.c`; one of them until 0.24.0), mGBA's ROM buffer given back, one area's learned maps kept, its maps' mirror images and raised views made in place, measured by `tools/heap3ds.py`: the budget per part and the margin a new feature is checked against."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-25T16:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 ---
 
 # The 3DS's memory
@@ -72,7 +72,7 @@ mended: the pads found in a map's floor
 Other places in the map's learning still use an allocation unchecked
 (`tests/lint/analyzer.txt`'s `decor.c`, `props.c`, `stairs.c`). The model
 counts bytes, not the 3DS's fragmentation, so the device's own numbers are
-`log.txt`'s: the heap after the ROMs are read ("3ds: BN5 read and checked
+`log.txt`'s: the heap after the ROMs are read ("3ds: ROMs checked
 ... heap N KB in use, M KB at most of 98304 KB") and after the installs
 ("3ds: the core started, the installs done"), and with `frame_log = on`
 each second's line, whose "at most" is the heap's high-water mark (malloc's

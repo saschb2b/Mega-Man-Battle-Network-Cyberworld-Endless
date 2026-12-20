@@ -3,7 +3,7 @@ type: Design
 title: "Battle Network 4 in a run"
 description: "What BN4 Red Sun's ROM lends a run (measured) and where that stands in 0.21.0, what players said of BN4 and what follows from it, the design checked against the core loop (BN4's Navis and viruses first, its tournament as an act's climax), its viruses as visitors in the nets' one-in-four (the encounter groups' signatures since 12 November 2026), BN4 whole in players' runs since 5 November 2026 (its viruses, areas and music: the owner's call 10), and a phased plan with the owner's calls (the tournament an act's climax, areas shared by the seed, BN4's net the older Net, its visitors out once six were proved)."
 tags: [multirom, bn4, design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T19:34:33Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -351,7 +351,7 @@ their battles, guardians and bystanders stay BN6's (no records of BN4's
 in a run yet), a guardian's prelude BN6's (so on that day: nine of BN4's
 Navis guard these areas since 12 November 2026,
 [BN4's Navis as guardians](../game/bosses/bn4-navis.md)). `--net-biome x15`-`x19`, the
-atlas's `x1` and `--dev showbn4` work as before. Its six families
+atlas's `x1` worked as before. The `--dev showbn4` switch has since been retired. Its six families
 install wherever its ROM is read, after BN5's where BN5's is read and
 alone where it is not (`src/emu/xvirus.c`'s `xvirus_install`; before,
 only beside BN5's and with `--dev bn4families`), and the visitors'

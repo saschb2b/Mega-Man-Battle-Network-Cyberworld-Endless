@@ -68,7 +68,7 @@ MANY = {
         START=WARP,
         STEPS=[
             *ARRIVE,
-            ('expect', 'glitchwarp=here'),
+            ('expect', 'glitchwarp=here'), ('expect', 'exitlink=net'),
             ('expect', 'sidelayer=none'),
             ('keep', 'area'),
             *PANEL,

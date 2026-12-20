@@ -1,9 +1,9 @@
 ---
 type: Engine Mechanism
 title: "The chip registry"
-description: "BN5's 303 chips in BN6's chip tables grown to 1024 (`src/core/xchips_registry.c`, `chips.c`): a chip both games name stays BN6's, the rest take free ids, with placeholders without BN5's ROM and the pack extended in EWRAM."
+description: "How BN5 and BN4 chips share BN6’s expanded chip tables, with stable IDs and an extended pack in EWRAM."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 ---
 
 # The chip registry
@@ -11,7 +11,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
 Issue #82's C1, the ground call 4 stands on: both teams' chips in
 BN6's own chip tables, so the pack, the folder, the Custom screen and
 BN6's battles take them by their ids as they take BN6's, the same ids at
-every boot, with BN5's ROM or without it. What is registered is the
+every boot with the [required games](overview.md). What is registered is the
 finer calls' subset ([One net](one-net.md)). Those that play in BN6's battles
 come into runs' finds, shops, traders and rewards since D1 (One net); the
 chip step gives any one ([Dev tools](../devtools/overview.md)).
@@ -21,7 +21,7 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   chips of BN4 Red Sun's a run has none of, a table of their own
   (`XChipReg4`) at ids 527-733, each sitting out until its code plays,
   its record, name, description and art made from BN4's ROM as BN5's are
-  below, a placeholder without it. A row on BN6's own code (`XREG_RECORD`)
+  below. A row on BN6's own code (`XREG_RECORD`)
   names its twin, the BN6 chip whose family, subfamily and lock-on its
   record takes, its parameters BN4's: Invis, on Invisibl's, the first
   (`bn4_chip_invis`).
@@ -94,7 +94,7 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   `chips_record`, `chips_name`, `chips_desc` or `chips_bytes`, never
   from the player's file; what writes into the records in the core's
   copy (the All * helper, BN6's DarkChips) writes where the game reads
-  them (`chips_table_bus`). 174560 bytes with BN5's ROM, 69632 without.
+  them (`chips_table_bus`). The earlier two-game image took 174560 bytes.
 - **A record field by field** (`src/core/xchips_record.c`): BN5's
   record has BN6's layout, its numbers taken as they are (codes,
   elements, rarity, type, MB, parameters, lockout, power, gate) but four:
@@ -110,17 +110,14 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   family (BN6's blank records', 0x1C sub 3), no lock-on and no
   parameters. Its icon is drawn in BN6's icons' palette (BN5's outline is
   grey where BN6's is teal; its other colours the same or BN6's nearest).
-- **Without BN5's ROM, placeholders**: the registry's chips keep their
-  ids, codes, library type and MB, so a saved folder or pack never names
-  garbage and the folder's rules (MB, Mega and Giga counts) still hold;
-  each reads "BN5-<its BN5 number>", its card "Needs BN5 / ROM back / to
-  battle", Null, BN6's blank art. BN5's ROM put in later (the ROMs
-  screen) brings its chips in for theirs as a game is next entered: the
-  image is made again and written over the placeholders'.
+- **Isolated fixtures**. Developer tests can start with one game.
+  A saved chip from an absent game keeps its ID, codes, library type
+  and MB in a placeholder. Players load the [complete set](overview.md)
+  before play, including on PSP.
 - **The install** (`src/emu/xchips_install.c`), at every start of the
   core before the boot, all or nothing (every word and halfword it
-  changes read first and BN6's own or already its; its place in the free
-  space 0xFF or already its): the image past `EMU_FREE` + `0x400000`
+  changes checked against Gregar, its place in free space checked for
+  0xFF, repeated calls returning once installed): the image past `EMU_FREE` + `0x400000`
   ([Running the game's own logic](../engine/emulation/overview.md)), getChip's one literal pointed at the 512 records,
   the 23 words that name the four text archives pointed at the new ones,
   and BN6's pack routines split so ids 320-511 count in an extension of
@@ -143,10 +140,8 @@ chip step gives any one ([Dev tools](../devtools/overview.md)).
   Souls installed: shelved, and dealt by the worried rule, Transplanted
   Souls, S7), its Program Advances (formed on the Custom screen from
   BN6's list grown with their recipes, never dealt, as BN6's own), and
-  every one of BN5's where its ROM is not read. A run
-  continued without BN5's ROM whose folder holds one of BN5's chips hears
-  MegaMan say so once, as he stands free on the map ("Some of our chips
-  came from the older Net...", `nets_words.c`).
+  placeholders in an isolated developer test. A player always has the
+  full set on Continue, so there is no missing-chip warning.
 - **The ids BN6's code tests**: every literal and immediate of a chip
   bound in Gregar (411, 0x170, 0x140, 0x13F, 0x13A) and every range test
   (221-280, the Navi chips) read in bn6f; the pack's bounds and the
@@ -163,9 +158,7 @@ BN6's Custom screen with BN5's picture (L, Aqua, 70), fired at a Mettaur
 (id 411) in the PET's Chip Folder and in the folder editor's pack (its
 count in the extension, the same after the editor is left and opened
 again) with BN5's description, a folder of 29 MrkCan1 dealing a hand of
-its one other chip, and a run saved with BN5's chips continued without BN5's ROM
-(its placeholders in the folder, three sitting out of a battle, MegaMan's
-words); the autopilot's seeds 1-12 the same, run log for run log, as
+its one other chip. In the original check, the autopilot's seeds 1-12 the same, run log for run log, as
 before the tables moved.
 
 Past 511: the registry's ids end at BN6's nine bits, every free one

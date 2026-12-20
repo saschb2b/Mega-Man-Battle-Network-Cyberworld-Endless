@@ -271,7 +271,7 @@ static void write_state(const char *path) {
 	if (scene_current() == &scene_title) title_describe(f);
 	title_summary_describe(f);
 	battle_clip_describe(f);
-	if (scene_current() == &scene_title) title_found_describe(f);   /* (the other games' ROMs found, its note) */
+	if (scene_current() == &scene_title) title_unloaded_describe(f);
 	screens_describe(f);
 	fclose(f);
 }

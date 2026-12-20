@@ -134,8 +134,6 @@ bool atlas_looks_run(const char *dir, const char *spec, int seeds, int *code) {
 	bool into = !strncmp(spec, "into", 4);
 	if (!into && strncmp(spec, "from", 4)) return false;
 	int area = area_named(spec + 4);
-	xarea_review(XAREA_ALL);
-	xrom_find_beside();
 	*code = 1;
 	if (!net_area_def(area)) { fprintf(stderr, "atlas: no area %s\n", spec + 4); return true; }
 	char path[600];

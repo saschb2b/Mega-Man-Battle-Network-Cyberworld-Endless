@@ -3,7 +3,7 @@
  * it, and built into BN6's own map formats by netmap_build from one of
  * BN6's areas' tiles. A hub and its spokes: the welcome plaza, where every
  * Navi arrives, the area's landmark in its middle, the greeter, the Board,
- * the channel keeper and the pad home by the arrival; on its rim three of
+ * the folder attendant, channel keeper and pad home by the arrival; on its rim three of
  * BN6's gem pads, each one's sign beside it, warping within the map to a
  * part across the void built for one use: Trade Central (-x), the Arena's
  * ring and its stands (-y) and the stage (+y), each with its gem back by
@@ -20,8 +20,8 @@
  * (protocol.json's square_make, held by the server's tests), and
  * SQUARE_HASH beside it is square_plan_hash of seed 120's plan, which the
  * unit tests hold the generator to. */
-#define SQUARE_MAKE 4
-#define SQUARE_HASH 0xF0191931u
+#define SQUARE_MAKE 5
+#define SQUARE_HASH 0x24416B42u
 
 #define SQUARE_W 26
 #define SQUARE_H 39
@@ -38,7 +38,7 @@
  * Central's desk, the Arena's spectators' floor, the landmark, the
  * stage's and the ring's middles, the greeter and the referee. */
 enum { SQ_ARRIVE, SQ_EXIT, SQ_SIGN, SQ_KEEPER, SQ_TRADE, SQ_ARENA, SQ_BOARD, SQ_CENTER, SQ_STAGE, SQ_RING,
-	SQ_GREETER, SQ_REFEREE, SQ_PLACES };
+	SQ_GREETER, SQ_REFEREE, SQ_FOLDER, SQ_PLACES };
 
 /* Its parts: the welcome plaza, and the three its warps lead to (warp k
  * to part k + 1). */

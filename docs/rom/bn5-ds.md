@@ -3,7 +3,7 @@ type: ROM Map
 title: "Double Team DS and the BN5 slot"
 description: "How the US Double Team DS cartridge supplies the BN5 slot, which bytes match Team Colonel and how to verify the differences."
 tags: [rom, bn5, multirom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 sources:
   - id: ds
     resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
@@ -44,10 +44,11 @@ ranges with the GBA reference. Nothing from either game is written out.
 ## Preparing the BN5 input
 
 `src/core/rom.c` checks the size, code and complete SHA-1 before the
-decoder runs. A loose DS file is read in 64 KiB pieces. During hashing
-`rom_ds_feed` copies the selected spans and stages only the cards and sound
-data, under 4 MiB beyond the 8 MiB view. A ZIP needs another 32 MiB to
-inflate. Prefer the loose file on handhelds. The view is sparse and lives
+decoder runs. Both loose and zipped DS files stream through 32 KiB
+windows. During hashing, `rom_ds_feed` copies the selected spans and
+stages only the cards and sound data, under 4 MiB beyond the 8 MiB view.
+A deflated member uses a rolling history for back references.
+The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
 `a3b04a7c25c2a468123db0b4ff3771683f4f6815` before exposing it. The

@@ -272,7 +272,7 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   on the card where the Library's words stand. A and B unnamed; the
   orange arrow on the window's edge.
 - The [ROUTE screen](../game/ways-on.md) holds a row per way on the
-  pink pad. Its title stays clear. NEXT ACT and REVISIT AREAS appear
+  portal. Its title stays clear. NEXT ACT and REVISIT AREAS appear
   when there is a second page. The inactive tab shows its mapped key.
   The dark selection, gold plate and orange arrow move together. The
   name and price share a line, with the stops below where they fit.

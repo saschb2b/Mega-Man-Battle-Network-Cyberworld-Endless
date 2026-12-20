@@ -118,7 +118,7 @@ cursor, in its NAVIGATOR box. What changed here:
 - **Where he reads.** No longer within three panels of the exit pad
   (`fork_pad_read` is gone), nor at a dark warp or a link, which stand no
   more: on the screen, at the exit pad of an act's first layer from the
-  second act and at Lan's HP's pink pad. Where the pink pad is the one
+  second act and at the Net link in Lan's HP. Where the link is the one
   way, A facing it still has him read it.
 - **The forks.** A layer's fork is no roll of its own (12% of layers)
   but every act's, at its first layer's exit: the act's second layer as

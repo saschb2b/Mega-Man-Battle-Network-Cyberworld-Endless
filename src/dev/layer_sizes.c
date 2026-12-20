@@ -62,8 +62,6 @@ static void area_sizes(FILE *out, int area, int seeds, Peak *map, Peak *coord) {
 }
 
 int layer_sizes_run(const char *dir, const char *areas, int seeds) {
-	xarea_review(XAREA_ALL);
-	xrom_find_beside();
 	bool want[NET_AREAS + XAREAS_MAX] = { false };
 	if (*areas != '=') for (int a = 0; a < NET_AREAS + XAREAS_MAX; ++a) want[a] = true;
 	else {

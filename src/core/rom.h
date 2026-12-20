@@ -144,10 +144,6 @@ typedef struct {
 
 extern Rom R;
 
-/* Other Battle Network games whose data a layer can take beside BN6's
- * (docs/multirom/): found by their contents where the BN6 ROM is, read
- * and never run. Each is optional: BN6 alone is the whole game
- * (docs/multirom/; BN4 Red Sun's, docs/multirom/bn4.md). */
 /* One slot per game, shared by both US BN4 editions. The Red Sun name
  * remains the address space of the generated recipes. */
 typedef enum { XROM_BN5_DS_US, XROM_BN4_RED_SUN_US, XROM_COUNT } XRomId;
@@ -163,11 +159,9 @@ typedef struct {
 	uint8_t battle_songs[2];                /* the songs its random battles and its bosses' name in their BattleSettings */
 	uint32_t battle_bgs, battle_bg_anims, battle_bg_scroll;   /* its battle backgrounds' tables, as BN6's */
 	uint32_t map_enters, map_anims;         /* its internet map groups' EnterMapGroup and LoadGFXAnims routines, as BN6's */
-	const char *tag;                        /* its short name for the player ("BN5"): the title and the jack-in setup say it was found */
+	const char *tag;                        /* its short name for the player ("BN5"): used by the ROM picker and logs */
 	uint8_t face;                           /* the mugshot (sprite list 8) on its cartridge in the launcher (docs/rom/) */
 	uint8_t prelude_song;                   /* the song its scenes play before a boss's fight: a guardian's prelude on its areas (docs/multirom/) */
-	bool research;                          /* read only when a dev tool asks (xrom_research): it lends a run nothing yet, its areas
-	                                         * shown only as a dev tool reviews them (xarea_review); none is so today */
 	uint8_t bg_words;                       /* its backgrounds' records (BGAnimData), in words: 0 BN6's 7; BN4's 9, a buffer after its tiles
 	                                         * and after its map (src/gfx/xbackdrop.c) */
 	bool kit_keys_played;                   /* a song's drum kits copied for the keys its tracks play alone (src/audio/xsong.c):
@@ -184,26 +178,32 @@ typedef struct {
 	char path[1024];   /* the file it was read from */
 } XRom;
 extern XRom XR[XROM_COUNT];
-/* The extra ROMs a system reads beside BN6's at most: each of them, on
- * every system. Until 0.24.0 a New 3DS read one, for its heap's sake;
- * since the learned maps shrank it holds both with room to spare
- * (docs/engine/emulation/3ds-memory.md, A third ROM). What a game can do
- * online goes by it: a NetPass is full with every game its system can
- * read (docs/online/netpass.md, A system with room for one game), a rule
- * the wire keeps for those older games. */
-#define XROMS_MOST XROM_COUNT
-/* ... as this game goes by it: XROMS_MOST, or what --dev xroms=N and the
- * tests set (a host build acting as a system of one extra ROM, as a New
- * 3DS on 0.24.0 or older is) */
-extern int xroms_most;
-/* --dev's options (main.c, beside devtools_parse, as analytics_dev takes
- * its own): xroms=N among them sets it */
-void xroms_dev(const char *spec);
-/* ... fewer than there are: a system that cannot read every game at once */
-static inline bool xroms_short(void) { return xroms_most < XROM_COUNT; }
+
+/* Slot 0 is Gregar, then one per XRomId. Only verified files count. */
+enum { SLOT_BN6, SLOT_BN5 = 1 + XROM_BN5_DS_US, SLOT_BN4 = 1 + XROM_BN4_RED_SUN_US, ROM_SLOTS = 1 + XROM_COUNT };
+typedef struct { int slot; const char *code, *why; } RomRefusal;
+const RomRefusal *rom_other(const char code[4]);
+/* A recognised wrong edition for a slot still missing at startup. */
+const char *rom_problem(void);
+
+#define ROM_BN6_BIT 1u
+#define ROM_X_BIT(x) (2u << (x))
+#define ROMS_REQUIRED ((2u << XROM_COUNT) - 1u)
+
+static inline bool xrom_loaded(int x) { return x >= 0 && x < XROM_COUNT && XR[x].data != NULL; }
+
+static inline unsigned roms_loaded(void) {
+	unsigned in = R.data ? ROM_BN6_BIT : 0;
+	for (int x = 0; x < XROM_COUNT; ++x)
+		if (xrom_loaded(x)) in |= ROM_X_BIT(x);
+	return in;
+}
+
+static inline unsigned roms_missing(void) { return ROMS_REQUIRED & ~roms_loaded(); }
+
 /* Reads the extra ROMs in dir (a .gba, .nds or single-game .zip); how many are read now. */
 int xrom_find(const char *dir);
-/* True until every extra game offered has been read. */
+/* True until every extra game has been read. */
 bool xrom_missing(void);
 /* ... the one in `path`, where it is one of them, unchanged, and not read
  * yet: true once it is read */
@@ -218,37 +218,15 @@ bool xrom_ds_effect(int song);
 int xrom_ds_song(int song);
 /* ... in the folder BN6's ROM was found in. */
 int xrom_find_beside(void);
-/* Set by a dev tool (the atlas, the differential's guest, --dev
- * showbn4): the extra ROMs read for research alone (XRomLayout.research)
- * are read too, where they lie. */
-extern bool xrom_research;
-/* Whether extra ROM `xrom` is offered to the player: looked for, read,
- * asked for and named everywhere a player brings ROMs (the ROMs screen,
- * the phones' pickers, the browser, the 3DS, the title, the second
- * screen). Each is, but one read for research alone (XRomLayout.research)
- * only where a dev tool asks; clearing its layout's `research` offers it
- * to players (docs/multirom/how-it-is-built.md, Platforms). */
-bool xrom_offered(int xrom);
 /* Extra ROM `xrom`'s layout, read or not (its name, SHA-1, game code,
  * tag, face and copy's name); NULL past the last */
 const XRomLayout *xrom_layout(int xrom);
 /* The net areas: BN6's (0 to NET_AREAS - 1), then the other games' (from
  * NET_AREAS, in XRomId order, XAREAS_MAX at most); NULL for one whose
- * game's ROM is not read, or whose game is read for research and which no
- * dev tool reviews (xarea_review); an area of a game read is there, and
- * one NetAreaDef.held kept out of runs by run_dress alone. */
+ * game's ROM is not read (developer fixtures). NetAreaDef.held
+ * keeps a loaded area out of ordinary runs. */
 #define XAREAS_MAX 24
 const NetAreaDef *net_area_def(int area);
-/* A dev tool's look at another game's area (--net-biome xN) or at all of
- * them (XAREA_ALL: the atlas): the extra ROMs read for research alone are
- * read then too (xrom_research), and their areas are shown to it
- * (net_area_def). Everything else meets none of a research game's areas:
- * a run, and a dev tool that reads such a ROM for something else, go on
- * as if its areas were not there, no song, backdrop or bystander of
- * theirs copied in. */
-#define XAREA_ALL (-2)
-void xarea_review(int area);
-
 /* Looks for a supported ROM in dir (any *.gba). On failure, msg explains why. */
 bool rom_find(const char *dir, char *msg, size_t msglen);
 /* A handheld's folders in order. BN6 and each extra may be in different ones. */

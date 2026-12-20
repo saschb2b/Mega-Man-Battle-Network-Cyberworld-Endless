@@ -26,23 +26,23 @@ static uint32_t camera_at(void) { return emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CA
 static bool board_holds(void) { return lib_camera_held() && lib_on(); }
 
 /* Only take a camera following the player. Keep its follow pointer and
- * its height. An arena is level, and the pan can then give it back by
+ * its height. The stage is level, and a pan can give it back by
  * changing the mode alone. */
-static bool arena;
+static bool focused;
 
-void camera_arena(int x, int y, int weight) {
-	if (!weight && !arena) return;
+void camera_focus(int x, int y, int weight) {
+	if (!weight && !focused) return;
 	uint32_t cam = emu_ready() ? camera_at() : 0;
-	if (!cam || !on_map()) { arena = false; return; }
+	if (!cam || !on_map()) { focused = false; return; }
 	if (!weight) {
 		emu_write8(cam + BN6_CAMERA_MODE, 1);
-		arena = false;
+		focused = false;
 		return;
 	}
-	if (!arena) {
+	if (!focused) {
 		if (emu_read8(cam + BN6_CAMERA_MODE) != 1 || emu_read32(cam + BN6_CAMERA_FOLLOW) != BN6_PLAYER_X) return;
 		emu_write8(cam + BN6_CAMERA_MODE, 0);
-		arena = true;
+		focused = true;
 	}
 	int px = bn6_player_x(), py = bn6_player_y();
 	emu_write32(cam + BN6_CAMERA_X, (uint32_t)(px * 256 + (x - px) * weight) * 256u);
@@ -53,7 +53,7 @@ const char *camera_holder(void) {
 	uint32_t cam = camera_at();
 	if (!cam) return "other";
 	if (board_holds()) return "board";
-	if (arena) return "arena";
+	if (focused) return D.town ? "archive" : "arena";
 	uint8_t mode = emu_read8(cam + BN6_CAMERA_MODE);
 	if (mode == 0) return "still";
 	return mode == 1 && emu_read32(cam + BN6_CAMERA_FOLLOW) == BN6_PLAYER_X ? "megaman" : "other";
@@ -61,7 +61,7 @@ const char *camera_holder(void) {
 
 void camera_settle(void) {
 	uint32_t cam = camera_at();
-	if (!cam || !D.active || D.town || arena || board_holds()) return;
+	if (!cam || !D.active || D.town || focused || board_holds()) return;
 	uint8_t mode = emu_read8(cam + BN6_CAMERA_MODE);
 	uint32_t follow = emu_read32(cam + BN6_CAMERA_FOLLOW);
 	/* (a board's hold left behind is let go with it: the board is done) */

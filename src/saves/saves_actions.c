@@ -20,8 +20,6 @@
 
 static int picking;   /* the picker open: SAVES_EXPORT, SAVES_IMPORT, SAVES_FOLDER */
 
-static bool bn5(void) { return XR[XROM_BN5_DS_US].data != NULL; }
-
 int saves_actions(int *out) {
 	int n = 0;
 	unsigned caps = pick_saves_capabilities();
@@ -67,13 +65,13 @@ void saves_reload(void) {
 
 /* the result's CONTINUE: where the run on this device can go on */
 static bool can_continue(void) {
-	return R.data && SV.here.has_run && backup_check(&SV.here, bn5()) == BACKUP_OK;
+	return !roms_missing() && SV.here.has_run && backup_check(&SV.here, xrom_loaded(XROM_BN5_DS_US)) == BACKUP_OK;
 }
 
 static void take(void) {
 	BackupInfo before = SV.here;
 	bool had = SV.have, from_place = SV.from_place, from_cloud = SV.from_cloud;
-	BackupStatus status = backup_restore(g_data_dir, SV.bytes, SV.size, bn5());
+	BackupStatus status = backup_restore(g_data_dir, SV.bytes, SV.size, xrom_loaded(XROM_BN5_DS_US));
 	if (status != BACKUP_OK) {
 		saves_clear_file();
 		saves_refusal(status, &SV.file, SV.note, sizeof SV.note);
@@ -99,7 +97,7 @@ static void take(void) {
 static void undo(void) {
 	BackupInfo previous, was = SV.here;
 	bool redo = SV.view == SAVES_RESULT && SV.undone;
-	BackupStatus status = backup_undo_info(g_data_dir, &previous) ? backup_check(&previous, bn5()) : previous.status;
+	BackupStatus status = backup_undo_info(g_data_dir, &previous) ? backup_check(&previous, xrom_loaded(XROM_BN5_DS_US)) : previous.status;
 	if (status == BACKUP_OK && !backup_undo(g_data_dir)) status = BACKUP_IO;
 	if (status != BACKUP_OK) {
 		saves_refusal(status, &previous, SV.note, sizeof SV.note);

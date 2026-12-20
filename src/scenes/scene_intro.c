@@ -50,7 +50,6 @@ static struct {
 static Backdrop bd;
 static uint8_t code[QR_MAX * QR_MAX];
 static int code_size;
-static uint32_t px[CORE_W * CORE_H];
 
 static void enter(void) {
 	SDL_Texture *tex = S.tex;
@@ -77,7 +76,7 @@ static void update(void) {
 
 /* ---- the notice ---- */
 
-static void code_render(void) {
+static void code_render(uint32_t *px) {
 	int side = (code_size + 2 * CODE_QUIET) * CODE_K;
 	for (int y = 0; y < side; ++y)
 		for (int x = 0; x < side; ++x) {
@@ -87,12 +86,12 @@ static void code_render(void) {
 		}
 }
 
-static void notice_render(void) {
+static void notice_render(uint32_t *px) {
 	/* the net, darker than behind the title, so the card and the words stand out */
 	uint8_t dim[CORE_H];
 	for (int y = 0; y < CORE_H; ++y) dim[y] = (uint8_t)(8 + y * 6 / CORE_H);
 	backdrop_draw(&bd, S.t, 0, 0, dim, 1, px);
-	if (code_size) code_render();
+	if (code_size) code_render(px);
 }
 
 /* the address, and the three things to do there (the ideas are
@@ -121,7 +120,8 @@ static void chat_draw(int x0, int y0) {
 static void draw(void) {
 	fill_rect(0, 0, P.w, P.h, BLACK);
 	int x0 = P.core_x, y0 = P.core_y;
-	if (S.notice) notice_render();
+	uint32_t *px = platform_pixels();
+	if (S.notice) notice_render(px);
 	else intro_logo_render(px, S.t);
 	lcd_canvas_pixels(px, CORE_W * CORE_H);
 	if (!S.tex) {

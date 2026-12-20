@@ -4,9 +4,8 @@
  * game this build supports for online play: netpass.c's table, BN6's,
  * BN5 Double Team DS's and BN4 Red Sun's (v17), a future game one entry more. The server holds
  * the same rule (protocol.json's `roms_full`, NOTICE `notice_pass`). A
- * system that cannot read the whole set (v18: the New 3DS, one extra ROM)
- * holds a full pass with the games it can read, which trades on the
- * pair's common ground (netpass_peer_holds) and neither battles nor dives. */
+ * legacy peer may hold a trade pass with one extra game. The server
+ * still restricts a trade to the games both peers hold (netpass_peer_holds). */
 #ifndef CW_NETPASS_H
 #define CW_NETPASS_H
 
@@ -30,22 +29,8 @@ int netpass_games(void);
 const NetPassGame *netpass_game(int i);
 bool netpass_game_in(int i);
 
-/* A system that reads fewer extra ROMs than the set has games beside
- * BN6's (rom.h's xroms_most: the New 3DS, one): HELLO says so, and the
- * pass's rule goes by it */
-bool netpass_one_extra(void);
-/* ... whether game `i` is in, or the system has room for it yet (a slot
- * the pass shows; false for one this system could not read beside those in) */
-bool netpass_game_fits(int i);
-
-/* The full pass: every game of the set this system can read is in. All of
- * them; or, on a system of one extra ROM, one beside BN6's (protocol v18;
- * docs/online/netpass.md, A system with room for one game) */
+/* A full local pass holds all three games. */
 bool netpass_full(void);
-/* a stamp this game's pass holds: the Square's always; Trade's with the
- * full pass; the Arena's and the DeepNet's with every game of the set in,
- * as a NetBattle's two games build the same installs and every diver
- * dives the same net */
 bool netpass_has(NetStamp stamp);
 /* ... and how many of them */
 int netpass_stamps(void);

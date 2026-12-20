@@ -3,13 +3,13 @@ type: Feature
 title: "Lan's HP after an act, the warp zone"
 description: "Lan's HP at jack-in and after each act, with a boardwalk between the pads, the courier, archive and Online Gate below and a garden shared by the two practice rooms above."
 tags: [world, home]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 ---
 
 # Lan's HP after an act, the warp zone
 
 The first jack-in and each return after a Guardian lead to the same blue
-pad. The pink pad is straight up the boardwalk. The three turns between
+pad. The link to the Endless Net is straight up the boardwalk. The three turns between
 them lead to places to take care of a request, set a chip aside, meet
 other players or practise before leaving. The field name changes on the
 approach. The PET and the save still name the whole place Lan's HP.
@@ -31,7 +31,7 @@ on threat 10. The endless net opens the first way of the next cycle.
 ## 2. Lan's HP, the warp zone
 
 The choice at home is **prepare or press on**. The first direction from
-the blue pad carries all the way to the pink one. Taking both stairs
+the blue pad carries all the way to the Net link. Taking both stairs
 adds a loop to that walk. There is no need to go upstairs to leave.
 
 | From the blue pad | Upper left | Lower right |
@@ -52,10 +52,14 @@ ring, shown against green on the landing and grass in the clearing.
 The bridge, stairs and turns stay put whichever opens first. A flower
 opens along the walk for each act won this cycle. The planters beside
 the archive show the size of the pack the profile has earned, refreshed
-when home is built. After a Guardian the [archive Mr.Prog](../../game/meta/archive.md)
-files spares at the end of the greeting if Auto is on. A NEW tag over
-his antenna means he has a report. Talk to him or check the terminal
-when ready. The week's net has no archive. The flowers and planters
+when home is built. The [archive Mr.Prog](../../game/meta/archive.md)
+introduces himself during the first jack-in. After MegaMan spots him,
+the camera follows the boardwalk to his gold landing. The keeper
+speaks beside his terminal. The camera returns to MegaMan before he
+asks Lan if he's ready. After a Guardian the keeper files
+spares if Auto is on. The tag over the keeper shows how many codes he
+filed or how many spares he can take. Choose a chip to follow and the
+same tag shows its progress until you check the completed set. The week's net has no archive. The flowers and planters
 are purely visual.
 
 The design follows [Sparklite's Refuge](https://www.highgroundgaming.com/sparklite-review/),
@@ -68,7 +72,10 @@ the services takes its cue from [Iceborne's Gathering Hub](https://news.capcomus
 
 ### What the pads do
 
-Since issue #922 every choice is at the pink pad. A single way forward
+The spiral in the Net link also marks the [way deeper](../../game/ways-on.md#reading-the-portal)
+on a layer. A blue ring like the landing here marks the way home.
+
+Since issue #922 every choice is at the Net link. A single way forward
 takes the link warp directly. With more ways, [ROUTE](../../game/ways-on.md)
 opens on the ways on. The second page holds the [ways back](going-back.md).
 The four old links have no markers or trigger cells here. Their warp
@@ -87,12 +94,12 @@ Mettaur when guiding a player back to the boardwalk.
 
 The two main pads and their trigger cells move three panels outward at
 each end, leaving open sky between the landing and the nearest court.
-The blue pad keeps warp 1 and the original jack-out. The pink pad keeps
+The blue pad keeps warp 1 and the original jack-out. The Net link keeps
 warp 2 and the extra check of its visible ring. In the earlier room
 the game's own trigger stopped short of the front corner and the left
 rim (sessions 74 and 75, [warp pads](../../rom/net-maps.md)).
 The field arrow and L point to the next turn from a side room and to
-the pink pad from the boardwalk. See [field guidance](../level-design/way-on-arrow.md).
+the Net link from the boardwalk. See [field guidance](../level-design/way-on-arrow.md).
 
 ### How the room is built
 
@@ -100,8 +107,12 @@ the pink pad from the boardwalk. See [field guidance](../level-design/way-on-arr
 reads the same unlocks as the talkers. At map installation `hp_tiles.c`
 takes intact map pieces from the player's ROM. Green Area 1 supplies
 the wood, pots, gold landings and stairs. Sky Area 3 supplies the
-framed courts. Lan's own pads keep their moving colours, with the old
-floor's cyan tracks trimmed from the shared rim tiles. Sky HP supplies
+framed courts. The old floor's cyan tracks are trimmed from the shared rim tiles.
+The blue return and den rings keep their original motion. At the end
+of the boardwalk, light spirals into a dark opening inside the exit
+ring. The low portal stays visible from the approach and leaves room
+for MegaMan to walk over it. The game draws it in the floor beneath
+the sprites, using the tiles and lights from `hp_link.c`. Sky HP supplies
 the clouds. The song stays Lan's. No map picture is stored in the save.
 
 `hp_map.c` uses [the stair template](../level-design/heights.md) for
@@ -124,7 +135,9 @@ rim and the middle of the pad into layer one.
 
 Either the board or the courier opens his talk. The [chip archive](../../game/meta/archive.md)
 works from its terminal or its Mr.Prog. Either lets you review his
-report, change Auto, send a batch or pick a spare by hand.
+report, track missing codes, change Auto, send a batch or pick a spare
+by hand. Filed codes are available to the Arena Folder attendant in
+the [Net Square](../../online/square/layout.md).
 
 The courier (issue #108): playtests jacked out only when told to, and the
 owner wanted no more "take time to explore" talk, so the choice is shown

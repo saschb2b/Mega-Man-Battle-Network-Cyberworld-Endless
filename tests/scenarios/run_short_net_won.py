@@ -10,6 +10,7 @@ STEPS = [
     ('expect', 'area=the Cybeast Nest'),
     ('until', 'battle=guardian', 6000),
     ('until', 'exitpad=open', 6000),
+    ('expect', 'exitlink=net'),
     ('expect', 'navis=1'),
     ('until', 'scene=title', 2400),           # his pad: the run is won
     ('expect', 'title=summary'),

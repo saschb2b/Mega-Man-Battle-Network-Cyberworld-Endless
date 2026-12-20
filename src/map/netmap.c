@@ -42,18 +42,10 @@ size_t netmap_tilemap_bytes(void) { return tilemap_bytes; }
 /* the centrepieces' tiles (the four surface areas share their tile set) */
 const int nm_ornament_tile[3] = { 0x379, 0x372, 0x375 };
 
-static Learned learned[NET_AREAS + XAREAS_MAX];
-
-/* The areas whose learned maps are kept: all of them on a computer, the
- * layer's own alone on the 3DS. Each area keeps 2 to 7 MB once learned,
- * and in a long run the areas kept, with a new one's learning, filled the
- * 3DS's 96 MB heap: allocations refused in most long runs; with two kept,
- * still in most where BN5's ROM was read (docs/engine/emulation/3ds-memory.md, The 3DS's
- * memory; the PSP's likewise; CW_HEAP_3DS and CW_HEAP_PSP build the host
- * so, for tools/heap3ds.py, and
- * AREAS_KEPT sets another number there). An area left behind is learned
- * again, the same, where a run comes back to it: the endless net's acts
- * once round, a detour's way back. */
+/* A learned area holds several MiB. PSP and New 3DS keep only the
+ * current one and learn it afresh on a return visit. The host can
+ * exercise the same eviction with tools/heap3ds.py or set AREAS_KEPT
+ * for another limit (docs/engine/emulation/3ds-memory.md). */
 #ifndef AREAS_KEPT
 #if defined(__3DS__) || defined(CW_HEAP_3DS) || defined(__PSP__) || defined(CW_HEAP_PSP)
 #define AREAS_KEPT 1
@@ -61,8 +53,9 @@ static Learned learned[NET_AREAS + XAREAS_MAX];
 #define AREAS_KEPT 0   /* (all) */
 #endif
 #endif
+static Learned pool[AREAS_KEPT ? AREAS_KEPT : NET_AREAS + XAREAS_MAX];
+static Learned *learned[NET_AREAS + XAREAS_MAX];
 static unsigned area_used[NET_AREAS + XAREAS_MAX], area_clock;
-static bool area_forgotten[NET_AREAS + XAREAS_MAX];
 
 /* What `L` learned, freed: the area is learned afresh where it is asked
  * for again */
@@ -85,34 +78,33 @@ static void forget(Learned *L) {
 	memset(L, 0, sizeof *L);
 }
 
-/* (before area `area` is learned: the least lately used others forgotten
- * past AREAS_KEPT) */
-static void forget_areas(int area) {
-	while (AREAS_KEPT) {
-		int oldest = -1, held = 0;
-		for (int a = 0; a < NET_AREAS + XAREAS_MAX; ++a) {
-			if (a == area || !learned[a].tried) continue;
-			++held;
-			if (oldest < 0 || area_used[a] < area_used[oldest]) oldest = a;
-		}
-		if (held < AREAS_KEPT || oldest < 0) return;
-		printf("netmap: area %d's learned maps forgotten for area %d's (%d kept)\n", oldest, area, AREAS_KEPT);
-		forget(&learned[oldest]);
-		area_forgotten[oldest] = true;
+/* Allocate only the records we can keep. Reuse the oldest slot once
+ * the pool fills, releasing its maps before learning the next area. */
+static Learned *area_slot(int area) {
+	if (!AREAS_KEPT) return &pool[area];
+	int oldest = -1, held = 0;
+	for (int a = 0; a < NET_AREAS + XAREAS_MAX; ++a) {
+		if (!learned[a]) continue;
+		++held;
+		if (oldest < 0 || area_used[a] < area_used[oldest]) oldest = a;
 	}
+	if (held < AREAS_KEPT) return &pool[held];
+	printf("netmap: area %d's learned maps forgotten for area %d's (%d kept)\n", oldest, area, AREAS_KEPT);
+	Learned *slot = learned[oldest];
+	forget(slot);
+	learned[oldest] = NULL;
+	return slot;
 }
 
 /* Area `area`'s maps learned, once while it is kept */
 static Learned *learn_area(int area) {
-	Learned *L = &learned[area];
-	area_used[area] = ++area_clock;
-	if (!L->tried) {
-		forget_areas(area);
-		L->tried = true;
+	if (!learned[area]) {
+		Learned *L = learned[area] = area_slot(area);
 		NM_TIMED(learn, L->ok = nm_learn(area, L));
-		if (area_forgotten[area]) printf("netmap: area %d learned again\n", area);
+		if (area_used[area]) printf("netmap: area %d learned again\n", area);
 	}
-	return L;
+	area_used[area] = ++area_clock;
+	return learned[area];
 }
 
 unsigned netmap_road_hues(int area) { return net_area_def(area) && learn_area(area)->ok ? learn_area(area)->road_hues : 0; }
@@ -846,25 +838,27 @@ void netmap_look_free(NetmapLook *l) {
 	memset(l, 0, sizeof *l);
 }
 
-void netmap_kit(int area, LayerKit *kit) {
+bool netmap_kit(int area, LayerKit *kit) {
 	memset(kit, 0, sizeof *kit);
 	const NetAreaDef *na = net_area_def(area);
-	if (!na || !learn_area(area)->ok) return;
-	nm_kit_stairs(&learned[area], kit);
-	for (int f = 0; f < 2; ++f) kit->counter_len[f] = learned[area].counter[f].ok ? learned[area].counter[f].len : 0;
-	nm_kit_profiles(&learned[area], kit);
+	const Learned *L = na ? learn_area(area) : NULL;
+	if (!L || !L->ok) return false;
+	nm_kit_stairs(L, kit);
+	for (int f = 0; f < 2; ++f) kit->counter_len[f] = L->counter[f].ok ? L->counter[f].len : 0;
+	nm_kit_profiles(L, kit);
 	kit->looks = na->looks;
 	/* (no signature where every room is drawn as a small hub: larger
 	 * rooms drew in pieces of other surfaces in SciLab and Oran) */
 	kit->hub_rooms = na->pad_rooms >= 25;
 	kit->one_wide = na->styles & TILES_ONE_WIDE;
 	kit->narrows = na->narrows;
-	kit->emblem = learned[area].emblem.ok;
-	kit->gem = learned[area].ornament[0].ok;
+	kit->emblem = L->emblem.ok;
+	kit->gem = L->ornament[0].ok;
 	/* (a lane towards grid DIR_* g runs towards BN6's way g + 1: grid x is
 	 * world +Y, grid y world -X) */
-	for (int g = 0; g < 4; ++g) kit->arrows |= (unsigned)learned[area].arrow[(g + 1) & 3].ok << g;
-	nm_kit_hole(&learned[area], kit);
+	for (int g = 0; g < 4; ++g) kit->arrows |= (unsigned)L->arrow[(g + 1) & 3].ok << g;
+	nm_kit_hole(L, kit);
+	return true;
 }
 
 /* Locks the w x h cells from (x, y) and `margin` around them. */
@@ -947,7 +941,8 @@ bool netmap_build_layer(int area, uint32_t seed) {
 		if (p->kind == PROP_EMBLEM) lock(locked, p->x, p->y, 1, 1, 1);   /* (its floor all round kept) */
 		else if (p->kind == PROP_HOLE) {   /* (its floor all round, and what the piece draws over) */
 			lock(locked, p->x, p->y, p->len, p->faces, 1);
-			for (int k = 0; k < learned[area].hole.nunder; ++k) lock(locked, p->x + learned[area].hole.under[k][1], p->y + p->faces - 1 - learned[area].hole.under[k][0], 1, 1, 0);
+			const SidePiece *hole = &learn_area(area)->hole;
+			for (int k = 0; k < hole->nunder; ++k) lock(locked, p->x + hole->under[k][1], p->y + p->faces - 1 - hole->under[k][0], 1, 1, 0);
 		}
 		else if (p->faces == FACES_X) lock(locked, p->x - 1, p->y, 3, p->len, 1);
 		else lock(locked, p->x, p->y - 1, p->len, 3, 1);

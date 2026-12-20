@@ -3,7 +3,7 @@ type: Design
 title: "The chip archive"
 description: "The chip archive (issue #918): a run's spare chips sent to Dad's lab from Lan's HP, one in each of a chip's codes to archive its kind for good, and the first gift of a dive drawn from the archived kinds once there are ten, a pack of two at twenty-five and three at fifty; the design, the player's proposal and what changed from it."
 tags: [game, meta, home, chips]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T17:48:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 sources:
   - id: issue-1015
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1015"
@@ -23,13 +23,25 @@ is the idea refined through the game-design skill and built.
 
 ## What it is
 
-- **Coming home.** In Lan's HP the archive Mr.Prog stands by the terminal
-  on the gold landing across from Requests. After a Guardian, as the
-  greeting ends, he files one spare per missing code across the Pack.
-  All three folders keep their copies by chip and code, as in Trade
-  Central. The home checkpoint saves the result once. The first visit,
-  side trips, CONTINUE, a dive lost before reaching home and the week's
-  net collect nothing. The week's net has no archive desk.
+- **Meeting the keeper.** The archive Mr.Prog stands by the terminal
+  on the gold landing across from Requests. He takes one of the three
+  existing pages at the first personal jack-in. The camera moves to the
+  desk before he speaks, waits there while the player reads and returns
+  to MegaMan for the last page. The profile remembers
+  the meeting, including an introduction heard at the older desk.
+- **Coming home.** At the end of the greeting after a Guardian he files
+  one spare per missing code across the Pack. All three folders keep
+  their copies by chip and code, as in Trade Central. The home checkpoint
+  saves the result once. The first visit, side trips, CONTINUE, a dive
+  lost before reaching home and the week's net collect nothing. The
+  week's net has no archive desk.
+- **Tracking.** Choose a chip on Missing to follow it across runs.
+  Choose it again to stop or another to switch. It comes first next
+  time on Missing. The little tag over Mr.Prog shows progress on that
+  chip in place of the batch count. When Auto files the last code,
+  the tag stays on Done until the player checks the desk. It opens
+  on the finished chip and clears the choice. Filing the last code by
+  hand shows the result at once. Tracking changes no drops or deposits.
 - **The next meal.** At the owner's request (15 December 2026), both
   Auto and Send all leave food for the active [virus partner](../virus-partner.md).
   Use the next form Grow opens on and subtract food already given.
@@ -40,16 +52,21 @@ is the idea refined through the game-design skill and built.
   food, keep all that can help. With no partner, a full meter or every
   form learned, hold nothing. The chips stay in the Pack for the player
   to give, trade or use.
-- **His news.** A NEW tag over Mr.Prog waits for the player to talk to
-  him or check the terminal. A gift milestone leads the report. He gives
-  the code count, chips kept for the partner, up to two newly complete
-  kinds by name and how many more, then the total and next gift.
-- **At his desk.** Auto starts on. Turn it off here to save spares for
+- **The terminal.** Without a tracked chip the tag shows the last batch size or the number
+  ready to send. Checking either the terminal or its keeper opens the
+  same screen. The receipt counts fresh codes and newly complete kinds
+  separately. Ready lists every offer, nearest completion first, with
+  reserved food last. Missing shows filed and outstanding letters for
+  known chips. Done holds the complete kinds that count toward the gift.
+  The selected row alone shows its exact letters on the Navigator page.
+  Menu holds Auto filing and Send all. Ready opens first
+  with an offer. Otherwise an unread report or tracked chip leads to
+  Missing if it has entries. The desk opens on Menu in other cases.
+- **Filing.** Auto starts on. Turn it off here to save spares for
   trades or folder changes, even with nothing to send. Send all shows
-  the count for the whole Pack and asks once. Pick a chip shows up to
-  six individual choices, nearest completion first. A reserved copy
-  needs a second choice, with Keep it selected. Each transfer uses one
-  checkpoint. Reading news and changing Auto cost no extra checkpoint.
+  the count for the whole Pack and asks once. A reserved copy needs
+  an individual choice with a warning and No selected. Each transfer
+  uses one checkpoint. Reading news and changing Auto cost no checkpoint.
 - **Archived.** A kind is archived once every code its record lists has
   been sent (Cannon: four, A, B, C and \*; a chip of one code, one). It
   stays archived in every run after. Every chip a run can hold counts:
@@ -63,6 +80,26 @@ is the idea refined through the game-design skill and built.
   THE LAB'S ARCHIVE!"); the pick's row shows the first chip and "+1" or
   "+2", its information box names them all. The pack goes to the Pack, as
   every gift does.
+
+## Arena Folder
+
+Meet the dedicated Mr.Prog under the orange Arena Folder sign at the
+[Net Square entrance](../../online/square/layout.md). Checking him opens
+setup directly. A player alone in the Square can edit a folder, load an
+earned preset or come back to a saved build. The home desk handles filing.
+A peer's Battle option chooses the match format.
+
+The first code matters immediately in [Archive Battles](../../online/arena/from-square/one-rule.md).
+A Library entry lets the player try one copy in any natural code.
+Filing a code opens extra copies in that code, within the editor's
+limits. The selected starting preset supplies its own copies. A new
+profile can play with Standard immediately. Only earned presets appear.
+
+Save one folder, its preset, Regular and TagChips on the profile.
+Editing or loading a preset never takes a chip from the run. The native
+editor shows the available codes separately. When it closes, check the
+single Library copy across all unfiled codes together. Keep an invalid
+draft open for repair or discard and retain the last valid save.
 
 ## Through the game-design skill
 
@@ -127,10 +164,11 @@ read first if the steps are to move.
   individual choices. It checks each spare again and credits the code
   only after TakeChips has removed exactly one copy. `den_grow.c`
   supplies the same goal, preferred chip and eligibility as feeding.
-- `src/director/archive_prog.c` refreshes the menu with `archive_words.c`
-  every two seconds at rest if the offers change. Flag `0x14E3` hides
-  him for the week, `0x14E4` through `0x14E7` encode his choice within
-  the six old pick flags, and `0x14EA` acknowledges his words.
+- `src/director/archive_prog.c` refreshes the tag. Flag `0x14E3` hides
+  the keeper during the week. Flag `0x14EA` opens `archive_screen.c`,
+  drawn by `archive_text.c`. The plaza attendant opens the Arena Folder
+  with flag `0x1481`. Its editor uses `archive_folder.c`
+  and the Lab's snapshot in `lab_folder.c` to restore the game on exit.
 - `Profile.archive_manual` uses a reserved byte, zero for Auto on.
   `src/director/director_save.c` collects before recovery consumes the
   Guardian return. Its [checkpoint note](../../engine/saves.md) remembers
@@ -150,5 +188,3 @@ read first if the steps are to move.
   them. The Library is a screen of ours ([The Library, a page per
   entry](library.md)), so it can; it waits for the owner's word on how it
   looks beside BN6's own rows.
-- **The archive's own page** listing what is sent, kind by kind, with the
-  codes still missing: the Prog's list names the six nearest whole today.

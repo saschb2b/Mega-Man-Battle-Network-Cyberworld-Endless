@@ -167,6 +167,46 @@ static void put_file(const char *path, const uint8_t *b, size_t n) {
 	}
 }
 
+/* Raw DEFLATE of "ABC" repeated 21847 times. A copy crosses each
+ * 32 KiB window and the last chunk holds just five bytes. */
+static const uint8_t across[] = {
+	0xed, 0xc2, 0x01, 0x09, 0x00, 0x00, 0x0c, 0x03, 0xa0, 0x6c, 0xdb, 0xfa, 0x77, 0x3a, 0x3c, 0x87,
+	0x62, 0xba, 0xa8, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa,
+	0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa,
+	0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa,
+	0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa,
+	0xaa, 0xea, 0x3f,
+};
+
+static size_t read_across(void *ctx, uint8_t *data, size_t n) {
+	size_t *at = ctx;
+	if (n > sizeof across - *at) n = sizeof across - *at;
+	memcpy(data, across + *at, n);
+	*at += n;
+	return n;
+}
+
+static void check_across(void *ctx, const uint8_t *data, size_t n) {
+	size_t *at = ctx;
+	CHECK(n == (*at < 65536 ? INFLATE_WINDOW : 5), "streamed window length");
+	for (size_t i = 0; i < n; ++i)
+		if (data[i] != "ABC"[(*at + i) % 3]) { CHECK(false, "copy across window"); break; }
+	*at += n;
+}
+
+static void test_windows(void) {
+	static uint8_t window[INFLATE_WINDOW];
+	size_t packed = 0, bytes = 0;
+	CHECK(inflate_chunks(read_across, &packed, window, 65541, check_across, &bytes) && bytes == 65541,
+		"DEFLATE back-references survive two window wraps");
+}
+
+static void made_chunk(void *ctx, const uint8_t *data, size_t n) {
+	size_t *total = ctx;
+	CHECK(is_made(data, n), "chunked ROM data");
+	*total += n;
+}
+
 static void test_zips(void) {
 	char dir[512] = "", path[600];
 	if (!getcwd(dir, sizeof dir)) return;
@@ -179,6 +219,9 @@ static void test_zips(void) {
 
 	snprintf(path, sizeof path, "%s/game.ZIP", dir);
 	put_file(path, zip_deflated, sizeof zip_deflated);
+	size_t total = 0;
+	CHECK(rom_file_chunks(path, sizeof all, made_chunk, &total) && total == sizeof all, "deflated ROM streamed");
+	CHECK(!rom_file_chunks(path, sizeof all + 1, made_chunk, &total), "wrong member size refused");
 	CHECK(rom_file_head(path, head, sizeof head) == 4096 && is_made(head, sizeof head),
 		"a deflated .gba's size and head, past a Mac's ._ file and a readme");
 	CHECK(rom_file_read(path, all, sizeof all) && is_made(all, sizeof all), "a deflated .gba read whole");
@@ -186,6 +229,8 @@ static void test_zips(void) {
 
 	snprintf(path, sizeof path, "%s/stored.zip", dir);
 	put_file(path, zip_stored, sizeof zip_stored);
+	total = 0;
+	CHECK(rom_file_chunks(path, 200, made_chunk, &total) && total == 200, "stored ROM streamed");
 	CHECK(rom_file_head(path, head, sizeof head) == 200 && is_made(head, sizeof head), "a stored .gba's size and head");
 	CHECK(rom_file_read(path, all, 200) && is_made(all, 200) && !rom_file_read(path, all, 201), "a stored .gba read, and no further");
 	remove(path);
@@ -222,5 +267,6 @@ static void test_zips(void) {
 int test_rom_file(void) {
 	test_inflate();
 	test_zips();
+	test_windows();
 	return failures;
 }

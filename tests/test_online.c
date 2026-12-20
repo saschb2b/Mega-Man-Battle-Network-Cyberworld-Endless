@@ -30,7 +30,6 @@
 char g_data_dir[512];
 /* (the extra ROMs read: none until the NetPass's test puts one in, rom.c's) */
 XRom XR[XROM_COUNT];
-int xroms_most = XROMS_MOST;
 static unsigned persists;
 void platform_persist(void) { ++persists; }
 /* (the week's post, online_week.c: what would go to the server) */
@@ -282,10 +281,14 @@ static void square_plaza(const SquarePlan *p) {
 			assert(p->cell[cy + y][cx + x] == (base ? C_SOLID : C_PATH));
 			assert(!p->pad[cy + y][cx + x]);
 		}
+	int fx = p->at[SQ_FOLDER][0], fy = p->at[SQ_FOLDER][1];
+	assert(p->cell[fy][fx] == C_PATH && !p->pad[fy][fx] && !p->level[fy][fx]);
 	assert(SQUARE_ARRIVALS == ONLINE_MAX_PLAYERS);
 	for (uint32_t i = 1; i <= SQUARE_ARRIVALS; ++i) {
 		int x, y;
 		square_plan_arrival(p, i, &x, &y);
+		assert(x != fx || y != fy);
+		assert(abs(fx - x - (fy - y)) <= 3 && abs(fx - x + fy - y) <= 4);   /* within the arrival view */
 		assert(p->cell[y][x] == C_PATH && !p->pad[y][x] && !p->level[y][x]);
 		assert(x >= cx && x <= cx + 3 && y >= cy - 2 && y <= cy + 1);
 		assert((x - cx) - (y - cy) >= 2 || x - cx + y - cy >= 3);
@@ -427,23 +430,7 @@ static void netpass(void) {
 	XR[XROM_BN5_DS_US].data = NULL;
 	assert(!netpass_full() && !netpass_has(STAMP_TRADE));
 	XR[XROM_BN4_RED_SUN_US].data = NULL;
-	assert(!netpass_one_extra() && netpass_stamps() == 1 && netpass_game_fits(1) && netpass_game_fits(2));
-	/* (a system that reads one extra ROM at most, the New 3DS, protocol v18: no game beside BN6's, the Square's stamp,
-	 * either game's slot open; one of them, BN5's or BN4's, a full pass of the Square's and Trade's stamps, no room for
-	 * the other; the Arena and the DeepNet take every game, which it never holds) */
-	xroms_most = 1;
-	assert(netpass_one_extra() && !netpass_full() && netpass_stamps() == 1 && netpass_game_fits(1) && netpass_game_fits(2));
-	for (int x = 0; x < XROM_COUNT; ++x) {
-		XR[x].data = &bn5;
-		assert(netpass_full() && netpass_has(STAMP_SQUARE) && netpass_has(STAMP_TRADE) && !netpass_has(STAMP_ARENA) && !netpass_has(STAMP_DEEPNET));
-		assert(netpass_stamps() == 2 && netpass_game_fits(0) && netpass_game_fits(1 + x) && !netpass_game_fits(2 - x));
-		XR[x].data = NULL;
-	}
-	/* (... and were it to read both after all, every stamp) */
-	XR[XROM_BN5_DS_US].data = &bn5; XR[XROM_BN4_RED_SUN_US].data = &bn4;
-	assert(netpass_full() && netpass_stamps() == STAMP_COUNT);
-	XR[XROM_BN5_DS_US].data = XR[XROM_BN4_RED_SUN_US].data = NULL;
-	xroms_most = XROMS_MOST;
+	assert(netpass_stamps() == 1);
 	/* (another game's pass, by the bits every full set needs: protocol.json's roms_full) */
 	assert(!netpass_peer_full(0) && !netpass_peer_full(ONLINE_ROMS_BN5) && !netpass_peer_full(ONLINE_ROMS_BN4) && netpass_peer_full(ONLINE_ROMS_FULL));
 	/* (... or, his system reading one extra ROM at most, one game beside BN6's: he trades, and neither battles nor is watched with) */
@@ -461,9 +448,7 @@ static void netpass(void) {
 	for (unsigned id = 748; id <= 763; ++id)
 		assert(netpass_peer_holds(one5, id) && !netpass_peer_holds(one4, id));
 	assert(netpass_peer_holds(one4, 700) && !netpass_peer_holds(one4, 411) && !netpass_peer_holds(0, 411) && netpass_peer_holds(ONLINE_ROMS_FULL, 700));
-	assert(!strcmp(netpass_missing_either_words(netpass_game(1)->name, netpass_game(2)->name), "BN5's or BN4's ROM stamps Trade"));
-	assert(strstr(netpass_complete_one_extra, "this PET") && !strstr(netpass_complete_one_extra, "3DS"));
-	assert(!strcmp(netpass_missing_words(netpass_game(1)->name), "BN5's ROM stamps Arena, Trade and DeepNet"));
+	assert(!strcmp(netpass_missing_words(netpass_game(1)->name), "Double Team DS's ROM stamps Arena, Trade and DeepNet"));
 	assert(!strcmp(netpass_missing_words(netpass_game(2)->name), "BN4's ROM stamps Arena, Trade and DeepNet"));
 	/* (characters: stamps, never a game) */
 	const char *said[] = { trade_no_stamp(), trade_none_stamped(), square_greeter_stamp_words(true), square_greeter_grew_words(false),
@@ -478,7 +463,6 @@ static void netpass(void) {
 	assert(strstr(square_peer_words("Alpha", &card, true, false), "no Arena stamp") && !strstr(square_peer_words("Alpha", &card, true, false), "just the Square"));
 	assert(strstr(square_greeter_stamp_words(false), "TRADE STAMP") && strstr(square_greeter_grew_words(true), "TRADE STAMP\nSTAYS"));
 	/* (the pass's level: the Square's, Trade's on a system of one extra ROM, the full pass's with every stamp) */
-	assert(!strcmp(netpass_level_trade, "Trade pass") && strcmp(netpass_level_trade, netpass_level_full));
 }
 
 /* a made-up want for the spares list's filter: 1 the even ids, 2 code A */

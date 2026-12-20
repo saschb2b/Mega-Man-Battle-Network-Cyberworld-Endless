@@ -69,7 +69,7 @@
 			<canvas id="canvas" width="240" height="160" tabindex="0" aria-label="ゲーム画面" oncontextmenu="event.preventDefault()"></canvas>
 
 			<section id="gate" aria-live="polite" aria-label="ROM">
-				<p id="insert" class="insert">北米版 BN6 グレイガをセット</p>
+				<p id="insert" class="insert">北米版のROMを3本セット</p>
 				<div class="carts">
 					<button id="cart-bn6" class="cart main" type="button" data-rom="bn6" aria-describedby="status">
 						<span class="spot" aria-hidden="true"><b>+</b><span class="big">BN6</span><span class="need">必須</span></span>
@@ -77,12 +77,12 @@
 						<span class="caption">Cybeast Gregar（北米版）</span>
 					</button>
 					<button id="cart-bn5" class="cart extra" type="button" data-rom="bn5" aria-describedby="status">
-						<span class="spot" aria-hidden="true"><b>+</b><span class="big">BN5</span><span class="need">任意</span></span>
+						<span class="spot" aria-hidden="true"><b>+</b><span class="big">BN5</span><span class="need">必須</span></span>
 						<span class="shell" aria-hidden="true"><span class="face"><canvas width="40" height="48"></canvas></span><span class="game">BN5</span><span class="sub">DS</span><span class="ready">OK</span></span>
 						<span class="caption">Double&nbsp;Team&nbsp;DS（北米版）</span>
 					</button>
-					<button id="cart-bn4" class="cart extra" type="button" data-rom="bn4" aria-describedby="status" hidden>
-						<span class="spot" aria-hidden="true"><b>+</b><span class="big">BN4</span><span class="need">任意</span></span>
+					<button id="cart-bn4" class="cart extra" type="button" data-rom="bn4" aria-describedby="status">
+						<span class="spot" aria-hidden="true"><b>+</b><span class="big">BN4</span><span class="need">必須</span></span>
 						<span class="shell" aria-hidden="true"><span class="face"><canvas width="40" height="48"></canvas></span><span class="game">BN4</span><span class="sub">Red Sun</span><span class="ready">OK</span></span>
 						<span class="caption">Red&nbsp;Sun または Blue&nbsp;Moon（北米版）</span>
 					</button>
@@ -120,7 +120,7 @@
 						<dl>
 							<dt>BN6</dt><dd id="kept-bn6">—</dd>
 							<dt>BN5</dt><dd id="kept-bn5">—</dd>
-							<dt hidden>BN4</dt><dd id="kept-bn4" hidden>—</dd>
+							<dt>BN4</dt><dd id="kept-bn4">—</dd>
 							<dt>ランのセーブ</dt><dd id="kept-run">—</dd>
 							<dt>バックアップ</dt><dd id="kept-backup">まだなし</dd>
 						</dl>
@@ -154,7 +154,7 @@
 		<div class="textbox">
 			<p>レイヤーごとに自動セーブ。タイトルの<b>CONTINUE</b>で再開できます。ゲーム内の文章は英語です。</p>
 			<p>サイトのデータを消すとROMとセーブも消えます。先にタイトルでメニューを開き、<b>バックアップを保存</b>で<code>.cwsave</code>を書き出してください。復元は<b>バックアップを読み込む</b>から。</p>
-			<p>熱斗のHPからネットスクエアへ。対戦やトレードにはBN5とBN4も必要です。<a href="../wiki/Net_Square/#Going_online" data-umami-event="go-wiki" data-umami-event-from="play">オンラインで遊ぶには</a></p>
+			<p>熱斗のHPからネットスクエアへ。<a href="../wiki/Net_Square/#Going_online" data-umami-event="go-wiki" data-umami-event-from="play">オンラインで遊ぶには</a></p>
 		</div>
 	</details>
 </main>

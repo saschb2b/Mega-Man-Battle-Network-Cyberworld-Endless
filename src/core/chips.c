@@ -199,38 +199,6 @@ static bool archive_write(const Entries *e, uint32_t off, uint32_t room) {
 	return true;
 }
 
-/* an own chip's name (`desc` false) or description in BN6's text codes */
-static void own_text(const XChipReg *r, bool desc, Entries *e) {
-	uint8_t b[ENTRY_MAX];
-	uint32_t n = 0;
-	if (M.rom5) {
-		uint32_t arch = desc ? (r->bn5 < 256 ? BN5_CHIP_DESCS_LOW : BN5_CHIP_DESCS_HIGH) : (r->bn5 < 256 ? BN5_CHIP_NAMES_LOW : BN5_DS_UPPER_NAMES);
-		const uint8_t *s;
-		uint32_t len = entry_at(M.rom5, arch, r->bn5 & 0xFFu, &s);
-		n = (uint32_t)(desc ? xrom_script_bn6(XROM_BN5_DS_US, s, len, b, sizeof b) : xrom_text_bn6(XROM_BN5_DS_US, s, len, b, sizeof b));
-		/* (a name in BN6's eight cells: BN5's DS mark is two letters here, xchips_cells.h) */
-		if (!desc) n = (uint32_t)xchips_cells_fit(5, r->bn5, b, n);
-	} else if (!desc) {
-		char name[16];
-		xchips_text_name(r->bn5, name, sizeof name);
-		n = (uint32_t)ta_encode(name, b, (int)sizeof b);
-	} else {
-		/* (a box as BN6's: E8 06 01 01, F1 00 00, three lines, E7 01) */
-		static const uint8_t open[7] = { 0xE8, 0x06, 0x01, 0x01, 0xF1, 0x00, 0x00 }, close[2] = { 0xE7, 0x01 };
-		memcpy(b, open, sizeof open);
-		n = sizeof open;
-		const char *const *lines = xchips_text_bn6_dark(r->bn6);   /* (BN6's own DarkChips: ours, BN5's ROM unread) */
-		if (!lines) lines = xchips_text_desc;
-		for (int l = 0; l < 3; ++l) {
-			if (l) b[n++] = 0xE9;
-			n += (uint32_t)ta_encode(lines[l], b + n, (int)(sizeof b - n - 4));
-		}
-		memcpy(b + n, close, sizeof close);
-		n += sizeof close;
-	}
-	entry_add(e, b, n);
-}
-
 /* a box as BN6's descriptions are (E8 06 01 01, F1 00 00, its lines by E9, E7 01) of `lines` lines, each `len` bytes
  * of BN6's codes; its bytes */
 static uint32_t box_make(uint8_t *b, uint32_t room, const uint8_t *const *lines, const uint32_t *len, int n) {
@@ -247,23 +215,51 @@ static uint32_t box_make(uint8_t *b, uint32_t room, const uint8_t *const *lines,
 	return k + (uint32_t)sizeof close;
 }
 
+/* Keep imported chip IDs readable on a system without the source game.
+ * BN6's own DarkChips stay usable there and have their own descriptions. */
+static void placeholder_text(Entries *e, bool desc, int game, int chip, int id) {
+	uint8_t b[ENTRY_MAX];
+	if (!desc) {
+		char name[16];
+		xchips_text_name(game, chip, name, sizeof name);
+		entry_add(e, b, (uint32_t)ta_encode(name, b, (int)sizeof b));
+		return;
+	}
+	const char *const *text = xchips_text_bn6_dark(id);
+	if (!text) text = xchips_text_desc;
+	uint8_t row[3][24];
+	const uint8_t *lines[3] = { row[0], row[1], row[2] };
+	uint32_t len[3];
+	for (int l = 0; l < 3; ++l) len[l] = (uint32_t)ta_encode(text[l], row[l], (int)sizeof row[l]);
+	entry_add(e, b, box_make(b, sizeof b, lines, len, 3));
+}
+
+static void own_text(const XChipReg *r, bool desc, Entries *e) {
+	if (!M.rom5) { placeholder_text(e, desc, 5, r->bn5, r->bn6); return; }
+	uint8_t b[ENTRY_MAX];
+	uint32_t arch = desc ? (r->bn5 < 256 ? BN5_CHIP_DESCS_LOW : BN5_CHIP_DESCS_HIGH) : (r->bn5 < 256 ? BN5_CHIP_NAMES_LOW : BN5_DS_UPPER_NAMES);
+	const uint8_t *s;
+	uint32_t len = entry_at(M.rom5, arch, r->bn5 & 0xFFu, &s);
+	uint32_t n = (uint32_t)(desc ? xrom_script_bn6(XROM_BN5_DS_US, s, len, b, sizeof b) : xrom_text_bn6(XROM_BN5_DS_US, s, len, b, sizeof b));
+	/* (a name in BN6's eight cells: BN5's DS mark is two letters here, xchips_cells.h) */
+	if (!desc) n = (uint32_t)xchips_cells_fit(5, r->bn5, b, n);
+	entry_add(e, b, n);
+}
+
 /* a chip of BN4's: its name (`desc` false) or description in BN6's text codes, the description's lines (BN4's box is
  * E7 02, F0 00 00, lines by BN4_TEXT_LINE, E6 01) set in BN6's box; without its ROM the placeholder's */
 static void own_text4(const XChipReg4 *r, bool desc, Entries *e) {
+	if (!M.rom4) { placeholder_text(e, desc, 4, r->bn4, r->bn6); return; }
 	uint8_t b[ENTRY_MAX], line[3][24];
 	const uint8_t *lines[3] = { line[0], line[1], line[2] }, *s = NULL;
 	uint32_t n = 0, len[3] = { 0 }, got = 0;
 	int nlines = 0;
-	if (M.rom4 && (!desc || r->bn4 <= BN4_CHIP_DESC_LAST))
+	if (!desc || r->bn4 <= BN4_CHIP_DESC_LAST)
 		got = entry_to(M.rom4, (desc ? (r->bn4 < 256 ? BN4_CHIP_DESCS : BN4_CHIP_DESCS_HI) : (r->bn4 < 256 ? BN4_CHIP_NAMES : BN4_CHIP_NAMES_HI)) - BUS,
 			r->bn4 & 0xFFu, BN4_TEXT_END, &s);
-	if (M.rom4 && !desc) {
+	if (!desc) {
 		n = (uint32_t)xchips_cells_fit(4, r->bn4, b, xrom_text_bn6(XROM_BN4_RED_SUN_US, s, got, b, sizeof b));
-	} else if (!desc) {
-		char name[16];
-		xchips_text_name4(r->bn4, name, sizeof name);
-		n = (uint32_t)ta_encode(name, b, (int)sizeof b);
-	} else if (M.rom4) {
+	} else {
 		/* (past its box's five bytes, to the command that closes it) */
 		for (uint32_t i = 5, from = 5; got > 5 && i <= got && nlines < 3; ++i)
 			if (i == got || s[i] >= 0xE5) {
@@ -273,9 +269,6 @@ static void own_text4(const XChipReg4 *r, bool desc, Entries *e) {
 				from = i + 1;
 			}
 		n = box_make(b, sizeof b, lines, len, nlines);
-	} else {
-		for (int l = 0; l < 3; ++l) len[l] = (uint32_t)ta_encode(xchips_text_desc4[l], line[l], (int)sizeof line[0]);
-		n = box_make(b, sizeof b, lines, len, 3);
 	}
 	entry_add(e, b, n);
 }

@@ -12,6 +12,7 @@ typedef struct {
 
 /* The tiles of a view, keeping the complete map for layout decisions. */
 void tiles_learn(const AreaSrc *view, const AreaSrc *layout, const TileStyle *style, TileBook *out);
+/* The caller supplies 64 writable colours in t->px. */
 bool tl_read_tile(const AreaSrc *a, const TileStyle *style, int tx, int ty, uint64_t must, uint64_t never, TileCand *t);
 /* Borrow the front mask as colour indices until tl_plane_end. */
 void tl_plane_begin(const AreaSrc *a, AreaSrc *view);

@@ -151,9 +151,8 @@ bool xnavi_player_engine_copy(uint32_t from) {
 	return from == 0x0800F22Cu || from == 0x0800F51Au || from == 0x080EBA9Au;
 }
 
-bool xnavi_player_install(int which) {
+bool xnavi_player_install(void) {
 	static bool hooked;
-	if (which != XNAVI_BN5 || !XR[XROM_BN5_DS_US].data) return false;
 	if (!xnavi_install_player(&xnavi_darkmega.navi, XN_PLAYER_KIND, tables)) return false;
 	if (!hooked) {
 		claims_begin(XN_CLAIMS);

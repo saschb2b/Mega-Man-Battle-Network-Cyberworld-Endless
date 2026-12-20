@@ -50,6 +50,7 @@ void layer_describe(FILE *f) {
 		taken[D.objs.md_colour[k] == MYSTERY_GREEN ? 0 : D.objs.md_colour[k] == MYSTERY_BLUE ? 1 : 2] += flag_get(MAPSLOT_MD_FLAG + k);
 	fprintf(f, "exitpad %s\nheard %s\ngreentaken %d\nbluetaken %d\npurpletaken %d\n", D.exit_shut ? "shut" : "open", guardian_heard() ? "yes" : "no",
 		taken[0], taken[1], taken[2]);
+	fprintf(f, "exitlink %s\n", D.objs.exit_link == LINK_HOME ? "home" : D.objs.exit_link == LINK_NET ? "net" : "original");
 	/* (the locks still standing, and a Security Cube's P-Code told) */
 	int locks = 0;
 	for (int k = 0; k < layer.nblocks; ++k) locks += flag_get(BLOCK_PRESENT_FLAG + k);

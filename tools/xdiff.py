@@ -253,7 +253,7 @@ def shot_command():
     # (build.docker_run: with CYBERWORLD_DOCKER_NAME each container named NAME-PID-N, so side-by-side work tells its own apart)
     return (build.docker_run() +
             ['--rm', '-u', in_docker.user(), '-v', f'{ROOT}:/src', '-w', '/src',
-             '-v', f'{os.path.join(WORK, "rom")}:/rom:ro', build.IMAGE, 'build/host/cyberworld', '--headless', '--rom-dir', '/rom',
+             '-e', 'CYBERWORLD_TEST_ROMS=partial', '-v', f'{os.path.join(WORK, "rom")}:/rom:ro', build.IMAGE, 'build/host/cyberworld', '--headless', '--rom-dir', '/rom',
              '--data-dir', '/src/.build/xdiff/data'])
 
 

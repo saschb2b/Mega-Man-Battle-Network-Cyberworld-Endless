@@ -10,10 +10,10 @@ caption: Blue Moon in the BN4 slot beside Gregar and Double Team DS
 infobox:
   Opens: First start, then Options → Game → ROMs or R at the title
   Systems: [[Windows]], [[macOS]], [[Linux]], [[Steam_Deck]], [[Android]], [[iPhone_and_iPad]]
-  Slots: BN6 (needed), BN5, BN4
+  Slots: BN6, BN5, BN4 (all required)
   Since: {{v|0.11.0}}
 ---
-The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a PC, a Mac, an Android device, an iPhone or an iPad. **PLAY** is available as soon as the BN6 Cybeast Gregar cartridge is in. BN5 and BN4 are optional. The BN5 slot takes Double Team DS (purple). The first valid US BN4 cartridge fills the third slot, red for Red Sun or blue for Blue Moon.
+The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a PC, a Mac, an Android device, an iPhone or an iPad. **PLAY** is available once all three slots are ready. The BN5 slot takes Double Team DS (purple). The first valid US BN4 cartridge fills the third slot, red for Red Sun or blue for Blue Moon.
 
 ## Putting a ROM in
 
@@ -29,7 +29,7 @@ Each file is checked by its SHA-1, and one that is not right is named with the r
 
 ## Later starts
 
-Later starts go straight to the title. The screen comes back by itself only when BN6 is missing, or when BN5 or BN4 has gone. To add a ROM later, open Options → Game → ROMs on the title, or press R, and choose the file; **DONE** goes back to the title.
+Later starts go straight to the title. If any file goes missing the screen reopens before play. To check the files, open Options → Game → ROMs on the title, or press R, and choose the file; **DONE** goes back to the title.
 
 ## Where the saves are
 

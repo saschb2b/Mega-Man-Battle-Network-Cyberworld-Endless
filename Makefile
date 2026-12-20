@@ -166,7 +166,7 @@ CFLAGS := $(filter-out -g,$(CFLAGS)) -sUSE_SDL=2 -DDISABLE_THREADING
 LDLIBS += -O2 -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sSTACK_SIZE=1MB -lidbfs.js -lwebsocket.js \
           -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sFORCE_FILESYSTEM=1 -sENVIRONMENT=web \
           -sEXPORTED_RUNTIME_METHODS=callMain,ccall,FS,IDBFS,addRunDependency,removeRunDependency -sEXPORT_NAME=Module \
-          -sEXPORTED_FUNCTIONS=_main,_cw_set_smooth,_cw_set_sound,_cw_set_paused,_cw_saves_open,_cw_saves_import,_cw_rom_offered,_cw_rom_research
+          -sEXPORTED_FUNCTIONS=_main,_cw_set_smooth,_cw_set_sound,_cw_set_paused,_cw_saves_open,_cw_saves_import
 endif
 # the Linux release: built on an older glibc (docker/Dockerfile.linux), SDL2
 # carried in lib/ beside the binary
@@ -260,7 +260,7 @@ endif
 # PSP-2000's and later's 52 MB (a PSP-1000 has 24, too few: psp/README.md)
 ifeq ($(TARGET),psp)
 PSPSDK := /usr/local/pspdev/psp/sdk
-CFLAGS := $(filter-out -g,$(CFLAGS)) -G0 -ffunction-sections -fdata-sections -D_PSP_FW_VERSION=600 -isystem $(PSPSDK)/include -Wno-format
+CFLAGS := $(filter-out -g -O2,$(CFLAGS)) -Os -G0 -ffunction-sections -fdata-sections -D_PSP_FW_VERSION=600 -isystem $(PSPSDK)/include -Wno-format
 LDLIBS := $(PSPSDK)/lib/prxexports.o $(MGBA)/lib/libmgba.a $(shell $(PKGCONF) --libs sdl2) -lpspdebug -lpspdisplay -lpspge \
           -lpspctrl -lpsppower -lpsprtc -lpspnet -lpspnet_apctl -lm -L$(PSPSDK)/lib -specs=$(PSPSDK)/lib/prxspecs \
           -Wl,-q,-T$(PSPSDK)/lib/linkfile.prx -Wl,-zmax-page-size=128 -Wl,--gc-sections

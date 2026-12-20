@@ -63,6 +63,10 @@ typedef struct {
 
 extern Platform P;
 
+/* One frame of scratch space on the main thread. The intro, title,
+ * game and Options each upload their pixels before the next draws. */
+uint32_t *platform_pixels(void);
+
 /* A fullscreen window at the desktop's size, or a resizable one at the
  * largest whole scale that fits; F11 or Alt+Enter switch between them. */
 bool platform_init(int force_w, int force_h, bool headless, bool fullscreen);

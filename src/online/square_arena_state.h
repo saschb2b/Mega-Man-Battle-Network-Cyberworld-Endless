@@ -96,7 +96,7 @@ typedef struct {
 extern SquareArenaState SA;
 
 /* the last battle this game fought from the Square, for its referee */
-typedef struct { SquareBout bout; uint32_t other; char name[ONLINE_NAME_BYTES + 1]; } SquareArenaLast;
+typedef struct { SquareBout bout; uint32_t other; uint8_t form; char name[ONLINE_NAME_BYTES + 1]; } SquareArenaLast;
 extern SquareArenaLast SA_LAST;
 
 /* the rematch: the last battle's other player and folder, Lan's answer,
@@ -106,6 +106,7 @@ typedef struct {
 	uint32_t other, since, held;
 	char name[ONLINE_NAME_BYTES + 1];
 	int folder, answer;
+	uint8_t form;
 } SquareArenaAgain;
 extern SquareArenaAgain SA_AGAIN;
 

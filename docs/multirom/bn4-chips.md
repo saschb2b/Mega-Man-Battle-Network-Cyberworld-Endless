@@ -3,7 +3,7 @@ type: Design
 title: "BN4's chips in a run"
 description: "Phase 4 of BN4 Red Sun in a run, designed and scoped, its pairings (unit 0), its chips in the finds (unit 7), BN5's first batch and ten-bit chip ids (unit 1) built, an id past 511 whole to 602, every BN4 folder chip given a pack entry (ids 635-1023 in the cart's save RAM) and BN4 in the NetPass's full set (unit 8, protocol v17): the census of BN4's 388 chip records against BN6's and BN5's registry (191 new to a run, 6 on BN6's code, the rest in 66 units of BN4's code), chip ids past 511 by ten bits for BN4's chips and BN5's alike (BN5's ShadeMan and BlizzardMan chips at 505-510, 511 held), the design (BN4's own chips found on BN4's ground, by its own records), the online rule, the build plan in units with their proofs, and the owner's calls."
 tags: [multirom, bn4, chips, design]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:59:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -974,9 +974,9 @@ plays), its name and description from BN4's archives in BN6's codes
 (BN4's punctuation, 0x40 to 0x57, is BN6's 0x58 on, measured over the 64
 descriptions it shares word for word with a chip of the run; its box's
 lines set in BN6's), its icon in BN6's icons' palette, its picture and
-palette copied, 123 KB of art in all. Without BN4's ROM each is a
-placeholder that keeps its codes, class and MB ("BN4-82", "Needs BN4 ROM
-back to battle"). Seen: BN4's GutsMan and Hole in BN6's folder editor
+palette copied, 123 KB of art in all. In isolated tests without BN4 a saved chip keeps its codes,
+class and MB in the [shared placeholder](chip-registry.md) ("BN4-82",
+"Unusable on this system"). Seen: BN4's GutsMan and Hole in BN6's folder editor
 with BN4's pictures, descriptions and codes (the chip step, `chip 535 G
 15`), and Hole's placeholder with BN4's ROM away. Unit tests hold the
 rows' rules, a record made from a made-up BN4 record, the placeholder and

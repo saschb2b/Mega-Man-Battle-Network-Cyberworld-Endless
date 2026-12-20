@@ -104,14 +104,14 @@
 #define LAYER_RELAY_LOST_FLAG   0x14F7
 #define LAYER_RELAY_TAKEN_FLAG  0x14F8
 #define RELAY_RANK_FLAG         0x14F9
-/* A Glitch warp's looks: BN6's own pads (sprite list 7), the first its
+/* A Glitch warp's looks: the portal's three currents, the second its
  * own, the others it glitches into (docs/game/glitch-layer.md) */
 #define GLITCH_LOOKS 3
-extern const uint8_t glitch_look_sprite[GLITCH_LOOKS];
 
 typedef struct {
 	int start_x, start_y;      /* world position of the warp in */
 	int exit_x, exit_y;        /* the exit (or return) pad */
+	enum { LINK_ORIGINAL, LINK_NET, LINK_HOME } exit_link;
 	uint32_t archive;          /* the layer's text archive */
 	GuardianStage guardian;    /* the layer's guardian and its sequence */
 	int nchoices;
@@ -150,10 +150,12 @@ typedef struct {
 	uint32_t heal_amount_at, heal_got_at;   /* the Recovery Mr.Prog's half patch in the archive: its amount, the HP said (HealSpot's), 0 none */
 } LayerObjs;
 
-/* (glitch_objs.c) The Glitch warp's looks, its three pads; a Glitch layer's
+/* layer_pad.c: a layer's list-7 ring, blue only on the way home. */
+int layer_pad_sprite(LayerObjs *out, bool home);
+/* (glitch_objs.c) The Glitch warp's looks, its three currents; a Glitch layer's
  * copy's, its forms' bodies (`n` of `forms`, the first's sprite loaded now);
  * ... the others' loaded once the layer's props took theirs */
-void glitch_warp_looks(NpcList *npcs, LayerObjs *out);
+void glitch_warp_looks(LayerObjs *out, int pad);
 void glitch_copy_looks(NpcList *npcs, LayerObjs *out, const int *forms, int n);
 void glitch_copy_looks_more(NpcList *npcs, LayerObjs *out);
 

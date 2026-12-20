@@ -20,7 +20,7 @@ enum { WHOLE, PART, BAD };
 struct PanelsLearn {
 	uint8_t state[SPAN * SPAN];
 	uint16_t edge[SPAN * SPAN];   /* per panel, the slots (as told) whose tile is a border's overhang */
-	uint16_t tile[SPAN * SPAN][PANEL_TILES];
+	uint16_t (*row[SPAN])[PANEL_TILES];   /* allocate only rows with tiles */
 	PanelTile *tiles;
 	uint16_t *px;   /* (their colours, 64 each) */
 	int ntiles, cap;
@@ -37,7 +37,7 @@ PanelsLearn *panels_begin(void) {
 	if (!l) return NULL;
 	memset(l->state, WHOLE, sizeof l->state);
 	memset(l->edge, 0, sizeof l->edge);
-	memset(l->tile, 0xFF, sizeof l->tile);
+	memset(l->row, 0, sizeof l->row);
 	memset(l->hash, 0xFF, sizeof l->hash);
 	memset(l->slot, -1, sizeof l->slot);
 	l->tiles = NULL;
@@ -95,7 +95,13 @@ void panels_tile(PanelsLearn *l, PanelSpot at, uint16_t e0, uint16_t e1, uint64_
 		l->slot[phase] = (int8_t)l->nslots++;
 	}
 	if (!mask) e0 = e1 = 0;
-	l->tile[(B + H) * SPAN + A + H][l->slot[phase]] = tile_of(l, e0, e1, mask, px);
+	if (!l->row[B + H]) {
+		size_t bytes = SPAN * sizeof *l->row[B + H];
+		l->row[B + H] = malloc(bytes);
+		if (!l->row[B + H]) { l->failed = true; return; }
+		memset(l->row[B + H], 0xFF, bytes);
+	}
+	l->row[B + H][A + H][l->slot[phase]] = tile_of(l, e0, e1, mask, px);
 	if (at.edge && mask) l->edge[(B + H) * SPAN + A + H] |= (uint16_t)(1u << l->slot[phase]);
 }
 
@@ -228,12 +234,19 @@ static void keep_panel(const PanelsLearn *l, const Src *src, const uint8_t *pads
 	for (int phase = 0, k = 0; phase < 64; ++phase)
 		if (l->slot[phase] >= 0) {
 			t->edge |= (uint16_t)((l->edge[i] >> l->slot[phase] & 1) << k);
-			t->tile[k++] = l->tile[i][l->slot[phase]];
+			t->tile[k++] = l->row[i / SPAN][i % SPAN][l->slot[phase]];
 		}
 	for (int k = 0; k < PANEL_TILES; ++k) t->has |= (uint16_t)((t->tile[k] != NO_TILE) << k);
 }
 
 static void grid(TilePanels *p);
+
+static int tile_count(const PanelsLearn *l, int i) {
+	if (!l->row[i / SPAN]) return 0;
+	int have = 0;
+	for (int k = 0; k < PANEL_TILES; ++k) have += l->row[i / SPAN][i % SPAN][k] != NO_TILE;
+	return have;
+}
 
 void panels_end(PanelsLearn *l, const Src *src, const uint8_t *pads, TileBook *out) {
 	TilePanels *p = &out->panels;
@@ -243,8 +256,7 @@ void panels_end(PanelsLearn *l, const Src *src, const uint8_t *pads, TileBook *o
 	if (!l->failed) keep_loose(l, src, out);
 	int n = 0, npart = 0;
 	for (int i = 0; i < SPAN * SPAN && !l->failed && l->nslots == PANEL_TILES; ++i) {
-		int have = 0;
-		for (int k = 0; k < PANEL_TILES; ++k) have += l->tile[i][k] != NO_TILE;
+		int have = tile_count(l, i);
 		uint16_t no = 0;
 		if (!have) l->state[i] = BAD;
 		if (l->state[i] == WHOLE) src_shape(src, pads, i % SPAN - H, i / SPAN - H, &no);
@@ -282,6 +294,7 @@ void panels_end(PanelsLearn *l, const Src *src, const uint8_t *pads, TileBook *o
 	free(l->tiles);
 	free(l->px);
 	free(l->loose);
+	for (int i = 0; i < SPAN; ++i) free(l->row[i]);
 	free(l);
 }
 

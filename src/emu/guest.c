@@ -20,8 +20,8 @@
 #include "emu.h"
 #include "rom.h"
 
-/* (every build but the 3DS's, whose heap holds no second core) */
-#if !defined(__3DS__)
+/* (PSP and New 3DS have room for one core) */
+#if !defined(__3DS__) && !defined(__PSP__)
 
 #include <mgba/core/blip_buf.h>
 #include <mgba/core/core.h>
@@ -252,11 +252,6 @@ bool guest_start(int xrom) {
 	if (ready || failed) return ready && G == g;   /* (one game a process) */
 	failed = true;
 	if (!g) return false;
-	/* (BN4's ROM is read only for research: asked for here, beside BN6's) */
-	if (g == &bn4 && !XR[xrom].data) {
-		xrom_research = true;
-		xrom_find_beside();
-	}
 	/* The differential's guest executes an original Red Sun ROM. Blue
 	 * Moon's prepared buffer and Double Team DS only supply data to the BN6 installers. */
 	if (!XR[xrom].data || (g == &bn4 && xrom_blue_moon())) return false;
@@ -372,7 +367,7 @@ bool guest_state_save(const char *path) {
 	return ok;
 }
 
-#else   /* (one core: the 3DS) */
+#else   /* (one core) */
 
 bool guest_start(int xrom) { (void)xrom; return false; }
 uint8_t guest_read8(uint32_t a) { (void)a; return 0; }

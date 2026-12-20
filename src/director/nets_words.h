@@ -12,9 +12,7 @@ void nets_arrival_words(void);
 bool nets_older_news(void);
 /* A battle over: the first visitor a profile met, its words due */
 void nets_battle_note(const Encounter *e);
-/* Once a frame on the map: the words due (the first visitor; after a
- * CONTINUE without BN5's ROM, the chips and Souls of BN5's that wait for
- * it, D.resumed) */
+/* Once a frame on the map, the first visitor's words when due. */
 void nets_words_due(void);
 
 #endif

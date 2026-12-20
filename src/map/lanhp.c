@@ -76,7 +76,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
  * Mr.Prog of Dad's lab, at the archive;
  * there in every run but the week's net, his words an archive of their
  * own, which the director writes */
-#define ARCHIVE_FACE 7     /* -y: towards the walk */
+#define ARCHIVE_FACE 5     /* -x: face the visitor on the gold landing */
 #define ARCHIVE_SPRITE 60
 #define ARCHIVE_TEXT 1280
 

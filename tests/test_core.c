@@ -7216,7 +7216,7 @@ static void test_chips_image(void) {
 	chip_desc(204, desc, sizeof desc);
 	CHECK(!strcmp(ci.name, "BN5-9") && !strcmp(ci.codes, "LMN") && ci.mb == 10 && chips_sits_out(204) && !chips_sits_out(1) && chips_bn5(204) && !chips_from_bn5(),
 		"chips: BN5's WideSht1 without its ROM a placeholder of its codes, sitting out (%s %s %d)", ci.name, ci.codes, ci.mb);
-	CHECK(!strcmp(desc, "Needs BN5 ROM back to battle"), "chips: the placeholder's description (%s)", desc);
+	CHECK(!strcmp(desc, "Unusable on this system"), "chips: the placeholder's description (%s)", desc);
 	test_pet_card();
 	CHECK(chips_record(511) && chips_record(1023) && !chips_record(1024) && get16(chips_record(204) + BN6_CHIP_ID_SORT) == 204,
 		"chips: 1024 records, the registry's its id's sort place");
@@ -7224,7 +7224,7 @@ static void test_chips_image(void) {
 	chip_info(527, &ci);
 	chip_desc(527, desc, sizeof desc);
 	CHECK(!strcmp(ci.name, "BN4-82") && !strcmp(ci.codes, "*") && ci.mb == 23 && chips_sits_out(527) && chips_bn4(527) && !chips_bn5(527) && !chips_bn4(204) &&
-		!strcmp(desc, "Needs BN4 ROM back to battle") && get16(chips_record(527) + BN6_CHIP_ID_SORT) == 527,
+		!strcmp(desc, "Unusable on this system") && get16(chips_record(527) + BN6_CHIP_ID_SORT) == 527,
 		"chips: BN4's Hole without its ROM a placeholder of its code and MB, sitting out (%s %s %d: %s)", ci.name, ci.codes, ci.mb, desc);
 	/* (BN6's own DarkChips, which BN6 keeps no description for: ours without BN5's ROM; every DarkChip a run can hand out, the twelve
 	 * kinds' chips and BN4's dark ones, has a description) */
@@ -8069,45 +8069,53 @@ static void test_qr(void) {
 /* The launcher (src/launcher/, issue #97): when it shows at a start, and
  * what it says of the saves */
 static void test_launcher(void) {
-	RomRecord none = { 0 }, both = { true, { true, true } }, six = { true, { true, false } }, all = { true, { true, true, true } };
-	RomRecord now_none = { true, { false } };
-	CHECK(roms_launcher_wanted(false, six, none), "launcher: shown at a first start");
-	CHECK(roms_launcher_wanted(false, now_none, both), "launcher: shown without BN6");
-	CHECK(roms_launcher_wanted(false, six, both), "launcher: shown where BN5 has gone");
-	CHECK(roms_launcher_wanted(false, both, all), "launcher: shown where BN4 has gone");
-	CHECK(!roms_launcher_wanted(false, both, six), "launcher: not shown for BN5 come since (the title says so)");
-	CHECK(!roms_launcher_wanted(false, six, six) && !roms_launcher_wanted(false, both, both), "launcher: not shown where nothing changed");
-	CHECK(roms_launcher_wanted(true, both, both), "launcher: shown when asked for");
 	char said[400];
-	/* its notes for the cartridges shown: BN5's as before BN4 was added, BN4's beside it */
 	unsigned two = 1u << SLOT_BN6 | 1u << SLOT_BN5, three = two | 1u << SLOT_BN4;
-	note_play(1u << SLOT_BN6, 1u << SLOT_BN5, false, said, sizeof said);
-	CHECK(strstr(said, "Play with BN6") && strstr(said, "BN5 later"), "launcher: no other game needed (%s)", said);
-	note_play(three, 0, true, said, sizeof said);
-	CHECK(strstr(said, "title") && strstr(said, "BN6, BN5 and BN4"), "launcher: all ready on return (%s)", said);
+	uint8_t byte, *six = R.data, *five = XR[XROM_BN5_DS_US].data, *four = XR[XROM_BN4_RED_SUN_US].data;
+	for (unsigned in = 0; in <= three; ++in) {
+		R.data = in & (1u << SLOT_BN6) ? &byte : NULL;
+		XR[XROM_BN5_DS_US].data = in & (1u << SLOT_BN5) ? &byte : NULL;
+		XR[XROM_BN4_RED_SUN_US].data = in & (1u << SLOT_BN4) ? &byte : NULL;
+		CHECK(roms_loaded() == in && roms_missing() == (three & ~in), "launcher: exactly the empty slots still needed for %u", in);
+	}
+	R.data = six;
+	XR[XROM_BN5_DS_US].data = five;
+	XR[XROM_BN4_RED_SUN_US].data = four;
+	note_play(false, said, sizeof said);
+	CHECK(strstr(said, "BN6, BN5 and BN4"), "launcher: all ready (%s)", said);
+	note_slot_ready(SLOT_BN6, said, sizeof said);
+	CHECK(!strstr(said, "Ready to play"), "launcher: Gregar alone never promises play (%s)", said);
+	note_added(1u << SLOT_BN6, 0, 1u << SLOT_BN6, said, sizeof said);
+	CHECK(strstr(said, "Double Team DS"), "launcher: BN5 must be the DS edition (%s)", said);
+	note_added(1u << SLOT_BN5, 0, two, said, sizeof said);
+	CHECK(strstr(said, "Red Sun or Blue Moon"), "launcher: both choices for the last slot (%s)", said);
 	note_slot_ready(SLOT_BN4, said, sizeof said);
 	CHECK(strstr(said, "Red Sun (USA)") && strstr(said, "chips"), "launcher: what BN4 lends (%s)", said);
-	note_gone(three & ~ROMS_REQUIRED, said, sizeof said);
-	CHECK(strstr(said, "BN5 and BN4") && strstr(said, "play"), "launcher: two missing (%s)", said);
 	note_added(1u << SLOT_BN4, 0, 1u << SLOT_BN4, said, sizeof said);
 	CHECK(strstr(said, "BN4 ready") && strstr(said, "Gregar (USA)"), "launcher: bring BN4 first (%s)", said);
 	note_added(three, 0, three, said, sizeof said);
 	CHECK(strstr(said, "BN6, BN5 and BN4") && strstr(said, "play"), "launcher: one folder (%s)", said);
 	note_refused("A long file name that would have pushed the correction out of sight.gba",
-		refuse_why("BR6E", -1, false, three), said, sizeof said);
+		refuse_why("BR6E", -1), said, sizeof said);
 	CHECK(strstr(said, "Falzar") && strstr(said, "Gregar") && strstr(said, "Gregar") < strstr(said, "long"), "launcher: reason first (%s)", said);
-	CHECK(refuse_slot("B4BJ", two) < 0 && refuse_slot("B4BJ", three) == SLOT_BN4, "launcher: only show offered near misses");
+	CHECK(refuse_slot("B4BJ") == SLOT_BN4, "launcher: identify Japanese Blue Moon");
 	CHECK(xrom_of_code("A5TE") == XROM_BN5_DS_US && !xrom_edition("BRKE") && !xrom_edition("BRBE"), "only Double Team DS fills BN5");
-	CHECK(refuse_slot("BRKE", two) == SLOT_BN5 && strstr(refuse_why("BRKE", -1, false, two), "Double Team DS"), "guide GBA players to DS");
-	CHECK(!strcmp(refuse_why("XXXX", -1, false, two), "not BN6 Gregar or BN5 Double Team DS"), "launcher: another game refused as before");
-	CHECK(!strcmp(refuse_why("XXXX", -1, false, three), "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
-	CHECK(!strcmp(refuse_why("B4BE", -1, false, two), "not BN6 Gregar or BN5 Double Team DS"), "launcher: Blue Moon not named while BN4 is not shown");
-	CHECK(refuse_slot("B4BE", three) < 0 && strstr(refuse_why("B4BE", SLOT_BN4, true, three), "Blue Moon"), "launcher: damaged Blue Moon named");
+	CHECK(refuse_slot("BRKE") == SLOT_BN5 && strstr(refuse_why("BRKE", -1), "Double Team DS"), "guide GBA players to DS");
+	CHECK(!strcmp(refuse_why("XXXX", -1), "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
+	CHECK(refuse_slot("B4BE") < 0 && strstr(refuse_why("B4BE", SLOT_BN4), "Blue Moon"), "launcher: damaged Blue Moon named");
 	CHECK(xrom_of_code("B4BE") == XROM_BN4_RED_SUN_US && xrom_of_code("B4WE") == XROM_BN4_RED_SUN_US &&
 		!xrom_edition("B4BJ") && !xrom_edition("B4WJ"), "launcher: either US BN4 in one slot");
 	const XRomLayout *blue = xrom_edition("B4BE"), *red = xrom_edition("B4WE");
 	CHECK(blue && red && blue->areas == red->areas && blue->nareas == red->nareas && blue->sprite_lists != red->sprite_lists &&
 		!strcmp(blue->sha1, "5e017c803ddc768efb8010314b46bc17e9757f71") && strcmp(red->sha1, blue->sha1), "BN4: two layouts and identities");
+	CHECK(!strcmp(slot_check_line(SLOT_BN5, 2), ".nds") && !strcmp(slot_check_line(SLOT_BN6, 2), ".gba") &&
+		!strcmp(slot_check_line(SLOT_BN4, 2), ".gba"), "ROM check: DS file for BN5 and GBA files for BN6 and BN4");
+	XRom saved = XR[XROM_BN4_RED_SUN_US];
+	XR[XROM_BN4_RED_SUN_US] = (XRom){ 0 };
+	CHECK(!strcmp(slot_check_line(SLOT_BN4, 0), "RED SUN OR") && !strcmp(slot_check_line(SLOT_BN4, 1), "BLUE MOON"), "ROM check: either BN4 fills the slot");
+	XR[XROM_BN4_RED_SUN_US] = (XRom){ &byte, blue, "" };
+	CHECK(!strcmp(slot_check_line(SLOT_BN4, 0), "BLUE") && !strcmp(slot_check_line(SLOT_BN4, 1), "MOON"), "ROM check: show the supplied BN4 edition");
+	XR[XROM_BN4_RED_SUN_US] = saved;
 	note_slot_empty(SLOT_BN4, 0, said, sizeof said);
 	CHECK(strstr(said, "Red Sun or Blue Moon (USA)"), "launcher: either BN4 (%s)", said);
 	/* a phone's saves' line: two lines, a long folder's name cut */

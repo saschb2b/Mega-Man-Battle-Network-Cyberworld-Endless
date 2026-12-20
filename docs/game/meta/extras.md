@@ -3,7 +3,7 @@ type: Feature
 title: "The extras"
 description: "The extras: what a run adds to BN6 that a player may leave out (Liberation Missions, the tournament, the Glitch layer, the Virus Battler, the DarkChips' flames, the older nets, the seasons), each on or off on the JACK-IN SETUP's EXTRAS page, all on by default, kept for the run and named on its summary; the owner's calls of 5 November 2026."
 tags: [game, meta, setup]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T01:30:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 sources:
   - id: owner
     resource: "The owner's brief and calls, given in the project's sessions on 5 November 2026"
@@ -34,8 +34,7 @@ page of their own, EXTRAS, beside the run's choices and the
 | Older nets | Other games' areas, Navis and viruses in BN6's net ([other games' ROMs](../../multirom/overview.md)) | `run_dress`, `run_xguardian_at`, `run_darkloid` (`src/core/run.c`), `group_nets` (`src/core/group_pool.c`: the acts' arcs draw on BN6's families alone), `loot_layer_nets` (`src/core/loot.c`): BN6's own areas, guardians, Darkloids, battles and finds; no Soul, as no Navi of BN5's is met |
 | Seasonal | The time of year: a run begun in December dressed for it ([seasons](../seasons/overview.md)) | `run_take_season` (`src/core/run.c`): the run takes no season, so `run_season` is none wherever a season is asked for (the town's snow, the icy fields, BlizzardMan's odds, Dad's gift and mail, the words) |
 
-Older nets is shown only where another game's ROM is read (`extra_shown`,
-`src/core/extras.c`): without one there is nothing of theirs to leave out.
+Switching Older nets off changes the run, and all three ROMs are still required.
 The tournament's line was shown before the bracket reached runs, a dim
 note under it saying so (the owner's call); with the bracket in runs
 (0.20.0) the note is gone.

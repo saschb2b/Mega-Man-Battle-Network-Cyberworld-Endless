@@ -25,6 +25,7 @@ enum { MARK_NONE, MARK_BATTLE, MARK_WATCH, MARK_TRADE, MARK_ASKS, MARK_WAVED };
 static SquareGuide guides[SQUARE_GUIDES];
 static struct { int x, y, w; } boards[SQUARE_GUIDES];
 static int nboards;
+static int folder_x, folder_y;   /* leave the attendant's face clear of other signs */
 
 /* (a peer's or MegaMan's label: his name, or the phrase he said; the
  * caption of an emote his pose cannot carry; a mark; then the Square's
@@ -82,6 +83,7 @@ static bool clear_row(int i, int y) {
 	int x = boards[i].x, half = boards[i].w / 2;
 	if (y < 3 || y > EMU_H - 16 || (y < 19 && x - half < 49) || (y > 132 && x + half > 145)) return false;
 	if (y > 30 && y < 87 && abs(x - EMU_W / 2) < half + 13) return false;
+	if (folder_y && abs(x - folder_x) < half + 11 && y > folder_y - 43 && y < folder_y) return false;
 	for (int k = 0; k < i; ++k)
 		if (abs(y - boards[k].y) < 14 && abs(x - boards[k].x) < half + boards[k].w / 2 + 3) return false;
 	for (unsigned j = 0; j < count; ++j) {
@@ -90,6 +92,19 @@ static bool clear_row(int i, int y) {
 		if (abs(y - labels[j].y) < 13 && abs(x - map_label_x(labels[j].x, s)) < half + pixfont_width(s, 1) / 2 + 3) return false;
 	}
 	return true;
+}
+
+/* A local nameplate, never an edge direction. Facing the attendant
+ * from the south can leave room only just below his feet. */
+static void folder_board(int i, int x, int y) {
+	if (x < 0 || x >= EMU_W || y < 12 || y >= EMU_H + 15) return;
+	folder_x = x;
+	folder_y = y;
+	for (int d = 0; d <= 28; ++d)
+		if (clear_row(i, y - 45 - d)) { boards[i].y = y - 45 - d; return; }
+	if (y < 50 && x > EMU_W / 2 && boards[i].x < 134 + boards[i].w / 2) boards[i].x = 134 + boards[i].w / 2;
+	for (int d = 3; d <= 17; ++d)
+		if (clear_row(i, y + d)) { boards[i].y = y + d; return; }
 }
 
 static void place_board(int i, const int camera[3]) {
@@ -105,6 +120,11 @@ static void place_board(int i, const int camera[3]) {
 	if (*g->detail) w += 5 + pixfont_width(g->detail, 1);
 	boards[i].w = w;
 	boards[i].x = fx < w / 2 + 2 ? w / 2 + 2 : fx > EMU_W - w / 2 - 2 ? EMU_W - w / 2 - 2 : fx;
+	if (g->to == SQ_FOLDER_SIGN) { folder_board(i, fx, fy); return; }
+	/* Keep the Arena direction at the top when the attendant is
+	 * standing in that corner, clear of the label below his feet. */
+	if (g->to == SQ_PART_ARENA && folder_y && folder_y < 46 && folder_x > EMU_W - 48 && fy < 36)
+		boards[i].x = folder_x - 14 - w / 2;
 	int y = fy - (g->to == SQ_DOCK || g->to == SQ_COUNTER ? 68 : g->to >= SQ_COUNTER ? 47 : 36);
 	/* At the market entrance the two clerks stand right under HP.
 	 * Put their sign alongside HP so both faces stay in view. */
@@ -174,6 +194,7 @@ void online_labels_update(const OnlineSnapshot *shown, uint32_t now) {
 	nboards = square_life_guides(guides);
 	if (!nboards) { count = 0; return; }
 	square_lights_update(guides, nboards, camera, shown);
+	folder_y = 0;
 	for (int i = 0; i < nboards; ++i) place_board(i, camera);
 }
 

@@ -16,7 +16,7 @@ hatnote: 機種ごとの手順は[[Installation|インストール]]へ。
 | "... is not an 8 MB GBA ROM"、"changed: patched, trimmed or a bad dump" | パッチ、トリミング、圧縮がされているか、吸い出しに失敗したファイルです。パッチを当てずに、もう一度吸い出してください |
 | "zipped: unzip it first" | ブラウザ、スマートフォン、タブレットでは先に.gbaを取り出してください。パソコン、PortMaster携帯機、ゲーム機は.zipにも対応しています。 |
 | ファイルを選ぶ画面が開かない（Steam Deckのゲームモード、`zenity`も`kdialog`もないLinux、Flatpak） | ファイルをダウンロードフォルダに置いてください。ROMの画面が数秒で見つけます |
-| タイトルに"BN5 found"や"BN4 found"が出ない | 追加のROMがエグゼ6のROMの横にないか、北米版ではありません。タイトルでRを押すとROMの画面が開き、そのスロットが理由を教えてくれます |
+| PLAYが出ない | 北米版の3本が必要です。BN5にはDouble Team DS（.nds）、BN4にはRed SunまたはBlue Moon（.gba）を選んでください。[[ROMs]]で確認できます。 |
 | 起動するとROMの画面に戻る | エグゼ6のROMが元の場所にないか、エグゼ5かエグゼ4のROMがなくなっています |
 
 ## ボタン

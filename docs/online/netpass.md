@@ -3,7 +3,7 @@ type: Feature
 title: "The NetPass"
 description: "The NetPass (issue #131, `src/online/netpass.c`): the full set of ROMs, BN6's, BN5's and BN4's (protocol v17), that opens the Arena, trades and the DeepNet dive, its four stamps, its screen, the stamp moment, a game joining the set, the full pass of a system with room for one game (protocol v18: it trades on the pair's common ground) and protocol v9's NOTICE 28."
 tags: [online]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 ---
 
 # The NetPass
@@ -19,13 +19,10 @@ watching one), Trade Central (a trade, and posting or answering a trade
 board offer) and the week's DeepNet dive (the greeter's offer and the
 dive's post to the Board). From protocol v35 the set is Gregar (USA),
 [Double Team DS (USA)](../rom/bn5-ds.md) and one US BN4 ROM (Red Sun or Blue Moon), defined in a table
-(`src/online/netpass.c`). A future game is one entry there: the stamps
-that need it go back to open until a player has it in, which the release
-notes and the site announce ahead ([A game joins the set](#a-game-joins-the-set),
-below, as BN4 did). A system that cannot read the whole set at once (the
-New 3DS, one game's ROM beside BN6's) holds a full pass with the games it
-can read, and that pass trades
-([A system with room for one game](#a-system-with-room-for-one-game)).
+(`src/online/netpass.c`). Current online builds require this set before play, so a
+local pass has all four stamps. The New 3DS still excludes NetBattles
+and spectating for speed. PSP is offline. The server still handles
+older clients with partial sets, including the [old 3DS Trade pass](#a-system-with-room-for-one-game).
 
 The **NetPass** shows it, and is the one place that names which game
 earns which stamp: a key item in Lan's PET (R on the PET's menu in the Square), a strip
@@ -84,9 +81,8 @@ eight NetBattles and trades; that player keeps the Square.
 | DeepNet | the Board | The week's DeepNet dive: the greeter's offer, the dive's post to the Board | The full set |
 
 `netpass_has` answers for a stamp, `netpass_full` for the pass
-(`netpass.h`). A pass holds 1 of 4 stamps or 4 of 4 (2 of 4, the Square's
-and Trade's, where a system reads one extra ROM at most): the three that need
-the set come together.
+(`netpass.h`). Current players arrive with the full set. Older versions can
+hold one stamp or the two of a 3DS Trade pass.
 
 ## The pass
 
@@ -97,10 +93,9 @@ operator card on the left with MegaMan's face, drawn from the player's
 own ROM as the screen opens (never stored), "Lan", "MegaMan" and a stamp
 bar ("1 of 4", "4 of 4"); the four stamps in a 2x2 grid, a gold stamp
 with a check where held, a dashed empty one with "?" where not; and a
-bottom panel with the cartridge slots, BN6 in and BN5 in or open
-(dashed), beside one line of PET text: "BN5's ROM stamps Arena,
-Trade and DeepNet" while BN5's is missing, "Every game in. The whole Net
-is yours." once the set is complete.
+bottom panel with the three cartridge slots. A full pass says
+"Every game in. The whole Net is yours." On a New 3DS its line says
+"Every game in! No NetBattles on this PET."
 
 It shows in three places:
 
@@ -200,8 +195,7 @@ New 3DS builds the Arena but offers no NetBattle and no watching
 (`CW_ARENA`, `square_arena_offered`): a frame of the battle's two GBAs
 takes 25.8 ms there against a 60th of a second's 16.7, measured on the
 device ([The New 3DS](arena/rollback/new-3ds.md)). And until 0.24.0 it
-read one extra ROM beside BN6's at most (`XROMS_MOST`, `src/core/rom.h`:
-both together outgrew its heap then,
+read one extra ROM beside BN6's at most (both together outgrew its heap then,
 [The 3DS's memory](../engine/emulation/3ds-memory.md)), where the full
 set asks two since protocol v17. For a while on `dev` its pass could
 never be full, and it had lost the trades and the dives 0.20.0 gave it
@@ -213,21 +207,14 @@ cannot use.
 
 ## A system with room for one game
 
-**A pass is full when every game of the set that the system can read is
-in** (protocol v18). On every system with room for all of them that is
-the full set as before, BN6's, BN5's and BN4's ROMs. On a system that
-reads one extra ROM at most (`netpass_one_extra`) it is Gregar plus
-Double Team DS, Red Sun or Blue Moon.
+Protocol v18 lets an older system that could read only one extra ROM
+trade with Gregar and one of the two games. The client now checks the
+full set locally and applies the old rule only to a peer's pass.
 
-**No system of this build is one any more.** The New 3DS was, until
-0.24.0; since 25 November 2026 it reads both ROMs
-([The 3DS's memory](../engine/emulation/3ds-memory.md), A third ROM) and
-its pass is every other system's: full with both games, the Square's
-stamp alone with one, so a 3DS that traded on BN5's ROM alone trades
-again once BN4's is beside it. The rule below stays in the game and on
-the server for the 3DS games of 0.24.0 and older that meet these in the
-Square (they say `hello_one_extra`), and for `--dev xroms=1`, which acts
-as one; it goes with the wire's next version that no longer serves them. What
+The New 3DS has room for both since 0.24.1
+([The 3DS's memory](../engine/emulation/3ds-memory.md), A third ROM).
+Only older peers send `hello_one_extra`. The server retains the rule below
+for them. What
 that pass opens goes stamp by stamp, by what the two games of a pair
 must share:
 
@@ -271,43 +258,12 @@ among the finds. A dive is made with the older nets on (`weekly_dive`:
 New 3DS with BN5's ROM alone would dive another net than the Board's
 other entries on the same seed, and its depth would not compare. The
 DeepNet stamp stays shut there and the server refuses its WEEK_POST as
-before (NOTICE 28); no second Board, and the dive draws on what it drew
-on. This is the one thing 0.20.0 gave a New 3DS that 0.21.0 does not
-give back, and it is the owner's to weigh: it opens again the day a New
-3DS reads both ROMs, or the day a dive is made the same whatever ROMs
-are read.
+before (NOTICE 28). Since 0.24.1 the 3DS can dive with the full set.
 
-**The pass on that system.** Its header says "Trade pass" with one
-game in (`netpass_level_trade`: "★ Full pass" is every stamp's, which
-this pass is not, though the rule calls it full), its stamp bar "2 of
-4", the Square's and Trade's stamps held and the Arena's and DeepNet's
-open. The tray shows the slots the system
-has room for: BN6's and the game that is in, or, with none in, both
-games' open (either fits) and "BN5's or BN4's ROM stamps
-Trade"; the second game's slot is not drawn once one is in. Its line
-then: "Every game this PET holds is in! It trades. No NetBattles or
-DeepNet here." (`netpass_complete_one_extra`). The stamp moment lands
-the Trade stamp alone, the greeter's word for it "WHOA! YOUR NETPASS
-HAS ROOM FOR THE TRADE STAMP NOW!" and "HOLD STILL! STAMP!". A New 3DS
-whose pass was full in 0.20.0 (`netpass.ini`: every stamp, for the
-two-game set) hears him once, as every game whose stamps the set's
-growth took does: "OH! THE ARENA AND DEEPNET STAMPS NEED MORE NOW!",
-"MORE THAN THIS PET HAS ROOM FOR! SORRY!", "YOUR TRADE STAMP STAYS! HAVE
-A LOOK!" (`square_greeter_grew_words`), then the pass as it stands; the
-file then says its two stamps. He says it only where it is true: on
-such a system with no game in, `netpass_grew_due` waits until one is
-(the other games' line, of a slot to fill for three stamps, would
-promise what that system cannot hold). The
-referee there says "SORRY! NO NETBATTLES FROM THIS PET!" whatever the
-pass holds. To a full set, the card of such a Navi says "His NetPass has
-no Arena stamp." (Battle is not among its options), and Trade Central
-lists him.
-
-**On the wire** a system says it in HELLO (`hello_one_extra`, a bit of
-the channel word beside the resume's), the server keeps it with the
-session's ROMs and tells the others in SNAPSHOT (`roms_one_extra`, bit
-6). `--dev xroms=1` makes any build act as such a system (the tests and
-the captures; it reads its ROMs as ever).
+**The old Trade pass** held two stamps, Square and Trade. A local
+player can trade with one of these older peers. Their card has no
+Battle action. No current build advertises that limit in HELLO or
+draws that pass for itself.
 
 ## On the wire
 

@@ -5,16 +5,7 @@
 #include <string.h>
 
 #include "extras_text.h"
-#include "rom.h"
 #include "run.h"
-
-bool extra_shown(int e) {
-	if (e < 0 || e >= EXTRAS) return false;
-	if (e != EXTRA_OLDER) return true;
-	for (int x = 0; x < XROM_COUNT; ++x)
-		if (XR[x].data && xrom_offered(x)) return true;
-	return false;
-}
 
 int extras_off_names(char *buf, size_t n, unsigned off, const char *sep) {
 	int k = 0;

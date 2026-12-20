@@ -66,8 +66,9 @@ static unsigned font_gen;   /* (lcd_canvas_gen when it was made: its two colours
 static uint8_t widths[128];
 
 static void build(void) {
-	static uint32_t px[16 * 128 * 12];
-	memset(px, 0, sizeof px);
+	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 16 * 128, 12, 32, SDL_PIXELFORMAT_ARGB8888);
+	if (!s) return;
+	uint32_t *px = s->pixels;
 	uint32_t glyphs = rom_off(BN6_CHAT_FONT), wide = rom_off(BN6_CHAT_FONT_WIDTHS);
 	for (int ch = 1; ch < 128; ++ch) {
 		int code = text_code((unsigned char)ch);
@@ -81,7 +82,6 @@ static void build(void) {
 				if (v == 1 || v == 3) px[y * 16 * 128 + ch * 16 + x] = lcd_canvas_argb(v == 1 ? 0xFF423939u : 0xFFDEE7DEu);
 			}
 	}
-	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(px, 16 * 128, 12, 32, 16 * 128 * 4, SDL_PIXELFORMAT_ARGB8888);
 	font = SDL_CreateTextureFromSurface(P.renderer, s);
 	SDL_SetTextureBlendMode(font, SDL_BLENDMODE_BLEND);
 	SDL_FreeSurface(s);

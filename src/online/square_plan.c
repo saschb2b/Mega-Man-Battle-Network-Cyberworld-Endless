@@ -213,6 +213,7 @@ static void places(SquarePlan *p) {
 	place(p, SQ_ARENA, 1, -11);
 	place(p, SQ_RING, 0, -17);
 	place(p, SQ_REFEREE, 2, -12);
+	place(p, SQ_FOLDER, 2, -2);   /* beside the arrivals, inside the parade route */
 	place(p, SQ_STAGE, 0, 11);
 	static const int routes[SQUARE_WALKERS][SQUARE_ROUTE][3] = {
 		{ { -3, -2, 5 }, { -2, -2, 0 }, { -2, 3, 5 }, { -3, 3, 2 } },

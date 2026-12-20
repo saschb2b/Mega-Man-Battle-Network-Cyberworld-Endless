@@ -22,12 +22,11 @@ and a `SOURCE.txt` that says so.
   memory, `ef0:/PSP/GAME/`). The game shows on the XMB under Game, Memory
   Stick. A new version is the new zip unpacked over it; the saves beside
   the EBOOT stay. The PSP plays offline, so it does not look for one.
-- The ROM, Mega Man Battle Network 6: Cybeast Gregar (USA), goes in
-  `PSP/GAME/cyberworld-endless/rom/`, or stays where PSP players keep GBA
-  games (`ms0:/ROMS/GBA`, `ms0:/ROMS`, `ms0:/PSP/GAME/gpSP`). Any file
-  name works: the game reads the header and checks the contents.
-- BN6's net alone: a PSP has no room for BN5's or BN4's ROM beside
-  BN6's, and does not look for them.
+- Put your own unmodified US copies of BN6 Cybeast Gregar (`.gba`),
+  BN5 Double Team DS (`.nds`) and either BN4 Red Sun or Blue Moon
+  (`.gba`) in `PSP/GAME/cyberworld-endless/rom/`. The game also checks
+  `ms0:/ROMS/GBA`, `ms0:/ROMS` and `ms0:/PSP/GAME/gpSP`. File names
+  are up to you. Each file is verified before play.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are beside the EBOOT.
 - The GBA's buttons are on the PSP's: Cross is A, Circle B, L and R,
   START and SELECT, the D-pad or the analog nub; Options' Controls moves
@@ -40,6 +39,10 @@ and a `SOURCE.txt` that says so.
 
 ## Building
 
+If the local PSP image predates the three-ROM build, refresh it once with
+`docker build -t cyberworld-psp -f docker/Dockerfile.psp docker`. It
+contains the gpSP cache settings and the audio-only mGBA library.
+
 ```sh
 python3 build.py psp    # build/psp/EBOOT.PBP
 ```
@@ -47,10 +50,9 @@ python3 build.py psp    # build/psp/EBOOT.PBP
 It builds in `docker/Dockerfile.psp`: pspdev's toolchain (pinned by its
 digest; GCC 15 for the Allegrex, SDL2 with the GU renderer), gpSP with
 the game's additions (`docker/gpsp.sh psp`: libretro gpSP's pinned
-commit, `docker/gpsp-cyberworld.patch`), and mGBA's library, whose parts
-the rest of the code names (`docker/mgba.sh psp`: the minimal core
-without threads, `FIXED_ROM_BUFFER`, its POSIX files and the link
-cable's lockstep added). The Makefile builds with `CORE=gpsp`
+commit, `docker/gpsp-cyberworld.patch`), and the parts of mGBA the music
+player uses (`docker/mgba.sh psp` builds the PSG, timing, sync and blip
+buffer). The Makefile builds with `CORE=gpsp`
 (`CW_GPSP`), links the game as a PRX (`psp-fixup-imports`,
 `psp-prxgen`), writes `PARAM.SFO` with `MEMSIZE=1` (the PSP-2000's and
 later's 52 MB for homebrew) and packs the EBOOT with the icon
@@ -60,7 +62,7 @@ later's 52 MB for homebrew) and packs the EBOOT with the icon
 What differs from the other builds:
 
 - **The start** (`src/core/start_psp.c`): the heap all the memory the
-  PSP gives but a megabyte, a 1 MB stack, the CPU at 333 MHz; the
+  PSP gives less newlib's reserve, a 1 MB stack, the CPU at 333 MHz, the
   folder beside the EBOOT, `log.txt` and the ROM's places. SDL2main
   names the module and starts the main thread.
 - **The GBA core** (`src/emu/emu_gpsp.c`, `src/emu/hook_gpsp.c`): gpSP's
@@ -72,10 +74,10 @@ What differs from the other builds:
   no BKPT is written. gpSP skips BN6's wait for VBlank itself (the idle
   hook is off). Its states are gpSP's own with the cart's save RAM after
   them: another system's checkpoint does not load on a PSP.
-- **Memory**: the code and statics take 23 MB, gpSP's caches among
-  them; in PPSSPP a run's heap went to 12.6 MB at most, BN6's ROM in it.
-  The PSP keeps one area's learned maps and no town between visits
-  (`CW_HEAP_PSP` builds the host so: `tools/heap3ds.py --cases psp`).
+- **Memory**. Gregar, the prepared Double Team DS data and BN4 occupy
+  24 MiB. The PSP keeps one area's learned maps and drops the town
+  between visits. See [the measurements](../docs/engine/emulation/psp-and-ds.md).
+  The host model (`tools/heap3ds.py --cases psp`) still uses mGBA.
 - **The picture** fills the 480x272 screen at 1.70x, smoothly from 1x:
   the PSP's 2 MB of video memory holds no sharp texture beside the
   canvas.

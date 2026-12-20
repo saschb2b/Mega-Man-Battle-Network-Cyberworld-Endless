@@ -92,7 +92,6 @@ typedef struct {
 	bool arena_busy; /* arenabusy: --dev arena's second player steps, shoots and OKs the Custom screen by the frame's number alone (the rollback's guesses tried) */
 	bool arena_both; /* arenaboth: its first player a script too, the Custom screen's OK and charged shots; in the Net Square, Lan's Yes to a challenge at once and his keys the same script (a battle that plays itself, arena.h) */
 	bool bn4families; /* bn4families: the differential's BN4 families counted (xdiff_bn4.h); they install wherever BN4's ROM is read (xvirus_bn4.h) */
-	bool showbn4;   /* showbn4: once BN4 Red Sun offered before players had it; it is offered now (rom.h's xrom_offered), the flag kept for the browser's ?dev=showbn4 */
 	bool feel;      /* feel: each beat, rumble and trigger effect the controller's feel sends, on stdout (feel_out.h) */
 	bool settings;  /* settings: a headless start reads the data folder's settings.ini, keys.ini, pad.ini and touch.ini, as a player's start does (a scenario's restart finds what Options kept: docs/devtools/scenarios.md) */
 	bool discord;   /* discord: Discord's presence on a developer's start too, a headless one included (an autopilot run on a friend's list, Options' line in a capture: docs/engine/discord.md) */

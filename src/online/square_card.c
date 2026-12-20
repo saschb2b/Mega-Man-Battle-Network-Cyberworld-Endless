@@ -90,6 +90,8 @@ void square_arena_describe(FILE *f) {
 		name = square_arena_name_of(square_arena_asking());
 		fprintf(f, "challenge from %s\n", name ? name : "?");
 	} else fprintf(f, "challenge none\n");
+	fprintf(f, "arenaform %u hp %u/%u buster %u/%u/%u first %04x/%04x\n", SA.form, SA.mine.hp, SA.theirs.hp,
+		SA.mine.attack + 1, SA.mine.speed + 1, SA.mine.charge + 1, SA.mine.folder[0], SA.theirs.folder[0]);
 	fprintf(f, "arena %s\n", (unsigned)SA.stage < sizeof stages / sizeof *stages ? stages[SA.stage] : "other");
 	/* (the two MegaMen's looks the bout's cores were made with, arena_looks.h) */
 	fprintf(f, "arenalooks %s\n", arena_looks_on() ? "on" : "none");

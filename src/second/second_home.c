@@ -2,14 +2,10 @@
  * their Navi: MegaMan's face from the ROM (drawn as the game runs, never
  * kept in a file), twice as large in a slot; in the town the run's next
  * step and its setup beside it, on the title the profile's record and
- * whether BN5's ROM was found. While BN6's PET menu is open on the top
+ * the games in the Net. While BN6's PET menu is open on the top
  * screen, the home lies dimmed under ACCESSING (issue #83). */
 #include "second_home.h"
 
-#include <stdio.h>
-#include <string.h>
-
-#include "rom.h"
 #include "second.h"
 #include "second_frame.h"
 #include "second_state.h"
@@ -86,15 +82,7 @@ bool second_title_draw(int w, int h) {
 	SecondRow r[5];
 	int n = second_record(r, 5);
 	for (int i = 0; i < n; ++i) second_row(tx, y + 30 + i * SECOND_ROW_H, rw, r[i].name, r[i].value);
-	char found[48] = "", missing[48] = "", line[128];
-	for (int i = 0; i < XROM_COUNT; ++i) {
-		if (!xrom_offered(i)) continue;
-		char *to = XR[i].data ? found : missing;
-		size_t m = strlen(to);
-		snprintf(to + m, sizeof found - m, "%s%s", m ? (XR[i].data ? " + " : " or ") : "", xrom_layout(i)->tag);
-	}
-	second_xrom_line(found, missing, line, sizeof line);
-	second_wrapped(line, x, b.y + b.h - 6 - 2 * SECOND_LINE_H, b.w - 12, 2, found[0] ? PET_CYAN_HI : PET_DIM);
+	second_wrapped(second_nets, x, b.y + b.h - 6 - 2 * SECOND_LINE_H, b.w - 12, 2, PET_CYAN_HI);
 	return true;
 }
 

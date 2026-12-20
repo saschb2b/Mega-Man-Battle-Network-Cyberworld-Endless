@@ -310,7 +310,8 @@ class Arena:
                 or teams.busy(player.id) or teams.busy(target.id):
             await self.server.notice(player, 16, "That Navi is busy")
             return
-        if teamed is None:
+        archive = form == protocol.SPEC["arena_archive"]
+        if teamed is None or (teamed and archive):
             await self.server.notice(player, protocol.SPEC["notice_team"], "A Team NetBattle takes two teams")
             return
         if teamed and not teams.partners_free(player.id, target.id):
@@ -320,8 +321,7 @@ class Arena:
         a, b = player.id, target.id
         if not teamed and self.sides.get(frozenset((a, b))) == b:
             a, b = b, a
-        # (the format is a team challenge's alone: a lone challenge is the NetBattle as ever)
-        match = Match(self.next, a, b, latency, teamed=teamed, challenger=player.id, form=form if teamed else 0, window=window)
+        match = Match(self.next, a, b, latency, teamed=teamed, challenger=player.id, form=form if teamed or archive else 0, window=window)
         self.next = self.next % 0xffffffff + 1
         self.matches[match.id] = match
         self.of[player.id] = self.of[target.id] = match.id

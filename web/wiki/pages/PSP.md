@@ -1,6 +1,6 @@
 ---
 title: PSP
-summary: Cyberworld Endless on a PSP-2000 or later with custom firmware: BN6's net alone and offline, on another GBA core than every other system's.
+summary: Cyberworld Endless on a PSP-2000 or later with custom firmware: all three ROMs, offline play and the gpSP core.
 categories: Systems
 sources: docs/GUIDE.md, psp/README.md, docs/code/platforms.md, docs/engine/emulation/psp-and-ds.md, docs/engine/updates.md
 redirects: PlayStation_Portable
@@ -16,17 +16,17 @@ infobox:
   Updates: By hand: the new zip over the old folder
   Since: {{v|0.22.0}}
 ---
-The **PSP** build of Cyberworld Endless runs on a PSP-2000, PSP-3000, PSP Go or PSP Street with custom firmware (6.61 PRO or ARK-4). It is the one system that plays offline and with BN6's ROM alone, and the one whose GBA core is not mGBA.
+The **PSP** build of Cyberworld Endless runs on a PSP-2000, PSP-3000, PSP Go or PSP Street with custom firmware (6.61 PRO or ARK-4). It plays offline on the gpSP core and needs the same three [[ROMs]] as every other system.
 
 ## Installing
 
 1. Unpack `cyberworld-endless-psp.zip` from the [download page](site:download/) onto the memory stick's root. The game lands in `PSP/GAME/cyberworld-endless/` (on a PSP Go's own memory, `ef0:/PSP/GAME/`).
-2. Put the ROM in `PSP/GAME/cyberworld-endless/rom/`.
+2. Put all three US ROMs (Gregar, Double Team DS and either Red Sun or Blue Moon) in `PSP/GAME/cyberworld-endless/rom/`.
 3. Start it from the XMB, under Game, Memory Stick.
 
 ## ROMs and saves
 
-The ROM can also stay where PSP players keep GBA games: `ms0:/ROMS/GBA`, `ms0:/ROMS` or `ms0:/PSP/GAME/gpSP`. Any file name works. A PSP has no room for BN5's or BN4's ROM beside BN6's, and does not look for them.
+The ROMs can also stay where PSP players keep GBA games: `ms0:/ROMS/GBA`, `ms0:/ROMS` or `ms0:/PSP/GAME/gpSP`. Any file name works.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are beside the EBOOT.
 
@@ -34,7 +34,7 @@ The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are beside the EBO
 
 ![A layer on the PSP](shots/psp-layer.png)
 
-**BN6's net alone, offline.** No [[Battle_Network_5]] or [[Battle_Network_4]], and no online play: no [[Net_Square]], [[NetBattles]], trades, [[DeepNet]] or cloud saves. A save still moves to and from another system as a file ([[Saves]]).
+**Offline.** No [[Battle_Network_5]] or [[Battle_Network_4]], and no online play: no [[Net_Square]], [[NetBattles]], trades, [[DeepNet]] or cloud saves. A save still moves to and from another system as a file ([[Saves]]).
 
 **Not on a PSP either:** the [[Anonymous_statistics|anonymous statistics]] (it never asks), the [[Second_screen|second screen]], rumble and Depth lighting.
 

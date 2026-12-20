@@ -89,6 +89,16 @@ MANY = {
             NONE,
         ],
     ),
+    'archive': dict(
+        GUARDS="The Archiver's spare count follows the camera without waiting for the next GBA frame.",
+        START=THREAD + '--scene home --run-depth 7 --seed 3',
+        STEPS=[
+            ('do', 'wait 590; mash A 600; wait 60; chip 1 B 1; wait 150; place -144 84 3; wait 60'),
+            ('expect', 'desktag=SEND 2'), NONE,
+            ('do', 'press A; wait 65'), ('expect', 'screen=archive'), NONE,
+            ('do', 'press B; wait 50'), ('expect', 'chat=closed'), NONE,
+        ],
+    ),
     'den': dict(
         GUARDS="The garden draws its residents from the camera already read during the update.",
         START=THREAD + '--scene home --run-depth 7 --seed 3 --dev viruses=1',

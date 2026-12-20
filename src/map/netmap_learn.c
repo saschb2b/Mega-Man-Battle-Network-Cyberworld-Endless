@@ -456,7 +456,6 @@ bool nm_learn(int area, Learned *L) {
 	learn_decor(&a, na, L);
 	if (!na->xrom && na->group == 0x82 && na->number == 2) L->judge = judge_tree_learn(&a);
 	stairs_learn(&a, a.ex, a.ey, L->stairs, emu_debug_on());
-	learn_counter(na->counter, &a, L);
 	learn_props(&a, na, L);
 	if (emu_debug_on()) fprintf(stderr, "emblem area %d ok %d tiles %d\n", area, L->emblem.ok, L->emblem.ntiles);
 	/* the colours its floors show (an area's maps share its palette) */
@@ -472,6 +471,7 @@ bool nm_learn(int area, Learned *L) {
 	 * map, its mirror and the own map at once took a New 3DS's memory) */
 	AreaSrc grid = { .tw = a.tw, .th = a.th, .ex = a.ex, .ey = a.ey };
 	area_src_free(&a);
+	learn_counter(na->counter, &grid, L);
 	learn_more(&grid, area, L);
 	L->nwalks = na->styles & TILES_PADS_ALONE ? L->nbooks - own : 0;
 	if (emu_debug_on()) fprintf(stderr, "pad stamp area %d ok %d tiles %d, %d panels beside its lower sides\n", area, L->pad.ok, L->pad.ntiles, L->pad.low);

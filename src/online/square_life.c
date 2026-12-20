@@ -600,6 +600,11 @@ int square_life_guides(SquareGuide *out) {
 	int px = bn6_player_x(), py = bn6_player_y(), part = part_at(px, py);
 	int n = 0, x, y;
 	if (part < 0) return 0;
+	/* Give the local nameplate first choice. Route signs can move. */
+	if (!part) {
+		online_square_place(SQ_FOLDER, &x, &y, &z);
+		guide(&out[n++], SQ_FOLDER_SIGN, x, y);
+	}
 	for (int k = 0; k < SQUARE_WARPS; ++k) {
 		if (part && part != k + 1) continue;
 		if (online_square_gem(k, part != 0, &x, &y)) guide(&out[n++], part ? SQ_PART_PLAZA : k + 1, x, y);

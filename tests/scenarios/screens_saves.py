@@ -77,7 +77,7 @@ OVER_B = [   # run B saved on the other device, then A's file imported over it
 ]
 
 MANY = {
-    'two-runs-together': dict(START=RUN_A, STEPS=[
+    'two-runs-together': dict(START=RUN_A, NEEDS=('bn5', 'bn4'), STEPS=[
         *TWO, ('restart', SAVES), *file_line('export'), ('do', 'press A; wait 10'),
         ('until', 'savesview=result', 300), ('expect', 'savesnote~Exported to'),
         ('restart', SAVES + OTHER), *IMPORT, ('expect', 'savesfocus=take'),
@@ -92,7 +92,7 @@ MANY = {
         ('do', 'press DOWN; wait 6; press A; wait 60'), ('until', 'screen=map', 1200),
         ('expect', 'layer=1'),
     ]),
-    'export-import-continue': dict(START=RUN_A, STEPS=[
+    'export-import-continue': dict(START=RUN_A, NEEDS=('bn5', 'bn4'), STEPS=[
         *EXPORT,
         ('restart', SAVES + OTHER),               # a device with no saves
         ('expect', 'here=none'),
@@ -164,7 +164,7 @@ MANY = {
         ('expect', 'undo=no'),
     ]),
     # a file dropped on the title: compared as an imported one; a damaged one refused, the saves kept
-    'a-file-dropped-on-the-title': dict(START=RUN_A, STEPS=[
+    'a-file-dropped-on-the-title': dict(START=RUN_A, NEEDS=('bn5', 'bn4'), STEPS=[
         *EXPORT,
         ('restart', TITLE + OTHER),
         ('do', 'wait 30; drop {dir}/Downloads/cyberworld-endless.cwsave; wait 20'),

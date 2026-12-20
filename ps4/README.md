@@ -19,8 +19,8 @@ cannot be a signed title.
   `/mnt/usb0/gba` or the drive's top. Any file name works: the game reads
   the header and checks the contents.
 - Mega Man Battle Network 5: Double Team DS (USA) and Mega Man Battle
-  Network 4: Red Sun or Blue Moon (USA), if you have them, go beside BN6's ROM, or in
-  any of those folders.
+  Network 4: Red Sun or Blue Moon (USA) are required too.
+  Put them beside BN6's ROM or in any of those folders.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `/data/cyberworld-endless/`.
 - The GBA's buttons are on the controller's: Cross is A, Circle B, L1 and

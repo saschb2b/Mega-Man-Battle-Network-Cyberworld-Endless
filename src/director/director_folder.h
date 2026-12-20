@@ -63,9 +63,6 @@ void pack_report(int id);
  * BN6_PACK_LIST_END), and the registry's of BN5's */
 bool pack_listed(int id);
 
-/* Whether the run's folder holds chips of BN5's that sit out for want of
- * its ROM (their placeholders: src/core/chips.h) */
-bool folder_old_chips_out(void);
 void set_start_folder(void);
 void star_records(bool on);
 void star_folder_pack(void);

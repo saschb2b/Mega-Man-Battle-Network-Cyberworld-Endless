@@ -31,6 +31,13 @@ typedef struct {
  * ids (archive.h) */
 #define ARCHIVE_BYTES 512
 
+/* The Archive Battle folder, independent of both a run and a Lab test.
+ * A zero first entry means the Standard preset. */
+typedef struct {
+	uint16_t chips[30];
+	uint8_t regular, tag[2], preset;
+} ArchiveFolder;
+
 /* The loss behind an Endless rescue. A different run ending while
  * this one is parked must not move its loan to another layer. */
 typedef struct {
@@ -291,6 +298,8 @@ typedef struct {
 	/* Shared by all personal slots, including discoveries made before
 	 * the last checkpoint. A shorter profile reads these bytes as zero. */
 	Achievements achievements;
+	ArchiveFolder arena;
+	uint16_t archive_target;  /* Missing chip to follow on returns to Lan's HP, or 0 */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

@@ -4,6 +4,12 @@
  * xsong.c copies it), --pick-fit (pick_fit.c) and --encounter-tags (encounter_tags.c), each run in the game's place once the
  * ROM is read. */
 #include "tools.h"
+/* The PSP has no use for desktop reports. Leave their working
+ * storage out of the EBOOT, retaining the autopilot and frame log. */
+#ifdef __PSP__
+bool tools_option(const char *a, const char *v) { (void)a; (void)v; return false; }
+int tools_run(void) { return -1; }
+#else
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,18 +28,18 @@
 #include "pacing_report.h"
 #include "pick_fit.h"
 #include "rom.h"
+#include "rom_content.h"
 #include "sheets.h"
 #include "xdiff.h"
 #include "xrecords_report.h"
 #include "xsong.h"
 
 static const char *atlas_spec, *pacing_spec, *economy_spec, *render_spec, *sheet_spec, *xdiff_spec, *xrecords_spec, *mp2k_spec,
-	*pack_spec, *fit_spec, *tags_spec, *texts_spec, *anims_spec;
+	*pack_spec, *fit_spec, *tags_spec, *texts_spec, *anims_spec, *content_spec;
 
 bool tools_option(const char *a, const char *v) {
-	/* (another game's song, xN/: the games read for research alone read too, BN4's) */
-	if ((!strcmp(a, "--render-song") || !strcmp(a, "--xsong-pack")) && v[0] == 'x') xrom_research = true;
 	if (!strcmp(a, "--render-song")) render_spec = v;
+	else if (!strcmp(a, "--rom-content")) content_spec = v;
 	else if (!strcmp(a, "--xsong-pack")) pack_spec = v;
 	else if (!strcmp(a, "--sheet")) sheet_spec = v;
 	else if (!strcmp(a, "--atlas")) atlas_spec = v;
@@ -86,6 +92,7 @@ static int pack_run(const char *spec) {
 }
 
 int tools_run(void) {
+	if (content_spec) return rom_content_run(content_spec);
 	if (atlas_spec) return atlas_run(atlas_spec);
 	if (pacing_spec) return pacing_report_run(pacing_spec);
 	if (economy_spec) return economy_report_run(economy_spec);
@@ -111,3 +118,4 @@ int tools_run(void) {
 	if (anims_spec) return npc_anims_run(anims_spec);
 	return -1;
 }
+#endif

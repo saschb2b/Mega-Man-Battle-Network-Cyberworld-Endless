@@ -1,9 +1,9 @@
 ---
 type: Feature
 title: "A hub and its parts"
-description: "The Net Square's shared promenade, weekly dock and three gem warps, how each part shows its activity, and why all four parts share one map (`SQUARE_MAKE` 4)."
+description: "The Net Square's shared promenade, weekly dock and three gem warps, how each part shows its activity, and why all four parts share one map (`SQUARE_MAKE` 5)."
 tags: [online]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T23:42:12Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 ---
 
 # A hub and its parts
@@ -139,11 +139,17 @@ are islands of one BN6 map, the parts reached only by their gems. Every
 snapshot already carries each Navi's place, so who is in which part is
 counted on each client from the plan (`square_plan_part`), the same on
 every client: the messages keep their existing formats. Both ends must agree on
-`SQUARE_MAKE` 4 and its hash (`protocol.json`'s
+`SQUARE_MAKE` 5 and its hash (`protocol.json`'s
 `square_make` and `square_hash`, which the server's tests hold).
 Separate maps would have needed the server to route snapshots by part,
 and a map loaded with a fade on every warp. A Navi in another part is
 off the screen, as one across the old plaza was.
+
+**Preparing for a match.** The Mr.Prog on the arrival lane has one job.
+His orange Arena Folder sign stays with him, above his head or below his
+feet near the top edge of the screen. Checking him goes directly to the
+[Arena Folder](../../game/meta/archive.md#arena-folder). L's Look around
+also points him out. The Arena gem takes spectators to the referee.
 
 **The warps.** Each is a pair of BN6's own: its gem on the middle of a
 3 x 3 pad, drawn as the area's pads and its gem are (`netmap_build`'s

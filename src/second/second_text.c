@@ -137,7 +137,7 @@ const char *second_board_rules(void) {
 }
 
 void second_home_next(int where, const char *landmark_at, char *out, size_t n) {
-	if (where == SECOND_HOME_HP) snprintf(out, n, "The pink pad leads on. R jacks out to Lan's room");
+	if (where == SECOND_HOME_HP) snprintf(out, n, "Follow the link ahead. R jacks out to Lan's room");
 	else if (where == SECOND_HOME_ROOM) snprintf(out, n, "R at Lan's PC jacks MegaMan in");
 	else if (where == SECOND_HOME_UP) snprintf(out, n, "Lan's PC, up in his room, jacks MegaMan in");
 	else snprintf(out, n, "R at the %s jacks MegaMan in", landmark_at && *landmark_at ? landmark_at : "port");
@@ -165,7 +165,7 @@ void second_home_ways(const DirectorWay *ways, int n, char *out, size_t size) {
 		const char *who = ways[i].navi && guardian_known(ways[i].navi) ? guardian(ways[i].navi)->name : "???";
 		/* (on or back, as Lan's HP's tags tell them: issue #110; the ways
 		 * back on one line, which the panel cut as a fourth, session 73) */
-		int w = !ways[i].back ? snprintf(out + k, size - k, "%sOn: %s (%s), %s", k ? "|" : "", area, who, i ? "link" : "pink pad")
+		int w = !ways[i].back ? snprintf(out + k, size - k, "%sOn: %s (%s), %s", k ? "|" : "", area, who, i ? "link" : "Net link")
 			: backs++ ? snprintf(out + k, size - k, ", %s", area) : snprintf(out + k, size - k, "%sBack: %s", k ? "|" : "", area);
 		if (w < 0 || (size_t)w >= size - k) break;
 		k += (size_t)w;
@@ -262,11 +262,7 @@ void second_layer_next(int guardian_navi, char *out, size_t n) {
 	else snprintf(out, n, "Find the exit pad");
 }
 
-void second_xrom_line(const char *found, const char *missing, char *out, size_t n) {
-	bool many = strchr(found, '+') != NULL;
-	if (found[0]) snprintf(out, n, "%s found: the older %s the runs", found, many ? "nets join" : "net joins");
-	else snprintf(out, n, "%s not found beside BN6", missing);
-}
+const char second_nets[] = "BN6 + BN5 + BN4";
 
 /* (where a chip's copies are, a shop's and the Library's) */
 static const char *const copies_in[2] = { "In the folder", "In the pack" };

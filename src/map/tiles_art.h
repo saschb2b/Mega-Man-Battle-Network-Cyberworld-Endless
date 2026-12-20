@@ -13,10 +13,10 @@
  * face must be drawn. A byte per colour; NULL without memory. (The map's
  * pixels are kept: tiles_keep_begin.) */
 uint8_t *tl_pad_colours(const Src *src, const TileGrid *g);
-/* The map's floor's own art (Src.art): a byte per map pixel, 0 where it is
- * none, else the floor panel it belongs to. With `seeds` (tl_pad_colours),
+/* The map's floor's own art (Src.art): a mask per tile marking art
+ * belonging to the floor panels in and round it. With `seeds` (tl_pad_colours),
  * the art in those colours alone. NULL without memory (free it). */
-uint8_t *tl_own_art(const Src *src, const TileGrid *g, const uint8_t *seeds);
+uint64_t *tl_own_art(const Src *src, const TileGrid *g, const uint8_t *seeds);
 /* The pixels of tile (tx, ty) that are the art of a floor in or round its
  * panel. */
 uint64_t tl_art_of(const Src *src, const TileGrid *g, int tx, int ty);

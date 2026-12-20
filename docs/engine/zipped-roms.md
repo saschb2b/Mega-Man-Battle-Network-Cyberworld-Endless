@@ -3,7 +3,7 @@ type: Feature
 title: "Zipped ROMs"
 description: "How the engine reads the first .gba or .nds from a ZIP, which systems accept it, how the browser checks it and when a player needs to extract it first."
 tags: [engine, rom, launcher, platforms]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 ---
 
 # Zipped ROMs
@@ -35,11 +35,12 @@ refused with a request to extract the ROM first.
   zips is passed over as quickly as their `.gba`s. A zip with no `.gba` or `.nds`
   in it (an archive among the downloads) is no near miss: `rom_find`
   says nothing of it.
-- **The whole ROM.** `rom_file_read` unpacks the member into the ROM's
-  buffer, 4 KB at a time. [Double Team DS](../rom/bn5-ds.md) needs
-  32 MiB for that buffer in addition to the prepared data. A loose
-  `.nds` can be read in chunks and uses less memory. The SHA-1 that `rom.c` checks then is the
-  unpacked ROM's, so a zip's member is held to the same dump as a `.gba`.
+- **The whole ROM.** `rom_file_read` unpacks a GBA member into its
+  ROM buffer. [Double Team DS](../rom/bn5-ds.md) goes through
+  `rom_file_chunks`. Loose files and stored and deflated members feed
+  the same digest and data preparation in 32 KiB chunks. The last 32 KiB
+  of output are also DEFLATE's history, so a ZIP needs no second 32 MiB
+  buffer. The SHA-1 check covers the same uncompressed bytes either way.
   The zip's CRC32 is not checked: the SHA-1 says more.
 
 `src/core/inflate.c` is DEFLATE (RFC 1951) after the shape of Mark
@@ -82,4 +83,5 @@ raw DEFLATE's fixed, dynamic and stored blocks, a header's worth unpacked
 and no more, a stream cut short and a reserved block type refused, junk
 of every length under the sanitizers; zips made by Python's `zipfile`
 over made-up bytes, with a deflated `.gba` behind a Mac's `._` file and a
-readme, stored GBA and DS members, none, and one cut short.
+readme, stored GBA and DS members, none, and one cut short. A repeated
+pattern checks back-references across two output windows and a short tail.

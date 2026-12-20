@@ -3,12 +3,12 @@ type: Feature
 title: "3. Going back, and the Net's clock"
 description: "Going back (issue #95): two older portals in Lan's HP lead to one `LAYER_BACK` layer of an area won, and each trip moves the Net's clock (`run.clock`), a tenth more HP for each later guardian."
 tags: [world, home]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-30T02:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
 ---
 
 # 3. Going back, and the Net's clock
 
-On the pink pad's [ROUTE screen](../../game/ways-on.md), Left, Right,
+On the Net link's [ROUTE screen](../../game/ways-on.md), Left, Right,
 L or R switches between NEXT ACT and REVISIT AREAS. Each revisit lists
 an area already won and the cost in gold. Both rows share a line for
 the stops when they match. In later cycles one trip may have a heal
@@ -55,8 +55,8 @@ As built (issue #95):
   run's own layers hold stays there, `run.home_depth` the layer it comes
   home to). Its layout is new each trip (the clock is in its seed), dressed
   as its act was. Its card says "A trip back" and the clock, MegaMan "We're
-  back in Seaside Area,Lan!", L "The exit pad takes us home." Its exit pad
-  leads to Lan's HP: the run's own layer is made again, MegaMan says "Home
+  back in Seaside Area,Lan!", L "The exit pad takes us home." Its blue ring
+  leads to Lan's HP. The run's own layer is made again, MegaMan says "Home
   again,Lan!", and the run is saved there.
 - **What it pays.** What the area's layer holds: its battles' chips and
   zenny (MegaMan is stronger than when he left it, so they go quickly), its

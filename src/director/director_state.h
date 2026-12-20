@@ -119,9 +119,6 @@ typedef struct {
 	int layer_act;         /* 1 + the act of the layer built last, 0 none (a side layer) */
 	int dealer_act;        /* 1 + the act whose Net Dealer has already spoken, 0 none (kept across a CONTINUE: act_note) */
 	int heard_act;         /* 1 + the act whose guardian a bystander has named, 0 none (kept across a CONTINUE: act_note) */
-	bool resumed;          /* a run continued: what of BN5's waits for its ROM looked for once on the map (nets_words.c) */
-	bool old_chips_due;    /* a CONTINUE without BN5's ROM found its chips in the folder: MegaMan's word that they sit out is due */
-	bool old_souls_due;    /* ... or the run's Souls: MegaMan's word that they sleep till it is back is due */
 	int dark_kind;         /* the DarkChip in the layer's flame of darkness (darkchips.h), -1 none */
 	bool dark_given;       /* ... and the run holds it */
 	bool dark_pack_due;    /* BN6's chips of the run's DarkChips are looked for in its Pack and folder, given where missing (dark_pack) */

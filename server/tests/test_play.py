@@ -140,6 +140,22 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         await a.send(trade(1, b_id, (5, 2)))
         self.assertEqual((await a.message(SPEC["notice"]))[:3], struct.pack("!BH", SPEC["notice"], 15))
 
+    async def test_archive_challenge_keeps_format_for_both_sides(self):
+        a, a_id = await self.connect("Alpha")
+        b, b_id = await self.connect("Beta")
+        form = 4
+        await a.send(arena(1, b_id, form=form))
+        waiting, asked = await self.arena_state(a), await self.arena_state(b)
+        self.assertEqual((waiting[1], asked[1], asked[3]), (2, 1, a_id))
+        self.assertEqual((waiting[7], asked[7]), (form, form))
+        await b.send(arena(2, asked[2]))
+        for game in (a, b):
+            start = await self.arena_state(game)
+            self.assertEqual((start[1], start[7]), (3, form))
+        for bad in (2, 3, 5):
+            with self.assertRaises(protocol.ProtocolError):
+                protocol.read_arena(arena(1, b_id, form=bad))
+
     async def test_arena_pairs_sides_delay_and_relays_only_to_the_opponent(self):
         a, a_id = await self.connect("Alpha")
         b, b_id = await self.connect("Beta")

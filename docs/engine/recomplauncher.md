@@ -1,9 +1,9 @@
 ---
 type: Feature
 title: "RecompLauncher"
-description: "How RecompLauncher sets the game up and starts it from recomplauncher.json at the top of each desktop release: the player's BN6 ROM (and BN5's and BN4's, optional) checked by game code and CRC32 and passed as --rom and --xrom, the data folder as {data}, Options' display, sound and fast forward on the launcher's page, the saves it backs up, and what the game leaves to the launcher when RECOMPLAUNCHER=1 (its own updates, the ROMs screen, the menu entry and Steam offer)."
+description: "How RecompLauncher sets the game up and starts it from recomplauncher.json at the top of each desktop release: the player's required BN6, BN5 and BN4 ROMs checked by game code and CRC32 and passed as --rom and --xrom, the data folder as {data}, Options' display, sound and fast forward on the launcher's page, the saves it backs up, and what the game leaves to the launcher when RECOMPLAUNCHER=1 (its own updates, the ROMs screen, the menu entry and Steam offer)."
 tags: [engine, platforms, launcher, release]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
 ---
 
 # RecompLauncher
@@ -20,20 +20,19 @@ https://recomplauncher.com/schema/recomplauncher.json.
 
 ## What the player gets
 
-The launcher's Easy Setup asks for the player's ROM and sets the game up:
+The launcher's Easy Setup asks for the player's three ROMs and sets the game up:
 
 | Input | Role | Checked by |
 | --- | --- | --- |
 | `game`: Battle Network 6: Cybeast Gregar (USA), `.gba` or `.zip` | the game | game code `BR5E` at `0xAC`, and the dump's size and CRC32 for the verified badge |
-| `bn5`: Battle Network 5: Double Team DS (USA), `.nds` or `.zip` | optional add-on | game code `A5TE`, size and CRC32 |
-| `bn4`: Battle Network 4: Red Sun or Blue Moon (USA), `.gba` or `.zip` | optional add-on | `B4WE` (CRC32 `2120695c`) or `B4BE` (`758a46e9`), 8 MiB |
+| `bn5`: Battle Network 5: Double Team DS (USA), `.nds` or `.zip` | required | game code `A5TE`, size and CRC32 |
+| `bn4`: Battle Network 4: Red Sun or Blue Moon (USA), `.gba` or `.zip` | required | `B4WE` (CRC32 `2120695c`) or `B4BE` (`758a46e9`), 8 MiB |
 
 The CRC32s were computed from the copies whose SHA-1 is the one
 `src/core/rom.c` pins for each game, so they name the same dumps the game
 itself accepts (`ROM_BN6_GREGAR_US`, `XROM_BN5_DS_US`,
-`XROM_BN4_RED_SUN_US`). BN5 and BN4 are asked for as add-ons (`"role":
-"dlc"`): the launcher's roles have none closer for another game's ROM
-that lends a run its areas ([Other games' ROMs](../multirom/overview.md)).
+`XROM_BN4_RED_SUN_US`). Both editions of BN4 fill the same required slot
+([Other games' ROMs](../multirom/overview.md)).
 
 A zipped ROM is taken as well ([Zipped ROMs](zipped-roms.md)); the
 launcher reads no game code from inside a zip, and the game checks its
@@ -45,7 +44,7 @@ Play then starts:
 cyberworld-endless --data-dir {data} --rom=BN6 --xrom=BN5 --xrom=BN4
 ```
 
-each `--xrom` left out where the player picked no file. `{data}` is
+`{data}` is
 `recompdata` in the game's folder, which the launcher backs up, moves and
 keeps through updates; the game writes its saves, `settings.ini` and
 everything else there, as with any `--data-dir`. The launcher's page shows
@@ -63,8 +62,7 @@ which can go to the launcher's cloud: it never leaves the device.
   ROMs beside it read with it), then each `--xrom` (one a game, up to
   four), then the other games' ROMs in the data folder's `rom/`, where the
   title's ROMs screen keeps what the player adds there. `--rom=FILE` and
-  `--xrom=FILE` work in one argument too, as the launcher passes an
-  optional file. A wrong file says why, as a wrong one in a folder does.
+  `--xrom=FILE` work in one argument too, as the launcher passes them. A wrong file says why, as a wrong one in a folder does.
   Neither marks a start as a developer's.
 - **The ROMs screen** does not open by itself where `--rom` gave the ROM,
   as with `--rom-dir`: the launcher has asked for it already. The title's
