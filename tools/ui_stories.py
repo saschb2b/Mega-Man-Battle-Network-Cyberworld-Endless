@@ -1,0 +1,118 @@
+"""Reproducible UI states. Reuse scenarios up to a named state, then sample
+the real screen at regular intervals. A story may serve several concepts."""
+from dataclasses import dataclass
+from pathlib import Path
+import runpy
+from types import SimpleNamespace
+from typing import Sequence
+
+
+@dataclass(frozen=True)
+class Story:
+    key: str
+    label: str
+    start: str
+    expect: str
+    steps: Sequence = ()
+    frames: int = 1
+    stride: int = 1
+    device: str = ''
+    second: bool = False
+
+
+def scenario(name):
+    path = Path(__file__).resolve().parents[1] / 'tests' / 'scenarios' / (name + '.py')
+    return SimpleNamespace(**runpy.run_path(str(path)))
+
+
+def stories():
+    hp = scenario('home_hp')
+    controls = scenario('screens_controls')
+    way = scenario('layer_way')
+    gift = scenario('run_opening_gift')
+    job = scenario('home_requests')
+    archive = scenario('home_archive')
+    spar = scenario('home_spar')
+    lab = scenario('home_lab')
+    den = scenario('virus_partner')
+    operator = scenario('lab_operator')
+    games = scenario('den_games')
+    end = scenario('screens_summary')
+    duel = scenario('battle_duel')
+    gates = scenario('layer_gates')
+    boss = scenario('battle_guardian')
+    board = scenario('liberation_board')
+    setup = hp.ARRIVED + hp.PANEL + [('until', 'wayready=yes', 200)]
+    opening = gift.MANY['reroll']['START']
+    paid = job.ARRIVED + job.COURIER + [job.PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35)]
+    emblem = paid + [('repeat', 'wait 4', 'emblemnotice=First request', 60)]
+    receipt = job.home(7, 10, 'job=3,jobstate=2')
+    summary = [('until', 'title=summary', 12000), 'wait 70']
+    return [
+        Story('route', 'Next act', hp.HOME, 'waypage=on', setup, 12, 4),
+        Story('revisit', 'Revisit areas', hp.HOME, 'waypage=back', [*setup, 'press R; wait 30'], 12, 4),
+        Story('missed', 'Signal lost', hp.HOME + ' --dev missed', 'wayrow=2', hp.ARRIVED + [
+            ('do', hp.PAD), ('until', 'ways=up', 300), ('expect', 'waykinds=line line missed'), 'press DOWN; press DOWN; wait 150']),
+        Story('fork', 'Risk and price', way.FORK, 'screen=route', way.ARRIVE + way.PANEL + ['wait 50; press DOWN; wait 18']),
+        Story('gift', 'Dive Gift · memory', opening, 'giftroll=ready', gift.OPEN),
+        Story('chip', 'Dive Gift · chip', opening, 'pickof=chip', gift.OPEN + ['press DOWN; wait 18'], device='Keyboard'),
+        Story('chip-pad', 'Dive Gift · chip', opening + ' --pad xbox', 'pickof=chip', gift.OPEN + ['press PAD.dpdown; wait 18'], device='Xbox'),
+        Story('program', 'Dive Gift · program', opening, 'pickof=program', gift.OPEN + ['press DOWN; press DOWN; wait 18']),
+        Story('reroll', 'Reroll · cancel selected', opening, 'giftroll=no', gift.OPEN + ['press R; wait 12']),
+        Story('log', 'Navi Log', 'pet/navi-log', 'screen=navi-log', frames=10, stride=5),
+        Story('request', 'Request BBS', receipt, 'accept=browse',
+              job.ARRIVED + job.COURIER + [job.PAGED, job.FREE] + job.POSTS + ['wait 36']),
+        Story('clear', 'Request clear', receipt, 'requestfx=clear', paid, 12, 5),
+        Story('emblem', 'Emblem earned', receipt, 'emblemnotice=First request', emblem, 14, 3),
+        Story('hold', 'Hold to inspect', receipt, 'emblemhold=12', emblem + ['wait 18; hold START 12']),
+        Story('archive', 'Archive · spares', archive.HOME, 'screen=archive', archive.ARRIVED + archive.SPARES + archive.OPEN),
+        Story('spar', 'Practice rounds', spar.HOME + ' --dev viruses=0x10000', 'screen=spar', spar.ARRIVED + spar.SCREEN + ['wait 36']),
+        Story('operator', 'Real-Op · chip dock', operator.START, 'opbattle=active',
+              operator.ARRIVE + operator.FIELD + operator.BATTLE, 12, 3),
+        Story('lab', 'Battle Lab', lab.HOME, 'lab~builder', lab.ARRIVED + lab.KEEPER + ['wait 30']),
+        Story('den', 'Virus Den', den.HOME, 'screen=den', den.ENTER + ['press L; wait 36'], 12, 6),
+        Story('school', 'Den · echo the call', games.SCHOOL, 'school~0 notes 2', games.OPEN, 10, 4),
+        Story('duel', 'Rival encounter', duel.MANY['won']['START'], 'chat=open',
+              ['wait 150; mash A 300; wait 20', ('repeat', 'mash A 60; wait 30', 'chat=closed'),
+               ('until', 'chat=open', 1200)], 10, 4),
+        Story('invitation', 'Challenge · later', duel.MANY['won']['START'], 'duelanswer=later', duel.OFFER, 10, 4),
+        Story('accept', 'Challenge · take', duel.MANY['won']['START'], 'duelanswer=take', duel.OFFER + ['press LEFT; wait 5']),
+        Story('vault', 'Vault · locked', gates.VAULT, 'vaultlock=vault', gates.ARRIVE + ['by vault; wait 10; press A; wait 40']),
+        Story('scan', 'Vault · chip scan', gates.MANY['vault-pays-one-chip']['START'], 'pickof=chip',
+              gates.ARRIVE + ['by vault; wait 10; press A; wait 1'], 16, 3),
+        Story('guardian', 'Guardian announced', boss.START, 'card=title',
+              [('until', 'staging=approach', 3000), ('repeat', 'wait 4', 'card=title', 90)], 16, 5),
+        Story('arrival', 'Layer arrival', way.FORK, 'card=area', way.MANY['way-taken-shown']['STEPS'], 16, 6),
+        Story('save', 'Run saved', hp.HOME, 'held=none', hp.ARRIVED, 16, 8),
+        Story('map', 'Layer map', way.MIDDLE, 'map=open', way.ARRIVE + ['press SELECT; wait 60'], 10, 6),
+        Story('board', 'Liberation board', board.DARK, 'board=move', board.BRIEFED),
+        Story('result', 'Result', end.LOST, 'page=result', summary),
+        Story('records', 'Records', end.LOST, 'page=records', summary + [('repeat', 'press A; wait 30', 'page=records', 6)]),
+        Story('statistics', 'First start', scenario('screens_first_start').ASK, 'screen=statistics-question', ['wait 65']),
+        Story('launcher', 'Cartridge slots', 'launcher', 'screen=launcher'),
+        Story('title', 'Title menu', 'title', 'title=menu', ['press START; wait 50']),
+        Story('setup', 'Jack-in setup', 'setup', 'title=setup'),
+        Story('saves', 'Saves', 'saves', 'screen=saves'),
+        Story('display', 'Display settings', 'options/display', 'screen=options-display', frames=7, stride=3),
+        Story('audio', 'Audio settings', 'options/audio', 'screen=options-audio'),
+        Story('game', 'Game settings', 'options/game', 'screen=options-game'),
+        Story('defaults', 'Reset page', 'options/audio', 'defaults=no', ['press START; wait 10']),
+        Story('keys', 'Keyboard', 'controls', 'device=keyboard', device='Keyboard'),
+        Story('pad', 'Controller', controls.PAD, 'device=controller',
+              ['wait 60; press PAD.dpup; wait 6', *controls.OPEN], device='Xbox'),
+        Story('pet', 'PET menu', 'pet', 'screen=pet'),
+        Story('library', 'Library', 'pet/library', 'screen=library'),
+        Story('forms', 'Forms', 'pet/forms', 'screen=forms'),
+        Story('looks', 'Colours', 'pet/looks', 'screen=looks', frames=12, stride=6),
+        Story('jukebox', 'Jukebox', 'jukebox', 'screen=jukebox'),
+        Story('pass', 'NetPass', 'hp', 'screen=netpass', ['netpass; wait 35']),
+        Story('spares', 'Trade · spare chips', 'hp', 'screen=town', ['chip 20 F 1; chip 1 A 1; wait 8; trade list; wait 35']),
+        Story('trade', 'Trade offer', 'hp', 'screen=town', ['trade deal 20 5 411 12; wait 35']),
+        Story('link', 'Reconnect', 'hp', 'screen=town', ['reconnect 12; wait 45']),
+        Story('folder', 'Folder · reference', 'pet/folder', 'screen=folders'),
+        Story('status', 'Status · reference', 'pet/megaman', 'screen=status'),
+        Story('mail', 'Mail · reference', 'pet/mail', 'screen=mail'),
+        Story('item', 'Key items · reference', 'pet/keyitem', 'screen=keyitem'),
+        Story('lower', 'Folder · second display', 'pet/folder', 'screen=folders', second=True),
+        Story('custom', 'Battle · second display', 'battle', 'screen=battle', second=True),
+    ]

@@ -22,7 +22,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / '.build' / 'verify'
-BUILD = 'host linux test lint tiles town world pacing economy atlas tour xdiff xrecords npc-anims'.split()
+BUILD = 'ui-atlas host linux test lint tiles town world pacing economy atlas tour xdiff xrecords npc-anims'.split()
 TOOLS = 'heap3ds mp2k_verify old_checkpoint xproxy field_check'.split()
 SPECIAL = ['shot', 'probe', 'scenarios']
 IMPORTANT = re.compile(r'^FAIL|^KNOWN|^SKIP|^XPASS|(?i:\b(?:error|warning):)|\*\*\*|\b(?:OUTSIDE|OVER)\b|^ +closing:')
