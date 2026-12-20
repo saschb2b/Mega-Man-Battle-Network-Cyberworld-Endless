@@ -394,6 +394,16 @@ an extra pad to reach the minimum floor area. Larger layouts can keep
 all three. The other leads keep the ordinary spoke layout. Widening,
 collision and the guardian's arena use the usual rules.
 
+On the compact layouts, spend the first spurs on the straight crossing
+(#1171). Shift a plank inward when its end would be outside the window,
+where the whole plank would otherwise be lost. Oran's four planks
+span −4 to +5. Rungs at 0 or 1 leave space for two hubs at either
+end. The inner hubs carry the side branches. SciLab finds the pair
+of opposite spokes present in every ring, orders those pads first
+to settle ties and extends the approach on the arrival side. The
+other paths still turn and branch. Guardian layers keep room for
+the arena. Arrival, exit selection and movement are unchanged.
+
 Against 78ea0e5, the same thirty layers per area in the Team Colonel
 atlas (`a4:10` and `a1:10`, 13 December 2026) give these totals. The
 outline match is the mean across layers. The walks include dealers.
