@@ -140,11 +140,9 @@ The server echoes 4 to both players through START and refuses it for
 teams. Each game checks the shared stats and folder in ARENA_LOADOUT.
 The Library and filed codes stay local. Run Battles keep format 0.
 
-Protocol v35 keeps the HELLO layout. The only BN5 identity is Double
-Team DS (USA). BN5 also owns chip IDs 748–763, between `bn5_team_first`
-and `bn5_team_last`, even though they are above `bn4_chip_first`. Check
-this exception first. A v34 client could advertise the same cartridge
-but has no records for those trades and installs different battle code.
+Protocol v35 kept the HELLO layout, limited BN5 to Double Team DS
+(USA) and assigned chip IDs 748–763 to BN5. A v34 client could advertise
+the same cartridge but lacked those trades and battle installs.
 
 Protocol v34 (docs/online/weekly-net.md, The start's fingerprint): **a
 dive's start.** WEEK_POST (18 to 34 bytes) and DIVE end (15 to 31) end
@@ -323,44 +321,14 @@ answer, split and way (1-4) and CREW_STATE's asked and waiting (1-2)
 are gone, and their way bytes are zeros; a v19 game is told which side
 is behind, as ever.
 
-Protocol v18:
-**a full pass is every game the system can read.** A system that reads
-one extra ROM beside BN6's at most (the New 3DS) could never name both
-games of v17's full set, and says so: HELLO's channel word carries
-`hello_one_extra` (16384, beside the resume bit and clear of every
-channel), kept with the session's ROMs as `roms_one_extra` (64, bit 6 of
-SNAPSHOT's byte, which tells the others) unless the HELLO names both
-games after all. Such a session with one game's bit holds a full pass
-(`protocol.pass_full`), and **Trade Central takes a full pass** where it
-took the full set: TRADE 1, 2 and 5 and an OFFER post from it, and a
-proposal or a take aimed at it. The Arena, WATCH and WEEK_POST still
-take the full set (`protocol.full_set`, every bit of `roms_full`): two
-games of a NetBattle build the same installs, and what a seed makes of a
-dive goes by the ROMs read. Two full passes need not hold the same games
-now, so **the server checks a trade's chips against the pair**: a chip
-is BN5's at 748–763, BN4's otherwise from `bn4_chip_first`, else BN5's past `bn6_chip_last` or on
-`bn6_blank`, else BN6's and every game's (`protocol.chip_game`); a
-proposal's chip, an answer's, a take's two and a post's that a game of
-the pair lacks the ROM of (a post's: its own game) is answered NOTICE 19
-(`notice_ground`), nothing begun, an answer's ending the trade for both
-(TRADE_STATE cancelled). The BOARD sent to a game leaves out the offers
-of a chip it does not hold, by the same count (a game with BN4's ROM
-alone reads BN4's offers, which `chip_bn5`'s count of every id past
-BN6's kept from it). No message changed its size. A v17 game refuses a
-SNAPSHOT with bit 6 and a v17 server a HELLO with bit 14 (a channel it
-has not: ERROR 7), hence the version: client and server go out
-together, and either one older says so (ERROR 2 or 17).
+Protocol v18 let systems with room for one additional ROM trade the
+chips both parties could use. HELLO used channel bit 14 and SNAPSHOT
+used bit 6 to signal the limit. Protocol v37 retires both flags and the
+per-offer filtering.
 
-Protocol v17: **BN4 Red
-Sun joins the full set.** HELLO grows by BN4's game code and SHA-1 after
-BN5's (`hello_bytes` 100), the session's ROMs gain `roms_bn4` (32, bit 5
-of SNAPSHOT's byte, past the busy and link bits) and `roms_full` is both
-games' bits, so a game without BN4's ROM is answered NOTICE 28 where one
-without BN5's was. Apart from the v35 BN5 range, a chip of BN4's own is one from `bn4_chip_first`
-(527, `XREG4_PACK_FIRST`); an offer of one is left out of the BOARD of a
-game without BN4's ROM. Which chips a game lets into a NetBattle or a
-trade is its own; the server still
-checks no chip against a pair.
+Protocol v17 added Red Sun's game code and SHA-1 after the BN5 fields
+in HELLO, bringing the fixed part to 100 bytes. The old SNAPSHOT flag
+for BN4 (bit 5) is reserved as of v37.
 
 Protocol v16 (docs/multirom/bn4-chips.md, Past 511): **chip ids to
 1023** (`chip_last`), for ten-bit chip ids, BN4's chips and BN5's yet

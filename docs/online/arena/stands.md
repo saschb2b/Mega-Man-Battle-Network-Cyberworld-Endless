@@ -162,8 +162,9 @@ A battle by full rules (Alpha and Beta with Team Colonel's ROM beside
 BN6's, Gamma with BN6's alone): Gamma's referee called it, "A
 NETBATTLE'S ON! ALPHA VS BETA!", "ALPHA HAS 150 HP! BETA HAS 150!", and
 asked nothing; the server refused a WATCH from a game without BN5's ROM
-for such a battle (NOTICE 19 then; under v9 NOTICE 28 refuses any WATCH
-from a game without the full set, `server/tests/test_stands.py`). Watched
+for such a battle (NOTICE 19 then, 28 under v9). Since v37 a game with
+missing ROMs cannot join. The [server](../server-and-wire.md) checks
+the spectator's device support in `server/tests/test_stands.py`. Watched
 instead by Gamma with Team Colonel's ROM beside BN6's (the same three
 games, Gamma asking 1,368 frames into the battle): his pair made with
 the same installs' record as the players' (1,913,709 bytes and 132

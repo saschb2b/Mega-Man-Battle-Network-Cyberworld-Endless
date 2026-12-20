@@ -6,6 +6,7 @@
 
 #include <SDL.h>
 
+#include "arena_pair.h"
 #include "online_browser.h"
 #include "online_socket.h"
 #include "online_udp.h"
@@ -113,17 +114,9 @@ static uint32_t retry_wait(unsigned tries) {
 	return wait < RETRY_MOST_MS ? wait : RETRY_MOST_MS;
 }
 
-/* HELLO as a resume: the channel MegaMan stood in, the resume bit set, so
- * the server gives back the place it held (protocol v10) */
-/* (no_arena: a dive's party fights on one field, the party's core, where
- * the system runs one beside its own (party_core.h); the New 3DS, whose
- * Arena's cores do not fit a frame, and the PSP, whose core is gpSP's,
- * fight linked: docs/online/shared-dive.md) */
-#if defined(__3DS__) || defined(__PSP__)
-#define HELLO_ARENA ONLINE_HELLO_NO_ARENA
-#else
-#define HELLO_ARENA 0
-#endif
+/* Report the same device limit used by the Battle and Watch menus,
+ * including when taking back a place after a dropped connection. */
+#define HELLO_ARENA (CW_ARENA ? 0 : ONLINE_HELLO_NO_ARENA)
 
 static void hello_resume(uint16_t channel) {
 	online_put16(transport.hello + HELLO_CHANNEL, (uint16_t)(channel | ONLINE_HELLO_RESUME | HELLO_ARENA));

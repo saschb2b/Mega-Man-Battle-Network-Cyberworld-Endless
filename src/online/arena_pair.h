@@ -15,11 +15,11 @@
 
 /* (the Arena's code is built on every system, and its NetBattles and
  * watching are offered where a frame of the pair fits a 60th of a second:
- * every system but the New 3DS, where one takes 25.8 ms with my GBA's
+ * every online system but the New 3DS, where one takes 25.8 ms with my GBA's
  * picture and 20.7 with none, two GBAs on one ARM11 core (--dev
  * rollbench; docs/online/arena/rollback/new-3ds.md). There the pair's two
  * cores share one ROM copy, and --dev rollbench and --dev arena run.) */
-#ifdef __3DS__
+#if defined(__3DS__) || defined(__PSP__)
 #define CW_ARENA 0
 #else
 #define CW_ARENA 1
