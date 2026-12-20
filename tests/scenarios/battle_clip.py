@@ -1,0 +1,58 @@
+"""Save a battle GIF from RESULT or the deletion summary. Cancel, save
+again and continue without paying the reward twice or reviving the run."""
+
+START = '--scene emu --seed 1 --run-depth 2 --dev onehit,fragile'
+ARRIVE = [
+    ('do', 'wait 150; mash A 300; wait 20'),
+    ('repeat', 'mash A 60; wait 30', 'chat=closed'),
+    ('until', 'screen=map', 600),
+    ('expect', 'clip=none'),
+]
+FIGHT = [
+    ('until', 'phase=custom', 1200),
+    ('expect', 'clip=playing'),
+    ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'),
+    ('repeat', 'mash B 30', 'down>=1'),
+]
+SAVE = [
+    ('expect', 'clip=ready'),
+    ('expect', 'clipframes>=1'),
+    ('do', 'shot; press SELECT'),
+    ('expect', 'clip=saving'),
+    ('do', 'wait 4; shot; press B'),
+    ('expect', 'clip=ready'),
+    ('do', 'press SELECT'),
+    ('until', 'clip=saved|clip=retry', 1800),
+    ('expect', 'clip=saved'),
+    ('do', 'shot; press SELECT'),
+    ('expect', 'clip=saved'),
+]
+WIN = ARRIVE + [('do', 'foes 01@52')] + FIGHT + [
+    ('until', 'phase=results', 1200),
+    ('do', 'wait 100'),
+    ('expect', 'result=won'),
+    ('keep', 'viruses battles reward'),
+] + SAVE + [
+    ('same', 'viruses battles reward'),
+    ('repeat', 'press A; wait 20', 'lastbattle=won', 40),
+    ('expect', 'clip=none'),
+    ('expect', 'viruses=1'),
+    ('expect', 'battles=1'),
+]
+LOSS = ARRIVE + [('do', 'foes 01@52 01@41 01@63')] + FIGHT + [
+    ('until', 'doing=gameover|scene=title', 3000),
+    ('repeat', 'press A; wait 60', 'scene=title', 30),
+    ('do', 'wait 30'),
+    ('expect', 'page=result'),
+    ('expect', 'ended=deleted'),
+] + SAVE + [
+    ('expect', 'page=result'),
+    ('expect', 'ended=deleted'),
+    ('repeat', 'press A; wait 40', 'page=records'),
+    ('repeat', 'press A; wait 40', 'title=start'),
+    ('expect', 'clip=none'),
+]
+MANY = {
+    'win': dict(START=START, STEPS=WIN),
+    'loss': dict(START=START, STEPS=LOSS),
+}

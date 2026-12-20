@@ -222,7 +222,7 @@ static void web_frame(void) {
 
 #ifndef __EMSCRIPTEN__
 /* The game's end: BN6's core's thread (emu.c) */
-static void cores_quit(void) { emu_quit(); }
+static void cores_quit(void) { battle_clip_close(); emu_quit(); }
 
 /* SIGTERM or SIGINT (a launcher closing the port, a terminal's Ctrl+C):
  * the loop ends at a frame's end and the run is kept */
