@@ -131,7 +131,7 @@ jobs:
         run: python3 tools/altstore_source.py "$TAG" build/release/cyberworld-endless.ipa > build/release/altstore-source.json
       # (what the game reads at its start to know a newer version is out,
       # its address the latest release's, and the notes' pictures its update
-      # box shows: tools/update_manifest.py)
+      # box shows, plus the 3DS UniStore: tools/update_manifest.py)
       - name: Update manifest
         run: |
           python3 -m pip install --user --break-system-packages --quiet pillow
@@ -142,7 +142,8 @@ jobs:
           ls cyberworld-endless-portmaster.zip cyberworld-endless-x86_64.AppImage cyberworld-endless-x86_64.AppImage.zsync cyberworld-endless_amd64.deb \
             cyberworld-endless-linux-x86_64.tar.gz cyberworld-endless.flatpak cyberworld-endless-windows-x64-setup.exe \
             cyberworld-endless-windows-x64.zip cyberworld-endless-macos.dmg cyberworld-endless-macos.zip cyberworld-endless.ipa altstore-source.json update.json \
-            cyberworld-endless.cia cyberworld-endless.3dsx cyberworld-endless.nro cyberworld-endless.vpk cyberworld-endless-psp.zip cyberworld-endless.pkg cyberworld-endless-ps5.zip \
+            cyberworld-endless.cia cyberworld-endless.3dsx cyberworld-endless.unistore \
+            cyberworld-endless.nro cyberworld-endless.vpk cyberworld-endless-psp.zip cyberworld-endless.pkg cyberworld-endless-ps5.zip \
             cyberworld-endless-website.zip cyberworld-server-python.zip \
             cyberworld-server-linux-x86_64.zip cyberworld-server-linux-arm64.zip \
             cyberworld-server-windows-x64.zip cyberworld-server-macos-x86_64.zip cyberworld-server-macos-arm64.zip \

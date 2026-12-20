@@ -106,6 +106,7 @@ static void switch_tab(bool to_records, int sfx) {
 bool title_summary_update(void) {
 	/* (a dive's end: its link kept a moment for the Board's answer, issue #769) */
 	if (weekly_end_pump) weekly_end_pump();
+	if (!U.records && battle_clip_update(true)) return false;
 	++U.t;
 	if (U.t > TAB_MIN) {
 		if (U.records && !title_dive && btn_pressed(BTN_SELECT)) { stamps_open(FACE_MEGAMAN); return false; }
@@ -114,7 +115,7 @@ bool title_summary_update(void) {
 		if (U.records && btn_pressed(BTN_B)) { switch_tab(false, SFX_CANCEL); return false; }
 	}
 	if (U.t <= (U.records ? RECORDS_MIN : SUMMARY_MIN) || (!btn_pressed(BTN_A) && !btn_pressed(BTN_START))) return false;
-	if (U.records) { snap_release(); U.up = false; return true; }
+	if (U.records) { battle_clip_close(); snap_release(); U.up = false; return true; }
 	switch_tab(true, SFX_SELECT);
 	return false;
 }
@@ -419,6 +420,7 @@ void title_summary_draw(int x0, int y0) {
 		dossier_draw(x0, y0);
 		stats_strip_draw(x0, y0);
 		navigator_note_draw(x0, y0);
+		battle_clip_draw(x0, y0, true);
 	} else {
 		records_cards_draw(x0, y0);
 		records_middle_draw(x0, y0);

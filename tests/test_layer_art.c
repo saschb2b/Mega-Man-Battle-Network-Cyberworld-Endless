@@ -146,6 +146,34 @@ static void test_rim_runs(void) {
 	assert(rim_runs_continue(map, &rim_grid, rim_floor, &w, keep) == 0 && !memcmp(map, was, sizeof map));
 }
 
+/* A plate centre only once, with the other map supplying the rays.
+ * Neither a corner cut off the octagon nor the walkway is in the stamp. */
+static void test_arena_star(void) {
+	enum { N = RIM_T * RIM_T };
+	static uint16_t map[2 * N], index[9];
+	static uint8_t marks[N];
+	TileGrid g = { .tw = RIM_T, .th = RIM_T, .ex = 20, .ey = 28 };
+	TilePanel panel = { .shape = PANEL_SHAPE(0x10, 0x1EF, 0) };
+	PanelTile centre = { .e0 = 11, .e1 = 12, .mask = UINT64_MAX }, ray = { .e0 = 21, .e1 = 22, .mask = UINT64_MAX };
+	TilePanels lead = { .n = 1, .panel = &panel, .tile = &centre, .grid = index,
+		.grid_a0 = -1, .grid_b0 = -1, .grid_w = 3, .grid_h = 3 }, plain = lead;
+	plain.tile = &ray;
+	for (int radius = 2; radius <= 3; ++radius) {
+		memset(map, 0, sizeof map);
+		memset(marks, 0, sizeof marks);
+		rim_star(map, &g, &lead, &plain, marks, (RimArena){ 0, 0, radius });
+		int mid = stop_tile(0, 0, 4, 0), side = stop_tile(0, 0, 76, 0);
+		assert(map[mid] == 11 && map[mid + N] == 12 && marks[mid]);
+		assert(map[side] == 21 && map[side + N] == 22 && marks[side]);
+		assert(!map[stop_tile(0, 0, 140, 0)] && !map[stop_tile(0, 0, 4, 72)]);
+		assert(map[stop_tile(0, 0, 84, 40)] == (radius == 3 ? 21 : 0));
+	}
+	memset(marks, 0, sizeof marks);
+	plain.n = 0;
+	rim_star(map, &g, &lead, &plain, marks, (RimArena){ 0, 0, 2 });
+	assert(!marks[stop_tile(0, 0, 4, 0)]);
+}
+
 /* The four projecting sides, with and without a connecting path. */
 static void pad_sides(void) {
 	PadSides s = { 0 };
@@ -697,6 +725,7 @@ int main(void) {
 	pad_sides();
 	test_rim_runs();
 	test_stops();
+	test_arena_star();
 	crossing();
 	judge_tree();
 	ramp(false, false);

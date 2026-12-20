@@ -17,6 +17,7 @@
 #include "director.h"
 #include "director_hold.h"
 #include "emu.h"
+#include "game.h"
 #include "talk.h"
 
 static bool won_back;   /* a won battle's RESULT reached, MegaMan not yet free on the map after it */
@@ -24,6 +25,7 @@ static bool won_back;   /* a won battle's RESULT reached, MegaMan not yet free o
 /* each frame: set at a won battle's results, let go once MegaMan is free
  * on the map after it, or as a battle's Custom screen or fight is on */
 void director_settle_watch(void) {
+	battle_clip_watch(D.active && D.in_battle && !D.town && !D.battler && !D.lab, D.gameover);
 	if (!D.active || D.town || D.battler) {
 		won_back = false;
 		return;

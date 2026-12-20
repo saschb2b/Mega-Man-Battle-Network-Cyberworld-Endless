@@ -56,6 +56,9 @@ OBJS := $(patsubst src/%.c,$(OUT)/obj/%.o,$(SRCS))
 # Others' code kept as its authors released it (third_party/, docs/code/third-party.md):
 # built with the game's flags but none of its warnings, its headers the system's
 THIRD_SRCS := third_party/monocypher/monocypher.c
+ifeq ($(filter gpsp web 3ds,$(CORE) $(TARGET)),)
+THIRD_SRCS += third_party/minih264/encode.c
+endif
 OBJS += $(patsubst %.c,$(OUT)/obj/%.o,$(THIRD_SRCS))
 
 # The version the title shows: build.py passes its own (the tag, or the tag
@@ -81,7 +84,7 @@ APP_VER = $(shell echo '$(VERSION)' | sed -nE 's/^([0-9]+)\.([0-9]+).*/\1 \2/p' 
 WARN := -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wshadow -Wmissing-prototypes \
         -Wstrict-prototypes -Wformat=2 -Wcast-qual -Wwrite-strings -Wundef -Wvla -Wnull-dereference -Wredundant-decls
 WARN_GCC := -Wlogical-op -Wduplicated-cond -Wduplicated-branches
-CFLAGS += -Ishared/online -isystem third_party/monocypher -std=c11 -O2 -g $(WARN) $(if $(filter web macos ios ps4 ps5,$(TARGET)),,$(WARN_GCC)) \
+CFLAGS += -Ishared/online -isystem third_party/monocypher -isystem third_party/minih264 -std=c11 -O2 -g $(WARN) $(if $(filter web macos ios ps4 ps5,$(TARGET)),,$(WARN_GCC)) \
           -D_DEFAULT_SOURCE -MMD -MP $(addprefix -I,$(SRC_DIRS)) $(patsubst -I%,-isystem %,$(shell $(PKGCONF) --cflags sdl2))
 # CI builds with WERROR=1: a warning in the game's own code fails the build
 ifdef WERROR
@@ -499,7 +502,7 @@ build/host/test_core: $(TEST_OBJS)
 # installed on the test's ROM), and a block
 # of Thumb code moved into BN6's copy, its calls through veneers (thumb_reloc.c), and the
 # second-level dispatch's code run (xvirus_dispatch.c)
-TEST_EMU_SRCS := tests/test_emu.c tests/test_emu_pack.c src/emu/xchips_pack.c src/emu/hook.c src/emu/emu.c src/emu/emu_sound.c src/emu/emu_keep.c src/emu/ram_survey.c src/emu/sound_quiet.c src/emu/save_mask.c src/audio/sound_heard.c src/emu/audio_pace.c src/emu/claims.c src/emu/free_space_watch.c src/emu/xinstall_log.c src/emu/thumb_reloc.c src/emu/xvirus_dispatch.c src/core/compat.c src/core/save_queue.c
+TEST_EMU_SRCS := tests/test_emu.c tests/test_emu_pack.c src/emu/xchips_pack.c src/emu/hook.c src/emu/battle_tape.c src/emu/emu.c src/emu/emu_sound.c src/emu/emu_keep.c src/emu/ram_survey.c src/emu/sound_quiet.c src/emu/save_mask.c src/audio/sound_heard.c src/emu/audio_pace.c src/emu/claims.c src/emu/free_space_watch.c src/emu/xinstall_log.c src/emu/thumb_reloc.c src/emu/xvirus_dispatch.c src/core/compat.c src/core/save_queue.c
 TEST_SDL = $(patsubst -I%,-isystem %,$(shell pkg-config --cflags sdl2))
 build/host/test_emu: $(TEST_EMU_SRCS) src/emu/hook.h src/emu/emu.h src/emu/emu_sound.h src/emu/emu_keep.h src/emu/sound_quiet.h src/audio/sound_heard.h src/emu/audio_pace.h src/emu/claims.h src/emu/xinstall_log.h src/emu/free_space.h src/emu/thumb_reloc.h src/emu/xvirus_dispatch.h src/emu/xvirus_recipe.h src/core/save_queue.h src/emu/xchips_pack.h src/emu/bn6_chips.h tests/test_emu_pack.h
 	@mkdir -p build/host

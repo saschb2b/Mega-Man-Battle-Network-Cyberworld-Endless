@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T14:29:06Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:27:13Z }
 ---
 
 # The player's guide
@@ -417,6 +417,20 @@ FBI downloads `cyberworld-endless.cia` from the newest release and installs
 it on the HOME Menu, with its icon and banner. Or copy the CIA to the SD
 card and install it from FBI's SD browser. `cyberworld-endless.3dsx` is the
 same game for the Homebrew Launcher (`sdmc:/3ds/`).
+
+**Updating without a QR code** works differently for the two copies.
+
+- From the Homebrew Launcher, choose **Update now** in the game. If you
+  dismissed the offer, open **OPTIONS → Game → Update to** on the title
+  screen. Start the game again from the Launcher when it closes.
+- For the HOME Menu, close the game. Once a release includes
+  `cyberworld-endless.unistore`, put that file in
+  `sdmc:/3ds/Universal-Updater/stores/` once, or
+  [add its address](../3ds/README.md#updates) in
+  [Universal-Updater](https://universal-team.net/projects/universal-updater).
+  In **Settings → Select UniStore**, highlight **Cyberworld Endless**,
+  press START to refresh it and A to open it. Choose `cyberworld-endless.cia`
+  and confirm. When the queue finishes, start the game from the HOME Menu.
 
 Put your ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where you
 keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any file
@@ -1472,6 +1486,24 @@ ROM folder or a folder you choose, and **SAVES** on the title exports one
 file on every system ([Moving saves between devices](#moving-saves-between-devices)).
 Import and Undo swap the whole set of runs, the dive and the profile together.
 
+### Saving a battle clip
+
+On a run battle's **RESULT**, press **SELECT** for **Save video**. If the
+battle ended your run, wait for **RESULT** after GAME OVER. You can still
+switch back from **RECORDS** before leaving the summary.
+
+The game renders the video with battle music and sound effects only when
+you ask. **B** cancels the export. You can try again while the result is
+open. Leave the result and the game forgets the unsaved battle.
+
+To share a video, copy the `.mov` from **replays/** in your data folder.
+The filename starts with `win-` or `loss-` and includes the date and time.
+Nothing uploads automatically.
+
+Available on PortMaster handhelds and other native mGBA builds except
+New 3DS. The browser, PSP, Battle Lab, Virus Battler and online Arena
+don't offer this action.
+
 ### Moving saves between devices
 
 Press L on the title (Q on a keyboard) to open **SAVES**: three pages,
@@ -2118,7 +2150,8 @@ check, the box tells you what went wrong and offers **Retry**.
 | Android | Downloads the new APK and hands it to Android, which installs it and closes the game: open it again from its icon. The first time, Android asks you to allow installs from the game and to confirm; from Android 12 on, every update after that goes in without a tap (before Android 12, Android asks each time) |
 | The Switch, from the Homebrew Menu | Downloads the new `.nro` beside yours, and the game ends, puts it in your file's place and starts it again |
 | The New 3DS, from the Homebrew Launcher (the `.3dsx`) | Downloads the new `.3dsx` beside yours, and the game ends and puts it in your file's place: the Homebrew Launcher comes back, and you start the game again there |
-| The 3DS's CIA, the PS Vita | **QR code** (A) shows the release's page as a code for your phone's camera, where the new CIA or VPK is |
+| The New 3DS, from the HOME Menu (the CIA) | Close the game and install the new CIA from [the project's UniStore](#on-a-new-3ds) or through FBI. The game's **QR code** opens the release page on a phone |
+| The PS Vita | **QR code** (A) shows the release's page as a code for your phone's camera, where the new VPK is |
 | The PSP | Nothing: it plays offline and does not look; the new zip unpacked over the old folder updates it |
 | The PS5 | Nothing: the note names Prospero Store, which lists the new version, and the releases page |
 

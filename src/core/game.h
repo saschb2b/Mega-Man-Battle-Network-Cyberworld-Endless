@@ -75,6 +75,12 @@ extern bool emu_start_in_town;    /* scene_emu starts the run in the town (NEW G
 extern bool emu_start_at_home;    /* ... or at home before its first layer's act (--scene home) */
 /* Read the checkpoint's location and the area that drew it. */
 const char *emu_saved_place(uint32_t seed, int depth, bool *home, int *area);
+/* Save the battle from its RESULT or, after GAME OVER, the summary. */
+void battle_clip_watch(bool active, bool deleted);
+bool battle_clip_update(bool summary);
+void battle_clip_draw(int x, int y, bool summary);
+void battle_clip_close(void);
+void battle_clip_describe(FILE *f);
 extern bool title_summary;          /* the title opens on the finished run's summary */
 extern bool title_setup;            /* ... or on the setup after NEW GAME (--scene setup, for a capture) */
 extern bool title_runs;             /* ... or the personal runs after an import */

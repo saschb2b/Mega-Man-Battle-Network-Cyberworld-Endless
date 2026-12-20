@@ -1,0 +1,14 @@
+/* The export core supplies the image and the sound. The caller owns the file. */
+#ifndef CW_CLIP_VIDEO_H
+#define CW_CLIP_VIDEO_H
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+
+struct mCore;
+typedef struct ClipVideo ClipVideo;
+ClipVideo *clip_video_open(FILE *file, struct mCore *player);
+bool clip_video_audio(ClipVideo *v);
+bool clip_video_picture(ClipVideo *v, const uint32_t *pixels);
+bool clip_video_end(ClipVideo *v, bool keep);
+#endif

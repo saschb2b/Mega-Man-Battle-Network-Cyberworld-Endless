@@ -170,8 +170,8 @@ biome 21 layout 0 (x) depth 2 seed 10670: near 17.3, fallback 0.0, seams 173, no
 biome 21 layout 0 (x) depth 2 seed 18589: near 17.4, fallback 0.0, seams 198, not exact 53, other colours 0, off near 0, breaks 321, nicks 63
 biome 21 layout 1 (x) depth 2 seed 10670: near 18.9, fallback 0.0, seams 288, not exact 30, other colours 0, off near 0, breaks 502, nicks 72
 biome 21 layout 1 (x) depth 2 seed 18589: near 22.1, fallback 0.0, seams 262, not exact 52, other colours 0, off near 0, breaks 473, nicks 71
-biome 22 layout -1 (x) depth 3 seed 104751: near 8.0, fallback 0.0, seams 168, not exact 67, other colours 0, off near 64, breaks 168, nicks 99
-biome 22 layout -1 (x) depth 3 seed 209480: near 10.3, fallback 0.0, seams 173, not exact 81, other colours 0, off near 48, breaks 395, nicks 105
+biome 22 layout -1 (x) depth 3 seed 104751: near 8.0, fallback 0.0, seams 168, not exact 67, other colours 0, off near 16, breaks 158, nicks 93
+biome 22 layout -1 (x) depth 3 seed 209480: near 10.3, fallback 0.0, seams 173, not exact 81, other colours 0, off near 0, breaks 334, nicks 134
 biome 22 layout -1 (x) depth 5 seed 50413: near 7.7, fallback 0.0, seams 134, not exact 64, other colours 0, off near 16, breaks 177, nicks 56
 biome 22 layout -1 (x) depth 5 seed 82089: near 10.8, fallback 0.0, seams 166, not exact 146, other colours 0, off near 20, breaks 353, nicks 127
 biome 22 layout -1 (x) depth 5 seed 153360: near 8.1, fallback 0.0, seams 162, not exact 115, other colours 0, off near 0, breaks 315, nicks 86

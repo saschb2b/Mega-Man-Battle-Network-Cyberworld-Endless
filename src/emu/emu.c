@@ -3,6 +3,7 @@
 
 /* (on mGBA; a build on gpSP has emu_gpsp.c instead: CW_GPSP) */
 #ifndef CW_GPSP
+#include "battle_tape.h"
 #include "claims.h"
 #include "compat.h"
 #include "emu_keep.h"
@@ -158,6 +159,9 @@ bool emu_hook_event(uint32_t addr, int kind) {
 
 void emu_unhook(uint32_t addr) { wait_frame(); if (core) hook_remove(addr); }
 void emu_sync(void) { wait_frame(); }
+#if CW_BATTLE_CLIPS
+struct mCore *tape_source(void) { wait_frame(); return core; }
+#endif
 int emu_hook_events(HookEvent *out, int max) { wait_frame(); return core ? hook_drain(out, max) : 0; }
 
 void emu_audio_rate(int rate) {
@@ -406,6 +410,7 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 	/* (an install's own step before the frame: the pool of BN4's Navis' sounds pointed at the battle's Navi's,
 	 * xnavi_bn4_sounds.h) */
 	if (before_frame) before_frame();
+	tape_keys(keys);
 	core->setKeys(core, keys);
 	if (threaded) {
 		/* (a frame asked for without its picture: mGBA's video thread, on
@@ -500,6 +505,7 @@ void emu_write8(uint32_t a, uint8_t v) {
 	claims_note(a, 1);
 	free_space_write(a, 1);
 	xlog_write(a, &v, 1);
+	tape_write(a, v, 1);
 	if (core) core->rawWrite8(core, a, -1, v);
 }
 
@@ -509,6 +515,7 @@ void emu_write32(uint32_t a, uint32_t v) {
 	free_space_write(a, 4);
 	const uint8_t b[4] = { (uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24) };
 	xlog_write(a, b, sizeof b);
+	tape_write(a, v, 4);
 	if (core) core->rawWrite32(core, a, -1, v);
 }
 
@@ -555,6 +562,7 @@ void emu_write_audio(uint32_t a, const void *data, const void *shared, size_t le
 	claims_note(a, (uint32_t)len);
 	free_space_write(a, (uint32_t)len);
 	if (shared) xlog_write(a, shared, len);
+	tape_bytes(a, data, len);
 	if (cart_write(a, p, len) || ram_write(a, p, len)) return;
 	for (size_t i = 0; core && i < len; ++i) core->rawWrite8(core, a + (uint32_t)i, -1, p[i]);
 }
@@ -563,11 +571,13 @@ void emu_write_audio(uint32_t a, const void *data, const void *shared, size_t le
  * game's own way in, as its store would make it) */
 void emu_io_write8(uint32_t a, uint8_t v) {
 	wait_frame();
+	if ((a >> 24) == 4) tape_write(a, v, 1);
 	if (core && (a >> 24) == 0x04) GBAIOWrite8(core->board, a & 0x00FFFFFFu, v);
 }
 
 void emu_io_write32(uint32_t a, uint32_t v) {
 	wait_frame();
+	if ((a >> 24) == 4) tape_write(a, v, 4);
 	if (core && (a >> 24) == 0x04) GBAIOWrite32(core->board, a & 0x00FFFFFCu, v);
 }
 

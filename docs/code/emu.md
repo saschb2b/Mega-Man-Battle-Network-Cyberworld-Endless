@@ -3,13 +3,14 @@ type: Code Map
 title: "The emulator, its hooks and the moved code"
 description: "What `src/emu/` holds, file by file: the mGBA core, hooks and gamecalls, the moved virus families, Navis, chips and Souls, BN5's panels, free space and write claims, and the bn6*.h headers naming BN6's addresses."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:18Z }
 ---
 
 # The emulator, its hooks and the moved code
 
 | Path | Contents |
 | --- | --- |
+| `src/emu/battle_clip.c`, `battle_tape.c`, `battle_tape.h`, `clip_video.c`, `clip_video.h`, `clip_mov.c`, `clip_mov.h` | [Save a battle clip](../engine/emulation/battle-clips.md) from the result. The opening snapshot, keys and hook effects stay in memory. A spare core renders the video and stereo sound on request. |
 | `src/emu/bn5_ds.h` | [Double Team DS](../rom/bn5-ds.md) cartridge, card, bank and view offsets for the game and comparison tool. |
 | `src/emu/bn4_blue.h` | [Blue Moon](../rom/bn4.md#blue-moon) file ranges and displacements relative to the BN4 recipes. |
 | `src/emu/partner_call.c`, `partner_call.h` | The [call chip](../game/virus-partner.md) attack, the native spawn, time, HP and credit for finishes per core and caller. |

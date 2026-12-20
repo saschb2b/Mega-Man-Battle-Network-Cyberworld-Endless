@@ -3,7 +3,7 @@ type: Overview
 title: "Running the game's own logic"
 description: "How BN6's own code runs from the player's ROM on an embedded mGBA core, the engine directing it: why an emulator, the memory it writes, hooks, layers, boot, threads, time, sound and testing."
 tags: [engine, emulation]
-generated: { by: claude-code/unrecorded, at: 2026-10-09T23:33:26Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:18Z }
 ---
 
 # Running the game's own logic
@@ -44,4 +44,5 @@ controller's Select+Start quit either.
 - [Fast forward](fast-forward.md)
 - [The engine's own sound](engine-sound.md)
 - [Hooks](hooks.md)
+- [Saving a battle clip](battle-clips.md)
 - [Testing](testing.md)

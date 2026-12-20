@@ -3,7 +3,7 @@ type: Code Map
 title: "The game's own updates"
 description: "What `src/update/` holds: the look at the release's update.json and the download's thread, the manifest's reading, SHA-256, each system's way to put a new version in place, the Switch's and the 3DS's swap of their own file, and the updater's words."
 tags: [code, updates]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:36:15Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:27:13Z }
 ---
 
 # The game's own updates
@@ -18,7 +18,7 @@ updates](../engine/updates.md); this is where each part lives.
 | `src/scenes/title_version.c`, `title_menu.c` | The title's shadowed line over the copyright (the build and the best depth), the last update's word for the title's note box (Updated to, or not installed), the compact `NEW` badge beside `OPTIONS` once a newer version is found, and the updater's tick and the box's offer on the title's frames ([The engine's screens](screens.md)) |
 | `android/.../Updater.java`, `UpdateReceiver.java` | Android's update: update.json and the APK fetched with `HttpURLConnection`, the APK checked against its SHA-256 and committed to a `PackageInstaller` session (without a tap from Android 12 on), Android's prompt shown where it asks; the receiver that opens the new version after `MY_PACKAGE_REPLACED` (up to Android 9: later ones refuse it) ([The platforms and their packaging](platforms.md), `android/`) |
 | `port/update.py`, `port/Cyberworld Endless.sh` | The PortMaster port's update put in place by its launcher once the game ends, and an update cut short undone ([The platforms and their packaging](platforms.md), `port/`) |
-| `tools/update_manifest.py` | A release's update.json from its files (the Linux `deb` among them) and its notes (the players' notes, else the CHANGELOG section, as the box's paragraphs), and `update-pictures.bin` from the notes' pictures (palette, LZ77), written by the release workflow ([The platforms and their packaging](platforms.md), `.github/`) |
+| `tools/update_manifest.py` | A release's update.json from its files (the Linux `deb` among them) and its notes (the players' notes, else the CHANGELOG section, as the box's paragraphs), `update-pictures.bin` from the notes' pictures (palette, LZ77) and [the New 3DS UniStore](../engine/updates.md#the-new-3ds-unistore) from the two 3DS downloads, written by the release workflow ([The platforms and their packaging](platforms.md), `.github/`) |
 | `src/analytics/analytics_roots.c` | The roots the consoles' requests carry: Let's Encrypt's, and for the updater's GETs GitHub's with them ([The anonymous statistics](analytics.md)) |
 | `tests/test_update.c`, `tests/test_port_update.py`, `tests/test_update_manifest.py` | The manifest as the tool writes it, its changes' escapes, versions, SHA-256's known answers, the Switch's and the 3DS's swap on a made-up SD card, an older launcher's update folder and launcher on a made-up ports folder; the port's update on made-up ports folders; the tool's notes from made-up notes and a made-up CHANGELOG, its pictures' scale, colours and LZ77 against the game's decoder ([The tests](tests.md)) |
 

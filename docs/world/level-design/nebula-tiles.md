@@ -3,7 +3,7 @@ type: Feature
 title: "Nebula Area's tiles"
 description: "BN5's Nebula Area drawn on generated layers: its maps' purple plates on one-wide cobbled paths, the breaks its layers showed (rooms wider than a plate drawn as cobbles round a plate), the drawing taken (plates as plain platform floor, lay 31 | 64: 273 to 211 breaks per 100 panels) and what is left."
 tags: [world, level-design, tiles, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T16:33:08Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:22:10Z }
 sources:
   - id: bn5-maps
     resource: "BN5 Team Colonel (USA), Nebula Area 2 (0x90:13) and Nebula Area 4 (0x90:14), drawn by `--atlas DIR:a3:2`"
@@ -153,9 +153,29 @@ The web at depth 2, seed 18720, has a wider approach next to the ring.
 Its seams fell from 203 to 160, but the fitter missed an exact match
 on 102 of 145 panels, formerly 74 of 122 (#1154).
 
+## The guardian's floor (#1155)
+
+The protected five-wide and seven-wide floors used to repeat the middle
+of a plate across nine panels. Setting four centres apart left pieces of
+the emblem at the joins. Instead, `nm_paste_arena` keeps the fitted floor
+and sets one star over its middle before the floor coverage check.
+`rim_star` takes the centre from the lead map, including the emblem on
+Area 2. Area 4 supplies the plain ground and the lines between that
+centre and the rim. Each diagonal repeats two tiles across for one down.
+Only fully opaque tile pairs replace the picks. The rim, the path onto
+it and the guardian's position stay where the generator put them.
+
+Against `d2cb685b93d0`, all 40 coordinate hashes in `atlas a3 10` matched.
+The 30 layers without a guardian drew identically. On the ten guardian
+floors the [tile test](../../devtools/tile-test.md) counted 2,129 breaks
+(down from 2,501) and 979 smaller nicks (up from 854). At depth 3, seed
+209480 lost 61 breaks and gained 29 nicks around one complete emblem.
+Seed 104751 lost ten breaks and six nicks. Both lost the same 48 nearby
+mismatches where whole tiles replaced the picks.
+
 ## What the November pass left
 
-- **A plate's star where rooms are wider than a plate**: each panel of a
+- **A plate's star in ordinary rooms wider than a plate**: each panel of a
   wide room takes a plate's panel, so the stars' lines repeat and cross
   where two plates' panels meet. BN5 has no plate larger than 3 x 3 to lend
   a wide room's middle.

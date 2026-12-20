@@ -1,5 +1,10 @@
 # The knowledge base's log
 
+## 2026-12-20
+* **Update**: engine/emulation/battle-clips.md (a run battle rendered to video with sound on request), engine/emulation/overview.md (link to battle clips), GUIDE.md (how to save and find a clip), code/emu.md (recorder, export and writer), code/tests.md (win, deletion and cancellation scenarios), devtools/scenarios.md (check the exported movie), code/tools.md (clip step), code/third-party.md (minih264 provenance).
+* **Update**: GUIDE.md (New 3DS updates without scanning, #1028), engine/updates.md (the project’s UniStore and both install paths), code/update.md (store generation), code/platforms.md (release files).
+* **Update**: world/level-design/nebula-tiles.md (one star across both sizes of guardian floor and the tile counts, #1155), code/net-and-map.md (where the star is drawn).
+
 ## 2026-12-19
 * **Update**: code/net-and-map.md (netmap_sides.c and net_trails.c: the lint's CCN and file-size splits of netmap_paste.c and net_layouts.c).
 
