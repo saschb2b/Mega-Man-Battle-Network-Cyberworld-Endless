@@ -8,6 +8,9 @@
 
 #include "netmap_parts.h"
 
+/* BN4 homepages only. False to use the usual floor picker. */
+bool nm_homepage_floor(const Learned *L, const TileGrid *g, uint16_t *map);
+
 void nm_stair_origin(const Stair *st, int *X0, int *Y0);
 void nm_paste_stairs(const Learned *L, uint16_t *map, int tw, int th);
 /* Whether `L`'s stairs draw every stair of the layer as it stands: each

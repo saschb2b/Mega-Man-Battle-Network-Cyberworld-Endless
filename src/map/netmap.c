@@ -499,6 +499,7 @@ static int one_floor_cb(int A, int B, const void *ctx) {
 static const uint64_t *pick_floors(const Learned *L, const TileGrid *grid, const TileBook *led, int nled, int ndeck, uint16_t *map) {
 	if (L->toy && toyrobo_draw(L->toy, map, grid->tw, grid->th, level_look)) return NULL;
 	if (!comp_inlays(L->comp) && comp_draw(L->comp, grid, map)) return comp_openwork(L->comp);
+	if (nm_homepage_floor(L, grid, map)) return NULL;
 	if (!ndeck || !nm_cur->nstairs || level_look) {
 		tilemap_pick(led, nled, &L->seams, grid, floor_cb, NULL, map, nm_last.seams);
 		if (comp_inlays(L->comp)) comp_draw(L->comp, grid, map);

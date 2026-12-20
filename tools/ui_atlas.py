@@ -36,8 +36,10 @@ def write(out, data):
         page = stage / 'index.html'
         page.write_text(render(data), encoding='utf-8')
         out.mkdir(exist_ok=True)
-        for file in stage.glob('*.md'):
-            file.replace(out / file.name)
+        for file in stage.rglob('*.md'):
+            target = out / file.relative_to(stage)
+            target.parent.mkdir(exist_ok=True)
+            file.replace(target)
         page.replace(out / page.name)
 
 
@@ -122,19 +124,19 @@ def main():
         stories = ui_design.select(data, stories, args.names)
         if args.site_frames:
             args.native = True
-            keys = {p['site']['story'] for p in data['pages']}
+            keys = {k for k, frame in ui_design.public_frames(data['pages']).items() if not frame['paired']}
             stories = [s for s in stories if s.key in keys]
             if not stories:
                 parser.error('no public examples selected')
     except (ValueError, KeyError) as e:
         parser.error(str(e))
     if args.list:
-        for page in data['pages']:
+        for page in data['parts'] + data['pages']:
             keys = [s.key for s in stories if s.key in page['stories']]
             if keys:
                 print(f"{page['group']} / {page['id']} · {', '.join(keys)}\n  {' '.join(page['symbols'])}")
     if args.check or args.list:
-        print(f"{len(data['pages'])} concepts, {len(data['symbols'])} helpers, {len(stories)} stories selected")
+        print(f"{len(data['parts'])} parts, {len(data['pages'])} topics, {len(data['symbols'])} helpers, {len(stories)} stories selected")
         return 0
     return generate(data, stories, args)
 

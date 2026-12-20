@@ -617,6 +617,11 @@ Advance list), against the ROM:
   not read in the ROM.
 - *TCRF: Duo's and Bass's Souls unused in the Soul list*: the chip names
   hold DuoSoul and FrteSoul; that they are unused, assumed.
+- *The eight homepage maps share a sheet and have different motion*
+  (20 December 2026). Verified on Red Sun USA from the [map descriptors
+  and scroll entries](../rom/bn4.md) for group 0x88. The [original maps
+  and captures](../world/level-design/bn4-homepages.md) give the patterns
+  and movement. Aqua through Ring are the generator's names.
 - *The versions' game codes* (4 November 2026, for the ROMs screen's
   refusals): Japan's Tournament Red Sun `B4WJ` and Blue Moon `B4BJ`, the
   Rockman EXE Zone's Game Pak Variation page (AGB-B4WJ-JPN,
