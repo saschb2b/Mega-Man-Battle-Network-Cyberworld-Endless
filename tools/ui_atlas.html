@@ -120,7 +120,7 @@ details p{font:12px/1.75 var(--mono);overflow-wrap:anywhere;margin:9px 0 4px 17p
 'use strict';
 const data=JSON.parse(document.getElementById('catalog').textContent);
 const $=id=>document.getElementById(id);
-const pages=data.pages.filter(p=>p.stories.some(k=>data.stories[k]));
+const pages=[...data.pages,...data.parts].filter(p=>p.stories.some(k=>data.stories[k]));
 const find=id=>pages.find(p=>p.id===id);
 const nav=document.querySelector('nav');
 let page,key,story,view,timer,frame=0,split=Boolean(data.ref);
@@ -141,12 +141,13 @@ function tree(){
   const q=$('query').value.toLowerCase().trim();
   const root=$('tree'),top=root.scrollTop;
   root.replaceChildren();
-  for(const g of data.groups){
+  const group=p=>p.group==='Components'&&!p.variants?'Component families':p.group;
+  for(const g of new Set([...data.parts,...data.pages].map(group))){
     let shown=false;
-    for(const p of pages.filter(p=>p.group===g)){
+    for(const p of pages.filter(p=>group(p)===g)){
       const stories=p.stories.filter(k=>data.stories[k]);
       const direct=stories.find(k=>[k,data.stories[k].label].join(' ').toLowerCase().includes(q));
-      if(!direct && ![p.title,p.description,p.type,g,...p.symbols,...p.sections.flat()].join(' ').toLowerCase().includes(q)) continue;
+      if(!direct && ![p.title,p.description,p.type,g,...p.symbols,...p.roles,...p.sections.flat()].join(' ').toLowerCase().includes(q)) continue;
       if(!shown) add(root,'div',g,'eyebrow');
       shown=true;
       link(root,p.title,p.id+(q&&direct?'/'+direct:''),page===p);
@@ -164,24 +165,36 @@ function rules(){
     add(block,'h2',name);
     add(block,'p',words);
   }
+  if(page.states?.length){
+    const block=add(root,'div');
+    add(block,'h2','States');
+    for(const [[state],[change]] of page.states) add(block,'p',state+' · '+change);
+  }
   const rel=add(root,'section');
   rel.id='related';
-  for(const id of page.related) if(find(id)) link(rel,find(id).title,id);
+  const nearby=new Set([...page.related,...(page.compare||[]),...(page.contains||[])]);
+  for(const p of data.parts) if(p!==page && p.variants[key]) nearby.add(p.id);
+  for(const id of nearby){
+    const target=find(id);
+    if(target) link(rel,target.title,target.stories.includes(key)?id+'/'+key:id);
+  }
   const old=$('tokens');
   if(old) old.remove();
-  if(['palette','type-and-space','timing'].includes(page.id)){
+  if(page.roles.length){
     const tokens=document.createElement('section');
     tokens.id='tokens';
     $('code').before(tokens);
-    const group=page.id==='palette'?'colors':page.id==='timing'?'motion':'spacing';
-    for(const [name,value] of Object.entries(data.tokens[group])){
+    for(const name of page.roles){
+      const group=Object.keys(data.tokens).find(k=>name in data.tokens[k]);
+      const value=data.tokens[group][name];
       const cell=add(tokens,'div');
       if(group==='colors') add(cell,'i').style.background=value;
-      add(cell,'code',name);
-      add(label,'small',value+(group==='colors'?'':group==='motion'?' frames':' px'));
+      const info=add(cell,'span');
+      add(info,'code',name);
+      add(info,'small',value+(group==='colors'?'':group==='motion'?' frames':' px'));
     }
   }
-  $('source').textContent='docs/design/'+page.id+'.md';
+  $('source').textContent='docs/design/'+(page.variants?'parts/':'')+page.id+'.md';
   $('symbols').replaceChildren();
   for(const name of page.symbols){
     const ref=data.symbols[name];
@@ -243,7 +256,7 @@ function visit(){
   $('title').textContent=page.title;
   document.title=page.title+' · UI Atlas';
   $('intro').textContent=page.description;
-  $('label').textContent=story.label;
+  $('label').textContent=page.variants?.[key][4][0]||story.label;
   const versions=keys.filter(k=>data.stories[k].label===story.label);
   options($('device'),versions.map(k=>[k,data.stories[k].device]),key);
   options($('mode'),Object.entries(story.views).map(([m,v])=>[m,(m==='display'?'Display':m==='second'?'Second':'Native')+' '+v.size.join('×')+(m==='display'?' · UI '+v.density+'×':'')]),$('mode').value);
