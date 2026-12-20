@@ -20,7 +20,7 @@ const char *square_greeter_grew_words(bool trades) {
 }
 
 const char *square_battle_mode(int k) {
-	static const char *const modes[] = { "Run Battle", "Archive Battle", "Arena Folder" };
+	static const char *const modes[] = { "Run Battle", "Archive Battle" };
 	return modes[k];
 }
 

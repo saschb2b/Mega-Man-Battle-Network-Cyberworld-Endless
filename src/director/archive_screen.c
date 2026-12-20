@@ -76,7 +76,7 @@ static void arena_open(void) {
 
 void director_archive_online(void) {
 	memset(&S, 0, sizeof S);
-	S.online = S.up = true;
+	S.up = true;
 	arena_open();
 	audio_sfx(SFX_SELECT);
 }
@@ -148,8 +148,7 @@ static void submit(void) {
 }
 
 static void back(void) {
-	if (!S.arena || S.online) director_archive_close();
-	else { S.arena = false; S.action = 0; S.notice = 0; }
+	director_archive_close();
 	audio_sfx(SFX_CANCEL);
 }
 
@@ -253,8 +252,7 @@ static void desk_keys(void) {
 		audio_sfx(SFX_CONFIRM);
 		S.report = (ArchiveReport){ 0 };
 		S.notice = 0;
-	} else if (S.item == FILE_ARENA) { S.notice = 0; arena_open(); }
-	else if (S.pack.count) ask(FILE_ALL);
+	} else if (S.pack.count) ask(FILE_ALL);
 	else audio_sfx(SFX_ERROR);
 }
 

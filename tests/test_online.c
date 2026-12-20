@@ -282,10 +282,14 @@ static void square_plaza(const SquarePlan *p) {
 			assert(p->cell[cy + y][cx + x] == (base ? C_SOLID : C_PATH));
 			assert(!p->pad[cy + y][cx + x]);
 		}
+	int fx = p->at[SQ_FOLDER][0], fy = p->at[SQ_FOLDER][1];
+	assert(p->cell[fy][fx] == C_PATH && !p->pad[fy][fx] && !p->level[fy][fx]);
 	assert(SQUARE_ARRIVALS == ONLINE_MAX_PLAYERS);
 	for (uint32_t i = 1; i <= SQUARE_ARRIVALS; ++i) {
 		int x, y;
 		square_plan_arrival(p, i, &x, &y);
+		assert(x != fx || y != fy);
+		assert(abs(fx - x - (fy - y)) <= 3 && abs(fx - x + fy - y) <= 4);   /* within the arrival view */
 		assert(p->cell[y][x] == C_PATH && !p->pad[y][x] && !p->level[y][x]);
 		assert(x >= cx && x <= cx + 3 && y >= cy - 2 && y <= cy + 1);
 		assert((x - cx) - (y - cy) >= 2 || x - cx + y - cy >= 3);

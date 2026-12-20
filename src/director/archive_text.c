@@ -47,11 +47,10 @@ static void row(const ArchiveScreen *a, int n, int x, int y) {
 	bool lit = a->item == n;
 	SDL_Color right = lit ? PET_GOLD : PET_CYAN;
 	if (a->tab == FILE_MENU) {
-		const char *labels[] = { "Auto filing", "Send all", "Arena Folder" };
+		const char *labels[] = { "Auto filing", "Send all" };
 		snprintf(name, sizeof name, "%s", labels[n]);
 		if (n == FILE_AUTO) snprintf(value, sizeof value, "%s", profile.archive_manual ? "Off" : "On");
-		else if (n == FILE_SEND) snprintf(value, sizeof value, "%d spare%s", a->pack.count, a->pack.count == 1 ? "" : "s");
-		else snprintf(value, sizeof value, "PvP");
+		else snprintf(value, sizeof value, "%d spare%s", a->pack.count, a->pack.count == 1 ? "" : "s");
 	} else {
 		FileRow r = a->rows[n];
 		char chip[24];
@@ -86,7 +85,7 @@ static void desk(const ArchiveScreen *a, int x, int y) {
 		const char *empty[] = { "No new spares to file.", "No missing codes yet.", "No complete chips yet." };
 		look_text(x + 120, y + 55, empty[a->tab], LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
 	}
-	for (int i = 0; i < FILE_ROWS && i + a->first < a->n; ++i) row(a, i + a->first, x, y + 37 + i * 18);
+	for (int i = 0; i < FILE_ROWS && i + a->first < a->n; ++i) row(a, i + a->first, x, y + (a->tab == FILE_MENU ? 42 + i * 24 : 37 + i * 18));
 }
 
 static SDL_Rect navigator(int x, int y) {
@@ -138,7 +137,6 @@ static void info(const ArchiveScreen *a, int x, int y) {
 		look_rule(p.x + 4, p.y + 15, p.w - 8, LOOK_INK_SHADE);
 	} else progress(a, p);
 	if (a->notice == 2) snprintf(s, sizeof s, "Pack changed. Check spares again.");
-	else if (a->tab == FILE_MENU && a->item == FILE_ARENA) snprintf(s, sizeof s, "Build a folder for Archive Battles.");
 	else if (a->tab == FILE_MENU && a->item == FILE_SEND && a->pack.kept) snprintf(s, sizeof s, "I'll keep %d for your partner.", a->pack.kept);
 	else if (a->tab == FILE_MENU && a->item == FILE_SEND) snprintf(s, sizeof s, "One spare per missing code.");
 	else if (a->tab == FILE_MENU) snprintf(s, sizeof s, "%s", profile.archive_manual ? "Auto is off. Send spares by hand." : "I'll file spares after each Guardian.");
@@ -169,7 +167,8 @@ static void arena(const ArchiveScreen *a, int x, int y) {
 		}
 		look_text(x + 27, top + 5, i ? "Load preset" : "Edit folder", lit ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 	}
-	look_caps(x + 186, y + 46, "30/30", PET_GOLD, LOOK_NAVY_LO);
+	const char *status = a->invalid >= 0 ? "NOT SAVED" : a->notice == 3 ? "SAVED" : "READY";
+	look_caps(x + 215 - look_caps_width(status), y + 46, status, a->invalid >= 0 ? PET_ORANGE : PET_GOLD, LOOK_NAVY_LO);
 	look_text(x + 173, y + 67, meta_folder(a->preset)->name, PET_GOLD, LOOK_SHADE, TEXT_CENTER);
 	if (meta_folders_open() > 1) {
 		look_arrow(x + 126, y + 70, false);
@@ -177,7 +176,7 @@ static void arena(const ArchiveScreen *a, int x, int y) {
 	}
 	if (a->confirm) return;
 	SDL_Rect p = navigator(x, y);
-	const char *body = "One per Library chip. File a code for more.";
+	const char *body = "One copy per Library chip. File a code for extra copies.";
 	if (a->invalid >= 0) {
 		uint16_t e = a->draft.chips[a->invalid];
 		char name[24];
@@ -185,7 +184,7 @@ static void arena(const ArchiveScreen *a, int x, int y) {
 		snprintf(s, sizeof s, "File %s %c or swap it out.", name, letter((int)chip_entry_code(e)));
 		body = s;
 	} else if (a->notice == 2) body = "Couldn't open the editor.";
-	else if (a->notice == 3) body = "I'll keep this folder for your next battle.";
+	else if (a->notice == 3) body = "Your run folder stays the same.";
 	else if (a->action) body = "Use this preset as your new Arena Folder.";
 	look_wrapped(body, p.x + 4, p.y + 3, p.w - 8, 3, LOOK_INK, LOOK_INK_SHADE);
 }

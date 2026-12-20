@@ -8,6 +8,8 @@
 
 #include <stdbool.h>
 
+/* The folder attendant during a challenge. */
+const char *arena_folder_wait_words(void);
 /* The peer menu's choice */
 const char *arena_archive_words(const char *name);
 const char *arena_battle_option(void);

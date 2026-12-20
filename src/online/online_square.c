@@ -31,8 +31,8 @@
 #include "square_plan.h"
 #include "xnavi.h"
 
-#define PROG_SPRITE 61     /* list 6's Mr.Prog: the keeper, the greeter, the referee */
-#define RETURN_PAD 0x81    /* list 7's return pad, as a side layer's way back */
+#define PROG_SPRITE 61     /* list 6's Mr.Prog */
+#define RETURN_OBJECT 0xAF  /* OverworldMapObjects: list 7, 0x81, animation 0, priority 3 */
 #define SQUARE_WRITER "online square"
 #define PROG_TEXT 1024
 #define DESK_SPRITE 0x78   /* list 7's reception desk, two robot clerks at it: Trade Central */
@@ -55,10 +55,10 @@
 static const int extra_sprites[SQUARE_ACTORS][2] = { { 6, 62 }, { 6, 69 }, { 7, 0x00 }, { 5, 0x07 } };
 /* where the Mr.Progs stand and which way they face (BN6's 0-7, up first:
  * the keeper down-left, grid +y, and the greeter up-right, grid -y, to
- * the arrivals between them; the referee up-left, grid -x, to the ring's
- * stair) */
-static const int prog_at[SQUARE_PROGS] = { SQ_KEEPER, SQ_GREETER, SQ_REFEREE };
-static const int prog_face[SQUARE_PROGS] = { 5, 1, 7 };
+ * the arrivals between them; the referee up-left to the ring's stair and the
+ * folder attendant down-left toward the plaza) */
+static const int prog_at[SQUARE_PROGS] = { SQ_KEEPER, SQ_GREETER, SQ_REFEREE, SQ_FOLDER };
+static const int prog_face[SQUARE_PROGS] = { 5, 1, 7, 5 };
 #define ARRIVE_STEP 20    /* the step BN6 takes after log-in, as after a gem */
 #define WARP_ENTRY 2       /* the first warp's entry in the map's warp list (1 is a layer's exit) */
 
@@ -94,15 +94,26 @@ static uint32_t geometry_hash(void) {
 /* the plan's props as BN6's map objects (layer_objs.c's pieces), those on
  * the stage's and the ring's rims at their height */
 static void props(NpcList *npcs) {
-	static uint8_t recs[(SQUARE_PROPS * 3 + 1) * 20];
+	static uint8_t recs[(SQUARE_PROPS * 3 + 2) * 20];
 	int n = 0;
 	for (int i = 0; i < plan.nprops; ++i) {
 		const NetProp *p = &plan.props[i];
 		n = layer_prop_objects(npcs, p, plan.level[p->y][p->x] ? rise : 0, recs, n, SQUARE_PROPS * 3);
 	}
+	/* BN6 has a floor object for the pad. Keep all 16 NPC slots for
+	 * talkers, the seven other players and the four ambient actors. */
+	int x, y;
+	netmap_world(plan.at[SQ_EXIT][0], plan.at[SQ_EXIT][1], &x, &y);
+	exit_x = x - 16; exit_y = y + 16;
+	uint8_t *pad = recs + n++ * 20;
+	memset(pad, 0, 20);
+	pad[0] = 5;
+	put32(pad + 4, (uint32_t)exit_x << 16);
+	put32(pad + 8, (uint32_t)exit_y << 16);
+	put32(pad + 16, RETURN_OBJECT);
 	memset(recs + n * 20, 0, 4);
 	recs[n * 20] = 0xFF;
-	npcs->objects = n ? mapslot_alloc(recs, n * 20 + 4) : 0;
+	npcs->objects = mapslot_alloc(recs, n * 20 + 4);
 }
 
 static int level_z(int gx, int gy) { return plan.level[gy][gx] ? rise : 0; }
@@ -129,8 +140,9 @@ static void progs(NpcList *npcs, const uint8_t *empty) {
 		netmap_world(gx, gy, &x, &y);
 		bool gate = k == SQUARE_PROG_GREETER;
 		fixture[k][0] = x; fixture[k][1] = y; fixture[k][2] = gate ? PORTAL_RADIUS : 16;
-		fprintf(stderr, "online: %s at %d,%d\n", gate ? "the week's portal" : k == SQUARE_PROG_KEEPER ? "Mr.Prog 0" : "Mr.Prog 2", x, y);
-		prog_text[k] = mapslot_alloc(empty, PROG_TEXT);
+		static const char *const names[SQUARE_PROGS] = { "Mr.Prog 0", "the week's portal", "Mr.Prog 2", "folder attendant" };
+		fprintf(stderr, "online: %s at %d,%d\n", names[k], x, y);
+		prog_text[k] = k == SQUARE_PROG_FOLDER ? npc_trigger(SQUARE_FOLDER_FLAG) : mapslot_alloc(empty, PROG_TEXT);
 		if (!prog_text[k] || (!gate && !sprite)) continue;
 		uint32_t at = gate ? portal(npcs, x, y, level_z(gx, gy), prog_text[k])
 			: npc_talker(6, PROG_SPRITE, x, y, level_z(gx, gy), prog_face[k], prog_text[k], 0, -1, false);
@@ -152,13 +164,10 @@ static void desk(NpcList *npcs, const uint8_t *empty) {
 	} else fprintf(stderr, "online: Trade Central's desk found no room for its sprite\n");
 }
 
-/* the pad home, the Mr.Progs, the desk, the peers' puppets, then the
+/* the Mr.Progs, the desk, the peers' puppets, then the
  * ambient actors' (BN6 runs 16 NPCs: the peers' first) into `npcs` */
 static bool people(NpcList *npcs) {
-	int x, y;
-	netmap_world(plan.at[SQ_EXIT][0], plan.at[SQ_EXIT][1], &x, &y);
-	exit_x = x - 16; exit_y = y + 16;   /* (the middle of its four panels) */
-	if (npc_need_sprite(npcs, 7, RETURN_PAD)) npcs->script[npcs->n++] = npc_prop(7, RETURN_PAD, exit_x, exit_y, 0, 0);
+	_Static_assert(FIXTURES + SQUARE_PEERS + SQUARE_ACTORS <= BN6_NPC_COUNT, "Net Square NPC slots");
 	static const uint8_t empty[TALK_ROOM] = { 2, 0, 0xE6 };
 	talk_room = mapslot_alloc(empty, TALK_ROOM);
 	progs(npcs, empty);
@@ -313,7 +322,7 @@ bool online_square_gem(int k, int end, int *x, int *y) {
 }
 
 bool online_square_prog_say(int who, const uint8_t *archive, int n) {
-	if (who < 0 || who >= SQUARE_PROGS || !prog_text[who] || n <= 0 || n > PROG_TEXT) return false;
+	if (who < 0 || who >= SQUARE_PROGS || who == SQUARE_PROG_FOLDER || !prog_text[who] || n <= 0 || n > PROG_TEXT) return false;
 	emu_write(prog_text[who], archive, (size_t)n);
 	return true;
 }

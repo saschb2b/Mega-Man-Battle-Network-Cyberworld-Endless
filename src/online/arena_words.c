@@ -4,6 +4,8 @@
 
 const char *arena_battle_option(void) { return "Battle"; }
 
+const char *arena_folder_wait_words(void) { return "I'LL EDIT YOUR\nARENA FOLDER AFTER\nTHE CHALLENGE!"; }
+
 const char *arena_archive_words(const char *name) {
 	static char s[160];
 	snprintf(s, sizeof s, "%s wants an\nArchive Battle!|Arena Folders only.\n1000 HP each and\na Lv3 Buster!", name);

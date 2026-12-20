@@ -1282,7 +1282,7 @@ Check the terminal or talk to Mr.Prog. Use **L/R** to switch pages.
   When it says **Cannon done**, check the desk to see the complete set.
   You can switch chips or stop tracking whenever you like.
 - **Done** lists the chips you've finished. The gift meter counts these.
-- **Menu** has **Auto filing**, **Send all** and **Arena Folder**. Auto
+- **Menu** has **Auto filing** and **Send all**. Auto
   starts on. Turn it off here to save spares for trades. You can still
   send chips by hand.
 
@@ -1635,6 +1635,8 @@ that show where each route leads.
 
 - **Trade Central** is to the upper left. Check the offers on the
   board beside the warp or by the clerks.
+- **Arena Folder** marks the Mr.Prog beside the arrival spot. Talk to
+  him to build your Archive Battle folder, even if you're here alone.
 - **The Arena** is to the upper right. LIVE means a NetBattle is on.
   See the referee by the ring to watch.
 - **The stage** is to the lower left. Step into the footlights and
@@ -1782,9 +1784,10 @@ and answering take the Trade stamp, on both sides.
 When both players have the Arena stamp, pick **Battle** on the
 other player's card. Solo players can choose between two formats.
 
-**Archive Battle** uses your own saved **Arena Folder**. Open it from
-the same menu or from **Menu** at the Chip Archive in Lan's HP. Start with Standard
-or load a starting folder you've earned. Each chip in your Library
+**Archive Battle** uses your saved **Arena Folder**. Look for the orange
+**Arena Folder** sign above Mr.Prog by the Net Square entrance. Talk to him
+to edit your folder or load a starting folder you've earned. You can play
+right away with Standard. Your edits save when you leave the editor. Each chip in your Library
 gives you a copy in any of its usual codes. File Cannon A and you can
 add more Cannon A right away, up to the folder limit. Editing costs
 nothing and leaves your run's chips alone.

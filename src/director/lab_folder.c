@@ -138,7 +138,7 @@ uint32_t lab_folder_keys(uint32_t keys) {
 	return F.key;
 }
 
-/* The Archive terminal uses the same editor inside a separate snapshot.
+/* The Arena Folder attendant uses the same editor inside a separate snapshot.
  * Only these frames reach it, never the Square PET's carry record. */
 static ArchiveFolder draft;
 

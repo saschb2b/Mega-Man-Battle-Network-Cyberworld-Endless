@@ -149,41 +149,6 @@ MANY['track-return'] = dict(
         ('expect', 'terminal~done'), ('expect', 'terminal~finished 1'), ('expect', 'desktag=off'),
     ])
 
-OPEN_ARENA = [
-    ('do', 'press L; wait 6; press UP; wait 6; press A; wait 10'), ('expect', 'terminal~arena'),
-]
-EDIT = [('do', 'press A; wait 100'), ('expect', 'terminal~editing')]
-SWAP = 'press A; wait 30; press RIGHT; wait 30; press A; wait 40'
-LEAVE_EDITOR = '; press B; wait 60'
-
-
-MANY['arena-folder'] = dict(
-    GUARDS="Filing Cannon A makes extra copies available immediately. Save an extra A over the first B. "
-           "CONTINUE keeps the Arena folder separate from the run.",
-    START=HOME,
-    STEPS=ARRIVED + SPARES + OPEN + [
-        ('do', 'press A; wait 6; ' + YES), ('expect', 'terminal~codes 1 complete 0'),
-        ('keep', 'chips folder spares'),
-    ] + OPEN_ARENA + EDIT + [
-        ('do', 'press DOWN; wait 16; press DOWN; wait 16; ' + SWAP + LEAVE_EDITOR),
-        ('expect', 'terminal~notice 3'), ('expect', 'archivefolder~invalid -1 saved 0001 third 0001'),
-        ('do', 'press B; wait 10'), ('expect', 'terminal~menu'),
-    ] + READ + [('same', 'chips folder spares')] + CONTINUE + [('same', 'chips folder spares')]
-    + OPEN + OPEN_ARENA + [('expect', 'archivefolder~invalid -1 saved 0001 third 0001')])
-
-MANY['arena-limit'] = dict(
-    GUARDS="A Library entry lets you choose Cannon C. Adding an unfiled * as well needs repair. "
-           "Discard restores the last save without spending either chip.",
-    START=HOME,
-    STEPS=ARRIVED + SPARES + [('keep', 'chips folder spares')] + OPEN + OPEN_ARENA + EDIT + [
-        ('do', SWAP + '; press DOWN; wait 16; press A; wait 25; press LEFT; wait 24; '
-               'press DOWN; wait 18; press A; wait 28' + LEAVE_EDITOR),
-        ('expect', 'archivefolder~first 0801 invalid 1 saved 0000'),
-        ('do', 'press B; wait 8'), ('expect', 'terminal~confirm 5 yes 0'),
-        ('do', YES), ('expect', 'terminal~menu'),
-    ] + READ + [('same', 'chips folder spares')])
-
-
 MANY['auto-at-guardian'] = dict(
     GUARDS="Thirteen new codes, three kinds and two Rflectr1 left for Mettaur. One home save. "
            "CONTINUE keeps the report and the Pack. Reading it never sends another copy.",
@@ -290,7 +255,7 @@ MANY['auto-off'] = dict(
     GUARDS="Even with no offers the player can turn auto off. A real act clear in the next run keeps every spare.",
     START=HOME,
     STEPS=ARRIVED + OPEN + [
-        ('expect', 'terminal~menu rows 3 item 0'), ('do', 'press A; wait 8'), ('expect', 'filing~off send'),
+        ('expect', 'terminal~menu rows 2 item 0'), ('do', 'press A; wait 8'), ('expect', 'filing~off send'),
     ] + READ + ACT + [('keep', 'folder chips spares')] + HOME_AGAIN + [
         ('expect', 'desktag=SEND 1'),
         ('same', 'folder chips spares'), ('expect', 'filing=off send 1 food 0 news 0 filled 0'),

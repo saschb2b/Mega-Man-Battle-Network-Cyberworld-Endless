@@ -132,8 +132,9 @@ rim and the middle of the pad into layer one.
 
 Either the board or the courier opens his talk. The [chip archive](../../game/meta/archive.md)
 works from its terminal or its Mr.Prog. Either lets you review his
-report, track missing codes, change Auto, send a batch, pick a spare by
-hand or build an Arena Folder.
+report, track missing codes, change Auto, send a batch or pick a spare
+by hand. Filed codes are available to the Arena Folder attendant in
+the [Net Square](../../online/square/layout.md).
 
 The courier (issue #108): playtests jacked out only when told to, and the
 owner wanted no more "take time to explore" talk, so the choice is shown

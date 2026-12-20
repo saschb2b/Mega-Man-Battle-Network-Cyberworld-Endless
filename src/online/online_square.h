@@ -31,7 +31,9 @@ bool online_square_gem(int k, int end, int *x, int *y);
 /* The Square's Mr.Progs: the channel keeper by the plaza's way in, the
  * greeter in the welcome plaza, the referee by the Arena's ring; each
  * one's words a text archive (his talk its script 0). */
-enum { SQUARE_PROG_KEEPER, SQUARE_PROG_GREETER, SQUARE_PROG_REFEREE, SQUARE_PROGS };
+enum { SQUARE_PROG_KEEPER, SQUARE_PROG_GREETER, SQUARE_PROG_REFEREE, SQUARE_PROG_FOLDER, SQUARE_PROGS };
+/* The folder attendant goes straight to setup on A. */
+#define SQUARE_FOLDER_FLAG 0x1481
 bool online_square_prog_say(int who, const uint8_t *archive, int n);
 bool online_square_keeper_say(const uint8_t *archive, int n);
 /* Trade Central's clerks' words (trade_central.c), as the keeper's. */

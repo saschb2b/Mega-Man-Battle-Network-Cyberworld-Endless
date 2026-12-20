@@ -28,9 +28,10 @@ otherwise (NOTICE 19). v9 has no mixed pairs, so BN6 rules, the
 stand-ins and NOTICE 19 went with them.
 
 **Solo formats.** Since protocol v36 a solo Battle on a card offers
-Run Battle, Archive Battle and Arena Folder. A Run Battle keeps the
-carried build. An Archive Battle (format 4) uses the [Chip Archive](../../../game/meta/archive.md)
-folder, 1,000 HP, level 3 attack, speed and charge, 50 MB Regular
+Run Battle and Archive Battle. The Arena Folder attendant beside the
+[plaza arrival](../../square/layout.md) handles edits and presets even in
+an empty channel. A Run Battle keeps the carried build. An Archive Battle
+(format 4) uses the [Arena Folder](../../../game/meta/archive.md#arena-folder), 1,000 HP, level 3 attack, speed and charge, 50 MB Regular
 memory, five Mega and one Giga. Both players leave programs, forms
 and partners behind. The server keeps this choice on the challenge
 and START. Rematch answers and score apply to the same format.

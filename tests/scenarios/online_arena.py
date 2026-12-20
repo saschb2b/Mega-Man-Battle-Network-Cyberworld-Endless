@@ -32,24 +32,58 @@ CHALLENGE = [('repeat', 'press A; wait 10', 'choice=1/3', 20), *online.pick('cha
 
 BATTLE_MENU = [
     ('repeat', 'press A; wait 10', 'choice=1/3', 20),
-    ('do', 'wait 35; press A; wait 60'), ('expect', 'choice=1/3'),
+    ('do', 'wait 35; press A; wait 60'), ('expect', 'choice=1/2'),
 ]
 
+# Mr.Prog on the arrival lane. One A opens the setup, even in an empty channel.
+ATTENDANT = [('do', 'place 84 87 3; wait 15; press A; wait 35'), ('expect', 'terminal~arena')]
+EDIT = [('do', 'press A; wait 100'), ('expect', 'terminal~editing')]
+SWAP = 'press A; wait 30; press RIGHT; wait 30; press A; wait 40'
+LEAVE_EDITOR = '; press B; wait 60'
+CLOSE = [('do', 'press B; wait 45'), ('expect', 'visit=square'), ('expect', 'arena=idle')]
+CONFIRM = 'press RIGHT; wait 5; press A; wait 15'
+
 MANY = {
+    'archive-folder': dict(CAST, START=online.HOME, STEPS=online.course(
+        # File Cannon A at home. In the Square save a third A over the first B.
+        online.paged(), ('do', 'chip 1 B 1; wait 150; place -144 84 3; wait 20; press A; wait 65'),
+        ('expect', 'terminal~ready'), ('do', 'press A; wait 6; ' + CONFIRM),
+        ('expect', 'terminal~codes 1 complete 0'), ('do', 'press B; wait 30'), ('keep', 'chips folder spares'),
+        online.into_square(), ('expect', 'peers=0'),
+        ('do', 'hold RIGHT 6; hold DOWN+RIGHT+B 26; wait 12; press A; wait 35'), ('expect', 'terminal~arena'),
+        EDIT, ('do', 'press DOWN; wait 16; press DOWN; wait 16; ' + SWAP + LEAVE_EDITOR),
+        ('expect', 'terminal~notice 3'), ('expect', 'archivefolder~invalid -1 saved 0001 third 0001'),
+        CLOSE, online.home_again(), ('same', 'chips folder spares'),
+        ('restart', online.HOME.replace('--scene home', '--scene title')),
+        ('repeat', 'press START; wait 40', 'title=menu'), ('repeat', 'press A; wait 40', 'scene=emu'),
+        ('until', "place=Lan's HP", 1200), ('repeat', 'mash A 60', 'held=none', 20),
+        ('same', 'chips folder spares'), ('do', 'place -40 -8 7; wait 20; place 16 72 3; wait 10'),
+        soon('visit=square', '', 900), soon('held=none', '', 600), ATTENDANT,
+        ('expect', 'archivefolder~invalid -1 saved 0001 third 0001'),
+    )),
+    'archive-limit': dict(CAST, START=online.HOME, STEPS=online.course(
+        # One Library copy. Adding a second unfiled code needs repair. Discard returns to the attendant.
+        online.paged(), ('do', 'chip 1 B 1; wait 150'), ('keep', 'chips folder spares'),
+        online.into_square(), ATTENDANT, EDIT,
+        ('do', SWAP + '; press DOWN; wait 16; press A; wait 25; press LEFT; wait 24; '
+               'press DOWN; wait 18; press A; wait 28' + LEAVE_EDITOR),
+        ('expect', 'archivefolder~first 0801 invalid 1 saved 0000'),
+        ('do', 'press B; wait 8'), ('expect', 'terminal~confirm 5 yes 0'),
+        ('do', CONFIRM), ('expect', 'visit=square'), ATTENDANT, ('expect', 'archivefolder~first 0001 invalid -1 saved 0000'),
+        CLOSE, online.home_again(), ('same', 'chips folder spares'),
+    )),
     'archive-battle': dict(CAST, START=FIGHT, GAMES={'beta': FIGHT_WEAK}, STEPS=online.course(
         MEET, BATTLE_MENU,
-        ('do', 'press DOWN; wait 12'), ('expect', 'choice=2/3'),
+        ('do', 'press DOWN; wait 12'), ('expect', 'choice=2/2'),
         online.pick('challenge~to Beta|visit=battle'),
         soon('arena=battle', '', 1200), soon('arena=battle', 'beta', 900),
         ('expect', 'arenaform~4 hp 1000/1000 buster 3/3/3'),
         ('@beta', 'expect', 'arenaform~4 hp 1000/1000 buster 3/3/3'),
     )),
     'archive-edit': dict(CAST, START=FIGHT, GAMES={'beta': FIGHT_WEAK}, STEPS=online.course(
-        MEET, BATTLE_MENU, ('do', 'press UP; wait 12'), ('expect', 'choice=3/3'),
-        online.pick('terminal~arena'), ('do', 'press A; wait 90'), ('expect', 'terminal~editing'),
-        ('do', 'press A; wait 30; press RIGHT; wait 30; press A; wait 40; press B; wait 60'),
+        MEET, ATTENDANT, EDIT, ('do', SWAP + LEAVE_EDITOR),
         ('expect', 'terminal~notice 3'), ('expect', 'archivefolder~saved 0801'),
-        ('do', 'press B; wait 45'), ('expect', 'visit=square'), ('expect', 'arena=idle'),
+        CLOSE, ('do', 'place 92 -52 1; wait 10'),
         BATTLE_MENU, ('do', 'press DOWN; wait 12'), online.pick('challenge~to Beta|visit=battle'),
         soon('arena=battle', '', 1200), soon('arena=battle', 'beta', 900),
         ('expect', 'arenaform~first 0801/0001'), ('@beta', 'expect', 'arenaform~first 0001/0801'),

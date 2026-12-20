@@ -59,7 +59,7 @@ is the idea refined through the game-design skill and built.
   reserved food last. Missing shows filed and outstanding letters for
   known chips. Done holds the complete kinds that count toward the gift.
   The selected row alone shows its exact letters on the Navigator page.
-  Menu holds Auto filing, Send all and Arena Folder. Ready opens first
+  Menu holds Auto filing and Send all. Ready opens first
   with an offer. Otherwise an unread report or tracked chip leads to
   Missing if it has entries. The desk opens on Menu in other cases.
 - **Filing.** Auto starts on. Turn it off here to save spares for
@@ -82,6 +82,12 @@ is the idea refined through the game-design skill and built.
   every gift does.
 
 ## Arena Folder
+
+Meet the dedicated Mr.Prog under the orange Arena Folder sign at the
+[Net Square entrance](../../online/square/layout.md). Checking him opens
+setup directly. A player alone in the Square can edit a folder, load an
+earned preset or come back to a saved build. The home desk handles filing.
+A peer's Battle option chooses the match format.
 
 The first code matters immediately in [Archive Battles](../../online/arena/from-square/one-rule.md).
 A Library entry lets the player try one copy in any natural code.
@@ -160,7 +166,8 @@ read first if the steps are to move.
   supplies the same goal, preferred chip and eligibility as feeding.
 - `src/director/archive_prog.c` refreshes the tag. Flag `0x14E3` hides
   the keeper during the week. Flag `0x14EA` opens `archive_screen.c`,
-  drawn by `archive_text.c`. The Arena Folder uses `archive_folder.c`
+  drawn by `archive_text.c`. The plaza attendant opens the Arena Folder
+  with flag `0x1481`. Its editor uses `archive_folder.c`
   and the Lab's snapshot in `lab_folder.c` to restore the game on exit.
 - `Profile.archive_manual` uses a reserved byte, zero for Auto on.
   `src/director/director_save.c` collects before recovery consumes the
