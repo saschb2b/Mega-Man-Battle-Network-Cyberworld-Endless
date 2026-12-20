@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-20T02:20:43Z
+* **Update**: GUIDE.md (smaller Android battle videos), engine/emulation/battle-clips.md (AAC timing and PCM fallback), code/emu.md (Android replay audio encoder).
