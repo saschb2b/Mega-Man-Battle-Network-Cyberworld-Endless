@@ -655,35 +655,8 @@ static void install_server(Install *in, Talker *tk) {
 	in->out->challenge_reward = ta_server_pick(in->text, LAYER_SERVER_TAKEN_FLAG, v);
 }
 
-/* The first layer's gift: a chip that hits hard (the tier's traps and
- * supports are little help to a starting folder) and a program */
 static void install_gift(Install *in, Talker *tk) {
-	char code = '*';
-	ChipInfo ci;
-	int chip = -1;
-	for (int tries = 0; tries < 24; ++tries) {
-		int c = loot_pool_pick(2);
-		if (c <= 0) break;
-		chip_info(c, &ci);
-		chip = c;
-		/* (not a recovery chip, whose power is what it heals: Recov150
-		 * was offered as hitting for 150) */
-		if (ci.power >= 60 && ci.ncodes && chip_def(c)->kind != CK_RECOVER) break;
-	}
-	if (chip <= 0) chip = roll_chip(run.depth, 3, &code);
-	chip_info(chip, &ci);
-	code = loot_fit_code(chip, ci.ncodes ? ci.codes[rng_range(0, ci.ncodes - 1)] : '*', true);
-	ShopItem program = { 3, 1, 0, 0, 0 };
-	const char *about = shop_pick_gift_program(&program);
-	/* a run lost before its first guardian earns a little more */
-	bool comfort = profile.last_depth >= 1 && profile.last_depth <= 3;
-	if (emu_debug_on()) fprintf(stderr, "gift: chip %d \"%s\" %c, program %d color %d\n", chip, ci.name, code, program.id, program.code);
-	ScriptsGift gift = { .flag = LAYER_GIFT_FLAG, .comfort = comfort, .brief = profile.runs >= 2, .head_start = (run.helpers & HELP_HEAD_START) != 0,
-		.chip = chip, .code = code == '*' ? 26 : code - 'A', .power = ci.power, .chip_name = ci.name, .program = program.id, .color = program.code,
-		.about = about };
-	ChipInfo packed[ARCHIVE_PACK_MOST];
-	gift_archive(&gift, packed);
-	tk->script = ta_gift(in->text, &gift);
+	tk->script = gift_archive(in->text, LAYER_GIFT_FLAG);
 	/* (and logs out once it is taken: he stood beside the arrival,
 	 * and a playtester's A pressed through the last box talked to
 	 * him again, two sessions running) */

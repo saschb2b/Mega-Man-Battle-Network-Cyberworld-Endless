@@ -17,11 +17,17 @@ const char *reward_pick_part(int part);
 const char *reward_pick_items(void);
 /* A chip new to the Library, marked on its row as E-Mail marks a new mail */
 const char *reward_pick_new(void);
-/* What the information box says of HPMemory (`count` against his max HP
- * now) and of the draft's skip (`frags` BugFrags), into `out`; a chip's is
- * its description, BN6's, a program's what it does, MegaMan's words of
- * the NaviCust */
-void reward_pick_hp_info(char *out, size_t n, int count, int max_hp);
+/* The gift's Navigator, reroll strip and HP preview. */
+const char *reward_pick_speaker(void);
+const char *reward_pick_roll(void);
+const char *reward_pick_final(void);
+const char *reward_pick_support(void);
+const char *reward_pick_question(void);
+const char *reward_pick_answer(bool yes);
+const char *reward_pick_source(bool archived);
+void reward_pick_odds(char *out, size_t n, int room);
+void reward_pick_hp_value(char *out, size_t n, int gain);
+void reward_pick_hp_info(char *out, size_t n, int gain, int max_hp);
 void reward_pick_skip_info(char *out, size_t n, int frags);
 /* The skip's row and HPMemory's row */
 const char *reward_pick_skip_name(void);

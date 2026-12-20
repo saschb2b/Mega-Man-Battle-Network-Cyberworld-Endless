@@ -1110,9 +1110,12 @@ guardian. A run meets two at most, one a fork, and the short net none.
 
 ### Getting stronger
 
-- **A gift to start.** On the first layer a Mr. Prog lets you pick one: two
-  HPMemory, a ★3 chip or a NaviCust program. If your last run ended before
-  its first guardian, he adds an HPMemory.
+- **A gift to start.** Pick two HPMemory (+40 HP), an attack that fits
+  your starting folder or a NaviCust program. On a personal dive, press
+  **R** to review **Reroll all**. Confirm once to replace all three.
+  The new HP offer has equal chances of +20 and +60. You still pick
+  one gift. If your last run ended before its first guardian, Mr.Prog
+  gives you an extra HPMemory before you choose.
 - **Guardian Data.** An act's guardian normally leaves five HPMemory (+100 max HP), its
   own Navi chip at the version you beat (in `*` where BN6 has one and your
   folder doesn't use its letter), and a Cross or a Soul, by the run's
@@ -1285,9 +1288,11 @@ Check the terminal or talk to Mr.Prog. Use **L/R** to switch pages.
   send chips by hand.
 
 Send every code of a chip (Cannon A, B, C and \*) to archive that kind for
-good. At ten kinds, the chip among the first layer's three gifts comes
-from the archive. At twenty-five you can pick a pack of two and at fifty
-a pack of three, still one choice against two HPMemory or a program.
+good. At ten completed kinds, the Archiver sends a matching attack
+when he has one. Dive support covers the rest. At 25 kinds the chip
+gift can include an extra chip and at 50 it can include two. The
+Archiver favours codes your folder uses. Pick the chip row to take
+the whole pack.
 
 **How do I get more viruses for the den?** With Virus Battler enabled,
 look down side paths on the first layer of an act, starting on Layer 4.

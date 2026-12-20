@@ -19,6 +19,7 @@ typedef struct {
 	bool active;
 	int group, number;
 	int frame;
+	bool gift_rerolled;    /* opening gift replaced, kept in the checkpoint note */
 	bool checkpoint;       /* save once MegaMan has arrived */
 	bool gameover;         /* the game's GAME OVER is playing */
 	int start_x, start_y;

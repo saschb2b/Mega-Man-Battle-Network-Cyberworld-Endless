@@ -5,14 +5,17 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "audio.h"
 #include "director.h"
 #include "bn6.h"
 #include "chip_entry.h"
 #include "data.h"
 #include "director_folder.h"
+#include "director_save.h"
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
+#include "loot.h"
 #include "navicust.h"
 #include "reward_pick_state.h"
 #include "run.h"
@@ -20,10 +23,12 @@
 
 PickState RP;
 
-static PickOffer offers[PICK_KINDS];
+static PickOffer offers[PICK_KINDS], reroll;
 static bool offered[PICK_KINDS];
 static int due = -1;   /* a choice's script to start, once the game takes it */
 static void (*pick_cb)(int idx);   /* dynamic pick callback (NULL for archive scripts) */
+
+void reward_pick_reroll(const PickOffer *o) { reroll = *o; }
 
 void reward_pick_offer(int kind, const PickOffer *o) {
 	if (kind < 0 || kind >= PICK_KINDS || !o) return;
@@ -34,7 +39,7 @@ void reward_pick_offer(int kind, const PickOffer *o) {
 
 int reward_pick_rows(void) { return RP.o.n + (RP.o.frags > 0); }
 
-bool reward_pick_ready(void) { return RP.t + 1 >= PICK_SEEN && RP.rest >= PICK_REST; }
+bool reward_pick_ready(void) { return !roll_asking() && RP.t + 1 >= PICK_SEEN && RP.rest >= PICK_REST; }
 
 /* A choice's variant `mark` (a code, a colour), its count `held` more:
  * listed once, in the order they come */
@@ -83,7 +88,9 @@ static void count_held(void) {
 	int np = director_pack_now(pack, copies, PICK_PACK_MOST), hp;
 	director_megaman_hp(&hp, &RP.max_hp);
 	/* (HPMemory's offer at BN6's soft cap is none: out of the pick, the other choices in its place, issue 934) */
-	if (emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT)
+	int room = (int)BN6_HP_MEMORY_LIMIT - emu_read16(BN6_NAVI_BASE_MAX_HP);
+	RP.hp_room = room;
+	if (room <= 0)
 		for (int k = 0; k < RP.o.n && k < PICK_MOST; ++k)
 			if (RP.o.c[k].what == PICK_HP) {
 				for (int j = k; j + 1 < RP.o.n && j + 1 < PICK_MOST; ++j) RP.o.c[j] = RP.o.c[j + 1];
@@ -93,6 +100,10 @@ static void count_held(void) {
 	for (int k = 0; k < RP.o.n && k < PICK_MOST; ++k) {
 		if (RP.o.c[k].what == PICK_CHIP) chip_held(k, folder, pack, copies, np);
 		else if (RP.o.c[k].what == PICK_PROGRAM) program_held(k);
+		else if (RP.o.c[k].what == PICK_HP) {
+			int gain = RP.o.c[k].id * 20;
+			RP.hp_gain = gain > room ? room : gain;
+		}
 	}
 }
 
@@ -100,7 +111,8 @@ static void open_kind(int kind) {
 	memset(&RP, 0, sizeof RP);
 	RP.up = true;
 	RP.kind = kind;
-	RP.o = offers[kind];
+	if (kind == PICK_GIFT && reroll.n) RP.roll = D.gift_rerolled ? ROLL_USED : ROLL_READY;
+	RP.o = RP.roll == ROLL_USED ? reroll : offers[kind];
 	count_held();
 }
 
@@ -158,6 +170,35 @@ static void choose(int script, int idx) {
 	due = script;
 }
 
+/* As on the Request BBS, review the decision in the existing page.
+ * Keep the cursor in place and let A rest again on the replacement. */
+static bool roll_gifts(uint32_t now) {
+	if (RP.roll == ROLL_READY && (now & KEY_R)) {
+		RP.roll = ROLL_NO;
+		audio_sfx(SFX_SELECT);
+		return true;
+	}
+	if (!roll_asking()) return false;
+	if ((now & (KEY_B | KEY_R)) || ((now & KEY_A) && RP.roll == ROLL_NO)) {
+		RP.roll = ROLL_READY;
+		RP.moved = RP.t;
+		audio_sfx(SFX_CANCEL);
+	} else if (now & KEY_A) {
+		keep_gift_reroll();
+		int cursor = RP.cursor, t = RP.t;
+		uint32_t keys = RP.was;
+		open_kind(PICK_GIFT);
+		RP.cursor = cursor < RP.o.n ? cursor : 0;
+		RP.t = RP.moved = t;
+		RP.was = keys;
+		audio_sfx(SFX_CONFIRM);
+	} else if (now & (KEY_LEFT | KEY_RIGHT)) {
+		RP.roll = RP.roll == ROLL_NO ? ROLL_YES : ROLL_NO;
+		audio_sfx(SFX_CURSOR);
+	}
+	return true;
+}
+
 void director_pick_keys(uint32_t keys) {
 	if (!RP.up) return;
 	/* (as the cursor showed it the frame before) */
@@ -166,7 +207,7 @@ void director_pick_keys(uint32_t keys) {
 	uint32_t now = keys & ~RP.was;
 	RP.was = keys;
 	RP.rest = keys & KEY_A ? 0 : RP.rest + 1;
-	if (RP.t < PICK_LOCK) return;
+	if (RP.t < PICK_LOCK || roll_gifts(now)) return;
 	int rows = reward_pick_rows(), was = RP.cursor;
 	if (now & KEY_UP) RP.cursor = (RP.cursor + rows - 1) % rows;
 	else if (now & KEY_DOWN) RP.cursor = (RP.cursor + 1) % rows;
@@ -179,7 +220,10 @@ void director_pick_keys(uint32_t keys) {
 		else if (RP.o.skip == PICK_B_LEAVES) choose(-1, -1);
 		else if (RP.o.skip >= 0) choose(RP.o.skip, -1);
 	}
-	if (RP.cursor != was) RP.moved = RP.t;
+	if (RP.cursor != was) {
+		if (RP.kind == PICK_GIFT) audio_sfx(SFX_CURSOR);
+		RP.moved = RP.t;
+	}
 }
 
 bool director_pick_shown(void) { return RP.up; }
@@ -190,6 +234,27 @@ void director_pick_shut(void) {
 	pick_cb = NULL;
 	asked = false;
 	asked_kind = 0;
+}
+
+/* The chips actually offered, including a pack's extras. */
+static void describe_gift(FILE *f, const PickChoice *c) {
+	ChipInfo ci;
+	chip_info(c->id, &ci);
+	fprintf(f, "giftlead %s %s\ngiftpower %d\ngiftpack %d", c->archived ? "archive" : "support",
+		chip_direct(c->id) ? "direct" : "other", ci.power, 1 + c->more);
+	int fits = 0;
+	for (int k = 0; k <= c->more && k <= PICK_MORE; ++k) {
+		int id = k ? c->more_id[k - 1] : c->id;
+		int code = k ? c->more_code[k - 1] : c->code;
+		int letter = code == CHIP_CODE_STAR ? '*' : 'A' + code;
+		fprintf(f, " %d%c", id, letter);
+		bool matches = letter == '*';
+		for (int j = 0; j < 3; ++j) matches |= run.codes[j] == code + 1;
+		if (matches && !loot_folder_full(id)) ++fits;
+	}
+	fprintf(f, "\ngiftfits %d\n", fits);
+	static const char *const rolls[] = { "off", "ready", "no", "yes", "used" };
+	fprintf(f, "giftroll %s\n", rolls[RP.roll]);
 }
 
 /* A pick in the state's words (director_describe's; tests/scenarios reads
@@ -208,4 +273,7 @@ void director_pick_describe(FILE *f) {
 	fprintf(f, "%s\npickrows %d\npickrow %d\npickat %d/%d\npickof %s\npickready %s\n", RP.o.frags > 0 ? " bugfrags" : "", reward_pick_rows(),
 		RP.cursor, RP.cursor + 1, reward_pick_rows(), RP.cursor < RP.o.n && RP.o.c[RP.cursor].what <= PICK_HP ? of[RP.o.c[RP.cursor].what] : "skip",
 		reward_pick_ready() ? "yes" : "no");
+	if (RP.kind == PICK_GIFT)
+		for (int k = 0; k < RP.o.n; ++k)
+			if (RP.o.c[k].what == PICK_CHIP) describe_gift(f, &RP.o.c[k]);
 }

@@ -328,14 +328,11 @@ int ta_official(TextArchive *t, int flag, int open_flag, int level, int won, boo
 
 _Static_assert(GIFT_MORE == PICK_MORE, "the pick shows the gift's whole pack");
 
-int ta_gift(TextArchive *t, const ScriptsGift *g) {
-	/* what each choice gives, then the flag that it was chosen */
-	/* (December's, docs/game/seasons/december.md) */
-	int thanks = ta_say(t, FACE_PROG, run_season() == SEASON_DECEMBER ? "HAPPY HOLIDAYS,MEGAMAN!|DIVE AS DEEP AS YOU CAN!" : "GOOD LUCK,MEGAMAN!|DIVE AS DEEP AS YOU CAN!");
+static PickOffer gift_offer(TextArchive *t, const ScriptsGift *g) {
 	int hp = ta_script(t);
 	bool first = true;
-	ta_give_hp_memory(t, 2);
-	ta_got_hp(t, 2, &first);
+	ta_give_hp_memory(t, g->hp);
+	ta_got_hp(t, g->hp, &first);
 	ta_flag_set(t, g->flag);
 	ta_end(t);
 	int chipped = ta_script(t);
@@ -363,10 +360,29 @@ int ta_gift(TextArchive *t, const ScriptsGift *g) {
 	ta_flag_set(t, g->flag);
 	ta_end(t);
 
+	PickOffer o = { .n = 3, .skip = PICK_B_NOTHING };
+	o.c[0] = (PickChoice){ .what = PICK_HP, .id = (uint16_t)g->hp, .script = (int16_t)hp };
+	o.c[1] = (PickChoice){ .what = PICK_CHIP, .id = (uint16_t)g->chip, .code = (uint8_t)g->code, .script = (int16_t)chipped, .archived = g->archive };
+	for (int k = 0; k < g->more && k < PICK_MORE; ++k) {
+		o.c[1].more_id[k] = (uint16_t)g->more_chip[k];
+		o.c[1].more_code[k] = (uint8_t)g->more_code[k];
+		o.c[1].more = (uint8_t)(k + 1);
+	}
+	o.c[2] = (PickChoice){ .what = PICK_PROGRAM, .id = (uint16_t)(g->program / 4), .code = (uint8_t)g->color, .script = (int16_t)programmed };
+	return o;
+}
+
+int ta_gift(TextArchive *t, const ScriptsGift *g, const ScriptsGift *again) {
+	/* what each choice gives, then the flag that it was chosen */
+	/* (December's, docs/game/seasons/december.md) */
+	int thanks = ta_say(t, FACE_PROG, run_season() == SEASON_DECEMBER ? "HAPPY HOLIDAYS,MEGAMAN!|DIVE AS DEEP AS YOU CAN!" : "GOOD LUCK,MEGAMAN!|DIVE AS DEEP AS YOU CAN!");
+	PickOffer o = gift_offer(t, g);
+	PickOffer reroll = again ? gift_offer(t, again) : (PickOffer){ 0 };
+	reward_pick_reroll(&reroll);
+	bool first = true;
 	int i = ta_script(t);
 	uint8_t done[] = { 0xEF, 0x00, (uint8_t)g->flag, (uint8_t)(g->flag >> 8), (uint8_t)thanks, 0xFF };  /* ts_check_flag */
 	ta_bytes(t, done, sizeof done);
-	first = true;
 	/* (a returning player: one page, not three; a playtester called the
 	 * chats of a restart after a long run a chore) */
 	/* (the extras first, then the pick: given just before the options,
@@ -387,23 +403,9 @@ int ta_gift(TextArchive *t, const ScriptsGift *g) {
 		ta_give_hp_memory(t, 1);
 		ta_got_hp(t, 1, &first);
 	}
-	/* (the chip archive's, docs/game/meta/archive.md) */
-	if (g->archive) ta_page(t, FACE_PROG, g->more ? "ONE CHOICE IS A PACK OF CHIPS FROM THE LAB'S ARCHIVE!" : "ONE CHOICE IS A CHIP FROM THE LAB'S ARCHIVE!", false);
+	/* The pick itself identifies what the Archiver sent. */
 	if (!g->brief) ta_page(t, FACE_PROG, "NOW PICK ONE!", false);
 	else if (extras) ta_page(t, FACE_PROG, "NOW,PICK YOUR GIFT!", false);
-	/* the three on the pick's screen (reward_pick.h), each one's card
-	 * saying what the chip hits for and what the program does, where two
-	 * of Mr.Prog's boxes said them before the chat box's options; B waits
-	 * for a pick */
-	PickOffer o = { .n = 3, .skip = PICK_B_NOTHING };
-	o.c[0] = (PickChoice){ .what = PICK_HP, .id = 2, .script = (int16_t)hp };
-	o.c[1] = (PickChoice){ .what = PICK_CHIP, .id = (uint16_t)g->chip, .code = (uint8_t)g->code, .script = (int16_t)chipped };
-	for (int k = 0; k < g->more && k < PICK_MORE; ++k) {
-		o.c[1].more_id[k] = (uint16_t)g->more_chip[k];
-		o.c[1].more_code[k] = (uint8_t)g->more_code[k];
-		o.c[1].more = (uint8_t)(k + 1);
-	}
-	o.c[2] = (PickChoice){ .what = PICK_PROGRAM, .id = (uint16_t)(g->program / 4), .code = (uint8_t)g->color, .script = (int16_t)programmed };
 	pick_open(t, PICK_GIFT, &o);
 	return i;
 }

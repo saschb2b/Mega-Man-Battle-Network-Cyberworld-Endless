@@ -12,6 +12,8 @@ void arena_door_save(void);
 void home_saves(void);
 /* Clear a read receipt in the home checkpoint without another state save. */
 void home_archive_read(void);
+/* Keep the second offer across a quit during the opening gift. */
+void keep_gift_reroll(void);
 /* The layer's checkpoint, once a frame on its map: due, and MegaMan free */
 void checkpoint_update(void);
 /* MegaMan into the layer's map again where he stands (or at its start) */

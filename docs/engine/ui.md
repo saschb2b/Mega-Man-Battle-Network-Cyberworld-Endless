@@ -256,7 +256,13 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   under it BN6's NAVIGATOR box with the HeelNavi's face and words,
   labelled HEELNAVI; the cursor held still and faded until A would fight,
   as the reward pick's.
-- The run's reward picks ([the reward pick's screen](../game/reward-pick.md))
+- [DIVE GIFT](../game/reward-pick.md#dive-gift) puts the preview beside
+  the three choices. The chip uses the Library picture on the Navi Log's
+  short card. HPMemory and programs use a recessed field for modules
+  and the NaviCust grid. Show the mapped R shortcut below the whole
+  list while available. The Navigator gives way to Dive Support for
+  the odds and Yes or No, with the original choices still in view.
+- The other reward picks ([the reward pick's screen](../game/reward-pick.md))
   are the Library's layout, BN6 having no screen for a pick of one among
   several: the row under the cursor on the Library's card at the left
   (`library_card_face`, a chip's code at its head's foot as the folder

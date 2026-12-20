@@ -135,6 +135,24 @@ static void card_contacts(int x, int y) {
 	fill_rects(rl, nl, card_lit);
 }
 
+static void card_picture(int x, int y, int id, int right) {
+	second_chip_art(id, x, y, 1);
+	int el = second_chip_element(id);
+	if (el >= 0) second_element_icon(el, x + 12, y + 48);
+	ChipInfo ci;
+	chip_info(id, &ci);
+	/* (a power the game computes, 1001 and up, is none to show) */
+	char power[8];
+	int digits = snprintf(power, sizeof power, "%d", ci.power);
+	if (ci.power > 0 && ci.power <= 1000) text_draw_cells(right - 8 * digits, y + 49, power, rgba(231, 231, 231, 255), LOOK_CARD_DARK);
+}
+
+void library_card_compact(int x, int y, int id) {
+	look_card(x, y, 68, 78);
+	fill_rect(x + 4, y + 3, 60, 64, LOOK_CARD_DARK);
+	card_picture(x + 6, y + 3, id, x + 62);
+}
+
 /* the dark block at its head: the picture's frame, and under the picture the element's icon and the power (chip 0: the frame alone) */
 static void card_head(int x, int y, int id) {
 	static const SDL_Color top = { 206, 206, 222, 255 }, glint = { 231, 247, 247, 255 };
@@ -142,16 +160,7 @@ static void card_head(int x, int y, int id) {
 	fill_rect(x + 16, y + 1, 8, 1, top);
 	fill_rect(x + 18, y + 1, 4, 1, glint);
 	fill_rect(x + 7, y + 2, 66, 66, LOOK_CARD_DARK);
-	if (!id) return;
-	second_chip_art(id, x + 12, y + 4, 1);
-	int el = second_chip_element(id);
-	if (el >= 0) second_element_icon(el, x + 24, y + 52);
-	ChipInfo ci;
-	chip_info(id, &ci);
-	/* (a power the game computes, 1001 and up, is none to show) */
-	char power[8];
-	int digits = snprintf(power, sizeof power, "%d", ci.power);
-	if (ci.power > 0 && ci.power <= 1000) text_draw_cells(x + 72 - 8 * digits, y + 53, power, rgba(231, 231, 231, 255), LOOK_CARD_DARK);
+	if (id) card_picture(x + 12, y + 4, id, x + 72);
 }
 
 void library_card_lines(int x, int y, const char *lines) {
