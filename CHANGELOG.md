@@ -79,6 +79,18 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   game and opens in your package installer. If 0.28.0 or earlier sends
   you back to the menu, install this package by hand once.
 
+## 0.28.1 (2026-12-17)
+
+- **Fixed: stuck after beating a guardian with a bugged NaviCust or a DarkChip.**
+  MegaMan's BugFrag-shedding line, a DarkChip's price line, and other queued
+  PET talks could start during a guardian's defeat and logout sequence, where
+  the guardian's own chat script overwrote the dialogue slot before its box
+  opened and left MegaMan locked after the Guardian Data appeared (no
+  movement, L or R, and PET Save did nothing). They now wait until the
+  guardian's staging finishes and MegaMan is free. Reloading a save taken at
+  the arena's door also no longer repeats MegaMan's warning that the boss is
+  just ahead. Thanks to unprimed_hunter for the report and save.
+
 ## 0.28.0 (2026-12-14)
 
 - **The net looks more like its originals.** Generated layers now carry

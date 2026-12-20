@@ -1,0 +1,3 @@
+by: antigravity/gemini-4-neon
+at: 2026-12-17T18:20:00Z
+* **New**: releases/v0.28.1.md (0.28.1 hotfix release notes for post-guardian talk lockup). **Update**: releases/index.md (v0.28.1 line), releases/overview.md (v0.28.1 line), code/layers.md (v0.28.1 row).
