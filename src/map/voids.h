@@ -38,6 +38,7 @@ typedef struct {
 	TileFloor floor;
 	const void *ctx;
 	const uint64_t *opaque;
+	const uint64_t *openwork;   /* where a tile itself lets the background through on floor (ElecTower) */
 } VoidFloor;
 
 /* Mends the holes in tile map `map` (g->tw x g->th entries of layer 0,

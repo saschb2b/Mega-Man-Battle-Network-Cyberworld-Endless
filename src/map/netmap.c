@@ -68,6 +68,7 @@ static void forget(Learned *L) {
 	decor_free(&L->decor);
 	free(L->judge);
 	free(L->circuit);
+	free(L->comp);
 	free(L->bn4_net);
 	free(L->toy);
 	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
@@ -494,12 +495,15 @@ static int one_floor_cb(int A, int B, const void *ctx) {
 	return floor_cb(A, B, NULL);
 }
 
-static void pick_floors(const Learned *L, const TileGrid *grid, const TileBook *led, int nled, int ndeck, uint16_t *map) {
-	if (L->toy && toyrobo_draw(L->toy, map, grid->tw, grid->th, level_look)) return;
-	if (nm_homepage_floor(L, grid, map)) return;
+/* Return the holes in the material itself, where the floor has them. */
+static const uint64_t *pick_floors(const Learned *L, const TileGrid *grid, const TileBook *led, int nled, int ndeck, uint16_t *map) {
+	if (L->toy && toyrobo_draw(L->toy, map, grid->tw, grid->th, level_look)) return NULL;
+	if (!comp_inlays(L->comp) && comp_draw(L->comp, grid, map)) return comp_openwork(L->comp);
+	if (nm_homepage_floor(L, grid, map)) return NULL;
 	if (!ndeck || !nm_cur->nstairs || level_look) {
 		tilemap_pick(led, nled, &L->seams, grid, floor_cb, NULL, map, nm_last.seams);
-		return;
+		if (comp_inlays(L->comp)) comp_draw(L->comp, grid, map);
+		return NULL;
 	}
 	size_t cells = (size_t)grid->tw * grid->th;
 	uint16_t *upper = calloc(2 * cells, sizeof *upper);
@@ -518,6 +522,7 @@ static void pick_floors(const Learned *L, const TileGrid *grid, const TileBook *
 	} else tilemap_pick(led, nled, &L->seams, grid, floor_cb, NULL, map, nm_last.seams);
 	free(upper);
 	free(marks);
+	return NULL;
 }
 
 /* The end pieces use the base grid of BN5 Oran Area 2. */
@@ -559,7 +564,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	picking = true;
 	static TileBook led[MAX_BOOKS];
 	int ndeck, nled = nm_lead_books(L, led, &ndeck);
-	pick_floors(L, &grid, led, nled, ndeck, map);
+	const uint64_t *openwork = pick_floors(L, &grid, led, nled, ndeck, map);
 	if (nled) nm_paste_stars(L, &grid, led, map, floor_cb);
 	uint16_t *beside = nm_pick_beside_pads(L, &grid, led, nled, floor_cb);
 	bn4_net_draw(L->bn4_net, &grid, floor_cb, nm_cur->nstairs && !level_look ? one_floor_cb : NULL, map);
@@ -576,7 +581,7 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 	nm_paste_sides(L, map, tw, th);
 	picking = true;   /* (the safety net: a hole in the floor's top filled, voids.h; a road's panels as the pick tells them) */
 	int voids_left;
-	VoidFloor voids = { led, nled, &grid, floor_cb, NULL, voids_opaque(L->def->xrom, L->def->group, L->def->number) };
+	VoidFloor voids = { led, nled, &grid, floor_cb, NULL, voids_opaque(L->def->xrom, L->def->group, L->def->number), openwork };
 	const TilePanels *ends = oran_hubs(L->def) ? &L->book[0].panels : NULL;
 	if (ends || L->rim.top[0]) rim_ends(map, &grid, floor_cb, nm_last.pasted, ends, &L->rim);
 	voids_mend(&voids, map, &voids_left);
