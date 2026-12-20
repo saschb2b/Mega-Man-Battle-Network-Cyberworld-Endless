@@ -16,7 +16,7 @@
 #include "rom.h"
 
 #define BUS 0x08000000u
-enum { PAD_LIST = 7, BLUE_STEPS = 4, OBJECT_BYTES = 20 };
+enum { PAD_LIST = 7, OBJECT_BYTES = 20 };
 typedef struct {
 	uint8_t header[4], animation[GLITCH_LOOKS][4], frame[GLITCH_LOOKS][HP_LINK_STEPS][BN6_LOOK_FRAME_SIZE];
 	uint8_t size[4], tiles[32][32], bank[4], pal[HP_LINK_STEPS][32];
@@ -38,7 +38,7 @@ static void pixels(PadSprite *sprite, const HpTiles *art, bool home) {
 			int ink = art->tiles[entry & 1023][i / 2] >> ((i & 1) * 4) & 15;
 			/* Wind the two arms at final resolution so a turn never
 			 * disappears between adjacent rows of the smaller pad. */
-			if (!home && ink >= BN6_HP_EXIT_FIRST && ink < BN6_HP_EXIT_FIRST + BLUE_STEPS)
+			if (!home && ink >= BN6_HP_EXIT_FIRST && ink < BN6_HP_EXIT_FIRST + BN6_HP_EXIT_COLOURS)
 				ink = hp_link_ink((x - 31.5) * 70 / 56, (y - 15.5) * 44 / 32 + 2, true);
 			int tile = x / 32 * 16 + y / 8 * 4 + x / 8 % 4;
 			sprite->tiles[tile][y % 8 * 4 + x % 8 / 2] |= (uint8_t)(ink << ((x & 1) * 4));
@@ -50,8 +50,8 @@ static void colours(PadSprite *sprite, const HpTiles *art, bool home, int step) 
 	const uint8_t *base = art->pal[BN6_HP_BLUE_BANK];
 	memcpy(p, base, 32);
 	if (!home) hp_link_colours(p, (unsigned)step);
-	else for (int i = 0; i < BLUE_STEPS; ++i)
-		memcpy(p + 2 * (BN6_HP_EXIT_FIRST + i), base + 2 * (BN6_HP_EXIT_FIRST + (i + step) % BLUE_STEPS), 2);
+	else for (int i = 0; i < BN6_HP_EXIT_COLOURS; ++i)
+		memcpy(p + 2 * (BN6_HP_EXIT_FIRST + i), base + 2 * (BN6_HP_EXIT_FIRST + (i + step) % BN6_HP_EXIT_COLOURS), 2);
 }
 
 /* The Glitch fork keeps its colour shifts and torn rows. Between
@@ -82,7 +82,7 @@ static void frames(PadSprite *s, const uint8_t *original, const HpTiles *art, bo
 	put32(s->size, sizeof s->tiles);
 	put32(s->bank, 32);
 	memcpy(s->sub, data + get32(first + BN6_LOOK_FRAME_SUB), sizeof s->sub);
-	int n = home ? BLUE_STEPS : HP_LINK_STEPS;
+	int n = home ? BN6_HP_EXIT_COLOURS : HP_LINK_STEPS;
 	for (int k = 0; k < n; ++k) {
 		colours(s, art, home, k);
 		uint8_t *obj = s->objects[k];

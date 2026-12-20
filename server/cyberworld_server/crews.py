@@ -58,7 +58,7 @@ VITALS_WAIT = SPEC["crew_vitals_ms"] / 1000  # a crew told its members' HP and l
 
 def on_screen(dx, dy, reach):
     """Whether one standing (dx, dy) world units from another stands within reach (wide, high) of him in the
-    picture: BN6's projection, dx + dy across and (dy - dx) / 2 down (src/online/map_label.c)."""
+    picture: BN6's projection, dx + dy across and (dy - dx) / 2 down (src/gfx/map_label.c)."""
     wide, high = reach
     return abs(dx + dy) <= wide and abs(dy - dx) <= 2 * high
 

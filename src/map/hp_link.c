@@ -63,7 +63,7 @@ static bool link_tile(HpTiles *art, uint16_t *entry, int x, int y) {
 	for (int i = 0; i < 64; ++i) {
 		int shift = (i & 1) * 4;
 		int ink = (copy[i / 2] >> shift) & 15;
-		if (ink < BN6_HP_EXIT_FIRST || ink >= BN6_HP_EXIT_FIRST + 4) continue;
+		if (ink < BN6_HP_EXIT_FIRST || ink >= BN6_HP_EXIT_FIRST + BN6_HP_EXIT_COLOURS) continue;
 		int u = (i % 8) ^ ((e & 0x400) ? 7 : 0);
 		int v = (i / 8) ^ ((e & 0x800) ? 7 : 0);
 		int colour = hp_link_ink(x + u + 0.5, y + v + 2.5, false);

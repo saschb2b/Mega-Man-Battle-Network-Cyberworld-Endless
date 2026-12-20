@@ -1,7 +1,7 @@
 /* A name over a head on BN6's map: where a place of the map shows in the
  * picture, by BN6's displayed camera, and the dark plate a name stands on.
- * The Net Square's players (online_labels.h) and a dive's divers
- * (dive_people.h) are named by it. Our own drawing over the game's
+ * The Net Square, the shared dive and the archive desk in Lan's HP
+ * share the same camera projection. Our own drawing over the game's
  * picture (at P.core_x, P.core_y); it reads the game and changes nothing. */
 #ifndef CW_MAP_LABEL_H
 #define CW_MAP_LABEL_H

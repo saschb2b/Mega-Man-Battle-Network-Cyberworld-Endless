@@ -11,6 +11,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
 | Path | Contents |
 | --- | --- |
 | `src/audio/radio_music.c`, `radio_music.h` | [Crosstalk's](../game/crosstalk.md) three voices. The muted line drops out at the crossing. |
+| `src/gfx/map_label.c`, `map_label.h` | Project a map point through the displayed camera for the archive desk, Net Square and shared dives. Draw nameplates and the player cursor. |
 | `src/gfx/pet_type.c`, `pet_type.h` | [PET typography](../engine/ui.md#display-density) on larger screens. The game builds the letter masks from the loaded chat font and the engine's own letters. |
 | `src/gfx/portrait.c`, `sprite_frame.h` | Shared virus palettes for setup and the [den](../game/virus-partner.md). Body and accessory frames share a pivot. The lawn can cache a frame without its battle shadow. |
 | `src/gfx/second_art.c`, `second_art.h` | Chip icons and art read from the ROM for either screen and the gift picker. |
