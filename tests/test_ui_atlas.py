@@ -82,6 +82,21 @@ class Atlas(unittest.TestCase):
             self.assertNotIn(data['build'], html)
             self.assertEqual(json.loads(re.search('id="catalog">(.+?)</script>', html)[1])['build'], data['build'])
 
+    def test_launcher_uses_an_isolated_home_and_the_whole_window(self):
+        story = next(s for s in self.stories if s.key == 'launcher')
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / '.build').mkdir()
+            with patch.object(ui_capture.cw, 'ROOT', root), patch.object(ui_capture.play, 'stop'), \
+                    patch.object(ui_capture.cw, 'begin', side_effect=RuntimeError('before launch')) as begin:
+                for display, size in [(None, '240x160'), ([61], '720x480')]:
+                    with self.assertRaisesRegex(RuntimeError, 'before launch'):
+                        ui_capture.play_story(story, 'test', display)
+                    home, spec = begin.call_args.args
+                    _, args, env, _ = ui_capture.cw.parse_start(spec)
+                    self.assertEqual(env['HOME'], home)
+                    self.assertEqual(args[args.index('--size') + 1], size)
+                    self.assertFalse(Path(home).exists())
+
     def test_pixel_and_timing_changes(self):
         s = self.stories[0]
         with patch.object(ui_capture, 'encoded', side_effect=str), patch.object(ui_capture, 'play_story') as run:

@@ -3,6 +3,7 @@ same verified story. No game state, cartridge data or saves in the output."""
 import base64
 import io
 from pathlib import Path
+import shlex
 import tempfile
 
 import cw
@@ -16,6 +17,13 @@ def play_story(story, binary, display=None):
     zero-based frame being drawn. Schedule the display replay one earlier."""
     with tempfile.TemporaryDirectory(dir=Path(cw.ROOT) / '.build', prefix='ui-') as home:
         spec = 'CYBERWORLD_ONLINE_LOCAL=1 ' + story.start
+        if story.start == 'launcher':
+            # The launcher shows the save directory and fills the entire
+            # window. Anchor that path at ~ and render at the requested
+            # size directly so the frame includes the title and buttons.
+            spec = f'HOME={shlex.quote(home)} ' + spec
+            if not display:
+                spec += ' --size 240x160'
         paths = []
         if display:
             paths = [Path(home) / f'd{i}.bmp' for i in range(len(display))]
