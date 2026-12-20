@@ -95,7 +95,8 @@ static void pave(const Home *h, const Sample *set) {
 			if (mask == 6) { diamond(h, p, set[2], false); mask = 4; }
 			bool mirror = mask == 4 || mask == 5 || mask == 11 || mask == 12;
 			if (mirror) mask ^= 6;
-			if (mask == 15 && h->page == AMBER) diamond(h, p, (Sample){ AMBER, 0, -5 }, false);
+			if (mask == 15 && h->page == GOLD) diamond(h, p, (Sample){ GOLD, 4, -1 }, false);
+			else if (mask == 15 && h->page == AMBER) diamond(h, p, (Sample){ AMBER, 0, -5 }, false);
 			else diamond(h, p, set[mask], mirror);
 		}
 }
@@ -103,35 +104,65 @@ static void pave(const Home *h, const Sample *set) {
 /* The tab protrudes one tile into the adjoining material. At a
  * mouth only these entries can be replaced without clipping a corner
  * of the room, or a branch. Offset along the original down-left run. */
-static void tab(const Home *h, Point p, bool flip, bool end) {
+static void tab(const Home *h, Point p, bool flip, bool end, bool outside) {
 	Point q = step(origin[GOLD], -5, end ? 5 : 1);
 	static const Point before[] = { { -2, 2 }, { -1, 2 }, { 0, 2 }, { 1, 2 }, { 0, 3 }, { 1, 3 }, { 2, 4 } };
 	static const Point after[] = { { 2, 1 }, { 3, 1 }, { 5, 2 } };
 	const Point *part = end ? after : before;
 	int n = end ? sizeof after / sizeof *after : sizeof before / sizeof *before;
+	if (end && !outside) --n;   /* the last tile belongs to the outer rim */
 	for (int k = 0; k < n; ++k) {
 		int dx = part[k].u, dy = part[k].v;
 		place(h, p, dx, dy, source(h->src[GOLD], q.u + dx, q.v + dy), flip);
 	}
 }
 
-/* A change of colour interlocks over three vertices. Keep the two
- * jigsaw ends and repeat the plain middle only. Read the run down-left
- * on the original. Reflect the entire strip for the other direction. */
-static void stripe(const Home *h, Point p, int n, bool flip) {
+/* Across a wider road, repeat Arrow's continuous tooth between
+ * the two ends from Ring. Its join runs from white to the main
+ * colour. Turn it through 180 degrees at the opposite end. The
+ * tooth starts in the preceding diamond and finishes in the next. */
+static void tooth(const Home *h, Point p, bool flip, bool turn) {
+	Point q = step(origin[ARROW], -4, 0);
+	for (int dy = turn ? -1 : 0; dy <= 2; ++dy) {
+		int start = dy == -1 ? 0 : dy == 1 ? -4 : -2;
+		int stop = dy == 1 || (turn && !dy) ? 4 : 2;
+		for (int dx = start; dx < stop; ++dx) {
+			int u = q.u + (turn ? 1 - dx : dx + 2), v = q.v + (turn ? -dy : dy - 1);
+			uint16_t e = source(h->src[ARROW], u, v);
+			place(h, p, dx, dy, turn ? e ^ 0xC00 : e, flip);
+		}
+	}
+}
+
+/* Read the run down-left on the original. Reflect the entire strip
+ * for the other direction. Only the plain middle repeats. */
+static void stripe(const Home *h, Point p, int n, int width, bool flip) {
+	for (int i = 0; i < width; ++i) {
+		Point edge = step(p, flip ? 0 : i, flip ? i : 0);
+		tab(h, edge, flip, false, i + 1 == width);
+		tab(h, step(edge, flip ? n : 0, flip ? 0 : n), flip, true, i + 1 == width);
+	}
 	for (int k = 1; k < n; ++k) {
 		int row = k == 1 ? -3 : k == n - 1 ? -6 : -7;
 		Point a = step(p, flip ? k : 0, flip ? 0 : k);
 		diamond(h, a, (Sample){ RING, -2, row }, flip);
-		diamond(h, step(a, !flip, flip), (Sample){ RING, -1, row }, flip);
+		diamond(h, step(a, flip ? 0 : width, flip ? width : 0), (Sample){ RING, -1, row }, flip);
+		if (width == 1) continue;
+		Point middle = step(a, !flip, flip);
+		if (k == 1 || k == n - 1) tooth(h, middle, flip, k == 1);
+		else diamond(h, middle, (Sample){ ARROW, -5, -4 }, flip);
 	}
-	tab(h, p, flip, false);
-	tab(h, step(p, flip ? n : 0, flip ? 0 : n), flip, true);
 }
 
-static bool straight(int x, int y, int dx, int dy) {
-	return floor_at(x, y) && floor_at(x - dx, y - dy) && floor_at(x + dx, y + dy)
-		&& !floor_at(x + dy, y + dx) && !floor_at(x - dy, y - dx);
+static int straight(int x, int y, int dx, int dy) {
+	if (floor_at(x - dy, y - dx)) return 0;
+	for (int width = 1; width <= 2; ++width) {
+		if (!floor_at(x, y) || !floor_at(x - dx, y - dy) || !floor_at(x + dx, y + dy)) return 0;
+		x += dy;
+		y += dx;
+		if (!floor_at(x, y)) return width;
+	}
+	return 0;
 }
 
 /* Gold's hanging sign includes a section of the rim above the
@@ -151,13 +182,14 @@ static void welcome(const Home *h, int x, int y) {
 static void roads(const Home *h, int dx, int dy) {
 	for (int y = 0; y < nm_cur->gh; ++y)
 		for (int x = 0; x < nm_cur->gw; ++x) {
-			if (!straight(x, y, dx, dy) || straight(x - dx, y - dy, dx, dy)) continue;
+			int width = straight(x, y, dx, dy);
+			if (!width || straight(x - dx, y - dy, dx, dy) == width) continue;
 			int n = 1;
-			while (straight(x + n * dx, y + n * dy, dx, dy)) ++n;
+			while (straight(x + n * dx, y + n * dy, dx, dy) == width) ++n;
 			if (h->page == GOLD && dy && n >= 6) {
-				stripe(h, vertex(h, x, y + 2), n - 2, false);
-				welcome(h, x, y);
-			} else if (n >= 3) stripe(h, vertex(h, x, y), n, dx != 0);
+				stripe(h, vertex(h, x, y + 2), n - 2, width, false);
+				welcome(h, x + width - 1, y);
+			} else if (n >= 3) stripe(h, vertex(h, x, y), n, width, dx != 0);
 		}
 }
 
@@ -246,7 +278,8 @@ static bool has_ring(int page, int room, Box b) {
 
 static void bed(const Home *h, Box b) {
 	if (h->page == GRID && b.h < 2) return;
-	if ((h->page == AQUA || h->page == AMBER) && b.w * b.h == 1) return;
+	if (h->page == AQUA && b.w * b.h == 1) return;
+	if (h->page == AMBER && (b.w == 1 || b.h == 1)) return;
 	if (h->page == LIME) { b.x += (b.w - 1) / 2; b.w = 1; }
 	if (h->page == AMBER) {
 		if (b.w > b.h) b.w = b.h;
@@ -310,7 +343,7 @@ bool nm_homepage_floor(const Learned *L, const TileGrid *g, uint16_t *map) {
 	Home h = { .page = a->number, .tw = g->tw, .th = g->th, .map = map };
 	const Sample *set = corners[h.page == RING || h.page == GOLD];
 	bool ok = load_page(&h, h.page) && load_page(&h, PINK);
-	if (ok) ok = load_page(&h, GOLD) && load_page(&h, RING);
+	if (ok) ok = load_page(&h, GOLD) && load_page(&h, RING) && load_page(&h, ARROW);
 	for (int k = 1; ok && k < 16; ++k)
 		if (set[k].x || set[k].y) ok = load_page(&h, set[k].page);
 	if (ok) {
