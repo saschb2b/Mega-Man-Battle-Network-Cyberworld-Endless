@@ -1477,9 +1477,16 @@ The game renders the video with battle music and sound effects only when
 you ask. **B** cancels the export. You can try again while the result is
 open. Leave the result and the game forgets the unsaved battle.
 
-To share a video, copy the `.mov` from **replays/** in your data folder.
-The filename starts with `win-` or `loss-` and includes the date and time.
-Nothing uploads automatically.
+**On Android**, stay on **RESULT**. When **Saved** appears, press
+**SELECT** again for **Share video**. Choose an app, such as Discord,
+then choose where to send the attached video. If you back out, you can
+share again without rendering a second time. The movie stays in the
+app's private folder. The share action lasts until you leave the result.
+
+**On PortMaster**, copy the `.mov` from `ports/cyberworld/replays/`
+and attach it to your message. On a computer, look in **replays/** in
+your data folder. The filename starts with `win-` or `loss-` and includes
+the date and time. Nothing uploads automatically.
 
 Available on PortMaster handhelds and other native mGBA builds except
 New 3DS. The browser, PSP, Battle Lab, Virus Battler and online Arena
