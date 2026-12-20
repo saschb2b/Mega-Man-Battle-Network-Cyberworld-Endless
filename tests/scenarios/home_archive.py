@@ -142,7 +142,7 @@ MANY['send-all'] = dict(
         ('keep', 'folder chips saves'),
     ] + ALL + [
         ('do', 'press B; wait 10'), ('expect', 'terminal~ready rows 12'), ('same', 'folder chips saves'),
-        ('do', 'press RIGHT; wait 10'), ('expect', 'terminal~item 4'),
+        ('do', 'press RIGHT; wait 10'), ('expect', 'terminal~item 3'),
         ('do', 'press START; wait 8; ' + YES), ('expect', 'terminal~notice 1'), ('moved', 'chips', -12),
     ] + READ + [
         ('same', 'folder'), ('moved', 'saves', 1), ('expect', 'spares~131Ax2'),

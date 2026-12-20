@@ -5,7 +5,7 @@
 #include "save.h"
 #include <stdio.h>
 
-enum { FILE_READY, FILE_NEED, FILE_DONE, FILE_TABS, FILE_ROWS = 4 };
+enum { FILE_READY, FILE_NEED, FILE_DONE, FILE_TABS, FILE_ROWS = 3 };
 enum { FILE_AUTO, FILE_SEND, FILE_ARENA, FILE_ACTIONS };
 enum { FILE_NONE, FILE_ONE, FILE_MEAL, FILE_ALL, FILE_REPLACE, FILE_DISCARD };
 typedef struct {
