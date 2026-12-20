@@ -483,6 +483,16 @@ window of 29 x 53 panels along the grid's diagonals, the screen rectangle
 the game's tile map buffer holds (0x13FF4 bytes, up to the coordinate
 data); `netmap.c` centres it on that rectangle.
 
+The [census](../../multirom/status.md) caught seed 3961448323 at depth
+16 in Nebula Area. After floor selection its origin in the source art
+put the rightmost panel 640 pixels from centre and the leftmost 512.
+The two planes needed 176 by 124 tiles, beyond the buffer. Where the
+usual placement overflows, `netmap_frame.c` now counts the art's offset
+in the midpoint and moves the origin by whole panels. That layer fits
+at 160 by 122. The floor, objects, tile phase and padding stay intact.
+`tests/test_mapslot.c` holds its extremes and a fitting map whose origin
+must stay as it was.
+
 Walkways, the floor panels in no 2x2 block of floor, are drawn in the
 area's second floor, learned from the same source map by its hue
 (`walk_styles` in `src/core/rom.c`): Central's blue catwalks, Seaside's

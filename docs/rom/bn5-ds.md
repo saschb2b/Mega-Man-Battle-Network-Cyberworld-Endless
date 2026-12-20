@@ -83,6 +83,21 @@ digest. A new ROM revision needs its own checks.
 | `BN5_DS_LIB_NAVI_HP` | ARM9 at file offset `0xF1DB8`, twelve rows of ten little-endian halfwords. | Locate the six Team Colonel rows by matching GBA offset `0x4F968` at DS `0xF1E30`. The preceding six have ids lower by six and all nine mission values in common with their partners. |
 | `BN5_GUEST_SONGS` | GBA bus address `0x08155BF4` in the differential guest only. | Follow the original song player's table pointer and step by eight bytes per song. The DS view uses `BN5_DS_SONGS` instead. |
 
+The [census](../multirom/status.md) follows INFO lists 0, 1, 2, 3 and
+7 through all 209 SDAT files. Read the file ID as a halfword. Wave
+archives 81 and 82 have flags above it. At +56 the SBNK and SWAR
+counts precede the entries at +60. The 83 wave archives hold 493
+samples. Their instrument references divide them into 80 for effects,
+127 for music and 286 for voices. Voice calls (242) are distinct from
+samples. File 208 is an 879,400-byte STRM outside `BN5_DS_SOUND_BYTES`.
+The loader stages neither a playable stream nor a voice-call sequencer.
+
+The credits (song 29) leave program zero blank. Its twelve zero bytes
+do not name a sample. The song packer includes program zero by default,
+so this used to stop the copy even though the Jukebox could play the
+source. Check the DS sequence selections and the independent packing
+test in `tools/census_audio.py`. The blank entry stays zero in the copy.
+
 ## Battle themes and sound effects
 
 The five extra battle themes use SDAT files 36–40 and music bank 81.

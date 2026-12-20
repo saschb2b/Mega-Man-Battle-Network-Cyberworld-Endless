@@ -599,7 +599,7 @@ build/host/test_online_frame_wire: tests/test_online_frame_wire.c tools/online_f
 
 # the maps' Mystery Data lists as mapslot.c leaves them, in a made-up ROM's
 # tables (issue #122)
-TEST_MAPSLOT_SRCS := tests/test_mapslot.c src/map/mapslot.c src/map/lz.c src/emu/flags.c
+TEST_MAPSLOT_SRCS := tests/test_mapslot.c src/map/netmap_frame.c src/map/mapslot.c src/map/lz.c src/emu/flags.c
 build/host/test_mapslot: $(TEST_MAPSLOT_SRCS) src/*/*.h
 	@mkdir -p build/host
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) -D_DEFAULT_SOURCE $(if $(WERROR),-Werror) \

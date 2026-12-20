@@ -4,6 +4,7 @@ import ctypes
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,15 @@ void unload(int id) {
     *slot = (XRom){0};
 }
 '''
+
+
+def build_probe(program, source):
+    """Compile a local read-only registry probe, stripping unused engine dependencies."""
+    includes = ['-I' + str(d) for d in (ROOT / 'src').iterdir() if d.is_dir()]
+    strip = '-Wl,-dead_strip' if sys.platform == 'darwin' else '-Wl,--gc-sections'
+    subprocess.run(['cc', '-std=c11', '-D_DEFAULT_SOURCE', '-O1', '-ffunction-sections',
+                    '-fdata-sections', strip, *includes, '-x', 'c', '-', '-o', program],
+                   input=source, text=True, cwd=ROOT, check=True)
 
 
 @contextmanager
