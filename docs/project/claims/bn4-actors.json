@@ -1,11 +1,11 @@
 {
   "branch": "bn4-actors",
-  "what": "BN4's chips on actors and obstacles (TimeBomb's actor runner), and a BN4 spec's cracked and grass panels for AquaUp and GreenWd (units-c)",
+  "what": "BN4 actor chips, barriers, the remaining support chips and NetBattle bug transfer",
   "takes": {
     "song_slots": [
       [
         "0x243",
-        "0x27F"
+        "0x25F"
       ]
     ]
   },
@@ -23,7 +23,19 @@
     "BN4 chip GodHammr",
     "BN4 chip MetlGer1",
     "BN4 chip MetlGer2",
-    "BN4 chip MetlGer3"
+    "BN4 chip MetlGer3",
+    "BN4 chip BugChain",
+    "BN4 chip BlakBarr",
+    "BN4 chip Marking",
+    "BN4 chip ThunPlus",
+    "BN4 chip AquaPowr",
+    "BN4 chip WoodPowr",
+    "BN4 chip BlakWeap",
+    "BN4 chip CannMode",
+    "BN4 chip SwrdMode",
+    "BN4 chip FinalGun",
+    "BN4 chip RedSun",
+    "BN4 chip BlueMoon"
   ],
   "run": false
 }

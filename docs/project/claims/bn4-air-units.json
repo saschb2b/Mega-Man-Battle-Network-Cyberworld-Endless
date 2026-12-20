@@ -1,6 +1,6 @@
 {
   "branch": "bn4-air-units",
-  "what": "BN4's AirHoc1-3 with their Program Advance PitHoky1-3, Blizzard with HeatBrth, ElecShok and WoodPwdr (family 0x33, one unit), and the dark Program Advance DarkNeo (the dark-2 line)",
+  "what": "BN4 attack families, including family 0x33, and the misc and support units below",
   "takes": {
     "song_slots": [
       [
@@ -10,7 +10,7 @@
     ],
     "attack_families": [
       [
-        "0xF9",
+        "0xF7",
         "0xFB"
       ]
     ],
@@ -32,7 +32,19 @@
     "BN4 chip HeatBrth",
     "BN4 chip ElecShok",
     "BN4 chip WoodPwdr",
-    "BN4 PA DarkNeo"
+    "BN4 PA DarkNeo",
+    "BN4 chip GunSol1",
+    "BN4 chip GunSol2",
+    "BN4 chip GunSol3",
+    "BN4 chip GunSolEX",
+    "BN4 chip Binder1",
+    "BN4 chip Binder2",
+    "BN4 chip Binder3",
+    "BN4 chip Ball",
+    "BN4 chip SandRing",
+    "BN4 chip CircGun1",
+    "BN4 chip CircGun2",
+    "BN4 chip CircGun3"
   ],
   "run": false
 }
