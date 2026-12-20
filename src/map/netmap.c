@@ -21,6 +21,7 @@
 #include "lz.h"
 #include "net_shapes.h"
 #include "netmap_extra.h"
+#include "netmap_frame.h"
 #include "netmap_learn.h"
 #include "netmap_pads.h"
 #include "netmap_paste.h"
@@ -112,8 +113,6 @@ unsigned netmap_road_hues(int area) { return net_area_def(area) && learn_area(ar
 int netmap_scenery;
 LegalStats netmap_legal;
 LastMap nm_last;
-
-MapPlace nm_place;
 
 /* ---- layout <-> world ---- */
 
@@ -592,21 +591,8 @@ static uint16_t *pick_map(const Learned *L, int tw, int th, bool props) {
 }
 
 static bool write_tilemap(const Learned *L) {
-	/* extent of the floor around the world origin */
-	int umax = 0, vmax = 0;
-	for (int y = 0; y < nm_cur->gh; ++y)
-		for (int x = 0; x < nm_cur->gw; ++x) {
-			if (!nm_cur->cell[y * nm_cur->gw + x]) continue;
-			int X, Y;
-			netmap_world(x, y, &X, &Y);
-			int u = abs(X + Y), v = abs((Y - X) / 2);
-			if (u > umax) umax = u;
-			if (v > vmax) vmax = v;
-		}
-	int tw = 2 * ((umax + 64 + 7) / 8), th = 2 * ((vmax + 48 + nm_cur->rise + 7) / 8);
-	if ((tw & 1) != (L->tw & 1)) ++tw;   /* same tile phase as the source */
-	if ((th & 1) != (L->th & 1)) ++th;
-	if (tw > 255 || th > 255 || (size_t)tw * th * 4 > BN6_TILEMAP_MAX) return false;
+	int tw, th;
+	if (!nm_frame_size(nm_cur, L, &tw, &th)) return false;
 	size_t cells = (size_t)tw * th;
 	uint16_t *map;
 	NM_TIMED(pick, map = pick_map(L, tw, th, true));
@@ -650,25 +636,6 @@ static bool write_tilemap(const Learned *L) {
 	nm_last.map = map;
 	nm_last.tw = tw;
 	nm_last.th = th;
-	return true;
-}
-
-/* Centres the floor on the world origin, across (x - y) and up and down
- * (x + y) the screen; false without floor. */
-static bool centre(const NetLayout *lay) {
-	int u0 = 1 << 30, u1 = -(1 << 30), v0 = 1 << 30, v1 = -(1 << 30);
-	for (int y = 0; y < lay->gh; ++y)
-		for (int x = 0; x < lay->gw; ++x)
-			if (lay->cell[y * lay->gw + x]) {
-				if (x - y < u0) u0 = x - y;
-				if (x - y > u1) u1 = x - y;
-				if (x + y < v0) v0 = x + y;
-				if (x + y > v1) v1 = x + y;
-			}
-	if (u1 < u0) return false;
-	int cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
-	nm_place.gx0 = (cu + cv) / 2;
-	nm_place.gy0 = (cv - cu) / 2;
 	return true;
 }
 
@@ -743,14 +710,14 @@ bool netmap_build(int area, const NetLayout *lay) {
 	nm_cur = lay;
 	nm_place.ex = L->ex;
 	nm_place.ey = L->ey;
-	if (!centre(lay)) return false;
+	if (!nm_centre(lay, L, !lay->locked)) return false;
 	netmap_legal = (LegalStats){ 0, 0 };
 	/* (the stripes as the floor is, and again as the legalizer left it) */
 	bool keep_pads = pad_look && L->pads_seen;
 	if (striped) make_stripes(keep_pads);
 	if (lay->locked) {
 		NM_TIMED(fix, legalize(L, lay));
-		centre(lay);
+		if (!nm_centre(lay, L, true)) return false;
 	}
 	if (striped) make_stripes(keep_pads);
 	nm_cur = lay = nm_pads_drawn(lay, L->def);   /* (a pad the legalizer notched drawn on its whole rectangle, netmap_pads.c) */

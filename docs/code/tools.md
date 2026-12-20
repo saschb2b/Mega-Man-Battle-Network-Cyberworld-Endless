@@ -11,6 +11,11 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
 | Path | Contents |
 | --- | --- |
 | `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, parameters, music headers, Slot-2 battle themes, effect programs and players, both teams’ HP and every portrait frame against the [Double Team DS map](../rom/bn5-ds.md). |
+| `tools/rom_census.py`, `tools/census_chips.py` | [Cartridge census](../multirom/status.md), source chip IDs, catalogue memberships and sightings by seed in the director's layer builds. |
+| `tools/census_storage.py` | The DS file table and loader ranges, GBA symbol and pointer coverage, sprite lists and mapped NaviCust tables. |
+| `tools/census_actors.py` | Enemy slots, formations, recipes and first encounters, joined by source and engine ID. |
+| `tools/census_audio.py` | DS sound archive and MP2K tables, instruments, Jukebox, attached effects, requested themes and copy checks. |
+| `tools/census_world.py` | Counts map descriptors, components, animation scripts, kits and battle backgrounds in the three engine views and checks the DS stage files. |
 | `tools/rom_pair.py` | Builds the C loader for both edition checks. Tests edition selection, rejected GBA versions for BN5, a false digest and one slot per game. |
 | `tools/bn4_blue.py` | Checks the real [Blue Moon loader](../rom/bn4.md#blue-moon) against both local cartridges, including battle recipes, encounters, chips and drops. |
 | `tools/house_tv.py` | Packs a local video for the [living room TV](../world/home/town-remembers.md#the-living-room-tv) |

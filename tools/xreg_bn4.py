@@ -212,9 +212,9 @@ def bn4_code(c):
 CONV = {'bn6': lambda c: c, 'bn5': bn5_code, 'bn4': bn4_code}
 
 
-def name(rom, game, i):
+def name(rom, game, i, *, archive=None):
     """chip i's name in BN6's codes, 19 at most (XCHIP_NAME less its end)"""
-    arch = NAMES[game][i >> 8]
+    arch = NAMES[game][i >> 8] if archive is None else archive
     p, out = arch + struct.unpack_from('<H', rom, arch + 2 * (i & 0xFF))[0], []
     while rom[p] < 0xE5 and len(out) < 19:
         c = CONV[game](rom[p])

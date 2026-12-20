@@ -32,6 +32,85 @@ The check exercises the remaining four assignments separately.
 The report lists each pending chip by source id so changes to the
 [chip registry](chip-registry.md) can be checked in a running build.
 
+## Cartridge census and generated layers
+
+Build the host and point `tools/rom_census.py` at an uncompressed US
+set. The tool checks all three digests and uses the game's C loader
+for the DS view and Blue Moon conversion. If both BN4 versions are
+present, Red Sun wins. Choose a directory with only Blue Moon as BN4
+to check it separately. The December measurement used Red Sun.
+
+```sh
+CI=1 python3 tools/cw.py build host
+python3 tools/rom_census.py --runs 512 --bn4-baseline '948cc1901^'
+```
+
+The default is 16 runs. `--first 173 --runs 1` repeats the cycle containing
+the [tile map regression](../world/level-design/generator.md). The optional
+baseline is a git revision before the BN4 batch. The local files
+under `.build/census/` are `report.md`, `chips.csv` the actor, map, audio and layer CSV files, and `census.json`.
+They carry IDs and measures only. The CSV includes the first seed, depth
+and area for each observed channel. The JSON includes every sampled
+layer, the actor and map joins, [audio](../rom/bn5-ds.md) assignments,
+[animation](../rom/graphics.md) references and physical coverage.
+
+The chip tables comprise 411 Gregar, 424 DS and 389 Red Sun records.
+Every row counts, including the sentinel, reused IDs, pseudo-chips,
+blank slots and advances. The ordinary catalogues contain 247, 259
+and 254 run IDs respectively. The union of the two older catalogues
+contains 401. Shared IDs can appear through more than one game.
+
+Of the former 82 pending BN4 records, 55 enter ordinary catalogues,
+17 are dark-power Navi prizes and two enter the flame. Three are
+Real-Op orders in the Battle Lab, one is a NetBattle loan and four
+are deliberately excluded. There are ten BN4 flame offers in all.
+The catalogue check tests that restricted records stay out. A PA
+result paired by name does not assert that every recipe is obtainable
+with a particular folder.
+
+The director builds the first 19 depths of each seeded cycle with
+the default extras, without simulating player inventory or choices.
+The trace reads the installed Mystery Data and only a dealer with
+a script, the flame, the first encounter and the guardian. It counts
+a placement before pickup or purchase. Older Nets lets the ordinary
+pool picker draw half its eligible rolls from the area's game on
+older ground, or the combined catalogue in the deep. This percentage
+does not apply to every reward or every dealer slot.
+
+The December sweep built 9,728 ordinary layers (512 cycles). All
+539 distinct ordinary IDs appeared. Of the 55 newly eligible BN4 chips,
+55 appeared in Mystery Data (891 placements) and 54 in dealer stocks
+(564 entries). JunkMnSP was seen only in Mystery Data. Blizzard (run
+ID 635) was in stock at seed 3960141688, depth 3, and in Mystery Data
+at seed 3960189202, depth 2. First encounters covered 60 of 65 engine
+virus families, including all nine ordinary BN4 families. Guardians
+included 42 identities. Every one of the ten BN4 flame offers occurred.
+These are measures of seeded placements, independent of how often
+players reach, buy or use them.
+
+The 39 kits divide into 29 ordinary, Undernet Zero on the secret
+route and nine Liberation boards. Across the two GBA cartridges and
+the DS view, 251 maps decode. Kits use 68 floor sources, 15 of 22 Net
+tile sets, 34 of 61 Net backdrop records and 32 of 54 populated battle
+background IDs. Of 338 distinct scripts across the map and battle
+tables, 147 are referenced by kits. There are 67 real-world scripts.
+A donor need not lead a layer. Home and town uses are tracked separately.
+
+The 1,106 actor IDs include repeats and player forms. Six BN4 virus
+families lack a recipe or a counterpart. Their first IDs are 19, 37,
+61, 73, 79 and 97. Source lists and translated battles have separate
+counts. Ordinary BN4 territory encounters use Gregar's records and
+can also meet BN4 families through generated groups.
+
+The physical scan accounts for all 4,478 DS file slots, even the 425
+outside the named index. It measures overlaps with loader reads after
+merging repeated spans. The two GBA scans examine every aligned word
+against the symbol index. Pointer candidates can be unrelated numbers
+or code addresses. The final sprite list has an inferred end. Missing
+headers in the prepared view need not be missing from the cartridge.
+The census covers identified tables. It cannot certify that every
+graphic, branch of a script or undocumented data block has been found.
+
 ## Checklist
 
 - [x] [Double Team DS (USA)](../rom/bn5-ds.md) is the sole BN5 source.

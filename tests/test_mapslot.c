@@ -13,6 +13,7 @@
 #include "bytes.h"
 #include "emu.h"
 #include "mapslot.h"
+#include "netmap_frame.h"
 #include "run.h"
 
 #define ROM_BASE 0x08000000u
@@ -101,7 +102,29 @@ static uint32_t install_layer(int group, int number) {
 	return list;
 }
 
+/* The extreme panels of seed 3961448323 at depth 16. The source's
+ * origin shifts the right edge two panels beyond the left's extent. */
+static void frame_test(void) {
+	static Learned art;
+	static uint8_t cells[48][48];
+	NetLayout lay = { .gw = 48, .gh = 48, .cell = &cells[0][0], .rise = 64 };
+	nm_place = (MapPlace){ .ex = 4, .ey = 28 };
+	assert(!nm_centre(&lay, &art, true));
+	cells[26][12] = cells[8][30] = cells[41][42] = C_PATH;
+	int tw, th;
+	assert(nm_centre(&lay, &art, false));
+	assert(!nm_frame_size(&lay, &art, &tw, &th) && tw == 176 && th == 124);
+	assert(nm_centre(&lay, &art, true));
+	assert(nm_frame_size(&lay, &art, &tw, &th) && tw == 160 && th == 122);
+	/* A fitting layout keeps its placement and its source's odd phase. */
+	lay.rise = 0;
+	art.tw = art.th = 1;
+	assert(nm_centre(&lay, &art, true) && nm_place.gx0 == 32 && nm_place.gy0 == 28);
+	assert(nm_frame_size(&lay, &art, &tw, &th) && tw == 177 && th == 109);
+}
+
 int main(void) {
+	frame_test();
 	fixture();
 	/* Two bridges on the layer's slot, another map of its group, and
 	 * another group. A skipped row must not end the search (#1128). */
