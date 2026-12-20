@@ -156,6 +156,15 @@ def recipes(gba, ds, view):
     print(f'Installed source: {len(seen)} distinct CRC-checked ranges match, including DarkMegaMan and the chip helpers')
 
 
+def ds_card(ds, files, header, chip):
+    """Read the three native card fields, independent of the GBA art and the adapter's links."""
+    rec = header['CHIPS'] + header['CHIP_SIZE'] * chip
+    icon, picture, palette = struct.unpack_from('<IHH', ds, rec + 32)
+    return (word(ds, header['ARM9']) + icon - word(ds, header['ARM9_RAM']),
+            files['data/rom/c/card_pix.bin'][0] + picture * 16,
+            files['data/rom/c/card_clt.bin'][0] + palette * 16)
+
+
 def prepared(gba, ds, view, files, header):
     h = constants('bn5.h', 'BN5_')
     fields = constants('bn6_chips.h', 'BN6_CHIP_')
@@ -171,16 +180,18 @@ def prepared(gba, ds, view, files, header):
     for i in range(h['CHIPS']):
         p = h['CHIP_RECORDS'] + fields['RECORD_SIZE'] * i
         check(view[p:p + 32] == gba[p:p + 32], f'chip {i} parameters')
+        # Both teams' cards. The GBA reference aliases the other team's
+        # art and uses RAM for two palettes, so compare directly with A5TE.
+        native = ds_card(ds, files, header, i) if 301 <= i <= 314 else None
         for k, size in enumerate((128, 0x540, 32)):
             at = p + fields['ICON_PTR'] + 4 * k
             addr = word(gba, at) - BUS
-            if not 0 <= addr <= len(gba) - size:
-                check(k == 2 and i in (311, 312), f'unexpected RAM art for chip {i}')
-                rec = header['CHIPS'] + header['CHIP_SIZE'] * i
-                start = files['data/rom/c/card_clt.bin'][0] + struct.unpack_from('<H', ds, rec + 38)[0] * 16
-                dest = word(view, at) - BUS
-                check(0 <= dest <= len(view) - size and view[dest:dest+size] == ds[start:start+size], f'DS chip palette {i}')
+            if native:
+                start, dest = native[k], word(view, at) - BUS
+                check(0 <= start <= len(ds) - size and 0 <= dest <= len(view) - size
+                      and view[dest:dest+size] == ds[start:start+size], f'DS chip {i} art {k}')
                 continue
+            check(0 <= addr <= len(gba) - size, f'unexpected RAM art for chip {i}')
             check(word(view, at) == BUS + addr, f'chip {i} art address {k}')
             expected = gba[addr:addr + size]
             if k == 1 and 315 <= i <= 317:
@@ -188,7 +199,7 @@ def prepared(gba, ds, view, files, header):
                 start = bank + struct.unpack_from('<H', ds, rec + 36)[0] * 16
                 expected = ds[start:start + size]
             check(view[addr:addr + size] == expected, f'chip {i} art {k}')
-    print(f"Chip parameters and ROM art: {h['CHIPS']} records, including the DS picture at ids 315-317")
+    print(f"Chip parameters and ROM art: {h['CHIPS']} records, including 42 DS art fields at ids 301-314 and the DS picture at ids 315-317")
     for song in range(1, header['LAST_MUSIC'] + 1):
         row = header['SONGS'] + 8 * song
         addr = word(view, row) - BUS

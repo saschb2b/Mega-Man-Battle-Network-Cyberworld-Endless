@@ -24,7 +24,13 @@ def course(bn5):
     return steps
 
 
+# The two cards formerly sharing opposite-team pointers must also be distinct
+# from one another when all three cartridges are installed.
 MANY = {
+    'ds-teams': dict(START=START, NEEDS=('bn5', 'bn4'),
+                     GUARDS="Double Team DS keeps both teams' Giga pictures separate",
+                     STEPS=[step for name, card in (('BigHook', '302 H'), ('OmegaRkt', '764 R'), ('HolyDrem', '314 H'))
+                            for step in (('do', f'chip {card} 1'), ('expect', f'folder~first {name}'), ('expect', 'foldercard=own'))]),
     'bn6': dict(START=START, NEEDS=(), GUARDS="Falzar's Gigas' cards on BN6 alone: BN6's blank, not Gregar's Gigas' pictures",
                 STEPS=course(False)),
     'bn5': dict(START=START, NEEDS=('bn5',), GUARDS="... with BN5's ROM: BN5's own pictures for BigHook, BassAnly and CrossDiv",
