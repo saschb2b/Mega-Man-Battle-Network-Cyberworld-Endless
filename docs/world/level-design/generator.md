@@ -7,7 +7,7 @@ sources:
   - id: hub-walks
     resource: "Atlas a4:10 and a1:10 at 78ea0e5 (Team Colonel USA), b151d05b1 and a32a201a3 (Double Team DS USA), 20 December 2026"
     title: "Arrival to goal and dealer walks after floor fitting"
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:01:45Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:27:22Z }
 ---
 
 # The generator
