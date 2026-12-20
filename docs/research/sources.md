@@ -445,6 +445,12 @@ NaviCust](../rom/navicust.md) (BN5's NaviCust programs).
   found (no ROM of Team ProtoMan's is at hand to read the other side).
   Phoenix and DethPhnx carry neither bit and no row gives them; FinalGun's
   record is an unlisted pseudo-chip's.
+- **The pictures of both teams' Gigas.** Verified on 20 December 2026
+  with [the DS card comparison](../rom/bn5-ds.md) and the folder editor.
+  The GBA reference's shared picture for 305 and 308 showed a rocket
+  on BigHook too. Reading those records directly in Double Team DS
+  gives OmegaRkt the rocket and BigHook the hook. HolyDrem shows
+  MegaMan firing, where the GBA reference gave it MetrKnuk's fist.
 - **What the seven programs do.** Each sets a byte of MegaMan's NaviStats,
   read in one place each: SoulT+1 a Soul's turns (3 + it); MegaVirs and
   GigaVirs raise every enemy of a battle a version or two; SoulClen speeds

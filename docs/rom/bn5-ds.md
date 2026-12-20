@@ -51,8 +51,22 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`d67bc530250f4f1e0ca0f8bfbfb4357fca66af0c` before exposing it. The
+`2464ef424518de134bdde5fc45c8fbdc9474ed06` before exposing it. The
 differential's GBA guest cannot boot this view.
+
+**Both teams' cards.** A match somewhere in the file does not establish
+which chip owns a picture. The GBA reference points BigHook and OmegaRkt
+at the same picture. Following the DS records separates them. Record 308
+points to `0xBB0780` and 305 to `0xBAFD00`. HolyDrem (307) takes
+`0xBB0240`. The [folder check](chips.md) exercises the installed cards.
+
+The nine extra spans fill `0x75B000` through `0x75CDFF` in the existing
+view. They supply six icons and six palettes (301–303, 307–308, 314) and
+five pictures (the same IDs except 301). The PSP page allocator reserves
+these spans with the other DS data. This gap is too small for a 32 KiB
+gpSP page. A host test compiled with `__PSP__` wrote to every returned
+page and counted 75 pages both before and after the change, with no
+overlap. No extra ROM buffer is needed.
 
 The addresses below are file offsets unless marked as positions in the
 view. `src/emu/bn5_ds.h` names the boundaries. The three numerical tables
@@ -69,6 +83,7 @@ digest. A new ROM revision needs its own checks.
 | `rom_ds_links.inc` | `ds_call` names a Thumb BL site and destination. `ds_pointer` gives a view offset and a pointer in the engine's address space. | Compare branch targets after undoing the PC displacement and follow the pointers from the existing BN5 tables. |
 | `rom_ds_fields.inc` | Each row starts with a view offset. The table name identifies the operand, register, field, size or record to rebase. Matched Thumb control flow exposed DS BLX calls, the division helper, literal loads and the toolkit register. `calls`, `operands` and `records` in `rom_ds.c` express the GBA equivalents. | Check 460 distinct recipe ranges, seven more in `xnavi_darkmega.c` and 15 with CRCs in `bn5.h` and `bn5_chips.h`. All 482 match byte for byte. The original 5/460 measures the unconverted input only. |
 | `BN5_DS_CHIPS`, `BN5_DS_CHIP_SIZE`, `BN5_DS_VIEW_CHIP_SIZE` | The 424-record run at `0x429E8` was located by matching codes, damage and icon pointers at a 40-byte stride. Expand to 44 bytes. The field at +15 moves to +23. | Compare the first 32 bytes of every record, then every icon, picture and ROM palette. For the two RAM palettes compare with the DS palette bank below. |
+| Both teams' cards, `BN5_DS_ARM9_RAM` | Read records 301–314 at the stride above. The word at +32 points into ARM9. Subtract the load address from header field `0x28` and add the file offset from `0x20`. The two halfwords at +36 and +38 count 16-byte units into `data/rom/c/card_pix.bin` and `card_clt.bin`. | `tools/bn5_ds.py` follows each prepared pointer and compares the 128-byte icon, 1,344-byte picture and 32-byte palette with the corresponding DS record. This check is independent of the GBA art pointers. |
 | `BN5_DS_OTENKO_SPRITE` | Find Team Colonel sprite 3:49 by its complete bytes at DS file offset `0x605200`. | Follow `BN5_DS_VIEW_LISTS` to list 3, entry 0x49 in the view. Compare all `0x689` bytes at `0x3264E4` with that file range and the reference. |
 | Palettes for LeaderR and ChaosL | DS card field +38 in units of 16 bytes from `card_clt.bin` at `0xB7CC00` gives `0xB7EF40` and `0xB7EF60`. The original GBA pointers refer to RAM. | Follow prepared pointers at `0x217AC` and `0x217D8` to `0x735D84` and `0x735DA4`. Compare each 32-byte palette with the DS bank. |
 | `BN5_DS_CARD_PIX`, `BN5_DS_VIEW_PICTURE` | The allocation entry for `card_pix.bin` starts at `0xB7F400`. IDs 315–317 give picture 157 (record +36 in 16-byte units), used at view offset `0x731B64`. | Read that field in all three DS records and compare each 1,344-byte picture with the view. Their different DS picture is intentional. |
@@ -122,7 +137,8 @@ give loop start, sample count, data offset, block count and the byte
 and sample counts for a normal and a final block. There are 858 pairs
 of 512-byte blocks, then one pair of 351-byte blocks. Per channel this
 is 858 × 1,016 + 693 = 872,421 samples. Each block resets the IMA ADPCM
-predictor and step index. `ds_clips.c` decodes on the device clock,
+predictor and step index. A mono note uses one decoder and mirrors the
+output. A stereo block uses both. `ds_clips.c` decodes on the device clock,
 interpolating at 48 kHz with the fractional position carried between
 blocks. The main thread reads the file before connecting the mixer.
 A raw NDS needs at most 58,028 compressed bytes for a selected call

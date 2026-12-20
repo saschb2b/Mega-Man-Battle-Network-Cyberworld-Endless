@@ -7,8 +7,10 @@ after it is taken, and his program draft with BN5's SoulT+1 in a Soul form
 and without it in CROSS; CROSS's and the Soul forms' power then taken in
 the next battle, after a quit and CONTINUE."""
 
-# (onehit: a short fight; quiet: no random battle on the way to his arena)
+# The reward checks need the autopilot to survive ToadMan's opening attack.
+# Keep both Cross courses on the same seed and let the fight play out.
 BASE = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --dev onehit,quiet,'
+TOAD = BASE + 'hp=1000,'
 
 
 # (BN5's SoulT+1, BN6's program 48: in a guardian's program draft only
@@ -81,8 +83,8 @@ SOUL4_USED = [*ARRIVE[:6], ('do', 'chip 30 B 30; foes 205@52'), *unite(13, 30, 3
 MANY = {
     # (no form asked: a new run is CROSS since the forms came out from behind their flag, and ToadMan pays SpoutCross,
     # where the mix, every run's until then, paid ToadSoul)
-    'new-run-cross': dict(START=BASE.rstrip(',') + ' --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross')),
-    'cross-bn5-guardian': dict(START=BASE + 'form=1 --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross', soult=False) + CROSS_USED),
+    'new-run-cross': dict(START=TOAD.rstrip(',') + ' --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross')),
+    'cross-bn5-guardian': dict(START=TOAD + 'form=1 --guardian 29', NEEDS=('bn5',), STEPS=course('CROSS', 'SpoutCross', soult=False) + CROSS_USED),
     'soul-bn5-bn6-guardian': dict(START=BASE + 'form=2 --guardian 1', NEEDS=('bn5',), STEPS=course('SOUL BN5', 'NapalmSoul', soult=True) + SOUL_USED),
     # (SoulT+1 in a Soul form: the BeastOut helper's turn more, four a unison, where CROSS takes BeastOut)
     'soul-bn5-helper-turn': dict(START='layer --seed 15 --net-biome 0 --setup short,0,0,16,0 --dev god,quiet,hp=2000,form=2,souls=0x20,folder=181',
