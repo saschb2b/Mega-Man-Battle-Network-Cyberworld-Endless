@@ -139,8 +139,8 @@ Still far from clean, each a call of its own rather than the pick's:
   dropped: drawn as one floor (247, the pools in the walkways' red
   pattern, the stone ring gone), its pads apart (243, the pool a blob of
   purple in steps), every flag and lay of its entry (none nearer than
-  273 with the ring kept). Mending it means drawing the ring's outer
-  edge as the plateau's, over its wall, which no rule does yet.
+  273 with the ring kept). The [later pool pass](#gold-corners-steel-hubs-and-copybot-rims)
+  takes the outer edge and wall together from a raised plateau.
 - **BN4's Town Area** (249 on 15 November 2026): where a walkway meets a
   room (833 of 2734 breaks) and **a room's inside** (647 on 142 panels,
   4.6 a panel: the playtester's pale patches over a big platform, seed
@@ -780,12 +780,36 @@ counts for the 14 changed older rows. Seven older samples outside the
 two-seed run are still on file. The atlas reports missing comparisons
 and fails on an unbuilt layer or a hole left with repair enabled.
 
-**Edges to revisit.** Look for small green marks inside the gold Panel
-rim (x34, seed 104782 at depth 3) and broken ends on single red tracks
-in Undernet 4 (x39, web seed 15517). The rounded ends at (288, 736)
-and (128, 336) on 94/3 cut into nearby tracks when transplanted.
-The narrower trial still raised repairs from 16 to 56 over ten layers.
-CopyBot's stepped rims remain conspicuous on web seed 17803.
+## Gold corners, steel hubs and CopyBot rims
+
+Compare the two-seed atlas with the previous sweep above. These three
+areas account for 28 layers. All 28 passed their old allowances before
+the baseline changed. Their breaks fell from 9,117 to 5,866, nicks
+from 4,195 to 3,797 and repairs from 19 to 13. No holes remained.
+
+- At depth 3 on [Gold Panel](../world/level-design/comp-floors.md)
+  (x34, seed 104782), follow the two gold edges above an inside corner.
+  The green speck came from a join with a circuit. With ten seeds, all
+  155 such joins now match the other gold corners.
+- On Undernet 4 (x39, web seed 15517), look for a steel hub at each
+  single red track end. The rounded pieces at (288, 736) and (128, 336)
+  on 94/3 cut into nearby tracks. Even the narrower trial raised repairs
+  from 16 to 56. The two approaches at (800, 448) and (800, 576) on the
+  first plane share a closed side. One approach also completes the elbow
+  at three-way junctions. Check both shapes on the first layer of run
+  seed 1 at (220, -92). Repairs fell to 10 on the same ten maps.
+- On CopyBot Comp (15, web seed 17803), follow the pale rim along both
+  arms of the bent pool. Check the [wall and crystals](../world/level-design/side-pieces.md#copybot-pool-rims)
+  between the close rooms on route seed 9884 and the claw between the
+  small rooms at depth 3 on web seed 523660.
+
+With ten seeds per layout, all 140 layers had fewer breaks. The cells
+and coordinate hashes matched, including the claws' layer priorities.
+Breaks fell from 44,398 to 28,455 and nicks from 20,709 to 18,489.
+Fourteen Undernet layers gained up to 13 nicks each and one CopyBot
+layer gained one. On Undernet catwalks seed 70950 the steel hubs
+replace cut-off tracks, with 84 fewer breaks and 13 more nicks.
+Repairs fell from 112 to 96 with no new repair sites or holes left.
 
 ## Red Sun's Net plates and rings
 

@@ -395,6 +395,29 @@ End Area and Oran Area were tried and left: the cut finds 4 looks in each
 and none fits a layer. End Area's are the pins along its roads' upper rims
 and a raised warp pad (below, End Area's survey); Oran Area's are below.
 
+## CopyBot pool rims
+
+On CopyBot Comp's first plane the plateau at panel (2, -11), height
+32, has a complete cyan rim and a wall of purple ovals. A tile picked
+on the boundary of a generated room could show half a pink walkway.
+`plateau_draw` in `src/map/rim_runs.c` fits the five-panel pool to the
+room after projection. The corners and their neighbours stay in place,
+the middle repeats and the two straight rims meet diagonally in an
+inside corner. The round inlays repeat in screen rows so their halves
+line up across adjacent panels.
+
+The left wall supplies the right wall where the ladder dock would
+show. Two pendants clipped by the other pool come from one panel
+along the same face. Follow each column down to the next floor or the
+foot of the wall, whichever comes first. The crystals of a pool below
+can show in the gap. A transparent tile with a palette still leaves
+the wall behind it visible.
+
+Set the stair, pads and claws first and keep their tiles on both
+planes. The claw's position determines [who passes in front](#who-is-in-front-priorities-nm_sides_extra-verified-in-the-game).
+The [atlas checks](../../devtools/tile-test.md#gold-corners-steel-hubs-and-copybot-rims)
+include a pair of rooms where placing the new rim first cost a claw.
+
 ## What stands round a plateau (`ring_learn`, `nm_paste_rings`; verified on the maps and in the game)
 
 CopyBot Comp (0x85:4, its one map) raises two plateaus of five panels a

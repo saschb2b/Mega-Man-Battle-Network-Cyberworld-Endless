@@ -49,7 +49,10 @@ to use the art on a generated layer.
   on the small pads and x28 a loop with blue ones. Both have green
   paths. On x34 keep the continuous gold sheet the picker fits to the
   outline and set the big field’s green cross inside. The coloured
-  panel supplies both halves of a join where it meets gold.
+  panel supplies both halves of a join where it meets gold. Where two
+  gold edges meet above a gap, take the outer tiles of the gold field's
+  bottom panel on 8E:0. The similar join on 8C:7 leaves a green speck
+  on the inside corner.
 * **Dracky, x35.** On 81:3 the rose pads stand on the ground and the
   turquoise ones on the upper plane. Read the latter 64 pixels higher
   and give their colour to complete three-by-three pads. For wider
