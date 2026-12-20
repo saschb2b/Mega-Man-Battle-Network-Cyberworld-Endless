@@ -6242,12 +6242,12 @@ static void test_folders(void) {
 	CHECK(!meta_folder_open(FOLDER_ZCANON) && !meta_folder_open(FOLDER_BUSTING) && !meta_folder_open(FOLDER_LEAN), "folders: open on a new profile");
 	CHECK(meta_chip_watched(320) && meta_chip_watched(154) && meta_chip_watched(161) && !meta_chip_watched(1) && !meta_chip_watched(71),
 		"folders: the chips watched");
-	meta_chip_used(1);
+	meta_chip_used(1, true);
 	CHECK(!meta_folder_open(FOLDER_ZCANON), "folders: Z-Canon open after a Cannon");
-	meta_chip_used(320);
+	meta_chip_used(320, true);
 	CHECK(meta_folder_open(FOLDER_ZCANON), "folders: Z-Canon shut after GigaCan1");
 	/* a Recovery chip in act 1 keeps act 1 from counting; act 2 clean opens it */
-	meta_chip_used(154);
+	meta_chip_used(154, true);
 	run.depth = 3;
 	meta_guardian_deleted();
 	CHECK(!meta_folder_open(FOLDER_BUSTING), "folders: Busting open after an act with a Recov10");
@@ -6260,7 +6260,7 @@ static void test_folders(void) {
 	CHECK(meta_folder_open(FOLDER_BUSTING), "folders: Busting shut after act 2 without a Recovery chip");
 	/* (a Recovery chip in act 1 of another run is that run's) */
 	memset(&profile, 0, sizeof profile);
-	meta_chip_used(154);
+	meta_chip_used(154, true);
 	run.seed = 8;
 	run.depth = 3;
 	meta_guardian_deleted();
@@ -6276,9 +6276,9 @@ static void test_folders(void) {
 	profile.best_depth = 7;
 	CHECK(meta_folder_open(FOLDER_STEADY), "folders: Steady shut at layer 7");
 	CHECK(meta_chip_watched(257) && meta_chip_watched(221) && meta_chip_watched(280), "folders: the Navi chips watched");
-	meta_chip_used(1);
+	meta_chip_used(1, true);
 	CHECK(!meta_folder_open(FOLDER_NAVI), "folders: Navi open after a Cannon");
-	meta_chip_used(257);
+	meta_chip_used(257, true);
 	CHECK(meta_folder_open(FOLDER_NAVI) && !meta_folder_open(FOLDER_ZCANON), "folders: Navi shut after BlastMan, or Z-Canon opened with it");
 	/* (said on the summary as they open, the closest one named before) */
 	memset(&profile, 0, sizeof profile);
@@ -8440,14 +8440,14 @@ static void test_jobs(void) {
 	CHECK(jobs_vow_holds(&j, 1) && jobs_vow_holds(&j, 3) && !jobs_vow_holds(&j, 4), "a vow holds through its act, not past it");
 	/* their course */
 	jobs_dev(&j, 7, 1, false, JOB_CLEAN, 0);
-	CHECK(!jobs_battle(&j, true, 10, 100, 0) && j.got == 0, "a win that cost HP is no clean win");
-	CHECK(!jobs_battle(&j, false, 0, 100, 0) && j.got == 0, "a battle left is none");
-	CHECK(!jobs_battle(&j, true, 0, 900, 0) && j.got == 1, "a clean win counts, however long");
-	CHECK(jobs_battle(&j, true, 0, 900, 0) && j.state == JOB_DONE, "the second: done");
-	CHECK(!jobs_battle(&j, true, 0, 900, 0) && j.got == 2, "done, it counts no more");
+	CHECK(!jobs_battle(&j, true, 10, 100, 0, -1) && j.got == 0, "a win that cost HP is no clean win");
+	CHECK(!jobs_battle(&j, false, 0, 100, 0, -1) && j.got == 0, "a battle left is none");
+	CHECK(!jobs_battle(&j, true, 0, 900, 0, -1) && j.got == 1, "a clean win counts, however long");
+	CHECK(jobs_battle(&j, true, 0, 900, 0, -1) && j.state == JOB_DONE, "the second: done");
+	CHECK(!jobs_battle(&j, true, 0, 900, 0, -1) && j.got == 2, "done, it counts no more");
 	jobs_dev(&j, 7, 1, false, JOB_QUICK, 0);
-	CHECK(!jobs_battle(&j, true, 50, JOB_QUICK_FRAMES + 1, 0) && j.got == 0, "a win past ten seconds is no quick win");
-	jobs_battle(&j, true, 50, JOB_QUICK_FRAMES, 0);
+	CHECK(!jobs_battle(&j, true, 50, JOB_QUICK_FRAMES + 1, 0, -1) && j.got == 0, "a win past ten seconds is no quick win");
+	jobs_battle(&j, true, 50, JOB_QUICK_FRAMES, 0, -1);
 	CHECK(j.got == 1, "ten seconds to the frame counts");
 	jobs_dev(&j, 7, 1, false, JOB_EXPLORE, 0);
 	CHECK(!jobs_layer_left(&j, 2, 2) && j.state == JOB_TAKEN, "a layer of two Mystery Data is too few");
@@ -8467,25 +8467,41 @@ static void test_jobs(void) {
 
 static void test_new_jobs(void) {
 	for (unsigned seed = 1; seed <= 300; ++seed) {
-		unsigned offered = 0;
-		for (int depth = 1; depth <= 13; depth += 3) {
-			Job hand[JOB_ASKERS];
-			jobs_offers(seed, depth, hand);
-			for (int i = 0; i < JOB_ASKERS; ++i) offered |= 1u << hand[i].kind;
+		for (int cycle = 0; cycle < 3; ++cycle) {
+			unsigned offered = 0;
+			int chips = 0;
+			for (int position = 1; position <= CYCLE_LAYERS; position += 3) {
+				Job hand[JOB_ASKERS];
+				jobs_offers(seed, position + cycle * CYCLE_LAYERS, hand);
+				for (int i = 0; i < JOB_ASKERS; ++i) {
+					const Job *j = &hand[i];
+					CHECK(!(offered & (1u << j->kind)), "seed %u repeats a post", seed);
+					offered |= 1u << j->kind;
+					if (j->pay_kind == PAY_CHIP) {
+						++chips;
+						CHECK(j->pay && j->code <= 26, "chip and code on post %d", j->kind);
+					}
+				}
+				CHECK(hand[JOB_BOARD].pay_kind == PAY_HPMEMORY || hand[JOB_BOARD].pay_kind == PAY_CHIP, "a special prize every visit");
+				if (position != CYCLE_LAYERS) continue;
+				int club = hand[JOB_CLUB].kind, lab = hand[JOB_LAB].kind;
+				CHECK(club == JOB_FLASH || club == JOB_LOCK || club == JOB_RALLY, "a single victory can settle the Nest club challenge");
+				CHECK(lab == JOB_FIELD || lab == JOB_QUIET, "the Nest lab post takes one layer");
+			}
+			CHECK(chips == 11 && offered == (1u << JOB_KINDS) - 2, "seed %u cycle %d offers all jobs", seed, cycle);
 		}
-		CHECK(offered == (1u << JOB_KINDS) - 2, "seed %u visits all requests in five hands", seed);
 	}
 	Job j;
 	jobs_dev(&j, 1, 4, false, JOB_RANK, 0);
-	CHECK(!jobs_battle(&j, true, 0, 100, 8) && !j.got, "a rank 8 falls short");
-	CHECK(!jobs_battle(&j, true, 10, 100, 9) && jobs_battle(&j, true, 0, 100, 11), "rank 9 then S");
+	CHECK(!jobs_battle(&j, true, 0, 100, 8, -1) && !j.got, "a rank 8 falls short");
+	CHECK(!jobs_battle(&j, true, 10, 100, 9, -1) && jobs_battle(&j, true, 0, 100, 11, -1), "rank 9 then S");
 	jobs_dev(&j, 1, 4, false, JOB_STREAK, 0);
-	jobs_battle(&j, true, 0, 500, 7);
-	CHECK(!jobs_battle(&j, true, 1, 500, 7) && !j.got, "taking damage interrupts the streak");
-	CHECK(!jobs_battle(&j, true, 0, 500, 7) && jobs_battle(&j, true, 0, 500, 7), "two clean wins together");
+	jobs_battle(&j, true, 0, 500, 7, -1);
+	CHECK(!jobs_battle(&j, true, 1, 500, 7, -1) && !j.got, "taking damage interrupts the streak");
+	CHECK(!jobs_battle(&j, true, 0, 500, 7, -1) && jobs_battle(&j, true, 0, 500, 7, -1), "two clean wins together");
 	jobs_dev(&j, 1, 4, false, JOB_FLASH, 0);
-	CHECK(!jobs_battle(&j, true, 1, 300, 11) && !jobs_battle(&j, true, 0, 301, 11), "speed and HP both matter");
-	CHECK(jobs_battle(&j, true, 0, 300, 9), "five seconds exactly");
+	CHECK(!jobs_battle(&j, true, 1, 300, 11, -1) && !jobs_battle(&j, true, 0, 301, 11, -1), "speed and HP both matter");
+	CHECK(jobs_battle(&j, true, 0, 300, 9, -1), "five seconds exactly");
 	jobs_dev(&j, 1, 4, false, JOB_DRY, 0);
 	jobs_recovery(&j);
 	CHECK(j.state == JOB_FAILED && !jobs_guardian(&j, 100, 100, 900), "a Recovery chip ends the job");
@@ -8500,9 +8516,9 @@ static void test_new_jobs(void) {
 		CHECK(jobs_guardian(&j, hp, 100, 90) && (j.state == JOB_DONE) == (hp > 50), "strictly over half HP");
 	}
 	jobs_dev(&j, 1, 4, false, JOB_FIELD, 0);
-	jobs_battle(&j, true, 0, 900, 0);
+	jobs_battle(&j, true, 0, 900, 0, -1);
 	CHECK(!jobs_layer_left(&j, 3, 1) && !jobs_layer_left(&j, 3, 2), "clean win and two finds must share a layer");
-	jobs_battle(&j, true, 0, 900, 0);
+	jobs_battle(&j, true, 0, 900, 0, -1);
 	CHECK(jobs_layer_left(&j, 3, 2), "both conditions together");
 	jobs_dev(&j, 1, 4, false, JOB_PICK, 0);
 	CHECK(!jobs_layer_left(&j, 3, 2) && !j.got && !jobs_layer_left(&j, 3, 1) && jobs_layer_left(&j, 3, 1), "one apiece");
@@ -8510,6 +8526,36 @@ static void test_new_jobs(void) {
 	CHECK(!jobs_layer_left(&j, 3, 1) && !j.got && !jobs_layer_left(&j, 3, 3) && jobs_layer_left(&j, 3, 2), "two or more apiece");
 	jobs_dev(&j, 1, 7, false, JOB_SURVEY, 0);
 	CHECK(!jobs_layer_left(&j, 4, 4) && jobs_layer_left(&j, 4, 3) && j.got == 5, "survey adds finds up to its target");
+	jobs_dev(&j, 1, 4, false, JOB_LOCK, 0);
+	CHECK(!jobs_battle(&j, true, 0, 0, 0, -1) && !jobs_battle(&j, true, 0, 0, 0, 4), "unknown or too many panels");
+	CHECK(!jobs_battle(&j, false, 0, 0, 0, 2) && jobs_battle(&j, true, 0, 0, 0, 3) && j.pay == 163, "box them in for AreaGrab");
+	jobs_dev(&j, 1, 4, false, JOB_RALLY, 0);
+	CHECK(!jobs_battle(&j, true, 0, 0, 0, 9) && jobs_battle(&j, true, -1, 0, 0, 9) && j.pay == 161, "finish ahead for Recov300");
+	jobs_dev(&j, 1, 4, false, JOB_QUIET, 0);
+	for (int i = 0; i < 2; ++i) {
+		jobs_battle(&j, true, 5, 0, 0, 9);
+		CHECK(!jobs_layer_left(&j, i, i) && !jobs_layer_left(&j, 1, 0), "need sealed data and a win on the same layer");
+	}
+	jobs_battle(&j, true, 5, 0, 0, 9);
+	CHECK(jobs_layer_left(&j, 3, 0), "all left sealed");
+	jobs_dev(&j, 1, 4, false, JOB_SOLO, 0);
+	jobs_combo(&j, false, true);
+	CHECK(j.state == JOB_FAILED && !jobs_guardian(&j, 80, 100, 0), "a Navi chip breaks the bet");
+	jobs_dev(&j, 1, 4, false, JOB_SOLO, 0);
+	jobs_combo(&j, true, false);
+	CHECK(jobs_guardian(&j, 80, 100, 0) && j.state == JOB_DONE && j.pay == 8, "solo allows an Advance");
+	for (int hp = 0; hp <= 26; hp += hp ? 1 : 25) {
+		jobs_dev(&j, 1, 4, false, JOB_EDGE, 0);
+		CHECK(jobs_guardian(&j, hp, 100, 0) && (j.state == JOB_DONE) == (hp == 25), "one quarter and alive");
+	}
+	jobs_dev(&j, 1, 4, false, JOB_LINK, 0);
+	jobs_combo(&j, false, true);
+	CHECK(j.got == 1 && j.state == JOB_TAKEN, "one Navi left");
+	jobs_combo(&j, false, true);
+	CHECK(j.state == JOB_DONE, "two Navi chips");
+	jobs_dev(&j, 1, 4, false, JOB_LINK, 0);
+	jobs_combo(&j, true, false);
+	CHECK(j.state == JOB_DONE, "one Program Advance instead");
 }
 
 static void test_achievements(void) {
@@ -8547,15 +8593,49 @@ static void test_achievements(void) {
 	for (int k = 1; k < JOB_KINDS; ++k) achievement_paid(k);
 	achievements_refresh(false);
 	for (int i = 0; i < achievement_rows(3); ++i) CHECK(achievement_row(3, i).earned, "request emblem %d", i);
-	achievement_win(FOLDER_STANDARD);
-	achievement_win(FOLDER_STANDARD);
-	achievement_win(FOLDER_BLADE);
-	achievement_win(FOLDER_EMBER);
-	achievement_win(FOLDER_TIDE);
+	achievement_win(FOLDER_STANDARD, 0, 0);
+	achievement_win(FOLDER_STANDARD, 0, 0);
+	achievement_win(FOLDER_BLADE, 0, 0);
+	achievement_win(FOLDER_EMBER, 0, 0);
+	achievement_win(FOLDER_TIDE, 0, 0);
 	CHECK(achievement_row(6, 5).value == 4, "four different folders");
-	achievement_win(FOLDER_BREAKER);
+	achievement_win(FOLDER_BREAKER, 0, 0);
 	achievements_refresh(false);
 	CHECK(achievement_won_with(FOLDER_BREAKER) && achievement_row(6, 5).earned, "five folders, including late starts");
+	Run saved_run = run;
+	run.depth = 4;
+	run.home_depth = 0;
+	jobs_dev(&run.job, 1, 4, false, JOB_LINK, 0);
+	meta_chip_used(320, false);
+	CHECK(!achievement_row(7, 0).earned && !run.job.got, "a practice Advance counts for neither goal");
+	run.home_depth = 4;
+	meta_chip_used(257, true);
+	CHECK(!run.job.got, "a trip back cannot advance Link Test");
+	run.home_depth = 0;
+	meta_chip_used(320, true);
+	CHECK(achievement_row(7, 0).earned && run.job.state == JOB_DONE, "one live Advance meets both goals");
+	run = saved_run;
+	int grades[4] = { 0 };
+	for (int p = 0; p < achievement_pages(); ++p)
+		for (int i = 0; i < achievement_rows(p); ++i) {
+			AchievementRow r = achievement_row(p, i);
+			CHECK(r.grade >= EMBLEM_STANDARD && r.grade <= EMBLEM_GIGA, "grade for %s", r.name);
+			if (r.grade >= 1 && r.grade <= 3) ++grades[r.grade];
+		}
+	CHECK(achievement_total() == 59 && grades[1] == 18 && grades[2] == 34 && grades[3] == 7, "grade distribution");
+	CHECK(achievement_row(7, 3).earned, "both dares filed");
+	achievement_battle(-1, 601, 11, -1);
+	CHECK(!achievement_row(7, 1).earned && !achievement_row(7, 2).earned, "no rush or known panels");
+	achievement_battle(-1, 600, 11, 3);
+	CHECK(achievement_row(7, 1).earned && achievement_row(7, 2).earned, "both feats in one fight");
+	achievement_win(FOLDER_BLADE, 1, 6);
+	achievement_win(FOLDER_STANDARD, 1, 5);
+	CHECK(!achievement_row(7, 4).earned && !achievement_row(7, 5).earned, "combine conditions within one win");
+	achievement_win(FOLDER_STANDARD, 2, 6);
+	CHECK(achievement_row(7, 4).earned && achievement_row(7, 5).earned, "two trips and Standard at threat six");
+	profile.best_depth = 39;
+	achievements_refresh(true);
+	CHECK(achievement_row(7, 6).earned, "two complete cycles on record");
 	test_weekly = true;
 	achievement_earn(AC_CUP);
 	test_weekly = false;

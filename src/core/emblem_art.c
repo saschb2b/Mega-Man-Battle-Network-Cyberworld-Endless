@@ -21,6 +21,8 @@ static const int subjects[AC_COUNT] = {
 	[AC_STANDARD] = 1, [AC_BLADE] = 71, [AC_STORM] = 30, [AC_ZCANON] = 162,
 	[AC_BUSTING] = 5, [AC_LEAN] = 4, [AC_STEADY] = 158, [AC_NAVI] = 224,
 	[AC_EMBER] = 20, [AC_TIDE] = 181, [AC_BREAKER] = 163, [AC_VARIETY] = 82,
+	[AC_ADVANCE] = 73, [AC_SURGE] = 161, [AC_GRIDLOCK] = 167, [AC_DARES] = 182,
+	[AC_CLOCK] = 174, [AC_STOCK] = 1, [AC_TWICE] = 151,
 };
 
 static void glint(int x, int y, int size) {
@@ -83,12 +85,12 @@ void emblem_card(int x, int y, AchievementRow r, int tick) {
 	else if (r.pinned) look_new(x + 42, y + 58, "PIN");
 	else {
 		for (int i = 0; i < 3; ++i)
-			fill_rect(x + 45 + 6 * i, y + 59, 3, 3, LOOK_METAL_LO);
+			fill_rect(x + 45 + 6 * i, y + 59, 3, 3, i < r.grade ? PET_CYAN : LOOK_METAL_LO);
 	}
 }
 
-/* Unfilled sockets show the Library icon under blue glass. Gold contacts,
- * a white rim and the full-color icon mark an emblem already in the PET. */
+/* Unfilled sockets show the Library icon under blue glass. One, two or three
+ * lit contacts show the grade even before the gold rim lights up. */
 void emblem_slot(int x, int y, AchievementRow r, bool focus, int tick) {
 	SDL_Color rim = r.earned ? PET_GOLD : LOOK_SHADE;
 	fill_rect(x + 1, y + 1, 23, 22, LOOK_NAVY_LO);
@@ -97,7 +99,10 @@ void emblem_slot(int x, int y, AchievementRow r, bool focus, int tick) {
 	fill_rect(x + 2, y + 1, 20, 17, r.earned ? LOOK_PAGE : LOOK_NAVY_LO);
 	second_chip_icon(subjects[r.id], x + 4, y + 2);
 	if (!r.earned) fill_rect(x + 4, y + 2, 16, 16, rgba(10, 58, 80, focus ? 15 : 90));
-	for (int i = 0; i < 5; ++i) fill_rect(x + 3 + 4 * i, y + 19, 2, 3, r.earned ? LOOK_ORANGE : LOOK_NAVY_LO);
+	for (int i = 0; i < 3; ++i) {
+		fill_rect(x + 3 + 6 * i, y + 18, 5, 4, LOOK_CARD_DARK);
+		if (i < r.grade) fill_rect(x + 4 + 6 * i, y + 19, 3, 3, r.earned ? PET_GOLD : PET_CYAN);
+	}
 	if (focus) {
 		look_corners(x - 2, y - 2, 27, 26);
 		look_cursor(x - 9, y + 6);

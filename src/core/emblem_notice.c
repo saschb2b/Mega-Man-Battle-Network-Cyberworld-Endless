@@ -21,14 +21,14 @@ void emblem_notice_tick(EmblemNotice *n) {
 	}
 }
 
-static void label(char *s, size_t size, int count) {
-	if (count > 1) snprintf(s, size, "%d EMBLEMS", count);
-	else snprintf(s, size, "EMBLEM GET!");
+static void label(char *s, size_t size, const EmblemNotice *n) {
+	if (n->count > 1) snprintf(s, size, "%d EMBLEMS", n->count);
+	else snprintf(s, size, "%s EMBLEM", achievement_grade(achievement_row(n->page, n->row).grade));
 }
 
 int emblem_notice_width(const EmblemNotice *n, bool field) {
 	char title[20];
-	label(title, sizeof title, n->count);
+	label(title, sizeof title, n);
 	int action = touch_shown() ? look_caps_width("TAP") : control_hint_width(BTN_START, "HOLD");
 	int top = look_caps_width(title) + (field ? 10 + action : 0);
 	int name = look_text_width(achievement_row(n->page, n->row).name);
@@ -39,7 +39,7 @@ void emblem_notice_draw(const EmblemNotice *n, int x, int y, int hold) {
 	AchievementRow r = achievement_row(n->page, n->row);
 	int w = emblem_notice_width(n, hold >= 0);
 	char title[20];
-	label(title, sizeof title, n->count);
+	label(title, sizeof title, n);
 	for (int i = 0; i < EMBLEM_NOTICE_H; ++i) {
 		int d = SDL_abs(i - 13), cut = d > 9 ? d - 9 : 0;
 		fill_rect(x + cut, y + i, w - 2 * cut, 1, LOOK_CARD_DARK);

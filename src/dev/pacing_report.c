@@ -409,8 +409,11 @@ static void jobs_report(FILE *out) {
 			else fprintf(out, " %s%s", jobs_name(kind), kind == JOB_VOW && act == 0 ? " (not at a run's first visit)" : "");
 			if (j.pay_kind == PAY_ZENNY) fprintf(out, " -> %u zenny;", j.pay);
 			else if (j.pay_kind == PAY_BUGFRAGS) fprintf(out, " -> %u BugFrags;", j.pay);
-			else if (j.pay_kind == PAY_CHIP) fprintf(out, " -> a chip a tier up;");
-			else fprintf(out, " -> %u HPMemory;", j.pay);
+			else if (j.pay_kind == PAY_CHIP) {
+				ChipInfo ci;
+				chip_info(j.pay, &ci);
+				fprintf(out, " -> %s %c;", ci.name, j.code == 26 ? '*' : 'A' + j.code);
+			} else fprintf(out, " -> %u HPMemory;", j.pay);
 		}
 		fprintf(out, " guardian %d, HPMemory %d\n", 100 * (6 + 3 * act), 100 * (8 + 4 * act));
 	}

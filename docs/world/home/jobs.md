@@ -21,9 +21,9 @@ town still use the same job. A player can take just one for the act.
 
 | Client | Offers in their rotation | What it costs |
 | --- | --- | --- |
-| NetBattler | Bring, Guardian Dare, No Recovery, Beat My Time, Plenty Left | Give up a Pack chip, forgo Mr.Prog's patches, save Recovery chips, beat the guardian within 30 seconds or finish above half HP. |
-| Academy club | Speed Busting, Clean Sweep, Back To Back, In A Flash, Honor Roll | Three ten-second wins, two or three clean wins, two clean wins running, a clean five-second win or two wins ranked 9 or higher. |
-| Lab | Data Readings, Wide Search, Double Check, Tiny Samples, Field Test | Empty a layer with at least three data, collect four or five across the act, open at least two on two layers, open exactly one on two layers or combine a clean win and two finds on one layer. |
+| NetBattler | Bring, Guardian Dare, No Recovery, Beat My Time, Plenty Left, Solo Act, On The Edge | Trade a Pack chip, skip Mr.Prog's patches, skip Recovery chips, beat the guardian within 30 seconds, finish above half HP, skip Navi chips through the guardian or beat it at 25% HP or less. |
+| Academy club | Speed Busting, Clean Sweep, Back To Back, In A Flash, Honor Roll, Box Them In, Second Wind | Three ten-second wins, two or three clean wins, two clean wins running, a clean five-second win, two wins ranked 9 or higher, a win with at most three enemy panels standing or a win above starting HP. |
+| Lab | Data Readings, Wide Search, Double Check, Tiny Samples, Field Test, Hands Off, Link Test | Clear a layer with at least three data, collect four or five across the act, open at least two on two layers, open exactly one on two layers, combine a clean win and two finds, win and leave all data sealed, or use one Program Advance or two Navi chips. |
 
 A clean win ends with at least the HP it started with. The club counts
 field battles. A guardian's timer counts only for the guardian's own
@@ -34,15 +34,47 @@ visit. The courier then offers the full set again, including the client
 who just paid. A failed job earns no emblem. A chip held back is still
 due until Lan hands it over or gives up.
 
-Each client shuffles a hand of five from the run seed. The first hand
-always opens with a trade, a speed or clean challenge and a search.
-The first five visits in Endless therefore show every kind. The one-layer
-Nest gets In A Flash and Field Test in place of multi-layer assignments.
-The last visit before the short Nest has no later payday and offers no
-new jobs. Taking, skipping and continuing leave the deal alone. Pay
-stays in this run, using the existing act prices for zenny and BugFrags,
-the trade chip or two HPMemory for the patch vow. The [Navi Log](../../game/meta/achievements.md)
-keeps the distinct kinds paid, so another run can fill in what was missed.
+Each client shuffles seven requests from the run seed. The first visit
+opens with a trade, a speed or clean challenge and a search. Reserve a
+single-layer post for the Nest **before** shuffling the others. That way
+all 21 posts appear once in seven visits in each Endless cycle. The last
+short Net visit offers no new jobs because there is no later payday.
+Taking, skipping and continuing leave the deal alone.
+
+Hands Off needs at least one Mystery Data on the layer. The field win
+and sealed data must share a layer, just as Field Test needs its clean
+win and finds together. On leaving, a miss clears that layer's win and
+the next layer offers a fresh attempt. Link Test counts chip use across
+the act. A trip back does not advance the current request.
+
+### Picking a prize
+
+The owner kept three offers and one active job and approved six more
+kinds and named chip prizes. Each visit offers at least one chip or
+the two HPMemory from Guardian Dare. The usual Zenny substitution
+applies at the HP cap. The trade still draws a chip for
+the act. Ten other posts promise a particular chip. A player can plan
+around a prize, or skip it if a different code would suit them better.
+
+| Post | Chip | Why take it |
+| --- | --- | --- |
+| No Recovery | Barr200 | Prevent damage on the next dare. |
+| Beat My Time | FullCust | Bring the next hand forward. |
+| Plenty Left | Invisibl | Protect an HP lead. |
+| Solo Act | SuprVulc | Build a burst around a single attack chip. |
+| On The Edge | LifeAur | Protect a narrow escape. |
+| In A Flash | Atk+30 | Give a fast attack more punch. |
+| Box Them In | AreaGrab | Keep taking ground. |
+| Second Wind | Recov300 | Recover from a deeper deficit. |
+| Field Test | AntiDmg | Keep HP up in a longer search. |
+| Link Test | Navi+20 | Strengthen a Navi hand. |
+
+The board previews the code. A wildcard takes priority, then a letter
+the folder uses, then the first legal code. The run saves that offer on
+acceptance, including any older job's original price. Neither a folder
+edit nor the choice of courier or client can reroll it. Nine jobs keep
+the act's Zenny or BugFrag rates. Only the [Navi Log](../../game/meta/achievements.md)
+keeps the distinct kinds paid across runs. Its Emblems give no items.
 
 ## Closing a post
 

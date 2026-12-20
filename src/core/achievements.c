@@ -20,62 +20,70 @@ _Static_assert(sizeof starts / sizeof starts[0] == AC_VARIETY - AC_STANDARD, "ev
 
 static const struct { const char *name; int first, count; } pages[] = {
 	{ "The Net", AC_GUARD, 8 }, { "Battle", AC_S, 8 }, { "Side trips", AC_ORDER, 8 },
-	{ "Requests", AC_PAID, 8 }, { "Collection", AC_SHELF, 8 }, { "Folders I", AC_STANDARD, 6 }, { "Folders II", AC_STEADY, 6 }
+	{ "Requests", AC_PAID, 8 }, { "Collection", AC_SHELF, 8 }, { "Folders I", AC_STANDARD, 6 }, { "Folders II", AC_STEADY, 6 },
+	{ "Trials", AC_ADVANCE, 7 }
 };
 
-static const struct { const char *name, *goal; int target; } goals[AC_COUNT] = {
-	[AC_GUARD] = { "Open the gate", "Delete a guardian.", 1 },
-	[AC_SHORT] = { "Home in time", "Clear the short Net.", 1 },
-	[AC_DEEP] = { "Past the shallows", "Reach layer 13 in Endless.", 13 },
-	[AC_CYCLE] = { "Round again", "Reach layer 20 in Endless.", 20 },
-	[AC_SECRET] = { "Behind the lock", "Clear the Secret Area.", 1 },
-	[AC_THREE] = { "Rising tide", "Clear the short Net at threat 3 or higher.", 3 },
-	[AC_SIX] = { "High voltage", "Clear the short Net at threat 6 or higher.", 6 },
-	[AC_TEN] = { "Double trouble", "Clear the short Net at threat 10.", 10 },
-	[AC_S] = { "Top marks", "Earn an S in a field battle.", 1 },
-	[AC_FLASH] = { "Blink", "Win in 5s or less with no HP lost in the field.", 1 },
-	[AC_THIN] = { "Nowhere to go", "Win with 3 enemy panels or fewer in the field.", 1 },
-	[AC_QUICK] = { "Photo finish", "Beat a guardian in 30 seconds or less.", 1 },
-	[AC_FULL] = { "Good as new", "Finish a guardian battle at full HP.", 1 },
-	[AC_THREAD] = { "Hanging on", "Beat a guardian with at most 10% HP left.", 1 },
-	[AC_SPRINT] = { "Perfect tempo", "Beat a guardian at full HP in 15s or less.", 1 },
-	[AC_DRY] = { "Travel light", "No Recovery chips till the guardian falls.", 1 },
-	[AC_ORDER] = { "Special order", "Order a chip at AsterLand.", 1 },
-	[AC_DUEL] = { "Quick draw", "Win a duel against ProtoMan.", 1 },
-	[AC_PROTO] = { "Clearance", "Win a NetBattle against ProtoMan.", 1 },
-	[AC_UNDER] = { "Below the Net", "Take a detour into the Undernet.", 1 },
-	[AC_GLITCH] = { "Signal lost", "Enter a Glitch layer.", 1 },
-	[AC_POT] = { "Cash out", "Take a Virus Battler pot after a win.", 1 },
-	[AC_LAB] = { "Test pilot", "Fight a test battle in the Battle Lab.", 1 },
-	[AC_CUP] = { "On the podium", "Win a tournament.", 1 },
-	[AC_PAID] = { "First request", "Turn in a finished request at home.", 1 },
-	[AC_TRADE] = { "From the Pack", "Trade a requested chip to the NetBattler.", 1 },
-	[AC_VOW] = { "My word", "Turn in the no-patch vow.", 1 },
-	[AC_TOWN] = { "Around town", "Finish a job for each of the three clients.", 3 },
-	[AC_BOARD] = { "Bet on it", "Turn in 3 different NetBattler jobs.", 3 },
-	[AC_CLUB] = { "Club captain", "Turn in 3 different club challenges.", 3 },
-	[AC_LAB_JOBS] = { "Field notes", "Turn in 3 different lab assignments.", 3 },
-	[AC_DOZEN] = { "Word gets around", "Turn in 12 different request types.", 12 },
-	[AC_SHELF] = { "Bookworm", "Record 50 different chips in the Library.", 50 },
-	[AC_LIBRARY] = { "Librarian", "Record 180 different chips in the Library.", 180 },
-	[AC_SPINS] = { "Full rotation", "Find all six Spin colors across your runs.", 6 },
-	[AC_PROGRAMS] = { "Toolbox", "Find 16 different NaviCust programs.", 16 },
-	[AC_CODES] = { "Small wonders", "Enter 5 different compression codes.", 5 },
-	[AC_SONGS] = { "On the air", "Collect 6 recordings for the jukebox.", 6 },
-	[AC_ARCHIVE] = { "Second copies", "Archive 20 different chips at the lab.", 20 },
-	[AC_COLORS] = { "Color wheel", "Collect 5 palettes beyond Classic.", 5 },
-	[AC_STANDARD] = { "Old faithful", "Clear the short Net starting with Standard.", 1 },
-	[AC_BLADE] = { "Close quarters", "Clear the short Net starting with Blade.", 1 },
-	[AC_STORM] = { "Thunderhead", "Clear the short Net starting with Storm.", 1 },
-	[AC_ZCANON] = { "In formation", "Clear the short Net starting with Z-Canon.", 1 },
-	[AC_BUSTING] = { "Heavy hitter", "Clear the short Net starting with Busting.", 1 },
-	[AC_LEAN] = { "One letter", "Clear the short Net starting with Lean.", 1 },
-	[AC_STEADY] = { "Long game", "Clear the short Net starting with Steady.", 1 },
-	[AC_NAVI] = { "Roll call", "Clear the short Net starting with Navi.", 1 },
-	[AC_EMBER] = { "Brush fire", "Clear the short Net starting with Ember.", 1 },
-	[AC_TIDE] = { "High water", "Clear the short Net starting with Tide.", 1 },
-	[AC_BREAKER] = { "Fault line", "Clear the short Net starting with Breaker.", 1 },
-	[AC_VARIETY] = { "Change of plan", "Win the short Net with 5 different folders.", 5 },
+static const struct { const char *name, *goal; int target, grade; } goals[AC_COUNT] = {
+	[AC_GUARD] = { "Open the gate", "Delete a guardian.", 1, EMBLEM_STANDARD },
+	[AC_SHORT] = { "Home in time", "Clear the short Net.", 1, EMBLEM_STANDARD },
+	[AC_DEEP] = { "Past the shallows", "Reach layer 13 in Endless.", 13, EMBLEM_STANDARD },
+	[AC_CYCLE] = { "Round again", "Reach layer 20 in Endless.", 20, EMBLEM_MEGA },
+	[AC_SECRET] = { "Behind the lock", "Clear the Secret Area.", 1, EMBLEM_MEGA },
+	[AC_THREE] = { "Rising tide", "Clear the short Net at threat 3 or higher.", 3, EMBLEM_MEGA },
+	[AC_SIX] = { "High voltage", "Clear the short Net at threat 6 or higher.", 6, EMBLEM_MEGA },
+	[AC_TEN] = { "Double trouble", "Clear the short Net at threat 10.", 10, EMBLEM_GIGA },
+	[AC_S] = { "Top marks", "Earn an S in a field battle.", 1, EMBLEM_STANDARD },
+	[AC_FLASH] = { "Blink", "Win in 5s or less with no HP lost in the field.", 1, EMBLEM_MEGA },
+	[AC_THIN] = { "Nowhere to go", "Win with 3 enemy panels or fewer in the field.", 1, EMBLEM_MEGA },
+	[AC_QUICK] = { "Photo finish", "Beat a guardian in 30 seconds or less.", 1, EMBLEM_MEGA },
+	[AC_FULL] = { "Good as new", "Finish a guardian battle at full HP.", 1, EMBLEM_STANDARD },
+	[AC_THREAD] = { "Hanging on", "Beat a guardian with at most 10% HP left.", 1, EMBLEM_MEGA },
+	[AC_SPRINT] = { "Perfect tempo", "Beat a guardian at full HP in 15s or less.", 1, EMBLEM_GIGA },
+	[AC_DRY] = { "Travel light", "No Recovery chips till the guardian falls.", 1, EMBLEM_MEGA },
+	[AC_ORDER] = { "Special order", "Order a chip at AsterLand.", 1, EMBLEM_STANDARD },
+	[AC_DUEL] = { "Quick draw", "Win a duel against ProtoMan.", 1, EMBLEM_STANDARD },
+	[AC_PROTO] = { "Clearance", "Win a NetBattle against ProtoMan.", 1, EMBLEM_MEGA },
+	[AC_UNDER] = { "Below the Net", "Take a detour into the Undernet.", 1, EMBLEM_STANDARD },
+	[AC_GLITCH] = { "Signal lost", "Enter a Glitch layer.", 1, EMBLEM_STANDARD },
+	[AC_POT] = { "Cash out", "Take a Virus Battler pot after a win.", 1, EMBLEM_STANDARD },
+	[AC_LAB] = { "Test pilot", "Fight a test battle in the Battle Lab.", 1, EMBLEM_STANDARD },
+	[AC_CUP] = { "On the podium", "Win a tournament.", 1, EMBLEM_MEGA },
+	[AC_PAID] = { "First request", "Turn in a finished request at home.", 1, EMBLEM_STANDARD },
+	[AC_TRADE] = { "From the Pack", "Trade a requested chip to the NetBattler.", 1, EMBLEM_STANDARD },
+	[AC_VOW] = { "My word", "Turn in the no-patch vow.", 1, EMBLEM_STANDARD },
+	[AC_TOWN] = { "Around town", "Finish a job for each of the three clients.", 3, EMBLEM_STANDARD },
+	[AC_BOARD] = { "Bet on it", "Turn in 3 different NetBattler jobs.", 3, EMBLEM_MEGA },
+	[AC_CLUB] = { "Club captain", "Turn in 3 different club challenges.", 3, EMBLEM_MEGA },
+	[AC_LAB_JOBS] = { "Field notes", "Turn in 3 different lab assignments.", 3, EMBLEM_MEGA },
+	[AC_DOZEN] = { "Word gets around", "Turn in 12 different request types.", 12, EMBLEM_GIGA },
+	[AC_SHELF] = { "Bookworm", "Record 50 different chips in the Library.", 50, EMBLEM_STANDARD },
+	[AC_LIBRARY] = { "Librarian", "Record 180 different chips in the Library.", 180, EMBLEM_MEGA },
+	[AC_SPINS] = { "Full rotation", "Find all six Spin colors across your runs.", 6, EMBLEM_MEGA },
+	[AC_PROGRAMS] = { "Toolbox", "Find 16 different NaviCust programs.", 16, EMBLEM_MEGA },
+	[AC_CODES] = { "Small wonders", "Enter 5 different compression codes.", 5, EMBLEM_MEGA },
+	[AC_SONGS] = { "On the air", "Collect 6 recordings for the jukebox.", 6, EMBLEM_MEGA },
+	[AC_ARCHIVE] = { "Second copies", "Archive 20 different chips at the lab.", 20, EMBLEM_MEGA },
+	[AC_COLORS] = { "Color wheel", "Collect 5 palettes beyond Classic.", 5, EMBLEM_MEGA },
+	[AC_STANDARD] = { "Old faithful", "Clear the short Net starting with Standard.", 1, EMBLEM_STANDARD },
+	[AC_BLADE] = { "Close quarters", "Clear the short Net starting with Blade.", 1, EMBLEM_MEGA },
+	[AC_STORM] = { "Thunderhead", "Clear the short Net starting with Storm.", 1, EMBLEM_MEGA },
+	[AC_ZCANON] = { "In formation", "Clear the short Net starting with Z-Canon.", 1, EMBLEM_MEGA },
+	[AC_BUSTING] = { "Heavy hitter", "Clear the short Net starting with Busting.", 1, EMBLEM_MEGA },
+	[AC_LEAN] = { "One letter", "Clear the short Net starting with Lean.", 1, EMBLEM_MEGA },
+	[AC_STEADY] = { "Long game", "Clear the short Net starting with Steady.", 1, EMBLEM_MEGA },
+	[AC_NAVI] = { "Roll call", "Clear the short Net starting with Navi.", 1, EMBLEM_MEGA },
+	[AC_EMBER] = { "Brush fire", "Clear the short Net starting with Ember.", 1, EMBLEM_MEGA },
+	[AC_TIDE] = { "High water", "Clear the short Net starting with Tide.", 1, EMBLEM_MEGA },
+	[AC_BREAKER] = { "Fault line", "Clear the short Net starting with Breaker.", 1, EMBLEM_MEGA },
+	[AC_VARIETY] = { "Change of plan", "Win the short Net with 5 different folders.", 5, EMBLEM_GIGA },
+	[AC_ADVANCE] = { "All together", "Use a Program Advance in the Net.", 1, EMBLEM_STANDARD },
+	[AC_SURGE] = { "Quick fix", "Field win in 10s or less with a net HP gain.", 1, EMBLEM_MEGA },
+	[AC_GRIDLOCK] = { "Gridlock", "Field S with at most 3 enemy panels left.", 1, EMBLEM_GIGA },
+	[AC_DARES] = { "Double dare", "Turn in Solo Act and On The Edge.", 2, EMBLEM_MEGA },
+	[AC_CLOCK] = { "Overtime", "Win the short Net after 2+ trips back.", 1, EMBLEM_MEGA },
+	[AC_STOCK] = { "Factory spec", "Win short at threat 6+ starting with Standard.", 1, EMBLEM_GIGA },
+	[AC_TWICE] = { "Second lap", "Reach layer 39 in Endless.", 39, EMBLEM_GIGA },
 };
 
 static uint64_t pending;   /* earned together, before the next free moment */
@@ -121,7 +129,9 @@ bool achievement_won_with(int folder) {
 	return false;
 }
 
-void achievement_win(int folder) {
+void achievement_win(int folder, int trips, int threat) {
+	if (trips >= 2) achievement_earn(AC_CLOCK);
+	if (folder == FOLDER_STANDARD && threat >= 6) achievement_earn(AC_STOCK);
 	for (int i = 0; i < AC_VARIETY - AC_STANDARD; ++i)
 		if (starts[i] == folder) achievement_earn(AC_STANDARD + i);
 }
@@ -141,7 +151,11 @@ void achievement_battle(int lost, int frames, int rank, int ground) {
 	bool changed = false;
 	if (rank == 11) changed |= award(AC_S);
 	if (lost <= 0 && frames > 0 && frames <= JOB_FLASH_FRAMES) changed |= award(AC_FLASH);
-	if (ground >= 0 && ground <= 3) changed |= award(AC_THIN);
+	if (lost < 0 && frames > 0 && frames <= JOB_QUICK_FRAMES) changed |= award(AC_SURGE);
+	if (ground >= 0 && ground <= 3) {
+		changed |= award(AC_THIN);
+		if (rank == 11) changed |= award(AC_GRIDLOCK);
+	}
 	if (changed) profile_save();
 }
 
@@ -209,7 +223,9 @@ static int value(int id) {
 	case AC_GUARD: return profile.bosses > 0 || profile.short_wins > 0;
 	case AC_SHORT: return profile.short_wins > 0;
 	case AC_DEEP:
-	case AC_CYCLE: return profile.best_depth;
+	case AC_CYCLE:
+	case AC_TWICE: return profile.best_depth;
+	case AC_DARES: return achievement_filed(JOB_SOLO) + achievement_filed(JOB_EDGE);
 	case AC_SECRET: return profile.secret_clears > 0;
 	case AC_THREE:
 	case AC_SIX:
@@ -237,6 +253,10 @@ void achievements_refresh(bool loading) {
 	if (loading) pending = 0;
 }
 
+const char *achievement_grade(int grade) {
+	return grade == EMBLEM_GIGA ? "GIGA" : grade == EMBLEM_MEGA ? "MEGA" : "STANDARD";
+}
+
 int achievement_pages(void) { return (int)(sizeof pages / sizeof pages[0]); }
 const char *achievement_page(int page) { return pages[page].name; }
 int achievement_rows(int page) { return pages[page].count; }
@@ -250,7 +270,8 @@ int achievement_count(bool unread) {
 
 AchievementRow achievement_row(int page, int row) {
 	int id = pages[page].first + row;
-	return (AchievementRow){ goals[id].name, goals[id].goal, value(id), goals[id].target, earned(id), fresh(id), EMBLEMS.pinned == (unsigned)id + 1, id };
+	return (AchievementRow){ goals[id].name, goals[id].goal, value(id), goals[id].target, earned(id), fresh(id),
+		EMBLEMS.pinned == (unsigned)id + 1, id, goals[id].grade };
 }
 
 void achievement_read(int page, int row) {

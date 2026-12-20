@@ -65,7 +65,11 @@ MANY = {
         ('restart', FRESH), *NAVI_LOG, ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
         ('do', 'press A; wait 6'), ('expect', 'pinned=no'),
         ('do', 'press L; wait 6; press L; wait 6; press LEFT; wait 6'),
-        ('expect', 'award=Brush fire'),
+        ('expect', 'award=Double dare'), ('expect', 'grade=MEGA'),
+        ('do', 'press DOWN; wait 6'), ('expect', 'award=Second lap'), ('expect', 'grade=GIGA'),
+        ('do', 'press RIGHT; wait 6'), ('expect', 'award=Overtime'),
+        ('do', 'press UP; wait 6'), ('expect', 'award=All together'), ('expect', 'grade=STANDARD'),
+        ('do', 'press L; wait 6; press LEFT; wait 6'), ('expect', 'award=Brush fire'),
     ]),
     # no saved run: PRESS START, then NEW GAME, NAVI LOG and OPTIONS, round; no CONTINUE
     'rows-without-a-save': dict(START=FRESH, STEPS=[

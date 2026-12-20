@@ -14,7 +14,7 @@ typedef struct {
 
 void achievements_refresh(bool loading);
 void achievement_earn(int id);
-void achievement_win(int folder);
+void achievement_win(int folder, int trips, int threat);
 void achievement_paid(int kind);
 bool achievement_filed(int kind);
 void achievement_battle(int lost, int frames, int rank, int ground);

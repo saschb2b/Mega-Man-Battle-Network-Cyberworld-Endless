@@ -91,9 +91,26 @@ MANY = {
             ('expect', 'award=First request'), ('expect', 'progress=1/1'), ('expect', 'awards~new 0'),
         ]),
 
+    'courier-chip-preview': dict(
+        GUARDS="Each post names the exact chip and code. Choose the club's panel challenge.",
+        START='--scene home --run-depth 7 --seed 44',
+        STEPS=ARRIVED + POSTS + [
+            ('expect', 'post=1/3 solo'), ('expect', 'pay=SuprVulc V'),
+            ('do', 'press UP; wait 6'), ('expect', 'post=3/3 link'), ('expect', 'pay=Navi+20 *'),
+            ('do', 'press UP; wait 6'), ('expect', 'post=2/3 lock'), ('expect', 'pay=AreaGrab *'),
+            ('do', 'press A; wait 6; press LEFT; wait 6; press A; wait 40'),
+            FREE, ('expect', 'request~lock taken'),
+        ]),
+    'courier-chip-payment': dict(
+        GUARDS="The sealed post pays the promised AreaGrab exactly once. Reopening the courier can't pay again.",
+        START=home(44, 10, 'job=18,jobstate=2'),
+        STEPS=ARRIVED + [('keep', 'chips')] + COURIER + [
+            PAGED, FREE, ('moved', 'chips', 1), ('expect', 'spares~163*'), ('keep', 'chips spares'),
+        ] + POSTS + [('do', 'press B; wait 12'), FREE, ('same', 'chips spares')]),
+
     'courier-take': dict(
         GUARDS="Preview a post in Lan's HP, decline it, take the club's instead, and find the same request held in town.",
-        START='--scene home --run-depth 7 --seed 3',
+        START='--scene home --run-depth 7 --seed 63',
         STEPS=ARRIVED + POSTS + [
             ('expect', 'post=1/3 vow'), ('expect', 'pay=2 HPMemory'),
             ('do', 'press A; wait 9'), ('expect', 'accept=no'),
