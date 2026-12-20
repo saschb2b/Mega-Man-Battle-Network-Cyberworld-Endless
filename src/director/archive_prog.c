@@ -90,11 +90,29 @@ void home_archive_frame(void) {
 	} else if (++A.t % RELIST_EVERY == 0) archive_refresh();
 }
 
+/* The same small tag at the desk carries the player's choice. Leave a
+ * finished chip here until they come to see it, even across runs. */
+static bool desk_tag(char *tag, size_t size) {
+	int id = profile.archive_target;
+	if (archive_takes(id)) {
+		char name[24];
+		chips_name(id, name, sizeof name);
+		int left = archive_left(id), total = archive_codes(id);
+		if (left) snprintf(tag, size, "%s %d/%d", name, total - left, total);
+		else snprintf(tag, size, "%s DONE", name);
+	} else if (A.news.sent) snprintf(tag, size, "FILED +%d", A.news.sent);
+	else if (A.list.count) snprintf(tag, size, "SEND %d", A.list.count);
+	else return false;
+	return true;
+}
+
 /* A PET tag above Mr.Prog's antenna, anchored to the displayed camera,
  * clear of the HP box, the place name and the player's conversations. */
 void director_draw_archive(void) {
-	if (!D.active || !D.home || !D.town || (!A.news.sent && !A.list.count) || !home_in_hp() || director_cover() != COVER_NONE ||
+	if (!D.active || !home_in_hp() || !there() || director_cover() != COVER_NONE || talk_busy() || emu_read8(BN6_CHATBOX) ||
 	    director_pick_shown() || director_fork_shown() || director_lab_shown() || director_spar_shown() || director_den_shown()) return;
+	char tag[40];
+	if (!desk_tag(tag, sizeof tag)) return;
 	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
 	if (cam < BN6_EWRAM || cam > BN6_EWRAM_END - 80) return;
 	int cx = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_X) >> 16;
@@ -102,9 +120,6 @@ void director_draw_archive(void) {
 	int cz = (int32_t)emu_read32(cam + BN6_CAMERA_RENDER_Z) >> 16;
 	int x = 120 + HP_FILE_X + HP_FILE_Y - cx - cy;
 	int y = 81 + (HP_FILE_Y - HP_FILE_X) / 2 - (cy - cx) / 2 + cz - 45;
-	char tag[32];
-	if (A.news.sent) snprintf(tag, sizeof tag, "FILED +%d", A.news.sent);
-	else snprintf(tag, sizeof tag, "SEND %d", A.list.count);
 	int w = look_caps_width(tag) + 6;
 	if (x < w / 2 + 2 || x > 238 - w / 2 || y < 19 || y > 139) return;
 	look_tag(P.core_x + x - w / 2, P.core_y + y, w, 10, tag, LOOK_NEW_SHADE);
@@ -126,4 +141,7 @@ void home_archive_describe(FILE *f) {
 	}
 	fprintf(f, "\nfiling %s send %d food %d news %u filled %u\n", profile.archive_manual ? "off" : "on",
 		A.list.count, A.list.kept, A.news.sent, A.news.filled);
+	char tag[40];
+	fprintf(f, "filehint %s track %u\ndesktag %s\n", profile.heard & HEARD_ARCHIVE ? "heard" : "unseen",
+		profile.archive_target, there() && desk_tag(tag, sizeof tag) ? tag : "off");
 }

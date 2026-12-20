@@ -66,6 +66,8 @@ static void row(const ArchiveScreen *a, int n, int x, int y) {
 		look_cursor(x + 15, y + 4);
 	}
 	look_text(x + 29, y + 2, name, lit ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+	if (a->tab == FILE_NEED && a->rows[n].id == profile.archive_target)
+		look_caps(x + 135, y + 6, "TRACKED", PET_GOLD, LOOK_NAVY_LO);
 	look_text(x + 215, y + 2, value, right, LOOK_SHADE, TEXT_RIGHT);
 }
 
@@ -125,8 +127,12 @@ static void codes(FileRow r, SDL_Rect p) {
 static void info(const ArchiveScreen *a, int x, int y) {
 	SDL_Rect p = navigator(x, y);
 	char s[72];
-	if (a->report.sent) {
-		if (a->report.filled) snprintf(s, sizeof s, "%u filed   %u done", a->report.sent, a->report.filled);
+	if (a->finished || a->report.sent) {
+		if (a->finished) {
+			char name[24];
+			chips_name(a->finished, name, sizeof name);
+			snprintf(s, sizeof s, "%s complete!", name);
+		} else if (a->report.filled) snprintf(s, sizeof s, "%u filed   %u done", a->report.sent, a->report.filled);
 		else snprintf(s, sizeof s, "%u code%s filed!", a->report.sent, a->report.sent == 1 ? "" : "s");
 		look_title(p.x + 4, p.y + 5, s, LOOK_NAVY);
 		look_rule(p.x + 4, p.y + 15, p.w - 8, LOOK_INK_SHADE);
@@ -140,6 +146,8 @@ static void info(const ArchiveScreen *a, int x, int y) {
 	else if (a->rows[a->item].held) snprintf(s, sizeof s, "Your partner needs this one for food.");
 	else {
 		codes(a->rows[a->item], p);
+		if (a->tab == FILE_NEED)
+			control_tag(x + 229, y + 98, BTN_A, profile.archive_target == a->rows[a->item].id ? "UNTRACK" : "TRACK");
 		return;
 	}
 	look_wrapped(s, p.x + 4, p.y + 18, p.w - 8, 2, LOOK_INK, LOOK_INK_SHADE);

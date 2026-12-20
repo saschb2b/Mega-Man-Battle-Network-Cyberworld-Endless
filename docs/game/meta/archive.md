@@ -23,13 +23,23 @@ is the idea refined through the game-design skill and built.
 
 ## What it is
 
-- **Coming home.** In Lan's HP the archive Mr.Prog stands by the terminal
-  on the gold landing across from Requests. After a Guardian, as the
-  greeting ends, he files one spare per missing code across the Pack.
-  All three folders keep their copies by chip and code, as in Trade
-  Central. The home checkpoint saves the result once. The first visit,
-  side trips, CONTINUE, a dive lost before reaching home and the week's
-  net collect nothing. The week's net has no archive desk.
+- **Meeting the keeper.** The archive Mr.Prog stands by the terminal
+  on the gold landing across from Requests. He takes one of the three
+  existing pages at the first personal jack-in. The profile remembers
+  the meeting, including an introduction heard at the older desk.
+- **Coming home.** At the end of the greeting after a Guardian he files
+  one spare per missing code across the Pack. All three folders keep
+  their copies by chip and code, as in Trade Central. The home checkpoint
+  saves the result once. The first visit, side trips, CONTINUE, a dive
+  lost before reaching home and the week's net collect nothing. The
+  week's net has no archive desk.
+- **Tracking.** Choose a chip on Missing to follow it across runs.
+  Choose it again to stop or another to switch. It comes first next
+  time on Missing. The little tag over Mr.Prog shows progress on that
+  chip in place of the batch count. When Auto files the last code,
+  the tag stays on Done until the player checks the desk. It opens
+  on the finished chip and clears the choice. Filing the last code by
+  hand shows the result at once. Tracking changes no drops or deposits.
 - **The next meal.** At the owner's request (15 December 2026), both
   Auto and Send all leave food for the active [virus partner](../virus-partner.md).
   Use the next form Grow opens on and subtract food already given.
@@ -40,15 +50,16 @@ is the idea refined through the game-design skill and built.
   food, keep all that can help. With no partner, a full meter or every
   form learned, hold nothing. The chips stay in the Pack for the player
   to give, trade or use.
-- **The terminal.** The tag shows the last batch size or the number
+- **The terminal.** Without a tracked chip the tag shows the last batch size or the number
   ready to send. Checking either the terminal or its keeper opens the
   same screen. The receipt counts fresh codes and newly complete kinds
   separately. Ready lists every offer, nearest completion first, with
   reserved food last. Missing shows filed and outstanding letters for
   known chips. Done holds the complete kinds that count toward the gift.
   The selected row alone shows its exact letters on the Navigator page.
-  Menu holds Auto filing, Send all and Arena Folder. With no spare to
-  offer, the screen opens on Menu so the Auto setting is easy to reach.
+  Menu holds Auto filing, Send all and Arena Folder. Ready opens first
+  with an offer. Otherwise an unread report or tracked chip leads to
+  Missing if it has entries. The desk opens on Menu in other cases.
 - **Filing.** Auto starts on. Turn it off here to save spares for
   trades or folder changes, even with nothing to send. Send all shows
   the count for the whole Pack and asks once. A reserved copy needs

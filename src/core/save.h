@@ -299,6 +299,7 @@ typedef struct {
 	 * the last checkpoint. A shorter profile reads these bytes as zero. */
 	Achievements achievements;
 	ArchiveFolder arena;
+	uint16_t archive_target;  /* Missing chip to follow on returns to Lan's HP, or 0 */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

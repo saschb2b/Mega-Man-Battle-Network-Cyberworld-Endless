@@ -93,6 +93,60 @@ MANY['browse'] = dict(
         ('do', 'press R; wait 6'), ('expect', 'terminal~need'),
     ] + READ)
 
+MANY['meet'] = dict(
+    GUARDS="Mr.Prog shares the original three-page greeting at the first personal jack-in. "
+           "A later jack-in has the familiar single greeting.",
+    START='room',
+    STEPS=[
+        ('do', 'place -40 -8 7; wait 10; press R; wait 665'),
+        ('expect', 'filehint=heard track 0'),
+        ('do', 'press A; wait 140; press A; wait 140'),
+        ('expect', 'chat=open'), ('do', 'press A; wait 50'), ('expect', 'chat=closed'),
+        ('restart', 'room'),
+        ('do', 'place -40 -8 7; wait 10; press R; wait 665'),
+        ('expect', 'chat=open'), ('expect', 'filehint=heard track 0'),
+        ('do', 'press A; wait 70'), ('expect', 'chat=closed'),
+    ])
+
+TRACK = ARRIVED + SPARES + OPEN + [
+    ('do', 'press A; wait 6; ' + YES + '; press R; wait 6'), ('expect', 'terminal~need'),
+    ('do', 'press A; wait 8'), ('expect', 'desktag=Cannon 1/4'),
+]
+MANY['track'] = dict(
+    GUARDS="Follow Cannon from Missing. CONTINUE remembers the choice, and tracking or clearing it "
+           "spends no chips and takes no checkpoint. A manual batch finishes the goal.",
+    START=HOME,
+    STEPS=TRACK + READ + CONTINUE + [('expect', 'desktag=Cannon 1/4'), ('keep', 'chips saves')] + OPEN + [
+        ('do', 'press R; wait 6; press A; wait 6'), ('expect', 'filehint=unseen track 0'),
+        ('do', 'press A; wait 6'), ('expect', 'desktag=Cannon 1/4'), ('same', 'chips saves'),
+    ] + READ + [('do', 'chip 1 C 1; chip 1 * 1; wait 150')] + ALL + [
+        ('do', 'press A; wait 10'), ('expect', 'terminal~complete 1'), ('expect', 'filehint=unseen track 0'),
+    ])
+
+GUARDIAN = 'CYBERWORLD_AUTOPILOT=weak --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet'
+ACT = [('restart', GUARDIAN), ('until', 'exitpad=open', 9000)]
+HOME_AGAIN = [('until', "place=Lan's HP", 1200), ('until', 'hp=200/200', 900), ('do', 'wait 20')]
+
+MANY['first-return'] = dict(
+    GUARDS="Filing leaves the field free. Mr.Prog keeps his count at the desk until it is read. "
+           "He opens on Missing so the player can track a chip.",
+    START=GUARDIAN,
+    STEPS=[('until', 'exitpad=open', 9000)] + HOME_AGAIN + [
+        ('expect', 'desktag=FILED +1'), ('expect', 'chat=closed'),
+    ] + CONTINUE + [('expect', 'desktag=FILED +1')] + OPEN + [
+        ('expect', 'terminal~need'), ('expect', 'desktag=off'),
+    ])
+
+MANY['track-return'] = dict(
+    GUARDS="Auto completes the tracked chip during a real Guardian return. Its tag waits through CONTINUE "
+           "and the next visit to the desk opens on the completed chip.",
+    START=HOME,
+    STEPS=TRACK + READ + ACT + [('do', 'chip 1 B 1; chip 1 C 1; chip 1 * 1')] + HOME_AGAIN + [
+        ('expect', 'desktag=Cannon DONE'), ('keep', 'chips filing'),
+    ] + CONTINUE + [('expect', 'desktag=Cannon DONE'), ('same', 'chips filing')] + OPEN + [
+        ('expect', 'terminal~done'), ('expect', 'terminal~finished 1'), ('expect', 'desktag=off'),
+    ])
+
 OPEN_ARENA = [
     ('do', 'press L; wait 6; press UP; wait 6; press A; wait 10'), ('expect', 'terminal~arena'),
 ]
@@ -235,9 +289,7 @@ MANY['auto-off'] = dict(
     START=HOME,
     STEPS=ARRIVED + OPEN + [
         ('expect', 'terminal~menu rows 3 item 0'), ('do', 'press A; wait 8'), ('expect', 'filing~off send'),
-    ] + READ + [
-        ('restart', 'CYBERWORLD_AUTOPILOT=weak --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet'),
-        ('until', 'exitpad=open', 9000), ('keep', 'folder chips spares'),
-        ('until', "place=Lan's HP", 1200), ('until', 'hp=200/200', 900), ('do', 'wait 20'),
+    ] + READ + ACT + [('keep', 'folder chips spares')] + HOME_AGAIN + [
+        ('expect', 'desktag=SEND 1'),
         ('same', 'folder chips spares'), ('expect', 'filing=off send 1 food 0 news 0 filled 0'),
     ])

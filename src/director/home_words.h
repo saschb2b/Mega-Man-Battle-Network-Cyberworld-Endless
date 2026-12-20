@@ -24,7 +24,7 @@ const char *home_words(const char *beaten, int ways, bool sealed, bool route);
 const char *home_port_words(int biome, int navi, bool dark, bool sealed, bool route, unsigned holds);
 /* MegaMan in Lan's HP the run's first time there: what it is, or, to a
  * profile `taught` that, a word. */
-const char *home_hp_words(bool taught);
+const char *home_hp_words(bool taught, bool introduce, bool manual);
 /* L's words at home `words`, then once a visit what it holds besides the
  * way on: `requests` posted (none held), an order `order` AsterLand can
  * still make that the zenny held pays for, and which way AsterLand is

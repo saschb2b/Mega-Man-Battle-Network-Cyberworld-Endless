@@ -16,7 +16,7 @@ typedef struct {
 typedef struct {
 	bool up, online, arena, editing, yes;
 	int tab, item, first, action, confirm, n, codes, kinds, notice;
-	int preset, invalid;
+	int preset, invalid, finished;
 	ArchiveReport report;
 	ArchiveFolder draft;
 	ArchiveBatch pack;

@@ -823,10 +823,9 @@ copying. Dad calls the first time; after that Lan and MegaMan talk it
 over as they go, and L asks MegaMan where they are.
 
 A run begins at home, in Lan's room in Central Town. Step up to his PC
-and press R: Lan jacks MegaMan in to their homepage, Lan's HP, and its
-pink pad leads into the net. After each act MegaMan comes back here.
-Follow the boardwalk straight from the blue pad to the pink one, or
-take a turn when you have something to do at home.
+and press R to jack MegaMan into Lan's HP. Follow the boardwalk straight
+ahead to the link to the Endless Net. After each act MegaMan comes back
+here. Take a side path when you have something to do at home.
 
 - The first crossing leads to **Requests** on the upper left and the
   **Chip Archive** on the lower right.
@@ -899,8 +898,8 @@ branches and switch between forms you've learned. Progress carries
 over, and your chosen form starts the next run at full strength. In
 the Net Square your best form joins you at full HP.
 
-Where the run forks, stepping on the pink pad opens the ROUTE
-screen: a row for each way into the next act, its area and its guardian
+Where the run forks, stepping into the link opens the ROUTE
+screen with a row for each way into the next act, its area and its guardian
 (NEW for one never met), the route drawn at its foot, and MegaMan's
 read of the row under the cursor with his HP beside it. He has not been
 through a way yet, so he only says what he reads through it, the data's
@@ -996,7 +995,7 @@ purple cyberbarrier lifts. At the end of an act, the pad takes MegaMan
 home to Lan's HP. As he and Lan finish talking, watch his HP climb in green. If your partner needed rest too,
 you'll hear one recovery chime for both of them.
 
-The pink pad's ROUTE screen lists the ways into the next act. For
+The ROUTE screen lists the ways into the next act. For
 each he reads its data and its guardian's signal, naming him where he
 has battled him, so you choose the fight your folder answers, and what
 he senses on its first layer: a strong virus signal (a Server), someone
@@ -1266,9 +1265,10 @@ in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
-**What does the Chip Archive take?** When you return to Lan's HP after
-a Guardian, Mr.Prog files one spare per missing code. He checks all three
-folders first. He also leaves enough food in your Pack for your active
+**What does the Chip Archive take?** Mr.Prog introduces himself on
+your first jack-in to Lan's HP. Look for him across from Requests.
+When you return after a Guardian, he files one spare per missing code.
+He checks all three folders first. He also leaves enough food for your active
 partner's next form if you have it, keeping preferred chips first. **Filed +3** above
 him means three new codes, even if none finished a chip.
 
@@ -1278,6 +1278,9 @@ Check the terminal or talk to Mr.Prog. Use **L/R** to switch pages.
   Both ask first. Only a single pick lets you spend a chip marked **Food**.
 - **Missing** shows the codes you've filed and the ones you still need.
   Filing Cannon A puts A under **Filed** and leaves B, C and \* under **Need**.
+  Choose **Track** on Cannon and the tag above Mr.Prog shows **Cannon 1/4**.
+  When it says **Cannon done**, check the desk to see the complete set.
+  You can switch chips or stop tracking whenever you like.
 - **Done** lists the chips you've finished. The gift meter counts these.
 - **Menu** has **Auto filing**, **Send all** and **Arena Folder**. Auto
   starts on. Turn it off here to save spares for trades. You can still
@@ -1297,7 +1300,7 @@ Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
 Back on the layer, watch it warp from your card into the garden as you
-walk. In Lan's HP, take the last turn on the right before the pink pad.
+walk. In Lan's HP, take the last turn on the right before the Net link.
 The blue ring beside Mettaur takes you to the **Virus Den**. You can
 also talk to Mettaur. Visit your new friend, team up or pick it for a
 Virus Battler match. Each new family starts at V1. Later forms come

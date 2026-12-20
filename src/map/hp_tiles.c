@@ -221,7 +221,9 @@ static void home(Source *s, const HpVisit *visit) {
 	/* The PC and route move with their native rings and rims. */
 	blue_pad(s, -192 + HP_BLUE_DX, 80 - HP_BLUE_DX / 2);
 	if (visit->spar) blue_pad(s, HP_DEN_X + HP_DEN_Y, (HP_DEN_Y - HP_DEN_X) / 2);
-	stamp(s, 152 + HP_PINK_DX, -136 - HP_PINK_DX / 2, (Cut){ 472, 72, 80, 48, 1, (1 << 12) | (1 << BN6_HP_RIM_BANK) });
+	int u = 192 + HP_PINK_DX, v = -112 - HP_PINK_DX / 2;
+	stamp(s, u - 40, v - 24, (Cut){ 472, 72, 80, 48, 1, (1 << BN6_HP_EXIT_BANK) | (1 << BN6_HP_RIM_BANK) });
+	if (!s->bad && !hp_link_build(s->art, u, v)) s->bad = true;
 }
 
 /* The two entrances to the garden are the same Green Area stair.

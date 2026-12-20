@@ -24,6 +24,8 @@ static ArchiveScreen S;
  * below all the ordinary spares. Each ready row is an exact offer. */
 static int nearest(const void *p, const void *q) {
 	const FileRow *a = p, *b = q;
+	int pin = S.tab == FILE_NEED ? profile.archive_target : S.tab == FILE_DONE ? S.finished : 0;
+	if ((a->id == pin) != (b->id == pin)) return a->id == pin ? -1 : 1;
 	if (a->held != b->held) return a->held ? 1 : -1;
 	if ((a->have == 0) != (b->have == 0)) return a->have ? -1 : 1;
 	int d = (a->total - a->have) - (b->total - b->have);
@@ -79,11 +81,28 @@ void director_archive_online(void) {
 	audio_sfx(SFX_SELECT);
 }
 
+static int finish_target(void) {
+	int id = profile.archive_target;
+	if (!id || !archive_done(id)) return 0;
+	profile.archive_target = 0;
+	return id;
+}
+
 void archive_screen_open(ArchiveReport report) {
 	memset(&S, 0, sizeof S);
 	S.report = report;
+	S.finished = finish_target();
+	if (S.finished) {
+		S.tab = FILE_DONE;
+		profile_save();
+	}
 	S.up = true;
 	refresh();
+	if (!S.n && (report.sent || profile.archive_target)) {
+		S.tab = FILE_NEED;
+		S.item = 0;
+		list();
+	}
 	if (!S.n) {
 		S.tab = FILE_MENU;
 		S.item = FILE_AUTO;
@@ -117,6 +136,7 @@ static void submit(void) {
 		}
 	}
 	if (report.sent) {
+		S.finished = finish_target();
 		profile_save();
 		D.home_saved = false;
 		home_saves();
@@ -205,6 +225,7 @@ static void browse(void) {
 		if (S.item >= S.n) S.item = S.n - 1;
 	} else return;
 	S.notice = 0;
+	S.finished = 0;
 	S.report = (ArchiveReport){ 0 };
 	if (S.item >= 0 && S.item < S.first) S.first = S.item;
 	if (S.item >= S.first + FILE_ROWS) S.first = S.item + 1 - FILE_ROWS;
@@ -217,7 +238,12 @@ static void desk_keys(void) {
 	if (btn_pressed(BTN_START) && S.pack.count) { ask(FILE_ALL); return; }
 	if (!btn_pressed(BTN_A)) return;
 	if (S.tab == FILE_READY && S.n) ask(S.rows[S.item].held ? FILE_MEAL : FILE_ONE);
-	else if (S.tab != FILE_MENU) {
+	else if (S.tab == FILE_NEED && S.n) {
+		uint16_t id = S.rows[S.item].id;
+		profile.archive_target = profile.archive_target == id ? 0 : id;
+		profile_save();
+		audio_sfx(SFX_CONFIRM);
+	} else if (S.tab != FILE_MENU) {
 		page(FILE_MENU);
 		S.report = (ArchiveReport){ 0 };
 		audio_sfx(SFX_SELECT);
@@ -248,8 +274,8 @@ void director_archive_describe(FILE *f) {
 	if (!S.up) return;
 	const char *page = S.editing ? (archive_folder_seen() ? "editing" : "opening") : S.arena ? "arena" :
 		S.tab == FILE_READY ? "ready" : S.tab == FILE_NEED ? "need" : S.tab == FILE_DONE ? "done" : "menu";
-	fprintf(f, "terminal %s rows %d item %d action %d confirm %d yes %d codes %d complete %d notice %d\n",
-		page, S.n, S.item, S.action, S.confirm, S.yes, S.codes, S.kinds, S.notice);
+	fprintf(f, "terminal %s rows %d item %d action %d confirm %d yes %d codes %d complete %d notice %d finished %d\n",
+		page, S.n, S.item, S.action, S.confirm, S.yes, S.codes, S.kinds, S.notice, S.finished);
 	if (S.arena) fprintf(f, "archivefolder preset %d first %04x invalid %d saved %04x third %04x\n",
 		S.preset, S.draft.chips[0], S.invalid, profile.arena.chips[0], profile.arena.chips[2]);
 }

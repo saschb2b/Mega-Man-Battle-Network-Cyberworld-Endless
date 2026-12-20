@@ -14,6 +14,8 @@
 /* Lan's HP (docs/rom/net-maps.md, Lan's HP garden). The native
  * tracks run through the rim tiles of both pads. */
 #define BN6_HP_RIM_BANK       8
+#define BN6_HP_EXIT_BANK     12  /* Lan's HP, exit core and rim, docs/rom/net-maps.md */
+#define BN6_HP_EXIT_FIRST    11  /* the four cycling inks inside that rim */
 #define BN6_HP_TRACK_EDGE     9
 #define BN6_HP_TRACK_CENTRE   10
 
