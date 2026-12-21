@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "chip_entry.h"
 #include "data.h"
@@ -420,10 +421,18 @@ static bool endless_over(const Encounter *e, const GroupFill *g, const GroupLimi
 		cost < 0 || cost > l->cost || pressure != g->pressure || cost != g->cost;
 }
 
+static int native_rare(const Encounter *e) {
+	for (int i = 0; i < e->nfoes; ++i) {
+		const Foe *f = &e->foes[i];
+		if (f->kind == FOE_VIRUS && visitor_net(f->family) == VISIT_BN6 && f->version > 3) return f->id;
+	}
+	return -1;
+}
+
 static int endless_at(FILE *out, int depth) {
 	Run saved = run;
 	uint32_t state = rng_state();
-	int bad = 0, triples = 0, hp[ARCS * 2], score[ARCS * 2], count = 0;
+	int bad = 0, native = 0, triples = 0, hp[ARCS * 2], score[ARCS * 2], count = 0;
 	GroupLimits l = group_endless_limits(depth, group_nets());
 	run.depth = depth;
 	run.biome = BIOME_SKY;
@@ -433,10 +442,18 @@ static int endless_at(FILE *out, int depth) {
 		EndlessRoll roll = { 0 };
 		for (int i = 0; i < 2; ++i) {
 			rng_seed(run.layer_seed);
-			Encounter e = make_encounter(depth, run.biome, ENC_NORMAL);
+			Encounter original = make_encounter(depth, run.biome, ENC_NORMAL), e;
+			memcpy(&e, &original, sizeof e);
 			uint32_t before = rng_state();
 			group_endless_battle(i, NULL, &roll, &e);
-			bad += before != rng_state() || endless_over(&e, &roll.fill, &l);
+			bool changed = before != rng_state() || native_rare(&original) != native_rare(&e);
+			/* With no legal partners for a rare, keep the exact local battle. No generated fill to score. */
+			if (!roll.fill.n && native_rare(&original) >= 0) {
+				bad += changed || memcmp(&original, &e, sizeof e) != 0;
+				++native;
+				continue;
+			}
+			bad += changed || endless_over(&e, &roll.fill, &l);
 			triples += e.nfoes == 3;
 			hp[count] = roll.fill.hp;
 			score[count++] = roll.fill.pressure + roll.fill.cost;
@@ -446,8 +463,9 @@ static int endless_at(FILE *out, int depth) {
 	rng_restore(state);
 	qsort(hp, count, sizeof *hp, cmp_int);
 	qsort(score, count, sizeof *score, cmp_int);
-	fprintf(out, "  rebuilt Net at %d: %d of %d trios, median HP %d, median pressure + cost %d, %d over limits%s\n",
-		depth, triples, count, hp[count / 2], score[count / 2], bad, bad ? "  OVER" : "");
+	if (!count) ++bad;
+	fprintf(out, "  rebuilt Net at %d: %d of %d trios, median HP %d, median pressure + cost %d, %d native rare battles kept, %d over limits%s\n",
+		depth, triples, count, count ? hp[count / 2] : 0, count ? score[count / 2] : 0, native, bad, bad ? "  OVER" : "");
 	return bad;
 }
 

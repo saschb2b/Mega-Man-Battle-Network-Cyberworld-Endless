@@ -3,7 +3,7 @@
 what a battle costs MegaMan, measured in BN6's engine (the encounter groups'
 measuring, docs/game/progression/encounter-groups.md; docs/devtools/encounter-tags.md).
 
-Each battle is fought twice, headless, MegaMan at 2000 HP so none ends him
+By default, families and battles run twice, headless, MegaMan at 2000 HP
 (`--dev quiet,hp=2000`, the `foes` step, CYBERWORLD_BATTLE_PROBE's lines):
 
   idle   MegaMan stands at his panel and does nothing for some 20 seconds: the HP
@@ -12,6 +12,8 @@ Each battle is fought twice, headless, MegaMan at 2000 HP so none ends him
          took, and whether more enemies came than the battle set (a summon).
   fight  the test autopilot fights it with the starting folder: the HP it
          loses, whether it wins inside 50 seconds, and how long that takes.
+  rows, columns, cross   optional fixed movement inputs without attacking.
+         Use a separate output file. These do not set balance numbers.
 
 `families` fights every family of tools/encounter_data/tags.tsv alone at V1
 (its tricks and its pressure); `pairs` every two families of the pool
@@ -25,6 +27,7 @@ our own labels alone). Needs the ROMs (local only) and the host build
 (`build.py host`); one battle is one run of about ten seconds."""
 import argparse
 import concurrent.futures
+import itertools
 import os
 import re
 import shutil
@@ -38,6 +41,10 @@ DATA = os.path.join(ROOT, 'tools', 'encounter_data')
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
 PROBE = re.compile(r'^probe t(\d+) phase ([0-9a-f]+) hp (-?\d+) foes (\d+) foehp (\d+) panels (\S+)')
 IDLE_FRAMES, FIGHT_FRAMES = 1300, 3000
+# Fixed inputs, never a reaction to the foe. A hit, a pull or a missing panel can interrupt a step.
+STEPS = {'rows': ('UP', 'DOWN', 'DOWN', 'UP'),
+         'columns': ('LEFT', 'RIGHT', 'RIGHT', 'LEFT'),
+         'cross': ('UP', 'DOWN', 'RIGHT', 'LEFT', 'DOWN', 'UP', 'LEFT', 'RIGHT')}
 COLUMNS = ['label', 'mode', 'spec', 'seed', 'frames', 'won', 'hp_lost', 'pressure20', 'own_panels', 'foe_panels', 'taken', 'foes', 'foes_most']
 
 
@@ -48,9 +55,13 @@ def run_one(label, spec, mode, seed):
     shutil.rmtree(data, ignore_errors=True)
     os.makedirs(data)
     env = dict(os.environ, CYBERWORLD_BATTLE_PROBE='1', CYBERWORLD_ROM_DIR=ROM_DIR, CYBERWORLD_DOCKER_NAME='encounter')
-    if mode == 'idle':
-        # (the arrival's words paged, the battle, its Custom screen left with no chip, then nothing)
-        script = '200:,' + '4:A,26:,' * 40 + f'0:foes {spec},260:,4:START,10:,4:A,{IDLE_FRAMES + 200}:'
+    if mode != 'fight':
+        # Leave the Custom screen with no chip. Move on one axis or across both, or stand still.
+        walk = f'{IDLE_FRAMES + 200}:'
+        if mode in STEPS:
+            steps = STEPS[mode]
+            walk = ','.join(f'3:{steps[i % len(steps)]},27:' for i in range((IDLE_FRAMES + 200) // 30))
+        script = '200:,' + '4:A,26:,' * 40 + f'0:foes {spec},260:,4:START,10:,4:A,{walk}'
         frames = 200 + 1200 + 274 + IDLE_FRAMES + 200
     else:
         env['CYBERWORLD_AUTOPILOT'] = '1'
@@ -66,7 +77,7 @@ def run_one(label, spec, mode, seed):
     if not fight:
         return None
     first, start_hp, start_foes, start_panels = fight[0][0], fight[0][2], fight[0][3], fight[0][5]
-    limit = IDLE_FRAMES if mode == 'idle' else FIGHT_FRAMES
+    limit = FIGHT_FRAMES if mode == 'fight' else IDLE_FRAMES
     fight = [p for p in fight if p[0] - first <= limit]
     won = next((p for p in fight if p[3] == 0), None)
     last = won or fight[-1]
@@ -104,19 +115,42 @@ def pair_battles(done):
     return [(label, spec) for label, spec in tags.pair_specs(fams).items() if label not in done]
 
 
+def subsets(label, spec):
+    """Keep the original positions and terrain while removing partners one at a time."""
+    parts = spec.split('/')
+    foes = [p for p in parts if re.fullmatch(r'[0-9A-Fa-f]+@[1-6][1-3]', p)]
+    setup = [p for p in parts if p not in foes]
+    if not 1 <= len(foes) <= 3 or any(not p.startswith(('field@', 'mm@', 'sides@')) for p in setup):
+        sys.exit(f'{label}: --subsets expects one to three ID@CR enemies and optional field, mm or sides')
+    for size in range(1, len(foes) + 1):
+        for indices in itertools.combinations(range(len(foes)), size):
+            suffix = ''.join('abc'[i] for i in indices)
+            yield f'{label}-{suffix}', '/'.join([foes[i] for i in indices] + setup)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('what', choices=['families', 'pairs', 'battles'])
     ap.add_argument('file', nargs='?', help='battles: lines of label<TAB>spec')
     ap.add_argument('--jobs', type=int, default=2, help='runs side by side')
-    ap.add_argument('--seeds', default='3', help='the fights\' seeds, comma separated (the idle run takes the first)')
-    ap.add_argument('--modes', default='idle,fight')
+    ap.add_argument('--seeds', default='3', help='comma-separated seeds (only fight takes more than the first)')
+    ap.add_argument('--modes', default='idle,fight', help='comma-separated idle,rows,columns,cross,fight (pairs: idle or fight)')
     ap.add_argument('--out', default=os.path.join(WORK, 'danger.tsv'))
     ap.add_argument('--most', type=int, default=0, help='pairs: as many this run at most (0: all that are left)')
+    ap.add_argument('--subsets', action='store_true', help='battles: also test every nonempty subset at the same positions')
     a = ap.parse_args()
+    if a.what == 'battles' and not a.file:
+        ap.error('battles requires a file of labeled setups')
+    if a.subsets and a.what != 'battles':
+        ap.error('--subsets requires battles FILE')
+    modes = a.modes.split(',')
+    if set(modes) - {'idle', 'fight', *STEPS} or len(set(modes)) != len(modes):
+        ap.error('expected distinct modes from idle,rows,columns,cross,fight')
     if a.what == 'families':
         battles = family_battles()
     elif a.what == 'pairs':
+        if any(m in STEPS for m in modes):
+            ap.error('use battles for movement tests, the pairs tables take only idle or fight')
         done = set()
         if os.path.exists(a.out):
             with open(a.out) as f:
@@ -125,18 +159,18 @@ def main():
         if a.most:
             print(f'{len(battles)} pairs left, {min(a.most, len(battles))} this run')
             battles = battles[:a.most]
-        a.modes = 'fight' if a.modes == 'fight' else 'idle'   # (standing, the pairs' pass; --modes fight: fought, the pairs' cost)
+        modes = ['fight'] if a.modes == 'fight' else ['idle']   # (standing by default, --modes fight for the cost)
     else:
         with open(a.file) as f:
             battles = [tuple(x.rstrip('\n').split('\t')[:2]) for x in f if x.strip() and not x.startswith('#')]
+        if a.subsets:
+            battles = [part for label, spec in battles for part in subsets(label, spec)]
     seeds = [int(s) for s in a.seeds.split(',')]
     jobs = []
     for label, spec in battles:
-        if 'idle' in a.modes:
-            jobs.append((label, spec, 'idle', seeds[0]))
-        if 'fight' in a.modes:
-            jobs += [(label, spec, 'fight', s) for s in seeds]
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+        for mode in modes:
+            jobs += [(label, spec, mode, s) for s in (seeds if mode == 'fight' else seeds[:1])]
+    os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
     fresh = not os.path.exists(a.out)
     missed = 0
     with open(a.out, 'a') as out, concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:

@@ -1,0 +1,14 @@
+# label	foes and field. Seeded examples from the formation audit, then four controls.
+edge	2FC@42/308@61/13@53
+aim	28A@52/308@61/1A@53/field@16
+bind	67@52/6D@61/2C2@53/field@D4
+cover	27D@42/27E@51/field@2
+bomb	317@42/239@51/field@CA
+crack	290@52/30C@61/9@53/field@1A
+lane	213@41/1@62/field@9
+ice	315@42/23D@51/90@53/field@E7
+chase	25@62/302@61/19@53/field@1B
+chase-plain	25@62/302@61/19@53
+test	67@52/91@51/290@53
+blade	6A@52/94@51/295@53
+bone	6A@52/94@51/253@53

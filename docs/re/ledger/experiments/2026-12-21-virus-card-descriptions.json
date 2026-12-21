@@ -1,0 +1,8 @@
+{
+  "feature": "The Virus Battler",
+  "date": "2026-12-21",
+  "name": "The BtlrCard describes 27 enemy families",
+  "result": "Read the compressed descriptions of Gregar USA from BN6_CARD_DESCRIPTIONS as mapped in docs/rom/virus-battler.md. The 27 nonempty family slots match the flag table. Each entry's letters agree with its script in bn6f's CompText86D6974. Comparing against the following entry instead gives zero matches.",
+  "meaning": "Use the card as a primary source for the attacks a family advertises. It does not describe Trumpy, Kettle or the imports, or promise that every version behaves alike.",
+  "link": "../game/progression/formation-answers.md"
+}

@@ -76,6 +76,38 @@ quiet,hp=2000`, so no battle ends MegaMan, and reads those lines:
 A run is about ten seconds; `--jobs N` runs them side by side, each in its
 own data folder under `.build/encounter/runs`.
 
+## Testing a dodge
+
+The [formation audit](../game/progression/formation-answers.md)
+compares the same inputs with and without each partner. Use new paths
+for the results, since the tool appends rows.
+
+```bash
+python3 tools/encounter_danger.py families --modes idle,rows,columns --out .build/solo.tsv
+python3 tools/encounter_danger.py battles tools/encounter_data/formation_probes.tsv --subsets --modes idle,rows,columns,cross --out .build/dodge.tsv
+```
+
+`--subsets` keeps the listed positions, field, player and sides.
+The suffix gives the original slots. For example, `aim-ac` keeps
+the first and third enemy. Each movement script leaves the Custom
+screen empty, taps a direction for three frames and releases it
+for 27, repeating the pattern. `rows` goes up, down, down, up.
+`columns` goes left, right, right, left. `cross` alternates an
+out-and-back step up, right, down and left. These modes use the first
+seed given. Read `pressure20` to compare the first 20 seconds. The
+final `hp_lost` includes the end of the observation buffer.
+
+For the [high versions](../game/progression/formation-answers.md#the-paralysis-example),
+compare `blade-ab`, `blade-abc` and `bone-abc`. Repeat the second
+command with `--seeds 7` and a fresh output path to check sensitivity.
+The shared pair in `blade-ab` and `bone-ab` should repeat exactly
+on the same seed.
+
+These are attempts to move. A virus can prevent a step. Changing
+who is present may also change timing and randomness. No script
+identifies an unavoidable hit. Keep these rows out of `families.tsv`
+and the two pair tables.
+
 ## The report
 
 `tools/encounter_tags.py report` reads the three files of

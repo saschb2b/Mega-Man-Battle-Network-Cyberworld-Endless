@@ -116,6 +116,8 @@ def measured(fams, path=None):
         return False
     rows = read_tsv(path)
     for r in rows:
+        if r['mode'] not in ('idle', 'fight'):
+            sys.exit(f'{path}: keep movement tests separate from the solo measurements')
         fam = fams.get('{}:{:02d}'.format(NETS[int(r['label'].split(':')[0])], int(r['label'].split(':')[1])))
         if not fam:
             continue

@@ -855,8 +855,9 @@ version under the existing cost and act limits.
 
 On 21 December 2026 the owner kept the caps and enemy counts and
 approved using the missing measurements in the existing rules. A seed
-can now select different opponents or versions. The size of a group
-still tops out at three. The changed draw has a `LAYER_MAKE` entry.
+can now select different opponents or versions. Which groups fit
+can change whether a seed gets a pair or a trio. The maximum stays
+at three. The changed draw has a `LAYER_MAKE` entry.
 
 The three ROMs supply 71 installed families. Two BN4 imports are for
 summons alone. Nightmare and Marina need their own panels. This leaves
@@ -892,6 +893,9 @@ each pair's excess. The resulting scores compare candidates and do
 not predict an individual player's loss. See the [measured
 tables](encounter-groups-measured.md#the-pairs-pass) and the
 [pacing report](../../devtools/pacing-report.md).
+
+For an example where a partner makes dodging harder without changing
+standing damage, see [How a formation changes the answer](formation-answers.md).
 
 ## The five calls, decided
 

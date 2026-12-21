@@ -74,7 +74,10 @@ point in act 4 of successive Nets. Layers 29, 48, 67, 86, 162, 200, 390
 and 941 use two draws per seed on the same terrain to isolate the
 [formation rules](../game/progression/encounter-groups.md#after-gregar).
 They report trio frequency, median HP and median predicted pressure
-plus cost. The sample does not replay a player's path or folder.
+plus cost for generated groups. A retained local rare must leave the
+entire original battle intact. It is counted separately and cannot
+contribute zero HP to the medians. A new group must preserve the
+rare's exact version. The sample does not replay a player's path or folder.
 
 Before them, each net's families as their own records set them (their
 role, stage and placements; `*` its net's own, `!` those set on special
