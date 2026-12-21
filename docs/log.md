@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: GUIDE.md (reading the selected run’s date), engine/saves.md (play times, file dates and the full 64-entry transfer), releases/unreleased.md (choosing a run, the three required cartridges, Double Team DS audio and the New 3DS fixes and updates).
 * **Update**: engine/emulation/core-sound.md (one extra refresh of audio on 3DS and the late-frame playback test).
 * **Update**: GUIDE.md (the slot and layer on CONTINUE and the offline Dive in RUNS), engine/saves.md (last played across both kinds of save), engine/saves-screens.md (four rows), online/weekly-net.md (the owner's revised choice), online/shared-dive.md (both ways back and their offline check).
 * **Update**: game/progression/encounter-groups.md (front guards on rebuilt Nets), game/progression/formation-reports.md (opening positions and progression checks), devtools/pacing-report.md (community pairs and placement), devtools/scenarios.md (enemy panels).
