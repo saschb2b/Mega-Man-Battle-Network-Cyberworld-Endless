@@ -23,15 +23,19 @@
 
 enum { FRAMES = 300 };
 
+static int mix_frame(int16_t *samples) {
+	mp2k_frame();
+	gba_sound_frame(mp2k_mix_right(), mp2k_mix_left(), mp2k_per_frame());
+	return gba_sound_read(samples, 1024);
+}
+
 /* Each frame contributes its length and every signed stereo sample.
  * The short check ends as soon as the song is audible. */
 static bool mix(uint32_t *frames) {
 	bool heard = false;
 	for (int frame = 0; frame < FRAMES; ++frame) {
-		mp2k_frame();
-		gba_sound_frame(mp2k_mix_right(), mp2k_mix_left(), mp2k_per_frame());
 		int16_t samples[2048];
-		int n = gba_sound_read(samples, 1024);
+		int n = mix_frame(samples);
 		uint32_t hash = (uint32_t)n;
 		for (int i = 0; i < 2 * n; ++i) {
 			if (samples[i] > 4 || samples[i] < -4) heard = true;
@@ -74,6 +78,35 @@ static bool copied(int game, int id, int slot, bool music) {
 	bool same = mix(installed) && !memcmp(source, installed, sizeof source);
 	mp2k_game_rom(NULL);
 	return same;
+}
+
+/* An audible song can still be quiet and muffled. Measure five seconds
+ * of ACDC Area at the mixer, before user volume and speaker settings.
+ * The RMS of successive differences per channel checks the top end
+ * relative to the signal, so increasing gain alone cannot pass. */
+static bool ds_music_level(FILE *out) {
+	if (!mp2k_init()) return false;
+	mp2k_song_start_in(SLOT_BN5, 0x13);
+	int prev[2] = { 0 };
+	uint64_t power = 0, change = 0, count = 0;
+	for (int frame = 0; frame < FRAMES; ++frame) {
+		int16_t samples[2048];
+		int n = mix_frame(samples);
+		for (int i = 0; i < 2 * n; ++i) {
+			int64_t x = samples[i], delta = x - prev[i & 1];
+			prev[i & 1] = samples[i];
+			power += (uint64_t)(x * x);
+			change += (uint64_t)(delta * delta);
+			++count;
+		}
+	}
+	if (!power || !count) return false;
+	/* Before the fix the RMS was 3181 and the difference ratio 7.1%.
+	 * Require at least 3800 and 10% respectively. */
+	bool ok = power >= count * 3800 * 3800 && change * 100 >= power;
+	fprintf(out, "BN5 ACDC mean square %lu, difference power %lu per thousand (%s)\n",
+		(unsigned long)(power / count), (unsigned long)(change * 1000 / power), ok ? "ok" : "too quiet or muffled");
+	return ok;
 }
 
 /* Let every recording finish. An empty result, a stuck loop and
@@ -184,7 +217,7 @@ bool rom_content_audio(FILE *out, int slot, const char *name) {
 	}
 	fprintf(out, "%s Jukebox %d/%d audible\n", name, played, tracks);
 	if (slot != SLOT_BN6 && !guest_themes(out, slot, name)) return false;
-	if (slot == SLOT_BN5) return ds_effects(out) && ds_recordings(out) && tracks > 0 && played == tracks;
+	if (slot == SLOT_BN5) return ds_music_level(out) && ds_effects(out) && ds_recordings(out) && tracks > 0 && played == tracks;
 	if (slot == SLOT_BN4) {
 		int theme = xsong_sound_slot(XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET);
 		if (theme < 0 || xsong_copy_of(theme, NULL) != BN4_SONG_BRACKET || !copied(slot, BN4_SONG_BRACKET, theme, true)) {

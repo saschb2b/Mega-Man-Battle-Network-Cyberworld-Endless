@@ -787,7 +787,7 @@ static bool ds_load(const char *path, uint8_t *view) {
 	if (!ok) return false;
 	/* Pin the complete result, including the code, art and audio. */
 	sha1_hex(view, ROM_SIZE, hex);
-	return !strcmp(hex, "12d1be517061d7ac1ea0c3fbca089bdce927ce21");
+	return !strcmp(hex, "069148d86664e84fe85ec4acf37c6c74543cacc1");
 }
 
 bool xrom_load(const char *path) {

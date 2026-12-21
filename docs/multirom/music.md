@@ -17,6 +17,22 @@ The [DS effects bank](../rom/bn5-ds.md#battle-themes-and-sound-effects)
 supplies the effects assigned to BN5 in `XSOUNDS`. The two players in
 an Arena match still use shared Gregar rows for the copies.
 
+The DS music converter keeps percussion up to 300 ms long at about
+10.5 kHz. Other samples keep the 4 kHz target. It rounds the stride to
+a whole number of source samples and uses that stride for pitch and
+loop points too. A three-tap filter compensates for the high frequencies
+lost in averaging and linear interpolation. Track volume keeps 15/16
+of the original value, up from 3/4. Both changes apply to music only.
+
+In a 45-second host replay of ACDC Area (seed `0xc3847066`, song
+`0x13`), integrated loudness went from −18.9 to −15.5 LUFS. The mean
+level after two 3 kHz high-pass filters went from −46.0 to −36.7 dBFS.
+`--rom-content` checks the first 300 frames of the song at the mixer.
+It requires an RMS of at least 3,800 on the signed 16-bit scale and
+an RMS of at least 10% of that signal for the differences between
+consecutive samples on each channel. Raising volume alone would leave
+the old ratio of 7.1% unchanged.
+
 Each DS effect selects from a compact table of voices. For a sequence
 with one program change, the table starts at that voice. This lets
 `xsong` copy just the one entry. A drum kit also has one copy per source
@@ -40,6 +56,13 @@ Each pass covered 87,781 frames. The 22 music tracks ran through their
 first loop or ending and another 180 frames, the effects for 300 each.
 Silencing the BN4 kit deliberately caused 11 mismatches, all of them
 BN4 music. Every BN5 mix stayed identical.
+
+With the higher-rate percussion, installing the themes and every fixed
+assignment in `tools/census_audio.py` used 637,760 of 655,360 bytes.
+A longer sample can move a song even when the map stays the same.
+On CONTINUE, `layer_resume_music` checks an imported header against
+the live song table. If it moved, the warp restarts the map's song
+before the player can read the old tracks.
 
 The [Jukebox](../game/pet.md#the-jukebox) adds all five of Double Team
 DS's alternate Virus Busting arrangements. The run's battle choices stay
