@@ -2,7 +2,7 @@
 title: リプレイ
 summary: ナビログで保存したバトルを見返す方法、ほかのアプリで共有する方法、機種ごとの保存先を紹介します。
 categories: Gameplay
-sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, docs/releases/v0.29.1.md, src/core/replay_gallery.c, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
+sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, docs/releases/v0.29.1.md, src/core/replay_gallery.c, src/core/keymap.c, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
 redirects: Replay, Battle_clips, Battle_replays, Save_video
 image: shots/ui-result.png
 caption: 敗北後のRESULT画面に出る「Save video」
@@ -16,7 +16,7 @@ infobox:
 
 ## 再生と共有
 
-動画は新しい順に並びます。十字キーで選び、**L**と**R**でページを切り替えます。**A**で再生、一時停止、再開ができます。**B**で一覧の同じ動画に戻ります。
+動画は新しい順に並びます。十字キーで選び、どちらのタブでも**L**と**R**でページを切り替えます。キーボードの初期設定では**Q**と**E**がページ切り替え、**R**と**Backspace**が**SELECT**です。**A**で再生、一時停止、再開ができます。**B**で一覧の同じ動画に戻ります。
 
 * **Android、iPhone、iPad、Mac** — 動画を選んで**START**で**Share**を開き、Discordなどのアプリを選びます。キャンセルしても動画は残ります。
 * **その他の機種** — **START**で**File**を開くと、フォルダとファイル名が表示されます。WindowsとLinuxでは**A**でパスをコピーして、動画を添付するときにファイル選択画面に貼り付けられます。

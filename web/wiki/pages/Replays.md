@@ -2,7 +2,7 @@
 title: Replays
 summary: Watch a saved battle in Navi Log, share it with another app or find the video on your device.
 categories: Gameplay
-sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, docs/releases/v0.29.1.md, src/core/replay_gallery.c, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
+sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, docs/releases/v0.29.1.md, src/core/replay_gallery.c, src/core/keymap.c, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
 redirects: Replay, Battle_clips, Battle_replays, Save_video
 image: shots/ui-result.png
 caption: Save video on RESULT after a loss
@@ -16,7 +16,7 @@ infobox:
 
 ## Watch and share
 
-Use the direction pad to choose a clip. The newest comes first. **L** and **R** turn pages. Press **A** to play, pause or resume. Press **B** to return to the same clip.
+Use the direction pad to choose a clip. The newest comes first. **L** and **R** turn pages on either tab. On a keyboard the defaults are **Q** and **E** for pages and **R** or **Backspace** for **SELECT**. Press **A** to play, pause or resume. Press **B** to return to the same clip.
 
 * **Android, iPhone, iPad and Mac** — Select a clip, press **START** for **Share** and choose an app, such as Discord. Cancelling leaves the video in the gallery.
 * **Other devices** — Press **START** for **File** to see the folder and filename. On Windows and Linux, press **A** to copy the path. Paste it into the file picker when attaching the video.

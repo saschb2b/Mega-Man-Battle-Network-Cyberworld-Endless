@@ -1350,8 +1350,9 @@ the PET or press **SELECT** on RECORDS after a personal run. Where you
 can save video, press **SELECT** in the log to switch between Emblems
 and [Replays](#saving-a-battle-clip).
 
-On the **Emblems** tab, **L** and
-**R** switch categories. Move over an Emblem to see its goal. Press
+On the **Emblems** tab, **L** and **R** switch categories. On a
+keyboard, **Q** and **E** turn pages by default. The **R** key on
+the other tab means **SELECT**. Move over an Emblem to see its goal. Press
 **A** to pin the goal for MegaMan to remember on **L** in the Net.
 Press **A** again to unpin it. When a socket lights up, press **A**
 to hear what MegaMan remembers about that moment.
