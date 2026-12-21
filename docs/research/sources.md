@@ -394,6 +394,13 @@ records give the same nine map numbers, origins and panel lists as Team
 Colonel. The prepared DS view now matches all 1,862 records and nine
 terminators. The two teams share each board after the first mission.
 
+**Verified on 21 December 2026** after HUB3180 reported an empty gauge
+with Order Points still available (#1314). A search of A5TE found exact
+matches for Team Colonel's [digit tiles and bar masks](../rom/bn5-ds.md#direct-matches).
+With one point in the same mission, the old loader left both parts
+blank. The complete tables show a 1 and one filled segment. The loader
+comparison checks each count from zero through eight.
+
 ## BN5's Liberation Missions have no special routes
 
 **Verified in the ROM** (25 October 2026, for [Liberation Missions](../game/liberation/overview.md)'s

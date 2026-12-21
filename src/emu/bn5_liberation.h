@@ -288,7 +288,7 @@
                                          /* ... 32x16 at (162,0) and (194,0), 16x16 at (224,0), the bar 32x8 at (170,4) and 16x8 at */
                                          /* ... (202,4), the count 16x8 at (216,4); OBJ palette 12 (BN5_LIB_HUD_PAL), tiles 624 on */
 #define BN5_LIB_HUD_LOADS    0x080531C8u /* ... their tiles' copies from RAM (0x02039200 0x280 bytes, 0x02039580 0xC0, 0x02039540 0x40) */
-#define BN5_LIB_HUD_DIGITS   0x087E4704u /* the HUD's digits (8x8, 0x40 bytes a digit) */
+#define BN5_LIB_HUD_DIGITS   0x087E4704u /* the HUD's digits (8x8, 0x20 bytes a digit) */
 #define BN5_LIB_HUD_FRAME    0x087E4884u /* the gauge's frame, copied to 0x02039200 */
 #define BN5_LIB_HUD_BAR      0x087E4984u /* the gauge's bar, masked by the count */
 #define BN5_LIB_HUD_MASKS    0x08053240u /* ... the bar's six tiles (6 px an Order Point) copied, the first 6 - (6 OP + 7) / 8 */

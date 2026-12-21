@@ -24,8 +24,20 @@ loop points too. A three-tap filter compensates for the high frequencies
 lost in averaging and linear interpolation. Track volume keeps 15/16
 of the original value, up from 3/4. Both changes apply to music only.
 
-In a 45-second host replay of ACDC Area (seed `0xc3847066`, song
-`0x13`), integrated loudness went from −18.9 to −15.5 LUFS. The mean
+After filtering, the converter leaves magnitudes through 60 unchanged
+and eases larger peaks toward 74 on the signed 8-bit scale. This leaves
+room for simultaneous voices. A trace of MP2K's byte additions found
+loud sums wrapping to the opposite sign, audible as clicks. The change
+runs once on import and leaves effects and the mixer alone.
+
+`--rom-content` plays 4,200 frames per BN5 Jukebox song. On each side
+it compares consecutive signed samples before output filtering, including
+the step between frames. The 40 songs had 880 steps larger than 180 units
+in 0.29.0 and zero with the peak limit. This check covers the mix.
+It cannot detect a device running out of buffered audio.
+
+Before peak limiting, a 45-second host replay of ACDC Area (seed `0xc3847066`, song
+`0x13`) showed integrated loudness rising from −18.9 to −15.5 LUFS. The mean
 level after two 3 kHz high-pass filters went from −46.0 to −36.7 dBFS.
 `--rom-content` checks the first 300 frames of the song at the mixer.
 It requires an RMS of at least 3,800 on the signed 16-bit scale and
