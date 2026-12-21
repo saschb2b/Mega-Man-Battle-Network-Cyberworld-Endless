@@ -98,23 +98,23 @@ how to verify it.
 
 | Symbols | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
-| Code (routines, hooks, instructions) | 504 | 52 | 201 |
+| Code (routines, hooks, instructions) | 507 | 52 | 201 |
 | ROM data (tables, text, literals) | 412 | 310 | 272 |
-| ROM, code or data not told | 929 | 828 | 524 |
-| RAM (variables, structures) | 160 | 67 | 44 |
+| ROM, code or data not told | 933 | 828 | 524 |
+| RAM (variables, structures) | 162 | 67 | 44 |
 | I/O registers | 4 | 0 | 0 |
 | Fields of structures | 202 | 47 | 3 |
 | Event flags | 39 | 3 | 4 |
 | Values of fields | 121 | 16 | 3 |
-| Constants, sizes and counts | 866 | 306 | 436 |
-| All | 3237 | 1629 | 1487 |
+| Constants, sizes and counts | 869 | 306 | 436 |
+| All | 3249 | 1629 | 1487 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
 | PET, mail and key items | 85 | 4 | 3 |
-| Shops and traders | 54 | 0 | 0 |
+| Shops and traders | 56 | 0 | 0 |
 | NaviCust | 22 | 2 | 1 |
-| Chips and folders | 433 | 286 | 172 |
+| Chips and folders | 443 | 286 | 172 |
 | Battle | 714 | 485 | 389 |
 | Text and fonts | 49 | 8 | 4 |
 | Sound | 37 | 30 | 14 |

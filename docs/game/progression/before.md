@@ -3,7 +3,7 @@ type: History
 title: "How a run worked before"
 description: "How a run's difficulty worked before the progression research: 19 layers a cycle from 15 areas, virus versions by depth, a random first area, guardian versions, the Recovery Mr. Prog's heal, growth and MegaMan's start."
 tags: [game, progression]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T00:40:34Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:30:57Z }
 ---
 
 # How a run worked before
