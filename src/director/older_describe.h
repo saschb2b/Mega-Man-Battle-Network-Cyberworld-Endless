@@ -14,6 +14,7 @@
  * `copyform NAVI` and `copystands ANIM` (its copy's first body, its NPC's
  * animation). In a battle:
  * `enemyhp N` (the enemies' together), `enemynames A+B`,
+ * `enemypanels XY+XY` (column and row from 1, in the same order),
  * `olderfoes N` (those moved in from an older net), `olderrecord ADDR|none`
  * (the older net's own record it was rolled from); on the Custom screen
  * `drawn ID+CODE ...` and `handpicks N`, after it `hand N`, `nextchip ID`,

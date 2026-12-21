@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-21T00:53:48Z
+* **Update**: game/progression/encounter-groups.md (front guards on rebuilt Nets), game/progression/formation-reports.md (opening positions and progression checks), devtools/pacing-report.md (community pairs and placement), devtools/scenarios.md (enemy panels).

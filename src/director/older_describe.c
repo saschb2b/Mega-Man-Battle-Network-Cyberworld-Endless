@@ -108,9 +108,11 @@ static void layer_lines(FILE *f) {
 static void foes_lines(FILE *f) {
 	int n = 0, hp = 0, older = 0;
 	char names[160] = "";
+	fputs("enemypanels", f);
 	for (uint32_t i = 0; i < BN6_T1_COUNT; ++i) {
 		uint32_t o = BN6_T1_OBJECTS + i * BN6_T1_SIZE;
 		if (!(emu_read8(o) & 1) || emu_read8(o + BN6_T1_ALLIANCE) != 1 || !emu_read8(o + BN6_T1_PANEL_X)) continue;
+		fprintf(f, "%c%d%d", n ? '+' : ' ', emu_read8(o + BN6_T1_PANEL_X), emu_read8(o + BN6_T1_PANEL_Y));
 		int id = emu_read16(o + BN6_T1_NAME_ID);
 		char name[24];
 		enemy_name(id, name, sizeof name);
@@ -120,6 +122,7 @@ static void foes_lines(FILE *f) {
 		hp += emu_read16(o + BN6_T1_HP);
 		older += chip_targets_name((uint16_t)id) != id;
 	}
+	fputs(n ? "\n" : " none\n", f);
 	fprintf(f, "enemyhp %d\nenemynames %s\nolderfoes %d\n", hp, n ? names : "none", older);
 	/* (a random battle from an older net's own record, its address there:
 	 * the territory's own, xbattles.h) */
