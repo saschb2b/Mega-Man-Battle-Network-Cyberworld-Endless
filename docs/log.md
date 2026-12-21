@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: multirom/music.md (Double Team DS percussion, levels and resuming a moved song), rom/bn5-ds.md (prepared view digest and sample space), devtools/frame-log.md (writing a 3DS batch in one pass).
 * **Update**: game/progression/formation-reports.md (player reports on combinations and positions), game/progression/index.md (community reports), game/progression/formation-answers.md (paralysis leads), research/sources.md (claims and limits).
 * **Update**: game/progression/encounter-groups.md (the complete pair sweep and where each family can appear), game/progression/encounter-groups-measured.md (all 71 families, pair measurements and legal groups by act), game/progression/index.md (measured tables), game/progression/measuring.md (rebuilt Nets by depth), devtools/encounter-tags.md (checking both passes), devtools/pacing-report.md (layer averages and family coverage).
 * **Update**: game/progression/formation-answers.md (how partners change a dodge, with 71 family cues and the curve over ten Nets), game/progression/index.md (formation review), game/progression/encounter-groups.md (the effect on seeds), devtools/encounter-tags.md (fixed movement inputs and partner removal), devtools/pacing-report.md (check the rare fallback separately), code/tools.md (movement setups), research/sources.md (official and community evidence), multirom/bn4.md (Black Earth entries outside the regular roster), rom/virus-battler.md (card descriptions).
