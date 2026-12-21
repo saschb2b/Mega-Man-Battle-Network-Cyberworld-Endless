@@ -20,14 +20,9 @@ The players' notes of each release, which the site's versions page renders (`too
 - Pictures are whole frames of the game or pages of the site from scripted runs (`build.py screenshots`, `build.py clips`), never a sprite cropped out; paths are relative (`../screenshots/`), which `tools/release_notes.py` rewrites to the tag's raw files.
 - The words are the CHANGELOG's voice: short, for players who know Battle Network, never explaining BN6's own mechanics.
 
-## In preparation
-
-[Home Away from Home](unreleased.md) is the illustrated draft for 0.29.0.
-It opens with the extended trailer for review. At release, give the draft its numbered
-filename and move it to the list below so the versions page picks it up.
-
 ## The releases
 
+- [Cyberworld Endless 0.29.0](v0.29.0.md) - Home Away from Home.
 - [Cyberworld Endless 0.28.1](v0.28.1.md): Free to move after every guardian.
 - [Cyberworld Endless 0.28.0](v0.28.0.md): The net's set pieces, back where they belong.
 - [Cyberworld Endless 0.27.0](v0.27.0.md): Real Operation.

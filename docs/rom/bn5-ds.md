@@ -127,8 +127,8 @@ test in `tools/census_audio.py`. The blank entry stays zero in the copy.
 
 ## The DS sound test
 
-The [PET's Jukebox](../game/pet.md#the-jukebox) plays DS recordings
-directly. The startup pass in `rom_ds_music.c` indexes the calls in SSAR
+Only the developer's `--rom-content` check plays these clips.
+The [PET's Jukebox](../game/pet.md#the-jukebox) lists songs alone. The startup pass in `rom_ds_music.c` indexes the calls in SSAR
 order while the verified SDAT header and voice archives are in memory.
 Read the sequence base at SSAR +24, then add each row's offset. All
 318 notes select a program with command `0x81` and play key 60 at
@@ -147,11 +147,10 @@ is 858 × 1,016 + 693 = 872,421 samples. Each block resets the IMA ADPCM
 predictor and step index. A mono note uses one decoder and mirrors the
 output. A stereo block uses both. `ds_clips.c` decodes on the device clock,
 interpolating at 48 kHz with the fractional position carried between
-blocks. The main thread reads the file before connecting the mixer.
+blocks. The report reads the file before mixing.
 A raw NDS needs at most 58,028 compressed bytes for a selected call
-or 879,400 for the stream. For a ZIP the voice pages share a single
-1,958,448-byte range to avoid inflating the cartridge on every press.
-Leaving clip playback frees it.
+or 879,400 for the stream. For a ZIP the decoder can reuse a single
+1,958,448-byte range across calls. Stopping playback frees it.
 
 **Verification on A5TE.** A separate INFO walk resolved each program
 and calculated its playback length. A sanitizer run checked all 243
@@ -159,7 +158,7 @@ outputs down to the last frame, including 1,279,523 stereo frames for
 the stream. Every entry produced audio. The stream had distinct left
 and right channels. All sample hashes matched between raw, stored ZIP
 and deflated ZIP inputs. Recheck audibility with `--rom-content` and
-the first and last selections with `home-pet/jukebox-ds-audio`.
+the music-only page order with `home-pet/jukebox-music-only`.
 
 ## Battle themes and sound effects
 

@@ -23,6 +23,9 @@ def at_tag(text, tag):
     """The page's relative paths as the tag's: files beside the repository's
     root linked to its blob view, pictures in docs/ to their raw files."""
     text = re.sub(r'(\]\(|href=")\.\./\.\./', lambda m: f'{m.group(1)}https://github.com/{REPO}/blob/{tag}/', text)
+    # Keep headings and links usable in the player's guide and other Markdown pages.
+    text = re.sub(r'(\]\(|href=")\.\./(?=[^)"#?\s]+\.md(?:[)"#?]|$))',
+                  lambda m: f'{m.group(1)}https://github.com/{REPO}/blob/{tag}/docs/', text)
     return re.sub(r'(\]\(|src="|href=")\.\./', lambda m: f'{m.group(1)}https://raw.githubusercontent.com/{REPO}/{tag}/docs/', text)
 
 

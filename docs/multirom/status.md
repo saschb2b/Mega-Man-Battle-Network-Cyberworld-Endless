@@ -28,7 +28,7 @@ playback check covered 361 Gregar, 289 Double Team DS and 357 Red Sun
 effects. The assigned mixes matched for 300 frames each, covering
 11 DS themes, ten BN4 themes, the tournament song, 37 DS effects
 and 92 BN4 effects. Four of the DS effect assignments are tested
-separately from the normal installation. The Jukebox sound test
+separately from the normal installation. The developer sound test
 also played all 242 DS voice calls and one stereo stream on demand.
 The report lists each pending chip by source id so changes to the
 [chip registry](chip-registry.md) can be checked in a running build.

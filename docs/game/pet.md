@@ -218,15 +218,12 @@ stops with it and goes on where it was once the Jukebox closes; the
 songs play on the engine's own MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md), The
 engine's own sound).
 
-The PET adds seven **BN5 DS Audio** pages immediately after BN5's
-music, even with no songs collected. The empty album still opens on its
-Mystery Data hint. The first page starts with the stereo stream. The
-242 numbered voices follow in [cartridge order](../rom/bn5-ds.md#the-ds-sound-test),
-with 35 entries per full page. Repeat, In order and Shuffle stay on
-the selected page. The two meters read the actual left and right peaks.
-These clips have their own `clip` key in `jukebox.ini` and never enter
-the album, the Virus Den cabinet, the Battle Lab's song picker or
-Mystery Data.
+The owner chose music only for the PET and Den. With no recordings the
+PET stays on the Mystery Data hint. With the full album, turning right
+from BN5 Screens goes straight to BN4 Towns. A former sound-test
+selection in `jukebox.ini` is ignored. The play mode still applies.
+The [DS clip check](../rom/bn5-ds.md#the-ds-sound-test) stays in the
+developer's cartridge report.
 
 Only collected songs appear in the album. Each cartridge has Towns (real-world
 places), The Net (areas and comps), Battles, Story and Screens.

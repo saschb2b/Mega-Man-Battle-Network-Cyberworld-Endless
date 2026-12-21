@@ -44,7 +44,8 @@ either **BN4 Red Sun** or **Blue Moon** (`.gba`).
   (SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`). The one cartridge
   supplies both teams. If you used Team Colonel before, add the DS file
   before starting the game. Keep your saves. The [DS music](rom/bn5-ds.md)
-  uses up to eight tracks and Gregar provides sound effects.
+  includes five alternate battle themes. Double Team DS also supplies
+  sound effects.
   BN5's net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
   Area, SciLab, End Area, its Undernet and Nebula Area), each in about
@@ -1347,8 +1348,9 @@ Emblem. **B** takes you straight back to the field. A quick press of
 **START** still opens the PET. If the run ends as you earn an Emblem,
 look for it on RECORDS and press **SELECT**.
 
-All three personal runs share the Navi Log offline. Each of the 52
-Emblems records a goal once. Clients pay for requests during a run.
+All three personal runs share the Navi Log offline. Each of the 59
+Emblems records a goal once. Look for Standard, Mega and Giga grades
+and seven goals on the Trials page. Clients pay for requests during a run.
 Emblems give no rewards. Losing or abandoning a run leaves the log intact.
 Try a five-second clean win, a
 guardian finish with a scrap of HP or a new starting folder. Look for
@@ -2141,12 +2143,6 @@ green arrows turn the sections and the panel below the player changes mode.
 | **Repeat** | the song, over and over |
 | **In order** | the section from the song on, each song that loops twice round, then the next |
 | **Shuffle** | the section in any order, each song that loops twice round |
-
-The PET also has seven **BN5 DS Audio** pages. Turn right from an empty
-collection or look after BN5's music. You can play the stereo stream
-and all 242 voice calls from Double Team DS right away. The two meters
-show the left and right channels. These clips stay in the PET and
-don't count toward your 111 songs.
 
 The lights under a song are its eight tracks, lit as they sound. The
 last song and mode are kept for the next time (`jukebox.ini` in the data

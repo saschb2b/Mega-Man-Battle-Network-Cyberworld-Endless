@@ -16,7 +16,7 @@
 
 /* The selected compressed recording. In a ZIP seeking to another
  * recording requires inflating from the beginning. Keep the range of
- * voices together there while the player browses them. */
+ * voices together there while the report checks them. */
 static struct {
 	uint8_t *data;
 	DsSpan span;
@@ -84,7 +84,6 @@ static struct {
 	unsigned note, wait;
 	int volume;
 	bool playing;
-	uint8_t peak[2];
 } clip;
 
 static bool stream(Wave *w) {
@@ -178,13 +177,7 @@ bool ds_clip_start(int id) {
 	return true;
 }
 
-bool ds_clip_playing(uint8_t levels[2]) {
-	if (levels) {
-		memcpy(levels, clip.peak, sizeof clip.peak);
-		memset(clip.peak, 0, sizeof clip.peak);
-	}
-	return clip.playing;
-}
+bool ds_clip_playing(void) { return clip.playing; }
 
 void ds_clip_mix(int16_t *out, int frames, int level) {
 	int gain = clip.volume * level / 127;
@@ -192,8 +185,6 @@ void ds_clip_mix(int16_t *out, int frames, int level) {
 		int frame[2] = { 0 };
 		if (clip.wave.blocks) pcm(&clip.wave, frame);
 		for (int k = 0; k < 2; ++k) {
-			int amp = abs(frame[k]) / 128;
-			if (amp > clip.peak[k]) clip.peak[k] = (uint8_t)(amp > 255 ? 255 : amp);
 			int v = out[i * 2 + k] + frame[k] * gain / 256;
 			out[i * 2 + k] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
 		}

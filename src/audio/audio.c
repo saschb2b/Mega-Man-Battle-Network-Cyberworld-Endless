@@ -11,7 +11,6 @@
 #include <SDL.h>
 
 #include "bn6_sound.h"
-#include "ds_clips.h"
 #include "gba_sound.h"
 #include "intro_chime.h"
 #include "mp2k.h"
@@ -35,7 +34,6 @@ static int8_t prev_right[704], prev_left[704];
 
 /* (the Jukebox's song, asked for: heard with the music off) */
 static volatile bool asked;
-static bool clip_active;
 
 /* the music's level as the engine plays it: the Jukebox's song heard with
  * the music off, at the game's own */
@@ -158,9 +156,7 @@ static void mix_sources(int16_t *out, int frames) {
  * both players' systems play them: sound_quiet.h) */
 static void mix_out(int16_t *out, int frames) {
 	mix_sources(out, frames);
-	int share = sound_heard_share(music_level(), louder_level());
-	radio_mix(out, frames, share);
-	if (clip_active) ds_clip_mix(out, frames, share);
+	radio_mix(out, frames, sound_heard_share(music_level(), louder_level()));
 	sound_filter_run(out, frames, louder_level());
 }
 
@@ -324,35 +320,6 @@ void audio_music_id(int id) {
 		return;
 	}
 	audio_play_song(id, true);
-}
-
-/* Disconnect the mixer under the device lock. Never read a cartridge
- * or decompress its ZIP on the audio thread or while holding the lock. */
-static void clip_connect(bool on) {
-	lock();
-	clip_active = asked = on;
-	unlock();
-}
-
-bool audio_clip_start(int id) {
-	if (!audio_on()) return true;
-	clip_connect(false);
-	if (!ds_clip_start(id)) return false;
-	clip_connect(true);
-	return true;
-}
-
-void audio_clip_stop(void) {
-	clip_connect(false);
-	ds_clip_stop();
-}
-
-bool audio_clip_state(uint8_t levels[2]) {
-	if (!audio_on()) return true;
-	lock();
-	bool playing = clip_active && ds_clip_playing(levels);
-	unlock();
-	return playing;
 }
 
 void audio_song_start(int rom, int song) {
