@@ -106,8 +106,8 @@ how to verify it.
 | Fields of structures | 202 | 47 | 3 |
 | Event flags | 39 | 3 | 4 |
 | Values of fields | 121 | 16 | 3 |
-| Constants, sizes and counts | 874 | 306 | 436 |
-| All | 3256 | 1629 | 1487 |
+| Constants, sizes and counts | 877 | 306 | 436 |
+| All | 3259 | 1629 | 1487 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
@@ -120,7 +120,7 @@ how to verify it.
 | Sound | 37 | 30 | 14 |
 | Maps and the overworld | 183 | 42 | 32 |
 | Events and progress | 83 | 21 | 17 |
-| Engine core | 1584 | 751 | 855 |
+| Engine core | 1587 | 751 | 855 |
 
 <!-- end of what tools/symbols.py writes -->
 

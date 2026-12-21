@@ -3,7 +3,7 @@ type: Code Map
 title: "The real world"
 description: "What `src/world/` holds: the real world and Central Town, BN6's indoor maps taken over as home's places (Lan's house, AsterLand, the Academy), the town's folk and their words."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:36:11Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T19:18:07Z }
 ---
 
 # The real world
