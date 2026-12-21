@@ -54,6 +54,14 @@ static void when(uint64_t stamp, char *out, size_t n) {
 	if (!date || !strftime(out, n, "%m-%d %H:%M", date)) out[0] = 0;
 }
 
+/* A recorded play time follows the saves across devices. A transfer's
+ * own stamp only dates the copy. */
+void saves_play_date(const BackupInfo *info, char out[32]) {
+	time_t stamp = (time_t)info->played_at;
+	struct tm *date = stamp > 0 ? localtime(&stamp) : NULL;
+	if (!date || !strftime(out, 32, "Played %Y-%m-%d", date)) out[0] = 0;
+}
+
 static const char *area_name(const BackupInfo *info) {
 	const NetAreaDef *a = R.layout && !info->needs_bn5 && info->run_area >= 0 ? net_area_def(info->run_area) : NULL;
 	if (a && a->name) return a->name;
@@ -85,9 +93,13 @@ int saves_rows(const BackupInfo *info, bool damaged, bool source, char rows[4][6
 	if (!k) snprintf(rows[k++], 64, "No runs yet");
 	if (source && k < 4) {
 		char date[32];
-		when(info->stamp, date, sizeof date);
-		const char *system = info->system[0] ? info->system : "";
-		snprintf(rows[k++], 64, "%s%s%s", system, *system && *date ? ", " : "", date);
+		saves_play_date(info, date);
+		if (*date) snprintf(rows[k++], 64, "%s", date);
+		else {
+			when(info->stamp, date, sizeof date);
+			const char *system = info->system;
+			snprintf(rows[k++], 64, "%s%s%s", system, *system && *date ? ", " : "", date);
+		}
 		if (!rows[k - 1][0]) --k;
 	}
 	return k;

@@ -93,7 +93,7 @@ extern void (*weekly_end_pump)(void);
 void weekly_crew_battle(bool won);
 /* An unfinished dive in the slot: its checkpoint's layer (1 where it has
  * none yet), 0 none. On RUNS even when CONTINUE is a personal run. */
-int weekly_unfinished(void);
+int weekly_unfinished(uint32_t *played_at, bool *file_date);
 /* How often a dive was taken up again this session (weekly_continue): the
  * dive's link takes the Square up again for each one it finds itself
  * without (dive_link.c) */

@@ -722,7 +722,7 @@ MANY['continue-last-played'] = dict(CAST, STEPS=online.course(
     *MENU, PLAY, ('until', 'where=town', 1200), ('expect', 'dive=none'),
     *MENU, *RUNS, ('expect', 'slot=1'),
     ('do', 'press DOWN; wait 6; press START; wait 6'),
-    ('expect', 'slot=dive'), ('expect', 'slotdepth=1'),
+    ('expect', 'slot=dive'), ('expect', 'slotdepth=1'), ('expect', 'slotplayed!=0'),
     PLAY, ('until', 'where=layer', 1200), ('expect', 'dive=on'),
     *MENU, PLAY, ('until', 'where=layer', 1200), ('expect', 'dive=on'),
 ))

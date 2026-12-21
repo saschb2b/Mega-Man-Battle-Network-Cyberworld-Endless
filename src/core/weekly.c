@@ -45,6 +45,7 @@ bool weekly_on(void) { return save_slot_weekly(); }
 #define ALL_PERSONAL ((1u << PERSONAL_RUNS) - 1u)
 
 void save_run_played(void) {
+	save_date_mark();
 	const WeeklyRecord *r = weekly_record();
 	if (!r->running) return;
 	unsigned older = weekly_on() ? ALL_PERSONAL : r->older_slots & ~(1u << profile.personal);
@@ -134,6 +135,7 @@ bool weekly_dive(uint16_t week, uint32_t seed) {
 	/* (the profile in play: the normal one's, or a dive's begun again) */
 	save_slot(true);
 	slot_clear();
+	save_dates_load();
 	standard_profile();
 	profile_save();
 	rivals_load();
@@ -157,13 +159,14 @@ bool weekly_dive(uint16_t week, uint32_t seed) {
 	return true;
 }
 
-int weekly_unfinished(void) {
+int weekly_unfinished(uint32_t *played_at, bool *file_date) {
 	weekly_record();
 	if (!W.running || !W.week) return 0;
 	bool was = save_slot_weekly();
 	save_slot(true);
 	Run r;
 	int depth = peek_run(&r) && r.depth > 0 ? r.depth : 1;
+	*played_at = save_date_read(0, file_date);
 	save_slot(was);
 	return depth;
 }

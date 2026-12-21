@@ -2,6 +2,8 @@
  * row's details and the guarded removal share the information page. */
 #include "title_runs.h"
 
+#include <time.h>
+
 #include "controls_prompt.h"
 #include "guardians.h"
 #include "meta.h"
@@ -102,7 +104,7 @@ static const char *note(const TitleRuns *l, const SavedRun *s) {
 	if (l->notice == RUNS_ERROR) return "Could not change this slot.|Check your save storage.|Then try again.";
 	if (l->notice == RUNS_FULL) return "All three slots are in use.|Resume a run, or use Manage|to free a slot.";
 	if (l->notice == RUNS_REMOVED) return "Slot freed.|Your unlocks stay with you.";
-	if (!s) return l->resume == RUNS_DIVE ? "Weekly Dive|Resume even when offline.|Last played" : "Weekly Dive|Resume even when offline.";
+	if (!s) return "Weekly Dive|Resume even when offline.";
 	if (!s->occupied) return l->count ? "Start fresh in a free slot.|Your other runs stay saved." : "Start a run.|It appears at the first save.";
 	if (!s->readable) return "Could not load this run.|Its slot stays reserved.|Other runs are still playable.";
 	return NULL;
@@ -126,9 +128,27 @@ static void details(const TitleRuns *l, const SavedRun *s, SDL_Rect page) {
 	snprintf(text, sizeof text, "%s    /    Threat %d    /    %s", area, s->run.threat, time);
 	pixfont_draw(x, y, text, LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
 	pixfont_draw(x, y + 12, s->place ? s->place : "From the last save", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
-	if (s->typed) snprintf(text, sizeof text, "Seed %08X    No records", (unsigned)s->run.seed);
-	else snprintf(text, sizeof text, "%s", l->order[l->at] == l->resume ? "Last played" : "Resume this run");
-	pixfont_draw(x, y + 24, text, LOOK_GREEN_LO, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+}
+
+static void date_line(const TitleRuns *l, const SavedRun *s, SDL_Rect page) {
+	time_t stamp = (time_t)(s ? s->played_at : l->dive_played_at);
+	bool file = s ? s->file_date : l->dive_file_date;
+	struct tm *date = stamp > 0 ? localtime(&stamp) : NULL;
+	char when[24], text[48];
+	if (date && strftime(when, sizeof when, "%Y-%m-%d %H:%M", date))
+		snprintf(text, sizeof text, "%s  %s", file ? "File date" : "Last played", when);
+	else snprintf(text, sizeof text, "Last played  Unknown");
+	pixfont_draw(page.x + 6, page.y + 26, text, LOOK_GREEN_LO, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+}
+
+static const char *heading(const TitleRuns *l, const SavedRun *s, char out[48]) {
+	if (l->page == RUNS_ASK) return "CONFIRM";
+	if (s && s->typed) {
+		snprintf(out, 48, "SEED %08X  NO RECORDS", (unsigned)s->run.seed);
+		return out;
+	}
+	if ((!s || s->readable) && l->order[l->at] == l->resume) return "CONTINUE";
+	return "INFORMATION";
 }
 
 void title_runs_draw(const TitleRuns *l, int x, int y) {
@@ -138,11 +158,15 @@ void title_runs_draw(const TitleRuns *l, int x, int y) {
 	look_window(x + LEFT, y + 18, WIDTH, 84, 0, false);
 	if (l->page == RUNS_LIST) rows(l, x, y);
 	else actions(l, x, y, s);
-	SDL_Rect page = look_info(x + LEFT, y + RUNS_INFO_Y, WIDTH, 49, l->page == RUNS_ASK ? "CONFIRM" : "INFORMATION");
+	char title[48];
+	SDL_Rect page = look_info(x + LEFT, y + RUNS_INFO_Y, WIDTH, 49, heading(l, s, title));
 	fill_rect(page.x + 1, page.y + 1, page.w - 2, page.h - 1, LOOK_PAGE);
 	if (l->page == RUNS_LIST && s && s->occupied)
 		control_tag(x + LEFT + WIDTH - 3, y + RUNS_INFO_Y + 1, BTN_START, "MANAGE");
 	if (l->page == RUNS_ASK) ask(l, s, x, y);
-	else details(l, s, page);
+	else {
+		details(l, s, page);
+		if (l->page == RUNS_LIST && l->notice == RUNS_INFO && (!s || s->readable)) date_line(l, s, page);
+	}
 	look_fade_in(x, y, CORE_W, CORE_H, l->frame);
 }

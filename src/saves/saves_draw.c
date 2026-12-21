@@ -64,7 +64,10 @@ static void button(SavesButton b) {
 
 static void panel(SDL_Rect r, const BackupInfo *info, bool file, bool damaged, bool source) {
 	look_box(r.x, r.y, r.w, r.h, LOOK_NAVY);
-	clipped(r.x + 4, r.y + 3, saves_panel_title(file), r.w - 8, PET_GOLD);
+	char title[64];
+	const char *system = source && info->played_at && !damaged ? info->system : "";
+	snprintf(title, sizeof title, "%s  %s", saves_panel_title(file), system);
+	clipped(r.x + 4, r.y + 3, title, r.w - 8, PET_GOLD);
 	char rows[4][64];
 	int n = saves_rows(info, damaged, source, rows);
 	int room = (r.h - 14) / PIXFONT_LINE + ((r.h - 14) % PIXFONT_LINE >= PIXFONT_H);
@@ -157,7 +160,19 @@ static void strip(SDL_Rect r) {
 	look_caps(left, at + 2, name, PET_GOLD, LOOK_SHADE);
 	/* (the run, or the record where there is none, after the name) */
 	int room = right - left - look_caps_width(name) - 8;
-	clipped(right - (pixfont_width(rows[0], 1) < room ? pixfont_width(rows[0], 1) : room), at, rows[0], room, PET_CYAN_HI);
+	char date[32];
+	saves_play_date(&SV.here, date);
+	if (*date && !SV.unreadable) {
+		pixfont_draw(right, at, date, PET_WHITE, shade(), PIXFONT_RIGHT, 1);
+		room -= pixfont_width(date, 1) + 6;
+		right -= pixfont_width(date, 1) + 6;
+		if (pixfont_width(rows[0], 1) > room) {
+			if (SV.here.checkpoints > 1) snprintf(rows[0], 64, "%d runs", SV.here.checkpoints);
+			else if (SV.here.run_depth > 0) snprintf(rows[0], 64, "L%d", SV.here.run_depth);
+		}
+	}
+	if (room > 0) clipped(right - (pixfont_width(rows[0], 1) < room ? pixfont_width(rows[0], 1) : room), at, rows[0], room, PET_CYAN_HI);
+	right = f.x + f.w - 4;
 	if (r.h < 20 || n < 2) return;
 	/* (a tall strip's second line: the record, the area at its right where both fit) */
 	const char *record = rows[n - 1];

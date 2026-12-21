@@ -240,7 +240,10 @@ static void test_personal_runs(void) {
 			snprintf(path, sizeof path, "%s/savedata/%s%s", dir, prefixes[k], file);
 			int data = k == 2 && !strcmp(file, "run.area") ? NET_AREAS : 0;
 			if (!strcmp(file, "profile.sav")) blob_file(path, PROFILE_MAGIC, &p, sizeof p);
-			else if (!strcmp(file, "run.sav")) blob_file(path, RUN_MAGIC, &checkpoint, sizeof checkpoint);
+			else if (!strcmp(file, "played.sav")) {
+				uint32_t dates[PERSONAL_RUNS] = { 1600000000u + (uint32_t)k, 0, 0 };
+				blob_file(path, PLAYED_MAGIC, dates, sizeof dates);
+			} else if (!strcmp(file, "run.sav")) blob_file(path, RUN_MAGIC, &checkpoint, sizeof checkpoint);
 			else if (!strcmp(file, "run.state")) CHECK(backup_write_file(path, (const uint8_t *)"state", 5), "slot state written");
 			else blob_file(path, 42, &data, sizeof data);
 		}
@@ -248,7 +251,7 @@ static void test_personal_runs(void) {
 	size_t n = 0;
 	uint8_t *b = backup_pack(dir, 1700000000u, &n);
 	BackupInfo info;
-	CHECK(b && backup_info(b, n, &info) && info.files == 61 && info.checkpoints == 3 && info.run_slot == 1 &&
+	CHECK(b && backup_info(b, n, &info) && info.files == 63 && info.played_at == 1600000003u && info.checkpoints == 3 && info.run_slot == 1 &&
 		info.run_depth == 82 && !memcmp(info.depths, depths, sizeof info.depths) && backup_check(&info, false) == BACKUP_NEEDS_BN5,
 		"three runs and a dive: all carried, deepest shown, shorter run's ROM required");
 	free(b);

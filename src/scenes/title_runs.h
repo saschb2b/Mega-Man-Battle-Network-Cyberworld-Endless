@@ -16,7 +16,8 @@ typedef struct {
 	int order[PERSONAL_RUNS + 1], rows, count, latest, free_slot, deepest;
 	int dive, resume;   /* dive depth (0 none), CONTINUE slot or RUNS_DIVE */
 	int page, at, action, notice, frame;
-	bool open, yes;
+	uint32_t dive_played_at;
+	bool open, yes, dive_file_date;
 } TitleRuns;
 
 static inline int title_runs_height(const TitleRuns *l) { return l->rows > 3 ? 16 : 20; }

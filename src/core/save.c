@@ -3,6 +3,8 @@
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
+#include <time.h>
 
 #include "compat.h"
 #include <string.h>
@@ -122,7 +124,47 @@ bool save_read_blob_upto(const char *name, uint32_t magic, void *data, size_t n)
 
 void save_state_path(char *out, size_t n) { save_path(out, n, "run.state"); }
 
+/* Kept outside the profile so reading an older save needs no conversion.
+ * One record per namespace, never an extra SD read during a checkpoint. */
+static uint32_t played_at[PERSONAL_RUNS];
+
+static void read_dates(uint32_t dates[PERSONAL_RUNS]) {
+	if (!save_read_blob("played.sav", PLAYED_MAGIC, dates, sizeof played_at)) memset(dates, 0, sizeof played_at);
+}
+
+void save_dates_load(void) { read_dates(played_at); }
+
+void save_date_mark(void) {
+	time_t now = time(NULL);
+	if (now <= 0 || (uint64_t)now > UINT32_MAX) return;
+	int k = slot_weekly ? 0 : profile.personal;
+	if (played_at[k] / 60 == (uint32_t)now / 60) return;
+	uint32_t dates[PERSONAL_RUNS];
+	memcpy(dates, played_at, sizeof dates);
+	dates[k] = (uint32_t)now;
+	if (save_write_blob("played.sav", PLAYED_MAGIC, dates, sizeof dates)) played_at[k] = dates[k];
+}
+
+uint32_t save_date_read(int slot, bool *file_date) {
+	/* The title looks into the dive with the personal profile still loaded. */
+	uint32_t stamp = played_at[slot];
+	if (slot_weekly) {
+		uint32_t dates[PERSONAL_RUNS];
+		read_dates(dates);
+		stamp = dates[0];
+	}
+	*file_date = false;
+	if (stamp) return stamp;
+	struct stat st;
+	char path[600];
+	save_state_path(path, sizeof path);
+	if (stat(path, &st) || st.st_mtime <= 0 || (uint64_t)st.st_mtime > UINT32_MAX) return 0;
+	*file_date = true;
+	return (uint32_t)st.st_mtime;
+}
+
 void profile_load(void) {
+	save_dates_load();
 	if (!save_read_blob_upto("profile.sav", PROFILE_MAGIC, &profile, sizeof profile)) memset(&profile, 0, sizeof profile);
 	/* (a profile saved before its first meetings were kept: what the old
 	 * tests judged heard, once. They were a duel's record or a run past
@@ -291,6 +333,7 @@ void personal_list(SavedRun slots[PERSONAL_RUNS]) {
 		s->typed = n.seeded_on && n.seeded_run == r->seed;
 		s->place = emu_saved_place(r->seed, r->depth, &s->home, &s->area);
 		s->readable = present("run.state");
+		if (s->readable) s->played_at = save_date_read(k, &s->file_date);
 	}
 	profile.personal = (uint8_t)old;
 }
@@ -357,6 +400,7 @@ bool personal_start(int slot) {
 	if (!ok) return false;
 	if (slot == old && profile.run_open == RUN_OPEN) profile.gave_up = 1;
 	select_personal(slot, true);
+	played_at[slot] = 0;
 	profile.removing &= (uint8_t)~(1u << slot);
 	most_recent();
 	return true;

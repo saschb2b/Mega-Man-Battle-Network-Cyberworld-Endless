@@ -78,13 +78,14 @@ OVER_B = [   # run B saved on the other device, then A's file imported over it
 
 MANY = {
     'two-runs-together': dict(START=RUN_A, NEEDS=('bn5', 'bn4'), STEPS=[
-        *TWO, ('restart', SAVES), *file_line('export'), ('do', 'press A; wait 10'),
+        *TWO, *RUNS, ('expect', 'slotplayed!=0'), ('keep', 'slotplayed'),
+        ('restart', SAVES), *file_line('export'), ('do', 'press A; wait 10'),
         ('until', 'savesview=result', 300), ('expect', 'savesnote~Exported to'),
         ('restart', SAVES + OTHER), *IMPORT, ('expect', 'savesfocus=take'),
         ('do', 'press A; wait 10'), ('until', 'savesview=result', 300),
         ('expect', 'savesnote~2 saved runs'), ('expect', 'savesfocus=continue'),
         ('do', 'press A; wait 20'), ('expect', 'title=runs'), ('expect', 'slots=2'),
-        ('expect', 'slot=2'), ('expect', 'slotdepth=1'),
+        ('expect', 'slot=2'), ('expect', 'slotdepth=1'), ('same', 'slotplayed'),
         ('do', 'press UP; wait 6; press A; wait 60'), ('until', 'screen=map', 1200),
         ('same', 'layer area zenny'),
         ('restart', TITLE + OTHER), ('repeat', 'press START; wait 40', 'title=menu'),
