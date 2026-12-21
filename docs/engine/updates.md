@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "The game's own updates"
-description: "How the game learns a newer version is out and, where it can, puts it in place itself: the release's update.json, the look at each start (on by default, Options' Updates line switches it off), the title's note and Options' update line, each system's way (the AppImage over itself, the Windows installer run silently, the PortMaster launcher after the game, Android's installer, the Switch's .nro and the 3DS's .3dsx swapped as the game ends, the download page, the itch app, the releases page or store on the 3DS's CIA, the Vita and the PS5), the checks before a file is placed, the roots the consoles carry for GitHub, and what other systems are to get."
+description: "How the game learns a newer version is out and, where it can, puts it in place itself: the release's update.json, the look at each start (on by default, Options' Updates line switches it off), the title's note and Options' update line, each system's way (the AppImage over itself, the Windows installer run silently, the PortMaster launcher after the game, the browser on Android, the Switch's .nro and the 3DS's .3dsx swapped as the game ends, the download page, the itch app, the releases page or store on the 3DS's CIA, the Vita and the PS5), the checks before a file is placed, the roots the consoles carry for GitHub, and what other systems are to get."
 tags: [engine, updates, platforms]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:27:13Z }
 ---
@@ -73,7 +73,7 @@ next](#what-comes-next).
   note box (where "BN5 found" is said, after it where both are) says
   `Updated to v0.22.2` for three seconds, once; an older one means it
   did not (the installer, the launcher's `update.py` or the swap
-  failed, Android's prompt was turned down), and the box says `v0.22.2
+  failed), and the box says `v0.22.2
   was not installed`, the update box opens over the menu again though
   Later was said, and Options' line says why (`Not installed last
   time`). Before this the only sign was the version under the logo, and
@@ -204,7 +204,7 @@ starts a browser or package installer.
 | A PortMaster handheld whose launcher gives an update folder (`CYBERWORLD_UPDATE_DIR`: the 0.22.0 launcher on, with python3) | Installs itself (`portmaster`) | Downloads the port's zip into `ports/.cyberworld-update/`, checks it and writes `ready.txt` with its version; as the game ends, the launcher shows PortMaster's "keep the device on" message and runs `update.py` (below) |
 | A PortMaster handheld whose launcher is older than 0.22.0's (a folder copied over by hand keeps the launcher beside it), with python3 and `update.py` in the game's folder | Installs itself (`portmaster`) | Makes the update folder itself and downloads the port's zip there; as the game ends it becomes `update.py apply` (the launcher waits on it as on the game, its lines in `update.log`), which puts the new folder and launcher in place: the game closes, and the player starts the new version from the ports' list, the 0.22.0 launcher from then on ([below](#the-portmaster-port)) |
 | A PortMaster handheld without python3 | The releases page | Nothing: the note names the releases page, where the port came from |
-| Android's app (the release's APK however it came: the browser, Obtainium, `adb`) | Installs itself (`android`) | Downloads the new APK into the app's cache, checks it and hands it to Android's installer while the game waits on the title. From Android 12 on, once the player has let the game install apps, Android puts it in place without a tap; before that, or the first time, Android's own prompt comes up over the game. Android ends the game as it replaces the app, and the player opens the new version from its icon ([below](#android)) |
+| Android | Download page | **Open site** opens the official download page in the browser. The player chooses the APK and confirms the update in Android. |
 | The Switch's `.nro`, started from the Homebrew Menu | Installs itself (`switch`) | Downloads `NAME.nro.update` beside it, checks it, and as the game ends swaps it in and has the Homebrew Menu's loader start it ([The consoles](#the-consoles)) |
 | The New 3DS's `.3dsx`, started from the Homebrew Launcher | Installs itself (`3ds-3dsx`) | Downloads `NAME.3dsx.update` beside it, checks it, and as the game ends swaps it in: the Homebrew Launcher comes back, and the player starts the new version there (the note says so) |
 | The New 3DS's CIA | The releases page | A shows the page's QR code for a phone. After closing the game the player can use [the UniStore](#the-new-3ds-unistore) or FBI |
@@ -214,7 +214,7 @@ starts a browser or package installer.
 
 A download is placed only whole: its size the manifest's and its SHA-256
 the manifest's, over TLS from GitHub. A failed one is removed. For a
-self-update outside Android, the game ends the frame after the file is in
+self-update, the game ends the frame after the file is in
 place (`update_tick` sets the platform's quit, so the run, the settings
 and the statistics end as at any quit). The exit handler starts the new
 version where the system allows it.
@@ -243,54 +243,40 @@ the other installers.
 
 ## Android
 
-Android has no HTTP client of the game's, so the app's Java does the
-work (`android/.../Updater.java`, called from the game's thread through
-`src/update/update_android.c` and polled each frame): `HttpURLConnection`
-on a thread of its own fetches update.json for the C to read as on every
-system, and on A the APK under the `android` key, its size and SHA-256
-taken as it comes in. A checked APK is written into a `PackageInstaller`
-session and committed with `USER_ACTION_NOT_REQUIRED`, which the app may
-ask for as it holds `UPDATE_PACKAGES_WITHOUT_USER_ACTION` and updates
-itself; `REQUEST_INSTALL_PACKAGES` lets it install at all.
+As of 0.29.1, the owner chose to keep update notices and let players
+install updates themselves. `GameActivity` starts `Updater` on a worker
+thread when Updates is on. It fetches only `update.json` with
+`HttpURLConnection`. The game polls for a version and notes through
+`src/update/update_android.c`. Even when the manifest lists an Android
+APK, `update_install_way` selects `UPDATE_WAY_PAGE` with no file key.
 
-- **Without a tap**, from Android 12 on (the app targets SDK 35, which
-  Android 12 to 16 accept), once the player has allowed installs from
-  the game in Android's settings ("Install unknown apps"). Android ends
-  the game about a second after the session is committed, so the line
-  shows its note (`Android installs it and closes the game. Then open it
-  again`) for two and a half seconds first.
-- **Android's prompt** where it wants the player's word all the same:
-  the first update, which leads through that setting, and every update
-  before Android 12. The installer's answer comes to a receiver of the
-  game's (`STATUS_PENDING_USER_ACTION`), which shows the prompt over the
-  game; a no to it, or any failure, sets the line to `Failed`, and A
-  installs the APK already checked again without downloading it anew.
-- **The new version**: Android force-stops the game as it replaces the
-  app (on the title the run waits at its checkpoint, and the settings
-  are written as they change), then tells the new version
-  `MY_PACKAGE_REPLACED`. From Android 10 on an app may not open itself
-  from the background: on Android 14 in the emulator the system refused
-  it (`Background activity launch blocked`, `BAL_BLOCK`), so the player
-  opens the game from its icon. Up to Android 9 `UpdateReceiver` opens
-  it where the game itself started the update (a mark in the app's
-  files, ten minutes at most); that version was not tried, the
-  emulator's image being Android 14's.
+**Open site** opens the project's fixed [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/)
+in a browser. The player can also copy a link or scan the QR code.
+Opening a page leaves `update_pending` unset. The game has no package
+installer or install permissions. Android checks the signature when
+the player opens the APK. Updates signed with the [release key](../../android/README.md#signing)
+keep the app's files and saves.
 
-Every release is signed with the one key ([android/README.md](../../android/README.md),
-Signing), so the update keeps the app's files and the saves; an APK
-signed otherwise (a build of one's own) is refused by Android and the
-line fails. The next start removes the APK and any session an earlier
-one left. A developer points the look elsewhere with the extras, on the
-`adb` shell's root (the activity is not exported):
+`build.py android` runs `aapt2 dump permissions` on the assembled APK
+before staging it, including on nightly and release builds. Only internet
+access, network state and vibration are allowed. A new permission from
+the app or a dependency stops the build.
+
+To check the flow, use a disposable emulator with a local test server
+on port 8000. Serve a newer `update.json` with an Android file entry.
+The test activity is private, so these commands need a root-capable
+emulator image. Cleartext requests are limited to the loopback addresses
+in `res/xml/network_security_config.xml`.
 
     adb root
     adb reverse tcp:8000 tcp:8000
     adb shell am start -n io.github.saschb2b.cyberworldendless/.GameActivity \
       --es CYBERWORLD_UPDATE_URL http://127.0.0.1:8000/update.json
 
-Plain HTTP reaches this device itself alone (`127.0.0.1`, `localhost`:
-`res/xml/network_security_config.xml`), which `adb reverse` carries to
-the computer's server.
+The title should show the notes. **Later** keeps the game open.
+**Open site** should launch a browser or offer a link and QR code.
+Only the manifest should reach the server. With Updates off, there
+should be no request.
 
 ## The consoles
 

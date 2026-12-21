@@ -48,7 +48,7 @@ hatnote: ROMのファイルそのものについては[[ROMs]]へ。ソースか
 
 | 機種 | ファイル | ROM | ちがい |
 | --- | --- | --- | --- |
-| [[Android]] 5以降 | `cyberworld-endless.apk` | ROMの画面：ROMのあるフォルダを選ぶ | タッチ操作。2画面目はPET。自分でアップデート |
+| [[Android]] 5以降 | `cyberworld-endless.apk` | ROMの画面：ROMのあるフォルダを選ぶ | タッチ操作。2画面目はPET。ダウンロードページから更新 |
 | [[iPhone_and_iPad]]（iOS 14以降） | SideStoreかAltStore Classicのソース`altstore-source.json`、または`cyberworld-endless.ipa` | ROMの画面：「ファイル」のフォルダを選ぶ | 自分のApple IDで入れ、7日ごとに更新 |
 
 ## ブラウザ
@@ -74,7 +74,7 @@ PSP以外のすべての機種が[[Net_Square|ネットスクエア]]につな�
 | PSP | なし | EBOOTの横 | 手動：新しいzipを上書き |
 | PS4 | すべて | `/data/cyberworld-endless/` | 手動：新しいパッケージ |
 | PS5 | すべて | `/data/cyberworld-endless/` | Prospero Storeを案内 |
-| Android | すべて | アプリのストレージ。コピーはROMのフォルダ | 自分で入れる |
+| Android | すべて | アプリのストレージ。コピーはROMのフォルダ | ダウンロードページを開く |
 | iPhone・iPad | すべて | 「ファイル」の**このiPhone内 › Cyberworld**。コピーはROMのフォルダ | SideStoreかAltStoreから |
 | ブラウザ | すべて | ブラウザのストレージ | 何もしなくてよい：ページがいつも最新 |
 

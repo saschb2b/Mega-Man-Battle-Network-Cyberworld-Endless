@@ -457,24 +457,14 @@ bool update_install_starts_again(void) {
 
 #else
 
-#ifdef __ANDROID__
-#include "update_android.h"
-
-/* (Android: GameActivity's Java downloads the APK, checks it and hands
- * it to Android's installer, update_android.h; nothing is written here) */
-UpdateWay update_install_way(const char **key) {
-	*key = "android";
-	return UPDATE_WAY_INSTALL;
-}
-
-void update_install_tidy(void) { update_android_tidy(); }
-#else
-/* (the systems whose updates come another way: the Vita's VPK from the
+/* (Android opens the download page in a browser. The Vita's VPK comes from the
  * releases page, by hand through VitaShell; the PS5's app from Prospero
  * Store, whose listing follows the releases; the others look not yet) */
 UpdateWay update_install_way(const char **key) {
 	*key = NULL;
-#if defined(__vita__)
+#if defined(__ANDROID__)
+	return UPDATE_WAY_PAGE;
+#elif defined(__vita__)
 	return UPDATE_WAY_RELEASES;
 #elif defined(CW_PS5)
 	return UPDATE_WAY_STORE;
@@ -484,7 +474,6 @@ UpdateWay update_install_way(const char **key) {
 }
 
 void update_install_tidy(void) {}
-#endif
 
 FILE *update_install_open(void) { return NULL; }
 
@@ -497,14 +486,7 @@ void update_install_drop(void) {}
 
 void update_install_start(void) {}
 
-/* (Android's installer ends the game, and its notes say so) */
-bool update_install_starts_again(void) {
-#ifdef __ANDROID__
-	return true;
-#else
-	return false;
-#endif
-}
+bool update_install_starts_again(void) { return false; }
 
 #endif
 

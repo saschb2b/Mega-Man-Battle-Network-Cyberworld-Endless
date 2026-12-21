@@ -25,6 +25,9 @@ hear cleaner music from Double Team DS.
   still spend. Thanks to HUB3180.
 - **Cleaner DS music.** Fixed a crackle when several loud instruments
   played together, including in The Net and Liberation. Thanks to HUB3180.
+- **Android updates.** You can still read what's new in the game.
+  Choose **Open site** to download the APK in your browser and confirm
+  the update in Android. The game no longer asks to install apps.
 - **Find Design across the site.** The header link now follows you off
   the home page, including into the wiki, in English and Japanese.
 

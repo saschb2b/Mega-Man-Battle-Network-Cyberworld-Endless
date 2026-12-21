@@ -1,6 +1,6 @@
 ---
 title: Android
-summary: Cyberworld Endless on an Android phone, tablet or handheld: one APK, the ROMs read from a folder the player chooses, touch controls or a controller, and updates it installs itself.
+summary: Cyberworld Endless on an Android phone, tablet or handheld: one APK, the ROMs read from a folder the player chooses, touch controls or a controller, and update notices.
 categories: Systems
 sources: docs/GUIDE.md, android/README.md, docs/code/platforms.md, docs/engine/updates.md
 image: shots/launcher-phone.png
@@ -12,7 +12,7 @@ infobox:
   ROMs: A folder chosen on the [[ROMs_screen|ROMs screen]]; copied into the app's own storage
   Saves: The app's own storage; a copy, `cyberworld-endless.cwsave`, in the ROM folder
   Online: All of it
-  Updates: Installs them itself
+  Updates: Download page
   Since: {{v|0.3.0}}
 ---
 The **Android** app of Cyberworld Endless is one APK for phones, tablets and Android handhelds, Android 5 and newer. It reads the ROMs from a folder the player chooses, plays by touch or with a controller, and on a handheld with a second screen shows the PET on it.
@@ -44,7 +44,7 @@ On a handheld with a second display, above all the AYN Thor, the lower screen is
 
 ## Notes
 
-- **Updates.** Options' update line downloads the new APK, checks it and hands it to Android, which installs it and closes the game: open it again from its icon. The first time, Android asks to allow installs from the game and to confirm. From Android 12 on, every update after that goes in without a tap; before Android 12, Android asks each time ([[Updates]]).
+- **[[Updates]].** Choose **Open site** to open the official download page in your browser. Download the Android APK, open it and confirm the update. The game never needs permission to install apps.
 - The app asks for the internet permission for the [[Net_Square]], the [[Anonymous_statistics|anonymous statistics]] and the look for a new version.
 - A controller does not rumble on Android yet.
 
@@ -54,6 +54,7 @@ On a handheld with a second display, above all the AYN Thor, the lower screen is
 - {{v|0.9.0}}: Joy-Cons work; the AYN Thor's lower screen keeps the layer's map open.
 - {{v|0.10.0}}: a second screen is the PET beside the game.
 - {{v|0.22.0}}: the app updates itself.
+- {{v|0.29.1}} brought **Open site** to Android in place of in-game installation.
 
 ## Gallery
 

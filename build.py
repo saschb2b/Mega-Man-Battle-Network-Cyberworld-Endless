@@ -483,6 +483,18 @@ def linux_release():
 APK_NAME = 'cyberworld-endless.apk'
 
 
+def android_permissions(apk):
+    """Check the final manifest, including anything added by a dependency."""
+    cmd = docker_run() + ['--rm', '-u', docker_user(), '-v', f'{apk}:/app.apk:ro', ANDROID_IMAGE,
+                          '/opt/android-sdk/build-tools/35.0.0/aapt2', 'dump', 'permissions', '/app.apk']
+    manifest = subprocess.check_output(cmd, text=True)
+    allowed = {'android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.VIBRATE'}
+    permissions = [line for line in manifest.splitlines() if line.startswith('uses-permission')]
+    names = {line.partition("name='")[2].partition("'")[0] for line in permissions}
+    if not names or names - allowed:
+        sys.exit(f'Unexpected Android permissions in the packaged APK:\n{manifest}')
+
+
 def android_release():
     """build/release/cyberworld-endless.apk: the Android app (android/), SDL's
     activity running the game, for phones, tablets and Android handhelds
@@ -501,8 +513,9 @@ def android_release():
     if docker('gradle', '-p', 'android', '--no-daemon', '--console=plain', 'assembleRelease',
               f'-PcwVersion={version()}', f'-PcwVersionCode={code}', f'-PcwDevMenu={dev_menu()[-1]}', image=ANDROID_IMAGE, env=env) != 0:
         sys.exit('the Android build failed')
-    shutil.copy2(os.path.join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'),
-                 os.path.join(RELEASE, channel_name(APK_NAME)))
+    apk = os.path.join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk')
+    android_permissions(apk)
+    shutil.copy2(apk, os.path.join(RELEASE, channel_name(APK_NAME)))
     print('released', os.path.join(RELEASE, channel_name(APK_NAME)))
 
 

@@ -9,7 +9,7 @@ caption: The update box: the new version's notes, a page an entry
 infobox:
   Looks: At each start, for the newest release's `update.json`
   Sends: Nothing about the player, the game or the device
-  Installs itself: Windows (the installer's copy), the AppImage, PortMaster, Android, the Switch, the New 3DS's `.3dsx`
+  Installs itself: Windows (the installer's copy), the AppImage, PortMaster, the Switch, the New 3DS's `.3dsx`
   Checked by: SHA-256
   Off switch: [[Options]] › Game › Updates
   Since: {{v|0.22.0}}
@@ -22,7 +22,7 @@ The look is one request for the newest release's `update.json`, which says its v
 
 ## The update box
 
-When a newer version is out, the first time the title's menu shows, a box opens with what is new: the release's notes, a page an entry, each with its picture. Left and Right turn the pages, Up and Down scroll a long one, and SELECT shows the picture full size. Its buttons say what they do: **Update now** (A) or **Later** (B), or **Download** where the copy updates from the download page.
+When a newer version is out, the first time the title's menu shows, a box opens with what is new: the release's notes, a page an entry, each with its picture. Left and Right turn the pages, Up and Down scroll a long one, and SELECT shows the picture full size. Its buttons say what they do: **Update now** (A) or **Later** (B), **Download** for the Linux .deb, or **Open site** for the download page.
 
 Later is kept for that version, so the box does not come back by itself. The title's key hints then show **Update** on SELECT, and [[Options]] on the title opens on a line for it, **Update to** and the version, whose A shows the box again. The line shows on the title only, never in a run: the update ends the game, and on the title the run waits at its checkpoint.
 
@@ -35,7 +35,7 @@ Later is kept for that version, so the box does not come back by itself. The tit
 | A copy the itch app installed | Nothing: the itch app updates it by itself |
 | Windows' zip, the Flatpak, the `.deb`, the tar.gz | Opens the download page |
 | A [[PortMaster]] handheld | Downloads the new version and the game ends: PortMaster's message asks to keep the device on while the launcher puts it in place (saves and ROMs stay in the folder), then the game starts again. Switched off halfway, the next start puts the old version back |
-| [[Android]] | Downloads the new APK and hands it to Android, which installs it and closes the game: open it again from its icon. The first time, Android asks to allow installs from the game and to confirm; from Android 12 on, every update after that goes in without a tap |
+| [[Android]] | Choose **Open site** to open the download page in your browser. Download the APK, open it and confirm the update in Android. |
 | The [[Nintendo_Switch|Switch]], from the Homebrew Menu | Downloads the new `.nro` beside the old one; the game ends, puts it in the file's place and starts it again |
 | The [[New_3DS]], from the Homebrew Launcher (the `.3dsx`) | Downloads the new `.3dsx` beside the old one; the game ends and puts it in the file's place. The Homebrew Launcher comes back, and the game is started again there |
 | The New 3DS's CIA, the [[PS_Vita]] | **QR code** (A) shows the release's page as a code for a phone's camera, where the new CIA or VPK is |
@@ -61,6 +61,7 @@ A run saved by the version before continues in the new one.
 
 - {{v|0.22.0}}: the game looks for updates and installs them on Windows, as an AppImage, on PortMaster handhelds and on Android.
 - {{v|0.22.2}}: the QR code where the update is on the releases page.
+- {{v|0.29.1}} brought **Open site** to Android in place of in-game installation.
 
 ## Gallery
 

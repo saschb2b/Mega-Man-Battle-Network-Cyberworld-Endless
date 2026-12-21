@@ -2,36 +2,23 @@
  * sends, what a press does, as docs/GUIDE.md's Updates says it. */
 #include "update_text.h"
 
-
 /* (in UpdateWord's order, its name beside each) */
 static const char *const words[] = {
 	"Updates",   /* UW_ROW */
 	"Looks on GitHub for a new version at each start. Sends nothing about you",   /* UW_ON_NOTE */
 	"The game never looks for a new version",   /* UW_OFF_NOTE */
 	"Update to",   /* UW_GET */
-#ifdef __ANDROID__
-	/* (Android's installer puts it in place: the first time it asks) */
-	"A: what's new, then Update now: Android installs it. Your saves stay",   /* UW_INSTALL_NOTE */
-#else
 	"A: what's new, then Update now. Your saves and your run stay as they are",   /* UW_INSTALL_NOTE */
-#endif
 	"A: what's new, then open the download page in your browser",   /* UW_PAGE_NOTE */
 	"A: what's new. It is on the game's releases page",   /* UW_RELEASES_NOTE */
 	"A: what's new. The itch app installs it for you",   /* UW_ITCH_NOTE */
 	"A: what's new. Prospero Store has it",   /* UW_STORE_NOTE */
 	"A: what's new, then Update now: the game closes. Your saves stay",   /* UW_INSTALL_END_NOTE */
 	"Downloading. The game closes when it is done: start it again",   /* UW_GETTING_END_NOTE */
-#ifdef __ANDROID__
-	"Downloading. Android installs it when it is done",   /* UW_GETTING_NOTE */
-	"Android installs it and closes the game. Then open it again",   /* UW_READY_NOTE */
-	"Failed",   /* UW_FAILED */
-	"The update stopped. A: try again",   /* UW_FAILED_NOTE */
-#else
 	"Downloading. The game starts again when it is done",   /* UW_GETTING_NOTE */
 	"Done. The game starts again as the new version",   /* UW_READY_NOTE */
 	"Failed",   /* UW_FAILED */
 	"The download stopped. A: try again",   /* UW_FAILED_NOTE */
-#endif
 	"New",   /* UW_NEW */
 	"Update",   /* UW_HINT */
 	"UPDATE",   /* UW_BOX_TITLE */
@@ -77,11 +64,7 @@ static const char *const words[] = {
 	"Downloading",   /* UW_DOWNLOADING */
 	"Installing",   /* UW_INSTALLING */
 	"Update stopped",   /* UW_STOPPED */
-#ifdef __ANDROID__
-	"Android didn't install the update. Try again when you're ready.",   /* UW_FAIL_TRANSFER */
-#else
 	"Check your connection and try again. Your game hasn't changed.",   /* UW_FAIL_TRANSFER */
-#endif
 	"Check free space and folder permissions, then try again.",   /* UW_FAIL_WRITE */
 	"The file didn't match the release. It was discarded. Try again.",   /* UW_FAIL_CHECK */
 	"The saved .deb moved or changed. Download it again.",   /* UW_FAIL_MISSING */

@@ -1,6 +1,6 @@
 ---
 title: Android
-summary: Androidのスマホ、タブレット、携帯ゲーム機で遊ぶCyberworld Endless。APKは1つ、ROMは選んだフォルダから読み、タッチかコントローラーで操作し、自分でアップデートする。
+summary: Androidのスマホ、タブレット、携帯ゲーム機で遊ぶCyberworld Endless。APKは1つ、ROMは選んだフォルダから読み、タッチかコントローラーで操作。新しいバージョンが出るとゲーム内でお知らせ。
 categories: Systems
 sources: docs/GUIDE.md, android/README.md, docs/code/platforms.md, docs/engine/updates.md
 image: shots/launcher-phone.png
@@ -12,7 +12,7 @@ infobox:
   ROM: [[ROMs_screen|ROMの画面]]で選んだフォルダ。アプリのストレージにコピー
   セーブ: アプリのストレージ。コピー`cyberworld-endless.cwsave`はROMのフォルダ
   オンライン: すべて
-  アップデート: 自分で入れる
+  アップデート: ダウンロードページから
   対応開始: {{v|0.3.0}}
 ---
 **Android**版のCyberworld Endlessは、Android 5以降のスマホ、タブレット、Android携帯ゲーム機向けの1つのAPKです。ROMはプレイヤーが選んだフォルダから読み、タッチかコントローラーで遊びます。2画面の携帯ゲーム機では、もう1つの画面がPETになります。
@@ -44,7 +44,7 @@ Android 11以降では、アプリはDownloadフォルダそのものを選べ�
 
 ## メモ
 
-- **アップデート。** オプションのアップデートの行が、新しいAPKをダウンロードして確かめ、Androidに渡します。Androidがインストールしてゲームを閉じるので、アイコンからまた開きます。最初の一度、Androidがゲームからのインストールの許可と確認を求めます。Android 12以降は、そのあとのアップデートがタップなしで入ります。Android 12より前は毎回たずねます（[[Updates]]）。
+- **[[Updates|アップデート]]**の画面で**Open site**を選ぶと、ブラウザーで公式ダウンロードページが開きます。Android版のAPKをダウンロードして開き、Androidの画面で更新を確認してください。ゲームにアプリのインストールを許可する必要はありません。
 - アプリがインターネットの権限を求めるのは、[[Net_Square|ネットスクエア]]、[[Anonymous_statistics|匿名の統計]]、新しいバージョンの確認のためです。
 - Androidでは、コントローラーの振動はまだありません。
 
@@ -54,6 +54,7 @@ Android 11以降では、アプリはDownloadフォルダそのものを選べ�
 - {{v|0.9.0}}：Joy-Conに対応。AYN Thorの下画面にレイヤーのマップ。
 - {{v|0.10.0}}：2画面目がPETに。
 - {{v|0.22.0}}：アプリが自分でアップデート。
+- {{v|0.29.1}}：Android版はブラウザーで公式ダウンロードページを開くように変更。
 
 ## ギャラリー
 

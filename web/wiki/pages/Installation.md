@@ -48,7 +48,7 @@ A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its 
 
 | System | File | The ROM | What differs |
 | --- | --- | --- | --- |
-| [[Android]] 5 or newer | `cyberworld-endless.apk` | The ROMs screen: the folder the ROMs are in | Touch controls; a second screen is the PET; updates itself |
+| [[Android]] 5 or newer | `cyberworld-endless.apk` | The ROMs screen: the folder the ROMs are in | Touch controls, the PET on a second screen and updates from the download page |
 | [[iPhone_and_iPad]], iOS 14 or newer | SideStore's or AltStore Classic's source, `altstore-source.json`; or `cyberworld-endless.ipa` | The ROMs screen: a folder in Files | Installed with the player's own Apple ID, renewed every seven days |
 
 ## Browser
@@ -74,7 +74,7 @@ Every system goes online to the [[Net_Square]] but the PSP; NetBattles run on al
 | PSP | None | Beside the EBOOT | By hand: the new zip over the old folder |
 | PS4 | All of it | `/data/cyberworld-endless/` | By hand: the new package |
 | PS5 | All of it | `/data/cyberworld-endless/` | Names Prospero Store |
-| Android | All of it | The app's own storage, a copy in the ROM folder | Installs it |
+| Android | All of it | The app's own storage, a copy in the ROM folder | Opens the download page |
 | iPhone and iPad | All of it | Files, **On My iPhone › Cyberworld**, a copy in the ROM folder | Through SideStore or AltStore |
 | Browser | All of it | The browser's own storage | Nothing to do: the page is the newest |
 

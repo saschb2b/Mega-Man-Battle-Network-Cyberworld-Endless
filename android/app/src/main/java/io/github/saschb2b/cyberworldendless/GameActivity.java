@@ -398,12 +398,9 @@ public class GameActivity extends SDLActivity {
     private Updater updater;
 
     private Updater updater() {
-        if (updater == null) updater = new Updater(this);
+        if (updater == null) updater = new Updater();
         return updater;
     }
-
-    /** A start's tidying: what an earlier update left. */
-    public void updateTidy() { updater().tidy(); }
 
     /** update.json fetched from `url`, `agent` its User-Agent: false where
      *  it was not begun. */
@@ -413,16 +410,7 @@ public class GameActivity extends SDLActivity {
      *  while it is under way. */
     public String updateLooked() { return updater().looked(); }
 
-    /** The APK at `url` downloaded, checked against its size and SHA-256,
-     *  and handed to Android's installer. */
-    public boolean updateFetch(String url, String agent, long size, String sha256) {
-        return updater().fetch(url, agent, size, sha256);
-    }
-
-    /** The download's share (0-100), 101 with Android's installer, -1 failed. */
-    public int updateProgress() { return updater().progress(); }
-
-    /** The updates switched off: a download under way stops. */
+    /** Stop a version check when the player turns off updates. */
     public void updateStop() { updater().stop(); }
 
     /* A developer's look elsewhere, as the other systems' environment has
