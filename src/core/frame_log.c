@@ -11,6 +11,8 @@
 #include "platform.h"
 #include "platform_second.h"
 #ifdef __3DS__
+#include <errno.h>
+#include <unistd.h>
 #include "start_3ds.h"
 #endif
 
@@ -146,9 +148,21 @@ static char *kept;
 static size_t nkept;
 
 static void flush(void) {
-	if (nkept) fwrite(kept, 1, nkept, stdout);
-	nkept = 0;
+	/* stdout is line buffered. Passing the batch through stdio can
+	 * still write each line separately and stall audio for seconds. */
 	fflush(stdout);
+	size_t sent = 0;
+	while (sent < nkept) {
+		ssize_t n = write(fileno(stdout), kept + sent, nkept - sent);
+		if (n < 0 && errno == EINTR) continue;
+		if (n <= 0) {
+			fwrite(kept + sent, 1, nkept - sent, stdout);
+			fflush(stdout);
+			break;
+		}
+		sent += (size_t)n;
+	}
+	nkept = 0;
 }
 #endif
 

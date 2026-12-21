@@ -480,6 +480,7 @@ bool director_resume(void) {
 	save_state_path(path, sizeof path);
 	bool same = same_layer();
 	if (emu_load_state(path)) {
+		layer_resume_music(same || home);
 		personal_resumed();
 		lock_run();
 		partner_equip();
@@ -531,12 +532,6 @@ bool director_resume(void) {
 			for (int i = 0; i <= LAYER_GIFT_FLAG - MAPSLOT_MD_FLAG; ++i) { uint8_t z[2] = { 0, 0 }; emu_write(BN6_MYSTERY_PICKS + 2 * (uint32_t)i, z, 2); }
 			emu_write32(BN6_PLAYER_X, (uint32_t)D.start_x << 16);
 			emu_write32(BN6_PLAYER_Y, (uint32_t)D.start_y << 16);
-			/* (and the music stopped: the state's song can be a copy of
-			 * another game's in the free space this build's layer fills
-			 * with something else, and the driver ran its bytes as tracks
-			 * every frame, the screen black: a run BN5's ACDC Area drew,
-			 * continued without BN5's ROM; the map plays its own) */
-			emu_write32(BN6_MUSIC_STATUS, emu_read32(BN6_MUSIC_STATUS) | BN6_MUSIC_STOPPED);
 		}
 		/* a state saved while the jack-in still held MegaMan (runs from
 		 * before the checkpoint waited for him): the game's own release

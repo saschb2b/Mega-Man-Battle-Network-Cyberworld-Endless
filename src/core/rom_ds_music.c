@@ -49,14 +49,34 @@ int rom_ds_adpcm(int sample, int *index, unsigned code) {
 	return sample < -32767 ? -32767 : sample > 32767 ? 32767 : sample;
 }
 
+typedef enum { MELODY, DRUM, EFFECT } WaveKind;
+
+/* Averaging and then interpolating the PCM rolls off the top of the
+ * music twice. Compensate with a three-tap high shelf, once on import.
+ * Keep both neighbours unfiltered, including the wrap at a loop. */
+static void brighten(uint8_t *pcm, unsigned len, unsigned loop) {
+	int prev = (int8_t)pcm[0], end = (int8_t)pcm[loop];
+	for (unsigned i = 0; i < len; ++i) {
+		int sample = (int8_t)pcm[i], next = i + 1 < len ? (int8_t)pcm[i + 1] : end;
+		int out = sample + (2 * sample - prev - next) * 3 / 8;
+		pcm[i] = (uint8_t)(out < -128 ? -128 : out > 127 ? 127 : out);
+		prev = sample;
+	}
+}
+
 /* Signed 8-bit PCM. Average adjacent samples to fit the shared music
  * region, keeping loop points and tuning in the same units. */
-static uint32_t wave(Music *m, const uint8_t *sw, int root) {
+static uint32_t wave(Music *m, const uint8_t *sw, int root, WaveKind kind) {
 	unsigned rate = get16(sw + 2), loop = get16(sw + 6), words = loop + get32(sw + 8);
-	unsigned stride = (rate + 2000) / 4000;
-	if (sw[0] != 2 || !stride || words < 2 || sw[14] > 88) return 0;
-	unsigned len = (words - 1) * 8 / stride;
-	if (m->sample + len + 20 > BN5_DS_SAMPLES_END) return 0;
+	if (sw[0] != 2 || words < 2 || sw[14] > 88) return 0;
+	/* Spend the spare space on attacks: up to 300 ms of percussion
+	 * at about 10.5 kHz. Longer waves and effects keep the 4 kHz budget. */
+	unsigned samples = (words - 1) * 8;
+	unsigned hz = kind == DRUM && samples * 10 <= rate * 3 ? 10512 : 4000;
+	unsigned stride = (rate + hz / 2) / hz;
+	if (!stride) return 0;
+	unsigned len = samples / stride;
+	if (!len || m->sample + len + 20 > BN5_DS_SAMPLES_END) return 0;
 	uint32_t off = m->sample;
 	m->sample += (len + 20) & ~3u;
 	uint8_t *out = m->d + off;
@@ -75,8 +95,10 @@ static uint32_t wave(Music *m, const uint8_t *sw, int root) {
 	for (int k = root; k > 60; --k) pitch = (uint32_t)(((uint64_t)pitch * 61858) >> 16);
 	put32(out + 4, pitch);
 	put32(out + 12, len);
+	unsigned start = sw[1] && loop ? (loop - 1) * 8 / stride : len - 1;
+	if (start >= len) return 0;
+	if (kind != EFFECT) brighten(out + 16, len, start);
 	if (sw[1] && loop) {
-		unsigned start = (loop - 1) * 8 / stride;
 		out[3] = 0x40;
 		put32(out + 8, start);
 		out[16 + len] = out[16 + start];
@@ -84,13 +106,13 @@ static uint32_t wave(Music *m, const uint8_t *sw, int root) {
 	return BUS + off;
 }
 
-static bool instrument(Music *m, const uint8_t *waves, uint32_t *cache, const uint8_t *spec, uint8_t *voice, bool drum) {
+static bool instrument(Music *m, const uint8_t *waves, uint32_t *cache, const uint8_t *spec, uint8_t *voice, WaveKind kind) {
 	unsigned id = get16(spec);
 	if (id >= get32(waves + 56) || id >= PROGRAMS) return false;
-	if (!cache[id]) cache[id] = wave(m, waves + get32(waves + 60 + id * 4), spec[4]);
+	if (!cache[id]) cache[id] = wave(m, waves + get32(waves + 60 + id * 4), spec[4], kind);
 	if (!cache[id]) return false;
 	voice[1] = spec[4];
-	if (drum) voice[3] = (uint8_t)(128 + spec[9]);
+	if (kind == DRUM) voice[3] = (uint8_t)(128 + spec[9]);
 	put32(voice + 4, cache[id]);
 	voice[8] = (uint8_t)(1 + 2 * spec[5]);
 	voice[9] = (uint8_t)(255 - spec[6] / 8);
@@ -106,7 +128,7 @@ static uint32_t voices(Music *m, const uint8_t *bank, const uint8_t *waves) {
 		uint8_t *v = m->d + group + VOICE * i;
 		const uint8_t *row = bank + 60 + 4 * i, *s = bank + get16(row + 1);
 		if (row[0] == 1) {
-			if (!instrument(m, waves, cache, s, v, false)) return 0;
+			if (!instrument(m, waves, cache, s, v, MELODY)) return 0;
 		} else if (row[0] == 16) {
 			v[0] = 0x80;
 			put32(v + 4, BUS + m->next);
@@ -115,7 +137,7 @@ static uint32_t voices(Music *m, const uint8_t *bank, const uint8_t *waves) {
 				if (key < s[0] || key > s[1]) m->d[m->next + key * VOICE] = 0x80;
 			for (unsigned key = s[0]; key <= s[1]; ++key) {
 				const uint8_t *spec = s + 4 + 12 * (key - s[0]);
-				if (!instrument(m, waves, cache, spec, m->d + m->next + key * VOICE, true)) return 0;
+				if (!instrument(m, waves, cache, spec, m->d + m->next + key * VOICE, DRUM)) return 0;
 			}
 			m->next += PROGRAMS * VOICE;
 		}
@@ -195,7 +217,7 @@ static bool control(Music *m, unsigned cmd, const uint8_t *s, unsigned *p) {
 	if (cmd >= 0xe0) v += 256u * s[(*p)++];
 	switch (cmd) {
 	case 0xc0: emit(m, 0xbf); emit(m, v); break;
-	case 0xc1: emit(m, 0xbe); emit(m, v * 3 / 4); break;
+	case 0xc1: emit(m, 0xbe); emit(m, v * 15 / 16); break;
 	case 0xc4: emit(m, 0xc0); emit(m, (unsigned)(64 + (int8_t)v / 2)); break;
 	case 0xc5: emit(m, 0xc1); emit(m, v); break;
 	case 0xd4: m->repeat = *p; m->count = v; break;
@@ -280,7 +302,7 @@ static bool effect_bank(Music *m, Effects *e, const uint8_t *bank, const uint8_t
 		e->number[i] = (uint8_t)n;
 		uint8_t *v = group + VOICE * n;
 		if (row[0] == 1) {
-			if (!instrument(m, waves, cache, s, v, false)) return false;
+			if (!instrument(m, waves, cache, s, v, EFFECT)) return false;
 		} else if (row[0] == 2) pulse(m, v, get16(s));
 		else if (row[0] == 3) {
 			v[0] = 4;

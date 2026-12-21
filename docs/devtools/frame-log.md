@@ -79,6 +79,13 @@ before, each one a stall of that size where it falls (a song's start, a
 layer made). Elsewhere a frame line is printed as it is said, for the
 tools that read the log as it grows.
 
+A New 3DS recorded 2,229 ms to write a batch and 105,893 samples of
+silence. The standard output stream is line buffered, so even one
+`fwrite` can still split the batch at each newline. `flush` drains
+that stream first, then writes the batch straight to its descriptor.
+It retries interrupted and short writes. Other diagnostics keep their
+line buffering.
+
 ## A note at a step
 
 A part of the game whose freeze a player reported, and no run here

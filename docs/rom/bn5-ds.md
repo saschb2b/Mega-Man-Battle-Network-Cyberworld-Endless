@@ -52,7 +52,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`12d1be517061d7ac1ea0c3fbca089bdce927ce21` before exposing it. The
+`069148d86664e84fe85ec4acf37c6c74543cacc1` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 **Both teams' cards.** A match somewhere in the file does not establish
@@ -181,11 +181,13 @@ sequence. The adapter handles note waits, plays a zero-duration sample
 to its end or holds its loop, and maps the pulse and noise programs to
 the PSG. Envelope shapes, modulation and pitch bends are approximations.
 
-The two music banks and one effects bank use 489,656 bytes of the
-524,288-byte PCM region. The loader already stages all three banks.
-The converter's 48,128-byte allocation stays the same. A comparison of
-the prepared views under the PSP and 3DS build flags found the previous
-36 music headers, tracks and samples and all non-audio ranges unchanged.
+The two music banks and one effects bank use 514,332 bytes of the
+524,288-byte PCM region, measured at the end of `rom_ds_music`.
+[Higher-rate percussion](../multirom/music.md) accounts for the increase
+from 489,656 bytes. The loader stages the same three banks and the
+converter's 48,128-byte allocation stays the same. Only installed
+sounds use space in Gregar's song region. The voice calls and stereo
+stream read from the cartridge on demand.
 
 The [content check](../multirom/status.md) starts each effect from
 silence. For the 37 effects assigned slots in Gregar it also compares

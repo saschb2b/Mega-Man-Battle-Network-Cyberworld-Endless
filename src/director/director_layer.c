@@ -323,6 +323,16 @@ static int layer_song(int tiles, int song) {
 	return x && x->xrom > 0 && x->xsong ? xsong_install(x->xrom - 1, x->xsong, song) : song;
 }
 
+/* The checkpoint stores live track pointers into the ROM copy. Even on
+ * the same layer a new sample length can move an imported song. Stop
+ * stale tracks before the first frame so the warp starts the map's song. */
+void layer_resume_music(bool same_map) {
+	uint32_t header = emu_read32(BN6_MUSIC_PLAYER);
+	bool imported = header >= FREE_SONGS && header < FREE_SONGS_END;
+	if (!same_map || (imported && xsong_slot_holding(header) != emu_read8(BN6_SONG_PLAYING)))
+		emu_write32(BN6_MUSIC_STATUS, emu_read32(BN6_MUSIC_STATUS) | BN6_MUSIC_STOPPED);
+}
+
 /* The layer's own flags, cleared as a layer begins: what has been told on
  * it (L, the dealer, the vendor, a heal, Chaud's call, its choices and
  * flame) and what its gates and its Server gave. */

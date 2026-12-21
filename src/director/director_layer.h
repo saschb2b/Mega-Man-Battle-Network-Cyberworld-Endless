@@ -28,6 +28,7 @@ void roll_encounter(void);
  * first, the act's opening ones, else a normal one */
 int encounter_kind(int index);
 bool new_layer(bool leaving);
+void layer_resume_music(bool same_map);
 void forget_heard(void);
 /* What stands on the layer, for a state (director_describe; tests/scenarios
  * reads them): `exitpad` shut or open (a guardian's, a dark layer's),
