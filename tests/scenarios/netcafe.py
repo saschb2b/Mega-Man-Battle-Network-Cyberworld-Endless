@@ -64,8 +64,9 @@ OPEN_BOOKS = [('do', 'press A; wait 96'), ('expect', 'choice=1/3')]
 BACK_SHELF = [('do', 'wait 60; press B; wait 96'), ('expect', 'choice=1/3'), ('do', 'press B; wait 96'), FREE]
 
 LEAVE = [('do', 'press B; wait 36'), ('expect', 'chat=closed'), FREE, ('same', 'chips folder')]
-DODGE = ('do', 'press UP; hold A 1; wait 75; hold DOWN 1; wait 76; hold UP 1; wait 76; '
-              'hold DOWN 1; wait 2; hold DOWN 1; wait 73; hold UP 1; wait 70')
+# Two taps to count in, then GUTS, BAM, step. One press per wave.
+DODGE = ('do', 'hold A 1; wait 127; hold UP 1; wait 95; hold DOWN 1; wait 95; '
+              'hold DOWN 1; wait 95; hold UP 1; wait 95; hold UP 1; wait 14')
 
 MANY = {
     'books': dict(
@@ -168,14 +169,26 @@ MANY = {
             ('do', 'press A; wait 130'), ask(2), pick(2), FREE, ('same', 'friend0 chips folder'),
         ]),
     'quake': dict(
-        GUARDS="Start in safety, dodge five slams, replay with a different opener and leave freely.",
+        GUARDS="Dodge all five punches on the beat, replay with the opposite opener and leave freely.",
         START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [
-            ('keep', 'friend1 hp zenny'), DODGE, ('expect', 'quake~wave 4 lane 1 safe 1'), ('expect', 'quake~hits 0'),
-            ('do', 'wait 90'), ask(2), pick(1), ('expect', 'quake~safe 1 age 0'), ('same', 'friend1 hp zenny'),
+            ('keep', 'friend1 hp zenny'), DODGE, ('expect', 'quake~wave 4 lane 0 safe 0'), ('expect', 'quake~hits 0'),
+            ('do', 'wait 90'), ask(2), pick(1), ('expect', 'quake~safe 2 age 0'), ('same', 'friend1 hp zenny'),
         ] + LEAVE),
     'hammer': dict(
-        GUARDS="GutsMan brings his hammer from BN4. Miss a safe row and leave the round while the next wave approaches.",
-        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [('do', 'press A; wait 90'), ('expect', 'quake~hits 1')] + LEAVE),
+        GUARDS="Moving before the start, holding a direction through the count and mashing early cannot dodge.",
+        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [
+            ('do', 'press UP; hold UP+A 142'), ('expect', 'quake~lane 1 safe 0 age 142 hits 1 late'),
+            ('do', 'wait 72; hold DOWN 1; wait 9; hold DOWN 1; wait 10'), ('expect', 'quake~hits 2 early'),
+        ] + LEAVE),
+    'quake-window': dict(
+        GUARDS="The edges of the beat count. A wrong direction, two directions or a late step miss. A miss still leaves a one-step escape.",
+        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [
+            ('do', 'hold A 1; wait 118; hold UP 1'), ('expect', 'quake~lane 0 safe 0 age 120 hits 0 dodge'),
+            ('do', 'wait 113; hold DOWN 1'), ('expect', 'quake~lane 1 safe 1 age 234 hits 0 dodge'),
+            ('do', 'wait 86; hold UP 1'), ('expect', 'quake~lane 1 safe 2 age 321 hits 1 wrong'),
+            ('do', 'wait 95; hold UP+DOWN 1'), ('expect', 'quake~hits 2 wrong'),
+            ('do', 'wait 105; hold UP 1'), ('expect', 'quake~lane 1 safe 0 age 523 hits 3 late'),
+        ] + LEAVE),
     'patrol': dict(
         GUARDS="One gust moves all three Catacks. Remove the last one and try a fresh puzzle with Glide.",
         START=HOME, STEPS=PATROL + [
@@ -312,14 +325,27 @@ MANY.update({
         ]),
 })
 
+REQUEST = [
+    ('keep', 'songs'),
+    ('do', GUEST), ask(3), pick(1), ask(2), pick(2), PAGED, FREE, ('expect', 'friend0~habit 2 close 1'),
+    ('do', GUEST), ask(3), pick(1), ask(2), pick(1),
+    ('expect', 'jukebox~row 1 of 1'), ('do', 'wait 40; press A; wait 80'), ('expect', 'requestsong=20 playing 1'),
+]
 MANY['roll-radio'] = dict(
     GUARDS="Even without an album Roll can play the room's song. She remembers the request, and the PET gains no recording.",
-    START=FLAG + 'hp --dev friends=2', STEPS=[SHORTCUT, ('expect', 'table=0 -1 -1'), ('keep', 'songs'),
-        ('do', GUEST), ask(3), pick(1), ask(2), pick(2), PAGED, FREE, ('expect', 'friend0~habit 2 close 1'),
-        ('do', GUEST), ask(3), pick(1), ask(2), pick(1),
-        ('expect', 'jukebox~row 1 of 1'), ('do', 'wait 40; press A; wait 80'), ('expect', 'requestsong=20 playing 1'),
+    START=FLAG + 'hp --dev friends=2', STEPS=[SHORTCUT, ('expect', 'table=0 -1 -1')] + REQUEST + [
         ('do', 'press R; wait 200'), ('expect', "place=Lan's HP"), ('same', 'songs'),
         ('do', 'hold UP+RIGHT 35; wait 200'), ('expect', 'requestsong=20 playing 1'), ('same', 'songs'),
+    ])
+# After school, Roll and GutsMan sit at the same table.
+RINGSIDE = play(READING, 'quake~wave 0') + [('expect', 'requestsong=20 playing 0')]
+MANY['quake-radio'] = dict(
+    GUARDS="Roll leaves the beat to GutsMan. Her request comes back after walking away or finishing the bout.",
+    START=MANY['school-first']['START'], NEEDS=('bn4',), STEPS=MANY['school-first']['STEPS'] + REQUEST + RINGSIDE + [
+        ('do', 'hold A 1; wait 90'), ('expect', 'quake~age 91'), ('do', 'press B; wait 60'), FREE,
+        ('expect', 'requestsong=20 playing 1'), ('same', 'songs'),
+    ] + RINGSIDE + [
+        ('do', 'press A; wait 610'), ask(2), pick(2), FREE, ('expect', 'requestsong=20 playing 1'), ('same', 'songs'),
     ])
 CLUB_INVITE = ENTER + [
         ('do', GUEST), ask(3), pick(1), ask(2), pick(1), PAGED, FREE, ('expect', 'friend1~habit 1 close 1'),

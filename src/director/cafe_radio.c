@@ -17,7 +17,21 @@ static uint32_t choices[ALBUM_SLOTS];
 static const JukeSong *playing;
 static bool arrived;
 
-bool cafe_radio_playing(void) { return playing != NULL; }
+/* Give the count-in the room to itself. Leave the house song held
+ * on the GBA. A request can start again when the last bell rings. */
+static bool ringside(void) {
+	const CafeGame *g = cafe_game_view();
+	return g && g->who == FRIEND_GUTS;
+}
+
+bool cafe_radio_playing(void) { return playing && !ringside(); }
+bool cafe_radio_holds_music(void) { return playing || ringside(); }
+
+void cafe_radio_break(bool quiet) {
+	if (!playing) return;
+	if (quiet) audio_song_stop(playing->game, playing->song);
+	else audio_song_start(playing->game, playing->song);
+}
 
 static void play(const JukeSong *s) {
 	if (playing) audio_song_stop(playing->game, playing->song);

@@ -4,13 +4,18 @@
 
 #include "audio.h"
 #include "barista.h"
+#include "cafe_radio.h"
 #include "converter.h"
 #include "director.h"
 #include "emu.h"
 
 static CafeGame game;
 
-void cafe_game_end(void) { game.up = false; cafe_scene_end(); }
+void cafe_game_end(void) {
+	if (game.up && game.who == FRIEND_GUTS) cafe_radio_break(false);
+	game.up = false;
+	cafe_scene_end();
+}
 const CafeGame *cafe_game_view(void) { return game.up ? &game : NULL; }
 bool cafe_game_playing(void) { return game.up; }
 int cafe_game_result(void) { return game.result; }
@@ -32,9 +37,12 @@ static int customer(int round) {
 	return FRIEND_TAB;
 }
 
-static int safe_lane(int round, int wave) {
-	static const int shifts[] = { 0, 1, 0, 2, 1, 2 };
-	return (round + shifts[(wave + round / 3) % 6]) % 3;
+/* One step from where MegaMan actually is, even after a miss.
+ * Each bit chooses an exit from the middle on a trip out and back. */
+static int safe_lane(const CafeGame *g) {
+	static const unsigned patterns[] = { 2, 5, 1, 6, 3, 4, 0, 7 };
+	if (g->lane != 1) return 1;
+	return patterns[g->round % 8] & (1u << (g->turn / 2)) ? 2 : 0;
 }
 
 void cafe_game_start(int who, int round, unsigned beat) {
@@ -56,7 +64,8 @@ void cafe_game_start(int who, int round, unsigned beat) {
 		g->tag.watch = (g->lane + r) % 3;
 		break;
 	case FRIEND_GUTS:
-		g->quake.safe = safe_lane(r, 0);
+		cafe_radio_break(true);
+		g->quake.safe = safe_lane(g);
 		break;
 	case FRIEND_GLIDE:
 		for (int i = 0; i < 3; ++i) g->patrol.at[i] = 2 + (i + r) % 3;
@@ -116,29 +125,47 @@ static void tag(CafeGame *g, uint32_t press) {
 	audio_sfx(SFX_SELECT);
 }
 
+int quake_phase(const CafeGame *g) { return g->age - Q_COUNT - g->turn * QUAKE; }
+bool quake_window(int t) { return t >= HIT - Q_GRACE && t <= HIT + Q_GRACE; }
+
+static void dodge(CafeGame *g, int t, uint32_t press) {
+	/* A fresh tap commits the attempt. Holding through the count-in
+	 * or drumming both directions cannot answer the next punch. */
+	if (t > HIT + Q_GRACE) g->quake.judge = Q_LATE;
+	else if (!(press & (KEY_UP | KEY_DOWN))) return;
+	else if (!quake_window(t)) g->quake.judge = Q_EARLY;
+	else if ((g->was & (KEY_UP | KEY_DOWN)) != (g->quake.safe < g->lane ? KEY_UP : KEY_DOWN))
+		g->quake.judge = Q_WRONG;
+	else {
+		g->quake.judge = Q_DODGE;
+		g->lane = g->quake.safe;
+	}
+	g->quake.step = t;
+	if (g->quake.judge != Q_DODGE) {
+		++g->quake.strikes;
+		g->quake.hits |= 1u << g->turn;
+	}
+}
+
 static void quake(CafeGame *g, uint32_t press) {
-	if (g->quake.step) --g->quake.step;
-	int was = g->lane;
-	cursor(&g->lane, press, KEY_UP, KEY_DOWN, 3);
-	if (was != g->lane) { g->quake.step = 6; }
 	if (!g->age && !(press & KEY_A)) return;
-	int t = ++g->age;
+	++g->age;
+	int t = quake_phase(g);
+	if (t > QUAKE) {
+		++g->turn;
+		g->quake.safe = safe_lane(g);
+		g->quake.judge = Q_WAIT;
+		g->quake.step = 0;
+		t = quake_phase(g);
+	}
+	if (t <= 1 && (g->age - 1) % Q_BEAT == 0) audio_sfx(SFX_PICKAXE);
+	if (t <= 0) return;
 	if (t == SLAM) audio_sfx(SFX_SHOCKWAVE);
-	if (t == HIT) {
-		bool hit = g->lane != g->quake.safe;
-		if (hit) {
-			++g->quake.strikes;
-			g->quake.hits |= 1u << g->turn;
-		}
-		audio_sfx(hit ? SFX_HURT : SFX_SELECT);
-	}
-	if (t < QUAKE) return;
-	if (++g->turn == WAVES) {
-		finish(g->quake.strikes ? MISSED : WON);
-		return;
-	}
-	g->age = 1;
-	g->quake.safe = safe_lane(g->round, g->turn);
+	if (!g->quake.judge) dodge(g, t, press);
+	/* Keep the third beat fixed even if the tap is a few frames late. */
+	if (t == HIT) audio_sfx(g->quake.judge > Q_DODGE ? SFX_HURT : SFX_DASH);
+	if (t > HIT && t == g->quake.step && g->quake.judge != Q_DODGE) audio_sfx(SFX_HURT);
+	if (t == QUAKE && g->turn == WAVES - 1) finish(g->quake.strikes ? MISSED : WON);
 }
 
 /* Glide's advice on the BBS. The chosen tank is pushed three panels.
@@ -299,7 +326,12 @@ void cafe_game_describe(FILE *f) {
 	case CAFE_BARISTA: barista_describe(f); break;
 	case CAFE_CONVERTER: converter_describe(f); break;
 	case FRIEND_ROLL: fprintf(f, "tag %s lane %d age %d caught %d\n", g->turn ? "run" : "guard", g->lane, g->age, g->tag.caught); break;
-	case FRIEND_GUTS: fprintf(f, "quake wave %d lane %d safe %d age %d hits %d\n", g->turn, g->lane, g->quake.safe, g->age, g->quake.strikes); break;
+	case FRIEND_GUTS: {
+		static const char *const result[] = { "wait", "dodge", "early", "wrong", "late" };
+		fprintf(f, "quake wave %d lane %d safe %d age %d hits %d %s\n", g->turn, g->lane,
+			g->quake.safe, g->age, g->quake.strikes, result[g->quake.judge]);
+		break;
+	}
 	case FRIEND_GLIDE: fprintf(f, "wind lane %d tanks %d %d %d\n", g->lane, g->patrol.at[0], g->patrol.at[1], g->patrol.at[2]); break;
 	case FRIEND_MICK: fprintf(f, "crew at %d %d fire %u\n", g->crew.col, g->lane, g->crew.fire); break;
 	case FRIEND_TAB: fprintf(f, "packgame cover %d packed %d choice %d customer %d\n", g->shop.covered, g->shop.packed, g->shop.choice, g->shop.customer); break;

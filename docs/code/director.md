@@ -23,7 +23,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:30:57Z }
 | `src/director/barista.c`, `barista.h`, `barista_draw.c` | [Cafe Shift](../game/netcafe.md#cafe-shift) uses the same order for the dialogue, ticket and handoff. |
 | `src/director/cafe_book_lines.c`, `cafe_books.h` | Four sections of the [library](../game/netcafe.md#the-room). Each book returns to its own title, with the conversation holding the bookmark. |
 | `src/director/converter.c`, `converter.h`, `converter_draw.c` | [Energy Converter](../game/netcafe.md#energy-converter) runs the falling pieces, swaps, chain and virus fight on its own clock. |
-| `src/director/cafe_radio.c`, `cafe_radio.h` | Roll takes requests from the Jukebox and remembers the album slot. |
+| `src/director/cafe_radio.c`, `cafe_radio.h` | Roll takes requests from the Jukebox and remembers the album slot. During [Guts Quake](../game/netcafe.md#guts-quake) the radio leaves the beat to GutsMan. |
 | `src/director/den.c`, `den.h`, `den_walk.c`, `den_pond.c`, `den_music.c`, `den_draw.c`, `den_text.c` | The [Virus Den](../game/virus-partner.md), its warps, neighbours visiting each other's [habitats](../game/virus-partner.md#habitats), pond invitations, Beach Day, song discoveries and dances, PET card and diary. |
 | `src/director/den_arrival.c` | [A new family joins the den](../game/virus-partner.md#joining-the-den) on the layer. The BtlrCard's new bits queue a portrait, a warp and a landing naming the new habitat. A [recovered partner](../game/virus-partner.md#returning-home) appears briefly after the greeting at home. |
 | `src/director/den_story.c`, `den_story_draw.c` | [Three story games](../game/den-minigames/story-games.md), their deals, gestures, cameras and scores. |

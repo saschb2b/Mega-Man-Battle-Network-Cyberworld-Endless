@@ -9,6 +9,8 @@ sources:
   - id: brief
     resource: "Owner’s request of 21 December 2026 for friendship progression, friends’ own plans and a café through a second portal near the Virus Den"
     author: human:saschb2b
+  - resource: "Owner’s decision of 22 December 2026 to dodge each of GutsMan’s punches with one timed step"
+    author: human:saschb2b
   - id: research
     resource: "docs/research/friendship-in-games.md and docs/research/lan-and-friends.md"
     title: "BN6 NetCafes, the school friends and their ambitions, and how other games develop friendships"
@@ -147,7 +149,7 @@ no prizes and never change what friends have promised each other.
 | Guest | Game | How to play |
 | --- | --- | --- |
 | Roll | Net Tag | Watch the heart after Roll’s first step. Pick a side with left or right or the middle jump with up or down. A commits. Meet her at the crossing to tag her, then pick a different crossing from the one she guards. |
-| GutsMan | Guts Quake | A starts the bout. Watch GutsMan raise his fist. Move up or down to the row without cracks before each of five slams. The lamps keep score. |
+| GutsMan | Guts Quake | Start the count with A. Listen for GUTS, BAM, STEP. Tap up or down on STEP to dodge into the solid row. Dodge all five to win. |
 | Glide | Wind Patrol | Watch Glide's gate calls. Up or down chooses a bridge. A blows one Catack back three panels. The others advance one. Clear each bridge before a Catack reaches red. |
 | Mick's Navi | Fire Crew | Mick’s Navi works the pump. Move with the pad. Face a fire and press A to spray. A rock stops the stream. Put out all three fires to save the Academy Bot. |
 | Tab's Navi | Rush Order | Match the icons on the slip with the chips in the case. A covers it. Choose with left and right and pack with A in the order shown. |
@@ -158,6 +160,23 @@ friends at the table take turns picking up orders for their
 operators. Each brings a different set of chips. MegaMan scans
 each one at the register. A rejected chip bounces back beside
 the slip so the two symbols can be compared.
+
+### Guts Quake
+
+GutsMan sets the pace with two knocks. **GUTS** is the windup.
+**BAM** is his fist hitting the floor. **STEP** is the shockwave
+reaching MegaMan. The ropes mark all three beats. The key on the
+solid row lights up as the wave approaches. You can play by sight.
+
+One fresh tap commits the dodge. A step before the window, a step
+the wrong way or a missed beat each cost one lamp. Keep going.
+The next solid row is one step from where MegaMan actually stands.
+GutsMan changes the pattern for a rematch.
+
+The bout borrows the Virus Den pickaxe’s 32-frame beat and its
+nine frames of leeway on either side. The [café](#the-room) goes
+quiet during the count and the punches. The house tune resumes
+afterwards. If Roll was playing a request it starts again.
 
 ## Cafe Shift
 

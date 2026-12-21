@@ -306,14 +306,14 @@ const char *friend_crew(enum CrewCall call) {
 static FriendTalk games(enum FriendScene scene, int who, int value) {
 	static const char *const invite[][2] = {
 		{ "I'm it! No,wait. YOU are!|@M Roll!!|Pick a crossing!|@M Your hearts give you away!|Oh,yeah? See if you can catch me!", "Net Tag" },
-		{ "Dex wants a rematch!|@M Against me?|Against the FLOOR!|Dodge all five,Guts!!", "Guts Quake" },
+		{ "I'll count you in!|GUTS! BAM!|@M Then I step!|Right when the wave gets here!|All five,Guts!!", "Guts Quake" },
 		{ "Miss Yai put me on patrol.|@M On your day off!?|It's a game,MegaMan!|Wind pushes one Catack back three panels.|The others advance one. Shall we?", "Wind Patrol" },
 		{ "The Bot's on fire!|@M Another drill for Mick?|Hmph! I'll run the pump.|Face a fire and spray it!", "Fire Crew" },
 		{ "Tab left me the keys!|Pack orders from memory? Or try the arcade?", "Rush Order" }
 	};
 	static const char *const done[][2] = {
 		{ "You fell for it!|@M You looked RIGHT at me!|I know!", "Hey! When did you get so fast!?" },
-		{ "Gotcha,Guts!!|@M Hey! Who's keeping score?|Dex!|@M Figures!", "All five!?|@M You always yell before you swing!|Next time I'll whisper.|...guts." },
+		{ "GUTS! BAM!|@M Ow!|That's not the third beat!", "All five!?|@M You always yell before you swing!|Next time I'll whisper.|...guts." },
 		{ "I let one through...|@M Glide,it's a game!|A rematch,please. Immediately!", "A clean sweep!|@M Glide,what are you writing?|Miss Yai's schedule.|I just penciled in a rematch." },
 		{ "I'll take the other side!", "I hardly helped!|@M Then who ran the pump?|...|@M You're soaked!|Don't tell Mick!" }
 	};
