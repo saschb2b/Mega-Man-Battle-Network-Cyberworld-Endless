@@ -121,7 +121,7 @@ bool party_core_picking(PartyCore *pc, unsigned seat);
 unsigned party_core_clock(PartyCore *pc);
 /* Its seats' looks in words (party_looks.h's `partylooks` line) */
 void party_core_looks_describe(PartyCore *pc, FILE *f);
-/* Each seat's remaining chips in hand on the field (`partyhand 0:ID,... 1:...`) */
+/* Each seat's remaining chips in hand on the field (`partyhand`) and the front chip's base power (`partypower`) */
 void party_core_hand_describe(PartyCore *pc, FILE *f);
 
 

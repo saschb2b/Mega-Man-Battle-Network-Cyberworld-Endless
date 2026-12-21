@@ -17,9 +17,8 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
   checked](two-a-side/messages-checked.md)); a partner's ColonelSoul's button pressed
   ([A partner's UNITE](two-a-side/unite.md)),
   the Dark Soul's chip lists his own folder's, the green flash's tint a
-  MegaMan's own, a hit's mood gain the attacker's own; a chip of
-  computed power in his hand (his hand takes a computed chip's power as
-  0), WhiCapsl's and Uninstll's marks; the bytes past a Program Advance's
+  MegaMan's own, a hit's mood gain the attacker's own,
+  WhiCapsl's and Uninstll's marks, the bytes past a Program Advance's
   end in his hand (BN6's built hand leaves the joined picks' last chip
   there, ours the hand's end: nothing reads past it, not checked by
   experiment); the screen copy's cost at the later turns (some 20 ms

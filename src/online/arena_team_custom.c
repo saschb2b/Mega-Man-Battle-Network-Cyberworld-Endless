@@ -11,6 +11,7 @@
 #include "arena_input.h"
 #include "arena_seats.h"
 #include "arena_team_link.h"
+#include "arena_team_navi.h"
 #include "arena_team_soul.h"
 #include "bn6.h"
 #include "chips.h"
@@ -26,7 +27,6 @@
 #define FOLDER    BN6_FOLDER_ENTRIES
 #define NONE8     0xFFu
 #define NONE16    0xFFFFu
-#define POWER_COMPUTED 1000   /* a record's power from here on is a routine's number (BN6_CHIP_COMPUTED_POWER) */
 #define SOUL_COLONEL   7      /* BN5's Soul 7, ColonelSoul: the one whose button takes a chip (arena_team_soul.h) */
 
 /* A partner's room, the same in every core (our own layout, not the
@@ -473,11 +473,10 @@ void arena_team_custom_party(const uint16_t words[TEAM_PARTNERS], unsigned n, ui
  * from its Custom screen (bn6f sub_8029110): the chips' ids, powers and
  * entries, a plus chip's power added to the chip before it (sub_8029224:
  * Atk+10 and Atk+30 to an attack, Navi+20 to a Navi chip) */
-/* a chip's power as its record gives it (a computed one 0) */
+/* The raw power, including routine numbers until the hand goes to the field. */
 static uint16_t power_of(unsigned id) {
 	const uint8_t *rec = chips_record((int)id), *at = rec ? rec + BN6_CHIP_ATTACK_POWER : NULL;
-	unsigned p = at ? (unsigned)(at[0] | at[1] << 8) : 0;
-	return (uint16_t)(p >= POWER_COMPUTED ? 0 : p);
+	return at ? (uint16_t)(at[0] | at[1] << 8) : 0;
 }
 
 unsigned team_hand_build(const uint16_t *entries, unsigned n, unsigned pa_at, unsigned pa_took, unsigned pa_id, TeamHand *out) {
@@ -553,7 +552,12 @@ static void write_hand(unsigned side, uint32_t h, bool second) {
 	hook_write8(h + BN6_HAND_AT, k ? 0 : NONE8);
 	for (unsigned i = 0; i < BN6_HAND_MAX; ++i) {
 		hook_write16(h + BN6_HAND_CHIPS + 2 * i, i < k ? id[i] : NONE16);
-		hook_write16(h + BN6_HAND_POWERS + 2 * i, i < k ? power[i] : 0);
+		uint16_t base = i < k ? power[i] : 0;
+		if (base >= BN6_CHIP_POWER_FIRST) {
+			arena_team_navi_compute(side, i);
+			base = 0;
+		}
+		hook_write16(h + BN6_HAND_POWERS + 2 * i, base);
 		hook_write16(h + BN6_HAND_BONUS + 2 * i, i < k ? bonus[i] : 0);
 		hook_write16(h + BN6_HAND_EXTRA + 2 * i, 0);
 		hook_write16(h + BN6_HAND_ENTRIES + 2 * i, entry[i]);
