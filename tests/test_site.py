@@ -230,6 +230,10 @@ for (lang, page), p in pages.items():
           f'{me}: the bar links the wiki')
     check('faq/' not in p.text, f'{me}: no link to the FAQ\'s old address')
 
+# A new nightly can be the first item on GitHub's list and lacks most downloads.
+with open(os.path.join(WEB, 'download', 'download.js'), encoding='utf-8') as f:
+    check('/releases/latest`' in f.read(), 'the download links and 3DS QR code use the latest release')
+
 # The title artwork and the link to the current release come from the build.
 for lang, prefix in LANGS.items():
     home = pages[lang, '']
