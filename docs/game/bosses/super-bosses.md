@@ -119,6 +119,70 @@ Neither comes at random: BN6's own records of Bass BX, GBeast SP and the
 cut Count are taken out of the Servers' SP Navis, which keep the story's
 SP Navis (BlastMan, DiveMan, CircusMan, JudgeMan, ElementMan, Colonel).
 
+## Bass at the golden gate
+
+The owner's call of 21 December 2026 gives both [BassCross starts](../meta/forms.md#double-team-ds-crosses)
+to the player who beats the real Bass and then Bass SP. Three ScrtData
+open the golden gate in the Undernet copy. The first Secret Area clear
+beats ProtoMan's copy and earns the S mark at the run summary. Chaud
+picks up a second signal by the gate. The next visit wakes Bass.
+
+Bass hears orders where MegaMan hears his partner. After his first
+defeat he takes MegaMan's battle data and tries out his voice on Lan.
+Chaud tells them how Bass survived the attempt to delete him. Lurker
+reports the voice on the BBS and Lan nearly answers it at the gate.
+The same scan lines as MegaMan’s copy, a slash of gold across the portrait
+and a pair of pulses at the speaker mark the stolen voice. The real MegaMan
+answers in his usual colours. The sound is a signal cue. The words are text.
+
+When the real Bass holds the Secret Area, BN6’s Graveyard plays on the
+walk to the stone. The approach still falls silent before the reveal.
+The black sun, the scar across the seal and the violet floor share a
+palette. The rings settle after he leaves. ProtoMan’s visit keeps the
+original field and music.
+
+On the first return for Bass SP, Lan wonders whether anybody ever
+answered Bass. Two calls in MegaMan’s voice appear in the PET corner
+as the distance to the stone closes. Keep walking. Each fades on its own
+and yields to a conversation, a menu, a fight or the entrance. Neither is
+a condition of the rematch. At the stone the voice demands an answer.
+Lan knows MegaMan would have waited.
+
+Bass SP has every move but still cannot tell why MegaMan waits for Lan.
+After the rematch he admits he used to wait too. MegaMan asks about
+Dr.Cossak. Bass gives them his power and asks for a promise. Bring it
+back for a rematch. The camera holds both Navis in silence for half a
+second. Bass leaves under the white of the fade. Chaud confirms the
+gift. The call names both powers and points to Power at jack-in.
+
+**Keeping the promise.** After that win Lurker mentions the two colours
+on the BBS. Bring either in Power and defeat the real Bass again, even
+on a later visit or a first BX encounter. The promise was to come back,
+so choosing the power is enough. There is no check for UNITE or a
+particular finishing blow. A loss leaves the promise open.
+
+They had everything he could give them, yet they came back. He calls
+Lan in his own voice. Lan answers him. When the light clears the broken
+ring is whole. Lan asks Chaud to leave the line open. Starting that call
+sets the free bit 6 in the profile’s existing first meetings byte,
+`HEARD_BASS`. The next visit remembers their answer in the ring at the
+stone, the shorter greeting with either power and Lurker’s final post.
+There is no extra battle reward or change to the save layout. See the
+[game sources](../../research/sources.md#bass-at-the-golden-gate-21-december-2026).
+
+The picture uses the [Glitch layer](../glitch-layer.md) field mask and
+scroll. It leaves the map, sprites, encounters and generation alone.
+gpSP, 3DS, PSP and Vita keep the eclipse, rings and voice cues without the
+second plane of spires, motes or inward wave. Other devices switch to
+that view for this visit after eight catch-up frames in a second.
+Smooth motion’s intermediate frames do not count. Set
+`CYBERWORLD_BASS_LITE=1` to check the reduced view on a host.
+
+`meta_soul_open` reads MegaMan's wins against the real Bass in
+`rivals.sav`. Past wins count. The other Nets' Basses have separate
+records. The Cybeast still controls the title's Bass mark and the later
+BX encounter. Neither is required here. The GigaChip still drops.
+
 ## How the run foreshadows them
 
 The Cybeast, from the first run on:

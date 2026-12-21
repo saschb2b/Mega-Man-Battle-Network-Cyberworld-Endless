@@ -2,7 +2,7 @@
 title: Secret Area
 summary: The Secret Area is one optional layer in the look of BN6's Undernet Zero, behind a golden gate that three ScrtData open; once it has been cleared, Bass waits there.
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c, docs/game/meta/forms.md
 image: clips/bass-arrival.gif
 caption: Bass arrives in the Secret Area's arena
 infobox:
@@ -43,7 +43,7 @@ Its random battles are taken from BN6's Undernet maps, held to the band of the a
 
 ## Guardians
 
-ProtoMan fights at SP here. Bass takes his place once the area has been cleared.
+Beat the copy of [[ProtoMan]] SP and finish the run to earn the S mark. Come back to face [[Bass]]. Beat him, then win the Bass SP rematch on a later visit to unlock [[BassCross_and_SolCross|both BassCross powers]].
 
 ## History
 

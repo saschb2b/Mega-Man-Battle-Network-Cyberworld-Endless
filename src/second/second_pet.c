@@ -92,7 +92,7 @@ void second_forms_draw(SDL_Rect b) {
 		const FormsSoul *so = &S2.forms.souls[S2.forms_soul];
 		text_draw(x, y, so->name, PET_GOLD, TEXT_LEFT);
 		second_row(x, y + SECOND_LINE_H + 4, w, forms_word(FT_KIND), so->kind);
-		forms_soul_words(s, sizeof s, so->name, so->kind);
+		forms_soul_words(s, sizeof s, so);
 		second_wrapped(strchr(s, '|') ? strchr(s, '|') + 1 : s, x, y + SECOND_LINE_H + 4 + SECOND_ROW_H + 4, w, 3, PET_WHITE);
 		return;
 	}

@@ -221,7 +221,8 @@ pages in the prepared view for its private copies of written pages.
 Source spans, chip records and the audio regions are reserved even when
 their contents are zero. Every other page must be entirely zero to be
 available. A host check on the verified US DS view with all nine
-[Liberation boards](../../rom/bn5-ds.md) walked all 74 pages (2,368 KiB)
+[Liberation boards](../../rom/bn5-ds.md) and the [DS Crosses](../../rom/bn5-ds.md#double-team-ds-crosses)
+walked all 73 pages (2,336 KiB)
 and checked each byte against the reserved ranges and all previous
 pages. No file on the memory stick is modified by this reuse.
 

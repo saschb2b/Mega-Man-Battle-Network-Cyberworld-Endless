@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stddef.h>
 
+#include "bn5_cross.h"
 #include "bn6.h"
 #include "bn6_forms.h"
 #include "emu.h"
@@ -66,6 +67,12 @@ void souls_note_layer(void) {
 	souls.bn4_layer = souls.bn4;
 }
 
+/* A Cross is held from the start on every layer. The saved start already
+ * identifies it, so the two guardian masks need no extra bits. */
+static unsigned cross_start(void) {
+	return run.seed == souls.seed && bn5_cross(run.soul_start) ? 1u << (run.soul_start - 1) : 0;
+}
+
 void souls_lean(void) {
 	loot_soul_souls(souls.layer);
 	unsigned kinds = 0;
@@ -74,6 +81,7 @@ void souls_lean(void) {
 	for (int p = 1; p <= SOULS_OF_BN4; ++p)
 		if (souls.bn4_layer >> (p - 1) & 1) kinds |= 1u << (forms_power_kind(RUN_FORM_SOUL_BN4, p) - 1);
 	loot_soul_kinds(kinds);
+	if (cross_start()) loot_soul_cross(run.soul_start == BN5_SOL);
 }
 
 bool soul_held(int navi) {
@@ -92,7 +100,7 @@ void souls_battle_begins(void) {
 	if ((int8_t)emu_read8(at) < 1) emu_write8(at, 1);
 }
 
-unsigned souls_held_bn5(void) { return (unsigned)souls.team | (unsigned)souls.held << SOULS_TEAM; }
+unsigned souls_held_bn5(void) { return cross_start() | (unsigned)souls.team | (unsigned)souls.held << SOULS_TEAM; }
 unsigned souls_held_bn4(void) { return souls.bn4; }
-unsigned souls_layer_bn5(void) { return (unsigned)souls.team_layer | (unsigned)souls.layer << SOULS_TEAM; }
+unsigned souls_layer_bn5(void) { return cross_start() | (unsigned)souls.team_layer | (unsigned)souls.layer << SOULS_TEAM; }
 unsigned souls_layer_bn4(void) { return souls.bn4_layer; }

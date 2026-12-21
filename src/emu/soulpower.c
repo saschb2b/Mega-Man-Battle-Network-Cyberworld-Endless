@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "bn5.h"
+#include "bn5_ds.h"
 #include "bn6.h"
 #include "bn6_attacks.h"
 #include "bytes.h"
@@ -74,11 +75,14 @@ bool soulpower_team(int soul) { return soulteam_is(soul) && (team_on >> (soul - 
 /* the Soul MegaMan `obj` is united with: his own (a side's partner's in his block, soul_id_of), BN5's or a placed BN4's */
 static int soul_on(uint32_t obj) {
 	int soul = soul_id_of(obj), k = soulbn4_k(soul);
-	return (soul >= SOUL_FIRST && soul < SOUL_FIRST + SOULS) || (k >= 0 && k < nbn4) || soulpower_team(soul) ? soul : 0;
+	return (soul >= SOUL_FIRST && soul < SOUL_FIRST + SOULS) || (k >= 0 && k < nbn4) || soulpower_team(soul) || soul_cross(soul) ? soul : 0;
 }
 
 /* its row of the Souls' loadouts: BN5's six by number, then BN4's */
-static int row_of(int soul) { return soulbn4_k(soul) >= 0 ? SOULS + soulbn4_k(soul) : soul - SOUL_FIRST; }
+static int row_of(int soul) {
+	if (soul_cross(soul)) return SOULS + SOULS_HELD_BN4_ALL + soul - SOUL_GOLD;
+	return soulbn4_k(soul) >= 0 ? SOULS + soulbn4_k(soul) : soul - SOUL_FIRST;
+}
 
 bool soulpower_bn4(int k) { return k >= 0 && k < nbn4; }
 
@@ -173,7 +177,7 @@ static HookAct element(HookRegs *r, void *user) {
 	int soul = soul_on(r->r[5]);
 	if (!soul || r->r[0] != BN6_FORM_PROXY) return HOOK_CONTINUE;
 	int k = soulbn4_k(soul);
-	r->r[0] = (breaks & SOULPOWER_BREAK_ELEMENT) ? 0 : k >= 0 ? bn4s[k].element : XR[XROM_BN5_DS_US].data[BN5_SOUL_ELEMENTS - BUS + (uint32_t)soul];
+	r->r[0] = (breaks & SOULPOWER_BREAK_ELEMENT) || soul_cross(soul) ? 0 : k >= 0 ? bn4s[k].element : XR[XROM_BN5_DS_US].data[BN5_SOUL_ELEMENTS - BUS + (uint32_t)soul];
 	r->r[12] = (uint32_t)(uintptr_t)user | 1;
 	return HOOK_JUMP;
 }
@@ -333,6 +337,22 @@ static void team_rows(uint8_t team[BN6_FORM_LOADOUT_SIZE * SOULS_TEAM]) {
 	}
 }
 
+/* Gregar has both Bass attacks with the DS charge times. Reserve a
+ * separate GunDelS1 entry for Sol so its DS timing affects no chip. */
+#define SOL_POWER (SOUL_POWER_FIRST + BN4_MORE_END)
+#define DS_ROWS (SOULS_LOADOUTS + BN6_FORM_LOADOUT_SIZE * (SOULS + SOULS_HELD_BN4_ALL))
+static void cross_rows(void) {
+	static const uint8_t rows[][BN6_FORM_LOADOUT_SIZE] = {
+		{ NONE, BN5_POWER_NORMAL, 0, BN6_POWER_BASS_GOLD, NONE, NONE },
+		{ NONE, BN5_POWER_NORMAL, 0, BN6_POWER_BASS_SILVER, NONE, NONE },
+		{ NONE, BN5_POWER_NORMAL, 0, SOL_POWER, NONE, NONE },
+	};
+	_Static_assert(DS_ROWS + sizeof rows <= SOULS_LOADOUTS_END && SOL_POWER < NONE, "DS Cross loadouts and power");
+	emu_write(DS_ROWS, rows, sizeof rows);
+	emu_write32(SOULS_POWERS + 4u * SOL_POWER, rom_u32(BN6_POWER_ATTACKS - BUS + 4u * BN6_POWER_GUNDEL));
+	emu_write(SOULS_CHARGES + BN6_CHARGE_ROW * SOL_POWER, XR[XROM_BN5_DS_US].data + BN5_DS_VIEW_SOL_TIME, BN6_CHARGE_ROW);
+}
+
 /* BN6's power attacks and charge times grown with the Souls', their words pointed at the copies; the Souls' rows */
 static bool tables(void) {
 	const SoulCode *c = &soulcode_bn5;
@@ -358,6 +378,7 @@ static bool tables(void) {
 	if (team_on) emu_write(SOULS_TEAM_LOADOUTS, team, sizeof team);
 	emu_write(SOULS_CHARGES, charges, BN6_CHARGE_ROW * (uint32_t)n);
 	emu_write(SOULS_LOADOUTS, rows, BN6_FORM_LOADOUT_SIZE * (uint32_t)(SOULS + nbn4));
+	cross_rows();
 	emu_write32(BN6_POWER_ATTACKS_REF, SOULS_POWERS);
 	emu_write32(BN6_CHARGE_TIMES_REF, SOULS_CHARGES);
 	return true;

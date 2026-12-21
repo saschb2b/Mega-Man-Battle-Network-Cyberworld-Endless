@@ -44,6 +44,7 @@
 #include "pet_text.h"
 #include "save.h"
 #include "story_words.h"
+#include "super_lines.h"
 #include "talk.h"
 
 static void gate_words(void);
@@ -728,6 +729,10 @@ static void arrival_update(void) {
 	if (!D.area_card && !cinema_busy() && !boss_cinematic() && !boss_fighting() && !talk_busy()) {
 		if (D.beat[0] && echo_start_arrival()) beat_said();
 		else if (D.after_call && boss_done() && talk_start(D.objs.guardian.navi == SUPER_CYBEAST ? den_call_words() : secret_call_words(), FACE_MEGAMAN)) {
+			if (D.objs.guardian.navi == SUPER_BASS && bass_promise()) {
+				profile.heard |= HEARD_BASS;
+				profile_save();
+			}
 			D.after_call = false;
 		}
 	}

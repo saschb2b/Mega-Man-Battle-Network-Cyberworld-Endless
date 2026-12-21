@@ -9,7 +9,15 @@
 #ifndef CW_SOULTEAM_H
 #define CW_SOULTEAM_H
 
+#include "bn5_cross.h"
 #include "soulbn4.h"
+
+/* In battle, keep clear of BN4's ids 13-24 and Chaos used bits 17-28. */
+enum { SOUL_GOLD = 29, SOUL_SILVER, SOUL_SOL };
+static inline int soul_cross(int soul) { return soul >= SOUL_GOLD && soul <= SOUL_SOL; }
+#define SOULS_HELD_DS (SOULS_HELD_TEAM + SOULS_TEAM)
+#define SOULS_HELD_DS_MASK (7u << SOULS_HELD_DS)
+_Static_assert(SOUL_GOLD > 16 + 12 && SOUL_SOL < 32, "DS Cross used bits must follow Chaos Unison");
 
 #define SOUL_TEAM_FIRST 1    /* BN5's number (BN6_SOUL_ID) of Team ProtoMan's first Soul: ProtoSoul 1, GyroSoul 2, SearchSoul 3, */
 #define SOULS_TEAM      6    /* ... NapalmSoul 4, MagnetSoul 5, MeddySoul 6 */

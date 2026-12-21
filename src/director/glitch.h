@@ -4,7 +4,8 @@
  * part: the layer's stage, the glitches it schedules and draws, its
  * battles, the copy's fight and prize (glitch.c), and the other areas'
  * looks flipped onto its floor (glitch_look.c) and showing through its
- * tears (glitch_field.c). */
+ * tears (glitch_field.c). Bass shares only its view of the map and its
+ * mask (bass_field.c), with no effect on battle rolls or generation. */
 #ifndef CW_GLITCH_H
 #define CW_GLITCH_H
 

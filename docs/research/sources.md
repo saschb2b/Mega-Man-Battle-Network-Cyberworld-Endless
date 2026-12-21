@@ -1155,3 +1155,35 @@ same damage on this target. Otenko's original timer is 600 in BN5 and
 1,800 in Gregar. The original sprite and timer were checked independently
 of Gregar's boost logic. See the [replays](../multirom/chips-code.md#five-more-bn5-rewards)
 for the scope of each comparison.
+
+### Bass at the golden gate, 21 December 2026
+
+Tosm asked on Discord whether Double Team DS held BassCross and SolCross.
+The [cartridge check](../rom/bn5-ds.md#double-team-ds-crosses) traces the
+three bodies and charge attacks. The [BN5 side quest guide](https://en.wikibooks.org/wiki/Mega_Man_Battle_Network/Walkthroughs/Mega_Man_Battle_Network_5/Side_quests)
+describes the DS game's GBA cartridge and Bass icon requirement.
+The [BN5 extras guide](https://en.wikibooks.org/wiki/Mega_Man_Battle_Network/Walkthroughs/Mega_Man_Battle_Network_5/Extras)
+and [MajinTB's DS features guide](https://gamefaqs.gamespot.com/ds/928331-mega-man-battle-network-5-double-team-ds/faqs/38656)
+name the charged attacks. The owner's timed UNITE keeps those attacks
+and leaves the DS game's persistent equipment effects out.
+
+Desticler pointed out that BN6 also offers BassCross. [Capcom's interview](https://news.capcomusa.com/2023/03/09/connect-with-the-latest-mega-man-battle-network-legacy-collection-info/)
+confirms that the two games kept their different appearances.
+[Capcom's BN6 manual](https://game.capcom.com/manual/REXEAC/vol2/en/steam/page/3/10)
+describes the Patch Card menu. [N1GPedia's card record](https://wiki.n1gp.net/Bass_Cross_MegaMan_%28Patch_Card%29_%28BN6%29)
+lists Shooting Buster for Gregar and Hell's Rolling for Falzar. Both
+attacks were found in Gregar and checked in battle. Cyberworld Endless
+offers both variants in the same Power slot in every form.
+
+The [BN3 script transcribed by BF_Gamer](https://gamefaqs.gamespot.com/gba/915457-mega-man-battle-network-3-blue-version/faqs/27494)
+connects Bass's scar to the Navi Elite Corps, his survival to Dr.Cossak's
+Get Ability Program, and his quarrel with Lan to a Navi's independence.
+In the confrontation with Cossak he questions whether MegaMan can
+trust a human. That question drives the optional return to the stone.
+The promise, the call in his own voice and the repaired ring are our
+ending to that encounter.
+[BluesSoul617's Gregar guide](https://gamefaqs.gamespot.com/gba/929993-mega-man-battle-network-6-cybeast-gregar/faqs/63960)
+puts the SP rematch at a blank grave behind the Graveyard door requiring
+all 200 Standard chips. Cyberworld Endless uses its own [golden gate](../game/bosses/super-bosses.md#bass-at-the-golden-gate).
+The stolen voice, Lan's answer and the challenge to bring back both
+partners with Bass's power are original scenes for this game.

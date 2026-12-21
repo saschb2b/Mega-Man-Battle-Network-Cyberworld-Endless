@@ -1099,6 +1099,13 @@ Bass BX once he has fallen twice and the Cybeast once). MegaMan senses
 him at the golden gate before it opens, so the fight is yours to choose;
 it pays one of BN6's GigaChips.
 
+**To earn both BassCross forms**, gather three ScrtData from blue
+Mystery Data and take a dark warp to the Undernet copy. Open the golden
+gate and beat ProtoMan's copy. Finish the run to earn the S mark. Return
+through the gate on later runs to beat the real Bass, then Bass SP.
+Listen to Chaud after each battle. Both forms open at the rematch.
+Past wins count. The Nest's title mark is separate.
+
 With BN4's or BN5's ROM beside BN6's, the endless net's deep acts can
 hold **the older Net's legends**: Nebula Grey, Duo, BN4's Bass and BN5's
 Bass, each his game's last boss or the superboss past its ending. In Lan's
@@ -1243,14 +1250,20 @@ starts it from any page. RUN holds:
   comes as it rolled, in one of those codes where it can.
 - **Form:** CROSS, SOUL BN5 or SOUL BN4 (Forms, above). A first run is
   CROSS. SOUL BN5 opens once one of BN5's Navis has fallen as a guardian,
-  SOUL BN4 once one of BN4's has, each where its game's ROM is beside
-  BN6's. The row names the best threat rung won with each form. In a
+  SOUL BN4 once one of BN4's has. The row names the best threat rung won with each form. In a
   Soul form the Standard folder is that game's own starting folder.
-- **Cross**, or **Soul** in a Soul form: one power MegaMan has from the
-  first battle. A Cross once its Navi (HeatMan, ElecMan, SlashMan,
-  EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan,
-  GroundMan, DustMan) has fallen as a guardian; a Soul once an earlier
-  run won it. Guardians still pay theirs on top of it.
+- **Power** is the one slot for what you bring from the first battle.
+  In CROSS, choose a Cross whose Navi you beat as a guardian. In a Soul
+  form you can pick a Soul you won earlier. Guardians still give their
+  usual rewards.
+- **BassCross and SolCross** fit the Power slot in **all three forms**.
+  Changing Form keeps your special power. Choose a different Power to
+  replace it. The PET's Forms screen lists it under UNITE. Give up a
+  non-elemental attack chip to UNITE for three turns with **BassCross
+  Gold** (Shooting Buster) or **BassCross Silver** (Hell's Rolling).
+  For **SolCross**, register Django, DjangoSP and DjangoDS in the
+  Library. Give up a GunDelSol or Django chip to UNITE, then charge
+  the buster for GunDelSol.
 - **Threat:** ten rungs that each add one constraint (stronger viruses
   from act 2, fewer heals, dearer dealers, EX guardians, SP Navis in
   Servers, Mystery Data of chips only, half the Chip Traders, drafts of two

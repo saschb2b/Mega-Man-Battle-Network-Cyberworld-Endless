@@ -8,8 +8,8 @@
 
 const char *forms_word(FormsWord w) {
 	/* (in FormsWord's order) */
-	static const char *const words[FT_COUNT] = { "FORMS", "CROSS", "SOUL", "CROSSSELECT", "SPARE", "INFORMATION",
-		"No Crosses or Souls yet.", "Weak to", "Kind" };
+	static const char *const words[FT_COUNT] = { "FORMS", "CROSS", "UNITE", "CROSSSELECT", "SPARE", "INFORMATION",
+		"No Crosses or Souls yet.", "Weak to", "Kind", "Null", "Solar" };
 	return (unsigned)w < FT_COUNT ? words[w] : "";
 }
 
@@ -21,7 +21,12 @@ void forms_cross_words(char *out, size_t n, const char *name, const char *weak, 
 
 void forms_taken_words(char *out, size_t n, const char *taken, const char *there) { snprintf(out, n, "Swap %s|for %s?", taken, there); }
 
-void forms_soul_words(char *out, size_t n, const char *name, const char *kind) {
+void forms_soul_words(char *out, size_t n, const FormsSoul *soul) {
+	if (soul->cost) {
+		snprintf(out, n, "%s", soul->cost);
+		return;
+	}
+	const char *name = soul->name, *kind = soul->kind;
 	bool an = kind && kind[0] && strchr("AEIOU", kind[0]);
 	snprintf(out, n, "%s.|Unites with %s %s chip.", name, an ? "an" : "a", kind ? kind : "");
 }

@@ -26,8 +26,10 @@ From the second run, NEW GAME opens the JACK-IN SETUP in three pages, RUN, HELP 
 | --- | --- | --- |
 | The [[Endless_Net|endless net]] | A short net won | The Net row's second choice: nineteen layers down, then around again |
 | [[Starting_folders|Starting folders]] (ten beside Standard) | A deed each, in any run: a guardian deleted, a Program Advance used, layer 10 reached and so on | Another folder to begin with; the net's chips lean to its codes |
-| A [[Crosses|Cross]] from the first battle | Its Navi deleted as a guardian: HeatMan, ElecMan, SlashMan, EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan, GroundMan, DustMan | That Cross from layer 1, in a CROSS run; guardians still pay theirs beside it. In a Soul form the row is Soul: one Soul an earlier run won |
-| The Soul [[Forms|forms]], SOUL BN5 and SOUL BN4 ([[Forms#The_FORM_row|the FORM row]]) | A Navi of that game deleted as a guardian (its ROM beside BN6's) | A run on [[Souls]] in place of Crosses, chosen on the FORM row |
+| A [[Crosses|Cross]] from the first battle | Its Navi deleted as a guardian: HeatMan, ElecMan, SlashMan, EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan, GroundMan, DustMan | That Cross from layer 1, in a CROSS run; guardians still pay theirs beside it. The same Power row offers earned Souls in a Soul form |
+| The Soul [[Forms|forms]], SOUL BN5 and SOUL BN4 | Beat a Navi of that game as a guardian | Choose that game's [[Souls]] on the Form row |
+| [[BassCross_and_SolCross|BassCross Gold and Silver]] | Beat the real [[Bass]], then Bass SP behind the golden gate | Both available in Power in all three forms |
+| SolCross | Register Django, DjangoSP and DjangoDS in the [[Library]] | Available in the same slot in all three forms |
 | [[Threat]] rungs 1 to 10 | A win on the rung below | One more constraint each: a harder run, by choice |
 | BeastOut from the first battle | The endless net's own [[Nest]] fallen | A fifth helper on the HELP page: [[Beast_Out|BeastOut]] on the Custom screen from layer 1 |
 

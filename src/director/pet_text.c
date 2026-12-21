@@ -434,7 +434,14 @@ static int bbs_posts(Post *out) {
 	if (profile.best_depth >= 10 || profile.nest_clears) POST(FACE_NAVI, "DeepDiver", "I reached the Nest. Something down there copies everything... Spooky.");
 	/* (Bass waits in the Secret Area once it has been cleared: docs/game/bosses/super-bosses.md,
 	 * Super bosses) */
-	if (profile.marks & MARK_SECRET) POST(FACE_HEEL, "Lurker", "A cloaked Navi in the Secret Area! It deleted a copy in one blow... then went still as stone.");
+	if (profile.marks & MARK_SECRET) {
+		int wins = rival(SUPER_BASS)->megaman_won;
+		const char *rumor = "A cloaked Navi in the Secret Area! It deleted a copy in one blow... then went still as stone.";
+		if (profile.heard & HEARD_BASS) rumor = "It was the cloaked Navi who called out to Lan! This time the kid answered him.";
+		else if (wins >= 2) rumor = "The cloaked Navi's still waiting. Said he'd know them by the gold or silver armor.";
+		else if (wins == 1) rumor = "Who's Lan? Some kid behind the golden gate keeps asking if he's ready. Creepy...";
+		POST(FACE_HEEL, "Lurker", rumor);
+	}
 	/* (the shelf's floor: a starting folder still locked three finished
 	 * runs on, told here plainly, NEW with the post; docs/game/meta/shelf.md) */
 	static const Post told[FOLDER_COUNT] = {

@@ -29,11 +29,11 @@ static const char *const words[] = {
 	"EXTRAS",   /* SW_TAB_EXTRAS */
 	"Net",   /* SW_NET */
 	"Folder",   /* SW_FOLDER */
-	"Cross",   /* SW_CROSS */
+	"Power",   /* SW_POWER */
 	"Threat",   /* SW_THREAT */
 	"Partner",   /* SW_PARTNER */
 	"Form",   /* SW_FORM */
-	"Soul",   /* SW_SOUL */
+	"Pick one starting power. Guardians still give theirs.",   /* SW_POWER_NOTE */
 	"Short",   /* SW_SHORT */
 	"Endless",   /* SW_ENDLESS */
 	"None",   /* SW_NONE */
@@ -49,7 +49,6 @@ static const char *const words[] = {
 	"The net as it comes",   /* SW_THREAT0_NOTE */
 	"The net as it comes. Win it for threat 1",   /* SW_THREAT0_WIN_NOTE */
 	"Delete a Cross Navi to start in his Cross",   /* SW_CROSS_NONE_NOTE */
-	"Crosses from the guardians we delete",   /* SW_CROSS_GUARDIANS_NOTE */
 	"From the first battle",   /* SW_CROSS_CHOSEN_NOTE */
 	"Start in more: delete Navis",   /* SW_CROSS_MORE */
 	"Your other runs stay saved.|Next, choose your helpers.",   /* SW_KEEP_NOTE */
@@ -64,7 +63,6 @@ static const char *const words[] = {
 	"BN4's Souls and folder. Guardians give Souls",   /* SW_FORM_BN4_START_NOTE */
 	"From the first battle. Guardians give the rest",   /* SW_START_REST_NOTE */
 	"Win a Soul to start with it",   /* SW_SOUL_NONE_NOTE */
-	"Souls from the guardians we delete",   /* SW_SOUL_GUARDIANS_NOTE */
 	"SoulT+1",   /* SW_SOULT */
 	"Each unison a turn longer, from the first battle",   /* SW_SOULT_NOTE */
 	"LOCKED",   /* SW_LOCKED */
