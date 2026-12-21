@@ -8,6 +8,7 @@
 #include "bn6_sound.h"
 #include "data.h"
 #include "debug.h"
+#include "director.h"
 #include "director_folder.h"
 #include "director_state.h"
 #include "duel_words.h"
@@ -190,7 +191,9 @@ void duel_deleted(void) {
 	profile_save();
 }
 
-static DuelFinish finish(bool won, bool spared, int rung) {
+/* The movie can show the result before Chaud records it on the field. */
+DuelFinish director_duel_finish(bool won, bool spared) {
+	int rung = layer_objs_duel_rung;
 	if (rung == 2) return (DuelFinish){ .result = won ? DUEL_VICTORY : spared ? DUEL_STOPPED : DUEL_WITHDREW };
 	if (!won) return (DuelFinish){ .result = DUEL_RAN };
 	int mine = D.duel_time, his = layer_objs_duel_frames;
@@ -205,7 +208,7 @@ void duel_verdict(bool won, bool spared) {
 	D.duel = false;
 	int rung = layer_objs_duel_rung, before = rival_clearance();
 	int previous = profile.duel_last.result;
-	profile.duel_last = finish(won, spared, rung);
+	profile.duel_last = director_duel_finish(won, spared);
 	int result = profile.duel_last.result;
 	bool beat = result == DUEL_FASTER || result == DUEL_CLEAN || result == DUEL_VICTORY;
 	verdict_said = beat ? "beat" : !won ? "lost" : result == DUEL_HIT ? "hit" : result == DUEL_TIED ? "tie" : "slow";

@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Saving a battle clip"
 description: "How the client keeps a run battle in memory and renders a video with stereo sound on request from RESULT or the deletion summary."
 tags: [engine, emulation, battle, replay]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T20:00:16Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T21:07:08Z }
 sources:
   - { id: gallery, resource: "src/core/replay_gallery.c", title: "Navi Log grid and file details" }
   - { id: player, resource: "src/core/replay_player.c", title: "Playback, pause and the sound clock" }
@@ -13,6 +13,8 @@ sources:
   - { id: clip, resource: "src/emu/battle_clip.c", title: "Battle lifetime, export and prompts" }
   - { id: tape, resource: "src/emu/battle_tape.c", title: "Inputs and host changes on the original and playback cores" }
   - { id: video, resource: "src/emu/clip_video.c", title: "Frame conversion, H.264 and the playback core's stereo sound" }
+  - { id: race, resource: "src/director/duel_card.c", title: "Live and recorded race clocks" }
+  - { id: duel, resource: "src/director/director_duel.c", title: "Chaud’s verdict" }
   - { id: lineup, resource: "src/emu/clip_match.c", title: "Opening roster and battle picture" }
   - { id: cards, resource: "src/emu/clip_card.c", title: "Matchup, watermark and closing animation" }
   - { id: brand, resource: "tools/clip_brand.py", title: "Title artwork, download QR and original music" }
@@ -52,6 +54,13 @@ deletion. HP plates and the chip queue stay out of the matchup. If
 the picture is unavailable, the names still introduce the fight.
 [^lineup] [^cards]
 
+For [ProtoMan's duels](../../game/rival.md), the clip keeps the terms
+at battle entry. Only a timed race reserves an extra word beside each
+frame's keys. After the director processes that frame, the word holds
+the displayed time (zero while hidden) and whether a hit has counted.
+The player's HP alone cannot tell whether a hit fell inside the grace
+period. [^clip] [^tape] [^race]
+
 No frame encoder, file or server runs for the replay during play. The
 input and effect log has a 16 MiB allocation guard in case the game sits
 at chip select indefinitely. If it fills or the snapshot cannot be made,
@@ -84,6 +93,15 @@ screen and the sound that went with it. It keeps flashes during the
 fight. The last battle picture comes from the same core as the rest.
 Only after the blank check does the exporter blend a small gold infinity
 into the upper right of the movie. [^clip] [^cards]
+
+The matchup names the challenge and shows the target for a race.
+The exporter draws the live clock panel into each visible race picture
+using the recorded values. The closing card gives both times and
+Chaud's verdict for a completed race. RESULT comes before Chaud speaks,
+so the clip uses his scoring function without updating the record.
+A deletion gets **DELETED** in place of a finish time. A NetBattle
+has no race clock. These details travel in the video itself.
+[^cards] [^clip] [^race] [^duel]
 
 The opening borrows the pickup and title hook from *Follow Me*, the
 0.29.0 trailer. The band hits as the silhouettes reveal the fighters.

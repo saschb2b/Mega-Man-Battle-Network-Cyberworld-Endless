@@ -32,6 +32,13 @@ OK = [('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight')]
 # (onehit: a buster shot along each row deletes the squad)
 SHOOT = 'mash B 40; press UP; mash B 40; press DOWN; mash B 40; press DOWN; mash B 40; press UP'
 RESULT = [('repeat', 'press A; wait 20', 'screen=map', 40), ('repeat', 'wait 10', 'duel=fought', 60)]
+# The movie has to carry the race even though the verdict comes after RESULT.
+SAVE = [
+    ('expect', 'clip=ready'),
+    ('do', 'press SELECT'),
+    ('until', 'clip=saved|clip=retry', 1800),
+    ('expect', 'clip=saved'),
+]
 # Chaud's verdict paged
 VERDICT = [
     ('until', 'chat=open', 600), ('until', 'duelcard=result', 60),
@@ -119,6 +126,31 @@ MANY = {
         ('expect', 'hp<50'),
         *RESULT,
         ('expect', 'verdict=beat'),
+    ]),
+    'clip-hit': dict(START=start('onehit,hp=900', 1, 2), STEPS=[
+        *TAKE, *OK,
+        ('repeat', 'wait 30', 'hp<900', 200),
+        ('do', 'wait 60; shot'),
+        ('repeat', SHOOT, 'phase=results', 30),
+        ('do', 'wait 100'),
+        ('do', 'press SELECT; wait 3; press B'),  # cancel and rewind
+        *SAVE, ('clip', 'win', 'hit'),
+        *RESULT, ('expect', 'verdict=hit'),
+    ]),
+    'clip-netbattle': dict(START=start('onehit,god,hp=900', 2, 1, 8), STEPS=[
+        *TAKE, *OK, ('do', 'wait 320'),
+        ('repeat', SHOOT, 'phase=results', 30),
+        ('do', 'wait 100'),
+        *SAVE, ('clip', 'win', 'netbattle'),
+        *RESULT, ('expect', 'verdict=beat'),
+    ]),
+    'clip-deleted': dict(START=start('fragile', 0, 2), STEPS=[
+        *TAKE, *OK,
+        ('until', 'doing=gameover|scene=title', 6000),
+        ('repeat', 'press A; wait 60', 'scene=title', 30),
+        ('do', 'wait 30'),
+        *SAVE, ('clip', 'loss', 'race'),
+        ('expect', 'ended=deleted'),
     ]),
     'won': dict(START=start('onehit,god'), STEPS=[
         ('expect', 'duelswon=0'),

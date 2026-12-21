@@ -11,6 +11,7 @@
 #include "clip_closing.h"
 #include "clip_mov.h"
 #include "clip_opening.h"
+#include "duel_record.h"
 #include "pixfont.h"
 
 #define RGB(r,g,b) ((uint32_t)(r) | (uint32_t)(g) << 8 | (uint32_t)(b) << 16)
@@ -122,6 +123,7 @@ static void fighter(uint32_t *p, const ClipMatch *m, int slot, int f, int shift)
 	int width = s.w, height = width*h/w;
 	if (height > s.h) { height = s.h; width = height*w/h; }
 	int left = s.x - width/2 + (slot ? shift : -shift), top = s.y - height/2;
+	if (m->duel.active && top + height > 143) top = 143 - height;
 	for (int pass = 0; pass < 2; ++pass) {
 		for (int y = 0; y < height; ++y) {
 			for (int x = 0; x < width; ++x) {
@@ -300,15 +302,44 @@ static void signature(uint32_t *p, int f) {
 	label(p, 183 - pixfont_width(s, 1)/2, 126, s, 1);
 }
 
+/* The squad's name alone doesn't say whose time to beat. Keep the
+ * terms below the matchup, and the verdict below the closing code. */
+static void duel_band(uint32_t *p, const ClipMatch *m, bool result) {
+	const char *kind = !m->duel.target ? "NETBATTLE" : m->duel.no_hit ? "NO-HIT RACE" : "TIME TRIAL";
+	char line[80], mine[16], his[16];
+	box(p, 0, 145, EMU_W, 15, INK);
+	box(p, 0, 145, 120, 1, ICE);
+	box(p, 120, 145, 120, 1, GOLD);
+	if (!result) {
+		if (m->duel.target) {
+			duel_clock(his, m->duel.target);
+			snprintf(line, sizeof line, "PROTOMAN  " PIXFONT_DOT "  %s  " PIXFONT_DOT "  %s", kind, his);
+		} else snprintf(line, sizeof line, "PROTOMAN  " PIXFONT_DOT "  %s", kind);
+	} else if (m->finish.his) {
+		duel_clock(mine, m->finish.mine);
+		duel_clock(his, m->finish.his);
+		snprintf(line, sizeof line, "MEGAMAN %s", mine);
+		label(p, 6, 149, line, 1);
+		snprintf(line, sizeof line, "PROTOMAN %s", his);
+		label(p, 234 - pixfont_width(line, 1), 149, line, 1);
+		bool won = m->finish.result == DUEL_FASTER || m->finish.result == DUEL_CLEAN;
+		box(p, 101, 146, 38, 14, won ? RGB(0, 105, 128) : RGB(164, 30, 55));
+		snprintf(line, sizeof line, "%s", director_duel_mark(m->finish.result));
+	} else snprintf(line, sizeof line, "%s  " PIXFONT_DOT "  %s", kind, director_duel_mark(m->finish.result));
+	label(p, 120 - pixfont_width(line, 1)/2, 149, line, 1);
+}
+
 bool clip_card_write(ClipVideo *v, uint32_t *pixels, const ClipMatch *m, unsigned frame) {
 	_Static_assert(ROWS(clip_opening) == CLIP_INTRO * CLIP_RATE * 2 / 30, "opening length");
 	_Static_assert(ROWS(clip_closing) == CLIP_OUTRO * CLIP_RATE * 2 / 30, "closing length");
 	if (frame < CLIP_INTRO) {
 		matchup(pixels, m, (int)frame);
+		if (m->duel.active) duel_band(pixels, m, false);
 		return clip_video_card(v, pixels, clip_opening, frame);
 	}
 	frame -= CLIP_INTRO;
 	signature(pixels, (int)frame);
+	if (m->duel.active) duel_band(pixels, m, true);
 	return clip_video_card(v, pixels, clip_closing, frame);
 }
 #endif
