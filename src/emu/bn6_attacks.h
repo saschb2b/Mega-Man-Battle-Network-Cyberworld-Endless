@@ -32,6 +32,9 @@
  * numbers and returns its family (0x0801176C-0x080117C2 read it through one word) */
 #define BN6_POWER_ATTACKS       0x080117D4u
 #define BN6_POWER_ATTACKS_REF   0x080117D0u   /* the one word naming it (five loads) */
+#define BN6_POWER_GUNDEL        0x6C          /* GunDelS1, family 0x37 */
+#define BN6_POWER_BASS_GOLD     0x92          /* six shots (family 0x5D) */
+#define BN6_POWER_BASS_SILVER   0x93          /* rolling attack (family 0x38) */
 #define BN6_POWER_ATTACK_COUNT  148           /* BN6's own, to 0x08011A24 */
 /* The charge times: five halfwords a power attack, by his buster's Charge (NaviStats +3; DeterminePowerAttackChargeTime 0x08012F62) */
 #define BN6_CHARGE_TIMES        0x08020404u

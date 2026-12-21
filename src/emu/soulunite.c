@@ -12,6 +12,7 @@
 #include "claims.h"
 #include "emu.h"
 #include "rom.h"
+#include "soul_room.h"
 #include "soulbn4.h"
 #include "soulkinds.h"
 #include "soullife.h"
@@ -31,7 +32,6 @@
 #define AT_VENEERS    (SOULS_AT + 0x040u)   /* ... its calls out: one veneer, on to BN6's PlaySoundEffect */
 #define AT_ART        (SOULS_AT + 0x100u)   /* UNITE's art for the chip's window, BN5_UNITE_ART_SIZE bytes */
 #define AT_ART_PALS   (SOULS_AT + 0x700u)   /* ... its palettes, a Soul's and Chaos Unison's */
-#define AT_PICTURES   (SOULS_AT + 0x800u)   /* the Souls' pictures, PICTURES of PICTURE_SIZE by BN5's number */
 #define AT_PICTURE_PAL (SOULS_AT + 0xF00u)  /* ... their palette */
 #define ART_PALS      2
 #define PICTURES      14    /* by BN5's number: 0 none, 1-12 the Souls, 0xD Chaos Unison (mode 0x24 picks it) */
@@ -39,7 +39,7 @@
 #define PALETTE_SIZE  0x20
 #define SOULS_BN5     SOULKINDS_BN5    /* BN5_SOUL_KINDS' and BN5_SOUL_FLAGS' entries: Souls 1-12 */
 #define TEAM_SOULS    6     /* the run's Souls (souls.h): bit k BN5's Soul 7 + k, its flag BN5_FLAG_SOUL + k */
-#define HELD_MASK     (((1u << (SOULS_HELD_BN4 + SOULS_BN4)) - 1) | SOULS_HELD_TEAM_MASK)   /* ... then BN4's (soulbn4.h), the differential's
+#define HELD_MASK     (((1u << (SOULS_HELD_BN4 + SOULS_BN4)) - 1) | SOULS_HELD_TEAM_MASK | SOULS_HELD_DS_MASK)   /* ... then BN4's (soulbn4.h), the differential's
                                                                                           alone yet, and Team ProtoMan's (soulteam.h) */
 #define STATE_LIT     0     /* BN6_ELEMENT_STATE */
 #define STATE_GREY    1
@@ -48,8 +48,8 @@
 #define TURNS_MAX     9
 #define SOULS_USED    0x1000u   /* the Souls' place in use so far, from SOULS_AT: the rest the track's later milestones' */
 _Static_assert(AT_UNITE_A + BN5_UNITE_A_SIZE <= AT_VENEERS && AT_VENEERS + THUMB_VENEER_SIZE <= AT_ART &&
-	AT_ART + BN5_UNITE_ART_SIZE <= AT_ART_PALS && AT_ART_PALS + ART_PALS * PALETTE_SIZE <= AT_PICTURES &&
-	AT_PICTURES + PICTURES * PICTURE_SIZE <= AT_PICTURE_PAL && AT_PICTURE_PAL + PALETTE_SIZE <= SOULS_AT + SOULS_USED &&
+	AT_ART + BN5_UNITE_ART_SIZE <= AT_ART_PALS && AT_ART_PALS + ART_PALS * PALETTE_SIZE <= AT_PICTURE_PAL &&
+	SOULS_PICTURES + (SOUL_SOL + 1) * PICTURE_SIZE <= SOULS_TEAM_END && AT_PICTURE_PAL + PALETTE_SIZE <= SOULS_AT + SOULS_USED &&
 	SOULS_AT + SOULS_USED <= FREE_PANELS, "the Souls' places past their room (free_space.h)");
 
 static int breaks;
@@ -142,9 +142,17 @@ static int lights(int side, int *chaos) {
 	const SoulTables t = { kinds5, bits5, kinds4, SOULS_BN4, SOUL_BN4_FIRST, SOULS_HELD_BN4, moved4, true, soulkinds_bn4_of(chip) - shift };
 	/* (Team ProtoMan's held where their code stands alone: soulpower_team) */
 	unsigned held = held_now();
+	uint32_t used = hook_read32(soul_field(side, BN6_SOUL_USED));
+	for (int s = SOUL_GOLD; s <= SOUL_SOL; ++s) {
+		if (!(held >> (SOULS_HELD_DS + s - SOUL_GOLD) & 1) || (used >> s & 1)) continue;
+		if (soulkinds_cross(chip, s == SOUL_SOL)) {
+			*chaos = 0;
+			return s;
+		}
+	}
 	for (int tp = SOUL_TEAM_FIRST; tp < SOUL_TEAM_FIRST + SOULS_TEAM; ++tp)
 		if (!soulpower_team(tp)) held &= ~(1u << (SOULS_HELD_TEAM + tp - SOUL_TEAM_FIRST));
-	return soulkinds_lights(&t, kind - shift, dark, held, hook_read32(soul_field(side, BN6_SOUL_USED)), chaos);
+	return soulkinds_lights(&t, kind - shift, dark, held, used, chaos);
 }
 
 /* ---- the hooks ---- */
@@ -305,10 +313,17 @@ static bool move_a(const uint8_t *b5) {
 static void copy_art(const uint8_t *b5) {
 	emu_write(AT_ART, b5 + (rom5(BN5_UNITE_ART_TILES) - BUS), BN5_UNITE_ART_SIZE);
 	emu_write(AT_ART_PALS, b5 + (rom5(BN5_UNITE_ART_PALS) - BUS), ART_PALS * PALETTE_SIZE);
-	emu_write(AT_PICTURES, b5 + (rom5(BN5_SOUL_PICTURES) - BUS), PICTURES * PICTURE_SIZE);
+	emu_write(SOULS_PICTURES, b5 + (rom5(BN5_SOUL_PICTURES) - BUS), PICTURES * PICTURE_SIZE);
+	/* The DS forms have no Soul picture. Use BN5's Bass, BassAnly
+	 * and GunDelS1 hand icons for the sacrificed chip's slot. */
+	static const uint16_t icons[] = { 301, 306, 32 };
+	for (uint32_t i = 0; i < sizeof icons / sizeof *icons; ++i) {
+		uint32_t icon = rom5(BUS + BN5_CHIP_RECORDS + icons[i] * BN6_CHIP_RECORD_SIZE + BN6_CHIP_ICON_PTR);
+		emu_write(SOULS_PICTURES + (SOUL_GOLD + i) * PICTURE_SIZE, b5 + (icon - BUS), PICTURE_SIZE);
+	}
 	emu_write(AT_PICTURE_PAL, b5 + (rom5(BN5_SOUL_PICTURE_PAL) - BUS), PALETTE_SIZE);
-	emu_write32(BN6_UNITE_PICTURES, AT_PICTURES);
-	emu_write32(BN6_UNITE_PICTURES_2, AT_PICTURES);
+	emu_write32(BN6_UNITE_PICTURES, SOULS_PICTURES);
+	emu_write32(BN6_UNITE_PICTURES_2, SOULS_PICTURES);
 	emu_write32(BN6_UNITE_PICTURE_PAL, AT_PICTURE_PAL);
 }
 
@@ -340,7 +355,7 @@ bool soulunite_has_bn5(int soul) {
 }
 
 unsigned soulunite_mask_bn5(unsigned bn5) {
-	unsigned out = 0;
+	unsigned out = done ? ((bn5 >> (BN5_BASS_GOLD - 1)) << SOULS_HELD_DS) & SOULS_HELD_DS_MASK : 0;
 	for (int s = 1; s <= SOULS_BN5; ++s) {
 		/* (by the bits BN5's flags give them, as UNITE reads them: the same layout before the install) */
 		int bit = soulteam_is(s) ? SOULS_HELD_TEAM + s - SOUL_TEAM_FIRST : s - (SOULS_BN5 - TEAM_SOULS) - 1;

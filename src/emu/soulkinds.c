@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "bn5_cross.h"
 #include "bn4.h"
 #include "bn5.h"
 #include "bn6.h"
@@ -88,6 +89,13 @@ int soulkinds_bn4_of(int chip) { return make4() && chip > 0 && chip < CHIPS ? ki
 int soulkinds_of(int chip) { return made && chip > 0 && chip < CHIPS ? kind[chip] : SOULKIND_NONE; }
 
 bool soulkinds_dark(int chip) { return made && chip > 0 && chip < CHIPS && dark[chip]; }
+
+bool soulkinds_cross(int chip, bool sol) {
+	if (!made || chip <= 0 || chip >= CHIPS || soulkinds_dark(chip)) return false;
+	if (sol) return (chip >= GUNDEL_S1 && chip <= GUNDEL_S3) || chip == GUNDEL_EX || (chip >= DJANGO && chip <= DJANGO_DS);
+	const uint8_t *rec = chips_record(chip);
+	return soulkinds_of(chip) == SOULKIND_NONE && rec && (rec[BN6_CHIP_EFFECT_FLAGS] & BN6_CHIP_SHOWS_POWER);
+}
 
 int soulkinds_lights(const SoulTables *t, int of, bool is_dark, unsigned held, uint32_t used, int *chaos) {
 	*chaos = 0;

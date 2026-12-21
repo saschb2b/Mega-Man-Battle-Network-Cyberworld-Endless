@@ -95,3 +95,48 @@ MANY = {
     # turned from ThunSoul to AquaSoul as AquaSoul was moved)
     'soul-bn4-bn6-guardian': dict(START=BASE + 'form=3 --guardian 2', NEEDS=('bn5', 'bn4'), STEPS=course('SOUL BN4', 'ThunSoul', soult=True) + SOUL4_USED),
 }
+
+# These starts are never guardian drops. Select through the real setup so
+# the marks, Library, saved slot and battle masks must all agree.
+DS_SETUP = '--scene setup --seed 15 --net-biome 0 --dev folders,quiet,god,hp=2000'
+DS_ROW = [
+    ('repeat', 'press DOWN; wait 6', 'row=form', 8),
+    ('do', 'press RIGHT; wait 6; press DOWN; wait 6'),
+    ('expect', 'form=SOUL BN5'),
+    ('expect', 'row=cross'),
+]
+RIGHT = ('do', 'press RIGHT; wait 6')
+MANY['ds-locked'] = dict(
+    START=DS_SETUP + ',library=2', NEEDS=('bn5',),
+    GUARDS='No Bass mark and only Django and DjangoDS in the Library leave all three DS starts shut.',
+    STEPS=[*DS_ROW, RIGHT, ('expect', 'startsoul=none')])
+MANY['ds-bass-mark'] = dict(
+    START=DS_SETUP + ' --marks 100', NEEDS=('bn5',),
+    STEPS=[*DS_ROW, RIGHT, ('expect', 'startsoul=BassCross Gold'), RIGHT, ('expect', 'startsoul=BassCross Silver'),
+           RIGHT, ('expect', 'startsoul=none')])
+MANY['ds-django-library'] = dict(
+    START=DS_SETUP + ',library=1', NEEDS=('bn5',),
+    STEPS=[*DS_ROW, RIGHT, ('expect', 'startsoul=SolCross'), RIGHT, ('expect', 'startsoul=none')])
+
+
+def ds_start(name):
+    return [*DS_ROW, ('repeat', 'press RIGHT; wait 6', f'startsoul={name}', 3),
+            ('repeat', 'press START; wait 60', 'scene=emu'), ('until', 'where=town', 900),
+            ('repeat', 'mash A 60', 'held=none', 30), ('do', 'place -40 -8 7; wait 10; press R; wait 40'),
+            ('until', "place=Lan's HP", 900), ('repeat', 'mash A 60', 'held=none', 20),
+            ('do', 'place 267 0 1; wait 10; hold UP+RIGHT 25'), ('until', 'where=layer', 900),
+            ('until', 'chat=open', 900), ('repeat', 'mash A 60', 'held=none', 30),
+            ('expect', 'runform=SOUL BN5'), ('expect', f'powers={name}'), ('expect', 'claims=0')]
+
+
+for key, name, soul, chip, code, damage in (
+    ('gold', 'BassCross Gold', 29, 1, 'A', 15),
+    ('silver', 'BassCross Silver', 30, 1, 'A', 30),
+    ('sol', 'SolCross', 31, 15, 'C', 120),
+    ('django', 'SolCross', 31, 524, 'D', 120),
+):
+    MANY['ds-' + key] = dict(
+        START=DS_SETUP + ',library=1 --marks 100', NEEDS=('bn5',),
+        STEPS=[*ds_start(name), ('do', f'chip {chip} {code} 30; foes 205@42'), *unite(soul, chip, 3),
+               ('expect', f'soulsused={1 << soul:x}'), ('until', 'custom>=10', 900), ('expect', 'hand=0'),
+               ('do', 'status paralysis 600'), ('do', 'hold B 160; wait 100'), ('expect', f'enemyhp={280 - damage}')])

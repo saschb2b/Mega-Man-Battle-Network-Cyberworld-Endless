@@ -8,6 +8,8 @@
 
 #include <stddef.h>
 
+#include "forms_screen.h"
+
 typedef enum {
 	FT_TITLE,         /* the band: FORMS */
 	FT_CROSSES,       /* the pages' tags */
@@ -18,6 +20,7 @@ typedef enum {
 	FT_NONE,          /* the box where the run holds no form yet */
 	FT_WEAK,          /* the second screen's rows: a Cross's weakness, */
 	FT_KIND,          /* ... a Soul's kind */
+	FT_BASS_KIND, FT_SOL_KIND, FT_BASS_COST, FT_SOL_COST,
 	FT_COUNT
 } FormsWord;
 const char *forms_word(FormsWord w);
@@ -29,7 +32,7 @@ void forms_cross_words(char *out, size_t n, const char *name, const char *weak, 
 /* ... on a Cross taken up, the cursor on the other side: what A does there */
 void forms_taken_words(char *out, size_t n, const char *taken, const char *there);
 /* ... on a Soul: its name and the chip it takes */
-void forms_soul_words(char *out, size_t n, const char *name, const char *kind);
+void forms_soul_words(char *out, size_t n, const FormsSoul *soul);
 
 /* The Souls by their game's numbers, each the Soul's name and its kind of
  * chip (issue #774's table; docs/game/meta/souls.md): BN5's 1-12, Team

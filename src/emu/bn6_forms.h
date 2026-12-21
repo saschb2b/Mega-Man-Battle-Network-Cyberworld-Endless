@@ -218,6 +218,7 @@
  * draws MegaMan by his form, hooked for the proxy form with a Soul */
 #define BN6_T1_PARAM          0x04        /* its spawn's parameters, r4's bytes (a Soul's image: the Soul; an arm's flash: its kind) */
 #define BN6_SPRITES_MEGAMAN   0           /* sprite list 0: MegaMan's (+0 him, 1-12 his Beast Outs), by RomLayout.sprite_lists' first word, */
+#define BN6_SPRITE_BASS        0x41        /* Bass through sprite list 0 */
 #define BN6_SPRITES_MEGAMAN_COUNT 14      /* ... its numbers (0x08031CEC on, list 1's after them; 13 the placeholder): code reads list 0 past them, */
 #define BN6_SPRITES_THROUGH   0x45        /* ... into lists 1 and 2's tables after it, the battle sprites (a Falzar Navi on the map: list 0's
                                              0x34-0x38, list 2's 6-10), to this: list 3's table at 0x08031E00 */

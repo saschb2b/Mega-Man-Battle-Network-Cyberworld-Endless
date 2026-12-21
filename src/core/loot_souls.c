@@ -42,28 +42,42 @@ void loot_soul_kinds(unsigned more) {
 	if (soulkinds_make()) kinds |= more & ((1u << SOULKIND_NONE) - 1);
 }
 
+/* Extra filters, outside the twelve ROM kinds. */
+enum { BASS_COST = SOULKIND_NONE, SOL_COST, COSTS };
+
+void loot_soul_cross(bool sol) {
+	if (soulkinds_make()) kinds |= 1u << (sol ? SOL_COST : BASS_COST);
+}
+
 int loot_soul_kind(void) {
 	if (!kinds) return -1;
 	/* (the folder's chips of each kind, as the layer was made; a DarkChip
 	 * lights a Chaos Unison, not the Soul) */
-	int count[SOULKIND_NONE] = { 0 };
+	int count[COSTS] = { 0 };
 	for (int id = 1; id < CHIPS_IDS; ++id) {
-		int k = loot_folder_copies(id) ? soulkinds_of(id) : SOULKIND_NONE;
-		if (k < SOULKIND_NONE && !soulkinds_dark(id)) count[k] += loot_folder_copies(id);
+		int copies = loot_folder_copies(id);
+		if (!copies) continue;
+		for (int cost = BASS_COST; cost < COSTS; ++cost)
+			if ((kinds >> cost & 1) && soulkinds_cross(id, cost == SOL_COST)) count[cost] += copies;
+		int k = soulkinds_of(id);
+		if (k < SOULKIND_NONE && !soulkinds_dark(id)) count[k] += copies;
 	}
 	int least = -1, tied = 0;
-	for (int k = 0; k < SOULKIND_NONE; ++k) {
+	for (int k = 0; k < COSTS; ++k) {
 		if (!(kinds >> k & 1)) continue;
 		if (least < 0 || count[k] < count[least]) { least = k; tied = 1; }
 		else if (count[k] == count[least]) ++tied;
 	}
 	int pick = tied > 1 ? rng_range(0, tied - 1) : 0;
-	for (int k = 0; k < SOULKIND_NONE; ++k)
+	for (int k = 0; k < COSTS; ++k)
 		if (kinds >> k & 1 && count[k] == count[least] && pick-- == 0) return k;
 	return least;
 }
 
-static bool of_kind(int id) { return soulkinds_of(id) == want && !soulkinds_dark(id) && !(stocking && loot_folder_full(id)); }
+static bool of_kind(int id) {
+	if (stocking && loot_folder_full(id)) return false;
+	return want >= BASS_COST ? soulkinds_cross(id, want == SOL_COST) : soulkinds_of(id) == want && !soulkinds_dark(id);
+}
 
 /* A chip of the kind of `tier` from the nets the layer's chips come from:
  * the older net's its share of the time (loot_pool_pick), the other where

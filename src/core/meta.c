@@ -1,6 +1,7 @@
 /* The meta layer (meta.h, docs/game/meta/). */
 #include "meta.h"
 
+#include "bn5_cross.h"
 #include "chip_entry.h"
 
 #include <stdarg.h>
@@ -338,6 +339,10 @@ void meta_soul_won(int form, int soul) {
 }
 
 bool meta_soul_open(int form, int soul) {
+	if (form == RUN_FORM_SOUL_BN5 && bn5_cross(soul)) {
+		if (soul == BN5_SOL) return meta_library_has(DJANGO) && meta_library_has(DJANGO_SP) && meta_library_has(DJANGO_DS);
+		return (profile.marks & MARK_NEST) != 0;
+	}
 	int g = form == RUN_FORM_SOUL_BN5 ? 0 : form == RUN_FORM_SOUL_BN4 ? 1 : -1;
 	return g >= 0 && soul >= 1 && soul <= 12 && (profile.souls_won[g] >> (soul - 1) & 1);
 }

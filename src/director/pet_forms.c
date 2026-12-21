@@ -2,9 +2,11 @@
  * with its checkpoint: a CONTINUE lists them again, a new run has none. */
 #include "pet_forms.h"
 
+#include "bn5_cross.h"
 #include "bn6.h"
 #include "crossselect.h"
 #include "emu.h"
+#include "forms.h"
 #include "forms_screen.h"
 #include "forms_text.h"
 #include "powers.h"
@@ -41,9 +43,13 @@ static int souls_of(FormsSoul *out) {
 	int n = 0;
 	unsigned bn5 = souls_held_bn5(), bn4 = souls_held_bn4();
 	for (int k = 0; k < FORMS_GAME_SOULS; ++k)
-		if (bn5 >> k & 1) out[n++] = (FormsSoul){ forms_bn5_soul_names[k], forms_bn5_soul_kinds[k] };
+		if (bn5 >> k & 1) out[n++] = (FormsSoul){ forms_bn5_soul_names[k], forms_bn5_soul_kinds[k], NULL };
+	for (int p = BN5_BASS_GOLD; p <= BN5_SOL; ++p)
+		if (bn5 >> (p - 1) & 1)
+			out[n++] = (FormsSoul){ forms_power_name(RUN_FORM_SOUL_BN5, p), forms_word(p == BN5_SOL ? FT_SOL_KIND : FT_BASS_KIND),
+				forms_word(p == BN5_SOL ? FT_SOL_COST : FT_BASS_COST) };
 	for (int k = 0; k < FORMS_GAME_SOULS; ++k)
-		if (bn4 >> k & 1) out[n++] = (FormsSoul){ forms_bn4_soul_names[k], forms_bn4_soul_kinds[k] };
+		if (bn4 >> k & 1) out[n++] = (FormsSoul){ forms_bn4_soul_names[k], forms_bn4_soul_kinds[k], NULL };
 	return n;
 }
 

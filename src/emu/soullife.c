@@ -10,6 +10,8 @@
 #include "darkinvs.h"
 #include "debug.h"
 #include "emu.h"
+#include "soul_room.h"
+#include "soulteam.h"
 #include "soulbn4.h"
 #include "soulcompanion.h"
 #include "soulmood.h"
@@ -127,6 +129,12 @@ static HookAct entered(HookRegs *r, void *user) {
 	/* (a double of his set up in his form while a Soul is his, HolyDrem's or Poltrgst's: BN5 runs the Soul's own entry for
 	 * it, 0x0800F01C, where the proxy's would give it HeatCross's overlay) */
 	uint8_t soul = hook_read8(soul_field_of(me, BN6_SOUL_ID));
+	if (soul_cross(soul)) {
+		if (soul == SOUL_SOL) return go(r, 0);
+		r->r[0] = SOUL_OVERLAY_BASS;
+		r->r[2] = 0;
+		return go(r, BN6_FORM_OVERLAY_SPAWN);
+	}
 	if (!next && soul && routed && soul < SOULS_BN5_FORMS) return go(r, soul_enter[soul]);
 	if (!next && soulbn4_k(soul) >= 0) return go(r, 0);
 	return go(r, enter_to);
@@ -155,6 +163,7 @@ static HookAct left(HookRegs *r, void *user) {
 		hook_write16(soul_field_of(me, BN6_SOUL_CHIP), 0);
 	}
 	/* (what BN5's Soul takes away as he leaves it, NumberSoul's) */
+	if (soul_cross(soul)) return go(r, soul == SOUL_SOL ? 0 : BN6_FORM_OVERLAY_TAKE);
 	if (soul && routed && soul < SOULS_BN5_FORMS) return go(r, soul_leave[soul]);
 	if (soulbn4_k(soul) >= 0) {
 		soulwind_leave(me, soulbn4_k(soul));   /* (WindSoul's shoes and wind taken away, BN4_FORM_RESET's) */

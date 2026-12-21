@@ -9,6 +9,7 @@
 #include "bn4.h"
 #include "bn4_souls.h"
 #include "bn5.h"
+#include "bn5_ds.h"
 #include "bn6.h"
 #include "bn6_families.h"
 #include "bytes.h"
@@ -77,7 +78,7 @@ static bool a_soul(int soul) { return (soul >= SOUL_FIRST && soul < SOUL_FIRST +
 /* ... one of BN4's whose look stands in the room (soul_room.h's SOULS4_*) */
 static bool a_soul4(int soul) { return done4 && soulbn4_k(soul) >= 0; }
 /* a Soul drawn as its own game draws it: BN5's six, or BN4's in the room (its palette 0 too: BN4's unison writes 0, 0x080EBB9E) */
-static bool looked(int soul) { return a_soul(soul) || a_soul4(soul); }
+static bool looked(int soul) { return a_soul(soul) || a_soul4(soul) || soul_cross(soul); }
 
 /* ---- the sprite and its palette ---- */
 
@@ -96,7 +97,8 @@ static HookAct sprite_read(HookRegs *r, void *user) {
 	if (r->r[1] != BN6_FORM_PROXY || !looked(soul)) return HOOK_CONTINUE;
 	int k = soul - SOUL_FIRST + ((breaks & SOULLOOK_BREAK_SPRITE) ? 1 : 0);
 	/* (BN4's: the room's sprite, the united Soul's; broken, BN5's first) */
-	if (a_soul4(soul)) r->r[2] = (breaks & SOULLOOK_BREAK_SPRITE) ? SOUL_LIST0_FIRST : SOUL_LIST0_BN4;
+	if (soul_cross(soul)) r->r[2] = soul == SOUL_SOL ? SOUL_LIST0_SOL : SOUL_LIST0_BASS;
+	else if (a_soul4(soul)) r->r[2] = (breaks & SOULLOOK_BREAK_SPRITE) ? SOUL_LIST0_FIRST : SOUL_LIST0_BN4;
 	else if (soulteam_is(soul)) r->r[2] = (uint32_t)(SOUL_LIST0_TEAM + (soul - SOUL_TEAM_FIRST + ((breaks & SOULLOOK_BREAK_SPRITE) ? 1 : 0)) % SOULS_TEAM);
 	else r->r[2] = (uint32_t)(SOUL_LIST0_FIRST + k % SOULS);
 	r->r[12] = BN6_FORM_SPRITE_BACK | 1;
@@ -104,6 +106,8 @@ static HookAct sprite_read(HookRegs *r, void *user) {
 }
 
 static uint32_t soul_palette(uint32_t obj) {
+	int soul = soul_of_obj(obj);
+	if (soul_cross(soul)) return soul == SOUL_SOL ? 0 : soul == SOUL_GOLD ? 25 : 30;
 	return (breaks & SOULLOOK_BREAK_PALETTE) ? 1 : chaos_of_obj(obj) ? PALETTE_CHAOS : PALETTE_SOUL;
 }
 
@@ -158,8 +162,9 @@ static HookAct crossing_sound(HookRegs *r, void *user) {
 static HookAct image_sprite(HookRegs *r, void *user) {
 	(void)user;
 	int soul = hook_read8(r->r[5] + BN6_T1_PARAM), k = a_soul4(soul) ? SOUL_LIST0_BN4_PICTURE : xnavi_sprite_number(soul);
+	if (soul_cross(soul)) k = soul == SOUL_SOL ? SOUL_LIST0_SOL : BN6_SPRITE_BASS;
 	if (k < 0) return HOOK_CONTINUE;
-	if (a_soul4(soul)) r->r[1] = 4u * BN6_SPRITES_MEGAMAN;
+	if (a_soul4(soul) || soul_cross(soul)) r->r[1] = 4u * BN6_SPRITES_MEGAMAN;
 	r->r[2] = (uint32_t)k;
 	r->r[12] = BN6_SOUL_IMAGE_SPRITE_NEXT | 1;
 	return HOOK_JUMP;
@@ -179,7 +184,7 @@ static HookAct face(HookRegs *r, void *user) {
 	uint32_t owner = hook_read32(r->r[5] + BN6_FACE_OWNER);
 	int side = owner ? side_of(owner) : megaman_side(), soul = owner ? soul_of_obj(owner) : soul_of(side);
 	if (r->r[4] != BN6_FORM_PROXY || !looked(soul)) return HOOK_CONTINUE;
-	r->r[6] = a_soul4(soul) ? SOUL_FACE_BN4 : (uint32_t)(SOUL_FACE_FIRST + soul - SOUL_TEAM_FIRST);
+	r->r[6] = soul_cross(soul) ? 0 : a_soul4(soul) ? SOUL_FACE_BN4 : (uint32_t)(SOUL_FACE_FIRST + soul - SOUL_TEAM_FIRST);
 	r->r[3] = hook_read8(owner ? soul_field_of(owner, BN6_SOUL_TURNS) : soul_field(side, BN6_SOUL_TURNS));
 	r->r[12] = (uint32_t)(uintptr_t)user | 1;
 	return HOOK_JUMP;
@@ -316,8 +321,16 @@ static bool sprites_copy(void) {
 		put32(team + 4 * k, at);
 		at = (at + len + 3) & ~3u;
 	}
+	_Static_assert(SOULS_DS_BODY + BN5_DS_PL00_SIZE <= SOULS_DS_ARMOUR && SOULS_DS_ARMOUR + BN5_DS_PSHL58_SIZE <= SOULS_DS_SOL &&
+		SOULS_DS_SOL + BN5_DS_PL0D_SIZE <= SOULS_TEAM_SPRITES && SOUL_LIST0_SOL < SOULS_LIST0_ENTRIES, "DS Cross sprites");
+	emu_write(SOULS_DS_BODY, x->data + BN5_DS_VIEW_PL00, BN5_DS_PL00_SIZE);
+	emu_write(SOULS_DS_ARMOUR, x->data + BN5_DS_VIEW_PSHL58, BN5_DS_PSHL58_SIZE);
+	emu_write(SOULS_DS_SOL, x->data + BN5_DS_VIEW_PL0D, BN5_DS_PL0D_SIZE);
 	/* (the list's bytes stay the Souls' code's, whoever fills an entry: claims.h) */
 	claims_begin(SOULCODE_CLAIMS);
+	emu_write32(SOULS_LIST0 + 4u * SOUL_LIST0_BASS, SOULS_DS_BODY);
+	emu_write32(SOULS_LIST0 + 4u * SOUL_LIST0_ARMOUR, SOULS_DS_ARMOUR);
+	emu_write32(SOULS_LIST0 + 4u * SOUL_LIST0_SOL, SOULS_DS_SOL);
 	emu_write(SOULS_LIST0 + 4u * SOUL_LIST0_FIRST, table, sizeof table);
 	emu_write(SOULS_LIST0 + 4u * SOUL_LIST0_TEAM, team, sizeof team);
 	claims_end();
@@ -345,6 +358,7 @@ static void arm_points(void) {
 		memcpy(row, b5 + (rom5(BN5_ARM_LISTS) - BUS) + BN5_ARM_ROW_SIZE * (SOUL_TEAM_FIRST + k), BN5_ARM_ROW_SIZE);
 		of[SOUL_LIST0_TEAM + k] = (uint8_t)(BN6_ARM_ROWS0_COUNT + SOULS + k);
 	}
+	of[SOUL_LIST0_BASS] = of[SOUL_LIST0_SOL] = of[SOUL_LIST0_ARMOUR] = of[0];
 	emu_write(SOULS_ARM_OF, of, sizeof of);
 	emu_write(SOULS_ARM_ROWS, rows, sizeof rows);
 	emu_write32(BN6_ARM_ROW_OF_REF, SOULS_ARM_OF);

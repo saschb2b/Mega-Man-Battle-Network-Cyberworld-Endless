@@ -20,7 +20,7 @@
  * BN5_CHIP_KIND, past it BN4's panel-cracking) */
 enum { KIND_NONE, KIND_FIRE, KIND_AQUA, KIND_ELEC, KIND_WOOD, KIND_RECOVERY, KIND_PLUS, KIND_SWORD, KIND_INVISIBLE, KIND_CURSOR,
 	KIND_OBSTACLE, KIND_WIND, KIND_BREAK, KIND_CRACK, KINDS };
-#define FORM_POWERS 12   /* a form's powers at most (SOUL BN5's and SOUL BN4's twelve; CROSS's ten) */
+#define FORM_POWERS 12   /* a form's guardian powers at most (SOUL BN5's and SOUL BN4's twelve; CROSS's ten) */
 
 int forms_kind(int navi);
 /* Whether guardian `navi` has a Soul of his own that a run of `form`

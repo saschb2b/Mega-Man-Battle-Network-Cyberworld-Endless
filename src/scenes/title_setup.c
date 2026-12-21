@@ -7,11 +7,13 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bn5_cross.h"
 #include "audio.h"
 #include "controls_prompt.h"
 #include "data.h"
 #include "extras_text.h"
 #include "forms.h"
+#include "forms_text.h"
 #include "meta.h"
 #include "pet_panel.h"
 #include "powers.h"
@@ -132,7 +134,7 @@ static bool form_offered(int f) { return meta_form_open(f) && forms_offered(f); 
 
 static bool soul_form(void) { return S.c.form == RUN_FORM_SOUL_BN5 || S.c.form == RUN_FORM_SOUL_BN4; }
 
-/* a Soul a Soul form may bring: won in an earlier run, its ROM read */
+/* a Soul a Soul form may bring: earned on the profile, its ROM read */
 static bool soul_offered(int form, int p) { return meta_soul_open(form, p) && forms_offered(form); }
 
 bool title_setup_shown(void) { return S.shown; }
@@ -234,8 +236,8 @@ static void turn_form(int row, int d) {
 			if (form_offered(f)) { S.c.form = f; S.c.soul = 0; break; }
 		}
 	if (row == ROW_CROSS && soul_form())
-		for (int k = 1; k <= FORM_POWERS; ++k) {
-			int p = ((S.c.soul + d * k) % (FORM_POWERS + 1) + FORM_POWERS + 1) % (FORM_POWERS + 1);
+		for (int k = 1; k <= BN5_STARTS; ++k) {
+			int p = ((S.c.soul + d * k) % (BN5_STARTS + 1) + BN5_STARTS + 1) % (BN5_STARTS + 1);
 			if (!p || soul_offered(S.c.form, p)) { S.c.soul = p; break; }
 		}
 }
@@ -393,8 +395,10 @@ static const char *form_note(char shut[][SHUT_MAX], int *nshut) {
 /* the Soul row's note (a Soul form's): the Soul brought, from the first
  * battle, or how one comes */
 static const char *soul_note(void) {
+	if (S.c.form == RUN_FORM_SOUL_BN5 && bn5_cross(S.c.soul))
+		return forms_word(S.c.soul == BN5_SOL ? FT_SOL_COST : FT_BASS_COST);
 	int any = 0;
-	for (int p = 1; p <= FORM_POWERS; ++p) any += soul_offered(S.c.form, p);
+	for (int p = 1; p <= BN5_STARTS; ++p) any += soul_offered(S.c.form, p);
 	return setup_word(S.c.soul ? SW_START_REST_NOTE : any ? SW_SOUL_GUARDIANS_NOTE : SW_SOUL_NONE_NOTE);
 }
 
@@ -577,7 +581,7 @@ static void run_row_draw(int x0, int y, int row) {
 	setup_seed_code(code, sizeof code, S.c.seed);
 	int forms = 0, souls = 0;
 	for (int f = RUN_FORM_CROSS; f < RUN_FORMS; ++f) forms += form_offered(f);
-	for (int p = 1; soul_form() && p <= FORM_POWERS; ++p) souls += soul_offered(S.c.form, p);
+	for (int p = 1; soul_form() && p <= BN5_STARTS; ++p) souls += soul_offered(S.c.form, p);
 	const char *start = soul_form() ? (S.c.soul ? forms_power_name(S.c.form, S.c.soul) : setup_word(SW_NONE))
 		: S.c.cross ? powers_cross_name(S.c.cross) : setup_word(SW_NONE);
 	const char *values[RUN_ROWS] = { setup_word(S.c.net == RUN_ENDLESS ? SW_ENDLESS : SW_SHORT), meta_folder(S.look)->name,

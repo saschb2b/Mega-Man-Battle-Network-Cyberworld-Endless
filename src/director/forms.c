@@ -4,6 +4,7 @@
 
 #include <string.h>
 
+#include "bn5_cross.h"
 #include "bn6.h"
 #include "crossselect.h"
 #include "flags.h"
@@ -43,6 +44,8 @@ static const Power *powers_of(int form, int *n) {
 }
 
 const char *forms_power_name(int form, int p) {
+	static const char *const crosses[] = { "BassCross Gold", "BassCross Silver", "SolCross" };
+	if (form == RUN_FORM_SOUL_BN5 && bn5_cross(p)) return crosses[p - BN5_BASS_GOLD];
 	int n;
 	const Power *pw = powers_of(form, &n);
 	return pw && p >= 1 && p <= n ? pw[p - 1].name : NULL;
@@ -236,7 +239,7 @@ void forms_note_falls(void) {
 void forms_describe(FILE *f) {
 	fprintf(f, "runform %s\npowers", meta_form_name(run.form));
 	unsigned held = forms_held();
-	for (int p = 1; p <= FORM_POWERS; ++p)
+	for (int p = 1; p <= BN5_STARTS; ++p)
 		if (held >> (p - 1) & 1) fprintf(f, " %s", forms_power_name(run.form, p));
 	fprintf(f, "%s\nrunsoulturn %d\n", held ? "" : " none", run.soul_turns);
 }

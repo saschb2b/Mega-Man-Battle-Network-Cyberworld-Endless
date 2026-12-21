@@ -24,6 +24,7 @@ void loot_soul_souls(unsigned souls);
  * souls_lean), a bit each (BN5_CHIP_KIND), joined to theirs (issue #774:
  * every Soul a run's form gives asks for its chips) */
 void loot_soul_kinds(unsigned more);
+void loot_soul_cross(bool sol);
 /* Soul k's kind (BN5_CHIP_KIND, as soulkinds.h numbers a chip's), -1
  * where BN5's ROM is not read: Team Colonel's 0-5 (BN5's Souls 7-12), then
  * Team ProtoMan's 6-11 (its Souls 1-6, souls_lean's) */

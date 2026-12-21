@@ -77,7 +77,7 @@ static uint32_t ready_of[SOULS], reapply_of[SOULS];    /* each Soul's, BN5's mov
  * on to BN6's routine of no overlay (a mov pc,lr: a bx lr would leave Thumb); the proxy's own without a Soul */
 static HookAct passive(HookRegs *r, uint32_t own, const uint32_t *of) {
 	int soul = done ? soul_id_of(r->r[5]) : 0;
-	uint32_t to = own;
+	uint32_t to = soul_cross(soul) ? 0 : own;
 	if (soul >= SOUL_FIRST && soul < SOUL_FIRST + SOULS) to = (breaks & SOULPASSIVE_BREAK_READY) ? 0 : of[soul - SOUL_FIRST];
 	/* (Team ProtoMan's Souls whose passive is not moved: none, as one with none; soulpower_team stands for each that unites) */
 	r->r[12] = (to ? to : BN6_FORM_OVERLAY_NONE) | 1;
