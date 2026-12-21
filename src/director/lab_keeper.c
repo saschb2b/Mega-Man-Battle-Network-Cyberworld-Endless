@@ -66,6 +66,8 @@ void home_lab_describe(FILE *f) {
 	if (LS.fighting && op_battle_active()) {
 		fprintf(f, "opbattle active\nophand %u %u %u\nopmode %d\noptimer %d\n",
 			chip_entry_id(OP.slot[0]), chip_entry_id(OP.slot[1]), chip_entry_id(OP.slot[2]), OP.mode, OP.mode_ticks);
+		fprintf(f, "opchip %u\noppower %u\n", emu_read16(BN6_BATTLE_HAND + BN6_HAND_CHIPS),
+			emu_read16(BN6_BATTLE_HAND + BN6_HAND_POWERS));
 	}
 	if (LS.editing) {
 		const XChipReg4 *chain = xreg4_of(211);

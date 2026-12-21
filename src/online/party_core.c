@@ -453,6 +453,7 @@ static uint32_t seat_hand_at(PartyCore *pc, unsigned seat) {
 void party_core_hand_describe(PartyCore *pc, FILE *f) {
 	if (!pc || !pc->core || !pc->field.standing) return;
 	fprintf(f, "partyhand");
+	unsigned power[PARTY_MOST] = { 0 };
 	for (unsigned k = 0; k < (unsigned)pc->field.n && k < PARTY_MOST; ++k) {
 		uint32_t h = seat_hand_at(pc, k);
 		fprintf(f, " %u:", k);
@@ -461,9 +462,12 @@ void party_core_hand_describe(PartyCore *pc, FILE *f) {
 		for (unsigned i = at; i < BN6_HAND_MAX; ++i) {
 			uint16_t id = (uint16_t)pc->core->rawRead16(pc->core, h + BN6_HAND_CHIPS + 2u * i, -1);
 			if (id == 0xFFFF || !id) break;
+			if (i == at) power[k] = (uint16_t)pc->core->rawRead16(pc->core, h + BN6_HAND_POWERS + 2u * i, -1);
 			fprintf(f, "%s%u", printed++ ? "," : "", (unsigned)id);
 		}
 		if (!printed) fputc('-', f);
 	}
+	fprintf(f, "\npartypower");
+	for (unsigned k = 0; k < (unsigned)pc->field.n && k < PARTY_MOST; ++k) fprintf(f, " %u:%u", k, power[k]);
 	fputc('\n', f);
 }
