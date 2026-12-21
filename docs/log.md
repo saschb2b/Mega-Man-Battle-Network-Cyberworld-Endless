@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: engine/updates.md (Android checks the version and opens the download page, packaged permissions checked on every build), engine/index.md (Android uses the browser), code/update.md (Java version check), code/platforms.md (Android update flow), GUIDE.md (how to update on Android), releases/v0.29.1.md (Open site on Android), code/layers.md (recount after removing the installer).
 * **Update**: code/tools.md (keep compile-time assertion messages out of the voice catalog).
 * **Update**: game/real-op.md (a charge across friendly panels), code/tests.md (two Relay squads), code/screens.md (the USA requirement), releases/v0.29.1.md (dodge comparison and region), code/layers.md (release counts).
 * **Update**: game/virus-partner.md (prevent random battles on the lawn and check the next layer), releases/v0.29.1.md (Den report and comparison), code/layers.md (final 0.29.1 counts).
