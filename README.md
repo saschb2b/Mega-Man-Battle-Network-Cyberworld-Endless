@@ -23,6 +23,8 @@ Jack MegaMan into a net that is new every run, and meet other players' MegaMen i
 
 <p align="center">
 <a href="https://recomplauncher.com/game/mega-man-battle-network-cyberworld-endless"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+&nbsp;
+<a href="https://recompa.app/port/mega-man-battle-network-cyberworld-endless/"><img alt="Available on Recompa" src="https://recompa.app/badge-en.svg" height="48"></a>
 </p>
 
 <p align="center" lang="ja"><sub>ロックマンエグゼ6（北米版）のローグライク、オンライン対応。<a href="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/ja/">日本語のページはこちら</a></sub></p>
