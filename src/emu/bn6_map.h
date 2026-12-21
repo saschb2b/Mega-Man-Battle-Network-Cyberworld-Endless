@@ -9,6 +9,13 @@
  * world's under it (bn6f's map groups; Lan's HP 0x88, a layer 0x8C) */
 #define BN6_GROUP_INTERNET    0x80
 
+/* The SubChip screen sets this flag. Red Data honours it once.
+ * List 7's crystal has four adjacent palette banks (docs/rom/net-maps.md). */
+#define BN6_FLAG_UNTRAP       0x1709
+#define BN6_MD_SPRITE         2
+#define BN6_MD_PALETTES       0x0849D2FCu
+#define BN6_MD_GOLD_BANK      3
+
 #define BN6_HOUSE_TV_CHECK    0xF3        /* Lan's house, coordinate section 3 (docs/rom/world.md) */
 
 /* Lan's HP (docs/rom/net-maps.md, Lan's HP garden). The native

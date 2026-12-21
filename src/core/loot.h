@@ -12,7 +12,9 @@
  * band, one version up). */
 /* ENC_FIRST: the run's very first battle, one virus where the area has
  * such battles (else as ENC_EASY) */
-enum { ENC_NORMAL, ENC_EASY, ENC_CHALLENGE, ENC_FIRST };
+enum { ENC_NORMAL, ENC_EASY, ENC_CHALLENGE, ENC_FIRST, ENC_RED_DATA };
+/* The same challenge band, but only a Server can bring an SP Navi. */
+static inline bool encounter_challenge(int kind) { return kind == ENC_CHALLENGE || kind == ENC_RED_DATA; }
 Encounter make_encounter(int depth, int biome, int kind);
 /* A layer's random battle (the step counter's): make_encounter's, or the
  * act's beat where the layer's battles fought so far (`index`) make it

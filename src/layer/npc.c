@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "bn6_map.h"
 #include "bytes.h"
 #include "emu.h"
 #include "mapslot.h"
@@ -55,11 +56,26 @@ uint32_t npc_mystery(int index) {
 	uint16_t flag = (uint16_t)(MAPSLOT_MD_FLAG + index);
 	uint8_t s[] = {
 		0x08,
-		0x25, 0x02, 0x1C,
+		0x25, BN6_MD_SPRITE, 0x1C,
 		0x29, (uint8_t)flag, (uint8_t)(flag >> 8),
 		0x0A, NPC_TALK_RADIUS,   /* (0x29 sets the game's 4: opened as a navi is talked to) */
 		0x45, (uint8_t)flag, (uint8_t)(flag >> 8),
 		0x03,
+	};
+	return mapslot_alloc(s, sizeof s);
+}
+
+/* Set the crystal's palette (0x0F) and use an ordinary archive (0x44)
+ * so the question can inspect Untrap at the instant of interaction.
+ * The centre shift and wait for collection match command 0x29's NPC. */
+uint32_t npc_red_mystery(const MysteryData *m, int index, uint32_t archive) {
+	int flag = MAPSLOT_MD_FLAG + index;
+	uint8_t s[] = {
+		0x08, 0x25, BN6_MD_SPRITE, 0x1C, 0x0F, BN6_MD_GOLD_BANK, 0x13,
+		0x14, (uint8_t)m->x, (uint8_t)(m->x >> 8), (uint8_t)m->y, (uint8_t)(m->y >> 8), (uint8_t)m->z, (uint8_t)(m->z >> 8),
+		0x0C, 2, (uint8_t)-2, 0, 0x0A, NPC_TALK_RADIUS,
+		0x44, 0, (uint8_t)archive, (uint8_t)(archive >> 8), (uint8_t)(archive >> 16), (uint8_t)(archive >> 24),
+		0x45, (uint8_t)flag, (uint8_t)(flag >> 8), 0x03,
 	};
 	return mapslot_alloc(s, sizeof s);
 }

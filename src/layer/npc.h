@@ -20,6 +20,8 @@
 /* A Mystery Data crystal for flag MAPSLOT_MD_FLAG + index; the game places
  * it at its placement and gives its content when taken. */
 uint32_t npc_mystery(int index);
+/* Same crystal, its own talk and palette, gone on the same taken flag. */
+uint32_t npc_red_mystery(const MysteryData *m, int index, uint32_t archive);
 /* A talk archive that simply requests a director action. */
 uint32_t npc_trigger(int flag);
 /* A floor sprite (a pad) at world (x, y, z) playing `anim`: no collision,

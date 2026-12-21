@@ -51,6 +51,7 @@ def stories():
     end = scenario('screens_summary')
     duel = scenario('battle_duel')
     gates = scenario('layer_gates')
+    red = scenario('red_data')
     boss = scenario('battle_guardian')
     board = scenario('liberation_board')
     setup = hp.ARRIVED + hp.PANEL + [('until', 'wayready=yes', 200)]
@@ -97,6 +98,7 @@ def stories():
               setup + ['press A; wait 4', ('repeat', 'wait 4', 'card=area', 300)], 16, 6),
         Story('arrival', 'Arrival · Undernet', way.FORK, 'card=area', way.MANY['way-taken-shown']['STEPS'], 16, 6),
         Story('save', 'Run saved', hp.HOME, 'held=none', hp.ARRIVED, 16, 8),
+        Story('red-data', 'Red Data · Untrap held', red.TRAP, 'choice=1/3', red.OFFER),
         Story('map', 'Layer map', way.MIDDLE, 'map=open', way.ARRIVE + ['press SELECT; wait 60'], 10, 6),
         Story('board', 'Liberation board', board.DARK, 'board=move', board.BRIEFED),
         Story('result', 'Result', end.LOST, 'page=result', summary),

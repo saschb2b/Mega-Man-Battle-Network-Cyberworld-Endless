@@ -140,7 +140,7 @@ static int current_kind(int navi) {
 	if (D.lost_duel || D.duel) return END_DUEL;
 	if (D.gate_fight) return END_GATE;
 	if (glitch_copy_fighting()) return END_COPY;
-	if (D.challenge) return END_SERVER;
+	if (D.challenge && !D.red_fight) return END_SERVER;
 	if (lib_on()) return END_DARKLOID;
 	return END_VIRUS;
 }

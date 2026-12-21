@@ -297,6 +297,7 @@ const char *second_item_does(int id) {
 	case 0x70: return "Max HP +20, kept for the run";
 	case ITEM_RUSH_FOOD: return "Calls Rush over a gap: one held for each of its panels, one eaten";
 	case ITEM_WWW_ID: return "Opens every skull door of the Undernet";
+	case SUB_UNTRAP: return "Makes the next Red Data safe to open";
 	case SUB_UNLOCKER: return "Opens a purple Mystery Data";
 	default: return "";
 	}

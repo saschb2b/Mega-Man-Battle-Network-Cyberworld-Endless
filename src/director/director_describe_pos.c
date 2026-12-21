@@ -21,9 +21,11 @@
 
 /* An object's letter on the state's map (D a Navi gate, V a vault, Y the
  * rival, O an official gate; m a green Mystery Data, M a blue one, L a
- * purple one, locked), 0 none. */
+ * purple one, locked, r a red one), 0 none. */
 static char state_mark(const NetObj *o) {
 	static const char mark[] = "IXMSHTTBUGNCPRFDVYO";
+	for (int k = 0; k < D.objs.nmd; ++k)
+		if (o == &layer.obj[D.objs.md_obj[k]] && D.objs.md_colour[k] == MYSTERY_RED) return 'r';
 	if (o->type == OBJ_MYSTERY && o->param != 1 && o->param != 2) return o->param ? 'L' : 'm';
 	return o->type >= 0 && o->type < (int)sizeof mark - 1 ? mark[o->type] : 0;
 }
