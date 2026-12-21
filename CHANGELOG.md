@@ -3,6 +3,22 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## 0.29.1 (2026-12-21)
+
+The game is back on screen in touch browsers. Liberation shows every
+Order Point, and loud passages in Double Team DS music play more cleanly.
+
+- **Play on a phone or tablet.** On some browsers the game ran behind
+  a blue background after you picked your ROMs. The picture and touch
+  controls now fill the screen. Thanks to IronSour.
+- **Count on the gauge.** The number and bar in Liberation now show
+  every total from zero to eight, including that last point you can
+  still spend. Thanks to HUB3180.
+- **Cleaner DS music.** Fixed a crackle when several loud instruments
+  played together, including in The Net and Liberation. Thanks to HUB3180.
+- **Find Design across the site.** The header link now follows you off
+  the home page, including into the wiki, in English and Japanese.
+
 ## 0.29.0 (2026-12-21)
 
 Raise a Virus Pet in Lan's HP, take it into battle and save the fight

@@ -22,6 +22,7 @@ The players' notes of each release, which the site's versions page renders (`too
 
 ## The releases
 
+- [Cyberworld Endless 0.29.1](v0.29.1.md) - Back on screen.
 - [Cyberworld Endless 0.29.0](v0.29.0.md) - Home Away from Home.
 - [Cyberworld Endless 0.28.1](v0.28.1.md): Free to move after every guardian.
 - [Cyberworld Endless 0.28.0](v0.28.0.md): The net's set pieces, back where they belong.
