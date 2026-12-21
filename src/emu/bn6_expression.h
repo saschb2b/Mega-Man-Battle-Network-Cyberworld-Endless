@@ -22,7 +22,7 @@
  * finds it */
 #define BN6_OBJ_SPRITE_AT     0x02        /* ObjectHeader TypeAndSpriteOffset: its high nibble x 16, the sprite's offset in the object */
 #define BN6_SPRITE_FLIP_ATTR  0x13        /* sprite_setFlip (0x08002F5C): the sprite's flip bits, mirrored at +0x16 */
-#define BN6_SPRITE_FLIP_COPY  0x16
+#define BN6_SPRITE_FLIP_COPY  0x16        /* copy of the flip bits at BN6_SPRITE_FLIP_ATTR */
 #define BN6_SPRITE_FLIP_X     0x10        /* horizontal, as for a rear-facing Navi */
 #define BN6_SPRITE_SHADER     0x06        /* ObjectSprite +6, u16, the colour shader on its palette as it is drawn: bit 15 subtracts the
                                              BGR555 colour below it from every colour, else adds it (bn6f sub_3005EF0); an NPC script's
