@@ -46,7 +46,7 @@ const FriendDuty friend_duty[FRIEND_COUNT] = {
 		        "|@D Yai,you caught a mistake in my map once."
 		        "|Twice!|@D Would you and Glide check the way home?"
 		        "|@I I'll bring both maps.",
-		.question = "This way home...|@A Glide! You've passed me twice!"
+		.question = "This way home...|@A Glide! That sign again!?"
 		            "|@M You're checking Dad's signs?|Precisely."
 		            "|From here,both arrows say HOME.|@A Let's try the other way!",
 		.option = { "I'll take notes", "I'll go first" },
@@ -82,7 +82,7 @@ const FriendDuty friend_duty[FRIEND_COUNT] = {
 	[FRIEND_MICK] = {
 		.call = "Hey,Lan! Your dad wants a lesson!"
 		        "|@D It's for the night crew,Mick."
-		        "|@D You let that kid figure it out himself."
+		        "|@D I hear you've been giving lessons."
 		        "|@D Could you two teach my rookies?"
 		        "|@K OK!|@L Hey,your hand's shaking!|@K It's excited!!",
 		.question = "@P I GOT IT!!|@K I taught him that!"

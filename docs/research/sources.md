@@ -78,6 +78,16 @@ article; nothing was done, and its facts below come from search excerpts.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
 
+## Mick’s Navi on the field
+
+Verified on 22 December 2026 in Gregar USA. The [graduation dialogue](lan-and-friends.md#mick-and-tab-already-have-a-life-in-central-town)
+identifies the speakers. Reading the field list showed the two indices
+share one body. Comparing the colours in a whole frame of the native
+NetCafe guest against the sprite’s palette banks found the red
+variant in group 10. A layer capture with that group matched the
+guest. Group 3, which works on his mugshot, gave the field actor
+a pink outline. See [the field and portrait lists](../rom/world.md).
+
 ## Passive HP drain in ProtoMan's no-hit race
 
 unprimed_hunter reported on Android that the NaviCust HP bug cost a

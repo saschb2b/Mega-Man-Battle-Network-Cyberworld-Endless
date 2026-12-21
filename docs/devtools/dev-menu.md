@@ -63,8 +63,17 @@ python3 tools/cw.py shot 'CYBERWORLD_FRIENDS=1 hp --dev friends=3' --do 'wait 60
 in class. To try the [rescue drill](../game/last-one-back.md#take-a-side),
 start `CYBERWORLD_FRIENDS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,friends=4`.
 Walk up to GutsMan or use the step `by patrol`. The shortcut keeps an
-existing win or reunion. Leave the switch out to play from
-the first guardian meeting. The flag is read at startup. The
+existing win or reunion.
+
+Use `friends=5` for [the other four assignments](../game/last-one-back.md#when-to-look-for-them).
+On a fresh preview, seed 2 with all three games brings Roll to 1
+and Glide to 4. Try `by patrol` and speak to either one. Keep the
+same preview save for their returns on 10 and 13. Seed 3 puts
+Mick’s and Tab’s Navis first. Try `hp --dev friends=5` with the
+flag and the same save to catch up at their tables.
+
+Leave the switch out to play from the first guardian meeting.
+The flag is read at startup. The
 preview writes `friends-preview.sav` alongside the personal profile,
 using the usual checksummed save queue. It changes neither Profile
 nor Run. Continue a café or washroom save with the preview off to

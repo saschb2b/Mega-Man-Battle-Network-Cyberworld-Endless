@@ -90,16 +90,21 @@ static int on_duty(int floor) {
 	static const int shifts[][2] = { { FRIEND_ROLL, FRIEND_MICK }, { FRIEND_GLIDE, FRIEND_TAB } };
 	if (floor != 1 && floor != 4 && floor != 10 && floor != 13) return -1;
 	const int *pair = shifts[floor == 4 || floor == 13];
+	/* Stable on CONTINUE. On another dive or cycle the other pair
+	 * can take the first shift even if we walked past this one. */
+	int first = (int)((run.seed + run.depth / CYCLE_LAYERS) % 2);
 	int next = -1;
 	for (int i = 0; i < 2; ++i) {
-		int who = pair[i];
+		int who = pair[first ^ i];
 		if (!friend_known(who) || F.close[who] != 4) continue;
 		int stage = F.project[who];
-		if (stage >= DUTY_CHOICE && stage < DUTY_REUNION)
-			return floor < 10 ? -1 : who;
-		if (floor < 10 && stage < DUTY_CHOICE && next < 0) next = who;
-		if (floor >= 10 && stage >= DUTY_CAFE &&
-		    (next < 0 || (run.seed + run.depth / CYCLE_LAYERS) % 2)) next = who;
+		if (floor < 10) {
+			if (stage < DUTY_CHOICE) return who;
+			if (stage < DUTY_REUNION) return -1;
+		} else {
+			if (stage >= DUTY_CHOICE && stage < DUTY_REUNION) return who;
+			if (stage >= DUTY_CAFE && next < 0) next = who;
+		}
 	}
 	return next;
 }

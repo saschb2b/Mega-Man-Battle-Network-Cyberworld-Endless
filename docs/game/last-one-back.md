@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Last one back"
-description: "Dad asks Dex and GutsMan to escort lost Navis back up the Endless Net. First they want to practise with Lan."
+description: "Dad trusts each of Lan’s friends with a job on the deep Net. Follow the rescue drill and four other assignments from town to the café."
 tags: [game, design, events, friends, netcafe]
 status: draft
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T22:01:04Z }
@@ -11,7 +11,9 @@ sources:
     author: human:saschb2b
   - resource: "Owner’s request of 21 December 2026 for jobs based on the potential Dad sees in each pair and for a link animation in place of a sliding companion"
     author: human:saschb2b
-  - resource: "src/director/patrol.c, patrol_words.c, patrol_draw.c and tests/scenarios/netcafe.py"
+  - resource: "Owner’s choice of optional meetings with a reply that changes the reunion and the next café visit"
+    author: human:saschb2b
+  - resource: "src/director/patrol.c, duty_words.c, patrol_words.c, patrol_draw.c and tests/scenarios/netcafe.py"
     title: "The rescue drill, the walk and the passengers"
   - resource: "docs/research/lan-and-friends.md and docs/research/friendship-in-games.md"
     title: "ACDC BBS posts, the kids’ plans after graduation and the split fight in BN5"
@@ -108,116 +110,115 @@ chip progression is still an open question.
 
 ## Why Dad calls each friend
 
-**Dex and GutsMan are playable.** The other four calls below are
-story proposals. The dialogue is original to Endless. The links give
-the moments in the games that suggested each job.
+**All five pairs are playable in the friendship preview.** These
+assignments and conversations belong to Endless. The links below
+give the moments in the games that suggested each job.
 
-Dad hears what someone did for a friend and thinks of a person in
-the deep Net who needs that same kindness. He calls the pair directly.
-Let Lan find out from them, sometimes after work has already started.
-Each pair should be able to finish a shift while Lan is busy somewhere
-else. Save something small for him to notice when he comes home.
+Dad hears what someone did for a friend and thinks of somebody in
+the deep Net who needs that same kindness. He calls while Lan is
+there. On a dive, MegaMan catches the Navi in the middle of the job.
+A little later he finds out how it went. At the café somebody still
+remembers exactly what he said.
+
+### When to look for them
+
+Follow through on a confidence in [town](netcafe.md#a-place-to-go-on-an-ordinary-day).
+The operator takes Dad’s call at the end of that visit. Friends
+who already reached that point in a previous preview can start on
+the Net. There’s no need to change a habit or win a game.
+
+| Which assignment | First meeting | Meet again |
+| --- | --- | --- |
+| Mayl and Roll or Mick and his Navi | 1 | 10 |
+| Yai and Glide or Tab and his Navi | 4 | 13 |
+| Dex and GutsMan after the drill and the turn | 7 | 16 |
+
+These are positions in a 19-layer cycle. One friend can visit an
+entrance. A new dive or cycle can give the other friend first turn.
+A pending reunion takes priority over a later hello. The drill can
+still take place at an unclaimed ordinary entrance. The second floor
+of each act is ProtoMan’s. The same exclusions as for [the rescue
+patrol](#on-the-way-up) apply.
+
+Walk on or close the question to leave it open. Both replies work.
+The answer lives in the friendship preview, so a later dive can pick
+up a conversation even after a loss. Another friend can start work
+in the meantime. Finishing the reunion frees the early meeting for
+the next friend. Their café greetings wait independently until the
+two sit down together. After that, a short visit on the deeper floor
+shows how the job is going.
+
+These four visits leave the battle, route, inventory and rewards
+alone. Nobody opens an existing lock. The choices change what
+somebody does next and what they remember about MegaMan.
 
 ### Dex and GutsMan bring people home
 
 > **Dad** · Dex checks who’s missing. GutsMan goes back for them.
 
 Dex noticed the empty chair in 6-1. GutsMan’s strong enough to stand
-between a frightened Navi and a virus. Put them in charge of the trip
-back to the surface. The hard part for two rivals is travelling at
-the pace of the slowest person in the group. When the job is done,
+between a lost Navi and a pack of viruses. Their shy volunteer learns
+the way well enough to draw it for somebody else. After the exercise
 GutsMan still comes back for MegaMan.
 
 ### Mayl and Roll answer the night phone
 
-> **Dad** · Somebody’s called the help desk three nights running.
-> They always hang up. Mayl, would you and Roll take the next call?
-
 [Mayl gives Lan time to speak. Roll goes out and gets a pass](../research/lan-and-friends.md#mayl-and-roll-get-tired-of-waiting)
-so the two can visit. Dad trusts Mayl with the silence and Roll to
-act on the first useful clue. It’s a chance for Mayl to try radio
-and for Roll to get to know the people who listen.
+so the two can visit. When Dad mentions a caller who keeps hanging
+up, Mayl says she’ll wait. That’s why he called. Roll hums to the
+quiet line. This time the caller stays.
 
-MegaMan finds Roll playing a song to an apparently empty line.
-He recognises it from the café. Roll signals him to wait. When the
-song ends, a voice finally asks, “Could you play that again?”
-The caller has been hiding in a room full of sleeping Navis and
-doesn’t want to wake anyone. Roll stays on the line while MegaMan
-finds out which room has that very loud, very particular snore.
-
-On a later dive the caller is taking requests. Roll asks MegaMan
-to stay on the line for the walk back. If they picked a song at
-the café, this time he can be the one who puts it on.
+* **Tell a story.** MegaMan gets as far as Lan getting up early.
+  Somebody laughs. On the way down, the caller still wants to know
+  whether Lan got to school on time. At the café it’s MegaMan’s
+  turn to be the sleepyhead.
+* **Hum it again.** The caller sings the next part. Later he’s
+  taking requests with Mayl and Roll. A second heart answers Roll’s
+  first. Back at the café, somebody’s requested MegaMan himself.
 
 ### Yai and Glide find out where the signs went wrong
 
-> **Dad** · Everybody who gets lost says they followed our signs.
-> Yai, will you and Glide walk the route exactly as we wrote it?
+[Yai organises an outing. Glide checks the details](../research/lan-and-friends.md#yai-and-glide-make-plans-for-everybody).
+Dad trusts Yai to question his map. She’s already corrected him
+twice. Glide tries to follow two signs pointing opposite ways home.
 
-[Yai organises an outing when everyone is worried. Glide checks the
-details](../research/lan-and-friends.md#yai-and-glide-make-plans-for-everybody).
-Dad trusts her to question SciLab’s directions and him to bring
-evidence. Yai wants to run the expedition herself. Glide has already
-drawn up a plan that leaves him holding the clipboard.
-
-MegaMan finds two arrows, both labelled “Home”. Yai insists they
-try it from the other end. Let Lan take notes so Glide can walk the
-route as a visitor. Coming back, the second arrow is hidden behind
-the first. Glide quietly asks how many other signs they checked from
-only one direction.
-
-The next time GutsMan brings somebody up, the passenger has a
-corrected map. Yai has put Glide’s name on the cover. He’s already
-circled a mistake in it.
+* **Take notes.** Glide asks everybody to look away. He finally
+  gets lost and catches the tall sign hiding the short one. Yai
+  prints his name on the map, along with MegaMan’s sketch of him.
+* **Go first.** MegaMan picks the wrong turn. Glide quietly admits
+  he did it twice. They lower the arrow and ten travellers get
+  home. One comes back for an autograph.
 
 ### Mick and his Navi teach the next shift
 
-> **Dad** · The night crew calls for help every time the same
-> viruses come back. Mick, think you can teach them your trick?
-
 [Mick leaves Lan a clue and his Navi helps with the fire](../research/lan-and-friends.md#mick-and-tab-already-have-a-life-in-central-town).
-Both would sooner argue than take credit. Dad sees a teacher in
-Mick. His Navi sees the moment to get out of a pupil’s way.
+Dad sees a teacher in Mick. His Navi has a night class doing
+everything he does. Then a rookie wants to know why it works.
 
-MegaMan arrives just as a trainee gets a move wrong. Mick’s Navi
-asks him to hold off. The trainee spots the mistake, tries a
-different chip and gets it right. Mick’s proud until the trainee
-asks him to explain why it worked. He can’t. Let the player bring
-a battle they remember to [the class in 6-1](event-playbook.md#the-class-folder-starts-at-school)
-and work it out together.
-
-Later the same trainee is teaching somebody else. Mick has a
-question and waits with his hand up.
+* **Be the virus.** MegaMan’s knees give him away. Next time the
+  rookie and Mick play the two viruses. MegaMan and Mick hold a
+  growling contest at the café to pick the next teacher.
+* **Ask the rookie.** He worked it out himself. On the next shift
+  the pupil leads the exercise and Mick waits with his hand up.
+  He tries giving MegaMan time to guess, too.
 
 ### Tab and his Navi keep the last counter open
 
-> **Dad** · The last rest stop hasn’t ordered anything in a month.
-> Tab, would you check what they’ve actually got left?
-
 [Tab misses an outing to cover the family shop](../research/lan-and-friends.md#mick-and-tab-already-have-a-life-in-central-town).
-He knows an empty order book can mean the clerk’s too busy to count
-stock. His Navi knows the regulars by what they ask for. Dad gives
-them a chance to try their second AsterLand window where it’s needed.
+When a rest stop quits ordering supplies, Tab knows exactly how
+busy its clerk must be. A regular brings the clerk coffee every
+night. It’s always cold when he gets back from a delivery.
 
-MegaMan finds Tab’s Navi with a full delivery case outside a closed
-counter. The clerk’s gone out to deliver the last order himself.
-Keep the window open together until he gets back. A regular
-walks in and puts a hot drink on the counter. He’s been doing that
-every night on his way up. It’s always cold when the clerk gets back.
-
-By the next visit the window has two names on the rota. At the café,
-Tab gets to sit down and finish a drink while it’s still hot.
+* **Take orders.** Tab’s Navi goes after the clerk. The regular
+  ends up on staff and there are two hot cups at the window.
+  At the café the two friends finally get a day off together.
+* **Take the cup.** The clerk sits down. Later both clerks have
+  scheduled breaks. MegaMan asks about Tab’s own break. At the
+  café his coffee is still hot enough to surprise him.
 
 ### Let their paths cross
 
-One missing Navi is enough to connect several stories. Roll takes
-the call. GutsMan brings the caller home with a complaint about a
-sign. Glide takes the complaint seriously. The next traveller makes
-it back alone. A player who only knows one of those friends can still
-see a complete story. A player who knows all three recognises the
-caller’s song on the way home.
-
-For the next playable story, try **Mayl and Roll**. Waiting for
-somebody to speak is a useful change of pace after GutsMan’s hammer.
-Keep chip variants, their depth and any other rewards open for a
-separate decision.
+One possibility for a later story is to let GutsMan escort Roll’s
+caller. The traveller could tell Glide where they lost their way.
+For now each story stands on its own. Chip variants, depth thresholds
+for rewards and any battle benefits remain open for a separate decision.

@@ -96,15 +96,16 @@ exercise near a layer entrance. The new kid volunteers for the drill.
 Later GutsMan comes back for MegaMan himself, and they cross paths
 again as he guides other travellers up from the depths.
 
-[Why Dad calls each friend](last-one-back.md#why-dad-calls-each-friend)
-connects each pair’s plans to a job in the deep Net. Only the rescue
-patrol is playable in this pass.
+## Catch up after a shift
 
-For the next friendship, start with something the writer would
-only tell Lan. Give the Navi a different part of the story to
-notice. Let an ordinary object carry the memory across visits.
-Mayl's first interview question and the spare line on Yai's guest
-list are possible starting points.
+[Dad calls the other four pairs](last-one-back.md#when-to-look-for-them)
+when Lan follows up in person. Listen in on Roll’s night phone,
+help Glide check a sign, join Mick’s night class or mind the last
+counter with Tab’s Navi. The way MegaMan helps changes the next
+meeting deeper down. Finish a conversation at the table to hear
+what came of it. A saved seat, a different habit or a new dive
+won’t erase the answer. A promised report about a battle comes
+first. Talk to the guest again for the rest of the story.
 
 ## The room
 

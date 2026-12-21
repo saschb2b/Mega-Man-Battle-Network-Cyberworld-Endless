@@ -474,8 +474,8 @@ def shifts(reply):
     for who, seat in [(3, READING), (2, LOUNGE), (4, LOUNGE), (0, LOUNGE)]:
         if who in (4, 0):
             steps += [('restart', CAFE), SHORTCUT]
-        steps += [('do', seat), ask(3), ('expect', f'friend{who}~project {memories[who] + 2}'),
-                  ('do', 'press B; wait 45'), FREE]
+        steps += [('do', seat), ask(3), ('do', 'press B; wait 45'), FREE,
+                  ('expect', f'friend{who}~project {memories[who] + 2}')]
     return steps + [('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
         ('expect', f'duty=Roll project {memories[0] + 2}'), HELLO, PAGED, FREE,
     ]
@@ -498,6 +498,9 @@ MANY['duty-decline'] = dict(
 # Play the actual confidence, then meet the operator. Nobody with
 # the same schoolroom or shop gets the call on their friend's behalf.
 def call(who, first, second, town, depth, name):
+    retry = []
+    if who == 0:
+        retry = [('expect', 'chat=open'), ('expect', 'friends~next 0'), ('restart', FLAG + 'room')] + WALK[:6] + town
     return dict(
         GUARDS=f"Lan follows up in person. Dad calls the right pair and {name} has a job on the next dive.",
         START=ROLL if who == 0 else FLAG + 'hp --dev friends=3',
@@ -505,7 +508,7 @@ def call(who, first, second, town, depth, name):
             SHORTCUT, ('do', first), ask(3), pick(1), ask(2), pick(1), PAGED, FREE, ('expect', f'friend{who}~close 1'),
             ('restart', FLAG + 'hp'), SHORTCUT, ('do', second), ask(3), pick(1), ask(2), pick(1), PAGED, FREE,
             ('expect', f'friend{who}~close 3'), ('restart', FLAG + 'room'),
-        ] + WALK[:6] + town + [
+        ] + WALK[:6] + town + retry + [
             ('expect', 'chat=open'), PAGED, FREE, ('expect', f'friends~next {who + 1}'),
             ('restart', DIVE.replace('depth 1', f'depth {depth}')),
         ] + MEET + [('expect', f'duty={name} project 2')])
@@ -515,3 +518,20 @@ MANY['call-roll'] = call(0, GUEST, GUEST, [WALK[6]], 1, 'Roll')
 MANY['call-glide'] = call(2, LOUNGE, READING, YAI, 4, 'Glide')
 MANY['call-mick'] = call(3, READING, GUEST, SCHOOL + [DESK], 1, "Mick's Navi")
 MANY['call-tab'] = call(4, LOUNGE, READING, YAI, 4, "Tab's Navi")
+
+
+MANY['duty-rotate'] = dict(
+    GUARDS="Roll can wait without blocking Mick. Another dive can start his lesson while her answer is still pending.",
+    START=JOBS, STEPS=MEET + [
+        ('expect', 'duty=Roll project 0'), HELLO, ask(2), pick(1), PAGED, FREE,
+        ('restart', DIVE.replace('seed 2', 'seed 3')),
+    ] + MEET + [
+        ('expect', "duty=Mick's Navi project 0"), HELLO, ask(2), pick(2), PAGED, FREE,
+        ('restart', DIVE.replace('depth 1', 'depth 10')),
+    ] + MEET + [('expect', 'duty=Roll project 3'), HELLO, PAGED, FREE,
+                ('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
+        ('expect', "duty=Mick's Navi project 4"), HELLO, PAGED, FREE, ('restart', CAFE), SHORTCUT,
+        ('do', READING), ('expect', 'chat=open'), ('restart', CAFE), SHORTCUT,
+        ('expect', 'friend3~project 6'), ('do', GUEST), ask(3), ('do', 'press B; wait 45'), FREE,
+        ('expect', 'friend3~project 8'),
+    ])

@@ -111,31 +111,32 @@ static bool say(enum FriendScene scene, int who, int value) {
 	FriendTalk a = friend_words(scene, who, value);
 	int n = 0;
 	while (n < 3 && a.option[n]) ++n;
-	if (!n && scene != SHOW_UP) return talk_start(a.line, a.face);
+	if (!n && (scene != SHOW_UP || who == FRIEND_GUTS)) return talk_start(a.line, a.face);
 	ta_begin(&t);
 	ta_script(&t);
 	bool first = true;
 	if (a.line) ta_pages(&t, a.line, a.face, &first);
 	if (scene == SHOW_UP) {
-		const char *call = friend_duty[who].call;
-		if (call) ta_pages(&t, call, a.face, &first);
+		ta_pages(&t, friend_duty[who].call, a.face, &first);
+		ta_flag_set(&t, FRIEND_FLAG);
 		ta_end(&t);
-		return !t.full && talk_archive(&t, 0);
-	}
-	/* After a sip Mr.Prog takes the counter back for the next order. */
-	ta_mugshot(&t, scene == GAME_END && who == CAFE_BARISTA ? FACE_PROG : a.face);
-	if (first) ta_open(&t);
-	else ta_clear(&t);
-	ta_options(&t, a.option, n);
-	const int scripts[] = { 1, 2, 3 };
-	ta_choose(&t, scripts, n, n + 1);
-	for (int i = 0; i < n; ++i) {
+		n = 1;
+	} else {
+		/* After a sip Mr.Prog takes the counter back for the next order. */
+		ta_mugshot(&t, scene == GAME_END && who == CAFE_BARISTA ? FACE_PROG : a.face);
+		if (first) ta_open(&t);
+		else ta_clear(&t);
+		ta_options(&t, a.option, n);
+		const int scripts[] = { 1, 2, 3 };
+		ta_choose(&t, scripts, n, n + 1);
+		for (int i = 0; i < n; ++i) {
+			ta_script(&t);
+			ta_flag_set(&t, FRIEND_FLAG + i);
+			ta_end(&t);
+		}
 		ta_script(&t);
-		ta_flag_set(&t, FRIEND_FLAG + i);
 		ta_end(&t);
 	}
-	ta_script(&t);
-	ta_end(&t);
 	if (t.full || !talk_archive(&t, 0)) return false;
 	visit.scene = scene;
 	visit.who = who;
@@ -156,12 +157,17 @@ static void seat_menu(int page) {
 
 /* A confidence waits until Lan follows up in person. Two friends at
  * the same address each get a turn, even if Lan visits them together. */
-static void show_up(int who, int plan) {
+static void save_visit(int who) {
 	F.close[who] = 4;
-	if (who == FRIEND_GUTS) F.club = (uint8_t)plan;
-	if (plan) F.habit[who] = (uint8_t)plan;
 	if (!F.invited && (!F.seat || F.told)) F.invited = (uint8_t)(who + 1);
 	remember();
+}
+
+static void show_up(int who, int plan) {
+	if (who == FRIEND_GUTS) {
+		F.club = F.habit[who] = (uint8_t)plan;
+		save_visit(who);
+	}
 	say(SHOW_UP, who, F.habit[who]);
 }
 
@@ -209,11 +215,7 @@ static void meet(int who) {
 		say(FOLLOW, who, answer);
 		return;
 	}
-	if (say(GREET, who, saved) && who != FRIEND_GUTS &&
-	    F.project[who] >= DUTY_REUNION && F.project[who] < DUTY_CAFE) {
-		F.project[who] += DUTY_CAFE - DUTY_REUNION;
-		remember();
-	}
+	say(GREET, who, saved);
 }
 
 static void habit(int who, int pick) {
@@ -292,6 +294,15 @@ static void at_counter(int pick) {
 	} else say(CATCH_UP, 0, F.turn);
 }
 
+static void change_plans(int who, int pick) {
+	if (!pick) say(FIRST_GAME, who, 0);
+	else if (pick == 1) {
+		F.invited = (uint8_t)(who + 1);
+		remember();
+		say(RESERVED, who, 0);
+	} else say(HELP, who, 0);
+}
+
 static void answer(int pick) {
 	int who = visit.who;
 	switch (visit.scene) {
@@ -303,6 +314,7 @@ static void answer(int pick) {
 		say(PLANS, 0, pick + 1);
 		break;
 	case SCHOOL_PLAN: show_up(who, pick + 1); break;
+	case SHOW_UP: save_visit(who); break;
 	case BOTH:
 		if (!pick) { F.party = 1; remember(); say(GROUP, 0, 0); }
 		break;
@@ -319,14 +331,7 @@ static void answer(int pick) {
 		if (!pick) cafe_radio_open();
 		else say(QUIET, who, F.close[who]);
 		break;
-	case CHANGE:
-		if (!pick) say(FIRST_GAME, who, 0);
-		else if (pick == 1) {
-			F.invited = (uint8_t)(who + 1);
-			remember();
-			say(RESERVED, who, 0);
-		} else say(HELP, who, 0);
-		break;
+	case CHANGE: change_plans(who, pick); break;
 	case TRUST:
 		if (!pick) {
 			F.close[who] = 3;
@@ -367,6 +372,16 @@ static void letters(void) {
 	}
 }
 
+/* Leaving mid-story keeps it for next time. Backing out of the
+ * menu after reading the greeting counts as hearing it. */
+static void finish_greeting(void) {
+	if (!visit.asking || visit.scene != GREET || visit.who == FRIEND_GUTS) return;
+	uint8_t *stage = &F.project[visit.who];
+	if (*stage < DUTY_REUNION || *stage >= DUTY_CAFE) return;
+	*stage += DUTY_CAFE - DUTY_REUNION;
+	remember();
+}
+
 void home_friends_frame(void) {
 	if (!friends_invited()) return;
 	cafe_radio_frame();
@@ -385,6 +400,7 @@ void home_friends_frame(void) {
 		}
 		return;
 	}
+	finish_greeting();
 	letters();
 	for (int i = 0; i <= FRIEND_SEATS; ++i) {
 		if (!flag_get(FRIEND_FLAG + i)) continue;
