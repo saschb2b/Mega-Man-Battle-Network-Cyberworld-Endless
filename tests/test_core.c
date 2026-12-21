@@ -7647,13 +7647,18 @@ static uint32_t qr_hash(const uint8_t *m, int n) {
  * a frame, a warble), runs 0.45% high on average as the game does at 60
  * frames a second, and the ring never runs dry. */
 static void test_audio_pace(void) {
-	static const struct { int block, target; } dev[] = { { 512, 1024 }, { 1024, 1536 } };
-	for (int d = 0; d < 2; ++d) {
+	static const struct { int block, target, delay; } dev[] = {
+		{ 512, 1024, 0 }, { 1024, 1536, 0 }, { 1024, AUDIO_TARGET_3DS, 1 }
+	};
+	for (size_t d = 0; d < sizeof dev / sizeof *dev; ++d) {
 		AudioPace pace = { 0 };
 		double adj = 1.0, made = 0.0, next_read = 0.0, last = 0.0, step = 0.0, sum = 0.0;
 		int fill = dev[d].target, dry = 0, frames = 0;
 		for (int f = 0; f < 60 * 60; ++f) {
-			for (; next_read <= f / 60.0; next_read += dev[d].block / 48000.0) {
+			/* The 3DS occasionally misses a refresh and catches up on the next.
+			 * An odd interval exercises different parts of the device block. */
+			int late = f % 121 == 60 ? dev[d].delay : 0;
+			for (; next_read <= (f + late) / 60.0; next_read += dev[d].block / 48000.0) {
 				dry += fill < dev[d].block;
 				fill = fill < dev[d].block ? 0 : fill - dev[d].block;
 			}

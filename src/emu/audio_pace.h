@@ -6,6 +6,9 @@
 
 #include <stdbool.h>
 
+/* Allow one more 60 Hz frame (800 stereo samples) for a late 3DS update. */
+#define AUDIO_TARGET_3DS (1536 + 800)
+
 typedef struct {
 	double fill;   /* the ring's fill, averaged over about two thirds of a second */
 	bool primed;

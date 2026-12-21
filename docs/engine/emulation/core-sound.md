@@ -24,6 +24,13 @@ cents from one frame to the next in a model of those reads (40 with
 the old way). A ring past `LAT_MAX` is still cut to its target, the
 average with it.
 
+On 3DS the ring targets 2,336 stereo frames at 48 kHz. The extra 800
+frames give a late update one refresh of room. The device reads 1,024
+frames at once. In `test_audio_pace` one update misses a refresh every
+121 frames and catches up on the next. The old 1,536 target ran dry
+six times in a minute of those reads. The 3DS target held throughout.
+Longer stalls can still drain it.
+
 What the device hears then goes through settings.ini's `sound`
 (`src/audio/sound_filter.c`, the engine's own sound too): `gba` as it is,
 `soft` with the Legacy Collection's balance. That was measured, not
