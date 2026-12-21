@@ -36,6 +36,7 @@ enum { CLERK_READY = 0, CLERK_STARTLED = 1, CLERK_TOSS = 6, CLERK_BEND = 7, CLER
 void cafe_clerk(int x, int y, int pose, int step);
 void cafe_call(int face, int x, int y, int tick);
 void cafe_mega(int x, int y, int pose, int step, bool flip);
+int cafe_field_palette(int face);
 void cafe_actor(int face, int pose, int time, int x, int y, int jump);
 struct Sprite *cafe_gutsman(void);
 void cafe_burst(int x, int y, int tick, bool water);
@@ -46,6 +47,7 @@ void cafe_action(int x, int y, const char *verb);
 bool cafe_can_shift(int at, int dir, int count);
 void cafe_panel(int x, int y, int type, int side, int row);
 bool tag_course(uint32_t *pixels);
+void cafe_heart(int x, int y);
 void tag_draw(const CafeGame *g, int x, int y);
 void quake_draw(const CafeGame *g, int x, int y);
 void patrol_draw(const CafeGame *g, int x, int y);

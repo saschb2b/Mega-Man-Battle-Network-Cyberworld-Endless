@@ -25,7 +25,7 @@
 #include "script_kit.h"
 #include "talk.h"
 
-int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings, 4 patrol */
+int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings, 4 patrol, 5 other jobs */
 
 #define F friendship
 
@@ -38,9 +38,17 @@ static struct {
 
 void director_friends_open(bool enabled) {
 	friends_load(enabled);
-	if (!friends_enabled() || director_dev_friends != 4) return;
+	if (!friends_enabled() || (director_dev_friends != 4 && director_dev_friends != 5)) return;
 	F.walk = 2;
 	F.visits = FRIEND_CLUB | FRIEND_STORE;
+	if (director_dev_friends == 5) {
+		for (int who = 0; who < FRIEND_COUNT; ++who) {
+			if (who == FRIEND_GUTS) continue;
+			F.close[who] = 4;
+			if (!F.habit[who]) F.habit[who] = 1;
+		}
+		return;
+	}
 	F.close[FRIEND_GUTS] = 4;
 	if (!F.habit[FRIEND_GUTS]) F.habit[FRIEND_GUTS] = CLUB_PARTNERS;
 	if (!F.club || F.club == CLUB_READ) F.club = F.habit[FRIEND_GUTS];
@@ -103,11 +111,17 @@ static bool say(enum FriendScene scene, int who, int value) {
 	FriendTalk a = friend_words(scene, who, value);
 	int n = 0;
 	while (n < 3 && a.option[n]) ++n;
-	if (!n) return talk_start(a.line, a.face);
+	if (!n && scene != SHOW_UP) return talk_start(a.line, a.face);
 	ta_begin(&t);
 	ta_script(&t);
 	bool first = true;
 	if (a.line) ta_pages(&t, a.line, a.face, &first);
+	if (scene == SHOW_UP) {
+		const char *call = friend_duty[who].call;
+		if (call) ta_pages(&t, call, a.face, &first);
+		ta_end(&t);
+		return !t.full && talk_archive(&t, 0);
+	}
 	/* After a sip Mr.Prog takes the counter back for the next order. */
 	ta_mugshot(&t, scene == GAME_END && who == CAFE_BARISTA ? FACE_PROG : a.face);
 	if (first) ta_open(&t);
@@ -195,7 +209,11 @@ static void meet(int who) {
 		say(FOLLOW, who, answer);
 		return;
 	}
-	say(GREET, who, saved);
+	if (say(GREET, who, saved) && who != FRIEND_GUTS &&
+	    F.project[who] >= DUTY_REUNION && F.project[who] < DUTY_CAFE) {
+		F.project[who] += DUTY_CAFE - DUTY_REUNION;
+		remember();
+	}
 }
 
 static void habit(int who, int pick) {

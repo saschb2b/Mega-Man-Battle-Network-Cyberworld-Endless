@@ -10,6 +10,7 @@
 #include "director.h"
 #include "director_state.h"
 #include "flags.h"
+#include "friend_words.h"
 #include "friends.h"
 #include "pet_text.h"
 #include "gba_tiles.h"
@@ -29,7 +30,7 @@ static Patrol p;
 bool patrol_starting(void) { return p.scene == LINKING; }
 
 static bool available(void) {
-	return p.scene == WAITING || p.scene == BEND || p.scene == ESCORT;
+	return p.scene == WAITING || p.scene == BEND || p.scene == ESCORT || p.scene == ON_DUTY;
 }
 
 bool patrol_panel(int *x, int *y) {
@@ -82,15 +83,42 @@ static bool meeting_place(void) {
 	return true;
 }
 
+/* One shift per entrance. Keep the two halves on separate floors
+ * so a reload can never turn an answer into a reunion. Leave the
+ * second floor of each act to ProtoMan and 7 and 16 to GutsMan. */
+static int on_duty(int floor) {
+	static const int shifts[][2] = { { FRIEND_ROLL, FRIEND_MICK }, { FRIEND_GLIDE, FRIEND_TAB } };
+	if (floor != 1 && floor != 4 && floor != 10 && floor != 13) return -1;
+	const int *pair = shifts[floor == 4 || floor == 13];
+	int next = -1;
+	for (int i = 0; i < 2; ++i) {
+		int who = pair[i];
+		if (!friend_known(who) || F.close[who] != 4) continue;
+		int stage = F.project[who];
+		if (stage >= DUTY_CHOICE && stage < DUTY_REUNION)
+			return floor < 10 ? -1 : who;
+		if (floor < 10 && stage < DUTY_CHOICE && next < 0) next = who;
+		if (floor >= 10 && stage >= DUTY_CAFE &&
+		    (next < 0 || (run.seed + run.depth / CYCLE_LAYERS) % 2)) next = who;
+	}
+	return next;
+}
+
 void patrol_begin(void) {
 	p = (Patrol){ 0 };
-	if (!friends_enabled() || F.close[FRIEND_GUTS] != 4 || profile_run_seeded() ||
-	    dive_battles() || run.side_kind != LAYER_NORMAL || layer.dark || D.objs.script_of[OBJ_DUEL] >= 0) return;
+	if (!friends_enabled() || profile_run_seeded() || dive_battles() || run.side_kind != LAYER_NORMAL ||
+	    layer.dark || D.objs.script_of[OBJ_DUEL] >= 0) return;
+	int floor = (run.depth - 1) % CYCLE_LAYERS + 1;
+	p.who = layer.boss_layer ? -1 : on_duty(floor);
+	if (p.who >= 0) {
+		if (meeting_place()) p.scene = ON_DUTY;
+		return;
+	}
+	if (F.close[FRIEND_GUTS] != 4) return;
 	int scene = WAITING;
 	if (CLUB >= CLUB_HOME) {
 		/* Two short scenes on the way down, in the third and sixth
 		 * acts. They play again on a new trip, with new passengers. */
-		int floor = (run.depth - 1) % CYCLE_LAYERS + 1;
 		if (layer.boss_layer || (floor != 7 && floor != 16)) return;
 		p.story = (int)(run.seed % 6u) + run.depth / CYCLE_LAYERS * 2 + (floor == 16);
 		scene = ARRIVING;
@@ -113,35 +141,65 @@ static bool in_reach(void) {
 	return dx * vx + dy * vy >= 0 && dx * dx + dy * dy <= 33 * 33;
 }
 
-static bool offer(void) {
+static bool offer(const FriendDuty *job) {
 	static TextArchive t;
 	static const char *const options[] = { "Front  Mettaurs", "Back   Gunners", "Sit this out" };
 	const int script[] = { 1, 2, 3 };
+	int face = job ? friend_face(p.who) : FACE_NAVI;
 	ta_begin(&t);
 	ta_script(&t);
 	bool first = true;
-	ta_pages(&t, patrol_invite(p.tried), FACE_NAVI, &first);
-	ta_mugshot(&t, FACE_GUTS);
+	ta_pages(&t, job ? job->question : patrol_invite(p.tried), face, &first);
+	ta_mugshot(&t, job ? FACE_MEGAMAN : FACE_GUTS);
 	ta_clear(&t);
-	ta_options(&t, options, 3);
-	ta_choose(&t, script, 3, 3);
+	ta_options(&t, job ? job->option : options, job ? 2 : 3);
+	ta_choose(&t, script, job ? 2 : 3, 3);
 	for (int i = 0; i < 3; ++i) {
 		ta_script(&t);
+		if (job && i < 2) ta_pages(&t, job->reply[i], face, &first);
 		if (i < 2) ta_flag_set(&t, FRIEND_FLAG + i);
 		ta_end(&t);
 	}
 	if (t.full || !talk_archive(&t, 0)) return false;
 	flag_clear(FRIEND_FLAG);
 	flag_clear(FRIEND_FLAG + 1);
-	p.scene = PICK_END;
+	p.scene = job ? DUTY_CHAT : PICK_END;
 	p.tried = true;
 	return true;
+}
+
+static bool check_in(void) {
+	const FriendDuty *job = &friend_duty[p.who];
+	int stage = F.project[p.who];
+	if (stage < DUTY_CHOICE) return offer(job);
+	int reply = (stage - DUTY_CHOICE) % 2;
+	const char *line = stage < DUTY_REUNION ? job->reunion[reply] : job->later[reply];
+	if (!talk_start(line, friend_face(p.who))) return false;
+	p.scene = DUTY_CHAT;
+	return true;
+}
+
+static void sign_off(void) {
+	uint8_t *stage = &F.project[p.who];
+	if (*stage < DUTY_CHOICE) {
+		int reply = flag_get(FRIEND_FLAG) ? 0 : flag_get(FRIEND_FLAG + 1) ? 1 : -1;
+		if (reply < 0) { p.scene = ON_DUTY; return; }
+		flag_clear(FRIEND_FLAG + reply);
+		*stage = (uint8_t)(DUTY_CHOICE + reply);
+		friends_save();
+	} else if (*stage < DUTY_REUNION) {
+		*stage += DUTY_REUNION - DUTY_CHOICE;
+		friends_save();
+	}
+	p.scene = SIGN_OFF;
+	p.age = 0;
 }
 
 bool patrol_action(void) {
 	if (!available() || !p.visible || !in_reach() ||
 	    emu_read8(BN6_WARP_PENDING) || D.map_shown || D.area_card || lab_battle_on()) return false;
-	if (p.scene == WAITING) return offer();
+	if (p.scene == ON_DUTY) return check_in();
+	if (p.scene == WAITING) return offer(NULL);
 	if (p.scene == ESCORT) {
 		if (!talk_start(patrol_passenger(p.story), FACE_NAVI)) return false;
 		p.age = 0;
@@ -293,6 +351,11 @@ void patrol_update(void) {
 	locate();
 	if (talk_busy() || emu_read8(BN6_CHATBOX)) return;
 	if (p.scene == PICK_END) split_up();
+	else if (p.scene == DUTY_CHAT) sign_off();
+	else if (p.scene == SIGN_OFF) {
+		if (!p.age) audio_sfx(SFX_WARP);
+		if (++p.age > 30) p.scene = GONE;
+	}
 	else if (p.scene == EXERCISE) finish();
 	else if (p.scene == COUNTING) p.scene = p.won ? GONE : WAITING;
 	else if (p.scene == JOINING || p.scene == LEAVING || p.scene == ARRIVING || p.scene == LINKING) transfer();
@@ -307,8 +370,10 @@ void director_draw_patrol(void) {
 
 void patrol_describe(FILE *f) {
 	if (!p.scene) return;
-	static const char *const title[] = { "gone", "waiting", "pick", "fight", "count", "bend", "together", "escort", "leaving", "linking", "arriving" };
+	static const char *const title[] = { "gone", "waiting", "pick", "fight", "count", "bend", "together", "escort", "leaving", "linking", "arriving",
+		"duty", "conversation", "departing" };
 	fprintf(f, "patrol %s at %d %d side %d club %u\n", title[p.scene], p.wx, p.wy, p.side, CLUB);
+	if (p.who >= 0) fprintf(f, "duty %s project %u\n", friend_name(p.who), F.project[p.who]);
 	if (p.scene == JOINING || p.scene == LINKING || p.scene == ARRIVING || p.scene == LEAVING)
 		fprintf(f, "transfer %d\n", p.age);
 	if (p.scene == EXERCISE && D.lab)

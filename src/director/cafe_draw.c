@@ -110,6 +110,10 @@ void cafe_panel(int x, int y, int type, int side, int row) {
 		rom_tiles(set + (tile - BN6_TILE_PANELS) * 32, pal, x + i % 5 * 8, y + i / 5 * 8, 1, 1, (e >> 10) & 3);
 	}
 }
+/* The same red variant as the cafe guest (docs/rom/world.md).
+ * His field sprite and mugshot have different palette orders. */
+int cafe_field_palette(int face) { return face == FACE_MICK_NAVI ? SPRITE_PAL_GROUP + BN6_OW_MICK_PALETTE : 0; }
+
 void cafe_actor(int face, int pose, int time, int x, int y, int jump) {
 	Sprite *s = sprite_get(SPR_NPC, face);
 	if (!s) return;
@@ -119,7 +123,7 @@ void cafe_actor(int face, int pose, int time, int x, int y, int jump) {
 	int hold = pose >= 16 ? 4 : pose >= 8 ? 6 : 12;
 	fill_rect(x - 9, y - 1, 18, 3, rgba(47, 28, 54, 100));
 	fill_rect(x - 6, y - 2, 12, 5, rgba(47, 28, 54, 82));
-	sprite_draw_frame(s, pose, time / hold % count, x, y - jump, false, 0, FX_NO_SHADOW);
+	sprite_draw_frame(s, pose, time / hold % count, x, y - jump, false, cafe_field_palette(face), FX_NO_SHADOW);
 }
 
 /* Red Sun and Blue Moon share the BN4 slot. Only partial test
@@ -189,7 +193,6 @@ void director_draw_cafe(void) {
 	gfx_clip(NULL);
 }
 
-/* A call from a partner with no battle body on this cartridge. */
 /* Keep the same pivot across all his poses. The counter hides
  * MegaMan below the waist, leaving both hands above the back edge. */
 void cafe_clerk(int x, int y, int pose, int step) {
@@ -200,6 +203,7 @@ void cafe_clerk(int x, int y, int pose, int step) {
 	anim_portrait(&actor, x, y, 76, 0, 255);
 }
 
+/* A call from a partner with no battle body on this cartridge. */
 void cafe_call(int face, int x, int y, int tick) {
 	Sprite *s = sprite_get(SPR_MUGSHOT, face);
 	look_box(x - 23, y - 27, 46, 54, LOOK_NAVY_LO);

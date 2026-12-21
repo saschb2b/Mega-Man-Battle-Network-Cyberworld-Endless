@@ -445,3 +445,73 @@ MANY['rescue-leave'] = dict(
         ('do', 'wait 60; press L; wait 60'), RESULT, ('expect', 'hammer~ready target 133 tick 0'),
         PAGED, FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
     ])
+
+# The first trip mixes replies. The next one must not overwrite
+# either earlier job or make a visit to the cafe a requirement.
+JOBS = DIVE + ',friends=5'
+CAFE = FLAG + 'CYBERWORLD_STATE_POS=1 hp --dev friends=5'
+
+
+def shifts(reply):
+    steps = []
+    memories = {}
+    for who, name, depth in [(0, 'Roll', 1), (2, 'Glide', 4), (3, "Mick's Navi", 1), (4, "Tab's Navi", 4)]:
+        if steps:
+            steps += [('restart', DIVE.replace('depth 1', f'depth {depth}'))]
+        steps += MEET + [
+            ('expect', f'duty={name} project 0'), ('keep', GEAR), HELLO, ask(2),
+            pick(reply), PAGED, FREE, ('same', GEAR),
+            ('restart', DIVE.replace('depth 1', f'depth {depth + 9}')),
+        ] + MEET + [
+            ('expect', f'duty={name} project {2 + reply}'), ('keep', GEAR), HELLO,
+            ('expect', 'patrol~conversation'), PAGED, FREE, ('same', GEAR),
+        ]
+        memories[who] = 4 + reply
+        reply = 3 - reply
+    steps += [('restart', CAFE), SHORTCUT, ('expect', 'table=1 3 2')]
+    for who, stage in memories.items():
+        steps.append(('expect', f'friend{who}~close 4 project {stage}'))
+    for who, seat in [(3, READING), (2, LOUNGE), (4, LOUNGE), (0, LOUNGE)]:
+        if who in (4, 0):
+            steps += [('restart', CAFE), SHORTCUT]
+        steps += [('do', seat), ask(3), ('expect', f'friend{who}~project {memories[who] + 2}'),
+                  ('do', 'press B; wait 45'), FREE]
+    return steps + [('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
+        ('expect', f'duty=Roll project {memories[0] + 2}'), HELLO, PAGED, FREE,
+    ]
+
+
+for choice in (1, 2):
+    MANY[f'duty-{choice}'] = dict(
+        GUARDS="Each pair remembers its own reply at depth, across restarts and at its table. The two later shifts get their turn.",
+        START=JOBS, NEEDS=('bn4', 'bn5'), STEPS=shifts(choice))
+
+MANY['duty-decline'] = dict(
+    GUARDS="Walk past Roll, come back, cancel on the question and talk again. Neither attempt spends the choice.",
+    START=JOBS, STEPS=MEET + [('expect', 'duty=Roll project 0'), ('restart', JOBS)] + MEET + [
+        ('keep', GEAR), HELLO, ask(2), ('do', 'wait 60; press B; wait 75'), FREE,
+        ('expect', 'patrol~duty'), ('expect', 'duty=Roll project 0'), ('same', GEAR),
+        ('do', 'press A; wait 80'), ask(2), pick(2), PAGED, FREE,
+        ('restart', DIVE.replace('depth 1', 'depth 10')),
+    ] + MEET + [('expect', 'duty=Roll project 4')])
+
+# Play the actual confidence, then meet the operator. Nobody with
+# the same schoolroom or shop gets the call on their friend's behalf.
+def call(who, first, second, town, depth, name):
+    return dict(
+        GUARDS=f"Lan follows up in person. Dad calls the right pair and {name} has a job on the next dive.",
+        START=ROLL if who == 0 else FLAG + 'hp --dev friends=3',
+        STEPS=([('restart', FLAG + 'hp')] if who == 4 else []) + [
+            SHORTCUT, ('do', first), ask(3), pick(1), ask(2), pick(1), PAGED, FREE, ('expect', f'friend{who}~close 1'),
+            ('restart', FLAG + 'hp'), SHORTCUT, ('do', second), ask(3), pick(1), ask(2), pick(1), PAGED, FREE,
+            ('expect', f'friend{who}~close 3'), ('restart', FLAG + 'room'),
+        ] + WALK[:6] + town + [
+            ('expect', 'chat=open'), PAGED, FREE, ('expect', f'friends~next {who + 1}'),
+            ('restart', DIVE.replace('depth 1', f'depth {depth}')),
+        ] + MEET + [('expect', f'duty={name} project 2')])
+
+
+MANY['call-roll'] = call(0, GUEST, GUEST, [WALK[6]], 1, 'Roll')
+MANY['call-glide'] = call(2, LOUNGE, READING, YAI, 4, 'Glide')
+MANY['call-mick'] = call(3, READING, GUEST, SCHOOL + [DESK], 1, "Mick's Navi")
+MANY['call-tab'] = call(4, LOUNGE, READING, YAI, 4, "Tab's Navi")

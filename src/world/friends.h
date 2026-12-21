@@ -20,6 +20,10 @@ enum { CLUB_UNOPENED, CLUB_CHALLENGE, CLUB_PARTNERS, CLUB_READ };
  * remembers the same choice after GutsMan waited at the turn. */
 enum { CLUB_BRIEFED = 3, CLUB_FRONT, CLUB_BACK, CLUB_HOME, CLUB_HOME_BACK };
 
+/* The other four projects keep the reply (0 or 1) beside each
+ * milestone. Values 0..2 still belong to ordinary homecomings. */
+enum { DUTY_CHOICE = 3, DUTY_REUNION = 5, DUTY_CAFE = 7 };
+
 /* The preview has its own file. Never extend the release Profile or
  * Run, and never write a preview file while playing without the flag. */
 typedef struct {

@@ -45,7 +45,7 @@ bool tag_course(uint32_t *p) {
 	return true;
 }
 
-static void heart(int x, int y) {
+void cafe_heart(int x, int y) {
 	Sprite *s = sprite_get(SPR_ATTACK, BN6_BATTLE_ROLL);
 	if (s) sprite_draw_frame(s, 4, 0, x, y, false, 0, FX_HALF);
 }
@@ -82,7 +82,7 @@ static void waiting(const CafeGame *g, int x, int y, bool bottom) {
 	int run = h && h < 18 ? 8 : 0;
 	if (!feint && h > 8) {
 		int d = (t / 2) % 12;
-		heart(x + side * (28 + d) / 88, y + sign * (side ? 14 + d / 2 : 22 + d / 2) - 8);
+		cafe_heart(x + side * (28 + d) / 88, y + sign * (side ? 14 + d / 2 : 22 + d / 2) - 8);
 	}
 	cafe_actor(g->face, direction(side, !bottom) + run, g->tick, u, v, h ? 1 : 0);
 }
@@ -147,7 +147,7 @@ void tag_draw(const CafeGame *g, int x, int y) {
 		hint = caught ? "TAG!" : "SAFE!";
 		if (caught && t < CONTACT + 27) {
 			int u = x + gate(g->lane), v = y + MID - 29;
-			heart(u, v - (t - CONTACT) / 2);
+			cafe_heart(u, v - (t - CONTACT) / 2);
 			cafe_burst(u, v + 5, t - CONTACT, false);
 		}
 	}

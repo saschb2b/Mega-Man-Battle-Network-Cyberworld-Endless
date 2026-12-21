@@ -7,6 +7,7 @@
 #include "cafe_game.h"
 #include "director.h"
 #include "gfx.h"
+#include "pet_look.h"
 #include "platform.h"
 #include "text.h"
 
@@ -72,7 +73,7 @@ static void beam(int who, int pose, int x, int y, int t, bool arriving) {
 		int frame = t < 4 ? 0 : 1;
 		if (arriving) frame = 2 - frame;
 		if (sprite_frame_count(body, anim) <= frame) { anim = pose; frame = 0; }
-		sprite_draw_frame(body, anim, frame, x, y, false, t >= 5 ? SPRITE_WHITE : 0, FX_NO_SHADOW);
+		sprite_draw_frame(body, anim, frame, x, y, false, t >= 5 ? SPRITE_WHITE : cafe_field_palette(who), FX_NO_SHADOW);
 	}
 	int r = t < 8 ? t + 1 : (20 - t) / 2;
 	if (r) {
@@ -97,6 +98,89 @@ static void link_arc(int from_x, int from_y, int to_x, int to_y, int t) {
 		}
 	}
 	pulse(to_x, to_y, t - 18);
+}
+
+/* A pair of contradictory signs. On the way back Glide has turned
+ * the lower one around. Keep the arrows on their post. */
+static void signpost(int x, int y, bool fixed, int side) {
+	fill_rect(x - 2, y - 25, 4, 25, LOOK_EXIT);
+	fill_rect(x - 1, y - 24, 2, 23, LOOK_METAL_HI);
+	for (int i = 0; i < 2; ++i) {
+		int u = x + (i ? -2 : 2), v = y - 26 + 11 * i;
+		look_tag(u - 8, v, 16, 11, "", LOOK_NAVY_LO);
+		look_arrow(u - 4, v + 1, (fixed || !i) == (side < 0));
+	}
+}
+
+static void delivery(int x, int y, int t) {
+	/* A little version of the enamel cup at the cafe hatch. */
+	fill_rect(x + 3, y + 2, 4, 5, LOOK_EXIT);
+	fill_rect(x + 3, y + 3, 3, 2, LOOK_PAGE);
+	fill_rect(x - 5, y + 1, 10, 6, LOOK_EXIT);
+	fill_rect(x - 4, y, 8, 8, LOOK_EXIT);
+	fill_rect(x - 4, y + 2, 8, 4, LOOK_EDGE_HI);
+	fill_rect(x - 3, y + 1, 6, 6, LOOK_PAGE);
+	fill_rect(x - 3, y + 2, 6, 1, rgba(135, 67, 40, 255));
+	fill_rect(x - 1, y + 4, 2, 2, LOOK_ORANGE);
+	for (int i = 0; i < 2; ++i) {
+		int k = (t / 3 + i * 5) % 10;
+		fill_rect(x - 2 + i * 3 + k / 3 % 2, y - 2 - k, 1, 2, rgba(255, 246, 209, 250 - k * 20));
+	}
+}
+
+/* The regular passes over the cup. After the new hire the two
+ * clerks each have one. On a break the cup changes hands instead. */
+static void cups(int x, int y, int side, int t, bool back, bool second) {
+	if (back && !second) {
+		delivery(x + side * 5, y - 12, t);
+		delivery(x + side * 21, y - 16, t + 14);
+		return;
+	}
+	int pass = t < 42 ? 0 : t < 62 ? (t - 42) / 2 : 10;
+	if (second) pass = 10 - pass;
+	delivery(x + side * (17 - pass), y - 14 + pass / 3, t);
+}
+
+static int hop(int t) { return t > 0 && t < 18 ? t * (18 - t) / 10 : 0; }
+
+/* The pupil copies the teacher, then teaches the move or plays
+ * the virus alongside him. Roll's caller can echo her tune. */
+static void work(const Patrol *p, int u, int v, int face, bool busy) {
+	int who = p->who, side = p->sign, t = p->tick % 120, other = u + side * 24;
+	int stage = friendship.project[who];
+	bool back = stage >= DUTY_CHOICE, second = back && (stage - DUTY_CHOICE) % 2;
+	int across = side > 0 ? 3 : 5, jump = 0;
+	if (!busy && who != FRIEND_ROLL) face = across;
+	if (who == FRIEND_MICK || who == FRIEND_TAB) {
+		bool lesson = who == FRIEND_MICK;
+		if (lesson) jump = hop(t - (second ? 21 : 0));
+		int pupil = lesson ? hop(t - (back ? 0 : 21)) : 0;
+		cafe_actor(FACE_PROG, 8 - across, p->tick, other, v - 6, pupil);
+	} else if (who == FRIEND_GLIDE) {
+		signpost(other, v - (second ? 2 : 6), back, side);
+		if (t < 45 && !busy) face = 8 - across;
+	} else if (t < 48 || (second && t >= 60 && t < 108)) {
+		int beat = t % 60;
+		cafe_heart(u + (t < 60 ? side : -side) * (9 + beat / 7), v - 26 - beat / 3);
+	}
+	cafe_actor(friend_face(who), face, p->tick, u, v, jump);
+	if (who == FRIEND_TAB) cups(u, v, side, t, back, second);
+}
+
+static void shift(const Patrol *p, int x, int y, bool chat) {
+	int side = p->sign;
+	bool solo = p->who == FRIEND_ROLL;
+	int u = x + p->x - (solo ? 0 : side * 12), v = y + p->y + (solo ? 0 : 3);
+	if (abs(u - x - p->px) < 18 && abs(p->py - p->y) < 22) u = x + p->px + side * 18;
+	int face = u < x + p->px ? 3 : 5;
+	if (p->scene == SIGN_OFF) {
+		if (p->who == FRIEND_MICK || p->who == FRIEND_TAB)
+			beam(FACE_PROG, side > 0 ? 5 : 3, u + side * 24, v - 6, p->age - 1, false);
+		beam(friend_face(p->who), face, u, v, p->age - 10, false);
+		return;
+	}
+	work(p, u, v, face, chat || p->near);
+	if (!chat && p->near) cafe_key(u, v - (p->who == FRIEND_MICK ? 49 : 42), true);
 }
 
 static void line_up(const Patrol *p, int x, int y, bool chat) {
@@ -131,7 +215,9 @@ void patrol_crew_draw(const Patrol *p) {
 	int x = P.core_x, y = P.core_y;
 	SDL_Rect clip = { x, y, 240, chat ? 99 : 160 };
 	gfx_clip(&clip);
-	if (p->x > -52 && p->x < 292 && p->y >= 0 && p->y < 202)
-		line_up(p, x, y, chat);
+	if (p->x > -52 && p->x < 292 && p->y >= 0 && p->y < 202) {
+		if (p->who >= 0) shift(p, x, y, chat);
+		else line_up(p, x, y, chat);
+	}
 	gfx_clip(NULL);
 }

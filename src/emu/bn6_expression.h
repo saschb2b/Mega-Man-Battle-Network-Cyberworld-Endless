@@ -17,6 +17,7 @@
                                              list x 4 (BN6_OW_NPC_LIST on the net), r4 its number (PETNaviToNPCSpriteTable's, 0x37 MegaMan's);
                                              it runs again where BN6_PLAYER_MAIN is set to 0 */
 #define BN6_OW_NPC_LIST       0x18        /* sprite_load's list x 4: list 6, the Navis and Mr. Progs */
+#define BN6_OW_MICK_PALETTE   10          /* red NormalNavi, field palette for sprite 0x57 (docs/rom/world.md) */
 /* An object's sprite (bn6f's ObjectSprite), at the object less the low
  * four bits of the header's byte BN6_OBJ_SPRITE_AT, as sprite_setColorShader
  * finds it */

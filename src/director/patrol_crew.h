@@ -3,13 +3,14 @@
 
 #include <stdbool.h>
 
-enum { GONE, WAITING, PICK_END, EXERCISE, COUNTING, BEND, JOINING, ESCORT, LEAVING, LINKING, ARRIVING };
+enum { GONE, WAITING, PICK_END, EXERCISE, COUNTING, BEND, JOINING, ESCORT, LEAVING, LINKING, ARRIVING,
+	ON_DUTY, DUTY_CHAT, SIGN_OFF };
 enum { JUNIOR_MET = 1, JUNIOR_GUNNER = 23 }; /* Gregar families, as on the BtlrCard */
 enum { HAMMER_HIT = 31, HAMMER_END = 54, TRANSFER_TICKS = 36 };
 typedef struct {
 	int scene, age, tick, side, sign;
 	int gx, gy, wx, wy, z, x, y, px, py;
-	int foe, swing, story;
+	int foe, swing, story, who;
 	bool tried, won, near, visible, seen, swung, hit;
 } Patrol;
 
