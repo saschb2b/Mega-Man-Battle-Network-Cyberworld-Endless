@@ -2178,6 +2178,9 @@ SCREENSHOTS = [
     # (the ROMs screen, issue #97, BN6 and BN5 both ready: a desktop's
     # 1280 x 720 window, halved, and a phone held upright, at a third;
     # screenshots() gives it both ROMs and a Linux player's saves folder)
+    ('launcher-cartridges-29', ['--scene', 'launcher', '--size', '1280x720'], [(90, 'launcher-cartridges-29')], {}, 2),
+    ('3ds-bn5-29', ['--scene', 'emu', '--net-biome', 'x0', '--seed', '4', '--dev', 'quiet'],
+     [(760, '3ds-bn5-29')], {'CYBERWORLD_AUTOPILOT': 'weak'}, '3ds'),
     ('launcher-desktop', ['--scene', 'launcher', '--size', '1280x720'], [(90, 'launcher-desktop')], {}, 2),
     ('launcher-phone', ['--scene', 'launcher', '--size', '1080x2400', '--dpi', '420'], [(90, 'launcher-phone')], {}, 3),
     # 0.12.0's notes. (SAVES, issue #114, at the game's own 240 x 160: this
