@@ -3,7 +3,7 @@ type: Tool
 title: "Economy report: what a run hands out"
 description: "`python3 build.py economy [RUNS]` plays 300 runs without running the game and prints per act the chips, Mystery Data, zenny and codes handed out under today's plan and the proposal's, flagging any past its band."
 tags: [devtools]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T13:09:14Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:21:39Z }
 ---
 
 # Economy report: what a run hands out

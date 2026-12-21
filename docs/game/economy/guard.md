@@ -3,7 +3,7 @@ type: Design
 title: "The guard"
 description: "The guard against economy drift: `build.py economy` holding the plan in play to bands a fifth either side (`econ_band`), `test_economy`'s curve tests, the run log's counts, the run-end statistics event and AGENTS.md's checks row."
 tags: [game, economy]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T01:33:31Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:21:39Z }
 ---
 
 # The guard

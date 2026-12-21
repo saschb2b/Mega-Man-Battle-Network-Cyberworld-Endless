@@ -3,7 +3,7 @@ type: Overview
 title: "Economy"
 description: "What a run hands out (chips, their codes, zenny, Mystery Data) measured act by act, and issue #154's opening plan in `src/core/economy.c` that makes act 1 scarcer, opens up deeper and is guarded against drift."
 tags: [game, economy]
-generated: { by: claude-code/unrecorded, at: 2026-10-20T22:52:50Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:21:39Z }
 ---
 
 # Economy

@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-21T18:21:39Z
-* **Update**: game/economy/overview.md (dealer prices set custom Zenny), game/economy/other-games.md (how other runs price rewards), game/economy/guard.md (six cycles of spending and savings), game/economy/where-decided.md (pricing and spending), game/progression/structure.md (the cap conversion), world/home/jobs.md (Guardian Dare pays the accepted act's rate), devtools/economy-report.md (spending checks and exit status), code/dev.md (the spending simulation).

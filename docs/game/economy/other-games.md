@@ -3,7 +3,7 @@ type: Research
 title: "Research: how other games pace it"
 description: "Research on how other games pace loot and money (Slay the Spire, Balatro, Dead Cells, Diablo 3, Path of Exile): floors against droughts, rising sinks, stepped power curves, and what keeps traded things worth trading."
 tags: [game, economy]
-generated: { by: claude-code/unrecorded, at: 2026-10-20T22:14:37Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:21:39Z }
 ---
 
 # Research: how other games pace it
