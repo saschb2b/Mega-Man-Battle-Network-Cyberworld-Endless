@@ -33,7 +33,7 @@ Use a grid to scan a collection and a list for requests with longer names. Give 
 
 Place the emblem beside the collection grid. Keep the grade at one end of the Navigator strip and the action at the other. Fit status between them. The Request BBS uses a list and a courier who can ask a question in place.
 
-Where the game saves video, use the [Route](routes.md) pair of tabs. Put the mapped Select key on the other tab so the shoulders still turn pages. Show the duration under each thumbnail. Put Share or File with the selected clip’s date and outcome. In File, put Copy path beside the filename. Play the selected movie at full size and return to the same corners.
+Where the game saves video, use the [Route](routes.md) pair of tabs. Put the mapped Select key on the other tab so the shoulders still turn pages. Show the duration under each thumbnail. Put Share or File with the selected clip’s date and outcome. Hide unavailable actions and leave the clip count in the title bar. In File, put Copy path beside the filename. Play the selected movie at full size and return to the same corners.
 
 ## Avoid
 

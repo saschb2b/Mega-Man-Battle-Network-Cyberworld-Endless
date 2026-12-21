@@ -18,10 +18,10 @@ infobox:
 
 Use the direction pad to choose a clip. The newest comes first. **L** and **R** turn pages on either tab. On a keyboard the defaults are **Q** and **E** for pages and **R** or **Backspace** for **SELECT**. Press **A** to play, pause or resume. Press **B** to return to the same clip.
 
-* **Android, iPhone, iPad and Mac** — Select a clip, press **START** for **Share** and choose an app, such as Discord. Cancelling leaves the video in the gallery.
+* **Android, iPhone, iPad and Mac** — When **Share** appears beside the selected clip, press **START** and choose an app, such as Discord. Cancelling leaves the video in the gallery.
 * **Other devices** — Press **START** for **File** to see the folder and filename. On Windows and Linux, press **A** to copy the path. Paste it into the file picker when attaching the video.
 
-On [[Android]] you can also press **SELECT** again on RESULT to share immediately. The original stays in the app's private `files/data/replays/` folder. It won't appear in your phone's Gallery or the ROM folder. Share a copy before uninstalling the app.
+On [[Android]], sharing appears when an app can receive the video. You can also press **SELECT** again on RESULT to share immediately. The original stays in the app's private `files/data/replays/` folder. It won't appear in your phone's Gallery or the ROM folder. Share a copy before uninstalling the app.
 
 **No Replays tab?** In version {{v|0.29.1}}, Android can only share while RESULT is open. If you already left, keep the app installed. A build with the Replays tab can open your earlier clips.
 

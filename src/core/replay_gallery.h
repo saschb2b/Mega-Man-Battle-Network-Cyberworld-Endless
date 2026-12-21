@@ -16,7 +16,7 @@ void gallery_tap(int x, int y);
 void gallery_draw(int x, int y);
 void gallery_describe(FILE *f);
 #ifdef __APPLE__
-bool replay_share_apple(const char *path);
+bool replay_share_apple(const char *path, bool present);
 #endif
 #else
 static inline bool gallery_open(void) { return false; }

@@ -29,7 +29,7 @@ static struct {
 	int count, at, generation, loaded;
 	Preview page[PAGE];
 	bool open, file, copied;
-	const char *error;
+	const char *action, *error;
 	char lines[24][96];
 	int rows, top;
 } G;
@@ -104,6 +104,27 @@ static void preview(void) {
 bool gallery_open(void) { return G.open; }
 bool gallery_grid(void) { return G.open && !G.file && !replay_playing(); }
 
+#if defined(__ANDROID__) || defined(__APPLE__)
+static bool share(bool present) {
+	char path[640];
+	movie_path(path, G.clips[G.at].name);
+#ifdef __ANDROID__
+	return android_call_bool_string(present ? "shareReplay" : "canShareReplay", path);
+#else
+	return replay_share_apple(path, present);
+#endif
+}
+#endif
+
+/* Check once per selection. Touch, Start and drawing use the same answer. */
+static void choose_action(void) {
+#if defined(__ANDROID__) || defined(__APPLE__)
+	G.action = share(false) ? "Share" : NULL;
+#else
+	G.action = "File";
+#endif
+}
+
 void gallery_toggle(void) {
 	if (G.open) {
 		clear_page();
@@ -112,6 +133,7 @@ void gallery_toggle(void) {
 	} else {
 		G.open = true;
 		scan();
+		if (G.count) choose_action();
 	}
 }
 
@@ -127,6 +149,7 @@ static void select_clip(int at) {
 	if (at < 0 || at >= G.count || at == G.at) return;
 	if (at / PAGE != G.at / PAGE) clear_page();
 	G.at = at;
+	choose_action();
 	G.error = NULL;
 	audio_sfx(SFX_CURSOR);
 }
@@ -144,28 +167,20 @@ static void play(void) {
 	if (G.error) audio_sfx(SFX_ERROR);
 }
 
-#if defined(__ANDROID__) || defined(__APPLE__)
-#define FILE_ACTION "Share"
-#else
-#define FILE_ACTION "File"
-#endif
-
 static void file_action(void) {
-	char path[640];
-	movie_path(path, G.clips[G.at].name);
-#ifdef __ANDROID__
-	G.error = android_call_bool_string("shareReplay", path) ? NULL : "Can't share clip";
-#elif defined(__APPLE__)
-	G.error = replay_share_apple(path) ? NULL : "Can't share clip";
+	if (!G.action) return;
+	G.error = NULL;
+#if defined(__ANDROID__) || defined(__APPLE__)
+	if (!share(true)) { G.action = NULL; return; }
 #else
+	char path[640];
 	movie_path(path, "");
 	G.file = true;
-	G.error = NULL;
 	G.copied = false;
 	G.top = 0;
 	G.rows = pixfont_wrap(path, 207, 1, G.lines, 24);
 #endif
-	audio_sfx(G.error ? SFX_ERROR : SFX_SELECT);
+	audio_sfx(SFX_SELECT);
 }
 
 static void copy_path(void) {
@@ -276,13 +291,15 @@ static void file_draw(int x, int y) {
 /* Start acts on this movie. A long binding can take its own line
  * without pushing the action outside the details panel. */
 static void shortcut(int x, int y) {
+	const char *action = G.action;
+	if (!action) return;
 	SDL_Rect r = file_target();
 	int cx = x + r.x + r.w / 2, cy = y + r.y + r.h / 2;
-	int width = control_tag_width(BTN_START, FILE_ACTION);
-	if (width <= r.w - 2) control_tag(cx + width / 2, cy - 3, BTN_START, FILE_ACTION);
+	int width = control_tag_width(BTN_START, action);
+	if (width <= r.w - 2) control_tag(cx + width / 2, cy - 3, BTN_START, action);
 	else {
 		control_key(cx - control_key_width(BTN_START) / 2, cy - 11, BTN_START, false);
-		look_caps(cx - look_caps_width(FILE_ACTION) / 2, cy + 5, FILE_ACTION, LOOK_GOLD, LOOK_SHADE);
+		look_caps(cx - look_caps_width(action) / 2, cy + 5, action, LOOK_GOLD, LOOK_SHADE);
 	}
 }
 

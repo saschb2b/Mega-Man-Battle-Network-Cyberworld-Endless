@@ -9,7 +9,7 @@
 #include <SDL_syswm.h>
 #include "platform.h"
 
-bool replay_share_apple(const char *path) {
+bool replay_share_apple(const char *path, bool present) {
 	@autoreleasepool {
 		SDL_SysWMinfo info;
 		SDL_VERSION(&info.version);
@@ -21,6 +21,7 @@ bool replay_share_apple(const char *path) {
 		if (info.subsystem != SDL_SYSWM_UIKIT) return false;
 		UIViewController *top = info.info.uikit.window.rootViewController;
 		if (!top || top.presentedViewController) return false;
+		if (!present) return true;
 		UIActivityViewController *sheet = [[UIActivityViewController alloc] initWithActivityItems:@[file] applicationActivities:nil];
 		sheet.popoverPresentationController.sourceView = top.view;
 		sheet.popoverPresentationController.sourceRect = top.view.bounds;
@@ -30,6 +31,7 @@ bool replay_share_apple(const char *path) {
 		if (info.subsystem != SDL_SYSWM_COCOA) return false;
 		NSView *view = info.info.cocoa.window.contentView;
 		if (!view) return false;
+		if (!present) return true;
 		NSSharingServicePicker *sheet = [[NSSharingServicePicker alloc] initWithItems:@[file]];
 		[sheet showRelativeToRect:view.bounds ofView:view preferredEdge:NSMinYEdge];
 #endif

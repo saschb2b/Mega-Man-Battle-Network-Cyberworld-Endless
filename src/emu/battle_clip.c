@@ -25,7 +25,7 @@
 
 static struct {
 	enum { EMPTY, PLAYING, READY, SAVING, SAVED, RETRY, UNAVAILABLE } state;
-	bool loss, summary, share_failed, plain_audio;
+	bool loss, summary, shareable, plain_audio;
 	ArenaCoreSnap *snap;
 	unsigned frames, at, blanks, result_frames, cards;
 	ClipMatch match;
@@ -183,6 +183,9 @@ bool battle_clip_update(bool summary) {
 		else if (C.cards == CLIP_CARDS) {
 			if (close_file(true)) {
 				C.state = SAVED;
+#ifdef __ANDROID__
+				C.shareable = android_call_bool_string("canShareReplay", C.path);
+#endif
 				printf("battle clip: %u frames saved to %s\n", C.frames, C.path);
 				forget();
 			} else C.state = RETRY;
@@ -196,8 +199,8 @@ bool battle_clip_update(bool summary) {
 #ifdef __ANDROID__
 	/* The file is closed. Returning from the chooser keeps this RESULT
 	 * and the same movie available, even after cancelling. */
-	if (C.state == SAVED) {
-		C.share_failed = !android_call_bool_string("shareReplay", C.path);
+	if (C.state == SAVED && C.shareable) {
+		C.shareable = android_call_bool_string("shareReplay", C.path);
 		return true;
 	}
 #endif
@@ -217,9 +220,9 @@ int battle_clip_draw(int x, int y, bool summary) {
 	const char *action = C.state == RETRY ? "Retry save" : "Save video";
 	const char *note = C.state == SAVED ? "Saved in Navi Log" : C.state == UNAVAILABLE ? "No replay" : NULL;
 #ifdef __ANDROID__
-	if (C.state == SAVED) {
+	if (C.state == SAVED && C.shareable) {
 		note = NULL;
-		action = C.share_failed ? "Retry share" : "Share video";
+		action = "Share video";
 	}
 #endif
 	char progress[32];

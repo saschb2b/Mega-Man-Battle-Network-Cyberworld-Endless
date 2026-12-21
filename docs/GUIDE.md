@@ -1556,16 +1556,18 @@ the Replays tab. The newest clips come first. Pick a thumbnail with the
 direction pad. **L** and **R** turn pages. Press **A** to play, pause
 or resume. **B** takes you back to the same clip in the grid.
 
-**Share a clip.** Select the clip and press **START**. On Android,
-iPhone, iPad and Mac, choose an app in the share sheet. On other
-devices, **File** shows the folder and filename. On Windows and Linux,
-press **A** to copy the path and paste it into a file picker, for
-example when attaching a video in Discord.
+**Share a clip.** When **Share** appears beside the selected clip on
+Android, iPhone, iPad or Mac, press **START** and choose an app.
+On other devices, press **START** for **File** to see the folder and
+filename. On Windows and Linux, press **A** to copy the path and
+paste it into a file picker, for example when attaching a video in
+Discord.
 
-On Android you can also press **SELECT** again on RESULT to share
-immediately. Cancelling leaves the video in Replays. Android keeps it
-in the app's private `files/data/replays/` folder, outside Gallery and
-your ROM folder. Share a copy before uninstalling the app.
+On Android, sharing appears when an app can receive the video. Press
+**SELECT** again on RESULT to share immediately. Cancelling leaves
+the video in Replays. Android keeps it in the app's private
+`files/data/replays/` folder, outside Gallery and your ROM folder.
+Share a copy before uninstalling the app.
 
 On other devices the `replays` folder sits beside `savedata`. Look for
 a `.mov` file starting with `win-` or `loss-` followed by the date and time.

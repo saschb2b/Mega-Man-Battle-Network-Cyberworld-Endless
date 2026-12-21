@@ -148,14 +148,16 @@ interval plays, as it does for PCM. [^player] [^decoder]
 
 ## Sharing a saved movie
 
-START on the grid opens the system share sheet on Android, iOS and
-macOS. Elsewhere it opens File with the actual directory and filename.
+On Android, iOS and macOS, the gallery checks the selected movie
+before offering Share. START opens the system share sheet. If sharing
+is unavailable, the shortcut and its touch target disappear together.
+Elsewhere START opens File with the actual directory and filename.
 Windows and Linux can copy the full path. The gallery runs offline.
 [^gallery] [^apple]
 
-On Android, RESULT also offers **Share video** as soon as the file
-closes. Cancelling leaves the result, reward and movie in place. The
-gallery uses the same chooser after the player leaves RESULT.
+Android checks for an app that accepts the movie before offering
+**Share video** on RESULT or **Share** in the gallery. Both open the
+same chooser. Cancelling leaves the result, reward and movie in place.
 [^clip] [^android]
 
 `ReplayProvider` accepts a single win or loss filename in
