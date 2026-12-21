@@ -31,6 +31,8 @@ can both get the same `tough` tag. The draw has no separate rule for
 an enemy that needs to be baited, a support that should die first,
 a retaliator best left alone, or a shot that punishes a particular
 dodge. The following tests inform review. They do not change the draw.
+For the encounters players single out and how they deal with them,
+see [Which formations players find hard](formation-reports.md).
 
 ## Hold the position and remove a partner
 
@@ -99,6 +101,8 @@ Bladia is cracking the floor. In the deliberately forced `test`
 control at V1, repeated column changes cost 650 against the first two
 and 390 with Bladia present. Row changes went from 520 to 560. The
 card alone cannot tell us whether DarkMech uses another enemy's stun.
+Two [community guides](formation-reports.md#when-a-hit-sets-up-the-next-attacker)
+say it can. The specific interaction with PulsBulbSP remains uncertain.
 All three have the `tough` tag, so the normal rebuilt Net's rule
 against repeating a trick prevents that draw.
 
