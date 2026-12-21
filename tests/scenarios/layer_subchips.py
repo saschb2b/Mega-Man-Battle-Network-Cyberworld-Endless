@@ -85,7 +85,11 @@ MANY = {
         ('until', 'held=none', 600),
         ('expect', 'halfenrg=1'),
         ('expect', 'zenny=5400'),
-    ] + counter() + [('moved', 'shoprows', -2)]),
+    ] + counter() + [
+        ('moved', 'shoprows', -2),
+    # Buy HPMemory after the heal. The extra 20 HP takes MegaMan to
+    # 170/620, so his saved half restores 310 HP instead of 300.
+    ] + buy(1200) + pet(1) + [('expect', 'hp=170/620')] + use('480/620')),
     'half-hidden': dict(START=layer(100, 30, 7, 5), STEPS=OPEN + [
         ('repeat', 'press DOWN; wait 14', 'price=300', 8),
         ('do', 'press DOWN; wait 14'),
