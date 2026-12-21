@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: game/virus-partner.md (prevent random battles on the lawn and check the next layer), releases/v0.29.1.md (Den report and comparison), code/layers.md (final 0.29.1 counts).
 * **Update**: releases/v0.29.1.md (touch Play, Liberation, music and site fixes), releases/overview.md (link to 0.29.1), code/layers.md (release counts).
 * **Update**: rom/bn5-ds.md (Order Points tables and prepared digest), research/sources.md (verified the gauge against Team Colonel), multirom/music.md (DS music peaks and mixer check), code/dev.md (sample jumps), code/tools.md (gauge comparison), code/site-and-media.md (touch play on WebKit).
 * **Update**: project/discord.md (close resolved forum posts silently and skip trailers the owner already shared, starting with 0.29.0).
