@@ -68,7 +68,11 @@ Rendering advances in short batches between input polls so the mapped
 Cancel button works throughout. The movie streams to the data folder's
 `replays/` directory, with a timestamp and a sequence number to keep
 existing clips. A cancelled or failed write removes the incomplete file
-and leaves the fight available to try again. [^clip]
+and leaves the fight available to try again. The saved notice points to
+the port's folder on PortMaster and to Files on iOS. On computers and
+consoles it places `replays/` next to `savedata/`, even with a custom data
+folder. [Portable saves](../saves.md) carry progress without the movies.
+[^clip]
 
 On a win the recording includes up to two seconds of RESULT, ending
 sooner if the player asks to save. The replay skips a solid opening
@@ -116,9 +120,11 @@ save leaves compression available on the next attempt. [^aac] [^clip]
 ## Sharing a saved movie on Android
 
 The saved movie is private to the app. After the file closes successfully,
-the same mapped button offers **Share video** on RESULT. Each press uses
-the completed file's path. Backing out of Android's chooser leaves the
-result, reward and movie in place. Leaving the result clears the shortcut.
+RESULT shows **Saved in app** beside the mapped **Share now** action.
+Each press uses the completed file's path. Backing out of Android's
+chooser leaves the result, reward and movie in place. Leaving the result
+clears the shortcut. The movie stays private and the game has no other
+way to share it.
 [^clip] [^android]
 
 `ReplayProvider` accepts a single win or loss filename in

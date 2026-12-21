@@ -16,7 +16,7 @@ statistics, troubleshooting and building the game yourself.
 [What you need](#what-you-need) · [Install](#install) · [Playing](#playing) ·
 [A run](#a-run) · [Getting stronger](#getting-stronger) ·
 [What carries over](#what-carries-over) · [MegaMan's colours](#megamans-colours) · [Saving and losing](#saving-and-losing) ·
-[Moving saves between devices](#moving-saves-between-devices) · [Online](#online-the-net-square) · [Screen](#screen) · [Updates](#updates) · [Discord](#discord) · [Anonymous statistics](#anonymous-statistics) ·
+[Saving a battle clip](#saving-a-battle-clip) · [Moving saves between devices](#moving-saves-between-devices) · [Online](#online-the-net-square) · [Screen](#screen) · [Updates](#updates) · [Discord](#discord) · [Anonymous statistics](#anonymous-statistics) ·
 [Troubleshooting](#troubleshooting) · [Building](#building)
 
 ## What you need
@@ -1545,17 +1545,36 @@ facing the enemies in that battle. A faint gold infinity mark stays in
 the top right during play. Pause on the closing logo to scan the QR
 code for the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/).
 
-**On Android**, the game compresses stereo sound during export to keep
-the file small. Stay on **RESULT**. When **Saved** appears, press
-**SELECT** again for **Share video**. Choose an app, such as Discord,
-then choose where to send the attached video. If you back out, you can
-share again without rendering a second time. The movie stays in the
-app's private folder. The share action lasts until you leave the result.
+**On Android, share before you leave RESULT.** After **Save video**
+finishes, press **SELECT** again to share. Pick a messaging app to send
+the video or a storage app to keep a copy for later. You can cancel
+and try again on the same result without rendering the video twice.
+The game compresses stereo sound to keep the file small.
 
-**On PortMaster**, copy the `.mov` from `ports/cyberworld/replays/`
-and attach it to your message. On a computer, look in **replays/** in
-your data folder. The filename starts with `win-` or `loss-` and includes
-the date and time. Nothing uploads automatically.
+If you already left the result, the movie is still in the app's private
+`files/data/replays/` folder. It won't appear in Gallery or your ROM
+folder. You can't reopen it in the game to share it later.
+
+**On other devices**, open the `replays` folder next to `savedata`.
+Look for a `.mov` file starting with `win-` or `loss-` followed by the
+date and time. You can attach it to a message at any time.
+
+| Device | Default replay folder |
+| --- | --- |
+| PortMaster handhelds | `ports/cyberworld/replays/` |
+| iPhone and iPad | Files → On My iPhone or On My iPad → Cyberworld → replays |
+| Windows | `%LOCALAPPDATA%\cyberworld-endless\replays\` |
+| Mac | `~/Library/Application Support/cyberworld-endless/replays/` |
+| Linux | `~/.local/share/cyberworld-endless/replays/` |
+| Flatpak, including Steam Deck | `~/.var/app/io.github.saschb2b.Mega-Man-Battle-Network-Cyberworld-Endless/data/cyberworld-endless/replays/` |
+| Switch | `sdmc:/switch/cyberworld-endless/replays/` |
+| PS Vita | `ux0:data/cyberworld-endless/replays/` |
+| PS4 and PS5 | `/data/cyberworld-endless/replays/` |
+
+On a nightly build, look in `cyberworld-nightly` on PortMaster or
+`cyberworld-endless-nightly` on Windows and Linux. If you chose a data
+folder with `--data-dir`, look in `replays` there. Nothing uploads
+automatically. Save backups don't include videos.
 
 Available on PortMaster handhelds and other native mGBA builds except
 New 3DS. The browser, PSP, Battle Lab, Virus Battler and online Arena

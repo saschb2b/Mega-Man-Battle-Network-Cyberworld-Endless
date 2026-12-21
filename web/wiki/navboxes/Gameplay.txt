@@ -7,6 +7,6 @@ page: Run
 The run's course | ランの流れ
   Endless_Net, Acts, Layers, Deletion, Threat, Seeds
 Battles and rewards | バトルと報酬
-  Battles, Encounter_groups, Rewards, Healing
+  Battles, Encounter_groups, Rewards, Healing, Replays
 The economy | 経済
   Mystery_Data, Zenny, Shops
