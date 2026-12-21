@@ -2,7 +2,7 @@
 title: Frequently asked questions
 summary: Short answers to the questions players ask most about Cyberworld Endless, each with the article that holds the answer in full.
 categories: Project
-sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/meta/seeded-runs.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/meta/seeded-runs.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md, docs/game/meta/forms.md
 redirects: FAQ
 hatnote: A fault in the game is not a question: see [[Reporting_bugs]]. A game that will not start is under [[Troubleshooting]].
 ---
@@ -90,7 +90,11 @@ Each of the ten beside Standard opens by a deed in any run: deleting any guardia
 
 ## How do I get Souls, and do they carry over?
 
-Souls need the Battle Network 5 ROM beside BN6's, and a run that plays a Soul form: SOUL BN5 on the setup's FORM row opens once a Navi of BN5's has fallen as a guardian ([[Forms]]). There each guardian gives MegaMan a Soul for every battle of that run, and UNITE on the Custom screen gives up a chip of the Soul's kind to fight in it. The Souls stay with the run, but a later Soul run can bring one of those won before from the first battle. See [[Souls]].
+Choose SOUL BN5 or SOUL BN4 under [[Forms|Form]] to earn [[Souls]] from guardians. On a later run you can bring one of that form's earned Souls in the Power slot.
+
+## Is BassCross exclusive to SOUL BN5?
+
+No. [[BassCross_and_SolCross]] work in CROSS, SOUL BN5 and SOUL BN4. Choose one in Power at jack-in, then pick a matching chip and select UNITE in battle.
 
 ## How do I get more Virus Data for the Virus Battler?
 

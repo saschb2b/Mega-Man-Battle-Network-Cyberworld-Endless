@@ -17,7 +17,7 @@
 
 /* The "by NAME" step's panel: the layer's first object of a --talk's kind
  * (a trader of either kind as --talk tells them), its exit or return pad,
- * a Mystery Data by its colour (green, blue, purple) or by the key item
+ * a Mystery Data by its colour (green, blue, purple, red) or by the key item
  * it holds (scrtdata, regup; rich: one that holds an HPMemory below
  * BN6's cap, director_hp_cap.c), a number after a kind or a colour for a
  * later one ("npc2", "blue3"), or a set piece's (block: a lock;
@@ -34,6 +34,9 @@ static bool by_object(const char *name, int nth, int *x, int *y) {
 	for (int i = 0; i < layer.nobj; ++i) {
 		const NetObj *o = &layer.obj[i];
 		const char *colour = o->param == 1 || o->param == 2 ? "blue" : o->param ? "purple" : "green";
+		if (o->type == OBJ_MYSTERY)
+			for (int k = 0; k < D.objs.nmd; ++k)
+				if (D.objs.md_obj[k] == i && D.objs.md_colour[k] == MYSTERY_RED) colour = "red";
 		if ((o->type == OBJ_MYSTERY ? strcmp(name, colour) != 0 : o->type != type) || --nth > 0) continue;
 		*x = (int)o->x; *y = (int)o->y;
 		return true;

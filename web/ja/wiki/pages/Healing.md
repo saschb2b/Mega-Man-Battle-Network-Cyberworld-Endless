@@ -2,7 +2,7 @@
 title: 回復
 summary: ロックマンのHPは、ランのあいだバトルからバトルへ引きつがれます。レイヤーの回復のプログラムくんは1回だけ最大HPの半分を、ガーディアンのアリーナの前では全部を回復し、ガーディアンデータも全回復です。
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/before.md, docs/world/level-design/way-on-arrow.md, src/layer/layer_heal.c, src/net/net_services.c, src/core/pacing.c
+sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/before.md, docs/world/level-design/way-on-arrow.md, src/layer/layer_heal.c, src/net/net_services.c, src/core/pacing.c, docs/game/economy/subchips.md
 redirects: Recovery_Mr.Prog, Heal
 image: shots/heal-once.png
 caption: レイヤーの回復のプログラムくん。回復は1レイヤーに1回
@@ -42,11 +42,23 @@ infobox:
 ## そのほかの回復
 
 - **ガーディアンデータ**は、ロックマンのHPを全回復します（[[Rewards|報酬]]）。
-- **サブチップ。** [[Shops|ネットディーラー]]はどこでもMiniEnrgを売り、FullEnrg、SneakRun、Untrapのどれか1つも置いています。
+- **サブチップ。** [[Shops|ネットディーラー]]では1店につき1個、[[Home_shop|アスタランド]]では1幕につき1個、回復用のサブチップを買えます。
 - **バトル中**は、エグゼ6のリカバリー系チップなど、フォルダにあるもの。
 - **HPメモリ**は最大HPを上げます：ガーディアンから5つ、ネットディーラーのもの、ときどき青い[[Mystery_Data|ミステリーデータ]]から。
 
 [[Tournament|トーナメント]]は1本のHPで戦います。HPは回戦から回戦へ引きつがれます。
+
+## サブチップ
+
+PETで使う前に、実際に回復するHPを確認できます。ナビカスで増えた分も、ダークチップで減った分も含め、使う時点の最大HPで計算します。端数は切り捨て。HPが満タンなら消費しません。
+
+| サブチップ | 回復量 | 第1幕 | 第2幕 | 第3幕 | 第4幕 | 第5幕 | 第6幕 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Heal25% | 最大HPの4分の1（最低50HP） | 100 | 300 | 400 | 500 | 600 | 700 |
+| Heal50% | 最大HPの半分 | — | 600 | 800 | 1,000 | 1,200 | 1,400 |
+| Heal100% | 全回復 | 1,000 | 1,200 | 1,600 | 2,000 | 2,400 | 2,800 |
+
+表の単位はゼニーで、脅威度によるネットディーラーの値上げ前の価格です。Heal50%は最大HPが100を超えると店に並びます。巣では直前の幕、2周目以降は第6幕の価格です。たとえばHPが400/1,000なら、回復後のHPは上から順に650、900、1,000です。
 
 ## 変えるもの
 

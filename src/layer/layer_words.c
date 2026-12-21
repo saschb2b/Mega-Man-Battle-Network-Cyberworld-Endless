@@ -136,6 +136,13 @@ ShopWords dealer_words(const DealerTalk *d) {
 	if (d->again && d->tells && !last)
 		snprintf(hello, sizeof hello, "Back again! My pick for %s is first!", guardian(navi)->name);
 	dealer_keys(hello, sizeof hello, d);
+	int heals = 0;
+	for (int i = 0; i < d->nstock; ++i)
+		if (d->stock[i].kind == 1 && shop_heal_name(d->stock[i].id)) ++heals;
+	if (heals > 1) {
+		size_t n = strlen(hello);
+		snprintf(hello + n, sizeof hello - n, "|One heal per customer! Pick a size!");
+	}
 	return (ShopWords){ hello, "Back for more? Take a look!", "Sold out,MegaMan!|You bought every chip I had!" };
 }
 

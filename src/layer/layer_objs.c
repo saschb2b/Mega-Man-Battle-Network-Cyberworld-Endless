@@ -379,6 +379,7 @@ typedef struct {
 	Talker talkers[16];
 	int ntalk;
 	MysteryData md[16];
+	int md_slot[16];
 	int nmd;
 	int counter;       /* the element that answers this act */
 	int said;          /* bystanders so far: each says another line */
@@ -445,6 +446,7 @@ static void mystery_or_flame(Install *in, Talker *tk, int i) {
 	m->y = tk->y;
 	m->z = tk->z;
 	fill_mystery(m, &layer.obj[i], i, &in->plan, in->out);
+	in->md_slot[in->nmd] = in->npcs.n;
 	in->npcs.script[in->npcs.n++] = npc_mystery(in->nmd);
 	++in->nmd;
 }
@@ -921,6 +923,7 @@ bool layer_objs_install(int group, int number, LayerObjs *out) {
 	in.heal = (HealSpot){ -1, -1 };
 	install_begin(&in);
 	for (int i = 0; i < layer.nobj; ++i) install_object(&in, i);
+	layer_red_data(out, in.md, &in.npcs, in.md_slot);
 	if (layer.dark) lib_prizes_install(out, &text);
 	if (layer.kind == LAYER_CROSSTALK) crosstalk_prizes(out, &text);
 	rolls_of(0x1FF);

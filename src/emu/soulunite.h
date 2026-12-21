@@ -59,7 +59,7 @@ bool soulunite_ready(void);
 #define SOULBREAK_MOOD(b)    ((b) >> 24 & 0x3F)
 #define SOULBREAK_BN4(b)     ((b) >> 30 & 1)
 /* The run's Souls, bit k BN5's Soul 7 + k (souls.h), then BN4's from bit
- * SOULS_HELD_BN4 (soulbn4.h: bit 6 ThunSoul, which no run gives yet), for
+ * SOULS_HELD_BN4, Team ProtoMan's from bit 18 and DS Crosses from 24, for
  * the battles from the next Custom screen on: the director's as each
  * battle begins, the differential's from its spec. None (0) leaves BN6's
  * Custom screen as it is, byte for byte. */
@@ -82,7 +82,8 @@ int soulunite_held_bit(int soul);
 /* The held mask of BN5's Souls `bn5` (bit k BN5's Soul k + 1, as
  * souls_held_bn5 keeps them) in the bits soulunite_held takes: Team
  * Colonel's in 0-5, Team ProtoMan's in SOULS_HELD_TEAM on, each of theirs
- * only where it stands (soulunite_has_bn5); BN4's are OR'd in apart
+ * only where it stands (soulunite_has_bn5), DS starts from SOULS_HELD_DS.
+ * BN4's are OR'd in apart
  * (soulunite_bn4_bits) */
 unsigned soulunite_mask_bn5(unsigned bn5);
 /* Whether BN5's Soul `soul` (1-12) stands in BN6's engine this session:

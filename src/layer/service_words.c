@@ -72,7 +72,7 @@ int ta_heal(TextArchive *t, int variant, int told_flag, int full_flag, int amoun
 	};
 	/* once he has patched MegaMan on this layer (flag set): one patch a
 	 * layer (issue #71: a heal as often as asked refunded every detour's
-	 * HP), so his word that it is spent and where MiniEnrg is; the Heals
+	 * HP), so his word that it is spent; the Heals
 	 * helper's (amount < 0) heals again, in one box (an A too many after
 	 * "fully restored" talked to him again, two boxes) */
 	if (spot) *spot = (HealSpot){ -1, -1 };
@@ -80,7 +80,7 @@ int ta_heal(TextArchive *t, int variant, int told_flag, int full_flag, int amoun
 	if (amount < 0) {
 		ta_bytes(t, ta_full_hp, sizeof ta_full_hp);
 		ta_page(t, FACE_PROG, "ALL PATCHED UP! COME BACK ANYTIME!", true);
-	} else ta_page(t, FACE_PROG, "OH NO,MY PATCH IS\nUSED UP HERE!\nTHE NET DEALER SELLS\nMINIENRG!", true);
+	} else ta_page(t, FACE_PROG, "OH NO,MY PATCH IS\nUSED UP HERE!", true);
 	ta_end(t);
 	/* (at full HP, the director's flag: he keeps his patch, where he had
 	 * patched an unhurt MegaMan unasked and spent the layer's one, session
@@ -380,6 +380,8 @@ const char *undernet_way_words(bool deeper, bool server) {
 static const char *gate_beyond(void) {
 	if (run.boss_order[BIOME_SECRET] != SUPER_BASS) return NULL;
 	if (!guardian_known(SUPER_BASS)) return "Lan... Something's behind this gate.|Its signal is so dark...";
+	if (rival(SUPER_BASS)->megaman_won == 1)
+		return "@E Ready,Lan?|@L You b...|@M Lan! I'm right here!|@L That came from behind the gate!|@M Bass! He's using my voice!";
 	int form = super_form(SUPER_BASS, run.depth);
 	return form == SUPER_BASS_BX ? "Bass is in there,Lan...|And the Cybeast's power is with him!"
 		: form == SUPER_BASS_SP ? "Bass is in there,Lan.|He's even stronger than last time..." : "Bass is in there,Lan. I can feel him.";

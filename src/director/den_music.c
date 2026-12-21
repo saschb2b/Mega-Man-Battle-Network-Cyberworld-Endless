@@ -73,7 +73,8 @@ void den_music_frame(void) {
 		return;
 	}
 	if (!seen.on_map || seen.fade || seen.battle) return;
-	int taken = seen.md_taken[0] + seen.md_taken[1] + seen.md_taken[2];
+	int taken = 0;
+	for (int i = 0; i < MD_COLOURS; ++i) taken += seen.md_taken[i];
 	if (den.listening && den.layer == run.layer_seed && taken > den.taken) {
 		const JukeSong *s = album_find(profile.songs, jukebox_games(), run.layer_seed, partner_open(1) ? 1 : 0);
 		if (s) {

@@ -93,7 +93,11 @@ bool shop_install(int shop, const ShopItem *items, int n, bool kept) {
 		emu_write(BN6_SHOP_INIT + (at - data), e, 8);
 		for (int k = 0; kept && i < n && k < 16; ++k)
 			if (was[k][0] == e[0] && was[k][2] == e[2] && was[k][3] == e[3] && was[k][4] == e[4]) {
-				e[1] = was[k][1];
+				/* A legacy unlimited heal becomes one sale. A hidden half
+				 * still counts as unsold. */
+				if (e[0] == BN6_SHOP_KIND_ITEM && shop_heal_name(items[i].id))
+					e[1] = was[k][1] || was[k][5];
+				else e[1] = was[k][1];
 				was[k][0] = 0;   /* (each once) */
 				break;
 			}
@@ -300,20 +304,36 @@ int shop_dealer_answer(int depth, int counter, char *code) {
 	return answer(depth, counter, id, code);
 }
 
-/* The keys, then the SubChips: always a MiniEnrg (a heal to carry), and
- * one of FullEnrg, SneakRun or Untrap (LocEnemy's 7000 zenny and an
- * Unlocker, with no purple Mystery Data about, are no use in a run). The
- * keys first: the list holds eight, and an Unlocker took the last place,
- * a WWW-ID for the act's skull doors left off; a lock whose key is never
- * sold is dead weight. */
-static int add_subs(ShopItem *out, int n, int depth) {
-	static const uint16_t subs[] = { SUB_FULL_ENERGY, SUB_SNEAK_RUN, SUB_UNTRAP };
-	int pick = rng_range(0, (int)(sizeof subs / sizeof *subs) - 1);
-	n = add_keys(out, n, depth);
-	ShopItem mini, other;
-	if (n < SHOP_MAX_ITEMS && find_item(1, SUB_MINI_ENERGY, &mini)) out[n++] = mini;
-	if (n < SHOP_MAX_ITEMS && find_item(1, subs[pick], &other) && !listed(out, n, &other)) out[n++] = other;
+/* Act one keeps its 100z heal beside the 800z HPMemory. From act two
+ * a full heal costs one HPMemory, held at the last regular act for the
+ * Nest and later cycles. Keep this roll independent of current HP. */
+static int heal_act(int depth) {
+	if (run_short_nest(depth)) return 2;
+	int act = pacing_act(depth);
+	return pacing_loop(depth) || act > 5 ? 5 : act;
+}
+
+static int add_sub(ShopItem *out, int n, int id, int act) {
+	if (n >= SHOP_MAX_ITEMS || (id == SUB_HALF_ENERGY && !act)) return n;
+	ShopItem it;
+	if (!find_item(1, id, &it)) return n;
+	if (shop_heal_name(id)) {
+		int small = act + 2;
+		it.stock = 1;
+		it.price = (uint16_t)(id == SUB_MINI_ENERGY ? (act ? small : 1) :
+			id == SUB_HALF_ENERGY ? small * 2 : (act ? small * 4 : 10));
+	}
+	out[n++] = it;
 	return n;
+}
+
+/* Keys first. Keep the one draw even if the eight rows are full. */
+static int add_subs(ShopItem *out, int n, int depth) {
+	static const uint16_t subs[] = { SUB_FULL_ENERGY, SUB_SNEAK_RUN, SUB_UNTRAP, SUB_HALF_ENERGY };
+	int act = heal_act(depth), pick = rng_range(0, act ? 3 : 2);
+	n = add_keys(out, n, depth);
+	n = add_sub(out, n, SUB_MINI_ENERGY, act);
+	return add_sub(out, n, subs[pick], act);
 }
 
 /* one HPMemory, dearer act by act (800 zenny in the first: about what
@@ -507,13 +527,10 @@ int shop_program_stock(int depth, ShopItem out[SHOP_MAX_ITEMS]) {
 /* ---- home's (docs/world/home/home-shop.md) ---- */
 
 int shop_home_subs(int depth, ShopItem out[SHOP_MAX_ITEMS]) {
-	/* the keys the act ahead's locks want, then the energy and the rest of
-	 * the useful SubChips, at BN6's prices (LocEnemy, of BN6's own seller
-	 * here, is no use in a run) */
-	static const uint16_t subs[] = { SUB_MINI_ENERGY, SUB_FULL_ENERGY, SUB_SNEAK_RUN, SUB_UNTRAP };
+	static const uint16_t subs[] = { SUB_MINI_ENERGY, SUB_HALF_ENERGY, SUB_FULL_ENERGY, SUB_SNEAK_RUN, SUB_UNTRAP };
 	int n = add_keys(out, 0, depth);
-	for (size_t k = 0; k < sizeof subs / sizeof *subs && n < SHOP_MAX_ITEMS; ++k)
-		if (find_item(1, subs[k], &out[n])) ++n;
+	for (size_t k = 0; k < sizeof subs / sizeof *subs; ++k)
+		n = add_sub(out, n, subs[k], heal_act(depth));
 	return n;
 }
 

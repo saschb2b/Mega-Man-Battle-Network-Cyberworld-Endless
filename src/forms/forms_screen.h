@@ -17,7 +17,7 @@
 
 #define FORMS_CROSSES 10   /* CROSSSELECT's Crosses: Gregar's five, then Falzar's (crossselect.h) */
 #define FORMS_ACTIVE 5     /* ... the rows it lists, the five marked */
-#define FORMS_SOULS 24     /* BN5's twelve and BN4's twelve */
+#define FORMS_SOULS 25     /* two sets of twelve and one DS Cross */
 
 /* A Cross the run holds, as the director gives it */
 typedef struct {
@@ -31,6 +31,7 @@ typedef struct {
 typedef struct {
 	const char *name;   /* "ToadSoul" */
 	const char *kind;   /* the kind of chip it takes to unite: "Aqua" */
+	const char *cost;   /* full wording for a DS Cross's special chip selection */
 } FormsSoul;
 
 /* What the run holds of MegaMan's forms, made by the director as it opens */

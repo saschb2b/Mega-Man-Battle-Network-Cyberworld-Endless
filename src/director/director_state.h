@@ -26,6 +26,7 @@ typedef struct {
 	int start_face;        /* the way MegaMan faces there: along the way on (layer.arrive_face, issue #106) */
 	LayerObjs objs;
 	unsigned chosen;       /* choices already acted on (bit per choice) */
+	bool red_fight;        /* a Red Data trap pays the battle drop alone */
 	bool challenge;        /* a challenge battle was started */
 	bool reward_due;       /* ... and won: its prize is told (and given) once a talk can start */
 	bool copy_due;         /* a Glitch layer's copy deleted: the glitch settles, and its pick is told once a talk can start */

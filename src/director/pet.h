@@ -36,7 +36,7 @@ bool pet_plays_music(void);
  * start menu takes input (pet_menu.h) */
 unsigned pet_frame_how(void);
 /* The state in words: the folder MegaMan holds (director_folder.h), the
- * SubChips held (MiniEnrg, FullEnrg, SneakRun, Untrap; the Unlockers are
+ * SubChips held (MiniEnrg, HalfEnrg, FullEnrg, SneakRun, Untrap; the Unlockers are
  * holds_describe's), the mails in the PET and those unread, and the PET's
  * screens of ours while one is up (the Jukebox, the Library); reads only
  * (docs/devtools/scenarios.md) */

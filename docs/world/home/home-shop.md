@@ -3,7 +3,7 @@ type: Feature
 title: "6. The home shop"
 description: "The home shop: AsterLand's clerk opens BN6's Order Service, one order a visit at twice a Net Dealer's price, sorted on START by BN6's seven keys (`order_sort.c`), beside the SubChip seller."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T20:15:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:30:57Z }
 ---
 
 # 6. The home shop
@@ -35,8 +35,10 @@ or MegaMan's colors, each 6000 zenny ([MegaMan's palettes, earned](../../game/lo
 The home shop); with all three owned he opens his orders as before. The SubChip seller (BN6's, the white-coated man of its SubChip
 shops' window) stands beside him with BN6's Central Town shop (`0x0F`)
 restocked for the run: the keys the act ahead's locks want (Unlockers,
-RushFood, a WWW-ID), then MiniEnrg, FullEnrg, SneakRun and Untrap at BN6's
-prices (its LocEnemy is no use in a run). BN6's In-Stock Chips (shop 4)
+RushFood, a WWW-ID), then the [healing SubChips](../../game/economy/subchips.md),
+SneakRun and Untrap. Buy one heal here per act. Heal50% joins Heal25%
+and Heal100% from act two when max HP exceeds 100. A return trip or
+CONTINUE keeps the sale. A new act renews it independently of orders. BN6's In-Stock Chips (shop 4)
 stays out: the Net Dealers are the run's stock. The second screen's shop
 panel reads the list as the screen shows it (sorted, sold-out ones kept
 as BN6 keeps them), so the order's chip under the cursor is the one it

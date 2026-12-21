@@ -40,9 +40,11 @@ void pet_describe(FILE *f) {
 	for (int i = 0; i < mails; ++i) unread += flag_get(BN6_FLAG_MAIL_NEW + emu_read8(BN6_MAIL_LIST + (uint32_t)i));
 	folder_describe(f);
 	uint32_t items = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_KEY_ITEMS);
-	if (items >= BN6_EWRAM && items < BN6_EWRAM_END)
+	if (items >= BN6_EWRAM && items < BN6_EWRAM_END) {
 		fprintf(f, "subchips minienrg %d fullenrg %d sneakrun %d untrap %d\n", emu_read8(items + SUB_MINI_ENERGY),
 			emu_read8(items + SUB_FULL_ENERGY), emu_read8(items + SUB_SNEAK_RUN), emu_read8(items + SUB_UNTRAP));
+		fprintf(f, "halfenrg %d\n", emu_read8(items + SUB_HALF_ENERGY));
+	}
 	fprintf(f, "mail %d unread %d\n", mails, unread);
 	jukebox_describe(f);
 	library_describe(f);

@@ -47,9 +47,11 @@ CROSSSELECT has five rows and a run can hold ten Crosses. The five it lists are 
 
 ## Starting in a Cross
 
-![The setup's Cross row, HeatCross chosen](shots/setup-cross.png)
+For the three powers that use UNITE in any form, see [[BassCross_and_SolCross]].
 
-Once a Cross Navi has fallen as a guardian in any run, the setup's Cross row can bring his Cross from the first battle. The row names the weakness. It is a head start, not the run's only Cross: guardians still pay theirs beside it, the brought one counting as held. The summary of the run that opened one says so ([[Unlocks]]).
+![HeatCross selected at setup](shots/setup-cross.png)
+
+Once a Cross Navi has fallen as a guardian in any run, the setup's Power row can bring his Cross from the first battle. The row names the weakness. It is a head start, not the run's only Cross: guardians still pay theirs beside it, the brought one counting as held. The summary of the run that opened one says so ([[Unlocks]]).
 
 ## With the run's other powers
 

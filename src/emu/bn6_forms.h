@@ -43,6 +43,7 @@
 /* Gregar's code that reads the form itself, not through a table */
 #define BN6_CHIP_BONUS_HEAT   0x0800EF62u /* cmp r0,#1 in the chips' bonuses by form (0x0800EF34), MegaMan's form in r0: HeatCross's +50 to Fire
                                              chips; Falzar's TenguCross's +10 to Wind chips stands further on (cmp r0,#8 at 0x0800EFE6) */
+#define BN6_FLASH_PLAIN       6           /* movs r4,#6 at 0x080EC8D6, MegaMan's normal buster */
 #define BN6_ARM_FLASH_FORM    0x080EC8DEu /* cmp r0,#0 after the routine that spawns MegaMan's arm flash (0x080EC8B2) reads his form into r0: in a
                                              Cross the flash (the first kind's type 5) takes the form as its animation, the Cross's arm */
 #define BN6_CROSS_SUMMON      0x08014BB6u /* movs r3,#0x14 before the summon of the Cross's Navi behind MegaMan (0x080BE0B4) as he crosses, the form
@@ -218,6 +219,7 @@
  * draws MegaMan by his form, hooked for the proxy form with a Soul */
 #define BN6_T1_PARAM          0x04        /* its spawn's parameters, r4's bytes (a Soul's image: the Soul; an arm's flash: its kind) */
 #define BN6_SPRITES_MEGAMAN   0           /* sprite list 0: MegaMan's (+0 him, 1-12 his Beast Outs), by RomLayout.sprite_lists' first word, */
+#define BN6_SPRITE_BASS        0x41        /* Bass through sprite list 0 */
 #define BN6_SPRITES_MEGAMAN_COUNT 14      /* ... its numbers (0x08031CEC on, list 1's after them; 13 the placeholder): code reads list 0 past them, */
 #define BN6_SPRITES_THROUGH   0x45        /* ... into lists 1 and 2's tables after it, the battle sprites (a Falzar Navi on the map: list 0's
                                              0x34-0x38, list 2's 6-10), to this: list 3's table at 0x08031E00 */

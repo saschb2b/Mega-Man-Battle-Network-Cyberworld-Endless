@@ -9,6 +9,7 @@
 * [What the originals do](originals.md) - What BN6's own net maps do: two floors per area, straight one-wide walkways meeting platforms square on, 3x3 pads on spurs, many dead ends, few loops, one landmark a map and each area's shape language.
 * [The Virus Battler](virus-battler.md) - BN6's Virus Battler in a run: his Mr.Prog on a side path, the BtlrCard on the profile, battle mode 6's VIRUS LIST and timed fight, the five Battlers' series, the stake and the pot, by BN6's own code.
 * [Arrivals](arrivals.md) - Where MegaMan arrives on a layer and which way he faces (issue #106): BN6's 54 arrivals measured by `--atlas arrivals`, then a side per layer (`net_plan.c`) and a facing along the way (`arrival_facing`).
+* [Red Data](red-data.md) - A red crystal hides a high-rarity chip or a local virus fight. One Untrap guarantees the chip.
 * [Purple data](purple-data.md) - Purple Mystery Data (issue #41): one locked data at the landmark's foot on some layers, holding a chip of the rarest tiers or the run's Spin, its Unlocker stocked by the Net Dealer (`layer_purple`, `place_purple`).
 * [Arrow lanes](arrow-lanes.md) - Arrow lanes (issue #43): BN6's one-way arrow panels as a layer's quick way back from a far detour (`plan_lane`, `carve_lane`), each area's own arrow art (`props_learn_arrow`), and BN6's own ride.
 * [BN4 Comp floors](comp-floors.md) - How ElecTower, Meteor, Panel and Dracky dress a generated floor with the original maps’ trusses, sockets, lamps and framed pads.

@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T16:34:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:16:29Z }
 ---
 
 # The player's guide
@@ -1099,6 +1099,13 @@ Bass BX once he has fallen twice and the Cybeast once). MegaMan senses
 him at the golden gate before it opens, so the fight is yours to choose;
 it pays one of BN6's GigaChips.
 
+**To earn both BassCross forms**, gather three ScrtData from blue
+Mystery Data and take a dark warp to the Undernet copy. Open the golden
+gate and beat ProtoMan's copy. Finish the run to earn the S mark. Return
+through the gate on later runs to beat the real Bass, then Bass SP.
+Listen to Chaud after each battle. Both forms open at the rematch.
+Past wins count. The Nest's title mark is separate.
+
 With BN4's or BN5's ROM beside BN6's, the endless net's deep acts can
 hold **the older Net's legends**: Nebula Grey, Duo, BN4's Bass and BN5's
 Bass, each his game's last boss or the superboss past its ending. In Lan's
@@ -1175,6 +1182,13 @@ guardian. A run meets two at most, one a fork, and the short net none.
   library by rarity: Megas deeper down and, rarely, a Giga. Green Mystery
   Data holds chips, zenny and BugFrags; in deep layers a blue one may hold
   ScrtData.
+- **Red Data.** From layer 2, a green crystal sometimes turns red.
+  Open it for a 50/50 shot at a four- or five-star Standard chip or a
+  Mega. Lose the toss and you face tougher local viruses. The fight
+  uses up the crystal and pays normal battle drops.
+  Choose **Use Untrap** for a sure chip, or **Leave it** to come back
+  later. If you already used Untrap in the PET, press A to get the chip
+  right away.
 
 ### Places to find
 
@@ -1190,6 +1204,13 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
 | Virus Battler (a Mr.Prog of his own colour) | BN6's Virus Battler, at a side path's end on an act's first layer in about half the acts from the second. Your stored viruses fight his pair on their own. Entry costs zenny (500 to 3000 by act), each win adds that much to the pot, and after each win you take the pot or fight on; a loss or a draw loses it. A whole series won pays the pot, and once a run his BN6 prize. The first one you meet gives you the BtlrCard. Once you hold the card, a HeelNavi up the second staircase in Lan's HP lets you fight any round of any Battler's series for practice, picked on his screen (L and R turn the series): no entry, no pot, no prize, nothing kept |
+
+A Net Dealer with healing in stock sells **one healing SubChip**.
+AsterLand sells one per act. Heal25% restores a quarter of MegaMan's
+current max HP, with a 50 HP minimum. Heal50% joins the shops in act
+two if max HP is above 100. Heal100% fills the bar. The PET shows the
+actual gain before you spend one. At 400 of 1,000 HP, the three leave
+MegaMan at 650, 900 or 1,000 HP.
 
 ### What carries over
 
@@ -1229,14 +1250,20 @@ starts it from any page. RUN holds:
   comes as it rolled, in one of those codes where it can.
 - **Form:** CROSS, SOUL BN5 or SOUL BN4 (Forms, above). A first run is
   CROSS. SOUL BN5 opens once one of BN5's Navis has fallen as a guardian,
-  SOUL BN4 once one of BN4's has, each where its game's ROM is beside
-  BN6's. The row names the best threat rung won with each form. In a
+  SOUL BN4 once one of BN4's has. The row names the best threat rung won with each form. In a
   Soul form the Standard folder is that game's own starting folder.
-- **Cross**, or **Soul** in a Soul form: one power MegaMan has from the
-  first battle. A Cross once its Navi (HeatMan, ElecMan, SlashMan,
-  EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan,
-  GroundMan, DustMan) has fallen as a guardian; a Soul once an earlier
-  run won it. Guardians still pay theirs on top of it.
+- **Power** is the one slot for what you bring from the first battle.
+  In CROSS, choose a Cross whose Navi you beat as a guardian. In a Soul
+  form you can pick a Soul you won earlier. Guardians still give their
+  usual rewards.
+- **BassCross and SolCross** fit the Power slot in **all three forms**.
+  Changing Form keeps your special power. Choose a different Power to
+  replace it. The PET's Forms screen lists it under UNITE. Give up a
+  non-elemental attack chip to UNITE for three turns with **BassCross
+  Gold** (Shooting Buster) or **BassCross Silver** (Hell's Rolling).
+  For **SolCross**, register Django, DjangoSP and DjangoDS in the
+  Library. Give up a GunDelSol or Django chip to UNITE, then charge
+  the buster for GunDelSol.
 - **Threat:** ten rungs that each add one constraint (stronger viruses
   from act 2, fewer heals, dearer dealers, EX guardians, SP Navis in
   Servers, Mystery Data of chips only, half the Chip Traders, drafts of two

@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "mapslot.h"
+
 /* What the drawing reads of the game, taken after each frame as the update
  * runs: on a 3DS the next frame runs on another core while this one is
  * drawn, and a read of the game then waits for it (the bottom screen's map
@@ -20,7 +22,7 @@ typedef struct {
 	uint32_t timer;
 	int duel_still;  /* hide the race clock while DeleteTime holds */
 	int tent_x, tent_y;
-	int md_taken[3], md_known[3];   /* the layer's Mystery Data MegaMan knows of, by colour (green, blue, purple): taken, known */
+	int md_taken[MD_COLOURS], md_known[MD_COLOURS];   /* the layer's Mystery Data MegaMan knows of, by colour (green, blue, purple, red): taken, known */
 	int counts_a;                   /* L's overlay of them: its alpha, 0 hidden */
 	uint16_t md_marked;             /* the ones the map marks, a bit each: untaken, on a panel it shows, or purple with an Unlocker held */
 	uint8_t locks;                  /* the layer's locks still shut (layer.block[k], a bit each): the map marks them */

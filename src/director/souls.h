@@ -51,7 +51,7 @@ bool soul_held(int navi);
 void soul_give(int navi);
 /* Every Soul the run holds by its game's numbers (issue #774's forms):
  * BN5's, bit k its Soul k + 1 (Team ProtoMan's in bits 0-5, Team Colonel's
- * 6-11), and BN4's, bit k its Soul k + 1; and the same as the layer about
+ * 6-11, DS Cross start 12-14), and BN4's, bit k its Soul k + 1; and the same as the layer about
  * to be made was made (souls_note_layer) */
 unsigned souls_held_bn5(void);
 unsigned souls_held_bn4(void);

@@ -17,7 +17,7 @@ void second_cross_lines(int navi, char *out, size_t n);
  * '|', into `out` */
 void second_beast_lines(int turns, char *out, size_t n);
 
-/* A Soul's name by BN5's number (7-12: "KnightSoul"), "" none */
+/* A Soul or DS Cross by its battle id, "" none */
 const char *second_soul_name(int soul);
 /* UNITE's card where the emblem stands (docs/multirom/one-net.md): the
  * Soul the last pick lights, its turns, the chip it takes, a Soul or a
@@ -103,6 +103,7 @@ void second_layer_next(int guardian, char *out, size_t n);
 void second_held_lines(const SecondState *s, char *out, size_t n);
 /* What a key item a shop sells does in the run, a line; "" where the
  * PET's own description says it */
+void second_item_name(int id, char *out, size_t n);
 const char *second_item_does(int id);
 /* A trader of `kind` (TraderKind): its name, and what it takes and gives
  * (and the chips the pack holds, `pack_chips`), lines apart by '|' */

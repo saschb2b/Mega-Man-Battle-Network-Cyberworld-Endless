@@ -10,7 +10,7 @@
 #include "free_space.h"
 
 /* ---- S2: UNITE (soulunite.c), 0x000-0x1000 ---- */
-#define SOULS_UNITE        (FREE_SOULS + 0x000000u)   /* soulunite.c's stubs, A on UNITE, its art and the Souls' pictures, to: */
+#define SOULS_UNITE        (FREE_SOULS + 0x000000u)   /* soulunite.c's stubs, A on UNITE and its art, to: */
 #define SOULS_UNITE_END    (FREE_SOULS + 0x001000u)
 /* ---- S3-S5 ---- */
 #define SOULS_STUBS        (FREE_SOULS + 0x001000u)   /* the stubs the moved code calls and the engine's C answers (bx lr each, hooked): */
@@ -73,11 +73,15 @@
 #define SOULS_LIST0_ENTRIES 0x90         /* ... the list's words (list 0 is the Souls' alone: the tracks' allocations, issue #82; BN5's
                                             six and their art to 0x5F, Team ProtoMan's and BN4's numbers past them) */
 #define SOUL_LIST0_BN4     0x5F          /* ... of BN4's united Soul's sprite, the first list's last (tools/xsoul.py's ART_LAST one under it) */
-#define SOUL_LIST0_BN4_PICTURE 0x80      /* ... of his unison's picture (BN4's numbers 0x80-0x8F, docs/project/claims.md; Team ProtoMan's
+#define SOUL_LIST0_BN4_PICTURE 0x80      /* ... of his unison's picture (BN4's numbers 0x80-0x81, docs/project/claims.md; Team ProtoMan's
                                             Souls' 0x60-0x7F) */
 #define SOUL_LIST0_BN4_COMPANION 0x81    /* ... of his companion's sprite (soulcompanion.c: NumSoul's and FireSoul's), after his picture */
+#define SOUL_LIST0_BASS     0x82
+#define SOUL_LIST0_ARMOUR   0x83
+#define SOUL_LIST0_SOL      0x84
+#define SOUL_OVERLAY_BASS   62            /* Double Team DS armour, below GyroSoul's 63 */
 #define SOUL_OVERLAY_BN4   61            /* the companion overlay's kind of BN4's Souls' companions (soulcompanion.c), in the Navis' grown
-                                            tables (xnavi_room.h's XN_KINDS) under Team ProtoMan's 62-63 (docs/project/claims.md) */
+                                            tables (xnavi_room.h's XN_KINDS) under the DS team's 62-63 (docs/project/claims.md) */
 #define SOUL_EFFECT_FIRST  0xC0          /* BN6's grown effect ids the Souls' code takes (xvirus_grow.h's 256), to: */
 #define SOUL_EFFECT_LAST   0xCF
 #define SOUL_EFFECT_TEAM   0xD0          /* ... Team ProtoMan's, to 0xDF (BN4's chips' units count theirs down from 0xCF: tools/xsoul.py) */
@@ -108,7 +112,10 @@
 #define SOULS_TEAM_CODE    (FREE_TEAM_SOULS + 0x00000u)   /* their moved code (soulcode_bn5.c's blocks past Team Colonel's), to: */
 #define SOULS_TEAM_CODE_END (FREE_TEAM_SOULS + 0x08000u)
 #define SOULS_TEAM_ART     (FREE_TEAM_SOULS + 0x08000u)   /* what their code draws BN6 has none of, a sprite at a time, to: */
-#define SOULS_TEAM_ART_END (FREE_TEAM_SOULS + 0x20000u)
+#define SOULS_TEAM_ART_END (FREE_TEAM_SOULS + 0x0C000u)
+#define SOULS_DS_BODY      SOULS_TEAM_ART_END
+#define SOULS_DS_ARMOUR    (FREE_TEAM_SOULS + 0x12200u)
+#define SOULS_DS_SOL       (FREE_TEAM_SOULS + 0x14700u)
 #define SOULS_TEAM_SPRITES (FREE_TEAM_SOULS + 0x20000u)   /* MegaMan in each of their Souls, BN5's sprite list 0 1-6, to: */
 #define SOULS_TEAM_SPRITES_END (FREE_TEAM_SOULS + 0x50000u)
 #define SOULS_TEAM_FACES   SOULS_TEAM_SPRITES_END /* Team ProtoMan's six emotion window faces */
@@ -131,7 +138,8 @@
                                                            phase's stub, A on a capsule, the capsules' tables in BN6's entries, their bits
                                                            and ids, to: */
 #define SOULS_CAPSULES_END (FREE_TEAM_SOULS + 0x52100u)
-#define SOULS_TEAM_END     (FREE_TEAM_SOULS + 0x52100u)
+#define SOULS_PICTURES     SOULS_CAPSULES_END  /* UNITE's 32 picture slots, indexed by battle id */
+#define SOULS_TEAM_END     (FREE_TEAM_SOULS + 0x53100u)
 
 /* ---- BN4's Souls' look: one room, the united Soul's (free_space.h's FREE_BN4_SOUL_LOOK; soullook.c, docs/multirom/bn4-souls.md,
  * The shared room): the twelve sprites take 438 KB and the copy has no such room, so the room holds one Soul's at a time, filled

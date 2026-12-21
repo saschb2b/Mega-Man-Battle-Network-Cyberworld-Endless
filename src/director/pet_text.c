@@ -9,6 +9,7 @@
 #include "battle_data.h"
 #include "bn6.h"
 #include "boss.h"
+#include "claims.h"
 #include "director.h"
 #include "emu.h"
 #include "flags.h"
@@ -18,7 +19,6 @@
 #include "layer_objs.h"
 #include "meta.h"
 #include "navicust.h"
-#include "net.h"
 #include "powers.h"
 #include "rivals.h"
 #include "rom.h"
@@ -146,6 +146,14 @@ static int codes_known(char *text, int size) {
 	return n;
 }
 
+/* R in the shop uses the same item archive as the PET but a quick box
+ * of its own. Preserve the opening of the game's item description. */
+static Script heal_description(const uint8_t *src, const char *line, uint8_t out[80]) {
+	static const uint8_t hold[] = { 0xEE, 0xFF, 0, 0 };
+	memcpy(out, src + u16at(src, SUB_MINI_ENERGY), 5);
+	return (Script){ out, 5 + words(line, hold, sizeof hold, out + 5, 75) };
+}
+
 static void install_descriptions(void) {
 	int len = 0;
 	uint8_t *src = unpack(BN6_KEY_DESCS, &len);
@@ -153,7 +161,11 @@ static void install_descriptions(void) {
 	int n = u16at(src, 0) / 2;
 	static uint8_t out[DESCS_MAX], scrt[128], codes[160], pass[128], library[128], jukebox[128], lab[128];
 	Script rep[256] = { 0 };
-	if (n > 256 || ITEM_LAB >= n) { free(src); return; }
+	if (n > 256 || SUB_HALF_ENERGY >= n) { free(src); return; }
+	uint8_t heals[3][80];
+	rep[SUB_MINI_ENERGY] = heal_description(src, "25% of max HP.\nAt least 50 HP.\nOne heal per shop.", heals[0]);
+	rep[SUB_HALF_ENERGY] = heal_description(src, "Half of max HP.\nOne heal per shop.", heals[1]);
+	rep[SUB_FULL_ENERGY] = heal_description(src, "Restores all HP.\nOne heal per shop.", heals[2]);
 	const uint8_t *v31 = src + u16at(src, ITEM_SCRT);
 	char text[160];
 	rep[ITEM_SCRT] = (Script){ scrt, description(v31, "Three of these open the golden gate to the Secret Area.", scrt, sizeof scrt) };
@@ -175,6 +187,11 @@ static void install_descriptions(void) {
 	if (!size) return;
 	emu_write(DESCS_AT, out, (size_t)size);
 	emu_write32(BN6_KEY_DESC_PTR, DESCS_AT);
+	if (emu_read32(BN6_SHOP_ITEM_DESC) == BN6_SHOP_ITEM_TEXT) {
+		claims_begin("the shop's item descriptions (pet_text.c)");
+		emu_write32(BN6_SHOP_ITEM_DESC, DESCS_AT);
+		claims_end();
+	}
 }
 
 static void install_names(void) {
@@ -191,6 +208,13 @@ static void install_names(void) {
 	static const uint8_t e6[] = { 0xE6 };
 	static uint8_t out[NAMES_MAX], codes[16], pass[16], library[16], jukebox[16], lab[16], colors[16];
 	Script rep[256] = { 0 };
+	uint8_t heals[SUB_UNLOCKER - SUB_MINI_ENERGY][12];
+	for (int id = SUB_MINI_ENERGY; id < SUB_UNLOCKER; ++id) {
+		const char *name = shop_heal_name(id);
+		if (!name) continue;
+		uint8_t *buf = heals[id - SUB_MINI_ENERGY];
+		rep[id] = (Script){ buf, words(name, e6, 1, buf, sizeof heals[0]) };
+	}
 	rep[ITEM_CODES] = (Script){ codes, words("NaviCode", e6, 1, codes, sizeof codes) };
 	rep[ITEM_PASS] = (Script){ pass, words("DarkPass", e6, 1, pass, sizeof pass) };
 	rep[ITEM_LIBRARY] = (Script){ library, words("LibCard", e6, 1, library, sizeof library) };
@@ -410,7 +434,14 @@ static int bbs_posts(Post *out) {
 	if (profile.best_depth >= 10 || profile.nest_clears) POST(FACE_NAVI, "DeepDiver", "I reached the Nest. Something down there copies everything... Spooky.");
 	/* (Bass waits in the Secret Area once it has been cleared: docs/game/bosses/super-bosses.md,
 	 * Super bosses) */
-	if (profile.marks & MARK_SECRET) POST(FACE_HEEL, "Lurker", "A cloaked Navi in the Secret Area! It deleted a copy in one blow... then went still as stone.");
+	if (profile.marks & MARK_SECRET) {
+		int wins = rival(SUPER_BASS)->megaman_won;
+		const char *rumor = "A cloaked Navi in the Secret Area! It deleted a copy in one blow... then went still as stone.";
+		if (profile.heard & HEARD_BASS) rumor = "It was the cloaked Navi who called out to Lan! This time the kid answered him.";
+		else if (wins >= 2) rumor = "The cloaked Navi's still waiting. Said he'd know them by the gold or silver armor.";
+		else if (wins == 1) rumor = "Who's Lan? Some kid behind the golden gate keeps asking if he's ready. Creepy...";
+		POST(FACE_HEEL, "Lurker", rumor);
+	}
 	/* (the shelf's floor: a starting folder still locked three finished
 	 * runs on, told here plainly, NEW with the post; docs/game/meta/shelf.md) */
 	static const Post told[FOLDER_COUNT] = {

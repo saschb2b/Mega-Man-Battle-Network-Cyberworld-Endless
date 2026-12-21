@@ -2,7 +2,7 @@
 title: ラン
 summary: ランとは、Cyberworld Endlessの1回のプレイのこと。熱斗のパソコンから、新しく作られたネットの幕を下へ進み、電脳獣の巣を落とすか、ロックマンがデリートされるまで。
 categories: Gameplay
-sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/overview.md, docs/game/progression/structure.md, docs/game/meta/overview.md, docs/game/meta/arena-door.md, docs/game/core-loop.md, src/core/run.h
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/overview.md, docs/game/progression/structure.md, docs/game/meta/overview.md, docs/game/meta/arena-door.md, docs/game/core-loop.md, src/core/run.h, docs/game/meta/forms.md
 redirects: Runs, Playthrough
 hatnote: このページは1回のプレイの始まりから終わりまでについてです。ランをまたいで残るものは[[Unlocks]]へ。
 image: shots/home-pc.png
@@ -44,7 +44,7 @@ infobox:
 
 ![2回目のランからの設定画面](shots/setup.png)
 
-最初のランはすぐに始まります。2回目からは、NEW GAMEでRUN、HELP、EXTRASの3ページの設定画面が開きます。RUNで選ぶのは、ネット（短いネット、または短いネットをクリアしたあとのエンドレスネット）、[[Starting_folders|初期フォルダ]]、ロックマンの[[Forms|フォーム]]（CROSS、SOUL BN5、SOUL BN4）、最初のバトルから持つ[[Crosses|クロス]]かソウル、[[Threat|脅威度]]の段階、[[Seeds|シード]]（Randomか、レース用に入力したもの）。HELPには助っ人、EXTRASにはランがエグゼ6に足すものが並び、それぞれオン・オフできます。一覧は[[Unlocks]]へ。ランは、始めたときの設定のまま進みます。
+最初のランはすぐに始まります。2回目からは、NEW GAMEでRUN、HELP、EXTRASの3ページの設定画面が開きます。RUNで選ぶのは、ネット（短いネット、または短いネットをクリアしたあとのエンドレスネット）、[[Starting_folders|初期フォルダ]]、ロックマンの[[Forms|フォーム]]（CROSS、SOUL BN5、SOUL BN4）、持ち込むPowerを1つ（[[Crosses|クロス]]、ソウル、[[BassCross_and_SolCross|特別な力]]）、[[Threat|脅威度]]の段階、[[Seeds|シード]]（Randomか、レース用に入力したもの）。HELPには助っ人、EXTRASにはランがエグゼ6に足すものが並び、それぞれオン・オフできます。一覧は[[Unlocks]]へ。ランは、始めたときの設定のまま進みます。
 
 ## 長さ
 

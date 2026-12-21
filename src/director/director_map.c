@@ -312,11 +312,11 @@ static void map_divers_draw(const MapView *m) {
 
 /* Mystery Data counters in BN6's crisp ROM chat font (for the map's tucked
  * HUD pill) or bold battle font (for L's gameplay corner overlay). */
-static const SDL_Color md_tone[3] = { { 70, 236, 114, 255 }, { 88, 186, 255, 255 }, { 210, 118, 255, 255 } };
+static const SDL_Color md_tone[MD_COLOURS] = { { 70, 236, 114, 255 }, { 88, 186, 255, 255 }, { 210, 118, 255, 255 }, { 255, 80, 86, 255 } };
 
 static int md_counts_rom(int x, int y, int a) {
 	int w = 0;
-	for (int c = 0; c < 3; ++c) {
+	for (int c = 0; c < MD_COLOURS; ++c) {
 		if (!seen.md_known[c]) continue;
 		char t[12];
 		snprintf(t, sizeof t, "%d/%d", seen.md_taken[c], seen.md_known[c]);
@@ -333,7 +333,7 @@ static int md_counts_rom(int x, int y, int a) {
 
 static int md_counts_bold(int x, int y, int a) {
 	int w = 0;
-	for (int c = 0; c < 3; ++c) {
+	for (int c = 0; c < MD_COLOURS; ++c) {
 		if (!seen.md_known[c]) continue;
 		char t[12];
 		snprintf(t, sizeof t, "%d/%d", seen.md_taken[c], seen.md_known[c]);
@@ -350,13 +350,13 @@ static int md_counts_bold(int x, int y, int a) {
 
 /* Untaken Mystery Data on the map: faceted glowing MMBN crystals. */
 static void map_mystery(const MapView *m) {
-	static const SDL_Color on_floor[3] = { { 74, 242, 118, 255 }, { 164, 232, 255, 255 }, { 214, 118, 255, 255 } };
+	static const SDL_Color on_floor[MD_COLOURS] = { { 74, 242, 118, 255 }, { 164, 232, 255, 255 }, { 214, 118, 255, 255 }, { 255, 80, 86, 255 } };
 	for (int k = 0; k < D.objs.nmd; ++k) {
 		if (!(seen.md_marked >> k & 1)) continue;
 		const NetObj *o = &layer.obj[D.objs.md_obj[k]];
 		int x = (int)o->x, y = (int)o->y;
 		int sx = map_x(m, x, y), sy = map_y(m, x, y), ex, ey;
-		SDL_Color c = on_floor[D.objs.md_colour[k] == MYSTERY_GREEN ? 0 : D.objs.md_colour[k] == MYSTERY_BLUE ? 1 : 2];
+		SDL_Color c = on_floor[mystery_index(D.objs.md_colour[k])];
 		if (!map_inside(m, sx, sy, 4)) {
 			if (map_edge(m, sx, sy, 4, &ex, &ey)) map_art_arrow(m, ex, ey, 3, c, false, D.frame);
 			continue;

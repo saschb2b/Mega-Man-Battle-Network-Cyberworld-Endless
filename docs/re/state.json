@@ -235,11 +235,19 @@
   "since": [
     {
       "date": "2026-12-21",
+      "what": "Traced the two BassCross variants and SolCross to their DS sprite files and power dispatch, checked all three charge rows and exercised their attacks through UNITE."
+    },
+    {
+      "date": "2026-12-21",
       "what": "Located the Order Points digits and bar masks in Double Team DS and checked the loaded gauge at zero through eight points."
     },
     {
       "date": "2026-12-21",
       "what": "Traced Gregar's chip power refresh to the two native hands and checked how NumberBall and Muramasa find the player whose HP counts."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "Followed Gregar's Mystery Data sprite to its four palette banks and verified the SubChip Untrap flag in the PET and at a trapped crystal."
     }
   ],
   "experiments": [
@@ -274,6 +282,14 @@
       "result": "On Panel 4 the transition to state 0 retained the map. Returning from ChipFolder passed through a black map frame to state 0x14. Palette 13 entry 1 tracked both icon fades.",
       "meaning": "Keep the opening picture throughout the visit and fade the field and the Navi Log emblem with the icons.",
       "link": "../rom/pet-and-second-screen.md"
+    },
+    {
+      "feature": "SubChips",
+      "date": "2026-12-21",
+      "name": "The healing items a long run can buy",
+      "result": "Gregar USA gives both shops eight rows. The first MiniEnrg and FullEnrg records used by the run have unlimited stock at 100 and 1,000 zenny respectively. The PET builds six ID/count pairs. The first two handlers share one full-HP check and take the selected ID after recovery.",
+      "meaning": "The old unlimited supply would buy four quarters for 400 zenny. Supply matters alongside heal size. The unused LocEnemy slot can take the same recovery handler without moving existing counts.",
+      "link": "../rom/scripts-and-shops.md#healing-subchips"
     },
     {
       "feature": "The Virus Battler",

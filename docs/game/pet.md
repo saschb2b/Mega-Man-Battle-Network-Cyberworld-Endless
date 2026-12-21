@@ -3,7 +3,7 @@ type: Feature
 title: "The PET"
 description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items and the Jukebox, and the hooks that take them over."
 tags: [game, pet]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T02:14:22Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:16:29Z }
 ---
 
 # The PET
@@ -16,7 +16,8 @@ a use of its own.
 
 | Entry | In a run |
 | --- | --- |
-| ChipFolder, SubChip, MegaMan | BN6's own |
+| ChipFolder, MegaMan | BN6's own |
+| SubChip | [Heal25%, Heal50%, Heal100%](economy/subchips.md) in order on BN6's screen. The description shows how much HP this use will restore. Heal25% always offers at least 50 HP, limited by the HP missing. Untrap secures the next [Red Data](../world/level-design/red-data.md) in advance. |
 | Library | The run's own over the PET: a page per entry (BN6, BN5, BN4) |
 | E-Mail | BN6's screen: Dad's mails, the dive and the records first, the Battle Lab's once the lab has sent it ([the Battle Lab](battle-lab.md)), then the battle data on each guardian met |
 | KeyItem | BN6's screen: the profile's own items beside the run's |

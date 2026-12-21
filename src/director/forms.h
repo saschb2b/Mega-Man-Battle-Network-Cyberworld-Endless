@@ -20,7 +20,7 @@
  * BN5_CHIP_KIND, past it BN4's panel-cracking) */
 enum { KIND_NONE, KIND_FIRE, KIND_AQUA, KIND_ELEC, KIND_WOOD, KIND_RECOVERY, KIND_PLUS, KIND_SWORD, KIND_INVISIBLE, KIND_CURSOR,
 	KIND_OBSTACLE, KIND_WIND, KIND_BREAK, KIND_CRACK, KINDS };
-#define FORM_POWERS 12   /* a form's powers at most (SOUL BN5's and SOUL BN4's twelve; CROSS's ten) */
+#define FORM_POWERS 12   /* a form's guardian powers at most (SOUL BN5's and SOUL BN4's twelve; CROSS's ten) */
 
 int forms_kind(int navi);
 /* Whether guardian `navi` has a Soul of his own that a run of `form`
@@ -29,6 +29,8 @@ int forms_kind(int navi);
 bool forms_soul_felt(int form, int navi);
 /* Power `p`'s name in `form` ("HeatCross", "NapalmSoul"), NULL none */
 const char *forms_power_name(int form, int p);
+/* Shared by the setup and the PET's Forms page. */
+const char *forms_ds_cost(int start);
 /* ... and its kind (KIND_*) */
 int forms_power_kind(int form, int p);
 /* Whether a new run may take `form` as far as the ROMs go (the setup's,

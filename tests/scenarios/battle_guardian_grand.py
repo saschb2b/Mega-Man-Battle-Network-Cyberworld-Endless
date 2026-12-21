@@ -32,7 +32,7 @@ AFTER = [
 
 MANY = {
     'bass': dict(
-        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 19 --net-biome 6 --dev onehit,quiet,god',
+        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 19 --net-biome 6 --dev onehit,quiet,hp=1000,god',
         STEPS=INTRO + [('expect', 'cardsays~Bass')] + AFTER),
     'gregar': dict(
         # A hit can delete a fresh profile in one frame, before god restores HP.

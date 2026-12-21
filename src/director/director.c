@@ -44,6 +44,7 @@
 #include "pet_text.h"
 #include "save.h"
 #include "story_words.h"
+#include "super_lines.h"
 #include "talk.h"
 
 static void gate_words(void);
@@ -146,6 +147,12 @@ static bool act_on_choices(void) {
 		if (D.chosen & (1u << i)) continue;
 		D.chosen |= 1u << i;
 		switch (D.objs.choice[i].type) {
+		case CHOICE_RED_TRAP: {
+			Encounter e = make_encounter(run.depth, run.biome, ENC_RED_DATA);
+			set_encounter(&e, true);
+			D.challenge = D.red_fight = true;
+			return true;
+		}
 		case OBJ_CHALLENGE: {
 			Encounter e = D.server_rolled ? D.server_enc : make_encounter(run.depth, run.biome, ENC_CHALLENGE);
 			set_encounter(&e, true);
@@ -602,7 +609,8 @@ static void after_forced(void) {
 		 * gives its own for a win): random battles again */
 		D.challenge = false;
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
-		if (D.duel) { duel_verdict(won, emu_battle_unwatch()); D.pet_refreshed = false; }
+		if (D.red_fight) D.red_fight = false;
+		else if (D.duel) { duel_verdict(won, emu_battle_unwatch()); D.pet_refreshed = false; }
 		else if (tourney_fighting()) tourney_battle_over(won, emu_battle_unwatch(), darkbn6_power_ran());
 		else if (relay_fighting()) relay_battle_over(won, emu_battle_unwatch());
 		else if (run.side_kind == LAYER_CROSSTALK) crosstalk_over(won);
@@ -721,6 +729,10 @@ static void arrival_update(void) {
 	if (!D.area_card && !cinema_busy() && !boss_cinematic() && !boss_fighting() && !talk_busy()) {
 		if (D.beat[0] && echo_start_arrival()) beat_said();
 		else if (D.after_call && boss_done() && talk_start(D.objs.guardian.navi == SUPER_CYBEAST ? den_call_words() : secret_call_words(), FACE_MEGAMAN)) {
+			if (D.objs.guardian.navi == SUPER_BASS && bass_promise()) {
+				profile.heard |= HEARD_BASS;
+				profile_save();
+			}
 			D.after_call = false;
 		}
 	}

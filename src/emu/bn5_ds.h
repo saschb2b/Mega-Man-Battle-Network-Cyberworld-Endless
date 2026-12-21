@@ -40,6 +40,14 @@
 #define BN5_DS_LIB_NAVI_HP    0xF1DB8u
 #define BN5_DS_SOUL_FACES     0x4A6300u
 #define BN5_DS_SOUL_PALS      0x4A2AC0u
+#define BN5_DS_VIEW_PL00      0x1C9800u
+#define BN5_DS_VIEW_PSHL58    0x75CE10u
+#define BN5_DS_VIEW_PL0D      0x751000u
+#define BN5_DS_VIEW_SOL_TIME  0x75CE00u
+#define BN5_DS_SOL_TIME       0x41770u
+#define BN5_DS_PL00_SIZE      0x6174u
+#define BN5_DS_PSHL58_SIZE    0x243Cu
+#define BN5_DS_PL0D_SIZE      0x8F2Cu
 #define BN5_DS_VIEW_FACES     0x7411FCu
 #define BN5_DS_VIEW_PALS      0x742ADCu
 #define BN5_DS_VIEW_LISTS     0x03272Cu

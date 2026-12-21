@@ -2,7 +2,7 @@
 title: シークレットエリア
 summary: シークレットエリアは、エグゼ6のウラインターネット0の見た目をした、寄り道の1レイヤー。ScrtData3つで開く金色のゲートの先にあり、1度クリアしたあとはフォルテが待っています。
 categories: Areas, BN6_areas
-sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c
+sources: docs/world/level-design/identity.md, docs/world/level-design/generator.md, docs/world/level-design/set-pieces.md, docs/world/level-design/props.md, docs/game/progression/structure.md, docs/game/bosses/guardians.md, src/net/net_pieces.c, src/core/pacing.c, src/core/run.c, src/core/rom.c, docs/game/meta/forms.md
 image: clips/bass-arrival.gif
 caption: シークレットエリアのアリーナにフォルテが現れる
 infobox:
@@ -43,7 +43,7 @@ ScrtDataはエグゼ6のだいじなもので、深いレイヤーの青い[[Mys
 
 ## ガーディアン
 
-ここのブルースはSPで戦います。クリアしたあとは、フォルテがその場所に立ちます。
+[[ProtoMan|ブルース]]SPのコピーを倒してランを終えると、Sマークが付きます。次のランで[[Bass|フォルテ]]を倒し、さらに次の訪問でフォルテSPに勝つと、[[BassCross_and_SolCross|フォルテクロスの2色]]が手に入ります。
 
 ## 歴史
 

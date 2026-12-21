@@ -3,7 +3,7 @@ type: Feature
 title: "5. Jobs (the Request BBS)"
 description: "Jobs on the Request BBS (`jobs.c`, `director_jobs.c`, `request_bbs.c`, issue #88): three townsfolk post a request each visit on BN6's own Request BBS at AsterLand, Lan takes one at most, the asker pays at the next visit or the courier in Lan's HP in their name, and how vows work."
 tags: [world, home]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T04:05:48Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:30:57Z }
 ---
 
 # 5. Jobs (the Request BBS)
@@ -175,7 +175,7 @@ visit begun with MegaMan's HPMemory at BN6's cap of 1000, where they would
 count for nothing, [the cash rate above](#picking-a-prize) replaces
 issue 967's retail conversion); while
 one holds, the heal is no heal for L, the arrow or the room before the
-arena (L names the vow and the dealer's MiniEnrg), and a Recovery
+arena (L names the vow and a dealer's [heal](../../game/economy/subchips.md) if still available), and a Recovery
 Mr.Prog's patch asks first ("Patch up anyway?", on No). A vow's reminder
 waits for the act's card and arrival words, which it had ended unseen.
 When a run ends holding a request, its asker says so at the next run's

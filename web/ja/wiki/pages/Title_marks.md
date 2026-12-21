@@ -2,7 +2,7 @@
 title: タイトルのマーク
 summary: タイトル画面に付くマーク。エグゼ6のタイトルのマークそのもので、プロフィールが達成した実績をあらわす。
 categories: Between_runs
-sources: docs/game/meta/title-marks.md, docs/game/meta/library.md, docs/game/meta/beastout-helper.md, docs/GUIDE.md, src/core/meta.h
+sources: docs/game/meta/title-marks.md, docs/game/meta/library.md, docs/game/meta/beastout-helper.md, docs/GUIDE.md, src/core/meta.h, docs/game/meta/forms.md
 redirects: Marks, Title_screen_marks
 image: shots/marks.png
 caption: マークがそろったタイトル画面
@@ -38,6 +38,7 @@ infobox:
 
 ## メモ
 
+- [[BassCross_and_SolCross|フォルテクロスの2色]]は金色のゲートの奥でフォルテSPを倒すと手に入ります。フォルテのマークは不要です。
 - フォルテのマークの実績は、助っ人の獣化も開きます（[[Unlocks|開くもの]]）。開くのは実績のほうで、NEW GAMEのためにやめたランでも届きます。マークはまとめを待ちます。
 - Sのマークの実績は、短いネットからウラインターネットへの闇の道も開きます。[[PET]]のキーアイテムにDarkPassとして出ます。
 - [[Colours|ロックマンのカラー]]のパレットのうち2つは、マークと一緒に手に入ります。フォルテのマークでGregar、円盤でHazard。

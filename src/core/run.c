@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "bn5_cross.h"
 #include "data.h"
 #include "rom.h"
 #include "game.h"
@@ -522,7 +523,9 @@ int run_debug_form;
 void run_setup_form(int form, int soul) {
 	if (form <= RUN_FORM_MIX || form >= RUN_FORMS) form = RUN_FORM_CROSS;
 	run.form = (uint8_t)form;
-	run.soul_start = (uint8_t)(form >= RUN_FORM_SOUL_BN5 && soul >= 1 && soul <= 12 ? soul : 0);
+	bool regular = form >= RUN_FORM_SOUL_BN5 && soul >= 1 && soul <= 12;
+	run.soul_start = (uint8_t)(regular || bn5_cross(soul) ? soul : 0);
+	if (run.soul_start) run.cross = 0;
 }
 
 int navi_hp(int navi, int version) {

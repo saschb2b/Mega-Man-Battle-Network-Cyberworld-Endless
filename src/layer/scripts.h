@@ -22,6 +22,9 @@
  * a kanji ("ProtoMn" and one came out of a Mystery Data). */
 void chat_marks_install(void);
 
+/* A Red Data crystal's own archive. Its choice runs from script zero. */
+uint32_t red_data_words(int chip, int code, int taken, int trap, bool trapped);
+
 /* Where a heal's amount lies in its archive's script bytes (TextArchive's
  * buf; -1 none, a heal to full): ts_start_heal's two bytes and the HP said,
  * HEAL_GOT_LEN characters, so the amount can be set again in place once

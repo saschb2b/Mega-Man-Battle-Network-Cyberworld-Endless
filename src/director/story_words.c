@@ -21,7 +21,9 @@
 #include "nets_words.h"
 #include "powers.h"
 #include "rivals.h"
+#include "rom.h"
 #include "save.h"
+#include "super_lines.h"
 #include "weekly.h"
 
 /* The net's version: the Nest rebuilds it, one stronger, each time its
@@ -49,6 +51,9 @@ void beat_said(void) {
  * in his `version`: before a first battle MegaMan senses him, never names
  * him (docs/game/meta/what-megaman-knows.md); the Cybeast a growl the beast in
  * him answers, Bass a dark signal he has felt somewhere before */
+/* The stolen voice on the walk. The second call comes back at the stone. */
+const char *bass_call_words(int call) { return call == 1 ? "Lan...? Can you hear me?" : "Answer me,Lan..."; }
+
 static const char *super_arrival(int navi, int version, bool known) {
 	if (navi == SUPER_CYBEAST)
 		return known ? "@M The bottom again,Lan...|@B GRRRRR...|@M The Cybeast's back. I can feel it.|@L Then we beat it again!"
@@ -57,6 +62,9 @@ static const char *super_arrival(int navi, int version, bool known) {
 	if (!known)
 		return "@M Whoa... So this is the Secret Area.|@M There's a signal in here... Pure darkness.|@M I've felt it before... But where?|"
 			"@L *gulp* Stay sharp,MegaMan!";
+	if (version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 1)
+		return "@L MegaMan... When they tried to delete Bass...|@M Yeah?|@L D'you think he called out to Dr.Cossak?|"
+			"@M ...|@L ...Did anybody answer?";
 	if (version == SUPER_BASS_BX) return "@M Bass is here,Lan...|@M But his signal... It's like the Cybeast's!|@L What!? How!?";
 	return "@M He's here,Lan. Bass.|@M I can feel him waiting.|@L Then let's show him how strong we got!";
 }
@@ -312,16 +320,30 @@ const char *mail_words(int navi) {
  * copy (and at its first clear, the signal that brings Bass there); after
  * Bass, who he is (docs/game/bosses/super-bosses.md) */
 const char *secret_call_words(void) {
-	if (run.boss_order[BIOME_SECRET] == SUPER_BASS)
-		return rival(SUPER_BASS)->megaman_won == 1
-			? "@C Lan,it's Chaud.|@C That was Bass. The real one.|@C Officials have chased him for years.|"
-			  "@M He's hunting the Net's strongest copies...|@L Then we'll be the ones to stop him!"
-			: "@C Bass again,Lan?|@C ...Hmph. Not bad.|@C Stay on your guard.";
+	if (run.boss_order[BIOME_SECRET] == SUPER_BASS) {
+		int wins = rival(SUPER_BASS)->megaman_won;
+		if (wins == 1)
+			return "@C That was Bass. The real one.|@C Dr.Cossak made him to act on his own.|"
+				"@M Then the Elite Corps tried to delete him...|@L That scar...|"
+				"@C His Get Ability Program kept him alive.|@C He took his enemies' powers.|"
+				"@M But why take my voice...?|@C Ask him.|@C He's back at the golden gate.";
+		if (wins == 2) {
+			if (!xrom_loaded(XROM_BN5_DS_US))
+				return "@C Lan,that file Bass left...|@C He took the lock off himself.|@M I'll hang on to it,Lan.";
+			return "@C Lan,that file Bass left...|@C He took the lock off himself.|@M Lan! I can use his power!!|"
+				"@N MegaMan got:\nBassCross Gold!!|@N MegaMan got:\nBassCross Silver!!|"
+				"@N Choose either in Power at jack-in.|@M Ready,Lan?|@L You bet!!";
+		}
+		if (bass_promise())
+			return "@C Lan,there's still a line open to your PET.|@C It's Bass. Want me to cut it?|"
+				"@L ...|@L Leave it open,Chaud.";
+		return "@C Bass again,Lan?|@C ...Hmph. Not bad.|@C Stay on your guard.";
+	}
 	if (profile.marks & MARK_SECRET)
 		return "@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|"
 			"@M The Nest can even copy ProtoMan...|@L Then we'd better stay on guard!";
-	return "@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|"
-		"@C And Lan... Officials picked up another signal down there.|@C Not a copy's. Something real.|@M Something... real?";
+	return "@C Lan,it's Chaud.|@C ProtoMan's been in my PET all day.|@M Then we fought a copy!?|"
+		"@C Wait... A Navi by the golden gate.|@M Another copy!?|@C No. He's on his own.|@C No PET. No operator.";
 }
 
 /* Dad's call once the Cybeast's data is taken: it is deleted, and the Net

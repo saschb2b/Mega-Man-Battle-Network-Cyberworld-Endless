@@ -32,24 +32,27 @@
 
 static int cmp_int(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
 
-static void battle_stats(const Encounter *e, int *hp, int *dmg, int *top) {
+static bool battle_stats(const Encounter *e, int *hp, int *dmg, int *top) {
+	bool navi = false;
 	*hp = *dmg = 0;
 	*top = 0;
 	for (int i = 0; i < e->nfoes; ++i) {
 		const Foe *f = &e->foes[i];
+		navi |= f->kind == FOE_NAVI;
 		int h, d;
 		if (f->kind == FOE_ROCK || !enemy_stats(f->id, &h, &d)) continue;
 		*hp += h;
 		if (d > *dmg) *dmg = d;
 		if (f->version > *top) *top = f->version;
 	}
+	return navi;
 }
 
 /* Returns how many battles lay past the band's limits. */
 static int battles(FILE *out, int depth, int biome, int kind, const char *label) {
 	static int hps[ROLLS];
 	/* an opening battle aims low but may take the act's whole band */
-	PacingBand band = pacing_band(depth, kind == ENC_CHALLENGE, false);
+	PacingBand band = pacing_band(depth, encounter_challenge(kind), false);
 	int over = 0, navis = 0, maxdmg = 0, versions[6] = { 0 }, families[FAMILY_MASK_BITS] = { 0 }, gems = 0, blocks = 0, older = 0;
 	for (int r = 0; r < ROLLS; ++r) {
 		Encounter e = make_encounter(depth, biome, kind);
@@ -70,9 +73,8 @@ static int battles(FILE *out, int depth, int biome, int kind, const char *label)
 		gems += gem;
 		blocks += block;
 		int hp, dmg, top;
-		battle_stats(&e, &hp, &dmg, &top);
-		bool navi = false;
-		for (int i = 0; i < e.nfoes; ++i) navi |= e.foes[i].kind == FOE_NAVI;
+		bool navi = battle_stats(&e, &hp, &dmg, &top);
+		if (kind == ENC_RED_DATA && (navi || !e.nfoes)) ++over;
 		if (navi) { ++navis; hps[r] = 0; continue; }   /* a challenge's SP navi keeps his own HP */
 		hps[r] = hp;
 		if (dmg > maxdmg) maxdmg = dmg;
@@ -111,6 +113,7 @@ static int territories(FILE *out, int act, int loop, int biome) {
 			for (int d = first; d <= last; ++d) flagged += battles(out, d, biome, ENC_NORMAL, "native");
 			flagged += battles(out, first, biome, ENC_EASY, "opening");
 			if (act < 6) flagged += battles(out, first + 1, biome, ENC_CHALLENGE, "challenge");
+			for (int d = first; d < last; ++d) if (d >= 2) flagged += battles(out, d, biome, ENC_RED_DATA, "red data");
 			loot_layer_nets(-1, -1);
 			continue;
 		}
@@ -134,6 +137,7 @@ static int act_area(FILE *out, int act, int loop, int b, uint32_t seed) {
 	flagged += battles(out, first, b, ENC_EASY, "opening");
 	if (first == 1) flagged += battles(out, first, b, ENC_FIRST, "first");
 	if (act < 6) flagged += battles(out, first + 1, b, ENC_CHALLENGE, "challenge");
+	for (int d = first; d < last; ++d) if (d >= 2) flagged += battles(out, d, b, ENC_RED_DATA, "red data");
 	loot_layer_nets(-1, -1);
 	return flagged + territories(out, act, loop, b);
 }
@@ -423,8 +427,8 @@ static void jobs_report(FILE *out) {
  * Net Dealer's, by the chips' tiers */
 static void home_shop_report(FILE *out) {
 	static const char *const tiers[] = { "common", "uncommon", "rare", "mega", "legendary" };
-	fprintf(out, "\nHome's shops: the SubChip seller's keys for the act ahead (id x stock at price; beside them BN6's MiniEnrg, FullEnrg, "
-		"SneakRun and Untrap at its prices) by act; an order at twice a Net Dealer's price, one a visit:");
+	fprintf(out, "\nHome's shops: the SubChip seller's keys for the act ahead (id x stock at price; one healing sale, "
+		"plus SneakRun and Untrap) by act; an order at twice a Net Dealer's price, one a visit:");
 	for (int t = 0; t < 5; ++t) fprintf(out, " %s %d", tiers[t], 2 * 100 * (5 << t));
 	fprintf(out, "\n");
 	for (int act = 0; act < 7; ++act) {

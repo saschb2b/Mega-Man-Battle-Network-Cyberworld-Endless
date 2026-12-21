@@ -38,9 +38,17 @@ typedef struct {
 #define SUB_FULL_ENERGY 0x81
 #define SUB_SNEAK_RUN   0x82
 #define SUB_UNTRAP      0x83
+#define SUB_HALF_ENERGY 0x84   /* LocEnemy's slot, never sold in a run */
 #define SUB_UNLOCKER    0x85   /* opens a purple Mystery Data (issue #41) */
 #define ITEM_RUSH_FOOD  0x2C   /* calls Rush across a gap: as many held as its panels, one eaten (issue #14) */
 #define ITEM_WWW_ID     0x44   /* opens the Undernet's skull doors, every one of a run (issue #47) */
+
+/* The three heals share one sale. The PET and the second screen use the
+ * same names. NULL for any other item. */
+const char *shop_heal_name(int id);
+bool shop_dealer_has_heal(void);
+void shop_heal_frame(void);
+void shop_home_new_act(void);
 
 /* Writes the stock of shop `shop`; false before the game has set up its
  * data. `kept`: over a saved state's list in RAM, an entry it holds keeps

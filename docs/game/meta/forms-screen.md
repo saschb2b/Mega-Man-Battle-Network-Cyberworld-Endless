@@ -3,7 +3,7 @@ type: Design
 title: "The forms screen"
 description: "The forms screen (issue #774): a PET screen of ours that lists the run's Crosses in BN6's folder editor's two windows, CROSSSELECT's five and the spares, swapped freely at no cost, and the run's Souls with their kind; CROSSSELECT then lists the five in BN6's order."
 tags: [game, meta, pet, ui]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-22T15:10:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:07:48Z }
 sources:
   - id: issue-774
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/774"
@@ -53,7 +53,7 @@ BN6's own pieces, no new art:
 - **The band** names it FORMS; at its right end the count of
   CROSSSELECT's rows filled in a pill (`5/5`), as FOLDER EDIT's 30/30.
   Where the run holds both Crosses and Souls, their pages stand on the
-  band as tags (CROSS, SOUL), as the Library's entries; L and R turn
+  band as tags (CROSS, UNITE), as the Library's entries; L and R turn
   between them.
 - **The Crosses' page is the folder editor's two windows**: CROSSSELECT's
   five on the left, the other Crosses held on the right (SPARE), each in
@@ -67,10 +67,10 @@ BN6's own pieces, no new art:
   cursor goes to the other window; A there swaps the two; B puts the
   Cross back. Left and Right go between the windows, Up and Down along
   one. With five or fewer held nothing is a spare, and A buzzes.
-- **The Souls' page** lists each Soul the run holds, BN5's and then BN4's
-  in their games' numbers, by its name and the kind of chip it takes to
-  unite, nothing to equip (a run never holds two
-  of a kind under issue #774's forms).
+- **The UNITE page** lists the Souls and the [special power](forms.md#double-team-ds-crosses)
+  brought through Power. Each row says which chip it takes. The name
+  matches the battle command, including for a CROSS run with BassCross
+  or SolCross. There is nothing to equip here.
 - **KeyItem's INFORMATION box** under them says what the cursor's row is:
   a Cross's name, the attacks that hit it twice as hard and what it does
   more; a Swap question while a Cross is taken up; a Soul's chip.
