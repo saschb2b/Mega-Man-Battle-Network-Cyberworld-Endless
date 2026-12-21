@@ -5,12 +5,16 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## 0.29.1 (2026-12-21)
 
-The game is back on screen in touch browsers. Liberation shows every
-Order Point, and loud passages in Double Team DS music play more cleanly.
+The game is back on screen in touch browsers. Wander the Virus Den
+without a surprise battle, see every Order Point in Liberation and
+hear cleaner music from Double Team DS.
 
 - **Play on a phone or tablet.** On some browsers the game ran behind
   a blue background after you picked your ROMs. The picture and touch
   controls now fill the screen. Thanks to IronSour.
+- **Walk the Virus Den in peace.** Random battles could interrupt a
+  visit, even bringing ProtoMan SP onto a broken field. They now stay
+  out of the Den. Thanks to Desticler.
 - **Count on the gauge.** The number and bar in Liberation now show
   every total from zero to eight, including that last point you can
   still spend. Thanks to HUB3180.
