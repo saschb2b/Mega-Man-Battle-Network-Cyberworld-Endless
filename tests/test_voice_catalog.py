@@ -98,6 +98,12 @@ def read(src, header=HEADER):
 
 
 def main():
+    # A compiler diagnostic that mentions the array used to take its first line's id.
+    _, headings = read('''
+static const char *const words[] = { "USA ROMS ONLY" };
+_Static_assert(sizeof words / sizeof *words == 1, "one heading for each screen");
+''')
+    check([e['text'] for e in headings.values()] == ['USA ROMS ONLY'], 'only the heading belongs to the screen')
     r, by = read(SOURCE)
     # adjacent literals and a #define'd one joined; a ternary's two branches
     check(by['far_words:0']['text'] == "Far off.|@M It's a winding walk", f"far_words:0 {by.get('far_words:0', {}).get('text')!r}")
