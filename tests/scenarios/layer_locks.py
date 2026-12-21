@@ -37,6 +37,25 @@ OPEN_CLOUD = [
 ]
 
 
+def cube_teller(seed, depth, navi, *, off=0, rumor=False):
+    """Ask the actual bystander, even when the layer has lost track of its teller."""
+    start = f'CYBERWORLD_STATE_POS=map --scene emu --seed {seed} --run-depth {depth} --dev quiet --setup endless,0,0,0,0,{off}'
+    return dict(START=start, STEPS=ARRIVE + [
+        ('expect', 'block~pcode cube'),
+        ('expect', 'locks=1'),
+        ('expect', 'pcode=untold'),
+        ('expect', 'heard=no'),
+        ('do', f'by {navi}; wait 10; press A; wait 60'),
+        ('expect', 'chat=open'),
+        ('repeat', 'press A; wait 30', 'held=none', 24),
+        ('expect', 'pcode=told'),
+        ('expect', 'heard=yes' if rumor else 'heard=no'),
+        ('do', 'by block; wait 10; press A; wait 60'),
+        PAGED,
+        ('expect', 'locks=0'),
+    ])
+
+
 def rush_bridge(start, approach):
     return dict(START=f'{start} --talk rushfood:10', STEPS=ARRIVE + [
         ('keep', 'rushfood bluetaken'),
@@ -67,6 +86,10 @@ MANY = {
         *AT_LOCK,
         ('expect', 'locks=0'),
     ]),
+    # The only bystander knows both the code and the guardian's name.
+    'cube-teller-has-a-rumor': cube_teller(6, 10, 'npc', rumor=True),
+    # Without the Virus Battler, the fourth bystander still knows the code.
+    'cube-teller-without-battler': cube_teller(1, 7, 'npc4', off=8),
     # a toll's cube: Yes pays its zenny and it opens
     'toll-paid': dict(START=f'{TOLL} --talk zenny:10', STEPS=ARRIVE + [
         ('expect', 'locks=1'),

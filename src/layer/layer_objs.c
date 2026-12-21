@@ -318,19 +318,22 @@ static bool skull_here(void) {
 /* The first bystander on an act's first layer passes on the net's word
  * about its guardian, where MegaMan has never battled him: who he is and a
  * rumor, no moves (docs/game/meta/what-megaman-knows.md; MegaMan himself had
- * said it, and how could he know?). His script, -1 none. */
-static int rumor_talk(TextArchive *text, LayerObjs *out, int face) {
+ * said it, and how could he know?). He still gives his own clue after
+ * the rumor, even when he's the layer's only bystander. */
+static int rumor_talk(TextArchive *text, LayerObjs *out, int face, int clue) {
 	int navi = run_layer_guardian();
 	/* (a list-6 navi's face has its sprite's number) */
 	if (run.side_kind != LAYER_NORMAL || layer_in_act(run.depth) != 0 || !navi || guardian_known(navi) || out->nchoices >= LAYER_MAX_CHOICES)
-		return -1;
+		return clue;
 	/* (a super boss's: what the net feels of him, and nothing heard, as he
 	 * goes unnamed till met: docs/game/bosses/super-bosses.md) */
-	if (super_boss(navi)) return rumor_words(navi) ? ta_say(text, face, rumor_words(navi)) : -1;
-	if (!guardian_rumor(navi)) return -1;
+	if (!super_boss(navi) && !guardian_rumor(navi)) return clue;
+	const char *words = rumor_words(navi);
+	if (!words) return clue;
 	/* (heard, MegaMan names him for the rest of the act: the director
 	 * watches the flag as a choice) */
-	return ta_say_flag(text, face, rumor_words(navi), layer_heard_flag(out, OBJ_NPC));
+	int heard = super_boss(navi) ? -1 : layer_heard_flag(out, OBJ_NPC);
+	return ta_say_flag(text, face, words, heard, clue);
 }
 
 /* The layer's last bystander, whose place a flame of darkness takes (the
@@ -343,7 +346,7 @@ static int last_bystander(void) {
 	return last;
 }
 
-static int bystander_talk(TextArchive *text, LayerObjs *out, int i, int first, int said, int who);
+static int bystander_talk(TextArchive *text, LayerObjs *out, int i, int said, int who);
 
 /* Where the flame of darkness stands (docs/game/meta/): in the last
  * bystander's place, else, where the services and data took all the map's
@@ -414,21 +417,19 @@ static void bystander(Install *in, Talker *tk, int i) {
 	/* (the first of them from the layer's seed) */
 	tk->sprite = ((run.layer_seed * 2654435761u >> 28) + (unsigned)*said) & 1 ? layer_objs_bystander2 : layer_objs_bystander;
 	if (emu_debug_on()) fprintf(stderr, "bystander %d: list 6 %d at %d %d\n", *said, tk->sprite, tk->x, tk->y);
-	tk->script = bystander_talk(text, out, i, *said ? -1 : base + *said, *said, tk->sprite);
+	tk->script = bystander_talk(text, out, i, *said, tk->sprite);
 	if (tk->script < 0) tk->script = ta_say(text, tk->sprite, npc_line(run.depth, base + *said));
 	++*said;
 }
 
-/* A bystander's talk with a part to play: the first's rumor of the act's
- * guardian (`first` >= 0), a P-Code's teller's, an invisible path's
- * hint (issue #46), the second's whisper (`said`, rumor_lines.c); -1 for his
- * own line. */
-static int bystander_talk(TextArchive *text, LayerObjs *out, int i, int first, int said, int who) {
-	int rumor = first >= 0 ? rumor_talk(text, out, who) : -1;
-	if (rumor >= 0) return rumor;
-	if (i == layer.teller - 1) return ta_pcode_teller(text, who, blockers_pcode(), LAYER_PCODE_FLAG);
-	if (i == layer.hinter - 1)
-		return ta_say(text, who, hinter_words());
+/* A bystander can give both the first rumor and a clue. Only a free
+ * bystander takes a DarkChip rumor or the second's whisper. */
+static int bystander_talk(TextArchive *text, LayerObjs *out, int i, int said, int who) {
+	int clue = -1;
+	if (i == layer.teller - 1) clue = ta_pcode_teller(text, who, blockers_pcode(), LAYER_PCODE_FLAG);
+	else if (i == layer.hinter - 1) clue = ta_say(text, who, hinter_words());
+	if (!said) clue = rumor_talk(text, out, who, clue);
+	if (clue >= 0) return clue;
 	int dark = dark_rumor_due ? ta_dark_rumor(text, who) : -1;
 	dark_rumor_due = false;
 	if (dark >= 0 && emu_debug_on()) fprintf(stderr, "rumor: BN6's own words on DarkChips, bystander %d\n", said);

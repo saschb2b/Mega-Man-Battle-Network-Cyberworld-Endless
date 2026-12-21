@@ -54,9 +54,9 @@ void ta_heal_bytes(int amount, uint8_t a[2], uint8_t got[HEAL_GOT_LEN]);
  * a flame's whole price again after a No (session 78). layer_objs.h's
  * LAYER_TOLD_BASE; `told` -1: every talk whole. */
 typedef struct { int flag, told; } ScriptsChoice;
-/* Words that set `flag` as they are said (a bystander's news the director
- * keeps: docs/game/meta/what-megaman-knows.md). */
-int ta_say_flag(TextArchive *t, int face, const char *s, int flag);
+/* A bystander's news (docs/game/meta/what-megaman-knows.md). Set `flag`
+ * as it is said, then go on to script `next` (either -1 for none). */
+int ta_say_flag(TextArchive *t, int face, const char *s, int flag, int next);
 /* The greeting's last flag opens the PET's challenge. Only accepting
  * on that screen sets c.flag. */
 int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms);

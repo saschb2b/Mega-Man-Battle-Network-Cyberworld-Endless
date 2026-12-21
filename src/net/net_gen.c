@@ -777,6 +777,9 @@ static void drop_battler(void) {
 		if (layer.obj[i].type == OBJ_BATTLER) {
 			memmove(&layer.obj[i], &layer.obj[i + 1], (size_t)(layer.nobj - i - 1) * sizeof *layer.obj);
 			--layer.nobj;
+			/* The two Navis' places in the list count from one. */
+			if (layer.teller > i + 1) --layer.teller;
+			if (layer.hinter > i + 1) --layer.hinter;
 			return;
 		}
 }
