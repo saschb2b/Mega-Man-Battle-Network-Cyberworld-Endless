@@ -109,6 +109,34 @@ static bool ds_music_level(FILE *out) {
 	return ok;
 }
 
+/* A sum that wraps in MP2K's signed byte can jump almost a full scale
+ * in a single sample. Flag steps over 70% of the 255-unit range before
+ * filtering, including frame boundaries. 0.29.0 had 880 in this pass. */
+static bool ds_music_peaks(FILE *out) {
+	int jumps = 0, songs = 0;
+	for (int i = 0; i < jukebox_song_count; ++i) {
+		const JukeSong *song = &jukebox_songs[i];
+		if (song->game != SLOT_BN5) continue;
+		if (!mp2k_init()) return false;
+		mp2k_song_start_in(SLOT_BN5, song->song);
+		int prev[2] = { 0 }, before = jumps;
+		for (int frame = 0; frame < 60 * 70; ++frame) {
+			mp2k_frame();
+			const int8_t *side[] = { mp2k_mix_right(), mp2k_mix_left() };
+			int n = mp2k_per_frame();
+			for (int ch = 0; ch < 2; ++ch) for (int j = 0; j < n; ++j) {
+				int delta = side[ch][j] - prev[ch];
+				if (delta > 180 || delta < -180) ++jumps;
+				prev[ch] = side[ch][j];
+			}
+		}
+		if (jumps != before) fprintf(out, "BN5 song %d: %d large sample jumps\n", song->song, jumps - before);
+		++songs;
+	}
+	fprintf(out, "BN5 music: %d large sample jumps across %d songs\n", jumps, songs);
+	return songs > 0 && !jumps;
+}
+
 /* Let every recording finish. An empty result, a stuck loop and
  * collapsed stereo all fail independently of the music probes. */
 static bool recording(int id) {
@@ -217,7 +245,8 @@ bool rom_content_audio(FILE *out, int slot, const char *name) {
 	}
 	fprintf(out, "%s Jukebox %d/%d audible\n", name, played, tracks);
 	if (slot != SLOT_BN6 && !guest_themes(out, slot, name)) return false;
-	if (slot == SLOT_BN5) return ds_music_level(out) && ds_effects(out) && ds_recordings(out) && tracks > 0 && played == tracks;
+	if (slot == SLOT_BN5)
+		return ds_music_level(out) && ds_music_peaks(out) && ds_effects(out) && ds_recordings(out) && tracks > 0 && played == tracks;
 	if (slot == SLOT_BN4) {
 		int theme = xsong_sound_slot(XROM_BN4_RED_SUN_US, BN4_SONG_BRACKET);
 		if (theme < 0 || xsong_copy_of(theme, NULL) != BN4_SONG_BRACKET || !copied(slot, BN4_SONG_BRACKET, theme, true)) {

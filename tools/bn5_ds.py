@@ -123,6 +123,19 @@ def boards(gba, ds, view, h):
         check(word(view, rec + offset) == BUS + start and view[start:end] == gba[start:end], label + ' prepared panel list')
     print(f'Liberation boards: {lib["MISSION_COUNT"]} maps, {panels} panels and all list terminators')
 
+    # lib_piece_gauge reads a digit tile and a mask at each possible count.
+    # Compare every count, including those a playthrough might never show.
+    digits = lib['HUD_DIGITS'] - BUS
+    masks = lib['HUD_MASKS'] - BUS
+    for key, start, size in (('HUD_DIGITS', digits, 10 * 32), ('HUD_MASKS', masks, 8 * lib['OP_MAX'] + 4)):
+        source = h['LIB_' + key]
+        check(ds[source:source+size] == gba[start:start+size], f'Liberation DS {key}')
+    for op in range(lib['OP_MAX'] + 1):
+        tile, mask = digits + 32 * op, masks + 8 * op
+        check(view[tile:tile+32] == gba[tile:tile+32], f'Order Points digit {op}')
+        check(word(view, mask) == word(gba, mask), f'Order Points mask {op}')
+    print(f'Liberation gauge: digits and bar masks match for 0 through {lib["OP_MAX"]} Order Points')
+
 
 def chips(gba, ds, files, header):
     h = constants('bn5.h', 'BN5_')

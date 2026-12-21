@@ -51,6 +51,18 @@ int rom_ds_adpcm(int sample, int *index, unsigned code) {
 
 typedef enum { MELODY, DRUM, EFFECT } WaveKind;
 
+/* MP2K adds voices in signed bytes. An overflowing sum flips a peak
+ * to the other sign. Keep unit gain up to the knee, then approach
+ * the ceiling smoothly. See docs/multirom/music.md. */
+static int music_peak(int sample) {
+	enum { KNEE = 60, CEILING = 74, ROOM = CEILING - KNEE };
+	int excess = abs(sample) - KNEE;
+	if (excess <= 0) return sample;
+	int span = ROOM + excess;
+	int level = KNEE + (ROOM * excess + span / 2) / span;
+	return sample < 0 ? -level : level;
+}
+
 /* Averaging and then interpolating the PCM rolls off the top of the
  * music twice. Compensate with a three-tap high shelf, once on import.
  * Keep both neighbours unfiltered, including the wrap at a loop. */
@@ -59,7 +71,7 @@ static void brighten(uint8_t *pcm, unsigned len, unsigned loop) {
 	for (unsigned i = 0; i < len; ++i) {
 		int sample = (int8_t)pcm[i], next = i + 1 < len ? (int8_t)pcm[i + 1] : end;
 		int out = sample + (2 * sample - prev - next) * 3 / 8;
-		pcm[i] = (uint8_t)(out < -128 ? -128 : out > 127 ? 127 : out);
+		pcm[i] = (uint8_t)music_peak(out);
 		prev = sample;
 	}
 }
