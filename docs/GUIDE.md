@@ -1570,6 +1570,12 @@ facing the enemies in that battle. A faint gold infinity mark stays in
 the top right during play. Pause on the closing logo to scan the QR
 code for the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/).
 
+In a race against ProtoMan, the opening gives you his time to beat.
+Both clocks appear during the fight. In a no-hit race, **NO HITS**
+changes to **HIT** if a hit counts against you. The closing card shows
+the verdict, so you can see how you won the battle and still lost the
+race. A NetBattle against ProtoMan has no clock.
+
 **Watch a saved battle.** Open **Navi Log** on the title menu or the
 PET. Press **SELECT** to switch from **Emblems** to **Replays**, or tap
 the Replays tab. The newest clips come first. **L** and **R** turn pages.

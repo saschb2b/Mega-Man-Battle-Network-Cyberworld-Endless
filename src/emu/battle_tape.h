@@ -16,13 +16,15 @@ struct ARMCore;
 
 /* emu.c, between frames only. */
 struct mCore *tape_source(void);
-void tape_begin(struct mCore *core);
+void tape_begin(struct mCore *core, bool race);
+/* The race clock seen after the frame, zero while hidden. */
+void tape_clock(uint32_t elapsed, bool hit);
 unsigned tape_finish(void);
 void tape_drop(void);
 /* Restore the cartridge before loading the opening snapshot on a
  * private core. Run a frame for each input. A mismatch fails the export. */
 bool tape_rewind(struct mCore *other);
-bool tape_step(void);
+bool tape_step(uint32_t *elapsed, bool *hit);
 
 /* Called only on the source core, in order, even on a threaded build. */
 extern bool tape_live;

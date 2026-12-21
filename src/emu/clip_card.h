@@ -3,6 +3,7 @@
 #define CW_CLIP_CARD_H
 
 #include "clip_video.h"
+#include "director.h"
 #include "emu.h"
 #include "foes.h"
 
@@ -17,6 +18,8 @@ typedef struct {
 	int names, foes;
 	struct { char name[32]; int count; } foe[MAX_FOES];
 	int x[MAX_FOES + 1], y[MAX_FOES + 1];  /* starting panel centres, player first */
+	DuelDisplay duel;
+	DuelFinish finish;
 	int tries;
 	ClipShot *shot;
 } ClipMatch;

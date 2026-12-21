@@ -16,6 +16,9 @@
  * hook end in the instruction mGBA actually ran in place of its BKPT. */
 enum { TAPE_KEYS, TAPE_BYTE, TAPE_HALF, TAPE_WORD, TAPE_BYTES, TAPE_HALT, TAPE_REG, TAPE_EXEC, TAPE_END };
 #define TAPE_ARG 0x0FFFFFFFu
+/* The race's extra word can only count up to the number of frames
+ * that fit in the tape, leaving the high bit for a counted hit. */
+#define TAPE_HIT 0x80000000u
 #define TAPE_PAGE 4096u
 #define TAPE_PAGES (EMU_ROM_SIZE / TAPE_PAGE)
 /* Allocation guard. A player may leave the game at chip select all day. */
@@ -26,9 +29,9 @@ static struct {
 	struct mCore *source, *other;
 	uint8_t *old[TAPE_PAGES];
 	uint32_t *log;
-	size_t n, room, read;
+	size_t n, room, read, clock_at;
 	unsigned frames, played;
-	bool failed, mismatch;
+	bool failed, mismatch, race;
 	uint32_t check;
 } T;
 
@@ -39,9 +42,10 @@ void tape_drop(void) {
 	memset(&T, 0, sizeof T);
 }
 
-void tape_begin(struct mCore *core) {
+void tape_begin(struct mCore *core, bool race) {
 	tape_drop();
 	T.source = core;
+	T.race = race;
 	tape_live = true;
 }
 
@@ -81,8 +85,20 @@ static void preserve(uint32_t addr, size_t n) {
 
 void tape_keys(uint32_t keys) {
 	if (!tape_live) return;
-	uint32_t *p = reserve(1);
-	if (p) { *p = keys & TAPE_ARG; ++T.frames; }
+	uint32_t *p = reserve(T.race ? 2 : 1);
+	if (!p) return;
+	*p = keys & TAPE_ARG;
+	++T.frames;
+	if (T.race) {
+		T.clock_at = T.n - 1;
+		p[1] = 0;
+	}
+}
+
+/* Reserve beside the keys, fill after the director sees this frame.
+ * Hooks in between may have grown and moved the log. */
+void tape_clock(uint32_t elapsed, bool hit) {
+	if (!T.failed && T.clock_at) T.log[T.clock_at] = elapsed | (hit ? TAPE_HIT : 0);
 }
 
 void tape_write(uint32_t a, uint32_t v, unsigned width) {
@@ -188,10 +204,15 @@ bool tape_rewind(struct mCore *other) {
 	return true;
 }
 
-bool tape_step(void) {
+bool tape_step(uint32_t *elapsed, bool *hit) {
 	struct mCore *c = T.other;
 	uint32_t keys = take(TAPE_KEYS);
 	if (T.mismatch) return false;
+	if (T.race) {
+		uint32_t clock = T.log[T.read++];
+		*elapsed = clock & ~TAPE_HIT;
+		*hit = (clock & TAPE_HIT) != 0;
+	}
 	c->setKeys(c, keys);
 	c->runFrame(c);
 	if (++T.played == T.frames) {

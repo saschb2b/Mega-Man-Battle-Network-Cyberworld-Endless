@@ -47,7 +47,7 @@ its course, a tuple each:
   ('link', MODE)                  the link to it broken a way of
                                   scenarios_online.LINKS's (refused, closed
                                   as made, the upgrade cut, a message cut)
-  ('clip', KIND)                  no clip (none), or one decodable win or loss video with sound
+  ('clip', KIND[, DUEL])          no clip (none), or one decodable win or loss video with sound
   ('damage', FILE)                the saves' FILE cut to half its bytes
   ('untouched', FILE)             ... and still those bytes: no game wrote it
 
@@ -108,7 +108,7 @@ UNTIL = 6000     # an until's most frames, where the step names none
 REPEAT = 12      # a repeat's most times
 KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'keep': (1, 1), 'same': (1, 1), 'moved': (2, 2),
          'restart': (1, 1), 'server': (1, 1), 'link': (1, 1), 'sleep': (1, 1),
-         'damage': (1, 1), 'untouched': (1, 1), 'clip': (1, 1)}
+         'damage': (1, 1), 'untouched': (1, 1), 'clip': (1, 2)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
 ROMS = {'bn5': '251ac54ed93e680a64b2fc51f2b806d6b768acfc', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
 BN4_BLUE = '5e017c803ddc768efb8010314b46bc17e9757f71'
@@ -184,6 +184,8 @@ def problems(name, s):
             out.append(f'{name}: step {i} {step!r}: {e.code}')
         if kind == 'clip' and step[1] not in ('none', 'win', 'loss'):
             out.append(f'{name}: step {i}: clip expects none, win or loss')
+        if kind == 'clip' and len(step) == 3 and (step[1] == 'none' or step[2] not in ('race', 'hit', 'netbattle')):
+            out.append(f'{name}: step {i}: expected race, hit or netbattle in a saved movie')
         if kind == 'until' and len(step) == 3 and not isinstance(step[2], int):
             out.append(f'{name}: step {i} {step!r}: its last is a number')
         if kind == 'repeat' and (len(step) > 3 and not isinstance(step[3], int) or len(step) > 4 and not isinstance(step[4], (int, float))):
@@ -529,13 +531,13 @@ def step_run(h, step, state, kept, roms=None):
         quit_game(h)
         return start(h, step[1], False, roms)
     elif kind == 'clip':
-        check_clip(h, step[1], state)
+        check_clip(h, step[1], state, *step[2:])
     elif kind in ('damage', 'untouched'):
         damage(h, step, state, kept)
     return state, 0
 
 
-def check_cards(path, state, last):
+def check_cards(path, state, last, duel):
     """Decode through the last picture. Keep the two hits, a battle frame
     and the signature. A silent or blank game cannot hide between cards."""
     frames = [11, 25, 66, last]
@@ -571,9 +573,39 @@ def check_cards(path, state, last):
         raise Failed('missing gold infinity on the last frame', state)
     if sum(min(c) > 210 for c in region(closing, 138, 228, 26, 116)) < 3800:
         raise Failed('missing download code on the last frame', state)
+    for card in (reveal, closing):
+        letters = sum(min(c) > 210 for c in region(card, 0, 240, 149, 156))
+        if (letters > 140) != bool(duel):
+            raise Failed('wrong challenge caption on a movie card', state)
 
 
-def check_clip(h, kind, state):
+def check_race(path, state, duel):
+    """Read the rival clock from the encoded fight, including both sides of a hit."""
+    data = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-threads', '1', '-i', path,
+                                    '-vf', 'crop=80:34:158:18,format=gray,settb=1/30,setpts=N', '-r', '30', '-f', 'rawvideo', 'pipe:1'])
+    size = 80 * 34
+    clocks = []
+    for i in range(66 * size, len(data) - 48 * size, size):
+        panel = data[i:i+size]
+        rival = panel[12*80:19*80]
+        # RIVAL in pale blue and a white time on the dark panel.
+        if sum(v > 225 for v in rival) < 50 or sum(v < 90 for v in rival) < 370:
+            continue
+        if sum(175 < rival[80*y+x] < 225 for y in range(7) for x in range(3, 32)) < 55:
+            continue
+        clocks.append(sum(v > 220 for v in panel[22*80:29*80]))
+    if duel == 'netbattle':
+        if clocks:
+            raise Failed('race clock on an untimed NetBattle', state)
+        return
+    if len(clocks) < 5:
+        raise Failed('missing ProtoMan race clock in the movie', state)
+    # NO HITS fills 87 bright pixels in the third row, HIT only 39.
+    if duel == 'hit' and not (max(clocks[:5]) > 75 and 24 < min(clocks[-5:]) < 60):
+        raise Failed('expected NO HITS followed by HIT in the movie', state)
+
+
+def check_clip(h, kind, state, duel=None):
     """Both movie tracks, from the matchup to the last frame."""
     folder = os.path.join(h, 'data', 'replays')
     files = os.listdir(folder) if os.path.isdir(folder) else []
@@ -591,7 +623,9 @@ def check_clip(h, kind, state):
         if (video['codec_name'], video['width'], video['height'], int(video['nb_frames'])) != (
                 'h264', 240, 160, pictures):
             raise Failed(f'wrong picture or frame count for {frames} GBA frames and both cards', state)
-        check_cards(path, state, pictures - 1)
+        check_cards(path, state, pictures - 1, duel)
+        if duel:
+            check_race(path, state, duel)
         pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-threads', '1', '-i', path,
                                        '-map', '0:a', '-f', 's16le', 'pipe:1'])
         if (audio['codec_name'], audio['sample_rate'], audio['channels']) != ('pcm_s16le', '32000', 2):
