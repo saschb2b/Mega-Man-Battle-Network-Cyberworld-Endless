@@ -7,33 +7,14 @@
 #include "cafe_game.h"
 #include "director.h"
 #include "gfx.h"
-#include "pet_look.h"
 #include "platform.h"
-#include "rom.h"
 #include "text.h"
 
 static void pulse(int x, int y, int t);
 
-/* Gregar alone has the Navi portrait and punch machine, as
- * in Guts Quake. Bring the fist down on the same beat. */
-static void punch(int x, int y, bool left, int t) {
-	int lift = t < 0 ? 0 : t < 18 ? t : t < 26 ? (26 - t) * 18 / 8 : 0;
-	int strike = t < 18 ? 0 : t < 26 ? (t - 18) * 3 : 24;
-	int bounce = t >= 26 && t < 32 ? (32 - t) / 2 : 0;
-	look_box(x - 22, y - 86 + bounce, 44, 52, LOOK_NAVY);
-	Anim face = { .spr = sprite_get(SPR_MUGSHOT, FACE_GUTS) };
-	sprite_draw_scaled(&face, x, y - 60 + bounce, 1, !left, 255);
-	Sprite *fist = sprite_get(SPR_ATTACK, 98);
-	if (fist) sprite_draw_frame(fist, 0, 0, x + (left ? -1 : 1) * (strike + 4), y + 4 - lift / 2, left, 0, FX_HALF);
-}
-
 static void hammer(int x, int y, bool left, int t) {
-	const XRom *z = &XR[XROM_BN4_RED_SUN_US];
-	Sprite *s = z->data ? sprite_get_rom(z->data, z->layout->sprite_lists, SPR_NAVI, 2) : NULL;
-	if (sprite_frame_count(s, 6) < 6) {
-		punch(x, y, left, t);
-		return;
-	}
+	Sprite *s = cafe_gutsman();
+	if (!s) return;
 	bool swing = t >= 0 && t < 35;
 	int frame = t < 6 ? 0 : t < 12 ? 1 : t < 16 ? 2 : t < 20 ? 3 : t < 26 ? 4 : 5;
 	sprite_draw_frame(s, swing ? 6 : 0, swing ? frame : 0, x, y, left, 0, 0);

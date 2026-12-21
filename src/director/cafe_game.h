@@ -37,6 +37,7 @@ void cafe_clerk(int x, int y, int pose, int step);
 void cafe_call(int face, int x, int y, int tick);
 void cafe_mega(int x, int y, int pose, int step, bool flip);
 void cafe_actor(int face, int pose, int time, int x, int y, int jump);
+struct Sprite *cafe_gutsman(void);
 void cafe_burst(int x, int y, int tick, bool water);
 void cafe_caption(int x, int y, const char *s, bool gold);
 void cafe_title(int x, int y, const char *s);

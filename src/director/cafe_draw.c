@@ -122,6 +122,13 @@ void cafe_actor(int face, int pose, int time, int x, int y, int jump) {
 	sprite_draw_frame(s, pose, time / hold % count, x, y - jump, false, 0, FX_NO_SHADOW);
 }
 
+/* Red Sun and Blue Moon share the BN4 slot. Only partial test
+ * fixtures can start without it. */
+Sprite *cafe_gutsman(void) {
+	const XRom *bn4 = &XR[XROM_BN4_RED_SUN_US];
+	return bn4->data ? sprite_get_rom(bn4->data, bn4->layout->sprite_lists, SPR_NAVI, 2) : NULL;
+}
+
 void cafe_burst(int x, int y, int tick, bool water) {
 	if (tick < 0 || tick > 22) return;
 	for (int i = 0; i < 9; ++i) {

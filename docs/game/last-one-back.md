@@ -55,8 +55,7 @@ Walk past to leave the invitation open, or talk to GutsMan.
 
 GutsMan links up with MegaMan in a flash of gold. They start back
 to back in the middle of Liberation’s **Surrounded** field. GutsMan drops in, hammers his flank and gets out of the way.
-With Red Sun present he uses his battle animation. Gregar alone shows
-his portrait and the punch from [Guts Quake](netcafe.md#what-they-play).
+He uses the same BN4 battle animation as in [Guts Quake](netcafe.md#what-they-play).
 That’s his one scripted strike. MegaMan finishes his own side with
 the dive folder. The [Battle Lab](battle-lab.md#the-battle) restores
 the snapshot after a win, loss or retreat. HP, chips, currency,

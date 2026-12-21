@@ -3,7 +3,6 @@
 #include "cafe_game.h"
 #include "bn6.h"
 #include "bn6_expression.h"
-#include "rom.h"
 #include "bn6_families.h"
 #include "chatbox.h"
 #include "friend_words.h"
@@ -72,31 +71,12 @@ static void lights(const CafeGame *g, int x, int y) {
 	}
 }
 
-/* In Gregar alone GutsMan runs a punch machine from the big screen. */
-static void booth(const CafeGame *g, int x, int y, int t) {
-	int height = t < SLAM - 4 ? t * 32 / (SLAM - 4) : t < SLAM ? (SLAM - t) * 8 : 0;
-	int bounce = t >= SLAM && t < SLAM + 8 ? (SLAM + 8 - t) / 2 : 0;
-	for (int i = 0; i < 2; ++i) {
-		int u = x + 157 + 55 * i;
-		fill_rect(u, y + 100, 13, 26, LOOK_EXIT);
-		fill_rect(u + 2, y + 100, 9, 24, LOOK_METAL_LO);
-		fill_rect(u + 2, y + 100, 3, 24, LOOK_METAL_HI);
-	}
-	look_tag(x + 164, y + 104, 67, 14, "GUTSMAN", LOOK_NAVY_LO);
-	look_box(x + 143, y + 3, 92, 103, LOOK_NAVY);
-	Anim face = { .spr = sprite_get(SPR_MUGSHOT, g->face) };
-	sprite_draw_scaled(&face, x + 189, y + 54 + bounce, 2, false, 255);
-	Anim fist = { .spr = sprite_get(SPR_ATTACK, 98) };
-	sprite_draw_scaled(&fist, x + 138, y + 134 - height, 1, true, 255);
-}
-
 /* BN4's hammer windup uses the same ankle pivot as its recovery.
  * Follow through before the next punch. The gloved hand meets the
  * leading edge of the two shock waves at SLAM. */
 static void hammer(const CafeGame *g, int x, int y, int t) {
-	const XRom *z = &XR[XROM_BN4_RED_SUN_US];
-	Sprite *s = z->data ? sprite_get_rom(z->data, z->layout->sprite_lists, SPR_NAVI, 2) : NULL;
-	if (sprite_frame_count(s, 6) < 6) { booth(g, x, y, t); return; }
+	Sprite *s = cafe_gutsman();
+	if (!s) return;
 	Anim body = { .spr = s };
 	int u = x + 171, v = y + 125;
 	if (g->finish) {

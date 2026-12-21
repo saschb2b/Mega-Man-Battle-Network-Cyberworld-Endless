@@ -370,9 +370,8 @@ game described above.
 * [Roll challenges MegaMan to tag](../research/lan-and-friends.md#what-to-listen-for)
   before a tournament in Red Sun. This time they swap roles.
 * [GutsMan's hammer](https://gamefaqs.gamespot.com/pc/402921-mega-man-battle-network-legacy-collection/faqs/49840/boss-data)
-  gives the player a reason to watch the ground. With BN4 alongside
-  Gregar he winds up and strikes in person. With Gregar alone,
-  he works a punching machine from the big screen.
+  gives the player a reason to watch the ground. His windup and
+  strike come from the player’s copy of Red Sun or Blue Moon.
 * Glide gets to try his [advice on the ACDC BBS](../research/lan-and-friends.md)
   about using Wind on Catacks. Nobody has to rush an answer.
 * [Mick's Navi worries about Mick in the fire](../research/lan-and-friends.md#mick-and-tab-already-have-a-life-in-central-town)

@@ -168,8 +168,8 @@ MANY = {
             ('do', 'press A; wait 130'), ask(2), pick(2), FREE, ('same', 'friend0 chips folder'),
         ]),
     'quake': dict(
-        GUARDS="Start in safety, dodge five slams, replay with a different opener and leave freely. Gregar alone needs no extra Navi sheet.",
-        START=HOME, STEPS=QUAKE + [
+        GUARDS="Start in safety, dodge five slams, replay with a different opener and leave freely.",
+        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [
             ('keep', 'friend1 hp zenny'), DODGE, ('expect', 'quake~wave 4 lane 1 safe 1'), ('expect', 'quake~hits 0'),
             ('do', 'wait 90'), ask(2), pick(1), ('expect', 'quake~safe 1 age 0'), ('same', 'friend1 hp zenny'),
         ] + LEAVE),
@@ -395,7 +395,7 @@ MANY['rescue-mail'] = dict(
            ('restart', FLAG + 'hp'), ('do', 'wait 160'), ('expect', 'mail=3 unread 1')])
 MANY['rescue-front'] = dict(
     GUARDS="GutsMan takes the Gunner. He waits for MegaMan on the guardian floor and brings two different Navis back up on later floors.",
-    START=DRILL, STEPS=MEET + TEAM + START_DRILL + [
+    START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + START_DRILL + [
         ('expect', 'enemypanels=52+12+62'), ('expect', 'enemyhp=3'),
     ] + SWING + [
         ('expect', 'hammer~hit target 133'), ('expect', 'patrolface=right'),
@@ -411,7 +411,7 @@ MANY['rescue-front'] = dict(
     ]])
 MANY['rescue-rear'] = dict(
     GUARDS="The mirrored field starts with MegaMan facing the two Gunners. GutsMan clears only the Mettaur.",
-    START=DRILL, STEPS=MEET + TEAM + [('do', 'press DOWN; wait 30')] + START_DRILL + [
+    START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + [('do', 'press DOWN; wait 30')] + START_DRILL + [
         ('expect', 'enemypanels=21+62+13'), ('expect', 'enemyhp=3'),
     ] + SWING + [
         ('expect', 'hammer~hit target 1 tick'), ('expect', 'patrolface=left'),
@@ -420,7 +420,7 @@ MANY['rescue-rear'] = dict(
     ])
 MANY['rescue-practice'] = dict(
     GUARDS="Pass on the exercise, try it and lose. The club stays for a retry without charging the run.",
-    START=DRILL.replace('onehit', 'fragile'), STEPS=MEET + TEAM + [
+    START=DRILL.replace('onehit', 'fragile'), NEEDS=('bn4',), STEPS=MEET + TEAM + [
         ('do', 'wait 60; press B; wait 60'), FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
         HELLO, ask(3),
     ] + START_DRILL + [
@@ -441,7 +441,7 @@ MANY['rescue-off'] = dict(
 
 MANY['rescue-leave'] = dict(
     GUARDS="Leaving from the first Custom screen cancels the hammer and leaves the exercise open.",
-    START=DRILL, STEPS=MEET + TEAM + START_DRILL + [
+    START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + START_DRILL + [
         ('do', 'wait 60; press L; wait 60'), RESULT, ('expect', 'hammer~ready target 133 tick 0'),
         PAGED, FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
     ])
