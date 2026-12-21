@@ -111,6 +111,8 @@ def pages_of(wiki, name):
         langs = [a for a in p.lang_links if a.get('hreflang') == other]
         check(len(langs) == 1 and p.site(langs[0].get('href', '')) + 'index.html' == LANGS[other] + rest + 'index.html',
               f'{me}: the bar links to the same page in {other}')
+        design = [p.site(u) for u, classes in p.urls if 'design' in classes]
+        check(design == [LANGS[lang] + 'design/'], f'{me}: the bar links to Design in {lang}')
         check('umami.saschb2b.com/script.js' in p.text, f'{me}: the visit counter as the other pages have it')
         check(p.text.count('<h1') == 1, f'{me}: one first-level heading, the title')
         check(len(p.ids) == len(set(p.ids)), f'{me}: no id twice ({sorted(i for i in set(p.ids) if p.ids.count(i) > 1)})')
