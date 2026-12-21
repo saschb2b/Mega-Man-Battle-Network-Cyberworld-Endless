@@ -13,7 +13,7 @@ tools/itch_art.py) and the systems it runs on, and link buttons to the
 download page, the browser build and the full notes. Where the release has
 a trailer on YouTube (docs/project/youtube.md, as dev holds it: the video
 goes up after the tag), a second message right after it holds the video's
-link alone, which Discord plays in place.
+link alone, which Discord plays in place. Skip trailers already shared by the owner.
 
   DISCORD_RELEASES_WEBHOOK  the channel webhook's address (a secret: never
                             in the repository); none, and nothing is sent
@@ -46,6 +46,8 @@ NAME = 'Cyberworld Endless'
 COLOUR = 0x08BD73   # the site's green (web/assets/site.css, --green)
 SYSTEMS = 'Windows · macOS · Linux · Android · iOS · PortMaster · 3DS · Switch · Vita · PSP · PS4 · PS5 · browser'
 OUT = os.path.join(ROOT, '.build', 'discord')
+# Shared by the owner before the release (docs/project/discord.md, Releases there).
+TRAILERS_ALREADY_SHARED = {'0.29.0'}
 # (Discord's limits on a message's embed: docs.discord.com, Embed limits)
 LIMITS = {'title': 256, 'description': 4096, 'footer': 2048, 'author': 256, 'total': 6000, 'content': 2000}
 DESCRIPTION_ROOM = 3000   # the description's share, the rest left to the title and footer
@@ -129,7 +131,9 @@ def youtube_tables():
 
 
 def trailer_video(version, tables=None):
-    """The release's trailer on YouTube, where docs/project/youtube.md lists it; None where it is not up yet"""
+    """The YouTube link still to post beside this release, if any."""
+    if version in TRAILERS_ALREADY_SHARED:
+        return None
     for table in (youtube_tables() if tables is None else tables):
         m = re.search(r'^\| ' + re.escape(version) + r' \| <(https://youtu\.be/[^>]+)>', table, re.M)
         if m:
@@ -248,6 +252,11 @@ def main():
     tag = a.tag if a.tag.startswith('v') else 'v' + a.tag
     rel = release(tag)
     video = trailer_video(rel['version'])
+    if rel['version'] in TRAILERS_ALREADY_SHARED:
+        if not a.dry_run:
+            print(f'{tag}: the owner already shared the trailer on Discord')
+        if a.video_only:
+            return
     if a.video_only:
         if not video:
             sys.exit(f'{tag}: no trailer of {rel["version"]} in docs/project/youtube.md (dev\'s or main\'s) yet')
@@ -292,7 +301,7 @@ def main():
     if video:
         answer = send(webhook, video_post(rel, video), None)
         print(f'{tag}: the trailer posted beside it, message {answer.get("id")}')
-    else:
+    elif rel['version'] not in TRAILERS_ALREADY_SHARED:
         print(f'{tag}: no trailer on YouTube yet; once it is up: gh workflow run discord-release.yml -f tag={tag} -f video_only=true')
 
 

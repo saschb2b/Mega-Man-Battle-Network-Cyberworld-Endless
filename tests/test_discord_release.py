@@ -61,6 +61,9 @@ expect('components' in m, 'the original keeps its buttons')
 TABLE = '| Trailer | Video | Up |\n| --- | --- | --- |\n| 0.24.0 | <https://youtu.be/dzqTUNPFKKU> | 2026-11-25 |\n'
 expect(dr.trailer_video('0.24.0', [TABLE]) == 'https://youtu.be/dzqTUNPFKKU', 'a listed trailer found')
 expect(dr.trailer_video('0.24.1', [TABLE]) is None and dr.trailer_video('0.24.0', ['', TABLE]), 'an unlisted one not; a later table read')
+shared = '| 0.29.0 | <https://youtu.be/DQAx9Gz4MXg> | 2026-12-20 |'
+expect(dr.trailer_video('0.29.0', [shared]) is None, 'skip the trailer the owner already posted')
+expect(dr.trailer_video('0.30.0', [shared.replace('0.29.0', '0.30.0')]) is not None, 'other releases still share trailers')
 v = dr.video_post(rel, 'https://youtu.be/dzqTUNPFKKU')
 expect(v['content'].endswith('\nhttps://youtu.be/dzqTUNPFKKU') and 'embeds' not in v, 'the video message: its link, no embed')
 expect(v['allowed_mentions'] == {'parse': []}, 'the video message pings nobody')
