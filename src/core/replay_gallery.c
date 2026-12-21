@@ -10,15 +10,17 @@
 
 #include "android_call.h"
 #include "audio.h"
+#include "clip_mov.h"
 #include "compat.h"
 #include "controls_prompt.h"
 #include "game.h"
 #include "pet_panel.h"
 #include "pixfont.h"
 #include "replay_player.h"
+#include "touch.h"
 
 enum {
-	PAGE = 4, LINES = 7,
+	PAGE = 4, LINES = 7, DWELL = 24,
 	GRID_X = 80, GRID_Y = 30, CELL_W = 74, CELL_H = 60,
 	DETAIL_X = 6, DETAIL_W = 68, ACTION_Y = 96, PAGE_Y = 135,
 };
@@ -28,6 +30,12 @@ static struct {
 	Clip *clips;
 	int count, at, generation, loaded;
 	Preview page[PAGE];
+	ReplayMovie *sample;
+	SDL_Texture *motion;
+	int dwell;
+	unsigned frames;
+	SDL_Point pointer;
+	bool outside;
 	bool open, file, copied;
 	const char *action, *error;
 	char lines[24][96];
@@ -83,7 +91,17 @@ static void scan(void) {
 	if (G.count) qsort(G.clips, G.count, sizeof *G.clips, newest);
 }
 
+static void stop_sample(void) {
+	replay_close(G.sample);
+	if (G.motion) SDL_DestroyTexture(G.motion);
+	G.sample = NULL;
+	G.motion = NULL;
+	G.dwell = 0;
+	G.frames = 0;
+}
+
 static void clear_page(void) {
+	stop_sample();
 	for (int i = 0; i < G.loaded; ++i)
 		if (G.page[i].image) SDL_DestroyTexture(G.page[i].image);
 	memset(G.page, 0, sizeof G.page);
@@ -91,14 +109,40 @@ static void clear_page(void) {
 	G.generation = P.textures_lost;
 }
 
-static void preview(void) {
-	if (G.generation != P.textures_lost) clear_page();
+static void load_thumbnail(void) {
 	int at = G.at / PAGE * PAGE + G.loaded;
 	if (at >= G.count || G.loaded == PAGE) return;
 	char path[640];
 	movie_path(path, G.clips[at].name);
 	Preview *p = &G.page[G.loaded++];
-	p->image = replay_thumbnail(path, &p->seconds);
+	ReplayMovie *movie = replay_open(path, true);
+	if (!movie) return;
+	p->seconds = replay_length(movie) / CLIP_RATE;
+	p->image = replay_thumbnail(movie, NULL);
+	replay_close(movie);
+}
+
+/* Keep the four stills. Only the focused cell needs a moving texture.
+ * The video-only reader never takes over the menu's sound or controls. */
+static void preview(void) {
+	if (G.generation != P.textures_lost) clear_page();
+	load_thumbnail();
+	if (G.outside || G.dwell < 0 || !G.page[G.at % PAGE].image) return;
+	if (G.dwell < DWELL) { ++G.dwell; return; }
+	if (!G.sample) {
+		char path[640];
+		movie_path(path, G.clips[G.at].name);
+		G.sample = replay_open(path, true);
+	}
+	G.dwell = DWELL - 1; /* A 30 fps movie on the 60 Hz menu clock. */
+	SDL_Texture *frame = G.sample ? replay_thumbnail(G.sample, G.motion) : NULL;
+	if (!frame) {
+		stop_sample();
+		G.dwell = -1; /* Keep the still until the player changes selection. */
+		return;
+	}
+	G.motion = frame;
+	++G.frames;
 }
 
 bool gallery_open(void) { return G.open; }
@@ -132,6 +176,7 @@ void gallery_toggle(void) {
 		memset(&G, 0, sizeof G);
 	} else {
 		G.open = true;
+		G.pointer = (SDL_Point){ -1, -1 };
 		scan();
 		if (G.count) choose_action();
 	}
@@ -148,6 +193,7 @@ bool gallery_back(void) {
 static void select_clip(int at) {
 	if (at < 0 || at >= G.count || at == G.at) return;
 	if (at / PAGE != G.at / PAGE) clear_page();
+	else stop_sample();
 	G.at = at;
 	choose_action();
 	G.error = NULL;
@@ -161,6 +207,7 @@ static void turn(int by) {
 }
 
 static void play(void) {
+	stop_sample();
 	char path[640];
 	movie_path(path, G.clips[G.at].name);
 	G.error = replay_play(path) ? NULL : "Can't play clip";
@@ -169,6 +216,7 @@ static void play(void) {
 
 static void file_action(void) {
 	if (!G.action) return;
+	stop_sample();
 	G.error = NULL;
 #if defined(__ANDROID__) || defined(__APPLE__)
 	if (!share(true)) { G.action = NULL; return; }
@@ -200,6 +248,28 @@ static void scroll(int by) {
 	G.top = SDL_max(0, SDL_min(G.top + by, G.rows - LINES));
 }
 
+static int cell_at(SDL_Point p) {
+	SDL_Rect cells = { GRID_X, GRID_Y, CELL_W * 2, CELL_H * 2 };
+	if (!SDL_PointInRect(&p, &cells)) return -1;
+	int i = G.at / PAGE * PAGE + (p.x - GRID_X) / CELL_W + (p.y - GRID_Y) / CELL_H * 2;
+	return i < G.count ? i : -1;
+}
+
+/* A parked mouse must never pull focus back from a controller. */
+static void hover(void) {
+#ifdef CW_DESKTOP
+	SDL_Point p;
+	if (touch_shown()) return;
+	platform_pointer(&p.x, &p.y);
+	if (p.x == G.pointer.x && p.y == G.pointer.y) return;
+	G.pointer = p;
+	int at = cell_at((SDL_Point){ p.x - P.core_x, p.y - P.core_y });
+	G.outside = at < 0;
+	if (G.outside) stop_sample();
+	else select_clip(at);
+#endif
+}
+
 void gallery_update(void) {
 	if (replay_playing()) {
 		if (btn_pressed(BTN_A)) replay_pause();
@@ -213,6 +283,8 @@ void gallery_update(void) {
 		else if (btn_repeat(BTN_DOWN)) scroll(1);
 		else if (btn_pressed(BTN_A)) copy_path();
 	} else if (G.count) {
+		hover();
+		if (btn_pressed(BTN_LEFT | BTN_RIGHT | BTN_UP | BTN_DOWN | BTN_L | BTN_R)) G.outside = false;
 		if (btn_repeat(BTN_LEFT)) select_clip((G.at + G.count - 1) % G.count);
 		else if (btn_repeat(BTN_RIGHT)) select_clip((G.at + 1) % G.count);
 		else if (btn_repeat(BTN_UP)) select_clip(SDL_max(0, G.at - 2));
@@ -245,9 +317,9 @@ static void grid_tap(SDL_Point p) {
 		turn(p.x < DETAIL_X + DETAIL_W / 2 ? -1 : 1);
 		return;
 	}
-	SDL_Rect cells = { GRID_X, GRID_Y, CELL_W * 2, CELL_H * 2 };
-	if (!SDL_PointInRect(&p, &cells)) return;
-	int at = G.at / PAGE * PAGE + (p.x - GRID_X) / CELL_W + (p.y - GRID_Y) / CELL_H * 2;
+	int at = cell_at(p);
+	if (at < 0) return;
+	G.outside = false;
 	if (G.at == at) play();
 	else select_clip(at);
 }
@@ -328,7 +400,8 @@ static void grid(int x, int y) {
 		SDL_Rect r = { x + GRID_X + 4 + CELL_W * (i % 2), y + GRID_Y + 3 + CELL_H * (i / 2), 66, 44 };
 		fill_rect(r.x - 1, r.y - 1, r.w + 2, r.h + 2, LOOK_EDGE);
 		if (G.page[i].image) {
-			SDL_RenderCopy(P.renderer, G.page[i].image, NULL, &r);
+			SDL_Texture *image = G.at % PAGE == i && G.motion ? G.motion : G.page[i].image;
+			SDL_RenderCopy(P.renderer, image, NULL, &r);
 			char duration[24];
 			unsigned sec = G.page[i].seconds;
 			snprintf(duration, sizeof duration, PIXFONT_PLAY " %u:%02u", sec / 60, sec % 60);
@@ -376,6 +449,7 @@ void gallery_draw(int x, int y) {
 void gallery_describe(FILE *f) {
 	const char *mode = replay_playing() ? (replay_paused() ? "paused" : "playing") : G.file ? "file" : "grid";
 	fprintf(f, "category Replays\nreplays %d\nreplay %s\npreviewcount %d\n", G.count, mode, G.loaded);
+	fprintf(f, "previewframes %u\n", G.frames);
 	if (G.count) fprintf(f, "movie %s\n", G.clips[G.at].name);
 	if (G.error) fprintf(f, "replayerror %s\n", G.error);
 }

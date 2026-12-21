@@ -128,14 +128,19 @@ in the [Navi Log](../../game/meta/achievements.md). The owner chose
 the Route screen’s two tabs to keep the title menu the same height.
 L and R turn pages on either tab. The gallery reads the data folder’s
 `replays/` directory on entry, newest timestamp first. It keeps four
-thumbnails for the visible page. Leaving a movie returns to the same
-selection. A damaged movie can still be located. [^gallery]
+thumbnails for the visible page. After 24 ticks on one clip, a silent
+preview replaces its still. Moving to another clip restores the still
+immediately. A desktop pointer moves focus only when the mouse moves.
+Leaving a movie returns to the same selection. A damaged movie can
+still be located. [^gallery]
 
 The gallery reads the movie, so it works after a restart without the
 battle tape, the original run or a separate catalog. The reader accepts
 the QuickTime layout and AVC configuration from the game’s encoder.
-For a thumbnail it goes to the third key frame, past the opening matchup
-when available. Full playback starts at the first picture.
+The preview loops over up to two seconds near each end of the battle,
+skipping the matchup and closing cards. It seeks directly to each
+key frame and decodes at 30 fps without opening the audio track.
+Opening the movie closes the preview and starts at the first picture.
 [h264bsd](../../code/third-party.md) decodes the video. [^reader]
 
 The player reads ahead on the main thread. The sound callback consumes

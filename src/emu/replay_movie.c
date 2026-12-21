@@ -6,6 +6,7 @@
 #include <string.h>
 #include <h264bsd_decoder.h>
 #include "clip_mov.h"
+#include "clip_video.h"
 #include "emu.h"
 #include "replay_aac.h"
 
@@ -24,6 +25,7 @@ struct ReplayMovie {
 	FILE *file;
 	uint8_t *index, *slice;
 	unsigned end, room, frame, packet, time, length;
+	unsigned early, late, stop;
 	Box durations;
 	Track video, sound;
 	ReplayAac *aac;
@@ -90,6 +92,22 @@ static bool header(ReplayMovie *m, uint8_t *p, unsigned size) {
 	return h264bsdDecode(&m->decoder, p, size, 0, &used) == H264BSD_RDY && used == size;
 }
 
+/* Two short passages, one near each end of the fight. Each starts on an
+ * independently decodable picture, so browsing never decodes the gap. */
+static bool preview_points(ReplayMovie *m, Box keys) {
+	if (keys.n < 12 || be(keys.p + 4) != (keys.n - 8) / 4 || m->video.count <= CLIP_CARDS) return false;
+	m->stop = m->video.count - CLIP_OUTRO;
+	for (unsigned i = 8; i + 4 <= keys.n; i += 4) {
+		unsigned at = be(keys.p + i) - 1;
+		if (at >= m->stop) break;
+		if (m->early < CLIP_INTRO) m->early = at;
+		if (at + CLIP_GOP / 2 <= m->stop) m->late = at;
+	}
+	if (m->late < m->early) m->late = m->early;
+	m->frame = m->early;
+	return m->early >= CLIP_INTRO / CLIP_GOP * CLIP_GOP;
+}
+
 static bool video_track(ReplayMovie *m, Box video, bool thumbnail) {
 	Box desc = child(video, "stsd", 0);
 	if (desc.n < 94 || memcmp(desc.p + 12, "avc1", 4)) return false;
@@ -108,10 +126,7 @@ static bool video_track(ReplayMovie *m, Box video, bool thumbnail) {
 		if (!n || n > 2048 || be(m->durations.p + 8 + i * 8) != 1) return false;
 		m->length += n;
 	}
-	/* The third key frame is past the opening matchup. */
-	Box keys = child(video, "stss", 0);
-	if (thumbnail && keys.n >= 20) m->frame = be(keys.p + 16) - 1;
-	return m->frame < m->video.count;
+	return !thumbnail || preview_points(m, child(video, "stss", 0));
 }
 
 static bool read_bytes(ReplayMovie *m, unsigned pos, void *out, unsigned size) {
@@ -196,6 +211,17 @@ const uint32_t *replay_picture(ReplayMovie *m, unsigned *until) {
 	if (!yuv || errors) return NULL;
 	h264bsdConvertToBGRA(EMU_W, EMU_H, yuv, m->pixels);
 	return m->pixels;
+}
+
+const uint32_t *replay_sample(ReplayMovie *m) {
+	if (!m->stop) return NULL;
+	if (m->frame >= m->stop || m->frame >= m->late + CLIP_GOP) m->frame = m->early;
+	else if (m->frame == m->early + CLIP_GOP) m->frame = m->late;
+	/* In very short clips the nearest key is six frames before the fight. */
+	unsigned until;
+	while (m->frame < CLIP_INTRO)
+		if (!replay_picture(m, &until)) return NULL;
+	return replay_picture(m, &until);
 }
 
 int replay_sound(ReplayMovie *m, int16_t *out) {

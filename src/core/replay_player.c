@@ -27,14 +27,11 @@ static SDL_Texture *picture(const uint32_t *pixels) {
 	return t;
 }
 
-SDL_Texture *replay_thumbnail(const char *path, unsigned *seconds) {
-	ReplayMovie *m = replay_open(path, true);
-	if (!m) return NULL;
-	unsigned until;
-	SDL_Texture *t = picture(replay_picture(m, &until));
-	*seconds = replay_length(m) / CLIP_RATE;
-	replay_close(m);
-	return t;
+SDL_Texture *replay_thumbnail(ReplayMovie *movie, SDL_Texture *image) {
+	const uint32_t *pixels = replay_sample(movie);
+	if (!image) return picture(pixels);
+	if (!pixels || SDL_UpdateTexture(image, NULL, pixels, CORE_W * 4) < 0) return NULL;
+	return image;
 }
 
 /* The audio thread owns the clock. Interpolate 32 kHz to 48 kHz,

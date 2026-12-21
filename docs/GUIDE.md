@@ -1552,9 +1552,12 @@ code for the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-
 
 **Watch a saved battle.** Open **Navi Log** on the title menu or the
 PET. Press **SELECT** to switch from **Emblems** to **Replays**, or tap
-the Replays tab. The newest clips come first. Pick a thumbnail with the
-direction pad. **L** and **R** turn pages. Press **A** to play, pause
-or resume. **B** takes you back to the same clip in the grid.
+the Replays tab. The newest clips come first. **L** and **R** turn pages.
+
+Rest the cursor on a thumbnail for a short, silent preview. You can
+also hover with a mouse or tap a different clip to select it. Press
+**A** or tap the selected clip to watch from the beginning with sound.
+Press **A** to pause or resume. **B** returns to the same clip in the grid.
 
 **Share a clip.** When **Share** appears beside the selected clip on
 Android, iPhone, iPad or Mac, press **START** and choose an app.

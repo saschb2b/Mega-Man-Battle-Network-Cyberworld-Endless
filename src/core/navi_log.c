@@ -45,6 +45,9 @@ void navi_log_open(int navigator) { navi_log_open_notice(navigator, NULL); }
 void navi_log_open_notice(int navigator, const EmblemNotice *notice) {
 	A.navigator = navigator;
 	A.open = true;
+#ifdef CW_DESKTOP
+	platform_picture_taps(true);
+#endif
 	if (notice && notice->count && achievements_available()) {
 		focus(notice->page, notice->row);
 		audio_sfx(SFX_SELECT);
@@ -58,6 +61,9 @@ void navi_log_open_notice(int navigator, const EmblemNotice *notice) {
 void navi_log_close(void) {
 	if (gallery_back()) return;
 	if (gallery_open()) gallery_toggle();
+#ifdef CW_DESKTOP
+	platform_picture_taps(false);
+#endif
 	if (achievements_available()) achievement_read(A.page, A.at);
 	A.open = false;
 	audio_sfx(SFX_CANCEL);
@@ -91,6 +97,13 @@ static void toggle(void) {
 void navi_log_update(void) {
 	if (A.tick < 60) ++A.tick;
 	if (btn_pressed(BTN_B)) { navi_log_close(); return; }
+#ifdef CW_DESKTOP
+	int x, y;
+	if (platform_tap(&x, &y)) {
+		navi_log_tap(x - P.core_x, y - P.core_y);
+		return;
+	}
+#endif
 	if (CW_BATTLE_CLIPS && (!gallery_open() || gallery_grid()) && btn_pressed(BTN_SELECT)) {
 		toggle();
 		return;

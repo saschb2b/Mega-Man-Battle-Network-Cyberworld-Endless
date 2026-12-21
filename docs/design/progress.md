@@ -43,6 +43,8 @@ Putting PIN in the title stripes separates it from the goal. Keep the action on 
 
 Keep progress legible as a number, including when a finer rule shows progress too. A new emblem opens to the earned entry. Distinguish a pinned goal from an unread one.
 
+Let the cursor settle before playing a silent preview inside the selected thumbnail. Keep the corners, duration and other clips still. Stop the preview immediately when focus moves. A player can open the full movie at any time.
+
 ## Accessibility
 
 Read progress as a number with the fine gauge hidden. Find the selected goal by its corners and distinguish a new entry from a pinned one.

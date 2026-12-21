@@ -16,7 +16,9 @@ infobox:
 
 ## Watch and share
 
-Use the direction pad to choose a clip. The newest comes first. **L** and **R** turn pages on either tab. On a keyboard the defaults are **Q** and **E** for pages and **R** or **Backspace** for **SELECT**. Press **A** to play, pause or resume. Press **B** to return to the same clip.
+Use the direction pad to choose a clip. The newest comes first. **L** and **R** turn pages on either tab. On a keyboard the defaults are **Q** and **E** for pages and **R** or **Backspace** for **SELECT**.
+
+Rest on a thumbnail to preview the battle without sound. You can also hover with a mouse or tap another clip to select it. Press **A** or tap the selected thumbnail to play from the beginning with sound. **A** pauses and resumes. **B** returns to the same clip.
 
 * **Android, iPhone, iPad and Mac** — When **Share** appears beside the selected clip, press **START** and choose an app, such as Discord. Cancelling leaves the video in the gallery.
 * **Other devices** — Press **START** for **File** to see the folder and filename. On Windows and Linux, press **A** to copy the path. Paste it into the file picker when attaching the video.
