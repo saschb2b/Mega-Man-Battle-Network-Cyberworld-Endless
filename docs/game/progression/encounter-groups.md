@@ -5,6 +5,9 @@ description: "The encounter rework, approved 11 November 2026: one pool of virus
 tags: [game, progression, multirom]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:10:41Z }
 sources:
+  - id: pairs
+    resource: "Owner's call on the 378 remaining matchups, tools/encounter_data/pairs.tsv, tools/encounter_data/pairs_cost.tsv and src/dev/pacing_groups.c"
+    title: "Complete the joint measurements under the existing limits, 21 December 2026"
   - id: rebuilt
     resource: "Owner's calls of 16 December 2026 on ordinary Endless encounters after Gregar, src/core/group_endless.c, src/core/group_pool.c and src/director/director_echo.c"
     title: "Native stats, a single easier fight and rotating formations"
@@ -19,21 +22,18 @@ sources:
 
 # Encounter groups
 
-A random battle today is one game's own formation, taken at the highest
-version that fits the act's band ([The structure](structure.md), Choosing
-battles). From act 2 one battle in four swaps one virus for a visitor of
-another net, and the deep acts pick whole battles by a coin ([One
-net](../../multirom/one-net.md), the visitors' rule; [Battle Network 4 in a
-run](../../multirom/bn4.md), Its viruses as visitors). The owner's word for
-what the added ROMs bring so far: "sprinkled here and there". With 65
-families in the engine and the coming version's goal "everything from
-everything", a wider pool should lift the whole run, not decorate it.
+An act introduces a family, gives it a partner, then brings that
+family back in a formation. The area's own battles fill the gaps. See
+[Step 3](#step-3-turned-on) for when the player meets each battle,
+[After Gregar](#after-gregar) for the rebuilt Nets and
+[The complete pair sweep](#the-complete-pair-sweep) for the current
+roster. [Encounter groups, measured](encounter-groups-measured.md)
+gives the numbers behind the choices.
 
-This page is the design as approved, what the measuring phase found, and
-what the build phase rests on. Nothing here is built: a run's battles are
-as they were. The numbers are in [Encounter groups,
-measured](encounter-groups-measured.md), from the tools of [Encounter tags
-and danger](../../devtools/encounter-tags.md).
+The November design below started from 65 families. At the time,
+[visitors](../../multirom/one-net.md) replaced one enemy in a quarter
+of battles from act 2 and a coin picked the deep's battles. The owner
+described the added ROMs as "sprinkled here and there".
 
 ## Through the game-design skill
 
@@ -850,6 +850,52 @@ families 212 times, covering 27 distinct versions. Gaia appeared
 33 times, Boomer 19, Dharma 44, Weather 80, Spidy 5 and Moloko 31.
 All 36 versions are in the roster. A sample need not draw every
 version under the existing cost and act limits.
+
+## The complete pair sweep
+
+On 21 December 2026 the owner kept the caps and enemy counts and
+approved using the missing measurements in the existing rules. A seed
+can now select different opponents or versions. Which groups fit
+can change whether a seed gets a pair or a trio. The maximum stays
+at three. The changed draw has a `LAYER_MAKE` entry.
+
+The three ROMs supply 71 installed families. Two BN4 imports are for
+summons alone. Nightmare and Marina need their own panels. This leaves
+67 families for the plain-field pair test. WindBox is included in that
+test but carries stage 3, above the mixed group's final stage of 2.
+That leaves 66 families for mixed groups at full depth. The area's own
+records can still bring the other three ordinary families.
+
+With all three ROMs, the normal bands admit 38, 44, 59, 59, 66, 66
+and 66 families by stage, version, HP and hit. The eleven templates
+under both caps can use 13, 35, 57, 50, 64, 66 and 65 respectively.
+Act 4 needs more group HP but allows less cost than act 3 (160
+instead of 200). Every eligible family fits by act 6. The Nest's
+508 cost cap leaves DarkMech out of the templates even at V1, where
+it costs 550 on its own. Actual arcs have further constraints, including
+the eased first act and the choice of a signature.
+
+Of the 2,211 distinct V1 pairs, 378 involving the six newest families
+still needed both tests. Five added at least 40 HP of pressure, 85
+added at least 100 HP of cost and three did both. The engine now
+accounts for 87 more pairs under those rules.
+
+- Catack and Spidy took 910 HP from a standing target in 20 seconds.
+  Their solo measurements added up to 530. The pair adds 380 pressure
+  at V1, enough to put it above even the Undernet's cap of 880.
+- Zomon and Weather took 310 HP standing against a solo sum of 320.
+  The fighting autopilot lost 460 HP against a sum of 50. The 410
+  extra cost catches a combination the pressure test alone misses.
+
+These are single-seed measurements with fixed positions. Higher
+versions scale the excess by the larger hit ratio. A trio includes
+each pair's excess. The resulting scores compare candidates and do
+not predict an individual player's loss. See the [measured
+tables](encounter-groups-measured.md#the-pairs-pass) and the
+[pacing report](../../devtools/pacing-report.md).
+
+For an example where a partner makes dodging harder without changing
+standing damage, see [How a formation changes the answer](formation-answers.md).
 
 ## The five calls, decided
 

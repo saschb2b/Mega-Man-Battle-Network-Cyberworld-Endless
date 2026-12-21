@@ -24,8 +24,7 @@ marked OUTSIDE when one lies past the act's band, and the Net Dealers'
 answers: per act and element, the chips 300 layers list first, with a `+`
 on those over the act's cap (stocked one, not two). Last, the Net's clock
 ([3. Going back, and the Net's clock](../world/home/going-back.md)): each act's median guardian HP at 0 to 6
-notches, beside the next act's band. The whole report takes about a
-minute.
+notches, beside the next act's band.
 
 Where BN5's ROM is beside BN6's, its families and Navis are installed as
 a core starts, and each area one of its areas dresses ([Other games' ROMs](../multirom/overview.md))
@@ -33,14 +32,17 @@ is followed by that area's battles: its own records in BN6's engine where
 it is native (issue #82's D1: rows `native`, `opening` and `challenge`,
 as the director rolls them, `xterritory_encounter`, with how many were
 the older net's); where it is not (an install that failed) a line says
-so, its layers fighting the BN6 area's own battles above. The deep's acts
-(the Undernet's, the Graveyard's, the Nest) say "the deep" and count the
-older net's battles among their rolls (about half: One net, the deep).
+so, its layers fighting the BN6 area's own battles above. These counts
+cover the area's original rolls, before an arc or a rebuilt Net replaces
+a battle. Family numbers include the full range of installed viruses.
+
 After the families, the encounter groups
 ([Encounter groups](../game/progression/encounter-groups.md)): for each ROM set the ROMs read make up (BN6 alone, with
 BN5, with BN4, with both), the pool's families by act and how many ways
 each of the eleven templates fills under the act's band, its cap on one
-hit and its pressure cap; then 300 group battles rolled for every layer
+hit and both measured caps. An installed pool family missing either solo
+measurement is flagged even if it cannot be drawn. The report then rolls
+300 group battles for every layer
 of every act's areas, and one layer of three acts on the second cycle,
 each one's HP, hit and predicted pressure read again from the ROM's
 records: lowest, median and highest HP, the hardest hit, the most
@@ -55,11 +57,27 @@ against the rows of the area's own battles (chip entries of ten, zenny
 a row, kinds of chip). Act 1's lines also list each distinct beat once
 as the `foes` step takes it (`beat 2: 1@52/200@51`), few enough to fight
 each one ([Encounter tags and danger](encounter-tags.md)).
-The arcs' last line asks every act's arc first on its second and its
+The first Net's layer table counts the families and trios that actually
+made those ordinary arc battles. It reports mean total HP, strongest hit,
+predicted pressure and predicted cost across equal samples per area.
+These are the signature encounters only. Layer 1's is the second battle
+if the player stays for it. Servers and native rolls are separate.
+
+The continuity check asks every act's arc first on its second and its
 third layer, as a CONTINUE there does, in the BN6 area and in each older
 net's area that dresses it (40 seeds each): OVER where a signature,
 partner or home differs from its first layer's
 (docs/game/progression/encounter-groups.md, Step 2).
+
+The rebuilt Net checks cover both escorts and a sample at the same
+point in act 4 of successive Nets. Layers 29, 48, 67, 86, 162, 200, 390
+and 941 use two draws per seed on the same terrain to isolate the
+[formation rules](../game/progression/encounter-groups.md#after-gregar).
+They report trio frequency, median HP and median predicted pressure
+plus cost for generated groups. A retained local rare must leave the
+entire original battle intact. It is counted separately and cannot
+contribute zero HP to the medians. A new group must preserve the
+rare's exact version. The sample does not replay a player's path or folder.
 
 Before them, each net's families as their own records set them (their
 role, stage and placements; `*` its net's own, `!` those set on special

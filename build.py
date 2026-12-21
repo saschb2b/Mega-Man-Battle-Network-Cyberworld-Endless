@@ -4785,6 +4785,8 @@ def main():
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 're_status.py'), '--lint'])
         if code == 0:   # the voice catalog's reading of C (tools/voice_catalog.py)
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_voice_catalog.py')])
+        if code == 0:   # the encounter pool's joint measurements and the tags derived from them
+            code = subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'encounter_tags.py'), 'engine', '--check'])
         if code == 0:   # tools/generated.py restore in a merge, on a repository of its own
             code = subprocess.call([sys.executable, os.path.join(ROOT, 'tests', 'test_generated.py')])
         if code == 0:   # the agents' tools (tools/cw.py and its MCP server)

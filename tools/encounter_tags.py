@@ -116,6 +116,8 @@ def measured(fams, path=None):
         return False
     rows = read_tsv(path)
     for r in rows:
+        if r['mode'] not in ('idle', 'fight'):
+            sys.exit(f'{path}: keep movement tests separate from the solo measurements')
         fam = fams.get('{}:{:02d}'.format(NETS[int(r['label'].split(':')[0])], int(r['label'].split(':')[1])))
         if not fam:
             continue
@@ -270,10 +272,14 @@ def fit(group, band, test=None, cap=None, cost=None):
         hp = sum(f.ver[v]['hp'] for f, v in zip(group, vs))
         if not band['lo'] <= hp <= band['hi'] or (best and hp <= best[1]) or (test and not test(group, band, vs)):
             continue
-        if cap is not None and (pressure_of(group, vs) is None or pressure_of(group, vs) > cap):
-            continue
-        if cost is not None and (cost_of(group, vs) is None or cost_of(group, vs) > cost):
-            continue
+        if cap is not None:
+            pressure = pressure_of(group, vs)
+            if pressure is None or pressure > cap:
+                continue
+        if cost is not None:
+            spent = cost_of(group, vs)
+            if spent is None or spent > cost:
+                continue
         best = (vs, hp)
     return best
 
@@ -416,6 +422,38 @@ def place(group, vs):
     return out
 
 
+def pair_specs(fams):
+    """Canonical V1 matchups for both passes, including families added since the last measurement."""
+    pool = sorted((f for f in fams.values() if not f.summoned and not f.bound), key=lambda f: (f.net, f.ai))
+    if len({f.ai for f in pool}) != len(pool):
+        sys.exit('groups.c needs a unique engine family number for each family in the pool')
+    for f in pool:
+        if 0 not in f.ver or f.pressure is None or not f.fight:
+            sys.exit(f'{f.key}: missing V1 or solo measurement, run encounter_danger.py families first')
+    return {f'{a.key}+{b.key}': spec_of(place([a, b], [0, 0])) for a, b in itertools.combinations(pool, 2)}
+
+
+def check_pairs(fams):
+    """An absent pair and a measured pair below the threshold both contribute zero in C."""
+    expected = pair_specs(fams)
+    errors = []
+    for file, mode in (('pairs.tsv', 'idle'), ('pairs_cost.tsv', 'fight')):
+        seen = set()
+        path = os.path.join(DATA, file)
+        for row in read_tsv(path) if os.path.exists(path) else []:
+            label = row['label']
+            if label in seen or row['mode'] != mode or expected.get(label) != row['spec']:
+                sys.exit(f'{file}: duplicate or unexpected {mode} matchup {label} ({row["spec"]})')
+            seen.add(label)
+        missing = expected.keys() - seen
+        if missing:
+            errors.append(f'{file}: missing {len(missing)} of {len(expected)} pairs including {min(missing)}. '
+                          f'Run tools/encounter_danger.py pairs --modes {mode} --out tools/encounter_data/{file}')
+    if errors:
+        sys.exit('\n'.join(errors))
+    return len(expected)
+
+
 def predicted(placed):
     """pressure_of for a battle's placed foes."""
     return pressure_of([p[0] for p in placed], [p[1] for p in placed])
@@ -543,8 +581,8 @@ def report_templates(fams, bands, pools, forms):
                 p = pool(fams, nets, band)
                 got = fillings(t, p, band)
                 mixed = sum(1 for g in got if len({f.net for f in g[0]}) > 1)
-                areas = act_areas(pools, act)
-                held = [sum(1 for g in got if any(f.key in area_families(forms, fams, b) for f in g[0])) for b in areas]
+                homes = [area_families(forms, fams, b) for b in act_areas(pools, act)]
+                held = [sum(1 for g in got if any(f.key in home for f in g[0])) for home in homes]
                 cell = f'{len(got)}' + (f' ({mixed})' if mixed else '')
                 if got and act < 4:
                     cell += f' [{min(held)}-{max(held)}]'
@@ -560,19 +598,24 @@ def report_capped(fams, bands, pools, forms):
     rows = [[ACTS[act], len(o), o[0], o[len(o) // 2], quarter_mark(o), o[-1], 100 * (act + 1)] for act, o in enumerate(own)]
     out = table(['Act', "Own battles of the act's areas", 'Predicted pressure: least', 'Median', 'Three-quarter mark (the cap)', 'Most', "MegaMan's max HP there"], rows) + ['']
     costs = [own_costs(fams, bands, pools, forms, act) for act in range(len(bands))]
-    out += ['The same battles by what they are predicted to cost the test autopilot (each family\'s HP lost deleting its V1 alone, '
-            'added up): the second cap, on what the pressure cap does not see, how long a fight lasts and what lands on a MegaMan '
-            'who lines up to shoot.', '']
+    out += ['Predicted cost for the same battles includes the measured extra loss for pairs and the measurements for '
+            'repeated enemies. This second cap accounts for attacks that land while the autopilot lines up a shot.', '']
     out += table(['Act', 'Predicted cost: least', 'Median', 'Three-quarter mark (the cap)', 'Most'],
                  [[ACTS[act], o[0], o[len(o) // 2], quarter_mark(o), o[-1]] for act, o in enumerate(costs)]) + ['']
-    for name, nets in (SETS[0], SETS[3]):
+    for name, nets in SETS:
         rows = []
+        seen = [set() for _ in bands]
         for t in TEMPLATES:
             row = [t[0]]
             for act, band in enumerate(bands):
-                n = len(fillings(t, pool(fams, nets, band), band, quarter_mark(own[act]), quarter_mark(costs[act])))
-                row.append(n or '**none**')
+                groups = fillings(t, pool(fams, nets, band), band, quarter_mark(own[act]), quarter_mark(costs[act]))
+                seen[act].update(f.key for group, _, _ in groups for f in group)
+                row.append(len(groups) or '**none**')
             rows.append(row)
+        rows.append(['Families in a legal group'] + [len(s) for s in seen])
+        rows.append(['Eligible alone, absent from groups'] + [
+            ', '.join(sorted({f.key for f in pool(fams, nets, band)} - seen[act])) or 'none'
+            for act, band in enumerate(bands)])
         out += [f'**{name}, under both caps**', ''] + table(['Template'] + ['Act ' + a if a != 'Nest' else a for a in ACTS], rows) + ['']
     return out
 
@@ -691,7 +734,7 @@ def report_pairs(fams):
         return ['The pairs\' pass was not run (`tools/encounter_danger.py pairs`).', '']
     ratios = sorted(got / own for _, _, got, own in rows if own)
     excess = sorted(got - own for _, _, got, own in rows)
-    lines = [f'{len(rows)} pairs, every two families of the pool once, each at V1 where its lean puts it, MegaMan standing: the HP he '
+    lines = [f'{len(rows)} measured pairs, each at V1 where its lean puts it, MegaMan standing: the HP he '
              f'loses in 20 seconds against the sum of the two families\' own pressures. The median pair presses '
              f'{statistics.median(ratios):.2f} of its sum ({statistics.median(excess):+.0f} HP); {sum(r > 1.25 for r in ratios)} press past 1.25 of it, '
              f'and the most any presses past it is {excess[-1]} HP. A pair {PAIR_EXTRA} HP or more past its sum is tagged '
@@ -716,6 +759,8 @@ def report_pairs(fams):
 def cmd_report(a):
     fams, bands, pools, forms, xareas, xforms, shared = load()
     have = measured(fams)
+    if a.write:
+        check_pairs(fams)
     counts = collections.Counter(f.net for f in fams.values())
     lines = ['## The families', '',
              f'{len(fams)} families in the engine with every ROM read: ' + ', '.join(f'{n} of BN{NETS[k]}' for k, n in sorted(counts.items())) + '.',
@@ -758,6 +803,7 @@ def cmd_engine(a):
     fams, bands, pools, forms, _, _, _ = load()
     if not measured(fams):
         sys.exit('no tools/encounter_data/families.tsv: tools/encounter_danger.py families first')
+    measured_pairs = check_pairs(fams)
     caps = [[quarter_mark(own(fams, bands, pools, forms, act)) for act in range(len(bands))] for own in (own_pressures, own_costs)]
     rows = []
     for f in sorted(fams.values(), key=lambda f: (f.net, f.ai)):
@@ -769,9 +815,12 @@ def cmd_engine(a):
     fair_bits = [0] * 32
     for field in fair_fields(fields_load()) or [0]:
         fair_bits[field >> 3] |= 1 << (field & 7)
+    # groups.c searches by the two engine AI indices, independent of the order on the field.
     pairs = []
-    for one, two in sorted(set(PAIRS) | set(PAIRS_COST), key=lambda k: (fams[k[0]].net, fams[k[0]].ai, fams[k[1]].net, fams[k[1]].ai)):
-        pairs.append(f'\t{{ {fams[one].net}, {fams[one].ai}, {fams[two].net}, {fams[two].ai}, {PAIRS.get((one, two), 0)}, {PAIRS_COST.get((one, two), 0)} }},')
+    for key in PAIRS.keys() | PAIRS_COST.keys():
+        one, two = sorted((fams[k] for k in key), key=lambda f: f.ai)
+        pairs.append((one.ai, two.ai,
+                      f'\t{{ {one.net}, {one.ai}, {two.net}, {two.ai}, {PAIRS.get(key, 0)}, {PAIRS_COST.get(key, 0)} }},'))
     text = '\n'.join([
         '/* groups.h: the families\' measured tags, a row each: its net (0 BN6\'s, 1 BN5\'s, 2 BN4\'s), BN6\'s AI index, its',
         ' * pressure (the HP a standing MegaMan loses in 20 seconds to its V1 alone), its tricks and its cost (the HP the test',
@@ -785,7 +834,8 @@ def cmd_engine(a):
         '/* The pairs that press harder together than their own pressures add up to (the pairs\' pass: tools/encounter_danger.py',
         f' * pairs), {PAIR_EXTRA} HP in 20 seconds or more at V1, or cost the test autopilot {PAIR_COST_EXTRA} HP or more past their own',
         ' * costs added up (pairs --modes fight): each family\'s net and BN6\'s AI index, the pressure\'s excess and the cost\'s. */',
-        'const GroupPair group_pairs[] = {'] + pairs + ['};', 'const int group_pairs_count = (int)(sizeof group_pairs / sizeof *group_pairs);', '',
+        'const GroupPair group_pairs[] = {'] + [row for _, _, row in sorted(pairs)] + ['};',
+        'const int group_pairs_count = (int)(sizeof group_pairs / sizeof *group_pairs);', '',
         '/* BN6\'s battlefields a group may stand on, a bit each by the field\'s number (the fields\' pass: a pair harmless on the',
         f' * plain field fought on each, fair where the test autopilot wins every fight and loses {FIELD_FAIR} HP at most). */',
         'const uint8_t group_fair_fields[32] = {', '\t' + ', '.join(f'0x{b:02X}' for b in fair_bits) + ',', '};', '',
@@ -796,7 +846,7 @@ def cmd_engine(a):
     if a.check:
         if not os.path.exists(ENGINE) or open(ENGINE).read() != text:
             sys.exit(f'{os.path.relpath(ENGINE, ROOT)} is not what tools/encounter_tags.py engine writes')
-        print(f'{os.path.relpath(ENGINE, ROOT)} is what the tool writes ({len(rows)} families)')
+        print(f'{os.path.relpath(ENGINE, ROOT)} is what the tool writes ({len(rows)} families, {measured_pairs} pairs in both passes)')
         return 0
     with open(ENGINE, 'w') as f:
         f.write(text)

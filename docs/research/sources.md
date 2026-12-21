@@ -509,6 +509,58 @@ These are our games. The associations below were checked in Gregar.
   before the flame and the hammer lift before the landing. Compare
   them with the [poses and timings](../rom/virus-families.md).
 
+## What an enemy asks the player to do
+
+**Verified in Gregar USA, 21 December 2026.** The
+[Japanese manual's Virus Battler section](https://www.nintendo.co.jp/data/software/manual/manual_pc4j_00.pdf#page=26)
+points to the card for attack patterns. The description archive is
+[mapped here](../rom/virus-battler.md). For each family on the
+BtlrCard, compare the letters in Gregar's entry with the same index
+of [bn6f's description scripts](https://github.com/dism-exe/bn6f/blob/d57c1968d27452de1042eff78b5dfbf124922666/data/textscript/compressed/CompText86D6974.s).
+All 27 match, none match one slot later. The card describes attacks
+at family level. For example, it associates PulsBulb with paralysis
+and DarkMech with a paralysis and slash sequence. That does not
+establish that a partner's stun triggers the slash.
+
+**Scope of the official material.** I checked the battle and virus
+sections of the [Red Sun manual](https://www.nintendo.com/eu/media/downloads/games_8/emanuals/game_boy_advance_8/Manual_GameBoyAdvance_MegaManBattleNetwork4RedSun_EN_DE_FR_ES_IT.pdf),
+[Team ProtoMan manual](https://www.nintendo.com/eu/media/downloads/games_8/emanuals/game_boy_advance_8/Manual_GameBoyAdvance_MegaManBattleNetwork5TeamProtoman_EN_DE_FR_ES_IT.pdf)
+and [Capcom's Legacy Collection manual](https://game.capcom.com/manual/REXEAC/vol2/en/steam/page/3/2).
+I found battle rules and examples there. I could not verify individual
+entries for the 42 imports, Kettle or Trumpy in those sources. The
+printed guides were not available to check. Team ProtoMan's manual
+cannot establish the behavior of an imported DS enemy.
+
+**Assumed unless separately tested.** The
+[formation audit](../game/progression/formation-answers.md) uses leads
+from [DarthMarth's BN4 Virus FAQ](https://gamefaqs.gamespot.com/gba/919000-mega-man-battle-network-4-blue-moon/faqs/31441),
+[Aniwota's BN5 list](https://w.atwiki.jp/aniwotawiki/pages/24993.html)
+and MMHP's [BN5](https://www.mmhp.net/GameHints/MMBN5-Data.html)
+and [BN6](https://mmhp.net/GameHints/MMBN6-Data.html) guides. The
+[family ports](../multirom/families.md) document specific behaviors
+checked in the older games. The movement results are observations in
+Endless using installed families. They do not prove particular AI
+triggers or describe how a player would fare in the original game.
+
+**Community cross-check, 21 December 2026.** Read the
+[BN4](https://megaman.fandom.com/wiki/Category:Mega_Man_Battle_Network_4_enemies),
+[BN5](https://megaman.fandom.com/wiki/Category:Mega_Man_Battle_Network_5_enemies)
+and [BN6](https://megaman.fandom.com/wiki/Category:Mega_Man_Battle_Network_6_enemies)
+enemy indexes and followed the family entries linked in the audit.
+The [Boomer](https://megaman.fandom.com/wiki/Boomer) entry suggests
+an additional attack when left alone. The [layer 18 test](../game/progression/formation-answers.md#when-an-extra-enemy-helps)
+is consistent with a change, but does not prove the trigger. [Dark Mech](https://megaman.fandom.com/wiki/Dark_Mech)
+ties the follow-up to its own projectile. Some entries such as
+[Pulse Bulb](https://megaman.fandom.com/wiki/Pulse_Bulb) give variants
+and stats with little about how they attack.
+
+The numerical comparison uses the owner's copies of the Mega Man
+Knowledge Base virus lists (BN4 and BN5 dated 10 April 2021, BN6
+dated 22 February 2021). Count only installed versions with a number
+under damage. Match by version name, putting each BN4 EX beside its
+base. Use the census for the records. Neither a shared name nor a
+chip description proves a particular enemy action.
+
 ## How viruses move in BN6
 
 **Verified in Gregar USA, 16 December 2026.** Follow each of the 27 V1
@@ -618,8 +670,10 @@ Advance list), against the ROM:
   (`bn4_chip_hole_control`, `bn4_chip_hole_light`). *A DS Navi chip needs
   a Hole panel on the field*: assumed, not yet read (Hole's panel is
   made, seen by film; what reads it is unit 6's to find).
-- *22 virus families, 17 of them in neither BN5 nor BN6*: verified by
-  name against the three ROMs' enemy names.
+- The earlier count of 22 families included Black Earth's two
+  shadow enemies as one family. The [actor census](../game/progression/formation-answers.md#checking-the-roster)
+  finds 21 families of six plus separate Black Earth entries. Of the
+  17 installed, one is BN4's Mettaur for summons.
 - *Net areas ACDC 3, Town 4, Park 3, four countries 1 each, Undernet 6,
   Black Earth 2*: the ROM's five large groups hold 3, 4, 3, 4 and 8 maps
   in that order; which is which assumed until warped into.

@@ -17,6 +17,7 @@
 #define BN6_FLAG_VIRUS_DATA   0x0196      /* + an AI index: that family's data on the card (1-29 but 10 and 13: BN6_CARD_FLAGS) */
 #define BN6_CARD_FLAGS        0x0802B2E0u /* the VIRUS LIST's families in its order: a u32 flag each, BN6_CARD_FAMILIES read (0x0802B2A0) */
 #define BN6_CARD_FAMILIES     27          /* ... AI 1-9, 11, 12, 14-29 (not 10 Trumpy, 13 Kettle) */
+#define BN6_CARD_DESCRIPTIONS 0x086D48F8u /* BtlrCard's compressed description archive, indexed by family AI */
 #define BN6_RARE_PENDING      0x0203EAEAu /* u8: the AI index BN6_DELETE_RARE put for this battle's results, 0 none */
 #define BN6_NEW_VIRUS_DATA    0x0802C2D0u /* the results' step that runs BN6_NEW_VIRUS_DATA_TEXT's entry BN6_RARE_PENDING (at 0x0802C2E8) */
 #define BN6_NEW_VIRUS_DATA_TEXT 0x08736058u /* "You got new Virus Data: ...!": entry n sets BN6_FLAG_VIRUS_DATA + n, the card's one writer */

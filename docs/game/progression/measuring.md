@@ -19,8 +19,9 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:12:04Z }
   without, and six at most an act.
 - For [rebuilt Nets](encounter-groups.md#after-gregar), the same report
   checks both escorts and the breakable data, then samples the first
-  and next formation on layers 200, 390 and 941 across 200 seeds. It
-  reads the enemies back from the pool's battles and checks placement,
+  and next formation on layers 29, 48, 67, 86, 162, 200, 390 and 941
+  across 200 seeds. It reads the enemies back from the pool's battles
+  and checks placement,
   distinct families, HP, hit, predicted pressure and cost against the
   carried limits. It also checks that the draw leaves the run's random
   stream alone.
