@@ -50,7 +50,7 @@
 #include "run.h"
 #include "xguardian.h"
 
-#define RUNS_MAX 1000
+#define RUNS_MAX ECON_RUNS_MAX
 #define LAYERS CYCLE_LAYERS
 #define START_FOLDER 0x0213ACu   /* BN6's starting folder (docs/rom/game-state.md, Starting state) */
 #define BUSTING_TABLE 0x020B9Cu  /* BN6's busting table, 12 rows of 16 pairs' offsets (docs/rom/battle.md, Battle rewards) */
@@ -72,6 +72,7 @@ typedef struct {
 	double vendor_programs, vendor_chips, vendor_chip_cost, skip_frags;   /* the vendor's list in BugFrags; a guardian's draft skipped */
 	double servers, server_good, traders, bugtraders, vaults, officials, gates;
 	double job_zenny, job_frags, job_chips, job_hpmem;
+	double cash, capped_cash, answer, extra;
 	double tier[CHIP_TIERS], cls[3], chips, good, strong, fit;
 	double kind[SOUL_ROWS], kind_offer[SOUL_ROWS];   /* chips of each Soul's kind gained, and on the dealers' lists */
 	double older;        /* 1 a run where the layer's finds have an older half */
@@ -317,6 +318,8 @@ static void layer_dealer(LayerTally *t, int depth, int biome) {
 		if (stock[i].kind == 2) { t->dealer_chips += stock[i].stock; t->dealer_cost += cost; }
 		else if (stock[i].kind == 1 && stock[i].id == 0x70) t->hpmem_cost += cost;
 		if (wanted) wanted_run += cost;
+		if (i == 0 && stock[i].kind == 2) t->answer += cost;
+		if (i && stock[i].kind == 2 && cost > t->extra) t->extra = cost;
 		for (int k = 0; k < SOUL_ROWS && stock[i].kind == 2; ++k) t->kind_offer[k] += loot_soul_chip(stock[i].id, k) * stock[i].stock;
 	}
 }
@@ -371,14 +374,21 @@ static void layer_services(LayerTally *t, int depth, int biome) {
 
 /* The requests home offers before an act (each of three, as offered) */
 static void act_jobs(LayerTally *t, int depth) {
+	if (run_short_nest(depth)) return;
 	Job j[JOB_ASKERS];
+	int cash = 0, capped = 0;
 	jobs_offers(run.seed, depth, j);
 	for (int k = 0; k < JOB_ASKERS; ++k) {
 		if (j[k].pay_kind == PAY_ZENNY) t->job_zenny += j[k].pay;
 		else if (j[k].pay_kind == PAY_BUGFRAGS) t->job_frags += j[k].pay;
 		else if (j[k].pay_kind == PAY_CHIP) t->job_chips += 1;
 		else t->job_hpmem += j[k].pay;
+		if (j[k].pay_kind == PAY_ZENNY && j[k].pay > cash) cash = j[k].pay;
+		jobs_at_hp_cap(&j[k]);
+		if (j[k].pay_kind == PAY_ZENNY && j[k].pay > capped) capped = j[k].pay;
 	}
+	t->cash += cash;
+	t->capped_cash += capped;
 }
 
 /* The run's folder: BN6's starting one, its codes as each layer reads them */
@@ -391,9 +401,8 @@ static void start_folder(void) {
 	loot_soul_kinds(kinds_more);
 }
 
-/* One layer of run `r`, made and emptied as a run would */
-static void one_layer(Measure *m, int r, int depth, int *fragments) {
-	LayerTally *t = &m->t[depth - 1];
+/* Shared by the first-cycle tables and the longer spending runs. */
+static void roll_layer(LayerTally *t, int depth, int *fragments) {
 	int biome = biome_for_depth(depth);
 	run.depth = depth;
 	run.biome = biome;
@@ -428,6 +437,22 @@ static void one_layer(Measure *m, int r, int depth, int *fragments) {
 		gain_battle(t, &e, depth);
 	}
 	if (is_boss_depth(depth)) layer_guardian(t, depth, biome);
+}
+
+EconLayer economy_layer(int depth, int *fragments) {
+	LayerTally *t = probe->t;
+	memset(t, 0, sizeof *t);
+	roll_layer(t, depth, fragments);
+	return (EconLayer){
+		.field = (int)t->md_zenny, .battles = (int)(t->bt_zenny + t->gem_zenny),
+		.guardian = (int)t->g_zenny, .memories = (int)(t->md_hpmem + t->g_hpmem),
+		.cash = (int)t->cash, .capped_cash = (int)t->capped_cash,
+		.stock = (int)t->dealer_cost, .answer = (int)t->answer, .extra = (int)t->extra, .memory = (int)t->hpmem_cost,
+	};
+}
+
+static void one_layer(Measure *m, int r, int depth, int *fragments) {
+	roll_layer(&m->t[depth - 1], depth, fragments);
 	int top = 0;
 	for (int c = 0; c < 26; ++c) if (codes_held[c] > top) top = codes_held[c];
 	m->together[r][depth - 1] = top + codes_held[26];
@@ -436,12 +461,17 @@ static void one_layer(Measure *m, int r, int depth, int *fragments) {
 	m->wanted[r][depth - 1] = wanted_run;
 }
 
-static void one_run(Measure *m, int r) {
+void economy_start_run(int r, int threat) {
 	run_new(0xEC0A0000u + (uint32_t)r * 7919u);
 	run.mode = net_layers == SHORT_LAYERS ? RUN_SHORT : RUN_ENDLESS;
+	run.threat = (uint8_t)threat;
 	start_folder();
 	memset(codes_held, 0, sizeof codes_held);
 	zenny_run = wanted_run = 0;
+}
+
+static void one_run(Measure *m, int r) {
+	economy_start_run(r, 0);
 	int fragments = 0;
 	for (int depth = 1; depth <= net_layers; ++depth) one_layer(m, r, depth, &fragments);
 }
@@ -876,6 +906,7 @@ int economy_report_run(const char *spec) {
 	flagged += dark_table(out);
 	souls_table(out);
 	flagged += nets_table(out);
+	flagged += economy_spending(out, runs);
 	/* (a dealer's list never empty: issue #929's check, its screen opened on none) */
 	fprintf(out, "\nNet Dealers with nothing to sell, every layer of every plan's runs: %d (none may be)\n", dealers_empty);
 	flagged += dealers_empty;
@@ -884,5 +915,5 @@ int economy_report_run(const char *spec) {
 	free(S);
 	free(probe);
 	printf("economy report in %s: %d numbers of the plan in play (%s) outside their band\n", path, flagged, econ_plan->name);
-	return 0;
+	return flagged && runs >= 300 ? 1 : 0;
 }

@@ -10,6 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T13:32:34Z }
 
 | Path | Contents |
 | --- | --- |
+| `src/dev/economy_spending.c` | The [Endless spending check](../game/economy/guard.md#endless-spending) carries purchases, the HP cap and request income through six cycles of the economy report's layers. |
 | `src/dev/rom_content.c`, `rom_content.h` | `--rom-content -` checks the [installed content](../multirom/status.md), including registry routes, the ordinary and restricted pools, area art, animations and special battle backgrounds. A path in place of the dash writes the report there. |
 | `src/dev/rom_routes.c`, `rom_routes.h` | The optional [census trace](../multirom/status.md) of installed chip IDs, catalogues and the director's placements. |
 | `src/dev/rom_content_audio.c`, `rom_content_audio.h` | Play each song, effect and [DS clip](../rom/bn5-ds.md#the-ds-sound-test) and compare the assigned themes and effects with their installed mixes over 300 frames. Check levels in ACDC Area and scan both channels of every BN5 song for [large sample jumps](../multirom/music.md). |

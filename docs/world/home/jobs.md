@@ -51,8 +51,10 @@ the act. A trip back does not advance the current request.
 
 The owner kept three offers and one active job and approved six more
 kinds and named chip prizes. Each visit offers at least one chip or
-the two HPMemory from Guardian Dare. The usual Zenny substitution
-applies at the HP cap. The trade still draws a chip for
+the two HPMemory from Guardian Dare. At 1,000 base HP the dare pays
+the [cash rate](../../game/economy/overview.md) for the act it was
+taken in, even if the guardian brought MegaMan to the cap. The request
+keeps any cash amount already promised, including on an older save. The trade still draws a chip for
 the act. Ten other posts promise a particular chip. A player can plan
 around a prize, or skip it if a different code would suit them better.
 
@@ -170,8 +172,8 @@ the heal it forbade. And it paid one HPMemory, less than a Net Dealer's
 and the run with them. So the board posts no vow at a run's first visit;
 a kept vow pays two HPMemory, +40 max HP for the rest of the run (at a
 visit begun with MegaMan's HPMemory at BN6's cap of 1000, where they would
-count for nothing, the zenny the two cost at the act's Net Dealer, offered
-and paid so: issue 967, [Max HP](../../game/progression/structure.md)); while
+count for nothing, [the cash rate above](#picking-a-prize) replaces
+issue 967's retail conversion); while
 one holds, the heal is no heal for L, the arrow or the room before the
 arena (L names the vow and a dealer's [heal](../../game/economy/subchips.md) if still available), and a Recovery
 Mr.Prog's patch asks first ("Patch up anyway?", on No). A vow's reminder

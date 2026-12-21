@@ -99,7 +99,7 @@ void home_jobs_visit(void) {
 		jt->mode = theirs ? (due ? JOB_TALK_SETTLE : JOB_TALK_WAIT) : JOB_TALK_OFFER;
 		if (!theirs && run_short_nest(run.depth)) jt->mode = JOB_TALK_NONE;
 		jt->job = theirs ? run.job : offers[k];
-		director_hp_cap_pay(&jt->job);
+		if (D.home_hp_capped) jobs_at_hp_cap(&jt->job);
 		if (theirs && due && run.job.kind == JOB_BRING) bring_chips(jt);
 		jt->lost = jt->mode == JOB_TALK_OFFER && run.depth <= 1 && profile.last_job == k + 1;
 	}
@@ -157,7 +157,7 @@ void home_jobs_flag(int flag) {
 			JobTalk *jt = &job_talk[run.job.asker];
 			jt->mode = run_short_nest(run.depth) ? JOB_TALK_NONE : JOB_TALK_OFFER;
 			jt->job = J.next;
-			director_hp_cap_pay(&jt->job);
+			if (D.home_hp_capped) jobs_at_hp_cap(&jt->job);
 		}
 		memset(&run.job, 0, sizeof run.job);
 		bring_choice_arm(0);

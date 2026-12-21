@@ -22,10 +22,56 @@ make sure it doesn't drift too hard in the future."
 and he said yes on the 21st, every decision as proposed
 ([Decided](decided.md)): the opening plan is the game's
 (`src/core/economy.c`), the traders pick codes as BN6 does, and the
-run-end statistics count the economy. "Before" and "flat" below are the
-rolls as they were; "after" and "opening" what a run hands out now.
+run-end statistics count the economy. The historical comparison below
+records the two plans at the time of that decision.
 
-## Summary
+## What Zenny buys after a rebuild (21 December 2026)
+
+A player who searches every layer should be able to prepare for the
+guardian and still have a reason to pass up a chip. At 1,000 base HP
+the Net Dealer stops offering HPMemory. Paying its rising retail price
+for Guardian Dare at the same moment removed a purchase and added a
+windfall. In the act ending on layer 25 the board offered 8,000 Zenny
+for the dare and 2,500 for Tiny Samples. At threat 3 the dare rose to
+12,000 because shops charge more.
+
+Both now pay 1,500 on that board. With the owner delegating the balance
+choice, we kept the dare's two HPMemory below the cap and gave it the
+same cash rate as other requests at the cap. Any accepted cash offer
+keeps its price. [Jobs](../../world/home/jobs.md) covers the handoff.
+
+`econ_payout` in `src/core/economy.c` uses the Net Dealer's base price
+for a tier-2 chip, 2,000 Zenny plus 1,000 per rebuild. A dealer's discount
+on an answer and the threat surcharge affect purchases alone. Each
+source takes a share of that price. Data use the larger of half that
+price and the initial 2,000, so a rebuild never cuts the amount in a
+find. The later Net already has more finds and harder battles.
+
+| Source | Share | Opening Zenny curve applies |
+| --- | --- | --- |
+| Green Mystery Data | 5% to 25% of the data rate in nine equal steps | Yes |
+| Blue Mystery Data | 40% of the data rate plus 3 percentage points per layer, up to 65% | Yes |
+| A battle's surviving Mystery Data | Twice the full blue amount | No |
+| A guardian's Navi chip entry | 30%, 45%, then 60% from act 3 onward | Yes |
+| A cash request | 25%, 37.5%, then 50% from act 3 onward | No |
+
+Battle rewards hold 14 bits for the amount. The largest of them, a
+field gem, pays 16,250 at the 23rd rebuild. Another step would need
+16,900, past the 16,383 limit. From layer 457 on, Zenny prices and
+rewards keep the last complete step together. The base tier-2 price
+stays at 25,000. The per-act prices of keys, HPMemory and the dealer's
+answer discount also stop advancing at the end of that cycle.
+
+The first act keeps its amounts. All five use the same price schedule
+in both plans. The flat comparison switches off the opening levers.
+Its historical numbers below predate this change. BN6's own cash rows,
+the odds of each kind of find and request rotation stay as they were.
+Chip prices are unchanged through layer 456. A player's wallet,
+purchases and current HP never enter a
+layer's rolls. [The spending check](guard.md#endless-spending) tests the
+result against actual stock and savings over six cycles.
+
+## Summary of the original opening plan
 
 - **The first act was generous, and its finds came in the folder's
   codes.** A run's first three layers gave about **12 chips** (8 from

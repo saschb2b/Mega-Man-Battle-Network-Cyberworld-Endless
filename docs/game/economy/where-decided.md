@@ -23,5 +23,6 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-23T14:35:13Z }
 | A dark layer's chips ([Liberation Missions](../liberation/overview.md)): its par's prizes, its item panels' and its BonusPanels' (one of four, the item panels' band, as BN5's are its mission's standard chips) | `src/layer/lib_prizes.c` |
 | Requests' pay | `src/core/jobs.c` |
 | The Virus Battler's stake, pot and series (BN6's own) | `src/layer/battler.c`, `src/director/director_battler.c`; where he stands `src/net/net_pieces.c` (`layer_battler`) |
-| The report | `src/dev/economy_report.c` |
+| Dealer tier prices and custom Zenny amounts | `src/core/economy.c` (`econ_tier_price`, `econ_payout`), including [the cash rate at the HP cap](../../world/home/jobs.md) via `jobs_at_hp_cap` |
+| The report | `src/dev/economy_report.c` rolls each layer. `src/dev/economy_spending.c` follows a shopper and [checks purchasing power](guard.md#endless-spending). |
 | The run's counts, sent at its end | `src/director/runlog.c` (kept, saved as `run.tally`, a battle's reward and a Guardian Data's chip counted), `src/director/director_jobs.c` (the Mystery Data opened, as a layer is left), `src/analytics/analytics.c` (`analytics_count_*`, `analytics_run_end`) |

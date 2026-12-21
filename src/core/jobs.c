@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "data.h"
+#include "economy.h"
 #include "game.h"
 #include "loot.h"
 #include "pacing.h"
@@ -97,23 +98,18 @@ static void terms(Job *j, int a, int depth) {
 	case JOB_SURVEY:
 	case JOB_PAIR:
 	case JOB_PICK:
-		j->need = (uint8_t)(j->kind == JOB_SURVEY ? 4 + (a >= 2) : 2);
-		j->pay_kind = PAY_ZENNY;
-		j->pay = (uint16_t)(500 + 250 * a);
-		break;
 	case JOB_CLEAN:
-		j->need = (uint8_t)(a >= 2 ? 3 : 2);
+	case JOB_EXPLORE:
+		if (j->kind == JOB_CLEAN) j->need = (uint8_t)(a >= 2 ? 3 : 2);
+		else if (j->kind == JOB_SURVEY) j->need = (uint8_t)(4 + (a >= 2));
+		else if (j->kind != JOB_EXPLORE) j->need = 2;
 		j->pay_kind = PAY_ZENNY;
-		j->pay = (uint16_t)(500 + 250 * a);
+		j->pay = (uint16_t)econ_payout(ECON_REQUEST, depth, 0);
 		break;
 	case JOB_QUICK:
 		j->need = 3;
 		j->pay_kind = PAY_BUGFRAGS;
 		j->pay = (uint16_t)(5 + 2 * a);
-		break;
-	case JOB_EXPLORE:
-		j->pay_kind = PAY_ZENNY;
-		j->pay = (uint16_t)(500 + 250 * a);
 		break;
 	case JOB_BRING: {
 		static const uint8_t elements[4] = { ELEM_FIRE, ELEM_AQUA, ELEM_ELEC, ELEM_WOOD };
@@ -158,6 +154,12 @@ void jobs_offers(uint32_t seed, int depth, Job out[JOB_ASKERS]) {
 	}
 	loot_older_share = older;
 	rng_restore(was);
+}
+
+void jobs_at_hp_cap(Job *j) {
+	if (j->pay_kind != PAY_HPMEMORY) return;
+	j->pay_kind = PAY_ZENNY;
+	j->pay = (uint16_t)econ_payout(ECON_REQUEST, j->depth, 0);
 }
 
 bool jobs_due(const Job *j, int depth) { return j->kind != JOB_NONE && j->state && jobs_act(depth) > jobs_act(j->depth); }

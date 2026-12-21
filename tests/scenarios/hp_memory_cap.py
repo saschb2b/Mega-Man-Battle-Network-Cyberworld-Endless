@@ -113,6 +113,25 @@ MANY = {
             ('expect', 'hp=1000/1000'),
             ('expect', 'healing=0 tick 0'),
         ]),
+    'dare-after-rebuild': dict(
+        GUARDS="At 1000 HP, the request through layer 25 quotes the same cash as Tiny Samples. The dealer's HP markup cannot inflate it.",
+        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 4 --run-depth 22 --guardian 1 --dev onehit,quiet --talk hpmemory45:300',
+        STEPS=[
+            ('until', 'where=town', 9000),
+            ('until', 'chat=open', 900),
+            ('until', 'held=none', 900),
+            ('restart', '--scene title'),
+            ('repeat', 'press START; wait 40', 'title=menu'),
+            ('repeat', 'press A; wait 40', 'scene=emu'),
+            ('until', "place=Lan's HP", 1200),
+            ('repeat', 'mash A 60', 'held=none', 20),
+            ('expect', 'hp=1000/1000'),
+            ('do', 'place -112 -98 7; wait 10'),
+            ('repeat', 'press A; wait 30', 'screen=requests', 15),
+            ('expect', 'post=1/3 vow'), ('expect', 'pay=1500 Zenny'),
+            ('do', 'press UP; wait 10'),
+            ('expect', 'post=3/3 pick'), ('expect', 'pay=1500 Zenny'),
+        ]),
     # The guardian's draft at the cap, then home, a quit and CONTINUE there.
     # The vow's two HPMemory pay out as zenny.
     'guardian-vow-at-cap': dict(
@@ -140,6 +159,6 @@ MANY = {
             ('repeat', 'press A; wait 20', 'chat=closed', 40),
             ('until', 'held=none', 600),
             ('expect', 'request=none held 0 settled 1'),
-            ('moved', 'zenny', 2400),                # two HPMemory at the visit's act's Net Dealer (act 2: 1200 each)
+            ('moved', 'zenny', 500),                 # the accepted act's cash rate even after reaching the cap and continuing
         ]),
 }

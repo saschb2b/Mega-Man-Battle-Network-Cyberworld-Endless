@@ -54,6 +54,66 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T01:33:31Z }
    `build.py test`, `build.py pacing` where battles' rewards change, and
    the game-design skill first.
 
+## Endless spending
+
+Look for `Endless spending` in `.build/economy.txt`. A full run of
+`python3 build.py economy` now exits nonzero for a failed guard. Samples
+below 300 runs still show the flags and are exploratory.
+
+The first tables test whether the opening plan drifted. They count
+offers separately. The spending table in `src/dev/economy_spending.c`
+follows the same seeds from layer 1 through 114 at threats 0, 3 and 6.
+Those test ordinary play, the price markup and the switch to chips in
+place of field cash. It uses the [report's assumptions](measuring.md)
+about wins, data and the starting folder. The shopper starts with 100 HP
+and no Zenny, takes free HPMemory, skips DarkChips and keeps savings
+through the Nest. After exploring an act's middle layer the shopper tries
+to buy all copies of the answer, one HPMemory below the cap and the most
+expensive other chip, in order, skipping unaffordable purchases. On
+return, credit at most one request, the highest cash offer payable at
+settlement. This assumes successful jobs, including a dare converted
+at the cap. Some jobs require leaving data behind, so this deliberately
+tests a generous income. Side trips, wagers, other spending and changes
+to the folder are outside the model.
+
+The check compares each seed's income with the Zenny price of **all
+chip stock** actually rolled for that seed's cycle, including discounts,
+copies and markups. It also checks the remaining wallet after the
+shopper's narrower list. A marked row fails one of these tests.
+
+| Test | Limit | What it protects |
+| --- | --- | --- |
+| Median share of chip stock | At most 45%, at least 15% on threat 0 | A full clear still leaves most stock to choose between |
+| 90th percentile share | At most 55% | A run with unusually good luck still has tradeoffs |
+| Middle dealer's answer | Always present, bought on at least 70% of visits at threats 0 and 3, 50% at threat 6 | A player can usually prepare for the guardian, even when field cash disappears |
+| Maximum cash offer, including conversions | Half a base tier-2 chip | One job cannot replace an act's earnings |
+| Richest act's mean income | At most 4.5 tier-2 chips at retail | A single surge cannot disappear into the cycle's average |
+| Mean wallet at the Nest's end | At most eight tier-2 chips at retail | Repeated saving after planned purchases stays within the price of two top-tier chips |
+
+The old rules passed the first-cycle bands. We tested the effect of
+the new rates on 300 matched seeds at threat 0, with Red Data in both
+runs. The percentages below are medians of one cycle's income
+divided by that cycle's dealer chip stock, before spending. The last
+column counts actual purchases in the simulated visits under the new
+rules. The old model prices converted offers at the start of the act.
+
+| Layers | Old share | New share | Counter bought |
+| --- | ---: | ---: | ---: |
+| 1–19 | 46.2% | 34.2% | 95.7% |
+| 20–38 | 59.1% | 26.7% | 99.7% |
+| 39–57 | 63.4% | 23.3% | 99.8% |
+| 58–76 | 62.8% | 21.3% | 99.7% |
+| 77–95 | 60.7% | 19.5% | 99.6% |
+| 96–114 | 59.9% | 18.2% | 99.2% |
+
+These are checks on the model. The game never takes savings away. A
+failed row calls for inspecting the source columns, stock and purchases.
+Changing the centres below cannot make that row pass. For a new source
+of cash, use [the common price](overview.md#what-zenny-buys-after-a-rebuild-21-december-2026)
+and include its actual payout and frequency in the simulation. The
+ROM-free `test_zenny` also exercises all 65,535 representable job depths
+and both battle and item payout widths.
+
 ## Re-centring
 
 For a change that moves what a run hands out on purpose: a chip moved

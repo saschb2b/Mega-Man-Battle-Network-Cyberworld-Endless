@@ -418,7 +418,7 @@ static void jobs_report(FILE *out) {
 				fprintf(out, " -> %s %c;", ci.name, j.code == 26 ? '*' : 'A' + j.code);
 			} else fprintf(out, " -> %u HPMemory;", j.pay);
 		}
-		fprintf(out, " guardian %d, HPMemory %d\n", 100 * (6 + 3 * act), 100 * (8 + 4 * act));
+		fprintf(out, " guardian %d, HPMemory %d\n", loot_guardian_zenny(act * 3 + 1), 100 * shop_hp_memory_price(act * 3 + 1));
 	}
 }
 
