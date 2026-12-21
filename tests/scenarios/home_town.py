@@ -122,14 +122,14 @@ MANY = {
             ('same', 'chips order zenny'),
         ]),
     'aster-subchip': dict(
-        GUARDS="AsterLand's SubChip seller: an Unlocker and a MiniEnrg bought are held and paid for.",
+        GUARDS="AsterLand's SubChip seller: an Unlocker and a Heal25% bought are held and paid for.",
         START=dev('zenny=1000'),
         STEPS=ASTER + [
             ('expect', 'subchips~minienrg 0'),
             ('do', 'place -4 -36 7; wait 10'),
             ('repeat', 'press A; wait 40', 'screen=shop'),
             ('repeat', 'press A; wait 40', 'unlockers=1', 20),  # the list's first: an Unlocker, 600 zenny
-            ('do', 'press A; wait 40; press DOWN; wait 10; press DOWN; wait 10'),   # "I bought ..." paged; MiniEnrg, 100
+            ('do', 'press A; wait 40; press DOWN; wait 10; press DOWN; wait 10'),   # "I bought ..." paged; Heal25%, 100
             ('repeat', 'press A; wait 40', 'subchips~minienrg 1', 20),
             ('do', 'press A; wait 40'),
             ('repeat', 'press B; wait 40', 'choice=1/2'),           # "Want to leave?", on Yes

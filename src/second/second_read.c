@@ -424,7 +424,7 @@ void second_read_shop(void) {
 	if (S2.sh_kind == BN6_SHOP_KIND_CHIP) shop_chip(chip_entry((unsigned)S2.sh_id, (unsigned)S2.sh_code));
 	else if (S2.sh_kind == BN6_SHOP_KIND_PROGRAM) shop_program(S2.sh_id / 4, S2.sh_code);
 	else if (S2.sh_kind == BN6_SHOP_KIND_ITEM) {
-		item_name(S2.sh_id, S2.sh_name, sizeof S2.sh_name);
+		second_item_name(S2.sh_id, S2.sh_name, sizeof S2.sh_name);
 		S2.sh_held = key_count(S2.sh_id);
 	}
 }

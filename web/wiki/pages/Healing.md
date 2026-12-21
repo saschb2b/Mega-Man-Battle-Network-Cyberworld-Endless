@@ -2,7 +2,7 @@
 title: Healing
 summary: MegaMan's HP carries from battle to battle through a run; a layer's Recovery Mr.Prog patches him once, by half his max HP, the one before a guardian's arena heals him fully, and so does Guardian Data.
 categories: Gameplay
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/before.md, docs/world/level-design/way-on-arrow.md, src/layer/layer_heal.c, src/net/net_services.c, src/core/pacing.c
+sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/progression/before.md, docs/world/level-design/way-on-arrow.md, src/layer/layer_heal.c, src/net/net_services.c, src/core/pacing.c, docs/game/economy/subchips.md
 redirects: Recovery_Mr.Prog, Heal
 image: shots/heal-once.png
 caption: A layer's Recovery Mr.Prog: one patch a layer
@@ -42,11 +42,23 @@ While MegaMan is below three quarters of his HP and the layer's patch is unspent
 ## Other heals
 
 - **Guardian Data** restores MegaMan's HP in full ([[Rewards]]).
-- **SubChips.** Every [[Shops|Net Dealer]] sells a MiniEnrg, and one of FullEnrg, SneakRun or Untrap.
+- A [[Shops|Net Dealer]] with healing in stock sells one healing SubChip per layer. [[Home_shop|AsterLand]] sells one per act.
 - **In battle**, BN6's own Recovery chips and whatever else the folder holds.
 - **HPMemory** raises max HP: five from each guardian, the Net Dealer's, and now and then a blue [[Mystery_Data]]'s.
 
 A [[Tournament|tournament]]'s rounds are fought on one HP bar: it carries from round to round.
+
+## SubChips
+
+The PET shows the HP a heal will restore before you use it. It counts NaviCust HP bonuses and any max HP lost to DarkChips. Fractions round down. At full HP you keep the item.
+
+| SubChip | Recovery | Act 1 | Act 2 | Act 3 | Act 4 | Act 5 | Act 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Heal25% | A quarter of max HP, at least 50 HP | 100 | 300 | 400 | 500 | 600 | 700 |
+| Heal50% | Half of max HP | — | 600 | 800 | 1,000 | 1,200 | 1,400 |
+| Heal100% | All missing HP | 1,000 | 1,200 | 1,600 | 2,000 | 2,400 | 2,800 |
+
+Prices are in zenny before the Net Dealer's threat surcharge. Heal50% only appears above 100 max HP. The Nest keeps the last regular act's prices. Later cycles keep act six prices. At 400 of 1,000 HP the three choices leave MegaMan at 650, 900 or 1,000 HP.
 
 ## What changes it
 

@@ -2,7 +2,7 @@
 title: 町のショップ
 summary: 町のショップは、セントラルタウンのアスタランドのカウンター。エグゼ6のOrder Serviceで立ち寄りごとにチップを1枚注文でき、ロックマンのパレット3つ、次の幕のカギを売るサブチップ売り、チップトレーダーがあります。
 categories: Home
-sources: docs/world/home/home-shop.md, docs/world/home/asterland-and-academy.md, docs/game/looks-earning.md, docs/GUIDE.md, src/layer/shop.c, src/core/looks_routes.h
+sources: docs/world/home/home-shop.md, docs/world/home/asterland-and-academy.md, docs/game/looks-earning.md, docs/GUIDE.md, src/layer/shop.c, src/core/looks_routes.h, docs/game/economy/subchips.md
 redirects: AsterLand
 image: shots/home-sort.png
 caption: Order Serviceのリスト。Attack順に並べたところ
@@ -11,7 +11,7 @@ infobox:
   場所: [[Central_Town|セントラルタウン]]のアスタランド
   Order Service: 立ち寄りごとにチップ1枚。値段はNet Dealerの2倍
   カラー: パレット3つ、各6000ゼニー
-  サブチップ: 次の幕のカギ、MiniEnrg、FullEnrg、SneakRun、Untrap
+  サブチップ: 次の幕のカギ、回復用1個、SneakRun、Untrap
   登場: {{v|0.11.0}}
 ---
 **町のショップ**は、セントラルタウンのアスタランドのカウンターで、[[Home|ホーム]]に帰るたびに開いています。店員が受けるのはエグゼ6のOrder Service（チップの注文）で、[[Library|ライブラリ]]にあるチップならどれでも、立ち寄りごとに1枚買えます。ロックマンのパレットも3つ売っています。横にはサブチップ売りがいて、次の幕で使うカギを置いています。部屋の反対側にはエグゼ6のチップトレーダーがあります。
@@ -60,7 +60,7 @@ SELECTで向きが逆になります。カーソルはいちばん上に戻り�
 | RushFood | 300ゼニー | 100ずつ上がる |
 | WWW-ID | 1000ゼニー | 300ずつ上がる |
 
-そのあとにMiniEnrg、FullEnrg、SneakRun、Untrapが、エグゼ6の値段で並びます。エグゼ6のLocEnemyは、ランでは使い道がないので置いていません。カギの在庫があるときは、[[Lan's_HP|熱斗のHP]]のプログラムくんが教えてくれます。
+そのあとに[[Healing#SubChips|回復用のサブチップ]]とSneakRun、Untrapが並びます。回復用は1幕につき1個だけ。前のレイヤーに戻っても補充されません。カギの在庫があるときは、[[Lan's_HP|熱斗のHP]]のプログラムくんが教えてくれます。
 
 ## チップトレーダー
 

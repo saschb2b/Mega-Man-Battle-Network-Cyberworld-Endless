@@ -2,7 +2,7 @@
 title: Home shop
 summary: The home shop is AsterLand's counter in Central Town: BN6's Order Service for one chip a visit, three of MegaMan's palettes, the SubChip seller's keys for the act ahead, and the Chip Trader.
 categories: Home
-sources: docs/world/home/home-shop.md, docs/world/home/asterland-and-academy.md, docs/game/looks-earning.md, docs/GUIDE.md, src/layer/shop.c, src/core/looks_routes.h
+sources: docs/world/home/home-shop.md, docs/world/home/asterland-and-academy.md, docs/game/looks-earning.md, docs/GUIDE.md, src/layer/shop.c, src/core/looks_routes.h, docs/game/economy/subchips.md
 redirects: AsterLand
 image: shots/home-sort.png
 caption: The Order Service's list, sorted by Attack
@@ -11,7 +11,7 @@ infobox:
   Where: AsterLand, in [[Central_Town]]
   Order Service: One chip a visit, at twice a Net Dealer's price
   Colours: Three palettes, 6000 zenny each
-  SubChips: The act ahead's keys, MiniEnrg, FullEnrg, SneakRun, Untrap
+  SubChips: The act's keys, one heal, SneakRun and Untrap
   Since: {{v|0.11.0}}
 ---
 The **home shop** is AsterLand's counter in Central Town, open at every visit [[Home|home]]. Its clerk runs BN6's Order Service, which sells any chip the [[Library]] holds, one order a visit; he also sells three of MegaMan's palettes. Beside him stands the SubChip seller with the keys the act ahead asks for, and across the room BN6's Chip Trader.
@@ -60,7 +60,7 @@ The man in the white coat sells from BN6's Central Town SubChip shop, restocked 
 | RushFood | 300 zenny | 100 more |
 | WWW-ID | 1000 zenny | 300 more |
 
-Then MiniEnrg, FullEnrg, SneakRun and Untrap at BN6's prices. BN6's LocEnemy is left out, as it is no use in a run. When keys are in stock, the Mr.Prog in [[Lan's_HP]] says so.
+After the keys come the [[Healing#SubChips|healing SubChips]], SneakRun and Untrap. Pick one heal per act. Returning from an earlier layer leaves that purchase in place. When keys are in stock, the Mr.Prog in [[Lan's_HP]] says so.
 
 ## Chip Trader
 

@@ -292,12 +292,21 @@ void second_trader_lines(int kind, int pack_chips, char *out, size_t n) {
 }
 
 /* (the run's own: docs/game/progression/structure.md's 20-HP HPMemory, shop.h's keys) */
+void second_item_name(int id, char *out, size_t n) {
+	const char *name = shop_heal_name(id);
+	if (name) snprintf(out, n, "%s", name);
+	else item_name(id, out, n);
+}
+
 const char *second_item_does(int id) {
 	switch (id) {
 	case 0x70: return "Max HP +20, kept for the run";
 	case ITEM_RUSH_FOOD: return "Calls Rush over a gap: one held for each of its panels, one eaten";
 	case ITEM_WWW_ID: return "Opens every skull door of the Undernet";
 	case SUB_UNTRAP: return "Makes the next Red Data safe to open";
+	case SUB_MINI_ENERGY: return "25% of max HP, at least 50 HP. One heal per shop.";
+	case SUB_HALF_ENERGY: return "Half of max HP. One heal per shop.";
+	case SUB_FULL_ENERGY: return "All missing HP. One heal per shop.";
 	case SUB_UNLOCKER: return "Opens a purple Mystery Data";
 	default: return "";
 	}

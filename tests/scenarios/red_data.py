@@ -52,7 +52,7 @@ MANY = {
         ('expect', 'subchips~untrap 2'),
         ('do', 'press START; wait 40; press DOWN; wait 6; press A; wait 60'),
         ('expect', 'screen=subchip'),
-        ('do', 'press DOWN; wait 6; ' * 3 + 'press A; wait 90'), ('expect', 'choice=1/2'),
+        ('do', 'press DOWN; wait 6; ' * 4 + 'press A; wait 90'), ('expect', 'choice=1/2'),
         ('do', 'press A; wait 90; press A; wait 45; press B; wait 50; press B; wait 60'),
         ('expect', 'screen=map'), ('expect', 'untrap=active'), ('expect', 'subchips~untrap 1'),
         # A once. No choice or second payment, even with another Untrap in stock.

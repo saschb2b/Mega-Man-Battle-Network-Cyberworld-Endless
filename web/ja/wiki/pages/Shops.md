@@ -2,7 +2,7 @@
 title: ショップ
 summary: ランのレイヤーのショップはエグゼ6そのもので、品ぞろえをランが決めます：ゼニーで買うネットディーラー、バグのかけらで買うナビカスの売り子、チップトレーダー、バグのかけらトレーダー。
 categories: Economy
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/economy/decided.md, docs/game/economy/opening-plan.md, docs/world/level-design/purple-data.md, docs/game/navicust.md, src/layer/shop.c, src/net/net_services.c, src/core/loot.c
+sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/economy/decided.md, docs/game/economy/opening-plan.md, docs/world/level-design/purple-data.md, docs/game/navicust.md, src/layer/shop.c, src/net/net_services.c, src/core/loot.c, docs/game/economy/subchips.md
 redirects: Net_Dealer, Chip_Trader
 hatnote: このページはレイヤーのショップについてです。幕のあいだの町のカウンターは[[Home_shop|町のショップ]]へ。
 image: shots/dealer-one-box.png
@@ -28,7 +28,7 @@ infobox:
 | その幕に残っている紫の[[Mystery_Data|ミステリーデータ]]の数だけアンロッカー | 第1幕は600、1幕ごとに+300 |
 | その幕のラッシュの穴の分のラッシュフード | 第1幕は300、1幕ごとに+100 |
 | この先にドクロの扉があればWWWのID | 第1幕は1000、1幕ごとに+300 |
-| MiniEnrgと、FullEnrg、SneakRun、Untrapのどれか1つ | エグゼ6の値段 |
+| 空きがあればHeal25%。もう1枠あればHeal100%、SneakRun、Untrap、第2幕からはHeal50%のいずれか | [[Healing#SubChips|回復用]]は1店につき1個。SneakRunは500、Untrapは800 |
 
 対策チップは、名前と理由を教えてくれます（「Word is, BlastMan can't stand Aqua chips」）。ガーディアンに弱点がないときは、代わりにリストでいちばん威力の高いチップと、エリアのウイルスの弱点を突くチップを置き、そう言います。自分のレイヤーにロックがあるカギも教えてくれます。ランが[[Souls|ソウル]]を持っていれば、最後の1枚はそのソウルに合う種類のチップです。
 

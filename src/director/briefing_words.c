@@ -23,6 +23,7 @@
 #include "loot.h"
 #include "netmap.h"
 #include "save.h"
+#include "shop.h"
 #include "talk.h"
 #include "town.h"
 
@@ -84,7 +85,7 @@ static int guardian_words(char *buf, int k, int size) {
 
 /* L's word on a heal while MegaMan is hurt, appended to `buf` at `k`; the
  * new length: which way the Recovery Mr. Prog is, the arrow's way while he
- * is hurt (goal_way), else the Net Dealer, who always has a MiniEnrg (it
+ * is hurt (goal_way), else the Net Dealer, while he has a heal (it
  * was on no map yet, and never found: a playtester at 90 of 240 ran to the
  * exit past the dealer, then a dozen moves back). */
 static int heal_note(char *buf, int k, int size, bool heal) {
@@ -102,7 +103,7 @@ static int heal_note(char *buf, int k, int size, bool heal) {
 		const char *wind = winds ? WINDS : "";
 		k += snprintf(buf + k, k < size ? (size_t)(size - k) : 0,
 			heal ? "@M Let's visit the Recovery Mr.Prog!|@M He's %s,%s%s.|"
-			     : "@M The Net Dealer sells MiniEnrg,Lan!|@M He's %s,%s%s.|", hw, near_far[hf], wind);
+			     : "@M The Net Dealer has a heal,Lan!|@M He's %s,%s%s.|", hw, near_far[hf], wind);
 		break;
 	}
 	return k;
@@ -217,7 +218,7 @@ static int flame_words(char *buf, int k, int size) {
 static void here_scan(Here *h) {
 	memset(h, 0, sizeof *h);
 	for (int i = 0; i < layer.nobj; ++i) {
-		h->shop |= layer.obj[i].type == OBJ_SHOP;
+		h->shop |= layer.obj[i].type == OBJ_SHOP && shop_dealer_has_heal();
 		h->heal |= layer.obj[i].type == OBJ_HEAL && !heal_spent();
 	}
 }
@@ -369,9 +370,9 @@ const char *status_words(void) {
 	const char *rival = told ? rival_where() : NULL;
 	if (rival) ADD("@M ProtoMan's waiting %s!|", rival);
 	if (told && !(heal_said && rival)) k = map_tip(buf, k, (int)sizeof buf);
-	/* (a vow held: no patch for us, the dealer's MiniEnrg instead) */
+	/* (a vow held: no patch for us, a heal from the dealer instead) */
 	if (vow) ADD("@M No patch-ups,Lan. We made a vow!|");
-	if (hurt && (h.heal || h.shop)) k = heal_note(buf, k, (int)sizeof buf, h.heal);
+	if (hurt && ((!vow && h.heal) || h.shop)) k = heal_note(buf, k, (int)sizeof buf, !vow && h.heal);
 	const char *target = achievement_target();
 	if (target) ADD("@M Log goal: %s|", target);
 	const char *request = request_status(vow);
