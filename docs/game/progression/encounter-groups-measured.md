@@ -3,7 +3,7 @@ type: Research
 title: "Encounter groups, measured"
 description: "Virus families by act, the templates they can fill before and after the caps, V1 pair measurements and sample battles against a standing target and the autopilot."
 tags: [game, progression, multirom]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-12T23:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T23:36:04Z }
 sources:
   - id: tools
     resource: "tools/encounter_tags.py report --write and tools/encounter_data/"

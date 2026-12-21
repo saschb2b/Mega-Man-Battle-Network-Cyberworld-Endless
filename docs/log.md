@@ -1,5 +1,9 @@
 # The knowledge base's log
 
+## 2026-12-21
+* **Update**: game/progression/encounter-groups.md (the complete pair sweep and where each family can appear), game/progression/encounter-groups-measured.md (all 71 families, pair measurements and legal groups by act), game/progression/index.md (measured tables), game/progression/measuring.md (rebuilt Nets by depth), devtools/encounter-tags.md (checking both passes), devtools/pacing-report.md (layer averages and family coverage).
+* **Update**: game/progression/formation-answers.md (how partners change a dodge, with 71 family cues and the curve over ten Nets), game/progression/index.md (formation review), game/progression/encounter-groups.md (the effect on seeds), devtools/encounter-tags.md (fixed movement inputs and partner removal), devtools/pacing-report.md (check the rare fallback separately), code/tools.md (movement setups), research/sources.md (official and community evidence), multirom/bn4.md (Black Earth entries outside the regular roster), rom/virus-battler.md (card descriptions).
+
 ## 2026-12-20
 * **Update**: devtools/tile-test.md (gold corners, steel hubs and CopyBot rims over 140 layers), world/level-design/comp-floors.md (gold joins above a gap), world/level-design/side-pieces.md (fitting pool rims around claws and stairs), code/net-and-map.md (pool drawing), code/tests.md (two pools across a gap).
 * **Update**: devtools/tile-test.md (61 areas compared, new baseline coverage and remaining edges), world/level-design/comp-floors.md (shared steel edges, hanging posts and Meteor ends), world/level-design/heights.md (Park stair feet in Town), world/level-design/generator.md (protect ground beside raised paths), rom/bn5-ds.md (nine complete board lists), research/sources.md (verified panel records), engine/emulation/psp-and-ds.md (74 spare pages).

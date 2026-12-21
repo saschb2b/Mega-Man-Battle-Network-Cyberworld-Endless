@@ -3,7 +3,7 @@ type: Design
 title: "Measuring it"
 description: "How progression is measured: `build.py pacing` rolls every area's battles per act and 500 runs' guardians against their bands and plays seeds 1-12 for the battles per layer and act, `tests/test_core.c` checks the rules, `runlog.txt` records battles, and `build.py economy` measures handouts."
 tags: [game, progression]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T16:12:04Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T23:36:04Z }
 ---
 
 # Measuring it

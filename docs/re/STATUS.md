@@ -3,12 +3,12 @@ type: Status
 title: "Research status: Cyberworld Endless: online Net Squares (epic #120)"
 description: "Where each reverse-engineering feature stands, written by tools/re_status.py from docs/re/ledger/: its state, what is done and left, the changes since, experiments and decisions needed."
 tags: [re]
-generated: { by: process:re_status, at: 2026-12-20T00:00:00Z }
+generated: { by: process:re_status, at: 2026-12-21T00:00:00Z }
 ---
 
 # Research status: Cyberworld Endless: online Net Squares (epic #120)
 
-Updated 20 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
+Updated 21 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
 
 | Feature | Status | Now | What is left | Updated |
 | --- | --- | --- | --- | --- |
@@ -38,22 +38,9 @@ Updated 20 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 | [MegaMan's look](../rom/megaman-colours.md) | Proven in research, not built | Measured (epic #854, step 1): his battle, field, mugshot and emotion-window palettes and their ramps (two blue channels, armour and suit, in battle and on the field; the helmet alone in the mugshot and the face), the code that picks his battle palette by form, and BN6's renderer giving OBJ palette slots by content (12 on the maps, 10 in battle; the Square's plaza 9 of 12 given). A throwaway spike rotated the armour's hue in the ROM copy: field, chat box, battle and emotion face recoloured, HeatCross in its own colours, the look back after it. | Step 2 onward: the channels and Classic in the profile, the PET screen; the Square's peers each in a sprite of their own; a NetBattle's looks from the Square's wire (its two sides proven under the dev switch), the stands' and two a side's. | 24 Nov 2026 |
 | [Double Team DS as a BN5 source](../rom/bn5-ds.md) | Works | Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 291 portrait frames and 108 original HP values. All 18 Team ProtoMan Navi chips count in the Library. All 40 distinct DS songs and 289 effects produced audio. The mixes of the 37 assigned effects matched their relocated copies. | The mix reduces music tracks and sample rates. The 242 voice calls are separate from the effects. One chip illustration differs. Test low-memory hardware with a loose DS file. | 20 Dec 2026 |
 
-## Since the last update (17 Dec 2026)
+## Since the last update (20 Dec 2026)
 
-- 20 Dec 2026: Traced BlakWeap’s first-kind body, the flash, the six-frame HP drain and its Speed, Charge and automatic attack writes. Checked the drain against BN4 and the buster in both turns in BN6. The three individual controls catch changed drain, Speed or Charge.
-- 20 Dec 2026: Share MetalMan’s obstacle runner. Match the first frame of the signal, regenerate the 150 HP barrier after 180 frames and transfer the acting player’s bugs only to the opposing side of a link battle.
-- 20 Dec 2026: Traced the eight Red Sun homepage maps on one sheet. The horizontal and vertical scroll callbacks match Gregar's first maps in groups 0x81 and 0x80. The other six use diagonal motion or animate in place.
-- 20 Dec 2026: Keep all four source records separate from payable chips and operator orders. The controls verify the original game only.
-- 20 Dec 2026: BN4's DrkCanon and NumbrBl computed powers located and moved (bn4_chips.h BN4_DRKCANON_POWER 0x080195AE and BN4_NUMBRBL_POWER 0x0801963E). DrkCanon's state 0x080EB854, subfamily branch 0x080EB8BC and kinds 0x080EB9B4 and 0x080EB9BB, the charge bug in the battle stats and Roll's heal at 0x080C1988 located. Six Navi units gain missing SP and DS grades, and Roll SP and DS use the same moved power table on native Roll.
-- 20 Dec 2026: Located the Operation Battle flag, side timer, operating Navi dispatch and three orders. Mapped FinalGun's hidden chip 386 to the last support routine, its first-kind copy and repeated shots. Added the three orders to the Battle Lab's Real-Op editor and controller.
-- 20 Dec 2026: Traced PopUp’s temporary body, the decoration it borrows, the 480-frame hide and its marker. Verified expiry and a shorter-timer control as well as SearchMan’s own replay.
-- 20 Dec 2026: Matched seventeen BN4 Navi chip families to the proved enemies, including the three where enemy seats and chip triples part company. Checked Guardian Data after Continue and each round of a Red Sun bracket with a single dark win.
-- 20 Dec 2026: Traced SearchMan’s 300-tick sight to the timeout panel by grade. Verified all five shots in the three paired battles. Measured each of 36 summons against its target before and after damage.
-- 20 Dec 2026: Matched 12 BN4 summons to BN6’s Navi chip object. Verified 36 chips including HawkCut, NumbrBl and ten Navi sets, their powers, WindMan’s return wait, SparkMan’s blindness and JunkMan’s throws. All 36 reduced-power controls diverged.
-- 20 Dec 2026: Extend the attack, panel and Navi generators with Holding, the Giga powers, P.Driver and DarkNeo. Keep BugChain in NetBattles and exclude it from the Relay reward.
-- 20 Dec 2026: Spidy, Boomer, Dharma, Weather, Moloko and Gaia entered the BN4 family generator and the measured encounter pool. All six versions per family are installed under AI 75 through 80.
-- 20 Dec 2026: Matched both teams’ Liberation board origins and panel lists to Team Colonel and verified all nine through the DS loader.
-- 20 Dec 2026: Mapped the Slot-2 music selector, SSAR and effects bank. Converted all 289 DS effects and added the five alternate battle themes to the Jukebox.
+- Nothing.
 
 ## Experiments
 
@@ -61,6 +48,7 @@ One line each, newest first; each stands on its own.
 
 | Date | Feature | Experiment | Result | What it means |
 | --- | --- | --- | --- | --- |
+| 21 Dec 2026 | The Virus Battler | [The BtlrCard describes 27 enemy families](../game/progression/formation-answers.md) | Read the compressed descriptions of Gregar USA from BN6_CARD_DESCRIPTIONS as mapped in docs/rom/virus-battler.md. The 27 nonempty family slots match the flag table. Each entry's letters agree with its script in bn6f's CompText86D6974. Comparing against the following entry instead gives zero matches. | Use the card as a primary source for the attacks a family advertises. It does not describe Trumpy, Kettle or the imports, or promise that every version behaves alike. |
 | 20 Dec 2026 | BN4's chips in BN6's tables | Metal gears, GodHammr, SignlRed, BlakBarr and BugChain | All three gears hit the target in paired battles. GodHammr and SignlRed passed 300 frames, the signal also passed 530. The barrier took hits at 89 and 365 and recharged at 269. Removing its tag fails the comparison. BugChain had no solo effect over 300 frames. A two-player trade scenario verified the loan and return. A separate unit test copies the seven bug families in both directions. In arena-bn4/bugchain both cores saw hand 587. Attack+1 on the command line produced Buster 6/1, which changed the opponent’s 0/0 to 6/1. Checking for ROM battle settings instead kept the pair 0/0. Both turn-three DarkNeo recipes reached hand 605 and seat 13, with 48 matching hashes and 416 identical seven-frame replays apiece. Removing the linked art fill lost both seat readings. | Share MetalMan’s obstacle runner. Match the first frame of the signal, regenerate the 150 HP barrier after 180 frames and transfer the acting player’s bugs only to the opposing side of a link battle. |
 | 20 Dec 2026 | BN4's chips in BN6's tables | Four source-only BN4 controls | Red Sun ran the individual Marking, ThunPlus, AquaPowr and WoodPowr controls, 300 frames apiece with repeatable traces. | Keep all four source records separate from payable chips and operator orders. The controls verify the original game only. |
 | 20 Dec 2026 | BN4's chips in BN6's tables | BN4's SP and DS powers, Roll's heal and DrkCanon's missing HP | With all three player ROMs present, xdiff passed 15 full comparisons across GutsMan, MetalMan, ColdMan, LaserMan, KendoMan and VideoMan, three effect_hp comparisons for Roll and full and wounded comparisons for DrkCanon. All 20 mutations were caught. After a 200 HP hit Roll healed 90 or 120 and dealt the same at t124. DrkCanon fired for 200 at t142. Lowering its cap in the copied power routine to 100 failed at t142. BN4's ordinary Cannon control kept its recorded first difference at t33. | The six moved Navi units preserve the distinct grade parameters and computed powers. Roll uses BN6's own presentation. DrkCanon's timed shot needs a specialized copy of BN4's state 0x0B. |

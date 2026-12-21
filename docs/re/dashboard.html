@@ -81,8 +81,8 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "schema": "re-status/1",
   "written_by": "tools/re_status.py from docs/re/ledger/",
   "project": "Cyberworld Endless: online Net Squares (epic #120)",
-  "updated": "2026-12-20",
-  "previous": "2026-12-17",
+  "updated": "2026-12-21",
+  "previous": "2026-12-20",
   "features": [
     {
       "name": "Net Square",
@@ -311,65 +311,16 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     }
   ],
   "decisions": [],
-  "since": [
-    {
-      "date": "2026-12-20",
-      "what": "Traced BlakWeap’s first-kind body, the flash, the six-frame HP drain and its Speed, Charge and automatic attack writes. Checked the drain against BN4 and the buster in both turns in BN6. The three individual controls catch changed drain, Speed or Charge."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Share MetalMan’s obstacle runner. Match the first frame of the signal, regenerate the 150 HP barrier after 180 frames and transfer the acting player’s bugs only to the opposing side of a link battle."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Traced the eight Red Sun homepage maps on one sheet. The horizontal and vertical scroll callbacks match Gregar's first maps in groups 0x81 and 0x80. The other six use diagonal motion or animate in place."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Keep all four source records separate from payable chips and operator orders. The controls verify the original game only."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "BN4's DrkCanon and NumbrBl computed powers located and moved (bn4_chips.h BN4_DRKCANON_POWER 0x080195AE and BN4_NUMBRBL_POWER 0x0801963E). DrkCanon's state 0x080EB854, subfamily branch 0x080EB8BC and kinds 0x080EB9B4 and 0x080EB9BB, the charge bug in the battle stats and Roll's heal at 0x080C1988 located. Six Navi units gain missing SP and DS grades, and Roll SP and DS use the same moved power table on native Roll."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Located the Operation Battle flag, side timer, operating Navi dispatch and three orders. Mapped FinalGun's hidden chip 386 to the last support routine, its first-kind copy and repeated shots. Added the three orders to the Battle Lab's Real-Op editor and controller."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Traced PopUp’s temporary body, the decoration it borrows, the 480-frame hide and its marker. Verified expiry and a shorter-timer control as well as SearchMan’s own replay."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Matched seventeen BN4 Navi chip families to the proved enemies, including the three where enemy seats and chip triples part company. Checked Guardian Data after Continue and each round of a Red Sun bracket with a single dark win."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Traced SearchMan’s 300-tick sight to the timeout panel by grade. Verified all five shots in the three paired battles. Measured each of 36 summons against its target before and after damage."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Matched 12 BN4 summons to BN6’s Navi chip object. Verified 36 chips including HawkCut, NumbrBl and ten Navi sets, their powers, WindMan’s return wait, SparkMan’s blindness and JunkMan’s throws. All 36 reduced-power controls diverged."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Extend the attack, panel and Navi generators with Holding, the Giga powers, P.Driver and DarkNeo. Keep BugChain in NetBattles and exclude it from the Relay reward."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Spidy, Boomer, Dharma, Weather, Moloko and Gaia entered the BN4 family generator and the measured encounter pool. All six versions per family are installed under AI 75 through 80."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Matched both teams’ Liberation board origins and panel lists to Team Colonel and verified all nine through the DS loader."
-    },
-    {
-      "date": "2026-12-20",
-      "what": "Mapped the Slot-2 music selector, SSAR and effects bank. Converted all 289 DS effects and added the five alternate battle themes to the Jukebox."
-    }
-  ],
+  "since": [],
   "experiments": [
+    {
+      "feature": "The Virus Battler",
+      "date": "2026-12-21",
+      "name": "The BtlrCard describes 27 enemy families",
+      "result": "Read the compressed descriptions of Gregar USA from BN6_CARD_DESCRIPTIONS as mapped in docs/rom/virus-battler.md. The 27 nonempty family slots match the flag table. Each entry's letters agree with its script in bn6f's CompText86D6974. Comparing against the following entry instead gives zero matches.",
+      "meaning": "Use the card as a primary source for the attacks a family advertises. It does not describe Trumpy, Kettle or the imports, or promise that every version behaves alike.",
+      "link": "../game/progression/formation-answers.md"
+    },
     {
       "feature": "BN4's chips in BN6's tables",
       "date": "2026-12-20",
