@@ -22,6 +22,11 @@ void pet_text_install(void);
 void pet_text_items(void);
 /* Whether the key items are current, including after a checkpoint load. */
 bool pet_text_items_held(void);
+/* Friends' letters live in the ordinary inbox while the preview is on. */
+void pet_friend_restore(void);
+void pet_friend_refresh(void);
+bool pet_club_read(void);
+void pet_patrol_read(void);
 /* On a layer: pet_text_items, and a mail delivered for each
  * guardian MegaMan has battle data on and the list lacks. Returns the navi
  * of a mail delivered now (the last), 0 for none. */

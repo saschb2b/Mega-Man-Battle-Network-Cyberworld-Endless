@@ -13,6 +13,7 @@
 #include "bn6.h"
 #include "emu.h"
 #include "flags.h"
+#include "friends.h"
 #include "job_words.h"
 #include "looks_routes.h"
 #include "npc.h"
@@ -196,6 +197,7 @@ uint32_t indoors_take_over(int group, int number, int x, int y, unsigned keep, i
 	people(group, number, &npcs);
 	npcs.objects = mapslot_objects(group, number);
 	npc_objects_sprites(&npcs);
+	friends_indoors(&npcs, group, number);
 	if (!from || !mapslot_install(group, number, &npcs, NULL, 0)) return 0;
 	uint32_t list = mapslot_own_warps(group, number, x, y, 1);
 	if (!list) return 0;

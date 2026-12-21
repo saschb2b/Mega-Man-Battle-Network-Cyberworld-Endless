@@ -210,6 +210,13 @@ bool coords_write_town(uint32_t slot, bool (*floor)(int cx, int cy), const Coord
 	return ok;
 }
 
+bool coords_write_cafe(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra) {
+	fixed_floor = floor;
+	bool ok = write_at(FREE_CAFE_WALLS, FREE_CAFE_WALLS_END, slot, NULL, 0, extra);
+	fixed_floor = NULL;
+	return ok;
+}
+
 bool coords_write_hp(bool den, uint32_t slot, bool (*floor)(int cx, int cy), int rise, const CoordExtra *extra) {
 	fixed_floor = floor;
 	fixed_rise = rise;

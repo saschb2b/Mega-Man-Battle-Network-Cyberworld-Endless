@@ -46,6 +46,9 @@ def stories():
     spar = scenario('home_spar')
     lab = scenario('home_lab')
     den = scenario('virus_partner')
+    cafe = scenario('netcafe')
+    shop = cafe.MANY['shop-first']
+    tab = shop['STEPS'] + cafe.TAB_MENU
     operator = scenario('lab_operator')
     games = scenario('den_games')
     end = scenario('screens_summary')
@@ -83,6 +86,13 @@ def stories():
         Story('operator', 'Real-Op · chip dock', operator.START, 'opbattle=active',
               operator.ARRIVE + operator.FIELD + operator.BATTLE, 12, 3),
         Story('lab', 'Battle Lab', lab.HOME, 'lab~builder', lab.ARRIVED + lab.KEEPER + ['wait 30']),
+        Story('net-tag', 'NetCafe · Net Tag', cafe.ROLL, 'tag~guard', cafe.TAG + ['press A'], 12, 4),
+        Story('guts-quake', 'NetCafe · Guts Quake', cafe.HOME, 'quake~wave 0', cafe.QUAKE + ['press UP; press A'], 14, 4),
+        Story('wind-patrol', 'NetCafe · Wind Patrol', cafe.HOME, 'wind~lane 0', cafe.PATROL + ['press UP; hold A 1'], 12, 2),
+        Story('fire-crew', 'NetCafe · Fire Crew', cafe.HOME, 'crew~at 1 0', cafe.CREW + ['press UP; press RIGHT; hold A 1'], 12, 2),
+        Story('rush-order', 'NetCafe · Rush Order', shop['START'], 'packgame~cover 0', tab + cafe.RUSH),
+        Story('energy-converter', 'NetCafe · Energy Converter', shop['START'], 'convert~play', tab + cafe.CONVERT + [cafe.pick(1), cafe.PAIR], 12, 4),
+        Story('cafe-shift', 'NetCafe · Cafe Shift', cafe.HOME, 'brew~step 1', cafe.SHIFT + ['press A; wait 24'], 12, 3),
         Story('den', 'Virus Den', den.HOME, 'screen=den', den.ENTER + ['press L; wait 36'], 12, 6),
         Story('school', 'Den · echo the call', games.SCHOOL, 'school~0 notes 2', games.OPEN, 10, 4),
         Story('duel', 'Rival encounter', duel.MANY['won']['START'], 'chat=open',

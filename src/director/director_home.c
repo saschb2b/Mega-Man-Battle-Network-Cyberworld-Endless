@@ -22,13 +22,13 @@
 #include "emu.h"
 #include "flags.h"
 #include "gamecall.h"
+#include "hp_map.h"
 #include "lanhp.h"
 #include "legend.h"
 #include "mapslot.h"
 #include "meta.h"
 #include "net.h"
 #include "pacing.h"
-#include "run.h"
 #include "home_places.h"
 #include "lan_house.h"
 #include "town.h"
@@ -206,7 +206,8 @@ static void set_down_place(void) {
 }
 
 /* the town, Lan's house and room, and Lan's HP with its portals */
-static bool home_install(void) {
+static bool home_install(bool fresh) {
+	home_friends_begin(fresh);
 	int x, y;
 	lanhp_arrival(&x, &y);
 	/* (what the askers say at this visit, before their scripts are made,
@@ -240,7 +241,7 @@ bool home_run_start(bool abandoned) {
 	D.home_hp_capped = false;   /* (a run begins at 100) */
 	work_out_ways();
 	town_ways(1);   /* (the town's ports are no ways: docs/world/home/) */
-	if (!home_install()) return false;
+	if (!home_install(true)) return false;
 	shop_home_new_act();
 	flag_clear(HOME_ORDER_FLAG);
 	/* R jacks in at his PC; the PET's own Save stays off */
@@ -269,7 +270,7 @@ bool home_run_start(bool abandoned) {
 static bool home_arrive(const char *beaten, bool back) {
 	D.home_hp_capped = emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT;
 	work_out_ways();
-	if (!home_install()) return false;
+	if (!home_install(true)) return false;
 	if (!back) shop_home_new_act();
 	flag_clear(HOME_ORDER_FLAG);   /* (a visit's order: a new visit, a new one; a CONTINUE's rebuild keeps it) */
 	set_down_place();
@@ -301,7 +302,7 @@ bool home_return(void) { return home_arrive(NULL, true); }
 
 bool home_rebuild(void) {
 	work_out_ways();
-	return home_install();
+	return home_install(false);
 }
 
 void home_resume(void) {
@@ -314,7 +315,11 @@ void home_resume(void) {
 	int x = (int)emu_read32(BN6_PLAYER_X) >> 16, y = (int)emu_read32(BN6_PLAYER_Y) >> 16, z = 0;
 	if (g == LANHP_GROUP && n == LANHP_NUMBER) {
 		/* A save from the previous room may be over sky or in a desk. */
-		if (hp_den_pad(x, y, false)) {
+		if (hp_cafe_pad(x, y, false)) {
+			x = HP_CAFE_STEP;
+			y = HP_CAFE_RETURN_Y;
+			face = 5;
+		} else if (hp_den_pad(x, y, false)) {
 			x = HP_DEN_X;
 			y = HP_DEN_STEP;
 			face = 7;
@@ -326,8 +331,22 @@ void home_resume(void) {
 		}
 		z = hp_height(x, y);
 	}
-	/* A den save's spare slot can move with the waiting layer. */
-	if (g == LANHP_GROUP && n != LANHP_NUMBER && lanhp_den_number() >= 0) {
+	/* The room's slot can move with the waiting layer. Rebuild the
+	 * washroom before CONTINUE asks BN6 to load its map. */
+	bool wash = lanhp_wash_save(n);
+	if (g == LANHP_GROUP && (wash || n == 3 || n == 6)) {
+		n = lanhp_cafe_number();
+		if (n < 0) {
+			/* A preview checkpoint remains playable with the flag off. */
+			n = LANHP_NUMBER;
+			/* Changing maps makes BN6 walk off the pad itself. */
+			lanhp_arrival(&x, &y);
+			face = ARRIVE_FACE;
+		} else if (wash && hp_map_cafe(true)) {
+			n = lanhp_wash_number();
+			if (!cafe_wash_floor(x >> 3, y >> 3)) { x = WASH_START_X; y = WASH_START_Y; face = 7; }
+		} else if (wash || !friends_safe(x, y)) { x = CAFE_STEP; y = CAFE_EXIT_Y; face = 1; }
+	} else if (g == LANHP_GROUP && n != LANHP_NUMBER && lanhp_den_number() >= 0) {
 		n = lanhp_den_number();
 		/* A checkpoint from the original full meadow may be inside
 		 * the tree line of a young garden. Keep the player on grass. */

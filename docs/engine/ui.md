@@ -161,6 +161,16 @@ The owner's call on 15 December 2026 applies to new screens and to
 prompts touched during a rework. Show the input where the player is
 already looking. Keep the playfield clear of instruction boxes.
 
+On 21 December the owner extended this rule to every new design and
+revision, including menus and minigames. Leave ordinary navigation,
+confirm and back implicit. Never add a bottom strip of controls.
+If a player needs a cue, anchor the live binding to the object, actor
+or destination that takes the input. Move it with focus and hide it
+as soon as the action is unavailable. A shortcut that changes a whole
+set belongs with the set. Keep existing PET descriptions and scores
+for their own purpose. In [Net Tag](../game/netcafe.md#the-room)
+the key sits on the chosen crossing and clears when the race starts.
+
 - **Movement.** Reuse the PET arrows in `pet_look.h`. Anchor them to
   the moving actor, on the sides it can go. The handling and drawing
   share a single check. In [Pond Rally](../game/den-minigames/games.md#pond-rally)

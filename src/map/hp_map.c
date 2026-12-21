@@ -52,9 +52,8 @@ static size_t compact(const uint8_t *src, size_t n, uint8_t *out) {
 	return at;
 }
 
-static bool install(uint32_t desc, uint8_t *data, const HpTiles *art, bool den) {
-	uint32_t where = den ? FREE_DEN_GARDEN : FREE_HP_GARDEN;
-	size_t (*pack)(const uint8_t *, size_t, uint8_t *) = den ? compact : lz_literal;
+static bool install(uint32_t desc, uint8_t *data, const HpTiles *art, uint32_t where, uint32_t end) {
+	size_t (*pack)(const uint8_t *, size_t, uint8_t *) = where == FREE_HP_GARDEN ? lz_literal : compact;
 	/* One contiguous block from tile zero. The second header stays empty. */
 	put32(data, (uint32_t)art->count * 8);
 	put32(data + 4, 24);
@@ -67,7 +66,7 @@ static bool install(uint32_t desc, uint8_t *data, const HpTiles *art, bool den) 
 	put32(data + tm + 4, 12);
 	put32(data + tm + 8, 12 + HP_CELLS * 2);
 	size_t n = tm + 12 + pack((const uint8_t *)art->map, sizeof art->map, data + tm + 12);
-	if (n > (den ? FREE_DEN_GARDEN_END : FREE_HP_GARDEN_END) - where) return false;
+	if (n > end - where) return false;
 	emu_write(where, data, n);
 	emu_write32(0x08000000u + desc, where);
 	emu_write32(0x08000000u + desc + 4, where + (uint32_t)pal);
@@ -131,7 +130,7 @@ static bool build(const HpVisit *visit, const CoordExtra *pads, bool den) {
 	if (ok) {
 		claims_begin("Lan's HP (hp_map.c)");
 		ok = coords_write_hp(den, coord, den ? den_floor : hp_floor, den ? 0 : HP_RISE, &extra);
-		if (ok) ok = install(desc, data, art, den);
+		if (ok) ok = install(desc, data, art, den ? FREE_DEN_GARDEN : FREE_HP_GARDEN, den ? FREE_DEN_GARDEN_END : FREE_HP_GARDEN_END);
 		if (ok) xbackdrop_home(LANHP_GROUP, number, den ? 5 : 6);
 		claims_end();
 	}
@@ -142,6 +141,32 @@ static bool build(const HpVisit *visit, const CoordExtra *pads, bool den) {
 	return ok;
 }
 
+/* Only one side of the door can be live. BN6 has already decompressed
+ * its map and walls before the next room reuses their source buffers.
+ * Both lists of people and warps stay installed through the handoff. */
+bool hp_map_cafe(bool wash) {
+	uint32_t desc, coord;
+	int number = wash ? lanhp_wash_number() : lanhp_cafe_number();
+	if (number < 0 || !area_src_slots(LANHP_GROUP, number, &desc, &coord)) return false;
+	HpTiles *art = malloc(sizeof *art);
+	uint8_t *data = calloc(1, GARDEN_BYTES + LZ_LITERAL_MAX((DEN_TILES - HP_TILES) * 32));
+	bool ok = art && data && (wash ? cafe_wash(art) : cafe_tiles(art));
+	if (ok) {
+		claims_begin("NetCafe (hp_map.c)");
+		CoordCell behind = { CAFE_HOST_X & ~7, CAFE_HOST_Y & ~7, 0, 0, 8, 0x11 };
+		CoordExtra extra = { { NULL, NULL, &behind }, { 0, 0, 1 } };
+		if (wash) extra = (CoordExtra){ 0 };
+		ok = coords_write_cafe(coord, wash ? cafe_wash_floor : cafe_floor, &extra) &&
+			install(desc, data, art, FREE_CAFE_GARDEN, FREE_CAFE_GARDEN_END);
+		if (ok) ok = cafe_sky(LANHP_GROUP, number);
+		claims_end();
+	}
+	free(art);
+	free(data);
+	if (!ok) fprintf(stderr, "NetCafe: could not install the room\n");
+	return ok;
+}
+
 bool hp_map_install(const HpVisit *visit, const CoordExtra *pads) {
-	return build(visit, pads, false) && (!visit->spar || build(visit, NULL, true));
+	return build(visit, pads, false) && (!visit->spar || build(visit, NULL, true)) && (!visit->cafe || hp_map_cafe(false));
 }

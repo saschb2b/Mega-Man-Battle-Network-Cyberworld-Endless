@@ -35,7 +35,6 @@
 #include "duel_words.h"
 #include "encounter.h"
 #include "events.h"
-#include "lab_battle.h"
 #include "gamecall.h"
 #include "guardians.h"
 #include "loot.h"
@@ -69,7 +68,7 @@ bool on_map(void) { return main_mode() == BN6_MODE_GAME && emu_read8(BN6_GAMESTA
 
 int key_item(int id) { return emu_read8(emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_KEY_ITEMS) + (uint32_t)id); }
 
-bool director_in_town(void) { return D.active && D.town && !home_in_hp() && !home_in_den(); }
+bool director_in_town(void) { return D.active && D.town && !home_in_hp() && !home_in_den() && !home_in_cafe(); }
 
 bool director_in_hp(void) { return D.active && home_in_hp(); }
 
@@ -767,7 +766,7 @@ void director_update(void) {
 	/* (a test battle's frames are its own: nothing of the director's runs
 	 * in them, and the frame it ends on is the one it was asked on, put
 	 * back: lab_battle.h) */
-	if (lab_battle_frame()) return;
+	if (lab_battle_frame()) { patrol_battle_frame(); return; }
 	director_hp_cap_frame();
 	/* (the run's time, a game frame at a time, so fast forward leaves the
 	 * statistics' minutes and the week's Board as they were: save.h) */
@@ -813,6 +812,7 @@ void director_update(void) {
 	arrival_update();
 	duel_card_frame();
 	echo_update();
+	patrol_update();
 	lib_update();
 	crosstalk_update();
 	dev_steps();

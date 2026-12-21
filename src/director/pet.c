@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "bn6.h"
+#include "cafe_radio.h"
 #include "cinema.h"
 #include "den.h"
 #include "director.h"
@@ -125,15 +126,16 @@ int pet_key_item(void) {
 bool pet_holds(void) {
 	bool juke = jukebox_update(), lib = library_update(), forms = pet_screens_holds();
 	const JukeSong *song = jukebox_take();
-	if (song) den_music_start(song);
+	if (song && !cafe_radio_request(song)) den_music_start(song);
 	return juke || lib || forms;
 }
 
 bool pet_second_follows(void) { return library_shown() || pet_screens_second(); }
 
-bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme; }
+bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme || cafe_radio_playing(); }
 
 void pet_leave(void) {
+	cafe_radio_leave();
 	jukebox_shut();
 	library_shut();
 	pet_screens_leave();

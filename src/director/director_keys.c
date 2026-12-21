@@ -400,6 +400,7 @@ static bool home_a(void) {
 	uint32_t archive;
 	int script;
 	const char *says;
+	if (home_friends_check()) return true;
 	if (home_hp_check()) return true;
 	if (home_counter(&archive, &script)) return talk_script(archive, script);
 	if (!(says = home_check())) return false;
@@ -455,7 +456,7 @@ static uint32_t a_keys(uint32_t keys, bool a_pressed) {
 	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping && (D.town || !boss_cinematic());
 	if (D.walk_t > 0) keys = talk_walk(keys);
 	else if (a_pressed && D.town && idle && home_a()) keys &= ~KEY_A;
-	else if (a_pressed && !D.town && idle) keys = net_a(keys);
+	else if (a_pressed && !D.town && idle) keys = patrol_action() ? keys & ~KEY_A : net_a(keys);
 	return keys;
 }
 
@@ -563,6 +564,7 @@ static uint32_t field_keys(uint32_t keys, bool a_pressed, bool pressed, bool r_p
 	if (home_in_den()) return home_den_keys(keys, a_pressed, pressed, r_pressed);
 	if (director_radio_action(a_pressed, pressed)) return keys & ~(KEY_A | KEY_L);
 	if (!lib_on()) keys = a_keys(keys, a_pressed);
+	if (home_in_cafe()) return home_cafe_keys(keys, pressed, r_pressed);
 	/* (a liberation's board: its own moves and menu, docs/game/liberation/) */
 	if (lib_on()) return lib_keys(keys);
 	if (director_in_town() && r_pressed && home_r(&keys)) return keys;
@@ -583,7 +585,7 @@ uint32_t director_keys(uint32_t keys) {
 	keys = director_den_after(keys);
 	talk_only_update();
 	/* (a field of the Net Square's gate open over the game) */
-	if (home_gate_holds()) return 0;
+	if (home_gate_holds() || (D.active && !D.town && patrol_starting())) return 0;
 	/* (Operation Battle: player drives the 3-chip bar & lane stance, AI drives MegaMan) */
 	if (op_battle_active()) return op_battle_keys(keys);
 	/* (A's reach: BN6's own in the real world, its checks a cell deep;

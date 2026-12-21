@@ -10,6 +10,7 @@
 #include "director_battler.h"
 #include "director_dark.h"
 #include "director_state.h"
+#include "patrol.h"
 #include "director_way.h"
 #include "glitch.h"
 #include "net.h"
@@ -34,6 +35,7 @@ void extras_describe(FILE *f) {
 	side_describe(f);
 	glitch_describe(f);
 	echo_describe(f);
+	patrol_describe(f);
 	crosstalk_describe(f);
 	tourney_describe(f);
 	relay_describe(f);

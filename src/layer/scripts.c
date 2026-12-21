@@ -183,11 +183,16 @@ void ta_jump(TextArchive *t, int to) {
  * B's script among the options', its press ran past the choice to the
  * talk's end: a Guardian Data's B gave no BugFrags nor marked its reward
  * taken, and it gave its HPMemory and chip again at every talk, issue 16) */
-void ta_choose(TextArchive *t, const int *scripts, int n, int b) {
-	uint8_t select[6] = { 0xED, (uint8_t)(3 + n), 0xA0 };
+void ta_choose_at(TextArchive *t, const int *scripts, int n, int b, int row) {
+	/* The low bits choose the starting option, as in ask(). */
+	uint8_t select[6] = { 0xED, (uint8_t)(3 + n), (uint8_t)(0xA0 | row) };
 	for (int k = 0; k < n; ++k) select[3 + k] = (uint8_t)scripts[k];
 	ta_bytes(t, select, 3 + n);
 	ta_jump(t, b);
+}
+
+void ta_choose(TextArchive *t, const int *scripts, int n, int b) {
+	ta_choose_at(t, scripts, n, b, 0);
 }
 
 /* Options in a column, the cursor's up and down going round (ta_choose
