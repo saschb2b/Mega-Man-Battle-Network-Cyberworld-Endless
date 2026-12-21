@@ -33,7 +33,6 @@
 #include "platform.h"
 #include "powers.h"
 #include "rivals.h"
-#include "save.h"
 #include "souls.h"
 #include "story_words.h"
 #include "talk.h"
@@ -116,7 +115,7 @@ void map_label(void) {
 	char place[16];
 	if (D.town || run.side_kind != LAYER_NORMAL || run.biome == BIOME_NEST) snprintf(place, sizeof place, "%s", name);
 	else snprintf(place, sizeof place, "%s %d", guardian_area_short(run.biome), run.depth);
-	director_map_label(home_in_hp() || home_in_den() ? home_hp_label() : name, place);
+	director_map_label(home_in_hp() || home_in_den() || home_in_cafe() ? home_hp_label() : name, place);
 }
 
 void director_map_label(const char *name, const char *place) {
@@ -483,6 +482,7 @@ static bool build_layer(void) {
 	D.start_x = D.objs.start_x;
 	D.start_y = D.objs.start_y;
 	D.start_face = layer.arrive_face;
+	patrol_begin();
 	D.free_x = D.start_x;
 	D.free_y = D.start_y;
 	D.wedged = 0;

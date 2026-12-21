@@ -30,6 +30,8 @@ void ta_got_hp(TextArchive *t, int count, bool *first);
 void ta_got_chip(TextArchive *t, const char *chip, int code, bool *first);
 void ta_jump(TextArchive *t, int to);
 void ta_options(TextArchive *t, const char *const *labels, int n);
+/* Reopen a column on a particular row (zero based). */
+void ta_choose_at(TextArchive *t, const int *scripts, int n, int b, int row);
 void ta_choose(TextArchive *t, const int *scripts, int n, int b);
 void ta_end_or(TextArchive *t, int next);
 void ta_program_name(TextArchive *t, int program);

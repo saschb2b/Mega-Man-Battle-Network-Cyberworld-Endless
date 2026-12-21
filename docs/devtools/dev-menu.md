@@ -42,6 +42,37 @@ as Gradle's `cwDevMenu`. The `--dev` switches below are the command line's
 and stay in every build: a device test of a release (`--dev statscheck`,
 `--dev rollbench`) uses them.
 
+### Friendship preview
+
+Use a development build with `CYBERWORLD_FRIENDS=1` to try
+[Mayl's walk](../game/by-the-ducks.md) and [the NetCafe](../game/netcafe.md).
+An unset variable, any other value or a build without the dev menu
+keeps the preview off. Weekly runs leave it out. No ordinary
+`--dev` switch bypasses that check.
+
+For a quick visit, run from the project root.
+
+```sh
+python3 tools/cw.py play friends --start 'CYBERWORLD_FRIENDS=1 room --dev friends=1'
+python3 tools/cw.py play friends --do stop
+python3 tools/cw.py shot 'CYBERWORLD_FRIENDS=1 hp --dev friends=3' --do 'wait 60; place 144 48 1; wait 10; hold UP+RIGHT 64; hold DOWN+RIGHT 32; hold UP+RIGHT 52; wait 200'
+```
+
+`friends=1` starts with Mayl's invitation, `2` opens Roll's café,
+`3` includes both outings and `4` starts after Lan answered Dex
+in class. To try the [rescue drill](../game/last-one-back.md#take-a-side),
+start `CYBERWORLD_FRIENDS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,friends=4`.
+Walk up to GutsMan or use the step `by patrol`. The shortcut keeps an
+existing win or reunion. Leave the switch out to play from
+the first guardian meeting. The flag is read at startup. The
+preview writes `friends-preview.sav` alongside the personal profile,
+using the usual checksummed save queue. It changes neither Profile
+nor Run. Continue a café or washroom save with the preview off to
+return to the HP. All three preview letters leave the PET and the separate memories stay
+on disk until the player opts back in.
+
+### Command line switches
+
 Switches reset when the game restarts. The same switches start on from the
 command line:
 

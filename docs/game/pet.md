@@ -97,6 +97,19 @@ labels' tiles are copied into the free space with Comm's made Options and
 two tiles more after them, and the PET's load list points at the copy
 ([ROM data](../rom/overview.md), the PET menu's labels).
 
+## Letters from friends
+
+In the [friendship preview](../devtools/dev-menu.md#friendship-preview),
+Mayl's **The ducks!** keeps the meeting place for the group.
+Dex writes **Come early?** to Lan separately. It comes after
+[GutsMan's quiet request](netcafe.md#dex-writes-to-lan).
+Reading it clears NEW. The original letter stays in E-Mail after
+Lan answers in class 6-1. Going straight to school works too.
+Dad then sends **Rescue duty**. He’s asked Dex and GutsMan to escort
+lost Navis back up the Net. The [practice battle](last-one-back.md#take-a-side)
+is available even if Lan leaves Dad’s letter unread. Leaving the preview
+removes all three letters from a restored inbox.
+
 ## E-Mail: Dad's lab
 
 Dad's lab watches the dive, and two mails from him head the list, made

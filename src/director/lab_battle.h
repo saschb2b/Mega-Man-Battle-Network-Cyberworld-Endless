@@ -3,7 +3,7 @@
  * map, it starts as the next frame's update begins: the core's whole state
  * and the director's are kept, then BN6 fights the battle as any other,
  * with the blow that would delete MegaMan ending it (battle_spare.h). Its
- * frames are its own: nothing of the director's runs in them, so nothing
+ * frames are its own. The rescue drill can animate its partner here. Nothing
  * of the battle is counted. When BN6 is back on its map both are put back,
  * and the update the battle took the place of runs then: the run's game
  * is byte for byte what it was. */
@@ -30,6 +30,9 @@ typedef struct {
  * area's own, as BN6 rolls it):
  * the caller has MegaMan free on a map. It begins with the next frame. */
 void lab_battle_ask(const Encounter *e, int backdrop);
+/* A club exercise on the layer. Use the actual dive folder even
+ * when the player has selected a separate folder for the Lab. */
+void lab_battle_dive(const Encounter *e);
 /* ... or one of BN6's own BattleSettings, a Virus Battler's round (battle
  * mode 6: the VIRUS LIST, the placing, the fight; MegaMan off the field),
  * the profile's BtlrCard in the game for it, all put back after as for a

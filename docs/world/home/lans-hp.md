@@ -92,6 +92,22 @@ A save on the new pad resumes at the end of that walk.
 The route arrow accounts for the ring and
 Mettaur when guiding a player back to the boardwalk.
 
+[Roll's NetCafe](../../game/netcafe.md) opens when Mayl and Lan
+name the bird. At the last turn towards the Den, take the branch
+**before** the lawn. The boardwalk turns onto one landing with
+a steaming cup beside the ring. A ribbon of cream makes a turn
+every 72 frames in palette bank 9. The Net link keeps its blue
+swirl. The label reads **To NetCafe**. The eighth
+entry on each map links the rings. R in the café takes the same way
+home. The Den uses slot 1 or 5 in group 0x88, the café 3 or 6.
+The WC door uses warp 9. The washroom takes slot 6, or 5 when the
+waiting layer uses 3 or 6. Slots 2 and 4 have no usable map. The
+café and washroom share space for the graphics and collision map.
+BN6 has unpacked one room before we build the other. The warps and
+people of both rooms stay installed. R in the washroom returns to
+the café. A checkpoint keeps
+the visit and moves a landing away from the pad or a new guest.
+
 The two main pads and their trigger cells move three panels outward at
 each end, leaving open sky between the landing and the nearest court.
 The blue pad keeps warp 1 and the original jack-out. The Net link keeps

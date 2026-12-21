@@ -216,7 +216,7 @@ static bool still_next;
  * draws the counter, its talk centre shifted by (sx, sy) towards the
  * counter's front: the originals' 0x1B and 0x0C, collision radius 8) */
 static uint32_t talker(int category, int index, int x, int y, int z, int anim, uint32_t archive, int script, int gone_flag, bool floor,
-                       bool behind, int sx, int sy) {
+                       bool behind, int sx, int sy, const NpcGlance *glance) {
 	/* (standing as asked where its sprite draws that, else towards the
 	 * camera: another game's sprite may hold fewer, docs/rom/bn4.md) */
 	uint8_t s[56] = {
@@ -244,18 +244,38 @@ static uint32_t talker(int category, int index, int x, int y, int z, int anim, u
 		s[n++] = 0x0C; s[n++] = (uint8_t)sx; s[n++] = (uint8_t)sy; s[n++] = 0;
 		s[n++] = 0x0A; s[n++] = 8;
 	} else if (!floor) { s[n++] = 0x0A; s[n++] = NPC_TALK_RADIUS; }
+	if (glance) {
+		/* The normal talk command still turns the speaker towards MegaMan.
+		 * These are the walker's pauses, without a step or a moving probe. */
+		int loop = n;
+		s[n++] = 0x10; s[n++] = glance->wait;
+		s[n++] = 0x16; s[n++] = (uint8_t)npc_sprite_stand(category, index, glance->face);
+		s[n++] = 0x10; s[n++] = glance->hold;
+		s[n++] = 0x16; s[n++] = s[5];
+		s[n++] = 0x02;
+		uint32_t at = mapslot_alloc(s, n + 4);
+		if (!at) return 0;
+		put32(s + n, at + (uint32_t)loop);
+		emu_write(at, s, (size_t)n + 4);
+		return at;
+	}
 	return idle_and_write(s, n, gone_flag);
 }
 
+uint32_t npc_social_talker(const NpcTalk *t, NpcGlance glance, int counter) {
+	return talker(t->category, t->index, t->x, t->y, t->z, t->anim, t->archive, t->script,
+	              -1, false, counter != 0, 0, counter, &glance);
+}
+
 uint32_t npc_talker(int category, int index, int x, int y, int z, int anim, uint32_t archive, int script, int gone_flag, bool floor) {
-	return talker(category, index, x, y, z, anim, archive, script, gone_flag, floor, false, 0, 0);
+	return talker(category, index, x, y, z, anim, archive, script, gone_flag, floor, false, 0, 0, NULL);
 }
 
 uint32_t npc_talker_looks(const NpcTalk *t, NpcLooks *looks) {
 	memset(looks, 0, sizeof *looks);
 	still_next = true;
 	int anim = t->anim >= 0 ? t->anim : 0;
-	uint32_t at = talker(t->category, t->index, t->x, t->y, t->z, anim, t->archive, t->script, t->gone_flag, t->floor, false, 0, 0);
+	uint32_t at = talker(t->category, t->index, t->x, t->y, t->z, anim, t->archive, t->script, t->gone_flag, t->floor, false, 0, 0, NULL);
 	still_next = false;
 	if (!at) return 0;
 	looks->jump_at = idle_jump_at;
@@ -274,7 +294,7 @@ uint32_t npc_talker_looks(const NpcTalk *t, NpcLooks *looks) {
 }
 
 uint32_t npc_counter_talker(int category, int index, int x, int y, int z, int anim, uint32_t archive, int script, int sx, int sy) {
-	return talker(category, index, x, y, z, anim, archive, script, -1, false, true, sx, sy);
+	return talker(category, index, x, y, z, anim, archive, script, -1, false, true, sx, sy, NULL);
 }
 
 void npc_variation(uint32_t at) {

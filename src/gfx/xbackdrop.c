@@ -635,10 +635,28 @@ void xbackdrop_home(int group, int number, int other) {
 	emu_write(t.scroll + 16 * n, R.data + (t.scroll - BUS) + 16 * k, 16);
 }
 
+bool xbackdrop_cafe(int group, int number, uint8_t *record, uint8_t *list, uint8_t *script) {
+	MapTables t;
+	if (!map_tables(R.data, R.layout->map_enters, R.layout->map_anims, group, &t)) return false;
+	uint32_t n = (uint32_t)number, rec = entry_at(R.data, t.records, 0), pads = entry_at(R.data, t.lists, 0);
+	if (!xptr(rec, 28) || !xptr(pads, 12) || entry_at(R.data, pads, 2) != 0xFFFFFFFFu) return false;
+	const uint8_t *home = R.data + (rec - BUS);
+	memcpy(record + 4, home + 4, 4);
+	memcpy(record + 12, home + 12, 4);
+	memcpy(record + 20, home + 20, 8);
+	memcpy(script, home + 20, 4);
+	memcpy(list, R.data + (pads - BUS), 8);
+	emu_write32(t.records + 4 * n, FREE_CAFE_SKY);
+	emu_write32(t.lists + 4 * n, FREE_CAFE_SKY + (uint32_t)(list - record));
+	emu_write(t.scroll + 16 * n, R.data + (t.scroll - BUS), 16);
+	return true;
+}
+
 /* The core's map pointers can also refer to the installed copies past
  * the cartridge. Keep source reads restricted to the cartridge itself. */
 static bool map_ptr(uint32_t ptr, uint32_t len) {
-	return xptr(ptr, len) || (ptr >= XMAP_AT && ptr <= M.sp.next && len <= M.sp.next - ptr);
+	return xptr(ptr, len) || (ptr >= FREE_CAFE_SKY && ptr < FREE_CAFE_SKY_END && len <= FREE_CAFE_SKY_END - ptr) ||
+		(ptr >= XMAP_AT && ptr <= M.sp.next && len <= M.sp.next - ptr);
 }
 
 bool xbackdrop_map_vram(int group, int number, uint32_t *lo, uint32_t *hi) {

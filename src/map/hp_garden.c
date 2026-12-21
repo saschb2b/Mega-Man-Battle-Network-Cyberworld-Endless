@@ -26,6 +26,9 @@ static const HpBay bays[] = {
 	{ -2,  1, 4, 4, HP_ONLINE },
 	{  3,  2, 3, 3, HP_LAWN },
 
+	{  5,  1, 2, 1, HP_CAFE },
+	{  6,  2, 1, 1, HP_CAFE },
+	{  7,  2, 2, 2, HP_CAFE },
 	{ -10, -2, 3, 3, HP_ARRIVAL },
 	{   8, -2, 3, 3, HP_ROUTE }
 };
@@ -45,7 +48,9 @@ const HpBay *hp_bay(int index) {
 	static const HpBay closed_lab = { 0, -6, 2, 2, HP_TERRACE };
 	static const HpBay closed_ring = { 3, -6, 2, 2, HP_TERRACE };
 	static const HpBay lookout = { 4, 2, 2, 2, HP_LAWN };
+	static const HpBay sky = { 0 };
 	const HpBay *b = &bays[index];
+	if (b->kind == HP_CAFE && !here.cafe) return &sky;
 	if (b->kind == HP_LAWN && !here.spar) return &lookout;
 	if (b->kind == HP_LAB && !here.lab) return &closed_lab;
 	if (b->kind == HP_RING && !here.spar) return &closed_ring;
@@ -105,8 +110,14 @@ bool hp_den_pad(int x, int y, bool in_den) {
 	return pad_art_on(&ring, x, y, 0);
 }
 
+bool hp_cafe_pad(int x, int y, bool in_cafe) {
+	if (!here.cafe) return false;
+	PadArt ring = { in_cafe ? CAFE_EXIT_X : HP_CAFE_X, in_cafe ? CAFE_EXIT_Y : HP_CAFE_Y, 31, 21 };
+	return pad_art_on(&ring, x, y, 0);
+}
+
 bool hp_standable(int x, int y, bool courier) {
-	if (!hp_floor(x >> 3, y >> 3)) return false;
+	if (!hp_floor(x >> 3, y >> 3) || hp_cafe_pad(x, y, false)) return false;
 	if (occupied(x, y, HP_KEEPER_X, HP_KEEPER_Y)) return false;
 	if (courier && (occupied(x, y, HP_MAIL_X, HP_MAIL_Y) || occupied(x, y, HP_BOARD_X, HP_BOARD_Y))) return false;
 	if (here.pack >= 0 && (occupied(x, y, HP_FILE_X, HP_FILE_Y) || occupied(x, y, HP_SLOT_X, HP_SLOT_Y))) return false;
@@ -152,7 +163,7 @@ static void directions(void) {
 /* Follow just the first straight stretch. Only the arrow and L read
  * this direction. The game's movement stays entirely in its hands. */
 bool hp_turn(int x, int y, int *tx, int *ty) {
-	if (x >= 256 || (y >= -32 && y < 0) || !hp_floor(x >> 3, y >> 3)) return false;
+	if ((x >= 256 && y < 32) || (y >= -32 && y < 0) || !hp_floor(x >> 3, y >> 3)) return false;
 	int at = index_of(x >> 3, y >> 3), d = step[at];
 	if (!d || d == WALK) return false;
 	for (int i = 0; i < 8 && step[at] == d; ++i) at += d;

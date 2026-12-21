@@ -13,8 +13,8 @@
 #include "emu.h"
 #include "encounter.h"
 #include "flags.h"
+#include "friends.h"
 #include "gamecall.h"
-#include "guardians.h"
 #include "loot.h"
 #include "net_arena.h"
 #include "netmap.h"
@@ -72,7 +72,7 @@ static struct {
 	 * MegaMan's form while he stands, and each side's HP and max */
 	int form, hp, max, g_hp, g_max;
 	/* the Navi fought and his version: the guardian's */
-	int foe, foe_version;
+	int foe, foe_version, practice_version;
 } B;
 
 static void to(int state) {
@@ -336,6 +336,7 @@ static void fight_begin(void) {
 		e.backdrop_set = true;
 	}
 	B.fought = e;
+	B.practice_version = moved ? version : e.foes[0].version;
 	/* (the shared dive's party on one field: its own core fights him,
 	 * party_play.c; else this one, his HP raised at his spawn: a fight after
 	 * a party's, the hook still set, had left him at his own) */
@@ -567,6 +568,7 @@ void boss_battle_over(bool won) {
 		to(B_WAIT);
 		return;
 	}
+	friends_result(B.foe, B.practice_version, RIVAL_MEGAMAN_WON);
 	rival_result(B.foe, RIVAL_MEGAMAN_WON, &(RivalEnd){ B.form, B.hp, B.max }, profile.runs + 1);
 	/* Only super bosses still require a win for each Lab copy. */
 	int beaten = B.fought.nfoes ? B.fought.foes[0].version : -1;
@@ -581,7 +583,9 @@ void boss_battle_over(bool won) {
 }
 
 void boss_lost(void) {
-	if (B.state == B_FIGHT) rival_result(B.foe, RIVAL_NAVI_WON, &(RivalEnd){ B.form, B.g_hp, B.g_max }, profile.runs + 1);
+	if (B.state != B_FIGHT) return;
+	friends_result(B.foe, B.practice_version, RIVAL_NAVI_WON);
+	rival_result(B.foe, RIVAL_NAVI_WON, &(RivalEnd){ B.form, B.g_hp, B.g_max }, profile.runs + 1);
 }
 
 int boss_foe(void) { return B.foe; }

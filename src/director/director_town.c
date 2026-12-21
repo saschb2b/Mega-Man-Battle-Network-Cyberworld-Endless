@@ -11,6 +11,7 @@
 
 #include "bn6.h"
 #include "bn6_fields.h"
+#include "cafe_wash.h"
 #include "cinema.h"
 #include "director_keys.h"
 #include "director_layer.h"
@@ -24,12 +25,15 @@
 #include "lesson_words.h"
 #include "lanhp.h"
 #include "mapslot.h"
-#include "run.h"
 #include "save.h"
 #include "talk.h"
 #include "town.h"
 
 static bool map_is(int group, int number) { return emu_read8(BN6_MAP_GROUP) == group && emu_read8(BN6_MAP_NUMBER) == number; }
+
+bool home_in_washroom(void) { return D.town && map_is(LANHP_GROUP, lanhp_wash_number()); }
+
+bool home_in_cafe(void) { return home_in_washroom() || (D.town && map_is(LANHP_GROUP, lanhp_cafe_number())); }
 
 bool home_in_den(void) { return D.town && map_is(LANHP_GROUP, lanhp_den_number()); }
 
@@ -39,6 +43,8 @@ bool home_in_hp(void) { return D.town && map_is(LANHP_GROUP, LANHP_NUMBER); }
 static int place_here(void) { return home_places_at(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER)); }
 
 const char *home_place_name(void) {
+	if (home_in_washroom()) return "Washroom";
+	if (home_in_cafe()) return "NetCafe";
 	if (home_in_den()) return "Virus Den";
 	if (home_in_hp()) return "Lan's HP";
 	const char *name = home_places_name(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER));
@@ -48,7 +54,7 @@ const char *home_place_name(void) {
 
 bool home_map(int group, int number) {
 	return (group == town_info()->group && number == town_info()->number) || home_places_at(group, number) != HOME_PLACE_NONE ||
-		(group == LANHP_GROUP && (number == LANHP_NUMBER || number == lanhp_den_number()));
+		(group == LANHP_GROUP && (number == LANHP_NUMBER || number == lanhp_den_number() || number == lanhp_cafe_number() || number == lanhp_wash_number()));
 }
 
 bool home_indoors(void) { return D.town && place_here() != HOME_PLACE_NONE; }
@@ -86,6 +92,8 @@ static const char *hp_way(int *far) {
 
 const char *home_way(int *far) {
 	int x, y;
+	if (home_in_washroom()) return way_to(WASH_START_X, WASH_EXIT_Y, far);
+	if (home_in_cafe()) return way_to(CAFE_EXIT_X, CAFE_EXIT_Y, far);
 	if (home_in_den()) return way_to(DEN_EXIT_X, DEN_EXIT_Y, far);
 	if (home_in_hp()) return hp_way(far);
 	if (home_places_way(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER), &x, &y)) return way_to(x, y, far);
@@ -252,7 +260,8 @@ void home_update(void) {
 	static bool was_hp;
 	home_snow_update();
 	map_label();
-	if (home_in_den()) {
+	home_friends_frame();
+	if (home_in_den() || home_in_cafe()) {
 		/* The Den borrows a homepage that rolls battles as MegaMan walks.
 		 * EnterMap clears this flag again on the way out. */
 		flag_set(BN6_FLAG_NO_ENCOUNTERS);

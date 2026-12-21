@@ -233,7 +233,11 @@ its dashboard) are `dev`'s workflow's to write, not a branch's
 - **New marks and buttons compose BN's PET pieces** (`src/gfx/pet_look.h`:
   the orange cursor, the triangles, the page arrows) before any new art.
 - **Show the input where it acts.** See
-  [Keys in play](../engine/ui.md#keys-in-play). Put movement arrows
+  [Keys in play](../engine/ui.md#keys-in-play). On every new or revised
+  screen, keep ordinary navigation, confirm and back implicit. Never
+  add a bottom strip of commands. Attach essential cues to the selected
+  object, actor or target. Check that they follow focus and disappear
+  as soon as the action is unavailable. Put movement arrows
   against the actor on the sides it can move to. Share the input check
   so a blocked direction disappears. A timed action uses the actual
   bound key at the target, with motion for the scoring window. Use

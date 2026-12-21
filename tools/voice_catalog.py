@@ -173,12 +173,15 @@ PLAIN = {'Narration', 'Screen'}
 
 # A box's mark (src/layer/text.c, speaker()): its speaker.
 MARKS = {'L': 'Lan', 'M': 'MegaMan', 'D': 'Dad', 'P': 'Mr.Prog', 'B': 'MegaMan', 'C': 'Chaud',
-         'Y': 'Mayl', 'H': 'HeelNavi', 'N': 'Narration', 'E': 'MegaMan'}
+         'Y': 'Mayl', 'H': 'HeelNavi', 'N': 'Narration', 'E': 'MegaMan',
+         'R': 'Roll', 'G': 'GutsMan', 'I': 'Glide', 'X': 'Dex', 'A': 'Yai', 'K': 'Mick', 'T': 'Tab'}
 # A call's face (src/layer/text.h): its speaker. FACE_NE and the like are
 # facings, not faces, and are not here.
 FACES = {'FACE_NONE': 'Narration', 'FACE_LAN': 'Lan', 'FACE_MAYL': 'Mayl', 'FACE_CHAUD': 'Chaud',
          'FACE_DAD': 'Dad', 'FACE_MEGAMAN': 'MegaMan', 'FACE_CLERK': 'Shop Navi', 'FACE_PROG': 'Mr.Prog',
-         'FACE_NAVI': 'Shop Navi', 'FACE_TECH': 'Shop Navi', 'FACE_HEEL': 'HeelNavi', 'FACE_BEAST': 'MegaMan'}
+         'FACE_NAVI': 'Shop Navi', 'FACE_TECH': 'Shop Navi', 'FACE_HEEL': 'HeelNavi', 'FACE_BEAST': 'MegaMan',
+         'FACE_ROLL': 'Roll', 'FACE_GUTS': 'GutsMan', 'FACE_GLIDE': 'Glide', 'FACE_DEX': 'Dex',
+         'FACE_YAI': 'Yai', 'FACE_MICK': 'Mick', 'FACE_MICK_NAVI': "Mick's Navi"}
 # Our speakers in docs/voice/rules.md's table of numbers (The numbers).
 NUMBERS_GROUP = {'Lan': 'Lan', 'MegaMan': 'MegaMan', 'Mr.Prog': 'Mr.Prog', 'Dad': 'Dad', 'Chaud': 'Chaud',
                  'Guardian': 'Navis (bosses, bystanders)', 'Bystander': 'Navis (bosses, bystanders)',

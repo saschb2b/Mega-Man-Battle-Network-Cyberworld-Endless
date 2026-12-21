@@ -21,6 +21,12 @@ bool den_meadow(HpTiles *art);
 /* A close view of each host's patch of Green Town. */
 enum { DEN_VIEW_W = 256, DEN_VIEW_H = 176 };
 bool den_playfield(uint32_t *pixels, bool pool);
+bool cafe_sky(int group, int number);
+bool cafe_sign(HpTiles *art);
+bool hp_cafe_link_build(HpTiles *art);
+bool cafe_counter_view(uint32_t *pixels);
+bool cafe_room(HpTiles *art);
+bool cafe_tiles(HpTiles *art);
 bool hp_tiles(HpTiles *art, const HpVisit *visit, StairKit kit);
 /* Recut the exit's core in the installed map at the centre of its rim. */
 bool hp_link_build(HpTiles *art, int u, int v);

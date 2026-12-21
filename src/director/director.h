@@ -177,6 +177,13 @@ uint32_t director_lab_after(uint32_t keys);
  * let go), and shut as the scene leaves */
 bool director_den_shown(void);
 void director_den_keys(uint32_t keys);
+/* Development preview only, closed unless explicitly enabled. */
+void director_friends_open(bool enabled);
+extern int director_dev_friends;
+bool director_cafe_playing(void);
+void director_cafe_keys(uint32_t keys);
+void director_draw_cafe(void);
+void director_draw_patrol(void);
 void director_draw_den(void);
 uint32_t director_den_after(uint32_t keys);
 void director_den_shut(void);

@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "By the Ducks"
-description: "A proposed reunion for Lan’s two groups of school friends, where a walk through Central Town changes who plays tag with MegaMan in Lan’s HP."
+description: "Lan meets Mayl at the LevBus and visits both groups of school friends, bringing their Navis to the NetCafe."
 tags: [game, design, events, home, friends, story]
 status: draft
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:49:58Z }
@@ -21,6 +21,10 @@ sources:
 
 # By the Ducks
 
+**Development preview.** This is off by default. Published builds
+cannot open it. See [the development flag](../devtools/dev-menu.md#friendship-preview)
+for the opt-in and test starts.
+
 Mayl gets off the LevBus. Lan's already there.
 
 > **Mayl** · Was I on the wrong bus!?
@@ -34,8 +38,16 @@ the way to school. Give the player the other end of that walk. Let
 Lan show her where he goes now. **Where he takes her decides who
 comes to play with MegaMan next.**
 
-This is a pitch for the next iteration. All the visits, dialogue and
-rules below are proposals. The [original scenes](../research/lan-and-friends.md)
+**In the game**, read Mayl's message, check the LevBus stop or
+talk to her there, then check the blue bird. Choose the first outing.
+Talk to Dex in class 6-1 or Yai at AsterLand. After both visits,
+check the bird to call everybody over. [The café](netcafe.md) holds
+the repeat invitations, five friends’ games and Tab’s arcade machine.
+Look in the album on the back shelf to see which pictures Lan kept.
+[Dex's letter](netcafe.md#dex-writes-to-lan) brings Lan back to the
+desks, this time to meet someone who would rather play in private.
+The scenes below are the
+original story treatment, including ideas for future outdoor games. The [original scenes](../research/lan-and-friends.md)
 give the relationships. Endless keeps Lan in sixth grade in Central
 Town, with room for memories from the games without fixing a date
 relative to the Expo.[^games]
@@ -266,4 +278,4 @@ invitation and the change of playmates before adding anything to a
 live dive.
 
 [^games]: [Lan's friends in the original games](../research/lan-and-friends.md) covers the walk, the pass, the ducks, the two moves, the Expo and Tab's shift.
-[^home]: Central Town's checks and the club members in `src/world/town_lines.c` and `src/world/place_lines.c`. The bridge exists before either practice room opens. List 6 in `src/layer/layer_objs.c` identifies the three Navi sprites. Placement, movement and the proposed conversations remain untested.
+[^home]: Central Town's checks and the club members in `src/world/town_lines.c` and `src/world/place_lines.c`. The bridge exists before either practice room opens. List 6 in `src/layer/layer_objs.c` identifies the three Navi sprites. The upper-bridge chase remains a sketch.
