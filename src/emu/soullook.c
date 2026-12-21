@@ -11,7 +11,6 @@
 #include "bn5.h"
 #include "bn5_ds.h"
 #include "bn6.h"
-#include "bn6_families.h"
 #include "bytes.h"
 #include "claims.h"
 #include "emu.h"

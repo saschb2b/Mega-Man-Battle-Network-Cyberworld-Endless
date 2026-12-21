@@ -215,8 +215,11 @@ static bool still_next;
 /* (behind: a navi behind a counter, drawn under the second layer that
  * draws the counter, its talk centre shifted by (sx, sy) towards the
  * counter's front: the originals' 0x1B and 0x0C, collision radius 8) */
-static uint32_t talker(int category, int index, int x, int y, int z, int anim, uint32_t archive, int script, int gone_flag, bool floor,
-                       bool behind, int sx, int sy, const NpcGlance *glance) {
+static uint32_t talker(const NpcTalk *t, bool behind, int sx, int sy, const NpcGlance *glance) {
+	int category = t->category, index = t->index, x = t->x, y = t->y, z = t->z;
+	int anim = t->anim, script = t->script, gone_flag = t->gone_flag;
+	uint32_t archive = t->archive;
+	bool floor = t->floor;
 	/* (standing as asked where its sprite draws that, else towards the
 	 * camera: another game's sprite may hold fewer, docs/rom/bn4.md) */
 	uint8_t s[56] = {
@@ -263,19 +266,24 @@ static uint32_t talker(int category, int index, int x, int y, int z, int anim, u
 }
 
 uint32_t npc_social_talker(const NpcTalk *t, NpcGlance glance, int counter) {
-	return talker(t->category, t->index, t->x, t->y, t->z, t->anim, t->archive, t->script,
-	              -1, false, counter != 0, 0, counter, &glance);
+	NpcTalk social = *t;
+	social.gone_flag = -1;
+	social.floor = false;
+	return talker(&social, counter != 0, 0, counter, &glance);
 }
 
 uint32_t npc_talker(int category, int index, int x, int y, int z, int anim, uint32_t archive, int script, int gone_flag, bool floor) {
-	return talker(category, index, x, y, z, anim, archive, script, gone_flag, floor, false, 0, 0, NULL);
+	NpcTalk t = { category, index, x, y, z, archive, script, gone_flag, anim, floor };
+	return talker(&t, false, 0, 0, NULL);
 }
 
 uint32_t npc_talker_looks(const NpcTalk *t, NpcLooks *looks) {
 	memset(looks, 0, sizeof *looks);
 	still_next = true;
 	int anim = t->anim >= 0 ? t->anim : 0;
-	uint32_t at = talker(t->category, t->index, t->x, t->y, t->z, anim, t->archive, t->script, t->gone_flag, t->floor, false, 0, 0, NULL);
+	NpcTalk still = *t;
+	still.anim = anim;
+	uint32_t at = talker(&still, false, 0, 0, NULL);
 	still_next = false;
 	if (!at) return 0;
 	looks->jump_at = idle_jump_at;
@@ -294,7 +302,8 @@ uint32_t npc_talker_looks(const NpcTalk *t, NpcLooks *looks) {
 }
 
 uint32_t npc_counter_talker(int category, int index, int x, int y, int z, int anim, uint32_t archive, int script, int sx, int sy) {
-	return talker(category, index, x, y, z, anim, archive, script, -1, false, true, sx, sy, NULL);
+	NpcTalk t = { category, index, x, y, z, archive, script, -1, anim, false };
+	return talker(&t, true, sx, sy, NULL);
 }
 
 void npc_variation(uint32_t at) {

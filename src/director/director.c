@@ -704,15 +704,19 @@ static void talks_due(void) {
 	talk_refuse(refused);
 }
 
-/* The arrival's cards and MegaMan's words after them, as one beat; Chaud's
- * call once the Secret Area's guardian is done */
-static void arrival_update(void) {
+static void arrival_card_update(void) {
 	/* (after the last card: the area cleared on the way here) */
 	if (D.area_card && ++D.arrived >= AREA_CARD_AT && !cinema_busy()) {
 		D.area_card = false;
 		area_card();
 	}
 	if (emu_read8(BN6_CHATBOX)) cinema_card_yield();
+}
+
+/* The arrival's cards and MegaMan's words after them, as one beat; Chaud's
+ * call once the Secret Area's guardian is done */
+static void arrival_update(void) {
+	arrival_card_update();
 	/* the arrival's cards and MegaMan's words after them are one beat: he
 	 * is held from his arrival until the words begin, as BN6 holds him for
 	 * its own scenes, and A ends a card early (issue #13: free under the

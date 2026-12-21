@@ -21,7 +21,6 @@
 #include "nets_words.h"
 #include "powers.h"
 #include "rivals.h"
-#include "rom.h"
 #include "save.h"
 #include "super_lines.h"
 #include "weekly.h"

@@ -1,14 +1,9 @@
-/* MegaMan's forms in BN6's battle engine (bn6.h includes it): the tables
- * the engine reads by his form (BN6_BATTLE_FORM), the places Gregar's code
- * reads the form itself, and a Cross's pending record and used bits; at
- * Gregar's addresses (docs/rom/souls.md, MegaMan's forms; issue #82). A
- * table holds BN6_FORMS entries: 0 none, 1-10 the Crosses (Gregar's five,
- * then Falzar's SpoutCross to DustCross, 6-10, which Gregar keeps and never
- * offers itself), 0xB-0x16 Beast Out (BN6_FORM_BEAST, a Cross's from
- * BN6_FORM_CROSS_BEAST), 0x17-0x18 BeastOver. CROSSSELECT offers Falzar's
- * five too (src/emu/crossselect.c). The Souls' proxy form
- * (src/emu/soulproxy.c) is form 8, Falzar's TenguCross, given to whichever
- * of the two is chosen (soulproxy_arm), never both in one battle. */
+/* BN6 Gregar battle forms, pending Cross and used bits (bn6.h,
+ * docs/rom/souls.md, issue #82). BN6_BATTLE_FORM indexes BN6_FORMS rows:
+ * 0 none, 1-5 Gregar, 6-10 Falzar (SpoutCross to DustCross, offered by
+ * crossselect.c), 0xB-0x16 Beast Out (BN6_FORM_BEAST and crosses from
+ * BN6_FORM_CROSS_BEAST), 0x17-0x18 BeastOver. Form 8 is TenguCross or
+ * the Soul proxy, never both in one battle (soulproxy.c, soulproxy_arm). */
 #ifndef CW_BN6_FORMS_H
 #define CW_BN6_FORMS_H
 

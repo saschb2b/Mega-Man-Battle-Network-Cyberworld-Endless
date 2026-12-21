@@ -381,8 +381,7 @@ void save_delete(void);
 /* Where the run's checkpoint keeps the game's state. */
 void save_state_path(char *out, size_t n);
 void profile_save(void);
-/* A frame of the run played (scene_emu.c): counted in the profile, which
- * keeps it with its next save */
+/* Count a played frame (scene_emu.c) on the next profile save. */
 void profile_played_frame(void);
 /* A new run from the title: the seed's, or the next seed's where its act 1
  * guardian is the last run's (BlastMan six runs running). */

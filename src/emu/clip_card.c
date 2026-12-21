@@ -67,10 +67,14 @@ static void label(uint32_t *p, int x, int y, const char *s, int k) {
 	letters(p, x, y, s, k, false);
 }
 
+static int clash_flash(int f) {
+	return f >= 28 && f < 33 ? (33-f)*14 : 0;
+}
+
 /* Blue and scarlet teams rush a lightning seam. The impact lands on
  * the first downbeat. The second kick splits the centre. */
 static void clash(uint32_t *p, int f) {
-	int flash = f >= 28 && f < 33 ? (33-f)*14 : 0;
+	int flash = clash_flash(f);
 	for (int y = 0; y < EMU_H; ++y) {
 		int bolt = 120 + (80-y)/9 + abs((y+6)%33-16)/2 - 4;
 		for (int x = 0; x < EMU_W; ++x) {

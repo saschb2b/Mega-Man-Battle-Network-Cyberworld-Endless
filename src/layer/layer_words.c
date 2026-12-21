@@ -104,6 +104,13 @@ int spin_words(TextArchive *text, int colour, bool first) {
  * he brought, the keys for deeper in and a greeting his list's own box
  * says went, docs/voice/rules.md's "one short line about what's
  * special".) */
+static bool offers_heal_sizes(const DealerTalk *d) {
+	int heals = 0;
+	for (int i = 0; i < d->nstock; ++i)
+		if (d->stock[i].kind == 1 && shop_heal_name(d->stock[i].id)) ++heals;
+	return heals > 1;
+}
+
 ShopWords dealer_words(const DealerTalk *d) {
 	static char hello[400];
 	char word[260] = "";
@@ -136,10 +143,7 @@ ShopWords dealer_words(const DealerTalk *d) {
 	if (d->again && d->tells && !last)
 		snprintf(hello, sizeof hello, "Back again! My pick for %s is first!", guardian(navi)->name);
 	dealer_keys(hello, sizeof hello, d);
-	int heals = 0;
-	for (int i = 0; i < d->nstock; ++i)
-		if (d->stock[i].kind == 1 && shop_heal_name(d->stock[i].id)) ++heals;
-	if (heals > 1) {
+	if (offers_heal_sizes(d)) {
 		size_t n = strlen(hello);
 		snprintf(hello + n, sizeof hello - n, "|One heal per customer! Pick a size!");
 	}
