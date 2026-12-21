@@ -4,7 +4,7 @@
 
 #include "album.h"
 #include "audio.h"
-#include "coaster.h"
+#include "cafe_game.h"
 #include "director_home.h"
 #include "jukebox.h"
 #include "save.h"
@@ -47,7 +47,7 @@ bool cafe_radio_request(const JukeSong *song) {
 void cafe_radio_leave(void) {
 	if (playing) play(NULL);
 	arrived = false;
-	coaster_end();
+	cafe_game_end();
 }
 
 void cafe_radio_frame(void) {

@@ -14,7 +14,7 @@ ENTER = ARRIVED + [
     ('until', 'place=NetCafe', 600), FREE, ('do', 'wait 80'),
     ('expect', 'table=1 3 2'), ('expect', 'chat=closed'),
 ]
-GUEST = 'place -32 40 7; wait 12; press A; wait 40'
+GUEST = 'place -40 8 3; wait 12; press A; wait 40'
 COUNTER = 'place 12 -4 7; wait 12; press A; wait 40'
 
 
@@ -26,8 +26,26 @@ def pick(n):
     return ('do', 'wait 60; ' + 'press DOWN; wait 20; ' * (n - 1) + 'press A; wait 45')
 
 
-PLAY = ENTER + [('do', GUEST), ask(3), pick(2), ask(2)]
-SLIDE = PLAY + [pick(2), ask(2), pick(1), ('expect', 'slide~duel lane 1')]
+SHORTCUT = ('do', 'wait 60; place 144 48 1; wait 10; ' + TO_CAFE + '; wait 200')
+ROLL = FLAG + 'hp --dev friends=2'
+READING = 'place 112 8 3; wait 12; press A; wait 40'
+LOUNGE = 'place 48 46 3; wait 12; press A; wait 40'
+
+
+def play(at, expect):
+    return [('do', at), ask(3), pick(2), ask(2), pick(1), ('expect', expect)]
+
+
+TAG = [SHORTCUT, ('keep', 'chips folder friend0')] + play(GUEST, 'tag~guard')
+QUAKE = ENTER + play(GUEST, 'quake~wave 0 lane 1 safe 0 age 0 hits 0')
+PATROL = ENTER + play(LOUNGE, 'wind~lane 1 tanks 2 3 4')
+CREW = ENTER + play(READING, 'crew~at 0 1 fire 16520')
+SHOP = ARRIVED + [('restart', HOME)] + ARRIVED + [
+    SHORTCUT, ('expect', 'table=3 2 4'), ('keep', 'friend4 chips folder'),
+] + play(LOUNGE, 'packgame~cover 0 packed 0')
+LEAVE = [('do', 'press B; wait 36'), ('expect', 'chat=closed'), FREE, ('same', 'chips folder')]
+DODGE = ('do', 'press UP; hold A 1; wait 75; hold DOWN 1; wait 76; hold UP 1; wait 76; '
+              'hold DOWN 1; wait 2; hold DOWN 1; wait 73; hold UP 1; wait 70')
 
 MANY = {
     'turn': dict(
@@ -49,19 +67,56 @@ MANY = {
             ('do', 'hold UP+RIGHT 35; wait 200'), ('expect', 'place=NetCafe'),
             ('same', 'friend1 table chips folder'),
         ]),
-    'slide': dict(
-        GUARDS="Hold and release a chip, get the result and retry as partners. B leaves the player at the table.",
-        START=HOME, STEPS=SLIDE + [
-            ('do', 'hold A 65'), ('expect', 'slide~power 130'),
-            ('do', 'wait 95'), ask(2), pick(1), ask(2), pick(2), ('expect', 'slide~pair lane 1'),
-            ('do', 'press B; wait 36'), ('expect', 'chat=closed'), FREE,
-            ('do', 'press R; wait 200'), ('expect', "place=Lan's HP"), ('same', 'chips folder'),
+    'aisle': dict(
+        GUARDS="Walk from the door to each guest. The table, lounge and bookcase all leave room for a conversation.",
+        START=HOME, STEPS=ENTER + [
+            ('do', 'hold UP+RIGHT 42; hold DOWN+RIGHT 10; wait 6; press A; wait 80'), ('expect', 'chat=open'),
+            ('do', 'mash B 180; wait 18; hold UP+LEFT 10; wait 6; hold UP+RIGHT 90; hold DOWN+RIGHT 48; wait 6; press A; wait 80'),
+            ('expect', 'chat=open'), ('do', 'mash B 180; wait 18; hold UP+LEFT 48; wait 8; hold UP+RIGHT 66; hold DOWN+RIGHT 10; wait 6; press A; wait 80'),
+            ('expect', 'chat=open'),
         ]),
-    'napkin': dict(
-        GUARDS="Guard a stair, run back, decline a replay. No change in friendship or folder.",
-        START=HOME, STEPS=PLAY + [
-            ('keep', 'friend1'), pick(1), ask(3), pick(1), ask(3), pick(3), ask(2), pick(2), ask(2), ('do', 'press B; wait 60'), FREE,
-            ('same', 'friend1 chips folder'),
+    'tag': dict(
+        GUARDS="Roll runs, then guards. Holding A never takes the next turn. Declining a replay leaves the promise and folder alone.",
+        START=ROLL, STEPS=TAG + [
+            ('do', 'press LEFT; wait 5; hold A 120'), ('expect', 'tag~run lane 2 age 0'),
+            ('do', 'wait 4; press RIGHT; wait 10'), ('expect', 'tag~run lane 1'),
+            ('do', 'press A; wait 130'), ask(2), pick(2), FREE, ('same', 'friend0 chips folder'),
+        ]),
+    'quake': dict(
+        GUARDS="Start in safety, dodge five slams, replay with a different opener and leave freely. Gregar alone needs no extra Navi sheet.",
+        START=HOME, STEPS=QUAKE + [
+            ('keep', 'friend1 hp zenny'), DODGE, ('expect', 'quake~wave 4 lane 1 safe 1'), ('expect', 'quake~hits 0'),
+            ('do', 'wait 90'), ask(2), pick(1), ('expect', 'quake~safe 1 age 0'), ('same', 'friend1 hp zenny'),
+        ] + LEAVE),
+    'hammer': dict(
+        GUARDS="GutsMan brings his hammer from BN4. Miss a safe row and leave the round while the next wave approaches.",
+        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [('do', 'press A; wait 90'), ('expect', 'quake~hits 1')] + LEAVE),
+    'patrol': dict(
+        GUARDS="One gust moves all three Catacks. Remove the last one and try a fresh puzzle with Glide.",
+        START=HOME, STEPS=PATROL + [
+            ('do', 'press UP; press A; wait 20'), ('expect', 'wind~tanks 5 2 3'),
+            ('do', 'press DOWN; press DOWN; press A; wait 20; press UP; press A; wait 20; press UP; press A; wait 20'),
+            ('expect', 'wind~tanks 6 3 6'), ('do', 'press DOWN; press A; wait 80'), ask(2), pick(1),
+            ('expect', 'wind~tanks 3 4 2'),
+            ('do', 'press A; wait 20; press UP; press A; wait 18'), ('expect', 'wind~tanks 5 7 0'),
+            ('do', 'wait 80'), ask(2), pick(1), ('expect', 'wind~tanks 4 2 3'),
+        ] + LEAVE),
+    'crew': dict(
+        GUARDS="A rock blocks a spray. Rescue the Bot by facing and putting out three separate fires, with no change to the folder.",
+        START=HOME, STEPS=CREW + [
+            ('do', 'press A; wait 20'), ('expect', 'crew~at 0 1 fire 16520'),
+            ('do', 'press UP; press RIGHT; press A; wait 20'), ('expect', 'crew~fire 16512'),
+            ('do', 'press RIGHT; press DOWN; press A; wait 20'), ('expect', 'crew~at 2 0 fire 16384'),
+            ('do', 'press DOWN; press DOWN; press RIGHT; press A; wait 20'), ('expect', 'crew~fire 0'),
+            ('do', 'wait 80'), ask(2), pick(2), FREE, ('same', 'chips folder'),
+        ]),
+    'order': dict(
+        GUARDS="Cover the AsterLand order and pack each chip from memory. Replay, make a mistake and go back to the table.",
+        START=HOME, STEPS=SHOP + [
+            ('do', 'press A; press RIGHT; press RIGHT; press A; wait 15'), ('expect', 'packgame~cover 1 packed 1 choice 2'),
+            ('do', 'press LEFT; press LEFT; press A; wait 15; press RIGHT; press A; wait 15'), ('expect', 'packgame~packed 3'),
+            ('do', 'wait 80'), ask(2), pick(1), ('do', 'press A; press RIGHT; press A; wait 80'), ask(2), pick(2),
+            FREE, ('same', 'friend4 chips folder'),
         ]),
     'save-a-seat': dict(
         GUARDS="Choose a guest on the second page and CONTINUE from a PET save in the cafe. A reload isn't another homecoming.",
@@ -158,7 +213,6 @@ MANY.update({
         ]),
 })
 
-SHORTCUT = ('do', 'wait 60; place 144 48 1; wait 10; ' + TO_CAFE + '; wait 200')
 MANY['roll-radio'] = dict(
     GUARDS="Even without an album Roll can play the room's song. She remembers the request, and the PET gains no recording.",
     START=FLAG + 'hp --dev friends=2', STEPS=[SHORTCUT, ('expect', 'table=0 -1 -1'), ('keep', 'songs'),

@@ -56,7 +56,7 @@ what must travel with every state and is reached a byte at a time,
 | Zone | Span | Holds | Regions | Headroom | Largest gap |
 | --- | --- | --- | --- | --- | --- |
 | `engine` | `+0x000000`-`+0x002F00` (11.8 KB) | the engine's own records, hooks and stubs, and BN6's small tables grown | 11 | 2.3 KB (19%) | 1.8 KB |
-| `layers` | `+0x002F00`-`+0x080000` (500.2 KB) | layers and the town: their maps, rewritten as a layer or the town is entered; home's other places | 12 | 4.0 KB (0%) | 4.0 KB |
+| `layers` | `+0x002F00`-`+0x080000` (500.2 KB) | layers and the town: their maps, rewritten as a layer or the town is entered; home's other places | 13 | 0 B (0%) | 0 B |
 | `code-low` | `+0x080000`-`+0x150000` (832.0 KB) | other games' code, art and per-battle rooms that the code zone has no room for: fixed places, the same at every boot with the same ROMs | 15 | 0 B (0%) | 0 B |
 | `words` | `+0x150000`-`+0x170000` (128.0 KB) | the director's and the PET's words: text archives, labels, lists | 15 | 10.2 KB (8%) | 7.5 KB |
 | `world` | `+0x170000`-`+0x330000` (1792.0 KB) | other games' world, copied as their areas are entered: tiles, songs, overworld art, backgrounds | 16 | 0 B (0%) | 0 B |

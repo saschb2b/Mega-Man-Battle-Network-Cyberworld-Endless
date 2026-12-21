@@ -11,7 +11,8 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T20:36:07Z }
 | Path | Contents |
 | --- | --- |
 | `src/net/net_crosstalk.c`, `net_crosstalk.h` | [Crosstalk's](../game/crosstalk.md) two relay arms, return loop, spurs and bridge, with the tracks the field lights up. |
-| `src/map/hp_garden.c`, `hp_tiles.c`, `hp_map.c`, `lanhp.c` | Build [Lan's HP](../world/home/lans-hp.md) and its two optional links. The NetCafe packs Sky Area courts with a Green Area counter, its foreground tiles and collision cells. |
+| `src/map/hp_garden.c`, `hp_tiles.c`, `hp_map.c`, `lanhp.c` | Build [Lan's HP](../world/home/lans-hp.md) and its two optional links. The NetCafe has its own floor and priority at the counter. |
+| `src/map/cafe_room.c`, `cafe_sky.c` | [The NetCafe](../game/netcafe.md#the-room) fits the Hikari kitchen and the school lounge into two map planes. The backdrop has its own steam animation. |
 | `src/map/den_habitat.c`, `den_habitat.h` | [Virus Den habitats](../game/virus-partner.md#habitats), one home per family, the paths, landmarks and walls they open, and resident detours to reach a visitor. |
 | `src/map/comp.c`, `comp.h` | Read BN4's [Comp floors](../world/level-design/comp-floors.md) and fit trusses, spines, lamps and framed pads to the finished layout. |
 | `src/map/den_tiles.c` | Pack Green Town, the Aquarium, ACDC Town and Sky Town scenery into the den's two native planes. |

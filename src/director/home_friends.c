@@ -6,7 +6,7 @@
 #include <stdlib.h>
 
 #include "bn6_fields.h"
-#include "coaster.h"
+#include "cafe_game.h"
 #include "cafe_radio.h"
 #include "director.h"
 #include "director_hold.h"
@@ -31,7 +31,7 @@ int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings */
 
 static struct {
 	enum FriendScene scene;
-	int who, count, names[3], guess, round, tell, route, game;
+	int who, count, names[3], round[FRIEND_COUNT];
 	bool asking, mail;
 } visit;
 
@@ -50,8 +50,8 @@ static void clear_answers(void) {
 
 void home_friends_begin(bool fresh) {
 	visit.asking = false;
-	visit.round = 0;
-	coaster_end();
+	for (int i = 0; i < FRIEND_COUNT; ++i) visit.round[i] = 0;
+	cafe_game_end();
 	if (!friends_enabled()) {
 		friends_prepare(false, false);
 		visit.mail = false;
@@ -181,9 +181,7 @@ static void meet(int who) {
 		say(FOLLOW, who, answer);
 		return;
 	}
-	bool spill = F.spill == who + 1;
-	if (spill) { F.spill = 0; remember(); }
-	say(GREET, who, spill);
+	say(GREET, who, 0);
 }
 
 static void habit(int who, int pick) {
@@ -201,42 +199,12 @@ static void chat(int who) {
 	else say(QUIET, who, F.close[who]);
 }
 
-/* The tell is set before Roll covers the napkin. Replays alternate
- * who's guessing. Neither the run seed nor the battle RNG is read. */
-static void game_begin(int who, int kind) {
-	visit.game = kind;
-	visit.who = who;
-	if (kind == 0) {
-		visit.tell = (visit.round + who + F.turn) % 2;
-		unsigned tick = emu_read16(BN6_FRAME_COUNT);
-		visit.route = tick % 5 < 3 ? visit.tell : tick % 5 == 3 ? 1 - visit.tell : 2;
-		say(TAG, who, visit.tell);
-	} else say(SLIDE, who, F.habit[who] == 2);
-}
-
+/* Play always belongs to the guest at this table. A replay stays
+ * with the same partner. Neither results nor retries change a habit. */
 static void game_pick(int pick) {
-	int who = visit.who;
-	switch (visit.scene) {
-	case PLAY: game_begin(who, pick); break;
-	case TAG:
-		visit.guess = pick;
-		say(TAG_RUN, who, visit.guess == visit.route);
-		break;
-	case TAG_RUN: {
-		int caught = visit.guess == visit.route;
-		int watch = (visit.tell + visit.round + who) % 3;
-		++visit.round;
-		say(TAG_END, who, caught + (pick != watch ? 1 : 0));
-		break;
-	}
-	case SLIDE: coaster_start(pick == 1, visit.round++); break;
-	case SLIDE_END:
-	case TAG_END:
-		if (!pick) game_begin(who, visit.game);
-		else if (!F.habit[who]) say(FIRST_GAME, who, 0);
-		break;
-	default: break;
-	}
+	if (visit.scene != PLAY && visit.scene != GAME_END) return;
+	if (pick) return;
+	cafe_game_start(visit.who, visit.round[visit.who]++, emu_read16(BN6_FRAME_COUNT));
 }
 
 /* Offer only the exact copy the keeper could put on a panel today.
@@ -339,12 +307,11 @@ void home_friends_frame(void) {
 	if (!friends_invited()) return;
 	cafe_radio_frame();
 	if (!free_field()) return;
-	if (coaster_playing()) {
-		int result = coaster_result();
+	if (cafe_game_playing()) {
+		int result = cafe_game_result();
 		if (result) {
-			coaster_end();
-			if (result == SLIDE_CUP) { F.spill = (uint8_t)(visit.who + 1); remember(); }
-			if (result != SLIDE_LEFT) say(SLIDE_END, visit.who, result);
+			cafe_game_end();
+			if (result != WALK_AWAY) say(GAME_END, visit.who, result);
 		}
 		return;
 	}
@@ -370,15 +337,15 @@ void home_friends_frame(void) {
 }
 
 bool home_friends_check(void) {
-	if (coaster_playing() || !home_in_cafe()) return false;
+	if (cafe_game_playing() || !home_in_cafe()) return false;
 	int x = bn6_player_x(), y = bn6_player_y();
-	if (abs(x - FRIEND_HOST_X) <= 30 && y > FRIEND_HOST_Y && y <= FRIEND_HOST_Y + 48)
+	if (abs(x - CAFE_HOST_X) <= 30 && y > CAFE_HOST_Y && y <= 0)
 		return say(COUNTER, 0, 0);
 	return false;
 }
 
 uint32_t home_cafe_keys(uint32_t keys, bool l, bool r) {
-	if (coaster_playing()) { coaster_keys(keys); return 0; }
+	if (cafe_game_playing()) return 0;
 	if (!free_field()) return keys;
 	if (r) emu_warp_link(LANHP_CAFE_WARP);
 	else if (l) say(EXIT_HINT, 0, 0);
@@ -389,7 +356,7 @@ void home_friends_describe(FILE *f) {
 	if (!D.town || !friends_invited()) return;
 	fprintf(f, "friends walk %u visits %u seat %u next %u party %u\n", F.walk, F.visits, F.seat, F.invited, F.party);
 	if (!home_in_cafe()) return;
-	coaster_describe(f);
+	cafe_game_describe(f);
 	fprintf(f, "requestsong %u playing %d\n", F.song, cafe_radio_playing());
 	fprintf(f, "table %d %d %d\n", friend_seated(0), friend_seated(1), friend_seated(2));
 	for (int i = 0; i < FRIEND_COUNT; ++i) if (friend_known(i))

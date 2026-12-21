@@ -29,13 +29,14 @@ for the opt-in and test starts.
 
 ## A place to go on an ordinary day
 
-After a guardian encounter, look for **By the ducks** from Mayl
+After a guardian encounter, look for **The ducks!** from Mayl
 in the PET. A loss counts on the next visit home. During the day,
 talk to her at the LevBus in Central Town, then check the blue bird.
 Choose which group to see first. Roll opens the NetCafe right away.
 From the boardwalk in [Lan's HP](../world/home/lans-hp.md#what-the-pads-do)
 take the last turn down, then the path off the side before the lawn.
-The café stays open at night and offline. It needs neither a BtlrCard
+Look for a steaming cup beside the spinning coffee ring. The café
+stays open at night and offline. It needs neither a BtlrCard
 nor news of Bass.[^brief]
 
 | Stop in town | Company on the Net | What to come back for |
@@ -63,20 +64,44 @@ habit, invite the same friend back or talk about his last dive.
 A group reunion opens the offer of practice after a loss, subject
 to the Lab's normal checks.
 
-**Play** offers napkin tag and Slide it! The first is a bluff and
-a chase in BN6's talk window. In the second, move up or down, hold
-A and release. A shot straight at a second chip can bump it. In
-a duel stop nearer the cup. As partners get both chips inside the
-corner marks. B leaves a slide. Decline a replay to discuss plans, or skip that question too. R takes the link home.
+## The room
+
+From the blue ring, walk straight along the wood floor to the reading
+corner. Mr.Prog serves cybercoffee on one side of the aisle. Two
+small tables face the counter. The friends can spread out around
+the low table in the lounge. The motorcycle print on the wall comes
+from Lan's bedroom. The room takes its seating and woodwork from
+the school and its counter and stools from the Hikari house. Tall
+leaves from Green Town frame the books at the end wall. A flowering
+plant and a trailing vine mark the opening into the lounge. Beyond
+the boardwalk, steam rises from cups on a pale coffee background.
+
+[Starbucks’ coffeehouse photos](https://about.starbucks.com/stories/2025/starbucks-coffeehouse-designs-enter-a-new-era-take-a-look/)
+suggested using rugs to group different kinds of seating. The floor
+plans in [ArchDaily's café survey](https://www.archdaily.com/980157/beans-and-beams-17-projects-that-explore-the-design-elements-of-coffee-shops)
+helped separate the route through the room from the people queuing
+at the counter.
+
+**Play** opens the guest's own game. The field waits during the
+round. B returns to the table. R takes the link home from the café.
+A replay stays with the same friend. The games cost nothing, award
+nothing and never change what friends have promised each other.
+
+| Guest | Game | How to play |
+| --- | --- | --- |
+| Roll | Net Tag | Watch her glance. Pick a stair with left or right, or the bridge with up or down. A commits. Guard first, then run past her. She can bluff. |
+| GutsMan | Guts Quake | A starts five slams. Move up or down to the row without cracks. The arrows point to it. |
+| Glide | Wind Patrol | Choose a row with up or down. A blows one Catack back three panels. The others advance one. Push all three off the far side before one reaches red. |
+| Mick's Navi | Fire Crew | Move with the pad. Press toward a fire to face it and A to spray. A rock stops the stream. Clear all three fires. |
+| Tab's Navi | Rush Order | Read the request, then press A to cover it. Choose chips with left and right and pack them with A in the order shown. |
 
 ## Story treatment and ideas for later
 
 The following sketches give the characters' reasons and examples
 of how to develop them further.[^pitch] The current room uses
-BN6's own café counters, plants and field actors. The invitation
-lives in the mail. A physical chair with a name on it, a race on
-the outdoor stairs and having the other player shoot last are
-future ideas.
+BN6's own furniture, plants and field actors. The invitation
+lives in the mail. A physical chair with a name on it and a race on
+the outdoor stairs are future ideas.
 
 ## What changes between friends
 
@@ -89,15 +114,15 @@ could read in the [PET](pet.md#e-mail-dads-lab).
 | What changed | What the player did | What comes back |
 | --- | --- | --- |
 | Back in touch | Brought Dex to club with Mayl | GutsMan invites MegaMan to the big table. |
-| A habit together | Picked a regular game with GutsMan over a chat or a round | He sets it up next time. His note reads “Rematch at our table!” |
+| A habit together | Agreed to a rematch or a partnership in a chat | He sets it up next time. His note reads “Rematch at our table!” |
 | In confidence | Stayed to hear why Dex is hanging around after club and made a plan together | Dex asks Lan to come early. His note reads “Just us first,OK?” |
 | Both take the lead | Turned up for that plan and saw Dex take it further | GutsMan saves the seat. Now MegaMan can ask him to bring a newcomer or keep the table for two. |
 
-Each step shows **how close** they are. Their choice of game says
+Each step shows **how close** they are. Their plans for club say
 **what kind of friends** they've become. A regular game could mean
 a challenge or a partnership. Either can
 lead to the same confidence. Give the player a natural way to ask
-for a change next time. Keep the memory of the first game.
+for a change next time. Remember the first choice.
 
 The third thing to remember is **what the friend is doing**. Let
 the club carry on while Lan's away. Catch up on it through a
@@ -120,10 +145,9 @@ story you know best and who comes looking for you.
 ## Two players come back to Dex
 
 After the [school visit](by-the-ducks.md#school-first-gives-megaman-a-teammate),
-GutsMan wants a game. He puts his coaster on the table and aims
-at a cup. MegaMan can slide his own beside it or try to knock it
-away. When GutsMan asks what they should play next time, either
-answer sticks. A player who'd rather watch can pick too.
+GutsMan asks whether they're playing against each other or on
+the same side. Either answer sticks. A player can make that
+choice without ever trying Guts Quake.
 
 GutsMan asks if Lan can get to club early. Dex is there setting out
 chairs. He's worried the new kid only plays when the others have
@@ -139,7 +163,7 @@ without making everyone turn and look at him.[^research]
 * **Same side.** Lan takes a seat beside the newcomer. Dex deals
   everyone into pairs and swaps partners after each round. The kid
   gets to show Mick a trick. At the café GutsMan asks MegaMan to
-  leave the last shot to their new partner. Glide's already pulled
+  let their new partner pick the next game. Glide's already pulled
   up a third chair.
 
 Let the table suggest the plan and Dex ask Lan if he wants to try
@@ -149,7 +173,7 @@ by the door and goes over. There's the first hint of the mayor
 he'd like to be.
 
 A few visits later, MegaMan has a lousy dive. GutsMan offers a
-rematch or slides his coaster over to MegaMan's side, whichever
+rematch or saves a seat beside him, whichever
 is their habit. If MegaMan told him about the fight, he can also
 ask how it went. If he didn't, the chair's still there.
 
@@ -229,31 +253,22 @@ to stop. Give him his own choice of what goes up next.
 
 ## What they play
 
-Keep the quiet visit and the invitation to **Play** separate, as in
-the [Virus Den](den-minigames/design.md). A short round should be
-enough for one joke or a change of partners. Return to the same
-table after a miss or on quitting. The conversation remains open.
+Each guest brings a different piece of their history. The five
+rounds and their rules are original to this preview.
 
-**Slide it!** GutsMan takes the first shot. Pick a lane with the
-pad, hold A to set the strength and release to slide a coaster.
-In a duel, finish nearer the cup without touching it. A bump can
-clear the way or send both coasters too far. As partners, try to
-leave both inside the ring around the cup. A soft nudge can rescue
-GutsMan's short shot. Let him take the last shot on a replay so
-the player can set him up.
-
-**Napkin tag.** Roll draws the two stairs and bridge on a napkin.
-She covers her route with her hand. Watch which stair she looks
-at, then choose a stair to guard or wait on the bridge. A guard
-catches a straight run on that side. Waiting catches a double
-back. She can bluff. Swap roles and see if she falls for the same
-trick. Offer to take the chase outside on the real stairs after
-the round. The [original game of tag](by-the-ducks.md#when-to-invite-them)
-still works for a player who skips the table game.
-
-Neither score buys a closer friendship. A favourite can remember
-an especially bad shot. It's a much better story to tell when
-somebody else hits the cup.
+* [Roll challenges MegaMan to tag](../research/lan-and-friends.md#what-to-listen-for)
+  before a tournament in Red Sun. This time they swap roles.
+* [GutsMan's hammer](https://gamefaqs.gamespot.com/pc/402921-mega-man-battle-network-legacy-collection/faqs/49840/boss-data)
+  gives the player a reason to watch the ground. With BN4 alongside
+  Gregar he winds up and strikes in person. With Gregar alone,
+  he calls the same waves from a portrait.
+* Glide gets to try his [advice on the ACDC BBS](../research/lan-and-friends.md)
+  about using Wind on Catacks. Nobody has to rush an answer.
+* [Mick's Navi worries about Mick in the fire](../research/lan-and-friends.md#mick-and-tab-already-have-a-life-in-central-town)
+  and denies helping afterwards. See how quickly he comes up with
+  a drill for next time.
+* Tab once missed an outing to cover the shop. His Navi has a
+  reason to ask MegaMan for help with a customer's order.
 
 ## When somebody offers to help
 
@@ -277,14 +292,15 @@ every friend has something to say.
 At world y = 80 a direct crossing clears the Den. At y = 85 it
 fires the warp. The earlier fork gives a whole panel to turn in
 and replaces the planter at the bend.[^home][^test] The eighth
-warp takes MegaMan to a separate room with the
-[Green Area 2 NetCafe desk](../world/level-design/props.md#counters-built).
-The two tables use the same art, priority and barriers.
+warp takes MegaMan to a separate room. Its walls follow the
+furniture. The house counter keeps its foreground over Mr.Prog.
+The cups, beans and steam outside use BG3. The map keeps Lan’s
+two pad animations and cycles the backdrop’s own bank separately.
+See [map graphics](../rom/graphics.md) for the original records.
 
 ## What I'd try first
 
-Start with Roll, GutsMan, the chair and one coaster game. Try the
-same club story twice, once each way. After a gap, can the player
+Try the club story twice, once each way. After a gap, can the player
 say why GutsMan has set the table that way? Do they want to go in
 just to see who's there? If taking away all scores makes the visit
 pointless, work on the company before adding another game.

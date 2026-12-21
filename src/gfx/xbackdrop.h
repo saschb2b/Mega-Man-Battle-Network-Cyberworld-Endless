@@ -34,10 +34,10 @@ void xbackdrop_layer(int area, uint32_t seed);
  * 256-colour tiles at a character base of zero. */
 bool xbackdrop_map_256(void);
 
-/* Use another homepage's backdrop and scroll on a homepage in the same
- * group. A room with hp_colours uses Lan's pad and sky animation
- * list in place of its previous occupant's colour cycling. */
-void xbackdrop_home(int group, int number, int other, bool hp_colours);
+/* Use another homepage's backdrop and scroll on a homepage in the same group. */
+void xbackdrop_home(int group, int number, int other);
+/* Fill in Lan's BG destinations, scroll and pad animation pointers. */
+bool xbackdrop_cafe(int group, int number, uint8_t *record, uint8_t *list, uint8_t *script);
 
 /* Where BN6 loads the backdrop of map (group, number) as set now, its
  * tiles' VRAM [*lo, *hi) (bus addresses); false where it has none. */

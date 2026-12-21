@@ -131,7 +131,7 @@ static bool build(const HpVisit *visit, const CoordExtra *pads, bool den) {
 		claims_begin("Lan's HP (hp_map.c)");
 		ok = coords_write_hp(den, coord, den ? den_floor : hp_floor, den ? 0 : HP_RISE, &extra);
 		if (ok) ok = install(desc, data, art, den ? FREE_DEN_GARDEN : FREE_HP_GARDEN, den ? FREE_DEN_GARDEN_END : FREE_HP_GARDEN_END);
-		if (ok) xbackdrop_home(LANHP_GROUP, number, den ? 5 : 6, false);
+		if (ok) xbackdrop_home(LANHP_GROUP, number, den ? 5 : 6);
 		claims_end();
 	}
 	if (!ok) fprintf(stderr, "Lan's HP: cannot fit the garden or its walls\n");
@@ -146,20 +146,20 @@ static bool cafe_build(void) {
 	int number = lanhp_cafe_number();
 	if (!area_src_slots(LANHP_GROUP, number, &desc, &coord)) return false;
 	HpTiles *art = malloc(sizeof *art);
-	uint8_t *data = calloc(1, GARDEN_BYTES);
-	CafeDesks desks = { 0 };
-	bool ok = art && data && cafe_tiles(art, &desks);
+	uint8_t *data = calloc(1, GARDEN_BYTES + LZ_LITERAL_MAX((DEN_TILES - HP_TILES) * 32));
+	bool ok = art && data && cafe_tiles(art);
 	if (ok) {
-		CoordExtra extra = { { desks.walls, NULL, desks.priority }, { desks.nwall, 0, desks.nprio } };
 		claims_begin("NetCafe (hp_map.c)");
+		CoordCell behind = { CAFE_HOST_X & ~7, CAFE_HOST_Y & ~7, 0, 0, 8, 0x11 };
+		CoordExtra extra = { { NULL, NULL, &behind }, { 0, 0, 1 } };
 		ok = coords_write_cafe(coord, cafe_floor, &extra) &&
 			install(desc, data, art, FREE_CAFE_GARDEN, FREE_CAFE_GARDEN_END);
-		if (ok) xbackdrop_home(LANHP_GROUP, number, 6, true);
+		if (ok) ok = cafe_sky(LANHP_GROUP, number);
 		claims_end();
 	}
 	free(art);
 	free(data);
-	if (!ok) fprintf(stderr, "NetCafe: could not install the courts or counters\n");
+	if (!ok) fprintf(stderr, "NetCafe: could not install the boardwalk\n");
 	return ok;
 }
 

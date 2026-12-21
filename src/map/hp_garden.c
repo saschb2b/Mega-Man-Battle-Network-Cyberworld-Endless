@@ -116,11 +116,6 @@ bool hp_cafe_pad(int x, int y, bool in_cafe) {
 	return pad_art_on(&ring, x, y, 0);
 }
 
-/* The entrance, counter and games table are three joined courts. */
-bool cafe_floor(int cx, int cy) {
-	return cx >= -20 && cx < 20 && cy >= -8 && cy < 8;
-}
-
 bool hp_standable(int x, int y, bool courier) {
 	if (!hp_floor(x >> 3, y >> 3) || hp_cafe_pad(x, y, false)) return false;
 	if (occupied(x, y, HP_KEEPER_X, HP_KEEPER_Y)) return false;

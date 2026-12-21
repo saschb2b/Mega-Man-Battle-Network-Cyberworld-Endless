@@ -28,6 +28,7 @@ enum {
 	HP_SPARRING_X = 144, HP_SPARRING_Y = -208,
 	HP_CAFE_X = 256, HP_CAFE_Y = 96,
 	HP_CAFE_START = HP_CAFE_X - 16, HP_CAFE_STEP = HP_CAFE_START - 20, HP_CAFE_RETURN_Y = 80,
+	CAFE_HOST_X = 22, CAFE_HOST_Y = -54,
 	CAFE_EXIT_X = -112, CAFE_EXIT_Y = 0, CAFE_START = CAFE_EXIT_X + 12, CAFE_STEP = CAFE_START + 20,
 	HP_DEN_X = 144, HP_DEN_Y = 112,       /* ring on the last branch */
 	/* CONTINUE skips the link's twenty-unit walk off each ring. */

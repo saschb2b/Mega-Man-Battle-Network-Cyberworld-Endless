@@ -278,7 +278,7 @@ static int frames_speed(void) { return director_lab_loading() ? LAB_LOAD_SPEED :
 /* whether the i-th of the game's frames to the one shown runs: a speed's count of them (the Lab's ending as its field
  * is up), or fast forward's */
 static bool frame_goes_on(int i, int speed) {
-	if (i && director_duel_shown()) return false;
+	if (i && (director_duel_shown() || director_cafe_playing())) return false;
 	return speed > 1 ? i < speed && !director_lab_shown() : fast_forward_goes_on(i);
 }
 
@@ -323,7 +323,8 @@ static bool panel_frame(void) {
 		return true;
 	}
 	if (choice_screen()) return true;
-	if (director_den_shown()) director_den_keys(keys_from_buttons());
+	if (director_cafe_playing()) director_cafe_keys(keys_from_buttons());
+	else if (director_den_shown()) director_den_keys(keys_from_buttons());
 	else if (director_spar_shown()) director_spar_keys(keys_from_buttons());
 	else if (director_lab_shown()) director_lab_keys(keys_from_buttons());
 	else return false;
@@ -413,7 +414,7 @@ static void overlays_draw(void) {
 	TIMED("radio", director_draw_radio());
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
-	TIMED("cafe", director_draw_coaster());
+	TIMED("cafe", director_draw_cafe());
 	TIMED("den", director_draw_den());
 	battle_clip_draw(P.core_x, P.core_y + CORE_H - 8, false);
 }

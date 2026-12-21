@@ -11,7 +11,6 @@ enum { FRIEND_ROLL, FRIEND_GUTS, FRIEND_GLIDE, FRIEND_MICK, FRIEND_TAB, FRIEND_C
 enum { FRIEND_BUS, FRIEND_BIRD, FRIEND_SCHOOL, FRIEND_SHOP };
 enum { FRIEND_CLUB = 1, FRIEND_STORE = 2 };
 enum { FRIEND_FLAG = 0x14FC, FRIEND_SEATS = 3 };
-enum { FRIEND_HOST_X = 12, FRIEND_HOST_Y = -40 };
 
 /* The preview has its own file. Never extend the release Profile or
  * Run, and never write a preview file while playing without the flag. */
@@ -19,7 +18,7 @@ typedef struct {
 	uint8_t walk, visits, invited, seat, turn, shared, told, party;
 	uint8_t habit[FRIEND_COUNT], close[FRIEND_COUNT], first[FRIEND_COUNT], project[FRIEND_COUNT];
 	uint8_t lost, version, follow, answer;
-	uint8_t song, coffee, spill;
+	uint8_t song, coffee, reserved;
 } FriendProgress;
 extern FriendProgress friendship;
 void friends_load(bool enabled);

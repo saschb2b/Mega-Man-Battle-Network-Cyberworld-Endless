@@ -44,7 +44,7 @@ void friends_result(int foe, int version, int result) {
 static bool day, note;
 static int table[FRIEND_SEATS];
 static const struct { int x, y, face; } chairs[] = {
-	{ -32, 24, 1 }, { 108, -12, 3 }, { 108, 36, 7 }
+	{ -40, 24, 3 }, { 112, 24, 3 }, { 48, 64, 3 }
 };
 
 void friends_prepare(bool daytime, bool invited) {
@@ -122,7 +122,7 @@ static bool cafe_guests(NpcList *npcs) {
 	if (!npc_need_sprite(npcs, 6, host)) return false;
 	uint32_t trigger = npc_trigger(FRIEND_FLAG);
 	if (!trigger) return false;
-	uint32_t at = npc_counter_talker(6, host, FRIEND_HOST_X, FRIEND_HOST_Y, 0, 3, trigger, 0, 0, 12);
+	uint32_t at = npc_counter_talker(6, host, CAFE_HOST_X, CAFE_HOST_Y, 0, 3, trigger, 0, 0, 12);
 	if (!at) return false;
 	npcs->script[npcs->n++] = at;
 	for (int i = 0; i < FRIEND_SEATS; ++i) {
@@ -148,8 +148,6 @@ bool friends_furnish(void) {
 
 bool friends_safe(int x, int y) {
 	if (!cafe_floor(x >> 3, y >> 3) || hp_cafe_pad(x, y, true)) return false;
-	if ((x >= -20 && x <= 48 && y >= -54 && y <= -8) ||
-		(x >= 76 && x <= 144 && y >= -16 && y <= 24)) return false;
 	for (int i = 0; i < FRIEND_SEATS; ++i)
 		if (table[i] >= 0 && abs(x - chairs[i].x) < 14 && abs(y - chairs[i].y) < 14) return false;
 	return true;

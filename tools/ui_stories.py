@@ -60,6 +60,7 @@ def stories():
     paid = job.ARRIVED + job.COURIER + [job.PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35)]
     emblem = paid + [('repeat', 'wait 4', 'emblemnotice=First request', 60)]
     receipt = job.home(7, 10, 'job=3,jobstate=2')
+    shop = cafe.MANY['shop-first']
     summary = [('until', 'title=summary', 12000), 'wait 70']
     return [
         Story('route', 'Next act', hp.HOME, 'waypage=on', setup, 12, 4),
@@ -83,7 +84,12 @@ def stories():
         Story('operator', 'Real-Op · chip dock', operator.START, 'opbattle=active',
               operator.ARRIVE + operator.FIELD + operator.BATTLE, 12, 3),
         Story('lab', 'Battle Lab', lab.HOME, 'lab~builder', lab.ARRIVED + lab.KEEPER + ['wait 30']),
-        Story('coaster', 'NetCafe · Slide it!', cafe.HOME, 'slide~duel', cafe.SLIDE + ['hold A 48'], 12, 4),
+        Story('net-tag', 'NetCafe · Net Tag', cafe.ROLL, 'tag~guard', cafe.TAG + ['press A'], 12, 4),
+        Story('guts-quake', 'NetCafe · Guts Quake', cafe.HOME, 'quake~wave 0', cafe.QUAKE + ['press UP; press A'], 14, 4),
+        Story('wind-patrol', 'NetCafe · Wind Patrol', cafe.HOME, 'wind~lane 0', cafe.PATROL + ['press UP; hold A 1'], 12, 2),
+        Story('fire-crew', 'NetCafe · Fire Crew', cafe.HOME, 'crew~at 1 0', cafe.CREW + ['press UP; press RIGHT; hold A 1'], 12, 2),
+        Story('rush-order', 'NetCafe · Rush Order', shop['START'], 'packgame~cover 0',
+              shop['STEPS'] + cafe.play(cafe.LOUNGE, 'packgame~cover 0')),
         Story('den', 'Virus Den', den.HOME, 'screen=den', den.ENTER + ['press L; wait 36'], 12, 6),
         Story('school', 'Den · echo the call', games.SCHOOL, 'school~0 notes 2', games.OPEN, 10, 4),
         Story('duel', 'Rival encounter', duel.MANY['won']['START'], 'chat=open',

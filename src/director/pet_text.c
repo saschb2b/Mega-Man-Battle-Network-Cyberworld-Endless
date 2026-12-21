@@ -541,7 +541,7 @@ static void install_mails(void) {
 	for (int m = 1; m <= last; ++m) {
 		if (m >= MAIL_REPORT) {
 			static char text[2000];
-			static const char *const subjects[] = { "Dive report", "Records", "Compression", "Endless Net", "Battle Lab", NULL, NULL, "By the ducks" };
+			static const char *const subjects[] = { "Dive report", "Records", "Compression", "Endless Net", "Battle Lab", NULL, NULL, "The ducks!" };
 			if (m == MAIL_REPORT) report_text(text, sizeof text);
 			else if (m == MAIL_RECORDS) records_text(text, sizeof text);
 			else if (m == MAIL_LAB) lab_mail_text(text, sizeof text);

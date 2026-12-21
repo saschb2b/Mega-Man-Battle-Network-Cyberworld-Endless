@@ -2,7 +2,7 @@
 #include "friend_words.h"
 
 #include <stdio.h>
-#include "coaster.h"
+#include "cafe_game.h"
 #include "rivals.h"
 
 #define F friendship
@@ -172,32 +172,28 @@ static FriendTalk friend_chat(enum FriendScene scene, int who, int value) {
 	if (who != FRIEND_GUTS && F.close[who] == 4) hello = "Saved you a seat!";
 	if (F.first[who] && F.first[who] != F.habit[who] && who == FRIEND_GUTS)
 		hello = F.first[who] == 1 ? "First we were rivals...|Now we're a team!" : "First we were partners!|Now I get to beat you!";
-	if (value) hello = "I moved my cup this time!|@M Good idea...";
 	return ASK(face, hello, "Talk", "Play", "Our plans");
 }
 
 static FriendTalk games(enum FriendScene scene, int who, int value) {
+	static const char *const invite[][2] = {
+		{ "I'm it! No,wait. YOU are!|@M Roll!!|Pick a crossing! See if you can catch me!", "Net Tag" },
+		{ "I got a new move!|@M You hit the floor again?|FIVE times! Better find a safe row!", "Guts Quake" },
+		{ "Catacks! My Wind chip will push one back three panels.|The others will move up one. Which row first?", "Wind Patrol" },
+		{ "The Bot's on fire!|@M You made a drill for Mick?|Hmph! Just face a fire and spray it!", "Fire Crew" },
+		{ "I'm helping Tab at the shop!|Can you pack three chips from memory?|In order,OK?", "Rush Order" }
+	};
+	static const char *const done[][2] = {
+		{ "You fell for it!|@M You looked RIGHT at me!|I know!", "Hey! When did you get so fast!?" },
+		{ "Ha! Felt that one,huh?|@M So did everyone upstairs!", "All five!?|@M You still wind up the same way!" },
+		{ "One got through...|@M Let's try a different row.", "The gate is clear!|I must tell Miss Yai!" },
+		{ "I'll take the other side!", "See? Piece of cake.|@M Mick'll be proud of you.|Don't tell him!" },
+		{ "Wait! That's my order!|@M Oh! Sorry,Tab!", "Just right!|A whole afternoon off for Tab!" }
+	};
 	int face = friend_face(who);
-	switch (scene) {
-	case PLAY: return ASK(face, "What'll it be?", "Napkin tag", "Slide it!");
-	case TAG: return ASK(face, value ?
-		"@N Two stairs and a bridge on a napkin.|Wait on the bridge if I double back!|@M Looking right,huh? Where do I wait?" :
-		"@N Two stairs and a bridge on a napkin.|Wait on the bridge if I double back!|@M Looking left,huh? Where do I wait?",
-		"Left stair", "Right stair", "Bridge");
-	case TAG_RUN: return ASK(face, value ?
-		"@M Gotcha!|OK! Your turn to run!" :
-		"Missed me!|Your turn! See if you can get past me!",
-		"Run left", "Run right", "Double back");
-	case TAG_END: return ASK(face, value == 2 ? "Wow! Both times!?|You're quick!" :
-		value ? "One each! We can't leave it there!" : "Heh! Can't catch me!", "Again!", "That's enough");
-	case SLIDE: return ASK(face, value ?
-		"Partners again?|We need both chips in the corners!" :
-		"Closest to the cup wins!|Partners? Get both chips in the corners!",
-		"Rematch", "Partners");
-	default: return ASK(face, value == SLIDE_CUP ? "My cup!!|@M ...Sorry!" :
-		value == SLIDE_BUMP ? "Hey! You knocked mine right off!" :
-		value == SLIDE_WIN ? "Right on the edge! Nice shot!" : "Ooh! Try a little nudge!", "Again!", "Back to the cafe");
-	}
+	if (scene == PLAY) return ASK(face, invite[who][0], invite[who][1], "Maybe later");
+	const char *result = value == DRAWN ? "One each! We can't leave it there!" : done[who][value == WON];
+	return ASK(face, result, "Again!", "Back to the cafe");
 }
 
 static FriendTalk at_table(void) {
@@ -215,7 +211,7 @@ static FriendTalk at_table(void) {
 
 FriendTalk friend_words(enum FriendScene scene, int who, int value) {
 	static char note[96];
-	if (scene >= PLAY && scene <= SLIDE_END) return games(scene, who, value);
+	if (scene >= PLAY && scene <= GAME_END) return games(scene, who, value);
 	if (scene <= GROUP) return town_words(scene, who, value);
 	if (scene >= GREET && scene <= CHANGE) return friend_chat(scene, who, value);
 	switch (scene) {
