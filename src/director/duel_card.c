@@ -118,12 +118,13 @@ static const char *prize(bool result) {
 	return result ? "NetBattle next" : "Earn a NetBattle";
 }
 
-static const char *headline(void) {
-	switch (profile.duel_last.result) {
+const char *director_duel_mark(int result) {
+	switch (result) {
 	case DUEL_TIED: return "TIE";
 	case DUEL_HIT: return "HIT";
 	case DUEL_SLOW: return "SLOW";
 	case DUEL_STOPPED: return "LOSS";
+	case DUEL_DELETED: return "DELETED";
 	case DUEL_WITHDREW:
 	case DUEL_RAN: return "RAN";
 	default: return "WIN";
@@ -135,7 +136,7 @@ void duel_card_describe(FILE *f) {
 	fprintf(f, "duelcard %s\nduelnext %s\n", card, duel_next(profile.duel_won));
 	if (director_duel_shown()) fprintf(f, "choice %d/2\nduelanswer %s\n", panel.take ? 1 : 2, panel.take ? "take" : "later");
 	if (D.duel_card) fprintf(f, "duelprize %s\n", prize(!director_duel_shown()));
-	if (D.duel_card == DUEL_CARD_RESULT) fprintf(f, "duelmark %s\n", headline());
+	if (D.duel_card == DUEL_CARD_RESULT) fprintf(f, "duelmark %s\n", director_duel_mark(profile.duel_last.result));
 	fprintf(f, "duellast %u %u %u\n", (unsigned)profile.duel_last.result, profile.duel_last.mine, profile.duel_last.his);
 }
 
@@ -163,7 +164,7 @@ static void scorecard(void) {
 	int w = 164;
 	look_rule(x + 10, y + 28, w, LOOK_SHADE);
 	if (D.duel_age >= SEAL) {
-		pixfont_draw(x + 150, y + 10, headline(), WHITE, (SDL_Color){ 0 }, PIXFONT_CENTER, 2);
+		pixfont_draw(x + 150, y + 10, director_duel_mark(last.result), WHITE, (SDL_Color){ 0 }, PIXFONT_CENTER, 2);
 		label(x + 92, y + 31, prize(true), LOOK_TEXT, PIXFONT_CENTER);
 		if (profile.duel_beat && D.duel_age < SEAL + 12)
 			fill_rect(x + 10 + (D.duel_age - SEAL) * 13, y + 28, 17, 1, WHITE);
@@ -199,24 +200,37 @@ static void challenge_panel(void) {
 	look_fade_in(x, y, CORE_W, CORE_H, D.duel_age);
 }
 
+DuelDisplay director_duel_display(void) {
+	if (!D.active || !D.duel) return (DuelDisplay){0};
+	if (layer_objs_duel_rung == 2) return (DuelDisplay){ .active = true };
+	return (DuelDisplay){
+		.active = true, .no_hit = layer_objs_duel_rung == 1, .hit = D.duel_hit,
+		.target = (uint32_t)layer_objs_duel_frames,
+		.elapsed = seen.battle && !seen.on_map && seen.duel_still <= 2 ? seen.timer : 0,
+	};
+}
+
 /* Both clocks use the same truncation as the verdict. The bar is time
  * remaining. The label changes too, so passing the target is unambiguous. */
-void director_draw_duel(void) {
-	if (!D.active) return;
-	if (director_duel_shown()) { challenge_panel(); return; }
-	if (D.duel_card == DUEL_CARD_RESULT && !D.town && director_cover() == COVER_CHAT) scorecard();
-	if (!D.duel || layer_objs_duel_rung == 2 || !seen.battle || seen.on_map || seen.duel_still > 2 || !seen.timer) return;
-	uint32_t t = seen.timer, target = (uint32_t)layer_objs_duel_frames;
-	int x = P.core_x + 158, y = P.core_y + 18;
-	bool clean = layer_objs_duel_rung == 1;
+void director_draw_race(int x, int y, DuelDisplay race) {
+	uint32_t t = race.elapsed, target = race.target;
+	if (!t || !target) return;
+	int h = race.no_hit ? DUEL_H : DUEL_H - 10;
 	char mine[16], his[16];
 	duel_clock(mine, t);
 	duel_clock(his, target);
-	fill_rect(x, y, 80, clean ? 33 : 23, rgba(0, 16, 40, 204));
+	fill_rect(x, y, DUEL_W, h, rgba(0, 16, 40, 204));
 	label(x + 3, y + 2, t < target ? "YOU" : "LATE", WHITE, PIXFONT_LEFT);
 	label(x + 76, y + 2, mine, WHITE, PIXFONT_RIGHT);
 	label(x + 3, y + 12, "RIVAL", SOFT, PIXFONT_LEFT);
 	label(x + 76, y + 12, his, WHITE, PIXFONT_RIGHT);
-	if (clean) label(x + 40, y + 22, D.duel_hit ? "HIT" : "NO HITS", WHITE, PIXFONT_CENTER);
-	if (t < target) fill_rect(x, y + (clean ? 31 : 21), (int)(80 * (target - t) / target), 2, SOFT);
+	if (race.no_hit) label(x + 40, y + 22, race.hit ? "HIT" : "NO HITS", WHITE, PIXFONT_CENTER);
+	if (t < target) fill_rect(x, y + h - 2, (int)(DUEL_W * (target - t) / target), 2, SOFT);
+}
+
+void director_draw_duel(void) {
+	if (!D.active) return;
+	if (director_duel_shown()) { challenge_panel(); return; }
+	if (D.duel_card == DUEL_CARD_RESULT && !D.town && director_cover() == COVER_CHAT) scorecard();
+	director_draw_race(P.core_x + DUEL_X, P.core_y + DUEL_Y, director_duel_display());
 }
