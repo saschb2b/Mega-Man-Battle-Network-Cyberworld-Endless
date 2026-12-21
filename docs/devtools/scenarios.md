@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:53:48Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T16:34:18Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -71,7 +71,7 @@ course:
 | `('restart', START)` | the game quit as a player's system quits it (SIGTERM, the port's close: it saves and leaves), then started again on the same saves |
 | `('server', 'stop')`, `('server', 'start')` | the scenario's server gone at once, and back on its port with its state ([A server and other games](#a-server-and-other-games)) |
 | `('link', MODE)` | the link to the server broken one way from then on, through a proxy before it (`scenarios_online.Faults`, there in a scenario with such a step): `refuse` (nothing listens), `close` (each connection closed as it is made), `stall` (held silent), `mute` (the WebSocket's upgrade read and left unanswered), `half` (the server's answer to it cut halfway), `junk` (an HTTP refusal), `pass` (let through); and `cut`, the live links broken in the middle of a message, the new ones taken as the last mode said; what it did, a line each, in the server's folder's `faults.log` (issue #925) |
-| `('clip', KIND)` | Check the actual [battle clip](../engine/emulation/battle-clips.md). `none` expects an empty or absent folder. `win` and `loss` expect one MOV of that kind. Install `ffprobe` and `ffmpeg` on the test host to decode both tracks and check size, frame count, duration, sync and audible stereo sound. The game needs neither tool. |
+| `('clip', KIND)` | Check the actual [battle clip](../engine/emulation/battle-clips.md). `none` expects an empty or absent folder. `win` and `loss` expect one MOV of that kind. Install `ffprobe` and `ffmpeg` on the test host to check the silhouette reveal, first battle picture, closing logo, frame count, duration, sync and audible stereo in all three sections. The game needs neither tool. |
 | `('damage', FILE)`, `('untouched', FILE)` | the saves' `FILE` (`run.state`) cut to half its bytes, as a copy or a sync cut short leaves it; and later still those bytes, no game written over it (issue #1000) |
 | `('sleep', SECONDS)` | the clock's seconds: what the server holds for a time (a crew formed after a second near, issue #714) sees it pass, where a dive's layer runs its frames faster than the clock; with a server, no game held meanwhile, each online one running on at the clock's pace and answering the others (a busy crewmate's answer, issue #715) |
 | `('@beta', 'do', COMMANDS)` | any step, in the game `beta` of the scenario's `GAMES` |

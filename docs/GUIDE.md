@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T15:38:14Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T16:34:18Z }
 ---
 
 # The player's guide
@@ -1545,6 +1545,11 @@ the same button opens **NAVI LOG**. Close the log to return to the record.
 The game renders the video with battle music and sound effects only when
 you ask. **B** cancels the export. You can try again while the result is
 open. Leave the result and the game forgets the unsaved battle.
+
+The clip opens with MegaMan in his first fighting form and colours,
+facing the enemies in that battle. A faint gold infinity mark stays in
+the top right during play. Pause on the closing logo to scan the QR
+code for the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/).
 
 **On Android**, the game compresses stereo sound during export to keep
 the file small. Stay on **RESULT**. When **Saved** appears, press
