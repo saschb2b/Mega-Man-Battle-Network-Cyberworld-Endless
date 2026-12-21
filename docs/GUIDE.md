@@ -2144,12 +2144,6 @@ green arrows turn the sections and the panel below the player changes mode.
 | **In order** | the section from the song on, each song that loops twice round, then the next |
 | **Shuffle** | the section in any order, each song that loops twice round |
 
-The PET also has seven **BN5 DS Audio** pages. Turn right from an empty
-collection or look after BN5's music. You can play the stereo stream
-and all 242 voice calls from Double Team DS right away. The two meters
-show the left and right channels. These clips stay in the PET and
-don't count toward your 111 songs.
-
 The lights under a song are its eight tracks, lit as they sound. The
 last song and mode are kept for the next time (`jukebox.ini` in the data
 folder).

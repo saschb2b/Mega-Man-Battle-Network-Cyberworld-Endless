@@ -59,11 +59,6 @@ void audio_song_start(int rom, int song);
 void audio_song_stop(int rom, int song);
 void audio_song_fade(int rom, int song, int speed);
 int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks);
-/* The DS sound test shares the Jukebox volume, independently of MP2K.
- * Starts a recording, stops it, reads and resets its stereo peaks. */
-bool audio_clip_start(int id);
-void audio_clip_stop(void);
-bool audio_clip_state(uint8_t levels[2]);
 /* ... into a WAV file */
 bool audio_render_wav(int rom, int song, int seconds, const char *path);
 

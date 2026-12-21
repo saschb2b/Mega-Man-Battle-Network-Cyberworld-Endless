@@ -115,7 +115,7 @@ static bool recording(int id) {
 	int16_t samples[2 * 800];
 	if (!ds_clip_start(id)) return false;
 	bool audible_sample = false, stereo = false;
-	for (int tick = 0; tick < 60 * 60 && ds_clip_playing(NULL); ++tick) {
+	for (int tick = 0; tick < 60 * 60 && ds_clip_playing(); ++tick) {
 		memset(samples, 0, sizeof samples);
 		ds_clip_mix(samples, 800, 256);
 		for (int i = 0; i < 1600; i += 2) {
@@ -123,7 +123,7 @@ static bool recording(int id) {
 			stereo |= samples[i] != samples[i + 1];
 		}
 	}
-	bool ok = audible_sample && (id || stereo) && !ds_clip_playing(NULL);
+	bool ok = audible_sample && (id || stereo) && !ds_clip_playing();
 	ds_clip_stop();
 	return ok;
 }

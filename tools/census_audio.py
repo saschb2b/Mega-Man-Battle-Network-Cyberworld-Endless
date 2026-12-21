@@ -435,6 +435,6 @@ def census(roms):
         'MP2K pointers count distinct addresses for statically selected programs, including default program 0 '
         'and candidate drum keys per track. Unreferenced data and exact note playback are outside this walk.',
         'SDAT sample IDs are zero-based within each wave archive. Voice calls are separate from bank 0 effects '
-        'and have no prepared MP2K rows. The Jukebox sound test reads the calls and stereo stream on demand.'
+        'and have no prepared MP2K rows. The developer sound test reads the calls and stereo stream on demand.'
     ]
     return result

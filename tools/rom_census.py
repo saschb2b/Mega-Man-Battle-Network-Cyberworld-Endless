@@ -188,7 +188,7 @@ def summary(report):
                 lines.append(f"- {g.upper()} {field.replace('_', ' ')} {audio[g][field]}.")
     a5 = audio['bn5']['counts']
     lines += [
-        f"- The PET Jukebox sound test plays {a5['voice_calls']} DS voice calls and {a5['streams']} stereo stream on demand.",
+        f"- The developer sound test plays {a5['voice_calls']} DS voice calls and {a5['streams']} stereo stream on demand.",
         f"- BN4 reserves {report['world']['bn4']['summary']['special_battle_backgrounds']} battle backgrounds for Duo and the tournaments.",
         f"- Of {len(ds['files']):,} DS file slots, {ds['by_overlap']['all']} are fully within loader input ranges, "
         f"{ds['by_overlap']['part']} partially overlap and {ds['by_overlap']['none']:,} have no overlap. "

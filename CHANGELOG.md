@@ -40,8 +40,8 @@ Gregar, BN5 Double Team DS and either BN4 Red Sun or Blue Moon ready.
 - **Bring music back from Mystery Data.** The first find on a new layer
   adds a recording alongside the usual reward while there are songs to
   collect. Find 37 from BN6, 40 from BN5 and 34 from BN4.
-  The Jukebox starts empty, gives the last ten numbered tracks names
-  and plays in the Den. Put on Green Town and watch Mettaur dance.
+  The Jukebox plays only music. The last ten numbered tracks have
+  names now. Play Green Town in the Den and watch Mettaur dance.
   Double Team DS music comes through more clearly in the Net. The
   New 3DS keeps an extra frame of audio ready for brief slowdowns.
 - **The Chip Archive saves dinner.** On the way home from a Guardian,

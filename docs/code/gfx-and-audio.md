@@ -10,7 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:35:45Z }
 
 | Path | Contents |
 | --- | --- |
-| `src/audio/ds_clips.c`, `ds_clips.h` | Read [DS voices and the stereo stream](../rom/bn5-ds.md#the-ds-sound-test) on demand from the player's DS cartridge for the Jukebox sound test. |
+| `src/audio/ds_clips.c`, `ds_clips.h` | Read [DS voices and the stereo stream](../rom/bn5-ds.md#the-ds-sound-test) on demand from the player's DS cartridge for the developer's `--rom-content` check. |
 | `src/audio/radio_music.c`, `radio_music.h` | [Crosstalk's](../game/crosstalk.md) three voices. The muted line drops out at the crossing. |
 | `src/gfx/map_label.c`, `map_label.h` | Project a map point through the displayed camera for the archive desk, Net Square and shared dives. Draw nameplates and the player cursor. |
 | `src/gfx/pet_type.c`, `pet_type.h` | [PET typography](../engine/ui.md#display-density) on larger screens. The game builds the letter masks from the loaded chat font and the engine's own letters. |

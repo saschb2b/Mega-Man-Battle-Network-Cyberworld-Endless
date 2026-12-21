@@ -66,7 +66,7 @@ before the player can read the old tracks.
 
 The [Jukebox](../game/pet.md#the-jukebox) adds all five of Double Team
 DS's alternate Virus Busting arrangements. The run's battle choices stay
-the same. Its separate [sound test](../rom/bn5-ds.md#the-ds-sound-test)
+the same. The developer's separate [sound test](../rom/bn5-ds.md#the-ds-sound-test)
 uses no song slots.
 
 Where a run has a moment BN5 has, BN5's song for it plays there, as BN5

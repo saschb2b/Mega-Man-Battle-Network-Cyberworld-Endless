@@ -143,17 +143,3 @@ void jukebox_loops_words(char *out, int n, int loops) {
 	if (loops <= 0) snprintf(out, (size_t)n, "%s", "");
 	else snprintf(out, (size_t)n, "x%d", loops);
 }
-
-const char jukebox_mono[] = "MONO", jukebox_stereo[] = "STEREO";
-
-JukeSong jukebox_entry(int index, char title[JUKE_TITLE_MOST + 1]) {
-	if (index < jukebox_song_count) return jukebox_songs[index];
-	uint8_t id = (uint8_t)(index - jukebox_song_count);
-	if (id) snprintf(title, JUKE_TITLE_MOST + 1, "Voice %03d", id);
-	else snprintf(title, JUKE_TITLE_MOST + 1, "DS Stream");
-	return (JukeSong){ JUKE_BN5, id, JUKE_KINDS, title };
-}
-
-void jukebox_clip_page(char *out, int n, int page) {
-	snprintf(out, (size_t)n, "DS Audio %d", page);
-}
