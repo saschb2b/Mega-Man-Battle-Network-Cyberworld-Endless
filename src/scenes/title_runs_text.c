@@ -157,13 +157,13 @@ void title_runs_draw(const TitleRuns *l, int x, int y) {
 	pet_panel_draw(x, y, l->page == RUNS_LIST ? "RUNS" : "MANAGE RUN");
 	look_window(x + LEFT, y + 18, WIDTH, 84, 0, false);
 	if (l->page == RUNS_LIST) rows(l, x, y);
-	else actions(l, x, y, s);
+	else if (s) actions(l, x, y, s);
 	char title[48];
 	SDL_Rect page = look_info(x + LEFT, y + RUNS_INFO_Y, WIDTH, 49, heading(l, s, title));
 	fill_rect(page.x + 1, page.y + 1, page.w - 2, page.h - 1, LOOK_PAGE);
 	if (l->page == RUNS_LIST && s && s->occupied)
 		control_tag(x + LEFT + WIDTH - 3, y + RUNS_INFO_Y + 1, BTN_START, "MANAGE");
-	if (l->page == RUNS_ASK) ask(l, s, x, y);
+	if (s && l->page == RUNS_ASK) ask(l, s, x, y);
 	else {
 		details(l, s, page);
 		if (l->page == RUNS_LIST && l->notice == RUNS_INFO && (!s || s->readable)) date_line(l, s, page);
