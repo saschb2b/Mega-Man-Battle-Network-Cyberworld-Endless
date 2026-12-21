@@ -107,18 +107,19 @@ the last trailer everywhere; the notes open with it.
   the description where `docs/itch/` changed, the devlog post
   (`tools/itch.py devlog`, posted on itch, then `tools/itch.py record --post
   TAG URL`), and `tools/itch.py check`.
-- Discord: the release posts itself in `#announcements` (`discord-release.yml`,
-  docs/project/discord.md, Releases there); press **Publish** on it so the
-  servers that follow the channel get it. A missing post: `gh workflow run
-  discord-release.yml -f tag=vX.Y.Z`. Then the threads the release
-  resolved: one line each with the version and link, drafted for the
-  owner's OK, a forum post closed after it (the discord-sweep skill,
-  section 8).
-- A new trailer on YouTube: the youtube-publish skill
-  (`.claude/skills/youtube-publish/`; docs/project/youtube.md); once its
-  row is on dev, its link to Discord beside the release's post: `gh
-  workflow run discord-release.yml -f tag=vX.Y.Z -f video_only=true`, and
-  **Publish** on it.
+- The Discord announcement goes to `#announcements` automatically
+  (`discord-release.yml`, docs/project/discord.md, Releases there). Check
+  the job first. Only recover a missing announcement with
+  `gh workflow run discord-release.yml -f tag=vX.Y.Z`. The owner presses
+  **Publish** for following servers. Close fully resolved forum threads
+  silently (discord-sweep, section 8). Do not draft or post replies.
+- A new trailer goes through the youtube-publish skill. Check whether
+  the owner has already shared it on Discord before tagging. If so,
+  record its version in `TRAILERS_ALREADY_SHARED` in tools/discord_release.py.
+  Otherwise a trailer already listed on dev goes with the announcement.
+  For a later upload, once its row is on dev, use
+  `gh workflow run discord-release.yml -f tag=vX.Y.Z -f video_only=true`
+  only if the video is still missing.
 - The PS5 catalog: a PR from the owner's fork updating CWEN00001's record
   (version, artifact_url, sha256, icon_url; ps5/README.md, Submitting to
   Prospero Store).

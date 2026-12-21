@@ -137,14 +137,11 @@ files and reports; it starts no fix unless asked. The first sweeps:
 issues 731 to 734 (21 November), 835 to 842 and 846, 912 to 914 (25
 November) and the ideas forum's first eight, 915 to 922 (26 November).
 
-After a release, what it resolved is answered where it came from (the
-owner, 30 November 2026): one line in his voice with the version and the
-release's link, drafted for his OK; a forum post then gets **Solved**
-where it is a help post, and is **closed**. Closing archives a post, out
-of the forum's list but readable and searchable, and it opens again by
-itself when anyone writes in it, so a fault that came back is heard. A
-post holding several ideas stays open while one of them is. Locking stays
-for Not planned. How it is done is the discord-sweep skill's section 8.
+For a release the owner wants just the announcement (21 December 2026).
+Close fully resolved forum posts silently, marking a help post **Solved**.
+Leave a thread with an outstanding idea open. An archived post stays
+searchable and reopens when a player writes in it. The discord-sweep
+skill's section 8 covers this check. Do not draft or send release replies.
 
 ## Releases there
 
@@ -173,15 +170,17 @@ channel reaches the servers that follow it only once someone presses
 **Publish** on it: the owner does, after each release (a webhook cannot
 publish its own posts; a bot could, later).
 
-A release with a trailer on YouTube gets a second message right after
-its post: the video's link alone, which Discord plays in place (the
-owner, 30 November 2026: "I want my discord guys to see the youtube
-video"). The link is read from the table in [YouTube](youtube.md) as
-`dev` holds it, since the tag's own copy predates the upload. A trailer
-is mostly uploaded after the tag, so the release's post goes out
-without it; once its row is on `dev`, `gh workflow run
-discord-release.yml -f tag=vX.Y.Z -f video_only=true` posts the video
-alone, and it too wants **Publish** pressed.
+A trailer listed in [YouTube](youtube.md) on `dev` normally follows
+the announcement as a second message, so Discord plays it in place.
+For a later upload, `gh workflow run discord-release.yml -f tag=vX.Y.Z
+-f video_only=true` sends the link alone. The owner presses **Publish**
+on it too.
+
+If the owner already shared the trailer, record its version in
+`TRAILERS_ALREADY_SHARED` in `tools/discord_release.py` before tagging.
+Both paths then skip the video. The owner shared the
+[0.29.0 trailer](../releases/v0.29.0.md) before release, so only the
+announcement goes out for that version.
 
 ## The week's DeepNet there
 
