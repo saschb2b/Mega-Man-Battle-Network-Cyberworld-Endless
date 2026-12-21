@@ -72,7 +72,7 @@ typedef struct {
 	 * setup and never changed after; the Soul it brought from the start;
 	 * the Crosses CROSSSELECT lists; the extra turn a unison takes */
 	uint8_t form;
-	uint8_t soul_start;      /* in a Soul form, the Soul brought: BN5's Soul (1-12) or DS Cross (13-15, bn5_cross.h) in SOUL BN5, BN4's (1-12, RollSoul to WoodSoul) in SOUL BN4; 0 none */
+	uint8_t soul_start;      /* Power slot for UNITE: 1-12 a Soul of this game's form, 13-15 a DS Cross in any form, 0 none */
 	uint16_t cross_active;   /* the Crosses CROSSSELECT lists, bit navi - 1 (powers.c's 1-10), RUN_CROSS_ROWS at most; 0 BN6's own rule, the first five held in BN6's order */
 	uint16_t cross_held;     /* in CROSS, the Crosses the run holds, bit navi - 1, the brought one's among them (the mix's are its earlier acts' guardians', powers.c) */
 	uint16_t cross_layer;    /* ... as the layer about to be made was made, what its guardian's data is told by (souls_layer_bn5's twin) */
@@ -214,7 +214,7 @@ void run_setup_extras(int off);
  * Seasonal extra is off: after run_setup_extras, as the run begins */
 void run_take_season(void);
 /* ... and its form (RUN_FORM_*, CROSS where none is given) and the
- * Soul it brought (run.soul_start's, 0 none; none in CROSS or the mix) */
+ * power it brought for UNITE (run.soul_start, 0 none) */
 void run_setup_form(int form, int soul);
 /* The week's net's form (issue #774): from the week's seed alone, the same
  * for every diver, whatever each has opened; CROSS, SOUL BN5 and SOUL BN4

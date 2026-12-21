@@ -99,12 +99,15 @@ MANY = {
 # These starts are never guardian drops. Select through the real setup so
 # the rivalry, Library, saved slot and battle masks must all agree.
 DS_SETUP = '--scene setup --seed 15 --net-biome 0 --dev folders,quiet,god,hp=2000'
-DS_ROW = [
-    ('repeat', 'press DOWN; wait 6', 'row=form', 8),
-    ('do', 'press RIGHT; wait 6; press DOWN; wait 6'),
-    ('expect', 'form=SOUL BN5'),
-    ('expect', 'row=cross'),
-]
+
+
+def power_row(form):
+    return [('repeat', 'press DOWN; wait 6', 'row=form', 8),
+            ('repeat', 'press RIGHT; wait 6', f'form={form}', 4),
+            ('do', 'press DOWN; wait 6'), ('expect', 'row=cross')]
+
+
+DS_ROW = power_row('SOUL BN5')
 RIGHT = ('do', 'press RIGHT; wait 6')
 MANY['ds-locked'] = dict(
     START=DS_SETUP + ',library=2,bass=1 --marks 100', NEEDS=('bn5',),
@@ -119,14 +122,14 @@ MANY['ds-django-library'] = dict(
     STEPS=[*DS_ROW, RIGHT, ('expect', 'startsoul=SolCross'), RIGHT, ('expect', 'startsoul=none')])
 
 
-def ds_start(name):
-    return [*DS_ROW, ('repeat', 'press RIGHT; wait 6', f'startsoul={name}', 3),
+def ds_start(name, form='SOUL BN5', extra=()):
+    return [*power_row(form), ('repeat', 'press RIGHT; wait 6', f'startsoul={name}', 3), *extra,
             ('repeat', 'press START; wait 60', 'scene=emu'), ('until', 'where=town', 900),
             ('repeat', 'mash A 60', 'held=none', 30), ('do', 'place -40 -8 7; wait 10; press R; wait 40'),
             ('until', "place=Lan's HP", 900), ('repeat', 'mash A 60', 'held=none', 20),
             ('do', 'place 267 0 1; wait 10; hold UP+RIGHT 25'), ('until', 'where=layer', 900),
             ('until', 'chat=open', 900), ('repeat', 'mash A 60', 'held=none', 30),
-            ('expect', 'runform=SOUL BN5'), ('expect', f'powers={name}'), ('expect', 'claims=0')]
+            ('expect', f'runform={form}'), ('expect', f'powers={name}'), ('expect', 'claims=0')]
 
 
 for key, name, soul, chip, code, damage in (
@@ -145,6 +148,34 @@ for key, name, soul, chip, code, damage in (
         STEPS=[*ds_start(name), ('do', f'chip {chip} {code} 30; foes 205@42'), *unite(soul, chip, 3),
                ('expect', f'soulsused={1 << soul:x}'), ('until', 'custom>=10', 900), ('expect', 'hand=0'),
                ('do', 'status paralysis 600'), ('do', 'hold B 160; wait 100'), ('expect', f'enemyhp={280 - damage}')])
+
+# One Power slot across all forms. A switch of mode keeps the DS choice.
+MANY['ds-all-forms'] = dict(
+    START=DS_SETUP + ',bass=2,library=1', NEEDS=('bn5', 'bn4'),
+    STEPS=[*power_row('CROSS'), RIGHT, ('expect', 'startsoul=BassCross Gold'),
+           ('do', 'press UP; wait 6'), RIGHT, ('expect', 'form=SOUL BN5'), ('expect', 'startsoul=BassCross Gold'),
+           RIGHT, ('expect', 'form=SOUL BN4'), ('expect', 'startsoul=BassCross Gold'),
+           ('do', 'press DOWN; wait 6'), RIGHT, ('expect', 'startsoul=BassCross Silver'), RIGHT,
+           ('expect', 'startsoul=SolCross'), ('do', 'press UP; wait 6'), RIGHT, ('expect', 'form=CROSS'),
+           ('expect', 'startsoul=SolCross'), ('expect', 'startcross=none')])
+MANY['ds-in-cross'] = dict(
+    START=DS_SETUP.replace('folders,', '') + ',bass=2', NEEDS=('bn5', 'bn4'),
+    STEPS=[*ds_start('BassCross Gold', 'CROSS'), ('expect', 'startcross=none'),
+           ('do', 'chip 1 A 30; foes 205@42'), *unite(29, 1, 3)])
+MANY['ds-in-bn4'] = dict(
+    START=DS_SETUP + ',library=1', NEEDS=('bn5', 'bn4'),
+    STEPS=[*ds_start('SolCross', 'SOUL BN4'), ('do', 'chip 524 D 30; foes 205@42'), *unite(31, 524, 3)])
+MANY['ds-beast'] = dict(
+    START=DS_SETUP + ',bass=2 --marks 100', NEEDS=('bn5', 'bn4'),
+    STEPS=[*ds_start('BassCross Silver', 'CROSS', [('do', 'press R; wait 10; press UP; wait 8; press A; wait 8'),
+                                                  ('expect', 'helpers=16')]),
+           ('do', 'chip 1 A 30; foes 205@42'), ('until', 'drawn~1A', 900), ('expect', 'unite=none'), *unite(30, 1, 3)])
+MANY['ds-one-slot'] = dict(
+    START=BASE + 'hp=1000,god --guardian 1', NEEDS=('bn5', 'bn4'),
+    STEPS=[('until', 'guardian~done', 12000), ('restart', DS_SETUP + ',bass=2'), *power_row('CROSS'),
+           RIGHT, ('expect', 'startcross=HeatCross'), RIGHT, ('expect', 'startsoul=BassCross Gold'),
+           ('expect', 'startcross=none'), ('do', 'press LEFT; wait 6'), ('expect', 'startcross=HeatCross'),
+           ('expect', 'startsoul=none')])
 
 # A checkpoint holds the same Cross even though neither guardian mask
 # contains it. Its used bit survives the three screens until battle end.
@@ -173,11 +204,15 @@ for key, name, chip, code in (
 # The S mark makes the real Bass the master beyond the gate. Play both
 # fights on the same profile, without a Cybeast win or the Nest mark.
 SECRET = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 8 --marks 08 --dev side=2,quiet,onehit,god,hp=1000'
-BASS_WIN = [('until', 'card=grand', 12000), ('expect', 'cardsays~Bass'),
-            ('until', 'battle=guardian', 3000), ('until', 'data=taken', 15000),
-            ('until', 'guardian~done', 600), ('until', 'talk=director', 600), ('until', 'talk=none', 1200)]
+BASS_MEET = [('until', 'card=grand', 12000), ('expect', 'cardsays~Bass')]
+BASS_WIN = [('until', 'battle=guardian', 3000), ('until', 'guardian~beaten', 15000), ('repeat', 'wait 4', 'staging=logout', 300)]
+BASS_CALL = [('until', 'data=taken', 3000), ('until', 'guardian~done', 600),
+             ('until', 'talk=director', 600), ('until', 'talk=none', 1200)]
 MANY['ds-bass-story'] = dict(
     START=SECRET, NEEDS=('bn5',),
-    STEPS=[*BASS_WIN, ('expect', 'version=0'), ('restart', DS_SETUP), *DS_ROW, RIGHT, ('expect', 'startsoul=none'),
-           ('restart', SECRET), *BASS_WIN, ('expect', 'version=3'), ('restart', DS_SETUP), *DS_ROW,
+    STEPS=[*BASS_MEET, ('expect', 'version=0'), *BASS_WIN, *BASS_CALL,
+           ('restart', DS_SETUP), *DS_ROW, RIGHT, ('expect', 'startsoul=none'),
+           ('restart', SECRET), *BASS_MEET, ('expect', 'version=3'), ('expect', 'cardsays~The voice at the gate'),
+           *BASS_WIN, ('do', 'wait 80'), ('expect', 'staging=logout'), ('expect', 'camera=arena'), *BASS_CALL,
+           ('restart', DS_SETUP), *DS_ROW,
            RIGHT, ('expect', 'startsoul=BassCross Gold'), RIGHT, ('expect', 'startsoul=BassCross Silver')])

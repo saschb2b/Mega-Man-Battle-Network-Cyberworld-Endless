@@ -13,6 +13,7 @@
 
 #include "bn6.h"
 #include "data.h"
+#include "forms.h"
 #include "guardians.h"
 #include "job_words.h"
 #include "library_pages.h"
@@ -23,6 +24,7 @@
 #include "run.h"
 #include "save.h"
 #include "shop.h"
+#include "soulteam.h"
 #include "trader.h"
 
 void second_cross_lines(int navi, char *out, size_t n) {
@@ -40,6 +42,7 @@ void second_beast_lines(int turns, char *out, size_t n) {
 
 const char *second_soul_name(int soul) {
 	static char name[24];
+	if (soul_cross(soul)) return forms_power_name(run.form, BN5_BASS_GOLD + soul - SOUL_GOLD);
 	int navi = soul >= BN5_NAVI_COLONEL && soul <= BN5_NAVI_TOADMAN ? guardian_of_older(soul) : 0;
 	const char *n = navi ? guardian(navi)->name : "";
 	size_t len = strlen(n);
@@ -52,7 +55,9 @@ const char *second_soul_name(int soul) {
 void second_unite_lines(const SecondState *s, char *name, size_t nn, char *out, size_t n) {
 	const char *soul = second_soul_name(s->unite_soul);
 	snprintf(name, nn, "UNITE");
-	if (s->unite_state == 1 || !*soul) snprintf(out, n, "Pick a chip of a Soul's kind last|Not while worried or dark|Each Soul once a battle");
+	if (soul_cross(s->unite_soul) && s->unite_state != 1)
+		snprintf(out, n, "%s|%s|Replaces your current form", soul, s->unite_state == 2 ? "Unites next turn" : "3 turns");
+	else if (s->unite_state == 1 || !*soul) snprintf(out, n, "Pick a chip of a Soul's kind last|Not while worried or dark|Each Soul once a battle");
 	else if (s->unite_state == 2) snprintf(out, n, "%s%s|Unites as the turn begins|A Soul or a Cross: not both", soul, s->unite_chaos ? ": Chaos Unison" : "");
 	else if (s->unite_chaos) snprintf(out, n, "%s: Chaos Unison|1 turn|Takes the DarkChip picked last: no max HP for it", soul);
 	else snprintf(out, n, "%s|3 turns|Takes the chip picked last|A Soul or a Cross: not both", soul);
@@ -208,7 +213,10 @@ int second_status(SecondRow *out, int most, int max_hp, int base_hp) {
 	const int values[] = { run_reached(), run.bosses_beaten, run.viruses_deleted, max_hp, max_hp - base_hp };
 	int k = rows_of(out, most, names, values, 5, 4);
 	if (k && !strcmp(out[k - 1].name, "Programs' HP")) snprintf(out[k - 1].value, sizeof out[0].value, "+%d", max_hp - base_hp);
-	if (k < most && powers_cross_name(run.cross)) {
+	if (k < most && bn5_cross(run.soul_start)) {
+		out[k].name = "Power brought";
+		snprintf(out[k++].value, sizeof out[0].value, "%s", forms_power_name(run.form, run.soul_start));
+	} else if (k < most && powers_cross_name(run.cross)) {
 		out[k].name = "Cross brought";
 		snprintf(out[k++].value, sizeof out[0].value, "%s", powers_cross_name(run.cross));
 	}

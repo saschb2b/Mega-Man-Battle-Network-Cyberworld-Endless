@@ -16,7 +16,7 @@
 #include "xchips.h"
 
 const char *forms_ds_cost(int start) {
-	return start == BN5_SOL ? "UNITE with a GunDelSol or Django chip" : "UNITE with a non-elemental attack chip";
+	return start == BN5_SOL ? "UNITE for 3 turns with GunDelSol or Django" : "UNITE for 3 turns with a non-elemental attack chip";
 }
 
 /* (a kind as MegaMan says it, with its article: BN5's kinds, then BN4's

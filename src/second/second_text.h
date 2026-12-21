@@ -17,7 +17,7 @@ void second_cross_lines(int navi, char *out, size_t n);
  * '|', into `out` */
 void second_beast_lines(int turns, char *out, size_t n);
 
-/* A Soul's name by BN5's number (7-12: "KnightSoul"), "" none */
+/* A Soul or DS Cross by its battle id, "" none */
 const char *second_soul_name(int soul);
 /* UNITE's card where the emblem stands (docs/multirom/one-net.md): the
  * Soul the last pick lights, its turns, the chip it takes, a Soul or a

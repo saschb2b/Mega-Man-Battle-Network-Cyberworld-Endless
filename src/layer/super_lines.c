@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+#include "bn5_cross.h"
 #include "run.h"
 #include "super_boss.h"
 
@@ -18,16 +19,21 @@ static bool fought(const Rival *r) { return r->megaman_won || r->navi_won; }
 static const char *bass_meeting(int version, const Rival *r) {
 	if (!fought(r))
 		return r->met ? "Back again,MegaMan?|@M Ready,Lan?|@L You bet!" :
-			"@L W-Whoa! Someone was in that stone!?|@M Bass!!|Another copy...|@M I'm no copy! I'm MegaMan!|"
-			"Then show me your power.|@M Ready,Lan?|@L You bet!";
-	if (version == SUPER_BASS_SP && r->megaman_won == 1)
-		return "Ready,Lan?|@L B-Bass!?|I took every move you made.|@M And my voice,too!?|"
-			"But just before you strike...|You wait. Why?|@M I'm listening.|@L MegaMan!!|@M ...For him!";
+			"@L W-Whoa! Someone was in that stone!?|@M Bass!!|@L MegaMan,get back!!|"
+			"Hmph. Still taking orders?|@M Lan's my partner!|@M Ready,Lan?|@L You bet!|Then let him watch you fall.";
+	if (version == SUPER_BASS_SP && r->megaman_won == 1) {
+		if (r->last == RIVAL_NAVI_WON)
+			return "He answered last time. You still lost.|@L And I'll answer every time!|Then fall together.";
+		return "Ready,Lan?|@L ...|@M Bass...|I took every move. Why do you wait?|"
+			"@M I'm listening.|@L MegaMan!!|@M ...For him!";
+	}
 	if (!r->megaman_won) return "Back to be deleted again?|@M Ready,Lan?|@L You bet!!";
 	if (r->last == RIVAL_NAVI_WON) return "Hmph. Back again?|Then be deleted again.";
 	/* (his form the first time he comes as Bass BX: the beast's data) */
 	if (version == SUPER_BASS_BX && r->megaman_won == 2)
 		return "Feel it,MegaMan? The beast's power.|Its data lay scattered. I took it.|@M Lan... Bass absorbed the Cybeast!|@L N-No way...!";
+	if (run.soul_start == BN5_BASS_GOLD || run.soul_start == BN5_BASS_SILVER)
+		return "My power... You brought it.|@M Ready,Lan?|@L You bet!!|Show me what you made of it.";
 	if (r->megaman_won >= 3) return "You keep getting stronger,MegaMan.|Good. Then deleting you means something.";
 	return "MegaMan... I've been waiting.|Every copy down here made me stronger.|@M His signal's darker than before,Lan!";
 }
@@ -53,9 +59,10 @@ const char *super_defeat(int navi, int version) {
 	if (navi == SUPER_CYBEAST) return "@B Grrr...rrrr......|@M It's... going quiet,Lan.";
 	if (version == SUPER_BASS_BX) return "Even the beast's power...!?|...Remember this,MegaMan.";
 	if (version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 1)
-		return "That answer...|I can't take that from you.|@M Bass...?|Hmph. Take my power,MegaMan.|Bring it back here.|I'll beat you both.";
+		return "...I used to wait,too.|@M For Dr.Cossak...?|...|@L Bass...|Hmph. Take my power,MegaMan.|"
+			"Bring it back here.|I'll delete you both.";
 	if (version == SUPER_BASS_SP) return "...Again? Grr...|This isn't over,MegaMan.";
-	return "Your power is mine now...|@M Lan! He's copying my data!!|...Ready,Lan?|@L Huh!?";
+	return "Get Ability...!|@M Lan! He's taking my battle data!!|...Ready,Lan?|@L Huh!?";
 }
 
 /* (BN6's own moves for them, watched in god mode, Bass's 1800 and
@@ -94,6 +101,10 @@ void super_card(int navi, int version, int depth, const char **top, const char *
 		return;
 	}
 	*top = "Master of the Secret Area";
+	if (version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 1) {
+		*sub = "The voice at the gate";
+		return;
+	}
 	*sub = version == SUPER_BASS_BX ? "The beast's power is his" : version == SUPER_BASS_SP ? "Stronger with every copy" : "Not a copy";
 }
 

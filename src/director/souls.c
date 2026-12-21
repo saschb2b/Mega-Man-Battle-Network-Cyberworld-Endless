@@ -70,7 +70,7 @@ void souls_note_layer(void) {
 /* A Cross is held from the start on every layer. The saved start already
  * identifies it, so the two guardian masks need no extra bits. */
 static unsigned cross_start(void) {
-	return run.seed == souls.seed && run.form == RUN_FORM_SOUL_BN5 && bn5_cross(run.soul_start) ? 1u << (run.soul_start - 1) : 0;
+	return run.seed == souls.seed && bn5_cross(run.soul_start) ? 1u << (run.soul_start - 1) : 0;
 }
 
 void souls_lean(void) {

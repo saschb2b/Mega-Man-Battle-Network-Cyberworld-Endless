@@ -87,7 +87,8 @@ bool meta_cross_open(int navi);
  * guardian, profile.forms_open, SOUL BN5 too once a Soul was won before
  * forms, profile.soul_taught); the best threat rung won with it, -1 none;
  * a Soul given in any run (its game's number, 1-12), which a Soul form
- * may bring, and whether it has been */
+ * may bring, and whether it has been. DS Crosses (13-15) are earned
+ * separately and can fill the Power slot in any form. */
 const char *meta_form_name(int form);
 bool meta_form_open(int form);
 int meta_form_best(int form);

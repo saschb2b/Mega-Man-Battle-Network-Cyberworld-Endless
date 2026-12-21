@@ -13,8 +13,8 @@ typedef enum {
 	SW_TITLE,          /* the band's name */
 	SW_START_HINT,     /* ... and START's word on it */
 	SW_TAB_RUN, SW_TAB_HELP, SW_TAB_EXTRAS,     /* the pages' tabs */
-	SW_NET, SW_FOLDER, SW_CROSS, SW_THREAT, SW_PARTNER,     /* the RUN page's rows */
-	SW_FORM, SW_SOUL,  /* ... MegaMan's form, and in a Soul form the Soul brought (issue #774) */
+	SW_NET, SW_FOLDER, SW_POWER, SW_THREAT, SW_PARTNER,     /* the RUN page's rows */
+	SW_FORM, SW_POWER_NOTE,
 	SW_SHORT, SW_ENDLESS, SW_NONE, SW_ON, SW_OFF,      /* their values */
 	SW_NEXT,           /* a page's foot */
 	SW_JACK_IN,        /* ... the last's */
@@ -22,11 +22,11 @@ typedef enum {
 	SW_NEW,            /* what the last run opened, as BN6 marks a new mail */
 	SW_SHORT_NOTE, SW_SHORT_WIN_NOTE, SW_ENDLESS_NOTE,
 	SW_THREAT0_NOTE, SW_THREAT0_WIN_NOTE,
-	SW_CROSS_NONE_NOTE, SW_CROSS_GUARDIANS_NOTE, SW_CROSS_CHOSEN_NOTE,
+	SW_CROSS_NONE_NOTE, SW_CROSS_CHOSEN_NOTE,
 	SW_CROSS_MORE,
 	SW_KEEP_NOTE, SW_NEXT_HELP_NOTE, SW_NEXT_EXTRAS_NOTE, SW_GO_NOTE,
 	SW_FORM_CROSS_NOTE, SW_FORM_BN5_NOTE, SW_FORM_BN4_NOTE, SW_FORM_MORE, SW_FORM_BN5_START_NOTE, SW_FORM_BN4_START_NOTE,
-	SW_START_REST_NOTE, SW_SOUL_NONE_NOTE, SW_SOUL_GUARDIANS_NOTE,
+	SW_START_REST_NOTE, SW_SOUL_NONE_NOTE,
 	SW_SOULT, SW_SOULT_NOTE,   /* the BeastOut helper's name and note in a Soul form: SoulT+1's turn */
 	SW_LOCKED,         /* a folder of the shelf not yet open: its tag on the FOLDER row (issue #864) */
 	SW_SEED, SW_RANDOM,   /* the SEED row and its value untyped (issue #915) */

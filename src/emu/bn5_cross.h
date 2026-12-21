@@ -1,5 +1,5 @@
-/* Double Team DS Crosses occupy the BN5 starting slot only. The first
- * twelve choices remain the guardian Souls, in BN5 order. */
+/* Double Team DS Crosses share the starting slot with a regular
+ * Cross or Soul. IDs 1-12 belong to the selected form. */
 #ifndef CW_BN5_CROSS_H
 #define CW_BN5_CROSS_H
 

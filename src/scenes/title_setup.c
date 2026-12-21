@@ -59,8 +59,8 @@ enum { ROW_NET, ROW_FOLDER, ROW_FORM, ROW_CROSS, ROW_PARTNER, ROW_THREAT, ROW_SE
 
 /* the choices on the pages */
 typedef struct {
-	int net, folder, cross, threat, helpers;   /* run_setup's */
-	int form, soul;                            /* run_setup_form's */
+	int net, folder, threat, helpers;   /* run_setup's */
+	int form, power;                           /* one starting choice for the form */
 	int partner, code;
 	int extras_off;                            /* run_setup_extras' */
 	bool seeded;                               /* SEED: a typed seed (else Random, as runs were) */
@@ -133,8 +133,20 @@ static bool form_offered(int f) { return meta_form_open(f) && forms_offered(f); 
 
 static bool soul_form(void) { return S.c.form == RUN_FORM_SOUL_BN5 || S.c.form == RUN_FORM_SOUL_BN4; }
 
-/* a Soul a Soul form may bring: earned on the profile, its ROM read */
-static bool soul_offered(int form, int p) { return meta_soul_open(form, p) && forms_offered(form); }
+/* One Power row. Ordinary choices belong to the form. A DS Cross
+ * travels with MegaMan when the player changes forms. */
+static int start_cross(void) { return !soul_form() && !bn5_cross(S.c.power) ? S.c.power : 0; }
+static int start_unite(void) { return start_cross() ? 0 : S.c.power; }
+
+static bool power_offered(int p) {
+	return soul_form() || bn5_cross(p) ? meta_soul_open(S.c.form, p) : meta_cross_open(p);
+}
+
+static bool powers_open(void) {
+	for (int p = 1; p <= BN5_STARTS; ++p)
+		if (power_offered(p)) return true;
+	return false;
+}
 
 bool title_setup_shown(void) { return S.shown; }
 
@@ -150,9 +162,9 @@ static void remember(void) {
 	profile.last_partner = (uint8_t)S.c.partner;
 	profile.partner_code = (uint8_t)S.c.code;
 	profile.last_folder = (uint8_t)S.c.folder;
-	profile.last_cross = (uint8_t)S.c.cross;
+	profile.last_cross = (uint8_t)start_cross();
 	profile.last_form = (uint8_t)S.c.form;
-	profile.last_soul = (uint8_t)S.c.soul;
+	profile.last_soul = (uint8_t)start_unite();
 	profile.last_threat = (uint8_t)S.c.threat;
 	profile.last_helpers = (uint8_t)S.c.helpers;
 	profile.last_extras_off = (uint16_t)S.c.extras_off;
@@ -163,8 +175,8 @@ static void remember(void) {
  * net was never written, so the setup a first win opened started on the
  * endless net, the profile's 0; meta_run_begun saves the profile next) */
 void title_setup_apply(void) {
-	run_setup(S.c.net, S.c.folder, S.c.threat, S.c.helpers, S.c.form == RUN_FORM_CROSS ? S.c.cross : 0);
-	run_setup_form(S.c.form, soul_form() ? S.c.soul : 0);
+	run_setup(S.c.net, S.c.folder, S.c.threat, S.c.helpers, start_cross());
+	run_setup_form(S.c.form, start_unite());
 	run_setup_extras(S.c.extras_off);
 	run_take_season();
 	remember();
@@ -186,10 +198,10 @@ void title_setup_open(bool keeping) {
 	S.c.partner = partner_open(profile.last_partner) ? profile.last_partner : 0;
 	show_partner();
 	S.c.code = profile.partner_code < 26 ? profile.partner_code : 0;
-	S.c.cross = meta_cross_open(profile.last_cross) ? profile.last_cross : 0;
 	S.c.threat = profile.last_threat <= meta_threat_open() ? profile.last_threat : meta_threat_open();
 	S.c.form = form_offered(profile.last_form) ? profile.last_form : RUN_FORM_CROSS;
-	S.c.soul = soul_form() && soul_offered(S.c.form, profile.last_soul) ? profile.last_soul : 0;
+	S.c.power = soul_form() || bn5_cross(profile.last_soul) ? profile.last_soul : profile.last_cross;
+	if (!power_offered(S.c.power)) S.c.power = 0;
 	S.c.helpers = profile.last_helpers & ((1 << meta_helpers_shown()) - 1);
 	S.c.extras_off = profile.last_extras_off & ((1 << EXTRAS) - 1);
 	S.look = S.c.folder;
@@ -221,30 +233,36 @@ void title_setup_open(bool keeping) {
 
 static int value_of(int row) {
 	if (row == ROW_FORM) return S.c.form;
-	if (row == ROW_CROSS) return soul_form() ? S.c.soul : S.c.cross;
+	if (row == ROW_CROSS) return S.c.power;
 	if (row == ROW_SEED) return S.c.seeded;
 	return row == ROW_NET ? S.c.net : row == ROW_FOLDER ? S.look : S.c.threat;
 }
 
-/* Left or Right on the FORM row: the next offered form; on the Soul row,
- * none or the next Soul offered */
-static void turn_form(int row, int d) {
-	if (row == ROW_FORM)
-		for (int k = 1; k < RUN_FORMS - 1; ++k) {
-			int f = RUN_FORM_CROSS + ((S.c.form - RUN_FORM_CROSS + d * k) % (RUN_FORMS - 1) + RUN_FORMS - 1) % (RUN_FORMS - 1);
-			if (form_offered(f)) { S.c.form = f; S.c.soul = 0; break; }
-		}
-	if (row == ROW_CROSS && soul_form())
-		for (int k = 1; k <= BN5_STARTS; ++k) {
-			int p = ((S.c.soul + d * k) % (BN5_STARTS + 1) + BN5_STARTS + 1) % (BN5_STARTS + 1);
-			if (!p || soul_offered(S.c.form, p)) { S.c.soul = p; break; }
-		}
+static void turn_form(int d) {
+	for (int k = 1; k < RUN_FORMS - 1; ++k) {
+		int f = RUN_FORM_CROSS + ((S.c.form - RUN_FORM_CROSS + d * k) % (RUN_FORMS - 1) + RUN_FORMS - 1) % (RUN_FORMS - 1);
+		if (!form_offered(f)) continue;
+		S.c.form = f;
+		if (!bn5_cross(S.c.power)) S.c.power = 0;
+		break;
+	}
+}
+
+static void turn_power(int d) {
+	int p = S.c.power;
+	for (int k = 0; k < BN5_STARTS; ++k) {
+		p = (p + d + BN5_STARTS + 1) % (BN5_STARTS + 1);
+		if (p && !power_offered(p)) continue;
+		S.c.power = p;
+		break;
+	}
 }
 
 /* Left or Right on a RUN row: the next open value that way */
 static void turn(int row, int d) {
 	int was = value_of(row);
-	if (row == ROW_FORM || (row == ROW_CROSS && soul_form())) turn_form(row, d);
+	if (row == ROW_FORM) turn_form(d);
+	else if (row == ROW_CROSS) turn_power(d);
 	else if (row == ROW_NET && meta_endless_open()) S.c.net = S.c.net == RUN_SHORT ? RUN_ENDLESS : RUN_SHORT;
 	/* (the whole shelf, a locked folder looked at but not taken: the run
 	 * keeps the last open one, issue #864) */
@@ -253,11 +271,6 @@ static void turn(int row, int d) {
 		while (!meta_folder_exists(S.look));
 		if (meta_folder_open(S.look)) S.c.folder = S.look;
 	}
-	if (row == ROW_CROSS && !soul_form())   /* (none, or an open one) */
-		for (int k = 1; k <= META_CROSSES; ++k) {
-			int c = (S.c.cross + d * k + (META_CROSSES + 1) * k) % (META_CROSSES + 1);
-			if (!c || meta_cross_open(c)) { S.c.cross = c; break; }
-		}
 	if (row == ROW_THREAT) S.c.threat = (S.c.threat + d + meta_threat_open() + 1) % (meta_threat_open() + 1);
 	if (row == ROW_SEED) S.c.seeded = !S.c.seeded;   /* (Random, or the seed last typed) */
 	if (value_of(row) != was || row == ROW_SEED) audio_sfx(SFX_CURSOR);
@@ -373,11 +386,11 @@ static int crosses_open(void) {
  * and its costs, or how Crosses open; that no other Cross comes, or that
  * more open, into `shut` */
 static const char *cross_note(char *buf, size_t n, char shut[][SHUT_MAX], int *nshut) {
-	int c = S.c.cross, open = crosses_open();
+	int c = start_cross(), open = crosses_open();
 	const char *weak = c ? powers_cross_weakness(c) : NULL;
 	if (open && open < META_CROSSES) snprintf(shut[(*nshut)++], SHUT_MAX, "%s", setup_word(SW_CROSS_MORE));
 	if (weak) return setup_cross_note(buf, n, powers_cross_strength(c), weak);
-	return setup_word(c ? SW_CROSS_CHOSEN_NOTE : open ? SW_CROSS_GUARDIANS_NOTE : SW_CROSS_NONE_NOTE);
+	return setup_word(c ? SW_CROSS_CHOSEN_NOTE : SW_CROSS_NONE_NOTE);
 }
 
 /* the FORM row's note: what the form is, its record under it, and how
@@ -391,14 +404,11 @@ static const char *form_note(char shut[][SHUT_MAX], int *nshut) {
 	return setup_word(notes[S.c.form < RUN_FORMS ? S.c.form : RUN_FORM_CROSS]);
 }
 
-/* the Soul row's note (a Soul form's): the Soul brought, from the first
- * battle, or how one comes */
-static const char *soul_note(void) {
-	if (S.c.form == RUN_FORM_SOUL_BN5 && bn5_cross(S.c.soul))
-		return forms_ds_cost(S.c.soul);
-	int any = 0;
-	for (int p = 1; p <= BN5_STARTS; ++p) any += soul_offered(S.c.form, p);
-	return setup_word(S.c.soul ? SW_START_REST_NOTE : any ? SW_SOUL_GUARDIANS_NOTE : SW_SOUL_NONE_NOTE);
+static const char *power_note(char *buf, size_t n, char shut[][SHUT_MAX], int *nshut) {
+	if (bn5_cross(S.c.power)) return forms_ds_cost(S.c.power);
+	if (!S.c.power && powers_open()) return setup_word(SW_POWER_NOTE);
+	if (!soul_form()) return cross_note(buf, n, shut, nshut);
+	return setup_word(S.c.power ? SW_START_REST_NOTE : SW_SOUL_NONE_NOTE);
 }
 
 /* folder `k`'s line: its style and cost; a Soul form's Standard its
@@ -424,7 +434,7 @@ static const char *run_note(int row, char *buf, size_t n, char shut[][SHUT_MAX],
 	}
 	case ROW_PARTNER: return setup_partner_note(buf, n, S.c.partner, S.letter);
 	case ROW_FORM: return form_note(shut, nshut);
-	case ROW_CROSS: return soul_form() ? soul_note() : cross_note(buf, n, shut, nshut);
+	case ROW_CROSS: return power_note(buf, n, shut, nshut);
 	case ROW_SEED:
 		/* (what a race needs alike, and that the run counts for nothing:
 		 * docs/game/meta/seeded-runs.md) */
@@ -533,7 +543,7 @@ static SetupWord run_row_word(int row) {
 	case ROW_FOLDER: return SW_FOLDER;
 	case ROW_FORM: return SW_FORM;
 	case ROW_PARTNER: return SW_PARTNER;
-	case ROW_CROSS: return soul_form() ? SW_SOUL : SW_CROSS;
+	case ROW_CROSS: return SW_POWER;
 	case ROW_SEED: return SW_SEED;
 	default: return SW_THREAT;
 	}
@@ -578,15 +588,13 @@ static void run_row_draw(int x0, int y, int row) {
 	char v[16], count[16], code[SEED_DIGITS + 1];
 	snprintf(v, sizeof v, "%d", S.c.threat);
 	setup_seed_code(code, sizeof code, S.c.seed);
-	int forms = 0, souls = 0;
+	int forms = 0;
 	for (int f = RUN_FORM_CROSS; f < RUN_FORMS; ++f) forms += form_offered(f);
-	for (int p = 1; soul_form() && p <= BN5_STARTS; ++p) souls += soul_offered(S.c.form, p);
-	const char *start = soul_form() ? (S.c.soul ? forms_power_name(S.c.form, S.c.soul) : setup_word(SW_NONE))
-		: S.c.cross ? powers_cross_name(S.c.cross) : setup_word(SW_NONE);
+	const char *start = S.c.power ? forms_power_name(S.c.form, S.c.power) : setup_word(SW_NONE);
 	const char *values[RUN_ROWS] = { setup_word(S.c.net == RUN_ENDLESS ? SW_ENDLESS : SW_SHORT), meta_folder(S.look)->name,
 		meta_form_name(S.c.form), start, setup_word(SW_NONE), v, S.c.seeded ? code : setup_word(SW_RANDOM) };
 	/* (the shelf turns through every folder, the open ones counted beside its name) */
-	bool turns[RUN_ROWS] = { meta_endless_open(), true, forms > 1, soul_form() ? souls > 0 : crosses_open() > 0, true, meta_threat_open() > 0, true };
+	bool turns[RUN_ROWS] = { meta_endless_open(), true, forms > 1, powers_open(), true, meta_threat_open() > 0, true };
 	if (row == ROW_FOLDER) setup_folder_count(count, sizeof count, meta_folders_open(), meta_folders());
 	/* (NEW, a folder opened, gives way to a locked one's tag while the row shows one) */
 	bool won = row == ROW_FOLDER && achievement_won_with(S.look);
@@ -640,12 +648,12 @@ void title_setup_describe(FILE *f) {
 	else if (S.tab == TAB_RUN) fprintf(f, "row %s\n", rows[row]);
 	else fprintf(f, "row %d\n", row);
 	if (S.c.partner) fprintf(f, "startpartner %d %c\n", S.c.partner, 'A' + S.c.code);
-	meta_setup_describe(f, S.c.net, S.c.folder, S.c.cross, S.c.threat, S.c.helpers, S.c.extras_off);
+	meta_setup_describe(f, S.c.net, S.c.folder, start_cross(), S.c.threat, S.c.helpers, S.c.extras_off);
 	/* (the SEED row: Random or the seed typed, and while typed the digit under the cursor) */
 	char code[SEED_DIGITS + 1];
 	fprintf(f, "seed %s\n", S.c.seeded ? setup_seed_code(code, sizeof code, S.c.seed) : "random");
 	if (S.edit) fprintf(f, "seedtyping %d\n", S.digit);
-	fprintf(f, "form %s\nstartsoul %s\n", meta_form_name(S.c.form), S.c.soul ? forms_power_name(S.c.form, S.c.soul) : "none");
+	fprintf(f, "form %s\nstartsoul %s\n", meta_form_name(S.c.form), start_unite() ? forms_power_name(S.c.form, start_unite()) : "none");
 	/* (the shelf: the folder the row shows and its state, each folder's, issue #864) */
 	fprintf(f, "folderlook %s\nfolderstate %s\nshelf", meta_folder(S.look)->name, states[meta_folder_state(S.look)]);
 	for (int k = 1; k < FOLDER_COUNT; ++k)
