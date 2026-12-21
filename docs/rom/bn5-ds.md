@@ -53,7 +53,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`f08c108f867bc7a8ad39271b6603ea0239023f00` before exposing it. The
+`62fc8fd7673f71ef9466dacec401fd01da8cd084` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 **Both teams' cards.** A match somewhere in the file does not establish
@@ -74,7 +74,8 @@ overlap. No extra ROM buffer is needed.
 panel lists. The six remaining boards had no list in the prepared view.
 Without the list the floor learner inferred a different outline from the
 map walls. The complete lists use one more 32 KiB page of the view.
-The same host check now finds [74 spare pages](../engine/emulation/psp-and-ds.md).
+That left 74 spare pages. With the three Crosses the same host check
+finds [73 spare pages](../engine/emulation/psp-and-ds.md).
 
 The addresses below are file offsets unless marked as positions in the
 view. `src/emu/bn5_ds.h` names the boundaries. The three numerical tables
@@ -196,6 +197,43 @@ sample in each frame. The 33 assignments in use are installed by
 the game. The check installs the four reserved IDs 111, 281, 297 and 363
 itself. The MP2K player assignments come from the Team Colonel table.
 The DS sound data comes entirely from A5TE.
+
+## Double Team DS Crosses
+
+These are separate from the twelve Soul records. Follow A5TE's ARM9 at
+file offset `0x9E1C`. With no Soul active, variant 3 at +0x4C uses sprite
+13 in the table at `0xD04E4`. At `0x71E8C` variants 1 and 2 add companion
+5. The table at `0x289404` gives it list 0x0C, sprite 0x58. Team Colonel's
+`0x0800DDFC` gives the palette as 20 plus five times the variant, hence
+Gold 25 and Silver 30.
+
+| A5TE file in `data/rom/a/` | File offset | Bytes | Prepared offset | Use |
+| --- | --- | --- | --- | --- |
+| `pl00.bin` | `0x55FC00` | `0x6174` | `0x1C9800` | Complete MegaMan body, including the last seven bytes |
+| `pshl58.bin` | `0x615000` | `0x243C` | `0x75CE10` | Bass armour, matches Colonel at `0x3354F4` |
+| `pl0d.bin` | `0x5B9800` | `0x8F2C` | `0x751000` | SolCross body |
+
+`tools/bn5_ds.py` compares each complete file with the loaded view and
+the first two with Colonel. In the running game the three use sprite
+list 0 entries `0x82` through `0x84`, companion kind 62 for the armour.
+UNITE shows the verified hand icons for Bass, BassAnly and GunDelS1
+(BN5 records 301, 306 and 32) in the expanded picture table. The turn
+count stays beside MegaMan's face.
+
+The power dispatch at `0xD0628 + 4 × (power − 0x40)` leads to `0xADF0`,
+`0xADF8` and `0xAE20`. The timing rows at `0x41338 + 10 × power` each
+hold five little-endian halfwords.
+
+| DS power | Attack | Charge frames | Gregar route |
+| --- | --- | --- | --- |
+| `0x68` | `0xAAA4`, six shots, family `0x2E` | 110, 100, 90, 80, 70 | Power `0x92` at `0x08012633`, family `0x5D` |
+| `0x69` | `0xAAC4`, rolling attack, family `0x47` | 140, 130, 120, 110, 100 | Power `0x93` at `0x0801263B`, family `0x38` |
+| `0x6C` | GunDelS1, chip 32, family `0x2F` | 130 at every level | Copy power `0x6C` at `0x08012441` (chip 15, family `0x37`) to `0xF8` |
+
+Gregar already has both Bass timings. The loader puts Sol's ten bytes
+at `0x41770` into `0x75CE00` for that separate power. The regular chip
+keeps its timing. The [SOUL BN5 starts](../game/meta/forms.md#double-team-ds-crosses)
+use these attacks for a timed UNITE in Cyberworld Endless.
 
 ## Bodies and dialogue
 

@@ -38,6 +38,12 @@ folder instead (`src/core/loot_souls.c`).
   BN4's twelve, each by its kind in BN5's numbering (`souls_lean`); BN4's
   GutsSoul, panel-cracking, has none of those kinds and leans nothing. A
   run holding only Team Colonel's leans as before.
+- **DS Crosses** ([SOUL BN5 starts](../meta/forms.md#double-team-ds-crosses))
+  join the same draw when brought. `soulkinds_cross` applies the battle
+  test to the folder count and candidates. Bass takes a non-elemental
+  attack with a power value. Sol takes the GunDelSol and Django families.
+  Neither accepts DarkChips. The saved start supplies the same choice
+  on CONTINUE.
 - **When:** the Souls held as the layer is made (`souls_layer_bn5`, kept beside
   the checkpoint with the Souls), so a CONTINUE rebuilds the same stock; a
   Soul won on a layer counts from the next. A run that holds none draws

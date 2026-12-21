@@ -9,7 +9,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:46:00Z }
 # MegaMan's forms (22 November 2026, issue #774)
 
 A run plays one of MegaMan's forms: **CROSS** (BN6's ten Crosses and
-BeastOut), **SOUL BN5** (BN5's twelve Souls and Chaos Unison) or **SOUL
+BeastOut), **SOUL BN5** (BN5's twelve Souls, Chaos Unison and three DS Crosses) or **SOUL
 BN4** (BN4's twelve Souls). The owner's calls of 22 November 2026 are in
 the issue; this page is what was built from them and how the open points
 were settled with the game-design skill. Built behind a developer's flag
@@ -82,7 +82,8 @@ in CROSS. The mix keeps today's rule
   key, and no title mark.
 - **One opened power brought** (the Cross start widened): in CROSS a
   Cross whose Navi fell, as before; in a Soul form one Soul the profile
-  has won in an earlier run (`profile.souls_won`). Settled here: the
+  has won in an earlier run (`profile.souls_won`). In SOUL BN5 an earned
+  [DS Cross](#double-team-ds-crosses) can take that place. Settled here: the
   brought power is a head start, not the run's only one. Guardians still
   pay, the brought one counting as held, so a guardian of its kind pays
   the next. Today's Cross start kept the Cross alone, a run holding no
@@ -103,6 +104,28 @@ in CROSS. The mix keeps today's rule
   chip lean to the kinds of every Soul the run holds, Team ProtoMan's and
   BN4's as Team Colonel's did ([A held Soul's kind](../economy/held-soul-kind.md));
   a CROSS run holds none and leans nothing.
+
+## Double Team DS Crosses
+
+Tosm asked for the three Crosses kept separately from the twelve Souls.
+The owner's call on 21 December 2026 puts them in SOUL BN5's single
+starting slot. Beating a BN5 guardian still opens the form. A Cross uses
+UNITE once per battle for three turns, with the usual SoulT+1 extension.
+It leaves the twelve guardian rewards available and gives no permanent
+battle bonus. Setup and the PET's Forms page name the sacrifice.
+
+| Start | Earn it | Give up | Charged attack |
+| --- | --- | --- | --- |
+| BassCross Gold | Beat [Bass SP at the golden gate](../bosses/super-bosses.md#bass-at-the-golden-gate) | Non-elemental attack | Shooting Buster |
+| BassCross Silver | Same victory | Non-elemental attack | Hell's Rolling |
+| SolCross | Register Django, DjangoSP and DjangoDS in the Library | GunDelS1, GunDelS2, GunDelS3, GunDelEX or any of the three Django chips | GunDelSol |
+
+Both Bass forms read the real Bass's record, including earlier victories.
+The starting choice already travels in `run.soul_start`. Values 13 to 15
+in table order leave all guardian bits intact. In battle the Crosses use
+ids 29 to 31, above BN4's Souls and the Chaos Unison bits. A matching
+chip offers the chosen Cross first. See the [DS data](../../rom/bn5-ds.md#double-team-ds-crosses)
+and the setup, CONTINUE and battle scenarios in `tests/scenarios/forms.py`.
 
 ## Each game's start (24 November 2026, issue 865)
 

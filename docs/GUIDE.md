@@ -1099,6 +1099,13 @@ Bass BX once he has fallen twice and the Cybeast once). MegaMan senses
 him at the golden gate before it opens, so the fight is yours to choose;
 it pays one of BN6's GigaChips.
 
+**To earn both BassCross forms**, gather three ScrtData from blue
+Mystery Data and take a dark warp to the Undernet copy. Open the golden
+gate and beat ProtoMan's copy. Finish the run to earn the S mark. Return
+through the gate on later runs to beat the real Bass, then Bass SP.
+Listen to Chaud after each battle. Both forms open at the rematch.
+Past wins count. The Nest's title mark is separate.
+
 With BN4's or BN5's ROM beside BN6's, the endless net's deep acts can
 hold **the older Net's legends**: Nebula Grey, Duo, BN4's Bass and BN5's
 Bass, each his game's last boss or the superboss past its ending. In Lan's
@@ -1151,7 +1158,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
   together.
 - **Forms.** A run plays one of MegaMan's forms, chosen on the setup's
   FORM row: **CROSS** (BN6's Crosses and BeastOut), **SOUL BN5** (BN5's
-  twelve Souls) or **SOUL BN4** (BN4's twelve). Every guardian pays in the
+  twelve Souls and three DS Crosses) or **SOUL BN4** (BN4's twelve). Every guardian pays in the
   run's form: his own Cross or Soul where it is his game's, else the one
   of his kind (in CROSS, ToadMan gives SpoutCross; in SOUL BN5, HeatMan
   gives NapalmSoul), else one the run lacks.
@@ -1237,6 +1244,12 @@ starts it from any page. RUN holds:
   EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan,
   GroundMan, DustMan) has fallen as a guardian; a Soul once an earlier
   run won it. Guardians still pay theirs on top of it.
+- **DS Crosses** take that same Soul slot in SOUL BN5. Give up a
+  non-elemental attack chip to UNITE for three turns with **BassCross
+  Gold** (Shooting Buster) or **BassCross Silver** (Hell's Rolling).
+  For **SolCross**, register Django, DjangoSP and DjangoDS in the
+  Library. Give up a GunDelSol or Django chip to UNITE, then charge
+  the buster for GunDelSol.
 - **Threat:** ten rungs that each add one constraint (stronger viruses
   from act 2, fewer heals, dearer dealers, EX guardians, SP Navis in
   Servers, Mystery Data of chips only, half the Chip Traders, drafts of two

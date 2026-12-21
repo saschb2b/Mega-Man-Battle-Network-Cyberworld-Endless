@@ -1132,3 +1132,23 @@ same damage on this target. Otenko's original timer is 600 in BN5 and
 1,800 in Gregar. The original sprite and timer were checked independently
 of Gregar's boost logic. See the [replays](../multirom/chips-code.md#five-more-bn5-rewards)
 for the scope of each comparison.
+
+### Bass at the golden gate, 21 December 2026
+
+Tosm asked on Discord whether Double Team DS held BassCross and SolCross.
+The [cartridge check](../rom/bn5-ds.md#double-team-ds-crosses) traces the
+three bodies and charge attacks. The [BN5 side quest guide](https://en.wikibooks.org/wiki/Mega_Man_Battle_Network/Walkthroughs/Mega_Man_Battle_Network_5/Side_quests)
+describes the DS game's GBA cartridge and Bass icon requirement.
+The [BN5 extras guide](https://en.wikibooks.org/wiki/Mega_Man_Battle_Network/Walkthroughs/Mega_Man_Battle_Network_5/Extras)
+and [MajinTB's DS features guide](https://gamefaqs.gamespot.com/ds/928331-mega-man-battle-network-5-double-team-ds/faqs/38656)
+name the charged attacks. The owner's timed UNITE keeps those attacks
+and leaves the DS game's persistent equipment effects out.
+
+The [BN3 script transcribed by BF_Gamer](https://gamefaqs.gamespot.com/gba/915457-mega-man-battle-network-3-blue-version/faqs/27494)
+connects Bass's scar to the Navi Elite Corps, his survival to Dr.Cossak's
+Get Ability Program, and his quarrel with Lan to a Navi's independence.
+[BluesSoul617's Gregar guide](https://gamefaqs.gamespot.com/gba/929993-mega-man-battle-network-6-cybeast-gregar/faqs/63960)
+puts the SP rematch at a blank grave behind the Graveyard door requiring
+all 200 Standard chips. Cyberworld Endless uses its own [golden gate](../game/bosses/super-bosses.md#bass-at-the-golden-gate).
+The stolen voice, Lan's answer and the challenge to bring back both
+partners with Bass's power are original scenes for this game.

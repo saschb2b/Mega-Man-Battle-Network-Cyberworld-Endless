@@ -119,6 +119,35 @@ Neither comes at random: BN6's own records of Bass BX, GBeast SP and the
 cut Count are taken out of the Servers' SP Navis, which keep the story's
 SP Navis (BlastMan, DiveMan, CircusMan, JudgeMan, ElementMan, Colonel).
 
+## Bass at the golden gate
+
+The owner's call of 21 December 2026 gives both [BassCross starts](../meta/forms.md#double-team-ds-crosses)
+to the player who beats the real Bass and then Bass SP. Three ScrtData
+open the golden gate in the Undernet copy. The first Secret Area clear
+beats ProtoMan's copy and earns the S mark at the run summary. Chaud
+picks up a second signal by the gate. The next visit wakes Bass.
+
+Bass hears orders where MegaMan hears his partner. After his first
+defeat he takes MegaMan's battle data and tries out his voice on Lan.
+Chaud tells them how Bass survived the attempt to delete him. Lurker
+reports the voice on the BBS and Lan nearly answers it at the gate.
+On the way in, Lan wonders whether anyone ever answered Bass.
+
+Bass SP has every move but still cannot tell why MegaMan waits for Lan.
+After the rematch he admits he used to wait too. MegaMan asks about
+Dr.Cossak. Bass leaves his own power unlocked and dares them to bring
+it back. The camera holds both Navis in silence for half a second.
+Bass leaves under the white of the fade. Chaud confirms the gift.
+With Double Team DS loaded, the call names both forms. Without it the
+record stands until the player adds the ROM. Come back with either
+BassCross and he recognizes it. A loss and his first BX reveal have
+their own lines. See the [game sources](../../research/sources.md#bass-at-the-golden-gate-21-december-2026).
+
+`meta_soul_open` reads MegaMan's wins against the real Bass in
+`rivals.sav`. Past wins count. The other Nets' Basses have separate
+records. The Cybeast still controls the title's Bass mark and the later
+BX encounter. Neither is required here. The GigaChip still drops.
+
 ## How the run foreshadows them
 
 The Cybeast, from the first run on:
