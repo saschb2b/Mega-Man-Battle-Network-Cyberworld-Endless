@@ -40,6 +40,10 @@ give the relationships. Endless keeps Lan in sixth grade in Central
 Town, with room for memories from the games without fixing a date
 relative to the Expo.[^games]
 
+[Save me a seat](netcafe.md) follows the friends home after the walk.
+It explores a NetCafe off Lan's HP where the Navis can meet between
+outings, and how the friendship changes when somebody keeps coming back.
+
 ## When to invite them
 
 I'd open one invitation on the first ordinary return home after a
