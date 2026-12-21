@@ -3,7 +3,7 @@ type: Design
 title: "The rival: Chaud and ProtoMan"
 description: "The rival Chaud and ProtoMan: busting duels against ProtoMan's DeleteTime on each act's duel layer, terms by rung, a netbattle after two duels won, the record, and Chaud's clearance opening official gates."
 tags: [game, rival]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T21:12:57Z }
 ---
 
 # The rival: Chaud and ProtoMan

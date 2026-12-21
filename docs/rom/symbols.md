@@ -98,7 +98,7 @@ how to verify it.
 
 | Symbols | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
-| Code (routines, hooks, instructions) | 507 | 52 | 201 |
+| Code (routines, hooks, instructions) | 508 | 52 | 201 |
 | ROM data (tables, text, literals) | 413 | 310 | 272 |
 | ROM, code or data not told | 933 | 828 | 524 |
 | RAM (variables, structures) | 162 | 67 | 44 |
@@ -107,7 +107,7 @@ how to verify it.
 | Event flags | 39 | 3 | 4 |
 | Values of fields | 121 | 16 | 3 |
 | Constants, sizes and counts | 874 | 306 | 436 |
-| All | 3255 | 1629 | 1487 |
+| All | 3256 | 1629 | 1487 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
@@ -118,7 +118,7 @@ how to verify it.
 | Battle | 714 | 485 | 389 |
 | Text and fonts | 49 | 8 | 4 |
 | Sound | 37 | 30 | 14 |
-| Maps and the overworld | 182 | 42 | 32 |
+| Maps and the overworld | 183 | 42 | 32 |
 | Events and progress | 83 | 21 | 17 |
 | Engine core | 1584 | 751 | 855 |
 

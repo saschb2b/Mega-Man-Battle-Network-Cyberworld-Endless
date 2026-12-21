@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: game/rival.md (passive drain leaves a no-hit race intact), rom/battle.md (the player's hit damage call), engine/emulation/hooks.md (hit events and rescues), devtools/scenarios.md (live no-hit status), research/sources.md (the Android report and Gunner controls).
 * **Update**: world/level-design/security-cubes.md (the teller gives the P-Code after a guardian rumor and keeps it with the Virus Battler off), world/level-design/invisible-paths.md (the nearby Navi keeps his hint in both cases).
 * **Update**: GUIDE.md (ProtoMan’s races in saved movies), engine/emulation/battle-clips.md (the terms, recorded clock and verdict), devtools/scenarios.md (check the cards and race clock in the exported video).
 * **Update**: GUIDE.md (watch and share saved battles), engine/emulation/battle-clips.md (the Replays gallery, silent previews, playback and file locations), design/progress.md and design/shortcuts.md (the Navi Log tabs and contextual shortcuts), code/core.md, code/emu.md and code/third-party.md (gallery sources and decoder).
