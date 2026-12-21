@@ -23,7 +23,7 @@
  * Server's, the one a layer owed at its exit, or the layer's own */
 static const char *kind(void) {
 	return boss_fighting() ? "guardian" : D.duel ? "duel" : tourney_fighting() ? "tourney" : D.gate_fight ? "gate" : glitch_copy_fighting() ? "copy"
-		: D.challenge ? "server" : D.floor_fight ? "floor" : "random";
+		: D.red_fight ? "red" : D.challenge ? "server" : D.floor_fight ? "floor" : "random";
 }
 
 static const char *result(void) {

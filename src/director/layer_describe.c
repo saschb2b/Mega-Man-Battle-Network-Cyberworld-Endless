@@ -7,6 +7,7 @@
 
 #include "blockers.h"
 #include "bn6_fields.h"
+#include "bn6_map.h"
 #include "director_layer.h"
 #include "director_state.h"
 #include "emu.h"
@@ -59,11 +60,13 @@ static const char *standing_on(void) {
 }
 
 void layer_describe(FILE *f) {
-	int taken[3] = { 0, 0, 0 };
+	int taken[MD_COLOURS] = { 0 };
 	for (int k = 0; k < D.objs.nmd; ++k)
-		taken[D.objs.md_colour[k] == MYSTERY_GREEN ? 0 : D.objs.md_colour[k] == MYSTERY_BLUE ? 1 : 2] += flag_get(MAPSLOT_MD_FLAG + k);
+		taken[mystery_index(D.objs.md_colour[k])] += flag_get(MAPSLOT_MD_FLAG + k);
 	fprintf(f, "exitpad %s\nheard %s\ngreentaken %d\nbluetaken %d\npurpletaken %d\n", D.exit_shut ? "shut" : "open", guardian_heard() ? "yes" : "no",
-		taken[0], taken[1], taken[2]);
+		taken[MD_GREEN_COUNT], taken[MD_BLUE_COUNT], taken[MD_PURPLE_COUNT]);
+	fprintf(f, "redtaken %d\nuntrap %s\nredtrap %s\n", taken[MD_RED_COUNT], flag_get(BN6_FLAG_UNTRAP) ? "active" : "off",
+		!D.objs.red_trap_flag ? "none" : flag_get(D.objs.red_trap_flag) ? "sprung" : "clear");
 	fprintf(f, "exitlink %s\n", D.objs.exit_link == LINK_HOME ? "home" : D.objs.exit_link == LINK_NET ? "net" : "original");
 	/* (the locks still standing, and a Security Cube's P-Code told) */
 	int locks = 0;

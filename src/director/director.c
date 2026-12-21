@@ -146,6 +146,12 @@ static bool act_on_choices(void) {
 		if (D.chosen & (1u << i)) continue;
 		D.chosen |= 1u << i;
 		switch (D.objs.choice[i].type) {
+		case CHOICE_RED_TRAP: {
+			Encounter e = make_encounter(run.depth, run.biome, ENC_RED_DATA);
+			set_encounter(&e, true);
+			D.challenge = D.red_fight = true;
+			return true;
+		}
 		case OBJ_CHALLENGE: {
 			Encounter e = D.server_rolled ? D.server_enc : make_encounter(run.depth, run.biome, ENC_CHALLENGE);
 			set_encounter(&e, true);
@@ -602,7 +608,8 @@ static void after_forced(void) {
 		 * gives its own for a win): random battles again */
 		D.challenge = false;
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
-		if (D.duel) { duel_verdict(won, emu_battle_unwatch()); D.pet_refreshed = false; }
+		if (D.red_fight) D.red_fight = false;
+		else if (D.duel) { duel_verdict(won, emu_battle_unwatch()); D.pet_refreshed = false; }
 		else if (tourney_fighting()) tourney_battle_over(won, emu_battle_unwatch(), darkbn6_power_ran());
 		else if (relay_fighting()) relay_battle_over(won, emu_battle_unwatch());
 		else if (run.side_kind == LAYER_CROSSTALK) crosstalk_over(won);

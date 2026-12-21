@@ -290,7 +290,7 @@ static int territory_pool(int depth, int area, int kind, TPool *t) {
 	if (!a || a->xrom <= 0 || !rom_of(a->xrom - 1)) return 0;
 	const uint8_t *xb = a->xbattles[layer_in_act(depth)];
 	if (!xb[0]) return 0;
-	bool challenge = kind == ENC_CHALLENGE, easy = kind == ENC_EASY || kind == ENC_FIRST || (kind == ENC_NORMAL && (run.helpers & HELP_GENTLE));
+	bool challenge = encounter_challenge(kind), easy = kind == ENC_EASY || kind == ENC_FIRST || (kind == ENC_NORMAL && (run.helpers & HELP_GENTLE));
 	PacingBand b = pacing_band(depth, challenge, easy);
 	int vlo, vhi;
 	pacing_virus_versions(depth, challenge, &vlo, &vhi);

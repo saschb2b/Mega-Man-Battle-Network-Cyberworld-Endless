@@ -1175,6 +1175,13 @@ guardian. A run meets two at most, one a fork, and the short net none.
   library by rarity: Megas deeper down and, rarely, a Giga. Green Mystery
   Data holds chips, zenny and BugFrags; in deep layers a blue one may hold
   ScrtData.
+- **Red Data.** From layer 2, a green crystal sometimes turns red.
+  Open it for a 50/50 shot at a four- or five-star Standard chip or a
+  Mega. Lose the toss and you face tougher local viruses. The fight
+  uses up the crystal and pays normal battle drops.
+  Choose **Use Untrap** for a sure chip, or **Leave it** to come back
+  later. If you already used Untrap in the PET, press A to get the chip
+  right away.
 
 ### Places to find
 

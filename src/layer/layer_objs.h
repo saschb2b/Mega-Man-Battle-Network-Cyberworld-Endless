@@ -30,6 +30,7 @@
 /* A choice that is no object's: the whisper of a starting folder said
  * (LayerObjs.folder_told; the director keeps it as heard) */
 #define CHOICE_WHISPER OBJ_KINDS
+#define CHOICE_RED_TRAP (OBJ_KINDS + 1)
 /* A choice's words said on the layer (LAYER_TOLD_BASE + its index), and
  * the flame of darkness's: a later talk is a box and the question
  * (ScriptsChoice; session 78). Past the Net Square's flags (0x1480-0x14D0,
@@ -141,6 +142,7 @@ typedef struct {
 	int folder_told;           /* ... the starting folder it tells how to open (FOLDER_*), 0 none: heard once said */
 	ShopItem dealer[SHOP_MAX_ITEMS], programs[SHOP_MAX_ITEMS];   /* the shops' stock */
 	int ndealer, nprograms;
+	int red_trap_flag;         /* set only if the viruses got out, 0 on a layer without Red Data */
 	int nmd;                   /* the Mystery Data placed, each one's MYSTERY_* colour and layer.obj index (its flag MAPSLOT_MD_FLAG + its index) */
 	uint8_t md_colour[16], md_obj[16];
 	uint32_t md_find[16];      /* ... and what each holds: its content's kind << 16 | its value (a chip's id, zenny), for the run's counts */
@@ -182,6 +184,20 @@ int lib_darkloid_prize(int ai, int tier);
  * (the act's guardian named, a starting folder told): its flag, cleared,
  * which the director watches. */
 int layer_heard_flag(LayerObjs *out, int type);
+/* A layer's Red Data offer, if it has a spare green data. Zero chip
+ * where there is no offer. Both the prize and the risk survive CONTINUE. */
+typedef struct {
+	int chip, slot;          /* the prize and the green data it replaces (-1 until found) */
+	char code;
+	bool trapped, replaces_chip;
+} RedData;
+RedData loot_red_data(void);
+/* Consider a regular find after protected rewards have been assigned.
+ * Prefer an ordinary chip to replacing zenny or BugFrags. */
+void red_data_consider(RedData *red, const NetObj *o, int slot, bool chip);
+/* One plain green crystal can turn red after the protected prizes have
+ * their places. Keep its NPC slot, data index and taken flag. */
+void layer_red_data(LayerObjs *out, MysteryData *md, NpcList *npcs, const int *slots);
 /* ... the second bystander's whisper (rumor_lines.c), its script, -1 none:
  * a starting folder's milestone heard once said (out->folder_told) */
 int layer_whisper_talk(TextArchive *text, LayerObjs *out, int who);

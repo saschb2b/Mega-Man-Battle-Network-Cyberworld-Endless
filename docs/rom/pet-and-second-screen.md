@@ -62,6 +62,11 @@ in Gregar. All writes are in the running core. See
   `0x08126422` r0 is the ID and r1 the amount about to be stored at
   +0x16, originally 50 or max HP. Current and maximum HP are the
   halfwords at +0x18 and +0x1A.
+* Item 0x83, Untrap, uses its own fourth dispatch entry. It sets
+  event `0x1709` (Falzar `submenu_subchip_812425C`). The description
+  hook names [Red Data](../world/level-design/red-data.md). The item
+  keeps its original confirmation and deduction. At a crystal the
+  active flag takes priority over stock and is cleared on collection.
 * At `0x08125FA0` (`submenu_subchip_81241A0`), r4 is 1 HP or the
   whole remainder on B. Bound each step by the remaining gain so
   the final total is exact. `submenu_subchip_81242D8` takes one item

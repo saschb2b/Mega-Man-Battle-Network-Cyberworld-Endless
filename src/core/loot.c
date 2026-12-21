@@ -466,14 +466,14 @@ static bool from_formations(int depth, int biome, int kind, Encounter *e) {
 	const Formation *list;
 	int n = formations_of(biome, &list);
 	if (!n) return false;
-	bool challenge = kind == ENC_CHALLENGE, easy = kind == ENC_EASY || kind == ENC_FIRST || (kind == ENC_NORMAL && (run.helpers & HELP_GENTLE));
+	bool challenge = encounter_challenge(kind), easy = kind == ENC_EASY || kind == ENC_FIRST || (kind == ENC_NORMAL && (run.helpers & HELP_GENTLE));
 	int allowed = loot_stage_allowed(depth);
 	int target = pacing_virus_version(depth, challenge);
 	bool rare = pacing_rare(depth, rng_range(0, 99));
 	/* from the fourth act a challenge may meet one of the area's SP navis,
 	 * who keeps his own strength */
 	/* (threat 5, docs/game/meta/: from the first act) */
-	if (challenge && (pacing_act(depth) >= 3 || run.threat >= 5) && rng_range(0, 99) < NAVI_CHALLENGE && navi_challenge(list, n, depth, target, e))
+	if (kind == ENC_CHALLENGE && (pacing_act(depth) >= 3 || run.threat >= 5) && rng_range(0, 99) < NAVI_CHALLENGE && navi_challenge(list, n, depth, target, e))
 		return true;
 	static int8_t fit[MAX_FIT];
 	PacingBand band = pacing_band(depth, challenge, easy);
@@ -630,7 +630,7 @@ int loot_paying_id(const Encounter *e) {
 }
 
 Encounter make_encounter(int depth, int biome, int kind) {
-	bool challenge = kind == ENC_CHALLENGE;
+	bool challenge = encounter_challenge(kind);
 	Encounter e = { 0 };
 	e.biome = biome;
 	e.from_pick = -1;

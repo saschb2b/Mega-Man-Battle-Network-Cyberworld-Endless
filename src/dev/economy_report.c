@@ -63,6 +63,7 @@
 
 /* What a run gains or is offered on one layer (summed over the runs) */
 typedef struct {
+	double red, traps, red_mega, red_fit;
 	double md[4], md_chip, md_zenny, md_frags, md_hpmem, md_keys;
 	double battles, bt_chip, bt_zenny, bt_hp, bt_frags;
 	double gem, gem_chip, gem_zenny;
@@ -194,6 +195,19 @@ static void gain_reward(LayerTally *t, uint16_t v, int from) {
 	else t->bt_frags += amount;
 }
 
+/* A battle won, with any Mystery Data that survives on the field. */
+static void gain_battle(LayerTally *t, const Encounter *e, int depth) {
+	t->battles += 1;
+	gain_reward(t, reward_pick(e, bust_roll(), false, depth), FROM_BATTLE);
+	for (int i = 0; i < e->nobj; ++i)
+		if (e->obj[i].kind >> 4 == FIELD_GEM && rng_range(0, 99) < GEM_KEPT) {
+			uint16_t r[4];
+			loot_gem_rewards(depth, r);
+			t->gem += 1;
+			gain_reward(t, r[rng_range(0, 3)], FROM_GEM);
+		}
+}
+
 /* The layer's random battles, each won: their rewards, and a Mystery Data
  * on the field where one is kept to the end */
 static void layer_battles(LayerTally *t, int depth, int biome) {
@@ -203,15 +217,7 @@ static void layer_battles(LayerTally *t, int depth, int biome) {
 		int kind = depth == 1 && k == 0 ? ENC_FIRST : opening ? ENC_EASY : ENC_NORMAL;
 		Encounter e = loot_random_battle(depth, biome, kind, run.layer_seed, k);
 		loot_battle_fought(&e);
-		t->battles += 1;
-		gain_reward(t, reward_pick(&e, bust_roll(), false, depth), FROM_BATTLE);
-		for (int i = 0; i < e.nobj; ++i)
-			if (e.obj[i].kind >> 4 == FIELD_GEM && rng_range(0, 99) < GEM_KEPT) {
-				uint16_t r[4];
-				loot_gem_rewards(depth, r);
-				t->gem += 1;
-				gain_reward(t, r[rng_range(0, 3)], FROM_GEM);
-			}
+		gain_battle(t, &e, depth);
 	}
 }
 
@@ -255,7 +261,10 @@ static void purple_find(LayerTally *t, int depth) {
 
 /* The layer's Mystery Data, every one opened: what each holds, but the
  * one a RegUp or a ScrtData takes (layer_objs.c, fill_mystery) */
-static void layer_mystery(LayerTally *t, int depth, int *fragments) {
+static bool layer_mystery(LayerTally *t, int depth, int *fragments) {
+	LootFind finds[MAX_OBJS];
+	int n = 0;
+	RedData red = loot_red_data();
 	bool reg = layer_regup(depth, LAYER_NORMAL) > 0;
 	bool frag = *fragments < 3 && depth >= 4 && rng_range(0, 99) < 35;
 	for (int i = 0; i < layer.nobj; ++i) {
@@ -265,12 +274,26 @@ static void layer_mystery(LayerTally *t, int depth, int *fragments) {
 		if (o->param == MD_PURPLE) { purple_find(t, depth); continue; }
 		if (reg && o->param >= 1) { reg = false; t->md_keys += 1; continue; }
 		if (frag) { frag = false; ++*fragments; t->md_keys += 1; continue; }
-		LootFind f = loot_mystery_roll(o->param, depth);
+		finds[n] = loot_mystery_roll(o->param, depth);
+		red_data_consider(&red, o, n, finds[n].kind == LOOT_FIND_CHIP);
+		++n;
+	}
+	for (int k = 0; k < n; ++k) {
+		LootFind f = finds[k];
+		if (k == red.slot) {
+			t->red += 1;
+			t->red_mega += chip_pool_class(red.chip) == 1;
+			t->red_fit += red.code == loot_folder_code(red.chip, true);
+			t->md[0] -= 1;
+			if (red.trapped) { t->traps += 1; continue; }
+			f = (LootFind){ LOOT_FIND_CHIP, red.chip, red.code };
+		}
 		if (f.kind == LOOT_FIND_CHIP) { gain_chip(t, f.value, f.code); t->md_chip += 1; t->md_id[(unsigned)f.value & CHIP_ID_MASK] += 1; }
 		else if (f.kind == LOOT_FIND_ZENNY) { t->md_zenny += f.value; zenny_run += f.value; }
 		else if (f.kind == LOOT_FIND_BUGFRAGS) t->md_frags += f.value;
 		else t->md_hpmem += 1;
 	}
+	return red.slot >= 0 && red.trapped;
 }
 
 /* The Net Dealer's stock, as layer_objs.c's install_begin asks for it;
@@ -396,8 +419,14 @@ static void one_layer(Measure *m, int r, int depth, int *fragments) {
 	rng_seed(run.layer_seed ^ 0xEC0A0001u);
 	if (layer_in_act(depth) == 0) act_jobs(t, depth);
 	layer_services(t, depth, biome);
-	layer_mystery(t, depth, fragments);
+	bool trap = layer_mystery(t, depth, fragments);
 	layer_battles(t, depth, biome);
+	/* Roll the extra battle last. A trap must not reroll later finds
+	 * or change the number of random encounters in the comparison. */
+	if (trap) {
+		Encounter e = make_encounter(depth, biome, ENC_RED_DATA);
+		gain_battle(t, &e, depth);
+	}
 	if (is_boss_depth(depth)) layer_guardian(t, depth, biome);
 	int top = 0;
 	for (int c = 0; c < 26; ++c) if (codes_held[c] > top) top = codes_held[c];
@@ -457,7 +486,7 @@ static void act_metrics(Measure *m, int act, double v[ECON_METRICS]) {
 	LayerTally s = act_sum(m, act);
 	v[ECON_CHIPS] = s.chips;
 	v[ECON_GOOD] = s.chips ? 100 * s.good / s.chips : 0;
-	v[ECON_MD] = s.md[0] + s.md[1] + s.md[2] + s.md[3];
+	v[ECON_MD] = s.md[0] + s.md[1] + s.md[2] + s.md[3] + s.red;
 	v[ECON_ZENNY] = s.bt_zenny + s.md_zenny + s.gem_zenny + s.g_zenny;
 	v[ECON_CODES] = median_at(m->together, last - 1);
 }
@@ -575,6 +604,17 @@ static void layers_table(FILE *out) {
 			d, t->md[0] / runs, u->md[0] / runs, (t->md[1] + t->md[2]) / runs, (u->md[1] + u->md[2]) / runs, t->md[2] / runs, u->md[2] / runs,
 			t->md[3] / runs, u->md[3] / runs, t->chips / runs, u->chips / runs, median_at(M[0].together, d - 1), median_at(M[1].together, d - 1),
 			median_at(M[0].stars, d - 1), median_at(M[1].stars, d - 1), median_at(M[0].earned, d - 1), median_at(M[1].earned, d - 1));
+	}
+}
+
+/* The same seeds show the maximum extra prizes a stack of Untraps
+ * could secure. The bands above measure taking the risk each time. */
+static void red_table(FILE *out) {
+	fprintf(out, "\nRed Data per run, opening plan. A trap pays only battle drops. With Untrap every crystal pays its chip.\n"
+		"act    chips on Open      traps     with Untrap     of those Mega    in folder codes or *\n");
+	for (int a = 0; a < ECON_ACTS - 1; ++a) {
+		LayerTally s = act_sum(&M[1], a);
+		fprintf(out, "%-4s %15.2f %10.2f %15.2f %17.2f %23.2f\n", act_names[a], s.red - s.traps, s.traps, s.red, s.red_mega, s.red_fit);
 	}
 }
 
@@ -830,6 +870,7 @@ int economy_report_run(const char *spec) {
 	bugfrag_table(out, &M[1]);
 	rarity_table(out);
 	layers_table(out);
+	red_table(out);
 	curves_table(out);
 	skill_table(out);
 	flagged += dark_table(out);

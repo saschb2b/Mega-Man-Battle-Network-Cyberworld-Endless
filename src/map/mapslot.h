@@ -33,6 +33,13 @@ typedef struct {
 #define MYSTERY_BLUE   1
 #define MYSTERY_PURPLE 3   /* locked: the game's text asks for an Unlocker (item 0x85) and takes it */
 #define MYSTERY_GREEN  5
+#define MYSTERY_RED    2   /* our own talk, using a crystal with its own palette */
+
+enum { MD_GREEN_COUNT, MD_BLUE_COUNT, MD_PURPLE_COUNT, MD_RED_COUNT, MD_COLOURS };
+static inline int mystery_index(int type) {
+	return type == MYSTERY_GREEN ? MD_GREEN_COUNT : type == MYSTERY_BLUE ? MD_BLUE_COUNT :
+		type == MYSTERY_RED ? MD_RED_COUNT : MD_PURPLE_COUNT;
+}
 
 /* Where Mystery Data `i` of the last net map installed keeps its content:
  * eight 8-byte copies in the ROM copy, the picks' (0 none). The director

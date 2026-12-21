@@ -145,10 +145,8 @@ already sensed [purple Mystery Data](../../world/level-design/purple-data.md),
 including a chip's code. Decide whether to walk there and pay for the
 Unlocker. It neither opens nor rerolls the data. Keep it if there's no
 locked target. It reveals no hidden paths or unknown guardians. This is
-a candidate for Untrap's place. The normal data rolls in `layer_objs.c`
-and `loot.c` gave no clear example of a virus trap that Untrap would
-remove. Check other sources of traps and existing inventories before
-retiring anything.
+a separate proposal. Keep Untrap in its slot. It now guarantees the
+chip in [Red Data](../../world/level-design/red-data.md).
 
 **SneakRun.** After the layer's [required battle](../progression/structure.md),
 let it cancel the next optional random encounter on that layer. The

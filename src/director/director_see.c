@@ -112,7 +112,7 @@ static void see_counts(void) {
 		bool taken = flag_get(MAPSLOT_MD_FLAG + k);
 		if (!md_known(k, taken)) continue;
 		if (!taken && (md_on_map(k) || (key && D.objs.md_colour[k] == MYSTERY_PURPLE))) seen.md_marked |= (uint16_t)(1u << k);
-		int c = D.objs.md_colour[k] == MYSTERY_GREEN ? 0 : D.objs.md_colour[k] == MYSTERY_BLUE ? 1 : 2;
+		int c = mystery_index(D.objs.md_colour[k]);
 		seen.md_known[c]++;
 		seen.md_taken[c] += taken;
 	}
@@ -121,7 +121,9 @@ static void see_counts(void) {
 	 * of its seconds; an empty box had stood there through MegaMan's
 	 * words, and the first one seen as he walked on had popped in whole
 	 * and out again, kai7, session 76) */
-	if (!seen.md_known[0] && !seen.md_known[1] && !seen.md_known[2]) D.counts_t = 0;
+	bool any = false;
+	for (int c = 0; c < MD_COLOURS; ++c) any |= seen.md_known[c] > 0;
+	if (!any) D.counts_t = 0;
 	seen.counts_a = counts_alpha(seen.counts_a);
 }
 

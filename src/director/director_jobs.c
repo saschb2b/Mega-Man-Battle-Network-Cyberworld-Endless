@@ -218,7 +218,10 @@ void home_jobs_battle_end(bool won, int hp, int frames) {
  * what it held, as the layer is left or the run ends) */
 void home_jobs_md_counted(void) {
 	for (int k = 0; k < D.objs.nmd; ++k)
-		if (flag_get(MAPSLOT_MD_FLAG + k)) runlog_md_opened(D.objs.md_find[k]);
+		if (flag_get(MAPSLOT_MD_FLAG + k)) {
+			bool trapped = D.objs.md_colour[k] == MYSTERY_RED && flag_get(D.objs.red_trap_flag);
+			runlog_md_opened(trapped ? 0 : D.objs.md_find[k]);
+		}
 }
 
 void home_jobs_layer_left(void) {
