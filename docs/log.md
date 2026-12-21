@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: world/level-design/security-cubes.md (the teller gives the P-Code after a guardian rumor and keeps it with the Virus Battler off), world/level-design/invisible-paths.md (the nearby Navi keeps his hint in both cases).
 * **Update**: GUIDE.md (ProtoMan’s races in saved movies), engine/emulation/battle-clips.md (the terms, recorded clock and verdict), devtools/scenarios.md (check the cards and race clock in the exported video).
 * **Update**: GUIDE.md (watch and share saved battles), engine/emulation/battle-clips.md (the Replays gallery, silent previews, playback and file locations), design/progress.md and design/shortcuts.md (the Navi Log tabs and contextual shortcuts), code/core.md, code/emu.md and code/third-party.md (gallery sources and decoder).
 * **Update**: game/economy/overview.md (dealer prices set custom Zenny), game/economy/other-games.md (how other runs price rewards), game/economy/guard.md (six cycles of spending and savings), game/economy/where-decided.md (pricing and spending), game/progression/structure.md (the cap conversion), world/home/jobs.md (Guardian Dare pays the accepted act's rate), devtools/economy-report.md (spending checks and exit status), code/dev.md (the spending simulation).

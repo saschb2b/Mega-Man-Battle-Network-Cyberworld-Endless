@@ -3,7 +3,7 @@ type: Feature
 title: "Invisible paths"
 description: "Invisible paths (issue #46): floor drawn as void from a walkway's tip to a lonely pad with blue Mystery Data, as BN6 hides HPMemory and AirShoes, cued by a nearby navi (`place_hidden`, `carve_hidden`, `path_panel`)."
 tags: [world, level-design]
-generated: { by: claude-code/unrecorded, at: 2026-10-05T12:22:13Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T21:32:38Z }
 ---
 
 # Invisible paths (built, issue #46)

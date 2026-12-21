@@ -1,3 +1,0 @@
-by: codex/gpt-6.3-astra
-at: 2026-12-21T21:32:38Z
-* **Update**: world/level-design/security-cubes.md (the teller gives the P-Code after a guardian rumor and keeps it with the Virus Battler off), world/level-design/invisible-paths.md (the nearby Navi keeps his hint in both cases).
