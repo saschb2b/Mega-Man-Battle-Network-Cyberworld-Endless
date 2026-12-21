@@ -1,8 +1,8 @@
 /* update.h. Two threads at most, one at a time: the start's look at
  * update.json, and a press's download. Each writes what it found before
  * it sets the state, which the game's thread reads (SDL's atomics are
- * full barriers). On Android, Java's thread does both, and the game's
- * frames poll it (update_android.h). */
+ * full barriers). On Android a Java thread checks the version.
+ * The browser handles downloads. */
 #include "update.h"
 
 #include <stdio.h>
@@ -262,12 +262,6 @@ static bool fetch_begin(void) { return thread_start(fetch, "update download"); }
  * game's frames) */
 static bool look_begin(void) { return update_android_look(U.url, U.agent); }
 
-static bool fetch_begin(void) { return update_android_fetch(U.found.url, U.agent, U.found.size, U.found.sha256); }
-
-/* The look's answer once it comes, then the download's share and
- * Android's installer: in its hands (READY) the game goes on until
- * Android ends it to put the new version in place, and a no to its
- * prompt fails the update, which A tries again */
 static void android_tick(void) {
 	if (U.asking) {
 		static char text[MANIFEST_MAX];
@@ -275,11 +269,6 @@ static void android_tick(void) {
 		U.asking = got < 0;
 		if (got >= 0) looked(got > 0, text);
 	}
-	UpdateState s = (UpdateState)SDL_AtomicGet(&U.state);
-	if (s != UPDATE_GETTING && s != UPDATE_READY) return;
-	int p = update_android_progress();
-	SDL_AtomicSet(&U.state, p == UPDATE_ANDROID_FAILED ? UPDATE_FAILED : p >= UPDATE_ANDROID_INSTALLING ? UPDATE_READY : UPDATE_GETTING);
-	if (p >= 0) SDL_AtomicSet(&U.percent, p > 100 ? 100 : p);
 }
 
 #endif
@@ -382,7 +371,6 @@ void update_tick(void) {
 		U.pended = true;
 		pending_write(U.found.version);
 	}
-#ifndef __ANDROID__
 	if (SDL_AtomicGet(&U.state) == UPDATE_READY && !U.ended) {
 		U.ended = true;
 		P.quit = true;
@@ -390,7 +378,6 @@ void update_tick(void) {
 #if defined(__3DS__) && defined(UPDATE_THREADS)
 	/* (a thread done is joined at once: its stack back to the heap) */
 	if (U.thread && !SDL_AtomicGet(&U.busy)) thread_join();
-#endif
 #endif
 }
 
@@ -484,7 +471,7 @@ bool update_press(void) {
 		}
 		return true;
 	}
-#ifdef UPDATE_HERE
+#ifdef UPDATE_THREADS
 	if (s != UPDATE_FOUND && s != UPDATE_FAILED) return false;
 	if (U.way != UPDATE_WAY_INSTALL && U.way != UPDATE_WAY_DEB) return false;
 	U.failure = UPDATE_TRANSFER;

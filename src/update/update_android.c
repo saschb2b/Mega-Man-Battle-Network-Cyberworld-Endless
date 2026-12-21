@@ -7,17 +7,12 @@
 
 #include "android_call.h"
 
-/* name() returning nothing */
-static void call_void(const char *name) {
+void update_android_stop(void) {
 	AndroidCall c;
-	if (!android_call_begin(&c, name, "()V")) return;
+	if (!android_call_begin(&c, "updateStop", "()V")) return;
 	(*c.env)->CallVoidMethod(c.env, c.activity, c.m);
 	android_call_end(&c);
 }
-
-void update_android_tidy(void) { call_void("updateTidy"); }
-
-void update_android_stop(void) { call_void("updateStop"); }
 
 bool update_android_look(const char *url, const char *agent) {
 	AndroidCall c;
@@ -45,24 +40,6 @@ int update_android_looked(char *text, size_t n) {
 		(*c.env)->DeleteLocalRef(c.env, r);
 	}
 	return android_call_end(&c) ? got : 0;
-}
-
-bool update_android_fetch(const char *url, const char *agent, long long size, const char *sha256) {
-	AndroidCall c;
-	if (!android_call_begin(&c, "updateFetch", "(Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;)Z")) return false;
-	jstring u = (*c.env)->NewStringUTF(c.env, url), a = (*c.env)->NewStringUTF(c.env, agent), h = (*c.env)->NewStringUTF(c.env, sha256);
-	jboolean v = u && a && h ? (*c.env)->CallBooleanMethod(c.env, c.activity, c.m, u, a, (jlong)size, h) : JNI_FALSE;
-	if (u) (*c.env)->DeleteLocalRef(c.env, u);
-	if (a) (*c.env)->DeleteLocalRef(c.env, a);
-	if (h) (*c.env)->DeleteLocalRef(c.env, h);
-	return android_call_end(&c) && v;
-}
-
-int update_android_progress(void) {
-	AndroidCall c;
-	if (!android_call_begin(&c, "updateProgress", "()I")) return UPDATE_ANDROID_FAILED;
-	jint v = (*c.env)->CallIntMethod(c.env, c.activity, c.m);
-	return android_call_end(&c) ? (int)v : UPDATE_ANDROID_FAILED;
 }
 #else
 typedef int update_android_unused;

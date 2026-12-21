@@ -334,6 +334,9 @@ pressed, and Back asks before it quits. On a handheld with a second
 screen, such as the AYN Thor, the lower one is the PET beside the game, as
 on a 3DS ([android/README.md](../android/README.md#the-second-screen)).
 
+For [updates](#updates), the game shows what's new and can open the
+download page for you. It never needs permission to install apps.
+
 Uninstalling the app deletes its own files, the saves among them. The
 game keeps a copy, `cyberworld-endless.cwsave`, in your ROM folder or a
 folder chosen with **SAVES › FILE › Folder**; after a reinstall, choose that
@@ -2172,7 +2175,7 @@ check, the box tells you what went wrong and offers **Retry**.
 | The Linux `.deb` | **Download** saves the checked `.deb` in Downloads. Keep the box open to start your package installer. Confirm the upgrade there and restart the game. If the installer stays closed, use **Open .deb** or open the file shown in Downloads yourself |
 | Windows' zip, the Flatpak, the tar.gz | **Open site** asks your browser to open the download page. Download and install the same kind of file you used last time. If no page appears, SELECT copies the release link and **QR code** shows it for a phone |
 | A PortMaster handheld | Downloads the new version, and the game ends: PortMaster's message asks you to keep the device on while the launcher puts it in place (your saves and ROMs stay in the folder), then the game starts again. Switched off halfway, the next start puts the old version back. Where the launcher is older than 0.22.0 (a folder copied over by hand), the game puts it in place itself as it closes: start it again from the ports' list |
-| Android | Downloads the new APK and hands it to Android, which installs it and closes the game: open it again from its icon. The first time, Android asks you to allow installs from the game and to confirm; from Android 12 on, every update after that goes in without a tap (before Android 12, Android asks each time) |
+| Android | Choose **Open site** to open the official download page in your browser. Download the Android APK, open it and confirm the update. |
 | The Switch, from the Homebrew Menu | Downloads the new `.nro` beside yours, and the game ends, puts it in your file's place and starts it again |
 | The New 3DS, from the Homebrew Launcher (the `.3dsx`) | Downloads the new `.3dsx` beside yours, and the game ends and puts it in your file's place: the Homebrew Launcher comes back, and you start the game again there |
 | The New 3DS, from the HOME Menu (the CIA) | Close the game and install the new CIA from [the project's UniStore](#on-a-new-3ds) or through FBI. The game's **QR code** opens the release page on a phone |

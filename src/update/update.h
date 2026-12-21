@@ -3,10 +3,9 @@
  * names a newer version, the title says so beside the version, and the
  * title's Options has a line for it. Where this copy can put the new one
  * in place itself (the AppImage, the Windows installer's copy, a
- * PortMaster handheld's, Android's app, the Switch's .nro, the 3DS's
+ * PortMaster handheld's, the Switch's .nro, the 3DS's
  * .3dsx), A on that line downloads it, checks its SHA-256, and the game
- * ends and starts again as the new version (on Android, Android's
- * installer ends it and puts the new one in place; the 3DS's is started
+ * ends and starts again as the new version (the 3DS's is started
  * again from the Homebrew Launcher). The .deb goes to Downloads for
  * the desktop's installer. Elsewhere the line says where it comes from.
  * On by default (the owner's call, 2026-11-14), Options' Updates line and
@@ -29,8 +28,7 @@
 
 /* Where it stands: nothing (none found, not looked, or switched off), a
  * newer version found, its download under way, failed, or done and in
- * place (the game ends at the next tick and starts it; on Android, in
- * the hands of Android's installer, which ends the game itself). A
+ * place (the game ends at the next tick and starts it). A
  * DOWNLOADED package still needs the player's OK outside the game. */
 typedef enum { UPDATE_IDLE, UPDATE_FOUND, UPDATE_GETTING, UPDATE_FAILED, UPDATE_READY, UPDATE_DOWNLOADED } UpdateState;
 typedef enum { UPDATE_TRANSFER, UPDATE_WRITE, UPDATE_CHECK, UPDATE_MISSING } UpdateFailure;
