@@ -255,7 +255,9 @@ in a browser. The player can also copy a link or scan the QR code.
 Opening a page leaves `update_pending` unset. The game has no package
 installer or install permissions. Android checks the signature when
 the player opens the APK. Updates signed with the [release key](../../android/README.md#signing)
-keep the app's files and saves.
+keep the app's files and saves. The download page offers
+[Recompa](recompa.md) and Obtainium beside the APK: either installs each
+new version from the releases, the install permission theirs.
 
 `build.py android` runs `aapt2 dump permissions` on the assembled APK
 before staging it, including on nightly and release builds. Only internet
