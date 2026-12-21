@@ -423,8 +423,8 @@ static void jobs_report(FILE *out) {
  * Net Dealer's, by the chips' tiers */
 static void home_shop_report(FILE *out) {
 	static const char *const tiers[] = { "common", "uncommon", "rare", "mega", "legendary" };
-	fprintf(out, "\nHome's shops: the SubChip seller's keys for the act ahead (id x stock at price; beside them BN6's MiniEnrg, FullEnrg, "
-		"SneakRun and Untrap at its prices) by act; an order at twice a Net Dealer's price, one a visit:");
+	fprintf(out, "\nHome's shops: the SubChip seller's keys for the act ahead (id x stock at price; one healing sale, "
+		"plus SneakRun and Untrap) by act; an order at twice a Net Dealer's price, one a visit:");
 	for (int t = 0; t < 5; ++t) fprintf(out, " %s %d", tiers[t], 2 * 100 * (5 << t));
 	fprintf(out, "\n");
 	for (int act = 0; act < 7; ++act) {

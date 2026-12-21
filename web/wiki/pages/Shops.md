@@ -2,7 +2,7 @@
 title: Shops
 summary: The shops on a run's layers are BN6's own, stocked by the run: the Net Dealer for zenny, the NaviCust vendor for BugFrags, the Chip Trader and the BugFrag Trader.
 categories: Economy
-sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/economy/decided.md, docs/game/economy/opening-plan.md, docs/world/level-design/purple-data.md, docs/game/navicust.md, src/layer/shop.c, src/net/net_services.c, src/core/loot.c
+sources: docs/GUIDE.md, docs/game/progression/structure.md, docs/game/economy/decided.md, docs/game/economy/opening-plan.md, docs/world/level-design/purple-data.md, docs/game/navicust.md, src/layer/shop.c, src/net/net_services.c, src/core/loot.c, docs/game/economy/subchips.md
 redirects: Net_Dealer, Chip_Trader
 hatnote: This page is about the shops on the layers. For the town's counter between acts, see [[Home_shop]].
 image: shots/dealer-one-box.png
@@ -28,7 +28,7 @@ A green Normal Navi who sells for [[Zenny|zenny]]. He stands on every act's midd
 | An Unlocker for each purple [[Mystery_Data]] the act still holds | 600 in act 1, 300 more an act |
 | RushFood for the act's Rush gaps | 300 in act 1, 100 more an act |
 | A WWW-ID where a skull door lies ahead | 1000 in act 1, 300 more an act |
-| A MiniEnrg, and one of FullEnrg, SneakRun or Untrap | BN6's prices |
+| Heal25% if space remains after keys. One more row can hold Heal100%, SneakRun, Untrap or, from act two, Heal50%. | One [[Healing#SubChips|heal]] per shop. SneakRun costs 500, Untrap 800. |
 
 He names the answer and why ("Word is, BlastMan can't stand Aqua chips"). Where the guardian is weak to nothing he stocks the hardest hit on his list instead and a chip for the area's viruses' weakness, and says so. He also names a key whose lock is on his layer. Where the run holds a [[Souls|Soul]], his last chip is one of its kind.
 

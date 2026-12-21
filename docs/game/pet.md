@@ -16,7 +16,8 @@ a use of its own.
 
 | Entry | In a run |
 | --- | --- |
-| ChipFolder, SubChip, MegaMan | BN6's own |
+| ChipFolder, MegaMan | BN6's own |
+| SubChip | [Heal25%, Heal50%, Heal100%](economy/subchips.md) in order on BN6's screen. The description shows how much HP this use will restore. Heal25% always offers at least 50 HP, limited by the HP missing. |
 | Library | The run's own over the PET: a page per entry (BN6, BN5, BN4) |
 | E-Mail | BN6's screen: Dad's mails, the dive and the records first, the Battle Lab's once the lab has sent it ([the Battle Lab](battle-lab.md)), then the battle data on each guardian met |
 | KeyItem | BN6's screen: the profile's own items beside the run's |

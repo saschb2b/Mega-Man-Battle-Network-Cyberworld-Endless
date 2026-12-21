@@ -1191,6 +1191,13 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
 | Virus Battler (a Mr.Prog of his own colour) | BN6's Virus Battler, at a side path's end on an act's first layer in about half the acts from the second. Your stored viruses fight his pair on their own. Entry costs zenny (500 to 3000 by act), each win adds that much to the pot, and after each win you take the pot or fight on; a loss or a draw loses it. A whole series won pays the pot, and once a run his BN6 prize. The first one you meet gives you the BtlrCard. Once you hold the card, a HeelNavi up the second staircase in Lan's HP lets you fight any round of any Battler's series for practice, picked on his screen (L and R turn the series): no entry, no pot, no prize, nothing kept |
 
+A Net Dealer with healing in stock sells **one healing SubChip**.
+AsterLand sells one per act. Heal25% restores a quarter of MegaMan's
+current max HP, with a 50 HP minimum. Heal50% joins the shops in act
+two if max HP is above 100. Heal100% fills the bar. The PET shows the
+actual gain before you spend one. At 400 of 1,000 HP, the three leave
+MegaMan at 650, 900 or 1,000 HP.
+
 ### What carries over
 
 MegaMan starts every run as strong as the first time: what runs leave

@@ -19,6 +19,7 @@
 #include "platform.h"
 #include "rom.h"
 #include "square_pet.h"
+#include "subchip_text.h"
 #include "talk.h"
 
 /* A Save under way: the PET closing, then the checkpoint. */
@@ -68,6 +69,7 @@ void pet_install(void) {
 	/* Comm made Options and lit, else greyed as BN6 has it without a link */
 	pet_options_install();
 	pet_menu_install();
+	subchip_install();
 }
 
 void pet_update(void) {

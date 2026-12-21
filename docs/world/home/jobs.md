@@ -173,7 +173,7 @@ visit begun with MegaMan's HPMemory at BN6's cap of 1000, where they would
 count for nothing, the zenny the two cost at the act's Net Dealer, offered
 and paid so: issue 967, [Max HP](../../game/progression/structure.md)); while
 one holds, the heal is no heal for L, the arrow or the room before the
-arena (L names the vow and the dealer's MiniEnrg), and a Recovery
+arena (L names the vow and a dealer's [heal](../../game/economy/subchips.md) if still available), and a Recovery
 Mr.Prog's patch asks first ("Patch up anyway?", on No). A vow's reminder
 waits for the act's card and arrival words, which it had ended unseen.
 When a run ends holding a request, its asker says so at the next run's

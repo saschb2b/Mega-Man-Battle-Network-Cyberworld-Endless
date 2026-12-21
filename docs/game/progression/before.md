@@ -38,8 +38,9 @@ are listed in [Where it is decided](where-decided.md).
   price). He asks before he patches, and at full HP keeps the patch,
   where he had spent it on an unhurt MegaMan unasked (session 75; event
   flag `0x1464`, which the director keeps set while HP is full). Asked
-  again, he points to the Net Dealer's MiniEnrg, and L and the arrow stop
-  leading to him. The Heals helper's Prog heals to full as
+  again, he says his patch is spent. L and the arrow stop leading to
+  him. L can point to a Net Dealer with a [heal](../economy/subchips.md)
+  still for sale. The Heals helper's Prog heals to full as
   often as asked. HP carries over between layers; a won guardian heals
   fully.
 - **Growth:** 3 HPMemory (+60 max HP) per guardian, one HPMemory in each Net

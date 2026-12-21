@@ -69,6 +69,8 @@
 #define BN6_KEY_NAMES         0x0873B938u /* the key items' names: an archive, uncompressed, an entry per id */
 #define BN6_KEY_NAMES_PTRS    { 0x08042034u, 0x0804761Cu, 0x081265FCu, 0x0812A870u } /* the literals that point at it: the KeyItem screen's, the text scripts', the shop's, SubChip's */
 #define BN6_KEY_DESCS         0x0873BD88u /* their descriptions' archive (LZ77) */
+#define BN6_SHOP_ITEM_DESC    0x08047878u /* sub_8047834: the shop's R descriptions, key items and chip cards */
+#define BN6_SHOP_ITEM_TEXT    0x0202BA04u /* the unpacked BN6_KEY_DESCS after its four-byte header */
 #define BN6_KEY_DESC_PTR      0x0812A9C4u /* the literal the screen runs them through */
 /* The E-Mail screen's (docs/rom/pet-and-second-screen.md, the PET): senders (script 2n) and
  * subjects (2n + 1), and bodies (n), both LZ77, each read through a literal
@@ -87,6 +89,19 @@
 #define BN6_FLAG_MAIL_GOT     0x1CA0      /* + mail: received */
 #define BN6_FLAG_MAIL_NEW     0x1D20      /* + mail: unread */
 #define BN6_FLAG_MAIL_READ    0x1DA0      /* + mail: read */
+
+/* SubChip (docs/rom/pet-and-second-screen.md). The six item IDs stay
+ * with their saved counts. Only their order in the PET changes. */
+#define BN6_SUBCHIP_LABELS    0x08126640u /* sub_81247EC: six u16 item IDs */
+#define BN6_SUBCHIP_ROWS      0x08126182u /* sub_8124384: r4 the list, r7 the next ID */
+#define BN6_SUBCHIP_USE       0x081263E8u /* sub_81245D4: six Thumb handlers */
+#define BN6_SUBCHIP_HEAL      0x08126422u /* sub_8124624: stores the amount in r1 */
+#define BN6_SUBCHIP_TICK      0x08125FA0u /* submenu_subchip_81241A0: r4 HP this frame */
+#define BN6_SUBCHIP_DESCRIBE  0x08126332u /* sub_812453C: r1 the script index */
+#define BN6_SUBCHIP_TEXT      0x0201C100u /* 0x300 bytes before the item list */
+#define BN6_SUBCHIP_LEFT      0x16        /* submenu +: HP still to add, u16 */
+#define BN6_SUBCHIP_HP        0x18        /* ... current HP, u16 */
+#define BN6_SUBCHIP_MAX       0x1A        /* ... max HP, u16 */
 
 /* The PET's screens: the state they share, and each one's fields in it */
 #define BN6_TOOLKIT_SUBMENU   0x34   /* eToolkit SubmenuPtr: the PET screen's state (0x02009A30), its first byte the screen: */
