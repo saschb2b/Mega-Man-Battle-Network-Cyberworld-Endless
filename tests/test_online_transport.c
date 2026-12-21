@@ -101,7 +101,14 @@ int main(int argc, char **argv) {
 	if (argc != 5) { fprintf(stderr, "usage: probe URL MODE ROM_CODE ROM_SHA1\n"); return 2; }
 	if (strlen(argv[3]) != 4 || strlen(argv[4]) != 40) return 2;
 	RomLayout layout = { .code = argv[3], .sha1 = argv[4] };
-	R.layout = &layout; /* Compatibility metadata only; no ROM is read. */
+	/* The handshake needs all three slots. Only their metadata is read. */
+	uint8_t present = 0;
+	R.layout = &layout;
+	R.data = &present;
+	for (int x = 0; x < XROM_COUNT; ++x) {
+		XR[x].layout = xrom_layout(x);
+		XR[x].data = &present;
+	}
 	SDL_SetMainReady();
 	if (SDL_Init(SDL_INIT_TIMER)) return 2;
 	uint8_t identity[NETWORK_ID_BYTES];

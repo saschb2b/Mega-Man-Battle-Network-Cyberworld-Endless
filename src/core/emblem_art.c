@@ -1,5 +1,7 @@
 #include "emblem_art.h"
 
+#include <stdio.h>
+
 #include "emblem_text.h"
 #include "pet_panel.h"
 #include "second_art.h"

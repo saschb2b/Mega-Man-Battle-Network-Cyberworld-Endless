@@ -289,6 +289,9 @@ LDLIBS := --target=x86_64-pc-freebsd12-elf -fuse-ld=lld -nostdlib -Wl,-m,elf_x86
 # (the fake PKG: eboot.bin from the ELF, its param.sfo and icon, and
 # ps4/pkg.gp4, its project, packed by PkgTool)
 OO_BIN := $(OO)/bin/linux
+# OpenOrbis defines __FreeBSD__ without sys/endian.h. Let minih264
+# use Clang's byte order macros. Both headers also define __inline.
+$(OUT)/obj/third_party/minih264/encode.o: private CFLAGS += -U__FreeBSD__ -Wno-macro-redefined
 PS4_TITLE := CWEN00001
 PS4_CONTENT := IV0000-$(PS4_TITLE)_00-CYBERWORLDENDLES
 PKG := $(OUT)/pkg
@@ -421,6 +424,11 @@ $(OUT)/obj/%.o: src/%.c | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -I$(GEN) -c -o $@ $<
 
+# PS5 lacks __assert. On Vita the weak __assert_func in mGBA pulls in
+# its entire standalone frontend. Build just the encoder without asserts.
+ifneq ($(filter vita ps5,$(TARGET)),)
+$(OUT)/obj/third_party/minih264/encode.o: private CFLAGS += -DNDEBUG
+endif
 $(OUT)/obj/third_party/%.o: third_party/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out $(WARN) $(WARN_GCC) -Werror,$(CFLAGS)) -c -o $@ $<
