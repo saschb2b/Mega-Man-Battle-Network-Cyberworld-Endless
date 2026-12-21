@@ -42,10 +42,11 @@ The battle is BN6's own against that form of Bass, unchanged, under his own them
 
 - **At the gate.** After the first victory, the BBS reports a voice behind the gate. Listen for who answers on the way to Bass SP. The question still starts on No.
 - **Nobody on the net names him.** No bystander passes on a rumor, and the Net Dealer only fears what waits at the end of the area.
-- **The approach.** The music fades in the room before the arena, and the stone stands where a guardian would.
+- **The approach.** A black sun hangs over the Secret Area. The Graveyard theme fades in the room before the arena. A stone stands where a guardian would.
 - **His entrance.** Silence, a rumble that grows, a fade to white; then Bass, cloaked, throws his cloak open. It takes about 4.6 seconds, 3.3 at a rematch, where a guardian's log-in takes 1.3. His sprite is BN6's own, drawn only towards the camera, so he stands turned to it as [[BlastMan]] does.
 - **His card and words.** A darkened picture and a taller band than a guardian's, with his form beneath his name. He speaks by his record with MegaMan.
 - **The arena** is an octagon of seven panels by seven where the layer has room for it, which is about nine layers in ten; a guardian's is five by five.
+- **Back with his power.** Bring either [[BassCross_and_SolCross|BassCross]] in Power and win the next fight against him to finish the story. Watch the ring where he stood and revisit the NetBBS. You can do this on a later visit, even against Bass BX.
 
 ## Strategy
 

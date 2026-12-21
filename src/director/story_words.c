@@ -23,6 +23,7 @@
 #include "rivals.h"
 #include "rom.h"
 #include "save.h"
+#include "super_lines.h"
 #include "weekly.h"
 
 /* The net's version: the Nest rebuilds it, one stronger, each time its
@@ -50,6 +51,9 @@ void beat_said(void) {
  * in his `version`: before a first battle MegaMan senses him, never names
  * him (docs/game/meta/what-megaman-knows.md); the Cybeast a growl the beast in
  * him answers, Bass a dark signal he has felt somewhere before */
+/* The stolen voice on the walk. The second call comes back at the stone. */
+const char *bass_call_words(int call) { return call == 1 ? "Lan...? Can you hear me?" : "Answer me,Lan..."; }
+
 static const char *super_arrival(int navi, int version, bool known) {
 	if (navi == SUPER_CYBEAST)
 		return known ? "@M The bottom again,Lan...|@B GRRRRR...|@M The Cybeast's back. I can feel it.|@L Then we beat it again!"
@@ -330,6 +334,9 @@ const char *secret_call_words(void) {
 				"@N MegaMan got:\nBassCross Gold!!|@N MegaMan got:\nBassCross Silver!!|"
 				"@N Choose either in Power at jack-in.|@M Ready,Lan?|@L You bet!!";
 		}
+		if (bass_promise())
+			return "@C Lan,there's still a line open to your PET.|@C It's Bass. Want me to cut it?|"
+				"@L ...|@L Leave it open,Chaud.";
 		return "@C Bass again,Lan?|@C ...Hmph. Not bad.|@C Stay on your guard.";
 	}
 	if (profile.marks & MARK_SECRET)

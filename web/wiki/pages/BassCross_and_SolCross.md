@@ -22,7 +22,15 @@ infobox:
 3. Return through the gate on a later run. Approach the stone and beat the real [[Bass]]. Listen to Chaud and check the BBS.
 4. Return once more and beat Bass SP. **Gold and Silver unlock together.** Previous victories count.
 
+When Bass is waiting, look for a black sun split by a gold line. On the way to Bass SP, watch the portrait at the gate and the calls marked **MegaMan?**. Keep walking. The calls fade on their own and you can miss them without losing the reward.
+
 The Bass mark on the title screen tracks the endless net's Nest. You can earn both powers without that mark, a Cybeast win or a fight against Bass BX. The older Nets' versions of Bass have their own records.
+
+### Keeping the promise
+
+Once you have both colours, start a later run with **BassCross Gold** or **BassCross Silver** in Power. Go back through the golden gate and beat Bass with that choice. Bass SP and Bass BX both count. You can fight however you like, even if you never use UNITE.
+
+This optional rematch finishes the story. Watch the ring at the stone when the light clears, then read Lurker’s last post on the NetBBS. You keep both powers even if you lose or skip the rematch.
 
 ### SolCross
 

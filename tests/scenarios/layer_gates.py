@@ -203,7 +203,7 @@ MANY = {
         ('do', 'press A; wait 30'),
         ('until', 'area=the Secret Area', 900),
         ('until', 'held=none', 900),
-        ('expect', 'guardian~waiting'),
+        ('expect', 'guardian~waiting'), ('expect', 'bassfield=off'),
     ]),
 }
 
@@ -212,5 +212,8 @@ MANY = {
 MANY['golden-gate-bass-sp'] = dict(
     START=f'{UNDERNET},bass=1 --marks 08 --talk scrtdata:10', NEEDS=('bn5',),
     STEPS=[('do', 'wait 60'), *ARRIVE, ('expect', 'scrtdata=3'), ('do', 'by gate; wait 10'),
+           ('do', 'press A; wait 30'), ('expect', 'bassvoice=gate'), ('expect', 'bassfield=off'),
+           ('do', 'press A; wait 30'), ('expect', 'bassvoice=none'),
            ('repeat', 'press A; wait 30', 'choice=2/2', 30), ('do', 'press LEFT; wait 10; press A; wait 30'),
-           ('until', 'area=the Secret Area', 900), ('expect', 'guardian~Bass'), ('expect', 'version=3')])
+           ('until', 'area=the Secret Area', 900), ('expect', 'guardian~Bass'), ('expect', 'version=3'),
+           ('until', 'bassmusic=9', 600), ('expect', 'bassfield=full'), ('expect', 'bassvoice=none')])

@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "audio.h"
+#include "bass_field.h"
 #include "bn6_expression.h"
 #include "bn6_fields.h"
 #include "boss_stage.h"
@@ -223,7 +224,8 @@ static bool transfer(void) { return F.call == CALL_SEND || F.call == CALL_RETURN
 
 void director_echo_frame(uint32_t *pixels) {
 	ambush_picture(pixels);
-	if (!F.ready && !echo_copied_face()) return;
+	bool stolen = bass_voice(), copy = stolen || echo_copied_face();
+	if (!F.ready && !copy) return;
 	if (D.town || D.warping || D.area_card || director_cover() != COVER_CHAT) return;
 	if (!ambush_active() && linked()) {
 		int strength = F.age < 12 ? F.age * 20 : 256;
@@ -231,18 +233,22 @@ void director_echo_frame(uint32_t *pixels) {
 		if (severed()) strength = remaining();
 		echo_rift(pixels, F.px, F.x, F.pulse, strength, transfer(), 96);
 	}
-	if (!echo_copied_face()) return;
+	if (!copy) return;
 	/* The frame opens from the middle. Wait for the one-pixel margin
 	 * above and below the face, so no colour lands on the map. */
 	enum { X = 5, Y = 104, W = 40, H = 48 };
 	uint32_t *face = pixels + Y * EMU_W + X;
 	uint32_t paper = face[-EMU_W];
 	if (paper != face[H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W]) return;
-	bool dark = ambush_corrupt();
+	bool dark = stolen || ambush_corrupt();
 	for (int y = 0; y < H; ++y) {
 		uint32_t *row = face + y * EMU_W;
 		for (int x = 0; x < W; ++x) {
-			if (row[x] != paper) row[x] = signal_ink(row[x], y % 4 == 3, dark);
+			if (row[x] == paper) continue;
+			row[x] = signal_ink(row[x], y % 4 == 3, dark);
+			/* The same torn gold diagonal as the stone, out of his eyes. */
+			if (stolen && x + y == 56 && (y & 7) != 0)
+				row[x] = (row[x] & 0xFF000000u) | 0x52C4FFu;
 		}
 	}
 }
@@ -387,6 +393,7 @@ static void absorbed(Sprite *s, int x, int y, const SDL_Rect *clip) {
 }
 
 void director_draw_echo(void) {
+	bass_field_note();
 	if (ambush_active() || !F.ready || D.town || D.warping || D.area_card) return;
 	int cover = director_cover();
 	if (cover != COVER_NONE && !(cover == COVER_CHAT && F.y < 96 && talk_busy())) return;

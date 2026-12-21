@@ -194,10 +194,9 @@ static bool legend_fall(int t) {
 bool grand_fall(int t) {
 	if (run_legend_is(G.g.navi)) return legend_fall(t);
 	if (G.g.navi == SUPER_BASS) {
-		/* On the first SP win, hold the two of them in silence. Bass
-		 * leaves at the crest of the fade, his data where he stood.
-		 * The battle has already posted the second win by this point. */
-		if (G.g.version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 2) {
+		/* Hold the two promises in silence. The battle has already
+		 * posted the win. On their return the ring closes under the fade. */
+		if ((G.g.version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 2) || bass_promise()) {
 			if (t == 30) cinema_whiteout(30, 12, 42);
 			if (t == 60) {
 				play(G.g.depart);

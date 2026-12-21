@@ -206,7 +206,7 @@ for key, name, chip, code in (
 SECRET = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 8 --dev side=2,quiet,onehit,god,hp=1000'
 COPY = SECRET.replace('--run-depth 8', '--setup short --run-depth 9')
 BASS_MEET = [('until', 'card=grand', 12000), ('expect', 'cardsays~Bass')]
-BASS_WIN = [('until', 'battle=guardian', 3000), ('until', 'guardian~beaten', 15000), ('repeat', 'wait 4', 'staging=logout', 300)]
+BASS_WIN = [('until', 'battle=guardian', 3000), ('repeat', 'wait 4', 'guardian~beaten', 3750), ('repeat', 'wait 4', 'staging=logout', 300)]
 BASS_CALL = [('until', 'data=taken', 3000), ('until', 'guardian~done', 600),
              ('until', 'talk=director', 600), ('until', 'talk=none', 1200)]
 MANY['ds-bass-story'] = dict(
@@ -215,9 +215,28 @@ MANY['ds-bass-story'] = dict(
            ('until', 'talk=director', 600), ('until', 'talk=none', 1200), ('until', 'title=summary', 24000),
            ('repeat', 'press A; wait 30', 'page=records', 6), ('repeat', 'press A; wait 30', 'title=start', 6),
            ('expect', 'marks=088'),
-           ('restart', SECRET), *BASS_MEET, ('expect', 'version=0'), *BASS_WIN, *BASS_CALL,
+           ('restart', SECRET), *BASS_MEET, ('expect', 'version=0'), ('expect', 'bassfield=full'),
+           *BASS_WIN[:2], ('repeat', 'wait 1', 'bassvoice=stone', 900), *BASS_WIN[2:], ('expect', 'bassvoice=none'), *BASS_CALL,
+           ('expect', 'bassmusic=9'),
            ('restart', DS_SETUP), *DS_ROW, RIGHT, ('expect', 'startsoul=none'),
-           ('restart', SECRET), *BASS_MEET, ('expect', 'version=3'), ('expect', 'cardsays~The voice at the gate'),
+           ('restart', 'CYBERWORLD_BASS_LITE=1 ' + SECRET),
+           ('until', 'basscall=1', 12000), ('expect', 'held=none'), ('expect', 'bassmusic=9'), ('expect', 'bassfield=lite'),
+           ('until', 'basscall=2', 8000), ('expect', 'held=none'), ('expect', 'chat=closed'),
+           *BASS_MEET, ('expect', 'version=3'), ('expect', 'cardsays~The voice at the gate'), ('expect', 'basscall=0'),
+           ('repeat', 'wait 1', 'bassvoice=stone', 900), ('repeat', 'wait 1', 'bassvoice=none', 600),
            *BASS_WIN, ('do', 'wait 80'), ('expect', 'staging=logout'), ('expect', 'camera=arena'), *BASS_CALL,
            ('restart', DS_SETUP), *DS_ROW,
            RIGHT, ('expect', 'startsoul=BassCross Gold'), RIGHT, ('expect', 'startsoul=BassCross Silver')])
+
+# Returning is optional. The ring closes on a win with either colour,
+# including a first BX meeting or a player returning after further wins.
+for colour, record, version in (('Gold', 'bass=2,beast=1', 1), ('Silver', 'bass=4', 3)):
+    start = DS_SETUP.replace(' --net-biome 0', '') + f',side=2,onehit,{record} --marks 08'
+    bring = [*ds_start('BassCross ' + colour, 'CROSS'), ('do', 'guardian; wait 1'), ('until', 'guardian~Bass', 900),
+             ('expect', f'version={version}'), ('repeat', 'mash A 60; wait 30', 'held=none', 30)]
+    MANY['ds-promise-' + colour.lower()] = dict(
+        START=start, NEEDS=('bn5',),
+        STEPS=[*bring, ('expect', 'bassring=promise'),
+               ('restart', 'CYBERWORLD_AUTOPILOT=1 --scene title --dev onehit,quiet,god'), *ARRIVE[1:5],
+               *BASS_MEET, ('expect', 'cardsays~A promise kept'), *BASS_WIN, *BASS_CALL, ('expect', 'bassring=whole'),
+               ('restart', SECRET), *BASS_MEET, ('expect', 'bassring=whole')])

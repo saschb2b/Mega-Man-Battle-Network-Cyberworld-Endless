@@ -86,9 +86,9 @@
  * and the pick gave its chip (docs/game/glitch-layer.md). */
 #define LAYER_COPY_WON_FLAG     0x147A
 #define LAYER_COPY_TAKEN_FLAG   0x147B
-/* Only on normal layers, never on a Glitch layer. The first flag
- * times the playback, then takes the answer. The second follows the
- * speaker, who can change in the middle of either conversation. */
+/* Never on a Glitch layer. The first flag times the copy's playback
+ * and takes the answer on a normal layer. The second follows the
+ * speaker there and in Bass's scenes at the gate and the stone. */
 #define LAYER_ECHO_FLAG         LAYER_COPY_WON_FLAG
 #define LAYER_ECHO_FACE_FLAG    LAYER_COPY_TAKEN_FLAG
 /* A tournament on the layer (docs/game/tournament.md): entered at its

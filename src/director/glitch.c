@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bass_field.h"
 #include "bn6.h"
 #include "bn6_fields.h"
 #include "debug.h"
@@ -65,7 +66,7 @@ static struct {
 	int box_w, box_up, box_down;    /* the box its glitches are drawn in, round its foot */
 	int jitter;         /* frames left of a small jitter between its glitches */
 	uint32_t jitter_seed;
-	bool box, shown;
+	bool box, shown, bass;
 	uint8_t mask[EMU_W * EMU_H];
 	bool settled;       /* the copy deleted: the glitch gone */
 	int stall, drag;    /* a flip's first frames with the music stalled, and its tempo's factor after (glitch_music) */
@@ -116,6 +117,7 @@ void glitch_layer_begin(void) {
 			G.box_up = pad ? 30 : 52;
 			G.box_down = pad ? 22 : 10;
 		}
+	bass_field_begin(&G.wx, &G.wy, &G.wz);
 	arm_ends();
 	G.field.seed = run.layer_seed;
 #if defined(CW_GPSP) || defined(__3DS__)
@@ -261,7 +263,11 @@ static void see_field(void) {
 	f->y = scroll(bg.vofs, (py - px) / 2 - pz) - CAM_Y;
 	f->sx = G.wx + G.wy - f->x;
 	f->sy = (G.wy - G.wx) / 2 - G.wz - f->y;
-	if (!G.on && (f->sx <= -G.box_w || f->sx >= EMU_W + G.box_w || f->sy <= -G.box_down || f->sy >= EMU_H + G.box_up)) return;
+	if (!G.on && !G.bass && (f->sx <= -G.box_w || f->sx >= EMU_W + G.box_w || f->sy <= -G.box_down || f->sy >= EMU_H + G.box_up)) return;
+	emu_read_bytes(0x07000000u, oam, sizeof oam);
+	gba_field_mask(&(GbaVideo){ vram, oam, io, NULL }, G.mask);
+	G.shown = true;
+	if (G.bass) return;
 	G.mx = px + py - f->x;
 	G.my = (py - px) / 2 - pz - f->y;
 	f->strength = 8 + G.stage * 7 + 64 * heart_near() / HEART_REACH;
@@ -270,9 +276,6 @@ static void see_field(void) {
 	f->turn = G.fx == FX_TURN;
 	int in = G.fx_len - G.fx_left, edge = in < G.fx_left ? in : G.fx_left;
 	f->surge = G.fx == FX_NONE ? 0 : G.fx == FX_FLIP ? (edge < 6 ? 6 - edge : 0) : 2 + G.stage;
-	emu_read_bytes(0x07000000u, oam, sizeof oam);
-	gba_field_mask(&(GbaVideo){ vram, oam, io, NULL }, G.mask);
-	G.shown = true;
 }
 
 /* The stage's words, once each from stage 2, when nothing else is said */
@@ -307,6 +310,14 @@ static void glitch_stage_step(void) {
 void glitch_update(void) {
 	G.shown = false;
 	bool map = on_map();
+	G.bass = bass_field_update(map);
+	if (G.bass) {
+		++G.field.tick;
+		if (P.skip_present && !P.blend) return;
+		G.box = emu_read8(BN6_CHATBOX) != 0;
+		see_field();
+		return;
+	}
 	if (map) left_at();
 	if ((!G.on && !G.warp) || !map) {
 		if (G.on) glitch_look_update();
@@ -346,6 +357,7 @@ void glitch_battle(int *depth, bool *mixed) {
 }
 
 void glitch_describe(FILE *f) {
+	bass_field_describe(f);
 	static const char *const fx[] = { "none", "tear", "slip", "turn", "flip" };
 	fprintf(f, "glitchwarp %s\n", G.warp && !G.on ? "here" : "none");
 	if (!G.on) return;
@@ -461,24 +473,26 @@ static void warp_frame(uint32_t *px) {
 	}
 }
 
-/* No map art over another screen, a card or a fade. */
+/* Only the ground under Bass is part of the title shot. */
 static bool field_visible(void) {
 	if (!G.shown) return false;
 	int cover = director_cover();
+	if (G.bass) return !D.town && cover != COVER_AWAY;
 	return cover == COVER_NONE || cover == COVER_CHAT;
 }
 
 void director_glitch_frame(uint32_t *px) {
 	if (!field_visible()) return;
-	if (G.on) {
-		GbaWindow w = { 0, 0, EMU_W, G.box ? BOX_TOP : EMU_H, EMU_W, px, NULL };
-		glitch_field_draw(&G.field, &w, G.mask, NULL);
-	}
+	GbaWindow w = { 0, 0, EMU_W, G.box && !G.bass ? BOX_TOP : EMU_H, EMU_W, px, NULL };
+	if (G.bass) bass_field_draw(&G.field, &w, G.mask, NULL);
+	else if (G.on) glitch_field_draw(&G.field, &w, G.mask, NULL);
 	if (G.warp) warp_frame(px);
 }
 
 void glitch_world(const GbaWindow *win, const uint32_t *lut) {
-	if (!G.on || !field_visible()) return;
+	if (!field_visible()) return;
+	if (G.bass) bass_field_draw(&G.field, win, NULL, lut);
+	if (!G.on) return;
 	GlitchField field = G.field;
 	field.sparse = false;  /* the world has its own sky, no core mask */
 	glitch_field_draw(&field, win, NULL, lut);
