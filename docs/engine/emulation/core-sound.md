@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The core's sound"
 description: "How the core's sound reaches the device: `audio_pace.c` nudges mGBA's resampling by the ring's averaged fill, settings.ini's `sound` and `output` shape it, and a hook on TrkVolPitSet (`sound_quiet.c`) makes the quieter of music and effects quieter or silent."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-02T01:40:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T01:21:47Z }
 ---
 
 # The core's sound

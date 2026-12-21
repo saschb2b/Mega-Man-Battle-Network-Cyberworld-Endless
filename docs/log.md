@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: engine/emulation/core-sound.md (one extra refresh of audio on 3DS and the late-frame playback test).
+* **Update**: GUIDE.md (the slot and layer on CONTINUE and the offline Dive in RUNS), engine/saves.md (last played across both kinds of save), engine/saves-screens.md (four rows), online/weekly-net.md (the owner's revised choice), online/shared-dive.md (both ways back and their offline check).
 * **Update**: game/progression/encounter-groups.md (front guards on rebuilt Nets), game/progression/formation-reports.md (opening positions and progression checks), devtools/pacing-report.md (community pairs and placement), devtools/scenarios.md (enemy panels).
 * **Update**: multirom/music.md (Double Team DS percussion, levels and resuming a moved song), rom/bn5-ds.md (prepared view digest and sample space), devtools/frame-log.md (writing a 3DS batch in one pass).
 * **Update**: game/progression/formation-reports.md (player reports on combinations and positions), game/progression/index.md (community reports), game/progression/formation-answers.md (paralysis leads), research/sources.md (claims and limits).

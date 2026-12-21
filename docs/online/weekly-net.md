@@ -3,7 +3,7 @@ type: Feature
 title: "The week's net"
 description: "The week's net (issue #127): each server's weekly seed (`week.py`), a dive in a save slot of its own from a standard profile (`src/core/weekly.c`), the portal's offer, WEEK_POST and the Board's reported depths, and each dive's start fingerprinted and held to the week's standard (protocol v34)."
 tags: [online]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T01:21:47Z }
 ---
 
 # The week's net
