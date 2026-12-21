@@ -92,7 +92,7 @@ document.addEventListener('click', async (e) => {
 	setTimeout(() => { button.textContent = WORDS.copy; }, 2000);
 });
 
-// ---- the files: the newest GitHub release, an alpha's pre-release too ----
+// ---- downloads from the latest published release ----
 
 // a phone or tablet, whatever system the page was asked for
 const OWN_TAB = ['android', 'ios'].includes(device);
@@ -110,11 +110,10 @@ const OWN_TAB = ['android', 'ios'].includes(device);
 	}
 	let release;
 	try {
-		// (releases/latest skips pre-releases, and the 0.x alphas are ones:
-		// the newest published release of any kind, the list's first)
-		const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, { headers: { Accept: 'application/vnd.github+json' } });
+		// The nightly can lead the release list. It has separate saves and only some platforms.
+		const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
 		if (!res.ok) throw new Error(res.status);
-		release = (await res.json()).find((r) => !r.draft);
+		release = await res.json();
 		if (!release?.assets?.length) throw new Error('none');
 	} catch (e) {
 		return;
