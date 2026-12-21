@@ -9,7 +9,7 @@ generated: { by: claude-code/unrecorded, at: 2026-10-21T21:44:08Z }
 # The partners' own hands
 
 BN6 keeps one hand a side (`BN6_BATTLE_HAND`, `0x50` bytes: the chip up
-next, six chips, their powers), every reader through one routine with a
+next, six chips, their powers). Chip use and the HUD find the hand by
 side (`BN6_HAND_ADDR`, `0x08010018`: 20 calls in bn6f, and
 `getCurChipInBattleHand_8010004`'s 7 through it, most with the side of
 the object in r5). The same answer by object as the NaviStats': a hook
@@ -39,3 +39,23 @@ press each, which met them busy), the hands as their leads' copies left
 the battle's 272 changes of HP as with the hook switched off (a debug
 run). (These numbers are the hands' commit's, with his lead's chips in
 his hand; his own folder and Custom screen follow.)
+
+## Chip power
+
+The Custom screen calculates a chip's power when the player confirms
+the hand. A power of 1000 or more in the record selects a routine.
+Some chips, including SP Navi chips, keep that first result. For others
+the game also refreshes the front chip at each battle step. It reads
+the two leads' hands directly for this part.
+
+For a partner in the Arena or on a [shared dive](../../shared-dive.md),
+the field runs [the same routines](../../../rom/online.md) as the picks
+arrive, before that step's keys. It refreshes flagged front chips just
+after the leads'. Only during a partner's calculation does a request for
+the player on that side return the partner. Each Custom screen uses the
+partner's HP in its private copy. Attack bonuses remain separate.
+
+In `party-chip-power` the lead has 100 HP and a partner has 73 of 100.
+`partyhand` identifies each seat's chips and `partypower` gives the base
+power of the first one left. NumberBall gives 0 and 73, Muramasa 0 and
+27. Both players get 40 for Cannon.

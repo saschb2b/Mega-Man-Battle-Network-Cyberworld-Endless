@@ -110,6 +110,15 @@ TeamScreen *team_screen_one(const uint8_t *rom, size_t size, const uint8_t *fiel
 	return s;
 }
 
+/* Only in the screen copy. BN6 reads the first actor for the HP box
+ * and for the power of chips like NumberBall and Muramasa. */
+static void screen_hp(struct mCore *c, unsigned side, unsigned hp, unsigned max) {
+	uint32_t lead = (uint32_t)c->rawRead32(c, BN6_BATTLE_PLAYERS + side * BN6_BATTLE_PLAYER_STEP, -1);
+	if (!lead || !max) return;
+	c->rawWrite16(c, lead + BN6_T1_HP, -1, (uint16_t)hp);
+	c->rawWrite16(c, lead + BN6_T1_MAX_HP, -1, (uint16_t)max);
+}
+
 bool team_screen_open_one(TeamScreen *s, struct mCore *field, unsigned p, const uint16_t *deck, unsigned n, unsigned hp, unsigned max) {
 	uint64_t t = SDL_GetPerformanceCounter();
 	uint8_t rec[BN6_BATTLE_NAVI_SIZE];
@@ -120,12 +129,7 @@ bool team_screen_open_one(TeamScreen *s, struct mCore *field, unsigned p, const 
 	mark_deck(c, deck, n);
 	/* (his own record as side 0's battle NaviStats there: BN6's screen deals his hand by his own Custom level) */
 	for (unsigned i = 0; own && i < BN6_BATTLE_NAVI_SIZE; ++i) c->rawWrite8(c, BN6_BATTLE_NAVI + i, -1, rec[i]);
-	/* (his own HP and max in the HP box BN6 draws over his screen, which reads side 0's first actor, his lead: issue #757) */
-	uint32_t lead = (uint32_t)c->rawRead32(c, BN6_BATTLE_PLAYERS, -1);
-	if (lead && max) {
-		c->rawWrite16(c, lead + BN6_T1_HP, -1, (uint16_t)hp);
-		c->rawWrite16(c, lead + BN6_T1_MAX_HP, -1, (uint16_t)max);
-	}
+	screen_hp(c, 0, hp, max);   /* issue #757 */
 	/* (the Custom screen's phase at its first step: BN6 sets the screen up anew the next frame, its hand dealt from the deck) */
 	c->rawWrite8(c, BN6_BATTLE_STEP, -1, 0);
 	double took = since(t);
@@ -154,6 +158,8 @@ bool team_screen_open(TeamScreen *s, ArenaPair *pair, const uint16_t *deck, unsi
 	uint8_t rec[BN6_BATTLE_NAVI_SIZE];
 	if (arena_team_navi_record(c, s->side, rec))
 		for (unsigned i = 0; i < BN6_BATTLE_NAVI_SIZE; ++i) c->rawWrite8(c, BN6_BATTLE_NAVI + s->side * BN6_BATTLE_NAVI_SIZE + i, -1, rec[i]);
+	uint32_t partner = (uint32_t)c->rawRead32(c, BN6_BATTLE_PLAYERS + s->side * BN6_BATTLE_PLAYER_STEP + BN6_SIDE_PARTNER, -1);
+	if (partner) screen_hp(c, s->side, c->rawRead16(c, partner + BN6_T1_HP, -1), c->rawRead16(c, partner + BN6_T1_MAX_HP, -1));
 	/* (his own Crosses there, his lead's off, and those he has used this battle; Beast Out off: not his yet) */
 	for (unsigned f = BN6_FLAG_BEAST_OUT; f < BN6_FLAG_HEAT_CROSS + CROSSES; ++f) {
 		uint32_t at = BN6_EVENT_FLAGS + f / 8;

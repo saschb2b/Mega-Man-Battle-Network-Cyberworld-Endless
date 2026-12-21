@@ -7,6 +7,7 @@
 #include <mgba/core/core.h>
 
 #include "bn6.h"
+#include "chips.h"
 #include "devtools.h"
 #include "hook.h"
 #include "team_shape.h"
@@ -24,6 +25,8 @@
 typedef struct {
 	uint8_t taken;
 	uint8_t pending;
+	uint8_t powers[PARTNERS];   /* slots awaiting BN6_CHIP_POWER_OF, one bit each */
+	uint8_t power_for, power_slot;   /* while in that routine: partner + 1 and chip slot */
 	uint8_t mark[KINDS][32];
 } Kept;
 static Kept kept[HOOK_CORES];
@@ -116,11 +119,72 @@ static HookAct hand_of(HookRegs *r, void *user) {
 	return HOOK_RETURN;
 }
 
+void arena_team_navi_compute(unsigned p, unsigned i) {
+	int s = hook_slot();
+	if (s >= 0 && s < HOOK_CORES && p < PARTNERS && i < BN6_HAND_MAX) kept[s].powers[p] |= (uint8_t)(1u << i);
+}
+
+/* HP-based routines ask for the player on the chip's side. Only during
+ * this calculation does that mean the partner instead of the lead. */
+static HookAct power_player(HookRegs *r, void *user) {
+	(void)user;
+	int s = hook_slot();
+	unsigned who = s >= 0 && s < HOOK_CORES ? kept[s].power_for : 0;
+	if (!who || r->r[0] != team_partner_side(who - 1)) return HOOK_CONTINUE;
+	r->r[0] = hook_read32(team_partner_slot(who - 1));
+	return HOOK_RETURN;
+}
+
+/* BN6's refresh reads the two native hands directly, bypassing hand_of.
+ * Follow it for each partner, only for the flagged chip up next. */
+static void refresh_powers(void) {
+	for (unsigned p = 0, n = team_partners(); p < n; ++p) {
+		uint32_t h = hand(p);
+		unsigned i = hook_read8(h + BN6_HAND_AT);
+		if (i >= BN6_HAND_MAX || !hook_read32(team_partner_slot(p))) continue;
+		const uint8_t *rec = chips_record(hook_read16(h + BN6_HAND_CHIPS + 2 * i));
+		if (rec && (rec[BN6_CHIP_EFFECT_FLAGS] & BN6_CHIP_COMPUTED_POWER)) arena_team_navi_compute(p, i);
+	}
+}
+
+/* At the deal (side 0's key copy) calculate every computed chip, including
+ * SP chips that never refresh. Both hooks have lr stacked, so the game's
+ * routine can return here for the next slot. Leave Atk+ bonuses alone. */
+static HookAct powers(HookRegs *r, void *user) {
+	(void)user;
+	int s = hook_slot();
+	if (s < 0 || s >= HOOK_CORES || !kept[s].taken) return HOOK_CONTINUE;
+	Kept *k = &kept[s];
+	if (k->power_for) {
+		uint32_t h = hand(k->power_for - 1);
+		hook_write16(h + BN6_HAND_POWERS + 2 * k->power_slot, (uint16_t)r->r[0]);
+		k->power_for = 0;
+	} else if (r->pc == BN6_HAND_POWER_END) refresh_powers();
+	else if (r->r[0]) return HOOK_CONTINUE;
+	for (unsigned p = 0; p < PARTNERS; ++p) {
+		if (!k->powers[p]) continue;
+		unsigned i = 0;
+		while (!(k->powers[p] & (1u << i))) ++i;
+		k->powers[p] &= (uint8_t)~(1u << i);
+		k->power_for = (uint8_t)(p + 1);
+		k->power_slot = (uint8_t)i;
+		r->r[0] = hook_read16(hand(p) + BN6_HAND_CHIPS + 2 * i);
+		r->r[1] = team_partner_side(p);
+		r->lr = r->pc | 1u;
+		r->r[12] = BN6_CHIP_POWER_OF | 1u;
+		return HOOK_JUMP;
+	}
+	if (r->pc == BN6_KEY_COPY_BODY) r->r[0] = 0;
+	return HOOK_CONTINUE;
+}
+
 bool arena_team_navi_hooks(struct HookCore *core, unsigned side, int slot) {
 	if (side == 1) second_slot = slot;
 	if (!hook_keep_slots(kept, sizeof *kept)) return false;
 	return hook_on(core, BN6_SPAWN_COMMON, spawning, NULL) && hook_on(core, BN6_SPAWN_MADE, made, NULL) &&
-		hook_on(core, BN6_NAVI_STATS_ADDR, stats, NULL) && hook_on(core, BN6_HAND_ADDR, hand_of, NULL);
+		hook_on(core, BN6_NAVI_STATS_ADDR, stats, NULL) && hook_on(core, BN6_HAND_ADDR, hand_of, NULL) &&
+		hook_on(core, BN6_KEY_COPY_BODY, powers, NULL) && hook_on(core, BN6_HAND_POWER_END, powers, NULL) &&
+		hook_on(core, BN6_SIDE_PLAYER_GET, power_player, NULL);
 }
 
 /* partner p's record made from his side's (s the core's hook slot, hp teamhp's) */
@@ -217,7 +281,10 @@ uint32_t arena_team_navi_digest(uint32_t h) {
 		for (uint32_t f = BN6_NS_BASE_HP; f <= BN6_NS_MAX_HP; f += 2) h = (h ^ hook_read16(room(p) + f)) * 16777619u;
 		h = (h ^ hook_read8(hand(p) + BN6_HAND_AT)) * 16777619u;
 		h = (h ^ hook_read8(room(p) + BN6_NAVI_FORM)) * 16777619u;
-		for (unsigned i = 0; i < BN6_HAND_MAX; ++i) h = (h ^ hook_read16(hand(p) + BN6_HAND_CHIPS + 2 * i)) * 16777619u;
+		for (unsigned i = 0; i < BN6_HAND_MAX; ++i) {
+			h = (h ^ hook_read16(hand(p) + BN6_HAND_CHIPS + 2 * i)) * 16777619u;
+			h = (h ^ hook_read16(hand(p) + BN6_HAND_POWERS + 2 * i)) * 16777619u;
+		}
 	}
 	return h;
 }

@@ -7,6 +7,8 @@
 
 #define BN6_KEY_COPY          0x08012DFCu /* the battle loop's copy of a side's keys (r0 the side) from BN6_BATTLE_KEYS into its
                                              player's AI data: side 0's, then side 1's, once an iteration of the loop (bn6f sub_8012DFC) */
+#define BN6_KEY_COPY_BODY     0x08012DFEu /* after the push, before r7 takes the side in r0. Partner hands have just taken their picks. */
+#define BN6_HAND_POWER_END    0x0800AF32u /* handleVariableDamageChip_800AEE8's pop after it refreshes the front chip of both native hands */
 #define BN6_BATTLE_KEYS       0x02036820u /* each side's keys as the link delivered them, BN6_BATTLE_KEYS_STEP bytes a side: +2 held */
 #define BN6_BATTLE_KEYS_STEP  8
 #define BN6_SPAWN_ENTITIES    0x08007368u /* the battle's list of what it spawns walked (r0 the list: BN6_ENTITY_SIZE bytes an entry, kind,
