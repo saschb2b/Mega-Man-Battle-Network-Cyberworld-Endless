@@ -66,16 +66,17 @@ a long Endless run. The [menu precedents](saves-screens.md#choosing-a-run)
 explain the list. [Saving and losing](../GUIDE.md#saving-and-losing)
 covers the controls.
 
-- With a save, the title opens on CONTINUE. It shows where the player
-  will resume and loads the most recent playable run immediately. An
-  unfinished weekly dive keeps priority. One step down, RUNS always
-  opens the personal list. SAVES still handles transfers.
+- With a save, the title opens on CONTINUE. Its label names the last
+  playable run and layer, such as 02 L3 or Dive L10. One step down,
+  RUNS lists the personal slots, an unfinished weekly dive and New run
+  when a personal slot is free. SAVES still handles transfers.
 - `title_runs.c` keeps slot order fixed and selects the most recently
   played. A new game uses a free slot only when the player jacks in.
   A slot appears with its first checkpoint. Backing out of setup or
   quitting in the opening town cannot erase another run. A full list
   offers no new slot.
-- A on a run resumes it. START opens Manage on Back to runs. Abandon
+- A on a run resumes it. Only personal slots have Manage. START opens
+  it on Back to runs. Abandon
   identifies the slot, net, starting folder and layer, then asks with No
   selected. Only confirmation credits the abandoned tally and partner
   trip. A removal bit goes into the same profile write before any file
@@ -266,9 +267,17 @@ bytes) reads with the new bytes zero, its dive's start none read.
 The normal slot's files are not written while a dive is played: a
 playtest hashed all twelve before a dive began and after it ended, the
 game closed mid-dive and continued in between, and each came back the
-same. The title reads the personal profile again. An unfinished dive
-keeps direct CONTINUE until it ends, as decided for
-[the shared dive](../online/shared-dive.md) in issue #759.
+same. The title reads the personal profile again.
+
+The profile's `recent` counters order personal runs. Byte 34 of
+`weekly.sav` (`older_slots`, previously spare) keeps one bit per personal
+slot. Starting or resuming a dive sets all three. Resuming a personal
+run or saving its first checkpoint clears its bit. Only a change needs
+a write. This keeps [the shared dive](../online/shared-dive.md) in
+order even if the player later removes a newer run. Browsing RUNS and
+a failed load leave the order alone. Older files read zero, so a
+playable personal run comes first until the dive is played again.
+RUNS offers the unfinished dive offline either way.
 
 A flat prefix rather than a folder `savedata/weekly/`: the carrier, its
 staged install, Undo and recovery all move one flat `savedata/` whole,

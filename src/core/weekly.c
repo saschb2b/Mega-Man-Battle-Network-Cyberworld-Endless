@@ -40,6 +40,19 @@ static void record_write(void) {
 
 bool weekly_on(void) { return save_slot_weekly(); }
 
+/* The profile orders personal slots. Mark the ones older than the dive
+ * here so ending the newest run still leaves the right one on top. */
+#define ALL_PERSONAL ((1u << PERSONAL_RUNS) - 1u)
+
+void save_run_played(void) {
+	const WeeklyRecord *r = weekly_record();
+	if (!r->running) return;
+	unsigned older = weekly_on() ? ALL_PERSONAL : r->older_slots & ~(1u << profile.personal);
+	if (r->older_slots == older) return;
+	W.older_slots = (uint8_t)older;
+	record_write();
+}
+
 bool weekly_intro_shown(void) {
 	const WeeklyRecord *r = weekly_record();
 	return weekly_on() && r->week && r->intro_week == r->week;
@@ -131,6 +144,7 @@ bool weekly_dive(uint16_t week, uint32_t seed) {
 	W.week = week;
 	W.seed = seed;
 	W.running = 1;
+	W.older_slots = ALL_PERSONAL;
 	W.pulled = 0;
 	W.crew_fought = W.crew_won = 0;
 	memset(&W.start, 0, sizeof W.start);

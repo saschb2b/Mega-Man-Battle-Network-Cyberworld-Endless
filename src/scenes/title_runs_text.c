@@ -30,6 +30,13 @@ static void highlight(int x, int y, int h) {
 
 static const char *mode(const SavedRun *s) { return s->run.mode == RUN_SHORT ? "Short" : "Endless"; }
 
+static void layer(int x, int y, int depth) {
+	char text[32];
+	snprintf(text, sizeof text, "Layer %d", depth);
+	if (pixfont_width(text, 1) > 66) snprintf(text, sizeof text, "L%d", depth);
+	right(x, y, text, LOOK_TEXT);
+}
+
 static void identity(int x, int y, const SavedRun *s, int slot, bool on) {
 	char text[32];
 	snprintf(text, sizeof text, "%02d", slot + 1);
@@ -40,9 +47,7 @@ static void identity(int x, int y, const SavedRun *s, int slot, bool on) {
 	}
 	label(x + 44, y, mode(s), LOOK_TEXT);
 	label(x + 97, y, meta_folder(s->run.folder)->name, LOOK_TEXT);
-	snprintf(text, sizeof text, "Layer %d", s->run.depth);
-	if (pixfont_width(text, 1) > 66) snprintf(text, sizeof text, "L%d", s->run.depth);
-	right(x, y, text, LOOK_TEXT);
+	layer(x, y, s->run.depth);
 }
 
 static void rows(const TitleRuns *l, int x, int y) {
@@ -53,17 +58,23 @@ static void rows(const TitleRuns *l, int x, int y) {
 	label(x + 97, y + 26, "START FOLDER", LOOK_EDGE_HI);
 	snprintf(text, sizeof text, "%d/%d SAVED", l->count, PERSONAL_RUNS);
 	right(x, y + 26, text, LOOK_GREEN_HI);
-	int n = l->count + (l->free_slot >= 0);
-	for (int i = 0; i < n; ++i) {
-		int top = y + RUNS_ROW_Y + i * RUNS_ROW_H;
-		if (i == l->at) highlight(x, top, RUNS_ROW_H);
-		else if (i & 1) fill_rect(x + 12, top, WIDTH - 10, RUNS_ROW_H, rgba(12, 73, 97, 255));
-		if (i == l->count) {
-			label(x + 28, top + 6, "+", LOOK_PANEL_GOLD);
-			label(x + 44, top + 6, "New run", LOOK_GREEN_HI);
+	int h = title_runs_height(l);
+	for (int i = 0; i < l->rows; ++i) {
+		int top = y + RUNS_ROW_Y + i * h;
+		int line = top + (h - 8) / 2;
+		if (i == l->at) highlight(x, top, h);
+		else if (i & 1) fill_rect(x + 12, top, WIDTH - 10, h, rgba(12, 73, 97, 255));
+		int slot = l->order[i];
+		if (slot == RUNS_DIVE) {
+			label(x + 44, line, "Dive", LOOK_PANEL_GOLD);
+			label(x + 97, line, meta_folder(FOLDER_STANDARD)->name, LOOK_TEXT);
+			layer(x, line, l->dive);
+		} else if (i >= l->count) {
+			label(x + 28, line, "+", LOOK_PANEL_GOLD);
+			label(x + 44, line, "New run", LOOK_GREEN_HI);
 			snprintf(text, sizeof text, "%d free", PERSONAL_RUNS - l->count);
-			right(x, top + 6, text, LOOK_EDGE_HI);
-		} else identity(x, top + 6, &l->slots[l->order[i]], l->order[i], i == l->at);
+			right(x, line, text, LOOK_EDGE_HI);
+		} else identity(x, line, &l->slots[slot], slot, i == l->at);
 	}
 }
 
@@ -91,6 +102,7 @@ static const char *note(const TitleRuns *l, const SavedRun *s) {
 	if (l->notice == RUNS_ERROR) return "Could not change this slot.|Check your save storage.|Then try again.";
 	if (l->notice == RUNS_FULL) return "All three slots are in use.|Resume a run, or use Manage|to free a slot.";
 	if (l->notice == RUNS_REMOVED) return "Slot freed.|Your unlocks stay with you.";
+	if (!s) return l->resume == RUNS_DIVE ? "Weekly Dive|Resume even when offline.|Last played" : "Weekly Dive|Resume even when offline.";
 	if (!s->occupied) return l->count ? "Start fresh in a free slot.|Your other runs stay saved." : "Start a run.|It appears at the first save.";
 	if (!s->readable) return "Could not load this run.|Its slot stays reserved.|Other runs are still playable.";
 	return NULL;
@@ -115,19 +127,20 @@ static void details(const TitleRuns *l, const SavedRun *s, SDL_Rect page) {
 	pixfont_draw(x, y, text, LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
 	pixfont_draw(x, y + 12, s->place ? s->place : "From the last save", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
 	if (s->typed) snprintf(text, sizeof text, "Seed %08X    No records", (unsigned)s->run.seed);
-	else snprintf(text, sizeof text, "%s", l->order[l->at] == l->latest ? "Last played" : "Resume this run");
+	else snprintf(text, sizeof text, "%s", l->order[l->at] == l->resume ? "Last played" : "Resume this run");
 	pixfont_draw(x, y + 24, text, LOOK_GREEN_LO, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
 }
 
 void title_runs_draw(const TitleRuns *l, int x, int y) {
-	const SavedRun *s = &l->slots[l->order[l->at]];
+	int slot = l->order[l->at];
+	const SavedRun *s = slot == RUNS_DIVE ? NULL : &l->slots[slot];
 	pet_panel_draw(x, y, l->page == RUNS_LIST ? "RUNS" : "MANAGE RUN");
 	look_window(x + LEFT, y + 18, WIDTH, 84, 0, false);
 	if (l->page == RUNS_LIST) rows(l, x, y);
 	else actions(l, x, y, s);
 	SDL_Rect page = look_info(x + LEFT, y + RUNS_INFO_Y, WIDTH, 49, l->page == RUNS_ASK ? "CONFIRM" : "INFORMATION");
 	fill_rect(page.x + 1, page.y + 1, page.w - 2, page.h - 1, LOOK_PAGE);
-	if (l->page == RUNS_LIST && s->occupied)
+	if (l->page == RUNS_LIST && s && s->occupied)
 		control_tag(x + LEFT + WIDTH - 3, y + RUNS_INFO_Y + 1, BTN_START, "MANAGE");
 	if (l->page == RUNS_ASK) ask(l, s, x, y);
 	else details(l, s, page);

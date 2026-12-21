@@ -187,10 +187,13 @@ static void continue_pill(const TitleMenu *m, int x, int y, bool active) {
 	char buf[24];
 	if (m->dive) snprintf(buf, sizeof buf, "Dive L%d", m->saved_depth);
 	else if (!m->saved_depth) snprintf(buf, sizeof buf, "Unavailable");
-	else if (m->saved_home) snprintf(buf, sizeof buf, "Home");
-	else snprintf(buf, sizeof buf, "Layer %d", m->saved_depth);
+	else if (m->saved_home && m->saved_depth < 1000) snprintf(buf, sizeof buf, "%02d Home L%d", m->slot, m->saved_depth);
+	else snprintf(buf, sizeof buf, "%02d L%d", m->slot, m->saved_depth);
 	int tw = look_text_width(buf);
-	bool small = PILL_X + tw + 8 > CORE_W - 2;
+	int room = CORE_W - PILL_X - 10;
+	bool compact = tw > room;
+	if (compact) tw = pixfont_width(buf, 1);
+	bool small = tw > room;
 	int pw = (small ? minifont_width(buf, 1) : tw) + 8, ph = 17;
 	SDL_Color rim = active ? rgba(173, 255, 189, 255) : LOOK_EDGE;
 	SDL_Color fg = active ? rgba(215, 255, 224, 255) : LOOK_TEXT;
@@ -203,6 +206,7 @@ static void continue_pill(const TitleMenu *m, int x, int y, bool active) {
 	fill_rect(x + pw - 1, y + 1, 1, ph - 2, rim);
 	fill_rect(x + 1, y + 1, pw - 2, ph - 2, LOOK_NAVY);
 	if (small) minifont_draw(x + 4, y + 6, buf, fg, 1);
+	else if (compact) pixfont_draw(x + 4, y + 4, buf, fg, LOOK_SHADE, PIXFONT_LEFT, 1);
 	else look_text(x + 4, y + 2, buf, fg, LOOK_SHADE, TEXT_LEFT);
 }
 

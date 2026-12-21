@@ -68,7 +68,6 @@ static struct {
 	int t, pressed, menu, leaving, cursor, choice;
 	TitleRuns list;
 	int slot;             /* personal destination, -1 for a weekly CONTINUE */
-	int dive;             /* an unfinished dive's layer, CONTINUE's before the normal run's (issue #759); 0 none */
 	bool summary;         /* the finished run's summary (title_summary.c), its area's picture after it */
 	int next;             /* the cycle's next backdrop */
 	int shown_at;         /* frame the backdrop came in */
@@ -303,11 +302,9 @@ static void enter(void) {
 	if (!logo_ready) logo_ready = build_logo();
 	bool failed_personal = title_unloaded && !save_slot_weekly();
 	weekly_leave();
-	title_runs_read(&S.list);
+	title_runs_read(&S.list, failed_personal ? profile.personal : -1);
 	S.slot = S.list.free_slot;
-	if (failed_personal) S.list.slots[profile.personal].readable = false;
-	S.dive = weekly_unfinished();
-	S.cursor = S.list.count || S.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW; /* CONTINUE when there is one */
+	S.cursor = S.list.count || S.list.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW; /* CONTINUE when there is one */
 	S.summary = title_summary;
 	title_summary = false;
 	S.first = true;
@@ -373,11 +370,11 @@ static bool menu_input(bool ok) {
 	if (select_pressed()) return true;
 	if (btn_pressed(BTN_B)) {
 		S.pressed = S.menu = 0;
-		S.cursor = S.list.count || S.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW;
+		S.cursor = S.list.count || S.list.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW;
 		audio_sfx(SFX_CANCEL);
 		return true;
 	}
-	int rows = title_menu_rows(S.list.count || S.dive);
+	int rows = title_menu_rows(S.list.count || S.list.dive);
 	if (btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) {
 		S.cursor = (S.cursor + (btn_repeat(BTN_UP) ? rows - 1 : 1)) % rows;
 		audio_sfx(SFX_CURSOR);
@@ -477,14 +474,12 @@ static void leave_step(void) {
 	if (S.jack_v < 96) S.jack_v += 4;
 	S.jack_y += S.jack_v;
 	if (S.leaving <= LEAVE_FRAMES) return;
-	/* (an unfinished dive first, straight back in at its checkpoint, its link taken up as it starts: the owner's call
-	 * of 22 November 2026, issue #759; the normal run's CONTINUE again once it ends) */
-	if (S.choice == 1 && S.slot < 0 && weekly_continue()) return;
+	if (S.choice && S.slot == RUNS_DIVE && weekly_continue()) return;
 	bool ready = S.choice ? personal_resume(S.slot) : personal_start(S.slot);
 	if (!ready) {
 		S.leaving = S.jack_v = S.jack_y = 0;
 		audio_music(MUS_TITLE);
-		title_runs_read(&S.list);
+		title_runs_read(&S.list, -1);
 		title_runs_open(&S.list, RUNS_ERROR);
 		return;
 	}
@@ -523,7 +518,7 @@ static void begin_new(void) {
 static void runs_input(void) {
 	int result = title_runs_update(&S.list);
 	if (result == RUNS_BACK) {
-		if (!S.list.count && !S.dive) S.cursor = TITLE_NEW_ROW;
+		if (!S.list.count && !S.list.dive) S.cursor = TITLE_NEW_ROW;
 	} else if (result == RUNS_NEW) {
 		S.cursor = TITLE_RUNS_ROW;
 		begin_new();
@@ -544,13 +539,13 @@ static void setup_step(void) {
 /* The menu's pick: a new run, the runs list, or CONTINUE the latest run. */
 static void menu_choice(void) {
 	if (!S.cursor) { begin_new(); return; }
-	if (S.cursor == TITLE_RUNS_ROW || (!S.dive && !S.list.slots[S.list.latest].readable)) {
+	if (S.cursor == TITLE_RUNS_ROW || (!S.list.dive && !S.list.slots[S.list.latest].readable)) {
 		title_runs_open(&S.list, RUNS_INFO);
 		audio_sfx(SFX_SELECT);
 		return;
 	}
 	S.choice = 1;
-	S.slot = S.dive ? -1 : S.list.latest;
+	S.slot = S.list.resume;
 	jack_in();
 }
 
@@ -595,11 +590,11 @@ void title_describe(FILE *f) {
 		: !S.menu ? "opening" : S.list.open ? "runs" : "menu";
 	const char *cursor = "options";
 	if (S.cursor == TITLE_NEW_ROW) cursor = "new";
-	else if (S.cursor == title_menu_rows(S.list.count || S.dive) - 2) cursor = "navi-log";
-	else if (S.cursor == TITLE_RUNS_ROW && (S.list.count || S.dive)) cursor = "runs";
-	else if (S.cursor == TITLE_CONTINUE_ROW && (S.list.count || S.dive)) cursor = "continue";
+	else if (S.cursor == title_menu_rows(S.list.count || S.list.dive) - 2) cursor = "navi-log";
+	else if (S.cursor == TITLE_RUNS_ROW && (S.list.count || S.list.dive)) cursor = "runs";
+	else if (S.cursor == TITLE_CONTINUE_ROW && (S.list.count || S.list.dive)) cursor = "continue";
 	const SavedRun *top = &S.list.slots[S.list.latest];
-	fprintf(f, "title %s\ncursor %s\nsaved %d\ndivesaved %d\n", step, cursor, top->run.depth ? top->run.depth : S.list.count ? -1 : 0, S.dive);
+	fprintf(f, "title %s\ncursor %s\nsaved %d\ndivesaved %d\n", step, cursor, top->run.depth ? top->run.depth : S.list.count ? -1 : 0, S.list.dive);
 	title_runs_describe(&S.list, f);
 	fprintf(f, "runs %d\nbest %d\nmarks %03x\n", profile.runs, profile.best_depth, profile.marks);
 	title_setup_describe(f);
@@ -733,20 +728,23 @@ static void top_draw(int x0, int y0) {
 	if (alpha > 0) title_note_draw(x0, y0, s, alpha);
 }
 
-/* the menu as it stands: CONTINUE an unfinished dive's before the normal run's (issue #759) */
+/* The pill names the same checkpoint that CONTINUE will open. */
 static TitleMenu menu_now(void) {
 	int frame = S.menu ? S.t - S.menu : S.t - S.pressed - MENU_AFTER;
 	const SavedRun *s = &S.list.slots[S.list.latest];
-	TitleMenu m = { S.list.count || S.dive, s->readable ? s->run.depth : 0, s->home, S.cursor, frame, S.dive != 0, S.list.count };
-	if (S.dive) { m.saved_depth = S.dive; m.saved_home = false; }
-	return m;
+	bool dive = S.list.resume == RUNS_DIVE;
+	return (TitleMenu){
+		.has_save = S.list.count || S.list.dive, .saved_depth = dive ? S.list.dive : s->readable ? s->run.depth : 0,
+		.saved_home = !dive && s->home, .cursor = S.cursor, .frame = frame,
+		.dive = dive, .count = S.list.count, .slot = S.list.resume + 1
+	};
 }
 
 /* The five choices use the footer's space. As the logo lifts, slide
  * the build, record and copyright down together, clipped to the GBA
  * picture even on a taller display. B brings back the start prompt. */
 static void footer_draw(int x, int y) {
-	int slide = S.list.count || S.dive ? 2 * logo_lift_px() : 0;
+	int slide = S.list.count || S.list.dive ? 2 * logo_lift_px() : 0;
 	if (slide == 2 * LIFT_PX) return;
 	SDL_Rect clip = { x, y, CORE_W, CORE_H };
 	if (slide) gfx_clip(&clip);

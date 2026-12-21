@@ -59,21 +59,15 @@ What the proposal left open, decided the same way:
    board offer is taken down and an offer that comes in is called off
    unheard of (`trade_central.c`), so every dive plays the standard
    setup's chips and no swap can land in the other slot.
-2. **How an unfinished dive goes on.** Since 22 November 2026 (the
-   owner's call on issue #759, after a play of the shared dive with
-   several games): the title's CONTINUE goes straight back into an
-   unfinished dive, at its checkpoint, its link to the Square taken up
-   as the portal takes it (`weekly_unfinished`, `weekly_continue`;
-   `dive_link.c`'s call), and is the normal run's again once the dive
-   ends; its label says "Dive L3". The portal still offers it too (Keep
-   diving, Start over, Not now; B is Not now). Chosen over a question at
-   the title and over the way it was: CONTINUE always the normal run's,
-   the dive taken up from the portal, which cost a diver who quit the
-   title, Lan's HP, the gate, the Square, the walk to the portal and four
-   boxes of words, his crew told nothing meanwhile. The Square not
-   answering is a dropped link, tried again while the dive goes on
-   alone; on a week past the dive's last, the dive goes on alone and the
-   band says so.
+2. **How an unfinished dive goes on.** The owner's call of 21 December
+   2026 keeps the direct return from issue #759 for a dive played last.
+   CONTINUE names its layer (Dive L3) and resumes at its checkpoint.
+   Playing a personal run puts that slot on CONTINUE instead. RUNS
+   always offers the unfinished dive, even offline. Both routes use
+   `weekly_continue` and try to rejoin the Square as the portal does.
+   While the Square is unreachable the dive goes on alone and the link
+   retries. A dive past its last week goes on alone and the band says
+   so. The portal still offers Keep diving, Start over and Not now.
 3. **When the week turns mid-dive.** The dive keeps its week and its
    seed; its end is posted to that week while the server still takes it
    (this week or the last), and is let go after. An unfinished dive of an
@@ -176,8 +170,8 @@ either, since a layer is still a claim.
   game starts it on the first layer, the portal's warp (Lan's room, as
   NEW GAME does, until 15 November 2026). Continuing it loads the
   slot's checkpoint as CONTINUE loads a run. The title leaves the slot
-  first (`weekly_normal_saved`) and looks into it (`weekly_unfinished`):
-  its CONTINUE is an unfinished dive's, else the normal run's.
+  first (`weekly_leave`), then reads the dive's layer (`weekly_unfinished`)
+  and the [order of play](../engine/saves.md#the-weekly-slot).
 - **The portal** (`src/online/square_week.c`, words in
   `square_week_words.c`; the greeter Mr.Prog's place and words until 15
   November 2026, [The shared dive](shared-dive.md)) uses BN5's dark

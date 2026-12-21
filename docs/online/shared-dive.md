@@ -133,7 +133,7 @@ Verified on `dev`, 15 November 2026:
 | Deleted in a party | At a guardian: the run is over, as alone. In a crew's random battle the crew wins: pulled back once a dive, paid in the crew's HP, the dive marked (21 November 2026, issue #718; A deletion in a crew, below) | Pulled out at 1 HP and carried by a win; pulled out to fight again; (21 November) as at a guardian; back once a dive, free; at a guardian's party too; a fixed 100 HP a helper; the helper with the most HP paying alone; revived dives ranked below the rest |
 | Systems without the Arena | New 3DS players fight on their own field and share the guardian's HP. The PSP plays offline. | Alone only; the whole party linked |
 | After a dive ends | Dive again from layer 1 into the live pack, as often as one likes, the best kept | Once a day; the first dive alone counted |
-| A quit mid-dive | (22 November 2026, issue #759) The title's CONTINUE straight back into the dive at its checkpoint, the link taken up as the portal does (Back to the dive, below) | A question at the title; the way back through the gate and the portal, as it was |
+| A quit mid-dive | CONTINUE opens the dive if played last. RUNS also opens it offline. Both resume its checkpoint and try the link again (Back to the dive, below) | Always giving an unfinished dive priority (issue #759) |
 | The Board | Its ranking unchanged (layer, a win, minutes); a mark for each guardian fought in a party; who dives now and on which layer; the week's fastest bust of each guardian, alone and by party size; (22 November 2026, issue #759) a dive's end posted by the server from DIVE end, no visit to the Square waited for | (all four taken); the Board alone fixed, the diver's own post kept as the only way |
 | Build order | One field first, the linked fallback in the same release | Linked first; a spike first |
 
@@ -1653,9 +1653,11 @@ long way to the portal, his crew told nothing; and a dive's end reached
 the Board only at the diver's next visit to the Square, so a diver who
 did not go back was never on it. The owner's calls:
 
-- **CONTINUE goes straight back in.** The title's CONTINUE on an
-  unfinished dive (its label "Dive L3") takes it up at its checkpoint
-  (`weekly_continue`), and the dive's link calls the Square as the gate
+- **CONTINUE goes straight back in.** On 21 December 2026 the owner
+  chose [the last run played](../engine/saves.md#the-weekly-slot) for
+  CONTINUE. After a dive it shows the layer (Dive L3). After a personal
+  run the unfinished dive is still in RUNS. Both routes take up the
+  dive at its checkpoint (`weekly_continue`), and the dive's link calls the Square as the gate
   does (`director_gate_address`, `dive_link.c`'s `call_again`), the link
   on for the dive's own week and down until the Square answers: then
   MegaMan's room is entered again, the others on the layer seen, the
@@ -1687,6 +1689,8 @@ did not go back was never on it. The owner's calls:
   [Sources](../research/sources.md)): Diablo's and Path of Exile's
   return to the party's game, an MMO's log-in where one logged out.
 - **Proven** with games on a local server (`tests/scenarios/online_week.py`):
+  `continue-last-played` (server stopped, switch to a personal run
+  and back through RUNS, restart and CONTINUE after each switch),
   `dive-kept-apart` (closed on the dive, CONTINUE back on its layer with
   its link, deleted there, CONTINUE the normal run's again and its run
   as it was), `dive-continue-crew` (Beta's game closed on the layer,

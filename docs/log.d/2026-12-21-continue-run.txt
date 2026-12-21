@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-21T01:21:47Z
+* **Update**: GUIDE.md (the slot and layer on CONTINUE and the offline Dive in RUNS), engine/saves.md (last played across both kinds of save), engine/saves-screens.md (four rows), online/weekly-net.md (the owner's revised choice), online/shared-dive.md (both ways back and their offline check).
