@@ -1007,15 +1007,8 @@
   "job_words:task": {
    "line": 76
   },
-  "jukebox_text:jukebox_clip_page": {
-   "line": 157
-  },
   "jukebox_text:jukebox_empty": {
    "line": 137
-  },
-  "jukebox_text:jukebox_entry": {
-   "header": "DS sound-test rows follow the album in the PET only.",
-   "line": 149
   },
   "jukebox_text:jukebox_find": {
    "line": 138
@@ -3329,7 +3322,7 @@
    "comment": "jukebox_text.h. Each song is named for where it plays: its maps' music lists, its battles' records, the scripts and code that start it (docs/game/pet.md, The Jukebox, says which are verified and how; BN5's read by tools/bn5_songs.py, BN4's by tools/bn4_songs.py). Community music lists identify themes the script searches missed. Keep table order stable for album_find's seeded picks. The player filters by kind.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 72,
+   "lines": 69,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "jukebox_text"
@@ -3847,7 +3840,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3523,
+  "boxes": 3520,
   "domains": {
    "Arena": {
     "files": [
@@ -4040,8 +4033,8 @@
      "src/world/order_looks_words.c"
     ],
     "flagged": 87,
-    "lines": 956,
-    "speech": 921
+    "lines": 953,
+    "speech": 918
    },
    "Powers": {
     "files": [
@@ -4289,7 +4282,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 3101,
+  "lines": 3098,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4859,7 +4852,7 @@
     "words_per_box": 5.7
    }
   },
-  "speech": 2315
+  "speech": 2312
  },
  "version": 1,
  "conversations": [
@@ -5561,8 +5554,6 @@
   {"container":"jukebox_text:jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_empty","line":137,"lines":["jukebox_text:jukebox_empty:0"],"speakers":["MegaMan"],"title":"Jukebox empty","when":""},
   {"container":"jukebox_text:jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_find","line":138,"lines":["jukebox_text:jukebox_find:0","jukebox_text:jukebox_find:1","jukebox_text:jukebox_find:2"],"speakers":["MegaMan"],"title":"Jukebox find","when":""},
   {"container":"jukebox_text:jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_number_words","line":140,"lines":["jukebox_text:jukebox_number_words:0"],"speakers":["MegaMan"],"title":"Jukebox number words","when":"\"No. 13\" as the card shows a song's number"},
-  {"container":"jukebox_text:jukebox_entry","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_entry","line":152,"lines":["jukebox_text:jukebox_entry:0","jukebox_text:jukebox_entry:1"],"speakers":["MegaMan"],"title":"DS sound-test rows follow the album in the PET only","when":"DS sound-test rows follow the album in the PET only."},
-  {"container":"jukebox_text:jukebox_clip_page","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_clip_page","line":158,"lines":["jukebox_text:jukebox_clip_page:0"],"speakers":["MegaMan"],"title":"Jukebox clip page","when":""},
   {"container":"lab_text:lab_title","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_title","line":11,"lines":["lab_text:lab_title:0"],"speakers":["MegaMan"],"title":"Lab title","when":""},
   {"container":"lab_text:lab_go","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_go","line":13,"lines":["lab_text:lab_go:0"],"speakers":["Mr.Prog"],"title":"Lab go","when":""},
   {"container":"lab_text:lab_preset_hint","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_preset_hint","line":16,"lines":["lab_text:lab_preset_hint:0"],"speakers":["MegaMan"],"title":"Lab preset hint","when":""},
@@ -7128,9 +7119,6 @@
   {"boxes":[{"pages":[["Mystery Data"]],"speaker":"MegaMan","text":"Mystery Data"}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:1","kind":"speech","line":138,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Mystery Data","text_hash":"e12c8fcc22fd"},
   {"boxes":[{"pages":[["on the Net."]],"speaker":"MegaMan","text":"on the Net."}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:2","kind":"speech","line":138,"speaker":"MegaMan","speakers":["MegaMan"],"text":"on the Net.","text_hash":"1b95ee1b3986"},
   {"boxes":[{"pages":[["No. {song}"]],"speaker":"MegaMan","text":"No. {song}"}],"container":"jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_number_words:0","kind":"speech","line":140,"placeholders":[{"name":"song","spec":"%02X"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"No. {song}","text_hash":"0360326014a4"},
-  {"boxes":[{"pages":[["Voice {id}"]],"speaker":"MegaMan","text":"Voice {id}"}],"container":"jukebox_entry","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_entry:0","kind":"speech","line":152,"placeholders":[{"name":"id","spec":"%03d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"Voice {id}","text_hash":"424fa587a11a"},
-  {"boxes":[{"pages":[["DS Stream"]],"speaker":"MegaMan","text":"DS Stream"}],"container":"jukebox_entry","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_entry:1","kind":"speech","line":153,"speaker":"MegaMan","speakers":["MegaMan"],"text":"DS Stream","text_hash":"497ea9904497"},
-  {"boxes":[{"pages":[["DS Audio {page}"]],"speaker":"MegaMan","text":"DS Audio {page}"}],"container":"jukebox_clip_page","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_clip_page:0","kind":"speech","line":158,"placeholders":[{"name":"page","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"DS Audio {page}","text_hash":"b1f642f32ba1"},
   {"boxes":[{"pages":[["ROM CHECK"]],"speaker":"Screen","text":"ROM CHECK"}],"container":"words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","flags":[],"id":"launcher_text:words:3","kind":"screen","line":17,"speaker":"Screen","speakers":["Screen"],"text":"ROM CHECK","text_hash":"1522b83f0f52"},
   {"boxes":[{"pages":[["Add the missing US","ROMs, then restart."]],"speaker":"Screen","text":"Add the missing US ROMs, then restart."}],"container":"words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","flags":[],"id":"launcher_text:words:5","kind":"screen","line":19,"speaker":"Screen","speakers":["Screen"],"text":"Add the missing US ROMs, then restart.","text_hash":"8cb98dc87f2b"},
   {"boxes":[{"pages":[["Use US ROMs and","restart."]],"speaker":"Screen","text":"Use US ROMs and restart."}],"container":"words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","flags":[],"id":"launcher_text:words:6","kind":"screen","line":20,"speaker":"Screen","speakers":["Screen"],"text":"Use US ROMs and restart.","text_hash":"90237046d9b7"},

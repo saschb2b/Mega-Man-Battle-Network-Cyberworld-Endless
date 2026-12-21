@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "BN5's music in a run"
 description: "Where a run plays BN5's songs through BN6's music player (`src/audio/xsong.c`): Before the Boss 0x1C at a guardian's prelude on BN5's areas, its Victory 0x19 and Fanfare 0x1F at a battle won there, Area Liberated 0x18 and One-Turn Win 0x24 on dark layers, Final Battle 0x17 at Nebula Grey's battle."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:48:53Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T02:14:22Z }
 ---
 
 # BN5's music in a run
