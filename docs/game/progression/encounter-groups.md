@@ -3,7 +3,7 @@ type: Design
 title: "Encounter groups"
 description: "The encounter rework, approved 11 November 2026: one pool of virus families across every ROM tagged by what they do, authored constellations beside each area's own battles, an arc per act around a signature family, rewards from the group fought; what replaces the visitors and the deep's coin, what was measured, and the phases."
 tags: [game, progression, multirom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:02:26Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:53:48Z }
 sources:
   - id: cover
     resource: "Owner's call on wall and artillery, src/core/group_pool.c and tests/scenarios/echo_rebuild.py"

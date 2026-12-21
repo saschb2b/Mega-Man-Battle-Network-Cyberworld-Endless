@@ -3,7 +3,7 @@ type: Research
 title: "Which formations players find hard"
 description: "BN4–6 player reports on dodging, cover and target order, with the positions and versions that matter in Endless."
 tags: [game, progression, multirom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:23:33Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:53:48Z }
 sources:
   - id: openings
     resource: "Owner's call on wall and artillery, tests/scenarios/echo_rebuild.py and src/dev/pacing_groups.c"
