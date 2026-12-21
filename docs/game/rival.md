@@ -98,6 +98,10 @@ clearance opens), which only matter to a player who plays on.
    portrait and a single red stripe on the right. He sets the target
    in his own voice. The prize sits below it. The only bright green mark
    is the choice triangle. **Later** starts selected. B leaves too.
+   A single press on MegaMan’s last line closes the greeting. The
+   script ends there. The offer opens when the box closes, even if
+   A is still down. Release A before answering. The first and return
+   visits are checked in `tests/scenarios/battle_duel.py`.
    Talking again goes straight to the same invitation. Only **Race** or
    **Battle** spends the attempt. The clock comes from the same roll as
    Chaud's call. A first race on a vault layer can earn clearance for

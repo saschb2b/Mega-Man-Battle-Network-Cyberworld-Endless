@@ -14,7 +14,7 @@ A = 'press A 4'
 
 STEPS = [
     ('until', 'battle=guardian', 4000),
-    ('restart', '--scene title --guardian 1 --dev onehit,god,quiet'),
+    ('restart', 'CYBERWORLD_STATE_POS=1 --scene title --guardian 1 --dev onehit,god,quiet'),
     ('repeat', 'press START; wait 40', 'title=menu'),
     ('expect', 'cursor=continue'),
     ('repeat', 'press A; wait 40', 'scene=emu'),
@@ -24,6 +24,10 @@ STEPS = [
     ('repeat', 'mash B 40; press UP; mash B 40; press DOWN; mash B 40; press DOWN; mash B 40; press UP', 'phase=results', 30),
     ('repeat', 'press A; wait 20', 'screen=map', 40),         # its RESULT paged
     ('repeat', 'wait 10', 'guardian=HeatMan beaten', 60),
+    ('until', 'chat=open', 300),
+    ('keep', 'pos'),
+    ('do', 'hold RIGHT 30'),                  # the last word holds him too (#1327)
+    ('same', 'pos'),
     ('repeat', A, 'data=fresh', 60),          # A in step through his last word, until his data shows
     ('expect', 'chat=closed'),
     ('do', '; '.join([A] * 4)),               # ... and on through its first second
@@ -34,7 +38,17 @@ STEPS = [
     ('repeat', 'press A; wait 30', 'screen=reward-pick', 40),
     ('expect', 'pick=draft'),
     ('expect', 'hp=200/200'),
-    ('repeat', 'wait 30', 'pickready=yes'),
+    ('expect', 'pickready=no'),
+    ('do', 'wait 20; press DOWN'),            # choosing a row is different from paging dialogue
+    ('expect', 'pickrow=1'),
+    ('expect', 'pickready=yes'),
+    ('do', 'hold UP+A 4; hold A 65'),         # even after browsing, holding or mashing never picks
+    ('expect', 'pickrow=0'),
+    ('expect', 'pickready=no'),
+    ('do', 'mash A 60'),
+    ('expect', 'pickready=no'),
+    ('do', 'wait 20'),
+    ('expect', 'pickready=yes'),
     ('repeat', 'press A; wait 30', 'data=taken', 40),
     ('until', 'exitpad=open', 120),
 ]
