@@ -3,7 +3,7 @@ type: Feature
 title: "The sequence (src/director/boss.c)"
 description: "How the guardian holds the exit behind a cyberbarrier, from the walk into the arena through the battle, Guardian Data and the opening of the path, including the camera and CONTINUE."
 tags: [game, bosses]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T15:12:54Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
 ---
 
 # The sequence (`src/director/boss.c`)
