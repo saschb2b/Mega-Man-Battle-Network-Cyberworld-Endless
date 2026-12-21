@@ -107,14 +107,17 @@ static uint32_t mix(uint32_t k) {
 	return k ^ (k >> 16);
 }
 
+static bool plain_or_cracked(const Encounter *e, int col, int row) {
+	int panel = visitor_panel(e, col, row);
+	return panel == 2 || panel == 3;
+}
+
 /* whether every foe of `e` stands on a plain or a cracked panel of field
  * `field` (BN6's) */
 static bool stands_plain(Encounter *e, int field) {
 	e->field = field;
-	for (int i = 0; i < e->nfoes; ++i) {
-		int p = visitor_panel(e, e->foes[i].col, e->foes[i].row);
-		if (p != 2 && p != 3) return false;
-	}
+	for (int i = 0; i < e->nfoes; ++i)
+		if (!plain_or_cracked(e, e->foes[i].col, e->foes[i].row)) return false;
 	return true;
 }
 
@@ -280,6 +283,17 @@ bool group_arc_battle(uint32_t run_seed, int depth, int biome, bool challenge, E
 	return true;
 }
 
+/* Only on a rebuilt Net. A tough virus can fill the wall slot from
+ * farther back. Move only a true front guard, keeping the shooter off
+ * MegaMan's starting row. The third foe stays on the bottom row and
+ * loot_add_gem never uses the front column. Keep the chosen field. */
+static void screen_artillery(Encounter *e) {
+	if (e->group != 1 + GROUP_WALL || e->nfoes < 2) return;
+	Foe *guard = &e->foes[0], *rear = &e->foes[1];
+	if (guard->col == 3 && rear->col == 5 && plain_or_cracked(e, guard->col, rear->row))
+		guard->row = rear->row;
+}
+
 void group_rebuild_battle(const Rebuild *plan, bool swap, int beat, Encounter *e) {
 	const GroupFam *pool;
 	group_pool(&pool);
@@ -293,6 +307,7 @@ void group_rebuild_battle(const Rebuild *plan, bool swap, int beat, Encounter *e
 		e->field = 0;
 		loot_add_gem(e);
 	} else group_snowed_in(e, run.layer_seed, 0);
+	screen_artillery(e);
 }
 
 /* A rare roll belongs to the battle. Only the local pool uses versions
@@ -338,4 +353,5 @@ void group_endless_battle(int index, const GroupFill *promised, EndlessRoll *rol
 		e->gem_own = own;
 		loot_add_gem(e);
 	} else group_snowed_in(e, run.layer_seed, index);
+	screen_artillery(e);
 }

@@ -174,6 +174,13 @@ MANY = {
         ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'), ('do', 'wipe'), *WIN[1:], *ARRIVE,
         *CONTINUE, *ARRIVE, ('expect', 'remembered!~+0'), ('expect', 'battles=2'),
     ]),
+    'wall': dict(START='--scene emu --seed 3960466367 --run-depth 23 --dev quiet,god', NEEDS=('bn5', 'bn4'),
+                 GUARDS="A rebuilt wall covers its rear partner on the opening panels, including after a CONTINUE.",
+                 STEPS=[
+        *ARRIVE, ('expect', 'formation=wall and artillery'), ('expect', 'formationcount=2'),
+        *CONTINUE, *ARRIVE, ('do', 'battle'), ('until', 'phase=custom', 1200),
+        ('expect', 'enemynames=Dominerd+Catack'), ('expect', 'enemyhp=290'), ('expect', 'enemypanels=41+61'),
+    ]),
     'deep': dict(START=START.replace('depth 20', 'depth 200'), STEPS=[
         *ARRIVE, ('expect', 'formationcount=3'), *CONTINUE, *ARRIVE,
         ('expect', 'formationcount=3'), ('do', 'battle'), ('until', 'phase=custom', 1200),
