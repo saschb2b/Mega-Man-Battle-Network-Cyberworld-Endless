@@ -6,6 +6,7 @@
 const char *friend_patrol_letter(void) {
 	return "Lan,some Navis got\nlost deep in the\nEndless Net.\f"
 	       "I asked Dex and\nGutsMan to bring\nthem back up.\f"
+	       "Dex checks who's\nmissing. GutsMan\ngoes back for them.\f"
 	       "Dex wants to run a\npractice battle with\nyou first.\f"
 	       "Meet GutsMan at a\nlayer entrance,OK?\nDad";
 }
@@ -44,10 +45,10 @@ const char *patrol_waits(void) {
 	if (friendship.habit[FRIEND_GUTS] == 2)
 		return "@M GutsMan! Did you find those lost Navis?|Yep! Got 'em all back up safe!"
 		       "|@M Then who are you waiting for?|...You gonna make me say it?"
-		       "|@M ...|@M C'mon,partner.|Yeah!";
+		       "|@M ...|@M C'mon,partner.|Link up! I've got your back!";
 	return "@M Did you find those lost Navis?|Yeah! Last guy beat me back to the top!"
 	       "|@M You came all the way back here for me?|Don't get any ideas!"
-	       "|First one to the turn wins!!|@M And then?|We wait.";
+	       "|Race you to the top!!|@M But we're going DOWN!|...Then let's link up!";
 }
 
 /* Each passenger has a reason to remember the trip back up. */

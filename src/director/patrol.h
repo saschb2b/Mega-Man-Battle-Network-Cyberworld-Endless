@@ -10,6 +10,7 @@ void patrol_begin(void);
 void patrol_update(void);
 void patrol_battle_frame(void);
 bool patrol_action(void);
+bool patrol_starting(void);
 bool patrol_panel(int *x, int *y);
 void patrol_describe(FILE *f);
 

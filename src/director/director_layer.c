@@ -33,7 +33,6 @@
 #include "platform.h"
 #include "powers.h"
 #include "rivals.h"
-#include "save.h"
 #include "souls.h"
 #include "story_words.h"
 #include "talk.h"

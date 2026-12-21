@@ -142,7 +142,7 @@ static const char *greeting(int who, bool saved) {
 	}
 	if (F.project[who] >= CLUB_HOME)
 		return F.habit[who] == 2 ? "@M You waited for me.|Yeah!|@M Thanks.|...Don't make me say it again." :
-			"That was a tie!!|@M You stopped a step short!|Did not!!";
+			"That was a tie!!|@M We were linked,GutsMan.|That's why it was a tie!!";
 	if (F.project[who] >= CLUB_FRONT)
 		return F.project[who] == CLUB_FRONT ? "I looked back every ten steps.|@M Was he there?|Yeah! The last time he was ten steps AHEAD of me!" :
 			"He beat me to it!|@M What,did he get the virus?|No! He yelled HAMMER before I could!";

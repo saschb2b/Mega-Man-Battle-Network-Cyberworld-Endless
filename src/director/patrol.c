@@ -26,10 +26,7 @@
 #define CLUB F.project[FRIEND_GUTS]
 static Patrol p;
 
-/* A trail on this floor alone. Never add anything to the run. */
-enum { FOOTSTEPS = 32 };
-typedef struct { int u, v, face; } Step;
-static struct { Step path[FOOTSTEPS]; int count, next; } trail;
+bool patrol_starting(void) { return p.scene == LINKING; }
 
 static bool available(void) {
 	return p.scene == WAITING || p.scene == BEND || p.scene == ESCORT;
@@ -96,7 +93,7 @@ void patrol_begin(void) {
 		int floor = (run.depth - 1) % CYCLE_LAYERS + 1;
 		if (layer.boss_layer || (floor != 7 && floor != 16)) return;
 		p.story = (int)(run.seed % 6u) + run.depth / CYCLE_LAYERS * 2 + (floor == 16);
-		scene = ESCORT;
+		scene = ARRIVING;
 	} else {
 		if (layer.boss_layer != (CLUB >= CLUB_FRONT)) return;
 		if (layer.boss_layer) scene = BEND;
@@ -147,12 +144,13 @@ bool patrol_action(void) {
 	if (p.scene == WAITING) return offer();
 	if (p.scene == ESCORT) {
 		if (!talk_start(patrol_passenger(p.story), FACE_NAVI)) return false;
+		p.age = 0;
 		p.scene = LEAVING;
 		return true;
 	}
 	if (!talk_start(patrol_waits(), FACE_GUTS)) return false;
-	p.scene = WALK_HOME;
-	trail.count = trail.next = 0;
+	p.scene = JOINING;
+	p.age = 0;
 	CLUB += CLUB_HOME - CLUB_FRONT;
 	friends_save();
 	return true;
@@ -179,17 +177,23 @@ static void split_up(void) {
 	for (int side = 0; side < 2; ++side) {
 		if (!flag_get(FRIEND_FLAG + side)) continue;
 		flag_clear(FRIEND_FLAG + side);
-		Encounter e = exercise(side);
-		if (e.nfoes != 3 || e.foes[0].id < 0 || e.foes[1].id < 0) return;
-		p.foe = e.foes[1].id;
-		p.swung = p.seen = p.hit = false;
-		p.swing = 0;
+		p.age = 0;
 		p.side = side;
-		p.scene = EXERCISE;
-		p.visible = false;
-		lab_battle_dive(&e);
+		p.scene = LINKING;
+		audio_sfx(SFX_WARP);
 		return;
 	}
+}
+
+static void launch(void) {
+	Encounter e = exercise(p.side);
+	if (e.nfoes != 3 || e.foes[0].id < 0 || e.foes[1].id < 0) { p.scene = WAITING; return; }
+	p.foe = e.foes[1].id;
+	p.swung = p.seen = p.hit = false;
+	p.swing = 0;
+	p.scene = EXERCISE;
+	p.visible = false;
+	lab_battle_dive(&e);
 }
 
 /* Only the exercise's own opposite virus, on the practice snapshot.
@@ -249,32 +253,6 @@ static int camera(unsigned scroll, int point) {
 	return point + (int)((scroll - (unsigned)point + 128u) & 255u) - 128;
 }
 
-/* Follow the walk MegaMan actually takes, including stops, ramps and
- * corners. A teleport or a cleared guardian ends the walk. */
-static void follow(int u, int v) {
-	Step now = { u, v, emu_read8(BN6_PLAYER_FACING) & 7 };
-	int last = (trail.next + FOOTSTEPS - 1) % FOOTSTEPS;
-	Step prev = trail.count ? trail.path[last] : now;
-	int du = abs(u - prev.u), dv = abs(v - prev.v);
-	if (du > 20 || dv > 20 || !director_guardian_waiting()) { p.scene = GONE; return; }
-	if (!trail.count || du || dv) {
-		trail.path[trail.next] = now;
-		trail.next = (trail.next + 1) % FOOTSTEPS;
-		if (trail.count < FOOTSTEPS) ++trail.count;
-	}
-	for (int n = 1; n <= trail.count; ++n) {
-		Step q = trail.path[(trail.next + FOOTSTEPS - n) % FOOTSTEPS];
-		int dx = q.u - u, dy = q.v - v;
-		if (dx * dx + dy * dy < 27 * 27) continue;
-		p.x = p.px + dx;
-		p.y = p.py + dy;
-		p.pose = q.face + (du || dv ? 8 : 0);
-		p.age = 1;
-		return;
-	}
-	p.age = 0;
-}
-
 static void locate(void) {
 	uint8_t io[32];
 	emu_read_bytes(0x04000000u, io, sizeof io);
@@ -285,18 +263,30 @@ static void locate(void) {
 	p.py = 80 + v - camera(bg.vofs, v);
 	p.x = p.px + p.wx + p.wy - u;
 	p.y = p.py + (p.wy - p.wx) / 2 - p.z - v;
-	p.exit_x = p.px + D.start_x + D.start_y - u;
-	p.exit_y = p.py + (D.start_y - D.start_x) / 2 - p.z - v;
-	if (p.scene == WALK_HOME) follow(u, v);
 	p.near = available() && in_reach();
 	p.visible = true;
 }
 
+/* Only the transition into a confirmed exercise holds field input.
+ * The rendezvous and the travellers leave MegaMan free to keep going. */
+static void transfer(void) {
+	if (++p.age == 1 && p.scene != LINKING) audio_sfx(SFX_WARP);
+	if (p.scene == LEAVING) {
+		if (p.age == 25) audio_sfx(SFX_WARP);
+		if (p.age >= 50) p.scene = GONE;
+		return;
+	}
+	if (p.age == 24) audio_sfx(SFX_MATERIALIZE);
+	if (p.age < TRANSFER_TICKS) return;
+	if (p.scene == LINKING) launch();
+	else p.scene = p.scene == ARRIVING ? ESCORT : GONE;
+}
+
 void patrol_update(void) {
-	if (!p.scene) return;
 	pet_patrol_read();
+	if (!p.scene) return;
 	p.visible = false;
-	if (D.warping || D.in_battle || D.area_card || cinema_busy() ||
+	if (!on_map() || D.warping || D.in_battle || D.area_card || cinema_busy() ||
 	    emu_read8(BN6_WARP_PENDING) || emu_read8(BN6_FADE_ACTIVE) == 1) return;
 	p.tick = (p.tick + 1) % 28800;
 	if (p.scene == COUNTING && p.age < 120) ++p.age;
@@ -305,7 +295,7 @@ void patrol_update(void) {
 	if (p.scene == PICK_END) split_up();
 	else if (p.scene == EXERCISE) finish();
 	else if (p.scene == COUNTING) p.scene = p.won ? GONE : WAITING;
-	else if (p.scene == LEAVING && ++p.age >= 76) p.scene = GONE;
+	else if (p.scene == JOINING || p.scene == LEAVING || p.scene == ARRIVING || p.scene == LINKING) transfer();
 }
 
 void director_draw_patrol(void) {
@@ -317,8 +307,10 @@ void director_draw_patrol(void) {
 
 void patrol_describe(FILE *f) {
 	if (!p.scene) return;
-	static const char *const title[] = { "gone", "waiting", "pick", "fight", "count", "bend", "together", "escort", "leaving" };
+	static const char *const title[] = { "gone", "waiting", "pick", "fight", "count", "bend", "together", "escort", "leaving", "linking", "arriving" };
 	fprintf(f, "patrol %s at %d %d side %d club %u\n", title[p.scene], p.wx, p.wy, p.side, CLUB);
+	if (p.scene == JOINING || p.scene == LINKING || p.scene == ARRIVING || p.scene == LEAVING)
+		fprintf(f, "transfer %d\n", p.age);
 	if (p.scene == EXERCISE && D.lab)
 		fprintf(f, "patrolface %s\n", emu_read8(BN6_T1_OBJECTS + BN6_T1_FLIP) ? "left" : "right");
 	if (p.scene == ESCORT || p.scene == LEAVING) fprintf(f, "passenger %d\n", p.story % 6);

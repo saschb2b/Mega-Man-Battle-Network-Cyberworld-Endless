@@ -3,7 +3,7 @@
  * map, it starts as the next frame's update begins: the core's whole state
  * and the director's are kept, then BN6 fights the battle as any other,
  * with the blow that would delete MegaMan ending it (battle_spare.h). Its
- * frames are its own: nothing of the director's runs in them, so nothing
+ * frames are its own. The rescue drill can animate its partner here. Nothing
  * of the battle is counted. When BN6 is back on its map both are put back,
  * and the update the battle took the place of runs then: the run's game
  * is byte for byte what it was. */

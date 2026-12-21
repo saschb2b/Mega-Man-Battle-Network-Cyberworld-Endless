@@ -96,6 +96,10 @@ exercise near a layer entrance. The new kid volunteers for the drill.
 Later GutsMan comes back for MegaMan himself, and they cross paths
 again as he guides other travellers up from the depths.
 
+[Why Dad calls each friend](last-one-back.md#why-dad-calls-each-friend)
+connects each pair’s plans to a job in the deep Net. Only the rescue
+patrol is playable in this pass.
+
 For the next friendship, start with something the writer would
 only tell Lan. Give the Navi a different part of the story to
 notice. Let an ordinary object carry the memory across visits.

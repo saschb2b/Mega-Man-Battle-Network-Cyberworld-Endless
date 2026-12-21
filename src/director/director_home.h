@@ -13,6 +13,7 @@
 #include "director_gate.h"   /* (its Net Square gate, another) */
 #include "director_jobs.h"   /* (jobs at home, its other part) */
 #include "friends.h"
+#include "lab_battle.h"   /* shared by the keeper, sparring and the rescue drill */
 #include "patrol.h"
 #include "run.h"
 

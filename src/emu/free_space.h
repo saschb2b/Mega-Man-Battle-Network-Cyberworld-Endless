@@ -51,11 +51,11 @@
 #define FREE_TOWN            (EMU_FREE + 0x058000u)  /* the town's scripts, text and tables (mapslot.c) */
 #define FREE_LAN_HP          (EMU_FREE + 0x060000u)  /* Lan's HP's, then Lan's house's in its second half (mapslot.c, lanhp.c, lan_house.c) */
 #define FREE_INDOORS         (EMU_FREE + 0x068000u)  /* home's other places (mapslot.c, indoors.c, aster_land.c, ...) */
-#define FREE_CAFE_GARDEN     (EMU_FREE + 0x078000u)  /* The NetCafe's counter, lounge and return ring (hp_map.c) */
+#define FREE_CAFE_GARDEN     (EMU_FREE + 0x078000u)  /* The NetCafe or washroom tiles, rebuilt at the door (hp_map.c) */
 #define FREE_CAFE_GARDEN_END (EMU_FREE + 0x07D000u)
-#define FREE_CAFE_WALLS      (EMU_FREE + 0x07D000u)  /* The NetCafe's perimeter and desks (coords.c) */
+#define FREE_CAFE_WALLS      (EMU_FREE + 0x07D000u)  /* Walls and obstacles for the active side of the WC door (coords.c) */
 #define FREE_CAFE_WALLS_END  (EMU_FREE + 0x07E000u)
-#define FREE_CAFE_FOLK       (EMU_FREE + 0x07E000u)  /* The NetCafe's company, link and music (mapslot.c) */
+#define FREE_CAFE_FOLK       (EMU_FREE + 0x07E000u)  /* Company, warps and music for both the café and washroom (mapslot.c) */
 #define FREE_CAFE_FOLK_END   (EMU_FREE + 0x07F000u)
 #define FREE_CAFE_SKY        (EMU_FREE + 0x07F000u)  /* The moving cups beyond the NetCafe (cafe_sky.c) */
 #define FREE_CAFE_SKY_END    (EMU_FREE + 0x080000u)
@@ -179,7 +179,7 @@
 #define FREE_ATTACK_FAMILIES_END (EMU_FREE + 0x600400u)
 #define FREE_CHIP_MOVED      (EMU_FREE + 0x600400u)  /* the chips' moved code and its tables (what it draws: FREE_CHIP_ART) (xchips_code.c) */
 #define FREE_CHIP_MOVED_END  (EMU_FREE + 0x640000u)
-#define FREE_TEAM_SOULS      (EMU_FREE + 0x640000u)  /* Team ProtoMan's Souls (BN5's 1-6) in BN6's engine: their moved code, their sprites and art, their loadouts, and the Souls' arm rows grown past Team Colonel's room (soul_room.h lays it out) (soulcode.c, soullook.c, soulpower.c) */
+#define FREE_TEAM_SOULS      (EMU_FREE + 0x640000u)  /* Team ProtoMan's Souls (BN5's 1-6) in BN6's engine: their moved code, their sprites and art, their loadouts, and the Souls' arm rows grown past Team Colonel's room (soul_room.h lays it out) (soulcode.c, soullook.c, soulpower.c, ...) */
 #define FREE_TEAM_SOULS_END  (EMU_FREE + 0x6A0000u)
 #define FREE_CHIP_ART        (EMU_FREE + 0x6A0000u)  /* what BN5's chips' moved code draws (XC_ART: its sprites, a place each) (xchips_code.c) */
 #define FREE_CHIP_ART_END    (EMU_FREE + 0x700000u)

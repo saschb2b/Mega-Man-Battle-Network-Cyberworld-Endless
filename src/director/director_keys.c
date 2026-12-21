@@ -585,7 +585,7 @@ uint32_t director_keys(uint32_t keys) {
 	keys = director_den_after(keys);
 	talk_only_update();
 	/* (a field of the Net Square's gate open over the game) */
-	if (home_gate_holds()) return 0;
+	if (home_gate_holds() || (D.active && !D.town && patrol_starting())) return 0;
 	/* (Operation Battle: player drives the 3-chip bar & lane stance, AI drives MegaMan) */
 	if (op_battle_active()) return op_battle_keys(keys);
 	/* (A's reach: BN6's own in the real world, its checks a cell deep;

@@ -379,7 +379,8 @@ MEET = [('do', 'wait 190; mash A 400; wait 60'), ('repeat', 'mash A 65; wait 40'
 GEAR = 'hp zenny bugfrags folder chips battles viruses'
 HELLO = ('do', 'by patrol; wait 22; press A; wait 80')
 TEAM = [('expect', 'patrol~waiting'), ('keep', GEAR), HELLO, ('repeat', 'press A; wait 75', 'choice=1/3', 25)]
-START_DRILL = [('do', 'wait 60; press A; wait 255'), ('until', 'turn=1', 600)]
+START_DRILL = [('do', 'wait 60; press A; wait 20'), ('expect', 'patrol~linking'),
+               ('do', 'wait 235'), ('until', 'turn=1', 600)]
 SWING = [('do', 'press START; wait 10; press A; wait 174'), ('expect', 'enemyhp=2')]
 RESULT = ('repeat', 'press A; wait 40', 'patrol~count', 25)
 MANY['club-promise']['STEPS'] += [('restart', DIVE)] + MEET + [('expect', 'patrol~waiting')]
@@ -401,8 +402,8 @@ MANY['rescue-front'] = dict(
         ('do', 'mash B 208; wait 45'), RESULT, ('expect', 'patrol~side 0 club 4'), PAGED, FREE, ('same', GEAR),
         ('restart', DIVE.replace('depth 1', 'depth 3')),
     ] + MEET + [
-        ('expect', 'patrol~bend'), HELLO, ('expect', 'patrol~together'), PAGED, FREE,
-        ('do', 'hold UP+LEFT 23; wait 10'), ('expect', 'patrol~club 6'),
+        ('expect', 'patrol~bend'), HELLO, ('expect', 'patrol~together'), ('expect', 'patrol~club 6'),
+        PAGED, FREE, ('do', 'hold UP+LEFT 23; wait 20'), FREE,
     ] + [step for depth in (7, 16) for step in [
         ('restart', DIVE.replace('depth 1', f'depth {depth}')), *MEET,
         ('expect', 'patrol~escort'), ('expect', f'passenger={2 if depth == 7 else 3}'), ('keep', GEAR), HELLO, ('expect', 'patrol~leaving'), PAGED, FREE,
@@ -425,4 +426,22 @@ MANY['rescue-practice'] = dict(
     ] + START_DRILL + [
         ('do', 'press START; wait 10; press A; wait 60'), ('until', 'patrol~count', 3000),
         ('expect', 'patrol~club 0'), PAGED, FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
+    ])
+
+MANY['rescue-off'] = dict(
+    GUARDS="A checkpoint with all three letters restores an ordinary inbox with the friendship preview disabled.",
+    START=HOME.replace('friends=3', 'friends=4'), STEPS=ARRIVED + [
+        ('expect', 'mail=3 unread 2'), ('keep', 'chips folder'),
+    ] + SAVE + [
+        ('restart', 'CYBERWORLD_FRIENDS=0 CYBERWORLD_STATE_POS=1 --scene title'),
+    ] + RESUME + [
+        ('until', "place=Lan's HP", 1200), ('do', 'wait 120'), FREE,
+        ('expect', 'mail=0 unread 0'), ('same', 'chips folder'),
+    ])
+
+MANY['rescue-leave'] = dict(
+    GUARDS="Leaving from the first Custom screen cancels the hammer and leaves the exercise open.",
+    START=DRILL, STEPS=MEET + TEAM + START_DRILL + [
+        ('do', 'wait 60; press L; wait 60'), RESULT, ('expect', 'hammer~ready target 133 tick 0'),
+        PAGED, FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
     ])

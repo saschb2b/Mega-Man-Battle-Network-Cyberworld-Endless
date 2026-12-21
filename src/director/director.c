@@ -35,7 +35,6 @@
 #include "duel_words.h"
 #include "encounter.h"
 #include "events.h"
-#include "lab_battle.h"
 #include "gamecall.h"
 #include "guardians.h"
 #include "loot.h"
