@@ -365,8 +365,8 @@ def teams(gba, ds, view, files, h):
     frames = 0
     for i in (60, 62, *range(64, 78)):
         folder = 'b' if 64 <= i <= 68 else 'k' if i in (70, 72, 73, 74) else 'a'
-        if folder == 'b':
-            name = f'data/rom/b/man{i + 0x50:x}.bin'
+        if folder == 'b' or i == 62:
+            name = f'data/rom/{folder}/man{i + 0x50:x}.bin'
             lo, hi = files[name]
             dest = word(view, bodies + i * 4) - BUS
             check(view[dest:dest + hi - lo] == ds[lo:hi], name)
@@ -378,7 +378,7 @@ def teams(gba, ds, view, files, h):
     for field, stride in (('FACES', 256), ('PALS', 32)):
         src, dest = h['SOUL_' + field], h['VIEW_' + field]
         check(ds[src:src + 12 * stride] == view[dest:dest + 12 * stride], field)
-    print('Both teams: 108 original HP values, five field sprites and portraits, twelve Soul faces and palettes')
+    print('Both teams: 108 original HP values, six field sprites and portraits, twelve Soul faces and palettes')
 
 
 def crosses(gba, ds, view, files, h):

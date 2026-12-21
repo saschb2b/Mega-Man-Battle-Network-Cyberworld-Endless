@@ -36,6 +36,7 @@ typedef struct {
 	int cursor;                     /* highlighted slot 0..2 */
 	int col_order;                  /* OP_COL_BACK, OP_COL_MID, OP_COL_FRONT */
 	int pa_id;                      /* > 0 when all 3 live slots form a Program Advance */
+	enum { OP_POWER_SET, OP_POWER_NEEDED, OP_POWER_RUNNING } power;
 	uint16_t pending_chip;          /* chip currently injected in BN6_BATTLE_HAND, 0xFFFF none */
 	int mode, mode_ticks;           /* Lab order and its time left (FinalGun fires at zero) */
 	int pending_frames;             /* frames waiting for MegaMan AI to execute pending_chip */

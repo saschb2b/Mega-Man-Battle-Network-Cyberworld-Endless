@@ -61,7 +61,7 @@ void pet_menu_frame(uint32_t *px);
  * field is kept from, so the map's name label is not in the field under
  * the menu (pet_menu_frame.c); called by emu_picture_prepare */
 void pet_menu_label(void);
-/* Whether the map's picture was kept for the menu to stand on (BN6's teal where not) */
+/* Whether the map's picture was kept for the menu to stand on */
 bool pet_menu_field_kept(void);
 /* The state in words: `petmenu at ENTRY` while it is up, `petfield kept`
  * or `none`, the field behind it, and `petpicture kept` or `live`, BN6's

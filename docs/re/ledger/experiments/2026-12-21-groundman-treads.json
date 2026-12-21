@@ -1,0 +1,8 @@
+{
+  "feature": "Guardian field poses",
+  "date": "2026-12-21",
+  "name": "Find GroundMan’s missing treads in the idle battle",
+  "result": "The nine upper objects and the three lower objects in Gregar USA matched list 0 entry 0x37 and list 4 entry 0x4E. Both idle at the same origin.",
+  "meaning": "Play both sprites together and mirror them as a pair on the field.",
+  "link": "../rom/graphics.md"
+}

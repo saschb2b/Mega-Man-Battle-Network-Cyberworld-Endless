@@ -34,6 +34,16 @@ def mode(chip, damage):
 
 
 MANY = {
+    'sp-power': dict(
+        GUARDS="CosmoMan SP uses its attack power when Real-Op deals it straight to the field.",
+        START=START, NEEDS=('bn4', 'bn5'),
+        STEPS=ARRIVE + [('do', 'chip 516 C 30; wait 2')] + FIELD + BATTLE + [
+            ('expect', 'ophand=516 516 516'),
+            ('do', 'press A'),
+            ('expect', 'opchip=516'),
+            ('expect', 'oppower=80'),
+        ],
+    ),
     'editor': dict(
         GUARDS="Only the Real-Op editor lends the three commands. Its edits stay in this visit, BugChain stays out of both packs.",
         START=START, NEEDS=('bn4', 'bn5'),

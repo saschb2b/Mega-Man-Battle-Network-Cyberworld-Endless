@@ -3,7 +3,7 @@ type: Design
 title: "SciLab Link Relay and Real Operation"
 description: "Operation Battle (BN4.5/BN5 Real Operation) replicated inside BN6's battle engine as the SciLab Link Relay spawnable event (Protocols 1–3) and an unlocked Battle Lab toggle."
 tags: [game, battle, events]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T15:01:30Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:23:15Z }
 ---
 
 # SciLab Link Relay and Real Operation
@@ -68,6 +68,10 @@ bottom of the screen.
     long fights never soft-lock.
   - Spending from full releases the [gauge's full flag](../rom/battle.md)
     so the game charges again from the amount left (issue #1130).
+  - Real-Op deals straight to the field. For a chip with calculated power,
+    the [battle routine](../rom/online.md) runs before the first chance
+    to use it. The Lab checks CosmoMan SP at 80 on a fresh save. The
+    record's 1145 selects the routine. Armed boosts stay separate.
   - Program Advances are matched live across the 3 slots by reading BN6's own PA
     recipe list (`BN6_PA_LIST_REF`, covering BN6, BN5, and BN4 recipes).
 - **Autonomous MegaMan AI (`src/director/op_battle_ai.c`):**

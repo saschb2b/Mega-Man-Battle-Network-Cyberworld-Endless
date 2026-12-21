@@ -3,7 +3,7 @@ type: ROM Map
 title: "Double Team DS and the BN5 slot"
 description: "How the US Double Team DS cartridge supplies the BN5 slot, which bytes match Team Colonel and how to verify the differences."
 tags: [rom, bn5, multirom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T13:32:34Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
 sources:
   - id: ds
     resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
@@ -53,7 +53,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`62fc8fd7673f71ef9466dacec401fd01da8cd084` before exposing it. The
+`293306f8894236ff85231d5847229620aeae090e` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 **Both teams' cards.** A match somewhere in the file does not establish
@@ -237,17 +237,24 @@ use these attacks for a timed UNITE in Cyberworld Endless.
 
 ## Bodies and dialogue
 
-The allocation entries for the five extra field sprites and portraits
+The allocation entries for the bystander and five extra Navis
 give the following file offsets. The last two columns locate the
 resources through the prepared lists, in bytes from the start of the view.
 
 | Navi | Files (hex suffix) | man | face | Body in view | Face in view |
 | --- | --- | --- | --- | --- | --- |
+| Yellow bystander | 8e | 0x527C00 | 0x46EC00 | 0x500000 | 0x505140 |
 | GyroMan | 90 | 0xABB200 | 0xA9F800 | 0x3A0000 | 0x3D57A0 |
 | SearchMan | 91 | 0xAC9E00 | 0xAA0E00 | 0x3AEA18 | 0x3D6C28 |
 | NapalmMan | 92 | 0xAD3C00 | 0xAA2000 | 0x3B864C | 0x3D7C78 |
 | MagnetMan | 93 | 0xADD000 | 0xAA3200 | 0x3C1984 | 0x3D8CD0 |
 | Meddy | 94 | 0xAE9400 | 0xAA4C00 | 0x3CDCB4 | 0x3DA51C |
+
+Slot 62 had Mr. Prog's `man85.bin` with the yellow Navi's `face8e.bin`
+(#1330). The duplicate body pointers at view offsets `0x32C8C` and
+`0x32C90` now share the 0x2E9C bytes of `data/rom/a/man8e.bin`.
+`tools/bn5_ds.py` compares the whole sprite with its allocation.
+On End Area, depth 2, seed 1, use `by npc` and talk to the bystander.
 
 GyroMan's dialogue showed stray tiles across the board and text. DS
 portraits store rest, blinking and speech as separate animations. BN6

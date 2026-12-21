@@ -315,9 +315,21 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     {
       "date": "2026-12-21",
       "what": "Located the Order Points digits and bar masks in Double Team DS and checked the loaded gauge at zero through eight points."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "Traced Gregar's chip power refresh to the two native hands and checked how NumberBall and Muramasa find the player whose HP counts."
     }
   ],
   "experiments": [
+    {
+      "feature": "Double Team DS as a BN5 source",
+      "date": "2026-12-21",
+      "name": "Compare the bystander’s field body and dialogue portrait",
+      "result": "The prepared body at slot 62 was man85.bin, while the face was face8e.bin. The allocation table identifies the matching 11932-byte man8e.bin at 0x527C00.",
+      "meaning": "Pair the files with suffix 8e and compare the body with its full DS allocation.",
+      "link": "../rom/bn5-ds.md"
+    },
     {
       "feature": "Double Team DS as a BN5 source",
       "date": "2026-12-21",
@@ -325,6 +337,22 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "result": "The US DS image has a single exact match for each Team Colonel range. The prepared view lacked the digit and bar for one point. Both reads match at all nine counts after loading the contiguous tables.",
       "meaning": "Load both ranges in full. A missing tile and mask could hide spendable points without changing the balance.",
       "link": "../rom/bn5-ds.md"
+    },
+    {
+      "feature": "Guardian field poses",
+      "date": "2026-12-21",
+      "name": "Find GroundMan’s missing treads in the idle battle",
+      "result": "The nine upper objects and the three lower objects in Gregar USA matched list 0 entry 0x37 and list 4 entry 0x4E. Both idle at the same origin.",
+      "meaning": "Play both sprites together and mirror them as a pair on the field.",
+      "link": "../rom/graphics.md"
+    },
+    {
+      "feature": "PET menu",
+      "date": "2026-12-21",
+      "name": "Separate opening the PET from returning to it",
+      "result": "On Panel 4 the transition to state 0 retained the map. Returning from ChipFolder passed through a black map frame to state 0x14. Palette 13 entry 1 tracked both icon fades.",
+      "meaning": "Keep the opening picture throughout the visit and fade the field and the Navi Log emblem with the icons.",
+      "link": "../rom/pet-and-second-screen.md"
     },
     {
       "feature": "The Virus Battler",

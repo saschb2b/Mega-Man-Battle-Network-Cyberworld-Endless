@@ -3,7 +3,7 @@ type: Feature
 title: "The sequence (src/director/boss.c)"
 description: "How the guardian holds the exit behind a cyberbarrier, from the walk into the arena through the battle, Guardian Data and the opening of the path, including the camera and CONTINUE."
 tags: [game, bosses]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T15:12:54Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
 ---
 
 # The sequence (`src/director/boss.c`)
@@ -26,6 +26,15 @@ holds the one way through. His Guardian Data opens it.
 | Reward | The map replaces the red Boss mark with the crystal. The route and L lead to it. For the first second of control (`REWARD_SEEN`) no A takes it. An A held then must be released. When the exit leads [home](../../world/home/lans-hp.md), only max HP rises here. The full heal comes after the greeting. Two players paging the last word had taken it from a panel and a half away after only 5 and 14 frames (session 78). |
 | Unlock and open | Once the pick and its last box finish, the camera looks back down the path. On frame 36 BN6 opens the barrier with its own sound and the warp is enabled. The camera holds on the clear path, then returns control on frame 84. Calls and mail wait until then. The player walks onto the pad. |
 
+The first step inside the room starts the encounter. The extra panel
+in `near_arena(1)` keeps random encounters away on the approach.
+During the greeting and last word, `CINEMA_LINES` passes only A and B.
+The direction keys used for questions let MegaMan walk out of the
+shot while a guardian spoke (#1327, #1331). In
+`tests/scenarios/guardian_position.py` neither DiveMan nor SpoutMan
+speaks while MegaMan waits on the bridge. Once inside, MegaMan stays
+beside the guardian through the conversation.
+
 [Legends](legends.md) and [super bosses](super-bosses.md) have their own
 approaches, poses and departures. They share the passage, the crystal and
 the opening. The [tournament](../tournament.md) has its own ring and
@@ -37,7 +46,7 @@ it follows MegaMan. Its follow pointer stays in place. The field keeps its own l
 approach to the barrier, the face-off, the crystal and the opening.
 Only [Nebula Grey](legends.md) pulls the edges into shadow, in time
 with the tremors around his flame. BN6 draws the beam, barrier, warp and map
-actors. For the four legends and Gregar, `boss_actor.c` plays the
+actors. For GroundMan, the four legends and Gregar, `boss_actor.c` plays the
 parts of the battle sprite at the panel's position on the screen.
 An early pose flag at login keeps the small actor out of the beam.
 Grey keeps his flame. If the sprite is unavailable the map actor
