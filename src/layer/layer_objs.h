@@ -186,8 +186,15 @@ int lib_darkloid_prize(int ai, int tier);
 int layer_heard_flag(LayerObjs *out, int type);
 /* A layer's Red Data offer, if it has a spare green data. Zero chip
  * where there is no offer. Both the prize and the risk survive CONTINUE. */
-typedef struct { int chip; char code; bool trapped; } RedData;
+typedef struct {
+	int chip, slot;          /* the prize and the green data it replaces (-1 until found) */
+	char code;
+	bool trapped, replaces_chip;
+} RedData;
 RedData loot_red_data(void);
+/* Consider a regular find after protected rewards have been assigned.
+ * Prefer an ordinary chip to replacing zenny or BugFrags. */
+void red_data_consider(RedData *red, const NetObj *o, int slot, bool chip);
 /* One plain green crystal can turn red after the protected prizes have
  * their places. Keep its NPC slot, data index and taken flag. */
 void layer_red_data(LayerObjs *out, MysteryData *md, NpcList *npcs, const int *slots);

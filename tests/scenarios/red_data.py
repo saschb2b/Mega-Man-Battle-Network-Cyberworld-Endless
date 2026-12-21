@@ -23,6 +23,13 @@ CONTINUE = [
 ]
 
 MANY = {
+    # Two plain greens. Leave the first one's 75 zenny alone and
+    # replace the chip in the second one.
+    'keep-zenny': dict(START=LAYER.format(25), STEPS=[
+        ('do', 'wait 150; mash A 300; wait 60; by green; wait 20; press A; wait 120; mash A 90; wait 40'),
+        ('expect', 'greentaken=1'), ('expect', 'zenny=75'), ('expect', 'chips=30'),
+        ('do', 'by red; wait 15'), *OPEN, ('expect', 'choice=1/2'), ('expect', 'redtaken=0'),
+    ]),
     'leave': dict(START=TRAP, STEPS=OFFER + [
         ('keep', 'chips subchips'),
         ('do', 'press A; wait 45'), ('expect', 'held=none'),

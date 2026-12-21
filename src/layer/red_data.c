@@ -21,7 +21,7 @@
 /* Roll the coin before the chip. Different catalogues, or the All *
  * helper, must never change which data are trapped. */
 RedData loot_red_data(void) {
-	RedData red = { 0 };
+	RedData red = { .slot = -1 };
 	if (run.depth < 2 || run.side_kind != LAYER_NORMAL || is_boss_depth(run.depth) || layer.dark) return red;
 	uint32_t saved = rng_state();
 	rng_seed(run.layer_seed ^ 0x5245444Du);
@@ -63,19 +63,22 @@ static void crystal_palette(bool red) {
 	emu_write(gold, bank, sizeof bank);
 }
 
-static int loose_green(const LayerObjs *out) {
-	for (int k = 0; k < out->nmd; ++k) {
-		const NetObj *o = &layer.obj[out->md_obj[k]];
-		if (out->md_colour[k] == MYSTERY_GREEN && !o->prize && !o->param) return k;
+void red_data_consider(RedData *red, const NetObj *o, int slot, bool chip) {
+	if (!red->chip || red->replaces_chip || o->param || o->prize) return;
+	if (chip || red->slot < 0) {
+		red->slot = slot;
+		red->replaces_chip = chip;
 	}
-	return -1;
 }
 
 void layer_red_data(LayerObjs *out, MysteryData *md, NpcList *npcs, const int *slots) {
 	out->red_trap_flag = 0;
-	int k = loose_green(out);
 	RedData red = loot_red_data();
-	bool here = red.chip && k >= 0 && out->nchoices < LAYER_MAX_CHOICES;
+	for (int i = 0; i < out->nmd; ++i)
+		if (out->md_colour[i] == MYSTERY_GREEN)
+			red_data_consider(&red, &layer.obj[out->md_obj[i]], i, md[i].content[0] == 1);
+	int k = red.slot;
+	bool here = k >= 0 && out->nchoices < LAYER_MAX_CHOICES;
 	claims_begin("Red Data");
 	crystal_palette(here);
 	claims_end();

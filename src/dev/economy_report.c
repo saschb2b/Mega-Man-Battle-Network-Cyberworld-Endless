@@ -262,7 +262,8 @@ static void purple_find(LayerTally *t, int depth) {
 /* The layer's Mystery Data, every one opened: what each holds, but the
  * one a RegUp or a ScrtData takes (layer_objs.c, fill_mystery) */
 static bool layer_mystery(LayerTally *t, int depth, int *fragments) {
-	bool fight = false;
+	LootFind finds[MAX_OBJS];
+	int n = 0;
 	RedData red = loot_red_data();
 	bool reg = layer_regup(depth, LAYER_NORMAL) > 0;
 	bool frag = *fragments < 3 && depth >= 4 && rng_range(0, 99) < 35;
@@ -273,26 +274,26 @@ static bool layer_mystery(LayerTally *t, int depth, int *fragments) {
 		if (o->param == MD_PURPLE) { purple_find(t, depth); continue; }
 		if (reg && o->param >= 1) { reg = false; t->md_keys += 1; continue; }
 		if (frag) { frag = false; ++*fragments; t->md_keys += 1; continue; }
-		LootFind f = loot_mystery_roll(o->param, depth);
-		if (red.chip && !o->param && !o->prize) {
+		finds[n] = loot_mystery_roll(o->param, depth);
+		red_data_consider(&red, o, n, finds[n].kind == LOOT_FIND_CHIP);
+		++n;
+	}
+	for (int k = 0; k < n; ++k) {
+		LootFind f = finds[k];
+		if (k == red.slot) {
 			t->red += 1;
 			t->red_mega += chip_pool_class(red.chip) == 1;
 			t->red_fit += red.code == loot_folder_code(red.chip, true);
 			t->md[0] -= 1;
+			if (red.trapped) { t->traps += 1; continue; }
 			f = (LootFind){ LOOT_FIND_CHIP, red.chip, red.code };
-			red.chip = 0;
-			if (red.trapped) {
-				fight = true;
-				t->traps += 1;
-				continue;
-			}
 		}
 		if (f.kind == LOOT_FIND_CHIP) { gain_chip(t, f.value, f.code); t->md_chip += 1; t->md_id[(unsigned)f.value & CHIP_ID_MASK] += 1; }
 		else if (f.kind == LOOT_FIND_ZENNY) { t->md_zenny += f.value; zenny_run += f.value; }
 		else if (f.kind == LOOT_FIND_BUGFRAGS) t->md_frags += f.value;
 		else t->md_hpmem += 1;
 	}
-	return fight;
+	return red.slot >= 0 && red.trapped;
 }
 
 /* The Net Dealer's stock, as layer_objs.c's install_begin asks for it;

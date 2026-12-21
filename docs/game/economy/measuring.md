@@ -52,11 +52,19 @@ Assumptions, each a number in the code and said in the report's header:
 | The areas | BN6's alone, threat 0, no helpers | where BN5's or BN4's dress an area, half the chips are that game's of the same tiers: the table below |
 
 **[Red Data](../../world/level-design/red-data.md).** The report risks
-every red crystal. Count one find in place of a green one and pay either
+every red crystal. As on the layer, prefer a green chip, falling back
+to the first plain green. Count one find in its place and pay either
 its chip or a won battle's drops. Draw the extra battle after the usual
 fights to keep the comparison on the same random encounters. The table
 also shows how many chips using Untrap on every offer would secure,
 before the cost of buying them.
+
+On 21 December 2026, 300 runs of the first cycle averaged 3.7 red
+crystals, about 1.7 with Megas. With all three games, act 3 averaged
+5,685 zenny when the first loose green turned red. Preferring a chip
+raised that to 5,770, above the 5,712 floor. On seed 25, layer 2, the
+first green keeps its 75 zenny and the chip on another panel turns red
+(`red-data/keep-zenny`).
 
 **The older Net's half** (since 12 November 2026, [BN4's chips in a
 run](../../multirom/bn4-chips.md), unit 7). The report's last table lists

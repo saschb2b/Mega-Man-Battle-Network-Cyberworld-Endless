@@ -47,8 +47,11 @@ an Unlocker and can hold a Spin or a Mega. Shop prices stay the same.
 Starting on layer 2, each ordinary layer with a spare green crystal has
 a one-in-three chance to turn one red. Skip guardians, dark boards and
 side trips. Keep the same panel and collection flag. Place the RegUp,
-Spin, ScrtData, ColrData, keys and set-piece rewards first. The layer
-seed rolls the risk before the chip, independently of other finds.
+Spin, ScrtData, ColrData, keys and set-piece rewards first. Prefer
+replacing a green chip. Only replace zenny or BugFrags when no plain
+green holds a chip. The owner chose this after the first eligible
+crystal cost too much shopping money in act 3. The layer seed rolls
+the risk before the chip, independently of other finds.
 CONTINUE preserves both the outcome and whether the crystal is gone.
 
 The [core loop](../../game/core-loop.md) puts preparation and pressing
