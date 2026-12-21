@@ -1839,6 +1839,17 @@
   "reconnect_text:reconnect_text_trying.words": {
    "line": 13
   },
+  "red_data_words:offer": {
+   "comment": "Put the odds on the action. The chip stays hidden until the receipt. Leave is first. B goes there too, even from the Untrap row.",
+   "line": 14
+  },
+  "red_data_words:offer.labels": {
+   "line": 15
+  },
+  "red_data_words:red_data_words": {
+   "comment": "Check the live SubChip flag first, before looking in the Pack. A PET activation already spent the item. A held one costs one only on Untrap. Both go straight to the same prize as a successful risk.",
+   "line": 27
+  },
   "relay_words:relay_dad_call": {
    "header": "Dad's call the first time a profile meets a SciLab Link Relay.",
    "line": 30
@@ -2544,10 +2555,10 @@
   },
   "subchip_text:heal": {
    "comment": "r0 stays the item ID for the question and for TakeItem. Snapshot the gain here, before the HP counter starts moving.",
-   "line": 70
+   "line": 74
   },
   "subchip_text:subchip_install": {
-   "line": 92
+   "line": 96
   },
   "super_lines:bass_meeting": {
    "line": 18
@@ -3297,7 +3308,7 @@
    "comment": "SubChip, in the PET's own screen (docs/rom/pet-and-second-screen.md). Keep BN6's held counts, check at full HP, confirmation and TakeItem.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 7,
+   "lines": 8,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "subchip_text"
@@ -3443,6 +3454,15 @@
    ],
    "speaker": "Bystander",
    "stem": "npc_lines"
+  },
+  "src/layer/red_data_words.c": {
+   "comment": "Red Data's offer and answers, in the game's own chat box.",
+   "domain": "Other",
+   "kind": "speech",
+   "lines": 5,
+   "shows": [],
+   "speaker": "MegaMan",
+   "stem": "red_data_words"
   },
   "src/layer/relay_words.c": {
    "comment": "SciLab Link Relay's lines (relay_words.h; docs/game/real-op.md, docs/voice/rules.md). Its Mr.Prog runs SciLab's Real Operation test in ALL CAPITALS; Dad checks in the first time a profile meets one.",
@@ -3702,7 +3722,7 @@
    "comment": "second_text.h. The Crosses' weaknesses and gifts are powers.c's, from BN6's own Cross tutorials; the Cybeast's turns and its Attack+30 are BN6's Cybeast tutorial's (bn6f TextScriptDadCybeastTut: \"Each turn you spend as a Cybeast will decrease your EmotionCounter by 1\", tired at 0, and \"don't press the CybeastButton\" then: he would BeastOver), Full Synchro's x2 its battle tutorial's. Each verified in a battle played through tools/play.py (docs/rom/pet-and-second-screen.md, the second screen's battle).",
    "domain": "The second screen",
    "kind": "screen",
-   "lines": 88,
+   "lines": 89,
    "shows": [
     "screenshots/second-screen.png",
     "screenshots/second-status.png"
@@ -3842,7 +3862,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 3515,
+  "boxes": 3518,
   "domains": {
    "Arena": {
     "files": [
@@ -4026,6 +4046,7 @@
      "src/layer/fork_words.c",
      "src/layer/glitch_words.c",
      "src/layer/legend_lines.c",
+     "src/layer/red_data_words.c",
      "src/layer/relay_words.c",
      "src/layer/tourney_words.c",
      "src/looks/looks_screen_text.c",
@@ -4036,8 +4057,8 @@
      "src/world/order_looks_words.c"
     ],
     "flagged": 85,
-    "lines": 948,
-    "speech": 914
+    "lines": 954,
+    "speech": 917
    },
    "Powers": {
     "files": [
@@ -4102,7 +4123,7 @@
      "src/second/second_text.c"
     ],
     "flagged": 0,
-    "lines": 88,
+    "lines": 89,
     "speech": 0
    },
    "The story": {
@@ -4230,7 +4251,7 @@
    "MegaMan": {
     "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1379,
+    "boxes": 1380,
     "dots_per_box": 0.2,
     "end_ask": 0.08,
     "end_bang": 0.48,
@@ -4285,7 +4306,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 3095,
+  "lines": 3102,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4587,7 +4608,7 @@
    "MegaMan": {
     "bangs_per_box": 0.02,
     "bn6": "MegaMan",
-    "boxes": 1379,
+    "boxes": 1380,
     "dots_per_box": 0.2,
     "end_ask": 0.08,
     "end_bang": 0.48,
@@ -4855,7 +4876,7 @@
     "words_per_box": 5.7
    }
   },
-  "speech": 2307
+  "speech": 2310
  },
  "version": 1,
  "conversations": [
@@ -5373,7 +5394,7 @@
   {"container":"second_text:second_held_lines","domain":"The second screen","file":"src/second/second_text.c","id":"second_text:second_held_lines","line":277,"lines":["second_text:second_held_lines:0","second_text:second_held_lines:1"],"speakers":["Screen"],"title":"What the run holds of the shop's entry under the cursor","when":"What the run holds of the shop's entry under the cursor (s->sh_*): lines apart by '|', into `out`"},
   {"container":"second_text:second_trader_name","domain":"The second screen","file":"src/second/second_text.c","id":"second_text:second_trader_name","line":286,"lines":["second_text:second_trader_name:0","second_text:second_trader_name:1","second_text:second_trader_name:2"],"speakers":["Screen"],"title":"A trader of `kind`","when":"(BN6's own trader lines: \"Insert 3 BtlChips?\", the Special's 10, the BugFrag Trader's 10 BugFrags, each from the Pack; the prize a chip new to the Library, trader.c)"},
   {"container":"second_text:second_trader_lines","domain":"The second screen","file":"src/second/second_text.c","id":"second_text:second_trader_lines","line":290,"lines":["second_text:second_trader_lines:0","second_text:second_trader_lines:1"],"speakers":["Screen"],"title":"Second trader lines","when":""},
-  {"container":"second_text:second_item_does","domain":"The second screen","file":"src/second/second_text.c","id":"second_text:second_item_does","line":303,"lines":["second_text:second_item_does:case0x70.0","second_text:second_item_does:caseITEM_RUSH_FOOD.0","second_text:second_item_does:caseITEM_WWW_ID.0","second_text:second_item_does:caseSUB_MINI_ENERGY.0","second_text:second_item_does:caseSUB_HALF_ENERGY.0","second_text:second_item_does:caseSUB_FULL_ENERGY.0","second_text:second_item_does:caseSUB_UNLOCKER.0"],"speakers":["Screen"],"title":"Second item does","when":""},
+  {"container":"second_text:second_item_does","domain":"The second screen","file":"src/second/second_text.c","id":"second_text:second_item_does","line":303,"lines":["second_text:second_item_does:case0x70.0","second_text:second_item_does:caseITEM_RUSH_FOOD.0","second_text:second_item_does:caseITEM_WWW_ID.0","second_text:second_item_does:caseSUB_UNTRAP.0","second_text:second_item_does:caseSUB_MINI_ENERGY.0","second_text:second_item_does:caseSUB_HALF_ENERGY.0","second_text:second_item_does:caseSUB_FULL_ENERGY.0","second_text:second_item_does:caseSUB_UNLOCKER.0"],"speakers":["Screen"],"title":"Second item does","when":""},
   {"container":"launcher_text:words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","id":"launcher_text:words","line":14,"lines":["launcher_text:words:0","launcher_text:words:3","launcher_text:words:5","launcher_text:words:6","launcher_text:words:7","launcher_text:words:8","launcher_text:words:9","launcher_text:words:10","launcher_text:words:17","launcher_text:words:18","launcher_text:words:19","launcher_text:words:20","launcher_text:words:21","launcher_text:words:22","launcher_text:words:23","launcher_text:words:24","launcher_text:words:25","launcher_text:words:26"],"speakers":["Screen"],"title":"In LauncherWord order","when":"In LauncherWord order."},
   {"container":"launcher_text:slots","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","id":"launcher_text:slots","line":48,"lines":["launcher_text:slots:SLOT_BN6.caption","launcher_text:slots:SLOT_BN6.brief","launcher_text:slots:SLOT_BN6.tag","launcher_text:slots:SLOT_BN6.named","launcher_text:slots:SLOT_BN6.adds","launcher_text:slots:SLOT_BN5.caption","launcher_text:slots:SLOT_BN5.brief","launcher_text:slots:SLOT_BN5.label.2","launcher_text:slots:SLOT_BN5.tag","launcher_text:slots:SLOT_BN5.named","launcher_text:slots:SLOT_BN5.adds","launcher_text:slots:SLOT_BN4.caption","launcher_text:slots:SLOT_BN4.brief","launcher_text:slots:SLOT_BN4.label.0","launcher_text:slots:SLOT_BN4.tag","launcher_text:slots:SLOT_BN4.named","launcher_text:slots:SLOT_BN4.adds"],"speakers":["Screen"],"title":"The edition on each cartridge and what it adds to a run","when":"The edition on each cartridge and what it adds to a run."},
   {"container":"launcher_text:slot_caption","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","id":"launcher_text:slot_caption","line":61,"lines":["launcher_text:slot_caption:0","launcher_text:slot_caption:1","launcher_text:slot_caption:2","launcher_text:slot_caption:3"],"speakers":["Screen"],"title":"Slot caption","when":""},
@@ -5655,6 +5676,9 @@
   {"container":"order_looks_words:order_looks_sold","domain":"Other","file":"src/world/order_looks_words.c","id":"order_looks_words:order_looks_sold","line":21,"lines":["order_looks_words:order_looks_sold:0"],"speakers":["MegaMan"],"title":"Order looks sold","when":""},
   {"container":"order_looks_words:order_looks_thanks","domain":"Other","file":"src/world/order_looks_words.c","id":"order_looks_words:order_looks_thanks","line":22,"lines":["order_looks_words:order_looks_thanks:0"],"speakers":["MegaMan"],"title":"Order looks thanks","when":""},
   {"container":"partner_words:partner_words","domain":"Other","file":"src/director/partner_words.c","id":"partner_words:partner_words","line":14,"lines":["partner_words:partner_words:0"],"speakers":["MegaMan","Lan"],"title":"Partner words","when":""},
+  {"container":"red_data_words:offer.labels","domain":"Other","file":"src/layer/red_data_words.c","id":"red_data_words:offer.labels","line":15,"lines":["red_data_words:offer.labels:0","red_data_words:offer.labels:1","red_data_words:offer.labels:2"],"speakers":["MegaMan"],"title":"Offer: labels","when":""},
+  {"container":"red_data_words:offer","domain":"Other","file":"src/layer/red_data_words.c","id":"red_data_words:offer","line":19,"lines":["red_data_words:offer:0"],"speakers":["MegaMan"],"title":"Put the odds on the action","when":"Put the odds on the action. The chip stays hidden until the receipt. Leave is first. B goes there too, even from the Untrap row."},
+  {"container":"red_data_words:red_data_words","domain":"Other","file":"src/layer/red_data_words.c","id":"red_data_words:red_data_words","line":46,"lines":["red_data_words:red_data_words:0"],"speakers":["MegaMan"],"title":"Check the live SubChip flag first, before looking in the Pack","when":"Check the live SubChip flag first, before looking in the Pack. A PET activation already spent the item. A held one costs one only on Untrap. Both go straight to the same prize as a successful risk."},
   {"container":"relay_words:ta_relay","domain":"Other","file":"src/layer/relay_words.c","id":"relay_words:ta_relay","line":12,"lines":["relay_words:ta_relay:0","relay_words:ta_relay:1","relay_words:ta_relay:2","relay_words:ta_relay:3"],"speakers":["Mr.Prog"],"title":"Relay","when":""},
   {"container":"relay_words:relay_dad_call","domain":"Other","file":"src/layer/relay_words.c","id":"relay_words:relay_dad_call","line":31,"lines":["relay_words:relay_dad_call:0"],"speakers":["Dad","Lan","MegaMan"],"title":"Dad's call the first time a profile meets a SciLab Link Relay","when":"Dad's call the first time a profile meets a SciLab Link Relay."},
   {"container":"relay_words:relay_terms.fresh","domain":"Other","file":"src/layer/relay_words.c","id":"relay_words:relay_terms.fresh","line":42,"lines":["relay_words:relay_terms.fresh:0","relay_words:relay_terms.fresh:1","relay_words:relay_terms.fresh:2"],"speakers":["Mr.Prog"],"title":"Relay terms: fresh","when":""},
@@ -5667,9 +5691,9 @@
   {"container":"spar_words:spar_says","domain":"Other","file":"src/director/spar_words.c","id":"spar_words:spar_says","line":25,"lines":["spar_words:spar_says:caseSPAR_SAY_WON.0","spar_words:spar_says:caseSPAR_SAY_SERIES.0","spar_words:spar_says:caseSPAR_SAY_LOST.0","spar_words:spar_says:caseSPAR_SAY_DRAW.0","spar_words:spar_says:casedefault.0"],"speakers":["MegaMan"],"title":"Spar says: his word in his screen's box, SPAR_SAY_*","when":"His word in his screen's box, SPAR_SAY_* (spar_state.h): on round `round` (1-based) of `rounds` where it names one"},
   {"container":"spar_words:spar_title","domain":"Other","file":"src/director/spar_words.c","id":"spar_words:spar_title","line":34,"lines":["spar_words:spar_title:0"],"speakers":["MegaMan"],"title":"The screen's name on its band, his box's label, a series' page","when":"The screen's name on its band, his box's label, a series' page (its Battler 0-4, by his colour, and its rounds), and a round's mark by its last result (BN6_RESULT_*; \"\" none)"},
   {"container":"spar_words:spar_page","domain":"Other","file":"src/director/spar_words.c","id":"spar_words:spar_page","line":41,"lines":["spar_words:spar_page:0"],"speakers":["MegaMan"],"title":"Spar page","when":""},
-  {"container":"subchip_text:describe","domain":"Other","file":"src/director/subchip_text.c","id":"subchip_text:describe","line":59,"lines":["subchip_text:describe:0","subchip_text:describe:1","subchip_text:describe:2","subchip_text:describe:3","subchip_text:describe:4"],"speakers":["MegaMan"],"title":"Describe","when":""},
-  {"container":"subchip_text:heal","domain":"Other","file":"src/director/subchip_text.c","id":"subchip_text:heal","line":75,"lines":["subchip_text:heal:0"],"speakers":["MegaMan"],"title":"R0 stays the item ID for the question and for TakeItem","when":"r0 stays the item ID for the question and for TakeItem. Snapshot the gain here, before the HP counter starts moving."},
-  {"container":"subchip_text:subchip_install","domain":"Other","file":"src/director/subchip_text.c","id":"subchip_text:subchip_install","line":99,"lines":["subchip_text:subchip_install:0"],"speakers":["MegaMan"],"title":"Subchip install","when":""},
+  {"container":"subchip_text:describe","domain":"Other","file":"src/director/subchip_text.c","id":"subchip_text:describe","line":59,"lines":["subchip_text:describe:0","subchip_text:describe:1","subchip_text:describe:2","subchip_text:describe:3","subchip_text:describe:4","subchip_text:describe:5"],"speakers":["MegaMan"],"title":"Describe","when":""},
+  {"container":"subchip_text:heal","domain":"Other","file":"src/director/subchip_text.c","id":"subchip_text:heal","line":79,"lines":["subchip_text:heal:0"],"speakers":["MegaMan"],"title":"R0 stays the item ID for the question and for TakeItem","when":"r0 stays the item ID for the question and for TakeItem. Snapshot the gain here, before the HP counter starts moving."},
+  {"container":"subchip_text:subchip_install","domain":"Other","file":"src/director/subchip_text.c","id":"subchip_text:subchip_install","line":103,"lines":["subchip_text:subchip_install:0"],"speakers":["MegaMan"],"title":"Subchip install","when":""},
   {"container":"title_runs_text:layer","domain":"Other","file":"src/scenes/title_runs_text.c","id":"title_runs_text:layer","line":37,"lines":["title_runs_text:layer:0"],"speakers":["MegaMan"],"title":"Layer","when":""},
   {"container":"title_runs_text:rows","domain":"Other","file":"src/scenes/title_runs_text.c","id":"title_runs_text:rows","line":60,"lines":["title_runs_text:rows:0","title_runs_text:rows:1","title_runs_text:rows:2","title_runs_text:rows:3"],"speakers":["Mr.Prog","MegaMan"],"title":"Rows","when":""},
   {"container":"title_runs_text:actions","domain":"Other","file":"src/scenes/title_runs_text.c","id":"title_runs_text:actions","line":87,"lines":["title_runs_text:actions:0","title_runs_text:actions:1","title_runs_text:actions:2"],"speakers":["MegaMan"],"title":"Actions","when":""},
@@ -7024,13 +7048,14 @@
   {"boxes":[{"pages":[["Lan,it's Chaud."]],"speaker":"Chaud","text":"Lan,it's Chaud."},{"pages":[["That wasn't","ProtoMan. He's been","in my PET all day."]],"speaker":"Chaud","text":"That wasn't ProtoMan. He's been in my PET all day."},{"pages":[["You beat a copy.","Watch yourself."]],"speaker":"Chaud","text":"You beat a copy. Watch yourself."},{"pages":[["And Lan... Officials","picked up another","signal down there."]],"speaker":"Chaud","text":"And Lan... Officials picked up another signal down there."},{"pages":[["Not a copy's.","Something real."]],"speaker":"Chaud","text":"Not a copy's. Something real."},{"pages":[["Something... real?"]],"speaker":"MegaMan","text":"Something... real?"}],"container":"secret_call_words","domain":"The story","file":"src/director/story_words.c","flags":["long-speech"],"id":"story_words:secret_call_words:3","kind":"speech","line":323,"speaker":"Chaud","speakers":["Chaud","MegaMan"],"text":"@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|@C And Lan... Officials picked up another signal down there.|@C Not a copy's. Something real.|@M Something... real?","text_hash":"b623c2d1bd81"},
   {"boxes":[{"pages":[["Lan,MegaMan! You did","it!"]],"speaker":"Dad","text":"Lan,MegaMan! You did it!"},{"pages":[["It's deleted... But","the Net!"]],"speaker":"Dad","text":"It's deleted... But the Net!"},{"pages":[["It's rebuilding","itself!"]],"speaker":"Dad","text":"It's rebuilding itself!"},{"pages":[["It copied our battle","too,Lan."]],"speaker":"MegaMan","text":"It copied our battle too,Lan."},{"pages":[["Next time,it'll be","stronger."]],"speaker":"MegaMan","text":"Next time,it'll be stronger."},{"pages":[["Then so will we!"]],"speaker":"Lan","text":"Then so will we!"}],"container":"den_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:den_call_words:0","kind":"speech","line":333,"speaker":"Dad","speakers":["Dad","MegaMan","Lan"],"text":"@D Lan,MegaMan! You did it!|@D It's deleted... But the Net!|@D It's rebuilding itself!|@M It copied our battle too,Lan.|@M Next time,it'll be stronger.|@L Then so will we!","text_hash":"83445136b25c"},
   {"boxes":[{"pages":[["Well done,you two!"]],"speaker":"Dad","text":"Well done,you two!"},{"pages":[["The Net's rebuilding","again..."]],"speaker":"Dad","text":"The Net's rebuilding again..."},{"pages":[["We'll be ready for","it!"]],"speaker":"Lan","text":"We'll be ready for it!"}],"container":"den_call_words","domain":"The story","file":"src/director/story_words.c","flags":[],"id":"story_words:den_call_words:1","kind":"speech","line":335,"speaker":"Dad","speakers":["Dad","Lan"],"text":"@D Well done,you two!|@D The Net's rebuilding again...|@L We'll be ready for it!","text_hash":"35d4a99f19ef"},
-  {"boxes":[{"pages":[["25% max HP","Min. 50 HP"]],"speaker":"MegaMan","text":"25% max HP\nMin. 50 HP"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:0","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan"],"text":"25% max HP\nMin. 50 HP","text_hash":"9ab4b75d14cc"},
-  {"boxes":[{"pages":[["50% max HP"]],"speaker":"MegaMan","text":"50% max HP"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:1","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan"],"text":"50% max HP","text_hash":"626bfd728d24"},
-  {"boxes":[{"pages":[["All lost HP"]],"speaker":"MegaMan","text":"All lost HP"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:2","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan"],"text":"All lost HP","text_hash":"235eace9fddf"},
-  {"boxes":[{"pages":[["{what}","+{hp} HP"]],"speaker":"MegaMan","text":"{what}\n+{hp} HP"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:3","kind":"speech","line":62,"placeholders":[{"name":"what","spec":"%s"},{"name":"hp","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{what}\n+{hp} HP","text_hash":"78b5618744b4"},
-  {"boxes":[{"pages":[["{what}","HP full"]],"speaker":"MegaMan","text":"{what}\nHP full"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:4","kind":"speech","line":63,"placeholders":[{"name":"what","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{what}\nHP full","text_hash":"fc57867b84a3"},
-  {"boxes":[{"pages":[["recovers","{hp} HP!"]],"speaker":"MegaMan","text":"\nrecovers\n{hp} HP!"}],"container":"heal","domain":"Other","file":"src/director/subchip_text.c","flags":[],"id":"subchip_text:heal:0","kind":"speech","line":75,"placeholders":[{"name":"hp","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"\nrecovers\n{hp} HP!","text_hash":"66825aaddca5"},
-  {"boxes":[{"flags":[{"at":"()","code":"paren"}],"pages":[["the PET's SubChips","(subchip_text.c)"]],"speaker":"MegaMan","text":"the PET's SubChips (subchip_text.c)"}],"container":"subchip_install","domain":"Other","file":"src/director/subchip_text.c","flags":["paren"],"fragment":true,"id":"subchip_text:subchip_install:0","kind":"speech","line":99,"speaker":"MegaMan","speakers":["MegaMan"],"text":"the PET's SubChips (subchip_text.c)","text_hash":"8d0ff006812c"},
+  {"boxes":[{"pages":[["Open Red","Data safely"]],"speaker":"MegaMan","text":"Open Red\nData safely"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:0","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Open Red\nData safely","text_hash":"d6d35ac3049e"},
+  {"boxes":[{"pages":[["25% max HP","Min. 50 HP"]],"speaker":"MegaMan","text":"25% max HP\nMin. 50 HP"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:1","kind":"speech","line":63,"speaker":"MegaMan","speakers":["MegaMan"],"text":"25% max HP\nMin. 50 HP","text_hash":"9ab4b75d14cc"},
+  {"boxes":[{"pages":[["50% max HP"]],"speaker":"MegaMan","text":"50% max HP"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:2","kind":"speech","line":63,"speaker":"MegaMan","speakers":["MegaMan"],"text":"50% max HP","text_hash":"626bfd728d24"},
+  {"boxes":[{"pages":[["All lost HP"]],"speaker":"MegaMan","text":"All lost HP"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:3","kind":"speech","line":63,"speaker":"MegaMan","speakers":["MegaMan"],"text":"All lost HP","text_hash":"235eace9fddf"},
+  {"boxes":[{"pages":[["{what}","+{hp} HP"]],"speaker":"MegaMan","text":"{what}\n+{hp} HP"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:4","kind":"speech","line":66,"placeholders":[{"name":"what","spec":"%s"},{"name":"hp","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{what}\n+{hp} HP","text_hash":"78b5618744b4"},
+  {"boxes":[{"pages":[["{what}","HP full"]],"speaker":"MegaMan","text":"{what}\nHP full"}],"container":"describe","domain":"Other","file":"src/director/subchip_text.c","flags":[],"fragment":true,"id":"subchip_text:describe:5","kind":"speech","line":67,"placeholders":[{"name":"what","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{what}\nHP full","text_hash":"fc57867b84a3"},
+  {"boxes":[{"pages":[["recovers","{hp} HP!"]],"speaker":"MegaMan","text":"\nrecovers\n{hp} HP!"}],"container":"heal","domain":"Other","file":"src/director/subchip_text.c","flags":[],"id":"subchip_text:heal:0","kind":"speech","line":79,"placeholders":[{"name":"hp","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"\nrecovers\n{hp} HP!","text_hash":"66825aaddca5"},
+  {"boxes":[{"flags":[{"at":"()","code":"paren"}],"pages":[["the PET's SubChips","(subchip_text.c)"]],"speaker":"MegaMan","text":"the PET's SubChips (subchip_text.c)"}],"container":"subchip_install","domain":"Other","file":"src/director/subchip_text.c","flags":["paren"],"fragment":true,"id":"subchip_text:subchip_install:0","kind":"speech","line":103,"speaker":"MegaMan","speakers":["MegaMan"],"text":"the PET's SubChips (subchip_text.c)","text_hash":"8d0ff006812c"},
   {"boxes":[{"pages":[["On the title screen"]],"speaker":"Screen","text":"On the title screen"}],"container":"details","domain":"Discord","file":"src/discord/discord_text.c","flags":[],"id":"discord_text:details:caseDISCORD_TITLE.0","kind":"screen","line":18,"speaker":"Screen","speakers":["Screen"],"text":"On the title screen","text_hash":"013dbfe014e5"},
   {"boxes":[{"pages":[["Setting up a run"]],"speaker":"Screen","text":"Setting up a run"}],"container":"details","domain":"Discord","file":"src/discord/discord_text.c","flags":[],"id":"discord_text:details:caseDISCORD_SETUP.0","kind":"screen","line":19,"speaker":"Screen","speakers":["Screen"],"text":"Setting up a run","text_hash":"bbc69993aa44"},
   {"boxes":[{"pages":[["Won the run on layer","{layer}"]],"speaker":"Screen","text":"Won the run on layer {layer}"}],"container":"details","domain":"Discord","file":"src/discord/discord_text.c","flags":[],"id":"discord_text:details:caseDISCORD_SUMMARY.0","kind":"screen","line":20,"placeholders":[{"name":"layer","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Won the run on layer {layer}","text_hash":"9ac4cbe1eae9"},
@@ -7725,6 +7750,11 @@
   {"boxes":[{"pages":[["My operator's on","winter break!"]],"speaker":"Bystander","text":"My operator's on winter break!"},{"pages":[["So I can dive ALL","day! Hehe!"]],"speaker":"Bystander","text":"So I can dive ALL day! Hehe!"}],"container":"december","domain":"Bystanders","file":"src/layer/npc_lines.c","flags":[],"id":"npc_lines:december:1","kind":"speech","line":53,"speaker":"Bystander","speakers":["Bystander"],"text":"My operator's on winter break!|So I can dive ALL day! Hehe!","text_hash":"55744aa54929"},
   {"boxes":[{"pages":[["I'm an Aqua Navi,so","ice is no problem!"]],"speaker":"Bystander","text":"I'm an Aqua Navi,so ice is no problem!"},{"pages":[["Everyone else just","slides on by!","Hahaha!"]],"speaker":"Bystander","text":"Everyone else just slides on by! Hahaha!"}],"container":"december","domain":"Bystanders","file":"src/layer/npc_lines.c","flags":[],"id":"npc_lines:december:2","kind":"speech","line":54,"speaker":"Bystander","speakers":["Bystander"],"text":"I'm an Aqua Navi,so ice is no problem!|Everyone else just slides on by! Hahaha!","text_hash":"0c282cf07df2"},
   {"boxes":[{"pages":[["Happy holidays! My","operator gave me a","scarf!"]],"speaker":"Bystander","text":"Happy holidays! My operator gave me a scarf!"},{"pages":[["...It's data,but","it's still warm!"]],"speaker":"Bystander","text":"...It's data,but it's still warm!"}],"container":"december","domain":"Bystanders","file":"src/layer/npc_lines.c","flags":[],"id":"npc_lines:december:3","kind":"speech","line":55,"speaker":"Bystander","speakers":["Bystander"],"text":"Happy holidays! My operator gave me a scarf!|...It's data,but it's still warm!","text_hash":"10be87e21370"},
+  {"boxes":[{"pages":[["Leave it"]],"speaker":"MegaMan","text":"Leave it"}],"container":"offer.labels","domain":"Other","file":"src/layer/red_data_words.c","flags":[],"id":"red_data_words:offer.labels:0","kind":"screen","line":15,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Leave it","text_hash":"e7c7e7b306d6"},
+  {"boxes":[{"pages":[["Open (50% trap)"]],"speaker":"MegaMan","text":"Open (50% trap)"}],"container":"offer.labels","domain":"Other","file":"src/layer/red_data_words.c","flags":[],"id":"red_data_words:offer.labels:1","kind":"screen","line":15,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Open (50% trap)","text_hash":"2578cdd83954"},
+  {"boxes":[{"pages":[["Use Untrap (safe)"]],"speaker":"MegaMan","text":"Use Untrap (safe)"}],"container":"offer.labels","domain":"Other","file":"src/layer/red_data_words.c","flags":[],"id":"red_data_words:offer.labels:2","kind":"screen","line":15,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Use Untrap (safe)","text_hash":"2eb5769fd930"},
+  {"boxes":[{"pages":[["Red Data"]],"speaker":"MegaMan","text":"Red Data\n"}],"container":"offer","domain":"Other","file":"src/layer/red_data_words.c","flags":[],"fragment":true,"id":"red_data_words:offer:0","kind":"speech","line":19,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Red Data\n","text_hash":"1cc51faba8e6"},
+  {"boxes":[{"pages":[["It's a trap,Lan!","Viruses!!"]],"speaker":"MegaMan","text":"It's a trap,Lan!\nViruses!!"}],"container":"red_data_words","domain":"Other","file":"src/layer/red_data_words.c","flags":[],"id":"red_data_words:red_data_words:0","kind":"speech","line":46,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It's a trap,Lan!\nViruses!!","text_hash":"1be875a5f726"},
   {"boxes":[{"pages":[["SYNCHRO DATA LOGGED!"]],"speaker":"Mr.Prog","text":"SYNCHRO DATA LOGGED!"},{"pages":[["GOOD LUCK OUT THERE!"]],"speaker":"Mr.Prog","text":"GOOD LUCK OUT THERE!"}],"container":"ta_relay","domain":"Other","file":"src/layer/relay_words.c","flags":[],"id":"relay_words:ta_relay:0","kind":"speech","line":12,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"SYNCHRO DATA LOGGED!|GOOD LUCK OUT THERE!","text_hash":"77d4356e3515"},
   {"boxes":[{"pages":[["LINK DROPPED..."]],"speaker":"Mr.Prog","text":"LINK DROPPED..."},{"pages":[["RELAY SHUTTING DOWN."]],"speaker":"Mr.Prog","text":"RELAY SHUTTING DOWN."}],"container":"ta_relay","domain":"Other","file":"src/layer/relay_words.c","flags":[],"id":"relay_words:ta_relay:1","kind":"speech","line":13,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"LINK DROPPED...|RELAY SHUTTING DOWN.","text_hash":"80bd5785defd"},
   {"boxes":[{"pages":[["YOUR SYNCHRO DATA'S","READY!"]],"speaker":"Mr.Prog","text":"YOUR SYNCHRO DATA'S READY!"},{"pages":[["TAKE ONE!"]],"speaker":"Mr.Prog","text":"TAKE ONE!"}],"container":"ta_relay","domain":"Other","file":"src/layer/relay_words.c","flags":[],"id":"relay_words:ta_relay:2","kind":"speech","line":16,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"YOUR SYNCHRO DATA'S READY!|TAKE ONE!","text_hash":"a0b6636c33a7"},
@@ -8631,10 +8661,11 @@
   {"boxes":[{"pages":[["Max HP +20, kept for","the run"]],"speaker":"Screen","text":"Max HP +20, kept for the run"}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:case0x70.0","kind":"screen","line":303,"speaker":"Screen","speakers":["Screen"],"text":"Max HP +20, kept for the run","text_hash":"508779574a8d"},
   {"boxes":[{"pages":[["Calls Rush over a","gap: one held for"],["each of its panels,","one eaten"]],"speaker":"Screen","text":"Calls Rush over a gap: one held for each of its panels, one eaten"}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseITEM_RUSH_FOOD.0","kind":"screen","line":304,"speaker":"Screen","speakers":["Screen"],"text":"Calls Rush over a gap: one held for each of its panels, one eaten","text_hash":"b27467170d95"},
   {"boxes":[{"pages":[["Opens every skull","door of the Undernet"]],"speaker":"Screen","text":"Opens every skull door of the Undernet"}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseITEM_WWW_ID.0","kind":"screen","line":305,"speaker":"Screen","speakers":["Screen"],"text":"Opens every skull door of the Undernet","text_hash":"b5586cf07fe8"},
-  {"boxes":[{"pages":[["25% of max HP, at","least 50 HP. One","heal per shop."]],"speaker":"Screen","text":"25% of max HP, at least 50 HP. One heal per shop."}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_MINI_ENERGY.0","kind":"screen","line":306,"speaker":"Screen","speakers":["Screen"],"text":"25% of max HP, at least 50 HP. One heal per shop.","text_hash":"284bb45de1ed"},
-  {"boxes":[{"pages":[["Half of max HP. One","heal per shop."]],"speaker":"Screen","text":"Half of max HP. One heal per shop."}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_HALF_ENERGY.0","kind":"screen","line":307,"speaker":"Screen","speakers":["Screen"],"text":"Half of max HP. One heal per shop.","text_hash":"64ebcd7bb57b"},
-  {"boxes":[{"pages":[["All missing HP. One","heal per shop."]],"speaker":"Screen","text":"All missing HP. One heal per shop."}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_FULL_ENERGY.0","kind":"screen","line":308,"speaker":"Screen","speakers":["Screen"],"text":"All missing HP. One heal per shop.","text_hash":"772c6aef57b5"},
-  {"boxes":[{"pages":[["Opens a purple","Mystery Data"]],"speaker":"Screen","text":"Opens a purple Mystery Data"}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_UNLOCKER.0","kind":"screen","line":309,"speaker":"Screen","speakers":["Screen"],"text":"Opens a purple Mystery Data","text_hash":"e1c4a8ee4dd2"},
+  {"boxes":[{"pages":[["Makes the next Red","Data safe to open"]],"speaker":"Screen","text":"Makes the next Red Data safe to open"}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_UNTRAP.0","kind":"screen","line":306,"speaker":"Screen","speakers":["Screen"],"text":"Makes the next Red Data safe to open","text_hash":"ee80ceae6ae7"},
+  {"boxes":[{"pages":[["25% of max HP, at","least 50 HP. One","heal per shop."]],"speaker":"Screen","text":"25% of max HP, at least 50 HP. One heal per shop."}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_MINI_ENERGY.0","kind":"screen","line":307,"speaker":"Screen","speakers":["Screen"],"text":"25% of max HP, at least 50 HP. One heal per shop.","text_hash":"284bb45de1ed"},
+  {"boxes":[{"pages":[["Half of max HP. One","heal per shop."]],"speaker":"Screen","text":"Half of max HP. One heal per shop."}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_HALF_ENERGY.0","kind":"screen","line":308,"speaker":"Screen","speakers":["Screen"],"text":"Half of max HP. One heal per shop.","text_hash":"64ebcd7bb57b"},
+  {"boxes":[{"pages":[["All missing HP. One","heal per shop."]],"speaker":"Screen","text":"All missing HP. One heal per shop."}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_FULL_ENERGY.0","kind":"screen","line":309,"speaker":"Screen","speakers":["Screen"],"text":"All missing HP. One heal per shop.","text_hash":"772c6aef57b5"},
+  {"boxes":[{"pages":[["Opens a purple","Mystery Data"]],"speaker":"Screen","text":"Opens a purple Mystery Data"}],"container":"second_item_does","domain":"The second screen","file":"src/second/second_text.c","flags":[],"id":"second_text:second_item_does:caseSUB_UNLOCKER.0","kind":"screen","line":310,"speaker":"Screen","speakers":["Screen"],"text":"Opens a purple Mystery Data","text_hash":"e1c4a8ee4dd2"},
   {"boxes":[{"flags":[{"at":"4 lines","code":"pages"},{"at":"14 words","code":"box-words"}],"pages":[["Looks on GitHub for","a new version at"],["each start. Sends","nothing about you"]],"speaker":"MegaMan","text":"Looks on GitHub for a new version at each start. Sends nothing about you"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":["box-words","pages"],"fragment":true,"id":"update_text:words:1","kind":"speech","line":8,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Looks on GitHub for a new version at each start. Sends nothing about you","text_hash":"f6c49f81ff9c"},
   {"boxes":[{"pages":[["The game never looks","for a new version"]],"speaker":"MegaMan","text":"The game never looks for a new version"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:2","kind":"speech","line":9,"speaker":"MegaMan","speakers":["MegaMan"],"text":"The game never looks for a new version","text_hash":"9ec45eb553b5"},
   {"boxes":[{"pages":[["Update to"]],"speaker":"MegaMan","text":"Update to"}],"container":"words","domain":"Other","file":"src/update/update_text.c","flags":[],"fragment":true,"id":"update_text:words:3","kind":"speech","line":10,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Update to","text_hash":"e16acfb55448"},

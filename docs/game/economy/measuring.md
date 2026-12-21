@@ -3,7 +3,7 @@ type: Design
 title: "Measuring it"
 description: "How `build.py economy` and `src/dev/economy_report.c` measure a run's handouts without running the game: layers and Mystery Data simulated by the engine's code, battle rewards from BN6's ROM rows, the assumptions, definitions and autopilot check."
 tags: [game, economy]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T12:00:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:16:29Z }
 ---
 
 # Measuring it
