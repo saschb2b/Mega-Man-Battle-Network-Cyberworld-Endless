@@ -68,6 +68,7 @@ Two rules came from the cube and hold for every piece spoken to:
   and the floor before and after it are locked (`lock_pieces` in
   `netmap.c`).
 
-Over the tests' 300 layers, 10 hold a P-Code cube, each teller eight
-panels' walk or more from his, and 9 a toll; no navi stands within three
-panels of a piece's A.
+The 300 test layers have 24 P-Code cubes and 8 tolls. For every P-Code
+cube, `blocks_check` closes the cube and checks that MegaMan can reach
+the teller from the entrance. Each teller stands at least eight panels'
+walk from his cube. No Navi stands within three panels of a piece's A.
