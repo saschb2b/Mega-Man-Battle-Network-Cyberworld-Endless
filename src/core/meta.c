@@ -24,6 +24,7 @@
 #include "rom.h"
 #include "run.h"
 #include "save.h"
+#include "super_boss.h"
 #include "xchips_folder.h"
 #include "xchips_registry.h"
 
@@ -341,7 +342,9 @@ void meta_soul_won(int form, int soul) {
 bool meta_soul_open(int form, int soul) {
 	if (form == RUN_FORM_SOUL_BN5 && bn5_cross(soul)) {
 		if (soul == BN5_SOL) return meta_library_has(DJANGO) && meta_library_has(DJANGO_SP) && meta_library_has(DJANGO_DS);
-		return (profile.marks & MARK_NEST) != 0;
+		/* The real Bass alone. His first rematch is always SP, even
+		 * if the Cybeast has never fallen (super_bass_form). */
+		return rival(SUPER_BASS)->megaman_won >= 2;
 	}
 	int g = form == RUN_FORM_SOUL_BN5 ? 0 : form == RUN_FORM_SOUL_BN4 ? 1 : -1;
 	return g >= 0 && soul >= 1 && soul <= 12 && (profile.souls_won[g] >> (soul - 1) & 1);

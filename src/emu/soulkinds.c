@@ -4,9 +4,9 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "bn5_cross.h"
 #include "bn4.h"
 #include "bn5.h"
+#include "bn5_cross.h"
 #include "bn6.h"
 #include "chips.h"
 #include "data.h"

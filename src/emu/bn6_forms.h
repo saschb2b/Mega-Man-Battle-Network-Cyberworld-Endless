@@ -43,6 +43,7 @@
 /* Gregar's code that reads the form itself, not through a table */
 #define BN6_CHIP_BONUS_HEAT   0x0800EF62u /* cmp r0,#1 in the chips' bonuses by form (0x0800EF34), MegaMan's form in r0: HeatCross's +50 to Fire
                                              chips; Falzar's TenguCross's +10 to Wind chips stands further on (cmp r0,#8 at 0x0800EFE6) */
+#define BN6_FLASH_PLAIN       6           /* movs r4,#6 at 0x080EC8D6, MegaMan's normal buster */
 #define BN6_ARM_FLASH_FORM    0x080EC8DEu /* cmp r0,#0 after the routine that spawns MegaMan's arm flash (0x080EC8B2) reads his form into r0: in a
                                              Cross the flash (the first kind's type 5) takes the form as its animation, the Cross's arm */
 #define BN6_CROSS_SUMMON      0x08014BB6u /* movs r3,#0x14 before the summon of the Cross's Navi behind MegaMan (0x080BE0B4) as he crosses, the form

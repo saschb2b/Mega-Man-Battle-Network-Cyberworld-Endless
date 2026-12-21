@@ -41,6 +41,8 @@
 #define NONE4 0xFF           /* SOULS4_HELD: the room holds no Soul's look */
 #define ARM_ROW_MEGAMAN 0    /* BN6's list 0's first arm row, MegaMan's own */
 #define PAL_SIZE 0x20
+#define PALETTE_GOLD 25      /* pl00 and its armour, 20 + 5 times the Bass variant */
+#define PALETTE_SILVER 30
 #define PALETTE_SOUL 0       /* BN5's palette of a Soul's sprite (0x0800DD8C), */
 #define PALETTE_CHAOS 2      /* ... in Chaos Unison */
 #define BN5_LIST_SOULS 0     /* BN5's list of MegaMan's sprites: a Soul's at its number (0x0800DA32's table 0x0800DA50) */
@@ -107,7 +109,7 @@ static HookAct sprite_read(HookRegs *r, void *user) {
 
 static uint32_t soul_palette(uint32_t obj) {
 	int soul = soul_of_obj(obj);
-	if (soul_cross(soul)) return soul == SOUL_SOL ? 0 : soul == SOUL_GOLD ? 25 : 30;
+	if (soul_cross(soul)) return soul == SOUL_SOL ? 0 : soul == SOUL_GOLD ? PALETTE_GOLD : PALETTE_SILVER;
 	return (breaks & SOULLOOK_BREAK_PALETTE) ? 1 : chaos_of_obj(obj) ? PALETTE_CHAOS : PALETTE_SOUL;
 }
 
@@ -241,6 +243,13 @@ static HookAct flash_height(HookRegs *r, void *user) {
 
 bool soullook_flash(uint32_t obj, int *kind, int *frame) {
 	int soul = done ? soul_id_of(obj) : 0;
+	if (soul_cross(soul)) {
+		/* Plain MegaMan's flash. Gregar enters BN6_ARM_FLASH_FORM
+		 * with this kind and takes its plain branch on form zero. */
+		*kind = BN6_FLASH_PLAIN;
+		*frame = 0;
+		return true;
+	}
 	if (!a_soul(soul)) return false;
 	*kind = hook_read8(soul_field_of(obj, BN6_SOUL_CHAOS)) ? BN5_FLASH_CHAOS : BN5_FLASH_SOUL;
 	*frame = soul;

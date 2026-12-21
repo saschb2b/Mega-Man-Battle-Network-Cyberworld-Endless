@@ -17,9 +17,13 @@ static bool fought(const Rival *r) { return r->megaman_won || r->navi_won; }
 
 static const char *bass_meeting(int version, const Rival *r) {
 	if (!fought(r))
-		return r->met ? "...Hmph. You again.|Copy or not... I delete the strong." :
-			"@L W-Whoa! Someone was in that stone!?|@M That's... Bass!!|...Hmph.|Another copy,come to be deleted?|"
-			"@M I'm no copy! I'm MegaMan!|Copy or not... I delete the strong.";
+		return r->met ? "Back again,MegaMan?|@M Ready,Lan?|@L You bet!" :
+			"@L W-Whoa! Someone was in that stone!?|@M Bass!!|Another copy...|@M I'm no copy! I'm MegaMan!|"
+			"Then show me your power.|@M Ready,Lan?|@L You bet!";
+	if (version == SUPER_BASS_SP && r->megaman_won == 1)
+		return "Ready,Lan?|@L B-Bass!?|I took every move you made.|@M And my voice,too!?|"
+			"But just before you strike...|You wait. Why?|@M I'm listening.|@L MegaMan!!|@M ...For him!";
+	if (!r->megaman_won) return "Back to be deleted again?|@M Ready,Lan?|@L You bet!!";
 	if (r->last == RIVAL_NAVI_WON) return "Hmph. Back again?|Then be deleted again.";
 	/* (his form the first time he comes as Bass BX: the beast's data) */
 	if (version == SUPER_BASS_BX && r->megaman_won == 2)
@@ -48,8 +52,10 @@ const char *super_intro(int navi, int version, const Rival *r) {
 const char *super_defeat(int navi, int version) {
 	if (navi == SUPER_CYBEAST) return "@B Grrr...rrrr......|@M It's... going quiet,Lan.";
 	if (version == SUPER_BASS_BX) return "Even the beast's power...!?|...Remember this,MegaMan.";
+	if (version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 1)
+		return "That answer...|I can't take that from you.|@M Bass...?|Hmph. Take my power,MegaMan.|Bring it back here.|I'll beat you both.";
 	if (version == SUPER_BASS_SP) return "...Again? Grr...|This isn't over,MegaMan.";
-	return "Hmph... I underestimated you.|Next time,there won't be a next time.";
+	return "Your power is mine now...|@M Lan! He's copying my data!!|...Ready,Lan?|@L Huh!?";
 }
 
 /* (BN6's own moves for them, watched in god mode, Bass's 1800 and
@@ -94,6 +100,8 @@ void super_card(int navi, int version, int depth, const char **top, const char *
 /* (no word on the battle data it holds: the tip is simply there next time,
  * and MegaMan never explains it, docs/voice/rules.md, What nobody says) */
 const char *super_reward_words(int navi, int version) {
+	if (navi == SUPER_BASS && version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 1)
+		return "@L Another GigaChip!|@M Wait,Lan! There's a file with it...";
 	return navi == SUPER_CYBEAST ? "@M The Cybeast's data,Lan!|@M There's a GigaChip in it!"
 		: version == SUPER_BASS_BX ? "@M Some of the beast's power...|@M He left it behind,Lan!"
 		: version == SUPER_BASS_SP ? "@M He dropped data again,Lan!|@M Another GigaChip!"

@@ -381,6 +381,22 @@ def teams(gba, ds, view, files, h):
     print('Both teams: 108 original HP values, five field sprites and portraits, twelve Soul faces and palettes')
 
 
+def crosses(gba, ds, view, files, h):
+    # The two Bass variants use the same body and companion. Sol is DS-only.
+    for key, reference in (('PL00', 0x1C9800), ('PSHL58', 0x3354F4), ('PL0D', None)):
+        lo, hi = files[f'data/rom/a/{key.lower()}.bin']
+        at, size = h['VIEW_' + key], h[key + '_SIZE']
+        check(hi - lo == size and ds[lo:hi] == view[at:at + size], key + ' DS sprite')
+        if reference is not None:
+            check(gba[reference:reference + size] == ds[lo:hi], key + ' Team Colonel')
+    start = h['SOL_TIME'] - 4 * 10
+    gold = constants('bn5.h', 'BN5_')['CHARGE_TIMES'] - BUS + 0x68 * 10
+    check(ds[start:start + 20] == gba[gold:gold + 20], 'Bass charge rows')
+    src, dest = h['SOL_TIME'], h['VIEW_SOL_TIME']
+    check(ds[src:src + 10] == view[dest:dest + 10] == struct.pack('<5H', *([130] * 5)), 'Sol charge row')
+    print('DS Crosses: three sprite files and Gold, Silver and Sol charge rows')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('nds', type=Path)
@@ -406,6 +422,7 @@ def main():
     prepared(gba, ds, view, files, h)
     sounds(gba, ds, view, h)
     teams(gba, ds, view, files, h)
+    crosses(gba, ds, view, files, h)
 
 
 if __name__ == '__main__':

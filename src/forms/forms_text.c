@@ -9,8 +9,7 @@
 const char *forms_word(FormsWord w) {
 	/* (in FormsWord's order) */
 	static const char *const words[FT_COUNT] = { "FORMS", "CROSS", "SOUL", "CROSSSELECT", "SPARE", "INFORMATION",
-		"No Crosses or Souls yet.", "Weak to", "Kind", "Null", "Solar",
-		"UNITE with a non-elemental attack chip", "UNITE with a GunDelSol or Django chip" };
+		"No Crosses or Souls yet.", "Weak to", "Kind", "Null", "Solar" };
 	return (unsigned)w < FT_COUNT ? words[w] : "";
 }
 

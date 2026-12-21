@@ -20,7 +20,7 @@ typedef enum {
 	FT_NONE,          /* the box where the run holds no form yet */
 	FT_WEAK,          /* the second screen's rows: a Cross's weakness, */
 	FT_KIND,          /* ... a Soul's kind */
-	FT_BASS_KIND, FT_SOL_KIND, FT_BASS_COST, FT_SOL_COST,
+	FT_BASS_KIND, FT_SOL_KIND,
 	FT_COUNT
 } FormsWord;
 const char *forms_word(FormsWord w);

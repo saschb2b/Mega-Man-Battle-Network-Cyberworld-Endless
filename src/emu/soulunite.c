@@ -39,8 +39,7 @@
 #define PALETTE_SIZE  0x20
 #define SOULS_BN5     SOULKINDS_BN5    /* BN5_SOUL_KINDS' and BN5_SOUL_FLAGS' entries: Souls 1-12 */
 #define TEAM_SOULS    6     /* the run's Souls (souls.h): bit k BN5's Soul 7 + k, its flag BN5_FLAG_SOUL + k */
-#define HELD_MASK     (((1u << (SOULS_HELD_BN4 + SOULS_BN4)) - 1) | SOULS_HELD_TEAM_MASK | SOULS_HELD_DS_MASK)   /* ... then BN4's (soulbn4.h), the differential's
-                                                                                          alone yet, and Team ProtoMan's (soulteam.h) */
+#define HELD_MASK     (((1u << (SOULS_HELD_BN4 + SOULS_BN4)) - 1) | SOULS_HELD_TEAM_MASK | SOULS_HELD_DS_MASK)
 #define STATE_LIT     0     /* BN6_ELEMENT_STATE */
 #define STATE_GREY    1
 #define STATE_CHOSEN  2
@@ -309,18 +308,20 @@ static bool move_a(const uint8_t *b5) {
 	return true;
 }
 
+/* DS Crosses have no Soul picture. Show the Bass, BassAnly and
+ * GunDelS1 hand icons from the verified BN5 chip records. */
+static const uint16_t cross_icons[] = { 301, 306, 32 };
+static uint32_t cross_icon(uint32_t i) {
+	return rom5(BUS + BN5_CHIP_RECORDS + cross_icons[i] * BN6_CHIP_RECORD_SIZE + BN6_CHIP_ICON_PTR);
+}
+
 /* BN5's art and pictures into the Souls' free space, mode 0x24 pointed at the pictures */
 static void copy_art(const uint8_t *b5) {
 	emu_write(AT_ART, b5 + (rom5(BN5_UNITE_ART_TILES) - BUS), BN5_UNITE_ART_SIZE);
 	emu_write(AT_ART_PALS, b5 + (rom5(BN5_UNITE_ART_PALS) - BUS), ART_PALS * PALETTE_SIZE);
 	emu_write(SOULS_PICTURES, b5 + (rom5(BN5_SOUL_PICTURES) - BUS), PICTURES * PICTURE_SIZE);
-	/* The DS forms have no Soul picture. Use BN5's Bass, BassAnly
-	 * and GunDelS1 hand icons for the sacrificed chip's slot. */
-	static const uint16_t icons[] = { 301, 306, 32 };
-	for (uint32_t i = 0; i < sizeof icons / sizeof *icons; ++i) {
-		uint32_t icon = rom5(BUS + BN5_CHIP_RECORDS + icons[i] * BN6_CHIP_RECORD_SIZE + BN6_CHIP_ICON_PTR);
-		emu_write(SOULS_PICTURES + (SOUL_GOLD + i) * PICTURE_SIZE, b5 + (icon - BUS), PICTURE_SIZE);
-	}
+	for (uint32_t i = 0; i < sizeof cross_icons / sizeof *cross_icons; ++i)
+		emu_write(SOULS_PICTURES + (SOUL_GOLD + i) * PICTURE_SIZE, b5 + (cross_icon(i) - BUS), PICTURE_SIZE);
 	emu_write(AT_PICTURE_PAL, b5 + (rom5(BN5_SOUL_PICTURE_PAL) - BUS), PALETTE_SIZE);
 	emu_write32(BN6_UNITE_PICTURES, SOULS_PICTURES);
 	emu_write32(BN6_UNITE_PICTURES_2, SOULS_PICTURES);
@@ -336,6 +337,8 @@ static bool expected(const uint8_t *b5) {
 	};
 	for (size_t i = 0; i < sizeof code / sizeof *code; ++i)
 		if (rom_u16(code[i].at - BUS) != code[i].op) return false;
+	for (uint32_t i = 0; i < sizeof cross_icons / sizeof *cross_icons; ++i)
+		if (!in5(cross_icon(i), PICTURE_SIZE)) return false;
 	bool words6 = rom6(BN6_UNITE_PICTURES) == rom6(BN6_UNITE_PICTURES_2) && rom6(BN6_EMBLEM_ART_TILES) >= BUS && rom6(BN6_EMBLEM_ART_PALS) >= BUS &&
 		rom6(BN6_UNITE_PICTURE_PAL) >= BUS;
 	bool words5 = xvirus_crc32(b5 + (BN5_UNITE_A - BUS), BN5_UNITE_A_SIZE) == BN5_UNITE_A_CRC &&

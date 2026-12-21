@@ -380,6 +380,8 @@ const char *undernet_way_words(bool deeper, bool server) {
 static const char *gate_beyond(void) {
 	if (run.boss_order[BIOME_SECRET] != SUPER_BASS) return NULL;
 	if (!guardian_known(SUPER_BASS)) return "Lan... Something's behind this gate.|Its signal is so dark...";
+	if (rival(SUPER_BASS)->megaman_won == 1)
+		return "@N Ready,Lan?|@L You b...|@L W-Wait! MegaMan!?|That was my voice,Lan!|Bass is behind this gate!";
 	int form = super_form(SUPER_BASS, run.depth);
 	return form == SUPER_BASS_BX ? "Bass is in there,Lan...|And the Cybeast's power is with him!"
 		: form == SUPER_BASS_SP ? "Bass is in there,Lan.|He's even stronger than last time..." : "Bass is in there,Lan. I can feel him.";

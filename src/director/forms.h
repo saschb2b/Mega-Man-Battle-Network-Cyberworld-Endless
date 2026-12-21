@@ -29,6 +29,8 @@ int forms_kind(int navi);
 bool forms_soul_felt(int form, int navi);
 /* Power `p`'s name in `form` ("HeatCross", "NapalmSoul"), NULL none */
 const char *forms_power_name(int form, int p);
+/* Shared by the setup and the PET's Forms page. */
+const char *forms_ds_cost(int start);
 /* ... and its kind (KIND_*) */
 int forms_power_kind(int form, int p);
 /* Whether a new run may take `form` as far as the ROMs go (the setup's,

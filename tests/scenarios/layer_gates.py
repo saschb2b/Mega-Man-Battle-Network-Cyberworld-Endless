@@ -206,3 +206,11 @@ MANY = {
         ('expect', 'guardian~waiting'),
     ]),
 }
+
+# After the first real Bass win his echo precedes the question. No is
+# still the safe default and Yes takes the same three ScrtData to Bass SP.
+MANY['golden-gate-bass-sp'] = dict(
+    START=f'{UNDERNET},bass=1 --marks 08 --talk scrtdata:10', NEEDS=('bn5',),
+    STEPS=[('do', 'wait 60'), *ARRIVE, ('expect', 'scrtdata=3'), ('do', 'by gate; wait 10'),
+           ('repeat', 'press A; wait 30', 'choice=2/2', 30), ('do', 'press LEFT; wait 10; press A; wait 30'),
+           ('until', 'area=the Secret Area', 900), ('expect', 'guardian~Bass'), ('expect', 'version=3')])

@@ -47,7 +47,7 @@ static int souls_of(FormsSoul *out) {
 	for (int p = BN5_BASS_GOLD; p <= BN5_SOL; ++p)
 		if (bn5 >> (p - 1) & 1)
 			out[n++] = (FormsSoul){ forms_power_name(RUN_FORM_SOUL_BN5, p), forms_word(p == BN5_SOL ? FT_SOL_KIND : FT_BASS_KIND),
-				forms_word(p == BN5_SOL ? FT_SOL_COST : FT_BASS_COST) };
+				forms_ds_cost(p) };
 	for (int k = 0; k < FORMS_GAME_SOULS; ++k)
 		if (bn4 >> k & 1) out[n++] = (FormsSoul){ forms_bn4_soul_names[k], forms_bn4_soul_kinds[k], NULL };
 	return n;

@@ -21,6 +21,7 @@
 #include "nets_words.h"
 #include "powers.h"
 #include "rivals.h"
+#include "rom.h"
 #include "save.h"
 #include "weekly.h"
 
@@ -312,16 +313,24 @@ const char *mail_words(int navi) {
  * copy (and at its first clear, the signal that brings Bass there); after
  * Bass, who he is (docs/game/bosses/super-bosses.md) */
 const char *secret_call_words(void) {
-	if (run.boss_order[BIOME_SECRET] == SUPER_BASS)
-		return rival(SUPER_BASS)->megaman_won == 1
-			? "@C Lan,it's Chaud.|@C That was Bass. The real one.|@C Officials have chased him for years.|"
-			  "@M He's hunting the Net's strongest copies...|@L Then we'll be the ones to stop him!"
-			: "@C Bass again,Lan?|@C ...Hmph. Not bad.|@C Stay on your guard.";
+	if (run.boss_order[BIOME_SECRET] == SUPER_BASS) {
+		int wins = rival(SUPER_BASS)->megaman_won;
+		if (wins == 1)
+			return "@C Lan,it's Chaud.|@C That was Bass. The real one.|@C He took your battle data.|"
+				"@L Why'd he say my name...?|@C Ask him yourself.|@C He's back at the golden gate.";
+		if (wins == 2) {
+			if (!xrom_loaded(XROM_BN5_DS_US))
+				return "@C Lan,that file Bass left...|@C He took the lock off himself.|@M I'll hang on to it,Lan.";
+			return "@C Lan,that file Bass left...|@C He took the lock off himself.|@M Lan! I can use his power!!|"
+				"@N MegaMan got:\nBassCross Gold!!|@N MegaMan got:\nBassCross Silver!!|@M Ready,Lan?|@L You bet!!";
+		}
+		return "@C Bass again,Lan?|@C ...Hmph. Not bad.|@C Stay on your guard.";
+	}
 	if (profile.marks & MARK_SECRET)
 		return "@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|"
 			"@M The Nest can even copy ProtoMan...|@L Then we'd better stay on guard!";
-	return "@C Lan,it's Chaud.|@C That wasn't ProtoMan. He's been in my PET all day.|@C You beat a copy. Watch yourself.|"
-		"@C And Lan... Officials picked up another signal down there.|@C Not a copy's. Something real.|@M Something... real?";
+	return "@C Lan,it's Chaud.|@C ProtoMan's been in my PET all day.|@M Then we fought a copy!?|"
+		"@C Wait... There's another signal.|@C It's by the golden gate.|@C And it isn't a copy.|@M Then who is it...?";
 }
 
 /* Dad's call once the Cybeast's data is taken: it is deleted, and the Net

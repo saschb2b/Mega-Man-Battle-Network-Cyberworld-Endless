@@ -5,6 +5,7 @@
  * Cybeast's fall. */
 #include <stdio.h>
 
+#include "bn5_cross.h"
 #include "data.h"
 #include "forms.h"
 #include "guardians.h"
@@ -13,6 +14,10 @@
 #include "save.h"
 #include "souls.h"
 #include "xchips.h"
+
+const char *forms_ds_cost(int start) {
+	return start == BN5_SOL ? "UNITE with a GunDelSol or Django chip" : "UNITE with a non-elemental attack chip";
+}
 
 /* (a kind as MegaMan says it, with its article: BN5's kinds, then BN4's
  * panel-cracking) */

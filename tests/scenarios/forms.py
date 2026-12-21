@@ -97,7 +97,7 @@ MANY = {
 }
 
 # These starts are never guardian drops. Select through the real setup so
-# the marks, Library, saved slot and battle masks must all agree.
+# the rivalry, Library, saved slot and battle masks must all agree.
 DS_SETUP = '--scene setup --seed 15 --net-biome 0 --dev folders,quiet,god,hp=2000'
 DS_ROW = [
     ('repeat', 'press DOWN; wait 6', 'row=form', 8),
@@ -107,11 +107,11 @@ DS_ROW = [
 ]
 RIGHT = ('do', 'press RIGHT; wait 6')
 MANY['ds-locked'] = dict(
-    START=DS_SETUP + ',library=2', NEEDS=('bn5',),
-    GUARDS='No Bass mark and only Django and DjangoDS in the Library leave all three DS starts shut.',
+    START=DS_SETUP + ',library=2,bass=1 --marks 100', NEEDS=('bn5',),
+    GUARDS='One win over Bass, the Nest mark and only Django and DjangoDS in the Library leave all three DS starts shut.',
     STEPS=[*DS_ROW, RIGHT, ('expect', 'startsoul=none')])
-MANY['ds-bass-mark'] = dict(
-    START=DS_SETUP + ' --marks 100', NEEDS=('bn5',),
+MANY['ds-bass-rematch'] = dict(
+    START=DS_SETUP + ',bass=2', NEEDS=('bn5',),
     STEPS=[*DS_ROW, RIGHT, ('expect', 'startsoul=BassCross Gold'), RIGHT, ('expect', 'startsoul=BassCross Silver'),
            RIGHT, ('expect', 'startsoul=none')])
 MANY['ds-django-library'] = dict(
@@ -133,10 +133,51 @@ for key, name, soul, chip, code, damage in (
     ('gold', 'BassCross Gold', 29, 1, 'A', 15),
     ('silver', 'BassCross Silver', 30, 1, 'A', 30),
     ('sol', 'SolCross', 31, 15, 'C', 120),
+    ('gundels2', 'SolCross', 31, 16, 'B', 120),
+    ('gundels3', 'SolCross', 31, 17, 'N', 120),
     ('django', 'SolCross', 31, 524, 'D', 120),
+    ('djangosp', 'SolCross', 31, 525, 'D', 120),
+    ('djangods', 'SolCross', 31, 526, 'D', 120),
+    ('gundelex', 'SolCross', 31, 942, 'G', 120),
 ):
     MANY['ds-' + key] = dict(
-        START=DS_SETUP + ',library=1 --marks 100', NEEDS=('bn5',),
+        START=DS_SETUP + ',library=1,bass=2', NEEDS=('bn5',),
         STEPS=[*ds_start(name), ('do', f'chip {chip} {code} 30; foes 205@42'), *unite(soul, chip, 3),
                ('expect', f'soulsused={1 << soul:x}'), ('until', 'custom>=10', 900), ('expect', 'hand=0'),
                ('do', 'status paralysis 600'), ('do', 'hold B 160; wait 100'), ('expect', f'enemyhp={280 - damage}')])
+
+# A checkpoint holds the same Cross even though neither guardian mask
+# contains it. Its used bit survives the three screens until battle end.
+MANY['ds-continue'] = dict(
+    START=DS_SETUP + ',bass=2', NEEDS=('bn5', 'bn4'),
+    STEPS=[*ds_start('BassCross Gold'), *ARRIVE[:6], ('expect', 'powers=BassCross Gold'),
+           ('expect', 'soulsbn5=1000 1000'), ('do', 'chip 1 A 30; foes 205@42'), *unite(29, 1, 3)])
+for left in (2, 1, 0):
+    MANY['ds-continue']['STEPS'] += [
+        ('until', 'custom>=100', 1500), ('do', 'press L'), ('until', 'drawn~1A', 600),
+        ('expect', f'unitedturns={left}'), ('do', 'press START; wait 10; press A'), ('until', 'unite=none', 600)]
+MANY['ds-continue']['STEPS'] += [
+    ('until', 'united=0', 600), ('until', 'custom>=100', 1500), ('do', 'press L'), ('until', 'drawn~1A', 600),
+    ('repeat', 'press A; wait 10', 'handpicks=1'), ('expect', 'unite=grey')]
+
+for key, name, chip, code in (
+    ('element', 'BassCross Gold', 107, 'D'),
+    ('support', 'BassCross Silver', 154, 'A'),
+    ('cannon', 'SolCross', 1, 'A'),
+):
+    MANY['ds-reject-' + key] = dict(
+        START=DS_SETUP + ',library=1,bass=2', NEEDS=('bn5',),
+        STEPS=[*ds_start(name), ('do', f'chip {chip} {code} 30; foes 205@42'), ('until', f'drawn~{chip}{code}', 900),
+               ('repeat', 'press A; wait 10', 'handpicks=1'), ('expect', 'unite=grey'), ('expect', 'unitesoul=0')])
+
+# The S mark makes the real Bass the master beyond the gate. Play both
+# fights on the same profile, without a Cybeast win or the Nest mark.
+SECRET = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 8 --marks 08 --dev side=2,quiet,onehit,god,hp=1000'
+BASS_WIN = [('until', 'card=grand', 12000), ('expect', 'cardsays~Bass'),
+            ('until', 'battle=guardian', 3000), ('until', 'data=taken', 15000),
+            ('until', 'guardian~done', 600), ('until', 'talk=director', 600), ('until', 'talk=none', 1200)]
+MANY['ds-bass-story'] = dict(
+    START=SECRET, NEEDS=('bn5',),
+    STEPS=[*BASS_WIN, ('expect', 'version=0'), ('restart', DS_SETUP), *DS_ROW, RIGHT, ('expect', 'startsoul=none'),
+           ('restart', SECRET), *BASS_WIN, ('expect', 'version=3'), ('restart', DS_SETUP), *DS_ROW,
+           RIGHT, ('expect', 'startsoul=BassCross Gold'), RIGHT, ('expect', 'startsoul=BassCross Silver')])

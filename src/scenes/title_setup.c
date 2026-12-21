@@ -13,7 +13,6 @@
 #include "data.h"
 #include "extras_text.h"
 #include "forms.h"
-#include "forms_text.h"
 #include "meta.h"
 #include "pet_panel.h"
 #include "powers.h"
@@ -396,7 +395,7 @@ static const char *form_note(char shut[][SHUT_MAX], int *nshut) {
  * battle, or how one comes */
 static const char *soul_note(void) {
 	if (S.c.form == RUN_FORM_SOUL_BN5 && bn5_cross(S.c.soul))
-		return forms_word(S.c.soul == BN5_SOL ? FT_SOL_COST : FT_BASS_COST);
+		return forms_ds_cost(S.c.soul);
 	int any = 0;
 	for (int p = 1; p <= BN5_STARTS; ++p) any += soul_offered(S.c.form, p);
 	return setup_word(S.c.soul ? SW_START_REST_NOTE : any ? SW_SOUL_GUARDIANS_NOTE : SW_SOUL_NONE_NOTE);
