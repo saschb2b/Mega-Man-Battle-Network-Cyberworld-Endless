@@ -1,0 +1,8 @@
+{
+  "feature": "SubChips",
+  "date": "2026-12-21",
+  "name": "The healing items a long run can buy",
+  "result": "Gregar USA gives both shops eight rows. The first MiniEnrg and FullEnrg records used by the run have unlimited stock at 100 and 1,000 zenny respectively.",
+  "meaning": "Changing MiniEnrg to a quarter of max HP at the same price would allow a player to buy four quarters for 400 zenny. Supply matters alongside heal size.",
+  "link": "../rom/scripts-and-shops.md#healing-subchips"
+}
