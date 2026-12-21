@@ -554,6 +554,19 @@ ties the follow-up to its own projectile. Some entries such as
 [Pulse Bulb](https://megaman.fandom.com/wiki/Pulse_Bulb) give variants
 and stats with little about how they attack.
 
+**Assumed from player reports and guides, 21 December 2026.**
+[Which formations players find hard](../game/progression/formation-reports.md)
+links accounts of particular encounters to the guides describing
+their timing and positioning. Treat these explanations as leads.
+The [DarkMech entry](https://w.atwiki.jp/www-iris/pages/211.html) and
+[Aniwota's BN6 list](https://w.atwiki.jp/aniwotawiki/pages/33242.html)
+explicitly include paralysis inflicted by another virus. The card
+does not identify the source of paralysis. [Kouryaku](https://kouryakuwiki.com/exe6/45.html)
+also describes the panels needed for the slash. It disagrees with
+the [BigHat entry](https://w.atwiki.jp/www-iris/pages/1121.html)
+on which of BigHat2 and BigHat3 causes blindness or confusion.
+The reports do not establish the SP interaction in the mixed fight.
+
 The numerical comparison uses the owner's copies of the Mega Man
 Knowledge Base virus lists (BN4 and BN5 dated 10 April 2021, BN6
 dated 22 February 2021). Count only installed versions with a number

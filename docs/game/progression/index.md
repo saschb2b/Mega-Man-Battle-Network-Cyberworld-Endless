@@ -11,3 +11,4 @@
 * [Encounter groups](encounter-groups.md) - The encounter rework, approved 11 November 2026: one pool of virus families across every ROM tagged by what they do, authored constellations beside each area's own battles, an arc per act around a signature family, rewards from the group fought; what replaces the visitors and the deep's coin, what was measured, and the phases.
 * [Encounter groups, measured](encounter-groups-measured.md) - Virus families by act, the templates they can fill before and after the caps, V1 pair measurements and sample battles against a standing target and the autopilot.
 * [How a formation changes the answer](formation-answers.md) - The attacks and decisions behind all 71 installed families, with movement tests that isolate what changes when a partner joins.
+* [Which formations players find hard](formation-reports.md) - BN4–6 player reports on dodging, cover and target order, with the positions and versions that matter in Endless.
