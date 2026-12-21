@@ -24,6 +24,8 @@ the net in his own shape (`guardian_body`):
   (sprite list 0, `0x2E` + the navi), standing in animation 0, logging in
   by BN6's battle warp-in (their animation 3) and mirrored to face left on the map
   ([verified on both approaches](../../research/sources.md#which-way-a-guardian-looks)).
+  GroundMan needs a second sprite for his treads. The [two parts](../../rom/graphics.md)
+  share one origin and turn together through the beam, title and dialogue.
   They speak with a portrait from MegaMan's battle data (`portrait.c`): a
   40 x 48 window of the same battle sprite, in the frame of a BN6 face, on
   a ground of their title card's colour.

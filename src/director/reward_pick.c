@@ -19,6 +19,7 @@
 #include "meta.h"
 #include "loot.h"
 #include "navicust.h"
+#include "pet_look.h"
 #include "platform.h"
 #include "reward_pick_state.h"
 #include "run.h"
@@ -42,7 +43,13 @@ void reward_pick_offer(int kind, const PickOffer *o) {
 
 int reward_pick_rows(void) { return RP.o.n + (RP.o.frags > 0); }
 
-bool reward_pick_ready(void) { return !roll_asking() && RP.t + 1 >= PICK_SEEN && RP.rest >= PICK_REST; }
+/* Browsing Guardian Data is deliberate. The first row still needs
+ * the full pause if the player only paged through the last dialogue.
+ * Moving never carries a held or repeatedly pressed A into a pick. */
+bool reward_pick_ready(void) {
+	bool browsed = RP.kind == PICK_DRAFT && RP.moved > 0;
+	return !roll_asking() && (browsed || RP.t + 1 >= PICK_SEEN) && RP.rest >= PICK_REST;
+}
 
 /* A choice's variant `mark` (a code, a colour), its count `held` more:
  * listed once, in the order they come */
@@ -247,7 +254,8 @@ void director_pick_keys(uint32_t keys) {
 	int x, y;
 	bool tap = RP.vault && platform_tap(&x, &y);
 	if (vault_waiting(now, tap)) return;
-	if (RP.t < PICK_LOCK || roll_gifts(now)) return;
+	int open = RP.kind == PICK_DRAFT ? LOOK_FADE_IN : PICK_LOCK;
+	if (RP.t < open || roll_gifts(now)) return;
 	int rows = reward_pick_rows(), was = RP.cursor;
 	if (tap && x >= P.core_x + VAULT_LIST_X && x < P.core_x + CORE_W &&
 	    y >= P.core_y + VAULT_LIST_Y && y < P.core_y + VAULT_LIST_Y + rows * VAULT_ROW) {

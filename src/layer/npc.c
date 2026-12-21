@@ -1,7 +1,7 @@
 /* NPC script builders. Commands (bn6f npc_script.inc): 0x00 end,
  * 0x03 free and end, 0x08 active and visible, 0x14 set coords (x, y, z
  * hwords), 0x16 set animation, 0x0A collision radius, 0x0E no interaction,
- * 0x1F disable collision, 0x1B layer priority 3, 0x25 sprite with
+ * 0x1F disable collision, 0x1A/0x1B layer priority 2/3, 0x25 sprite with
  * category, 0x29 init Mystery Data (flag), 0x45 wait until taken (flag),
  * 0x10 pause (frames), 0x02 jump (address), 0x04 jump if flag set (flag,
  * address), 0x44 text script (index, archive), 0x13 do not face the player
@@ -36,7 +36,7 @@ static int floor_place(uint8_t *s, int x, int y, int z) {
 	uint8_t c[] = {
 		0x14, (uint8_t)x, (uint8_t)(x >> 8), (uint8_t)y, (uint8_t)(y >> 8), (uint8_t)z, (uint8_t)(z >> 8),
 		0x0C, (uint8_t)-NPC_FLOOR_BACK, (uint8_t)NPC_FLOOR_BACK, (uint8_t)NPC_FLOOR_BACK,
-		0x1B,         /* layer priority 3: under MegaMan, over the floor layers */
+		0x1A,         /* priority 2, above both floors. Depth keeps the pad under MegaMan. */
 	};
 	memcpy(s, c, sizeof c);
 	return (int)sizeof c;
@@ -177,10 +177,6 @@ uint32_t npc_floor_live(int category, int index, int x, int y, int anim, uint32_
 		0x0E,         /* nothing to talk to */
 	};
 	int n = 8 + floor_place(s + 8, x, y, 0);
-	/* (layer priority 2: the room's floor lines, BN6's second layer in
-	 * Lan's HP, drew over a big pad at 3; still under MegaMan, sorted after
-	 * him by its depth) */
-	s[n - 1] = 0x1A;
 	return live_and_write(s, n, anim, anim_at);
 }
 

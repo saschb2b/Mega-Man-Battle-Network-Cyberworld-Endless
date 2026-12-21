@@ -12,7 +12,7 @@
  * only once it has rested PICK_REST frames on it: an A pressed through the
  * lines before it took the first of three, for good, when the pick was the
  * chat box's (session 55), and a mash through Mr.Prog's lines ran on into
- * the screen past its fade. Nor does A take anything before the screen has
+ * the screen past its fade. An untouched offer must have
  * been up PICK_SEEN frames, long enough to be seen: a press a second
  * through Mr.Prog's lines landed 55 frames after it opened and took the
  * gift's first choice unseen (session 76). An A held from before it opened
@@ -60,7 +60,7 @@ static inline bool roll_asking(void) { return RP.roll == ROLL_NO || RP.roll == R
 /* The rows: the choices, and the skip's where it has one */
 int reward_pick_rows(void);
 /* An A pressed next would take the row under the cursor: the screen up
- * PICK_SEEN frames and A let go PICK_REST */
+ * PICK_SEEN frames or a Guardian Data row changed, A let go PICK_REST */
 bool reward_pick_ready(void);
 
 #endif

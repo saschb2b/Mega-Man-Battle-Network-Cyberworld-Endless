@@ -423,8 +423,36 @@ static void gift(int x, int y) {
 	else gift_page(x, y, c);
 }
 
+/* Only the action that works now. Keep RELEASE steady between taps
+ * while paging, then show how to browse or take the selected program. */
+static void draft_hint(int x, int y) {
+	int right = x + CORE_W - 13;
+	bool ready = reward_pick_ready();
+	bool release = RP.rest < PICK_REST && RP.rest < RP.t;
+	const char *action = ready ? "TAKE" : release ? "RELEASE" : "CHOOSE";
+	int label = look_caps_width(action);
+	int key = ready || release ? control_key_width(BTN_A) : 20;
+	int left = right - key - 4 - label;
+	fill_rect(left - 4, y, right - left + 9, LOOK_BAND_H, LOOK_BAND);
+	if (ready) {
+		control_hint(left + 1, y + 1, BTN_A, action);
+		return;
+	}
+	if (release) control_key(right - key, y + 1, BTN_A, false);
+	else {
+		look_vertical_arrow(left, y + 3, false);
+		look_vertical_arrow(left + 11, y + 3, true);
+	}
+	int tx = release ? left : right - label;
+	look_caps(tx, y + 3, action, LOOK_PAGE, LOOK_GREEN_LO);
+	int width = release ? RP.rest * label / PICK_REST : (RP.t + 1) * label / PICK_SEEN;
+	fill_rect(tx, y + 10, label, 2, LOOK_GREEN_LO);
+	fill_rect(tx, y + 10, width, 2, LOOK_GOLD);
+}
+
 static void other_pick(int x0, int y0) {
 	SDL_Rect body = look_screen(x0, y0, CORE_W, CORE_H, reward_pick_title(RP.kind));
+	if (RP.kind == PICK_DRAFT) draft_hint(x0, y0);
 	if (RP.locked) {
 		vault_access(body);
 		return;

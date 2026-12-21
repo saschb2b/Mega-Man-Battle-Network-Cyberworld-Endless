@@ -1,0 +1,8 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-21",
+  "name": "Compare the bystander’s field body and dialogue portrait",
+  "result": "The prepared body at slot 62 was man85.bin, while the face was face8e.bin. The allocation table identifies the matching 11932-byte man8e.bin at 0x527C00.",
+  "meaning": "Pair the files with suffix 8e and compare the body with its full DS allocation.",
+  "link": "../rom/bn5-ds.md"
+}
