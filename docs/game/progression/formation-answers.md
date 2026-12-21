@@ -3,7 +3,7 @@ type: Research
 title: "How a formation changes the answer"
 description: "The attacks and decisions behind all 71 installed families, with movement tests that isolate what changes when a partner joins."
 tags: [game, progression, multirom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:02:26Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:23:33Z }
 sources:
   - id: card
     resource: "Gregar USA, BtlrCard descriptions and the card flags in docs/rom/virus-battler.md"
