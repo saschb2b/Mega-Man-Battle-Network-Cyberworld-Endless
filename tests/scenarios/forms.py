@@ -201,16 +201,21 @@ for key, name, chip, code in (
         STEPS=[*ds_start(name), ('do', f'chip {chip} {code} 30; foes 205@42'), ('until', f'drawn~{chip}{code}', 900),
                ('repeat', 'press A; wait 10', 'handpicks=1'), ('expect', 'unite=grey'), ('expect', 'unitesoul=0')])
 
-# The S mark makes the real Bass the master beyond the gate. Play both
-# fights on the same profile, without a Cybeast win or the Nest mark.
-SECRET = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 8 --marks 08 --dev side=2,quiet,onehit,god,hp=1000'
+# Earn S from the copy at the end of a Short run. Play both Bass fights
+# on the same profile, without a Cybeast win or the Nest mark.
+SECRET = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 8 --dev side=2,quiet,onehit,god,hp=1000'
+COPY = SECRET.replace('--run-depth 8', '--setup short --run-depth 9')
 BASS_MEET = [('until', 'card=grand', 12000), ('expect', 'cardsays~Bass')]
 BASS_WIN = [('until', 'battle=guardian', 3000), ('until', 'guardian~beaten', 15000), ('repeat', 'wait 4', 'staging=logout', 300)]
 BASS_CALL = [('until', 'data=taken', 3000), ('until', 'guardian~done', 600),
              ('until', 'talk=director', 600), ('until', 'talk=none', 1200)]
 MANY['ds-bass-story'] = dict(
-    START=SECRET, NEEDS=('bn5',),
-    STEPS=[*BASS_MEET, ('expect', 'version=0'), *BASS_WIN, *BASS_CALL,
+    START=COPY, NEEDS=('bn5',),
+    STEPS=[('until', 'guardian~ProtoMan', 1200), ('until', 'guardian~done', 15000),
+           ('until', 'talk=director', 600), ('until', 'talk=none', 1200), ('until', 'title=summary', 24000),
+           ('repeat', 'press A; wait 30', 'page=records', 6), ('repeat', 'press A; wait 30', 'title=start', 6),
+           ('expect', 'marks=088'),
+           ('restart', SECRET), *BASS_MEET, ('expect', 'version=0'), *BASS_WIN, *BASS_CALL,
            ('restart', DS_SETUP), *DS_ROW, RIGHT, ('expect', 'startsoul=none'),
            ('restart', SECRET), *BASS_MEET, ('expect', 'version=3'), ('expect', 'cardsays~The voice at the gate'),
            *BASS_WIN, ('do', 'wait 80'), ('expect', 'staging=logout'), ('expect', 'camera=arena'), *BASS_CALL,
