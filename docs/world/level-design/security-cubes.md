@@ -39,7 +39,11 @@ pocket), its one thing a blue data of the best quality:
   without it, MegaMan says somebody on this layer must know it, ask
   around; told it, A at the cube enters it and the cube opens. A layer
   with no such place for him takes a toll instead (a lock no one can open
-  would close its pocket for good).
+  would close its pocket for good). If he also has a
+  [guardian rumor](../../game/meta/what-megaman-knows.md), he gives the
+  P-Code in the same conversation, after the rumor. Turning off the
+  [Virus Battler](virus-battler.md) keeps the code with the same Navi.
+  `drop_battler` adjusts his place in the object list as it closes the gap.
 - **A toll** (Seaside): 200 zenny in act 1 and 100 more an act, half the
   Net Dealer's answer chip: the run's dialectic, prepare or press on, in
   zenny. The game's own zenny check takes it, or MegaMan says they don't

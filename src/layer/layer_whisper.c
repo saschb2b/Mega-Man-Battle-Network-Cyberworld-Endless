@@ -24,6 +24,7 @@ int layer_whisper_talk(TextArchive *text, LayerObjs *out, int who) {
 	if (!whisper) return -1;
 	if (emu_debug_on()) fprintf(stderr, "rumor: %s\n", whisper);
 	out->folder_told = folder && out->nchoices < LAYER_MAX_CHOICES ? folder : 0;
-	out->whisper = out->folder_told ? ta_say_flag(text, who, whisper, layer_heard_flag(out, CHOICE_WHISPER)) : ta_say(text, who, whisper);
+	int heard = out->folder_told ? layer_heard_flag(out, CHOICE_WHISPER) : -1;
+	out->whisper = ta_say_flag(text, who, whisper, heard, -1);
 	return out->whisper;
 }

@@ -26,6 +26,8 @@ S, AirShoes. A layer hides one the same way (`place_hidden`,
 - **Its cue, never none:** the tip aimed at a lonely pad, and a navi two
   to eight panels from it, off the way, who says he saw a Navi walk out to
   that pad over nothing; where no navi may stand, there is no path.
+  Like the [P-Code teller](security-cubes.md), he keeps his clue when
+  the Virus Battler is off and gives it after any guardian rumor.
 
 Laying it turned up a bug in `cuts`, which keeps a navi from cutting the
 floor: it counted every floor panel, so once any island stood (a Rush

@@ -626,16 +626,19 @@ static void blocks_check(uint32_t seed, int depth, const NetObj *start, uint8_t 
 		CHECK(k->kind != BLOCK_NUMBER || layer.braziers >= 2, "seed %u: a number door with %d braziers", seed, layer.braziers);
 		CHECK(k->kind != BLOCK_SKULL || (layer.kind == LAYER_NORMAL && layer_in_act(depth) > 0), "seed %u: a skull door before its act's dealer", seed);
 		pieces_crowded += talker_near(k->x, k->y, 3);
-		if (k->kind == BLOCK_PCODE && layer.teller > 0) {
-			const NetObj *t = &layer.obj[layer.teller - 1];
-			int w = walk_between(k->x, k->y, (int)t->x, (int)t->y);
-			if (w < teller_walk_min) teller_walk_min = w;
-			tellers_near += w < 8;
-		}
 		CHECK(!layer_on_way(k->x, k->y), "seed %u: an obstacle on the way", seed);
 		layer.cell[k->y][k->x] = C_VOID;
 		reachable_cells((int)start->x, (int)start->y, seen);
 		layer.cell[k->y][k->x] = C_PATH;
+		if (k->kind == BLOCK_PCODE) {
+			const NetObj *t = layer.teller > 0 && layer.teller <= layer.nobj ? &layer.obj[layer.teller - 1] : NULL;
+			CHECK(t && t->type == OBJ_NPC && seen[(int)t->y][(int)t->x], "seed %u: no reachable Navi knows the P-Code with the cube shut", seed);
+			if (t) {
+				int w = walk_between(k->x, k->y, (int)t->x, (int)t->y);
+				if (w < teller_walk_min) teller_walk_min = w;
+				tellers_near += w < 8;
+			}
+		}
 		/* (its pocket ahead of it, the floor before it the arrival's: the
 		 * walls BN6 lays for a cube or an obstacle hold MegaMan back from
 		 * the floor before them alone, and one facing out let him walk in
@@ -771,7 +774,7 @@ static void paths_check(uint32_t seed, const NetObj *start, uint8_t seen[MAP_H][
 		for (int i = 0; i < layer.nobj; ++i)
 			if (abs((int)layer.obj[i].x - mx) <= 1 && abs((int)layer.obj[i].y - my) <= 1) held += layer.obj[i].type == OBJ_MYSTERY ? 1 : 100;
 		CHECK(held == 1, "seed %u: an invisible path's pad holds %d", seed, held);
-		const NetObj *h = layer.hinter ? &layer.obj[layer.hinter - 1] : NULL;
+		const NetObj *h = layer.hinter > 0 && layer.hinter <= layer.nobj ? &layer.obj[layer.hinter - 1] : NULL;
 		CHECK(h && h->type == OBJ_NPC && abs((int)h->x - p->x) <= 8 && abs((int)h->y - p->y) <= 8, "seed %u: no navi hints at an invisible path", seed);
 	}
 }
@@ -1443,12 +1446,18 @@ static void test_extras(void) {
 			if (!layer_battler(d, LAYER_NORMAL)) continue;
 			static NetObj with[MAX_OBJS];
 			layer_generate(run.seed ^ (uint32_t)d, d, biome_for_depth(d), LAYER_NORMAL, &kit);
-			int n = 0;
-			for (int i = 0; i < layer.nobj; ++i) if (layer.obj[i].type != OBJ_BATTLER) with[n++] = layer.obj[i];
+			int n = 0, teller = 0, hinter = 0;
+			for (int i = 0; i < layer.nobj; ++i) {
+				if (layer.obj[i].type == OBJ_BATTLER) continue;
+				with[n++] = layer.obj[i];
+				if (layer.teller == i + 1) teller = n;
+				if (layer.hinter == i + 1) hinter = n;
+			}
 			run.extras_off = 1 << EXTRA_BATTLER;
 			layer_generate(run.seed ^ (uint32_t)d, d, biome_for_depth(d), LAYER_NORMAL, &kit);
 			run.extras_off = 0;
 			CHECK(layer.nobj == n && !memcmp(with, layer.obj, (size_t)n * sizeof *with), "seed %u, layer %d: more than the Battler changed without him", (unsigned)s, d);
+			CHECK(layer.teller == teller && layer.hinter == hinter, "seed %u, layer %d: a different Navi gives the clue without the Battler", (unsigned)s, d);
 			++dropped;
 		}
 	}
