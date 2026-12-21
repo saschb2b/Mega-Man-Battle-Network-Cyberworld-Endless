@@ -413,6 +413,7 @@ static void overlays_draw(void) {
 	TIMED("radio", director_draw_radio());
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
+	TIMED("cafe", director_draw_coaster());
 	TIMED("den", director_draw_den());
 	battle_clip_draw(P.core_x, P.core_y + CORE_H - 8, false);
 }

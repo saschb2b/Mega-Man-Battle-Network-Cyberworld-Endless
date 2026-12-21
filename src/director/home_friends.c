@@ -1,0 +1,397 @@
+/* The return home is the clock. Opening the door again, loading a
+ * checkpoint or repeating a game never advances a friend's plans. */
+#include "director_home.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "bn6_fields.h"
+#include "coaster.h"
+#include "cafe_radio.h"
+#include "director.h"
+#include "director_hold.h"
+#include "director_state.h"
+#include "emu.h"
+#include "flags.h"
+#include "friend_words.h"
+#include "gamecall.h"
+#include "lab_battle.h"
+#include "lab_navis.h"
+#include "lab_keeper.h"
+#include "lanhp.h"
+#include "pet_text.h"
+#include "rivals.h"
+#include "save.h"
+#include "script_kit.h"
+#include "talk.h"
+
+int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings */
+
+#define F friendship
+
+static struct {
+	enum FriendScene scene;
+	int who, count, names[3], guess, round, tell, route, game;
+	bool asking, mail;
+} visit;
+
+void director_friends_open(bool enabled) { friends_load(enabled); }
+
+static bool invitation(void) {
+	if (director_dev_friends || F.walk || profile.bosses) return true;
+	for (int k = 1; k < RIVAL_NAVIS; ++k)
+		if (rival(k)->met || rival(k)->megaman_won || rival(k)->navi_won) return true;
+	return false;
+}
+
+static void clear_answers(void) {
+	for (int i = 0; i <= FRIEND_SEATS; ++i) flag_clear(FRIEND_FLAG + i);
+}
+
+void home_friends_begin(bool fresh) {
+	visit.asking = false;
+	visit.round = 0;
+	coaster_end();
+	if (!friends_enabled()) {
+		friends_prepare(false, false);
+		visit.mail = false;
+		return;
+	}
+	clear_answers();
+	if (director_dev_friends >= 2 && F.walk < 2) F.walk = 2;
+	if (director_dev_friends >= 3) F.visits = FRIEND_CLUB | FRIEND_STORE;
+	friends_prepare(home_hour() < 3, invitation());
+	visit.mail = friends_invited();
+	if (!fresh || !friend_known(FRIEND_ROLL)) return;
+	F.turn = (uint8_t)((F.turn + 1) % FRIEND_COUNT);
+	if (F.invited || F.told) F.seat = F.invited;
+	F.told = 0;
+	F.invited = 0;
+	for (int i = 0; i < FRIEND_COUNT; ++i) {
+		if (!friend_known(i)) continue;
+		if (F.project[i] < 2) ++F.project[i];
+		if (F.close[i] == 1) F.close[i] = 2;
+	}
+	friends_save();
+}
+
+void home_friends_restore(bool home) {
+	pet_friend_restore();
+	if (home && friends_invited()) clear_answers();
+}
+
+static void remember(void) {
+	visit.mail = true;
+	friends_save();
+}
+
+/* The four otherwise idle home flags serve either the field or a
+ * question. B reaches the empty script, with no side effects. */
+static bool say(enum FriendScene scene, int who, int value) {
+	static TextArchive t;
+	FriendTalk a = friend_words(scene, who, value);
+	int n = 0;
+	while (n < 3 && a.option[n]) ++n;
+	if (!n) return talk_start(a.line, a.face);
+	ta_begin(&t);
+	ta_script(&t);
+	bool first = true;
+	if (a.line) ta_pages(&t, a.line, a.face, &first);
+	ta_mugshot(&t, a.face);
+	if (first) ta_open(&t);
+	else ta_clear(&t);
+	ta_options(&t, a.option, n);
+	const int scripts[] = { 1, 2, 3 };
+	ta_choose(&t, scripts, n, n + 1);
+	for (int i = 0; i < n; ++i) {
+		ta_script(&t);
+		ta_flag_set(&t, FRIEND_FLAG + i);
+		ta_end(&t);
+	}
+	ta_script(&t);
+	ta_end(&t);
+	if (t.full || !talk_archive(&t, 0)) return false;
+	visit.scene = scene;
+	visit.who = who;
+	visit.count = n;
+	visit.asking = true;
+	return true;
+}
+
+static void seat_menu(int page) {
+	int ids[FRIEND_COUNT], n = 0;
+	for (int i = 0; i < FRIEND_COUNT; ++i)
+		if (friend_known(i)) ids[n++] = i;
+	int start = page ? 2 : 0;
+	for (int i = 0; i < 3; ++i) visit.names[i] = start + i < n ? ids[start + i] : -1;
+	if (!page && n > 3) visit.names[2] = -1;
+	say(BOOK, page, n);
+}
+
+/* A confidence waits until Lan follows up in person. Two friends at
+ * the same address each get a turn, even if Lan visits them together. */
+static void show_up(int who, int plan) {
+	F.close[who] = 4;
+	if (plan) F.habit[who] = (uint8_t)plan;
+	if (!F.invited && (!F.seat || F.told)) F.invited = (uint8_t)(who + 1);
+	remember();
+	say(SHOW_UP, who, F.habit[who]);
+}
+
+static void catch_up(int group) {
+	int a = group == FRIEND_CLUB ? FRIEND_GUTS : FRIEND_GLIDE;
+	int b = group == FRIEND_CLUB ? FRIEND_MICK : FRIEND_TAB;
+	if (F.close[a] == 3 && a == FRIEND_GUTS) say(SCHOOL_PLAN, a, 0);
+	else if (F.close[a] == 3) show_up(a, 0);
+	else if (F.close[b] == 3) show_up(b, 0);
+	else say(OUTING_AGAIN, group, F.project[a]);
+}
+
+static void town_event(int event) {
+	if (!friends_day()) return;
+	if (event == FRIEND_BUS) {
+		if (F.close[FRIEND_ROLL] == 3) { show_up(FRIEND_ROLL, 0); return; }
+		if (!F.walk) { F.walk = 1; remember(); }
+		say(HELLO, 0, F.walk);
+	} else if (event == FRIEND_BIRD) {
+		if (!F.walk) say(AT_BIRD, 0, 0);
+		else if (F.walk == 1) say(WALK, 0, 0);
+		else if (F.visits != 3) say(PLANS, 0, F.visits ? 3 - F.visits : F.walk - 1);
+		else if (!F.party) say(BOTH, 0, 0);
+		else say(GROUP, 0, F.turn);
+	} else {
+		int group = event == FRIEND_SCHOOL ? FRIEND_CLUB : FRIEND_STORE;
+		if (F.walk < 2 || (!F.visits && group != F.walk - 1)) say(WRONG_TURN, group, F.walk);
+		else if (!(F.visits & group)) {
+			F.visits |= (uint8_t)group;
+			remember();
+			if (!friends_furnish()) fprintf(stderr, "NetCafe: could not seat the new guests\n");
+			say(OUTING, group, F.visits);
+		} else catch_up(group);
+	}
+}
+
+static void meet(int who) {
+	if (!friend_known(who)) return;
+	if (F.seat == who + 1 && !F.told) { F.told = 1; remember(); }
+	if (F.shared == who + 1 && F.answer) {
+		int answer = F.answer;
+		F.answer = F.shared = F.follow = 0;
+		remember();
+		say(FOLLOW, who, answer);
+		return;
+	}
+	bool spill = F.spill == who + 1;
+	if (spill) { F.spill = 0; remember(); }
+	say(GREET, who, spill);
+}
+
+static void habit(int who, int pick) {
+	F.habit[who] = (uint8_t)(pick + 1);
+	if (!F.first[who]) F.first[who] = F.habit[who];
+	if (!F.close[who]) F.close[who] = 1;
+	remember();
+	say(USUAL, who, pick);
+}
+
+static void chat(int who) {
+	if (!F.habit[who]) say(FIRST_GAME, who, 0);
+	else if (F.close[who] == 2) say(TRUST, who, 0);
+	else if (who == FRIEND_ROLL && F.habit[who] == 2 && F.close[who] != 3) say(RADIO, who, 0);
+	else say(QUIET, who, F.close[who]);
+}
+
+/* The tell is set before Roll covers the napkin. Replays alternate
+ * who's guessing. Neither the run seed nor the battle RNG is read. */
+static void game_begin(int who, int kind) {
+	visit.game = kind;
+	visit.who = who;
+	if (kind == 0) {
+		visit.tell = (visit.round + who + F.turn) % 2;
+		unsigned tick = emu_read16(BN6_FRAME_COUNT);
+		visit.route = tick % 5 < 3 ? visit.tell : tick % 5 == 3 ? 1 - visit.tell : 2;
+		say(TAG, who, visit.tell);
+	} else say(SLIDE, who, F.habit[who] == 2);
+}
+
+static void game_pick(int pick) {
+	int who = visit.who;
+	switch (visit.scene) {
+	case PLAY: game_begin(who, pick); break;
+	case TAG:
+		visit.guess = pick;
+		say(TAG_RUN, who, visit.guess == visit.route);
+		break;
+	case TAG_RUN: {
+		int caught = visit.guess == visit.route;
+		int watch = (visit.tell + visit.round + who) % 3;
+		++visit.round;
+		say(TAG_END, who, caught + (pick != watch ? 1 : 0));
+		break;
+	}
+	case SLIDE: coaster_start(pick == 1, visit.round++); break;
+	case SLIDE_END:
+	case TAG_END:
+		if (!pick) game_begin(who, visit.game);
+		else if (!F.habit[who]) say(FIRST_GAME, who, 0);
+		break;
+	default: break;
+	}
+}
+
+/* Offer only the exact copy the keeper could put on a panel today.
+ * Use the Lab's one-off snapshot without touching a saved set. */
+static bool practice(bool start) {
+	int foe = F.lost, v = F.version;
+	if (!lab_there() || !foe || v >= 8 || !(lab_navi_versions(foe, false) & (1u << v))) return false;
+	Encounter e;
+	if (!lab_navi_encounter(foe, v, 4, 1, &e)) return false;
+	if (start) {
+		lab_battle_panels(NULL);
+		lab_battle_ask(&e, -1);
+	}
+	return true;
+}
+
+static void company(int who, int pick) {
+	if (pick || !F.lost || F.visits != 3 || !F.party) { say(PRACTISE, who, 0); return; }
+	F.shared = (uint8_t)(who + 1);
+	F.follow = F.lost;
+	F.answer = 0;
+	remember();
+	say(PRACTISE, who, practice(false));
+}
+
+static void at_counter(int pick) {
+	if (visit.scene == BOOK) {
+		if (visit.names[pick] < 0) {
+			if (pick == 2) seat_menu(1);
+			return;
+		}
+		F.invited = (uint8_t)(visit.names[pick] + 1);
+		remember();
+		say(RESERVED, visit.names[pick], 0);
+	} else if (!pick) {
+		bool usual = F.coffee;
+		if (!usual) { F.coffee = 1; remember(); }
+		say(DRINK, 0, usual);
+	} else if (pick == 1) seat_menu(0);
+	else say(CATCH_UP, 0, F.turn);
+}
+
+static void answer(int pick) {
+	int who = visit.who;
+	switch (visit.scene) {
+	case WALK:
+		if (!lanhp_open_cafe()) return;
+		F.walk = (uint8_t)(pick + 2);
+		remember();
+		if (!friends_furnish()) fprintf(stderr, "NetCafe: could not seat Roll\n");
+		say(PLANS, 0, pick + 1);
+		break;
+	case SCHOOL_PLAN: show_up(who, pick + 1); break;
+	case BOTH:
+		if (!pick) { F.party = 1; remember(); say(GROUP, 0, 0); }
+		break;
+	case COUNTER:
+	case BOOK: at_counter(pick); break;
+	case GREET:
+		if (!pick) chat(who);
+		else if (pick == 1) say(PLAY, who, 0);
+		else say(CHANGE, who, 0);
+		break;
+	case FIRST_GAME: habit(who, pick); break;
+	case RADIO:
+		if (!pick) cafe_radio_open();
+		else say(QUIET, who, F.close[who]);
+		break;
+	case CHANGE:
+		if (!pick) say(FIRST_GAME, who, 0);
+		else if (pick == 1) {
+			F.invited = (uint8_t)(who + 1);
+			remember();
+			say(RESERVED, who, 0);
+		} else say(HELP, who, 0);
+		break;
+	case TRUST:
+		if (!pick) {
+			F.close[who] = 3;
+			remember();
+			say(THANKS, who, 0);
+		} else say(QUIET, who, 1);
+		break;
+	case HELP:
+		company(who, pick);
+		break;
+	case PRACTISE:
+		if (pick || !practice(true)) say(PRACTISE, who, 0);
+		break;
+	default: game_pick(pick); break;
+	}
+}
+
+static bool free_field(void) {
+	return on_map() && !talk_busy() && !emu_read8(BN6_CHATBOX) &&
+		!emu_read8(BN6_WARP_PENDING) && !bn6_held() && !talk_refused();
+}
+
+void home_friends_frame(void) {
+	if (!friends_invited()) return;
+	cafe_radio_frame();
+	if (!free_field()) return;
+	if (coaster_playing()) {
+		int result = coaster_result();
+		if (result) {
+			coaster_end();
+			if (result == SLIDE_CUP) { F.spill = (uint8_t)(visit.who + 1); remember(); }
+			if (result != SLIDE_LEFT) say(SLIDE_END, visit.who, result);
+		}
+		return;
+	}
+	if (visit.mail) {
+		visit.mail = false;
+		pet_friend_refresh();
+	}
+	for (int i = 0; i <= FRIEND_SEATS; ++i) {
+		if (!flag_get(FRIEND_FLAG + i)) continue;
+		clear_answers();
+		if (visit.asking) {
+			visit.asking = false;
+			if (i < visit.count) answer(i);
+		} else if (home_in_cafe()) {
+			if (!i) say(COUNTER, 0, 0);
+			else meet(friend_seated(i - 1));
+		} else if (!home_in_hp() && !home_in_den()) town_event(i);
+		return;
+	}
+	visit.asking = false;
+	if ((home_in_hp() && hp_cafe_pad(bn6_player_x(), bn6_player_y(), false)) ||
+	    (home_in_cafe() && hp_cafe_pad(bn6_player_x(), bn6_player_y(), true))) emu_warp_link(LANHP_CAFE_WARP);
+}
+
+bool home_friends_check(void) {
+	if (coaster_playing() || !home_in_cafe()) return false;
+	int x = bn6_player_x(), y = bn6_player_y();
+	if (abs(x - FRIEND_HOST_X) <= 30 && y > FRIEND_HOST_Y && y <= FRIEND_HOST_Y + 48)
+		return say(COUNTER, 0, 0);
+	return false;
+}
+
+uint32_t home_cafe_keys(uint32_t keys, bool l, bool r) {
+	if (coaster_playing()) { coaster_keys(keys); return 0; }
+	if (!free_field()) return keys;
+	if (r) emu_warp_link(LANHP_CAFE_WARP);
+	else if (l) say(EXIT_HINT, 0, 0);
+	return keys & ~(KEY_L | KEY_R);
+}
+
+void home_friends_describe(FILE *f) {
+	if (!D.town || !friends_invited()) return;
+	fprintf(f, "friends walk %u visits %u seat %u next %u party %u\n", F.walk, F.visits, F.seat, F.invited, F.party);
+	if (!home_in_cafe()) return;
+	coaster_describe(f);
+	fprintf(f, "requestsong %u playing %d\n", F.song, cafe_radio_playing());
+	fprintf(f, "table %d %d %d\n", friend_seated(0), friend_seated(1), friend_seated(2));
+	for (int i = 0; i < FRIEND_COUNT; ++i) if (friend_known(i))
+		fprintf(f, "friend%d habit %u close %u project %u\n", i, F.habit[i], F.close[i], F.project[i]);
+}

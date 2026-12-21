@@ -11,6 +11,7 @@
 #include "director_courier.h"   /* (Lan's HP's courier, another part) */
 #include "director_gate.h"   /* (its Net Square gate, another) */
 #include "director_jobs.h"   /* (jobs at home, its other part) */
+#include "friends.h"
 #include "run.h"
 
 /* Whether the exit MegaMan steps on now leads home: an act's guardian
@@ -23,6 +24,13 @@ void den_pond_home(void);
 void home_den_visit(void);
 void home_den_frame(void);
 bool home_in_den(void);
+bool home_in_cafe(void);
+void home_friends_begin(bool fresh);
+void home_friends_restore(bool home);
+void home_friends_frame(void);
+void home_friends_describe(FILE *f);
+bool home_friends_check(void);
+uint32_t home_cafe_keys(uint32_t keys, bool l, bool r);
 uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r);
 void home_den_describe(FILE *f);
 

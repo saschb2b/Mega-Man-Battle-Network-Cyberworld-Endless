@@ -34,6 +34,7 @@
 #include "town_words.h"
 #include "townmath.h"
 #include "indoors.h"
+#include "friends.h"
 #include "job_words.h"
 #include "townsrc.h"
 
@@ -928,6 +929,9 @@ static uint32_t install_folk(NpcList *npcs) {
 		const Folk *f = &T.lines->folk[i], *who = &T.lines->folk[fv.who[i]];
 		if (getenv("CYBERWORLD_TOWN_DEBUG"))
 			fprintf(stderr, "town: this visit %d:%02x at %d,%d%s\n", who->cat, who->sprite, T.folk_at[i][0], T.folk_at[i][1], fv.out[i] ? " (out)" : "");
+		/* Keep the job poster. The stop's check also reaches Mayl. */
+		if (town_is_home() && i == 6 && who->sprite != LAB_SPRITE && T.folk_at[i][0] != 1 << 20 &&
+			friends_bus(npcs, T.folk_at[i][0], T.folk_at[i][1])) continue;
 		if (T.folk_at[i][0] == 1 << 20 || fv.out[i]) continue;
 		npc_need_sprite(npcs, who->cat, who->sprite);
 		npcs->script[npcs->n++] = f->walk ? npc_walker(who->cat, who->sprite, T.folk_at[i][0], T.folk_at[i][1], f->face, f->walk, archive, script[i]) :
@@ -962,7 +966,8 @@ bool town_install(int to_group, int to_number, int x, int y) {
 	uint8_t check_script[16];
 	memset(check_script, 0xFF, sizeof check_script);
 	for (int n = 0; n < 16; ++n)
-		if (T.lines->checks[n]) check_script[n] = (uint8_t)ta_talk(&words, T.lines->checks[n], FACE_NONE);
+		if (T.lines->checks[n]) check_script[n] = (uint8_t)(town_is_home() ? friends_check(&words, n, T.lines->checks[n]) :
+			ta_talk(&words, T.lines->checks[n], FACE_NONE));
 	static uint8_t archive_bytes[TEXT_ARCHIVE_MAX];
 	int archive_len = ta_build(&words, archive_bytes);
 	if (emu_debug_on()) fprintf(stderr, "town checks hash %08x\n", ta_hash(&words));

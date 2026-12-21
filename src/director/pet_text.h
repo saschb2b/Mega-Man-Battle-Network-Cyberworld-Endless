@@ -25,6 +25,8 @@ bool pet_text_items_held(void);
 /* On a layer: pet_text_items, and a mail delivered for each
  * guardian MegaMan has battle data on and the list lacks. Returns the navi
  * of a mail delivered now (the last), 0 for none. */
+void pet_friend_restore(void);
+void pet_friend_refresh(void);
 int pet_text_refresh(void);
 /* The face of mail `m`'s sender, as the run writes its mails: Dad's for
  * the lab's and the guardians'; FACE_NONE for the BBS's (a board, its

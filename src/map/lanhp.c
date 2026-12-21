@@ -233,7 +233,35 @@ static void den_guide(NpcList *npcs) {
 	if (guide) npcs->script[npcs->n++] = guide;
 }
 
-static int den_slot;
+/* Keep the two borrowed slots disjoint even when the waiting layer
+ * uses a homepage. Slots 1/5 always mean Den in a saved home. */
+static int den_slot, cafe_slot;
+static HpVisit current;
+
+int lanhp_cafe_number(void) { return current.cafe ? cafe_slot : -1; }
+
+void lanhp_cafe_link(uint32_t back) {
+	mapslot_warp(H.warps, LANHP_CAFE_WARP, LANHP_GROUP, cafe_slot, CAFE_START, CAFE_EXIT_Y, 1);
+	mapslot_warp(back, LANHP_CAFE_WARP, LANHP_GROUP, LANHP_NUMBER, HP_CAFE_START, HP_CAFE_RETURN_Y, 5);
+}
+
+/* Lan can open the link while he is in town. Only the garden and its
+ * walls need replacing. Leave the live HP's NPCs and destinations alone. */
+static bool garden_install(const HpVisit *visit) {
+	CoordExtra pads = { 0 };
+	pads.cells[3] = H.pads;
+	pads.n[3] = H.npads;
+	current = *visit;
+	hp_garden_begin(visit);
+	return hp_map_install(visit, &pads);
+}
+
+bool lanhp_open_cafe(void) {
+	if (current.cafe) return true;
+	HpVisit visit = current;
+	visit.cafe = true;
+	return garden_install(&visit);
+}
 
 int lanhp_den_number(void) { return den_slot; }
 
@@ -255,7 +283,7 @@ static void fixtures(NpcList *npcs, const HpVisit *visit) {
 	fixture(npcs, 0x2B, -48, 144, 0);
 	fixture(npcs, 0x1F, -160, 180, 0);
 	if (visit->spar) den_guide(npcs);
-	fixture(npcs, 0x1F, 208, 112, 0);
+	if (!visit->cafe && !visit->meeting) fixture(npcs, 0x1F, 208, 112, 0);
 	if (!visit->lab) fixture(npcs, 0x1F, 16, -208, HP_RISE);
 	if (!visit->spar) fixture(npcs, 0x1F, 144, -208, HP_RISE);
 }
@@ -264,12 +292,8 @@ bool lanhp_install(const HpVisit *visit, int layer_group, int layer_number) {
 	/* Both homepages have full entrance tables. Do not disturb the
 	 * layer which is already built behind the pink warp. */
 	den_slot = !visit->spar ? -1 : layer_group == LANHP_GROUP && layer_number == 1 ? 5 : 1;
-	if (!read_spots()) return false;
-	CoordExtra pads = { 0 };
-	pads.cells[3] = H.pads;
-	pads.n[3] = H.npads;
-	hp_garden_begin(visit);
-	if (!hp_map_install(visit, &pads)) return false;
+	cafe_slot = layer_group == LANHP_GROUP && layer_number == 3 ? 6 : 3;
+	if (!read_spots() || !garden_install(visit)) return false;
 	NpcList npcs = { 0 };
 	mapslot_hp(true);
 	courier(&npcs);

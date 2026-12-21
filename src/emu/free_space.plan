@@ -46,6 +46,9 @@ FREE_TOWN_COORDS       +0x048000  +0x058000  end  coords.c                  worl
 FREE_TOWN              +0x058000  +0x060000  -    mapslot.c                 world/overworld.md          the town's scripts, text and tables
 FREE_LAN_HP            +0x060000  +0x068000  -    mapslot.c,lanhp.c,lan_house.c  world/home/overview.md  Lan's HP's, then Lan's house's in its second half
 FREE_INDOORS           +0x068000  +0x078000  -    mapslot.c,indoors.c,aster_land.c,academy.c  world/home/asterland-and-academy.md  home's other places
+FREE_CAFE_GARDEN       +0x078000  +0x07D000  end  hp_map.c                  game/netcafe.md              The NetCafe's native courts, counters and ring
+FREE_CAFE_WALLS        +0x07D000  +0x07E000  end  coords.c                  game/netcafe.md              The NetCafe's perimeter and desks
+FREE_CAFE_FOLK         +0x07E000  +0x07F000  end  mapslot.c                 game/netcafe.md              The NetCafe's company, link and music
 
 # (the room the layers' regions gave up: one span for what the code zone
 # has no room for, the next features' to take from its front with --fit.

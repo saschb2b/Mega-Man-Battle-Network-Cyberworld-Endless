@@ -46,6 +46,7 @@ def stories():
     spar = scenario('home_spar')
     lab = scenario('home_lab')
     den = scenario('virus_partner')
+    cafe = scenario('netcafe')
     operator = scenario('lab_operator')
     games = scenario('den_games')
     end = scenario('screens_summary')
@@ -82,6 +83,7 @@ def stories():
         Story('operator', 'Real-Op · chip dock', operator.START, 'opbattle=active',
               operator.ARRIVE + operator.FIELD + operator.BATTLE, 12, 3),
         Story('lab', 'Battle Lab', lab.HOME, 'lab~builder', lab.ARRIVED + lab.KEEPER + ['wait 30']),
+        Story('coaster', 'NetCafe · Slide it!', cafe.HOME, 'slide~duel', cafe.SLIDE + ['hold A 48'], 12, 4),
         Story('den', 'Virus Den', den.HOME, 'screen=den', den.ENTER + ['press L; wait 36'], 12, 6),
         Story('school', 'Den · echo the call', games.SCHOOL, 'school~0 notes 2', games.OPEN, 10, 4),
         Story('duel', 'Rival encounter', duel.MANY['won']['START'], 'chat=open',

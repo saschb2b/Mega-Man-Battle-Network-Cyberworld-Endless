@@ -1,0 +1,156 @@
+/* Save me a seat (docs/game/netcafe.md). The actors and their talk
+ * probes are BN6 field objects, loaded on entering the room. */
+#include "friends.h"
+
+#include <stdlib.h>
+#include "academy.h"
+#include "aster_land.h"
+#include "lanhp.h"
+#include "npc.h"
+#include "rivals.h"
+#include "save_blob.h"
+#include "save.h"
+#include "script_kit.h"
+
+#define FRIEND_FILE "friends-preview.sav"
+#define FRIEND_MAGIC 0x31465243u
+
+FriendProgress friendship;
+static bool preview;
+
+void friends_load(bool enabled) {
+	preview = enabled;
+	if (!preview || !save_read_blob(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship))
+		friendship = (FriendProgress){ 0 };
+}
+
+bool friends_enabled(void) { return preview && !save_slot_weekly(); }
+
+void friends_save(void) {
+	if (friends_enabled()) save_write_blob(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship);
+}
+
+void friends_result(int foe, int version, int result) {
+	if (!friends_enabled()) return;
+	if (friendship.shared && friendship.follow == foe) friendship.answer = (uint8_t)result;
+	if (result == RIVAL_NAVI_WON) {
+		friendship.lost = (uint8_t)foe;
+		friendship.version = (uint8_t)version;
+	} else if (friendship.lost == foe) friendship.lost = 0;
+	else if (friendship.follow != foe) return;
+	friends_save();
+}
+
+static bool day, note;
+static int table[FRIEND_SEATS];
+static const struct { int x, y, face; } chairs[] = {
+	{ -32, 24, 1 }, { 108, -12, 3 }, { 108, 36, 7 }
+};
+
+void friends_prepare(bool daytime, bool invited) {
+	note = invited;
+	day = invited && daytime;
+}
+
+bool friends_invited(void) { return note; }
+bool friends_day(void) { return day; }
+
+bool friend_known(int who) {
+	if (!friends_enabled() || who < 0 || who >= FRIEND_COUNT || friendship.walk < 2) return false;
+	if (who == FRIEND_ROLL) return true;
+	int outing = who == FRIEND_GUTS || who == FRIEND_MICK ? FRIEND_CLUB : FRIEND_STORE;
+	return (friendship.visits & outing) != 0;
+}
+
+int friend_face(int who) {
+	static const int faces[] = { FACE_ROLL, FACE_GUTS, FACE_GLIDE, FACE_MICK_NAVI, FACE_NAVI };
+	return who >= 0 && who < FRIEND_COUNT ? faces[who] : FACE_PROG;
+}
+
+int friend_seated(int place) {
+	return place >= 0 && place < FRIEND_SEATS ? table[place] : -1;
+}
+
+static void company(void) {
+	int n = 0, saved = friendship.seat - 1;
+	if (friend_known(saved)) table[n++] = saved;
+	/* Leave each pair a chance to meet at the other counter. */
+	static const int order[] = { FRIEND_ROLL, FRIEND_GUTS, FRIEND_MICK, FRIEND_GLIDE, FRIEND_TAB };
+	for (int k = 0; k < FRIEND_COUNT && n < FRIEND_SEATS; ++k) {
+		int i = order[(friendship.turn + k) % FRIEND_COUNT];
+		if (i != saved && friend_known(i)) table[n++] = i;
+	}
+	while (n < FRIEND_SEATS) table[n++] = -1;
+}
+
+static bool guest(NpcList *npcs, int list, int sprite, int x, int y, int face, int event) {
+	if (npcs->n >= 16 || !npc_need_sprite(npcs, list, sprite)) return false;
+	uint32_t archive = npc_trigger(FRIEND_FLAG + event);
+	if (!archive) return false;
+	uint32_t at = npc_talker(list, sprite, x, y, 0, face, archive, 0, -1, false);
+	if (!at) return false;
+	if (list == 6 && sprite == FACE_MICK_NAVI) npc_variation(at);
+	npcs->script[npcs->n++] = at;
+	return true;
+}
+
+bool friends_bus(NpcList *npcs, int x, int y) {
+	return day && guest(npcs, 5, FACE_MAYL + 0x20, x, y, 5, FRIEND_BUS);
+}
+
+/* Both checks still work on a town plan with no room at the bus. */
+int friends_check(TextArchive *text, int k, const char *line) {
+	if (!day || (k != 5 && k != 9)) return ta_talk(text, line, FACE_NONE);
+	int sc = ta_script(text);
+	ta_flag_set(text, FRIEND_FLAG + (k == 5 ? FRIEND_BUS : FRIEND_BIRD));
+	ta_end(text);
+	return sc;
+}
+
+void friends_indoors(NpcList *npcs, int group, int number) {
+	if (!day) return;
+	if (group == ACADEMY_GROUP && number == ACADEMY_CLASS_6_1) {
+		guest(npcs, 5, FACE_DEX + 0x20, -112, 28, 5, FRIEND_SCHOOL);
+		guest(npcs, 5, FACE_MICK + 0x20, -132, 72, 7, FRIEND_SCHOOL);
+	}
+	if (group == ASTER_GROUP && number == ASTER_LAND)
+		guest(npcs, 5, FACE_YAI + 0x20, -42, -24, 3, FRIEND_SHOP);
+}
+
+static bool cafe_guests(NpcList *npcs) {
+	int host = FACE_PROG;
+	if (!npc_need_sprite(npcs, 6, host)) return false;
+	uint32_t trigger = npc_trigger(FRIEND_FLAG);
+	if (!trigger) return false;
+	uint32_t at = npc_counter_talker(6, host, FRIEND_HOST_X, FRIEND_HOST_Y, 0, 3, trigger, 0, 0, 12);
+	if (!at) return false;
+	npcs->script[npcs->n++] = at;
+	for (int i = 0; i < FRIEND_SEATS; ++i) {
+		if (table[i] < 0) continue;
+		if (!guest(npcs, 6, friend_face(table[i]), chairs[i].x, chairs[i].y, chairs[i].face, i + 1)) return false;
+	}
+	return true;
+}
+
+bool friends_furnish(void) {
+	int number = lanhp_cafe_number();
+	if (number < 0) return true;
+	company();
+	NpcList npcs = { 0 };
+	mapslot_cafe(true);
+	bool ok = cafe_guests(&npcs) && mapslot_install(LANHP_GROUP, number, &npcs, NULL, 0);
+	uint32_t back = ok ? mapslot_own_warps(LANHP_GROUP, number, CAFE_START, CAFE_EXIT_Y, 1) : 0;
+	if (back) lanhp_cafe_link(back);
+	ok = back && mapslot_music_home(9, LANHP_GROUP, number, 0x13);
+	mapslot_cafe(false);
+	return ok;
+}
+
+bool friends_safe(int x, int y) {
+	if (!cafe_floor(x >> 3, y >> 3) || hp_cafe_pad(x, y, true)) return false;
+	if ((x >= -20 && x <= 48 && y >= -54 && y <= -8) ||
+		(x >= 76 && x <= 144 && y >= -16 && y <= 24)) return false;
+	for (int i = 0; i < FRIEND_SEATS; ++i)
+		if (table[i] >= 0 && abs(x - chairs[i].x) < 14 && abs(y - chairs[i].y) < 14) return false;
+	return true;
+}

@@ -1,0 +1,42 @@
+/* The meeting places on either side of Lan's PC. A native NPC or
+ * scenery check hands a conversation to the director with one flag. */
+#ifndef CW_FRIENDS_H
+#define CW_FRIENDS_H
+
+#include <stdbool.h>
+#include "mapslot.h"
+#include "text.h"
+
+enum { FRIEND_ROLL, FRIEND_GUTS, FRIEND_GLIDE, FRIEND_MICK, FRIEND_TAB, FRIEND_COUNT };
+enum { FRIEND_BUS, FRIEND_BIRD, FRIEND_SCHOOL, FRIEND_SHOP };
+enum { FRIEND_CLUB = 1, FRIEND_STORE = 2 };
+enum { FRIEND_FLAG = 0x14FC, FRIEND_SEATS = 3 };
+enum { FRIEND_HOST_X = 12, FRIEND_HOST_Y = -40 };
+
+/* The preview has its own file. Never extend the release Profile or
+ * Run, and never write a preview file while playing without the flag. */
+typedef struct {
+	uint8_t walk, visits, invited, seat, turn, shared, told, party;
+	uint8_t habit[FRIEND_COUNT], close[FRIEND_COUNT], first[FRIEND_COUNT], project[FRIEND_COUNT];
+	uint8_t lost, version, follow, answer;
+	uint8_t song, coffee, spill;
+} FriendProgress;
+extern FriendProgress friendship;
+void friends_load(bool enabled);
+bool friends_enabled(void);
+void friends_save(void);
+void friends_result(int foe, int version, int result);
+
+void friends_prepare(bool daytime, bool invited);
+bool friends_invited(void);
+bool friends_day(void);
+bool friend_known(int who);
+int friend_face(int who);
+int friend_seated(int place);
+bool friends_furnish(void);
+bool friends_safe(int x, int y);
+void friends_indoors(NpcList *npcs, int group, int number);
+bool friends_bus(NpcList *npcs, int x, int y);
+int friends_check(TextArchive *text, int k, const char *line);
+
+#endif

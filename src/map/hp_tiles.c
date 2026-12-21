@@ -7,6 +7,7 @@
 
 #include "area_src.h"
 #include "bn6_map.h"
+#include "props.h"
 #include "lanhp.h"
 
 typedef struct {
@@ -191,7 +192,7 @@ static void garden(Source *s) {
 static void courtyard(Source *s) {
 	for (int i = 0; i < hp_bay_count; ++i) {
 		const HpBay *b = hp_bay(i);
-		if (b->kind == HP_LAWN || b->kind == HP_MAIL || b->kind == HP_ONLINE || (hp_raised(b) && b->kind != HP_BRIDGE))
+		if (b->kind == HP_CAFE || b->kind == HP_LAWN || b->kind == HP_MAIL || b->kind == HP_ONLINE || (hp_raised(b) && b->kind != HP_BRIDGE))
 			field(s, b);
 	}
 }
@@ -205,7 +206,7 @@ static void flowers(Source *s, const HpVisit *visit) {
 	/* Leave the plank and the guide's side open. */
 	if (visit->spar) {
 		planted(s, 80, 80, true);
-		planted(s, 208, 48, true);
+		if (!visit->cafe) planted(s, 208, 48, true);
 	}
 	/* A pot flowers for each guardian passed. */
 	static const int pots[][2] = { { -80, -48 }, { -80, 16 }, { -16, -48 }, { -16, 16 }, { 112, -48 }, { 112, 16 } };
@@ -234,6 +235,7 @@ bool hp_ring_tiles(HpTiles *art) {
 static void home(Source *s, const HpVisit *visit) {
 	/* The PC and route move with their native rings and rims. */
 	blue_pad(s, -192 + HP_BLUE_DX, 80 - HP_BLUE_DX / 2);
+	if (visit->cafe) blue_pad(s, HP_CAFE_X + HP_CAFE_Y, (HP_CAFE_Y - HP_CAFE_X) / 2);
 	if (visit->spar) blue_pad(s, HP_DEN_X + HP_DEN_Y, (HP_DEN_Y - HP_DEN_X) / 2);
 	int u = 192 + HP_PINK_DX, v = -112 - HP_PINK_DX / 2;
 	stamp(s, u - 40, v - 24, (Cut){ 472, 72, 80, 48, 1, (1 << BN6_HP_EXIT_BANK) | (1 << BN6_HP_RIM_BANK) });
@@ -277,6 +279,62 @@ bool hp_tiles(HpTiles *art, const HpVisit *visit, StairKit kit) {
 		if (open_map(s, 0x92, 0, false)) flowers(s, visit);
 		if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false)) home(s, visit);
 	}
+	close_map(s);
+	bool ok = !s->bad;
+	free(s);
+	return ok;
+}
+
+/* Each table keeps the NetCafe counter's own second layer, collision
+ * ring and occlusion cells. Co-locate the host with its native centre. */
+static void desk_cells(CoordCell *out, const CoordCell *src, int n, int x, int y) {
+	for (int i = 0; i < n; ++i) {
+		out[i] = src[i];
+		out[i].x += x;
+		out[i].y += y;
+	}
+}
+
+static void cafe_desk(Source *s, CafeDesks *d, const PropStamp *p, int x, int y) {
+	if (d->nwall + p->nwalls > CAFE_CELLS || d->nprio + p->nprio > CAFE_CELLS) { s->bad = true; return; }
+	desk_cells(d->walls + d->nwall, p->walls, p->nwalls, x, y);
+	desk_cells(d->priority + d->nprio, p->prio, p->nprio, x, y);
+	d->nwall += p->nwalls;
+	d->nprio += p->nprio;
+	for (int i = 0; i < p->ntiles; ++i) {
+		const StairTile *t = &p->tiles[i];
+		int u = x + y + t->px, v = (y - x) / 2 + t->py;
+		put_entry(s, (u + 4) & ~7, (v + 4) & ~7, t->e1);
+	}
+}
+
+bool cafe_tiles(HpTiles *art, CafeDesks *desks) {
+	Source *s = calloc(1, sizeof *s);
+	if (!s) return false;
+	memset(art, 0, sizeof *art);
+	s->art = art;
+	art->count = art->banks = 1;
+	if (open_map(s, 0x94, 2, false)) {
+		field(s, &(HpBay){ -5, -2, 3, 4, HP_ONLINE });
+		field(s, &(HpBay){ -2, -2, 4, 4, HP_LAWN });
+		field(s, &(HpBay){ 2, -2, 3, 4, HP_ONLINE });
+	}
+	if (open_map(s, 0x92, 0, false)) {
+		planted(s, -48, -48, true);
+		planted(s, 48, 48, true);
+		planted(s, 144, 48, true);
+		planted(s, -144, -48, true);
+	}
+	if (open_map(s, 0x92, 1, true)) {
+		PropStamp p = { 0 };
+		if (props_learn_counter(&s->map, -28, -468, FACES_X, &p)) {
+			cafe_desk(s, desks, &p, -16, -32);
+			cafe_desk(s, desks, &p, 80, 0);
+		} else s->bad = true;
+		props_free(&p);
+	}
+	if (open_map(s, LANHP_GROUP, LANHP_NUMBER, false))
+		blue_pad(s, CAFE_EXIT_X + CAFE_EXIT_Y, (CAFE_EXIT_Y - CAFE_EXIT_X) / 2);
 	close_map(s);
 	bool ok = !s->bad;
 	free(s);

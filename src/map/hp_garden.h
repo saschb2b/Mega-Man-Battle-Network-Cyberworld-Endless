@@ -11,6 +11,7 @@ typedef struct {
 	int pack;           /* archive pack size, -1 while the archive is closed */
 	bool lab, spar;
 	uint32_t residents; /* family bits on the BtlrCard at this visit */
+	bool cafe, meeting;
 } HpVisit;
 
 /* World positions, shared with the people and their talk scripts. */
@@ -25,6 +26,9 @@ enum {
 	HP_TANK_X = 52, HP_TANK_Y = -218,
 	HP_SCOPE_X = -8, HP_SCOPE_Y = -232,
 	HP_SPARRING_X = 144, HP_SPARRING_Y = -208,
+	HP_CAFE_X = 256, HP_CAFE_Y = 96,
+	HP_CAFE_START = HP_CAFE_X - 16, HP_CAFE_STEP = HP_CAFE_START - 20, HP_CAFE_RETURN_Y = 80,
+	CAFE_EXIT_X = -112, CAFE_EXIT_Y = 0, CAFE_START = CAFE_EXIT_X + 12, CAFE_STEP = CAFE_START + 20,
 	HP_DEN_X = 144, HP_DEN_Y = 112,       /* ring on the last branch */
 	/* CONTINUE skips the link's twenty-unit walk off each ring. */
 	HP_DEN_START = HP_DEN_Y - 16, HP_DEN_STEP = HP_DEN_START - 20,
@@ -38,7 +42,7 @@ enum {
 
 /* A landing or a length of boardwalk. Origins are the low (x, y)
  * corner in 32-unit panels. At the PC one stands on panel (-8,-1). */
-enum HpDeck { HP_PATH, HP_CROSSING, HP_STAIR, HP_BRIDGE, HP_TERRACE, HP_MAIL, HP_FILES, HP_LAB, HP_RING, HP_ONLINE, HP_LAWN, HP_ARRIVAL, HP_ROUTE };
+enum HpDeck { HP_PATH, HP_CROSSING, HP_STAIR, HP_BRIDGE, HP_TERRACE, HP_MAIL, HP_FILES, HP_LAB, HP_RING, HP_ONLINE, HP_LAWN, HP_CAFE, HP_ARRIVAL, HP_ROUTE };
 typedef struct { int x, y, w, h; enum HpDeck kind; } HpBay;
 void hp_garden_begin(const HpVisit *visit);
 const HpBay *hp_bay(int index);
@@ -51,6 +55,8 @@ bool den_water(int u, int v);
 bool hp_floor(int cx, int cy);
 int hp_height(int x, int y);
 /* The same blue ring on both sides. */
+bool hp_cafe_pad(int x, int y, bool in_cafe);
+bool cafe_floor(int cx, int cy);
 bool hp_den_pad(int x, int y, bool in_den);
 bool hp_standable(int x, int y, bool courier);
 /* The next turn to the pink pad. Guidance only. */

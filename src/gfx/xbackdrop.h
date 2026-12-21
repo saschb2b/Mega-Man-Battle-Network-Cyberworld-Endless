@@ -35,8 +35,9 @@ void xbackdrop_layer(int area, uint32_t seed);
 bool xbackdrop_map_256(void);
 
 /* Use another homepage's backdrop and scroll on a homepage in the same
- * group. Keep the two pads' own palette animation scripts. */
-void xbackdrop_home(int group, int number, int other);
+ * group. A room with hp_colours uses Lan's pad and sky animation
+ * list in place of its previous occupant's colour cycling. */
+void xbackdrop_home(int group, int number, int other, bool hp_colours);
 
 /* Where BN6 loads the backdrop of map (group, number) as set now, its
  * tiles' VRAM [*lo, *hi) (bus addresses); false where it has none. */

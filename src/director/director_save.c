@@ -482,6 +482,7 @@ bool director_resume(void) {
 	save_state_path(path, sizeof path);
 	bool same = same_layer();
 	if (emu_load_state(path)) {
+		home_friends_restore(home);
 		layer_resume_music(same || home);
 		personal_resumed();
 		save_run_played();

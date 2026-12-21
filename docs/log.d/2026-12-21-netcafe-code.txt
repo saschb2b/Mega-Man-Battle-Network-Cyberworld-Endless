@@ -1,0 +1,3 @@
+by: codex/gpt-6.3-astra
+at: 2026-12-21T19:18:07Z
+* **Update**: devtools/dev-menu.md (opt-in and preview save), game/netcafe.md (visits, invitations and table games), game/by-the-ducks.md (the walk in town), world/home/lans-hp.md (the eighth link), design/activities.md (Slide it!), rom/world.md (visitors and voices), code/world.md (the guest list), code/director.md (conversation, play and music), code/net-and-map.md (court and counters), engine/emulation/memory.md (café scratch), engine/emulation/free-space.md (room budgets).

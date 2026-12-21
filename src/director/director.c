@@ -68,7 +68,7 @@ bool on_map(void) { return main_mode() == BN6_MODE_GAME && emu_read8(BN6_GAMESTA
 
 int key_item(int id) { return emu_read8(emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_KEY_ITEMS) + (uint32_t)id); }
 
-bool director_in_town(void) { return D.active && D.town && !home_in_hp() && !home_in_den(); }
+bool director_in_town(void) { return D.active && D.town && !home_in_hp() && !home_in_den() && !home_in_cafe(); }
 
 bool director_in_hp(void) { return D.active && home_in_hp(); }
 

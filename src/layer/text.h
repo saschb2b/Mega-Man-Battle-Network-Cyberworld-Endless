@@ -36,6 +36,13 @@ void ta_mugshot(TextArchive *t, int m);  /* F5 00 m */
 #define FACE_NONE    -1
 #define FACE_LAN     0x00
 #define FACE_MAYL    0x01
+#define FACE_DEX     0x02
+#define FACE_YAI     0x03
+#define FACE_MICK    0x14
+#define FACE_ROLL    0x38
+#define FACE_GUTS    0x39
+#define FACE_GLIDE   0x3A
+#define FACE_MICK_NAVI 0x57
 #define FACE_CHAUD   0x04
 #define FACE_DAD     0x05
 #define FACE_MEGAMAN 0x37
@@ -60,7 +67,8 @@ void ta_pages(TextArchive *t, const char *boxes, int face, bool *first);
 /* A conversation: chat boxes split by '|', each with `face` or the one its
  * speaker mark names ("@L Leave it to us!": L Lan, M MegaMan, D Dad, P Mr.
  * Prog, B MegaMan's beast, C Chaud, Y Mayl, H HeelNavi, N no face,
- * E the other MegaMan on the rebuilt Net). */
+ * E the other MegaMan on the rebuilt Net; R Roll, G GutsMan, I Glide,
+ * X Dex, A Yai, K Mick, T Tab). */
 int ta_talk(TextArchive *t, const char *boxes, int face);
 /* The same, one box (or as many as `s` fills). */
 int ta_say(TextArchive *t, int face, const char *s);

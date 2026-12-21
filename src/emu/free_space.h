@@ -51,6 +51,12 @@
 #define FREE_TOWN            (EMU_FREE + 0x058000u)  /* the town's scripts, text and tables (mapslot.c) */
 #define FREE_LAN_HP          (EMU_FREE + 0x060000u)  /* Lan's HP's, then Lan's house's in its second half (mapslot.c, lanhp.c, lan_house.c) */
 #define FREE_INDOORS         (EMU_FREE + 0x068000u)  /* home's other places (mapslot.c, indoors.c, aster_land.c, ...) */
+#define FREE_CAFE_GARDEN     (EMU_FREE + 0x078000u)  /* The NetCafe's native courts, counters and ring (hp_map.c) */
+#define FREE_CAFE_GARDEN_END (EMU_FREE + 0x07D000u)
+#define FREE_CAFE_WALLS      (EMU_FREE + 0x07D000u)  /* The NetCafe's perimeter and desks (coords.c) */
+#define FREE_CAFE_WALLS_END  (EMU_FREE + 0x07E000u)
+#define FREE_CAFE_FOLK       (EMU_FREE + 0x07E000u)  /* The NetCafe's company, link and music (mapslot.c) */
+#define FREE_CAFE_FOLK_END   (EMU_FREE + 0x07F000u)
 
 /* ---- code-low: +0x080000-+0x150000, other games' code, art and per-battle rooms that the code zone has no room for: fixed places, the same at every boot with the same ROMs ---- */
 #define FREE_NEBULA_NAVIS    (EMU_FREE + 0x080000u)  /* BN5's LarkMan and GridMan in BN6's engine (xnavi_recipe.h XN_NEBULA_*, seats 17-18): homes, code, art and GridMan's battle sprite in a room of their own (xnavi_install.c, xnavi_sprites.c) */
@@ -257,6 +263,9 @@
 	X("FREE_TOWN", (EMU_FREE + 0x058000u), (EMU_FREE + 0x060000u), "", "layers") \
 	X("FREE_LAN_HP", (EMU_FREE + 0x060000u), (EMU_FREE + 0x068000u), "", "layers") \
 	X("FREE_INDOORS", (EMU_FREE + 0x068000u), (EMU_FREE + 0x078000u), "", "layers") \
+	X("FREE_CAFE_GARDEN", (EMU_FREE + 0x078000u), (EMU_FREE + 0x07D000u), "", "layers") \
+	X("FREE_CAFE_WALLS", (EMU_FREE + 0x07D000u), (EMU_FREE + 0x07E000u), "", "layers") \
+	X("FREE_CAFE_FOLK", (EMU_FREE + 0x07E000u), (EMU_FREE + 0x07F000u), "", "layers") \
 	X("FREE_NEBULA_NAVIS", (EMU_FREE + 0x080000u), (EMU_FREE + 0x090000u), "", "code-low") \
 	X("FREE_NEBULA_HOMES", (EMU_FREE + 0x080000u), (EMU_FREE + 0x081000u), "FREE_NEBULA_NAVIS", "code-low") \
 	X("FREE_NEBULA_NAVI_CODE", (EMU_FREE + 0x081000u), (EMU_FREE + 0x087000u), "FREE_NEBULA_NAVIS", "code-low") \

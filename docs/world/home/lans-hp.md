@@ -92,6 +92,14 @@ A save on the new pad resumes at the end of that walk.
 The route arrow accounts for the ring and
 Mettaur when guiding a player back to the boardwalk.
 
+[Roll's NetCafe](../../game/netcafe.md) opens when Mayl and Lan
+name the bird. At the last turn towards the Den, take the branch
+**before** the lawn. The label reads **To NetCafe**. The eighth
+entry on each map links the rings. R in the café takes the same way
+home. The Den uses slot 1 or 5 in group 0x88, the café 3 or 6.
+Each pair leaves the waiting layer's map alone. A checkpoint keeps
+the visit and moves a landing away from the pad or a new guest.
+
 The two main pads and their trigger cells move three panels outward at
 each end, leaving open sky between the landing and the nearest court.
 The blue pad keeps warp 1 and the original jack-out. The Net link keeps

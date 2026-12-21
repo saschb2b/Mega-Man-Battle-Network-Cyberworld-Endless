@@ -627,11 +627,12 @@ void xbackdrop_layer(int area, uint32_t seed) {
 
 bool xbackdrop_map_256(void) { return M.bpp8; }
 
-void xbackdrop_home(int group, int number, int other) {
+void xbackdrop_home(int group, int number, int other, bool hp_colours) {
 	MapTables t;
 	if (!map_tables(R.data, R.layout->map_enters, R.layout->map_anims, group, &t)) return;
 	uint32_t n = (uint32_t)number, k = (uint32_t)other;
 	emu_write32(t.records + 4 * n, entry_at(R.data, t.records, k));
+	if (hp_colours) emu_write32(t.lists + 4 * n, entry_at(R.data, t.lists, 0));
 	emu_write(t.scroll + 16 * n, R.data + (t.scroll - BUS) + 16 * k, 16);
 }
 

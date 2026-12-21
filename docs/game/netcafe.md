@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Save me a seat"
-description: "A proposed NetCafe off Lan’s HP where MegaMan can drop in on friends, pick a game together and see what they did while he was away."
+description: "A NetCafe off Lan’s HP where MegaMan can drop in on friends, pick a game together and see what they did while he was away."
 tags: [game, design, events, home, friends, netcafe]
 status: draft
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:49:58Z }
@@ -23,69 +23,60 @@ sources:
 
 # Save me a seat
 
-The first time MegaMan steps into the NetCafe, Roll is dragging a
-chair over. He's the only other customer.
-
-Later, after a long stretch away, both tables are full. GutsMan's
-got his foot on the last chair.
-
-> **MegaMan** · Somebody sitting there?
->
-> **GutsMan** · Yeah!
->
-> **MegaMan** · Oh. Sorry...
->
-> **GutsMan** · You!!
-
-**Let the player pick who to save a seat for. Eventually that friend
-does it for them.** Give the Navis a place of their own through a
-second portal near the Virus Den. Come in for a word, stay for a
-game or sit and listen while the others finish theirs.[^brief]
-
-This is an extension of [By the Ducks](by-the-ducks.md) for
-discussion. The walk still brings Lan's friends together in town.
-This version moves the repeat invitations and quiet conversations
-off the upper bridge. Roll can still race MegaMan across it when
-they both feel like a run. All the scenes and rules here are
-proposals.[^pitch]
+**Development preview.** This is off by default. Published builds
+cannot open it. See [the development flag](../devtools/dev-menu.md#friendship-preview)
+for the opt-in and test starts.
 
 ## A place to go on an ordinary day
 
-I'd have Roll open the link when Mayl and Lan name the blue bird
-on their first walk. She tells MegaMan where to turn. His first
-guest already knows him, and the place works with just the two of
-them. The school visit brings GutsMan and Mick's Navi. The visit
-to AsterLand brings Glide and Tab's Navi. Either group can come
-first. Keep the link open at night and offline, independent of
-the BtlrCard, the Online Gate and Bass.
+After a guardian encounter, look for **By the ducks** from Mayl
+in the PET. A loss counts on the next visit home. During the day,
+talk to her at the LevBus in Central Town, then check the blue bird.
+Choose which group to see first. Roll opens the NetCafe right away.
+From the boardwalk in [Lan's HP](../world/home/lans-hp.md#what-the-pads-do)
+take the last turn down, then the path off the side before the lawn.
+The café stays open at night and offline. It needs neither a BtlrCard
+nor news of Bass.[^brief]
 
-**At the counter**, the host remembers who's usually with you.
-Stop for cybercoffee and one short exchange. A cup can be the
-whole visit. Let the player linger with the room's music, or
-leave straight away. BN6 already has [NetCafe regulars](../research/friendship-in-games.md#the-netcafe-already-has-regulars).
-Here the host can put out your friend's cup when you arrive.[^research]
+| Stop in town | Company on the Net | What to come back for |
+| --- | --- | --- |
+| Mayl at the bus | Roll | An interview or a music request |
+| Dex in class 6-1 | GutsMan and Mick's Navi | A shy club member and Mick's first lesson |
+| Yai at AsterLand | Glide and Tab's Navi | A chance to play and a second shop window |
 
-**At the little table**, pull out a chair for someone you've met.
-If they're here, they'll join you. If they're out, let MegaMan
-leave an invitation for the next ordinary homecoming. Show
-their name on the saved seat and let him change the invitation.
-Keep the promise until they meet, even if he passes the entrance
-several times. If that Navi has company, let them wave MegaMan over.
-He can ask for a quiet word once they're done.
+After both stops, Lan can call everyone to the bird. See
+[By the Ducks](by-the-ducks.md) for the story behind the walk.
+The [BN6 NetCafe regulars](../research/friendship-in-games.md#the-netcafe-already-has-regulars)
+gave us the idea for friends with a regular table.[^research]
 
-**At the big table**, let the others get started without him.
-He can watch, join when offered or walk away. A spare coaster,
-a game left half finished or a handwritten draw for the next match
-shows who uses this place. Put the things they use back on the
-table when those friends return. Give the first guest room to
-leave a mark even if the player never gathers the whole class.
+**At the counter**, ask Mr.Prog for cybercoffee, find out who's
+here or leave a name for next time. The first cup is free and so
+is every other one. Change the name any time. The PET keeps the
+invitation until the two meet. A new homecoming changes the company.
+Walking through the link again or continuing a save keeps the visit.
 
-Let the company change when MegaMan comes home from the Net. Keep
-the promised guest and give the other seats to friends with plans
-together. On a quiet visit, bring back someone he's seen less of
-lately. Stepping out and straight back in finds the same crowd.
-Entering the room starts no conversation. A visit can end with
-nobody asking MegaMan to do a thing.
+**Talk** to choose a habit. After a trip away, hear what that
+friend has been working on. A confidence can lead back to a
+particular person in town. Follow through and the friend starts
+saving a seat for MegaMan. **Our plans** lets him choose a different
+habit, invite the same friend back or talk about his last dive.
+A group reunion opens the offer of practice after a loss, subject
+to the Lab's normal checks.
+
+**Play** offers napkin tag and Slide it! The first is a bluff and
+a chase in BN6's talk window. In the second, move up or down, hold
+A and release. A shot straight at a second chip can bump it. In
+a duel stop nearer the cup. As partners get both chips inside the
+corner marks. B leaves a slide. Decline a replay to discuss plans, or skip that question too. R takes the link home.
+
+## Story treatment and ideas for later
+
+The following sketches give the characters' reasons and examples
+of how to develop them further.[^pitch] The current room uses
+BN6's own café counters, plants and field actors. The invitation
+lives in the mail. A physical chair with a name on it, a race on
+the outdoor stairs and having the other player shoot last are
+future ideas.
 
 ## What changes between friends
 
@@ -120,7 +111,7 @@ on the Net can lead to a conversation in town and back again.
 Only pass along what the pair agreed to share. GutsMan can know to
 set up a game without hearing what Dex told Lan over the desks.
 
-I'd save these memories with the profile. A repeat chat, a win, a
+A preview file keeps these memories across personal dives. A repeat chat, a win, a
 gift or another lap through the portal earns no credit. Time away
 costs nothing. There is no romance route, daily obligation or
 competition for a best friend. Favouring one person changes whose
@@ -281,32 +272,14 @@ It gives no battle advantage or advance news of the next layer.
 Keep the straight walk from blue to pink, including a return when
 every friend has something to say.
 
-## Where the link could fit
+## Where the link fits
 
-On [the last lower turn](../world/home/lans-hp.md), let the player
-keep walking to the [Virus Den](virus-partner.md#the-clearing) or
-turn off **one panel before the lawn** for the café. Give each a
-separate landing. Keep the Mettaur by the Den. Put a familiar face
-on the café side and change the approach name to **To NetCafe**.
-Walk MegaMan back off the café pad to the bend facing home,
-clear of both triggers.
-Leave the blue pad and the pink route exactly where they are.
-
-I tried a direct crossing of the lawn first. At world y = 80 the
-straight line clears the Den. At y = 85 it fires the warp. The
-earlier fork gives a whole panel to turn in. It would displace a
-planter when the Den is open.[^home][^test]
-
-Inside, try the [Green Area 2 NetCafe desk](../world/level-design/props.md#counters-built)
-at the back. Endless already uses it for the Net Dealer in Green.
-Put friends facing each other in front of it so the eye goes to
-them first. Check the room at 240×160 with both tables busy. Can
-someone spot the empty chair, tell who's talking and get back to
-the exit without opening a shop or starting a game? The floor,
-seating, cast and counter still need a live check with the player's
-ROM. Check that the new link has room for a warp of its own.
-The Den already uses the seventh entry, after jack-out and the
-five [route entries](../world/home/lans-hp.md#what-the-pads-do).
+At world y = 80 a direct crossing clears the Den. At y = 85 it
+fires the warp. The earlier fork gives a whole panel to turn in
+and replaces the planter at the bend.[^home][^test] The eighth
+warp takes MegaMan to a separate room with the
+[Green Area 2 NetCafe desk](../world/level-design/props.md#counters-built).
+The two tables use the same art, priority and barriers.
 
 ## What I'd try first
 
@@ -330,13 +303,8 @@ pointless, work on the company before adding another game.
   [typed seeds](meta/seeded-runs.md) and [weekly competition](meta/weekly-net.md)
   play the same with a full café and an empty one.
 
-The open calls are when Roll opens the link, how to show a saved
-invitation and whether the player wants a regular game to shape
-a later visit to school. I'd settle those from the first return
-to a table somebody else has already set.
-
 [^brief]: The owner's idea is a personal meeting place on the Net with casual conversation and games, alongside scripted outings.
 [^research]: [Friendships between adventures](../research/friendship-in-games.md) covers the café, ambitions and comparisons. [Lan's friends](../research/lan-and-friends.md) covers Dex's little brother, the two school groups and the Navis' voices.
-[^pitch]: Original draft scenes and dialogue. No progression rule, portal location or minigame is settled.
-[^home]: In `src/map/hp_garden.c` the last crossing reaches panel (4,1) with either lawn. Check `hp_turn` at x ≥ 256 and the lawn label in `src/director/home_hp.c` before adding the bay. The planter in `src/map/hp_tiles.c` sits at (208,48).
-[^test]: On the 32-unit grid, add (5,1), (6,1), (6,2) and a two by two landing at (7,2). Model a second pad like the Den at (256,96). Walk from (144,0) via (144,48), (208,48), (208,80) and (256,80) to its centre. Shifting that path by the same amount on both axes from −15 to +15 cleared the Den's `pad_art_on` and guide radius on all 31 paths. Return at (208,80) clears both pads. This checks sampled coordinates only. Movement, tile budgets, art, return hints and saves remain untested.
+[^pitch]: Original draft scenes and dialogue. See the first section for the current rules.
+[^home]: In `src/map/hp_garden.c` the last crossing reaches panel (4,1) with either lawn. See `hp_turn` and the bay label in `src/director/home_hp.c`.
+[^test]: On the 32-unit grid, add (5,1), (6,1), (6,2) and a two by two landing at (7,2). Walk from (144,0) via (144,48), (208,48), (208,80) and (256,80) to the centre. Shifting that path by the same amount on both axes from −15 to +15 cleared the Den's `pad_art_on` and guide radius on all 31 paths. See `tests/scenarios/netcafe.py` for the live route.
