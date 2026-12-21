@@ -99,8 +99,7 @@ static const struct { int label_y, box_y, x, w; } stats[3] = {
 #define SRC_W (W - SRC_X)
 #define SRC_H (H - SRC_Y)
 static uint32_t src[SRC_W * SRC_H];
-static uint32_t teal_now;          /* BN6's teal in this frame (its pixel at 0, 100) */
-static bool taken;                 /* src and teal_now taken from the core's frame this draw (pet_menu_under) */
+static bool taken;                 /* src taken from the core's frame this draw (pet_menu_under) */
 
 static uint32_t get(int x, int y) { return src[(y - SRC_Y) * SRC_W + (x - SRC_X)]; }
 static void put(uint32_t *px, int x, int y, uint32_t c) {
@@ -163,7 +162,7 @@ static struct {
 } seen;
 static unsigned still;               /* the game's frames in a row with the menu taking input, the cursor off EXIT (pet_menu_unshown) */
 static unsigned same;                /* ... and the pictures in a row whose part the menu reads stood the same (pet_menu_under) */
-static bool map_seen, map_left;      /* on the map at a frame since the last picture; or at the frame before one (the frame the PET opens in) */
+static bool opening;                 /* last map picture, before the PET slides in */
 
 /* a button from its 9 x 2 map and tiles, its letters (colour `ink`) in `ink_to` */
 static void button(uint32_t *px, int e, int ink, uint16_t ink_to, int dx, int dy) {
@@ -186,6 +185,18 @@ static void read_icons(const uint8_t *oam) {
 	seen.icons[BN6_PET_ICON_STATUS].dy = seen.icons[pet_menu_bn6_row(PM_MEGAMAN)].dy;
 }
 
+/* The PET fades its palette, so the white shared by the icons gives
+ * the amount left of the picture, even on a skipped or returning frame. */
+static unsigned menu_light(void) { return pal16(seen.pal + 0x200, ICON_UNLIT * 16 + 1) & 31; }
+
+static uint32_t faded(uint32_t c, unsigned level) {
+	if (level == 31) return c;
+	uint32_t out = c & 0xFF000000u;
+	for (int sh = 0; sh < 24; sh += 8)
+		out |= ((c >> sh & 255) * level + 15) / 31 << sh;
+	return out;
+}
+
 /* A gold circuit with a pulse through the centre. It lifts and
  * bobs with the row the game is lighting. */
 static void emblem_icon(uint32_t *px, bool lit, int dx, int dy) {
@@ -193,11 +204,13 @@ static void emblem_icon(uint32_t *px, bool lit, int dx, int dy) {
 		{ 0xff084a84, 0xff188cc6, 0xff29cef7, 0xff8cefff },
 		{ 0xff0863ad, 0xff189ce7, 0xff39deff, 0xffefffff },
 	};
+	uint32_t colours[4];
+	for (int i = 0; i < 4; ++i) colours[i] = faded(ink[lit][i], menu_light());
 	int x = dx + (lit ? ICON_POP : 0), y = dy + seen.icons[pet_menu_bn6_row(PM_MEGAMAN)].dy;
 	for (int j = 0; j < 16; ++j)
 		for (int i = 0; i < 16; ++i) {
 			char c = emblem_mark[j][i];
-			if (c != ' ') put(px, x + i, y + j, ink[lit][c == '#' ? 0 : c == 'g' ? 1 : c == 'y' ? 2 : 3]);
+			if (c != ' ') put(px, x + i, y + j, colours[c == '#' ? 0 : c == 'g' ? 1 : c == 'y' ? 2 : 3]);
 		}
 }
 
@@ -310,39 +323,19 @@ static void exit_cell(uint32_t *px) {
 	}
 }
 
-/* The field as it stood on the map, BN6's own picture of it covered by its
- * menu's pieces where ours stand: kept from the pictures drawn while START
- * is down on the map (in the player's hand, or among the keys the game was
- * given), the last of them the one BN6's PET opens over, and good for the
- * FIELD_FRESH pictures of the map after it (START let go before BN6 has
- * opened its PET). No other picture of the map is kept: copied every other
- * frame, as it was, its 150 KB were the map's every frame's on the slow
- * systems, for a menu opened once in a while. A menu no START of the map
- * opened stands on BN6's teal. */
-#define FIELD_FRESH 4
+/* Keep one field for the entire visit, including returns from BN6's
+ * own screens. A return briefly goes through map mode with a black
+ * picture. Counting those frames used to expire the field and fill
+ * the menu with a single pixel sampled from BN6's backdrop. */
 static uint32_t field[W * H];
 static bool have_field, field_dark;
-static int field_age;
-
-static void keep_field(const uint32_t *px) {
-	bool map = map_seen, left = map_left;
-	map_seen = map_left = false;
-	if ((map || left) && (btn_held(BTN_START) || pet_menu_start())) {
-		memcpy(field, px, sizeof field);
-		have_field = true;
-		field_dark = false;
-		field_age = 0;
-	} else if (map && have_field && ++field_age > FIELD_FRESH) have_field = false;
-}
 
 bool pet_menu_field_kept(void) { return have_field; }
 
 /* BN6 draws the map's name ("Layer 1") at the bottom right on BG0 every map
  * frame (the label, docs/rom/graphics.md), and the field the menu stands on
- * is kept from those frames: under the menu's strip it showed cut. So BG0
- * is drawn off for the frames the field is kept from: the map with START
- * down (the frame START opens BN6's PET in included), where keep_field takes
- * them. A renderer's switch, not the game's state; BG0 is drawn again from
+ * is kept from the frame START opens it. Hide BG0 on the map with START
+ * down so the strip never cuts through the label. BG0 is drawn again from
  * the next frame on, so the label is back once the menu closes. BG0 holds
  * BN6's chat box too, and a chat's START opens no PET: with one open BG0
  * stays drawn, or START held through a talk took its box away and left
@@ -378,11 +371,16 @@ void pet_menu_see(void) {
 	seen.state = seen.up ? emu_read8(BN6_PET_MENU) : 0;
 	/* (the frame START opens BN6's PET in is still the map's picture: the
 	 * game draws a frame from what the one before it left) */
-	if (seen.on_map) map_seen = true;
-	else if (was_map) map_left = true;
+	opening = was_map && seen.up && seen.state == 0;
+	if (opening) {
+		/* Dev speed can run past this frame before drawing it. */
+		memcpy(field, emu_video(), sizeof field);
+		have_field = true;
+		field_dark = false;
+	}
 	if (seen.up && over(seen.state)) read_kit();
 	/* (the frames in a row the menu has taken input, the cursor off EXIT: pet_menu_unshown) */
-	bool input = seen.up && seen.state == 4 && seen.kit && !map_seen && !map_left && pet_menu_cursor() != PM_EXIT;
+	bool input = seen.up && seen.state == 4 && seen.kit && pet_menu_cursor() != PM_EXIT;
 	still = input ? still + 1 : 0;
 	if (!input) same = 0;
 }
@@ -422,7 +420,7 @@ static uint32_t pieces_hash(void) {
 /* Whether the menu's picture stands over the frame now: every row under
  * the band is then the kept field's and the menu's pieces', nothing of the
  * frame's own. Not on a frame the field may still be kept from. */
-bool pet_menu_covers(void) { return seen.up && over(seen.state) && seen.kit && !map_seen && !map_left; }
+bool pet_menu_covers(void) { return seen.up && over(seen.state) && seen.kit; }
 
 void pet_menu_under(const uint32_t *v, uint32_t (*shade)(uint32_t c, int y)) {
 	/* (no new picture of the game's since the last taken: a frame run without one, or the game held) */
@@ -438,7 +436,6 @@ void pet_menu_under(const uint32_t *v, uint32_t (*shade)(uint32_t c, int y)) {
 		if (!shade) memcpy(to, from, SRC_W * sizeof *to);
 		else for (int x = 0; x < SRC_W; ++x) to[x] = shade(from[x], y + SRC_Y);
 	}
-	teal_now = shade ? shade(v[100 * W], 100) : v[100 * W];
 	/* (BN6's panel alone compared: the field beside it moves on) */
 	static uint32_t was;
 	uint32_t now = pieces_hash();
@@ -449,23 +446,19 @@ void pet_menu_under(const uint32_t *v, uint32_t (*shade)(uint32_t c, int y)) {
 void pet_menu_frame(uint32_t *px) {
 	bool had = taken;
 	taken = false;
-	keep_field(px);
-	if (!seen.up || !over(seen.state) || !seen.kit) return;
-	/* (the frame whole in `px`, where pet_menu_under was not asked: its part read here) */
-	if (!had) {
-		for (int y = 0; y < SRC_H; ++y) memcpy(src + y * SRC_W, px + (y + SRC_Y) * W + SRC_X, SRC_W * sizeof *src);
-		teal_now = px[100 * W];
-	}
-	/* (BN6's teal as it stands taking input, where no field was kept) */
-	static uint32_t teal;
-	if (seen.state == 4 || !teal) teal = teal_now;
-	/* (the field darkened once a menu, not once a frame) */
 	if (have_field && !field_dark) {
-		for (int i = BAND * W; i < W * H; ++i) field[i] = darker(field[i]);
+		/* Prefer the finished picture, including the town's tint. */
+		const uint32_t *from = opening ? px : field;
+		for (int i = BAND * W; i < W * H; ++i) field[i] = darker(from[i]);
 		field_dark = true;
 	}
-	if (have_field) memcpy(px + BAND * W, field + BAND * W, sizeof field - BAND * W * sizeof *field);
-	else for (int i = BAND * W; i < W * H; ++i) px[i] = teal;
+	if (!seen.up || !over(seen.state) || !seen.kit) return;
+	if (!had) {
+		for (int y = 0; y < SRC_H; ++y) memcpy(src + y * SRC_W, px + (y + SRC_Y) * W + SRC_X, SRC_W * sizeof *src);
+	}
+	unsigned level = menu_light();
+	if (level == 31) memcpy(px + BAND * W, field + BAND * W, sizeof field - BAND * W * sizeof *field);
+	else for (int i = BAND * W; i < W * H; ++i) px[i] = faded(field[i], level);
 	rows(px);
 	strip(px);
 	place(px);
