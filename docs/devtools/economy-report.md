@@ -3,7 +3,7 @@ type: Tool
 title: "Economy report: what a run hands out"
 description: "`python3 build.py economy [RUNS]` plays 300 runs without running the game and prints per act the chips, Mystery Data, zenny and codes handed out under today's plan and the proposal's, flagging any past its band."
 tags: [devtools]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T13:09:14Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:21:39Z }
 ---
 
 # Economy report: what a run hands out
@@ -27,7 +27,7 @@ every assumption). It prints, per act:
   Data laid, zenny earned and codes held (the most chips of one letter
   with the \*s, median run), each against its plan's band, `!` past it,
   and the zenny earned against what the act's answer and HPMemory cost;
-- the same for the short net, unflagged;
+- the same for the short net with its own bands;
 - where each act's chips and zenny come from (battles, the field's
   Mystery Data, the layers', the guardian) and what is offered (dealers,
   Servers, requests, traders, gates), for each plan;
@@ -43,15 +43,17 @@ every assumption). It prints, per act:
   gained over the net with and without, and the chips of each kind a run
   can hold, by tier.
 
-Output: `.build/economy.txt`, in a few seconds. It needs the ROM, and
-prints how many numbers of the plan in play are past their band: 0 now;
-a change to drops, prices, Mystery Data or the dealers keeps it 0, or
-sets the band's centre in `economy.c` with the before and after in its
-commit. The run log's `bust` and `reward` (below) check its battles
-against the game.
+The last table follows a shopper for six Endless cycles at threats
+0, 3 and 6. See [Endless spending](../game/economy/guard.md#endless-spending)
+for the purchases, request income and limits on stock and savings.
+The report needs the ROM and writes `.build/economy.txt`. At 300 or
+more runs a failed check returns nonzero. Read the marked rows first.
+Re-centring a deliberate change to the opening plan leaves the spending
+checks in force. The run log's `bust` and `reward` check battles against
+the game.
 
 `--economy-plan flat` on the game's binary plays a game under the flat
-plan, the rolls as they were before issue #154 (`build.py shot`,
+plan, with the opening levers all at one (`build.py shot`,
 `tools/play.py start NAME -- --economy-plan flat`), to set beside the
 opening plan in play: its layers lay and hold what the report's before
 column measures. A dev's look only, in a data folder of its own: a run

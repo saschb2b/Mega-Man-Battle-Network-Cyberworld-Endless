@@ -1,6 +1,7 @@
 /* The meta layer (meta.h, docs/game/meta/). */
 #include "meta.h"
 
+#include "bn5_cross.h"
 #include "chip_entry.h"
 
 #include <stdarg.h>
@@ -23,6 +24,7 @@
 #include "rom.h"
 #include "run.h"
 #include "save.h"
+#include "super_boss.h"
 #include "xchips_folder.h"
 #include "xchips_registry.h"
 
@@ -338,6 +340,13 @@ void meta_soul_won(int form, int soul) {
 }
 
 bool meta_soul_open(int form, int soul) {
+	if (bn5_cross(soul) && form >= RUN_FORM_CROSS && form < RUN_FORMS) {
+		if (!xrom_loaded(XROM_BN5_DS_US)) return false;
+		if (soul == BN5_SOL) return meta_library_has(DJANGO) && meta_library_has(DJANGO_SP) && meta_library_has(DJANGO_DS);
+		/* The real Bass alone. His first rematch is always SP, even
+		 * if the Cybeast has never fallen (super_bass_form). */
+		return rival(SUPER_BASS)->megaman_won >= 2;
+	}
 	int g = form == RUN_FORM_SOUL_BN5 ? 0 : form == RUN_FORM_SOUL_BN4 ? 1 : -1;
 	return g >= 0 && soul >= 1 && soul <= 12 && (profile.souls_won[g] >> (soul - 1) & 1);
 }
@@ -583,7 +592,8 @@ bool meta_setup_has_choice(void) {
 		if (meta_folder_open(f)) return true;
 	for (int n = 1; n <= META_CROSSES; ++n)
 		if (meta_cross_open(n)) return true;
-	return meta_form_open(RUN_FORM_SOUL_BN5) || meta_form_open(RUN_FORM_SOUL_BN4);
+	return meta_form_open(RUN_FORM_SOUL_BN5) || meta_form_open(RUN_FORM_SOUL_BN4) ||
+		meta_soul_open(RUN_FORM_CROSS, BN5_BASS_GOLD) || meta_soul_open(RUN_FORM_CROSS, BN5_SOL);
 }
 
 /* the title's marks the run over earned (meta.h; the summary's line

@@ -11,6 +11,7 @@
 #include "bn6.h"
 #include "chip_pool.h"
 #include "chips.h"
+#include "economy.h"
 #include "emu.h"
 #include "flags.h"
 #include "game.h"
@@ -229,7 +230,7 @@ static int rush_gaps_ahead(int depth, int *longest) {
  *   two layers' zenny: issue #47).
  * The stock's new count. */
 static int add_keys(ShopItem *out, int n, int depth) {
-	int act = pacing_act(depth) + 7 * pacing_loop(depth);
+	int act = econ_price_act(depth);
 	ShopItem key;
 	int locks = layer_pieces_ahead(depth, PIECE_PURPLE);
 	if (locks && n < SHOP_MAX_ITEMS && find_item(1, SUB_UNLOCKER, &key)) {
@@ -337,11 +338,10 @@ static int add_subs(ShopItem *out, int n, int depth) {
 
 /* one HPMemory, dearer act by act (800 zenny in the first: about what
  * a layer's battles and Mystery Data bring) */
-static int hp_memory_base(int depth) { return 8 + 4 * (pacing_act(depth) + 7 * pacing_loop(depth)); }
+static int hp_memory_base(int depth) { return 8 + 4 * econ_price_act(depth); }
 
 int shop_hp_memory_price(int depth) {
-	int p = hp_memory_base(depth);
-	return run.threat >= 3 ? p + p / 2 : p;
+	return econ_retail(hp_memory_base(depth), run.threat);
 }
 
 int shop_dealer_stock(int depth, int counter, int viruses, ShopItem out[SHOP_MAX_ITEMS]) {
@@ -395,7 +395,7 @@ int shop_dealer_stock(int depth, int counter, int viruses, ShopItem out[SHOP_MAX
 		it.price = (uint16_t)(chip_price(it.id) / 100);
 		/* (the answer at a price a run has by then: 400 zenny in act 1, 300
 		 * more an act) */
-		int cap = 4 + 3 * (pacing_act(depth) + 7 * pacing_loop(depth));
+		int cap = 4 + 3 * econ_price_act(depth);
 		if (i == 0 && counter != 0 && it.price > cap) it.price = (uint16_t)cap;
 		if (!listed(out, n, &it)) out[n++] = it;
 	}
@@ -404,8 +404,7 @@ int shop_dealer_stock(int depth, int counter, int viruses, ShopItem out[SHOP_MAX
 	out[n++] = hp;
 	n = add_subs(out, n, depth);
 	/* (threat 3, docs/game/meta/: half again for everything) */
-	if (run.threat >= 3)
-		for (int i = 0; i < n; ++i) out[i].price = (uint16_t)(out[i].price + out[i].price / 2);
+	for (int i = 0; i < n; ++i) out[i].price = (uint16_t)econ_retail(out[i].price, run.threat);
 	return n;
 }
 

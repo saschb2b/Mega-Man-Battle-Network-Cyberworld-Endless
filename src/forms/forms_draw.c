@@ -119,7 +119,7 @@ static void info(int x, int y, const FormsView *v) {
 	snprintf(s, sizeof s, "%s", forms_word(FT_NONE));
 	if (v->page == FORMS_PAGE_SOULS && v->run.n_souls) {
 		const FormsSoul *so = &v->run.souls[v->soul_at];
-		forms_soul_words(s, sizeof s, so->name, so->kind);
+		forms_soul_words(s, sizeof s, so);
 	} else if (v->page == FORMS_PAGE_CROSSES && v->n[v->side]) {
 		const FormsCross *c = &v->run.crosses[v->col[v->side][v->row]];
 		if (v->taken_side >= 0 && v->taken_side != v->side)

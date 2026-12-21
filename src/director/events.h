@@ -9,7 +9,7 @@
 
 enum {
 	EV_BATTLE_START = 1,   /* StartBattle, as any battle begins: r0 its record */
-	EV_MEGAMAN_HIT,        /* MegaMan's HP lowered, in a watched battle (emu_battle_watch) */
+	EV_MEGAMAN_HIT,        /* MegaMan took a damaging hit in a watched battle (emu_battle_watch) */
 	EV_MAP_ENTER,          /* EnterMap: a map entered, its flags cleared */
 	EV_CHOICE,             /* SetEventFlag on a layer's choice flag: r0 the flag */
 	EV_ITEM_GIVEN,         /* GiveItem: r0 the key item, r1 how many */

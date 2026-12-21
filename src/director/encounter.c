@@ -259,8 +259,7 @@ void emu_encounter_started(uint32_t settings) {
 	souls_battle_begins();
 }
 
-/* A guardian's chip entry's zenny: an Unlocker's price in his act (shop.c,
- * add_keys), so busting him well pays the act's lock. */
+/* A guardian's chip entry pays the economy plan's share of a tier-2 chip. */
 static int encounter_boss_zenny(void) { return loot_guardian_zenny(run.depth); }
 
 static uint16_t boss_zenny(void) { return (uint16_t)(1 << 14 | encounter_boss_zenny()); }
@@ -350,15 +349,15 @@ static uint32_t megaman_object(void) {
 	return 0;
 }
 
-/* object_subtractHP, run on every object every frame, mostly with nothing
- * to take: an event where it lowers MegaMan's HP, and a blow that would
- * delete him taken short of it where the battle spares him */
+/* Every HP loss can trigger a rescue. Only the player's hit damage call
+ * counts for ProtoMan. NaviCust drain and poison use other calls to the
+ * same routine, even when they take HP on the same frame as a hit. */
 static HookAct hurt(HookRegs *r, void *user) {
 	(void)user;
 	uint32_t hp = r->r[0] ? hook_read16(r->r[5] + BN6_T1_HP) : 0;
 	if (!hp || r->r[5] != megaman_object()) return HOOK_CONTINUE;
 	r->r[0] = battle_spare_blow(r->r[0], hp);
-	hook_post(r, EV_MEGAMAN_HIT);
+	if ((r->lr & ~1u) == BN6_PLAYER_HIT_RETURN) hook_post(r, EV_MEGAMAN_HIT);
 	return HOOK_CONTINUE;
 }
 

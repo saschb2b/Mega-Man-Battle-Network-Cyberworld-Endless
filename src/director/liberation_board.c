@@ -77,7 +77,7 @@ int lib_zenny(int act) { return (2 + (act < 1 ? 1 : act)) * 100; }
 int lib_par_zenny(int depth) {
 	int act = pacing_act(depth);
 	act = act < 1 ? 1 : act > 5 ? 5 : act;
-	return econ_scale((1000 + 250 * (act - 1)) * (2 + pacing_loop(depth)) / 2, ECON_LEVER_ZENNY, depth);
+	return econ_scale(econ_cycle_price(1000 + 250 * (act - 1), depth), ECON_LEVER_ZENNY, depth);
 }
 
 /* ---- its random numbers ---- */

@@ -626,16 +626,19 @@ static void blocks_check(uint32_t seed, int depth, const NetObj *start, uint8_t 
 		CHECK(k->kind != BLOCK_NUMBER || layer.braziers >= 2, "seed %u: a number door with %d braziers", seed, layer.braziers);
 		CHECK(k->kind != BLOCK_SKULL || (layer.kind == LAYER_NORMAL && layer_in_act(depth) > 0), "seed %u: a skull door before its act's dealer", seed);
 		pieces_crowded += talker_near(k->x, k->y, 3);
-		if (k->kind == BLOCK_PCODE && layer.teller > 0) {
-			const NetObj *t = &layer.obj[layer.teller - 1];
-			int w = walk_between(k->x, k->y, (int)t->x, (int)t->y);
-			if (w < teller_walk_min) teller_walk_min = w;
-			tellers_near += w < 8;
-		}
 		CHECK(!layer_on_way(k->x, k->y), "seed %u: an obstacle on the way", seed);
 		layer.cell[k->y][k->x] = C_VOID;
 		reachable_cells((int)start->x, (int)start->y, seen);
 		layer.cell[k->y][k->x] = C_PATH;
+		if (k->kind == BLOCK_PCODE) {
+			const NetObj *t = layer.teller > 0 && layer.teller <= layer.nobj ? &layer.obj[layer.teller - 1] : NULL;
+			CHECK(t && t->type == OBJ_NPC && seen[(int)t->y][(int)t->x], "seed %u: no reachable Navi knows the P-Code with the cube shut", seed);
+			if (t) {
+				int w = walk_between(k->x, k->y, (int)t->x, (int)t->y);
+				if (w < teller_walk_min) teller_walk_min = w;
+				tellers_near += w < 8;
+			}
+		}
 		/* (its pocket ahead of it, the floor before it the arrival's: the
 		 * walls BN6 lays for a cube or an obstacle hold MegaMan back from
 		 * the floor before them alone, and one facing out let him walk in
@@ -771,7 +774,7 @@ static void paths_check(uint32_t seed, const NetObj *start, uint8_t seen[MAP_H][
 		for (int i = 0; i < layer.nobj; ++i)
 			if (abs((int)layer.obj[i].x - mx) <= 1 && abs((int)layer.obj[i].y - my) <= 1) held += layer.obj[i].type == OBJ_MYSTERY ? 1 : 100;
 		CHECK(held == 1, "seed %u: an invisible path's pad holds %d", seed, held);
-		const NetObj *h = layer.hinter ? &layer.obj[layer.hinter - 1] : NULL;
+		const NetObj *h = layer.hinter > 0 && layer.hinter <= layer.nobj ? &layer.obj[layer.hinter - 1] : NULL;
 		CHECK(h && h->type == OBJ_NPC && abs((int)h->x - p->x) <= 8 && abs((int)h->y - p->y) <= 8, "seed %u: no navi hints at an invisible path", seed);
 	}
 }
@@ -1443,12 +1446,18 @@ static void test_extras(void) {
 			if (!layer_battler(d, LAYER_NORMAL)) continue;
 			static NetObj with[MAX_OBJS];
 			layer_generate(run.seed ^ (uint32_t)d, d, biome_for_depth(d), LAYER_NORMAL, &kit);
-			int n = 0;
-			for (int i = 0; i < layer.nobj; ++i) if (layer.obj[i].type != OBJ_BATTLER) with[n++] = layer.obj[i];
+			int n = 0, teller = 0, hinter = 0;
+			for (int i = 0; i < layer.nobj; ++i) {
+				if (layer.obj[i].type == OBJ_BATTLER) continue;
+				with[n++] = layer.obj[i];
+				if (layer.teller == i + 1) teller = n;
+				if (layer.hinter == i + 1) hinter = n;
+			}
 			run.extras_off = 1 << EXTRA_BATTLER;
 			layer_generate(run.seed ^ (uint32_t)d, d, biome_for_depth(d), LAYER_NORMAL, &kit);
 			run.extras_off = 0;
 			CHECK(layer.nobj == n && !memcmp(with, layer.obj, (size_t)n * sizeof *with), "seed %u, layer %d: more than the Battler changed without him", (unsigned)s, d);
+			CHECK(layer.teller == teller && layer.hinter == hinter, "seed %u, layer %d: a different Navi gives the clue without the Battler", (unsigned)s, d);
 			++dropped;
 		}
 	}
@@ -5587,6 +5596,7 @@ static void test_free_space(void) {
 	 * Colonel's room had no space to grow: the arm's rows) */
 	const Region team_souls[] = {
 		{ "their code", SOULS_TEAM_CODE, SOULS_TEAM_CODE_END }, { "their attacks' sprites", SOULS_TEAM_ART, SOULS_TEAM_ART_END },
+		{ "DS Cross sprites", SOULS_DS_BODY, SOULS_TEAM_SPRITES }, { "UNITE pictures", SOULS_PICTURES, SOULS_TEAM_END },
 		{ "MegaMan in each of their Souls", SOULS_TEAM_SPRITES, SOULS_TEAM_SPRITES_END },
 		{ "their six faces", SOULS_TEAM_FACES, SOULS_TEAM_FACES_END },
 		{ "the arm's rows", SOULS_ARM_ROWS, SOULS_ARM_ROWS_END },
@@ -7405,6 +7415,7 @@ bool save_slot_weekly(void) { return test_weekly; }
 /* (loot_souls.c's lean, which these tests do not link: souls_lean's) */
 void loot_soul_souls(unsigned souls) { (void)souls; }
 void loot_soul_kinds(unsigned more) { (void)more; }
+void loot_soul_cross(bool sol) { (void)sol; }
 bool soulbn4_read(int k, SoulBn4 *out) {
 	if (k != 0) return false;
 	memset(out, 0, sizeof *out);
@@ -8512,6 +8523,49 @@ static void test_economy(void) {
 	CHECK(!econ_chip_good(ECON_GOOD_TIER - 1) && econ_chip_good(ECON_GOOD_TIER), "a good chip: tier %d up", ECON_GOOD_TIER);
 	econ_plan = was;
 	run = run_was;
+}
+
+/* Buying power, independent of the report's measured centres. In
+ * particular the second act after the first rebuild ends on layer 25. */
+static void test_zenny(void) {
+	Run saved = run;
+	run.mode = RUN_ENDLESS;
+	uint32_t before = rng_state();
+	CHECK(econ_payout(ECON_GREEN, 1, 0) == 50 && econ_payout(ECON_GREEN, 3, 8) == 250 &&
+		econ_payout(ECON_BLUE, 2, 0) == 460 && econ_payout(ECON_GUARDIAN, 3, 0) == 300, "opening receipts");
+	CHECK(econ_payout(ECON_GEM, 8, 0) == 2560, "a field gem at full value");
+	CHECK(econ_payout(ECON_BLUE, 19, 0) == 1300 && econ_payout(ECON_BLUE, 20, 0) == 1300 &&
+		econ_payout(ECON_BLUE, 58, 0) == 1625, "a rebuild keeps a find's value before growth resumes");
+	CHECK(econ_tier_price(2, 19) == 2000 && econ_tier_price(2, 20) == 3000, "the first rebuild");
+	CHECK(econ_retail(5, 2) == 5 && econ_retail(5, 3) == 7, "the shop rounds down in hundreds");
+	CHECK(econ_price_act(456) == econ_price_act(457) && econ_tier_price(2, UINT16_MAX) == 25000,
+		"keep the last complete price step when a gem would overflow");
+	for (int depth = 1; depth <= UINT16_MAX; ++depth) {
+		int price = econ_tier_price(ECON_GOOD_TIER, depth);
+		int cash = econ_payout(ECON_REQUEST, depth, 0);
+		int blue = econ_payout(ECON_BLUE, depth, 0);
+		int gem = econ_payout(ECON_GEM, depth, 0);
+		int guardian = econ_payout(ECON_GUARDIAN, depth, 0);
+		CHECK(cash > 0 && cash <= price / 2 && cash <= UINT16_MAX, "cash request on layer %d", depth);
+		CHECK(blue > 0 && blue <= UINT16_MAX && blue * 10 <= 7 * price, "blue on layer %d", depth);
+		CHECK(gem > 0 && gem <= 0x3FFF && guardian > 0 && guardian <= 0x3FFF, "battle word on layer %d", depth);
+		if (depth > CYCLE_LAYERS)
+			CHECK(cash * 2 == price && blue * 2 == gem && guardian * 5 == price * 3, "stable ratios on layer %d", depth);
+		CHECK(econ_payout(ECON_GREEN, depth, 8) <= price / 4, "green on layer %d", depth);
+	}
+	CHECK(before == rng_state(), "quoting cash never draws from the run");
+	Job dare, search;
+	jobs_dev(&dare, 7, 23, false, JOB_VOW, JOB_DONE);
+	jobs_dev(&search, 7, 23, false, JOB_EXPLORE, JOB_DONE);
+	CHECK(dare.pay_kind == PAY_HPMEMORY && dare.pay == 2, "below the cap, two HPMemory");
+	run.depth = 26;
+	run.threat = 3;
+	jobs_at_hp_cap(&dare);
+	CHECK(dare.pay_kind == PAY_ZENNY && dare.pay == 1500 && dare.pay == search.pay, "the cap pays the act's rate, even at threat 3");
+	dare.pay = 8000;
+	jobs_at_hp_cap(&dare);
+	CHECK(dare.pay == 8000, "honour a saved cash promise");
+	run = saved;
 }
 
 /* Requests at home (jobs.c, docs/world/home/jobs.md): the visit's three, a
@@ -10438,6 +10492,15 @@ int main(int argc, char **argv) {
 		printf("%d failed\n", failures);
 		return failures != 0;
 	}
+	if (argc == 2 && !strcmp(argv[1], "--economy")) {
+		test_economy();
+		test_zenny();
+		test_jobs();
+		test_new_jobs();
+		test_liberation_prize();
+		printf("%d failed\n", failures);
+		return failures != 0;
+	}
 	if (argc == 2 && !strcmp(argv[1], "--requests")) {
 		test_jobs();
 		test_new_jobs();
@@ -10478,6 +10541,7 @@ int main(int argc, char **argv) {
 	test_new_jobs();
 	test_achievements();
 	test_economy();
+	test_zenny();
 	test_home_words();
 	test_lz77();
 	test_pad_art();

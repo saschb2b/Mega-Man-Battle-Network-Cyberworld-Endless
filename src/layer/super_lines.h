@@ -3,7 +3,12 @@
 #ifndef CW_SUPER_LINES_H
 #define CW_SUPER_LINES_H
 
+#include <stdbool.h>
+
 #include "rivals.h"
+
+/* A promise made at the SP win, kept by returning with either colour. */
+bool bass_promise(void);
 
 /* Their meeting, by their record `r` and the form `version` they come in
  * (super_boss.h): Bass speaks, the Cybeast roars while MegaMan, Lan and

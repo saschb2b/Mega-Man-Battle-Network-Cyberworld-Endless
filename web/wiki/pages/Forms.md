@@ -8,7 +8,7 @@ image: shots/forms-screen.png
 caption: FORMS: CROSSSELECT's five and the spares
 infobox:
   Opens from: Forms, in the PET's menu
-  Pages: CROSS and SOUL
+  Pages: CROSS and UNITE
   Crosses listed in battle: 5 of up to 10
   A swap costs: Nothing
   One a run (the FORM row): CROSS, SOUL BN5 or SOUL BN4
@@ -17,7 +17,7 @@ infobox:
 
 ## The forms screen
 
-Forms is a row of the PET's start menu, after MegaMan. The band names the screen FORMS and counts CROSSSELECT's rows filled ("5/5"). Where the run holds both Crosses and Souls, the screen has two pages, CROSS and SOUL, and L and R turn between them.
+Forms comes after MegaMan in the PET menu. The band counts the five CROSSSELECT slots. When both CROSS and UNITE are available, L and R switch pages.
 
 ### Crosses
 
@@ -33,9 +33,9 @@ A run that never opens the screen plays by BN6's rule, the first five held. Once
 
 ### Souls
 
-![The SOUL page](shots/forms-souls.png)
+![The list of powers for UNITE](shots/forms-souls.png)
 
-The other page lists each Soul the run holds by its name and the kind of chip it takes to unite. There is nothing to equip: every held Soul is ready in every battle.
+The UNITE page lists your Souls and any special power you brought. Select a row to check which chip it takes.
 
 ### The information box
 
@@ -45,7 +45,7 @@ Under both pages BN6's INFORMATION box says what the cursor is on: a Cross's nam
 
 A run's form decides what a battle can call on, one at a time:
 
-- in CROSS, another Cross chosen replaces the one he wears, and Beast Out in a Cross is that Cross's Beast, as in BN6;
+- in CROSS, CROSSSELECT offers the Crosses you earn. If you brought [[BassCross_and_SolCross]], a matching chip brings up UNITE under OK. You cannot Beast Out during a unison.
 - in a Soul form, UNITE takes the Beast Out emblem's place under OK while the last chip picked lights a held Soul, and there is no Beast Out;
 - a run saved before the FORM row finishes as the mix it was: a Cross and a Soul are not worn together, and there is no Beast Out while a Soul is united.
 
@@ -53,7 +53,7 @@ Every form keeps its own colours; the look set under [[Colours]] is back with Me
 
 ## The FORM row
 
-A run plays one form, chosen on the FORM row of the setup's RUN page, with no mix.
+Form sets your guardian rewards. **Power** is the single slot for what you bring into the first battle.
 
 | Form | What the run holds |
 | --- | --- |
@@ -61,7 +61,11 @@ A run plays one form, chosen on the FORM row of the setup's RUN page, with no mi
 | SOUL BN5 | BN5's twelve Souls and Chaos Unison |
 | SOUL BN4 | BN4's twelve Souls |
 
-A new profile plays CROSS. SOUL BN5 opens once a Navi of BN5's has fallen as a guardian and SOUL BN4 once one of BN4's has, each with its game's ROM beside BN6's; SOUL BN4 needs BN5's ROM too. Every guardian pays in the run's form: his own power where his game is the form's, else the power of his kind (ToadMan gives SpoutCross in CROSS, HeatMan NapalmSoul in SOUL BN5), else one the run lacks. One power won before can be brought from the first battle, a Cross whose Navi has fallen as a guardian or a Soul an earlier run won, and guardians still pay beside it. In a Soul form the Cybeast's fall gives SoulT+1 in Beast Out's place, and the Standard folder is that game's own starting folder. The row names the best [[Threat|threat]] rung won with each form, and the week's [[DeepNet]] names a form of its own.
+A new profile starts with CROSS. Defeat a BN5 or BN4 Navi as a guardian to open that game's Soul form. A guardian gives his own power where possible, then a power of his kind, then one you lack. ToadMan gives SpoutCross in CROSS and HeatMan gives NapalmSoul in SOUL BN5.
+
+For Power, choose an earned Cross in CROSS, a Soul earned for the selected Soul form, or one of [[BassCross_and_SolCross|BassCross Gold, BassCross Silver and SolCross]] in **any** form. Switching Form keeps a special power selected. Picking a different Power replaces it.
+
+In a Soul form the Cybeast grants SoulT+1 and the Standard folder follows the selected game. Form shows the best [[Threat|threat]] rung won with each. The week's [[DeepNet]] chooses its own form.
 
 A run saved before the FORM row finishes as the mix it was, Crosses, Beast Out and BN5's Souls at once; the next run picks a form.
 

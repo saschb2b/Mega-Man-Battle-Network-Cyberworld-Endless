@@ -3,7 +3,7 @@ type: Code Map
 title: "Tools and skills"
 description: "The research and test tools (romlab, uinput_keys.py, play.py, the cyberworld MCP server and cw.py, the voice catalog and dashboard) and the repository's skills (playtest-loop, game-design, trailer, youtube-publish, release, course-check, discord-sweep, agent-browser)."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T16:34:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:07:48Z }
 ---
 
 # Tools and skills
@@ -11,7 +11,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T16:34:18Z }
 | Path | Contents |
 | --- | --- |
 | `tools/clip_brand.py` | Renders two stereo cues, the title artwork and the download QR for [battle clips](../engine/emulation/battle-clips.md) into `src/emu/clip_opening.h`, `clip_closing.h` and `clip_brand.h`. |
-| `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, parameters, music headers, Slot-2 battle themes, effect programs and players, the Order Points digits and bars, both teams’ HP and every portrait frame against the [Double Team DS map](../rom/bn5-ds.md). |
+| `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, DS Cross bodies and charge times, parameters, music headers, Slot-2 battle themes, effect programs and players, the Order Points digits and bars, both teams’ HP and every portrait frame against the [Double Team DS map](../rom/bn5-ds.md). |
 | `tools/rom_census.py`, `tools/census_chips.py` | [Cartridge census](../multirom/status.md), source chip IDs, catalogue memberships and sightings by seed in the director's layer builds. |
 | `tools/census_storage.py` | The DS file table and loader ranges, GBA symbol and pointer coverage, sprite lists and mapped NaviCust tables. |
 | `tools/census_actors.py` | Enemy slots, formations, recipes and first encounters, joined by source and engine ID. |

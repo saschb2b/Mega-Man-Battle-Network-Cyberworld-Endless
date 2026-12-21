@@ -31,7 +31,7 @@ static uint8_t *aligned_plane(uint8_t *p) {
 
 ClipVideo *clip_video_open(FILE *file, struct mCore *player, bool compress) {
 	H264E_create_param_t params = {
-		.width = EMU_W, .height = EMU_H, .gop = 60, .num_layers = 1,
+		.width = EMU_W, .height = EMU_H, .gop = CLIP_GOP, .num_layers = 1,
 		.enableNEON = 1, .const_input_flag = 1,
 	};
 	int persist, scratch;

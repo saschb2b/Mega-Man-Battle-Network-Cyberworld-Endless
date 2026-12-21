@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "director_steps.h"
+#include "duel_record.h"
 #include "emblem_popup.h"
 
 /* The Net Square the gate leads to, as it calls it (--dev online's, else
@@ -213,7 +214,17 @@ void director_tint_board(uint32_t *px);
  * (glitch.c, docs/game/glitch-layer.md). Reads the update's state. */
 void director_glitch_frame(uint32_t *px);
 void director_draw_board(void);
-/* The rival's scorecard on the field and the clock in battle (docs/game/rival.md). */
+/* The rival's scorecard on the field and the clock in battle (docs/game/rival.md).
+ * A NetBattle has no target. A held race clock has no elapsed time to draw. */
+typedef struct {
+	uint32_t target, elapsed;
+	bool active, no_hit, hit;
+} DuelDisplay;
+enum { DUEL_X = 158, DUEL_Y = 18, DUEL_W = 80, DUEL_H = 33 };
+DuelDisplay director_duel_display(void);
+DuelFinish director_duel_finish(bool won, bool spared);
+const char *director_duel_mark(int result);
+void director_draw_race(int x, int y, DuelDisplay race);
 void director_draw_duel(void);
 bool director_duel_shown(void);
 void director_duel_keys(uint32_t keys);

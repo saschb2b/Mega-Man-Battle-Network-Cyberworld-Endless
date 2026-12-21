@@ -48,6 +48,17 @@ CONTINUE = [('expect', 'cursor=continue'), *RESUME]
 NAVI_LOG = [MENU, ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=navi-log')]
 
 MANY = {
+    # The R key is Select. A controller's R shoulder remains a page turn.
+    'navi-log-replays': dict(START=FRESH + ' --size 240x160 --pad xbox', STEPS=[
+        *NAVI_LOG, ('do', 'press PAD.rightshoulder; wait 6; press PAD.dpdown; press PAD.dpright; shot'),
+        ('expect', 'category=Battle'), ('expect', 'award=Hanging on'),
+        ('do', 'press PAD.back; wait 8; shot'), ('expect', 'category=Replays'), ('expect', 'replays=0'),
+        ('do', 'press PAD.leftshoulder; press PAD.rightshoulder; press A; press START'),
+        ('expect', 'category=Replays'), ('do', 'press KEY.R; wait 8; shot'),
+        ('expect', 'category=Battle'), ('expect', 'award=Hanging on'),
+        ('do', 'press PAD.leftshoulder; wait 8'), ('expect', 'award=Open the gate'),
+        ('do', 'press B; wait 10'), ('expect', 'cursor=navi-log'),
+    ]),
     'navi-log-density': dict(START=FRESH + ' --size 720x480', STEPS=[
         *NAVI_LOG, ('expect', 'uidensity=3'), ('expect', 'clippedgoals=0'),
         ('do', 'press R; wait 6; press A; wait 10'), ('expect', 'pinned=yes'),

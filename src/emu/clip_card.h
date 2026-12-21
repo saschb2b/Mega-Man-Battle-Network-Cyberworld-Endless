@@ -3,10 +3,9 @@
 #define CW_CLIP_CARD_H
 
 #include "clip_video.h"
+#include "director.h"
 #include "emu.h"
 #include "foes.h"
-
-enum { CLIP_INTRO = 66, CLIP_OUTRO = 48, CLIP_CARDS = CLIP_INTRO + CLIP_OUTRO };
 
 typedef struct { int x0, y0, x1, y1; } ClipArea;
 typedef struct {
@@ -19,6 +18,8 @@ typedef struct {
 	int names, foes;
 	struct { char name[32]; int count; } foe[MAX_FOES];
 	int x[MAX_FOES + 1], y[MAX_FOES + 1];  /* starting panel centres, player first */
+	DuelDisplay duel;
+	DuelFinish finish;
 	int tries;
 	ClipShot *shot;
 } ClipMatch;

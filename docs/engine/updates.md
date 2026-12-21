@@ -3,7 +3,7 @@ type: Feature
 title: "The game's own updates"
 description: "How the game learns a newer version is out and, where it can, puts it in place itself: the release's update.json, the look at each start (on by default, Options' Updates line switches it off), the title's note and Options' update line, each system's way (the AppImage over itself, the Windows installer run silently, the PortMaster launcher after the game, the browser on Android, the Switch's .nro and the 3DS's .3dsx swapped as the game ends, the download page, the itch app, the releases page or store on the 3DS's CIA, the Vita and the PS5), the checks before a file is placed, the roots the consoles carry for GitHub, and what other systems are to get."
 tags: [engine, updates, platforms]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T15:38:14Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T17:05:00Z }
 ---
 
 # The game's own updates
@@ -255,7 +255,9 @@ in a browser. The player can also copy a link or scan the QR code.
 Opening a page leaves `update_pending` unset. The game has no package
 installer or install permissions. Android checks the signature when
 the player opens the APK. Updates signed with the [release key](../../android/README.md#signing)
-keep the app's files and saves.
+keep the app's files and saves. The download page offers
+[Recompa](recompa.md) and Obtainium beside the APK: either installs each
+new version from the releases, the install permission theirs.
 
 `build.py android` runs `aapt2 dump permissions` on the assembled APK
 before staging it, including on nightly and release builds. Only internet

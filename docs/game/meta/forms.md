@@ -3,7 +3,7 @@ type: Design
 title: "MegaMan's forms"
 description: "MegaMan's form for a run (issue #774): CROSS, SOUL BN5 or SOUL BN4, one system a run, chosen on the setup's FORM row; every guardian pays in the run's form by his kind, else a power the run lacks; the Soul forms opened by their games' Navis; one power brought; SoulT+1 in place of BeastOut; a Soul form's Standard folder its game's own start; the week's form."
 tags: [game, meta]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:46:00Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:07:48Z }
 ---
 
 # MegaMan's forms (22 November 2026, issue #774)
@@ -82,7 +82,8 @@ in CROSS. The mix keeps today's rule
   key, and no title mark.
 - **One opened power brought** (the Cross start widened): in CROSS a
   Cross whose Navi fell, as before; in a Soul form one Soul the profile
-  has won in an earlier run (`profile.souls_won`). Settled here: the
+  has won in an earlier run (`profile.souls_won`). In any form an earned
+  [DS Cross](#double-team-ds-crosses) can take that place. Settled here: the
   brought power is a head start, not the run's only one. Guardians still
   pay, the brought one counting as held, so a guardian of its kind pays
   the next. Today's Cross start kept the Cross alone, a run holding no
@@ -103,6 +104,34 @@ in CROSS. The mix keeps today's rule
   chip lean to the kinds of every Soul the run holds, Team ProtoMan's and
   BN4's as Team Colonel's did ([A held Soul's kind](../economy/held-soul-kind.md));
   a CROSS run holds none and leans nothing.
+
+## Double Team DS Crosses
+
+Tosm asked for the three Crosses kept separately from the twelve Souls.
+The owner's call on 21 December 2026 gives CROSS, SOUL BN5 and SOUL BN4
+one shared **Power** row. It takes one earned Cross or Soul from the
+selected form, or one of the three special powers below. Switching Form
+keeps a special power. The choice leaves the guardian rewards, starting
+folder and BeastOut or SoulT+1 helper of that mode intact. An earned
+special power is available even before SOUL BN5 opens.
+
+Each uses UNITE once per battle for three turns, with the usual SoulT+1
+extension. In CROSS a matching pick changes the BeastOut emblem to UNITE.
+The PET's [Forms screen](forms-screen.md) groups the special powers with
+the Souls under UNITE. It and setup name the sacrifice.
+
+| Start | Earn it | Give up | Charged attack |
+| --- | --- | --- | --- |
+| BassCross Gold | Beat [Bass SP at the golden gate](../bosses/super-bosses.md#bass-at-the-golden-gate) | Non-elemental attack | Shooting Buster |
+| BassCross Silver | Same victory | Non-elemental attack | Hell's Rolling |
+| SolCross | Register Django, DjangoSP and DjangoDS in the Library | GunDelS1, GunDelS2, GunDelS3, GunDelEX or any of the three Django chips | GunDelSol |
+
+Both Bass forms read the real Bass's record, including earlier victories.
+The starting choice already travels in `run.soul_start`. Values 13 to 15
+in table order leave all guardian bits intact. In battle the Crosses use
+ids 29 to 31, above BN4's Souls and the Chaos Unison bits. A matching
+chip offers the chosen Cross first. See the [DS data](../../rom/bn5-ds.md#double-team-ds-crosses)
+and the setup, CONTINUE and battle scenarios in `tests/scenarios/forms.py`.
 
 ## Each game's start (24 November 2026, issue 865)
 

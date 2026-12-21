@@ -7,14 +7,14 @@ redirects: Soul, Soul_Unison, Double_Soul, Chaos_Unison
 image: shots/bn5-unite.png
 caption: UNITE under OK, in the Beast Out emblem's place
 infobox:
-  Needs: The [[Battle_Network_5|Battle Network 5]] ROM
+  Command: UNITE
   Given by: A guardian, in a run of a Soul form
   Lasts: The rest of the run, in every battle
   Unites for: A chip of the Soul's kind, given up
   Turns: 3; 4 with SoulT+1; 1 in Chaos Unison
   In a run: BN5's twelve or BN4's twelve, by its form
 ---
-**Souls** are BN5's Soul Unison (Double Soul in its US version) brought into BN6's battles. With *Mega Man Battle Network 5: Double Team DS* (USA) beside the BN6 ROM, a run can play SOUL BN5 as its [[Forms|form]]: each [[Guardians|guardian]] then gives [[MegaMan]] a Soul, a Navi of BN5's his own, and from then on it serves every battle of the run, in BN6's areas and BN5's alike. SOUL BN4 does the same with BN4's twelve.
+**Souls** let MegaMan give up a matching chip to borrow another Navi's power through UNITE, based on Double Soul in [[Battle_Network_5|Battle Network 5]].
 
 ## Obtaining
 
@@ -28,7 +28,7 @@ Team Colonel's six guard BN5's areas. From act 2 a coin of the run's seed can pu
 
 With the Older nets switch on the setup's EXTRAS page off, no Navi of BN5's is met.
 
-A Soul is the run's. What carries over is a choice: a run of a Soul form can bring one Soul an earlier run won from the first battle, on the setup's Soul row, and guardians still pay theirs beside it. A run continued without the BN5 ROM keeps its Souls asleep until the ROM is back.
+On the Power row you can bring one Soul earned in an earlier run. [[BassCross_and_SolCross]] use that same slot and can be brought in any form. Guardians still give their usual rewards.
 
 ## UNITE
 

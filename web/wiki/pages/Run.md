@@ -2,7 +2,7 @@
 title: Run
 summary: A run is one playthrough of Cyberworld Endless, from Lan's PC down through the acts of a newly generated net to the Cybeast Nest, or to MegaMan's deletion.
 categories: Gameplay
-sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/overview.md, docs/game/progression/structure.md, docs/game/meta/overview.md, docs/game/meta/arena-door.md, docs/game/core-loop.md, src/core/run.h
+sources: docs/releases/v0.28.0.md, docs/releases/v0.27.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/game/progression/overview.md, docs/game/progression/structure.md, docs/game/meta/overview.md, docs/game/meta/arena-door.md, docs/game/core-loop.md, src/core/run.h, docs/game/meta/forms.md
 redirects: Runs, Playthrough
 hatnote: This page is about one playthrough from start to end. For what stays between runs, see [[Unlocks]].
 image: shots/home-pc.png
@@ -44,7 +44,7 @@ A run can hold more than layers and guardians: a [[Liberation_Missions|Liberatio
 
 ![The setup, from the second run](shots/setup.png)
 
-The first run starts at once. From the second, NEW GAME opens a setup in three pages, RUN, HELP and EXTRAS. RUN chooses the net (short, or endless once a short one is won), the [[Starting_folders|starting folder]], MegaMan's [[Forms|form]] (CROSS, SOUL BN5 or SOUL BN4), a [[Crosses|Cross]] or a Soul to hold from the first battle, the [[Threat|threat]] rung and the [[Seeds|seed]]: Random, or one typed for a race. HELP holds the helpers and EXTRAS the things a run adds to BN6, each on or off; [[Unlocks]] lists them. A run keeps what it was started with.
+The first run starts at once. From the second, NEW GAME opens a setup in three pages, RUN, HELP and EXTRAS. RUN chooses the net (short, or endless once a short one is won), the [[Starting_folders|starting folder]], MegaMan's [[Forms|form]] (CROSS, SOUL BN5 or SOUL BN4), one starting Power (a [[Crosses|Cross]], a Soul or one of [[BassCross_and_SolCross|the three special powers]]), the [[Threat|threat]] rung and the [[Seeds|seed]]: Random, or one typed for a race. HELP holds the helpers and EXTRAS the things a run adds to BN6, each on or off; [[Unlocks]] lists them. A run keeps what it was started with.
 
 ## Length
 

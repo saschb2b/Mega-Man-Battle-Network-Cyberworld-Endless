@@ -1,23 +1,25 @@
 """ProtoMan's duel (docs/game/rival.md), taken at his question and fought
 to Chaud's verdict, and what the record says after: a race won under his
 time (a win in the record, the first clearance), a race won too slowly
-(a loss), the no-hit race lost by a hit, the third rung's netbattle with
+(a loss), the no-hit race with passive drain and real hits, the third rung's netbattle with
 ProtoMan himself in act 3 (the second clearance), his question
 declined, a duel won and then a CONTINUE (fought once, counted once),
 and MegaMan deleted in a race (the summary says where, and the record counts the
 loss, which the verdict never reached)."""
 
-OFFER = [
+ARRIVE = [
     ('do', 'wait 150; mash A 300; wait 20'),
     ('repeat', 'mash A 60; wait 30', 'chat=closed'),
     ('expect', 'duel=waiting'),
-    ('until', 'chat=open', 1200),             # --talk duel: ProtoMan's greeting
+]
+GREETING = [
+    ('until', 'chat=open', 1200),             # ProtoMan's greeting
     ('repeat', 'press A; wait 30', 'screen=duel', 30),
     ('expect', 'chat=closed'),
     ('expect', 'duelanswer=later'),
 ]
-TAKE = [
-    *OFFER,
+OFFER = ARRIVE + GREETING
+ACCEPT = [
     ('do', 'press LEFT; wait 5'),
     ('expect', 'duelanswer=take'),
     ('do', 'press A; wait 30'),
@@ -25,10 +27,18 @@ TAKE = [
     ('expect', 'duel=on'),
     ('until', 'phase=custom', 600),
 ]
+TAKE = OFFER + ACCEPT
 OK = [('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight')]
 # (onehit: a buster shot along each row deletes the squad)
 SHOOT = 'mash B 40; press UP; mash B 40; press DOWN; mash B 40; press DOWN; mash B 40; press UP'
 RESULT = [('repeat', 'press A; wait 20', 'screen=map', 40), ('repeat', 'wait 10', 'duel=fought', 60)]
+# The movie has to carry the race even though the verdict comes after RESULT.
+SAVE = [
+    ('expect', 'clip=ready'),
+    ('do', 'press SELECT'),
+    ('until', 'clip=saved|clip=retry', 1800),
+    ('expect', 'clip=saved'),
+]
 # Chaud's verdict paged
 VERDICT = [
     ('until', 'chat=open', 600), ('until', 'duelcard=result', 60),
@@ -41,7 +51,107 @@ def start(dev, duels=0, seed=1, depth=2):
     return f'--scene emu --seed {seed} --run-depth {depth} --dev {dev},duels={duels} --talk duel:700'
 
 
+# Seed 1 has a Gunner above and below MegaMan's row. Put the supplied
+# part on the command line, RUN and take the no-hit race.
+NCP_START = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 1 --run-depth 2 --dev onehit,duels=1,'
+NCP_RACE = [
+    *ARRIVE,
+    ('do', 'press START; wait 30; press DOWN; press DOWN; press DOWN; press A; wait 40; press A; wait 60'),
+    ('expect', 'screen=navicust'),
+    ('do', 'press A; wait 20; press DOWN; wait 10; press A; wait 20'),
+    ('repeat', 'press A; wait 40', 'screen=status', 20),
+    ('repeat', 'press B; wait 40', 'doing=map', 15),
+    ('repeat', 'mash A 60; wait 20', 'chat=closed', 15),
+    ('do', 'by duel; wait 62; press A; wait 22'),
+    *GREETING, *ACCEPT, *OK,
+    ('expect', 'rung=1'),
+]
+BUG_START = NCP_START + 'program=42'           # HP+100 on the line causes the HP bug
+BUG_RACE = [
+    *NCP_RACE,
+    ('repeat', 'wait 10', 'hp=98/200', 25),  # second tick, beyond the first second's grace
+    ('expect', 'duelhit=no'),
+]
+HIT_RESULT = [
+    ('expect', 'duelhit=yes'),
+    ('repeat', SHOOT, 'phase=results', 30),
+    *RESULT,
+    ('expect', 'verdict=hit'),                # under his time, and still lost
+    ('expect', 'duelswon=1'),
+    ('expect', 'duelslost=1'),
+]
+
 MANY = {
+    'hp-bug': dict(START=BUG_START, STEPS=[
+        *BUG_RACE,
+        ('repeat', SHOOT, 'phase=results', 30),
+        ('expect', 'hp>90'),
+        *RESULT,
+        ('expect', 'verdict=beat'),
+        ('expect', 'duelswon=2'),
+        ('expect', 'duelslost=0'),
+        ('repeat', 'press A; wait 20', 'duelcard=result', 30),  # page the BugFrag notice
+        ('expect', 'duelmark=WIN'),
+        ('expect', 'duelprize=Chip Order open'),
+        ('expect', 'duelnext=NetBattle'),
+    ]),
+    'hp-bug-hit': dict(START=BUG_START, STEPS=[
+        *BUG_RACE,
+        ('do', 'press UP'),                   # step into the top Gunner's line of fire
+        ('repeat', 'wait 10', 'hp<90', 25),
+        *HIT_RESULT,
+    ]),
+    'one-hp-hit': dict(START=NCP_START + 'program=13,hp=100/2', STEPS=[
+        *NCP_RACE,
+        ('do', 'wait 140'),
+        ('expect', 'hp=2/100'),
+        ('expect', 'duelhit=no'),
+        ('do', 'press UP'),
+        ('repeat', 'wait 5', 'hp=1/100', 45),  # UnderSht limits the shot to one HP
+        *HIT_RESULT,
+    ]),
+    'poison': dict(START='CYBERWORLD_STATE_POS=1 --scene emu --seed 1 --run-depth 2 --dev duels=1',
+                   NEEDS=('bn5',), STEPS=[
+        *ARRIVE,
+        ('do', 'chip 213 A 30; by duel; wait 62; press A; wait 22'),
+        *GREETING, *ACCEPT,
+        ('until', 'drawn~213A', 600),          # Geddon3 poisons both sides
+        ('repeat', 'press A; wait 10', 'handpicks=1'),
+        *OK,
+        ('until', 'hand=1', 600),
+        ('repeat', 'press A; wait 30', 'hand=0'),
+        ('until', 'hp<90', 600),
+        ('expect', 'duelhit=no'),
+        ('until', 'phase=results', 600),       # both Gunners fall to poison
+        ('expect', 'hp<50'),
+        *RESULT,
+        ('expect', 'verdict=beat'),
+    ]),
+    'clip-hit': dict(START=start('onehit,hp=900', 1, 2), STEPS=[
+        *TAKE, *OK,
+        ('repeat', 'wait 30', 'hp<900', 200),
+        ('do', 'wait 60; shot'),
+        ('repeat', SHOOT, 'phase=results', 30),
+        ('do', 'wait 100'),
+        ('do', 'press SELECT; wait 3; press B'),  # cancel and rewind
+        *SAVE, ('clip', 'win', 'hit'),
+        *RESULT, ('expect', 'verdict=hit'),
+    ]),
+    'clip-netbattle': dict(START=start('onehit,god,hp=900', 2, 1, 8), STEPS=[
+        *TAKE, *OK, ('do', 'wait 320'),
+        ('repeat', SHOOT, 'phase=results', 30),
+        ('do', 'wait 100'),
+        *SAVE, ('clip', 'win', 'netbattle'),
+        *RESULT, ('expect', 'verdict=beat'),
+    ]),
+    'clip-deleted': dict(START=start('fragile', 0, 2), STEPS=[
+        *TAKE, *OK,
+        ('until', 'doing=gameover|scene=title', 6000),
+        ('repeat', 'press A; wait 60', 'scene=title', 30),
+        ('do', 'wait 30'),
+        *SAVE, ('clip', 'loss', 'race'),
+        ('expect', 'ended=deleted'),
+    ]),
     'won': dict(START=start('onehit,god'), STEPS=[
         ('expect', 'duelswon=0'),
         ('expect', 'clearance=0'),
@@ -94,12 +204,7 @@ MANY = {
         *OK,
         ('keep', 'hp'),
         ('repeat', 'wait 30', 'hp<900', 200),  # a hit taken
-        ('repeat', SHOOT, 'phase=results', 30),
-        *RESULT,
-        ('expect', 'verdict=hit'),            # under his time, and still lost
-        ('expect', 'duelswon=1'),
-        ('expect', 'duelslost=1'),
-        *VERDICT,
+        *HIT_RESULT, *VERDICT,
     ]),
     # (issue #20: a CONTINUE met him again, and each duel won anew counted in the record)
     'won-then-continue': dict(START=start('onehit,god'), STEPS=[

@@ -30,6 +30,8 @@ bool soulkinds_make(void);
  * where none; and whether BN5 counts it a DarkChip */
 int soulkinds_of(int chip);
 bool soulkinds_dark(int chip);
+/* The DS Crosses use the same test in UNITE and when stocking a layer. */
+bool soulkinds_cross(int chip, bool sol);
 /* ... and its kind as BN4 has it (BN4_CHIP_KIND: BN5's numbers but 8,
  * panel-cracking where BN5's is Cursor), the one BN4's Souls unite by: a
  * BN4 chip's own (the registry's, xreg4_at) or its BN4 namesake's where

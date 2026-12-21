@@ -103,12 +103,13 @@ void ta_told(TextArchive *t, ScriptsChoice c) {
 	if (c.told >= 0) ta_flag_set(t, c.told);
 }
 
-int ta_say_flag(TextArchive *t, int face, const char *s, int flag) {
+int ta_say_flag(TextArchive *t, int face, const char *s, int flag, int next) {
 	int i = ta_script(t);
-	ta_flag_set(t, flag);
+	if (flag >= 0) ta_flag_set(t, flag);
 	bool first = true;
 	ta_pages(t, s, face, &first);
-	ta_end(t);
+	if (next >= 0) ta_clear(t);
+	ta_end_or(t, next);
 	return i;
 }
 

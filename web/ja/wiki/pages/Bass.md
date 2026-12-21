@@ -2,13 +2,13 @@
 title: フォルテ
 summary: ランの隠しボスとしてのフォルテ。どのランでもシークレットエリアを1度クリアすると、そこで待つようになります。記録に応じてフォルテ、フォルテSP、フォルテBXと強くなり、姿ごとにギガチップをくれます。
 categories: Guardians, Super_bosses
-sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/game/bosses/sequence.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c, src/layer/super_lines.c
+sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/game/bosses/sequence.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c, src/layer/super_lines.c, docs/game/meta/forms.md
 image: clips/bass-arrival.gif
 caption: マントをひるがえすフォルテ
 infobox:
   種類: 隠しボス
   ゲーム: エグゼ6
-  必要なROM: エグゼ6（グレイガ版）だけ
+  解放: [[BassCross_and_SolCross|フォルテクロスの2色]]
   カード: The Strongest Navi
   待つ場所: [[Secret_Area]]。どのランでも1度クリアしたあと
   アリーナ: 7×7パネル（レイヤーに場所があれば）
@@ -40,12 +40,13 @@ ScrtData 3つで、シークレットエリアへの金色のゲートが開き�
 
 バトルは、エグゼ6のその姿のフォルテ戦そのもので、曲もフォルテのテーマです。攻撃とダメージはエグゼ6のもので、[The Rockman EXE Zoneのウィキ](https://www.therockmanexezone.com/wiki/)にあります。ランが足すのは、そこまでの道です。
 
-- **ゲートの前で。** ロックマンは、金色のゲートの奥に、コピーとは思えない闇の反応を感じます。会うまでは名前を言いません。会ったあとは、フォルテがいること、どの姿かを言います。ゲートの問いは「No」から始まります。
+- **ゲートの前で。** 初勝利のあと、ゲートの奥から声が聞こえるという書き込みが掲示板に出ます。フォルテSPに会うまでに、だれがその声に答えるかに注目です。ゲートの問いは「No」から始まります。
 - **ネットのだれも名前を言いません。** うわさを伝えるナビはなく、ネットディーラーはエリアの終わりにいるものをこわがるだけです。
-- **近づくとき。** アリーナの手前の部屋で音楽が消えていき、ガーディアンが立つはずの場所に石が立っています。
+- **近づくとき。** シークレットエリアに黒い太陽が浮かび、アリーナの手前の部屋でグレイブヤードの曲が消えていき、ガーディアンが立つはずの場所に石が立っています。
 - **登場。** 無音、強くなるひびき、白へのフェード。そしてマントのフォルテが、マントを開きます。約4.6秒、再戦では3.3秒。ガーディアンのプラグインは1.3秒です。スプライトはエグゼ6のもので、手前向きにしか描かれていないので、[[BlastMan|ブラストマン]]と同じく手前を向いて立ちます。
 - **カードとせりふ。** 暗くした画面に、ガーディアンより高い帯。名前の下に姿が出ます。せりふは、ロックマンとの記録に応じて変わります。
 - **アリーナ**は、レイヤーに場所があれば7×7パネルの八角形です（10レイヤーのうち9ほど）。ガーディアンのアリーナは5×5です。
+- **約束の再戦。** Powerでどちらかの[[BassCross_and_SolCross|フォルテクロス]]を選んで再びフォルテに勝つと、物語の結末を見られます。フォルテが立っていた場所の輪とNetBBSに注目してください。後のランでも、フォルテBXが相手でもかまいません。
 
 ## 攻略
 
@@ -66,6 +67,7 @@ ScrtData 3つで、シークレットエリアへの金色のゲートが開き�
 | 全回復 | |
 | ゼニー | バスティングレベルに応じたエグゼ6のもの。1000〜3000 |
 | ギガチップ | 姿ごとに1枚。フォルテはBassAnly、フォルテSPはフォルテのギガチップ（Bass）、フォルテBXはColForce |
+| [[BassCross_and_SolCross|フォルテクロスの2色]] | フォルテ、次にフォルテSPを倒すと、どのフォームでもPowerで両方を選べます。過去の勝利も有効です。 |
 
 ## メモ
 

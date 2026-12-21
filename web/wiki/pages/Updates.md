@@ -35,7 +35,7 @@ Later is kept for that version, so the box does not come back by itself. The tit
 | A copy the itch app installed | Nothing: the itch app updates it by itself |
 | Windows' zip, the Flatpak, the `.deb`, the tar.gz | Opens the download page |
 | A [[PortMaster]] handheld | Downloads the new version and the game ends: PortMaster's message asks to keep the device on while the launcher puts it in place (saves and ROMs stay in the folder), then the game starts again. Switched off halfway, the next start puts the old version back |
-| [[Android]] | Choose **Open site** to open the download page in your browser. Download the APK, open it and confirm the update in Android. |
+| [[Android]] | Choose **Open site** to open the download page in your browser. Download the APK, open it and confirm the update in Android. Installed with Recompa or Obtainium, the app updates through them. |
 | The [[Nintendo_Switch|Switch]], from the Homebrew Menu | Downloads the new `.nro` beside the old one; the game ends, puts it in the file's place and starts it again |
 | The [[New_3DS]], from the Homebrew Launcher (the `.3dsx`) | Downloads the new `.3dsx` beside the old one; the game ends and puts it in the file's place. The Homebrew Launcher comes back, and the game is started again there |
 | The New 3DS's CIA, the [[PS_Vita]] | **QR code** (A) shows the release's page as a code for a phone's camera, where the new CIA or VPK is |

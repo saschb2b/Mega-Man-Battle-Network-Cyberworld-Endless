@@ -310,6 +310,16 @@ static void overlays_set(const SoulCode *c) {
 		xn_set(XN_T_OVL_SPRITES, o->kind, sprite);
 		masks_at = (masks_at + o->masks_len + 3u) & ~3u;
 	}
+	/* DS companion 5 follows every animation of pl00. */
+	if (masks_at + 0x40 > SOULS_TEAM_OVERLAYS_END) {
+		xv_fail("no room for BassCross overlay masks");
+		return;
+	}
+	uint8_t *m = xv_put(masks_at, 0x40, true);
+	if (m) memset(m, 1, 0x40);
+	const uint8_t armour[] = { 0, SOUL_LIST0_ARMOUR };
+	xn_set_word(XN_T_OVL_MASKS, SOUL_OVERLAY_BASS, masks_at);
+	xn_set(XN_T_OVL_SPRITES, SOUL_OVERLAY_BASS, armour);
 }
 
 /* its entries in the families' room: sprites in grown lists, effects, object types through the dispatch */

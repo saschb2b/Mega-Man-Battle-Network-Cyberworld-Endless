@@ -8,22 +8,50 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+#include "bn5_cross.h"
+#include "net.h"
 #include "run.h"
+#include "save.h"
 #include "super_boss.h"
 
 /* (a meeting without a result, the run left or lost elsewhere, is no
  * rematch, as the guardians' greeting has it) */
 static bool fought(const Rival *r) { return r->megaman_won || r->navi_won; }
 
+static bool bringing_power(void) {
+	return run.soul_start == BN5_BASS_GOLD || run.soul_start == BN5_BASS_SILVER;
+}
+
+bool bass_promise(void) {
+	return run.side_kind == LAYER_SECRET && bringing_power() && !(profile.heard & HEARD_BASS) &&
+		rival(SUPER_BASS)->megaman_won >= 2;
+}
+
 static const char *bass_meeting(int version, const Rival *r) {
 	if (!fought(r))
-		return r->met ? "...Hmph. You again.|Copy or not... I delete the strong." :
-			"@L W-Whoa! Someone was in that stone!?|@M That's... Bass!!|...Hmph.|Another copy,come to be deleted?|"
-			"@M I'm no copy! I'm MegaMan!|Copy or not... I delete the strong.";
+		return r->met ? "Back again,MegaMan?|@M Ready,Lan?|@L You bet!" :
+			"@L W-Whoa! Someone was in that stone!?|@M Bass!!|@L MegaMan,get back!!|"
+			"Hmph. Still taking orders?|@M Lan's my partner!|@M Ready,Lan?|@L You bet!|Then let him watch you fall.";
+	if (version == SUPER_BASS_SP && r->megaman_won == 1) {
+		if (r->last == RIVAL_NAVI_WON)
+			return "He answered last time. You still lost.|@L And I'll answer every time!|Then fall together.";
+		return "@E Ready,Lan?|@L ...|@E Answer me,Lan!!|@L ...You're not MegaMan.|How did you know?|"
+			"@L He'd wait.|@M As long as it takes,Lan.|@L ...I'm ready!";
+	}
+	if (!r->megaman_won) return "Back to be deleted again?|@M Ready,Lan?|@L You bet!!";
+	if (bass_promise()) {
+		if (r->last == RIVAL_NAVI_WON)
+			return "You came back...again?|@L We made a promise,Bass!|Hmph. Then keep it!";
+		if (version == SUPER_BASS_BX && r->megaman_won == 2)
+			return "You brought my power.|@M And you took the Cybeast's!?|@L We promised you a rematch,Bass!|Then show me!";
+		return "You brought my power.|@L We promised,didn't we?|You could've kept it and run.|"
+			"@M We came to fight you,Bass!|...Then show me what you made of it!";
+	}
 	if (r->last == RIVAL_NAVI_WON) return "Hmph. Back again?|Then be deleted again.";
 	/* (his form the first time he comes as Bass BX: the beast's data) */
 	if (version == SUPER_BASS_BX && r->megaman_won == 2)
 		return "Feel it,MegaMan? The beast's power.|Its data lay scattered. I took it.|@M Lan... Bass absorbed the Cybeast!|@L N-No way...!";
+	if (bringing_power()) return "Lan.|@L Yeah,Bass?|Keep up this time.|@M Ready,Lan?|@L You bet!!";
 	if (r->megaman_won >= 3) return "You keep getting stronger,MegaMan.|Good. Then deleting you means something.";
 	return "MegaMan... I've been waiting.|Every copy down here made me stronger.|@M His signal's darker than before,Lan!";
 }
@@ -47,9 +75,18 @@ const char *super_intro(int navi, int version, const Rival *r) {
 
 const char *super_defeat(int navi, int version) {
 	if (navi == SUPER_CYBEAST) return "@B Grrr...rrrr......|@M It's... going quiet,Lan.";
+	if (bass_promise())
+		return "@M Bass... Want your power back?|Keep it.|@L Huh!? Then why'd you ask us to...|"
+			"I wanted to see if you'd come back.|@M Bass...|I called his name until I lost my voice.|"
+			"@M Dr.Cossak...|...|Lan.|@L Yeah,Bass?|...You answered.|"
+			"@L You could've used your own voice all along.|Hmph. Next time,I win.";
 	if (version == SUPER_BASS_BX) return "Even the beast's power...!?|...Remember this,MegaMan.";
+	if (version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 1)
+		return "...I used to wait,too.|@M For Dr.Cossak...?|...|@L Bass...|Hmph. Take my power,MegaMan.|"
+			"Bring it back here.|@L You want a rematch!?|Promise me.|@L ...You got it,Bass!";
 	if (version == SUPER_BASS_SP) return "...Again? Grr...|This isn't over,MegaMan.";
-	return "Hmph... I underestimated you.|Next time,there won't be a next time.";
+	return "Get Ability...!|@M Lan! He's taking my battle data!!|@E Ready,Lan?|@L Huh? MegaMan!?|"
+		"@M Lan,that wasn't me!|@L That came from Bass!!|Hmph. Even your voice is mine.";
 }
 
 /* (BN6's own moves for them, watched in god mode, Bass's 1800 and
@@ -88,12 +125,24 @@ void super_card(int navi, int version, int depth, const char **top, const char *
 		return;
 	}
 	*top = "Master of the Secret Area";
+	if (bass_promise()) {
+		*sub = "A promise kept";
+		return;
+	}
+	if (version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 1) {
+		*sub = "The voice at the gate";
+		return;
+	}
 	*sub = version == SUPER_BASS_BX ? "The beast's power is his" : version == SUPER_BASS_SP ? "Stronger with every copy" : "Not a copy";
 }
 
 /* (no word on the battle data it holds: the tip is simply there next time,
  * and MegaMan never explains it, docs/voice/rules.md, What nobody says) */
 const char *super_reward_words(int navi, int version) {
+	if (navi == SUPER_BASS && bass_promise())
+		return "@M He left a GigaChip!|@L Look where he stood!|@M The ring... It's whole!";
+	if (navi == SUPER_BASS && version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 1)
+		return "@L Another GigaChip!|@M Wait,Lan! There's a file with it...";
 	return navi == SUPER_CYBEAST ? "@M The Cybeast's data,Lan!|@M There's a GigaChip in it!"
 		: version == SUPER_BASS_BX ? "@M Some of the beast's power...|@M He left it behind,Lan!"
 		: version == SUPER_BASS_SP ? "@M He dropped data again,Lan!|@M Another GigaChip!"

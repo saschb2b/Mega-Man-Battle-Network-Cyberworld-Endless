@@ -2,7 +2,7 @@
 title: Android
 summary: Cyberworld Endless on an Android phone, tablet or handheld: one APK, the ROMs read from a folder the player chooses, touch controls or a controller, and update notices.
 categories: Systems
-sources: docs/GUIDE.md, android/README.md, docs/code/platforms.md, docs/engine/updates.md
+sources: docs/GUIDE.md, android/README.md, docs/code/platforms.md, docs/engine/updates.md, docs/engine/recompa.md
 image: shots/launcher-phone.png
 caption: The ROMs screen on a phone, BN6 and BN5 in their slots
 infobox:
@@ -12,7 +12,7 @@ infobox:
   ROMs: A folder chosen on the [[ROMs_screen|ROMs screen]]; copied into the app's own storage
   Saves: The app's own storage; a copy, `cyberworld-endless.cwsave`, in the ROM folder
   Online: All of it
-  Updates: Download page
+  Updates: Download page, Recompa or Obtainium
   Since: {{v|0.3.0}}
 ---
 The **Android** app of Cyberworld Endless is one APK for phones, tablets and Android handhelds, Android 5 and newer. It reads the ROMs from a folder the player chooses, plays by touch or with a controller, and on a handheld with a second screen shows the PET on it.
@@ -26,11 +26,15 @@ The **Android** app of Cyberworld Endless is one APK for phones, tablets and And
 
 Android 11 and later keep apps out of the Download folder itself. Put the ROMs in a folder inside it, such as Download/ROMs, or tap **ADD FILES** and pick BN6 and the others together (hold one to select more).
 
+[Recompa](https://recompa.app) and [Obtainium](https://obtainium.imranr.dev), two Android apps that install other apps from their releases, install it too, and then each new version from the game's GitHub releases, with no trip to the download page. Each keeps the saves, as an update from the download page does.
+
 ## ROMs and saves
 
 The folder is looked in again at each start. R on the title opens the ROMs screen again, as does holding the app's icon and tapping **ROMs** (Android 7.1 and later). Nothing of the ROMs leaves the device.
 
 Uninstalling the app deletes its own files, the saves among them. So the game keeps a copy, `cyberworld-endless.cwsave`, in the ROM folder or in a folder chosen with **SAVES › FILE › Folder**, written a few seconds after each save. After a reinstall, choose that folder again and the game offers the copy back. It never writes over a file another device left there without asking. Android's own backup, where it is turned on, keeps the saves and settings too, never the ROMs. [[Saves]] has the rest.
+
+For [[Replays|battle videos]], press **SELECT** again on **RESULT** to share now or open **Navi Log → Replays** and press **START** to share later. Videos stay in private app storage and the save backup skips them.
 
 ## Differences
 
@@ -44,7 +48,7 @@ On a handheld with a second display, above all the AYN Thor, the lower screen is
 
 ## Notes
 
-- **[[Updates]].** Choose **Open site** to open the official download page in your browser. Download the Android APK, open it and confirm the update. The game never needs permission to install apps.
+- **[[Updates]].** Choose **Open site** to open the official download page in your browser. Download the Android APK, open it and confirm the update. The game never needs permission to install apps. Installed with Recompa or Obtainium, the app gets the new version from them instead.
 - The app asks for the internet permission for the [[Net_Square]], the [[Anonymous_statistics|anonymous statistics]] and the look for a new version.
 - A controller does not rumble on Android yet.
 

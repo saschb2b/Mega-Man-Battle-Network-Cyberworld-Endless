@@ -194,6 +194,16 @@ static bool legend_fall(int t) {
 bool grand_fall(int t) {
 	if (run_legend_is(G.g.navi)) return legend_fall(t);
 	if (G.g.navi == SUPER_BASS) {
+		/* Hold the two promises in silence. The battle has already
+		 * posted the win. On their return the ring closes under the fade. */
+		if ((G.g.version == SUPER_BASS_SP && rival(SUPER_BASS)->megaman_won == 2) || bass_promise()) {
+			if (t == 30) cinema_whiteout(30, 12, 42);
+			if (t == 60) {
+				play(G.g.depart);
+				flag_set(LAYER_BOSS_GONE_FLAG);
+			}
+			return t >= 116;
+		}
 		/* he goes as BN6's Bass goes: its sound, a white */
 		if (t == 1) {
 			cinema_whiteout(8, 24, 30);

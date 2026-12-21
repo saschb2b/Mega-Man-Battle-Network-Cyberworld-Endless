@@ -17,6 +17,7 @@
 #include "clip_video.h"
 #include "compat.h"
 #include "controls_prompt.h"
+#include "director.h"
 #include "emu.h"
 #include "gfx.h"
 #include "pet_look.h"
@@ -25,7 +26,7 @@
 
 static struct {
 	enum { EMPTY, PLAYING, READY, SAVING, SAVED, RETRY, UNAVAILABLE } state;
-	bool loss, summary, share_failed, plain_audio;
+	bool loss, summary, shareable, plain_audio;
 	ArenaCoreSnap *snap;
 	unsigned frames, at, blanks, result_frames, cards;
 	ClipMatch match;
@@ -72,13 +73,15 @@ static void begin(void) {
 	C.state = PLAYING;
 	C.snap = arena_core_snap_new(core);
 	if (!C.snap || !arena_core_snap_save(core, C.snap)) { forget(); return; }
-	tape_begin(core);
+	C.match.duel = director_duel_display();
+	tape_begin(core, C.match.duel.target != 0);
 }
 
 static void finish(bool lost) {
 	C.frames = C.snap ? tape_finish() : 0;
 	C.state = C.frames ? READY : UNAVAILABLE;
 	C.loss = lost;
+	if (lost && C.match.duel.active) C.match.finish.result = DUEL_DELETED;
 	if (!C.frames) forget();
 }
 
@@ -95,13 +98,22 @@ void battle_clip_watch(bool active, bool deleted) {
 	if (emu_read8(BN6_GAMESTATE) != BN6_SUB_BATTLE) return;
 	if (C.state == EMPTY) begin();
 	int phase = emu_read8(BN6_BATTLE_PHASE);
-	if (C.state == PLAYING && C.snap) clip_match_read(&C.match, phase);
+	if (C.state == PLAYING && C.snap) {
+		clip_match_read(&C.match, phase);
+		if (C.match.duel.target) {
+			DuelDisplay race = director_duel_display();
+			tape_clock(race.elapsed, race.hit);
+		}
+	}
 	if (phase != BN6_PHASE_RESULTS) return;
 	int result = emu_read8(BN6_BATTLE_RESULT);
 	if (C.state == PLAYING && result == BN6_RESULT_LOST) finish(true);
 	/* Let the rank and victory music play into the clip. Save can stop
 	 * it earlier, and waiting on RESULT never adds more than two seconds. */
-	if (C.state == PLAYING && result == BN6_RESULT_WON) C.state = READY;
+	if (C.state == PLAYING && result == BN6_RESULT_WON) {
+		if (C.match.duel.active) C.match.finish = director_duel_finish(true, false);
+		C.state = READY;
+	}
 	if (C.state == READY && !C.frames && (++C.result_frames >= 120 || !C.snap)) finish(false);
 }
 
@@ -144,6 +156,24 @@ static bool blank(void) {
 	return true;
 }
 
+/* The PET draws RGBA8888. Swap just the clock's rectangle into that
+ * order and back so its translucent panel blends with this battle. */
+static void swap_clock(void) {
+	for (int y = DUEL_Y; y < DUEL_Y + DUEL_H; ++y) {
+		uint32_t *p = C.pixels + y*EMU_W + DUEL_X;
+		for (int x = 0; x < DUEL_W; ++x) p[x] = SDL_Swap32(p[x]);
+	}
+}
+
+static void race_clock(DuelDisplay race) {
+	if (!race.elapsed) return;
+	swap_clock();
+	gfx_draw_into(C.pixels + DUEL_Y*EMU_W + DUEL_X, DUEL_W, DUEL_H, EMU_W * sizeof *C.pixels);
+	director_draw_race(0, 0, race);
+	gfx_draw_into(NULL, 0, 0, 0);
+	swap_clock();
+}
+
 /* One picture per two GBA frames. Test the original before stamping it,
  * or even a solid white lead-in would have something on it. */
 static bool export_frame(void) {
@@ -152,13 +182,17 @@ static bool export_frame(void) {
 		if (C.cards == CLIP_INTRO) memset(C.pixels, 0, EMU_W * EMU_H * sizeof *C.pixels);
 		return true;
 	}
-	if (!tape_step() || !clip_video_audio(C.video)) return false;
+	DuelDisplay race = C.match.duel;
+	if (!tape_step(&race.elapsed, &race.hit) || !clip_video_audio(C.video)) return false;
 	++C.at;
 	if (C.at % 2 && C.at < C.frames) return true;
 	bool first = C.at <= C.blanks + 2;
 	bool skip = first && blank();
 	if (skip) C.blanks = C.at;
-	else clip_watermark(C.pixels);
+	else {
+		race_clock(race);
+		clip_watermark(C.pixels);
+	}
 	return C.blanks < C.frames && clip_video_picture(C.video, skip ? NULL : C.pixels, first, C.at == C.frames);
 }
 
@@ -183,6 +217,9 @@ bool battle_clip_update(bool summary) {
 		else if (C.cards == CLIP_CARDS) {
 			if (close_file(true)) {
 				C.state = SAVED;
+#ifdef __ANDROID__
+				C.shareable = android_call_bool_string("canShareReplay", C.path);
+#endif
 				printf("battle clip: %u frames saved to %s\n", C.frames, C.path);
 				forget();
 			} else C.state = RETRY;
@@ -196,8 +233,8 @@ bool battle_clip_update(bool summary) {
 #ifdef __ANDROID__
 	/* The file is closed. Returning from the chooser keeps this RESULT
 	 * and the same movie available, even after cancelling. */
-	if (C.state == SAVED) {
-		C.share_failed = !android_call_bool_string("shareReplay", C.path);
+	if (C.state == SAVED && C.shareable) {
+		C.shareable = android_call_bool_string("shareReplay", C.path);
 		return true;
 	}
 #endif
@@ -215,11 +252,11 @@ bool battle_clip_update(bool summary) {
 int battle_clip_draw(int x, int y, bool summary) {
 	if (!offered(summary)) return 0;
 	const char *action = C.state == RETRY ? "Retry save" : "Save video";
-	const char *note = C.state == SAVED ? "Saved to replays" : C.state == UNAVAILABLE ? "No replay" : NULL;
+	const char *note = C.state == SAVED ? "Saved in Navi Log" : C.state == UNAVAILABLE ? "No replay" : NULL;
 #ifdef __ANDROID__
-	if (C.state == SAVED) {
+	if (C.state == SAVED && C.shareable) {
 		note = NULL;
-		action = C.share_failed ? "Retry share" : "Share video";
+		action = "Share video";
 	}
 #endif
 	char progress[32];

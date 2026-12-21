@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:16:29Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T21:07:08Z }
 ---
 
 # The player's guide
@@ -16,7 +16,7 @@ statistics, troubleshooting and building the game yourself.
 [What you need](#what-you-need) · [Install](#install) · [Playing](#playing) ·
 [A run](#a-run) · [Getting stronger](#getting-stronger) ·
 [What carries over](#what-carries-over) · [MegaMan's colours](#megamans-colours) · [Saving and losing](#saving-and-losing) ·
-[Moving saves between devices](#moving-saves-between-devices) · [Online](#online-the-net-square) · [Screen](#screen) · [Updates](#updates) · [Discord](#discord) · [Anonymous statistics](#anonymous-statistics) ·
+[Saving a battle clip](#saving-a-battle-clip) · [Moving saves between devices](#moving-saves-between-devices) · [Online](#online-the-net-square) · [Screen](#screen) · [Updates](#updates) · [Discord](#discord) · [Anonymous statistics](#anonymous-statistics) ·
 [Troubleshooting](#troubleshooting) · [Building](#building)
 
 ## What you need
@@ -1099,6 +1099,13 @@ Bass BX once he has fallen twice and the Cybeast once). MegaMan senses
 him at the golden gate before it opens, so the fight is yours to choose;
 it pays one of BN6's GigaChips.
 
+**To earn both BassCross forms**, gather three ScrtData from blue
+Mystery Data and take a dark warp to the Undernet copy. Open the golden
+gate and beat ProtoMan's copy. Finish the run to earn the S mark. Return
+through the gate on later runs to beat the real Bass, then Bass SP.
+Listen to Chaud after each battle. Both forms open at the rematch.
+Past wins count. The Nest's title mark is separate.
+
 With BN4's or BN5's ROM beside BN6's, the endless net's deep acts can
 hold **the older Net's legends**: Nebula Grey, Duo, BN4's Bass and BN5's
 Bass, each his game's last boss or the superboss past its ending. In Lan's
@@ -1243,14 +1250,20 @@ starts it from any page. RUN holds:
   comes as it rolled, in one of those codes where it can.
 - **Form:** CROSS, SOUL BN5 or SOUL BN4 (Forms, above). A first run is
   CROSS. SOUL BN5 opens once one of BN5's Navis has fallen as a guardian,
-  SOUL BN4 once one of BN4's has, each where its game's ROM is beside
-  BN6's. The row names the best threat rung won with each form. In a
+  SOUL BN4 once one of BN4's has. The row names the best threat rung won with each form. In a
   Soul form the Standard folder is that game's own starting folder.
-- **Cross**, or **Soul** in a Soul form: one power MegaMan has from the
-  first battle. A Cross once its Navi (HeatMan, ElecMan, SlashMan,
-  EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan,
-  GroundMan, DustMan) has fallen as a guardian; a Soul once an earlier
-  run won it. Guardians still pay theirs on top of it.
+- **Power** is the one slot for what you bring from the first battle.
+  In CROSS, choose a Cross whose Navi you beat as a guardian. In a Soul
+  form you can pick a Soul you won earlier. Guardians still give their
+  usual rewards.
+- **BassCross and SolCross** fit the Power slot in **all three forms**.
+  Changing Form keeps your special power. Choose a different Power to
+  replace it. The PET's Forms screen lists it under UNITE. Give up a
+  non-elemental attack chip to UNITE for three turns with **BassCross
+  Gold** (Shooting Buster) or **BassCross Silver** (Hell's Rolling).
+  For **SolCross**, register Django, DjangoSP and DjangoDS in the
+  Library. Give up a GunDelSol or Django chip to UNITE, then charge
+  the buster for GunDelSol.
 - **Threat:** ten rungs that each add one constraint (stronger viruses
   from act 2, fewer heals, dearer dealers, EX guardians, SP Navis in
   Servers, Mystery Data of chips only, half the Chip Traders, drafts of two
@@ -1353,8 +1366,13 @@ complete.
 ### The Navi Log
 
 Choose **NAVI LOG** on the title screen, go right from ChipFolder in
-the PET or press **SELECT** on RECORDS after a personal run. **L** and
-**R** switch categories. Move over an Emblem to see its goal. Press
+the PET or press **SELECT** on RECORDS after a personal run. Where you
+can save video, press **SELECT** in the log to switch between Emblems
+and [Replays](#saving-a-battle-clip).
+
+On the **Emblems** tab, **L** and **R** switch categories. On a
+keyboard, **Q** and **E** turn pages by default. The **R** key on
+the other tab means **SELECT**. Move over an Emblem to see its goal. Press
 **A** to pin the goal for MegaMan to remember on **L** in the Net.
 Press **A** again to unpin it. When a socket lights up, press **A**
 to hear what MegaMan remembers about that moment.
@@ -1552,17 +1570,53 @@ facing the enemies in that battle. A faint gold infinity mark stays in
 the top right during play. Pause on the closing logo to scan the QR
 code for the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/).
 
-**On Android**, the game compresses stereo sound during export to keep
-the file small. Stay on **RESULT**. When **Saved** appears, press
-**SELECT** again for **Share video**. Choose an app, such as Discord,
-then choose where to send the attached video. If you back out, you can
-share again without rendering a second time. The movie stays in the
-app's private folder. The share action lasts until you leave the result.
+In a race against ProtoMan, the opening gives you his time to beat.
+Both clocks appear during the fight. In a no-hit race, **NO HITS**
+changes to **HIT** if a hit counts against you. The closing card shows
+the verdict, so you can see how you won the battle and still lost the
+race. A NetBattle against ProtoMan has no clock.
 
-**On PortMaster**, copy the `.mov` from `ports/cyberworld/replays/`
-and attach it to your message. On a computer, look in **replays/** in
-your data folder. The filename starts with `win-` or `loss-` and includes
-the date and time. Nothing uploads automatically.
+**Watch a saved battle.** Open **Navi Log** on the title menu or the
+PET. Press **SELECT** to switch from **Emblems** to **Replays**, or tap
+the Replays tab. The newest clips come first. **L** and **R** turn pages.
+
+Rest the cursor on a thumbnail for a short, silent preview. You can
+also hover with a mouse or tap a different clip to select it. Press
+**A** or tap the selected clip to watch from the beginning with sound.
+Press **A** to pause or resume. **B** returns to the same clip in the grid.
+
+**Share a clip.** When **Share** appears beside the selected clip on
+Android, iPhone, iPad or Mac, press **START** and choose an app.
+On other devices, press **START** for **File** to see the folder and
+filename. On Windows and Linux, press **A** to copy the path and
+paste it into a file picker, for example when attaching a video in
+Discord.
+
+On Android, sharing appears when an app can receive the video. Press
+**SELECT** again on RESULT to share immediately. Cancelling leaves
+the video in Replays. Android keeps it in the app's private
+`files/data/replays/` folder, outside Gallery and your ROM folder.
+Share a copy before uninstalling the app.
+
+On other devices the `replays` folder sits beside `savedata`. Look for
+a `.mov` file starting with `win-` or `loss-` followed by the date and time.
+
+| Device | Default replay folder |
+| --- | --- |
+| PortMaster handhelds | `ports/cyberworld/replays/` |
+| iPhone and iPad | Files → On My iPhone or On My iPad → Cyberworld → replays |
+| Windows | `%LOCALAPPDATA%\cyberworld-endless\replays\` |
+| Mac | `~/Library/Application Support/cyberworld-endless/replays/` |
+| Linux | `~/.local/share/cyberworld-endless/replays/` |
+| Flatpak, including Steam Deck | `~/.var/app/io.github.saschb2b.Mega-Man-Battle-Network-Cyberworld-Endless/data/cyberworld-endless/replays/` |
+| Switch | `sdmc:/switch/cyberworld-endless/replays/` |
+| PS Vita | `ux0:data/cyberworld-endless/replays/` |
+| PS4 and PS5 | `/data/cyberworld-endless/replays/` |
+
+On a nightly build, look in `cyberworld-nightly` on PortMaster or
+`cyberworld-endless-nightly` on Windows and Linux. If you chose a data
+folder with `--data-dir`, look in `replays` there. Nothing uploads
+automatically. Save backups don't include videos.
 
 Available on PortMaster handhelds and other native mGBA builds except
 New 3DS. The browser, PSP, Battle Lab, Virus Battler and online Arena

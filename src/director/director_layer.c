@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bass_field.h"
 #include "boss.h"
 #include "cinema.h"
 #include "darkbn6.h"
@@ -320,6 +321,9 @@ static int layer_song(int tiles, int song) {
 	/* (BN5's last boss's battle to its Final Battle, BN5_SONG_FINAL_BATTLE: 0x17, where BN5's ROM is read) */
 	guardian_nebula_grey_song = xsong_install_sound(XROM_BN5_DS_US, 0x17, 0);
 	encounter_game = x && x->xrom > 0 ? x->xrom - 1 : -1;   /* (and its game's win songs, where its layout names them) */
+	/* The Graveyard theme follows the real Bass, including the walk
+	 * back from the seal. His prelude and the battle still interrupt it. */
+	if (bass_layer()) return net_area_def(BIOME_GRAVEYARD)->song;
 	return x && x->xrom > 0 && x->xsong ? xsong_install(x->xrom - 1, x->xsong, song) : song;
 }
 

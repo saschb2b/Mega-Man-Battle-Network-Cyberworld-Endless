@@ -3,10 +3,30 @@ type: Research
 title: "Research: how other games pace it"
 description: "Research on how other games pace loot and money (Slay the Spire, Balatro, Dead Cells, Diablo 3, Path of Exile): floors against droughts, rising sinks, stepped power curves, and what keeps traded things worth trading."
 tags: [game, economy]
-generated: { by: claude-code/unrecorded, at: 2026-10-20T22:14:37Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:21:39Z }
 ---
 
 # Research: how other games pace it
+
+## Zenny across rebuilds (21 December 2026)
+
+[Risk of Rain 2](https://riskofrain2.wiki.gg/wiki/Difficulty) derives
+both the cost of opening a chest and the gold earned from an enemy from
+one difficulty coefficient. Costs rise faster. Here the shared reference
+is a tier-2 chip at this depth. Time spent exploring never changes the
+price. [Slay the Spire](https://slaythespire.wiki.gg/wiki/The_Merchant)
+sets a common card around 50 gold and a rare one around 150. A modest
+reward can buy something useful while a stronger option takes saving.
+Here a request pays at most half a tier-2 chip.
+
+Daniel Cook's [value chains](https://lostgarden.com/2021/12/12/value-chains/)
+suggest measuring recurring spending over a repeatable period and
+separating it from purchases that eventually run out. Our [spending
+check](guard.md#endless-spending) takes a cycle as that period and
+stops buying HPMemory at the cap. The thresholds are design choices for
+this game. The two game references were checked via indexed excerpts.
+
+## The opening plan
 
 The research for this issue (20 October 2026), each source read through
 its page or a search's excerpt where the site refuses fetches:

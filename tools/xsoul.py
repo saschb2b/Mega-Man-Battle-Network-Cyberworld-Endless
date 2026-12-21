@@ -100,7 +100,7 @@ UNITS = (
 # (SOULS_TEAM_ART, list 0 from TEAM_ART_FIRST), so that Team Colonel's code and numbers stay where they were
 TEAM_UNITS = ('napalm', 'gyro', 'magnet', 'proto', 'search', 'meddy')
 TEAM_CODE_ROOM = 0x8000     # SOULS_TEAM_CODE's bytes
-TEAM_ART_ROOM = 0x18000     # SOULS_TEAM_ART's
+TEAM_ART_ROOM = 0x4000     # SOULS_TEAM_ART's
 TEAM_ART_FIRST, TEAM_ART_LAST = 0x66, 0x7F   # (list 0's numbers past Team ProtoMan's Souls' own 0x60-0x65: soul_room.h)
 # The companion overlay (BN5's first kind's 0x56, tools/bn5_navi_twins.py's OVERLAY5) a Team ProtoMan Soul's enter spawns of a
 # kind BN6 lacks (GyroSoul's propeller, BN5's kind 2): BN6's kind for it past the Navis' (xnavi_recipe.h's XN_KIND_OF: 19 + a

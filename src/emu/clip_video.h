@@ -5,6 +5,10 @@
 #include <stdint.h>
 #include <stdio.h>
 
+/* Exported pictures at 30 fps. The gallery skips the cards and seeks
+ * between groups of pictures without decoding the intervening frames. */
+enum { CLIP_GOP = 60, CLIP_INTRO = 66, CLIP_OUTRO = 48, CLIP_CARDS = CLIP_INTRO + CLIP_OUTRO };
+
 struct mCore;
 typedef struct ClipVideo ClipVideo;
 ClipVideo *clip_video_open(FILE *file, struct mCore *player, bool compress);

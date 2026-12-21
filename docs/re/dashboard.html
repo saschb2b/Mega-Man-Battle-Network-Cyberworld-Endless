@@ -314,6 +314,10 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "since": [
     {
       "date": "2026-12-21",
+      "what": "Traced the two BassCross variants and SolCross to their DS sprite files and power dispatch, checked all three charge rows and exercised their attacks through UNITE."
+    },
+    {
+      "date": "2026-12-21",
       "what": "Located the Order Points digits and bar masks in Double Team DS and checked the loaded gauge at zero through eight points."
     },
     {
@@ -357,6 +361,14 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "result": "On Panel 4 the transition to state 0 retained the map. Returning from ChipFolder passed through a black map frame to state 0x14. Palette 13 entry 1 tracked both icon fades.",
       "meaning": "Keep the opening picture throughout the visit and fade the field and the Navi Log emblem with the icons.",
       "link": "../rom/pet-and-second-screen.md"
+    },
+    {
+      "feature": "ProtoMan's no-hit race",
+      "date": "2026-12-21",
+      "name": "Separate a NaviCust drain tick from a one-HP hit",
+      "result": "Gregar USA calls object_subtractHP from separate sites for player hit damage, poison and NaviCust drain. In battle-duel/hp-bug, HP+100 on the command line drains MegaMan from 100 to 98 between two Gunners. In battle-duel/one-hp-hit, UnderSht limits a Gunner shot to one HP. In battle-duel/poison, Geddon3 drains 59 HP and deletes both Gunners without a hit.",
+      "meaning": "BN6_PLAYER_HIT_RETURN identifies a damaging hit independently of the amount lost. Check every source of HP loss for rescue in battles that spare MegaMan.",
+      "link": "../rom/battle.md"
     },
     {
       "feature": "SubChips",

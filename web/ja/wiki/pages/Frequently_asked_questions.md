@@ -2,7 +2,7 @@
 title: よくある質問
 summary: Cyberworld Endlessについてよく聞かれる質問への短い答えと、くわしく書いてある記事への案内。
 categories: Project
-sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/meta/seeded-runs.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md
+sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/meta/seeded-runs.md, docs/world/level-design/virus-battler.md, docs/game/meta/souls.md, docs/game/fidelity.md, docs/engine/emulation/overview.md, docs/engine/emulation/why-an-emulator.md, docs/multirom/overview.md, server/README.md, docs/game/meta/forms.md
 redirects: FAQ
 hatnote: ゲームの不具合は質問ではありません。[[Reporting_bugs|バグ報告]]へ。ゲームが起動しないときは[[Troubleshooting|困ったときは]]へ。
 ---
@@ -92,7 +92,11 @@ Standard以外の10個は、それぞれ決まった行いで開きます。ど�
 
 ## ソウルを手に入れるには？次のランに残る？
 
-ソウルには、エグゼ6のROMのとなりにロックマンエグゼ5のROMと、ソウルのフォームのランが必要です。準備画面のFORMの行のSOUL BN5は、エグゼ5のナビをガーディアンとしてデリートすると開きます（[[Forms|フォーム]]）。そのランでは、ガーディアンがソウルをくれて、ランのすべてのバトルで使えます。カスタム画面のUNITEで、ソウルの種類のチップを1枚手放して変身します。ソウルはそのランのものですが、あとのソウルのランには、前に手にしたソウルを1つ、最初のバトルから持ちこめます。くわしくは[[Souls|ソウル]]へ。
+[[Forms|Form]]でSOUL BN5かSOUL BN4を選ぶと、ガーディアンから[[Souls|ソウル]]が手に入ります。次のランではPowerで前に手に入れたソウルを1つ持ち込めます。
+
+## フォルテクロスはSOUL BN5専用？
+
+いいえ。[[BassCross_and_SolCross]]はCROSS、SOUL BN5、SOUL BN4のどれでも使えます。準備画面のPowerで1つ選び、バトル中に条件に合うチップを選んでUNITEします。
 
 ## ウイルスバトラーのウイルスデータを増やすには？
 
