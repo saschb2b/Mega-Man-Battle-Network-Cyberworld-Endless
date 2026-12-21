@@ -35,6 +35,10 @@ slots. Repeat `find_item` in `src/layer/shop.c` by walking
 | `SUB_MINI_ENERGY` | 255 | 1 |
 | `SUB_FULL_ENERGY` | 255 | 10 |
 
-Both [AsterLand](../world/home/home-shop.md) and a Net Dealer who
-lists the item take that stock unchanged. Unlimited supply at the
-counter is separate from the number the PET can hold.
+The first `0x84` row, LocEnemy, also has stock 255 and costs 70 hundreds.
+Endless never offered it. [The PET](pet-and-second-screen.md#healing-subchips)
+uses that slot for Heal50%. Both sellers replace the three rows' prices
+and stock in `add_sub`. One purchase empties the remaining heal rows.
+While max HP is 100 or lower, byte 5 holds the half heal's unsold stock,
+as it does for a capped HPMemory. A sale clears this byte too.
+The [shop rules](../game/economy/subchips.md) leave carry limits alone.

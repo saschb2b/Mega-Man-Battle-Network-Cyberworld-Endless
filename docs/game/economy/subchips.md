@@ -1,9 +1,8 @@
 ---
 type: Research
 title: "SubChips for a long run"
-description: "How a carried heal could grow with MegaMan, what limits its supply, and two field tools for deciding whether a detour is worth taking."
+description: "How a carried heal grows with MegaMan, why each counter sells one and two field tools to consider later."
 tags: [game, economy, progression, subchips]
-status: draft
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:08:42Z }
 sources:
   - id: player
@@ -19,15 +18,15 @@ sources:
   - id: spire
     resource: "https://bloxodes.com/wiki/slay-the-spire-1/potions"
   - id: proposal
-    resource: "Design hypotheses and arithmetic for Endless, 21 December 2026. No playtest of the proposed rules."
+    resource: "Owner approval of the healing trial on 21 December 2026. Prices compared with the Endless economy model, not measured player spending."
 ---
 
 # SubChips for a long run
 
-**Proposal for the owner.** Try Aguiargo 100's quarter, half and full
-heals, with a 50 HP minimum on the smallest. Limit how often a dealer
-can sell healing. Then try two tools for players who reach the counter
-at full HP. None of these changes has shipped.[^player]
+**Owner decision, 21 December 2026.** Apply Aguiargo 100's quarter,
+half and full heals with a 50 HP minimum on the smallest, one healing
+purchase per counter and prices that grow with the act.[^player]
+The two field tools below are ideas for a separate trial.
 
 At 400 of 1,000 HP, do you stay on the main path or risk a
 [branch without a dealer or heal](../ways-on.md)? A small heal would
@@ -54,7 +53,7 @@ A flat 50 loses value as soon as max HP grows. A straight 25% would
 halve the opening heal. The two meet at 200 HP. Each use restores
 at most the missing HP.
 
-| Max HP | MiniEnrg today | Straight 25% | Small with floor | Half | Full |
+| Max HP | Old MiniEnrg | Straight 25% | Small with floor | Half | Full |
 | ---: | ---: | ---: | ---: | ---: | --- |
 | 100 | 50 | 25 | 50 | 50 | To full |
 | 140 | 50 | 35 | 50 | 70 | To full |
@@ -66,10 +65,11 @@ at most the missing HP.
 Use **current max HP when used**, including NaviCust HP+ above the
 [1,000 base HP limit](../progression/structure.md) and any loss to
 [DarkChips](../meta/darkchips.md). Round fractions down. FullEnrg already
-fills the bar. Never spend a heal at full HP. Try **MiniEnrg, HalfEnrg,
-FullEnrg** with the percentage and actual gain in the description.
-A bare “Heal 25%” would undersell the first item at 100 HP. At 100
-max HP or below, including after a DarkChip, hide the half from sale.
+fills the bar. The [PET](../pet.md) lists **Heal25%, Heal50% and
+Heal100%** in its eight-letter rows. It shows the actual gain before
+use, including the minimum on Heal25%. At full HP the item stays in
+the PET. At 100 max HP or below, including after a DarkChip, the
+half heal stays off the shelf.
 The small heal already does as much or more. Apply that check at the
 counter, keeping the seed's stock independent of RAM.
 
@@ -78,12 +78,12 @@ counter, keeping the seed's stock independent of RAM.
 Both [shops](../../rom/scripts-and-shops.md) have eight rows. In
 `shop_dealer_stock`, four distinct chips, HPMemory and three different
 [keys](../../world/level-design/undernet-doors.md) would fill the list.
-`add_subs` fits MiniEnrg first in the remaining space, then a draw from
-FullEnrg, SneakRun and Untrap. [AsterLand](../../world/home/home-shop.md)
-has the keys and all four. LocEnemy stays off both lists.[^run]
+`add_subs` used to fit MiniEnrg first in the remaining space, then draw
+from FullEnrg, SneakRun and Untrap. [AsterLand](../../world/home/home-shop.md)
+had the keys and all four. Neither shop sold LocEnemy.[^run]
 
-**Changing the percentage alone breaks the price ladder.** The current
-shops have unlimited stock of MiniEnrg at 100z and FullEnrg at 1,000z.
+**Changing the percentage alone breaks the price ladder.** The old
+shops had unlimited stock of MiniEnrg at 100z and FullEnrg at 1,000z.
 At 1,000 HP four new Minis would cover the bar for 400z, split across
 injuries as needed. Stock and the number MegaMan can carry are different
 limits.
@@ -94,10 +94,10 @@ The [opening plan](opening-plan.md) estimated 930z at the middle dealer
 in act one. An 800z HPMemory and a 100z Mini leave 30z. Even a rise to
 200z would rule that out. Late in a run the problem reverses.
 A flat 1,000z takes less than a tenth of act five's earnings
-in the [economy model](guard.md). Try indexing a full heal to that act's
+in the [economy model](guard.md). From act two, index a full heal to that act's
 base HPMemory price, even when HPMemory itself is off the shelf.[^proposal]
 
-| Endless act | Model zenny | Full at 1,000z | Trial small / half / full | Trial full as share |
+| Endless act | Model zenny | Full at 1,000z | Small / half / full | Full as share |
 | --- | ---: | ---: | --- | ---: |
 | 1 | 2,870 | 35% | 100 / unavailable / 1,000 | 35% |
 | 2 | 3,840 | 26% | 300 / 600 / 1,200 | 31% |
@@ -111,7 +111,7 @@ opening plan (`ECON_ZENNY` centres in `src/core/economy.c`). The
 [model](measuring.md) assumes the player wins every fight and opens
 every Mystery Data. Actual cash at the counter will vary.
 
-### First trial, subject to approval
+### Rules at the counter
 
 - **One healing purchase per counter.** Reopening a shop, saving or
   coming back from a [revisit](../../world/home/going-back.md) must not
@@ -123,15 +123,15 @@ every Mystery Data. Actual cash at the counter will vary.
   zenny up front. Hold the last regular act’s prices for each net’s Nest
   and keep act six prices in later cycles for the trial. Keep the Net
   Dealer's threat surcharge, which rounds down in hundreds. At threat
-  3 the act two Mini would cost 400z and the half 900z. Saving 100z by
-  buying two Minis takes a second stop.
+  3 the act two Heal25% costs 400z and the half 900z. Saving 100z by
+  buying two small heals takes a second stop.
 - **On the Net**, fit a small heal after the keys. Use the other row,
   when available, for a choice of a larger heal or a tool according to
   the seed. **At home**, offer every eligible heal and both tools. Even
-  with three key rows that fits exactly. Delay HalfEnrg until act two
-  of the run. Offer FullEnrg on the Net too so town stays optional.
-  The briefing and the spent Recovery Mr.Prog should only point to
-  healing the dealer can still sell.
+  with three key rows that fits exactly. Delay Heal50% until act two
+  of the run. Offer Heal100% on the Net too so town stays optional.
+  The briefing only points to a dealer who has healing left. A spent
+  Recovery Mr.Prog tells MegaMan his patch is gone.
 - Keep the [one free patch per layer where present](../progression/before.md),
   the full patch before the arena, the Heals helper and threat rules.
   The [vow](../../world/home/jobs.md) forbids Mr.Prog's patch. A bought
@@ -160,7 +160,7 @@ the program and does not establish how the current SubChip works.
 
 ## What would change the recommendation
 
-Compare the same seeds with today's items, the healing trial alone,
+Compare the same seeds with the old items, the healing trial alone,
 then the tools. Include the short net's opening, a late Endless branch
 at 1,000 and 1,500 HP, a vow, threat 2 and 3, and a third cycle where
 the middle patch is uncertain. Check a full eight-row dealer, changing
@@ -178,6 +178,6 @@ price. If stored heals erase the difference between routes, try a shared
 carry limit for healing alone. A free refill every layer would undercut
 the very stops a risky route asks the player to give up.
 
-[^player]: Aguiargo 100 proposed Heal 25%, Heal 50% and Heal 100%. The floor, pricing and field tools are separate proposals.
+[^player]: Aguiargo 100 proposed Heal 25%, Heal 50% and Heal 100%. The 50 HP floor and shop rules came from the research. The owner approved the healing change. No decision on the field tools.
 [^run]: Stock order and prices come from `src/layer/shop.c` and `shop.h`. See the [player report and checks](../../research/sources.md#learned-from-players).
-[^proposal]: Calculated examples only. The owner has yet to decide on the rules, prices and limits.
+[^proposal]: Calculated examples only. These show how much of a successful act a full heal costs.

@@ -32,3 +32,43 @@ sources:
 | The second screen's Library (`src/second/second_read.c`, `second_pet.c`, `second_card.c`, issue #83) | The PET screen's state (`0x02009A30`): +0x01 its course (`BN6_SUBMENU_STATE`: 0 while it is set up, 4 open, 8 closing); the Library's +0x0D the tab shown (0 StdChip, 1 MegaChip, 2 GigaChip, 3 the other version's Navi chips, 4 the P.A. Memo), and from +0x12 a block of five u16 a tab, `0x0A` apart: its count, its row (0-6), the row drawn, its scroll, the scroll drawn; the lists from `0x0201DC20`, `0x800` apart, 4 bytes an entry, its chip at +0 (u16); the P.A. Memo's ids from `0x140` | bn6f's `HandleLibraryMenu8124B3C` (its jump table on +0x01; the tabs' states on +0x02, each setting +0x0D), `sub_8125820` (UP and DOWN move the row to the screen's last, then the scroll; L and R a page) and the lists' builders: `sub_81258F8` writes StdChip's by the record's number (+0x15), 0 where the chip's Library flag (`0x1E20` + chip) and the comparisons' (`0x2020`, `0x2220`) are clear, which the screen writes "??"; `sub_8125994`, `sub_8125A6C`, `sub_8125B3C` and `sub_8125C08` the MegaChips, the GigaChips, the records whose LibraryFlags (+0x16) bit 0 is set and the P.A. Memo's (ids `0x140` on, flags `0x1F60` + n), the seen alone. All of them only the records in the Library (EffectFlags +0x09 bit `0x40`). In Gregar, tab 3's records are Falzar's Navi chips, SpoutMan to DustMan (15, read from the records). Watched on 6 October 2026 in a run through `tools/play.py` (seed 7, `--net-biome 3`) with `CYBERWORLD_WATCH='02009A30:64,0201DC20:32'`: as the PET's menu faded into the Library the state held zeroes but its screen for 32 frames, then +0x01 read 4 and +0x12 200; the list read 1, 0, 0, 4, 5 as the top screen shows Cannon, ??, ??, AirShot and Vulcan1; three DOWNs set +0x14 to 3, eight more +0x14 to 6 and +0x18 to 5 (number 12, "??"); RIGHT three times reached the P.A. Memo past the tab 3 the profile lacked (+0x0D 4, +0x02 `0x30`). Verify: `python3 tools/play.py start NAME --fresh --seed 7 -- --scene emu --run-depth 2 --net-biome 3 --dev quiet`, the arrival's chats paged, START, Library, then `second`: Cannon's card ("ABC*", 40, In the folder 4); two DOWNs a "??" and a blank card; one more AirShot's ("*", 20). |
 | The second screen's E-Mail (`src/second/second_read.c`, `second_mail.c`, issue #83) | E-Mail's state (the PET screen's, `0x02009A30`, E-Mail on its own, `BN6_MODE_MAIL`, too): +0x1E the mails its list holds, +0x20 the cursor's row (0-3), +0x24 the list's scroll; `0x02027590` the list as shown, sorted, `0x20` bytes an entry, 128 at most: +0x10 its sender's script (2n), +0x14 its subject's (2n + 1), +0x18 its mail (u16), +0x1C its number as shown; the names read through the literal `0x08129E90` (`BN6_MAIL_TEXT_PTR`) | bn6f's `HandleEmailMenu81279F8`: its setup `sub_8127A1C`, its list `sub_81283A0` (the entries from the mail ids at `0x02006530` and their rows, bn6f `byte_812851C`, zeroing `0x1000` bytes first), `sub_8128318` opening the mail at row + scroll, `sub_8128008` drawing a row's subject and sender from their scripts. BN6's own mail bodies open with their sender's face where a person sent them (bn6f `CompText86D0614`: Dad's first sets mugshot 5, the Net Police's and the NaviCust Support Center's none), as the run's do (`src/director/pet_text.c`: Dad's, a guardian's mail then turning to MegaMan's, the BBS's to each poster's): the second screen takes the sender's face from the run's mails (`pet_mail_face`), the board's none. Watched on 6 October 2026 in runs through `tools/play.py` (seed 7, `--net-biome 3`) with `CYBERWORLD_WATCH='02009A30:64,02027590:64'`: with three mails +0x1E read 3 and the first entry's sender 0x26, subject 0x27, mail 0x13 (19, the Dive report, "Dad") and number 3, as the top screen lists it; with `--dev quiet,veteran`'s ten, five DOWNs set the row to 3 and the scroll to 2: BlastMan, the sixth, on both screens. Verify: `python3 tools/play.py start NAME --fresh --seed 7 -- --scene emu --run-depth 2 --net-biome 3 --dev quiet,veteran`, the arrival's chats paged, START, E-Mail, then `second`: Dad's face, "Dad", Dive report, New mail 10 of 10; two DOWNs NetBBS with no face; A on CircusMan opens Dad's mail beside his face. |
 | The KeyItem screen's cursor (`src/director/pet.c` `pet_key_item`, `src/director/pet_text.c`, issue #131) | The PET screen's state (`0x02009A30`, eToolkit +0x34) while byte 0 is `0x14` (KeyItem): +0x01 its course (4 open), +0x02 its step (`BN6_SUBMENU_STEP`: 0 fading in, 4 taking input, 8 leaving), +0x0D the cursor's column (`BN6_KEYITEM_COLUMN`, 0 or 1), +0x1E the items listed (u16, `BN6_KEYITEM_COUNT`), +0x20 the cursor's row (u16, `BN6_KEYITEM_ROW`), +0x24 the list's scroll (u16, `BN6_KEYITEM_SCROLL`); `0x0201BF00` the list (`BN6_KEYITEM_LIST`), 2 bytes an entry, the item and its count, the entry under the cursor at (scroll + row) * 2 + column; `0x0812A4A0` the items' places in that list, a byte an item | bn6f's `HandleKeyItemMenu8128730` (its jump table on +0x01; `sub_81287B4`'s on +0x02: `sub_81287DC` the fade, `sub_8128800` the input, `sub_81288BC` leaving), `sub_81289C4` building the list (each item `CheckKeyItem` holds written at 2 x its byte of `byte_81286C4`, then the gaps closed up; the count at +0x1E) and `sub_8128BF0`, A's: the item at (scroll + row) * 2 + column of `eTextScript201BF00`, and key item `0x40` alone opening a screen of its own (step 8, then submenu `0x30`), so A on any other item does nothing in BN6. Gregar's table of places found from the list builder's literal pool (`0x0812A800`: `0x0201BF00`, `0xDE`, then the table, bn6f's `0x08128A24` + `0x1DDC`): items `0x47`-`0x4F` take places 71-79, each its own but `0x48`'s, which `0x6F` shares (never held in a run). Place 74 (`0x4A`) is now unused. The EWRAM addresses are bn6f's, the same in Gregar. The cursor was verified on 20 October 2026 in `tools/play.py` with seed 7. To repeat, open KeyItem and compare the selected item with `pet_key_item` as the cursor moves. |
+
+## Healing SubChips
+
+Checked 21 December 2026 in the pinned Gregar USA ROM. Follow the
+Falzar names below in `asm33.s` and check these addresses as Thumb
+in Gregar. All writes are in the running core. See
+[`bn6_pet.h`](../../src/emu/bn6_pet.h) and
+[the shop rows](scripts-and-shops.md#healing-subchips).
+
+* `sub_8124384` at `0x08126160` counts items 0x80 through 0x85 into
+  six ID/count pairs at `0x0201C400`. At `0x08126182` r4 holds the
+  list and r7 is the next ID. When it reaches 0x86, reorder the pairs
+  to match the six u16 labels at `0x08126640` (`sub_81247EC`). The
+  old MiniEnrg and FullEnrg still use their original counts.
+* The table at `0x081261EC` in `subchip_initGfx_81243B0` references
+  `0x086CD918` and `0x086CDA7C`. Check their LZ headers for 0x1B1
+  and 0x1BB bytes including the four bytes discarded on unpack.
+  The description and chat literals at `0x08126354` and `0x08126534`
+  both point at `0x0201C100`. The tail at +0x200 and +0x240 fits two
+  64-byte scripts before the list. At `0x08126332` (`sub_812453C`),
+  r1 is the selected ID minus 0x80. The box is 11 letters by three
+  lines. Script 8 shows the gain captured before recovery.
+* `sub_81245D4` checks the map group before dispatch through six
+  Thumb pointers at `0x081263E8`. The first two point to
+  `0x08126401` (`sub_8124624`). Use that same handler for 0x84.
+  It saves the ID at submenu +0x10 and refuses full HP. At
+  `0x08126422` r0 is the ID and r1 the amount about to be stored at
+  +0x16, originally 50 or max HP. Current and maximum HP are the
+  halfwords at +0x18 and +0x1A.
+* At `0x08125FA0` (`submenu_subchip_81241A0`), r4 is 1 HP or the
+  whole remainder on B. Bound each step by the remaining gain so
+  the final total is exact. `submenu_subchip_81242D8` takes one item
+  when the result closes and rebuilds the list.
+* For the shop's R description, follow `uncomp_80471F8` at
+  `0x080471C8`. It expands `BN6_KEY_DESCS` at `0x0202BA00`.
+  `sub_8047834` reads `0x0202BA04` from `0x08047878` for script
+  0x7F on chips and the item ID on items. Check its loads at
+  `0x08047840` and `0x0804784E`. Point the literal at the rebuilt
+  archive with the three items' shop descriptions. Keep the original
+  five-byte opening and leave the program archive separate.

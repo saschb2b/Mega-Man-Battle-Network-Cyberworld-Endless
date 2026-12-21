@@ -72,7 +72,7 @@ int ta_heal(TextArchive *t, int variant, int told_flag, int full_flag, int amoun
 	};
 	/* once he has patched MegaMan on this layer (flag set): one patch a
 	 * layer (issue #71: a heal as often as asked refunded every detour's
-	 * HP), so his word that it is spent and where MiniEnrg is; the Heals
+	 * HP), so his word that it is spent; the Heals
 	 * helper's (amount < 0) heals again, in one box (an A too many after
 	 * "fully restored" talked to him again, two boxes) */
 	if (spot) *spot = (HealSpot){ -1, -1 };
@@ -80,7 +80,7 @@ int ta_heal(TextArchive *t, int variant, int told_flag, int full_flag, int amoun
 	if (amount < 0) {
 		ta_bytes(t, ta_full_hp, sizeof ta_full_hp);
 		ta_page(t, FACE_PROG, "ALL PATCHED UP! COME BACK ANYTIME!", true);
-	} else ta_page(t, FACE_PROG, "OH NO,MY PATCH IS\nUSED UP HERE!\nTHE NET DEALER SELLS\nMINIENRG!", true);
+	} else ta_page(t, FACE_PROG, "OH NO,MY PATCH IS\nUSED UP HERE!", true);
 	ta_end(t);
 	/* (at full HP, the director's flag: he keeps his patch, where he had
 	 * patched an unhurt MegaMan unasked and spent the layer's one, session

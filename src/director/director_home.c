@@ -241,6 +241,7 @@ bool home_run_start(bool abandoned) {
 	work_out_ways();
 	town_ways(1);   /* (the town's ports are no ways: docs/world/home/) */
 	if (!home_install()) return false;
+	shop_home_new_act();
 	flag_clear(HOME_ORDER_FLAG);
 	/* R jacks in at his PC; the PET's own Save stays off */
 	flag_clear(BN6_FLAG_NO_JACK);
@@ -269,6 +270,7 @@ static bool home_arrive(const char *beaten, bool back) {
 	D.home_hp_capped = emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT;
 	work_out_ways();
 	if (!home_install()) return false;
+	if (!back) shop_home_new_act();
 	flag_clear(HOME_ORDER_FLAG);   /* (a visit's order: a new visit, a new one; a CONTINUE's rebuild keeps it) */
 	set_down_place();
 	/* the exit's warp (BN6's link departure, as every exit pad plays it)

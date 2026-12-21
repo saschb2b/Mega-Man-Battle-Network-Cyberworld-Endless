@@ -2,7 +2,7 @@
   "feature": "SubChips",
   "date": "2026-12-21",
   "name": "The healing items a long run can buy",
-  "result": "Gregar USA gives both shops eight rows. The first MiniEnrg and FullEnrg records used by the run have unlimited stock at 100 and 1,000 zenny respectively.",
-  "meaning": "Changing MiniEnrg to a quarter of max HP at the same price would allow a player to buy four quarters for 400 zenny. Supply matters alongside heal size.",
+  "result": "Gregar USA gives both shops eight rows. The first MiniEnrg and FullEnrg records used by the run have unlimited stock at 100 and 1,000 zenny respectively. The PET builds six ID/count pairs. The first two handlers share one full-HP check and take the selected ID after recovery.",
+  "meaning": "The old unlimited supply would buy four quarters for 400 zenny. Supply matters alongside heal size. The unused LocEnemy slot can take the same recovery handler without moving existing counts.",
   "link": "../rom/scripts-and-shops.md#healing-subchips"
 }

@@ -91,6 +91,7 @@ void director_hp_cap_frame(void) {
 	 * list made again: issue #929) */
 	static unsigned tick;
 	bool open = emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_SHOP;
+	if (open) shop_heal_frame();
 	if ((open || !(++tick % 8)) && shop_keep_in_step() && open) emu_write8(BN6_SHOP_REDRAW, 1);
 }
 
