@@ -1,6 +1,7 @@
 # Release notes
 
 * [Release notes](overview.md) - The players' notes of every release, newest first, which the site's versions page renders and each GitHub release opens with.
+* [Cyberworld Endless 0.29.2](v0.29.2.md) - Hotfix 0.29.2 and a voice beyond the golden gate.
 * [Cyberworld Endless 0.29.1](v0.29.1.md) - Back on screen.
 * [Cyberworld Endless 0.29.0](v0.29.0.md) - Home Away from Home.
 * [Cyberworld Endless 0.28.1](v0.28.1.md) - Free to move after every guardian.

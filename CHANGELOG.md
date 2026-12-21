@@ -3,6 +3,35 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## 0.29.2 (2026-12-21)
+
+Passive HP drain no longer costs you a no-hit race. This hotfix also
+takes you back through the golden gate for a side story with Bass.
+
+- **A call from the Undernet.** Bring three ScrtData to the golden gate
+  in the Undernet copy. Listen to Chaud and come back on later runs to
+  earn BassCross Gold and Silver.
+- **A clean race.** Poison panels and a NaviCust HP bug can drain your
+  HP without spoiling a no-hit race against ProtoMan.
+- **NumberBall hits for the right amount.** Partners in two-on-two
+  battles and MegaMan in Real Operation now get the right power for
+  chips like NumberBall.
+- **Ask again for the P-Code.** If the Navi guarding a Security Cube has
+  a guardian rumor, talk to him again for the code.
+- **Back on the field.** The field stays in view through a PET visit,
+  Navi Log fades with the other icons and rivals stay put during
+  guardian introductions.
+- **Red Data.** From Layer 2, a red crystal gives you even odds of a
+  rare chip or a tougher virus battle. Use Untrap for a sure chip.
+- **Heals grow with MegaMan.** Healing SubChips restore a quarter, half
+  or all of your max HP. The PET shows how much you’ll get back.
+- **Zenny after a rebuild.** Cash finds and request rewards now follow
+  dealer prices. A job keeps the payout you accepted.
+- **Replays in Navi Log.** Where you can save movies, press SELECT in
+  Navi Log to watch them. Pause on a thumbnail for a silent preview.
+- **Android updates.** The download page now offers Recompa and
+  Obtainium alongside the APK.
+
 ## 0.29.1 (2026-12-21)
 
 The game is back on screen in touch browsers. Wander the Virus Den

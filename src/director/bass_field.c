@@ -273,7 +273,7 @@ static void sparks(const GlitchField *f, const GbaWindow *w, const uint8_t *mask
 
 /* Bracket the *source* of the borrowed line, not MegaMan. Two pairs of
  * short arcs carry the colour of the slash on the copied face. */
-static void signal(const GlitchField *f, const GbaWindow *w, const uint8_t *mask, const uint32_t *p) {
+static void draw_bass_signal(const GlitchField *f, const GbaWindow *w, const uint8_t *mask, const uint32_t *p) {
 	for (int side = -1; side <= 1; side += 2)
 		for (int i = 0; i < 2; ++i) {
 			int age = ((int)(f->tick & 31) + i * 16) & 31;
@@ -310,5 +310,5 @@ void bass_field_draw(const GlitchField *f, const GbaWindow *w, const uint8_t *ma
 		}
 		if (!B.lite && !B.gone) sparks(f, w, mask, p);
 	}
-	if (B.voice) signal(f, w, mask, p);
+	if (B.voice) draw_bass_signal(f, w, mask, p);
 }
