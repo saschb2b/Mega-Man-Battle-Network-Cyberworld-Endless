@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-21T15:49:33Z
-* **Create**: engine/recompa.md (Recompa lists the APK from recompa.json attached to every release: the name, the type, the three ROMs by SHA-1, the folder picker; Google Play set aside). **Update**: engine/index.md (its line), code/platforms.md (`recompa.json`'s row).
