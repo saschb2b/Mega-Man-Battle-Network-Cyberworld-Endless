@@ -332,6 +332,16 @@ static bool buzzing_way(char *buf, size_t size) {
 	return false;
 }
 
+static const char *port_way(char *buf, size_t size) {
+	int far;
+	const char *way = town_way(&far);
+	/* Name the landmark only on the first visit (docs/voice/sweep/net.md). */
+	if (!D.port_told) snprintf(buf, size, "@M The port's %s,by the %s!", way, town_info()->landmark);
+	else snprintf(buf, size, "@M The port's %s,Lan!", way);
+	D.port_told = true;
+	return buf;
+}
+
 /* What MegaMan says when L is pressed: where they are, what is ahead. */
 const char *status_words(void) {
 	static char buf[1400];
@@ -340,16 +350,7 @@ const char *status_words(void) {
 	/* (home's own way on, docs/world/home/: no landmark's port there) */
 	if (D.town && town_is_home()) return home_status();
 	if (buzzing_way(buf, sizeof buf)) return buf;
-	if (D.town) {
-		int far;
-		const char *way = town_way(&far);
-		/* the landmark the first time, then only the way (how to jack in
-		 * is BN6's own: the voice sweep, docs/voice/sweep/net.md) */
-		if (!D.port_told) ADD("@M The port's %s,by the %s!", way, town_info()->landmark);
-		else ADD("@M The port's %s,Lan!", way);
-		D.port_told = true;
-		return buf;
-	}
+	if (D.town) return port_way(buf, sizeof buf);
 	/* what guards it, what is worth a detour, then the heal while hurt and
 	 * the way on (a playtester paged twelve and thirteen boxes on
 	 * arriving, and asked for the guardian, the heal and the way first,
