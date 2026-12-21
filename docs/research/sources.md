@@ -767,6 +767,15 @@ Advance list), against the ROM:
   differ in the originals, as do the stripes on four chip icons (all 389
   records compared). Each edition has six Soul faces and its own
   tournament titles, read on all four brackets in the engine.
+- *Can both editions supply GutsMan’s hammer?* **Verified** on
+  22 December 2026 with one US BN4 cartridge at a time alongside
+  Gregar and Double Team DS. Repeat the two sides of the
+  [rescue drill](../game/last-one-back.md#take-a-side) on seed 2 and
+  the first round of [Guts Quake](../game/netcafe.md#what-they-play).
+  All 213 whole-frame PNGs matched byte for byte between Red Sun and
+  Blue Moon, sampling every four ticks for the drill (69 frames per
+  side) and every six for the bout (75 frames). Both use the same
+  [Navi entry and animation](../rom/world.md).
 - *BN4's element chips AquaPowr, WoodPowr and ThunPlus raise no chip's
   damage; FirePlus lays grass* (11 November 2026): **verified** in Red
   Sun (USA) `B4WE`, by experiment and by the code. BN4's own battle run
