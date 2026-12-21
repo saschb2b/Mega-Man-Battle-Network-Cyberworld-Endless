@@ -203,7 +203,7 @@ public yet; anyone with the link can watch it, it shows on no channel
 page, search or feed, and it keeps its link when it goes public).
 Its master is the cut committed that morning, from git, in 19 pieces joined and hash-checked in the page; the details reused from
 0.27.0's, thumbnail A, and Studio's copyright check with no issue. Its
-description was written from the draft notes (`docs/releases/unreleased.md`),
+description was written from the draft notes (now [the release notes](../releases/v0.29.0.md)),
 so it names no release date and no release page yet, and its recording
 date is the day of the upload. At the release: `python3
 tools/trailer_youtube.py 0.29.0` again for the description with both,

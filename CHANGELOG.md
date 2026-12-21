@@ -3,7 +3,11 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.29.0 (2026-12-21)
+
+Raise a Virus Pet in Lan's HP, take it into battle and save the fight
+as a video. **Before you update**, have your US copies of BN6 Cybeast
+Gregar, BN5 Double Team DS and either BN4 Red Sun or Blue Moon ready.
 
 - **Keep three runs at once.** Leave an Endless run on Layer 82 and
   try a fresh folder in a short net. **CONTINUE** shows the slot or
@@ -35,7 +39,7 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   Rare 2, earn both branches and switch between the forms you've raised.
 - **Bring music back from Mystery Data.** The first find on a new layer
   adds a recording alongside the usual reward while there are songs to
-  collect. There are 37 with BN6, 35 more with BN5 and 34 with BN4.
+  collect. Find 37 from BN6, 40 from BN5 and 34 from BN4.
   The Jukebox starts empty, gives the last ten numbered tracks names
   and plays in the Den. Put on Green Town and watch Mettaur dance.
   Double Team DS music comes through more clearly in the Net. The
@@ -50,6 +54,11 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **Meet in the new Net Square.** Follow the lights from the welcome
   plaza to Trade Central, the Arena, the stage and the weekly dock.
   The signs tell you who's there, what's on offer and when a bout is live.
+- **See your whole crew.** The fourth diver's name and HP can move
+  along the row to keep MegaMan in sight.
+- **Follow the floor across the older Nets.** Nebula's platforms join
+  at the centre of each side. Oran's ladders, SciLab's circuits and
+  Town Area's road edges meet cleanly at more turns.
 - **Seaside opens out.** Yellow boardwalks wind down both sides of
   a broad blue field, with room to run between the crossings.
 - **Three signals, two relays, one cut.** On Wi-Fi, Crosstalk can turn
@@ -80,6 +89,29 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   future updates. The Glitch layer, Virus Den and partner effects run
   more smoothly. Charging no longer leaves a second MegaMan behind him
   in 3D, and the chip order in ProtoMan's folder stays at screen depth.
+- **Check the pay before you promise.** The Request BBS shows the chip and
+  code up front. See all 21 requests in one Endless cycle.
+- **Pin a goal in the Navi Log.** Earn 59 Emblems across your three runs,
+  including seven Trials. Hold Start when an Emblem lights up to jump
+  straight to its page.
+- **Reroll all three starting gifts once.** The Archiver looks for an attack
+  that fits your folder. Check the HP odds before you decide.
+- **Bring a run or an Arena Folder to a NetBattle.** Archive Battle gives
+  both players 1,000 HP and a level 3 buster. NetPass has retired. Self-
+  hosted Squares need the new server too.
+- **Follow the spark at a fork.** Check each path and its stops before you
+  leave. The signal follows you into the new layer banner.
+- **Explore 22 more BN4 settings.** Six more virus families join the fights.
+  Try all 19 BN4 Program Advances and find five more Double Team DS rewards.
+- **Race ProtoMan again.** He remembers the last duel and shows the time to
+  beat. Watch for the new Chip Order capsule and the Security Cube in the
+  PET.
+- **Listen for an answer after Gregar.** Protect the green data when the Net
+  echoes your steps. Each rebuild opens with an easier fight, then mixes up
+  the teams you face.
+- **Save a battle video from RESULT.** Keep a win or a loss with music and
+  sound effects. On Android you can share it from the same screen. Available
+  on native builds except New 3DS and PSP.
 - **See an update through.** Follow the download in the box or hide
   it and check the percentage in Options. A failed download tells you
   why and offers Retry. The Linux Debian package now downloads in the
