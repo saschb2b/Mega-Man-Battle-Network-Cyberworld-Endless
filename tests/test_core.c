@@ -7406,6 +7406,7 @@ bool save_slot_weekly(void) { return test_weekly; }
 /* (loot_souls.c's lean, which these tests do not link: souls_lean's) */
 void loot_soul_souls(unsigned souls) { (void)souls; }
 void loot_soul_kinds(unsigned more) { (void)more; }
+void loot_soul_cross(bool sol) { (void)sol; }
 bool soulbn4_read(int k, SoulBn4 *out) {
 	if (k != 0) return false;
 	memset(out, 0, sizeof *out);

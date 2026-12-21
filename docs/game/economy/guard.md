@@ -90,21 +90,21 @@ shopper's narrower list. A marked row fails one of these tests.
 | Richest act's mean income | At most 4.5 tier-2 chips at retail | A single surge cannot disappear into the cycle's average |
 | Mean wallet at the Nest's end | At most eight tier-2 chips at retail | Repeated saving after planned purchases stays within the price of two top-tier chips |
 
-In 300 matched runs on threat 0, the old rules passed the first-cycle
-bands. The new test caught how much a player could buy after each
-rebuild. The percentages below are medians of one cycle's income
+The old rules passed the first-cycle bands. We tested the effect of
+the new rates on 300 matched seeds at threat 0, with Red Data in both
+runs. The percentages below are medians of one cycle's income
 divided by that cycle's dealer chip stock, before spending. The last
 column counts actual purchases in the simulated visits under the new
 rules. The old model prices converted offers at the start of the act.
 
 | Layers | Old share | New share | Counter bought |
 | --- | ---: | ---: | ---: |
-| 1–19 | 45.7% | 33.6% | 95.7% |
-| 20–38 | 58.8% | 26.3% | 99.6% |
-| 39–57 | 63.3% | 22.9% | 99.6% |
-| 58–76 | 62.4% | 20.8% | 99.7% |
-| 77–95 | 60.7% | 19.1% | 99.2% |
-| 96–114 | 59.6% | 17.8% | 98.9% |
+| 1–19 | 46.2% | 34.2% | 95.7% |
+| 20–38 | 59.1% | 26.7% | 99.7% |
+| 39–57 | 63.4% | 23.3% | 99.8% |
+| 58–76 | 62.8% | 21.3% | 99.7% |
+| 77–95 | 60.7% | 19.5% | 99.6% |
+| 96–114 | 59.9% | 18.2% | 99.2% |
 
 These are checks on the model. The game never takes savings away. A
 failed row calls for inspecting the source columns, stock and purchases.
