@@ -205,7 +205,15 @@ def leads(me, p, u):
         check(frag in ids_of(file), f'{me}: {u} names an anchor its page has')
 
 
+def check_design_link(p, lang):
+    bar = re.search(r'<header class="pet-bar">.*?</header>', p.text, re.S)
+    targets = re.findall(r'<a class="opt design" href="([^"]+)"', bar.group(0)) if bar else []
+    check([p.site(u) for u in targets] == [LANGS[lang] + 'design/'], f'{p.path}: the bar links to Design in {lang}')
+
+
+check_design_link(Page('404.html'), 'en')
 for (lang, page), p in pages.items():
+    check_design_link(p, lang)
     me = f'{LANGS[lang]}{page}index.html'
     url = SITE_URL + LANGS[lang] + page
     check(p.lang == lang, f'{me}: lang="{lang}", not {p.lang!r}')
