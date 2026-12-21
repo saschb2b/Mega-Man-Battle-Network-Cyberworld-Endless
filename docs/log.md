@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: project/discord.md (close resolved forum posts silently and skip trailers the owner already shared, starting with 0.29.0).
 * **Update**: code/layers.md (count the direct stdio include needed for the PS4 build in the 0.29.0 row).
 * **Update**: releases/v0.29.0.md (Home Away from Home, final illustrated notes and the three cartridges to bring), releases/overview.md (move the draft into the release list), code/layers.md (0.29.0 measurement), GUIDE.md (59 Emblems and Double Team DS audio), project/youtube.md (point the trailer record at the numbered notes).
 * **Update**: game/pet.md (Jukebox pages and saved selections for songs alone), GUIDE.md (music controls), releases/v0.29.0.md (the music collection), code/gfx-and-audio.md (developer clip check), multirom/music.md (songs and separate check), multirom/status.md (sound-test coverage), rom/bn5-ds.md (verify clips in the report and the page order in play).
