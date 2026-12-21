@@ -10,7 +10,7 @@ roles: ["LOOK_NAV_H", "LOOK_NAV_LINE", "LOOK_NEW", "LOOK_GOLD", "LOOK_BAND_H"]
 ja_rules: {"Usage": "コレクションは一覧のマスで、長い依頼名は行で見せます。選んだ目標の説明は同じ位置に置きます。", "Avoid": "見出しの斜線にピン留め操作を置くと対象から離れます。説明の上の帯に置きます。", "Accessibility": "細いゲージを隠して数値で進捗を読みます。四隅で選択を探し、新着とピン留めを区別します。", "Behaviour": "細いゲージがあっても数値で進捗を示します。獲得通知から該当の項目を開き、ピン留めと未読を描き分けます。", "Review": "最長の等級と解除の表示、最大の数、長い依頼、通知から同じ目標への移動を確認します。斜線は空けます。"}
 site: {"story": "log", "label": ["Navi Log", "ナビログ"], "also": {"hold": ["Hold to inspect", "長押しで確認"], "request": ["Request BBS", "依頼掲示板"]}}
 ja: ["ナビログと依頼掲示板", "目標の内容、進み具合、次にすることを同じ場所に表示します。", "一覧の隣にエンブレムを置き、ナビ欄の両端にランクと操作、その間に進み具合を表示します。依頼掲示板では一覧を見ながら配達員の質問に答えられます。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T20:00:16Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h
