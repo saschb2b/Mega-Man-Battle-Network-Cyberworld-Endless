@@ -47,6 +47,9 @@ const char *jobs_name(int kind);
  * from the run's seed (the same at a CONTINUE): kinds of their own, none
  * twice. */
 void jobs_offers(uint32_t seed, int depth, Job out[JOB_ASKERS]);
+/* Convert only an HPMemory promise to its original act's cash rate.
+ * Already quoted Zenny survives a later visit or a CONTINUE unchanged. */
+void jobs_at_hp_cap(Job *j);
 /* Whether job `j`, taken, is up for settling at a visit before layer
  * `depth`: its act was played. */
 bool jobs_due(const Job *j, int depth);

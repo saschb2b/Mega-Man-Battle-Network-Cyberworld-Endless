@@ -46,7 +46,4 @@ void home_jobs_describe(FILE *f);
  * settling. */
 const char *home_jobs_status(const char *words);
 
-/* A vow's HPMemory at a visit begun at BN6's cap made the zenny they cost at the act's Net Dealer (director_hp_cap.c, issue 967). */
-void director_hp_cap_pay(Job *j);
-
 #endif

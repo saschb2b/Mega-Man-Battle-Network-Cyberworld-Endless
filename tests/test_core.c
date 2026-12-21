@@ -8514,6 +8514,44 @@ static void test_economy(void) {
 	run = run_was;
 }
 
+/* Buying power, independent of the report's measured centres. In
+ * particular the second act after the first rebuild ends on layer 25. */
+static void test_zenny(void) {
+	Run saved = run;
+	run.mode = RUN_ENDLESS;
+	uint32_t before = rng_state();
+	CHECK(econ_payout(ECON_GREEN, 1, 0) == 50 && econ_payout(ECON_GREEN, 3, 8) == 250 &&
+		econ_payout(ECON_BLUE, 2, 0) == 460 && econ_payout(ECON_GUARDIAN, 3, 0) == 300, "opening receipts");
+	CHECK(econ_payout(ECON_GEM, 8, 0) == 2560, "a field gem at full value");
+	CHECK(econ_payout(ECON_BLUE, 19, 0) == 1300 && econ_payout(ECON_BLUE, 20, 0) == 1300 &&
+		econ_payout(ECON_BLUE, 58, 0) == 1625, "a rebuild keeps a find's value before growth resumes");
+	CHECK(econ_tier_price(2, 19) == 2000 && econ_tier_price(2, 20) == 3000, "the first rebuild");
+	for (int depth = 1; depth <= UINT16_MAX; ++depth) {
+		int price = econ_tier_price(ECON_GOOD_TIER, depth);
+		int cash = econ_payout(ECON_REQUEST, depth, 0);
+		int blue = econ_payout(ECON_BLUE, depth, 0);
+		int gem = econ_payout(ECON_GEM, depth, 0);
+		int guardian = econ_payout(ECON_GUARDIAN, depth, 0);
+		CHECK(cash > 0 && cash <= price / 2 && cash <= UINT16_MAX, "cash request on layer %d", depth);
+		CHECK(blue > 0 && blue <= UINT16_MAX && blue * 10 <= 7 * price, "blue on layer %d", depth);
+		CHECK(gem > 0 && gem <= 0x3FFF && guardian > 0 && guardian <= 0x3FFF, "battle word on layer %d", depth);
+		CHECK(econ_payout(ECON_GREEN, depth, 8) <= price / 4, "green on layer %d", depth);
+	}
+	CHECK(before == rng_state(), "quoting cash never draws from the run");
+	Job dare, search;
+	jobs_dev(&dare, 7, 23, false, JOB_VOW, JOB_DONE);
+	jobs_dev(&search, 7, 23, false, JOB_EXPLORE, JOB_DONE);
+	CHECK(dare.pay_kind == PAY_HPMEMORY && dare.pay == 2, "below the cap, two HPMemory");
+	run.depth = 26;
+	run.threat = 3;
+	jobs_at_hp_cap(&dare);
+	CHECK(dare.pay_kind == PAY_ZENNY && dare.pay == 1500 && dare.pay == search.pay, "the cap pays the act's rate, even at threat 3");
+	dare.pay = 8000;
+	jobs_at_hp_cap(&dare);
+	CHECK(dare.pay == 8000, "honour a saved cash promise");
+	run = saved;
+}
+
 /* Requests at home (jobs.c, docs/world/home/jobs.md): the visit's three, a
  * kind each asker posts and none twice, the same at a CONTINUE; pay by
  * the act; each kind's course, and when one is due. */
@@ -10438,6 +10476,15 @@ int main(int argc, char **argv) {
 		printf("%d failed\n", failures);
 		return failures != 0;
 	}
+	if (argc == 2 && !strcmp(argv[1], "--economy")) {
+		test_economy();
+		test_zenny();
+		test_jobs();
+		test_new_jobs();
+		test_liberation_prize();
+		printf("%d failed\n", failures);
+		return failures != 0;
+	}
 	if (argc == 2 && !strcmp(argv[1], "--requests")) {
 		test_jobs();
 		test_new_jobs();
@@ -10478,6 +10525,7 @@ int main(int argc, char **argv) {
 	test_new_jobs();
 	test_achievements();
 	test_economy();
+	test_zenny();
 	test_home_words();
 	test_lz77();
 	test_pad_art();

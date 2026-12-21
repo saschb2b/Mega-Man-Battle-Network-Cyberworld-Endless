@@ -3,6 +3,7 @@
 
 #include <math.h>
 
+#include "chip_pool.h"
 #include "game.h"
 #include "pacing.h"
 #include "run.h"
@@ -59,6 +60,49 @@ bool econ_keep_by(int lever, int depth, uint32_t hash) {
 	hash = (hash ^ hash >> 16) * 0x45D9F3Bu;
 	hash ^= hash >> 16;
 	return f >= 1 || (int)(hash % 1000u) < (int)(f * 1000);
+}
+
+/* Keep the dealer's existing half a base price per rebuild. A request
+ * never inherits a shop surcharge, or pays more for a player who saved. */
+int econ_cycle_price(int base, int depth) {
+	return base * (2 + pacing_loop(depth)) / 2;
+}
+
+int econ_tier_price(int tier, int depth) {
+	static const int base[CHIP_TIERS] = { 500, 1000, 2000, 4000, 8000 };
+	return tier >= 0 && tier < CHIP_TIERS ? econ_cycle_price(base[tier], depth) : 0;
+}
+
+/* Parts per thousand of a good standard chip, before the opening curve.
+ * The first act keeps its amounts. More data and the opening curve already
+ * increase income, so a green roll keeps its weight, and the other shares
+ * finish growing in the third act. A field gem pays twice a full blue. */
+int econ_payout(int source, int depth, int roll) {
+	int act = depth < 7 ? pacing_act(depth) : 2;
+	int blue = 400 + (depth < 9 ? 30 * depth : 250);
+	int share;
+	switch (source) {
+	case ECON_GREEN: share = 50 + 25 * roll; break;
+	case ECON_BLUE: share = blue; break;
+	case ECON_GEM: share = 2 * blue; break;
+	case ECON_GUARDIAN: share = 300 + 150 * act; break;
+	case ECON_REQUEST: share = 250 + 125 * act; break;
+	default: return 0;
+	}
+	int price = econ_tier_price(ECON_GOOD_TIER, depth);
+	/* A rebuild retains the full density of finds and stronger battles.
+	 * Give data half the chip budget, with the opening price as a floor
+	 * so the last layer's find never loses face value on a rebuild. */
+	if (source == ECON_GREEN || source == ECON_BLUE || source == ECON_GEM) {
+		int floor_price = econ_tier_price(ECON_GOOD_TIER, 1);
+		price = price / 2 > floor_price ? price / 2 : floor_price;
+	}
+	int amount = (int)((int64_t)price * share / 1000);
+	if (source != ECON_GEM && source != ECON_REQUEST) amount = econ_scale(amount, ECON_LEVER_ZENNY, depth);
+	/* Battle reward words reserve two bits for the kind. Data and job
+	 * amounts use all sixteen. Saturate before either is packed. */
+	int limit = source == ECON_GEM || source == ECON_GUARDIAN ? 0x3FFF : UINT16_MAX;
+	return amount < limit ? amount : limit;
 }
 
 /* Each plan's numbers as the economy report measures them (300 runs of

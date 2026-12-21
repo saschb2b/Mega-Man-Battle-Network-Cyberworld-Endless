@@ -62,6 +62,16 @@ bool econ_keep(int lever, int depth);
  * random numbers as they are: encounter.c's battle rows) */
 bool econ_keep_by(int lever, int depth, uint32_t hash);
 
+/* Base dealer prices, in Zenny before the answer discount or threat
+ * surcharge. The same cycle multiplier prices a chip and a par prize. */
+int econ_cycle_price(int base, int depth);
+int econ_tier_price(int tier, int depth);
+
+/* Custom cash pays a share of the dealer's tier-2 price. Only green data
+ * takes a roll (0..8), supplied by the existing draw in loot.c. */
+enum { ECON_GREEN, ECON_BLUE, ECON_GEM, ECON_GUARDIAN, ECON_REQUEST };
+int econ_payout(int source, int depth, int roll);
+
 /* The bands the economy report holds the plan in play to, per run, an
  * act's layers together (the codes: the most chips gained in one letter
  * with the *s, at the act's end), on the endless net or the short one
