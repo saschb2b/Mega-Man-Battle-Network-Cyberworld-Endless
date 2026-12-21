@@ -8,6 +8,9 @@
 #include <stdlib.h>
 
 #include "clip_brand.h"
+#include "clip_closing.h"
+#include "clip_mov.h"
+#include "clip_opening.h"
 #include "pixfont.h"
 
 #define RGB(r,g,b) ((uint32_t)(r) | (uint32_t)(g) << 8 | (uint32_t)(b) << 16)
@@ -298,15 +301,14 @@ static void signature(uint32_t *p, int f) {
 }
 
 bool clip_card_write(ClipVideo *v, uint32_t *pixels, const ClipMatch *m, unsigned frame) {
-	/* Each cue includes one spare stereo pair for the last interpolation. */
-	_Static_assert(sizeof clip_opening == CLIP_INTRO * 32000 / 30 + 2, "opening length");
-	_Static_assert(sizeof clip_closing == CLIP_OUTRO * 32000 / 30 + 2, "closing length");
+	_Static_assert(ROWS(clip_opening) == CLIP_INTRO * CLIP_RATE * 2 / 30, "opening length");
+	_Static_assert(ROWS(clip_closing) == CLIP_OUTRO * CLIP_RATE * 2 / 30, "closing length");
 	if (frame < CLIP_INTRO) {
 		matchup(pixels, m, (int)frame);
-		return clip_video_card(v, pixels, clip_opening, frame, 156);
+		return clip_video_card(v, pixels, clip_opening, frame);
 	}
 	frame -= CLIP_INTRO;
 	signature(pixels, (int)frame);
-	return clip_video_card(v, pixels, clip_closing, frame, 116);
+	return clip_video_card(v, pixels, clip_closing, frame);
 }
 #endif

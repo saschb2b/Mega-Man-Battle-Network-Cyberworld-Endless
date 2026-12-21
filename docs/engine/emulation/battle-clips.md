@@ -77,15 +77,17 @@ fight. The last battle picture comes from the same core as the rest.
 Only after the blank check does the exporter blend a small gold infinity
 into the upper right of the movie. [^clip] [^cards]
 
-Both clips of music use the trailers' FluidR3 GM soundfont. The opening
-riff hits as the silhouettes reveal the fighters. The closing chime
-answers in major as the infinity and name light up beside a steady
-download QR. The cards take 66 and 48 pictures at 30 per second.
-The exporter interpolates their 16 kHz stereo mixes to 32 kHz, ramps
-the battle sound over four milliseconds at each cut and uses the same
-encoder for the whole movie. The game never needs the soundfont.
-To rebuild `src/emu/clip_brand.h`, run `python3 tools/clip_brand.py`
-with Pillow, qrcode 8.2 and the `cyberworld-music` Docker image.
+The opening borrows the pickup and title hook from *Follow Me*, the
+0.29.0 trailer. The band hits as the silhouettes reveal the fighters.
+The logo keeps the trailer’s F minor ninth, with the celesta and steel
+pan answering the hook as the words arrive beside a steady download QR.
+The cards take 66 and 48 pictures at 30 per second. Both cues use the
+movie’s own 32 kHz, 16-bit stereo clock. The exporter ramps the battle
+sound over four milliseconds at each cut and uses the same encoder for
+the whole movie. The game never needs the FluidR3 GM soundfont.
+To rebuild `src/emu/clip_brand.h`, `clip_opening.h` and `clip_closing.h`,
+run `python3 tools/clip_brand.py` with Pillow, qrcode 8.2 and the
+`cyberworld-music` Docker image.
 [^cards] [^video] [^brand]
 
 [Minih264](../../code/third-party.md) encodes one 240 by 160 picture

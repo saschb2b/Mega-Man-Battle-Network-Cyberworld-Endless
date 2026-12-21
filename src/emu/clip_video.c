@@ -89,10 +89,7 @@ static void convert(H264E_io_yuv_t *image, const uint32_t *pixels) {
 		}
 }
 
-static bool write_frame(ClipVideo *v, const uint32_t *pixels) {
-	int samples = v->samples;
-	v->samples = 0;
-	if (!pixels) return true;   /* skip the sound along with a blank lead-in */
+static bool write_frame(ClipVideo *v, const uint32_t *pixels, const int16_t *audio, unsigned samples) {
 	convert(&v->image, pixels);
 	H264E_run_param_t run = {
 		.encode_speed = H264E_SPEED_FASTEST, .qp_min = 18, .qp_max = 18,
@@ -101,39 +98,31 @@ static bool write_frame(ClipVideo *v, const uint32_t *pixels) {
 	unsigned char *out;
 	int n;
 	if (H264E_encode(v->encoder, v->scratch, &run, &v->image, &out, &n)) return false;
-	return clip_mov_audio(v->movie, v->audio, samples);
+	return clip_mov_audio(v->movie, audio, samples);
 }
 
 bool clip_video_picture(ClipVideo *v, const uint32_t *pixels, bool first, bool last) {
+	int samples = v->samples;
+	v->samples = 0;
+	if (!pixels) return true;   /* skip the sound along with a blank lead-in */
 	/* Ramp the cut into and out of the battle over four milliseconds.
 	 * Every original sample still takes its place on the movie clock. */
-	int n = v->samples < 128 ? v->samples : 128;
-	if (pixels && (first || last)) {
+	int n = samples < 128 ? samples : 128;
+	if (first || last) {
 		for (int i = 0; i < 2 * n; ++i) {
-			int j = 2 * v->samples - 1 - i;
+			int j = 2 * samples - 1 - i;
 			if (first) v->audio[i] = (int16_t)(v->audio[i] * (i / 2) / n);
 			if (last) v->audio[j] = (int16_t)(v->audio[j] * (i / 2) / n);
 		}
 	}
-	return write_frame(v, pixels);
+	return write_frame(v, pixels, v->audio, (unsigned)samples);
 }
 
-/* The card's 16 kHz stereo mix at 30 pictures/s. Take differences of
- * absolute sample positions so the thirds of a sample never add up. */
-bool clip_video_card(ClipVideo *v, const uint32_t *pixels, const int8_t *music, unsigned frame, int gain) {
+/* Both stereo cues use the movie clock. Take differences of absolute
+ * sample positions so thirds of a sample never accumulate at 30 fps. */
+bool clip_video_card(ClipVideo *v, const uint32_t *pixels, const int16_t *music, unsigned frame) {
 	unsigned at = frame * CLIP_RATE / 30, end = (frame + 1) * CLIP_RATE / 30;
-	_Static_assert(CLIP_RATE == 32000 && (CLIP_RATE + 29) / 30 <= AUDIO_ROOM, "card sample rate");
-	for (unsigned i = at; i < end; ++i) {
-		for (unsigned side = 0; side < 2; ++side) {
-			unsigned k = (i / 2) * 2 + side;
-			int s = music[k];
-			if (i % 2) s = (s + music[k + 2]) * gain / 2;
-			else s *= gain;
-			v->audio[2 * (i - at) + side] = (int16_t)s;
-		}
-	}
-	v->samples = (int)(end - at);
-	return write_frame(v, pixels);
+	return write_frame(v, pixels, music + 2 * at, end - at);
 }
 
 bool clip_video_end(ClipVideo *v, bool keep) {
