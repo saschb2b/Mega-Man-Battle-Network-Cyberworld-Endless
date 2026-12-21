@@ -558,8 +558,9 @@ on where to report bugs and ideas: the project's GitHub page, with a QR
 code for a phone's camera. Any button skips them.
 
 On the title screen, press Start. **NEW GAME** starts a fresh run.
-With a save, the cursor starts on **CONTINUE**. It shows where you
-left off and takes you straight back. One step down, **RUNS** opens
+With a save, the cursor starts on **CONTINUE**. It shows the last run
+you played and its layer. For example, **02 L3** takes you to slot 02
+on layer 3. One step down, **RUNS** opens
 [your saved runs](#saving-and-losing). Press B on the menu to see the
 opening screen again, with your best depth and the game's version.
 
@@ -1484,8 +1485,9 @@ own folder, pack, HP, zenny and partner trip. Runs share your Library,
 unlocks, records, Archive and Virus Den. A win or a deletion ends just
 that run.
 
-An unfinished weekly dive has its own slot. **CONTINUE** goes back to
-the dive until it ends. **RUNS** still opens your personal runs.
+An unfinished weekly dive has its own slot in **RUNS**. You can resume
+it offline. If you have both kinds of save from an older build, the
+first **CONTINUE** picks your most recent playable personal run.
 
 To free a personal slot, highlight that run,
 press Start for **Manage**, choose **Abandon run** and confirm **Yes**.
@@ -1917,11 +1919,11 @@ the net.
 - **Busting.** After a battle won the band says your time and your place
   among the week's divers who fought the same battle.
 
-Your run in progress waits in its own save, untouched. While a dive is
-unfinished the title's CONTINUE takes you straight back onto its layer
-(it says "Dive L3"), linked to the Square again as you land, the others
-on the layer there and your crew forming again once you stand together;
-when the dive ends, won or deleted, CONTINUE is your run again. The
+Your personal runs wait in their own slots. If you played the dive
+last, **CONTINUE** shows its layer (for example **Dive L3**). You can
+also pick **Dive** in **RUNS**. Either way you land at your checkpoint.
+If the Square answers, you see the other divers on your layer and your
+crew forms again when you stand together. The
 portal also offers an unfinished dive: Keep diving, Start over or Not
 now. Divers don't trade.
 

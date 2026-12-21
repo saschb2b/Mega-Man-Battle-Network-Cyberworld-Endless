@@ -47,7 +47,8 @@ typedef struct {
 	uint8_t r_pulled;    /* the end to post: its dive pulled back once, the Board's mark */
 	uint8_t crew_fought, crew_won;   /* the dive in the slot: its crew's battles fought and won (issue #769; 0 in older files) */
 	uint16_t intro_week; /* the week whose first layer's words and act card were shown (issue #779; 0 none: an older file's) */
-	uint8_t spare[2];    /* (zero: the record's size a whole four) */
+	uint8_t older_slots; /* one bit per personal run played before this dive, zero in older saves */
+	uint8_t spare;
 	WeeklyStart start;   /* the dive in the slot: how it began (protocol v34; none kept in older files) */
 	WeeklyStart r_start; /* the end to post: how its dive began */
 } WeeklyRecord;
@@ -91,7 +92,7 @@ extern void (*weekly_end_pump)(void);
 /* The dive in the slot fought a crew's battle (director_crew_over): kept at once */
 void weekly_crew_battle(bool won);
 /* An unfinished dive in the slot: its checkpoint's layer (1 where it has
- * none yet), 0 none. The title's CONTINUE takes it up (issue #759). */
+ * none yet), 0 none. On RUNS even when CONTINUE is a personal run. */
 int weekly_unfinished(void);
 /* How often a dive was taken up again this session (weekly_continue): the
  * dive's link takes the Square up again for each one it finds itself

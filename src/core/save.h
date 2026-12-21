@@ -364,6 +364,9 @@ bool personal_start(int slot);
 bool personal_resume(int slot);
 bool personal_abandon(int slot);
 void personal_resumed(void);
+/* After a successful resume or a new checkpoint, order this run against
+ * the weekly dive. Kept in weekly.c so a dive leaves the profile alone. */
+void save_run_played(void);
 bool save_run(void);
 bool load_run(void);
 /* The run load_run read was saved with nine-bit folders where this build's

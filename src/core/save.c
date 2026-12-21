@@ -307,7 +307,8 @@ void personal_resumed(void) {
 	/* A lone Continue should not make a new cloud revision. */
 	bool changed = false;
 	for (int k = 0; k < PERSONAL_RUNS; ++k)
-		if (profile.recent[k] > profile.recent[profile.personal]) changed = true;
+		if (profile.recent[k] > profile.recent[profile.personal] ||
+			(k < profile.personal && profile.recent[k] == profile.recent[profile.personal])) changed = true;
 	if (!changed) return;
 	most_recent();
 	profile_save();

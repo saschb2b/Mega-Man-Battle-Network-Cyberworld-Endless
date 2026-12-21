@@ -2,12 +2,14 @@
 
 #include "audio.h"
 #include "platform.h"
+#include "weekly.h"
 
 /* Stable numbers even when a run ends in the middle. One New run entry
  * stands for all free slots. Only the cursor follows the last session. */
-void title_runs_read(TitleRuns *l) {
+void title_runs_read(TitleRuns *l, int failed_slot) {
 	*l = (TitleRuns){ .free_slot = -1 };
 	personal_list(l->slots);
+	if (failed_slot >= 0) l->slots[failed_slot].readable = false;
 	for (int k = 0; k < PERSONAL_RUNS; ++k) {
 		SavedRun *s = &l->slots[k];
 		if (!s->occupied) {
@@ -22,7 +24,18 @@ void title_runs_read(TitleRuns *l) {
 		}
 		l->order[l->count++] = k;
 	}
-	if (l->free_slot >= 0) l->order[l->count] = l->free_slot;
+	l->rows = l->count;
+	l->resume = l->latest;
+	l->dive = weekly_unfinished();
+	if (l->dive) {
+		const WeeklyRecord *w = weekly_record();
+		if (!l->slots[l->latest].readable || (w->older_slots & (1u << l->latest))) {
+			l->resume = RUNS_DIVE;
+			l->at = l->rows;
+		}
+		l->order[l->rows++] = RUNS_DIVE;
+	}
+	if (l->free_slot >= 0) l->order[l->rows++] = l->free_slot;
 }
 
 void title_runs_open(TitleRuns *l, int notice) {
@@ -46,7 +59,7 @@ static int tap_row(int start, int h, int rows) {
 	x -= P.core_x;
 	y -= P.core_y;
 	if (x < 7 || x >= 233) return -1;
-	if (y >= RUNS_INFO_Y - 2 && y < RUNS_INFO_Y + 12 && x >= 120) return PERSONAL_RUNS;
+	if (y >= RUNS_INFO_Y - 2 && y < RUNS_INFO_Y + 12 && x >= 120) return RUNS_MANAGE_TAP;
 	if (y < start || y >= start + h * rows) return -1;
 	return (y - start) / h;
 }
@@ -72,7 +85,7 @@ static void answer(TitleRuns *l) {
 	int notice = RUNS_INFO;
 	if (ok && l->yes && !btn_pressed(BTN_B)) {
 		notice = personal_abandon(l->order[l->at]) ? RUNS_REMOVED : RUNS_ERROR;
-		title_runs_read(l);
+		title_runs_read(l, -1);
 	}
 	title_runs_open(l, notice);
 	audio_sfx(notice == RUNS_REMOVED ? SFX_SELECT : SFX_CANCEL);
@@ -105,13 +118,13 @@ int title_runs_update(TitleRuns *l) {
 	if (l->page == RUNS_ASK) { answer(l); return RUNS_WAIT; }
 	if (l->page == RUNS_MANAGE) { manage(l); return RUNS_WAIT; }
 	if (btn_pressed(BTN_B)) return leave(l, RUNS_BACK);
-	int rows = l->count + (l->free_slot >= 0);
-	int tap = tap_row(RUNS_ROW_Y, RUNS_ROW_H, rows);
+	int tap = tap_row(RUNS_ROW_Y, title_runs_height(l), l->rows);
 	int old = l->at;
-	bool ok = choose(&l->at, rows, tap);
+	bool ok = choose(&l->at, l->rows, tap);
 	if (old != l->at) l->notice = RUNS_INFO;
-	if (l->at == l->count) return ok ? leave(l, RUNS_NEW) : RUNS_WAIT;
-	if (btn_pressed(BTN_START) || tap == PERSONAL_RUNS) {
+	if (l->order[l->at] == RUNS_DIVE) return ok ? leave(l, RUNS_RESUME) : RUNS_WAIT;
+	if (l->at >= l->count) return ok ? leave(l, RUNS_NEW) : RUNS_WAIT;
+	if (btn_pressed(BTN_START) || tap == RUNS_MANAGE_TAP) {
 		l->page = RUNS_MANAGE;
 		l->notice = RUNS_INFO;
 		l->action = 0;
@@ -126,6 +139,10 @@ int title_runs_update(TitleRuns *l) {
 void title_runs_describe(const TitleRuns *l, FILE *f) {
 	fprintf(f, "slots %d\n", l->count);
 	if (!l->open) return;
+	if (l->order[l->at] == RUNS_DIVE) {
+		fprintf(f, "slot dive\nslotdepth %d\n", l->dive);
+		return;
+	}
 	const SavedRun *s = &l->slots[l->order[l->at]];
 	fprintf(f, "slot %d\nslotdepth %d\nslotseeded %s\nslotframes %u\n", l->order[l->at] + 1,
 		s->readable ? s->run.depth : s->occupied ? -1 : 0, s->typed ? "yes" : "no", (unsigned)s->frames);

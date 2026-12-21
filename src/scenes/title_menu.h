@@ -16,6 +16,7 @@ typedef struct {
 	int frame;         /* negative during the lift, 0 when input opens */
 	bool dive;         /* CONTINUE's run an unfinished dive (issue #759) */
 	int count;         /* personal checkpoints, including unavailable slots */
+	int slot;          /* CONTINUE's number on RUNS, 0 for a dive */
 } TitleMenu;
 
 /* A saved game adds two rows. CONTINUE goes straight in, RUNS chooses. */

@@ -102,8 +102,9 @@ whole set to keep.
 | Returnal [cycle] | Suspend a cycle between sessions while living with its outcome. | Each run has one current checkpoint. Keep it through a failed load. End only that run on defeat. |
 | The Long Dark [survival] | Keep Feats and achievements through a change that left older Survival saves incompatible. | Check an older deep run itself, including its return point and equipment. |
 
-Three runs fit the PET without scrolling. The title keeps the count
-beside RUNS. An earlier design made CONTINUE open the list only for
+Three personal runs and the unfinished dive fit the PET without
+scrolling. Four rows use 16 pixels each, shorter lists 20. The count
+beside RUNS tracks the three personal slots. An earlier design made CONTINUE open the list only for
 multiple personal runs. With a single run or a weekly dive, managing
 a run then meant finding it in Options. Keeping RUNS on the title
 gives it one place whenever there is a save.

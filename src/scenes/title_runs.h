@@ -1,4 +1,4 @@
-/* The personal checkpoints under CONTINUE and Options > Game > Runs. */
+/* Personal checkpoints and the unfinished weekly dive on the title. */
 #ifndef CW_TITLE_RUNS_H
 #define CW_TITLE_RUNS_H
 
@@ -8,16 +8,20 @@
 enum { RUNS_WAIT, RUNS_BACK, RUNS_NEW, RUNS_RESUME };
 enum { RUNS_LIST, RUNS_MANAGE, RUNS_ASK };
 enum { RUNS_INFO, RUNS_FULL, RUNS_REMOVED, RUNS_ERROR };
-enum { RUNS_ROW_Y = 37, RUNS_ROW_H = 20, RUNS_INFO_Y = 105, RUNS_ANSWER_Y = 140 };
+enum { RUNS_DIVE = -1, RUNS_MANAGE_TAP = PERSONAL_RUNS + 1 };
+enum { RUNS_ROW_Y = 37, RUNS_INFO_Y = 105, RUNS_ANSWER_Y = 140 };
 
 typedef struct {
 	SavedRun slots[PERSONAL_RUNS];
-	int order[PERSONAL_RUNS], count, latest, free_slot, deepest;
+	int order[PERSONAL_RUNS + 1], rows, count, latest, free_slot, deepest;
+	int dive, resume;   /* dive depth (0 none), CONTINUE slot or RUNS_DIVE */
 	int page, at, action, notice, frame;
 	bool open, yes;
 } TitleRuns;
 
-void title_runs_read(TitleRuns *list);
+static inline int title_runs_height(const TitleRuns *l) { return l->rows > 3 ? 16 : 20; }
+
+void title_runs_read(TitleRuns *list, int failed_slot);
 void title_runs_open(TitleRuns *list, int notice);
 int title_runs_update(TitleRuns *list);
 void title_runs_draw(const TitleRuns *list, int x, int y);

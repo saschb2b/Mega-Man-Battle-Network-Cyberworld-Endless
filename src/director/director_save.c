@@ -240,6 +240,7 @@ void keep_gift_reroll(void) {
 	if (held_stands()) {
 		an = held_note;
 		save_queue_release();
+		save_run_played();
 		held_kind = 0;
 	} else if (!save_read_blob_upto("run.act", ACT_NOTE_MAGIC, &an, sizeof an) || an.seed != run.seed || an.act != 0) return;
 	an.gift_rerolled = 1;
@@ -262,7 +263,7 @@ void save_checkpoint(void) {
 	held_forget();
 	/* Persist the personal clock even on a layer with no new finds. */
 	if (!save_slot_weekly()) profile_save();
-	checkpoint_files();
+	if (checkpoint_files()) save_run_played();
 	++saves;
 }
 
@@ -367,6 +368,7 @@ bool director_suspend(void) {
 		/* (with a talk open: the run as it stood before it) */
 		if (!held_stands()) return false;
 		if (!save_slot_weekly()) profile_save();
+		save_run_played();
 		save_held_write();
 		held_kind = 0;
 		return true;
@@ -482,6 +484,7 @@ bool director_resume(void) {
 	if (emu_load_state(path)) {
 		layer_resume_music(same || home);
 		personal_resumed();
+		save_run_played();
 		lock_run();
 		partner_equip();
 		/* (the layer was built before the state held MegaMan's max HP:

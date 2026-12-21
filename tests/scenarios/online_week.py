@@ -6,8 +6,8 @@ split by walking together and apart, four at most, and a battle of one
 fought by both unasked (issue #715) and through a dropped link (issue
 #180), a crew formed again after one diver's link came back (#180) and
 however long it was away (#751), the Board's posts of the week,
-a dive left by a quit (CONTINUE is the normal run's, as it was, and the
-portal offers the dive again), and the server gone on a dive, which goes on
+CONTINUE and RUNS with a dive and a personal checkpoint, and the server
+gone on a dive, which goes on
 alone and links again once it is back (#751).
 
 The week's net is the server's own (its seed from its key and the calendar
@@ -698,9 +698,8 @@ MANY['dive-end-on-the-board'] = dict(CAST, START=FRAGILE, GAMES={'beta': online.
 ))
 
 
-# CONTINUE on an unfinished dive goes straight back in (issue #759, the owner's call of 22 November 2026): the game
-# closed on the dive's first layer, the title's CONTINUE says the dive and takes it up at its checkpoint, the link
-# taken up with it; deleted there, the dive over, CONTINUE is the normal run's again, as it was before the dive.
+# After a dive, CONTINUE returns there and takes up its link again.
+# Once the dive ends, the personal run at the gate is still there.
 TITLE = online.HOME.replace('--scene home', '--scene title')
 
 
@@ -708,6 +707,25 @@ def back_in(game=''):
     """The game closed and started at its title, CONTINUE: on the dive's layer again."""
     return online.at(game, ('restart', TITLE), ('repeat', 'press START; wait 40', 'title=menu'), ('expect', 'cursor=continue'),
                      ('expect', 'divesaved=1'), ('repeat', 'press A; wait 40', 'scene=emu'), ('until', 'where=layer', 1200))
+
+
+# Both checkpoints stay reachable after losing the connection. Change
+# which one was played last, restart, and take CONTINUE both ways.
+MENU = [('restart', TITLE), ('repeat', 'press START; wait 40', 'title=menu'), ('expect', 'cursor=continue')]
+RUNS = [('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'title=runs')]
+PLAY = ('repeat', 'press A; wait 40', 'scene=emu')
+MANY['continue-last-played'] = dict(CAST, STEPS=online.course(
+    online.into_square(), dive(), ('server', 'stop'),
+    *MENU, *RUNS,
+    ('repeat', 'press UP; wait 6', 'slot=1', 3),
+    PLAY, ('until', 'where=town', 1200), ('expect', 'dive=none'),
+    *MENU, PLAY, ('until', 'where=town', 1200), ('expect', 'dive=none'),
+    *MENU, *RUNS, ('expect', 'slot=1'),
+    ('do', 'press DOWN; wait 6; press START; wait 6'),
+    ('expect', 'slot=dive'), ('expect', 'slotdepth=1'),
+    PLAY, ('until', 'where=layer', 1200), ('expect', 'dive=on'),
+    *MENU, PLAY, ('until', 'where=layer', 1200), ('expect', 'dive=on'),
+))
 
 
 MANY['dive-kept-apart'] = dict(CAST, STEPS=online.course(
