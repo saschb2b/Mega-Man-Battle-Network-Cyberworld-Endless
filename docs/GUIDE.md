@@ -1533,6 +1533,11 @@ The game renders the video with battle music and sound effects only when
 you ask. **B** cancels the export. You can try again while the result is
 open. Leave the result and the game forgets the unsaved battle.
 
+The clip opens with MegaMan in his first fighting form and colours,
+facing the enemies in that battle. A faint gold infinity mark stays in
+the top right during play. Pause on the closing logo to scan the QR
+code for the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/).
+
 **On Android**, the game compresses stereo sound during export to keep
 the file small. Stay on **RESULT**. When **Saved** appears, press
 **SELECT** again for **Share video**. Choose an app, such as Discord,

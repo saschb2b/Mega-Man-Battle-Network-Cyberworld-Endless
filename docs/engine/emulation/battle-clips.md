@@ -8,6 +8,9 @@ sources:
   - { id: clip, resource: "src/emu/battle_clip.c", title: "Battle lifetime, export and prompts" }
   - { id: tape, resource: "src/emu/battle_tape.c", title: "Inputs and host changes on the original and playback cores" }
   - { id: video, resource: "src/emu/clip_video.c", title: "Frame conversion, H.264 and the playback core's stereo sound" }
+  - { id: lineup, resource: "src/emu/clip_match.c", title: "Opening roster and battle picture" }
+  - { id: cards, resource: "src/emu/clip_card.c", title: "Matchup, watermark and closing animation" }
+  - { id: brand, resource: "tools/clip_brand.py", title: "Title artwork, download QR and original music" }
   - { id: android, resource: "android/app/src/main/java/io/github/saschb2b/cyberworldendless/GameActivity.java", title: "Android chooser launched by shareReplay" }
   - { id: provider, resource: "android/app/src/main/java/io/github/saschb2b/cyberworldendless/ReplayProvider.java", title: "Single movie read grant and attachment metadata" }
   - { id: manifest, resource: "android/app/src/main/AndroidManifest.xml", title: "Private provider and per-build authority" }
@@ -33,6 +36,16 @@ middle of a frame, change registers, halt the CPU or redirect a call.
 execution order. It remembers a changed cartridge page just before its
 first write, so it can recover the opening cartridge without making a
 second copy at every encounter. [^tape]
+
+The roster comes from the live opponents when the first Custom screen
+or fight opens. The fight phase can still be showing a transformation.
+Once the battle clock starts, the client keeps one rendered picture
+and its [standing sprite mask](../stereo.md) in memory, 192,000 bytes
+plus the bounds. Matching bodies to their starting panels keeps the
+first turn's form and [colours](../../game/looks.md), even after a
+deletion. HP plates and the chip queue stay out of the matchup. If
+the picture is unavailable, the names still introduce the fight.
+[^lineup] [^cards]
 
 No frame encoder, file or server runs for the replay during play. The
 input and effect log has a 16 MiB allocation guard in case the game sits
@@ -60,7 +73,22 @@ and leaves the fight available to try again. [^clip]
 On a win the recording includes up to two seconds of RESULT, ending
 sooner if the player asks to save. The replay skips a solid opening
 screen and the sound that went with it. It keeps flashes during the
-fight. The last picture comes from the same core as the rest. [^clip]
+fight. The last battle picture comes from the same core as the rest.
+Only after the blank check does the exporter blend a small gold infinity
+into the upper right of the movie. [^clip] [^cards]
+
+The opening borrows the pickup and title hook from *Follow Me*, the
+0.29.0 trailer. The band hits as the silhouettes reveal the fighters.
+The logo keeps the trailer’s F minor ninth, with the celesta and steel
+pan answering the hook as the words arrive beside a steady download QR.
+The cards take 66 and 48 pictures at 30 per second. Both cues use the
+movie’s own 32 kHz, 16-bit stereo clock. The exporter ramps the battle
+sound over four milliseconds at each cut and uses the same encoder for
+the whole movie. The game never needs the FluidR3 GM soundfont.
+To rebuild `src/emu/clip_brand.h`, `clip_opening.h` and `clip_closing.h`,
+run `python3 tools/clip_brand.py` with Pillow, qrcode 8.2 and the
+`cyberworld-music` Docker image.
+[^cards] [^video] [^brand]
 
 [Minih264](../../code/third-party.md) encodes one 240 by 160 picture
 per two GBA frames, about 30 pictures a second. Every frame contributes
