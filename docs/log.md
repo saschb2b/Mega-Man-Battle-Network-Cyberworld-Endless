@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Creation**: research/friendship-in-games.md (BN6 NetCafes, the children's plans and friendship in other games), game/netcafe.md (a proposed gathering place and friendships that change what happens between visits), game/by-the-ducks.md (links the reunion to the café).
 * **Update**: world/level-design/red-data.md (the Discord suggestion, owner's call and three games), code/layer.md (the crystal and its scripts), design/field.md (the hidden prize and safe choice), game/economy/subchips.md (Untrap's use), game/economy/measuring.md (risking every crystal), game/pet.md (Untrap in advance), GUIDE.md (how to open Red Data), devtools/scenarios.md (the red crystal and trap state), rom/net-maps.md (palette and collection), rom/pet-and-second-screen.md (Untrap's flag), research/sources.md (how it was checked).
 * **Creation**: research/lan-and-friends.md (how the school friends and Navis speak and help each other in BN1 to BN6), game/by-the-ducks.md (a proposed reunion in Central Town and Lan's HP).
 * **Update**: game/economy/subchips.md (Aguiargo 100's three healing tiers, four other games and the owner's decision), game/pet.md (actual HP gain), game/progression/before.md (the spent patch), world/home/home-shop.md (one heal per act), world/home/jobs.md (dealer availability during a vow), research/sources.md (the player's report), rom/scripts-and-shops.md (stock and prices), rom/pet-and-second-screen.md (item rows, text and recovery), code/director.md (the PET hooks), code/layer.md (a counter's sale).

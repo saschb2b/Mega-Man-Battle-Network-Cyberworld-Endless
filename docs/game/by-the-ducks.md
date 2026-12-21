@@ -4,7 +4,7 @@ title: "By the Ducks"
 description: "A proposed reunion for Lan’s two groups of school friends, where a walk through Central Town changes who plays tag with MegaMan in Lan’s HP."
 tags: [game, design, events, home, friends, story]
 status: draft
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:31:30Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:49:58Z }
 sources:
   - id: brief
     resource: "Owner's request of 21 December 2026 to explore Lan's school friends, their shared history and how their Navis could help MegaMan"
