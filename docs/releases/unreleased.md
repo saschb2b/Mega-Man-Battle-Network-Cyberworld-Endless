@@ -72,6 +72,8 @@ From V2 you can go through V3 to SP or through Rare to Rare 2. Earn both paths, 
 
 The Jukebox starts empty. The first Mystery Data on each new layer adds a recording alongside your usual find while there are songs left to collect. You keep it even if your run ends there. Weekly finds stay in the week's dive.
 
+Double Team DS tracks sound clearer in the Net. On New 3DS an extra frame of audio helps the music keep playing through brief slowdowns.
+
 There are 37 songs with BN6, 35 more with BN5 and 34 more with BN4. The last ten numbered tracks have names now. With BN5 installed, Beach Day plays as you arrive. Put on **Green Town** for Mettaur or **Virus Busting** for Gunner. Watch for the big jump and the hearts.
 
 ### The Chip Archive saves dinner
@@ -145,6 +147,14 @@ The downstairs TV plays the full MegaMan NT Warrior opening, silently, from the 
 ---
 
 ## 🛠️ Updates
+
+### Keep three runs at once
+
+<p align="center"><img src="../screenshots/saved-runs.png" width="480" alt="RUNS shows an Endless run on layer 12 and a short run on layer 1 with its last play date and time"></p>
+
+Leave an Endless run on layer 12 and try a short net in slot 02. **CONTINUE** shows the slot or Dive and layer you played last. Pick **RUNS** to check the date and time or switch runs. An unfinished weekly dive has its own place on the list, even offline.
+
+Older saves show **File date** when the last play time is unknown. If you have both kinds of save when you update, CONTINUE picks the most recent playable personal slot first.
 
 ### See the download through
 

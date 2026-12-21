@@ -90,6 +90,14 @@ covers the controls.
   checkpoint reserves the slot. Neither browsing nor a failed load
   creates a replacement.
 
+The selected run shows its last play date and time in local time.
+A successful resume or a checkpoint records the device clock to the
+minute. A held checkpoint counts when released. The title reads older
+checkpoints without changing them. For those it labels the state's
+modification time **File date**, since a copy can change it. With
+neither time available it says **Unknown**. CONTINUE follows the order
+of play even if the device clock changes.
+
 The shared profile keeps the Library, Archive, Virus Den, records and
 setup unlocks. Its original live fields still describe the selected run.
 `RunNotes` parks the others' play time, open and typed-seed flags, duel,
@@ -107,8 +115,9 @@ keeps the run's equipment, world, battle tally and partner trip.
 to eight buttons, [Save screens elsewhere](saves-screens.md) has why).
 Options' kin: the pages CLOUD, CODE and FILE as its tabs, turned by L
 and R or a tap (no row where the system has FILE alone: the PSP, a 3DS
-build without libcurl); a strip under them, THIS DEVICE with the run
-("Layer 4, Act 2", its area where it fits) and the record ("3 runs, best
+build without libcurl). The THIS DEVICE strip shows the run and the
+latest recorded play date across personal slots and the weekly dive.
+A tall strip also shows the record ("3 runs, best
 Layer 9", or "No runs yet", which a first start's device, its `savedata/`
 not yet made, reads too: `backup_local_info` takes a missing folder for
 no saves, never "Damaged", unless an import cut short left it missing);
@@ -139,9 +148,9 @@ keeping them alike, one name each.
 
 **Compare.** THIS DEVICE and THE FILE (THE CODE, THE CLOUD: whatever
 brought them) side by side, each with its run,
-area, runs and best, and the system and date it was last played on
-("Android, 10-13 09:12": the system's name, never the device's or the
-host's). A note says what USE THOSE replaces and that UNDO IMPORT
+area, runs and best. A dated save shows the system in the heading
+and the latest play date below. Older copies show the system and
+transfer time together. A note says what USE THOSE replaces and that UNDO IMPORT
 brings it back; where the file is the automatic copy's own and the copy
 is on, it adds that KEEP THESE writes this device's saves over the copy;
 where it is the cloud's, that KEEP THESE sends this device's saves to the
@@ -174,6 +183,7 @@ The file holds only the progress files under `savedata/`:
 | Files | What they hold |
 | --- | --- |
 | `profile.sav` | Runs, records, unlocks and the Library |
+| `played.sav` | Three unsigned 32-bit UTC timestamps in slot order, seconds since 1970, zero for unknown (`CWPD`). The dive uses the first entry in its own `weekly-played.sav`. |
 | `rivals.sav`, `battle.sav` | The rival and guardian records, and the last two fights' virus families for [encounter rotation](../game/progression/encounter-groups.md#after-gregar) |
 | `run.sav`, `run.state` | The current run and its emulator checkpoint |
 | `run.make`, `run.area`, `run.seen`, `run.folder`, `run.act`, `run.dark`, `run.souls`, `run.board`, `run.lib`, `run.tally`, `run.data` | The checkpoint's generation version, area and the rest of the run's data (`run.act`: what the director knows of the act, where the checkpoint was saved and the random battles fought on its layer, so a CONTINUE goes on with the layer's next battle, [Encounter groups](../game/progression/encounter-groups.md). At home bytes 40–51 hold the [archive report](../game/meta/archive.md) until read. Bytes 52–135 hold the short walk, the first two families met and the call's progress for [the rebuilt Net](../game/progression/structure.md#the-last-command). Bytes 136–139 hold the [rescue](../game/progression/structure.md#the-fight-he-lost) stage and HP lent. Byte 140 keeps the third family of a trio, zero in an older note. Bytes 144–147 keep the spent [gift reroll](../game/reward-pick.md#dive-gift). The note takes 148 bytes. A spare byte of the walk records the [ambush](../game/bosses/sequence.md#the-empty-arena) visitor at his crystal until the next layer. The two replies start from the checkpoint after the debit and the one before the credit. Older notes read with their missing tail zeroed. The profile keeps the facing and depth of the last personal Endless loss in three previously reserved bytes at 1673–1675. `run.lib`: a dark layer's liberation board as it stood, [Liberation Missions](../game/liberation/overview.md); `run.tally`: its economy's counts, [Economy](../game/economy/overview.md); `run.data`: the viruses it deleted by family, which join the profile's battle data as it ends, [the Battle Lab](../game/battle-lab.md)) |
@@ -287,8 +297,8 @@ profile's size are the same in both slots; the slot's profile is a
 
 The carrier, automatic copy, Undo and recovery move the whole set.
 `backup_progress_name` admits only the listed names. At capacity that is
-42 personal files, two shared records, 16 weekly files, the weekly record
-and the manifest, 62 of 64 entries. `backup_info.c` checks each personal
+42 personal files, three shared records, 17 weekly files, the weekly record
+and the manifest, all 64 entries. `backup_info.c` checks each personal
 run against its own state. The deepest personal checkpoint supplies the
 manifest's layer, act and area. The newest layer maker and any need for
 BN5 apply across slots. The list of depths is read from the files. A

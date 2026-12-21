@@ -456,8 +456,9 @@ def frame(binary, args, env, at, out, whole=0):
     tmp = os.path.join(ROOT, '.build', 'before', 'shot')
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(os.path.join(tmp, 'data'))
-    if out in build.SCREENSHOT_PREP and prepared(binary, *build.SCREENSHOT_PREP[out]):
-        sys.exit(f'{out}: the run before it failed')
+    for session in build.screenshot_sessions(out):
+        if prepared(binary, *session):
+            sys.exit(f'{out}: the run before it failed')
     saved = {k: os.environ.get(k) for k in env}
     os.environ.update(env)
     try:

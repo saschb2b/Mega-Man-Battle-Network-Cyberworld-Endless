@@ -6,9 +6,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 ## Unreleased
 
 - **Keep three runs at once.** Leave an Endless run on Layer 82 and
-  try a fresh folder in a short net. **CONTINUE** takes you straight
-  back. Pick **RUNS** just below it to switch. Your Library and unlocks
-  stay with you. The week's dive still has its own slot.
+  try a fresh folder in a short net. **CONTINUE** shows the slot or
+  Dive and layer you played last. Pick **RUNS** to check dates, switch
+  slots or return to an unfinished weekly dive offline. Your Library
+  and unlocks stay with you.
 
 - **Lan's HP has a new boardwalk.** Go straight from the blue pad to
   the pink one, or climb either staircase to the Sky Garden. A bridge
@@ -37,6 +38,8 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   collect. There are 37 with BN6, 35 more with BN5 and 34 with BN4.
   The Jukebox starts empty, gives the last ten numbered tracks names
   and plays in the Den. Put on Green Town and watch Mettaur dance.
+  Double Team DS music comes through more clearly in the Net. The
+  New 3DS keeps an extra frame of audio ready for brief slowdowns.
 - **The Chip Archive saves dinner.** On the way home from a Guardian,
   Mr.Prog files one spare per missing code. He checks all three folders
   and sets aside food for your partner's next form. Turn Auto off,

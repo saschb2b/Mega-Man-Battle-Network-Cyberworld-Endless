@@ -1643,6 +1643,16 @@ FIRST_HAND_IN = '330:,6:A,94:,6:A,94:,6:A,94:,6:A,94:,0:battle,250:,'
 # (a screenshot's run that another runs before it in the same data folder:
 # its options, environment and frames)
 SCREENSHOT_PREP = {
+    # Two sessions in the same folder. Park an Endless run, then take
+    # NEW GAME from the title through Lan's HP to a second checkpoint.
+    'saved-runs': [
+        (['--scene', 'emu', '--run-depth', '12', '--seed', '3', '--dev', 'quiet',
+          '--input', '160:,' + '4:A,16:,' * 32], {}, 930),
+        (['--scene', 'title', '--seed', '120', '--dev', 'quiet', '--input',
+          '60:,4:START,50:,4:UP,15:,4:A,40:,4:START,220:,' + '4:A,16:,' * 36 +
+          '0:place -40 -8 7,10:,6:R,500:,' + '4:A,16:,' * 20 +
+          '0:place 267 0 1,10:,25:UP+RIGHT,180:,' + '4:A,26:,' * 40], {}, 3900),
+    ],
     # (MegaMan loses to ElecMan, at 1 HP from the first hit: the record his
     # next meeting speaks from)
     'guardian-memory': (['--scene', 'emu', '--run-depth', '3', '--seed', '7', '--net-biome', '11', '--guardian', '2', '--dev', 'fragile'],
@@ -2075,6 +2085,8 @@ SCREENSHOTS = [
     ('notice', ['--scene', 'intro'], [(230, 'notice')], {}),
     # (the title's menu after START, OPTIONS under NEW GAME and CONTINUE; the
     # PET's menu in Lan's room, Options in Comm's row)
+    ('saved-runs', ['--scene', 'title', '--size', '240x160', '--input', '60:,4:START,50:,4:DOWN,14:,4:A,48:'],
+     [(178, 'saved-runs')], {}),
     ('title-menu', ['--scene', 'title', '--input', '60:,4:START,50:'], [(110, 'title-menu')], {}),
     ('pet-options', ['--scene', 'town', '--seed', '2', '--input', HOME_PAGED + '6:START,60:'], [(590, 'pet-options')], {}),
     # (SELECT on the title: Options on its Display page, its scene being
@@ -2652,6 +2664,12 @@ def two_screens(top, bottom):
     return im
 
 
+def screenshot_sessions(name):
+    """The sessions to play in one data folder before taking a picture."""
+    prep = SCREENSHOT_PREP.get(name, [])
+    return prep if isinstance(prep, list) else [prep]
+
+
 def screenshot_prep(args, env, frames):
     """The run a screenshot's needs before it (SCREENSHOT_PREP), headless in
     the same data folder, on BN6's ROM alone: nonzero if it failed."""
@@ -2697,8 +2715,9 @@ def screenshots(only=None):
         # (the whole screen, the touch controls on it, where the canvas has the game alone)
         shot = '--screen-shot' if whole and not dual and not alone else '--shot'
         second = ['--second-shot', ','.join(f'{f}:/src/.build/screenshots/{n}-second.bmp' for f, n in frames)] if dual or alone else []
-        if name in SCREENSHOT_PREP and screenshot_prep(*SCREENSHOT_PREP[name]):
-            return 1
+        for session in screenshot_sessions(name):
+            if screenshot_prep(*session):
+                return 1
         saved = {k: os.environ.get(k) for k in env}
         os.environ.update(env)
         # (the ROMs screen: both ROMs, and the saves where a Linux player's
