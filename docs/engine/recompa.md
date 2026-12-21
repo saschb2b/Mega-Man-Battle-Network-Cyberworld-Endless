@@ -17,7 +17,10 @@ APK in the releases, guessing the rest: "Megaman Battle Network", a static
 recompilation, BN5 and BN4 optional. What it shows and asks for now comes
 from `recompa.json` at the repository's root, which the release workflow
 attaches to every release beside the APK (`.github/workflows/release.yml`,
-Checksums). Recompa reads the latest release's file every few hours; the
+Checksums). Recompa reads the latest release's file every few hours, and
+its maintainer approves a changed one before the listing follows it (at
+19:14 UTC on 2026-12-21 the catalog still showed the guesses, three hours
+after v0.29.1 carried the file); the
 file's rules are its developer guide (https://recompa.app/recompa-agent.md)
 and its schema (https://recompa.app/schema/recompa.json, which the file
 names, so an editor checks it as it is written).
@@ -42,8 +45,12 @@ names, so an editor checks it as it is written).
   at once, as for any folder (android/README.md).
 
 The game needs nothing of Recompa's: no SDK (its library wants Android 7,
-the game runs from 5), and the game's own update still works beside
-Recompa's, as both install the same signed APK from the same release.
+the game runs from 5). Since 0.29.1 the game installs no update itself
+and its notice opens the download page ([The game's own updates](updates.md)),
+which offers Recompa and Obtainium, an app that follows any GitHub
+repository's releases (`obtainium://add/` and the repository's address),
+for players who want each new version installed without coming back.
+Both install the same APK signed with the release key, so the saves stay.
 
 ## Why not Google Play
 

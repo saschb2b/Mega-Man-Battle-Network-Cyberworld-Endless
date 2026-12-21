@@ -2,7 +2,7 @@
 title: Android
 summary: Androidのスマホ、タブレット、携帯ゲーム機で遊ぶCyberworld Endless。APKは1つ、ROMは選んだフォルダから読み、タッチかコントローラーで操作。新しいバージョンが出るとゲーム内でお知らせ。
 categories: Systems
-sources: docs/GUIDE.md, android/README.md, docs/code/platforms.md, docs/engine/updates.md
+sources: docs/GUIDE.md, android/README.md, docs/code/platforms.md, docs/engine/updates.md, docs/engine/recompa.md
 image: shots/launcher-phone.png
 caption: スマホでのROMの画面。エグゼ6とエグゼ5が枠に入っている
 infobox:
@@ -12,7 +12,7 @@ infobox:
   ROM: [[ROMs_screen|ROMの画面]]で選んだフォルダ。アプリのストレージにコピー
   セーブ: アプリのストレージ。コピー`cyberworld-endless.cwsave`はROMのフォルダ
   オンライン: すべて
-  アップデート: ダウンロードページから
+  アップデート: ダウンロードページ、RecompaかObtainium
   対応開始: {{v|0.3.0}}
 ---
 **Android**版のCyberworld Endlessは、Android 5以降のスマホ、タブレット、Android携帯ゲーム機向けの1つのAPKです。ROMはプレイヤーが選んだフォルダから読み、タッチかコントローラーで遊びます。2画面の携帯ゲーム機では、もう1つの画面がPETになります。
@@ -25,6 +25,8 @@ infobox:
 4. **PLAY**でゲームが始まります。
 
 Android 11以降では、アプリはDownloadフォルダそのものを選べません。Download/ROMsのように中にフォルダを作ってROMを入れるか、**ADD FILES**をタップして、エグゼ6とほかのROMをまとめて選びます（1つを長押しすると複数選べます）。
+
+ほかのアプリをリリースから入れるAndroidアプリ、[Recompa](https://recompa.app)と[Obtainium](https://obtainium.imranr.dev)でもインストールでき、その後はゲームのGitHubのリリースから新しいバージョンも、ダウンロードページに行かずに入ります。どちらでも、ダウンロードページからのアップデートと同じくセーブはそのまま残ります。
 
 ## ROMとセーブ
 
@@ -44,7 +46,7 @@ Android 11以降では、アプリはDownloadフォルダそのものを選べ�
 
 ## メモ
 
-- **[[Updates|アップデート]]**の画面で**Open site**を選ぶと、ブラウザーで公式ダウンロードページが開きます。Android版のAPKをダウンロードして開き、Androidの画面で更新を確認してください。ゲームにアプリのインストールを許可する必要はありません。
+- **[[Updates|アップデート]]**の画面で**Open site**を選ぶと、ブラウザーで公式ダウンロードページが開きます。Android版のAPKをダウンロードして開き、Androidの画面で更新を確認してください。ゲームにアプリのインストールを許可する必要はありません。RecompaかObtainiumで入れたアプリは、新しいバージョンをそちらから受け取ります。
 - アプリがインターネットの権限を求めるのは、[[Net_Square|ネットスクエア]]、[[Anonymous_statistics|匿名の統計]]、新しいバージョンの確認のためです。
 - Androidでは、コントローラーの振動はまだありません。
 
