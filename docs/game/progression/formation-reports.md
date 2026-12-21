@@ -5,6 +5,9 @@ description: "BN4–6 player reports on dodging, cover and target order, with th
 tags: [game, progression, multirom]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:23:33Z }
 sources:
+  - id: openings
+    resource: "Owner's call on wall and artillery, tests/scenarios/echo_rebuild.py and src/dev/pacing_groups.c"
+    title: "Layer 23 before and after c68a81c2f, and the same 38,000 draws on 21 December 2026"
   - id: players
     resource: "r/BattleNetwork discussions and Marathon Recaps play reports linked below"
     title: "Which encounters caused trouble and how players responded"
@@ -128,19 +131,48 @@ cannot justify adding a bonus here.
 DarkMech and PulsBulb both carry `tough`, which excludes the
 pair from ordinary rebuilt groups. A measured pair can have no draws.
 
-**Wall and artillery** is the clearest place to check the opening.
-In `src/core/groups.c`, `group_place` puts the first member in the
-middle row and the second in the top row. Of 6,619 such draws, none
-started on a shared row and 909 put both in the rear column. A wall
-can demand attention there, but it cannot intercept a straight shot
-at its partner on the opening panel.
+## The opening on layer 23
 
-For example, seed `0xEC0AB99A`, layer 17, draw 2 has an area record
-with Dominerd in front of CanGard on the middle row. Seed `0xEC0FEBBF`,
-layer 23, draw 1 starts Dominerd at the front in the middle and Catack
-at the rear on top. Both use a non-EX Dominerd. Only the first starts
-with a body in the firing line. [Separate rows after Gregar](encounter-groups.md#after-gregar)
-are intentional. This comparison leaves that rule, caps and counts intact.
+On seed `0xEC0FEBBF`, draw 1, Catack starts at the back on the top
+row. Dominerd used to start at the front in the middle. Now the
+[rebuilt guard](encounter-groups.md#cover-on-a-rebuilt-net) starts
+directly in front of Catack. A straight shot at Catack has to get
+past Dominerd or wait for it to move. The opening lasts only until
+an enemy moves. The [scenario](../../devtools/scenarios.md)
+`echo-rebuild/wall` checks the same two enemies and 290 HP after a
+CONTINUE. Their starting panels changed from (4, 2) and (6, 1) to
+(4, 1) and (6, 1).
+
+There is a precedent in an area record. Seed `0xEC0AB99A`, layer 17,
+draw 2 has Dominerd in front of CanGard on the middle row. Both
+examples use a non-EX Dominerd. Neither needs active interception.
+
+In the original 38,000 draws, all 6,619 wall formations had separate
+rows. In 909, both roles started in the rear column. Repeating the
+same draws with cover gave these results.
+
+| Wall and artillery | Fights | Result |
+| --- | ---: | --- |
+| First Net | 123 | Original rows |
+| Rebuilt, first slot in the middle or rear column | 4,052 | Original rows |
+| Rebuilt, front guard with a special panel in the way | 266 | Original rows |
+| Rebuilt, front guard with a plain or cracked panel | 2,178 | Guard moved to the top row |
+
+The changed openings were 177 pairs and 2,001 trios. I checked the
+target against the [battlefield table](../../rom/battle.md) for all
+2,444 front guards. Every draw kept its field, families, versions,
+count and signature. The V1 cost and pressure tables still use the
+original positions. They cannot say how much HP this opening costs.
+
+The [pacing report](../../devtools/pacing-report.md#community-formations)
+now counts the named pairs on each run of the tool. Its samples are
+separate from the 38,000 draws. In act 4 of rebuilt Nets, the share
+of groups with a measured V1 pair addition rose from 42 of 398 at
+layer 29 to 264 of 400 at layer 200 and 356 of 400 at layer 941.
+The first Net has dips. In ordinary arcs, 369 of 7,200 fights in
+act 3 had such a pair, then 33 of 2,400 in act 4, where the cost cap
+falls. Treat this as a check on which combinations come through.
+It does not measure player losses.
 
 ## What to look for as the layers get harder
 

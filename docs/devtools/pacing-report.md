@@ -109,3 +109,30 @@ battles and guardians were past their band, the territories' included,
 and how many layers and acts were past theirs; after a change to the
 bands, the areas, the encounter code or the generator's walk, both
 numbers should stay 0.
+
+## Community formations
+
+The [player examples](../game/progression/formation-reports.md) have
+a table in `src/dev/pacing_groups.c`. It reuses the draws above.
+
+- **Area** counts 200 ordinary records per area from the reward
+  comparison at the middle of each act, or the Nest's sole layer.
+- **Arc** counts every ordinary beat in the first Net's layer table,
+  grouped by act. It excludes Server challenges.
+- **Rebuilt** counts generated groups at each sampled depth in act 4.
+  A retained local rare stays in the separate rare count.
+
+Each column counts fights. A trio can match several columns, each
+at most once. **Extra** counts a pair of different families with a
+measured V1 addition to pressure or cost. **Cover** counts walls
+that start in front of their partner out of all wall templates.
+The remaining columns track the named pairs. For DarkMech with
+BigHat, V1 and SP count the BigHat version. For Catack with wind,
+V1 counts the base WindBox. These are possible interactions.
+The report cannot tell us whether the attack happened or a player
+had time to react.
+
+`OVER` includes a guard missing legal cover on a rebuild, moving
+onto a special panel, a third enemy moving off its row or another
+group sharing a row. The [scenario](scenarios.md) `echo-rebuild/wall`
+checks the enemy panels in the running battle, including a CONTINUE.

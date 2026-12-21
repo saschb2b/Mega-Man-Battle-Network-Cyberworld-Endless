@@ -5,6 +5,9 @@ description: "The encounter rework, approved 11 November 2026: one pool of virus
 tags: [game, progression, multirom]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:02:26Z }
 sources:
+  - id: cover
+    resource: "Owner's call on wall and artillery, src/core/group_pool.c and tests/scenarios/echo_rebuild.py"
+    title: "An exception to separate rows on a rebuilt Net, 21 December 2026"
   - id: pairs
     resource: "Owner's call on the 378 remaining matchups, tools/encounter_data/pairs.tsv, tools/encounter_data/pairs_cost.tsv and src/dev/pacing_groups.c"
     title: "Complete the joint measurements under the existing limits, 21 December 2026"
@@ -800,7 +803,8 @@ ceiling.
   the call keeps both named opponents at their promised versions.
   On the first return, try a third role at the end of each act, on the
   next return also in the middle, then from entry. Try it on repeat
-  fights too. Use three distinct families on separate rows. Avoid
+  fights too. Use three distinct families on separate rows, with
+  [one exception for a front guard](#cover-on-a-rebuilt-net). Avoid
   doubling up on the same trick, including panel breaking or summoning.
 - The first return draws one candidate for the pair and one for the spare
   row. Each doubling of completed Nets adds another candidate at each
@@ -819,6 +823,27 @@ ceiling.
   the enemies fought. The draw takes no numbers from the reward stream.
 
 [Measuring it](measuring.md) describes the checks at depth.
+
+### Cover on a rebuilt Net
+
+On 21 December 2026 the owner allowed the front guard in **wall and
+artillery** to start in the rear partner's line. This applies to
+personal Endless rebuilds, including the wall escort after the call.
+The other escort, other templates and the first Net keep their rows.
+
+In `src/core/group_pool.c`, `screen_artillery` moves the first enemy
+from (4, 2) to (4, 1) if the second starts at (6, 1) and the target
+panel is plain or cracked. The shooter stays off MegaMan's starting
+row. The third enemy stays on the bottom row. A tough enemy filling
+the guard slot from the middle or rear column keeps its own row.
+
+Check after the field, snow and Mystery Data have been chosen. A
+special panel keeps the old formation. There is no reroll. The
+enemies, versions, caps, count and rewards stay the same. A
+`LAYER_MAKE` entry covers the changed starting positions.
+
+See [the opening on layer 23](formation-reports.md#the-opening-on-layer-23)
+and the [pacing check](../../devtools/pacing-report.md#community-formations).
 
 ## The six further BN4 families
 

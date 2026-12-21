@@ -95,11 +95,19 @@ static void measure(const Encounter *e, int *hp, int *hit, int *pressure, int *c
 	*cost = (int)lrint(spent);
 }
 
-/* whether its field is not fair to a group, two of its foes share a
- * panel, or one stands on a panel that is neither plain nor cracked */
-static bool misplaced(const Encounter *e) {
+/* Only a rebuilt wall with a clear front panel can share a row.
+ * Check the final formation against the field, including winter ice. */
+static bool misplaced(const Encounter *e, bool rebuilt) {
 	if (!group_field_fair(e->field)) return true;
+	bool cover = false;
+	if (rebuilt && e->group == 1 + GROUP_WALL && e->nfoes >= 2 && e->foes[0].col == 3 && e->foes[1].col == 5) {
+		int target = visitor_panel(e, 3, 0);
+		cover = target == 2 || target == 3;
+	}
+	static const int rows[GROUP_SIZE] = { 1, 0, 2 };
+	if (e->nfoes > GROUP_SIZE) return true;
 	for (int i = 0; i < e->nfoes; ++i) {
+		if (e->foes[i].row != (i == 0 && cover ? 0 : rows[i])) return true;
 		int p = visitor_panel(e, e->foes[i].col, e->foes[i].row);
 		if (p != 2 && p != 3) return true;
 		for (int k = 0; k < i; ++k)
@@ -122,7 +130,7 @@ static int rolls(FILE *out, int depth, int b, uint32_t seed) {
 		e.biome = b;
 		if (!group_battle(depth, b, seed + (uint32_t)k / 8, k % 8, -1, &e)) continue;
 		measure(&e, &hp, &hit, &pressure, &cost);
-		bool bad = hp < l.band.lo || hp > l.band.hi || hit > l.band.cap || pressure < 0 || pressure > l.pressure || cost > l.cost || misplaced(&e);
+		bool bad = hp < l.band.lo || hp > l.band.hi || hit > l.band.cap || pressure < 0 || pressure > l.pressure || cost > l.cost || misplaced(&e, false);
 		over += bad;
 		hps[n++] = hp;
 		if (hit > top) top = hit;
@@ -210,6 +218,77 @@ typedef struct {
 	FamilyMask families;
 } BeatStats;
 
+/* Player reports suggest which openings to look for. Count a formation
+ * once per example, even with duplicates. A family match alone doesn't
+ * establish an attack trigger. docs/game/progression/formation-reports.md */
+typedef struct {
+	int fights, extra, walls, covered, cir_spidy, cir_gaia, flashy_ogre;
+	int mech_hat, hat_base, hat_sp, mech_eye, mech_bulb, tank_wind, tank_push;
+} Formations;
+
+static bool pair_excess(const Encounter *e) {
+	for (int i = 0; i < e->nfoes; ++i) {
+		const Foe *a = &e->foes[i];
+		if (a->kind != FOE_VIRUS) continue;
+		for (int j = 0; j < i; ++j) {
+			const Foe *b = &e->foes[j];
+			if (b->kind != FOE_VIRUS || a->family == b->family) continue;
+			int x = visitor_net(a->family), y = visitor_net(b->family);
+			if (group_pair_extra(x, a->family, y, b->family) || group_pair_cost(x, a->family, y, b->family)) return true;
+		}
+	}
+	return false;
+}
+
+static void count_formation(Formations *s, const Encounter *e) {
+	/* Installed family numbers, including imports. Keep uncertain SP
+	 * status effects separate from the base versions. */
+	enum { EYE = 5, TANK = 7, WIND = 9, BULB = 18, HAT = 19, FLASHY = 49, OGRE = 50, CIRKILL = 69, SPIDY = 75, GAIA = 80 };
+	FamilyMask present = FAMILY_MASK_NONE;
+	bool base = false, sp = false, push = false;
+	for (int i = 0; i < e->nfoes; ++i) {
+		const Foe *f = &e->foes[i];
+		if (f->kind != FOE_VIRUS) continue;
+		family_mask_add(&present, f->family);
+		base |= f->family == HAT && f->version == 0;
+		sp |= f->family == HAT && f->version == 3;
+		push |= f->family == WIND && f->version == 0;
+	}
+	++s->fights;
+	s->extra += pair_excess(e);
+	if (e->group == 1 + GROUP_WALL && e->nfoes >= 2) {
+		++s->walls;
+		s->covered += e->foes[0].row == e->foes[1].row && e->foes[0].col < e->foes[1].col;
+	}
+	if (family_mask_has(present, CIRKILL)) {
+		s->cir_spidy += family_mask_has(present, SPIDY);
+		s->cir_gaia += family_mask_has(present, GAIA);
+	}
+	s->flashy_ogre += family_mask_has(present, FLASHY) && family_mask_has(present, OGRE);
+	if (family_mask_has(present, FAMILY_DARKMECH)) {
+		s->mech_hat += family_mask_has(present, HAT);
+		s->hat_base += base;
+		s->hat_sp += sp;
+		s->mech_eye += family_mask_has(present, EYE);
+		s->mech_bulb += family_mask_has(present, BULB);
+	}
+	if (family_mask_has(present, TANK)) {
+		s->tank_wind += family_mask_has(present, WIND);
+		s->tank_push += push;
+	}
+}
+
+static void print_formations(FILE *out, const char *kind, int at, const Formations *s) {
+	fprintf(out, "  %-8s %3d %7d %7d %5d/%-5d %7d %7d %7d %7d %5d %5d %7d %7d %7d %5d\n",
+		kind, at, s->fights, s->extra, s->covered, s->walls, s->cir_spidy, s->cir_gaia, s->flashy_ogre, s->mech_hat,
+		s->hat_base, s->hat_sp, s->mech_eye, s->mech_bulb, s->tank_wind, s->tank_push);
+}
+
+typedef struct {
+	BeatStats layers[CYCLE_LAYERS];
+	Formations area[PACING_ACTS], arc[PACING_ACTS];
+} Curve;
+
 static void count_beat(BeatStats *s, const Encounter *e, int hp, int hit, int pressure, int cost) {
 	++s->count;
 	s->trios += e->nfoes == 3;
@@ -236,7 +315,7 @@ static void print_curve(FILE *out, const BeatStats *curve) {
 /* One beat of an arc as its battle, against limits `l`: 1 where it lies
  * past one (HP over the top, or under the floor where `floor`; the hit;
  * the pressure; a panel), its pressure into *most where it is more */
-typedef struct { uint32_t seed; int area; Pays *pays; FILE *list; BeatStats *curve; } ArcRun;
+typedef struct { uint32_t seed; int area; Pays *pays; FILE *list; Curve *curve; } ArcRun;
 
 /* (a beat's battle listed once, as the `foes` step takes it: enemy ids in hex at column and row from 1, for
  * tools/encounter_danger.py battles; act 1's alone, whose beats are few enough to fight each) */
@@ -262,14 +341,17 @@ static int beat_over(const ArcRun *run_, int depth, bool challenge, const GroupL
 	if (!challenge && loot_paying_id(&e)) pays_row(run_->pays, loot_paying_id(&e));
 	if (run_->list && !challenge) beat_listed(run_->list, &e, e.arc_beat);
 	measure(&e, &hp, &hit, &pressure, &cost);
-	if (!challenge && run_->curve) count_beat(&run_->curve[depth - 1], &e, hp, hit, pressure, cost);
+	if (!challenge && run_->curve) {
+		count_beat(&run_->curve->layers[depth - 1], &e, hp, hit, pressure, cost);
+		count_formation(&run_->curve->arc[pacing_act(depth)], &e);
+	}
 	if (pressure > *most) *most = pressure;
 	return (floor && hp < l->band.lo) || hp > l->band.hi || hit > l->band.cap || pressure < 0 || pressure > l->pressure || cost > l->cost ||
-		misplaced(&e) || !e.signature;
+		misplaced(&e, false) || !e.signature;
 }
 
 /* ARCS runs' arcs of act `act` (0-5, 6 the Nest; cycle `loop`) in area `b` */
-static int arcs(FILE *out, int act, int loop, int b, BeatStats *curve) {
+static int arcs(FILE *out, int act, int loop, int b, Curve *curve) {
 	int first = loop * CYCLE_LAYERS + act * 3 + 1, stage = loot_stage_allowed(first), made = 0, home = 0, over = 0, challenges = 0;
 	int most[ARC_BEATS + 1] = { 0 }, seen[GROUP_POOL_MAX] = { 0 }, kinds = 0;
 	Pays arc_pays = { 0, 0, 0, { 0 } }, own_pays = { 0, 0, 0, { 0 } };
@@ -277,6 +359,7 @@ static int arcs(FILE *out, int act, int loop, int b, BeatStats *curve) {
 	rng_seed(0xA7C6u + (uint32_t)(first * 131 + b));
 	for (int k = 0; k < ARCS; ++k) {
 		Encounter own = make_encounter(first + (act == 6 ? 0 : 1), b, ENC_NORMAL);
+		if (curve) count_formation(&curve->area[act], &own);
 		for (int i = 0; i < own.nfoes; ++i)
 			if (own.foes[i].kind == FOE_VIRUS && own.foes[i].id > 0) pays_row(&own_pays, own.foes[i].id);
 	}
@@ -373,7 +456,7 @@ static int rebuild_over(const Rebuild *p, int beat, bool swap) {
 	if (!beat && (e.nobj != 1 || (e.obj[0].kind >> 4) != FIELD_GEM)) return 1;
 	if (beat == ARC_PAIR && e.nfoes != 2) return 1;
 	return (beat && hp < l.band.lo) || hp > l.band.hi || hit > l.band.cap || pressure < 0 || pressure > l.pressure || cost > l.cost ||
-		misplaced(&e) || !e.signature;
+		misplaced(&e, true) || !e.signature;
 }
 
 static int rebuilds(FILE *out, int first) {
@@ -413,7 +496,7 @@ static int rebuilds(FILE *out, int first) {
 static bool endless_over(const Encounter *e, const GroupFill *g, const GroupLimits *l) {
 	int hp, hit, pressure, cost;
 	measure(e, &hp, &hit, &pressure, &cost);
-	if (e->nfoes < 2 || e->nfoes != g->n || misplaced(e)) return true;
+	if (e->nfoes < 2 || e->nfoes != g->n || misplaced(e, true)) return true;
 	for (int i = 0; i < e->nfoes; ++i)
 		for (int j = 0; j < i; ++j)
 			if (e->foes[i].family == e->foes[j].family) return true;
@@ -429,7 +512,7 @@ static int native_rare(const Encounter *e) {
 	return -1;
 }
 
-static int endless_at(FILE *out, int depth) {
+static int endless_at(FILE *out, int depth, Formations *formations) {
 	Run saved = run;
 	uint32_t state = rng_state();
 	int bad = 0, native = 0, triples = 0, hp[ARCS * 2], score[ARCS * 2], count = 0;
@@ -454,6 +537,7 @@ static int endless_at(FILE *out, int depth) {
 				continue;
 			}
 			bad += changed || endless_over(&e, &roll.fill, &l);
+			count_formation(formations, &e);
 			triples += e.nfoes == 3;
 			hp[count] = roll.fill.hp;
 			score[count++] = roll.fill.pressure + roll.fill.cost;
@@ -471,7 +555,7 @@ static int endless_at(FILE *out, int depth) {
 
 int pacing_arcs_report(FILE *out) {
 	int flagged = 0;
-	BeatStats curve[CYCLE_LAYERS] = { 0 };
+	Curve curve = { 0 };
 	fprintf(out, "\nThe acts' arcs (group_arc.h; every run's, --dev noarc without): %d runs' arcs an act's area, by their seeds. How\n"
 		"many acts have one, the share whose signature is one of the area's own (three quarters of act 1's, half, a third, a\n"
 		"quarter; the deep any family), how many families were a signature, the most pressure of each beat against its cap, and\n"
@@ -479,15 +563,26 @@ int pacing_arcs_report(FILE *out) {
 	for (int act = 0; act < PACING_ACTS; ++act) {
 		uint8_t areas[PACING_AREA_POOL] = { act == 4 ? BIOME_UNDERNET : act == 5 ? BIOME_GRAVEYARD : BIOME_NEST };
 		int na = act < 4 ? pacing_area_pool(act, areas) : 1;
-		for (int i = 0; i < na; ++i) flagged += arcs(out, act, 0, areas[i], curve);
+		for (int i = 0; i < na; ++i) flagged += arcs(out, act, 0, areas[i], &curve);
 	}
-	print_curve(out, curve);
+	print_curve(out, curve.layers);
 	flagged += arcs(out, 0, 1, BIOME_CENTRAL, NULL) + arcs(out, 3, 1, BIOME_SKY, NULL);
 	flagged += arcs_apart_report(out);
 	flagged += rebuilds(out, CYCLE_LAYERS + 1);
 	flagged += rebuilds(out, 2 * CYCLE_LAYERS + 1);
 	/* Compare the same position in act 4 as the third role opens up. */
 	static const int deep[] = { 29, 48, 67, 86, 162, 200, 390, 941 };
-	for (unsigned i = 0; i < sizeof deep / sizeof *deep; ++i) flagged += endless_at(out, deep[i]);
+	Formations rebuilt[sizeof deep / sizeof *deep] = { 0 };
+	for (unsigned i = 0; i < sizeof deep / sizeof *deep; ++i) flagged += endless_at(out, deep[i], &rebuilt[i]);
+
+	fprintf(out, "\nCommunity formations (docs/game/progression/formation-reports.md). Area records and arc fights by act, rebuilt groups by depth.\n"
+		"Each column counts fights. Extra = any distinct pair meeting either V1 threshold. Cover = same-row guard / all wall templates.\n"
+		"CirKill with Spidy or Gaia, Flashy with Eleogre, DarkMech with BigHat (all, V1, SP), KillrEye or PulsBulb, Catack with wind (all, V1).\n"
+		"  sample    at  fights   extra cover/walls   Spidy    Gaia Eleogre  BigHat    V1    SP     Eye    Bulb    Wind    V1\n");
+	for (int act = 0; act < PACING_ACTS; ++act) {
+		print_formations(out, "area", act + 1, &curve.area[act]);
+		print_formations(out, "arc", act + 1, &curve.arc[act]);
+	}
+	for (unsigned i = 0; i < sizeof deep / sizeof *deep; ++i) print_formations(out, "rebuilt", deep[i], &rebuilt[i]);
 	return flagged;
 }

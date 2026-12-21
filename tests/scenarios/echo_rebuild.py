@@ -174,13 +174,30 @@ MANY = {
         ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'), ('do', 'wipe'), *WIN[1:], *ARRIVE,
         *CONTINUE, *ARRIVE, ('expect', 'remembered!~+0'), ('expect', 'battles=2'),
     ]),
-    'wall': dict(START='--scene emu --seed 3960466367 --run-depth 23 --dev quiet,god', NEEDS=('bn5', 'bn4'),
-                 GUARDS="A rebuilt wall covers its rear partner on the opening panels, including after a CONTINUE.",
-                 STEPS=[
-        *ARRIVE, ('expect', 'formation=wall and artillery'), ('expect', 'formationcount=2'),
-        *CONTINUE, *ARRIVE, ('do', 'battle'), ('until', 'phase=custom', 1200),
-        ('expect', 'enemynames=Dominerd+Catack'), ('expect', 'enemyhp=290'), ('expect', 'enemypanels=41+61'),
-    ]),
+    'wall': dict(
+        START='--scene emu --seed 3960466367 --run-depth 23 --dev quiet,god', NEEDS=('bn5', 'bn4'),
+        GUARDS="A rebuilt wall covers its rear partner after a CONTINUE. The third slot keeps its row.",
+        STEPS=[
+            *ARRIVE, ('expect', 'formation=wall and artillery'), ('expect', 'formationcount=2'),
+            *CONTINUE, *ARRIVE, ('do', 'battle'), ('until', 'phase=custom', 1200),
+            ('expect', 'enemynames=Dominerd+Catack'), ('expect', 'enemyhp=290'), ('expect', 'enemypanels=41+61'),
+            ('restart', '--scene emu --seed 3960133769 --run-depth 25 --dev quiet,god'),
+            *ARRIVE, ('expect', 'formation=wall and artillery'), ('do', 'battle'), ('until', 'phase=custom', 1200),
+            ('expect', 'enemypanels=41+61+53'),
+        ]),
+    'wall-limits': dict(
+        START='--scene emu --seed 3960315906 --run-depth 29 --dev quiet,god', NEEDS=('bn5', 'bn4'),
+        GUARDS="Keep separate rows on a blocked field, in other templates and on the first Net.",
+        STEPS=[
+            *ARRIVE, ('expect', 'formation=wall and artillery'), ('do', 'battle'), ('until', 'phase=custom', 1200),
+            ('expect', 'enemypanels=42+61'),
+            ('restart', '--scene emu --seed 3960379258 --run-depth 26 --dev quiet,god'),
+            *ARRIVE, ('expect', 'formation=summoner and guard'), ('do', 'battle'), ('until', 'phase=custom', 1200),
+            ('expect', 'enemypanels=42+61'),
+            ('restart', '--scene emu --seed 3960102093 --run-depth 5 --dev quiet,god'),
+            *ARRIVE, ('do', 'battle'), ('until', 'phase=custom', 1200),
+            ('expect', 'enemypanels=42+61'),
+        ]),
     'deep': dict(START=START.replace('depth 20', 'depth 200'), STEPS=[
         *ARRIVE, ('expect', 'formationcount=3'), *CONTINUE, *ARRIVE,
         ('expect', 'formationcount=3'), ('do', 'battle'), ('until', 'phase=custom', 1200),
