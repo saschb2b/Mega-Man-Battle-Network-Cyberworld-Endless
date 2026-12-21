@@ -45,6 +45,18 @@ FIND = ('do', 'wait 150; mash A 300; wait 20; press A; wait 60; press A; wait 60
 
 
 MANY = {
+    'quiet-lawn': dict(
+        GUARDS="Walking beside the pond in the Virus Den is safe. Random encounters resume on the next layer.",
+        NEEDS=('bn5', 'bn4'), START=HOME,
+        STEPS=ENTER + [
+            ('do', 'place 9 -33 1; wait 20'),
+            ('do', 'hold LEFT 30; hold RIGHT 30; ' * 34 + 'wait 60'),
+            ('expect', 'doing=map'), ('expect', 'place=Virus Den'),
+        ] + BACK + LAYER + [
+            ('do', 'hold LEFT 30; hold RIGHT 30; ' * 21 + 'wait 55'),
+            ('expect', 'battle=random'),
+        ],
+    ),
     'team-chip': dict(
         GUARDS="Team previews the actual last unmarked chip, counts the other matching letters, "
                "and cancels without writing. Swapping families replaces that one slot.",

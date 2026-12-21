@@ -58,6 +58,14 @@ during the warp keeps the resident without replaying the animation.
 
 ## The clearing
 
+Walking in the Den never starts a random battle. Desticler reported
+ProtoMan SP on the lawn. The same walk beside the pond in the test
+started a BomBoyEX fight. The Den borrows a homepage that can roll
+battles, so `home_update` sets `BN6_FLAG_NO_ENCOUNTERS` while MegaMan
+is there. Entering the next map clears it. The `virus-partner/quiet-lawn`
+scenario walks beside the pond, returns to Lan's HP and walks until a
+random battle starts on the next layer.
+
 With the BtlrCard, follow the last lower branch in [Lan's HP](../world/home/lans-hp.md)
 to the blue ring beside Mettaur. Walking onto the ring and talking
 to Mettaur both take MegaMan to the clearing. The tree line, flowers

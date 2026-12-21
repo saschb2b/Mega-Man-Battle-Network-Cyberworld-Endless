@@ -253,6 +253,9 @@ void home_update(void) {
 	home_snow_update();
 	map_label();
 	if (home_in_den()) {
+		/* The Den borrows a homepage that rolls battles as MegaMan walks.
+		 * EnterMap clears this flag again on the way out. */
+		flag_set(BN6_FLAG_NO_ENCOUNTERS);
 		if (on_map() && !emu_read8(BN6_WARP_PENDING)) { D.town_seen = true; ++D.town_frames; }
 		talk_update();
 		home_saves();
