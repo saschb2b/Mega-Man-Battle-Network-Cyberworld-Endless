@@ -1,7 +1,7 @@
 /* --dev arena2v2: each partner's own battle NaviStats and hand (epic
  * #167, docs/online/arena/two-a-side/navistats.md and hands). BN6
  * keeps one battle NaviStats a side (BN6_BATTLE_NAVI) and one hand
- * (BN6_BATTLE_HAND), every reader and writer going through one routine
+ * (BN6_BATTLE_HAND), the chip readers and users going through one routine
  * with a side (BN6_NAVI_STATS_ADDR, BN6_HAND_ADDR). Where the side is
  * that of the object in r5 (the five routines BN6_NAVI_BY_OBJECT: his HP
  * as he is set up, his forms, his mood; the hand: the chip up next, a chip
@@ -24,7 +24,7 @@
 struct HookCore;
 struct mCore;
 
-/* the four hooks on one of the pair's cores' table (side its GBA, slot its
+/* the hooks on one of the pair's cores' table (side its GBA, slot its
  * hook slot), or on a party's field's (side 2: team_shape.h names its
  * partners, side 0's slots 1-3; docs/online/shared-dive.md). A partner p
  * below is the Arena's on side p, or the party's p + 1 on side 0 */
@@ -53,9 +53,11 @@ uint32_t arena_team_navi_record_at(unsigned p);
 /* side's partner's own hand in the core's RAM (BN6_HAND_SIZE bytes), from
  * a hook; 0 where his room is not taken */
 uint32_t arena_team_navi_hand(unsigned p);
+/* Queue a newly dealt chip for BN6 to calculate before the field takes keys. */
+void arena_team_navi_compute(unsigned p, unsigned i);
 /* a hand's chip up next, from a hook: side's lead's, or his partner's */
 uint8_t arena_team_navi_at(unsigned side, bool partner);
-/* the records' HP fields (MaxBaseHP, CurHP, MaxHP) and forms and the hands' chips and chips up
+/* the records' HP fields (MaxBaseHP, CurHP, MaxHP) and forms and the hands' chips, powers and chips up
  * next folded into a digest both GBAs must agree on, from a hook */
 uint32_t arena_team_navi_digest(uint32_t h);
 /* how often each record and hand answered, by whom, said in the output */

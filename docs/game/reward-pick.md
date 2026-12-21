@@ -3,7 +3,7 @@ type: Design
 title: "The reward pick's screen"
 description: "How the PET shows a reward, opens the first dive gift, offers one reroll and gives the selected item through the layer's script."
 tags: [game, ui, navicust, rewards]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:52:27Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
 ---
 
 # The reward pick's screen
@@ -154,29 +154,34 @@ scroll, `--pick-fit all` every text's lines (no text is printed).
 
 ## Keys
 
-Up and Down move round the rows, A takes, B as the table above. Keys
-rest for half a second as it opens (its fade in among them), and A
-counts only after it has rested a third of a second on the screen: A
-pressed through the lines before the chat box's options once took the
-first of three for good (session 55), and in a capture a mash through
-Mr.Prog's lines ran on into the screen past its fade. Nor does A take
-anything before the screen has been up a second and a half
-(`PICK_SEEN`, 90 frames), long enough to be seen: a playtester pressing
-A about once a second through Mr.Prog's lines had the next press land
-55 frames after the gift's screen opened, past both rests, and take
-its first row unseen (session 76). An A held from before the screen
-opened counts only once released and pressed again. The cursor shows
-which: held still and faded while A would take nothing, it bobs in full
-from the frame A would take (`reward_pick_ready`, the same test the key
-makes). Without it a first A pressed at the screen in its second and a
-half, the choice seen, did nothing, three picks of three, and read as a
-frozen screen (session 78); the press that took the gift unseen came at
-the same time after the screen opened, so the time alone cannot tell
-them apart, and the arrow tells the player instead. Up and Down move once
-the fade and the capsule scan have finished. B
-takes nothing (it leaves a pick that keeps, or goes to the draft's
-skip row). No confirmation follows A: the
-screen is the look a question gave before.
+Up and Down move around the rows. A takes the highlighted offer.
+B either leaves a pick that keeps or moves to the BugFrags row.
+A takes the row directly, without a second question.
+
+**Guardian Data.** As soon as the 15-frame fade finishes, the player
+can browse the programs. The band shows the direction arrows and
+CHOOSE. A row change proves the player has started browsing, so the
+first-row delay ends even if they move back to the first program.
+Holding or tapping through the preceding boxes still takes nothing.
+The band shows RELEASE with the mapped button and a line fills while
+it rests. Once a fresh press will count, the band shows that button
+with TAKE and the cursor starts moving. Both use `reward_pick_ready`.
+The original prompt was only a dim, stationary cursor, which looked
+like the game had stopped responding (session 78).
+
+**Protection against accidental picks.** A needs 20 frames up before
+a fresh press can take an item. An untouched first row waits 90 frames
+(`PICK_SEEN`). In session 76 a single press 55 frames into Mr.Prog's
+gift took the first choice unseen. Other picks keep that full pause
+even after moving. Navigation there starts after 30 frames or the
+capsule scan, whichever finishes last. In
+`tests/scenarios/battle_guardian_last_word.py`, a row change allows
+an early pick, holding A and tapping through the pause cannot take it,
+and a fresh press after release succeeds.
+
+The design follows [Xbox's guidance on UI context](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/114)
+and [SpecialEffect's guidance on repeated presses](https://specialeffectdevkit.info/input/3_input_interactions/3_5_repeated_presses/).
+The timings come from the game’s fade and playtests.
 
 ## How it is built
 

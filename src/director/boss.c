@@ -369,7 +369,7 @@ static void after_update(void) {
 		return;
 	}
 	cinema_letterbox(false);
-	cinema_input(CINEMA_TALK);
+	cinema_input(CINEMA_LINES);
 	if (!ambush_active()) run_script(B.g.defeat);
 	else if (!ambush_speak(true)) return;
 	to(B_LAST_WORD);
@@ -411,7 +411,7 @@ static void drop_update(void) {
 static void title_done(void) {
 	/* the bars make way for the chat box */
 	cinema_letterbox(false);
-	cinema_input(CINEMA_TALK);
+	cinema_input(CINEMA_LINES);
 	if (!ambush_active()) run_script(B.g.intro);
 	else if (!ambush_speak(false)) return;
 	to(B_TALK);

@@ -79,7 +79,7 @@ void cinema_reset(void) {
  * pressed under a guardian's title card and held, waited on his first
  * box, session 77) */
 void cinema_input(int mode) {
-	if (mode == CINEMA_TALK && C.input != CINEMA_TALK) C.b_latch = !C.b_fresh;
+	if ((mode == CINEMA_TALK || mode == CINEMA_LINES) && C.input != mode) C.b_latch = !C.b_fresh;
 	if (mode == CINEMA_FREE) C.b_fresh = false;
 	C.input = mode;
 }
@@ -262,11 +262,13 @@ uint32_t cinema_keys(uint32_t keys) {
 	C.b_prev = b;
 	if (C.off_map) return keys;
 	if (C.input == CINEMA_HOLD) return 0;
-	if (C.input == CINEMA_TALK) {
+	if (C.input == CINEMA_TALK || C.input == CINEMA_LINES) {
 		C.b_latch &= (keys & KEY_B) != 0;
 		/* (the pad too, for a question's Yes and No and a column of options,
 		 * the Net Square's: MegaMan is held while it runs, talk.c) */
-		return keys & (C.b_latch ? KEY_A : KEY_A | KEY_B | KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN);
+		if (C.b_latch) return keys & KEY_A;
+		if (C.input == CINEMA_LINES) return keys & (KEY_A | KEY_B);
+		return keys & (KEY_A | KEY_B | KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN);
 	}
 	if (C.input == CINEMA_WALK) return C.walk;
 	return keys;

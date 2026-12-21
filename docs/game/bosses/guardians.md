@@ -3,7 +3,7 @@ type: Feature
 title: "Guardians"
 description: "Guardian Navis' bodies and indexes (`guardian_body`): Gregar's sprites and mugshots, Falzar's Navis in battle sprites with `portrait.c` faces, BN5's copied in, navi indexes 1-29, and how an act's HP band picks the guardian."
 tags: [game, bosses]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
 ---
 
 # Guardians
@@ -24,6 +24,8 @@ the net in his own shape (`guardian_body`):
   (sprite list 0, `0x2E` + the navi), standing in animation 0, logging in
   by BN6's battle warp-in (their animation 3) and mirrored to face left on the map
   ([verified on both approaches](../../research/sources.md#which-way-a-guardian-looks)).
+  GroundMan needs a second sprite for his treads. The [two parts](../../rom/graphics.md)
+  share one origin and turn together through the beam, title and dialogue.
   They speak with a portrait from MegaMan's battle data (`portrait.c`): a
   40 x 48 window of the same battle sprite, in the frame of a BN6 face, on
   a ground of their title card's colour.

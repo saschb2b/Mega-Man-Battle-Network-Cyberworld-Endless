@@ -169,7 +169,13 @@ MANY = {
         ('repeat', 'mash A 60; wait 30', 'chat=closed'),
         ('do', 'by duel; wait 62; press A; wait 22'),
         ('expect', 'chat=open'), ('expect', 'camera=rival'),
-        ('repeat', 'press A; wait 30', 'screen=duel', 30),
+        ('do', 'wait 100; press A; wait 135'),  # ProtoMan, then MegaMan
+        ('expect', 'chat=open'),
+        ('do', 'hold A 24'),                    # close his last line once, keeping the button down
+        ('expect', 'chat=closed'),
+        ('expect', 'screen=duel'),              # no additional Yes/No, no answer carried into the offer
+        ('expect', 'duelanswer=later'),
+        ('do', 'wait 6'),
         ('expect', 'camera=megaman'), ('keep', 'duelprize'),
         ('do', 'press LEFT; press B; wait 60'),
         ('expect', 'screen=map'), ('expect', 'duel=waiting'),

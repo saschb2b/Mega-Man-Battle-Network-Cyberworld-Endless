@@ -3,7 +3,7 @@ type: Design
 title: "The PET's start menu"
 description: "The PET's start menu of ours (issue #793): BN6's own menu laid out again as one grid of two columns from BN6's own pieces (its buttons, labels, icons, panel, PLACE and EXIT), EXIT its last place, over the field darkened as BN6 darkens it, its list folded so BN6's press counts hold, BN6's menu run underneath to open each entry as BN6 opens it; the owner's calls and four rounds of reviews."
 tags: [game, pet, ui]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T01:30:18Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
 sources:
   - id: issue-793
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/793"
@@ -93,7 +93,8 @@ gaps closed to 9, 8 and 8 pixels. Down 5 is Colours. Up 5 or Right
 from ChipFolder is Navi Log, the eleventh entry. On the PET the label
 fits as NaviLog, like ChipFolder. Its N is drawn to match the row and
 the other letters come from the row labels. A 16 by 16 gold circuit
-steps out and lifts with the lit row. The same mark lights up on a
+steps out and lifts with the lit row. Its inks and the field follow the
+white in BN6's icon palette through both fades. The same mark lights up on a
 completed Emblem. KeyItem alone keeps the key. B returns to Navi Log.
 
 ## The keys
@@ -129,10 +130,13 @@ palette 15 in VRAM, the icons from their OBJ tiles at the height BN6 gives
 each (its bob kept), the strip, PLACE's name (its twelve 8-pixel cells
 from x 128 whole: from x 142 a name of eleven letters lost its first's left
 edge, "Oran Area 5" read "Iran Area 5") and EXIT copied from BN6's
-frame of its panel. The field behind is the core's picture kept on the map
-while START is down there (in the player's hand or among the keys the game
-was given), the last of them the one BN6's PET opens over, darkened by
-BN6's 16 a channel once a menu; where none was kept, BN6's teal. Until
+frame of its panel. The PET keeps one field per visit. On the frame
+the map opens the menu, BN6 still shows the map. Render that frame even
+if START cuts fast forward short. Darken it by 16 per channel once,
+after the town's tint where present. Returning from ChipFolder briefly
+passes through a black map frame. Keep the original field through that
+return. The old expiry could replace it with a single colour sampled
+from the backdrop (#1326). Until
 0.24.1 the map's picture was kept every other frame, 150 KB copied for a
 menu opened once in a while. The picture reads nothing of the game as it is
 drawn: the game's mode, BN6's menu's state and, while the menu is up, its
@@ -165,10 +169,9 @@ same for 8 pictures, and not while the cursor is on EXIT, whose capsule
 BN6 pulses. The state says `petpicture kept` or `live`. What stands still
 that moved before is the field seen through the band, and nine pixels at
 EXIT's corners: the field under the menu stood already, kept from the map.
-That field is kept from the map's pictures while START is down, and BN6
-draws the map's name ("Layer 1") on BG0 in each of them, where the
-menu's strip would show it cut; so BG0 is drawn off for those frames
-(`pet_menu_label`), a renderer's switch, and on again from the next. BG0
+BN6 draws the map name on BG0, where the menu's strip would cut it
+in two. Hide BG0 on the map while START is down (`pet_menu_label`)
+and restore it on the next frame. BG0
 holds BN6's chat box too, and START opens no PET in a chat: with a chat
 box open BG0 stays drawn. Before that, START held through a talk took
 the box away and left the mugshot and words on the floor (issue #1017,

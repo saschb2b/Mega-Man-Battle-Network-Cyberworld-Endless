@@ -57,7 +57,13 @@ MANY = {
     ]),
     # ... and with the core between the frames' drawing, as on most systems
     'pet-menu-field': dict(START=LAYER.replace(THREAD, ''), STEPS=ARRIVE + [
-        ('repeat', 'press START; wait 40', 'screen=pet', 6),
+        ('do', 'hold FAST+START 1; wait 46'),
+        ('expect', 'screen=pet'),
+        ('expect', 'petfield=kept'),
+        ('do', 'press A; wait 65'),
+        ('expect', 'screen=folders'),
+        ('do', 'press B; wait 50'),
+        ('expect', 'screen=pet'),
         ('expect', 'petfield=kept'),
     ]),
     # a battle from its start

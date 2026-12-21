@@ -11,9 +11,10 @@
 
 enum {
 	CINEMA_FREE,   /* the player plays */
-	CINEMA_TALK,   /* only A and B, to read a conversation, and left and right for its questions */
+	CINEMA_TALK,   /* a locked conversation, including the pad for questions */
 	CINEMA_HOLD,   /* MegaMan holds still */
 	CINEMA_WALK,   /* MegaMan walks where the staging leads him (cinema_walk) */
+	CINEMA_LINES,  /* A and B alone, for scripted lines without a question */
 };
 
 void cinema_reset(void);

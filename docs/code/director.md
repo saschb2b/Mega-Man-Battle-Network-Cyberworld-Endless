@@ -3,7 +3,7 @@ type: Code Map
 title: "The director: the run on the game"
 description: "What `src/director/` holds, file by file: the frame's course and its shared state, layers, checkpoints, encounters, bosses, home and Lan's HP, the requests, a dark layer's liberation, and the words files."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:52:27Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
 ---
 
 # The director: the run on the game
@@ -31,4 +31,4 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:52:27Z }
 | `src/director/director_echo.c`, `director_echo.h`, `echo_field.c`, `echo_rift.c`, `echo_rescue.c`, `echo_words.c` | [The last command](../game/progression/structure.md#the-last-command) after a Nest. Keep the walk, the signal and up to three families with the checkpoint. Rotate ordinary [formations after Gregar](../game/progression/encounter-groups.md#after-gregar). The game's page turns cue the projection. `echo_rescue.c` joins the runs at the last loss, takes the HP offered and lets the survivor send more back after a later fight. `echo_field.c` tints the far portrait and `echo_rift.c` splits the map at the two speakers through `emu_picture.c`. |
 | `src/director/crosstalk.c`, `crosstalk.h`, `crosstalk_state.h`, `crosstalk_offer.c`, `crosstalk_draw.c`, `crosstalk_field.c` | [Crosstalk](../game/crosstalk.md) from the fork to the far bank, its walkable signal pads, two relays, final fight and scrolling radio pattern. |
 | `src/director/boss_stage.c`, `boss_stage.h`, `boss_shadow.c` | [The guardian’s sequence](../game/bosses/sequence.md), its camera, the cyberbarrier and Nebula Grey's shadow. `boss_shadow.c` gives the copy his [empty arena](../game/bosses/sequence.md#the-empty-arena), crossing, borrowed body and release. |
-| `src/director/boss_actor.c`, `boss_actor.h` | The [four legends](../game/bosses/legends.md) and [Gregar](../game/bosses/super-bosses.md) in the arena, each part of the battle sprite moving on its own clock. |
+| `src/director/boss_actor.c`, `boss_actor.h` | GroundMan, the [four legends](../game/bosses/legends.md) and [Gregar](../game/bosses/super-bosses.md) in the arena, each part of the battle sprite moving on its own clock. |

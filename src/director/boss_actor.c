@@ -1,4 +1,4 @@
-/* The legends and Gregar on the field. Their battle bodies have independent
+/* GroundMan, the legends and Gregar on the field. Their battle bodies have independent
  * moving parts, too many for a single NPC. The actor plays at the
  * panel's projected position with the game's own frame delays.
  * See docs/rom/graphics.md, docs/rom/bn4.md and docs/rom/navis.md. */
@@ -48,7 +48,12 @@ static void prepare(int navi, int version) {
 	/* Read the battle's own palette by record. Duo SP turns gold
 	 * and Bass SP and XX have record versions 3 and 1. */
 	if (guardian_bn4(navi)) N.palette += xnavi_palette(xnavi_bn4_seat(navi - GUARDIAN_BN4_FIRST), version);
-	if (navi == SUPER_CYBEAST) {
+	if (navi == GUARDIAN_GROUNDMAN) {
+		N.sprite = sprite_get(SPR_BATTLE, BN6_GROUNDMAN_BODY);
+		N.count = 2;
+		anim_play(&N.part[0], sprite_get(SPR_EFFECT, BN6_GROUNDMAN_TREADS), 0);
+		anim_play(&N.part[1], N.sprite, 0);
+	} else if (navi == SUPER_CYBEAST) {
 		N.sprite = sprite_get(SPR_BATTLE, BN6_GREGAR_SPRITE);
 		N.count = BN6_GREGAR_PARTS;
 		beast_pose(0);
@@ -69,7 +74,7 @@ static void prepare(int navi, int version) {
 		for (int i = 0; i < PARTS; ++i) anim_play(&N.part[i], N.sprite, idle[i]);
 	}
 	for (int i = 0; i < N.count; ++i)
-		if (sprite_anim_count(N.sprite) <= N.part[i].anim) N.sprite = NULL;
+		if (sprite_anim_count(N.part[i].spr) <= N.part[i].anim) N.sprite = NULL;
 }
 
 /* The four parts of the body have matching groups of three animations.

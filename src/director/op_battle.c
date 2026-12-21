@@ -11,6 +11,7 @@
 #include "bn6_battle_loop.h"
 #include "bn6_chips.h"
 #include "buttons.h"
+#include "bytes.h"
 #include "chip_entry.h"
 #include "chips.h"
 #include "data.h"
@@ -71,13 +72,35 @@ static HookAct hook_hand_validate(HookRegs *r, void *user) {
 	return OP.armed ? HOOK_RETURN : HOOK_CONTINUE;
 }
 
+/* A direct deal bypasses the Custom screen's power calculation. At
+ * side 0's key copy the return address is stacked and the chip has yet
+ * to fire. Let the game calculate its base power before that first A. */
+static HookAct hook_chip_power(HookRegs *r, void *user) {
+	(void)user;
+	if (!OP.armed || OP.power == OP_POWER_SET) return HOOK_CONTINUE;
+	if (OP.power == OP_POWER_RUNNING) {
+		hook_write16(BN6_BATTLE_HAND + BN6_HAND_DMG, (uint16_t)r->r[0]);
+		OP.power = OP_POWER_SET;
+		r->r[0] = 0;
+		return HOOK_CONTINUE;
+	}
+	if (r->r[0]) return HOOK_CONTINUE;
+	OP.power = OP_POWER_RUNNING;
+	r->r[0] = OP.pending_chip;
+	r->r[1] = 0;
+	r->lr = BN6_KEY_COPY_BODY | 1u;
+	r->r[12] = BN6_CHIP_POWER_OF | 1u;
+	return HOOK_JUMP;
+}
+
 void op_battle_install(void) {
 	static bool done;
 	if (done) return;
 	done = true;
 	if (!emu_hook(BN6_CUSTOM_MAIN, hook_custom_main, NULL) ||
 		!emu_hook(BN6_CUSTOM_ASK_IN, hook_custom_ask, NULL) ||
-		!emu_hook(BN6_HAND_VALIDATE, hook_hand_validate, NULL))
+		!emu_hook(BN6_HAND_VALIDATE, hook_hand_validate, NULL) ||
+		!emu_hook(BN6_KEY_COPY_BODY, hook_chip_power, NULL))
 		fprintf(stderr, "op_battle: hooks did not fit\n");
 }
 
@@ -247,7 +270,10 @@ static uint16_t chip_base_power(int id) {
 }
 
 static void inject_chip(int id, uint16_t boost) {
-	uint16_t dmg = chip_base_power(OP.mode ? OP.mode : id);
+	const uint8_t *rec = chips_record(id);
+	bool compute = !OP.mode && rec && get16(rec + BN6_CHIP_ATTACK_POWER) >= BN6_CHIP_POWER_FIRST;
+	OP.power = compute ? OP_POWER_NEEDED : OP_POWER_SET;
+	uint16_t dmg = compute ? 0 : chip_base_power(OP.mode ? OP.mode : id);
 	emu_write8(BN6_BATTLE_HAND, 0);
 	wr16(BN6_BATTLE_HAND + BN6_HAND_CHIPS, (uint16_t)id);
 	wr16(BN6_BATTLE_HAND + BN6_HAND_CHIPS_NEXT, 0xFFFF);

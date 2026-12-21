@@ -3,7 +3,7 @@ type: Design
 title: "The rival: Chaud and ProtoMan"
 description: "The rival Chaud and ProtoMan: busting duels against ProtoMan's DeleteTime on each act's duel layer, terms by rung, a netbattle after two duels won, the record, and Chaud's clearance opening official gates."
 tags: [game, rival]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:52:27Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
 ---
 
 # The rival: Chaud and ProtoMan
@@ -98,6 +98,10 @@ clearance opens), which only matter to a player who plays on.
    portrait and a single red stripe on the right. He sets the target
    in his own voice. The prize sits below it. The only bright green mark
    is the choice triangle. **Later** starts selected. B leaves too.
+   A single press on MegaMan’s last line closes the greeting. The
+   script ends there. The offer opens when the box closes, even if
+   A is still down. Release A before answering. The first and return
+   visits are checked in `tests/scenarios/battle_duel.py`.
    Talking again goes straight to the same invitation. Only **Race** or
    **Battle** spends the attempt. The clock comes from the same roll as
    Chaud's call. A first race on a vault layer can earn clearance for

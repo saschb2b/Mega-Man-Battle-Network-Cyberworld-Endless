@@ -423,8 +423,11 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 	}
 	/* (a frame the loop plays to catch up is not shown: the core draws no
 	 * picture for it, a fifth of its time on a 3DS. Smooth motion mixes
-	 * every frame shown; of fast forward's batch only its last is.) */
+	 * every frame shown; of fast forward's batch only its last is.
+	 * START can end the batch on its first frame. The PET keeps that
+	 * picture with the map label hidden, so it must be fresh.) */
 	bool unshown = ((P.skip_present && !P.blend) || (how & EMU_FRAME_UNSHOWN)) && layout_ok;
+	if ((keys & KEY_START) && !emu_video_layer_shown(0)) unshown = false;
 	if (unshown) ((struct GBA *)core->board)->video.frameskipCounter = 1;
 	run_frame(unshown);
 	if (!unshown) {
