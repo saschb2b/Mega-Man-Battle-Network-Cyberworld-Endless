@@ -66,8 +66,12 @@ static uint32_t read_actors(void) {
 			continue;
 		}
 		int k = field.nfoes++;
-		field.foes[k].x = emu_read8(o + BN6_T1_PANEL_X);
-		field.foes[k].y = emu_read8(o + BN6_T1_PANEL_Y);
+		int x = emu_read8(o + BN6_T1_PANEL_X), y = emu_read8(o + BN6_T1_PANEL_Y);
+		field.foes[k].x = x;
+		field.foes[k].y = y;
+		/* A charging foe like Armadill is itself the attack. As it
+		 * crosses our floor, score it like a lit panel in that row. */
+		if (x >= 1 && x <= 6 && y >= 1 && y <= 3 && field.floor[y][x]) field.struck[y][x] = true;
 	}
 	return me;
 }

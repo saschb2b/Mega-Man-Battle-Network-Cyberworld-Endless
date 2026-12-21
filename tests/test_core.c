@@ -8190,6 +8190,8 @@ static void test_launcher(void) {
 	const XRomLayout *blue = xrom_edition("B4BE"), *red = xrom_edition("B4WE");
 	CHECK(blue && red && blue->areas == red->areas && blue->nareas == red->nareas && blue->sprite_lists != red->sprite_lists &&
 		!strcmp(blue->sha1, "5e017c803ddc768efb8010314b46bc17e9757f71") && strcmp(red->sha1, blue->sha1), "BN4: two layouts and identities");
+	CHECK(strstr(launcher_word(W_TITLE), "USA") && strstr(launcher_word(W_CHECK), "USA"),
+		"ROM selection and the read-only check keep the required region visible above all three slots");
 	CHECK(!strcmp(slot_check_line(SLOT_BN5, 2), ".nds") && !strcmp(slot_check_line(SLOT_BN6, 2), ".gba") &&
 		!strcmp(slot_check_line(SLOT_BN4, 2), ".gba"), "ROM check: DS file for BN5 and GBA files for BN6 and BN4");
 	XRom saved = XR[XROM_BN4_RED_SUN_US];

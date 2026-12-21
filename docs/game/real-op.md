@@ -75,6 +75,11 @@ bottom of the screen.
   incoming threats on a 6-frame human reaction cadence, respect the player's
   `BACK` / `MID` / `FRONT` column order, align to enemies to fire slotted chips,
   and weave buster/charged shots between chips.
+  A foe on a walkable panel of MegaMan's side counts as a strike on that
+  panel. The same warning that follows a wave down the row now follows
+  Armadill as it rolls in. In the Relay and the Battle Lab its body can
+  cross MegaMan's panel without a separate attack object or a lit panel.
+  Enemies waiting on their own side remain targets for the buster.
   The AI reads the field once after the frame and scans actors and attacks
   once per decision. The [threaded core](../engine/emulation/thread.md)
   can run the next frame while the HUD draws from that field and the

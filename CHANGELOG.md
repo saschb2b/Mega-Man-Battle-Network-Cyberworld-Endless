@@ -15,6 +15,11 @@ hear cleaner music from Double Team DS.
 - **Walk the Virus Den in peace.** Random battles could interrupt a
   visit, even bringing ProtoMan SP onto a broken field. They now stay
   out of the Den. Thanks to Desticler.
+- **Dodge a rolling Armadill.** In Real Operation, MegaMan could watch
+  an entire charge roll straight through him. He now spots the threat
+  as it crosses onto his side. Thanks to pvanstra7285.
+- **Check the region at a glance.** The ROMs screen and the startup
+  check now keep the USA requirement in the header for all three games.
 - **Count on the gauge.** The number and bar in Liberation now show
   every total from zero to eight, including that last point you can
   still spend. Thanks to HUB3180.
