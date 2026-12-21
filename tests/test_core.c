@@ -8526,6 +8526,9 @@ static void test_zenny(void) {
 	CHECK(econ_payout(ECON_BLUE, 19, 0) == 1300 && econ_payout(ECON_BLUE, 20, 0) == 1300 &&
 		econ_payout(ECON_BLUE, 58, 0) == 1625, "a rebuild keeps a find's value before growth resumes");
 	CHECK(econ_tier_price(2, 19) == 2000 && econ_tier_price(2, 20) == 3000, "the first rebuild");
+	CHECK(econ_retail(5, 2) == 5 && econ_retail(5, 3) == 7, "the shop rounds down in hundreds");
+	CHECK(econ_price_act(456) == econ_price_act(457) && econ_tier_price(2, UINT16_MAX) == 25000,
+		"keep the last complete price step when a gem would overflow");
 	for (int depth = 1; depth <= UINT16_MAX; ++depth) {
 		int price = econ_tier_price(ECON_GOOD_TIER, depth);
 		int cash = econ_payout(ECON_REQUEST, depth, 0);
@@ -8535,6 +8538,8 @@ static void test_zenny(void) {
 		CHECK(cash > 0 && cash <= price / 2 && cash <= UINT16_MAX, "cash request on layer %d", depth);
 		CHECK(blue > 0 && blue <= UINT16_MAX && blue * 10 <= 7 * price, "blue on layer %d", depth);
 		CHECK(gem > 0 && gem <= 0x3FFF && guardian > 0 && guardian <= 0x3FFF, "battle word on layer %d", depth);
+		if (depth > CYCLE_LAYERS)
+			CHECK(cash * 2 == price && blue * 2 == gem && guardian * 5 == price * 3, "stable ratios on layer %d", depth);
 		CHECK(econ_payout(ECON_GREEN, depth, 8) <= price / 4, "green on layer %d", depth);
 	}
 	CHECK(before == rng_state(), "quoting cash never draws from the run");

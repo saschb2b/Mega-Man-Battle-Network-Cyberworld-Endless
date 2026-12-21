@@ -63,9 +63,12 @@ bool econ_keep(int lever, int depth);
 bool econ_keep_by(int lever, int depth, uint32_t hash);
 
 /* Base dealer prices, in Zenny before the answer discount or threat
- * surcharge. The same cycle multiplier prices a chip and a par prize. */
+ * surcharge. Keep the final affordable step once battle words fill. */
+int econ_price_act(int depth);
 int econ_cycle_price(int base, int depth);
 int econ_tier_price(int tier, int depth);
+/* Mark up a purchase in the shop's units. Payouts always use base prices. */
+int econ_retail(int price, int threat);
 
 /* Custom cash pays a share of the dealer's tier-2 price. Only green data
  * takes a roll (0..8), supplied by the existing draw in loot.c. */

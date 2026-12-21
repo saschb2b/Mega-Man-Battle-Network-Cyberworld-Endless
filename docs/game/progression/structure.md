@@ -365,11 +365,11 @@ CONTINUE's state is loaded, so the director reads the cap as the game runs
   director writes it over the HPMemory in the data's content in the core's
   ROM copy, and the HPMemory back if max HP falls under the cap again (a
   dark battle's 20).
-- **The vow** pays the zenny two HPMemory cost at the act's Net Dealer
-  (threat 3's half again among it) at a visit begun at the cap: the risk
-  is the same, so the pay stays, in what buys the NaviCust's HP+ the cap
-  leaves ([jobs](../../world/home/jobs.md)). The cap as the visit began is
-  kept in the act's note, so a CONTINUE at home offers and pays the same.
+- **The vow** pays the original act's [cash request rate](../economy/overview.md)
+  at a visit begun at the cap. This replaces the two HPMemory's retail
+  price from issue 967. The cap as the visit began stays in the act's
+  note, so a CONTINUE at home offers and pays the same. [Jobs](../../world/home/jobs.md)
+  keeps an accepted cash amount even when the next visit begins below the cap.
 
 These are the game-design lens's hollow reward: a reward named that feeds
 nothing. A reward of a kind the find already holds keeps each giver what it

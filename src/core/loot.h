@@ -114,7 +114,7 @@ LootFind loot_rich_chip(int depth);
 /* An in-battle Mystery Data's four rewards. RESULT reads a reward_chip
  * (including its wide form), never a folder entry (docs/rom/battle.md,
  * The second reward). Three chips a tier above a blue Mystery Data's,
- * in the folder's codes where possible, and twice its zenny. From
+ * in the folder's codes where possible, and twice its full Zenny before the opening curve. From
  * threat 6 the fourth is a chip too. */
 void loot_gem_rewards(int depth, uint16_t out[4]);
 /* A Mystery Data on the enemies' side of `e`'s field, where it has none
@@ -122,9 +122,8 @@ void loot_gem_rewards(int depth, uint16_t out[4]);
 void loot_add_gem(Encounter *e);
 int chip_price(int id);
 /* The zenny a guardian's own battle pays where its reward row names his
- * Navi chip (his chip comes with his Guardian Data): an Unlocker's price
- * in his act (shop.c, add_keys), so busting him well pays the act's lock;
- * by the plan's zenny (economy.h) */
+ * Navi chip (his chip comes with his Guardian Data), by the plan's
+ * dealer prices and opening curve (economy.h). */
 int loot_guardian_zenny(int depth);
 /* A reward chip's code, leaned to the folder's (docs/game/meta/): where it
  * rolled a letter and has one of the codes the folder holds most, that one,

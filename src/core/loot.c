@@ -158,8 +158,7 @@ void loot_gem_rewards(int depth, uint16_t out[4]) {
 		if (c) code = c;
 		out[k] = reward_chip((unsigned)id, (unsigned)(code == '*' ? CHIP_CODE_STAR : code - 'A'));
 	}
-	int zenny = 1600 + depth * 120;
-	if (run.threat < 6) out[3] = (uint16_t)(0x4000 | (zenny > 0x3FFF ? 0x3FFF : zenny));
+	if (run.threat < 6) out[3] = (uint16_t)(0x4000 | econ_payout(ECON_GEM, depth, 0));
 }
 
 void loot_add_gem(Encounter *e) {
@@ -740,7 +739,7 @@ int roll_chip(int depth, int bonus_tier, char *code) {
 
 /* The zenny a green (0) or blue (1) Mystery Data holds in place of a chip */
 static int md_zenny(int param, int depth) {
-	return param == 0 ? (100 + rng_range(0, 8) * 50) * (1 + depth / 6) : 800 + depth * 60;
+	return param == 0 ? econ_payout(ECON_GREEN, depth, rng_range(0, 8)) : econ_payout(ECON_BLUE, depth, 0);
 }
 
 /* A find's chip of bonus tier `bonus` (roll_chip), leaned: a share of
@@ -792,7 +791,6 @@ LootFind loot_mystery_roll(int param, int depth) {
 		f.kind = LOOT_FIND_CHIP;
 		f.value = lean_find(depth, bonus, &f.code);
 	}
-	if (f.kind == LOOT_FIND_ZENNY) f.value = econ_scale(f.value, ECON_LEVER_ZENNY, depth);
 	return f;
 }
 
@@ -864,14 +862,10 @@ void loot_folder_codes(const uint16_t *folder, int n, uint8_t out[3]) {
 }
 
 int loot_guardian_zenny(int depth) {
-	int act = pacing_act(depth) + 7 * pacing_loop(depth), z = econ_scale(100 * (6 + 3 * act), ECON_LEVER_ZENNY, depth);
-	return z > 0x3FFF ? 0x3FFF : z;
+	return econ_payout(ECON_GUARDIAN, depth, 0);
 }
 
 int chip_price(int id) {
-	/* zenny by tier, dearer on later cycles */
-	static const int by_tier[CHIP_TIERS] = { 5, 10, 20, 40, 80 };
-	int t = chip_pool_tier(id), loop = (run.depth - 1) / CYCLE_LAYERS;
-	int base = t >= 0 ? by_tier[t] : chip_def(id)->price;
-	return base * 100 * (2 + loop) / 2;
+	int t = chip_pool_tier(id);
+	return t >= 0 ? econ_tier_price(t, run.depth) : econ_cycle_price(chip_def(id)->price * 100, run.depth);
 }

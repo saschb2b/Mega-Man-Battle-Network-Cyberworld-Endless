@@ -62,16 +62,29 @@ bool econ_keep_by(int lever, int depth, uint32_t hash) {
 	return f >= 1 || (int)(hash % 1000u) < (int)(f * 1000);
 }
 
-/* Keep the dealer's existing half a base price per rebuild. A request
- * never inherits a shop surcharge, or pays more for a player who saved. */
+/* Keep prices and rewards together even on a very long run. A gem pays
+ * twice a blue find on half the chip price. Stop at the last whole
+ * rebuild whose gem still fits the 14 amount bits of a battle reward. */
+enum {
+	GOOD_PRICE = 2000, BLUE_MAX = 650, BATTLE_MAX = 0x3FFF,
+	LAST_LOOP = BATTLE_MAX * 1000 / (BLUE_MAX * (GOOD_PRICE / 2)) - 2,
+};
+
+int econ_price_act(int depth) {
+	int loop = pacing_loop(depth);
+	return loop > LAST_LOOP ? (LAST_LOOP + 1) * PACING_ACTS - 1 : loop * PACING_ACTS + pacing_act(depth);
+}
+
 int econ_cycle_price(int base, int depth) {
-	return base * (2 + pacing_loop(depth)) / 2;
+	return base * (2 + econ_price_act(depth) / PACING_ACTS) / 2;
 }
 
 int econ_tier_price(int tier, int depth) {
-	static const int base[CHIP_TIERS] = { 500, 1000, 2000, 4000, 8000 };
+	static const int base[CHIP_TIERS] = { 500, 1000, GOOD_PRICE, 4000, 8000 };
 	return tier >= 0 && tier < CHIP_TIERS ? econ_cycle_price(base[tier], depth) : 0;
 }
+
+int econ_retail(int price, int threat) { return threat >= 3 ? price + price / 2 : price; }
 
 /* Parts per thousand of a good standard chip, before the opening curve.
  * The first act keeps its amounts. More data and the opening curve already
@@ -79,7 +92,8 @@ int econ_tier_price(int tier, int depth) {
  * finish growing in the third act. A field gem pays twice a full blue. */
 int econ_payout(int source, int depth, int roll) {
 	int act = depth < 7 ? pacing_act(depth) : 2;
-	int blue = 400 + (depth < 9 ? 30 * depth : 250);
+	int blue = 400 + 30 * depth;
+	if (blue > BLUE_MAX) blue = BLUE_MAX;
 	int share;
 	switch (source) {
 	case ECON_GREEN: share = 50 + 25 * roll; break;
@@ -101,7 +115,7 @@ int econ_payout(int source, int depth, int roll) {
 	if (source != ECON_GEM && source != ECON_REQUEST) amount = econ_scale(amount, ECON_LEVER_ZENNY, depth);
 	/* Battle reward words reserve two bits for the kind. Data and job
 	 * amounts use all sixteen. Saturate before either is packed. */
-	int limit = source == ECON_GEM || source == ECON_GUARDIAN ? 0x3FFF : UINT16_MAX;
+	int limit = source == ECON_GEM || source == ECON_GUARDIAN ? BATTLE_MAX : UINT16_MAX;
 	return amount < limit ? amount : limit;
 }
 
@@ -125,14 +139,14 @@ static const double centre[2][ECON_METRICS][ECON_ACTS] = {
 		[ECON_CHIPS] = { 12.5, 10.9, 15.2, 14.2, 17.8, 15.6, 5.5 },
 		[ECON_GOOD] = { 24.6, 31.5, 39.3, 44.3, 59.9, 69.3, 68.4 },
 		[ECON_MD] = { 15.1, 15.0, 20.2, 19.2, 24.3, 22.4, 7.6 },
-		[ECON_ZENNY] = { 3690, 4620, 8250, 9080, 12430, 10510, 5330 },
+		[ECON_ZENNY] = { 3610, 4280, 5820, 6010, 7270, 5830, 3630 },
 		[ECON_CODES] = { 5, 7, 11, 15, 18, 22, 23 },
 	},
 	{   /* the opening plan's */
 		[ECON_CHIPS] = { 9.4, 9.0, 13.0, 13.3, 17.2, 15.7, 5.6 },
 		[ECON_GOOD] = { 22.9, 30.3, 35.6, 41.7, 58.3, 69.9, 68.7 },
 		[ECON_MD] = { 11.7, 12.6, 18.0, 17.9, 24.3, 22.4, 7.6 },
-		[ECON_ZENNY] = { 2870, 3840, 7140, 8140, 12240, 10460, 5290 },
+		[ECON_ZENNY] = { 2770, 3530, 5050, 5460, 7000, 5790, 3660 },
 		[ECON_CODES] = { 3, 5, 8, 11, 15, 18, 19 },
 	},
 };
@@ -143,14 +157,14 @@ static const double centre_short[2][ECON_METRICS][4] = {
 		[ECON_CHIPS] = { 12.6, 10.9, 15.4, 4.8 },
 		[ECON_GOOD] = { 24.5, 31.5, 39.9, 43.9 },
 		[ECON_MD] = { 15.1, 15.0, 20.2, 6.6 },
-		[ECON_ZENNY] = { 3650, 4620, 8530, 3970 },
+		[ECON_ZENNY] = { 3600, 4270, 5820, 3670 },
 		[ECON_CODES] = { 5, 7, 11, 12 },
 	},
 	{   /* the opening plan's */
 		[ECON_CHIPS] = { 9.6, 9.7, 15.4, 4.7 },
 		[ECON_GOOD] = { 23.0, 30.8, 39.5, 43.1 },
 		[ECON_MD] = { 11.7, 13.4, 20.2, 6.6 },
-		[ECON_ZENNY] = { 2720, 4070, 8500, 4020 },
+		[ECON_ZENNY] = { 2740, 3860, 5830, 3680 },
 		[ECON_CODES] = { 3, 5, 9, 11 },
 	},
 };
