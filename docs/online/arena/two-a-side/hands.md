@@ -3,7 +3,7 @@ type: Feature
 title: "The partners' own hands"
 description: "The partners' own hands in a two a side battle: a hook on BN6's hand routine (`BN6_HAND_ADDR`, `0x08010018`) returns a partner's hand by object, measured with both GBAs agreeing through rollbacks."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T21:44:08Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:23:15Z }
 ---
 
 # The partners' own hands
