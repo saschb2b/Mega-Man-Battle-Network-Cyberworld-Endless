@@ -26,7 +26,7 @@ void title_runs_read(TitleRuns *l, int failed_slot) {
 	}
 	l->rows = l->count;
 	l->resume = l->latest;
-	l->dive = weekly_unfinished();
+	l->dive = weekly_unfinished(&l->dive_played_at, &l->dive_file_date);
 	if (l->dive) {
 		const WeeklyRecord *w = weekly_record();
 		if (!l->slots[l->latest].readable || (w->older_slots & (1u << l->latest))) {
@@ -140,10 +140,12 @@ void title_runs_describe(const TitleRuns *l, FILE *f) {
 	fprintf(f, "slots %d\n", l->count);
 	if (!l->open) return;
 	if (l->order[l->at] == RUNS_DIVE) {
+		fprintf(f, "slotplayed %u\n", l->dive_file_date ? 0u : (unsigned)l->dive_played_at);
 		fprintf(f, "slot dive\nslotdepth %d\n", l->dive);
 		return;
 	}
 	const SavedRun *s = &l->slots[l->order[l->at]];
+	fprintf(f, "slotplayed %u\n", s->file_date ? 0u : (unsigned)s->played_at);
 	fprintf(f, "slot %d\nslotdepth %d\nslotseeded %s\nslotframes %u\n", l->order[l->at] + 1,
 		s->readable ? s->run.depth : s->occupied ? -1 : 0, s->typed ? "yes" : "no", (unsigned)s->frames);
 	if (l->page == RUNS_ASK) fprintf(f, "asks %s\n", l->yes ? "yes" : "no");

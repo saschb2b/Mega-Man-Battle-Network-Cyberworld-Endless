@@ -353,10 +353,10 @@ bool save_slot_weekly(void);
 void profile_load(void);
 typedef struct {
 	Run run;
-	uint32_t recent, frames;
+	uint32_t recent, frames, played_at;
 	const char *place;
 	int area;
-	bool occupied, readable, home, typed;
+	bool occupied, readable, home, typed, file_date;
 } SavedRun;
 /* Title only. Reading the list never changes the run in play. */
 void personal_list(SavedRun slots[PERSONAL_RUNS]);
@@ -364,8 +364,7 @@ bool personal_start(int slot);
 bool personal_resume(int slot);
 bool personal_abandon(int slot);
 void personal_resumed(void);
-/* After a successful resume or a new checkpoint, order this run against
- * the weekly dive. Kept in weekly.c so a dive leaves the profile alone. */
+/* After a resume or checkpoint, record when this run was played (weekly.c). */
 void save_run_played(void);
 bool save_run(void);
 bool load_run(void);

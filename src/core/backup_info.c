@@ -46,6 +46,7 @@ typedef struct {
 
 typedef struct {
 	BackupInfo info, manifest;
+	uint32_t played_at;
 	Checkpoint slots[PERSONAL_RUNS];
 	bool ok, have_manifest;
 } Read;
@@ -84,6 +85,15 @@ static bool checkpoints(Read *r) {
 
 static void read_summary(Read *r, const char *name, const uint8_t *data, uint32_t size) {
 	BackupInfo *i = &r->info;
+	if (!strcmp(name, "savedata/played.sav") || !strcmp(name, "savedata/weekly-played.sav")) {
+		if (size == 12 + 4 * PERSONAL_RUNS && backup_get32(data) == PLAYED_MAGIC) {
+			for (int k = 0; k < PERSONAL_RUNS; ++k) {
+				uint32_t stamp = backup_get32(data + 12 + 4 * k);
+				if (stamp > r->played_at) r->played_at = stamp;
+			}
+		}
+		return;
+	}
 	if (!strcmp(name, "savedata/profile.sav")) {
 		if (backup_get32(data) != PROFILE_MAGIC || size < 20) { r->ok = false; return; }
 		if (size - 12 > sizeof(Profile)) i->status = BACKUP_INCOMPATIBLE_RUN;
@@ -165,6 +175,7 @@ bool backup_info(const uint8_t *bytes, size_t n, BackupInfo *info) {
 		if (r.info.depths[k] == r.info.run_depth) r.info.run_slot = k;
 		++r.info.checkpoints;
 	}
+	r.info.played_at = r.played_at;
 	*info = r.info;
 	info->status = backup_check(info, true);
 	return true;

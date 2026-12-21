@@ -21,6 +21,7 @@
 #define RUN_MAGIC_WAYS 0x43574546u
 #define RUN_MAGIC RUN_MAGIC_WAYS
 #define PROFILE_MAGIC 0x43575032u
+#define PLAYED_MAGIC 0x43575044u  /* "CWPD": played.sav, one UTC time per slot */
 #define WEEKLY_MAGIC 0x43575731u  /* "CWW1": weekly.sav, the week's net (weekly.h) */
 
 #endif

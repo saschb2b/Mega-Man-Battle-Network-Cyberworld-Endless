@@ -19,6 +19,12 @@ bool save_read_blob(const char *name, uint32_t magic, void *data, size_t n);
  * rest zeroed. */
 bool save_read_blob_upto(const char *name, uint32_t magic, void *data, size_t n);
 
+/* Dates belong to the active profile. A legacy checkpoint can only
+ * supply the date of the local state file, marked separately. */
+void save_dates_load(void);
+void save_date_mark(void);
+uint32_t save_date_read(int slot, bool *file_date);
+
 /* Older formats, turned into the current ones (save_legacy.c). */
 bool legacy_load_run(void);
 /* ... and whether the run it read keeps its state's folders nine-bit (every

@@ -22,7 +22,7 @@
 #define BACKUP_FORMAT 2
 /* Every progress file of a save slot in savedata/, by its name: the
  * normal slot's, and the week's net's each after "weekly-" (weekly.h) */
-#define SAVE_PROGRESS_NAMES 16
+#define SAVE_PROGRESS_NAMES 17
 extern const char *const save_progress_names[SAVE_PROGRESS_NAMES];
 
 typedef enum {
@@ -32,6 +32,7 @@ typedef enum {
 
 typedef struct {
 	uint64_t stamp;      /* last progress write, seconds since 1970 (0: unknown) */
+	uint32_t played_at;  /* latest play time in the date records, independent of the copy's stamp */
 	int files;
 	int runs, best;      /* the profile's runs and deepest layer (0, 0: none in it) */
 	int run_depth;       /* the deepest personal checkpoint, 0 for none */

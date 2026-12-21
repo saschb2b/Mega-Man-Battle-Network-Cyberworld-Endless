@@ -23,6 +23,7 @@ const char *saves_panel_title(bool file);
 /* A panel's rows (up to 4, of `width` characters at most): the run, its
  * area, the runs and best, and with `source` the system and the date;
  * a damaged file's only says so. The number of rows. */
+void saves_play_date(const BackupInfo *info, char out[32]);
 int saves_rows(const BackupInfo *info, bool damaged, bool source, char rows[4][64]);
 /* The title's note of a CONTINUE whose checkpoint did not load, the run
  * kept as it was (issue #1000; one line, the picture's width) */

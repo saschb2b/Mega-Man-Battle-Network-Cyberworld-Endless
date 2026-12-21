@@ -1480,7 +1480,9 @@ canceling setup leaves every saved run in place.
 
 To switch while playing, choose **Options → Game → Return to title**.
 Pick **RUNS** and press A on a run. The list shows its starting
-folder, layer, time played and where you'll resume. Each run keeps its
+folder, layer, time played and where you'll resume. Highlight a run
+to see when you last played it in local time. An older save may show
+**File date** instead. Copying a file can change that date. Each run keeps its
 own folder, pack, HP, zenny and partner trip. Runs share your Library,
 unlocks, records, Archive and Virus Den. A win or a deletion ends just
 that run.

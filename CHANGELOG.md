@@ -6,9 +6,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 ## Unreleased
 
 - **Keep three runs at once.** Leave an Endless run on Layer 82 and
-  try a fresh folder in a short net. **CONTINUE** takes you straight
-  back. Pick **RUNS** just below it to switch. Your Library and unlocks
-  stay with you. The week's dive still has its own slot.
+  try a fresh folder in a short net. **CONTINUE** shows the slot or
+  Dive and layer you played last. Pick **RUNS** to check dates, switch
+  slots or return to an unfinished weekly dive offline. Your Library
+  and unlocks stay with you.
 
 - **Lan's HP has a new boardwalk.** Go straight from the blue pad to
   the pink one, or climb either staircase to the Sky Garden. A bridge
@@ -37,6 +38,8 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   collect. There are 37 with BN6, 35 more with BN5 and 34 with BN4.
   The Jukebox starts empty, gives the last ten numbered tracks names
   and plays in the Den. Put on Green Town and watch Mettaur dance.
+  Double Team DS music comes through more clearly in the Net. The
+  New 3DS keeps an extra frame of audio ready for brief slowdowns.
 - **The Chip Archive saves dinner.** On the way home from a Guardian,
   Mr.Prog files one spare per missing code. He checks all three folders
   and sets aside food for your partner's next form. Turn Auto off,
@@ -68,11 +71,15 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **There's something on downstairs.** The TV in Lan's living room
   plays the full MegaMan NT Warrior opening, silently. Check the set
   and see who catches you watching.
-- **Add your ROMs together.** On a desktop, drop a folder on the title
-  screen or choose one game to find the others beside it. Add BN5 and
-  BN4 first if you like. You can play as soon as BN6 Gregar is ready.
-  The browser now takes folders and ZIPs too. PortMaster handhelds also
-  check the `gba` folder next to `ports`.
+- **Bring three US cartridges.** Play with BN6 Cybeast Gregar, BN5
+  Double Team DS and either BN4 Red Sun or Blue Moon. If you had Team
+  Colonel, add the DS file and keep your saves. On desktop, drop a
+  folder on the title screen. The browser now takes folders and ZIPs
+  too. PortMaster handhelds also check the `gba` folder next to `ports`.
+- **On New 3DS**, add Cyberworld Endless to Universal-Updater once for
+  future updates. The Glitch layer, Virus Den and partner effects run
+  more smoothly. Charging no longer leaves a second MegaMan behind him
+  in 3D, and the chip order in ProtoMan's folder stays at screen depth.
 - **See an update through.** Follow the download in the box or hide
   it and check the percentage in Options. A failed download tells you
   why and offers Retry. The Linux Debian package now downloads in the
