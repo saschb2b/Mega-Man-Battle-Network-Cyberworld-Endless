@@ -10,6 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T15:20:16Z }
 
 | Path | Contents |
 | --- | --- |
+| `tools/clip_brand.py` | Renders two stereo cues, the title artwork and the download QR for [battle clips](../engine/emulation/battle-clips.md) into `src/emu/clip_brand.h`. |
 | `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, parameters, music headers, Slot-2 battle themes, effect programs and players, the Order Points digits and bars, both teams’ HP and every portrait frame against the [Double Team DS map](../rom/bn5-ds.md). |
 | `tools/rom_census.py`, `tools/census_chips.py` | [Cartridge census](../multirom/status.md), source chip IDs, catalogue memberships and sightings by seed in the director's layer builds. |
 | `tools/census_storage.py` | The DS file table and loader ranges, GBA symbol and pointer coverage, sprite lists and mapped NaviCust tables. |

@@ -8,9 +8,11 @@ ARRIVE = [
     ('until', 'screen=map', 600),
     ('expect', 'clip=none'),
 ]
-FIGHT = [
+CUSTOM = [
     ('until', 'phase=custom', 1200),
     ('expect', 'clip=playing'),
+]
+FIGHT = [
     ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'),
     ('repeat', 'mash B 30', 'down>=1'),
 ]
@@ -29,7 +31,8 @@ SAVE = [
     ('do', 'shot; press SELECT'),
     ('expect', 'clip=saved'),
 ]
-WON = ARRIVE + [('do', 'foes 01@52')] + FIGHT + [
+DUEL = ARRIVE + [('do', 'foes 01@52')] + CUSTOM
+VICTORY = FIGHT + [
     ('until', 'phase=results', 1200),
     ('do', 'wait 100'),
     ('expect', 'result=won'),
@@ -42,6 +45,7 @@ BACK = [
     ('expect', 'viruses=1'),
     ('expect', 'battles=1'),
 ]
+WON = DUEL + VICTORY
 WIN = WON + SAVE + [('clip', 'win')] + BACK
 NO_FOLDER = WON + [
     ('do', 'wait 60'),
@@ -50,7 +54,7 @@ NO_FOLDER = WON + [
     ('do', 'press SELECT'),
     ('expect', 'clip=retry'),
 ] + BACK
-LOSS = ARRIVE + [('do', 'foes 01@52 01@41 01@63')] + FIGHT + [
+DELETED = CUSTOM + FIGHT + [
     ('until', 'doing=gameover|scene=title', 3000),
     ('repeat', 'press A; wait 60', 'scene=title', 30),
     ('do', 'wait 30'),
@@ -68,7 +72,15 @@ LOSS = ARRIVE + [('do', 'foes 01@52 01@41 01@63')] + FIGHT + [
     ('repeat', 'press A; wait 40', 'title=start'),
     ('expect', 'clip=none'),
 ]
+LOSS = ARRIVE + [('do', 'foes 01@52 01@41 01@63')] + DELETED
+PACK = ARRIVE + [('do', 'foes 01@52 07@41 0D@63')] + DELETED
+CROSS = DUEL + [('do', 'press UP; wait 30; press A; wait 60')] + VICTORY + [
+    ('expect', 'form=HeatCross'),
+] + SAVE + [('clip', 'win')] + BACK
 MANY = {
+    'look': dict(START=START + ',look=3.2,4.4,5.1', STEPS=WIN),
+    'cross': dict(START=START + ' --setup short,0,0,0,1', STEPS=CROSS),
+    'pack': dict(START=START, STEPS=PACK),
     'win': dict(START=START, STEPS=WIN),
     'loss': dict(START=START, STEPS=LOSS),
     'blocked': dict(START=START, FILES={'replays': 'in the way'}, STEPS=NO_FOLDER),

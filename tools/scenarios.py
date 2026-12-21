@@ -535,8 +535,46 @@ def step_run(h, step, state, kept, roms=None):
     return state, 0
 
 
+def check_cards(path, state, last):
+    """Decode through the last picture. Keep the two hits, a battle frame
+    and the signature. A silent or blank game cannot hide between cards."""
+    frames = [11, 25, 66, last]
+    select = '+'.join(f'eq(n\\,{f})' for f in frames)
+    data = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-threads', '1', '-i', path,
+                                    '-vf', 'select=' + select, '-vsync', '0', '-pix_fmt', 'rgb24',
+                                    '-f', 'rawvideo', 'pipe:1'])
+    size = 240 * 160 * 3
+    if len(data) != len(frames) * size:
+        raise Failed('missing battle clip frames', state)
+    dark, reveal, game, closing = (data[i:i+size] for i in range(0, len(data), size))
+    if max(game) - min(game) < 16:
+        raise Failed('battle clip begins play on a blank picture', state)
+
+    def region(frame, x0, x1, y0, y1):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                i = 3 * (240*y + x)
+                yield frame[i:i+3]
+
+    for left in (8, 147):
+        before = region(dark, left, left+85, 40, 145)
+        after = region(reveal, left, left+85, 40, 145)
+        if sum(max(a) < 60 and max(b) > 100 for a, b in zip(before, after)) < 300:
+            raise Failed('missing fighter in the silhouette reveal', state)
+    hero = list(region(reveal, 8, 93, 40, 145))
+    setup = words(state, ['look', 'form'])
+    if setup.get('look', '').startswith('look 3.2,4.4,5.1 ') and sum(r > 130 and r > 1.3*b and r > 1.3*g for r, g, b in hero) < 1200:
+        raise Failed('custom red armour missing from the clip', state)
+    if setup.get('form') == 'form HeatCross' and sum(r > 150 and g > 100 and b < 100 for r, g, b in hero) < 450:
+        raise Failed('clip captured MegaMan before HeatCross', state)
+    if sum(r > 185 and g > 125 and b < 100 for r, g, b in region(closing, 10, 121, 20, 92)) < 900:
+        raise Failed('missing gold infinity on the last frame', state)
+    if sum(min(c) > 210 for c in region(closing, 138, 228, 26, 116)) < 3800:
+        raise Failed('missing download code on the last frame', state)
+
+
 def check_clip(h, kind, state):
-    """Check the actual export, including cancellation and the final frame."""
+    """Both movie tracks, from the matchup to the last frame."""
     folder = os.path.join(h, 'data', 'replays')
     files = os.listdir(folder) if os.path.isdir(folder) else []
     if kind == 'none' and not files:
@@ -548,25 +586,24 @@ def check_clip(h, kind, state):
     try:
         probe = subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', path])
         video, audio = json.loads(probe)['streams']
-        first = subprocess.check_output(['ffmpeg', '-v', 'error', '-threads', '1', '-i', path,
-                                         '-frames:v', '1', '-pix_fmt', 'gray', '-f', 'rawvideo', 'pipe:1'])
-        if len(first) != 240 * 160 or max(first) - min(first) < 16:
-            raise Failed('battle clip begins with a blank picture', state)
-        # Decode both tracks, keeping just the stereo samples to test audibility.
-        pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-threads', '1', '-i', path,
-                                       '-map', '0:v', '-f', 'null', os.devnull, '-y',
-                                       '-map', '0:a', '-f', 's16le', 'pipe:1'])
+        intro, outro = 66, 48
+        pictures = intro + (frames + 1) // 2 + outro
         if (video['codec_name'], video['width'], video['height'], int(video['nb_frames'])) != (
-                'h264', 240, 160, (frames + 1) // 2):
-            raise Failed(f'wrong picture or frame count for {frames} GBA frames', state)
+                'h264', 240, 160, pictures):
+            raise Failed(f'wrong picture or frame count for {frames} GBA frames and both cards', state)
+        check_cards(path, state, pictures - 1)
+        pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-threads', '1', '-i', path,
+                                       '-map', '0:a', '-f', 's16le', 'pipe:1'])
         if (audio['codec_name'], audio['sample_rate'], audio['channels']) != ('pcm_s16le', '32000', 2):
             raise Failed('expected 32 kHz stereo game audio', state)
         seconds = len(pcm) / (32000 * 4)
-        if abs(seconds - frames / 59.73) > 0.04 or abs(seconds - float(video['duration'])) > 0.001:
+        if abs(seconds - (intro + outro)/30 - frames / 59.73) > 0.04 or abs(seconds - float(video['duration'])) > 0.001:
             raise Failed(f'out of sync: {frames} GBA frames, {video["duration"]} s video, {seconds} s audio', state)
-        for channel in (1, 3):
-            if not any(1 < b < 254 for b in pcm[channel::4]):
-                raise Failed('silent channel in battle clip', state)
+        start, end = intro*32000*4//30, len(pcm) - outro*32000*4//30
+        for a, b in ((0, start), (start, end), (end, len(pcm))):
+            for channel in (1, 3):
+                if not any(1 < v < 254 for v in pcm[a+channel:b:4]):
+                    raise Failed('silent channel in the matchup, battle or signature', state)
     except (OSError, subprocess.CalledProcessError, KeyError, ValueError) as e:
         raise Failed(f'cannot decode battle video with ffprobe and ffmpeg: {e}', state) from e
 

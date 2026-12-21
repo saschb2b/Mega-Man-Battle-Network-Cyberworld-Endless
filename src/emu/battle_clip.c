@@ -13,6 +13,7 @@
 #include "arena_pair.h"
 #include "bn6.h"
 #include "bn6_battler.h"
+#include "clip_card.h"
 #include "clip_video.h"
 #include "compat.h"
 #include "controls_prompt.h"
@@ -26,7 +27,8 @@ static struct {
 	enum { EMPTY, PLAYING, READY, SAVING, SAVED, RETRY, UNAVAILABLE } state;
 	bool loss, summary, share_failed, plain_audio;
 	ArenaCoreSnap *snap;
-	unsigned frames, at, blanks, result_frames;
+	unsigned frames, at, blanks, result_frames, cards;
+	ClipMatch match;
 	struct mCore *player;
 	uint32_t *pixels;
 	ClipVideo *video;
@@ -50,6 +52,8 @@ static bool close_file(bool keep) {
 }
 
 static void forget(void) {
+	free(C.match.shot);
+	C.match.shot = NULL;
 	tape_drop();
 	arena_core_snap_free(C.snap);
 	C.snap = NULL;
@@ -90,7 +94,9 @@ void battle_clip_watch(bool active, bool deleted) {
 	}
 	if (emu_read8(BN6_GAMESTATE) != BN6_SUB_BATTLE) return;
 	if (C.state == EMPTY) begin();
-	if (emu_read8(BN6_BATTLE_PHASE) != BN6_PHASE_RESULTS) return;
+	int phase = emu_read8(BN6_BATTLE_PHASE);
+	if (C.state == PLAYING && C.snap) clip_match_read(&C.match, phase);
+	if (phase != BN6_PHASE_RESULTS) return;
 	int result = emu_read8(BN6_BATTLE_RESULT);
 	if (C.state == PLAYING && result == BN6_RESULT_LOST) finish(true);
 	/* Let the rank and victory music play into the clip. Save can stop
@@ -117,7 +123,7 @@ static bool open_file(void) {
 
 static bool start_export(void) {
 	emu_sync();
-	C.at = C.blanks = 0;
+	C.at = C.blanks = C.cards = 0;
 	C.pixels = calloc(EMU_W * EMU_H, sizeof *C.pixels);
 	if (!C.pixels) return false;
 	C.player = arena_core_new(R.data, ROM_SIZE, C.pixels, false);
@@ -138,20 +144,31 @@ static bool blank(void) {
 	return true;
 }
 
-/* One picture per two GBA frames. Leave time to draw progress and
- * handle Cancel even when a battle took several minutes. */
+/* One picture per two GBA frames. Test the original before stamping it,
+ * or even a solid white lead-in would have something on it. */
+static bool export_frame(void) {
+	if (C.cards < CLIP_INTRO || C.at == C.frames) {
+		if (!clip_card_write(C.video, C.pixels, &C.match, C.cards++)) return false;
+		if (C.cards == CLIP_INTRO) memset(C.pixels, 0, EMU_W * EMU_H * sizeof *C.pixels);
+		return true;
+	}
+	if (!tape_step() || !clip_video_audio(C.video)) return false;
+	++C.at;
+	if (C.at % 2 && C.at < C.frames) return true;
+	bool first = C.at <= C.blanks + 2;
+	bool skip = first && blank();
+	if (skip) C.blanks = C.at;
+	else clip_watermark(C.pixels);
+	return C.blanks < C.frames && clip_video_picture(C.video, skip ? NULL : C.pixels, first, C.at == C.frames);
+}
+
+/* Bound the card animation too so Cancel works even on a short clip. */
 static bool export_step(void) {
 	uint64_t end = SDL_GetPerformanceCounter() + SDL_GetPerformanceFrequency() / 100;
 	do {
-		if (!tape_step() || !clip_video_audio(C.video)) return false;
-		++C.at;
-		if (C.at % 2 == 0 || C.at == C.frames) {
-			bool skip = C.at <= C.blanks + 2 && blank();
-			if (skip) C.blanks = C.at;
-			if (!clip_video_picture(C.video, skip ? NULL : C.pixels)) return false;
-		}
-	} while (C.at < C.frames && SDL_GetPerformanceCounter() < end);
-	return C.blanks < C.frames;
+		if (!export_frame()) return false;
+	} while (C.cards < CLIP_CARDS && SDL_GetPerformanceCounter() < end);
+	return true;
 }
 
 static bool offered(bool summary) {
@@ -163,7 +180,7 @@ bool battle_clip_update(bool summary) {
 	if (C.state == SAVING) {
 		if (btn_pressed(BTN_B)) { close_file(false); C.state = READY; }
 		else if (!export_step()) { close_file(false); C.state = RETRY; }
-		else if (C.at == C.frames) {
+		else if (C.cards == CLIP_CARDS) {
 			if (close_file(true)) {
 				C.state = SAVED;
 				printf("battle clip: %u frames saved to %s\n", C.frames, C.path);
@@ -207,7 +224,8 @@ int battle_clip_draw(int x, int y, bool summary) {
 #endif
 	char progress[32];
 	if (C.state == SAVING) {
-		snprintf(progress, sizeof progress, "Saving %u%%", (unsigned)(100ull * C.at / C.frames));
+		unsigned done = C.at + 2 * C.cards;
+		snprintf(progress, sizeof progress, "Saving %u%%", (unsigned)(100ull * done / (C.frames + 2 * CLIP_CARDS)));
 		note = progress;
 	}
 	int w = note ? look_caps_width(note) + 8 : control_tag_width(BTN_SELECT, action);
