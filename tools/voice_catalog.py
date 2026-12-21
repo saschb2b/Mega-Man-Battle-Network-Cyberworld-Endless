@@ -283,7 +283,8 @@ TOKEN = re.compile(r'''
 ''', re.S | re.X)
 KEYWORDS = {'if', 'while', 'for', 'switch', 'return', 'sizeof', 'case', 'else', 'do'}
 # calls whose strings are no one's words
-NOT_WORDS = {'fopen', 'strcmp', 'strncmp', 'strstr', 'strchr', 'strrchr', 'strcspn', 'strspn', 'getenv', 'perror',
+NOT_WORDS = {'_Static_assert', 'static_assert', 'fopen', 'strcmp', 'strncmp', 'strstr', 'strchr', 'strrchr',
+             'strcspn', 'strspn', 'getenv', 'perror',
              'SDL_Log', 'log_msg', 'emu_log', 'fputs', 'puts', 'sscanf', 'ini_get', 'ini_set', 'ini_str', 'ini_int', 'debug'}
 
 
