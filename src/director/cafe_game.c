@@ -1,8 +1,10 @@
 /* No run clock, battle RNG, inventory, stats or awards. Every puzzle
- * waits for input. Only GutsMan runs a clock, after the player starts. */
+ * waits for input. Guts Quake and Energy Converter start moving on the first input. */
 #include "cafe_game.h"
 
 #include "audio.h"
+#include "barista.h"
+#include "converter.h"
 #include "director.h"
 #include "emu.h"
 
@@ -13,6 +15,22 @@ const CafeGame *cafe_game_view(void) { return game.up ? &game : NULL; }
 bool cafe_game_playing(void) { return game.up; }
 int cafe_game_result(void) { return game.result; }
 bool director_cafe_playing(void) { return game.up && !game.result; }
+
+/* Tab's Navi takes the first parcel. The two other players at
+ * the table pick up the next two. The last customer speaks after
+ * the shop closes, while the scene is already back on the field. */
+int cafe_shop_customer(void) { return game.shop.customer; }
+
+static int customer(int round) {
+	int turn = round % FRIEND_SEATS;
+	if (turn) {
+		for (int i = 0; i < FRIEND_SEATS; ++i) {
+			int who = friend_seated(i);
+			if (who >= 0 && who != FRIEND_TAB && !--turn) return who;
+		}
+	}
+	return FRIEND_TAB;
+}
 
 static int safe_lane(int round, int wave) {
 	static const int shifts[] = { 0, 1, 0, 2, 1, 2 };
@@ -25,6 +43,13 @@ void cafe_game_start(int who, int round, unsigned beat) {
 	CafeGame *g = &game;
 	int r = g->round;
 	switch (who) {
+	case CAFE_CONVERTER:
+		g->face = friend_face(FRIEND_TAB);
+		converter_start(round, beat);
+		break;
+	case CAFE_BARISTA:
+		barista_start(round, beat);
+		break;
 	case FRIEND_ROLL:
 		g->lane = g->tag.tell = r % 2;
 		g->tag.route = beat % 5 < 3 ? g->lane : beat % 5 == 3 ? 1 - g->lane : 2;
@@ -41,6 +66,8 @@ void cafe_game_start(int who, int round, unsigned beat) {
 		g->crew.fire = r % 2 ? (1u << 4 | 1u << 7 | 1u << 11) : (1u << 3 | 1u << 7 | 1u << 14);
 		break;
 	case FRIEND_TAB:
+		g->shop.customer = customer(r);
+		g->face = friend_face(g->shop.customer);
 		for (int i = 0; i < SHELF; ++i) g->shop.order[i] = (2 + r + (r % 2 ? 2 : 1) * i) % SHELF;
 		break;
 	}
@@ -53,10 +80,14 @@ static void finish(int result) {
 	audio_sfx(result == WON ? SFX_CONFIRM : result == DRAWN ? SFX_SELECT : SFX_CANCEL);
 }
 
+bool cafe_can_shift(int at, int dir, int count) {
+	return at + dir >= 0 && at + dir < count;
+}
+
 static void cursor(int *at, uint32_t press, int prev, int next, int n) {
 	int was = *at;
-	if ((press & prev) && *at > 0) --*at;
-	if ((press & next) && *at < n - 1) ++*at;
+	if ((press & prev) && cafe_can_shift(*at, -1, n)) --*at;
+	if ((press & next) && cafe_can_shift(*at, 1, n)) ++*at;
 	if (*at != was) audio_sfx(SFX_CURSOR);
 }
 
@@ -94,8 +125,11 @@ static void quake(CafeGame *g, uint32_t press) {
 	int t = ++g->age;
 	if (t == SLAM) audio_sfx(SFX_SHOCKWAVE);
 	if (t == HIT) {
-		bool hit = g->quake.hit = g->lane != g->quake.safe;
-		if (hit) ++g->quake.strikes;
+		bool hit = g->lane != g->quake.safe;
+		if (hit) {
+			++g->quake.strikes;
+			g->quake.hits |= 1u << g->turn;
+		}
 		audio_sfx(hit ? SFX_HURT : SFX_SELECT);
 	}
 	if (t < QUAKE) return;
@@ -111,18 +145,26 @@ static void quake(CafeGame *g, uint32_t press) {
  * Every other tank advances one panel. Think as long as you like. */
 static void patrol(CafeGame *g, uint32_t press) {
 	if (!g->age) {
+		/* A short negative count steps between rows, a positive
+		 * count gives Glide time to react to the last gust. */
+		if (g->turn < 0) ++g->turn;
+		else if (g->turn > 0) --g->turn;
+		int lane = g->lane;
 		cursor(&g->lane, press, KEY_UP, KEY_DOWN, 3);
+		if (lane != g->lane) g->turn = -6;
 		if (!(press & KEY_A)) return;
 		if (g->patrol.at[g->lane] > BAYS) { audio_sfx(SFX_ERROR); return; }
 		for (int i = 0; i < 3; ++i) {
 			int d = g->patrol.at[i];
 			g->patrol.to[i] = d > BAYS ? d : d + (i == g->lane ? 3 : -1);
 		}
+		g->turn = 0;
 		g->age = 1;
 		audio_sfx(SFX_WIND);
 		return;
 	}
 	if (++g->age < GUST) return;
+	g->turn = 32;
 	g->age = 0;
 	int left = 0;
 	for (int i = 0; i < 3; ++i) g->patrol.at[i] = g->patrol.to[i];
@@ -136,6 +178,10 @@ static void patrol(CafeGame *g, uint32_t press) {
 
 bool crew_crate(int x, int y) { return y == 1 && (x == 1 || x == 3); }
 static bool inside(int x, int y) { return (unsigned)x < BAYS && (unsigned)y < 3; }
+
+bool crew_clear(const CafeGame *g, int x, int y) {
+	return inside(x, y) && !crew_crate(x, y) && !(g->crew.fire & (1u << (y * BAYS + x)));
+}
 
 int crew_ray(const CafeGame *g, int *target) {
 	int x = g->crew.col, y = g->lane, range = 0;
@@ -152,6 +198,7 @@ int crew_ray(const CafeGame *g, int *target) {
 
 static void spray(CafeGame *g) {
 	int target;
+	g->turn = 0;
 	g->crew.step = 0;
 	g->crew.range = crew_ray(g, &target);
 	g->crew.last = target;
@@ -160,9 +207,11 @@ static void spray(CafeGame *g) {
 }
 
 static void crew(CafeGame *g, uint32_t press) {
+	if (g->turn) --g->turn;
 	if (g->age) {
 		if (++g->age < SPRAY) return;
 		g->age = 0;
+		g->turn = 36; /* The pump operator reacts while MegaMan moves. */
 		if (g->crew.last >= 0) g->crew.fire &= ~(1u << g->crew.last);
 		if (!g->crew.fire) finish(WON);
 		return;
@@ -173,10 +222,11 @@ static void crew(CafeGame *g, uint32_t press) {
 	int dx = !!(press & KEY_RIGHT) - !!(press & KEY_LEFT);
 	int dy = dx ? 0 : !!(press & KEY_DOWN) - !!(press & KEY_UP);
 	if (!dx && !dy) return;
+	if (g->crew.last < 0) g->turn = 0;
 	g->crew.dx = dx;
 	g->crew.dy = dy;
 	int x = g->crew.col + dx, y = g->lane + dy;
-	if (!inside(x, y) || crew_crate(x, y) || (g->crew.fire & (1u << (y * BAYS + x)))) {
+	if (!crew_clear(g, x, y)) {
 		g->crew.step = 0;
 		return;
 	}
@@ -187,17 +237,30 @@ static void crew(CafeGame *g, uint32_t press) {
 }
 
 static void order(CafeGame *g, uint32_t press) {
+	if (!g->shop.covered) {
+		if (press & KEY_A) {
+			g->shop.covered = true;
+			g->shop.fold = 12;
+			audio_sfx(SFX_DESC_CLOSE);
+		}
+		return;
+	}
+	if (g->shop.fold) --g->shop.fold;
 	if (g->age) {
 		if (++g->age < PACK) return;
 		g->age = 0;
 		if (g->shop.choice != g->shop.order[g->shop.packed]) finish(MISSED);
 		else if (++g->shop.packed == SHELF) finish(WON);
+		else audio_sfx(SFX_CHIP_OK);
 		return;
 	}
+	if (g->shop.reach) --g->shop.reach;
+	int prev = g->shop.choice;
 	cursor(&g->shop.choice, press, KEY_LEFT, KEY_RIGHT, SHELF);
+	if (prev != g->shop.choice) g->shop.reach = 8;
 	if (!(press & KEY_A)) return;
-	if (!g->shop.covered) g->shop.covered = true;
-	else g->age = 1;
+	g->shop.fold = g->shop.reach = 0;
+	g->age = 1;
 	audio_sfx(SFX_CHIP_SELECT);
 }
 
@@ -213,6 +276,14 @@ void director_cafe_keys(uint32_t keys) {
 	if (!(keys & KEY_A)) game.released = true;
 	if (!game.released) return;
 	switch (game.who) {
+	case CAFE_CONVERTER:
+		converter_keys(keys, press);
+		game.result = converter_result();
+		break;
+	case CAFE_BARISTA:
+		barista_keys(press);
+		game.result = barista_result();
+		break;
 	case FRIEND_ROLL: tag(&game, press); break;
 	case FRIEND_GUTS: quake(&game, press); break;
 	case FRIEND_GLIDE: patrol(&game, press); break;
@@ -225,10 +296,12 @@ void cafe_game_describe(FILE *f) {
 	const CafeGame *g = &game;
 	if (!g->up) return;
 	switch (g->who) {
+	case CAFE_BARISTA: barista_describe(f); break;
+	case CAFE_CONVERTER: converter_describe(f); break;
 	case FRIEND_ROLL: fprintf(f, "tag %s lane %d age %d caught %d\n", g->turn ? "run" : "guard", g->lane, g->age, g->tag.caught); break;
 	case FRIEND_GUTS: fprintf(f, "quake wave %d lane %d safe %d age %d hits %d\n", g->turn, g->lane, g->quake.safe, g->age, g->quake.strikes); break;
 	case FRIEND_GLIDE: fprintf(f, "wind lane %d tanks %d %d %d\n", g->lane, g->patrol.at[0], g->patrol.at[1], g->patrol.at[2]); break;
 	case FRIEND_MICK: fprintf(f, "crew at %d %d fire %u\n", g->crew.col, g->lane, g->crew.fire); break;
-	case FRIEND_TAB: fprintf(f, "packgame cover %d packed %d choice %d\n", g->shop.covered, g->shop.packed, g->shop.choice); break;
+	case FRIEND_TAB: fprintf(f, "packgame cover %d packed %d choice %d customer %d\n", g->shop.covered, g->shop.packed, g->shop.choice, g->shop.customer); break;
 	}
 }

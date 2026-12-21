@@ -141,28 +141,32 @@ static bool build(const HpVisit *visit, const CoordExtra *pads, bool den) {
 	return ok;
 }
 
-static bool cafe_build(void) {
+/* Only one side of the door can be live. BN6 has already decompressed
+ * its map and walls before the next room reuses their source buffers.
+ * Both lists of people and warps stay installed through the handoff. */
+bool hp_map_cafe(bool wash) {
 	uint32_t desc, coord;
-	int number = lanhp_cafe_number();
-	if (!area_src_slots(LANHP_GROUP, number, &desc, &coord)) return false;
+	int number = wash ? lanhp_wash_number() : lanhp_cafe_number();
+	if (number < 0 || !area_src_slots(LANHP_GROUP, number, &desc, &coord)) return false;
 	HpTiles *art = malloc(sizeof *art);
 	uint8_t *data = calloc(1, GARDEN_BYTES + LZ_LITERAL_MAX((DEN_TILES - HP_TILES) * 32));
-	bool ok = art && data && cafe_tiles(art);
+	bool ok = art && data && (wash ? cafe_wash(art) : cafe_tiles(art));
 	if (ok) {
 		claims_begin("NetCafe (hp_map.c)");
 		CoordCell behind = { CAFE_HOST_X & ~7, CAFE_HOST_Y & ~7, 0, 0, 8, 0x11 };
 		CoordExtra extra = { { NULL, NULL, &behind }, { 0, 0, 1 } };
-		ok = coords_write_cafe(coord, cafe_floor, &extra) &&
+		if (wash) extra = (CoordExtra){ 0 };
+		ok = coords_write_cafe(coord, wash ? cafe_wash_floor : cafe_floor, &extra) &&
 			install(desc, data, art, FREE_CAFE_GARDEN, FREE_CAFE_GARDEN_END);
 		if (ok) ok = cafe_sky(LANHP_GROUP, number);
 		claims_end();
 	}
 	free(art);
 	free(data);
-	if (!ok) fprintf(stderr, "NetCafe: could not install the boardwalk\n");
+	if (!ok) fprintf(stderr, "NetCafe: could not install the room\n");
 	return ok;
 }
 
 bool hp_map_install(const HpVisit *visit, const CoordExtra *pads) {
-	return build(visit, pads, false) && (!visit->spar || build(visit, NULL, true)) && (!visit->cafe || cafe_build());
+	return build(visit, pads, false) && (!visit->spar || build(visit, NULL, true)) && (!visit->cafe || hp_map_cafe(false));
 }

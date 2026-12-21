@@ -130,6 +130,19 @@ void anim_portrait(const Anim *a, int x, int y, int size, int pal, int alpha) {
 	paint(a, bounds(a->spr, 0), (SDL_Point){ x, y }, size, pal, alpha, 0);
 }
 
+void sprite_draw_scaled(const Anim *a, int x, int y, int scale, bool flip, int alpha) {
+	if (!a->spr || scale < 1 || alpha <= 0) return;
+	int part = flip ? VARIANT_PART(false, false, true) : 0;
+	CachedFrame *c = gfx_frame_part(a->spr, a->anim, a->frame, 0, part);
+	if (!c || !c->tex) return;
+	int dx = flip ? -c->ox - c->w : c->ox;
+	SDL_Rect dst = { x + dx * scale, y + c->oy * scale, c->w * scale, c->h * scale };
+	SDL_SetTextureColorMod(c->tex, 255, 255, 255);
+	SDL_SetTextureAlphaMod(c->tex, (Uint8)alpha);
+	SDL_RenderCopy(P.renderer, c->tex, NULL, &dst);
+	SDL_SetTextureAlphaMod(c->tex, 255);
+}
+
 /* Fit the whole resident to the card, including a blade or a base.
  * SnakeArm's mound and Nghtmare's shadow are poor portraits. */
 void virus_portrait(const Anim *a, int ai, int ticks, SDL_Point at, int size, int pal, int alpha) {

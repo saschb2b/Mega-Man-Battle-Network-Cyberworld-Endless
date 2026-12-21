@@ -50,9 +50,9 @@ After both stops, Lan can call everyone to the bird. See
 The [BN6 NetCafe regulars](../research/friendship-in-games.md#the-netcafe-already-has-regulars)
 gave us the idea for friends with a regular table.[^research]
 
-**At the counter**, ask Mr.Prog for cybercoffee, find out who's
-here or leave a name for next time. The first cup is free and so
-is every other one. Change the name any time. The PET keeps the
+**At the counter**, choose **Coffee break** for cybercoffee or to
+hear who's here. **Save a seat** leaves a name for next time.
+**Take orders** lets MegaMan run the counter. All the drinks are free. Change the name any time. The PET keeps the
 invitation until the two meet. A new homecoming changes the company.
 Walking through the link again or continuing a save keeps the visit.
 
@@ -63,6 +63,44 @@ saving a seat for MegaMan. **Our plans** lets him choose a different
 habit, invite the same friend back or talk about his last dive.
 A group reunion opens the offer of practice after a loss, subject
 to the Lab's normal checks.
+
+## Dex writes to Lan
+
+The two chairs at the back of class 6-1 turn up in three conversations.
+This is the first personal invitation after Mayl's walk.
+
+1. **At the table** GutsMan asks whether he and MegaMan are rivals
+   or partners today. Choose either. Come home again, find GutsMan
+   and listen when he tries to whisper. He sent a message for Dex.
+   The news inside is Dex's to tell.
+2. **In the PET** Dex asks Lan to come early. A kid ran off when
+   Dex asked him to play. When Dex came back for his PET, the kid
+   had pulled up a second chair. Dex wonders if he's too loud.
+   He ends the letter with “DON'T ANSWER THAT!!”
+3. **At school** Lan answers by turning up. If he read the mail,
+   Dex catches himself yelling and Lan lets the silence do the work.
+   Otherwise Dex shows him the two chairs. Lan can challenge Dex
+   to draw the crowd away or quietly sit beside the newcomer.
+   Either reply works, regardless of what MegaMan said at the café.
+4. **Back on the Net** GutsMan has news of his own. The newcomer
+   challenged Dex in front of everyone, or saved GutsMan a seat.
+   Changing who teams up next time leaves that memory intact.
+
+Leave the mail unopened or walk away from the desk. Dex can wait.
+The [PET](pet.md#letters-from-friends) keeps the original letter.
+The whole visit works without playing a round or winning a fight.
+
+Dad asks Dex and GutsMan to bring lost Navis home. His **Rescue duty**
+letter points to [Last one back](last-one-back.md), an optional club
+exercise near a layer entrance. The new kid volunteers for the drill.
+Later GutsMan comes back for MegaMan himself, and they cross paths
+again as he guides other travellers up from the depths.
+
+For the next friendship, start with something the writer would
+only tell Lan. Give the Navi a different part of the story to
+notice. Let an ordinary object carry the memory across visits.
+Mayl's first interview question and the spare line on Yai's guest
+list are possible starting points.
 
 ## The room
 
@@ -82,18 +120,86 @@ plans in [ArchDaily's café survey](https://www.archdaily.com/980157/beans-and-b
 helped separate the route through the room from the people queuing
 at the counter.
 
+**The bookshelves** run along the back wall. Walk along them to
+find Cafe Guide, Class 6-1, Joke Books and Odd Books. Each has three
+collections of three titles. Read the receipt tucked into Counter
+Notes, the folded corner of Mayl's poll or a book in which Lan and
+MegaMan argue over the portrait on the left. The *By the Ducks*
+album in Dear Reader follows the outings and the reunion. Finishing
+a book leaves the cursor on that title. Back returns to its
+collection, then to the room. No reading progress goes into a save.
+
+**The teal WC door** between the planters leads to a washroom for
+Navis. Try the cache flush and the hand dryer. Only one of MegaMan's
+hands fits. Follow the arrow out or press R to return to the café.
+The washroom never changes the table, inventory or balance.
+
 **Play** opens the guest's own game. The field waits during the
 round. B returns to the table. R takes the link home from the café.
 A replay stays with the same friend. The games cost nothing, award
-nothing and never change what friends have promised each other.
+no prizes and never change what friends have promised each other.
 
 | Guest | Game | How to play |
 | --- | --- | --- |
-| Roll | Net Tag | Watch her glance. Pick a stair with left or right, or the bridge with up or down. A commits. Guard first, then run past her. She can bluff. |
-| GutsMan | Guts Quake | A starts five slams. Move up or down to the row without cracks. The arrows point to it. |
-| Glide | Wind Patrol | Choose a row with up or down. A blows one Catack back three panels. The others advance one. Push all three off the far side before one reaches red. |
-| Mick's Navi | Fire Crew | Move with the pad. Press toward a fire to face it and A to spray. A rock stops the stream. Clear all three fires. |
-| Tab's Navi | Rush Order | Read the request, then press A to cover it. Choose chips with left and right and pack them with A in the order shown. |
+| Roll | Net Tag | Watch the heart after Roll’s first step. Pick a side with left or right or the middle jump with up or down. A commits. Meet her at the crossing to tag her, then pick a different crossing from the one she guards. |
+| GutsMan | Guts Quake | A starts the bout. Watch GutsMan raise his fist. Move up or down to the row without cracks before each of five slams. The lamps keep score. |
+| Glide | Wind Patrol | Watch Glide's gate calls. Up or down chooses a bridge. A blows one Catack back three panels. The others advance one. Clear each bridge before a Catack reaches red. |
+| Mick's Navi | Fire Crew | Mick’s Navi works the pump. Move with the pad. Face a fire and press A to spray. A rock stops the stream. Put out all three fires to save the Academy Bot. |
+| Tab's Navi | Rush Order | Match the icons on the slip with the chips in the case. A covers it. Choose with left and right and pack with A in the order shown. |
+| Tab's Navi | Energy Converter | Swap two neighbours under falling jewels. A matching pair clears the pieces between them and charges MegaMan’s shot. |
+
+At AsterLand, Tab's Navi collects the first parcel. The other
+friends at the table take turns picking up orders for their
+operators. Each brings a different set of chips. MegaMan scans
+each one at the register. A rejected chip bounces back beside
+the slip so the two symbols can be compared.
+
+## Cafe Shift
+
+Take orders from the friends at the tables and the customers who drop
+in between them. The ticket stays beside MegaMan. Choose a base, milk,
+sugar and topping with left and right. Confirm each ingredient, then
+serve the cup. Up revisits an earlier choice. A mistake takes MegaMan
+back to that ingredient and leaves the rest in the cup. There's no
+clock or fee. Leaving a drink unfinished keeps that friend next in line.
+
+| Guest | First cup | When they come back |
+| --- | --- | --- |
+| Roll | Mocha, milk, one sugar and a cocoa heart | Decaf, same heart. The first one ended up on her nose. |
+| GutsMan | Black espresso, because tough guys drink it that way | Milk and two sugars. Is Dex looking? |
+| Glide | Decaf with oat milk and foam, no sugar | Cocoa in place of foam now that he's off duty. |
+| Mick's Navi | Plain mocha with two sugars, one for Mick | Add milk. Mick's idea, of course. |
+| Tab's Navi | Espresso with oat milk, one sugar and foam | Decaf. The shop closed early for once. |
+
+These orders belong to Endless. GutsMan's comes from the owner's
+Discord conversation. His shock at the first mouthful means you got
+it right. The refills last for the current visit. The ideas of
+listening to a single guest and making the drink in stages came from
+[Coffee Talk](https://store.steampowered.com/app/914800/Coffee_Talk/)
+and [Good Coffee, Great Coffee](https://tapblaze.com/gcgc/press/).
+
+## Energy Converter
+
+Choose **Play** with Tab's Navi, then **Energy Converter**.
+Move the bracket with the pad. A makes the first swap and starts the
+rain. Match a falling jewel to one in its column. A grey block stops
+a match, but two grey blocks can clear each other. Keep matching
+before the bar empties to add to the chain. When it empties, MegaMan
+fires. The fight continues on the same board after each knockout.
+Overflow ends the round. The best score lasts through replays that visit.
+
+The [original matching game](https://news.capcomusa.com/capkel/blog/2019/12/03/original-mini-games-join-brand-new-art-by-keisuke-mizuno-in-mega-man-zerozx-legacy-collection)
+and the owner's 30-second clip provided the pattern. At 22 seconds
+a pair of grey blocks takes the chain to ten. The next enemy arrives
+with 230 HP. The [ZX guide](https://gamefaqs.gamespot.com/ds/931475-mega-man-zx/faqs/71805)
+describes the swaps and barriers. Our timing and scoring are an
+interpretation. A pair gives two seconds to continue, plus half a
+second per trapped piece. Damage is the chain length times the number
+of pieces cleared. The first virus has 30 HP and each successor adds
+20. Score the damage plus 100 and twice the defeated virus's maximum
+HP on a knockout. The opening two swaps can clear nine pieces in four
+matches for 36 damage and 196 points. The adventure's random sequence,
+chips, HP and friendship stay untouched.
 
 ## Story treatment and ideas for later
 
@@ -254,14 +360,15 @@ to stop. Give him his own choice of what goes up next.
 ## What they play
 
 Each guest brings a different piece of their history. The five
-rounds and their rules are original to this preview.
+signature games belong to this preview. Tab also brings the arcade
+game described above.
 
 * [Roll challenges MegaMan to tag](../research/lan-and-friends.md#what-to-listen-for)
   before a tournament in Red Sun. This time they swap roles.
 * [GutsMan's hammer](https://gamefaqs.gamespot.com/pc/402921-mega-man-battle-network-legacy-collection/faqs/49840/boss-data)
   gives the player a reason to watch the ground. With BN4 alongside
   Gregar he winds up and strikes in person. With Gregar alone,
-  he calls the same waves from a portrait.
+  he works a punching machine from the big screen.
 * Glide gets to try his [advice on the ACDC BBS](../research/lan-and-friends.md)
   about using Wind on Catacks. Nobody has to rush an answer.
 * [Mick's Navi worries about Mick in the fire](../research/lan-and-friends.md#mick-and-tab-already-have-a-life-in-central-town)

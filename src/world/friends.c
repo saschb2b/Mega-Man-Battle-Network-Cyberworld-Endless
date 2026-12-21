@@ -1,6 +1,7 @@
 /* Save me a seat (docs/game/netcafe.md). The actors and their talk
  * probes are BN6 field objects, loaded on entering the room. */
 #include "friends.h"
+#include "cafe_wash.h"
 
 #include <stdlib.h>
 #include "academy.h"
@@ -43,8 +44,8 @@ void friends_result(int foe, int version, int result) {
 
 static bool day, note;
 static int table[FRIEND_SEATS];
-static const struct { int x, y, face; } chairs[] = {
-	{ -40, 24, 3 }, { 112, 24, 3 }, { 48, 64, 3 }
+static const struct { int x, y, face; NpcGlance glance; } chairs[] = {
+	{ -40, 24, 3, { 1, 128, 62 } }, { 112, 24, 3, { 5, 76, 91 } }, { 48, 64, 5, { 1, 160, 72 } }
 };
 
 void friends_prepare(bool daytime, bool invited) {
@@ -87,9 +88,14 @@ static bool guest(NpcList *npcs, int list, int sprite, int x, int y, int face, i
 	if (npcs->n >= 16 || !npc_need_sprite(npcs, list, sprite)) return false;
 	uint32_t archive = npc_trigger(FRIEND_FLAG + event);
 	if (!archive) return false;
-	uint32_t at = npc_talker(list, sprite, x, y, 0, face, archive, 0, -1, false);
+	uint32_t at;
+	if (list == 6) {
+		NpcTalk navi = { .category = list, .index = sprite, .x = x, .y = y, .anim = face, .archive = archive };
+		NpcGlance glance = event ? chairs[event - 1].glance : (NpcGlance){ 7, 182, 38 };
+		at = npc_social_talker(&navi, glance, event ? 0 : 12);
+		if (sprite == FACE_MICK_NAVI) npc_variation(at);
+	} else at = npc_talker(list, sprite, x, y, 0, face, archive, 0, -1, false);
 	if (!at) return false;
-	if (list == 6 && sprite == FACE_MICK_NAVI) npc_variation(at);
 	npcs->script[npcs->n++] = at;
 	return true;
 }
@@ -118,18 +124,23 @@ void friends_indoors(NpcList *npcs, int group, int number) {
 }
 
 static bool cafe_guests(NpcList *npcs) {
-	int host = FACE_PROG;
-	if (!npc_need_sprite(npcs, 6, host)) return false;
-	uint32_t trigger = npc_trigger(FRIEND_FLAG);
-	if (!trigger) return false;
-	uint32_t at = npc_counter_talker(6, host, CAFE_HOST_X, CAFE_HOST_Y, 0, 3, trigger, 0, 0, 12);
-	if (!at) return false;
-	npcs->script[npcs->n++] = at;
+	if (!guest(npcs, 6, FACE_PROG, CAFE_HOST_X, CAFE_HOST_Y, 3, 0)) return false;
 	for (int i = 0; i < FRIEND_SEATS; ++i) {
 		if (table[i] < 0) continue;
 		if (!guest(npcs, 6, friend_face(table[i]), chairs[i].x, chairs[i].y, chairs[i].face, i + 1)) return false;
 	}
 	return true;
+}
+
+static bool washroom(uint32_t back, int cafe) {
+	int number = lanhp_wash_number();
+	NpcList empty = { 0 };
+	if (!mapslot_install(LANHP_GROUP, number, &empty, NULL, 0)) return false;
+	uint32_t door = mapslot_own_warps(LANHP_GROUP, number, WASH_START_X, WASH_START_Y, 7);
+	if (!door) return false;
+	mapslot_warp(back, LANHP_WASH_WARP, LANHP_GROUP, number, WASH_START_X, WASH_START_Y, 7);
+	mapslot_warp(door, LANHP_WASH_WARP, LANHP_GROUP, cafe, CAFE_DOOR_X, CAFE_RETURN_Y, 3);
+	return mapslot_music_home(10, LANHP_GROUP, number, 0x13);
 }
 
 bool friends_furnish(void) {
@@ -141,7 +152,7 @@ bool friends_furnish(void) {
 	bool ok = cafe_guests(&npcs) && mapslot_install(LANHP_GROUP, number, &npcs, NULL, 0);
 	uint32_t back = ok ? mapslot_own_warps(LANHP_GROUP, number, CAFE_START, CAFE_EXIT_Y, 1) : 0;
 	if (back) lanhp_cafe_link(back);
-	ok = back && mapslot_music_home(9, LANHP_GROUP, number, 0x13);
+	ok = back && mapslot_music_home(9, LANHP_GROUP, number, 0x13) && washroom(back, number);
 	mapslot_cafe(false);
 	return ok;
 }

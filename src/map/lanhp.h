@@ -17,6 +17,9 @@ void lanhp_link_frame(void);
 /* In each map's own list, clear of the jack-out and all five routes. */
 #define LANHP_CAFE_WARP 8
 int lanhp_cafe_number(void);
+bool lanhp_wash_save(int number);
+#define LANHP_WASH_WARP 9
+int lanhp_wash_number(void);
 bool lanhp_open_cafe(void);
 void lanhp_cafe_link(uint32_t back);
 #define LANHP_DEN_WARP 7

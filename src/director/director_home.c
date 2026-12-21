@@ -22,13 +22,13 @@
 #include "emu.h"
 #include "flags.h"
 #include "gamecall.h"
+#include "hp_map.h"
 #include "lanhp.h"
 #include "legend.h"
 #include "mapslot.h"
 #include "meta.h"
 #include "net.h"
 #include "pacing.h"
-#include "run.h"
 #include "home_places.h"
 #include "lan_house.h"
 #include "town.h"
@@ -331,8 +331,10 @@ void home_resume(void) {
 		}
 		z = hp_height(x, y);
 	}
-	/* A den save's spare slot can move with the waiting layer. */
-	if (g == LANHP_GROUP && (n == 3 || n == 6)) {
+	/* The room's slot can move with the waiting layer. Rebuild the
+	 * washroom before CONTINUE asks BN6 to load its map. */
+	bool wash = lanhp_wash_save(n);
+	if (g == LANHP_GROUP && (wash || n == 3 || n == 6)) {
 		n = lanhp_cafe_number();
 		if (n < 0) {
 			/* A preview checkpoint remains playable with the flag off. */
@@ -340,7 +342,10 @@ void home_resume(void) {
 			/* Changing maps makes BN6 walk off the pad itself. */
 			lanhp_arrival(&x, &y);
 			face = ARRIVE_FACE;
-		} else if (!friends_safe(x, y)) { x = CAFE_STEP; y = CAFE_EXIT_Y; face = 1; }
+		} else if (wash && hp_map_cafe(true)) {
+			n = lanhp_wash_number();
+			if (!cafe_wash_floor(x >> 3, y >> 3)) { x = WASH_START_X; y = WASH_START_Y; face = 7; }
+		} else if (wash || !friends_safe(x, y)) { x = CAFE_STEP; y = CAFE_EXIT_Y; face = 1; }
 	} else if (g == LANHP_GROUP && n != LANHP_NUMBER && lanhp_den_number() >= 0) {
 		n = lanhp_den_number();
 		/* A checkpoint from the original full meadow may be inside

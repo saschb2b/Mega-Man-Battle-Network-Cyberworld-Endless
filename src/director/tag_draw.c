@@ -1,117 +1,156 @@
-/* Roll's two staircases and a bridge. Follow the runner's glance
- * across the Net, meet in the middle, then trade places. */
+/* Roll's shortcut over Sky Area. Three ways across. The first step
+ * can be a bluff. Watch the little hearts to see where she's going. */
 #include "cafe_game.h"
 
-#include "bn6.h"
+#include <stdlib.h>
+#include "area_src.h"
 #include "bn6_expression.h"
-#include "controls_prompt.h"
+#include "gfx.h"
 #include "pet_look.h"
 
-enum { TOP = 49, MID = 83, LOW = 129 };
+enum { TOP = 45, MID = 89, LOW = 133 };
+enum { BLUE, PINK, SILVER };
 
-static int gate(int lane) { return lane == 2 ? 120 : lane ? 183 : 57; }
+static int gate(int lane) { return lane == 2 ? 120 : lane ? 208 : 32; }
 
-static void paths(int x, int y, int tick) {
-	for (int k = 0; k < 2; ++k)
-		for (int i = 0; i < 5; ++i)
-			cafe_panel(x + 20 + i * 40, y + (k ? 117 : 37), BN6_PANEL_PLAIN, k, k * 2);
-	for (int lane = 0; lane < CROSSINGS; ++lane) {
-		int d = lane == 2 ? 0 : lane ? 1 : -1;
-		for (int j = -2; j <= 2; ++j) {
-			int u = x + gate(lane) + j * 5 * d, v = y + MID + j * 10;
-			fill_rect(u - 17, v - 5, 34, 13, LOOK_EXIT);
-			fill_rect(u - 16, v - 5, 32, 10, d ? LOOK_EDGE : LOOK_GREEN);
-			fill_rect(u - 15, v - 4, 30, 7, d ? LOOK_NAVY : LOOK_GREEN_LO);
-			fill_rect(u - 10, v - 3, 20, 1, d ? LOOK_SHADE : LOOK_GREEN);
-			for (int i = -1; i <= 1; i += 2)
-				fill_rect(u + i * 13 - 1, v - 3, 3, 5, (tick / 7 + j + 2) % 5 == 0 ? LOOK_PAGE : LOOK_EDGE_HI);
+/* The original tile rims meet on their diagonal. The lower lip
+ * comes from the isolated step in the same area. */
+static void tile_at(uint32_t *p, const AreaSrc *a, int x, int y, int kind) {
+	static const int sx[] = { 912, 752, 912 }, sy[] = { 416, 496, 64 };
+	for (int v = -16; v < 24; ++v)
+		for (int u = -32; u < 32; ++u) {
+			int d = (u < 0 ? -1 - u : u) / 2;
+			if (v < d - 16 || v > 22 - d || (unsigned)(y + v) >= 160) continue;
+			int k = v >= 16 - d ? SILVER : kind;
+			int at = (sy[k] + v) * 8 * a->tw + sx[k] + u;
+			uint32_t c = area_src_px(a, at);
+			if (c) p[(y + v) * 240 + x + u] = c;
 		}
+}
+
+bool tag_course(uint32_t *p) {
+	AreaSrc a = { 0 };
+	if (!area_src_load(0x94, 2, &a)) return false;
+	tile_at(p, &a, 120, TOP, BLUE);
+	for (int s = -1; s <= 1; s += 2) {
+		tile_at(p, &a, 120 + 30 * s, TOP + 15, BLUE);
+		tile_at(p, &a, 120 + 60 * s, TOP + 30, BLUE);
+		tile_at(p, &a, 120 + 88 * s, MID, SILVER);
+		tile_at(p, &a, 120 + 60 * s, MID + 14, PINK);
+		tile_at(p, &a, 120 + 30 * s, MID + 29, PINK);
 	}
+	tile_at(p, &a, 120, MID, SILVER);
+	tile_at(p, &a, 120, LOW, PINK);
+	area_src_free(&a);
+	return true;
+}
+
+static void heart(int x, int y) {
+	Sprite *s = sprite_get(SPR_ATTACK, BN6_BATTLE_ROLL);
+	if (s) sprite_draw_frame(s, 4, 0, x, y, false, 0, FX_HALF);
 }
 
 static void mark(const CafeGame *g, int x, int y) {
+	if (g->age >= CONTACT) return;
 	int u = x + gate(g->lane), v = y + MID;
-	look_corners(u - 19, v - 10, 38, 20);
+	look_corners(u - 20, v - 10, 40, 20);
 	if (g->age) return;
-	control_key(u - control_key_width(BTN_A) / 2, v - 6, BTN_A, g->tick % 40 < 20);
-	look_arrow(x + 22, v, false);
-	look_arrow(x + 217, v, true);
-	look_vertical_arrow(x + 120, v - 16, false);
+	cafe_key(u, v, g->tick % 40 < 20);
+	if (g->lane != 0) look_arrow(x + gate(0) - 5, v - 4, false);
+	if (g->lane != 1) look_arrow(x + gate(1) - 4, v - 4, true);
+	if (g->lane != 2) look_vertical_arrow(x + 116, v - 4, false);
+}
+
+static int direction(int side, bool down) {
+	if (side == 0) return down ? 4 : 0;
+	return down ? (side > 0 ? 3 : 5) : (side > 0 ? 1 : 7);
+}
+
+static void waiting(const CafeGame *g, int x, int y, bool bottom) {
+	if (bottom == !!g->turn) {
+		cafe_actor(BN6_OW_MEGAMAN, direction(gate(g->lane) - 120, !bottom), g->tick, x, y, 0);
+		return;
+	}
+	int t = g->tick % 132;
+	int lane = g->turn ? g->tag.watch : g->tag.route;
+	bool feint = t < 43;
+	int side = gate(feint ? g->tag.tell : lane) - 120;
+	int h = feint ? 21 - abs(t - 21) : 33 - abs(t - 86);
+	if (h < 0) h = 0;
+	int step = h > 18 ? 18 : h, sign = bottom ? -1 : 1;
+	int u = x + side * step / 88, v = y + sign * (side ? step / 2 : step);
+	int run = h && h < 18 ? 8 : 0;
+	if (!feint && h > 8) {
+		int d = (t / 2) % 12;
+		heart(x + side * (28 + d) / 88, y + sign * (side ? 14 + d / 2 : 22 + d / 2) - 8);
+	}
+	cafe_actor(g->face, direction(side, !bottom) + run, g->tick, u, v, h ? 1 : 0);
 }
 
 static int mix(int a, int b, int t, int span) { return a + (b - a) * t / span; }
 
-static void waiting(const CafeGame *g, int x, int y, int face, bool runner, int tick) {
-	int pose = runner ? 7 : 3;
-	int glance = g->turn == 0 ? g->tag.tell : g->tag.watch;
-	if (face != BN6_OW_MEGAMAN && tick % 96 < 64) {
-		pose = glance == 2 ? 4 : glance ? 3 : 5;
-		x += glance == 2 ? 0 : glance ? 4 : -4;
-	}
-	cafe_actor(face, pose, tick, x, y, 0);
+static int approach(const CafeGame *g, bool roll, int lane, int *side) {
+	int t = g->age;
+	if (!roll || g->turn || g->tag.tell == lane) return t;
+	if (t >= 12) return (t - 12) * CONTACT / (CONTACT - 12);
+	*side = gate(g->tag.tell) - 120;
+	return 6 - abs(6 - t);
 }
 
-static int sprint(int side, bool runner) {
-	if (side == 0) return runner ? 16 : 20;
-	return side < 0 ? 22 : 18;
-}
-
-/* Meet on the selected landing. A missed runner carries on up the
- * last flight. A catch puts a hand's breadth between the two Navis. */
-static void player(const CafeGame *g, int x, int y, bool runner, int tick) {
-	int lane = runner ? (g->turn ? g->lane : g->tag.route) : (g->turn ? g->tag.watch : g->lane);
-	int face = runner == (g->turn != 0) ? BN6_OW_MEGAMAN : g->face;
-	int t = g->age, side = lane == 2 ? 0 : lane ? 1 : -1;
-	int sign = runner ? 1 : -1, u = 120, v = runner ? LOW : TOP;
-	int end = gate(lane), bend = end + sign * 12 * side;
-	bool caught = g->lane == (g->turn ? g->tag.watch : g->tag.route);
-	int pose = runner ? 7 : 3;
-	int jump = 0;
-	if (!t) {
-		waiting(g, x + u, y + v, face, runner, tick);
-		return;
-	}
-	if (t <= 15) {
-		u = mix(120, bend, t, 15);
-		v = mix(v, MID + sign * 28, t, 15);
-		pose = sprint(side, runner);
-	} else if (t < CONTACT) {
-		u = mix(bend, end, t - 15, CONTACT - 15);
-		v = mix(MID + sign * 28, MID, t - 15, CONTACT - 15);
-		pose = runner ? 16 : 20;
-		jump = (t / 3) % 2 * 2;
+/* Swap ends after the catch. On the central shortcut they jump
+ * directly between three floating stepping stones. */
+static void sprint(const CafeGame *g, int x, int y, bool bottom, bool caught) {
+	int t = g->age;
+	int face = bottom == !!g->turn ? BN6_OW_MEGAMAN : g->face;
+	int lane = face == BN6_OW_MEGAMAN ? g->lane : (g->turn ? g->tag.watch : g->tag.route);
+	int side = gate(lane) - 120, origin = bottom ? LOW : TOP;
+	int u, v, hop = 0, pose;
+	int sign = bottom ? 1 : -1;
+	if (t < CONTACT) {
+		int d = approach(g, face == g->face, lane, &side);
+		u = mix(120, 120 + side + (caught ? sign * 8 : 0), d, CONTACT);
+		v = mix(origin, MID, d, CONTACT);
+		pose = 16 + direction(side, !bottom);
+		if (!side) hop = d * (CONTACT - d) / 23;
 	} else {
 		int k = t - CONTACT;
-		u = end;
-		v = MID;
-		if (caught) {
-			u += sign * (k < 9 ? k : 9);
-			pose = runner ? 5 : 3;
-			if (k < 16) jump = k * (16 - k) / 6;
-		} else if (runner) {
-			int dt = k < CHASE - CONTACT ? k : CHASE - CONTACT;
-			u -= side * dt / 2;
-			v = mix(MID, TOP, dt, CHASE - CONTACT);
-			pose = t < CHASE ? 16 : 4;
+		if (caught && k < 15) {
+			u = 120 + side + sign * 8;
+			v = MID;
+			hop = k * (15 - k) / 6;
+			pose = bottom ? 5 : 3;
+		} else {
+			int depart = caught ? 15 : 0, span = CHASE - CONTACT;
+			int d = k - depart < span ? k - depart : span;
+			u = mix(120 + side + (caught ? sign * 8 : 0), 120, d, span);
+			v = mix(MID, bottom ? TOP : LOW, d, span);
+			pose = d < span ? 16 + direction(-side, !bottom) : (bottom ? 3 : 7);
+			if (!side) hop = d * (span - d) / 17;
 		}
 	}
-	cafe_actor(face, pose, tick, x + u, y + v, jump);
+	cafe_actor(face, pose, t, x + u, y + v, hop);
 }
 
 void tag_draw(const CafeGame *g, int x, int y) {
-	paths(x, y, g->tick);
-	mark(g, x, y);
-	player(g, x, y, false, g->tick);
-	player(g, x, y, true, g->tick);
 	bool caught = g->lane == (g->turn ? g->tag.watch : g->tag.route);
-	const char *hint = g->turn ? "ESCAPE!" : "CATCH ROLL!";
-	if (g->age >= CONTACT) {
-		if (caught) cafe_burst(x + gate(g->lane), y + MID - 21, g->age - CONTACT, false);
-		hint = caught ? "TAG!" : "SAFE!";
+	int t = g->age;
+	mark(g, x, y);
+	if (t) {
+		sprint(g, x, y, t >= CONTACT, caught);
+		sprint(g, x, y, t < CONTACT, caught);
+	} else {
+		waiting(g, x + 120, y + TOP, false);
+		waiting(g, x + 120, y + LOW, true);
 	}
-	cafe_title(x + 45, y + 4, "Net Tag");
-	cafe_caption(x + 190, y + 10, hint, true);
-	cafe_controls(x, y, g->age ? NULL : g->lane == 2 ? "BRIDGE" : g->lane ? "RIGHT STAIR" : "LEFT STAIR");
-	if (!g->age && !g->turn) cafe_caption(x + 143, y + 149, g->tag.tell ? "EYES RIGHT" : "EYES LEFT", true);
-	if (g->turn) cafe_caption(x + 143, y + 149, g->tag.caught ? "CAUGHT HER" : "SHE GOT BY", true);
+	const char *hint = g->turn ? "ESCAPE!" : "CATCH ROLL!";
+	if (t >= CONTACT) {
+		hint = caught ? "TAG!" : "SAFE!";
+		if (caught && t < CONTACT + 27) {
+			int u = x + gate(g->lane), v = y + MID - 29;
+			heart(u, v - (t - CONTACT) / 2);
+			cafe_burst(u, v + 5, t - CONTACT, false);
+		}
+	}
+	cafe_title(x + 42, y + 5, "Net Tag");
+	cafe_caption(x + 193, y + 11, hint, true);
 }

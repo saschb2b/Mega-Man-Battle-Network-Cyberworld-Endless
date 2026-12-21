@@ -11,6 +11,14 @@ enum { FRIEND_ROLL, FRIEND_GUTS, FRIEND_GLIDE, FRIEND_MICK, FRIEND_TAB, FRIEND_C
 enum { FRIEND_BUS, FRIEND_BIRD, FRIEND_SCHOOL, FRIEND_SHOP };
 enum { FRIEND_CLUB = 1, FRIEND_STORE = 2 };
 enum { FRIEND_FLAG = 0x14FC, FRIEND_SEATS = 3 };
+/* The old preview's spare byte. Reading the mail is optional.
+ * The two replies match the choices at Dex's desk. */
+enum { CLUB_UNOPENED, CLUB_CHALLENGE, CLUB_PARTNERS, CLUB_READ };
+
+/* GutsMan's project continues after the usual two homecomings.
+ * Front/back remember the group MegaMan took. The next pair
+ * remembers the same choice after GutsMan waited at the turn. */
+enum { CLUB_BRIEFED = 3, CLUB_FRONT, CLUB_BACK, CLUB_HOME, CLUB_HOME_BACK };
 
 /* The preview has its own file. Never extend the release Profile or
  * Run, and never write a preview file while playing without the flag. */
@@ -18,7 +26,7 @@ typedef struct {
 	uint8_t walk, visits, invited, seat, turn, shared, told, party;
 	uint8_t habit[FRIEND_COUNT], close[FRIEND_COUNT], first[FRIEND_COUNT], project[FRIEND_COUNT];
 	uint8_t lost, version, follow, answer;
-	uint8_t song, coffee, reserved;
+	uint8_t song, coffee, club;
 } FriendProgress;
 extern FriendProgress friendship;
 void friends_load(bool enabled);

@@ -182,6 +182,7 @@ extern int director_dev_friends;
 bool director_cafe_playing(void);
 void director_cafe_keys(uint32_t keys);
 void director_draw_cafe(void);
+void director_draw_patrol(void);
 void director_draw_den(void);
 uint32_t director_den_after(uint32_t keys);
 void director_den_shut(void);

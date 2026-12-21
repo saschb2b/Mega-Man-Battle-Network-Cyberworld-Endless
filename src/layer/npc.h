@@ -60,6 +60,11 @@ uint32_t npc_counter_talker(int category, int index, int x, int y, int z, int an
  * again, as it was. It never turns to MegaMan: another look may draw none
  * of the facing BN6 would turn it to. */
 typedef struct { int category, index, x, y, z; uint32_t archive; int script, gone_flag, anim; bool floor; } NpcTalk;
+/* A stationary talker who looks aside, then returns to the table.
+ * Both waits are in frames. A positive offset places a counter in front. */
+typedef struct { uint8_t face, wait, hold; } NpcGlance;
+uint32_t npc_social_talker(const NpcTalk *t, NpcGlance glance, int counter);
+
 typedef struct { uint32_t jump_at, loop, look, blur; } NpcLooks;
 uint32_t npc_talker_looks(const NpcTalk *t, NpcLooks *looks);
 /* A list 6 talker's sprite (script `at`, npc_talker's) set by BN6's own

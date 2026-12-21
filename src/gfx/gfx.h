@@ -60,6 +60,9 @@ int virus_part(int ai, int pose);
 void virus_portrait(const Anim *a, int ai, int ticks, SDL_Point at, int size, int pal, int alpha);
 /* Centre the idle pose inside a square and keep its pivot as it moves. */
 void anim_portrait(const Anim *a, int x, int y, int size, int pal, int alpha);
+/* Keep the sprite's own pivot and a whole-number scale, flipped
+ * in the frame cache so a large fighter can face the player. */
+void sprite_draw_scaled(const Anim *a, int x, int y, int scale, bool flip, int alpha);
 /* pal = SPRITE_ROM_PAL + offset draws every object with that ROM palette
  * (the game loads some effects in palettes of their own). */
 #define SPRITE_ROM_PAL 0x1000000

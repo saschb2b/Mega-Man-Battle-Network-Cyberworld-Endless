@@ -69,8 +69,8 @@ void mapslot_teleport(int entry, int group, int number, int x, int y, int facing
  * lists hold one real-world map (the town) and one internet map (the
  * layer) at a time, and home's maps beside them (mapslot_music_home: k 0
  * Lan's HP, 1 his house, 2 his room, 3 AsterLand, 4-7 the Cyber
- * Academy's, 8 the Virus Den, 9 the NetCafe). */
-#define MAPSLOT_HOME_MAPS 10
+ * Academy's, 8 the Virus Den, 9 the NetCafe, 10 its washroom). */
+#define MAPSLOT_HOME_MAPS 11
 bool mapslot_music(int group, int number, int song);
 /* The weather of the real world's map at `group`/`number`, set after
  * mapslot_install: in a December run Central Town's (0x01, 0x00) on-enter

@@ -10,6 +10,7 @@
 #include "director.h"
 #include "director_dev.h"
 #include "director_state.h"
+#include "patrol.h"
 #include "emu.h"
 #include "net_shapes.h"
 #include "netmap.h"
@@ -61,6 +62,7 @@ static bool by_find(const char *name, int *x, int *y) {
 /* ... a set piece's: a lock, its teller or a path's hinter, a teleport's
  * pad, the floor a gap, a lane or a path leaves from (MegaMan facing along it) */
 static bool by_piece(const char *name, int *x, int *y) {
+	if (!strcmp(name, "patrol")) return patrol_panel(x, y);
 	int who = !strcmp(name, "teller") ? layer.teller : !strcmp(name, "hinter") ? layer.hinter : 0;
 	if (who) { *x = (int)layer.obj[who - 1].x; *y = (int)layer.obj[who - 1].y; return true; }
 	if (!strcmp(name, "block") && layer.nblocks) { *x = layer.block[0].x; *y = layer.block[0].y; return true; }

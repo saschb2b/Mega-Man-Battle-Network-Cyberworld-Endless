@@ -4,6 +4,7 @@
 * [How an event grows](event-playbook.md) - A proposal for making a decision on one dive matter hours later, with a playbook for new events and a first experiment at the Virus Battler's practice court.
 * [By the Ducks](by-the-ducks.md) - Lan meets Mayl at the LevBus and visits both groups of school friends, bringing their Navis to the NetCafe.
 * [Save me a seat](netcafe.md) - A NetCafe off Lan’s HP where MegaMan can drop in on friends, pick a game together and see what they did while he was away.
+* [Last one back](last-one-back.md) - Dad asks Dex and GutsMan to escort lost Navis back up the Endless Net. First they want to practise with Lan.
 * [Crosstalk](crosstalk.md) - A rare Wi-Fi route in the endless net where a cut on the starting island sends two signals through separate relays to a shared fight on the far bank.
 * [Fidelity](fidelity.md) - Each element the player sees, from the title and town to battles, the PET's look and the second screen, marked original (from the ROM), generated (in the game's formats) or adapted (ours), with known gaps.
 * [The Glitch layer](glitch-layer.md) - A rare side layer behind a glitching exit pad: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026.

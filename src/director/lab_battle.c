@@ -23,6 +23,7 @@
 
 static struct {
 	bool due;            /* asked for: begins with the next update */
+	bool dive_folder;
 	Encounter e;
 	uint32_t record;     /* ... or BN6's own BattleSettings (a Virus Battler's round, lab_battle_record), 0 none */
 	int ask_backdrop;
@@ -68,6 +69,14 @@ void lab_battle_ask(const Encounter *e, int backdrop) {
 	L.record = 0;
 	L.show = L.post = false;
 	L.due = true;
+}
+
+void lab_battle_dive(const Encounter *e) {
+	if (lab_battle_on()) return;
+	lab_battle_panels(NULL);
+	lab_battle_ask(e, encounter_backdrop);
+	L.last = (LabResult){ 0 };
+	L.dive_folder = true;
 }
 
 void lab_battle_record(uint32_t record) {
@@ -134,7 +143,7 @@ static bool begin(bool real_op) {
 		return true;
 	}
 	/* (with the Lab's own folder where the profile has it so: lab_folder.h) */
-	lab_folder_into_game(real_op);
+	if (!L.dive_folder) lab_folder_into_game(real_op);
 	encounter_backdrop = L.ask_backdrop;
 	if (L.painted) {
 		for (uint32_t k = 0; k < BN6_FIELD_SIZE; ++k) L.was[k] = emu_read8(LAB_FIELD_AT + k);
@@ -303,7 +312,9 @@ bool lab_battle_frame(void) {
 	if (lab_folder_frame()) return true;
 	if (L.due) {
 		L.due = false;
-		if (!D.lab && begin(false)) return true;
+		bool started = !D.lab && begin(false);
+		L.dive_folder = false;
+		if (started) return true;
 	}
 	if (!D.lab) return false;
 	if (L.held) return true;

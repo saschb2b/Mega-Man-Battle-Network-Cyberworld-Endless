@@ -456,7 +456,7 @@ static uint32_t a_keys(uint32_t keys, bool a_pressed) {
 	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping && (D.town || !boss_cinematic());
 	if (D.walk_t > 0) keys = talk_walk(keys);
 	else if (a_pressed && D.town && idle && home_a()) keys &= ~KEY_A;
-	else if (a_pressed && !D.town && idle) keys = net_a(keys);
+	else if (a_pressed && !D.town && idle) keys = patrol_action() ? keys & ~KEY_A : net_a(keys);
 	return keys;
 }
 

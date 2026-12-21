@@ -244,7 +244,8 @@ static void item_set(int id, int count) {
 /* a guardian's mail: its id is the navi's (BN6's own mails 1-18 are the
  * story's, which a run never delivers); then the lab's two */
 static bool mail_of(int navi) { return guardian_mailed(navi); }
-enum { MAIL_REPORT = 19, MAIL_RECORDS = 20, MAIL_CODES = 21, MAIL_BBS = 22, MAIL_LAB = 23, MAIL_LOOKS = 24, MAIL_HOLIDAY = 25, MAIL_FRIEND = 26, MAIL_LAST = MAIL_FRIEND };
+enum { MAIL_REPORT = 19, MAIL_RECORDS = 20, MAIL_CODES = 21, MAIL_BBS = 22, MAIL_LAB = 23, MAIL_LOOKS = 24,
+	MAIL_HOLIDAY = 25, MAIL_FRIEND = 26, MAIL_CLUB = 27, MAIL_PATROL = 28, MAIL_LAST = MAIL_PATROL };
 
 /* (the profile owns a palette past Classic: Dad's mail on the colours,
  * docs/game/looks-earning.md, Earning) */
@@ -525,7 +526,20 @@ static void lab_mail_text(char *out, size_t n) {
 
 static const char *mail_sender(int m) {
 	if (m == MAIL_FRIEND) return "Mayl";
+	if (m == MAIL_CLUB) return "Dex";
 	return m == MAIL_BBS ? "NetBBS" : "Dad";
+}
+
+static void note_text(int m, char *text, int size) {
+	if (m == MAIL_REPORT) report_text(text, size);
+	else if (m == MAIL_RECORDS) records_text(text, size);
+	else if (m == MAIL_LAB) lab_mail_text(text, size);
+	else if (m == MAIL_LOOKS) snprintf(text, size, "%s", looks_mail_text());
+	else if (m == MAIL_HOLIDAY) snprintf(text, size, "%s", looks_holiday_mail_text());
+	else if (m == MAIL_FRIEND) friend_note(text, size);
+	else if (m == MAIL_PATROL) snprintf(text, size, "%s", friend_patrol_letter());
+	else if (m == MAIL_CLUB) snprintf(text, size, "%s", friend_club_letter());
+	else codes_text(text, size);
 }
 
 static void install_mails(void) {
@@ -535,20 +549,14 @@ static void install_mails(void) {
 	int ns = u16at(senders, 0) / 2, nb = u16at(bodies, 0) / 2;
 	static uint8_t sout[MAILS_MAX], bout[BODIES_MAX], from[MAIL_LAST + 1][16], about[MAIL_LAST + 1][24], body[MAIL_LAST + 1][2000];
 	Script srep[512] = { 0 }, brep[256] = { 0 };
-	int last = friends_enabled() ? MAIL_FRIEND : MAIL_HOLIDAY;
+	int last = friends_enabled() ? MAIL_LAST : MAIL_HOLIDAY;
 	if (ns > 512 || nb > 256 || ns < 2 * (last + 1) || nb < last + 1) { free(senders); free(bodies); return; }
 	static const uint8_t tail[] = { 0xE7, 0x00, 0xE6 };
 	for (int m = 1; m <= last; ++m) {
 		if (m >= MAIL_REPORT) {
 			static char text[2000];
-			static const char *const subjects[] = { "Dive report", "Records", "Compression", "Endless Net", "Battle Lab", NULL, NULL, "The ducks!" };
-			if (m == MAIL_REPORT) report_text(text, sizeof text);
-			else if (m == MAIL_RECORDS) records_text(text, sizeof text);
-			else if (m == MAIL_LAB) lab_mail_text(text, sizeof text);
-			else if (m == MAIL_LOOKS) snprintf(text, sizeof text, "%s", looks_mail_text());
-			else if (m == MAIL_HOLIDAY) snprintf(text, sizeof text, "%s", looks_holiday_mail_text());
-			else if (m == MAIL_FRIEND) friend_note(text, sizeof text);
-			else codes_text(text, sizeof text);
+			static const char *const subjects[] = { "Dive report", "Records", "Compression", "Endless Net", "Battle Lab", NULL, NULL, "The ducks!", "Come early?", "Rescue duty" };
+			note_text(m, text, sizeof text);
 			srep[2 * m] = (Script){ from[m], words(mail_sender(m), tail, 3, from[m], sizeof from[m]) };
 			const char *subject = m == MAIL_LOOKS ? looks_mail_subject() : m == MAIL_HOLIDAY ? looks_holiday_mail_subject() : subjects[m - MAIL_REPORT];
 			srep[2 * m + 1] = (Script){ about[m], words(subject, tail, 3, about[m], sizeof about[m]) };
@@ -578,6 +586,8 @@ static void install_mails(void) {
 
 int pet_mail_face(int m) {
 	if (m == MAIL_FRIEND && friends_enabled()) return FACE_MAYL;
+	if (m == MAIL_CLUB && friends_enabled()) return FACE_DEX;
+	if (m == MAIL_PATROL && friends_enabled()) return FACE_DAD;
 	if (m == MAIL_BBS) return FACE_NONE;
 	return (m >= MAIL_REPORT && m <= MAIL_CODES) || m == MAIL_LAB || m == MAIL_LOOKS || m == MAIL_HOLIDAY || mail_of(m) ? FACE_DAD : FACE_NONE;
 }
@@ -614,28 +624,63 @@ static void mail_first(int m) {
 	emu_write(BN6_MAIL_LIST, list, sizeof list);
 }
 
-/* A checkpoint from a preview build can contain Mayl's mail in
- * BN6's RAM. Drop only that entry if the visit has been switched off. */
-void pet_friend_restore(void) {
-	if (friends_enabled() || !flag_get(BN6_FLAG_MAIL_GOT + MAIL_FRIEND)) return;
+/* A checkpoint carries the inbox in BN6's RAM. Keep the order and
+ * read marks of every other message when leaving the preview. */
+static void remove_letter(int m) {
+	if (!flag_get(BN6_FLAG_MAIL_GOT + m)) return;
 	uint32_t n = emu_read32(BN6_MAIL_COUNT);
-	if (n > 128) return;
+	if (n > BN6_MAIL_MAX) return;
 	for (uint32_t i = 0; i < n; ++i) {
-		if (emu_read8(BN6_MAIL_LIST + i) != MAIL_FRIEND) continue;
+		if (emu_read8(BN6_MAIL_LIST + i) != m) continue;
 		for (; i + 1 < n; ++i) emu_write8(BN6_MAIL_LIST + i, emu_read8(BN6_MAIL_LIST + i + 1));
 		emu_write8(BN6_MAIL_LIST + i, 0);
 		emu_write32(BN6_MAIL_COUNT, n - 1);
-		flag_clear(BN6_FLAG_MAIL_GOT + MAIL_FRIEND);
-		flag_clear(BN6_FLAG_MAIL_NEW + MAIL_FRIEND);
-		flag_clear(BN6_FLAG_MAIL_READ + MAIL_FRIEND);
+		flag_clear(BN6_FLAG_MAIL_GOT + m);
+		flag_clear(BN6_FLAG_MAIL_NEW + m);
+		flag_clear(BN6_FLAG_MAIL_READ + m);
 		break;
 	}
 }
 
-/* At home there is no layer mail pass. Keep one note in place. */
+void pet_friend_restore(void) {
+	if (friends_enabled()) return;
+	remove_letter(MAIL_PATROL);
+	remove_letter(MAIL_CLUB);
+	remove_letter(MAIL_FRIEND);
+}
+
+bool pet_club_read(void) {
+	return flag_get(BN6_FLAG_MAIL_GOT + MAIL_CLUB) && flag_get(BN6_FLAG_MAIL_READ + MAIL_CLUB);
+}
+
+void pet_patrol_read(void) {
+	if (!friends_enabled() || friendship.project[FRIEND_GUTS] >= CLUB_BRIEFED || !flag_get(BN6_FLAG_MAIL_GOT + MAIL_PATROL) ||
+	    !flag_get(BN6_FLAG_MAIL_READ + MAIL_PATROL)) return;
+	friendship.project[FRIEND_GUTS] = CLUB_BRIEFED;
+	friends_save();
+}
+
+static void patrol_mail(void) {
+	if (!friends_enabled() || friendship.close[FRIEND_GUTS] != 4) return;
+	mail_deliver(MAIL_PATROL);
+	if (friendship.project[FRIEND_GUTS] >= CLUB_BRIEFED) {
+		flag_clear(BN6_FLAG_MAIL_NEW + MAIL_PATROL);
+		flag_set(BN6_FLAG_MAIL_READ + MAIL_PATROL);
+	}
+}
+
+/* Preserve the letter on later visits. Reading it or answering
+ * Dex in person retires the NEW mark, even on a fresh homecoming. */
 void pet_friend_refresh(void) {
 	install_mails();
 	mail_deliver(MAIL_FRIEND);
+	if (friendship.close[FRIEND_GUTS] < 3) return;
+	mail_deliver(MAIL_CLUB);
+	patrol_mail();
+	if (friendship.club != CLUB_UNOPENED) {
+		flag_clear(BN6_FLAG_MAIL_NEW + MAIL_CLUB);
+		flag_set(BN6_FLAG_MAIL_READ + MAIL_CLUB);
+	}
 }
 
 void pet_text_install(void) {
@@ -709,6 +754,8 @@ static void lab_mails(bool there[MAIL_LAST + 1], bool news[MAIL_LAST + 1]) {
 	/* (and December's, in a run of that season: NEW as it first comes,
 	 * mail_deliver's, docs/game/seasons/december.md) */
 	there[MAIL_FRIEND] = news[MAIL_FRIEND] = false;
+	there[MAIL_CLUB] = news[MAIL_CLUB] = false;
+	there[MAIL_PATROL] = news[MAIL_PATROL] = false;
 	there[MAIL_HOLIDAY] = run_season() == SEASON_DECEMBER;
 	news[MAIL_HOLIDAY] = false;
 }
@@ -728,6 +775,7 @@ int pet_text_refresh(void) {
 		if (news[m]) { flag_set(BN6_FLAG_MAIL_NEW + m); flag_clear(BN6_FLAG_MAIL_READ + m); }
 		mail_first(m);
 	}
+	patrol_mail();
 	return got;
 }
 

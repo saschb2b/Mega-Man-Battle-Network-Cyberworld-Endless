@@ -100,7 +100,12 @@ every 72 frames in palette bank 9. The Net link keeps its blue
 swirl. The label reads **To NetCafe**. The eighth
 entry on each map links the rings. R in the café takes the same way
 home. The Den uses slot 1 or 5 in group 0x88, the café 3 or 6.
-Each pair leaves the waiting layer's map alone. A checkpoint keeps
+The WC door uses warp 9. The washroom takes slot 6, or 5 when the
+waiting layer uses 3 or 6. Slots 2 and 4 have no usable map. The
+café and washroom share space for the graphics and collision map.
+BN6 has unpacked one room before we build the other. The warps and
+people of both rooms stay installed. R in the washroom returns to
+the café. A checkpoint keeps
 the visit and moves a landing away from the pad or a new guest.
 
 The two main pads and their trigger cells move three panels outward at

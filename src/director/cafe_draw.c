@@ -7,15 +7,19 @@
 #include <string.h>
 #include "area_src.h"
 #include "backdrop.h"
+#include "barista.h"
 #include "bn6.h"
 #include "bn6_panels.h"
 #include "controls_prompt.h"
+#include "converter.h"
 #include "director.h"
 #include "gfx.h"
+#include "hp_tiles.h"
 #include "lcd_canvas.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "rom.h"
+#include "text.h"
 
 typedef struct {
 	Backdrop sky;
@@ -23,6 +27,7 @@ typedef struct {
 	int lost;
 	unsigned generation;
 	uint32_t pixel[240 * 160];
+	uint32_t course[];
 } Scenery;
 static Scenery *scene;
 
@@ -33,12 +38,19 @@ void cafe_scene_end(void) {
 	scene = NULL;
 }
 
-static bool storefront(uint32_t *p) {
+/* Rush Order opens in AsterLand. The shift faces the cafe hatch. */
+static bool storefront(uint32_t *p, bool counter) {
+	if (counter) return cafe_counter_view(p);
 	AreaSrc a = { 0 };
 	if (!area_src_load(1, 4, &a)) return false;
-	for (int y = 0; y < 160; ++y)
+	/* Face AsterLand's wall displays from the till. Undo the
+	 * two-to-one slope of the LCDs and the endcap marked SALE. */
+	for (int y = 0; y < 58; ++y)
 		for (int x = 0; x < 240; ++x) {
-			uint32_t c = area_src_px(&a, (y + 151) * 8 * a.tw + x + 141);
+			int u = x < 160 ? x / 2 : (x - 160) / 2;
+			int v = (x < 160 ? 154 : 185) + y / 2 - u / 2;
+			u += x < 160 ? 169 : 367;
+			uint32_t c = area_src_px(&a, v * 8 * a.tw + u);
 			p[y * 240 + x] = c ? c : 0xFF355D83u;
 		}
 	area_src_free(&a);
@@ -47,25 +59,37 @@ static bool storefront(uint32_t *p) {
 
 static bool background(const CafeGame *g) {
 	if (scene && (scene->lost != P.textures_lost || scene->generation != lcd_canvas_gen())) cafe_scene_end();
-	bool init = !scene;
+	bool init = !scene, room = g->who == FRIEND_TAB || g->who == CAFE_BARISTA;
 	if (init) {
-		static const int place[] = { 0x01, 0x09, 0x04, 0x08 };
-		scene = calloc(1, sizeof *scene);
+		static const int place[CAFE_GAMES] = {
+			[FRIEND_ROLL] = 0x04, [FRIEND_GUTS] = 0x09, [FRIEND_GLIDE] = 0x04,
+			[FRIEND_MICK] = 0x08, [CAFE_CONVERTER] = 0x09
+		};
+		scene = calloc(1, sizeof *scene + (g->who == FRIEND_ROLL ? sizeof scene->pixel : 0));
 		if (!scene) return false;
 		scene->lost = P.textures_lost;
 		scene->generation = lcd_canvas_gen();
-		if (g->who == FRIEND_TAB) {
-			if (!storefront(scene->pixel)) return false;
+		if (room) {
+			if (!storefront(scene->pixel, g->who == CAFE_BARISTA)) return false;
 		} else if (!backdrop_load(&scene->sky, place[g->who])) return false;
+		if (g->who == FRIEND_ROLL && !tag_course(scene->course)) return false;
 		scene->texture = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 240, 160);
 	}
 	if (!scene->texture) return false;
-	if (g->who != FRIEND_TAB) {
+	if (!room) {
 		uint8_t dim[160];
 		memset(dim, g->who == FRIEND_ROLL ? 3 : 6, sizeof dim);
 		backdrop_draw(&scene->sky, g->tick, 0, 0, dim, 1, scene->pixel);
+		if (g->who == FRIEND_ROLL) {
+			for (int i = 0; i < 240 * 160; ++i) {
+				uint32_t p = scene->pixel[i];
+				/* Sunset through the gaps between the floating paths. */
+				scene->pixel[i] = scene->course[i] ? scene->course[i] :
+					0xFF3C1748u + ((p >> 1) & 0x007F7F7Fu) + (unsigned)(i / 240 / 4) * 0x010000;
+			}
+		}
 	}
-	if (init || g->who != FRIEND_TAB) {
+	if (init || !room) {
 		lcd_canvas_pixels(scene->pixel, 240 * 160);
 		SDL_UpdateTexture(scene->texture, NULL, scene->pixel, 240 * 4);
 	}
@@ -125,11 +149,18 @@ void cafe_title(int x, int y, const char *s) {
 	text_draw(x, y, s, LOOK_PANEL_GOLD, TEXT_CENTER);
 }
 
-void cafe_controls(int x, int y, const char *s) {
-	fill_rect(x, y + 143, 240, 17, rgba(10, 38, 65, 228));
-	fill_rect(x, y + 143, 240, 1, LOOK_EDGE);
-	if (s) control_hint(x + 6, y + 146, BTN_A, s);
-	control_tag(x + 234, y + 148, BTN_B, "QUIT");
+/* Keep the prompt attached to the target, even on a long remap. */
+void cafe_key(int x, int y, bool lit) {
+	int w = control_key_width(BTN_A);
+	if (x - w / 2 < P.core_x + 1) x = P.core_x + 1 + w / 2;
+	if (x + (w + 1) / 2 > P.core_x + 239) x = P.core_x + 239 - (w + 1) / 2;
+	control_key(x - w / 2, y - 6, BTN_A, lit);
+}
+
+void cafe_action(int x, int y, const char *verb) {
+	int w = control_hint_width(BTN_A, verb);
+	fill_rect(x - w / 2 - 3, y - 8, w + 6, 16, rgba(10, 38, 65, 225));
+	control_hint(x - w / 2, y - 6, BTN_A, verb);
 }
 
 void director_draw_cafe(void) {
@@ -140,6 +171,8 @@ void director_draw_cafe(void) {
 	gfx_clip(&clip);
 	if (!background(g)) fill_rect(x, y, 240, 160, LOOK_NAVY);
 	switch (g->who) {
+	case CAFE_BARISTA: barista_draw(x, y, g->tick); break;
+	case CAFE_CONVERTER: converter_draw(x, y, g->tick); break;
 	case FRIEND_ROLL: tag_draw(g, x, y); break;
 	case FRIEND_GUTS: quake_draw(g, x, y); break;
 	case FRIEND_GLIDE: patrol_draw(g, x, y); break;
@@ -150,11 +183,22 @@ void director_draw_cafe(void) {
 }
 
 /* A call from a partner with no battle body on this cartridge. */
+/* Keep the same pivot across all his poses. The counter hides
+ * MegaMan below the waist, leaving both hands above the back edge. */
+void cafe_clerk(int x, int y, int pose, int step) {
+	Sprite *spr = sprite_get(SPR_BATTLE, BN6_SPRITES_MEGAMAN);
+	int frames = sprite_frame_count(spr, pose);
+	if (!frames) return;
+	Anim actor = { .spr = spr, .anim = pose, .frame = step % frames };
+	anim_portrait(&actor, x, y, 76, 0, 255);
+}
+
 void cafe_call(int face, int x, int y, int tick) {
 	Sprite *s = sprite_get(SPR_MUGSHOT, face);
 	look_box(x - 23, y - 27, 46, 54, LOOK_NAVY_LO);
 	int frames = sprite_frame_count(s, 1);
-	if (s) sprite_draw_frame(s, frames ? 1 : 0, frames ? tick / 12 % frames : 0, x, y, true, 0, 0);
+	bool turn = face != FACE_GUTS && face != FACE_ROLL;
+	if (s) sprite_draw_frame(s, frames ? 1 : 0, frames ? tick / 12 % frames : 0, x, y, turn, face == FACE_MICK_NAVI ? SPRITE_PAL_GROUP + 3 : 0, 0);
 }
 
 /* Battle sheet 0. Stand, shift panels, recoil, or fire the arm. */

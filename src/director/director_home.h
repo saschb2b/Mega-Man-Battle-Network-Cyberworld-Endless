@@ -8,10 +8,12 @@
 #include <stdio.h>
 
 #include "archive_batch.h"
+#include "cafe_books.h"
 #include "director_courier.h"   /* (Lan's HP's courier, another part) */
 #include "director_gate.h"   /* (its Net Square gate, another) */
 #include "director_jobs.h"   /* (jobs at home, its other part) */
 #include "friends.h"
+#include "patrol.h"
 #include "run.h"
 
 /* Whether the exit MegaMan steps on now leads home: an act's guardian
@@ -25,6 +27,7 @@ void home_den_visit(void);
 void home_den_frame(void);
 bool home_in_den(void);
 bool home_in_cafe(void);
+bool home_in_washroom(void);
 void home_friends_begin(bool fresh);
 void home_friends_restore(bool home);
 void home_friends_frame(void);

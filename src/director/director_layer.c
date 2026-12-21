@@ -479,6 +479,7 @@ static bool build_layer(void) {
 	D.start_x = D.objs.start_x;
 	D.start_y = D.objs.start_y;
 	D.start_face = layer.arrive_face;
+	patrol_begin();
 	D.free_x = D.start_x;
 	D.free_y = D.start_y;
 	D.wedged = 0;

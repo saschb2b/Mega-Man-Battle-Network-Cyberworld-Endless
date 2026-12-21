@@ -24,6 +24,7 @@ bool den_playfield(uint32_t *pixels, bool pool);
 bool cafe_sky(int group, int number);
 bool cafe_sign(HpTiles *art);
 bool hp_cafe_link_build(HpTiles *art);
+bool cafe_counter_view(uint32_t *pixels);
 bool cafe_room(HpTiles *art);
 bool cafe_tiles(HpTiles *art);
 bool hp_tiles(HpTiles *art, const HpVisit *visit, StairKit kit);

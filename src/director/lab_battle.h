@@ -30,6 +30,9 @@ typedef struct {
  * area's own, as BN6 rolls it):
  * the caller has MegaMan free on a map. It begins with the next frame. */
 void lab_battle_ask(const Encounter *e, int backdrop);
+/* A club exercise on the layer. Use the actual dive folder even
+ * when the player has selected a separate folder for the Lab. */
+void lab_battle_dive(const Encounter *e);
 /* ... or one of BN6's own BattleSettings, a Virus Battler's round (battle
  * mode 6: the VIRUS LIST, the placing, the fight; MegaMan off the field),
  * the profile's BtlrCard in the game for it, all put back after as for a

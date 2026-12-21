@@ -42,7 +42,11 @@ comes to play with MegaMan next.**
 talk to her there, then check the blue bird. Choose the first outing.
 Talk to Dex in class 6-1 or Yai at AsterLand. After both visits,
 check the bird to call everybody over. [The café](netcafe.md) holds
-the repeat invitations and five guests’ games. The scenes below are the
+the repeat invitations, five friends’ games and Tab’s arcade machine.
+Look in the album on the back shelf to see which pictures Lan kept.
+[Dex's letter](netcafe.md#dex-writes-to-lan) brings Lan back to the
+desks, this time to meet someone who would rather play in private.
+The scenes below are the
 original story treatment, including ideas for future outdoor games. The [original scenes](../research/lan-and-friends.md)
 give the relationships. Endless keeps Lan in sixth grade in Central
 Town, with room for memories from the games without fixing a date

@@ -762,7 +762,7 @@ void director_update(void) {
 	/* (a test battle's frames are its own: nothing of the director's runs
 	 * in them, and the frame it ends on is the one it was asked on, put
 	 * back: lab_battle.h) */
-	if (lab_battle_frame()) return;
+	if (lab_battle_frame()) { patrol_battle_frame(); return; }
 	director_hp_cap_frame();
 	/* (the run's time, a game frame at a time, so fast forward leaves the
 	 * statistics' minutes and the week's Board as they were: save.h) */
@@ -808,6 +808,7 @@ void director_update(void) {
 	arrival_update();
 	duel_card_frame();
 	echo_update();
+	patrol_update();
 	lib_update();
 	crosstalk_update();
 	dev_steps();

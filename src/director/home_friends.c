@@ -8,10 +8,10 @@
 #include "bn6_fields.h"
 #include "cafe_game.h"
 #include "cafe_radio.h"
+#include "hp_map.h"
 #include "director.h"
 #include "director_hold.h"
 #include "director_state.h"
-#include "emu.h"
 #include "flags.h"
 #include "friend_words.h"
 #include "gamecall.h"
@@ -25,17 +25,26 @@
 #include "script_kit.h"
 #include "talk.h"
 
-int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings */
+int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings, 4 patrol */
 
 #define F friendship
 
 static struct {
 	enum FriendScene scene;
-	int who, count, names[3], round[FRIEND_COUNT];
-	bool asking, mail;
+	int who, count, names[3], round[CAFE_GAMES];
+	unsigned beat;
+	bool asking, mail, order;
 } visit;
 
-void director_friends_open(bool enabled) { friends_load(enabled); }
+void director_friends_open(bool enabled) {
+	friends_load(enabled);
+	if (!friends_enabled() || director_dev_friends != 4) return;
+	F.walk = 2;
+	F.visits = FRIEND_CLUB | FRIEND_STORE;
+	F.close[FRIEND_GUTS] = 4;
+	if (!F.habit[FRIEND_GUTS]) F.habit[FRIEND_GUTS] = CLUB_PARTNERS;
+	if (!F.club || F.club == CLUB_READ) F.club = F.habit[FRIEND_GUTS];
+}
 
 static bool invitation(void) {
 	if (director_dev_friends || F.walk || profile.bosses) return true;
@@ -50,7 +59,8 @@ static void clear_answers(void) {
 
 void home_friends_begin(bool fresh) {
 	visit.asking = false;
-	for (int i = 0; i < FRIEND_COUNT; ++i) visit.round[i] = 0;
+	visit.order = false;
+	for (int i = 0; i < CAFE_GAMES; ++i) visit.round[i] = 0;
 	cafe_game_end();
 	if (!friends_enabled()) {
 		friends_prepare(false, false);
@@ -62,6 +72,7 @@ void home_friends_begin(bool fresh) {
 	if (director_dev_friends >= 3) F.visits = FRIEND_CLUB | FRIEND_STORE;
 	friends_prepare(home_hour() < 3, invitation());
 	visit.mail = friends_invited();
+	if (F.close[FRIEND_GUTS] == 4 && !F.club) F.club = F.habit[FRIEND_GUTS];
 	if (!fresh || !friend_known(FRIEND_ROLL)) return;
 	F.turn = (uint8_t)((F.turn + 1) % FRIEND_COUNT);
 	if (F.invited || F.told) F.seat = F.invited;
@@ -97,7 +108,8 @@ static bool say(enum FriendScene scene, int who, int value) {
 	ta_script(&t);
 	bool first = true;
 	if (a.line) ta_pages(&t, a.line, a.face, &first);
-	ta_mugshot(&t, a.face);
+	/* After a sip Mr.Prog takes the counter back for the next order. */
+	ta_mugshot(&t, scene == GAME_END && who == CAFE_BARISTA ? FACE_PROG : a.face);
 	if (first) ta_open(&t);
 	else ta_clear(&t);
 	ta_options(&t, a.option, n);
@@ -132,6 +144,7 @@ static void seat_menu(int page) {
  * the same address each get a turn, even if Lan visits them together. */
 static void show_up(int who, int plan) {
 	F.close[who] = 4;
+	if (who == FRIEND_GUTS) F.club = (uint8_t)plan;
 	if (plan) F.habit[who] = (uint8_t)plan;
 	if (!F.invited && (!F.seat || F.told)) F.invited = (uint8_t)(who + 1);
 	remember();
@@ -173,7 +186,8 @@ static void town_event(int event) {
 
 static void meet(int who) {
 	if (!friend_known(who)) return;
-	if (F.seat == who + 1 && !F.told) { F.told = 1; remember(); }
+	bool saved = F.seat == who + 1 && !F.told;
+	if (saved) { F.told = 1; remember(); }
 	if (F.shared == who + 1 && F.answer) {
 		int answer = F.answer;
 		F.answer = F.shared = F.follow = 0;
@@ -181,7 +195,7 @@ static void meet(int who) {
 		say(FOLLOW, who, answer);
 		return;
 	}
-	say(GREET, who, 0);
+	say(GREET, who, saved);
 }
 
 static void habit(int who, int pick) {
@@ -203,8 +217,18 @@ static void chat(int who) {
  * with the same partner. Neither results nor retries change a habit. */
 static void game_pick(int pick) {
 	if (visit.scene != PLAY && visit.scene != GAME_END) return;
+	if (visit.scene == PLAY && visit.who == FRIEND_TAB && pick == 1) {
+		say(PLAY, CAFE_CONVERTER, 0);
+		return;
+	}
 	if (pick) return;
-	cafe_game_start(visit.who, visit.round[visit.who]++, emu_read16(BN6_FRAME_COUNT));
+	unsigned beat = emu_read16(BN6_FRAME_COUNT);
+	if (visit.who == CAFE_BARISTA) {
+		visit.beat = beat;
+		visit.order = say(TAKE_ORDER, visit.round[CAFE_BARISTA], (int)beat);
+		return;
+	}
+	cafe_game_start(visit.who, visit.round[visit.who]++, beat);
 }
 
 /* Offer only the exact copy the keeper could put on a panel today.
@@ -239,12 +263,15 @@ static void at_counter(int pick) {
 		F.invited = (uint8_t)(visit.names[pick] + 1);
 		remember();
 		say(RESERVED, visit.names[pick], 0);
+	} else if (visit.scene == COUNTER) {
+		if (!pick) say(BREAK_MENU, 0, 0);
+		else if (pick == 1) seat_menu(0);
+		else say(PLAY, CAFE_BARISTA, 0);
 	} else if (!pick) {
 		bool usual = F.coffee;
 		if (!usual) { F.coffee = 1; remember(); }
 		say(DRINK, 0, usual);
-	} else if (pick == 1) seat_menu(0);
-	else say(CATCH_UP, 0, F.turn);
+	} else say(CATCH_UP, 0, F.turn);
 }
 
 static void answer(int pick) {
@@ -262,6 +289,7 @@ static void answer(int pick) {
 		if (!pick) { F.party = 1; remember(); say(GROUP, 0, 0); }
 		break;
 	case COUNTER:
+	case BREAK_MENU:
 	case BOOK: at_counter(pick); break;
 	case GREET:
 		if (!pick) chat(who);
@@ -303,22 +331,43 @@ static bool free_field(void) {
 		!emu_read8(BN6_WARP_PENDING) && !bn6_held() && !talk_refused();
 }
 
-void home_friends_frame(void) {
-	if (!friends_invited()) return;
-	cafe_radio_frame();
-	if (!free_field()) return;
-	if (cafe_game_playing()) {
-		int result = cafe_game_result();
-		if (result) {
-			cafe_game_end();
-			if (result != WALK_AWAY) say(GAME_END, visit.who, result);
-		}
-		return;
-	}
+static bool through_door(bool wash) {
+	if (!hp_map_cafe(wash)) return false;
+	emu_warp_link(LANHP_WASH_WARP);
+	return true;
+}
+
+static void letters(void) {
 	if (visit.mail) {
 		visit.mail = false;
 		pet_friend_refresh();
 	}
+	if (F.close[FRIEND_GUTS] == 4) pet_patrol_read();
+	if (F.close[FRIEND_GUTS] == 3 && F.club == CLUB_UNOPENED && pet_club_read()) {
+		F.club = CLUB_READ;
+		friends_save();
+	}
+}
+
+void home_friends_frame(void) {
+	if (!friends_invited()) return;
+	cafe_radio_frame();
+	if (!free_field()) return;
+	if (visit.order) {
+		visit.order = false;
+		cafe_game_start(CAFE_BARISTA, visit.round[CAFE_BARISTA], visit.beat);
+		return;
+	}
+	if (cafe_game_playing()) {
+		int result = cafe_game_result();
+		if (result) {
+			cafe_game_end();
+			if (visit.who == CAFE_BARISTA && result == WON) ++visit.round[CAFE_BARISTA];
+			if (result != WALK_AWAY) say(GAME_END, visit.who, result);
+		}
+		return;
+	}
+	letters();
 	for (int i = 0; i <= FRIEND_SEATS; ++i) {
 		if (!flag_get(FRIEND_FLAG + i)) continue;
 		clear_answers();
@@ -332,6 +381,10 @@ void home_friends_frame(void) {
 		return;
 	}
 	visit.asking = false;
+	if (home_in_washroom()) {
+		if (abs(bn6_player_x() - WASH_START_X) <= 16 && bn6_player_y() >= WASH_EXIT_Y - 12) through_door(false);
+		return;
+	}
 	if ((home_in_hp() && hp_cafe_pad(bn6_player_x(), bn6_player_y(), false)) ||
 	    (home_in_cafe() && hp_cafe_pad(bn6_player_x(), bn6_player_y(), true))) emu_warp_link(LANHP_CAFE_WARP);
 }
@@ -339,15 +392,26 @@ void home_friends_frame(void) {
 bool home_friends_check(void) {
 	if (cafe_game_playing() || !home_in_cafe()) return false;
 	int x = bn6_player_x(), y = bn6_player_y();
+	if (home_in_washroom()) {
+		if (abs(x - WASH_START_X) <= 16 && y >= WASH_EXIT_Y - 20) return through_door(false);
+		if (y > WASH_FIXTURE_Y + 40) return false;
+		if (abs(x - WASH_LEFT_X) <= 16) return say(WASH_LEFT, 0, 0);
+		if (abs(x - WASH_RIGHT_X) <= 16) return say(WASH_RIGHT, 0, 0);
+		return false;
+	}
+	if (abs(x - CAFE_DOOR_X) <= 16 && y <= CAFE_DOOR_Y + 36) return through_door(true);
 	if (abs(x - CAFE_HOST_X) <= 30 && y > CAFE_HOST_Y && y <= 0)
 		return say(COUNTER, 0, 0);
-	return false;
+	return cafe_books_check(x, y);
 }
 
 uint32_t home_cafe_keys(uint32_t keys, bool l, bool r) {
 	if (cafe_game_playing()) return 0;
 	if (!free_field()) return keys;
-	if (r) emu_warp_link(LANHP_CAFE_WARP);
+	if (home_in_washroom()) {
+		if (r) through_door(false);
+		else if (l) say(WASH_HINT, 0, 0);
+	} else if (r) emu_warp_link(LANHP_CAFE_WARP);
 	else if (l) say(EXIT_HINT, 0, 0);
 	return keys & ~(KEY_L | KEY_R);
 }
@@ -355,6 +419,7 @@ uint32_t home_cafe_keys(uint32_t keys, bool l, bool r) {
 void home_friends_describe(FILE *f) {
 	if (!D.town || !friends_invited()) return;
 	fprintf(f, "friends walk %u visits %u seat %u next %u party %u\n", F.walk, F.visits, F.seat, F.invited, F.party);
+	fprintf(f, "club %u\n", F.club);
 	if (!home_in_cafe()) return;
 	cafe_game_describe(f);
 	fprintf(f, "requestsong %u playing %d\n", F.song, cafe_radio_playing());

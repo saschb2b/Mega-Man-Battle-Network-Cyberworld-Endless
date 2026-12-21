@@ -40,14 +40,99 @@ TAG = [SHORTCUT, ('keep', 'chips folder friend0')] + play(GUEST, 'tag~guard')
 QUAKE = ENTER + play(GUEST, 'quake~wave 0 lane 1 safe 0 age 0 hits 0')
 PATROL = ENTER + play(LOUNGE, 'wind~lane 1 tanks 2 3 4')
 CREW = ENTER + play(READING, 'crew~at 0 1 fire 16520')
-SHOP = ARRIVED + [('restart', HOME)] + ARRIVED + [
+TICKET = ('repeat', 'press A; wait 40', 'brew~step 0 cup ----', 12)
+SHIFT = ENTER + [('do', COUNTER), ask(3), pick(3), ask(2), pick(1), TICKET]
+WASH = ENTER + [
+    ('keep', 'table zenny friends'),
+    ('do', 'hold UP+RIGHT 200; wait 6; hold UP+LEFT 56; wait 12'), ('expect', 'bay=To Washroom'),
+    ('do', 'press A; wait 210'), ('expect', 'place=Washroom'), FREE,
+]
+TAB_MENU = [('do', LOUNGE), ask(3), pick(2), ask(3)]
+WITH_TAB = ARRIVED + [('restart', HOME)] + ARRIVED + [
     SHORTCUT, ('expect', 'table=3 2 4'), ('keep', 'friend4 chips folder'),
-] + play(LOUNGE, 'packgame~cover 0 packed 0')
+] + TAB_MENU
+RUSH = [pick(1), ('expect', 'packgame~cover 0 packed 0')]
+CONVERT = [pick(2), ask(2)]
+SHOP = WITH_TAB + RUSH
+ARCADE = WITH_TAB + CONVERT + [pick(1), ('expect', 'convert~ready at 2 1 hp 30 score 0 best 0 smash 0 chain 0')]
+PAIR = ('do', 'press A; press RIGHT; press RIGHT; press A; wait 20')
+BROWSE = ENTER + [
+    ('do', 'hold UP+RIGHT 248; wait 6; hold UP+LEFT 32; wait 12'),
+    ('expect', 'bay=Cafe Guide'), ('keep', 'table friends'),
+]
+OPEN_BOOKS = [('do', 'press A; wait 96'), ('expect', 'choice=1/3')]
+BACK_SHELF = [('do', 'wait 60; press B; wait 96'), ('expect', 'choice=1/3'), ('do', 'press B; wait 96'), FREE]
+
 LEAVE = [('do', 'press B; wait 36'), ('expect', 'chat=closed'), FREE, ('same', 'chips folder')]
 DODGE = ('do', 'press UP; hold A 1; wait 75; hold DOWN 1; wait 76; hold UP 1; wait 76; '
               'hold DOWN 1; wait 2; hold DOWN 1; wait 73; hold UP 1; wait 70')
 
 MANY = {
+    'books': dict(
+        GUARDS="Walk all four shelves, read the receipt and Mirror Book and return to the title selected, then close both menus.",
+        START=HOME, STEPS=BROWSE + OPEN_BOOKS + OPEN_BOOKS + [
+            pick(3), ('expect', 'chat=open'), ('repeat', 'press A; wait 96', 'choice=3/3', 10),
+        ] + BACK_SHELF + [
+            ('do', 'hold DOWN+RIGHT 32; wait 6'), ('expect', 'bay=Class 6-1'),
+        ] + OPEN_BOOKS + [
+            ('do', 'press B; wait 40; hold DOWN+RIGHT 24; wait 6'), ('expect', 'bay=Joke Books'),
+        ] + OPEN_BOOKS + [
+            ('do', 'press B; wait 40; hold DOWN+RIGHT 24; wait 6'), ('expect', 'bay=Odd Books'),
+        ] + OPEN_BOOKS + OPEN_BOOKS + [
+            pick(1), ('expect', 'chat=open'), ('repeat', 'press A; wait 96', 'choice=1/3', 10),
+        ] + BACK_SHELF + [('same', 'friends table chips folder')]),
+    'arcade': dict(
+        GUARDS="Tab also brought an arcade game. Chain four hits, knock out a 30 HP virus, overflow and replay with the best score intact.",
+        START=HOME, STEPS=ARCADE + [
+            PAIR, ('expect', 'convert~chain 1'), ('do', 'wait 206'), ('expect', 'convert~smash 0 chain 4'),
+            ('do', 'wait 145'), ('expect', 'convert~hp 50 score 196 best 196 smash 1'),
+            ('until', 'convert~over', 50000), ('do', 'wait 48; press A; wait 45'), ask(2), pick(1),
+            ('expect', 'convert~ready at 2 1 hp 30 score 0'), ('same', 'friend4 chips folder'),
+        ] + LEAVE),
+    'last-smash': dict(
+        GUARDS="Overflow while the fourth virus is disappearing. The final pair cannot knock it out again.",
+        # Start on BN6 frame 2928. The next clear and overflow fall within the knockout's 32 frames.
+        START=HOME, STEPS=WITH_TAB + CONVERT + [
+            ('do', 'wait 458'), pick(1), PAIR, ('do', 'wait 9880'),
+            ('expect', 'convert~hp 0 score 1131 best 1131 smash 4'),
+            ('do', 'wait 21'), ('expect', 'convert~over'), ('expect', 'convert~smash 4'),
+            ('same', 'friend4 chips folder'),
+        ] + LEAVE),
+    'wash': dict(
+        GUARDS="Walk to the WC and use both scanners. Nothing but cache gets flushed. The return mat leads to the same table.",
+        START=HOME, STEPS=WASH + [
+            ('do', 'hold UP+LEFT 30; wait 6; hold DOWN+LEFT 32; wait 6; press A; wait 60'),
+            ('expect', 'bay=Cache Flush'), ('expect', 'chat=open'), PAGED, FREE,
+            ('do', 'wait 30; hold UP+RIGHT 64; wait 6; press A; wait 60'),
+            ('expect', 'bay=Hand Dryer'), ('expect', 'chat=open'), PAGED, FREE,
+            ('do', 'wait 30; hold DOWN+LEFT 32; wait 6; hold DOWN+RIGHT 76; wait 200'),
+            ('expect', 'place=NetCafe'), FREE, ('same', 'friends table chips folder zenny'),
+            ('do', 'press R; wait 200'), ('expect', "place=Lan's HP"),
+        ]),
+    'break': dict(
+        GUARDS="Mr.Prog still serves a drink and knows the regulars even when MegaMan can run the counter.",
+        START=HOME, STEPS=ENTER + [
+            ('do', COUNTER), ask(3), pick(1), ask(2), pick(1), ('expect', 'chat=open'), PAGED, FREE,
+            ('do', COUNTER), ask(3), pick(1), ask(2), pick(2), ('expect', 'chat=open'), PAGED, FREE,
+            ('same', 'chips folder'),
+        ]),
+    'shift-leave': dict(
+        GUARDS="Walking away from an unfinished drink keeps GutsMan's first order. Holding A through the introduction never pours.",
+        START=HOME, STEPS=SHIFT + [
+            ('do', 'press A; wait 26; press B; wait 40'), FREE,
+            ('do', COUNTER), ask(3), pick(3), ask(2), pick(1),
+            ('do', 'wait 60; press A; wait 90; hold A 100'), ('expect', 'brew~step 0 cup ---- want 0000'), ('expect', 'brew~customer 1 refill 0'),
+        ] + LEAVE),
+    'shift': dict(
+        GUARDS="GutsMan ordered black. Correct just the base, let him take his first sip, then leave the next ticket without spending anything.",
+        START=HOME, STEPS=SHIFT + [
+            ('expect', 'brew~step 0 cup ---- want 0000'), ('keep', 'hp zenny table friend1'),
+            ('do', 'press RIGHT; press A; wait 26; press A; wait 26; press A; wait 26; press A; wait 26; press A; wait 22'),
+            ('expect', 'brew~step 0 cup 1000 want 0000 choice 1 fix 1'),
+            ('do', 'press LEFT; press A; wait 26'), ('expect', 'brew~step 4 cup 0000'),
+            ('do', 'press A; wait 100'), ('expect', 'chat=open'), ask(2), pick(1), TICKET,
+            ('do', 'press B; wait 40'), FREE, ('same', 'hp zenny table friend1 chips folder'),
+        ]),
     'turn': dict(
         GUARDS="Take the fork before the Virus Den, walk off the cafe's ring, then walk back through it. The Den still opens.",
         START=HOME, STEPS=ENTER + [
@@ -111,11 +196,13 @@ MANY = {
             ('do', 'wait 80'), ask(2), pick(2), FREE, ('same', 'chips folder'),
         ]),
     'order': dict(
-        GUARDS="Cover the AsterLand order and pack each chip from memory. Replay, make a mistake and go back to the table.",
+        GUARDS="Pack Tab's order from memory. Mick's Navi is next. A mistake returns the chip and leaves the folder alone.",
         START=HOME, STEPS=SHOP + [
+            ('do', 'press RIGHT; wait 20'), ('expect', 'packgame~cover 0 packed 0 choice 0 customer 4'),
             ('do', 'press A; press RIGHT; press RIGHT; press A; wait 15'), ('expect', 'packgame~cover 1 packed 1 choice 2'),
             ('do', 'press LEFT; press LEFT; press A; wait 15; press RIGHT; press A; wait 15'), ('expect', 'packgame~packed 3'),
-            ('do', 'wait 80'), ask(2), pick(1), ('do', 'press A; press RIGHT; press A; wait 80'), ask(2), pick(2),
+            ('do', 'wait 80'), ask(2), pick(1), ('expect', 'packgame~customer 3'),
+            ('do', 'press A; press RIGHT; press A; wait 80'), ask(2), pick(2),
             FREE, ('same', 'friend4 chips folder'),
         ]),
     'save-a-seat': dict(
@@ -173,6 +260,18 @@ RESUME = [
     ('repeat', 'press A; wait 40', 'scene=emu'),
 ]
 MANY.update({
+    'wash-save': dict(
+        GUARDS="Rebuild the washroom on CONTINUE. The same save leads home when the preview is off.",
+        START=HOME, STEPS=WASH + SAVE + [
+            ('restart', FLAG + 'CYBERWORLD_STATE_POS=1 --scene title'),
+        ] + RESUME + [
+            ('until', 'place=Washroom', 1200), ('do', 'wait 120'), FREE, ('same', 'friends table chips folder zenny'),
+            ('do', 'press R; wait 200'), ('expect', 'place=NetCafe'), FREE, ('same', 'table'),
+            ('restart', 'CYBERWORLD_FRIENDS=0 CYBERWORLD_STATE_POS=1 --scene title'),
+        ] + RESUME + [
+            ('until', "place=Lan's HP", 1200), ('do', 'wait 120'), FREE,
+            ('expect', 'mail=0 unread 0'), ('same', 'chips folder zenny'),
+        ]),
     'school-first': dict(
         GUARDS="Meet Mayl, name the bird, see Dex then Yai, call everyone over and reach the cafe in the same visit without the Den.",
         START=FLAG + 'room --dev friends=1', STEPS=WALK + [pick(1), PAGED, FREE] + SCHOOL + [
@@ -222,19 +321,40 @@ MANY['roll-radio'] = dict(
         ('do', 'press R; wait 200'), ('expect', "place=Lan's HP"), ('same', 'songs'),
         ('do', 'hold UP+RIGHT 35; wait 200'), ('expect', 'requestsong=20 playing 1'), ('same', 'songs'),
     ])
-MANY['club-promise'] = dict(
-    GUARDS="Keep a private plan across visits. Dex lets Lan change how to involve the newcomer. GutsMan saves the next seat.",
-    START=HOME, STEPS=ENTER + [
+CLUB_INVITE = ENTER + [
         ('do', GUEST), ask(3), pick(1), ask(2), pick(1), PAGED, FREE, ('expect', 'friend1~habit 1 close 1'),
         ('do', GUEST), ask(3), pick(3), ask(3), pick(2), PAGED, FREE, ('expect', 'friends~next 2'),
         ('restart', HOME),
     ] + ARRIVED + [
         SHORTCUT, ('expect', 'friend1~habit 1 close 2'), ('do', GUEST), ask(3), pick(1), ask(2), pick(1), PAGED, FREE,
-        ('expect', 'friend1~habit 1 close 3'), ('restart', FLAG + 'room'),
+        ('expect', 'friend1~habit 1 close 3'), ('expect', 'mail=2 unread 2'),
+    ]
+MANY['club-promise'] = dict(
+    GUARDS="Read Dex's invitation. Lan can change his mind at school. GutsMan remembers the chair even after the next change of plans.",
+    START=HOME, STEPS=CLUB_INVITE + [
+        ('do', 'press START; wait 40; ' + 'press DOWN; ' * 7 + 'press A; wait 60'), ('expect', 'doing=menu'),
+        ('repeat', 'press A; wait 40', 'mail=2 unread 1', 18),
+        ('repeat', 'press B; wait 40', 'held=none', 20), FREE,
+        ('do', GUEST), ask(3), pick(1), PAGED, FREE, ('expect', 'mail=2 unread 1'), ('expect', 'club=3'),
+        ('restart', FLAG + 'room'),
     ] + WALK[:6] + SCHOOL + [
         DESK, ask(2), pick(2), PAGED, FREE, ('expect', 'friends~next 2'), ('restart', HOME),
     ] + ARRIVED + [
         SHORTCUT, ('expect', 'friends~seat 2 next 0'), ('expect', 'friend1~habit 2 close 4'),
+        ('expect', 'club=2'), ('do', GUEST), ask(3), pick(3), ask(3), pick(1), ask(2), pick(1), PAGED, FREE,
+        ('expect', 'friend1~habit 1 close 4'), ('expect', 'club=2'),
+    ])
+MANY['club-letter'] = dict(
+    GUARDS="Dex waits even if Lan leaves the letter unread. The answer is at the desks. A save without the flag restores neither preview letter.",
+    START=HOME, STEPS=CLUB_INVITE + SAVE + [
+        ('restart', 'CYBERWORLD_FRIENDS=0 CYBERWORLD_STATE_POS=1 --scene title'),
+    ] + RESUME + [
+        ('until', "place=Lan's HP", 1200), ('do', 'wait 120'), FREE, ('expect', 'mail=0 unread 0'),
+        ('restart', FLAG + 'room'),
+    ] + WALK[:6] + SCHOOL + [
+        DESK, ask(2), pick(1), PAGED, FREE, ('restart', HOME),
+    ] + ARRIVED + [
+        SHORTCUT, ('expect', 'friend1~habit 1 close 4'), ('expect', 'club=1'),
     ])
 MANY['company'] = dict(
     GUARDS="A real loss opens the walk. After the reunion GutsMan waits for permission, then offers the Lab's copy. L leaves without paying out.",
@@ -249,4 +369,60 @@ MANY['company'] = dict(
         ('keep', 'chips folder hp zenny'), ('do', GUEST), ask(3), pick(3), ask(3), pick(3), ask(2), pick(1),
         ask(2), pick(1), ('until', 'turn=1', 900), ('do', 'wait 60; press L; wait 60'),
         ('repeat', 'press A; wait 40', 'held=none', 30), ('expect', 'place=NetCafe'), ('same', 'chips folder hp zenny'),
+    ])
+
+# Dad calls after Lan answers Dex in person. The second fixture enters
+# directly at the drill so either flank and a loss can be played alone.
+DIVE = FLAG + 'CYBERWORLD_STATE_POS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,onehit'
+DRILL = DIVE + ',friends=4'
+MEET = [('do', 'wait 190; mash A 400; wait 60'), ('repeat', 'mash A 65; wait 40', 'held=none', 30), FREE]
+GEAR = 'hp zenny bugfrags folder chips battles viruses'
+HELLO = ('do', 'by patrol; wait 22; press A; wait 80')
+TEAM = [('expect', 'patrol~waiting'), ('keep', GEAR), HELLO, ('repeat', 'press A; wait 75', 'choice=1/3', 25)]
+START_DRILL = [('do', 'wait 60; press A; wait 255'), ('until', 'turn=1', 600)]
+SWING = [('do', 'press START; wait 10; press A; wait 174'), ('expect', 'enemyhp=2')]
+RESULT = ('repeat', 'press A; wait 40', 'patrol~count', 25)
+MANY['club-promise']['STEPS'] += [('restart', DIVE)] + MEET + [('expect', 'patrol~waiting')]
+MANY['club-letter']['STEPS'] += [('expect', 'mail=3 unread 2')]
+MANY['rescue-mail'] = dict(
+    GUARDS="Dad sends the assignment once. Reading it leaves Mayl's invitation alone and survives a restart.",
+    START=FLAG + 'hp --dev friends=4',
+    STEPS=[('do', 'wait 140'), ('expect', 'mail=3 unread 2'),
+           ('do', 'press START; wait 45; ' + 'press DOWN; ' * 7 + 'press A; wait 90'),
+           ('repeat', 'press A; wait 80', 'mail=3 unread 1', 12),
+           ('repeat', 'press B; wait 40', 'held=none', 20), FREE,
+           ('restart', FLAG + 'hp'), ('do', 'wait 160'), ('expect', 'mail=3 unread 1')])
+MANY['rescue-front'] = dict(
+    GUARDS="GutsMan takes the Gunner. He waits for MegaMan on the guardian floor and brings two different Navis back up on later floors.",
+    START=DRILL, STEPS=MEET + TEAM + START_DRILL + [
+        ('expect', 'enemypanels=52+12+62'), ('expect', 'enemyhp=3'),
+    ] + SWING + [
+        ('expect', 'hammer~hit target 133'), ('expect', 'patrolface=right'),
+        ('do', 'mash B 208; wait 45'), RESULT, ('expect', 'patrol~side 0 club 4'), PAGED, FREE, ('same', GEAR),
+        ('restart', DIVE.replace('depth 1', 'depth 3')),
+    ] + MEET + [
+        ('expect', 'patrol~bend'), HELLO, ('expect', 'patrol~together'), PAGED, FREE,
+        ('do', 'hold UP+LEFT 23; wait 10'), ('expect', 'patrol~club 6'),
+    ] + [step for depth in (7, 16) for step in [
+        ('restart', DIVE.replace('depth 1', f'depth {depth}')), *MEET,
+        ('expect', 'patrol~escort'), ('expect', f'passenger={2 if depth == 7 else 3}'), ('keep', GEAR), HELLO, ('expect', 'patrol~leaving'), PAGED, FREE,
+        ('do', 'wait 96'), ('same', GEAR),
+    ]])
+MANY['rescue-rear'] = dict(
+    GUARDS="The mirrored field starts with MegaMan facing the two Gunners. GutsMan clears only the Mettaur.",
+    START=DRILL, STEPS=MEET + TEAM + [('do', 'press DOWN; wait 30')] + START_DRILL + [
+        ('expect', 'enemypanels=21+62+13'), ('expect', 'enemyhp=3'),
+    ] + SWING + [
+        ('expect', 'hammer~hit target 1 tick'), ('expect', 'patrolface=left'),
+        ('do', 'wait 25; press UP; wait 10; mash B 80; press DOWN; wait 12; press DOWN; wait 10; mash B 90'),
+        RESULT, ('expect', 'patrol~side 1 club 5'), PAGED, FREE, ('same', GEAR),
+    ])
+MANY['rescue-practice'] = dict(
+    GUARDS="Pass on the exercise, try it and lose. The club stays for a retry without charging the run.",
+    START=DRILL.replace('onehit', 'fragile'), STEPS=MEET + TEAM + [
+        ('do', 'wait 60; press B; wait 60'), FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
+        HELLO, ask(3),
+    ] + START_DRILL + [
+        ('do', 'press START; wait 10; press A; wait 60'), ('until', 'patrol~count', 3000),
+        ('expect', 'patrol~club 0'), PAGED, FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
     ])

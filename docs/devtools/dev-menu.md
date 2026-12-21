@@ -58,13 +58,17 @@ python3 tools/cw.py play friends --do stop
 python3 tools/cw.py shot 'CYBERWORLD_FRIENDS=1 hp --dev friends=3' --do 'wait 60; place 144 48 1; wait 10; hold UP+RIGHT 64; hold DOWN+RIGHT 32; hold UP+RIGHT 52; wait 200'
 ```
 
-`friends=1` starts with Mayl's invitation, `2` opens Roll's café
-and `3` includes both outings. Leave the switch out to play from
+`friends=1` starts with Mayl's invitation, `2` opens Roll's café,
+`3` includes both outings and `4` starts after Lan answered Dex
+in class. To try the [rescue drill](../game/last-one-back.md#take-a-side),
+start `CYBERWORLD_FRIENDS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,friends=4`.
+Walk up to GutsMan or use the step `by patrol`. The shortcut keeps an
+existing win or reunion. Leave the switch out to play from
 the first guardian meeting. The flag is read at startup. The
 preview writes `friends-preview.sav` alongside the personal profile,
 using the usual checksummed save queue. It changes neither Profile
-nor Run. Continue a café save with the preview off to return to the
-HP. The preview note leaves the PET and the separate memories stay
+nor Run. Continue a café or washroom save with the preview off to
+return to the HP. All three preview letters leave the PET and the separate memories stay
 on disk until the player opts back in.
 
 ### Command line switches

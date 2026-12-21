@@ -235,10 +235,15 @@ static void den_guide(NpcList *npcs) {
 
 /* Keep the two borrowed slots disjoint even when the waiting layer
  * uses a homepage. Slots 1/5 always mean Den in a saved home. */
-static int den_slot, cafe_slot;
+static int den_slot, cafe_slot, wash_slot;
 static HpVisit current;
 
 int lanhp_cafe_number(void) { return current.cafe ? cafe_slot : -1; }
+
+int lanhp_wash_number(void) { return current.cafe ? wash_slot : -1; }
+
+/* Still recognise a saved visit when the preview has been turned off. */
+bool lanhp_wash_save(int number) { return number == wash_slot; }
 
 void lanhp_cafe_link(uint32_t back) {
 	mapslot_warp(H.warps, LANHP_CAFE_WARP, LANHP_GROUP, cafe_slot, CAFE_START, CAFE_EXIT_Y, 1);
@@ -293,6 +298,10 @@ bool lanhp_install(const HpVisit *visit, int layer_group, int layer_number) {
 	 * layer which is already built behind the pink warp. */
 	den_slot = !visit->spar ? -1 : layer_group == LANHP_GROUP && layer_number == 1 ? 5 : 1;
 	cafe_slot = layer_group == LANHP_GROUP && layer_number == 3 ? 6 : 3;
+	/* HOMEPAGES 2 and 4 have empty records. Keep the spare of
+	 * 3 and 6 unless the layer itself needs one. In that case the
+	 * Den can only be in 1, leaving 5 free. */
+	wash_slot = layer_group == LANHP_GROUP && (layer_number == 3 || layer_number == 6) ? 5 : 6;
 	if (!read_spots() || !garden_install(visit)) return false;
 	NpcList npcs = { 0 };
 	mapslot_hp(true);
