@@ -17,7 +17,11 @@
 #include "pixfont.h"
 #include "replay_player.h"
 
-enum { PAGE = 4, LINES = 7 };
+enum {
+	PAGE = 4, LINES = 7,
+	GRID_X = 80, GRID_Y = 30, CELL_W = 74, CELL_H = 60,
+	DETAIL_X = 6, DETAIL_W = 68, ACTION_Y = 96, PAGE_Y = 135,
+};
 typedef struct { char name[32]; } Clip;
 typedef struct { SDL_Texture *image; unsigned seconds; } Preview;
 static struct {
@@ -206,24 +210,47 @@ void gallery_update(void) {
 	}
 }
 
+static SDL_Rect file_target(void) {
+	return (SDL_Rect){ DETAIL_X + LOOK_FRAME, ACTION_Y - 15, DETAIL_W - 2 * LOOK_FRAME, 31 };
+}
+
+#ifdef CW_DESKTOP
+static const char *copy_label(void) { return G.copied ? "Copied" : "Copy path"; }
+
+static SDL_Rect copy_target(void) {
+	int w = control_tag_width(BTN_A, copy_label()) + 8;
+	return (SDL_Rect){ 229 - w, 20, w, 18 };
+}
+#endif
+
+static void grid_tap(SDL_Point p) {
+	SDL_Rect action = file_target();
+	if (SDL_PointInRect(&p, &action)) { file_action(); return; }
+	if (p.x >= DETAIL_X && p.x < DETAIL_X + DETAIL_W && p.y >= PAGE_Y - 13 && G.count > PAGE) {
+		turn(p.x < DETAIL_X + DETAIL_W / 2 ? -1 : 1);
+		return;
+	}
+	SDL_Rect cells = { GRID_X, GRID_Y, CELL_W * 2, CELL_H * 2 };
+	if (!SDL_PointInRect(&p, &cells)) return;
+	int at = G.at / PAGE * PAGE + (p.x - GRID_X) / CELL_W + (p.y - GRID_Y) / CELL_H * 2;
+	if (G.at == at) play();
+	else select_clip(at);
+}
+
 void gallery_tap(int x, int y) {
+	SDL_Point p = { x, y };
 	if (replay_playing()) {
-		if (replay_paused() && y < 25 && x < 100) gallery_back();
+		if (replay_paused() && y < 25 && x < 30) gallery_back();
 		else replay_pause();
 	} else if (G.file) {
-		if (y < 16 || (y >= 130 && x < 110)) gallery_back();
-		else if (y >= 130) copy_path();
-		else scroll(y < 75 ? -LINES : LINES);
-	} else if (G.count) {
-		if (y >= 133) {
-			if (x < CORE_W / 2) play();
-			else file_action();
-		} else if (x >= 80 && y >= 30 && x < 228 && y < 130) {
-			int at = G.at / PAGE * PAGE + (x - 80) / 74 + (y - 30) / 50 * 2;
-			if (G.at == at) play();
-			else select_clip(at);
-		} else if (x < 75 && y >= 100) turn(x < 41 ? -1 : 1);
-	}
+		if (y < 16) { gallery_back(); return; }
+#ifdef CW_DESKTOP
+		SDL_Rect copy = copy_target();
+		if (SDL_PointInRect(&p, &copy)) { copy_path(); return; }
+#endif
+		if (y >= 56 && y < 74 && x >= 192) scroll(x < 209 ? -LINES : LINES);
+		else if (y >= 74) scroll(y < 110 ? -LINES : LINES);
+	} else if (G.count) grid_tap(p);
 }
 
 static void label(int cx, int y, const char *s, SDL_Color ink) {
@@ -231,62 +258,70 @@ static void label(int cx, int y, const char *s, SDL_Color ink) {
 }
 
 static void file_draw(int x, int y) {
-	look_window(x + 6, y + 15, 228, 119, 0, false);
-	look_title(x + 14, y + 24, "Folder", LOOK_GOLD);
-	for (int i = 0; i < LINES && i + G.top < G.rows; ++i)
-		pixfont_draw(x + 14, y + 36 + i * PIXFONT_LINE, G.lines[i + G.top], LOOK_TEXT, LOOK_SHADE, PIXFONT_LEFT, 1);
-	if (G.rows > LINES) {
-		char range[48];
-		snprintf(range, sizeof range, "%d-%d / %d", G.top + 1, G.top + LINES, G.rows);
-		pixfont_draw(x + 222, y + 24, range, LOOK_TEXT, LOOK_SHADE, PIXFONT_RIGHT, 1);
-	}
-	look_rule(x + 14, y + 114, 211, LOOK_EDGE);
-	label(x + 120, y + 118, G.clips[G.at].name, LOOK_GOLD);
-	control_tag(x + 10 + control_tag_width(BTN_B, "Back"), y + 141, BTN_B, "Back");
+	look_window(x + 6, y + 15, 228, REPLAY_WINDOW_H, 0, false);
+	look_title(x + 15, y + 26, "File", LOOK_GOLD);
 #ifdef CW_DESKTOP
-	control_tag(x + 230, y + 141, BTN_A, G.copied ? "Copied" : "Copy path");
+	SDL_Rect r = copy_target();
+	control_tag(x + r.x + r.w - 4, y + r.y + 6, BTN_A, copy_label());
 #endif
+	pixfont_draw(x + 15, y + 40, G.clips[G.at].name, LOOK_TEXT, LOOK_SHADE, PIXFONT_LEFT, 1);
+	look_rule(x + 15, y + 54, 210, LOOK_EDGE);
+	look_title(x + 15, y + 61, "Folder", LOOK_GOLD);
+	if (G.top) look_vertical_arrow(x + 197, y + 61, false);
+	if (G.top + LINES < G.rows) look_vertical_arrow(x + 213, y + 61, true);
+	for (int i = 0; i < LINES && i + G.top < G.rows; ++i)
+		pixfont_draw(x + 15, y + 74 + i * PIXFONT_LINE, G.lines[i + G.top], LOOK_TEXT, LOOK_SHADE, PIXFONT_LEFT, 1);
+}
+
+/* Start acts on this movie. A long binding can take its own line
+ * without pushing the action outside the details panel. */
+static void shortcut(int x, int y) {
+	SDL_Rect r = file_target();
+	int cx = x + r.x + r.w / 2, cy = y + r.y + r.h / 2;
+	int width = control_tag_width(BTN_START, FILE_ACTION);
+	if (width <= r.w - 2) control_tag(cx + width / 2, cy - 3, BTN_START, FILE_ACTION);
+	else {
+		control_key(cx - control_key_width(BTN_START) / 2, cy - 11, BTN_START, false);
+		look_caps(cx - look_caps_width(FILE_ACTION) / 2, cy + 5, FILE_ACTION, LOOK_GOLD, LOOK_SHADE);
+	}
 }
 
 static void details(int x, int y) {
 	const char *name = G.clips[G.at].name, *s = stamp(name);
 	char line[40];
-	look_window(x + 6, y + 15, 68, 120, 0, false);
-	int cx = x + 40;
-	bool win = name[0] == 'w';
-	look_tag(cx - 24, y + 25, 48, 11, win ? "WIN" : "LOSS", LOOK_BAND);
+	int cx = x + DETAIL_X + DETAIL_W / 2;
+	look_tag(cx - 24, y + 29, 48, 11, name[0] == 'w' ? "WIN" : "LOSS", LOOK_BAND);
 	snprintf(line, sizeof line, "%.4s-%.2s-%.2s", s, s + 4, s + 6);
-	label(cx, y + 44, line, LOOK_TEXT);
+	label(cx, y + 50, line, LOOK_TEXT);
 	snprintf(line, sizeof line, "%.2s:%.2s:%.2s", s + 9, s + 11, s + 13);
-	label(cx, y + 56, line, LOOK_TEXT);
-	unsigned sec = G.page[G.at % PAGE].seconds;
-	if (sec) {
-		snprintf(line, sizeof line, PIXFONT_PLAY " %u:%02u", sec / 60, sec % 60);
-		label(cx, y + 79, line, LOOK_GOLD);
-	}
-	look_rule(x + 14, y + 100, 52, LOOK_EDGE);
-	snprintf(line, sizeof line, "%d/%d", G.at / PAGE + 1, (G.count + PAGE - 1) / PAGE);
-	pet_panel_note(cx, y + 114, line, LOOK_TEXT);
+	label(cx, y + 64, line, LOOK_TEXT);
+	shortcut(x, y);
 	if (G.count > PAGE) {
-		look_arrow(x + 13, y + 112, false);
-		look_arrow(x + 59, y + 112, true);
+		look_rule(x + 14, y + 118, 52, LOOK_EDGE);
+		snprintf(line, sizeof line, "%d/%d", G.at / PAGE + 1, (G.count + PAGE - 1) / PAGE);
+		pet_panel_note(cx, y + PAGE_Y - 2, line, LOOK_TEXT);
+		look_arrow(x + 13, y + PAGE_Y - 4, false);
+		look_arrow(x + 59, y + PAGE_Y - 4, true);
 	}
 }
 
 static void grid(int x, int y) {
 	details(x, y);
 	for (int i = 0; i < PAGE && G.at / PAGE * PAGE + i < G.count; ++i) {
-		SDL_Rect r = { x + 84 + 74 * (i % 2), y + 33 + 50 * (i / 2), 66, 44 };
+		SDL_Rect r = { x + GRID_X + 4 + CELL_W * (i % 2), y + GRID_Y + 3 + CELL_H * (i / 2), 66, 44 };
 		fill_rect(r.x - 1, r.y - 1, r.w + 2, r.h + 2, LOOK_EDGE);
-		if (G.page[i].image) SDL_RenderCopy(P.renderer, G.page[i].image, NULL, &r);
-		else {
+		if (G.page[i].image) {
+			SDL_RenderCopy(P.renderer, G.page[i].image, NULL, &r);
+			char duration[24];
+			unsigned sec = G.page[i].seconds;
+			snprintf(duration, sizeof duration, PIXFONT_PLAY " %u:%02u", sec / 60, sec % 60);
+			label(r.x + 33, r.y + 47, duration, G.at % PAGE == i ? LOOK_GOLD : LOOK_TEXT);
+		} else {
 			fill_rect(r.x, r.y, r.w, r.h, LOOK_NAVY_LO);
 			label(r.x + 33, r.y + 18, i < G.loaded ? "No preview" : "...", LOOK_TEXT);
 		}
 		if (G.at % PAGE == i) look_corners(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
 	}
-	control_tag(x + 11 + control_tag_width(BTN_A, "Play"), y + 141, BTN_A, "Play");
-	control_tag(x + 229, y + 141, BTN_START, FILE_ACTION);
 }
 
 void gallery_draw(int x, int y) {
@@ -297,18 +332,18 @@ void gallery_draw(int x, int y) {
 		look_tag(x + 71, y + 3, w, 9, G.error, LOOK_NAVY_LO);
 	}
 	if (G.file) { file_draw(x, y); return; }
+	look_window(x + DETAIL_X, y + 15, DETAIL_W, REPLAY_WINDOW_H, 0, false);
 	if (!G.count) {
-		look_window(x + 6, y + 15, 68, 120, 0, false);
 		/* Empty film frame in the same slot as a movie's details. */
-		look_slot(x + 17, y + 52, 46, 34);
+		look_slot(x + 17, y + 68, 46, 34);
 		for (int i = 0; i < 7; ++i) {
-			fill_rect(x + 20 + i * 6, y + 55, 3, 3, LOOK_EDGE);
-			fill_rect(x + 20 + i * 6, y + 80, 3, 3, LOOK_EDGE);
+			fill_rect(x + 20 + i * 6, y + 71, 3, 3, LOOK_EDGE);
+			fill_rect(x + 20 + i * 6, y + 96, 3, 3, LOOK_EDGE);
 		}
-		pixfont_draw(x + 41, y + 62, PIXFONT_PLAY, LOOK_GOLD, LOOK_SHADE, PIXFONT_CENTER, 2);
-		label(x + 154, y + 58, "No replays yet", LOOK_GOLD);
-		label(x + 154, y + 79, "Choose Save video", LOOK_TEXT);
-		label(x + 154, y + 91, "after a battle.", LOOK_TEXT);
+		pixfont_draw(x + 41, y + 78, PIXFONT_PLAY, LOOK_GOLD, LOOK_SHADE, PIXFONT_CENTER, 2);
+		label(x + 154, y + 70, "No replays yet", LOOK_GOLD);
+		label(x + 154, y + 90, "Choose Save video", LOOK_TEXT);
+		label(x + 154, y + 102, "after a battle.", LOOK_TEXT);
 		return;
 	}
 	if (!G.error) {

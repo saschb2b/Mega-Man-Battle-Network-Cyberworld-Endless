@@ -37,7 +37,7 @@ Treating the B beside MachGun3 as a button confuses the chip code with a binding
 
 ## Behaviour
 
-Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. Keep confirm and cancel implicit on PET lists. Move the touch target with its action. Show the timed input at the target only while meaningful.
+Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. Keep confirm and cancel implicit on PET lists. Leave out button footers. Put a less familiar shortcut beside the item it affects, as the [Navi Log](progress.md) does with Share. Move the touch target with its action. Show the timed input at the target only while meaningful.
 
 ## Accessibility
 

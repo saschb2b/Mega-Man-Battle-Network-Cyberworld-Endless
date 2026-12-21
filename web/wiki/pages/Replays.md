@@ -4,8 +4,8 @@ summary: Watch a saved battle in Navi Log, share it with another app or find the
 categories: Gameplay
 sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, docs/releases/v0.29.1.md, src/core/replay_gallery.c, src/core/keymap.c, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
 redirects: Replay, Battle_clips, Battle_replays, Save_video
-image: shots/ui-result.png
-caption: Save video on RESULT after a loss
+image: shots/navi-log-replays.png
+caption: The Replays tab with a loss selected. On this device, File shows where the video is saved.
 infobox:
   Screen: RESULT
   Action: SELECT · Save video

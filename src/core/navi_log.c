@@ -165,7 +165,7 @@ static void counter(int x, int y, int w, int have, int total) {
 
 static void log_tabs(int x, int y) {
 	bool clips = gallery_open();
-	SDL_Rect f = look_window(x + 75, y + 15, 158, clips ? 120 : 78, CONTROL_TAB_H, false);
+	SDL_Rect f = look_window(x + 75, y + 15, 158, clips ? REPLAY_WINDOW_H : 78, CONTROL_TAB_H, false);
 	control_toggle(f.x, f.y, f.w, clips, BTN_SELECT, clips ? "REPLAYS" : "EMBLEMS", clips ? "EMBLEMS" : "REPLAYS");
 }
 

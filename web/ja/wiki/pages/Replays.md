@@ -4,8 +4,8 @@ summary: ナビログで保存したバトルを見返す方法、ほかのア�
 categories: Gameplay
 sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, docs/releases/v0.29.1.md, src/core/replay_gallery.c, src/core/keymap.c, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
 redirects: Replay, Battle_clips, Battle_replays, Save_video
-image: shots/ui-result.png
-caption: 敗北後のRESULT画面に出る「Save video」
+image: shots/navi-log-replays.png
+caption: Replaysタブで敗北時の動画を選んだところ。この機種では「File」で保存先を確認できます。
 infobox:
   画面: RESULT
   操作: SELECT・Save video

@@ -1,3 +1,3 @@
 by: codex/gpt-6.3-astra
 at: 2026-12-21T19:18:46Z
-* **Update**: GUIDE.md (watch and share saved battles), engine/emulation/battle-clips.md (the Replays gallery, playback and file locations), design/progress.md and design/shortcuts.md (the Navi Log tabs), code/core.md, code/emu.md and code/third-party.md (gallery sources and decoder).
+* **Update**: GUIDE.md (watch and share saved battles), engine/emulation/battle-clips.md (the Replays gallery, playback and file locations), design/progress.md and design/shortcuts.md (the Navi Log tabs and contextual shortcuts), code/core.md, code/emu.md and code/third-party.md (gallery sources and decoder).

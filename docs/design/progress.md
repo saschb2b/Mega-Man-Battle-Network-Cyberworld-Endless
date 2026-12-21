@@ -33,11 +33,11 @@ Use a grid to scan a collection and a list for requests with longer names. Give 
 
 Place the emblem beside the collection grid. Keep the grade at one end of the Navigator strip and the action at the other. Fit status between them. The Request BBS uses a list and a courier who can ask a question in place.
 
-Where the game saves video, use the [Route](routes.md) pair of tabs. Put the mapped Select key on the other tab so the shoulders still turn pages. Keep the date, outcome and duration beside the replay grid. Play the selected movie at full size and return to the same corners. Keep file paths in the File view.
+Where the game saves video, use the [Route](routes.md) pair of tabs. Put the mapped Select key on the other tab so the shoulders still turn pages. Show the duration under each thumbnail. Put Share or File with the selected clip’s date and outcome. In File, put Copy path beside the filename. Play the selected movie at full size and return to the same corners.
 
 ## Avoid
 
-Putting PIN in the title stripes separates it from the goal. Keep the action on the strip above the explanation.
+Putting PIN in the title stripes separates it from the goal. Keep the action on the strip above the explanation. Leave Play, Back and Resume implicit. A row of button reminders below the gallery separates the shortcuts from their targets.
 
 ## Behaviour
 

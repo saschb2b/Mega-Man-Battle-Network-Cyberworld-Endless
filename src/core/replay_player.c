@@ -4,7 +4,8 @@
 #include <string.h>
 #include "audio.h"
 #include "clip_mov.h"
-#include "controls_prompt.h"
+#include "pet_look.h"
+#include "touch.h"
 #include "platform.h"
 #include "replay_movie.h"
 
@@ -120,8 +121,8 @@ void replay_draw(int x, int y) {
 	SDL_Rect dst = { x, y, CORE_W, CORE_H };
 	SDL_RenderCopy(P.renderer, V.texture, NULL, &dst);
 	if (V.paused) {
-		control_tag(x + 6 + control_tag_width(BTN_B, "Back"), y + 6, BTN_B, "Back");
-		control_tag(x + CORE_W - 6, y + 6, BTN_A, "Resume");
+		look_tag(x + CORE_W / 2 - 22, y + 5, 44, 10, "Paused", LOOK_NAVY_LO);
+		if (touch_shown()) look_arrow(x + 8, y + 6, false);
 	}
 }
 #endif

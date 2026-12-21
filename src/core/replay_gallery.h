@@ -4,6 +4,8 @@
 #include "battle_tape.h"
 #include <stdio.h>
 
+enum { REPLAY_WINDOW_H = 140 };
+
 #if CW_BATTLE_CLIPS
 bool gallery_open(void);
 bool gallery_grid(void);
