@@ -3,7 +3,7 @@ type: Measurement
 title: "The PSP and the DS, measured"
 description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T18:57:28Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:07:48Z }
 ---
 
 # The PSP and the DS, measured

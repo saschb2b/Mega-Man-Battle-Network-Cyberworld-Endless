@@ -40,6 +40,7 @@ Updated 21 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 
 ## Since the last update (20 Dec 2026)
 
+- 21 Dec 2026: Traced the two BassCross variants and SolCross to their DS sprite files and power dispatch, checked all three charge rows and exercised their attacks through UNITE.
 - 21 Dec 2026: Located the Order Points digits and bar masks in Double Team DS and checked the loaded gauge at zero through eight points.
 - 21 Dec 2026: Traced Gregar's chip power refresh to the two native hands and checked how NumberBall and Muramasa find the player whose HP counts.
 - 21 Dec 2026: Followed Gregar's Mystery Data sprite to its four palette banks and verified the SubChip Untrap flag in the PET and at a trapped crystal.
