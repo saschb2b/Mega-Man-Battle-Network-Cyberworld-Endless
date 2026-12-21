@@ -4,8 +4,8 @@ title: "Mapped actions"
 description: "Put the player’s current binding where the action happens and keep it legible across devices."
 tags: [design, pet, ui]
 group: Components
-symbols: ["control_key", "control_key_width", "control_hint", "control_hint_width", "control_tag", "control_tag_width", "control_info", "look_hint", "look_hint_width"]
-stories: ["keys", "pad", "chip", "chip-pad", "reroll", "emblem", "hold"]
+symbols: ["control_toggle", "control_toggle_span", "control_key", "control_key_width", "control_hint", "control_hint_width", "control_tag", "control_tag_width", "control_info", "look_hint", "look_hint_width"]
+stories: ["keys", "pad", "chip", "chip-pad", "reroll", "emblem", "hold", "route", "log", "replays"]
 roles: ["LOOK_ORANGE", "LOOK_PAGE", "LOOK_INK", "LOOK_CAPS_H"]
 ja_rules: {"Usage": "分かりにくい操作は対象のそばに示します。この例ではコントローラーとキーボードを切り替えると引き直しがRBからEに変わります。", "Avoid": "MachGun3のBはチップコードです。機器を変えたときに変えるのは引き直しのキーだけです。", "Accessibility": "長いキー名を割り当ててパッドに切り替え、操作名が読めるか確認します。タッチでは表示範囲の両端を押します。", "Behaviour": "直前に使った機器と現在の割り当てに従い、キー、丸いボタン、記号を描き分けます。決定と取消は通常省きます。タップ範囲は操作に合わせ、時間制限のある表示は有効な間だけ出します。", "Review": "同じ報酬をキーボードとパッドで比べます。長い名前、長押し、確認を閉じた直後を試し、押したまま次の項目が決まらないか確認します。"}
 states: [[["Keyboard", "キーボード"], ["Show the bound key in a keycap. The example uses E.", "割り当てたキーを表示します。例ではEです。"]], [["Controller", "パッド"], ["Use the matching button shape. Here it reads RB.", "対応するボタンの形を使います。例ではRBです。"]], [["Remap", "変更"], ["Measure the new binding before placing the action.", "変更したキー名の幅を測ってから操作名を置きます。"]]]
@@ -37,7 +37,7 @@ Treating the B beside MachGun3 as a button confuses the chip code with a binding
 
 ## Behaviour
 
-Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. Keep confirm and cancel implicit on PET lists. Move the touch target with its action. Show the timed input at the target only while meaningful.
+Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. Keep confirm and cancel implicit on PET lists. Leave out button footers. Put a less familiar shortcut beside the item it affects, as the [Navi Log](progress.md) does with Share. Move the touch target with its action. Show the timed input at the target only while meaningful.
 
 ## Accessibility
 

@@ -16,7 +16,7 @@ statistics, troubleshooting and building the game yourself.
 [What you need](#what-you-need) · [Install](#install) · [Playing](#playing) ·
 [A run](#a-run) · [Getting stronger](#getting-stronger) ·
 [What carries over](#what-carries-over) · [MegaMan's colours](#megamans-colours) · [Saving and losing](#saving-and-losing) ·
-[Moving saves between devices](#moving-saves-between-devices) · [Online](#online-the-net-square) · [Screen](#screen) · [Updates](#updates) · [Discord](#discord) · [Anonymous statistics](#anonymous-statistics) ·
+[Saving a battle clip](#saving-a-battle-clip) · [Moving saves between devices](#moving-saves-between-devices) · [Online](#online-the-net-square) · [Screen](#screen) · [Updates](#updates) · [Discord](#discord) · [Anonymous statistics](#anonymous-statistics) ·
 [Troubleshooting](#troubleshooting) · [Building](#building)
 
 ## What you need
@@ -1366,8 +1366,13 @@ complete.
 ### The Navi Log
 
 Choose **NAVI LOG** on the title screen, go right from ChipFolder in
-the PET or press **SELECT** on RECORDS after a personal run. **L** and
-**R** switch categories. Move over an Emblem to see its goal. Press
+the PET or press **SELECT** on RECORDS after a personal run. Where you
+can save video, press **SELECT** in the log to switch between Emblems
+and [Replays](#saving-a-battle-clip).
+
+On the **Emblems** tab, **L** and **R** switch categories. On a
+keyboard, **Q** and **E** turn pages by default. The **R** key on
+the other tab means **SELECT**. Move over an Emblem to see its goal. Press
 **A** to pin the goal for MegaMan to remember on **L** in the Net.
 Press **A** again to unpin it. When a socket lights up, press **A**
 to hear what MegaMan remembers about that moment.
@@ -1565,17 +1570,47 @@ facing the enemies in that battle. A faint gold infinity mark stays in
 the top right during play. Pause on the closing logo to scan the QR
 code for the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/).
 
-**On Android**, the game compresses stereo sound during export to keep
-the file small. Stay on **RESULT**. When **Saved** appears, press
-**SELECT** again for **Share video**. Choose an app, such as Discord,
-then choose where to send the attached video. If you back out, you can
-share again without rendering a second time. The movie stays in the
-app's private folder. The share action lasts until you leave the result.
+**Watch a saved battle.** Open **Navi Log** on the title menu or the
+PET. Press **SELECT** to switch from **Emblems** to **Replays**, or tap
+the Replays tab. The newest clips come first. **L** and **R** turn pages.
 
-**On PortMaster**, copy the `.mov` from `ports/cyberworld/replays/`
-and attach it to your message. On a computer, look in **replays/** in
-your data folder. The filename starts with `win-` or `loss-` and includes
-the date and time. Nothing uploads automatically.
+Rest the cursor on a thumbnail for a short, silent preview. You can
+also hover with a mouse or tap a different clip to select it. Press
+**A** or tap the selected clip to watch from the beginning with sound.
+Press **A** to pause or resume. **B** returns to the same clip in the grid.
+
+**Share a clip.** When **Share** appears beside the selected clip on
+Android, iPhone, iPad or Mac, press **START** and choose an app.
+On other devices, press **START** for **File** to see the folder and
+filename. On Windows and Linux, press **A** to copy the path and
+paste it into a file picker, for example when attaching a video in
+Discord.
+
+On Android, sharing appears when an app can receive the video. Press
+**SELECT** again on RESULT to share immediately. Cancelling leaves
+the video in Replays. Android keeps it in the app's private
+`files/data/replays/` folder, outside Gallery and your ROM folder.
+Share a copy before uninstalling the app.
+
+On other devices the `replays` folder sits beside `savedata`. Look for
+a `.mov` file starting with `win-` or `loss-` followed by the date and time.
+
+| Device | Default replay folder |
+| --- | --- |
+| PortMaster handhelds | `ports/cyberworld/replays/` |
+| iPhone and iPad | Files → On My iPhone or On My iPad → Cyberworld → replays |
+| Windows | `%LOCALAPPDATA%\cyberworld-endless\replays\` |
+| Mac | `~/Library/Application Support/cyberworld-endless/replays/` |
+| Linux | `~/.local/share/cyberworld-endless/replays/` |
+| Flatpak, including Steam Deck | `~/.var/app/io.github.saschb2b.Mega-Man-Battle-Network-Cyberworld-Endless/data/cyberworld-endless/replays/` |
+| Switch | `sdmc:/switch/cyberworld-endless/replays/` |
+| PS Vita | `ux0:data/cyberworld-endless/replays/` |
+| PS4 and PS5 | `/data/cyberworld-endless/replays/` |
+
+On a nightly build, look in `cyberworld-nightly` on PortMaster or
+`cyberworld-endless-nightly` on Windows and Linux. If you chose a data
+folder with `--data-dir`, look in `replays` there. Nothing uploads
+automatically. Save backups don't include videos.
 
 Available on PortMaster handhelds and other native mGBA builds except
 New 3DS. The browser, PSP, Battle Lab, Virus Battler and online Arena

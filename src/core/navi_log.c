@@ -4,13 +4,15 @@
 
 #include "achievement_view.h"
 #include "audio.h"
+#include "controls_prompt.h"
+#include "replay_gallery.h"
 #include "duel_record.h"
 #include "pet_panel.h"
 #include "pixfont.h"
 #include "emblem_art.h"
 #include "emblem_text.h"
 
-enum { GRID_X = 80, GRID_Y = 35, GRID_W = 148, STEP = 27, WORD_W = 175 };
+enum { GRID_X = 80, GRID_Y = CW_BATTLE_CLIPS ? 40 : 35, GRID_W = 148, STEP = CW_BATTLE_CLIPS ? 24 : 27, WORD_W = 175 };
 static struct {
 	bool open, memory;
 	int page, at, tick, navigator;
@@ -43,6 +45,9 @@ void navi_log_open(int navigator) { navi_log_open_notice(navigator, NULL); }
 void navi_log_open_notice(int navigator, const EmblemNotice *notice) {
 	A.navigator = navigator;
 	A.open = true;
+#ifdef CW_DESKTOP
+	platform_picture_taps(true);
+#endif
 	if (notice && notice->count && achievements_available()) {
 		focus(notice->page, notice->row);
 		audio_sfx(SFX_SELECT);
@@ -54,6 +59,11 @@ void navi_log_open_notice(int navigator, const EmblemNotice *notice) {
 }
 
 void navi_log_close(void) {
+	if (gallery_back()) return;
+	if (gallery_open()) gallery_toggle();
+#ifdef CW_DESKTOP
+	platform_picture_taps(false);
+#endif
 	if (achievements_available()) achievement_read(A.page, A.at);
 	A.open = false;
 	audio_sfx(SFX_CANCEL);
@@ -79,9 +89,26 @@ static void choose(void) {
 	audio_sfx(A.memory ? SFX_DESC_OPEN : SFX_DESC_CLOSE);
 }
 
+static void toggle(void) {
+	gallery_toggle();
+	audio_sfx(SFX_SELECT);
+}
+
 void navi_log_update(void) {
 	if (A.tick < 60) ++A.tick;
 	if (btn_pressed(BTN_B)) { navi_log_close(); return; }
+#ifdef CW_DESKTOP
+	int x, y;
+	if (platform_tap(&x, &y)) {
+		navi_log_tap(x - P.core_x, y - P.core_y);
+		return;
+	}
+#endif
+	if (CW_BATTLE_CLIPS && (!gallery_open() || gallery_grid()) && btn_pressed(BTN_SELECT)) {
+		toggle();
+		return;
+	}
+	if (gallery_open()) { gallery_update(); return; }
 	if (!achievements_available()) return;
 	int line = A.at / columns(), base = line * columns(), n = row_size(line), col = A.at - base;
 	if (btn_pressed(BTN_L)) move_to(-1, 0);
@@ -96,7 +123,15 @@ void navi_log_update(void) {
 
 void navi_log_tap(int x, int y) {
 	if (x < 0 || x >= CORE_W || y < 0 || y >= CORE_H) return;
-	if (y < 16 || !achievements_available()) navi_log_close();
+	if (gallery_open() && !gallery_grid()) { gallery_tap(x, y); return; }
+	if (CW_BATTLE_CLIPS && y >= 15 && y < 31 && x >= GRID_X - LOOK_FRAME) {
+		int span = control_toggle_span(GRID_W, BTN_SELECT, gallery_open() ? "EMBLEMS" : "REPLAYS");
+		if (gallery_open() ? x < GRID_X + span : x >= GRID_X + GRID_W - span) toggle();
+		return;
+	}
+	if (y < 15) navi_log_close();
+	else if (gallery_open()) gallery_tap(x, y);
+	else if (!achievements_available()) navi_log_close();
 	else if (y < GRID_Y && x >= GRID_X) move_to(x < GRID_X + GRID_W / 2 ? -1 : 1, 0);
 	else if (y < GRID_Y + 2 * STEP && x >= GRID_X && x < GRID_X + GRID_W) {
 		int line = (y - GRID_Y) / STEP;
@@ -109,6 +144,7 @@ void navi_log_tap(int x, int y) {
 static bool rival_goal(int id) { return id == AC_DUEL || id == AC_PROTO; }
 
 void navi_log_describe(FILE *f) {
+	if (gallery_open()) { gallery_describe(f); return; }
 	AchievementRow r = selected();
 	int overflow = 0;
 	for (int p = 0; p < achievement_pages(); ++p)
@@ -140,19 +176,30 @@ static void counter(int x, int y, int w, int have, int total) {
 	pixfont_draw(x + w / 2, y, count, have == total ? LOOK_PANEL_GOLD : LOOK_TEXT, (SDL_Color){ 0 }, PIXFONT_CENTER, 1);
 }
 
+static void log_tabs(int x, int y) {
+	bool clips = gallery_open();
+	SDL_Rect f = look_window(x + 75, y + 15, 158, clips ? REPLAY_WINDOW_H : 78, CONTROL_TAB_H, false);
+	control_toggle(f.x, f.y, f.w, clips, BTN_SELECT, clips ? "REPLAYS" : "EMBLEMS", clips ? "EMBLEMS" : "REPLAYS");
+}
+
 static void sheet(int x, int y) {
 	int n = columns(), have = 0;
-	look_window(x + 75, y + 15, 158, 78, 13, false);
-	look_arrow(x + 80, y + 19, false);
-	look_arrow(x + 220, y + 19, true);
-	look_title(x + 94, y + 20, achievement_page(A.page), LOOK_PAGE);
+	int top = y + (CW_BATTLE_CLIPS ? 31 : 20);
+	if (!CW_BATTLE_CLIPS) look_window(x + 75, y + 15, 158, 78, 13, false);
+	look_arrow(x + 80, top - 1, false);
+	look_arrow(x + 220, top - 1, true);
+	look_title(x + 94, top, achievement_page(A.page), LOOK_PAGE);
 	for (int i = 0; i < achievement_rows(A.page); ++i) {
 		AchievementRow r = achievement_row(A.page, i);
 		int cx = GRID_X + (2 * (i % n) + 1) * GRID_W / (2 * row_size(i / n));
 		emblem_slot(x + cx - 10, y + GRID_Y + 1 + STEP * (i / n), r, i == A.at, A.tick);
 		have += r.earned;
 	}
-	counter(x + 174, y + 20, 39, have, achievement_rows(A.page));
+	if (CW_BATTLE_CLIPS) {
+		char count[24];
+		snprintf(count, sizeof count, "%d / %d", have, achievement_rows(A.page));
+		look_caps(x + 184, top + 1, count, LOOK_GOLD, LOOK_SHADE);
+	} else counter(x + 174, top, 39, have, achievement_rows(A.page));
 }
 
 /* Keep the grade and action at fixed edges. Centre the status in the
@@ -196,8 +243,11 @@ static void navigator(int x, int y, AchievementRow r) {
 void navi_log_draw(void) {
 	int x = P.core_x, y = P.core_y;
 	pet_panel_draw(x, y, "Navi Log");
+	if (CW_BATTLE_CLIPS && (!gallery_open() || gallery_grid())) log_tabs(x, y);
+	if (gallery_open()) { gallery_draw(x, y); return; }
 	if (!achievements_available()) {
-		look_text(x + 16, y + 64, "Emblems stay with personal runs.", LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+		look_text(x + 154, y + 49, "Emblems stay with", LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
+		look_text(x + 154, y + 63, "personal runs.", LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
 		return;
 	}
 	counter(x + 78, y + 4, 51, achievement_count(false), achievement_total());

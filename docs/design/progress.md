@@ -4,8 +4,8 @@ title: "Navi Log and Request BBS"
 description: "Give the selected goal a stable place for its context, progress and next action."
 tags: [design, pet, ui]
 group: Screens
-symbols: ["navi_log_draw", "emblem_card", "emblem_slot", "director_draw_requests", "director_draw_request_clear"]
-stories: ["log", "request", "clear", "emblem", "hold"]
+symbols: ["navi_log_draw", "gallery_draw", "emblem_card", "emblem_slot", "director_draw_requests", "director_draw_request_clear"]
+stories: ["log", "replays", "request", "clear", "emblem", "hold"]
 roles: ["LOOK_NAV_H", "LOOK_NAV_LINE", "LOOK_NEW", "LOOK_GOLD", "LOOK_BAND_H"]
 ja_rules: {"Usage": "コレクションは一覧のマスで、長い依頼名は行で見せます。選んだ目標の説明は同じ位置に置きます。", "Avoid": "見出しの斜線にピン留め操作を置くと対象から離れます。説明の上の帯に置きます。", "Accessibility": "細いゲージを隠して数値で進捗を読みます。四隅で選択を探し、新着とピン留めを区別します。", "Behaviour": "細いゲージがあっても数値で進捗を示します。獲得通知から該当の項目を開き、ピン留めと未読を描き分けます。", "Review": "最長の等級と解除の表示、最大の数、長い依頼、通知から同じ目標への移動を確認します。斜線は空けます。"}
 site: {"story": "log", "label": ["Navi Log", "ナビログ"], "also": {"hold": ["Hold to inspect", "長押しで確認"], "request": ["Request BBS", "依頼掲示板"]}}
@@ -15,6 +15,7 @@ sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h
   - resource: src/core/navi_log.c
+  - resource: src/core/replay_gallery.c
   - resource: src/core/emblem_art.c
   - resource: src/director/request_panel.c
   - resource: src/director/request_clear.c
@@ -32,13 +33,17 @@ Use a grid to scan a collection and a list for requests with longer names. Give 
 
 Place the emblem beside the collection grid. Keep the grade at one end of the Navigator strip and the action at the other. Fit status between them. The Request BBS uses a list and a courier who can ask a question in place.
 
+Where the game saves video, use the [Route](routes.md) pair of tabs. Put the mapped Select key on the other tab so the shoulders still turn pages. Show the duration under each thumbnail. Put Share or File with the selected clip’s date and outcome. Hide unavailable actions and leave the clip count in the title bar. In File, put Copy path beside the filename. Play the selected movie at full size and return to the same corners.
+
 ## Avoid
 
-Putting PIN in the title stripes separates it from the goal. Keep the action on the strip above the explanation.
+Putting PIN in the title stripes separates it from the goal. Keep the action on the strip above the explanation. Leave Play, Back and Resume implicit. A row of button reminders below the gallery separates the shortcuts from their targets.
 
 ## Behaviour
 
 Keep progress legible as a number, including when a finer rule shows progress too. A new emblem opens to the earned entry. Distinguish a pinned goal from an unread one.
+
+Let the cursor settle before playing a silent preview inside the selected thumbnail. Keep the corners, duration and other clips still. Stop the preview immediately when focus moves. A player can open the full movie at any time.
 
 ## Accessibility
 

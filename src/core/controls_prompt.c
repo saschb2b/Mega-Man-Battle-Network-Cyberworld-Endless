@@ -7,6 +7,7 @@
 #include "controls_glyph.h"
 #include "minifont.h"
 #include "pet_look.h"
+#include "pixfont.h"
 
 /* Long keyboard names keep both ends, including the keypad number.
  * The cap never exceeds 47 pixels on a 240-wide field. */
@@ -56,6 +57,25 @@ void control_key(int x, int y, uint32_t button, bool lit) {
 	if (strlen(s) > 5) minifont_draw(x + 4, y + 3, s, ink, 1);
 	else if (!s[1] && s[0] >= 'A' && s[0] <= 'Z') look_title(x + (w - look_title_width(s)) / 2, y + 2, s, ink);
 	else look_caps(x + (w - look_caps_width(s)) / 2, y + 3, s, ink, rgba(0, 0, 0, 0));
+}
+
+int control_toggle_span(int w, uint32_t key, const char *label) {
+	int width = pixfont_width(label, 1) + 5 + control_key_width(key);
+	return SDL_min(w - 52, SDL_max(width + 12, w / 2));
+}
+
+void control_toggle(int x, int y, int w, bool second, uint32_t key, const char *current, const char *label) {
+	int kw = control_key_width(key), top = y - CONTROL_TAB_H - 3;
+	int width = pixfont_width(label, 1) + 5 + kw;
+	int span = control_toggle_span(w, key, label);
+	int active = x + (second ? span : 0);
+	int start = x + (second ? 0 : w - span) + (span - width) / 2;
+	control_key(start, top, key, false);
+	pixfont_draw(start + kw + 5, top + 3, label, LOOK_NAVY_LO, (SDL_Color){ 0 }, PIXFONT_LEFT, 1);
+	w -= span;
+	fill_rect(active + 1, top, w - 2, y - top, LOOK_NAVY);
+	fill_rect(active, top + 1, w, y - top - 1, LOOK_NAVY);
+	look_title(active + (w - look_title_width(current)) / 2, top + 3, current, LOOK_TEXT);
 }
 
 int control_hint_width(uint32_t button, const char *action) {

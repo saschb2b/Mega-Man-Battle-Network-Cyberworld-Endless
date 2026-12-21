@@ -14,7 +14,6 @@ import android.view.HapticFeedbackConstants;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.WindowManager;
-import android.widget.Toast;
 
 import java.io.File;
 import java.io.InputStream;
@@ -138,16 +137,29 @@ public class GameActivity extends SDLActivity {
 
     // ---- the launcher's calls (src/launcher/pick_android.c, the game's thread) ----
 
-    /** SELECT again after saving a battle. The player chooses the recipient. */
-    public boolean shareReplay(String path) {
+    private volatile boolean shareUnavailable;
+
+    private Intent replayIntent(String path) {
+        if (shareUnavailable || isFinishing() || isDestroyed()) return null;
         Intent send = ReplayProvider.share(this, new File(path));
+        return send != null && send.resolveActivity(getPackageManager()) != null ? send : null;
+    }
+
+    /** Test the movie intent itself. The chooser can exist without a recipient. */
+    public boolean canShareReplay(String path) {
+        return replayIntent(path) != null;
+    }
+
+    /** Share a finished movie from RESULT or the Navi Log. The player chooses the recipient. */
+    public boolean shareReplay(String path) {
+        Intent send = replayIntent(path);
         if (send == null) return false;
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
             try {
                 startActivity(Intent.createChooser(send, null));
             } catch (ActivityNotFoundException | SecurityException e) {
-                Toast.makeText(this, "Video saved. Could not open sharing.", Toast.LENGTH_SHORT).show();
+                shareUnavailable = true;
             }
         });
         return true;

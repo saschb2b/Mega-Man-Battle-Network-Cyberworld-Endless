@@ -586,34 +586,13 @@ void fork_panel_radio(int x, int y, const int chips[2], int age, int go) {
 	here(cx, foot);
 }
 
-/* A tab belongs to the list it opens. The current one joins the list
- * below it. Only the other one carries a key, since either shoulder
- * switches pages. Reserve extra room for a long binding. */
-#define TAB_H 10
-static void tabs(SDL_Rect f) {
-	int other = !FK.page;
-	uint32_t key = other == FORK_PAGE_BACK ? BTN_R : BTN_L;
-	int kw = control_key_width(key), y = f.y - TAB_H - 3;
-	const char *label = fork_text_page(other);
-	int width = pixfont_width(label, 1) + 5 + kw;
-	int span = width + 12 > f.w / 2 ? width + 12 : f.w / 2;
-	int x = f.x + (other ? f.w - span : 0), active = f.x + (other ? 0 : span);
-	int start = x + (span - width) / 2;
-	control_key(start, y, key, false);
-	pixfont_draw(start + kw + 5, y + 3, label, LOOK_NAVY_LO, (SDL_Color){ 0 }, PIXFONT_LEFT, 1);
-	int w = f.w - span;
-	fill_rect(active + 1, y, w - 2, f.y - y, LOOK_NAVY);
-	fill_rect(active, y + 1, w, f.y - y - 1, LOOK_NAVY);
-	const char *current = fork_text_page(FK.page);
-	look_title(active + (w - look_title_width(current)) / 2, y + 3, current, LOOK_TEXT);
-}
-
 static void screen(int x0, int y0) {
 	int at[FORK_MOST], other[FORK_MOST], n = fork_panel_rows(FK.page, at);
 	look_screen(x0, y0, CORE_W, CORE_H, fork_text_title());
 	bool paged = fork_panel_rows(!FK.page, other) > 0;
-	SDL_Rect f = look_window(x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H, paged ? TAB_H : 0, false);
-	if (paged) tabs(f);
+	SDL_Rect f = look_window(x0 + WIN_X, y0 + WIN_Y, WIN_W, WIN_H, paged ? CONTROL_TAB_H : 0, false);
+	if (paged) control_toggle(f.x, f.y, f.w, FK.page, FK.page ? BTN_L : BTN_R,
+		fork_text_page(FK.page), fork_text_page(!FK.page));
 	/* Say shared stops once. In later cycles one trip may lack a heal. */
 	if (FK.page == FORK_PAGE_BACK && n == 2 && !strcmp(FK.o.w[at[0]].fact, FK.o.w[at[1]].fact)) {
 		f.h -= 16;
