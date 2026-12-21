@@ -138,7 +138,7 @@ public class GameActivity extends SDLActivity {
 
     // ---- the launcher's calls (src/launcher/pick_android.c, the game's thread) ----
 
-    /** SELECT again after saving a battle. The player chooses the recipient. */
+    /** Share a finished movie from RESULT or the Navi Log. The player chooses the recipient. */
     public boolean shareReplay(String path) {
         Intent send = ReplayProvider.share(this, new File(path));
         if (send == null) return false;

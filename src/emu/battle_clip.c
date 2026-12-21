@@ -19,7 +19,6 @@
 #include "controls_prompt.h"
 #include "emu.h"
 #include "gfx.h"
-#include "minifont.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "rom.h"
@@ -213,30 +212,14 @@ bool battle_clip_update(bool summary) {
 	return true;
 }
 
-/* Give the player a landmark without putting a private path on screen.
- * The two folders stay together even with --data-dir. */
-static const char *saved_note(void) {
-#if defined(__ANDROID__)
-	return "Saved in app";
-#elif defined(CW_IOS)
-	return "Saved in Files/Cyberworld/replays";
-#else
-	const char *port = strstr(g_data_dir, "/ports/cyberworld");
-	if (port && !strcmp(port, "/ports/cyberworld")) return "Saved in ports/cyberworld/replays";
-	if (port && !strcmp(port, "/ports/cyberworld-nightly")) return "Saved in ports/cyberworld-nightly/replays";
-	return "Saved in replays/ next to savedata/";
-#endif
-}
-
 int battle_clip_draw(int x, int y, bool summary) {
 	if (!offered(summary)) return 0;
 	const char *action = C.state == RETRY ? "Retry save" : "Save video";
-	const char *note = C.state == SAVED ? saved_note() : C.state == UNAVAILABLE ? "No replay" : NULL;
-	int share = 0;
+	const char *note = C.state == SAVED ? "Saved in Navi Log" : C.state == UNAVAILABLE ? "No replay" : NULL;
 #ifdef __ANDROID__
 	if (C.state == SAVED) {
-		action = C.share_failed ? "Retry share" : "Share now";
-		share = control_tag_width(BTN_SELECT, action) + 4;
+		note = NULL;
+		action = C.share_failed ? "Retry share" : "Share video";
 	}
 #endif
 	char progress[32];
@@ -245,17 +228,15 @@ int battle_clip_draw(int x, int y, bool summary) {
 		snprintf(progress, sizeof progress, "Saving %u%%", (unsigned)(100ull * done / (C.frames + 2 * CLIP_CARDS)));
 		note = progress;
 	}
-	bool compact = C.state == SAVED && !share;
-	int w = note ? (compact ? minifont_width(note, 1) : look_caps_width(note)) + 8 : control_tag_width(BTN_SELECT, action);
+	int w = note ? look_caps_width(note) + 8 : control_tag_width(BTN_SELECT, action);
 	int cancel = C.state == SAVING ? control_tag_width(BTN_B, "Cancel") + 4 : 0;
-	int total = w + cancel + share;
+	int saved = C.state == SAVED && !note ? look_caps_width("Saved") + 12 : 0;
+	int total = w + cancel + saved;
 	int left = summary ? x : x + (EMU_W - total) / 2;
-	if (compact) {
-		look_tag(left, y, w, 7, "", LOOK_BAND);
-		minifont_draw(left + 4, y + 1, note, LOOK_PAGE, 1);
-	} else if (note) look_tag(left, y, w, 7, note, LOOK_BAND);
-	if (!note || share) control_tag(left + total, y, BTN_SELECT, action);
-	if (cancel) control_tag(left + total, y, BTN_B, "Cancel");
+	if (saved) look_tag(left, y, saved - 4, 7, "Saved", LOOK_BAND);
+	if (note) look_tag(left, y, w, 7, note, LOOK_BAND);
+	else control_tag(left + saved + w, y, BTN_SELECT, action);
+	if (cancel) control_tag(left + w + cancel, y, BTN_B, "Cancel");
 	return total;
 }
 

@@ -48,6 +48,11 @@ CONTINUE = [('expect', 'cursor=continue'), *RESUME]
 NAVI_LOG = [MENU, ('do', 'press DOWN; wait 6; press A; wait 20'), ('expect', 'screen=navi-log')]
 
 MANY = {
+    'navi-log-replays': dict(START=FRESH + ' --size 240x160', STEPS=[
+        *NAVI_LOG, ('do', 'press SELECT; wait 8; shot'), ('expect', 'category=Replays'),
+        ('expect', 'replays=0'), ('do', 'press A; press START; press SELECT; wait 8; shot'),
+        ('expect', 'award=Open the gate'), ('do', 'press B; wait 10'), ('expect', 'cursor=navi-log'),
+    ]),
     'navi-log-density': dict(START=FRESH + ' --size 720x480', STEPS=[
         *NAVI_LOG, ('expect', 'uidensity=3'), ('expect', 'clippedgoals=0'),
         ('do', 'press R; wait 6; press A; wait 10'), ('expect', 'pinned=yes'),

@@ -1,8 +1,8 @@
 ---
 title: リプレイ
-summary: バトルの結果画面で動画を保存する方法と、機種ごとの保存先。Androidでは結果画面を閉じる前に共有してください。
+summary: ナビログで保存したバトルを見返す方法、ほかのアプリで共有する方法、機種ごとの保存先を紹介します。
 categories: Gameplay
-sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
+sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, docs/releases/v0.29.1.md, src/core/replay_gallery.c, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
 redirects: Replay, Battle_clips, Battle_replays, Save_video
 image: shots/ui-result.png
 caption: 敗北後のRESULT画面に出る「Save video」
@@ -12,13 +12,18 @@ infobox:
   形式: ステレオ音声付きの`.mov`
   登場: {{v|0.29.0}}
 ---
-**リプレイ**は、ラン中の[[Battles|バトル]]が終わったあと、勝っても負けても**RESULT**で保存できる動画です。[[Android]]では**結果画面を閉じる前に共有**してください。ほかの対応機種では、あとから`replays`フォルダの動画を開けます。
+**リプレイ**は、ラン中の[[Battles|バトル]]が終わったあと、勝っても負けても**RESULT**で保存できる動画です。タイトルメニューかPETで**Navi Log**を開き、**SELECT**を押すか**Replays**をタップします。ゲームを終了したあとでも見返せます。
 
-## Android
+## 再生と共有
 
-**SELECT**で**Save video**を選び、保存が終わったらもう一度**SELECT**を押します。すぐに送るならメッセージアプリ、あとで見たり送ったりするならストレージに保存できるアプリを選びます。共有をキャンセルしても、同じ結果画面からやり直せます。
+動画は新しい順に並びます。十字キーで選び、**L**と**R**でページを切り替えます。**A**で再生、一時停止、再開ができます。**B**で一覧の同じ動画に戻ります。
 
-**すでに結果画面を閉じた場合**も、動画はアプリ専用の`files/data/replays/`に残っています。ギャラリーやROMのフォルダには表示されず、ゲーム内からその動画を開いて共有することもできません。アプリをアンインストールすると、アプリ内の動画は消えます。
+* **Android、iPhone、iPad、Mac** — 動画を選んで**START**で**Share**を開き、Discordなどのアプリを選びます。キャンセルしても動画は残ります。
+* **その他の機種** — **START**で**File**を開くと、フォルダとファイル名が表示されます。WindowsとLinuxでは**A**でパスをコピーして、動画を添付するときにファイル選択画面に貼り付けられます。
+
+[[Android]]では**RESULT**でもう一度**SELECT**を押して、すぐに共有することもできます。動画はアプリ専用の`files/data/replays/`に残り、端末のギャラリーやROMのフォルダには表示されません。アンインストールする前に、共有でコピーを残してください。
+
+**Replaysタブがない場合**、{{v|0.29.1}}のAndroid版ではRESULTを閉じる前にしか共有できません。すでに閉じた場合も、アプリを削除せずにReplaysタブのある版に更新すると、以前の動画を開けます。
 
 ## 動画の保存先
 

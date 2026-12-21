@@ -11,6 +11,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T16:34:18Z }
 | Path | Contents |
 | --- | --- |
 | `src/emu/battle_clip.c`, `battle_tape.c`, `battle_tape.h`, `clip_video.c`, `clip_video.h`, `clip_mov.c`, `clip_mov.h`, `clip_aac.c`, `clip_aac.h` | [Save a battle clip](../engine/emulation/battle-clips.md) from the result. The opening snapshot, keys and hook effects stay in memory. A spare core renders the video and stereo sound on request. Android compresses the sound with MediaCodec. |
+| `src/emu/replay_movie.c`, `replay_movie.h`, `replay_aac.c`, `replay_aac.h` | Read the game’s [saved clips](../engine/emulation/battle-clips.md#watching-a-saved-clip), decode a thumbnail or play both tracks. Android decodes its AAC packets through MediaCodec. |
 | `src/emu/clip_match.c`, `clip_card.c`, `clip_card.h`, `clip_brand.h`, `clip_opening.h`, `clip_closing.h` | The [battle movie](../engine/emulation/battle-clips.md) introduces both sides from a first-turn frame, stamps the fight and closes on the game logo and download QR. |
 | `src/emu/bn5_ds.h` | [Double Team DS](../rom/bn5-ds.md) cartridge, card, bank and view offsets for the game and comparison tool. |
 | `src/emu/bn4_blue.h` | [Blue Moon](../rom/bn4.md#blue-moon) file ranges and displacements relative to the BN4 recipes. |

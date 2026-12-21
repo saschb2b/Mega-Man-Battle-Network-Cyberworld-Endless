@@ -27,6 +27,8 @@ extern uint64_t audio_log_frame;
  * NULL returns to it. */
 typedef int (*AudioSource)(int16_t *out, int frames);
 void audio_external(AudioSource src);
+/* Temporarily play a finished movie over a held screen. */
+void audio_movie(AudioSource src);
 /* Without a device but with CYBERWORLD_AUDIO_DUMP, renders one frame of sound. */
 void audio_frame(void);
 bool audio_offline(void);

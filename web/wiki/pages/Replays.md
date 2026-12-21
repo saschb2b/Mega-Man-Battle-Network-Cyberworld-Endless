@@ -1,8 +1,8 @@
 ---
 title: Replays
-summary: Save a battle clip on RESULT, find the .mov file on your device and share it. On Android, share before you leave the result.
+summary: Watch a saved battle in Navi Log, share it with another app or find the video on your device.
 categories: Gameplay
-sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
+sources: docs/GUIDE.md, docs/engine/emulation/battle-clips.md, docs/engine/nightly.md, docs/releases/v0.29.0.md, docs/releases/v0.29.1.md, src/core/replay_gallery.c, src/core/startup.c, src/core/start_switch.c, src/core/start_vita.c, src/core/start_ps4.c, src/core/backup.c, ios/Info.plist
 redirects: Replay, Battle_clips, Battle_replays, Save_video
 image: shots/ui-result.png
 caption: Save video on RESULT after a loss
@@ -12,13 +12,18 @@ infobox:
   File: `.mov` with stereo sound
   Since: {{v|0.29.0}}
 ---
-**Replays** are videos of [[Battles|run battles]] you save on **RESULT**, win or lose. On [[Android]], **share before leaving the result**. On other supported devices you can open the saved video later in the `replays` folder.
+**Replays** are videos of [[Battles|run battles]] you save on **RESULT**, win or lose. Open **Navi Log** from the title menu or your PET, then press **SELECT** or tap **Replays**. You can come back after closing the game.
 
-## Android
+## Watch and share
 
-Press **SELECT** for **Save video**. Once the video is saved, press **SELECT** again to share it. Choose a messaging app to send it now, or a storage app to keep a copy for later. If you cancel the share sheet, you can open it again on the same result.
+Use the direction pad to choose a clip. The newest comes first. **L** and **R** turn pages. Press **A** to play, pause or resume. Press **B** to return to the same clip.
 
-**Already left RESULT?** The movie is still in the app's private `files/data/replays/` folder. It won't appear in Gallery or the ROM folder. The game has no way to reopen that clip for sharing. Uninstalling the app deletes the private copy.
+* **Android, iPhone, iPad and Mac** — Select a clip, press **START** for **Share** and choose an app, such as Discord. Cancelling leaves the video in the gallery.
+* **Other devices** — Press **START** for **File** to see the folder and filename. On Windows and Linux, press **A** to copy the path. Paste it into the file picker when attaching the video.
+
+On [[Android]] you can also press **SELECT** again on RESULT to share immediately. The original stays in the app's private `files/data/replays/` folder. It won't appear in your phone's Gallery or the ROM folder. Share a copy before uninstalling the app.
+
+**No Replays tab?** In version {{v|0.29.1}}, Android can only share while RESULT is open. If you already left, keep the app installed. A build with the Replays tab can open your earlier clips.
 
 ## Where to find a saved video
 

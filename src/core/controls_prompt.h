@@ -5,7 +5,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-enum { CONTROL_KEY_H = 12 };
+enum { CONTROL_KEY_H = 12, CONTROL_TAB_H = 10 };
+/* Two tabs on a look_window field. The key goes on the destination. */
+int control_toggle_span(int w, uint32_t key, const char *label);
+void control_toggle(int x, int y, int w, bool second, uint32_t key, const char *current, const char *label);
 int control_key_width(uint32_t button);
 void control_key(int x, int y, uint32_t button, bool lit);
 int control_hint_width(uint32_t button, const char *action);

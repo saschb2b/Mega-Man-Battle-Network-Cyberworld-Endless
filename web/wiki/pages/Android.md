@@ -32,7 +32,7 @@ The folder is looked in again at each start. R on the title opens the ROMs scree
 
 Uninstalling the app deletes its own files, the saves among them. So the game keeps a copy, `cyberworld-endless.cwsave`, in the ROM folder or in a folder chosen with **SAVES › FILE › Folder**, written a few seconds after each save. After a reinstall, choose that folder again and the game offers the copy back. It never writes over a file another device left there without asking. Android's own backup, where it is turned on, keeps the saves and settings too, never the ROMs. [[Saves]] has the rest.
 
-For [[Replays|battle videos]], press **SELECT** again to share before leaving **RESULT**. Videos stay in private app storage and the save backup skips them.
+For [[Replays|battle videos]], press **SELECT** again on **RESULT** to share now or open **Navi Log → Replays** and press **START** to share later. Videos stay in private app storage and the save backup skips them.
 
 ## Differences
 

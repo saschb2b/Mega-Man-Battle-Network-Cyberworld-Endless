@@ -47,6 +47,17 @@ BACK = [
 ]
 WON = DUEL + VICTORY
 WIN = WON + SAVE + [('clip', 'win')] + BACK
+# Leave the run, reopen from the title, and play to the end on a
+# frame-exact audio clock. None of the live tape survives the restart.
+REOPEN = [
+    ('restart', 'CYBERWORLD_AUDIO_OFFLINE=1 CYBERWORLD_AUDIO_DUMP=/dev/null --scene title'),
+    ('repeat', 'press START; wait 40', 'title=menu'),
+    ('repeat', 'press DOWN; wait 6', 'cursor=navi-log'),
+    ('do', 'press A; wait 20; press SELECT; wait 12; shot'), ('expect', 'replays=1'),
+    ('do', 'press A; wait 240; shot'), ('expect', 'replay=playing'),
+    ('until', 'replay=grid', 1200), ('expect', 'replays=1'),
+    ('do', 'press B; wait 8'), ('expect', 'cursor=navi-log'),
+]
 NO_FOLDER = WON + [
     ('do', 'wait 60'),
     ('do', 'press SELECT'),
@@ -66,6 +77,14 @@ DELETED = CUSTOM + FIGHT + [
     ('expect', 'ended=deleted'),
     ('repeat', 'press A; wait 40', 'page=records'),
     ('do', 'press SELECT; wait 15'), ('expect', 'screen=navi-log'),
+    ('do', 'shot; press SELECT; wait 12; shot'), ('expect', 'category=Replays'),
+    ('expect', 'replays=1'), ('expect', 'previewcount=1'),
+    ('do', 'press A; wait 15; shot'), ('expect', 'replay=playing'),
+    ('do', 'press A; wait 15; shot'), ('expect', 'replay=paused'),
+    ('do', 'press A; wait 8'), ('expect', 'replay=playing'),
+    ('do', 'press B; wait 8'), ('expect', 'replay=grid'),
+    ('do', 'press START; wait 8; shot'), ('expect', 'replay=file'),
+    ('do', 'press B; wait 8'), ('expect', 'replay=grid'),
     ('do', 'press B; wait 15'), ('expect', 'page=records'),
     ('do', 'press LEFT; wait 16'), ('expect', 'page=result'), ('expect', 'clip=saved'),
     ('repeat', 'press A; wait 40', 'page=records'),
@@ -81,7 +100,7 @@ MANY = {
     'look': dict(START=START + ',look=3.2,4.4,5.1', STEPS=WIN),
     'cross': dict(START=START + ' --setup short,0,0,0,1', STEPS=CROSS),
     'pack': dict(START=START, STEPS=PACK),
-    'win': dict(START=START, STEPS=WIN),
+    'win': dict(START=START, STEPS=WIN + REOPEN),
     'loss': dict(START=START, STEPS=LOSS),
     'blocked': dict(START=START, FILES={'replays': 'in the way'}, STEPS=NO_FOLDER),
     'threaded': dict(START='CYBERWORLD_EMU_THREAD=1 ' + START, NEEDS=['bn5', 'bn4'], STEPS=WIN),

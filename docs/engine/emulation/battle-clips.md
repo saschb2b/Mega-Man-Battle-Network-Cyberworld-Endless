@@ -5,6 +5,11 @@ description: "How the client keeps a run battle in memory and renders a video wi
 tags: [engine, emulation, battle, replay]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T16:34:18Z }
 sources:
+  - { id: gallery, resource: "src/core/replay_gallery.c", title: "Navi Log grid and file details" }
+  - { id: player, resource: "src/core/replay_player.c", title: "Playback, pause and the sound clock" }
+  - { id: reader, resource: "src/emu/replay_movie.c", title: "Movie index and video decoder" }
+  - { id: decoder, resource: "src/emu/replay_aac.c", title: "AAC playback on Android" }
+  - { id: apple, resource: "src/core/replay_apple.m", title: "Share a movie on iOS and macOS" }
   - { id: clip, resource: "src/emu/battle_clip.c", title: "Battle lifetime, export and prompts" }
   - { id: tape, resource: "src/emu/battle_tape.c", title: "Inputs and host changes on the original and playback cores" }
   - { id: video, resource: "src/emu/clip_video.c", title: "Frame conversion, H.264 and the playback core's stereo sound" }
@@ -69,9 +74,8 @@ Cancel button works throughout. The movie streams to the data folder's
 `replays/` directory, with a timestamp and a sequence number to keep
 existing clips. A cancelled or failed write removes the incomplete file
 and leaves the fight available to try again. The saved notice points to
-the port's folder on PortMaster and to Files on iOS. On computers and
-consoles it places `replays/` next to `savedata/`, even with a custom data
-folder. [Portable saves](../saves.md) carry progress without the movies.
+the Navi Log. File details belong to the selected movie there.
+[Portable saves](../saves.md) carry progress without the movies.
 [^clip]
 
 On a win the recording includes up to two seconds of RESULT, ending
@@ -117,14 +121,41 @@ If the encoder cannot start, the same export uses PCM. If an export fails
 while rendering, **Retry save** uses PCM for that battle. Cancelling a
 save leaves compression available on the next attempt. [^aac] [^clip]
 
-## Sharing a saved movie on Android
+## Watching a saved clip
 
-The saved movie is private to the app. After the file closes successfully,
-RESULT shows **Saved in app** beside the mapped **Share now** action.
-Each press uses the completed file's path. Backing out of Android's
-chooser leaves the result, reward and movie in place. Leaving the result
-clears the shortcut. The movie stays private and the game has no other
-way to share it.
+On builds with Save video, Select switches between Emblems and Replays
+in the [Navi Log](../../game/meta/achievements.md). The owner chose
+the Route screen’s two tabs to keep the title menu the same height.
+L and R turn pages on either tab. The gallery reads the data folder’s
+`replays/` directory on entry, newest timestamp first. It keeps four
+thumbnails for the visible page. Leaving a movie returns to the same
+selection. A damaged movie can still be located. [^gallery]
+
+The gallery reads the movie, so it works after a restart without the
+battle tape, the original run or a separate catalog. The reader accepts
+the QuickTime layout and AVC configuration from the game’s encoder.
+For a thumbnail it goes to the third key frame, past the opening matchup
+when available. Full playback starts at the first picture.
+[h264bsd](../../code/third-party.md) decodes the video. [^reader]
+
+The player reads ahead on the main thread. The sound callback consumes
+32 kHz stereo samples from a ring at the device’s 48 kHz rate. The
+number consumed sets the picture clock. Pause stops both, and closing
+the movie restores the previous sound source. With no sound device the
+game’s 60 Hz clock advances the pictures. Android reads the AAC
+configuration and the encoder delay from the movie. Only the original
+interval plays, as it does for PCM. [^player] [^decoder]
+
+## Sharing a saved movie
+
+START on the grid opens the system share sheet on Android, iOS and
+macOS. Elsewhere it opens File with the actual directory and filename.
+Windows and Linux can copy the full path. The gallery runs offline.
+[^gallery] [^apple]
+
+On Android, RESULT also offers **Share video** as soon as the file
+closes. Cancelling leaves the result, reward and movie in place. The
+gallery uses the same chooser after the player leaves RESULT.
 [^clip] [^android]
 
 `ReplayProvider` accepts a single win or loss filename in

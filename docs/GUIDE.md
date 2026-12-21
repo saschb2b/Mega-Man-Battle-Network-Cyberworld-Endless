@@ -1346,7 +1346,11 @@ complete.
 ### The Navi Log
 
 Choose **NAVI LOG** on the title screen, go right from ChipFolder in
-the PET or press **SELECT** on RECORDS after a personal run. **L** and
+the PET or press **SELECT** on RECORDS after a personal run. Where you
+can save video, press **SELECT** in the log to switch between Emblems
+and [Replays](#saving-a-battle-clip).
+
+On the **Emblems** tab, **L** and
 **R** switch categories. Move over an Emblem to see its goal. Press
 **A** to pin the goal for MegaMan to remember on **L** in the Net.
 Press **A** again to unpin it. When a socket lights up, press **A**
@@ -1545,19 +1549,25 @@ facing the enemies in that battle. A faint gold infinity mark stays in
 the top right during play. Pause on the closing logo to scan the QR
 code for the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/).
 
-**On Android, share before you leave RESULT.** After **Save video**
-finishes, press **SELECT** again to share. Pick a messaging app to send
-the video or a storage app to keep a copy for later. You can cancel
-and try again on the same result without rendering the video twice.
-The game compresses stereo sound to keep the file small.
+**Watch a saved battle.** Open **Navi Log** on the title menu or the
+PET. Press **SELECT** to switch from **Emblems** to **Replays**, or tap
+the Replays tab. The newest clips come first. Pick a thumbnail with the
+direction pad. **L** and **R** turn pages. Press **A** to play, pause
+or resume. **B** takes you back to the same clip in the grid.
 
-If you already left the result, the movie is still in the app's private
-`files/data/replays/` folder. It won't appear in Gallery or your ROM
-folder. You can't reopen it in the game to share it later.
+**Share a clip.** Select the clip and press **START**. On Android,
+iPhone, iPad and Mac, choose an app in the share sheet. On other
+devices, **File** shows the folder and filename. On Windows and Linux,
+press **A** to copy the path and paste it into a file picker, for
+example when attaching a video in Discord.
 
-**On other devices**, open the `replays` folder next to `savedata`.
-Look for a `.mov` file starting with `win-` or `loss-` followed by the
-date and time. You can attach it to a message at any time.
+On Android you can also press **SELECT** again on RESULT to share
+immediately. Cancelling leaves the video in Replays. Android keeps it
+in the app's private `files/data/replays/` folder, outside Gallery and
+your ROM folder. Share a copy before uninstalling the app.
+
+On other devices the `replays` folder sits beside `savedata`. Look for
+a `.mov` file starting with `win-` or `loss-` followed by the date and time.
 
 | Device | Default replay folder |
 | --- | --- |

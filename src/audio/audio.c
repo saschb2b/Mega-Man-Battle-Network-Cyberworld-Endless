@@ -119,6 +119,7 @@ static void chime_mix(int16_t *out, int frames) {
 static FILE *dump; /* CYBERWORLD_AUDIO_DUMP: raw 48 kHz s16 stereo of everything played */
 static bool offline; /* no device: audio_frame() renders the dump a frame at a time */
 
+static AudioSource movie;
 static AudioSource external; /* the embedded game, when it plays */
 
 /* set under the device's lock: the audio thread reads it in mix_sources (TSan, issue #925) */
@@ -126,6 +127,12 @@ void audio_external(AudioSource src) {
 	if (dev) SDL_LockAudioDevice(dev);
 	external = src;
 	if (dev) SDL_UnlockAudioDevice(dev);
+}
+
+void audio_movie(AudioSource src) {
+	audio_lock();
+	movie = src;
+	audio_unlock();
 }
 
 static void mix_sources(int16_t *out, int frames) {
@@ -155,8 +162,11 @@ static void mix_sources(int16_t *out, int frames) {
  * nothing where both are off, the Arena's cores' too, which play on as
  * both players' systems play them: sound_quiet.h) */
 static void mix_out(int16_t *out, int frames) {
-	mix_sources(out, frames);
-	radio_mix(out, frames, sound_heard_share(music_level(), louder_level()));
+	if (movie) movie(out, frames);
+	else {
+		mix_sources(out, frames);
+		radio_mix(out, frames, sound_heard_share(music_level(), louder_level()));
+	}
 	sound_filter_run(out, frames, louder_level());
 }
 

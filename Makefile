@@ -57,7 +57,8 @@ OBJS := $(patsubst src/%.c,$(OUT)/obj/%.o,$(SRCS))
 # built with the game's flags but none of its warnings, its headers the system's
 THIRD_SRCS := third_party/monocypher/monocypher.c
 ifeq ($(filter gpsp web 3ds,$(CORE) $(TARGET)),)
-THIRD_SRCS += third_party/minih264/encode.c
+THIRD_SRCS += third_party/minih264/encode.c $(wildcard third_party/h264bsd/*.c)
+REPLAY_DECODER := 1
 endif
 OBJS += $(patsubst %.c,$(OUT)/obj/%.o,$(THIRD_SRCS))
 
@@ -84,7 +85,7 @@ APP_VER = $(shell echo '$(VERSION)' | sed -nE 's/^([0-9]+)\.([0-9]+).*/\1 \2/p' 
 WARN := -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wshadow -Wmissing-prototypes \
         -Wstrict-prototypes -Wformat=2 -Wcast-qual -Wwrite-strings -Wundef -Wvla -Wnull-dereference -Wredundant-decls
 WARN_GCC := -Wlogical-op -Wduplicated-cond -Wduplicated-branches
-CFLAGS += -Ishared/online -isystem third_party/monocypher -isystem third_party/minih264 -std=c11 -O2 -g $(WARN) $(if $(filter web macos ios ps4 ps5,$(TARGET)),,$(WARN_GCC)) \
+CFLAGS += -Ishared/online -isystem third_party/monocypher -isystem third_party/minih264 -isystem third_party/h264bsd -std=c11 -O2 -g $(WARN) $(if $(filter web macos ios ps4 ps5,$(TARGET)),,$(WARN_GCC)) \
           -D_DEFAULT_SOURCE -MMD -MP $(addprefix -I,$(SRC_DIRS)) $(patsubst -I%,-isystem %,$(shell $(PKGCONF) --cflags sdl2))
 # CI builds with WERROR=1: a warning in the game's own code fails the build
 ifdef WERROR
@@ -120,7 +121,7 @@ MAC_ARCH := -arch arm64 -arch x86_64 -mmacosx-version-min=11.0
 CFLAGS += $(MAC_ARCH) $(patsubst -I%,-isystem %,$(shell $(MACOS_DEPS)/bin/sdl2-config --cflags))
 # (the anonymous statistics' requests through NSURLSession: Foundation,
 # which SDL2's Cocoa brings)
-OBJS += $(OUT)/obj/analytics/analytics_apple.o
+OBJS += $(OUT)/obj/analytics/analytics_apple.o $(OUT)/obj/core/replay_apple.o
 endif
 # iOS (build.py ios, on a Mac with Xcode): SDL2 and mGBA from ios/deps.sh for
 # IOS_SDK, static, arm64, iOS 14 on; ios.m is UIKit's (the ROM picker, the
@@ -132,7 +133,7 @@ MGBA_LICENSE := $(IOS_DEPS)/share/licenses/mGBA.txt
 IOS_FLAGS := -arch arm64 -isysroot $(shell xcrun --sdk $(IOS_SDK) --show-sdk-path) \
              $(if $(filter iphonesimulator,$(IOS_SDK)),-mios-simulator-version-min=14.0,-miphoneos-version-min=14.0)
 CFLAGS += $(IOS_FLAGS) -DCW_IOS $(patsubst -I%,-isystem %,$(shell $(IOS_DEPS)/bin/sdl2-config --cflags))
-OBJS += $(OUT)/obj/core/ios.o $(OUT)/obj/core/ios_saves.o $(OUT)/obj/analytics/analytics_apple.o $(OUT)/obj/online/online_apple.o
+OBJS += $(OUT)/obj/core/ios.o $(OUT)/obj/core/ios_saves.o $(OUT)/obj/core/replay_apple.o $(OUT)/obj/analytics/analytics_apple.o $(OUT)/obj/online/online_apple.o
 endif
 # the Flatpak (linux/flatpak/): the runtime's SDL2, the manifest's mGBA in /app
 ifeq ($(TARGET),flatpak)
@@ -411,6 +412,18 @@ ifeq ($(TARGET),windows)
 $(OUT)/obj/windows.res.o: windows/cyberworld-endless.rc windows/cyberworld-endless.manifest windows/icon.ico $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	x86_64-w64-mingw32-windres -I$(GEN) -Iwindows -DCW_FILEVERSION=$(FILE_VERSION) -O coff -o $@ $<
+endif
+
+# Keep the decoder's notices even on ports distributed as one executable.
+ifdef REPLAY_DECODER
+ifneq ($(filter switch vita,$(TARGET)),)
+LDLIBS += -Wl,-u,cw_replay_notices
+endif
+$(OUT)/obj/emu/replay_movie.o: $(GEN)/replay_notices.inc
+$(GEN)/replay_notices.inc: third_party/h264bsd/LICENSE.md third_party/h264bsd/Apache-2.0.txt
+	@mkdir -p $(GEN)
+	@cat $^ | od -An -v -tu1 | awk '{for (i=1;i<=NF;i++) printf "%s,", $$i; print ""}' > $@.tmp
+	@mv $@.tmp $@
 endif
 
 # Lan's TV travels with the executable, including on ports without a data installer.
