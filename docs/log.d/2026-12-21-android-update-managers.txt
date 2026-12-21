@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-5
-at: 2026-12-21T17:05:00Z
-* **Update**: engine/recompa.md (a changed file waits for Recompa's maintainer; the game's update opens the download page since 0.29.1, which offers Recompa and Obtainium), engine/updates.md (the download page offers Recompa and Obtainium beside the APK).
