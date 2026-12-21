@@ -32,17 +32,20 @@
 
 static int cmp_int(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
 
-static void battle_stats(const Encounter *e, int *hp, int *dmg, int *top) {
+static bool battle_stats(const Encounter *e, int *hp, int *dmg, int *top) {
+	bool navi = false;
 	*hp = *dmg = 0;
 	*top = 0;
 	for (int i = 0; i < e->nfoes; ++i) {
 		const Foe *f = &e->foes[i];
+		navi |= f->kind == FOE_NAVI;
 		int h, d;
 		if (f->kind == FOE_ROCK || !enemy_stats(f->id, &h, &d)) continue;
 		*hp += h;
 		if (d > *dmg) *dmg = d;
 		if (f->version > *top) *top = f->version;
 	}
+	return navi;
 }
 
 /* Returns how many battles lay past the band's limits. */
@@ -70,9 +73,7 @@ static int battles(FILE *out, int depth, int biome, int kind, const char *label)
 		gems += gem;
 		blocks += block;
 		int hp, dmg, top;
-		battle_stats(&e, &hp, &dmg, &top);
-		bool navi = false;
-		for (int i = 0; i < e.nfoes; ++i) navi |= e.foes[i].kind == FOE_NAVI;
+		bool navi = battle_stats(&e, &hp, &dmg, &top);
 		if (kind == ENC_RED_DATA && (navi || !e.nfoes)) ++over;
 		if (navi) { ++navis; hps[r] = 0; continue; }   /* a challenge's SP navi keeps his own HP */
 		hps[r] = hp;

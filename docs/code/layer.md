@@ -10,6 +10,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:30:57Z }
 
 | Path | Contents |
 | --- | --- |
+| `src/layer/red_data.c`, `red_data_words.c` | [Red Data](../world/level-design/red-data.md) uses a free green pickup, a seeded chip and trap, a live Untrap check and a choice flag for the director's virus battle. |
 | `src/layer/layer_pad.c` | Builds the [layer exit](../game/ways-on.md#reading-the-portal) from the two rings in Lan's HP. BN6's floor sprite animates the spiral on the way deeper and the blue ring on the way home. |
 | `src/layer/crosstalk_prizes.c` | [Crosstalk](../game/crosstalk.md) places the two servers and the keeper, draws three chips without replacement and prepares a script for each possible pair. |
 | `src/layer/shop.c`, `shop.h`, `shop_heals.c` | Rolls the stock and prices for each shop. [Healing sales](../game/economy/subchips.md) share one purchase per counter in BN6's saved stock. |

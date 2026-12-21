@@ -41,7 +41,7 @@ An arrival name that lingers over the map competes with the current location. Gi
 
 Show a route, price or elapsed time as information. Reserve threatening motion for danger. A rival’s words belong to him. Keep the guardian’s identity hidden until the game permits the reveal.
 
-[Red Data](../world/level-design/red-data.md) shows the chip and code, both odds and the actions in one box. The text identifies the red crystal even without colour. Leave starts selected and B leaves it alone. Untrap appears only while held. Once used in the PET, opening the crystal goes straight to the chip receipt.
+[Red Data](../world/level-design/red-data.md) puts the 50% trap chance on Open and labels Use Untrap as safe. Keep the contents hidden until the receipt. Leave starts selected and B leaves it alone. Untrap appears only while held. Once used in the PET, opening the crystal goes straight to the chip receipt.
 
 ## Accessibility
 

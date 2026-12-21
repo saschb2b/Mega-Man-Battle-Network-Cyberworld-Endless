@@ -6,7 +6,7 @@ TRAP = LAYER.format(6) + ' --talk untrap:10'
 ARRIVE = [('do', 'wait 150; mash A 300; wait 60; by red; wait 20'), ('expect', 'redtrap=clear')]
 OPEN = [('do', 'press A; wait 120')]
 OFFER = ARRIVE + OPEN + [('expect', 'choice=1/3')]
-RISK = [('do', 'press RIGHT; wait 6; press A; wait 100'), ('expect', 'redtaken=1')]
+RISK = [('do', 'press DOWN; wait 6; press A; wait 100'), ('expect', 'redtaken=1')]
 PAID = [
     ('expect', 'chips=31'), ('expect', 'redtrap=clear'),
     ('repeat', 'press A; wait 30', 'held=none'),
@@ -26,7 +26,7 @@ MANY = {
     'leave': dict(START=TRAP, STEPS=OFFER + [
         ('keep', 'chips subchips'),
         ('do', 'press A; wait 45'), ('expect', 'held=none'),
-        *OPEN, ('do', 'press LEFT; wait 10'), ('expect', 'choice=3/3'),
+        *OPEN, ('do', 'press UP; wait 10'), ('expect', 'choice=3/3'),
         ('do', 'press B; wait 45'), ('expect', 'held=none'),
         ('expect', 'redtaken=0'), ('same', 'chips subchips'),
         *OPEN, ('expect', 'choice=1/3'),
@@ -45,7 +45,7 @@ MANY = {
         ('keep', 'chips zenny'), *CONTINUE, ('same', 'chips zenny'), ('expect', 'redtrap=sprung'),
     ]),
     'spend': dict(START=TRAP, STEPS=OFFER + [
-        ('do', 'press LEFT; wait 6'), ('expect', 'choice=3/3'),
+        ('do', 'press UP; wait 6'), ('expect', 'choice=3/3'),
         ('do', 'press A; wait 100'), ('expect', 'subchips~untrap 0'), *PAID,
     ]),
     'pet': dict(START=TRAP + ',untrap:30', STEPS=ARRIVE + [

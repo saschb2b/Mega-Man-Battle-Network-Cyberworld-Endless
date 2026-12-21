@@ -51,6 +51,13 @@ Assumptions, each a number in the code and said in the report's header:
 | The folder | BN6's starting one, codes S, A and B (`loot_folder_codes`) | the standard setup |
 | The areas | BN6's alone, threat 0, no helpers | where BN5's or BN4's dress an area, half the chips are that game's of the same tiers: the table below |
 
+**[Red Data](../../world/level-design/red-data.md).** The report risks
+every red crystal. Count one find in place of a green one and pay either
+its chip or a won battle's drops. Draw the extra battle after the usual
+fights to keep the comparison on the same random encounters. The table
+also shows how many chips using Untrap on every offer would secure,
+before the cost of buying them.
+
 **The older Net's half** (since 12 November 2026, [BN4's chips in a
 run](../../multirom/bn4-chips.md), unit 7). The report's last table lists
 each catalogue's chips by tier (BN6's areas, BN5's ground, BN4's ground,

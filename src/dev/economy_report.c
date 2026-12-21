@@ -63,7 +63,8 @@
 
 /* What a run gains or is offered on one layer (summed over the runs) */
 typedef struct {
-	double md[4], red, traps, md_chip, md_zenny, md_frags, md_hpmem, md_keys;
+	double red, traps, red_mega, red_fit;
+	double md[4], md_chip, md_zenny, md_frags, md_hpmem, md_keys;
 	double battles, bt_chip, bt_zenny, bt_hp, bt_frags;
 	double gem, gem_chip, gem_zenny;
 	double g_chip, g_zenny, g_hpmem;
@@ -275,6 +276,8 @@ static bool layer_mystery(LayerTally *t, int depth, int *fragments) {
 		LootFind f = loot_mystery_roll(o->param, depth);
 		if (red.chip && !o->param && !o->prize) {
 			t->red += 1;
+			t->red_mega += chip_pool_class(red.chip) == 1;
+			t->red_fit += red.code == loot_folder_code(red.chip, true);
 			t->md[0] -= 1;
 			f = (LootFind){ LOOT_FIND_CHIP, red.chip, red.code };
 			red.chip = 0;
@@ -606,11 +609,11 @@ static void layers_table(FILE *out) {
 /* The same seeds show the maximum extra prizes a stack of Untraps
  * could secure. The bands above measure taking the risk each time. */
 static void red_table(FILE *out) {
-	fprintf(out, "\nRed Data, opening plan, all risked without Untrap. A trap pays only its battle drop.\n"
-		"act       offered      chips      traps   chips with Untrap\n");
+	fprintf(out, "\nRed Data per run, opening plan. A trap pays only battle drops. With Untrap every crystal pays its chip.\n"
+		"act    chips on Open      traps     with Untrap     of those Mega    in folder codes or *\n");
 	for (int a = 0; a < ECON_ACTS - 1; ++a) {
 		LayerTally s = act_sum(&M[1], a);
-		fprintf(out, "%-4s %12.2f %10.2f %10.2f %19.2f\n", act_names[a], s.red, s.red - s.traps, s.traps, s.red);
+		fprintf(out, "%-4s %15.2f %10.2f %15.2f %17.2f %23.2f\n", act_names[a], s.red - s.traps, s.traps, s.red, s.red_mega, s.red_fit);
 	}
 }
 

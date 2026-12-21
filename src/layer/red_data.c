@@ -9,12 +9,14 @@
 #include "claims.h"
 #include "data.h"
 #include "debug.h"
-#include "economy.h"
 #include "emu.h"
 #include "game.h"
 #include "loot.h"
 #include "rom.h"
 #include "run.h"
+
+/* Four- or five-star Standards and Megas. Tier 4 includes Gigas. */
+#define RED_CHIP_TIER 3
 
 /* Roll the coin before the chip. Different catalogues, or the All *
  * helper, must never change which data are trapped. */
@@ -25,13 +27,14 @@ RedData loot_red_data(void) {
 	rng_seed(run.layer_seed ^ 0x5245444Du);
 	if (rng_range(0, 2) == 0) {
 		red.trapped = rng_range(0, 1) != 0;
-		int id = loot_pool_pick(ECON_GOOD_TIER);
-		if (id > 0 && chip_pool_tier(id) == ECON_GOOD_TIER) {
+		int id = loot_pool_pick(RED_CHIP_TIER);
+		if (id > 0 && chip_pool_tier(id) == RED_CHIP_TIER) {
 			ChipInfo ci;
 			chip_info(id, &ci);
 			if (ci.ncodes) {
 				red.chip = id;
-				red.code = ci.codes[rng_range(0, ci.ncodes - 1)];
+				red.code = loot_folder_code(id, true);
+				if (!red.code) red.code = ci.codes[rng_range(0, ci.ncodes - 1)];
 			}
 		}
 	}
@@ -44,14 +47,14 @@ RedData loot_red_data(void) {
  * from the player's ROM and change only the running core's bank. */
 static void crystal_palette(bool red) {
 	uint32_t gold = BN6_MD_PALETTES + 32 * BN6_MD_GOLD_BANK;
-	const uint8_t *original = R.data + (gold & 0x1FFFFFFu);
+	const uint8_t *original = R.data + rom_off(gold);
 	if (!red) {
 		emu_write(gold, original, 32);
 		return;
 	}
 	uint8_t bank[32];
 	for (unsigned i = 0; i < 16; ++i) {
-		uint16_t c = rom_u16((BN6_MD_PALETTES & 0x1FFFFFFu) + i * 2);
+		uint16_t c = rom_u16(rom_off(BN6_MD_PALETTES) + i * 2);
 		int r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
 		if (g > r && b > r) c = (uint16_t)(g | r << 5 | (r + (b - r) / 5) << 10);
 		bank[i * 2] = (uint8_t)c;

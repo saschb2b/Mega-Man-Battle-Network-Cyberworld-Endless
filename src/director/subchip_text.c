@@ -55,6 +55,10 @@ static void script(unsigned index, unsigned offset, const char *line, bool resul
 static HookAct describe(HookRegs *r, void *user) {
 	(void)user;
 	int id = (int)r->r[1] + SUB_MINI_ENERGY;
+	if (id == SUB_UNTRAP) {
+		script(r->r[1], DESCRIPTION, "Open Red\nData safely", false);
+		return HOOK_CONTINUE;
+	}
 	if (!shop_heal_name(id)) return HOOK_CONTINUE;
 	const char *what = id == SUB_MINI_ENERGY ? "25% max HP\nMin. 50 HP" : id == SUB_HALF_ENERGY ? "50% max HP" : "All lost HP";
 	char line[48];

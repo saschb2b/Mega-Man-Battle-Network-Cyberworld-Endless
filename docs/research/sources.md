@@ -78,6 +78,19 @@ article; nothing was done, and its facts below come from search excerpts.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
 
+## Untrap and Red Data
+
+**Verified on 21 December 2026.** The PET's Untrap is item 0x83.
+Falzar's `asm33.s` dispatches it to `submenu_subchip_812425C`, which
+sets event `0x1709`. Its check reads the same bit, as does the
+Untrap branch in `chatbox.s` at `loc_8041B1A`. On Gregar USA, use
+one in the PET with two held and return to the field. The bit is set
+and one remains. On seed 6, layer 2, A at the red crystal then grants
+one chip, clears the bit and leaves the spare. The same seed without
+protection starts a virus battle on Open. See [the map records](../rom/net-maps.md)
+and [the player's suggestion and design references](../world/level-design/red-data.md).
+The red variant is an Endless rule.
+
 ## Which Link Navis clear each obstacle
 
 **Verified in Gregar USA and bn6f** (20 December 2026). In bn6f's
