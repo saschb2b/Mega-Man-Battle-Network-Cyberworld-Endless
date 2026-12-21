@@ -131,6 +131,14 @@ cloaked view needs no flip. Toggle it at the throw only on seed 3.
 For Gregar use depth 19, seed 2. MegaMan stands on the right, and the
 old flip turned the beast away from him.
 
+**GroundMan, 21 December 2026.** On Gregar USA, run depth 3 with
+`--guardian 9 --seed 2 --dev onehit,quiet`. Walk in from `by arena`,
+page to Custom and compare the idle object's tiles in VRAM and its
+OAM entries with the two [sprite lists](../rom/graphics.md). The
+drill and treads have the same origin. On the field, check the beam
+and greeting from both sides with seeds 1 and 2 and Gregar alone.
+The raised body used to float above the panel (#1329).
+
 ## The purple vortex at the edge of a platform
 
 **Verified in Team Colonel USA** (20 December 2026). The owner asked

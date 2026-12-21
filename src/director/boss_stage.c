@@ -47,7 +47,12 @@ bool boss_stage_enter(int t, bool there) {
 		game_call(BN6_CHAT_RUN_SCRIPT, D.objs.archive, (uint32_t)g->rumble);
 		cinema_shake(9, 2);
 	}
-	if (t == SEAL_LOGIN) flag_set(LAYER_BOSS_APPEAR_FLAG);
+	if (t == SEAL_LOGIN) {
+		/* Keep the beam, but leave the single map actor out when the
+		 * complete battle body is ready (npc_guardian). */
+		if (g->navi == GUARDIAN_GROUNDMAN && boss_actor_ready()) flag_set(LAYER_SUPER_POSE_FLAG);
+		flag_set(LAYER_BOSS_APPEAR_FLAG);
+	}
 	if (t == SEAL_LAND) {
 		game_call(BN6_CHAT_RUN_SCRIPT, D.objs.archive, (uint32_t)g->prelude);
 		cinema_shake(12, 3);
@@ -91,7 +96,7 @@ static void frame_arena(const GuardianStage *g, int path, int t) {
 	int dx = D.objs.exit_x - g->x, dy = D.objs.exit_y - g->y;
 	int door = super_grand(g->navi) ? 12 : 8;   /* sixteenths of the way to the pad */
 	int headroom = 8;
-	if (g->navi == 9 || g->navi == 28) headroom = 13;   /* GroundMan's drill, KnightMan's mace */
+	if (g->navi == GUARDIAN_GROUNDMAN || g->navi == 28) headroom = 13;   /* GroundMan's drill, KnightMan's mace */
 	if (S.phase == ARENA_AFTER || S.phase == ARENA_FALL || S.phase == ARENA_DROP) headroom = 0;
 	if (guardian_giant(g->navi)) {
 		/* Keep MegaMan's feet above the chat, then look back up. */
@@ -120,7 +125,8 @@ void boss_stage_frame(int phase, int t) {
 	S.phase = phase;
 	const GuardianStage *g = &D.objs.guardian;
 	bool giant = guardian_giant(g->navi);
-	boss_actor_frame(g->navi, g->version, phase, t);
+	/* A shadow borrows the name but stages its own body. */
+	boss_actor_frame(g->navi, g->version, ambush_active() ? ARENA_OFF : phase, t);
 	if (phase != ARENA_SEAL && phase != ARENA_FALL) S.shadow = 0;
 	if (!phase) { camera_focus(0, 0, 0); return; }
 	int path = 0;

@@ -9,6 +9,10 @@
 #ifndef CW_BN6_NAVIS_H
 #define CW_BN6_NAVIS_H
 
+/* GroundMan's matched body (list 0) and treads (list 4).
+ * Both stand in animation 0 at the same origin (docs/rom/graphics.md). */
+enum { BN6_GROUNDMAN_BODY = 0x37, BN6_GROUNDMAN_TREADS = 0x4E };
+
 /* Gregar's five moving parts. Each takes the same pose number in its
  * own group of sixteen animations (docs/rom/graphics.md). */
 enum { BN6_GREGAR_SPRITE = 0x42, BN6_GREGAR_PARTS = 5, BN6_GREGAR_STRIDE = 16 };

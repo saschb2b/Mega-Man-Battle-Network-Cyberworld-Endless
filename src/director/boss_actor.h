@@ -1,4 +1,4 @@
-/* The legends and Gregar in their moving battle bodies (boss_actor.c). */
+/* GroundMan, the legends and Gregar in their moving battle bodies (boss_actor.c). */
 #ifndef CW_BOSS_ACTOR_H
 #define CW_BOSS_ACTOR_H
 

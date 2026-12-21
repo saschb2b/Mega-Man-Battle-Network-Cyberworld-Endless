@@ -13,6 +13,7 @@
 #include "super_boss.h"
 
 #define GUARDIAN_NO_MUGSHOT -1
+#define GUARDIAN_GROUNDMAN 9
 
 typedef struct {
 	const char *name;       /* "ElecMan" */
@@ -183,9 +184,9 @@ enum { GUARDIAN_FACE_RIGHT = 2, GUARDIAN_FACE_LEFT = 6 };
 static inline bool guardian_giant(int navi) {
 	return guardian_nebula_grey(navi) || navi == GUARDIAN_BN4_DUO || navi == SUPER_CYBEAST;
 }
-/* Gregar and the four legends play their multipart battle sprites.
+/* GroundMan, Gregar and the four legends play their multipart battle sprites.
  * BN6's Bass has his own cloak throw on the map. */
-static inline bool guardian_battle_body(int navi) { return super_grand(navi) && navi != SUPER_BASS; }
+static inline bool guardian_battle_body(int navi) { return navi == GUARDIAN_GROUNDMAN || (super_grand(navi) && navi != SUPER_BASS); }
 static inline int guardian_spread(int navi) {
 	if (navi == GUARDIAN_BN4_DUO) return GUARDIAN_STAND_DUO;
 	if (guardian_giant(navi)) return GUARDIAN_STAND_GIANT;
