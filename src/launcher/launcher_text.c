@@ -11,10 +11,10 @@
 
 /* In LauncherWord order. */
 static const char *const words[] = {
-	"ROMS",   /* W_TITLE */
+	"USA ROMS ONLY",   /* W_TITLE */
 	"NEEDED",   /* W_NEEDED */
 	"READY",   /* W_READY */
-	"ROM CHECK",   /* W_CHECK */
+	"USA ROM CHECK",   /* W_CHECK */
 	"QUIT",   /* W_QUIT */
 	"Add the missing US ROMs, then restart.",   /* W_RESTART */
 	"Use US ROMs and restart.",   /* W_REPLACE */
@@ -58,7 +58,7 @@ static int clamp_slot(int slot) { return slot >= 0 && slot < SLOTS ? slot : SLOT
 const char *slot_short(int slot) { return slots[clamp_slot(slot)].shortname; }
 const char *slot_caption(int slot, bool brief) {
 	if (slot == SLOT_BN4) {
-		if (!XR[XROM_BN4_RED_SUN_US].data) return brief ? "Red or Blue" : "Red Sun or Blue Moon";
+		if (!XR[XROM_BN4_RED_SUN_US].data) return brief ? "Red or Blue" : "Red Sun or Blue Moon (USA)";
 		if (xrom_blue_moon()) return brief ? "Blue Moon" : "Blue Moon (USA)";
 	}
 	return brief ? slots[clamp_slot(slot)].brief : slots[clamp_slot(slot)].caption;
