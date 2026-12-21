@@ -175,7 +175,10 @@ their saves back.
 
 ## Installing
 
-Copy the APK to the device and open it (Android asks once to allow installs
+Recompa, the Android catalog of native ports, installs and updates it
+from the releases and checks the ROMs before the game asks for them
+([Recompa](../docs/engine/recompa.md)). By hand, copy the APK to the
+device and open it (Android asks once to allow installs
 from the file manager or browser), or with a cable: `adb install -r
 cyberworld-endless.apk`. The first start opens the ROMs screen, whose BN6
 slot asks for the folder the ROMs are in: Mega Man Battle Network 6:
