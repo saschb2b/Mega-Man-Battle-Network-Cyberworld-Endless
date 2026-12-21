@@ -103,6 +103,23 @@ MANY = {
         ('repeat', 'wait 5', 'hp=1/100', 45),  # UnderSht limits the shot to one HP
         *HIT_RESULT,
     ]),
+    'poison': dict(START='CYBERWORLD_STATE_POS=1 --scene emu --seed 1 --run-depth 2 --dev duels=1',
+                   NEEDS=('bn5',), STEPS=[
+        *ARRIVE,
+        ('do', 'chip 213 A 30; by duel; wait 62; press A; wait 22'),
+        *GREETING, *ACCEPT,
+        ('until', 'drawn~213A', 600),          # Geddon3 poisons both sides
+        ('repeat', 'press A; wait 10', 'handpicks=1'),
+        *OK,
+        ('until', 'hand=1', 600),
+        ('repeat', 'press A; wait 30', 'hand=0'),
+        ('until', 'hp<90', 600),
+        ('expect', 'duelhit=no'),
+        ('until', 'phase=results', 600),       # both Gunners fall to poison
+        ('expect', 'hp<50'),
+        *RESULT,
+        ('expect', 'verdict=beat'),
+    ]),
     'won': dict(START=start('onehit,god'), STEPS=[
         ('expect', 'duelswon=0'),
         ('expect', 'clearance=0'),
