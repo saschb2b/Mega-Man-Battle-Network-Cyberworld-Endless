@@ -311,8 +311,21 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     }
   ],
   "decisions": [],
-  "since": [],
+  "since": [
+    {
+      "date": "2026-12-21",
+      "what": "Located the Order Points digits and bar masks in Double Team DS and checked the loaded gauge at zero through eight points."
+    }
+  ],
   "experiments": [
+    {
+      "feature": "Double Team DS as a BN5 source",
+      "date": "2026-12-21",
+      "name": "The Liberation gauge at every Order Point count",
+      "result": "The US DS image has a single exact match for each Team Colonel range. The prepared view lacked the digit and bar for one point. Both reads match at all nine counts after loading the contiguous tables.",
+      "meaning": "Load both ranges in full. A missing tile and mask could hide spendable points without changing the balance.",
+      "link": "../rom/bn5-ds.md"
+    },
     {
       "feature": "The Virus Battler",
       "date": "2026-12-21",

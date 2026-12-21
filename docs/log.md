@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: rom/bn5-ds.md (Order Points tables and prepared digest), research/sources.md (verified the gauge against Team Colonel), multirom/music.md (DS music peaks and mixer check), code/dev.md (sample jumps), code/tools.md (gauge comparison), code/site-and-media.md (touch play on WebKit).
 * **Update**: project/discord.md (close resolved forum posts silently and skip trailers the owner already shared, starting with 0.29.0).
 * **Update**: code/layers.md (count the direct stdio include needed for the PS4 build in the 0.29.0 row).
 * **Update**: releases/v0.29.0.md (Home Away from Home, final illustrated notes and the three cartridges to bring), releases/overview.md (move the draft into the release list), code/layers.md (0.29.0 measurement), GUIDE.md (59 Emblems and Double Team DS audio), project/youtube.md (point the trailer record at the numbered notes).
