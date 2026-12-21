@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-21
+* **Update**: engine/emulation/battle-clips.md (first-turn picture, matchup, watermark and closing cue), GUIDE.md (how to find the download from a clip), code/emu.md (movie cards), code/tools.md (music and artwork generator), devtools/scenarios.md (decoded movie checks).
 * **Create**: engine/recompa.md (Recompa lists the APK from recompa.json attached to every release: the name, the type, the three ROMs by SHA-1, the folder picker; Google Play set aside). **Update**: engine/index.md (its line), code/platforms.md (`recompa.json`'s row).
 * **Update**: engine/updates.md (Android checks the version and opens the download page, packaged permissions checked on every build), engine/index.md (Android uses the browser), code/update.md (Java version check), code/platforms.md (Android update flow), GUIDE.md (how to update on Android), releases/v0.29.1.md (Open site on Android), code/layers.md (recount after removing the installer).
 * **Update**: code/tools.md (keep compile-time assertion messages out of the voice catalog).

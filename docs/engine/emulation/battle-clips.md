@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Saving a battle clip"
 description: "How the client keeps a run battle in memory and renders a video with stereo sound on request from RESULT or the deletion summary."
 tags: [engine, emulation, battle, replay]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T02:20:43Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T16:34:18Z }
 sources:
   - { id: clip, resource: "src/emu/battle_clip.c", title: "Battle lifetime, export and prompts" }
   - { id: tape, resource: "src/emu/battle_tape.c", title: "Inputs and host changes on the original and playback cores" }
