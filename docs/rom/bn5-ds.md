@@ -232,7 +232,7 @@ hold five little-endian halfwords.
 
 Gregar already has both Bass timings. The loader puts Sol's ten bytes
 at `0x41770` into `0x75CE00` for that separate power. The regular chip
-keeps its timing. The [SOUL BN5 starts](../game/meta/forms.md#double-team-ds-crosses)
+keeps its timing. The [special starting powers](../game/meta/forms.md#double-team-ds-crosses)
 use these attacks for a timed UNITE in Cyberworld Endless.
 
 ## Bodies and dialogue

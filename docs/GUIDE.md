@@ -1158,7 +1158,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
   together.
 - **Forms.** A run plays one of MegaMan's forms, chosen on the setup's
   FORM row: **CROSS** (BN6's Crosses and BeastOut), **SOUL BN5** (BN5's
-  twelve Souls and three DS Crosses) or **SOUL BN4** (BN4's twelve). Every guardian pays in the
+  twelve Souls) or **SOUL BN4** (BN4's twelve). Every guardian pays in the
   run's form: his own Cross or Soul where it is his game's, else the one
   of his kind (in CROSS, ToadMan gives SpoutCross; in SOUL BN5, HeatMan
   gives NapalmSoul), else one the run lacks.
@@ -1236,15 +1236,15 @@ starts it from any page. RUN holds:
   comes as it rolled, in one of those codes where it can.
 - **Form:** CROSS, SOUL BN5 or SOUL BN4 (Forms, above). A first run is
   CROSS. SOUL BN5 opens once one of BN5's Navis has fallen as a guardian,
-  SOUL BN4 once one of BN4's has, each where its game's ROM is beside
-  BN6's. The row names the best threat rung won with each form. In a
+  SOUL BN4 once one of BN4's has. The row names the best threat rung won with each form. In a
   Soul form the Standard folder is that game's own starting folder.
-- **Cross**, or **Soul** in a Soul form: one power MegaMan has from the
-  first battle. A Cross once its Navi (HeatMan, ElecMan, SlashMan,
-  EraseMan, ChargeMan, or Falzar's SpoutMan, TomahawkMan, TenguMan,
-  GroundMan, DustMan) has fallen as a guardian; a Soul once an earlier
-  run won it. Guardians still pay theirs on top of it.
-- **DS Crosses** take that same Soul slot in SOUL BN5. Give up a
+- **Power** is the one slot for what you bring from the first battle.
+  In CROSS, choose a Cross whose Navi you beat as a guardian. In a Soul
+  form you can pick a Soul you won earlier. Guardians still give their
+  usual rewards.
+- **BassCross and SolCross** fit the Power slot in **all three forms**.
+  Changing Form keeps your special power. Choose a different Power to
+  replace it. The PET's Forms screen lists it under UNITE. Give up a
   non-elemental attack chip to UNITE for three turns with **BassCross
   Gold** (Shooting Buster) or **BassCross Silver** (Hell's Rolling).
   For **SolCross**, register Django, DjangoSP and DjangoDS in the

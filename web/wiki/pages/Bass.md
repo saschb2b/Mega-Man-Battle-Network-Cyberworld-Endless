@@ -2,13 +2,13 @@
 title: Bass
 summary: Bass as a super boss in a run: he waits in the Secret Area once it has been cleared in any run, grows from Bass to Bass SP and Bass BX with his record, and pays a Giga chip by his form.
 categories: Guardians, Super_bosses
-sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/game/bosses/sequence.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c, src/layer/super_lines.c
+sources: docs/game/bosses/super-bosses.md, docs/game/bosses/overview.md, docs/game/bosses/sequence.md, docs/game/meta/what-megaman-knows.md, docs/GUIDE.md, src/core/super_boss.c, src/layer/guardians.c, src/layer/super_lines.c, docs/game/meta/forms.md
 image: clips/bass-arrival.gif
 caption: Bass throws his cloak open
 infobox:
   Kind: Super boss
   Game: Battle Network 6
-  ROM needed: BN6's alone (Cybeast Gregar)
+  Unlocks: [[BassCross_and_SolCross|BassCross Gold and Silver]]
   Card: The Strongest Navi
   Waits in: The [[Secret_Area]], once it has been cleared in any run
   Arena: Seven panels by seven, where the layer has room
@@ -40,7 +40,7 @@ He grows with his record across runs, as BN6's Bass does through its story:
 
 The battle is BN6's own against that form of Bass, unchanged, under his own theme; his attacks and their damage are BN6's, and [The Rockman EXE Zone's wiki](https://www.therockmanexezone.com/wiki/) has them. What the run adds is the way there.
 
-- **At the gate.** MegaMan senses a dark signal behind the golden gate that does not feel like a copy, and has no name for it until the two have met. After that he says that Bass is in there, and in which form. The gate's question starts on No.
+- **At the gate.** After the first victory, the BBS reports a voice behind the gate. Listen for who answers on the way to Bass SP. The question still starts on No.
 - **Nobody on the net names him.** No bystander passes on a rumor, and the Net Dealer only fears what waits at the end of the area.
 - **The approach.** The music fades in the room before the arena, and the stone stands where a guardian would.
 - **His entrance.** Silence, a rumble that grows, a fade to white; then Bass, cloaked, throws his cloak open. It takes about 4.6 seconds, 3.3 at a rematch, where a guardian's log-in takes 1.3. His sprite is BN6's own, drawn only towards the camera, so he stands turned to it as [[BlastMan]] does.
@@ -66,6 +66,7 @@ He has no weak element.
 | A full heal | |
 | Zenny | BN6's own for the Busting Level, 1000 to 3000 |
 | A Giga chip | By his form: BassAnly from Bass, the Bass Giga chip from Bass SP, ColForce from Bass BX |
+| [[BassCross_and_SolCross|BassCross Gold and Silver]] | Beat Bass, then Bass SP. Both appear in Power for all three forms. Earlier wins count. |
 
 ## Notes
 

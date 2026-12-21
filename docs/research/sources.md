@@ -1144,6 +1144,14 @@ and [MajinTB's DS features guide](https://gamefaqs.gamespot.com/ds/928331-mega-m
 name the charged attacks. The owner's timed UNITE keeps those attacks
 and leaves the DS game's persistent equipment effects out.
 
+Desticler pointed out that BN6 also offers BassCross. [Capcom's interview](https://news.capcomusa.com/2023/03/09/connect-with-the-latest-mega-man-battle-network-legacy-collection-info/)
+confirms that the two games kept their different appearances.
+[Capcom's BN6 manual](https://game.capcom.com/manual/REXEAC/vol2/en/steam/page/3/10)
+describes the Patch Card menu. [N1GPedia's card record](https://wiki.n1gp.net/Bass_Cross_MegaMan_%28Patch_Card%29_%28BN6%29)
+lists Shooting Buster for Gregar and Hell's Rolling for Falzar. Both
+attacks were found in Gregar and checked in battle. Cyberworld Endless
+offers both variants in the same Power slot in every form.
+
 The [BN3 script transcribed by BF_Gamer](https://gamefaqs.gamespot.com/gba/915457-mega-man-battle-network-3-blue-version/faqs/27494)
 connects Bass's scar to the Navi Elite Corps, his survival to Dr.Cossak's
 Get Ability Program, and his quarrel with Lan to a Navi's independence.

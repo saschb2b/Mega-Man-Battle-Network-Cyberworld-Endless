@@ -9,6 +9,6 @@ Body | からだ
 Loadout | 装備
   NaviCust, Folder
 Forms | フォーム
-  Crosses, Beast_Out, Souls, Forms
+  Crosses, Beast_Out, Souls, Forms, BassCross_and_SolCross
 Look | 見た目
   Colours

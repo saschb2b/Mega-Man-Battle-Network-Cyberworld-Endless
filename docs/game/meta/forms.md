@@ -9,7 +9,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T17:46:00Z }
 # MegaMan's forms (22 November 2026, issue #774)
 
 A run plays one of MegaMan's forms: **CROSS** (BN6's ten Crosses and
-BeastOut), **SOUL BN5** (BN5's twelve Souls, Chaos Unison and three DS Crosses) or **SOUL
+BeastOut), **SOUL BN5** (BN5's twelve Souls and Chaos Unison) or **SOUL
 BN4** (BN4's twelve Souls). The owner's calls of 22 November 2026 are in
 the issue; this page is what was built from them and how the open points
 were settled with the game-design skill. Built behind a developer's flag
@@ -82,7 +82,7 @@ in CROSS. The mix keeps today's rule
   key, and no title mark.
 - **One opened power brought** (the Cross start widened): in CROSS a
   Cross whose Navi fell, as before; in a Soul form one Soul the profile
-  has won in an earlier run (`profile.souls_won`). In SOUL BN5 an earned
+  has won in an earlier run (`profile.souls_won`). In any form an earned
   [DS Cross](#double-team-ds-crosses) can take that place. Settled here: the
   brought power is a head start, not the run's only one. Guardians still
   pay, the brought one counting as held, so a guardian of its kind pays
@@ -108,11 +108,17 @@ in CROSS. The mix keeps today's rule
 ## Double Team DS Crosses
 
 Tosm asked for the three Crosses kept separately from the twelve Souls.
-The owner's call on 21 December 2026 puts them in SOUL BN5's single
-starting slot. Beating a BN5 guardian still opens the form. A Cross uses
-UNITE once per battle for three turns, with the usual SoulT+1 extension.
-It leaves the twelve guardian rewards available and gives no permanent
-battle bonus. Setup and the PET's Forms page name the sacrifice.
+The owner's call on 21 December 2026 gives CROSS, SOUL BN5 and SOUL BN4
+one shared **Power** row. It takes one earned Cross or Soul from the
+selected form, or one of the three special powers below. Switching Form
+keeps a special power. The choice leaves the guardian rewards, starting
+folder and BeastOut or SoulT+1 helper of that mode intact. An earned
+special power is available even before SOUL BN5 opens.
+
+Each uses UNITE once per battle for three turns, with the usual SoulT+1
+extension. In CROSS a matching pick changes the BeastOut emblem to UNITE.
+The PET's [Forms screen](forms-screen.md) groups the special powers with
+the Souls under UNITE. It and setup name the sacrifice.
 
 | Start | Earn it | Give up | Charged attack |
 | --- | --- | --- | --- |

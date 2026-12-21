@@ -138,8 +138,7 @@ After the rematch he admits he used to wait too. MegaMan asks about
 Dr.Cossak. Bass leaves his own power unlocked and dares them to bring
 it back. The camera holds both Navis in silence for half a second.
 Bass leaves under the white of the fade. Chaud confirms the gift.
-With Double Team DS loaded, the call names both forms. Without it the
-record stands until the player adds the ROM. Come back with either
+The call names both powers and points to Power at jack-in. Come back with either
 BassCross and he recognizes it. A loss and his first BX reveal have
 their own lines. See the [game sources](../../research/sources.md#bass-at-the-golden-gate-21-december-2026).
 
