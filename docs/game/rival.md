@@ -133,9 +133,10 @@ clearance opens), which only matter to a player who plays on.
    rung whether MegaMan has been hit), hidden while BN6's clock holds.
 5. **The terms, by rung** (the rivalry's wins, in any run):
    - rung 0: beat his time;
-   - rung 1: beat his time without taking a hit (a hit in the fight's
-     first second doesn't count: a virus can ram MegaMan as BATTLE START
-     leaves the screen, before the player can act);
+   - rung 1: beat his time without taking a hit. MegaMan can still lose
+     HP to a NaviCust bug or a poison panel and win. A hit in the first
+     second is forgiven because a virus can ram MegaMan as BATTLE START
+     leaves the screen, before the player can act;
    - rung 2: the netbattle: ProtoMan faces MegaMan himself (below);
    - after it, the rungs again, tighter.
 6. **The verdict.** After BN6's results, a small window beside the HP
@@ -249,8 +250,10 @@ back to a race.
   holds on the Custom screen and in the pause), which the results screen
   shows as seconds and hundredths, cut (616 frames: "0:10:26").
   [ROM data](../rom/overview.md).
-- A hit: BN6's object_subtractHP taking HP from MegaMan's battle object,
-  seen by a hook while the duel's battle runs ([Hooks](../engine/emulation/hooks.md)).
+- The [battle hook](../engine/emulation/hooks.md) counts only
+  [BN6's hit damage](../rom/battle.md) to MegaMan. Even a shot that
+  costs just 1 HP through UnderSht counts. The live clock and Chaud's
+  verdict use the same record.
 - The white circle on ProtoMan's helmet is in the original portrait.
   Comparing the field greeting to Gregar's own chat at the same blink
   matched all 1,920 pixels of the 40 by 48 face.

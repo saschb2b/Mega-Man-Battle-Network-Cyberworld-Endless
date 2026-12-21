@@ -44,34 +44,37 @@ def start(dev, duels=0, seed=1, depth=2):
     return f'--scene emu --seed {seed} --run-depth {depth} --dev {dev},duels={duels} --talk duel:700'
 
 
-# Put HP+100 on the command line. Seed 1 has a Gunner above and below
-# MegaMan's row, so he can take two ticks of drain before risking a shot.
-BUG_START = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 1 --run-depth 2 --dev onehit,duels=1,program=42'
-BUG_RACE = [
+# Seed 1 has a Gunner above and below MegaMan's row. Put the supplied
+# part on the command line, RUN and take the no-hit race.
+NCP_START = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 1 --run-depth 2 --dev onehit,duels=1,'
+NCP_RACE = [
     *ARRIVE,
     ('do', 'press START; wait 30; press DOWN; press DOWN; press DOWN; press A; wait 40; press A; wait 60'),
     ('expect', 'screen=navicust'),
     ('do', 'press A; wait 20; press DOWN; wait 10; press A; wait 20'),
-    ('repeat', 'press A; wait 40', 'hp=100/200'),
     ('repeat', 'press A; wait 40', 'screen=status', 20),
     ('repeat', 'press B; wait 40', 'doing=map', 15),
     ('repeat', 'mash A 60; wait 20', 'chat=closed', 15),
     ('do', 'by duel; wait 62; press A; wait 22'),
     *GREETING, *ACCEPT, *OK,
-    ('repeat', 'wait 10', 'hp=98/200', 25),  # second tick, beyond the first second's grace
     ('expect', 'rung=1'),
+]
+BUG_START = NCP_START + 'program=42'           # HP+100 on the line causes the HP bug
+BUG_RACE = [
+    *NCP_RACE,
+    ('repeat', 'wait 10', 'hp=98/200', 25),  # second tick, beyond the first second's grace
+    ('expect', 'duelhit=no'),
+]
+HIT_RESULT = [
+    ('expect', 'duelhit=yes'),
+    ('repeat', SHOOT, 'phase=results', 30),
+    *RESULT,
+    ('expect', 'verdict=hit'),                # under his time, and still lost
+    ('expect', 'duelswon=1'),
+    ('expect', 'duelslost=1'),
 ]
 
 MANY = {
-    'hp-bug-hit': dict(START=BUG_START, STEPS=[
-        *BUG_RACE,
-        ('do', 'press UP'),                   # step into the top Gunner's line of fire
-        ('repeat', 'wait 10', 'hp<90', 25),
-        ('repeat', SHOOT, 'phase=results', 30),
-        *RESULT,
-        ('expect', 'verdict=hit'),
-        ('expect', 'duelslost=1'),
-    ]),
     'hp-bug': dict(START=BUG_START, STEPS=[
         *BUG_RACE,
         ('repeat', SHOOT, 'phase=results', 30),
@@ -80,10 +83,25 @@ MANY = {
         ('expect', 'verdict=beat'),
         ('expect', 'duelswon=2'),
         ('expect', 'duelslost=0'),
-        ('until', 'duelcard=result', 600),
+        ('repeat', 'press A; wait 20', 'duelcard=result', 30),  # page the BugFrag notice
         ('expect', 'duelmark=WIN'),
         ('expect', 'duelprize=Chip Order open'),
         ('expect', 'duelnext=NetBattle'),
+    ]),
+    'hp-bug-hit': dict(START=BUG_START, STEPS=[
+        *BUG_RACE,
+        ('do', 'press UP'),                   # step into the top Gunner's line of fire
+        ('repeat', 'wait 10', 'hp<90', 25),
+        *HIT_RESULT,
+    ]),
+    'one-hp-hit': dict(START=NCP_START + 'program=13,hp=100/2', STEPS=[
+        *NCP_RACE,
+        ('do', 'wait 140'),
+        ('expect', 'hp=2/100'),
+        ('expect', 'duelhit=no'),
+        ('do', 'press UP'),
+        ('repeat', 'wait 5', 'hp=1/100', 45),  # UnderSht limits the shot to one HP
+        *HIT_RESULT,
     ]),
     'won': dict(START=start('onehit,god'), STEPS=[
         ('expect', 'duelswon=0'),
@@ -137,12 +155,7 @@ MANY = {
         *OK,
         ('keep', 'hp'),
         ('repeat', 'wait 30', 'hp<900', 200),  # a hit taken
-        ('repeat', SHOOT, 'phase=results', 30),
-        *RESULT,
-        ('expect', 'verdict=hit'),            # under his time, and still lost
-        ('expect', 'duelswon=1'),
-        ('expect', 'duelslost=1'),
-        *VERDICT,
+        *HIT_RESULT, *VERDICT,
     ]),
     # (issue #20: a CONTINUE met him again, and each duel won anew counted in the record)
     'won-then-continue': dict(START=start('onehit,god'), STEPS=[

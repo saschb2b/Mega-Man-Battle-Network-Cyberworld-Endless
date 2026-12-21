@@ -83,6 +83,7 @@ static const char *verdict_said = "none";
 void duel_describe(FILE *f) {
 	fprintf(f, "duel %s\n", D.duel ? "on" : !duel_layer() ? "none" : duel_fought() ? "fought" : "waiting");
 	if (duel_layer()) fprintf(f, "rung %d\n", layer_objs_duel_rung);
+	if (D.duel && layer_objs_duel_rung == 1) fprintf(f, "duelhit %s\n", D.duel_hit ? "yes" : "no");
 	fprintf(f, "duelswon %d\nduelslost %d\nclearance %d\nchaud %s\nverdict %s\n", profile.duel_won, profile.duel_lost, rival_clearance(),
 		duel_called_before() ? "known" : "new", verdict_said);
 	duel_card_describe(f);

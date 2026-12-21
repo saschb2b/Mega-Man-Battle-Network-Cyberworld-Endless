@@ -78,6 +78,19 @@ article; nothing was done, and its facts below come from search excerpts.
 - A negative claim ("BN6 has no X") needs the search that came up empty:
   the names, structs and lines looked for, and the community's pages read.
 
+## Passive HP drain in ProtoMan's no-hit race
+
+unprimed_hunter reported on Android that the NaviCust HP bug cost a
+race. **Verified on 21 December 2026** in Gregar USA with HP+100 on
+the command line. On seed 1, layer 2, MegaMan stood between the two
+Gunners' lines of fire. The old clock showed HIT at 98 of 200 HP
+after two drain ticks. In bn6f's `asm00_2.s` and Gregar, the
+[hit and drain paths](../rom/battle.md) call the same subtraction
+routine from different places. The [rival](../game/rival.md) can tell
+them apart even when each takes one HP. Replay the three cases in
+`tests/scenarios/battle_duel.py` with `hp-bug`, `hp-bug-hit` and
+`one-hp-hit`.
+
 ## Untrap and Red Data
 
 **Verified on 21 December 2026.** The PET's Untrap is item 0x83.
