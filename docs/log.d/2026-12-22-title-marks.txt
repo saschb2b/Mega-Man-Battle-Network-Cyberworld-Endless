@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-22T15:08:24Z
+* **Update**: game/meta/title-marks.md (one row above the logo, whole and in BN6's colours, and which mark is Bass's), game/fidelity.md (their row), game/looks-earning.md (Hazard's mark), GUIDE.md (the marks named), rom/graphics.md (the marks' palette bank, their width and their pictures), rom/battle.md (the event a deleted Navi sets), research/sources.md (Pink5G's report), code/screens.md (title_marks.c), devtools/scenarios.md (markrow).

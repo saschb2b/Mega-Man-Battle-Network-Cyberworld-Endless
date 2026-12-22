@@ -599,7 +599,7 @@ bool meta_setup_has_choice(void) {
  * matter more to the next run */
 static void earn_marks(bool won) {
 	static const struct { int bit; const char *what; } marks[] = {
-		{ MARK_WIN, "Gregar's mark" }, { MARK_NEST, "Bass's mark" }, { MARK_SECRET, "the S mark" }, { MARK_THREAT, "the disc mark" },
+		{ MARK_WIN, "Gregar's mark" }, { MARK_NEST, "Bass's mark" }, { MARK_SECRET, "the S mark" }, { MARK_THREAT, "ProtoMan's mark" },
 		{ MARK_STD, "the STD COMP mark" }, { MARK_MEGA, "the MEGA COMP mark" }, { MARK_GIGA, "the GIGA COMP mark" },
 	};
 	/* (a Library class complete: every chip of it a run can hold) */
@@ -662,7 +662,7 @@ void meta_run_over(bool won) {
 	open_crosses(true);
 	open_forms(true);
 	earn_marks(won);
-	/* (and MegaMan's colours for what it earned, the disc's Hazard among
+	/* (and MegaMan's colours for what it earned, the top rung's Hazard among
 	 * them: docs/game/looks-earning.md, Earning; he says so at the next start) */
 	unsigned colours = looks_milestones();
 	for (int p = 0; p < LOOK_PALETTES; ++p)
