@@ -31,9 +31,9 @@ static void names(void) {
 }
 
 static void messages(void) {
-	uint8_t query[SHARE_QUERY_BYTES], answer[SHARE_ANSWER_BYTES];
+	/* (byte by byte, as another version of the game will send it) */
+	uint8_t query[SHARE_QUERY_BYTES] = { 'C', 'W', 'R', 'S', 1, 'Q', 0x89, 0xAB, 0xCD, 0xEF }, answer[SHARE_ANSWER_BYTES];
 	uint32_t nonce = 0;
-	share_query_write(query, 0x89ABCDEFu);
 	CHECK(share_query_read(query, sizeof query, &nonce) && nonce == 0x89ABCDEFu);
 	CHECK(!share_query_read(query, sizeof query - 1, &nonce));
 	query[4] = SHARE_VERSION + 1;

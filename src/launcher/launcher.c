@@ -294,20 +294,29 @@ static void activate(int what) {
 /* The cursor's neighbours: the cartridges shown side by side over the
  * buttons (the copy's a row of its own, then the first over the second
  * button and the rest over PLAY), or (held upright) all in one column */
-static int neighbour(int from, int dx, int dy, const LauncherLayout *lay) {
-	bool alt = lay->alt.w > 0, copy = lay->copy.w > 0;
-	if (lay->upright) {
-		int step = dx + dy, at = from + step;
-		if (at == FOCUS_COPY && !copy) at += step;
-		return at < 0 || at >= FOCUSES || (at == FOCUS_ALT && !alt) ? -1 : at;
-	}
-	if (from < SLOTS && dx) return from + dx >= 0 && from + dx < SLOTS ? from + dx : -1;
-	if (from < SLOTS && dy < 0) return -1;
-	if (from < SLOTS) return copy ? FOCUS_COPY : from == 0 && alt ? FOCUS_ALT : FOCUS_PLAY;
+static int next_in_column(int from, int step, bool copy, bool alt) {
+	int at = from + step;
+	if (at == FOCUS_COPY && !copy) at += step;
+	return at < 0 || at >= FOCUSES || (at == FOCUS_ALT && !alt) ? -1 : at;
+}
+
+static int next_to_cart(int from, int dx, int dy, bool copy, bool alt) {
+	if (dx) return from + dx >= 0 && from + dx < SLOTS ? from + dx : -1;
+	if (dy < 0) return -1;
+	return copy ? FOCUS_COPY : from == 0 && alt ? FOCUS_ALT : FOCUS_PLAY;
+}
+
+static int next_to_button(int from, int dx, int dy, bool copy, bool alt) {
 	if (from == FOCUS_COPY) return dy > 0 ? FOCUS_PLAY : dy < 0 ? SLOTS / 2 : -1;
 	if (dy < 0) return copy ? FOCUS_COPY : from == FOCUS_ALT ? 0 : SLOTS - 1;
 	if (from == FOCUS_ALT) return dx > 0 ? FOCUS_PLAY : -1;
 	return dx < 0 && alt ? FOCUS_ALT : -1;
+}
+
+static int neighbour(int from, int dx, int dy, const LauncherLayout *lay) {
+	bool alt = lay->alt.w > 0, copy = lay->copy.w > 0;
+	if (lay->upright) return next_in_column(from, dx + dy, copy, alt);
+	return from < SLOTS ? next_to_cart(from, dx, dy, copy, alt) : next_to_button(from, dx, dy, copy, alt);
 }
 
 static int hit(const LauncherLayout *lay, int x, int y) {

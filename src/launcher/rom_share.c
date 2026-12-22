@@ -7,6 +7,7 @@
  * its name. A call: the slots wanted, the caller's name; answered, once
  * the player has, with 'Y' or 'N'. After 'Y' each file: its slot, its size
  * (32 bits), its bytes; the caller ends with 'D' once it has kept them. */
+#include "rom_share.h"
 #include "rom_share_wire.h"
 
 #include <SDL.h>
@@ -38,11 +39,6 @@ void share_head_write(uint8_t *out, char kind) {
 
 bool share_head_read(const uint8_t *data, char kind) {
 	return !memcmp(data, "CWRS", 4) && data[4] == SHARE_VERSION && data[5] == (uint8_t)kind;
-}
-
-void share_query_write(uint8_t out[SHARE_QUERY_BYTES], uint32_t nonce) {
-	share_head_write(out, 'Q');
-	share_put32(out + 6, nonce);
 }
 
 bool share_query_read(const uint8_t *data, size_t n, uint32_t *nonce) {
@@ -81,6 +77,11 @@ static struct {
 	uint32_t said_no;        /* the address whose player declined */
 } S;
 
+static void query_write(uint8_t out[SHARE_QUERY_BYTES], uint32_t nonce) {
+	share_head_write(out, 'Q');
+	share_put32(out + 6, nonce);
+}
+
 /* A host's answer: known already, or in a free place */
 static void heard(const SharePeer *who, uint32_t now) {
 	int i = 0;
@@ -112,7 +113,7 @@ void share_search(uint16_t port, bool local) {
 	if (!S.asked || now - S.asked >= SHARE_SEARCH_MS) {
 		uint8_t query[SHARE_QUERY_BYTES];
 		uint32_t to[8];
-		share_query_write(query, S.nonce);
+		query_write(query, S.nonce);
 		int n = share_targets(to, 8, local);
 		for (int i = 0; i < n; ++i) share_sendto(S.sock, query, sizeof query, to[i], port);
 		S.asked = now | 1;

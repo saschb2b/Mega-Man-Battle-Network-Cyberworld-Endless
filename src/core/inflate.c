@@ -206,7 +206,7 @@ static int dynamic(Inf *s) {
 	int nlen = bits(s, 5) + 257, ndist = bits(s, 5) + 1, ncode = bits(s, 4) + 4;
 	if (s->bad) return 2;
 	if (nlen > MAXLCODES || ndist > MAXDCODES) return -3;
-	short lengths[MAXLCODES + MAXDCODES];
+	short lengths[MAXLCODES + MAXDCODES] = { 0 };
 	int err = code_lengths(s, lengths, nlen, ndist, ncode);
 	if (err) return err;
 	if (lengths[256] == 0) return -9;

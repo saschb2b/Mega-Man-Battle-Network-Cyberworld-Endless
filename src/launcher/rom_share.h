@@ -114,7 +114,6 @@ void share_name_clean(const char *raw, size_t n, char out[SHARE_NAME]);
 #define SHARE_QUERY_BYTES 10
 #define SHARE_ANSWER_BYTES 33
 #define SHARE_CALL_BYTES 27
-void share_query_write(uint8_t out[SHARE_QUERY_BYTES], uint32_t nonce);
 bool share_query_read(const uint8_t *data, size_t n, uint32_t *nonce);
 void share_answer_write(uint8_t out[SHARE_ANSWER_BYTES], uint32_t nonce, unsigned have, uint16_t port, const char *name);
 bool share_answer_read(const uint8_t *data, size_t n, uint32_t nonce, unsigned *have, SharePeer *from);
