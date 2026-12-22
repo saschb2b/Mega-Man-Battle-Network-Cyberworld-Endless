@@ -285,7 +285,7 @@
 #define BN6_OBJ_SPAWNERS      0x0803483Cu /* InternetSpawnMapObjectJumptable: per-group spawn routines */
 #define BN6_SONG_NAVI_CUSTOMIZER 0x1E      /* the NaviCust screen's theme (bn6f's SONG_NAVI_CUSTOMIZER, played at 0x08137590): the Net Square's music */
 #define BN6_MAP_MUSIC         0x080360E4u /* per chapter (GameState+7): (group, per-map song bytes) entries of 8 bytes, ending 0xFF */
-#define BN6_MAP_MUSIC_LISTS   3           /* its lists, one a chapter */
+#define BN6_MAP_MUSIC_LISTS   3           /* its first lists, chapters 0x00-0x02 (it goes on to 0x62): the ones the engine points at its own */
 #define BN6_MYSTERY_DATA      0x080A484Cu /* InternetMysteryDataMapGroupEntries: (group, per-map lists), ends with 1 */
 #define BN6_MYSTERY_PICKS     0x02004348u /* per flag 0x1400+n: chosen placement and content */
 

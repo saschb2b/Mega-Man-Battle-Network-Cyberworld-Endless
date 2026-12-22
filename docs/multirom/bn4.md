@@ -558,7 +558,8 @@ The PET's Jukebox plays all 34 where BN4's ROM is read (11 November
 battles' records, its code and every script's music command, read from
 the ROM by `tools/bn4_songs.py` ([BN4 Red Sun's tables](../rom/bn4.md), Where BN4 plays its songs; the
 names and how each is known in [The PET](../game/pet.md), The Jukebox). Its 0x00 is
-its title, not silence; nothing in Red Sun starts 0x10, 0x11 or 0x20.
+its title, not silence; 0x10, 0x11 and 0x20 play in its ToyRobo, Meteor
+and Dracky comps, from the chapters that open them.
 
 ## Its sounds
 

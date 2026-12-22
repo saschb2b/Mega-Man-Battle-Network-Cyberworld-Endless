@@ -10,6 +10,8 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   and two ran into the name. Bass's emblem marks the endless net's Nest and
   ProtoMan a win on threat 10: the two had each other's picture. Thanks to
   Pink5G.
+- **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine
+  A Stranger. It has the mine's name now and sits with the towns.
 
 ## 0.29.2 (2026-12-21)
 

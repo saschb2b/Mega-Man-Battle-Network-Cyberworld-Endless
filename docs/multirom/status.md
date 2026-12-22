@@ -211,15 +211,15 @@ graphic, branch of a script or undocumented data block has been found.
   none of those yet.
 - [x] Its areas' themes, from its own map-music lists: ACDC Area, Oran
   Area, SciLab and End Area its net theme (song 0x13), its Undernet and
-  Nebula Area its Undernet's (0x14). Its lists name no other song for any
-  of its net areas: 0x13 for ACDC Area, the other areas' maps group 0x86
-  holds (ACDC Area 3, Oran Area 3, SciLab 3, End Area 2 and 5), its
-  homepages and its object comps, 0x14 for the Undernet and Nebula Area,
-  0x10 for its first comp (group 0x80). Oran Area, SciLab and End Area's
-  own groups (0x91-0x93) are in no list: a warp into them stops the music
-  (song 0x63, as in BN6), and how BN5's own ways between its areas keep a
-  theme playing there is not traced; End Area's maps that are listed (2
-  and 5) play 0x13, its theme here. The rest of its music its scripts and
+  Nebula Area its Undernet's (0x14). Every chapter's list was read (22
+  December 2026): they name no other song for any
+  of its net areas. 0x13 plays in ACDC Area, Oran Area, SciLab and End
+  Area (groups 0x90-0x93, each from the chapter that opens it), the
+  maps of theirs group 0x86 holds (ACDC Area 3, Oran Area 3, SciLab 3,
+  End Area 2 and 5), its homepages and its object comps, 0x14 in the
+  Undernet and Nebula Area, and each scenario comp has its own (0x10,
+  0x11, 0x20, 0x21, 0x12: groups 0x80-0x84). Double Team DS's own lists
+  say the same. The rest of its music its scripts and
   code start, every one traced ([BN5's maps, songs, text and objects](../rom/bn5-world.md), Where BN5 plays its
   songs); three of them play in a run where BN5 plays them (BN5's music in
   a run, below).

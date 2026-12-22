@@ -45,6 +45,30 @@ an RMS of at least 10% of that signal for the differences between
 consecutive samples on each channel. Raising volume alone would leave
 the old ratio of 7.1% unchanged.
 
+**Why it does not sound like the cartridge.** A player asked in
+[discussion #1355](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions/1355).
+Every song is the right one ([its own map lists](../rom/bn5-ds.md) say
+so), but a DS arrangement does not fit BN6's sound engine. 22 of the 40
+songs have nine to twelve parts and the converter keeps the first eight.
+BN6 sounds four sampled voices at once, and by their lengths alone more
+than four notes sound together for 68% of The Net (`0x13`), 99% of
+Undernet, 93% of Virus Busting and 92% of Boss Battle. Melodic samples come
+down to 4 kHz. The parts' own priorities, vibrato and the DS's volume
+curve are dropped.
+
+What each limit costs was measured on 22 December 2026 with a model of
+the DS sound driver. It played 25 seconds of five songs (`0x13` to `0x16`
+and `0x21`) whole, then under our limits, then with one limit lifted at a
+time, and the levels in third-octave bands over time were compared with
+the whole arrangement's. Under all our limits their correlation is 0.67.
+Lifted alone, eight voices give 0.81, the volume curve with the priorities
+0.70 and full-rate samples 0.66. Twelve voices with the curve and the
+priorities give 0.83, and full-rate samples on top of them 0.99. So the
+voices come first, then the samples. Inside BN6's engine more voices cost
+the core's processor time, and larger samples the last 17 KB of the song
+region. *Assumed:* the model follows the driver as emulator authors
+describe it. It was not compared with a DS.
+
 Each DS effect selects from a compact table of voices. For a sequence
 with one program change, the table starts at that voice. This lets
 `xsong` copy just the one entry. A drum kit also has one copy per source
