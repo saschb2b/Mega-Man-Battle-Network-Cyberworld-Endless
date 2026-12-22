@@ -263,6 +263,16 @@ void mick_program(int i, int x, int y) {
 			}
 }
 
+/* Not across anybody's eyes: over them, or below at the top of the picture */
+static int beside_eyes(const MickRoom *m, int u, int v, int half) {
+	for (int i = 0; i < m->people; ++i) {
+		const MickPoint e = mick_look_from(m, &m->shy[i]);
+		if (i == m->who || m->shy[i].doing != SHY_HIDING || SDL_abs(e.x - u) > half + 6 || v < e.y - 10 || v > e.y + 5) continue;
+		v = e.y > 18 ? e.y - 12 : e.y + 7;
+	}
+	return v;
+}
+
 /* One line at a time, over whoever says it. Mick whispers over all of it. */
 void mick_words_draw(const MickRoom *m, int x, int y) {
 	const char *s = mick_line(m);
@@ -273,8 +283,8 @@ void mick_words_draw(const MickRoom *m, int x, int y) {
 	if (t->doing == SHY_HIDING && t->spot < MICK_SPOTS) v = m->spot[t->spot].at.y - mick_thing_top(m->spot[t->spot].thing) - 17;
 	if (t->way == WAY_HEEL && t->doing == SHY_HIDING) v = m->spot[t->spot].at.y - 8;
 	if (t->way == WAY_SEAT && t->doing == SHY_HIDING) v -= 13;
-	if (t->doing == SHY_SAFE) v -= 9;   /* (over what they hold up) */
+	if (t->doing == SHY_SAFE || t->doing == SHY_LEAVING) v -= 9;   /* (over what they hold up) */
 	if (t->way == WAY_SIGN && m->lift) v -= 14;
 	u = SDL_max(half, SDL_min(u, 240 - half));
-	cafe_caption(x + u, y + SDL_max(v, 5), s, false);
+	cafe_caption(x + u, y + SDL_max(beside_eyes(m, u, v, half), 5), s, false);
 }

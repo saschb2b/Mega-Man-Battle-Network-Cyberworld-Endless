@@ -176,22 +176,28 @@ static void eyes(int x, int y, int how, int px, int py) {
 	}
 }
 
+/* Over the top of their thing, or beside it as soon as they step out */
+MickPoint mick_look_from(const MickRoom *m, const MickShy *s) {
+	int u = s->x / MICK_PX, v = s->y / MICK_PX - 22;
+	if (s->doing == SHY_HIDING && s->spot < MICK_SPOTS) {
+		int out = mick_out(s);
+		if (out <= 4) v = m->spot[s->spot].at.y - mick_thing_top(m->spot[s->spot].thing) - 4;
+		u += s->side * out;
+	} else if (s->doing == SHY_HIDING && s->way == WAY_SEAT) v -= SEATED_UP;
+	return (MickPoint){ (int16_t)u, (int16_t)v };
+}
+
 /* Shut tight, a thin wary line, big and round: nothing else says how near
  * somebody is to coming out. */
 static void glance(const MickRoom *m, const MickShy *s, int x, int y) {
-	int u = s->x / MICK_PX, v = s->y / MICK_PX - 22, how = ROUND;
-	int px = m->x > s->x + 20 * MICK_PX ? 1 : m->x < s->x - 20 * MICK_PX ? -1 : 0, py = m->y / MICK_PX > v + 34 ? 1 : 0;
+	const MickPoint from = mick_look_from(m, s);
+	int u = from.x, v = from.y, how = ROUND;
+	int px = m->x > s->x + 20 * MICK_PX ? 1 : m->x < s->x - 20 * MICK_PX ? -1 : 0, py = m->y / MICK_PX > s->y / MICK_PX + 12 ? 1 : 0;
 	if (s->doing == SHY_RUNNING) {
 		eyes(x + u, y + v - (s->age < AIR ? hop(s->age) : s->age / 4 % 2), BIG, 0, 0);
 		return;
 	}
 	bool look = s->left && s->clue == CLUE_EYES, dark = m->over && mick_pool(m) == 0;
-	if (s->spot < MICK_SPOTS) {
-		int out = mick_out(s);
-		v = m->spot[s->spot].at.y - mick_thing_top(m->spot[s->spot].thing) - 4;
-		if (out > 4) v = s->y / MICK_PX - 22;
-		u += s->side * out;
-	} else if (s->way == WAY_SEAT) v -= SEATED_UP;
 	if (dark) { if ((m->over + 23 * (int)(s - m->shy)) % 60 < 6) return; how = BIG; py = 0; }
 	else if (s->way == WAY_PRESENT) return;
 	else if (s->way == WAY_MAP && !look) return;

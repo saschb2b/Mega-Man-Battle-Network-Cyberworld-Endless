@@ -109,7 +109,8 @@ const char *mick_tell(int out, int tonight, bool met, bool back) {
 	static char line[512];
 	if (back) return out ? "They left this with me.|They were too shy to wait." : "...They're still not looking at you.";
 	if (!out) return "@M Nobody came out...|@K They looked at you,though!|Three times. I counted.";
-	snprintf(line, sizeof line, "%s%s", met ? farewell[tonight % PATROL_PASSENGERS] : "One of them's still in there.|@K I'll sit here! I've got ALL day!",
+	const char *left = out == 1 ? "Two of them are still in there.|@K I'll sit here! I've got ALL day!" : "One of them's still in there.|@K I'll sit here! I've got ALL day!";
+	snprintf(line, sizeof line, "%s%s", met ? farewell[tonight % PATROL_PASSENGERS] : left,
 		out == 1 ? "|...This was in the light. It's yours." : "|They put these in the light.|...Take one. They're watching.");
 	return line;
 }
@@ -133,6 +134,7 @@ const char *mick_news(int out) {
 	switch (out) {
 	case MICK_WANTED: return "All three got home.|@M Did they say anything?|They waved. From behind a tree.";
 	case 0: return "They still won't come out.|@K But they know my name! They yelled GO AWAY,MICK!";
+	case 1: return "Two of them are still in there.|@K I read them my comics!|@M Through the door!?|@K One laughed! ONCE!";
 	default: return "One of them's still in there.|@K I read him my comics!|@M Through the door!?|@K He laughed! ONCE!";
 	}
 }

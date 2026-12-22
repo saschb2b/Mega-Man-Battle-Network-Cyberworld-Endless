@@ -30,6 +30,8 @@ void mick_eyes(const MickRoom *m, int x, int y);
 void mick_sit(int face, int pal, int pose, int x, int y, int jump);
 void mick_navi(int face, int pal, int pose, int frame, int x, int y);
 int mick_face(const MickRoom *m, const MickShy *s);
+/* Where somebody looks out from, in the room */
+MickPoint mick_look_from(const MickRoom *m, const MickShy *s);
 /* Those in front: Mick's Navi, MegaMan, and who was brought home earlier */
 void mick_front(const MickRoom *m, int x, int y);
 
