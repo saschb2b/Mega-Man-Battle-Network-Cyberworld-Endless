@@ -359,13 +359,6 @@ void audio_song_stop(int rom, int song) {
 	unlock();
 }
 
-void audio_song_fade(int rom, int song, int speed) {
-	if (!dev && !offline) return;
-	lock();
-	mp2k_song_fade_in(rom, song, speed);
-	unlock();
-}
-
 void audio_pet_start(int rom, int song) {
 	if (!audio_on()) return;
 	lock();
@@ -437,7 +430,10 @@ void audio_theme_start(int rom, int song, int share) {
 }
 
 void audio_theme_fade(int speed) {
-	if (theme.on) audio_song_fade(theme.rom, theme.song, speed);
+	if (!theme.on) return;
+	lock();
+	mp2k_song_fade_in(theme.rom, theme.song, speed);
+	unlock();
 }
 
 void audio_theme_stop(void) {
