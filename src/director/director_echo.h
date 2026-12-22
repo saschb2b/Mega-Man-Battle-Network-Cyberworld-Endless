@@ -37,6 +37,8 @@ void echo_battle_start(void);
 void echo_battle_end(bool won);
 void echo_update(void);
 bool echo_pending(void);
+/* The last run calls on this layer, now or as soon as MegaMan has arrived */
+bool echo_calls(void);
 bool echo_core(void);
 bool echo_copied_face(void);
 int echo_signature(void);
@@ -55,6 +57,7 @@ bool rescue_saved(void);
 void rescue_begin(void);
 void rescue_battle_end(bool won);
 bool rescue_pending(void);
+bool rescue_calls(void);
 int rescue_update(bool wait);
 void rescue_describe(FILE *f);
 const char *rescue_offer(const char *foe, int hp);

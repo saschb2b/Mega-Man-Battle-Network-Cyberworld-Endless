@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Last one back"
-description: "Dad trusts each of Lan’s friends with a job on the deep Net. Follow the rescue drill and four other assignments from town to the café."
+description: "Dad trusts each of Lan’s friends with a job on the deep Net. Follow the rescue drill, the cornered Navis who pay with GutsMan’s chip on every dive, and four other assignments."
 tags: [game, design, events, friends, netcafe]
 status: draft
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T23:10:24Z }
@@ -13,8 +13,10 @@ sources:
     author: human:saschb2b
   - resource: "Owner’s choice of optional meetings with a reply that changes the reunion and the next café visit"
     author: human:saschb2b
-  - resource: "src/director/patrol.c, duty_words.c, patrol_words.c, patrol_draw.c and tests/scenarios/netcafe.py"
-    title: "The rescue drill, the walk and the passengers"
+  - resource: "Owner’s approval of 22 December 2026 of a real fight on 7 and 16 for GutsMan’s chip, for that dive alone, and his reminder that players come back to a finished friendship and still expect something"
+    author: human:saschb2b
+  - resource: "src/director/patrol.c, patrol_rescue.c, patrol_floor.c, duty_words.c, patrol_words.c, patrol_lines.c, patrol_draw.c and tests/scenarios/netcafe.py"
+    title: "The rescue drill, the cornered Navis and the walk back up"
   - resource: "docs/research/lan-and-friends.md and docs/research/friendship-in-games.md"
     title: "ACDC BBS posts, the kids’ plans after graduation and the split fight in BN5"
   - resource: "docs/game/netcafe.md and src/director/friend_words.c"
@@ -64,6 +66,10 @@ the snapshot after a win, loss or retreat. HP, chips, currency,
 battle counts and the route stay as they were. Try again after a
 loss or leave the club to it.
 
+L and R turn MegaMan between the two flanks, so no button is left to
+ask for the Custom screen. [It opens by itself](liberation/building/battle-field.md)
+on a full gauge, as on a dark layer.
+
 After a win, GutsMan immediately loses sight of the volunteer.
 
 > **Navi** · You told me to follow you!
@@ -88,25 +94,109 @@ If they’re rivals GutsMan calls a race in the wrong direction. If
 they’re partners he admits why he came back. He links up again.
 MegaMan moves freely and fights the guardian himself.
 
-## On the way up
+## This isn't practice
 
-After the reunion, look for GutsMan on rescue duty on layers
-**7 and 16** of the 19-layer cycle. Leave room for the rival on the
-second floor of each act. Skip side routes, dark layers, duels, typed
-seeds, shared and weekly dives, and arrivals without a safe meeting
-place. A gold spark arcs out of MegaMan and GutsMan materialises
-beside the passenger. Stop for a chat and watch the pair jack out.
-GutsMan waits for his passenger to disappear before leaving.
+Once the club has practised, somebody gets cornered on **7 and 16** of
+the 19-layer cycle. Every dive, however long GutsMan has been a friend.
+A lost Navi stands on the lip of the arrival platform with a virus on
+either side of him. A gold spark arcs out of MegaMan and GutsMan
+appears beside him. Before the reunion he’s already there on his own.
 
-Six conversations rotate with the dive seed and cycle. One traveller
-recognises the club’s map. A delivery Navi has a birthday present
-from last year. One just wants GutsMan to keep saying “Almost there!”
-even when they both know how far it is.
+> **Navi** · I KNEW I should’ve turned left!
+>
+> **GutsMan** · Pick a side! I’ll hammer the other one!
 
-The school reply, drill outcome and reunion live in the friendship
-file across dives. The passenger belongs to this layer. Nothing gets
-added to the map, the folder or the loot table. A possible GutsMan
-chip progression is still an open question.
+Help or walk past. The green arrow over a virus shows which one the
+question is about. Two of the chosen kind stand in front of MegaMan and
+one of the other behind him. GutsMan hammers that one in the opening
+exchange. The rest is MegaMan’s, on the same Surrounded field as the
+drill but with the run’s own HP, folder and RESULT.
+
+* **Win.** The Navi jumps for joy, GutsMan counts to three and says
+  thanks with a chip.
+* **Run.** The viruses stay where they are. GutsMan calls MegaMan back.
+* **Get deleted.** The dive’s over. GutsMan gets the others home.
+
+### What it’s worth
+
+| Layer | Against | GutsMan’s punch | Or GutsMan himself |
+| --- | --- | --- | --- |
+| 7 | Two families at the strength of act 3’s Servers | GutPnch2, 140 | GutsMan, 80 |
+| 16 and further down | The same for the act there | GutPnch3, 180 | GutsMnSP, 100 without a deletion time from BN4 |
+
+The first rescue pays with the punch. From the second Navi home on,
+GutsMan offers himself beside it. One of the two, on the
+[reward pick’s screen](reward-pick.md). Both come from the player’s
+BN4 and take a code the folder can use. A folder already full of
+GutPnch2 gets GutPnch3.
+
+The chip belongs to this dive like any other found on it. The friendship
+decides who turns up. The layer decides how strong his thanks are. That
+keeps the [meta to variety](core-loop.md) even though friends stay for
+good. Players win 93% of guardian battles, so the chip has a price:
+HP, right before act 3’s layers. GutsMan’s Navi chip alone would have
+been weaker than BlastMan’s 120 from act 1. That’s why his punch leads.
+
+What it costs, measured on 22 December 2026 with the test autopilot, its
+starting folder and 1000 HP, 40 seeds on layer 7:
+
+| Battle | HP lost, median | Mean |
+| --- | --- | --- |
+| Ordinary | 100 | 224 |
+| Rescue, both sides together | 145 | 216 |
+| Rescue, the easier side | 45 | 106 |
+| Rescue, the harder side | 310 | 326 |
+| A Server’s | 180 | 268 |
+
+So a rescue sits between an ordinary battle and a Server’s, and which
+flank to leave to GutsMan is a real question. The autopilot is a poor
+fighter. Only the order says something about a player.
+
+### Somebody new every time
+
+Twelve Navis take turns, one after another from dive to dive. Each has a
+cry for help, a story on the way back up and a word GutsMan passes on
+at the [café](netcafe.md). One put up a warning sign for himself. A
+delivery Navi has a birthday present from last year. A HeelNavi offers
+his only BugFrag. After the last one the first gets lost again.
+
+GutsMan also remembers how the last rescue ended.
+
+| Last time | He starts with |
+| --- | --- |
+| Never been | This isn’t practice! |
+| Everybody home | Another one! |
+| MegaMan deleted | You’re OK!! |
+| Walked past | You ran right past us last time! |
+
+After a rescue he keeps a seat at the café until MegaMan has heard how
+it went. Dex keeps the count in class 6-1 and Mick draws a map for each.
+
+### Where they stand
+
+No one appears on side routes, dark layers, duels, typed seeds, or on
+shared and weekly dives. The second floor of each act is
+[ProtoMan’s](rival.md). On the layer where the last dive ended
+[the last run calls first](progression/structure.md#the-fight-he-lost).
+Everybody else appears once that’s settled.
+
+`patrol_rescue.c` looks for a corner within two panels of the arrival.
+The Navi goes in its tip and the viruses on the two panels beside it, off
+MegaMan’s feet, off the services and inside the first picture where the
+floor allows it. `patrol_floor.c` floods the floor with and without
+them and turns down any corner that would cut off a way. On 600 layers
+(seeds 1 to 100 on 7, 16, 26, 35, 45 and 54) it found one every time.
+They have no object on the map. MegaMan goes round them, covers them
+from the front and disappears behind them. BN6’s own fades take them
+along.
+
+The count of Navis, how the last one ended and what GutsMan has yet to
+tell live in the friendship file. The layer’s own flags remember the
+win and the chip. A CONTINUE in the middle of the thanks picks up with
+“Where were we?” and pays once.
+
+A test set without BN4 has no chip to give. There GutsMan has found
+his passenger in time and only stops for a chat.
 
 ## Why Dad calls each friend
 
@@ -131,14 +221,13 @@ the Net. There’s no need to change a habit or win a game.
 | --- | --- | --- |
 | Mayl and Roll or Mick and his Navi | 1 | 10 |
 | Yai and Glide or Tab and his Navi | 4 | 13 |
-| Dex and GutsMan after the drill and the turn | 7 | 16 |
+| Dex and GutsMan after the drill | 7 | 16 |
 
 These are positions in a 19-layer cycle. One friend can visit an
 entrance. A new dive or cycle can give the other friend first turn.
 A pending reunion takes priority over a later hello. The drill can
-still take place at an unclaimed ordinary entrance. The second floor
-of each act is ProtoMan’s. The same exclusions as for [the rescue
-patrol](#on-the-way-up) apply.
+still take place at an unclaimed ordinary entrance. The same exclusions
+as for [the cornered Navis](#where-they-stand) apply.
 
 Walk on or close the question to leave it open. Both replies work.
 The answer lives in the friendship preview, so a later dive can pick
@@ -148,9 +237,10 @@ the next friend. Their café greetings wait independently until the
 two sit down together. After that, a short visit on the deeper floor
 shows how the job is going.
 
-These four visits leave the battle, route, inventory and rewards
-alone. Nobody opens an existing lock. The choices change what
-somebody does next and what they remember about MegaMan.
+For now these four visits leave the battle, route, inventory and
+rewards alone. Nobody opens an existing lock. The choices change what
+somebody does next and what they remember about MegaMan. A short run
+ends at 9 and never sees the second meeting.
 
 ### Dex and GutsMan bring people home
 
@@ -220,5 +310,11 @@ night. It’s always cold when he gets back from a delivery.
 
 One possibility for a later story is to let GutsMan escort Roll’s
 caller. The traveller could tell Glide where they lost their way.
-For now each story stands on its own. Chip variants, depth thresholds
-for rewards and any battle benefits remain open for a separate decision.
+For now each story stands on its own.
+
+The other four are meant to help a dive, too, once GutsMan’s rescues
+have been played. The idea agreed with the owner is a price for almost
+everything: Roll’s chip or a program from Mick’s Navi in place of another
+Dive Gift, one of three good chips from Tab’s counter for Zenny, and
+the act’s Mystery Data on the map from Glide for free. None of it is
+built.

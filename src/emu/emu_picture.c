@@ -48,7 +48,16 @@ static int shade_hour;
 static bool shade_box;
 static uint32_t shade(uint32_t c, int y) { return tinted(c, shade_hour, shade_box && y >= TINT_BOX_TOP); }
 
-static SDL_Texture *tex;
+static SDL_Texture *tex, *front;
+/* on the 3DS in the canvas's order, so the copy onto it converts
+ * nothing: mGBA's red and blue swapped here, where a computer's GPU
+ * converts them */
+#ifdef __3DS__
+#define PICTURE_FORMAT SDL_PIXELFORMAT_ARGB8888
+static bool as_canvas;   /* the kept frame is in that order already */
+#else
+#define PICTURE_FORMAT SDL_PIXELFORMAT_ABGR8888
+#endif
 
 void emu_picture_prepare(void) {
 	pet_menu_label();
@@ -103,16 +112,8 @@ static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t
 #endif
 
 void emu_picture_draw(int x, int y) {
-	/* (on the 3DS in the canvas's order, so the copy onto it converts
-	 * nothing: mGBA's red and blue swapped here, where a computer's GPU
-	 * converts them) */
-#ifdef __3DS__
-	const Uint32 format = SDL_PIXELFORMAT_ARGB8888;
-#else
-	const Uint32 format = SDL_PIXELFORMAT_ABGR8888;
-#endif
 	if (!tex) {
-		tex = SDL_CreateTexture(P.renderer, format, SDL_TEXTUREACCESS_STREAMING, EMU_W, EMU_H);
+		tex = SDL_CreateTexture(P.renderer, PICTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, EMU_W, EMU_H);
 		SDL_SetTextureScaleMode(tex, SDL_ScaleModeNearest);
 		SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
 	}
@@ -156,6 +157,7 @@ void emu_picture_draw(int x, int y) {
 	bool battle_3d = stereo_scene_battle();
 	if (battle_3d) stereo_scene_battle_floor(px, v);
 	to_3ds_argb(px, v, stereo_scene_sprites(), stereo_scene_sky(), battle_3d, out ? out : px);
+	as_canvas = !out;
 	if (out) return;
 #elif defined(__PSP__)
 	/* The PSP displays the canvas alone. Drop the unused 3D buffers. */
@@ -169,4 +171,37 @@ void emu_picture_draw(int x, int y) {
 #endif
 	SDL_Rect dst = { x, y, EMU_W, EMU_H };
 	PART("picture: onto the canvas", SDL_UpdateTexture(tex, NULL, px, EMU_W * 4); SDL_RenderCopy(P.renderer, tex, NULL, &dst));
+}
+
+/* (a kept pixel of the frame as the canvas takes it, opaque: a standing
+ * sprite's depth on the 3DS; clear where voxel mode drew the floor) */
+static uint32_t front_pixel(uint32_t c) {
+#ifdef __3DS__
+	if (!as_canvas) c = (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
+	return c | 0xFF000000u;
+#else
+	return c;
+#endif
+}
+
+void emu_picture_front(int x, int y, const SDL_Rect *box, const uint8_t *mask) {
+	enum { MOST = 64 };
+	static uint32_t cut[MOST * MOST];
+	const SDL_Rect all = { 0, 0, EMU_W, EMU_H };
+	SDL_Rect b;
+	if (!SDL_IntersectRect(box, &all, &b) || b.w > MOST || b.h > MOST) return;
+	if (!front) {
+		front = SDL_CreateTexture(P.renderer, PICTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, MOST, MOST);
+		SDL_SetTextureScaleMode(front, SDL_ScaleModeNearest);
+		SDL_SetTextureBlendMode(front, SDL_BLENDMODE_BLEND);
+	}
+	const uint32_t *px = platform_pixels();
+	for (int j = 0; j < b.h; ++j)
+		for (int i = 0; i < b.w; ++i) {
+			int at = (b.y + j) * EMU_W + b.x + i;
+			cut[j * b.w + i] = mask[at] ? front_pixel(px[at]) : 0;
+		}
+	SDL_Rect src = { 0, 0, b.w, b.h }, dst = { x + b.x, y + b.y, b.w, b.h };
+	SDL_UpdateTexture(front, &src, cut, b.w * 4);
+	SDL_RenderCopy(P.renderer, front, &src, &dst);
 }

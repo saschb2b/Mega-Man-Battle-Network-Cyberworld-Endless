@@ -458,6 +458,26 @@ static bool resume_home(void) {
 	return true;
 }
 
+/* Another build's layer: its flags and Mystery Data picks forgotten, and in
+ * from the start. (A gift taken stays taken, and a guardian beaten stays
+ * beaten, his Guardian Data shown or taken, his exit open: they are the
+ * run's, not the layer's; a playtester's run saved beside ElementMan's open
+ * exit would have met him again, his Guardian Data twice) */
+static void forget_layer(void) {
+	static const int flags[] = { LAYER_VAULT_FLAG, LAYER_OFFICIAL_FLAG, LAYER_DUEL_CALLED_FLAG, LAYER_PCODE_FLAG, LAYER_NUMBER_SEALED_FLAG,
+		LAYER_SERVER_WON_FLAG, LAYER_SERVER_TAKEN_FLAG, LAYER_RESCUE_WON_FLAG, LAYER_RESCUE_PAID_FLAG };
+	for (int f = MAPSLOT_MD_FLAG; f <= LAYER_HEAL_TOLD_FLAG; ++f)
+		if (f != LAYER_GIFT_FLAG && (f < LAYER_BOSS_GONE_FLAG || f > LAYER_EXIT_OPEN_FLAG)) flag_clear(f);
+	for (unsigned k = 0; k < sizeof flags / sizeof *flags; ++k) flag_clear(flags[k]);
+	/* (a tournament on it not entered, as he is in from the start) */
+	for (int f = LAYER_TOURNEY_IN_FLAG; f <= LAYER_TOURNEY_LOST_FLAG; ++f) flag_clear(f);
+	for (int f = LAYER_RELAY_IN_FLAG; f <= LAYER_RELAY_TAKEN_FLAG; ++f) flag_clear(f);
+	for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
+	for (int i = 0; i <= LAYER_GIFT_FLAG - MAPSLOT_MD_FLAG; ++i) { uint8_t z[2] = { 0, 0 }; emu_write(BN6_MYSTERY_PICKS + 2 * (uint32_t)i, z, 2); }
+	emu_write32(BN6_PLAYER_X, (uint32_t)D.start_x << 16);
+	emu_write32(BN6_PLAYER_Y, (uint32_t)D.start_y << 16);
+}
+
 bool director_resume(void) {
 	drop_events();
 	held_forget();
@@ -512,31 +532,7 @@ bool director_resume(void) {
 		 * after a CONTINUE said the rest at once, a dozen boxes with no
 		 * word of where they were (session 64) */
 		flag_clear(LAYER_TOLD_FLAG);
-		if (!same) {
-			/* another build's layer: its flags and Mystery Data picks
-			 * forgotten, and in from the start */
-			/* (a gift taken stays taken, and a guardian beaten stays
-			 * beaten, his Guardian Data shown or taken, his exit open:
-			 * they are the run's, not the layer's; a playtester's run
-			 * saved beside ElementMan's open exit would have met him
-			 * again, his Guardian Data twice) */
-			for (int f = MAPSLOT_MD_FLAG; f <= LAYER_HEAL_TOLD_FLAG; ++f)
-				if (f != LAYER_GIFT_FLAG && (f < LAYER_BOSS_GONE_FLAG || f > LAYER_EXIT_OPEN_FLAG)) flag_clear(f);
-			flag_clear(LAYER_VAULT_FLAG);
-			flag_clear(LAYER_OFFICIAL_FLAG);
-			flag_clear(LAYER_DUEL_CALLED_FLAG);
-			flag_clear(LAYER_PCODE_FLAG);
-			flag_clear(LAYER_NUMBER_SEALED_FLAG);
-			flag_clear(LAYER_SERVER_WON_FLAG);
-			flag_clear(LAYER_SERVER_TAKEN_FLAG);
-			/* (a tournament on it not entered, as he is in from the start) */
-			for (int f = LAYER_TOURNEY_IN_FLAG; f <= LAYER_TOURNEY_LOST_FLAG; ++f) flag_clear(f);
-			for (int f = LAYER_RELAY_IN_FLAG; f <= LAYER_RELAY_TAKEN_FLAG; ++f) flag_clear(f);
-			for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
-			for (int i = 0; i <= LAYER_GIFT_FLAG - MAPSLOT_MD_FLAG; ++i) { uint8_t z[2] = { 0, 0 }; emu_write(BN6_MYSTERY_PICKS + 2 * (uint32_t)i, z, 2); }
-			emu_write32(BN6_PLAYER_X, (uint32_t)D.start_x << 16);
-			emu_write32(BN6_PLAYER_Y, (uint32_t)D.start_y << 16);
-		}
+		if (!same) forget_layer();
 		/* a state saved while the jack-in still held MegaMan (runs from
 		 * before the checkpoint waited for him): the game's own release
 		 * would never come, so it is done here */
@@ -549,6 +545,7 @@ bool director_resume(void) {
 		tourney_resume();
 		relay_resume();
 		crosstalk_resume();
+		patrol_resume();
 		/* (a liberation's board as it stood: its panels, units and phase) */
 		if (same) lib_resume();
 		else lib_camera_mend();

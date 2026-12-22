@@ -324,7 +324,7 @@ static void describe_gift(FILE *f, const PickChoice *c) {
  * what that row is (`pickof` chip, program, hp or skip), and whether an A
  * would take it yet. Reads alone. */
 void director_pick_describe(FILE *f) {
-	static const char *const kinds[PICK_KINDS] = { "draft", "vault", "order", "official", "server", "copy", "gift", "relay" };
+	static const char *const kinds[PICK_KINDS] = { "draft", "vault", "order", "official", "server", "copy", "gift", "relay", "friend" };
 	static const char *const what[3] = { "chip", "program", "hpmemory" };
 	static const char *const of[3] = { "chip", "program", "hp" };
 	if (!RP.up) return;

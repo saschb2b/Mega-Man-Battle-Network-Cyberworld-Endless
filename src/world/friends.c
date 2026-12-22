@@ -21,7 +21,7 @@ static bool preview;
 
 void friends_load(bool enabled) {
 	preview = enabled;
-	if (!preview || !save_read_blob(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship))
+	if (!preview || !save_read_blob_upto(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship))
 		friendship = (FriendProgress){ 0 };
 }
 
@@ -75,11 +75,13 @@ int friend_seated(int place) {
 static void company(void) {
 	int n = 0, saved = friendship.seat - 1;
 	if (friend_known(saved)) table[n++] = saved;
+	/* (GutsMan just back from a rescue has something to tell) */
+	if (friendship.news && saved != FRIEND_GUTS && friend_known(FRIEND_GUTS)) table[n++] = FRIEND_GUTS;
 	/* Leave each pair a chance to meet at the other counter. */
 	static const int order[] = { FRIEND_ROLL, FRIEND_GUTS, FRIEND_MICK, FRIEND_GLIDE, FRIEND_TAB };
 	for (int k = 0; k < FRIEND_COUNT && n < FRIEND_SEATS; ++k) {
 		int i = order[(friendship.turn + k) % FRIEND_COUNT];
-		if (i != saved && friend_known(i)) table[n++] = i;
+		if (i != saved && friend_known(i) && !(friendship.news && i == FRIEND_GUTS)) table[n++] = i;
 	}
 	while (n < FRIEND_SEATS) table[n++] = -1;
 }

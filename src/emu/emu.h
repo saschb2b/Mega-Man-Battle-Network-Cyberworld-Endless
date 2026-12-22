@@ -91,6 +91,11 @@ uint32_t emu_pictures(void);
  * town's hour, a liberation's panels and the GBA's screen on it
  * (emu_picture.c) */
 void emu_picture_draw(int x, int y);
+/* Its own pixels again over what the engine drew on it since, at the same
+ * (x, y): those `mask` names (240x160, non-zero) inside `box`, 64x64 at
+ * most. MegaMan in front of somebody of ours (patrol_floor.c) */
+struct SDL_Rect;
+void emu_picture_front(int x, int y, const struct SDL_Rect *box, const uint8_t *mask);
 /* The layers drawn separately by the PET or the 3DS, before the frame. */
 void emu_picture_prepare(void);
 /* The town's hour on `n` colours of the world (0x..BBGGRR), as the picture takes it (voxel mode's, voxel_scene.c) */

@@ -80,6 +80,7 @@ static FriendTalk classmates(int who, int value) {
 		who == FRIEND_CLUB ? "Let's go see Tab at AsterLand!" : "Let's stop by class 6-1!");
 	if (value == 1) return who == FRIEND_CLUB ? LINE(FACE_MICK, "Club's full!|@X Then get another desk!|That's what I meant! Help me lift it!") :
 		LINE(FACE_CLERK, "It's a window on the Net!|@A I can see the back of your head.|Oops. Wrong way!");
+	if (who == FRIEND_CLUB && F.rescues) return LINE(FACE_DEX, friend_rescue_count());
 	if (who == FRIEND_CLUB && value >= CLUB_FRONT)
 		return LINE(FACE_DEX, "Check the board,Lan!|@L That's the way back up!|@K I made a map!|@L For next time?|@K For the next Navi that gets lost!|I gave him the chalk.");
 	if (who == FRIEND_CLUB && F.close[FRIEND_GUTS] < 4)
@@ -142,6 +143,7 @@ static const char *greeting(int who, bool saved) {
 		if (who == FRIEND_ROLL) return "@M What'd you bring,Roll?|A head start!|@M For me?|For me!";
 		return who == FRIEND_GLIDE ? "Good to see you,MegaMan." : "Hey,MegaMan!";
 	}
+	if (F.news) return friend_rescue_news();
 	if (F.project[who] >= CLUB_HOME)
 		return F.habit[who] == 2 ? "@M You waited for me.|Yeah!|@M Thanks.|...Don't make me say it again." :
 			"That was a tie!!|@M We were linked,GutsMan.|That's why it was a tie!!";

@@ -555,7 +555,9 @@ let two personal Endless runs touch at the exact depth of the last loss.
 Without a loss, the first rebuild introduces the other MegaMan. An early
 loss can send a distress call before then. If the depths coincide, the
 two finish their first exchange before the distress call. A dark layer
-waits until its mission ends.
+waits until its mission ends. GutsMan, a cornered Navi or another
+[friend at work](../last-one-back.md#where-they-stand) on that layer
+appears once the line is quiet again.
 
 - The signal breaks up in the other MegaMan's last pose. Where the
   record has them, he names the foe from the defeat screen and calls

@@ -18,12 +18,14 @@
 #include "chip_entry.h"
 #include "emu.h"
 #include "glitch.h"
+#include "patrol.h"
 
-/* a guardian's, the rival's, a Navi gate's SP, the Glitch layer's copy, a
- * Server's, the one a layer owed at its exit, or the layer's own */
+/* a guardian's, the rival's, a Navi gate's SP, the Glitch layer's copy, one
+ * beside GutsMan, a Server's, the one a layer owed at its exit, or the
+ * layer's own */
 static const char *kind(void) {
 	return boss_fighting() ? "guardian" : D.duel ? "duel" : tourney_fighting() ? "tourney" : D.gate_fight ? "gate" : glitch_copy_fighting() ? "copy"
-		: D.red_fight ? "red" : D.challenge ? "server" : D.floor_fight ? "floor" : "random";
+		: patrol_fighting() ? "rescue" : D.red_fight ? "red" : D.challenge ? "server" : D.floor_fight ? "floor" : "random";
 }
 
 static const char *result(void) {

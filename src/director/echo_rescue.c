@@ -60,6 +60,15 @@ bool rescue_pending(void) {
 	return contact.call == CALL_OFFER || stage == RESCUE_SENT || stage == RESCUE_MISSED || stage == RESCUE_DUE;
 }
 
+/* From the arrival on the layer he fell on, or the one after it, until
+ * his last word there. The way back of a loan may come anywhere. */
+bool rescue_calls(void) {
+	int stage = D.echo.rescue.stage, lost = profile_loss().depth;
+	if (contact.call || !lost) return contact.call && contact.call != CALL_RETURN;
+	if (stage == RESCUE_NONE) return run.depth == lost && current_hp() >= 4;
+	return stage == RESCUE_MISSED || stage == RESCUE_SENT || (stage == RESCUE_SAVED && run.depth > lost);
+}
+
 /* The familiar costly question opens on No. Before the question closes
  * a quit brings it back, with both the amount and our HP untouched. */
 static bool offer(int hp) {

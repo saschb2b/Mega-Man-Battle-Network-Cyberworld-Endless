@@ -65,6 +65,12 @@ start `CYBERWORLD_FRIENDS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,frien
 Walk up to GutsMan or use the step `by patrol`. The shortcut keeps an
 existing win or reunion.
 
+`friends=6` skips to [the cornered Navis](../game/last-one-back.md#this-isnt-practice)
+with the drill and the reunion behind them. Start on 7 or 16, e.g.
+`CYBERWORLD_FRIENDS=1 --scene emu --seed 4 --run-depth 7 --dev quiet,friends=6`
+with BN4's ROM beside BN6's. Start again on the same preview save for
+the next Navi and the pick of two.
+
 Use `friends=5` for [the other four assignments](../game/last-one-back.md#when-to-look-for-them).
 On a fresh preview, seed 2 with all three games brings Roll to 1
 and Glide to 4. Try `by patrol` and speak to either one. Keep the
@@ -75,8 +81,9 @@ flag and the same save to catch up at their tables.
 Leave the switch out to play from the first guardian meeting.
 The flag is read at startup. The
 preview writes `friends-preview.sav` alongside the personal profile,
-using the usual checksummed save queue. It changes neither Profile
-nor Run. Continue a café or washroom save with the preview off to
+using the usual checksummed save queue. An older, shorter file reads
+on with nobody rescued yet. It adds nothing to Profile or Run.
+GutsMan's chip lies in the run's Pack like any other. Continue a café or washroom save with the preview off to
 return to the HP. All three preview letters leave the PET and the separate memories stay
 on disk until the player opts back in.
 

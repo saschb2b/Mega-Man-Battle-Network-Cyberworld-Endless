@@ -35,6 +35,9 @@ FriendTalk friend_words(enum FriendScene scene, int who, int value);
 void friend_note(char *out, size_t n);
 const char *friend_club_letter(void);
 const char *friend_patrol_letter(void);
+/* patrol_words.c: GutsMan's word on the last rescue, and class 6-1's count */
+const char *friend_rescue_news(void);
+const char *friend_rescue_count(void);
 const char *friend_parcel(int who, bool packed);
 
 #endif

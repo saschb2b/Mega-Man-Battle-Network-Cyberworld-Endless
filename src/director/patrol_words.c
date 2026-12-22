@@ -1,5 +1,8 @@
-/* Last one back. The default speaker on patrol is the new kid's Navi. */
+/* Last one back. The default speaker on patrol is the new kid's Navi,
+ * and on a rescue whoever got lost. */
 #include "patrol_crew.h"
+
+#include <stdio.h>
 #include "friend_words.h"
 #include "lab_battle.h"
 
@@ -18,11 +21,13 @@ const char *patrol_invite(bool again) {
 		       "|I'm playing the lost Navi. GutsMan's gotta get me home!"
 		       "|@X Lan? What if viruses get behind us?|@L You're nervous,Dex?"
 		       "|@X I've never had to get somebody ELSE home before."
-		       "|@L Then let's practice!|@G Pick a side,MegaMan! I'll hammer the other one!";
+		       "|@L Then let's practice! If they get behind you,I'll press L!"
+		       "|@G Pick a side,MegaMan! I'll hammer the other one!";
 	return "@G One! Two! Three!|Two.|@G Huh!?|You counted me twice."
 	       "|@M Hey! You challenged Dex!|Yeah! Now I'm playing a lost Navi for his rescue drill!"
 	       "|@X Lan,what if we get hit from both sides?|@L Worried you'll lose?"
 	       "|@X I'm worried about HIM.|@L ...Let's practice,Dex."
+	       "|@L If they get behind you,MegaMan,I'll press L!"
 	       "|@G Pick a side,MegaMan! I'll hammer the other one!";
 }
 
@@ -51,21 +56,58 @@ const char *patrol_waits(void) {
 	       "|Race you to the top!!|@M But we're going DOWN!|...Then let's link up!";
 }
 
-/* Each passenger has a reason to remember the trip back up. */
-const char *patrol_passenger(int story) {
-	static const char *const trip[] = {
-		"I passed that sign six times.|@M You were going in circles?|Seven. I went back to leave a warning."
-		"|@G What's it say?|If you can read this twice,call GutsMan.",
-		"Shhh!|@M What's wrong?|My operator fell asleep waiting for me."
-		"|@G THEN LET'S...|@G ...get you home.|@M Nice save.",
-		"@G We're headed back up!|I'm a delivery Navi. I took a shortcut."
-		"|@M How late are you?|It's a birthday present.|@G We can make it!!|It's for last year.",
-		"@M Hey! Is that the club map?|A kid drew it for me. See the big red dot?"
-		"|@M You are here?|@G That's where he found me!|He was looking for ME.",
-		"@G Almost there!|That's what he said five layers ago."
-		"|@M Five!?|I was scared. I asked him to keep saying it.|@G Almost there!",
-		"@G MegaMan! Know a good place to rest up top?|@M How about our cafe?"
-		"|He promised me a drink if I kept walking.|@M Order two. He'll need milk in his."
-	};
-	return trip[story % (int)(sizeof trip / sizeof *trip)];
+/* A rescue opens on the lost Navi's own cry. The first time GutsMan
+ * says what is new, later how the last one ended for the two of them. */
+const char *patrol_alarm(int story, bool deep, bool ran) {
+	static char call[320];
+	const char *guts = "@G Another one! Pick a side,MegaMan!";
+	if (ran) return "@G MegaMan! Get back in there!|@M One more time,GutsMan!|@G Guts!! Pick a side!";
+	if (friendship.rescued == NO_RESCUE)
+		guts = "@G MegaMan! This isn't practice!|@M Hang on! We're coming!|@G Save him and you get my punch!"
+		       "|@G Pick a side! I'll hammer the other one!";
+	else if (friendship.rescued == SENT_BACK)
+		guts = "@G MegaMan! You're OK!!|@M Let's finish this,GutsMan!|@G Guts!! Pick a side!";
+	else if (friendship.rescued == WALKED_BY)
+		guts = "@G You ran right past us last time!|@M Sorry! I'm here now!|@G Then pick a side!";
+	else if (deep)
+		guts = "@G These are tough! But my punch got tougher,too!|@G Pick a side,MegaMan!";
+	snprintf(call, sizeof call, "%s|%s", patrol_plea(story), guts);
+	return call;
+}
+
+/* He couldn't count to three in the drill. */
+const char *patrol_freed(int story, bool pick) {
+	static char walk[480];
+	int n = friendship.rescues;
+	int used = snprintf(walk, sizeof walk, "%s%s", n == 1 ? "@G One! Two! ...Three!!|@M You got it right!|" : "", patrol_passenger(story));
+	if (used < 0 || used >= (int)sizeof walk) return walk;
+	if (pick) snprintf(walk + used, sizeof walk - (size_t)used, "|@G That makes %d,MegaMan!|@G My punch or ME? You pick!", n);
+	else snprintf(walk + used, sizeof walk - (size_t)used, "|@G Here,MegaMan! My punch!!");
+	return walk;
+}
+
+/* The same thanks after a break. The walk was told before it. */
+const char *patrol_freed_again(bool pick) {
+	return pick ? "@G Where were we?|@G My punch or ME? You pick!" : "@G Where were we?|@G Oh! My punch!!";
+}
+
+const char *patrol_present(bool punch) { return punch ? "@G BAM!! It's all yours!" : "@G You and me,MegaMan!!"; }
+
+const char *patrol_until_then(void) { return "@G See you at the cafe!!"; }
+
+/* What GutsMan has to tell at his table, once. */
+const char *friend_rescue_news(void) {
+	if (friendship.news == SENT_BACK)
+		return "@M Did everybody get home?|Yeah! I ran the whole way!|@M Sorry,GutsMan...|For what!? They went back to look for YOU!";
+	return patrol_regards(friendship.rescues - 1);
+}
+
+/* Dex and Mick keep the count in class 6-1. */
+const char *friend_rescue_count(void) {
+	static char count[160];
+	if (friendship.rescues == 1)
+		return "GutsMan brought one home!|@K He used my map!|@L See? You worried for nothing,Dex!|...I wasn't worried!";
+	snprintf(count, sizeof count, "That's %d Navis home,Lan!|@K I drew a map for every one!|@L How's your hand?|@K I'm using the other one now.",
+		friendship.rescues);
+	return count;
 }

@@ -142,6 +142,8 @@ static bool call_due(void) {
 
 bool echo_pending(void) { return call_due() || (E.here && rescue_pending()); }
 
+bool echo_calls(void) { return E.here && rescue_calls(); }
+
 /* The two warn each other. When the signal gets through he can cover
  * MegaMan's side. The first fight already decided whether he heard. */
 static void answer(void) {

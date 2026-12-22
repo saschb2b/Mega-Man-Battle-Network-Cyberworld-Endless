@@ -411,6 +411,7 @@ static bool gameover_update(void) {
 		 * reached, would have counted; Chaud's next call knew nothing of
 		 * it) */
 		if (D.duel) duel_deleted();
+		patrol_lost();
 		boss_lost();
 	}
 	if (D.gameover) {
@@ -522,6 +523,7 @@ static void battle_update(void) {
 		defeat_battle_frame();
 		boss_battle_frame();
 		lib_battle_frame();
+		patrol_battle_frame();
 		home_jobs_battle_frame();
 		D.souls_used |= emu_battle_souls();   /* (the run log's unisons) */
 		D.foe_ground = folder_foe_ground();
@@ -620,6 +622,8 @@ static void after_forced(void) {
 		} else if (glitch_copy_fighting()) {
 			glitch_copy_over(won);
 			if (!won) choice_again(OBJ_COPY);
+		} else if (patrol_fighting()) {
+			patrol_over(won);
 		} else {
 			/* (its pick of three, there at the Server while B leaves it) */
 			if (won) flag_set(LAYER_SERVER_WON_FLAG);
@@ -770,7 +774,7 @@ void director_update(void) {
 	/* (a test battle's frames are its own: nothing of the director's runs
 	 * in them, and the frame it ends on is the one it was asked on, put
 	 * back: lab_battle.h) */
-	if (lab_battle_frame()) { patrol_battle_frame(); return; }
+	if (lab_battle_frame()) { patrol_dissolve(); patrol_battle_frame(); return; }
 	director_hp_cap_frame();
 	/* (the run's time, a game frame at a time, so fast forward leaves the
 	 * statistics' minutes and the week's Board as they were: save.h) */
@@ -804,6 +808,7 @@ void director_update(void) {
 	if (on_map()) { unwedge(); if (!lib_on()) push_arrow(); exit_pad_step(); floor_walk(); hp_full_watch(); heal_turn_watch(); bug_watch(); spin_watch(); grant_spins(); bugfrag_trade(); code_watch(); reg_watch(); draft_skip_watch(); home_jobs_watch(); runlog_walked(); dealer_heard(); }
 	cinema_on_map(on_map());
 	if (!on_map()) {
+		patrol_dissolve();
 		op_battle_update();
 		battle_update();
 		return;

@@ -129,9 +129,10 @@ void talk_update(void) {
 	}
 }
 
+int talk_cursor(void) { return emu_read8(BN6_CHATBOX) && emu_read8(BN6_CHATBOX_OPTIONS) >= 2 ? emu_read8(BN6_CHATBOX_CURSOR) : -1; }
+
 void talk_describe(FILE *f) {
-	int options = emu_read8(BN6_CHATBOX_OPTIONS);
-	if (emu_read8(BN6_CHATBOX) && options >= 2) fprintf(f, "choice %d/%d\n", emu_read8(BN6_CHATBOX_CURSOR) + 1, options);
+	if (talk_cursor() >= 0) fprintf(f, "choice %d/%d\n", talk_cursor() + 1, emu_read8(BN6_CHATBOX_OPTIONS));
 }
 
 bool talk_busy(void) { return K.running; }

@@ -417,7 +417,8 @@ MANY['company'] = dict(
 # directly at the drill so either flank and a loss can be played alone.
 DIVE = FLAG + 'CYBERWORLD_STATE_POS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,onehit'
 DRILL = DIVE + ',friends=4'
-MEET = [('do', 'wait 190; mash A 400; wait 60'), ('repeat', 'mash A 65; wait 40', 'held=none', 30), FREE]
+# (B closes whatever the arrival has to say. A would talk to whoever stands there.)
+MEET = [('do', 'wait 190; mash B 400; wait 60'), ('repeat', 'mash B 65; wait 40', 'held=none', 30), FREE]
 GEAR = 'hp zenny bugfrags folder chips battles viruses'
 HELLO = ('do', 'by patrol; wait 22; press A; wait 80')
 TEAM = [('expect', 'patrol~waiting'), ('keep', GEAR), HELLO, ('repeat', 'press A; wait 75', 'choice=1/3', 25)]
@@ -436,7 +437,7 @@ MANY['rescue-mail'] = dict(
            ('repeat', 'press B; wait 40', 'held=none', 20), FREE,
            ('restart', FLAG + 'hp'), ('do', 'wait 160'), ('expect', 'mail=3 unread 1')])
 MANY['rescue-front'] = dict(
-    GUARDS="GutsMan takes the Gunner. He waits for MegaMan on the guardian floor and brings two different Navis back up on later floors.",
+    GUARDS="GutsMan takes the Gunner. He waits for MegaMan on the guardian floor and finds somebody cornered on layer 7.",
     START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + START_DRILL + [
         ('expect', 'enemypanels=52+12+62'), ('expect', 'enemyhp=3'),
     ] + SWING + [
@@ -446,11 +447,8 @@ MANY['rescue-front'] = dict(
     ] + MEET + [
         ('expect', 'patrol~bend'), HELLO, ('expect', 'patrol~together'), ('expect', 'patrol~club 6'),
         PAGED, FREE, ('do', 'hold UP+LEFT 23; wait 20'), FREE,
-    ] + [step for depth in (7, 16) for step in [
-        ('restart', DIVE.replace('depth 1', f'depth {depth}')), *MEET,
-        ('expect', 'patrol~escort'), ('expect', f'passenger={2 if depth == 7 else 3}'), ('keep', GEAR), HELLO, ('expect', 'patrol~leaving'), PAGED, FREE,
-        ('do', 'wait 96'), ('same', GEAR),
-    ]])
+        ('restart', DIVE.replace('depth 1', 'depth 7')),
+    ] + MEET + [('until', 'patrol~trapped', 600), ('expect', 'passenger=0'), ('expect', 'brought=0')])
 MANY['rescue-rear'] = dict(
     GUARDS="The mirrored field starts with MegaMan facing the two Gunners. GutsMan clears only the Mettaur.",
     START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + [('do', 'press DOWN; wait 30')] + START_DRILL + [
@@ -468,6 +466,77 @@ MANY['rescue-practice'] = dict(
     ] + START_DRILL + [
         ('do', 'press START; wait 10; press A; wait 60'), ('until', 'patrol~count', 3000),
         ('expect', 'patrol~club 0'), PAGED, FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
+    ])
+
+MANY['rescue-gauge'] = dict(
+    GUARDS="L and R turn MegaMan between two flanks, so a full gauge opens the Custom screen by itself.",
+    START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + START_DRILL + SWING + [
+        ('until', 'turn=2', 1500), ('expect', 'enemyhp=2'),
+    ])
+
+# The real thing on the first floors of the third and the sixth act: the
+# run's own HP and a chip. Every new dive finds somebody else to help.
+def rescue(seed, depth, dev='onehit,hp=900/900'):
+    return f'{FLAG}CYBERWORLD_STATE_POS=1 --scene emu --seed {seed} --run-depth {depth} --dev quiet,{dev}'
+
+
+FOUND = MEET + [('until', 'patrol~trapped', 600)]
+ALARM = [('do', 'by patrol; wait 40; press A; wait 90'), ('repeat', 'press A; wait 75', 'choice=1/3', 14)]
+AIM = 'press UP; wait 12; mash B 50; press DOWN; wait 12; mash B 50; press DOWN; wait 12; mash B 50; press UP; wait 12'
+
+
+def fight(side):
+    return [pick(side), ('until', 'battle=rescue', 600), ('expect', f'patrol~side {side - 1}'), ('until', 'phase=custom', 900), ('do', 'wait 60')]
+
+
+def win(side):
+    return fight(side) + [
+        ('do', 'press START; wait 10; press A; wait 110'), ('repeat', AIM, 'phase=results', 6),
+        ('repeat', 'press A; wait 45', 'patrol~freed', 25), ('repeat', 'press A; wait 60', 'pick~friend', 25),
+        ('do', 'wait 60'), ('keep', 'chips'),
+    ]
+
+
+TAKEN = [('do', 'press A; wait 60'), ('repeat', 'press A; wait 60', 'patrol~gone', 25), FREE, ('moved', 'chips', 1)]
+CONTINUE = [('restart', FLAG + 'CYBERWORLD_STATE_POS=1 --scene title --dev quiet')] + RESUME
+MANY['rescue-win'] = dict(
+    GUARDS="Quit on the card, CONTINUE and take GutsMan's punch once. The next dive finds another Navi, and he offers himself as well.",
+    START=rescue(4, 7) + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + [
+        ('expect', 'brought=0'), ('expect', 'gifts=669G'),
+    ] + ALARM + win(1) + CONTINUE + [
+        ('until', 'patrol~freed', 1200), ('repeat', 'press A; wait 60', 'pick~friend', 25), ('do', 'wait 60'), ('same', 'chips'),
+    ] + TAKEN + [('expect', 'brought=1'), ('keep', 'chips folder')] + SAVE + CONTINUE + [
+        ('until', 'patrol~gone', 1200), ('do', 'wait 200'), FREE, ('expect', 'patrol~gone'), ('same', 'chips folder'),
+        ('restart', rescue(4, 16)),
+    ] + FOUND + [('expect', 'passenger=1'), ('expect', 'lasttrip=1')] + ALARM + win(2) + [
+        ('expect', 'gifts=670M 536G'), ('do', 'press DOWN; wait 40'),
+    ] + TAKEN + [('expect', 'brought=2')])
+
+MANY['rescue-ran'] = dict(
+    GUARDS="Running away leaves the viruses where they are. GutsMan calls MegaMan back in, and not now is fine, too.",
+    START=rescue(4, 7) + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + [('keep', 'flanks chips hp')] + ALARM + fight(1) + [
+        ('do', 'press L; wait 60'), ('repeat', 'press A; wait 60', 'patrol~trapped', 12), FREE, ('same', 'flanks chips hp'),
+        ('do', 'wait 60; press A; wait 90'), ('repeat', 'press A; wait 75', 'choice=1/3', 14),
+        ('do', 'wait 60; press B; wait 60'), FREE, ('expect', 'patrol~trapped'), ('expect', 'brought=0'),
+    ])
+MANY['rescue-lost'] = dict(
+    GUARDS="Deleted beside GutsMan. On the next dive the last run calls first. Then he comes out, glad to see MegaMan.",
+    START=rescue(2, 7, 'hp=20/100') + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + ALARM + fight(1) + [
+        ('repeat', 'press START; wait 10; press A; wait 240', 'scene=title', 30), ('expect', 'ended=deleted'),
+        ('restart', rescue(5, 7)), ('repeat', 'press A; wait 60', 'choice~/2', 30), ('expect', 'patrol~arriving'),
+        ('repeat', 'press RIGHT; wait 12', 'choice=2/2', 4), ('do', 'press A; wait 60'), ('repeat', 'press A; wait 60', 'chat=closed', 12),
+        ('until', 'patrol~trapped', 900), ('expect', 'lasttrip=2'), ('expect', 'passenger=0'),
+    ] + ALARM)
+MANY['rescue-past'] = dict(
+    GUARDS="Walk by without a word. GutsMan remembers it on the next dive.",
+    START=rescue(2, 7) + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + [
+        ('expect', 'lasttrip=0'), ('do', 'by exit; wait 60'), ('repeat', 'press A; wait 18', 'layer~8', 60),
+        ('restart', rescue(5, 7)),
+    ] + FOUND + [('expect', 'lasttrip=3'), ('expect', 'passenger=0')] + ALARM)
+MANY['rescue-bare'] = dict(
+    GUARDS="A test set without BN4 has no chip of his to give. He only brings somebody by.",
+    START=rescue(2, 7) + ',friends=6', STEPS=MEET + [
+        ('until', 'patrol~escort', 600), ('keep', GEAR), HELLO, ('expect', 'patrol~leaving'), PAGED, FREE, ('do', 'wait 96'), ('same', GEAR),
     ])
 
 MANY['rescue-off'] = dict(

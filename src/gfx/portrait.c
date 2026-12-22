@@ -91,6 +91,7 @@ SDL_Texture *sprite_variant_texture(const uint32_t *px, int w, int h, bool half,
 }
 
 void sprite_draw_mosaic(SDL_Texture *tex, int w, SDL_Rect dst, bool flip, int n) {
+	int scale = dst.w > 0 && w > dst.w ? w / dst.w : 1;   /* (2 at FX_HALF) */
 	int x0 = dst.x - ((dst.x - P.core_x) % n + n) % n;
 	int y0 = dst.y - ((dst.y - P.core_y) % n + n) % n;
 	for (int by = y0; by < dst.y + dst.h; by += n) {
@@ -99,7 +100,7 @@ void sprite_draw_mosaic(SDL_Texture *tex, int w, SDL_Rect dst, bool flip, int n)
 		for (int bx = x0; bx < dst.x + dst.w; bx += n) {
 			int sx = bx - dst.x;
 			if (sx < 0) continue;
-			SDL_Rect src = { flip ? w - 1 - sx : sx, sy, 1, 1 }, d = { bx, by, n, n };
+			SDL_Rect src = { flip ? w - 1 - sx * scale : sx * scale, sy * scale, 1, 1 }, d = { bx, by, n, n };
 			SDL_RenderCopy(P.renderer, tex, &src, &d);
 		}
 	}
