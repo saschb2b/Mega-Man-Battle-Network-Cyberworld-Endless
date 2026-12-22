@@ -54,8 +54,13 @@ liberation and an item's find; the recordings are in the pull request):
   the board's own. Each
   panel's four look bytes are its corners, each the three neighbours
   around it the Navi in play can walk (`BN5_LIB_CORNERS`); they choose
-  height modifiers on the panel's border cells in the map's collision
+  the walls on the panel's border cells in the map's collision
   (`BN5_LIB_EDGES`), so a Navi stops where he cannot walk: no drawing.
+- **A corner alone is no way** (**ROM**, **play**). Where the diagonal
+  neighbour can be walked and neither panel beside it can, the corner's
+  wall crosses half of the panel's own corner cell. A Navi held at the
+  gap between two dark panels stops in the middle of that cell and never
+  reaches the clean panel across it.
 - **The palettes move.** The dark panels' (9) rest 120 frames, dim
   over three frames and come back, 216 frames round; 10 steps there and
   back over four, 20 frames a step; the barriers' (11) glint every 132

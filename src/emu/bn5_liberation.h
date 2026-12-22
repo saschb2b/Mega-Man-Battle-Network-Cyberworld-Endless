@@ -55,11 +55,12 @@
                                          /* ... +7 E SE S, +6 W SW S; a neighbour counts where its flags +1 lack 0x10 and its kind's bit */
                                          /* ... is in the Navi's unit record +0x0C (MegaMan's 0x1001: clean and start) */
 #define BN5_LIB_EDGES        0x0804F204u /* a panel's borders in the map's collision: its four look bytes (+4-+7), one a corner, each */
-#define BN5_LIB_EDGE_TABLES  0x0804FB94u /* ... indexing that corner's table: lists of height modifiers (0x8800 + n at cell dx, dy; 0xFF ends) */
-#define BN5_LIB_Z_LIST       0x02030804u /* ... gathered here (u16 cell y * 0xFE + x, u16 value; the count at -4), from the panel's corner */
+#define BN5_LIB_EDGE_TABLES  0x0804FB94u /* ... indexing that corner's table: lists of walls (0x8800 + a wall's type at cell dx, dy; 0xFF ends), */
+                                         /* ... look 2's (the diagonal walkable, neither side) one across half of the corner's own cell, types 9-0xC */
+#define BN5_LIB_WALL_LIST    0x02030804u /* ... gathered here (u16 cell y * 0xFE + x, u16 value; the count at -4), from the panel's corner */
                                          /* ... cell ((px - 0x80) * 4 + 0x7F + record +2, (py - 0x80) * 4 + 0x7F + record +3), 8 units a cell */
-#define BN5_LIB_Z_INSTALL    0x080315D4u /* ... handed to the map (its state 0x02013770), read by the height check 0x080320EA (bn6f */
-                                         /* ... checkZCoordModifiers_8031612) through 0x080315F8: so a Navi stops at a panel he cannot walk */
+#define BN5_LIB_WALL_INSTALL 0x080315D4u /* ... handed to the map (its state 0x02013770; bn6f sub_8030B0C), read by the wall test 0x08031644 */
+                                         /* ... through 0x080315F8 (bn6f sub_8030B1E): so a Navi stops at a panel he cannot walk */
 #define BN5_LIB_PTR_LOOK     0           /* the record's look (the same in all nine): +0 the overlay tiles' source, +4 their VRAM, +8 their size, */
                                          /* ... +0x10 the looks' pointers (BN5_LIB_LOOKS; past the twelve the start's, 0x0C, all blank, */
                                          /* ... then two on palette 7 no record's kind takes) */

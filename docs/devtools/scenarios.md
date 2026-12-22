@@ -559,7 +559,8 @@ item panels that are the only way on to what lies past them: 0, the
 generator's guarantee, issue #1023), the DarkHoles and
 guardians standing, the Darkloid and his `darkloidhp`, each Navi of the
 team (`mate0 MegaMan 100/100 inplay`), what the Navi in play `faces`, the
-window's `command`, how the last battle ended (`lastfight won`, `oneturn`,
+clean panel that meets his at a `corner` alone (no way, `none` where there
+is none), the window's `command`, how the last battle ended (`lastfight won`, `oneturn`,
 `timeup`, `lost`) and the frames its fight ran on under its closing banners
 (`foughton 0`: paused under TIME UP! and LIBERATE FAILED!, issue #794),
 the `prize`'s tier and `boardexit`. A battle of its own
@@ -577,7 +578,8 @@ player would have walked him: `dark`, `pair` (LongSwrd's two), `item`
 (or what it holds: `orderpoints`, `heart`, `key`, `route`), `trap`,
 `bonus`, `darkhole`, `guardian`, `sneak` (a guardian in SneakAttack's
 reach), `ring`, `darkloid`, `mate`, `over` (BombLiberation's flier over a
-dark panel), and `next`, the panel the board's autopilot would take
+dark panel), `corner` (on a clean panel that meets another at a corner
+alone, facing it), and `next`, the panel the board's autopilot would take
 (`liberation_auto.c`). The command is then taken by the pad. Its battle is
 ended from the dev menu (hold SELECT, press R; "Win this battle", its
 fifth row, deletes the enemies and BN6's own loop ends the battle), in

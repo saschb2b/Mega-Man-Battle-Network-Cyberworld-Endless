@@ -12,7 +12,9 @@ A board is a set of panels on a square lattice, following the map's floor:
 platforms and one-wide walkways, as the net is ([Level design](../../../world/level-design/overview.md)). Its
 kinds (`BN5_PANEL_*`):
 
-- **Clean** (0): the team walks it.
+- **Clean** (0): the team walks it, from side to side only: two that
+  meet at a corner between dark panels are no way
+  ([A corner alone](look-and-motion.md)).
 - **Dark** (1): liberated by a battle. Guardians walk dark panels.
 - **Item** (3): looks dark and holds an item or a trap.
 - **BonusPanel** (9, "?"): a roulette (below), at the ends of stubs;

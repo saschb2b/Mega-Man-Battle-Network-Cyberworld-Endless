@@ -12,6 +12,8 @@ layer's board)."""
 DARK = '--scene emu --seed 5 --run-depth 5 --dev dark'
 # (seed 14's act 2 board: a guardian beside a clean panel, where seed 5's both stand in the dark round their DarkHoles)
 GUARDED = '--scene emu --seed 14 --run-depth 5 --dev dark'
+# (seed 9's act 2 board: two clean panels that meet at a corner alone, both panels beside it dark)
+CORNERED = '--scene emu --seed 9 --run-depth 5 --dev dark'
 # (seed 7's act 2 offers a dark layer by its seed; a run begun on its second layer stands on it by the dev switch)
 OWN = '--scene emu --seed 7 --run-depth 5 --dev dark'
 # (... and begun on its first layer it is chosen there, the exit pad's second row: docs/game/ways-on.md)
@@ -155,6 +157,14 @@ scene('fence', """The dark panels are fenced: MegaMan beside one, the pad held e
       its rim.""", DARK, BRIEFED + [
     step for way in ('DOWN+RIGHT', 'DOWN+LEFT', 'UP+LEFT', 'UP+RIGHT')
     for step in (('do', f'board dark; wait 4; hold {way} 60'), ('expect', 'under=clean|under=bonus|under=rim'), ('expect', 'board=move'))
+])
+
+scene('fence/corner', """Two clean panels that meet at a corner alone, the panels beside it dark, are no way from the one to the
+      other, as in BN5: MegaMan on the one, the pad held at the other, on foot and running, stays on his panel (he slid
+      round the dark panels' corners and past them).""", CORNERED, BRIEFED + [
+    ('do', 'board corner; wait 4'), ('expect', 'corner!=none'), ('keep', 'stands'),
+    ('do', 'hold AHEAD 60'), ('same', 'stands'), ('expect', 'under=clean|under=rim'),
+    ('do', 'board corner; wait 4; hold AHEAD+B 60'), ('same', 'stands'), ('expect', 'under=clean|under=rim'),
 ])
 
 scene('shown', """With BN6's ROM alone the board shows: its dark panels the floor recoloured, the panel MegaMan faces lit

@@ -77,12 +77,22 @@ obstacles' walls take 0x1640-0x1647 and Rush's gaps' 0x16BE-0x16BF). As a panel 
 liberated, or darkened again, its walls are switched between the two in
 BN6's coordinate data in RAM (`BN6_MAP_COORDS`, which BN6 reads in place
 and decompresses again at each map entry, after a battle too), as BN5
-raises and lowers its border cells' heights per panel
+lays its border cells' walls again per panel
 (`BN5_LIB_EDGES`): no board has more fences than BN6's events allow,
 however many of its panels are dark. (A panel the map left without floor
 at its middle, netmap's legal.c, was off the board; the board is made on
-the map's floor since.) A beside the panel he faces (the one
-his facing points at, a little ahead of him) opens the command menu on it: **Liberation** (a battle of BN6's: its
+the map's floor since.)
+
+Two walked panels that meet at a corner alone are no way, as
+[on BN5's boards](../bn5/look-and-motion.md). BN6's walls push a walker
+round a corner, so the fences of two dark panels that touch there led
+MegaMan between them onto the clean panel across (HUB3180's report, 22
+December 2026). Each of the two walked panels has BN5's wall across half
+of its own corner cell while both panels beside the corner are held, and
+the way opens as either is liberated.
+
+A beside the panel he faces (the one his facing points at, a little ahead
+of him) opens the command menu on it: **Liberation** (a battle of BN6's: its
 virus battles' easier half with two dark panels round it or fewer, the
 band with three to six, the next act's band one version up with seven or
 eight, a DarkHole or its guardian; won, the panel is liberated, and the
