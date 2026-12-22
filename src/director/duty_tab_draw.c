@@ -133,11 +133,15 @@ static void hatch(int x, int y, int open, bool lit) {
 
 /* ---- the pad's part of it ---- */
 
-static void tag(int x, int y, const TabItem *t) {
+/* Its name on the board's edge, and where that ends */
+static SDL_Point tag(int x, int y, const TabItem *t, bool shown) {
 	const char *s = tab_name(t->thing);
 	int w = look_caps_width(s), mid = x + t->home_x / 4 + SQUARE * tab_wide(t->thing) / 2, v = y + t->home_y / 4 + SQUARE * tab_tall(t->thing);
-	fill_rect(mid - w / 2 - 3, v, w + 6, 7, LOOK_EXIT);
-	look_caps(mid - w / 2, v + 1, s, WHITE, rgba(0, 0, 0, 0));
+	if (shown) {
+		fill_rect(mid - w / 2 - 3, v, w + 6, 7, LOOK_EXIT);
+		look_caps(mid - w / 2, v + 1, s, WHITE, rgba(0, 0, 0, 0));
+	}
+	return (SDL_Point){ mid - w / 2 + w + 3, v + 3 };
 }
 
 static void pointed(int x, int y) {
@@ -145,7 +149,7 @@ static void pointed(int x, int y) {
 	const TabItem *t = &tab.item[tab.at];
 	int beat = tab.tick / 10 % 2, w = SQUARE * tab_wide(t->thing), h = SQUARE * tab_tall(t->thing);
 	look_corners(x + t->x / 4 - 1 - beat, y + t->y / 4 - 1 - beat, w + 2 + 2 * beat, h + 2 + 2 * beat);
-	if (t->lies == ON_SHELF) tag(x, y, t);
+	if (t->lies == ON_SHELF) tag(x, y, t, true);
 }
 
 /* Where it would go: green, and orange over what would have to make room */
@@ -170,8 +174,14 @@ static void hints(int x, int y) {
 	if (tab.part != PART_PACK) return;
 	if (tab.held < 0 && tab.zone == AT_HATCH) { cafe_key(x + HATCH_X - 10, y + HATCH_Y + 6, tab.tick / 20 % 2); return; }
 	if (tab.still < 45) return;
-	if (tab.held >= 0) cafe_key(x + tab.item[tab.held].x / 4 - 8, y + tab.item[tab.held].y / 4 + 6, tab.tick / 20 % 2);
-	else cafe_key(x + tab.item[tab.at].x / 4 + SQUARE * tab_wide(tab.item[tab.at].thing) + 7, y + tab.item[tab.at].y / 4 + 6, tab.tick / 20 % 2);
+	const TabItem *t = &tab.item[tab.held >= 0 ? tab.held : tab.at];
+	SDL_Point at = { x + t->x / 4 - 8, y + t->y / 4 + 6 };
+	if (t->lies == ON_SHELF) {   /* (beside its name, and over nothing else) */
+		at = tag(x, y, t, false);
+		at.x += 7;
+		if (at.y > y + 154) at.y = y + 154;
+	}
+	cafe_key(at.x, at.y, tab.tick / 20 % 2);
 }
 
 /* ---- while they walk ---- */

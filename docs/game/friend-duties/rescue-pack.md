@@ -38,16 +38,17 @@ down through. Their voice is a bubble between the two, and it points at whoever 
 2. **Pack.** The pad hops from thing to thing. A picks one up, and it's over the first gap it
    fits. The pad moves it from square to square, green where it's free and orange where
    something has to make room. A puts it in, B puts it back. Whatever was in the way hops back
-   onto the shelf, so nothing is ever refused.
+   onto the shelf. Only a birthday present stays where it is.
 3. **Hear about it.** While a thing is over the pack they answer. "CAKE!? I'll run up there!"
    "...What's THAT for?" A thing that's good for two places gets two answers, and the corners
    show which place each is about. Nothing at the hatch or on the shelf says what's missing. They do.
 4. **Down it goes.** The lid closes, the hatch opens and the pack comes down on a parachute. Under the
    lid is a slice of cake or [the note everybody signed](../last-one-back.md#tab-and-his-navi-send-a-pack-down).
    Then they hold up the first thing that went in.
-5. **They walk.** Every thing has its own act: the lamp opens the dark and there are only
-   Mettaurs in it, the umbrella fills and floats across the gap, the cake is gone in three
-   bites and they run up the stairs. A cheers from the shop floor.
+5. **They walk.** Every thing has its own act. The lamp opens the dark and there are only
+   Mettaurs in it. The umbrella fills, and it floats them across the gap. The cake is gone in three
+   bites and they run up the stairs. A cheers from the shop floor, and gets them up sooner
+   after a rest.
 6. **Home.** They warp out, the hatch opens, and up comes the pack. What they found jumps out of it.
 
 Where something is missing they sit down. A thought shows the pale picture of a thing on the
@@ -102,8 +103,8 @@ when he finds them a few layers up.
 
 ## Every pack was tried
 
-`duty_tab_rules.c` has one walk, and the scene and a solver both use it. The solver walks every set of
-the shelf's things that can be got into the pack, 64 of them or 128 with a seventh thing. A layer only gets a deal where
+`duty_tab_rules.c` has one walk, and the scene and a solver both use it. The solver tries all 64
+sets of the shelf's things, or 128 with a seventh. A layer only gets a deal where
 
 - two or three packs are good: nobody sits down, two finds or more, nothing in it that could stay behind,
 - the obvious pack, one thing for each place, isn't one of them,
