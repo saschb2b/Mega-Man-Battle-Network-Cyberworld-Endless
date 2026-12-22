@@ -27,7 +27,7 @@ static Patrol p;
 
 bool patrol_starting(void) { return p.scene == LINKING; }
 
-/* In the middle of a job they can still be talked to, but for a while */
+/* In the middle of a job of its own way they can still be talked to */
 static bool working(void) { return p.scene == MISSION && p.people && !p.quiet; }
 
 static bool available(void) {

@@ -9,8 +9,11 @@
 #include "talk.h"
 
 enum { ASKABLE, ASKED, ON_STAGE, WORDS, THANKS, PICKING, KEPT, PARTING };
+/* Frames until a box that has closed is gone from the picture as well: a
+ * scene over the held game kept the last line of it */
+enum { BOX_GONE = 4 };
 static struct {
-	int step;
+	int step, still;
 	bool again, back;   /* they have asked already; he comes back for the thanks */
 } S;
 
@@ -71,6 +74,9 @@ static void thanks(const DutyPlan *d) {
 	if (!gone && d->offer && d->offer(how(), &o) && o.n) {
 		duty_gift_open(&o);
 		S.step = PICKING;
+	} else if (!d->small) {
+		flag_set(LAYER_RESCUE_PAID_FLAG);
+		S.step = PARTING;
 	} else if (d->small(how())) S.step = PARTING;
 }
 
@@ -88,6 +94,8 @@ static void picked(const DutyPlan *d, Patrol *p) {
 }
 
 void duty_plan_frame(const DutyPlan *d, Patrol *p) {
+	int was = S.step;
+	if (S.still < BOX_GONE) { ++S.still; return; }
 	switch (S.step) {
 	case ASKED: answered(d, p); break;
 	case ON_STAGE: over(d, p); break;
@@ -100,4 +108,5 @@ void duty_plan_frame(const DutyPlan *d, Patrol *p) {
 		break;
 	default: break;
 	}
+	if (S.step != was) S.still = 0;
 }

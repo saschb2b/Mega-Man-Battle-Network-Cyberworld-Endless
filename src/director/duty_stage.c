@@ -28,6 +28,7 @@ void duty_stage_open(const DutyStage *s) {
 	run_music_rest();
 	audio_sfx(SFX_CUSTOM_OPEN);
 	cafe_music_song(s->game, s->song);
+	if (s->open) s->open();
 }
 
 /* (from as far as the first wipe had come) */

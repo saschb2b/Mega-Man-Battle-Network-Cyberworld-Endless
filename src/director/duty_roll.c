@@ -135,7 +135,7 @@ static bool small(int end) {
 
 /* ---- the job ---- */
 
-static const DutyStage stage = { roll_call_play, roll_draw, roll_scene_end, ROLL_CARTRIDGE, 0x04 };
+static const DutyStage stage = { .play = roll_call_play, .draw = roll_draw, .shut = roll_scene_end, .game = ROLL_CARTRIDGE, .song = 0x04 };
 static DutyPlan plan = {
 	.ask = ask, .deal = deal, .stage = &stage, .how = how, .tell = tell, .instead = true, .offer = offer, .give = give, .small = small
 };

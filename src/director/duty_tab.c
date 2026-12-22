@@ -426,7 +426,7 @@ static void play(uint32_t keys, uint32_t press) {
 
 /* ---- the way through it ---- */
 
-const DutyStage tab_stage = { play, tab_draw, tab_draw_end, BN6, SONG_PACKING };
+const DutyStage tab_stage = { .play = play, .draw = tab_draw, .shut = tab_draw_end, .game = BN6, .song = SONG_PACKING };
 
 void tab_begin(int row) {
 	(void)row;

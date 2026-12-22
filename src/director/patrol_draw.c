@@ -209,7 +209,7 @@ static void humming(const Patrol *p, int u, int v, int face) {
  * makes a point of looking the other way. */
 void patrol_work_draw(const Patrol *p, int x, int y, bool chat) {
 	int u = x + p->at[LEAD].x, v = y + p->at[LEAD].y, face = p->at[LEAD].x < p->me.x ? 3 : 5, work = p->sign > 0 ? 3 : 5;
-	bool busy = chat || p->near || p->scene == SIGN_OFF;
+	bool busy = chat || p->near || p->scene == MISSION || p->scene == SIGN_OFF;
 	if (!busy && p->who != FRIEND_ROLL)
 		face = p->who == FRIEND_MICK || (p->who == FRIEND_GLIDE && p->tick % 120 < 45) ? 8 - work : work;
 	switch (p->who) {

@@ -216,11 +216,11 @@ const char *tab_news(void) {
 		[LOST_GUIDE] = "He gives tours of our pack now!|@M What's there to see?|And on your left... Crumbs!"
 	};
 	int who = last_one();
-	if (friendship.duty[FRIEND_TAB].last == DUTY_WELL) return say[(who ? who - 1 : 0) % LOST_COUNT];
+	if (friendship.duty[FRIEND_TAB].news == DUTY_WELL) return say[(who ? who - 1 : 0) % LOST_COUNT];
 	return "GutsMan carried the last one up.|@M What did we forget?|He won't say. He has crumbs on his face.";
 }
 
 const char *tab_town(void) {
-	return friendship.duty[FRIEND_TAB].last == DUTY_WELL ? "My Navi says MegaMan packs like a pro!|@L He never packs for ME!|@M You ate my last one,Lan."
+	return friendship.duty[FRIEND_TAB].word == DUTY_WELL ? "My Navi says MegaMan packs like a pro!|@L He never packs for ME!|@M You ate my last one,Lan."
 		: "My Navi's making a bigger pack!|@L How big?|...GutsMan big.";
 }

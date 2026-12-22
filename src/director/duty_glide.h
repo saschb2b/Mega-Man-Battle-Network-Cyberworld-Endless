@@ -149,10 +149,9 @@ const char *glide_yai(const GlideRound *g);
 const char *glide_says(const GlideRound *g);
 const char *glide_guts(void);
 /* Beside them on the layer: the question (`again` once he has heard it),
- * how it went (`back` after a CONTINUE), good-bye. At the cafe, in town */
+ * how it went (`back` after a CONTINUE) and good-bye. At the cafe, in town */
 const char *glide_ask(bool again, int group);
 const char *glide_tell(int how, bool back);
-const char *glide_bye(int how);
 const char *glide_news(void);
 const char *glide_town(void);
 

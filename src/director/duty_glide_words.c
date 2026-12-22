@@ -7,59 +7,60 @@
 #include "friends.h"
 #include "text.h"
 
-/* The colours BN6 has for its Navis on the net (Mick's is the red one,
- * docs/rom/world.md), and the girl's other dress */
-enum { GREEN = 0, PINK = 2, BLUE = 4, ORANGE = 6, BROWN = 8, RED = 10, GOLD_DRESS = 1, RED_HEEL = 2 };
+/* The colours BN6 has for its Navis on the net (the red ones, 10, are
+ * Mick's, docs/rom/world.md), and the girl's other dress */
+enum { GREEN = 0, PINK = 2, BLUE = 4, ORANGE = 6, BROWN = 8, GOLD_DRESS = 1, RED_HEEL = 2 };
 
-/* The twelve lost Navis with whoever came along, the easy ones first */
+/* The twelve lost Navis with whoever came along, the easy ones first.
+ * Whoever speaks for them is in the colours of the portrait. */
 static const GlideGroup groups[GLIDE_GROUPS] = {
-	{ STRAIGHT_ON, 3, { FACE_NAVI, FACE_NAVI, FACE_NAVI }, { ORANGE, GREEN, BLUE },
+	{ STRAIGHT_ON, 3, { FACE_NAVI, FACE_NAVI, FACE_NAVI }, { GREEN, ORANGE, BLUE },
 		"@A They've been ALMOST THERE since breakfast!",
-		"@N We WERE almost there!|@M How long?|@N Since breakfast!",
+		"@1 We WERE almost there!|@M How long?|@1 Since breakfast!",
 		"Straight on! Almost there!", "Almost there!", NULL, "...Almost there?", "We're THERE!!" },
-	{ ALWAYS_RIGHT, 2, { FACE_NAVI, FACE_NAVI }, { RED, BLUE },
+	{ ALWAYS_RIGHT, 2, { FACE_NAVI, FACE_NAVI }, { BROWN, GREEN },
 		"@A The brothers are lost! Both of them!",
-		"@N See? I was right!|@N No,I was right!|@M You're BOTH home!",
+		"@3 See? I was right!|@1 No,I was right!|@M You're BOTH home!",
 		"I'm right! No,I'M right!", "Right!", NULL, "YOU said right!", "See? I was right!" },
-	{ UPSIDE_DOWN, 3, { FACE_NAVI, FACE_TECH, FACE_NAVI }, { BLUE, 0, GREEN },
+	{ UPSIDE_DOWN, 3, { FACE_NAVI, FACE_TECH, FACE_NAVI }, { GREEN, 0, BLUE },
 		"@A They're following a kid's map!",
-		"@N The red dot! It's US!|@M ...It's upside down.",
+		"@1 The red dot! It's US!|@M ...It's upside down.",
 		"We hold signs upside down!", "Straight on!", "Flip it!", "It fits! Kind of...", "The red dot!!" },
 	{ SHINY, 2, { FACE_NAVI, FACE_NAVI }, { BROWN, ORANGE },
 		"@A He wanted just one more. AGAIN!",
-		"@N That's enough for today!|@M Really?|@N ...Just one more?",
+		"@3 That's enough for today!|@M Really?|@3 ...Just one more?",
 		"Ooh! Shiny! Just one more!", "Straight on!", NULL, "No more? Aww...", "One more dive?" },
 	{ ALWAYS_LEFT, 3, { FACE_TECH, FACE_NAVI, FACE_NAVI }, { GOLD_DRESS, PINK, PINK },
 		"@A Hear that? Our singer's lost!",
-		"@N La laaa! Thank you! Thank you!|@M ...She's bowing.",
+		"@5 La laaa! Thank you! Thank you!|@M ...She's bowing.",
 		"La la! Exit,stage left!", "Left,la laaa!", NULL, "Wrong stage...", "Encore!!" },
-	{ EVERY_SECOND, 2, { FACE_NAVI, FACE_NAVI }, { ORANGE, GREEN },
+	{ EVERY_SECOND, 2, { FACE_NAVI, FACE_NAVI }, { PINK, GREEN },
 		"@A The sign guy! He won't trust MY signs!",
-		"@N That was a good sign!|@M You trusted it?|@N Every second one.",
+		"@2 That was a good sign!|@M You trusted it?|@2 Every second one.",
 		"I trust every SECOND sign.", "No sign? Good.", "Nice try!", "I KNEW it!", "Good sign,that!" },
 	{ TIRED, 2, { FACE_NAVI, FACE_TECH }, { BROWN, 0 },
 		"@A Two Navis,four sore feet,no coffee!",
-		"@N Finally! My feet!|@M The cafe's just up there!|@N ...How far?",
+		"@3 Finally! My feet!|@M The cafe's just up there!|@4 ...How far?",
 		"The short way! My feet...", "Is it far?", NULL, "I'm sitting down.", "Coffee!!" },
-	{ SLEEPY, 2, { FACE_NAVI, FACE_NAVI }, { BLUE, GREEN },
+	{ SLEEPY, 2, { FACE_NAVI, FACE_NAVI }, { BROWN, GREEN },
 		"@A Shh! One of them's walking in his sleep!",
-		"@N Shhh! He slept the whole way!|@N Zzz...|@M Sweet dreams!",
+		"@1 Shhh! He slept the whole way!|@3 Zzz...|@M Sweet dreams!",
 		"Shh! Only walls wake him.", "Shhh...", "He's asleep!", "Zzz... Ow!", "Zzz... Home..." },
-	{ DELIVERY, 1, { FACE_NAVI }, { RED },
+	{ DELIVERY, 1, { FACE_NAVI }, { PINK },
 		"@A There's a parcel lost out there!",
-		"@N Parcel delivered!|@M Who's it for?|@N ...Me. I moved.",
+		"@2 Parcel delivered!|@M Who's it for?|@2 ...Me. I moved.",
 		"The parcel first! Then home!", "Straight on!", "I was there!", "It's fragile!!", "Delivered!!" },
 	{ CONTRARY, 2, { FACE_HEEL, FACE_HEEL }, { 0, RED_HEEL },
 		"@A HeelNavis! They won't listen to ANYBODY!",
-		"@N Heh! Nobody tells us where to go!|@M You're home.|@N ...We were going there!",
+		"@H Heh! Nobody tells us where to go!|@M You're home.|@6 ...We were going there!",
 		"Signs? Anywhere but THERE!", "Heh heh!", "Not THERE!", "I meant to do that!", "Hah! ...Wait." },
 	{ SHINY, 2, { FACE_TECH, FACE_TECH }, { GOLD_DRESS, 0 },
 		"@A They stopped for ONE picture!",
-		"@N Look! Two hundred pictures!|@M Of what?|@N Walls!",
+		"@5 Look! Two hundred pictures!|@M Of what?|@4 Walls!",
 		"Ooh! A picture! Say cheese!", "Straight on!", NULL, "Bad light...", "The best one yet!" },
-	{ TOUR, 5, { FACE_NAVI, FACE_TECH, FACE_NAVI, FACE_TECH, FACE_NAVI }, { RED, 0, BLUE, GOLD_DRESS, GREEN },
+	{ TOUR, 5, { FACE_NAVI, FACE_TECH, FACE_NAVI, FACE_TECH, FACE_NAVI }, { PINK, 0, BLUE, GOLD_DRESS, GREEN },
 		"@A A whole tour group! All five of them!",
-		"@N Tour's over! Tips welcome!|@M Is everybody here?|@N One,two... Yes!",
+		"@2 Tour's over! Tips welcome!|@M Is everybody here?|@2 One,two... Yes!",
 		"No sign,and I lose a guest!", "And on your left...", NULL, "Somebody's missing!", "All here!!" },
 };
 
@@ -120,22 +121,30 @@ const char *glide_ask(bool again, int group) {
 	return line;
 }
 
-const char *glide_tell(int how, bool back) {
-	static char line[320];
-	if (how == DUTY_SHORT)
-		return back ? "GutsMan has them,sir.|@A Your map,please! Where was I?" :
-			"GutsMan's bringing them home,sir.|@M All of them!?|Under one arm.|@A I'll mark this layer,at least!";
-	if (back) return "Everybody's home,sir.|@A Your map,please! Where was I?";
-	snprintf(line, sizeof line, "%s|%s", glide_group(glide_last())->thanks, glide_last_walk() ? "@A Your map,please! Here... Here... And here!" :
-		"@A On the FIRST walk! Your map,please!|@A I'll even tell you what's inside!");
-	return line;
+static const char *home(int how, bool back) {
+	if (how == DUTY_SHORT) return back ? "GutsMan has them,sir." : "GutsMan's bringing them home,sir.|@M All of them!?|Under one arm.";
+	return back ? "Everybody's home,sir." : glide_group(glide_last())->thanks;
 }
 
-const char *glide_bye(int how) {
+/* She takes MegaMan's own map */
+static const char *mark(int how, bool back) {
+	if (back) return "@A Your map,please! Where was I?";
+	if (how == DUTY_SHORT) return "@A I'll mark this layer,at least!";
+	return glide_last_walk() ? "@A Your map,please! Here... Here... And here!" :
+		"@A On the FIRST walk! Your map,please!|@A I'll even tell you what's inside!";
+}
+
+static const char *bye(int how) {
 	if (how == DUTY_SHORT) return "Everybody makes mistakes,sir.|@A Glide made two!|...Thank you,Miss Yai.";
 	if (glide_last_old()) return "That was yesterday's map,sir.|@M WHAT!?|@A Today's is the one on YOUR map!";
 	return memory()->times > 1 ? "Mind the signs on your way,sir.|@M I know who put them up!" :
 		"Your signs stay up,sir.|@M Mine?|You put them there.";
+}
+
+const char *glide_tell(int how, bool back) {
+	static char line[480];
+	snprintf(line, sizeof line, "%s|%s|%s", home(how, back), mark(how, back), bye(how));
+	return line;
 }
 
 /* ---- afterwards ---- */

@@ -26,6 +26,8 @@ typedef struct {
 	void (*draw)(int x, int y);   /* changes nothing */
 	void (*shut)(void);           /* gone from the screen, however it ended: free what the picture took */
 	int game, song;               /* 0 BN6's, JUKE_BN5 or JUKE_BN4 (jukebox_text.h), and its song's number there */
+	void (*open)(void);           /* or NULL: the song has just begun and the wipe is next, for one that starts
+	                               * with a few of its parts (audio_theme_part) */
 } DutyStage;
 
 /* The way through a job: they ask, the scene, their words about it, their
@@ -54,7 +56,9 @@ typedef struct {
 	bool instead;
 	bool (*offer)(int how, PickOffer *o);
 	DutyGift (*give)(int row);
-	/* A talk that ends it (duty_gift_frags): true once it is open */
+	/* A talk that ends it (duty_gift_frags): true once it is open. Left out
+	 * where they have said good-bye in `tell`, so no box closes and opens
+	 * in between */
 	bool (*small)(int how);
 } DutyPlan;
 
@@ -86,7 +90,8 @@ typedef struct {
 	void (*draw)(const Patrol *p, int x, int y, bool chat);
 	void (*describe)(const Patrol *p, FILE *f);
 	/* What they tell at the cafe and their operator in town, once after a
-	 * job, by how it ended (friendship.duty[who].last) */
+	 * job, by how it ended (friendship.duty[who].news and .word: he may
+	 * have walked past them since, which is what .last says) */
 	const char *(*news)(void), *(*town)(void);
 } Duty;
 extern const Duty duty_roll, duty_glide, duty_mick, duty_tab;

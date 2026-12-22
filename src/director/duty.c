@@ -78,6 +78,7 @@ void duty_begin(Patrol *p) {
 	const Duty *d = jobs[p->who];
 	duty_plan_begin();
 	p->job = d && (d->plan || d->talk) && F.project[p->who] >= DUTY_CHOICE && (!d->begin || d->begin(p));
+	p->quiet = d && d->plan;   /* (a plan talks by itself) */
 }
 
 void duty_resume(Patrol *p) {

@@ -88,35 +88,35 @@ const FriendDuty friend_duty[FRIEND_COUNT] = {
 		        "|@D That's why I'm asking you."
 		        "|@L Go find them,Mick!|I'm NOT gonna look! Weren't you listening!?",
 		.question = "Don't look. There's somebody behind me."
-		            "|@N N-No,there isn't!"
+		            "|@1 N-No,there isn't!"
 		            "|@M Who's that?|He's lost. Dr.Hikari asked us to find the shy ones."
-		            "|@K Don't stare at him! He'll run!|@N ...I'm a wall.",
+		            "|@K Don't stare at him! He'll run!|@1 ...I'm a wall.",
 		.option = { "I'll look away", "I'll hide,too" },
 		.reply = {
-			"@M OK. I'm not looking!|@N ...|@N ...Are you still there?"
-			"|@M Yep!|@N ...OK. Here I come.",
-			"@M Is there room back here?|@N ...Scoot over."
-			"|@M Who are we hiding from?|@N You.|@M ...Huh!?|@K Ha! Hahaha!"
+			"@M OK. I'm not looking!|@1 ...|@1 ...Are you still there?"
+			"|@M Yep!|@1 ...OK. Here I come.",
+			"@M Is there room back here?|@1 ...Scoot over."
+			"|@M Who are we hiding from?|@1 You.|@M ...Huh!?|@K Ha! Hahaha!"
 		},
 		.reunion = {
-			"@N Shh! Nobody look!|@M What's going on?"
+			"@1 Shh! Nobody look!|@M What's going on?"
 			"|He found three more. He's better at it than me."
-			"|@K My neck hurts!|@N ...They're coming out!",
+			"|@K My neck hurts!|@1 ...They're coming out!",
 			"@M Where's your shy friend?|...I can't tell you."
-			"|@N BOO!!|@M Waaaah!!|@N He jumped! MegaMan jumped!"
+			"|@1 BOO!!|@M Waaaah!!|@1 He jumped! MegaMan jumped!"
 			"|@K He got me four times today!"
 		},
 		.cafe = {
 			"@M Why's everybody looking at the wall?|Somebody's under the table."
-			"|@M Who!?|@N N-Nobody!|...He'll come out when he's hungry.",
-			"@N Ninety-nine... one hundred!|Shh! Act normal."
+			"|@M Who!?|@1 N-Nobody!|...He'll come out when he's hungry.",
+			"@1 Ninety-nine... one hundred!|Shh! Act normal."
 			"|@M You're hiding? In the middle of the cafe?"
-			"|@N Found you,MegaMan!|@M I'm not even playing!"
+			"|@1 Found you,MegaMan!|@M I'm not even playing!"
 		},
 		.later = {
-			"@N Shh! We're not looking!|@M At who?"
-			"|@N How should I know? We're not looking!",
-			"@M ...Anybody here?|@N No!|@K No!!|...No."
+			"@1 Shh! We're not looking!|@M At who?"
+			"|@1 How should I know? We're not looking!",
+			"@M ...Anybody here?|@1 No!|@K No!!|...No."
 		},
 	},
 	[FRIEND_TAB] = {
@@ -128,22 +128,22 @@ const FriendDuty friend_duty[FRIEND_COUNT] = {
 		.question = "One lamp... One blanket...|@P IT FITS!"
 		            "|@M Who's that pack for?"
 		            "|A Navi way down there. She can't take another step."
-		            "|@N ...I'm fine. Really."
+		            "|@4 ...I'm fine. Really."
 		            "|@T She's NOT fine. There's room for one more thing!",
 		.option = { "Pack some cake", "Write her a note" },
 		.reply = {
 			"@M Cake! Lan can't walk past it either!|@L Hey!|@P DOWN IT GOES!"
-			"|@N ...Is that CAKE!?|She's up! She's walking!",
+			"|@4 ...Is that CAKE!?|She's up! She's walking!",
 			"@M One step at a time! From MegaMan.|@P IT DOESN'T WEIGH A THING!"
-			"|@N ...|@N ...One.|@N ...Two.|@T She's walking!"
+			"|@4 ...|@4 ...One.|@4 ...Two.|@T She's walking!"
 		},
 		.reunion = {
-			"@N Is this where the cake comes from?|@M You made it back!"
+			"@4 Is this where the cake comes from?|@M You made it back!"
 			"|She ran the last two floors!|@T We only sent one slice!"
-			"|@N It was a REALLY good slice!",
-			"@N One step at a time!|@M Hey! That's my note!"
+			"|@4 It was a REALLY good slice!",
+			"@4 One step at a time!|@M Hey! That's my note!"
 			"|She signed it and sent it back down!"
-			"|@T Now everybody signs it.|@N We need more paper!"
+			"|@T Now everybody signs it.|@4 We need more paper!"
 		},
 		.cafe = {
 			"@M Who ordered twelve cakes!?|They're for the packs!"
@@ -154,8 +154,8 @@ const FriendDuty friend_duty[FRIEND_COUNT] = {
 		.later = {
 			"@M Does every pack get cake?|Two slices!|@M Two?"
 			"|Somebody always finds somebody to share with.",
-			"@N Did you sign the note yet?|@M I WROTE it!"
-			"|@N There's room at the bottom!"
+			"@4 Did you sign the note yet?|@M I WROTE it!"
+			"|@4 There's room at the bottom!"
 		},
 	},
 };

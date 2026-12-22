@@ -365,11 +365,10 @@ static void shut(void) {
 	if (how() != DUTY_NEVER) glide_keep(&G);
 }
 
-static const DutyStage stage = { play, glide_draw, shut, 0, SONG_PLAN };
+static const DutyStage stage = { .play = play, .draw = glide_draw, .shut = shut, .song = SONG_PLAN };
 static const char *ask(bool again) { return glide_ask(again, G.group); }
-static bool small(int h) { return duty_gift_frags(FACE_GLIDE, glide_bye(h), NULL, 0); }
 static const char *const row[] = { "Let's go!", "Not now" };
-static const DutyPlan plan = { .ask = ask, .row = row, .rows = 2, .deal = deal, .stage = &stage, .how = how, .tell = glide_tell, .small = small };
+static const DutyPlan plan = { .ask = ask, .row = row, .rows = 2, .deal = deal, .stage = &stage, .how = how, .tell = glide_tell };
 
 /* The signs that would do it, for whoever plays it by its state lines */
 static void solve(int8_t *best) {
@@ -409,10 +408,9 @@ static void place(Patrol *p) { glide_place(p); }
 /* The signs and whoever got home, Glide among them */
 static void draw(const Patrol *p, int x, int y, bool chat) {
 	int feet = p->people ? p->at[LEAD].y : 999;
-	bool on_with_it = chat || duty_stage_up() || how() != DUTY_NEVER;   /* (no key over his head on the way into the scene and out) */
 	glide_behind(p, x, y, -999, feet);
 	if (!p->people) return;
-	if (p->at[LEAD].x > -40 && p->at[LEAD].x < 280 && feet >= 0 && feet < 210) patrol_work_draw(p, x, y, on_with_it);
+	if (p->at[LEAD].x > -40 && p->at[LEAD].x < 280 && feet >= 0 && feet < 210) patrol_work_draw(p, x, y, chat);
 	glide_behind(p, x, y, feet, 999);
 }
 
