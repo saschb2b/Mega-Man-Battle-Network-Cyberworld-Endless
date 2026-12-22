@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cyberworld_server import protocol
 from cyberworld_server.app import Server
 from cyberworld_server.arena import delay_for, own_delays
-from test_server import Client
+from test_server import Client, japanese
 
 SPEC = protocol.SPEC
 
@@ -327,6 +327,27 @@ class PlayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await a.message(SPEC["error"]))[:3], struct.pack("!BH", SPEC["error"], 1))
         self.assertEqual(await self.board(b, 0), [])
         self.assertFalse(self.server.trades.offers)
+
+    async def test_other_regions_trade_and_do_not_fight(self):
+        a, a_id = await self.connect("Alpha")
+        b, b_id = await self.connect("Beta", **japanese())
+        c, c_id = await self.connect("Gamma", **japanese())
+        # (each seen without the Arena by a game of another region alone)
+        for client, peer, flags in ((a, b_id, SPEC["peer_no_arena"]), (b, a_id, SPEC["peer_no_arena"]), (c, b_id, 0)):
+            await self.snapshot_byte(client, peer, flags)
+        await a.send(arena(1, b_id, 0))
+        self.assertEqual(await self.notice(a), 18)
+        await b.send(arena(1, a_id, 0))
+        self.assertEqual(await self.notice(b), 18)
+        await b.send(protocol.TEAM.pack(SPEC["team"], 1, a_id, 0))
+        self.assertEqual(await self.notice(b), 18)
+        self.assertFalse(self.server.arena.matches)
+        await b.send(arena(1, c_id, 0))
+        match_id = (await self.arena_state(b))[2]
+        self.assertEqual((await self.arena_state(c))[1:3], (1, match_id))
+        await c.send(arena(3, match_id))
+        await a.send(trade(1, b_id, (5, 2)))
+        self.assertEqual((await self.trade_state(b))[5:], (0, 0, 5, 2))
 
     async def test_unavailable_arena_on_either_end(self):
         a, a_id = await self.connect("Alpha")

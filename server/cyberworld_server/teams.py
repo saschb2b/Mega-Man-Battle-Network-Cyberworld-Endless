@@ -147,7 +147,7 @@ class Teams:
         if not target or target.id == player.id or target.channel != player.channel:
             await self.server.notice(player, 17, "That Navi is no longer here")
             return
-        if target.no_arena:
+        if not player.links(target):
             await self.server.notice(player, 18, "That Navi cannot enter the Arena")
             return
         if player.id in self.of or target.id in self.of:
