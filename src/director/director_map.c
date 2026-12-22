@@ -350,13 +350,12 @@ static int md_counts_bold(int x, int y, int a) {
 
 /* Untaken Mystery Data on the map: faceted glowing MMBN crystals. */
 static void map_mystery(const MapView *m) {
-	static const SDL_Color on_floor[MD_COLOURS] = { { 74, 242, 118, 255 }, { 164, 232, 255, 255 }, { 214, 118, 255, 255 }, { 255, 80, 86, 255 } };
 	for (int k = 0; k < D.objs.nmd; ++k) {
 		if (!(seen.md_marked >> k & 1)) continue;
 		const NetObj *o = &layer.obj[D.objs.md_obj[k]];
 		int x = (int)o->x, y = (int)o->y;
 		int sx = map_x(m, x, y), sy = map_y(m, x, y), ex, ey;
-		SDL_Color c = on_floor[mystery_index(D.objs.md_colour[k])];
+		SDL_Color c = map_art_mystery(D.objs.md_colour[k]);
 		if (!map_inside(m, sx, sy, 4)) {
 			if (map_edge(m, sx, sy, 4, &ex, &ey)) map_art_arrow(m, ex, ey, 3, c, false, D.frame);
 			continue;
@@ -440,6 +439,7 @@ static void draw_map(int x0, int y0, int w, int h, bool titled) {
 	map_divers_draw(&m);
 	int ms = map_x(&m, m.mx, m.my), mt = map_y(&m, m.mx, m.my);
 	if (map_inside(&m, ms, mt, 5)) map_art_megaman(ms, mt, seen.face, D.frame);
+	map_finds(&m);
 	map_md_badge(&m);
 }
 
