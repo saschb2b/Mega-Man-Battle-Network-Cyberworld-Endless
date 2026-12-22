@@ -187,7 +187,8 @@ static void prompt(int x, int y, bool right, bool lit, int nudge) {
 	bool pad = touch_shown() || !strncmp(controls_binding(button, &device), "D-pad", 5);
 	int w = pad ? DPAD : control_key_width(button), both = w + LOOK_ARROW_W + 1;
 	if (both > WIDE) {
-		control_key(SDL_clamp(x + (WIDE - w) / 2, 1, 6 * WIDE - 1 - w), y, button, lit);
+		int u = x + (WIDE - w) / 2, most = 6 * WIDE - 1 - w;
+		control_key(u < 1 ? 1 : u > most ? most : u, y, button, lit);
 		return;
 	}
 	x += (WIDE - both) / 2;
