@@ -10,6 +10,8 @@ sources:
     author: human:saschb2b
   - resource: "Owner's request of 22 December 2026 for a job for each of the other friends, diverse, unique, with a soul and fun to play"
     author: human:saschb2b
+  - resource: "Owner's objection of 22 December 2026 to a class with MegaMan as the virus and a coffee counter as jobs from Dr. Hikari, and his choice of the hiding Navis for Mick and the rescue pack for Tab"
+    author: human:saschb2b
   - resource: "Owner's verdict of 21 December 2026 on the first Guts Quake: things from nowhere, sliding, clipping, a beeping countdown and no music"
     author: human:saschb2b
   - resource: "src/director/duty.h, duty.c, duty_plan.c, duty_stage.c, duty_gift.c and patrol.c"
@@ -23,12 +25,19 @@ Dex and GutsMan bring people home, and [on 7 and 16](../last-one-back.md#this-is
 MegaMan fights beside them for a chip. The other four have a job of their
 own once MegaMan has met them at work twice.
 
-| Who | What you do | One word for it |
-| --- | --- | --- |
-| Mayl and Roll | [Stay on the line](stay-on-the-line.md) with a frightened caller | Follow |
-| Yai and Glide | Point [the way home](the-way-home.md) on this layer's own forks | Plan |
-| Mick and his Navi | Play the virus in the [night class](night-class.md) | Show |
-| Tab and his Navi | Hear out the regulars at [the last counter](the-last-counter.md) | Listen |
+Dad wants one thing: lost Navis out of the Endless Net. They are lost in
+different ways, and each friend takes care of one of them.
+
+| Lost Navis who | Who helps | What you do | One word for it |
+| --- | --- | --- | --- |
+| call for help | Mayl and Roll | [Stay on the line](stay-on-the-line.md) until they aren't afraid | Follow |
+| can't find the way | Yai and Glide | Point [the way home](the-way-home.md) on this layer's own forks | Plan |
+| hide and don't answer | Mick and his Navi | Find them by [not looking](not-looking.md) at them | Wait |
+| can't walk any more | Tab and his Navi | Send [a rescue pack](rescue-pack.md) down | Pack |
+| are cornered by viruses | Dex and GutsMan | [Fight](../last-one-back.md#this-isnt-practice) | |
+
+Whatever a job turns into, Dr. Hikari has to be able to ask for it in one
+sentence, and somebody has to be nearer to home at the end of it.
 
 Four verbs, four songs, four pictures. If two of them ever feel alike, one of
 them is wrong.
@@ -83,7 +92,7 @@ time". Nobody loses HP, chips or Zenny to a job.
 * **One verb.** The pad and one button. Understood in the first five seconds by doing
   it, with no page of rules.
 * **Somebody on the other end.** The good moments come from a person: a caller
-  who starts to laugh, a rookie who gets it.
+  who starts to laugh, a toe that comes out from behind a crate.
 * **Another one next time.** Twelve in turn, and the job is a little different
   with each of them, not only the words.
 * **Polish.** The owner's bar from the first Guts Quake. Nothing comes from nowhere: every thing that moves
@@ -95,15 +104,17 @@ time". Nobody loses HP, chips or Zenny to a job.
 ## The Navi who is lost tonight
 
 Every half of a trip somebody gets lost, and it's the same somebody for
-everyone. On 1 they're on the phone with Roll. On 7 it's them in the
-corner with a virus on either side.
+everyone. On 1 they're on the phone with Roll, or hiding from Mick's Navi. On 4
+their legs give out and Tab sends a pack down. On 7 it's them in the
+corner with a virus on either side, and they know MegaMan.
 
 > **Navi** · That voice! You were on the phone!
 >
 > **MegaMan** · Told you we'd find you!
 
-Once GutsMan has brought them home they turn up at Tab's counter with a cup
-and a story, or in the group that follows Glide's signs. The
+What they say there goes by the last friend who got through to them. Once GutsMan
+has brought them home they help out: beside Mick's Navi, looking away for the
+next one, or with their name on Tab's note. The
 [twelve](../last-one-back.md#somebody-new-every-time) go in turn, those who
 aren't home yet first.
 

@@ -58,9 +58,15 @@ const char *patrol_waits(void) {
 
 /* A rescue opens on the lost Navi's own cry. The first time GutsMan
  * says what is new, later how the last one ended for the two of them. */
-const char *patrol_alarm(int story, bool deep, bool ran, bool voice) {
+const char *patrol_alarm(int story, bool deep, bool ran, int voice) {
+	static const char *const met[FRIEND_COUNT + 1] = {
+		[FRIEND_ROLL + 1] = "|That voice! You were on the phone!|@M Told you we'd find you!",
+		[FRIEND_GLIDE + 1] = "|I followed every sign!|@M Even that one?|...Even that one.",
+		[FRIEND_MICK + 1] = "|I was brave for six whole layers!|@M You still are!",
+		[FRIEND_TAB + 1] = "|I got this far on one lunch!|@M Save me a bite!"
+	};
 	static char call[400];
-	const char *knows = voice ? "|That voice! You were on the phone!|@M Told you we'd find you!" : "";
+	const char *knows = voice > 0 && voice <= FRIEND_COUNT && met[voice] ? met[voice] : "";
 	const char *guts = "@G Another one! Pick a side,MegaMan!";
 	if (ran) return "@G MegaMan! Get back in there!|@M One more time,GutsMan!|@G Guts!! Pick a side!";
 	if (friendship.rescued == NO_RESCUE)

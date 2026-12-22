@@ -15,7 +15,7 @@ enum { GONE, WAITING, PICK_END, EXERCISE, COUNTING, BEND, JOINING, ESCORT, LEAVI
 enum { JUNIOR_MET = 1, JUNIOR_GUNNER = 23 }; /* Gregar families, as on the BtlrCard */
 enum { HAMMER_HIT = 31, HAMMER_END = 54, TRANSFER_TICKS = 36, COME_TICKS = 24 };
 /* Who stands where in Patrol.spot: GutsMan or the friend on duty, the
- * lost Navi or the friend's pupil, then a virus on either side */
+ * lost Navi or whoever is with the friend, then a virus on either side */
 enum { LEAD, GUEST, VIRUS, PATROL_MOST = VIRUS + 2 };
 
 typedef struct {
@@ -60,8 +60,8 @@ void patrol_rescue_describe(const Patrol *p, FILE *f);
 const char *patrol_invite(bool again);
 const char *patrol_waits(void);
 const char *patrol_result(int end, int side);
-/* `voice`: Roll had them on the phone further up (duty_lost_voice) */
-const char *patrol_alarm(int story, bool deep, bool ran, bool voice);
+/* `voice`: who got through to them further up (duty_lost_voice) */
+const char *patrol_alarm(int story, bool deep, bool ran, int voice);
 const char *patrol_freed(int story, bool pick);
 const char *patrol_freed_again(bool pick);
 const char *patrol_present(bool punch);

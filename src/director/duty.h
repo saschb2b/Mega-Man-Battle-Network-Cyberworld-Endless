@@ -104,13 +104,15 @@ void duty_ended(int who, int how);
 /* They leave, and nothing more is to be had here, CONTINUE or not */
 void duty_leave(Patrol *p);
 /* One Navi is lost on each half of a trip, the next of patrol_lines.c's
- * twelve who is not home yet: on the phone with Roll on its first floor,
- * cornered on its third act's, where GutsMan is, and once home a regular
- * at Tab's counter. An index for patrol_passenger_face and the like. */
+ * twelve who is not home yet: on the phone with Roll or hiding from Mick's
+ * Navi on its first floor, out of strength on its second act's, cornered on
+ * its third's, where GutsMan is. An index for patrol_passenger_face and
+ * the like. */
 int duty_lost(void);
-/* Roll's call with them went well, and so they know MegaMan's voice */
+/* The friend on duty got through to them, and so they know MegaMan when
+ * GutsMan finds them. The friend's number and one, 0 nobody has */
 void duty_lost_heard(void);
-bool duty_lost_voice(void);
+int duty_lost_voice(void);
 /* Whether that one has been brought home, and by GutsMan just now */
 bool duty_home(int navi);
 void duty_brought_home(int navi);

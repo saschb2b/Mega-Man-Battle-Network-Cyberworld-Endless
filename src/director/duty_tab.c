@@ -1,5 +1,5 @@
-/* Tab and his Navi keep the last counter open
- * (docs/game/friend-duties/the-last-counter.md). */
+/* Tab and his Navi send a pack down
+ * (docs/game/friend-duties/rescue-pack.md). */
 #include "duty.h"
 
 const Duty duty_tab = { 0 };

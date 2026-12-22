@@ -62,9 +62,9 @@ typedef struct {
 	uint8_t early[2], on_duty, brought;
 	uint32_t duty_layer;
 	DutyMemory duty[FRIEND_COUNT];
-	/* (appended) The Navi lost on this half of a trip (and one), whether
-	 * Roll had them on the phone, everybody who is home, a bit each, and
-	 * the half `out` is about */
+	/* (appended) The Navi lost on this half of a trip (and one), who got
+	 * through to them on the way (the friend's number and one), everybody
+	 * who is home, a bit each, and the half `out` is about */
 	uint8_t out, heard;
 	uint16_t home;
 	uint32_t out_trip;

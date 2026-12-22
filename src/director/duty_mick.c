@@ -1,5 +1,5 @@
-/* Mick and his Navi teach the next shift
- * (docs/game/friend-duties/night-class.md). */
+/* Mick and his Navi find the ones who hide
+ * (docs/game/friend-duties/not-looking.md). */
 #include "duty.h"
 
 const Duty duty_mick = { 0 };
