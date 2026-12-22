@@ -127,8 +127,6 @@ typedef struct {
 } GlideRound;
 
 const GlideRound *glide_round(void);
-/* How long they cheer: her marks one by one, and back to them */
-int glide_cheers(const GlideRound *g);
 /* Where walker `i` is on the way, 256 a panel */
 int glide_walker(const GlideRound *g, int i);
 /* Their number `i` stays where he is, at that fork */

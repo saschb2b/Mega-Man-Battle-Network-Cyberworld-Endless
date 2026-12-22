@@ -246,6 +246,9 @@ static void plan_again(void) {
 	}
 }
 
+/* How long they cheer: her marks one by one, and back to them */
+static int cheers(void) { return MARK_FROM + MARK_EACH * G.marks + MARK_BACK + 24; }
+
 static void play(uint32_t keys, uint32_t press) {
 	++G.tick;
 	++G.age;
@@ -271,7 +274,7 @@ static void play(uint32_t keys, uint32_t press) {
 		G.at += G.speed;   /* (the last of them find a place too) */
 		if (G.age == FANFARE) duty_stage_result(WON);
 		if (G.age >= MARK_FROM && G.age < MARK_FROM + MARK_EACH * G.marks && (G.age - MARK_FROM) % MARK_EACH == 0) audio_sfx(SFX_REVEAL);
-		if (G.age >= glide_cheers(&G)) duty_stage_close();
+		if (G.age >= cheers()) duty_stage_close();
 		break;
 	default:
 		if (G.age == GUTS_COMES || G.age == GUTS_GOES) audio_sfx(SFX_WARP);
@@ -296,8 +299,6 @@ static bool deal_group(int next) {
 	}
 	return false;
 }
-
-int glide_cheers(const GlideRound *g) { return MARK_FROM + MARK_EACH * g->marks + MARK_BACK + 24; }
 
 /* What Yai marks at the end, where it lies on the floor she has drawn,
  * from their home outward */
