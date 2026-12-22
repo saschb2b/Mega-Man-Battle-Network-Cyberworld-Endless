@@ -172,7 +172,12 @@ The opt-in statistics ([the player's guide](../GUIDE.md), Anonymous statistics) 
 October (0.11.2) to 26 October 2026, read on Umami: 119 players started
 251 runs and ended 125, with 561 guardian battles and 66 visits to the
 Square. Players are Umami's monthly hash, so one on two devices counts
-twice. Release builds and the browser page's builds alike; the owner's
+twice. Up to 0.29.2 the hash held the version, so one who updated
+counted again with each release, some ten in these weeks: there were
+likely fewer than 119, and fewer of them who started one run only or
+never left threat 0 than the table says
+([Statistics](../devtools/statistics.md), What Umami counts as a
+player). Release builds and the browser page's builds alike; the owner's
 own runs are among them. The guardian figures stand on hundreds of
 battles; the economy's on seven won runs.
 

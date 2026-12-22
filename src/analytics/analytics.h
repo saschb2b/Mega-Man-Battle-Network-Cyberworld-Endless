@@ -76,6 +76,14 @@ bool analytics_dev(const char *option);
 const char *analytics_url(void);
 /* ... and whether this is statscheck's session (its outcome printed) */
 bool analytics_checking(void);
+/* The User-Agent the payloads go with, `sys` the system in a browser's
+ * words ("X11; Linux x86_64"), so Umami's reports name it right. Umami
+ * takes an address and its User-Agent for one visitor: no version here,
+ * as each update would count its player again (the view's title says it).
+ * And the parentheses stay: a request whose agent looks like a tool's
+ * (isbot's list, "Mozilla/5.0 CyberworldEndless" too) gets a 200 and is
+ * dropped. */
+void analytics_agent(char *out, size_t n, const char *sys);
 
 /* Whether this session can send: the build, the system, and a player's
  * start (or a test's switch); the controls screen's row shows then */

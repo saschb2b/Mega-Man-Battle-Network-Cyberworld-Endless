@@ -90,56 +90,39 @@ static void screen_size(int *w, int *h) {
 	if (*h > *w) { int t = *w; *w = *h; *h = t; }
 }
 
-/* The build's version as a User-Agent's word: letters, digits, . + - */
-static void version_word(char *v, size_t n) {
-	size_t k = 0;
-	for (const char *c = CW_VERSION; *c && k + 1 < n; ++c)
-		if ((*c >= '0' && *c <= '9') || (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || strchr(".+-", *c)) v[k++] = *c;
-	v[k] = 0;
-	if (!k) snprintf(v, n, "dev");
-}
-
-/* The User-Agent: a browser's form (Umami drops requests whose agent looks
- * like a bot's or a tool's, isbot's list), naming the system as browsers
- * do, so its reports' systems are right; the game's own word after it */
+/* The User-Agent (analytics_agent), the system named as browsers do */
 static void make_agent(int w, int h) {
-	char v[48];
-	version_word(v, sizeof v);
 	(void)w;
 	(void)h;
 #if defined(_WIN32)
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CyberworldEndless/%s", v);
+	const char *sys = "Windows NT 10.0; Win64; x64";
 #elif defined(CW_IOS)
 	/* (an iPad's screen is near 4:3, an iPhone's longer than 16:10) */
-	bool pad = h > 0 && w * 10 < h * 16;
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (%s; CPU %s 16_0 like Mac OS X) CyberworldEndless/%s", pad ? "iPad" : "iPhone",
-		pad ? "OS" : "iPhone OS", v);
+	const char *sys = h > 0 && w * 10 < h * 16 ? "iPad; CPU OS 16_0 like Mac OS X" : "iPhone; CPU iPhone OS 16_0 like Mac OS X";
 #elif defined(__APPLE__)
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) CyberworldEndless/%s", v);
+	const char *sys = "Macintosh; Intel Mac OS X 10_15_7";
 #elif defined(__ANDROID__)
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (Linux; Android) CyberworldEndless/%s", v);
+	const char *sys = "Linux; Android";
 #elif defined(__3DS__)
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (Nintendo 3DS) CyberworldEndless/%s", v);
+	const char *sys = "Nintendo 3DS";
 #elif defined(__SWITCH__)
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (Nintendo Switch) CyberworldEndless/%s", v);
+	const char *sys = "Nintendo Switch";
 #elif defined(__vita__)
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (PlayStation Vita) CyberworldEndless/%s", v);
+	const char *sys = "PlayStation Vita";
 #elif defined(CW_PS4)
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (PlayStation 4) CyberworldEndless/%s", v);
+	const char *sys = "PlayStation 4";
 #elif defined(CW_PS5)
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (PlayStation 5) CyberworldEndless/%s", v);
-#else
-#if defined(__x86_64__)
-	const char *arch = "x86_64";
+	const char *sys = "PlayStation 5";
+#elif defined(__x86_64__)
+	const char *sys = "X11; Linux x86_64";
 #elif defined(__aarch64__)
-	const char *arch = "aarch64";
+	const char *sys = "X11; Linux aarch64";
 #elif defined(__arm__)
-	const char *arch = "armv7l";
+	const char *sys = "X11; Linux armv7l";
 #else
-	const char *arch = "unknown";
+	const char *sys = "X11; Linux unknown";
 #endif
-	snprintf(agent, sizeof agent, "Mozilla/5.0 (X11; Linux %s) CyberworldEndless/%s", arch, v);
-#endif
+	analytics_agent(agent, sizeof agent, sys);
 }
 
 /* ---- a thread of the game's, posting one at a time ---- */

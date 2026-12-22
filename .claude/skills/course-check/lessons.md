@@ -74,8 +74,10 @@ counts, a sag in the numbers), said as such.
 - ProtoMan: runs ended by him (should fall to the races' few), the
   netbattle's take rate and win rate now a loss is cheap.
 - Guardians' HP left and seconds, once Phase 2's band is in.
-- Mystery Data a layer, minutes a won short net, the share of players
-  with one run only.
+- Mystery Data a layer, minutes a won short net, who comes back
+  (`runsBefore`). This check's 63 of 119 with one run only counted a
+  player again after each update (docs/devtools/statistics.md), so run
+  the summary for October (6 to 26) again and compare with that.
 - Threat climbed past 1; folders and Crosses brought.
 - The Square's minutes and NetBattles, under the freeze.
 - The choice counts (Phase 0, the run-choices event, in the summary
