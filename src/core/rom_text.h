@@ -40,8 +40,6 @@ int rom_glyph(int ch);
 /* `s` in those codes, at most `max` bytes; how many. A mark is one code. A
  * character without one is a space, '\n' the command that ends a line. */
 int rom_codes(const char *s, uint8_t *out, int max);
-/* ... one code: its bytes at `out` (two of them), how many */
-int rom_code_put(int code, uint8_t *out);
 /* The bytes the character at `s` takes (`n` left, one at least) */
 static inline size_t rom_code_len(const uint8_t *s, size_t n) { return s[0] == 0xE4 && n > 1 ? 2 : 1; }
 /* A letter's picture in the ROM the engine draws from: the battle font's and

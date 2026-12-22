@@ -216,7 +216,8 @@ int rom_glyph(int ch) {
 #define CHIP_LETTERS 0x1C0
 #define CHIP_EMPTY 0x10F
 
-int rom_code_put(int code, uint8_t *out) {
+/* The bytes of one code at `out` (two of them), how many */
+static int code_put(int code, uint8_t *out) {
 	if (code < 0xE4) { out[0] = (uint8_t)code; return 1; }
 	out[0] = 0xE4;
 	out[1] = (uint8_t)(code - 0xE4);
@@ -228,7 +229,7 @@ int rom_codes(const char *s, uint8_t *out, int max) {
 	for (int ch; (ch = text_next(&s)) != 0;) {
 		int code = rom_glyph(ch);
 		uint8_t b[2] = { 0xE9 };
-		int k = ch == '\n' ? 1 : rom_code_put(code < 0 ? 0 : code, b);
+		int k = ch == '\n' ? 1 : code_put(code < 0 ? 0 : code, b);
 		if (n + k > max) break;
 		memcpy(out + n, b, (size_t)k);
 		n += k;
@@ -472,7 +473,7 @@ static size_t letter_put(int ch, uint8_t *dst, size_t max) {
 		return k ? k + letter_put(pair[1], dst + k, max - k) : 0;
 	}
 	int code = ch == NONE ? -1 : rom_glyph(ch);
-	return code < 0 || max < (code < 0xE4 ? 1u : 2u) ? 0 : (size_t)rom_code_put(code, dst);
+	return code < 0 || max < (code < 0xE4 ? 1u : 2u) ? 0 : (size_t)code_put(code, dst);
 }
 
 size_t xrom_text_bn6(int xrom, const uint8_t *src, size_t n, uint8_t *dst, size_t max) {
