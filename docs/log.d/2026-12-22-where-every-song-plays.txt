@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-22T17:26:20Z
-* **Update**: rom/bn5-world.md and rom/bn4.md (the map-music table is a list a chapter: every song's start found, ten that had none), rom/bn5-ds.md (the DS cartridge's own lists and its songs' names), rom/net-maps.md (which of BN6's lists the engine points at its own), research/sources.md (the search that read four lists, the DS names), game/pet.md (the Jukebox's names, each on its maps; Oran Isle Mine), multirom/status.md (every BN5 area's theme verified), multirom/gaps.md (no BN5 song is unused), multirom/bn4.md (its three comps' songs), multirom/music.md (why the DS songs sound unlike the cartridge, what each limit costs), world/bn5-town.md (each town's song), code/tools.md (`bn5_songs.py --ds`).
