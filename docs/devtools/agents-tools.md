@@ -64,7 +64,7 @@ by `|` (`layer>=2`, `screen=battle|doing~battle`), at most `limit` frames
 
 **The state** names the screen: `screen` is ours over the game first
 (`devmenu`, `options-display`, `options-audio`, `options-game`, `controls`,
-`statistics-question`, `jukebox`, `library`), then the scene's name off the
+`statistics-question`, `share-question`, `jukebox`, `library`), then the scene's name off the
 run (`title`, `saves`, `launcher`), and in it BN6's (`map`, `town`,
 `battle`, `pet`, `folders`, `folder-edit`, `navicust`, `status`,
 `mail`, `keyitem`, `subchip`, `comm`, `save`, `shop`, `trader`, `square`,
