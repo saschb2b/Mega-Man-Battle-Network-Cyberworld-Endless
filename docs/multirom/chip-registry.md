@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The chip registry"
 description: "How BN5 and BN4 chips share BN6’s expanded chip tables, with stable IDs and an extended pack in EWRAM."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:33:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # The chip registry

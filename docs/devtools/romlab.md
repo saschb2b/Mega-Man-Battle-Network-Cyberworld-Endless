@@ -3,7 +3,7 @@ type: Tool
 title: "tools/romlab: the plain ROM for research"
 description: "`tools/romlab` runs the plain ROM in libmgba for research (scripted input, memory peeks and pokes, states, recordings, probes on its code and watches on its stores), `labtrace.py` traces captured tiles, palettes and OBJs back to ROM offsets, and `tools/rom_lockstep.py` runs two layouts of one game side by side."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T01:01:51Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # tools/romlab: the plain ROM for research

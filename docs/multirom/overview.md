@@ -3,7 +3,7 @@ type: Overview
 title: "Other games' ROMs"
 description: "The required BN5 and BN4 ROMs and what their data lends a run (net areas, music, virus families, Navis, chips, Souls), how it moves into BN6's engine, and where it stands."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # Other games' ROMs

@@ -3,7 +3,7 @@ type: Overview
 title: "ROM data"
 description: "Where BN6 Gregar's ROM data lives: every offset is for the USA ROM by its SHA-1 and lives in `RomLayout` (`src/core/rom.c`), found through bn6f and checked in `tools/romlab`; the tables by subsystem."
 tags: [rom]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-25T12:29:26Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"

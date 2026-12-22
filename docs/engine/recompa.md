@@ -3,7 +3,7 @@ type: Feature
 title: "Recompa"
 description: "How Recompa, the Android catalog of native ports, lists the APK from recompa.json attached to each GitHub release: the name, what the game is, the required BN6, BN5 and BN4 ROMs checked by SHA-1 and saved for the ROMs screen's folder picker, and why it never goes on Google Play."
 tags: [engine, platforms, launcher, release, android]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T17:05:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # Recompa
