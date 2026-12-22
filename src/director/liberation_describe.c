@@ -35,6 +35,8 @@
  *                    clean, bonus; rim on the edge of a panel he does not
  *                    walk (a fence stops him 4 units in); its kind where
  *                    a fence let him through
+ *   corner X Y|none  the clean panel that meets his at a corner alone, the
+ *                    two beside it none he walks: no way (liberation_fence.c)
  *   faces KIND       what he faces: none, clean, dark, item, trap, bonus,
  *                    darkhole, ring, barrier, guardian, darkloid, mate
  *   command LABEL    the menu's line under the cursor, and
@@ -119,6 +121,25 @@ static const char *under_word(void) {
 	return abs(px - wx) > 8 || abs(py - wy) > 8 ? "rim" : panel_word(x, y);
 }
 
+static bool clean(int x, int y) { return x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && LB.b.kind[y][x] == LIB_CLEAN; }
+
+/* The corner of clean panel (x, y), by the way before it (dirs), where it
+ * meets another clean one there alone, neither panel beside it clean; -1
+ * none */
+static int lone_corner(int x, int y) {
+	for (int d = 0; d < 4 && clean(x, y); ++d) {
+		const int *a = dirs[d], *b = dirs[(d + 1) & 3];
+		if (clean(x + a[0] + b[0], y + a[1] + b[1]) && !clean(x + a[0], y + a[1]) && !clean(x + b[0], y + b[1])) return d;
+	}
+	return -1;
+}
+
+static void describe_corner(FILE *f) {
+	int d = lone_corner(LB.mx, LB.my), next = (d + 1) & 3;
+	if (d < 0) fprintf(f, "corner none\n");
+	else fprintf(f, "corner %d %d\n", LB.mx + dirs[d][0] + dirs[next][0], LB.my + dirs[d][1] + dirs[next][1]);
+}
+
 static void describe_units(FILE *f) {
 	int standing = 0, gone = 0;
 	for (int u = 1; u < LB.b.nunits; ++u) {
@@ -169,6 +190,7 @@ void lib_describe(FILE *f) {
 	fprintf(f, "prize %s\nboardexit %s\n", !LB.b.unit[0].gone ? "pending" : prizes[LB.prize < 0 || LB.prize > 2 ? 2 : LB.prize], lib_exit_shut() ? "shut" : "open");
 	describe_team(f);
 	fprintf(f, "stands %d %d\nunder %s\nfaces %s\n", LB.mx, LB.my, under_word(), kind_word(LB.tx, LB.ty));
+	describe_corner(f);
 	if (LB.step == LIB_STEP_MENU)
 		fprintf(f, "command %s\ntakes %s\n", lib_command_label(LB.menu, lib_mate_command(LB.in_play)), LB.can[LB.menu] ? "yes" : "no");
 	if (LB.step == LIB_STEP_BATTLE) fprintf(f, "fights %s\n", fights[LB.fight & 3]);
@@ -231,6 +253,14 @@ bool director_dev_board(const char *what) {
 	while (head < tail) {
 		int c = q[head++], x = c % MAP_W, y = c / MAP_W, m = lib_mate_at(&LB.b, x, y);
 		bool free = m < 0 || m == LB.in_play;
+		/* (corner: on a clean panel that meets another at a corner alone,
+		 * facing it, between two of the grid's ways) */
+		int corner = free && !strcmp(what, "corner") ? lone_corner(x, y) : -1;
+		if (corner >= 0) {
+			netmap_world(x, y, &wx, &wy);
+			director_dev_place(wx, wy, (facing[corner] + 1) & 7);
+			return true;
+		}
 		for (int d = 0; d < 4; ++d) {
 			int nx = x + dirs[d][0], ny = y + dirs[d][1];
 			if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;

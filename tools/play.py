@@ -34,8 +34,9 @@ holds the d-pad the way he faces), board KIND (on a dark layer's board, the Navi
 the nearest panel of that kind his walk reaches, facing it: dark, pair,
 sneak, item, trap, bonus, darkhole, ring, guardian, darkloid, mate, an item's
 by what it holds: orderpoints, heart, key, zenny, chip, route, next
-(where the board's autopilot would stand him) or over (BombLiberation's
-flier over the nearest dark panel);
+(where the board's autopilot would stand him), over (BombLiberation's
+flier over the nearest dark panel) or corner (a clean panel that meets
+another at a corner alone, facing it);
 docs/devtools/scenarios.md), foes SPEC (a battle of these foes at once, in BN6's engine:
 200@52/01@43, each an enemy id in hex at a panel, column 1-6 then row 1-3,
 mm@CR MegaMan's; a family moved into the engine among them, issue #82),
