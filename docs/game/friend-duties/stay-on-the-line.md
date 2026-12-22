@@ -10,81 +10,100 @@ sources:
     author: human:saschb2b
   - resource: "docs/game/last-one-back.md, Mayl and Roll answer the night phone"
     title: "The caller who keeps hanging up and the tune Roll hums to him"
+  - resource: "src/director/duty_roll.c, duty_roll_call.c, duty_roll_tune.c, duty_roll_draw.c, duty_roll_line.c, duty_roll_words.c, src/audio/mp2k_tune.c and tests/scenarios/duty_roll.py"
+    title: "The call as it plays"
 ---
 
 # Stay on the line
 
-**A design, not built yet.** What [the four jobs](four-jobs.md) share is on its own page.
-
 Dad gave Mayl and Roll [the night phone](../last-one-back.md#mayl-and-roll-answer-the-night-phone)
 because Mayl said "I'll wait". Somebody lost calls and can't get a word out. They hum,
-because they're scared. Go along with them and they stay on.
+because they're scared. Go along with them and they stay on. What
+[the four jobs](four-jobs.md) share is on its own page.
 
 The feeling: holding somebody's hand over the phone. At the start there's a
 thin voice in the dark. A minute later there's a whole song, and a face.
 
 ## The picture
 
-Night on the Net. On the right a small pool of light with a black shape in it.
-That's the caller, a long way off. On the left Roll with a hand to her ear and
-MegaMan beside her. Between them the line itself: the voice leaves the
-caller as a ribbon of light and travels over to Roll, up where the tune goes up and
-down where it goes down. Roll's heart waits where it arrives.
+Night on the Net. Roll and MegaMan stand on the edge of one island. The
+caller is a long way off on another, a black shape in a small round window
+of daylight. The two islands are Sky Area's own ground, the night and the day
+two of BN6's skies. Between them hangs the line: the voice leaves the caller as a
+ribbon of light and travels over to Roll, up where the tune goes up and down where
+it goes down. Roll's heart waits where it arrives.
 
 ## A call
 
-Up and Down, nothing else. Keep the heart on the ribbon where it comes in.
+Up and Down, nothing else. Keep the heart on the ribbon where it comes in. Two small
+arrows at the heart say so until the first note is caught.
 
-* **On it.** The ribbon glows warm behind the heart and the tune sings
-  out. The two of you are singing it.
-* **Off it.** The ribbon goes grey and the tune thins to a whisper. It never
-  makes an ugly noise.
-* **The song grows.** It starts as one lonely part. Stay on, and the
-  bass joins in, then the harmonies, then the drums. By the last phrase the
-  whole song is there, and the player put it together.
-* **The light is the score.** No bar and no number. The pool of light
-  around the caller grows with every bar that went well, until the black
-  shape has a colour, then a face.
-* **Between two phrases they breathe**, and say something. First "...", then
-  "Hello?", then why they called. The words come while nothing has to be
-  followed, so they can be read.
+* **On it.** The heart rings out as the two find each other, and glows. The ribbon turns gold behind it,
+  a note goes up with every note of the tune, Roll skips along with it and MegaMan has the beat.
+* **Off it.** The ribbon goes grey, the lead drops to a whisper and the band steps back.
+  Roll looks round. It never makes an ugly noise.
+* **The song grows.** It starts as one lonely part. With every verse another one
+  comes in, and at the end the whole band is there.
+* **The light is the score.** No bar and no number. The daylight round the
+  caller grows with every bar the two of them sang together, and a bit of colour
+  comes into the black shape with it. After a verse that was as good as whole a few hearts go up over there.
+* **Between two verses they breathe**, and say something. First "...", then
+  "Hello?", then why they called.
+* **The end.** The heart runs along the line to them. It's day everywhere, they have
+  a face, and the whole band plays the last bars while they say how it goes on. Roll says how
+  the two of them did. "We didn't miss a note!" takes 97 percent.
 
-Three phrases, about 45 seconds. Stay away too long and the light goes out.
-The first time Roll hums the next bar herself and catches them. The second
-time they hang up. The same Navi rings again another night, a little braver.
+Three verses, 35 to 53 seconds with the hello and the good-bye. Stay away too
+long and the light draws in. The first time Roll catches them: she hums a bar
+herself, and MegaMan does what he did for [the first caller of
+all](../last-one-back.md#mayl-and-roll-answer-the-night-phone), the story about Lan getting up early or the tune.
+The second time they hang up. The other island is dark, and Roll stays on a
+moment longer.
 
 ## The voice is the song
 
 The ribbon is the melody of a song on the player's own cartridge, read from
-its notes as it plays. Nothing of it is written down here except which song, which
-part leads and which bars. The heart follows real music, so an ear helps as much as an eye.
-But the ribbon alone is enough: it's in sight for a good second and a half
-before it arrives, and the game plays with the sound off.
+its notes ahead of time ([a song taken
+apart](../../engine/emulation/engine-sound.md#a-song-taken-apart)). Nothing of it is
+written down in the engine except which song and which of its beats. So an ear helps as
+much as an eye. But the ribbon alone is enough: it's in sight for 100 frames before it
+arrives, and the game plays the same with the sound off.
 
-Quick runs are drawn as one sweep, not eight taps. Whether the heart steps
-between five clear heights or glides freely is the first thing to
-try. Keep what feels like singing.
+It's drawn the way somebody hums. A quick run is one sweep, a grace note
+is gone, a leap too wide for one voice comes back by an octave, and no
+corner is sharp. How high a step looks depends on how far that verse goes, so
+a tune of small steps still moves.
+
+The heart glides. Five fixed heights felt like a lane game. A held key starts at one and
+a half pixels a frame and gets up to a bit over three. It lands on the voice instead
+of running past it, and leans on it for a fifth of a second before it goes on. Nothing
+pulls it: without a key it stays where it is, and a player who does nothing loses the call.
+Eight and a half pixels either way still count, and so does a slip of nine frames.
 
 ## Twelve callers
 
 It's [tonight's lost Navi](four-jobs.md#the-navi-who-is-lost-tonight), so on 7
 the voice has a body. Each has their own song and their own way of being on the
-phone. The quirk is in the ribbon.
+phone. All twelve songs are BN6's, so nobody is ever missing.
 
-| Caller | On the phone |
-| --- | --- |
-| Left a warning sign for himself | Goes round in circles. The same bars come back, and one of them is different |
-| His operator fell asleep | Whispers. The ribbon is thin and shows late |
-| A year late with a present | In a hurry. Everything a bit too fast, then sorry |
-| A kid's map | The line's drawn in crayon and wobbles |
-| Are we there yet? | Stops in the middle, and goes on when you don't let go |
-| Only wanted to sit down | Sinks lower and lower, and one big sigh back up |
-| Photographer | A flash hides the ribbon for a beat. Hold still! |
-| Just one more | The last phrase has one more bar. And one more |
-| The two brothers | Two ribbons that cross. Go with the one who is singing |
-| Sings when she's scared | Big happy leaps. She's better than any of us |
-| HeelNavi | Growls down low, and gets shy when it goes up |
-| Tour guide | Announces everything. "On your left, a high note!" |
+| Caller | Song | On the phone |
+| --- | --- | --- |
+| Left a warning sign for himself | Indoors | Goes round in circles. The same bars three times, each time a little faster |
+| His operator fell asleep | Green Town | Whispers. The ribbon is thin and shows late, the band keeps it down |
+| A year late with a present | Good Times | In a hurry. Faster, faster, then slow and sorry |
+| A kid's map | ACDC Town | Drawn in crayon, a new color every verse. It wobbles and ends on the red dot |
+| Are we there yet? | Central Town | Stops in the middle. The song waits, and goes on once you've stayed with him for a second |
+| Only wanted to sit down | Graveyard | So tired that the heart sinks by itself and every verse sags |
+| Photographer | Sky Town | A flash, and for half a second nobody sees what's coming. Hold still! |
+| Just one more | Title theme | Two verses, then just one more. And one more. And one more |
+| The two brothers | Judge Tree | Two ribbons. They take turns, so go with the bright one |
+| Sings when she's scared | NaviCust | Big leaps, pink and thick. She skips to her own notes |
+| HeelNavi | Undernet | Growls down low in jagged purple, and gets smooth and shy when it goes up |
+| Tour guide | Seaside Town | Puts up a sign before every big step |
+
+Somebody who hung up rings again the next time it's Roll's turn, whoever is lost
+that night, and she says hello like to an old friend. A song they've heard to the end she knows
+by the first bar.
 
 ## What it's worth
 
@@ -93,18 +112,42 @@ She hits and heals MegaMan by as much.
 
 | Floor | Roll offers | Instead of |
 | --- | --- | --- |
-| 1 | Roll | Mr.Prog's Dive Gift |
-| 10 | RollEX, or MegaMan patched up on the spot | One of the two |
-| Further down | RollSP, or the same | One of the two |
+| 1 | Roll `*` | Mr.Prog's Dive Gift |
+| 10 | BN6's second Roll, in a code the folder can play, or MegaMan patched up on the spot | One of the two |
+| Further down | The same, from 20 on the third Roll | One of the two |
+
+The pick's screen has no row for a heal. So on 10 MegaMan says which one he'd
+like before the call: "Come along!" or "Patch me up!".
 
 A line that went dead, or a Dive Gift already taken on 1, leaves a small
-thanks: an energy SubChip, because she's Roll.
+thanks: a MiniEnrg, or a BugFrag for somebody who has four of them.
 
-## To prove first
+## What was tried first
 
-1. Is it fun with grey boxes and one song? A bot that follows perfectly, one
-   that reacts like a person and one that does nothing should end in a full song, a
-   shaky but good call and a dead line.
-2. Does the song really come apart and back together? The drop when you
-   lose it has to be felt, and the return has to feel great.
-3. Five heights or free.
+Bots played all twelve calls by the rules alone, 20 times each where chance is in
+it. The one with quick eyes and no mistakes is the ceiling. The two in the middle read the
+ribbon ahead of time, look away now and then and press the wrong way sometimes.
+
+| Bot | Sung together | Lines gone dead |
+| --- | --- | --- |
+| Perfect | 98% | 0 of 12 |
+| A person | 96% | 0% |
+| Slow: 250 ms late, looks away often | 72% | 0% |
+| Presses anything | 45% | 66% |
+| Does nothing | 15% | 12 of 12 |
+
+The first version had a soft pull towards the voice. It felt nice and played itself: doing
+nothing sang 91% of the song. So the pull went.
+
+## How it's built
+
+`duty_roll_tune.c` has the twelve songs, in beats, and turns their notes into a line.
+`duty_roll_call.c` has the rules: the clock, the heart, how close the two are, the band.
+The song that sounds leads the clock gently. With no sound the clock goes on alone, so
+a headless test plays the same call. `duty_roll_draw.c` draws the night, the islands and the
+people, `duty_roll_line.c` the ribbon, the notes and the bubbles. `duty_roll_words.c` has
+every line. `duty_roll.c` is the way from the question to the thanks and what Roll remembers:
+who hung up, who has been heard to the end, how much of the last call they sang together.
+
+The state's `rollgo` says where the voice goes next, so a scenario can sing along
+(`tests/scenarios/duty_roll.py`).

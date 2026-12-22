@@ -87,6 +87,19 @@ void audio_theme_start(int rom, int song, int share);
 void audio_theme_fade(int speed);
 void audio_theme_stop(void);
 int audio_theme_frame(void);
+/* ... taken apart, for a scene that plays with it (src/director/duty_roll.c;
+ * docs/engine/emulation/engine-sound.md, A song taken apart): track `track`
+ * brought to `level` 256ths of its own loudness over `frames`, so nothing
+ * clicks, and its tempo to `factor` 256ths of its own, 0 to hold it on the
+ * notes it is on. It goes on from tick `tick`, further on than it is, at once.
+ * Another start has all of it back as the song has it.
+ * audio_theme_place: how far the song has come, as mp2k_tune.h counts it,
+ * AUDIO_NO_PLACE where none sounds or it has ended */
+#define AUDIO_NO_PLACE (-0x7FFFFFFF)   /* mp2k.h, MP2K_NO_PLACE */
+void audio_theme_part(int track, int level, int frames);
+void audio_theme_pace(int factor);
+void audio_theme_from(int tick);
+int audio_theme_place(void);
 /* A song rendered into a WAV file */
 bool audio_render_wav(int rom, int song, int seconds, const char *path);
 

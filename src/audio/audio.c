@@ -14,6 +14,7 @@
 #include "gba_sound.h"
 #include "intro_chime.h"
 #include "mp2k.h"
+#include "mp2k_tune.h"
 #include "platform.h"
 #include "rom.h"
 #include "sound_filter.h"
@@ -63,17 +64,34 @@ static int8_t ds_late[2][704];
 
 /* A small game's song (audio_theme_start) and the frames it has played,
  * counted where they are mixed, for the frame's thread to keep time by */
-static struct { bool on; int rom, song, share; } theme;
-static SDL_atomic_t theme_frames;
+enum { THEME_PARTS = 8 };
+static struct {
+	bool on;
+	int rom, song, share;
+	int now[THEME_PARTS], to[THEME_PARTS], step[THEME_PARTS];   /* each of its tracks' loudness, and on its way where */
+} theme;
+static SDL_atomic_t theme_frames, theme_place;
+
+/* The song's tracks a frame further on their way to their loudness */
+static void theme_parts(void) {
+	for (int i = 0; i < THEME_PARTS; ++i) {
+		int left = theme.to[i] - theme.now[i], step = theme.step[i];
+		if (!left) continue;
+		theme.now[i] = left > step ? theme.now[i] + step : left < -step ? theme.now[i] - step : theme.to[i];
+		mp2k_song_part(theme.rom, theme.song, i, theme.now[i]);
+	}
+}
 
 static void engine_frame(void) {
 	int louder = louder_level(), music = sound_heard_share(music_level(), louder);
 	if (theme.on) {
 		music = music * theme.share / SOUND_SHARE_ALL;
 		SDL_AtomicAdd(&theme_frames, 1);
+		theme_parts();
 	}
 	mp2k_shares_set(music, sound_heard_share(sound_heard_effects(), louder));
 	mp2k_frame();
+	if (theme.on) SDL_AtomicSet(&theme_place, mp2k_song_place(theme.rom, theme.song));
 	int n = mp2k_per_frame();
 	if (in_ring) {
 		int late = n * CORE_SOUND_LINE / GBA_LINES;
@@ -424,8 +442,10 @@ void audio_theme_start(int rom, int song, int share) {
 	theme.rom = rom;
 	theme.song = song;
 	theme.share = share;
+	for (int i = 0; i < THEME_PARTS; ++i) theme.now[i] = theme.to[i] = SOUND_SHARE_ALL;
 	asked = false;
 	SDL_AtomicSet(&theme_frames, 0);
+	SDL_AtomicSet(&theme_place, -TUNE_TICK);
 	unlock();
 }
 
@@ -447,7 +467,34 @@ void audio_theme_stop(void) {
 }
 
 /* (a headless run is not held to the clock its device keeps) */
-int audio_theme_frame(void) { return theme.on && (offline || !P.headless) ? SDL_AtomicGet(&theme_frames) : -1; }
+static bool theme_sounds(void) { return theme.on && (offline || !P.headless); }
+
+int audio_theme_frame(void) { return theme_sounds() ? SDL_AtomicGet(&theme_frames) : -1; }
+
+int audio_theme_place(void) { return theme_sounds() ? SDL_AtomicGet(&theme_place) : AUDIO_NO_PLACE; }
+
+void audio_theme_part(int track, int level, int frames) {
+	if (!theme.on || track < 0 || track >= THEME_PARTS) return;
+	lock();
+	theme.to[track] = level;
+	theme.step[track] = frames > 0 ? (abs(level - theme.now[track]) + frames - 1) / frames : SOUND_SHARE_ALL;
+	unlock();
+}
+
+void audio_theme_pace(int factor) {
+	if (!theme.on) return;
+	lock();
+	mp2k_song_pace(theme.rom, theme.song, factor);
+	unlock();
+}
+
+void audio_theme_from(int tick) {
+	if (!theme.on) return;
+	lock();
+	mp2k_song_from(theme.rom, theme.song, tick);
+	SDL_AtomicSet(&theme_place, mp2k_song_place(theme.rom, theme.song));
+	unlock();
+}
 
 int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks) {
 	*tracks = 0;
