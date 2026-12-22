@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "net.h"
+#include "patrol_crew.h"
 
 /* ---- the map: lanes of floor between the spots where they meet ---- */
 
@@ -137,7 +138,7 @@ void glide_post(int x, int y, int dx, int dy);
 
 typedef struct {
 	int habit, crowd;
-	uint8_t face[GLIDE_CROWD];
+	uint8_t face[GLIDE_CROWD], pal[GLIDE_CROWD];   /* on the map, and the field palette */
 	const char *lost, *thanks;                     /* Yai about them, and once they are home */
 	const char *habit_line, *fork, *sign, *stuck, *home;
 } GlideGroup;
@@ -165,8 +166,10 @@ bool glide_last_old(void);
  * what is in it */
 bool glide_marked(void);
 bool glide_opened(void);
-/* The player's own signs on the layer's floor, wherever they are in view */
-void glide_place(void);
-void glide_posts(int x, int y, int from, int to);
+/* The player's own signs on the layer's floor and whoever got home beside
+ * Glide: where they are, and those from one row of the picture to another */
+void glide_place(const Patrol *p);
+void glide_behind(const Patrol *p, int x, int y, int from, int to);
+void glide_after_describe(FILE *f);
 
 #endif

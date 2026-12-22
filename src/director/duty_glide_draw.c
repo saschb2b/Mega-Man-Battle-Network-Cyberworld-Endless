@@ -136,7 +136,7 @@ static SDL_Point focus(void) {
 }
 
 /* Room round the floor for heads at the top and the keys at the foot */
-enum { HEADS = 36, KEYS = 18, SIDES = 10 };
+enum { HEADS = 36, KEYS = 18, SIDES = 10, LABEL = 15 };
 
 static int slide(int on, int middle, int before, int room, int size) {
 	int most = before, least = room - size;
@@ -148,7 +148,8 @@ static int slide(int on, int middle, int before, int room, int size) {
 static void look_at(int x, int y) {
 	SDL_Point on = focus();
 	V.x = x + slide(on.x, WIDE / 2, SIDES, WIDE - SIDES, T.w);
-	V.y = y + slide(on.y, 92, HEADS, TALL - KEYS, T.h);
+	int foot = panel_at(&g->map, g->map.spot[g->map.home].x, g->map.spot[g->map.home].y).y + LABEL;
+	V.y = y + slide(on.y, 92, HEADS, TALL - KEYS, foot > T.h ? foot : T.h);
 	if (g->phase == STUCK && g->route.end == DEAD_END && g->age < 12) V.y += g->age / 2 % 2 ? 2 - g->age / 6 : g->age / 6 - 2;
 }
 
@@ -255,7 +256,7 @@ static void home(void) {
 	oval(p.x, p.y, 10, LOOK_EDGE_HI);
 	oval(p.x, p.y, 7, LOOK_NAVY);
 	oval(p.x, p.y, 1 + t / 10, LOOK_EDGE_HI);
-	if (p.y + 15 < P.core_y + TALL - KEYS || g->phase == WALKING) cafe_caption(p.x, p.y + 6, "HOME", true);
+	if (p.y + LABEL <= P.core_y + TALL - KEYS + 1) cafe_caption(p.x, p.y + 6, "HOME", true);
 }
 
 static void forks(void) {
@@ -337,25 +338,25 @@ static SDL_Rect bubble_at(const Mouth *m, int place, int w, int h) {
 	return r;
 }
 
+static int over(const SDL_Rect *r, int x, int y, int w, int h, int weight) {
+	SDL_Rect it = { x, y, w, h }, both;
+	return SDL_IntersectRect(r, &it, &both) ? both.w * both.h * weight / 16 : 0;
+}
+
 /* How much a bubble there hides: whoever says it, Yai and Glide, the forks
  * with their signs, the cursor, and them before they go */
 static int hides(const SDL_Rect *r, const Mouth *m) {
-	const SDL_Point start = spot_at(g->puzzle.start), at = spot_at(g->cursor);
-	const SDL_Rect it[] = {
-		{ m->x - m->half, m->y - m->tall, 2 * m->half, m->tall },
-		{ P.core_x + (T.right ? WIDE - FACE_W - 3 : 0), P.core_y, FACE_W + 3, FACE_H + 3 },
-		{ P.core_x + (T.low ? WIDE - HIM_W : 0), P.core_y + TALL - HIM_H, HIM_W, HIM_H },
-		{ start.x - 24, start.y - 40, 48, 48 },
-		{ at.x - 12, at.y - 26, 24, 34 },
-	};
-	int n = 0;
-	for (int i = 0; i < (g->phase == PLANNING ? 5 : 3); ++i) n += 12 * SDL_HasIntersection(r, &it[i]);
+	SDL_Point start = spot_at(g->puzzle.start), at = spot_at(g->cursor);
+	int n = over(r, m->x - m->half, m->y - m->tall, 2 * m->half, m->tall, 3)
+		+ over(r, P.core_x + (T.right ? WIDE - FACE_W - 3 : 0), P.core_y, FACE_W + 3, FACE_H + 3, 3)
+		+ over(r, P.core_x + (T.low ? WIDE - HIM_W : 0), P.core_y + TALL - HIM_H, HIM_W, HIM_H, 2);
+	if (g->phase == PLANNING) n += over(r, start.x - 24, start.y - 40, 48, 48, 3) + over(r, at.x - 12, at.y - 26, 24, 34, 6);
 	for (int i = 0; i < g->map.spots; ++i) {
 		SDL_Point p = spot_at(i);
-		SDL_Rect post = { p.x - 9, p.y - (g->puzzle.sign[i] < 0 ? 4 : 20), 18, g->puzzle.sign[i] < 0 ? 8 : 24 };
-		if (g->map.spot[i].ways > 2 || i == g->map.home) n += 4 * SDL_HasIntersection(r, &post);
+		int up = g->puzzle.sign[i] < 0 ? 4 : 20;
+		if (g->map.spot[i].ways > 2 || i == g->map.home) n += over(r, p.x - 9, p.y - up, 18, up + 4, 8);
 	}
-	return n + 20 * (r->y < P.core_y + EDGE) + 20 * (r->y + r->h > P.core_y + TALL - KEYS);
+	return n + 400 * (r->y < P.core_y + EDGE) + 400 * (r->y + r->h > P.core_y + TALL - KEYS);
 }
 
 /* Its tail, on from its edge at (x, y) */
@@ -370,15 +371,16 @@ static void tail(int x, int y, int dx, int dy) {
  * the least. It stays on that side of him until he is done. */
 static void bubble(int who, const Mouth *m, const char *s) {
 	static struct { const char *s; int place, tick; } said[SPEAKERS];
-	int w = look_text_width(s);
-	if (w > WORDS_MOST) w = w / 2 + 14 > WORDS_MOST ? WORDS_MOST : w / 2 + 14;
-	int h = 13 * look_wrapped_lines(s, w + 2) + 4, least = 999;
+	int w = look_text_width(s), most = w;
+	if (w > WORDS_MOST) w = most / 2 + 8;
+	while (w < most && w < WIDE - 4 * MARGIN && look_wrapped_lines(s, w + 2) > 2) w += 4;
+	int h = 13 * look_wrapped_lines(s, w + 2) + 4, least = 9999;
 	w += 2 * MARGIN;
 	SDL_Rect is = bubble_at(m, said[who].place, w, h);
-	if (said[who].s != s || (unsigned)(g->tick - said[who].tick) > 2 || (g->moved == 1 && hides(&is, m) >= 12)) {
+	if (said[who].s != s || (unsigned)(g->tick - said[who].tick) > 2 || (g->moved == 1 && hides(&is, m) > 60)) {
 		for (int k = 0; k < PLACES; ++k) {
 			SDL_Rect r = bubble_at(m, k, w, h);
-			int cost = k + hides(&r, m);
+			int cost = 4 * k + hides(&r, m);
 			if (cost >= least) continue;
 			least = cost;
 			said[who].place = k;
@@ -406,7 +408,7 @@ static void bubble(int who, const Mouth *m, const char *s) {
 static const SDL_Point round_him[GLIDE_CROWD] = { { 0, 1 }, { -14, -3 }, { 14, -3 }, { -9, 7 }, { 10, 7 }, { 0, -9 } };
 enum { LYING = 0x29, SITTING = 0x2A, STARS = 5 };           /* two more poses a Normal Navi has */
 
-typedef struct { SDL_Point at; int pose, face, hop, i; bool down; } Walker;
+typedef struct { SDL_Point at; int pose, face, pal, hop, i; bool down; } Walker;
 
 /* From one panel to the next: which way he faces, + 8 as he walks */
 static int facing(int k, bool back) {
@@ -433,7 +435,8 @@ static void upset(Walker *w) {
 }
 
 static Walker walker(int i) {
-	Walker w = { .face = glide_group(g->group)->face[i], .i = i, .pose = 4 };
+	const GlideGroup *who = glide_group(g->group);
+	Walker w = { .face = who->face[i], .pal = who->pal[i], .i = i, .pose = 4 };
 	SDL_Point start = spot_at(g->puzzle.start), seat = { start.x + round_him[i].x, start.y + round_him[i].y };
 	if (g->phase == PLANNING) {
 		w.at = seat;
@@ -488,7 +491,7 @@ static void person(const Walker *w) {
 	int count = sprite_frame_count(s, w->pose), hold = g->phase == COMING_BACK ? 2 : g->hurry ? 3 : 5, x = w->at.x, y = w->at.y;
 	if (!s || !count) return;
 	cafe_blob(x, y);
-	sprite_draw_frame(s, w->pose, (g->tick / hold + w->i * 2) % count, x, y - w->hop, false, cafe_field_palette(w->face), FX_NO_SHADOW);
+	sprite_draw_frame(s, w->pose, (g->tick / hold + w->i * 2) % count, x, y - w->hop, false, w->pal ? SPRITE_PAL_GROUP + w->pal : 0, FX_NO_SHADOW);
 	int top = y - w->hop - (w->down ? 20 : 36);
 	if (g->puzzle.habit == DELIVERY && !had(__builtin_ctzll(g->puzzle.shiny))) parcel(x, top + 3);
 	if (g->phase == STUCK && w->i == 0 && g->route.end == DEAD_END) {
@@ -578,8 +581,10 @@ static void count(void) {
 	if ((g->phase != WALKING && g->phase != ALL_HOME) || !g->in || g->came > 40) return;
 	SDL_Point p = spot_at(g->map.home);
 	char s[4] = { (char)('0' + g->in), g->in == g->crowd ? '!' : 0 };
-	int up = g->came < 8 ? g->came : 8;
-	cafe_title(p.x, p.y - 56 - up, s);
+	int up = g->came < 8 ? g->came : 8, high = p.y - 56 - up;
+	bool room = high > P.core_y + EDGE;
+	/* (beside their heads where the picture ends over them) */
+	cafe_title(room ? p.x : p.x + (p.x < P.core_x + WIDE / 2 ? 38 : -38), room ? high : p.y - 30 - up, s);
 }
 
 /* ---- round the map ---- */
@@ -589,9 +594,9 @@ static void yai(int x, int y) {
 	x += cross ? g->age / 2 % 2 ? 1 : -1 : 0;
 	y += glad ? 0 - cafe_cheer(g->age) / 4 : 0;
 	look_box(x, y, FACE_W, FACE_H, LOOK_NAVY_LO);
+	int nod = glide_yai(g) && g->age < 200 ? g->tick / 7 % 2 : 0;
 	Sprite *face = sprite_get(SPR_MUGSHOT, FACE_YAI);
-	int talks = glide_yai(g) ? sprite_frame_count(face, 1) : 0;
-	if (face) sprite_draw_frame(face, talks > 0, talks ? g->tick / 5 % talks : 0, x + FACE_W / 2, y + FACE_H / 2, false, 0, 0);
+	if (face) sprite_draw_frame(face, 0, 0, x + FACE_W / 2, y + FACE_H / 2 + nod, T.right, 0, 0);
 }
 
 static void glide(void) {

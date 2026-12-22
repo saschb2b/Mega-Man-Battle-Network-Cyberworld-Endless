@@ -367,6 +367,7 @@ static void solve(int8_t *best) {
 
 static void describe(const Patrol *p, FILE *f) {
 	(void)p;
+	glide_after_describe(f);
 	if (!G.signs) return;
 	int8_t best[GLIDE_SPOTS];
 	solve(best);
@@ -385,18 +386,15 @@ static bool begin(Patrol *p) {
 	return true;
 }
 
-static void place(Patrol *p) {
-	(void)p;
-	glide_place();
-}
+static void place(Patrol *p) { glide_place(p); }
 
-/* The signs, and whoever stands at the entrance among them */
+/* The signs and whoever got home, Glide among them */
 static void draw(const Patrol *p, int x, int y, bool chat) {
 	int feet = p->people ? p->at[LEAD].y : 999;
-	glide_posts(x, y, -999, feet);
+	glide_behind(p, x, y, -999, feet);
 	if (!p->people) return;
 	if (p->at[LEAD].x > -40 && p->at[LEAD].x < 280 && feet >= 0 && feet < 210) patrol_work_draw(p, x, y, chat);
-	glide_posts(x, y, feet, 999);
+	glide_behind(p, x, y, feet, 999);
 }
 
 const Duty duty_glide = {
