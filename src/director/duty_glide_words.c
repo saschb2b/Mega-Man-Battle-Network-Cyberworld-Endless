@@ -73,7 +73,7 @@ const char *glide_yai(const GlideRound *g) {
 	};
 	switch (g->phase) {
 	case PLANNING:
-		if (g->walks) return g->age > 110 ? NULL : g->walks > 1 ? "One more try! Look here!" : g->left == g->signs ? "Put up a sign!" : "Move a sign!";
+		if (g->walks) return g->age < 26 || g->age > 110 ? NULL : g->walks > 1 ? "One more try! Look here!" : g->left == g->signs ? "Put up a sign!" : "Move a sign!";
 		return g->age > 80 ? NULL : "Get them home!";
 	case STUCK: return g->age > 84 ? wrong[g->route.end] : NULL;
 	case ALL_HOME: return g->age < MARK_FROM ? NULL : g->walks ? "They're home!!" : "On the first try!!";

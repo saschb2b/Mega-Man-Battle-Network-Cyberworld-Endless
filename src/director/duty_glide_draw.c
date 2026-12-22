@@ -422,12 +422,12 @@ static int hides(const SDL_Rect *r, const Mouth *m) {
 	for (int i = 0; i < g->map.spots; ++i) {
 		SDL_Point p = spot_at(i);
 		int up = g->puzzle.sign[i] < 0 ? 4 : 20;
-		if (g->map.spot[i].ways > 2 || i == g->map.home) n += over(r, p.x - 9, p.y - up, 18, up + 4, 8);
+		if (g->map.spot[i].ways > 2 || i == g->map.home) n += over(r, p.x - 9, p.y - up, 18, up + 4, g->phase == ALL_HOME ? 3 : 8);
 	}
 	if (g->phase == ALL_HOME) {
 		/* (them, the count over their heads, and the marks she is about to make) */
 		SDL_Point there = spot_at(g->map.home);
-		n += over(r, there.x - 24, there.y - 38, 48, 40, 5) + over(r, there.x - 16, there.y - 74, 32, 36, 9);
+		n += over(r, there.x - 24, there.y - 38, 48, 40, 10) + over(r, there.x - 16, there.y - 74, 32, 36, 9);
 		for (int i = 0; i < g->marks; ++i) n += over(r, cell_at(g->mark[i].cell).x - 9, cell_at(g->mark[i].cell).y - 16, 18, 22, 8);
 	}
 	return n + 400 * (r->y < P.core_y + EDGE) + 400 * (r->y + r->h > P.core_y + TALL - KEYS);
