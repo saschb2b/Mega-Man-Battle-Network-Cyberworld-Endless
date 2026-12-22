@@ -25,7 +25,7 @@ typedef struct {
 	void (*play)(uint32_t keys, uint32_t press);
 	void (*draw)(int x, int y);   /* changes nothing */
 	void (*shut)(void);           /* gone from the screen, however it ended: free what the picture took */
-	int game, song;               /* JUKE_BN6, JUKE_BN5 or JUKE_BN4 and its song's number there */
+	int game, song;               /* 0 BN6's, JUKE_BN5 or JUKE_BN4 (jukebox_text.h), and its song's number there */
 } DutyStage;
 
 /* The way through a job: they ask, the scene, their words about it, their
