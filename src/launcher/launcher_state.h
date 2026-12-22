@@ -9,9 +9,9 @@
 
 #include "launcher_text.h"
 
-/* What the cursor can be on: a cartridge (its SLOT_*), the second
- * button, PLAY */
-enum { FOCUS_PLAY = SLOTS, FOCUS_ALT, FOCUSES };
+/* What the cursor can be on: a cartridge (its SLOT_*), the copy from
+ * another device, PLAY, the second button; in an upright screen's order */
+enum { FOCUS_COPY = SLOTS, FOCUS_PLAY, FOCUS_ALT, FOCUSES };
 
 typedef struct {
 	bool copy_failed;         /* tell even a returning player about a copy that failed */
@@ -31,6 +31,9 @@ typedef struct {
 	char saves[200];          /* the saves' line */
 	char folder[256];         /* the folder kept (a phone's), "" none */
 	int pointed;              /* what the mouse or a finger is over, -1 nothing */
+	bool touched;             /* the player moved or pressed: the cursor is theirs */
+	bool offered;             /* a copy from another device was offered already */
+	unsigned copy_before;     /* the ROMs in as the copy began */
 } Launcher;
 
 extern Launcher L;
@@ -49,7 +52,7 @@ typedef struct {
 	SDL_Rect note;
 	int note_lines;
 	SDL_Rect saves;          /* the saves' line (h 0: no room for it) */
-	SDL_Rect alt, play;      /* the buttons (alt w 0: none) */
+	SDL_Rect copy, alt, play; /* the buttons (copy, alt w 0: none) */
 } LauncherLayout;
 
 /* Next missing required slot, or FOCUS_PLAY once ready. */

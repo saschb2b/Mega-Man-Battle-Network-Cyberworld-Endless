@@ -6,18 +6,14 @@
 #include "launcher_roms.h"
 
 #include <dirent.h>
-#include <errno.h>
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
-#ifdef CW_DESKTOP
-#include <fcntl.h>
-#include <unistd.h>
-#endif
 
+#include "compat.h"
 #include "desktop.h"
 #include "game.h"
 #include "launcher_text.h"
@@ -43,33 +39,32 @@ static const char *base_name(const char *path) {
 
 static const uint8_t *bytes(int slot) { return slot == SLOT_BN6 ? R.data : XR[slot - 1].data; }
 
-#ifdef CW_DESKTOP
+size_t roms_file_size(int slot) { return slot == SLOT_BN5 ? BN5_DS_SIZE : ROM_SIZE; }
+
+#if defined(CW_DESKTOP) || CW_SHARE
 /* Write the bytes we checked, even if a removable drive has gone away.
  * Two players' dumps are often both called game.gba. Never replace a
- * file (even a bad copy), or reuse a name without checking what is in it. */
-static bool write_copy(int slot, const char *dir, const uint8_t *data, size_t size) {
-	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : XR[slot - 1].layout->file;
-	char to[1200];
-	for (int i = 0; i < 100; ++i) {
+ * file (even a bad copy), or reuse a name without checking what is in it.
+ * It takes its name once it is whole, so a look at the folder meanwhile
+ * finds no half of one. */
+static bool write_copy(const char *name, const char *dir, const uint8_t *data, size_t size) {
+	char to[1200], part[1210];
+	struct stat st;
+	int i = 0;
+	for (; i < 100; ++i) {
 		if (i) snprintf(to, sizeof to, "%s/%d-%s", dir, i, name);
 		else snprintf(to, sizeof to, "%s/%s", dir, name);
-		int flags = O_CREAT | O_EXCL | O_WRONLY;
-#ifdef _WIN32
-		flags |= O_BINARY;
-#endif
-		int fd = open(to, flags, 0600);
-		if (fd < 0) {
-			if (errno == EEXIST) continue;
-			return false;
-		}
-		FILE *out = fdopen(fd, "wb");
-		if (!out) { close(fd); remove(to); return false; }
-		bool ok = fwrite(data, 1, size, out) == size;
-		ok = fclose(out) == 0 && ok;
-		if (!ok) remove(to);
-		return ok;
+		if (stat(to, &st)) break;
 	}
-	return false;
+	if (i == 100) return false;
+	snprintf(part, sizeof part, "%s.part", to);
+	FILE *out = fopen(part, "wb");
+	if (!out) return false;
+	bool ok = fwrite(data, 1, size, out) == size && cw_fsync_file(out);
+	ok = fclose(out) == 0 && ok;
+	ok = ok && cw_rename(part, to);
+	if (!ok) remove(part);
+	return ok;
 }
 #endif
 
@@ -83,15 +78,41 @@ static bool verified_extra(const uint8_t *data, size_t size, int slot) {
 	return !strcmp(hex, xrom_edition(code)->sha1);
 }
 
+#if CW_SHARE
+ShareKept roms_keep_sent(int slot, const uint8_t *data, size_t n, const char *dir) {
+	char hex[41];
+	if (n != roms_file_size(slot)) return SHARE_WRONG;
+	const char *name = "bn6g.gba";
+	if (slot == SLOT_BN6) {
+		sha1_hex(data, n, hex);
+		if (strcmp(hex, rom_bn6_sha1())) return SHARE_WRONG;
+	} else {
+		if (!verified_extra(data, n, slot)) return SHARE_WRONG;
+		name = xrom_edition((const char *)data + (slot == SLOT_BN5 ? BN5_DS_CODE : 0xAC))->file;
+	}
+	cw_mkdir(dir);
+	return write_copy(name, dir, data, n) ? SHARE_KEPT : SHARE_UNWRITTEN;
+}
+#else
+ShareKept roms_keep_sent(int slot, const uint8_t *data, size_t n, const char *dir) {
+	(void)slot;
+	(void)data;
+	(void)n;
+	(void)dir;
+	return SHARE_UNWRITTEN;
+}
+#endif
+
 #ifdef CW_DESKTOP
 static bool keep_copy(int slot, const char *dir) {
 	bool ds = slot == SLOT_BN5;
-	if (!ds && (slot != SLOT_BN4 || !xrom_blue_moon())) return write_copy(slot, dir, bytes(slot), ROM_SIZE);
+	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : XR[slot - 1].layout->file;
+	if (!ds && (slot != SLOT_BN4 || !xrom_blue_moon())) return write_copy(name, dir, bytes(slot), ROM_SIZE);
 	const XRom *x = &XR[slot - 1];
-	size_t size = ds ? BN5_DS_SIZE : ROM_SIZE;
+	size_t size = roms_file_size(slot);
 	uint8_t *raw = malloc(size);
 	bool ok = raw && rom_file_read(x->path, raw, size) && !memcmp(raw + (ds ? BN5_DS_CODE : 0xAC), x->layout->code, 4) &&
-		verified_extra(raw, size, slot) && write_copy(slot, dir, raw, size);
+		verified_extra(raw, size, slot) && write_copy(name, dir, raw, size);
 	free(raw);
 	return ok;
 }
@@ -136,7 +157,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	bool have = roms_have(slot);
 	if (have && !picked) return slot;
 	char msg[512];
-	bool ok = (size_t)size == (slot == SLOT_BN5 ? BN5_DS_SIZE : ROM_SIZE) && (have ? same_rom(path, slot, (size_t)size) :
+	bool ok = (size_t)size == roms_file_size(slot) && (have ? same_rom(path, slot, (size_t)size) :
 		slot == SLOT_BN6 ? rom_load_file(path, msg, sizeof msg) : xrom_load(path));
 	if (!ok) {
 		refused(scan, slot, file, refuse_why(code, slot), picked);

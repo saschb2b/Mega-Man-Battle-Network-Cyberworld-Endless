@@ -10,6 +10,8 @@
 #include "game.h"
 #include "launcher_art.h"
 #include "launcher_roms.h"
+#include "launcher_share.h"
+#include "launcher_share_text.h"
 #include "pick.h"
 #include "pet_look.h"
 #include "pixfont.h"
@@ -79,8 +81,20 @@ static void place_carts(LauncherLayout *lay, int n, SDL_Rect box) {
 	}
 }
 
-static void buttons_at(LauncherLayout *lay, SDL_Rect box, bool alt) {
-	if (lay->upright && !lay->rows) {
+/* PLAY with the second button beside it, or under it on an upright
+ * screen; the copy from another device a row of its own over them */
+static int buttons_h(const LauncherLayout *lay, bool alt, bool copy) {
+	bool tall = lay->upright && !lay->rows;
+	return tall ? BUTTON_H + 4 + (alt + copy) * (BUTTON_H + 9) : BUTTON_H + copy * (BUTTON_H + 4);
+}
+
+static void buttons_at(LauncherLayout *lay, SDL_Rect box, bool alt, bool copy) {
+	bool tall = lay->upright && !lay->rows;
+	if (copy) {
+		lay->copy = (SDL_Rect){ box.x, box.y, box.w, tall ? BUTTON_H + 4 : BUTTON_H };
+		box.y += tall ? BUTTON_H + 9 : BUTTON_H + 4;
+	}
+	if (tall) {
 		lay->play = (SDL_Rect){ box.x, box.y, box.w, BUTTON_H + 4 };
 		if (alt) lay->alt = (SDL_Rect){ box.x, box.y + BUTTON_H + 9, box.w, BUTTON_H + 4 };
 	} else if (alt) {
@@ -100,10 +114,10 @@ void launcher_layout(LauncherLayout *lay) {
 	lay->body = (SDL_Rect){ sl + FRAME, st + HEAD_H + FRAME, w - 2 * FRAME, h - HEAD_H - 2 * FRAME };
 	int iw = lay->body.w - 2 * PAD, ih = lay->body.h - 2 * PAD, ix = lay->body.x + PAD, iy = lay->body.y + PAD;
 	int n = SLOTS;
-	bool alt = roms_missing() && L.kinds;
-	int bh = lay->upright ? BUTTON_H + 4 + (alt ? BUTTON_H + 9 : 0) : BUTTON_H;
+	bool alt = roms_missing() ? L.kinds != 0 : share_here(), copy = copy_view()->state != COPY_NONE;
+	int bh = buttons_h(lay, alt, copy);
 	lay->rows = lay->upright && carts_h(lay, n) + 2 * GAP + 3 * LINE + bh > ih;
-	if (lay->rows) bh = BUTTON_H;
+	if (lay->rows) bh = buttons_h(lay, alt, copy);
 	char lines[3][96];
 	int saves = saves_split(iw, lines);
 	/* Make the instructions fit before growing the cartridges. */
@@ -127,7 +141,7 @@ void launcher_layout(LauncherLayout *lay) {
 	y += ch + GAP + (room - room / 4) / 3;
 	lay->note = (SDL_Rect){ ix, y, iw, lay->note_lines * LINE };
 	if (saves) lay->saves = (SDL_Rect){ ix, y + lay->note.h + GAP, iw, saves * LINE };
-	buttons_at(lay, (SDL_Rect){ ix, iy + ih - bh - room / 5, iw, bh }, alt);
+	buttons_at(lay, (SDL_Rect){ ix, iy + ih - bh - room / 5, iw, bh }, alt, copy);
 }
 
 /* ---- the picture ---- */
@@ -197,7 +211,15 @@ static void cartridge_or_spot(const LauncherLayout *lay, int slot, int tick) {
 	art_plus(cx, mid - (lay->size == CART_COMPACT ? 11 : 12), lit ? PET_GOLD : PET_CYAN_HI);
 	pixfont_draw(cx, mid - 3, slot_short(slot), lit ? PET_WHITE : PET_CYAN_HI, ink_shade(), PIXFONT_CENTER, 2);
 	/* Keep the requirement visible under the cursor too. */
-	LauncherWord w = busy ? W_WAITING : W_NEEDED;
+	const CopyView *copy = copy_view();
+	bool coming = copy->state == COPY_COMING && copy->slot == slot;
+	if (coming) {
+		/* (the ROM on its way: how much of it is here along the spot's foot) */
+		fill_rect(r.x + 4, r.y + r.h - 4, r.w - 8, 2, LOOK_NAVY_LO);
+		fill_rect(r.x + 4, r.y + r.h - 4, (r.w - 8) * copy->part / 100, 2, PET_GOLD);
+	}
+	busy |= copy_busy();
+	LauncherWord w = coming ? W_COPYING : busy ? W_WAITING : W_NEEDED;
 	char word[32];
 	snprintf(word, sizeof word, "%s%s", launcher_word(w), busy ? &"..."[2 - (L.t / 12) % 3] : "");
 	pixfont_draw(cx, r.y + r.h - (lay->size == CART_COMPACT ? 11 : 13), word, PET_GOLD, ink_shade(), PIXFONT_CENTER, 1);
@@ -237,14 +259,22 @@ static void note(const LauncherLayout *lay) {
 }
 
 static void buttons(const LauncherLayout *lay) {
-	bool play = launcher_target() == FOCUS_PLAY;
-	if (lay->alt.w) {
+	bool play = launcher_target() == FOCUS_PLAY, taking = copy_busy();
+	if (lay->copy.w) {
+		char label[64];
+		copy_button_text(copy_view()->name, label, sizeof label);
+		if (pixfont_width(label, 1) > lay->copy.w - 6) snprintf(label, sizeof label, "%s", launcher_word(W_COPY));
+		art_button(lay->copy, taking ? launcher_word(W_CANCEL) : label, !taking, L.focus == FOCUS_COPY, false, false);
+	}
+	if (play && lay->alt.w) {
+		art_button(lay->alt, launcher_word(share_on() ? W_STOP_SHARING : W_SHARE), false, L.focus == FOCUS_ALT, false, false);
+	} else if (lay->alt.w) {
 		LauncherWord w = L.kinds & PICK_FILES ? W_FILES : L.kinds & PICK_FOLDER ? W_FOLDER : W_LOOK_AGAIN;
-		art_button(lay->alt, launcher_word(w), false, L.focus == FOCUS_ALT, pick_busy(), false);
+		art_button(lay->alt, launcher_word(w), false, L.focus == FOCUS_ALT, pick_busy() || taking, false);
 	}
 	LauncherWord w = play ? (L.from_title ? W_DONE : W_PLAY) :
 		L.kinds & PICK_FILE ? W_CHOOSE_FILES : L.kinds & PICK_FOLDER ? W_FOLDER : W_LOOK_AGAIN;
-	art_button(lay->play, launcher_word(w), true, L.focus == FOCUS_PLAY, pick_busy(), play && !L.from_title);
+	art_button(lay->play, launcher_word(w), !lay->copy.w, L.focus == FOCUS_PLAY, pick_busy() || (taking && !play), play && !L.from_title);
 }
 
 static void lines_under(const LauncherLayout *lay) {
@@ -270,9 +300,23 @@ void launcher_draw_all(const LauncherLayout *lay) {
 	}
 }
 
+/* The box under the cartridges where another device has the ROMs: its
+ * line, and A's and B's part in it */
+static void check_copy(int x, int y, int w, const char *ended) {
+	char text[128], two[2][96];
+	bool busy = copy_busy();
+	if (*ended && !busy) snprintf(text, sizeof text, "%s", ended);
+	else copy_note(text, sizeof text);
+	int n = pixfont_wrap(text, w - 30, 1, two, 2);
+	for (int i = 0; i < n; ++i) pixfont_draw(x + 15, y + 120 + i * LINE, two[i], busy ? PET_WHITE : PET_GOLD, ink_shade(), PIXFONT_LEFT, 1);
+	const char *away = launcher_word(busy ? W_CANCEL : W_QUIT);
+	control_tag(x + w - 15, y + 140, BTN_B, away);
+	if (!busy) control_tag(x + w - 23 - control_tag_width(BTN_B, away), y + 140, BTN_A, launcher_word(W_COPY));
+}
+
 /* No picker on this system. Keep the cartridges and their status, with
  * the editions, file types and destination in place of the picker. */
-void launcher_draw_check(int tick, char note_lines[][96], int count) {
+void launcher_draw_check(int tick, char note_lines[][96], int count, const char *ended) {
 	int st, sl, sb, sr;
 	platform_safe_edges(&st, &sl, &sb, &sr);
 	int w = P.w - sl - sr, x = sl, y = P.core_y, cx = x + w / 2;
@@ -284,6 +328,8 @@ void launcher_draw_check(int tick, char note_lines[][96], int count) {
 	};
 	frame(&lay);
 	int gap = (w - SLOTS * CART_COMPACT_W) / (SLOTS + 1);
+	bool copy = copy_view()->state != COPY_NONE;
+	if (copy) count = 0;
 	for (int s = 0; s < SLOTS; ++s) {
 		int mid = cx + (s - 1) * (CART_COMPACT_W + gap);
 		lay.cart[s] = (SDL_Rect){ mid - CART_COMPACT_W / 2, y + 29, CART_COMPACT_W, CART_COMPACT_H };
@@ -294,14 +340,19 @@ void launcher_draw_check(int tick, char note_lines[][96], int count) {
 		const char *ext = slot_check_line(s, 2);
 		art_chip(mid - art_chip_width(ext, false) / 2, y + 103, ext, LOOK_NAVY_LO, PET_CYAN_HI, false);
 	}
-	int top = count ? 104 : 119;
+	int top = count ? 104 : copy ? 116 : 119;
+	if (copy) {
+		look_box(x + 8, y + top, w - 16, 152 - top, LOOK_NAVY_LO);
+		check_copy(x, y, w, ended);
+		return;
+	}
 	look_box(x + 8, y + top, w - 16, 152 - top, LOOK_NAVY_LO);
 	if (count) {
 		for (int i = 0; i < count; ++i)
 			pixfont_draw(cx, y + 108 + (3 - count) * 5 + i * LINE, note_lines[i], PET_WHITE, ink_shade(), PIXFONT_CENTER, 1);
 		pixfont_draw(x + 15, y + 141, launcher_word(W_REPLACE), PET_GOLD, ink_shade(), PIXFONT_LEFT, 1);
 	} else {
-		pixfont_draw(x + 15, y + 125, launcher_word(W_RESTART), PET_WHITE, ink_shade(), PIXFONT_LEFT, 1);
+		pixfont_draw(x + 15, y + 125, *ended ? ended : launcher_word(W_RESTART), PET_WHITE, ink_shade(), PIXFONT_LEFT, 1);
 		pixfont_draw(x + 15, y + 137, note_lines[0], PET_GOLD, ink_shade(), PIXFONT_LEFT, 1);
 	}
 	control_tag(x + w - 15, y + (count ? 141 : 137), BTN_B, launcher_word(W_QUIT));

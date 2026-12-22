@@ -359,7 +359,7 @@ static void options_panel_draw(void) {
 }
 
 /* the question over all, else the controls screen over Options, else it */
-void options_draw(void) {
+void options_own_draw(void) {
 	if (analytics_ask_shown()) analytics_ask_draw();
 	else if (news_box_shown()) news_box_draw();
 	else if (controls_shown()) controls_draw();

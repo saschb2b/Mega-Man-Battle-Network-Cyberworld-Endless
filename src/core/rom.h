@@ -183,6 +183,8 @@ typedef struct { int slot; const char *code, *why; } RomRefusal;
 const RomRefusal *rom_other(const char code[4]);
 /* A recognised wrong edition for a slot still missing at startup. */
 const char *rom_problem(void);
+/* The SHA-1 BN6's ROM has to have */
+const char *rom_bn6_sha1(void);
 
 #define ROM_BN6_BIT 1u
 #define ROM_X_BIT(x) (2u << (x))

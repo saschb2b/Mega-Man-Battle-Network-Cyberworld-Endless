@@ -34,6 +34,7 @@
 char g_data_dir[512] = ".";
 
 static const Scene *current, *pending;
+static bool game_on;   /* the ROMs read and the first scene begun (start_scene) */
 
 const Scene *scene_current(void) { return current; }
 
@@ -91,6 +92,20 @@ static void quit_prompt_draw(void) {
 	if (saved) text_draw(P.w / 2, y + 14, director_quit_where(), rgba(170, 200, 255, 255), TEXT_CENTER);
 }
 
+/* The scene's frame with no button down: another device's question over a
+ * NetBattle, a dive or the Net Square, where others play on, takes the keys
+ * and lets the game go on under it */
+static void update_unpressed(void) {
+	uint32_t *const keys[] = { &P.held, &P.pressed, &P.released, &P.repeat, &P.menu_held, &P.menu_pressed, &P.menu_repeat };
+	enum { KEYS = sizeof keys / sizeof *keys };
+	uint32_t were[KEYS];
+	for (int i = 0; i < KEYS; ++i) { were[i] = *keys[i]; *keys[i] = 0; }
+	current->update();
+	for (int i = 0; i < KEYS; ++i) *keys[i] = were[i];
+}
+
+static bool others_play_on(void) { return online_visit_active() || online_visit_held() || online_visit_waiting(); }
+
 /* One game frame: scenes, input, update, sound, drawing. False once the
  * frame budget of a headless run is spent. */
 static bool game_frame(void) {
@@ -106,10 +121,13 @@ static bool game_frame(void) {
 	capture_taps();
 	/* (the touch controls' menu and the controls screen pause the game
 	 * under them) */
+	if (game_on) launcher_share_frame();
 	bool over = options_shown() || touch_paused();
+	bool beside = options_question_only() && !touch_paused() && others_play_on();
 	if (options_shown()) options_update();
 	else if (current && current->update && !touch_paused()) current->update();
-	if (over && current && current->held) current->held();
+	if (beside && current && current->update) update_unpressed();
+	else if (over && current && current->held) current->held();
 	audio_frame();
 	if (frame_watch) frame_watch();
 	uint64_t t1 = SDL_GetPerformanceCounter();
@@ -487,6 +505,7 @@ static void start_scene(const Options *o) {
 	if (town) emu_start_in_town = true;
 	if (home) emu_start_at_home = true;
 	scene_set(first_scene(s, o->headless));
+	game_on = true;
 }
 
 /* The game from the ROM read: its font, the saves, the dev tools' veteran
@@ -522,7 +541,8 @@ static bool game_ready(const Options *o) {
 	return true;
 }
 
-/* PLAY on the launcher at the start: the game, as a start with its ROM
+/* PLAY on the launcher at the start, or the last ROM copied from another
+ * device to one without a launcher: the game, as a start with its ROM
  * goes on (no dev tool: the launcher shows at a plain start alone) */
 static void game_begin(void) {
 	if (game_ready(&opts)) start_scene(&opts);
@@ -535,6 +555,7 @@ static int game_start(const Options *o, bool rom_ok, const char *msg) {
 	opts = *o;
 	bool defaults = DESKTOP && !o->rom_dir && !o->rom_file && (!o->headless || o->launcher == LAUNCHER_OPEN);
 	if (launcher_start(o->launcher, o->rom_dir, defaults, game_begin)) return -1;
+	if (!o->rom_file) error_copy_to(o->rom_dir, game_begin);
 	if (!rom_ok && !R.data) {
 		fprintf(stderr, "%s\n", msg);
 		/* Preserve a specific read or edition error. An empty folder
@@ -576,6 +597,7 @@ static int frame_loop(const Options *o) {
 	while (!P.quit && !quit_signal && step()) {}
 	/* a run on a layer is kept where MegaMan stands (a Net Square visit's
 	 * connection closed first: its gate's checkpoint stays) */
+	launcher_share_end();
 	online_visit_shutdown();
 	if (current == &scene_emu) emu_keep_run();
 	if (quit_watch) quit_watch();

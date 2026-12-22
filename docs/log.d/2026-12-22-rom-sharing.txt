@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-22T00:20:00Z
+* **Addition**: engine/rom-sharing.md (a device without the ROMs copies them from a desktop on its network, asked over whatever its player is doing), GUIDE.md (The ROMs screen, From another computer), code/screens.md (src/launcher/'s row), code/tests.md (test_rom_share.c), devtools/scenarios.md ({share}), devtools/agents-tools.md (share-question).

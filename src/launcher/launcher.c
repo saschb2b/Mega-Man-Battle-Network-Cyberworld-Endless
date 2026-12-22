@@ -4,7 +4,9 @@
  * The ROMs come from the system's own chooser (pick.h), a file dropped on the
  * window, or the places the game looks; on a phone the folder chosen may
  * hold the saves a reinstall left there (mirror.h), which SAVES compares
- * with this device's (src/saves/). Its layout and
+ * with this device's (src/saves/). Another device on the network that
+ * shares its ROMs is a third way in, one press (launcher_share.h); with
+ * every ROM in, the same screen shares this device's. Its layout and
  * picture are launcher_draw.c's, its words launcher_text.c's. */
 #include "launcher_state.h"
 
@@ -16,8 +18,10 @@
 #include "audio.h"
 #include "game.h"
 #include "gfx.h"
+#include "launcher_ask.h"
 #include "launcher_roms.h"
 #include "launcher_saves.h"
+#include "launcher_share.h"
 #include "mirror.h"
 #include "pick.h"
 #include "platform.h"
@@ -88,13 +92,18 @@ int launcher_target(void) {
 
 void launcher_cursor_note(char *out, size_t n, int *kind) {
 	*kind = NOTE_INFO;
+	/* (a copy either way, and its question, stand whatever the cursor is on) */
+	if (copy_busy()) { copy_note(out, n); return; }
+	if (share_sending()) { share_note(out, n); return; }
 	if (L.note[0] && L.note_focus == L.focus) {
 		snprintf(out, n, "%s", L.note);
 		*kind = L.note_kind;
 		return;
 	}
 	int slot = L.focus == FOCUS_PLAY ? launcher_target() : L.focus;
-	if (slot == FOCUS_ALT) note_alt(L.kinds, out, n);
+	if (slot == FOCUS_COPY) copy_note(out, n);
+	else if (slot == FOCUS_ALT && !roms_missing()) share_note(out, n);
+	else if (slot == FOCUS_ALT) note_alt(L.kinds, out, n);
 	else if (slot == FOCUS_PLAY) note_play(L.from_title, out, n);
 	else if (roms_have(slot)) note_slot_ready(slot, out, n);
 	else note_slot_empty(slot, L.kinds, out, n);
@@ -188,6 +197,52 @@ bool launcher_title_drop(void) {
 	return true;
 }
 
+/* ---- between devices ---- */
+
+/* The search, and a copy on its way: each ROM into its slot as it lands,
+ * the cursor on PLAY with the last */
+static void copying(void) {
+	char msg[256];
+	CopyNews news = copy_tick(msg, sizeof msg);
+	bool offer = copy_view()->state == COPY_OFFERED;
+	if (news == COPY_LANDED) {
+		RomScan scan = { .before = roms_loaded() };
+		roms_reload(L.rom_dir, false, &scan);
+		if (!roms_missing()) {
+			L.focus = FOCUS_PLAY;
+			note_added(roms_loaded() & ~L.copy_before, 0, roms_loaded(), msg, sizeof msg);
+			say(msg, NOTE_GOOD);
+		}
+	} else if (news == COPY_ENDED && *msg) say(msg, NOTE_BAD);
+	/* (the quickest way in takes the cursor, unless the player has it) */
+	if (offer && !L.offered && !L.touched) L.focus = FOCUS_COPY;
+	L.offered |= offer;
+	if (!offer && !copy_busy() && L.focus == FOCUS_COPY) {
+		L.focus = launcher_target();
+		/* (why the copy ended goes with the cursor) */
+		if (L.note_focus == FOCUS_COPY) L.note_focus = L.focus;
+	}
+}
+
+/* A copy of this device's ROMs over: said */
+static void sent(void) {
+	bool whole;
+	char msg[256];
+	if (share_news(msg, sizeof msg, &whole)) say(msg, whole ? NOTE_GOOD : NOTE_BAD);
+}
+
+static void copy_pressed(void) {
+	L.note[0] = 0;
+	if (copy_busy()) {
+		copy_cancel();
+		sound(SFX_CANCEL);
+		return;
+	}
+	L.copy_before = roms_loaded();
+	bool begun = copy_start(L.rom_dir);
+	sound(begun ? SFX_SELECT : SFX_ERROR);
+}
+
 static void fills(void) {
 	for (int s = 0; s < SLOTS; ++s) {
 		if (L.had[s] || !roms_have(s)) continue;
@@ -212,6 +267,14 @@ static void leave_for_game(void) {
 
 static void activate(int what) {
 	if (pick_busy()) return;
+	if (what == FOCUS_COPY) { copy_pressed(); return; }
+	if (copy_busy()) return;
+	if (what == FOCUS_ALT && !roms_missing()) {
+		L.note[0] = 0;
+		share_turn(!share_on());
+		sound(SFX_SELECT);
+		return;
+	}
 	int slot = what == FOCUS_PLAY ? launcher_target() : what;
 	if (slot == FOCUS_PLAY) { leave_for_game(); return; }
 	if (slot < 0 || (slot < SLOTS && roms_have(slot))) return;
@@ -229,20 +292,31 @@ static void activate(int what) {
 }
 
 /* The cursor's neighbours: the cartridges shown side by side over the
- * buttons, the first over the second button and the rest over PLAY, or
- * (held upright) all in one column */
-static int neighbour(int from, int dx, int dy, bool upright, bool alt) {
-	int to = -1;
-	if (upright) {
-		int at = from + dx + dy;
-		if (at >= 0 && at < FOCUSES) to = at;
-	} else if (from < SLOTS) {
-		if (dx) to = from + dx >= 0 && from + dx < SLOTS ? from + dx : -1;
-		else if (dy > 0) to = from == 0 ? FOCUS_ALT : FOCUS_PLAY;
-	} else if (from == FOCUS_ALT) to = dx > 0 ? FOCUS_PLAY : dy < 0 ? 0 : -1;
-	else to = dx < 0 ? FOCUS_ALT : dy < 0 ? SLOTS - 1 : -1;
-	if (to == FOCUS_ALT && !alt) to = upright ? -1 : from < SLOTS ? FOCUS_PLAY : -1;
-	return to;
+ * buttons (the copy's a row of its own, then the first over the second
+ * button and the rest over PLAY), or (held upright) all in one column */
+static int next_in_column(int from, int step, bool copy, bool alt) {
+	int at = from + step;
+	if (at == FOCUS_COPY && !copy) at += step;
+	return at < 0 || at >= FOCUSES || (at == FOCUS_ALT && !alt) ? -1 : at;
+}
+
+static int next_to_cart(int from, int dx, int dy, bool copy, bool alt) {
+	if (dx) return from + dx >= 0 && from + dx < SLOTS ? from + dx : -1;
+	if (dy < 0) return -1;
+	return copy ? FOCUS_COPY : from == 0 && alt ? FOCUS_ALT : FOCUS_PLAY;
+}
+
+static int next_to_button(int from, int dx, int dy, bool copy, bool alt) {
+	if (from == FOCUS_COPY) return dy > 0 ? FOCUS_PLAY : dy < 0 ? SLOTS / 2 : -1;
+	if (dy < 0) return copy ? FOCUS_COPY : from == FOCUS_ALT ? 0 : SLOTS - 1;
+	if (from == FOCUS_ALT) return dx > 0 ? FOCUS_PLAY : -1;
+	return dx < 0 && alt ? FOCUS_ALT : -1;
+}
+
+static int neighbour(int from, int dx, int dy, const LauncherLayout *lay) {
+	bool alt = lay->alt.w > 0, copy = lay->copy.w > 0;
+	if (lay->upright) return next_in_column(from, dx + dy, copy, alt);
+	return from < SLOTS ? next_to_cart(from, dx, dy, copy, alt) : next_to_button(from, dx, dy, copy, alt);
 }
 
 static int hit(const LauncherLayout *lay, int x, int y) {
@@ -252,6 +326,7 @@ static int hit(const LauncherLayout *lay, int x, int y) {
 		r.h = lay->caption[s].y + lay->caption[s].h - r.y;
 		if (r.w && (SDL_PointInRect(&p, &r) || SDL_PointInRect(&p, &lay->caption[s]))) return s;
 	}
+	if (lay->copy.w && SDL_PointInRect(&p, &lay->copy)) return FOCUS_COPY;
 	if (lay->alt.w && SDL_PointInRect(&p, &lay->alt)) return FOCUS_ALT;
 	if (SDL_PointInRect(&p, &lay->play)) return FOCUS_PLAY;
 	return -1;
@@ -267,28 +342,33 @@ static void move(int to) {
 static void pointer(const LauncherLayout *lay) {
 	int x, y, over = -1;
 	if (platform_pointer(&x, &y)) over = hit(lay, x, y);
-	if (over >= 0 && over != L.pointed) move(over);
+	if (over >= 0 && over != L.pointed) { L.touched = true; move(over); }
 	L.pointed = over;
 	if (!platform_tap(&x, &y)) return;
 	int h = hit(lay, x, y);
 	if (h < 0) return;
+	L.touched = true;
 	move(h);
 	activate(h);
 }
 
-static void keys(const LauncherLayout *lay) {
-	int dx = btn_repeat(BTN_LEFT) ? -1 : btn_repeat(BTN_RIGHT) ? 1 : 0, dy = btn_repeat(BTN_UP) ? -1 : btn_repeat(BTN_DOWN) ? 1 : 0;
-	if (lay->rows && dx && L.focus >= SLOTS && lay->alt.w) move(dx < 0 ? FOCUS_ALT : FOCUS_PLAY);
-	else if (dx || dy) move(neighbour(L.focus, dx, dy, lay->upright, lay->alt.w > 0));
-	if (btn_pressed(BTN_A)) activate(L.focus);
-	else if (btn_pressed(BTN_START) && launcher_target() == FOCUS_PLAY && !pick_busy()) leave_for_game();
-	else if (btn_pressed(BTN_B) && L.from_title && !pick_busy()) leave_for_game();
+/* B, and a phone's Back: a copy cancelled, or away to the title */
+static bool back(void) {
+	if (pick_busy()) return false;
+	if (copy_busy()) copy_pressed();
+	else if (L.from_title) leave_for_game();
+	else return false;
+	return true;
 }
 
-static bool back(void) {
-	if (!L.from_title || pick_busy()) return false;
-	leave_for_game();
-	return true;
+static void keys(const LauncherLayout *lay) {
+	int dx = btn_repeat(BTN_LEFT) ? -1 : btn_repeat(BTN_RIGHT) ? 1 : 0, dy = btn_repeat(BTN_UP) ? -1 : btn_repeat(BTN_DOWN) ? 1 : 0;
+	L.touched |= dx || dy || btn_pressed(BTN_A);
+	if (lay->rows && dx && L.focus >= FOCUS_PLAY && lay->alt.w) move(dx < 0 ? FOCUS_ALT : FOCUS_PLAY);
+	else if (dx || dy) move(neighbour(L.focus, dx, dy, lay));
+	if (btn_pressed(BTN_A)) activate(L.focus);
+	else if (btn_pressed(BTN_START) && launcher_target() == FOCUS_PLAY && !pick_busy()) leave_for_game();
+	else if (btn_pressed(BTN_B)) back();
 }
 
 /* ---- the scene ---- */
@@ -306,12 +386,17 @@ static void enter(void) {
 		L.had[s] = roms_have(s);
 		L.filled_at[s] = -1;
 	}
+	/* (a copy that ended before the screen came up is no news of its) */
+	char old[256];
+	bool whole;
+	share_news(old, sizeof old, &whole);
 	if (!L.note[0]) L.focus = launcher_target();
 	if (!pick_folder(L.folder, sizeof L.folder)) L.folder[0] = 0;
 	saves_line();
 }
 
 static void leave(void) {
+	copy_cancel();
 	platform_own_taps(false);
 	platform_on_back(NULL);
 }
@@ -322,7 +407,9 @@ static void update(void) {
 	if (dialog) picked();
 	if (dropped()) return;
 	launcher_saves.tick();
-	if (!dialog && L.t - L.looked_at >= LOOK_FRAMES && roms_missing()) reload(true, NULL);
+	copying();
+	sent();
+	if (!dialog && !copy_busy() && L.t - L.looked_at >= LOOK_FRAMES && roms_missing()) reload(true, NULL);
 	fills();
 	saves_line();
 	if (dialog) return;
@@ -342,11 +429,13 @@ static void draw(void) {
 const Scene scene_launcher = { "launcher", enter, update, draw, leave, NULL };
 
 void launcher_describe(FILE *f) {
-	static const char *const names[FOCUSES] = { [SLOT_BN6] = "bn6", [SLOT_BN5] = "bn5", [SLOT_BN4] = "bn4", [FOCUS_ALT] = "alt", [FOCUS_PLAY] = "play" };
+	static const char *const names[FOCUSES] = { [SLOT_BN6] = "bn6", [SLOT_BN5] = "bn5", [SLOT_BN4] = "bn4", [FOCUS_COPY] = "copy", [FOCUS_ALT] = "alt", [FOCUS_PLAY] = "play" };
 	static const char *const kinds[] = { [NOTE_INFO] = "info", [NOTE_GOOD] = "good", [NOTE_BAD] = "bad" };
 	fprintf(f, "roms");
 	for (int s = 0; s < SLOTS; ++s) if (roms_have(s)) fprintf(f, " %s", names[s]);
 	fprintf(f, "%s\n", roms_loaded() ? "" : " none");
+	share_describe(f);
+	launcher_ask_describe(f);
 	if (scene_current() != &scene_launcher) return;
 	fprintf(f, "cartridges");
 	for (int s = 0; s < SLOTS; ++s) fprintf(f, " %s", names[s]);

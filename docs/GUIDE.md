@@ -178,6 +178,24 @@ replace that file with the US edition shown in the slot.
   Extract ZIPs first. On Android, use **ADD FILES** for ROMs directly in
   Download.
 
+#### From another computer
+
+If a computer on your network has all three ROMs and Cyberworld Endless
+open, you don't need the files. Start the game on the other device and
+wait a moment: **COPY FROM** and that computer's name appears on the ROMs
+screen. Press it, answer **Yes** on the computer, and the missing ROMs come
+over, checked. On a handheld's **ROM CHECK** press A.
+
+- The question appears on the computer whatever you are doing there, and
+  the game waits until you answer. Online it goes on behind the question.
+- Linux, Windows and macOS share. They, Android and PortMaster handhelds
+  can copy.
+- The copy stays on your network, and every copy asks first. **STOP
+  SHARING** on the computer's ROMs screen turns it off.
+- Nothing appears? Both devices have to be on the same network, not a
+  guest one. A firewall has to allow the game, or port 27913 for UDP and
+  TCP. Windows asks at the first start: allow private networks.
+
 If you add BN4 or BN5 first, it stays ready while you find BN6. A wrong
 edition or damaged file leaves the good ones in place. **PLAY** appears
 when all three slots are ready. Each cartridge shows its game's face, drawn

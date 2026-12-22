@@ -130,11 +130,20 @@ void options_first_start(void) { analytics_ask_offer(); }
 /* (a question over the title or Options: the statistics' or the update box) */
 static bool question_shown(void) { return analytics_ask_shown() || news_box_shown(); }
 
-bool options_shown(void) { return O.open || navi_log_shown() || controls_shown() || question_shown(); }
+/* (Options, a screen over it or one of its questions) */
+static bool own_shown(void) { return O.open || navi_log_shown() || controls_shown() || question_shown(); }
+
+static const OptionsQuestion *upper;   /* a question of a part above */
+void options_question_set(const OptionsQuestion *q) { upper = q; }
+static bool upper_shown(void) { return upper && upper->shown(); }
+bool options_question_only(void) { return upper_shown() && !own_shown(); }
+
+bool options_shown(void) { return upper_shown() || own_shown(); }
 
 /* The screen shown, in a word, for a headless run's state (screen_name.c): NULL where none */
 const char *options_screen(void) {
 	static const char *const pages[PAGE_COUNT] = { "options-display", "options-audio", "options-game" };
+	if (upper_shown()) return upper->screen;
 	if (news_box_shown()) return "update-box";
 	if (controls_shown()) return "controls";
 	if (navi_log_shown()) return "navi-log";
@@ -145,7 +154,7 @@ const char *options_screen(void) {
 /* (all but the controls screen, whose fingers move the buttons themselves:
  * Options' pages took every finger as a tap on a line, and a phone's player
  * pressing the D-pad saw nothing move, issue #1013) */
-bool options_takes_buttons(void) { return !controls_shown(); }
+bool options_takes_buttons(void) { return upper_shown() || !controls_shown(); }
 
 /* ---- the sound ---- */
 
@@ -446,6 +455,7 @@ static void nav_update(void) {
 void options_update(void) {
 	/* (the updater's frame, the title's own stopped under Options: update.h) */
 	update_tick();
+	if (upper_shown()) { upper->update(); return; }
 	if (analytics_ask_shown()) { analytics_ask_update(); return; }
 	if (news_box_shown()) { news_box_update(); return; }
 	if (controls_shown()) { controls_update(); return; }
@@ -457,7 +467,13 @@ void options_update(void) {
 	options_scene_update();
 }
 
+void options_draw(void) {
+	options_own_draw();
+	if (upper_shown()) upper->draw();
+}
+
 bool options_back(void) {
+	if (upper_shown()) { upper->back(); return true; }
 	if (analytics_ask_shown()) return analytics_ask_back();
 	if (news_box_shown()) return news_box_back();
 	if (controls_shown()) return controls_back();
@@ -487,7 +503,7 @@ static void tapped(int at) {
 }
 
 void options_finger(uint32_t type, SDL_FingerID id, int x, int y) {
-	bool ask = question_shown();
+	bool over = upper_shown(), ask = over || question_shown();
 	if (!ask && controls_shown()) { controls_finger(type, id, x, y); return; }
 	if (!ask && !O.open && !navi_log_shown()) return;
 	if (type == SDL_FINGERDOWN) {
@@ -497,6 +513,7 @@ void options_finger(uint32_t type, SDL_FingerID id, int x, int y) {
 	}
 	if (type != SDL_FINGERUP || !O.finger_down || id != O.finger) return;
 	O.finger_down = false;
+	if (over) { upper->tap(x - P.core_x, y - P.core_y); return; }
 	if (news_box_shown()) { news_box_tap(x - P.core_x, y - P.core_y); return; }
 	if (ask) { analytics_ask_tap(x - P.core_x, y - P.core_y); return; }
 	if (navi_log_shown()) { navi_log_tap(x - P.core_x, y - P.core_y); return; }

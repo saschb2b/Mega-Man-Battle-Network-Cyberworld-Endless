@@ -59,5 +59,7 @@ bool options_page_resets(void);
  * tab) */
 enum { TAP_NONE = -1, TAP_PREV = -2, TAP_NEXT = -3, TAP_DEFAULT = -4, TAP_YES = -5, TAP_NO = -6, TAP_PAGE = -7 };
 int options_tap(int x, int y);
+/* Options' own picture: a question of its, else the screen over it, else it */
+void options_own_draw(void);
 
 #endif

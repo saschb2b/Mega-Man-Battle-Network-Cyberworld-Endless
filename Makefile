@@ -544,6 +544,13 @@ build/host/test_discovery: $(TEST_DISCOVERY_SRCS) src/*/*.h $(LAYER_MAKE_GEN) | 
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) -D_DEFAULT_SOURCE -DCW_DESKTOP $(if $(WERROR),-Werror) \
 		-I$(GEN) $(addprefix -I,$(SRC_DIRS)) $(TEST_SDL) -o $@ $(TEST_DISCOVERY_SRCS) $(shell pkg-config --libs sdl2) -lm
 
+# the ROMs' copy between two devices: both ends in one process, over the loopback
+TEST_ROM_SHARE_SRCS := tests/test_rom_share.c src/launcher/rom_share.c src/launcher/rom_share_host.c src/launcher/rom_share_take.c src/launcher/share_sock.c
+build/host/test_rom_share: $(TEST_ROM_SHARE_SRCS) src/launcher/rom_share.h src/launcher/rom_share_wire.h src/launcher/share_sock.h
+	@mkdir -p build/host
+	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) -D_DEFAULT_SOURCE $(if $(WERROR),-Werror) \
+		$(addprefix -I,$(SRC_DIRS)) $(TEST_SDL) -o $@ $(TEST_ROM_SHARE_SRCS) $(shell pkg-config --libs sdl2)
+
 TEST_SAVES_SRCS := tests/test_saves.c $(wildcard src/saves/*.c) \
 	src/launcher/mirror.c src/core/backup.c src/core/backup_info.c src/core/backup_manifest.c src/core/backup_restore.c src/core/compat.c src/core/save_queue.c \
 	src/core/transfer_link.c src/core/text_input.c src/core/cloud_link.c
@@ -627,11 +634,12 @@ build/host/test_mapslot: $(TEST_MAPSLOT_SRCS) src/*/*.h
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) -D_DEFAULT_SOURCE $(if $(WERROR),-Werror) \
 		$(addprefix -I,$(SRC_DIRS)) -o $@ $(TEST_MAPSLOT_SRCS)
 
-test: build/host/test_core build/host/test_emu build/host/test_transfer build/host/test_discovery build/host/test_saves build/host/test_tiles_order build/host/test_voids build/host/test_layer_art build/host/test_network build/host/test_online build/host/test_arena build/host/test_legacy build/host/test_online_frame_wire build/host/test_mapslot
+test: build/host/test_core build/host/test_emu build/host/test_transfer build/host/test_discovery build/host/test_rom_share build/host/test_saves build/host/test_tiles_order build/host/test_voids build/host/test_layer_art build/host/test_network build/host/test_online build/host/test_arena build/host/test_legacy build/host/test_online_frame_wire build/host/test_mapslot
 	build/host/test_core
 	build/host/test_emu
 	build/host/test_transfer
 	build/host/test_discovery
+	build/host/test_rom_share
 	build/host/test_saves
 	build/host/test_tiles_order
 	build/host/test_voids

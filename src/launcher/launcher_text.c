@@ -33,6 +33,11 @@ static const char *const words[] = {
 	"No new ROMs. Put .gba, .nds or .zip files in Downloads and scan again.",   /* W_RESCAN */
 	"Nothing selected. Your ROMs are unchanged.",   /* W_CANCELLED */
 	"Could not open that selection. Try again.",   /* W_FAILED */
+	"COPYING",   /* W_COPYING */
+	"COPY",   /* W_COPY */
+	"CANCEL",   /* W_CANCEL */
+	"SHARE ROMS",   /* W_SHARE */
+	"STOP SHARING",   /* W_STOP_SHARING */
 	"Extract the ROM file first",   /* W_UNPACK */
 	"No .gba file or .nds file in this zip",   /* W_NO_MEMBER */
 	"Cannot open this zip. Extract the ROM first",   /* W_BAD_ZIP */

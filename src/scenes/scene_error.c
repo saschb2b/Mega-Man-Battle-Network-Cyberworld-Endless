@@ -1,16 +1,27 @@
 /* The error a ROM that cannot be used shows (game.h's error_show): where
  * there is no launcher to choose another (a PortMaster handheld, the 3DS,
  * a --rom-dir given), or a ROM that could not be decoded. Where the
- * launcher is (src/launcher/), a missing ROM is its open cartridge slot. */
+ * launcher is (src/launcher/), a missing ROM is its open cartridge slot.
+ * A device on the network that shares its ROMs is offered here too
+ * (launcher_share.h): a handheld's one way in without its card taken out. */
 #include <stdio.h>
 #include <string.h>
 
 #include "game.h"
+#include "launcher_roms.h"
+#include "launcher_share.h"
 #include "pixfont.h"
 #include "platform.h"
 
 static char note[3][96];
 static int lines, tick;
+static char copy_dir[600], ended[128];
+static void (*copied)(void);
+
+void error_copy_to(const char *dir, void (*begin)(void)) {
+	snprintf(copy_dir, sizeof copy_dir, "%s", dir ? dir : "");
+	copied = begin;
+}
 
 void error_roms(const char *folder) {
 	tick = lines = 0;
@@ -42,11 +53,33 @@ void error_show(const char *msg) {
 
 /* The game's font is not available until all three games are verified. */
 static void error_draw(void) {
-	launcher_draw_check(tick, note, lines);
+	launcher_draw_check(tick, note, lines, ended);
+}
+
+/* The offer taken with A, each ROM read as it lands, the game begun with
+ * the last. True where B was the copy's */
+static bool copy_step(void) {
+	char msg[sizeof ended];
+	if (!copy_dir[0]) return false;
+	CopyNews news = copy_tick(msg, sizeof msg);
+	if (news == COPY_LANDED) {
+		RomScan scan = { .before = roms_loaded() };
+		roms_reload(copy_dir, false, &scan);
+	} else if (news == COPY_ENDED) snprintf(ended, sizeof ended, "%s", msg);
+	if (news == COPY_ENDED && !roms_missing()) {
+		copied();
+		return true;
+	}
+	if (copy_busy()) {
+		if (btn_pressed(BTN_B)) copy_cancel();
+		return true;
+	}
+	return btn_pressed(BTN_A) && copy_start(copy_dir);
 }
 
 static void error_update(void) {
 	tick = (tick + 1) % 120;
+	if (copy_step()) return;
 	if (btn_pressed(BTN_START) || btn_pressed(BTN_B)) P.quit = true;
 }
 

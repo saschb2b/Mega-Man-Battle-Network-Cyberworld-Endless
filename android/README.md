@@ -39,8 +39,10 @@ game's C, built by the NDK as `libmain.so` with SDL2 and the GBA core.
   `HttpURLConnection` on an executor of their own (one at a time, eight
   waiting at most, none after three failures in a row; `statsDrop` drops
   what waits at a no), called from the game's thread
-  (`src/analytics/analytics_net.c`). They, the Net Square and the look
-  for a new version are why the app asks for the `INTERNET` permission.
+  (`src/analytics/analytics_net.c`). They, the Net Square, the look
+  for a new version and the ROMs copied from a computer on the same network
+  ([ROM sharing](../docs/engine/rom-sharing.md)) are why the app asks for
+  the `INTERNET` permission.
 - With Updates on, `Updater` reads up to 64 KiB of release metadata
   (`update.json`) at startup. **Open site** sends the project's fixed
   download page to the browser. The app never downloads or installs an APK.

@@ -268,7 +268,9 @@ STEPS = online.course(
 - **Places in braces** in a `START`, a game's or a file's text name what
   only the run knows: `{server}` its server's address, `{nowhere}` an
   address of this machine nothing answers on (a port bound and never
-  listened on: a call there is refused at once), `{name}` the game's name
+  listened on: a call there is refused at once), `{share}` a free port for
+  [the ROMs' copy](../engine/rom-sharing.md) between the scenario's own
+  games (`CYBERWORLD_SHARE_LOCAL={share}`), `{name}` the game's name
   (`Alpha` the first, then its key in `GAMES`), `{identity}` a private
   identity made of it, for a `network.ini` (the gate as a player's, which
   asks "To the Net Square,Lan?"; `--dev online={server}` goes at once).

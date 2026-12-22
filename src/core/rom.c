@@ -478,6 +478,8 @@ const char *rom_problem(void) {
 	return NULL;
 }
 
+const char *rom_bn6_sha1(void) { return layouts[ROM_BN6_GREGAR_US].sha1; }
+
 bool rom_load_file(const char *path, char *msg, size_t msglen) {
 	const char *file = strrchr(path, '/');
 	file = file ? file + 1 : path;
