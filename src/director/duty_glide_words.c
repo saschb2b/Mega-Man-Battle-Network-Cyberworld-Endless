@@ -141,19 +141,12 @@ const char *glide_bye(int how) {
 /* ---- afterwards ---- */
 
 const char *glide_news(void) {
-	switch (memory()->news) {
-	case DUTY_SHORT: return "GutsMan brought them all home.|@M In circles?|In a straight line. Through everything.";
-	case DUTY_PAST: return "We waited by the map,sir.|@M Sorry,Glide!|Miss Yai got us home.|...Twice.";
-	default:
-		return memory()->times % 2 ? "Your sign's still up,sir.|@M Did it help somebody?|He took it home with him." :
-			"They sent us a postcard,sir.|@M From home?|From next door. They missed it.";
-	}
+	if (memory()->news == DUTY_SHORT) return "GutsMan brought them all home.|@M In circles?|In a straight line. Through everything.";
+	return memory()->times % 2 ? "Your sign's still up,sir.|@M Did it help somebody?|He took it home with him." :
+		"They sent us a postcard,sir.|@M From home?|From next door. They missed it.";
 }
 
 const char *glide_town(void) {
-	switch (memory()->word) {
-	case DUTY_SHORT: return "They said my map's confusing!|@L Is it?|It's ART!";
-	case DUTY_PAST: return "MegaMan walked right by my map!|@L He was in a hurry!|It had his NAME on it!";
-	default: return "My map was PERFECT!|@L And the signs?|Glide carried those!|@I ...All of them.";
-	}
+	return memory()->word == DUTY_SHORT ? "They said my map's confusing!|@L Is it?|It's ART!" :
+		"My map was PERFECT!|@L And the signs?|Glide carried those!|@I ...All of them.";
 }
