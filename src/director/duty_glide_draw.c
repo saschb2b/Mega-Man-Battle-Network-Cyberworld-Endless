@@ -123,26 +123,9 @@ static SDL_Point on_way(int at) {
 	return k >= last ? cell_at(g->cell[last]) : between(cell_at(g->cell[k]), cell_at(g->cell[k + 1]), at % 256, 256);
 }
 
-enum { OPENING = 40 };     /* frames on their home before she shows where they are */
-
-/* What the picture is about: the cursor, or whoever walks in front */
-static SDL_Point focus(void) {
-	V = (SDL_Point){ 0, 0 };
-	SDL_Point cursor = between(spot_at(g->was), spot_at(g->cursor), g->moved, 10), start = spot_at(g->puzzle.start);
-	if (g->phase == PLANNING && g->walks) return between(start, cursor, g->age, 24);
-	if (g->phase == PLANNING) return g->moved < g->age || g->age > OPENING + 60 ? cursor : between(spot_at(g->map.home), cursor, g->age - OPENING, 60);
-	if (g->phase == WALKING && !g->step && g->pause) return between(cursor, start, SEND_OFF - g->pause, SEND_OFF);
-	if (g->phase == ALL_HOME && g->marks) {
-		/* (out over her marks as they pop up, and back to them) */
-		SDL_Point there = spot_at(g->map.home), last = cell_at(g->mark[g->marks - 1].cell);
-		int t = g->age - MARK_FROM + 6, out = MARK_EACH * g->marks + 8;
-		return t < out ? between(there, last, t, out) : between(last, there, t - out - 6, MARK_BACK - 14);
-	}
-	return on_way(glide_walker(g, 0));
-}
-
 /* Room round the floor for heads at the top and the keys at the foot */
 enum { HEADS = 36, KEYS = 18, SIDES = 10, LABEL = 15 };
+enum { OPENING = 40 };     /* frames on their home before she shows where they are */
 
 static int slide(int on, int middle, int before, int room, int size) {
 	int most = before, least = room - size;
@@ -150,12 +133,40 @@ static int slide(int on, int middle, int before, int room, int size) {
 	return middle - on > most ? most : middle - on < least ? least : middle - on;
 }
 
+/* Where the drawn floor lies with `on` of it in the middle, or as near to
+ * it as its edges let it */
+static SDL_Point view(SDL_Point on) {
+	const GlideSpot *h = &g->map.spot[g->map.home];
+	int foot = panel_at(&g->map, h->x, h->y).y + LABEL;
+	return (SDL_Point){ slide(on.x, WIDE / 2, SIDES, WIDE - SIDES, T.w), slide(on.y, 92, HEADS, TALL - KEYS, foot > T.h ? foot : T.h) };
+}
+
+/* Out over Yai's marks as they pop up and back to them, where one of them
+ * lies outside the picture */
+static SDL_Point over_marks(void) {
+	SDL_Point there = spot_at(g->map.home), at = view(there), far = there;
+	int t = g->age - MARK_FROM + 6, out = MARK_EACH * g->marks + 8;
+	for (int i = 0; i < g->marks; ++i) {
+		SDL_Point p = cell_at(g->mark[i].cell);
+		if (at.x + p.x < 6 || at.x + p.x > WIDE - 6 || at.y + p.y < 12 || at.y + p.y > TALL - 4) far = p;
+	}
+	return t < out ? between(there, far, t, out) : between(far, there, t - out - 6, MARK_BACK - 14);
+}
+
+/* What the picture is about: the cursor, or whoever walks in front */
+static SDL_Point focus(void) {
+	SDL_Point cursor = between(spot_at(g->was), spot_at(g->cursor), g->moved, 10), start = spot_at(g->puzzle.start);
+	if (g->phase == PLANNING && g->walks) return between(start, cursor, g->age, 24);
+	if (g->phase == PLANNING) return g->moved < g->age || g->age > OPENING + 60 ? cursor : between(spot_at(g->map.home), cursor, g->age - OPENING, 60);
+	if (g->phase == WALKING && !g->step && g->pause) return between(cursor, start, SEND_OFF - g->pause, SEND_OFF);
+	return g->phase == ALL_HOME ? over_marks() : on_way(glide_walker(g, 0));
+}
+
 /* A map larger than the screen goes along with it. A fall shakes it. */
 static void look_at(int x, int y) {
-	SDL_Point on = focus();
-	V.x = x + slide(on.x, WIDE / 2, SIDES, WIDE - SIDES, T.w);
-	int foot = panel_at(&g->map, g->map.spot[g->map.home].x, g->map.spot[g->map.home].y).y + LABEL;
-	V.y = y + slide(on.y, 92, HEADS, TALL - KEYS, foot > T.h ? foot : T.h);
+	V = (SDL_Point){ 0, 0 };
+	SDL_Point at = view(focus());
+	V = (SDL_Point){ x + at.x, y + at.y };
 	if (g->phase == STUCK && g->route.end == DEAD_END && g->age < 12) V.y += g->age / 2 % 2 ? 2 - g->age / 6 : g->age / 6 - 2;
 }
 
@@ -384,7 +395,7 @@ static int over(const SDL_Rect *r, int x, int y, int w, int h, int weight) {
 }
 
 /* How much a bubble there hides: whoever says it, Yai and Glide, the forks
- * with their signs, the cursor, and them before they go */
+ * with their signs, the cursor, them before they go, and what comes at the end */
 static int hides(const SDL_Rect *r, const Mouth *m) {
 	SDL_Point start = spot_at(g->puzzle.start), at = spot_at(g->cursor);
 	int n = over(r, m->x - m->half, m->y - m->tall, 2 * m->half, m->tall, 3)
@@ -395,6 +406,12 @@ static int hides(const SDL_Rect *r, const Mouth *m) {
 		SDL_Point p = spot_at(i);
 		int up = g->puzzle.sign[i] < 0 ? 4 : 20;
 		if (g->map.spot[i].ways > 2 || i == g->map.home) n += over(r, p.x - 9, p.y - up, 18, up + 4, 8);
+	}
+	if (g->phase == ALL_HOME) {
+		/* (them, the count over their heads, and the marks she is about to make) */
+		SDL_Point there = spot_at(g->map.home);
+		n += over(r, there.x - 24, there.y - 38, 48, 40, 5) + over(r, there.x - 16, there.y - 74, 32, 36, 9);
+		for (int i = 0; i < g->marks; ++i) n += over(r, cell_at(g->mark[i].cell).x - 9, cell_at(g->mark[i].cell).y - 16, 18, 22, 8);
 	}
 	return n + 400 * (r->y < P.core_y + EDGE) + 400 * (r->y + r->h > P.core_y + TALL - KEYS);
 }
@@ -747,7 +764,7 @@ void glide_draw(int x, int y) {
 	cursor();
 	count();
 	keys();
-	talk();
 	if (g->phase == ALL_HOME)
 		for (int i = 0; i < 3; ++i) cafe_burst(spot_at(g->map.home).x + 24 * i - 24, spot_at(g->map.home).y - 30, g->age - 14 * i, false);
+	talk();
 }
