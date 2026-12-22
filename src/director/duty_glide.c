@@ -208,6 +208,7 @@ static void planning(uint32_t press) {
 	if (G.warned) --G.warned;
 	if (G.leaving) --G.leaving;
 	if (G.age < SEND_OFF) return;
+	if (press & KEY_A) G.leaving = 0;
 	if (right || down) {
 		int to = glide_next(&G.map, stops(), G.cursor, right, right ? 0 : down);
 		if (to >= 0) {

@@ -70,8 +70,30 @@ void glide_keep(const GlideRound *g) {
 	A.layer = 0;
 }
 
-/* Back out of their notes, on the layer as it is made again */
-static void find(void) {
+/* Whoever got home, beside Glide until he leaves */
+static struct { uint32_t layer; int n; SDL_Point world[GLIDE_CROWD], at[GLIDE_CROWD]; } B;
+
+/* A sign there and somebody at `who` would hide each other */
+static bool hides(SDL_Point sign, SDL_Point who) {
+	int du = who.x + who.y - sign.x - sign.y, dv = (who.y - who.x - sign.y + sign.x) / 2;
+	return abs(du) < 24 && dv > -28 && dv < 48;
+}
+
+static bool in_the_way(const Patrol *p, SDL_Point sign) {
+	bool so = p->people && hides(sign, p->spot[LEAD]);
+	for (int i = 0; !so && i < B.n; ++i) so = hides(sign, B.world[i]);
+	for (int i = 0; !so && i < layer.nobj; ++i) {
+		SDL_Point who;
+		netmap_world((int)layer.obj[i].x, (int)layer.obj[i].y, &who.x, &who.y);
+		so = layer.obj[i].type != OBJ_WARP_IN && hides(sign, who);
+	}
+	return so;
+}
+
+/* Back out of their notes, on the layer as it is made again: at its
+ * panel's far corner, or a side one where somebody stands before that */
+static void find(const Patrol *p) {
+	static const int corner[][2] = { { 12, 12 }, { -12, -12 }, { 12, -12 } };
 	static GlideMap m;
 	A.n = 0;
 	A.layer = run.layer_seed;
@@ -83,17 +105,18 @@ static void find(void) {
 		const GlideSpot *s = &m.spot[(bits >> 3 & 63) % GLIDE_SPOTS];
 		int way = (int)(bits & 7) % (s->ways ? s->ways : 1), wx, wy;
 		netmap_world(s->x, s->y, &wx, &wy);
-		/* (at the panel's far corner, out of everybody's way) */
-		A.world[A.n] = (SDL_Point){ wx + 12, wy - 12 };
+		SDL_Point at = { wx + 12, wy - 12 };
+		for (int k = 0; k < 3 && in_the_way(p, at); ++k) at = (SDL_Point){ wx + corner[k][0], wy + corner[k][1] };
+		A.world[A.n] = at;
 		A.z[A.n] = layer.level[s->y][s->x] ? netmap_rise() : 0;
 		A.dx[A.n] = s->dx[way];
 		A.dy[A.n] = s->dy[way];
 	}
 }
 
-static void place_signs(void) {
+static void place_signs(const Patrol *p) {
 	if (!here()) { A.n = 0; A.layer = 0; return; }
-	if (A.layer != run.layer_seed) find();
+	if (A.layer != run.layer_seed) find(p);
 	for (int i = 0; i < A.n; ++i) {
 		A.at[i] = patrol_floor_at(A.world[i], A.z[i]);
 		patrol_floor_stand(&A.world[i], 1, A.z[i], false);
@@ -101,8 +124,6 @@ static void place_signs(void) {
 }
 
 /* ---- whoever got home, beside Glide until he leaves ---- */
-
-static struct { uint32_t layer; int n; SDL_Point world[GLIDE_CROWD], at[GLIDE_CROWD]; } B;
 
 static bool apart(SDL_Point a, SDL_Point b, int w, int h) { return abs(a.x - b.x) >= w || abs(a.y - b.y) >= h; }
 
@@ -149,9 +170,9 @@ static int back_home(const Patrol *p) {
 }
 
 void glide_place(const Patrol *p) {
-	place_signs();
 	if (B.layer != run.layer_seed || (p->near && back_home(p) < 0)) places(p);
 	for (int i = 0; i < B.n; ++i) B.at[i] = patrol_floor_at(B.world[i], p->z);
+	place_signs(p);
 }
 
 /* They hop now and then, and leave in their beams ahead of him */

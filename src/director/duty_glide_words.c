@@ -86,7 +86,7 @@ const char *glide_guts(void) { return "GUTS! All aboard!"; }
 
 const char *glide_says(const GlideRound *g) {
 	static const char *const held[GLIDE_SIGNS + 1] = { NULL, "One's still here,sir.", "Two are still here,sir.", "All three are here,sir." };
-	if (g->leaving) return "B again to stop,sir.";
+	if (g->leaving) return "Leaving already,sir?";
 	if (g->warned) return held[g->left];
 	if (g->phase == STUCK && g->age > 96) return "Noted.";
 	if (g->phase == GIVEN_UP && g->age > GUTS_GOES + 14) return "Thank you,sir.";

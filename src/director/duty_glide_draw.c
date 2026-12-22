@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "bn6_expression.h"
 #include "cafe_game.h"
@@ -273,7 +274,7 @@ static int keys_now(Key *k) {
 	int n = 0;
 	if (g->phase == PLANNING) {
 		k[n++] = (Key){ BTN_A, them ? "Go!" : up ? "Turn" : "Sign" };
-		if (up) k[n++] = (Key){ BTN_B, "Take" };
+		if (up || g->leaving) k[n++] = (Key){ BTN_B, up ? "Take" : "Leave" };
 		if (!them) k[n++] = (Key){ BTN_START, "Go!" };
 	} else if (g->phase == WALKING) k[n++] = (Key){ BTN_A, "Hurry!" };
 	return n;
@@ -424,12 +425,24 @@ static void tail(int x, int y, int dx, int dy) {
 	}
 }
 
+static int longest_word(const char *s) {
+	int most = 0;
+	while (*s) {
+		char word[24];
+		size_t n = strcspn(s, " ");
+		snprintf(word, sizeof word, "%.*s", (int)n, s);
+		most = SDL_max(most, look_text_width(word));
+		s += n + (s[n] == ' ');
+	}
+	return most;
+}
+
 /* As wide as its words, in two lines once they are many, where it hides
  * the least. It stays on that side of him until he is done. */
 static void bubble(int who, const Mouth *m, const char *s) {
 	static struct { const char *s; int place, tick; } said[SPEAKERS];
 	int w = look_text_width(s), most = w;
-	if (w > WORDS_MOST) w = most / 2 + 8;
+	if (w > WORDS_MOST) w = SDL_max(most / 2 + 8, longest_word(s));
 	while (w < most && w < WIDE - 4 * MARGIN && look_wrapped_lines(s, w + 2) > 2) w += 4;
 	int h = 13 * look_wrapped_lines(s, w + 2) + 4, least = 9999;
 	w += 2 * MARGIN;
@@ -565,7 +578,7 @@ static void person(const Walker *w) {
 static const char *them(void) {
 	const GlideGroup *who = glide_group(g->group);
 	switch (g->phase) {
-	case PLANNING: return g->age > (g->walks ? 110 : 80) ? who->habit_line : NULL;
+	case PLANNING: return g->age > (g->walks ? 110 : 80) && !g->warned && !g->leaving ? who->habit_line : NULL;
 	case STUCK: return g->age > 24 && g->age < 84 ? who->stuck : NULL;
 	case ALL_HOME: return g->age > 6 && g->age < MARK_FROM - 2 ? who->home : NULL;
 	case WALKING: break;
