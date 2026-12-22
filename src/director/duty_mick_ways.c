@@ -10,8 +10,6 @@
 enum { KINDS_ALL = 1 << CLUE_TOE | 1 << CLUE_SNEEZE | 1 << CLUE_WOBBLE };
 enum { SIGN_AT = 30 };
 
-static MickRoom *room(void) { return (MickRoom *)(uintptr_t)mick_room(); }
-
 static bool still(void) { return !mick_room()->speed; }
 
 /* Eek, and off to another place */
@@ -92,16 +90,18 @@ static void map(MickShy *s, int d) {
 	done(s);
 }
 
-/* "Are they gone yet?" Only when they are. */
+/* "Are they gone yet?" Only when they are. With the light beside him he
+ * shuts his eyes and asks again. */
 static void gone(MickShy *s, int d) {
 	if (fled(s, d)) return;
-	if (d < MICK_NEAR + 8) s->count = 1;
+	bool here = d < MICK_NEAR + 14;
+	if (here && !s->count) { s->count = 1; s->timer = 40; }
 	if (!s->count) { mick_clues(s, d, KINDS_ALL); return; }
-	if (d > MICK_FAR) s->nerve += 6;
-	else if (s->nerve > 5) s->nerve -= 5;
+	s->wince = here ? 2 : 0;
+	if (!here) s->nerve += 7;
+	else if (s->nerve) s->nerve -= s->nerve > 9 ? 9 : s->nerve;
 	if (s->timer-- <= 0) {
 		s->timer = 170;
-		++s->count;
 		mick_say(SAY_CALL, (int)(s - mick_room()->shy));
 	}
 	done(s);
@@ -116,7 +116,7 @@ static void seat(MickShy *s, int d) {
 
 /* She can't help it, there goes the flash, and everybody ducks. */
 static void photo(MickShy *s, int d) {
-	MickRoom *m = room();
+	MickRoom *m = mick_way_room();
 	if (fled(s, d)) return;
 	mick_dare(s, d, 256);
 	bool cheese = s->nerve > MICK_TOE && !s->count;
@@ -146,9 +146,10 @@ static void more(MickShy *s, int d) {
 	mick_run(s, false);
 }
 
-/* The one only dares if the other one does. */
+/* The one only dares if the other one does: the light has to be between
+ * them, and says who is alone in it. */
 static void brothers(MickShy *s, int d) {
-	MickRoom *m = room();
+	MickRoom *m = mick_way_room();
 	int i = (int)(s - m->shy);
 	MickShy *o = &m->shy[5 - i];
 	if (o->doing != SHY_HIDING) {
@@ -158,12 +159,18 @@ static void brothers(MickShy *s, int d) {
 		return;
 	}
 	int other = mick_gap(o);
-	if (fled(s, d)) return;
+	if (fled(s, d)) { mick_run(o, false); return; }
 	int far = d > other ? d : other;
-	if (far < MICK_NEAR + 4) {
+	if (far < MICK_NEAR + 8) {
 		if (still()) s->nerve += 6;
 		else if (s->nerve > 5) s->nerve -= 5;
-	} else if (s->nerve > 3) s->nerve -= 3;
+		s->timer = 0;
+	} else {
+		if (s->nerve > 3) s->nerve -= 3;
+		s->timer = d < MICK_NEAR ? s->timer + 1 : 0;
+		if (s->timer > 24 && s->nerve < MICK_PEEK - 20) s->nerve += 9;
+		if (s->timer % 180 == 60) mick_say(SAY_CALL, i);
+	}
 	mick_clues(s, d, KINDS_ALL);
 	done(s);
 }
@@ -180,7 +187,7 @@ static void singer(MickShy *s, int d) {
 
 /* A huge shadow. Whoever doesn't budge hears him run out of breath. */
 static void heel(MickShy *s, int d) {
-	MickRoom *m = room();
+	MickRoom *m = mick_way_room();
 	if (fled(s, d)) return;
 	if (d >= MICK_NEAR || m->closest != (int)(s - m->shy)) {
 		s->timer = 0;
@@ -205,20 +212,32 @@ static void heel(MickShy *s, int d) {
 	done(s);
 }
 
-/* "And on your left... nobody!" He can't stop talking. */
+/* "And on your left... nobody!" He can't stop. Whoever looks where he
+ * points has him along by the third sight. */
 static void guide(MickShy *s, int d) {
+	enum { SIGHTS = 3, LONG_ENOUGH = 26 };
+	MickRoom *m = mick_way_room();
 	if (fled(s, d)) return;
-	mick_dare(s, d, 256);
-	if (s->timer-- <= 0) {
-		s->timer = 150;
-		mick_say(SAY_CALL, (int)(s - mick_room()->shy));
+	if (m->sight < 0) { m->sight = mick_sight(s); s->timer = s->count ? 20 : 70; s->lit = 0; }
+	if (--s->timer <= 0) {
+		s->timer = 190;
+		mick_say(SAY_CALL, (int)(s - m->shy));
 	}
+	if (m->sight >= 0 && s->timer < 189) {
+		MickPoint at = m->spot[m->sight].at;
+		if (mick_away(at.x, at.y - 12) < MICK_POOL && m->speed <= 60) ++m->seen;
+		if (m->seen > LONG_ENOUGH) { m->sight = -1; m->seen = 0; ++s->count; audio_sfx(SFX_CHIP_CURSOR); }
+	}
+	mick_dare(s, d, 150);
+	int proud = s->count * MICK_NERVE / SIGHTS;
+	if (s->nerve < proud) s->nerve = proud;
+	if (!s->count) mick_clues(s, d, 0);
 	done(s);
 }
 
 void mick_way_begin(MickShy *s) {
-	MickRoom *m = room();
-	s->timer = s->way == WAY_PHOTO ? 150 : s->way == WAY_GUIDE ? 60 : 0;
+	MickRoom *m = mick_way_room();
+	s->timer = s->way == WAY_PHOTO ? 150 : 0;
 	if (s->way == WAY_PRESENT) { s->count = 0; s->legs = s->leg = 0; }
 	if (s->way != WAY_SIGN) return;
 	MickPoint at = m->spot[s->spot].at;
