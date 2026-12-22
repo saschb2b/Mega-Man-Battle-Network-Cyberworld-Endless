@@ -1117,10 +1117,10 @@
    "line": 76
   },
   "jukebox_text:jukebox_empty": {
-   "line": 137
+   "line": 138
   },
   "jukebox_text:jukebox_find": {
-   "line": 138
+   "line": 139
   },
   "jukebox_text:jukebox_kind_names": {
    "header": "the sections' names, and each game's short name on its cartridge",
@@ -1130,12 +1130,16 @@
    "header": "the play modes' names (jukebox.h's JukeMode order)",
    "line": 132
   },
+  "jukebox_text:jukebox_next_label": {
+   "header": "on the run's pill at home, before the song's name (src/director/run_music.c)",
+   "line": 137
+  },
   "jukebox_text:jukebox_now_label": {
    "line": 135
   },
   "jukebox_text:jukebox_number_words": {
    "header": "\"No. 13\" as the card shows a song's number",
-   "line": 140
+   "line": 141
   },
   "jukebox_text:jukebox_songs": {
    "line": 11
@@ -3596,7 +3600,7 @@
    "comment": "jukebox_text.h. Each song is named for where it plays: its maps' music lists, its battles' records, the scripts and code that start it (docs/game/pet.md, The Jukebox, says which are verified and how; BN5's read by tools/bn5_songs.py, BN4's by tools/bn4_songs.py). Community music lists name some of the places. Keep table order stable for album_find's seeded picks. The player filters by kind.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 69,
+   "lines": 70,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "jukebox_text"
@@ -4333,7 +4337,7 @@
      "src/world/order_looks_words.c"
     ],
     "flagged": 146,
-    "lines": 1427,
+    "lines": 1428,
     "speech": 1388
    },
    "Powers": {
@@ -4584,7 +4588,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 3655,
+  "lines": 3656,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -6062,9 +6066,10 @@
   {"container":"jukebox_text:jukebox_kind_names","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_kind_names","line":130,"lines":["jukebox_text:jukebox_kind_names:1"],"speakers":["MegaMan"],"title":"The sections' names, and each game's short name on its cartridge","when":"the sections' names, and each game's short name on its cartridge"},
   {"container":"jukebox_text:jukebox_mode_names","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_mode_names","line":132,"lines":["jukebox_text:jukebox_mode_names:1"],"speakers":["MegaMan"],"title":"The play modes' names","when":"the play modes' names (jukebox.h's JukeMode order)"},
   {"container":"jukebox_text:jukebox_now_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_now_label","line":135,"lines":["jukebox_text:jukebox_now_label:0"],"speakers":["MegaMan"],"title":"Jukebox now label","when":""},
-  {"container":"jukebox_text:jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_empty","line":137,"lines":["jukebox_text:jukebox_empty:0"],"speakers":["MegaMan"],"title":"Jukebox empty","when":""},
-  {"container":"jukebox_text:jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_find","line":138,"lines":["jukebox_text:jukebox_find:0","jukebox_text:jukebox_find:1","jukebox_text:jukebox_find:2"],"speakers":["MegaMan"],"title":"Jukebox find","when":""},
-  {"container":"jukebox_text:jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_number_words","line":140,"lines":["jukebox_text:jukebox_number_words:0"],"speakers":["MegaMan"],"title":"Jukebox number words","when":"\"No. 13\" as the card shows a song's number"},
+  {"container":"jukebox_text:jukebox_next_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_next_label","line":137,"lines":["jukebox_text:jukebox_next_label:0"],"speakers":["MegaMan"],"title":"On the run's pill at home, before the song's name","when":"on the run's pill at home, before the song's name (src/director/run_music.c)"},
+  {"container":"jukebox_text:jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_empty","line":138,"lines":["jukebox_text:jukebox_empty:0"],"speakers":["MegaMan"],"title":"Jukebox empty","when":""},
+  {"container":"jukebox_text:jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_find","line":139,"lines":["jukebox_text:jukebox_find:0","jukebox_text:jukebox_find:1","jukebox_text:jukebox_find:2"],"speakers":["MegaMan"],"title":"Jukebox find","when":""},
+  {"container":"jukebox_text:jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_number_words","line":141,"lines":["jukebox_text:jukebox_number_words:0"],"speakers":["MegaMan"],"title":"Jukebox number words","when":"\"No. 13\" as the card shows a song's number"},
   {"container":"lab_text:lab_title","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_title","line":11,"lines":["lab_text:lab_title:0"],"speakers":["MegaMan"],"title":"Lab title","when":""},
   {"container":"lab_text:lab_go","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_go","line":13,"lines":["lab_text:lab_go:0"],"speakers":["Mr.Prog"],"title":"Lab go","when":""},
   {"container":"lab_text:lab_preset_hint","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_preset_hint","line":16,"lines":["lab_text:lab_preset_hint:0"],"speakers":["MegaMan"],"title":"Lab preset hint","when":""},
@@ -7879,7 +7884,7 @@
   {"boxes":[{"pages":[["Three of these open","the golden gate to","the Secret Area."]],"speaker":"Screen","text":"Three of these open the golden gate to the Secret Area."}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:3","kind":"screen","line":179,"speaker":"Screen","speakers":["Screen"],"text":"Three of these open the golden gate to the Secret Area.","text_hash":"0fd0eed7e846"},
   {"boxes":[{"pages":[["Clearing the Secret","Area opened the dark","way to the Undernet."]],"speaker":"Screen","text":"Clearing the Secret Area opened the dark way to the Undernet."}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:4","kind":"screen","line":182,"speaker":"Screen","speakers":["Screen"],"text":"Clearing the Secret Area opened the dark way to the Undernet.","text_hash":"a005dcf3db00"},
   {"boxes":[{"pages":[["Library: {meta_library_count} chips.","Vaults open at {meta_vault_need}.","Rare chips inside!"]],"speaker":"Screen","text":"Library: {meta_library_count} chips. Vaults open at {meta_vault_need}. Rare chips inside!"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:5","kind":"screen","line":187,"note":"(what a vault holds: a playtester saw its count move and knew nothing else of it)","placeholders":[{"name":"meta_library_count","spec":"%d"},{"name":"meta_vault_need","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"Library: {meta_library_count} chips. Vaults open at {meta_vault_need}. Rare chips inside!","text_hash":"486dc9e66775"},
-  {"boxes":[{"pages":[["Find songs in","Mystery Data! Press","A to listen!"]],"speaker":"Screen","text":"Find songs in Mystery Data! Press A to listen!"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:6","kind":"screen","line":189,"note":"(what a vault holds: a playtester saw its count move and knew nothing else of it)","speaker":"Screen","speakers":["Screen"],"text":"Find songs in Mystery Data! Press A to listen!","text_hash":"50509b5f582b"},
+  {"boxes":[{"pages":[["Press A for your","songs. Leave one on","for your run!"]],"speaker":"Screen","text":"Press A for your songs. Leave one on for your run!"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:6","kind":"screen","line":189,"note":"(what a vault holds: a playtester saw its count move and knew nothing else of it)","speaker":"Screen","speakers":["Screen"],"text":"Press A for your songs. Leave one on for your run!","text_hash":"3833eceff764"},
   {"boxes":[{"pages":[["The Battle Lab's","pass. Data on {battle_data_families_complete}","virus families."]],"speaker":"Screen","text":"The Battle Lab's pass. Data on {battle_data_families_complete} virus families."}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:7","kind":"screen","line":191,"note":"(the Battle Lab's pass, docs/game/battle-lab.md: what the lab holds)","placeholders":[{"name":"battle_data_families_complete","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The Battle Lab's pass. Data on {battle_data_families_complete} virus families.","text_hash":"7661e92918a0"},
   {"boxes":[{"pages":[["the shop's item","descriptions","(pet_text.c)"]],"speaker":"Screen","text":"the shop's item descriptions (pet_text.c)"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:install_descriptions:8","kind":"screen","line":199,"speaker":"Screen","speakers":["Screen"],"text":"the shop's item descriptions (pet_text.c)","text_hash":"40ac244ccb5c"},
   {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."},{"pages":[["In","it,{strong}{strong}."]],"speaker":"Dad","text":"In it,{strong}{strong}."},{"pages":[["{navis}{navis}{weak}","attacks do double to","it,and break it."]],"speaker":"Dad","text":"{navis}{navis}{weak} attacks do double to it,and break it."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:0","kind":"speech","line":312,"placeholders":[{"name":"powers_cross_name","spec":"%s"},{"name":"strong","spec":"%c"},{"name":"strong","spec":"%s"},{"name":"navis","spec":"%s"},{"name":"navis","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.\fIn it,{strong}{strong}.\f{navis}{navis}{weak} attacks do double to it,and break it.","text_hash":"31e142cb4817"},
@@ -8136,11 +8141,12 @@
   {"boxes":[{"pages":[["The Net"]],"speaker":"MegaMan","text":"The Net"}],"container":"jukebox_kind_names","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"id":"jukebox_text:jukebox_kind_names:1","kind":"screen","line":130,"speaker":"MegaMan","speakers":["MegaMan"],"text":"The Net","text_hash":"4d7643ab79da"},
   {"boxes":[{"pages":[["In order"]],"speaker":"MegaMan","text":"In order"}],"container":"jukebox_mode_names","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"id":"jukebox_text:jukebox_mode_names:1","kind":"screen","line":132,"speaker":"MegaMan","speakers":["MegaMan"],"text":"In order","text_hash":"32a183d41686"},
   {"boxes":[{"pages":[["NOW PLAYING"]],"speaker":"MegaMan","text":"NOW PLAYING"}],"container":"jukebox_now_label","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"id":"jukebox_text:jukebox_now_label:0","kind":"screen","line":135,"speaker":"MegaMan","speakers":["MegaMan"],"text":"NOW PLAYING","text_hash":"586fa7a8e5c4"},
-  {"boxes":[{"pages":[["No songs yet"]],"speaker":"MegaMan","text":"No songs yet"}],"container":"jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_empty:0","kind":"speech","line":137,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No songs yet","text_hash":"70cd5c188453"},
-  {"boxes":[{"pages":[["Find songs in"]],"speaker":"MegaMan","text":"Find songs in"}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:0","kind":"speech","line":138,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Find songs in","text_hash":"191e5dc64f50"},
-  {"boxes":[{"pages":[["Mystery Data"]],"speaker":"MegaMan","text":"Mystery Data"}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:1","kind":"speech","line":138,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Mystery Data","text_hash":"e12c8fcc22fd"},
-  {"boxes":[{"pages":[["on the Net."]],"speaker":"MegaMan","text":"on the Net."}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:2","kind":"speech","line":138,"speaker":"MegaMan","speakers":["MegaMan"],"text":"on the Net.","text_hash":"1b95ee1b3986"},
-  {"boxes":[{"pages":[["No. {song}"]],"speaker":"MegaMan","text":"No. {song}"}],"container":"jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_number_words:0","kind":"speech","line":140,"placeholders":[{"name":"song","spec":"%02X"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"No. {song}","text_hash":"0360326014a4"},
+  {"boxes":[{"pages":[["NEXT RUN"]],"speaker":"MegaMan","text":"NEXT RUN"}],"container":"jukebox_next_label","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"id":"jukebox_text:jukebox_next_label:0","kind":"screen","line":137,"speaker":"MegaMan","speakers":["MegaMan"],"text":"NEXT RUN","text_hash":"6358165ff785"},
+  {"boxes":[{"pages":[["No songs yet"]],"speaker":"MegaMan","text":"No songs yet"}],"container":"jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_empty:0","kind":"speech","line":138,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No songs yet","text_hash":"70cd5c188453"},
+  {"boxes":[{"pages":[["Find songs in"]],"speaker":"MegaMan","text":"Find songs in"}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:0","kind":"speech","line":139,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Find songs in","text_hash":"191e5dc64f50"},
+  {"boxes":[{"pages":[["Mystery Data"]],"speaker":"MegaMan","text":"Mystery Data"}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:1","kind":"speech","line":139,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Mystery Data","text_hash":"e12c8fcc22fd"},
+  {"boxes":[{"pages":[["on the Net."]],"speaker":"MegaMan","text":"on the Net."}],"container":"jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_find:2","kind":"speech","line":139,"speaker":"MegaMan","speakers":["MegaMan"],"text":"on the Net.","text_hash":"1b95ee1b3986"},
+  {"boxes":[{"pages":[["No. {song}"]],"speaker":"MegaMan","text":"No. {song}"}],"container":"jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","flags":[],"fragment":true,"id":"jukebox_text:jukebox_number_words:0","kind":"speech","line":141,"placeholders":[{"name":"song","spec":"%02X"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"No. {song}","text_hash":"0360326014a4"},
   {"boxes":[{"pages":[["COPY FROM {name}"]],"speaker":"Screen","text":"COPY FROM {name}"}],"container":"copy_button_text","domain":"The ROMs screen","file":"src/launcher/launcher_share_text.c","flags":[],"id":"launcher_share_text:copy_button_text:0","kind":"screen","line":7,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"COPY FROM {name}","text_hash":"6d8ff15893ac"},
   {"boxes":[{"pages":[["{name} is on your","network. Copy the"],["missing ROMs from","it."]],"speaker":"Screen","text":"{name} is on your network. Copy the missing ROMs from it."}],"container":"copy_offer_text","domain":"The ROMs screen","file":"src/launcher/launcher_share_text.c","flags":[],"id":"launcher_share_text:copy_offer_text:0","kind":"screen","line":10,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"{name} is on your network. Copy the missing ROMs from it.","text_hash":"51e97bbc365d"},
   {"boxes":[{"pages":[["Answer Yes on","{name} to start","the copy."]],"speaker":"Screen","text":"Answer Yes on {name} to start the copy."}],"container":"copy_asking_text","domain":"The ROMs screen","file":"src/launcher/launcher_share_text.c","flags":[],"id":"launcher_share_text:copy_asking_text:0","kind":"screen","line":13,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"Answer Yes on {name} to start the copy.","text_hash":"f6a5c161a037"},

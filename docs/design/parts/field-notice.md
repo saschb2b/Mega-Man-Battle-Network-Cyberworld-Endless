@@ -14,7 +14,7 @@ variants:
   arrival: [161, 0, 78, 19, ["Save · passive acknowledgement", "セーブ・通知のみ"]]
   act: [161, 0, 78, 19, ["Save · stays clear of the act banner", "セーブ・章名と分離"]]
 ja: ["フィールド通知", "フィールドを残したまま出来事を知らせます。", "依頼達成の帯が終わってからエンブレムを示し、獲得項目があるときは確認方法を添えます。", "HPを覆ったり、通知を重ねたり、読むだけの表示に回答を求めたりしません。", "達成の帯は依頼名、報酬はバッジ、名前、長押しかタップの操作を出します。長押しの進行は下辺に表示します。", "通知音を消し、静止中に読み、長押しを途中で離します。長押し完了とタップで同じ獲得項目が開くか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
 sources:
   - resource: docs/design/feedback.md
   - resource: docs/engine/ui.md
