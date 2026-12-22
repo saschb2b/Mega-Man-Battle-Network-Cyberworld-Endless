@@ -7,6 +7,7 @@ Read only. Requires a C compiler and both cartridges. docs/rom/bn5-ds.md.
 """
 import argparse
 import hashlib
+import math
 import os
 from pathlib import Path
 import re
@@ -399,6 +400,20 @@ def crosses(gba, ds, view, files, h):
     print('DS Crosses: three sprite files and Gold, Silver and Sol charge rows')
 
 
+def driver(ds, h):
+    """The DS's sound driver's tables, and its game's for a song's volume, by the formulas the engine takes them from."""
+    def levels(per):
+        return [round(per * math.log10(v / 127)) for v in range(1, 128)]
+    check(struct.unpack_from('<128h', ds, h['DRIVER_LEVELS']) == (-723, -722, *levels(400)[1:]), 'driver: levels')
+    check(struct.unpack_from('<128h', ds, h['SONG_LEVELS']) == (-723, *levels(200)), "driver: a song's own levels")
+    for name, table in (('SINE', [round(127 * math.sin(i * math.pi / 64)) for i in range(33)]), ('SHIFTS', [0, 1, 2, 4]),
+                        ('ORDER', [4, 5, 6, 7, 2, 0, 3, 1, 8, 9, 10, 11, 14, 12, 15, 13]),
+                        ('ATTACKS', [0, 1, 5, 14, 26, 38, 51, 63, 73, 84, 92, 100, 109, 116, 123, 127, 132, 137, 143])):
+        at = h['DRIVER_' + name]
+        check(ds[at:at + len(table)] == bytes(table), 'driver: ' + name.lower())
+    print("DS sound driver: six tables, each by its formula or as the engine has it")
+
+
 def archive(data, at=0):
     """A text archive's strings: a table of halfword offsets, each string from its own to its E6."""
     first = struct.unpack_from('<H', data, at)[0]
@@ -463,6 +478,7 @@ def main():
     recipes(gba, ds, view)
     prepared(gba, ds, view, files, h)
     sounds(gba, ds, view, h)
+    driver(ds, h)
     teams(gba, ds, view, files, h)
     crosses(gba, ds, view, files, h)
 

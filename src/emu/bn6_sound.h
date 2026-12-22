@@ -44,7 +44,9 @@
 #define BN6_MPLAY_TEMPO_U     0x1E /* u16: its tempo's factor in 256ths (0x100 at a song's start: m4aMPlayTempoControl's) */
 #define BN6_MPLAY_TEMPO_I     0x20 /* u16: the two worked out, D x U >> 8, which MPlayMain adds each frame */
 #define BN6_MPLAY_FADE_OI     0x24 /* u16: a fade's frames a step (m4aMPlayFadeOut's), 0 none under way */
+#define BN6_MPLAY_FADE_OC     0x26 /* u16: ... those left to its next step */
 #define BN6_MPLAY_FADE_OV     0x28 /* u16: ... its level now, 0x100 to 0 by 0x10 a step, bit 0 a fade that pauses the song at its end, bit 1 one that comes in */
+#define BN6_MPLAY_TRACK_LIST  0x2C /* u32: its tracks' address, the status's low bits those that play */
 /* a song's entry in the song table (RomLayout.song_table), 8 bytes */
 #define BN6_SONG_ROW          8
 #define BN6_SONGS_EMPTY_SLOT  0x26 /* the first of BN6's own empty slots (bn6_families.h BN6_SONGS_EMPTY_FIRST): the shared header of no tracks, player 0 */
@@ -73,10 +75,12 @@
 #define BN6_TRACK_VOL_SET     0x01 /* ... its volume to be worked out again (TrkVolPitSet), from +0x12 and +0x13 by its pan */
 #define BN6_TRACK_VOL_CHANGED 0x03 /* ... and its notes given it after (ChnVolSetAsm) */
 #define BN6_TRACK_EXISTS      0x80 /* ... it plays: its player's frame runs it */
+#define BN6_TRACK_KEY_X       0x0B /* s8: its player's pitch (keyShiftX), semitones up (m4aMPlayPitchControl, 0x08151564) */
+#define BN6_TRACK_PITCH_X     0x0D /* u8: ... and 256ths of one (pitX) */
 #define BN6_TRACK_VOL_RIGHT   0x10 /* u8: its volume worked out, right and left, which its notes take (ChnVolSetAsm) */
 #define BN6_TRACK_VOL_LEFT    0x11 /* u8: ... and left */
 #define BN6_TRACK_VOL         0x12 /* u8: its own volume (vol), times BN6_TRACK_VOL_X shifted right 5 in TrkVolPitSet */
-#define BN6_TRACK_VOL_X       0x13 /* u8: its player's fade's (volX) */
+#define BN6_TRACK_VOL_X       0x13 /* u8: its player's (volX), 0x40 all of it: a fade's, or m4aMPlayVolumeControl's (0x081514FC) */
 #define BN6_TRACK_PAN         0x14 /* s8: its pan (pan), twice it with BN6_TRACK_PAN_X added */
 #define BN6_TRACK_PAN_X       0x15 /* s8: its player's (panX) */
 #define BN6_TRACK_MOD_M       0x16 /* s8: its LFO's value now (modM): the volume's (x (modM + 128) >> 7) where BN6_TRACK_MOD_T is 1, the pan's where 2 */

@@ -33,7 +33,16 @@ typedef struct {
 } DsRecordings;
 
 const DsRecordings *rom_ds_recordings(void);
-/* One IMA nibble, shared by MP2K preparation and direct playback. */
-int rom_ds_adpcm(int sample, int *index, unsigned code);
+/* One IMA nibble, shared by MP2K preparation, direct playback and the
+ * DS's sound hardware (src/audio/ds_spu.c), which reads up to 700,000 a
+ * second: hence its table, a step's difference for each of eight nibbles. */
+extern const uint16_t rom_ds_steps[89][8];
+static inline int rom_ds_adpcm(int sample, int *index, unsigned code) {
+	static const int8_t moves[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
+	int diff = rom_ds_steps[*index][code & 7], at = *index + moves[code & 7];
+	*index = at < 0 ? 0 : at > 88 ? 88 : at;
+	sample += code & 8 ? -diff : diff;
+	return sample < -32767 ? -32767 : sample > 32767 ? 32767 : sample;
+}
 
 #endif
