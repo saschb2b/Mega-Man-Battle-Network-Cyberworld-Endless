@@ -93,7 +93,7 @@ first forks, pointing home) counts for less. Where a layer has no good question 
 next one comes. Where it has none for any of them Yai tests him on yesterday's map, one of three, and
 says so afterwards. "That was yesterday's map,sir." "WHAT!?"
 
-Measured over 300 layers of floor 4 and 250 of floor 13: 86% and 98% of them have a
+Measured over 300 layers of floor 4 and 251 of floor 13: 86% and 98% of them have a
 good round of their own, half of them for six habits or more. Nobody gets home without a sign, every answer the
 solver found brings everybody home, and of all the ways to put the signs up 6% work on floor 4 and 2% on floor 13.
 Three made-up players walked them all. One does nothing and never gets anybody home. One sees the answer and needs one walk.
