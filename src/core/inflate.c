@@ -3,12 +3,18 @@
  * ROM is unpacked once at a start, and it keeps zlib out of every build. */
 #include "inflate.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #define MAXBITS 15
 #define MAXLCODES 286
 #define MAXDCODES 30
 #define FIXLCODES 288
+
+typedef struct {
+	short count[MAXBITS + 1];
+	short symbol[FIXLCODES];
+} Huff;
 
 typedef struct {
 	InflateRead read;
@@ -23,12 +29,9 @@ typedef struct {
 	void *to;
 	size_t n_out, got;
 	bool full;
+	Huff fixed_len, fixed_dist;   /* the fixed codes' tables, once a block needs them */
+	bool fixed_built;
 } Inf;
-
-typedef struct {
-	short count[MAXBITS + 1];
-	short symbol[FIXLCODES];
-} Huff;
 
 static int byte_in(Inf *s) {
 	if (s->at == s->n) {
@@ -153,21 +156,19 @@ static int codes(Inf *s, const Huff *lencode, const Huff *distcode) {
 }
 
 static int fixed(Inf *s) {
-	static Huff lencode, distcode;
-	static bool built;
-	if (!built) {
+	if (!s->fixed_built) {
 		short lengths[FIXLCODES];
 		int sym = 0;
 		for (; sym < 144; ++sym) lengths[sym] = 8;
 		for (; sym < 256; ++sym) lengths[sym] = 9;
 		for (; sym < 280; ++sym) lengths[sym] = 7;
 		for (; sym < FIXLCODES; ++sym) lengths[sym] = 8;
-		construct(&lencode, lengths, FIXLCODES);
+		construct(&s->fixed_len, lengths, FIXLCODES);
 		for (sym = 0; sym < MAXDCODES; ++sym) lengths[sym] = 5;
-		construct(&distcode, lengths, MAXDCODES);
-		built = true;
+		construct(&s->fixed_dist, lengths, MAXDCODES);
+		s->fixed_built = true;
 	}
-	return codes(s, &lencode, &distcode);
+	return codes(s, &s->fixed_len, &s->fixed_dist);
 }
 
 /* A dynamic block's code lengths, literal/length and distance together. */
@@ -218,27 +219,31 @@ static int dynamic(Inf *s) {
 }
 
 static bool unpack(InflateRead read, void *ctx, uint8_t *out, size_t n_out, size_t *got, InflateWrite emit, void *to) {
-	static Inf s;   /* (4 KB of buffer, off the stack of the systems with little) */
-	memset(&s, 0, sizeof s);
-	s.read = read;
-	s.ctx = ctx;
-	s.out = out;
-	s.emit = emit;
-	s.to = to;
-	s.n_out = n_out;
-	s.full = n_out == 0;
+	/* (its buffer and tables off the stack of the systems with little, and
+	 * its own: a ROM may be read on two threads at once, rom_share.h) */
+	Inf *s = calloc(1, sizeof *s);
+	if (!s) return false;
+	s->read = read;
+	s->ctx = ctx;
+	s->out = out;
+	s->emit = emit;
+	s->to = to;
+	s->n_out = n_out;
+	s->full = n_out == 0;
 	int err = 0, last = 0;
-	while (!s.full && !last && !err) {
-		last = bits(&s, 1);
-		int type = bits(&s, 2);
-		if (s.bad) err = 2;
-		else if (type == 0) err = stored(&s);
-		else if (type == 1) err = fixed(&s);
-		else if (type == 2) err = dynamic(&s);
+	while (!s->full && !last && !err) {
+		last = bits(s, 1);
+		int type = bits(s, 2);
+		if (s->bad) err = 2;
+		else if (type == 0) err = stored(s);
+		else if (type == 1) err = fixed(s);
+		else if (type == 2) err = dynamic(s);
 		else err = -1;
 	}
-	if (got) *got = s.got;
-	return s.full || (!err && !s.bad);
+	if (got) *got = s->got;
+	bool ok = s->full || (!err && !s->bad);
+	free(s);
+	return ok;
 }
 
 bool inflate_stream(InflateRead read, void *ctx, uint8_t *out, size_t n_out, size_t *got) {
