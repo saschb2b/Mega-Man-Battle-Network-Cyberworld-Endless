@@ -11,7 +11,7 @@
 #include "sci_lab.h"
 
 /* Who stands in the camp: the cast's places, and CAMP_CREW of them. */
-enum { DAD, MAN, WOMAN, CAMP_CREW };
+enum { DAD, MAN, WOMAN, CLERK, CAMP_CREW };
 
 /* A beat: what it does with its three numbers. One that takes time holds
  * the scene until it is done, the rest go on beside the next. */
@@ -42,6 +42,10 @@ enum CampOp {
 	CB_COPY,    /* frames: he forms there, a row at a time */
 	CB_COPY_TURN, /* facing */
 	CB_TITLE,   /* frames: the endless net's name, alone on the black */
+	CB_HOME,    /* from the lab to Lan's room, under black, him asleep in it. A part of its own: START in the lab leads here */
+	CB_LAN,     /* what he does there (enum CampLan) */
+	CB_RING,    /* his PET (enum CampPet) */
+	CB_DAWN,    /* 0-256, frames: from the night to the morning */
 };
 typedef struct { uint8_t op; int16_t a, b, c; } CampBeat;
 
@@ -75,11 +79,32 @@ enum CampPage {
 #define CAMP_FILE_FROM   16   /* PAGE_FILES' first row, and the frames to the next */
 #define CAMP_FILE_FRAMES 22
 
+/* Where the scene is */
+enum CampPlace {
+	AT_LAB,
+	AT_NEST,   /* the Nest's floor, where the copy stands */
+	AT_DARK,   /* ... or the black alone, where the run's Nest is gone */
+	AT_HOME    /* Lan's room */
+};
+
+/* Lan at six in the morning (camp_bed.c) */
+enum CampLan {
+	LAN_ASLEEP,
+	LAN_HIDES,    /* ... the blanket pulled over his head */
+	LAN_UP,       /* sits up with a start */
+	LAN_NODS,     /* ... and is asleep again, sitting */
+	LAN_JUMPS,    /* out of the bed, */
+	LAN_LISTENS,  /* ... and stands there with his PET */
+	LAN_HERE      /* puts it away: the game's own Lan, at the same place */
+};
+enum { LAN_JUMP = 26, LAN_PUT = 12 };   /* the frames of it, and until the game's own is there */
+enum CampPet { PET_DARK, PET_RINGS, PET_ON };
+
 typedef struct {
 	int scene, then;
 	int beat, t;              /* the beat under way and its frames */
 	int time;                 /* the scene's own */
-	bool nest;                /* on the Nest's floor, where the copy stands */
+	int place;                /* enum CampPlace */
 	int out;                  /* frames left till the picture is dark and the game goes there */
 	bool begun, skip;         /* its first beat taken; START pressed */
 	/* people: place, goal and facing in world units (x, y in 16ths) */
@@ -96,13 +121,20 @@ typedef struct {
 	int hour, hour_t;         /* the corner's line, frames left */
 	int card, card_t, card_len;
 	int title_t, title_len;   /* the title's frames, 0 none, and how long it stands */
-	bool below;               /* the lab left for the Nest's floor, or for the dark where the run's Nest is gone */
+	int lan, lan_t;           /* Lan in his room, and the frames of it */
+	int pet, pet_t, pet_glow; /* his PET, its frames and its light, 0-256 */
+	int dawn, dawn_from, dawn_to, dawn_t, dawn_len;   /* 0 the night to 256 the morning */
+	bool past;                /* told as that night looked back on: it leads to today */
+	bool morning;             /* the scene over, its morning still in Lan's house and the town */
+	bool gone;                /* the scene over, and the game has left its place since */
 	int copy_t, copy_len, copy_face;   /* he forms: his frames, and the frames it takes, 0 none of him yet */
 	int hint;                 /* START's hint, frames left */
 	int line;                 /* the line last said */
 	/* read from the game for the drawing (camp_see) */
 	bool here, chat;
-	int left, top;            /* the display's glass in the picture */
+	bool room;                /* Lan's room shows, in the light of the scene or its morning (camp_bed.c) */
+	int left, top;            /* in the picture: the display's glass, or that room's own corner */
+	uint16_t behind;          /* the colour behind the map */
 } CampStage;
 extern CampStage camp;
 
@@ -111,6 +143,22 @@ const CampBeat *camp_beats(int scene);
 
 /* 0 to 256 over `len` frames, slow at both ends */
 int camp_ease(int t, int len);
+
+/* The core's picture (camp_wall.c): whether its pixel `c` is the map's, not
+ * someone's on it (a core that does not say has all of it the map's). The
+ * chat box in it: looked for once a frame, and whether `c` at (x, y) is the
+ * box's, which no light of ours falls on. */
+bool camp_of_map(uint32_t c);
+void camp_find_box(const uint32_t *v);
+bool camp_of_box(uint32_t c, int x, int y);
+static inline uint16_t camp_rgb555(uint32_t c) { return (uint16_t)((c >> 3 & 0x1F) | (c >> 6 & 0x3E0) | (c >> 9 & 0x7C00)); }
+
+/* Lan's room lit as it is at six in the morning, and him in his bed. */
+void camp_bed_picture(uint32_t *px, const uint32_t *v);
+/* World (0, 0) in that room's picture, and where he stands beside his bed,
+ * in world units, and faces */
+enum { CAMP_ROOM_U = 152, CAMP_ROOM_V = 128 };
+enum { CAMP_BESIDE_X = 4, CAMP_BESIDE_Y = 22, CAMP_BESIDE_FACE = 5 };
 
 /* What the display shows, painted flat (camp_paint.c). */
 void camp_paint(void);

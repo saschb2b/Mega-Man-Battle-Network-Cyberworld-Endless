@@ -34,6 +34,8 @@ static bool met_him(void) { return profile.best_depth > CYCLE_LAYERS || run.dept
 /* ---- what the scenes leave (camp_stage.h) ---- */
 
 void camp_scene_begun(int scene) {
+	/* (a profile that has dived already looks back on that night) */
+	camp.past = scene == CAMP_OPENING && profile.seen_intro;
 	if (rehearsed()) return;
 	profile.story_now = (uint8_t)scene;
 	profile_save();
@@ -43,6 +45,8 @@ void camp_scene_told(int scene, int count) {
 	if (rehearsed()) return;
 	profile.story |= 1u << scene;
 	profile.story_now = CAMP_NONE;
+	/* (Dad's first call is the scene's) */
+	if (scene == CAMP_OPENING) profile.seen_intro = true;
 	if (count > profile.story_count) profile.story_count = (uint8_t)count;
 	profile_save();
 }
@@ -66,8 +70,7 @@ bool camp_story_start(void) {
 
 int camp_story_call(void) {
 	if (!on()) return TOWN_CALL_NONE;
-	if (told(CAMP_ENDING) && !(profile.story & DEEPER_HEARD) && run.mode == RUN_ENDLESS && !met_him()) return TOWN_CALL_DEEPER;
-	return profile.seen_intro ? TOWN_CALL_NONE : TOWN_CALL_FIRST;
+	return told(CAMP_ENDING) && !(profile.story & DEEPER_HEARD) && run.mode == RUN_ENDLESS && !met_him() ? TOWN_CALL_DEEPER : TOWN_CALL_NONE;
 }
 
 void camp_story_called(int call) {

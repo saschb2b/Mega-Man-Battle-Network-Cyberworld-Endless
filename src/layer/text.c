@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "bn6_expression.h"
 #include "chips.h"
 #include "layer_objs.h"
 #include "mapslot.h"
@@ -193,7 +194,7 @@ static int speaker(const char **s, int face) {
 		{ 'R', FACE_ROLL }, { 'G', FACE_GUTS }, { 'I', FACE_GLIDE }, { 'X', FACE_DEX },
 		{ 'A', FACE_YAI }, { 'K', FACE_MICK }, { 'T', FACE_CLERK },
 		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE }, { 'E', FACE_MEGAMAN },
-		{ 'S', FACE_CAMP_MAN }, { 'W', FACE_CAMP_WOMAN },
+		{ 'S', FACE_CAMP_MAN }, { 'W', FACE_CAMP_WOMAN }, { 'Z', FACE_LAN },
 	};
 	const char *p = *s;
 	if (p[0] != '@') return face;
@@ -207,6 +208,9 @@ static int speaker(const char **s, int face) {
 	return face;
 }
 
+/* The animation the face shown next keeps, over its own */
+static void mugshot_anim(TextArchive *t, int n) { uint8_t b[] = { BN6_TEXT_MUGSHOT, 0x03, (uint8_t)n }; ta_bytes(t, b, 3); }
+
 void ta_pages(TextArchive *t, const char *boxes, int face, bool *first) {
 	char box[200];
 	int k = 0;
@@ -215,12 +219,14 @@ void ta_pages(TextArchive *t, const char *boxes, int face, bool *first) {
 		box[k] = 0;
 		k = 0;
 		const char *b = box;
-		bool echo = box[0] == '@' && box[1] == 'E';
+		bool echo = box[0] == '@' && box[1] == 'E', asleep = box[0] == '@' && box[1] == 'Z';
 		int f = speaker(&b, face);
 		/* Keep the mark through wrapping and the wait, then drop it
 		 * before the next speaker, even if they have the same face. */
 		if (echo) ta_flag_set(t, LAYER_ECHO_FACE_FLAG);
+		if (asleep) mugshot_anim(t, BN6_MUGSHOT_EYES_SHUT);
 		ta_page(t, f, b, *first);
+		if (asleep) mugshot_anim(t, BN6_MUGSHOT_STILL);
 		if (echo) ta_flag_clear(t, LAYER_ECHO_FACE_FLAG);
 		*first = false;
 		if (!*p) break;

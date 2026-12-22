@@ -1,9 +1,10 @@
 /* Base camp (docs/game/base-camp.md): Dr. Hikari and the night crew, seen
  * between Lan's dives. A scene is a list of beats (camp_scenes.c) played in
- * one of the camp's rooms on BN6's own engine (camp.c), its lines in BN6's
- * chat box (camp_words.c), its screens and the dark drawn over it
- * (camp_wall.c, camp_paint.c, camp_terminal.c, camp_nest.c). Which one is
- * due, and what the profile keeps of the story, is camp_story.c's. */
+ * their lab, and in Lan's room the morning he is called, on BN6's own
+ * engine (camp.c), its lines in BN6's chat box (camp_words.c), its light,
+ * its screens and the dark drawn over it (camp_wall.c, camp_bed.c,
+ * camp_paint.c, camp_terminal.c, camp_nest.c). Which one is due, and what
+ * the profile keeps of the story, is camp_story.c's. */
 #ifndef CW_CAMP_H
 #define CW_CAMP_H
 
@@ -15,7 +16,7 @@
  * number once given keeps its scene. */
 enum CampScene {
 	CAMP_NONE,
-	CAMP_OPENING,      /* before the first dive: the copy, the old files, the call */
+	CAMP_OPENING,      /* before the first dive: the copy, the old files, and Lan called out of bed */
 	CAMP_FIRST_HOME,   /* an act won: one of the two areas goes dark */
 	CAMP_LATE,         /* the evening: Dad alone with it */
 	CAMP_LAST_NIGHT,   /* the night before the Nest */
@@ -43,8 +44,12 @@ bool camp_playing(void);
 bool camp_here(void);
 /* A frame of it, after the game's; true while it has the frame. */
 bool camp_frame(void);
-/* The keys that reach the game in one: START ends the scene. */
+/* The keys that reach the game in one: START ends its part, the last one
+ * the scene. */
 uint32_t camp_keys(uint32_t keys);
+/* The hour the opening leaves Lan's house and the town at, until the run's
+ * first way home: director.h's TOWN_DAWN, 0 where it is over. */
+int camp_morning(void);
 /* In the state's words: the scene, its beat, the count on the wall, and
  * the scenes the profile has been told. */
 void camp_describe(FILE *f);
@@ -59,8 +64,8 @@ void camp_see(void);
  * first dive (an older profile looks back on that night), or an ending
  * quit halfway. False where none is due. */
 bool camp_story_start(void);
-/* Dad's call as the run begins (town.h's TOWN_CALL_*), and that it was
- * said. */
+/* What Dad's call as the run begins is about (town.h's TOWN_CALL_*), and
+ * that it was said. */
 int camp_story_call(void);
 void camp_story_called(int call);
 /* Home, the run saved there and its words said: the scene of the visit,

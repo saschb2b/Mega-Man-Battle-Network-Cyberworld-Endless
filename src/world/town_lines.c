@@ -149,24 +149,12 @@ static const char *beast_words(bool called) {
 	return words;
 }
 
-/* Dad's call where the base camp's story has one (camp_story.c). The
- * first: the opening showed what is wrong and why it is Lan he calls, so he
- * asks, and says what a dive keeps; the backup is seen at work at the first
- * deletion. Down into the endless net: what the ending let the player hear
- * and these two did not, Dad does not say either. */
-static const char *story_call(void) {
-	static char words[600];
-	if (town_call == TOWN_CALL_DEEPER)
-		return "@D Lan. There's more Net below the Nest.|@L How much more?|@D ...I can't find the bottom.|@M So it really IS endless!?|"
-			"@D Whatever I'm hearing,it's down there.|@L Then we'll dive till we find it!|@D ...MegaMan. Stay close to Lan.|@M Huh? I always do,Dad!";
-	if (town_call != TOWN_CALL_FIRST) return NULL;
-	snprintf(words, sizeof words, "@D Lan,it's Dad. Got a minute?|@L Dad!? It's six in the morning!|@D ...Is it?|"
-		"@D Something under town is copying the Net.|@D The copy's paths change every time you jack in.|"
-		"@M The Endless Net!? Everyone's talking about it!|@D There's a Nest,%d layers down. It's in there.|@D I need you two to reach it.|"
-		"@L Leave it to us,Dad!|@D Chips and Zenny from there vanish after a dive.|@D Your PET's Library keeps every chip's data,though.|"
-		"@D ...Stay close,you two.|@M Let's jack in from your PC,Lan!", run.mode == RUN_SHORT ? SHORT_LAYERS : CYCLE_LAYERS);
-	return words;
-}
+/* Dad's call down into the endless net, where the base camp's story has it
+ * (camp_story.c): what its ending let the player hear and these two did
+ * not, Dad does not say either. */
+static const char *const deeper_call =
+	"@D Lan. There's more Net below the Nest.|@L How much more?|@D ...I can't find the bottom.|@M So it really IS endless!?|"
+	"@D Whatever I'm hearing,it's down there.|@L Then we'll dive till we find it!|@D ...MegaMan. Stay close to Lan.|@M Huh? I always do,Dad!";
 
 /* What Lan and MegaMan say as a run begins: on the first dive ever, Dad's
  * call about the Endless Net; after that, a word about the last one; and
@@ -182,9 +170,8 @@ const char *town_intro(const char *arrival) {
 	 * "The Endless Net again" read odd to a playtester who chose Short) */
 	const char *again = run.mode == RUN_SHORT ? "@L Down to the Nest again... I wonder what's new?"
 		: "@L The Endless Net again... I wonder what's new?";
-	const char *story = story_call();
-	bool called = story || !profile.seen_intro || (profile.nest_clears > 0 && profile.runs % 2);
-	if (story) ADD("%s", story);
+	bool deeper = town_call == TOWN_CALL_DEEPER, called = deeper || !profile.seen_intro || (profile.nest_clears > 0 && profile.runs % 2);
+	if (deeper) ADD("%s", deeper_call);
 	else if (!profile.seen_intro) {
 		/* (a first dive is the short net, its Nest at the bottom,
 		 * docs/game/progression/structure.md; the endless net's words, a

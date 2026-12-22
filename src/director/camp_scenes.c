@@ -8,10 +8,11 @@
 #include "camp_words.h"
 
 /* The lab: the camera where the display fills the picture's upper left and
- * the globe stands in its bay, the three in a row between them, Dad nearest
- * the console. Facings: 1 +x, along the wall to the right; 3 +y, into the
- * room; 5 -x, along the wall to the left; 7 -y, to the wall. */
-enum { VIEW_X = 27, VIEW_Y = 7, CONSOLE_X = 2, CONSOLE_Y = 14, AWAY_X = 60, AWAY_Y = 130 };
+ * the globe stands in its bay, three in a row between them, Dad nearest the
+ * console, and a clerk at its other end. Facings: 1 +x, along the wall to
+ * the right; 3 +y, into the room; 5 -x, along the wall to the left; 7 -y,
+ * to the wall. */
+enum { VIEW_X = 27, VIEW_Y = 7, CONSOLE_X = 2, CONSOLE_Y = 14, AWAY_X = 60, AWAY_Y = 130, OFF_X = -130, OFF_Y = 15 };
 /* the bay from below, the night in it; and his own corner */
 enum { BAY_X = 146, BAY_Y = -2, CORNER_X = -98, CORNER_Y = -26 };
 enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7, TO_US = 4 };
@@ -19,7 +20,8 @@ enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7, TO_US = 4 };
 #define CREW \
 	{ CB_CAST, DAD, 21, 17 }, { CB_TURN, DAD, WALL }, \
 	{ CB_CAST, MAN, 40, 32 }, { CB_TURN, MAN, WALL }, \
-	{ CB_CAST, WOMAN, 55, 51 }, { CB_TURN, WOMAN, WALL }
+	{ CB_CAST, WOMAN, 55, 51 }, { CB_TURN, WOMAN, WALL }, \
+	{ CB_CAST, CLERK, -49, 15 }, { CB_TURN, CLERK, WALL }
 #define TO_CONSOLE { CB_WALK, DAD, CONSOLE_X, CONSOLE_Y }, { CB_THERE }, { CB_TURN, DAD, WALL }
 #define THE_PHONE  { CB_SOUND, BN6_SOUND_PHONE }, { CB_WAIT, 56 }
 
@@ -27,8 +29,11 @@ enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7, TO_US = 4 };
  * sofas */
 enum { DESK_X = -125, DESK_Y = -25, BY_X = -109, BY_Y = -9, DOOR_X = -40, DOOR_Y = 130 };
 
+/* Lan's room, his bed under its window: the camera on it */
+enum { BED_X = 2, BED_Y = 46 };
+
 /* BN6's songs a scene plays (docs/rom/world.md's real-world music) */
-enum { SONG_UP = 0x0B, SONG_CRISIS = 0x0C };
+enum { SONG_HOME = 0x04, SONG_UP = 0x0B, SONG_CRISIS = 0x0C };
 enum { RED = 256, WHOLE = 999 };   /* the alarm's light; a screen as it stands once it is drawn */
 
 static const CampBeat opening[] = {
@@ -85,6 +90,54 @@ static const CampBeat opening[] = {
 	{ CB_SONG, CAMP_HUSH },
 	{ CB_DARK, 50 },
 	{ CB_WAIT, 30 },
+	/* six in the morning, by the one he calls: dark and quiet, then the PET */
+	{ CB_HOME },
+	{ CB_PAN, BED_X, BED_Y, 0 },
+	{ CB_HOUR, READ_SIX },
+	{ CB_LIGHT, 110 },
+	{ CB_WAIT, 130 },
+	{ CB_RING, PET_RINGS },
+	THE_PHONE,
+	THE_PHONE,
+	{ CB_SAY, SAY_WAKE_UP },
+	{ CB_LAN, LAN_HIDES },
+	{ CB_WAIT, 50 },
+	{ CB_SAY, SAY_FIVE_MORE },
+	{ CB_WAIT, 16 },
+	THE_PHONE,
+	{ CB_SHAKE, 12, 2 },
+	{ CB_LAN, LAN_UP },
+	{ CB_SAY, SAY_LAN },
+	{ CB_RING, PET_ON },
+	{ CB_WAIT, 24 },
+	{ CB_SAY, SAY_IT_IS_SIX },
+	{ CB_WAIT, 30 },
+	{ CB_LAN, LAN_NODS },
+	{ CB_WAIT, 80 },
+	{ CB_SAY, SAY_COPYING },
+	{ CB_LAN, LAN_UP },
+	{ CB_WAIT, 16 },
+	{ CB_SAY, SAY_EVERYONE },
+	{ CB_WAIT, 16 },
+	{ CB_SAY, SAY_REACH_IT },
+	{ CB_WAIT, 30 },
+	/* (what gets him out of bed is that they need him: the sun with it) */
+	{ CB_SONG, SONG_HOME },
+	{ CB_DAWN, 256, 240 },
+	{ CB_WAIT, 24 },
+	{ CB_LAN, LAN_JUMPS },
+	{ CB_RING, PET_DARK },
+	{ CB_WAIT, LAN_JUMP + 4 },
+	{ CB_LAN, LAN_LISTENS },
+	{ CB_WAIT, 50 },
+	{ CB_SAY, SAY_LEAVE_IT },
+	{ CB_WAIT, 20 },
+	{ CB_SAY, SAY_WHAT_STAYS },
+	{ CB_WAIT, 30 },
+	{ CB_SAY, SAY_FROM_PC },
+	{ CB_LAN, LAN_HERE },
+	{ CB_PAN, CAMP_BESIDE_X, CAMP_BESIDE_Y, 50 },
+	{ CB_WAIT, 50 },
 	{ CB_END },
 };
 
@@ -257,6 +310,7 @@ static const CampBeat ending[] = {
 	{ CB_TURN, MAN, LEFT },
 	{ CB_SAY, SAY_SLEEP },
 	{ CB_WALK, WOMAN, AWAY_X, AWAY_Y },
+	{ CB_WALK, CLERK, OFF_X, OFF_Y },
 	{ CB_WAIT, 30 },
 	{ CB_WALK, MAN, AWAY_X, AWAY_Y },
 	{ CB_THERE },

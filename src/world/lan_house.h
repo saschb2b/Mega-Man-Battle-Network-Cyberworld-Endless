@@ -8,6 +8,7 @@
 #define LAN_HOUSE_GROUP 0x01   /* Central Town's (bn6f constants/enums/GameAreas.inc) */
 #define LAN_HOUSE       0x01
 #define LAN_ROOM        0x02
+#define LAN_HOUSE_SONG  0x04   /* BN6's for the house and its rooms */
 
 /* The house and the room installed: no people or map scripts of BN6's
  * story, its furniture and checks kept, its front door and stairs as BN6

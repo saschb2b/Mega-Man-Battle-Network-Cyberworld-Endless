@@ -12,7 +12,6 @@
 #include "mapslot.h"
 #include "town.h"
 
-#define HOME_SONG 0x04       /* BN6's for the house and its rooms */
 #define FRONT_DOOR 1
 #define STAIRS_UP 3          /* the house's */
 #define STAIRS_DOWN 1        /* the room's */
@@ -64,8 +63,8 @@ bool lan_house_install(int to_group, int to_number, int x, int y) {
 	/* (the PC through the town's destination, Lan's plain "Jack in!": BN6's
 	 * own, destination 1, runs a line of its story's that turns him back,
 	 * "Lan,let's check out the town first!") */
-	uint32_t house = indoors_take_over(LAN_HOUSE_GROUP, LAN_HOUSE, hx, hy, HOUSE_DOORS, 1, HOME_SONG);
-	bool ok = house && indoors_take_over(LAN_HOUSE_GROUP, LAN_ROOM, rx, ry, 1u << STAIRS_DOWN, 2, HOME_SONG) &&
+	uint32_t house = indoors_take_over(LAN_HOUSE_GROUP, LAN_HOUSE, hx, hy, HOUSE_DOORS, 1, LAN_HOUSE_SONG);
+	bool ok = house && indoors_take_over(LAN_HOUSE_GROUP, LAN_ROOM, rx, ry, 1u << STAIRS_DOWN, 2, LAN_HOUSE_SONG) &&
 		mapslot_jack_in(LAN_HOUSE_GROUP, LAN_ROOM, to_group, to_number, x, y, JACK_IN_FACE);
 	mapslot_house(false);
 	/* (out of the front door where the planned town has it: BN6's place is

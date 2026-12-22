@@ -71,7 +71,8 @@ void ta_pages(TextArchive *t, const char *boxes, int face, bool *first);
  * speaker mark names ("@L Leave it to us!": L Lan, M MegaMan, D Dad, P Mr.
  * Prog, B MegaMan's beast, C Chaud, Y Mayl, H HeelNavi, N no face,
  * E the other MegaMan on the rebuilt Net; R Roll, G GutsMan, I Glide,
- * X Dex, A Yai, K Mick, T Tab; S and W the base camp's man and woman). */
+ * X Dex, A Yai, K Mick, T Tab; S and W the base camp's man and woman, Z
+ * Lan with his eyes shut). */
 int ta_talk(TextArchive *t, const char *boxes, int face);
 /* The same, one box (or as many as `s` fills). */
 int ta_say(TextArchive *t, int face, const char *s);

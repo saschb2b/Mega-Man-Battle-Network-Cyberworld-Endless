@@ -48,8 +48,10 @@ int director_older_portal(void);
 int director_route_portal(void);
 /* The town's hour at this visit (docs/world/home/time-of-day.md): 0 morning, 1
  * afternoon, 2 evening, 3 night; and the hour its picture is tinted by
- * while Lan stands on its map (0 none), `box` whether a chat box is open
+ * while Lan stands on its map (0 none; TOWN_DAWN the story's first
+ * morning, camp.h's, in his house too), `box` whether a chat box is open
  * over it (the drawing reads them: draws change nothing). */
+#define TOWN_DAWN 4
 int director_town_hour(void);
 int director_town_tint(bool *box);
 /* Lan's footprints in December, on the exposed pavement. */
@@ -60,7 +62,7 @@ void director_house_tv(uint32_t *px);
  * byte), and what is drawn over the picture */
 void director_camp_picture(uint32_t *px, const uint32_t *v);
 void director_draw_camp(void);
-bool director_in_camp(void);   /* a scene there is under way */
+bool director_in_camp(void);   /* that picture is what shows: a scene under way, or Lan's room in the morning after it */
 extern int director_dev_story;   /* --dev story=N: its scene N as the run begins; 99 the story as a run of the title's has it */
 extern int director_dev_told;    /* --dev storytold=N: scenes told before, bits by their numbers (2 the opening) */
 /* A deletion's scene waits for the game to be booted again (GAME OVER left

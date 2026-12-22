@@ -33,7 +33,7 @@ static void paint(void) {
 /* A picture's pixel names its layer in its top byte (emu_picture.c's
  * tinted): the room is BG1. A chat box's are named as the sprites are, the
  * people it stands before too, so its place is read off its own outline */
-static bool of_room(uint32_t c) {
+bool camp_of_map(uint32_t c) {
 #ifdef CW_GPSP
 	(void)c;
 	return true;
@@ -43,7 +43,7 @@ static bool of_room(uint32_t c) {
 }
 
 static int box_from, box_to;   /* the box's first row and its last, none where they cross */
-static void find_box(const uint32_t *v) {
+void camp_find_box(const uint32_t *v) {
 	box_from = EMU_H;
 	box_to = -1;
 	for (int y = BOX_TOP; camp.chat && y < EMU_H; ++y) {
@@ -52,9 +52,9 @@ static void find_box(const uint32_t *v) {
 		box_to = y;
 	}
 }
-static bool of_box(uint32_t c, int x, int y) {
+bool camp_of_box(uint32_t c, int x, int y) {
 	if (y > box_to || y < box_from - BOX_TAB || x < BOX_LEFT || x >= EMU_W - BOX_LEFT) return false;
-	if (y >= box_from) return !of_room(c) || c >> 24 == 0;
+	if (y >= box_from) return !camp_of_map(c) || c >> 24 == 0;
 	c &= 0xFFFFFF;
 	return x > EMU_W / 2 && (c == BOX_LINE || c == BOX_BAND);
 }
@@ -92,19 +92,18 @@ static uint32_t own_light(uint32_t c, int kind, int u, int v) {
 	b += (low - b) * red / 256;
 	return (uint32_t)(r * k >> 8) | (uint32_t)(g * k >> 8) << 8 | (uint32_t)(b * k >> 8) << 16;
 }
-static uint16_t rgb555(uint32_t c) { return (uint16_t)((c >> 3 & 0x1F) | (c >> 6 & 0x3E0) | (c >> 9 & 0x7C00)); }
 
 static void light(uint32_t *px, const uint32_t *v) {
 	static const int16_t none[3];
-	bool nest = camp.below;
-	const int16_t *by = !nest ? hours[camp.light & 3] : camp.nest ? deep : none;
+	bool nest = camp.place != AT_LAB;
+	const int16_t *by = !nest ? hours[camp.light & 3] : camp.place == AT_NEST ? deep : none;
 	int glow[3], reach = nest ? COPY_REACH : GLOW_REACH;
 	for (int i = 0; i < 3; ++i)
 		glow[i] = by == none ? 0 : nest ? glow_copy[i] * camp_glow() / 256 : glow_calm[i] + (glow_alarm[i] - glow_calm[i]) * camp.alarm / 256;
 	for (int y = 0; y < EMU_H; ++y) for (int x = 0; x < EMU_W; ++x) {
 		uint32_t c = v[y * EMU_W + x];
-		if (of_box(c, x, y)) continue;
-		int kind = nest || !of_room(c) ? SCI_LAB_UNLIT : sci_lab_light(rgb555(c));
+		if (camp_of_box(c, x, y)) continue;
+		int kind = nest || !camp_of_map(c) ? SCI_LAB_UNLIT : sci_lab_light(camp_rgb555(c));
 		if (kind) {
 			px[y * EMU_W + x] = (px[y * EMU_W + x] & 0xFF000000u) | own_light(c, kind, x - camp.left, y - camp.top);
 			continue;
@@ -123,16 +122,17 @@ static void lay_screen(uint32_t *px, const uint32_t *v) {
 	paint();
 	for (int x = 0; x < SCREEN_W; ++x) for (int y = 0; y < SCREEN_H; ++y) {
 		int u = camp.left + x, w = camp.top + y - x / 2;
-		if (u < 0 || u >= EMU_W || w < 0 || w >= EMU_H || !of_room(v[w * EMU_W + u]) || of_box(v[w * EMU_W + u], u, w)) continue;
+		if (u < 0 || u >= EMU_W || w < 0 || w >= EMU_H || !camp_of_map(v[w * EMU_W + u]) || camp_of_box(v[w * EMU_W + u], u, w)) continue;
 		uint32_t c = screen[y * SCREEN_W + x], *p = &px[w * EMU_W + u];
 		*p = (*p & 0xFF000000u) | c >> 24 | (c >> 16 & 0xFF) << 8 | (c >> 8 & 0xFF) << 16;
 	}
 }
 
 void director_camp_picture(uint32_t *px, const uint32_t *v) {
+	if (camp.room) { camp_bed_picture(px, v); return; }
 	if (!camp.here) return;
-	find_box(v);
+	camp_find_box(v);
 	light(px, v);
-	if (!camp.below) lay_screen(px, v);
+	if (camp.place == AT_LAB) lay_screen(px, v);
 	if (camp.chat && camp.line == SAY_HEAR_ME) echo_face_ink(px, false, false);
 }

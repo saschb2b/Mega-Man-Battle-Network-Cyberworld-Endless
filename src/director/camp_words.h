@@ -4,11 +4,13 @@
 #define CW_CAMP_WORDS_H
 
 /* The lines, in the order they are heard: talk.h's boxes, S the man in the
- * white coat, W the woman with him */
+ * white coat, W the woman with him, Z Lan asleep */
 enum CampLine {
 	/* the opening */
 	SAY_SEALED, SAY_COUNT, SAY_TWO, SAY_SEAL_TOO, SAY_SEND_WHAT, SAY_NOT_COPY,
 	SAY_SAME_NAME, SAY_SIXTH, SAY_HIS_NAVI, SAY_NOT_THOSE,
+	/* ... and Lan's room, at six */
+	SAY_WAKE_UP, SAY_FIVE_MORE, SAY_LAN, SAY_IT_IS_SIX, SAY_COPYING, SAY_EVERYONE, SAY_REACH_IT, SAY_LEAVE_IT, SAY_WHAT_STAYS, SAY_FROM_PC,
 	/* the first homecoming */
 	SAY_ONE_AGAIN, SAY_MY_BOYS, SAY_STOPPED, SAY_WHAT_NOW, SAY_CHAUD,
 	/* the evening */
@@ -30,7 +32,7 @@ const char *camp_line(int line);
 /* The screens' own words */
 enum CampRead {
 	READ_FILES, READ_SIGNED, READ_PAIR,
-	READ_FIRST_HOUR, READ_THAT_NIGHT,
+	READ_FIRST_HOUR, READ_THAT_NIGHT, READ_SIX,
 	READ_NAME, READ_ENDING, READ_SIGNAL, READ_LOST, READ_NO_END,
 	READ_ENDLESS,
 	READ_SKIP,

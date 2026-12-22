@@ -2,10 +2,12 @@
  * and no one here says what is going on, only what they see. */
 #include "camp_words.h"
 
-#include <stddef.h>
+#include <stdio.h>
 
 #include "friends.h"
+#include "run.h"
 #include "save.h"
+#include "season.h"
 
 static const char *const said[CAMP_LINES] = {
 	[SAY_SEALED] = "@S CentralArea's sealed!|@W We did it,Doctor!",
@@ -18,6 +20,18 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_SIXTH] = "@D ...He's in sixth grade.|@S SIXTH GRADE!?",
 	[SAY_HIS_NAVI] = "@W But it'll copy his Navi!",
 	[SAY_NOT_THOSE] = "@D Not those two.",
+
+	/* (what his dad says in the evening, too) */
+	[SAY_WAKE_UP] = "@M Lan! Wake up! It's your dad!",
+	[SAY_FIVE_MORE] = "@Z ...Five more minutes...",
+	[SAY_LAN] = "@M LAN!!!",
+	[SAY_IT_IS_SIX] = "@L I'M UP!! ...Dad? It's six in the morning!|@D ...Is it?",
+	[SAY_COPYING] = "@D Something under town is copying the Net.",
+	[SAY_EVERYONE] = "@M The Endless Net!? Everyone's talking about it!|@D Its paths change every time you jack in.",
+	/* (SAY_REACH_IT names how deep: camp_line) */
+	[SAY_LEAVE_IT] = "@L Leave it to us,Dad!",
+	[SAY_WHAT_STAYS] = "@D Chips and Zenny from there vanish after a dive.|@D Your PET's Library keeps every chip's data,though.|@D ...Stay close,you two.",
+	[SAY_FROM_PC] = "@M Let's jack in from your PC,Lan!",
 
 	[SAY_ONE_AGAIN] = "@W Doctor! There's only one again!|@S They did it!!",
 	[SAY_MY_BOYS] = "@D ...That's my boys.",
@@ -70,8 +84,18 @@ static const char *const said[CAMP_LINES] = {
 };
 
 /* Two calls go by who Lan has met: Chaud, once he has called himself, and
- * Mayl where the friends' preview is on (docs/game/netcafe.md) */
+ * Mayl where the friends' preview is on (docs/game/netcafe.md). The Nest is
+ * as far down as the run's; and Lan's first look out of the window in
+ * December is the scene's, where it stands for the town's first words
+ * (docs/game/seasons/december.md) */
 const char *camp_line(int line) {
+	static char words[160];
+	if (line == SAY_REACH_IT) {
+		snprintf(words, sizeof words, "@D There's a Nest,%d layers down. It's in there.|@D I need you two to reach it.",
+			run.mode == RUN_SHORT ? SHORT_LAYERS : CYCLE_LAYERS);
+		return words;
+	}
+	if (line == SAY_FROM_PC && run_season() == SEASON_DECEMBER) return "@L Whoa! MegaMan,it's snowing!|@M Hehe. To your PC,before you catch a cold!";
 	if (line == SAY_CHAUD && (profile.heard & HEARD_CHAUD))
 		return "@D Chaud? How's he doing down there?|@C ...He talks too much.|@D Is that good?|@C ...It's not bad.";
 	if (friends_enabled() && line == SAY_ASK) return "@D Mayl? It's Lan's dad.";
@@ -85,6 +109,7 @@ static const char *const read[CAMP_READS] = {
 	[READ_PAIR] = "L.HIKARI",
 	[READ_FIRST_HOUR] = "4:12 A.M.",
 	[READ_THAT_NIGHT] = "The night it all began...",
+	[READ_SIX] = "6:00 A.M.",
 	[READ_NAME] = "MEGAMAN",
 	[READ_ENDING] = ".EXE",
 	[READ_SIGNAL] = "MEGAMAN.EXE",
