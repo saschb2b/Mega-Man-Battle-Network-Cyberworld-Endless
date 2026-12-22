@@ -4,6 +4,7 @@
  * habit of their own who walk home by them. */
 #include "duty_glide.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "audio.h"
@@ -15,9 +16,11 @@
 #include "jukebox_text.h"
 #include "rom.h"
 
-enum { PILE = 150 };                                    /* between two who have run into each other */
+enum { PILE = 230 };                                    /* between two who have run into each other */
 enum { SPEED = 30, LONGEST = 500, HURRY = 3 };          /* 256ths of a panel a frame, faster where a walk took longer; times HURRY while A is held */
-enum { UPSET = 60, NOTED = 170, CHEERS = 190, ENOUGH = GUTS_GOES + 36 };
+/* Frames of a phase: a walk gone wrong, when it can be skipped, the plan's
+ * song back, its end; the fanfare and the end of a good one, of a bad one */
+enum { UPSET = 60, RESUME = 58, NOTED = 170, FANFARE = 54, ENOUGH = GUTS_GOES + 36 };
 
 /* The Jukebox's Green Town while Yai plans, and Castillo as they walk,
  * BN4's amusement park, or BN6's own Expo without that cartridge */
@@ -116,7 +119,6 @@ static void arrived(void) {
 	if (G.route.end == GOT_HOME) {
 		G.walk = G.walks;
 		phase(ALL_HOME);
-		duty_stage_result(WON);
 	} else {
 		phase(STUCK);
 		duty_stage_result(MISSED);
@@ -235,7 +237,6 @@ static void come_back(void) {
 static void plan_again(void) {
 	int way;
 	phase(PLANNING);
-	duty_stage_song(0, SONG_PLAN);
 	G.hint = -1;
 	if (G.walks == GLIDE_WALKS - 1) {
 		GlidePuzzle bare = G.puzzle;
@@ -258,7 +259,8 @@ static void play(uint32_t keys, uint32_t press) {
 	case WALKING: walking(G.hurry); break;
 	case STUCK:
 		G.at += G.speed;
-		if (G.age >= NOTED || (G.age > UPSET && press & (KEY_A | KEY_B))) come_back();
+		if (G.age == RESUME) duty_stage_song(0, SONG_PLAN);
+		if (G.age >= NOTED || (G.age >= UPSET && press & (KEY_A | KEY_B))) come_back();
 		break;
 	case COMING_BACK:
 		G.at -= 256 * 3 / 4 + G.panels * 2;
@@ -266,8 +268,9 @@ static void play(uint32_t keys, uint32_t press) {
 		break;
 	case ALL_HOME:
 		G.at += G.speed;   /* (the last of them find a place too) */
+		if (G.age == FANFARE) duty_stage_result(WON);
 		if (G.age >= MARK_FROM && G.age < MARK_FROM + MARK_EACH * G.marks && (G.age - MARK_FROM) % MARK_EACH == 0) audio_sfx(SFX_REVEAL);
-		if (G.age >= CHEERS) duty_stage_close();
+		if (G.age >= glide_cheers(&G)) duty_stage_close();
 		break;
 	default:
 		if (G.age == GUTS_COMES || G.age == GUTS_GOES) audio_sfx(SFX_WARP);
@@ -293,14 +296,24 @@ static bool deal_group(int next) {
 	return false;
 }
 
-/* What Yai marks at the end, where it lies on the floor she has drawn */
+int glide_cheers(const GlideRound *g) { return MARK_FROM + MARK_EACH * g->marks + MARK_BACK + 24; }
+
+/* What Yai marks at the end, where it lies on the floor she has drawn,
+ * from their home outward */
+static int from_home(int cell) {
+	const GlideSpot *h = &G.map.spot[G.map.home];
+	return abs(cell % MAP_W - h->x) + abs(cell / MAP_W - h->y);
+}
+
 static void find_marks(void) {
 	for (int k = 0; G.real && k < D.objs.nmd && G.marks < GLIDE_MARKS; ++k) {
 		const NetObj *o = &layer.obj[D.objs.md_obj[k]];
 		int x = (int)o->x, y = (int)o->y;
 		if (!md_plain(k) || !G.map.floor[y][x]) continue;
-		G.mark[G.marks].cell = (uint16_t)(y * MAP_W + x);
-		G.mark[G.marks++].colour = (uint8_t)D.objs.md_colour[k];
+		int cell = y * MAP_W + x, i = G.marks++;
+		for (; i > 0 && from_home(G.mark[i - 1].cell) > from_home(cell); --i) G.mark[i] = G.mark[i - 1];
+		G.mark[i].cell = (uint16_t)cell;
+		G.mark[i].colour = (uint8_t)D.objs.md_colour[k];
 	}
 }
 

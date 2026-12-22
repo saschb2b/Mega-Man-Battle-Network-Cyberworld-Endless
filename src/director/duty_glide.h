@@ -96,7 +96,7 @@ enum { PLANNING, WALKING, STUCK, COMING_BACK, ALL_HOME, GIVEN_UP };
 /* A sign on its way from Glide's hands, and back */
 enum { FLIGHT = 16, SEND_OFF = 26, WARN_T = 110 };
 /* 256ths of a panel between two of them; Yai's marks on the map at the end */
-enum { GLIDE_GAP = 2 * 256, MARK_FROM = 70, MARK_EACH = 9, GLIDE_MARKS = 12 };
+enum { GLIDE_GAP = 2 * 256, MARK_FROM = 60, MARK_EACH = 9, MARK_BACK = 44, GLIDE_MARKS = 12 };
 /* GutsMan beams in after a third walk, and out again with all of them */
 enum { GUTS_COMES = 34, GUTS_GOES = 108 };
 
@@ -127,6 +127,8 @@ typedef struct {
 } GlideRound;
 
 const GlideRound *glide_round(void);
+/* How long they cheer: her marks one by one, and back to them */
+int glide_cheers(const GlideRound *g);
 /* Where walker `i` is on the way, 256 a panel */
 int glide_walker(const GlideRound *g, int i);
 /* Their number `i` stays where he is, at that fork */

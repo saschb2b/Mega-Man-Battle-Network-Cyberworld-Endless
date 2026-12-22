@@ -132,6 +132,12 @@ static SDL_Point focus(void) {
 	if (g->phase == PLANNING && g->walks) return between(start, cursor, g->age, 24);
 	if (g->phase == PLANNING) return g->moved < g->age || g->age > OPENING + 60 ? cursor : between(spot_at(g->map.home), cursor, g->age - OPENING, 60);
 	if (g->phase == WALKING && !g->step && g->pause) return between(cursor, start, SEND_OFF - g->pause, SEND_OFF);
+	if (g->phase == ALL_HOME && g->marks) {
+		/* (out over her marks as they pop up, and back to them) */
+		SDL_Point there = spot_at(g->map.home), last = cell_at(g->mark[g->marks - 1].cell);
+		int t = g->age - MARK_FROM + 6, out = MARK_EACH * g->marks + 8;
+		return t < out ? between(there, last, t, out) : between(last, there, t - out - 6, MARK_BACK - 14);
+	}
 	return on_way(glide_walker(g, 0));
 }
 
@@ -248,6 +254,37 @@ void glide_post(int x, int y, int dx, int dy) {
 	arrow(x, y, dx, dy, tint(LOOK_EXIT, a));
 }
 
+/* What the buttons do here, away from Glide */
+typedef struct { uint32_t button; const char *what; } Key;
+
+static int keys_now(Key *k) {
+	bool them = g->cursor == g->puzzle.start, up = !them && g->puzzle.sign[g->cursor] >= 0;
+	int n = 0;
+	if (g->phase == PLANNING) {
+		k[n++] = (Key){ BTN_A, them ? "Go!" : up ? "Turn" : "Sign" };
+		if (up) k[n++] = (Key){ BTN_B, "Take" };
+		if (!them) k[n++] = (Key){ BTN_START, "Go!" };
+	} else if (g->phase == WALKING) k[n++] = (Key){ BTN_A, "Hurry!" };
+	return n;
+}
+
+static SDL_Rect keys_bar(const Key *k, int n) {
+	int w = 0;
+	for (int i = 0; i < n; ++i) w += control_hint_width(k[i].button, k[i].what) + 6;
+	return (SDL_Rect){ P.core_x + (T.low ? 3 : WIDE - 3 - w), P.core_y + 143, w, n ? 15 : 0 };
+}
+
+static void keys(void) {
+	Key k[3];
+	int n = keys_now(k);
+	SDL_Rect r = keys_bar(k, n);
+	if (n) fill_rect(r.x, r.y, r.w, r.h, rgba(10, 38, 65, 225));
+	for (int i = 0, x = r.x + 3; i < n; ++i) {
+		control_hint(x, r.y + 2, k[i].button, k[i].what);
+		x += control_hint_width(k[i].button, k[i].what) + 6;
+	}
+}
+
 /* Where they are to go, and where they are */
 static void home(void) {
 	SDL_Point p = spot_at(g->map.home);
@@ -256,7 +293,10 @@ static void home(void) {
 	oval(p.x, p.y, 10, LOOK_EDGE_HI);
 	oval(p.x, p.y, 7, LOOK_NAVY);
 	oval(p.x, p.y, 1 + t / 10, LOOK_EDGE_HI);
-	if (p.y + LABEL <= P.core_y + TALL - KEYS + 1) cafe_caption(p.x, p.y + 6, "HOME", true);
+	Key k[3];
+	int n = keys_now(k);
+	SDL_Rect bar = keys_bar(k, n), label = { p.x - 18, p.y + 5, 36, 10 };
+	if (!SDL_HasIntersection(&bar, &label)) cafe_caption(p.x, p.y + 6, "HOME", true);
 }
 
 static void forks(void) {
@@ -510,7 +550,7 @@ static const char *them(void) {
 	switch (g->phase) {
 	case PLANNING: return g->age > (g->walks ? 110 : 80) ? who->habit_line : NULL;
 	case STUCK: return g->age > 24 && g->age < 84 ? who->stuck : NULL;
-	case ALL_HOME: return g->age > 8 && g->age < 70 ? who->home : NULL;
+	case ALL_HOME: return g->age > 6 && g->age < MARK_FROM - 2 ? who->home : NULL;
 	case WALKING: break;
 	default: return NULL;
 	}
@@ -657,28 +697,6 @@ static void cursor(void) {
 	}
 }
 
-static int key(int x, int y, uint32_t button, const char *what) {
-	control_hint(x, y, button, what);
-	return x + control_hint_width(button, what) + 6;
-}
-
-/* What the buttons do here, away from Glide */
-static void keys(int y) {
-	const char *a = "Hurry!", *b = NULL, *start = NULL;
-	if (g->phase == PLANNING) {
-		bool them = g->cursor == g->puzzle.start, up = !them && g->puzzle.sign[g->cursor] >= 0;
-		a = them ? "Go!" : up ? "Turn" : "Sign";
-		b = up ? "Take" : NULL;
-		start = them ? NULL : "Go!";
-	} else if (g->phase != WALKING) return;
-	int w = control_hint_width(BTN_A, a) + (b ? control_hint_width(BTN_B, b) + 6 : 0) + (start ? control_hint_width(BTN_START, start) + 6 : 0);
-	int x = P.core_x + (T.low ? 6 : WIDE - 6 - w);
-	fill_rect(x - 3, y, w + 6, 15, rgba(10, 38, 65, 225));
-	x = key(x, y + 2, BTN_A, a);
-	if (b) x = key(x, y + 2, BTN_B, b);
-	if (start) key(x, y + 2, BTN_START, start);
-}
-
 /* Which walk it is, away from Yai */
 static void walks(int x, int y) {
 	static const char *const nth[GLIDE_WALKS] = { "WALK 1/3", "WALK 2/3", "WALK 3/3" };
@@ -728,7 +746,7 @@ void glide_draw(int x, int y) {
 	flying();
 	cursor();
 	count();
-	keys(y + 143);
+	keys();
 	talk();
 	if (g->phase == ALL_HOME)
 		for (int i = 0; i < 3; ++i) cafe_burst(spot_at(g->map.home).x + 24 * i - 24, spot_at(g->map.home).y - 30, g->age - 14 * i, false);
