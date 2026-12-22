@@ -271,12 +271,14 @@ int share_recvfrom(ShareSock s, void *data, size_t n, uint32_t *addr, uint16_t *
 	return got;
 }
 
+#ifndef __ANDROID__
 /* `addr` among the targets once, where it is a home network's */
 static int target(uint32_t *out, int n, int most, uint32_t addr) {
 	for (int i = 0; i < n; ++i) if (out[i] == addr) return n;
 	if (n < most && share_near(addr) && addr >> 24 != 127) out[n++] = addr;
 	return n;
 }
+#endif
 
 #ifdef _WIN32
 static int networks(uint32_t *out, int n, int most) {
