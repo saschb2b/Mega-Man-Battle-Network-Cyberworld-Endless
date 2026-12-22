@@ -19,7 +19,7 @@ enum { PLACE_X = 40, PLACE_W = 41, SEAT_X = 21, EXIT_X = PLACE_X + PLACES * PLAC
 
 enum { PART_PACK, PART_SEND, PART_WALK, PART_TOP };
 /* The frames of the way down, of the warp home and of the finds' way back */
-enum { LIDDED = 14, OPENED = 24, DROPPED = 44, CHUTE = 40, LANDED = 112, OPENS = 124, OFF = 172 };
+enum { LIDDED = 14, OPENED = 24, DROPPED = 44, CHUTE = 40, LANDED = 112, OPENS = 124, LIFTED = 156, OFF = 200 };
 enum { TOP_WAVE = 62, TOP_GONE = 84, TOP_UP = 88, TOP_OPEN = 112, TOP_CLOSE = 250, STAY_CLOSE = 170 };
 enum { AT_SHELF, AT_BAG, AT_HATCH };                     /* where the pad is */
 enum { ON_SHELF, IN_HAND, IN_BAG, USED_UP };
@@ -48,7 +48,7 @@ typedef struct {
 	int items, order[SHELF_MOST + 1], packed;   /* what's in the pack, first in first */
 	int part, age, tick;
 	int zone, at, held, bump;          /* the item the pad is on, the one in hand (-1), a refusal's frames */
-	int still;                         /* since the pad last did something */
+	int still, about;                  /* since the pad last did something, and what they talk about */
 	struct { const char *line; int age, place, turn, beat; } voice;   /* `beat` counts what's said to one thing */
 	TabLeg leg[LEGS];
 	int legs, now, t;                  /* the leg they're on, frames into it */
@@ -84,6 +84,7 @@ void tab_cut_draw(int x, int y);
 void tab_act_draw(int x, int y);
 int tab_lost_x(void);                      /* where the lost Navi is just now */
 int tab_light(SDL_Point *at);              /* how far their light goes, 0 none, and where it is */
+bool tab_note(void);                       /* there's a note under the lid, else cake */
 bool tab_seen(int slot);                   /* a find that isn't lying there any more */
 const TabLeg *tab_now(void);               /* the stretch they're on, NULL not on their way */
 void tab_glint(int x, int y, int t);       /* what may be a chip, once it's home */
@@ -92,7 +93,7 @@ void tab_draw_end(void);
 
 /* duty_tab_art.c: a thing at the pack's size from its top left corner, and
  * the small pictures by the middle of their foot */
-enum { ART_OPEN = THINGS, ART_BEAR, ART_RADIO, ART_STOOL, ART_YARN, ART_COMIC, ART_CHUTE, ART_BACK, ART_CLOAK, ARTS };
+enum { ART_OPEN = THINGS, ART_BEAR, ART_RADIO, ART_STOOL, ART_YARN, ART_COMIC, ART_CHUTE, ART_BACK, ART_CLOAK, ART_SLICE, ART_NOTE, ARTS };
 enum { ART_PLAIN, ART_GHOST };
 int tab_art_w(int art);
 int tab_art_h(int art);

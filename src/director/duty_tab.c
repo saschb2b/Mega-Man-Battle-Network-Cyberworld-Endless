@@ -277,6 +277,11 @@ static void worry(void) {
 	go_on(&tab.voice.beat, LINE_TIME);
 }
 
+/* What there is on the kid's map gets asked about like the rest of it. */
+static bool on_their_mind(int place) {
+	return worries(place) || (place < PLACES && tab.deal.place[place] == PLACE_DRAGON && tab_worst() < PLACES);
+}
+
 /* First who they are, then what's on their mind, place by place */
 static void chatter(void) {
 	int n = tab.voice.turn, hello = duty_lost_voice() ? 3 : 2;
@@ -284,22 +289,21 @@ static void chatter(void) {
 	else {
 		n -= hello;
 		int place = n / 2 % (PLACES + 1);
-		for (int k = 0; k <= PLACES && !worries(place); ++k) {
+		for (int k = 0; k <= PLACES && !on_their_mind(place); ++k) {
 			place = (place + 1) % (PLACES + 1);
 			tab.voice.turn += 2;
 		}
-		if (worries(place)) tab_say(tab_afraid(&tab.deal, place, n % 2), place);
+		if (on_their_mind(place)) tab_say(tab_afraid(&tab.deal, place, n % 2), place);
 		else tab_say(tab_ready(&tab.deal, tab_free(), n), -1);
 	}
 	go_on(&tab.voice.turn, LINE_TIME);
 }
 
 static void talk(void) {
-	static int was;   /* what they're talking about, and on to the first word of it */
 	int about = tab.held >= 0 ? 10 + tab.held : tab.zone == AT_HATCH ? 1 + tab.packed : 0;
-	if (about != was) tab.voice.beat = 0;
-	if (about != was && !was && tab.voice.age > 30) ++tab.voice.turn;   /* (heard that much of it) */
-	was = about;
+	if (about != tab.about) tab.voice.beat = 0;
+	if (about != tab.about && !tab.about && tab.voice.age > 30) ++tab.voice.turn;   /* (heard that much of it) */
+	tab.about = about;
 	++tab.voice.age;
 	if (tab.bump) --tab.bump;
 	else if (tab.held >= 0) reply();
@@ -349,6 +353,9 @@ static void pack(uint32_t press) {
 	if (tab.part == PART_PACK) talk();
 }
 
+/* (the reply MegaMan gave when they first packed one together) */
+bool tab_note(void) { return friendship.project[FRIEND_TAB] > DUTY_CAFE; }
+
 static void set_out(void) {
 	if (xrom_loaded(XROM_BN5_DS_US)) duty_stage_song(JUKE_BN5, BN5_HOPE);
 	else if (xrom_loaded(XROM_BN4_RED_SUN_US)) duty_stage_song(JUKE_BN4, BN4_HOPE);
@@ -362,10 +369,11 @@ static void sending(void) {
 	if (t == OPENED) audio_sfx(SFX_DASH);
 	if (t == CHUTE) audio_sfx(SFX_THROW);
 	if (t == LANDED) audio_sfx(SFX_STEP);
-	if (t == OPENS) {
+	if (t == OPENS + 10) {
 		audio_sfx(SFX_ITEM);
-		tab_say(tab_opens(friendship.project[FRIEND_TAB] > DUTY_CAFE), -1);
+		tab_say(tab_opens(tab_note()), -1);
 	}
+	if (t == LIFTED) audio_sfx(SFX_CHIP_SELECT);
 	if (t < OFF) return;
 	tab.part = PART_WALK;
 	tab.age = 0;
@@ -387,6 +395,7 @@ static void top(void) {
 		return;
 	}
 	if (t == TOP_WAVE) audio_sfx(SFX_WARP);
+	if (t == TOP_GONE) tab_say(NULL, -1);
 	if (t == TOP_UP) audio_sfx(SFX_DASH);
 	if (t == TOP_OPEN) duty_stage_result(WON);
 	if (t == TOP_CLOSE) duty_stage_close();

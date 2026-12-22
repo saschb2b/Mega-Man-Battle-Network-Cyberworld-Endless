@@ -125,52 +125,50 @@ static void stow(void) {
 	if (tab.finds < GLITTER) tab.square[tab.finds++] = at;
 }
 
-/* What can be heard of it, and what it does to the pack */
-static void cue(const TabLeg *l, int t) {
-	TabItem *it = carried(l);
-	switch (l->what) {
-	case LEG_USE:
-		if (t == 2) tab_say(tab_cheers(&tab.deal, STEP_USE, l->thing, l->place), -1);
-		if (l->thing == THING_CAKE || l->thing == THING_TEA) {
-			if (t == 14 || t == 26 || t == 38) audio_sfx(SFX_GRAB);
-			if (t == 48) audio_sfx(SFX_RECOVER);
-		} else if (t == 8) audio_sfx(l->thing == THING_UMBRELLA ? SFX_DASH : l->thing == THING_ROPE ? SFX_THROW : l->thing == THING_LAMP ? SFX_SELECT : SFX_ITEM);
-		if (it && t == 38 && l->thing == THING_CAKE) it->lies = USED_UP;
-		if (it && l->thing == THING_STOOL && t == l->wait) it->lies = USED_UP;
-		break;
-	case LEG_SNACK: case LEG_HOARSE:
-		if (t == 2) tab_say(tab_cheers(&tab.deal, l->what == LEG_SNACK ? STEP_SNACK : STEP_HOARSE, l->thing, l->place), -1);
-		if (t == 14 || t == 26 || t == 38) audio_sfx(SFX_GRAB);
-		if (it && t == 38 && l->thing == THING_CAKE) it->lies = USED_UP;
-		break;
-	case LEG_SHINE:
-		if (t == 2) tab_say(tab_cheers(&tab.deal, STEP_SHINE, THINGS, l->place), -1);
-		if (t == 6) audio_sfx(SFX_ITEM);
-		if (t == 28) { stow(); audio_sfx(SFX_CHIP_OK); }
-		break;
-	case LEG_FULL:
-		if (t == 8) { tab_say(tab_cheers(&tab.deal, STEP_NO_ROOM, THINGS, l->place), -1); audio_sfx(SFX_CANCEL); }
-		break;
-	case LEG_SWAP:
-		if (t == 8) { tab_say(tab_cheers(&tab.deal, STEP_SWAP, l->thing, l->place), -1); audio_sfx(SFX_THROW); }
-		if (it && t == 14) it->lies = USED_UP;
-		break;
-	case LEG_SIT:
-		if (t == 4) { tab_say(tab_cheers(&tab.deal, STEP_SIT, l->thing, l->place), l->place); audio_sfx(SFX_CANCEL); }
-		if (t == l->wait - 12) audio_sfx(SFX_STEP);
-		break;
-	case LEG_BACK:
-		if (t == 6) tab_say(tab_cheers(&tab.deal, STEP_AGAIN, THINGS, l->place), -1);
-		break;
-	case LEG_FREE:
-		if (t == 2) tab_say(tab_cheers(&tab.deal, STEP_FREE, THINGS, l->place), -1);
-		if (t == 14 && tab.deal.navi == LOST_CAMERA) audio_sfx(SFX_REVEAL);
-		break;
-	case LEG_TOP:
-		if (!t) audio_sfx(SFX_GOT);
-		break;
-	default: break;
+/* When on a stretch they say something about it, and what else is heard */
+static const struct { uint8_t at, step; } said[] = {
+	[LEG_USE] = { 2, STEP_USE }, [LEG_SNACK] = { 2, STEP_SNACK }, [LEG_HOARSE] = { 2, STEP_HOARSE }, [LEG_SHINE] = { 2, STEP_SHINE },
+	[LEG_FULL] = { 8, STEP_NO_ROOM }, [LEG_SWAP] = { 8, STEP_SWAP }, [LEG_SIT] = { 4, STEP_SIT }, [LEG_FREE] = { 2, STEP_FREE },
+	[LEG_BACK] = { 6, STEP_AGAIN }, [LEG_TOP] = { 0, 0 }, [LEG_STAY] = { 0, 0 }
+};
+static const struct { uint8_t leg, at; int sfx; } heard[] = {
+	{ LEG_SHINE, 6, SFX_ITEM }, { LEG_SHINE, 28, SFX_CHIP_OK }, { LEG_FULL, 8, SFX_CANCEL }, { LEG_SWAP, 8, SFX_THROW },
+	{ LEG_SIT, 4, SFX_CANCEL }, { LEG_TOP, 0, SFX_GOT }
+};
+
+static int sound_of(int thing) {
+	switch (thing) {
+	case THING_UMBRELLA: return SFX_DASH;
+	case THING_ROPE: return SFX_THROW;
+	case THING_LAMP: return SFX_SELECT;
+	default: return SFX_ITEM;
 	}
+}
+
+static bool eats(const TabLeg *l) {
+	return l->what == LEG_SNACK || l->what == LEG_HOARSE || (l->what == LEG_USE && (l->thing == THING_CAKE || l->thing == THING_TEA));
+}
+
+/* What a stretch does to the pack: eaten, left behind, thrown out */
+static void use_up(const TabLeg *l, int t) {
+	TabItem *it = carried(l);
+	if (!it) return;
+	if (l->what == LEG_SWAP ? t == 14 : eats(l) ? t == 38 && l->thing == THING_CAKE : l->what == LEG_USE && l->thing == THING_STOOL && t == l->wait) it->lies = USED_UP;
+}
+
+static void cue(const TabLeg *l, int t) {
+	if (said[l->what].at && t == said[l->what].at)
+		tab_say(tab_cheers(&tab.deal, said[l->what].step, l->thing, l->place), l->what == LEG_SIT ? l->place : -1);
+	for (size_t i = 0; i < sizeof heard / sizeof *heard; ++i)
+		if (heard[i].leg == l->what && heard[i].at == t) audio_sfx(heard[i].sfx);
+	if (eats(l)) {
+		if (t == 14 || t == 26 || t == 38) audio_sfx(SFX_GRAB);
+		if (t == 48 && l->what == LEG_USE) audio_sfx(SFX_RECOVER);
+	} else if (l->what == LEG_USE && t == 8) audio_sfx(sound_of(l->thing));
+	if (l->what == LEG_SHINE && t == 28) stow();
+	if (l->what == LEG_SIT && t == l->wait - 12) audio_sfx(SFX_STEP);
+	if (l->what == LEG_FREE && t == 14 && tab.deal.navi == LOST_CAMERA) audio_sfx(SFX_REVEAL);
+	use_up(l, t);
 }
 
 bool tab_walk_tick(void) {

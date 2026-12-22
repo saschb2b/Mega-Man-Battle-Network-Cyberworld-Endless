@@ -273,7 +273,7 @@ bool tab_paint(int x, int y) {
 
 void tab_paint_lit(int x, int y, SDL_Rect r) {
 	for (int i = 0; i < PLACES; ++i) {
-		SDL_Rect place = { tab_place_x(i) + 1, 0, PLACE_W - 2, CUT_H }, cut;
+		SDL_Rect place = { tab_place_x(i) + 1, 0, PLACE_W - 2, tab_ground(tab_place_x(i) + PLACE_W / 2) + 4 }, cut;   /* (down to the floor) */
 		if (tab.deal.place[i] != PLACE_DARK || !painting || !painting->texture || !SDL_IntersectRect(&r, &place, &cut)) continue;
 		SDL_Rect from = { cut.x - tab_place_x(i), H + cut.y, cut.w, cut.h }, to = { x + cut.x, y + cut.y, cut.w, cut.h };
 		SDL_RenderCopy(P.renderer, painting->texture, &from, &to);

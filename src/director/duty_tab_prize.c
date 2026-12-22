@@ -9,6 +9,8 @@
 #include "director_state.h"
 #include "economy.h"
 #include "emu.h"
+#include "flags.h"
+#include "layer_objs.h"
 #include "loot.h"
 
 enum { GOOD_TIER = 2, POOL = 200 };
@@ -93,7 +95,7 @@ TabPrize tab_prize_kept(void) {
 
 static const char *tell(int how, bool back) {
 	TabPrize z = tab_prize_kept();
-	return tab_tell(how, back, &z);
+	return tab_tell(how, back || flag_get(LAYER_DUTY_FLAG), &z);
 }
 
 static bool offer(int how, PickOffer *o) {
@@ -111,10 +113,12 @@ static DutyGift give(int row) {
 }
 
 /* Nothing in the pack is worth a BugFrag. With a purse too light the finds
- * stay with them, and they've said so already. */
+ * stay with them. They've said so already, and need not cheer again. */
 static bool small(int how) {
 	TabPrize z = tab_prize_kept();
-	return (how == DUTY_WELL && z.n) || duty_gift_frags(friend_face(FRIEND_TAB), tab_small(how), tab_bye(), 1);
+	if (how != DUTY_WELL || !z.n) return duty_gift_frags(friend_face(FRIEND_TAB), tab_small(how), tab_bye(), 1);
+	flag_set(LAYER_DUTY_FLAG);
+	return true;
 }
 
 const DutyPlan tab_plan = { .ask = tab_ask, .row = tab_rows, .rows = 2, .deal = tab_begin, .stage = &tab_stage, .how = tab_how,

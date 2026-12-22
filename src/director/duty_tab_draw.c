@@ -80,6 +80,17 @@ static void packed(int x, int y) {
 		if (tab.item[i].lies == IN_BAG) tab_art(tab.item[i].thing, x + tab.item[i].x / 4, y + tab.item[i].y / 4, ART_PLAIN);
 }
 
+/* The guide goes by what went in first. */
+static void order(int x, int y) {
+	for (int i = 0; i < tab.packed && tab.deal.navi == LOST_GUIDE; ++i) {
+		const TabItem *t = &tab.item[tab.order[i]];
+		char n[2] = { (char)('1' + i % 9), 0 };
+		fill_rect(x + t->x / 4, y + t->y / 4, 9, 9, LOOK_EXIT);
+		fill_rect(x + t->x / 4 + 1, y + t->y / 4 + 1, 7, 7, LOOK_GOLD);
+		look_caps(x + t->x / 4 + 2, y + t->y / 4 + 2, n, LOOK_EXIT, rgba(0, 0, 0, 0));
+	}
+}
+
 /* What the way up may still put in there */
 static void room_left(int x, int y) {
 	TabBag b = tab_bag();
@@ -184,20 +195,44 @@ static void screen(int x, int y) {
 	}
 }
 
+/* How much of what's left on the lower board somebody at `x` hides */
+static int hidden(int x) {
+	int n = 0;
+	for (int i = 0; i < tab.items; ++i) {
+		const TabItem *t = &tab.item[i];
+		int l = t->home_x / 4, r = l + SQUARE * tab_wide(t->thing);
+		if (t->lies != ON_SHELF || t->home_y / 4 < SHOP_Y + 26) continue;
+		if (r > x - 9 && l < x + 9) n += (r < x + 9 ? r : x + 9) - (l > x - 9 ? l : x - 9);
+	}
+	return n;
+}
+
+/* Room on the floor near `x`, and not where `other` stands */
+static int room_near(int x, int other, int most) {
+	int best = x, least = 1 << 20;
+	for (int at = 12; at <= most; ++at) {
+		if (abs(at - other) < 22) continue;
+		int cost = 16 * hidden(at) + abs(at - x);
+		if (cost < least) { least = cost; best = at; }
+	}
+	return best;
+}
+
 /* MegaMan and Tab's Navi come and watch from the shop floor. */
 static void audience(int x, int y) {
 	int t = tab.part == PART_SEND ? tab.age - 50 : 400;
 	if (tab.part == PART_PACK || t < 0) return;
+	int mega = room_near(72, -99, 128), navi = room_near(mega - 28, mega, 114);
 	const TabLeg *l = tab_now();
 	bool glad = l && (l->what == LEG_USE || l->what == LEG_SHINE || l->what == LEG_FREE) && tab.t < 26;
 	bool home = tab.part == PART_TOP && tab.walk.home && tab.age > TOP_OPEN;
 	for (int i = 1; i >= 0; --i) {
-		int to = i ? 40 : 72, at = -16 + t - 14 * i, hop = glad || home ? cafe_cheer((home ? tab.age : tab.t) + 5 * i) : 0;
+		int to = i ? navi : mega, at = -16 + t - 14 * i, hop = glad || home ? cafe_cheer((home ? tab.age : tab.t) + 5 * i) : 0;
 		if (!i && tab.part == PART_WALK && tab.still < 14) hop = cafe_cheer(tab.still);
 		bool there = at >= to;
 		cafe_actor(i ? FACE_NAVI : FACE_MEGAMAN, there ? home ? 4 : 0 : 11, tab.tick, x + (there ? to : at), y + 151, hop);
 	}
-	if (tab.part == PART_WALK && tab.still < 26) cafe_caption(x + 72, y + 104, "GO!", true);
+	if (tab.part == PART_WALK && tab.still < 26) cafe_caption(x + mega, y + 104, "GO!", true);
 }
 
 /* The hatch goes up again, and out come the finds. */
@@ -209,11 +244,12 @@ static void back_again(int x, int y) {
 	pack_body(x, y + rise);
 	if (rise < 40) packed(x, y + rise);
 	lid(x, y + rise, t < TOP_OPEN ? 16 : t - TOP_OPEN < 8 ? 16 - 2 * (t - TOP_OPEN) : 0);
+	for (int i = 0; i < 3; ++i) cafe_burst(x + GRID_X + 6 + 20 * i, y + GRID_Y + 6, t - TOP_OPEN - 4 - 7 * i, i % 2);
 	for (int i = 0; i < tab.finds; ++i) {
 		int k = t - TOP_OPEN - 6 - 9 * i;
 		if (k < 0) continue;
 		SDL_Rect s = square(x, y, tab.square[i]);
-		int go = k < 24 ? k : 24, u = s.x + (x + 172 + 24 * i - 8 - s.x) * go / 24, v = s.y + (y + 98 - s.y) * go / 24 - go * (24 - go) / 5;
+		int go = k < 24 ? k : 24, u = s.x + (x + 172 + 24 * i - 8 - s.x) * go / 24, v = s.y + (y + VOICE_Y + 2 - s.y) * go / 24 - go * (24 - go) / 20;
 		if (i < tab.prize.n) second_chip_icon(tab.prize.chip[i], u, v + (k > 24 ? -cafe_cheer(k + 6 * i) / 2 : 0));
 		if (k < 30 || (k + 20 * i) % 60 < 20) tab_glint(u + 14, v + 2, k);
 	}
@@ -224,9 +260,9 @@ static void back_again(int x, int y) {
 static void voice(int x, int y) {
 	const char *s = tab.voice.line;
 	if (!s) return;
-	int w = chatbox_text_width(s) + 14, who = tab_lost_x(), l = who - 14;
-	if (l + w > 238) l = 238 - w;
-	if (l < 2) l = 2;
+	int text = chatbox_text_width(s), w = text + 14 > 238 ? 238 : text + 14, who = tab_lost_x(), l = who - 14;
+	if (l + w > 239) l = 239 - w;
+	if (l < 1) l = 1;
 	int pop = tab.voice.age < 3 ? 3 - tab.voice.age : 0, h = 17 - 2 * pop;
 	chatbox_bubble(x + l, y + VOICE_Y + 3 + pop, w, h);
 	int tail = who < l + 6 ? l + 6 : who > l + w - 8 ? l + w - 8 : who;
@@ -234,7 +270,7 @@ static void voice(int x, int y) {
 		fill_rect(x + tail - i - 1, y + VOICE_Y + 1 + i + pop, 2 * i + 3, 1, LOOK_EXIT);
 		if (i) fill_rect(x + tail - i, y + VOICE_Y + 1 + i + pop, 2 * i + 1, 1, WHITE);
 	}
-	if (!pop) chatbox_text(x + l + 7, y + VOICE_Y + 5, s, tab.voice.age * 3 / 2);
+	if (!pop) chatbox_text(x + l + (w - text) / 2, y + VOICE_Y + 5, s, tab.voice.age * 3 / 2);
 }
 
 void tab_draw(int x, int y) {
@@ -248,6 +284,7 @@ void tab_draw(int x, int y) {
 		hatch(x, y, 0, tab.zone == AT_HATCH && tab.held < 0);
 		pack_body(x, y);
 		packed(x, y);
+		order(x, y);
 		room_left(x, y);
 		pointed(x, y);
 		in_hand(x, y);

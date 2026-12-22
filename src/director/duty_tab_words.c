@@ -1,7 +1,7 @@
 /* What the lost Navis say into the phone while Tab packs, what they say to
  * each thing and on the way up, and what Tab's Navi makes of it
  * (docs/game/friend-duties/rescue-pack.md). A line on the phone has room
- * for thirty-one letters. */
+ * for about thirty letters. */
 #include "duty_tab.h"
 
 #include <stdio.h>
@@ -33,10 +33,10 @@ const char *tab_hello(int navi, int n, int voice) {
 		[LOST_ONE_MORE] = { "Ooh,what's that shiny thing?", "Just one more! Then I'll go!" },
 		[LOST_BROTHERS] = { "My brother's down here,too!", "If he gets cake,I get cake!" },
 		[LOST_SINGER] = { "La la! I sing when I'm scared!", "...My throat's kind of dry." },
-		[LOST_HEEL] = { "Heh heh! I don't need ANYTHING!", "...You're still there,right?" },
+		[LOST_HEEL] = { "Heh heh! I need NOTHING!", "...You're still there,right?" },
 		[LOST_GUIDE] = { "Welcome to... Where are we?", "First stop,first thing out!" }
 	};
-	if (n == 2 && voice == FRIEND_ROLL + 1) return "The girl on the phone was nice!";
+	if (n == 2 && voice == FRIEND_ROLL + 1) return "A nice girl called me before!";
 	if (n == 2 && voice == FRIEND_MICK + 1) return "I was hiding SO well before!";
 	return say[navi][n % 2];
 }
@@ -71,7 +71,7 @@ const char *tab_answer(const TabDeal *d, int thing, int place, bool alone) {
 		[THING_BLANKET] = { [PLACE_COLD] = "Ooh... It's so fluffy!", [PLACE_WIND] = "Nothing blows through THAT!" },
 		[THING_TEA] = { [PLACE_COLD] = "Is it hot? Please be hot!", [PLACE_STAIRS] = "One cup and I'm off!" },
 		[THING_ROPE] = { [PLACE_GAP] = "I can reach the other side!", [PLACE_STAIRS] = "I'll pull myself up!" },
-		[THING_BEAR] = { [PLACE_DARK] = "Can he hold my hand?", [PLACE_COLD] = "He looks warm. ...I mean,dumb!" },
+		[THING_BEAR] = { [PLACE_DARK] = "Can he hold my hand?", [PLACE_COLD] = "He's warm! ...I mean,dumb!" },
 		[THING_RADIO] = { [PLACE_DARK] = "Ooh! We'll scare the dark!", [PLACE_STAIRS] = "Left,right! Left,right!" }
 	};
 	if (place == PLACES) return "Tea! My voice is saved!";
@@ -101,7 +101,13 @@ const char *tab_ready(const TabDeal *d, int room, int n) {
 }
 const char *tab_not_the_box(void) { return "Not the box! It's fragile!!"; }
 const char *tab_leaving(void) { return "...Hello? Still there?"; }
-const char *tab_opens(bool note) { return note ? "Ooh! A note! Everybody signed!" : "There's cake under the lid!"; }
+
+/* Whoever is home by now has signed it. */
+const char *tab_opens(bool note) {
+	bool signed_it = false;
+	for (int i = 0; i < LOST_COUNT; ++i) signed_it |= duty_home(i);
+	return !note ? "There's cake under the lid!" : signed_it ? "Ooh! A note! Everybody signed!" : "Ooh! A note! \"You can do it!\"";
+}
 
 /* ---- on the way up ---- */
 

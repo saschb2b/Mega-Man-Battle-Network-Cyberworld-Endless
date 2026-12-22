@@ -136,13 +136,19 @@ static void rope(const Act *a, int ox, int oy) {
 	if (!n) tab_art_foot(THING_ROPE, ox + a->x + 14, oy + a->y - 6);
 }
 
+/* How high it carries them, and still all of it is in the picture */
+static int flight(const Act *a) {
+	int k = a->k < 0 ? 0 : a->k, high = a->y - 45 < 14 ? a->y - 45 : 14;
+	return a->way ? 4 * high * k * (a->way - k) / (a->way * a->way) : 0;
+}
+
 static void umbrella(const Act *a, int x, int y) {
 	if (kind(a->l) == PLACE_WIND) {
 		stand(a->pose, x, y, 0);
 		if (a->t >= 8) tab_art_side(ART_OPEN, x + 4 - tab.tick / 3 % 2, y - 15);
 		return;
 	}
-	int k = a->k < 0 ? 0 : a->k, high = a->y - 45 < 14 ? a->y - 45 : 14, lift = a->way ? 4 * high * k * (a->way - k) / (a->way * a->way) : 0;
+	int lift = flight(a);
 	stand(RIGHT, x, y, lift);
 	if (a->t >= 8) tab_art_foot(ART_OPEN, x + 4, y - 28 - lift);
 }
@@ -231,9 +237,11 @@ static void sits(const Act *a, int ox, int oy) {
 	int bx = x + 10, by = y - 34 - h / 2;
 	if (bx + w > ox + 236) bx = x - 10 - w;
 	if (by < oy + 3) by = oy + 3;
-	fill_rect(x + (bx > x ? 7 : -9), y - 30, 3, 3, WHITE);
-	fill_rect(bx, by + 1, w, h - 2, rgba(255, 255, 255, 235));
-	fill_rect(bx + 1, by, w - 2, h, rgba(255, 255, 255, 235));
+	int side = bx > x ? 1 : -1;
+	fill_rect(x + 6 * side - 1, y - 29, 2, 2, WHITE);
+	fill_rect(x + 9 * side - 1, y - 33, 3, 3, WHITE);
+	SDL_Rect cloud[] = { { bx, by + 3, w, h - 6 }, { bx + 1, by + 1, w - 2, h - 2 }, { bx + 3, by, w - 6, h } };
+	fill_rects(cloud, 3, WHITE);
 	tab_art(thing, bx + 3, by + 2, ART_GHOST);
 }
 
@@ -260,6 +268,32 @@ static void picks(const Act *a, int ox, int oy) {
 	if (t >= 10 && t < 28) tab_glint(x + 3 - (t - 10) / 2, y - 4 - (t - 10) * 26 / 18, 14 + t / 4);
 }
 
+/* ---- the other brother ---- */
+
+enum { BEHIND = 12, LIP = 35, OVER = PLACE_W - 4 };
+
+/* A few steps behind, but nobody waits in mid air: over a gap he catches
+ * up, and on its far side he stands till there's room again. */
+static int behind(int x) {
+	int b = x - BEHIND;
+	for (int i = 0; i < PLACES; ++i) {
+		int in = x - tab_place_x(i) - 2, lip = tab_place_x(i) + LIP;
+		if (tab.deal.place[i] != PLACE_GAP || in <= 0 || b >= lip) continue;
+		b = in < OVER ? b + (BEHIND - (PLACE_W - 2 - LIP)) * in / OVER : lip;
+	}
+	return b;
+}
+
+static void brother(const Act *a, int ox, int oy) {
+	if (tab.deal.navi != LOST_BROTHERS) return;
+	int b = behind(a->x), x = ox + b, y = oy + tab_ground(b) + climb(a->l, b), thing = a->l->thing, lift = 0;
+	if (a->l->what == LEG_STAY || (a->l->what == LEG_SIT && a->t >= 16 && a->t <= a->l->wait - 4)) { seated(x, y, 0); return; }
+	if (a->l->what == LEG_USE && thing == THING_UMBRELLA && kind(a->l) == PLACE_GAP && flight(a) > 7) lift = flight(a) - 7;   /* (he's got him by the foot) */
+	bool eats = a->l->what == LEG_USE && a->k < 0 && (thing == THING_CAKE || thing == THING_TEA);
+	cafe_actor(face(), eats ? LEFT : a->pose, tab.tick + 9, x, y, lift);
+	if (eats) tab_art_foot(thing == THING_CAKE ? THING_TEA : ART_SLICE, x - 11, y - 8);
+}
+
 /* ---- the frames ---- */
 
 static void walking(int ox, int oy) {
@@ -270,6 +304,7 @@ static void walking(int ox, int oy) {
 	a.pose = a.k > 0 && a.way ? (l->to < l->from ? LEFT : RIGHT) + STRIDE : RIGHT;
 	for (int i = 0; i < tab.now; ++i)   /* the chair stays where it stood */
 		if (tab.leg[i].what == LEG_USE && tab.leg[i].thing == THING_STOOL) tab_art_foot(ART_STOOL, ox + tab.leg[i].from + 2, oy + tab_ground(tab.leg[i].from) + 1);
+	brother(&a, ox, oy);
 	switch (l->what) {
 	case LEG_USE: used(&a, ox, oy); break;
 	case LEG_SIT: sits(&a, ox, oy); break;
@@ -284,6 +319,11 @@ static void walking(int ox, int oy) {
 	if (l->what == LEG_FREE && tab.deal.navi == LOST_SINGER && kind(l) == PLACE_DARK) note(ox + a.x + 12, oy + a.y - 24, tab.t);
 }
 
+/* ... and where nobody is walking */
+static void beside(int ox, int oy, int x, int pose, int hop) {
+	if (tab.deal.navi == LOST_BROTHERS) cafe_actor(face(), pose, tab.tick + 9, ox + x - BEHIND, oy + tab_ground(x - BEHIND), hop);
+}
+
 /* A small pack on a big white cloth */
 static void coming(int ox, int oy) {
 	int t = tab.age, g = tab_ground(SEAT_X);
@@ -295,24 +335,26 @@ static void coming(int ox, int oy) {
 		int left = 24 * (OPENS - t) / (OPENS - LANDED);
 		fill_rect(x - left / 2, y - 4, left, 3, LOOK_PAGE);
 	}
-	if (t < OPENS + 20) tab_art_foot(ART_BACK, x, y);
+	if (t < OPENS + 8) tab_art_foot(ART_BACK, x, y);
 }
 
 static void sending(int ox, int oy) {
 	int t = tab.age, x = ox + SEAT_X, y = oy + tab_ground(SEAT_X);
+	beside(ox, oy, SEAT_X, t < OPENS ? RIGHT : FRONT, t < OPENS + 4 ? 0 : cafe_cheer(t - OPENS - 4));
 	coming(ox, oy);
 	if (t < OPENS) { seated(x, y, t > CHUTE && t < LANDED ? t / 8 % 2 : 0); return; }
-	if (t < OPENS + 20) { stand(FRONT, x, y, cafe_cheer(t - OPENS)); return; }
-	int thing = tab.item[tab.order[0]].thing;
-	if (t < OFF - 6) {
-		cafe_actor(face(), 0x2D, tab.tick, x, y, 0);
-		tab_art_foot(thing, x, y - 32);
-	} else stand(RIGHT, x, y, 0);
+	if (t < OPENS + 10) { stand(FRONT, x, y, cafe_cheer(t - OPENS)); return; }
+	if (t >= OFF - 6) { stand(RIGHT, x, y, 0); return; }
+	/* What's under the lid, and then the first thing MegaMan put in */
+	int art = t < LIFTED ? tab_note() ? ART_NOTE : ART_SLICE : tab.item[tab.order[0]].thing, up = t - (t < LIFTED ? OPENS + 10 : LIFTED);
+	cafe_actor(face(), FRONT, tab.tick, x, y, up < 13 ? cafe_cheer(up) : 0);
+	tab_art_foot(art, x, y - 24 - (up < 9 ? up : 9) - (up < 13 ? cafe_cheer(up) : 0));
 }
 
 static void up_there(int ox, int oy) {
 	int t = tab.age, at = tab_lost_x(), x = ox + at, y = oy + tab_ground(at), side = at > 170 ? x - 34 : x + 34;
 	if (!tab.walk.home) {
+		if (tab.deal.navi == LOST_BROTHERS) seated(ox + behind(at), oy + tab_ground(behind(at)), 0);
 		if (t < 60) seated(x, y, 0);
 		else if (t < 110) {
 			seated(x, y, 0);
@@ -323,13 +365,21 @@ static void up_there(int ox, int oy) {
 		}
 		return;
 	}
-	if (t < TOP_WAVE) cafe_actor(face(), FRONT, tab.tick, x, y, cafe_cheer(t));
-	else patrol_beam_draw(face(), FRONT, x, y, t - TOP_WAVE, false);
+	if (t < TOP_WAVE) {
+		beside(ox, oy, at, FRONT, cafe_cheer(t + 7));
+		cafe_actor(face(), FRONT, tab.tick, x, y, cafe_cheer(t));
+		return;
+	}
+	if (tab.deal.navi == LOST_BROTHERS) patrol_beam_draw(face(), FRONT, x - BEHIND, y, t - TOP_WAVE, false);
+	patrol_beam_draw(face(), FRONT, x, y, t - TOP_WAVE, false);
 }
 
 void tab_act_draw(int ox, int oy) {
 	switch (tab.part) {
-	case PART_PACK: seated(ox + SEAT_X, oy + tab_ground(SEAT_X), tab.voice.age < 8 ? tab.voice.age / 4 % 2 : 0); break;
+	case PART_PACK:
+		beside(ox, oy, SEAT_X, RIGHT, 0);
+		seated(ox + SEAT_X, oy + tab_ground(SEAT_X), tab.voice.age < 8 ? tab.voice.age / 4 % 2 : 0);
+		break;
 	case PART_SEND: sending(ox, oy); break;
 	case PART_WALK: if (tab_now()) walking(ox, oy); break;
 	default: up_there(ox, oy);
