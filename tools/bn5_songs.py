@@ -8,7 +8,7 @@ What starts a song, each found as the ROM has it:
   code     an immediate (or a register set to one) in r0 before a call of
            PlayMusic 0x080005A0, its forced form 0x080005BE, its fade-in
            0x0800062A or PlaySoundEffect 0x08000598
-  map      the map-music lists 0x080361C8 (by game state +7)
+  map      the map-music lists 0x080361C8, one a chapter (game state +7)
   battle   a battle record's music byte (+2)
   ms, cs   a map script's 0x30/0x31, a cutscene's 0x4C/0x4D: every script of
            every map group's tables (0x08034E44, 0x08034EBC) decoded, with
@@ -23,6 +23,11 @@ meets a command it does not know stops there, and is counted.
 
   python3 tools/bn5_songs.py          every song 0x01-0x24: where it starts
   python3 tools/bn5_songs.py 18 24    those songs, every place listed
+  python3 tools/bn5_songs.py --ds DOUBLE.nds
+                                      Double Team DS's own map-music lists
+                                      beside Team Colonel's, and what its
+                                      sound archive calls each song
+                                      (docs/rom/bn5-ds.md)
 """
 import os
 import re
@@ -331,16 +336,28 @@ def map_counts():
     return {g: min(([p for p in starts if p > ta] or [ta])[0] - ta, 0x100) // 4 for g, ta, tb in tables}
 
 
+MAP_MUSIC = 0x080361C8
+CHAPTERS = 0x64   # a word a chapter, 0 for one the story has none of: its part in the high digit, its step in the low
+
+
+def map_lists():
+    """{(a map group, where its songs are, a byte a map): the chapters whose lists name them}"""
+    arrays = defaultdict(list)
+    for c in range(CHAPTERS):
+        a = l = u32(MAP_MUSIC + 4 * c)
+        while l and u8(a) != 0xFF and a - l < 0x200:
+            arrays[u8(a), u32(a + 4)].append(c)
+            a += 8
+    return arrays
+
+
 def map_list_songs(places):
     counts = map_counts()
-    for i in range(4):
-        a = l = u32(0x080361C8 + 4 * i)
-        while u8(a) != 0xFF and a - l < 0x200:
-            g, p = u8(a), u32(a + 4)
-            for m in range(counts.get(g, 0)):
-                s = u8(p + m)
-                if 1 <= s <= 0x24: places[s].append(('map', p + m, 'list %d group %02x map %d' % (i, g, m)))
-            a += 8
+    for (g, p), chapters in sorted(map_lists().items()):
+        for m in range(counts.get(g, 0)):
+            s = u8(p + m)
+            if 1 <= s <= 0x24:
+                places[s].append(('map', p + m, 'group %02x map %d, chapters %s' % (g, m, ' '.join('%02x' % c for c in chapters))))
 
 
 def record_songs(places):
@@ -357,7 +374,49 @@ def record_songs(places):
             places[ROM[o + 2]].append(('battle', B + o, 'record'))
 
 
+# ---- Double Team DS ----
+
+DS_MAP_MUSIC = 0x10BB94   # BN5_DS_MAP_MUSIC, BN5_DS_SDAT: offsets in its file
+DS_SDAT = 0xFBEC00
+
+
+def ds_songs(path):
+    """Double Team DS read by itself: every chapter's list beside Team Colonel's, then its sound archive's names"""
+    with open(path, 'rb') as f:
+        ds = f.read()
+    if ds[0x0C:0x10] != b'A5TE' or ds[DS_SDAT:DS_SDAT + 4] != b'SDAT':
+        sys.exit('bn5_songs: not Double Team DS (USA): ' + path)
+
+    def word(o): return struct.unpack_from('<I', ds, o)[0]
+    arm9 = word(0x20) - word(0x28)   # its code's place in the file less its address
+    counts, here, there, maps = map_counts(), {}, {}, 0
+    for (g, p), chapters in map_lists().items():
+        for c in chapters:
+            here[c, g] = bytes(u8(p + m) for m in range(counts[g]))
+    for c in range(CHAPTERS):
+        a = word(DS_MAP_MUSIC + 4 * c)
+        while a and ds[a + arm9] != 0xFF:
+            g, p = ds[a + arm9], word(a + arm9 + 4) + arm9
+            there[c, g] = ds[p:p + counts.get(g, 0)]
+            a += 8
+    for key in sorted(set(here) | set(there)):
+        maps += len(here.get(key, b''))
+        if here.get(key) != there.get(key):
+            print('chapter %02x group %02x: Team Colonel %s, Double Team DS %s'
+                  % (*key, *(v.hex(' ') if v is not None else 'none' for v in (here.get(key), there.get(key)))))
+    print('Double Team DS: %s map-music lists, %d maps\' songs over %d chapters'
+          % ('the same' if here == there else 'OTHER', maps, len({c for c, g in there})))
+    symb = DS_SDAT + word(DS_SDAT + 16)
+    seqs = symb + word(symb + 8)
+    for song in range(1, min(word(seqs), 0x2A)):
+        name = word(seqs + 4 + 4 * song)
+        print('0x%02X  %s' % (song, ds[symb + name:ds.index(0, symb + name)].decode('ascii') if name else 'no name'))
+    return here == there
+
+
 def main():
+    if sys.argv[1:2] == ['--ds']:
+        sys.exit(0 if ds_songs(sys.argv[2]) else 1)
     want = [int(a, 16) for a in sys.argv[1:]]
     places = defaultdict(list)
     code_songs(places)

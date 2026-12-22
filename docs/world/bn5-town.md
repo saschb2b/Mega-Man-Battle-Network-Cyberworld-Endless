@@ -43,10 +43,10 @@ lists lie one after another, so each group ends where the next begins:
 | --- | --- | --- | --- | --- | --- |
 | 0x00 | ACDC Town | 8: the town, six houses, Higsby's | 132 x 72 | one (no height cells in any of the 8) | its map lists: 0x03 the town, 0x04 the houses, 0x05 Higsby's |
 | 0x01 | SciLab | 5 | 68 x 56 | its second map on several | its map lists: 0x05 |
-| 0x02 | Oran Isle (beach, mine, dock) | 12: the island, two large maps, nine smaller ones | 128 x 96 | several (990 height cells on the first) | Beach Day, 0x06, started by the first map's own scripts each frame (`tools/bn5_songs.py`) |
-| 0x03 | the harbour (a raised quay, the ship) | 6 | 152 x 96 | several | none: in no map list, its scripts start their scenes' songs |
-| 0x04 | a castle town on stone terraces | 5 | 100 x 78 | several | Challenge, 0x23, from its second map's script |
-| 0x05 | Nebula's base | 5 | 72 x 72 | several | none |
+| 0x02 | Oran Isle (beach, mine, dock) | 12: the island, two large maps, nine smaller ones | 128 x 96 | several (990 height cells on the first) | Beach Day, 0x06, on the shore and the hill above it, in its lists and by the first map's own scripts each frame; Oran Isle Mine, 0x0B, in the ten maps of the mine (`tools/bn5_songs.py`) |
+| 0x03 | the harbour (a raised quay, the ship) | 6 | 152 x 96 | several | its map lists, from chapter 0x30: 0x05 the harbour, Queen Bohemia, 0x07, the ship's five maps |
+| 0x04 | a castle town on stone terraces | 5 | 100 x 78 | several | End City, 0x08, in its map lists from chapter 0x40; Challenge, 0x23, from its second map's script |
+| 0x05 | Nebula's base | 5 | 72 x 72 | several | Nebula Base, 0x09, in its map lists from chapter 0x60 |
 
 - **Tiles**: 256 colours, as BN6's real world's ([The overworld](overworld.md));
   a tile set a map but where rooms share one: ACDC Town's 8 maps on 8
@@ -213,9 +213,9 @@ the stall and the job, and no battle.
 Each with the recommendation the data gives:
 
 1. **Which town first.** Recommended: Oran Isle. BN6 has no island, so a
-   veteran meets something new (the review's lack 5), its own scripts
-   start its own song, and it comes as Seaside Town came. ACDC Town is
-   the cheaper map (one floor, its songs in its lists) but BN6's own
+   veteran meets something new (the review's lack 5), it has a song of
+   its own, and it comes as Seaside Town came. ACDC Town is
+   the cheaper map (one floor) but BN6's own
    prologue already shows ACDC Town at the same 132 x 72.
 2. **How it is reached.** Recommended: a question on the act's portal in
    Lan's HP, starting on No. The other ways: from home, which every

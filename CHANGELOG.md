@@ -25,6 +25,8 @@ games now fill the ROM slots.
   the BN4 slot. The family is back in the net.
 - **Chips for BN4's Souls.** Some 30 BN6 chips that BN4 has too now count
   for its Souls by their BN4 kind, as they were meant to.
+- **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine
+  A Stranger. It has the mine's name now and sits with the towns.
 
 ## 0.29.2 (2026-12-21)
 

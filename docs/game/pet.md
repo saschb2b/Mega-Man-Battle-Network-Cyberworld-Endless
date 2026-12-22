@@ -282,32 +282,40 @@ the run.
   (group 0x00's first map), The Net 0x13 (every area's maps), Robot
   Control 0x10 (group 0x80), Aquarium Comp 0x11 (0x81), Judge Tree Comp
   0x12 (0x82), Mr.Weather Comp 0x0A (0x83), Graveyard 0x09 (0x96),
-  Undernet 0x14 (0x95); the battles' songs from their BattleSettings
+  Undernet 0x14 (0x95), and in the last chapters' lists Pavilion Comp
+  0x20 (0x85), The Expo 0x25 and Pavilion 0x18 (the Expo's site, 0x06, in
+  chapter 0x61 and in 0x60 and 0x62) and Cybeasts 0x21 (the net in
+  chapters 0x21 and 0x54); the battles' songs from their BattleSettings
   (Virus Busting 0x15, Boss Battle 0x16); songs started by code with
   their number as an immediate (`movs r0,#n` before a `bl` to
   PlayMusic, `0x080005D4`): the title 0x01, Game Over 0x1B (the game
   over screen's), Credits 0x1D (the staff roll's), NaviCust 0x1E.
   Verified where they play, their names bn6f's: Something's Up 0x0B and
   Crisis 0x0C (the towns' maps in some chapters), Transmission 0x0F (one
-  call, an ending song) and Defeat 0x1A (four calls in the battle's
+  call, the jack-in's, a song that ends) and Defeat 0x1A (four calls in the battle's
   code). BN5's ([BN5's maps, songs, text and objects](../rom/bn5-world.md), Where BN5 plays its songs), each
-  where its game starts it: its map-music lists (`0x080361C8`) for ACDC
+  where its game starts it: its map-music lists (`0x080361C8`, one a
+  chapter) for ACDC
   Town 0x03, Indoors 0x04 (ACDC Town's houses), SciLab 0x05 (group
   0x01's five maps, and Higsby's, 0x00:7: its lab, lobby and
-  control room, seen in romlab), Main Comp 0x10, The Net 0x13, Undernet 0x14;
+  control room, seen in romlab), Beach Day 0x06 (Oran Isle's shore),
+  Oran Isle Mine 0x0B (the ten maps of its mine), Queen Bohemia 0x07 (the
+  ship, group 0x03), End City 0x08 (0x04), Nebula Base 0x09 (0x05), Main
+  Comp 0x10, Drill Comp 0x11 (0x81), Ship Comp 0x20 (0x82), Gargoyle Comp
+  0x21 (0x83), Factory Comp 0x12 (0x84), The Net 0x13, Undernet 0x14;
   its battles' records for 0x15, 0x16 and Final Battle 0x17 (its last
   story records, its final boss's); the same calls as BN6's, at the same
   routines moved, for 0x01, 0x0F, 0x1A, 0x1B, 0x1D and 0x1E, and its
   battle's win for Victory 0x19 and Fanfare 0x1F (by the battle's
   options, as BN6's). Its scripts' music commands, every script of every
   map walked (its cutscenes', its objects' and its text archives'), for
-  the rest: Nebula 0x02 (Regal's and Nebula's scenes), A Stranger 0x0B
-  (a fast Navi who slipped past MagnetMan shows himself), Crisis 0x0C
-  (ACDC Town in the third map list; an attack, a cave-in, Nebula on the
-  move), Sorrow 0x0D (MegaMan
+  the rest: Nebula 0x02 (Regal's and Nebula's scenes), Crisis 0x0C
+  (an attack, a cave-in, Nebula on the move, and each town in the chapters
+  it is in trouble), Sorrow 0x0D (MegaMan
   taken), Hope 0x0E (the friends' Navis come to help, ProtoMan and
-  Colonel hear MegaMan's voice, the last rally), Beach Day 0x06 (the
-  swimming race and the fishing at the beach), Challenge 0x23 (the
+  Colonel hear MegaMan's voice, the last rally), Beach Day again (the
+  swimming race and the fishing), Oran Isle Mine again (a fast Navi who
+  slipped past MagnetMan shows himself), Challenge 0x23 (the
   fishing contest's big catch, a battle against a hundred foes, and the
   link's name entry and battle menu), Before the Boss 0x1C (ProtoMan or
   Colonel showing himself, the scenario comps' last maps, a mission's
@@ -320,14 +328,18 @@ the run.
   liberation's battle is won in its first turn, in place of the win's
   usual song. BN4's ([BN4 Red Sun's tables](../rom/bn4.md), Where BN4
   plays its songs; `tools/bn4_songs.py`), each where its game starts it,
-  its map groups seen in romlab: its map-music lists (`0x0802AFD0`) for
+  its map groups seen in romlab: its map-music lists (`0x0802AFD0`, one
+  a chapter) for
   ACDC Town 0x02 (group 0x00's streets), Indoors 0x03 (its houses),
   0x04 (group 0x01's street of shops), 0x05 (group 0x02, the tournament's
-  stadium, in one of the lists), Space Center 0x08 (group 0x05: a control
+  stadium), Castillo 0x06 (group 0x03), Netopia 0x07 (the countries,
+  0x04), Space Center 0x08 (group 0x05: a control
   room over space and its tower), The Net 0x12 (the net's areas and
-  comps), ElecTower Comp 0x0F (group 0x80's two rusted maps), Undernet 0x13
-  (the Undernet and Black Earth), and Emergency 0x0B (the second list,
-  ACDC Town and the city as trouble strikes); its battles' records for
+  comps), ElecTower Comp 0x0F (group 0x80's two rusted maps), ToyRobo Comp
+  0x10 and Dracky Comp 0x20 (group 0x81's first three maps and its
+  fourth), Meteor Comp 0x11 (0x82), Undernet 0x13
+  (the Undernet and Black Earth), and Emergency 0x0B (the towns
+  as trouble strikes); its battles' records for
   Tutorial 0x21 (the first lessons' Mettaurs), Virus Busting 0x14, Boss
   Battle 0x15 (the Navis), Tournament Bout 0x17 (the tournaments'
   opponents) and Final Battle 0x16 (Duo); its code for Title 0x00 (the
@@ -342,24 +354,22 @@ the run.
   shows itself), Something's Up 0x0A (a dark chip explained, a shop
   threatened, a curse spoken of), Emergency 0x0B (attacks, kidnappings,
   fires and hostages), Sorrow 0x0C (farewells), Hope 0x0D (friends calling
-  MegaMan on, a foe turned), Castillo 0x06 (MegaMan unhurt on the way
-  home), Netopia 0x07 (the countries' scenes, group 0x04), Before the Boss
+  MegaMan on, a foe turned), Before the Boss
   0x1B (Nebula's Navis showing themselves before a fight). *Assumed:* the
   two place names, ElecTown 0x04 (the shops) and Den Dome
   0x05 (the stadium as its scenes name it), the places themselves seen.
 - *Assumed from bn6f's names* (`constants/enums/SoundOffsets.inc`, the
   community disassembly's, read as leads, never copied as a list) where
-  no map list or code reached them: The Expo 0x25, Pavilion 0x18,
-  Pavilion Comp 0x20, Cybeasts 0x21, Before the Boss 0x1C (the boss
+  no map list or code reached them: Before the Boss 0x1C (the boss
   prelude the run's guardians play), Crossover 0x22, Final Battle 0x17,
   Shark Chase 0x23, Villains 0x02, Sorrow 0x0D, Good Times 0x0E, Victory
   0x19, Fanfare 0x1F: BN6's alone now, BN5's each named for its own
   place above.
-- *Identified by song number* in [the community music lists](../research/sources.md#the-jukeboxs-songs).
-  BN5's Queen Bohemia, End City and Nebula Base join Beach Day in Towns.
-  Drill, Factory, Ship and Gargoyle join Main Comp in The Net. BN4's
-  ToyRobo, Meteor and Dracky are comps too. The script searches did
-  not locate the triggers for these ten recordings.
+- *The places' names* of BN5's ship, castle town, base and comps and of
+  BN4's ToyRobo, Meteor and Dracky come from
+  [the community music lists](../research/sources.md#the-jukeboxs-songs), by
+  song number. The games' own map lists put each song on those maps, and
+  Double Team DS's sound archive names BN5's the same way.
 
 **In a run**, three of BN5's songs play where BN5 plays them
 ([BN5's music in a run](../multirom/music.md)): Before the Boss as a guardian

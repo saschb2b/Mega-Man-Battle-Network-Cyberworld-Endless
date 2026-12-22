@@ -38,6 +38,7 @@
 #define BN5_DS_SLOT_FLAGS     0xCFFFCu
 #define BN5_DS_SLOT_SET       0x4E4Cu
 #define BN5_DS_SLOT_BATTLE    0x926F6u
+#define BN5_DS_MAP_MUSIC      0x10BB94u   /* its map-music lists, a word a chapter (tools/bn5_songs.py --ds) */
 /* The verification tool checks these against the FAT and the prepared view.
  * The two teams' original HP rows are reference material only. */
 #define BN5_DS_LIB_MISSIONS   0xF179Cu   /* one opening mission, then two records per board */
