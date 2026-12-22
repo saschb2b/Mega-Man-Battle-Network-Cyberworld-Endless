@@ -8865,6 +8865,12 @@ static void test_analytics(void) {
 		"statistics: a success between failures starts their count again");
 	CHECK(!analytics_tried(&t, false) && t.gave_up, "statistics: the third failure in a row gives up");
 	CHECK(!analytics_tried(&t, true), "statistics: given up, even a success sends nothing more");
+	/* the User-Agent: with the version in it, as up to 0.29.2, Umami counted
+	 * a player again after each update; without the parentheses it drops
+	 * the request as a tool's */
+	char agent[160];
+	analytics_agent(agent, sizeof agent, "X11; Linux x86_64");
+	CHECK(!strcmp(agent, "Mozilla/5.0 (X11; Linux x86_64) CyberworldEndless"), "statistics: the User-Agent is the system's, no version in it (%s)", agent);
 
 	char base[64], settings[128], line[128];
 	snprintf(base, sizeof base, "build/host/test-stats-%d", (int)getpid());

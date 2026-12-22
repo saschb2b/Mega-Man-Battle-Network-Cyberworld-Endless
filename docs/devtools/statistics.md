@@ -1,7 +1,7 @@
 ---
 type: Tool
 title: "Statistics: asked, sent and checked"
-description: "Only a plain player's start asks about and sends the anonymous statistics; `--dev statistics=ask|on|off` and `statsurl=URL` test the question, Options' line and a local Umami stand-in, and `statscheck` sends one event to Umami itself."
+description: "Only a plain player's start asks about and sends the anonymous statistics; `--dev statistics=ask|on|off` and `statsurl=URL` test the question, Options' line and a local Umami stand-in, and `statscheck` sends one event to Umami itself. What Umami counts as a player, and why the User-Agent holds no version."
 tags: [devtools]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-10-31T01:06:27Z }
 ---
@@ -28,3 +28,32 @@ thread of the game's (Linux, the handhelds, Windows, the 3DS, the Switch, the Vi
 says `statistics: taken (2xx) by ...` or `not taken by ...`. It is the
 one way a test reaches the real Umami; keep it to a check of a system's
 way there.
+
+## What Umami counts as a player
+
+The game sends no ID of a player, so Umami's visitor is a hash of the
+address, the User-Agent and the month. The User-Agent
+(`analytics_agent`) therefore names the system and never the version. Up
+to 0.29.2 it had the version too, and each update counted its player
+again. The version is the view's title, which Umami's reports filter by.
+A player still counts again from a new address (a phone's changes often)
+and in a new month, and two behind one address on one system count as
+one.
+
+Read a number of players as a rough one, then, as in [the core loop's
+review](../game/core-loop.md). Whether they come back does not hang on
+it: a `run-start` says how many runs its player had finished before
+(`runs`), and the course check's summary counts by that as `runsBefore`
+(`.claude/skills/course-check/scripts/umami_summary.js`).
+
+Keep the User-Agent's parentheses. Umami answers 200 to what its bot
+filter (isbot) takes for a tool and records nothing:
+`Mozilla/5.0 CyberworldEndless` is one to it,
+`Mozilla/5.0 (Nintendo 3DS) CyberworldEndless` is not.
+
+A real Umami shows what it makes of a change: its image
+(`ghcr.io/umami-software/umami`) with a Postgres, a website of the
+game's ID in it, and two host builds of one player's
+(`TAG=v1.0.0 python3 build.py host`, then `v1.0.1`) with `statsurl` on
+its `/api/send`. On 3.4.0 they were two visitors with the version in the
+User-Agent and are one without.

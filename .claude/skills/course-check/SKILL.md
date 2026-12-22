@@ -50,6 +50,9 @@ docs/game/core-loop.md's), no team.
    on the owner's Umami (docs/GUIDE.md, Anonymous statistics): ask the
    owner to sign in in Chrome, then run `scripts/umami_summary.js` in
    the page (`javascript_tool`) for the period since the last check.
+   A player there is Umami's visitor and can count more than once
+   (docs/devtools/statistics.md): read who comes back from `runsBefore`,
+   not `oneRunOnly`.
    Read it against the last table in docs/game/core-loop.md. Give the table to
    every role: in the first check the numbers came last and overturned
    two findings the team had agreed on (people skip half the Mystery

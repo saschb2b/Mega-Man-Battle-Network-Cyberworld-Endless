@@ -43,6 +43,13 @@ const release = (t) => /Endless \d+\.\d+\.\d+$/.test(t || '') && !/0\.0\.1/.test
 const S = by('run-start'), E = by('run-end'), G = by('guardian'), O = by('online-visit');
 const short = E.filter((x) => x.data.net === 'short'), endless = E.filter((x) => x.data.net === 'endless');
 const perPlayer = (a, f) => Object.values(a.reduce((m, x) => { m[x.sessionId] = f(m[x.sessionId], x); return m; }, {}));
+// A player here is Umami's visitor and counts again from a new address, in
+// a new month and, up to 0.29.2, after each update, so `started`,
+// `oneRunOnly` and `maxThreatPerPlayer` read high (docs/devtools/statistics.md).
+// Who comes back is read from the runs each start says were finished
+// before it: those who started a first run (0), of them those who finished
+// it and started another (1), and so on.
+const runsBefore = tally(Object.values(Object.fromEntries(S.map((x) => [x.sessionId + ':' + x.data.runs, x]))), (x) => (x.data.runs >= 5 ? '5+' : x.data.runs));
 const guardianAt = (layer) => {
 	const g = G.filter((x) => x.data.net === 'short' && x.data.layer === layer), won = g.filter((x) => x.data.result === 'won');
 	return { won: won.length + '/' + g.length, hpLeft: st(won.map((x) => x.data.hp)), seconds: st(won.map((x) => x.data.seconds)) };
@@ -59,7 +66,7 @@ const choices = C.length ? Object.fromEntries([['runs', C.length],
 ({
 	period: [START, END || 'now'],
 	events: tally(ev, (x) => x.eventName),
-	players: { started: players(S), oneRunOnly: perPlayer(S, (n) => (n || 0) + 1).filter((n) => n === 1).length },
+	players: { started: players(S), oneRunOnly: perPlayer(S, (n) => (n || 0) + 1).filter((n) => n === 1).length, runsBefore },
 	releaseRuns: S.filter((x) => release(x.pageTitle)).length,
 	systems: tally(S.filter((x) => release(x.pageTitle)), (x) => x.urlPath),
 	bn5: tally(S, (x) => x.data.bn5),

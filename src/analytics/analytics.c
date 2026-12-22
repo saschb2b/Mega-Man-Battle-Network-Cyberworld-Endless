@@ -86,6 +86,8 @@ bool analytics_dev(const char *option) {
 
 const char *analytics_url(void) { return A.url[0] ? A.url : GAME_UMAMI_SEND; }
 
+void analytics_agent(char *out, size_t n, const char *sys) { snprintf(out, n, "Mozilla/5.0 (%s) CyberworldEndless", sys); }
+
 /* (a build whose website is left empty never asks and never sends) */
 static bool website_set(void) { return GAME_UMAMI_WEBSITE[0] != '\0'; }
 
