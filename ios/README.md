@@ -32,10 +32,11 @@ has notarized: it refuses the source with "missing a marketplaceID"
    until their ROMs are in (the guide's The ROMs screen, docs/GUIDE.md). BN6's slot (a
    tap, or A) opens Files' picker for the folder the ROMs are in. The app
    opens its `.gba` and `.nds` files (and those of the folders directly in
-   it), copies Mega Man Battle Network 6: Cybeast Gregar (USA),
-   Mega Man Battle Network 5: Double Team DS (USA) and Mega
-   Man Battle Network 4: Red Sun or Blue Moon (USA) in, each checked by its SHA-1, and
-   names every other ROM with why it was refused. You need all three games. The app bookmarks
+   it), copies Mega Man Battle Network 6: Cybeast Gregar,
+   Mega Man Battle Network 5: Double Team DS and Mega
+   Man Battle Network 4: Red Sun or Blue Moon in, each checked by its SHA-1, and
+   names every other ROM with why it was refused. You need all three games, each
+   as the USA or the Japanese version. The app bookmarks
    the folder and checks it at each start. R on the title opens the ROMs
    screen again. **ADD FILES** picks one or more files. Or put the ROMs in Files, **On My iPhone › Cyberworld** (the
    app's Documents folder), any file name; the app looks there, and in

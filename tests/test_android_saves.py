@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""ROM-free regressions of RomLook's saves against document-provider doubles.
+"""ROM-free regressions of RomLook's saves and of how it tells a ROM, against
+document-provider doubles.
 
 Runs the production Java adapter on a JVM. The doubles model the small
 Android surface it uses, including null cursors, thrown provider errors,
@@ -230,6 +231,12 @@ public class ProviderTest {
 
     private static byte[] read(File f) throws IOException { return Files.readAllBytes(f.toPath()); }
 
+    private static byte[] header(String code, int at) {
+        byte[] head = new byte[0xB0];
+        System.arraycopy(code.getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, head, at, 4);
+        return head;
+    }
+
     /* savesGet's answer, and nothing at `to` (nor a .part) unless it is 1 */
     private static int get(RomLook adapter, File to) throws IOException {
         Files.write(to.toPath(), "an older copy".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
@@ -326,6 +333,24 @@ public class ProviderTest {
             assert left != null && left.length == 0 : "look " + pick + " left " + Arrays.toString(left);
             ++checks;
         }
+
+        // a ROM is told by its header's game code, at a GBA cartridge's place or a DS one's: every edition by its name, another
+        // version by why it is refused, any other file by the games asked for
+        for (RomLook.Rom rom : RomLook.ROMS) {
+            provider.incoming = header(rom.code, rom.slot == RomLook.BN5 ? 0x0C : 0xAC);
+            provider.reset(null, 0);
+            RomLook.Look l = adapter.lookFiles(Collections.singletonList(TREE));
+            assert l.bits() == 0 && l.refused.get(0).endsWith(": " + rom.tag + ", but changed: patched, trimmed or a bad dump") : rom.code + " " + l.refused;
+            ++checks;
+        }
+        for (String[] other : new String[][] { { "BR5P", "the USA or Japanese version" }, { "BRKJ", "Use Twin Leaders DS (Japan)" }, { "ZZZZ", "Red Sun or Blue Moon" } }) {
+            provider.incoming = header(other[0], 0xAC);
+            provider.reset(null, 0);
+            RomLook.Look l = adapter.lookFiles(Collections.singletonList(TREE));
+            assert l.bits() == 0 && l.refused.get(0).endsWith(other[1]) : other[0] + " " + l.refused;
+            ++checks;
+        }
+        provider.incoming = INCOMING;
 
         // an export: written whole, or its created document deleted again
         File from = new File(files, "export.cwsave");
