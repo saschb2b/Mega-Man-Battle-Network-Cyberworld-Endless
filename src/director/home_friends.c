@@ -25,7 +25,8 @@
 #include "script_kit.h"
 #include "talk.h"
 
-int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings, 4 patrol, 5 other jobs, 6 GutsMan's rescues */
+int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings, 4 patrol, 5 other jobs, 6 GutsMan's rescues,
+                           * 7 Roll's job past its two meetings, 8 Glide's, 9 Mick's Navi's, 10 Tab's */
 
 #define F friendship
 
@@ -38,14 +39,15 @@ static struct {
 
 void director_friends_open(bool enabled) {
 	friends_load(enabled);
-	if (!friends_enabled() || director_dev_friends < 4 || director_dev_friends > 6) return;
+	if (!friends_enabled() || director_dev_friends < 4 || director_dev_friends > 10) return;
 	F.walk = 2;
 	F.visits = FRIEND_CLUB | FRIEND_STORE;
-	if (director_dev_friends == 5) {
+	if (director_dev_friends != 4 && director_dev_friends != 6) {
 		for (int who = 0; who < FRIEND_COUNT; ++who) {
 			if (who == FRIEND_GUTS) continue;
 			F.close[who] = 4;
 			if (!F.habit[who]) F.habit[who] = 1;
+			if (director_dev_friends > 6 && F.project[who] < DUTY_CAFE) F.project[who] = DUTY_CAFE;
 		}
 		return;
 	}
@@ -172,19 +174,30 @@ static void show_up(int who, int plan) {
 	say(SHOW_UP, who, F.habit[who]);
 }
 
+/* The operator was on the dive too, and has one thing to say about it. */
+static bool after_dive(int who) {
+	static const int face[FRIEND_COUNT] = { FACE_MAYL, FACE_DEX, FACE_YAI, FACE_MICK, FACE_CLERK };
+	const char *line = friend_dive_word(who);
+	if (!line || !talk_start(line, face[who])) return false;
+	F.duty[who].word = 0;
+	remember();
+	return true;
+}
+
 static void catch_up(int group) {
 	int a = group == FRIEND_CLUB ? FRIEND_GUTS : FRIEND_GLIDE;
 	int b = group == FRIEND_CLUB ? FRIEND_MICK : FRIEND_TAB;
 	if (F.close[a] == 3 && a == FRIEND_GUTS) say(SCHOOL_PLAN, a, 0);
 	else if (F.close[a] == 3) show_up(a, 0);
 	else if (F.close[b] == 3) show_up(b, 0);
-	else say(OUTING_AGAIN, group, F.project[a]);
+	else if (!after_dive(a) && !after_dive(b)) say(OUTING_AGAIN, group, F.project[a]);
 }
 
 static void town_event(int event) {
 	if (!friends_day()) return;
 	if (event == FRIEND_BUS) {
 		if (F.close[FRIEND_ROLL] == 3) { show_up(FRIEND_ROLL, 0); return; }
+		if (after_dive(FRIEND_ROLL)) return;
 		if (!F.walk) { F.walk = 1; remember(); }
 		say(HELLO, 0, F.walk);
 	} else if (event == FRIEND_BIRD) {
@@ -381,9 +394,12 @@ static void finish_greeting(void) {
 		if (F.news) { F.news = 0; remember(); }
 		return;
 	}
-	uint8_t *stage = &F.project[visit.who];
-	if (*stage < DUTY_REUNION || *stage >= DUTY_CAFE) return;
-	*stage += DUTY_CAFE - DUTY_REUNION;
+	/* (the reunion's story first, a job's news at the next hello) */
+	uint8_t *stage = &F.project[visit.who], *news = &F.duty[visit.who].news;
+	bool reunion = *stage >= DUTY_REUNION && *stage < DUTY_CAFE;
+	if (reunion) *stage += DUTY_CAFE - DUTY_REUNION;
+	else if (*news) *news = 0;
+	else return;
 	remember();
 }
 

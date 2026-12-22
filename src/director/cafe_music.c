@@ -36,11 +36,13 @@ static void play(int game, int song) {
 	audio_theme_start(game, song, game == JUKE_BN4 ? 13 * SOUND_SHARE_ALL / 16 : SOUND_SHARE_ALL);
 }
 
-void cafe_music_start(int who) {
+void cafe_music_song(int game, int song) {
 	cafe_radio_break(true);
 	music_fast_held();
-	play(songs[who].game, songs[who].song);
+	play(game, song);
 }
+
+void cafe_music_start(int who) { cafe_music_song(songs[who].game, songs[who].song); }
 
 void cafe_music_result(int result) {
 	bool bn4 = now.game == JUKE_BN4;

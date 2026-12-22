@@ -3,6 +3,7 @@
 #include "friends.h"
 #include "cafe_wash.h"
 
+#include <SDL.h>
 #include <stdlib.h>
 #include "academy.h"
 #include "aster_land.h"
@@ -23,6 +24,11 @@ void friends_load(bool enabled) {
 	preview = enabled;
 	if (!preview || !save_read_blob_upto(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship))
 		friendship = (FriendProgress){ 0 };
+	/* (before `home` was kept they came home one after the other) */
+	if (friendship.rescues && !friendship.home) {
+		friendship.home = (uint16_t)((1u << SDL_min(friendship.rescues, LOST_NAVIS)) - 1);
+		friendship.brought = friendship.out = (uint8_t)((friendship.rescues - 1) % LOST_NAVIS + 1);
+	}
 }
 
 bool friends_enabled(void) { return preview && !save_slot_weekly(); }
@@ -72,17 +78,25 @@ int friend_seated(int place) {
 	return place >= 0 && place < FRIEND_SEATS ? table[place] : -1;
 }
 
+static bool has_news(int who) { return who == FRIEND_GUTS ? friendship.news : friendship.duty[who].news; }
+
+static int sit(int n, int who) {
+	for (int i = 0; i < n; ++i)
+		if (table[i] == who) return n;
+	if (n < FRIEND_SEATS && friend_known(who)) table[n++] = who;
+	return n;
+}
+
 static void company(void) {
-	int n = 0, saved = friendship.seat - 1;
-	if (friend_known(saved)) table[n++] = saved;
-	/* (GutsMan just back from a rescue has something to tell) */
-	if (friendship.news && saved != FRIEND_GUTS && friend_known(FRIEND_GUTS)) table[n++] = FRIEND_GUTS;
+	int n = sit(0, friendship.seat - 1);
 	/* Leave each pair a chance to meet at the other counter. */
 	static const int order[] = { FRIEND_ROLL, FRIEND_GUTS, FRIEND_MICK, FRIEND_GLIDE, FRIEND_TAB };
-	for (int k = 0; k < FRIEND_COUNT && n < FRIEND_SEATS; ++k) {
-		int i = order[(friendship.turn + k) % FRIEND_COUNT];
-		if (i != saved && friend_known(i) && !(friendship.news && i == FRIEND_GUTS)) table[n++] = i;
-	}
+	/* (whoever is just back from a dive with MegaMan has something to tell) */
+	for (int news = 1; news >= 0; --news)
+		for (int k = 0; k < FRIEND_COUNT; ++k) {
+			int i = order[(friendship.turn + k) % FRIEND_COUNT];
+			if (!news || has_news(i)) n = sit(n, i);
+		}
 	while (n < FRIEND_SEATS) table[n++] = -1;
 }
 

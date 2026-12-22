@@ -49,6 +49,10 @@ int cafe_field_palette(int face);
 void cafe_blob(int x, int y);
 void cafe_actor(int face, int pose, int time, int x, int y, int jump);
 struct Sprite *cafe_gutsman(void);
+/* A scene `open` or, once that is not zero, `close` frames into its wipe:
+ * false while none of it shows. Ends with the wipe's own edge. */
+bool cafe_wipe_begin(int open, int close);
+void cafe_wipe_end(void);
 /* Draw inside `r` alone, NULL for the whole scene. A wipe cuts either. */
 struct SDL_Rect;
 void cafe_clip(const struct SDL_Rect *r);

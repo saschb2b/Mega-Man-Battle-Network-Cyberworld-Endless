@@ -100,7 +100,16 @@
 #define LAYER_TOURNEY_WON_FLAG  0x14E1
 #define LAYER_TOURNEY_LOST_FLAG 0x14E2
 /* A Navi cornered on the way down (docs/game/last-one-back.md): the two
- * viruses beaten, and GutsMan's chip taken. Cleared as a layer begins. */
+ * viruses beaten, and GutsMan's chip taken. One friend is on duty on a
+ * layer, so the other four's jobs (docs/game/friend-duties/) end on the
+ * same two: it went well with their thanks still to come, and nothing more
+ * for MegaMan here. Of the four before them two are the job's own, and
+ * two say that he left the thanks with them and that it fell short. All
+ * six cleared as a layer begins. */
+#define LAYER_DUTY_FLAG         0x14E4   /* 0x14E4 and 0x14E5 */
+#define LAYER_DUTY_FLAGS        4        /* ... with the next two */
+#define LAYER_DUTY_KEPT_FLAG    0x14E6
+#define LAYER_DUTY_SHORT_FLAG   0x14E7
 #define LAYER_RESCUE_WON_FLAG   0x14E8
 #define LAYER_RESCUE_PAID_FLAG  0x14E9
 /* SciLab's Link Relay on the layer (docs/game/real-op.md): entered, won,

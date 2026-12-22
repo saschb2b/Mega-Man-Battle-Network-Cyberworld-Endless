@@ -58,8 +58,9 @@ const char *patrol_waits(void) {
 
 /* A rescue opens on the lost Navi's own cry. The first time GutsMan
  * says what is new, later how the last one ended for the two of them. */
-const char *patrol_alarm(int story, bool deep, bool ran) {
-	static char call[320];
+const char *patrol_alarm(int story, bool deep, bool ran, bool voice) {
+	static char call[400];
+	const char *knows = voice ? "|That voice! You were on the phone!|@M Told you we'd find you!" : "";
 	const char *guts = "@G Another one! Pick a side,MegaMan!";
 	if (ran) return "@G MegaMan! Get back in there!|@M One more time,GutsMan!|@G Guts!! Pick a side!";
 	if (friendship.rescued == NO_RESCUE)
@@ -71,7 +72,7 @@ const char *patrol_alarm(int story, bool deep, bool ran) {
 		guts = "@G You ran right past us last time!|@M Sorry! I'm here now!|@G Then pick a side!";
 	else if (deep)
 		guts = "@G These are tough! But my punch got tougher,too!|@G Pick a side,MegaMan!";
-	snprintf(call, sizeof call, "%s|%s", patrol_plea(story), guts);
+	snprintf(call, sizeof call, "%s%s|%s", patrol_plea(story), knows, guts);
 	return call;
 }
 
@@ -99,7 +100,7 @@ const char *patrol_until_then(void) { return "@G See you at the cafe!!"; }
 const char *friend_rescue_news(void) {
 	if (friendship.news == SENT_BACK)
 		return "@M Did everybody get home?|Yeah! I ran the whole way!|@M Sorry,GutsMan...|For what!? They went back to look for YOU!";
-	return patrol_regards(friendship.rescues - 1);
+	return patrol_regards(friendship.brought - 1);
 }
 
 /* Dex and Mick keep the count in class 6-1. */

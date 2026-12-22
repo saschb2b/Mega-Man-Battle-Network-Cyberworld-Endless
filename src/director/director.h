@@ -184,6 +184,12 @@ bool director_cafe_playing(void);
 void director_cafe_keys(uint32_t keys);
 void director_draw_cafe(void);
 void director_draw_patrol(void);
+/* A friend's scene on a dive (duty_stage.c), over the held game like a
+ * cafe game's, and shut as the scene leaves */
+bool director_duty_playing(void);
+void director_duty_keys(uint32_t keys);
+void director_draw_duty(void);
+void director_duty_shut(void);
 void director_draw_den(void);
 uint32_t director_den_after(uint32_t keys);
 void director_den_shut(void);

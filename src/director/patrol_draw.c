@@ -6,6 +6,7 @@
 #include "bn6.h"
 #include "cafe_game.h"
 #include "director.h"
+#include "duty.h"
 #include "gfx.h"
 #include "patrol_floor.h"
 #include "pet_look.h"
@@ -65,7 +66,7 @@ static void pulse(int x, int y, int t) {
 
 /* Gregar's standing poses start at zero, jack-in at 25 and
  * jack-out at 33. At the end of the flash only the beam remains. */
-static void beam(int who, int pose, int x, int y, int t, bool arriving) {
+void patrol_beam_draw(int who, int pose, int x, int y, int t, bool arriving) {
 	if (t < 0) { cafe_actor(who, pose, 0, x, y, 0); return; }
 	if (t > 19) return;
 	Sprite *body = sprite_get(SPR_NPC, who);
@@ -170,15 +171,15 @@ static void work(const Patrol *p, int u, int v, int face, bool busy) {
 	if (who == FRIEND_TAB) cups(u, v, side, t, back, second);
 }
 
-static void shift(const Patrol *p, int x, int y, bool chat) {
+void patrol_work_draw(const Patrol *p, int x, int y, bool chat) {
 	int side = p->sign, u = x + p->at[LEAD].x, v = y + p->at[LEAD].y;
 	int face = p->at[LEAD].x < p->me.x ? 3 : 5;
 	if (p->scene == SIGN_OFF) {
 		if (p->people > 1) patrol_floor_row(p->at[GUEST].y);
 		if (p->who == FRIEND_MICK || p->who == FRIEND_TAB)
-			beam(FACE_PROG, side > 0 ? 5 : 3, u + side * 24, v - 6, p->age - 1, false);
+			patrol_beam_draw(FACE_PROG, side > 0 ? 5 : 3, u + side * 24, v - 6, p->age - 1, false);
 		patrol_floor_row(p->at[LEAD].y);
-		beam(friend_face(p->who), face, u, v, p->age - 10, false);
+		patrol_beam_draw(friend_face(p->who), face, u, v, p->age - 10, false);
 		return;
 	}
 	work(p, u, v, face, chat || p->near);
@@ -199,7 +200,7 @@ static bool idle(const Patrol *p) { return !p->near && (p->scene == WAITING || p
 static void guest(const Patrol *p, int u, int v) {
 	int who = p->who < 0 && p->rescue ? patrol_passenger_face(p->story) : FACE_NAVI;
 	int toward = p->at[GUEST].x < p->me.x ? 3 : 5;
-	if (p->scene == LEAVING) { beam(who, toward, u, v, p->age - 1, false); return; }
+	if (p->scene == LEAVING) { patrol_beam_draw(who, toward, u, v, p->age - 1, false); return; }
 	if (p->people > VIRUS) {
 		int t = p->tick % 150, other = p->at[p->tick / 40 % 2 ? VIRUS : VIRUS + 1].x;
 		cafe_actor(who, other < p->at[GUEST].x ? 5 : other > p->at[GUEST].x ? 3 : 4, p->tick, u + (p->tick / 3 & 1), v, 0);
@@ -212,9 +213,9 @@ static void guest(const Patrol *p, int u, int v) {
 
 static void lead(const Patrol *p, int u, int v) {
 	int face = p->at[LEAD].x < p->me.x ? 3 : 5;
-	if (p->scene == LEAVING) beam(FACE_GUTS, 8 - face, u, v, p->age - 25, false);
-	else if (p->scene == ARRIVING) beam(FACE_GUTS, face, u, v, 32 - p->age, true);
-	else if (p->scene == LINKING || (p->scene == JOINING && p->age)) beam(FACE_GUTS, face, u, v, p->age, false);
+	if (p->scene == LEAVING) patrol_beam_draw(FACE_GUTS, 8 - face, u, v, p->age - 25, false);
+	else if (p->scene == ARRIVING) patrol_beam_draw(FACE_GUTS, face, u, v, 32 - p->age, true);
+	else if (p->scene == LINKING || (p->scene == JOINING && p->age)) patrol_beam_draw(FACE_GUTS, face, u, v, p->age, false);
 	else if (p->scene != BATTLE && p->scene != EXERCISE)
 		cafe_actor(FACE_GUTS, idle(p) && p->tick % 120 < 42 ? 8 - face : face, p->tick, u, v, 0);
 }
@@ -260,14 +261,14 @@ static bool in_view(const Patrol *p) {
 }
 
 void patrol_crew_draw(const Patrol *p) {
-	if (!in_view(p)) return;
+	if (!p->job && !in_view(p)) return;
 	bool chat = director_cover() == COVER_CHAT;
 	int x = P.core_x, y = P.core_y;
 	SDL_Rect clip = { x, y, 240, chat ? 99 : 160 };
 	gfx_clip(&clip);
 	patrol_floor_open();
-	if (p->who >= 0) shift(p, x, y, chat);
-	else line_up(p, x, y, chat);
+	if (p->who < 0) line_up(p, x, y, chat);
+	else if (!duty_draw(p, x, y, chat) && in_view(p)) patrol_work_draw(p, x, y, chat);
 	patrol_floor_close();
 	gfx_clip(NULL);
 }

@@ -6,6 +6,7 @@ FLAG = 'CYBERWORLD_FRIENDS=1 '
 HOME = FLAG + 'CYBERWORLD_STATE_POS=1 --scene home --run-depth 7 --seed 3 --dev friends=3,viruses=1,lab'
 FREE = ('until', 'held=none', 600)
 PAGED = ('repeat', 'press A; wait 20', 'chat=closed', 40)
+HEARD = ('repeat', 'press B; wait 20', 'chat=closed', 60)  # to the end of a chat, and no to whatever it asks
 ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE]
 TO_CAFE = 'hold UP+RIGHT 64; hold DOWN+RIGHT 32; hold UP+RIGHT 52'
 ENTER = ARRIVED + [
@@ -575,7 +576,7 @@ def shifts(reply):
             ('restart', DIVE.replace('depth 1', f'depth {depth + 9}')),
         ] + MEET + [
             ('expect', f'duty={name} project {2 + reply}'), ('keep', GEAR), HELLO,
-            ('expect', 'patrol~conversation'), PAGED, FREE, ('same', GEAR),
+            ('expect', 'patrol~conversation'), HEARD, FREE, ('same', GEAR),
         ]
         memories[who] = 4 + reply
         reply = 3 - reply
@@ -588,7 +589,7 @@ def shifts(reply):
         steps += [('do', seat), ask(3), ('do', 'press B; wait 45'), FREE,
                   ('expect', f'friend{who}~project {memories[who] + 2}')]
     return steps + [('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
-        ('expect', f'duty=Roll project {memories[0] + 2}'), HELLO, PAGED, FREE,
+        ('expect', f'duty=Roll project {memories[0] + 2}'), HELLO, HEARD, FREE,
     ]
 
 
@@ -639,9 +640,9 @@ MANY['duty-rotate'] = dict(
     ] + MEET + [
         ('expect', "duty=Mick's Navi project 0"), HELLO, ask(2), pick(2), PAGED, FREE,
         ('restart', DIVE.replace('depth 1', 'depth 10')),
-    ] + MEET + [('expect', 'duty=Roll project 3'), HELLO, PAGED, FREE,
-                ('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
-        ('expect', "duty=Mick's Navi project 4"), HELLO, PAGED, FREE, ('restart', CAFE), SHORTCUT,
+    ] + MEET + [('expect', 'duty=Roll project 3'), HELLO, HEARD, FREE,
+                ('restart', DIVE.replace('depth 1', 'depth 10').replace('seed 2', 'seed 3'))] + MEET + [
+        ('expect', "duty=Mick's Navi project 4"), HELLO, HEARD, FREE, ('restart', CAFE), SHORTCUT,
         ('do', READING), ('expect', 'chat=open'), ('restart', CAFE), SHORTCUT,
         ('expect', 'friend3~project 6'), ('do', GUEST), ask(3), ('do', 'press B; wait 45'), FREE,
         ('expect', 'friend3~project 8'),

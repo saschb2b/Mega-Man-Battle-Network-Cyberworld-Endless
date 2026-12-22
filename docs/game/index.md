@@ -25,6 +25,7 @@
 
 # Subdirectories
 
+* [The friends' own jobs](friend-duties/) - What Roll, Glide, Mick's Navi and Tab's Navi do at the entrance of a layer once they are friends: a frightened caller's song, signs for the way home, a night class with MegaMan as the virus, and a counter where listening pays.
 * [Guardians and super bosses](bosses/) - Guardian Navis and super bosses: how a guardian is met, fought and left behind from approach to next area, staged after Hades with BN6's own scripts and `src/director/cinema.c`, plus Bass and the Cybeast.
 * [Economy](economy/) - What a run hands out (chips, their codes, zenny, Mystery Data) measured act by act, and issue #154's opening plan in `src/core/economy.c` that makes act 1 scarcer, opens up deeper and is guarded against drift.
 * [Liberation Missions](liberation/) - BN5's Liberation Missions dissected and made afresh from a seed as a dark layer: MegaMan and the run's Soul Navis liberate dark panels toward a Darkloid; the dissection, generator, prototype, stages built and decisions.

@@ -78,6 +78,11 @@ same preview save for their returns on 10 and 13. Seed 3 puts
 Mick’s and Tab’s Navis first. Try `hp --dev friends=5` with the
 flag and the same save to catch up at their tables.
 
+`friends=7` to `10` put both meetings behind you and leave one friend on
+duty for [their own job](../game/friend-duties/four-jobs.md): `7` Roll and
+`9` Mick’s Navi on 1 and 10, `8` Glide and `10` Tab’s Navi on 4 and 13. E.g.
+`CYBERWORLD_FRIENDS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,friends=7`.
+
 Leave the switch out to play from the first guardian meeting.
 The flag is read at startup. The
 preview writes `friends-preview.sav` alongside the personal profile,

@@ -469,6 +469,7 @@ static void forget_layer(void) {
 	for (int f = MAPSLOT_MD_FLAG; f <= LAYER_HEAL_TOLD_FLAG; ++f)
 		if (f != LAYER_GIFT_FLAG && (f < LAYER_BOSS_GONE_FLAG || f > LAYER_EXIT_OPEN_FLAG)) flag_clear(f);
 	for (unsigned k = 0; k < sizeof flags / sizeof *flags; ++k) flag_clear(flags[k]);
+	for (int k = 0; k < LAYER_DUTY_FLAGS; ++k) flag_clear(LAYER_DUTY_FLAG + k);
 	/* (a tournament on it not entered, as he is in from the start) */
 	for (int f = LAYER_TOURNEY_IN_FLAG; f <= LAYER_TOURNEY_LOST_FLAG; ++f) flag_clear(f);
 	for (int f = LAYER_RELAY_IN_FLAG; f <= LAYER_RELAY_TAKEN_FLAG; ++f) flag_clear(f);

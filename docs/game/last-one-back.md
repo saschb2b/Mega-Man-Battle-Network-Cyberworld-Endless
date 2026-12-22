@@ -154,11 +154,11 @@ fighter. Only the order says something about a player.
 
 ### Somebody new every time
 
-Twelve Navis take turns, one after another from dive to dive. Each has a
+Twelve Navis take turns, those who aren’t home yet first. Each has a
 cry for help, a story on the way back up and a word GutsMan passes on
 at the [café](netcafe.md). One put up a warning sign for himself. A
 delivery Navi has a birthday present from last year. A HeelNavi offers
-his only BugFrag. After the last one the first gets lost again.
+his only BugFrag. Once everybody’s home the first gets lost again.
 
 GutsMan also remembers how the last rescue ended.
 
@@ -224,8 +224,9 @@ the Net. There’s no need to change a habit or win a game.
 | Dex and GutsMan after the drill | 7 | 16 |
 
 These are positions in a 19-layer cycle. One friend can visit an
-entrance. A new dive or cycle can give the other friend first turn.
-A pending reunion takes priority over a later hello. The drill can
+entrance. The two of a pair take turns from dive to dive, and further
+down it’s the other one. A pending reunion takes priority over a later hello,
+and a layer keeps whoever was there. The drill can
 still take place at an unclaimed ordinary entrance. The same exclusions
 as for [the cornered Navis](#where-they-stand) apply.
 
@@ -308,13 +309,7 @@ night. It’s always cold when he gets back from a delivery.
 
 ### Let their paths cross
 
-One possibility for a later story is to let GutsMan escort Roll’s
-caller. The traveller could tell Glide where they lost their way.
-For now each story stands on its own.
-
-The other four are meant to help a dive, too, once GutsMan’s rescues
-have been played. The idea agreed with the owner is a price for almost
-everything: Roll’s chip or a program from Mick’s Navi in place of another
-Dive Gift, one of three good chips from Tab’s counter for Zenny, and
-the act’s Mystery Data on the map from Glide for free. None of it is
-built.
+After the reunion each of the four has [a job of their own](friend-duties/four-jobs.md)
+on every dive they’re on, with something in it for MegaMan. The lost
+Navi is the same one for everybody. Whoever Roll has on the phone on 1 is
+the one GutsMan finds cornered on 7, and they know the voice.
