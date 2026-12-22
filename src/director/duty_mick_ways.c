@@ -2,8 +2,6 @@
  * from the light, and nobody says so. */
 #include "duty_mick.h"
 
-#include <stdlib.h>
-
 #include "audio.h"
 
 /* What a way is made of. `eyes` they look at the light from the dark. */
@@ -35,7 +33,7 @@ static void sign(MickShy *s, int d) {
 	MickPoint at = mick_room()->sign;
 	if (fled(s, d)) return;
 	int read = mick_away(at.x, at.y - 12);
-	if (read < MICK_ON + 8 && still()) s->nerve += 9;
+	if (read < MICK_NEAR - 10 && still()) s->nerve += 9;
 	else if (s->nerve > 4) s->nerve -= 4;
 	done(s);
 }
@@ -59,22 +57,22 @@ static void present(MickShy *s, int d) {
 		if (s->timer-- > 0) return;
 		if (s->leg >= s->legs) {
 			s->timer = 100 + mick_dice(80);
-			int to = 60 * mick_dice(3) - 60, x = 120 + to, row = mick_row(s);
-			mick_route(s, row, row, (MickPoint){ (int16_t)(x + (row == 1 ? 30 : 0)), (int16_t)(56 + 28 * row + 14) });
+			int row = mick_lane(s->y / MICK_PX), x = 60 + 60 * mick_dice(3) + (row == 1 ? 30 : 0);
+			mick_route(s, row, row, (MickPoint){ (int16_t)x, (int16_t)(s->y / MICK_PX) });
 		}
 		mick_walk(s, 120);
 		return;
 	}
-	if (!still()) { s->count = 0; return; }
+	if (!still()) { s->count = s->nerve = 0; s->legs = s->leg; return; }
 	if (++s->count < 24) return;
-	int lx = m->x / MICK_PX, ly = m->y / MICK_PX;
-	s->leg = 0;
-	s->legs = 1;
-	s->to[0] = (MickPoint){ (int16_t)lx, (int16_t)ly };
+	if (s->count == 24) {
+		int to = mick_lane(m->y / MICK_PX);
+		s->nerve = MICK_PEEK;
+		mick_route(s, mick_lane(s->y / MICK_PX), to, (MickPoint){ (int16_t)(m->x / MICK_PX), (int16_t)(70 + 28 * to) });
+	}
 	s->lit = 0;
 	mick_walk(s, 100);
-	s->nerve = MICK_NERVE * (MICK_NEAR - d) / (MICK_NEAR - 12);
-	if (d < 14) mick_come(s);
+	if (s->leg >= s->legs) mick_come(s);
 }
 
 /* If he can't see you, you can't see him. Now and then he looks over the
@@ -218,15 +216,16 @@ static void guide(MickShy *s, int d) {
 	enum { SIGHTS = 3, LONG_ENOUGH = 26 };
 	MickRoom *m = mick_way_room();
 	if (fled(s, d)) return;
-	if (m->sight < 0) { m->sight = mick_sight(s); s->timer = s->count ? 20 : 70; s->lit = 0; }
+	if (m->sight < 0) { m->sight = mick_sight(s); s->timer = s->count ? 20 : 70; s->lit = s->leg = 0; }
 	if (--s->timer <= 0) {
 		s->timer = 190;
+		++s->leg;   /* (not the same thing twice in a row) */
 		mick_say(SAY_CALL, (int)(s - m->shy));
 	}
 	if (m->sight >= 0 && s->timer < 189) {
 		MickPoint at = m->spot[m->sight].at;
 		if (mick_away(at.x, at.y - 12) < MICK_POOL && m->speed <= 60) ++m->seen;
-		if (m->seen > LONG_ENOUGH) { m->sight = -1; m->seen = 0; ++s->count; audio_sfx(SFX_CHIP_CURSOR); }
+		if (m->seen > LONG_ENOUGH) { m->sight = -1; m->seen = 0; ++s->count; audio_sfx(SFX_STEP); }
 	}
 	mick_dare(s, d, 150);
 	int proud = s->count * MICK_NERVE / SIGHTS;

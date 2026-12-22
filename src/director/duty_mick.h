@@ -94,7 +94,7 @@ void mick_dare(MickShy *s, int d, int most);       /* braver while it is close a
 void mick_clues(MickShy *s, int d, unsigned kinds);
 void mick_walk(MickShy *s, int speed);             /* a frame along their way: `legs` run out when they are there */
 void mick_route(MickShy *s, int row, int to, MickPoint end);
-int mick_row(const MickShy *s);
+int mick_lane(int y);                              /* the row in front of which `y` is */
 MickRoom *mick_way_room(void);                     /* for a way that touches more than itself */
 void mick_way_begin(MickShy *s);
 void mick_way_hide(MickShy *s);

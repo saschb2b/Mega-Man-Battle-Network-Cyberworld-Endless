@@ -13,10 +13,13 @@
 /* What the tour guide has for his group (duty_mick_props.c's order) */
 static const char *sight(const MickRoom *m) {
 	static const char *const what[MICK_SPOTS] = {
-		"a crate", "a cup", "a computer", "a chest", "a barrel", "a teddy", "a duck", "a shogi piece", "a robot"
+		"a crate", "a cup", "a computer", "a teddy", "a shogi piece", "a chest", "a barrel", "a duck", "a robot"
 	};
+	static const char *const patter[] = { "Follow my flag!", "Please stay together!", "Any questions? ...No?" };
 	static char line[48];
+	int calls = m->shy[m->who].leg;
 	if (m->sight < 0) return "And that was our tour!";
+	if (calls && calls % 2 == 0) return patter[calls / 2 % 3];
 	const char *side = m->spot[m->sight].at.x * MICK_PX < m->x ? "left" : "right";
 	snprintf(line, sizeof line, "On your %s... %s!", side, what[m->spot[m->sight].thing]);
 	return line;
@@ -128,9 +131,9 @@ const char *mick_small(int out, bool before) {
 
 const char *mick_news(int out) {
 	switch (out) {
-	case MICK_WANTED: return "All three got home.|@M Did they say anything?|They waved.|...From behind a tree.";
+	case MICK_WANTED: return "All three got home.|@M Did they say anything?|They waved. From behind a tree.";
 	case 0: return "They still won't come out.|@K But they know my name! They yelled GO AWAY,MICK!";
-	default: return "One of them's still in there.|@K We play cards now!|@M You can see him!?|@K ...Under the door.";
+	default: return "One of them's still in there.|@K I read him my comics!|@M Through the door!?|@K He laughed! ONCE!";
 	}
 }
 

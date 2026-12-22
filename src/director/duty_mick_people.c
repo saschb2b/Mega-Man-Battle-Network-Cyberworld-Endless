@@ -2,8 +2,6 @@
  * dare to show, and their eyes over the dark, which say how they feel. */
 #include "duty_mick_draw.h"
 
-#include <stdlib.h>
-
 #include "bn6_expression.h"
 #include "cafe_game.h"
 #include "duty.h"
@@ -238,10 +236,8 @@ static void mega(const MickRoom *m, int x, int y) {
 	cafe_blob(x, y);
 	if (m->along && !won) {
 		/* (in hiding himself, and only his helmet looks out) */
-		SDL_Rect top = { x - 20, y - 60, 40, 48 };
-		cafe_clip(&top);
-		mick_navi(FACE_MEGAMAN, 0, pose, frame, x, y + 3 - jump);
-		cafe_clip(NULL);
+		mick_navi(FACE_MEGAMAN, 0, pose, frame, x, y - 6 - jump);
+		mick_box(x, y + 4);
 	} else mick_navi(FACE_MEGAMAN, 0, pose, frame, x, y - jump);
 	if (!won) lamp(x + side * 9, y - 18 - jump, mick_pool(m) > 0);
 }
@@ -249,7 +245,7 @@ static void mega(const MickRoom *m, int x, int y) {
 void mick_front(const MickRoom *m, int x, int y) {
 	int won = mick_won(m), side = m->sneezed && m->tick - m->sneezed < 50 ? -1 : 0;
 	for (int i = 0, seat = 0; i < PATROL_PASSENGERS && seat < m->homes; ++i) {
-		if (!duty_home(i) && !getenv("MICK_HOMES")) continue; /*TEMP*/
+		if (!duty_home(i)) continue;
 		int u = guest_x(seat);
 		mick_sit(patrol_passenger_face(i), 0, won ? 4 : turned(heard(m, u)), x + u, y + MICK_FRONT, won ? cafe_cheer(won + 7 * ++seat) : 0);
 		if (!won) ++seat;

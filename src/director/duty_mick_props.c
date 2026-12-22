@@ -11,17 +11,17 @@
 #include "platform.h"
 #include "second_card.h"
 
-/* BN6's objects (sprite list 7) that are about as big as a Navi. The three
- * tallest come first (duty_mick_room.c). */
+/* BN6's objects (sprite list 7) that are about as big as a Navi. The
+ * tallest five come first (duty_mick_room.c). */
 static const struct { uint8_t sprite, top, half; int8_t down; } things[MICK_SPOTS] = {
 	{ 0x0C, 41, 23, 0 },    /* a steel crate */
 	{ 0x2B, 38, 15, -4 },   /* a cup that says WELCOME */
 	{ 0x5C, 44, 15, 0 },    /* a computer */
+	{ 0x7F, 37, 18, 0 },    /* a teddy bear */
+	{ 0x7E, 38, 20, 0 },    /* a shogi piece */
 	{ 0x1B, 25, 16, 0 },    /* a blue chest */
 	{ 0x3D, 32, 16, 0 },    /* a capsule */
-	{ 0x7F, 37, 18, 0 },    /* a teddy bear */
 	{ 0x80, 27, 19, 0 },    /* a rubber duck */
-	{ 0x7E, 38, 20, 0 },    /* a shogi piece */
 	{ 0x75, 32, 14, 0 },    /* a little robot */
 };
 enum { PARCEL = 0x1B, STOOL = 0x5E, PARCEL_TOP = 25 };
@@ -61,9 +61,11 @@ static void shadow_make(int face) {
 	H.tried = true;
 	H.lost = P.textures_lost;
 	memset(px, 0, sizeof px);
+	gfx_clip(NULL);   /* (the wipe's holds in memory, too) */
 	gfx_draw_into(px, TALL_W, TALL_H, TALL_W * 4);
 	sprite_draw_into(sprite_get(SPR_NPC, face), 4, 0, TALL_W / 2, TALL_FOOT, 0, TIMES);
 	gfx_draw_into(NULL, 0, 0, 0);
+	cafe_clip(NULL);
 	for (int i = 0; i < TALL_W * TALL_H; ++i) if (px[i]) px[i] = 0xFFFFFFFFu;
 	H.texture = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, TALL_W, TALL_H);
 	if (!H.texture) return;
@@ -125,20 +127,31 @@ void mick_sign(const MickRoom *m, int x, int y) {
 	look_arrow(right ? u + w / 2 - 10 : u - w / 2 + 2, v - 18, right);
 }
 
+void mick_box(int x, int y) { object(PARCEL, x, y, 0); }
+
+/* A chest with a big bow. The ribbon's ends swing as he goes. */
 static void parcel(int x, int y, int tick) {
-	int v = y - PARCEL_TOP;
+	static const char *const bow[] = {
+		"...####.........####...",
+		".##gggo##.....##ogggo#.",
+		"#ggooooooo#.#ooooooogg#",
+		"#goooooooo###ooooooooo#",
+		"#ooooo###ogggo###ooooo#",
+		"#ooo##..#ggooo#..##ooo#",
+		".###...##ooooo##...###.",
+		"......#oo#ooo#oo#......",
+		".....#oo#.###.#oo#.....",
+		"....#oo#.......#oo#....",
+		"....####.......####....",
+	};
 	object(PARCEL, x, y, tick);
-	for (int i = 0; i < 2; ++i) {   /* a big bow, a loop and an end on either side */
-		int u = i ? x + 1 : x - 11;
-		fill_rect(u, v - 5, 10, 9, LOOK_EXIT);
-		fill_rect(u + 1, v - 4, 8, 7, LOOK_ORANGE);
-		fill_rect(u + 1 + 2 * i, v - 4, 6, 2, LOOK_PANEL_GOLD);
-		fill_rect(u + 3, v - 1, 4, 2, LOOK_EXIT);
-		fill_rect(i ? x + 2 : x - 6, v + 3, 4, 6, LOOK_EXIT);
-		fill_rect(i ? x + 3 : x - 5, v + 3, 2, 5, LOOK_ORANGE);
-	}
-	fill_rect(x - 3, v - 4, 6, 8, LOOK_EXIT);
-	fill_rect(x - 2, v - 3, 4, 6, LOOK_PANEL_GOLD);
+	for (int v = 0; v < (int)(sizeof bow / sizeof *bow); ++v)
+		for (int u = 0, n; bow[v][u]; u += n) {
+			char c = bow[v][u];
+			for (n = 1; bow[v][u + n] == c; ) ++n;
+			int swing = v > 7 && tick / 12 % 2;
+			if (c != '.') fill_rect(x - 11 + u + swing, y - PARCEL_TOP - 5 + v, n, 1, c == '#' ? LOOK_EXIT : c == 'g' ? LOOK_PANEL_GOLD : LOOK_ORANGE);
+		}
 }
 
 /* As he holds it: before his face, or a bit lower to see over it */

@@ -115,10 +115,11 @@ Little players of the rules alone, 300 layers for each of the thirteen ways to h
 | --- | --- | --- | --- | --- | --- |
 | Does nothing | 94% | 6% | 0% | 0% | 0.06 |
 | Holds still in the middle | 57% | 39% | 4% | 0% | 0.47 |
-| Sweeps in rows | 88% | 12% | 0% | 0% | 0.12 |
-| Goes right at every pair of eyes | 51% | 21% | 19% | 9% | 0.86 |
-| Stops beside every thing in turn, without looking | 26% | 50% | 23% | 2% | 1.01 |
-| Frightens two, then understands | 0% | 1% | 11% | 87% | 2.85, in 34 seconds |
-| Reads the dark, reacts like a person, slips now and then | 0% | 0% | 5% | 95% | 2.95, in 28 seconds |
+| Sweeps in rows | 87% | 13% | 0% | 0% | 0.13 |
+| Goes right at every pair of eyes | 69% | 13% | 4% | 14% | 0.63 |
+| Stops beside every thing in turn, without looking | 28% | 48% | 22% | 2% | 0.99 |
+| Frightens two, then understands | 0% | 1% | 8% | 90% | 2.89, in 37 seconds |
+| Reads the dark, reacts like a person, slips now and then | 0% | 0% | 3% | 96% | 2.96, in 31 seconds |
 
 So looking pays, and nothing else does. It's generous to whoever has understood it. That is meant.
+The brothers are the hardest of the twelve: the last two bring in all three seven times in ten.

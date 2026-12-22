@@ -43,6 +43,7 @@ void mick_prop_before(const MickRoom *m, const MickShy *s, int x, int y);
 /* ... and what of it shines or sounds in the dark */
 void mick_prop_over(const MickRoom *m, const MickShy *s, int x, int y);
 void mick_sign(const MickRoom *m, int x, int y);
+void mick_box(int x, int y);
 /* The program one of them brought, its foot at (x, y) */
 void mick_program(int i, int x, int y);
 void mick_props_shut(void);
