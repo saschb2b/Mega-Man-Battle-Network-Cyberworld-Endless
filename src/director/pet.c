@@ -132,7 +132,7 @@ bool pet_holds(void) {
 
 bool pet_second_follows(void) { return library_shown() || pet_screens_second(); }
 
-bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme || cafe_radio_playing(); }
+bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme || cafe_radio_holds_music(); }
 
 void pet_leave(void) {
 	cafe_radio_leave();

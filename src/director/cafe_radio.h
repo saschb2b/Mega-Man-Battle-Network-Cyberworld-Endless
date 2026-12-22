@@ -7,6 +7,8 @@
 
 bool cafe_radio_request(const JukeSong *song);
 bool cafe_radio_playing(void);
+bool cafe_radio_holds_music(void);
+void cafe_radio_break(bool quiet);
 void cafe_radio_open(void);
 void cafe_radio_frame(void);
 void cafe_radio_leave(void);

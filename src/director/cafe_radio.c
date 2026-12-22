@@ -17,7 +17,16 @@ static uint32_t choices[ALBUM_SLOTS];
 static const JukeSong *playing;
 static bool arrived;
 
-bool cafe_radio_playing(void) { return playing != NULL; }
+/* A small game brings its own song. The house song stays held on the
+ * GBA, and a request starts again after the last reaction. */
+bool cafe_radio_playing(void) { return playing && !cafe_game_playing(); }
+bool cafe_radio_holds_music(void) { return playing || cafe_game_playing(); }
+
+void cafe_radio_break(bool quiet) {
+	if (!playing) return;
+	if (quiet) audio_song_stop(playing->game, playing->song);
+	else audio_song_start(playing->game, playing->song);
+}
 
 static void play(const JukeSong *s) {
 	if (playing) audio_song_stop(playing->game, playing->song);

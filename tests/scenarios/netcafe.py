@@ -32,16 +32,21 @@ READING = 'place 112 8 3; wait 12; press A; wait 40'
 LOUNGE = 'place 48 46 3; wait 12; press A; wait 40'
 
 
-def play(at, expect):
-    return [('do', at), ask(3), pick(2), ask(2), pick(1), ('expect', expect)]
+# Every game plays a song of its own, the cartridge and the number there.
+def song(number):
+    return ('expect', f'cafemusic={number}')
 
 
-TAG = [SHORTCUT, ('keep', 'chips folder friend0')] + play(GUEST, 'tag~guard')
-QUAKE = ENTER + play(GUEST, 'quake~wave 0 lane 1 safe 0 age 0 hits 0')
-PATROL = ENTER + play(LOUNGE, 'wind~lane 1 tanks 2 3 4')
-CREW = ENTER + play(READING, 'crew~at 0 1 fire 16520')
+def play(at, expect, number):
+    return [('do', at), ask(3), pick(2), ask(2), pick(1), ('expect', expect), song(number)]
+
+
+TAG = [SHORTCUT, ('keep', 'chips folder friend0'), song('room')] + play(GUEST, 'tag~guard', 'bn4-12')
+QUAKE = ENTER + play(GUEST, 'quake~ready blow 0 lane 1 safe 0 hits 0', 'bn4-17')
+PATROL = ENTER + play(LOUNGE, 'wind~lane 1 tanks 2 3 4', 'bn6-07')
+CREW = ENTER + play(READING, 'crew~at 0 1 fire 16520', 'bn6-10')
 TICKET = ('repeat', 'press A; wait 40', 'brew~step 0 cup ----', 12)
-SHIFT = ENTER + [('do', COUNTER), ask(3), pick(3), ask(2), pick(1), TICKET]
+SHIFT = ENTER + [('do', COUNTER), ask(3), pick(3), ask(2), pick(1), TICKET, song('bn4-03')]
 WASH = ENTER + [
     ('keep', 'table zenny friends'),
     ('do', 'hold UP+RIGHT 200; wait 6; hold UP+LEFT 56; wait 12'), ('expect', 'bay=To Washroom'),
@@ -51,10 +56,10 @@ TAB_MENU = [('do', LOUNGE), ask(3), pick(2), ask(3)]
 WITH_TAB = ARRIVED + [('restart', HOME)] + ARRIVED + [
     SHORTCUT, ('expect', 'table=3 2 4'), ('keep', 'friend4 chips folder'),
 ] + TAB_MENU
-RUSH = [pick(1), ('expect', 'packgame~cover 0 packed 0')]
+RUSH = [pick(1), ('expect', 'packgame~cover 0 packed 0'), song('bn4-04')]
 CONVERT = [pick(2), ask(2)]
 SHOP = WITH_TAB + RUSH
-ARCADE = WITH_TAB + CONVERT + [pick(1), ('expect', 'convert~ready at 2 1 hp 30 score 0 best 0 smash 0 chain 0')]
+ARCADE = WITH_TAB + CONVERT + [pick(1), ('expect', 'convert~ready at 2 1 hp 30 score 0 best 0 smash 0 chain 0'), song('bn5-25')]
 PAIR = ('do', 'press A; press RIGHT; press RIGHT; press A; wait 20')
 BROWSE = ENTER + [
     ('do', 'hold UP+RIGHT 248; wait 6; hold UP+LEFT 32; wait 12'),
@@ -63,9 +68,10 @@ BROWSE = ENTER + [
 OPEN_BOOKS = [('do', 'press A; wait 96'), ('expect', 'choice=1/3')]
 BACK_SHELF = [('do', 'wait 60; press B; wait 96'), ('expect', 'choice=1/3'), ('do', 'press B; wait 96'), FREE]
 
-LEAVE = [('do', 'press B; wait 36'), ('expect', 'chat=closed'), FREE, ('same', 'chips folder')]
-DODGE = ('do', 'press UP; hold A 1; wait 75; hold DOWN 1; wait 76; hold UP 1; wait 76; '
-              'hold DOWN 1; wait 2; hold DOWN 1; wait 73; hold UP 1; wait 70')
+LEAVE = [('do', 'press B; wait 36'), ('expect', 'chat=closed'), FREE, song('room'), ('same', 'chips folder')]
+# The song's next bar line is 67 frames away. A bar is 103, the step half way through it.
+DODGE = ('do', 'hold A 1; wait 117; hold LEFT 1; wait 102; hold RIGHT 1; wait 102; '
+              'hold RIGHT 1; wait 102; hold LEFT 1; wait 102; hold LEFT 1; wait 30')
 
 MANY = {
     'books': dict(
@@ -168,14 +174,30 @@ MANY = {
             ('do', 'press A; wait 130'), ask(2), pick(2), FREE, ('same', 'friend0 chips folder'),
         ]),
     'quake': dict(
-        GUARDS="Start in safety, dodge five slams, replay with a different opener and leave freely. Gregar alone needs no extra Navi sheet.",
-        START=HOME, STEPS=QUAKE + [
-            ('keep', 'friend1 hp zenny'), DODGE, ('expect', 'quake~wave 4 lane 1 safe 1'), ('expect', 'quake~hits 0'),
-            ('do', 'wait 90'), ask(2), pick(1), ('expect', 'quake~safe 1 age 0'), ('same', 'friend1 hp zenny'),
+        GUARDS="Dodge all five on the beat to GutsMan's own song, hear the Fanfare, replay with the opposite opener and leave freely.",
+        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [
+            ('keep', 'friend1 hp zenny'), DODGE, ('expect', 'quake~crash blow 4 lane 0 safe 0 hits 0 dodge'),
+            ('do', 'wait 40'), ('expect', 'quake~over'), song('bn4-1e'),
+            ask(2), song('room'), pick(1), ('expect', 'quake~ready blow 0 lane 1 safe 2 hits 0'), song('bn4-17'),
+            ('same', 'friend1 hp zenny'),
         ] + LEAVE),
     'hammer': dict(
-        GUARDS="GutsMan brings his hammer from BN4. Miss a safe row and leave the round while the next wave approaches.",
-        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [('do', 'press A; wait 90'), ('expect', 'quake~hits 1')] + LEAVE),
+        GUARDS="Moving before the start, holding a direction through the count and drumming ahead of the beat cannot dodge.",
+        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [
+            ('do', 'press LEFT'), ('expect', 'quake~ready blow 0 lane 1'),
+            ('do', 'hold LEFT+A 132'), ('expect', 'quake~crash blow 0 lane 1 safe 0 hits 1 late'),
+            ('do', 'wait 58; hold LEFT 1; wait 9; hold LEFT 1'), ('expect', 'quake~blow 1 lane 1 safe 0 hits 2 early'),
+            ('do', 'wait 16; hold LEFT 1'), ('expect', 'quake~step blow 1 lane 1 safe 0 hits 2 early'),
+        ] + LEAVE),
+    'quake-window': dict(
+        GUARDS="Nine frames either side of the beat count. A wrong direction, two directions or a late step miss. A miss still leaves a one-step escape.",
+        START=HOME, NEEDS=('bn4',), STEPS=QUAKE + [
+            ('do', 'hold A 1; wait 110; hold LEFT 1'), ('expect', 'quake~step blow 0 lane 0 safe 0 hits 0 dodge time 43'),
+            ('do', 'wait 119; hold RIGHT 1'), ('expect', 'quake~step blow 1 lane 1 safe 1 hits 0 dodge time 60'),
+            ('do', 'wait 92; hold LEFT 1'), ('expect', 'quake~step blow 2 lane 1 safe 2 hits 1 wrong'),
+            ('do', 'wait 102; hold LEFT+RIGHT 1'), ('expect', 'quake~step blow 3 lane 1 safe 2 hits 2 wrong'),
+            ('do', 'wait 113; hold LEFT 1'), ('expect', 'quake~crash blow 4 lane 1 safe 0 hits 3 late'),
+        ] + LEAVE),
     'patrol': dict(
         GUARDS="One gust moves all three Catacks. Remove the last one and try a fresh puzzle with Glide.",
         START=HOME, STEPS=PATROL + [
@@ -185,6 +207,13 @@ MANY = {
             ('expect', 'wind~tanks 3 4 2'),
             ('do', 'press A; wait 20; press UP; press A; wait 18'), ('expect', 'wind~tanks 5 7 0'),
             ('do', 'wait 80'), ask(2), pick(1), ('expect', 'wind~tanks 4 2 3'),
+        ] + LEAVE),
+    'options': dict(
+        GUARDS="Open Options from the touch menu in the middle of a game. The press that closes them doesn't walk away from it.",
+        START=HOME + ' --touch --size 960x540 --dpi 160 --taps 3000:770,122;3040:480,310', STEPS=PATROL + [
+            ('do', 'press UP; press A; wait 30'), ('expect', 'wind~lane 0 tanks 5 2 3'),
+            ('until', 'screen=options-display', 1500), ('do', 'wait 30; press B; wait 40'),
+            ('expect', 'screen=game'), ('expect', 'wind~lane 0 tanks 5 2 3'), song('bn6-07'),
         ] + LEAVE),
     'crew': dict(
         GUARDS="A rock blocks a spray. Rescue the Bot by facing and putting out three separate fires, with no change to the folder.",
@@ -312,14 +341,27 @@ MANY.update({
         ]),
 })
 
+REQUEST = [
+    ('keep', 'songs'),
+    ('do', GUEST), ask(3), pick(1), ask(2), pick(2), PAGED, FREE, ('expect', 'friend0~habit 2 close 1'),
+    ('do', GUEST), ask(3), pick(1), ask(2), pick(1),
+    ('expect', 'jukebox~row 1 of 1'), ('do', 'wait 40; press A; wait 80'), ('expect', 'requestsong=20 playing 1'),
+]
 MANY['roll-radio'] = dict(
     GUARDS="Even without an album Roll can play the room's song. She remembers the request, and the PET gains no recording.",
-    START=FLAG + 'hp --dev friends=2', STEPS=[SHORTCUT, ('expect', 'table=0 -1 -1'), ('keep', 'songs'),
-        ('do', GUEST), ask(3), pick(1), ask(2), pick(2), PAGED, FREE, ('expect', 'friend0~habit 2 close 1'),
-        ('do', GUEST), ask(3), pick(1), ask(2), pick(1),
-        ('expect', 'jukebox~row 1 of 1'), ('do', 'wait 40; press A; wait 80'), ('expect', 'requestsong=20 playing 1'),
+    START=FLAG + 'hp --dev friends=2', STEPS=[SHORTCUT, ('expect', 'table=0 -1 -1')] + REQUEST + [
         ('do', 'press R; wait 200'), ('expect', "place=Lan's HP"), ('same', 'songs'),
         ('do', 'hold UP+RIGHT 35; wait 200'), ('expect', 'requestsong=20 playing 1'), ('same', 'songs'),
+    ])
+# After school, Roll and GutsMan sit at the same table.
+RINGSIDE = play(READING, 'quake~ready blow 0', 'bn4-17') + [('expect', 'requestsong=20 playing 0')]
+MANY['quake-radio'] = dict(
+    GUARDS="Roll leaves the stage to GutsMan's song. Her request comes back after walking away or finishing the bout.",
+    START=MANY['school-first']['START'], NEEDS=('bn4',), STEPS=MANY['school-first']['STEPS'] + REQUEST + RINGSIDE + [
+        ('do', 'hold A 1; wait 90'), ('expect', 'quake~guts blow 0'), ('do', 'press B; wait 60'), FREE,
+        ('expect', 'requestsong=20 playing 1'), song('request'), ('same', 'songs'),
+    ] + RINGSIDE + [
+        ('do', 'press A; wait 680'), ask(2), pick(2), FREE, ('expect', 'requestsong=20 playing 1'), song('request'), ('same', 'songs'),
     ])
 CLUB_INVITE = ENTER + [
         ('do', GUEST), ask(3), pick(1), ask(2), pick(1), PAGED, FREE, ('expect', 'friend1~habit 1 close 1'),
@@ -395,7 +437,7 @@ MANY['rescue-mail'] = dict(
            ('restart', FLAG + 'hp'), ('do', 'wait 160'), ('expect', 'mail=3 unread 1')])
 MANY['rescue-front'] = dict(
     GUARDS="GutsMan takes the Gunner. He waits for MegaMan on the guardian floor and brings two different Navis back up on later floors.",
-    START=DRILL, STEPS=MEET + TEAM + START_DRILL + [
+    START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + START_DRILL + [
         ('expect', 'enemypanels=52+12+62'), ('expect', 'enemyhp=3'),
     ] + SWING + [
         ('expect', 'hammer~hit target 133'), ('expect', 'patrolface=right'),
@@ -411,7 +453,7 @@ MANY['rescue-front'] = dict(
     ]])
 MANY['rescue-rear'] = dict(
     GUARDS="The mirrored field starts with MegaMan facing the two Gunners. GutsMan clears only the Mettaur.",
-    START=DRILL, STEPS=MEET + TEAM + [('do', 'press DOWN; wait 30')] + START_DRILL + [
+    START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + [('do', 'press DOWN; wait 30')] + START_DRILL + [
         ('expect', 'enemypanels=21+62+13'), ('expect', 'enemyhp=3'),
     ] + SWING + [
         ('expect', 'hammer~hit target 1 tick'), ('expect', 'patrolface=left'),
@@ -420,7 +462,7 @@ MANY['rescue-rear'] = dict(
     ])
 MANY['rescue-practice'] = dict(
     GUARDS="Pass on the exercise, try it and lose. The club stays for a retry without charging the run.",
-    START=DRILL.replace('onehit', 'fragile'), STEPS=MEET + TEAM + [
+    START=DRILL.replace('onehit', 'fragile'), NEEDS=('bn4',), STEPS=MEET + TEAM + [
         ('do', 'wait 60; press B; wait 60'), FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
         HELLO, ask(3),
     ] + START_DRILL + [
@@ -441,7 +483,97 @@ MANY['rescue-off'] = dict(
 
 MANY['rescue-leave'] = dict(
     GUARDS="Leaving from the first Custom screen cancels the hammer and leaves the exercise open.",
-    START=DRILL, STEPS=MEET + TEAM + START_DRILL + [
+    START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + START_DRILL + [
         ('do', 'wait 60; press L; wait 60'), RESULT, ('expect', 'hammer~ready target 133 tick 0'),
         PAGED, FREE, ('expect', 'patrol~waiting'), ('same', GEAR),
+    ])
+
+# The first trip mixes replies. The next one must not overwrite
+# either earlier job or make a visit to the cafe a requirement.
+JOBS = DIVE + ',friends=5'
+CAFE = FLAG + 'CYBERWORLD_STATE_POS=1 hp --dev friends=5'
+
+
+def shifts(reply):
+    steps = []
+    memories = {}
+    for who, name, depth in [(0, 'Roll', 1), (2, 'Glide', 4), (3, "Mick's Navi", 1), (4, "Tab's Navi", 4)]:
+        if steps:
+            steps += [('restart', DIVE.replace('depth 1', f'depth {depth}'))]
+        steps += MEET + [
+            ('expect', f'duty={name} project 0'), ('keep', GEAR), HELLO, ask(2),
+            pick(reply), PAGED, FREE, ('same', GEAR),
+            ('restart', DIVE.replace('depth 1', f'depth {depth + 9}')),
+        ] + MEET + [
+            ('expect', f'duty={name} project {2 + reply}'), ('keep', GEAR), HELLO,
+            ('expect', 'patrol~conversation'), PAGED, FREE, ('same', GEAR),
+        ]
+        memories[who] = 4 + reply
+        reply = 3 - reply
+    steps += [('restart', CAFE), SHORTCUT, ('expect', 'table=1 3 2')]
+    for who, stage in memories.items():
+        steps.append(('expect', f'friend{who}~close 4 project {stage}'))
+    for who, seat in [(3, READING), (2, LOUNGE), (4, LOUNGE), (0, LOUNGE)]:
+        if who in (4, 0):
+            steps += [('restart', CAFE), SHORTCUT]
+        steps += [('do', seat), ask(3), ('do', 'press B; wait 45'), FREE,
+                  ('expect', f'friend{who}~project {memories[who] + 2}')]
+    return steps + [('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
+        ('expect', f'duty=Roll project {memories[0] + 2}'), HELLO, PAGED, FREE,
+    ]
+
+
+for choice in (1, 2):
+    MANY[f'duty-{choice}'] = dict(
+        GUARDS="Each pair remembers its own reply at depth, across restarts and at its table. The two later shifts get their turn.",
+        START=JOBS, NEEDS=('bn4', 'bn5'), STEPS=shifts(choice))
+
+MANY['duty-decline'] = dict(
+    GUARDS="Walk past Roll, come back, cancel on the question and talk again. Neither attempt spends the choice.",
+    START=JOBS, STEPS=MEET + [('expect', 'duty=Roll project 0'), ('restart', JOBS)] + MEET + [
+        ('keep', GEAR), HELLO, ask(2), ('do', 'wait 60; press B; wait 75'), FREE,
+        ('expect', 'patrol~duty'), ('expect', 'duty=Roll project 0'), ('same', GEAR),
+        ('do', 'press A; wait 80'), ask(2), pick(2), PAGED, FREE,
+        ('restart', DIVE.replace('depth 1', 'depth 10')),
+    ] + MEET + [('expect', 'duty=Roll project 4')])
+
+# Play the actual confidence, then meet the operator. Nobody with
+# the same schoolroom or shop gets the call on their friend's behalf.
+def call(who, first, second, town, depth, name):
+    retry = []
+    if who == 0:
+        retry = [('expect', 'chat=open'), ('expect', 'friends~next 0'), ('restart', FLAG + 'room')] + WALK[:6] + town
+    return dict(
+        GUARDS=f"Lan follows up in person. Dad calls the right pair and {name} has a job on the next dive.",
+        START=ROLL if who == 0 else FLAG + 'hp --dev friends=3',
+        STEPS=([('restart', FLAG + 'hp')] if who == 4 else []) + [
+            SHORTCUT, ('do', first), ask(3), pick(1), ask(2), pick(1), PAGED, FREE, ('expect', f'friend{who}~close 1'),
+            ('restart', FLAG + 'hp'), SHORTCUT, ('do', second), ask(3), pick(1), ask(2), pick(1), PAGED, FREE,
+            ('expect', f'friend{who}~close 3'), ('restart', FLAG + 'room'),
+        ] + WALK[:6] + town + retry + [
+            ('expect', 'chat=open'), PAGED, FREE, ('expect', f'friends~next {who + 1}'),
+            ('restart', DIVE.replace('depth 1', f'depth {depth}')),
+        ] + MEET + [('expect', f'duty={name} project 2')])
+
+
+MANY['call-roll'] = call(0, GUEST, GUEST, [WALK[6]], 1, 'Roll')
+MANY['call-glide'] = call(2, LOUNGE, READING, YAI, 4, 'Glide')
+MANY['call-mick'] = call(3, READING, GUEST, SCHOOL + [DESK], 1, "Mick's Navi")
+MANY['call-tab'] = call(4, LOUNGE, READING, YAI, 4, "Tab's Navi")
+
+
+MANY['duty-rotate'] = dict(
+    GUARDS="Roll can wait without blocking Mick. Another dive can start his lesson while her answer is still pending.",
+    START=JOBS, STEPS=MEET + [
+        ('expect', 'duty=Roll project 0'), HELLO, ask(2), pick(1), PAGED, FREE,
+        ('restart', DIVE.replace('seed 2', 'seed 3')),
+    ] + MEET + [
+        ('expect', "duty=Mick's Navi project 0"), HELLO, ask(2), pick(2), PAGED, FREE,
+        ('restart', DIVE.replace('depth 1', 'depth 10')),
+    ] + MEET + [('expect', 'duty=Roll project 3'), HELLO, PAGED, FREE,
+                ('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
+        ('expect', "duty=Mick's Navi project 4"), HELLO, PAGED, FREE, ('restart', CAFE), SHORTCUT,
+        ('do', READING), ('expect', 'chat=open'), ('restart', CAFE), SHORTCUT,
+        ('expect', 'friend3~project 6'), ('do', GUEST), ask(3), ('do', 'press B; wait 45'), FREE,
+        ('expect', 'friend3~project 8'),
     ])

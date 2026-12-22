@@ -245,6 +245,26 @@ player’s Red Sun, Gregar and Double Team DS cartridges.
 | DarkNeo (`BN4_DARKNEO_PA`, `BN4_DARKNEO_ANLY`, `BN4_DARKNEO_OBJECT`, `BN4_DARKNEO_SPAWN`, `BN4_DARKNEO_ARM`, `BN4_DARKNEO_SHOT`) | 0x080211C4, 0x080211CE, 0x080EA668, 0x080CB6E4, 0x080CB496, 0x080E11A8 | Follow recipe ids 216, 211 and 301 or 306 from 0x0801F4B2 to support 0x46 and object 0x78. Check the arm table at 0x080CD524, kinds 0x1E and 0x2E. The two paired tests select 320 in BN4 and 605 in Gregar. Bass’s sprite takes 65,464 bytes in a 65,536-byte room. |
 | FirePlus and BlakWeap cards | BN4 records 285 and 289, Gregar records 68 and 175 | Check the equal image and palette pointers at +0x24 and +0x28 and the seven-byte empty description entries in the high archive. Read Gregar’s GrasSeed and BusterUp icon, picture and palette through its chip table. The effects are the grass field in the FirePlus replay and the Speed, Charge and HP drain in both BlakWeap tests. Check that the ordinary catalogue includes both ids in the live content report. |
 
+## GutsMan's hammer
+
+What [Guts Quake](../game/netcafe.md#guts-quake) plays. The names are
+in `src/emu/bn4_battle.h`. GutsMan's routine and tables, the camera's
+shake and the debris have rows of their own above.
+
+| Entry | Location | How to locate and check it |
+| --- | --- | --- |
+| The swing (`BN4_GUTS_HAMMER`, `BN4_GUTS_SWING`) | `0x080F052C`, animation 0x0A of list 2 sprite 2 | GutsMan's state table at `0x080B7458` ends in MegaMan's states 67 to 70. The second, `0x080F050A`, runs two steps from the table at `0x080F0524`. The first stores animation 0x0A at the object's +0x10 and counts down from 0x28. At 0x14 it spawns the quake through `0x080D0894`. The second waits 0x1E ticks. |
+| The quake (`BN4_GUTS_QUAKE`, `BN4_SOUND_QUAKE`) | `0x080D058E`, sound 0xA2 | The first tick plays the sound at `0x080D0598`, calls `BN4_CAMERA_SHAKE_SET` with strength 1 for 0x28 ticks and cracks panels through `0x080D05FE`. After 0x1E more it spawns the rocks at `0x080D06BE`. |
+| A rock (`BN4_GUTS_ROCK`, `BN4_ROCK_SPRITE`) | `0x080D08DC`, list 4 sprite 0x0E | The init stores 0xA0 pixels as the height at +0x3C and loads the sprite with r1 0x10 and r2 0x0E. Its animation 0 is the whole rock, 1 a half. |
+| Its fall (`BN4_GUTS_ROCK_FALL`) | `0x080D09A0` | Each tick adds 0x1000, a sixteenth of a pixel, to the speed at +0x48 and takes the speed off the height. Once the height's whole part at +0x3E is under 0x1E the rock can strike. |
+| Its break (`BN4_GUTS_ROCK_BREAK`, `BN4_SOUND_ROCK`) | `0x080D09E8`, sound 0xA3 | Two calls of `BN4_SPAWN_DEBRIS` take their speeds from `0x080D0A20`, eight bytes each. Read 0.5 and -0.5 across, 2.5 and 3 upwards in 16.16. The sound plays at `0x080D0A16`. |
+
+Read with capstone in Red Sun and heard and seen in the game. Guts
+Quake keeps the picture and the order and moves the times onto the
+beats of song 0x17. Its rocks start lower and land sooner. Compare a
+whole bout on [both editions](../research/sources.md#battle-network-4-3-november-2026)
+frame by frame.
+
 ## Blue Moon
 
 The other US edition is a source for the same [BN4 slot](../multirom/how-it-is-built.md).

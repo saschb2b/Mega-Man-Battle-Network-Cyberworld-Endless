@@ -141,6 +141,18 @@
 #define BN4_T4_DEBRIS     0x09        /* the fourth kind's 0x09, a rock's debris: its spawner BN4_SPAWN_DEBRIS (r6, r7 its speeds into */
 #define BN4_SPAWN_DEBRIS  0x080E29F8u /* ... +0x40, +0x48; BN6's 0x080E23C0, the same bytes but the spawn's bl), its init */
 #define BN4_DEBRIS_INIT   0x080E2934u /* ... setting up sprite list 4 0x0E (0x080E2942), BN6's twin 0x080E22FC its own list 4 5 */
+/* His hammer and what it shakes loose, as Guts Quake plays them (src/director/guts_quake_draw.c; docs/rom/bn4.md, GutsMan's
+ * hammer): */
+#define BN4_GUTS_HAMMER   0x080F052Cu /* his hammer's state: his sprite's BN4_GUTS_SWING for 40 frames, the quake's object spawned halfway */
+#define BN4_GUTS_QUAKE    0x080D058Eu /* ... the quake: BN4_SOUND_QUAKE, the camera shaken at strength 1 for 40 frames, panels cracked, the
+                                       * rocks spawned 30 frames later */
+#define BN4_GUTS_ROCK     0x080D08DCu /* a rock: sprite list 4's BN4_ROCK_SPRITE, whole, 160 pixels over its panel, ... */
+#define BN4_GUTS_ROCK_FALL 0x080D09A0u /* ... a 16th of a pixel a frame faster each frame, striking from 30 pixels up (cmp r0,#0x1e), ... */
+#define BN4_GUTS_ROCK_BREAK 0x080D09E8u /* ... then two halves (BN4_SPAWN_DEBRIS by the speeds at 0x080D0A20) and BN4_SOUND_ROCK */
+#define BN4_ROCK_SPRITE   0x0E        /* the rock: its animation 0 whole, 1 one of the halves */
+#define BN4_GUTS_SWING    0x0A        /* GutsMan's animation (list 2 number 2): up, held, down, the hammer standing in the floor */
+#define BN4_SOUND_QUAKE   0xA2        /* (movs r0,#0xa2; bl BN4_PLAY_SOUND at 0x080D0598) */
+#define BN4_SOUND_ROCK    0xA3        /* (... #0xa3 at 0x080D0A14) */
 
 /* A collision data's frame of hits, by the attack's element (0 none, 1 Fire, 2 Aqua, 3 Elec, 4 Wood), five u16 each, BN6's
  * twins by the code that writes and sums them (docs/rom/bn4.md, What a hit leaves the struck, by element): */

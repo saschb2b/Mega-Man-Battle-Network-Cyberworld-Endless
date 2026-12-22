@@ -42,6 +42,10 @@
 #define BN4_FREE_BRACKET_WON  0x08045320u /* the Free Tournament's bracket, MegaMan its winner (its message 0x10): plays BN4_SONG_CHAMPION, */
 #define BN4_SONG_CHAMPION     0x1F        /* ... which the tournaments' stages (maps 0x02:3, 0x03:3, 0x04:4) start in their scenes too */
 
+/* Two of BN4_MAP_MUSIC's songs, as docs/game/pet.md, The Jukebox, places them */
+#define BN4_SONG_INDOORS      0x03        /* group 0x00's houses */
+#define BN4_SONG_ELECTOWN     0x04        /* group 0x01, the street of shops */
+
 /* A warp, as a script's 0x48 asks it (the research's way to each map group in romlab: docs/rom/bn4.md) */
 #define BN4_WARP_SET          0x08005664u /* r0 a list of warps, 16 bytes each (group, map, 0, its fade; x, y, z as words), r1 the one */
 #define BN4_WARP              0x08005572u /* ... then this, r0 the script's byte: the map's fade and the warp begun */

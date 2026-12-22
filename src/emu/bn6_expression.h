@@ -17,6 +17,7 @@
                                              list x 4 (BN6_OW_NPC_LIST on the net), r4 its number (PETNaviToNPCSpriteTable's, 0x37 MegaMan's);
                                              it runs again where BN6_PLAYER_MAIN is set to 0 */
 #define BN6_OW_NPC_LIST       0x18        /* sprite_load's list x 4: list 6, the Navis and Mr. Progs */
+#define BN6_OW_MICK_PALETTE   10          /* red NormalNavi, field palette for sprite 0x57 (docs/rom/world.md) */
 /* An object's sprite (bn6f's ObjectSprite), at the object less the low
  * four bits of the header's byte BN6_OBJ_SPRITE_AT, as sprite_setColorShader
  * finds it */
@@ -82,6 +83,7 @@
 #define BN6_FX_BURST_OBJECT     0x6B   /* the battle's type-4 object that shows it at a fighter's head, its Param1 the animation */
 #define BN6_FX_BURST_CODE       0x080E93BCu /* ... its routine (bn6f t4_0x6b_80E807C); its sprite loaded at 0x080E93DC */
 #define BN6_FX_BURST_SPAWN      0x080E9464u /* ... its spawner (bn6f sub_80E8124), a counter hit's at 0x0801A42E (CollisionData +0x74) */
+#define BN6_FX_SMOKE            0x02   /* sprite list 5's grey puffs, 2 animations of 8 frames (16 long): 0 small, 1 large */
 #define BN6_FX_SPARKLE          0x05   /* sprite list 5's white and blue bursts, 14 animations: 0, 8 and 9 small star bursts, 7 "TRAP!" */
 #define BN6_FX_GREEN_SPARKLE    0x15   /* sprite list 5's green sparkles, 4 animations: 0 and 1 a ring looping, 3 a ring then a flash */
 #define BN6_BATTLE_ROLL         0x50   /* sprite list 3's Roll (LZ77, 7864 bytes): her animation 4 is a heart, 1 frame */

@@ -18,6 +18,11 @@ typedef struct {
 	const char *option[3];
 } FriendTalk;
 
+typedef struct {
+	const char *call, *question, *option[2], *reply[2], *reunion[2], *cafe[2], *later[2];
+} FriendDuty;
+extern const FriendDuty friend_duty[FRIEND_COUNT];
+
 const char *friend_name(int who);
 enum WindCall {
 	WIND_READY, WIND_GUST, WIND_STEADY, WIND_CAUTION, WIND_HIGH, WIND_MIDDLE, WIND_LOW,

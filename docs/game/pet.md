@@ -366,6 +366,10 @@ the run.
 logs in on BN5's areas, Area Liberated as a dark layer is won, One-Turn
 Win at a liberation's battle won in its first turn.
 
+**In the café**, seven of these songs belong to the
+[small games](netcafe.md#music-and-wipes), each picked by the place it
+plays in its own game. They need no recording and add none.
+
 ## How the entries are taken over
 
 The key items' names and descriptions and the mails' senders, subjects

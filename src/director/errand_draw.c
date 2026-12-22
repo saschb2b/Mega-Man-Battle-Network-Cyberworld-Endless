@@ -40,7 +40,7 @@ static void operator_view(const CafeGame *g, int x, int y, int count) {
 	bool working = call == CREW_PUMP;
 	int strain = working && t < IMPACT ? t * (IMPACT - t) / 12 : 0;
 	int flinch = call == CREW_BLOCK && t && t < 16 ? 2 * (t / 2 % 2) - 1 : 0;
-	int hop = g->finish && t < 20 ? t * (20 - t) / 45 : 0;
+	int hop = g->finish ? cafe_cheer(t) / 3 : 0;
 	const char *words = friend_crew(call);
 	cafe_call(g->face, x + 215 + flinch - strain, y + 27 - hop, t || g->turn ? g->tick : 0);
 	cafe_title(x + 142, y + 4, "Fire Crew");
@@ -194,6 +194,7 @@ void crew_draw(const CafeGame *g, int x, int y) {
 			int step = g->crew.step;
 			cafe_mega(u - dx * 40 * step / 6, v - g->crew.dy * STEP_Y * step / 6, 4, (6 - step) / 2, dx < 0);
 		} else if (g->age && !g->finish) cafe_mega(u, v, 12, 1, dx < 0);
+		else if (g->finish) cafe_mega_cheer(u, v, g->age, dx < 0);
 		else cafe_mega(u, v, 0, 0, dx < 0);
 	}
 	if (g->finish) cafe_burst(u, v - 10, g->age, false);
@@ -274,7 +275,7 @@ static void showcase(int x, int y) {
 static void seller(const CafeGame *g, int x, int y) {
 	int t = g->age;
 	if (g->finish == MISSED && t < 14) cafe_clerk(x + 10, y + 6, CLERK_STARTLED, t / 2);
-	else if (g->finish == WON && t < 16) cafe_clerk(x + 4, y + 2, CLERK_TOSS, t / 4);
+	else if (g->finish == WON && t % 40 < 16) cafe_clerk(x + 4, y + 2, CLERK_TOSS, t % 40 / 4);
 	else if (g->shop.fold) cafe_clerk(x, y, CLERK_BEND, (12 - g->shop.fold) / 3);
 	else if (!g->finish && t) {
 		if (t < 5) cafe_clerk(x, y + 3, CLERK_BEND, 1);
@@ -300,7 +301,7 @@ static void clerks(const CafeGame *g, int x, int y) {
 	showcase(x, y + 54);
 	register_draw(g, x + 24, y + 46);
 	int t = g->age;
-	int hop = g->finish == WON && t < 20 ? t * (20 - t) / 15 : 0;
+	int hop = g->finish == WON ? cafe_cheer(t) : 0;
 	int shake = g->finish == MISSED && t < 18 ? (t / 2 % 2 ? 3 : -3) : 0;
 	int lean = !g->finish && t ? t * (PACK - t) / 16 : 0;
 	cafe_call(g->face, x + 208 + shake - lean, y + 34 - hop + lean / 2, lean ? 0 : g->tick);

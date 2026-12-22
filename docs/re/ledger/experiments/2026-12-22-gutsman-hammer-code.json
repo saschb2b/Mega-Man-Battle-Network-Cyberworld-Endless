@@ -1,0 +1,8 @@
+{
+  "feature": "BN4 Red Sun's ROM",
+  "date": "2026-12-22",
+  "name": "What GutsMan’s hammer shakes loose, read from his state",
+  "result": "State 0x080F050A swings for 40 ticks and spawns the quake at the twentieth. The quake at 0x080D058E plays 0xA2, shakes the camera, cracks panels and spawns rocks 30 ticks later. A rock at 0x080D08DC starts 160 pixels up, gains a sixteenth of a pixel a tick each tick, strikes under 30 pixels and throws two halves with 0xA3.",
+  "meaning": "Guts Quake uses the original cause and effect with BN4’s sprite, sounds and break. Only the times move onto the song’s beats.",
+  "link": "../rom/bn4.md#gutsmans-hammer"
+}

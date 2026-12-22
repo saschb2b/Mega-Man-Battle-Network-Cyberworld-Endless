@@ -19,7 +19,7 @@ bool mp2k_init(void);
 /* A song of BN6's song table on the player the table names (m4aSongNumStart) */
 void mp2k_song_start(int song);
 /* The player that plays `song` faded out over 16 x `speed` frames
- * (m4aMPlayFadeOut) */
+ * (m4aMPlayFadeOut), a fade under way going on at that speed */
 void mp2k_song_fade(int song, int speed);
 /* Whether `song`'s player plays a song; whether anything sounds at all
  * (a player playing, a channel still on) */

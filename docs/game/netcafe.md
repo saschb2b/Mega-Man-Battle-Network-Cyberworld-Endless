@@ -9,6 +9,11 @@ sources:
   - id: brief
     resource: "Owner’s request of 21 December 2026 for friendship progression, friends’ own plans and a café through a second portal near the Virus Den"
     author: human:saschb2b
+  - resource: "Owner’s decision of 22 December 2026 to dodge each of GutsMan’s punches with one timed step"
+    author: human:saschb2b
+  - id: review
+    resource: "Owner’s review of 22 December 2026: a hazard has to come from somewhere and never pass through MegaMan, nothing counts down in beeps, and every small game needs music"
+    author: human:saschb2b
   - id: research
     resource: "docs/research/friendship-in-games.md and docs/research/lan-and-friends.md"
     title: "BN6 NetCafes, the school friends and their ambitions, and how other games develop friendships"
@@ -96,15 +101,16 @@ exercise near a layer entrance. The new kid volunteers for the drill.
 Later GutsMan comes back for MegaMan himself, and they cross paths
 again as he guides other travellers up from the depths.
 
-[Why Dad calls each friend](last-one-back.md#why-dad-calls-each-friend)
-connects each pair’s plans to a job in the deep Net. Only the rescue
-patrol is playable in this pass.
+## Catch up after a shift
 
-For the next friendship, start with something the writer would
-only tell Lan. Give the Navi a different part of the story to
-notice. Let an ordinary object carry the memory across visits.
-Mayl's first interview question and the spare line on Yai's guest
-list are possible starting points.
+[Dad calls the other four pairs](last-one-back.md#when-to-look-for-them)
+when Lan follows up in person. Listen in on Roll’s night phone,
+help Glide check a sign, join Mick’s night class or mind the last
+counter with Tab’s Navi. The way MegaMan helps changes the next
+meeting deeper down. Finish a conversation at the table to hear
+what came of it. A saved seat, a different habit or a new dive
+won’t erase the answer. A promised report about a battle comes
+first. Talk to the guest again for the rest of the story.
 
 ## The room
 
@@ -146,7 +152,7 @@ no prizes and never change what friends have promised each other.
 | Guest | Game | How to play |
 | --- | --- | --- |
 | Roll | Net Tag | Watch the heart after Roll’s first step. Pick a side with left or right or the middle jump with up or down. A commits. Meet her at the crossing to tag her, then pick a different crossing from the one she guards. |
-| GutsMan | Guts Quake | A starts the bout. Watch GutsMan raise his fist. Move up or down to the row without cracks before each of five slams. The lamps keep score. |
+| GutsMan | Guts Quake | Start the count with A. The blue panel is the safe one. Tap left or right on STEP to get there before the rocks land. Dodge all five to win. |
 | Glide | Wind Patrol | Watch Glide's gate calls. Up or down chooses a bridge. A blows one Catack back three panels. The others advance one. Clear each bridge before a Catack reaches red. |
 | Mick's Navi | Fire Crew | Mick’s Navi works the pump. Move with the pad. Face a fire and press A to spray. A rock stops the stream. Put out all three fires to save the Academy Bot. |
 | Tab's Navi | Rush Order | Match the icons on the slip with the chips in the case. A covers it. Choose with left and right and pack with A in the order shown. |
@@ -157,6 +163,69 @@ friends at the table take turns picking up orders for their
 operators. Each brings a different set of chips. MegaMan scans
 each one at the register. A rejected chip bounces back beside
 the slip so the two symbols can be compared.
+
+### Guts Quake
+
+A practice bout in BN4's Den Dome. One blow takes one bar of
+**Tournament Bout**, the song BN4 plays for its matches there.
+
+| Beat | What happens |
+| --- | --- |
+| **GUTS!** | GutsMan swings the hammer over his head. The panels about to be hit turn yellow. The one beside MegaMan turns blue, with the key to press in front of it. |
+| **BAM!** | The hammer comes down. The floor shakes, rocks drop from the roof and their shadows spread over the yellow panels. |
+| **STEP!** | The corners closing in on the blue panel meet. Tap now. |
+| **CRASH!** | The rocks land beside MegaMan and break in two. |
+
+The song is the only count. No sound counts down to a blow.[^review]
+The four words light up in turn, so the picture is enough when the
+sound is off.
+
+One fresh tap commits the dodge. It counts within nine frames of the
+beat and is PERFECT within three. An early, late or wrong step costs
+the lamp and the rock finds his helmet. Keep going. The next blow aims
+at the column MegaMan is standing in and always leaves the one beside
+it free. GutsMan changes the pattern for a rematch.
+
+The rocks fall down the screen and MegaMan steps across it. None lands
+in front of him, so nothing passes through him on its way. If the
+touch menu interrupts a blow, it starts over on a new bar line after
+two beats of READY and GO. A device too slow for sixty frames a second
+skips the ones it missed, so the blows stay on the song's beat.
+
+The hammer, the quake, the rocks and both sounds are
+[BN4's own](../rom/bn4.md#gutsmans-hammer).
+
+### Music and wipes
+
+Every small game plays a song of its own from the player's
+cartridges.[^review] Pick one for a new game before building it.
+
+| Game | Song | What it has to do with it |
+| --- | --- | --- |
+| Net Tag | The Net, BN4 | A race across Sky Area |
+| Guts Quake | Tournament Bout, BN4 | A match at the Den Dome, and its beat |
+| Wind Patrol | Sky Town, BN6 | Bridges high over the Net |
+| Fire Crew | Robot Control, BN6 | The Academy Bot's own Comp |
+| Rush Order | ElecTown, BN4 | A morning behind the till in a street of shops |
+| Cafe Shift | Indoors, BN4 | Everybody at home |
+| Energy Converter | BN1 Battle, Double Team DS | An old arcade cabinet |
+
+The scene wipes in over the café as the song starts. The room's own
+song waits where it was. A win plays that cartridge's Fanfare while
+the winner cheers. Any other result gets a short cue and the song dies
+away while the result is up. A or B moves on once it has registered.
+Then the café wipes back in with its own music. Between two songs it's
+never quiet for longer than that wipe. A song Roll was playing on
+request starts again from the top.
+
+Two games end without a verdict. OVERFLOW keeps the cabinet's song on
+until A, so there's time to read the score. Cafe Shift plays through
+the first sip. Both fade out with the wipe.
+
+The songs follow the music volume, the sounds the effects'. With the
+music turned off a win plays the item jingle in place of the Fanfare.
+The state's `cafemusic` line names the song, `room` or `request` for
+the [scenarios](../devtools/scenarios.md).
 
 ## Cafe Shift
 
@@ -370,9 +439,8 @@ game described above.
 * [Roll challenges MegaMan to tag](../research/lan-and-friends.md#what-to-listen-for)
   before a tournament in Red Sun. This time they swap roles.
 * [GutsMan's hammer](https://gamefaqs.gamespot.com/pc/402921-mega-man-battle-network-legacy-collection/faqs/49840/boss-data)
-  gives the player a reason to watch the ground. With BN4 alongside
-  Gregar he winds up and strikes in person. With Gregar alone,
-  he works a punching machine from the big screen.
+  gives the player a reason to watch the ground. His windup and
+  strike come from the player’s copy of Red Sun or Blue Moon.
 * Glide gets to try his [advice on the ACDC BBS](../research/lan-and-friends.md)
   about using Wind on Catacks. Nobody has to rush an answer.
 * [Mick's Navi worries about Mick in the fire](../research/lan-and-friends.md#mick-and-tab-already-have-a-life-in-central-town)
@@ -430,6 +498,7 @@ pointless, work on the company before adding another game.
   [typed seeds](meta/seeded-runs.md) and [weekly competition](meta/weekly-net.md)
   play the same with a full café and an empty one.
 
+[^review]: The owner's review of the first rhythm version. Its shockwave appeared at the ropes, slid along the floor and passed through MegaMan while beeps counted down to it.
 [^brief]: The owner's idea is a personal meeting place on the Net with casual conversation and games, alongside scripted outings.
 [^research]: [Friendships between adventures](../research/friendship-in-games.md) covers the café, ambitions and comparisons. [Lan's friends](../research/lan-and-friends.md) covers Dex's little brother, the two school groups and the Navis' voices.
 [^pitch]: Original draft scenes and dialogue. See the first section for the current rules.

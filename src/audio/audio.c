@@ -14,6 +14,7 @@
 #include "gba_sound.h"
 #include "intro_chime.h"
 #include "mp2k.h"
+#include "platform.h"
 #include "rom.h"
 #include "sound_filter.h"
 #include "sound_heard.h"
@@ -60,9 +61,18 @@ static bool in_ring;
 #define GBA_LINES 228
 static int8_t ds_late[2][704];
 
+/* A small game's song (audio_theme_start) and the frames it has played,
+ * counted where they are mixed, for the frame's thread to keep time by */
+static struct { bool on; int rom, song, share; } theme;
+static SDL_atomic_t theme_frames;
+
 static void engine_frame(void) {
-	int louder = louder_level();
-	mp2k_shares_set(sound_heard_share(music_level(), louder), sound_heard_share(sound_heard_effects(), louder));
+	int louder = louder_level(), music = sound_heard_share(music_level(), louder);
+	if (theme.on) {
+		music = music * theme.share / SOUND_SHARE_ALL;
+		SDL_AtomicAdd(&theme_frames, 1);
+	}
+	mp2k_shares_set(music, sound_heard_share(sound_heard_effects(), louder));
 	mp2k_frame();
 	int n = mp2k_per_frame();
 	if (in_ring) {
@@ -355,6 +365,53 @@ void audio_song_fade(int rom, int song, int speed) {
 	mp2k_song_fade_in(rom, song, speed);
 	unlock();
 }
+
+/* (a cartridge's song or sound, for the captures: the frame it begins on) */
+static void log_start(const char *what, int rom, int id) {
+	if (getenv("CYBERWORLD_SFX_LOG"))
+		fprintf(stderr, "%s %llu %#x rom %d\n", what, (unsigned long long)audio_log_frame, id, rom);
+}
+
+void audio_sfx_from(int rom, int id) {
+	log_start("sfx", rom, id);
+	if (!dev && !offline) return;
+	lock();
+	mp2k_song_start_in(rom, id);
+	unlock();
+}
+
+void audio_theme_start(int rom, int song, int share) {
+	log_start("theme", rom, song);
+	if (!dev && !offline) return;
+	lock();
+	printf("music: song %#x of rom %d\n", song, rom);
+	mp2k_song_start_in(rom, song);
+	gba_sound_pace(OUT_RATE / 60);
+	theme.on = true;
+	theme.rom = rom;
+	theme.song = song;
+	theme.share = share;
+	asked = false;
+	SDL_AtomicSet(&theme_frames, 0);
+	unlock();
+}
+
+void audio_theme_fade(int speed) {
+	if (theme.on) audio_song_fade(theme.rom, theme.song, speed);
+}
+
+void audio_theme_stop(void) {
+	if (!theme.on) return;
+	log_start("theme end", theme.rom, theme.song);
+	lock();
+	mp2k_song_stop_in(theme.rom, theme.song);
+	gba_sound_pace(0);
+	theme.on = false;
+	unlock();
+}
+
+/* (a headless run is not held to the clock its device keeps) */
+int audio_theme_frame(void) { return theme.on && (offline || !P.headless) ? SDL_AtomicGet(&theme_frames) : -1; }
 
 int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks) {
 	*tracks = 0;

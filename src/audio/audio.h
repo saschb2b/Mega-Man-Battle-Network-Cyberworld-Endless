@@ -61,7 +61,20 @@ void audio_song_start(int rom, int song);
 void audio_song_stop(int rom, int song);
 void audio_song_fade(int rom, int song, int speed);
 int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks);
-/* ... into a WAV file */
+/* A sound of ROM `rom`'s own, by its number there, at the effects' volume */
+void audio_sfx_from(int rom, int id);
+/* A small game's own music (src/director/cafe_music.c): a song begun from
+ * its top at the music's volume, unlike the Jukebox's, and at `share`
+ * 256ths of it, for a cartridge that mixes louder than BN6 (rom.h's
+ * numbers as above). Its GBA frame is the loop's sixtieth of a second, not
+ * 1/59.73, so a game's own count and the song keep step:
+ * audio_theme_frame is how many it has played, -1 where none sounds. Call
+ * music_fast_held first, which gives the pace back to the game's song. */
+void audio_theme_start(int rom, int song, int share);
+void audio_theme_fade(int speed);
+void audio_theme_stop(void);
+int audio_theme_frame(void);
+/* A song rendered into a WAV file */
 bool audio_render_wav(int rom, int song, int seconds, const char *path);
 
 /* The game's music under the engine's own screens over a run (Options, the

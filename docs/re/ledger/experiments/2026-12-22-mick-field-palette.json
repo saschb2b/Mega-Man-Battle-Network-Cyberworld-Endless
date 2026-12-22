@@ -1,0 +1,8 @@
+{
+  "feature": "NetCafe visitors",
+  "date": "2026-12-22",
+  "name": "Mick’s Navi on a generated layer",
+  "result": "Gregar USA field sprites 57 and 3E (hex) share a body. The native café visitor matched field palette group 10. His portrait group 3 drew a pink field actor.",
+  "meaning": "Use BN6_OW_MICK_PALETTE for the teacher and his jack-out. The green regular keeps his own colours.",
+  "link": "../rom/world.md"
+}
