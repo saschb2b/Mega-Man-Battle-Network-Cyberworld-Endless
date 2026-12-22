@@ -80,80 +80,82 @@ const FriendDuty friend_duty[FRIEND_COUNT] = {
 		},
 	},
 	[FRIEND_MICK] = {
-		.call = "Hey,Lan! Your dad wants a lesson!"
-		        "|@D It's for the night crew,Mick."
-		        "|@D I hear you've been giving lessons."
-		        "|@D Could you two teach my rookies?"
-		        "|@K OK!|@L Hey,your hand's shaking!|@K It's excited!!",
-		.question = "@P I GOT IT!!|@K I taught him that!"
-		            "|@P WHY DID IT WORK?|@K Uh..."
-		            "|Dr.Hikari put us in charge of the night class."
-		            "|Mick practiced everything but that part!",
-		.option = { "I'll be the virus", "Ask the rookie" },
+		.call = "Lan! It's your dad! ...I didn't do anything!"
+		        "|@D Mick,some of the lost Navis hide from us."
+		        "|Well,yeah! You yell their names!"
+		        "|@D What would you do?"
+		        "|...Sit down close by. Look the other way."
+		        "|@D That's why I'm asking you."
+		        "|@L Go find them,Mick!|I'm NOT gonna look! Weren't you listening!?",
+		.question = "Don't look. There's somebody behind me."
+		            "|@N N-No,there isn't!"
+		            "|@M Who's that?|He's lost. Dr.Hikari asked us to find the shy ones."
+		            "|@K Don't stare at him! He'll run!|@N ...I'm a wall.",
+		.option = { "I'll look away", "I'll hide,too" },
 		.reply = {
-			"@M Grrr!|@P NOW!|@M Whoa!!|@K See? He waited till you moved!"
-			"|@M I didn't move!|Your knees did!",
-			"@K OK,why DID it work?|@P I WAITED TILL IT MOVED!"
-			"|@K That's what I was gonna say!|@P THEN WHY DID YOU ASK?"
+			"@M OK. I'm not looking!|@N ...|@N ...Are you still there?"
+			"|@M Yep!|@N ...OK. Here I come.",
+			"@M Is there room back here?|@N ...Scoot over."
+			"|@M Who are we hiding from?|@N You.|@M ...Huh!?|@K Ha! Hahaha!"
 		},
 		.reunion = {
-			"@P GRRR!!|@M Hey! That was my part!"
-			"|He wanted to teach the new guys.|@K They're getting good!"
-			"|@L So what do YOU do?|@K ...I play the other virus.",
-			"@M What's Mick doing?|He's had his hand up a whole minute."
-			"|@P YES,MICK?|@K What if it DOESN'T move?"
-			"|@P ...|@K Take your time.|@L Mick!?"
+			"@N Shh! Nobody look!|@M What's going on?"
+			"|He found three more. He's better at it than me."
+			"|@K My neck hurts!|@N ...They're coming out!",
+			"@M Where's your shy friend?|...I can't tell you."
+			"|@N BOO!!|@M Waaaah!!|@N He jumped! MegaMan jumped!"
+			"|@K He got me four times today!"
 		},
 		.cafe = {
-			"@K Grrr!|@M Grrr!!|@K You win."
-			"|@L What was THAT!?|They're picking the next teacher!",
-			"He learned something in class today!|@M Mick?"
-			"|@K Yeah!|@M What?|@K Hang on. I'm giving you time to guess."
+			"@M Why's everybody looking at the wall?|Somebody's under the table."
+			"|@M Who!?|@N N-Nobody!|...He'll come out when he's hungry.",
+			"@N Ninety-nine... one hundred!|Shh! Act normal."
+			"|@M You're hiding? In the middle of the cafe?"
+			"|@N Found you,MegaMan!|@M I'm not even playing!"
 		},
 		.later = {
-			"@P GRRR!!|@K GRRR!!|@M Grrr!"
-			"|...Who's supposed to delete you guys?",
-			"@P ANY QUESTIONS?|@K Me! Me!!|@M Just one?"
-			"|He brought a list."
+			"@N Shh! We're not looking!|@M At who?"
+			"|@N How should I know? We're not looking!",
+			"@M ...Anybody here?|@N No!|@K No!!|...No."
 		},
 	},
 	[FRIEND_TAB] = {
-		.call = "Lan! Dr.Hikari's calling about an order!"
-		        "|@D The last rest stop quit ordering supplies."
-		        "|They must be swamped!|@L Huh? How do you know?"
-		        "|I forget to order when I'm busy,too."
-		        "|@D That's why I called you,Tab. Will you two check?",
-		.question = "Welcome! Can I take your...|@M Since when do you work here?"
-		            "|Since the clerk went out on a delivery."
-		            "|@T Dr.Hikari sent us to check on him.|@P HIS COFFEE'S COLD AGAIN!"
-		            "|@M Again!?|Can you give me a hand?",
-		.option = { "I'll take orders", "I'll take his cup" },
+		.call = "Dr.Hikari! Are you calling to order?"
+		        "|@D Some lost Navis are too tired to walk home."
+		        "|@D Tab,what if a customer can't come to you?"
+		        "|We deliver!|@D ...|...Oh! We DELIVER!!"
+		        "|@L Is there cake?|It's not for YOU,Lan!",
+		.question = "One lamp... One blanket...|@P IT FITS!"
+		            "|@M Who's that pack for?"
+		            "|A Navi way down there. She can't take another step."
+		            "|@N ...I'm fine. Really."
+		            "|@T She's NOT fine. There's room for one more thing!",
+		.option = { "Pack some cake", "Write her a note" },
 		.reply = {
-			"@M Next,please!|@P ONE HOT COFFEE!|@M For the clerk?"
-			"|@P FOR YOU!|I'll go get him!",
-			"@M Hey,there he is!|@P WAIT! A FRESH CUP!"
-			"|@T Tell him to take his time!|@M He sat down!"
+			"@M Cake! Lan can't walk past it either!|@L Hey!|@P DOWN IT GOES!"
+			"|@N ...Is that CAKE!?|She's up! She's walking!",
+			"@M One step at a time! From MegaMan.|@P IT DOESN'T WEIGH A THING!"
+			"|@N ...|@N ...One.|@N ...Two.|@T She's walking!"
 		},
 		.reunion = {
-			"Welcome back!|@P TWO HOT COFFEES!|@M The clerk's back?"
-			"|Yep! He hired that regular!|@P ONE FOR EACH OF US!"
-			"|@T Wait! Who's taking orders?|@M ...Me again!?",
-			"@P HE'S ON HIS BREAK!|@M The clerk?"
-			"|@P AND THE OTHER CLERK!|@M Who's the other..."
-			"|Me!|@T I put breaks on the schedule.|@M Even yours,Tab?"
-			"|@T ...Pass me that pencil."
+			"@N Is this where the cake comes from?|@M You made it back!"
+			"|She ran the last two floors!|@T We only sent one slice!"
+			"|@N It was a REALLY good slice!",
+			"@N One step at a time!|@M Hey! That's my note!"
+			"|She signed it and sent it back down!"
+			"|@T Now everybody signs it.|@N We need more paper!"
 		},
 		.cafe = {
-			"@M Welcome! Can I take your...|...place?"
-			"|@M Hey! It's my day off!|Mine,too! Let's play!",
-			"@T Ow!|@M Tab!?|@T My coffee's HOT!"
-			"|First time he's ever finished one on his break!"
+			"@M Who ordered twelve cakes!?|They're for the packs!"
+			"|@L All twelve...?|@T ...Eleven. I can hear your stomach,Lan.",
+			"@M Can I see that note?|Sure! Hold this end."
+			"|@M ...Where's the other end?|Still coming up!"
 		},
 		.later = {
-			"@P TWO COFFEES!|@M Where's mine?|@P THREE COFFEES!"
-			"|@M Uh-oh...|Yep! You're hired!",
-			"@T I've got a new sign!|@M Back in five minutes?"
-			"|Nope!|@P BACK WHEN THE COFFEE'S GONE!"
+			"@M Does every pack get cake?|Two slices!|@M Two?"
+			"|Somebody always finds somebody to share with.",
+			"@N Did you sign the note yet?|@M I WROTE it!"
+			"|@N There's room at the bottom!"
 		},
 	},
 };

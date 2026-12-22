@@ -69,7 +69,8 @@ bool patrol_vacant(int x, int y, int near) {
 
 bool patrol_passable(const Patrol *q, int level) { return patrol_floor_ways(q->spot, q->people, q->in, level); }
 
-/* A step apart on their panel, the one toward the way in nearer. */
+/* A step apart on their panel, the one toward the way in nearer. Mick's
+ * Navi has somebody right behind him. */
 static void pair_up(int x, int y) {
 	int wx, wy;
 	netmap_world(x, y, &wx, &wy);
@@ -78,7 +79,7 @@ static void pair_up(int x, int y) {
 	p.sign = wx + wy < D.start_x + D.start_y ? -1 : 1;
 	p.z = layer.level[y][x] ? netmap_rise() : 0;
 	p.people = p.who == FRIEND_ROLL || p.scene == BEND ? 1 : 2;
-	int a = p.people == 1 ? 0 : 6 * p.sign, b = p.people == 1 ? 0 : 3;
+	int a = p.people == 1 ? 0 : (p.who == FRIEND_MICK ? 3 : 6) * p.sign, b = p.people == 1 ? 0 : 3;
 	p.spot[LEAD] = (SDL_Point){ wx - a - b, wy - a + b };
 	p.spot[GUEST] = (SDL_Point){ wx + a + b, wy + a - b };
 }
@@ -203,6 +204,7 @@ static bool check_in(void) {
 	const char *line = stage < DUTY_REUNION ? words->reunion[reply] : words->later[reply];
 	if (!talk_start(line, friend_face(p.who))) return false;
 	p.scene = DUTY_CHAT;
+	p.age = 0;
 	return true;
 }
 
@@ -430,7 +432,7 @@ void patrol_update(void) {
 	p.tick = (p.tick + 1) % 28800;
 	prowl();
 	if (D.area_card || cinema_busy() || emu_read8(BN6_FADE_ACTIVE) == 1) return;
-	if ((p.scene == COUNTING || (available() && p.scene != MISSION)) && p.age < 120) ++p.age;
+	if (p.scene == DUTY_CHAT || ((p.scene == COUNTING || (available() && p.scene != MISSION)) && p.age < 120)) ++p.age;
 	if (p.come || talk_busy() || emu_read8(BN6_CHATBOX)) return;
 	p.near = available() && in_reach();
 	go_on();

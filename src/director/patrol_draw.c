@@ -9,6 +9,7 @@
 #include "duty.h"
 #include "gfx.h"
 #include "patrol_floor.h"
+#include "patrol_props.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "text.h"
@@ -102,94 +103,122 @@ static void link_arc(int from_x, int from_y, int to_x, int to_y, int t) {
 	pulse(to_x, to_y, t - 18);
 }
 
-/* A pair of contradictory signs. On the way back Glide has turned
- * the lower one around. Keep the arrows on their post. */
-static void signpost(int x, int y, bool fixed, int side) {
-	fill_rect(x - 2, y - 25, 4, 25, LOOK_EXIT);
-	fill_rect(x - 1, y - 24, 2, 23, LOOK_METAL_HI);
-	for (int i = 0; i < 2; ++i) {
-		int u = x + (i ? -2 : 2), v = y - 26 + 11 * i;
-		look_tag(u - 8, v, 16, 11, "", LOOK_NAVY_LO);
-		look_arrow(u - 4, v + 1, (fixed || !i) == (side < 0));
-	}
-}
-
-static void delivery(int x, int y, int t) {
-	/* A little version of the enamel cup at the cafe hatch. */
-	fill_rect(x + 3, y + 2, 4, 5, LOOK_EXIT);
-	fill_rect(x + 3, y + 3, 3, 2, LOOK_PAGE);
-	fill_rect(x - 5, y + 1, 10, 6, LOOK_EXIT);
-	fill_rect(x - 4, y, 8, 8, LOOK_EXIT);
-	fill_rect(x - 4, y + 2, 8, 4, LOOK_EDGE_HI);
-	fill_rect(x - 3, y + 1, 6, 6, LOOK_PAGE);
-	fill_rect(x - 3, y + 2, 6, 1, rgba(135, 67, 40, 255));
-	fill_rect(x - 1, y + 4, 2, 2, LOOK_ORANGE);
-	for (int i = 0; i < 2; ++i) {
-		int k = (t / 3 + i * 5) % 10;
-		fill_rect(x - 2 + i * 3 + k / 3 % 2, y - 2 - k, 1, 2, rgba(255, 246, 209, 250 - k * 20));
-	}
-}
-
-/* The regular passes over the cup. After the new hire the two
- * clerks each have one. On a break the cup changes hands instead. */
-static void cups(int x, int y, int side, int t, bool back, bool second) {
-	if (back && !second) {
-		delivery(x + side * 5, y - 12, t);
-		delivery(x + side * 21, y - 16, t + 14);
-		return;
-	}
-	int pass = t < 42 ? 0 : t < 62 ? (t - 42) / 2 : 10;
-	if (second) pass = 10 - pass;
-	delivery(x + side * (17 - pass), y - 14 + pass / 3, t);
-}
-
 static int hop(int t) { return t > 0 && t < 18 ? t * (18 - t) / 10 : 0; }
 
-/* The pupil copies the teacher, then teaches the move or plays
- * the virus alongside him. Roll's caller can echo her tune. */
-static void work(const Patrol *p, int u, int v, int face, bool busy) {
-	int who = p->who, side = p->sign, t = p->tick % 120, other = u + side * 24;
-	int stage = friendship.project[who];
-	bool back = stage >= DUTY_CHOICE, second = back && (stage - DUTY_CHOICE) % 2;
-	int across = side > 0 ? 3 : 5, jump = 0;
-	if (!busy && who != FRIEND_ROLL) face = across;
-	if (p->people > 1) patrol_floor_row(p->at[GUEST].y);
-	if (who == FRIEND_MICK || who == FRIEND_TAB) {
-		bool lesson = who == FRIEND_MICK;
-		if (lesson) jump = hop(t - (second ? 21 : 0));
-		int pupil = lesson ? hop(t - (back ? 0 : 21)) : 0;
-		cafe_actor(FACE_PROG, 8 - across, p->tick, other, v - 6, pupil);
-	} else if (who == FRIEND_GLIDE) {
-		signpost(other, v - (second ? 2 : 6), back, side);
-		if (t < 45 && !busy) face = 8 - across;
-	} else if (t < 48 || (second && t >= 60 && t < 108)) {
-		int beat = t % 60;
-		cafe_heart(u + (t < 60 ? side : -side) * (9 + beat / 7), v - 26 - beat / 3);
-	}
-	patrol_floor_row(p->at[LEAD].y);
-	cafe_actor(friend_face(who), face, p->tick, u, v, jump);
-	if (who == FRIEND_TAB) cups(u, v, side, t, back, second);
+/* The story has moved on already when they beam out at a talk's end. */
+static bool met_before(const Patrol *p) {
+	return friendship.project[p->who] >= (p->scene == SIGN_OFF ? DUTY_REUNION : DUTY_CHOICE);
 }
 
-void patrol_work_draw(const Patrol *p, int x, int y, bool chat) {
-	int side = p->sign, u = x + p->at[LEAD].x, v = y + p->at[LEAD].y;
-	int face = p->at[LEAD].x < p->me.x ? 3 : 5;
-	if (p->scene == SIGN_OFF) {
-		if (p->people > 1) patrol_floor_row(p->at[GUEST].y);
-		if (p->who == FRIEND_MICK || p->who == FRIEND_TAB)
-			patrol_beam_draw(FACE_PROG, side > 0 ? 5 : 3, u + side * 24, v - 6, p->age - 1, false);
-		patrol_floor_row(p->at[LEAD].y);
-		patrol_beam_draw(friend_face(p->who), face, u, v, p->age - 10, false);
-		return;
-	}
-	work(p, u, v, face, chat || p->near);
-	if (!chat && p->near) cafe_key(u, v - (p->who == FRIEND_MICK ? 49 : 42), true);
+/* MegaMan's reply in the first story, which their second one goes by */
+static bool other_way(const Patrol *p) { return met_before(p) && (friendship.project[p->who] - DUTY_CHOICE) % 2; }
+
+/* The clock of what they do, held where it was once they leave */
+static int at_work(const Patrol *p) { return p->tick - (p->scene == SIGN_OFF ? p->age : 0); }
+
+static void person(const Patrol *p, int slot, int face, int pose, int x, int y, int jump) {
+	patrol_floor_row(p->at[slot].y);
+	if (p->scene != SIGN_OFF) cafe_actor(face, pose, p->tick, x, y, jump);
+	else patrol_beam_draw(face, pose & 7, x, y, p->age - (slot == LEAD ? 10 : 1), false);
 }
 
-/* BN6's own "!!" beside somebody's head, now and then. */
+/* Their things go along in a burst of their own. */
+static bool taken(const Patrol *p) { return p->scene == SIGN_OFF && p->age > 8; }
+static void burst(const Patrol *p, int x, int y) { if (p->scene == SIGN_OFF) pulse(x, y, p->age - 4); }
+
+/* Whoever helps pulls something out from behind their back, holds it up
+ * and tosses it into the open pack between the two of them. */
+static void packing(const Patrol *p, int u, int v, int face) {
+	enum { UP = 16, TOSS = 40, IN = 62, FLIGHT = IN - TOSS, LANDED = IN + 6 };
+	bool back = met_before(p), note = other_way(p), gone = taken(p);
+	int side = p->sign, t = at_work(p) % 120, px = u + side * 13, py = v + 5;
+	int kind = back ? note ? SUPPLY_NOTE : SUPPLY_CAKE : SUPPLY_LAMP + at_work(p) / 120 % 3;
+	int hx = u + side * 24, hy = v - 6, top = hy - (back ? 38 : 32), hand = hy - 10, fly = t - TOSS;
+	patrol_floor_row(p->at[GUEST].y);
+	if (t < TOSS && !gone) prop_supply(kind, hx, t < UP ? hand + (top - hand) * t / UP : top, hy);
+	person(p, GUEST, back ? FACE_TECH : FACE_PROG, side > 0 ? 5 : 3, hx, hy, hop(t - TOSS + 6));
+	person(p, LEAD, friend_face(p->who), face, u, v, 0);
+	patrol_floor_row(p->at[LEAD].y + 5);
+	if (!gone) {
+		int dip = t >= IN && t < LANDED, in = py + 4;
+		cafe_blob(px, py);
+		prop_pack_back(px, py + dip);
+		if (fly >= 0 && fly <= FLIGHT)
+			prop_supply(kind, hx + (px - hx) * fly / FLIGHT, top + (in - top) * fly / FLIGHT - fly * (FLIGHT - fly) / 7, py - 2);
+		prop_pack_front(px, py + dip, note);
+	}
+	burst(p, px, py - 8);
+}
+
+/* BN6's own "!!" beside somebody's head */
 static void alarmed(int x, int y, int t) {
 	Sprite *s = sprite_get(SPR_HIT, BN6_FX_BURST);
 	if (t / 3 < sprite_frame_count(s, 0)) sprite_draw_frame(s, 0, t / 3, x, y, false, 0, FX_NO_SHADOW | FX_HALF);
+}
+
+/* How far the Navi who hides behind Mick's has stepped out. A shoulder
+ * always shows. */
+static int peek(int t, int *way) {
+	enum { WAIT = 140, STEP = 12, LOOK = 60 };
+	int k = t % 240 - WAIT, back = k - STEP - LOOK;
+	*way = k > 0 && k < STEP ? 1 : back > 0 && back < STEP ? -1 : 0;
+	return SDL_max(0, back > 0 ? STEP - back : SDL_min(k, STEP));
+}
+
+/* Later he looks away himself for the next one, or he jumps out at
+ * MegaMan. */
+static void hiding(const Patrol *p, int u, int v, int face) {
+	enum { BEHIND = 6, OUT = 12, BOO = 160 };   /* (about when his friend has finished saying nothing) */
+	int side = p->sign, t = at_work(p), out = 0, way = 0, pose = 4, jump = 0, fright = -1;
+	if (other_way(p)) {
+		int k = p->scene == DUTY_CHAT ? p->age - BOO : p->scene == SIGN_OFF ? 18 : 0;
+		out = OUT * SDL_min(SDL_max(k, 0), 18) / 18;
+		jump = hop(k);
+		fright = p->scene == DUTY_CHAT ? k - 6 : -1;
+	} else if (met_before(p)) {
+		out = OUT;
+		face = side > 0 ? 7 : 0;
+		if (t % 200 >= 26) pose = side > 0 ? 0 : 7;
+	} else {
+		out = peek(t, &way);
+		if (way) pose = 8 + (way * side > 0 ? 3 : 5);
+	}
+	person(p, GUEST, FACE_NAVI, pose, u + side * (BEHIND + out), v - 6, jump);
+	person(p, LEAD, friend_face(p->who), face, u, v, hop(fright));
+	if (fright >= 0) alarmed(u - 14 * side, v - 40, fright);
+}
+
+/* One arrow at a time. Glide walks nowhere, he looks back and forth. */
+static void signing(const Patrol *p, int u, int v, int face) {
+	int x = u + p->sign * 24, y = v - (other_way(p) ? 2 : 6);
+	patrol_floor_row(p->at[GUEST].y);
+	if (!taken(p)) prop_signpost(x, y, met_before(p), p->sign);
+	burst(p, x, y - 16);
+	person(p, LEAD, friend_face(p->who), face, u, v, 0);
+}
+
+/* Roll's caller can echo her tune. */
+static void humming(const Patrol *p, int u, int v, int face) {
+	int t = p->tick % 120, beat = t % 60, way = t < 60 ? p->sign : -p->sign;
+	if (p->scene != SIGN_OFF && (t < 48 || (other_way(p) && t >= 60 && t < 108)))
+		cafe_heart(u + way * (9 + beat / 7), v - 26 - beat / 3);
+	person(p, LEAD, friend_face(p->who), face, u, v, 0);
+}
+
+/* They look at their work, or at MegaMan while he is there. Mick's Navi
+ * makes a point of looking the other way. */
+void patrol_work_draw(const Patrol *p, int x, int y, bool chat) {
+	int u = x + p->at[LEAD].x, v = y + p->at[LEAD].y, face = p->at[LEAD].x < p->me.x ? 3 : 5, work = p->sign > 0 ? 3 : 5;
+	bool busy = chat || p->near || p->scene == SIGN_OFF;
+	if (!busy && p->who != FRIEND_ROLL)
+		face = p->who == FRIEND_MICK || (p->who == FRIEND_GLIDE && p->tick % 120 < 45) ? 8 - work : work;
+	switch (p->who) {
+	case FRIEND_MICK: hiding(p, u, v, face); break;
+	case FRIEND_TAB: packing(p, u, v, face); break;
+	case FRIEND_GLIDE: signing(p, u, v, face); break;
+	default: humming(p, u, v, face);
+	}
+	if (!chat && p->near) cafe_key(u, v - (p->who == FRIEND_MICK ? 49 : 42), true);
 }
 
 /* Between two of MegaMan's visits they look around. */
