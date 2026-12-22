@@ -93,11 +93,14 @@ static HookAct tick(HookRegs *r, void *user) {
 	return HOOK_CONTINUE;
 }
 
+static uint32_t use_handler(int id) {
+	return BN6_SUBCHIP_USE + sizeof(uint32_t) * (uint32_t)(id - SUB_MINI_ENERGY);
+}
+
 void subchip_install(void) {
-	uint32_t half = BN6_SUBCHIP_USE + 4 * (SUB_HALF_ENERGY - SUB_MINI_ENERGY);
 	if (rom_u16(rom_off(BN6_SUBCHIP_ROWS)) != 0x2F85 || rom_u16(rom_off(BN6_SUBCHIP_HEAL)) != 0x82E9 ||
 		rom_u16(rom_off(BN6_SUBCHIP_TICK)) != 0x2708 || rom_u16(rom_off(BN6_SUBCHIP_DESCRIBE)) != 0x4808 ||
-		rom_u32(rom_off(BN6_SUBCHIP_USE)) != rom_u32(rom_off(BN6_SUBCHIP_USE + 4))) return;
+		rom_u32(rom_off(BN6_SUBCHIP_USE)) != rom_u32(rom_off(use_handler(SUB_FULL_ENERGY)))) return;
 	for (unsigned i = 0; i < sizeof order; ++i)
 		if (rom_u16(rom_off(BN6_SUBCHIP_LABELS) + 2 * i) != SUB_MINI_ENERGY + i) return;
 	claims_begin("the PET's SubChips (subchip_text.c)");
@@ -105,7 +108,7 @@ void subchip_install(void) {
 	emu_hook(BN6_SUBCHIP_DESCRIBE, describe, NULL);
 	emu_hook(BN6_SUBCHIP_HEAL, heal, NULL);
 	emu_hook(BN6_SUBCHIP_TICK, tick, NULL);
-	emu_write32(half, rom_u32(rom_off(BN6_SUBCHIP_USE)));
+	emu_write32(use_handler(SUB_HALF_ENERGY), rom_u32(rom_off(BN6_SUBCHIP_USE)));
 	for (unsigned i = 0; i < sizeof order; ++i) emu_write8(BN6_SUBCHIP_LABELS + 2 * i, order[i]);
 	claims_end();
 }

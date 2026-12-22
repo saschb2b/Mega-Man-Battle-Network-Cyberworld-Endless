@@ -2,7 +2,6 @@
 #include "meta.h"
 
 #include "bn5_cross.h"
-#include "chip_entry.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -11,7 +10,6 @@
 #include "analytics.h"
 #include "battle_data.h"
 #include "bn6.h"
-#include "bn6_forms.h"
 #include "chip_pool.h"
 #include "data.h"
 #include "looks.h"

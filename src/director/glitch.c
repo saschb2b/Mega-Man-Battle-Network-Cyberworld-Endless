@@ -29,7 +29,6 @@
 #include "net_shapes.h"
 #include "npc_sprite.h"
 #include "platform.h"
-#include "run.h"
 #include "talk.h"
 
 #define CAM_X 120          /* where the camera's point shows */

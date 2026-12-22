@@ -243,6 +243,11 @@ static bool vault_waiting(uint32_t now, bool tap) {
 	return RP.vault && RP.t < VAULT_OPEN && !(now & KEY_B);
 }
 
+static bool vault_list_hit(int x, int y, int rows) {
+	return x >= P.core_x + VAULT_LIST_X && x < P.core_x + CORE_W &&
+	       y >= P.core_y + VAULT_LIST_Y && y < P.core_y + VAULT_LIST_Y + rows * VAULT_ROW;
+}
+
 void director_pick_keys(uint32_t keys) {
 	if (!RP.up) return;
 	/* (as the cursor showed it the frame before) */
@@ -257,8 +262,7 @@ void director_pick_keys(uint32_t keys) {
 	int open = RP.kind == PICK_DRAFT ? LOOK_FADE_IN : PICK_LOCK;
 	if (RP.t < open || roll_gifts(now)) return;
 	int rows = reward_pick_rows(), was = RP.cursor;
-	if (tap && x >= P.core_x + VAULT_LIST_X && x < P.core_x + CORE_W &&
-	    y >= P.core_y + VAULT_LIST_Y && y < P.core_y + VAULT_LIST_Y + rows * VAULT_ROW) {
+	if (tap && vault_list_hit(x, y, rows)) {
 		int row = (y - P.core_y - VAULT_LIST_Y) / VAULT_ROW;
 		now = row == was ? KEY_A : 0;
 		RP.cursor = row;

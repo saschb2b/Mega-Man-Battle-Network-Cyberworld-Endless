@@ -1,11 +1,8 @@
-/* BN6's chip tables as the engine grows and moves them, in BN6 Cybeast
- * Gregar (USA), part of bn6.h's addresses (it includes this): the words
- * and code that name the chip records, their names and descriptions, the
- * pack's routines and its extension in RAM, the pseudo-chips' test and the
- * battle deck's deal (issue #82; docs/multirom/chip-registry.md;
- * docs/rom/chips-code.md, The chip registry; src/emu/xchips_install.c); a chip
- * record's fields; and BN6's sorts of the chips, the folder editor's and the
- * Chip Trader's (issue #124: the Order Service's, src/world/order_sort.c). */
+/* BN6 Gregar (USA) chip records, names, descriptions, pack extension,
+ * pseudo-chips and battle deck (issue #82, docs/multirom/chip-registry.md,
+ * docs/rom/chips-code.md, src/emu/xchips_install.c). Also the folder editor
+ * and Chip Trader sorts used by the Order Service (issue #124,
+ * src/world/order_sort.c). Included by bn6.h. */
 #ifndef CW_BN6_CHIPS_H
 #define CW_BN6_CHIPS_H
 

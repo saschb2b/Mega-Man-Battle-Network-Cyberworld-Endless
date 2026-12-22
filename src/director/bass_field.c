@@ -6,7 +6,6 @@
 #include <stdlib.h>
 
 #include "audio.h"
-#include "bn6.h"
 #include "bn6_fields.h"
 #include "boss.h"
 #include "cinema.h"
@@ -20,7 +19,6 @@
 #include "pixfont.h"
 #include "platform.h"
 #include "rivals.h"
-#include "run.h"
 #include "save.h"
 #include "story_words.h"
 #include "super_lines.h"
@@ -186,17 +184,19 @@ static uint32_t noise(int x) {
 	return h ^ h >> 15;
 }
 
+static int quiet_sky(int r, int cut) {
+	if (r < 29 * 29) return abs(cut) < 4 ? INK_GOLD : INK_ABYSS;
+	if (r < 31 * 31) return INK_SPARK;
+	return r < 40 * 40 ? INK_RIFT : r < 56 * 56 ? INK_PLUME : r < 80 * 80 ? INK_HAZE : INK_NIGHT;
+}
+
 /* A black sun with a broken rim, slashed through like the seal. The
  * spires at the edge scroll at twice the speed of the distant light. */
 static int sky(int x, int y, const GlitchField *f) {
 	int u = ((x + (f->x >> 2) - 84) & 255) - 128;
 	int v = ((y + (f->y >> 2) - 67) & 255) - 128;
 	int r = u * u + v * v, cut = 2 * u + 3 * v;
-	if (B.lite) {
-		if (r < 29 * 29) return abs(cut) < 4 ? INK_GOLD : INK_ABYSS;
-		if (r < 31 * 31) return INK_SPARK;
-		return r < 40 * 40 ? INK_RIFT : r < 56 * 56 ? INK_PLUME : r < 80 * 80 ? INK_HAZE : INK_NIGHT;
-	}
+	if (B.lite) return quiet_sky(r, cut);
 	int a = x + (f->x >> 1), b = y + (f->y >> 1);
 	int k = a + (b >> 2);
 	unsigned h = noise(k >> 5);
@@ -233,6 +233,14 @@ static int stone(uint32_t c) {
 	return g >= 60 ? INK_CUT : INK_BLACK;
 }
 
+static int seal_wave(int ink, int x, int v, int r, int slit, int t) {
+	if (r > 3370 && r < 3720 && ((abs(x) + abs(v) / 2) & 7) < 3) return INK_RIM;
+	int wave = 100 - ((t >> 1) & 63);
+	if (r > wave * wave && r < (wave + 2) * (wave + 2) && slit > 9) return INK_RING;
+	if (r < 2000 && ink == INK_TILE) return INK_SLATE;
+	return ink;
+}
+
 /* Two broken gold rings round the stone, split along the scar. The outer
  * wave turns in towards him. The stone goes still when he logs out. */
 static int seal(int ink, int x, int y, int t) {
@@ -244,11 +252,7 @@ static int seal(int ink, int x, int y, int t) {
 	if (r > 2800 && r < 3100 && slit > 10) return B.gone ? INK_LIGHT : INK_GOLD;
 	if (r > 2100 && r < 2240 && abs(x) > 6 && abs(y) > 3) return B.gone ? INK_LIGHT : INK_RING;
 	if (B.lite || B.gone) return ink;
-	if (r > 3370 && r < 3720 && ((abs(x) + abs(v) / 2) & 7) < 3) return INK_RIM;
-	int wave = 100 - ((t >> 1) & 63);
-	if (r > wave * wave && r < (wave + 2) * (wave + 2) && slit > 9) return INK_RING;
-	if (r < 2000 && ink == INK_TILE) return INK_SLATE;
-	return ink;
+	return seal_wave(ink, x, v, r, slit, t);
 }
 
 static void dot(const GbaWindow *w, const uint8_t *mask, int x, int y, uint32_t c) {
