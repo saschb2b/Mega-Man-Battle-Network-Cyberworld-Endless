@@ -298,6 +298,7 @@ static void brother(const Act *a, int ox, int oy) {
 
 static void walking(int ox, int oy) {
 	const TabLeg *l = tab_now();
+	if (!l) return;
 	Act a = { .l = l, .t = tab.t, .k = tab.t - l->wait, .way = l->len - l->wait };
 	a.x = tab_step_x(l, tab.t);
 	a.y = tab_ground(a.x) + climb(l, a.x);
@@ -398,7 +399,7 @@ void tab_act_draw(int ox, int oy) {
 		seated(ox + SEAT_X, oy + tab_ground(SEAT_X), tab.voice.age < 8 ? tab.voice.age / 4 % 2 : 0);
 		break;
 	case PART_SEND: sending(ox, oy); break;
-	case PART_WALK: if (tab_now()) walking(ox, oy); break;
+	case PART_WALK: walking(ox, oy); break;
 	default: up_there(ox, oy);
 	}
 }

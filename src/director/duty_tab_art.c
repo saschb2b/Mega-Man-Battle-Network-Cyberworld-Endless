@@ -5,12 +5,12 @@
 #include "gfx.h"
 #include "pet_look.h"
 
-static const struct { char key; SDL_Color c; } ink[] = {
-	{ '#', { 0, 49, 74, 255 } }, { 'o', { 247, 173, 33, 255 } }, { 'd', { 206, 107, 24, 255 } }, { 'y', { 255, 230, 90, 255 } },
-	{ 'r', { 165, 49, 74, 255 } }, { 'p', { 231, 90, 107, 255 } }, { 'm', { 255, 176, 190, 255 } }, { 'w', { 255, 255, 255, 255 } },
-	{ 's', { 165, 189, 214, 255 } }, { 'e', { 99, 132, 148, 255 } }, { 'b', { 16, 140, 239, 255 } }, { 'c', { 107, 222, 255, 255 } },
-	{ 'g', { 8, 189, 115, 255 } }, { 'l', { 74, 231, 115, 255 } }, { 'k', { 0, 123, 74, 255 } }, { 'n', { 132, 82, 49, 255 } },
-	{ 't', { 222, 173, 107, 255 } }
+static const char key[] = "#odyrpmwsebcglknt";
+static const SDL_Color ink[] = {
+	{ 0, 49, 74, 255 }, { 247, 173, 33, 255 }, { 206, 107, 24, 255 }, { 255, 230, 90, 255 }, { 165, 49, 74, 255 },
+	{ 231, 90, 107, 255 }, { 255, 176, 190, 255 }, { 255, 255, 255, 255 }, { 165, 189, 214, 255 }, { 99, 132, 148, 255 },
+	{ 16, 140, 239, 255 }, { 107, 222, 255, 255 }, { 8, 189, 115, 255 }, { 74, 231, 115, 255 }, { 0, 123, 74, 255 },
+	{ 132, 82, 49, 255 }, { 222, 173, 107, 255 }
 };
 enum { INKS = sizeof ink / sizeof *ink, RUNS = 192 };
 
@@ -187,7 +187,7 @@ static const Runs *runs_of(int art) {
 		for (int v = 0; v < a.n; ++v)
 			for (int u = 0, w; a.row[v][u]; u += w) {
 				for (w = 1; a.row[v][u + w] == a.row[v][u]; ++w) {}
-				if (a.row[v][u] != ink[i].key || n == RUNS) continue;
+				if (a.row[v][u] != key[i] || n == RUNS) continue;
 				r->run[n].x = (uint8_t)u;
 				r->run[n].y = (uint8_t)v;
 				r->run[n++].w = (uint8_t)w;
@@ -210,7 +210,7 @@ static void draw(int art, int x, int y, int how) {
 			int u = r->run[from + k].x, v = r->run[from + k].y, w = r->run[from + k].w;
 			at[k] = how == SIDEWAYS ? (SDL_Rect){ x + foot - v, y + u, 1, w } : (SDL_Rect){ x + u, y + v, w, 1 };
 		}
-		SDL_Color c = ink[i].c;
+		SDL_Color c = ink[i];
 		if (how == ART_GHOST) c = i ? LOOK_METAL_HI : LOOK_METAL_LO;
 		c.a = (Uint8)gfx_obj_alpha;
 		if (n) fill_rects(at, n, c);

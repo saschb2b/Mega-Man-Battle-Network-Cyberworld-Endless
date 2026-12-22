@@ -21,9 +21,8 @@ enum { THING_LAMP, THING_UMBRELLA, THING_CAKE, THING_BLANKET, THING_TEA, THING_R
 
 enum { PACK_W = 4, PACK_H = 3, PLACES = 4, SHELF_STOCK = 6, SHELF_MOST = 7, PACKED_MOST = 9, GLITTER = 3, SITS = 3 };
 
-/* A thing's squares, a bit each: square x, y is bit y * PACK_W + x, from
- * the top left one a thing is held by. It can't be turned. */
-uint16_t tab_shape(int thing);
+/* Squares are a bit each: square x, y is bit y * PACK_W + x. A thing is
+ * held by its top left one and can't be turned. */
 int tab_squares(uint16_t mask);
 int tab_wide(int thing);
 int tab_tall(int thing);

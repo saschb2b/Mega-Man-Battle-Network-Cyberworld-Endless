@@ -61,10 +61,8 @@ extern TabScene tab;
 
 /* duty_tab.c */
 TabBag tab_bag(void);                      /* what's in the pack, as the rules take it */
-int tab_free(void);                        /* squares left in it */
 bool tab_has(int thing);                   /* whether it went down with it */
 void tab_say(const char *line, int place);
-int tab_worst(void);                       /* the place that worries them next, PLACES none */
 
 /* duty_tab_walk.c */
 void tab_walk_plan(void);

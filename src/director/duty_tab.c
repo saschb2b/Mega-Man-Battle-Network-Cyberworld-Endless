@@ -28,7 +28,8 @@ TabBag tab_bag(void) {
 	return b;
 }
 
-int tab_free(void) {
+/* Squares left in it */
+static int tab_free(void) {
 	TabBag b = tab_bag();
 	return tab_squares(tab.deal.room) - tab_squares(tab_taken(&b));
 }
@@ -40,7 +41,8 @@ void tab_say(const char *line, int place) {
 	tab.voice.age = 0;
 }
 
-int tab_worst(void) {
+/* The place that worries them next, PLACES none */
+static int tab_worst(void) {
 	TabBag b = tab_bag();
 	return tab_worry(&tab.deal, &b);
 }

@@ -24,8 +24,6 @@ static const struct { uint16_t shape; uint8_t good, uses; bool food; } thing_of[
 	[THING_GIFT]     = { 0x033, 0, ALWAYS, false },
 };
 
-uint16_t tab_shape(int thing) { return thing_of[thing].shape; }
-
 int tab_squares(uint16_t mask) {
 	int n = 0;
 	for (; mask; mask &= (uint16_t)(mask - 1)) ++n;
@@ -262,9 +260,9 @@ static bool fit_from(const Table *t, unsigned set, int i, uint16_t taken, TabBag
 static bool pack_set(const Table *t, unsigned set, TabBag *b) {
 	const TabDeal *d = t->d;
 	bool gift = d->fixed.thing < THINGS;
-	int squares = gift ? tab_squares(tab_shape(d->fixed.thing)) : 0;
+	int squares = gift ? tab_squares(thing_of[d->fixed.thing].shape) : 0;
 	for (int i = 0; i < d->shelves; ++i)
-		if (set >> i & 1) squares += tab_squares(tab_shape(d->shelf[i]));
+		if (set >> i & 1) squares += tab_squares(thing_of[d->shelf[i]].shape);
 	*b = (TabBag){ 0 };
 	if (squares > tab_squares(d->room)) return false;
 	if (!gift) return fit_from(t, set, 0, 0, b);
