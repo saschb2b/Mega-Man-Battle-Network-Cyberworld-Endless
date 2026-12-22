@@ -335,7 +335,10 @@ static void coming(int ox, int oy) {
 		int left = 24 * (OPENS - t) / (OPENS - LANDED);
 		fill_rect(x - left / 2, y - 4, left, 3, LOOK_PAGE);
 	}
-	if (t < OPENS + 8) tab_art_foot(ART_BACK, x, y);
+	/* It stays beside them till it's swung onto their back. */
+	k = t - STOWED - 8;
+	if (k < 0) tab_art_foot(ART_BACK, x, y);
+	else if (k < 8) tab_art_foot(ART_BACK, x + (tab_art_w(ART_BACK) / 2 - 20) * k / 8, y + (tab_art_h(ART_BACK) - 21) * k / 8 - k * (8 - k) / 2);
 }
 
 static void sending(int ox, int oy) {
@@ -344,11 +347,12 @@ static void sending(int ox, int oy) {
 	coming(ox, oy);
 	if (t < OPENS) { seated(x, y, t > CHUTE && t < LANDED ? t / 8 % 2 : 0); return; }
 	if (t < OPENS + 10) { stand(FRONT, x, y, cafe_cheer(t - OPENS)); return; }
-	if (t >= OFF - 6) { stand(RIGHT, x, y, 0); return; }
+	if (t >= STOWED + 16) { stand(RIGHT, x, y, 0); return; }
 	/* What's under the lid, and then the first thing MegaMan put in */
 	int art = t < LIFTED ? tab_note() ? ART_NOTE : ART_SLICE : tab.item[tab.order[0]].thing, up = t - (t < LIFTED ? OPENS + 10 : LIFTED);
-	cafe_actor(face(), FRONT, tab.tick, x, y, up < 13 ? cafe_cheer(up) : 0);
-	tab_art_foot(art, x, y - 24 - (up < 9 ? up : 9) - (up < 13 ? cafe_cheer(up) : 0));
+	int hop = up < 13 ? cafe_cheer(up) : 0, k = t < STOWED ? 0 : t - STOWED;   /* (and back in) */
+	cafe_actor(face(), k > 7 ? RIGHT : FRONT, tab.tick, x, y, hop);
+	if (k < 8) tab_art_foot(art, x + 9 * k / 8, y - 24 - (up < 9 ? up : 9) - hop + 30 * k * k / 64);
 }
 
 /* Where GutsMan can stand beside them: on a floor, and in the picture */

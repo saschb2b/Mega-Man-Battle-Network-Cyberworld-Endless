@@ -19,7 +19,7 @@ enum { PLACE_X = 40, PLACE_W = 41, SEAT_X = 21, EXIT_X = PLACE_X + PLACES * PLAC
 
 enum { PART_PACK, PART_SEND, PART_WALK, PART_TOP };
 /* The frames of the way down, of the warp home and of the finds' way back */
-enum { LIDDED = 14, OPENED = 24, DROPPED = 44, CHUTE = 40, LANDED = 112, OPENS = 124, LIFTED = 156, OFF = 200 };
+enum { LIDDED = 14, OPENED = 24, DROPPED = 44, CHUTE = 40, LANDED = 112, OPENS = 124, LIFTED = 156, STOWED = 188, OFF = 210 };
 enum { TOP_WAVE = 62, TOP_GONE = 84, TOP_UP = 88, TOP_OPEN = 112, TOP_CLOSE = 250, STAY_CLOSE = 170 };
 enum { AT_SHELF, AT_BAG, AT_HATCH };                     /* where the pad is */
 enum { ON_SHELF, IN_HAND, IN_BAG, USED_UP };
