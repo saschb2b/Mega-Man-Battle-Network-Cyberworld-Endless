@@ -52,14 +52,13 @@ void audio_pause(bool on);
 void audio_play_song(int id, bool music);
 void audio_music_id(int id);
 /* The garden's songs (den_music.c): song `song` of ROM `rom` (0 BN6's, 1 +
- * XRomId another's: mp2k.h) begun on the player its table names, stopped,
- * faded over 16 x `speed` frames; while it plays, how often it has gone
- * round (-1 where it does not play; 0 where there is no sound to play it
- * on, as if it played quiet) and its tracks' loudness, 0-255, into
- * `levels` (`max` at most, how many in *tracks) */
+ * XRomId another's: mp2k.h) begun on the player its table names and
+ * stopped; while it plays, how often it has gone round (-1 where it does
+ * not play; 0 where there is no sound to play it on, as if it played
+ * quiet) and its tracks' loudness, 0-255, into `levels` (`max` at most,
+ * how many in *tracks) */
 void audio_song_start(int rom, int song);
 void audio_song_stop(int rom, int song);
-void audio_song_fade(int rom, int song, int speed);
 int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks);
 /* The PET's song (src/jukebox/pet_player.h), on a player of its own beside
  * BN6's (mp2k.h, mp2k_pet_start), which the game's music carried under a
@@ -79,10 +78,11 @@ void audio_sfx_from(int rom, int id);
 /* A small game's own music (src/director/cafe_music.c): a song begun from
  * its top at the music's volume, unlike the Jukebox's, and at `share`
  * 256ths of it, for a cartridge that mixes louder than BN6 (rom.h's
- * numbers as above). Its GBA frame is the loop's sixtieth of a second, not
- * 1/59.73, so a game's own count and the song keep step:
- * audio_theme_frame is how many it has played, -1 where none sounds. Call
- * music_fast_held first, which gives the pace back to the game's song. */
+ * numbers as above), and faded over 16 x `speed` frames. Its GBA frame is
+ * the loop's sixtieth of a second, not 1/59.73, so a game's own count and
+ * the song keep step: audio_theme_frame is how many it has played, -1
+ * where none sounds. Call music_fast_held first, which gives the pace back
+ * to the game's song. */
 void audio_theme_start(int rom, int song, int share);
 void audio_theme_fade(int speed);
 void audio_theme_stop(void);
