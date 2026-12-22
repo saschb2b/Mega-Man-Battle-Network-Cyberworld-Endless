@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-22T02:45:00Z
-* **Update**: devtools/statistics.md (What Umami counts as a player: the User-Agent names the system and no longer the version, which counted a player again after each update; its parentheses, which the bot filter wants; a real Umami to try a change on), game/core-loop.md (What the statistics say: October's counts of players read high for that).

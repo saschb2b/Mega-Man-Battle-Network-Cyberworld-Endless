@@ -3,7 +3,7 @@ type: Tool
 title: "Statistics: asked, sent and checked"
 description: "Only a plain player's start asks about and sends the anonymous statistics; `--dev statistics=ask|on|off` and `statsurl=URL` test the question, Options' line and a local Umami stand-in, and `statscheck` sends one event to Umami itself. What Umami counts as a player, and why the User-Agent holds no version."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-31T01:06:27Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T02:45:00Z }
 ---
 
 # Statistics: asked, sent and checked
