@@ -98,9 +98,9 @@ how to verify it.
 
 | Symbols | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
-| Code (routines, hooks, instructions) | 508 | 52 | 204 |
+| Code (routines, hooks, instructions) | 508 | 53 | 204 |
 | ROM data (tables, text, literals) | 413 | 310 | 274 |
-| ROM, code or data not told | 938 | 828 | 524 |
+| ROM, code or data not told | 938 | 827 | 524 |
 | RAM (variables, structures) | 162 | 67 | 44 |
 | I/O registers | 4 | 0 | 0 |
 | Fields of structures | 204 | 47 | 3 |

@@ -235,6 +235,14 @@
   "since": [],
   "experiments": [
     {
+      "feature": "BN5's Liberation Missions",
+      "date": "2026-12-22",
+      "name": "Two clean panels that meet at a corner alone",
+      "result": "In romlab, mission 1, PLAYER PHASE 1: MegaMan on clean panel (0x7b, 0x80), dark panels on both sides and clean ones across two corners. LEFT held stops him at (-156, 28) and UP at (-140, 28), the middle of his own corner cell, from each of 64 places on the panel. The live list at 0x02030804 (2227 entries, handed over by 0x080315D4) holds a wall of type 9-0xC there, as 0x0804FB94's tables say for look 2; with the fifteen such walls cut from it he stops half a cell on, at the corner's point.",
+      "meaning": "A panel's borders are walls read by the wall test 0x08031644, not heights, and BN5 shuts a corner between two dark panels. The engine's fence does the same with BN6's own wall types.",
+      "link": "../game/liberation/building/stage-1.md"
+    },
+    {
       "feature": "BN4’s battle sprites",
       "date": "2026-12-22",
       "name": "GutsMan’s hammer in Red Sun and Blue Moon",

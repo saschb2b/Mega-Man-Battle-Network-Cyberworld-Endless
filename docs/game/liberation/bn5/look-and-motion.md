@@ -3,7 +3,7 @@ type: Research
 title: "How the board looks and moves"
 description: "How BN5's Liberation board looks and moves, recorded in romlab: the overlay diamonds and palettes (`BN5_LIB_LOOKS`, `BN5_LIB_ANIMS`), faced-panel outline, item pops, banners, HUD and command window, phase bands, music and camera."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T01:11:12Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:25:50Z }
 ---
 
 # How the board looks and moves (play, ROM)
