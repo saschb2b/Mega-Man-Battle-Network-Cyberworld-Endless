@@ -3,12 +3,12 @@ type: Status
 title: "Research status: Cyberworld Endless: online Net Squares (epic #120)"
 description: "Where each reverse-engineering feature stands, written by tools/re_status.py from docs/re/ledger/: its state, what is done and left, the changes since, experiments and decisions needed."
 tags: [re]
-generated: { by: process:re_status, at: 2026-12-21T00:00:00Z }
+generated: { by: process:re_status, at: 2026-12-22T00:00:00Z }
 ---
 
 # Research status: Cyberworld Endless: online Net Squares (epic #120)
 
-Updated 21 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
+Updated 22 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
 
 | Feature | Status | Now | What is left | Updated |
 | --- | --- | --- | --- | --- |
@@ -38,12 +38,9 @@ Updated 21 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 | [MegaMan's look](../rom/megaman-colours.md) | Proven in research, not built | Measured (epic #854, step 1): his battle, field, mugshot and emotion-window palettes and their ramps (two blue channels, armour and suit, in battle and on the field; the helmet alone in the mugshot and the face), the code that picks his battle palette by form, and BN6's renderer giving OBJ palette slots by content (12 on the maps, 10 in battle; the Square's plaza 9 of 12 given). A throwaway spike rotated the armour's hue in the ROM copy: field, chat box, battle and emotion face recoloured, HeatCross in its own colours, the look back after it. | Step 2 onward: the channels and Classic in the profile, the PET screen; the Square's peers each in a sprite of their own; a NetBattle's looks from the Square's wire (its two sides proven under the dev switch), the stands' and two a side's. | 24 Nov 2026 |
 | [Double Team DS as a BN5 source](../rom/bn5-ds.md) | Works | Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 291 portrait frames and 108 original HP values. All 18 Team ProtoMan Navi chips count in the Library. All 40 distinct DS songs and 289 effects produced audio. The mixes of the 37 assigned effects matched their relocated copies. | The mix reduces music tracks and sample rates. The 242 voice calls are separate from the effects. One chip illustration differs. Test low-memory hardware with a loose DS file. | 20 Dec 2026 |
 
-## Since the last update (20 Dec 2026)
+## Since the last update (21 Dec 2026)
 
-- 21 Dec 2026: Traced the two BassCross variants and SolCross to their DS sprite files and power dispatch, checked all three charge rows and exercised their attacks through UNITE.
-- 21 Dec 2026: Located the Order Points digits and bar masks in Double Team DS and checked the loaded gauge at zero through eight points.
-- 21 Dec 2026: Traced Gregar's chip power refresh to the two native hands and checked how NumberBall and Muramasa find the player whose HP counts.
-- 21 Dec 2026: Followed Gregar's Mystery Data sprite to its four palette banks and verified the SubChip Untrap flag in the PET and at a trapped crystal.
+- Nothing.
 
 ## Experiments
 
@@ -51,6 +48,10 @@ One line each, newest first; each stands on its own.
 
 | Date | Feature | Experiment | Result | What it means |
 | --- | --- | --- | --- | --- |
+| 22 Dec 2026 | BN4’s battle sprites | [GutsMan’s hammer in Red Sun and Blue Moon](../rom/bn4.md#blue-moon) | Compared two isolated USA cartridge sets with the same Gregar and Double Team DS. The 69 sampled gameplay frames on each flank of the exercise and all 722 frames of a whole Guts Quake bout matched byte for byte, the sound of the visit sample for sample. | Both editions supply the full windup, strike, rocks, song and recovery. No portrait substitute is needed. |
+| 22 Dec 2026 | BN4 Red Sun's ROM | [What GutsMan’s hammer shakes loose, read from his state](../rom/bn4.md#gutsmans-hammer) | State 0x080F050A swings for 40 ticks and spawns the quake at the twentieth. The quake at 0x080D058E plays 0xA2, shakes the camera, cracks panels and spawns rocks 30 ticks later. A rock at 0x080D08DC starts 160 pixels up, gains a sixteenth of a pixel a tick each tick, strikes under 30 pixels and throws two halves with 0xA3. | Guts Quake uses the original cause and effect with BN4’s sprite, sounds and break. Only the times move onto the song’s beats. |
+| 22 Dec 2026 | NetCafe visitors | [Mick’s Navi on a generated layer](../rom/world.md) | Gregar USA field sprites 57 and 3E (hex) share a body. The native café visitor matched field palette group 10. His portrait group 3 drew a pink field actor. | Use BN6_OW_MICK_PALETTE for the teacher and his jack-out. The green regular keeps his own colours. |
+| 22 Dec 2026 | NetCafe visitors | [The field’s front edge in Gregar’s panel table](../rom/bn5-world.md) | The table at 0x086DDA1C goes on after its 13 types. Entries 78 and 79 are two highlights in palette bank 4, 80 and 81 the front edge of each side. A battle field’s BG map has the same tiles under its front row. | A field drawn outside a battle gets its real front edge from the same table. |
 | 21 Dec 2026 | Double Team DS as a BN5 source | [Compare the bystander’s field body and dialogue portrait](../rom/bn5-ds.md) | The prepared body at slot 62 was man85.bin, while the face was face8e.bin. The allocation table identifies the matching 11932-byte man8e.bin at 0x527C00. | Pair the files with suffix 8e and compare the body with its full DS allocation. |
 | 21 Dec 2026 | Double Team DS as a BN5 source | [The Liberation gauge at every Order Point count](../rom/bn5-ds.md) | The US DS image has a single exact match for each Team Colonel range. The prepared view lacked the digit and bar for one point. Both reads match at all nine counts after loading the contiguous tables. | Load both ranges in full. A missing tile and mask could hide spendable points without changing the balance. |
 | 21 Dec 2026 | Guardian field poses | [Find GroundMan’s missing treads in the idle battle](../rom/graphics.md) | The nine upper objects and the three lower objects in Gregar USA matched list 0 entry 0x37 and list 4 entry 0x4E. Both idle at the same origin. | Play both sprites together and mirror them as a pair on the field. |

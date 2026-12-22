@@ -3,7 +3,7 @@ type: Code Map
 title: "Graphics, sound and the Jukebox"
 description: "What `src/gfx/` (sprites, ROM tiles, fonts, BN6's PET look, the QR code, BN5's tiles), `src/audio/` (the engine's MP2K, the device, the sound filter) and `src/jukebox/` hold, file by file."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T19:18:07Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T01:24:01Z }
 ---
 
 # Graphics, sound and the Jukebox

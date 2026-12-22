@@ -2,8 +2,8 @@
   "schema": "re-status/1",
   "written_by": "tools/re_status.py from docs/re/ledger/",
   "project": "Cyberworld Endless: online Net Squares (epic #120)",
-  "updated": "2026-12-21",
-  "previous": "2026-12-20",
+  "updated": "2026-12-22",
+  "previous": "2026-12-21",
   "features": [
     {
       "name": "Net Square",
@@ -232,25 +232,40 @@
     }
   ],
   "decisions": [],
-  "since": [
-    {
-      "date": "2026-12-21",
-      "what": "Traced the two BassCross variants and SolCross to their DS sprite files and power dispatch, checked all three charge rows and exercised their attacks through UNITE."
-    },
-    {
-      "date": "2026-12-21",
-      "what": "Located the Order Points digits and bar masks in Double Team DS and checked the loaded gauge at zero through eight points."
-    },
-    {
-      "date": "2026-12-21",
-      "what": "Traced Gregar's chip power refresh to the two native hands and checked how NumberBall and Muramasa find the player whose HP counts."
-    },
-    {
-      "date": "2026-12-21",
-      "what": "Followed Gregar's Mystery Data sprite to its four palette banks and verified the SubChip Untrap flag in the PET and at a trapped crystal."
-    }
-  ],
+  "since": [],
   "experiments": [
+    {
+      "feature": "BN4’s battle sprites",
+      "date": "2026-12-22",
+      "name": "GutsMan’s hammer in Red Sun and Blue Moon",
+      "result": "Compared two isolated USA cartridge sets with the same Gregar and Double Team DS. The 69 sampled gameplay frames on each flank of the exercise and all 722 frames of a whole Guts Quake bout matched byte for byte, the sound of the visit sample for sample.",
+      "meaning": "Both editions supply the full windup, strike, rocks, song and recovery. No portrait substitute is needed.",
+      "link": "../rom/bn4.md#blue-moon"
+    },
+    {
+      "feature": "BN4 Red Sun's ROM",
+      "date": "2026-12-22",
+      "name": "What GutsMan’s hammer shakes loose, read from his state",
+      "result": "State 0x080F050A swings for 40 ticks and spawns the quake at the twentieth. The quake at 0x080D058E plays 0xA2, shakes the camera, cracks panels and spawns rocks 30 ticks later. A rock at 0x080D08DC starts 160 pixels up, gains a sixteenth of a pixel a tick each tick, strikes under 30 pixels and throws two halves with 0xA3.",
+      "meaning": "Guts Quake uses the original cause and effect with BN4’s sprite, sounds and break. Only the times move onto the song’s beats.",
+      "link": "../rom/bn4.md#gutsmans-hammer"
+    },
+    {
+      "feature": "NetCafe visitors",
+      "date": "2026-12-22",
+      "name": "Mick’s Navi on a generated layer",
+      "result": "Gregar USA field sprites 57 and 3E (hex) share a body. The native café visitor matched field palette group 10. His portrait group 3 drew a pink field actor.",
+      "meaning": "Use BN6_OW_MICK_PALETTE for the teacher and his jack-out. The green regular keeps his own colours.",
+      "link": "../rom/world.md"
+    },
+    {
+      "feature": "NetCafe visitors",
+      "date": "2026-12-22",
+      "name": "The field’s front edge in Gregar’s panel table",
+      "result": "The table at 0x086DDA1C goes on after its 13 types. Entries 78 and 79 are two highlights in palette bank 4, 80 and 81 the front edge of each side. A battle field’s BG map has the same tiles under its front row.",
+      "meaning": "A field drawn outside a battle gets its real front edge from the same table.",
+      "link": "../rom/bn5-world.md"
+    },
     {
       "feature": "Double Team DS as a BN5 source",
       "date": "2026-12-21",

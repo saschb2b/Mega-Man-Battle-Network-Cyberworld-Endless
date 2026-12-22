@@ -4,7 +4,7 @@ title: "Last one back"
 description: "Dad trusts each of Lan’s friends with a job on the deep Net. Follow the rescue drill and four other assignments from town to the café."
 tags: [game, design, events, friends, netcafe]
 status: draft
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T22:01:04Z }
+generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T23:10:24Z }
 sources:
   - resource: "Owner’s request of 21 December 2026 for friends with a purpose on a dive, each taking a part of their own side objective while MegaMan fights"
   - resource: "Owner’s decisions of 21 December 2026 on a safe club exercise, GutsMan’s opening hammer, Dad’s rescue assignment and occasional escorts on deeper layers"

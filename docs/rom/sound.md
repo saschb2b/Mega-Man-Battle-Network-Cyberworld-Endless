@@ -3,7 +3,7 @@ type: ROM Map
 title: "Sound and music"
 description: "Addresses of BN6's sound: its MP2K engine that the engine's own player follows, the song and player tables, the music and effects silenced, and settings.ini's sound mix."
 tags: [rom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:54:07Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T01:24:01Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"

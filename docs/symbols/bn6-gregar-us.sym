@@ -255,6 +255,7 @@
 02039AEB BN6_PANEL_ROW
 02039AEC BN6_PANEL_SPOT
 02039AED BN6_PANEL_BLINKING
+02039AED BN6_PANEL_LIP
 02039AEE BN6_PANEL_STATE
 02039AF0 BN6_PANEL_SIDE_TIMER
 02039AF2 BN6_PANEL_TIMER
@@ -1651,12 +1652,16 @@
 080CF264 state_table_bn5_0x080cf118_bn6
 080CF4EC spawner_bn5_0x080cf37e_bn6
 080CFAB0 his_fire_column_hit_word
+080D058E quake
 080D06BE bn4_gaia_rocks
 080D06E4 bn4_gaia_rock_arg
 080D0740 bn4_gaia_blind_rocks
 080D07C4 his_routine
 080D07E2 gutsman_panels_to_strike
 080D08BC bn4_gaia_rock
+080D08DC rock
+080D09A0 fall
+080D09E8 break
 080D11A4 bn5_last_chips_2
 080D12D6 navis_engine_twins.colonel_third_kind_0x3c_0x59_2
 080D2010 team_protoman_magnetman
@@ -1847,6 +1852,7 @@
 080EEF08 BN6_GUNDEL_TIMES
 080EFCC8 bn5_chips_code.effect_tables_2
 080EFE8C bn5_darkinvs_bn6.another
+080F052C swing
 080F1600 bn5_darkmegaman_bn6.default
 080F1644 bn5_darkmegaman_bn6.default_2
 080F1695 bn5_darkmegaman_bn6.default_3
