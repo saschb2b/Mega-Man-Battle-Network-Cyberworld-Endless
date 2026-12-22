@@ -21,12 +21,15 @@ uint32_t mp2k_key_to_freq(uint32_t wav, int key, int fine) {
 	return mul_high(mp2k_u32(wav + 4), v1 + mul_high(v2 - v1, f));
 }
 
-/* what a player is heard at of the volume BN6 works out: the music's or
- * the effects' share (mp2k_shares_set), the PET's song's its own of the
- * music's besides (mp2k_pet_follow) */
-static int share_of(int player) {
-	int share = SOUND_SHARE_ALL - M.cut[player >= MP2K_MUSIC ? 0 : 1];
-	return player == MP2K_PET ? share * (SOUND_SHARE_ALL - M.pet_cut) / SOUND_SHARE_ALL : share;
+/* what a player's track is heard at of the volume BN6 works out: the
+ * music's or the effects' share (mp2k_shares_set), the PET's song's its
+ * own of the music's besides (mp2k_pet_follow), and a track's its own of
+ * its song's (mp2k_song_part) */
+static int share_of(int player, const Mp2kTrack *t) {
+	const Mp2kPlayer *pl = &M.players[player];
+	int share = SOUND_SHARE_ALL - M.cut[player >= MP2K_MUSIC ? 0 : 1], part = (int)(t - M.tracks) - pl->first;
+	if (player == MP2K_PET) share = share * (SOUND_SHARE_ALL - M.pet_cut) / SOUND_SHARE_ALL;
+	return part >= 0 && part < MP2K_PART_TRACKS ? share * (SOUND_SHARE_ALL - pl->cut[part]) / SOUND_SHARE_ALL : share;
 }
 
 void mp2k_track_vol_pit(int player, Mp2kTrack *t) {
@@ -40,8 +43,9 @@ void mp2k_track_vol_pit(int player, Mp2kTrack *t) {
 		t->vol_mr = (uint8_t)(((uint32_t)(y + 128) * x) >> 8);
 		t->vol_ml = (uint8_t)(((uint32_t)(127 - y) * x) >> 8);
 		/* (a player quieter than the louder of the music and the effects,
-		 * or silent: its share of what BN6 worked out; mp2k_shares_set) */
-		int share = share_of(player);
+		 * or silent: its share of what BN6 worked out; mp2k_shares_set.
+		 * A track of a song taken apart: its own) */
+		int share = share_of(player, t);
 		if (share < SOUND_SHARE_ALL) {
 			t->vol_mr = (uint8_t)((t->vol_mr * share + 128) >> 8);
 			t->vol_ml = (uint8_t)((t->vol_ml * share + 128) >> 8);
