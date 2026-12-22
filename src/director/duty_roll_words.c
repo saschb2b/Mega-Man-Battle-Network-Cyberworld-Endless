@@ -24,7 +24,7 @@ static const Caller callers[LOST_NAVIS] = {
 	[ROLL_HURRY] = {
 		{ "@N Sorry! Gotta run!", "@N It's for a birthday...|@N ...I'm a little late." },
 		"@N I know a shortcut!|@M Is that a good idea?",
-		"There he goes!|@M How late is a little?|He said he'd call back.|...Later." },
+		"There he goes!|@M How late is a little?|He'll call back! ...Later." },
 	[ROLL_CRAYON] = {
 		{ "@N ...Is this the cafe?|@R No,this is Roll!", "@N My map's in crayon.|@N The dragon's very good!" },
 		"@N There's the red dot!|@N Now I go past the dragon!",
@@ -86,7 +86,7 @@ const char *roll_words_dead(void) { return "@N ...!|@R They hung up...|@M We'll 
 
 typedef struct { const char *often[4], *first, *again, *known; } Ring;
 static const Ring ring = {
-	.first = "Shhh! It's ringing!|@M Another lost Navi?|They only hum...|So we hum along!",
+	.first = "Shhh! It's ringing!|@M Another lost Navi?|They only hum. So let's hum along!",
 	.again = "It's the one who hung up!|@M They called back!?|They're humming louder,too!",
 	.known = "Hmm,hmm... Hey!|@M I know that song!|Then you know who it is!",
 	.often = {

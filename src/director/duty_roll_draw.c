@@ -160,15 +160,17 @@ static void caller(const RollCall *c, int x, int y) {
 		shown = up > 128;
 		hop = up == 256 ? cafe_cheer(c->tick) : 0;
 	} else if (c->part == ROLL_DEAD) alpha -= 255 * roll_ease(c->age - 6, 26) / 256;
-	else if (c->who == ROLL_DIVA && c->part == ROLL_SINGS) hop = roll_skip(note_age(c));
+	else if (c->part == ROLL_SINGS) hop = roll_skip(note_age(c)) / (c->who == ROLL_DIVA ? 1 : 3);
 	int since;
 	if (roll_speaker(c, &since) == 'N' && c->part != ROLL_DEAD) hop += roll_skip(since);
 	bool shiver = c->part < ROLL_HOME && (!c->verse || c->waits || c->nerve < ROLL_NERVE / 2);
 	x += FAR_X + (shiver ? c->tick / 3 % 2 : 0);
 	y += FAR_Y;
 	if (c->who == ROLL_BROTHERS) {
-		shape(face, shown ? RIGHT : HERE, x - APART, y - hop, lit, alpha);
-		shape(face, shown ? HERE : RIGHT, x + APART, y - (shown ? cafe_cheer(c->tick + 13) : 0), lit, alpha);
+		/* (whoever has the tune keeps time with it) */
+		bool second = !shown && c->part == ROLL_SINGS && roll_tune_lead(&c->tune, roll_tune_grain(&c->tune, c->at)) != roll_tune_lead(&c->tune, 0);
+		shape(face, shown ? RIGHT : HERE, x - APART, y - (second ? 0 : hop), lit, alpha);
+		shape(face, shown ? HERE : RIGHT, x + APART, y - (shown ? cafe_cheer(c->tick + 13) : second ? hop : 0), lit, alpha);
 		return;
 	}
 	shape(face, shown ? AT_US : c->verse ? HERE : AWAY_POSE, x, y - hop, lit, alpha);
@@ -188,14 +190,15 @@ static void friends(const RollCall *c, int x, int y) {
 	cafe_actor(FACE_ROLL, worried ? 4 : 3, 0, x + ROLL_X, y + ROLL_Y, hop);
 }
 
-/* The heart has reached them: more of them than anybody can count. */
+/* A few go up from them after a verse that was as good as whole. At the
+ * end the heart has reached them, and there are more than anybody can count. */
 static void hearts(const RollCall *c, int x, int y) {
-	enum { LIVES = 48 };
-	static const int8_t way[][2] = { { -34, -10 }, { 26, -14 }, { -20, -34 }, { 14, -38 }, { -40, 10 }, { 28, 8 }, { -4, -48 } };
-	int t = c->part == ROLL_HOME ? c->age - ROLL_ARRIVES : -1;
+	enum { LIVES = 48, ALL = 7, A_FEW = 3 };
+	static const int8_t way[ALL][2] = { { -12, -30 }, { 13, -34 }, { 1, -46 }, { -34, -10 }, { 26, -14 }, { -40, 10 }, { 28, 8 } };
+	int t = c->part == ROLL_HOME ? c->age - ROLL_ARRIVES : c->part == ROLL_BREATHES && c->close ? c->age : -1;
 	if (t < 0 || t >= LIVES) return;
 	gfx_obj_alpha = 255 - 5 * t;
-	for (int i = 0; i < 7; ++i) {
+	for (int i = 0; i < (c->part == ROLL_HOME ? ALL : A_FEW); ++i) {
 		int far = roll_ease(t, LIVES);
 		cafe_heart(x + FAR_X + way[i][0] * far / 256, y + LIGHT_Y + way[i][1] * far / 256 + t * t / 160);
 	}

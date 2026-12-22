@@ -72,6 +72,8 @@ typedef struct {
 	int warm;               /* 0 to ROLL_WHOLE: how close the two of them are */
 	int nerve;              /* 0 to ROLL_NERVE: how long they still stay on alone */
 	int heard, sung;        /* grains of the voice gone by, and how many of them together */
+	int before[2];          /* ... of both, as this verse began */
+	bool close;             /* the last verse was as good as whole */
 	int light;              /* 0 to ROLL_WHOLE: the pool of light round the caller */
 	int helping;            /* the place up to which Roll hums it for them, 0 not */
 	bool helped;

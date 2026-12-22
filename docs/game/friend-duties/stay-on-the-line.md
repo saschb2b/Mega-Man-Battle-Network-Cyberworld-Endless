@@ -38,15 +38,15 @@ it goes down. Roll's heart waits where it arrives.
 Up and Down, nothing else. Keep the heart on the ribbon where it comes in. Two small
 arrows at the heart say so until the first note is caught.
 
-* **On it.** The ribbon turns gold behind the heart and the heart glows. A note
-  goes up with every note of the tune, Roll skips along with it and MegaMan has the beat.
+* **On it.** The heart rings out as the two find each other, and glows. The ribbon turns gold behind it,
+  a note goes up with every note of the tune, Roll skips along with it and MegaMan has the beat.
 * **Off it.** The ribbon goes grey, the lead drops to a whisper and the band steps back.
   Roll looks round. It never makes an ugly noise.
 * **The song grows.** It starts as one lonely part. With every verse another one
   comes in, and at the end the whole band is there.
 * **The light is the score.** No bar and no number. The daylight round the
   caller grows with every bar the two of them sang together, and a bit of colour
-  comes into the black shape with it.
+  comes into the black shape with it. After a verse that was as good as whole a few hearts go up over there.
 * **Between two verses they breathe**, and say something. First "...", then
   "Hello?", then why they called.
 * **The end.** The heart runs along the line to them. It's day everywhere, they have

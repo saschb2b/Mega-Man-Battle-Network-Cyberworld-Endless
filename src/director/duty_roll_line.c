@@ -120,6 +120,20 @@ static void dot(int x, int y, int r, SDL_Color ink) {
 	fill_rects(row, n, ink);
 }
 
+static void ring(int x, int y, int r, SDL_Color ink) {
+	SDL_Rect at[4 * 24];
+	int n = 0;
+	for (int v = -r; v <= r && n + 1 < 4 * 24; ++v) {
+		int out = 0, in = 0;
+		while ((out + 1) * (out + 1) + v * v <= r * r + r) ++out;
+		while ((in + 1) * (in + 1) + v * v <= (r - 1) * (r - 1) + r - 1) ++in;
+		if (abs(v) == r) in = 0;
+		at[n++] = (SDL_Rect){ x - out, y + v, out - in + 1, 1 };
+		at[n++] = (SDL_Rect){ x + in, y + v, out - in + 1, 1 };
+	}
+	fill_rects(at, n, ink);
+}
+
 /* The guide puts a sign up before every big step of the tune, and the
  * kid's map ends on its red dot. */
 static void signs(const RollCall *c, const Column *at, int x, int y) {
@@ -155,6 +169,8 @@ static void heart(const RollCall *c, int x, int y) {
 		int r = 20 - 11 * c->waits / ROLL_WAIT;
 		look_corners(x - r, y - r, 2 * r + 1, 2 * r + 1);
 	}
+	/* (just found each other: it rings out) */
+	if (c->part == ROLL_SINGS && c->on > 0 && c->on < 14) ring(x, y, 7 + c->on, rgba(255, 236, 150, 230 - 16 * c->on));
 	gfx_obj_alpha = c->part == ROLL_SINGS && c->off ? 150 : 255;
 	cafe_heart(x, y);
 	gfx_obj_alpha = 255;

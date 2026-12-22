@@ -76,6 +76,9 @@ static void rept(Walk *w) {
 /* XCMD's own argument: a whole address, or a byte */
 static uint32_t xcmd_size(int x) { return x == 1 ? 4 : x == 2 || (x >= 4 && x <= 11) ? 1 : 0; }
 
+/* The controls with one byte after them, none of the notes' concern */
+static bool one_byte(int cmd) { return cmd == 0xBA || (cmd >= 0xBD && cmd <= 0xC5) || cmd == 0xC8; }
+
 static void command(Walk *w, int cmd, Notes *to) {
 	switch (cmd) {
 	case 0xB2: w->at = u32(w, w->at); break;
@@ -92,10 +95,10 @@ static void command(Walk *w, int cmd, Notes *to) {
 	case 0xCC: w->at += 2; break;
 	case 0xCD: w->at += 1 + xcmd_size(u8(w, w->at)); break;
 	case 0xCE: end_tie(w, to); break;
-	case 0xBA: case 0xBD: case 0xBE: case 0xBF: case 0xC0: case 0xC1: case 0xC2: case 0xC3: case 0xC4: case 0xC5: case 0xC8:
-		++w->at;
+	default:
+		if (one_byte(cmd)) ++w->at;
+		else w->over = true;
 		break;
-	default: w->over = true; break;
 	}
 }
 

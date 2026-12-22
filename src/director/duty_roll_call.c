@@ -6,6 +6,7 @@
 #include "duty_roll.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "audio.h"
 #include "emu.h"
@@ -19,6 +20,7 @@ enum { LEAN = 12, SLIP = 9 };
 enum { FULL = 256, HUSHED = 130, WHISPER = 64, FAR = 90, ALONE = 30 };
 enum { LATE = 75 * TUNE_TICK / 2 };   /* apart from the song by so much, it goes on where the song is */
 enum { AT_REST = 96, HUNG_UP = 280 };
+enum { WHOLE_VERSE = 85 };   /* percent */
 enum { A_BOX = 118 };   /* a box is up for so long where the song leaves room for it */
 
 static RollCall C;
@@ -92,7 +94,11 @@ static void keep_time(void) {
 
 void roll_call_start(const RollRing *ring) {
 	ring_of = *ring;
-	C = (RollCall){ .who = ring->who, .pace = FULL, .nerve = ROLL_NERVE, .heart = 16 * ROLL_HER };
+	memset(&C, 0, sizeof C);   /* (too much of it for a small stack) */
+	C.who = ring->who;
+	C.pace = FULL;
+	C.nerve = ROLL_NERVE;
+	C.heart = 16 * ROLL_HER;
 	roll_tune_read(ring->who, &C.tune);
 	C.at = place(C.tune.begin);
 }
@@ -225,6 +231,9 @@ static void next(void) {
 	case ROLL_BREATHES: if (tick >= C.tune.from[C.verse]) part_begin(ROLL_SINGS); break;
 	case ROLL_SINGS:
 		if (tick < C.tune.to[C.verse]) break;
+		C.close = 100 * (C.sung - C.before[1]) >= WHOLE_VERSE * (C.heard - C.before[0]);
+		C.before[0] = C.heard;
+		C.before[1] = C.sung;
 		part_begin(++C.verse < C.tune.verses ? ROLL_BREATHES : ROLL_HOME);
 		C.off = C.helping = 0;
 		C.words = NULL;
