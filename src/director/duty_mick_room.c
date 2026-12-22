@@ -47,9 +47,9 @@ int mick_gap(const MickShy *s) { return mick_away(s->x / MICK_PX, s->y / MICK_PX
 
 static bool cry(int what) { return what == SAY_EEK || what == SAY_ROAR || what == SAY_FOUND || what == SAY_ACHOO || what == SAY_THIS_WAY; }
 
-/* One line at a time. A cry comes first, and is over soon. */
+/* One line at a time. A cry comes first, and is over soon. Then a hello. */
 void mick_say(int what, int who) {
-	if (M.say && M.tick - M.said < (cry(what) ? 20 : OPEN)) return;
+	if (M.say && M.tick - M.said < (cry(what) ? 20 : what == SAY_SAFE ? 40 : OPEN)) return;
 	M.say = what;
 	M.who = who;
 	M.said = M.tick;
@@ -96,6 +96,7 @@ static int gap(int row, int from, int to) {
 		int x = 120 + 60 * i - 30 * row, way = abs(x - from) + abs(x - to);
 		for (int k = 0; k < M.people; ++k)
 			if (M.shy[k].doing == SHY_HIDING && in_open(&M.shy[k]) && abs(M.shy[k].x / MICK_PX - x) < 12) way += 200;
+		if (M.sign.y && abs(M.sign.x - x) < 14 && abs(M.sign.y - BACK - ROW * row) < 10) way += 200;
 		if (way < least) { least = way; best = x; }
 	}
 	return best;
@@ -215,10 +216,14 @@ static int refuge(const MickShy *s) {
 void mick_run(MickShy *s, bool scared) {
 	int spot = refuge(s);
 	MickPoint at = place(spot);
-	int side = at.x < 120 ? 1 : -1;
-	if (!in_open(s)) mick_route(s, out_into(s), row_of(spot), (MickPoint){ (int16_t)(at.x + side * ASIDE), (int16_t)(at.y - BEHIND) });
-	else mick_route(s, out_into(s), row_of(spot), at);
-	if (!in_open(s)) leg(s, at.x, at.y - BEHIND);
+	int side = at.x < 120 ? 1 : -1, row = row_of(spot);
+	if (in_open(s)) mick_route(s, out_into(s), row, at);
+	else {
+		if (s->way == WAY_SIGN) mick_route(s, out_into(s), row, (MickPoint){ (int16_t)(at.x + side * MICK_SIGN_AT), (int16_t)(at.y + 2) });
+		else mick_route(s, out_into(s), row, (MickPoint){ (int16_t)(at.x + side * ASIDE), (int16_t)(at.y - BEHIND) });
+		if (s->way == WAY_SIGN) leg(s, at.x + side * ASIDE, at.y - BEHIND);
+		leg(s, at.x, at.y - BEHIND);
+	}
 	s->spot = spot;
 	s->side = side;
 	now(s, SHY_RUNNING);
@@ -227,6 +232,20 @@ void mick_run(MickShy *s, bool scared) {
 	++s->ran;
 	M.fright = M.tick;
 	audio_sfx_from(0, BN6_SOUND_FALL);
+}
+
+static int toward(int v, int to, int by) { return v < to - by ? v + by : v > to + by ? v - by : to; }
+
+/* He takes his sign along, over his head, and plants it before he hides. */
+static void carry(const MickShy *s) {
+	enum { UP = 22 };
+	bool held = s->leg > 1 && s->leg < s->legs - 2;
+	MickPoint to = M.sign, at = place(s->spot);
+	if (held) to = (MickPoint){ (int16_t)(s->x / MICK_PX), (int16_t)(s->y / MICK_PX) };
+	else if (s->leg > 1) to = (MickPoint){ (int16_t)(at.x + s->side * MICK_SIGN_AT), (int16_t)(at.y + 2) };
+	M.sign.x = (int16_t)toward(M.sign.x, to.x, 6);
+	M.sign.y = (int16_t)toward(M.sign.y, to.y, 6);
+	M.lift = toward(M.lift, held ? UP : 0, 4);
 }
 
 int mick_out(const MickShy *s) {
@@ -258,13 +277,35 @@ static void safe(MickShy *s) {
 	if (!counts) return;
 	s->prize = ++M.out;
 	audio_sfx(SFX_GOT);
+}
+
+/* (as soon as the others let them get a word in) */
+static void greet(MickShy *s) {
+	int i = (int)(s - M.shy);
+	if (!s->prize || s->greeted) return;
 	mick_say(SAY_SAFE, i);
+	s->greeted = M.say == SAY_SAFE && M.who == i;
+}
+
+static int free_seat(void) {
+	int seat = 0;
+	for (int i = 0; i < M.people; ++i)
+		if (M.shy[i].doing >= SHY_LEAVING && M.shy[i].seat >= seat) seat = M.shy[i].seat + 1;
+	return seat;
+}
+
+/* What they brought is MegaMan's now: down beside them, or over to the
+ * front row from wherever they are. */
+static void lay(MickShy *s) {
+	int x = s->x / MICK_PX, y = s->y / MICK_PX;
+	if (s->put.y || !s->prize) return;
+	s->from = (MickPoint){ (int16_t)x, (int16_t)(y - 32) };
+	s->put = (MickPoint){ (int16_t)(y > lane(MICK_ROWS - 1) ? x + 11 : seat_x(free_seat())), FRONT + 6 };
+	s->laid = M.tick;
 }
 
 static void leave(MickShy *s) {
-	s->seat = 0;
-	for (int i = 0; i < M.people; ++i)
-		if (M.shy[i].doing >= SHY_LEAVING && M.shy[i].seat >= s->seat) s->seat = M.shy[i].seat + 1;
+	s->seat = free_seat();
 	mick_route(s, mick_lane(s->y / MICK_PX), MICK_ROWS - 1, (MickPoint){ (int16_t)seat_x(s->seat), FRONT });
 	now(s, SHY_LEAVING);
 }
@@ -316,9 +357,9 @@ void mick_dare(MickShy *s, int d, int most) {
 	else s->nerve += braver(s, d, most);
 	if (s->nerve < 0) s->nerve = 0;
 	if (s->nerve <= was) return;
-	if (was < MICK_PEEK && s->nerve >= MICK_PEEK) tip(SAY_HOLD);
-	/* (somebody stirs behind there) */
-	if ((was < MICK_PEEK && s->nerve >= MICK_PEEK) || (was < MICK_LOOK && s->nerve >= MICK_LOOK) || (was < MICK_TOE && s->nerve >= MICK_TOE)) audio_sfx(SFX_STEP);
+	bool peeks = was < MICK_PEEK && s->nerve >= MICK_PEEK, looks = was < MICK_LOOK && s->nerve >= MICK_LOOK;
+	if (peeks) tip(SAY_HOLD);
+	if (peeks || looks || (was < MICK_TOE && s->nerve >= MICK_TOE)) audio_sfx(SFX_STEP);   /* (somebody stirs behind there) */
 	if (s->nerve >= MICK_TOE + 70 && !s->startled && (s->way == WAY_SHY || s->way == WAY_SINGER)) { startle(s); return; }
 	if (s->nerve > MICK_PEEK && s->nerve < MICK_TOE && M.x != s->x) s->side = M.x > s->x ? 1 : -1;
 }
@@ -393,16 +434,20 @@ static void somebody(MickShy *s) {
 		if (s->age < 14) break;   /* (up in the air) */
 		if (s->age % 12 == 2) audio_sfx(SFX_STEP);
 		mick_walk(s, RUN);
+		if (s->way == WAY_SIGN) carry(s);
 		if (s->leg >= s->legs) { settle(s); s->wait = 50 + mick_dice(50); }
 		break;
 	case SHY_COMING:
 		mick_walk(s, s->age > 150 ? HOME + 60 : STROLL);   /* (from the other end somebody hurries) */
 		if (s->leg >= s->legs) safe(s);
 		break;
-	case SHY_SAFE: if (s->age > REST && !M.over) leave(s); break;
+	case SHY_SAFE:
+		greet(s);
+		if (s->age > REST && !M.over) leave(s);
+		break;
 	case SHY_LEAVING:
 		mick_walk(s, HOME);
-		if (s->leg >= s->legs) { now(s, SHY_SEATED); s->face = 4; }
+		if (s->leg >= s->legs) { now(s, SHY_SEATED); s->face = 4; lay(s); }
 		break;
 	case SHY_WRONG:   /* off home, and not that way */
 		mick_walk(s, STROLL + 90);
@@ -424,6 +469,7 @@ static void off_home(void) {
 		MickShy *s = &M.shy[i];
 		int x = s->x / MICK_PX, last = MICK_ROWS - 1;
 		x += x < 60 || (x >= 120 && x < 180) ? WRONG : -WRONG;
+		lay(s);
 		mick_route(s, mick_lane(s->y / MICK_PX), last, (MickPoint){ (int16_t)x, (int16_t)lane(last) });
 		now(s, SHY_WRONG);
 	}

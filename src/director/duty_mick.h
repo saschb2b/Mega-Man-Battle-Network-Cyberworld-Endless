@@ -22,6 +22,7 @@ enum { MICK_ON = 20, MICK_POOL = 28, MICK_NEAR = 50, MICK_FAR = 84 };
 enum { MICK_NERVE = 1000, MICK_PEEK = 330, MICK_LOOK = 560, MICK_TOE = 800 };   /* what they dare, up to coming out */
 enum { MICK_LENGTH = 3142 };   /* a song and a half, 24 bars of it */
 enum { MICK_OFF = 44 };        /* B held for so long switches the lamp off, and it can be seen going */
+enum { MICK_SIGN_AT = 30 };    /* NOBODY HERE stands so far beside whoever put it there */
 
 /* How somebody hides: tonight's lost Navi by their number in
  * patrol_lines.c, or like anybody */
@@ -44,8 +45,9 @@ typedef struct {
 	int nerve, lit, wince;              /* what they dare, frames with the light on them, and their eyes shut tight */
 	int clue, left, wait, shown;        /* CLUE_*, its frames left, and until the next one; how many so far */
 	int ran, count, timer;              /* how often they fled, and their way's own count and clock */
-	int seat, prize;                    /* once they are out */
-	bool startled;                      /* had one foot out already, and then somebody sneezed */
+	int seat, prize, laid;              /* once they are out: which of them, and when they put it down */
+	MickPoint from, put;                /* ... out of their hands, and where it lies */
+	bool startled, greeted;             /* had one foot out already, and then somebody sneezed; has said hello */
 	int leg, legs;
 	MickPoint to[12];
 } MickShy;
@@ -65,6 +67,7 @@ typedef struct {
 	bool moved, along, again;           /* the pad was touched; MegaMan hides too (his reply in the first story); not his first time */
 	struct { MickPoint at; int thing; } spot[MICK_SPOTS];
 	MickPoint sign;                     /* NOBODY HERE, or what somebody sat on */
+	int lift;                           /* how high the sign is held on the run */
 	MickShy shy[MICK_MOST];
 } MickRoom;
 

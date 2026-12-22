@@ -69,7 +69,7 @@ hides the way they are. You have to notice it, nobody explains it.
 
 | Who | How they hide | What it asks for |
 | --- | --- | --- |
-| Left a warning sign for himself | NOBODY HERE, says the sign, with an arrow at him | Read the sign |
+| Left a warning sign for himself | NOBODY HERE, says the sign, with an arrow at him. When he runs he takes it along | Read the sign |
 | His operator fell asleep | He fell asleep as well. "Z" | The light right in his face |
 | A year late with a present | One of the boxes has a bow and two feet, and goes for a walk in the dark | Keep still, and it creeps into the light |
 | A kid's map | Holds the map in front of his face. If he can't see you, you can't see him | Be beside him whenever he looks over it |
@@ -83,7 +83,7 @@ hides the way they are. You have to notice it, nobody explains it.
 | Tour guide | "On your left... a duck!" | Look where he points. After three sights the tour is over |
 
 Everybody out, the night lifts, all of them hop, and tonight's Navi marches off home. The wrong way.
-Then the other way. What they say afterwards is their own, too ("SOMEBODY WAS HERE.").
+Then the other way. Every head in the front row goes with them, except the one of Mick's Navi. What they say afterwards is their own, too ("SOMEBODY WAS HERE.").
 
 Those GutsMan has [brought home](four-jobs.md#the-navi-who-is-lost-tonight) come back to
 help, three of them at most. They sit in the front row and look at nothing very hard.
@@ -116,9 +116,9 @@ Little players of the rules alone, 300 layers for each of the thirteen ways to h
 | Does nothing | 94% | 6% | 0% | 0% | 0.06 |
 | Holds still in the middle | 57% | 39% | 4% | 0% | 0.47 |
 | Sweeps in rows | 87% | 13% | 0% | 0% | 0.13 |
-| Goes right at every pair of eyes | 69% | 13% | 4% | 14% | 0.63 |
+| Goes right at every pair of eyes | 69% | 14% | 4% | 14% | 0.62 |
 | Stops beside every thing in turn, without looking | 28% | 48% | 22% | 2% | 0.99 |
-| Frightens two, then understands | 0% | 1% | 8% | 90% | 2.89, in 37 seconds |
+| Frightens two, then understands | 0% | 1% | 9% | 90% | 2.89, in 37 seconds |
 | Reads the dark, reacts like a person, slips now and then | 0% | 0% | 3% | 96% | 2.96, in 31 seconds |
 
 So looking pays, and nothing else does. It's generous to whoever has understood it. That is meant.

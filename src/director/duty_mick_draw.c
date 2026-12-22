@@ -163,7 +163,7 @@ static void ways(const MickRoom *m, int x, int y) {
 
 /* ---- everything, back to front ---- */
 
-enum { A_THING, A_SHY, A_SIGN };
+enum { A_THING, A_SHY, A_SIGN, A_PROGRAM };
 typedef struct { int feet, what, i; } Actor;
 
 static int cast(const MickRoom *m, Actor *a) {
@@ -173,8 +173,9 @@ static int cast(const MickRoom *m, Actor *a) {
 		const MickShy *s = &m->shy[i];
 		bool behind = s->doing == SHY_HIDING && s->spot < MICK_SPOTS;
 		a[n++] = (Actor){ behind ? m->spot[s->spot].at.y * 4 - 1 : s->y * 4 / MICK_PX, A_SHY, i };
+		if (s->put.y) a[n++] = (Actor){ s->put.y * 4, A_PROGRAM, i };
 	}
-	if (m->sign.y) a[n++] = (Actor){ m->sign.y * 4 - 1, A_SIGN, 0 };
+	if (m->sign.y) a[n++] = (Actor){ m->sign.y * 4 + (m->lift ? 5 : -1), A_SIGN, 0 };
 	for (int i = 1; i < n; ++i) {
 		Actor t = a[i];
 		int j = i;
@@ -186,7 +187,7 @@ static int cast(const MickRoom *m, Actor *a) {
 
 void mick_draw(int x, int y) {
 	const MickRoom *m = mick_room();
-	Actor a[MICK_SPOTS + MICK_MOST + 1];
+	Actor a[MICK_SPOTS + 2 * MICK_MOST + 1];
 	int n = cast(m, a), dark = gloom(m);
 	fill_rect(x, y, 240, 160, LOOK_EXIT);
 	if (m->shake) x += m->shake / 2 % 2 ? 2 : -2;
@@ -196,6 +197,7 @@ void mick_draw(int x, int y) {
 		if (!front && a[i].feet > MICK_FRONT * 4) { mick_front(m, x, y); front = true; }
 		if (a[i].what == A_THING) mick_thing(m, a[i].i, x + m->spot[a[i].i].at.x, y + m->spot[a[i].i].at.y);
 		else if (a[i].what == A_SHY) mick_somebody(m, &m->shy[a[i].i], x, y);
+		else if (a[i].what == A_PROGRAM) mick_laid(m, &m->shy[a[i].i], x, y);
 		else mick_sign(m, x, y);
 	}
 	if (!front) mick_front(m, x, y);

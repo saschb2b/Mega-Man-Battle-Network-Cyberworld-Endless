@@ -9,7 +9,6 @@
 #include "gfx.h"
 #include "pet_look.h"
 #include "platform.h"
-#include "second_card.h"
 
 /* BN6's objects (sprite list 7) that are about as big as a Navi. The
  * tallest five come first (duty_mick_room.c). */
@@ -113,7 +112,7 @@ static void glare(const MickRoom *m, const MickShy *s, int x, int y) {
  * sit down sits on. */
 void mick_sign(const MickRoom *m, int x, int y) {
 	const MickShy *s = &m->shy[MICK_WANTED - 1];
-	int w = look_caps_width("NOBODY") + 7, u = x + m->sign.x, v = y + m->sign.y;
+	int w = look_caps_width("NOBODY") + 7, u = x + m->sign.x, v = y + m->sign.y - m->lift;
 	if (m->tonight == WAY_SEAT) { object(STOOL, u, v, 0); return; }
 	fill_rect(u - 2, v - 8, 4, 9, LOOK_EXIT);
 	fill_rect(u - 1, v - 8, 2, 8, LOOK_METAL);
@@ -122,7 +121,7 @@ void mick_sign(const MickRoom *m, int x, int y) {
 	fill_rect(u - w / 2, v - 9, w, 1, LOOK_ORANGE);
 	look_caps(u - w / 2 + 4, v - 26, "NOBODY", LOOK_EXIT, rgba(0, 0, 0, 0));
 	int here = look_caps_width("HERE");
-	bool right = s->side < 0;
+	bool right = s->doing == SHY_RUNNING && !m->lift ? s->x / MICK_PX > m->sign.x : s->side < 0;
 	look_caps(right ? u - w / 2 + 4 : u + w / 2 - 3 - here, v - 16, "HERE", LOOK_EXIT, rgba(0, 0, 0, 0));
 	look_arrow(right ? u + w / 2 - 10 : u - w / 2 + 2, v - 18, right);
 }
@@ -154,15 +153,26 @@ static void parcel(int x, int y, int tick) {
 		}
 }
 
-/* As he holds it: before his face, or a bit lower to see over it */
-static void chart(int x, int y, bool look) {
-	int v = y - (look ? 21 : 32);
-	fill_rect(x - 13, v - 1, 26, 18, LOOK_EXIT);
-	fill_rect(x - 12, v, 24, 16, LOOK_PAGE);
+/* As he holds it: before his face, or a bit lower to see over it. Folded
+ * up once he knows where he is. */
+static void chart(int x, int y, bool look, int fold) {
+	int v = y - (look ? 21 : 32), half = 12 - 4 * fold;
+	if (half <= 0) return;
+	fill_rect(x - half - 1, v - 1, 2 * half + 2, 18, LOOK_EXIT);
+	fill_rect(x - half, v, 2 * half, 16, LOOK_PAGE);
+	if (fold) return;
 	fill_rect(x - 4, v, 1, 16, LOOK_INK_SHADE);
 	fill_rect(x + 4, v, 1, 16, LOOK_INK_SHADE);
 	for (int i = 0; i < 7; ++i) fill_rect(x - 9 + 2 * i, v + 11 - (i > 2 ? 3 : 0) - (i > 4 ? 4 : 0), 1, 1, LOOK_GREEN_LO);
 	fill_rect(x + 5, v + 3, 3, 3, LOOK_NEW_SHADE);
+}
+
+/* His flag, for the group that isn't there */
+static void pennant(const MickRoom *m, int x, int y) {
+	int wave = m->tick / 10 % 2;
+	fill_rect(x - 1, y - 15, 3, 16, LOOK_EXIT);
+	fill_rect(x, y - 14, 1, 14, LOOK_METAL_HI);
+	for (int k = 0; k < 4; ++k) fill_rect(x + 1 + 2 * k, y - 14 + k / 2 + (k > 1 ? wave : 0), 2, 7 - 2 * (k / 2) - k % 2, LOOK_NEW);
 }
 
 void mick_prop_behind(const MickRoom *m, const MickShy *s, int x, int y) {
@@ -170,9 +180,10 @@ void mick_prop_behind(const MickRoom *m, const MickShy *s, int x, int y) {
 }
 
 void mick_prop_before(const MickRoom *m, const MickShy *s, int x, int y) {
-	bool hiding = s->doing == SHY_HIDING || s->doing == SHY_RUNNING;
-	if (s->way == WAY_PRESENT && s->doing <= SHY_COMING) parcel(x, y - (hiding ? 8 : 29), m->tick);
-	if (s->way == WAY_MAP && hiding) chart(x, y, s->clue == CLUE_EYES);
+	int safe = s->doing == SHY_SAFE ? s->age : 0;
+	if (s->way == WAY_PRESENT && s->doing <= SHY_SAFE && safe < MICK_UNPACK) parcel(x, y - 8 - SDL_min(2 * safe, 26), m->tick);
+	if (s->way == WAY_MAP && s->doing <= SHY_SAFE) chart(x, y, s->doing >= SHY_COMING || s->clue == CLUE_EYES, safe / 3);
+	if (s->way == WAY_GUIDE && s->doing >= SHY_COMING) pennant(m, x + 9, y - 21);
 }
 
 static void note(int x, int y) {
@@ -202,14 +213,6 @@ static void snoring(const MickRoom *m, int x, int y) {
 	}
 }
 
-/* His flag, for the group that isn't there */
-static void pennant(const MickRoom *m, int x, int y) {
-	int wave = m->tick / 10 % 2;
-	fill_rect(x - 1, y - 15, 3, 16, LOOK_EXIT);
-	fill_rect(x, y - 14, 1, 14, LOOK_METAL_HI);
-	for (int k = 0; k < 4; ++k) fill_rect(x + 1 + 2 * k, y - 14 + k / 2 + (k > 1 ? wave : 0), 2, 7 - 2 * (k / 2) - k % 2, LOOK_NEW);
-}
-
 void mick_prop_over(const MickRoom *m, const MickShy *s, int x, int y) {
 	if (s->doing != SHY_HIDING || m->over) return;
 	int top = s->spot < MICK_SPOTS ? y + 9 - mick_thing_top(m->spot[s->spot].thing) : y - 36;
@@ -226,6 +229,15 @@ void mick_prop_over(const MickRoom *m, const MickShy *s, int x, int y) {
 		break;
 	default: break;
 	}
+}
+
+/* BN6's six colours, NaviShape.color */
+static void cell(int color, int x, int y, int size) {
+	static const SDL_Color face[] = { { 206, 206, 214, 255 }, { 255, 255, 255, 255 }, { 239, 247, 0, 255 }, { 255, 148, 231, 255 },
+		{ 231, 0, 0, 255 }, { 16, 99, 255, 255 }, { 0, 239, 16, 255 } };
+	SDL_Color c = face[color >= 1 && color <= 6 ? color : 0], shade = { c.r * 3 / 4, c.g * 3 / 4, c.b * 3 / 4, 255 };
+	fill_rect(x, y, size, size, shade);
+	fill_rect(x, y, size - 1, size - 1, c);
 }
 
 void mick_program(int i, int x, int y) {
@@ -246,7 +258,7 @@ void mick_program(int i, int x, int y) {
 			for (int u = l; u <= r; ++u) {
 				if (!s.cell[v][u]) continue;
 				int px = x + (u - l) * CELL, py = y + (v - t) * CELL;
-				if (pass) second_color_swatch(s.color, px, py, CELL - 1);
+				if (pass) cell(s.color, px, py, CELL);
 				else fill_rect(px - 1, py - 1, CELL + 2, CELL + 2, LOOK_EXIT);
 			}
 }
@@ -262,6 +274,7 @@ void mick_words_draw(const MickRoom *m, int x, int y) {
 	if (t->way == WAY_HEEL && t->doing == SHY_HIDING) v = m->spot[t->spot].at.y - 8;
 	if (t->way == WAY_SEAT && t->doing == SHY_HIDING) v -= 13;
 	if (t->doing == SHY_SAFE) v -= 9;   /* (over what they hold up) */
+	if (t->way == WAY_SIGN && m->lift) v -= 14;
 	u = SDL_max(half, SDL_min(u, 240 - half));
 	cafe_caption(x + u, y + SDL_max(v, 5), s, false);
 }

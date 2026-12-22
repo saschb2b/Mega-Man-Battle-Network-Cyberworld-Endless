@@ -9,6 +9,8 @@
 
 /* The front row, their feet, and MegaMan's and Mick's Navi's places in it */
 enum { MICK_FRONT = 150, MICK_MEGA_X = 120, MICK_NAVI_X = 94 };
+/* The one under the box needs so many frames to get it off */
+enum { MICK_UNPACK = 22 };
 
 void mick_draw(int x, int y);
 void mick_draw_shut(void);
@@ -20,6 +22,8 @@ int mick_won(const MickRoom *m);
 
 /* Somebody, or whatever of them looks out from where they hide */
 void mick_somebody(const MickRoom *m, const MickShy *s, int x, int y);
+/* The program they put down */
+void mick_laid(const MickRoom *m, const MickShy *s, int x, int y);
 /* Their eyes, over the dark */
 void mick_eyes(const MickRoom *m, int x, int y);
 /* On the floor with the feet in front, facing us */
@@ -37,7 +41,7 @@ void mick_thing(const MickRoom *m, int spot, int x, int y);
 int mick_thing_top(int thing);
 int mick_thing_half(int thing);
 /* What tonight's Navi has with them, behind them and in front, at their
- * feet (x, y). `up`: how far they look out */
+ * feet (x, y) */
 void mick_prop_behind(const MickRoom *m, const MickShy *s, int x, int y);
 void mick_prop_before(const MickRoom *m, const MickShy *s, int x, int y);
 /* ... and what of it shines or sounds in the dark */

@@ -18,11 +18,11 @@ WALK = ('do', 'by patrol; wait 22; press A; wait 80')
 ROWS = ('repeat', 'press A; wait 90', 'choice=1/2', 14)
 LIGHT = [('do', 'wait 30; press A; wait 60'), ('expect', 'dutystage=1'), ('expect', 'search~out 0 of 3')]
 OVER = ('until', 'dutystage=0', 4600)
-# Seed 2: one behind the cup in the middle, one at the left wall, and on
+# Seed 2: one behind the shogi piece in the middle, one at the left wall, on
 # the right the one with the sign. The light stops short of each.
-RIGHT = [('do', 'hold UP 24; hold RIGHT 40; wait 30'), ('until', 'shy2~safe', 700), ('expect', 'search~out 1 of 3')]
-LEFT = [('do', 'hold LEFT 66; wait 30'), ('until', 'shy0~coming', 900), ('until', 'search~out 2 of 3', 200)]
-MIDDLE = [('do', 'hold RIGHT 22; wait 30'), ('until', 'shy1~coming', 900), ('until', 'search~out 3 of 3', 200)]
+RIGHT = [('do', 'hold UP 24; hold RIGHT 40; wait 30'), ('until', 'search~out 1 of 3', 900)]
+LEFT = [('do', 'hold LEFT 66; wait 30'), ('until', 'search~out 2 of 3', 1100)]
+MIDDLE = [('do', 'hold RIGHT 22; wait 30'), ('until', 'search~out 3 of 3', 1100)]
 ALL = RIGHT + LEFT + MIDDLE + [OVER]
 PICK = [('repeat', 'press A; wait 70', 'pick~friend', 14), ('do', 'wait 60')]
 TAKE = [('do', 'press A; wait 60'), ('repeat', 'press A; wait 70', 'patrol~away', 14), FREE]
@@ -45,8 +45,8 @@ MANY = {
         GUARDS="Right in the face they run and hide somewhere else, and nobody gets braver by it. Beside them the same one comes out.",
         START=dive(1), STEPS=MEET + [WALK, ROWS] + LIGHT + [
             ('do', 'hold UP 40'), ('until', 'shy1~running', 90), ('expect', 'shy1~ran 1'), ('expect', 'shy1~nerve 0 '),
-            ('until', 'shy1~hiding', 240), ('do', 'hold UP 14; hold LEFT 6'), ('until', 'shy1~coming', 1500),
-            ('until', 'search~out 1 of 3', 200), ('expect', 'shy1~ran 1'),
+            ('until', 'shy1~hiding', 240), ('do', 'hold UP 14; hold LEFT 6'), ('until', 'search~out 1 of 3', 1100),
+            ('expect', 'shy1~ran 1'),
         ]),
     'nobody': dict(
         GUARDS="Leave the light where it is for the whole song. Nobody comes out, and what he sat on is still something.",

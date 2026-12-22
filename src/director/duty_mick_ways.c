@@ -6,7 +6,6 @@
 
 /* What a way is made of. `eyes` they look at the light from the dark. */
 enum { KINDS_ALL = 1 << CLUE_TOE | 1 << CLUE_SNEEZE | 1 << CLUE_WOBBLE };
-enum { SIGN_AT = 30 };
 
 static bool still(void) { return !mick_room()->speed; }
 
@@ -242,7 +241,8 @@ void mick_way_begin(MickShy *s) {
 	if (s->way != WAY_SIGN) return;
 	MickPoint at = m->spot[s->spot].at;
 	s->side = at.x < 120 ? 1 : -1;
-	m->sign = (MickPoint){ (int16_t)(at.x + s->side * SIGN_AT), (int16_t)(at.y + 2) };
+	m->sign = (MickPoint){ (int16_t)(at.x + s->side * MICK_SIGN_AT), (int16_t)(at.y + 2) };
+	m->lift = 0;
 }
 
 void mick_way_hide(MickShy *s) {

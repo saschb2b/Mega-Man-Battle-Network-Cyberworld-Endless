@@ -2,6 +2,8 @@
  * dare to show, and their eyes over the dark, which say how they feel. */
 #include "duty_mick_draw.h"
 
+#include <stdlib.h>
+
 #include "bn6_expression.h"
 #include "cafe_game.h"
 #include "duty.h"
@@ -41,18 +43,31 @@ void mick_sit(int face, int pal, int pose, int x, int y, int jump) {
 
 static int hop(int t) { return t > 0 && t < AIR ? t * (AIR - t) / 4 : 0; }
 
+static void puff(int x, int y, int t) {
+	Sprite *s = sprite_get(SPR_HIT, BN6_FX_SMOKE);
+	if (t >= 0 && t / 2 < sprite_frame_count(s, 0)) sprite_draw_frame(s, 0, t / 2, x, y, false, 0, FX_NO_SHADOW);
+}
+
 /* Whether anybody gives themselves away just now, left (-1) or right (1)
- * of `x`: whoever is out looks round at it */
+ * of `x`: whoever is out looks round at it. And at the end they all watch
+ * tonight's one march off. */
 static int heard(const MickRoom *m, int x) {
 	for (int i = 0; i < m->people; ++i) {
 		const MickShy *s = &m->shy[i];
-		if (s->doing == SHY_RUNNING || (s->doing == SHY_HIDING && s->left && s->clue && s->way != WAY_ASLEEP && s->way != WAY_MAP))
+		if (s->doing == SHY_RUNNING || s->doing >= SHY_WRONG || (s->doing == SHY_HIDING && s->left && s->clue && s->way != WAY_ASLEEP && s->way != WAY_MAP))
 			return s->x / MICK_PX < x ? -1 : 1;
 	}
 	return 0;
 }
 
 static int turned(int side) { return side < 0 ? 6 : side > 0 ? 2 : 4; }
+
+/* They hold up what they kept safe in there. The one with the box has to
+ * take it off first. */
+static void trophy(const MickShy *s, int x, int y) {
+	int t = s->doing != SHY_SAFE ? 8 : s->way == WAY_PRESENT ? s->age - MICK_UNPACK : s->age;
+	if (t >= 0) mick_program(s->prize - 1, x, y - 32 + 2 * SDL_max(8 - t, 0));
+}
 
 /* In the open, on their feet */
 static void walker(const MickRoom *m, const MickShy *s, int x, int y) {
@@ -62,10 +77,10 @@ static void walker(const MickRoom *m, const MickShy *s, int x, int y) {
 	switch (s->doing) {
 	case SHY_RUNNING: if (s->age < AIR) { jump = hop(s->age); pose = 4; } break;
 	case SHY_COMING: if (s->way == WAY_SEAT && s->age < 10) jump = SEATED_UP * (10 - s->age) / 10; break;
-	case SHY_SAFE: pose = 4; frame = 0; jump = cafe_cheer(s->age); break;
+	case SHY_SAFE: pose = won ? turned(heard(m, s->x / MICK_PX)) : 4; frame = 0; jump = cafe_cheer(s->way == WAY_PRESENT ? SDL_max(s->age - MICK_UNPACK, 0) : s->age); break;
 	case SHY_SEATED:
-		mick_sit(face, pal, won ? 4 : turned(heard(m, s->x / MICK_PX)), u, v, won ? cafe_cheer(won + 5 * s->seat) : 0);
-		if (s->prize) mick_program(s->prize - 1, u + 11, v + 6);
+		mick_sit(face, pal, turned(heard(m, s->x / MICK_PX)), u, v, won ? cafe_cheer(won + 5 * s->seat) : 0);
+		if (s->way == WAY_GUIDE) mick_prop_before(m, s, u, v);
 		return;
 	case SHY_WRONG: if (there) { pose = s->age / 12 % 2 ? 2 : 6; frame = 0; } break;
 	case SHY_HOME: if (there) return; break;
@@ -75,8 +90,12 @@ static void walker(const MickRoom *m, const MickShy *s, int x, int y) {
 	mick_prop_behind(m, s, u, v);
 	mick_navi(face, pal, pose, frame, u, v - jump);
 	mick_prop_before(m, s, u, v - jump);
-	if (s->doing == SHY_SAFE || s->doing == SHY_LEAVING) mick_program(s->prize - 1, u, v - jump - 32);
-	if (s->doing == SHY_WRONG && s->prize) mick_program(s->prize - 1, u, v - 32);
+	if ((s->doing == SHY_SAFE || s->doing == SHY_LEAVING) && s->prize) trophy(s, u, v - jump);
+}
+
+void mick_laid(const MickRoom *m, const MickShy *s, int x, int y) {
+	int dx = s->put.x - s->from.x, dy = s->put.y - s->from.y, all = 12 + abs(dx) / 5 + dy / 8, t = SDL_min(m->tick - s->laid, all);
+	mick_program(s->prize - 1, x + s->from.x + dx * t / all, y + s->from.y + dy * t / all - all * t * (all - t) / (all * all) * 3 / 2);
 }
 
 /* How far over their thing they look */
@@ -192,16 +211,13 @@ static void alarmed(int x, int y, int t) {
 	if (t / 3 < sprite_frame_count(s, 0)) sprite_draw_frame(s, 0, t / 3, x, y, false, 0, FX_NO_SHADOW | FX_HALF);
 }
 
-static void puff(int x, int y, int t) {
-	Sprite *s = sprite_get(SPR_HIT, BN6_FX_SMOKE);
-	if (t >= 0 && t / 2 < sprite_frame_count(s, 0)) sprite_draw_frame(s, 0, t / 2, x, y, false, 0, FX_NO_SHADOW);
-}
-
 void mick_eyes(const MickRoom *m, int x, int y) {
 	for (int i = 0; i < m->people; ++i) {
 		const MickShy *s = &m->shy[i];
-		if (s->doing > SHY_RUNNING) continue;
 		int u = x + s->x / MICK_PX, v = y + s->y / MICK_PX;
+		if (s->doing == SHY_SAFE && s->way == WAY_PRESENT)
+			for (int k = -1; k <= 1; ++k) puff(u + 9 * k, v - 44 - 6 * (k == 0), s->age - MICK_UNPACK + 3);   /* (and the box is gone) */
+		if (s->doing > SHY_RUNNING) continue;
 		glance(m, s, x, y);
 		mick_prop_over(m, s, u, v);
 		if (s->doing == SHY_RUNNING && s->age >= AIR) puff(u, v, s->age - AIR);
@@ -229,8 +245,9 @@ static void lamp(int x, int y, bool on) {
 
 static void mega(const MickRoom *m, int x, int y) {
 	int aim = m->x / MICK_PX - MICK_MEGA_X, side = aim < -8 ? -1 : 1, won = mick_won(m), scared = m->tick - m->fright;
-	int pose = aim > 24 ? 1 : aim < -24 ? 7 : 0, jump = 0, frame = 0;
-	if (won) { pose = won > 8 ? BN6_OW_ANIM_ARMS_UP : 4; frame = won / 8; jump = cafe_cheer(won); }
+	int pose = aim > 24 ? 1 : aim < -24 ? 7 : 0, jump = 0, frame = 0, after = won ? heard(m, MICK_MEGA_X) : 0;
+	if (after) pose = turned(after);
+	else if (won) { pose = won > 8 ? BN6_OW_ANIM_ARMS_UP : 4; frame = won / 8; jump = cafe_cheer(won); }
 	else if (m->over) pose = 4;
 	else if (m->fright && scared < 24) { pose = BN6_OW_ANIM_STARTLED; jump = scared < 10 ? scared * (10 - scared) / 8 : 0; }
 	cafe_blob(x, y);
@@ -247,7 +264,7 @@ void mick_front(const MickRoom *m, int x, int y) {
 	for (int i = 0, seat = 0; i < PATROL_PASSENGERS && seat < m->homes; ++i) {
 		if (!duty_home(i)) continue;
 		int u = guest_x(seat);
-		mick_sit(patrol_passenger_face(i), 0, won ? 4 : turned(heard(m, u)), x + u, y + MICK_FRONT, won ? cafe_cheer(won + 7 * ++seat) : 0);
+		mick_sit(patrol_passenger_face(i), 0, turned(heard(m, u)), x + u, y + MICK_FRONT, won ? cafe_cheer(won + 7 * ++seat) : 0);
 		if (!won) ++seat;
 	}
 	mick_sit(FACE_MICK_NAVI, cafe_field_palette(FACE_MICK_NAVI), 4, x + MICK_NAVI_X, y + MICK_FRONT, won ? cafe_cheer(won + 3) : side ? 2 : 0);
