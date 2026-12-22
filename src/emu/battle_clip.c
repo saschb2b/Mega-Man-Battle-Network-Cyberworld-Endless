@@ -18,11 +18,14 @@
 #include "compat.h"
 #include "controls_prompt.h"
 #include "director.h"
+#include "ds_follow.h"
 #include "emu.h"
 #include "gfx.h"
+#include "music_ds.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "rom.h"
+#include "sound_heard.h"
 
 static struct {
 	enum { EMPTY, PLAYING, READY, SAVING, SAVED, RETRY, UNAVAILABLE } state;
@@ -31,6 +34,7 @@ static struct {
 	unsigned frames, at, blanks, result_frames, cards;
 	ClipMatch match;
 	struct mCore *player;
+	DsFollow music;
 	uint32_t *pixels;
 	ClipVideo *video;
 	FILE *file;
@@ -139,6 +143,7 @@ static bool start_export(void) {
 	C.pixels = calloc(EMU_W * EMU_H, sizeof *C.pixels);
 	if (!C.pixels) return false;
 	C.player = arena_core_new(R.data, ROM_SIZE, C.pixels, false);
+	ds_follow_reset(&C.music, DS_OF_CLIP);
 	return C.player && tape_rewind(C.player) && arena_core_snap_load(C.player, C.snap) && open_file();
 }
 
@@ -174,6 +179,18 @@ static void race_clock(DuelDisplay race) {
 	swap_clock();
 }
 
+static void player_read(uint32_t addr, uint8_t *out, uint32_t size) { arena_core_read(C.player, addr, out, size); }
+
+/* Double Team DS's song over the frame's sound: the core plays its copy
+ * unheard, as the game did (audio.h, music_ds_frame) */
+static void music(int16_t *samples, int n) {
+	DsCopy copy;
+	ds_copy_read(&copy, player_read);
+	ds_follow(&C.music, DS_OF_CLIP, &copy, music_ds_of(copy.header));
+	int m = sound_heard_music(), e = sound_heard_effects();
+	ds_song_mix(DS_OF_CLIP, samples, n, sound_heard_share(m, m > e ? m : e));
+}
+
 /* One picture per two GBA frames. Test the original before stamping it,
  * or even a solid white lead-in would have something on it. */
 static bool export_frame(void) {
@@ -183,7 +200,7 @@ static bool export_frame(void) {
 		return true;
 	}
 	DuelDisplay race = C.match.duel;
-	if (!tape_step(&race.elapsed, &race.hit) || !clip_video_audio(C.video)) return false;
+	if (!tape_step(&race.elapsed, &race.hit) || !clip_video_audio(C.video, music)) return false;
 	++C.at;
 	if (C.at % 2 && C.at < C.frames) return true;
 	bool first = C.at <= C.blanks + 2;

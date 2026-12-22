@@ -29,6 +29,13 @@ void sound_quiet_music_away(bool away);
  * in place of (src/director/run_music.c). Any other the game begins there,
  * a battle's or a jingle, is heard from its first note */
 void sound_quiet_song_away(uint32_t header, uint32_t other);
+/* Whether song `header` is one of those two */
+bool sound_quiet_song_replaced(uint32_t header);
+/* ... silenced from its first note while the game's music player holds a
+ * song the engine plays itself, `own` told its header at each of its
+ * tracks' volumes (src/audio/music_ds.c), on the core's thread where it has
+ * one */
+void sound_quiet_songs_own(bool (*own)(uint32_t header));
 /* A state loaded into it (emu.c): every track told at the next frame */
 void sound_quiet_loaded(void);
 

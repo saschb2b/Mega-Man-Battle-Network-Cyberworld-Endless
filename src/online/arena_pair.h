@@ -59,6 +59,8 @@ uint64_t arena_core_hash(struct mCore *core, uint8_t *scratch, size_t size);
 /* `size` bytes from 0x08000000 of its ROM copy replaced by `rom`'s (before
  * its hooks are set): false where they do not fit */
 bool arena_core_rom(struct mCore *core, const uint8_t *rom, size_t size);
+/* `size` bytes of its memory from `addr`, read without a side effect */
+void arena_core_read(struct mCore *core, uint32_t addr, uint8_t *out, size_t size);
 
 /* The pair: two cores of the ROM, each loaded with its state, then
  * linked, with BN5's installs (full rules, every NetBattle's: their bytes,

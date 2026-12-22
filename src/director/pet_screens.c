@@ -9,6 +9,7 @@
 #include "jukebox.h"
 #include "library.h"
 #include "looks_screen.h"
+#include "music_ds.h"
 #include "pet.h"
 #include "pet_forms.h"
 #include "pet_menu.h"
@@ -49,6 +50,7 @@ void pet_describe(FILE *f) {
 	fprintf(f, "mail %d unread %d\n", mails, unread);
 	jukebox_describe(f);
 	run_music_describe(f);
+	music_ds_describe(f);
 	library_describe(f);
 	pet_menu_describe(f);
 	pet_options_describe(f);

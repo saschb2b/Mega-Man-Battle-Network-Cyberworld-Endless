@@ -131,6 +131,25 @@ void music_fast_held(void);
 /* The game left (its scene, a soft reset): nothing given back */
 void music_fast_drop(void);
 
+/* Double Team DS's songs in the game (music_ds.c; docs/multirom/music.md,
+ * The DS's own sound). BN6's music player plays a copy of each, written
+ * for its own sound engine (xsong.h). Where the cartridge's are kept as
+ * they are (rom_ds_songs.h) that copy runs on unheard and keeps the game's
+ * time alone, and the DS's own driver (ds_song.h) plays the song: begun,
+ * stopped, faded and slowed as the game's player is, at its own pace under
+ * fast forward and on under a screen that holds the game.
+ * music_ds_install: as the core starts, its hooks in; music_ds_frame:
+ * after a frame of the game, or a frame it is held; music_ds_hold: the
+ * game held in silence, the song where it is till the next frame;
+ * music_ds_drop: the game left. music_ds_song: whether the game's player
+ * holds one of these; music_ds_plays: whether one sounds */
+void music_ds_install(void);
+void music_ds_frame(void);
+void music_ds_hold(void);
+void music_ds_drop(void);
+bool music_ds_song(void);
+bool music_ds_plays(void);
+
 /* The engine's sound heard through the core's ring rather than beside it
  * (true): audio_engine_add's alone, a frame of the core's at a time, in
  * step with the game's own sound (fast forward's music, music_fast_update) */
