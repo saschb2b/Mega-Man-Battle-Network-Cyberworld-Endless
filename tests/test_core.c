@@ -50,6 +50,7 @@
 #include "test_discord.h"
 #include "test_rom_file.h"
 #include "test_den.h"
+#include "test_duty_tab.h"
 #include "test_transfer_code.h"
 #include "test_update.h"
 #include "test_stereo.h"
@@ -10635,6 +10636,7 @@ int main(int argc, char **argv) {
 	failures += test_stereo();
 	failures += test_update();
 	failures += test_den();
+	failures += test_duty_tab();
 	failures += test_discord();
 	failures += test_transfer_code();
 	failures += test_rom_file();
