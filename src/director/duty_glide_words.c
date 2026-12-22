@@ -52,7 +52,7 @@ static const GlideGroup groups[GLIDE_GROUPS] = {
 	{ CONTRARY, 2, { FACE_HEEL, FACE_HEEL }, { 0, RED_HEEL },
 		"@A HeelNavis! They won't listen to ANYBODY!",
 		"@N Heh! Nobody tells us where to go!|@M You're home.|@N ...We were going there!",
-		"Signs? Anywhere but THERE!", "Heh heh!", "Not THERE!", "I meant to do that!", "...Lucky wall." },
+		"Signs? Anywhere but THERE!", "Heh heh!", "Not THERE!", "I meant to do that!", "Hah! ...Wait." },
 	{ SHINY, 2, { FACE_TECH, FACE_TECH }, { GOLD_DRESS, 0 },
 		"@A They stopped for ONE picture!",
 		"@N Look! Two hundred pictures!|@M Of what?|@N Walls!",
@@ -73,20 +73,23 @@ const char *glide_yai(const GlideRound *g) {
 	};
 	switch (g->phase) {
 	case PLANNING:
-		if (g->walks) return g->age > 110 ? NULL : g->walks > 1 ? "One more try! Look here!" : "Move a sign!";
+		if (g->walks) return g->age > 110 ? NULL : g->walks > 1 ? "One more try! Look here!" : g->left == g->signs ? "Put up a sign!" : "Move a sign!";
 		return g->age > 80 ? NULL : "Get them home!";
 	case STUCK: return g->age > 84 ? wrong[g->route.end] : NULL;
 	case ALL_HOME: return g->age <= 70 ? NULL : g->walks ? "They're home!!" : "On the first try!!";
-	case GIVEN_UP: return "Call GutsMan!";
+	case GIVEN_UP: return g->age < GUTS_COMES + 10 ? "Call GutsMan!" : NULL;
 	default: return NULL;
 	}
 }
 
+const char *glide_guts(void) { return "GUTS! All aboard!"; }
+
 const char *glide_says(const GlideRound *g) {
+	static const char *const held[GLIDE_SIGNS + 1] = { NULL, "One's still here,sir.", "Two are still here,sir.", "All three are here,sir." };
 	if (g->leaving) return "B again to stop,sir.";
-	if (g->warned) return "One's still here,sir.";
+	if (g->warned) return held[g->left];
 	if (g->phase == STUCK && g->age > 96) return "Noted.";
-	if (g->phase == GIVEN_UP && g->age > 40) return "He's on his way.";
+	if (g->phase == GIVEN_UP && g->age > GUTS_GOES + 14) return "Thank you,sir.";
 	return NULL;
 }
 

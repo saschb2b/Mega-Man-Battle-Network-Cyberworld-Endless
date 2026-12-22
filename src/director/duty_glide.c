@@ -17,7 +17,7 @@
 
 enum { PILE = 150 };                                    /* between two who have run into each other */
 enum { SPEED = 30, LONGEST = 500, HURRY = 3 };          /* 256ths of a panel a frame, faster where a walk took longer; times HURRY while A is held */
-enum { UPSET = 60, NOTED = 170, CHEERS = 190, ENOUGH = 130 };
+enum { UPSET = 60, NOTED = 170, CHEERS = 190, ENOUGH = GUTS_GOES + 36 };
 
 /* The Jukebox's Green Town while Yai plans, and Castillo as they walk,
  * BN4's amusement park, or BN6's own Expo without that cartridge */
@@ -269,7 +269,10 @@ static void play(uint32_t keys, uint32_t press) {
 		if (G.age >= MARK_FROM && G.age < MARK_FROM + MARK_EACH * G.marks && (G.age - MARK_FROM) % MARK_EACH == 0) audio_sfx(SFX_REVEAL);
 		if (G.age >= CHEERS) duty_stage_close();
 		break;
-	default: if (G.age >= ENOUGH) duty_stage_close(); break;
+	default:
+		if (G.age == GUTS_COMES || G.age == GUTS_GOES) audio_sfx(SFX_WARP);
+		if (G.age >= ENOUGH) duty_stage_close();
+		break;
 	}
 }
 

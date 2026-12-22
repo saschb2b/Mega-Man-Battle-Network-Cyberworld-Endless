@@ -348,7 +348,7 @@ static int over(const SDL_Rect *r, int x, int y, int w, int h, int weight) {
 static int hides(const SDL_Rect *r, const Mouth *m) {
 	SDL_Point start = spot_at(g->puzzle.start), at = spot_at(g->cursor);
 	int n = over(r, m->x - m->half, m->y - m->tall, 2 * m->half, m->tall, 3)
-		+ over(r, P.core_x + (T.right ? WIDE - FACE_W - 3 : 0), P.core_y, FACE_W + 3, FACE_H + 3, 3)
+		+ over(r, P.core_x + (T.right ? WIDE - FACE_W - 3 : 0), P.core_y, FACE_W + 3, FACE_H + 3, 9)
 		+ over(r, P.core_x + (T.low ? WIDE - HIM_W : 0), P.core_y + TALL - HIM_H, HIM_W, HIM_H, 2);
 	if (g->phase == PLANNING) n += over(r, start.x - 24, start.y - 40, 48, 48, 3) + over(r, at.x - 12, at.y - 26, 24, 34, 6);
 	for (int i = 0; i < g->map.spots; ++i) {
@@ -525,11 +525,24 @@ static const char *them(void) {
 	}
 }
 
+/* He comes for them after the last walk, by the way they came, and takes
+ * them all home in his beam */
+static SDL_Point guts(void) {
+	int at = glide_walker(g, 0) - 5 * 256;
+	return on_way(at < 0 ? 0 : at);
+}
+
+static void taken(const Walker *w) {
+	int t = g->age - GUTS_GOES - 2 * w->i;
+	if (g->phase != GIVEN_UP || t < 0) person(w);
+	else patrol_beam_draw(w->face, 4, w->at.x, w->at.y, t, false);
+}
+
 static Mouth lead;       /* the one in front, who speaks for them */
 
 /* Everybody and every sign, from the back of the map to the front */
 static void standing(void) {
-	struct { int y, sign, who; } it[GLIDE_CROWD + GLIDE_SPOTS], t;
+	struct { int y, sign, who; } it[GLIDE_CROWD + 1 + GLIDE_SPOTS], t;
 	Walker people[GLIDE_CROWD];
 	int n = 0;
 	for (int i = 0; i < g->crowd; ++i) {
@@ -538,6 +551,11 @@ static void standing(void) {
 		it[n].y = people[i].at.y;
 		it[n].sign = -1;
 		it[n++].who = i;
+	}
+	if (g->phase == GIVEN_UP) {
+		it[n].y = guts().y;
+		it[n].sign = -1;
+		it[n++].who = GLIDE_CROWD;
 	}
 	for (int i = 0; i < g->map.spots; ++i) {
 		if (g->puzzle.sign[i] < 0 || (g->fly.up && g->fly.spot == i && g->fly.age < FLIGHT)) continue;
@@ -552,7 +570,8 @@ static void standing(void) {
 			it[k - 1] = t;
 		}
 	for (int i = 0; i < n; ++i) {
-		if (it[i].who >= 0) person(&people[it[i].who]);
+		if (it[i].who == GLIDE_CROWD) patrol_beam_draw(FACE_GUTS, 4, guts().x, guts().y, g->age < GUTS_GOES ? GUTS_COMES + 20 - g->age : g->age - GUTS_GOES, g->age < GUTS_GOES);
+		else if (it[i].who >= 0) taken(&people[it[i].who]);
 		else sign(it[i].sign);
 	}
 }
@@ -568,6 +587,7 @@ static SDL_Point held(int i) {
 static void talk(void) {
 	const char *s = them();
 	if (s) bubble(THEY, &lead, s);
+	if (g->phase == GIVEN_UP && g->age > GUTS_COMES + 22 && g->age < GUTS_GOES) bubble(THEY, &(Mouth){ guts().x, guts().y, 44, 18 }, glide_guts());
 	s = glide_yai(g);
 	int right = P.core_x + (T.right ? WIDE - FACE_W / 2 - 2 : FACE_W / 2 + 2);
 	if (s) bubble(SHE, &(Mouth){ right, P.core_y + 2 + FACE_H, FACE_H, FACE_W / 2 + 2 }, s);
@@ -680,6 +700,8 @@ static void corners(void) {
 		}
 	SDL_Point them = spot_at(g->puzzle.start);
 	if (them.y - P.core_y < FACE_H + 40) over[them.x - P.core_x > WIDE / 2] += 40;
+	SDL_Point there = spot_at(g->map.home);
+	if (there.y - P.core_y > TALL - HIM_H - 24) over[there.x - P.core_x > WIDE / 2 ? 3 : 2] += 40;
 	T.right = over[1] <= over[0];
 	T.low = over[3] < over[2];
 }

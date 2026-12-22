@@ -97,6 +97,8 @@ enum { PLANNING, WALKING, STUCK, COMING_BACK, ALL_HOME, GIVEN_UP };
 enum { FLIGHT = 16, SEND_OFF = 26, WARN_T = 110 };
 /* 256ths of a panel between two of them; Yai's marks on the map at the end */
 enum { GLIDE_GAP = 2 * 256, MARK_FROM = 70, MARK_EACH = 9, GLIDE_MARKS = 12 };
+/* GutsMan beams in after a third walk, and out again with all of them */
+enum { GUTS_COMES = 34, GUTS_GOES = 108 };
 
 typedef struct {
 	GlideMap map;
@@ -145,6 +147,7 @@ typedef struct {
 const GlideGroup *glide_group(int n);
 const char *glide_yai(const GlideRound *g);
 const char *glide_says(const GlideRound *g);
+const char *glide_guts(void);
 /* Beside them on the layer: the question (`again` once he has heard it),
  * how it went (`back` after a CONTINUE), good-bye. At the cafe, in town */
 const char *glide_ask(bool again, int group);
