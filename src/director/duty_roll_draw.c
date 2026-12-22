@@ -99,7 +99,7 @@ static bool scene_ready(void) {
 static int reach(const RollCall *c) {
 	int r = LIGHT_LOW + LIGHT_MORE * c->light / ROLL_WHOLE;
 	r = r * (3 * ROLL_NERVE + 7 * c->nerve) / (10 * ROLL_NERVE);
-	if (roll_is_home(c)) r += (290 - r) * roll_ease(c->part == ROLL_HOME ? c->age - ARRIVES : 999, 96) / 256;
+	if (roll_is_home(c)) r += (290 - r) * roll_ease(c->part == ROLL_HOME ? c->age - ROLL_ARRIVES : 999, 96) / 256;
 	if (c->part == ROLL_DEAD) r -= r * roll_ease(c->age, 26) / 256;
 	return r;
 }
@@ -155,7 +155,7 @@ static void caller(const RollCall *c, int x, int y) {
 	int face = patrol_passenger_face(c->who), lit = c->light * 100 / ROLL_WHOLE, alpha = 255, hop = 0;
 	bool shown = false;
 	if (roll_is_home(c)) {
-		int up = c->part == ROLL_HOME ? roll_ease(c->age - ARRIVES, 44) : 256;
+		int up = c->part == ROLL_HOME ? roll_ease(c->age - ROLL_ARRIVES, 44) : 256;
 		lit += (256 - lit) * up / 256;
 		shown = up > 128;
 		hop = up == 256 ? cafe_cheer(c->tick) : 0;
@@ -177,7 +177,7 @@ static void caller(const RollCall *c, int x, int y) {
 /* Roll sings: a small skip with every note of theirs. She looks round when
  * she can't hear them. MegaMan has the beat. */
 static void friends(const RollCall *c, int x, int y) {
-	bool home = roll_is_home(c) && !(c->part == ROLL_HOME && c->age < ARRIVES), warm = c->warm > 128;
+	bool home = roll_is_home(c) && !(c->part == ROLL_HOME && c->age < ROLL_ARRIVES), warm = c->warm > 128;
 	bool worried = c->part == ROLL_DEAD ? c->age > 30 : c->part == ROLL_SINGS && c->off > 36;
 	int since, beat = c->at / TUNE_TICK % TUNE_BEAT, tap = warm && beat < 6;
 	char says = roll_speaker(c, &since);
@@ -192,7 +192,7 @@ static void friends(const RollCall *c, int x, int y) {
 static void hearts(const RollCall *c, int x, int y) {
 	enum { LIVES = 48 };
 	static const int8_t way[][2] = { { -34, -10 }, { 26, -14 }, { -20, -34 }, { 14, -38 }, { -40, 10 }, { 28, 8 }, { -4, -48 } };
-	int t = c->part == ROLL_HOME ? c->age - ARRIVES : -1;
+	int t = c->part == ROLL_HOME ? c->age - ROLL_ARRIVES : -1;
 	if (t < 0 || t >= LIVES) return;
 	gfx_obj_alpha = 255 - 5 * t;
 	for (int i = 0; i < 7; ++i) {

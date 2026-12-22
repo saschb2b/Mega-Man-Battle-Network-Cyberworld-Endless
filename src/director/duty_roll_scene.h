@@ -11,9 +11,7 @@ enum { ROLL_W = 240, ROLL_H = 160 };
  * caller's mouth */
 enum { ROLL_X = 38, ROLL_Y = 128, MEGA_X = 17, MEGA_Y = 119, FAR_X = 208, FAR_Y = 113 };
 enum { EAR_X = 46, EAR_Y = 103, HEART_X = 82, MOUTH_X = 202, MOUTH_Y = 91 };
-/* The caller's light, where it is round, and the frame of the last verse's
- * end the heart reaches them on */
-enum { LIGHT_Y = 95, ARRIVES = 46 };
+enum { LIGHT_Y = 95 };   /* where the caller's light is round */
 
 /* 0 to 256 over `span` frames, quick at first */
 static inline int roll_ease(int t, int span) { return t <= 0 ? 0 : t >= span ? 256 : 256 * t / span * (2 * span - t) / span; }

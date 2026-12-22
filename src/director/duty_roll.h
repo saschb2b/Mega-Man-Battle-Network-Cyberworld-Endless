@@ -58,6 +58,7 @@ int roll_tune_lead(const RollTune *t, int g);
  * dead or the whole song brings them home */
 typedef enum { ROLL_OPENS, ROLL_SINGS, ROLL_BREATHES, ROLL_HOME, ROLL_RESTS, ROLL_DEAD } RollPart;
 enum { ROLL_WHOLE = 256, ROLL_NERVE = 540, ROLL_EDGE = 136, ROLL_WAIT = 54 };
+enum { ROLL_ARRIVES = 46 };   /* frames the heart takes over to them once the last verse is sung */
 
 typedef struct {
 	int who;

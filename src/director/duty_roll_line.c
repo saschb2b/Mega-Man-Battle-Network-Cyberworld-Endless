@@ -139,10 +139,12 @@ static void signs(const RollCall *c, const Column *at, int x, int y) {
 	}
 }
 
+/* (it is Roll's: at the very start it comes out from between her hands) */
 static void heart(const RollCall *c, int x, int y) {
-	int g = roll_tune_grain(&c->tune, c->at), loud = g < 0 ? 0 : c->tune.loud[g];
-	x += HEART_X;
-	y += c->heart / 16;
+	enum { COMES = 20, HANDS_X = ROLL_X + 6, HANDS_Y = ROLL_Y - 14 };
+	int g = roll_tune_grain(&c->tune, c->at), loud = g < 0 ? 0 : c->tune.loud[g], out = roll_ease(c->tick, COMES);
+	x += roll_between(HANDS_X, HEART_X, out, 256);
+	y += roll_between(HANDS_Y, c->heart / 16, out, 256);
 	if (c->warm > 40) {
 		int r = 8 + loud / 64;
 		dot(x, y, r + 3, rgba(255, 140, 60, 50 * c->warm / ROLL_WHOLE));
@@ -163,7 +165,7 @@ static void heart(const RollCall *c, int x, int y) {
 		fill_rect(x - 2, y + 11, 5, 3, LOOK_METAL_LO);
 		fill_rect(x - 2, y + 11, 2, 1, LOOK_METAL_HI);
 	}
-	if (c->part <= ROLL_SINGS && !c->sung && c->tick > 18) {
+	if (c->part <= ROLL_SINGS && !c->sung && c->tick > COMES) {
 		int bob = c->tick / 8 % 3;
 		look_vertical_arrow(x - LOOK_ARROW_W / 2, y - 20 - bob, false);
 		look_vertical_arrow(x - LOOK_ARROW_W / 2, y + 12 + bob, true);
@@ -185,21 +187,27 @@ static SDL_Point swing(const RollCall *c, int u) {
 	return (SDL_Point){ u, y + wave(u / 2 + c->tick) * high / all * still / 256 / 9 };
 }
 
-static void homeward(const RollCall *c, int x, int y) {
-	SDL_Rect r[3][FAR_X - EAR_X];
-	int t = c->part == ROLL_HOME && c->age < ARRIVES ? c->age : ARRIVES, n = 0;
-	int head = HEART_X + (FAR_X - HEART_X) * t / ARRIVES * t / ARRIVES, tail = t < ARRIVES ? head : MOUTH_X;
-	for (int u = EAR_X; u < tail; ++u, ++n) {
-		int v = swing(c, u).y, next = swing(c, u + 1).y, top = v < next ? v : next, tall = abs(v - next) + 1;
-		for (int k = 0; k < 3; ++k) r[k][n] = (SDL_Rect){ x + u, y + top - k, 1, tall + 2 * k };
+static void rope(const RollCall *c, SDL_Point o, int end, int fat, SDL_Color ink) {
+	SDL_Rect r[FAR_X - EAR_X];
+	int n = 0;
+	for (int u = EAR_X; u < end; ++u) {
+		int v = swing(c, u).y, next = swing(c, u + 1).y;
+		r[n++] = (SDL_Rect){ o.x + u, o.y + (v < next ? v : next) - fat, 1, abs(v - next) + 1 + 2 * fat };
 	}
-	fill_rects(r[2], n, rgba(190, 80, 20, 170));
-	fill_rects(r[1], n, rgba(255, 173, 41, 255));
-	fill_rects(r[0], n, rgba(255, 246, 190, 255));
-	if (t == ARRIVES) return;
+	fill_rects(r, n, ink);
+}
+
+static void homeward(const RollCall *c, int x, int y) {
+	int t = c->part == ROLL_HOME && c->age < ROLL_ARRIVES ? c->age : ROLL_ARRIVES;
+	int head = HEART_X + (FAR_X - HEART_X) * t / ROLL_ARRIVES * t / ROLL_ARRIVES, end = t < ROLL_ARRIVES ? head : MOUTH_X;
+	SDL_Point o = { x, y };
+	rope(c, o, end, 2, rgba(190, 80, 20, 170));
+	rope(c, o, end, 1, rgba(255, 173, 41, 255));
+	rope(c, o, end, 0, rgba(255, 246, 190, 255));
+	if (t == ROLL_ARRIVES) return;
 	for (int i = 5; i; --i) {
 		int back = t > 2 * i ? t - 2 * i : 0;
-		SDL_Point at = swing(c, HEART_X + (FAR_X - HEART_X) * back / ARRIVES * back / ARRIVES);
+		SDL_Point at = swing(c, HEART_X + (FAR_X - HEART_X) * back / ROLL_ARRIVES * back / ROLL_ARRIVES);
 		dot(x + at.x, y + at.y, 6 - i, rgba(255, 206, 24, 150 - 24 * i));
 	}
 	SDL_Point at = swing(c, head);
@@ -253,12 +261,12 @@ static void note(int x, int y, int alpha, bool pink) {
 /* One leaves the heart with every note of the voice they sing together. At
  * the end there is one on every beat from each of the three of them. */
 void roll_notes_draw(const RollCall *c, int x, int y) {
-	enum { LIVES = 46 };
+	enum { LIVES = 46, APART = 9 };
 	const RollTune *t = &c->tune;
-	int now = roll_tune_grain(t, c->at), step = step_of(c);
+	int now = roll_tune_grain(t, c->at), step = step_of(c), last = -1;
 	if (roll_is_home(c)) {
 		static const int8_t from[3][2] = { { ROLL_X + 6, 92 }, { MEGA_X, 84 }, { FAR_X - 128, 76 } };
-		for (int i = 0; i < 3 && c->part == ROLL_HOME && c->age > ARRIVES; ++i) {
+		for (int i = 0; i < 3 && c->part == ROLL_HOME && c->age > ROLL_ARRIVES; ++i) {
 			int k = (c->at / TUNE_TICK + 8 * i) % TUNE_BEAT, all = TUNE_BEAT;
 			int u = from[i][0] + (i == 2 ? 128 : 0);
 			note(x + u + (k / 4 % 2), y + from[i][1] - k, 250 - 200 * k / all, i & 1);
@@ -268,7 +276,9 @@ void roll_notes_draw(const RollCall *c, int x, int y) {
 	for (int g = now; g >= 0; --g) {
 		int age = (c->at - (t->begin + g * ROLL_GRAIN) * TUNE_TICK) / step;
 		if (age >= LIVES) break;
-		if (t->loud[g] != 255 || !c->kept[g]) continue;
+		/* (in a quick run every other one is enough) */
+		if (t->loud[g] != 255 || !c->kept[g] || (last >= 0 && last - g < APART * step / TUNE_TICK / ROLL_GRAIN)) continue;
+		last = g;
 		int sway = abs(age % 20 - 10) / 3;
 		note(x + HEART_X - 8 - age / 2 + sway, y + t->high[g] / 16 - 9 - 2 * age / 3, 255 - 200 * age / LIVES, g / 7 & 1);
 	}

@@ -84,23 +84,24 @@ const char *roll_words_dead(void) { return "@N ...!|@R They hung up...|@M We'll 
 
 /* ---- beside the phone ---- */
 
-typedef struct { const char *often[3], *first, *again, *known; } Ring;
+typedef struct { const char *often[4], *first, *again, *known; } Ring;
 static const Ring ring = {
-	.first = "Shhh! It's ringing!|@M Another lost Navi?|They won't say a word.|@Y They only hum!|So let's hum along!",
+	.first = "Shhh! It's ringing!|@M Another lost Navi?|They only hum...|So we hum along!",
 	.again = "It's the one who hung up!|@M They called back!?|They're humming louder,too!",
 	.known = "Hmm,hmm... Hey!|@M I know that song!|Then you know who it is!",
 	.often = {
-		"MegaMan! Right on time!|@Y It's ringing again!|Want to sing with me?",
-		"@Y Night phone! ...It's for you!|For me?|@Y For both of you!",
-		"Hmm,hmm,hmmm...|@M Is that a caller?|No,that's me. THIS is a caller!"
+		"MegaMan! Right on time!|@Y It's ringing again!",
+		"@Y Night phone! It's for you!|For me?|@Y For both of you!",
+		"Hmm,hmm,hmmm...|@M Is that a caller?|No,that's me. THIS is a caller!",
+		"@Y Who's awake at this hour?|Us!|...And somebody lost."
 	}
 };
 
+/* (Mr.Prog stands right behind them, his Dive Gift in hand) */
 const char *roll_words_ask(bool asked, int calls, bool again, bool known, RollPrize prize) {
 	static char line[320];
-	const char *start = asked ? "It's still ringing!" : again ? ring.again : known ? ring.known : !calls ? ring.first : ring.often[calls % 3];
-	const char *deal = asked ? "" : prize == ROLL_COMES ? "|Then I'll come along!|@M And Mr.Prog's Dive Gift?|One of us! Mayl has the phone."
-		: "|Then I'll come along!|@Y Or she'll patch you up!";
+	const char *start = asked ? "It's still ringing!" : again ? ring.again : !calls ? ring.first : known ? ring.known : ring.often[calls % 4];
+	const char *deal = asked ? "" : prize == ROLL_COMES ? "|Then I'll come with you!|@P THEN MY GIFT STAYS HERE!" : "|Then I'll come with you!|@Y Or she'll patch you up!";
 	snprintf(line, sizeof line, "%s%s", start, deal);
 	return line;
 }

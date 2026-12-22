@@ -19,9 +19,7 @@ enum { LEAN = 12, SLIP = 9 };
 enum { FULL = 256, HUSHED = 130, WHISPER = 64, FAR = 90, ALONE = 30 };
 enum { LATE = 75 * TUNE_TICK / 2 };   /* apart from the song by so much, it goes on where the song is */
 enum { AT_REST = 96, HUNG_UP = 280 };
-/* What is said waits for the heart to reach them at the end. A box is up
- * for so many frames where the song leaves room for it */
-enum { REACHED = 58, A_BOX = 118 };
+enum { A_BOX = 118 };   /* a box is up for so long where the song leaves room for it */
 
 static RollCall C;
 static RollRing ring_of;
@@ -48,7 +46,9 @@ static void say(const char *words, int room) {
 
 static void talk(void) {
 	if (C.words && ++C.said >= C.span) C.words = NULL;
-	if (C.part == ROLL_HOME && C.age == REACHED) say(roll_words_home(C.who), until(C.tune.end) + AT_REST - 6);
+	if (C.part != ROLL_HOME) return;
+	if (C.age == ROLL_ARRIVES) audio_sfx(SFX_REVEAL);
+	if (C.age == ROLL_ARRIVES + 12) say(roll_words_home(C.who), until(C.tune.end) + AT_REST - 6);
 }
 
 /* ---- the song ---- */
@@ -195,11 +195,17 @@ static void sing(uint32_t keys, int was) {
 	C.light = ROLL_WHOLE * C.sung / whole();
 }
 
-/* He stops in the middle, and goes on once they have stayed with him. */
-static void stops(void) {
-	if (C.who != ROLL_STOPS || C.part != ROLL_SINGS) return;
+/* She takes a picture. He stops in the middle, and goes on once they have
+ * stayed with him. (The brothers' marks are the tune's own.) */
+static void marks(void) {
+	if (C.part != ROLL_SINGS) return;
 	if (!C.waits) {
 		if (C.marked >= C.tune.marks || C.at < place(C.tune.mark[C.marked])) return;
+		if (C.who != ROLL_STOPS) {
+			if (C.who == ROLL_FLASH) audio_sfx(SFX_GUARD);
+			++C.marked;
+			return;
+		}
 		C.waits = 1;
 		say(roll_words_stop(), ROLL_WAIT);
 		return;
@@ -242,7 +248,7 @@ void roll_call_play(uint32_t keys, uint32_t press) {
 	int was = C.at;
 	if (C.part != ROLL_RESTS) keep_time();
 	if (C.part <= ROLL_BREATHES) sing(keys, was);
-	stops();
+	marks();
 	next();
 	talk();
 	if (C.part <= ROLL_BREATHES) pace(C.waits ? 0 : C.part == ROLL_SINGS ? C.tune.pace[C.verse] : FULL);
