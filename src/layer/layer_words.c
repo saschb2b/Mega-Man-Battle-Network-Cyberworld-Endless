@@ -96,6 +96,13 @@ int spin_words(TextArchive *text, int colour, bool first) {
 	return ta_say(text, FACE_MEGAMAN, words);
 }
 
+static bool offers_heal_sizes(const DealerTalk *d) {
+	int heals = 0;
+	for (int i = 0; i < d->nstock; ++i)
+		if (d->stock[i].kind == 1 && shop_heal_name(d->stock[i].id)) ++heals;
+	return heals > 1;
+}
+
 /* The Net Dealer's words before his list: one box (his greeting, or his
  * word on the act's guardian), on the run's first act his codes besides,
  * and a box for each key he stocks for a lock on this layer; his line when
@@ -104,13 +111,6 @@ int spin_words(TextArchive *text, int colour, bool first) {
  * he brought, the keys for deeper in and a greeting his list's own box
  * says went, docs/voice/rules.md's "one short line about what's
  * special".) */
-static bool offers_heal_sizes(const DealerTalk *d) {
-	int heals = 0;
-	for (int i = 0; i < d->nstock; ++i)
-		if (d->stock[i].kind == 1 && shop_heal_name(d->stock[i].id)) ++heals;
-	return heals > 1;
-}
-
 ShopWords dealer_words(const DealerTalk *d) {
 	static char hello[400];
 	char word[260] = "";
