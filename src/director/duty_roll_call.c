@@ -11,23 +11,45 @@
 #include "emu.h"
 
 /* The heart, in 16ths of a pixel a frame */
-enum { RUN = 24, RUN_UP = 8, RUN_MOST = 52 };
+enum { RUN = 24, RUN_UP = 8, RUN_MOST = 52, HEAVY = 7 };
 /* Frames: it leans on a still voice before a held key takes it off, and a
  * slip this short still counts as singing along */
 enum { LEAN = 12, SLIP = 9 };
 /* What of its loudness each part keeps, 256ths */
-enum { FULL = 256, WHISPER = 64, FAR = 90, ALONE = 30 };
+enum { FULL = 256, HUSHED = 130, WHISPER = 64, FAR = 90, ALONE = 30 };
 enum { LATE = 75 * TUNE_TICK / 2 };   /* apart from the song by so much, it goes on where the song is */
-enum { AT_REST = 84, HUNG_UP = 150 };
+enum { AT_REST = 96, HUNG_UP = 280 };
+/* What is said waits for the heart to reach them at the end. A box is up
+ * for so many frames where the song leaves room for it */
+enum { REACHED = 58, A_BOX = 118 };
 
 static RollCall C;
+static RollRing ring_of;
 static int level[ROLL_PARTS];
 
 const RollCall *roll_call_view(void) { return &C; }
-bool roll_call_together(void) { return C.on > 0; }
+int roll_call_percent(void) { return 100 * C.light / ROLL_WHOLE; }
 
 static int toward(int d, int most) { return d > most ? most : d < -most ? -most : d; }
 static int place(int tick) { return tick * TUNE_TICK; }
+
+/* ---- what they say ---- */
+
+/* Frames until the song is at `tick` */
+static int until(int tick) { return (place(tick) - C.at) / roll_tune_step(&C.tune, C.at); }
+
+static void say(const char *words, int room) {
+	int boxes = 1;
+	for (const char *s = words; *s; ++s) boxes += *s == '|';
+	C.words = words;
+	C.said = 0;
+	C.span = room < boxes * A_BOX ? room : boxes * A_BOX;
+}
+
+static void talk(void) {
+	if (C.words && ++C.said >= C.span) C.words = NULL;
+	if (C.part == ROLL_HOME && C.age == REACHED) say(roll_words_home(C.who), until(C.tune.end) + AT_REST - 6);
+}
 
 /* ---- the song ---- */
 
@@ -42,13 +64,13 @@ static int joined(void) { return C.part == ROLL_OPENS ? 0 : C.part >= ROLL_HOME 
 
 static void band(void) {
 	bool lost = C.part == ROLL_SINGS && C.off > ALONE;
-	int now = joined();
+	int now = joined(), lead = roll_tune_lead(&C.tune, roll_tune_grain(&C.tune, C.at));
 	for (int i = 0; i < ROLL_PARTS; ++i) {
-		if (i == C.tune.lead) {
+		if (i == lead) {
 			bool sings = C.part == ROLL_SINGS || C.part == ROLL_HOME || C.part == ROLL_RESTS;
 			part(i, !sings ? 0 : C.on || C.part != ROLL_SINGS ? FULL : WHISPER, C.on ? 5 : 9);
 		} else if (C.tune.join[i] > now) part(i, 0, 12);
-		else part(i, lost ? FAR : FULL, lost ? 14 : 22);
+		else part(i, lost ? FAR : C.who == ROLL_WHISPER && C.part < ROLL_HOME ? HUSHED : FULL, lost ? 14 : 22);
 	}
 }
 
@@ -68,11 +90,11 @@ static void keep_time(void) {
 	C.at += step;
 }
 
-void roll_call_start(int who) {
-	C = (RollCall){ .who = who, .pace = FULL, .nerve = ROLL_NERVE };
-	roll_tune_read(who, &C.tune);
+void roll_call_start(const RollRing *ring) {
+	ring_of = *ring;
+	C = (RollCall){ .who = ring->who, .pace = FULL, .nerve = ROLL_NERVE, .heart = 16 * ROLL_HER };
+	roll_tune_read(ring->who, &C.tune);
 	C.at = place(C.tune.begin);
-	C.heart = 8 * (ROLL_TOP + ROLL_LOW);
 }
 
 /* The wipe has opened: their song from the bar before the first verse,
@@ -80,10 +102,11 @@ void roll_call_start(int who) {
 static void ring(void) {
 	duty_stage_song(ROLL_CARTRIDGE, C.tune.song);
 	for (int i = 0; i < ROLL_PARTS; ++i) {
-		level[i] = C.tune.join[i] || i == C.tune.lead ? 0 : FULL;
+		level[i] = C.tune.join[i] || i == roll_tune_lead(&C.tune, 0) ? 0 : FULL;
 		audio_theme_part(i, level[i], 0);
 	}
 	audio_theme_from(C.tune.begin);
+	say(roll_words_hello(ring_of.calls, ring_of.again), A_BOX);
 }
 
 /* ---- the heart ---- */
@@ -92,6 +115,7 @@ static void lead(uint32_t keys, int voice) {
 	int way = !!(keys & KEY_DOWN) - !!(keys & KEY_UP), d = voice - C.heart;
 	if (!way) {
 		C.run = C.hold = 0;
+		if (C.who == ROLL_SINKS && C.heart < 16 * ROLL_LOW) C.heart += HEAVY;
 		return;
 	}
 	C.run = C.run * way < RUN ? way * RUN : toward(C.run + way * RUN_UP, RUN_MOST);
@@ -116,6 +140,7 @@ static void hang_up(void) {
 	C.on = 0;
 	audio_sfx(SFX_CANCEL);
 	audio_theme_fade(2);
+	say(roll_words_dead(), HUNG_UP - 10);
 }
 
 /* The first time they are about to hang up Roll hums the next bar herself. */
@@ -123,6 +148,7 @@ static void slipping(void) {
 	if (C.helped) { hang_up(); return; }
 	C.helped = true;
 	C.helping = C.at + place(TUNE_BAR);
+	say(roll_words_help(ring_of.sang), 2 * A_BOX);
 }
 
 static void listen(int voice) {
@@ -164,9 +190,24 @@ static void sing(uint32_t keys, int was) {
 	}
 	if (C.helping) C.heart += toward(C.tune.high[g] - C.heart, 5 * 16);
 	else lead(keys, C.tune.high[g]);
-	if (C.tune.loud[g]) listen(C.tune.high[g]);
+	if (C.tune.loud[g] || C.waits) listen(C.tune.high[g]);
 	if (C.part == ROLL_SINGS) count(roll_tune_grain(&C.tune, was), g);
 	C.light = ROLL_WHOLE * C.sung / whole();
+}
+
+/* He stops in the middle, and goes on once they have stayed with him. */
+static void stops(void) {
+	if (C.who != ROLL_STOPS || C.part != ROLL_SINGS) return;
+	if (!C.waits) {
+		if (C.marked >= C.tune.marks || C.at < place(C.tune.mark[C.marked])) return;
+		C.waits = 1;
+		say(roll_words_stop(), ROLL_WAIT);
+		return;
+	}
+	if (C.on || C.waits > 1) C.waits = C.on ? C.waits + 1 : 1;
+	if (C.waits <= ROLL_WAIT) return;
+	C.waits = 0;
+	++C.marked;
 }
 
 /* ---- from the first ring to the last bar ---- */
@@ -179,13 +220,14 @@ static void next(void) {
 	case ROLL_SINGS:
 		if (tick < C.tune.to[C.verse]) break;
 		part_begin(++C.verse < C.tune.verses ? ROLL_BREATHES : ROLL_HOME);
-		C.off = 0;
-		C.helping = 0;
+		C.off = C.helping = 0;
+		C.words = NULL;
+		if (C.part == ROLL_BREATHES) say(roll_words_breath(C.who, C.verse - 1), until(C.tune.from[C.verse]) - 26);
 		break;
 	case ROLL_HOME:
 		/* The band slows down into the last beat, and holds it. */
 		if (tick >= C.tune.end) { pace(0); audio_theme_fade(5); part_begin(ROLL_RESTS); }
-		else if (tick >= C.tune.end - TUNE_BAR) pace(FULL - 110 * (tick - C.tune.end + TUNE_BAR) / TUNE_BAR);
+		else pace(tick < C.tune.end - TUNE_BAR ? FULL : FULL - 110 * (tick - C.tune.end + TUNE_BAR) / TUNE_BAR);
 		break;
 	case ROLL_RESTS: if (C.age >= AT_REST) { C.end = DUTY_WELL; duty_stage_close(); } break;
 	case ROLL_DEAD: if (C.age >= HUNG_UP) { C.end = DUTY_SHORT; duty_stage_close(); } break;
@@ -200,16 +242,21 @@ void roll_call_play(uint32_t keys, uint32_t press) {
 	int was = C.at;
 	if (C.part != ROLL_RESTS) keep_time();
 	if (C.part <= ROLL_BREATHES) sing(keys, was);
+	stops();
 	next();
+	talk();
+	if (C.part <= ROLL_BREATHES) pace(C.waits ? 0 : C.part == ROLL_SINGS ? C.tune.pace[C.verse] : FULL);
 	if (C.part != ROLL_DEAD) band();
 }
 
+/* (`rollgo` is where the voice is in nine frames, for whoever plays without eyes) */
 void roll_call_describe(FILE *f) {
 	static const char *const part_name[] = { "opens", "sings", "breathes", "home", "rests", "dead" };
-	int g = roll_tune_grain(&C.tune, C.at);
-	fprintf(f, "roll who %d %s verse %d age %d\n", C.who, part_name[C.part], C.verse, C.age);
-	int soon = roll_tune_grain(&C.tune, C.at + 9 * roll_tune_step(&C.tune, C.at));
+	int g = roll_tune_grain(&C.tune, C.at), soon = roll_tune_grain(&C.tune, C.at + 9 * roll_tune_step(&C.tune, C.at));
+	int voice = g < 0 ? -1 : C.tune.high[g] / 16, to = soon < 0 ? -1 : C.tune.high[soon] / 16, d = to - C.heart / 16;
+	fprintf(f, "roll %s who %d verse %d age %d\n", part_name[C.part], C.who, C.verse, C.age);
+	fprintf(f, "rollgo %s\n", C.part > ROLL_BREATHES || to < 0 ? "over" : d > 3 ? "down" : d < -3 ? "up" : "stay");
 	fprintf(f, "rollcall heart %d voice %d soon %d loud %d on %d off %d nerve %d light %d helped %d end %d\n", C.heart / 16,
-		g < 0 ? -1 : C.tune.high[g] / 16, soon < 0 ? -1 : C.tune.high[soon] / 16, g < 0 ? 0 : C.tune.loud[g], C.on, C.off,
-		C.nerve, C.light, C.helped, C.end);
+		voice, to, g < 0 ? 0 : C.tune.loud[g], C.on, C.off, C.nerve, C.light, C.helped, C.end);
+	fprintf(f, "rollsays %s\n", C.words ? C.words : "nothing");
 }

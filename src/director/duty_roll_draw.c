@@ -2,7 +2,7 @@
  * caller a long way off on another, black against the bit of daylight that
  * is theirs. The voice hangs between them like a line. Everything here
  * reads the call and changes nothing of it. */
-#include "duty_roll.h"
+#include "duty_roll_scene.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -16,13 +16,8 @@
 #include "pet_look.h"
 #include "platform.h"
 
-enum { W = 240, H = 160 };
-/* Where they stand, and the ends of the line: Roll's ear, the heart, the
- * caller's mouth */
-enum { ROLL_X = 38, ROLL_Y = 128, MEGA_X = 17, MEGA_Y = 119, FAR_X = 208, FAR_Y = 113 };
-enum { EAR_X = 45, EAR_Y = 103, HEART_X = 82, MOUTH_X = 201, MOUTH_Y = 91, FAN_IN = 30, FAN_OUT = 34 };
-enum { LIGHT_Y = 95, LIGHT_LOW = 13, LIGHT_MORE = 52 };
-enum { AHEAD = 100 };   /* frames from their mouth to the heart */
+enum { W = ROLL_W, H = ROLL_H };
+enum { LIGHT_LOW = 13, LIGHT_MORE = 52 };
 enum { NIGHT_SKY = 0x14, DAY_SKY = 0x04 };
 
 typedef struct {
@@ -100,17 +95,12 @@ static bool scene_ready(void) {
 
 /* ---- the light ---- */
 
-static int ease(int t, int span) { return t <= 0 ? 0 : t >= span ? 256 : 256 * t / span * (2 * span - t) / span; }
-
 /* How far it reaches. It draws in when they are about to hang up. */
 static int reach(const RollCall *c) {
 	int r = LIGHT_LOW + LIGHT_MORE * c->light / ROLL_WHOLE;
 	r = r * (3 * ROLL_NERVE + 7 * c->nerve) / (10 * ROLL_NERVE);
-	if (c->part == ROLL_HOME || c->part == ROLL_RESTS) {
-		int t = c->part == ROLL_HOME ? c->age : 999;
-		r += (290 - r) * (ease(t - 44, 90)) / 256;
-	}
-	if (c->part == ROLL_DEAD) r -= r * ease(c->age, 26) / 256;
+	if (roll_is_home(c)) r += (290 - r) * roll_ease(c->part == ROLL_HOME ? c->age - ARRIVES : 999, 96) / 256;
+	if (c->part == ROLL_DEAD) r -= r * roll_ease(c->age, 26) / 256;
 	return r;
 }
 
@@ -136,83 +126,80 @@ static void sky(const RollCall *c) {
 	SDL_RenderCopy(P.renderer, scene->texture, NULL, &to);
 }
 
-/* ---- the line ---- */
-
-typedef struct { int y, loud; bool kept; } Column;
-
-static int blend(int a, int b, int k, int all) { return a + (b - a) * k / all; }
-
-/* The voice as it stands at each column, from Roll's ear to their mouth */
-static void columns(const RollCall *c, Column *to) {
-	int unit = roll_tune_step(&c->tune, c->at) * AHEAD / (MOUTH_X - HEART_X);
-	for (int x = EAR_X; x <= MOUTH_X; ++x) {
-		int at = c->at + (x - HEART_X) * unit, g = roll_tune_grain(&c->tune, at);
-		int y = g < 0 ? 8 * (ROLL_TOP + ROLL_LOW) : c->tune.high[g];
-		if (g >= 0 && g + 1 < c->tune.count) {
-			int past = at - (c->tune.begin + g * ROLL_GRAIN) * TUNE_TICK;
-			y += (c->tune.high[g + 1] - y) * past / (ROLL_GRAIN * TUNE_TICK);
-		}
-		int out = MOUTH_X - x, in = x - EAR_X;
-		if (out < FAN_OUT) y = blend(MOUTH_Y * 16, y, out * out * (3 * FAN_OUT - 2 * out) / (FAN_OUT * FAN_OUT), FAN_OUT);
-		if (in < FAN_IN) y = blend(EAR_Y * 16, y, in * in * (3 * FAN_IN - 2 * in) / (FAN_IN * FAN_IN), FAN_IN);
-		to[x] = (Column){ y, g < 0 ? 0 : c->tune.loud[g], g >= 0 && c->kept[g] };
-	}
-}
-
-/* What of the line is drawn in one colour, `more` above and below it */
-static void strand(const Column *at, int px, int py, int more, int pick, SDL_Color ink) {
-	SDL_Rect r[MOUTH_X - EAR_X + 1];
-	int n = 0;
-	for (int x = EAR_X; x < MOUTH_X; ++x) {
-		int kind = !at[x].loud ? 0 : x >= HEART_X ? 1 : at[x].kept ? 2 : 3;
-		if (kind != pick || (!kind && x % 3 == 2)) continue;
-		int a = at[x].y / 16, b = at[x + 1].y / 16, top = a < b ? a : b, tall = abs(a - b);
-		int fat = kind ? more + (at[x].loud > 215) + (at[x].loud > 150 && more) : more;
-		if (tall) --tall;
-		if (a < b) top = a; else if (a > b) top = b + 1;
-		r[n++] = (SDL_Rect){ px + x, py + top - fat, 1, tall + 1 + 2 * fat };
-	}
-	fill_rects(r, n, ink);
-}
-
-static void line(const RollCall *c, int x, int y) {
-	Column at[W];
-	columns(c, at);
-	strand(at, x, y, 0, 0, rgba(107, 222, 255, 90));
-	strand(at, x, y, 3, 1, rgba(107, 222, 255, 44));
-	strand(at, x, y, 1, 1, rgba(160, 230, 255, 190));
-	strand(at, x, y, 0, 1, WHITE);
-	strand(at, x, y, 4, 2, rgba(255, 120, 90, 60));
-	strand(at, x, y, 1, 2, rgba(255, 173, 41, 235));
-	strand(at, x, y, 0, 2, rgba(255, 246, 190, 255));
-	strand(at, x, y, 1, 3, rgba(99, 132, 148, 150));
-}
-
 /* ---- the people ---- */
 
-static void caller(const RollCall *c, int x, int y) {
-	Sprite *s = sprite_get(SPR_NPC, patrol_passenger_face(c->who));
+/* Frames since a note of the voice began, many of them in a rest */
+static int note_age(const RollCall *c) {
+	int now = roll_tune_grain(&c->tune, c->at), step = roll_tune_step(&c->tune, c->at);
+	for (int g = now; g >= 0 && g > now - 24; --g)
+		if (c->tune.loud[g] == 255) return (c->at - (c->tune.begin + g * ROLL_GRAIN) * TUNE_TICK) / step;
+	return 99;
+}
+
+/* Black, with as much of their colours as there is light for */
+static void shape(int face, int pose, int x, int y, int lit, int alpha) {
 	static const uint8_t black[32] = { 0 };
-	bool home = c->part == ROLL_HOME || c->part == ROLL_RESTS;
-	int lit = home ? ease(c->part == ROLL_RESTS ? 999 : c->age - 60, 40) : 0;
-	int pose = lit > 128 ? 4 : c->verse ? 5 : 6, shiver = !c->verse && !home ? (c->tick / 3) & 1 : 0;
-	int hop = lit == 256 ? cafe_cheer(c->tick) : 0;
-	if (!s) return;
-	x += FAR_X + shiver;
-	y += FAR_Y - hop;
+	Sprite *s = sprite_get(SPR_NPC, face);
+	if (!s || alpha <= 0) return;
+	gfx_obj_alpha = alpha;
 	if (lit < 256) sprite_draw_palette(s, pose, 0, x, y, false, black);
-	if (!lit) return;
-	gfx_obj_alpha = lit > 255 ? 255 : lit;
-	sprite_draw_frame(s, pose, 0, x, y, false, 0, FX_NO_SHADOW);
+	gfx_obj_alpha = (lit > 255 ? 255 : lit) * alpha / 255;
+	if (lit) sprite_draw_frame(s, pose, 0, x, y, false, 0, FX_NO_SHADOW);
 	gfx_obj_alpha = 255;
 }
 
+/* Turned away at first, then towards the voice at the other end, and in
+ * the light they look up. The brothers stand back to back all along. */
+static void caller(const RollCall *c, int x, int y) {
+	enum { AWAY_POSE = 6, HERE = 5, AT_US = 4, RIGHT = 3, APART = 9 };
+	int face = patrol_passenger_face(c->who), lit = c->light * 100 / ROLL_WHOLE, alpha = 255, hop = 0;
+	bool shown = false;
+	if (roll_is_home(c)) {
+		int up = c->part == ROLL_HOME ? roll_ease(c->age - ARRIVES, 44) : 256;
+		lit += (256 - lit) * up / 256;
+		shown = up > 128;
+		hop = up == 256 ? cafe_cheer(c->tick) : 0;
+	} else if (c->part == ROLL_DEAD) alpha -= 255 * roll_ease(c->age - 6, 26) / 256;
+	else if (c->who == ROLL_DIVA && c->part == ROLL_SINGS) hop = roll_skip(note_age(c));
+	int since;
+	if (roll_speaker(c, &since) == 'N' && c->part != ROLL_DEAD) hop += roll_skip(since);
+	bool shiver = c->part < ROLL_HOME && (!c->verse || c->waits || c->nerve < ROLL_NERVE / 2);
+	x += FAR_X + (shiver ? c->tick / 3 % 2 : 0);
+	y += FAR_Y;
+	if (c->who == ROLL_BROTHERS) {
+		shape(face, shown ? RIGHT : HERE, x - APART, y - hop, lit, alpha);
+		shape(face, shown ? HERE : RIGHT, x + APART, y - (shown ? cafe_cheer(c->tick + 13) : 0), lit, alpha);
+		return;
+	}
+	shape(face, shown ? AT_US : c->verse ? HERE : AWAY_POSE, x, y - hop, lit, alpha);
+}
+
+/* Roll sings: a small skip with every note of theirs. She looks round when
+ * she can't hear them. MegaMan has the beat. */
 static void friends(const RollCall *c, int x, int y) {
-	bool home = c->part == ROLL_HOME || c->part == ROLL_RESTS;
-	int beat = c->at / TUNE_TICK % TUNE_BEAT, nod = beat < 6 && c->warm > 128;
+	bool home = roll_is_home(c) && !(c->part == ROLL_HOME && c->age < ARRIVES), warm = c->warm > 128;
+	bool worried = c->part == ROLL_DEAD ? c->age > 30 : c->part == ROLL_SINGS && c->off > 36;
+	int since, beat = c->at / TUNE_TICK % TUNE_BEAT, tap = warm && beat < 6;
+	char says = roll_speaker(c, &since);
+	if (says == 'M') tap = roll_skip(since);
 	if (home) sprite_draw_frame(sprite_get(SPR_NPC, BN6_OW_MEGAMAN), 0x40, c->tick / 8 % 4, x + MEGA_X, y + MEGA_Y, false, 0, 0);
-	else cafe_actor(BN6_OW_MEGAMAN, 3, 0, x + MEGA_X, y + MEGA_Y, nod);
-	cafe_actor(FACE_ROLL, 3, 0, x + ROLL_X, y + ROLL_Y, home ? cafe_cheer(c->tick + 9) : nod);
+	else cafe_actor(BN6_OW_MEGAMAN, worried && c->part != ROLL_DEAD ? 2 : 3, 0, x + MEGA_X, y + MEGA_Y, tap);
+	int hop = home ? cafe_cheer(c->tick + 9) : (warm || c->helping) && c->part == ROLL_SINGS ? roll_skip(note_age(c)) : says == 'R' ? roll_skip(since) : 0;
+	cafe_actor(FACE_ROLL, worried ? 4 : 3, 0, x + ROLL_X, y + ROLL_Y, hop);
+}
+
+/* The heart has reached them: more of them than anybody can count. */
+static void hearts(const RollCall *c, int x, int y) {
+	enum { LIVES = 48 };
+	static const int8_t way[][2] = { { -34, -10 }, { 26, -14 }, { -20, -34 }, { 14, -38 }, { -40, 10 }, { 28, 8 }, { -4, -48 } };
+	int t = c->part == ROLL_HOME ? c->age - ARRIVES : -1;
+	if (t < 0 || t >= LIVES) return;
+	gfx_obj_alpha = 255 - 5 * t;
+	for (int i = 0; i < 7; ++i) {
+		int far = roll_ease(t, LIVES);
+		cafe_heart(x + FAR_X + way[i][0] * far / 256, y + LIGHT_Y + way[i][1] * far / 256 + t * t / 160);
+	}
+	gfx_obj_alpha = 255;
 }
 
 void roll_draw(int x, int y) {
@@ -221,12 +208,8 @@ void roll_draw(int x, int y) {
 	else fill_rect(x, y, W, H, LOOK_NAVY_LO);
 	caller(c, x, y);
 	friends(c, x, y);
-	if (c->part <= ROLL_BREATHES) {
-		line(c, x, y);
-		cafe_heart(x + HEART_X, y + c->heart / 16);
-		if (c->tick < 200 && !c->on) {
-			look_vertical_arrow(x + HEART_X - LOOK_ARROW_W / 2, y + c->heart / 16 - 20 - c->tick / 8 % 3, false);
-			look_vertical_arrow(x + HEART_X - LOOK_ARROW_W / 2, y + c->heart / 16 + 12 + c->tick / 8 % 3, true);
-		}
-	}
+	roll_line_draw(c, x, y);
+	hearts(c, x, y);
+	roll_notes_draw(c, x, y);
+	roll_said_draw(c, x, y);
 }
