@@ -58,8 +58,8 @@ players whose three cartridges come from the same regions.
 - **Mega Man Battle Network 5: Double Team DS**, or Twin Leaders DS from
   Japan, an unmodified 32 MiB `.nds`. The one cartridge
   supplies both teams. If you used Team Colonel before, add the DS file
-  before starting the game. Keep your saves. The [DS music](rom/bn5-ds.md)
-  includes five alternate battle themes. Double Team DS also supplies
+  before starting the game. Keep your saves. Its [music](multirom/music.md)
+  plays as on a DS and includes five alternate battle themes. Double Team DS also supplies
   sound effects.
   BN5's net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
@@ -790,7 +790,7 @@ or **4x**, or **Off**, where its button does nothing (`fast_forward` in
 fast, and the game takes the song up where it got to when fast forward
 stops; the game's sounds play fast with what is on screen, at their own
 pitch. `fast_music = off` in `settings.ini` plays the music faster with
-the game instead, at its own pitch. A machine
+the game instead, at its own pitch (BN5's songs keep their pace). A machine
 that cannot run the game that fast runs it as fast as it can (the New 3DS
 gains little). The run's rules do not change with it: random battles come
 as often per step, every reward is the same, and the run's minutes count

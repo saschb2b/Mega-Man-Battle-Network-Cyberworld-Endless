@@ -229,9 +229,9 @@ KeyItem screen in the look of Trade Central (our own
 drawing: BN6 has no screen of the kind). Under it the game holds still,
 its core's frames not run (`pet_holds` in `scene_emu.c`), so its music
 stops with it and goes on where it was once the Jukebox closes; the
-songs play on the PET's own player (`src/jukebox/pet_player.c`) in the
-engine's MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md),
-The PET's player).
+songs play on the PET's own player (`src/jukebox/pet_player.c`). BN6's and
+BN4's are on the engine's MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md),
+The PET's player), and BN5's on [the DS's own sound driver](../multirom/music.md#the-dss-own-sound).
 
 The owner chose music only for the PET and Den. With no recordings the
 PET stays on the Mystery Data hint. With the full album, turning right
@@ -250,7 +250,7 @@ holds the list to each game's music player: every song of each range
 once, the ones left out each with its reason, and a game for each ROM the
 engine reads, so the next ROM's songs cannot be left out. The left panel shows the collection by cartridge until a song plays.
 Then it shows the song's name, game, number, elapsed time, loops and a
-meter for each of its eight tracks. The current mode and START share
+meter for each of its tracks, eight at most: a DS song with more shares them. The current mode and START share
 a panel below it. The right window holds the section's songs.
 
 | Key | Does |

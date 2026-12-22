@@ -144,7 +144,7 @@ graphic, branch of a script or undocumented data block has been found.
 - [x] [Double Team DS](../rom/bn5-ds.md) is the sole BN5 source, the USA
   cartridge or Twin Leaders (Japan).
   Both teams contribute guardians, Souls, portraits and Navi chips.
-  The DS music uses up to eight tracks. The DS effects bank supplies
+  Its songs play on [the DS's own sound driver](../rom/ds-sound.md). The DS effects bank supplies
   the sounds assigned to BN5's imported attacks.
   One picture shared by three chips differs from the GBA reference.
 - [x] BN5's map and coordinate

@@ -76,6 +76,13 @@ on, and the one still sounding as he leaves it). The player is asked at
 each call, so a battle's theme or a jingle begun there is heard from its
 first note.
 
+**A cartridge's songs silenced.** The copies of
+[Double Team DS's songs](../../multirom/music.md#the-dss-own-sound) are
+silent the same way (`sound_quiet_songs_own`): the engine plays those
+songs on the DS's own driver, over the core's sound, and the copy only
+keeps the game's time. The hook asks whose song the player holds at each
+of its tracks' volumes, so the first note is silent too.
+
 A silenced note on the PSG ticked all the same. CgbSound starts a note
 with an attack at volume 0 and lets the PSG's own envelope step up. At
 64 Hz it reached 1 of 15 on the right before the next frame held the

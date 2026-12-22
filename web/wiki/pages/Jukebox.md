@@ -30,7 +30,7 @@ Each ROM adds songs to the pool. Removing a ROM hides its recordings until it re
 | BN5 | 35 | [[Battle_Network_5|Battle Network 5: Double Team DS]] beside it |
 | BN4 | 34 | [[Battle_Network_4|Battle Network 4: Red Sun or Blue Moon]] beside it |
 
-Each song is played from the player's ROM as the cartridge plays it, by BN6's own sound engine: no music is in the download.
+Each song is played from the player's ROM as the cartridge plays it, BN5's by the DS's sound engine and the others by BN6's own: no music is in the download.
 
 ## In the Virus Den
 
@@ -72,7 +72,7 @@ On a phone, tap a row to play a song, the green arrows to turn sections or the p
 | **In order** | The section from the song on, each song that loops twice round, then the next |
 | **Shuffle** | The section in any order, each song that loops twice round |
 
-On the left the song playing: its game, its name, its number in its game's song table, how long it has played and how often it has gone round. The lights under it are its eight tracks, lit as they sound.
+On the left the song playing: its game, its name, its number in its game's song table, how long it has played and how often it has gone round. The lights under it are its tracks, lit as they sound.
 
 ## Notes
 

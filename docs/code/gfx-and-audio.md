@@ -1,7 +1,7 @@
 ---
 type: Code Map
 title: "Graphics, sound and the Jukebox"
-description: "What `src/gfx/` (sprites, ROM tiles, fonts, BN6's PET look, the QR code, BN5's tiles), `src/audio/` (the engine's MP2K, the device, the sound filter) and `src/jukebox/` hold, file by file."
+description: "What `src/gfx/` (sprites, ROM tiles, fonts, BN6's PET look, the QR code, BN5's tiles), `src/audio/` (the engine's MP2K, the DS's sound driver, the device, the sound filter) and `src/jukebox/` hold, file by file."
 tags: [code]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
 ---
@@ -11,6 +11,9 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
 | Path | Contents |
 | --- | --- |
 | `src/audio/ds_clips.c`, `ds_clips.h` | Read [DS voices and the stereo stream](../rom/bn5-ds.md#the-ds-sound-test) on demand from the player's DS cartridge for the developer's `--rom-content` check. |
+| `src/audio/ds_song.c`, `ds_song.h`, `ds_state.h` | The players of [Double Team DS's songs](../multirom/music.md#the-dss-own-sound): the game's music, the PET's song, the engine's screens' and a saved battle's, brought from the DS's rate to the device's. |
+| `src/audio/ds_seq.c`, `ds_channel.c`, `ds_spu.c` | [The DS's sound driver](../rom/ds-sound.md) and hardware: a song's sequence, its notes' sixteen channels and the waves they read. |
+| `src/audio/music_ds.c`, `music_ds.h`, `ds_follow.c`, `ds_follow.h` | The game's music on that driver: BN6's music player read after each frame and [followed](../multirom/music.md#the-dss-own-sound). |
 | `src/audio/radio_music.c`, `radio_music.h` | [Crosstalk's](../game/crosstalk.md) three voices. The muted line drops out at the crossing. |
 | `src/gfx/map_label.c`, `map_label.h` | Project a map point through the displayed camera for the archive desk, Net Square and shared dives. Draw nameplates and the player cursor. |
 | `src/gfx/pet_type.c`, `pet_type.h` | [PET typography](../engine/ui.md#display-density) on larger screens. The game builds the letter masks from the loaded chat font and the engine's own letters. |

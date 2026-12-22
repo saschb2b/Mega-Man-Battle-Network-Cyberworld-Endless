@@ -446,6 +446,20 @@ With one point in the same mission, the old loader left both parts
 blank. The complete tables show a 1 and one filled segment. The loader
 comparison checks each count from zero through eight.
 
+## Why don't BN5's songs sound like the cartridge?
+
+A player asked in [discussion #1355](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions/1355),
+and whether Team Colonel's ROM could bring the GBA's versions back.
+
+**Verified on 22 December 2026** on the US Double Team DS in melonDS. The
+songs in a run were the DS game's, squeezed through BN6's sound engine.
+Their arrangements have up to twelve parts, and 38 of the 40 use all
+sixteen voices of a DS at once. BN6's engine plays four sampled ones.
+[The DS's sound driver](../rom/ds-sound.md) was read from the cartridge,
+with GBATEK and pret's disassembly of another DS game as leads, and a run
+now plays the songs on it. What the DS game does as it stops, changes and
+fades a song was read in its code. *Not checked:* the sound of a real DS.
+
 ## BN5's Liberation Missions have no special routes
 
 **Verified in the ROM** (25 October 2026, for [Liberation Missions](../game/liberation/overview.md)'s

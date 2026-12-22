@@ -1,21 +1,97 @@
 ---
 type: Engine Mechanism
 title: "BN5's music in a run"
-description: "Where a run plays BN5's songs through BN6's music player (`src/audio/xsong.c`): Before the Boss 0x1C at a guardian's prelude on BN5's areas, its Victory 0x19 and Fanfare 0x1F at a battle won there, Area Liberated 0x18 and One-Turn Win 0x24 on dark layers, Final Battle 0x17 at Nebula Grey's battle."
+description: "How BN5's songs sound in a run and where it plays them: from the player's Double Team DS on the DS's own sound driver (`src/audio/ds_*.c`) while BN6's music player keeps the time with a silent copy (`xsong.c`); Before the Boss 0x1C at a guardian's prelude on BN5's areas, its Victory 0x19 and Fanfare 0x1F at a battle won there, Area Liberated 0x18 and One-Turn Win 0x24 on dark layers, Final Battle 0x17 at Nebula Grey's battle."
 tags: [multirom, bn5]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
 ---
 
 # BN5's music in a run
 
-The GBA references below describe Team Colonel. With [Double Team DS](../rom/bn5-ds.md),
+A run plays BN5's songs out of the player's
+[Double Team DS](../rom/bn5-ds.md) as a DS plays them. Two players share
+each song. The DS's own sound driver, written again for the engine, is the
+one you hear. BN6's music player holds a silent copy and keeps the game's
+time with it. [Below](#where-a-run-plays-them) is where a run plays which.
+
+## The DS's own sound
+
+Until 22 December 2026 BN6's sound engine played the songs, and
+[a player asked](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions/1355)
+why they didn't sound like the cartridge. They were the right songs. A DS
+arrangement has up to twelve parts, sixteen voices and samples at 22 or
+44 kHz, though, and BN6's engine plays four sampled voices at 10.5 kHz.
+The player's idea was a third cartridge, the GBA's Team Colonel, for its
+versions of the songs. The owner wanted the cause fixed instead of another
+ROM asked for. Everything needed is in the DS cartridge we already read.
+
+- **The songs** stay as the cartridge has them. `src/core/rom_ds_songs.c`
+  keeps the 40 sequences, their two instrument banks and the waves as they
+  are read in, 1.65 MB.
+- **The driver** is Nintendo's, with the DS's sound hardware behind it, in
+  the engine's own C ([The DS's sound driver](../rom/ds-sound.md)).
+  `python3 tools/ds_verify.py` holds it against the original, running in an
+  emulated DS, in every tick of every channel.
+- **The rate.** A DS mixes 32,728 samples a second. `ds_song.c` takes them
+  to the device's 48,000 through a filter of 24 taps: level to 13 kHz,
+  0.9 dB down from there to 15 and 2.1 up to 16.3, where a DS stops.
+- **The level** is a DS's times 210/256. The songs then sit where BN6's own
+  do: the median of the 40 was −14.6 LUFS, BN6's is −16.3, and their copies
+  on BN6's engine came to −17.0.
+
+**Following the game.** BN6 begins, stops, fades and slows its music in
+many places of its own code. So it still has the copy to do that to, in the
+same slots, silent from the first note (`sound_quiet_songs_own`,
+[The core's sound](../engine/emulation/core-sound.md)). After each frame
+`music_ds.c` reads the game's music player and `ds_follow.c` does the same
+to the DS's song:
+
+| The game's player | The DS's song |
+| --- | --- |
+| begins the copy | begins with it. A state loaded in the middle of a song goes on from the copy's clock (24 to a beat, a DS's 48) |
+| stops, or takes another song | is cut, as [the DS's game cuts](../rom/ds-sound.md#what-the-game-does-to-a-song) |
+| fades it | fades with it, each step spread over its frames |
+| turns it down, slows it, raises it | does so too: the music at half under a DarkChip on the Custom screen, a Glitch layer's drag |
+| comes to the copy's end | comes to its own |
+
+In between it runs free. MP2K halves a tempo to store it, so a copy can be
+1% off a DS's pace, and nothing pulls the song to it.
+
+**Beside the game.** Under a screen of the engine's that holds the game the
+song plays on, and under the Jukebox it waits. Fast forward leaves it its
+pace, whatever `fast_music` says. A [saved battle](../engine/emulation/battle-clips.md)
+has it too: the core that plays the battle again has the copy silent, as
+the game had it, and the song is laid over that core's sound. Songs the
+engine plays itself are on the same driver: the Jukebox's and
+[one left on for a run](../game/pet.md#the-song-on-a-run), the Virus Den's
+and [the café's](../game/netcafe.md#music-and-wipes). The effects are still
+BN6's engine's, on [the DS's samples](../rom/bn5-ds.md#battle-themes-and-sound-effects)
+at a reduced rate.
+
+**What it costs.** In PPSSPP at 333 MHz a second of music takes 92 to
+120 ms, depending on the song: 1.5 to 2.0 ms of a frame's 16.7. The 3DS's
+modelled peak is 71.9 MB of its 86, the PSP's arena 35.0 MB of 52. No
+device was measured. If there is no memory for the songs, the log says so
+and BN6's engine plays the copies aloud, as it did before.
+
+**Check it** with `--render-song x0/0x13:30:PATH` and a listen. In play the
+state's `dsmusic` line names the song and what it follows. The scenarios
+`xrom-ds-music` walk it through a layer, the PET, a battle with a DarkChip,
+the win, a CONTINUE and a song left on in the Jukebox.
+
+## The copy BN6 plays
+
 `src/core/rom_ds_music.c` turns the DS sequences into MP2K tracks. It
 keeps up to eight parts, converts the 48-tick timings to 24 and decodes
 the two banks' IMA ADPCM to signed 8-bit PCM at a reduced rate. Instrument
 envelopes are approximate. Some DS controller events have no counterpart.
 The [DS effects bank](../rom/bn5-ds.md#battle-themes-and-sound-effects)
 supplies the effects assigned to BN5 in `XSOUNDS`. The two players in
-an Arena match still use shared Gregar rows for the copies.
+an Arena match still use shared Gregar rows for the copies. The GBA
+addresses below are Team Colonel's.
+
+Its sound matters only where the DS's songs couldn't be kept, and to the
+content check, which plays it. What follows was measured on it.
 
 The DS music converter keeps percussion up to 300 ms long at about
 10.5 kHz. Other samples keep the 4 kHz target. It rounds the stride to
@@ -45,29 +121,22 @@ an RMS of at least 10% of that signal for the differences between
 consecutive samples on each channel. Raising volume alone would leave
 the old ratio of 7.1% unchanged.
 
-**Why it does not sound like the cartridge.** A player asked in
-[discussion #1355](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions/1355).
-Every song is the right one ([its own map lists](../rom/bn5-ds.md) say
-so), but a DS arrangement does not fit BN6's sound engine. 22 of the 40
-songs have nine to twelve parts and the converter keeps the first eight.
-BN6 sounds four sampled voices at once, and by their lengths alone more
-than four notes sound together for 68% of The Net (`0x13`), 99% of
-Undernet, 93% of Virus Busting and 92% of Boss Battle. Melodic samples come
-down to 4 kHz. The parts' own priorities, vibrato and the DS's volume
-curve are dropped.
+**What the copy loses.** 22 of the 40 songs have nine to twelve parts and
+the converter keeps the first eight. BN6 sounds four sampled voices at
+once, and by their lengths alone more than four notes sound together for
+68% of The Net (`0x13`), 99% of Undernet, 93% of Virus Busting and 92% of
+Boss Battle. Melodic samples come down to 4 kHz. The parts' own priorities,
+vibrato and the DS's volume curve are dropped.
 
-What each limit costs was measured on 22 December 2026 with a model of
-the DS sound driver. It played 25 seconds of five songs (`0x13` to `0x16`
-and `0x21`) whole, then under our limits, then with one limit lifted at a
-time, and the levels in third-octave bands over time were compared with
-the whole arrangement's. Under all our limits their correlation is 0.67.
-Lifted alone, eight voices give 0.81, the volume curve with the priorities
-0.70 and full-rate samples 0.66. Twelve voices with the curve and the
-priorities give 0.83, and full-rate samples on top of them 0.99. So the
-voices come first, then the samples. Inside BN6's engine more voices cost
-the core's processor time, and larger samples the last 17 KB of the song
-region. *Assumed:* the model follows the driver as emulator authors
-describe it. It was not compared with a DS.
+A rough model, made before the driver above and never compared with a DS,
+played 25 seconds of five songs (`0x13` to `0x16` and `0x21`) whole, then
+under these limits, then with one lifted at a time. Under all of them the
+levels in third-octave bands over time correlate at 0.67 with the whole
+arrangement's. Eight voices alone would give 0.81, the volume curve with
+the priorities 0.70 and full-rate samples 0.66. Twelve voices with the
+curve and the priorities give 0.83, and full-rate samples on top of them
+0.99. BN6's engine has no room for that: more voices cost the core's
+processor time and larger samples the last 17 KB of the song region.
 
 Each DS effect selects from a compact table of voices. For a sequence
 with one program change, the table starts at that voice. This lets
@@ -107,8 +176,10 @@ in place of their own, from the cartridge's data and without a song slot.
 Every cue in the table below keeps its moment. The developer's separate [sound test](../rom/bn5-ds.md#the-ds-sound-test)
 uses no song slots.
 
+## Where a run plays them
+
 Where a run has a moment BN5 has, BN5's song for it plays there, as BN5
-plays it, through BN6's own music player: its copy made once by
+plays it. BN6's music player holds its copy, made once by
 `src/audio/xsong.c` with the board's songs ([Liberation Missions](../game/liberation/overview.md)), after
 every song copied before it, so each keeps its place in a saved state.
 Each cue is the moment's own in BN5, read in its code or scripts
@@ -139,9 +210,8 @@ friends arriving), Challenge 0x23 (no such place), Sorrow 0x0D (BN6's
 own defeat and game over already speak at a run's losses).
 
 **Beach Day** (`0x06`) plays in the [Virus Den](../game/virus-partner.md#by-the-trees)
-by the owner's choice. The Jukebox's MP2K player reads the song directly
-from the Double Team DS conversion. This takes no slot in the core. The den mutes the
-field music and leaves effects audible until the warp home. Only a
+by the owner's choice, on the DS's driver. It takes no slot in the core.
+The den mutes the field music and leaves effects audible until the warp home. Only a
 recording chosen at the cabinet can start a dance. Check with
 `--render-song x0/0x06:8:PATH` and [the garden's sound checks](../game/den-minigames/games.md#sound-in-the-garden).
 

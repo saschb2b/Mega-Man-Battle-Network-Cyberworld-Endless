@@ -71,15 +71,19 @@ counts: MPlayStart leaves its player's status 0 till MPlayMain's first
 tick, which counted as idle would never come, and the screens' sounds
 would never start.
 
-**Another game's songs.** A song of BN5's plays on the same code: BN5's
+**Another game's songs.** BN5's songs come from the player's DS cartridge
+and play on [the DS's own sound driver](../../rom/ds-sound.md) beside this
+engine ([BN5's music in a run](../../multirom/music.md#the-dss-own-sound)).
+Their MP2K copies stay for the game's own player, and for a machine with
+no memory for the songs. A song of BN5's GBA version plays on the same code: BN5's
 MP2K library is BN6's byte for byte and its tables are BN6's
 ([BN5's maps, songs, text and objects](../../rom/bn5-world.md), Another game's songs), so the engine runs BN6's
 rules and tables on BN5's song data. Each music player keeps the ROM its
 song is in, and each channel its player's at its note, and the part
 running reads that ROM (`mp2k_read`): the sequence, the voices, the
 samples and the PSG's waves; the library's tables are always BN6's
-(`mp2k_lib_u8`). `mp2k_song_start_in` takes the game, `--render-song
-x0/ID:SECONDS:PATH` renders BN5's song ID. BN6's songs stay byte for
+(`mp2k_lib_u8`). `mp2k_song_start_in` takes the game. `--render-song
+x0/ID:SECONDS:PATH` renders BN5's song ID as a run plays it, on the DS's driver. BN6's songs stay byte for
 byte the game's (`tools/mp2k_verify.py`, the title, the net and a menu
 sound after the change); BN5's title is the plain BN5 ROM's within the
 same bounds as BN6's ([Sources](../../research/sources.md#the-jukeboxs-songs), The Jukebox's songs).
@@ -104,7 +108,8 @@ runs, so its music stops and its sound ring empties to silence). Once it
 closes over a run, [the song plays on beside the core](../../game/pet.md#the-song-on-a-run):
 the engine's sound is added to the core's, and `run_music.c` gives the
 player each frame the level of the game's fade on its own music and
-that music's tempo factor. BN6's 32 players are untouched by it:
+that music's tempo factor. One of BN5's songs has a player of its own on the DS's driver instead
+(`DS_OF_PET`), behind the same calls. BN6's 32 players are untouched by it:
 `tools/mp2k_verify.py` and `--render-song 0x13`, byte for byte the
 build's before. The [garden](../../game/virus-partner.md#by-the-trees)'s
 songs play on player 31 (`audio_song_*`).
@@ -137,7 +142,7 @@ listed comes off that track's list as BN6's ClearChain takes it off.
 Where the game plays nothing (between songs, its music stopped), the
 screen plays BN6's Navi Customizer theme (0x1E, the NaviCust's screen's
 own song), faded out as the game runs again. The Jukebox plays its own
-songs, a run's song from it goes on by itself under these screens, and a
+songs, a run's song from it and any of BN5's (`music_ds_plays`) go on by themselves under these screens, and a
 NetBattle from the Net Square its own cores' sound: there
 nothing is carried. A song given back goes only to the game as it was
 taken; one loaded meanwhile (a test battle's snapshot) keeps its own.

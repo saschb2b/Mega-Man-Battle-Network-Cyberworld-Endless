@@ -60,7 +60,10 @@ a jingle to its end unless the game begins the next song first. A song
 [left on in the Jukebox](../../game/pet.md#the-song-on-a-run) sounding in
 place of the layer's already plays on a player of the engine's own at
 this pace, so the game's is not taken over while it does
-(`pet_plays_music`). The engine's sound goes through the core's ring, added to each frame of the
+(`pet_plays_music`). Nor is one of
+[Double Team DS's](../../multirom/music.md#the-dss-own-sound) (`music_ds_song`):
+it plays beside the core on the DS's driver and keeps its own pace, with
+`fast_music = off` too. The engine's sound goes through the core's ring, added to each frame of the
 core's heard (`emu_sound_mixer`, `audio_engine_add`), so the music and
 the effects keep one timeline: a GBA frame of the engine's to each,
 paced to as many samples as the core's frame gave (`gba_sound_pace`:
