@@ -50,7 +50,8 @@ arrows at the heart say so until the first note is caught.
 * **Between two verses they breathe**, and say something. First "...", then
   "Hello?", then why they called.
 * **The end.** The heart runs along the line to them. It's day everywhere, they have
-  a face, and the whole band plays the last bars while they say how it goes on.
+  a face, and the whole band plays the last bars while they say how it goes on. Roll says how
+  the two of them did. "We didn't miss a note!" takes 97 percent.
 
 Three verses, 35 to 53 seconds with the hello and the good-bye. Stay away too
 long and the light draws in. The first time Roll catches them: she hums a bar

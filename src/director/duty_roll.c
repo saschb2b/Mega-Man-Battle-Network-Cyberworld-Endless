@@ -72,13 +72,27 @@ static const char *tell(int end, bool back) {
 	return roll_words_tell(own[CALLED] ? own[CALLED] - 1 : 0, end, own[PERCENT], back);
 }
 
+/* The code that plays with his folder, or the first the chip has */
+static int fitting(int id) {
+	char letter = loot_folder_code(id, true);
+	if (!letter) {
+		ChipInfo ci;
+		chip_info(id, &ci);
+		letter = ci.codes[0];
+	}
+	return letter == '*' ? CHIP_CODE_STAR : letter - 'A';
+}
+
+/* The chip she comes as this far down */
+static PickChoice comes(void) {
+	int id = run.depth < 10 ? ROLL_CHIP : run.depth < FAR_DOWN ? ROLL_EX : ROLL_SP;
+	return (PickChoice){ .what = PICK_CHIP, .id = id, .code = id == ROLL_CHIP ? CHIP_CODE_STAR : fitting(id), .script = -1 };
+}
+
 static bool offer(int end, PickOffer *o) {
-	RollPrize what = prize();
-	if (end != DUTY_WELL || what == ROLL_PATCHES) return false;
-	int id = what == ROLL_COMES ? ROLL_CHIP : run.depth < FAR_DOWN ? ROLL_EX : ROLL_SP;
-	int code = what == ROLL_COMES ? CHIP_CODE_STAR : loot_folder_code(id, true);
+	if (end != DUTY_WELL || prize() == ROLL_PATCHES) return false;
 	o->n = 1;
-	o->c[0] = (PickChoice){ .what = PICK_CHIP, .id = id, .code = code, .script = -1 };
+	o->c[0] = comes();
 	return true;
 }
 
@@ -139,8 +153,9 @@ static const char *town(void) { return roll_words_town(friendship.duty[FRIEND_RO
 
 static void describe(const Patrol *p, FILE *f) {
 	(void)p;
-	const uint8_t *own = kept();
-	fprintf(f, "rollring who %d calls %d again %d known %d prize %d last %d\n", ring.who, ring.calls, ring.again, known(ring.who), prize(), own[PERCENT]);
+	PickChoice c = comes();
+	fprintf(f, "rollring who %d calls %d again %d known %d prize %d last %d\nrollchip %d%c\n", ring.who, ring.calls, ring.again, known(ring.who), prize(),
+		kept()[PERCENT], c.id, c.code == CHIP_CODE_STAR ? '*' : 'A' + c.code);
 	if (duty_stage_up()) roll_call_describe(f);
 }
 

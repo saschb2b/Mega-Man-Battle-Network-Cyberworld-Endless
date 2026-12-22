@@ -40,7 +40,7 @@ MANY = {
         GUARDS="Sing with a caller to the end. Quit before the thanks, CONTINUE and take Roll's chip once. She is gone after it.",
         START=dive(1), STEPS=MEET + ring() + [('expect', 'roll~who 0')] + SING + HOME + [
             ('expect', 'dutytimes=1 last 1 news 1'), ('expect', 'rollring~calls 0 again 0 known 1'), ('keep', GEAR),
-        ] + PICK + [('expect', 'offers=chip:221'), ('same', GEAR)] + CONTINUE + PICK + [
+        ] + PICK + [('expect', 'offers=chip:221'), ('expect', 'rollchip=221*'), ('same', GEAR)] + CONTINUE + PICK + [
             ('expect', 'offers=chip:221'), ('expect', 'dutytimes=1 last 1 news 1'), ('same', 'chips folder'),
         ] + TAKE + [('moved', 'chips', 1), ('expect', 'spares=1: 221*')] + SAVE + [('keep', GEAR)] + CONTINUE + [
             ('until', 'patrol~away', 1200), ('do', 'wait 200'), FREE, ('expect', 'patrol~away'), ('same', GEAR),
@@ -74,6 +74,11 @@ MANY = {
         ] + SING + HOME + CONTINUE + [
             ('expect', 'hp=20/300'), ('repeat', 'press A; wait 70', 'patrol~away', 20), FREE, ('expect', 'hp=300/300'), ('same', 'chips folder zenny'),
         ]),
+    'comes-late': dict(
+        GUARDS="Further down she comes as a stronger chip, in a code it really has, and leaves his HP alone.",
+        START=dive(10, dev=',hp=300/20'), STEPS=MEET + ring(1, 3) + [('expect', 'rollring~prize 1')] + SING + HOME + PICK + [
+            ('expect', 'offers=chip:222'), ('expect', 'rollchip=222R'), ('keep', 'chips'),
+        ] + TAKE + [('moved', 'chips', 1), ('expect', 'spares=1: 222R'), ('expect', 'hp=20/300')]),
     'gift-first': dict(
         GUARDS="Mr.Prog's Dive Gift or Roll, never both. With his in the bag she says thanks another way.",
         START=dive(1), STEPS=MEET + [
