@@ -1,0 +1,8 @@
+{
+  "feature": "Japanese cartridges",
+  "date": "2026-12-22",
+  "name": "The Japanese Gregar beside its layout at the USA build's addresses",
+  "result": "The same buttons for both: 70,000 frames from power-on, the PET's pages, L on 22 kinds of map and battles against 286 enemies, every picture, both random numbers, HP and work RAM compared each frame. All equal but the BX versions of six Navis and five of Falzar's.",
+  "meaning": "The map is whole wherever play went. The BX versions read past tables of four into the addresses behind them, and a part of Falzar is placed by a buffer's address: both then play as on the USA build, which its own run beside the layout shows.",
+  "link": "../rom/japan.md#checks"
+}

@@ -40,7 +40,7 @@ infobox:
 | 中盤 | Judge Tree Comp、グリーンエリア、Green HP、ホームページ、2番目の家の電脳、Sky HP、Aquarium Comp、Robot Control Comp |
 | 終盤 | スカイエリア、Mr. Weather Comp、ACDC HP、CopyBotの電脳 |
 
-電脳とホームページの名前は、ゲーム内の表記（北米版の英語）のままです。新しいランは、前のランの最初のエリアを1度だけ避けます。[[Battle_Network_5|エグゼ5]]や[[Battle_Network_4|エグゼ4]]のROMがあれば、そのエリアも幕に使われます。
+電脳とホームページの名前は、ゲームが出す英語の表記のままです。新しいランは、前のランの最初のエリアを1度だけ避けます。[[Battle_Network_5|エグゼ5]]や[[Battle_Network_4|エグゼ4]]のROMがあれば、そのエリアも幕に使われます。
 
 ## 幕の3レイヤー
 

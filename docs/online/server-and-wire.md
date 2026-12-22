@@ -32,12 +32,14 @@ v19; v20 to v29 in the wire's README; v30 a
 player's look, LOOK's six bytes, kept by the server and carried in
 SNAPSHOT to the peers who draw him in it: [Peers' looks](square/looks.md)). The
 server requires a matching protocol, Square generator and hash, all
-three US game identities (Gregar, Double Team DS and either Red Sun
-or Blue Moon), a valid name and room in the Square. Since v37 the
-server checks the set once in HELLO. SNAPSHOT carries the device's
-Arena capability in bit 0 instead of a ROM mask. Every player can
-trade and dive. The New 3DS cannot fight or watch NetBattles (NOTICE
-18). The server bounds every
+three game identities (Gregar, Double Team DS and either Red Sun
+or Blue Moon, each the USA cartridge or
+[the Japanese](../rom/japan.md)), a valid name and room in the Square.
+Since v37 the server checks the set once in HELLO. SNAPSHOT carries in
+bit 0, instead of a ROM mask, whether that game can fight the recipient's.
+Every player can trade and dive. The New 3DS cannot fight or watch
+NetBattles, nor can two games whose cartridges are of different regions
+(NOTICE 18). The server bounds every
 message, the players, pending handshakes, each client's traffic and its
 output, and relays the Arena's keys under a bucket of its own. Trading
 and the Arena each have their switch in its configuration

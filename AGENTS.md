@@ -1,6 +1,6 @@
 # Cyberworld Endless
 
-C11 and SDL2 direct the player's BN6 Gregar (USA) ROM on mGBA. PortMaster
+C11 and SDL2 direct the player's BN6 Gregar ROM (USA or Japan) on mGBA. PortMaster
 handhelds are the primary target. Work autonomously through merge. Ask
 before gameplay decisions (rules, balance, caps), reversing an owner call,
 risky changes or public actions outside the PR workflow.

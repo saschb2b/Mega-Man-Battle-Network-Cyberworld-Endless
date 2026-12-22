@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 5
   Acts: 2 and 3
   Stands in for: [[Green_Area]]
-  Needs: The BN6 ROM and BN5 Double Team DS (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS
   Layouts: Ladder, Route (Green Area's)
   Set pieces: Rush's gaps, purple Mystery Data, Link Navi obstacles, arrow lanes
   Guardians' pool: ShadowMan, GyroMan; else Green Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.9.0}}
 ---
 
-**Oran Area** of Battle Network 5 stands in for [[Green_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Green Area's stand-in it is a middle area: act 2 or act 3.
+**Oran Area** of Battle Network 5 stands in for [[Green_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* is read beside the BN6 ROM ([[Battle_Network_5]]). Being Green Area's stand-in it is a middle area: act 2 or act 3.
 
 ## In a run
 

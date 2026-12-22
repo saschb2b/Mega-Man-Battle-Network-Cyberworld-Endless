@@ -35,10 +35,10 @@ names, so an editor checks it as it is written).
 - **The APK**: `cyberworld-endless.apk` alone (`asset_pattern`), signed with
   the release key: Recompa pins the first signer it saw (android/README.md,
   Signing) and warns players when it changes.
-- **The ROMs**: BN6 Cybeast Gregar (USA), BN5 Double Team DS (USA) and BN4
-  Red Sun or Blue Moon (USA), each accepted only by the SHA-1 of the whole
-  file that `src/core/rom.c` pins (`ROM_BN6_GREGAR_US`, `XROM_BN5_DS_US`,
-  BN4's two editions), the same dumps the game and
+- **The ROMs**: BN6 Cybeast Gregar, BN5 Double Team DS and BN4 Red Sun or
+  Blue Moon, the USA cartridge or [the Japanese one](../rom/japan.md) of
+  each, accepted only by the SHA-1 of the whole file that `src/core/rom.c`
+  pins (`layouts`, `xlayouts`, `editions`), the same dumps the game and
   [RecompLauncher](recomplauncher.md) take. Recompa checks the player's
   copies and saves them where the player says (`in_app_picker`); the
   game's ROMs screen then takes the folder they were saved in, all three

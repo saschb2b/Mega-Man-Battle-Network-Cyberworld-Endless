@@ -370,7 +370,7 @@ cannot be read refuses an import or an Undo before any folder moves.
 ### A checkpoint that does not load
 
 A run whose `run.state` is missing, cut short or refused by the core
-(another game's, a ROM of another size; mGBA's reason, where it gives one, goes to the log as
+(another game's, the other region's BN6, a ROM of another size; mGBA's reason, where it gives one, goes to the log as
 `emu: GBA Savestate: ...`) is not continued: `director_resume` returns
 false having entered and saved nothing, and CONTINUE goes back to the
 title's menu, its note "The run did not load. It is kept." (`saves_text.c`) over it

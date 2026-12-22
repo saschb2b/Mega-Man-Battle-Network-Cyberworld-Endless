@@ -308,7 +308,7 @@ the next paragraph).
 
 **Unit 8, online.** HELLO carries BN4's identity from protocol v17.
 Since [v37](../online/server-and-wire.md) the server requires one of
-the two US editions on every connection. A
+BN4's editions on every connection. A
 NetBattle's folder may hold any chip the game has a record of to id
 1023 (`online_chips.h`, both games' `arena_loadout_check`), where it
 refused every id past 511 before: a chip of BN4's whose code is not
@@ -1219,11 +1219,13 @@ bits).
 
 A BN4 virus's reward chip pays the run's chip it is (`xchips_bn4_paid`,
 unit 0, built 9 November 2026), by three rules in turn, each one chip per
-name as the registry's:
+name as the registry's. A name is compared by its number, read off the USA
+ROMs (`src/core/xchips_names.inc`), so a [Japanese cartridge](../rom/japan.md)
+pays the same:
 
 1. **By name, BN6's own, whatever the class**: BN6's folder chip of its
    name (BN4's names in BN6's codes first: its dash 0x40, plus 0x46 and
-   dot 0x4E are BN6's 0x98, 0x9E and 0xA6, `rom.c`'s `bn4_code`). 78
+   dot 0x4E are BN6's 0x98, 0x9E and 0xA6, `rom_text.c`'s `bn4_code`). 78
    chips: the 65 paid before, 3 more now that the punctuation reads
    (M-Cannon, Atk+10, Navi+20), and the 10 BN4 calls Mega where BN6's are
    standard (Muramasa, Guardian, Anubis, Atk+30, BugFix, DblPoint,

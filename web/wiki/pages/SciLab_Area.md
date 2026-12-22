@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 5
   Acts: 3; 4 in the [[Endless_Net|endless net]]
   Stands in for: [[Sky_Area]]
-  Needs: The BN6 ROM and BN5 Double Team DS (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS
   Layouts: Hub, Route (Sky Area's)
   Set pieces: Rush's gaps, Link Navi obstacles, purple Mystery Data, arrow lanes, invisible paths
   Guardians' pool: TomahawkMan, NapalmMan; else Sky Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.9.0}}
 ---
 
-**SciLab Area** of Battle Network 5 stands in for [[Sky_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Sky Area's stand-in it is a late area: act 3, or act 4 of the endless net.
+**SciLab Area** of Battle Network 5 stands in for [[Sky_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* is read beside the BN6 ROM ([[Battle_Network_5]]). Being Sky Area's stand-in it is a late area: act 3, or act 4 of the endless net.
 
 ## In a run
 

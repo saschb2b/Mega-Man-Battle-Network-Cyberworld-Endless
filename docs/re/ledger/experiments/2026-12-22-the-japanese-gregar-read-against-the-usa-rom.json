@@ -1,0 +1,8 @@
+{
+  "feature": "Japanese cartridges",
+  "date": "2026-12-22",
+  "name": "The Japanese Gregar's layout read against the USA ROM, word by word",
+  "result": "Every pointer, call and work RAM address compared, every routine followed over its pieces' edges, 958 addresses the engine names looked up. 51 words were still aimed at their place on the cartridge: 44 of 273 dialogue pointers in story cutscenes, a song's third track, a map script, three literals of one sound and two commands of the small text engine. After the fix nothing is unexplained.",
+  "meaning": "The lockstep run proves what play reaches, the reading the rest. Of 70 faults put in on purpose play met 45, and 24 of the other 25 hold the USA ROM's bytes.",
+  "link": "../rom/japan.md#checks"
+}

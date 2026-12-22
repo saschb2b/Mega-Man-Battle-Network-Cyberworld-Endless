@@ -15,9 +15,9 @@ sources:
 
 # Battle Network 4 in a run
 
-Either US edition of Battle Network 4 fills the optional BN4 slot.
-[Blue Moon](../rom/bn4.md#blue-moon) supplies the same content and uses
-the same save ids. Red Sun remains the reference for the measurements
+Red Sun or Blue Moon, the USA or [the Japanese](../rom/japan.md) cartridge,
+fills the BN4 slot. [Blue Moon](../rom/bn4.md#blue-moon) supplies the same
+content and uses the same save ids. Red Sun remains the reference for the measurements
 below and the differential.
 
 Battle Network 4 is a third, optional ROM beside BN6's, lending a
@@ -39,7 +39,7 @@ its Navis guard its areas in half the runs
 ([BN4's Navis as guardians](../game/bosses/bn4-navis.md)) and twelve enter
 [the tournament](../game/tournament.md). Its chips and Program Advances
 are listed in [BN4's chips in a run](bn4-chips.md). The Jukebox plays
-its 34 songs. Either US edition satisfies the required BN4 slot.
+its 34 songs. Any of the four cartridges satisfies the required BN4 slot.
 Still BN6's on its areas: the random battles' records and the
 bystanders. Its Souls are mapped and not given
 ([BN4's Souls on BN6's proxy form](bn4-souls.md)).

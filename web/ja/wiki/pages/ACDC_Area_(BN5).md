@@ -1,6 +1,6 @@
 ---
 title: 秋原エリア（エグゼ5）
-summary: エグゼ5の秋原エリアは、北米版エグゼ5（Double Team DS）のROMがあれば、セントラルエリアに来るランの約半分でその代わりに現れます。タイル、音楽、通行人、バトルはエグゼ5のもの。その半分でナイトマンがガーディアンに。
+summary: エグゼ5の秋原エリアは、エグゼ5 DS（ツインリーダーズ または Double Team DS）のROMがあれば、セントラルエリアに来るランの約半分でその代わりに現れます。タイル、音楽、通行人、バトルはエグゼ5のもの。その半分でナイトマンがガーディアンに。
 categories: Areas, BN5_areas
 sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: このページはエグゼ5の秋原エリアについてです。エグゼ4のものは[[ACDC_Area_(BN4)|秋原エリア（エグゼ4）]]へ。
@@ -10,7 +10,7 @@ infobox:
   ゲーム: ロックマンエグゼ5
   出番: 1つ目と2つ目の幕
   代わりになるエリア: [[Central_Area|セントラルエリア]]
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   組み方: トレイル、フィールド、コーム（セントラルエリアのもの）
   仕掛け: ラッシュのすき間、紫のミステリーデータ、セキュリティキューブ
   ガーディアン: ナイトマン、マグネットマン。またはセントラルエリアのナビ
@@ -18,7 +18,7 @@ infobox:
   登場: {{v|0.6.0}}
 ---
 
-エグゼ5の**秋原エリア**は、北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Central_Area|セントラルエリア]]に来る[[Run|ラン]]の約半分で、その代わりに現れます。レイヤーの組み方はセントラルエリアのまま、タイル、音楽、通行人、バトルがエグゼ5のものになります。
+エグゼ5の**秋原エリア**は、エグゼ5 DS『ツインリーダーズ』（北米版『Double Team DS』）のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Central_Area|セントラルエリア]]に来る[[Run|ラン]]の約半分で、その代わりに現れます。レイヤーの組み方はセントラルエリアのまま、タイル、音楽、通行人、バトルがエグゼ5のものになります。
 
 ## ランでの出番
 

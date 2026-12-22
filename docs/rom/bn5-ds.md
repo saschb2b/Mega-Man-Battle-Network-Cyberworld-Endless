@@ -15,8 +15,8 @@ sources:
 
 # Double Team DS and the BN5 slot
 
-**Double Team DS (USA)** is the only cartridge that fills the
-[BN5 slot](../multirom/status.md). The launcher identifies the 32 MiB
+**Double Team DS (USA)** or its Japanese edition, [Twin Leaders](#twin-leaders-japan),
+fills the [BN5 slot](../multirom/status.md). The launcher identifies the 32 MiB
 `A5TE` image by SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`.
 One cartridge supplies both teams. The GBA Team Colonel image is a
 development reference for the battle comparisons and the addresses
@@ -317,3 +317,27 @@ the Jukebox in the game. The DS soundtrack is adapted to at most eight
 tracks per cue with reduced sample rates. The assigned BN5 effects use
 the DS sound archive.
 The checks cover the portions of BN5 that Cyberworld Endless uses.
+
+## Twin Leaders (Japan)
+
+Rockman EXE 5 DS: Twin Leaders, `A5TJ`, 32 MiB, SHA-1
+`91c0e8cbab2b1887e73f9f0275514965f51f29b8`, holds the same code, art and
+sound at other places. The tables above stay the USA cartridge's.
+`rom_ds_jp.inc` says where this file keeps the same bytes, and the loader
+reads them as if they came from there.
+
+| Table | What it says | How to check it |
+| --- | --- | --- |
+| `jp_piece` | 99 runs equal in both files: this one's offset, the USA one's, bytes | Compare the two files at both offsets. |
+| `jp_words` | 13 texts of its own, each at the view's place for the USA text: names, descriptions, the missions' words and the Darkloids' lines | Find the archive in the filename table (`chipname0.msg` and its like) and compare it string by string. |
+| `jp_table` | Three tables of offsets into those texts, raised from one entry on where a text's upper half moved | Follow the last entry to its string. |
+| `jp_half` | 45 halfwords of the view that no run brings | Follow each to its routine or record in Team Colonel. |
+| `BN5_DS_JP_SDAT`, `BN5_DS_JP_SOUND_BYTES`, `BN5_DS_JP_BANKS`, `BN5_DS_JP_VOICE_COUNT` | `sound_data.sdat` at `0x11FA600`, `0x34F270` bytes through music bank 2's waves, 84 banks and 273 voice calls | Read the SDAT header as above. |
+
+The prepared view, SHA-1 `4e73bffdd0468cd6282e0a1aed906487cc84b64a`, is the
+USA one but for the texts, the sprite with the Liberation banners' words and
+each chip's place in the alphabet. `python3 tools/bn5_ds.py TWIN_LEADERS.nds`
+checks maps, all 482 code ranges, 424 chip records, seven text archives and
+the songs. The checks above of the Crosses, the portraits and the Darkloids'
+lines run on Double Team only. What both Japanese slots share is in
+[The Japanese cartridges](japan.md).

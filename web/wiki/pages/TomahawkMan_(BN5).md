@@ -7,7 +7,7 @@ hatnote: For BN6's own TomahawkMan, who gives TomahawkCross, see [[TomahawkMan]]
 infobox:
   Kind: Guardian
   Game: Battle Network 5
-  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS
   Card: Spirit of the Totem
   Guards: [[SciLab_Area]], for [[Sky_Area]]
   Acts: 3 and 4; the deep acts' pool

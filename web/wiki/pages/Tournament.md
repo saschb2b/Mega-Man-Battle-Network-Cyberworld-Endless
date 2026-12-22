@@ -10,7 +10,7 @@ infobox:
   Kind: An optional event on a layer, off the way
   Comes: An act's first layer, from act 2
   How often: About one act in four; 4 short runs in 10 hold one
-  Needs: [[Battle_Network_4|Battle Network 4: Red Sun or Blue Moon]] (USA)
+  Needs: [[Battle_Network_4|Battle Network 4: Red Sun or Blue Moon]]
   Pays: Its champion alone: Navi chips by its rank and a full heal
   A loss: 1 HP and out; the run goes on
   Since: {{v|0.20.0}}

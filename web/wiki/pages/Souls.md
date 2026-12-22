@@ -80,7 +80,7 @@ On a layer gone dark, the Navis whose Souls the run holds join the team of a [[L
 
 ## The Souls of BN4
 
-BN4's twelve Souls are built into BN6's engine too, from *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) with the BN5 ROM beside it. They unite in a run that plays SOUL BN4 as its form ([[Forms#The_FORM_row]]), which opens once a Navi of BN4's has fallen as a guardian. There a Navi of BN4's gives his own Soul, and the Souls with no Navi of theirs in a run come from a guardian of their kind.
+BN4's twelve Souls are built into BN6's engine too, from *Mega Man Battle Network 4: Red Sun or Blue Moon* with the BN5 ROM beside it. They unite in a run that plays SOUL BN4 as its form ([[Forms#The_FORM_row]]), which opens once a Navi of BN4's has fallen as a guardian. There a Navi of BN4's gives his own Soul, and the Souls with no Navi of theirs in a run come from a guardian of their kind.
 
 | Soul | Its Navi | Unites with |
 | --- | --- | --- |

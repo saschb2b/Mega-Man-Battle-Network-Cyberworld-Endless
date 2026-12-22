@@ -10,7 +10,7 @@ infobox:
   Game: Battle Network 5
   Acts: 5 of the [[Endless_Net|endless net]]; 3 by the short net's dark way; side layers
   Stands in for: [[Undernet]]
-  Needs: The BN6 ROM and BN5 Double Team DS (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS
   Layouts: Web, Catwalks, Crosses (the Undernet's)
   Set pieces: Purple Mystery Data, Rush's gaps, number and skull doors, arrow lanes, invisible paths
   Guardians' pool: Colonel, DarkProto; else the Undernet's
@@ -18,7 +18,7 @@ infobox:
   Since: {{v|0.9.0}}
 ---
 
-The **Undernet** of Battle Network 5 stands in for BN6's [[Undernet]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]): in the endless net's act 5, on the short net's dark way and as the risked layer at an act's first exit pad.
+The **Undernet** of Battle Network 5 stands in for BN6's [[Undernet]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* is read beside the BN6 ROM ([[Battle_Network_5]]): in the endless net's act 5, on the short net's dark way and as the risked layer at an act's first exit pad.
 
 ## In a run
 

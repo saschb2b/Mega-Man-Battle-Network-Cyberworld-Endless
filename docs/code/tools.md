@@ -11,14 +11,19 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:07:48Z }
 | Path | Contents |
 | --- | --- |
 | `tools/clip_brand.py` | Renders two stereo cues, the title artwork and the download QR for [battle clips](../engine/emulation/battle-clips.md) into `src/emu/clip_opening.h`, `clip_closing.h` and `clip_brand.h`. |
-| `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, DS Cross bodies and charge times, parameters, music headers, Slot-2 battle themes, effect programs and players, the Order Points digits and bars, both teams’ HP and every portrait frame against the [Double Team DS map](../rom/bn5-ds.md). |
+| `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, DS Cross bodies and charge times, parameters, music headers, Slot-2 battle themes, effect programs and players, the Order Points digits and bars, both teams’ HP and every portrait frame against the [Double Team DS map](../rom/bn5-ds.md). Given Twin Leaders (Japan) it checks what the loader prepares from that one. |
+| `tools/rom_jp.py` | The tables that lay a [Japanese cartridge](../rom/japan.md) out at the USA build's addresses: built by the tool and by the engine's own code and compared with the pinned SHA-1 (`check`), written out for a disassembler (`view`), an address's place on the other side (`where`), an entry added or mended (`fix`). |
+| `tools/rom_lockstep.py`, `tools/romlab/lockstep.c` | BN6's Japanese cartridge as it was sold beside its layout, two cores on the same buttons, every picture, both random numbers, the HP and the work RAM compared, and beside the USA build a battle against each enemy ([in lockstep](../devtools/romlab.md#two-roms-in-lockstep)). |
+| `tools/rom_jp_audit.py` | A Japanese cartridge's layout read against the USA ROM: pointers, calls and work RAM addresses left or altered, routines followed over the edges of their pieces, each BN6 address the engine names and the tables a run is made from ([Checks](../rom/japan.md#checks)). To run after a change to the tables or a new BN6 address. |
+| `tools/chip_namesakes.py` | The chips' [namesakes](../rom/japan.md#namesakes) as numbers (`src/core/xchips_names.inc`), made from the three USA ROMs, `--check` compares. |
+| `tools/rom_rows.py` | The cartridges' ROM offsets in `src/core/rom.c` as text, for the tools that read one without a build. |
 | `tools/rom_census.py`, `tools/census_chips.py` | [Cartridge census](../multirom/status.md), source chip IDs, catalogue memberships and sightings by seed in the director's layer builds. |
 | `tools/census_storage.py` | The DS file table and loader ranges, GBA symbol and pointer coverage, sprite lists and mapped NaviCust tables. |
 | `tools/census_actors.py` | Enemy slots, formations, recipes and first encounters, joined by source and engine ID. |
 | `tools/census_audio.py` | DS sound archive and MP2K tables, instruments, Jukebox, attached effects, requested themes and copy checks. |
 | `tools/census_world.py` | Counts map descriptors, components, animation scripts, kits and battle backgrounds in the three engine views and checks the DS stage files. |
 | `tools/rom_pair.py` | Builds the C loader for both edition checks. Tests edition selection, rejected GBA versions for BN5, a false digest and one slot per game. |
-| `tools/bn4_blue.py` | Checks the real [Blue Moon loader](../rom/bn4.md#blue-moon) against both local cartridges, including battle recipes, encounters, chips and drops. |
+| `tools/bn4_blue.py` | Checks what the real loader prepares from [Blue Moon](../rom/bn4.md#blue-moon) or a [Japanese BN4](../rom/japan.md) against Red Sun (USA): battle recipes, encounters, chips and drops. |
 | `tools/house_tv.py` | Packs a local video for the [living room TV](../world/home/town-remembers.md#the-living-room-tv) |
 | `tools/romlab/` | libmgba research harness (dev only, needs your ROM): scripted input, peeks and pokes, states, recordings, probes on the code and watches on stores ([tools/romlab](../devtools/romlab.md)) |
 | `tools/chip_texts.py` | Every chip's name and description against its own entry in BN6's, BN5's or BN4's archives, from the host build's `--chip-texts` dump with the ROMs read ([Chip texts](../devtools/chip-texts.md)) |

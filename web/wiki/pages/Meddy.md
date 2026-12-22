@@ -8,7 +8,7 @@ caption: Meddy in battle
 infobox:
   Kind: Guardian
   Game: Battle Network 5, Team ProtoMan
-  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS
   Card: Nurse of the Old Net
   Guards: [[End_Area]], for [[Seaside_Area]]
   Acts: From 2, in her partner's area; the deep acts' pool

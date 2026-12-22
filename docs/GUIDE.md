@@ -21,9 +21,25 @@ statistics, troubleshooting and building the game yourself.
 
 ## What you need
 
-Bring **three unmodified US ROMs** from your own cartridges. You need
+Bring **three unmodified ROMs** from your own cartridges. You need
 **BN6 Cybeast Gregar** (`.gba`), **BN5 Double Team DS** (`.nds`) and
-either **BN4 Red Sun** or **Blue Moon** (`.gba`).
+either **BN4 Red Sun** or **Blue Moon** (`.gba`). Each can be the USA or
+the Japanese version, in any mix.
+
+| Slot | USA | Japan |
+| --- | --- | --- |
+| BN6 | Mega Man Battle Network 6: Cybeast Gregar, SHA-1 `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` | ロックマンエグゼ6 電脳獣グレイガ, SHA-1 `48472efa4657db47cd3b6d146d9fe9fe730c4439` |
+| BN5 | Mega Man Battle Network 5: Double Team DS, SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc` | ロックマンエグゼ5 DS ツインリーダーズ, SHA-1 `91c0e8cbab2b1887e73f9f0275514965f51f29b8` |
+| BN4 | Mega Man Battle Network 4: Red Sun, SHA-1 `a97e96a7da03abd70f7953328e511b9fa29179f1` | ロックマンエグゼ4 トーナメント レッドサン, SHA-1 `7efe1b77c39b58e1400af5392bec313003fa7861` |
+| or | Mega Man Battle Network 4: Blue Moon, SHA-1 `5e017c803ddc768efb8010314b46bc17e9757f71` | ロックマンエグゼ4 トーナメント ブルームーン, SHA-1 `c4302ada1ff652c740dff51df6dec801fd5b7854` |
+
+**With Japanese cartridges** a run is the same one: a seed gives one net,
+with the same viruses, chips and shops. What the games say themselves is as
+your cartridge has it, so names, dialogue and menus are Japanese. The lines
+Cyberworld Endless adds are English for now. A saved run needs the BN6
+cartridge it began with, records and unlocks count with both. Online you
+share the Square, trades and dives with everyone. A NetBattle needs two
+players whose three cartridges come from the same regions.
 
 - A handheld with PortMaster installed (AmberELEC, ArkOS, Knulli, muOS,
   ROCKNIX and others), a Steam Deck, an
@@ -36,12 +52,11 @@ either **BN4 Red Sun** or **Blue Moon** (`.gba`).
   h-encore) and VitaShell, a PSP-2000, PSP-3000, PSP Go or PSP Street with
   custom firmware (6.61 PRO or ARK-4), a PS4 with GoldHEN, a jailbroken PS5 with
   ShadowMountPlus, or a current browser.
-- **Mega Man Battle Network 6: Cybeast Gregar (USA)** as an unmodified `.gba`
-  file, dumped from your own cartridge. Its SHA-1 is
-  `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6`. Cybeast Falzar, other regions
-  and the Legacy Collection version do not work yet.
-- **Mega Man Battle Network 5: Double Team DS (USA)**, an unmodified 32 MiB `.nds`
-  (SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`). The one cartridge
+- **Mega Man Battle Network 6: Cybeast Gregar** as an unmodified `.gba`
+  file, dumped from your own cartridge. Cybeast Falzar, the European version
+  and the Legacy Collection's do not work yet.
+- **Mega Man Battle Network 5: Double Team DS**, or Twin Leaders DS from
+  Japan, an unmodified 32 MiB `.nds`. The one cartridge
   supplies both teams. If you used Team Colonel before, add the DS file
   before starting the game. Keep your saves. The [DS music](rom/bn5-ds.md)
   includes five alternate battle themes. Double Team DS also supplies
@@ -78,11 +93,9 @@ either **BN4 Red Sun** or **Blue Moon** (`.gba`).
   Mystery Data hold are BN5's, which the Library lists on BN5's page, and its
   flames of darkness hold BN5's DarkChips. You can collect its songs for the
   [Jukebox](#the-jukebox).
-- **Mega Man Battle Network 4: Red Sun or Blue Moon (USA)**.
+- **Mega Man Battle Network 4: Red Sun or Blue Moon**.
   Use one unmodified cartridge dump. Both editions fill the same BN4 slot
-  and unlock the same content. Red Sun's SHA-1 is
-  `a97e96a7da03abd70f7953328e511b9fa29179f1` and Blue Moon's is
-  `5e017c803ddc768efb8010314b46bc17e9757f71`. BN4's five net areas
+  and unlock the same content. BN4's five net areas
   then turn up in runs, in place of the BN6 areas they
   resemble (ACDC Area, Town Area, Park Area, the net of far countries and
   its Undernet), each in about half the runs that come there (a quarter
@@ -158,7 +171,7 @@ A check mark means the file passed its SHA-1 check. File names do not matter.
 On systems without a file picker, **ROM CHECK** shows which cartridges
 are **READY** and which are **NEEDED**. Quit, copy the missing games into
 the indicated folder and start again. If it names a different edition,
-replace that file with the US edition shown in the slot.
+replace that file with one the slot shows, the USA or the Japanese version.
 
 ![Blue Moon in the BN4 slot beside Gregar and Double Team DS](screenshots/launcher-desktop.png)
 
@@ -450,7 +463,7 @@ same game for the Homebrew Launcher (`sdmc:/3ds/`).
 
 Put your ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where you
 keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any file
-name works. Double Team DS (USA) goes beside it, or in any of those folders,
+name works. Double Team DS goes beside it, or in any of those folders,
 and BN4's the same way: the 3DS reads both (one of them, BN5's
 first, until 0.24.0).
 The first NEW GAME boots BN6 once, about 15 seconds of black
@@ -506,7 +519,7 @@ PRO or ARK-4), unpack `cyberworld-endless-psp.zip` onto the memory stick
 `PSP/GAME/cyberworld-endless/` and shows on the XMB under Game, Memory
 Stick. A PSP-1000 has too little memory for it.
 
-Put your three unmodified US ROMs (two `.gba` files and one `.nds`) in
+Put your three unmodified ROMs (two `.gba` files and one `.nds`) in
 `PSP/GAME/cyberworld-endless/rom/`. The game also checks `ms0:/ROMS/GBA`,
 `ms0:/ROMS` and `ms0:/PSP/GAME/gpSP`. Any file names work.
 PSP plays offline, with no Net Square, NetBattles, trades
@@ -2390,13 +2403,13 @@ has for this alone.
 
 ## Troubleshooting
 
-- **"Put your Mega Man Battle Network 6: Cybeast Gregar (USA) ROM in ..."**:
+- **"Put your Mega Man Battle Network 6: Cybeast Gregar ROM (USA or Japan) in ..."**:
   the game could not find Gregar. Check that its `.gba` file is in
   `ports/cyberworld/rom/`.
 - **"... is not a supported ROM"** or **"... is not an 8 MB GBA ROM"**: the
   file is a different game, version or region, or it is patched or
-  compressed. Check the [US versions and file hashes](#what-you-need).
-- **"Add the missing USA ROMs"** means the game found Gregar but still
+  compressed. Check the [versions and file hashes](#what-you-need).
+- **"Add the missing ROMs (USA or Japan)"** means the game found Gregar but still
   needs Double Team DS (`.nds`), Red Sun or Blue Moon (`.gba`), or both.
   Add the files named on screen and restart. Your saves stay in place.
 - **Anything else**: the last start's output is in `ports/cyberworld/log.txt`.

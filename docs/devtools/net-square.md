@@ -42,7 +42,7 @@ it from `--scene home --run-depth 7`: `place 16 72 3` puts MegaMan on the
 gate, LEFT and A answer Yes; the log names the Square's area and arrival
 ("online: square area 0, arrival at X,Y") and every visit's end and
 trade. A visit plays at the clock's pace even headless, so the two meet.
-All games in a visit need the three US ROMs in `--rom-dir`. Server
+All games in a visit need their three ROMs in `--rom-dir`. Server
 tests exercise missing or mismatched identities before a visit starts.
 Never point a test at the official server.
 

@@ -10,7 +10,7 @@ infobox:
   Game: Battle Network 4
   Acts: 1 and 2
   Stands in for: [[Central_Area]]
-  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon (USA)
+  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon
   Layouts: Trail, Field, Comb (Central Area's)
   Set pieces: Rush's gaps, purple Mystery Data, security cubes
   Guardians' pool: GutsMan, AquaMan; else Central Area's
@@ -18,7 +18,7 @@ infobox:
   Since: {{v|0.20.0}}
 ---
 
-**ACDC Area** of Battle Network 4 stands in for [[Central_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[ACDC_Area_(BN5)|BN5's ACDC Area]] can stand there too.
+**ACDC Area** of Battle Network 4 stands in for [[Central_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[ACDC_Area_(BN5)|BN5's ACDC Area]] can stand there too.
 
 ## In a run
 

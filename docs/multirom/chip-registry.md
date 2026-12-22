@@ -195,13 +195,15 @@ row's first cell and every row under it is a cell late (issue #732, a
 player's Pack; [the routine](../rom/chips-code.md), A name's cells). BN6's
 own names keep to eight, its version marks one glyph each (JudgeMn[EX]).
 BN5 writes its DS mark as one glyph too, which BN6's font lacks, so the
-install spells it D and S (`src/core/rom.c`'s `xrom_text_bn6`), and BN5's
+install spells it D and S (`src/core/rom_text.c`'s `xrom_text_bn6`), and BN5's
 seventeen DS Navi chips came to nine cells; every other moved name, BN5's and
 BN4's, is eight or fewer (a scan of the registries' names in the three ROMs,
 checked again on 17 December 2026). `src/core/xchips_cells.c` cuts a name past eight as the
 install writes it into BN6's archives, so the Pack, the Folder, the Custom
-screen, a shop, a trade, the results and the Library all show the cut name;
-the pairing by name still reads the games' own names. A cut is the series'
+screen, a shop, a trade, the results and the Library all show the cut name.
+Which chips are namesakes is written down as numbers read off the USA ROMs
+(`src/core/xchips_names.inc`, `tools/chip_namesakes.py`), so neither a cut nor
+[a Japanese cartridge](../rom/japan.md) changes a pairing. A cut is the series'
 own where it spelt the chip short ([the sources](../research/sources.md),
 A chip's name in eight cells), else the smallest:
 
