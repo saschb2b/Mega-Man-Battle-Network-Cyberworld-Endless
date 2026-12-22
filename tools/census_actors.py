@@ -12,6 +12,7 @@ import struct
 
 from bn4_blue import BUS, encounters, pointer
 import encounter_tags
+import rom_rows
 
 SRC = Path(__file__).resolve().parents[1] / 'src'
 GAMES = ('bn6', 'bn5', 'bn4')
@@ -180,7 +181,7 @@ def _maps(game):
     """NetAreaDef.battles/first/nmaps and .xbattles (src/core/rom.c)."""
     text = _read('core/rom.c')
     if game == 'bn6':
-        areas = _match(r'\.net_area\s*=\s*\{(.*?)\n\s*\},', text)
+        areas = _match(r'gregar_areas\[NET_AREAS\]\s*=\s*\{(.*?)\n\};', text)
         for area, fields in enumerate(re.findall(r'^\s*\{\s*([^{}\n]+)', areas, re.M)):
             group, start, count = [int(v, 0) for v in fields.split(',')[6:9]]
             for slot in range(start, start + count):
@@ -233,9 +234,7 @@ def _map_records(game, data, constants):
 def _bn4_records(data):
     # visitor_families.c tally_bn4: 21 net groups. The normalized Blue
     # Moon image still uses its own XRomLayout.map_table pointer tree.
-    red, blue = _read('core/rom.c').split('static const XRomLayout blue_moon =')
-    layout = blue if data[0xAC:0xB0] == b'B4BE' else red
-    maps = int(_match(r'\.map_table\s*=\s*(' + NUMBER + ')', layout), 0)
+    maps = rom_rows.offset(rom_rows.bn4(data), 'map_table')
     lists = set()
     total = mapped = 0
     for group, _, _, entities in encounters(data):

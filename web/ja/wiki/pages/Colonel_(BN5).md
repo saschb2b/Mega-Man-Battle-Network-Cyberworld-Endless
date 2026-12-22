@@ -7,7 +7,7 @@ hatnote: エグゼ6のカーネルは[[Colonel]]へ。
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   カード: Commander of the Old Net
   守るエリア: [[Undernet_(BN5)]]
   幕: 5、6

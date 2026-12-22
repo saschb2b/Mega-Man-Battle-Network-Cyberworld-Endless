@@ -22,7 +22,6 @@
 #define BN4_CHIPS_NAMED 389  /* (BN4_CHIP_COUNT) */
 
 static uint8_t kind[CHIPS], dark[CHIPS], kind4[CHIPS];
-static char names6[CHIPS][XCHIP_NAME];   /* (BN6's chips' names, soulkinds_make's: BN4's namesakes paired with them later, make4) */
 static bool made, made4;
 
 int soulkinds_bn5(int bn6_kind) {
@@ -33,20 +32,22 @@ int soulkinds_bn5(int bn6_kind) {
 	return bn6_kind >= 0 && bn6_kind < (int)sizeof as5 ? as5[bn6_kind] : SOULKIND_NONE;
 }
 
+/* Each of the run's chips' namesake among game `game`'s `n` chips
+ * (xchips_name_no) into `to`, 0 none; how many have one */
+static int namesakes(int game, int n, uint16_t to[CHIPS]) {
+	static uint16_t names6[CHIPS], namesx[BN5_CHIPS], from[BN5_CHIPS];
+	_Static_assert(BN4_CHIPS_NAMED <= BN5_CHIPS, "BN5's chips are the most");
+	for (int id = 1; id < CHIPS; ++id) names6[id] = (uint16_t)xchips_name_no(6, id);
+	for (int i = 1; i < n; ++i) namesx[i] = (uint16_t)xchips_name_no(game, i);
+	return xchips_pair(names6, CHIPS, namesx, n, to, from);
+}
+
 bool soulkinds_make(void) {
 	const XRom *x = &XR[XROM_BN5_DS_US];
 	if (made) return true;
 	if (!R.data || !x->data) return false;
-	static char names5[BN5_CHIPS][XCHIP_NAME];
-	static uint16_t to5[CHIPS], from5[BN5_CHIPS];
-	for (int id = 1; id < CHIPS; ++id) {
-		ChipInfo ci;
-		chip_info(id, &ci);
-		snprintf(names6[id], sizeof names6[id], "%s", ci.name);
-	}
-	for (int i = 1; i < BN5_CHIPS; ++i)
-		xrom_text(XROM_BN5_DS_US, i < 256 ? BN5_CHIP_NAMES_LOW : BN5_CHIP_NAMES_HIGH, i < 256 ? i : i - 256, names5[i], sizeof names5[i]);
-	int paired = xchips_pair((const char (*)[XCHIP_NAME])names6, CHIPS, (const char (*)[XCHIP_NAME])names5, BN5_CHIPS, to5, from5);
+	static uint16_t to5[CHIPS];
+	int paired = namesakes(5, BN5_CHIPS, to5);
 	for (int id = 0; id < CHIPS; ++id) {
 		/* (a chip's record as the game reads it, chips.h: the registry's of BN5's go by their BN5 namesake, themselves) */
 		const uint8_t *rec6 = chips_record(id);
@@ -66,11 +67,8 @@ static bool make4(void) {
 	const XRom *x4 = &XR[XROM_BN4_RED_SUN_US];
 	if (made4) return true;
 	if (!made || !x4->data) return false;
-	static char names4[BN4_CHIPS_NAMED][XCHIP_NAME];
-	static uint16_t to4[CHIPS], from4[BN4_CHIPS_NAMED];
-	for (int i = 1; i < BN4_CHIPS_NAMED; ++i)
-		xrom_text(XROM_BN4_RED_SUN_US, i < 256 ? BN4_CHIP_NAMES : BN4_CHIP_NAMES_HI, i < 256 ? i : i - 256, names4[i], sizeof names4[i]);
-	int paired = xchips_pair((const char (*)[XCHIP_NAME])names6, CHIPS, (const char (*)[XCHIP_NAME])names4, BN4_CHIPS_NAMED, to4, from4), own = 0;
+	static uint16_t to4[CHIPS];
+	int paired = namesakes(4, BN4_CHIPS_NAMED, to4), own = 0;
 	for (int id = 0; id < CHIPS; ++id) {
 		/* (a BN4 chip of the registry by its own id, else a namesake's) */
 		const XChipReg4 *r4 = xreg4_at(id);

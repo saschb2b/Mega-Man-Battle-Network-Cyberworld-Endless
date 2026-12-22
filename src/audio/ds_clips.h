@@ -6,11 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "bn5_ds.h"
-
-enum { DS_CLIP_CALLS = BN5_DS_VOICE_COUNT };
-
-/* Zero for the stereo stream, 1..DS_CLIP_CALLS in SSAR order. */
+/* Zero for the stereo stream, then the voice calls in SSAR order. */
+int ds_clip_calls(void);
 bool ds_clip_start(int id);
 void ds_clip_stop(void);
 bool ds_clip_playing(void);

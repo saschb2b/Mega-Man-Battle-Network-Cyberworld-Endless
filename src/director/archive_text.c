@@ -43,7 +43,7 @@ static void tabs(const ArchiveScreen *a, int x, int y) {
 }
 
 static void row(const ArchiveScreen *a, int n, int x, int y) {
-	char name[32], value[32];
+	char name[ROM_NAME_CODE], value[32];
 	bool lit = a->item == n;
 	SDL_Color right = lit ? LOOK_PANEL_GOLD : LOOK_EDGE;
 	if (a->tab == FILE_MENU) {
@@ -53,7 +53,7 @@ static void row(const ArchiveScreen *a, int n, int x, int y) {
 		else snprintf(value, sizeof value, "%d spare%s", a->pack.count, a->pack.count == 1 ? "" : "s");
 	} else {
 		FileRow r = a->rows[n];
-		char chip[24];
+		char chip[ROM_NAME];
 		chips_name(r.id, chip, sizeof chip);
 		if (a->tab == FILE_READY) snprintf(name, sizeof name, "%s %c", chip, letter(r.code));
 		else snprintf(name, sizeof name, "%s", chip);
@@ -128,7 +128,7 @@ static void info(const ArchiveScreen *a, int x, int y) {
 	char s[72];
 	if (a->finished || a->report.sent) {
 		if (a->finished) {
-			char name[24];
+			char name[ROM_NAME];
 			chips_name(a->finished, name, sizeof name);
 			snprintf(s, sizeof s, "%s complete!", name);
 		} else if (a->report.filled) snprintf(s, sizeof s, "%u filed   %u done", a->report.sent, a->report.filled);
@@ -179,7 +179,7 @@ static void arena(const ArchiveScreen *a, int x, int y) {
 	const char *body = "One copy per Library chip. File a code for extra copies.";
 	if (a->invalid >= 0) {
 		uint16_t e = a->draft.chips[a->invalid];
-		char name[24];
+		char name[ROM_NAME];
 		chips_name((int)chip_entry_id(e), name, sizeof name);
 		snprintf(s, sizeof s, "File %s %c or swap it out.", name, letter((int)chip_entry_code(e)));
 		body = s;
@@ -196,7 +196,7 @@ static void question(const ArchiveScreen *a, int x, int y) {
 	else if (a->confirm == FILE_DISCARD) snprintf(s, sizeof s, "Discard edits?");
 	else {
 		FileRow r = a->rows[a->item];
-		char name[24];
+		char name[ROM_NAME];
 		chips_name(r.id, name, sizeof name);
 		snprintf(s, sizeof s, "Send %s %c?", name, letter(r.code));
 	}

@@ -567,7 +567,7 @@ static void seed_edit_draw(int x0, int y) {
 /* The same arrows always enclose the value the player can change.
  * While picking a letter the family stays put. */
 static void partner_value(int x0, int y) {
-	char name[24], code[2] = { (char)('A' + S.c.code), 0 };
+	char name[ROM_NAME], code[2] = { (char)('A' + S.c.code), 0 };
 	enemy_name(partner_id(S.c.partner, PET_V1), name, sizeof name);
 	int x = x0 + VALUE_R - 21;
 	look_text(x, y, name, LOOK_TEXT, LOOK_SHADE, TEXT_RIGHT);

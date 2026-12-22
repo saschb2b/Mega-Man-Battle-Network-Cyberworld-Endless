@@ -3,7 +3,7 @@ type: Code Map
 title: "The core: entry, platform, Options, ROM access, run state and saves"
 description: "What `src/core/` holds, file by file: main and startup, platform and input, Options, ROM access and RomLayout, chips and loot, BN5's records, the chip registry, run state, the .cwsave carrier, jobs, the economy's plans."
 tags: [code]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T20:00:16Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # The core: entry, platform, Options, ROM access, run state and saves
@@ -17,6 +17,10 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T20:00:16Z }
 | `src/core/rom_blue.c`, `rom_blue.h` | Prepares the verified [Blue Moon](../rom/bn4.md#blue-moon) content buffer for the BN4 installers and keeps rewards common to both editions. |
 | `src/core/rom_ds.c`, `rom_ds.h` | Gathers [Double Team DS](../rom/bn5-ds.md) resources and adapts the verified cartridge for BN5. |
 | `src/core/rom_ds_spans.inc`, `rom_ds_links.inc`, `rom_ds_fields.inc` | Numeric DS source ranges, calls, pointers and field adjustments used by `rom_ds.c`. |
+| `src/core/rom_ds_jp.inc` | Where [Twin Leaders](../rom/bn5-ds.md#twin-leaders-japan) keeps what the DS tables name, and its own texts. |
+| `src/core/rom_jp.c`, `rom_jp.h`, `rom_jp_bn6.inc`, `rom_jp_bn4rs.inc`, `rom_jp_bn4bm.inc` | Lays a verified [Japanese cartridge](../rom/japan.md) out in memory at the USA build's addresses. `tools/rom_jp.py` writes the tables. |
+| `src/core/rom_text.c`, `rom_text.h` | The games' text: each cartridge's letter codes, the engine's strings with [Japanese letters](../rom/japan.md#the-letters) in UTF-8, and the archives' entries read from one game's codes into another's. BN6's fonts are named in `bn6_chips.h` and `bn6_letters.h` of `src/emu/`. |
+| `src/core/xchips_names.inc` | The chips' names as numbers, for [namesakes](../rom/japan.md#namesakes) across games and languages. `tools/chip_namesakes.py` writes it. |
 | `src/core/rom_ds_music.c`, `rom_ds_music.h` | Converts the two DS music banks and the effects bank to [MP2K music and sound effects](../multirom/music.md). |
 | `src/core/run_crosstalk.c`, `platform_radio.h`, `platform_radio.c` | [Crosstalk](../game/crosstalk.md) fork selection and the local Wi-Fi signal reading. |
 | `src/core/partner.c`, `partner.h`, `xchips_partner.h` | [Virus partners](../game/virus-partner.md), the card's families, care, gifts, battle feats and learned forms across dives, with a chip id for each form. |

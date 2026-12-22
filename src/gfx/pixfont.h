@@ -1,6 +1,6 @@
 /* A 5 x 7 pixel font of the engine's own (pixfont.c), drawn for this
  * project, nothing from the ROM: capitals, lowercase with descenders,
- * digits and punctuation, each letter as wide as it needs, and a dark
+ * digits, punctuation and katakana, each letter as wide as it needs, and a dark
  * shade under it as the PET's labels have. The screens before a game draw
  * with it, where there may be no ROM yet and so no game font (the
  * launcher, src/launcher/). */
@@ -9,6 +9,7 @@
 
 #include <SDL.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 /* Lines from the top of a capital to the bottom of a descender: 7 and 2 */
 #define PIXFONT_CAP 7
@@ -32,8 +33,13 @@ void pixfont_draw(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int
 /* Lines of `text` (newlines break one too) no wider than `w` pixels at
  * `scale`, at most `most`, each at most 95 characters: how many */
 int pixfont_wrap(const char *text, int w, int scale, char lines[][96], int most);
-/* The rows of `ch`'s letter (its '#' drawn, PIXFONT_H at most, NULL past
- * its last), NULL for a space or a letter it lacks: its width */
-int pixfont_glyph(char ch, const char *const **rows);
+/* A letter's pixels, a bit a column from the left, and its width */
+typedef struct { uint16_t row[PIXFONT_H]; uint8_t w; } PixLetter;
+/* Character `ch`'s, a space's for one the font lacks */
+const PixLetter *pixfont_letter(int ch);
+/* Its pixels from (x, y) as rectangles into `out` (PIXFONT_RECTS at most),
+ * `scale` canvas pixels to one of its: how many */
+#define PIXFONT_RECTS (8 * PIXFONT_H)
+int pixfont_rects(const PixLetter *l, int x, int y, int scale, SDL_Rect *out);
 
 #endif

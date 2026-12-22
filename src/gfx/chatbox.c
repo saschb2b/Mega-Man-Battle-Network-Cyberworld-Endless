@@ -9,6 +9,7 @@
 #include "gfx.h"
 #include "platform.h"
 #include "rom.h"
+#include "wide_letter.h"
 
 #define LINE rgba(0x08, 0x6B, 0xC6, 255)
 #define BAND rgba(0x4A, 0xBD, 0xF7, 255)
@@ -69,13 +70,11 @@ static void build(void) {
 	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 16 * 128, 12, 32, SDL_PIXELFORMAT_ARGB8888);
 	if (!s) return;
 	uint32_t *px = s->pixels;
-	uint32_t glyphs = rom_off(BN6_CHAT_FONT), wide = rom_off(BN6_CHAT_FONT_WIDTHS);
 	for (int ch = 1; ch < 128; ++ch) {
-		int code = text_code((unsigned char)ch);
-		if (code < 0) continue;
-		int w = R.data[wide + (uint32_t)code];
-		widths[ch] = (uint8_t)(w > 16 ? 16 : w);
-		const uint8_t *g = R.data + glyphs + (uint32_t)code * 0x60;
+		int w;
+		const uint8_t *g = rom_chat_letter(ch, &w);
+		if (!g) continue;
+		widths[ch] = (uint8_t)w;
 		for (int y = 0; y < 12; ++y)
 			for (int x = 0; x < widths[ch]; ++x) {
 				int v = x & 1 ? g[y * 8 + x / 2] >> 4 : g[y * 8 + x / 2] & 15;
@@ -91,8 +90,17 @@ static void build(void) {
 int chatbox_text_width(const char *s) {
 	if (!font) build();
 	int w = 0;
-	for (; *s; ++s) if ((unsigned char)*s < 128) w += widths[(unsigned char)*s];
+	for (int ch; (ch = text_next(&s)) != 0;) w += ch < 128 ? widths[ch] : WIDE_LETTER_W;
 	return w;
+}
+
+/* a Japanese letter, its strokes and their shade as the box's own */
+static void wide_draw(int x, int y, const WideLetter *l) {
+	for (int row = 0; row < WIDE_LETTER_H; ++row)
+		for (int i = 0; i < WIDE_LETTER_W; ++i) {
+			bool ink = l->ink[row] >> i & 1;
+			if (ink || l->shade[row] >> i & 1) fill_rect(x + i, y + row - WIDE_LETTER_UP, 1, 1, ink ? rgba(0x42, 0x39, 0x39, 255) : rgba(0xDE, 0xE7, 0xDE, 255));
+		}
 }
 
 int chatbox_text(int x, int y, const char *s, int n) {
@@ -102,9 +110,13 @@ int chatbox_text(int x, int y, const char *s, int n) {
 	}
 	if (!font) build();
 	int x0 = x;
-	for (; *s && n != 0; ++s, --n) {
-		unsigned char ch = (unsigned char)*s;
-		if (ch >= 128) continue;
+	const bool thin = text_running(s);
+	for (int ch; n != 0 && (ch = text_next(&s)) != 0; --n) {
+		if (ch >= 128) {
+			wide_draw(x, y, wide_letter(ch, thin));
+			x += WIDE_LETTER_W;
+			continue;
+		}
 		SDL_Rect src = { ch * 16, 0, 16, 12 }, dst = { x, y, 16, 12 };
 		SDL_RenderCopy(P.renderer, font, &src, &dst);
 		x += widths[ch];

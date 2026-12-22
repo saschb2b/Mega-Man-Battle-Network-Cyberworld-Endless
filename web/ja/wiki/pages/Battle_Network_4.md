@@ -1,6 +1,6 @@
 ---
 title: ロックマンエグゼ4
-summary: 北米版エグゼ4『Red Sun』または『Blue Moon』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア5つ、ウイルス9種類、チップ77種類とプログラムアドバンス17種類、ガーディアンや伝説の敵、そしてエグゼ4のトーナメント表で3人のナビと続けて戦うトーナメント。
+summary: エグゼ4『レッドサン』または『ブルームーン』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア5つ、ウイルス9種類、チップ77種類とプログラムアドバンス17種類、ガーディアンや伝説の敵、そしてエグゼ4のトーナメント表で3人のナビと続けて戦うトーナメント。
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
 redirects: BN4, Red_Sun
@@ -8,8 +8,8 @@ hatnote: 機種ごとに必要なファイルは[[ROMs]]へ。
 image: shots/bn4-acdc.png
 caption: ランに現れたエグゼ4の秋原エリア
 infobox:
-  ゲーム: 北米版『Mega Man Battle Network 4: Red Sun』または『Blue Moon』
-  ゲームコード: Red Sun は B4WE、Blue Moon は B4BE
+  ゲーム: 『ロックマンエグゼ4 トーナメント レッドサン』または『トーナメント ブルームーン』（日本版か北米版）
+  ゲームコード: レッドサンは B4WJ か B4WE、ブルームーンは B4BJ か B4BE
   SHA-1: [[ROMs|バージョン別の一覧]]
   必要か: 必要
   エリア: 5
@@ -19,11 +19,11 @@ infobox:
   ジュークボックスの曲: 34曲
   追加: {{v|0.20.0}}
 ---
-**ロックマンエグゼ4**は、北米版『Mega Man Battle Network 4: Red Sun』または『Blue Moon』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ4のネットのエリア、ウイルス、チップ、ナビが「昔のネット」としてエンドレスネットに現れ、エグゼ6のエンジンで戦います。エグゼ4のトーナメントが、レイヤーで開かれることもあります。[[Battle_Network_5|エグゼ5]]のROMと同じところに置けます。
+**ロックマンエグゼ4**は、『トーナメント レッドサン』または『トーナメント ブルームーン』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ4のネットのエリア、ウイルス、チップ、ナビが「昔のネット」としてエンドレスネットに現れ、エグゼ6のエンジンで戦います。エグゼ4のトーナメントが、レイヤーで開かれることもあります。[[Battle_Network_5|エグゼ5]]のROMと同じところに置けます。
 
 ## ROM
 
-北米版のRed Sun（`B4WE`）かBlue Moon（`B4BE`）のどちらか1本で遊べます。ご自身のカートリッジから吸い出した未改造のROMを使ってください。ゲームは大きさ、ゲームコード、[[ROMs|SHA-1]]で判別します。日本版には対応していません。ゲーム内の文章は北米版の英語のままです。
+レッドサンかブルームーンのどちらか1本で遊べます。日本版でも北米版（Red Sun、Blue Moon）でもかまいません。ご自身のカートリッジから吸い出した未改造のROMを使ってください。ゲームは大きさ、ゲームコード、[[ROMs|SHA-1]]で判別します。加わるものはどれも同じです。
 
 置き場所はエグゼ5のROMと同じです：携帯ゲーム機やゲーム機ではBN6のROMの横。PC、Mac、スマホ、タブレットでは、タイトルでRを押して開く[[ROMs_screen|ROMの画面]]のBN4のスロット。[[Browser|ブラウザ]]ではプレイのページのスロット。[[New_3DS]]は{{v|0.24.1}}から2本とも読みます。
 ランの準備のEXTRASにある**Older nets**で、ほかのゲームのエリア、ナビ、ウイルスをまとめて切ったり入れたりできます。

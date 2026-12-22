@@ -1,6 +1,6 @@
 ---
 title: ネビュラホールエリア
-summary: エグゼ5のネビュラホールエリアは、北米版エグゼ5のROMがあれば、エンドレスネットの約半分でグレイブヤードの代わりに現れます。石だたみの道とむらさきの足場、目印はダークホール。曲はエグゼ5のウラインターネットのテーマ。
+summary: エグゼ5のネビュラホールエリアは、エグゼ5 DSのROMがあれば、エンドレスネットの約半分でグレイブヤードの代わりに現れます。石だたみの道とむらさきの足場、目印はダークホール。曲はエグゼ5のウラインターネットのテーマ。
 categories: Areas, BN5_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-nebula.png
@@ -9,7 +9,7 @@ infobox:
   ゲーム: ロックマンエグゼ5
   出番: [[Endless_Net|エンドレスネット]]の6つ目の幕
   代わりになるエリア: [[Graveyard|グレイブヤード]]
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   組み方: スラブ、ウェブ（グレイブヤードのもの）
   仕掛け: 紫のミステリーデータ、リンクナビの障害物
   ガーディアン: 深い幕のナビたち。またはグレイブヤードのナビ
@@ -17,7 +17,7 @@ infobox:
   登場: {{v|0.6.0}}
 ---
 
-エグゼ5の**ネビュラホールエリア**は、北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Endless_Net|エンドレスネット]]の約半分で[[Graveyard|グレイブヤード]]の代わりに現れます。6つ目の幕、電脳獣のすみかの前の最後の幕です。
+エグゼ5の**ネビュラホールエリア**は、エグゼ5 DS『ツインリーダーズ』（北米版『Double Team DS』）のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Endless_Net|エンドレスネット]]の約半分で[[Graveyard|グレイブヤード]]の代わりに現れます。6つ目の幕、電脳獣のすみかの前の最後の幕です。
 
 ## ランでの出番
 

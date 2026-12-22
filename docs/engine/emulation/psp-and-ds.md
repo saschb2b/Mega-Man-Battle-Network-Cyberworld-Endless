@@ -3,7 +3,7 @@ type: Measurement
 title: "The PSP and the DS, measured"
 description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:07:48Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # The PSP and the DS, measured
@@ -152,6 +152,11 @@ with mGBA's copy still in it). The rest came with gpSP as the PSP's core
   checkpoint saved on another system does not load on a PSP; one core
   alone, so no NetBattles, no Arena and no second core for Options'
   scene; gpSP skips BN6's wait for VBlank itself, the idle hook off.
+- **A Japanese BN6** runs at the USA build's addresses
+  ([The Japanese cartridges](../../rom/japan.md)), so gpSP's table of
+  games (`gba_over.h`) has the same wait for its code `BR5J`, added by
+  the patch. Its states carry a mark of their own (`STATE_MAGIC_J`,
+  `src/emu/emu_gpsp.c`): neither cartridge loads the other's.
 
 With Gregar alone, measured in PPSSPP at 333 MHz on 14 November 2026,
 the autopilot from a

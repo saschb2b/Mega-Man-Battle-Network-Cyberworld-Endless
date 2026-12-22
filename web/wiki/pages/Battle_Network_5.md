@@ -1,6 +1,6 @@
 ---
 title: Battle Network 5
-summary: What the ROM of Mega Man Battle Network 5 Double Team DS (USA) adds to a run when it stands beside BN6's: six net areas, 25 virus families, its chips, DarkChips and Program Advances, fourteen Navis as guardians and twelve Souls, all fought in BN6's engine.
+summary: What the ROM of Mega Man Battle Network 5 Double Team DS (USA), or Japan's Twin Leaders, adds to a run when it stands beside BN6's: six net areas, 25 virus families, its chips, DarkChips and Program Advances, fourteen Navis as guardians and twelve Souls, all fought in BN6's engine.
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
@@ -8,8 +8,8 @@ hatnote: For the files required on each system, see [[ROMs]].
 image: shots/bn5-oran.png
 caption: Oran Area in a run, in BN5's own tiles
 infobox:
-  Game: *Mega Man Battle Network 5: Double Team DS* (USA)
-  Game code: A5TE
+  Game: *Mega Man Battle Network 5: Double Team DS* (USA) or *Rockman EXE 5 DS: Twin Leaders* (Japan)
+  Game code: A5TE (USA) or A5TJ (Japan)
   SHA-1: [[ROMs|ROM table]]
   Needed: Yes
   Areas: 6
@@ -19,11 +19,11 @@ infobox:
   Songs in the Jukebox: 35
   Since: {{v|0.6.0}}
 ---
-**Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Double Team DS* (USA) stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works.
+**Battle Network 5** joins a run when the ROM of *Mega Man Battle Network 5: Double Team DS* stands beside BN6's. Its net areas, viruses, chips, Navis and Souls then turn up in the Endless Net in their own tiles and music, and every battle is fought in BN6's engine, where every chip and [[Crosses|Cross]] of the run works.
 
 ## The ROM
 
-The slot takes Double Team DS (USA), a 32 MiB `.nds` file. See [[ROMs]] for its SHA-1. The DS version plays its music with up to eight tracks and uses Gregar's sound effects. Neither GBA edition fills the BN5 slot.
+The slot takes Double Team DS (USA) or its Japanese release, *Rockman EXE 5 DS: Twin Leaders*, a 32 MiB `.nds` file. See [[ROMs]] for their SHA-1s. The DS version plays its music with up to eight tracks and uses Gregar's sound effects. Neither GBA edition fills the BN5 slot.
 
 | System | Where the ROM goes |
 | --- | --- |

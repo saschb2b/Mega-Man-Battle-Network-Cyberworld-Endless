@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "rom_text.h"   /* ROM_NAME */
 #include "text.h"
 
 /* Event flags a Battler's chats set on his layer (layer_objs.h's range):
@@ -40,7 +41,7 @@ int battler_sprite(int k);
 typedef struct {
 	bool chip;
 	int id, code;
-	char name[24];
+	char name[ROM_NAME];
 } BattlerPrize;
 void battler_prize(int k, BattlerPrize *out);
 

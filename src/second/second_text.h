@@ -28,7 +28,7 @@ void second_unite_lines(const SecondState *s, char *name, size_t nn, char *out, 
 void second_button_lines(const SecondState *s, char *out, size_t n);
 
 /* One of MegaMan's states while he fights: its name and a line */
-typedef struct { char name[24], line[40]; } SecondStateLine;
+typedef struct { char name[ROM_NAME], line[40]; } SecondStateLine;
 /* His Cross (s->form, BN6_BATTLE_FORM) or the Soul he is united with
  * (s->soul, its turns, its Chaos Unison), Beast Out with the turns left,
  * BeastOver, tired (Beast Out his and the EmotionCounter at 0), Full

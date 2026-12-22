@@ -3,7 +3,9 @@
 
 #include "gfx.h"
 #include "pet_type.h"
+#include "pixfont.h"
 #include "platform.h"
+#include "rom_text.h"
 
 /* Each glyph is five rows of three pixels, the top row in the highest
  * bits, the left pixel the row's highest bit; a row is written as its
@@ -76,20 +78,30 @@ unsigned short minifont_glyph(char ch) {
 	return u >= 32 && u < 128 ? glyphs[u - 32] : 0;
 }
 
-int minifont_width(const char *s, int scale) {
-	int n = 0;
-	for (; *s; ++s) ++n;
-	return n ? (n * 4 - 1) * scale : 0;
+int minifont_width_at(const char *s, int cell) {
+	int w = 0;
+	for (int ch; (ch = text_next(&s)) != 0;) w += ch < 128 ? cell : pixfont_letter(ch)->w + 1;
+	return w ? w - 1 : 0;
+}
+
+int minifont_width(const char *s, int scale) { return minifont_width_at(s, 4) * scale; }
+
+int minifont_kana(int ch, int x, int y, int scale, SDL_Rect *out) {
+	return pixfont_rects(pixfont_letter(ch), x, y - MINIFONT_KANA_UP * scale, scale, out);
 }
 
 void minifont_draw(int x, int y, const char *s, SDL_Color c, int scale) {
 	if (P.density && scale == 1 && pet_type_mini(x, y, s, c)) return;
 	SDL_Rect px[256];
 	int n = 0;
-	for (; *s; ++s, x += 4 * scale) {
-		unsigned short g = minifont_glyph(*s);
-		if (!g) continue;
-		if (n > 240) { fill_rects(px, n, c); n = 0; }
+	for (int ch; (ch = text_next(&s)) != 0; x += 4 * scale) {
+		if (n > 256 - PIXFONT_RECTS) { fill_rects(px, n, c); n = 0; }
+		if (ch >= 128) {
+			n += minifont_kana(ch, x, y, scale, px + n);
+			x += (pixfont_letter(ch)->w + 1 - 4) * scale;
+			continue;
+		}
+		unsigned short g = minifont_glyph((char)ch);
 		for (int row = 0; row < 5; ++row)
 			for (int col = 0; col < 3; ++col)
 				if (g >> ((4 - row) * 3 + (2 - col)) & 1)

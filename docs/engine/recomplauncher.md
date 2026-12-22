@@ -3,7 +3,7 @@ type: Feature
 title: "RecompLauncher"
 description: "How RecompLauncher sets the game up and starts it from recomplauncher.json at the top of each desktop release: the player's required BN6, BN5 and BN4 ROMs checked by game code and CRC32 and passed as --rom and --xrom, the data folder as {data}, Options' display, sound and fast forward on the launcher's page, the saves it backs up, and what the game leaves to the launcher when RECOMPLAUNCHER=1 (its own updates, the ROMs screen, the menu entry and Steam offer)."
 tags: [engine, platforms, launcher, release]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # RecompLauncher
@@ -24,15 +24,17 @@ The launcher's Easy Setup asks for the player's three ROMs and sets the game up:
 
 | Input | Role | Checked by |
 | --- | --- | --- |
-| `game`: Battle Network 6: Cybeast Gregar (USA), `.gba` or `.zip` | the game | game code `BR5E` at `0xAC`, and the dump's size and CRC32 for the verified badge |
-| `bn5`: Battle Network 5: Double Team DS (USA), `.nds` or `.zip` | required | game code `A5TE`, size and CRC32 |
-| `bn4`: Battle Network 4: Red Sun or Blue Moon (USA), `.gba` or `.zip` | required | `B4WE` (CRC32 `2120695c`) or `B4BE` (`758a46e9`), 8 MiB |
+| `game`: Battle Network 6: Cybeast Gregar, `.gba` or `.zip` | the game | game code `BR5E` (USA, CRC32 `79452182`) or `BR5J` (Japan, `6285918a`) at `0xAC`, 8 MiB |
+| `bn5`: Battle Network 5: Double Team DS, `.nds` or `.zip` | required | `A5TE` (USA, `16f03f13`) or `A5TJ` (Japan, `9fdf2ece`), 32 MiB |
+| `bn4`: Battle Network 4: Red Sun or Blue Moon, `.gba` or `.zip` | required | USA `B4WE` (`2120695c`) or `B4BE` (`758a46e9`), Japan `B4WJ` (`6a51907d`) or `B4BJ` (`ed7c5b50`), 8 MiB |
+
+Size and CRC32 give the launcher's verified badge.
 
 The CRC32s were computed from the copies whose SHA-1 is the one
 `src/core/rom.c` pins for each game, so they name the same dumps the game
-itself accepts (`ROM_BN6_GREGAR_US`, `XROM_BN5_DS_US`,
-`XROM_BN4_RED_SUN_US`). Both editions of BN4 fill the same required slot
-([Other games' ROMs](../multirom/overview.md)).
+itself accepts. Each edition fills its game's one required slot
+([Other games' ROMs](../multirom/overview.md),
+[The Japanese cartridges](../rom/japan.md)).
 
 A zipped ROM is taken as well ([Zipped ROMs](zipped-roms.md)); the
 launcher reads no game code from inside a zip, and the game checks its

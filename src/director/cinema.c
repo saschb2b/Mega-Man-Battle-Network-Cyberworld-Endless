@@ -53,7 +53,7 @@ static struct {
 	int shake, shake_amp;
 	int card, card_t, card_len;
 	bool signal;
-	char top[48], name[48], line1[48], line2[48];
+	char top[CINEMA_LINE], name[CINEMA_LINE], line1[CINEMA_LINE], line2[CINEMA_LINE];
 	SDL_Color accent;
 	int arrow_dir, arrow_t, arrow_len;   /* the way-on arrow: screen direction 0-7, frames shown, of */
 	bool arrow_heal;                     /* it leads to the Recovery Mr. Prog: green, the map's Heal */

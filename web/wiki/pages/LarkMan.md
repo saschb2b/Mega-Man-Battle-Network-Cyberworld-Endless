@@ -8,7 +8,7 @@ caption: LarkMan's card in the Undernet
 infobox:
   Kind: Guardian
   Game: Battle Network 5, Nebula
-  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS
   Card: Talon of Nebula
   Guards: The Undernet's and the Graveyard's acts
   Acts: 5 and 6 alone

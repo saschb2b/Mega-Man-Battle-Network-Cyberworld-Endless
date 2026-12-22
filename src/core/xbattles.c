@@ -30,35 +30,22 @@ static uint32_t rd32(const uint8_t *d, uint32_t a) {
 /* ---- the virus families both games have, by name ---- */
 
 #define XB_AIS 64
-static int8_t shared[XB_AIS];   /* its game's AI index -> BN6's of the same name (its V1's), 0 none */
-static bool shared_known;
+/* BN5's AI index of each family BN6 has under one name, and BN6's (their
+ * V1s' names in the USA ROMs): Mettaur, WindBox, Catack, Champy, Trumpy.
+ * Numbers, as a Japanese cartridge spells its names otherwise */
+static const struct { uint8_t bn5, bn6; } same_family[] = { { 1, 1 }, { 8, 10 }, { 10, 9 }, { 15, 7 }, { 19, 8 } };
 
-/* (once both ROMs are read: each family's V1 name in BN6's text codes,
- * rom.h's xrom_text, against BN6's 29: Mettaur, Catack, Champy, WindBox,
- * Trumpy in BN5) */
-static void shared_learn(int xrom) {
-	if (shared_known || !R.data || !rom_of(xrom)) return;
-	shared_known = true;
-	char bn6[30][20];
-	for (int f = 1; f < 30; ++f) {
-		int id = enemy_id(0, f, 0);
-		bn6[f][0] = 0;
-		if (id > 0) rom_text(R.layout->enemy_names[0], id, bn6[f], sizeof bn6[f]);
-	}
-	for (int ai = 1; ai < XB_AIS; ++ai) {
-		int id = xrecords_family_id(xrom, ai, 0);
-		char name[20];
-		if (!id) continue;
-		xrom_text(xrom, BN5_ENEMY_NAMES - BUS, id, name, sizeof name);
-		for (int f = 1; f < 30 && !shared[ai]; ++f)
-			if (name[0] && !strcmp(name, bn6[f])) shared[ai] = (int8_t)f;
-	}
+/* BN6's family of `xrom`'s AI index `ai`, 0 none or its ROM not read */
+static int shared_with(int xrom, int ai) {
+	if (!R.data || !rom_of(xrom)) return 0;
+	for (size_t i = 0; i < sizeof same_family / sizeof *same_family; ++i)
+		if (same_family[i].bn5 == ai) return same_family[i].bn6;
+	return 0;
 }
 
 bool xbattle_shared(int xrom, int family) {
-	shared_learn(xrom);
-	for (int ai = 1; ai < XB_AIS; ++ai)
-		if (shared[ai] == family) return family > 0;
+	for (size_t i = 0; i < sizeof same_family / sizeof *same_family; ++i)
+		if (same_family[i].bn6 == family) return shared_with(xrom, same_family[i].bn5) == family;
 	return false;
 }
 
@@ -67,11 +54,11 @@ int xbattle_enemy_bn6(int xrom, int id, int *why, int *what) {
 	*what = t ? t[2] : 0;
 	*why = !t ? XB_NONE : t[1] == BN5_NAVI_TYPE ? XB_NAVI : t[1] ? XB_OBJECT : XB_FAMILY;
 	if (!t || t[1]) return -1;
-	shared_learn(xrom);
 	/* (BN6's family at the tier of its version: BN5's V1 and V1EX as V1,
 	 * V2 and V2EX as V2, V3 and V3EX as V3) */
-	if (t[2] < XB_AIS && shared[t[2]]) {
-		int bn6 = enemy_id(0, shared[t[2]], t[0] / 2);
+	int family = shared_with(xrom, t[2]);
+	if (family) {
+		int bn6 = enemy_id(0, family, t[0] / 2);
 		if (bn6 >= 0) return bn6;
 	}
 	const XVirusFamily *f = xvirus_installed(xrom, t[2]);

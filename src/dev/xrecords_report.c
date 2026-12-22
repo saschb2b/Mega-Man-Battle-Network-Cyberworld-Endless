@@ -29,7 +29,7 @@ static const char *why_text(int why) {
 
 /* its game's name for enemy `id` ("" none) */
 static const char *bn5_name(int id) {
-	static char name[20];
+	static char name[ROM_NAME];
 	xrom_text(XROM, BN5_ENEMY_NAMES - BUS, id, name, sizeof name);
 	return name;
 }
@@ -53,7 +53,7 @@ static void bn5_entities(FILE *out, uint32_t record) {
 /* ... and as BN6's battle has it */
 static void bn6_entities(FILE *out, const Encounter *e) {
 	for (int i = 0; i < e->nfoes; ++i) {
-		char name[20];
+		char name[ROM_NAME];
 		enemy_name(e->foes[i].id, name, sizeof name);
 		fprintf(out, " %s(%02x)@%d%d", name, e->foes[i].id, e->foes[i].row + 1, e->foes[i].col + 1);
 	}

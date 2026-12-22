@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the engine adapter and direct data reuse between US Double Team DS and US Team Colonel.
+Given Rockman EXE 5 DS: Twin Leaders (Japan), check the view the engine prepares from that one.
 
 Usage: python3 tools/bn5_ds.py DOUBLE.nds [COLONEL.gba]
 Read only. Requires a C compiler and both cartridges. docs/rom/bn5-ds.md.
@@ -17,6 +18,7 @@ from rom_pair import load_ds
 ROOT = Path(__file__).resolve().parents[1]
 EMU = ROOT / 'src/emu'
 DS = '251ac54ed93e680a64b2fc51f2b806d6b768acfc'
+TWIN_LEADERS = '91c0e8cbab2b1887e73f9f0275514965f51f29b8'
 COLONEL = '5f472f78d8de2df01d5039e045c043cb40969a39'
 BUS = 0x08000000
 # BN5's XRomLayout (src/core/rom.c), group 0x90's 15 maps.
@@ -36,7 +38,7 @@ def checked(path, size, sha1):
         raise SystemExit(f'{path.name}: expected {size} bytes')
     data = path.read_bytes()
     if hashlib.sha1(data).hexdigest() != sha1:
-        raise SystemExit(f'{path.name}: wrong SHA-1 for this US edition')
+        raise SystemExit(f'{path.name}: wrong SHA-1 for its edition')
     return data
 
 
@@ -397,6 +399,41 @@ def crosses(gba, ds, view, files, h):
     print('DS Crosses: three sprite files and Gold, Silver and Sol charge rows')
 
 
+def archive(data, at=0):
+    """A text archive's strings: a table of halfword offsets, each string from its own to its E6."""
+    first = struct.unpack_from('<H', data, at)[0]
+    offsets = struct.unpack_from(f'<{first // 2}H', data, at)
+    return [data[at + a:data.index(b'\xe6', at + a)] for a in offsets]
+
+
+def japan(nds, reference, gba, ds, files, h):
+    """Rockman EXE 5 DS: every range the recipes check and the chips' numbers
+    are Team Colonel's, every archive the file's of its name."""
+    view = load_ds(nds, reference, check, b'A5TJ')
+    print('Engine loader: DS alone, GBA editions, duplicate and bad digest refused')
+    maps(view, ds, files)
+    recipes(gba, ds, view)
+    b = constants('bn5.h', 'BN5_')
+    fields = constants('bn6_chips.h', 'BN6_CHIP_')
+    for i in range(b['CHIPS']):
+        p = b['CHIP_RECORDS'] + fields['RECORD_SIZE'] * i
+        abc = p + fields['ALPHA_SORT']
+        check(view[p:abc] + view[abc + 2:p + 32] == gba[p:abc] + gba[abc + 2:p + 32], f'chip {i} parameters')
+    print(f"Chip parameters: {b['CHIPS']} records but for their place in the alphabet")
+    for name, at, count in (('chipname0', b['CHIP_NAMES_LOW'], 256), ('chipname1', h['UPPER_NAMES'], 168),
+                            ('chipinf0', b['CHIP_DESCS_LOW'], 256), ('chipinf1', b['CHIP_DESCS_HIGH'], 168),
+                            ('emname0', b['ENEMY_NAMES'] - BUS, 235), ('emname1', b['NAVI_NAMES'] - BUS, 145),
+                            ('prgmname', constants('bn5_navicust.h', 'BN5_')['NCP_NAMES'] - BUS, 49)):
+        lo, hi = files[f'data/rom/a/{name}.msg']
+        check(archive(view, at) == archive(ds[lo:hi])[:count], name)
+    print('Text: seven archives, string for string')
+    for song in range(1, h['SFX_LAST'] + 1):
+        addr = word(view, h['SONGS'] + 8 * song)
+        check(not addr or h['SONGS'] < addr - BUS < h['SEQ_END'], f'song {song}')
+        check(addr or not 1 <= song <= h['LAST_MUSIC'], f'song {song} missing')
+    print(f"Sound: {h['LAST_MUSIC']} songs and the effects inside their region")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('nds', type=Path)
@@ -404,11 +441,16 @@ def main():
     parser.add_argument('gba', type=Path, nargs='?', default=folder / 'bn5c.gba')
     args = parser.parse_args()
     h = constants('bn5_ds.h', 'BN5_DS_')
-    ds = checked(args.nds, h['SIZE'], DS)
     gba = checked(args.gba, 8 << 20, COLONEL)
+    with args.nds.open('rb') as f:
+        japanese = f.read(16)[12:] == b'A5TJ'
+    ds = checked(args.nds, h['SIZE'], TWIN_LEADERS if japanese else DS)
     files = catalog(ds, h)
     p = h['CODE']
     print(f'{ds[p:p + 4].decode()}: {len(files)} named files, {word(ds, h["FAT_SIZE"]) // h["RECORD_SIZE"]} allocation entries')
+    if japanese:
+        japan(args.nds, args.gba, gba, ds, files, h)
+        return
     print('Exact Team Colonel image embedded:', gba in ds)
     lo, hi = files['data/rom/ds/sound_data.sdat']
     print(f'Audio: {hi - lo} bytes, SDAT signature:', ds[lo:lo + 4] == b'SDAT')

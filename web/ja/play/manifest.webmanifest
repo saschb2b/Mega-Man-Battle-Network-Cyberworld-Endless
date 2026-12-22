@@ -1,7 +1,7 @@
 {
 	"name": "Cyberworld Endless",
 	"short_name": "Cyberworld",
-	"description": "ロックマンエグゼ6（北米版）のローグライク。ROMはご自身のもので、端末の外には出ません。",
+	"description": "ロックマンエグゼ6のローグライク。ROMはご自身のもので、端末の外には出ません。",
 	"lang": "ja",
 	"start_url": "./",
 	"scope": "./",

@@ -29,7 +29,7 @@ static struct {
 	int scene, beat, signature, voice;
 	Rebuild plan;
 	EndlessRoll roll;
-	char front[24], ground[24];
+	char front[ROM_NAME], ground[ROM_NAME];
 } E;
 
 static int foe_id(const GroupFam *pool, const GroupFill *g) { return pool[g->fam[0]].ver[g->ver[0]].id; }

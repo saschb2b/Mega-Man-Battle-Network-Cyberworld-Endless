@@ -8,7 +8,7 @@ hatnote: For Battle Network 4's SearchMan, see [[SearchMan_(BN4)]].
 infobox:
   Kind: Guardian
   Game: Battle Network 5, Team ProtoMan
-  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS
   Card: The Silent Scope
   Guards: [[End_Area]], for [[Seaside_Area]]
   Acts: From 2, in his partner's area; the deep acts' pool

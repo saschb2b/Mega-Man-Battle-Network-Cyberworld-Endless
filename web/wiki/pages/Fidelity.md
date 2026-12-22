@@ -90,7 +90,7 @@ A few things differ from BN6 by the developer's decision, each named so that a p
 
 ## Notes
 
-- All the game's text is English, the US ROM's and the run's alike.
+- The lines the run adds are English. What a ROM says is in its own language: English from the USA releases, Japanese from [[ROMs#The_Japanese_releases|Japan's]].
 - Only Sky and Undernet layers raise rooms: their maps are the only ones with a stair two panels square.
 - What the originals draw in front of their floors on the second tile layer (bridges, ornaments, overlapping corners) is left out of generated floors.
 - Lan's house is empty of his family, and most of the town's doors lead nowhere.

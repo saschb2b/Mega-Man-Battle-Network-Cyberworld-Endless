@@ -1,5 +1,6 @@
-/* Addresses in BN6 Cybeast Gregar (USA), the supported ROM (checked by
- * SHA-1 in rom.c). Names follow the bn6f disassembly; see docs/rom/. */
+/* Addresses in BN6 Cybeast Gregar (USA), checked by SHA-1 in rom.c. The
+ * Japanese cartridge is laid out at the same ones in memory (rom_jp.h). Names
+ * follow the bn6f disassembly; see docs/rom/. */
 #ifndef CW_BN6_H
 #define CW_BN6_H
 
@@ -290,8 +291,6 @@
 #define BN6_MYSTERY_PICKS     0x02004348u /* per flag 0x1400+n: chosen placement and content */
 
 /* Shops */
-#define BN6_CHAT_FONT         0x086AACACu /* the chat box's font: 16x12 4bpp glyphs, 0x60 bytes per character code */
-#define BN6_CHAT_FONT_WIDTHS  0x08043C74u /* ... its widths in pixels, a byte per code */
 #define BN6_TALK_PROBES       0x0809F164u /* the player's 8 facing probes (bn6f byte_809DC2C): s32 x, y, z offsets (16.16), u8 radius, u8 z reach, flags; 24 bytes each; facing 1 is +x (8, 0), 3 +y, 5 -x, 7 -y, the even ones between (read from Gregar, issue #176) */
 #define BN6_TALK_PROBE_SIZE   24          /* a probe's size */
 #define BN6_TALK_PROBE_Y      4           /* its y offset (s32, 16.16) */
@@ -389,6 +388,7 @@
 #include "bn6_ai.h"   /* the battle's AI data: its pool of eight (issue #182) */
 #include "bn6_link.h"   /* the link battle's keys into a player, the Practice NetBattle's list (epic #167) */
 #include "bn6_forms.h"   /* MegaMan's forms: the tables by form, the code that reads it, a Cross chosen (issue #82) */
+#include "bn6_letters.h"   /* the fonts of its menus and its chat box */
 #include "bn6_look.h"   /* MegaMan's colours: his palettes and their ramps, the OBJ palette slots (issue #854) */
 #include "bn6_navis.h"   /* the battle engine's Navis: their tables by AI index, the routines they name, their arm points (issue #82) */
 #include "bn6_pet.h"   /* the PET: its menu, its screens' state, KeyItem's and E-Mail's words */

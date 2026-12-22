@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "protocol.h"
+#include "rom_text.h"
 
 /* a name as a Mr.Prog says it, in capitals */
 static const char *caps(const char *s, char *out, size_t n) {
@@ -15,7 +16,7 @@ static const char *caps(const char *s, char *out, size_t n) {
 
 /* the battle on: who, the HP, the last chips, who watches */
 static int live_words(char *s, size_t n, const StandsBout *b) {
-	char a[20], z[20], chip[24];
+	char a[20], z[20], chip[ROM_NAME];
 	caps(b->name[0], a, sizeof a);
 	caps(b->name[1], z, sizeof z);
 	int k = b->bout == ONLINE_STANDS_SIDE_BY_SIDE ? snprintf(s, n, "|TEAM NETBATTLE!\nSIDE BY SIDE!|%s'S TEAM\nVS %s'S!", a, z) :

@@ -3,7 +3,7 @@ type: Design
 title: "The shared dive"
 description: "The week's net dived together (being built since 15 November 2026): a portal in the Square, every diver on the seed seen live, crews of four formed by walking together, join-in battles, a queue of four at each guardian's door fought on one field and scaled by BN6's own versions, and the owner's calls on fairness."
 tags: [online, game]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T01:21:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 sources:
   - id: nfsu2
     resource: "https://nfsu2.xyz/"
@@ -610,7 +610,9 @@ the field once it closed.
   damage (its own, PARTY_DAMAGE from the others) and tells the HP it keeps
   (PARTY_HP); no game ever raises its guardian's HP over what its own
   battle left him. A New 3DS reports `hello_no_arena` in HELLO and
-  fights linked. If it leads in seat 0, the whole party fights linked.
+  fights linked, as does a game whose cartridges are of other regions than
+  seat 0's ([The Japanese cartridges](../rom/japan.md)). If a New 3DS leads
+  in seat 0, the whole party fights linked.
   Otherwise the other systems share one field (below). Seen headless
   with two games on a local server at layer 3's
   guardian (BN4's FireMan, 1200 HP for two): the queue's band on both, the
@@ -779,7 +781,7 @@ the field once it closed.
   copy, so the run's leaning of a row's codes reaches it only where an
   earlier battle of the run leaned that row. The server skips New 3DS
   players when sending and receiving crew battle offers (HELLO's
-  `hello_no_arena`). If the games build different fields, they leave the
+  `hello_no_arena`), and offers none between cartridges of other regions. If the games build different fields, they leave the
   shared battle (ARENA leave) and the owner fights alone. The dev's
   `battle` step on a dive with the crew near comes through BN6's roll
   (its way on to StartBattle taken by hand, the branch reading the flags

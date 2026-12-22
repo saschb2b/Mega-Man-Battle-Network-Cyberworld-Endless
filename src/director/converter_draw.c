@@ -25,12 +25,11 @@ static void spine(int x, int y) {
 	SDL_Rect ink[384];
 	int n = 0, v = y + 80 + (pixfont_width(label, 1) + (int)sizeof label - 2) / 2;
 	for (const char *p = label; *p; ++p) {
-		const char *const *rows;
-		int w = pixfont_glyph(*p, &rows);
-		for (int r = 0; rows && r < PIXFONT_H && rows[r]; ++r)
-			for (int c = 0; c < w && rows[r][c]; ++c)
-				if (rows[r][c] == '#' && n < 384) ink[n++] = (SDL_Rect){ x + 7 + r, v - c, 1, 1 };
-		v -= w + 2;
+		const PixLetter *l = pixfont_letter(*p);
+		for (int r = 0; r < PIXFONT_H; ++r)
+			for (int c = 0; c < l->w; ++c)
+				if (l->row[r] >> c & 1 && n < 384) ink[n++] = (SDL_Rect){ x + 7 + r, v - c, 1, 1 };
+		v -= l->w + 2;
 	}
 	fill_rects(ink, n, WHITE);
 }

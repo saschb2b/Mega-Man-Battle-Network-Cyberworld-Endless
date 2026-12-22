@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 5
   Acts: 1 and 2
   Stands in for: [[Seaside_Area]]
-  Needs: The BN6 ROM and BN5 Double Team DS (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS
   Layouts: Field, Route (Seaside Area's)
   Set pieces: Arrow lanes, purple Mystery Data, Rush's gaps, Link Navi obstacles, toll barriers, invisible paths
   Guardians' pool: NumberMan, ToadMan, SearchMan, Meddy; else Seaside Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.6.0}}
 ---
 
-**End Area** of Battle Network 5 stands in for [[Seaside_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). Being Seaside Area's stand-in it is an opening area: act 1 or act 2.
+**End Area** of Battle Network 5 stands in for [[Seaside_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* is read beside the BN6 ROM ([[Battle_Network_5]]). Being Seaside Area's stand-in it is an opening area: act 1 or act 2.
 
 ## In a run
 

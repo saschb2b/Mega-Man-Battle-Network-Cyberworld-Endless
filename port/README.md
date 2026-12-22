@@ -9,10 +9,12 @@ Thanks to Capcom for Mega Man Battle Network, to endrift and the mGBA
 contributors for the core, and to the [bn6f disassembly](https://github.com/dism-exe/bn6f)
 for its map of the game's data.
 
-Keep your own **Mega Man Battle Network 6: Cybeast Gregar (USA)** in
+Keep your own **Mega Man Battle Network 6: Cybeast Gregar** in
 the `gba` folder beside `ports`, or copy it to `ports/cyberworld/rom/`.
-You also need **BN5 Double Team DS (USA)** and **BN4 Red Sun or Blue Moon
-(USA)**. The game checks both folders for all three games. Use a `.gba`, a `.nds` or one game per ZIP. File names do not matter. Nothing from the game is included in this port.
+You also need **BN5 Double Team DS** and **BN4 Red Sun or Blue Moon**.
+Each can be the USA version or the Japanese one (Rockman EXE 6 Gregar,
+Rockman EXE 5 DS Twin Leaders, Rockman EXE 4 Red Sun or Blue Moon).
+The game checks both folders for all three games. Use a `.gba`, a `.nds` or one game per ZIP. File names do not matter. Nothing from the game is included in this port.
 
 Saves go to `ports/cyberworld/savedata/`.
 

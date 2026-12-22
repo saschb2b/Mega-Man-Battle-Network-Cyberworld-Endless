@@ -211,7 +211,7 @@ bool online_trade_pending(TradeChip *give, TradeChip *get) {
 static int pack_count(TradeChip c) { return pack_held(c.id, c.code); }
 
 static void chip_words(TradeChip c, char *out, size_t n) {
-	char name[24];
+	char name[ROM_NAME];
 	chips_name(c.id, name, sizeof name);
 	snprintf(out, n, "%s %c", name, c.code == 26 ? '*' : 'A' + c.code);
 }
@@ -233,7 +233,7 @@ bool online_trade_settle(bool made, const char **words) {
 		fprintf(stderr, "online: trade settled as the Square made it: %u %u given, %u %u got\n", give.id, give.code, get.id, get.code);
 		return true;
 	}
-	char gave[32], got[32];
+	char gave[ROM_NAME_CODE], got[ROM_NAME_CODE];
 	chip_words(give, gave, sizeof gave);
 	chip_words(get, got, sizeof got);
 	int had = pack_count(give);

@@ -3,7 +3,7 @@ type: Design
 title: "Battle Network 4 in a run"
 description: "What BN4 Red Sun's ROM lends a run (measured) and where that stands in 0.21.0, what players said of BN4 and what follows from it, the design checked against the core loop (BN4's Navis and viruses first, its tournament as an act's climax), its viruses as visitors in the nets' one-in-four (the encounter groups' signatures since 12 November 2026), BN4 whole in players' runs since 5 November 2026 (its viruses, areas and music: the owner's call 10), and a phased plan with the owner's calls (the tournament an act's climax, areas shared by the seed, BN4's net the older Net, its visitors out once six were proved)."
 tags: [multirom, bn4, design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:02:26Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -15,9 +15,9 @@ sources:
 
 # Battle Network 4 in a run
 
-Either US edition of Battle Network 4 fills the optional BN4 slot.
-[Blue Moon](../rom/bn4.md#blue-moon) supplies the same content and uses
-the same save ids. Red Sun remains the reference for the measurements
+Red Sun or Blue Moon, the USA or [the Japanese](../rom/japan.md) cartridge,
+fills the BN4 slot. [Blue Moon](../rom/bn4.md#blue-moon) supplies the same
+content and uses the same save ids. Red Sun remains the reference for the measurements
 below and the differential.
 
 Battle Network 4 is a third, optional ROM beside BN6's, lending a
@@ -39,7 +39,7 @@ its Navis guard its areas in half the runs
 ([BN4's Navis as guardians](../game/bosses/bn4-navis.md)) and twelve enter
 [the tournament](../game/tournament.md). Its chips and Program Advances
 are listed in [BN4's chips in a run](bn4-chips.md). The Jukebox plays
-its 34 songs. Either US edition satisfies the required BN4 slot.
+its 34 songs. Any of the four cartridges satisfies the required BN4 slot.
 Still BN6's on its areas: the random battles' records and the
 bystanders. Its Souls are mapped and not given
 ([BN4's Souls on BN6's proxy form](bn4-souls.md)).

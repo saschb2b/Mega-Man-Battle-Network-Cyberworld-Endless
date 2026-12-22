@@ -10,6 +10,7 @@
 #include "emote_palette.h"
 #include "forms_screen.h"
 #include "navicust.h"
+#include "rom_text.h"   /* ROM_NAME */
 
 /* The screen the player is on, as BN6's state tells it (docs/rom/pet-and-second-screen.md,
  * the second screen's contexts) */
@@ -60,7 +61,7 @@ typedef struct {
 	/* a shop (issue #78): the entry under its cursor, what the run holds of it */
 	int sh_kind, sh_id, sh_code, sh_currency;
 	int sh_variant;               /* ... a program's: the variant of its colour */
-	char sh_name[16];             /* ... a program's or an item's name */
+	char sh_name[ROM_NAME];       /* ... a program's or an item's name */
 	int sh_folder, sh_pack;       /* ... a chip's copies in the folder and the pack */
 	int sh_held, sh_placed;       /* ... a program's copies and those on the board; an item's count */
 	NaviShape sh_shape;
@@ -68,7 +69,7 @@ typedef struct {
 	int pack_chips;               /* ... the chips in the pack */
 	/* MegaMan's status (issue #77): his max HP and its base, the programs on the board */
 	int st_max_hp, st_base_hp;
-	char st_programs[128];
+	char st_programs[512];
 	/* the PET screen set up (BN6_SUBMENU_STATE): the Library's and E-Mail's
 	 * panels draw from its state once it is, their body empty before */
 	bool pet_ready;
@@ -131,13 +132,13 @@ typedef struct {
 	/* the NaviCustomizer (issue #76) */
 	SecondNaviOn nc_on;           /* what its cursor is on */
 	int nc_variant;               /* ... the program (program * 4 + its colour's variant), 0 none */
-	char nc_name[16];             /* ... its name */
+	char nc_name[ROM_NAME];       /* ... its name */
 	int nc_copies;                /* ... in the list: the copies left to place */
 	bool nc_fits;                 /* ... it fits the board's free cells as they stand */
 	bool nc_turns;                /* ... L and R turn it (its colour's Spin) */
 	NaviShape nc_shape;           /* ... its shape as the PET has it */
 	char nc_bug[128];             /* why RUN would bug as the board stands, "" for none */
-	struct { char name[16]; int color; } nc_board[8];   /* on RUN: the programs on the board */
+	struct { char name[ROM_NAME]; int color; } nc_board[8];   /* on RUN: the programs on the board */
 	int nc_nboard;
 	/* the Net Square (issue #178): the button lit, the favourites, whom an aimed emote goes to */
 	PaletteView palette;

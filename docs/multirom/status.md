@@ -3,7 +3,7 @@ type: Status
 title: "Status"
 description: "Checklist of what BN5's ROM brings a run: done, its areas dressing BN6's, music, bystanders, battles, chips, Navis and Souls in BN6's engine, the 3DS; open, its towns and Falzar; and BN4 Red Sun or Blue Moon, offered to players, its five net areas dressing BN6's in runs since 5 November 2026 and nine of its Navis guarding them."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T02:14:22Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # Status
@@ -141,7 +141,8 @@ graphic, branch of a script or undocumented data block has been found.
 
 ## Checklist
 
-- [x] [Double Team DS (USA)](../rom/bn5-ds.md) is the sole BN5 source.
+- [x] [Double Team DS](../rom/bn5-ds.md) is the sole BN5 source, the USA
+  cartridge or Twin Leaders (Japan).
   Both teams contribute guardians, Souls, portraits and Navi chips.
   The DS music uses up to eight tracks. The DS effects bank supplies
   the sounds assigned to BN5's imported attacks.
@@ -336,6 +337,10 @@ graphic, branch of a script or undocumented data block has been found.
   a BN4 area offers its own dark chips.
 - [x] [BN4 Blue Moon (USA)](../rom/bn4.md#blue-moon) fills the same slot as
   Red Sun with the same content and drops.
+- [x] [The Japanese cartridges](../rom/japan.md) of all three games fill the
+  slots in any mix: Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders, EXE 4 Red
+  Sun and Blue Moon. A seed's run is the same one. Their own text is
+  Japanese, the engine's own lines are not translated yet.
 - [ ] BN6 Falzar.
 
 ## BN4 Red Sun's areas

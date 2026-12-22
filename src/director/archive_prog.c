@@ -97,7 +97,7 @@ void home_archive_frame(void) {
 static bool desk_tag(char *tag, size_t size) {
 	int id = profile.archive_target;
 	if (archive_takes(id)) {
-		char name[24];
+		char name[ROM_NAME];
 		chips_name(id, name, sizeof name);
 		int left = archive_left(id), total = archive_codes(id);
 		if (left) snprintf(tag, size, "%s %d/%d", name, total - left, total);

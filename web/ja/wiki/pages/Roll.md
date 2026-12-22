@@ -8,7 +8,7 @@ caption: バトルのロール
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ4
-  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun または Blue Moon）
+  必要なROM: エグゼ6と、エグゼ4（レッドサン または ブルームーン）
   カード: The Summoning Petal
   守るエリア: [[Town_Area]]（[[Seaside_Area]]の代わり）
   幕: 1、2

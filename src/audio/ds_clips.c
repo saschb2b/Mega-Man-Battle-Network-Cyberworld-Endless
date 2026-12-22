@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn5_ds.h"
 #include "bytes.h"
 #include "rom.h"
 #include "rom_ds_music.h"
@@ -162,10 +163,12 @@ void ds_clip_stop(void) {
 	window.data = NULL;
 }
 
+int ds_clip_calls(void) { return rom_ds_recordings()->count; }
+
 bool ds_clip_start(int id) {
 	const DsRecordings *index = rom_ds_recordings();
 	memset(&clip, 0, sizeof clip);
-	if ((unsigned)id > DS_CLIP_CALLS || !index->calls) return false;
+	if (id < 0 || id > index->count || !index->calls) return false;
 	clip.call = id ? &index->calls[id - 1] : NULL;
 	if (!load(index, clip.call) || (!id && !stream(&clip.wave))) {
 		ds_clip_stop();

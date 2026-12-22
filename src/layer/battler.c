@@ -42,7 +42,7 @@ bool battler_names(int k, int round, char *out, size_t n) {
 	uint32_t rec = at - 0x08000000u;
 	if (R.data[rec + 3] != BN6_MODE_VIRUS_BATTLER) return false;
 	uint32_t list = rom_u32(rec + 12) - 0x08000000u;
-	char names[2][24] = { "", "" };
+	char names[2][ROM_NAME] = { "", "" };
 	int found = 0;
 	for (int e = 0; e < 8 && list + 4 * (uint32_t)e + 4 <= ROM_SIZE && found < 2; ++e) {
 		uint32_t p = list + 4 * (uint32_t)e;

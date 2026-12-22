@@ -154,7 +154,7 @@ static void kin_report(FILE *out) {
 		if (net == VISIT_BN4 && !n) continue;
 		fprintf(out, "%s's families (role, stage, placements; * its net's own, ! special panels alone):", nets[net]);
 		for (int i = 0; i < n; ++i) {
-			char name[24] = "?";
+			char name[ROM_NAME] = "?";
 			int id = visitor_id(net, k[i].family, 0);
 			if (id < 0) id = enemy_id(0, k[i].family, 0);
 			if (id >= 0) enemy_name(id, name, sizeof name);

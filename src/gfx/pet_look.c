@@ -18,6 +18,8 @@
 #include "pet_type.h"
 #include "platform.h"
 #include "rom.h"
+#include "rom_text.h"
+#include "wide_letter.h"
 
 /* a row of pixels from x0 to x1 (both in) */
 static void span(int x0, int x1, int y, SDL_Color c) {
@@ -460,20 +462,23 @@ void look_pointer(int x, int y, int size, bool left, SDL_Color c) {
 
 /* ---- the capitals ---- */
 
-int look_caps_width(const char *s) {
-	int n = (int)strlen(s);
-	return n ? n * 6 - 1 : 0;
-}
+int look_caps_width(const char *s) { return minifont_width_at(s, 6); }
 
 /* `s` in minifont's letters, their outer columns two pixels wide */
 static void caps_pass(int x, int y, const char *s, SDL_Color c) {
 	static const int at[3] = { 0, 2, 3 }, wide[3] = { 2, 1, 2 };
 	SDL_Rect px[256];
 	int n = 0;
-	for (; *s; ++s, x += 6) {
-		unsigned short g = minifont_glyph(*s);
+	for (int ch; (ch = text_next(&s)) != 0; x += 6) {
+		if (n > 256 - PIXFONT_RECTS) { fill_rects(px, n, c); n = 0; }
+		if (ch >= 128) {
+			n += minifont_kana(ch, x, y, 1, px + n);
+			x += pixfont_letter(ch)->w + 1 - 6;
+			continue;
+		}
+		unsigned short g = minifont_glyph((char)ch);
 		for (int row = 0; row < 5; ++row)
-			for (int col = 0; col < 3 && n < 256; ++col)
+			for (int col = 0; col < 3; ++col)
 				if (g >> ((4 - row) * 3 + (2 - col)) & 1) px[n++] = (SDL_Rect){ x + at[col], y + row, wide[col], 1 };
 	}
 	fill_rects(px, n, c);
@@ -502,32 +507,32 @@ void look_note(int x, int y, const char *s, SDL_Color c) {
  * apart), as BN6's titles have their strokes */
 /* (G's bar struck twice closed the gap after its stem, and it read as 6:
  * the heavy G keeps a column open there, issue #752) */
-static const char *const heavy_g[PIXFONT_CAP] = { ".###.", "#...#", "#....", "#..##", "#...#", "#...#", ".####" };
+static const PixLetter heavy_g = { { 0x0E, 0x11, 0x01, 0x19, 0x11, 0x11, 0x1E }, 5 };
 
-static int heavy_width(char ch) {
-	const char *const *rows;
-	int w = pixfont_glyph((char)(ch >= 'a' && ch <= 'z' ? ch - 'a' + 'A' : ch), &rows);
-	return rows ? w + 1 : 4;
+/* ... its advance */
+static int heavy_letter(int ch, PixLetter *out) {
+	const PixLetter *l = pixfont_letter(ch >= 'a' && ch <= 'z' ? ch - 'a' + 'A' : ch);
+	*out = ch == 'G' || ch == 'g' ? heavy_g : *l;
+	for (int r = 0; r < PIXFONT_H; ++r) out->row[r] = r < PIXFONT_CAP ? (uint16_t)(out->row[r] | out->row[r] << 1) : 0;
+	return l == pixfont_letter(' ') ? 5 : l->w + 2;
 }
 
 int look_title_width(const char *s) {
-	int w = 0, n = 0;
-	for (; *s; ++s, ++n) w += heavy_width(*s) + 1;
-	return n ? w - 1 : 0;
+	int w = 0;
+	PixLetter l;
+	for (int ch; (ch = text_next(&s)) != 0;) w += heavy_letter(ch, &l);
+	return w ? w - 1 : 0;
 }
 
 void look_title(int x, int y, const char *s, SDL_Color c) {
-	SDL_Rect px[512];
+	SDL_Rect px[256];
 	int n = 0;
-	for (; *s; ++s) {
-		char ch = (char)(*s >= 'a' && *s <= 'z' ? *s - 'a' + 'A' : *s);
-		const char *const *rows;
-		int w = pixfont_glyph(ch, &rows);
-		if (ch == 'G' && rows) rows = heavy_g;
-		for (int r = 0; rows && r < PIXFONT_CAP && rows[r]; ++r)
-			for (int col = 0; col < w && rows[r][col]; ++col)
-				if (rows[r][col] == '#' && n < 512) px[n++] = (SDL_Rect){ x + col, y + r, 2, 1 };
-		x += heavy_width(ch) + 1;
+	PixLetter l;
+	for (int ch; (ch = text_next(&s)) != 0;) {
+		int step = heavy_letter(ch, &l);
+		if (n > 256 - PIXFONT_RECTS) { fill_rects(px, n, c); n = 0; }
+		n += pixfont_rects(&l, x, y, 1, px + n);
+		x += step;
 	}
 	fill_rects(px, n, c);
 }
@@ -545,17 +550,15 @@ static bool runs_built;
 
 static void build_runs(void) {
 	runs_built = true;
-	uint32_t glyphs = rom_off(BN6_CHAT_FONT), wide = rom_off(BN6_CHAT_FONT_WIDTHS);
-	uint8_t vp[0x60];
+	uint8_t vp[BN6_CHAT_GLYPH];
 	chips_vp_mark(vp, true);
 	int n = 0;
 	for (int ch = 0; ch < 128; ++ch) {
 		run_first[ch] = (uint16_t)n;
-		int code = ch ? text_code((unsigned char)ch) : -1;
-		if (code < 0) continue;
-		int w = ch == CHIPS_VP_MARK ? 8 : R.data[wide + (uint32_t)code];
-		run_w[ch] = (uint8_t)(w > 16 ? 16 : w);
-		const uint8_t *g = ch == CHIPS_VP_MARK ? vp : R.data + glyphs + (uint32_t)code * 0x60;
+		int w = 8;
+		const uint8_t *g = ch == CHIPS_VP_MARK ? vp : ch ? rom_chat_letter(ch, &w) : NULL;
+		if (!g) continue;
+		run_w[ch] = (uint8_t)w;
 		for (int y = 0; y < 12; ++y)
 			for (int x = 0; x < run_w[ch];) {
 				int v = x & 1 ? g[y * 8 + x / 2] >> 4 : g[y * 8 + x / 2] & 15;
@@ -577,66 +580,105 @@ int look_text_width(const char *s) {
 	if (!have_font()) return minifont_width(s, 1);
 	if (!runs_built) build_runs();
 	int w = 0;
-	for (; *s; ++s)
-		if ((unsigned char)*s < 128) w += run_w[(unsigned char)*s];
+	for (int ch; (ch = text_next(&s)) != 0;) w += ch < 128 ? run_w[ch] : WIDE_LETTER_W;
 	return w;
 }
 
+/* strokes gathered in the letters' colour and their shade's, drawn once full */
+typedef struct { SDL_Rect r[2][384]; int n[2]; SDL_Color c, shade; } Strokes;
+
+static void strokes_draw(Strokes *t) {
+	if (t->shade.a) fill_rects(t->r[1], t->n[1], t->shade);
+	fill_rects(t->r[0], t->n[0], t->c);
+	t->n[0] = t->n[1] = 0;
+}
+
+static void stroke(Strokes *t, int shade, SDL_Rect r) {
+	if (t->n[shade] == 384) strokes_draw(t);
+	t->r[shade][t->n[shade]++] = r;
+}
+
+static void wide_strokes(Strokes *t, const WideLetter *l, int x, int y) {
+	for (int row = 0; row < WIDE_LETTER_H; ++row)
+		for (int k = 0; k < 2; ++k)
+			for (unsigned bits = k ? l->shade[row] : l->ink[row], at = 0; bits; ) {
+				unsigned len = 0;
+				while (!(bits & 1)) { bits >>= 1; ++at; }
+				while (bits & 1) { bits >>= 1; ++len; }
+				stroke(t, k, (SDL_Rect){ x + (int)at, y + row - WIDE_LETTER_UP, (int)len, 1 });
+				at += len;
+			}
+}
+
 /* `s` in the chat font from (x, y), each letter its own width on, or `cell` where it is given */
-static void chat_text(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int cell) {
+static void chat_text(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int cell, bool thin) {
 	if (!have_font()) { minifont_draw(x, y + 4, s, c, 1); return; }
 	if (!runs_built) build_runs();
-	if (P.density && pet_type_text(x, y, s, c, shade, (PetSpacing){ .widths = run_w, .cell = cell })) return;
-	SDL_Rect r[2][384];
-	int n[2] = { 0, 0 };
-	for (; *s; ++s) {
-		unsigned char ch = (unsigned char)*s;
-		if (ch >= 128) continue;
-		for (int k = run_first[ch]; k < run_first[ch + 1]; ++k) {
-			const Run *u = &runs[k];
-			if (n[u->shade] < 384) r[u->shade][n[u->shade]++] = (SDL_Rect){ x + u->x, y + u->y, u->len, 1 };
-		}
-		x += cell ? cell : run_w[ch];
+	if (P.density && pet_type_text(x, y, s, c, shade, (PetSpacing){ .widths = run_w, .cell = cell, .thin = thin })) return;
+	Strokes t;
+	t.n[0] = t.n[1] = 0;
+	t.c = c;
+	t.shade = shade;
+	for (int ch; (ch = text_next(&s)) != 0;) {
+		const WideLetter *l = ch < 128 ? NULL : wide_letter(ch, thin);
+		if (l) wide_strokes(&t, l, x, y);
+		for (int k = l ? 0 : run_first[ch]; !l && k < run_first[ch + 1]; ++k)
+			stroke(&t, runs[k].shade, (SDL_Rect){ x + runs[k].x, y + runs[k].y, runs[k].len, 1 });
+		x += cell ? cell : l ? WIDE_LETTER_W : run_w[ch];
 	}
-	if (shade.a) fill_rects(r[1], n[1], shade);
-	fill_rects(r[0], n[0], c);
+	strokes_draw(&t);
 }
 
 void look_text(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int align) {
 	if (align == TEXT_CENTER) x -= look_text_width(s) / 2;
 	else if (align == TEXT_RIGHT) x -= look_text_width(s);
-	chat_text(x, y, s, c, shade, 0);
+	chat_text(x, y, s, c, shade, 0, text_running(s));
 }
 
-void look_text_cells(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int cell) { chat_text(x, y, s, c, shade, cell); }
+void look_text_cells(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int cell) { chat_text(x, y, s, c, shade, cell, text_running(s)); }
 
-static void line_draw(int x, int y, const char *s, int width, SDL_Color c, SDL_Color shade) {
-	if (P.density && have_font() && pet_type_text(x, y, s, c, shade, (PetSpacing){ .widths = run_w, .spare = width - look_text_width(s) })) return;
-	look_text(x, y, s, c, shade, TEXT_LEFT);
+static void line_draw(int y, const char *s, const LookLines *at, bool thin) {
+	if (P.density && have_font() &&
+		pet_type_text(at->x, y, s, at->c, at->shade, (PetSpacing){ .widths = run_w, .spare = at->w - look_text_width(s), .thin = thin })) return;
+	chat_text(at->x, y, s, at->c, at->shade, 0, thin);
+}
+
+/* the bytes of `s` (`n` of them, a word's) that fit `w`: whole, or where Japanese runs on without a space, its letters to the edge */
+static size_t word_fit(const char *s, size_t n, int w) {
+	const char *p = s, *end = s + n;
+	int x = 0;
+	while (p < end) {
+		const char *from = p;
+		int ch = text_next(&p);
+		x += ch < 128 ? run_w[ch] : WIDE_LETTER_W;
+		if (x > w && ch >= 128 && from > s) return (size_t)(from - s);
+	}
+	return n;
 }
 
 /* the lines of `s` no wider than `at`'s width, up to its line `most`,
  * those from its line `skip` drawn where `draw`: how many */
 static int wrap(const char *s, const LookLines *at, bool draw) {
-	const int line = LOOK_LINE, x = at->x, w = at->w, skip = at->skip, most = at->most;
-	const SDL_Color c = at->c, shade = at->shade;
+	const int line = LOOK_LINE, w = at->w, skip = at->skip, most = at->most;
+	const bool wide = have_font() && text_wide(s), thin = wide && text_running(s);
 	char cur[96] = "";
 	int n = 0, y = at->y - skip * line;
 	draw = draw && skip < most;
 	for (const char *p = s; n < most;) {
 		while (*p == ' ') ++p;
 		size_t k = strcspn(p, " |");
+		if (wide) k = word_fit(p, k, w);
 		char next[192];
 		snprintf(next, sizeof next, "%s%s%.*s", cur, *cur && k ? " " : "", (int)(k < 95 ? k : 95), p);
 		if (*cur && k && look_text_width(next) > w) {
-			if (draw && n >= skip) line_draw(x, y + n * line, cur, w, c, shade);
+			if (draw && n >= skip) line_draw(y + n * line, cur, at, thin);
 			++n;
 			snprintf(cur, sizeof cur, "%.*s", (int)(k < 95 ? k : 95), p);
 		} else snprintf(cur, sizeof cur, "%.95s", next);
 		p += k;
 		if (*p == '|' || !*p) {
 			if ((*cur || *p == '|') && n < most) {
-				if (draw && n >= skip) line_draw(x, y + n * line, cur, w, c, shade);
+				if (draw && n >= skip) line_draw(y + n * line, cur, at, thin);
 				++n;
 			}
 			*cur = 0;

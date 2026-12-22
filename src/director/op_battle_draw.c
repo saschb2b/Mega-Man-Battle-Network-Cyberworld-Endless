@@ -26,6 +26,7 @@
 #include "pixfont.h"
 #include "platform.h"
 #include "rom.h"
+#include "rom_text.h"
 
 /* Bottom 3-chip cartridge dock: sits below row 3 enemy HP digits (which end at
  * y = 143); selected slot lifts 1px with a cast shadow so BN6's look_corners
@@ -139,14 +140,14 @@ static void mini_shadow(int x, int y, const char *s, SDL_Color c, SDL_Color sh) 
 
 /* Crisp 5px-tall bitmap draw for wide letters ('M','W','N','R','K','*') that
  * look cramped in 3x5 minifont; returns pixel advance (0 if caller should use minifont). */
-static int wide_glyph(char ch, const char *const **rows) {
+static int wide_glyph(int ch, const char *const **rows) {
 	static const char *const gM[5] = { "#...#", "##.##", "#.#.#", "#...#", "#...#" };
 	static const char *const gW[5] = { "#...#", "#...#", "#.#.#", "##.##", "#...#" };
 	static const char *const gN[5] = { "#..#", "##.#", "#.##", "#..#", "#..#" };
 	static const char *const gR[5] = { "###.", "#..#", "###.", "#.#.", "#..#" };
 	static const char *const gK[5] = { "#..#", "#.#.", "##..", "#.#.", "#..#" };
 	static const char *const gS[5] = { "..#..", "#.#.#", ".###.", "#.#.#", "..#.." };
-	if (ch >= 'a' && ch <= 'z') ch = (char)(ch - 'a' + 'A');
+	if (ch >= 'a' && ch <= 'z') ch += 'A' - 'a';
 	switch (ch) {
 	case 'M': *rows = gM; return 5;
 	case 'W': *rows = gW; return 5;
@@ -170,17 +171,14 @@ static void draw_rows5(int x, int y, const char *const *rows, int w, SDL_Color c
 /* Proportional 5px chip name (uses crisp wide M/W/N/R/K + 3x5 minifont), clipped to `max_w`. */
 static void draw_chip_name(int x, int y, const char *s, int max_w, SDL_Color c, SDL_Color sh) {
 	int dx = 0;
-	for (; *s; ++s) {
+	for (int ch; (ch = text_next(&s)) != 0;) {
 		const char *const *rows = NULL;
-		int w = wide_glyph(*s, &rows);
-		int adv = w ? w : 3;
+		char b[4] = "";
+		text_put(b, sizeof b, ch);
+		int w = wide_glyph(ch, &rows), adv = w ? w : minifont_width(b, 1);
 		if (dx + adv > max_w) break;
-		if (rows) {
-			draw_rows5(x + dx, y, rows, w, c, sh);
-		} else {
-			char b[2] = { *s, 0 };
-			mini_shadow(x + dx, y, b, c, sh);
-		}
+		if (rows) draw_rows5(x + dx, y, rows, w, c, sh);
+		else mini_shadow(x + dx, y, b, c, sh);
 		dx += adv + 1;
 	}
 }
@@ -198,20 +196,16 @@ static void draw_code_badge(int x, int y, char code, SDL_Color c) {
 	}
 }
 
-/* Expand BN6's control-byte version marks (1..6) into ASCII for minifont. */
-static void expand_chip_name(const char *src, char *out, size_t n) {
-	static const char *const marks[] = { "RV", "BX", "EX", "SP", "FZ", "VP" };
+/* Expand BN6's control-byte version marks (1..6) into letters the small fonts have. */
+#define SLOT_NAME (ROM_NAME + 2)
+static void expand_chip_name(const char *src, char out[SLOT_NAME]) {
+	static const char marks[][3] = { "RV", "BX", "EX", "SP", "FZ", "VP" };
 	size_t o = 0;
-	for (; *src && o + 1 < n; ++src) {
-		unsigned char ch = (unsigned char)*src;
-		if (ch >= 1 && ch <= CHIPS_VP_MARK) {
-			const char *m = marks[ch - 1];
-			while (*m && o + 1 < n) out[o++] = *m++;
-		} else if (ch >= 32 && ch < 128) {
-			out[o++] = (char)ch;
-		}
+	out[0] = 0;
+	for (int ch; (ch = text_next(&src)) != 0;) {
+		if (ch > CHIPS_VP_MARK) { o += text_put(out + o, SLOT_NAME - o, ch); continue; }
+		for (const char *m = marks[ch - 1]; *m; ++m) o += text_put(out + o, SLOT_NAME - o, *m);
 	}
-	if (n) out[o] = 0;
 }
 
 static int chip_class_of(int id, bool pa) {
@@ -276,7 +270,7 @@ static void draw_gold_boost(int right_x, int y, int val) {
 /* A mode stays active after its cartridge has been spent. Show time remaining
  * for repeating shots, charge gained for FinalGun. */
 static void draw_order(int x, int y) {
-	char name[20];
+	char name[ROM_NAME];
 	chips_name(OP.mode, name, sizeof name);
 	bool charge = OP.mode == XREG4_FINAL_GUN;
 	int width = charge ? 46 * (OP_FINAL_CHARGE - OP.mode_ticks) / OP_FINAL_CHARGE : 46 * OP.mode_ticks / OP_MODE_TIME;
@@ -492,13 +486,13 @@ static void fit_pix_name(char *name, int max_w) {
  * chip name on the left, yellow code top-right, and impact/damage bottom-right
  * (glowing gold when an armed Atk+/Navi+ modifier applies). */
 static void draw_slot_simple(int sx, int sy, int id, int code, bool ready, bool charged) {
-	char raw[20] = "", name[24] = "", pwr[12] = "";
+	char raw[ROM_NAME] = "", name[SLOT_NAME], pwr[12] = "";
 	bool boosted = false;
 	bool has_pwr = format_power(id, pwr, sizeof pwr, &boosted);
 	int right_w = has_pwr ? minifont_width(pwr, 1) : 5;
 	if (right_w < 7) right_w = 7;
 	chips_name(id, raw, sizeof raw);
-	expand_chip_name(raw, name, sizeof name);
+	expand_chip_name(raw, name);
 	fit_pix_name(name, SLOT_W - 18 - right_w - 6);
 	SDL_Color nc = ready ? WHITE : charged ? rgba(224, 232, 240, 255) : rgba(200, 216, 232, 255);
 	pixfont_draw(sx + 18, sy + 4, name, nc, HUD_SHADE, PIXFONT_LEFT, 1);
@@ -518,9 +512,9 @@ typedef struct {
 
 static void draw_slot_detailed(const SlotInfo *s) {
 	const ClassStyle *st = &class_styles[s->cls];
-	char raw[20] = "", name[24] = "", pwr[12] = "";
+	char raw[ROM_NAME] = "", name[SLOT_NAME], pwr[12] = "";
 	chips_name(s->id, raw, sizeof raw);
-	expand_chip_name(raw, name, sizeof name);
+	expand_chip_name(raw, name);
 	SDL_Color nc = s->ready ? WHITE : s->charged ? rgba(224, 232, 240, 255) : rgba(196, 212, 228, 255);
 	draw_chip_name(s->sx + 18, s->sy + 2, name, 46, nc, HUD_SHADE);
 	draw_code_badge(s->sx + SLOT_W - 12, s->sy + 2, s->code == 26 ? '*' : (char)('A' + s->code), s->ready ? CODE_YELLOW : CODE_DIM);
@@ -588,7 +582,7 @@ static void draw_pa_links(int x0, int y0, int gauge) {
 /* Gold P.A. banner above the 3-chip dock showing the assembled Program Advance & damage. */
 static void draw_pa_banner(int x0, int y0, int gauge) {
 	if (OP.pa_id <= 0) return;
-	char name[24] = "", line[48];
+	char name[ROM_NAME] = "", line[48];
 	chips_name(OP.pa_id, name, sizeof name);
 	ChipInfo ci;
 	chip_info(OP.pa_id, &ci);

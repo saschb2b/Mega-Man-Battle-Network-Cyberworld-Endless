@@ -9,7 +9,7 @@ caption: バトルのサーチマン
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ4
-  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun または Blue Moon）
+  必要なROM: エグゼ6と、エグゼ4（レッドサン または ブルームーン）
   カード: The Unseen Marksman
   守るエリア: [[Undernet_(BN4)]]
   幕: 5、6（深い幕のプール）

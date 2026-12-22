@@ -19,11 +19,14 @@
 #include <stdint.h>
 
 #include "free_space.h"
+#include "rom_text.h"
 #include "xchips_registry.h"
 
 /* The call's one-cell version mark, after the five native marks.
  * The letters come from the resident fonts in the player's ROM. */
-#define CHIPS_VP_MARK '\x06'
+#define CHIPS_RV_MARK 1
+#define CHIPS_SP_MARK 4
+#define CHIPS_VP_MARK TEXT_MARK_VP
 void chips_vp_mark(uint8_t *out, bool chat);
 
 #define CHIPS_CALL_DESC 64

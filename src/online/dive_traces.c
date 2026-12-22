@@ -188,7 +188,7 @@ static bool waved(uint32_t id) {
 }
 
 static void mark_said(const DiveMark *m) {
-	char cause[24] = "";
+	char cause[ROM_NAME] = "";
 	if (m->cause) enemy_name(m->cause, cause, sizeof cause);
 	talk_start(dive_mark_words(m->name, cause, m->cause > 0xFF, m->how == ONLINE_DIVE_WON), FACE_MEGAMAN);
 	fprintf(stderr, "dive: A on %s's mark (cause %u)\n", m->name, m->cause);

@@ -1,6 +1,6 @@
 ---
 title: ウラインターネット（エグゼ5）
-summary: エグゼ5のウラインターネットは、北米版エグゼ5のROMがあれば、エグゼ6のウラインターネットに来るランの約半分でその代わりに現れます。角に溶岩のある石の足場、エグゼ5のウラインターネットのテーマ。ガーディアンにはカーネルも。
+summary: エグゼ5のウラインターネットは、エグゼ5 DSのROMがあれば、エグゼ6のウラインターネットに来るランの約半分でその代わりに現れます。角に溶岩のある石の足場、エグゼ5のウラインターネットのテーマ。ガーディアンにはカーネルも。
 categories: Areas, BN5_areas
 sources: docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: このページはエグゼ5のウラインターネットについてです。エグゼ6のものは[[Undernet|ウラインターネット]]、エグゼ4のものは[[Undernet_(BN4)|ウラインターネット（エグゼ4）]]へ。
@@ -10,7 +10,7 @@ infobox:
   ゲーム: ロックマンエグゼ5
   出番: [[Endless_Net|エンドレスネット]]の5つ目の幕。短いネットの闇の道では3つ目の幕。わき道のレイヤー
   代わりになるエリア: [[Undernet|ウラインターネット]]
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   組み方: ウェブ、キャットウォーク、クロス（ウラインターネットのもの）
   仕掛け: 紫のミステリーデータ、ラッシュのすき間、数字の扉とドクロの扉、矢印のレーン、見えない道
   ガーディアン: カーネル、ダークブルース。またはウラインターネットのナビ
@@ -18,7 +18,7 @@ infobox:
   登場: {{v|0.9.0}}
 ---
 
-エグゼ5の**ウラインターネット**は、北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、エグゼ6の[[Undernet|ウラインターネット]]に来る[[Run|ラン]]の約半分で、その代わりに現れます。エンドレスネットの5つ目の幕、短いネットの闇の道、幕の最初の出口で選ぶ危険なレイヤーで。
+エグゼ5の**ウラインターネット**は、エグゼ5 DS『ツインリーダーズ』（北米版『Double Team DS』）のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、エグゼ6の[[Undernet|ウラインターネット]]に来る[[Run|ラン]]の約半分で、その代わりに現れます。エンドレスネットの5つ目の幕、短いネットの闇の道、幕の最初の出口で選ぶ危険なレイヤーで。
 
 ## ランでの出番
 

@@ -7,9 +7,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "rom_ds.h"
+#include "rom_jp.h"
+#include "rom_text.h"
+
 #define ROM_SIZE 0x800000
 
-typedef enum { ROM_BN6_GREGAR_US } RomVersion;
+typedef enum { ROM_BN6_GREGAR_US, ROM_BN6_GREGAR_J } RomVersion;
 
 #define NET_AREAS 19   /* one per BIOME_* */
 #define NET_MORE_MAPS 3
@@ -126,7 +130,7 @@ typedef struct {
 		uint32_t copy_pal;
 		uint32_t arrow, arrow_pal; /* menu cursor: 3 frames of 16x16 */
 	} title;
-	NetAreaDef net_area[NET_AREAS];   /* the original area each net biome borrows */
+	const NetAreaDef *net_area;   /* NET_AREAS of them: the original area each net biome borrows */
 	uint32_t song_table;       /* MP2K songs: (header, player, player) */
 	uint32_t battle_bgs;       /* BGAnimData per battle background 0x00-0x15 (docs/rom/) */
 	uint32_t battle_bg_anims;  /* their tile and palette animation scripts */
@@ -134,6 +138,7 @@ typedef struct {
 	uint32_t battle_bg_refs[3];   /* the loader's literals naming those three tables: BGAnimData, animations, scroll */
 	uint32_t map_enters;       /* the internet map groups' EnterMapGroup routines, one a group from 0x80 (docs/rom/) */
 	uint32_t map_anims;        /* ... and their LoadGFXAnims routines: through both, a net map's backdrop and animation tables */
+	const RomJp *jp;           /* a Japanese cartridge: how it is laid out at these places (rom_jp.h); NULL, as the file has it */
 } RomLayout;
 
 typedef struct {
@@ -145,8 +150,11 @@ typedef struct {
 
 extern Rom R;
 
-/* One slot per game, shared by both US BN4 editions. The Red Sun name
- * remains the address space of the generated recipes. */
+/* BN6 is the Japanese cartridge, laid out as the USA one (rom_jp.h) */
+static inline bool rom_bn6_japanese(void) { return R.version == ROM_BN6_GREGAR_J; }
+
+/* One slot per game, shared by its editions, USA and Japanese. The US names
+ * remain the address spaces of the generated recipes. */
 typedef enum { XROM_BN5_DS_US, XROM_BN4_RED_SUN_US, XROM_COUNT } XRomId;
 typedef struct {
 	const char *name, *sha1, *code;
@@ -166,6 +174,8 @@ typedef struct {
 	uint8_t bg_words;                       /* its backgrounds' records (BGAnimData), in words: 0 BN6's 7; BN4's 9, a buffer after its tiles
 	                                         * and after its map (src/gfx/xbackdrop.c) */
 	const char *file;                       /* its copy's name where a phone or the browser keeps one ("bn5ds.nds") */
+	const RomJp *jp;                        /* a Japanese cartridge: how it is laid out at these places (rom_jp.h); NULL, as the file has it */
+	const RomDs *ds;                        /* the DS cartridge's edition: how it fills these places (rom_ds.h); NULL, a GBA cartridge */
 	uint8_t win_songs[2];                   /* its battles' win songs, the numbers BN6's win picks between (its Victory, its Fanfare: the
 	                                           same numbers and the same pick, docs/multirom/music.md); a battle won on its areas plays its
 	                                           own (src/director/win_song.c); 0 none */
@@ -183,8 +193,8 @@ typedef struct { int slot; const char *code, *why; } RomRefusal;
 const RomRefusal *rom_other(const char code[4]);
 /* A recognised wrong edition for a slot still missing at startup. */
 const char *rom_problem(void);
-/* The SHA-1 BN6's ROM has to have */
-const char *rom_bn6_sha1(void);
+/* BN6 Gregar's edition by its header's game code, NULL for any other game */
+const RomLayout *rom_edition(const char code[4]);
 
 #define ROM_BN6_BIT 1u
 #define ROM_X_BIT(x) (2u << (x))
@@ -245,34 +255,6 @@ static inline uint32_t rom_off(uint32_t ptr) { return ptr - 0x08000000; }
 uint8_t *lz77_decompress(const uint8_t *src, size_t avail, size_t *out_len);
 /* Compressed bytes consumed (without padding), or 0 for an invalid stream. */
 size_t lz77_span(const uint8_t *src, size_t avail);
-
-/* Decode a text-archive entry into ASCII using the game's character table. */
-void rom_text(uint32_t archive, int index, char *out, size_t outlen);
-/* ... `n` bytes of the game's text, to the first command (0xE5 on): a
- * script read from the core's memory (an archive the run rebuilt) */
-void rom_text_bytes(const uint8_t *s, size_t n, char *out, size_t outlen);
-/* ... the same in extra ROM `xrom` (rom.h, XR), "" where it is not there:
- * its text in BN6's codes first (xrom_text_bn6) */
-void xrom_text(int xrom, uint32_t archive, int index, char *out, size_t outlen);
-/* Text of extra ROM `xrom` in BN6's codes (docs/rom/bn5-world.md, BN5's text):
- * BN5 spells letters and digits as BN6 does but numbers the rest
- * otherwise, BN6 having put its five version marks at 0x40-0x44. `n`
- * bytes of `src`, to its first command (0xE5 on), into `dst` (`max` at
- * most), each as BN6's code of the same glyph: BN5's DS mark, which BN6
- * has none of, as the letters D and S; a glyph BN6's font lacks left out;
- * BN4's dash, plus and dot as BN6's. How many were written. Every BN5
- * string read as text or copied into BN6's archives goes through it. */
-size_t xrom_text_bn6(int xrom, const uint8_t *src, size_t n, uint8_t *dst, size_t max);
-/* ... a script of extra ROM `xrom`'s (a chip's description) in BN6's
- * codes: its text as xrom_text_bn6's, its commands kept with their
- * arguments (E8 three, F1 two, E7 one; E9, the next line; others left
- * out), up to its end (E6), which is written; how many bytes were. */
-size_t xrom_script_bn6(int xrom, const uint8_t *src, size_t n, uint8_t *dst, size_t max);
-/* A description's text (a chip's): the script at `s` (`n` bytes at most)
- * past its box commands, its lines joined by spaces. */
-void rom_desc_bytes(const uint8_t *s, size_t n, char *out, size_t outlen);
-/* ... its lines kept as the game breaks them, `line` between them (a chip's card in the Library) */
-void rom_desc_lines(const uint8_t *s, size_t n, char *out, size_t outlen, char line);
 
 void sha1_hex(const uint8_t *data, size_t len, char out[41]);
 

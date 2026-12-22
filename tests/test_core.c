@@ -6512,8 +6512,8 @@ static void test_beast(void) {
  * playtester's Thunder S went in as BN5's Thunder *, which has B, L, P
  * and *); the folder's chips that sit out, each once, in its order. */
 static void test_xchips(void) {
-	static const char names6[6][XCHIP_NAME] = { "", "Cannon", "WhiCapsl", "Sword", "", "HiCannon" };
-	static const char namesx[6][XCHIP_NAME] = { "", "Sword", "Cannon", "DarkSwrd", "Cannon", "" };
+	/* (their names' numbers: Cannon 1, WhiCapsl 2, Sword 3, none, HiCannon 5; the other game's Sword, Cannon, DarkSwrd, Cannon) */
+	static const uint16_t names6[6] = { 0, 1, 2, 3, 0, 5 }, namesx[6] = { 0, 3, 1, 1003, 1, 0 };
 	uint16_t to_x[6], from_x[6];
 	int paired = xchips_pair(names6, 6, namesx, 6, to_x, from_x);
 	CHECK(paired == 2, "xchips: two of BN6's chips pair by name (%d)", paired);
@@ -6554,10 +6554,11 @@ static void test_xchips(void) {
 	uint8_t bn6[32];
 	rom_text_bytes(bn6, xrom_text_bn6(XROM_BN5_DS_US, mcannon5, sizeof mcannon5, bn6, sizeof bn6), names5[1], XCHIP_NAME);
 	rom_text_bytes(bn6, xrom_text_bn6(XROM_BN5_DS_US, rollds5, sizeof rollds5, bn6, sizeof bn6), names5[2], XCHIP_NAME);
-	static const char names6b[3][XCHIP_NAME] = { "", "M-Cannon", "Roll" };
-	uint16_t to5[3], from5[3];
-	CHECK(xchips_pair(names6b, 3, (const char (*)[XCHIP_NAME])names5, 3, to5, from5) == 1 && to5[1] == 1 && !to5[2] && !from5[2],
-		"xchips: BN5's M-Cannon pairs with BN6's, its Roll DS (%s) not with Roll", names5[2]);
+	CHECK(!strcmp(names5[1], "M-Cannon") && !strcmp(names5[2], "RollDS"), "xchips: BN5's M-Cannon and its Roll DS spelt as BN6's (%s %s)", names5[1], names5[2]);
+	/* (the names' numbers: one where the USA cartridges spell two alike, whichever cartridges are read) */
+	CHECK(xchips_name_no(6, 1) == 1 && xchips_name_no(5, 1) == 1 && xchips_name_no(4, 1) == 1 && !xchips_name_no(6, 0) && !xchips_name_no(5, 424) &&
+		!xchips_name_no(4, 389) && !xchips_name_no(6, 1024), "xchips: Cannon one name in the three games, none out of their ids");
+	CHECK(xchips_name_no(6, xreg_rows[5].bn6) == xchips_name_no(5, xreg_rows[5].bn5), "xchips: a registry row's name its own game's");
 	/* (BN4's names in BN6's codes: its dash 0x40, plus 0x46 and dot 0x4E,
 	 * each its own code, BN6's 0x98, 0x9E and 0xA6; docs/multirom/bn4-chips.md,
 	 * The census) */
@@ -6578,8 +6579,7 @@ static void test_xchips(void) {
 		xchips_v1_of(ver, navi, cls4, 8, 2), xchips_v1_of(ver, navi, cls4, 8, 3));
 	CHECK(!xchips_v1_of(ver, navi, cls4, 8, 1) && !xchips_v1_of(ver, navi, cls4, 8, 5) && !xchips_v1_of(ver, navi, cls4, 8, 6) &&
 		!xchips_v1_of(ver, navi, cls4, 8, 7) && !xchips_v1_of(ver, navi, cls4, 8, 0), "xchips: a V1, another Navi's, a standard chip, a DS after an SP: none");
-	CHECK(xchips_sp_named("ProtoMn\x04") && !xchips_sp_named("ProtoMan") && !xchips_sp_named("ProtoMn\x03") && !xchips_sp_named(""),
-		"xchips: BN6's SP by its mark, its EX and V1 not");
+	CHECK(xchips_sp(226) && !xchips_sp(224) && !xchips_sp(225) && !xchips_sp(223) && xchips_sp(277) && !xchips_sp(280), "xchips: BN6's SP every third from HeatMan's");
 	CHECK(!xchips_bn4_paid(205) && xchips_reward_bn4(205 | 18 << 9) == (0x4000 | XCHIPS_STAND_IN), "xchips: no BN4 chip paired without the ROMs, the stand-in");
 	/* (a dark chip of BN4's never a reward, though it plays: BN4's row 114 names ElemDark; FlmLine1, GutsMan and Cannon not kept out) */
 	const XChipReg4 *chain = xreg4_of(211);
@@ -6631,25 +6631,19 @@ static void test_xtext(void) {
 	CHECK(xrom_text_bn6(XROM_COUNT, kana, sizeof kana, out, sizeof out) == 5 && out[0] == 0x40, "xtext: text of no game BN6's numbers differ from");
 }
 
-/* A name of a registry's row in BN6's codes, as the install spells it (BN5's DS mark the letters D and S): the row's
- * comment, the name generated there from the ROMs; a version mark ([SP]) one glyph, any other sign one too */
-static size_t cells_codes(const char *name, uint8_t *out, size_t max) {
+/* A name of a registry's row as the install reads it (BN5's DS mark the letters D and S): the row's comment, the name
+ * generated there from the ROMs; a version mark ([SP]) its byte */
+static void cells_name(const char *name, char out[ROM_NAME]) {
 	static const char *const marks[5] = { "[RV]", "[BX]", "[EX]", "[SP]", "[FZ]" };
 	size_t n = 0;
-	for (const char *p = name; *p && n < max;) {
+	for (const char *p = name; *p && n + 1 < ROM_NAME;) {
 		int mark = -1;
 		for (int k = 0; k < 5; ++k)
 			if (!strncmp(p, marks[k], 4)) mark = k;
-		uint8_t c = 0xA0;   /* (a sign: BN6's empty box, one cell as any) */
-		if (mark >= 0) c = (uint8_t)(0x40 + mark);
-		else if (*p >= '0' && *p <= '9') c = (uint8_t)(1 + *p - '0');
-		else if (*p >= 'A' && *p <= 'Z') c = (uint8_t)(0x0B + *p - 'A');
-		else if (*p >= 'a' && *p <= 'z') c = (uint8_t)(0x26 + *p - 'a');
-		else if (*p == ' ') c = 0;
-		out[n++] = c;
+		out[n++] = mark >= 0 ? (char)(1 + mark) : *p;
 		p += mark >= 0 ? 4 : 1;
 	}
-	return n;
+	out[n] = 0;
 }
 
 /* every row of a registry's file (game 5 or 4): its name past eight cells has its listed cut, and fitted it keeps to
@@ -6665,18 +6659,18 @@ static int cells_rows(const char *path, int game, int *past) {
 		char *open = strstr(line, "/* "), *close = open ? strstr(open, " */") : NULL;
 		if (sscanf(line, " { %d, %d, XREG_", &index, &id) != 2 || !close) continue;
 		*close = 0;
-		uint8_t b[32];
-		size_t n = cells_codes(open + 3, b, sizeof b);
+		char name[ROM_NAME];
+		cells_name(open + 3, name);
 		++rows;
-		if (xchips_cells(b, n) <= BN6_CHIP_NAME_CELLS) continue;
+		if (text_count(name) <= BN6_CHIP_NAME_CELLS) continue;
 		++*past;
 		int cut = xchips_cells_cut(game, index);
 		/* (a cut the series' own or the smallest, looked up and listed: no name past eight left to the fallback) */
-		CHECK(cut > 0 && cut < (int)n && b[cut] >= 0x26 && b[cut] <= 0x3F && xchips_cells(b, n) == BN6_CHIP_NAME_CELLS + 1,
+		CHECK(cut > 0 && cut < (int)strlen(name) && name[cut] >= 'a' && name[cut] <= 'z' && text_count(name) == BN6_CHIP_NAME_CELLS + 1,
 			"names' cells: BN%d's %d (%s) is %d cells and has no listed cut of one small letter (xchips_cells.c)", game, index, open + 3,
-			xchips_cells(b, n));
-		n = xchips_cells_fit(game, index, b, n);
-		CHECK(xchips_cells(b, n) == BN6_CHIP_NAME_CELLS, "names' cells: BN%d's %d (%s) fitted to %d cells", game, index, open + 3, xchips_cells(b, n));
+			text_count(name));
+		xchips_cells_fit(game, index, name);
+		CHECK(text_count(name) == BN6_CHIP_NAME_CELLS, "names' cells: BN%d's %d (%s) fitted to %d cells", game, index, open + 3, text_count(name));
 	}
 	fclose(f);
 	return rows;
@@ -6691,28 +6685,21 @@ static void test_name_cells(void) {
 		xreg_count, xreg4_count);
 	/* (BN5's longer DS Navi chip names, DjangoDS eight as it is; none of BN4's) */
 	CHECK(past5 == 17 && past4 == 0, "names' cells: %d of BN5's names and %d of BN4's past eight cells, 17 and 0 known", past5, past4);
-	/* (the fallback: the last small vowel past the first letter, then the last small letter, then the end; commands kept) */
-	char ascii[32];
-	uint8_t b[32];
-	size_t n = cells_codes("AbcdefghiXY", b, sizeof b);
-	b[n++] = 0xE6;
-	n = xchips_cells_fit(5, 1, b, n);
-	rom_text_bytes(b, n, ascii, sizeof ascii);
-	CHECK(!strcmp(ascii, "AbcdfgXY") && n == 9 && b[8] == 0xE6, "names' cells: a name of eleven cut to %s (%d bytes)", ascii, (int)n);
-	/* (a listed cut: ColonelDS as ColonlDS; a name of eight as it is) */
-	n = xchips_cells_fit(5, 247, b, cells_codes("ColonelDS", b, sizeof b));
-	rom_text_bytes(b, n, ascii, sizeof ascii);
-	CHECK(!strcmp(ascii, "ColonlDS"), "names' cells: BN5's 247 fitted to %s", ascii);
-	n = cells_codes("Mettaur", b, sizeof b);
-	b[n++] = BN6_MARK_VP;
-	n = xchips_cells_fit(6, 1, b, n);
-	CHECK(n == BN6_CHIP_NAME_CELLS && b[7] == BN6_MARK_VP, "names' cells: Mettaur and the one-cell VP mark");
-	n = cells_codes("StarFish", b, sizeof b);
-	b[n++] = BN6_MARK_VP;
-	n = xchips_cells_fit(6, 16, b, n);
-	CHECK(n == BN6_CHIP_NAME_CELLS && b[7] == BN6_MARK_VP, "names' cells: only the long name can lose a letter");
-	n = xchips_cells_fit(5, 280, b, cells_codes("DjangoDS", b, sizeof b));
-	CHECK(n == 8, "names' cells: a name of eight cut (%d bytes)", (int)n);
+	/* (the fallback: the last small vowel past the first letter, then the last small letter, then the end; a Japanese
+	 * name's last long bar or small tsu, then its last kana. A listed cut: ColonelDS as ColonlDS. A name of eight as it
+	 * is, the VP mark one cell) */
+	static const struct { int game, index; const char *name, *fitted; } fits[] = {
+		{ 5, 1, "AbcdefghiXY", "AbcdfgXY" }, { 5, 247, "ColonelDS", "ColonlDS" }, { 5, 280, "DjangoDS", "DjangoDS" },
+		{ 6, 1, "Mettaur\6", "Mettaur\6" }, { 6, 16, "StarFish\6", "StarFsh\6" },
+		{ 5, 235, "マグネットマンDS", "マグネトマンDS" }, { 5, 253, "トマホークマンDS", "トマホクマンDS" }, { 5, 265, "ブリザードマンDS", "ブリザドマンDS" },
+		{ 5, 1, "アクアカガミンDS", "アクアカガミDS" }, { 5, 226, "ジャイロマンDS", "ジャイロマンDS" },
+	};
+	for (size_t i = 0; i < sizeof fits / sizeof *fits; ++i) {
+		char name[ROM_NAME];
+		snprintf(name, sizeof name, "%s", fits[i].name);
+		xchips_cells_fit(fits[i].game, fits[i].index, name);
+		CHECK(!strcmp(name, fits[i].fitted), "names' cells: %s fitted to %s, not %s", fits[i].name, name, fits[i].fitted);
+	}
 }
 
 /* BN5's chips' code (issue #82's C3; docs/multirom/chips-code.md):
@@ -8180,30 +8167,42 @@ static void test_launcher(void) {
 	note_slot_ready(SLOT_BN6, said, sizeof said);
 	CHECK(!strstr(said, "Ready to play"), "launcher: Gregar alone never promises play (%s)", said);
 	note_added(1u << SLOT_BN6, 0, 1u << SLOT_BN6, said, sizeof said);
-	CHECK(strstr(said, "Double Team DS"), "launcher: BN5 must be the DS edition (%s)", said);
+	CHECK(strstr(said, "Double Team DS (USA)") && strstr(said, "Twin Leaders DS (Japan)"), "launcher: BN5 must be a DS edition (%s)", said);
 	note_added(1u << SLOT_BN5, 0, two, said, sizeof said);
 	CHECK(strstr(said, "Red Sun or Blue Moon"), "launcher: both choices for the last slot (%s)", said);
 	note_slot_ready(SLOT_BN4, said, sizeof said);
-	CHECK(strstr(said, "Red Sun (USA)") && strstr(said, "chips"), "launcher: what BN4 lends (%s)", said);
+	CHECK(strstr(said, "BN4 Red Sun") && strstr(said, "chips"), "launcher: what BN4 lends (%s)", said);
 	note_added(1u << SLOT_BN4, 0, 1u << SLOT_BN4, said, sizeof said);
-	CHECK(strstr(said, "BN4 ready") && strstr(said, "Gregar (USA)"), "launcher: bring BN4 first (%s)", said);
+	CHECK(strstr(said, "BN4 ready") && strstr(said, "Gregar (USA or Japan)"), "launcher: bring BN4 first (%s)", said);
 	note_added(three, 0, three, said, sizeof said);
 	CHECK(strstr(said, "BN6, BN5 and BN4") && strstr(said, "play"), "launcher: one folder (%s)", said);
 	note_refused("A long file name that would have pushed the correction out of sight.gba",
 		refuse_why("BR6E", -1), said, sizeof said);
 	CHECK(strstr(said, "Falzar") && strstr(said, "Gregar") && strstr(said, "Gregar") < strstr(said, "long"), "launcher: reason first (%s)", said);
-	CHECK(refuse_slot("B4BJ") == SLOT_BN4, "launcher: identify Japanese Blue Moon");
-	CHECK(xrom_of_code("A5TE") == XROM_BN5_DS_US && !xrom_edition("BRKE") && !xrom_edition("BRBE"), "only Double Team DS fills BN5");
-	CHECK(refuse_slot("BRKE") == SLOT_BN5 && strstr(refuse_why("BRKE", -1), "Double Team DS"), "guide GBA players to DS");
+	CHECK(refuse_slot("BR6J") == SLOT_BN6 && strstr(refuse_why("BR6J", -1), "Falzar"), "launcher: identify Japanese Falzar");
+	CHECK(!xrom_edition("BRKE") && !xrom_edition("BRBE") && !xrom_edition("BRKJ"), "only a DS cartridge fills BN5");
+	CHECK(refuse_slot("BRKE") == SLOT_BN5 && strstr(refuse_why("BRKE", -1), "Double Team DS") &&
+		strstr(refuse_why("BRKJ", -1), "Twin Leaders DS"), "guide GBA players to their region's DS cartridge");
 	CHECK(!strcmp(refuse_why("XXXX", -1), "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
-	CHECK(refuse_slot("B4BE") < 0 && strstr(refuse_why("B4BE", SLOT_BN4), "Blue Moon"), "launcher: damaged Blue Moon named");
-	CHECK(xrom_of_code("B4BE") == XROM_BN4_RED_SUN_US && xrom_of_code("B4WE") == XROM_BN4_RED_SUN_US &&
-		!xrom_edition("B4BJ") && !xrom_edition("B4WJ"), "launcher: either US BN4 in one slot");
+	CHECK(refuse_slot("B4BE") < 0 && strstr(refuse_why("B4BE", SLOT_BN4), "Blue Moon (USA)"), "launcher: damaged Blue Moon named");
+	CHECK(rom_edition("BR5E") && rom_edition("BR5J") && !rom_edition("BR5P"), "Gregar's two regions, not Europe's");
+	static const struct { char code[5]; int slot; const char *tag; } taken[] = {
+		{ "BR5E", SLOT_BN6, "BN6 Cybeast Gregar (USA)" }, { "BR5J", SLOT_BN6, "BN6 Gregar (Japan)" },
+		{ "A5TE", SLOT_BN5, "BN5 Double Team DS (USA)" }, { "A5TJ", SLOT_BN5, "BN5 Twin Leaders DS (Japan)" },
+		{ "B4WE", SLOT_BN4, "BN4 Red Sun (USA)" }, { "B4BE", SLOT_BN4, "BN4 Blue Moon (USA)" },
+		{ "B4WJ", SLOT_BN4, "BN4 Red Sun (Japan)" }, { "B4BJ", SLOT_BN4, "BN4 Blue Moon (Japan)" },
+	};
+	for (size_t i = 0; i < sizeof taken / sizeof *taken; ++i) {
+		CHECK(taken[i].slot == SLOT_BN6 ? xrom_of_code(taken[i].code) < 0 : xrom_of_code(taken[i].code) == taken[i].slot - 1,
+			"launcher: %s fills its own slot", taken[i].code);
+		CHECK(refuse_slot(taken[i].code) < 0 && strstr(refuse_why(taken[i].code, taken[i].slot), taken[i].tag),
+			"launcher: a damaged %s is named as itself (%s)", taken[i].code, refuse_why(taken[i].code, taken[i].slot));
+	}
 	const XRomLayout *blue = xrom_edition("B4BE"), *red = xrom_edition("B4WE");
 	CHECK(blue && red && blue->areas == red->areas && blue->nareas == red->nareas && blue->sprite_lists != red->sprite_lists &&
 		!strcmp(blue->sha1, "5e017c803ddc768efb8010314b46bc17e9757f71") && strcmp(red->sha1, blue->sha1), "BN4: two layouts and identities");
-	CHECK(strstr(launcher_word(W_TITLE), "USA") && strstr(launcher_word(W_CHECK), "USA"),
-		"ROM selection and the read-only check keep the required region visible above all three slots");
+	CHECK(strstr(launcher_word(W_TITLE), "USA/JPN") && strstr(launcher_word(W_CHECK), "USA/JPN"),
+		"ROM selection and the read-only check keep the regions they take visible above all three slots");
 	CHECK(!strcmp(slot_check_line(SLOT_BN5, 2), ".nds") && !strcmp(slot_check_line(SLOT_BN6, 2), ".gba") &&
 		!strcmp(slot_check_line(SLOT_BN4, 2), ".gba"), "ROM check: DS file for BN5 and GBA files for BN6 and BN4");
 	XRom saved = XR[XROM_BN4_RED_SUN_US];
@@ -8213,7 +8212,7 @@ static void test_launcher(void) {
 	CHECK(!strcmp(slot_check_line(SLOT_BN4, 0), "BLUE") && !strcmp(slot_check_line(SLOT_BN4, 1), "MOON"), "ROM check: show the supplied BN4 edition");
 	XR[XROM_BN4_RED_SUN_US] = saved;
 	note_slot_empty(SLOT_BN4, 0, said, sizeof said);
-	CHECK(strstr(said, "Red Sun or Blue Moon (USA)"), "launcher: either BN4 (%s)", said);
+	CHECK(strstr(said, "Red Sun or Blue Moon (USA or Japan)"), "launcher: either BN4 (%s)", said);
 	/* a phone's saves' line: two lines, a long folder's name cut */
 	saves_line_phone("Mega Man Battle Network ROMs", true, false, said, sizeof said);
 	CHECK(!strcmp(said, "Saves: on this device\nA copy in Mega Man Bat..., for a reinstall"), "launcher: a long folder cut in the saves' line (%s)", said);

@@ -26,7 +26,7 @@ int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int p
 	int quiet = ta_say(t, FACE_MEGAMAN, "It's quiet here now,Lan.");
 	int no = ta_closing(t);
 	/* (what it pays, the three by name, as a Server's are) */
-	char held[96];
+	char held[160];
 	snprintf(held, sizeof held, "@M Its data... %s,%s and %s!", v->name[0], v->name[1], v->name[2]);
 	/* (met on the layer, a later talk, after a No or a run from its
 	 * battle, is its data and the question: session 78) */

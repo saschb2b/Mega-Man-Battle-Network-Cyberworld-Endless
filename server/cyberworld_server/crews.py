@@ -341,14 +341,12 @@ class Crews:
             await server.notice(player, 16, "That Navi is busy")
             return
         room = server.dive.room_of(player.id)
-        # (a crew's battle is fought on one field: a game that cannot run it, HELLO's no_arena, is offered nothing
-        # and offers nothing, docs/online/shared-dive.md)
+        # (a crew's battle is fought on one field: a game that cannot run it, HELLO's no_arena or cartridges of
+        # other regions, is offered nothing and offers nothing, docs/online/shared-dive.md)
         # (on screen only, issue #750: a crewmate offered it stands within the far reach of the owner now, each in the
         # other's picture; one walking off, in his crew_split_ms before he is out of it, is offered nothing)
         invited = [m for m in crew.members if m != player.id and server.dive.room_of(m) is room
-                   and not server.parties.fighting(m) and not server.players[m].no_arena and self.within(player.id, m, FAR)]
-        if player.no_arena:
-            invited = []
+                   and not server.parties.fighting(m) and player.links(server.players[m]) and self.within(player.id, m, FAR)]
         if not invited:
             self.send(player.id, SPEC["crew_alone"], player.id, index, crew)
             return

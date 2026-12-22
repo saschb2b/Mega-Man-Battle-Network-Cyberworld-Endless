@@ -1,5 +1,5 @@
-/* Double Team DS music and effects for both MP2K players. A5TE only,
- * after SHA-1 verification. See docs/rom/bn5-ds.md. */
+/* Double Team DS music and effects for both MP2K players, after SHA-1
+ * verification. See docs/rom/bn5-ds.md. */
 #include "rom_ds_music.h"
 
 #include <stdlib.h>
@@ -23,7 +23,8 @@ typedef struct {
 	unsigned repeat, count;
 } Music;
 
-/* The SDAT's FAT, indexed by file number. */
+/* The SDAT's FAT, indexed by file number. The banks, then their wave
+ * archives in the same order, then the stream. The last two are the music's. */
 static const uint8_t *sound_file(const uint8_t *sdat, unsigned id) {
 	const uint8_t *fat = sdat + get32(sdat + 0x20);
 	return sdat + get32(fat + 12 + 16 * id);
@@ -463,10 +464,10 @@ static bool effect(Music *m, const Effects *e, const uint8_t *ssar, unsigned id,
 	return finish(m, starts, tracks, id, group, tracks == 1 ? row[9] : 0, 2u * row[7]);
 }
 
-static bool effects(Music *m, const uint8_t *sdat) {
+static bool effects(Music *m, const uint8_t *sdat, const RomDs *ds) {
 	Effects e;
 	const uint8_t *ssar = sound_file(sdat, BN5_DS_SFX_ARCHIVE);
-	if (!effect_bank(m, &e, sound_file(sdat, BN5_DS_SFX_BANK), sound_file(sdat, BN5_DS_SFX_WAVES))) return false;
+	if (!effect_bank(m, &e, sound_file(sdat, BN5_DS_SFX_BANK), sound_file(sdat, BN5_DS_SFX_BANK + ds->banks))) return false;
 	/* The next occupied row bounds this sequence, including any code
 	 * called after its final track. Voice calls start at the next bank. */
 	unsigned count = 0, prev = 0;
@@ -485,21 +486,21 @@ static bool effects(Music *m, const uint8_t *sdat) {
 /* DS-only recordings. The archive is still in the boot staging area.
  * Keep just the ranges and sequence timing. The Jukebox opens the
  * selected recording on demand. See docs/rom/bn5-ds.md. */
-static DsCall calls[BN5_DS_VOICE_COUNT];
+static DsCall calls[BN5_DS_JP_VOICE_COUNT];   /* the larger of the two editions */
 static DsRecordings recordings;
 
 const DsRecordings *rom_ds_recordings(void) { return &recordings; }
 
-static bool call_note(DsNote *note, const uint8_t *sdat, unsigned bank, unsigned program) {
+static bool call_note(DsNote *note, const uint8_t *sdat, const RomDs *ds, unsigned bank, unsigned program) {
 	const uint8_t *b = sound_file(sdat, BN5_DS_SFX_BANK + bank);
 	if (program >= get32(b + 56) || b[60 + 4 * program] != 1) return false;
 	const uint8_t *p = b + get16(b + 61 + 4 * program);
-	const uint8_t *waves = sound_file(sdat, BN5_DS_SFX_WAVES + bank);
+	const uint8_t *waves = sound_file(sdat, BN5_DS_SFX_BANK + ds->banks + bank);
 	if (get16(p + 2) || p[4] != 60 || get16(p) >= get32(waves + 56)) return false;
 	const uint8_t *sw = waves + get32(waves + 60 + 4 * get16(p));
 	unsigned bytes = 4 * (1 + get32(sw + 8));
 	if (sw[0] != 2 || sw[1] || !get16(sw + 2) || get16(sw + 6) != 1 || bytes <= 4 || bytes > UINT16_MAX) return false;
-	note->offset = BN5_DS_SDAT + (uint32_t)(sw + 12 - sdat);
+	note->offset = ds->sdat + (uint32_t)(sw + 12 - sdat);
 	note->bytes = (uint16_t)bytes;
 	note->rate = get16(sw + 2);
 	if (note->offset < recordings.voices.start) recordings.voices.start = note->offset;
@@ -507,18 +508,18 @@ static bool call_note(DsNote *note, const uint8_t *sdat, unsigned bank, unsigned
 	return true;
 }
 
-static bool index_calls(const uint8_t *sdat) {
+static bool index_calls(const uint8_t *sdat, const RomDs *ds) {
 	const uint8_t *ssar = sound_file(sdat, BN5_DS_SFX_ARCHIVE);
-	const uint8_t *stream = sdat + get32(sdat + 32) + 12 + 16 * BN5_DS_STREAM;
+	const uint8_t *stream = sdat + get32(sdat + 32) + 12 + 16 * (BN5_DS_SFX_BANK + 2 * ds->banks);
 	recordings = (DsRecordings){ .voices.start = BN5_DS_SIZE };
-	recordings.stream.start = BN5_DS_SDAT + get32(stream);
+	recordings.stream.start = ds->sdat + get32(stream);
 	recordings.stream.end = recordings.stream.start + get32(stream + 4);
 	unsigned count = 0;
 	for (unsigned i = 0; i < get32(ssar + 28); ++i) {
 		const uint8_t *row = ssar + 32 + 12 * i;
 		unsigned bank = get16(row + 4);
 		if (!bank || get32(row) == UINT32_MAX) continue;
-		if (count >= BN5_DS_VOICE_COUNT) return false;
+		if (count >= BN5_DS_JP_VOICE_COUNT) return false;
 		DsCall *call = &calls[count++];
 		*call = (DsCall){ .row = (uint16_t)i, .volume = row[6] };
 		const uint8_t *s = ssar + get32(ssar + 24) + get32(row);
@@ -527,30 +528,32 @@ static bool index_calls(const uint8_t *sdat) {
 			if (s[pos++] != 0x81 || call->count >= sizeof call->notes / sizeof *call->notes) return false;
 			unsigned program = variable(s, &pos);
 			DsNote *note = &call->notes[call->count++];
-			if (s[pos++] != 60 || s[pos++] != 127 || !call_note(note, sdat, bank, program)) return false;
+			if (s[pos++] != 60 || s[pos++] != 127 || !call_note(note, sdat, ds, bank, program)) return false;
 			note->gate = (uint16_t)variable(s, &pos);
 		}
 		if (!call->count || call->notes[call->count - 1].gate) return false;
 	}
-	if (count != BN5_DS_VOICE_COUNT) return false;
+	if (count != ds->calls) return false;
 	recordings.calls = calls;
+	recordings.count = (int)count;
 	return true;
 }
 
-bool rom_ds_music(uint8_t *view, const uint8_t *sdat) {
+bool rom_ds_music(uint8_t *view, const uint8_t *sdat, const RomDs *ds) {
 	Music *m = calloc(1, sizeof *m);
 	if (!m) return false;
 	m->d = view;
 	m->next = BN5_DS_SONGS + 4096;
 	m->sample = BN5_DS_SAMPLES;
-	uint32_t band = voices(m, sound_file(sdat, 123), sound_file(sdat, 206));
-	uint32_t credits = voices(m, sound_file(sdat, 124), sound_file(sdat, 207));
+	unsigned music = BN5_DS_SFX_BANK + ds->banks - 2, end = BN5_DS_SFX_BANK + 2 * ds->banks - 2;
+	uint32_t band = voices(m, sound_file(sdat, music), sound_file(sdat, end));
+	uint32_t credits = voices(m, sound_file(sdat, music + 1), sound_file(sdat, end + 1));
 	bool ok = band && credits;
 	for (unsigned i = 1; ok && i <= BN5_DS_LAST_MUSIC; ++i) {
 		unsigned file = i == 10 ? 1 : i > 10 ? i - 1 : i;
 		ok = sequence(m, sound_file(sdat, file), i, i == 29 ? credits : band);
 	}
-	if (ok) ok = effects(m, sdat) && index_calls(sdat);
+	if (ok) ok = effects(m, sdat, ds) && index_calls(sdat, ds);
 	free(m);
 	return ok;
 }

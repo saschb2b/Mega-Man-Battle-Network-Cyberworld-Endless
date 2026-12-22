@@ -31,7 +31,7 @@ Homebrew Launcherで使うなら、`cyberworld-endless.3dsx`を`sdmc:/3ds/`に�
 
 ## ROMとセーブ
 
-ROMは`sdmc:/3ds/cyberworld-endless/rom/`に置くか、3DSでGBAのゲームをよく置く場所（`sdmc:/roms/gba/`、`sdmc:/roms/`、`sdmc:/gba/`）にそのまま置いておきます。ファイル名は何でもかまいません。北米版の[[Battle_Network_5|エグゼ5（Double Team DS）]]と[[Battle_Network_4|エグゼ4（Red Sun または Blue Moon）]]のROMは、その横か、同じどれかのフォルダへ。ゲームが読んで確かめるぶん、起動が数秒長くなります。
+ROMは`sdmc:/3ds/cyberworld-endless/rom/`に置くか、3DSでGBAのゲームをよく置く場所（`sdmc:/roms/gba/`、`sdmc:/roms/`、`sdmc:/gba/`）にそのまま置いておきます。ファイル名は何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、その横か、同じどれかのフォルダへ。ゲームが読んで確かめるぶん、起動が数秒長くなります。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`は`sdmc:/3ds/cyberworld-endless/`にあります。
 
