@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-22
+* **Update**: code/layers.md (recount 0.29.2 after splitting the release checks’ flagged functions).
+
 ## 2026-12-21
 * **Create**: releases/v0.29.2.md (Bass side story and hotfixes). **Update**: releases/overview.md (link to 0.29.2), code/layers.md (release counts).
 * **Update**: devtools/dev-menu.md (opt-in and preview save), game/netcafe.md (visits, invitations, games, shelves and orders), game/last-one-back.md (Dad’s five assignments, the playable rescue drill and escorts), game/by-the-ducks.md (the walk in town), game/pet.md (Dex’s invitation and Dad’s assignment), rom/pet-and-second-screen.md (preview mail), world/home/lans-hp.md (the boardwalk, coffee ring and WC), design/language.md (implicit controls), design/shortcuts.md (local prompts), design/activities.md (guests’ games and Cafe Shift), engine/ui.md (inputs at the target), project/agent-guide.md (display review), rom/world.md (visitors, link animations and the practice strike), code/world.md (the guest list), code/gfx-and-audio.md (GutsMan’s animation pivot), code/director.md (conversation, play, books, music and rescue duty), code/layer.md (glances and bookmarks), code/net-and-map.md (café, washroom and moving sky), engine/emulation/memory.md (café scratch), engine/emulation/free-space.md (room budgets).
