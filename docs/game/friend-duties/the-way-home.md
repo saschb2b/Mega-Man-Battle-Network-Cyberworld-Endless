@@ -78,7 +78,7 @@ say so themselves in one line, before they start and for as long as you plan.
 | Sleepwalker | Walks on past any sign as long as it goes straight on. Only a wall wakes him up enough to read |
 | The parcel | To its address first, then home. The same signs both times |
 | The HeelNavis | Anywhere but where the sign points |
-| Two photographers | As the souvenir hunters, and they are never done either |
+| Two photographers | The same as "Just one more", and they are never done either |
 | The tour | Five guests. One stays behind at each fork without a sign |
 
 ## On this layer, with this map
@@ -93,8 +93,9 @@ first forks, pointing home) counts for less. Where a layer has no good question 
 next one comes. Where it has none for any of them Yai tests him on yesterday's map, one of three, and
 says so afterwards. "That was yesterday's map,sir." "WHAT!?"
 
-Measured over 300 layers of floor 4 and 251 of floor 13: 86% and 98% of them have a
-good round of their own, half of them for six habits or more. Nobody gets home without a sign, every answer the
+Measured over 300 layers each of floors 4 and 13: 86% and 98% of them have a
+good round of their own, half of them for six habits or more. On the other 41 and 7 it's yesterday's map, and
+no sign stays there. Nobody gets home without a sign, every answer the
 solver found brings everybody home, and of all the ways to put the signs up 6% work on floor 4 and 2% on floor 13.
 Three made-up players walked them all. One does nothing and never gets anybody home. One sees the answer and needs one walk.
 One starts with the first idea, now and then sees the answer and otherwise moves one sign after a walk: half
