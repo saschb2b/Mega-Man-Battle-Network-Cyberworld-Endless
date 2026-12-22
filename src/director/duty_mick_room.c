@@ -17,7 +17,7 @@ enum { EDGE_L = 16, EDGE_R = 224, EDGE_T = 40, EDGE_B = 134 };
 /* Row by row from the back corner, and the lane in front of each */
 enum { BACK = 56, ROW = 28, LANE = 14, ASIDE = 20, BEHIND = 9, FRONT = 150 };
 enum { RUN = 486, STROLL = 230, HOME = 300 };
-enum { LIT = 5, OPEN = 100, REST = 60, SPOTTED = 12, TALL = 3 };
+enum { LIT = 5, OPEN = 100, REST = 84, SPOTTED = 12, TALL = 3 };
 enum { CHEERING = 96, WRONG = 46, PUZZLED = 34, OFF = 262 };   /* the end: the hop, and tonight's Navi off home the wrong way first */
 
 static MickRoom M;
@@ -80,6 +80,9 @@ static MickPoint place(int spot) {
 }
 
 static bool in_open(const MickShy *s) { return s->way == WAY_PRESENT || s->way == WAY_MAP || s->way == WAY_SEAT; }
+
+/* A shadow wants room above it, and a sign nothing in front of it. */
+static bool roomy(const MickShy *s) { return s->way == WAY_HEEL || s->way == WAY_SIGN; }
 
 static bool taken(int spot) {
 	for (int i = 0; i < M.people; ++i)
@@ -194,7 +197,7 @@ static int refuge(const MickShy *s) {
 		if (d < 64) like -= 300;
 		if (k == s->spot || taken(k)) continue;
 		if (s->way == WAY_BROTHERS && beside(k) < 0) like -= 200;
-		if (s->way == WAY_HEEL) like += 90 * row_of(k);   /* (his shadow wants room above him) */
+		if (roomy(s)) like += 90 * row_of(k);
 		if (like > most) { most = like; best = k; }
 	}
 	return best;
@@ -304,7 +307,9 @@ static int braver(const MickShy *s, int d, int most) {
 
 void mick_dare(MickShy *s, int d, int most) {
 	int was = s->nerve;
-	if (d >= MICK_NEAR || M.closest != (int)(s - M.shy)) s->nerve -= 3;
+	bool away = d >= MICK_NEAR || M.closest != (int)(s - M.shy);
+	if (away && s->wince) --s->wince;
+	if (away) s->nerve -= 3;
 	else if (M.speed > FAST) {
 		if (!s->wince) tip(SAY_SLOWLY);
 		s->nerve -= 45;
@@ -455,10 +460,14 @@ void mick_room_play(uint32_t keys) {
 	nearest();
 	for (int i = 0; i < M.people; ++i) somebody(&M.shy[i]);
 	if (M.fright && M.tick == M.fright + 70) tip(SAY_NOT_AT);
+	if (M.tick == 11) audio_sfx(SFX_DESC_OPEN);   /* (click) */
 	if (M.tick == MICK_LENGTH - 600) tip(SAY_LOW);
 	if (!M.over && (M.tick == MICK_LENGTH || M.off == MICK_OFF) && !done) lights_out();
 	if (M.over) ++M.over;
-	else if (done || (dark && !on_the_way())) M.over = 1;
+	else if (done || (dark && !on_the_way())) {
+		M.over = 1;
+		if (!done) audio_sfx(SFX_DESC_CLOSE);
+	}
 	if (M.over == CHEERING && done) off_home();
 }
 
@@ -496,7 +505,7 @@ static int free_spot(const MickShy *s) {
 	for (int tries = 0;; ++tries) {
 		int k = in_open(s) ? MICK_SPOTS + mick_dice(5) : mick_dice(MICK_SPOTS);
 		MickPoint p = place(k);
-		if (s->way == WAY_HEEL && row_of(k) < MICK_ROWS - 1 && tries < 80) continue;
+		if (roomy(s) && row_of(k) < MICK_ROWS - 1 && tries < 80) continue;
 		if (!taken(k) && (mick_away(p.x, p.y - 12) > MICK_NEAR + 10 || tries > 40)) return k;
 	}
 }

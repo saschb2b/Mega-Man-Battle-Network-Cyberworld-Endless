@@ -174,7 +174,7 @@ static int cast(const MickRoom *m, Actor *a) {
 		bool behind = s->doing == SHY_HIDING && s->spot < MICK_SPOTS;
 		a[n++] = (Actor){ behind ? m->spot[s->spot].at.y * 4 - 1 : s->y * 4 / MICK_PX, A_SHY, i };
 	}
-	if (m->sign.y) a[n++] = (Actor){ m->sign.y * 4, A_SIGN, 0 };
+	if (m->sign.y) a[n++] = (Actor){ m->sign.y * 4 - 1, A_SIGN, 0 };
 	for (int i = 1; i < n; ++i) {
 		Actor t = a[i];
 		int j = i;

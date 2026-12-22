@@ -64,7 +64,7 @@ static void shadow_make(int face) {
 	gfx_draw_into(px, TALL_W, TALL_H, TALL_W * 4);
 	sprite_draw_into(sprite_get(SPR_NPC, face), 4, 0, TALL_W / 2, TALL_FOOT, 0, TIMES);
 	gfx_draw_into(NULL, 0, 0, 0);
-	for (int i = 0; i < TALL_W * TALL_H; ++i) if (px[i]) px[i] = 0x000008FFu;
+	for (int i = 0; i < TALL_W * TALL_H; ++i) if (px[i]) px[i] = 0xFFFFFFFFu;
 	H.texture = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING, TALL_W, TALL_H);
 	if (!H.texture) return;
 	SDL_UpdateTexture(H.texture, NULL, px, TALL_W * 4);
@@ -84,6 +84,13 @@ static void giant(const MickRoom *m, const MickShy *s, int x, int y) {
 	if (!H.tried) shadow_make(mick_face(m, s));
 	if (h <= 0 || !H.texture) return;
 	SDL_Rect dst = { x - TALL_W * h / TALL_H / 2, y - h * TALL_FOOT / TALL_H, TALL_W * h / TALL_H, h };
+	/* (a rim, or it would be black on black) */
+	SDL_SetTextureColorMod(H.texture, 176, 112, 255);
+	for (int k = 0; k < 4; ++k) {
+		SDL_Rect rim = { dst.x + (k % 2 ? 0 : k - 1), dst.y + (k % 2 ? k - 2 : 0), dst.w, dst.h };
+		SDL_RenderCopy(P.renderer, H.texture, NULL, &rim);
+	}
+	SDL_SetTextureColorMod(H.texture, 16, 4, 40);
 	SDL_RenderCopy(P.renderer, H.texture, NULL, &dst);
 }
 
@@ -100,11 +107,12 @@ static void glare(const MickRoom *m, const MickShy *s, int x, int y) {
 
 /* ---- the other eleven ---- */
 
-/* NOBODY HERE, and an arrow at him */
+/* NOBODY HERE, and an arrow at him. Or what the one who only wanted to
+ * sit down sits on. */
 void mick_sign(const MickRoom *m, int x, int y) {
 	const MickShy *s = &m->shy[MICK_WANTED - 1];
 	int w = look_caps_width("NOBODY") + 7, u = x + m->sign.x, v = y + m->sign.y;
-	if (s->way != WAY_SIGN && s->prize == 0) return;
+	if (m->tonight == WAY_SEAT) { object(STOOL, u, v, 0); return; }
 	fill_rect(u - 2, v - 8, 4, 9, LOOK_EXIT);
 	fill_rect(u - 1, v - 8, 2, 8, LOOK_METAL);
 	fill_rect(u - w / 2 - 1, v - 29, w + 2, 22, LOOK_EXIT);
@@ -118,14 +126,19 @@ void mick_sign(const MickRoom *m, int x, int y) {
 }
 
 static void parcel(int x, int y, int tick) {
+	int v = y - PARCEL_TOP;
 	object(PARCEL, x, y, tick);
-	for (int i = -1; i <= 1; i += 2) {
-		fill_rect(x + (i < 0 ? -9 : 1), y - PARCEL_TOP - 6, 8, 6, LOOK_EXIT);
-		fill_rect(x + (i < 0 ? -8 : 2), y - PARCEL_TOP - 5, 6, 4, LOOK_NEW_SHADE);
-		fill_rect(x + (i < 0 ? -7 : 4), y - PARCEL_TOP - 4, 2, 2, LOOK_NEW);
+	for (int i = 0; i < 2; ++i) {   /* a big bow, a loop and an end on either side */
+		int u = i ? x + 1 : x - 11;
+		fill_rect(u, v - 5, 10, 9, LOOK_EXIT);
+		fill_rect(u + 1, v - 4, 8, 7, LOOK_ORANGE);
+		fill_rect(u + 1 + 2 * i, v - 4, 6, 2, LOOK_PANEL_GOLD);
+		fill_rect(u + 3, v - 1, 4, 2, LOOK_EXIT);
+		fill_rect(i ? x + 2 : x - 6, v + 3, 4, 6, LOOK_EXIT);
+		fill_rect(i ? x + 3 : x - 5, v + 3, 2, 5, LOOK_ORANGE);
 	}
-	fill_rect(x - 2, y - PARCEL_TOP - 5, 4, 5, LOOK_EXIT);
-	fill_rect(x - 1, y - PARCEL_TOP - 4, 2, 3, LOOK_NEW);
+	fill_rect(x - 3, v - 4, 6, 8, LOOK_EXIT);
+	fill_rect(x - 2, v - 3, 4, 6, LOOK_PANEL_GOLD);
 }
 
 /* As he holds it: before his face, or a bit lower to see over it */
@@ -141,12 +154,11 @@ static void chart(int x, int y, bool look) {
 
 void mick_prop_behind(const MickRoom *m, const MickShy *s, int x, int y) {
 	if (s->way == WAY_HEEL) giant(m, s, x, y);
-	if (s->way == WAY_SEAT && s->doing == SHY_HIDING) object(STOOL, x, y, 0);
 }
 
 void mick_prop_before(const MickRoom *m, const MickShy *s, int x, int y) {
 	bool hiding = s->doing == SHY_HIDING || s->doing == SHY_RUNNING;
-	if (s->way == WAY_PRESENT && s->doing <= SHY_COMING) parcel(x, y - (hiding ? 5 : 29), m->tick);
+	if (s->way == WAY_PRESENT && s->doing <= SHY_COMING) parcel(x, y - (hiding ? 8 : 29), m->tick);
 	if (s->way == WAY_MAP && hiding) chart(x, y, s->clue == CLUE_EYES);
 }
 
@@ -166,7 +178,7 @@ static void humming(const MickRoom *m, const MickShy *s, int x, int y) {
 	if (d > MICK_FAR) { u = lx + (u - lx) * 44 / d; v = ly + (v - ly) * 44 / d; }
 	for (int k = 0; k < s->count; ++k) {
 		int t = (m->tick + 90 * k / s->count) % 90;
-		if (t < 70) note(x + u + 8 * k - 4 * s->count + (t / 14 % 2 ? 1 : -1), y + SDL_max(v - 4 * s->count - t / 6, 10));
+		if (t < 70) note(x + u + 8 * k - 4 * s->count + (t / 14 % 2 ? 1 : -1), y + SDL_max(v - 4 * s->count - t / 6, 18));
 	}
 }
 
@@ -191,7 +203,7 @@ void mick_prop_over(const MickRoom *m, const MickShy *s, int x, int y) {
 	switch (s->way) {
 	case WAY_ASLEEP: if (s->nerve < MICK_LOOK) snoring(m, x + 4, top - 6); break;
 	case WAY_SINGER: if (s->clue == CLUE_CALL) humming(m, s, x - s->x / MICK_PX, y - s->y / MICK_PX); break;
-	case WAY_GUIDE: if (s->count || (m->say == SAY_CALL && m->who == (int)(s - m->shy))) pennant(m, x + 12, top - 2); break;
+	case WAY_GUIDE: if (s->count || (m->say == SAY_CALL && m->who == (int)(s - m->shy))) pennant(m, x + mick_thing_half(m->spot[s->spot].thing) - 2, top + 9); break;
 	case WAY_HEEL: glare(m, s, x, y); break;
 	case WAY_PHOTO:
 		if (m->flash < 14) break;

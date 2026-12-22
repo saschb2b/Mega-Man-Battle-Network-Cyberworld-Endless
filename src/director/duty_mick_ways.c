@@ -239,6 +239,7 @@ void mick_way_begin(MickShy *s) {
 	MickRoom *m = mick_way_room();
 	s->timer = s->way == WAY_PHOTO ? 150 : 0;
 	if (s->way == WAY_PRESENT) { s->count = 0; s->legs = s->leg = 0; }
+	if (s->way == WAY_SEAT) m->sign = (MickPoint){ (int16_t)(s->x / MICK_PX), (int16_t)(s->y / MICK_PX) };   /* (his seat stays) */
 	if (s->way != WAY_SIGN) return;
 	MickPoint at = m->spot[s->spot].at;
 	s->side = at.x < 120 ? 1 : -1;

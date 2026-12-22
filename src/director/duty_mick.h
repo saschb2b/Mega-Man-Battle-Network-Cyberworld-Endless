@@ -64,7 +64,7 @@ typedef struct {
 	unsigned told;                      /* what has been said once and is enough */
 	bool moved, along, again;           /* the pad was touched; MegaMan hides too (his reply in the first story); not his first time */
 	struct { MickPoint at; int thing; } spot[MICK_SPOTS];
-	MickPoint sign;
+	MickPoint sign;                     /* NOBODY HERE, or what somebody sat on */
 	MickShy shy[MICK_MOST];
 } MickRoom;
 

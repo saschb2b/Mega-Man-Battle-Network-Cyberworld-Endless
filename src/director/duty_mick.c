@@ -2,6 +2,7 @@
  * search. The question, what came of it, and the NaviCust programs that
  * those who came out had with them. */
 #include "duty.h"
+#include <stdlib.h> /*TEMP*/
 
 #include "cafe_game.h"
 #include "director_state.h"
@@ -74,7 +75,8 @@ static void deal(int row) {
 	J.end = DUTY_NEVER;
 	J.n = programs(J.pick);
 	for (int i = 0; i < PATROL_PASSENGERS; ++i) homes += i != duty_lost() && duty_home(i);
-	mick_room_deal(duty_here(), duty_lost());
+	mick_room_deal(duty_here(), getenv("MICK_WAY") ? atoi(getenv("MICK_WAY")) : duty_lost()); /*TEMP*/
+	if (getenv("MICK_HOMES")) homes = 3; /*TEMP*/
 	mick_room_guests(along(), memory()[PLAYED] > 0, homes < 3 ? homes : 3);
 }
 

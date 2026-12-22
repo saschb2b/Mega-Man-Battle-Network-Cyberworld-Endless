@@ -10,7 +10,7 @@
 #include "gfx.h"
 #include "pet_look.h"
 
-enum { AIR = 14 };   /* frames of the jump before they run */
+enum { AIR = 14, SEATED_UP = 13 };   /* frames of the jump before they run; how high the one on his seat sits */
 
 void mick_navi(int face, int pal, int pose, int frame, int x, int y) {
 	Sprite *s = sprite_get(SPR_NPC, face);
@@ -63,6 +63,7 @@ static void walker(const MickRoom *m, const MickShy *s, int x, int y) {
 	bool there = s->leg >= s->legs;
 	switch (s->doing) {
 	case SHY_RUNNING: if (s->age < AIR) { jump = hop(s->age); pose = 4; } break;
+	case SHY_COMING: if (s->way == WAY_SEAT && s->age < 10) jump = SEATED_UP * (10 - s->age) / 10; break;
 	case SHY_SAFE: pose = 4; frame = 0; jump = cafe_cheer(s->age); break;
 	case SHY_SEATED:
 		mick_sit(face, pal, won ? 4 : turned(heard(m, s->x / MICK_PX)), u, v, won ? cafe_cheer(won + 5 * s->seat) : 0);
@@ -124,7 +125,7 @@ static void stander(const MickRoom *m, const MickShy *s, int x, int y) {
 	bool walks = s->way == WAY_PRESENT && s->leg < s->legs;
 	cafe_blob(u, v);
 	mick_prop_behind(m, s, u, v);
-	if (s->way == WAY_SEAT) mick_navi(face, 0, 4, 0, u, v - 13);
+	if (s->way == WAY_SEAT) mick_navi(face, 0, 4, 0, u, v - SEATED_UP);
 	else mick_navi(face, 0, walks ? 8 + s->face : 4, s->step / (5 * MICK_PX), u, v);
 	mick_prop_before(m, s, u, v);
 }
@@ -154,8 +155,7 @@ static void eyes(int x, int y, int how, int px, int py) {
 		fill_rect(u, y - h / 2, w, h, LOOK_TEXT);
 		if (how != THIN) for (int k = 0; k < 4; ++k) fill_rect(u + k % 2 * (w - 1), y - h / 2 + k / 2 * (h - 1), 1, 1, LOOK_EXIT);
 		int at = how == BIG ? 2 + px : px > 0 ? 2 : 1;
-		if (how == THIN) fill_rect(u + at, y - 1, 2, 2, LOOK_EXIT);
-		else fill_rect(u + at, y - 1 + py, 2, 3, LOOK_EXIT);
+		fill_rect(u + at, y - 1 + (how == THIN ? 0 : py), 2, how == BIG ? 3 : 2, LOOK_EXIT);
 	}
 }
 
@@ -174,7 +174,7 @@ static void glance(const MickRoom *m, const MickShy *s, int x, int y) {
 		v = m->spot[s->spot].at.y - mick_thing_top(m->spot[s->spot].thing) - 4;
 		if (out > 4) v = s->y / MICK_PX - 22;
 		u += s->side * out;
-	} else if (s->way == WAY_SEAT) v -= 13;
+	} else if (s->way == WAY_SEAT) v -= SEATED_UP;
 	if (dark) { if ((m->over + 23 * (int)(s - m->shy)) % 60 < 6) return; how = BIG; py = 0; }
 	else if (s->way == WAY_PRESENT) return;
 	else if (s->way == WAY_MAP && !look) return;
@@ -249,7 +249,7 @@ static void mega(const MickRoom *m, int x, int y) {
 void mick_front(const MickRoom *m, int x, int y) {
 	int won = mick_won(m), side = m->sneezed && m->tick - m->sneezed < 50 ? -1 : 0;
 	for (int i = 0, seat = 0; i < PATROL_PASSENGERS && seat < m->homes; ++i) {
-		if (!duty_home(i)) continue;
+		if (!duty_home(i) && !getenv("MICK_HOMES")) continue; /*TEMP*/
 		int u = guest_x(seat);
 		mick_sit(patrol_passenger_face(i), 0, won ? 4 : turned(heard(m, u)), x + u, y + MICK_FRONT, won ? cafe_cheer(won + 7 * ++seat) : 0);
 		if (!won) ++seat;
