@@ -408,9 +408,10 @@ static void place(Patrol *p) { glide_place(p); }
 /* The signs and whoever got home, Glide among them */
 static void draw(const Patrol *p, int x, int y, bool chat) {
 	int feet = p->people ? p->at[LEAD].y : 999;
+	bool on_with_it = chat || duty_stage_up() || how() != DUTY_NEVER;   /* (no key over his head on the way into the scene and out) */
 	glide_behind(p, x, y, -999, feet);
 	if (!p->people) return;
-	if (p->at[LEAD].x > -40 && p->at[LEAD].x < 280 && feet >= 0 && feet < 210) patrol_work_draw(p, x, y, chat);
+	if (p->at[LEAD].x > -40 && p->at[LEAD].x < 280 && feet >= 0 && feet < 210) patrol_work_draw(p, x, y, on_with_it);
 	glide_behind(p, x, y, feet, 999);
 }
 

@@ -377,16 +377,32 @@ enum { THEY, HE, SHE, WHO_STAYS, SPEAKERS };
 /* Whoever says it: his feet, how tall he is and half his width */
 typedef struct { int x, y, tall, half; } Mouth;
 
-static SDL_Rect bubble_at(const Mouth *m, int place, int w, int h) {
+static int longest_word(const char *s) {
+	int most = 0;
+	while (*s) {
+		char word[24];
+		size_t n = strcspn(s, " ");
+		snprintf(word, sizeof word, "%.*s", (int)n, s);
+		most = SDL_max(most, look_text_width(word));
+		s += n + (s[n] == ' ');
+	}
+	return most;
+}
+
+/* His words in that many lines, on one side of him */
+static SDL_Rect bubble_at(const Mouth *m, int place, const char *s, int lines) {
+	int most = look_text_width(s), wide = lines < 2 ? most : SDL_max(most / lines + 8, longest_word(s));
+	while (wide < most && wide < WIDE - 4 * MARGIN && look_wrapped_lines(s, wide + 2) > lines) wide += 4;
+	int w = wide + 2 * MARGIN, h = 13 * look_wrapped_lines(s, wide + 2) + 4;
 	SDL_Rect r = { m->x - w / 2, place < AT_LEFT ? m->y - m->tall - 5 - h : m->y + 9, w, h };
-	if (place == OVER_LEFT || place == UNDER_LEFT) r.x = m->x - w + 14;
-	if (place == OVER_RIGHT || place == UNDER_RIGHT) r.x = m->x - 14;
+	if (place == OVER_LEFT || place == UNDER_LEFT) r.x = m->x - w + 4;
+	if (place == OVER_RIGHT || place == UNDER_RIGHT) r.x = m->x - 4;
 	if (place == AT_LEFT || place == AT_RIGHT) {
 		r.x = place == AT_LEFT ? m->x - m->half - 5 - w : m->x + m->half + 5;
 		r.y = m->y - m->tall + 5;
 	}
-	int most = P.core_x + WIDE - EDGE - w;
-	r.x = r.x < P.core_x + EDGE ? P.core_x + EDGE : r.x > most ? most : r.x;
+	int right = P.core_x + WIDE - EDGE - w;
+	r.x = r.x < P.core_x + EDGE ? P.core_x + EDGE : r.x > right ? right : r.x;
 	return r;
 }
 
@@ -425,41 +441,27 @@ static void tail(int x, int y, int dx, int dy) {
 	}
 }
 
-static int longest_word(const char *s) {
-	int most = 0;
-	while (*s) {
-		char word[24];
-		size_t n = strcspn(s, " ");
-		snprintf(word, sizeof word, "%.*s", (int)n, s);
-		most = SDL_max(most, look_text_width(word));
-		s += n + (s[n] == ' ');
-	}
-	return most;
-}
-
-/* As wide as its words, in two lines once they are many, where it hides
- * the least. It stays on that side of him until he is done. */
+/* As wide as its words, or in two lines or three, where it hides the
+ * least. It stays on that side of him until he is done. */
 static void bubble(int who, const Mouth *m, const char *s) {
-	static struct { const char *s; int place, tick; } said[SPEAKERS];
-	int w = look_text_width(s), most = w;
-	if (w > WORDS_MOST) w = SDL_max(most / 2 + 8, longest_word(s));
-	while (w < most && w < WIDE - 4 * MARGIN && look_wrapped_lines(s, w + 2) > 2) w += 4;
-	int h = 13 * look_wrapped_lines(s, w + 2) + 4, least = 9999;
-	w += 2 * MARGIN;
-	SDL_Rect is = bubble_at(m, said[who].place, w, h);
-	if (said[who].s != s || (unsigned)(g->tick - said[who].tick) > 2 || (g->moved == 1 && hides(&is, m) > 60)) {
-		for (int k = 0; k < PLACES; ++k) {
-			SDL_Rect r = bubble_at(m, k, w, h);
-			int cost = 4 * k + hides(&r, m);
+	static struct { const char *s; int place, lines, tick; } said[SPEAKERS];
+	int first = look_text_width(s) > WORDS_MOST ? 2 : 1, least = 9999;
+	SDL_Rect r = bubble_at(m, said[who].place, s, said[who].lines);
+	if (said[who].s != s || (unsigned)(g->tick - said[who].tick) > 2 || (g->moved == 1 && hides(&r, m) > 60)) {
+		for (int k = 0; k < PLACES * (4 - first); ++k) {
+			int lines = first + k / PLACES;
+			SDL_Rect it = bubble_at(m, k % PLACES, s, lines);
+			int cost = 4 * (k % PLACES) + 40 * (lines - first) + hides(&it, m);
 			if (cost >= least) continue;
 			least = cost;
-			said[who].place = k;
+			r = it;
+			said[who].place = k % PLACES;
+			said[who].lines = lines;
 		}
 		said[who].s = s;
 	}
 	said[who].tick = g->tick;
 	int place = said[who].place;
-	SDL_Rect r = bubble_at(m, place, w, h);
 	if (r.y < P.core_y + EDGE) r.y = P.core_y + EDGE;
 	fill_rect(r.x, r.y - 1, r.w, r.h + 2, LOOK_EXIT);
 	fill_rect(r.x - 1, r.y, r.w + 2, r.h, LOOK_EXIT);
