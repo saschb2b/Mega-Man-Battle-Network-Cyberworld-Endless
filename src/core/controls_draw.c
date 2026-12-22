@@ -225,7 +225,7 @@ static void cell_draw(int x, int y, const char *words, bool focus) {
 }
 
 static void rows_draw(int x0, int y0) {
-	static const char *const names[ROWS] = { "A and B", "D-PAD", "A", "B", "L", "R", "START", "SELECT", "FAST" };
+	static const char *const names[ROWS] = { "A and B", "D-PAD", "A", "B", "L", "R", "START", "SELECT", "FAST", "CAPSULE" };
 	bool idle = !C.ask && !C.confirm;
 	/* (the cursor's slot under every row's words, so none is covered) */
 	if (idle && C.row < ROWS && C.row != ROW_PRESET)
@@ -251,7 +251,7 @@ static void rows_draw(int x0, int y0) {
 
 void controls_describe(FILE *f) {
 	if (!C.open) return;
-	static const char *const rows[] = { "preset", "dpad", "a", "b", "l", "r", "start", "select", "fast" };
+	static const char *const rows[] = { "preset", "dpad", "a", "b", "l", "r", "start", "select", "fast", "capsule" };
 	static const char *const items[ITEMS] = { "setall", "defaults", "done" }, *const asks[] = { "none", "slot", "dpad", "all" };
 	char bound[32] = "-";
 	int gba = C.row == ROW_DPAD ? 0 : controls_gba_of(C.row);
@@ -279,7 +279,7 @@ static void note_words(char *s, size_t n) {
 	if (C.said_t > 0) snprintf(s, n, "%s", C.said);
 	else if (C.row == ROW_PRESET) snprintf(s, n, "%s", padmap_preset_about(C.family, C.style, padmap_preset_of(&C.pads, C.family)));
 	else if (C.row == ROW_DPAD) snprintf(s, n, "%s: the D-pad's %s, way by way", a, C.col == SLOT_MAIN ? "MAIN" : "ALSO");
-	else if (gba == PAD_FAST) snprintf(s, n, "%s: fast forward's %s %s", a, C.col == SLOT_MAIN ? "MAIN" : "ALSO", C.tab == TAB_PAD ? "button" : "key");
+	else if (gba >= PAD_GBA) snprintf(s, n, "%s: %s %s %s", a, gba == PAD_FAST ? "fast forward's" : "the capsule's", C.col == SLOT_MAIN ? "MAIN" : "ALSO", C.tab == TAB_PAD ? "button" : "key");
 	else if (gba >= 0) snprintf(s, n, "%s: give %s its %s %s", a, padmap_gba_name(gba), C.col == SLOT_MAIN ? "MAIN" : "ALSO", C.tab == TAB_PAD ? "button" : "key");
 	else if (C.item == ITEM_SETALL) snprintf(s, n, "Asks for every button in turn");
 	else if (C.item == ITEM_DEFAULTS) snprintf(s, n, "The %s as it came", C.tab == TAB_PAD ? "controller" : "keyboard");

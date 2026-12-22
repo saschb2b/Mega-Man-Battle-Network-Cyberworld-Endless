@@ -170,7 +170,7 @@ MANY = {
         ('expect', 'duel=fought'),            # once a layer
         ('expect', 'duelnext=No-hit race'),
         ('until', 'emblemnotice=Quick draw', 90),
-        ('do', 'hold START 24; wait 15'),
+        ('do', 'press CAPSULE; wait 20'),
         ('expect', 'screen=navi-log'),
         ('expect', 'award=Quick draw'),
         ('restart', '--scene title'),
@@ -251,7 +251,7 @@ MANY = {
         ('expect', 'emblemnotice=off'),
         ('repeat', 'press A; wait 30', 'chat=closed', 20),
         ('until', 'emblemnotice=Clearance', 90),
-        ('do', 'hold START 24; wait 15'),
+        ('do', 'press CAPSULE; wait 20'),
         ('expect', 'award=Clearance'),
         ('do', 'press A; wait 10'),
         ('expect', 'duelchat~We beat the real'),

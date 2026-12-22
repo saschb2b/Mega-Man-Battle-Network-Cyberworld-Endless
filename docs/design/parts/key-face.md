@@ -12,7 +12,7 @@ variants:
   chip-pad: [81, 77, 19, 18, ["Controller · RB", "パッド・RB"]]
   route: [127, 14, 21, 18, ["Other tab · E", "別のタブ・E"]]
   revisit: [30, 14, 21, 18, ["Return tab · Q", "戻るタブ・Q"]]
-  emblem: [159, 115, 18, 15, ["Hold to inspect", "長押しで確認"]]
+  emblem: [163, 4, 13, 13, ["Open the Navi Log on it", "ナビログで確認"]]
   den: [11, 130, 19, 19, ["Action beside the hint", "説明のそばの操作"]]
   gift: [81, 77, 19, 18, ["Reroll · memory selected", "引き直し・メモリ"]]
   program: [81, 77, 19, 18, ["Reroll · program selected", "引き直し・プログラム"]]

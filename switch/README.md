@@ -25,7 +25,7 @@ signed title.
   `sdmc:/switch/cyberworld-endless/`.
 - The GBA's buttons are on the Switch's buttons of the same names: A, B,
   L and R, Plus for START and Minus for SELECT, the D-pad or the left
-  stick; Options' Controls moves them.
+  stick. X opens the Data Capsule. Options' Controls moves them.
 - Online is as on every system: the gate in Lan's HP, the Net Square,
   NetBattles, trades and the DeepNet, over the console's own Wi-Fi.
 - HOME closes it as any homebrew; a run is kept where MegaMan stands.

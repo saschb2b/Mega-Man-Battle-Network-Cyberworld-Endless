@@ -115,7 +115,7 @@ class Atlas(unittest.TestCase):
             self.assertNotIn('examples:', (out / 'access.md').read_text(encoding='utf-8'))
             part = out / 'parts/key-face.md'
             self.assertIn('../index.html#key-face', part.read_text(encoding='utf-8'))
-            self.assertNotIn('examples:', (out / 'parts/field-notice.md').read_text(encoding='utf-8'))
+            self.assertNotIn('examples:', (out / 'parts/data-capsule.md').read_text(encoding='utf-8'))
             ui_design.export(out, self.data)
             self.assertIn('../index.html#components/key-face', part.read_text(encoding='utf-8'))
             palette = (out / 'palette.md').read_text(encoding='utf-8')

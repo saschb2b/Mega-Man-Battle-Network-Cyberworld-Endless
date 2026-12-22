@@ -120,18 +120,17 @@ and the clocks in Records.
 ### The Emblem as a shortcut
 
 The [PS5 notification](https://www.playstation.com/en-us/support/account/manage-notifications-ps5/)
-shows the PS button when it can expand. The PET has no spare button.
-A brief hold of START (18 displayed frames) follows the emblem. A tap
-still opens the PET. The mapped button lights during the hold and a
-gold line fills under the emblem. On touchscreens the notice itself
-says TAP. B returns to the field. Leaving the notice alone keeps the
-emblem unread.
+shows the PS button when it can expand. A new Emblem comes up on the
+[Data Capsule](../data-capsule.md) with the capsule's own button over LOG,
+and the button or a tap opens it. B returns to the field. Leaving it alone
+keeps the emblem unread. Until 22 December 2026 the notice stood at the
+lower left and took a held START, since the PET had no button to spare.
 
-The lower left of the field leaves the HP display and the area name
-clear. The socket slides in with the grade and name. One chime
-sounds. The notice lasts three seconds. It waits through a battle,
-speech, an incoming palette announcement and [Request Clear](../../world/home/jobs.md). Multiple emblems earned
-together share one chime and a count. The name and picture belong
+The socket holds the emblem beside its name. One chime sounds, and it
+stays for three and a half seconds. It waits through a battle, speech, an
+incoming palette announcement and [Request Clear](../../world/home/jobs.md),
+and comes again where a battle or a chat cut it short. Multiple emblems
+earned together share one chime and a count. The name and picture belong
 to the first of that group in log order. The shortcut takes you to
 that exact space even with older emblems unread. At the end of a run,
 RECORDS uses its information box and SELECT for the same shortcut.

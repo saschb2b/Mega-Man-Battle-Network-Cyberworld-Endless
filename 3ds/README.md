@@ -61,7 +61,7 @@ GBA core alone takes longer than a frame there.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `sdmc:/3ds/cyberworld-endless/`.
 - The 3DS's buttons are the GBA's: A, B, L, R, START, SELECT, and the D-Pad
-  or the Circle Pad. HOME pauses as for any game.
+  or the Circle Pad. Y opens the Data Capsule. HOME pauses as for any game.
 - Options' Display has **3D depth**, on as it comes (`depth_3d`): the 3D slider
   gives the picture depth, the world back into the screen row by row, the
   HUD at the screen (docs/engine/stereo.md).

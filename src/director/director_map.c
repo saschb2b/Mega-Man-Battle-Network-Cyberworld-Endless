@@ -366,18 +366,23 @@ static void map_mystery(const MapView *m) {
 }
 
 /* L's overlay of the counters, through its words and a few seconds after
- * (seen.counts_a): in the corner note's box, opposite the HP box. */
+ * (seen.counts_a): opposite the HP box. */
 void director_draw_counts(void) {
 	int a = seen.counts_a, w = a ? md_counts_bold(0, 0, 0) : 0;
 	if (!w) return;
 	w += 8;
-	int x = P.core_x + 240 - w - 3, y = P.core_y + 3 + cinema_note_height();
+	int x = P.core_x + 240 - w - 3, y = P.core_y + 3;
 	fill_rect(x, y, w, TEXT_H + 4, rgba(0, 16, 40, (Uint8)(170 * a / 255)));
 	fill_rect(x, y + TEXT_H + 3, w, 1, rgba(120, 248, 255, (Uint8)(200 * a / 255)));
 	md_counts_bold(x + 4, y + 2, a);
 }
 
-int director_counts_bottom(void) { return seen.counts_a && md_counts_bold(0, 0, 0) ? 3 + cinema_note_height() + TEXT_H + 4 : 0; }
+int director_counts_bottom(void) { return seen.counts_a && md_counts_bold(0, 0, 0) ? 3 + TEXT_H + 4 : 0; }
+
+int director_counts_left(void) {
+	int w = seen.counts_a ? md_counts_bold(0, 0, 0) : 0;
+	return w ? 240 - w - 8 - 3 : 240;
+}
 
 /* The layer's place name directly in the PET header band's heavy capitals
  * (no redundant "NET MAP" word, no cramped small-caps pill). */

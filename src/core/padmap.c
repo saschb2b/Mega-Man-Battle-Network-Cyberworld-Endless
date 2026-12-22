@@ -13,7 +13,7 @@ static const char *const input_names[PAD_INPUTS] = {
 	"-leftx", "+leftx", "-lefty", "+lefty", "-rightx", "+rightx", "-righty", "+righty",
 	NULL, "lefttrigger", NULL, "righttrigger",
 };
-static const char *const gba_names[PAD_ROWS] = { "UP", "DOWN", "LEFT", "RIGHT", "A", "B", "L", "R", "START", "SELECT", "FAST" };
+static const char *const gba_names[PAD_ROWS] = { "UP", "DOWN", "LEFT", "RIGHT", "A", "B", "L", "R", "START", "SELECT", "FAST", "CAPSULE" };
 static const char *const family_names[PAD_FAMILIES] = { "pad", "nintendo", "joystick" };
 
 /* (ASCII, either case: the files are written by hand too) */
@@ -172,6 +172,7 @@ void padmap_default_family(PadMap *m, int family) {
 		set_row(r[8], 9, 11);
 		set_row(r[9], 8, 10);
 		memset(r[PAD_FAST], PAD_NONE, PAD_PER);
+		set_row(r[PAD_CAPSULE], 3, PAD_NONE);
 		return;
 	}
 	set_row(r[0], PAD_DPUP, PAD_AXIS(1, false));
@@ -189,6 +190,8 @@ void padmap_default_family(PadMap *m, int family) {
 	/* (the right trigger, as Chrono Cross's remaster speeds up on R2, and
 	 * the right stick's press beside it) */
 	set_row(r[PAD_FAST], PAD_RIGHTTRIGGER, PAD_RIGHTSTICK);
+	/* (the top one, on a pad named by its places and on Nintendo's) */
+	set_row(r[PAD_CAPSULE], family == PAD_FAMILY_NINTENDO ? PAD_X : PAD_Y, PAD_NONE);
 }
 
 void padmap_default(PadMap *m) {
@@ -223,7 +226,7 @@ void padmap_bind(PadMap *m, int family, int gba, int input) {
 	uint8_t old[PAD_PER];
 	memcpy(old, m->in[family][gba], PAD_PER);
 	/* (a GBA button whose only input it is, with none of `gba`'s to take
-	 * in its place: fast forward's had none) */
+	 * in its place: one of the engine's own had none) */
 	bool gives = false;
 	for (int i = 0; i < PAD_PER; ++i) gives |= old[i] != PAD_NONE && old[i] != input;
 	for (int g = 0; g < PAD_GBA && !gives; ++g)
@@ -231,7 +234,7 @@ void padmap_bind(PadMap *m, int family, int gba, int input) {
 	set_row(m->in[family][gba], input, PAD_NONE);
 	for (int g = 0; g < PAD_ROWS; ++g) {
 		uint8_t *row = m->in[family][g];
-		if (g == gba || !take_out(row, input) || row[0] != PAD_NONE || g == PAD_FAST) continue;
+		if (g == gba || !take_out(row, input) || row[0] != PAD_NONE || g >= PAD_GBA) continue;
 		/* (left with nothing: what `gba` had, so the two swapped) */
 		int k = 0;
 		for (int i = 0; i < PAD_PER; ++i)
@@ -258,7 +261,7 @@ int padmap_set_slot(PadMap *m, int family, int gba, int slot, int input) {
 		}
 	int old = slot < n ? row[slot] : PAD_NONE;
 	/* a GBA button whose only input it is gives it up for the one
-	 * replaced, or, with none replaced, keeps it (fast forward's may go) */
+	 * replaced, or, with none replaced, keeps it (the engine's own may go) */
 	for (int g = 0; g < PAD_GBA; ++g)
 		if (g != gba && padmap_count(m, family, g) == 1 && m->in[family][g][0] == input && old == PAD_NONE) return PAD_SLOT_REFUSED;
 	int from = PAD_SLOT_ALONE;
@@ -274,7 +277,7 @@ int padmap_set_slot(PadMap *m, int family, int gba, int slot, int input) {
 bool padmap_clear_slot(PadMap *m, int family, int gba, int slot) {
 	if (family < 0 || family >= PAD_FAMILIES || gba < 0 || gba >= PAD_ROWS) return false;
 	int n = padmap_count(m, family, gba);
-	if (slot < 0 || slot >= n || (n < 2 && gba != PAD_FAST)) return false;
+	if (slot < 0 || slot >= n || (n < 2 && gba < PAD_GBA)) return false;
 	take_out(m->in[family][gba], m->in[family][gba][slot]);
 	return true;
 }
@@ -382,12 +385,12 @@ static bool parse_line(char *s, PadMap *m, int *family, char *errors, int size, 
 	return *family < 0 || parse_inputs(eq + 1, m->in[*family][gba], *family, errors, size, line);
 }
 
-/* Fast forward's inputs that a GBA button has too, taken from it (a file
- * from before it gave the right trigger to R) */
-static void fast_apart(PadMap *m) {
-	for (int f = 0; f < PAD_FAMILIES; ++f)
-		for (int g = 0; g < PAD_GBA; ++g)
-			for (int i = 0; i < PAD_PER && m->in[f][g][i] != PAD_NONE; ++i) take_out(m->in[f][PAD_FAST], m->in[f][g][i]);
+/* Button `own`'s inputs, of the engine's own, that a button before it has
+ * too, taken from it (a file from before fast forward gave the right
+ * trigger to R) */
+static void own_apart(PadMap *m, int family, int own) {
+	for (int g = 0; g < own; ++g)
+		for (int i = 0; i < PAD_PER && m->in[family][g][i] != PAD_NONE; ++i) take_out(m->in[family][own], m->in[family][g][i]);
 }
 
 int padmap_parse(const char *text, PadMap *m, char *errors, int size) {
@@ -402,7 +405,8 @@ int padmap_parse(const char *text, PadMap *m, char *errors, int size) {
 		if (!parse_line(buf, m, &family, errors, size, ++line)) ++bad;
 		text = nl ? nl + 1 : NULL;
 	}
-	fast_apart(m);
+	for (int f = 0; f < PAD_FAMILIES; ++f)
+		for (int own = PAD_GBA; own < PAD_ROWS; ++own) own_apart(m, f, own);
 	return bad;
 }
 

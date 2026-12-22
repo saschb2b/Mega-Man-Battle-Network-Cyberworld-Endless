@@ -4115,7 +4115,32 @@ static void check_touch(const char *what, int sw, int sh, float dpi, int shape) 
 		"%s: nearer A, a thumb from B does not reach A", what);
 }
 
+/* No control on the capsule at rest (src/director/capsule.h) nor where a
+ * finger lands beside it, in either hand, small touch handhelds' screens
+ * too, where the controls stand over the picture */
+static void check_capsule_clear(int sw, int sh, float dpi, bool left) {
+	TouchScreen s;
+	touch_screen_for(sw, sh, dpi, &s);
+	TouchPrefs p;
+	touch_prefs_default(&p);
+	p.left_handed = left;
+	TouchLayout t;
+	touch_layout_for(&s, &p, &t);
+	float px = (float)s.pw / 240;
+	TouchBox capsule = { s.px + s.pw / 2.f, (float)s.py + 12 * px, 44 * px, 24 * px };
+	for (int c = 0; c < TOUCH_CONTROLS; ++c) {
+		CHECK(!boxes_meet(&t.box[c], &capsule), "%dx%d%s: touch control %d covers the capsule", sw, sh, left ? ", left-handed" : "", c);
+		if (c != TOUCH_MENU) CHECK(!boxes_meet(&t.box[c], &t.box[TOUCH_MENU]), "%dx%d%s: MENU overlaps touch control %d", sw, sh, left ? ", left-handed" : "", c);
+	}
+}
+
 static void test_touch(void) {
+	static const int screens[][3] = {
+		{ 640, 480, 230 }, { 720, 480, 230 }, { 960, 640, 330 }, { 720, 720, 290 }, { 960, 720, 320 }, { 1280, 960, 330 }, { 960, 540, 230 }, { 1000, 1000, 320 },
+		{ 1024, 768, 160 }, { 1620, 1080, 380 }, { 1280, 720, 300 }, { 1080, 2400, 420 }, { 2400, 1080, 420 }, { 1536, 2048, 320 },
+	};
+	for (size_t i = 0; i < sizeof screens / sizeof *screens; ++i)
+		for (int left = 0; left < 2; ++left) check_capsule_clear(screens[i][0], screens[i][1], (float)screens[i][2], left);
 	check_upright_fill("a phone upright (1080x2400)", 1080, 2400, 420, 0);
 	check_upright_fill("an iPhone upright (1179x2556)", 1179, 2556, 460, 0);
 	check_upright_fill("a phone upright (1344x2992)", 1344, 2992, 480, 0);
@@ -4502,6 +4527,21 @@ static void test_padmap(void) {
 		padmap_bits(&back, PAD_FAMILY_XBOX, PAD_RIGHTTRIGGER) == BTN_R && padmap_bits(&back, PAD_FAMILY_XBOX, PAD_RIGHTSTICK) == BTN_FAST,
 		"an older pad.ini's right trigger went to fast forward");
 	CHECK(padmap_parse("[pad]\nFAST =\n", &back, said, sizeof said) == 0 && padmap_count(&back, PAD_FAMILY_XBOX, PAD_FAST) == 0, "FAST = with none not read");
+	/* the capsule: the top face button by its place, on every family; it may
+	 * have none, and an older pad.ini's Y or X stays the GBA button's */
+	padmap_default(&back);
+	CHECK(padmap_bits(&back, PAD_FAMILY_XBOX, PAD_Y) == BTN_CAPSULE && padmap_bits(&back, PAD_FAMILY_NINTENDO, PAD_X) == BTN_CAPSULE &&
+		padmap_bits(&back, PAD_FAMILY_RAW, 3) == BTN_CAPSULE, "the capsule's defaults are off");
+	CHECK(padmap_gba("capsule") == PAD_CAPSULE && !strcmp(padmap_gba_name(PAD_CAPSULE), "CAPSULE"), "the capsule is misnamed");
+	CHECK(padmap_parse("[pad]\nA = a, y\n[nintendo]\nSELECT = back, x\n", &back, said, sizeof said) == 0 &&
+		padmap_bits(&back, PAD_FAMILY_XBOX, PAD_Y) == BTN_A && padmap_count(&back, PAD_FAMILY_XBOX, PAD_CAPSULE) == 0 &&
+		padmap_bits(&back, PAD_FAMILY_NINTENDO, PAD_X) == BTN_SELECT && padmap_count(&back, PAD_FAMILY_NINTENDO, PAD_CAPSULE) == 0,
+		"an older pad.ini's Y or X went to the capsule");
+	CHECK(padmap_parse("[pad]\nCAPSULE =\n", &back, said, sizeof said) == 0 && padmap_count(&back, PAD_FAMILY_XBOX, PAD_CAPSULE) == 0 &&
+		padmap_bits(&back, PAD_FAMILY_XBOX, PAD_RIGHTTRIGGER) == BTN_FAST, "CAPSULE = with none not read");
+	padmap_default(&back);
+	CHECK(padmap_set_slot(&back, PAD_FAMILY_XBOX, PAD_CAPSULE, 0, PAD_RIGHTTRIGGER) == PAD_FAST && padmap_bits(&back, PAD_FAMILY_XBOX, PAD_RIGHTTRIGGER) == BTN_CAPSULE,
+		"the capsule did not take fast forward's trigger");
 	/* pad.ini: written, read back the same, nothing said */
 	static char text[8192], errors[1024];
 	padmap_bind(&m, PAD_FAMILY_XBOX, 6, PAD_AXIS(3, false));
@@ -10511,6 +10551,12 @@ int main(int argc, char **argv) {
 		test_jobs();
 		test_new_jobs();
 		test_achievements();
+		printf("%d failed\n", failures);
+		return failures != 0;
+	}
+	if (argc == 2 && !strcmp(argv[1], "--input")) {
+		test_touch();
+		test_padmap();
 		printf("%d failed\n", failures);
 		return failures != 0;
 	}

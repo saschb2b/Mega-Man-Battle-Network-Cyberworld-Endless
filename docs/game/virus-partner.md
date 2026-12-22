@@ -43,16 +43,18 @@ pairs a short message with an image. Here the same portrait connects
 two places.
 
 BN6 gives its Virus Data message in the battle results. Once the layer
-is clear, a little BtlrCard window shows the new family and the count.
-A shaft of light takes the virus off the grid and puts it on the grass
+is clear, the [Data Capsule](data-capsule.md) grows into a little window
+with the new family and the BtlrCard's count. A shaft of light takes the
+virus off the grid and puts it on the grass
 by the trees. The landing names the new habitat under the family name.
 A hop and a heart finish the arrival. The card cue, warp and landing sound come from BN6. The player
 can walk the whole time.
 
 The sequence takes 148 visible frames, about two and a half seconds.
-The map, a conversation, a battle or an earlier song find can take
-the picture back and pause the clock. Only newly set family bits queue
-a visit. The two starters, a repeat Rare and a restored card skip it.
+The map, a conversation or a battle can take the picture back. Before the
+landing it then plays again from the card once MegaMan is free. Only newly
+set family bits queue a visit. The two starters, a repeat Rare and a
+restored card skip it.
 The profile already has the family when the picture starts. A quit
 during the warp keeps the resident without replaying the animation.
 

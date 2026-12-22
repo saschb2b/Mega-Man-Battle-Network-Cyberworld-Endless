@@ -7,7 +7,7 @@
 
 #include "achievements.h"
 #include "audio.h"
-#include "cinema.h"
+#include "capsule_text.h"
 #include "director.h"
 #include "director_jobs.h"
 #include "emu.h"
@@ -60,9 +60,9 @@ static void leave(bool take) {
 	flag_set(JOB_HELD_FLAG);
 	home_jobs_flag(JOB_TAKE_FLAG + k);
 	audio_sfx(SFX_CONFIRM);
-	char text[48];
-	snprintf(text, sizeof text, "Accepted: %s", job_bbs_title(&run.job));
-	cinema_note(text, 120);
+	CapsuleLine line = { .label = capsule_accepted };
+	SDL_strlcpy(line.text, job_bbs_title(&run.job), sizeof line.text);
+	capsule_say("accepted", &line, 150);
 }
 
 void director_requests_keys(uint32_t keys) {
