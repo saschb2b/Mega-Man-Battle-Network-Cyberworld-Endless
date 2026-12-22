@@ -158,7 +158,7 @@ static uint32_t frame_keys(void) {
 static void after_frame(void) {
 	if (save_masked()) return;
 	TIMED("online", online_visit_update());
-	if (online_visit_away()) { TIMED("second", second_update()); emu_debug_frame(); return; }
+	if (online_visit_away()) { pet_away(); TIMED("second", second_update()); emu_debug_frame(); return; }
 	director_see();
 	director_update();
 	director_lab_watch();
@@ -288,6 +288,7 @@ static bool frame_goes_on(int i, int speed) {
  * Jukebox) and no other core sounds (a NetBattle from the Net Square) */
 static void held(void) {
 	music_fast_held();
+	pet_held();
 	if (!pet_plays_music() && !online_visit_held() && !online_visit_waiting()) music_carry_held();
 }
 
@@ -296,7 +297,7 @@ static void held(void) {
  * engine's MP2K while it runs (audio.h, music_fast_update) */
 static void fast_step(bool dev_fast) {
 	if (!dev_fast) fast_forward_update();
-	/* Beach Day already runs at normal speed on the engine's MP2K. */
+	/* The garden's and the run's songs already run at normal speed on the engine's MP2K. */
 	music_fast_update(!dev_fast && fast_forward_running() && !pet_plays_music());
 }
 
@@ -400,6 +401,7 @@ static void overlays_draw(void) {
 	TIMED("archive", director_draw_archive());
 	TIMED("counts", director_draw_counts());
 	TIMED("fast forward", fast_forward_draw());
+	TIMED("song", pet_draw_song());
 	TIMED("bug note", director_draw_bug_note());
 	TIMED("duel", director_draw_duel());
 	TIMED("opbattle", director_draw_op_battle());

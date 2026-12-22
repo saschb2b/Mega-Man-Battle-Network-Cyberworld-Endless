@@ -36,6 +36,8 @@ extern const char *const jukebox_mode_names[3];
 extern const char jukebox_title[], jukebox_empty[];
 extern const char *const jukebox_find[3];
 extern const char jukebox_now_label[], jukebox_idle_label[];
+/* on the run's pill at home, before the song's name (src/director/run_music.c) */
+extern const char jukebox_next_label[];
 /* "No. 13" as the card shows a song's number */
 void jukebox_number_words(char *out, int n, int song);
 /* Completed loops alongside the elapsed time. Empty on the first pass. */

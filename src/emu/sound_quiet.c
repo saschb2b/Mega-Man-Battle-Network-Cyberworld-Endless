@@ -24,12 +24,42 @@ static bool loaded;
 /* (the music away in the engine, as it was when the shares were taken) */
 static volatile bool away;
 static bool away_taken;
+/* (the songs whose place the PET's takes, and as the tracks were told) */
+static volatile uint32_t songs_away[2];
+static uint32_t songs_taken[2];
+
+/* (whether the game's player holds one of them now, in the hook) */
+static bool song_away(void) {
+	uint32_t a = songs_away[0], b = songs_away[1];
+	if (!a && !b) return false;
+	uint32_t song = hook_read32(BN6_MUSIC_PLAYER);
+	return song && (song == a || song == b);
+}
+
+/* what the player of the track at `t` is heard at */
+static int share_of(uint32_t t) {
+	bool music = t >= music_lo && t < music_hi;
+	return music && song_away() ? 0 : shares[music ? 0 : 1];
+}
+
+/* A note a silenced player has just begun on the PSG: no attack of its
+ * own. BN6 starts one at volume 0 with the PSG's envelope stepping up, and
+ * at 64 Hz that reaches 1 of 15 before BN6's next frame holds the note at
+ * the volume it works out, none: a tick on the right at every note */
+static HookAct cgb_sound(HookRegs *r, void *user) {
+	(void)r;
+	(void)user;
+	for (uint32_t i = 0, c = BN6_SOUND_CGB_CHANS; i < BN6_CGB_CHAN_COUNT; ++i, c += BN6_CHAN_SIZE)
+		if ((hook_read8(c + BN6_CHAN_STATUS) & BN6_CHAN_START) && !share_of(hook_read32(c + BN6_CHAN_TRACK)))
+			hook_write8(c + BN6_CHAN_ATTACK, 0);
+	return HOOK_CONTINUE;
+}
 
 /* (on the core's thread where it has one) */
 static HookAct vol_pit_set(HookRegs *r, void *user) {
 	(void)user;
 	uint32_t t = r->r[1];
-	int share = shares[t >= music_lo && t < music_hi ? 0 : 1];
+	int share = share_of(t);
 	if (share >= SOUND_SHARE_ALL) return HOOK_CONTINUE;
 	uint8_t flags = hook_read8(t + BN6_TRACK_FLAGS);
 	if (!(flags & BN6_TRACK_VOL_SET)) return HOOK_CONTINUE;
@@ -74,7 +104,7 @@ void sound_quiet_install(void) {
 		music_lo = tracks[p];
 		music_hi = music_lo + counts[p] * BN6_TRACK_SIZE;
 	}
-	installed = music_hi > music_lo && emu_hook(BN6_M4A_TRK_VOL_PIT_SET, vol_pit_set, NULL);
+	installed = music_hi > music_lo && emu_hook(BN6_M4A_TRK_VOL_PIT_SET, vol_pit_set, NULL) && emu_hook(BN6_M4A_CGB_SOUND, cgb_sound, NULL);
 	/* (before the boot, or a state's load: no track plays yet) */
 	take_levels();
 	loaded = false;
@@ -98,6 +128,11 @@ void sound_quiet_frame(void) {
 	int was[2] = { shares[0], shares[1] };
 	bool changed = take_levels();
 	int which = loaded ? 3 : changed ? (shares[0] != was[0] ? 1 : 0) | (shares[1] != was[1] ? 2 : 0) : 0;
+	for (int i = 0; i < 2; ++i)
+		if (songs_taken[i] != songs_away[i]) {
+			songs_taken[i] = songs_away[i];
+			which |= 1;
+		}
 	loaded = false;
 	if (which) tell(which);
 }
@@ -105,3 +140,8 @@ void sound_quiet_frame(void) {
 void sound_quiet_loaded(void) { loaded = true; }
 
 void sound_quiet_music_away(bool a) { away = a; }
+
+void sound_quiet_song_away(uint32_t header, uint32_t other) {
+	songs_away[0] = header;
+	songs_away[1] = other;
+}

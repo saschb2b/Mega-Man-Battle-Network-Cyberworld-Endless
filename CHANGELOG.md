@@ -16,6 +16,11 @@ games now fill the ROM slots.
 - **Online with everyone.** Meet, trade and dive in the Net Square across
   regions. A NetBattle needs two players whose three cartridges come from
   the same regions.
+- **Your song on the run.** Leave a song playing in the Jukebox and it
+  becomes the music of your run's layers. A small note at the top of the
+  screen names it as you arrive. Battles, guardians and Lan's home keep
+  their own music. Press A on the song again to turn it off. Thanks to
+  xBluePoisonx for the idea.
 - **Your title marks, whole and in BN6's colours.** They stand in one row
   above the logo. Before, their colours were wrong, some had lost a corner
   and two ran into the name. Bass's emblem marks the endless net's Nest and

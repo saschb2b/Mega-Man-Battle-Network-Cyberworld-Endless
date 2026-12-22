@@ -2217,7 +2217,8 @@ together, the game sounds exactly as it does, only quieter. Set far apart
 through the GBA's own volume steps and loses its quietest notes, as the
 game's fades do. In a run, Options holds the game and its music, so a
 music level is heard back in the game or on the title. The Jukebox still
-plays the song you choose with the music off. In a NetBattle the music
+plays the song you choose with the music off. A run stays quiet then, a
+song you left on included. In a NetBattle the music
 and the effects play at the louder of your two levels: both GBAs of a
 NetBattle run alike on both players' systems, and the music is part of
 what they run. Output and Sound are your own there too.
@@ -2237,13 +2238,25 @@ You can listen right on the layer where you found a song. Open
 pause until you close it. You can also play your collection
 for your friends in the Virus Den.
 
+**Leave a song on for your run.** Close the Jukebox while a song plays
+and it becomes the music of your run's layers, this run's and the next
+ones'. A small note at the top of the screen names it as you arrive on a
+layer. Battles, guardians and other big moments keep their own music, and
+your song goes on after them. Lan's home, the Virus Den and the NetCafe
+keep theirs, and so do a Crosstalk layer and the golden gate. Pick
+another song whenever you like. To hear the layers' own music again,
+open the Jukebox and press **A** on the song that plays. The week's
+DeepNet starts without your song, as it does without your collection.
+
 Each game has five music sections. Look in **Towns** for real-world places
 like Queen Bohemia and in **The Net** for areas and comps like ToyRobo
 Comp. The other sections are **Battles**, **Story** and **Screens**.
 **L** and **R** (or
 Left and Right) turn the sections, Up and Down pick a song, **A** plays
-it, **START** turns the mode and **B** closes it. On a phone a song's row plays it, the
-green arrows turn the sections and the panel below the player changes mode.
+it or stops it, **START** turns the mode and **B** closes it. On a phone a
+song's row plays or stops it, the green arrows turn the sections and the
+panel below the player changes mode. The mode counts on a run too: with
+In order or Shuffle your layers go through the whole section.
 
 | Mode | Plays |
 | --- | --- |
@@ -2252,8 +2265,8 @@ green arrows turn the sections and the panel below the player changes mode.
 | **Shuffle** | the section in any order, each song that loops twice round |
 
 The lights under a song are its eight tracks, lit as they sound. The
-last song and mode are kept for the next time (`jukebox.ini` in the data
-folder).
+song you left on and the mode are kept for the next time (`jukebox.ini`
+in the data folder).
 
 ## Updates
 

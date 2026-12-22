@@ -18,6 +18,7 @@
 typedef struct {
 	bool active;
 	int group, number;
+	int song;              /* the layer's map's song in BN6 (mapslot_music), 0 none */
 	int frame;
 	bool gift_rerolled;    /* opening gift replaced, kept in the checkpoint note */
 	bool checkpoint;       /* save once MegaMan has arrived */

@@ -4,7 +4,7 @@ title: "Field notice"
 description: "A notice acknowledges an event while the field stays in view."
 tags: [design, pet, ui]
 group: Components
-symbols: ["director_draw_request_clear", "emblem_notice_draw", "emblem_popup_draw", "cinema_note_box"]
+symbols: ["director_draw_request_clear", "emblem_notice_draw", "emblem_popup_draw", "cinema_note_box", "cinema_note_frame", "run_music_draw"]
 roles: ["LOOK_PANEL_GOLD", "LOOK_CARD_DARK", "LOOK_TEXT"]
 contains: ["emblem-slot", "key-face"]
 variants:

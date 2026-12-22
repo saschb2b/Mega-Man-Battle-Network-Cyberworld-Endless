@@ -80,9 +80,14 @@ void cinema_saved(int frames);
 /* The height the corner note takes while it shows, its gap below too (a
  * box stacked under it), 0 none. */
 int cinema_note_height(void);
+/* ... and the width, its gaps to the picture's edge and to what stands
+ * beside it too */
+int cinema_note_width(void);
 /* Its box with `text`, `t` frames into its `len` (fading in and out), in
  * the corner of the picture at (x0, y0), also used in the Square. */
 void cinema_note_box(int x0, int y0, const char *text, int t, int len, bool saved);
+/* ... the box alone, empty, `w` wide from (x, y), at `alpha` */
+void cinema_note_frame(int x, int y, int w, int alpha);
 /* A title or card is showing. */
 bool cinema_busy(void);
 /* An area's card fades out at once, where a chat has opened under it (an A

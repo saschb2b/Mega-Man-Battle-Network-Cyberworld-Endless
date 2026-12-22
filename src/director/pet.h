@@ -19,8 +19,10 @@ uint32_t pet_keys(uint32_t keys);
 /* The key item under the KeyItem screen's cursor while it takes input,
  * -1 elsewhere */
 int pet_key_item(void);
-/* Draw the active PET screens over the game. */
+/* Draw the active PET screens over the game; the run's song's pill over
+ * the map, under every screen of ours (run_music.h). */
 void pet_draw(void);
+void pet_draw_song(void);
 /* The frame's course of a PET screen that holds the game still under it
  * (the Jukebox, its music with it; the Library): true while it does, the
  * core's frame not run */
@@ -28,9 +30,14 @@ bool pet_holds(void);
 /* ... and whether the second screen follows it meanwhile (the Library's
  * chip under the cursor) */
 bool pet_second_follows(void);
-/* ... and whether it plays its own music meanwhile (the Jukebox or garden):
- * the game's then waits for it (audio.h, music_carry_held) */
+/* ... and whether the PET plays its own music now (the Jukebox, the
+ * garden, the song on a run's layers): the game's then waits for it
+ * (audio.h, music_carry_held) */
 bool pet_plays_music(void);
+/* A frame the game is held under a screen of the engine's: the run's song
+ * goes on (run_music.h); the run left for the Net Square: it waits there */
+void pet_held(void);
+void pet_away(void);
 /* How the game's next frame is to run where its core has a thread of its
  * own (emu.h's EMU_FRAME_UNSHOWN or 0): without its picture while our
  * start menu takes input (pet_menu.h) */

@@ -8,7 +8,6 @@
 #include "cinema.h"
 #include "den.h"
 #include "director.h"
-#include "director_folder.h"
 #include "emu.h"
 #include "jukebox.h"
 #include "library.h"
@@ -19,6 +18,7 @@
 #include "pet_text.h"
 #include "platform.h"
 #include "rom.h"
+#include "run_music.h"
 #include "square_pet.h"
 #include "subchip_text.h"
 #include "talk.h"
@@ -123,8 +123,25 @@ int pet_key_item(void) {
 	return emu_read8(BN6_KEYITEM_LIST + 2 * at);
 }
 
+/* The Jukebox's frame: what it plays is the run's as it opens and as it
+ * closes, and the cafe's radio waits meanwhile */
+static bool jukebox_holds(void) {
+	static bool up;
+	if (jukebox_shown() && !up) {
+		cafe_radio_break(true);
+		run_music_opened();
+	}
+	up = jukebox_shown();
+	bool holds = jukebox_update();
+	if (up && !jukebox_shown()) {
+		run_music_closed();
+		cafe_radio_break(false);
+	}
+	return holds;
+}
+
 bool pet_holds(void) {
-	bool juke = jukebox_update(), lib = library_update(), forms = pet_screens_holds();
+	bool juke = jukebox_holds(), lib = library_update(), forms = pet_screens_holds();
 	const JukeSong *song = jukebox_take();
 	if (song && !cafe_radio_request(song)) den_music_start(song);
 	return juke || lib || forms;
@@ -132,14 +149,21 @@ bool pet_holds(void) {
 
 bool pet_second_follows(void) { return library_shown() || pet_screens_second(); }
 
-bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme || cafe_radio_holds_music(); }
+bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme || cafe_radio_holds_music() || run_music_plays(); }
+
+void pet_held(void) { run_music_held(); }
+
+void pet_away(void) { run_music_rest(); }
 
 void pet_leave(void) {
 	cafe_radio_leave();
 	jukebox_shut();
+	run_music_leave();
 	library_shut();
 	pet_screens_leave();
 }
+
+void pet_draw_song(void) { run_music_draw(); }
 
 void pet_draw(void) {
 	uint64_t t = frame_part_begin();

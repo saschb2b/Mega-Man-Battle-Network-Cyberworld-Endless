@@ -96,7 +96,8 @@ its chip, as BN6 drew it (issue 835), `subchips minienrg 1 fullenrg 0 sneakrun 0
 `mail 3 unread 2`, and `request quick taken got 1 of 3 held 0 settled 0`
 the run's request ([Jobs](../world/home/jobs.md); on a layer too while
 one is held). The PET's screens of ours say theirs while they are up:
-`jukebox section 1 of 5 row 2 of 8 playing bn6:03 mode repeat`, `library
+`jukebox section 1 of 5 row 2 of 8 playing bn6:03 mode repeat` with
+`juketime 4` (the seconds that song has sounded there, 0 while it is held), `library
 page bn6 mega row 1 of 12 held 12 of 39 entry 60 of 249`. At home: `at
 01:04` (BN6's map, its group and number: the Academy's rooms share a
 place's name), `portals on 2 back 2` (Lan's HP's lit ways on and back),

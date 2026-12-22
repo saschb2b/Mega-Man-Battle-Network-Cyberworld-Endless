@@ -14,6 +14,7 @@
 #define CW_SOUND_QUIET_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 /* The hook, once (game_hooks.c) */
 void sound_quiet_install(void);
@@ -23,6 +24,11 @@ void sound_quiet_frame(void);
  * (true), or heard at its level again: fast forward's music, which the
  * engine plays meanwhile (audio.h, music_fast_update) */
 void sound_quiet_music_away(bool away);
+/* ... silenced while the game's music player holds one of two songs, by
+ * their headers' addresses (0 none): a layer's, which the PET's song plays
+ * in place of (src/director/run_music.c). Any other the game begins there,
+ * a battle's or a jingle, is heard from its first note */
+void sound_quiet_song_away(uint32_t header, uint32_t other);
 /* A state loaded into it (emu.c): every track told at the next frame */
 void sound_quiet_loaded(void);
 

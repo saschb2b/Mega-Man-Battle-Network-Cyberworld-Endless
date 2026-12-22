@@ -23,6 +23,7 @@
 #include "net_shapes.h"
 #include "platform.h"
 #include "reward_pick.h"
+#include "run_music.h"
 #include "talk.h"
 
 Seen seen;
@@ -224,6 +225,7 @@ void director_see(void) {
 	see_counts();
 	den_arrival_frame();
 	den_music_frame();
+	run_music_frame();
 	see_locks();
 	see_bug_note();
 	lib_see();

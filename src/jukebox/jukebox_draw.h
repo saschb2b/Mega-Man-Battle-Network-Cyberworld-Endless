@@ -10,9 +10,9 @@
 #include <stdint.h>
 
 #include "jukebox_text.h"
+#include "pet_player.h"
 
 #define JUKE_ROWS 7          /* songs shown at once */
-#define JUKE_TRACKS 8        /* the music player's tracks */
 
 /* what the picture shows, read from the Jukebox's state each frame */
 typedef struct {

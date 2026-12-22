@@ -11,9 +11,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define MP2K_PLAYERS 32       /* BN6's music players (BN6_MPLAYS) */
+#define MP2K_PET 32           /* (ours) the PET's player, past BN6's (mp2k_pet.c) */
+#define MP2K_PLAYERS 33       /* BN6's music players (BN6_MPLAYS), and the PET's */
 #define MP2K_SONGS 474        /* BN6's song table's entries */
-#define MP2K_TRACKS 112       /* every player's tracks together (BN6's: 8 and 31 of 1-3) */
+#define MP2K_PET_TRACKS 8     /* ... its tracks, as many as BN6's music player's */
+#define MP2K_TRACKS (112 + MP2K_PET_TRACKS)   /* every player's tracks together (BN6's: 8 and 31 of 1-3; the PET's) */
 #define MP2K_DS_MAX 12        /* DirectSound channels at most (the library's); BN6 mixes 4 */
 #define MP2K_CGB 4            /* the PSG's channels: square 1 and 2, wave, noise */
 #define MP2K_CHANS (MP2K_DS_MAX + MP2K_CGB)
@@ -111,7 +113,8 @@ typedef struct {
 	int slice;                /* the ring's part this frame mixed */
 	const uint8_t *data;      /* (ours) the ROM the part running reads: a player's, a channel's (mp2k_read) */
 	bool game;                /* (ours) ... or the game's ROM copy, a byte at a time (mp2k_game_rom) */
-	int cut[2];               /* (ours) what the music's player's share and the others' fall short of all (mp2k_shares_set) */
+	int cut[2];               /* (ours) what the music's players' share and the others' fall short of all (mp2k_shares_set) */
+	int pet_cut;              /* (ours) ... and the PET's song's share of the music's (mp2k_pet_follow) */
 	/* the library's tables in BN6's ROM (docs/rom/) */
 	uint32_t song_table, clock_table, scale_table, freq_table, cgb_scale_table, cgb_freq_table, noise_table, cgb3_vol_table;
 } Mp2k;
@@ -136,6 +139,17 @@ uint32_t mp2k_lib_u32(uint32_t addr);
 /* (mp2k.c) the song whose header is at `header` of ROM `rom` (being read:
  * mp2k_read) begun on `pl` (MPlayStart) */
 void mp2k_player_start(Mp2kPlayer *pl, int rom, uint32_t header);
+/* ... song `song` of ROM `rom`'s header, that ROM left being read, 0 none;
+ * a player faded out (m4aMPlayFadeOut), stopped (m4aMPlayStop), its song's
+ * reverb set where it has its own; whether it plays; its tracks' loudness
+ * (mp2k_song_levels); its tracks told their volume changed */
+uint32_t mp2k_header_of(int rom, int song);
+void mp2k_player_fade(Mp2kPlayer *pl, int speed);
+void mp2k_player_stop(Mp2kPlayer *pl);
+void mp2k_player_reverb(const Mp2kPlayer *pl);
+bool mp2k_player_on(const Mp2kPlayer *pl);
+int mp2k_player_levels(const Mp2kPlayer *pl, uint8_t *out, int max);
+void mp2k_player_louder(Mp2kPlayer *pl);
 /* (mp2k_seq.c) a frame of every player, BN6's order: MPlayMain */
 void mp2k_players_frame(void);
 /* (mp2k_note.c) a note (ply_note), its end (ply_endtie), a track's volume and

@@ -6,6 +6,9 @@ import runpy
 from types import SimpleNamespace
 from typing import Sequence
 
+# (a story whose picture moves to the sound: the game renders it, unheard)
+SOUND = 'CYBERWORLD_AUDIO_OFFLINE=1 CYBERWORLD_AUDIO_DUMP=/dev/null '
+
 
 @dataclass(frozen=True)
 class Story:
@@ -38,7 +41,8 @@ def stories():
     hp = scenario('home_hp')
     controls = scenario('screens_controls')
     swap = scenario('home_forms').MANY['swap']
-    jukebox = scenario('home_pet').MANY['jukebox-pictures']
+    songs = scenario('home_pet').MANY
+    jukebox, run_song = songs['jukebox-pictures'], songs['jukebox-run-song']
     way = scenario('layer_way')
     gift = scenario('run_opening_gift')
     job = scenario('home_requests')
@@ -135,6 +139,8 @@ def stories():
         Story('jukebox', 'Jukebox · empty', 'jukebox', 'screen=jukebox'),
         Story('recording', 'Jukebox · playing', jukebox['START'], 'jukebox~playing bn4:10',
               through(jukebox, 'jukebox~playing bn4:10'), 10, 4),
+        Story('run-song', 'Run song · on the map', SOUND + run_song['START'], 'runmusic!~pill 0',
+              through(run_song, 'runmusic!~pill 0'), 12, 4),
         Story('spares', 'Trade · spare chips', 'hp', 'screen=town', ['chip 20 F 1; chip 1 A 1; wait 8; trade list; wait 35']),
         Story('trade', 'Trade offer', 'hp', 'screen=town', ['trade deal 20 5 411 12; wait 35']),
         Story('link', 'Reconnect', 'hp', 'screen=town', ['reconnect 12; wait 45']),

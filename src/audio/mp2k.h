@@ -38,6 +38,18 @@ void mp2k_song_stop_in(int rom, int song);
  * envelopes): how many tracks it has (0 where it does not play) */
 int mp2k_song_loops(int rom, int song);
 int mp2k_song_levels(int rom, int song, uint8_t *out, int max);
+/* The PET's song (audio.h, audio_pet_start), on a player of its own past
+ * BN6's, whichever its song table names (mp2k_pet.c): begun, faded as
+ * mp2k_song_fade, held where it is and on again from there. `level` its
+ * share of the music's volume, in 256ths, and `tempo` the factor of its
+ * tempo (0x100 its own), as the game's own song's stand. How often it has
+ * gone round, -1 once it has ended (or is held), and its tracks' loudness
+ * as mp2k_song_levels gives a song's, how many in *tracks */
+void mp2k_pet_start(int rom, int song);
+void mp2k_pet_fade(int speed);
+void mp2k_pet_hold(bool held);
+void mp2k_pet_follow(int level, int tempo);
+int mp2k_pet_state(uint8_t *levels, int max, int *tracks);
 /* The game's own ROM copy as its core holds it (patched, other games'
  * songs copied in: xsong.h), a byte at a bus address read by `read8`
  * (emu_rom_byte), on the sound's thread: what the game's music carried to
@@ -47,8 +59,8 @@ int mp2k_song_levels(int rom, int song, uint8_t *out, int max);
 void mp2k_game_rom(uint8_t (*read8)(uint32_t addr));
 /* One GBA frame */
 void mp2k_frame(void);
-/* The music's player's share of the volume BN6 works out, and every
- * other's, in 256ths (SOUND_SHARE_ALL all of it, 0 none: sound_heard.h),
+/* The music's players' share of the volume BN6 works out (MP2K_MUSIC,
+ * BN6's, and the PET's), and every other's, in 256ths (SOUND_SHARE_ALL all of it, 0 none: sound_heard.h),
  * from their next frame, as the core's hook gives them (sound_quiet.h),
  * their notes played on, quieter or silent */
 #define MP2K_MUSIC 31
