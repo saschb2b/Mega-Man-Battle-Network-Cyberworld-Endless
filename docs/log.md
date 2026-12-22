@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-22
+* **Addition**: engine/rom-sharing.md (a device without the ROMs copies them from a desktop on its network, asked over whatever its player is doing), GUIDE.md (The ROMs screen, From another computer), code/screens.md (src/launcher/'s row), code/tests.md (test_rom_share.c), devtools/scenarios.md ({share}), devtools/agents-tools.md (share-question).
 * **Update**: code/layers.md (recount 0.29.2 after splitting the release checks’ flagged functions).
 
 ## 2026-12-21
