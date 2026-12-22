@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "A layer"
 description: "How a layer is built into the game (`net_gen.c`, `netmap.c`, `layer_objs.c`, `mapslot.c`), its exit pad's warp, what `director.c` watches, checkpoints and CONTINUE, the engine's event flags and `talk.c`'s conversations."
 tags: [engine, emulation]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:52:27Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
 ---
 
 # A layer

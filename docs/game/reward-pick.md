@@ -3,7 +3,7 @@ type: Design
 title: "The reward pick's screen"
 description: "How the PET shows a reward, opens the first dive gift, offers one reroll and gives the selected item through the layer's script."
 tags: [game, ui, navicust, rewards]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
 ---
 
 # The reward pick's screen
