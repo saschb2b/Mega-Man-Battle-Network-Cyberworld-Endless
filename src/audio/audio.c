@@ -33,14 +33,14 @@ static int current_music = -1;
  * this frame */
 static int8_t prev_right[704], prev_left[704];
 
-/* (the Jukebox's song, asked for: heard with the music off) */
-static volatile bool asked;
+/* (a song asked for, the garden's or the Jukebox's: heard with the music off) */
+static volatile bool asked, pet_asked;
 
-/* the music's level as the engine plays it: the Jukebox's song heard with
+/* the music's level as the engine plays it: a song asked for heard with
  * the music off, at the game's own */
 static int music_level(void) {
 	int m = sound_heard_music();
-	return !m && asked ? SOUND_LEVELS : m;
+	return !m && (asked || pet_asked) ? SOUND_LEVELS : m;
 }
 
 /* the louder of the music's and the effects' levels: the device's gain (sound_heard.h) */
@@ -365,6 +365,46 @@ void audio_song_fade(int rom, int song, int speed) {
 	mp2k_song_fade_in(rom, song, speed);
 	unlock();
 }
+
+void audio_pet_start(int rom, int song) {
+	if (!audio_on()) return;
+	lock();
+	printf("music: song %#x of rom %d on the PET\n", song, rom);
+	mp2k_pet_start(rom, song);
+	unlock();
+}
+
+void audio_pet_fade(int speed) {
+	if (!audio_on()) return;
+	lock();
+	mp2k_pet_fade(speed);
+	unlock();
+}
+
+void audio_pet_hold(bool held) {
+	if (!audio_on()) return;
+	lock();
+	mp2k_pet_hold(held);
+	unlock();
+}
+
+void audio_pet_follow(int level, int tempo) {
+	if (!audio_on()) return;
+	lock();
+	mp2k_pet_follow(level, tempo);
+	unlock();
+}
+
+int audio_pet_state(uint8_t *levels, int max, int *tracks) {
+	*tracks = 0;
+	if (!audio_on()) return 0;
+	lock();
+	int loops = mp2k_pet_state(levels, max, tracks);
+	unlock();
+	return loops;
+}
+
+void audio_pet_asked(bool on) { pet_asked = on; }
 
 /* (a cartridge's song or sound, for the captures: the frame it begins on) */
 static void log_start(const char *what, int rom, int id) {

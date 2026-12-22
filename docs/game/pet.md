@@ -166,7 +166,7 @@ three open the golden gate) and five of the profile's, in the ids
 | NaviCode | once a guardian has been deleted twice (the Navi gates' code, [The meta layer](meta/overview.md)) | whose codes MegaMan holds, two by name, and that each opens its gate |
 | DarkPass | once the Secret Area has been cleared in any run | that the dark way to the Undernet is open |
 | LibCard | always | how many chips the Library holds, and at how many a vault on this layer opens |
-| Jukebox | always | the recordings found in Mystery Data |
+| Jukebox | always | that A opens the songs found in Mystery Data, and that one left on plays on the run |
 | LabPass | once the Battle Lab is there ([the Battle Lab](battle-lab.md)) | that it is the lab's pass, and on how many virus families the battle data is complete |
 | BtlrCard | once the first Virus Battler has given it ([The Virus Battler](../world/level-design/virus-battler.md)) | BN6's own words; A opens BN6's own VIRUS LIST of the card: the families on it, their V1's data and descriptions |
 
@@ -229,8 +229,9 @@ KeyItem screen in the look of Trade Central (our own
 drawing: BN6 has no screen of the kind). Under it the game holds still,
 its core's frames not run (`pet_holds` in `scene_emu.c`), so its music
 stops with it and goes on where it was once the Jukebox closes; the
-songs play on the engine's own MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md), The
-engine's own sound).
+songs play on the PET's own player (`src/jukebox/pet_player.c`) in the
+engine's MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md),
+The PET's player).
 
 The owner chose music only for the PET and Den. With no recordings the
 PET stays on the Mystery Data hint. With the full album, turning right
@@ -256,20 +257,23 @@ a panel below it. The right window holds the section's songs.
 | --- | --- |
 | Up, Down | the cursor |
 | L, R (Left, Right) | the section before or after, the cursor on the song playing where it is in it |
-| A | plays the song under the cursor |
+| A | plays the song under the cursor. On the one playing, whose note turns into a stop's square there, it stops |
 | START (SELECT) | the play mode: **Repeat** (the song over and over), **In order** (the section in its order), **Shuffle** (the section in any order) |
-| B | closes it, the song stopped |
+| B | closes it, the song left on: [a run's layers play it](#the-song-on-a-run) |
 
-A tap does each: a song's row plays it, the section's arrows turn it, the
+A tap does each: a song's row plays or stops it, the section's arrows turn it, the
 panel below the player changes mode. In order and
 Shuffle, a song that loops plays its loop twice, then fades over two
 and a half seconds; a song that ends (the jingles) ends, BN6's holding a
 minute of rests before their end, which three seconds of silence after
 it has sounded counts as its end. Then the next, after three quarters of
-a second. The last song and the play mode are kept in the data folder's
-`jukebox.ini`. The player opens quiet and returns to that song if this
-profile has it and its ROM is present. The game's own music stays with
-the run.
+a second. The data folder's `jukebox.ini` keeps the row the Jukebox was
+left at (`song`), the song left on (`run`, no line once it is stopped),
+each by its cartridge and number, and the play mode (`mode`). It opens
+on the song left on, playing, or quiet on its row, where this profile
+has the song and its ROM is present. A weekly dive has an album of its
+own and so a file of its own (`weekly-jukebox.ini`): what is played there
+leaves the personal runs' song alone.
 
 **The names** are ours, for where each song plays (`jukebox_text.c`):
 
@@ -369,6 +373,66 @@ Win at a liberation's battle won in its first turn.
 **In the café**, seven of these songs belong to the
 [small games](netcafe.md#music-and-wipes), each picked by the place it
 plays in its own game. They need no recording and add none.
+
+### The song on a run
+
+A song left on as the Jukebox closes goes on over KeyItem and the PET,
+then on the map, on every layer after it and on the next dives, until A
+stops it in the Jukebox or another takes its place
+(`src/director/run_music.c`). The owner's ask of 22 December 2026, from
+a player's idea in discussion #1355: the run's layers alone, under the
+fades and cuts their own music has. Home keeps the songs chosen for it.
+There is no table of songs to areas and no setting: one player with one
+song on, where the songs already are.
+
+| Where | Plays |
+| --- | --- |
+| A layer's map, a dark layer's board, an arena before its guardian speaks and once he is beaten | the song left on |
+| A battle and its win, a guardian's prelude and fight, a dark layer's cues, the NaviCust | the game's own. The song waits, then goes on from there and is back at its level in 24 frames |
+| A [Crosstalk layer](crosstalk.md) and [the golden gate's](bosses/super-bosses.md#bass-at-the-golden-gate) | their own: the radio and Bass's theme are what these layers are |
+| Lan's home and the towns, the Virus Den, the NetCafe, the Net Square | their own |
+
+**Why these.** Music tells the player where he is and what is at stake
+([BN5's music in a run](../multirom/music.md), Why these). A fight, a
+guardian and a mission's end each say something with their song, so they
+keep it. A layer's own song says the area, which its floor, its
+background and its name say too. That is the one part a player can take
+over without losing a cue.
+
+**It goes where the layer's song goes.** The game's music player runs on
+under it, unheard for that one song, and the engine reads it after each
+frame of the game: the song fades as the game fades the layer's on the
+walk to a guardian, stops where it stops and drags where a
+[Glitch layer](glitch-layer.md) drags it. Fast forward leaves it at its
+own pace. Options, the Library, a reward pick and the other screens of
+ours over a layer keep it going. With Options' music off it is silent on
+the run, as the layer's would be, while the Jukebox still plays what it
+is asked for. In order and Shuffle go on from song to song as in the
+Jukebox. How it is heard and silenced: [The core's sound](../engine/emulation/core-sound.md)
+and [The engine's own sound](../engine/emulation/engine-sound.md).
+
+**The pill** at the picture's top centre names it: a note, the song's
+name and a level meter of three columns, in the corner note's box. It
+comes up once MegaMan can walk on a layer, and as the mode goes on to
+another song, and is gone after 170 frames. A song left on at home shows
+NEXT RUN before its name, since nothing of it is heard there. It gives
+way to a chat, the map, a battle and every screen of ours. Where a
+corner note or a dark layer's gauge leaves too little room beside
+MegaMan's HP, it stands one row down, still centred. It does not stay
+up: the song itself says that it plays, and a box for good over the top
+of a 240-pixel picture would cover the way north.
+
+**Checked** on 22 December 2026 with the sound dumped
+(`CYBERWORLD_AUDIO_DUMP`, `CYBERWORLD_AUDIO_OFFLINE`): the Jukebox at
+home is sample for sample the build's before over 1,810 frames. On an
+act of seed 15 with and without a song on, the fade before the guardian,
+his prelude and the game's music after are the same samples, and the
+layers' own songs leave nothing in the song's place. Fast forward at 3x
+leaves the song matching its own render (`--render-song`, correlation
+1.00), and a Glitch layer does too until its drag begins. `tests/scenarios/home_pet.py` holds the rest
+(`jukebox-run-song`, `-act`, `-kept-out`, `jukebox-on-a-layer`), read
+from the state's `runmusic` and `juketime` lines
+([The agents' tools](../devtools/agents-tools.md)).
 
 ## How the entries are taken over
 

@@ -58,6 +58,9 @@ void den_evolve_draw(int x, int y);
 void den_info(int x, int y, const char *title, const char *line);
 const char *den_goal_note(char *s, size_t n);
 void den_music_leave(void);
+/* The PET's player (pet_player.h) with the recordings the profile holds,
+ * the week's net's its own; every one there is for the release pictures */
+void den_music_load(void);
 void den_music_open(bool garden);
 void den_music_start(const JukeSong *song);
 void den_music_station(int x, int y, int time);

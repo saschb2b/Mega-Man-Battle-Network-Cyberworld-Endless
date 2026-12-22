@@ -13,6 +13,7 @@
 #include "pet_forms.h"
 #include "pet_menu.h"
 #include "pet_options.h"
+#include "run_music.h"
 #include "shop.h"
 
 void pet_screens_update(void) { pet_forms_update(); }
@@ -47,6 +48,7 @@ void pet_describe(FILE *f) {
 	}
 	fprintf(f, "mail %d unread %d\n", mails, unread);
 	jukebox_describe(f);
+	run_music_describe(f);
 	library_describe(f);
 	pet_menu_describe(f);
 	pet_options_describe(f);

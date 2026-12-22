@@ -245,12 +245,25 @@ void director_tint_board(uint32_t *px) {
 
 /* The corner: the phase against the par, and the Order Points as pips,
  * its box as wide as its words (liberation_boxes.c) */
+static void corner_box(char phase[24], char par[24], LibBox *o) {
+	snprintf(phase, 24, "%s %d", lib_label_phase, LB.phase);
+	snprintf(par, 24, "%s %d", lib_label_par, LB.b.par);
+	lib_corner_box(phase, par, lib_label_op, LIB_OP_MAX, EMU_W - 4, 4, o);
+}
+
+int director_board_corner(void) {
+	if (!S.on) return EMU_W;
+	if (S.look && lib_pieces_on()) return LIB_GAUGE_X;
+	char phase[24], par[24];
+	LibBox o;
+	corner_box(phase, par, &o);
+	return o.box.x;
+}
+
 static void draw_corner(void) {
 	char phase[24], par[24];
-	snprintf(phase, sizeof phase, "%s %d", lib_label_phase, LB.phase);
-	snprintf(par, sizeof par, "%s %d", lib_label_par, LB.b.par);
 	LibBox o;
-	lib_corner_box(phase, par, lib_label_op, LIB_OP_MAX, EMU_W - 4, 4, &o);
+	corner_box(phase, par, &o);
 	look_box(P.core_x + o.box.x, P.core_y + o.box.y, o.box.w, o.box.h, LOOK_NAVY);
 	int x = P.core_x, y = P.core_y;
 	look_caps(x + o.words[0].x, y + o.words[0].y, phase, LB.phase > LB.b.par ? LOOK_ORANGE : LOOK_TEXT, LOOK_SHADE);

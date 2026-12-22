@@ -161,11 +161,13 @@ SDL_Rect jukebox_row_rect(int i) {
 
 SDL_Rect jukebox_turn_rect(int right) { return (SDL_Rect){ right ? LIST_X + LIST_W - 22 : LIST_X, BODY_Y, 22, LOOK_FRAME + LIST_TOP }; }
 
+/* (the song playing: its note, and under the cursor the square of the stop A gives it) */
 static void row(int x, int y, int w, int song, bool lit, bool playing) {
 	const JukeSong *s = &jukebox_songs[song];
+	bool room = look_text_width(s->title) <= w - 24;
 	if (lit) look_cursor(x + 2, y + 4);
-	if (playing && look_text_width(s->title) <= w - 24) jukebox_note(x + w - 10, y + 4, LOOK_GOLD);
-	else if (playing && !lit) jukebox_note(x + 3, y + 4, LOOK_GOLD);
+	if (playing && lit && room) fill_rect(x + w - 11, y + 5, 7, 7, LOOK_GOLD);
+	else if (playing && !lit) jukebox_note(room ? x + w - 10 : x + 3, y + 4, LOOK_GOLD);
 	look_text(x + 13, y + 1, s->title, playing ? LOOK_GOLD : LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
 }
 

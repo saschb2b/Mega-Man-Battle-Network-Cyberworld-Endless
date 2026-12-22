@@ -24,7 +24,9 @@
 /* a channel (SoundChannel, CgbChannel alike to +0x2C; src/audio/mp2k_state.h) */
 #define BN6_CHAN_SIZE         0x40
 #define BN6_CHAN_STATUS       0x00 /* u8: 0 silent, else it plays (the envelope's phase in its low bits) */
+#define BN6_CHAN_START        0x80 /* ... a note begun since the last frame */
 #define BN6_CHAN_TYPE         0x01 /* u8: 0 a sample (8 its fixed pitch), 1-2 the PSG's squares, 3 its wave, 4 its noise */
+#define BN6_CHAN_ATTACK       0x04 /* u8: its attack (the PSG's: the envelope steps a volume up takes, 0 none) */
 #define BN6_CHAN_KEY          0x08 /* u8: the note's key */
 #define BN6_CHAN_ENV          0x09 /* u8: the envelope's volume, 0-255 (the PSG's 0-15) */
 #define BN6_CHAN_VELOCITY     0x12 /* u8: the note's velocity, 0-127 (the track's volume apart: Options' Effects off leaves it) */
@@ -41,6 +43,8 @@
 #define BN6_MPLAY_TEMPO_D     0x1C /* u16: its tempo as the song sets it (150 at a song's start) */
 #define BN6_MPLAY_TEMPO_U     0x1E /* u16: its tempo's factor in 256ths (0x100 at a song's start: m4aMPlayTempoControl's) */
 #define BN6_MPLAY_TEMPO_I     0x20 /* u16: the two worked out, D x U >> 8, which MPlayMain adds each frame */
+#define BN6_MPLAY_FADE_OI     0x24 /* u16: a fade's frames a step (m4aMPlayFadeOut's), 0 none under way */
+#define BN6_MPLAY_FADE_OV     0x28 /* u16: ... its level now, 0x100 to 0 by 0x10 a step, bit 0 a fade that pauses the song at its end, bit 1 one that comes in */
 /* a song's entry in the song table (RomLayout.song_table), 8 bytes */
 #define BN6_SONG_ROW          8
 #define BN6_SONGS_EMPTY_SLOT  0x26 /* the first of BN6's own empty slots (bn6_families.h BN6_SONGS_EMPTY_FIRST): the shared header of no tracks, player 0 */

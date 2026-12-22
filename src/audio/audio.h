@@ -51,7 +51,7 @@ void audio_pause(bool on);
 /* Play a song-table entry directly (music replaces, effects mix). */
 void audio_play_song(int id, bool music);
 void audio_music_id(int id);
-/* The Jukebox's songs (jukebox.h): song `song` of ROM `rom` (0 BN6's, 1 +
+/* The garden's songs (den_music.c): song `song` of ROM `rom` (0 BN6's, 1 +
  * XRomId another's: mp2k.h) begun on the player its table names, stopped,
  * faded over 16 x `speed` frames; while it plays, how often it has gone
  * round (-1 where it does not play; 0 where there is no sound to play it
@@ -61,6 +61,19 @@ void audio_song_start(int rom, int song);
 void audio_song_stop(int rom, int song);
 void audio_song_fade(int rom, int song, int speed);
 int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks);
+/* The PET's song (src/jukebox/pet_player.h), on a player of its own beside
+ * BN6's (mp2k.h, mp2k_pet_start), which the game's music carried under a
+ * screen or fast forward leaves alone: begun, faded over 16 x `speed`
+ * frames, held where it is (true) and on again; `level` its share of the
+ * music's volume and `tempo` its tempo's factor, both in 256ths;
+ * audio_pet_state as audio_song_state (-1 held too). audio_pet_asked: the
+ * Jukebox is up (true), its song heard even with the music off. */
+void audio_pet_start(int rom, int song);
+void audio_pet_fade(int speed);
+void audio_pet_hold(bool held);
+void audio_pet_follow(int level, int tempo);
+int audio_pet_state(uint8_t *levels, int max, int *tracks);
+void audio_pet_asked(bool on);
 /* A sound of ROM `rom`'s own, by its number there, at the effects' volume */
 void audio_sfx_from(int rom, int id);
 /* A small game's own music (src/director/cafe_music.c): a song begun from

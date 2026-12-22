@@ -3,6 +3,14 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Your song on the run.** Leave a song playing in the Jukebox and it
+  becomes the music of your run's layers. A small note at the top of the
+  screen names it as you arrive. Battles, guardians and Lan's home keep
+  their own music. Press A on the song again to turn it off. Thanks to
+  xBluePoisonx for the idea.
+
 ## 0.29.2 (2026-12-21)
 
 Passive HP drain no longer costs you a no-hit race. This hotfix also

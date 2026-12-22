@@ -483,3 +483,12 @@ beside “Run saved” once. The note on CONTINUE says where the run resumed
 and carries no check. The arena door keeps its save in the lower bar.
 `cinema.c` draws both the note and the card. The native canvas reuses
 the settled card as a texture and draws the live wave over it.
+
+[The run's song](../game/pet.md#the-song-on-a-run) has the same slim box
+(`cinema_note_frame`) at the picture's top centre: a gold note, the
+song's name, and three level columns over dim ones, so a quiet moment
+still reads as a meter and not as dots after the name. At home NEXT RUN
+in the small capitals stands in the note's place. It keeps clear of HP,
+the corner note and a dark layer's gauge, a row down (`y` 19 for 3) where
+they leave it no room. `run_music.c` draws it, under every screen and box
+of ours.

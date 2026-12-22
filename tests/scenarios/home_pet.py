@@ -1,7 +1,8 @@
 """The PET's entries in a run, each by what the player ends up with
 (docs/game/pet.md): a chip swapped into the folder, the Library's pages
 turned, a NaviCust program placed and run, a mail read, a song played on
-the Jukebox and its mode kept, Options left back to the PET."""
+the Jukebox and its mode kept, and left on there for a run's layers,
+Options left back to the PET."""
 import cw_routes
 
 # (the PET's menu in Lan's room, a new run, and on its first layer)
@@ -21,8 +22,17 @@ def recording_layer(seed):
     return f'--scene emu --seed {seed} --run-depth 2 --dev quiet'
 
 
-FIND = ('do', 'wait 150; mash A 300; wait 20; press A; wait 60; press A; wait 60; '
-              'by green; wait 10; press A; wait 40; mash A 90; wait 20')
+ARRIVE = 'wait 150; mash A 300; wait 20; press A; wait 60; press A; wait 60'
+FIND = ('do', ARRIVE + '; by green; wait 10; press A; wait 40; mash A 90; wait 20')
+# (the dev menu's "Win this battle", its fifth row; BN6's RESULT paged to the map)
+WIN = 'hold SELECT 4; hold SELECT+R 4; wait 6; press DOWN; press DOWN; press DOWN; press DOWN; press A; wait 60'
+CONTINUE = [('repeat', 'press START; wait 40', 'title=menu'), ('expect', 'cursor=continue'),
+            ('repeat', 'press A; wait 40', 'scene=emu'), ('until', 'screen=map', 2400)]
+
+
+def left_on(song, mode=0):
+    """The Jukebox's file with a song left on: its cartridge and number."""
+    return {'jukebox.ini': f'song = {song}\nrun = {song}\nmode = {mode}\n'}
 
 
 MANY = {
@@ -157,10 +167,62 @@ MANY = {
             ('expect', 'screen=keyitem'), ('do', 'press DOWN; wait 16; press A; wait 35'),
             ('expect', 'screen=jukebox'), ('expect', 'where=layer'),
             ('do', 'press A; wait 66'), ('expect', 'jukebox~playing bn6:03 mode repeat'),
+            ('expect', 'juketime=1'),
             ('do', 'press START; wait 33'), ('expect', 'jukebox~mode order'),
             ('do', 'press B; wait 36'), ('expect', 'screen=keyitem'),
             ('do', 'press B; wait 45; press B; wait 54'),
             ('expect', 'where=layer'), ('expect', 'screen=map'), ('same', 'pos'),
+            ('expect', 'runmusic~bn6:03 plays'),
+        ]),
+    'jukebox-run-song': dict(
+        GUARDS="A song left on in the Jukebox plays on the layer in place of the layer's own: held under a battle and on again after it, on after a CONTINUE, and off by A on its row, where the layer's own song comes back.",
+        START='--scene emu --seed 15 --run-depth 2 --dev quiet,recordings',
+        STEPS=[
+            ('do', ARRIVE), ('expect', 'runmusic=none'),
+            ('do', 'press START; wait 45; ' + entry('keyitem') + '; press DOWN; wait 16; press A; wait 35'),
+            ('do', 'press RIGHT; press A; wait 70'),
+            ('expect', 'jukebox~playing bn6:13'), ('expect', 'juketime=1'),
+            ('do', 'press B; wait 36; press B; wait 45; press B; wait 90'),
+            ('expect', 'screen=map'), ('expect', 'runmusic~bn6:13 plays'), ('expect', 'runmusic!~pill 0'),
+            ('do', 'wait 200'), ('expect', 'runmusic=bn6:13 plays pill 0'),
+            ('do', 'battle'), ('until', 'turn>=1', 1200), ('expect', 'runmusic~bn6:13 held'),
+            ('do', 'wait 90; press START; wait 10; press A'), ('until', 'custom>0', 600), ('do', WIN),
+            ('expect', 'runmusic~bn6:13 held'),                      # (the win's jingle is BN6's)
+            ('repeat', 'mash A 45; wait 35', 'screen=map', 16), ('do', 'wait 60'),
+            ('expect', 'runmusic=bn6:13 plays pill 0'),              # (told once a layer)
+            ('restart', '--scene title --dev quiet,recordings'), *CONTINUE,
+            ('until', 'runmusic~bn6:13 plays', 600),
+            ('repeat', 'press B; wait 30', 'held=none', 20),
+            ('do', 'press START; wait 45; ' + entry('keyitem') + '; press DOWN; wait 16; press A; wait 35'),
+            ('expect', 'jukebox~row 1 of 10 playing bn6:13 mode repeat'),
+            ('do', 'press A; wait 10'), ('expect', 'jukebox~row 1 of 10 playing none'),
+            ('do', 'press B; wait 36; press B; wait 45; press B; wait 60'),
+            ('expect', 'screen=map'), ('expect', 'runmusic=none'),
+        ]),
+    'jukebox-run-song-act': dict(
+        GUARDS="An act with a song left on: it plays on into the next layer, waits for the guardian's prelude and battle, goes on over his arena, and is held at home until the next layer.",
+        START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 15 --run-depth 2 --dev onehit,quiet,recordings',
+        FILES=left_on('0 13'),
+        STEPS=[
+            ('until', 'runmusic~bn6:13 plays', 600),
+            ('until', 'layer=3', 6000), ('until', 'held=none', 600), ('expect', 'runmusic~bn6:13 plays'),
+            ('until', 'staging=approach', 6000), ('until', 'chat=open', 1200), ('expect', 'runmusic~bn6:13 held'),
+            ('until', 'battle=guardian', 1200), ('expect', 'runmusic~bn6:13 held'),
+            ('until', 'guardian~beaten', 4000),
+            ('until', 'screen=reward-pick', 4000), ('expect', 'runmusic~bn6:13 plays'),
+            ('until', 'screen=town', 9000), ('until', 'held=none', 1200), ('expect', 'runmusic~bn6:13 held'),
+            ('until', 'layer=4', 9000), ('until', 'held=none', 1200), ('expect', 'runmusic~bn6:13 plays'),
+        ]),
+    'jukebox-run-song-kept-out': dict(
+        GUARDS="The two layers that keep their own sound under a song left on: a Crosstalk layer its radio, Bass's his theme.",
+        START='--scene emu --seed 4 --run-depth 5 --setup endless,0,0,0,0,5 --dev side=5,crosstalk=2,quiet,recordings',
+        FILES=left_on('0 13'),
+        STEPS=[
+            ('until', 'held=none', 900), ('do', 'wait 60'),
+            ('expect', 'sidelayer=crosstalk'), ('expect', 'runmusic=bn6:13 held pill 0'),
+            ('restart', '--scene emu --seed 3 --run-depth 8 --marks 08 --dev side=2,quiet,recordings'),
+            ('until', 'held=none', 900), ('do', 'wait 60'),
+            ('expect', 'bassfield=full'), ('expect', 'bassmusic=9'), ('expect', 'runmusic=bn6:13 held pill 0'),
         ]),
     'jukebox-pictures': dict(
         GUARDS="A release picture can play all three cartridges. A normal restart still has the empty album.",
@@ -174,7 +236,7 @@ MANY = {
             ('restart', 'jukebox'), ('expect', 'jukebox~row 0 of 0'),
         ]),
     'jukebox-music-only': dict(
-        GUARDS="No sound-test pages on an empty profile. A saved voice choice is ignored, the mode survives and BN5 music turns straight to BN4.",
+        GUARDS="No sound-test pages on an empty profile. A saved voice choice is ignored, the mode and the song left on survive and BN5 music turns straight to BN4.",
         START='jukebox', NEEDS=('bn5', 'bn4'),
         FILES={'jukebox.ini': 'clip = 242\nmode = 1\n'},
         STEPS=[
@@ -189,7 +251,8 @@ MANY = {
             ('expect', 'jukebox~section 11 of 15'), ('expect', 'jukebox~playing bn4:'),
             ('do', 'press B; wait 30'),
             ('restart', 'jukebox --dev recordings'),
-            ('expect', 'jukebox~section 11 of 15 row 1'), ('expect', 'jukebox~playing none mode order'),
+            ('expect', 'jukebox~section 11 of 15 row 1'), ('expect', 'jukebox~playing bn4:'), ('expect', 'jukebox~mode order'),
+            ('restart', 'jukebox'), ('expect', 'jukebox~row 0 of 0 playing none mode order'),   # (an album without it: nothing to play)
         ]),
     'jukebox-ds-battles': dict(
         GUARDS="Double Team DS adds five alternate battle recordings. The four original battle rows stay in place.",
@@ -204,7 +267,7 @@ MANY = {
                 ('expect', f'jukebox~playing bn5:{song:02X}'))],
         ]),
     'jukebox-plays': dict(
-        GUARDS="The Jukebox, KeyItem's: A plays the song under the cursor, another row another song, START turns the mode, B closes it back to KeyItem, and it opens again on the song and the mode it was left with.",
+        GUARDS="The Jukebox, KeyItem's: A plays the song under the cursor, another row another song, START turns the mode, B closes it back to KeyItem, it opens again on the song left on and its mode, and A on that song stops it.",
         START=recording_layer(15),
         STEPS=[
             FIND, ('expect', 'recording=0 03'),
@@ -223,7 +286,9 @@ MANY = {
             ('expect', 'screen=keyitem'),
             ('do', 'wait 60'),
             ('expect', 'screen=keyitem'),
-            ('do', 'press A; wait 40'),                             # opened again: the row and the mode kept, nothing playing
+            ('do', 'press A; wait 40'),                             # opened again: the song on, the row and the mode kept
+            ('expect', 'jukebox~row 2 of 2 playing bn6:'), ('expect', 'jukebox~mode order'),
+            ('do', 'press A; wait 10'),
             ('expect', 'jukebox~row 2 of 2 playing none mode order'),
         ]),
     'options-back': dict(

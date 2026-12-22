@@ -470,7 +470,8 @@ static bool build_layer(void) {
 	glitch_layer_begin();
 	/* (the run's choices: a dark layer or the Undernet's entered, once) */
 	runlog_layer_entered((uint32_t)run.depth << 8 | (uint32_t)run.side_kind, layer.dark, run.side_kind);
-	mapslot_music(D.group, D.number, run.side_kind == LAYER_CROSSTALK ? 0 : lib_board_song(song));
+	D.song = run.side_kind == LAYER_CROSSTALK ? 0 : lib_board_song(song);
+	mapslot_music(D.group, D.number, D.song);
 	D.chosen = D.choices_due = 0;
 	boss_begin_layer(D.objs.archive, &D.objs.guardian);
 	tourney_begin_layer();

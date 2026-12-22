@@ -18,7 +18,7 @@ engine's own C (`src/audio/mp2k*.c`), its data the player's ROM's:
 
 - **the sequencer** (`mp2k_seq.c`, `mp2k_note.c`): 32 music players as
   BN6_MPLAYS has them, the music on player 31 and each sound on the
-  player its song names; MPlayMain's ticks at the song's tempo against
+  player its song names (and one of ours after them, the PET's, below); MPlayMain's ticks at the song's tempo against
   150, the commands of BN6's jump table (MEMACC and XCMD as BN6's start
   puts them in), a note given one of BN6's four DirectSound channels (or
   its PSG channel) by priority and track, the LFO, the fade;
@@ -90,12 +90,24 @@ otherwise in two ways a run would hear (its master volume 12, and a PSG
 channel the hardware stopped kept: [BN4 Red Sun's tables](../../rom/bn4.md), Its sound engine
 against BN6's).
 
-**The Jukebox** ([The PET](../../game/pet.md)) holds the core still while it is up (no
-frame of the game runs, so its music stops and its sound ring empties
-to silence), and plays its songs on player 31 through `audio.c`'s
-`audio_song_*`, which take the audio device's lock: the engine runs on
-the sound's own thread, and a call into it from the frame's thread
-waits for the mix in hand.
+**The PET's player.** The [Jukebox](../../game/pet.md#the-jukebox)'s song has a music player of its own,
+index 32 (`MP2K_PET`, `mp2k_pet.c`), opened after BN6's with eight tracks as BN6's
+music player has, their addresses outside the game's RAM so that no
+carried note is taken for one of theirs. Player 31 stays free for the
+game's music carried under a screen or fast forward (below), so the
+song keeps its place through both. `audio.c`'s `audio_pet_*` begin it,
+hold it where it is, let it go on from there and give it a level and a
+tempo, under the audio device's lock: the engine runs on the sound's
+own thread, and a call into it from the frame's thread waits for the mix
+in hand. While the Jukebox is up the core is held (no frame of the game
+runs, so its music stops and its sound ring empties to silence). Once it
+closes over a run, [the song plays on beside the core](../../game/pet.md#the-song-on-a-run):
+the engine's sound is added to the core's, and `run_music.c` gives the
+player each frame the level of the game's fade on its own music and
+that music's tempo factor. BN6's 32 players are untouched by it:
+`tools/mp2k_verify.py` and `--render-song 0x13`, byte for byte the
+build's before. The [garden](../../game/virus-partner.md#by-the-trees)'s
+songs play on player 31 (`audio_song_*`).
 
 **The game's music under the engine's screens.** The other screens of
 the engine's that hold the core still over a run (Options and its
@@ -125,7 +137,8 @@ listed comes off that track's list as BN6's ClearChain takes it off.
 Where the game plays nothing (between songs, its music stopped), the
 screen plays BN6's Navi Customizer theme (0x1E, the NaviCust's screen's
 own song), faded out as the game runs again. The Jukebox plays its own
-songs, and a NetBattle from the Net Square its own cores' sound: there
+songs, a run's song from it goes on by itself under these screens, and a
+NetBattle from the Net Square its own cores' sound: there
 nothing is carried. A song given back goes only to the game as it was
 taken; one loaded meanwhile (a test battle's snapshot) keeps its own.
 

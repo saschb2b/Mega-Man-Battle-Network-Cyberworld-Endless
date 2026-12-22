@@ -14,7 +14,8 @@
 
 /* Whether BN5's pieces can be drawn */
 bool lib_pieces_on(void);
-/* The Order Points gauge, at the picture's top right */
+/* The Order Points gauge, at the picture's top right, from LIB_GAUGE_X on */
+#define LIB_GAUGE_X 162
 void lib_piece_gauge(int op);
 /* A blow's harm over its Navi in BN5's yellow digits, centred on (x, y),
  * his feet on the GBA's picture */

@@ -66,11 +66,31 @@ volume out again before the next frame; so does a state's load, whose
 tracks hold what the setting was when it was saved. The engine's own MP2K
 does the same in its C (`mp2k_shares_set`), but for the song the Jukebox
 plays, which was asked for and plays at the game's own level where the
-music is off; with both off the device hears nothing at all. The Arena's
-and the stands' cores take no hook: each player's system runs both GBAs
-and hashes their states whole, sound and all (`arena_pair.c`), so a
-NetBattle is heard at the louder of the two levels. Proved on the
-core's sound dumped (`CYBERWORLD_AUDIO_DUMP`, a Central layer, `--seed 2`):
+music is off; with both off the device hears nothing at all.
+
+**One song silenced.** Where [a song from the Jukebox](../../game/pet.md#the-song-on-a-run)
+plays in place of a layer's own, the hook gives the music's tracks none
+only while the game's music player holds that song's header
+(`sound_quiet_song_away` takes two: the song of the layer MegaMan stands
+on, and the one still sounding as he leaves it). The player is asked at
+each call, so a battle's theme or a jingle begun there is heard from its
+first note.
+
+A silenced note on the PSG ticked all the same. CgbSound starts a note
+with an attack at volume 0 and lets the PSG's own envelope step up. At
+64 Hz it reached 1 of 15 on the right before the next frame held the
+note at the volume worked out, none: a peak of 768 at every note in the
+dump. A second hook as CgbSound begins (`BN6_M4A_CGB_SOUND`) takes the
+attack from the notes a silenced player has just begun
+(`BN6_CHAN_ATTACK`), and the dump is silent to the sample (22 December
+2026). Options' levels at Off and fast forward's music go through the
+same two hooks.
+
+The Arena's and the stands' cores take no hook: each player's system runs
+both GBAs and hashes their states whole, sound and all (`arena_pair.c`),
+so a NetBattle is heard at the louder of the two levels.
+
+The levels were proved on the core's sound dumped (`CYBERWORLD_AUDIO_DUMP`, a Central layer, `--seed 2`):
 with the music off nothing from the moment the net's song begins, the
 jack-in's effects alone before it; with the effects off nothing in the
 jack-in's sound, and the song at the same level (within 0.02 dB) and

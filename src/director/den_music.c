@@ -14,6 +14,7 @@
 #include "jukebox.h"
 #include "jukebox_draw.h"
 #include "pet_look.h"
+#include "pet_player.h"
 #include "platform.h"
 #include "save.h"
 #include "sound_quiet.h"
@@ -56,10 +57,16 @@ static void garden_music(void) {
 	if (!den.concert && !jukebox_shown()) beach_day(true);
 }
 
+static const uint32_t *pet_songs(void) { return P.headless && director_dev_recordings ? NULL : profile.songs; }
+
+void den_music_load(void) { pet_player_load(pet_songs(), save_slot_weekly()); }
+
 void den_music_open(bool garden) {
-	if (!garden) beach_day(false);
-	bool picture = P.headless && director_dev_recordings && !garden;
-	jukebox_open(picture ? NULL : profile.songs, garden);
+	if (!garden) {
+		beach_day(false);
+		den_music_load();
+	}
+	jukebox_open(garden ? profile.songs : pet_songs(), garden);
 }
 
 /* Read just the edges of the counters, never a new roll on CONTINUE

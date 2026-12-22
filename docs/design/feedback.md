@@ -4,8 +4,8 @@ title: "Notices and rewards"
 description: "Reserve attention in proportion to the event and keep the next action clear."
 tags: [design, pet, ui]
 group: Patterns
-symbols: ["cinema_note_box", "director_draw_request_clear", "emblem_notice_draw", "emblem_popup_draw", "emblem_slot"]
-stories: ["save", "clear", "emblem", "hold", "log", "act", "arrival", "guardian"]
+symbols: ["cinema_note_box", "cinema_note_frame", "run_music_draw", "director_draw_request_clear", "emblem_notice_draw", "emblem_popup_draw", "emblem_slot"]
+stories: ["save", "run-song", "clear", "emblem", "hold", "log", "act", "arrival", "guardian"]
 roles: ["LOOK_PANEL_GOLD", "LOOK_TEXT", "LOOK_CARD_DARK", "LOOK_CAPS_H"]
 ja_rules: {"Usage": "セーブの合図は控えめにし、受賞時にはバッジと確認方法を出します。判断が必要なときだけ質問します。", "Avoid": "達成の帯に報酬を重ねると理由が隠れます。順番に知らせます。", "Accessibility": "音を切って長押しの進み具合を見ます。途中で離し、通知が消えた後にナビログで報酬を探します。タップも試します。", "Behaviour": "依頼達成の帯が消えてからエンブレムを出します。長押しかタップでナビログの該当項目が開きます。放っておいても消えます。セーブには顔も入力も不要です。", "Review": "明暗の違う背景で登場、静止、中断、終了を見ます。短押し、途中で離す操作、長押しを比べ、二重に受け取らず、音と表示が対応するかを確かめます。"}
 states: [[["Request clear", "依頼達成"], ["Finish the ribbon before the award appears.", "達成の帯が消えてから報酬を出します。"]], [["Hold Start", "長押し"], ["Fill the line under the award name.", "報酬名の下で線が伸びます。"]], [["Hold complete or tap", "長押し完了・タップ"], ["Open Navi Log at the earned entry.", "ナビログで獲得した項目を開きます。"]]]

@@ -37,6 +37,10 @@ MANY = {
         ('expect', 'archive~none'), ('expect', 'filing~send 0 food 0 news 0'),
         ('same', 'chips folder spares'),
     )),
+    'song-of-its-own': dict(CAST, GUARDS="The week's net has an album of its own: a run's song from the Jukebox waits outside it, and its file is left alone.",
+                            START=online.HOME + ',recordings', FILES={'jukebox.ini': 'song = 0 13\nrun = 0 13\nmode = 0\n'}, STEPS=online.course(
+        ('expect', 'runmusic~bn6:13 held'), online.into_square(), dive(), ('expect', 'runmusic=none'),
+    )),
     'dive-together': dict(CAST, GAMES={'beta': online.HOME}, STEPS=online.course(
         online.into_square(),
         ('expect', 'weekoffer=new'),

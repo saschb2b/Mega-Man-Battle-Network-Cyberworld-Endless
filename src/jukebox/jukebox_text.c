@@ -134,6 +134,7 @@ const char *const jukebox_mode_names[3] = { "Repeat", "In order", "Shuffle" };
 const char jukebox_title[] = "Jukebox";
 const char jukebox_now_label[] = "NOW PLAYING";
 const char jukebox_idle_label[] = "COLLECTION";
+const char jukebox_next_label[] = "NEXT RUN";
 const char jukebox_empty[] = "No songs yet";
 const char *const jukebox_find[3] = { "Find songs in", "Mystery Data", "on the Net." };
 

@@ -47,7 +47,7 @@ bool lib_pieces_on(void) { return bn5(BN5_LIB_HUD_FRAME, 32) != NULL; }
 static const uint8_t hud_piece[BAR_FIRST + BAR_TILES] = { 0, 2, 2, 2, 1, 3, 3, 3, 2, 2, 2, 4, 3, 3, 3, 5, 4, 6, 5, 7, 8, 9, 10, 8, 9, 10 };
 /* ... and its six OBJs (BN5_LIB_HUD_OAM): x, y, width and height in tiles, the first tile */
 static const struct { uint8_t x, y, w, h, tile; } hud_objs[] = {
-	{ 162, 0, 4, 2, 0 }, { 194, 0, 4, 2, 8 }, { 224, 0, 2, 2, 16 },
+	{ LIB_GAUGE_X, 0, 4, 2, 0 }, { 194, 0, 4, 2, 8 }, { 224, 0, 2, 2, 16 },
 	{ 170, 4, 4, 1, BAR_FIRST }, { 202, 4, 2, 1, BAR_FIRST + 4 }, { 216, 4, 2, 1, COUNT_FIRST },
 };
 

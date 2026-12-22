@@ -214,6 +214,9 @@ void director_tint_board(uint32_t *px);
  * (glitch.c, docs/game/glitch-layer.md). Reads the update's state. */
 void director_glitch_frame(uint32_t *px);
 void director_draw_board(void);
+/* ... and where its corner starts, the Order Points at the picture's top
+ * right: the picture's right edge where no board is up */
+int director_board_corner(void);
 /* The rival's scorecard on the field and the clock in battle (docs/game/rival.md).
  * A NetBattle has no target. A held race clock has no elapsed time to draw. */
 typedef struct {
