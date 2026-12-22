@@ -67,10 +67,10 @@ MegaMan name the board ("Like Nebula's dark areas,Lan!", its DarkHoles and
 par), then PLAYER PHASE. MegaMan walks the clean panels as BN6 walks him,
 as BN5's Navis walk its board (AGENTS.md: no movement of the engine's):
 every panel not walked as the board is made (dark, an item's, a
-DarkHole, the Darkloid's ring and his panel) is fenced with walls of BN6's
-own on its cells that meet another panel's floor (`liberation_fence.c`).
-A wall whose value has bit 7 set is skipped while event 0x1640 + its low
-bits is set (Rush's gaps' walls, [ROM data](../../../rom/overview.md)), and the fence's walls
+DarkHole, the Darkloid's ring and his panel), and each clean one a Bladia
+may darken, is fenced with walls of BN6's own on its cells that meet
+another panel's floor (`liberation_fence.c`). A wall whose value has bit
+7 set is skipped while event 0x1640 + its low bits is set (Rush's gaps' walls, [ROM data](../../../rom/overview.md)), and the fence's walls
 name one of two: 0x16A0, never set, where the wall stands, or 0x16A1, set
 each frame (entering a map clears it), where it is skipped (the Link Navi
 obstacles' walls take 0x1640-0x1647 and Rush's gaps' 0x16BE-0x16BF). As a panel is
@@ -90,6 +90,13 @@ MegaMan between them onto the clean panel across (HUB3180's report, 22
 December 2026). Each of the two walked panels has BN5's wall across half
 of its own corner cell while both panels beside the corner are held, and
 the way opens as either is liberated.
+
+A Bladia's steps darken clean panels, and one that had no fence of its
+own could still be walked, with the Bladia on it too. The clean panels
+nearest the Bladias are fenced as the board is made, up to 1500 walls
+round panels, what BN6's coordinate data has room for. That covers 95 to
+100% of the panels they darkened in the planner's plays, and 53% on the
+largest board measured (329 panels), where the farthest stay open.
 
 A beside the panel he faces (the one his facing points at, a little ahead
 of him) opens the command menu on it: **Liberation** (a battle of BN6's: its

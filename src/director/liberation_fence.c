@@ -3,9 +3,10 @@
  * would, as BN5's board holds its Navis back (docs/game/liberation/: BN5
  * lays its walls again round every panel he walks as the board changes).
  * Every panel that is not walked when the board is made (dark, an item's,
- * a DarkHole, the Darkloid's ring and his panel) gets walls of BN6's own on
- * its cells that border another panel's floor, written with the layer's
- * own. Their value names one of two of BN6's map events (a wall whose value
+ * a DarkHole, the Darkloid's ring and his panel), and every clean one a
+ * Bladia may darken by stepping onto it, gets walls of BN6's own on its
+ * cells that border another panel's floor, written with the layer's own.
+ * Their value names one of two of BN6's map events (a wall whose value
  * has bit 7 set is skipped while event 0x1640 + its low bits is set; Rush's
  * gaps' walls, docs/rom/): FENCE_SHUT, never set, so the wall
  * stands, or FENCE_OPEN, set each frame (entering a map clears it), so it
@@ -42,6 +43,7 @@
 #define FENCE_OPEN    0x61     /* set each frame: the wall is skipped */
 #define FENCE_WALLS   4096     /* nm_extra's room for a section's cells */
 #define COORD_MAX     16384    /* coords.c's walls a section at most */
+#define FENCE_ROOM    1500     /* walls round panels at most, a Bladia's clean ones among them: with the layer's own and the corners' the data ends by 0x0202CB74, short of BN6's text at 0x0202DA00 */
 
 static bool blocking(int k) { return k == LIB_DARK || k == LIB_ITEM || k == LIB_HOLE || k == LIB_RING || k == LIB_BOSS || k == LIB_BAR || k == LIB_TRAP || k == LIB_BONUS; }
 
@@ -131,6 +133,47 @@ static int corner_type(int cx, int cy, int px, int py) {
 	return 0;
 }
 
+/* The walls round panel (x, y) */
+static int ring_walls(int x, int y) {
+	int wx, wy, n = 0;
+	netmap_world(x, y, &wx, &wy);
+	for (int cy = (wy >> 3) - 3; cy <= (wy >> 3) + 3; ++cy)
+		for (int cx = (wx >> 3) - 3; cx <= (wx >> 3) + 3; ++cx) n += floor_of(cx, cy, x, y, true) && fence_type(cx, cy, x, y);
+	return n;
+}
+
+/* The clean panels a Bladia may darken, stepping onto them, fenced too: the
+ * nearest one by the walk first, as many as FENCE_ROOM holds; how many */
+static int fence_by_bladia(void) {
+	static const int way[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	static uint16_t q[MAP_W * MAP_H];
+	static bool seen[MAP_H][MAP_W];
+	int head = 0, tail = 0, n = 0, walls = 0;
+	memset(seen, 0, sizeof seen);
+	for (int u = 1; u < LB.b.nunits; ++u) {
+		const LibUnit *b = &LB.b.unit[u];
+		if (b->kind == UNIT_BLADIA) seen[b->y][b->x] = true, q[tail++] = (uint16_t)(b->y * MAP_W + b->x);
+	}
+	if (!tail) return 0;
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) walls += LB.fence[y][x] ? ring_walls(x, y) : 0;
+	while (head < tail) {
+		int x = q[head] % MAP_W, y = q[head] / MAP_W;
+		++head;
+		if (!LB.fence[y][x]) {
+			if ((walls += ring_walls(x, y)) > FENCE_ROOM) break;
+			LB.fence[y][x] = 1, ++n;
+		}
+		for (int d = 0; d < 4; ++d) {
+			int nx = x + way[d][0], ny = y + way[d][1];
+			if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || seen[ny][nx] || LB.b.kind[ny][nx] == LIB_VOID) continue;
+			seen[ny][nx] = true;
+			q[tail++] = (uint16_t)(ny * MAP_W + nx);
+		}
+	}
+	return n;
+}
+
 /* (the board is made on the map's floor as built, lib_layer_made: every
  * panel of it has floor) */
 void lib_fence_build(void) {
@@ -142,6 +185,7 @@ void lib_fence_build(void) {
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x)
 			if (blocking(LB.b.kind[y][x])) LB.fence[y][x] = 1, ++n;
+	int clean = fence_by_bladia();
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x) F.held[y][x] = LB.fence[y][x] || !panel_floor(x, y);
 	static CoordCell walls[FENCE_WALLS];
@@ -151,7 +195,8 @@ void lib_fence_build(void) {
 			if (!netmap_floor_cell(cx, cy, 0) || !cell_panel(cx, cy, &px, &py) || LB.b.kind[py][px] == LIB_VOID) continue;
 			int ring = LB.fence[py][px] ? fence_type(cx, cy, px, py) : 0, corner = corner_type(cx, cy, px, py);
 			if ((!ring && !corner) || F.n >= FENCE_WALLS) continue;
-			int value = 0x80 | (ring ? FENCE_SHUT : FENCE_OPEN);
+			/* (a clean panel's off from the start: lib_fence_update) */
+			int value = 0x80 | (ring && blocking(LB.b.kind[py][px]) ? FENCE_SHUT : FENCE_OPEN);
 			walls[F.n] = (CoordCell){ (int16_t)(cx * 8), (int16_t)(cy * 8), 0, (uint8_t)value, 8, (uint8_t)(ring ? ring : corner) };
 			F.key[F.n] = (uint16_t)((cy + 127) * BN6_COORD_KEY_SPAN + cx + 127);
 			F.px[F.n] = (uint8_t)px, F.py[F.n] = (uint8_t)py;
@@ -161,7 +206,7 @@ void lib_fence_build(void) {
 		}
 	netmap_add_walls(walls, F.n);
 
-	if (emu_debug_on()) fprintf(stderr, "liberation: %d panels fenced, %d walls, %d of them on corners\n", n, F.n, corners);
+	if (emu_debug_on()) fprintf(stderr, "liberation: %d panels fenced, %d clean ones a Bladia may darken, %d walls, %d of them on corners\n", n, clean, F.n, corners);
 }
 
 /* The section's entry of the wall on cell `key` with a fence's value, from

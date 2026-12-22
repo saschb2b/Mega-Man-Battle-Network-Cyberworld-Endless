@@ -20,6 +20,8 @@ OWN = '--scene emu --seed 7 --run-depth 5 --dev dark'
 CHOSEN = '--scene emu --seed 7 --run-depth 4 --dev quiet'
 # (seed 1's act 5 board: trap panels, from act 5)
 ACT5 = '--scene emu --seed 1 --run-depth 14 --dev dark'
+# (seed 4's act 5 board: a Bladia whose first step darkens a clean panel beside one MegaMan walks)
+BLADIA = '--scene emu --seed 4 --run-depth 14 --dev dark,god'
 # (seed 2's act 3 board: a sealed region, its key and its route.
 # CYBERWORLD_AUTOPILOT_ROUTE: `board next` goes for the key, then the route)
 ACT3 = 'CYBERWORLD_AUTOPILOT_ROUTE=1 --scene emu --seed 2 --run-depth 8 --dev dark,god'
@@ -166,6 +168,12 @@ scene('fence/corner', """Two clean panels that meet at a corner alone, the panel
     ('do', 'hold AHEAD 60'), ('same', 'stands'), ('expect', 'under=clean|under=rim'),
     ('do', 'board corner; wait 4; hold AHEAD+B 60'), ('same', 'stands'), ('expect', 'under=clean|under=rim'),
 ])
+
+scene('fence/bladia', """A clean panel a Bladia darkens, stepping onto it, is fenced from then on: MegaMan beside it, the pad held at
+      it, stops at its edge (no wall stood round a panel that was clean as the board was made, and he walked over it,
+      the Bladia on it).""", BLADIA, Course().passed('dark').add(
+    PHASED, ('do', 'board guardian; wait 4'), ('expect', 'faces=guardian'), ('do', 'hold AHEAD 40'), ('expect', 'under=clean|under=rim'),
+    ('do', 'board guardian; wait 4; hold AHEAD+B 20'), ('expect', 'under=clean|under=rim')).steps)
 
 scene('shown', """With BN6's ROM alone the board shows: its dark panels the floor recoloured, the panel MegaMan faces lit
       (the recolouring read BN6's scroll as wrapping at 512, and drew eight layers of nine 256 pixels off or not at
