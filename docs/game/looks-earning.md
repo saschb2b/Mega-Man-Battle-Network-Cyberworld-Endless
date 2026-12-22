@@ -55,9 +55,9 @@ MegaMan says so there.
 | ProtoMan | Chaud's respect | His second clearance, three duels won: the netbattle with ProtoMan won, the rivalry's top rung ([the rival](rival.md)) |
 | Nebula | BN5's Darkloids | One of the four deleted (rivals.sav) |
 | Tournament | BN4's tournament won | No record: granted as its final's Navi falls; a profile that won one before palettes earns it at the next win |
-| Hazard | The top threat rung cleared | The title's disc |
+| Hazard | The top threat rung cleared | ProtoMan's mark on [the title](meta/title-marks.md) |
 
-A palette earned as a run ends (the disc's Hazard) is named on the
+A palette earned as a run ends (the top rung's Hazard) is named on the
 summary ("Unlocked: the Hazard colors") and said at the next start.
 
 ## The home shop: three

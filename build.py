@@ -1822,7 +1822,7 @@ SCREENSHOTS = [
     # (a won short net's summary: the run, then the records and what it opened)
     ('summary', ['--scene', 'summary', '--setup', 'short', '--run-depth', '10', '--input', '100:,4:A,36:'],
      [(90, 'summary'), (139, 'summary-records')], {}),
-    ('marks', ['--scene', 'title', '--marks', '18A'], [(80, 'marks')], {}),
+    ('marks', ['--scene', 'title', '--marks', '1FA'], [(80, 'marks')], {}),
     # (issue #104: the statistics' question at a first start, the data folder fresh)
     ('stats-ask', ['--dev', 'statistics=ask'], [(100, 'stats-ask')], {}),
     # (seed 7's layer 3 walks straight to BlastMan's arena, then the first

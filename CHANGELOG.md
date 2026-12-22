@@ -3,6 +3,14 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Your title marks, whole and in BN6's colours.** They stand in one row
+  above the logo. Before, their colours were wrong, some had lost a corner
+  and two ran into the name. Bass's emblem marks the endless net's Nest and
+  ProtoMan a win on threat 10: the two had each other's picture. Thanks to
+  Pink5G.
+
 ## 0.29.2 (2026-12-21)
 
 Passive HP drain no longer costs you a no-hit race. This hotfix also

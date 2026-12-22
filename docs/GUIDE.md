@@ -1376,10 +1376,10 @@ summary is a two-tab PET screen (**RESULT** and **RECORDS**; **L** and
 bar and a compact telemetry strip — while **RECORDS** lists what the run
 opened (marked NEW), the closest goal, the helpers it had and your run's
 loadout when nothing unlocked. Milestones put BN6's
-own marks on the title: Gregar's head for a won short net, Bass for the
-endless net's Nest, the S for the Secret Area, the green disc for a win on
-the top threat rung, STD, MEGA and GIGA COMP for a class of the Library
-complete.
+own marks in a row above the title's logo: Gregar for a won short net,
+Bass's emblem for the endless net's Nest, the S for the Secret Area,
+ProtoMan for a win on the top threat rung, STD, MEGA and GIGA COMP for a
+class of the Library complete.
 
 ### The Navi Log
 

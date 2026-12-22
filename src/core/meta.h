@@ -125,17 +125,20 @@ bool meta_beast_open(void);
  * open. */
 int meta_helpers_shown(void);
 
-/* The title's marks, BN6's own (its GetTitleScreenIconCount bits, drawn
- * with its sprites): each for a milestone here, never power. */
+/* The title's marks, drawn with BN6's own sprites (title_marks.c): each for
+ * a milestone here, never power. The bits are BN6's (its
+ * GetTitleScreenIconCount) but for two, whose pictures change places so that
+ * Bass's stands for the Nest: BN6's 0x02 is Bass SP's, its 0x100 ProtoMan
+ * FZ's (docs/game/meta/title-marks.md). */
 enum {
-	MARK_THREAT = 0x02,   /* the green disc: a win on the top threat rung */
+	MARK_THREAT = 0x02,   /* ProtoMan: a win on the top threat rung */
 	MARK_PA = 0x04,       /* P.A. COMP (not yet earned here) */
 	MARK_SECRET = 0x08,   /* the S: the Secret Area cleared */
 	MARK_GIGA = 0x10,     /* GIGA COMP, MEGA COMP, STD COMP: a Library class complete (meta_library_count) */
 	MARK_MEGA = 0x20,
 	MARK_STD = 0x40,
 	MARK_WIN = 0x80,      /* Gregar: a short net won (BN6's for its ending) */
-	MARK_NEST = 0x100,    /* Bass in Gregar's form: the endless net's own Nest cleared */
+	MARK_NEST = 0x100,    /* Bass's emblem: the endless net's own Nest cleared */
 };
 
 /* The profile's Library: every chip MegaMan has held, in any run (BN6's

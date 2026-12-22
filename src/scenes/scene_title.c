@@ -21,10 +21,10 @@
 #include "platform.h"
 #include "rom.h"
 #include "meta.h"
-#include "save.h"
 #include "saves.h"
 #include "saves_cloud.h"
 #include "second.h"
+#include "title_marks.h"
 #include "title_menu.h"
 #include "navi_log.h"
 #include "title_setup.h"
@@ -417,20 +417,6 @@ static void press_start(void) {
  * first run deleted ElecMan, and the setup with his Cross never came) */
 static bool setup_wanted(void) { return S.list.count || profile.runs > 0 || meta_setup_has_choice(); }
 
-/* ---- the title's marks (docs/game/meta/): BN6's own sprites, where its title
- * draws them, loaded with the copyright line (tiles from OBJ tile 0x180,
- * palettes from OBJ bank 5: docs/rom/) ---- */
-
-static const struct { int bit, x, y, tile, w, h, bank; } mark_parts[] = {
-	{ MARK_WIN, 4, 2, 0x280, 4, 2, 9 }, { MARK_WIN, 4, 18, 0x288, 2, 1, 9 },
-	{ MARK_STD, 44, 4, 0x220, 4, 2, 8 }, { MARK_MEGA, 84, 4, 0x230, 4, 2, 8 }, { MARK_GIGA, 124, 4, 0x240, 4, 2, 8 },
-	{ MARK_PA, 164, 4, 0x250, 4, 2, 8 }, { MARK_THREAT, 204, 4, 0x260, 4, 2, 8 },
-	{ MARK_SECRET, 142, 20, 0x210, 4, 2, 7 }, { MARK_SECRET, 142, 36, 0x218, 2, 1, 7 },
-	{ MARK_NEST, 64, 20, 0x200, 4, 2, 7 }, { MARK_NEST, 64, 36, 0x208, 2, 1, 7 },
-};
-
-#define MARK_ARRIVE 96   /* frames a new mark blinks, 4 on and 4 off */
-
 /* Smooth ease-out lift (0..LIFT_PX) as the title opens into its menu */
 static int logo_lift_px(void) {
 	if (S.menu) return LIFT_PX;
@@ -442,20 +428,11 @@ static int logo_lift_px(void) {
 	return (LIFT_PX * u * (2 * span - u) + span * span / 2) / (span * span);
 }
 
-static void marks_draw(int x0, int y0, int notice) {
-	/* Slide the marks clear as the menu opens or a notice fades in. */
-	int rise = logo_lift_px() * 48 / LIFT_PX;
-	if (notice * 48 / 255 > rise) rise = notice * 48 / 255;
-	if (rise >= 48) return;
-	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
-	for (unsigned i = 0; i < sizeof mark_parts / sizeof *mark_parts; ++i) {
-		if (!(profile.marks & mark_parts[i].bit)) continue;
-		if ((S.new_marks & mark_parts[i].bit) && S.t < MARK_ARRIVE && (S.t / 4) % 2) continue;
-		int y = mark_parts[i].y - rise;
-		if (y + mark_parts[i].h * 8 <= 0) continue;
-		rom_tiles(copy + (uint32_t)(mark_parts[i].tile - 0x180) * 32, T.copy_pal + (uint32_t)(mark_parts[i].bank - 5) * 32,
-			x0 + mark_parts[i].x, y0 + y, mark_parts[i].w, mark_parts[i].h, 0);
-	}
+/* The marks above the name slide up and out as the menu opens, or before a
+ * notice (`notice`, its strength of 255) is half there: it takes their row. */
+static TitleMarks marks_now(int notice) {
+	int lift = logo_lift_px() * TITLE_MARKS_RISE / LIFT_PX, away = notice < 128 ? notice * TITLE_MARKS_RISE / 128 : TITLE_MARKS_RISE;
+	return (TitleMarks){ .earned = profile.marks, .fresh = S.new_marks, .frame = S.t, .rise = lift > away ? lift : away };
 }
 
 static void summary_update(void) {
@@ -580,11 +557,14 @@ static void update(void) {
 	menu_choice();
 }
 
+static int notice_now(char *s, size_t n);
+
 /* The title in the state's words (capture.c), a fact a line: the step it
  * is on, the row its menu's cursor is on, the saved run CONTINUE takes
  * (its layer, 0 none), the list's selection, what
- * the profile holds (its runs, best layer and marks), and the setup's own
- * lines (the summary's are title_summary_describe's). Reads only. */
+ * the profile holds (its runs, best layer and marks, and where those stand),
+ * and the setup's own lines (the summary's are title_summary_describe's).
+ * Reads only. */
 void title_describe(FILE *f) {
 	const char *step = S.leaving ? "leaving" : title_setup_shown() ? "setup" : S.summary ? "summary" : !S.pressed ? "start"
 		: !S.menu ? "opening" : S.list.open ? "runs" : "menu";
@@ -597,6 +577,9 @@ void title_describe(FILE *f) {
 	fprintf(f, "title %s\ncursor %s\nsaved %d\ndivesaved %d\n", step, cursor, top->run.depth ? top->run.depth : S.list.count ? -1 : 0, S.list.dive);
 	title_runs_describe(&S.list, f);
 	fprintf(f, "runs %d\nbest %d\nmarks %03x\n", profile.runs, profile.best_depth, profile.marks);
+	char note[160];
+	TitleMarks marks = marks_now(notice_now(note, sizeof note));
+	title_marks_describe(f, &marks);
 	title_setup_describe(f);
 }
 
@@ -655,14 +638,15 @@ static uint32_t shade_pixel(uint32_t a, uint32_t inv, uint32_t brb, uint32_t bg)
 }
 
 /* Keep the motion and colour behind the name. Fade the field into
- * midnight blue under the small type, even on the brightest backgrounds. */
-static void compose(uint32_t *px, int lift) {
+ * midnight blue under the small type and the marks, even on the brightest
+ * backgrounds. */
+static void compose(uint32_t *px, int lift, const TitleMarks *marks) {
 	int beat = S.t % 300, up = LOGO_UP + lift;
 	bool glint = beat <= GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2;
 	const uint32_t sh_rb = (0x06102Au & 0xFF00FFu) * 220u, sh_g = (0x06102Au & 0xFF00u) * 220u;
 	for (int y = 0; y < CORE_H; ++y) {
 		int ly = y + up;
-		uint32_t shade = (uint32_t)(48 + y / 2 + lift * 2 + (y > 116 ? (y - 116) * 2 : 0));
+		uint32_t shade = (uint32_t)(48 + y / 2 + lift * 2 + (y > 116 ? (y - 116) * 2 : 0) + title_marks_shade(marks, y));
 		uint32_t inv = 256u - shade, brb = (0x06102Au & 0xFF00FFu) * shade, bg = (0x06102Au & 0xFF00u) * shade;
 		uint32_t *row = px + y * CORE_W;
 		if (ly - 2 >= CORE_H) {
@@ -680,7 +664,7 @@ static void compose(uint32_t *px, int lift) {
 	sparkle(px, up, beat);
 }
 
-static void render(void) {
+static void render(const TitleMarks *marks) {
 	uint32_t *px = platform_pixels();
 	uint8_t dim[CORE_H];
 	memset(dim, 1 + S.lift, sizeof dim);
@@ -690,7 +674,7 @@ static void render(void) {
 		else if (k > SHOW_FRAMES - SWAP_FRAMES) mosaic = k - (SHOW_FRAMES - SWAP_FRAMES);
 	}
 	backdrop_draw(&bd, k, 0, S.jack_y >> 4, dim, mosaic, px);
-	compose(px, logo_lift_px());
+	compose(px, logo_lift_px(), marks);
 	lcd_canvas_pixels(px, 240 * 160);
 	if (!S.tex) {
 		S.tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 240, 160);
@@ -719,13 +703,12 @@ static bool top_note(char *s, size_t n, int *t, int *len) {
 	return *t > 0 && *t < UPDATED_LEN && title_version_note(s, n);
 }
 
-static void top_draw(int x0, int y0) {
-	char s[160];
-	int t, len, alpha = 0;
-	if (top_note(s, sizeof s, &t, &len))
-		alpha = t < 8 ? t * 255 / 8 : len - t < 16 ? (len - t) * 255 / 16 : 255;
-	marks_draw(x0, y0, alpha);
-	if (alpha > 0) title_note_draw(x0, y0, s, alpha);
+/* The notice as it stands this frame: its words into s, and its strength
+ * of 255 as it fades in and out, 0 none */
+static int notice_now(char *s, size_t n) {
+	int t, len;
+	if (!top_note(s, n, &t, &len)) return 0;
+	return t < 8 ? t * 255 / 8 : len - t < 16 ? (len - t) * 255 / 16 : 255;
 }
 
 /* The pill names the same checkpoint that CONTINUE will open. */
@@ -768,12 +751,16 @@ static void draw(void) {
 	if (title_setup_shown()) { title_setup_draw(x0, y0); return; }
 	/* (and the run's summary, the title's picture after it) */
 	if (S.summary) { title_summary_draw(x0, y0); return; }
-	render();
+	char note[160];
+	int notice = notice_now(note, sizeof note);
+	TitleMarks marks = marks_now(notice);
+	render(&marks);
 	SDL_Rect dst = { x0, y0, 240, 160 };
 	SDL_RenderCopy(P.renderer, S.tex, NULL, &dst);
 
 	footer_draw(x0, y0);
-	top_draw(x0, y0);
+	title_marks_draw(x0, y0, &marks);
+	if (notice > 0) title_note_draw(x0, y0, note, notice);
 
 	if (!S.menu && (!S.pressed || S.t - S.pressed < LIFT_START)) {
 		title_prompt_draw(x0, y0, S.t, S.pressed != 0);
