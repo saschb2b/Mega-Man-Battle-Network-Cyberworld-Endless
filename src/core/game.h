@@ -51,13 +51,21 @@ bool launcher_here(void);
 bool launcher_open(void);
 /* A drop on the title brings up the ROMs screen with the files already checked. */
 bool launcher_title_drop(void);
+/* Each frame of the game, whatever its scene: a desktop's ROMs shared with
+ * the devices of its network (launcher_share.h), the question of one that
+ * asks put over the picture (launcher_ask.h). Its end with the game's */
+void launcher_share_frame(void);
+void launcher_share_end(void);
 /* SAVES over the title (saves.h): export, import, cloud sync; false in a run */
 bool saves_open(void);
 /* The ROMs in a headless run's state: those read (`roms` bn6 bn5 bn4,
  * none), and where the ROMs screen is up the cartridges it shows
  * (`cartridges`), the piece under the cursor (`romfocus` bn6, bn5, bn4,
- * alt for the second button, play) and the note under it (`romnote` its
- * words, `romnotekind` info, good or bad). Reads only. */
+ * copy, alt for the second button, play) and the note under it (`romnote` its
+ * words, `romnotekind` info, good or bad). Where ROMs may be copied between
+ * devices, how that stands: `romcopy` offered, asking or coming, `romshare`
+ * off, on, asked or sending, and `shareask` while the question is up
+ * (launcher_ask.h). Reads only. */
 void launcher_describe(FILE *f);
 extern bool emu_resume_requested; /* scene_emu continues the saved run */
 /* A quit (or iOS's background) in the game: the run kept where MegaMan
@@ -137,8 +145,12 @@ extern TitleEnd title_end;
 
 void error_show(const char *msg);
 void error_roms(const char *folder);
-/* The read-only cartridge check on a system without a picker. */
-void launcher_draw_check(int tick, char note_lines[][96], int count);
+/* Where the error screen may keep ROMs copied from another device, and the
+ * way on once they are all in; before it is shown */
+void error_copy_to(const char *dir, void (*begin)(void));
+/* The read-only cartridge check on a system without a picker; `ended` why
+ * the last copy from another device stopped, "" for nothing to say. */
+void launcher_draw_check(int tick, char note_lines[][96], int count, const char *ended);
 
 /* Seeded PRNG (xorshift). The run seed makes a run reproducible. */
 uint32_t rng_next(void);

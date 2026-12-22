@@ -57,6 +57,20 @@ void options_finger(uint32_t type, SDL_FingerID id, int x, int y);
  * (touch_takes), the rest to the screen's taps. The controls screen, which
  * moves the buttons, takes every finger. */
 bool options_takes_buttons(void);
+/* A question of a part above this one (another device's for the ROMs,
+ * src/launcher/launcher_ask.c): over everything, Options too, whatever
+ * runs; its frame, picture, Back and taps passed it from here */
+typedef struct {
+	const char *screen;   /* its word (options_screen) */
+	bool (*shown)(void);
+	void (*update)(void);
+	void (*draw)(void);
+	void (*back)(void);
+	void (*tap)(int x, int y);   /* (canvas pixels from the picture's corner) */
+} OptionsQuestion;
+void options_question_set(const OptionsQuestion *q);
+/* It alone is up: nothing of Options' own under it */
+bool options_question_only(void);
 /* The sound set and kept in settings.ini; `tell_page` tells the browser
  * player's menu (its Sound button) as well. */
 void options_sound_keep(SoundFilter f, bool tell_page);

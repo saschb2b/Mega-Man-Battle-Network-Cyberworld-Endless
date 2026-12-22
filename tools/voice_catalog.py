@@ -115,6 +115,7 @@ DOMAINS = {
     'looks_text': ("MegaMan's look", 'Screen', 'screen'),
     'title_summary_text': ('Title', 'Screen', 'screen'),
     'launcher_text': ('The ROMs screen', 'Screen', 'screen'),
+    'launcher_share_text': ('The ROMs screen', 'Screen', 'screen'),
     'pick_text': ('The ROMs screen', 'Screen', 'screen'),
     'saves_text': ('SAVES', 'Screen', 'screen'),
     'analytics_text': ('Statistics', 'Screen', 'screen'),

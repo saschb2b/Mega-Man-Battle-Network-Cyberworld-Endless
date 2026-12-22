@@ -6,8 +6,10 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "launcher_text.h"
+#include "rom_share.h"
 
 /* Whether cartridge `slot` (launcher_text.h's SLOT_*) is read: BN6's ROM
  * (rom.h's R) or an extra one's (XR) */
@@ -25,6 +27,13 @@ void roms_take(const char *path, RomScan *scan);
 void roms_reload(const char *rom_dir, bool defaults, RomScan *scan);
 /* Keep new copies once and return the colour and words of the result. */
 int roms_result(RomScan *scan, const char *rom_dir, char *out, size_t n);
+
+/* A slot's ROM as a file: its size (Double Team DS's is a DS cartridge's) */
+size_t roms_file_size(int slot);
+/* A ROM another device sent (rom_share.h's ShareKeep, on its thread): kept
+ * in `dir` under its game's name where it is exactly a slot's, checked
+ * before a byte of it is written */
+ShareKept roms_keep_sent(int slot, const uint8_t *data, size_t n, const char *dir);
 
 /* The first complete start shows the verified set. An older launcher.ini
  * also counts as a visit, but can never substitute for a missing file. */

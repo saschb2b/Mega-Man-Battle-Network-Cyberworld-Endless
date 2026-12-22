@@ -22,8 +22,10 @@ A scenario asks for them so:
 
 and names what only the run knows by a place in braces, in START, GAMES
 and FILES: {server} the server's address, {nowhere} an address of this
-machine nothing answers on, {name} the game's name (the first: alpha) and
-{identity} a private identity made of it.
+machine nothing answers on, {share} a free port for the ROMs' copy between
+the scenario's own games (CYBERWORLD_SHARE_LOCAL={share}), {name} the
+game's name (the first: alpha) and {identity} a private identity made of
+it.
 
 One rule above the rest: no game of a scenario reaches a host but this
 machine. A scenario names no address of its own (written(): {server} and
@@ -52,7 +54,7 @@ import play  # noqa: E402
 FIRST = 'alpha'                   # the first game's name, where a place asks it
 ADDRESS = re.compile(r'wss?://', re.I)
 PLACE = re.compile(r'\{(\w+)\}')
-PLACES = ('server', 'nowhere', 'name', 'identity')
+PLACES = ('server', 'nowhere', 'share', 'name', 'identity')
 SERVER_KEYS = ('seed', 'weeks', 'settings')
 # (('link', MODE): how the proxy before the server takes each new connection from then on, and 'cut' the live
 # ones broken in the middle of a message, the new ones taken as the last mode said; issue #925)
@@ -503,6 +505,7 @@ class Cast:
         self.state = dict.fromkeys(self.h, '')
         self.kept = {name: {} for name in self.h}
         self.pumps, self.server, self.nowhere = {}, None, None
+        self.share = str(free_port())
 
     def placed(self, text, game):
         """A start or a file with its places put in (others' left as they are)."""
@@ -514,6 +517,8 @@ class Cast:
             if m[1] == 'nowhere':
                 self.nowhere = self.nowhere or Nowhere()
                 return self.nowhere.url
+            if m[1] == 'share':
+                return self.share
             if m[1] == 'name':
                 return name.capitalize()
             if m[1] == 'identity':
