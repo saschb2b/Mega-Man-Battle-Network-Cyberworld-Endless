@@ -34,7 +34,8 @@
 #define HP_ARENA     FREE_LAN_HP           /* Lan's HP's (docs/world/home/) */
 #define HP_SIZE      0x8000
 #define INDOORS_ARENA FREE_INDOORS          /* home's other places: AsterLand, the Cyber Academy */
-#define INDOORS_PART 0x8000                /* ... each its own */
+#define INDOORS_PART 0x8000                /* ... each its own, */
+#define INDOORS_SIZE (FREE_CAMP_TILES - FREE_INDOORS)   /* ... the room past it the base camp's */
 
 #define RW_GROUPS      7
 #define RW_NPC_LISTS   0x08034638u /* NPCList_maps00 */
@@ -73,7 +74,7 @@ void mapslot_house(bool on) { use_arena(on ? HP_ARENA + HP_SIZE / 2 : 0, HP_SIZE
 void mapslot_camp(bool on) { use_arena(on ? FREE_BASE_CAMP : 0, FREE_BASE_CAMP_END - FREE_BASE_CAMP); }
 void mapslot_indoors(int part) {
 	bool on = part > 0 && part <= MAPSLOT_INDOOR_PARTS;
-	use_arena(on ? INDOORS_ARENA + (uint32_t)(part - 1) * INDOORS_PART : 0, INDOORS_PART);
+	use_arena(on ? INDOORS_ARENA + (uint32_t)(part - 1) * INDOORS_PART : 0, INDOORS_SIZE);
 }
 
 uint32_t mapslot_alloc(const void *bytes, int len) {

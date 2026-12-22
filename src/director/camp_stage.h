@@ -7,7 +7,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "camp_rooms.h"
+#include "camp_room.h"
+#include "sci_lab.h"
 
 /* Who stands in the camp: the cast's places, and CAMP_CREW of them. */
 enum { DAD, MAN, WOMAN, CAMP_CREW };
@@ -16,7 +17,7 @@ enum { DAD, MAN, WOMAN, CAMP_CREW };
  * the scene until it is done, the rest go on beside the next. */
 enum CampOp {
 	CB_END,
-	CB_ROOM,    /* room, hour (CAMP_NOW the run's): a scene's first beat, under black, no one on its floor yet */
+	CB_ROOM,    /* hour (CAMP_NOW the run's): a scene's first beat, under black, no one on the lab's floor yet */
 	CB_CAST,    /* who, x, y (world): stands there at once; CB_TURN for the facing */
 	CB_LIGHT,   /* frames: up from black */
 	CB_DARK,    /* frames: down to black */
@@ -37,7 +38,7 @@ enum CampOp {
 	CB_HOUR,    /* line: the hour in the corner */
 	CB_CARD,    /* line, frames: a line alone on the black; none, no wait */
 	CB_SHAKE,   /* frames, pixels */
-	CB_NEST,    /* from the camp's room to the Nest's floor, under black (the black alone where the run's Nest is gone) */
+	CB_NEST,    /* from the lab to the Nest's floor, under black (the black alone where the run's Nest is gone) */
 	CB_COPY,    /* frames: he forms there, a row at a time */
 	CB_COPY_TURN, /* facing */
 	CB_TITLE,   /* frames: the endless net's name, alone on the black */
@@ -48,7 +49,7 @@ typedef struct { uint8_t op; int16_t a, b, c; } CampBeat;
 #define CAMP_NOW  -1
 #define CAMP_JUMP -1
 
-/* What the camp's screens show */
+/* What the great display shows */
 enum CampWall {
 	WALL_AREA,     /* one area of the Net, the seal closing round it */
 	WALL_TWICE,    /* ... a second just like it draws itself beside it */
@@ -61,7 +62,6 @@ enum CampWall {
 	WALL_BOTH,     /* two signals of one name */
 	WALL_MOVES,    /* the second one on its way below */
 };
-enum { CAMP_SCREEN_W = 99, CAMP_SCREEN_H = 42 };   /* the war room's display, and the monitor's */
 enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
 #define CAMP_HOUR_FRAMES 200   /* the corner's line */
 
@@ -71,17 +71,15 @@ enum CampPage {
 	PAGE_FILES,    /* the old files opened, one after the other */
 	PAGE_WHO,      /* ... and whose name is on them */
 	PAGE_PAIR,     /* he and his Navi */
-	PAGE_MONITOR,  /* the lab's: what the war room's wall shows */
 };
 #define CAMP_FILE_FROM   16   /* PAGE_FILES' first row, and the frames to the next */
 #define CAMP_FILE_FRAMES 22
 
-#define CAMP_NEST CAMP_ROOMS   /* the stage's place where the copy stands: no room of the camp's */
-
 typedef struct {
 	int scene, then;
 	int beat, t;              /* the beat under way and its frames */
-	int room;
+	int time;                 /* the scene's own */
+	bool nest;                /* on the Nest's floor, where the copy stands */
 	int out;                  /* frames left till the picture is dark and the game goes there */
 	bool begun, skip;         /* its first beat taken; START pressed */
 	/* people: place, goal and facing in world units (x, y in 16ths) */
@@ -98,24 +96,24 @@ typedef struct {
 	int hour, hour_t;         /* the corner's line, frames left */
 	int card, card_t, card_len;
 	int title_t, title_len;   /* the title's frames, 0 none, and how long it stands */
-	bool below;               /* the camp left for the Nest's floor, or for the dark where the run's Nest is gone */
+	bool below;               /* the lab left for the Nest's floor, or for the dark where the run's Nest is gone */
 	int copy_t, copy_len, copy_face;   /* he forms: his frames, and the frames it takes, 0 none of him yet */
 	int hint;                 /* START's hint, frames left */
 	int line;                 /* the line last said */
 	/* read from the game for the drawing (camp_see) */
 	bool here, chat;
-	int left, top;            /* the wall's screen in the picture */
+	int left, top;            /* the display's glass in the picture */
 } CampStage;
 extern CampStage camp;
 
-/* `scene`'s beats, its room's first */
+/* `scene`'s beats, the room's first */
 const CampBeat *camp_beats(int scene);
 
 /* 0 to 256 over `len` frames, slow at both ends */
 int camp_ease(int t, int len);
 
-/* What the camp's screens show, painted flat from (x, y) (camp_paint.c). */
-void camp_paint(int x, int y);
+/* What the display shows, painted flat (camp_paint.c). */
+void camp_paint(void);
 /* 0 to 256 and back every 128 frames, slow at both ends */
 int camp_breath(int t);
 /* The one who forms on the Nest's floor, his feet at (CAMP_COPY_X, _Y) in

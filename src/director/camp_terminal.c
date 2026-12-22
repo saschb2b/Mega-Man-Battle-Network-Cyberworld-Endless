@@ -1,8 +1,8 @@
 /* What is drawn over the base camp's picture (camp.h): the terminal's old
- * files and the two they are about, the lab's monitor, the hour in the
- * corner, a line on the dark, START's prompt and the fades. In the PET's
- * look (docs/design/index.md): the camp's machines are Dr. Hikari's, and
- * so is the PET. */
+ * files and the two they are about, the hour in the corner, a line on the
+ * dark, START's prompt and the fades. In the PET's look
+ * (docs/design/index.md): the camp's machines are Dr. Hikari's, and so is
+ * the PET. */
 #include "camp_stage.h"
 
 #include <stddef.h>
@@ -16,21 +16,14 @@
 #include "platform.h"
 #include "text.h"
 
-/* The terminal over the room, clear of the chat box under it, and the
- * lab's monitor, whose glass is the war room's display */
+/* The terminal over the room, clear of the chat box under it */
 enum { TERM_X = 7, TERM_Y = 5, TERM_W = 226, TERM_H = 88, TERM_TOP = 9 };
 
-static SDL_Rect window(int w, int h, const char *title) {
+static SDL_Rect terminal(const char *title) {
 	int x = P.core_x + TERM_X, y = P.core_y + TERM_Y;
-	SDL_Rect f = look_window(x, y, w, h, TERM_TOP, false);
+	SDL_Rect f = look_window(x, y, TERM_W, TERM_H, TERM_TOP, false);
 	look_title(x + 9, y + 4, title, LOOK_PAGE);
 	return f;
-}
-static SDL_Rect terminal(const char *title) { return window(TERM_W, TERM_H, title); }
-
-static void monitor(void) {
-	SDL_Rect f = window(CAMP_SCREEN_W + 2 * LOOK_FRAME, CAMP_SCREEN_H + 2 * LOOK_FRAME + TERM_TOP, camp_word(READ_MONITOR));
-	camp_paint(f.x, f.y);
 }
 
 /* A portrait in its frame, `t` frames after it comes in: the light runs
@@ -95,10 +88,9 @@ static void card(void) {
 }
 
 /* START's prompt: as a scene lights up, and as a player looks for the way
- * on. The terminal's wide pages leave it no room. */
+ * on. The terminal's pages leave it no room. */
 static void skip_prompt(void) {
-	bool wide = camp.page != PAGE_NONE && camp.page != PAGE_MONITOR;
-	if (camp.hint <= 0 || camp.skip || wide || (camp.black >= 256 && !camp.card_len)) return;
+	if (camp.hint <= 0 || camp.skip || camp.page != PAGE_NONE || (camp.black >= 256 && !camp.card_len)) return;
 	const char *word = camp_word(READ_SKIP);
 	int w = control_hint_width(BTN_START, word), x = P.core_x + CORE_W - 8 - w, y = P.core_y + 5;
 	fill_rect(x + 2, y + 1, w + 3, CONTROL_KEY_H - 2, LOOK_NAVY);
@@ -110,7 +102,6 @@ static void page(void) {
 	case PAGE_FILES: files(false, camp.page_t); break;
 	case PAGE_WHO: files(true, camp.page_t); break;
 	case PAGE_PAIR: pair(camp.page_t); break;
-	case PAGE_MONITOR: monitor(); break;
 	default: break;
 	}
 }

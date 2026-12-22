@@ -1,9 +1,8 @@
-/* camp_rooms.h. The Teachers' Room (0x02:07) and ResearchLab1 (0x02:09) as
- * BN6 has them (docs/rom/world.md), each installed as its scene begins and
- * left behind as it ends. Its people take their poses from the director a
- * frame at a time: an NPC script that loops on one animation, whose byte
- * and whose object's place are written between the game's frames. */
-#include "camp_rooms.h"
+/* camp_room.h. The room is installed as its scene begins and left behind
+ * as it ends. Its people take their poses from the director a frame at a
+ * time: an NPC script that loops on one animation, whose byte and whose
+ * object's place are written between the game's frames. */
+#include "camp_room.h"
 
 #include <string.h>
 
@@ -12,27 +11,21 @@
 #include "indoors.h"
 #include "mapslot.h"
 #include "npc.h"
+#include "sci_lab.h"
 
-static const int map_of[CAMP_ROOMS] = { 0x07, 0x09 };
 #define PEOPLE 5   /* (sprite list 5: the real world's people) */
 
 static uint32_t pose_at[CAMP_CAST];
 
-int camp_room_map(int room) { return map_of[room]; }
-
-bool camp_room_here(int room) {
-	return emu_read8(BN6_MAP_GROUP) == CAMP_GROUP && emu_read8(BN6_MAP_NUMBER) == map_of[room];
-}
+bool camp_room_here(void) { return emu_read8(BN6_MAP_GROUP) == CAMP_GROUP && emu_read8(BN6_MAP_NUMBER) == CAMP_NUMBER; }
 
 void camp_room_frame(void) { indoors_shut(0); }
 
-bool camp_room_install(int room, const CampActor *cast, int n) {
-	int map = map_of[room];
+bool camp_room_install(int hour, const CampActor *cast, int n) {
 	NpcList npcs;
 	memset(&npcs, 0, sizeof npcs);
 	memset(pose_at, 0, sizeof pose_at);
-	/* (BN6's own list first, read before the map is ours: its furniture) */
-	npcs.objects = mapslot_objects(CAMP_GROUP, map);
+	if (!sci_lab_install(CAMP_GROUP, CAMP_NUMBER, hour)) return false;
 	mapslot_camp(true);
 	bool ok = true;
 	for (int i = 0; i < n && i < CAMP_CAST; ++i) {
@@ -41,8 +34,7 @@ bool camp_room_install(int room, const CampActor *cast, int n) {
 		ok &= at != 0;
 		npcs.script[npcs.n++] = at;
 	}
-	npc_objects_sprites(&npcs);
-	ok = ok && mapslot_install(CAMP_GROUP, map, &npcs, NULL, 0) && mapslot_own_warps(CAMP_GROUP, map, 0, 0, 1);
+	ok = ok && mapslot_install(CAMP_GROUP, CAMP_NUMBER, &npcs, NULL, 0) && mapslot_own_warps(CAMP_GROUP, CAMP_NUMBER, 0, 0, 1);
 	mapslot_camp(false);
 	return ok;
 }

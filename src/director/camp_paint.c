@@ -1,7 +1,6 @@
-/* What the camp's screens show (camp_stage.h's enum CampWall), painted
- * flat, CAMP_SCREEN_W by _H, from any place: into memory for the war
- * room's wall (camp_wall.c), on the canvas for the lab's monitor
- * (camp_terminal.c). A machine's picture, not the PET's: its own colours. */
+/* What the lab's great display shows (camp_stage.h's enum CampWall),
+ * painted flat, its glass's size: camp_wall.c lays it on the wall. A
+ * machine's picture, not the PET's: its own colours. */
 #include "camp_stage.h"
 
 #include <stdio.h>
@@ -22,10 +21,9 @@
 #define SEAL    rgba(160, 248, 176, 255)
 #define NONE    rgba(0, 0, 0, 0)
 
-enum { W = CAMP_SCREEN_W, H = CAMP_SCREEN_H };
-static int ox, oy;   /* where the picture's corner is */
+enum { W = SCI_LAB_GLASS_W, H = SCI_LAB_GLASS_H };
 
-static void box(int x, int y, int w, int h, SDL_Color c) { if (w > 0 && h > 0) fill_rect(ox + x, oy + y, w, h, c); }
+static void box(int x, int y, int w, int h, SDL_Color c) { if (w > 0 && h > 0) fill_rect(x, y, w, h, c); }
 
 static SDL_Color between(SDL_Color a, SDL_Color b, int k) {
 	return rgba(a.r + (b.r - a.r) * k / 256, a.g + (b.g - a.g) * k / 256, a.b + (b.b - a.b) * k / 256, 255);
@@ -44,11 +42,9 @@ static const SDL_Rect area[AREA_PARTS] = {
 
 static void draw_area(int x, int parts, SDL_Color line, SDL_Color fill) {
 	SDL_Rect r[AREA_PARTS];
-	x += ox;
-	int y = oy + AREA_Y;
-	for (int k = 0; k < parts; ++k) r[k] = (SDL_Rect){ x + area[k].x - 1, y + area[k].y - 1, area[k].w + 2, area[k].h + 2 };
+	for (int k = 0; k < parts; ++k) r[k] = (SDL_Rect){ x + area[k].x - 1, AREA_Y + area[k].y - 1, area[k].w + 2, area[k].h + 2 };
 	fill_rects(r, parts, line);
-	for (int k = 0; k < parts; ++k) r[k] = (SDL_Rect){ x + area[k].x, y + area[k].y, area[k].w, area[k].h };
+	for (int k = 0; k < parts; ++k) r[k] = (SDL_Rect){ x + area[k].x, AREA_Y + area[k].y, area[k].w, area[k].h };
 	fill_rects(r, parts, fill);
 }
 
@@ -58,14 +54,14 @@ enum { SEAL_FRAMES = 32 };
 static void draw_seal(int x, int t, SDL_Color c) {
 	if (t < 0) return;
 	int out = 3 + 9 * (256 - camp_ease(t, SEAL_FRAMES)) / 256;
-	int l = ox + x - out, r = ox + x + AREA_W + out, u = oy + AREA_Y - out, d = oy + AREA_Y + AREA_H + out;
+	int l = x - out, r = x + AREA_W + out, u = AREA_Y - out, d = AREA_Y + AREA_H + out;
 	int w = t < SEAL_FRAMES ? 6 : (r - l) / 2, h = t < SEAL_FRAMES ? 5 : (d - u) / 2;
 	const SDL_Rect corner[] = {
 		{ l, u, w, 1 }, { l, u, 1, h }, { r - w, u, w, 1 }, { r - 1, u, 1, h },
 		{ l, d - 1, w, 1 }, { l, d - h, 1, h }, { r - w, d - 1, w, 1 }, { r - 1, d - h, 1, h },
 	};
 	fill_rects(corner, 8, c);
-	if (t >= SEAL_FRAMES + 6) look_caps(ox + x + (AREA_W - look_caps_width("SEALED")) / 2, oy + AREA_Y + AREA_H + 6, "SEALED", c, NONE);
+	if (t >= SEAL_FRAMES + 6) look_caps(x + (AREA_W - look_caps_width("SEALED")) / 2, AREA_Y + AREA_H + 6, "SEALED", c, NONE);
 }
 
 enum { SEAL_FROM = 70, SEAL_DONE = 999 };   /* the first seal closes as the room's light has come up */
@@ -99,12 +95,12 @@ static void count(void) {
 		int t = camp.wall_t - k * CAMP_LETTER_FRAMES;
 		if (camp.wall != WALL_NAME || t < 0) continue;
 		char letter[2] = { name[k], 0 };
-		look_title(ox + bx + (BLOCK_W - look_title_width(letter) + 1) / 2, oy + BLOCK_Y + 3, letter, t < 6 ? WHITE : COPY);
+		look_title(bx + (BLOCK_W - look_title_width(letter) + 1) / 2, BLOCK_Y + 3, letter, t < 6 ? WHITE : COPY);
 	}
-	look_title(ox + x + CAMP_BLOCKS * (BLOCK_W + 1) + 1, oy + BLOCK_Y + 3, end, COPY);
+	look_title(x + CAMP_BLOCKS * (BLOCK_W + 1) + 1, BLOCK_Y + 3, end, COPY);
 	char number[8];
 	snprintf(number, sizeof number, "%d%%", camp.count);
-	text_draw(ox + W / 2, oy + BLOCK_Y + BLOCK_H + 6, number, camp.halted ? SEAL : NET, TEXT_CENTER);
+	text_draw(W / 2, BLOCK_Y + BLOCK_H + 6, number, camp.halted ? SEAL : NET, TEXT_CENTER);
 	if (camp.halted) box(x, BLOCK_Y + BLOCK_H + 2, wide, 1, SEAL);
 }
 
@@ -124,7 +120,7 @@ static void depth(void) {
 	char number[8];
 	if (past < NO_BOTTOM) snprintf(number, sizeof number, "%d", SHORT_LAYERS + past);
 	else snprintf(number, sizeof number, "%s", camp_word(READ_NO_END));
-	text_draw_scaled(ox + 76, oy + 10, number, past ? COPY : NET, TEXT_CENTER, 2);
+	text_draw_scaled(76, 10, number, past ? COPY : NET, TEXT_CENTER, 2);
 }
 
 /* The second one, down there: a light among the lines, on its way to one
@@ -163,7 +159,7 @@ static void trace(int y, int t, int from, int to, SDL_Color c) {
 	}
 }
 
-static void whose(int y, SDL_Color c) { look_caps(ox + 4, oy + y, camp_word(READ_SIGNAL), c, NONE); }
+static void whose(int y, SDL_Color c) { look_caps(4, y, camp_word(READ_SIGNAL), c, NONE); }
 
 static void signals(void) {
 	int t = camp.wall_t + W;   /* (the glass is full as it comes on) */
@@ -172,7 +168,7 @@ static void signals(void) {
 		whose(4, gone ? COPY : NET);
 		trace(25, t, 0, W + SIGNAL_CUT, gone ? COPY : SEAL);
 		const char *lost = camp_word(READ_LOST);
-		if (camp.wall_t > SIGNAL_CUT + 30) look_caps(ox + W - 4 - look_caps_width(lost), oy + 32, lost, COPY, NONE);
+		if (camp.wall_t > SIGNAL_CUT + 30) look_caps(W - 4 - look_caps_width(lost), 32, lost, COPY, NONE);
 	} else if (camp.wall == WALL_BACK) {
 		whose(4, NET);
 		trace(25, t, W + SIGNAL_BACK, LONG, SEAL);
@@ -184,9 +180,7 @@ static void signals(void) {
 	}
 }
 
-void camp_paint(int x, int y) {
-	ox = x;
-	oy = y;
+void camp_paint(void) {
 	box(0, 0, W, H, FIELD);
 	for (int u = 9; u < W; u += 10) box(u, 0, 1, H, GRID);
 	for (int v = 6; v < H; v += 10) box(0, v, W, 1, GRID);

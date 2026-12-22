@@ -90,7 +90,6 @@ static const char *const read[CAMP_READS] = {
 	[READ_SIGNAL] = "MEGAMAN.EXE",
 	[READ_LOST] = "NO SIGNAL",
 	[READ_NO_END] = "--",
-	[READ_MONITOR] = "NEST",
 	[READ_ENDLESS] = "THE ENDLESS NET",
 	[READ_SKIP] = "SKIP",
 };

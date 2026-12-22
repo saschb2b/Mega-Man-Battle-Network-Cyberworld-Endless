@@ -7,37 +7,45 @@
 #include "camp.h"
 #include "camp_words.h"
 
-/* The war room: the camera where the wall's screen fills the picture's
- * upper left, the three in a row along the wall to its right, Dad nearest
- * the console that runs it. Facings: 1 +x, along the wall to the right; 3
- * +y, into the room; 5 -x, along the wall to the left; 7 -y, to the wall. */
-enum { VIEW_X = 40, VIEW_Y = -52, WALL_LINE = -16, CONSOLE_X = -2, AWAY_X = 104, AWAY_Y = 64 };
+/* The lab: the camera where the display fills the picture's upper left and
+ * the globe stands in its bay, the three in a row between them, Dad nearest
+ * the console. Facings: 1 +x, along the wall to the right; 3 +y, into the
+ * room; 5 -x, along the wall to the left; 7 -y, to the wall. */
+enum { VIEW_X = 27, VIEW_Y = 7, CONSOLE_X = 2, CONSOLE_Y = 14, AWAY_X = 60, AWAY_Y = 130 };
+/* the bay from below, the night in it; and his own corner */
+enum { BAY_X = 146, BAY_Y = -2, CORNER_X = -98, CORNER_Y = -26 };
 enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7, TO_US = 4 };
+#define THE_VIEW { CB_PAN, VIEW_X, VIEW_Y, 0 }
 #define CREW \
-	{ CB_CAST, DAD, 32, WALL_LINE }, { CB_TURN, DAD, WALL }, \
-	{ CB_CAST, MAN, 58, WALL_LINE }, { CB_TURN, MAN, WALL }, \
-	{ CB_CAST, WOMAN, 84, WALL_LINE + 6 }, { CB_TURN, WOMAN, WALL }, \
-	{ CB_PAN, VIEW_X, VIEW_Y, 0 }
-#define TO_CONSOLE { CB_WALK, DAD, CONSOLE_X, WALL_LINE }, { CB_THERE }, { CB_TURN, DAD, WALL }
+	{ CB_CAST, DAD, 21, 17 }, { CB_TURN, DAD, WALL }, \
+	{ CB_CAST, MAN, 40, 32 }, { CB_TURN, MAN, WALL }, \
+	{ CB_CAST, WOMAN, 55, 51 }, { CB_TURN, WOMAN, WALL }
+#define TO_CONSOLE { CB_WALK, DAD, CONSOLE_X, CONSOLE_Y }, { CB_THERE }, { CB_TURN, DAD, WALL }
 #define THE_PHONE  { CB_SOUND, BN6_SOUND_PHONE }, { CB_WAIT, 56 }
 
-/* The small lab behind it: Dad at its desk, the way out at the left */
-enum { LAB_X = 6, LAB_Y = 0, DESK_X = 28, DESK_Y = 36, BY_X = -10, BY_Y = 26, DOOR_X = -150, DOOR_Y = 64 };
+/* His corner in the evening: he stands at his desk, the way out past the
+ * sofas */
+enum { DESK_X = -125, DESK_Y = -25, BY_X = -109, BY_Y = -9, DOOR_X = -40, DOOR_Y = 130 };
 
 /* BN6's songs a scene plays (docs/rom/world.md's real-world music) */
 enum { SONG_UP = 0x0B, SONG_CRISIS = 0x0C };
 enum { RED = 256, WHOLE = 999 };   /* the alarm's light; a screen as it stands once it is drawn */
 
 static const CampBeat opening[] = {
-	{ CB_ROOM, CAMP_WAR_ROOM, 3 },
+	{ CB_ROOM, 3 },
 	CREW,
 	{ CB_TURN, WOMAN, LEFT },
+	{ CB_PAN, BAY_X, BAY_Y, 0 },
 	{ CB_CARD, READ_THAT_NIGHT, 150 },
 	{ CB_SONG, SONG_UP },
 	{ CB_WALL, WALL_AREA },
 	{ CB_HOUR, READ_FIRST_HOUR },
-	{ CB_LIGHT, 60 },
-	{ CB_WAIT, 50 },
+	{ CB_LIGHT, 80 },
+	{ CB_WAIT, 60 },
+	{ CB_PAN, VIEW_X, VIEW_Y, 170 },
+	{ CB_WAIT, 100 },
+	{ CB_WALL, WALL_AREA },
+	{ CB_WAIT, 110 },
 	{ CB_SOUND, BN6_SOUND_RANK_UP },
 	{ CB_HOP, WOMAN },
 	{ CB_WAIT, 40 },
@@ -82,8 +90,9 @@ static const CampBeat opening[] = {
 
 /* An act won: the second area goes out, and what it copies now shows */
 static const CampBeat first_home[] = {
-	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	{ CB_ROOM, CAMP_NOW },
 	CREW,
+	THE_VIEW,
 	{ CB_SONG, SONG_CRISIS },
 	{ CB_ALARM, RED, 1 },
 	{ CB_WALL, WALL_TWICE, WHOLE },
@@ -120,17 +129,18 @@ static const CampBeat first_home[] = {
 
 /* The evening: the others sent home, and he will not go */
 static const CampBeat late[] = {
-	{ CB_ROOM, CAMP_LAB, CAMP_NOW },
-	{ CB_CAST, DAD, DESK_X, DESK_Y }, { CB_TURN, DAD, RIGHT },
-	{ CB_CAST, WOMAN, BY_X, BY_Y }, { CB_TURN, WOMAN, RIGHT },
-	{ CB_PAN, LAB_X, LAB_Y, 0 },
+	{ CB_ROOM, CAMP_NOW },
+	{ CB_CAST, DAD, DESK_X, DESK_Y }, { CB_TURN, DAD, WALL },
+	{ CB_CAST, WOMAN, BY_X, BY_Y }, { CB_TURN, WOMAN, LEFT },
+	THE_VIEW,
 	{ CB_SONG, CAMP_HUSH },
 	{ CB_WALL, WALL_COUNT },
 	{ CB_COUNT, 58, 0 },
-	{ CB_PAGE, PAGE_MONITOR },
 	{ CB_LIGHT, 60 },
-	{ CB_WAIT, 40 },
 	{ CB_COUNT, 61, 900 },
+	{ CB_WAIT, 60 },
+	{ CB_PAN, CORNER_X, CORNER_Y, 130 },
+	{ CB_WAIT, 150 },
 	{ CB_SAY, SAY_GO_HOME },
 	{ CB_WAIT, 20 },
 	{ CB_SAY, SAY_YESTERDAY },
@@ -153,8 +163,9 @@ static const CampBeat late[] = {
 
 /* The night before the Nest */
 static const CampBeat last_night[] = {
-	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	{ CB_ROOM, CAMP_NOW },
 	CREW,
+	THE_VIEW,
 	{ CB_SONG, SONG_CRISIS },
 	{ CB_ALARM, RED, 1 },
 	{ CB_WALL, WALL_COUNT },
@@ -180,8 +191,9 @@ static const CampBeat last_night[] = {
 
 /* MegaMan's first deletion, from the other end of the line */
 static const CampBeat fell[] = {
-	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	{ CB_ROOM, CAMP_NOW },
 	CREW,
+	THE_VIEW,
 	{ CB_SONG, CAMP_HUSH },
 	{ CB_WALL, WALL_SIGNAL },
 	{ CB_LIGHT, 20 },
@@ -219,8 +231,9 @@ static const CampBeat fell[] = {
 
 /* The short net won: it stops, and it does not */
 static const CampBeat ending[] = {
-	{ CB_ROOM, CAMP_WAR_ROOM, 3 },
+	{ CB_ROOM, 3 },
 	CREW,
+	THE_VIEW,
 	{ CB_SONG, SONG_CRISIS },
 	{ CB_ALARM, RED, 1 },
 	{ CB_WALL, WALL_COUNT },
@@ -288,8 +301,9 @@ static const CampBeat ending[] = {
 /* ---- the endless net ---- */
 
 static const CampBeat two_signals[] = {
-	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	{ CB_ROOM, CAMP_NOW },
 	CREW,
+	THE_VIEW,
 	{ CB_SONG, CAMP_HUSH },
 	{ CB_WALL, WALL_BOTH },
 	{ CB_LIGHT, 50 },
@@ -304,8 +318,9 @@ static const CampBeat two_signals[] = {
 };
 
 static const CampBeat one_moves[] = {
-	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	{ CB_ROOM, CAMP_NOW },
 	CREW,
+	THE_VIEW,
 	{ CB_SONG, CAMP_HUSH },
 	{ CB_WALL, WALL_MOVES },
 	{ CB_LIGHT, 50 },
@@ -320,8 +335,9 @@ static const CampBeat one_moves[] = {
 };
 
 static const CampBeat calling[] = {
-	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	{ CB_ROOM, CAMP_NOW },
 	CREW,
+	THE_VIEW,
 	{ CB_SONG, CAMP_HUSH },
 	{ CB_WALL, WALL_BOTH },
 	{ CB_LIGHT, 60 },
@@ -344,8 +360,9 @@ static const CampBeat calling[] = {
 
 #define FOR_FRIEND(name, line) \
 	static const CampBeat name[] = { \
-		{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW }, \
+		{ CB_ROOM, CAMP_NOW }, \
 		CREW, \
+		THE_VIEW, \
 		{ CB_SONG, SONG_CRISIS }, \
 		{ CB_WALL, WALL_MOVES }, \
 		{ CB_LIGHT, 40 }, \
