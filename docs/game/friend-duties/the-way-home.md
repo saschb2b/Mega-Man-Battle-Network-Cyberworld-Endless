@@ -26,7 +26,7 @@ people do. Laugh, move one sign, and see all of them come home.
 ## The picture
 
 Yai's map of this very layer, the real one MegaMan is standing on, drawn in the
-[PET's own look](../../design/index.md). The entrance is home. Somewhere down the
+[PET's own look](../../engine/ui.md). The entrance is home. Somewhere down the
 lanes a little group of Navis waits. Every fork on their way is a spot
 where a sign can stand. Glide stands at the edge of the map with the signs
 that are left, Yai's comments pop up beside her map.
