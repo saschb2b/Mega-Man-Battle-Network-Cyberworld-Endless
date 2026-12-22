@@ -70,6 +70,7 @@ void mapslot_town(bool on) { use_arena(on ? TOWN_ARENA : 0, TOWN_SIZE); }
 void mapslot_cafe(bool on) { use_arena(on ? FREE_CAFE_FOLK : 0, FREE_CAFE_FOLK_END - FREE_CAFE_FOLK); }
 void mapslot_hp(bool on) { use_arena(on ? HP_ARENA : 0, HP_SIZE / 2); }
 void mapslot_house(bool on) { use_arena(on ? HP_ARENA + HP_SIZE / 2 : 0, HP_SIZE / 2); }
+void mapslot_camp(bool on) { use_arena(on ? FREE_BASE_CAMP : 0, FREE_BASE_CAMP_END - FREE_BASE_CAMP); }
 void mapslot_indoors(int part) {
 	bool on = part > 0 && part <= MAPSLOT_INDOOR_PARTS;
 	use_arena(on ? INDOORS_ARENA + (uint32_t)(part - 1) * INDOORS_PART : 0, INDOORS_PART);

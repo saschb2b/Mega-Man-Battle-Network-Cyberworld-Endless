@@ -236,8 +236,23 @@ void home_order_watch(void) {
 	counted = made;   /* (the flag cleared as a visit begins: the next order counted) */
 }
 
+void home_to_room(void) {
+	int x, y, face;
+	lan_room_start(&x, &y, &face);
+	emu_warp(LAN_HOUSE_GROUP, LAN_ROOM, x, y, face);
+	D.free_x = x;
+	D.free_y = y;
+}
+
+void home_to_hp(void) {
+	int x, y;
+	lanhp_arrival(&x, &y);
+	emu_warp(LANHP_GROUP, LANHP_NUMBER, x, y, ARRIVE_FACE);
+}
+
 bool home_run_start(bool abandoned) {
 	town_after_abandon = abandoned;
+	town_call = camp_story_call();
 	D.home_hp_capped = false;   /* (a run begins at 100) */
 	work_out_ways();
 	town_ways(1);   /* (the town's ports are no ways: docs/world/home/) */
@@ -248,9 +263,7 @@ bool home_run_start(bool abandoned) {
 	flag_clear(BN6_FLAG_NO_JACK);
 	flag_set(BN6_FLAG_NO_PET_SAVE);
 	flag_set(BN6_FLAG_NAVICUST);
-	int x, y, face;
-	lan_room_start(&x, &y, &face);
-	emu_warp(LAN_HOUSE_GROUP, LAN_ROOM, x, y, face);
+	if (!camp_story_start()) home_to_room();
 	D.town = true;
 	D.home = false;
 	D.hp_said = false;
@@ -260,8 +273,6 @@ bool home_run_start(bool abandoned) {
 	D.intro_said = false;
 	D.port_told = false;
 	D.errands_told = false;
-	D.free_x = x;
-	D.free_y = y;
 	return true;
 }
 
@@ -387,8 +398,5 @@ bool director_dev_go_home(void) {
 }
 
 void director_dev_home(void) {
-	if (!home_begin(NULL)) return;
-	int x, y;
-	lanhp_arrival(&x, &y);
-	emu_warp(LANHP_GROUP, LANHP_NUMBER, x, y, ARRIVE_FACE);
+	if (home_begin(NULL)) home_to_hp();
 }

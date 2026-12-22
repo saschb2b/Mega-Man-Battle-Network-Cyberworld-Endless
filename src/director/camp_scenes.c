@@ -1,0 +1,373 @@
+/* The base camp's scenes (camp.h), a beat a line. */
+#include "camp_stage.h"
+
+#include <stddef.h>
+
+#include "bn6_expression.h"
+#include "camp.h"
+#include "camp_words.h"
+
+/* The war room: the camera where the wall's screen fills the picture's
+ * upper left, the three in a row along the wall to its right, Dad nearest
+ * the console that runs it. Facings: 1 +x, along the wall to the right; 3
+ * +y, into the room; 5 -x, along the wall to the left; 7 -y, to the wall. */
+enum { VIEW_X = 40, VIEW_Y = -52, WALL_LINE = -16, CONSOLE_X = -2, AWAY_X = 104, AWAY_Y = 64 };
+enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7, TO_US = 4 };
+#define CREW \
+	{ CB_CAST, DAD, 32, WALL_LINE }, { CB_TURN, DAD, WALL }, \
+	{ CB_CAST, MAN, 58, WALL_LINE }, { CB_TURN, MAN, WALL }, \
+	{ CB_CAST, WOMAN, 84, WALL_LINE + 6 }, { CB_TURN, WOMAN, WALL }, \
+	{ CB_PAN, VIEW_X, VIEW_Y, 0 }
+#define TO_CONSOLE { CB_WALK, DAD, CONSOLE_X, WALL_LINE }, { CB_THERE }, { CB_TURN, DAD, WALL }
+#define THE_PHONE  { CB_SOUND, BN6_SOUND_PHONE }, { CB_WAIT, 56 }
+
+/* The small lab behind it: Dad at its desk, the way out at the left */
+enum { LAB_X = 6, LAB_Y = 0, DESK_X = 28, DESK_Y = 36, BY_X = -10, BY_Y = 26, DOOR_X = -150, DOOR_Y = 64 };
+
+/* BN6's songs a scene plays (docs/rom/world.md's real-world music) */
+enum { SONG_UP = 0x0B, SONG_CRISIS = 0x0C };
+enum { RED = 256, WHOLE = 999 };   /* the alarm's light; a screen as it stands once it is drawn */
+
+static const CampBeat opening[] = {
+	{ CB_ROOM, CAMP_WAR_ROOM, 3 },
+	CREW,
+	{ CB_TURN, WOMAN, LEFT },
+	{ CB_CARD, READ_THAT_NIGHT, 150 },
+	{ CB_SONG, SONG_UP },
+	{ CB_WALL, WALL_AREA },
+	{ CB_HOUR, READ_FIRST_HOUR },
+	{ CB_LIGHT, 60 },
+	{ CB_WAIT, 50 },
+	{ CB_SOUND, BN6_SOUND_RANK_UP },
+	{ CB_HOP, WOMAN },
+	{ CB_WAIT, 40 },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_SAY, SAY_SEALED },
+	{ CB_WAIT, 20 },
+	{ CB_SAY, SAY_COUNT },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_TURN, MAN, WALL },
+	{ CB_WALL, WALL_TWICE },
+	{ CB_WAIT, 40 },
+	{ CB_ALARM, RED },
+	{ CB_SONG, SONG_CRISIS },
+	{ CB_WAIT, 110 },
+	{ CB_HOP, MAN },
+	{ CB_SAY, SAY_TWO },
+	{ CB_SAY, SAY_SEAL_TOO },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_SAY, SAY_SEND_WHAT },
+	{ CB_WAIT, 40 },
+	{ CB_SAY, SAY_NOT_COPY },
+	TO_CONSOLE,
+	{ CB_WAIT, 16 },
+	{ CB_PAGE, PAGE_FILES },
+	{ CB_WAIT, 150 },
+	{ CB_SAY, SAY_SAME_NAME },
+	{ CB_SOUND, BN6_SOUND_APPEAR },
+	{ CB_PAGE, PAGE_WHO },
+	{ CB_WAIT, 40 },
+	{ CB_SAY, SAY_SIXTH },
+	{ CB_SOUND, BN6_SOUND_APPEAR },
+	{ CB_PAGE, PAGE_PAIR },
+	{ CB_WAIT, 80 },
+	{ CB_SAY, SAY_HIS_NAVI },
+	{ CB_SAY, SAY_NOT_THOSE },
+	{ CB_WAIT, 50 },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_DARK, 50 },
+	{ CB_WAIT, 30 },
+	{ CB_END },
+};
+
+/* An act won: the second area goes out, and what it copies now shows */
+static const CampBeat first_home[] = {
+	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	CREW,
+	{ CB_SONG, SONG_CRISIS },
+	{ CB_ALARM, RED, 1 },
+	{ CB_WALL, WALL_TWICE, WHOLE },
+	{ CB_LIGHT, 40 },
+	{ CB_WAIT, 40 },
+	{ CB_WALL, WALL_GONE },
+	{ CB_WAIT, 70 },
+	{ CB_SONG, SONG_UP },
+	{ CB_ALARM, 0 },
+	{ CB_WAIT, 70 },
+	{ CB_HOP, WOMAN },
+	{ CB_TURN, WOMAN, LEFT },
+	{ CB_SAY, SAY_ONE_AGAIN },
+	{ CB_HOP, MAN },
+	{ CB_WAIT, 40 },
+	{ CB_SAY, SAY_MY_BOYS },
+	{ CB_WAIT, 20 },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_TURN, WOMAN, WALL },
+	{ CB_WALL, WALL_COUNT },
+	{ CB_WAIT, 30 },
+	{ CB_COUNT, 12, 90 },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_STOPPED },
+	{ CB_WAIT, 40 },
+	{ CB_SAY, SAY_WHAT_NOW },
+	{ CB_WAIT, 30 },
+	THE_PHONE,
+	{ CB_SAY, SAY_CHAUD },
+	{ CB_WAIT, 50 },
+	{ CB_DARK, 50 },
+	{ CB_END },
+};
+
+/* The evening: the others sent home, and he will not go */
+static const CampBeat late[] = {
+	{ CB_ROOM, CAMP_LAB, CAMP_NOW },
+	{ CB_CAST, DAD, DESK_X, DESK_Y }, { CB_TURN, DAD, RIGHT },
+	{ CB_CAST, WOMAN, BY_X, BY_Y }, { CB_TURN, WOMAN, RIGHT },
+	{ CB_PAN, LAB_X, LAB_Y, 0 },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WALL, WALL_COUNT },
+	{ CB_COUNT, 58, 0 },
+	{ CB_PAGE, PAGE_MONITOR },
+	{ CB_LIGHT, 60 },
+	{ CB_WAIT, 40 },
+	{ CB_COUNT, 61, 900 },
+	{ CB_SAY, SAY_GO_HOME },
+	{ CB_WAIT, 20 },
+	{ CB_SAY, SAY_YESTERDAY },
+	{ CB_WALK, WOMAN, BY_X, DOOR_Y },
+	{ CB_THERE },
+	{ CB_WALK, WOMAN, DOOR_X, DOOR_Y },
+	{ CB_WAIT, 150 },
+	{ CB_SAY, SAY_ONE_NIGHT },
+	{ CB_SAY, SAY_ALL_DAY },
+	{ CB_WAIT, 60 },
+	THE_PHONE,
+	{ CB_TURN, DAD, OUT },
+	{ CB_SAY, SAY_ASK },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_THANKS },
+	{ CB_WAIT, 60 },
+	{ CB_DARK, 60 },
+	{ CB_END },
+};
+
+/* The night before the Nest */
+static const CampBeat last_night[] = {
+	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	CREW,
+	{ CB_SONG, SONG_CRISIS },
+	{ CB_ALARM, RED, 1 },
+	{ CB_WALL, WALL_COUNT },
+	{ CB_COUNT, 97, 0 },
+	{ CB_LIGHT, 60 },
+	{ CB_WAIT, 50 },
+	{ CB_SAY, SAY_BACKUP },
+	{ CB_WAIT, 40 },
+	{ CB_SAY, SAY_CHECK_AGAIN },
+	{ CB_WAIT, 20 },
+	{ CB_TURN, WOMAN, LEFT },
+	{ CB_SAY, SAY_THIRD_TIME },
+	{ CB_WAIT, 60 },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_SAY, SAY_HUNDRED },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_FIRST },
+	{ CB_WAIT, 40 },
+	{ CB_DARK, 60 },
+	{ CB_END },
+};
+
+/* MegaMan's first deletion, from the other end of the line */
+static const CampBeat fell[] = {
+	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	CREW,
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WALL, WALL_SIGNAL },
+	{ CB_LIGHT, 20 },
+	{ CB_WAIT, 24 },
+	{ CB_SOUND, BN6_SOUND_BEEP },
+	{ CB_ALARM, RED },
+	{ CB_WAIT, 40 },
+	{ CB_HOP, WOMAN },
+	{ CB_TURN, WOMAN, LEFT },
+	{ CB_SAY, SAY_GONE },
+	TO_CONSOLE,
+	{ CB_WAIT, 30 },
+	{ CB_WALL, WALL_BACK },
+	{ CB_SOUND, BN6_SOUND_LOG_IN },
+	{ CB_ALARM, 0 },
+	{ CB_WAIT, 100 },
+	{ CB_HOP, MAN },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_SAY, SAY_HOME_SAFE },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_GOOD },
+	{ CB_TURN, WOMAN, WALL },
+	{ CB_WALL, WALL_COUNT },
+	{ CB_WAIT, 50 },
+	{ CB_SOUND, BN6_SOUND_BEEP },
+	{ CB_COUNT, CAMP_JUMP, 30 },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_MOVED },
+	{ CB_WAIT, 30 },
+	{ CB_SAY, SAY_NOTHING },
+	{ CB_WAIT, 20 },
+	{ CB_DARK, 50 },
+	{ CB_END },
+};
+
+/* The short net won: it stops, and it does not */
+static const CampBeat ending[] = {
+	{ CB_ROOM, CAMP_WAR_ROOM, 3 },
+	CREW,
+	{ CB_SONG, SONG_CRISIS },
+	{ CB_ALARM, RED, 1 },
+	{ CB_WALL, WALL_COUNT },
+	{ CB_COUNT, 97, 0 },
+	{ CB_LIGHT, 40 },
+	{ CB_COUNT, 99, 110 },
+	{ CB_WAIT, 140 },
+	{ CB_HALT, 1 },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_ALARM, 0 },
+	{ CB_WAIT, 90 },
+	{ CB_SONG, SONG_UP },
+	{ CB_SOUND, BN6_SOUND_RANK_UP },
+	{ CB_HOP, MAN },
+	{ CB_HOP, WOMAN },
+	{ CB_TURN, MAN, RIGHT },
+	{ CB_TURN, WOMAN, LEFT },
+	{ CB_SAY, SAY_IT_STOPPED },
+	{ CB_WAIT, 40 },
+	{ CB_TURN, DAD, RIGHT },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_SAY, SAY_SLEEP },
+	{ CB_WALK, WOMAN, AWAY_X, AWAY_Y },
+	{ CB_WAIT, 30 },
+	{ CB_WALK, MAN, AWAY_X, AWAY_Y },
+	{ CB_THERE },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WAIT, 40 },
+	TO_CONSOLE,
+	{ CB_WAIT, 80 },
+	{ CB_SOUND, BN6_SOUND_BEEP },
+	{ CB_HALT, 0 },
+	{ CB_COUNT, 100, 12 },
+	{ CB_ALARM, RED },
+	{ CB_WAIT, 60 },
+	{ CB_WALL, WALL_NAME },
+	{ CB_WAIT, 150 },
+	{ CB_WALL, WALL_DEPTH },
+	{ CB_WAIT, 170 },
+	THE_PHONE,
+	{ CB_SAY, SAY_IS_HE_THERE },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_WHO },
+	{ CB_WAIT, 30 },
+	{ CB_DARK, 40 },
+	{ CB_WAIT, 30 },
+	{ CB_NEST },
+	{ CB_LIGHT, 70 },
+	{ CB_WAIT, 30 },
+	{ CB_SOUND, BN6_SOUND_APPEAR },
+	{ CB_COPY, 170 },
+	{ CB_WAIT, 60 },
+	{ CB_COPY_TURN, TO_US },
+	{ CB_WAIT, 50 },
+	{ CB_SAY, SAY_HEAR_ME },
+	{ CB_WAIT, 40 },
+	{ CB_SHAKE, 60, 3 },
+	{ CB_SAY, SAY_GROWL },
+	{ CB_DARK, 30 },
+	{ CB_WAIT, 40 },
+	{ CB_TITLE, 300 },
+	{ CB_END },
+};
+
+/* ---- the endless net ---- */
+
+static const CampBeat two_signals[] = {
+	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	CREW,
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WALL, WALL_BOTH },
+	{ CB_LIGHT, 50 },
+	{ CB_WAIT, 70 },
+	{ CB_SAY, SAY_TWO_SIGNALS },
+	{ CB_WAIT, 50 },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_SAY, SAY_TELL_THEM },
+	{ CB_WAIT, 60 },
+	{ CB_DARK, 50 },
+	{ CB_END },
+};
+
+static const CampBeat one_moves[] = {
+	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	CREW,
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WALL, WALL_MOVES },
+	{ CB_LIGHT, 50 },
+	{ CB_WAIT, 60 },
+	{ CB_HOP, MAN },
+	{ CB_SAY, SAY_SECOND_MOVES },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_LOOKING },
+	{ CB_WAIT, 80 },
+	{ CB_DARK, 50 },
+	{ CB_END },
+};
+
+static const CampBeat calling[] = {
+	{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW },
+	CREW,
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WALL, WALL_BOTH },
+	{ CB_LIGHT, 60 },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_THEN_WHAT },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_CALLING },
+	{ CB_WAIT, 40 },
+	TO_CONSOLE,
+	{ CB_WAIT, 40 },
+	{ CB_TURN, DAD, RIGHT },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_SAY, SAY_BOTH_HOME },
+	{ CB_WAIT, 50 },
+	{ CB_DARK, 60 },
+	{ CB_END },
+};
+
+/* ---- before a friend's job: who is lost, and why the camp cannot help ---- */
+
+#define FOR_FRIEND(name, line) \
+	static const CampBeat name[] = { \
+		{ CB_ROOM, CAMP_WAR_ROOM, CAMP_NOW }, \
+		CREW, \
+		{ CB_SONG, SONG_CRISIS }, \
+		{ CB_WALL, WALL_MOVES }, \
+		{ CB_LIGHT, 40 }, \
+		{ CB_WAIT, 50 }, \
+		{ CB_HOP, WOMAN }, \
+		{ CB_SAY, line }, \
+		{ CB_WAIT, 50 }, \
+		{ CB_DARK, 50 }, \
+		{ CB_END }, \
+	}
+FOR_FRIEND(for_roll, SAY_FOR_ROLL);
+FOR_FRIEND(for_guts, SAY_FOR_GUTS);
+FOR_FRIEND(for_glide, SAY_FOR_GLIDE);
+FOR_FRIEND(for_mick, SAY_FOR_MICK);
+FOR_FRIEND(for_tab, SAY_FOR_TAB);
+
+const CampBeat *camp_beats(int scene) {
+	static const CampBeat *const of[CAMP_SCENES] = {
+		[CAMP_OPENING] = opening, [CAMP_FIRST_HOME] = first_home, [CAMP_LATE] = late, [CAMP_LAST_NIGHT] = last_night,
+		[CAMP_FELL] = fell, [CAMP_ENDING] = ending,
+		[CAMP_TWO_SIGNALS] = two_signals, [CAMP_ONE_MOVES] = one_moves, [CAMP_CALLING] = calling,
+		[CAMP_FOR_FRIEND] = for_roll, for_guts, for_glide, for_mick, for_tab,
+	};
+	return scene > CAMP_NONE && scene < CAMP_SCENES ? of[scene] : NULL;
+}

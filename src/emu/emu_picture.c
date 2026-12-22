@@ -134,6 +134,7 @@ void emu_picture_draw(int x, int y) {
 	if (rows < EMU_H) pet_menu_under(v, hour ? shade : NULL);
 	else if (!online_visit_away()) {
 		director_house_tv(px);
+		director_camp_picture(px, v);
 		director_snow_steps(px, EMU_W, v);
 		director_echo_frame(px);
 	}

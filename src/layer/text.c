@@ -193,6 +193,7 @@ static int speaker(const char **s, int face) {
 		{ 'R', FACE_ROLL }, { 'G', FACE_GUTS }, { 'I', FACE_GLIDE }, { 'X', FACE_DEX },
 		{ 'A', FACE_YAI }, { 'K', FACE_MICK }, { 'T', FACE_CLERK },
 		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE }, { 'E', FACE_MEGAMAN },
+		{ 'S', FACE_CAMP_MAN }, { 'W', FACE_CAMP_WOMAN },
 	};
 	const char *p = *s;
 	if (p[0] != '@') return face;

@@ -53,6 +53,8 @@ void ta_mugshot(TextArchive *t, int m);  /* F5 00 m */
 #define FACE_TECH    0x45   /* GirlNavi, the NaviCust vendor (shop 3's keeper, 0x42, is the Net Dealer's GreenNavi on the map) */
 #define FACE_HEEL    0x43   /* a HeelNavi */
 #define FACE_LAB     0x41   /* BN6's teal Navi, the Battle Lab's keeper (docs/game/battle-lab.md) */
+#define FACE_CAMP_MAN   0x10   /* the base camp's two (docs/game/base-camp.md): a man in a white coat, */
+#define FACE_CAMP_WOMAN 0x16   /* ... a woman in a light one, glasses on both */
 #define FACE_BEAST   0x58   /* MegaMan in Gregar's BeastOut */
 
 /* A page of a chat: `face`, then the box opened (first) or cleared, `s`
@@ -69,7 +71,7 @@ void ta_pages(TextArchive *t, const char *boxes, int face, bool *first);
  * speaker mark names ("@L Leave it to us!": L Lan, M MegaMan, D Dad, P Mr.
  * Prog, B MegaMan's beast, C Chaud, Y Mayl, H HeelNavi, N no face,
  * E the other MegaMan on the rebuilt Net; R Roll, G GutsMan, I Glide,
- * X Dex, A Yai, K Mick, T Tab). */
+ * X Dex, A Yai, K Mick, T Tab; S and W the base camp's man and woman). */
 int ta_talk(TextArchive *t, const char *boxes, int face);
 /* The same, one box (or as many as `s` fills). */
 int ta_say(TextArchive *t, int face, const char *s);

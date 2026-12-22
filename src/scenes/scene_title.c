@@ -485,6 +485,7 @@ static void leave_step(void) {
 		title_runs_open(&S.list, RUNS_ERROR);
 		return;
 	}
+	emu_story = true;
 	if (S.choice) emu_resume_requested = true;
 	else {
 		/* (a seed typed on the setup: the run made on it as it is, never

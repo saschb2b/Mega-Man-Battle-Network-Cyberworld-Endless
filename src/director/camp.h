@@ -1,0 +1,77 @@
+/* Base camp (docs/game/base-camp.md): Dr. Hikari and the night crew, seen
+ * between Lan's dives. A scene is a list of beats (camp_scenes.c) played in
+ * one of the camp's rooms on BN6's own engine (camp.c), its lines in BN6's
+ * chat box (camp_words.c), its screens and the dark drawn over it
+ * (camp_wall.c, camp_paint.c, camp_terminal.c, camp_nest.c). Which one is
+ * due, and what the profile keeps of the story, is camp_story.c's. */
+#ifndef CW_CAMP_H
+#define CW_CAMP_H
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+
+/* Each is told once a profile, its bit in profile.story by its number: a
+ * number once given keeps its scene. */
+enum CampScene {
+	CAMP_NONE,
+	CAMP_OPENING,      /* before the first dive: the copy, the old files, the call */
+	CAMP_FIRST_HOME,   /* an act won: one of the two areas goes dark */
+	CAMP_LATE,         /* the evening: Dad alone with it */
+	CAMP_LAST_NIGHT,   /* the night before the Nest */
+	CAMP_FELL,         /* MegaMan's first deletion: the backup */
+	CAMP_ENDING,       /* the short net won: the count reaches the end */
+	CAMP_TWO_SIGNALS,  /* the endless net: an act won, */
+	CAMP_ONE_MOVES,    /* ... later, */
+	CAMP_CALLING,      /* ... the night before its Nest */
+	CAMP_FOR_FRIEND,   /* before each friend's job, FRIEND_COUNT of them (friends.h) */
+	CAMP_SCENES = CAMP_FOR_FRIEND + 5
+};
+
+/* How the game gets to a scene, and where the scene leads. */
+enum CampWay { CAMP_AT_ONCE, CAMP_FADE, CAMP_BY_EXIT };
+enum CampThen { CAMP_TO_ROOM, CAMP_BACK, CAMP_TO_TITLE };
+
+/* `scene` begun: its room installed, the game sent there by `way`, at once
+ * (a run's start), after the picture has gone dark, or by the layer's exit.
+ * It ends in Lan's room, where MegaMan stood, or on the title. False where
+ * it cannot be: the caller goes on as without it. */
+bool camp_begin(int scene, int then, int way);
+/* A scene is under way (from camp_begin to its end). */
+bool camp_playing(void);
+/* ... and its room shows. */
+bool camp_here(void);
+/* A frame of it, after the game's; true while it has the frame. */
+bool camp_frame(void);
+/* The keys that reach the game in one: START ends the scene. */
+uint32_t camp_keys(uint32_t keys);
+/* In the state's words: the scene, its beat, the count on the wall, and
+ * the scenes the profile has been told. */
+void camp_describe(FILE *f);
+
+/* What the drawing (director.h's director_camp_picture and
+ * director_draw_camp) reads of the game, each frame (director_see). */
+void camp_see(void);
+
+/* ---- the story (camp_story.c) ---- */
+
+/* The scene the run begins with, begun: the opening before a profile's
+ * first dive (an older profile looks back on that night), or an ending
+ * quit halfway. False where none is due. */
+bool camp_story_start(void);
+/* Dad's call as the run begins (town.h's TOWN_CALL_*), and that it was
+ * said. */
+int camp_story_call(void);
+void camp_story_called(int call);
+/* Home, the run saved there and its words said: the scene of the visit,
+ * once; true where one begins. */
+bool camp_story_home(void);
+/* The run just ended, by a deletion or on the short net's last exit: true
+ * where a scene comes before the title's summary. After a deletion the
+ * game is booted again for it first (director.h's director_camp_boots). */
+bool camp_story_fell(void);
+bool camp_story_won(void);
+/* Whether the short net's win leads on to the ending: its last words on the
+ * map leave out what the ending says (story_words.c). */
+bool camp_story_ends(void);
+#endif

@@ -107,6 +107,8 @@
 #define FREE_PET_MENU_END    (EMU_FREE + 0x16E100u)
 #define FREE_BRING_ASK       (EMU_FREE + 0x16E100u)  /* a Bring request's question on the Chip Trader's screen, an archive (bring_choice.c) */
 #define FREE_BRING_ASK_END   (EMU_FREE + 0x16E200u)
+#define FREE_BASE_CAMP       (EMU_FREE + 0x16F000u)  /* Dr. Hikari's room in a scene between dives: its people's scripts, its lists (mapslot.c, camp_rooms.c) */
+#define FREE_BASE_CAMP_END   (EMU_FREE + 0x170000u)
 
 /* ---- world: +0x170000-+0x330000, other games' world, copied as their areas are entered: tiles, songs, overworld art, backgrounds ---- */
 #define FREE_XAREA           (EMU_FREE + 0x170000u)  /* another game's net area (netmap.c) */
@@ -299,6 +301,7 @@
 	X("FREE_CROSSSELECT", (EMU_FREE + 0x16C000u), (EMU_FREE + 0x16E000u), "", "words") \
 	X("FREE_PET_MENU", (EMU_FREE + 0x16E000u), (EMU_FREE + 0x16E100u), "", "words") \
 	X("FREE_BRING_ASK", (EMU_FREE + 0x16E100u), (EMU_FREE + 0x16E200u), "", "words") \
+	X("FREE_BASE_CAMP", (EMU_FREE + 0x16F000u), (EMU_FREE + 0x170000u), "", "words") \
 	X("FREE_XAREA", (EMU_FREE + 0x170000u), (EMU_FREE + 0x184000u), "", "world") \
 	X("FREE_BN4_CHIP_ART", (EMU_FREE + 0x184000u), (EMU_FREE + 0x1A0000u), "", "world") \
 	X("FREE_SONGS", (EMU_FREE + 0x1A0000u), (EMU_FREE + 0x240000u), "", "world") \

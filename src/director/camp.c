@@ -1,0 +1,369 @@
+/* camp.h: the beats of a scene played a frame at a time on BN6's engine.
+ * Lan's object carries the camera, unseen: the room's people are our own
+ * (camp_rooms.c), so nothing in BN6 moves while a scene is told. */
+#include "camp.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "bn6.h"
+#include "bn6_expression.h"
+#include "bn6_fields.h"
+#include "bn6_pet.h"
+#include "camp_stage.h"
+#include "camp_words.h"
+#include "cinema.h"
+#include "director.h"
+#include "director_home.h"
+#include "director_state.h"
+#include "emu.h"
+#include "game.h"
+#include "gamecall.h"
+#include "mapslot.h"
+#include "talk.h"
+#include "text.h"
+
+int director_dev_story, director_dev_told;
+CampStage camp;
+
+void director_camp_shut(void) { memset(&camp, 0, sizeof camp); }
+
+static const int sprite_of[CAMP_CREW] = { 0x25, 0x30, 0x36 };
+#define OFF_STAGE -2000   /* a place no camera sees */
+enum {
+	SETTLE = 12,         /* frames in the room before anything shows */
+	HOP_FRAMES = 16,
+	OUT_FRAMES = 24,     /* the picture going dark on the way there, and back up after it */
+	BACK_FRAMES = 20,
+	SKIP_STEP = 20,      /* of black, a frame, once START is pressed */
+	HINT_FRAMES = 200,
+	STEP = 14,           /* a walk's 16ths of a unit a frame, BN6's people's pace */
+};
+
+/* where MegaMan stood as it began (CAMP_BACK) */
+static struct { int group, number, x, y, z, face; } from;
+
+int camp_ease(int t, int len) {
+	if (t >= len || len <= 0) return 256;
+	if (t <= 0) return 0;
+	int u = t * 256 / len;
+	return u * u * (768 - 2 * u) / 65536;
+}
+
+bool camp_playing(void) { return camp.scene != CAMP_NONE; }
+bool director_in_camp(void) { return camp_playing(); }
+
+static bool room_here(int room) {
+	if (room != CAMP_NEST) return camp_room_here(room);
+	return emu_read8(BN6_MAP_GROUP) == D.group && emu_read8(BN6_MAP_NUMBER) == D.number;
+}
+bool camp_here(void) { return camp_playing() && !camp.out && on_map() && room_here(camp.room); }
+
+/* ---- the room ---- */
+
+static bool install(int room) {
+	CampActor cast[CAMP_CREW];
+	for (int i = 0; i < CAMP_CREW; ++i) {
+		cast[i] = (CampActor){ sprite_of[i], OFF_STAGE, OFF_STAGE, 3 };
+		camp.who[i].x = camp.who[i].gx = camp.who[i].y = camp.who[i].gy = OFF_STAGE * 16;
+		camp.who[i].face = 3;
+	}
+	camp.room = room;
+	return camp_room_install(room, cast, CAMP_CREW);
+}
+
+/* Lan's object out of the picture: the bit BN6's own scenes clear (bn6f
+ * MakeOWPlayerInvisible), again each frame, as entering a map sets it */
+static void lan_shown(bool on) {
+	uint8_t flags = emu_read8(BN6_PLAYER);
+	emu_write8(BN6_PLAYER, on ? flags | BN6_OBJECT_VISIBLE : flags & (uint8_t)~BN6_OBJECT_VISIBLE);
+	/* (his PET's icon in the corner with him) */
+	emu_write8(BN6_PET_CORNER, on ? BN6_PET_CORNER_SHOWN : BN6_PET_CORNER_NONE);
+}
+
+/* The game on its way to the room, the picture black till it is there */
+static void enter_room(void) {
+	camp.black = 256;
+	emu_warp(CAMP_GROUP, camp_room_map(camp.room), 0, 0, 1);
+}
+
+bool camp_begin(int scene, int then, int way) {
+	const CampBeat *beats = camp_beats(scene);
+	if (!beats || beats[0].op != CB_ROOM) return false;
+	memset(&camp, 0, sizeof camp);
+	if (!install(beats[0].a)) return false;
+	from.group = emu_read8(BN6_MAP_GROUP);
+	from.number = emu_read8(BN6_MAP_NUMBER);
+	from.x = bn6_player_x();
+	from.y = bn6_player_y();
+	from.z = bn6_player_z();
+	from.face = emu_read8(BN6_PLAYER_FACING);
+	camp.scene = scene;
+	camp.then = then;
+	camp.light = beats[0].b == CAMP_NOW ? home_hour() : beats[0].b;
+	camp.count = camp_count_before();
+	camp_scene_begun(scene);
+	if (way == CAMP_FADE) { camp.out = OUT_FRAMES; cinema_input(CINEMA_HOLD); }
+	else if (way == CAMP_BY_EXIT) mapslot_exit_to(CAMP_GROUP, camp_room_map(camp.room), 0, 0, 1);
+	else enter_room();
+	return true;
+}
+
+/* ---- the beats ---- */
+
+static void people(void) {
+	for (int i = 0; i < CAMP_CREW; ++i) {
+		int dx = camp.who[i].gx - camp.who[i].x, dy = camp.who[i].gy - camp.who[i].y, z = 0;
+		bool walks = dx || dy;
+		if (walks) {
+			/* (along one of the room's two ways at a time, as BN6's people walk) */
+			int *v = dx ? &camp.who[i].x : &camp.who[i].y, d = dx ? dx : dy, step = abs(d) < STEP ? abs(d) : STEP;
+			camp.who[i].face = dx ? (dx > 0 ? 1 : 5) : dy > 0 ? 3 : 7;
+			*v += d > 0 ? step : -step;
+		}
+		if (camp.who[i].hop) {
+			int t = HOP_FRAMES - camp.who[i].hop--;
+			z = t * (HOP_FRAMES - t) / 8;
+		}
+		camp_actor_set(i, camp.who[i].x / 16, camp.who[i].y / 16, z, camp.who[i].face + (walks ? 8 : 0));
+		camp.who[i].walks = walks;
+	}
+}
+
+static void camera(void) {
+	if (camp.pan_t < camp.pan) {
+		int k = camp_ease(++camp.pan_t, camp.pan);
+		camp.cam_x = camp.from_x + (camp.to_x - camp.from_x) * k / 256;
+		camp.cam_y = camp.from_y + (camp.to_y - camp.from_y) * k / 256;
+	}
+	camera_focus(camp.cam_x, camp.cam_y, 256);
+}
+
+static void sound(int id) { game_call_then_update(BN6_PLAY_SOUND, (uint32_t)id, 0); }
+
+/* The screens' own sounds: a file opened, a letter of the name */
+static void screens_tick(void) {
+	int row = ++camp.page_t - CAMP_FILE_FROM, letter = ++camp.wall_t;
+	if (camp.page == PAGE_FILES && row >= 0 && row % CAMP_FILE_FRAMES == 0 && row / CAMP_FILE_FRAMES < CAMP_FILES) sound(BN6_SOUND_CURSOR);
+	if (camp.wall == WALL_NAME && letter % CAMP_LETTER_FRAMES == 0 && letter / CAMP_LETTER_FRAMES < CAMP_BLOCKS) sound(BN6_SOUND_CURSOR);
+}
+
+static void clocks(void) {
+	screens_tick();
+	if (camp.hour_t > 0) --camp.hour_t;
+	if (camp.hint > 0 && camp.black < 256) --camp.hint;
+	if (camp.copy_len) ++camp.copy_t;
+	if (camp.title_t) ++camp.title_t;
+	if (camp.count_t < camp.count_len)
+		camp.count = camp.count_from + (camp.count_to - camp.count_from) * ++camp.count_t / camp.count_len;
+	camp.alarm += camp.alarm < camp.alarm_to ? 2 : camp.alarm > camp.alarm_to ? -2 : 0;
+	if (abs(camp.alarm - camp.alarm_to) < 2) camp.alarm = camp.alarm_to;
+}
+
+static bool walking(void) {
+	for (int i = 0; i < CAMP_CREW; ++i) if (camp.who[i].walks || camp.who[i].hop) return true;
+	return false;
+}
+
+static bool say(int line) {
+	if (camp.t) return !talk_busy();
+	camp.line = line;
+	/* (its box not to be opened: the scene goes on without it) */
+	return !talk_start(camp_line(line), FACE_CAMP_MAN);
+}
+
+static void pan_to(int x, int y, int frames) {
+	camp.from_x = camp.cam_x;
+	camp.from_y = camp.cam_y;
+	camp.to_x = x;
+	camp.to_y = y;
+	camp.pan = frames;
+	camp.pan_t = 0;
+	if (!frames) { camp.cam_x = x; camp.cam_y = y; }
+}
+
+static void count_to(int percent, int frames) {
+	int to = percent == CAMP_JUMP ? camp_count_fallen() : percent;
+	camp.count_from = camp.count;
+	camp.count_to = to > camp.count ? to : camp.count;   /* (it never goes back) */
+	camp.count_len = frames;
+	camp.count_t = 0;
+	if (!frames) camp.count = camp.count_to;
+}
+
+static void set(const CampBeat *b) {
+	switch (b->op) {
+	case CB_CAST:
+		camp.who[b->a].x = camp.who[b->a].gx = b->b * 16;
+		camp.who[b->a].y = camp.who[b->a].gy = b->c * 16;
+		break;
+	case CB_WALK: camp.who[b->a].gx = b->b * 16; camp.who[b->a].gy = b->c * 16; break;
+	case CB_TURN: camp.who[b->a].face = b->b; break;
+	case CB_HOP: camp.who[b->a].hop = HOP_FRAMES; break;
+	case CB_PAN: pan_to(b->a, b->b, b->c); break;
+	case CB_SONG: game_call_then_update(BN6_PLAY_MUSIC, (uint32_t)b->a, 0); break;
+	case CB_SOUND: sound(b->a); break;
+	case CB_WALL: camp.wall = b->a; camp.wall_t = b->b; break;
+	case CB_COUNT: count_to(b->a, b->b); break;
+	case CB_HALT: camp.halted = b->a; break;
+	case CB_ALARM: camp.alarm_to = b->a; if (b->b) camp.alarm = b->a; break;
+	case CB_PAGE: camp.page = b->a; camp.page_t = 0; break;
+	case CB_HOUR: camp.hour = b->a; camp.hour_t = CAMP_HOUR_FRAMES; break;
+	case CB_SHAKE: cinema_shake(b->a, b->b); break;
+	case CB_COPY_TURN: camp.copy_face = b->a; break;
+	default: break;
+	}
+}
+
+/* The camp left for the Nest, where the run's last guardian stood; the
+ * room's screens and people stay behind. Where the run is not the one that
+ * ended there (an ending quit halfway, told again), he forms in the dark. */
+static void to_nest(void) {
+	camp.page = PAGE_NONE;
+	camp.alarm = camp.alarm_to = camp.hour_t = 0;
+	camp.below = true;
+	if (camp.then != CAMP_TO_TITLE || !D.objs.guardian.navi) return;
+	camp.room = CAMP_NEST;
+	pan_to(D.objs.guardian.x, D.objs.guardian.y, 0);
+	camera_focus(0, 0, 0);
+	emu_warp(D.group, D.number, D.objs.guardian.x, D.objs.guardian.y, 3);
+}
+
+/* Whether the beat under way is done, `t` frames in */
+static bool done(const CampBeat *b) {
+	switch (b->op) {
+	case CB_ROOM: return camp.t >= SETTLE;
+	case CB_LIGHT: camp.black = 256 - camp_ease(camp.t, b->a); return camp.t >= b->a;
+	case CB_DARK: camp.black = camp_ease(camp.t, b->a); return camp.t >= b->a;
+	case CB_WAIT: return camp.t >= b->a;
+	case CB_SAY: return say(b->a);
+	case CB_THERE: return camp.t && !walking();
+	case CB_CARD:
+		if (!camp_word(b->a)[0]) return true;
+		camp.card = b->a;
+		camp.card_t = camp.t;
+		camp.card_len = camp.t < b->b ? b->b : 0;
+		return camp.t >= b->b;
+	case CB_NEST: if (!camp.t) to_nest(); return camp.t >= SETTLE;
+	case CB_COPY: if (!camp.t) { camp.copy_t = 0; camp.copy_len = b->a; } return camp.t >= b->a;
+	case CB_TITLE: if (!camp.t) { camp.title_t = 1; camp.title_len = b->a; } return camp.t >= b->a;
+	default: set(b); return true;
+	}
+}
+
+/* ---- its end ---- */
+
+/* BN6's chat box shut as its script's end shuts it (bn6f chatbox_E6_end) */
+static void chat_shut(void) {
+	if (!emu_read8(BN6_CHATBOX)) return;
+	emu_write32(BN6_CHATBOX_FLAGS, emu_read32(BN6_CHATBOX_FLAGS) & ~0xC8u);
+	emu_write8(BN6_CHATBOX, 0);
+	emu_write8(BN6_CHATBOX_STATE, 0);
+}
+
+/* The count the scene leaves on the wall, what is left of it unseen too */
+static int count_left(void) {
+	int most = camp.count > camp.count_to ? camp.count : camp.count_to;
+	for (const CampBeat *b = &camp_beats(camp.scene)[camp.beat]; b->op != CB_END; ++b) {
+		int to = b->op != CB_COUNT ? 0 : b->a == CAMP_JUMP ? camp_count_fallen() : b->a;
+		if (to > most) most = to;
+	}
+	return most;
+}
+
+/* The scene over, the picture dark: on to where it leads. The dark goes
+ * once the game is there (camp_see). */
+static void leave(void) {
+	int scene = camp.scene, count = count_left();
+	camp.scene = CAMP_NONE;
+	camp.black = 256;
+	camp.back = 0;
+	chat_shut();
+	talk_reset();
+	cinema_reset();
+	lan_shown(true);
+	camera_focus(0, 0, 0);
+	set(&(CampBeat){ CB_SONG, CAMP_HUSH, 0, 0 });
+	camp_scene_told(scene, count);
+	if (camp.then == CAMP_TO_ROOM) home_to_room();
+	else if (camp.then == CAMP_BACK) emu_warp_at(from.group, from.number, from.x, from.y, from.z, from.face);
+	else { title_summary = true; scene_set(&scene_title); }
+}
+
+/* On the way there: MegaMan's map goes dark first */
+static bool going(void) {
+	if (camp.out) {
+		camp.black = 256 - camp_ease(--camp.out, OUT_FRAMES);
+		if (!camp.out) enter_room();
+		return true;
+	}
+	return !camp_here() || emu_read8(BN6_WARP_PENDING);
+}
+
+static void beats(void) {
+	const CampBeat *b = camp_beats(camp.scene);
+	for (int most = 24; most-- > 0 && camp_playing();) {
+		if (b[camp.beat].op == CB_END) { leave(); return; }
+		if (!done(&b[camp.beat])) { ++camp.t; return; }
+		++camp.beat;
+		camp.t = 0;
+	}
+}
+
+bool camp_frame(void) {
+	if (!camp_playing()) return false;
+	if (going()) return true;
+	bool nest = camp.room == CAMP_NEST;
+	if (!nest) camp_room_frame();
+	lan_shown(false);
+	if (!camp.begun) {
+		camp.begun = true;
+		camp.black = 256;
+		camp.hint = HINT_FRAMES;
+		cinema_reset();   /* (the note and the card of where MegaMan was stay there) */
+		cinema_input(CINEMA_HOLD);
+	}
+	talk_update();
+	if (!talk_busy() && cinema_input_mode() != CINEMA_HOLD) cinema_input(CINEMA_HOLD);
+	clocks();
+	if (camp.skip) {
+		if ((camp.black += SKIP_STEP) >= 256) { leave(); return true; }
+	} else beats();
+	if (!camp_playing()) return true;
+	if (!nest && camp.room != CAMP_NEST) people();
+	camera();
+	return true;
+}
+
+uint32_t camp_keys(uint32_t keys) {
+	static uint32_t last;
+	uint32_t pressed = keys & ~last;
+	last = keys;
+	if (!camp.here || !camp.begun) return 0;
+	if (pressed & KEY_START) camp.skip = true;
+	else if (pressed & ~(uint32_t)(KEY_A | KEY_B)) camp.hint = HINT_FRAMES;
+	return keys & ~(uint32_t)KEY_START;
+}
+
+/* The black after a scene: held till the game stands on the next map, then
+ * up from it (the title draws its own) */
+static void lift(void) {
+	if (!camp.black || camp.then == CAMP_TO_TITLE) { camp.black = 0; return; }
+	if (!camp.back && (!on_map() || room_here(camp.room) || emu_read8(BN6_WARP_PENDING))) return;
+	camp.black = 256 - camp_ease(++camp.back, BACK_FRAMES);
+}
+
+/* The wall's screen on the war room's map (0x02:07, 800 by 416 pixels): its
+ * left edge's top, and the picture's middle */
+enum { MAP_W2 = 400, MAP_H2 = 208, SCREEN_X = 318, SCREEN_Y = 135 };
+
+void camp_see(void) {
+	if (!camp_playing()) lift();
+	camp.here = camp_here();
+	camp.chat = emu_read8(BN6_CHATBOX) != 0;
+	if (!camp.here) return;
+	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
+	int x = (int32_t)emu_read32(cam + BN6_CAMERA_X) >> 16, y = (int32_t)emu_read32(cam + BN6_CAMERA_Y) >> 16;
+	camp.left = SCREEN_X - (MAP_W2 + x + y) + EMU_W / 2;
+	camp.top = SCREEN_Y - (MAP_H2 + (y - x) / 2) + EMU_H / 2;
+}

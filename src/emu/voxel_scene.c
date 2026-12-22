@@ -372,15 +372,15 @@ static bool out_sized(void) {
  * town, Lan's HP: no floor of ours, all of it flat under BN6's own
  * camera), a battle (the same, its field from the screen maps), or
  * nothing voxel mode draws (a menu, a battle beginning, a liberation's
- * board, whose panels' tints are the picture's, a visit to another's
- * Square) */
+ * board, whose panels' tints are the picture's, the base camp, whose
+ * wall's screen and light are too, a visit to another's Square) */
 enum { SCENE_NONE = VOXEL_SCENE_NONE, SCENE_LAYER = VOXEL_SCENE_LAYER, SCENE_FLAT = VOXEL_SCENE_FLAT, SCENE_BATTLE = VOXEL_SCENE_BATTLE };
 
 static int scene_now(void) {
 	if (emu_read8(emu_read32(BN6_TOOLKIT)) != BN6_MODE_GAME || online_visit_away() || online_visit_held()) return SCENE_NONE;
 	int sub = emu_read8(BN6_GAMESTATE);
 	if (sub == BN6_SUB_BATTLE) return SCENE_BATTLE;
-	if (sub != BN6_SUB_MAP) return SCENE_NONE;
+	if (sub != BN6_SUB_MAP || director_in_camp()) return SCENE_NONE;
 	if (!director_on_map() || director_in_town() || director_in_hp()) return SCENE_FLAT;
 	return lib_on() ? SCENE_NONE : SCENE_LAYER;
 }

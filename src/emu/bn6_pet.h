@@ -51,6 +51,12 @@
  * row k in slot k + 1, its animation k, 8 the Status icon), the u16 table
  * of the height each row's icon comes to rest at (0x20 + 16k, eight), and
  * each one's literal */
+/* The map's corner icons, the PET and MegaMan in it (bn6f doPETEffect_8033fc0
+ * writes the state, dispatch_80339CC draws by it each frame) */
+#define BN6_PET_CORNER        0x02011E34u
+#define BN6_PET_CORNER_NONE   0           /* ... neither drawn */
+#define BN6_PET_CORNER_SHOWN  1           /* ... as ever */
+#define BN6_PET_CORNER_RINGS  2           /* ... a call coming in ("*beep beep!*") */
 #define BN6_PET_ICONS         0x08120954u
 #define BN6_PET_ICONS_LIT     0x08120B84u
 #define BN6_PET_ICONS_BACK    0x08120980u

@@ -175,6 +175,7 @@ static void home_talk(void) {
 	if (D.home || D.intro_said || !talk_script(town_info()->talk_archive, town_info()->intro)) return;
 	D.intro_said = true;
 	if (!profile.seen_intro) { profile.seen_intro = true; profile_save(); }
+	camp_story_called(town_call);
 	/* (Dad's word on the CybeastButton, all of it once: town_intro) */
 	if (run_beast_start() && !(profile.beast & BEAST_TAUGHT)) { profile.beast |= BEAST_TAUGHT; profile_save(); }
 }
@@ -256,6 +257,12 @@ static void megaman_in_pet(void) {
 	fprintf(stderr, "home: MegaMan was not in the PET with Lan free in the real world; put back (issue #682)\n");
 }
 
+/* Home after an act, its words said and the run saved there: what Dad's
+ * base camp sees of it (camp_story.c), before the player is free to go on */
+static bool camp_tonight(void) {
+	return home_in_hp() && D.home && D.home_saved && !D.home_back && settled() && talk_due_now() && camp_story_home();
+}
+
 void home_update(void) {
 	static bool was_hp;
 	home_snow_update();
@@ -296,6 +303,7 @@ void home_update(void) {
 	home_hold();
 	home_talk();
 	home_saves();
+	if (camp_tonight()) return;
 	link_portal();
 	portal_taken();
 	bool arrived = D.town_seen && on_map() && emu_read8(BN6_WARP_PENDING) == 0 &&

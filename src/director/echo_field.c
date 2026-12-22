@@ -222,6 +222,26 @@ static bool linked(void) {
 
 static bool transfer(void) { return F.call == CALL_SEND || F.call == CALL_RETURN; }
 
+/* The face in the chat box, inked. The frame opens from the middle. Wait
+ * for the one-pixel margin above and below the face, so no colour lands
+ * on the map. */
+void echo_face_ink(uint32_t *pixels, bool dark, bool torn) {
+	enum { X = 5, Y = 104, W = 40, H = 48 };
+	uint32_t *face = pixels + Y * EMU_W + X;
+	uint32_t paper = face[-EMU_W];
+	if (paper != face[H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W]) return;
+	for (int y = 0; y < H; ++y) {
+		uint32_t *row = face + y * EMU_W;
+		for (int x = 0; x < W; ++x) {
+			if (row[x] == paper) continue;
+			row[x] = signal_ink(row[x], y % 4 == 3, dark);
+			/* The same torn gold diagonal as the stone, out of his eyes. */
+			if (torn && x + y == 56 && (y & 7) != 0)
+				row[x] = (row[x] & 0xFF000000u) | 0x52C4FFu;
+		}
+	}
+}
+
 void director_echo_frame(uint32_t *pixels) {
 	ambush_picture(pixels);
 	bool stolen = bass_voice(), copy = stolen || echo_copied_face();
@@ -233,24 +253,7 @@ void director_echo_frame(uint32_t *pixels) {
 		if (severed()) strength = remaining();
 		echo_rift(pixels, F.px, F.x, F.pulse, strength, transfer(), 96);
 	}
-	if (!copy) return;
-	/* The frame opens from the middle. Wait for the one-pixel margin
-	 * above and below the face, so no colour lands on the map. */
-	enum { X = 5, Y = 104, W = 40, H = 48 };
-	uint32_t *face = pixels + Y * EMU_W + X;
-	uint32_t paper = face[-EMU_W];
-	if (paper != face[H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W]) return;
-	bool dark = stolen || ambush_corrupt();
-	for (int y = 0; y < H; ++y) {
-		uint32_t *row = face + y * EMU_W;
-		for (int x = 0; x < W; ++x) {
-			if (row[x] == paper) continue;
-			row[x] = signal_ink(row[x], y % 4 == 3, dark);
-			/* The same torn gold diagonal as the stone, out of his eyes. */
-			if (stolen && x + y == 56 && (y & 7) != 0)
-				row[x] = (row[x] & 0xFF000000u) | 0x52C4FFu;
-		}
-	}
+	if (copy) echo_face_ink(pixels, stolen || ambush_corrupt(), stolen);
 }
 
 /* Broken cyan and violet edges distinguish the projection from a real
@@ -347,6 +350,28 @@ static void split_image(Sprite *s, int frame, int x, int y, int spread, const SD
 	gfx_clip(clip);
 }
 
+/* The light that does not quite fit him, and the rows it runs up him in */
+static void edges(const EchoFigure *e, int x, int y) {
+	gfx_obj_alpha = e->alpha;
+	sprite_draw_frame(e->sprite, e->pose, e->frame, x - 1, y - 1, false, SPRITE_WHITE, FX_NO_SHADOW);
+	sprite_draw_frame(e->sprite, e->pose, e->frame, x + (e->pulse < 6 ? 4 : 1), y, false, SPRITE_WHITE, FX_GHOST | FX_NO_SHADOW);
+	gfx_obj_alpha = e->alpha * 4 / 5;
+}
+static void scan(const EchoFigure *e, int x, int y) {
+	for (int i = 0; i < 3; ++i) {
+		int k = (e->pulse / 2 + 11 * i) % 32;
+		fill_rect(x - 12 + i * 9, y - k, 6, 1, rgba(115, 255, 255, e->alpha * 2 / 3));
+	}
+}
+
+void echo_figure(const EchoFigure *e, int x, int y) {
+	int old = gfx_obj_alpha;
+	edges(e, x, y);
+	sprite_draw_frame(e->sprite, e->pose, e->frame, x, y, false, 0, FX_NO_SHADOW);
+	gfx_obj_alpha = old;
+	scan(e, x, y);
+}
+
 static void image_of(Sprite *s, int x, int y, int a, int spread, const SDL_Rect *clip) {
 	int n = sprite_frame_count(s, F.pose), frame = n ? F.frame / 5 % n : 0;
 	int old = gfx_obj_alpha;
@@ -355,17 +380,13 @@ static void image_of(Sprite *s, int x, int y, int a, int spread, const SDL_Rect 
 		gfx_obj_alpha = a * 3 / 4;
 		split_image(s, frame, x + (F.x < F.px ? 22 : -22), y - 5, F.age < 18 ? 3 : 1, clip);
 	}
-	gfx_obj_alpha = a;
-	sprite_draw_frame(s, F.pose, frame, x - 1, y - 1, false, SPRITE_WHITE, FX_NO_SHADOW);
-	sprite_draw_frame(s, F.pose, frame, x + (F.pulse < 6 ? 4 : 1), y, false, SPRITE_WHITE, FX_GHOST | FX_NO_SHADOW);
-	gfx_obj_alpha = a * 4 / 5;
-	if (spread) split_image(s, frame, x, y, spread, clip);
-	else sprite_draw_frame(s, F.pose, frame, x, y, false, 0, FX_NO_SHADOW);
+	EchoFigure e = { s, F.pose, frame, a, F.pulse };
 	gfx_obj_alpha = old;
-	for (int i = 0; i < 3; ++i) {
-		int k = (F.pulse / 2 + 11 * i) % 32;
-		fill_rect(x - 12 + i * 9, y - k, 6, 1, rgba(115, 255, 255, a * 2 / 3));
-	}
+	if (!spread) { echo_figure(&e, x, y); return; }
+	edges(&e, x, y);
+	split_image(s, frame, x, y, spread, clip);
+	gfx_obj_alpha = old;
+	scan(&e, x, y);
 }
 
 static int distortion(bool lost) {

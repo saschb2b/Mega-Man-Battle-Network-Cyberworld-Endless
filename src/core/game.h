@@ -83,6 +83,7 @@ const char *emu_title_where(void);
 void emu_to_title(void);
 extern bool emu_start_in_town;    /* scene_emu starts the run in the town (NEW GAME) */
 extern bool emu_start_at_home;    /* ... or at home before its first layer's act (--scene home) */
+extern bool emu_story;            /* the run was begun or continued on the title: the base camp's scenes are told in it (camp_story.c) */
 /* Read the checkpoint's location and the area that drew it. */
 const char *emu_saved_place(uint32_t seed, int depth, bool *home, int *area);
 /* Save the battle from its RESULT or, after GAME OVER, the summary. */

@@ -55,6 +55,20 @@ int director_town_tint(bool *box);
 /* Lan's footprints in December, on the exposed pavement. */
 void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags);
 void director_house_tv(uint32_t *px);
+/* The base camp's scenes (camp.h): the wall's screen and the room's light
+ * in the picture's copy `px` (`v` the core's own, its layers in the top
+ * byte), and what is drawn over the picture */
+void director_camp_picture(uint32_t *px, const uint32_t *v);
+void director_draw_camp(void);
+bool director_in_camp(void);   /* a scene there is under way */
+extern int director_dev_story;   /* --dev story=N: its scene N as the run begins; 99 the story as a run of the title's has it */
+extern int director_dev_told;    /* --dev storytold=N: scenes told before, bits by their numbers (2 the opening) */
+/* A deletion's scene waits for the game to be booted again (GAME OVER left
+ * it on its own title), and begins once it is; the game's scene left: a
+ * scene under way there ends untold. */
+bool director_camp_boots(void);
+void director_camp_booted(void);
+void director_camp_shut(void);
 /* The ways lit at home (Lan's HP's portals, docs/world/home/): each one's area,
  * its guardian (0 none: a trip back), and whether it goes back to an area
  * won; at most `most`, how many. */

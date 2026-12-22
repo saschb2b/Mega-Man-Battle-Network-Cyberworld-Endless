@@ -305,6 +305,12 @@ typedef struct {
 	 * result across slots, separate from each checkpoint's duel_beat. */
 	uint8_t archive_pad[2];
 	DuelFinish duel_last;
+	/* The base camp's scenes this profile has been told (camp.h), a bit
+	 * each by its number, bit 0 Dad's call into the endless net after the
+	 * ending; the scene begun and not told to its end; the count its wall
+	 * was left at. */
+	uint32_t story;
+	uint8_t story_now, story_count, story_pad[2];
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };

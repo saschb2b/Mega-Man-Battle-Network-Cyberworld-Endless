@@ -297,7 +297,10 @@ void clear_card(void) {
  * the pad (the win went from the pad straight to the title's summary),
  * the arrival's growl answered, Dad's voice, and the endless net's hook (a
  * playtester's first win ended on two lines). */
-const char *final_words(void) {
+const char *final_words(bool ending) {
+	/* (the ending has its own growl: here they have won) */
+	if (ending) return "@M That was the Nest's last guardian,Lan!|@M The whole Net's gone quiet...|@L We did it!!|"
+		"@D Lan,MegaMan! I watched it all!|@D Come home,you two. Dinner's on me.|@L You heard him! Let's jack out!";
 	return "@M That was the Nest's last guardian,Lan...|@M The whole Net's gone quiet.|"
 		"@B Grrrr......|"
 		"@M ...Almost. Something deeper down is still awake.|@M The Nest was only its den...|"
