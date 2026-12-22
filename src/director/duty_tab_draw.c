@@ -214,7 +214,7 @@ static void back_again(int x, int y) {
 		if (k < 0) continue;
 		SDL_Rect s = square(x, y, tab.square[i]);
 		int go = k < 24 ? k : 24, u = s.x + (x + 172 + 24 * i - 8 - s.x) * go / 24, v = s.y + (y + 98 - s.y) * go / 24 - go * (24 - go) / 5;
-		if (tab.chip[i]) second_chip_icon(tab.chip[i], u, v + (k > 24 ? -cafe_cheer(k + 6 * i) / 2 : 0));
+		if (i < tab.prize.n) second_chip_icon(tab.prize.chip[i], u, v + (k > 24 ? -cafe_cheer(k + 6 * i) / 2 : 0));
 		if (k < 30 || (k + 20 * i) % 60 < 20) tab_glint(u + 14, v + 2, k);
 	}
 }
@@ -227,14 +227,14 @@ static void voice(int x, int y) {
 	int w = chatbox_text_width(s) + 14, who = tab_lost_x(), l = who - 14;
 	if (l + w > 238) l = 238 - w;
 	if (l < 2) l = 2;
-	int pop = tab.voice.age < 4 ? 4 - tab.voice.age : 0, h = 18 - 2 * pop;
-	chatbox_bubble(x + l, y + VOICE_Y + 1 + pop, w, h);
+	int pop = tab.voice.age < 3 ? 3 - tab.voice.age : 0, h = 17 - 2 * pop;
+	chatbox_bubble(x + l, y + VOICE_Y + 3 + pop, w, h);
 	int tail = who < l + 6 ? l + 6 : who > l + w - 8 ? l + w - 8 : who;
-	for (int i = 0; i < 5; ++i) {
-		fill_rect(x + tail - i - 1, y + VOICE_Y - 3 + i + pop, 2 * i + 3, 1, LOOK_EXIT);
-		if (i) fill_rect(x + tail - i, y + VOICE_Y - 3 + i + pop, 2 * i + 1, 1, WHITE);
+	for (int i = 0; i < 4; ++i) {
+		fill_rect(x + tail - i - 1, y + VOICE_Y + 1 + i + pop, 2 * i + 3, 1, LOOK_EXIT);
+		if (i) fill_rect(x + tail - i, y + VOICE_Y + 1 + i + pop, 2 * i + 1, 1, WHITE);
 	}
-	if (!pop) chatbox_text(x + l + 7, y + VOICE_Y + 4, s, tab.voice.age * 3 / 2);
+	if (!pop) chatbox_text(x + l + 7, y + VOICE_Y + 5, s, tab.voice.age * 3 / 2);
 }
 
 void tab_draw(int x, int y) {

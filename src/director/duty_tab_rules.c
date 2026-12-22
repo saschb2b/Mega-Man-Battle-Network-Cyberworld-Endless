@@ -182,22 +182,26 @@ static void snack(Walker *k) {
 	}
 }
 
+/* The guide only ever has one chance at each stop. */
+int tab_patience(const TabDeal *d) { return d->navi == LOST_GUIDE ? SITS + 1 : SITS; }
+
 TabWalk tab_walk(const TabDeal *d, const TabBag *b) {
+	int most = tab_patience(d);
 	Walker k = { .d = d, .b = b, .free = tab_squares(d->room) - tab_squares(tab_taken(b)) };
 	for (int i = 0; i < b->n; ++i) k.left[i] = thing_of[b->put[i].thing].uses;
 	bool lost = d->navi == LOST_CIRCLES && !has(b, THING_YARN);
 	snack(&k);
-	for (int i = 0; i < PLACES && k.w.sits < SITS; ++i) {
-		if (!lost || i > 1 || !k.w.finds || k.w.step[k.w.steps - 1].what != STEP_AGAIN) shine(&k, i);
+	for (int i = 0; i < PLACES && k.w.sits < most; ++i) {
+		shine(&k, i);
 		place(&k, i);
-		if (i == 1 && lost && k.w.sits < SITS) {
+		if (i == 1 && lost && k.w.sits < most) {
 			step(&k, STEP_AGAIN, 1, -1);
 			lost = false;
 			place(&k, 0);
-			if (k.w.sits < SITS) place(&k, 1);
+			if (k.w.sits < most) place(&k, 1);
 		}
 	}
-	if (k.w.sits < SITS) {
+	if (k.w.sits < most) {
 		shine(&k, PLACES);
 		if (d->navi == LOST_SINGER) {
 			int tea = -1;
@@ -207,7 +211,7 @@ TabWalk tab_walk(const TabDeal *d, const TabBag *b) {
 			k.w.sits += tea < 0;
 		}
 	}
-	k.w.home = k.w.sits < SITS;
+	k.w.home = k.w.sits < most;
 	step(&k, k.w.home ? STEP_HOME : STEP_STAY, PLACES, -1);
 	return k.w;
 }

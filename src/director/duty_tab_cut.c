@@ -48,17 +48,17 @@ static void eyes(int x, int y, int place) {
 }
 
 static void wind(int x, int y, int place) {
-	int from = tab_place_x(place), t = tab.tick;
+	int from = tab_place_x(place), t = tab.tick, low = tab_ground(from) - 6;
 	SDL_Rect r[14];
 	int n = 0;
 	for (int i = 0; i < 7; ++i) {
-		int in = PLACE_W + 10 - (t * (3 + i % 2) / 2 + 17 * i) % (PLACE_W + 22), v = 12 + 8 * i + (i % 3), w = 9 + i % 3 * 3;
+		int in = PLACE_W + 10 - (t * (3 + i % 2) / 2 + 17 * i) % (PLACE_W + 22), v = 8 + (low - 8) * i / 7 + i % 3, w = 9 + i % 3 * 3;
 		int a = in < 1 ? 1 : in, b = in + w > PLACE_W - 1 ? PLACE_W - 1 : in + w;
 		if (b > a) r[n++] = (SDL_Rect){ x + from + a, y + v, b - a, 1 };
 		if (b > a + 4) r[n++] = (SDL_Rect){ x + from + a + 2, y + v + 1, b - a - 4, 1 };
 	}
 	fill_rects(r, n, rgba(255, 255, 255, 190));
-	int u = from + 28 + abs(t / 6 % 8 - 4), was = gfx_obj_alpha;
+	int u = from + PLACE_W / 2 - 1 + abs(t / 9 % 4 - 2), was = gfx_obj_alpha;
 	gfx_obj_alpha = 215;
 	thing(OBJ_WHIRL, 0, t / 3, x + u, y + tab_ground(u));
 	gfx_obj_alpha = was;

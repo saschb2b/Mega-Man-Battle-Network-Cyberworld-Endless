@@ -9,10 +9,13 @@
 
 #include <SDL.h>
 
+#include "duty.h"
+#include "reward_pick.h"
+
 /* The way home over the voice on the phone over the shop, on 240 x 160 */
 enum { CUT_H = 74, VOICE_Y = 74, SHOP_Y = 94, SQUARE = 13, GRID_X = 170, GRID_Y = 104, HATCH_Y = 148 };
 /* ... its four places, the ledge they start from and the pad that warps home */
-enum { PLACE_X = 36, PLACE_W = 42, SEAT_X = 17, EXIT_X = PLACE_X + PLACES * PLACE_W + 19 };
+enum { PLACE_X = 40, PLACE_W = 41, SEAT_X = 21, EXIT_X = PLACE_X + PLACES * PLACE_W + 18 };
 
 enum { PART_PACK, PART_SEND, PART_WALK, PART_TOP };
 /* The frames of the way down, of the warp home and of the finds' way back */
@@ -33,6 +36,11 @@ enum { LEG_GO, LEG_SHINE, LEG_FULL, LEG_SWAP, LEG_USE, LEG_SIT, LEG_FREE, LEG_BA
 typedef struct { uint8_t what, place, thing, put; int16_t from, to, wait, len; } TabLeg;
 enum { LEGS = 64 };
 
+/* duty_tab_prize.c: what their finds are, a price for one of them and what
+ * is kept of the job between runs (DutyMemory's own bytes) */
+enum { TAB_WHO, TAB_SITS, TAB_FINDS };
+typedef struct { int n, chip[GLITTER], code[GLITTER], sits, price, purse; } TabPrize;
+
 typedef struct {
 	TabDeal deal;
 	TabWalk walk;
@@ -41,11 +49,11 @@ typedef struct {
 	int part, age, tick;
 	int zone, at, held, bump;          /* the item the pad is on, the one in hand (-1), a refusal's frames */
 	int still;                         /* since the pad last did something */
-	struct { const char *line; int age, place, turn; } voice;
+	struct { const char *line; int age, place, turn, beat; } voice;   /* `beat` counts what's said to one thing */
 	TabLeg leg[LEGS];
 	int legs, now, t;                  /* the leg they're on, frames into it */
 	int finds, square[GLITTER];        /* in the pack by now, and where in it */
-	int chip[GLITTER];                 /* what each find turns out to be */
+	TabPrize prize;                    /* what they turn out to be */
 	bool asked_out;                    /* B on an empty pack once */
 	int end;
 } TabScene;
@@ -92,18 +100,35 @@ void tab_art(int art, int x, int y, int how);
 void tab_art_foot(int art, int x, int y);
 void tab_art_side(int art, int x, int y);   /* turned to the right, from its handle's end */
 
+/* duty_tab_prize.c */
+TabPrize tab_prize(int finds, int sits);
+TabPrize tab_prize_kept(void);             /* the last job's, after a CONTINUE too */
+void tab_remember(void);
+extern const DutyPlan tab_plan;
+extern const DutyStage tab_stage;
+void tab_begin(int row);
+int tab_how(void);
+
 /* duty_tab_words.c. `n` turns between ways to say it. */
-const char *tab_hello(int navi, int n);
+const char *tab_name(int thing);
+const char *tab_hello(int navi, int n, int voice);
 const char *tab_afraid(const TabDeal *d, int place, int n);
-const char *tab_answer(const TabDeal *d, int thing, int place, int n);
+const char *tab_answer(const TabDeal *d, int thing, int place, bool alone);
 const char *tab_shrug(const TabDeal *d, int thing, int n);
-const char *tab_ready(const TabDeal *d, int n);
+const char *tab_ready(const TabDeal *d, int room, int n);
 const char *tab_not_the_box(void);
 const char *tab_leaving(void);
-const char *tab_name(int thing);
-const char *tab_opens(const TabDeal *d, bool light);
+const char *tab_opens(bool note);
 const char *tab_cheers(const TabDeal *d, int what, int thing, int place);
-const char *tab_home(const TabDeal *d, int sits);
-const char *tab_stays(const TabDeal *d, bool blanket);
+const char *tab_home(const TabDeal *d);
+const char *tab_stays(bool blanket);
+const char *tab_ask(bool again);
+extern const char *const tab_rows[];
+const char *tab_tell(int how, bool back, const TabPrize *z);
+DutyGift tab_give(const TabPrize *z);
+const char *tab_small(int how);
+const char *tab_bye(void);
+const char *tab_news(void);
+const char *tab_town(void);
 
 #endif

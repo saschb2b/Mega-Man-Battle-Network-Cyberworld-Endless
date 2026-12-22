@@ -61,6 +61,8 @@ typedef struct {
 	bool home;
 } TabWalk;
 TabWalk tab_walk(const TabDeal *d, const TabBag *b);
+/* How often they can sit down before they stay */
+int tab_patience(const TabDeal *d);
 
 /* Whether `thing` is any good to them at place `i`, were it all they had */
 bool tab_helps(const TabDeal *d, int thing, int i);

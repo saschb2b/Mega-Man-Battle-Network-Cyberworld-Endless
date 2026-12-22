@@ -34,6 +34,7 @@ static void box(int x, int y, int w, int h, uint32_t c) {
 /* `k` of 16 from one colour to the other */
 static uint32_t blend(uint32_t a, uint32_t b, int k) {
 	uint32_t c = 0;
+	k = k < 0 ? 0 : k > 16 ? 16 : k;
 	for (int s = 0; s < 24; s += 8) c |= (uint32_t)((int)(a >> s & 255) + ((int)(b >> s & 255) - (int)(a >> s & 255)) * k / 16) << s;
 	return c;
 }

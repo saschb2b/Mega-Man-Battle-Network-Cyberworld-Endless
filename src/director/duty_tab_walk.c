@@ -5,7 +5,7 @@
 
 #include "audio.h"
 
-enum { LOW = 69, HIGH = 48, EVEN = 62, STEPS = 7, STEP_W = 5, STEP_H = 3 };
+enum { LOW = 69, HIGH = 51, EVEN = 62, STEPS = 6, STEP_W = 6, STEP_H = 3 };
 
 int tab_place_x(int place) { return PLACE_X + PLACE_W * place; }
 
@@ -16,7 +16,7 @@ int tab_glitter_x(int slot) { return slot ? tab_place_x(slot) + (slot == PLACES 
 int tab_ground(int x) {
 	for (int i = 0; i < PLACES; ++i) {
 		if (tab.deal.place[i] != PLACE_STAIRS) continue;
-		int in = x - tab_place_x(i) - 4;
+		int in = x - tab_place_x(i) - 3;
 		return in < 0 ? LOW : in >= STEPS * STEP_W ? HIGH : LOW - STEP_H * (in / STEP_W + 1);
 	}
 	return EVEN;
@@ -45,8 +45,8 @@ static int fiddle(const TabStep *s, int place, int *speed) {
 	switch (s->thing) {
 	case THING_CAKE: *speed = QUICK; return 54;
 	case THING_TEA: *speed = place == PLACE_STAIRS ? 10 : STROLL; return 50;
-	case THING_LAMP: return place == PLACE_COLD ? 52 : 22;
-	case THING_UMBRELLA: *speed = place == PLACE_WIND ? 6 : 7; return 18;
+	case THING_LAMP: return place == PLACE_COLD ? 52 : 30;
+	case THING_UMBRELLA: *speed = place == PLACE_WIND ? 6 : 5; return 18;
 	case THING_BLANKET: return 24;
 	case THING_ROPE: return 30;
 	case THING_STOOL: return 74;
@@ -90,7 +90,7 @@ void tab_walk_plan(void) {
 			break;
 		case STEP_SIT:
 			x = cross(s, x);
-			if (++sits == SITS || s->place == PLACES) break;
+			if (++sits == tab_patience(&tab.deal) || s->place == PLACES) break;
 			leg(LEG_GO, s, x, tab_place_x(s->place + 1) - 2, 0, TIRED);
 			x = tab_place_x(s->place + 1) - 2;
 			break;

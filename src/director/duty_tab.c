@@ -7,15 +7,17 @@
 #include <stdlib.h>
 
 #include "audio.h"
-#include "bn6_sound.h"
 #include "cafe_game.h"
-#include "director_state.h"
-#include "duty.h"
 #include "emu.h"
+#include "jukebox_text.h"
+#include "rom.h"
 
 TabScene tab;
 
-enum { LINE_TIME = 118, REPLY_TIME = 96 };
+enum { LINE_TIME = 96, REPLY_TIME = 72 };
+/* Something gentle to pack to, and hope once they walk. BN5 and BN4 have
+ * a song of that name. */
+enum { BN6 = 0, SONG_PACKING = 0x08, SONG_WALKING = 0x0E, BN5_HOPE = 0x0E, BN4_HOPE = 0x0D };
 enum { SHELF_X = 4, SHELF_WIDE = 150, BOARD = 33, GAP = 7 };
 
 /* ---- the pack ---- */
@@ -128,7 +130,6 @@ static void take(int item) {
 	t->lies = IN_HAND;
 	tab.held = item;
 	if (!packed) t->at = (uint8_t)best_spot();
-	tab.voice.turn = 0;
 	audio_sfx(SFX_CHIP_SELECT);
 }
 
@@ -229,48 +230,79 @@ static void move_on(int dx, int dy) {
 
 /* ---- what they say to it ---- */
 
-/* The `n`-th place a thing helps at, -1 none */
-static int use_of(int thing, int n) {
-	int uses = 0, at[PLACES];
+/* The `n`-th place a thing helps at, -1 none. The guide thinks of his next
+ * stop alone, whoever sings of her throat as well. */
+static int use_of(int thing, int n, int *uses) {
+	int at[PLACES + 1];
+	*uses = 0;
+	if (tab.deal.navi == LOST_GUIDE) {
+		int stop = tab.packed % PLACES;
+		return tab_helps(&tab.deal, thing, stop) ? stop : -1;
+	}
 	for (int i = 0; i < PLACES; ++i)
-		if (tab_helps(&tab.deal, thing, i)) at[uses++] = i;
-	return uses ? at[n % uses] : -1;
+		if (tab_helps(&tab.deal, thing, i)) at[(*uses)++] = i;
+	if (tab.deal.navi == LOST_SINGER && thing == THING_TEA) at[(*uses)++] = PLACES;
+	return *uses ? at[n % *uses] : -1;
+}
+
+/* The brothers want one each. */
+static bool alone(int thing) {
+	if (tab.deal.navi != LOST_BROTHERS || (thing != THING_CAKE && thing != THING_TEA)) return false;
+	for (int i = 0; i < tab.packed; ++i) {
+		int other = tab.item[tab.order[i]].thing;
+		if (other == THING_CAKE || other == THING_TEA) return false;
+	}
+	return true;
+}
+
+/* On to what they say next once this has been read */
+static void go_on(int *count, int time) {
+	if (tab.voice.age <= time) return;
+	++*count;
+	tab.voice.line = NULL;
 }
 
 static void reply(void) {
-	int thing = tab.item[tab.held].thing, n = tab.voice.turn, place = use_of(thing, n);
+	int thing = tab.item[tab.held].thing, n = tab.voice.beat, uses, place = use_of(thing, n, &uses);
 	if (thing == THING_GIFT) tab_say(tab_not_the_box(), -1);
-	else tab_say(place < 0 ? tab_shrug(&tab.deal, thing, n) : tab_answer(&tab.deal, thing, place, n), place);
-	if (tab.voice.age > REPLY_TIME) ++tab.voice.turn;
+	else if (place >= 0) tab_say(tab_answer(&tab.deal, thing, place, alone(thing)), place);
+	else tab_say(tab_shrug(&tab.deal, thing, n), tab.deal.navi == LOST_GUIDE ? tab.packed % PLACES : -1);
+	if (uses > 1) go_on(&tab.voice.beat, REPLY_TIME);
 }
 
 static void worry(void) {
-	int worst = tab_worst();
-	if (worst == PLACES && worries(PLACES)) tab_say(tab_afraid(&tab.deal, PLACES, 0), PLACES);
-	else if (worst < PLACES) tab_say(tab_afraid(&tab.deal, worst, 0), worst);
-	else tab_say(tab_ready(&tab.deal, 0), -1);
+	int worst = tab_worst(), n = tab.voice.beat;
+	if (worst < PLACES || worries(PLACES)) tab_say(tab_afraid(&tab.deal, worst, n), worst);
+	else tab_say(tab_ready(&tab.deal, tab_free(), n), -1);
+	go_on(&tab.voice.beat, LINE_TIME);
 }
 
-/* First who they are, then what's on their mind, over and over */
+/* First who they are, then what's on their mind, place by place */
 static void chatter(void) {
-	int n = tab.voice.turn;
-	if (n < 2) tab_say(tab_hello(tab.deal.navi, n), -1);
+	int n = tab.voice.turn, hello = duty_lost_voice() ? 3 : 2;
+	if (n < hello) tab_say(tab_hello(tab.deal.navi, n, duty_lost_voice()), -1);
 	else {
-		int place = n % (PLACES + 1);
-		for (int k = 0; k <= PLACES && !worries(place); ++k) place = (place + 1) % (PLACES + 1);
-		if (worries(place)) tab_say(tab_afraid(&tab.deal, place, n / (PLACES + 1)), place);
-		else tab_say(tab_ready(&tab.deal, n), -1);
+		n -= hello;
+		int place = n / 2 % (PLACES + 1);
+		for (int k = 0; k <= PLACES && !worries(place); ++k) {
+			place = (place + 1) % (PLACES + 1);
+			tab.voice.turn += 2;
+		}
+		if (worries(place)) tab_say(tab_afraid(&tab.deal, place, n % 2), place);
+		else tab_say(tab_ready(&tab.deal, tab_free(), n), -1);
 	}
-	if (tab.voice.age > LINE_TIME) {
-		++tab.voice.turn;
-		tab.voice.line = NULL;
-	}
+	go_on(&tab.voice.turn, LINE_TIME);
 }
 
 static void talk(void) {
+	static int was;   /* what they're talking about, and on to the first word of it */
+	int about = tab.held >= 0 ? 10 + tab.held : tab.zone == AT_HATCH ? 1 + tab.packed : 0;
+	if (about != was) tab.voice.beat = 0;
+	if (about != was && !was && tab.voice.age > 30) ++tab.voice.turn;   /* (heard that much of it) */
+	was = about;
 	++tab.voice.age;
-	if (tab.bump) { --tab.bump; return; }
-	if (tab.held >= 0) reply();
+	if (tab.bump) --tab.bump;
+	else if (tab.held >= 0) reply();
 	else if (tab.zone == AT_HATCH) worry();
 	else chatter();
 }
@@ -281,6 +313,7 @@ static void send(void) {
 	TabBag b = tab_bag();
 	if (tab.packed == (tab.deal.fixed.thing < THINGS)) { tab.bump = 12; audio_sfx(SFX_ERROR); return; }
 	tab.walk = tab_walk(&tab.deal, &b);
+	tab.prize = tab_prize(tab.walk.home ? tab.walk.finds : 0, tab.walk.sits);
 	tab.part = PART_SEND;
 	tab.age = 0;
 	tab_say(NULL, -1);
@@ -316,15 +349,22 @@ static void pack(uint32_t press) {
 	if (tab.part == PART_PACK) talk();
 }
 
+static void set_out(void) {
+	if (xrom_loaded(XROM_BN5_DS_US)) duty_stage_song(JUKE_BN5, BN5_HOPE);
+	else if (xrom_loaded(XROM_BN4_RED_SUN_US)) duty_stage_song(JUKE_BN4, BN4_HOPE);
+	else duty_stage_song(BN6, SONG_WALKING);
+}
+
 static void sending(void) {
 	int t = tab.age;
+	if (t == CHUTE) set_out();
 	if (t == LIDDED) audio_sfx(SFX_GUARD);
 	if (t == OPENED) audio_sfx(SFX_DASH);
 	if (t == CHUTE) audio_sfx(SFX_THROW);
 	if (t == LANDED) audio_sfx(SFX_STEP);
 	if (t == OPENS) {
 		audio_sfx(SFX_ITEM);
-		tab_say(tab_opens(&tab.deal, tab_free() >= GLITTER), -1);
+		tab_say(tab_opens(friendship.project[FRIEND_TAB] > DUTY_CAFE), -1);
 	}
 	if (t < OFF) return;
 	tab.part = PART_WALK;
@@ -332,10 +372,17 @@ static void sending(void) {
 	tab_walk_plan();
 }
 
+static bool packed(int thing) {
+	for (int i = 0; i < tab.packed; ++i)
+		if (tab.item[tab.order[i]].thing == thing) return true;
+	return false;
+}
+
 static void top(void) {
 	int t = tab.age;
+	if (t == 4) tab_say(tab.walk.home ? tab_home(&tab.deal) : tab_stays(packed(THING_BLANKET)), -1);
 	if (!tab.walk.home) {
-		if (t == 1) duty_stage_result(DRAWN);
+		if (t == 60) duty_stage_result(DRAWN);
 		if (t == STAY_CLOSE) duty_stage_close();
 		return;
 	}
@@ -350,32 +397,27 @@ static void play(uint32_t keys, uint32_t press) {
 	++tab.tick;
 	++tab.age;
 	++tab.still;
+	if (tab.part != PART_PACK) ++tab.voice.age;
 	drift();
 	switch (tab.part) {
 	case PART_PACK: pack(press); break;
 	case PART_SEND: sending(); break;
 	case PART_WALK:
-		++tab.voice.age;
 		if (press & KEY_A) tab.still = 0;
 		if (tab_walk_tick()) break;
 		tab.part = PART_TOP;
 		tab.age = 0;
 		tab.end = tab.walk.home ? DUTY_WELL : DUTY_SHORT;
 		break;
-	default:
-		++tab.voice.age;
-		top();
+	default: top();
 	}
 }
 
 /* ---- the way through it ---- */
 
-static const DutyStage stage = { play, tab_draw, tab_draw_end, 0, BN6_SONG_ROBOT_CONTROL };
+const DutyStage tab_stage = { play, tab_draw, tab_draw_end, BN6, SONG_PACKING };
 
-static const char *ask(bool again) { return again ? "Again?" : "Pack?"; }
-static const char *const rows[] = { "OK", "Not now" };
-
-static void deal(int row) {
+void tab_begin(int row) {
 	(void)row;
 	tab = (TabScene){ .deal = tab_deal(duty_here(), duty_lost()), .held = -1, .end = DUTY_NEVER };
 	tab.items = tab.deal.shelves;
@@ -392,17 +434,17 @@ static void deal(int row) {
 	tab.voice.place = -1;
 }
 
-static int how(void) { return tab.end; }
-static const char *tell(int h, bool back) { return back ? "Where were we?" : h == DUTY_WELL ? "Great!" : "Hm..."; }
-static bool offer(int h, PickOffer *o) { (void)h; (void)o; return false; }
-static DutyGift give(int row) { (void)row; return (DutyGift){ "Here!", "Bye!", 0 }; }
-static bool small(int h) { (void)h; return duty_gift_frags(FACE_NAVI, "Take this!", "Next time!", 1); }
-
-static const DutyPlan plan = { .ask = ask, .row = rows, .rows = 2, .deal = deal, .stage = &stage, .how = how, .tell = tell,
-	.offer = offer, .give = give, .small = small };
+/* (asked once, as the scene has closed) */
+int tab_how(void) {
+	if (tab.end == DUTY_WELL) duty_lost_heard();
+	if (tab.end != DUTY_NEVER) tab_remember();
+	return tab.end;
+}
 
 static void describe(const Patrol *p, FILE *f) {
 	(void)p;
+	TabPrize z = tab_prize_kept();
+	fprintf(f, "rescueprize %d chips %d %d %d price %d\n", z.n, z.chip[0], z.chip[1], z.chip[2], z.price);
 	if (!duty_stage_up()) return;
 	static const char *const part[] = { "pack", "send", "walk", "top" };
 	fprintf(f, "rescuepack %s age %d navi %d seed %u\n", part[tab.part], tab.age, tab.deal.navi, duty_here());
@@ -413,6 +455,7 @@ static void describe(const Patrol *p, FILE *f) {
 		SDL_Point at = middle(&tab.item[i]);
 		fprintf(f, "rescuething %d is %d lies %d at %d x %d y %d\n", i, tab.item[i].thing, tab.item[i].lies, tab.item[i].at, at.x, at.y);
 	}
+	fprintf(f, "rescuesays %s\n", tab.voice.line ? tab.voice.line : "");
 }
 
-const Duty duty_tab = { .plan = &plan, .describe = describe };
+const Duty duty_tab = { .plan = &tab_plan, .describe = describe, .news = tab_news, .town = tab_town };

@@ -33,10 +33,11 @@ static int kind(const TabLeg *l) { return l->place < PLACES ? tab.deal.place[l->
 int tab_light(SDL_Point *at) {
 	const TabLeg *l = tab_now();
 	if (!l || kind(l) != PLACE_DARK || (l->what != LEG_USE && l->what != LEG_FREE)) return 0;
-	int x = tab_step_x(l, tab.t), far = tab.t / 2 < 24 ? tab.t / 2 : 24, end = l->len - tab.t;
+	int x = tab_step_x(l, tab.t), far = tab.t < 6 ? 0 : 3 * (tab.t - 6), end = l->len - tab.t, most = 48;
 	*at = (SDL_Point){ x + 10, tab_ground(x) - 14 };
 	if (l->what == LEG_FREE && tab.deal.navi == LOST_CAMERA) return tab.t > 12 ? 60 : 0;
-	if (l->thing != THING_LAMP) far = far * 3 / 4;
+	if (l->what == LEG_FREE || l->thing != THING_LAMP) most = 20;   /* somebody to hold on to, and what's near isn't so bad */
+	if (far > most) far = most;
 	return end < 12 ? far * end / 12 : far;
 }
 
@@ -106,13 +107,13 @@ static void glow(int x, int y, int r) {
 
 typedef struct { const TabLeg *l; int t, k, way, x, y, pose; } Act;
 
-/* What's eaten gets shorter bite by bite */
-static void eaten(const Act *a, int art, int bites) {
-	int w = tab_art_w(art), left = w - bites * w / 3;
-	if (left <= 0) return;
-	SDL_Rect r = { a->x + 7, a->y - 26, left, 40 }, cut = { r.x, r.y < 0 ? 0 : r.y, left, 40 };
+/* What's eaten gets shorter bite by bite, at the end that's in their mouth */
+static void eaten(int art, int x, int y, int bites) {
+	int w = tab_art_w(art), gone = bites * w / 3;
+	if (gone >= w) return;
+	SDL_Rect cut = { x, y - 40, w - gone, 40 };
 	cafe_clip(&cut);
-	tab_art(art, a->x + 7, a->y - 6 - tab_art_h(art), ART_PLAIN);
+	tab_art(art, x - gone, y - tab_art_h(art), ART_PLAIN);
 	cafe_clip(NULL);
 }
 
@@ -141,9 +142,9 @@ static void umbrella(const Act *a, int x, int y) {
 		if (a->t >= 8) tab_art_side(ART_OPEN, x + 4 - tab.tick / 3 % 2, y - 15);
 		return;
 	}
-	int k = a->k < 0 ? 0 : a->k, lift = a->way ? 4 * 18 * k * (a->way - k) / (a->way * a->way) : 0;
-	if (a->t >= 8) tab_art_foot(ART_OPEN, x + 6, y - 14 - lift);
+	int k = a->k < 0 ? 0 : a->k, high = a->y - 45 < 14 ? a->y - 45 : 14, lift = a->way ? 4 * high * k * (a->way - k) / (a->way * a->way) : 0;
 	stand(RIGHT, x, y, lift);
+	if (a->t >= 8) tab_art_foot(ART_OPEN, x + 4, y - 28 - lift);
 }
 
 static void cosy(const Act *a, int x, int y) {
@@ -191,7 +192,7 @@ static void used(const Act *a, int ox, int oy) {
 	switch (a->l->thing) {
 	case THING_CAKE:
 		stand(a->pose, x, y, a->k < 0 && a->t > 14 ? a->t / 5 % 2 : 0);
-		if (a->k < 0) eaten(&(Act){ .x = x, .y = y }, THING_CAKE, bites);
+		if (a->k < 0) eaten(THING_CAKE, x + 5, y - 13, bites);
 		else for (int i = 0; i < 3; ++i) puff(x - 8 - 5 * i, y - 1, (a->t + 7 * i) % 21, rgba(255, 247, 222, 255));
 		return;
 	case THING_TEA:
@@ -255,7 +256,7 @@ static void picks(const Act *a, int ox, int oy) {
 		if (t >= 8 && t < 34) tab_art_foot(a->l->thing, x - (t - 8), y - 14 - (t - 8) * (22 - t) / 7);
 		return;
 	}
-	stand(t < 8 ? FRONT : 0x2D, x, y, 0);
+	stand(FRONT, x, y, t < 8 ? 0 : cafe_cheer(t - 8));
 	if (t >= 10 && t < 28) tab_glint(x + 3 - (t - 10) / 2, y - 4 - (t - 10) * 26 / 18, 14 + t / 4);
 }
 
@@ -310,15 +311,15 @@ static void sending(int ox, int oy) {
 }
 
 static void up_there(int ox, int oy) {
-	int t = tab.age, x = ox + tab_lost_x(), y = oy + tab_ground(tab_lost_x());
+	int t = tab.age, at = tab_lost_x(), x = ox + at, y = oy + tab_ground(at), side = at > 170 ? x - 34 : x + 34;
 	if (!tab.walk.home) {
 		if (t < 60) seated(x, y, 0);
 		else if (t < 110) {
 			seated(x, y, 0);
-			patrol_beam_draw(FACE_GUTS, LEFT, x + 22 > ox + 226 ? x - 22 : x + 22, y, 28 - (t - 60), true);
+			patrol_beam_draw(FACE_GUTS, at > 170 ? RIGHT : LEFT, side, oy + tab_ground(side - ox), 28 - (t - 60), true);
 		} else {
 			seated(x, y, 0);
-			cafe_actor(FACE_GUTS, LEFT, t, x + 22 > ox + 226 ? x - 22 : x + 22, y, cafe_cheer(t));
+			cafe_actor(FACE_GUTS, at > 170 ? RIGHT : LEFT, t, side, oy + tab_ground(side - ox), cafe_cheer(t));
 		}
 		return;
 	}
