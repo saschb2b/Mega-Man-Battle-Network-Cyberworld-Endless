@@ -185,11 +185,11 @@ int duty_lost(void) {
 
 void duty_lost_heard(void) {
 	duty_lost();
-	F.heard = 1;
+	F.heard = F.on_duty;
 	friends_save();
 }
 
-bool duty_lost_voice(void) { return F.heard && F.out_trip == half_trip(); }
+int duty_lost_voice(void) { return F.out_trip == half_trip() ? F.heard : 0; }
 
 void duty_brought_home(int navi) {
 	F.home |= (uint16_t)(1u << navi);
