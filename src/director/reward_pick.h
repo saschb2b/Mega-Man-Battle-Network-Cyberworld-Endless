@@ -17,7 +17,8 @@
 #include <stdint.h>
 
 /* the picks: the screen each opens takes its name (reward_pick_text.c) */
-enum { PICK_DRAFT, PICK_VAULT, PICK_ORDER, PICK_OFFICIAL, PICK_SERVER, PICK_COPY, PICK_GIFT, PICK_RELAY, PICK_KINDS };
+enum { PICK_DRAFT, PICK_VAULT, PICK_ORDER, PICK_OFFICIAL, PICK_SERVER, PICK_COPY, PICK_GIFT, PICK_RELAY,
+	PICK_FRIEND /* (past what the kind's three flags hold: opened by reward_pick_open_cb alone) */, PICK_KINDS };
 /* what a choice is */
 enum { PICK_CHIP, PICK_PROGRAM, PICK_HP };
 #define PICK_MOST 3

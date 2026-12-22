@@ -159,6 +159,7 @@ bool director_dev_by(const char *name) {
 			/* (facing it: the grid's +x lies down-right on the screen, +y down-left) */
 			static const int face[4] = { 7, 1, 3, 5 };
 			netmap_world(x + dir_dx[k] * d, y + dir_dy[k] * d, &wx, &wy);
+			if (d && !strcmp(name, "patrol")) patrol_beside(&wx, &wy);
 			director_dev_place(wx, wy, d ? face[k] : by_along >= 0 ? face[(by_along + 2) % 4] : -1);
 			/* (on a raised room's floor, at its height) */
 			emu_write32(BN6_PLAYER_Z, (uint32_t)(layer.level[y][x] ? netmap_rise() : 0) << 16);

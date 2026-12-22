@@ -123,6 +123,12 @@ void cafe_panel(int x, int y, int type, int side, int row) {
  * His field sprite and mugshot have different palette orders. */
 int cafe_field_palette(int face) { return face == FACE_MICK_NAVI ? SPRITE_PAL_GROUP + BN6_OW_MICK_PALETTE : 0; }
 
+/* Under anybody's feet, as faint as the sprites are drawn */
+void cafe_blob(int x, int y) {
+	fill_rect(x - 9, y - 1, 18, 3, rgba(47, 28, 54, 100 * gfx_obj_alpha / 255));
+	fill_rect(x - 6, y - 2, 12, 5, rgba(47, 28, 54, 82 * gfx_obj_alpha / 255));
+}
+
 void cafe_actor(int face, int pose, int time, int x, int y, int jump) {
 	Sprite *s = sprite_get(SPR_NPC, face);
 	if (!s) return;
@@ -130,8 +136,7 @@ void cafe_actor(int face, int pose, int time, int x, int y, int jump) {
 	int count = sprite_frame_count(s, pose);
 	if (!count) return;
 	int hold = pose >= 16 ? 4 : pose >= 8 ? 6 : 12;
-	fill_rect(x - 9, y - 1, 18, 3, rgba(47, 28, 54, 100));
-	fill_rect(x - 6, y - 2, 12, 5, rgba(47, 28, 54, 82));
+	cafe_blob(x, y);
 	sprite_draw_frame(s, pose, time / hold % count, x, y - jump, false, cafe_field_palette(face), FX_NO_SHADOW);
 }
 

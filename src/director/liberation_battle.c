@@ -89,6 +89,13 @@ static void closing(int pass) {
 	draw_pass = pass;
 }
 
+/* L and R turn MegaMan round on a Surrounded field, so no key is left to
+ * ask for the Custom screen: a full gauge does, off a dark layer too */
+static bool surrounded(void) {
+	uint32_t settings = hook_read32(BN6_BATTLE_SETTINGS);
+	return settings && hook_read8(settings + BN6_SETTINGS_SIDES) == BN6_SIDES_SURROUNDED;
+}
+
 /* The fight's frame, nothing decided yet: BN5's ask as the gauge fills
  * (both sides standing, the battle not held): the Custom screen below the
  * final turn; in it, the time is up, and the loop is set to its draw; a
@@ -100,12 +107,13 @@ static HookAct fight_ask(HookRegs *r, void *user) {
 		r->r[12] = BN6_FIGHT_RETURN | 1;
 		return HOOK_JUMP;
 	}
-	if (!arm.on || !arm.turns || r->r[0] != 0xFF) return HOOK_CONTINUE;
+	bool turns = arm.on && arm.turns;
+	if (r->r[0] != 0xFF || (!turns && !surrounded())) return HOOK_CONTINUE;
 	unsigned flags = hook_read16(BN6_BATTLE_STATE + BN6_STATE_FLAGS);
 	if (!(flags & BN6_FLAG_GAUGE_FULL) || (flags & BN6_FLAG_HELD) || !hook_read8(BN6_BATTLE_STATE + BN6_STATE_SIDE0_LEFT) ||
 		!hook_read8(BN6_BATTLE_STATE + BN6_STATE_SIDE1_LEFT) || hook_read8(BN6_BATTLE_STATE + BN6_STATE_ENDING))
 		return HOOK_CONTINUE;
-	if (hook_read8(BN6_BATTLE_SCREENS) < arm.turns) {
+	if (!turns || hook_read8(BN6_BATTLE_SCREENS) < arm.turns) {
 		r->r[12] = BN6_FIGHT_CUSTOM | 1;
 		return HOOK_JUMP;
 	}

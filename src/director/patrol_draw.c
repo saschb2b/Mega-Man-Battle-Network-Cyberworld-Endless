@@ -1,5 +1,5 @@
-/* GutsMan steps onto the other middle column of the real
- * Surrounded field. The practice battle owns the animation clock. */
+/* The patrol on the map, and GutsMan on the other middle column of the
+ * real Surrounded field. The battle owns the animation clock there. */
 #include "patrol_crew.h"
 
 #include <stdlib.h>
@@ -7,6 +7,7 @@
 #include "cafe_game.h"
 #include "director.h"
 #include "gfx.h"
+#include "patrol_floor.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "text.h"
@@ -22,7 +23,7 @@ static void hammer(int x, int y, bool left, int t) {
 }
 
 void patrol_hammer_draw(const Patrol *p) {
-	int t = p->swing, d = p->side ? 1 : -1;
+	int t = p->swing, d = p->hammer;
 	int x = P.core_x + 120 + 20 * d, y = P.core_y + 110;
 	SDL_Rect clip = { P.core_x, P.core_y, 240, 160 };
 	gfx_clip(&clip);
@@ -151,6 +152,7 @@ static void work(const Patrol *p, int u, int v, int face, bool busy) {
 	bool back = stage >= DUTY_CHOICE, second = back && (stage - DUTY_CHOICE) % 2;
 	int across = side > 0 ? 3 : 5, jump = 0;
 	if (!busy && who != FRIEND_ROLL) face = across;
+	if (p->people > 1) patrol_floor_row(p->at[GUEST].y);
 	if (who == FRIEND_MICK || who == FRIEND_TAB) {
 		bool lesson = who == FRIEND_MICK;
 		if (lesson) jump = hop(t - (second ? 21 : 0));
@@ -163,19 +165,19 @@ static void work(const Patrol *p, int u, int v, int face, bool busy) {
 		int beat = t % 60;
 		cafe_heart(u + (t < 60 ? side : -side) * (9 + beat / 7), v - 26 - beat / 3);
 	}
+	patrol_floor_row(p->at[LEAD].y);
 	cafe_actor(friend_face(who), face, p->tick, u, v, jump);
 	if (who == FRIEND_TAB) cups(u, v, side, t, back, second);
 }
 
 static void shift(const Patrol *p, int x, int y, bool chat) {
-	int side = p->sign;
-	bool solo = p->who == FRIEND_ROLL;
-	int u = x + p->x - (solo ? 0 : side * 12), v = y + p->y + (solo ? 0 : 3);
-	if (abs(u - x - p->px) < 18 && abs(p->py - p->y) < 22) u = x + p->px + side * 18;
-	int face = u < x + p->px ? 3 : 5;
+	int side = p->sign, u = x + p->at[LEAD].x, v = y + p->at[LEAD].y;
+	int face = p->at[LEAD].x < p->me.x ? 3 : 5;
 	if (p->scene == SIGN_OFF) {
+		if (p->people > 1) patrol_floor_row(p->at[GUEST].y);
 		if (p->who == FRIEND_MICK || p->who == FRIEND_TAB)
 			beam(FACE_PROG, side > 0 ? 5 : 3, u + side * 24, v - 6, p->age - 1, false);
+		patrol_floor_row(p->at[LEAD].y);
 		beam(friend_face(p->who), face, u, v, p->age - 10, false);
 		return;
 	}
@@ -183,41 +185,89 @@ static void shift(const Patrol *p, int x, int y, bool chat) {
 	if (!chat && p->near) cafe_key(u, v - (p->who == FRIEND_MICK ? 49 : 42), true);
 }
 
-static void line_up(const Patrol *p, int x, int y, bool chat) {
-	int gap = p->x - p->px;
-	int side = p->sign;
-	int face = gap < 0 ? 3 : 5;
-	bool pair = p->scene != BEND && p->scene != JOINING;
-	int u = x + p->x - (pair ? side * 11 : 0), v = y + p->y + (pair ? 3 : 0);
-	if (abs(u - x - p->px) < 18 && abs(p->py - p->y) < 22) u = x + p->px + side * 18;
-	if (p->scene == LEAVING && p->age) {
-		beam(FACE_NAVI, face, u + side * 23, v - 6, p->age - 1, false);
-		beam(FACE_GUTS, 8 - face, u, v, p->age - 25, false);
+/* BN6's own "!!" beside somebody's head, now and then. */
+static void alarmed(int x, int y, int t) {
+	Sprite *s = sprite_get(SPR_HIT, BN6_FX_BURST);
+	if (t / 3 < sprite_frame_count(s, 0)) sprite_draw_frame(s, 0, t / 3, x, y, false, 0, FX_NO_SHADOW | FX_HALF);
+}
+
+/* Between two of MegaMan's visits they look around. */
+static bool idle(const Patrol *p) { return !p->near && (p->scene == WAITING || p->scene == ESCORT); }
+
+/* The lost Navi looks from one virus to the other with his back to the
+ * void, and jumps for joy when they are gone. */
+static void guest(const Patrol *p, int u, int v) {
+	int who = p->who < 0 && p->rescue ? patrol_passenger_face(p->story) : FACE_NAVI;
+	int toward = p->at[GUEST].x < p->me.x ? 3 : 5;
+	if (p->scene == LEAVING) { beam(who, toward, u, v, p->age - 1, false); return; }
+	if (p->people > VIRUS) {
+		int t = p->tick % 150, other = p->at[p->tick / 40 % 2 ? VIRUS : VIRUS + 1].x;
+		cafe_actor(who, other < p->at[GUEST].x ? 5 : other > p->at[GUEST].x ? 3 : 4, p->tick, u + (p->tick / 3 & 1), v, 0);
+		alarmed(u + 14, v - 22, t);
 		return;
 	}
-	int jump = p->scene == COUNTING && p->age < 16 ? p->age * (16 - p->age) / 8 : 0;
-	if (pair) cafe_actor(FACE_NAVI, p->tick % 120 < 32 ? 4 : face, p->tick, u + side * 23, v - 6, jump);
-	int mx = x + p->px, my = y + p->py - 17;
-	if (p->scene == ARRIVING) {
-		link_arc(mx, my, u, v - 14, p->age - 2);
-		beam(FACE_GUTS, face, u, v, 32 - p->age, true);
-	} else if (p->scene == LINKING || (p->scene == JOINING && p->age)) {
-		beam(FACE_GUTS, face, u, v, p->age, false);
-		link_arc(u, v - 14, mx, my, p->age - 7);
-	} else cafe_actor(FACE_GUTS, pair && !p->near && p->tick % 120 < 42 ? 8 - face : face, p->tick, u, v, 0);
-	if (!chat && p->near) cafe_key(u, v - 42, true);
+	int jump = p->scene == COUNTING && p->age < 16 ? p->age * (16 - p->age) / 8 : p->scene == FREED ? hop(p->age % 21) : 0;
+	cafe_actor(who, idle(p) && p->tick % 120 < 32 ? 4 : toward, p->tick, u, v, jump);
+}
+
+static void lead(const Patrol *p, int u, int v) {
+	int face = p->at[LEAD].x < p->me.x ? 3 : 5;
+	if (p->scene == LEAVING) beam(FACE_GUTS, 8 - face, u, v, p->age - 25, false);
+	else if (p->scene == ARRIVING) beam(FACE_GUTS, face, u, v, 32 - p->age, true);
+	else if (p->scene == LINKING || (p->scene == JOINING && p->age)) beam(FACE_GUTS, face, u, v, p->age, false);
+	else if (p->scene != BATTLE && p->scene != EXERCISE)
+		cafe_actor(FACE_GUTS, idle(p) && p->tick % 120 < 42 ? 8 - face : face, p->tick, u, v, 0);
+}
+
+/* A virus watches the Navi it has cornered until MegaMan comes for it. */
+static void prowler(const Patrol *p, int k, int u, int v) {
+	int at = p->at[VIRUS + k].x;
+	bool turned = p->scene == LINKING || p->scene == BATTLE;
+	int prey = turned ? p->me.x : p->at[GUEST].x;
+	cafe_blob(u, v);
+	den_motion_draw(&p->virus[k], u, v - p->virus[k].lift, prey < at || (prey == at && !k), virus_palette(p->virus[k].ai, p->form[k]));
+}
+
+/* From the back of the picture to the front, MegaMan among them. */
+static void line_up(const Patrol *p, int x, int y, bool chat) {
+	int order[PATROL_MOST];
+	for (int i = 0; i < p->people; ++i) {
+		int j = i;
+		for (; j > 0 && p->at[order[j - 1]].y > p->at[i].y; --j) order[j] = order[j - 1];
+		order[j] = i;
+	}
+	for (int k = 0; k < p->people; ++k) {
+		int i = order[k], u = x + p->at[i].x, v = y + p->at[i].y;
+		patrol_floor_row(p->at[i].y);
+		if (i == LEAD) lead(p, u, v);
+		else if (i == GUEST) guest(p, u, v);
+		else prowler(p, i - VIRUS, u, v);
+	}
+	patrol_floor_close();
+	int u = x + p->at[LEAD].x, v = y + p->at[LEAD].y - 14, mx = x + p->me.x, my = y + p->me.y - 17;
+	if (p->scene == ARRIVING) link_arc(mx, my, u, v, p->age - 2);
+	else if (p->scene == LINKING || (p->scene == JOINING && p->age)) link_arc(u, v, mx, my, p->age - 7);
+	if (!chat && p->near) cafe_key(x + p->at[p->close].x, y + p->at[p->close].y - 42, true);
+	/* The virus under the question's cursor, by that same green arrow. */
+	if (p->aim >= 0 && VIRUS + p->aim < p->people)
+		look_vertical_arrow(x + p->at[VIRUS + p->aim].x - LOOK_ARROW_W / 2, y + p->at[VIRUS + p->aim].y - 38 + p->tick / 8 % 3, true);
+}
+
+static bool in_view(const Patrol *p) {
+	for (int i = 0; i < p->people; ++i)
+		if (p->at[i].x > -40 && p->at[i].x < 280 && p->at[i].y >= 0 && p->at[i].y < 210) return true;
+	return false;
 }
 
 void patrol_crew_draw(const Patrol *p) {
-	int cover = director_cover();
-	bool chat = cover == COVER_CHAT;
-	if (cover != COVER_NONE && !chat) return;
+	if (!in_view(p)) return;
+	bool chat = director_cover() == COVER_CHAT;
 	int x = P.core_x, y = P.core_y;
 	SDL_Rect clip = { x, y, 240, chat ? 99 : 160 };
 	gfx_clip(&clip);
-	if (p->x > -52 && p->x < 292 && p->y >= 0 && p->y < 202) {
-		if (p->who >= 0) shift(p, x, y, chat);
-		else line_up(p, x, y, chat);
-	}
+	patrol_floor_open();
+	if (p->who >= 0) shift(p, x, y, chat);
+	else line_up(p, x, y, chat);
+	patrol_floor_close();
 	gfx_clip(NULL);
 }

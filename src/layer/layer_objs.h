@@ -99,6 +99,10 @@
 #define LAYER_TOURNEY_IN_FLAG   0x14E0
 #define LAYER_TOURNEY_WON_FLAG  0x14E1
 #define LAYER_TOURNEY_LOST_FLAG 0x14E2
+/* A Navi cornered on the way down (docs/game/last-one-back.md): the two
+ * viruses beaten, and GutsMan's chip taken. Cleared as a layer begins. */
+#define LAYER_RESCUE_WON_FLAG   0x14E8
+#define LAYER_RESCUE_PAID_FLAG  0x14E9
 /* SciLab's Link Relay on the layer (docs/game/real-op.md): entered, won,
  * lost, and prize taken (cleared as a layer begins); RELAY_RANK_FLAG is
  * run-wide (2 bits at 0x14F9..0x14FA: Protocols 1-3, never cleared per

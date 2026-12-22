@@ -24,6 +24,10 @@ enum { CLUB_BRIEFED = 3, CLUB_FRONT, CLUB_BACK, CLUB_HOME, CLUB_HOME_BACK };
  * milestone. Values 0..2 still belong to ordinary homecomings. */
 enum { DUTY_CHOICE = 3, DUTY_REUNION = 5, DUTY_CAFE = 7 };
 
+/* How the last dive with somebody to bring back ended. GutsMan
+ * remembers it for his next hello, and at the cafe while `news` waits. */
+enum { NO_RESCUE, HOME_SAFE, SENT_BACK, WALKED_BY };
+
 /* The preview has its own file. Never extend the release Profile or
  * Run, and never write a preview file while playing without the flag. */
 typedef struct {
@@ -31,6 +35,11 @@ typedef struct {
 	uint8_t habit[FRIEND_COUNT], close[FRIEND_COUNT], first[FRIEND_COUNT], project[FRIEND_COUNT];
 	uint8_t lost, version, follow, answer;
 	uint8_t song, coffee, club;
+	/* (appended: an older file reads them as zero) Navis brought home,
+	 * how the last try ended, what GutsMan has yet to tell, and the
+	 * layer the last one was counted on, so a reload counts it once */
+	uint8_t rescues, rescued, news;
+	uint32_t rescue_layer;
 } FriendProgress;
 extern FriendProgress friendship;
 void friends_load(bool enabled);

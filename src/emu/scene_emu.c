@@ -392,6 +392,7 @@ static void update(void) {
 
 /* The engine's own drawing over the game's picture, each part timed */
 static void overlays_draw(void) {
+	TIMED("patrol", director_draw_patrol());   /* (they stand on the layer's floor, under every card and note) */
 	TIMED("cinema", cinema_draw());
 	TIMED("request clear", director_draw_request_clear());
 	TIMED("emblem", emblem_popup_draw());
@@ -404,7 +405,6 @@ static void overlays_draw(void) {
 	TIMED("opbattle", director_draw_op_battle());
 	TIMED("board", director_draw_board());
 	TIMED("echo", director_draw_echo());
-	TIMED("patrol", director_draw_patrol());
 	TIMED("tent", director_draw_tent());
 	TIMED("dev tools", devtools_draw());
 	TIMED("visit", online_visit_draw());

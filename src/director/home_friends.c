@@ -25,7 +25,7 @@
 #include "script_kit.h"
 #include "talk.h"
 
-int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings, 4 patrol, 5 other jobs */
+int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings, 4 patrol, 5 other jobs, 6 GutsMan's rescues */
 
 #define F friendship
 
@@ -38,7 +38,7 @@ static struct {
 
 void director_friends_open(bool enabled) {
 	friends_load(enabled);
-	if (!friends_enabled() || (director_dev_friends != 4 && director_dev_friends != 5)) return;
+	if (!friends_enabled() || director_dev_friends < 4 || director_dev_friends > 6) return;
 	F.walk = 2;
 	F.visits = FRIEND_CLUB | FRIEND_STORE;
 	if (director_dev_friends == 5) {
@@ -52,6 +52,7 @@ void director_friends_open(bool enabled) {
 	F.close[FRIEND_GUTS] = 4;
 	if (!F.habit[FRIEND_GUTS]) F.habit[FRIEND_GUTS] = CLUB_PARTNERS;
 	if (!F.club || F.club == CLUB_READ) F.club = F.habit[FRIEND_GUTS];
+	if (director_dev_friends == 6 && F.project[FRIEND_GUTS] < CLUB_HOME) F.project[FRIEND_GUTS] = CLUB_HOME;
 }
 
 static bool invitation(void) {
@@ -375,7 +376,11 @@ static void letters(void) {
 /* Leaving mid-story keeps it for next time. Backing out of the
  * menu after reading the greeting counts as hearing it. */
 static void finish_greeting(void) {
-	if (!visit.asking || visit.scene != GREET || visit.who == FRIEND_GUTS) return;
+	if (!visit.asking || visit.scene != GREET) return;
+	if (visit.who == FRIEND_GUTS) {
+		if (F.news) { F.news = 0; remember(); }
+		return;
+	}
 	uint8_t *stage = &F.project[visit.who];
 	if (*stage < DUTY_REUNION || *stage >= DUTY_CAFE) return;
 	*stage += DUTY_CAFE - DUTY_REUNION;

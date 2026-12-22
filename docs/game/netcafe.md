@@ -461,10 +461,15 @@ they can still spend time together. Keep [what MegaMan knows](meta/what-megaman-
 private until he shares it.
 
 Keep the [run](core-loop.md) intact. A coffee costs nothing and
-heals nothing. Friendship opens up company, games and stories.
-It gives no battle advantage or advance news of the next layer.
-Keep the straight walk from blue to pink, including a return when
-every friend has something to say.
+heals nothing. Friendship opens up company, games and stories. Nothing
+at the café makes MegaMan stronger or tells him about the next layer.
+Down on the Net a friend can ask for help and
+[thank him with a chip](last-one-back.md#what-its-worth). It costs a real
+fight, belongs to that dive and is as good on the first day of a
+friendship as after a year. The owner made that call on 22 December
+2026. It replaces the earlier rule that friendship gives no battle
+advantage. Keep the straight walk from blue to pink, including a
+return when every friend has something to say.
 
 ## Where the link fits
 

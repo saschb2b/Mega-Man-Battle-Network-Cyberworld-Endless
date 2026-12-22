@@ -26,6 +26,7 @@ what is built.
 | A won Server's pick | three chips | leaves | SERVER DATA |
 | A Glitch layer's copy ([the Glitch layer](glitch-layer.md)) | three chips | leaves | GLITCH DATA |
 | Mr.Prog's gift on the first layer | HPMemory, a fitting attack with [archive extras](meta/archive.md) or a NaviCust program | cancels a reroll review, otherwise waits for a pick | DIVE GIFT |
+| GutsMan's thanks for [a rescued Navi](last-one-back.md#what-its-worth) | his punch, beside it GutsMan himself from the second rescue on | waits for a pick | FRIEND DATA |
 
 BN6 hands its rewards out one at a time (RESULT's chip, a Mystery Data's
 find, a shop's buy) and has no screen for a pick of one among several;

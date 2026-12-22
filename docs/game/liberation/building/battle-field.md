@@ -33,7 +33,9 @@ first one a save meets opens on the operator's line from BN5's battle
 archive, "Surrounded! Press L or R Button to turn around!" (the opening's
 phase 0x28, then flag 3:0x0E). The Custom screen opens by itself as the
 gauge fills in every liberation battle (above), so a Surrounded battle
-never needs L or R for it.
+never needs L or R for it. The two others on such a field, [GutsMan's drill
+and his rescues](../../last-one-back.md#take-a-side), open it the same way
+without a liberation's turn limit (`surrounded`, `liberation_battle.c`).
 
 **In BN6's engine, no code moved.** BN6 reads the same byte of a
 BattleSettings (bn6f GetBattlePanelColumnPattern, `BN6_SIDES_OF`) and kept

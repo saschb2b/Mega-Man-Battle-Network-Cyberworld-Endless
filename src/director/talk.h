@@ -30,6 +30,8 @@ bool talk_refused(void);
  * reads it): `choice K/N`, the cursor on option K of the N shown, while
  * BN6's box shows a choice; no line else, nothing changed */
 void talk_describe(FILE *f);
+/* The option its cursor is on, 0 first; -1 while no choice shows */
+int talk_cursor(void);
 /* Forgets a conversation under way (a new run, a new layer). */
 void talk_reset(void);
 

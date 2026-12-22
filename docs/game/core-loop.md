@@ -63,6 +63,8 @@ Every source agrees on one small core:
   staircase, helpers as the first exception. On 15 December 2026 the
   owner chose a second one. A [virus partner](virus-partner.md) keeps
   its earned form and full strength in the same single Mega slot.
+  A third followed on 22 December 2026. [A friend's thanks](last-one-back.md#what-its-worth)
+  for a real fight is a chip for that dive alone.
   Hades II is the warning
   for the other road: its most cited friction was gathering, many
   currencies and features behind recipes, and Supergiant spent patches
