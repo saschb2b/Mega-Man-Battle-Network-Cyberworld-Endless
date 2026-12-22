@@ -1,0 +1,433 @@
+/* The corner and the light (duty_mick.h). Nobody here is a number to the
+ * player: how brave somebody is shows in their eyes, how much time is
+ * left in the lamp. The song is as long as the search, and a device
+ * without sound plays by the same frames. */
+#include "duty_mick.h"
+
+#include <stdlib.h>
+
+#include "audio.h"
+#include "emu.h"
+
+/* The pad pushes the light and it glides to a stop, about ten pixels from
+ * its full speed and one from a tap. */
+enum { PUSH = 26, DRAG = 30, TOP = 435, FAST = 230, STILL = 26 };
+enum { EDGE_L = 16, EDGE_R = 224, EDGE_T = 40, EDGE_B = 134 };
+/* Row by row from the back corner, and the lane in front of each */
+enum { BACK = 56, ROW = 28, LANE = 14, ASIDE = 20, BEHIND = 9, FRONT = 150 };
+enum { RUN = 486, STROLL = 230, HOME = 300 };
+enum { LIT = 5, OPEN = 100, REST = 60, SPOTTED = 12 };
+
+static MickRoom M;
+
+const MickRoom *mick_room(void) { return &M; }
+
+int mick_dice(int n) {
+	M.dice = M.dice * 1103515245u + 12345u;
+	return (int)(M.dice >> 16) % n;
+}
+
+static int root(int n) {
+	int r = 0;
+	for (int bit = 1 << 14; bit; bit >>= 1)
+		if ((r + bit) * (r + bit) <= n) r += bit;
+	return r;
+}
+
+int mick_away(int x, int y) {
+	int dx = x - M.x / MICK_PX, dy = (y - M.y / MICK_PX) * 3 / 2;
+	return root(dx * dx + dy * dy);
+}
+
+/* (whoever stands in the open is seen where they are) */
+int mick_gap(const MickShy *s) { return mick_away(s->x / MICK_PX, s->y / MICK_PX - 4); }
+
+/* One line at a time. A cry comes first. */
+void mick_say(int what, int who) {
+	bool cry = what == SAY_EEK || what == SAY_ROAR || what == SAY_FOUND;
+	if (M.say && M.tick - M.said < (cry ? 20 : OPEN)) return;
+	M.say = what;
+	M.who = who;
+	M.said = M.tick;
+}
+
+static void tip(int what) {
+	if (M.told & (1u << what)) return;
+	if (M.say && M.tick - M.said < 40) return;
+	M.told |= 1u << what;
+	M.say = SAY_NOTHING;
+	mick_say(what, -1);
+}
+
+/* ---- the places ---- */
+
+/* Two, three and four things to hide behind, then the gaps between them
+ * where somebody can stand in the open. */
+static int row_of(int spot) {
+	static const uint8_t row[] = { 0, 0, 1, 1, 1, 2, 2, 2, 2, 0, 1, 1, 2, 2, 2 };
+	return row[spot];
+}
+int mick_row(const MickShy *s) { return row_of(s->spot); }
+
+static MickPoint place(int spot) {
+	static const MickPoint open[] = { { 120, 60 }, { 90, 90 }, { 150, 90 }, { 60, 118 }, { 180, 118 }, { 120, 118 } };
+	return spot < MICK_SPOTS ? M.spot[spot].at : open[spot - MICK_SPOTS];
+}
+
+static bool in_open(const MickShy *s) { return s->way == WAY_PRESENT || s->way == WAY_MAP || s->way == WAY_SEAT; }
+
+static bool taken(int spot) {
+	for (int i = 0; i < M.people; ++i)
+		if (M.shy[i].doing <= SHY_RUNNING && M.shy[i].spot == spot) return true;
+	return false;
+}
+
+/* The gap in `row` that takes somebody least out of their way */
+static int gap(int row, int from, int to) {
+	int best = 120, least = 999;
+	for (int i = 0; i <= row; ++i) {
+		int x = 120 + 60 * i - 30 * row, way = abs(x - from) + abs(x - to);
+		for (int k = 0; k < M.people; ++k)
+			if (M.shy[k].doing == SHY_HIDING && in_open(&M.shy[k]) && abs(M.shy[k].x / MICK_PX - x) < 12) way += 200;
+		if (way < least) { least = way; best = x; }
+	}
+	return best;
+}
+
+static void leg(MickShy *s, int x, int y) {
+	if (s->legs < (int)(sizeof s->to / sizeof *s->to)) s->to[s->legs++] = (MickPoint){ (int16_t)x, (int16_t)y };
+}
+
+static int lane(int row) { return BACK + ROW * row + LANE; }
+
+/* Round everything in the way: into the lane in front of `row`, through
+ * the gaps to the one in front of row `to`, then where they want to be */
+void mick_route(MickShy *s, int row, int to, MickPoint end) {
+	int x = s->x / MICK_PX;
+	s->leg = s->legs = 0;
+	if (row_of(s->spot) == row && !in_open(s)) {
+		x = place(s->spot).x + s->side * ASIDE;
+		leg(s, x, s->y / MICK_PX);
+	}
+	leg(s, x, lane(row));
+	while (row != to) {
+		x = gap(to > row ? row + 1 : row, x, end.x);
+		leg(s, x, lane(row));
+		row += to > row ? 1 : -1;
+		leg(s, x, lane(row));
+	}
+	leg(s, end.x, lane(row));
+	leg(s, end.x, end.y);
+}
+
+static int facing(int dx, int dy) {
+	static const uint8_t way[3][3] = { { 7, 0, 1 }, { 6, 4, 2 }, { 5, 4, 3 } };
+	int ax = abs(dx), ay = abs(dy);
+	int u = 2 * ax < ay ? 0 : dx > 0 ? 1 : -1, v = 2 * ay < ax ? 0 : dy > 0 ? 1 : -1;
+	return way[v + 1][u + 1];
+}
+
+void mick_walk(MickShy *s, int speed) {
+	while (speed > 0 && s->leg < s->legs) {
+		int dx = s->to[s->leg].x * MICK_PX - s->x, dy = s->to[s->leg].y * MICK_PX - s->y;
+		int far = 8 * root(dx / 8 * (dx / 8) + dy / 8 * (dy / 8)), go = far < speed ? far : speed;
+		if (far > 64) s->face = facing(dx, dy);
+		s->x += far > speed ? dx * go / far : dx;
+		s->y += far > speed ? dy * go / far : dy;
+		s->step += go;
+		speed -= far > speed ? speed : far + 1;
+		if (far <= go) ++s->leg;
+	}
+}
+
+/* ---- what somebody does ---- */
+
+static void now(MickShy *s, int doing) {
+	s->doing = doing;
+	s->age = 0;
+}
+
+static void settle(MickShy *s) {
+	MickPoint at = place(s->spot);
+	now(s, SHY_HIDING);
+	s->x = at.x * MICK_PX;
+	s->y = (at.y - (in_open(s) ? 0 : BEHIND)) * MICK_PX;
+	s->nerve = s->lit = s->wince = s->left = s->clue = 0;
+	s->face = 4;
+	mick_way_begin(s);
+}
+
+/* Out of the light and within reach of it. Whoever has been frightened
+ * twice doesn't go far. */
+static int refuge(const MickShy *s) {
+	int from = in_open(s) ? MICK_SPOTS : 0, to = in_open(s) ? 15 : MICK_SPOTS, best = s->spot, most = -9999;
+	for (int k = from; k < to; ++k) {
+		MickPoint p = place(k);
+		int d = mick_away(p.x, p.y - 12), like = mick_dice(60) - abs(d - (s->ran > 1 ? 80 : 115));
+		if (d < 64) like -= 300;
+		if (k == s->spot || taken(k)) continue;
+		if (like > most) { most = like; best = k; }
+	}
+	return best;
+}
+
+void mick_run(MickShy *s, bool scared) {
+	int row = mick_row(s), spot = refuge(s);
+	MickPoint at = place(spot);
+	int side = at.x < 120 ? 1 : -1;
+	if (!in_open(s)) mick_route(s, row, row_of(spot), (MickPoint){ (int16_t)(at.x + side * ASIDE), (int16_t)(at.y - BEHIND) });
+	else mick_route(s, row, row_of(spot), at);
+	if (!in_open(s)) leg(s, at.x, at.y - BEHIND);
+	s->spot = spot;
+	s->side = side;
+	now(s, SHY_RUNNING);
+	s->nerve = 0;
+	if (!scared) return;
+	++s->ran;
+	audio_sfx(SFX_GUARD);
+}
+
+/* To the edge of the light, on their own feet */
+void mick_come(MickShy *s) {
+	int lx = M.x / MICK_PX, ly = M.y / MICK_PX, x = s->x / MICK_PX, y = s->y / MICK_PX, d = mick_gap(s);
+	s->leg = s->legs = 0;
+	if (d > MICK_FAR) d = MICK_FAR;
+	int in = d < 12 ? d : 12;
+	if (!in_open(s)) {
+		x = place(s->spot).x + s->side * ASIDE;
+		leg(s, x, y);
+		if (ly > y + 12) leg(s, x, lane(mick_row(s)));
+	}
+	if (d < MICK_FAR) leg(s, lx + (d ? (x - lx) * in / d : 0), ly + (d ? (y - ly) * in / d : 0));
+	now(s, SHY_COMING);
+}
+
+static int seat_x(int seat) {
+	static const int at[MICK_SEATS] = { 70, 146, 170, 46, 194, 218 };
+	return at[seat];
+}
+
+static void safe(MickShy *s) {
+	int i = (int)(s - M.shy);
+	bool counts = true;
+	now(s, SHY_SAFE);
+	if (i >= 2)   /* (two brothers are one and the same to the lab) */
+		for (int k = 2; k < M.people; ++k)
+			if (M.shy[k].doing < SHY_SAFE) counts = false;
+	if (!counts) return;
+	s->prize = ++M.out;
+	audio_sfx(SFX_GOT);
+	mick_say(SAY_SAFE, i);
+}
+
+static void leave(MickShy *s) {
+	int row = s->y / MICK_PX < lane(0) + 6 ? 0 : s->y / MICK_PX < lane(1) + 6 ? 1 : 2;
+	s->seat = 0;
+	for (int i = 0; i < M.people; ++i)
+		if (M.shy[i].doing >= SHY_LEAVING && M.shy[i].seat >= s->seat) s->seat = M.shy[i].seat + 1;
+	MickPoint at = { (int16_t)seat_x(s->seat), FRONT };
+	s->way = WAY_SHY;
+	s->spot = MICK_SPOTS + (row ? row == 1 ? 1 : 3 : 0);
+	int x = s->x / MICK_PX;
+	mick_route(s, row, 2, at);
+	if (s->to[0].x == x && s->to[0].y == s->y / MICK_PX) ++s->leg;
+	now(s, SHY_LEAVING);
+}
+
+bool mick_caught(MickShy *s, int d) {
+	if (d < MICK_ON) ++s->lit;
+	else if (s->lit) --s->lit;
+	return s->lit > LIT;
+}
+
+void mick_dare(MickShy *s, int d, int most) {
+	if (d >= MICK_NEAR || M.closest != (int)(s - M.shy)) s->nerve -= 3;
+	else if (M.speed > FAST) {
+		if (!s->wince) tip(SAY_SLOWLY);
+		s->nerve -= 45;
+		s->wince = 34;
+	} else if (M.speed > STILL) s->nerve -= 5;
+	else if (s->wince) --s->wince;
+	else {
+		int near = d < MICK_ON ? 0 : d - MICK_ON;
+		s->nerve += (13 - 9 * near / (MICK_NEAR - MICK_ON)) * most / 256;
+		if (s->nerve > MICK_PEEK) tip(SAY_HOLD);
+	}
+	if (s->nerve < 0) s->nerve = 0;
+	if (s->nerve > MICK_PEEK && s->nerve < MICK_TOE && M.x != s->x) s->side = M.x > s->x ? 1 : -1;
+}
+
+/* Only where the light isn't. `kinds` has a bit for each CLUE_* they
+ * give besides their eyes. */
+void mick_clues(MickShy *s, int d, unsigned kinds) {
+	static const uint8_t lasts[] = { 0, 84, 64, 46, 40, 90 };
+	bool dark = d > MICK_NEAR + SPOTTED && !s->wince;
+	if (s->left) {
+		if (!dark && s->clue == CLUE_EYES) s->left = 1;
+		if (!--s->left) { s->clue = CLUE_NONE; s->wait = 60 + mick_dice(100); }
+		return;
+	}
+	if (!dark) { if (s->wait < 30) s->wait = 30; return; }
+	if (s->wait-- > 0) return;
+	s->clue = CLUE_EYES;
+	if (kinds && s->shown % 2) {
+		do s->clue = CLUE_TOE + mick_dice(4);
+		while (!(kinds & (1u << s->clue)));
+	}
+	++s->shown;
+	s->left = lasts[s->clue];
+	if (s->clue == CLUE_SNEEZE) audio_sfx(SFX_WIND);
+	if (s->clue == CLUE_WOBBLE) audio_sfx(SFX_STEP);
+	if (s->clue == CLUE_CALL) mick_say(SAY_CALL, (int)(s - M.shy));
+}
+
+/* ---- the light ---- */
+
+static int push(int v, int dir, int top) {
+	if (dir) {
+		v += dir * PUSH;
+		if (dir * v < 0) v += dir * PUSH;   /* (turning round is quicker) */
+		return v > top ? top : v < -top ? -top : v;
+	}
+	return abs(v) <= DRAG ? 0 : v - (v > 0 ? DRAG : -DRAG);
+}
+
+static void lamp(uint32_t keys) {
+	int dx = !!(keys & KEY_RIGHT) - !!(keys & KEY_LEFT), dy = !!(keys & KEY_DOWN) - !!(keys & KEY_UP);
+	int top = dx && dy ? TOP * 3 / 4 : TOP;
+	M.vx = push(M.vx, dx, top);
+	M.vy = push(M.vy, dy, top * 2 / 3);
+	M.x += M.vx;
+	M.y += M.vy;
+	if (M.x < EDGE_L * MICK_PX || M.x > EDGE_R * MICK_PX) { M.x -= M.vx; M.vx = 0; }
+	if (M.y < EDGE_T * MICK_PX || M.y > EDGE_B * MICK_PX) { M.y -= M.vy; M.vy = 0; }
+	M.speed = abs(M.vx) + abs(M.vy) * 3 / 2;
+	M.still = M.speed ? 0 : M.still + 1;
+	if (dx || dy) M.moved = true;
+}
+
+/* ---- a frame ---- */
+
+static void nearest(void) {
+	int least = 9999;
+	M.closest = -1;
+	for (int i = 0; i < M.people; ++i) {
+		int d = mick_gap(&M.shy[i]);
+		if (M.shy[i].doing != SHY_HIDING || d >= least) continue;
+		least = d;
+		M.closest = i;
+	}
+}
+
+static void somebody(MickShy *s) {
+	++s->age;
+	switch (s->doing) {
+	case SHY_HIDING: mick_way_hide(s); break;
+	case SHY_RUNNING:
+		if (s->age < 14) break;   /* (up in the air) */
+		if (s->age % 12 == 2) audio_sfx(SFX_STEP);
+		mick_walk(s, RUN);
+		if (s->leg >= s->legs) { settle(s); s->wait = 50 + mick_dice(50); }
+		break;
+	case SHY_COMING:
+		mick_walk(s, STROLL);
+		if (s->leg >= s->legs) safe(s);
+		break;
+	case SHY_SAFE: if (s->age > REST) leave(s); break;
+	case SHY_LEAVING:
+		mick_walk(s, HOME);
+		if (s->leg >= s->legs) { now(s, SHY_SEATED); s->face = 4; }
+		break;
+	default: break;
+	}
+}
+
+/* Whoever had a foot out already makes it with the last of the light. */
+static void lights_out(void) {
+	for (int i = 0; i < M.people; ++i) {
+		MickShy *s = &M.shy[i];
+		if (s->doing == SHY_HIDING && s->nerve >= MICK_TOE) mick_come(s);
+	}
+}
+
+static bool on_the_way(void) {
+	for (int i = 0; i < M.people; ++i)
+		if (M.shy[i].doing == SHY_COMING) return true;
+	return false;
+}
+
+void mick_room_play(uint32_t keys) {
+	++M.tick;
+	if (M.flash) --M.flash;
+	if (M.shake) --M.shake;
+	if (M.say && M.tick - M.said > OPEN + 10) M.say = SAY_NOTHING;
+	bool done = M.out >= M.wanted;
+	if (!done && !M.over) lamp(keys);
+	nearest();
+	for (int i = 0; i < M.people; ++i) somebody(&M.shy[i]);
+	if (M.tick == MICK_LENGTH - 600) tip(SAY_LOW);
+	if (M.tick == MICK_LENGTH && !done) lights_out();
+	if (M.over) ++M.over;
+	else if (done || (M.tick >= MICK_LENGTH && !on_the_way())) M.over = 1;
+}
+
+bool mick_room_over(void) { return M.over > 0; }
+
+/* ---- the deal ---- */
+
+static void furnish(void) {
+	for (int k = 0; k < MICK_SPOTS; ++k) {
+		int r = row_of(k), i = k - (r == 0 ? 0 : r == 1 ? 2 : 5);
+		M.spot[k].at = (MickPoint){ (int16_t)(120 + 60 * i - 30 * (r + 1) + mick_dice(7) - 3), (int16_t)(BACK + ROW * r + mick_dice(3) - 1) };
+	}
+	/* (no two alike: the order of the things shuffled) */
+	for (int k = 0; k < MICK_SPOTS; ++k) M.spot[k].thing = k;
+	for (int k = MICK_SPOTS - 1; k > 0; --k) {
+		int j = mick_dice(k + 1), t = M.spot[k].thing;
+		M.spot[k].thing = M.spot[j].thing;
+		M.spot[j].thing = t;
+	}
+}
+
+/* Nobody starts out beside the lamp. */
+static int free_spot(bool open) {
+	for (;;) {
+		int k = open ? MICK_SPOTS + mick_dice(5) : mick_dice(MICK_SPOTS);
+		MickPoint p = place(k);
+		if (!taken(k) && mick_away(p.x, p.y - 12) > MICK_NEAR + 10) return k;
+	}
+}
+
+void mick_room_deal(uint32_t seed, int way, bool along, int homes) {
+	M = (MickRoom){ .seed = seed, .dice = seed ^ 0x4D49434Bu, .x = 120 * MICK_PX, .y = 128 * MICK_PX,
+		.wanted = MICK_WANTED, .along = along, .homes = homes, .closest = -1 };
+	for (int i = 0; i < 4; ++i) mick_dice(2);
+	furnish();
+	int people = way == WAY_BROTHERS ? 4 : 3;
+	for (int i = 0; i < people; ++i) {
+		MickShy *s = &M.shy[i];
+		*s = (MickShy){ .way = i < 2 ? WAY_SHY : way, .colour = i };
+		s->spot = free_spot(in_open(s));
+		if (i == 3) {
+			/* (the other brother right beside him) */
+			static const uint8_t beside[MICK_SPOTS] = { 1, 0, 3, 4, 3, 6, 5, 8, 7 };
+			int b = beside[M.shy[2].spot];
+			if (!taken(b)) s->spot = b;
+		}
+		M.people = i + 1;
+		s->side = place(s->spot).x < 120 ? 1 : -1;
+		settle(s);
+		s->wait = 20 + 14 * i;   /* everybody looks at the light as it comes on */
+	}
+}
+
+void mick_room_describe(FILE *f) {
+	static const char *const doing[] = { "hiding", "running", "coming", "safe", "leaving", "seated" };
+	fprintf(f, "search tick %d out %d of %d over %d light %d %d speed %d closest %d\n", M.tick, M.out, M.wanted, M.over,
+		M.x / MICK_PX, M.y / MICK_PX, M.speed, M.closest);
+	for (int i = 0; i < M.people; ++i) {
+		const MickShy *s = &M.shy[i];
+		fprintf(f, "shy%d %s way %d spot %d at %d %d nerve %d clue %d ran %d\n", i, doing[s->doing], s->way, s->spot,
+			s->x / MICK_PX, s->y / MICK_PX, s->nerve, s->left ? s->clue : 0, s->ran);
+	}
+}

@@ -1,0 +1,236 @@
+/* The twelve ways to hide (duty_mick.h). Each of them wants something else
+ * from the light, and nobody says so. */
+#include "duty_mick.h"
+
+#include <stdlib.h>
+
+#include "audio.h"
+
+/* What a way is made of. `eyes` they look at the light from the dark. */
+enum { KINDS_ALL = 1 << CLUE_TOE | 1 << CLUE_SNEEZE | 1 << CLUE_WOBBLE };
+enum { SIGN_AT = 30 };
+
+static MickRoom *room(void) { return (MickRoom *)(uintptr_t)mick_room(); }
+
+static bool still(void) { return !mick_room()->speed; }
+
+/* Eek, and off to another place */
+static bool fled(MickShy *s, int d) {
+	if (!mick_caught(s, d)) return false;
+	mick_say(SAY_EEK, (int)(s - mick_room()->shy));
+	mick_run(s, true);
+	return true;
+}
+
+static void done(MickShy *s) { if (s->nerve >= MICK_NERVE) mick_come(s); }
+
+/* Like anybody: beside them and still */
+static void shy(MickShy *s, int d) {
+	if (fled(s, d)) return;
+	mick_dare(s, d, s->colour ? 224 : 256);
+	mick_clues(s, d, KINDS_ALL);
+	done(s);
+}
+
+/* NOBODY HERE, says his sign. He only looks out for somebody who reads it. */
+static void sign(MickShy *s, int d) {
+	MickPoint at = mick_room()->sign;
+	if (fled(s, d)) return;
+	int read = mick_away(at.x, at.y - 12);
+	if (read < MICK_ON + 8 && still()) s->nerve += 9;
+	else if (s->nerve > 4) s->nerve -= 4;
+	done(s);
+}
+
+/* Fast asleep. He needs the light right in his face. */
+static void asleep(MickShy *s, int d) {
+	s->clue = CLUE_CALL;
+	s->left = 2;
+	if (d < MICK_ON + 4) s->nerve += 10;
+	else if (s->nerve) s->nerve -= s->nerve > 6 ? 6 : s->nerve;
+	done(s);
+}
+
+/* A box with a bow and two feet. In the dark it goes for a walk, beside a
+ * light that keeps still it comes closer by itself. */
+static void present(MickShy *s, int d) {
+	const MickRoom *m = mick_room();
+	if (fled(s, d)) return;
+	if (d > MICK_NEAR + 14) {
+		s->count = 0;
+		if (s->timer-- > 0) return;
+		if (s->leg >= s->legs) {
+			s->timer = 100 + mick_dice(80);
+			int to = 60 * mick_dice(3) - 60, x = 120 + to, row = mick_row(s);
+			mick_route(s, row, row, (MickPoint){ (int16_t)(x + (row == 1 ? 30 : 0)), (int16_t)(56 + 28 * row + 14) });
+		}
+		mick_walk(s, 120);
+		return;
+	}
+	if (!still()) { s->count = 0; return; }
+	if (++s->count < 24) return;
+	int lx = m->x / MICK_PX, ly = m->y / MICK_PX;
+	s->leg = 0;
+	s->legs = 1;
+	s->to[0] = (MickPoint){ (int16_t)lx, (int16_t)ly };
+	s->lit = 0;
+	mick_walk(s, 100);
+	s->nerve = MICK_NERVE * (MICK_NEAR - d) / (MICK_NEAR - 12);
+	if (d < 14) mick_come(s);
+}
+
+/* If he can't see you, you can't see him. Now and then he looks over the
+ * edge of his map. */
+static void map(MickShy *s, int d) {
+	enum { UP = 130, LOOK = 60 };
+	int t = s->timer++ % (UP + LOOK);
+	s->clue = t >= UP ? CLUE_EYES : CLUE_CALL;
+	s->left = 2;
+	if (t < UP) { s->lit = 0; return; }
+	if (d < MICK_ON) { fled(s, d); return; }
+	if (d < MICK_NEAR && still()) s->nerve += 9;
+	done(s);
+}
+
+/* "Are they gone yet?" Only when they are. */
+static void gone(MickShy *s, int d) {
+	if (fled(s, d)) return;
+	if (d < MICK_NEAR + 8) s->count = 1;
+	if (!s->count) { mick_clues(s, d, KINDS_ALL); return; }
+	if (d > MICK_FAR) s->nerve += 6;
+	else if (s->nerve > 5) s->nerve -= 5;
+	if (s->timer-- <= 0) {
+		s->timer = 170;
+		++s->count;
+		mick_say(SAY_CALL, (int)(s - mick_room()->shy));
+	}
+	done(s);
+}
+
+/* Sits there in the open. Nobody has asked him yet. */
+static void seat(MickShy *s, int d) {
+	if (d < MICK_ON + 4) s->nerve += 20;
+	else if (s->nerve) s->nerve -= s->nerve > 8 ? 8 : s->nerve;
+	done(s);
+}
+
+/* She can't help it, there goes the flash, and everybody ducks. */
+static void photo(MickShy *s, int d) {
+	MickRoom *m = room();
+	if (fled(s, d)) return;
+	mick_dare(s, d, 256);
+	bool cheese = s->nerve > MICK_TOE && !s->count;
+	if (cheese) ++s->count;
+	if (cheese || --s->timer <= 0) {
+		s->timer = 280 + mick_dice(80);
+		m->flash = 26;
+		audio_sfx(SFX_REVEAL);
+		for (int i = 0; i < m->people; ++i) {
+			MickShy *o = &m->shy[i];
+			if (o->doing != SHY_HIDING) continue;
+			o->nerve = o->nerve > 300 ? o->nerve - 300 : 0;
+			o->clue = CLUE_EYES;
+			o->left = 50;
+		}
+	}
+	mick_clues(s, d, 0);
+	done(s);
+}
+
+/* One more round! Being found is the fun of it. */
+static void more(MickShy *s, int d) {
+	mick_clues(s, d, 1 << CLUE_CALL);
+	if (!mick_caught(s, d)) return;
+	if (++s->count >= 3) { mick_come(s); return; }
+	mick_say(SAY_FOUND, (int)(s - mick_room()->shy));
+	mick_run(s, false);
+}
+
+/* The one only dares if the other one does. */
+static void brothers(MickShy *s, int d) {
+	MickRoom *m = room();
+	int i = (int)(s - m->shy);
+	MickShy *o = &m->shy[5 - i];
+	if (o->doing != SHY_HIDING) {
+		/* (he can't stay behind alone) */
+		if (o->doing >= SHY_COMING) mick_come(s);
+		else mick_clues(s, d, KINDS_ALL);
+		return;
+	}
+	int other = mick_gap(o);
+	if (fled(s, d)) return;
+	int far = d > other ? d : other;
+	if (far < MICK_NEAR + 4) {
+		if (still()) s->nerve += 6;
+		else if (s->nerve > 5) s->nerve -= 5;
+	} else if (s->nerve > 3) s->nerve -= 3;
+	mick_clues(s, d, KINDS_ALL);
+	done(s);
+}
+
+/* She hums when she's scared, higher and higher. */
+static void singer(MickShy *s, int d) {
+	if (fled(s, d)) return;
+	mick_dare(s, d, 230);
+	s->clue = s->wince ? CLUE_NONE : CLUE_CALL;
+	s->left = 2;
+	s->count = d < MICK_NEAR ? 3 : d < MICK_FAR ? 2 : 1;
+	done(s);
+}
+
+/* A huge shadow. Whoever doesn't budge hears him run out of breath. */
+static void heel(MickShy *s, int d) {
+	MickRoom *m = room();
+	if (fled(s, d)) return;
+	if (d >= MICK_NEAR || m->closest != (int)(s - m->shy)) {
+		s->timer = 0;
+		s->count = 0;
+		if (s->nerve > 5) s->nerve -= 5;
+		mick_clues(s, d, 0);
+		return;
+	}
+	s->left = 0;
+	if (m->speed > 60 && s->timer > 10) {
+		if (s->count) mick_say(SAY_LAUGH, (int)(s - m->shy));
+		s->timer = s->count = s->nerve = 0;
+		return;
+	}
+	if (++s->timer % 62 == 14 && s->count < 3) {
+		++s->count;
+		m->shake = 26 - 7 * s->count;
+		mick_say(SAY_ROAR, (int)(s - m->shy));
+		audio_sfx(SFX_EXPLODE);
+	}
+	s->nerve = MICK_NERVE * s->timer / 232;
+	done(s);
+}
+
+/* "And on your left... nobody!" He can't stop talking. */
+static void guide(MickShy *s, int d) {
+	if (fled(s, d)) return;
+	mick_dare(s, d, 256);
+	if (s->timer-- <= 0) {
+		s->timer = 150;
+		mick_say(SAY_CALL, (int)(s - mick_room()->shy));
+	}
+	done(s);
+}
+
+void mick_way_begin(MickShy *s) {
+	MickRoom *m = room();
+	s->timer = s->way == WAY_PHOTO ? 150 : s->way == WAY_GUIDE ? 60 : 0;
+	if (s->way == WAY_PRESENT) { s->count = 0; s->legs = s->leg = 0; }
+	if (s->way != WAY_SIGN) return;
+	MickPoint at = m->spot[s->spot].at;
+	s->side = at.x < 120 ? 1 : -1;
+	m->sign = (MickPoint){ (int16_t)(at.x + s->side * SIGN_AT), (int16_t)(at.y + 2) };
+}
+
+void mick_way_hide(MickShy *s) {
+	static void (*const ways[MICK_WAYS])(MickShy *s, int d) = {
+		[WAY_SIGN] = sign, [WAY_ASLEEP] = asleep, [WAY_PRESENT] = present, [WAY_MAP] = map, [WAY_GONE] = gone, [WAY_SEAT] = seat,
+		[WAY_PHOTO] = photo, [WAY_MORE] = more, [WAY_BROTHERS] = brothers, [WAY_SINGER] = singer, [WAY_HEEL] = heel, [WAY_GUIDE] = guide,
+		[WAY_SHY] = shy
+	};
+	ways[s->way](s, mick_gap(s));
+}
