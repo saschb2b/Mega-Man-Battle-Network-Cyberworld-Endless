@@ -380,7 +380,7 @@ static void sending(void) {
 	tab_walk_plan();
 }
 
-static bool packed(int thing) {
+bool tab_has(int thing) {
 	for (int i = 0; i < tab.packed; ++i)
 		if (tab.item[tab.order[i]].thing == thing) return true;
 	return false;
@@ -388,7 +388,7 @@ static bool packed(int thing) {
 
 static void top(void) {
 	int t = tab.age;
-	if (t == 4) tab_say(tab.walk.home ? tab_home(&tab.deal) : tab_stays(packed(THING_BLANKET)), -1);
+	if (t == 4) tab_say(tab.walk.home ? tab_home(&tab.deal) : tab_stays(tab_has(THING_BLANKET)), -1);
 	if (!tab.walk.home) {
 		if (t == 60) duty_stage_result(DRAWN);
 		if (t == STAY_CLOSE) duty_stage_close();

@@ -71,16 +71,15 @@ int tab_worry(const TabDeal *d, const TabBag *b);
 
 /* Every set of the shelf's things that fits, walked. A good one gets them
  * home without sitting down and with two finds or more, and nothing in it
- * could stay behind. */
+ * could stay behind. With more than GOOD_MOST of them it stops there. */
+enum { GOOD_LEAST = 2, GOOD_MOST = 3 };
 typedef struct {
 	int packs, good, best;    /* how many fit, how many are good, the most finds without a sit */
-	unsigned good_set[16];    /* the good ones as bits of the shelf's row */
+	unsigned good_set[GOOD_MOST];      /* the good ones as bits of the shelf's row */
 	int obvious_sits, obvious_finds;   /* one thing for each place, what first comes to mind */
 	bool all;                 /* the whole shelf goes in */
 } TabSolved;
 TabSolved tab_solve(const TabDeal *d);
-/* A set of the shelf's as a bag, false where it can't be got in */
-bool tab_pack_set(const TabDeal *d, unsigned set, TabBag *b);
 bool tab_fair(const TabSolved *s);
 /* The layer's deal: the first fair one its seed comes to */
 TabDeal tab_deal(uint32_t seed, int navi);

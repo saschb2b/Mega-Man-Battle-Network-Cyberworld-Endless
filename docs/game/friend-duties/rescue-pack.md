@@ -48,7 +48,7 @@ down through. Their voice is a bubble between the two, and it points at whoever 
 5. **They walk.** Every thing has its own act: the lamp opens the dark and there are only
    Mettaurs in it, the umbrella fills and floats across the gap, the cake is gone in three
    bites and they run up the stairs. A cheers from the shop floor.
-6. **Home.** They warp out, the hatch opens and the pack comes back up with what they found.
+6. **Home.** They warp out, the hatch opens, and up comes the pack. What they found jumps out of it.
 
 Where something is missing they sit down. A thought shows the pale picture of a thing on the
 shelf that would have helped, and then they get past on their own, slowly. After the third time they
@@ -91,7 +91,7 @@ that turns the packing around.
 | Only wanted to sit down | A chair is good for any place, once. It's three squares |
 | Photographer | Her flash is lamp enough, and she needs both hands in the wind |
 | Just one more | Never leaves a find. With no room he throws out the biggest thing he has |
-| The two brothers | Cake or tea for one of them is none |
+| The two brothers | Both of them walk, one pack. Cake or tea for one is none |
 | Sings when she's scared | The dark is no trouble. At the top her throat is dry and only tea helps |
 | HeelNavi | Says the opposite of what he means, and a teddy keeps him warm |
 | Tour guide | First stop, first thing out. The order counts, so each thing in the pack shows its number |
@@ -103,7 +103,7 @@ when he finds them a few layers up.
 ## Every pack was tried
 
 `duty_tab_rules.c` has one walk, and the scene and a solver both use it. The solver walks every set of
-the shelf's things that can be got into the pack. A layer only gets a deal where
+the shelf's things that can be got into the pack, 64 of them or 128 with a seventh thing. A layer only gets a deal where
 
 - two or three packs are good: nobody sits down, two finds or more, nothing in it that could stay behind,
 - the obvious pack, one thing for each place, isn't one of them,

@@ -33,10 +33,9 @@ int tab_squares(uint16_t mask) {
 }
 
 int tab_wide(int thing) {
-	uint16_t s = thing_of[thing].shape;
-	int w = 0;
-	for (int i = 0; i < PACK_W * PACK_H; ++i)
-		if (s >> i & 1 && i % PACK_W >= w) w = i % PACK_W + 1;
+	uint16_t s = thing_of[thing].shape, across = s | s >> PACK_W | s >> 2 * PACK_W;
+	int w = 1;
+	while (w < PACK_W && across >> w & 1) ++w;
 	return w;
 }
 
@@ -225,32 +224,55 @@ int tab_worry(const TabDeal *d, const TabBag *b) {
 
 /* ---- the solver ---- */
 
-static bool fit_from(const TabDeal *d, unsigned set, int i, TabBag *b) {
-	while (i < d->shelves && !(set >> i & 1)) ++i;
-	if (i == d->shelves) return true;
-	for (int at = 0; at < PACK_W * PACK_H; ++at) {
-		if (!tab_fits(d, b, d->shelf[i], at)) continue;
-		b->put[b->n++] = (TabPut){ d->shelf[i], (uint8_t)at };
-		if (fit_from(d, set, i + 1, b)) return true;
+/* Where each of the shelf's things can lie in the pack, the present after
+ * them. A layer's deal takes a hundred tries now and then, each with every
+ * set of them, so nothing is worked out twice. */
+typedef struct { int n; uint16_t mask[PACK_W * PACK_H]; uint8_t at[PACK_W * PACK_H]; } Spots;
+typedef struct { const TabDeal *d; Spots spot[SHELF_MOST + 1]; } Table;
+
+static void lay_out(const TabDeal *d, Table *t) {
+	t->d = d;
+	for (int i = 0; i <= d->shelves; ++i) {
+		int thing = i < d->shelves ? d->shelf[i] : d->fixed.thing;
+		Spots *s = &t->spot[i];
+		s->n = 0;
+		for (int at = 0; at < PACK_W * PACK_H && thing < THINGS; ++at) {
+			uint16_t m = tab_mask(thing, at);
+			if (!m || (m & d->room) != m) continue;
+			s->mask[s->n] = m;
+			s->at[s->n++] = (uint8_t)at;
+		}
+	}
+}
+
+static bool fit_from(const Table *t, unsigned set, int i, uint16_t taken, TabBag *b) {
+	while (i < t->d->shelves && !(set >> i & 1)) ++i;
+	if (i == t->d->shelves) return true;
+	const Spots *s = &t->spot[i];
+	for (int k = 0; k < s->n; ++k) {
+		if (s->mask[k] & taken) continue;
+		b->put[b->n++] = (TabPut){ t->d->shelf[i], s->at[k] };
+		if (fit_from(t, set, i + 1, taken | s->mask[k], b)) return true;
 		--b->n;
 	}
 	return false;
 }
 
 /* The present can be moved out of the way, but it stays. */
-bool tab_pack_set(const TabDeal *d, unsigned set, TabBag *b) {
+static bool pack_set(const Table *t, unsigned set, TabBag *b) {
+	const TabDeal *d = t->d;
 	bool gift = d->fixed.thing < THINGS;
 	int squares = gift ? tab_squares(tab_shape(d->fixed.thing)) : 0;
 	for (int i = 0; i < d->shelves; ++i)
 		if (set >> i & 1) squares += tab_squares(tab_shape(d->shelf[i]));
 	*b = (TabBag){ 0 };
 	if (squares > tab_squares(d->room)) return false;
-	if (!gift) return fit_from(d, set, 0, b);
-	for (int at = 0; at < PACK_W * PACK_H; ++at) {
-		b->n = 0;
-		if (!tab_fits(d, b, d->fixed.thing, at)) continue;
-		b->put[b->n++] = (TabPut){ d->fixed.thing, (uint8_t)at };
-		if (fit_from(d, set, 0, b)) return true;
+	if (!gift) return fit_from(t, set, 0, 0, b);
+	const Spots *s = &t->spot[d->shelves];
+	for (int k = 0; k < s->n; ++k) {
+		b->n = 1;
+		b->put[0] = (TabPut){ d->fixed.thing, s->at[k] };
+		if (fit_from(t, set, 0, s->mask[k], b)) return true;
 	}
 	return false;
 }
@@ -263,12 +285,11 @@ static const uint8_t first[PLACE_KINDS] = {
 	[PLACE_GAP] = THING_ROPE, [PLACE_COLD] = THING_BLANKET
 };
 
-static unsigned obvious(const TabDeal *d) {
+static unsigned obvious(const TabDeal *d, const bool *in) {
 	unsigned set = 0;
-	TabBag b;
 	for (int i = 0; i < PLACES; ++i)
 		for (int k = 0; k < d->shelves && d->place[i] < PLACE_KINDS; ++k)
-			if (d->shelf[k] == first[d->place[i]] && tab_pack_set(d, set | 1u << k, &b)) set |= 1u << k;
+			if (d->shelf[k] == first[d->place[i]] && in[set | 1u << k]) set |= 1u << k;
 	return set;
 }
 
@@ -294,14 +315,23 @@ static TabWalk best_of(const TabDeal *d, TabBag *b, int from) {
 	return best;
 }
 
+/* Without any one of them it already doesn't go in. */
+static bool too_much(const TabDeal *d, unsigned set, const bool *in) {
+	for (int i = 0; i < d->shelves; ++i)
+		if (set >> i & 1 && !in[set & ~(1u << i)]) return true;
+	return false;
+}
+
 TabSolved tab_solve(const TabDeal *d) {
 	TabSolved s = { .best = -1 };
 	TabWalk w[1 << SHELF_MOST];
 	bool in[1 << SHELF_MOST];
 	unsigned sets = 1u << d->shelves;
+	Table t;
 	TabBag b;
+	lay_out(d, &t);
 	for (unsigned m = 0; m < sets; ++m) {
-		in[m] = tab_pack_set(d, m, &b);
+		in[m] = !too_much(d, m, in) && pack_set(&t, m, &b);
 		if (!in[m]) continue;
 		++s.packs;
 		w[m] = best_of(d, &b, 0);
@@ -310,19 +340,20 @@ TabSolved tab_solve(const TabDeal *d) {
 		/* Whatever is in it for nothing isn't another way to pack. */
 		bool lean = true;
 		for (int i = 0; i < d->shelves && lean; ++i)
-			lean = !(m >> i & 1) || !in[m & ~(1u << i)] || !good(&w[m & ~(1u << i)]);
-		if (lean && s.good < (int)(sizeof s.good_set / sizeof *s.good_set)) s.good_set[s.good] = m;
-		s.good += lean;
+			lean = !(m >> i & 1) || !good(&w[m & ~(1u << i)]);
+		if (!lean) continue;
+		if (s.good == GOOD_MOST) { ++s.good; return s; }   /* (too many, however many) */
+		s.good_set[s.good++] = m;
 	}
 	s.all = in[sets - 1];
-	unsigned plain = obvious(d);
+	unsigned plain = obvious(d, in);
 	s.obvious_sits = w[plain].sits;
 	s.obvious_finds = w[plain].finds;
 	return s;
 }
 
 bool tab_fair(const TabSolved *s) {
-	return !s->all && s->good >= 2 && s->good <= 3 && (s->obvious_sits || s->obvious_finds < 2);
+	return !s->all && s->good >= GOOD_LEAST && s->good <= GOOD_MOST && (s->obvious_sits || s->obvious_finds < 2);
 }
 
 /* ---- the deal ---- */

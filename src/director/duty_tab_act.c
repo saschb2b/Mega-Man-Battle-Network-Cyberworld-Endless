@@ -351,20 +351,33 @@ static void sending(int ox, int oy) {
 	tab_art_foot(art, x, y - 24 - (up < 9 ? up : 9) - (up < 13 ? cafe_cheer(up) : 0));
 }
 
-static void up_there(int ox, int oy) {
-	int t = tab.age, at = tab_lost_x(), x = ox + at, y = oy + tab_ground(at), side = at > 170 ? x - 34 : x + 34;
-	if (!tab.walk.home) {
-		if (tab.deal.navi == LOST_BROTHERS) seated(ox + behind(at), oy + tab_ground(behind(at)), 0);
-		if (t < 60) seated(x, y, 0);
-		else if (t < 110) {
-			seated(x, y, 0);
-			patrol_beam_draw(FACE_GUTS, at > 170 ? RIGHT : LEFT, side, oy + tab_ground(side - ox), 28 - (t - 60), true);
-		} else {
-			seated(x, y, 0);
-			cafe_actor(FACE_GUTS, at > 170 ? RIGHT : LEFT, t, side, oy + tab_ground(side - ox), cafe_cheer(t));
-		}
-		return;
+/* Where GutsMan can stand beside them: on a floor, and in the picture */
+static int landing(int at) {
+	static const int by[] = { 34, -34, -76 };
+	for (int k = 0; k < 3; ++k) {
+		int x = at + by[k];
+		bool solid = x > 12 && x < 226;
+		for (int i = 0; i < PLACES; ++i)
+			if (tab.deal.place[i] == PLACE_GAP && x > tab_place_x(i) - 6 && x < tab_place_x(i) + PLACE_W + 6) solid = false;
+		if (solid) return x;
 	}
+	return at + by[1];
+}
+
+/* They stay. Some of them have a blanket. */
+static void stays(int ox, int oy, int at) {
+	int t = tab.age, side = landing(at);
+	if (tab.deal.navi == LOST_BROTHERS) seated(ox + behind(at), oy + tab_ground(behind(at)), 0);
+	seated(ox + at, oy + tab_ground(at), 0);
+	if (tab_has(THING_BLANKET) && t >= 8) tab_art(ART_CLOAK, ox + at - 10, oy + tab_ground(at) - 18 + (t < 14 ? t - 14 : 0), ART_PLAIN);
+	int looks = side > at ? LEFT : RIGHT, y = oy + tab_ground(side);
+	if (t >= 110) cafe_actor(FACE_GUTS, looks, t, ox + side, y, cafe_cheer(t));
+	else if (t >= 60) patrol_beam_draw(FACE_GUTS, looks, ox + side, y, 28 - (t - 60), true);
+}
+
+static void up_there(int ox, int oy) {
+	int t = tab.age, at = tab_lost_x(), x = ox + at, y = oy + tab_ground(at);
+	if (!tab.walk.home) { stays(ox, oy, at); return; }
 	if (t < TOP_WAVE) {
 		beside(ox, oy, at, FRONT, cafe_cheer(t + 7));
 		cafe_actor(face(), FRONT, tab.tick, x, y, cafe_cheer(t));

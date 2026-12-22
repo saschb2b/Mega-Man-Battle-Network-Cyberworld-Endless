@@ -237,7 +237,7 @@ static void audience(int x, int y) {
 
 /* The hatch goes up again, and out come the finds. */
 static void back_again(int x, int y) {
-	int t = tab.age, open = t < TOP_UP ? 0 : t - TOP_UP < 8 ? 2 * (t - TOP_UP) : 16;
+	int t = tab.age, open = !tab.walk.home || t < TOP_UP ? 0 : t - TOP_UP < 8 ? 2 * (t - TOP_UP) : 16;
 	hatch(x, y, open, false);
 	if (!tab.walk.home || t < TOP_UP + 8) { screen(x, y); return; }
 	int up = t - TOP_UP - 8, rise = up < 16 ? 62 - 62 * up * (32 - up) / 256 : 0;

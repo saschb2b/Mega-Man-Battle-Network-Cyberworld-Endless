@@ -46,7 +46,7 @@ const char *tab_afraid(const TabDeal *d, int place, int n) {
 	static const char *const say[PLACE_KINDS + 1][2][2] = {
 		[PLACE_DARK] = { { "I'm not afraid of the dark!", "...Is it dark up there?" }, { "Something blinked at me!", "...I blinked back." } },
 		[PLACE_WIND] = { { "It's only a breeze!", "...My hat's gone." }, { "Did a hat just fly by?", "...It was a nice hat." } },
-		[PLACE_STAIRS] = { { "Stairs? No problem!", "...How MANY stairs?" }, { "One,two,three,four...", "...I'm counting stairs." } },
+		[PLACE_STAIRS] = { { "Stairs? No problem!", "...How MANY stairs?" }, { "One,two,three...", "...I'm counting stairs." } },
 		[PLACE_GAP] = { { "I can jump that!", "...I could last year." }, { "Who took the floor?", "...I was going to use that!" } },
 		[PLACE_COLD] = { { "My teeth aren't chattering!", "...Th-That's a s-song." }, { "I built a snowman!", "...He's warmer than me." } },
 		[PLACE_DRAGON] = { { "Do dragons like cake?", "...Do I look like cake?" }, { "The dragon's smiling at me!", "...I can see his teeth." } }
@@ -74,7 +74,7 @@ const char *tab_answer(const TabDeal *d, int thing, int place, bool alone) {
 		[THING_BEAR] = { [PLACE_DARK] = "Can he hold my hand?", [PLACE_COLD] = "He's warm! ...I mean,dumb!" },
 		[THING_RADIO] = { [PLACE_DARK] = "Ooh! We'll scare the dark!", [PLACE_STAIRS] = "Left,right! Left,right!" }
 	};
-	if (place == PLACES) return "Tea! My voice is saved!";
+	if (place == PLACES) return "Tea! I can sing again!";
 	if (alone) return "...Just one? For BOTH of us?";
 	if (thing == THING_STOOL) return "Is that a CHAIR!?";
 	const char *s = say[thing][d->place[place]];
@@ -152,7 +152,7 @@ const char *tab_cheers(const TabDeal *d, int what, int thing, int place) {
 
 const char *tab_home(const TabDeal *d) {
 	static const char *const say[LOST_COUNT] = {
-		[LOST_CIRCLES] = "THIS WAY UP! It was right!", [LOST_WHISPERS] = "...(I made it!!)...", [LOST_LATE] = "Happy birthday! ...Almost!",
+		[LOST_CIRCLES] = "THIS WAY UP! It was right!", [LOST_WHISPERS] = "I made it!! ...Shhh!", [LOST_LATE] = "Happy birthday! ...Almost!",
 		[LOST_MAP] = "X marks the spot! I'm HOME!", [LOST_THERE_YET] = "Are we there yet? WE ARE!!", [LOST_SITTER] = "...Can I sit down now?",
 		[LOST_CAMERA] = "THAT one's going on the wall!", [LOST_ONE_MORE] = "OK! NOW I'm going home!", [LOST_BROTHERS] = "We did it! ...He helped,too.",
 		[LOST_SINGER] = "LAAAA! Thank you! Thank you!", [LOST_HEEL] = "...Thanks. Don't tell anyone.", [LOST_GUIDE] = "Last stop! Everybody off!"
