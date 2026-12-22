@@ -232,7 +232,12 @@
     }
   ],
   "decisions": [],
-  "since": [],
+  "since": [
+    {
+      "date": "2026-12-22",
+      "what": "Ran Gregar's own title with every mark set and matched each one's tiles and palette bank to the ROM. Followed the two Navi marks to the event a won battle sets for each deleted Navi: ProtoMan FZ's and Bass SP's."
+    }
+  ],
   "experiments": [
     {
       "feature": "BN5's Liberation Missions",

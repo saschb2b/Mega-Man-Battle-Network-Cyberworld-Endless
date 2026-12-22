@@ -40,7 +40,7 @@ Updated 22 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 
 ## Since the last update (21 Dec 2026)
 
-- Nothing.
+- 22 Dec 2026: Ran Gregar's own title with every mark set and matched each one's tiles and palette bank to the ROM. Followed the two Navi marks to the event a won battle sets for each deleted Navi: ProtoMan FZ's and Bass SP's.
 
 ## Experiments
 

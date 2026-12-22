@@ -3,7 +3,7 @@ type: Feature
 title: "The title's marks"
 description: "The title's marks: BN6's own title sprites in one row above the logo, standing for a profile's milestones (a short net won, Library comps, the endless Nest, the top threat rung, the Secret Area); trophies, never keys."
 tags: [game, meta]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T14:29:06Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T15:08:24Z }
 ---
 
 # The title's marks

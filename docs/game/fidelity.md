@@ -3,7 +3,7 @@ type: Fidelity Map
 title: "Fidelity"
 description: "Each element the player sees, from the title and town to battles, the PET's look and the second screen, marked original (from the ROM), generated (in the game's formats) or adapted (ours), with known gaps."
 tags: [game, fidelity]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T15:08:24Z }
 ---
 
 # Fidelity

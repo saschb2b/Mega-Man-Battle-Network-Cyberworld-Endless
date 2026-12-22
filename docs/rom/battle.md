@@ -3,7 +3,7 @@ type: ROM Map
 title: "BN6's battles"
 description: "Addresses of BN6's battles: enemy ids, stats and traits, the encounter roll and battle hooks, battlefields and panel types, rewards, DeleteTime, the battle loop and banners, Custom gauge, guardians and super bosses."
 tags: [rom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T21:12:57Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T15:08:24Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"
