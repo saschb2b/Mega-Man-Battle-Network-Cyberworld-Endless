@@ -88,7 +88,7 @@ static int nkeepers;
 /* a settling Bring asker keeps a text archive of its own, rewritten in place
  * whenever the Pack changes during the visit (an archived chip ordered at
  * AsterLand's counter, or moved out of a folder: issue #1097) */
-#define BRING_TEXT 1280
+#define BRING_TEXT 2048
 static struct { int group, number, asker, face; uint32_t text; const char *plain; } bring_npc;
 
 static bool is_bring_settler(const PlaceFolk *p) {

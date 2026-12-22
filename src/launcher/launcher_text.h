@@ -27,11 +27,13 @@ typedef enum {
 const char *launcher_word(LauncherWord w);
 
 /* A cartridge's names: on its open spot ("BN6"), under it ("Cybeast
- * Gregar (USA)", or `brief` where three stand side by side: "Gregar
- * (USA)"), on its label (one line, or two on a large one) */
+ * Gregar (USA)", brief where three stand side by side, "Gregar (USA)",
+ * and the least a narrow screen shows, "DS (USA)"), on its label (one
+ * line, or two on a large one; "" for an open spot's) */
+typedef enum { CAPTION_FULL, CAPTION_BRIEF, CAPTION_LEAST, CAPTIONS } CaptionSize;
 const char *slot_short(int slot);
 const char *slot_check_line(int slot, int line);
-const char *slot_caption(int slot, bool brief);
+const char *slot_caption(int slot, CaptionSize size);
 const char *slot_label(int slot, int line, bool large);
 
 /* The cursor's note and the results of a whole selection. */

@@ -4,6 +4,7 @@
 
 #include <stdbool.h>
 
+#include "rom_text.h"   /* ROM_NAME */
 #include "text.h"
 
 /* The ScrtData key item: three open the Secret Area's gate. */
@@ -177,7 +178,7 @@ int ta_gate_reward(TextArchive *t, const char *navi, int chip, const char *chip_
  * A=0 .. *=26), named; the pick's screen shows the rest (reward_pick.h). */
 typedef struct {
 	int chip[3], code[3];
-	char name[3][20];
+	char name[3][ROM_NAME];
 } ScriptsVault;
 /* A glass capsule. Level 0 is the collector's vault, 1 Chip Order,
  * 2 the official vault. The native receipt sets `flag` and retires it. */

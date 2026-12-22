@@ -1,7 +1,7 @@
 /* The title screen. The logo is the original's (docs/rom/), taken
- * from its 256-colour picture without the 6, the CYBEAST GREGAR plate and
- * the Cybeast; in the 6's place the engine draws an infinity mark in the
- * 6's colours, and under BATTLE NETWORK the subtitle CYBERWORLD ENDLESS in
+ * from its 256-colour picture without the 6, the plate with the version's
+ * name and the Cybeast; in the 6's place the engine draws an infinity mark
+ * in the 6's colours, and under the name the subtitle CYBERWORLD ENDLESS in
  * the plate's. Behind it the battle backgrounds of the areas a run passes
  * through take turns, scrolling and animated as in battle. PRESS START,
  * NEW GAME / CONTINUE, the cursor and the copyright line are the game's,
@@ -43,7 +43,6 @@
 #define SHOW_FRAMES 600  /* each backdrop's turn */
 #define SWAP_FRAMES 12   /* mosaic out and in between them */
 #define LOGO_UP 6        /* the logo's resting lift on PRESS START */
-#define LOGO_BOTTOM 95   /* below: the CYBEAST GREGAR plate */
 #define LOGO_END 0x50    /* banks 0-4 draw the logo, 5-6 the blue, 7-13 the Cybeast */
 
 /* The areas of a run, in the order of their acts (the BIOME_* numbers):
@@ -94,9 +93,37 @@ static bool logo_ready;
 /* ------------------------------------------------------------------ */
 /* The logo */
 
+/* Where a cartridge's picture holds its logo's parts, and the parts' colours
+ * by its own palette (tools: docs/rom/graphics.md): the 6's rows from top to
+ * bottom with its light edge, the plate's (light, white in the middle, dark),
+ * each with its rings outside the black outline. */
+typedef struct {
+	int bottom;            /* the last row above the plate */
+	int plate_y;           /* the subtitle's first */
+	uint8_t outline, plate[9], plate_ring[2], six[20], six_edge, six_ring[2];
+} LogoArt;
+
+static const LogoArt art_us = {
+	.bottom = 95, .plate_y = 98, .outline = 0x13,
+	.plate = { 0x24, 0x35, 0x24, 0x2C, 0x2D, 0x2D, 0x2C, 0x24, 0x35 }, .plate_ring = { 0x18, 0x27 },
+	.six = { 0x3E, 0x3E, 0x3D, 0x3D, 0x3D, 0x3C, 0x41, 0x42, 0x45, 0x45,
+	         0x44, 0x44, 0x39, 0x33, 0x31, 0x30, 0x30, 0x2F, 0x2F, 0x2E },
+	.six_edge = 0x46, .six_ring = { 0x18, 0x02 },
+};
+static const LogoArt art_j = {
+	.bottom = 84, .plate_y = 92, .outline = 0x4F,
+	.plate = { 0x29, 0x29, 0x2A, 0x2B, 0x2D, 0x21, 0x23, 0x25, 0x27 }, .plate_ring = { 0x49, 0x32 },
+	.six = { 0x15, 0x15, 0x14, 0x14, 0x0F, 0x0F, 0x12, 0x0E, 0x0D, 0x0D,
+	         0x0C, 0x0C, 0x09, 0x09, 0x08, 0x07, 0x07, 0x06, 0x05, 0x04 },
+	.six_edge = 0x0B, .six_ring = { 0x49, 0x48 },
+};
+static const LogoArt *art = &art_us;
+
 /* Keep just the emblem above the name (four stray background pixels
- * shared its colours), then follow the italic N and BATTLE NETWORK's K. */
+ * shared its colours), then follow the italic N and BATTLE NETWORK's K; the
+ * Japanese name's last letter, ROCKMAN EXE above it. */
 static int six_left(int y) {
+	if (art == &art_j) return y < 54 ? 104 : 166 - (y - 54) / 3;
 	if (y < 47) return 80;
 	if (y < 54) return 177 - (y - 44) / 2;
 	if (y < 82) return 171 - (y - 54) / 3;
@@ -106,7 +133,11 @@ static int six_left(int y) {
 /* the dark rim the 6 has around its outline */
 static bool rim(uint8_t v) { return v == 0x01 || v == 0x02 || (v >= 0x16 && v <= 0x1C); }
 
-#define OUTLINE 0x13   /* black */
+/* a colour of the logo's dark outlines */
+static bool dark(uint8_t v) {
+	if (art == &art_j) return v == 0x2F || (v >= 0x3A && v <= 0x3F) || v >= 0x45;
+	return v == art->outline || rim(v);
+}
 
 /* Puts a mask (1 fill, 2 outline) into the logo at (x0, y0): its fill in
  * graded rows (or a light top edge with `bevel`), a black outline and rings. */
@@ -119,7 +150,7 @@ static void stamp(const uint8_t *m, int w, int h, int x0, int y0, const uint8_t 
 			int X = x0 + c, Y = y0 + r;
 			if (X < 0 || X >= 256 || Y < 0 || Y >= 160) continue;
 			uint8_t v = AT(r, c);
-			if (v == 2) { logo[Y][X] = OUTLINE; continue; }
+			if (v == 2) { logo[Y][X] = art->outline; continue; }
 			if (v == 1) {
 				logo[Y][X] = bevel && !AT(r - 1, c) ? bevel : fill[r * nfill / h];
 				continue;
@@ -130,7 +161,7 @@ static void stamp(const uint8_t *m, int w, int h, int x0, int y0, const uint8_t 
 					int k = abs(dr) > abs(dc) ? abs(dr) : abs(dc);
 					if (k < d && AT(r + dr, c + dc)) d = k;
 				}
-			if (d == 1) logo[Y][X] = OUTLINE;
+			if (d == 1) logo[Y][X] = art->outline;
 			else if (d - 2 < nring) logo[Y][X] = ring[d - 2];
 		}
 #undef AT
@@ -172,11 +203,8 @@ static void build_subtitle(void) {
 		}
 		x += GLYPH_ADV;
 	}
-	/* the plate's colours: green, white in the middle, green (its rows'
-	 * palette indices), a black outline, a dark and a grey rim */
-	static const uint8_t fill[] = { 0x24, 0x35, 0x24, 0x2C, 0x2D, 0x2D, 0x2C, 0x24, 0x35 };
-	static const uint8_t ring[] = { 0x18, 0x27 };
-	stamp(m, w, GLYPH_H, (CORE_W - w) / 2, 98, fill, (int)sizeof fill, 0, ring, 2);
+	/* the plate's colours, a black outline, a dark and a grey rim */
+	stamp(m, w, GLYPH_H, (CORE_W - w) / 2, art->plate_y, art->plate, (int)sizeof art->plate, 0, art->plate_ring, 2);
 	free(m);
 }
 
@@ -225,17 +253,13 @@ static void build_infinity(void) {
 			}
 		}
 	}
-	/* rows of the 6's colours from top to bottom (palette indices) */
-	static const uint8_t fill[] = { 0x3E, 0x3E, 0x3D, 0x3D, 0x3D, 0x3C, 0x41, 0x42, 0x45, 0x45,
-	                                0x44, 0x44, 0x39, 0x33, 0x31, 0x30, 0x30, 0x2F, 0x2F, 0x2E };
-	static const uint8_t ring[] = { 0x18, 0x02 };
 	int top = H, bottom = 0;
 	for (int r = 0; r < H; ++r)
 		for (int c = 0; c < W; ++c)
 			if (m[r][c]) { if (r < top) top = r; bottom = r; }
 	if (top > bottom) return;
-	stamp(&m[top][0], W, bottom - top + 1, LOOP_X, LOOP_Y + top, fill, (int)sizeof fill,
-	      0x46, ring, 2);
+	stamp(&m[top][0], W, bottom - top + 1, LOOP_X, LOOP_Y + top, art->six, (int)sizeof art->six,
+	      art->six_edge, art->six_ring, 2);
 }
 
 static bool build_logo(void) {
@@ -243,6 +267,7 @@ static bool build_logo(void) {
 	uint8_t *tiles = lz77_decompress(R.data + T.bg_tiles, ROM_SIZE - T.bg_tiles, &n);
 	if (!tiles) return false;
 	memset(logo, 0, sizeof logo);
+	art = rom_bn6_japanese() ? &art_j : &art_us;
 	for (int ty = 0; ty < 20; ++ty)
 		for (int tx = 0; tx < 32; ++tx) {
 			uint16_t e = rom_u16(T.bg_map + (uint32_t)(ty * 32 + tx) * 2);
@@ -252,12 +277,12 @@ static bool build_logo(void) {
 				for (int x = 0; x < 8; ++x) {
 					int X = tx * 8 + ((e & 0x400) ? 7 - x : x), Y = ty * 8 + ((e & 0x800) ? 7 - y : y);
 					uint8_t v = tiles[at + y * 8 + x];
-					if (v < LOGO_END && Y <= LOGO_BOTTOM && X < six_left(Y)) logo[Y][X] = v;
+					if (v < LOGO_END && Y <= art->bottom && X < six_left(Y)) logo[Y][X] = v;
 				}
 		}
 	free(tiles);
-	/* the 6's rim where it leant against the N */
-	for (int y = 44; y < 82; ++y)
+	/* the 6's rim where it leant against the N (the Japanese one stands apart) */
+	for (int y = 44; y < 82 && art == &art_us; ++y)
 		for (int x = six_left(y) - 1; x > 0 && rim(logo[y][x]); --x) logo[y][x] = 0;
 	build_subtitle();
 	build_infinity();
@@ -605,7 +630,7 @@ static uint32_t mix(uint32_t a, uint32_t b, uint32_t t) {
 static uint32_t logo_pixel(int x, int y, int beat) {
 	uint8_t v = logo[y][x];
 	uint32_t c = logo_col[v];
-	if (beat > GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2 || v == OUTLINE || rim(v)) return c;
+	if (beat > GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2 || dark(v)) return c;
 	if (x >= LOOP_X && x < LOOP_X + LOOP_W && y >= LOOP_Y && y < LOOP_Y + LOOP_H) {
 		int pos = arc[y - LOOP_Y][x - LOOP_X];
 		if (pos) {

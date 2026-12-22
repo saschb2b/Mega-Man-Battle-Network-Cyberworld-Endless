@@ -58,7 +58,7 @@ static int row_version(const LabRow *r) { return r->version | (r->navi ? LAB_NAV
 
 /* ... of the panel under the cursor: the foe on it, the one lifted over it, or its kind */
 static void info_field(char *s, size_t n, const LabRow *r) {
-	char name[24] = "";
+	char name[ROM_NAME] = "";
 	int foe = lab_foe_at(LS.col, LS.line);
 	if (foe >= 0) foe_name(LS.set.foes[foe].family, LS.set.foes[foe].version, name, sizeof name);
 	if (LS.lifted && foe < 0 && r && !r->navi && lab_set_navi()) lab_info_alone(s, n);
@@ -176,7 +176,7 @@ static int version_draw(SDL_Rect f, int y, const LabRow *r, bool focus) {
 
 static void foe_draw(SDL_Rect f, int i, int y, bool focus) {
 	const LabRow *r = &LS.roster[i];
-	char name[24];
+	char name[ROM_NAME];
 	foe_name(r->family, row_version(r), name, sizeof name);
 	int x = f.x + 12, room = version_draw(f, y, r, focus) - x;
 	/* The chat font's EX and SP marks would repeat the version.

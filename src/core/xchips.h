@@ -56,7 +56,7 @@ bool xchips_kept_out(int id);
  * the build plan's unit 0): BN6's own of its name, whatever their classes;
  * else the registry's own id of BN5's chip of its name (BN5's ROM read);
  * else, for an SP or DS, the run's chip of its V1's Navi in that version
- * (xchips_v1_of, xchips_sp_named); a pseudo-chip or Program Advance none.
+ * (xchips_v1_of, xchips_sp); a pseudo-chip or Program Advance none.
  * Read once both ROMs are (0 without BN4's). */
 int xchips_bn4_paid(int x);
 /* ... and BN4's chip `x`'s run id by its name alone, whatever its class:
@@ -65,26 +65,35 @@ int xchips_bn4_paid(int x);
 int xchips_bn4_named(int x);
 
 /* A Navi chip's version, its record's first parameter in BN4 and BN5 alike
- * (BN6 numbers its own otherwise: its SP is named with the mark) */
+ * (BN6 numbers its own otherwise: xchips_sp) */
 #define XCHIPS_VERSION_SP 3
 #define XCHIPS_VERSION_DS 4
 #define XCHIPS_GIGA 2        /* a record's class (BN4's +8, BN6's library type): 0 standard, 1 Mega, 2 Giga, more no folder chip */
-#define XCHIPS_SP_MARK '\x04' /* BN6's SP mark as a name decodes it (rom.c's glyph: the version marks as bytes 1-5) */
 /* The V1 of BN4's Navi chip `x` of n (its records' versions, family <<
  * 8 | subfamily and classes): where `x` is an SP or DS Mega, the Mega one
  * (SP) or two (DS) ids before it of version 0 and the same family and
  * subfamily, as BN4 orders them; 0 otherwise. */
 int xchips_v1_of(const uint8_t *version, const uint16_t *navi, const uint8_t *cls, int n, int x);
-/* Whether a run's chip's name (as chips.h's ChipInfo decodes it) ends with
- * BN6's SP mark */
-bool xchips_sp_named(const char *name);
+/* Whether BN6's chip `id` is a Navi's SP: from HeatMan's on its Navis'
+ * chips are V1, EX and SP in turn (their names' marks, tools/
+ * chip_namesakes.py) */
+#define XCHIPS_SP_FIRST 226
+#define XCHIPS_SP_LAST 277
+bool xchips_sp(int id);
+
+/* The number of the name of chip `id` of game `game` (6 a run's chip,
+ * BN6's or the registry's; 5 and 4 BN5's and BN4's), 0 none: two chips
+ * have one number where the USA cartridges spell their names alike
+ * (xchips_names.inc), so chips pair the same whichever cartridges are
+ * read, a Japanese one's names spelt otherwise (docs/rom/japan.md). */
+int xchips_name_no(int game, int id);
 
 /* Pairs BN6's chips 1 to n6 - 1 with the other game's 1 to nx - 1 whose
- * names match (names6[i] and namesx[j], "" for none): to_x[i] the other
+ * names' numbers match (names6[i] and namesx[j], 0 for none): to_x[i] the other
  * game's chip of BN6's chip i's name (its first), from_x[j] BN6's chip of
  * the other game's chip j's name (its first), 0 for none; how many of
  * BN6's chips paired. */
-int xchips_pair(const char (*names6)[XCHIP_NAME], int n6, const char (*namesx)[XCHIP_NAME], int nx, uint16_t *to_x, uint16_t *from_x);
+int xchips_pair(const uint16_t *names6, int n6, const uint16_t *namesx, int nx, uint16_t *to_x, uint16_t *from_x);
 
 /* The code a chip whose record holds `codes` (its four: 0-25 A to Z, 26 *,
  * 0xFF none) takes for `code`, crossing between the games: `code` where

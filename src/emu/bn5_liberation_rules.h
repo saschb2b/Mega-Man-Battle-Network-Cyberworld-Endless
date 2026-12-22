@@ -48,7 +48,15 @@
 #define BN5_LIB_BONUS_ICON_LIST 9        /* ... this list, its animation, its palette; at x (+1 + 15) x 8, y 72 */
 #define BN5_LIB_BONUS_ICON_Y 72        /* ... the icon's origin's y */
 #define BN5_LIB_BONUS_WORDS  25          /* the words under it (object 0x24, 0x08126D68): list 9's 25 (BN5_LIB_PHASE_WORDS' */
-#define BN5_LIB_BONUS_PRESS  4           /* ... sprite), animation 4 "PRESS A BUTTON" while it spins, 6 + the slot its name */
+#define BN5_LIB_WORDS_PLAYER 0           /* ... sprite), its lists the banners' too: "PLAYER PHASE" (its origin BN5_LIB_WORDS_PLAYER_X), */
+#define BN5_LIB_WORDS_DARKLOID 1         /* ... "DARKLOID PHASE" and, */
+#define BN5_LIB_WORDS_SUCCESS 2          /* ... "SUCCESS!", the Japanese cartridge's over a line of its own, at BN5_LIB_WORDS_X (3 the mission failed) */
+#define BN5_LIB_WORDS_DIGITS 5           /* ... the phase's number at BN5_LIB_WORDS_DIGITS_X: an OBJ for each digit in the tens' place, then in the ones' */
+#define BN5_LIB_WORDS_X      120         /* ... their origin's x, */
+#define BN5_LIB_WORDS_PLAYER_X 102       /* ... with a number right of them, */
+#define BN5_LIB_WORDS_DIGITS_X 216       /* ... the number's */
+#define BN5_LIB_WORDS_Y      72          /* ... and its y */
+#define BN5_LIB_BONUS_PRESS  4           /* ... animation 4 "PRESS A BUTTON" while it spins, 6 + the slot its name */
 #define BN5_LIB_BONUS_NAMES  6           /* ... once stopped, */
 #define BN5_LIB_BONUS_WORDS_X 120        /* ... its origin here */
 #define BN5_LIB_BONUS_WORDS_Y 98       /* ... and its y */

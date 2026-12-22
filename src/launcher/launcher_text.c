@@ -1,6 +1,7 @@
 /* launcher_text.h. Menu words: short, plain, the ROMs named as a player
- * finds them on the cartridge (BN6 Cybeast Gregar (USA)), the same names
- * Android's and iOS's ROM looks and the browser's page give. */
+ * finds them on the cartridge (BN6 Cybeast Gregar (USA)), a Japanese one
+ * by its game's name here and its region (BN6 Gregar (Japan)), the same
+ * names Android's and iOS's ROM looks and the browser's page give. */
 #include "launcher_text.h"
 
 #include <stdio.h>
@@ -11,13 +12,13 @@
 
 /* In LauncherWord order. */
 static const char *const words[] = {
-	"USA ROMS ONLY",   /* W_TITLE */
+	"USA/JPN ROMS",   /* W_TITLE */
 	"NEEDED",   /* W_NEEDED */
 	"READY",   /* W_READY */
-	"USA ROM CHECK",   /* W_CHECK */
+	"USA/JPN ROM CHECK",   /* W_CHECK */
 	"QUIT",   /* W_QUIT */
-	"Add the missing US ROMs, then restart.",   /* W_RESTART */
-	"Use US ROMs and restart.",   /* W_REPLACE */
+	"Add the missing ROMs, then restart.",   /* W_RESTART */
+	"Use USA or Japan ROMs.",   /* W_REPLACE */
 	"CHOOSE FILES",   /* W_CHOOSE_FILES */
 	"ADD FOLDER",   /* W_FOLDER */
 	"ADD FILES",   /* W_FILES */
@@ -28,8 +29,8 @@ static const char *const words[] = {
 	"ADD",   /* W_ADD */
 	"BACK",   /* W_BACK */
 	"SCAN",   /* W_SCAN */
-	"No new ROMs found. Check the USA versions above.",   /* W_NO_MATCH */
-	"No matching ROMs. Check the USA versions and use .gba, .nds or .zip files.",   /* W_NO_FILES */
+	"No new ROMs found. Check the versions above.",   /* W_NO_MATCH */
+	"No matching ROMs. Check the versions above and use .gba, .nds or .zip files.",   /* W_NO_FILES */
 	"No new ROMs. Put .gba, .nds or .zip files in Downloads and scan again.",   /* W_RESCAN */
 	"Nothing selected. Your ROMs are unchanged.",   /* W_CANCELLED */
 	"Could not open that selection. Try again.",   /* W_FAILED */
@@ -48,36 +49,62 @@ _Static_assert(sizeof words / sizeof *words == W_COUNT, "a word for each Launche
 
 const char *launcher_word(LauncherWord w) { return (unsigned)w < W_COUNT ? words[w] : ""; }
 
-/* The edition on each cartridge and what it adds to a run. */
-static const struct { const char *shortname, *caption, *brief, *label[3], *tag, *named, *adds; } slots[SLOTS] = {
-	[SLOT_BN6] = { "BN6", "Cybeast Gregar (USA)", "Gregar (USA)", { "GREGAR", "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)",
-		"BN6 Gregar", "Runs the game." },
-	[SLOT_BN5] = { "BN5", "Double Team DS (USA)", "Double Team DS", { "DS", "DOUBLE", "TEAM DS" }, "BN5 Double Team DS (USA)",
+/* Each slot whichever edition fills it: its open spot's captions, what to
+ * look for, its game's name, and what it adds to a run. */
+static const struct { const char *shortname, *caption[CAPTIONS], *needed, *named, *adds; } slots[SLOTS] = {
+	[SLOT_BN6] = { "BN6", { "Cybeast Gregar", "Gregar", "Gregar" }, "BN6 Cybeast Gregar (USA or Japan)", "BN6 Gregar", "Runs the game." },
+	[SLOT_BN5] = { "BN5", { "Double Team DS or Twin Leaders", "Double Team DS", "DS" }, "BN5 Double Team DS (USA) or Twin Leaders DS (Japan)",
 		"BN5 Double Team DS", "Adds both teams, areas, viruses and chips." },
-	[SLOT_BN4] = { "BN4", "Red Sun (USA)", "Red Sun (USA)", { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)",
+	[SLOT_BN4] = { "BN4", { "Red Sun or Blue Moon", "Red or Blue", "Red or Blue" }, "BN4 Red Sun or Blue Moon (USA or Japan)",
 		"BN4 Red Sun or Blue Moon", "Adds areas, viruses, Navis and chips." },
+};
+
+/* The edition on a cartridge, by its game code: its captions, its label
+ * (a small one's line, then a large one's two) and its name in a note. */
+typedef struct { const char *code, *caption[CAPTIONS], *label[3], *tag; } Edition;
+static const Edition editions[] = {
+	{ "BR5E", { "Cybeast Gregar (USA)", "Gregar (USA)", "Gregar (USA)" }, { "GREGAR", "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)" },
+	{ "BR5J", { "Gregar (Japan)", "Gregar (JPN)", "Gregar (JPN)" }, { "GREGAR", "GREGAR", "JAPAN" }, "BN6 Gregar (Japan)" },
+	{ "A5TE", { "Double Team DS (USA)", "Double Team DS", "DS (USA)" }, { "DS", "DOUBLE", "TEAM DS" }, "BN5 Double Team DS (USA)" },
+	{ "A5TJ", { "Twin Leaders DS (Japan)", "Twin Leaders DS", "DS (JPN)" }, { "DS", "TWIN", "LEADERS" }, "BN5 Twin Leaders DS (Japan)" },
+	{ "B4WE", { "Red Sun (USA)", "Red Sun (USA)", "Red Sun" }, { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)" },
+	{ "B4WJ", { "Red Sun (Japan)", "Red Sun (JPN)", "Red Sun" }, { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (Japan)" },
+	{ "B4BE", { "Blue Moon (USA)", "Blue Moon", "Blue Moon" }, { "BLUE", "BLUE", "MOON" }, "BN4 Blue Moon (USA)" },
+	{ "B4BJ", { "Blue Moon (Japan)", "Blue Moon", "Blue Moon" }, { "BLUE", "BLUE", "MOON" }, "BN4 Blue Moon (Japan)" },
 };
 
 static int clamp_slot(int slot) { return slot >= 0 && slot < SLOTS ? slot : SLOT_BN6; }
 
-const char *slot_short(int slot) { return slots[clamp_slot(slot)].shortname; }
-const char *slot_caption(int slot, bool brief) {
-	if (slot == SLOT_BN4) {
-		if (!XR[XROM_BN4_RED_SUN_US].data) return brief ? "Red or Blue" : "Red Sun or Blue Moon (USA)";
-		if (xrom_blue_moon()) return brief ? "Blue Moon" : "Blue Moon (USA)";
-	}
-	return brief ? slots[clamp_slot(slot)].brief : slots[clamp_slot(slot)].caption;
-}
-const char *slot_label(int slot, int line, bool large) {
-	if (slot == SLOT_BN4 && xrom_blue_moon()) return large ? (line ? "MOON" : "BLUE") : "BLUE";
-	return slots[clamp_slot(slot)].label[large ? 1 + (line ? 1 : 0) : 0];
+static const Edition *edition_of(const char *code) {
+	for (size_t i = 0; code && i < sizeof editions / sizeof *editions; ++i)
+		if (!memcmp(code, editions[i].code, 4)) return &editions[i];
+	return NULL;
 }
 
-/* The read-only check has room to spell out both BN4 editions. */
+/* The one in `slot`, NULL for an open spot */
+static const Edition *edition_in(int slot) {
+	if (slot == SLOT_BN6) return R.data && R.layout ? edition_of(R.layout->code) : NULL;
+	const XRom *x = slot > 0 && slot < SLOTS ? &XR[slot - 1] : NULL;
+	return x && x->data && x->layout ? edition_of(x->layout->code) : NULL;
+}
+
+const char *slot_short(int slot) { return slots[clamp_slot(slot)].shortname; }
+const char *slot_caption(int slot, CaptionSize size) {
+	const Edition *e = edition_in(slot);
+	return e ? e->caption[size] : slots[clamp_slot(slot)].caption[size];
+}
+const char *slot_label(int slot, int line, bool large) {
+	const Edition *e = edition_in(slot);
+	return e ? e->label[large ? 1 + (line ? 1 : 0) : 0] : "";
+}
+
+/* The read-only check has room to spell out both editions of a slot. */
 const char *slot_check_line(int slot, int line) {
+	static const char *const open[SLOTS][2] = {
+		[SLOT_BN6] = { "CYBEAST", "GREGAR" }, [SLOT_BN5] = { "DOUBLE TEAM/", "TWIN LEADERS" }, [SLOT_BN4] = { "RED SUN OR", "BLUE MOON" },
+	};
 	if (line == 2) return slot == SLOT_BN5 ? ".nds" : ".gba";
-	if (slot == SLOT_BN4 && !xrom_loaded(XROM_BN4_RED_SUN_US)) return line ? "BLUE MOON" : "RED SUN OR";
-	return slot_label(slot, line, true);
+	return edition_in(slot) ? slot_label(slot, line, true) : open[clamp_slot(slot)][line ? 1 : 0];
 }
 
 /* The cartridges in a set, in screen order. */
@@ -94,12 +121,8 @@ static void list_of(unsigned bits, char *out, size_t n) {
 	}
 }
 
-static const char *needed(int slot) {
-	return slot == SLOT_BN4 ? "BN4 Red Sun or Blue Moon (USA)" : slots[clamp_slot(slot)].tag;
-}
-
 void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
-	const char *tag = needed(slot);
+	const char *tag = slots[clamp_slot(slot)].needed;
 	if (kind & PICK_FILES)
 		snprintf(out, n, "Add %s to play. Choose a folder or select ROMs.", tag);
 	else if (kind & PICK_FILE)
@@ -110,7 +133,8 @@ void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
 
 void note_slot_ready(int slot, char *out, size_t n) {
 	int s = clamp_slot(slot);
-	snprintf(out, n, "%s verified. %s", s == SLOT_BN4 && xrom_blue_moon() ? "BN4 Blue Moon (USA)" : slots[s].tag, slots[s].adds);
+	const Edition *e = edition_in(s);
+	snprintf(out, n, "%s verified. %s", e ? e->tag : slots[s].named, slots[s].adds);
 }
 
 void note_play(bool from_title, char *out, size_t n) {
@@ -129,7 +153,7 @@ void note_added(unsigned added, unsigned already, unsigned in, char *out, size_t
 	unsigned need = ROMS_REQUIRED & ~in;
 	for (int s = 0; s < SLOTS; ++s) {
 		if (!(need & (1u << s))) continue;
-		snprintf(out, n, "%s %s. Add %s to play.", games, added ? "ready" : "already here", needed(s));
+		snprintf(out, n, "%s %s. Add %s to play.", games, added ? "ready" : "already here", slots[s].needed);
 		return;
 	}
 	snprintf(out, n, "%s %s. Ready to play.", games, added ? "added" : "already here");
@@ -163,8 +187,8 @@ int refuse_slot(const char code[4]) {
 const char *refuse_why(const char code[4], int slot_of_code) {
 	static char s[128];
 	if (slot_of_code >= 0) {
-		snprintf(s, sizeof s, "Use an unmodified copy of %s",
-			slot_of_code == SLOT_BN4 && !memcmp(code, "B4BE", 4) ? "BN4 Blue Moon (USA)" : slots[clamp_slot(slot_of_code)].tag);
+		const Edition *e = edition_of(code);
+		snprintf(s, sizeof s, "Use an unmodified copy of %s", e ? e->tag : slots[clamp_slot(slot_of_code)].needed);
 		return s;
 	}
 	const RomRefusal *other = rom_other(code);

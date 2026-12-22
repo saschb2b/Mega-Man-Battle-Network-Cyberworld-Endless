@@ -5,12 +5,14 @@
 
 #include "bn6.h"
 #include "emu.h"
+#include "rom.h"
 
 const char *shop_heal_name(int id) {
 	switch (id) {
 	case SUB_MINI_ENERGY: return "Heal25%";
 	case SUB_HALF_ENERGY: return "Heal50%";
-	case SUB_FULL_ENERGY: return "Heal100%";
+	/* (a Japanese BN6's SubChip rows hold seven letters, the USA build's eight) */
+	case SUB_FULL_ENERGY: return rom_bn6_japanese() ? "HealMAX" : "Heal100%";
 	default: return NULL;
 	}
 }

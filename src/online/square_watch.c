@@ -104,7 +104,7 @@ static const char *chip_name(unsigned id, char *out, size_t n) {
 	return out[0] ? out : NULL;
 }
 
-static void bout_of(const StandsEntry *e, StandsBout *b, char chips[2][24]) {
+static void bout_of(const StandsEntry *e, StandsBout *b, char chips[2][ROM_NAME]) {
 	memset(b, 0, sizeof *b);
 	b->on = e->stage == STANDS_WAY_IN || e->stage == STANDS_FIGHTING;
 	b->report = e->report.max_hp[0] && e->report.max_hp[1];
@@ -124,7 +124,7 @@ static void bout_of(const StandsEntry *e, StandsBout *b, char chips[2][24]) {
 static const char *words_of(const char *(*say)(const StandsBout *, const StandsBout *)) {
 	const StandsEntry *live = entry(true), *last = entry(false);
 	StandsBout a, z;
-	static char chips[2][2][24];
+	static char chips[2][2][ROM_NAME];
 	if (live) bout_of(live, &a, chips[0]);
 	if (last) bout_of(last, &z, chips[1]);
 	return say(live ? &a : NULL, last ? &z : NULL);

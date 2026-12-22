@@ -181,24 +181,32 @@ static void free_stage(void) {
 	}
 }
 
-/* Blue Moon's bracket has its own tiles, lit lines and plate data.
- * Keep the shared relocation recipe and check all three edition-specific
- * blocks just as strictly as the other seven (docs/rom/bn4.md). */
+/* The blocks an edition has as its own: Blue Moon's plate data, lit
+ * lines and art (docs/rom/bn4.md), a Japanese cartridge's screen and art
+ * (its title two sprites, docs/rom/japan.md). Keep the shared relocation
+ * recipe and check them just as strictly as the others. */
+static const struct { char code[5]; uint32_t start, crc; } own_blocks[] = {
+	{ "B4BE", BUS + BN4_PLATE_DATA, 0xBEB1AB75u },
+	{ "B4BE", BUS + BN4_PLATE_LINES, 0x75EA1EAAu },
+	{ "B4BE", BN4_BRACKET_TILES, 0xC822D2D0u },
+	{ "B4WJ", BUS + BN4_BRACKET_DATA, 0xB146B0C5u },
+	{ "B4WJ", BN4_BRACKET_TILES, 0x67125D3Au },
+	{ "B4BJ", BUS + BN4_BRACKET_DATA, 0xB146B0C5u },
+	{ "B4BJ", BUS + BN4_PLATE_DATA, 0xBEB1AB75u },
+	{ "B4BJ", BUS + BN4_PLATE_LINES, 0x75EA1EAAu },
+	{ "B4BJ", BN4_BRACKET_TILES, 0xB6636EFAu },
+};
+
 static bool bracket_stage(void) {
+	const char *code = XR[XROM_BN4_RED_SUN_US].layout->code;
 	XVirusFamily f = xbracket_bn4;
 	XvBlock blocks[10];
-	if (xrom_blue_moon()) {
-		if (f.nblocks != (int)(sizeof blocks / sizeof *blocks)) return xv_fail("unexpected bracket block count");
-		memcpy(blocks, f.blocks, sizeof blocks);
-		for (int i = 0; i < f.nblocks; ++i) {
-			switch (blocks[i].start - BUS) {
-			case BN4_PLATE_DATA: blocks[i].crc = 0xBEB1AB75u; break;
-			case BN4_PLATE_LINES: blocks[i].crc = 0x75EA1EAAu; break;
-			case BN4_BRACKET_TILES - BUS: blocks[i].crc = 0xC822D2D0u; break;
-			}
-		}
-		f.blocks = blocks;
-	}
+	if (f.nblocks != (int)(sizeof blocks / sizeof *blocks)) return xv_fail("unexpected bracket block count");
+	memcpy(blocks, f.blocks, sizeof blocks);
+	for (size_t k = 0; k < sizeof own_blocks / sizeof *own_blocks; ++k)
+		for (int i = 0; i < f.nblocks && !strcmp(own_blocks[k].code, code); ++i)
+			if (blocks[i].start == own_blocks[k].start) blocks[i].crc = own_blocks[k].crc;
+	f.blocks = blocks;
 	return xvirus_code_stage(&f, &region, XBR_VENEERS, XBR_NVENEERS);
 }
 

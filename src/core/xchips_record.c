@@ -184,10 +184,12 @@ void xrec_placeholder4(const XChipReg4 *reg, uint16_t abc, const uint32_t blank[
 	xrec_placeholder(&row, abc, blank, out);
 }
 
-/* names compared as the editor's ABC sort reads them, case aside */
+/* names compared as the editor's ABC sort reads them, case aside (kana past the letters, in the order of their codes) */
 int xrec_abc_compare(const char *a, const char *b) {
 	for (;; ++a, ++b) {
-		int x = *a >= 'a' && *a <= 'z' ? *a - 32 : *a, y = *b >= 'a' && *b <= 'z' ? *b - 32 : *b;
+		int x = (unsigned char)*a, y = (unsigned char)*b;
+		if (x >= 'a' && x <= 'z') x -= 32;
+		if (y >= 'a' && y <= 'z') y -= 32;
 		if (x != y || !x) return x - y;
 	}
 }

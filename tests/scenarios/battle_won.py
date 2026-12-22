@@ -20,7 +20,7 @@ def won(seed, foes, reward, paid):
             ('expect', f'down={foes}'),
             ('expect', f'reward~{reward}'),
             ('until', 'screen=map', 1200),
-            ('expect', 'lastbattle=won'),
+            ('until', 'lastbattle=won', 300),      # (a few frames after the map is up)
             ('expect', f'viruses={foes}'),         # counted as he is back on the map
             ('expect', 'battles=1'),
             ('expect', paid),

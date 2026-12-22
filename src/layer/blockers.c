@@ -222,6 +222,7 @@ static bool checks_write(int group, int number, TextArchive *t) {
 	/* the archive the map decompresses as it is entered (to 0x02033400,
 	 * read from +4, after its size) */
 	static uint8_t raw[0x1600], packed[0x1600 + 0x1600 / 8 + 16];
+	_Static_assert(4 + TEXT_ARCHIVE_MAX <= sizeof raw, "the longest archive after its size");
 	int len = ta_build(t, raw + 4);
 	if (len + 4 > 0x15FC) return false;
 	raw[0] = 0;

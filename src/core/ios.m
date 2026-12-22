@@ -28,71 +28,54 @@ int main(int argc, char *argv[]) {
 
 /* ---- the ROMs: what a look takes, and what it refuses ---- */
 
-/* The ROMs the game takes, as android/.../RomLook.java has them: their
- * header's game code, their SHA-1, their copy's name and the name a
- * player knows: BN6's (IOS_ROM_BN6), then each extra ROM's from its
- * layout (rom.h; bit IOS_ROM_X). */
-typedef struct { const char *code, *sha1, *file; char tag[64], named[48]; } Known;
-#define KNOWN (1 + XROM_COUNT)
-static Known edition(const XRomLayout *x) {
-	Known k = { "BR5E", "89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6", "bn6g.gba", "BN6 Cybeast Gregar (USA)", "BN6 Gregar" };
-	if (!x) return k;
-	/* ("Mega Man Battle Network 5: Double Team DS (USA)" as "BN5 Double Team DS (USA)" and "BN5 Double Team DS") */
-	const char *game = strchr(x->name, ':');
-	game = game ? game + 2 : x->name;
-	const char *region = strstr(game, " (");
-	int len = region ? (int)(region - game) : (int)strlen(game);
-	k = (Known){ x->code, x->sha1, x->file, "", "" };
-	snprintf(k.tag, sizeof k.tag, "%s %s", x->tag, game);
-	snprintf(k.named, sizeof k.named, "%s %.*s", x->tag, len, game);
-	return k;
-}
-static Known known_rom(int i) {
-	Known k = edition(xrom_layout(i - 1));
-	if (i == 1 + XROM_BN4_RED_SUN_US) {
-		snprintf(k.tag, sizeof k.tag, "BN4");
-		snprintf(k.named, sizeof k.named, "BN4 Red Sun or Blue Moon");
-	}
-	return k;
-}
-/* Identify unsupported editions by their game code. */
-static const struct { const char *code, *why; } others[] = {
-	{ "BR6E", "BN6 Cybeast Falzar, not Gregar" },
-	{ "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)" },
-	{ "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
-	{ "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
-	{ "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
-	{ "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
-	{ "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
-	{ "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
-	{ "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
+/* A ROM the game takes, any edition rom.c knows: its slot, its SHA-1, its
+ * copy's name (a Japanese cartridge's is the USA one's, as in
+ * src/launcher/launcher_roms.c: one copy fills the slot), its size and the
+ * name a player knows, "BN5 Double Team DS (USA)". */
+typedef struct { const char *sha1, *file; long size; int slot; char tag[64]; } Known;
+
+/* The copies a slot is filled by */
+static const struct { int slot; const char *file; long size; } copies[] = {
+	{ SLOT_BN6, "bn6g.gba", ROM_SIZE }, { SLOT_BN5, "bn5ds.nds", BN5_DS_SIZE },
+	{ SLOT_BN4, "bn4rs.gba", ROM_SIZE }, { SLOT_BN4, "bn4bm.gba", ROM_SIZE },
 };
 
-/* "not BN6 Gregar or BN5 Double Team DS": the games taken */
-static NSString *other_game(void) {
-	NSMutableArray<NSString *> *names = [NSMutableArray new];
-	for (int i = 0; i < KNOWN; ++i)
-		[names addObject:@(known_rom(i).named)];
-	NSString *last = names.lastObject;
-	[names removeLastObject];
-	return names.count ? [NSString stringWithFormat:@"not %@ or %@", [names componentsJoinedByString:@", "], last] : [NSString stringWithFormat:@"not %@", last];
+/* `name`'s part after the series, "Double Team DS (USA)", behind the game's `tag` */
+static void tag_of(Known *k, const char *tag, const char *name) {
+	const char *game = strchr(name, ':');
+	snprintf(k->tag, sizeof k->tag, "%s %s", tag, game ? game + 2 : name);
 }
 
-/* The ROMs in `bits` by their tags: "BN6 Cybeast Gregar (USA) and BN5 Double Team DS (USA)" */
+/* The edition a header names, a DS cartridge's code at 0x0C, a GBA one's
+ * at 0xAC; false for any other game */
+static bool known_rom(const uint8_t *head, Known *k) {
+	const char *gba = (const char *)head + 0xAC;
+	const RomLayout *bn6 = rom_edition(gba);
+	const XRomLayout *x = xrom_edition((const char *)head + BN5_DS_CODE);
+	if (!x || !x->ds) x = xrom_edition(gba);
+	if (bn6) {
+		*k = (Known){ .slot = SLOT_BN6, .sha1 = bn6->sha1, .file = copies[0].file, .size = ROM_SIZE };
+		tag_of(k, "BN6", bn6->name);
+	} else if (x) {
+		*k = (Known){ .slot = 1 + xrom_of_code(x->code), .sha1 = x->sha1, .file = x->file, .size = x->ds ? BN5_DS_SIZE : ROM_SIZE };
+		tag_of(k, x->tag, x->name);
+	}
+	return bn6 || x;
+}
+#define OTHER_GAME "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"
+#define BN6_NAME "BN6 Cybeast Gregar (USA or Japan)"
+
+/* The games in `bits`: "BN6 Gregar, BN5 and BN4" */
 static NSString *tags_of(unsigned bits) {
 	NSMutableArray<NSString *> *names = [NSMutableArray new];
-	for (int i = 0; i < KNOWN; ++i)
-		if (bits & (1u << i)) [names addObject:@(known_rom(i).tag)];
+	for (int s = 0; s < ROM_SLOTS; ++s)
+		if (bits & (1u << s)) [names addObject:s == SLOT_BN6 ? @"BN6 Gregar" : @(xrom_layout(s - 1)->tag)];
 	NSString *last = names.lastObject;
 	if (names.count < 2) return last ?: @"";
 	[names removeLastObject];
 	return [NSString stringWithFormat:@"%@ and %@", [names componentsJoinedByString:@", "], last];
 }
-#define BN6_NAME "Mega Man Battle Network 6: Cybeast Gregar (USA)"
+
 /* (a pick's folder whose .gba files are in iCloud, not on the phone: they
  * are sent for when there are this few, a ROM folder; a library's are not) */
 #define CLOUD_FETCH 4
@@ -135,10 +118,14 @@ static NSString *changed(Known k) {
 	return [NSString stringWithFormat:@"%s, but changed: patched, trimmed or a bad dump", k.tag];
 }
 
-/* A copy kept in dir already (bn6g.gba, bn5ds.nds) */
-static BOOL kept_file(NSString *dir, const char *file) {
-	NSDictionary *a = [NSFileManager.defaultManager attributesOfItemAtPath:[dir stringByAppendingPathComponent:@(file)] error:nil];
-	return a && a.fileSize == (unsigned long long)(!strcmp(file, "bn5ds.nds") ? BN5_DS_SIZE : ROM_SIZE);
+/* A copy that fills `slot` kept in dir already */
+static BOOL kept_slot(NSString *dir, int slot) {
+	for (size_t i = 0; i < sizeof copies / sizeof *copies; ++i) {
+		if (copies[i].slot != slot) continue;
+		NSDictionary *a = [NSFileManager.defaultManager attributesOfItemAtPath:[dir stringByAppendingPathComponent:@(copies[i].file)] error:nil];
+		if (a && a.fileSize == (unsigned long long)copies[i].size) return YES;
+	}
+	return NO;
 }
 
 /* url read as Files' providers want (coordinated), its path handed to `reader` */
@@ -164,7 +151,7 @@ static RomHead head_of(NSURL *url) {
 	return h;
 }
 
-/* ROM i copied into dir from url, its SHA-1 checked first: nil when it is
+/* ROM k copied into dir from url, its SHA-1 checked first: nil when it is
  * that ROM, unchanged, else why not */
 static NSString *copy_in(NSURL *url, Known k, NSString *dir) {
 	__block NSString *why = @"could not be read";
@@ -173,7 +160,7 @@ static NSString *copy_in(NSURL *url, Known k, NSString *dir) {
 	coordinated(url, ^(NSURL *at) {
 		FILE *f = fopen(at.fileSystemRepresentation, "rb");
 		if (!f) return;
-		size_t size = !strcmp(k.code, "A5TE") ? BN5_DS_SIZE : ROM_SIZE;
+		size_t size = (size_t)k.size;
 		uint8_t *data = malloc(size + 1);
 		size_t n = data ? fread(data, 1, size + 1, f) : 0;
 		fclose(f);
@@ -204,21 +191,17 @@ static BOOL offer(NSURL *url, NSString *name, unsigned want, NSString *dir, CWLo
 	RomHead h = head_of(url);
 	if (h.got < 0) { [l refuse:name why:@"could not be read" battleNetwork:NO]; return NO; }
 	if (h.got < (int)sizeof h.bytes) { [l refuse:name why:@"not a GBA or DS ROM" battleNetwork:NO]; return YES; }
-	BOOL ds = !memcmp(h.bytes + BN5_DS_CODE, "A5TE", 4);
-	const char *code = (const char *)h.bytes + (ds ? BN5_DS_CODE : 0xAC);
-	for (int i = 0; i < KNOWN; ++i) {
-		if (i ? xrom_of_code(code) != i - 1 : memcmp(code, known_rom(0).code, 4)) continue;
-		Known k = edition(i ? xrom_edition(code) : NULL);
-		if (!(want & (1u << i)) || kept_file(dir, known_rom(i).file) ||
-		    (i == 1 + XROM_BN4_RED_SUN_US && kept_file(dir, xrom_edition("B4BE")->file))) { l.had |= 1u << i; return YES; }
-		NSString *why = h.size >= 0 && h.size != (ds ? BN5_DS_SIZE : ROM_SIZE) ? changed(k) : copy_in(url, k, dir);
+	Known k;
+	if (known_rom(h.bytes, &k)) {
+		unsigned bit = 1u << k.slot;
+		if (!(want & bit) || kept_slot(dir, k.slot)) { l.had |= bit; return YES; }
+		NSString *why = h.size >= 0 && h.size != k.size ? changed(k) : copy_in(url, k, dir);
 		if (why) [l refuse:name why:why battleNetwork:YES];
-		else l.kept |= 1u << i;
+		else l.kept |= bit;
 		return YES;
 	}
-	for (size_t k = 0; k < sizeof others / sizeof *others; ++k)
-		if (!memcmp(code, others[k].code, 4)) { [l refuse:name why:@(others[k].why) battleNetwork:YES]; return YES; }
-	[l refuse:name why:other_game() battleNetwork:NO];
+	const RomRefusal *other = rom_other((const char *)h.bytes + 0xAC);
+	[l refuse:name why:other ? @(other->why) : @OTHER_GAME battleNetwork:other != NULL];
 	return YES;
 }
 
@@ -304,8 +287,8 @@ static NSString *words(CWLook *l, BOOL sent) {
 		sent ? @"downloading it. This screen looks again by itself." : @"download it in Files first."];
 	else if (l.cloud.count) [s appendFormat:@"\n%lu ROM files are in iCloud, not on this phone yet: %@", (unsigned long)l.cloud.count,
 		sent ? @"downloading them. This screen looks again by itself." : @"download BN6's in Files first."];
-	for (int i = 1; i < KNOWN; ++i)
-		if ((l.kept | l.had) & (1u << i)) [s appendFormat:@"\n%s is kept, for when BN6 is here.", known_rom(i).tag];
+	unsigned others = (l.kept | l.had) & ~IOS_ROM_BN6;
+	if (others) [s appendFormat:@"\n%@ %s kept, for when BN6 is here.", tags_of(others), others & (others - 1) ? "are" : "is"];
 	return s;
 }
 

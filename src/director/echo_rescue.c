@@ -73,7 +73,7 @@ bool rescue_calls(void) {
  * a quit brings it back, with both the amount and our HP untouched. */
 static bool offer(int hp) {
 	static TextArchive t;
-	char foe[24] = "";
+	char foe[ROM_NAME] = "";
 	if (profile_loss().foe) enemy_name(profile_loss().foe, foe, sizeof foe);
 	bool first = true;
 	ta_begin(&t);

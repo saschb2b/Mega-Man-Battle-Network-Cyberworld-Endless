@@ -162,7 +162,7 @@ static void card(int x, int y) {
 #define CODE_X (NAME_X + 8 * 9)
 static void row(SDL_Rect f, int r) {
 	int y = f.y + 2 + r * row_h();
-	char name[24] = "";
+	char name[ROM_NAME] = "";
 	if (r >= RP.o.n) snprintf(name, sizeof name, "%s", reward_pick_skip_name());
 	else {
 		const PickChoice *c = &RP.o.c[r];
@@ -300,7 +300,7 @@ static void roll_page(int x, int y) {
 static void gift_row(int x, int y, int r) {
 	const PickChoice *c = &RP.o.c[r];
 	bool lit = r == RP.cursor;
-	char name[24];
+	char name[ROM_NAME];
 	if (lit) {
 		fill_rect(x, y + 2, 147, 17, LOOK_NAVY_LO);
 		if (reward_pick_ready()) look_cursor(x + 2, y + 5);
@@ -375,7 +375,7 @@ static void gift_extras(SDL_Rect p, const PickChoice *c) {
 	look_rule(p.x + 5, p.y + 30, p.w - 10, LOOK_INK_SHADE);
 	int x = p.x + 5;
 	for (int i = 0; i < c->more && i < PICK_MORE; ++i) {
-		char name[24];
+		char name[ROM_NAME];
 		chips_name(c->more_id[i], name, sizeof name);
 		int code = c->more_code[i];
 		char mark[2] = { code == CHIP_CODE_STAR ? '*' : (char)('A' + code), 0 };

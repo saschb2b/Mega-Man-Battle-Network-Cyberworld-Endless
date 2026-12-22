@@ -23,8 +23,7 @@
 #include "rom_file.h"
 #include "startup.h"
 
-#define HEAD 0xB0         /* a GBA ROM's header, its game code at 0xAC */
-#define BN6_CODE "BR5E"   /* (rom.c's layout's) */
+#define HEAD 0xB0   /* a GBA ROM's header, its game code at 0xAC */
 
 _Static_assert(SLOTS == 1 + XROM_COUNT && SLOT_BN5 == 1 + XROM_BN5_DS_US && SLOT_BN4 == 1 + XROM_BN4_RED_SUN_US,
 	"a cartridge an extra ROM, in XRomId's order");
@@ -36,8 +35,6 @@ static const char *base_name(const char *path) {
 	if (b && (!a || b > a)) a = b;
 	return a ? a + 1 : path;
 }
-
-static const uint8_t *bytes(int slot) { return slot == SLOT_BN6 ? R.data : XR[slot - 1].data; }
 
 size_t roms_file_size(int slot) { return slot == SLOT_BN5 ? BN5_DS_SIZE : ROM_SIZE; }
 
@@ -69,29 +66,30 @@ static bool write_copy(const char *name, const char *dir, const uint8_t *data, s
 #endif
 
 /* A second valid edition fills the same slot. Compare with the identity
- * on disk, never with the rebased contents of Blue Moon's buffer. */
-static bool verified_extra(const uint8_t *data, size_t size, int slot) {
-	const char *code = (const char *)data + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
-	if (xrom_of_code(code) != slot - 1) return false;
+ * on disk, never with a buffer laid out anew (rebased). */
+static bool verified(const uint8_t *data, size_t size, int slot) {
+	const char *code = (const char *)data + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC), *sha1 = NULL;
+	if (slot != SLOT_BN6) sha1 = xrom_of_code(code) == slot - 1 ? xrom_edition(code)->sha1 : NULL;
+	else if (rom_edition(code)) sha1 = rom_edition(code)->sha1;
 	char hex[41];
+	if (!sha1) return false;
 	sha1_hex(data, size, hex);
-	return !strcmp(hex, xrom_edition(code)->sha1);
+	return !strcmp(hex, sha1);
 }
+
+#if defined(CW_DESKTOP) || CW_SHARE
+/* `file`, a verified cartridge's */
+static bool write_edition(int slot, const char *dir, const uint8_t *file) {
+	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : xrom_edition((const char *)file + (slot == SLOT_BN5 ? BN5_DS_CODE : 0xAC))->file;
+	return write_copy(name, dir, file, roms_file_size(slot));
+}
+#endif
 
 #if CW_SHARE
 ShareKept roms_keep_sent(int slot, const uint8_t *data, size_t n, const char *dir) {
-	char hex[41];
-	if (n != roms_file_size(slot)) return SHARE_WRONG;
-	const char *name = "bn6g.gba";
-	if (slot == SLOT_BN6) {
-		sha1_hex(data, n, hex);
-		if (strcmp(hex, rom_bn6_sha1())) return SHARE_WRONG;
-	} else {
-		if (!verified_extra(data, n, slot)) return SHARE_WRONG;
-		name = xrom_edition((const char *)data + (slot == SLOT_BN5 ? BN5_DS_CODE : 0xAC))->file;
-	}
+	if (n != roms_file_size(slot) || !verified(data, n, slot)) return SHARE_WRONG;
 	cw_mkdir(dir);
-	return write_copy(name, dir, data, n) ? SHARE_KEPT : SHARE_UNWRITTEN;
+	return write_edition(slot, dir, data) ? SHARE_KEPT : SHARE_UNWRITTEN;
 }
 #else
 ShareKept roms_keep_sent(int slot, const uint8_t *data, size_t n, const char *dir) {
@@ -104,15 +102,19 @@ ShareKept roms_keep_sent(int slot, const uint8_t *data, size_t n, const char *di
 #endif
 
 #ifdef CW_DESKTOP
+/* Its buffer no longer holds the file's own bytes: the DS cartridge's, Blue
+ * Moon's and a Japanese one's are laid out for the readers (docs/rom/). */
+static bool rebased(int slot) {
+	if (slot == SLOT_BN6) return R.layout->jp != NULL;
+	return slot == SLOT_BN5 || XR[slot - 1].layout->jp || xrom_blue_moon();
+}
+
 static bool keep_copy(int slot, const char *dir) {
-	bool ds = slot == SLOT_BN5;
-	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : XR[slot - 1].layout->file;
-	if (!ds && (slot != SLOT_BN4 || !xrom_blue_moon())) return write_copy(name, dir, bytes(slot), ROM_SIZE);
-	const XRom *x = &XR[slot - 1];
+	if (!rebased(slot)) return write_edition(slot, dir, slot == SLOT_BN6 ? R.data : XR[slot - 1].data);
 	size_t size = roms_file_size(slot);
 	uint8_t *raw = malloc(size);
-	bool ok = raw && rom_file_read(x->path, raw, size) && !memcmp(raw + (ds ? BN5_DS_CODE : 0xAC), x->layout->code, 4) &&
-		verified_extra(raw, size, slot) && write_copy(name, dir, raw, size);
+	bool ok = raw && rom_file_read(slot == SLOT_BN6 ? R.path : XR[slot - 1].path, raw, size) &&
+		verified(raw, size, slot) && write_edition(slot, dir, raw);
 	free(raw);
 	return ok;
 }
@@ -120,8 +122,7 @@ static bool keep_copy(int slot, const char *dir) {
 
 static bool same_rom(const char *path, int slot, size_t size) {
 	uint8_t *data = malloc(size);
-	bool same = data && rom_file_read(path, data, size) &&
-		(slot == SLOT_BN6 ? !memcmp(data, bytes(slot), ROM_SIZE) : verified_extra(data, size, slot));
+	bool same = data && rom_file_read(path, data, size) && verified(data, size, slot);
 	free(data);
 	return same;
 }
@@ -148,7 +149,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	}
 	const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
 	int x = xrom_of_code(code);
-	int slot = !memcmp(code, BN6_CODE, 4) ? SLOT_BN6 : x >= 0 ? 1 + x : -1;
+	int slot = rom_edition(code) ? SLOT_BN6 : x >= 0 ? 1 + x : -1;
 	if (slot < 0) {
 		int other = refuse_slot(code);
 		if (picked || other >= 0) refused(scan, other, file, refuse_why(code, -1), picked);

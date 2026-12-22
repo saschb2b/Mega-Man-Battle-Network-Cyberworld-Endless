@@ -132,7 +132,6 @@
 #define BN5_LIB_PHASE_LOAD   0x08052FF4u /* ... this load list's entry (0x887E5A10: compressed), copied to OBJ tile 719 on */
 #define BN5_LIB_PHASE_WORDS_PAL 0x087E5500u /* ... OBJ palette 15 and BG palette 14 for the band: PLAYER PHASE's (its digits'
                                          ... colours 11-15 its own), DARKLOID PHASE's the next (0x087E5520) */
-#define BN5_LIB_PHASE_DIGIT  65          /* ... "0" the block's tile 65, a 16x16 OBJ, each digit 4 tiles on */
 #define BN5_LIB_BAND_COLOUR  3           /* the band: BG0 filled with one tile of this colour of BN5_LIB_PHASE_WORDS_PAL, shown */
 #define BN5_LIB_BAND_TOP     56          /* ... in WIN1 from this row, BN5_LIB_BAND_ROWS high, blended over the board (BLDCNT */
 #define BN5_LIB_BAND_ROWS    32          /* ... 0x3F41, BLDALPHA 0x0810: the band whole, the board at half) */

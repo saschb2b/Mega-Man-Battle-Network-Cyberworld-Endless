@@ -517,9 +517,9 @@ static bool game_ready(const Options *o) {
 	const char *fixture = o->headless && devtools_built() ? getenv("CYBERWORLD_TEST_ROMS") : NULL;
 	if (missing && !(fixture && !strcmp(fixture, "partial") && R.data)) {
 		char why[256];
-		snprintf(why, sizeof why, "Add the missing USA ROMs to your ROM folder and restart.\n%s%s%s",
+		snprintf(why, sizeof why, "Add the missing ROMs (USA or Japan) to your ROM folder and restart.\n%s%s%s",
 			missing & ROM_BN6_BIT ? "BN6 Cybeast Gregar (.gba)\n" : "",
-			missing & ROM_X_BIT(XROM_BN5_DS_US) ? "BN5 Double Team DS (.nds)\n" : "",
+			missing & ROM_X_BIT(XROM_BN5_DS_US) ? "BN5 Double Team DS or Twin Leaders DS (.nds)\n" : "",
 			missing & ROM_X_BIT(XROM_BN4_RED_SUN_US) ? "BN4 Red Sun or Blue Moon (.gba)" : "");
 		fprintf(stderr, "%s\n", why);
 		const char *problem = rom_problem();

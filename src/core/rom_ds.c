@@ -16,10 +16,18 @@
 #include "rom_ds_spans.inc"
 #include "rom_ds_links.inc"
 #include "rom_ds_fields.inc"
+#include "rom_ds_jp.inc"
 
 #define ROWS(a) (sizeof (a) / sizeof (a)[0])
 #define EACH(table) for (size_t i = 0; i < ROWS(table); ++i) for (const uint32_t *r = table[i]; r; r = NULL)
 #define HALF(value) put16(d + r[0], (uint16_t)(value))
+
+static const uint32_t us_piece[][3] = { { 0, 0, BN5_DS_SIZE } };
+const RomDs rom_ds_us = { .piece = us_piece, .pieces = ROWS(us_piece), .sdat = BN5_DS_SDAT, .sound_bytes = BN5_DS_SOUND_BYTES,
+	.banks = BN5_DS_BANKS, .calls = BN5_DS_VOICE_COUNT, .view = "293306f8894236ff85231d5847229620aeae090e" };
+const RomDs rom_ds_jp = { jp_piece, jp_words, jp_table, jp_half, ROWS(jp_piece), ROWS(jp_words), ROWS(jp_table), ROWS(jp_half),
+	.sdat = BN5_DS_JP_SDAT, .sound_bytes = BN5_DS_JP_SOUND_BYTES, .banks = BN5_DS_JP_BANKS, .calls = BN5_DS_JP_VOICE_COUNT,
+	.view = JP_VIEW };
 
 /* ARM9 calls through a register with BLX and calls a division routine.
  * The ARM7 core sets LR explicitly, branches with BX and uses BIOS Div.
@@ -67,6 +75,19 @@ static void operands(uint8_t *d) {
 	EACH(ds_compare) HALF(0x2800 | r[1]);
 }
 
+/* The text archives. The USA cartridge's tables are written out, another
+ * edition's come with its text and shift as it was packed. */
+static void texts(uint8_t *d, const RomDs *ds) {
+	if (!ds->texts) EACH(ds_offset) HALF(r[1]);
+	for (unsigned i = 0; i < ds->tables; ++i) {
+		const uint32_t *t = ds->table[i];
+		for (uint32_t k = 0; k < t[1]; ++k) {
+			uint8_t *at = d + t[0] + 2 * k;
+			if (get16(at) >= t[2]) put16(at, (uint16_t)(get16(at) + t[3]));
+		}
+	}
+}
+
 /* The DS stores a card number in place of its two GBA picture pointers.
  * The art is read from the DS banks by the spans above. */
 static void records(uint8_t *d, const uint8_t *chips) {
@@ -92,7 +113,6 @@ static void records(uint8_t *d, const uint8_t *chips) {
 	EACH(ds_end2) put32(d + r[0], UINT32_MAX - 253);
 	EACH(ds_entityEnd) put32(d + r[0], 0xf0);
 	EACH(ds_params) HALF(r[1] | r[2] << 8);
-	EACH(ds_offset) HALF(r[1]);
 	EACH(ds_length) HALF(r[1]);
 	EACH(ds_frame) put32(d + r[0], r[1]);
 	EACH(ds_sprite) put32(d + r[0], r[1] | 1u << 16 | r[2] << 24);
@@ -100,15 +120,19 @@ static void records(uint8_t *d, const uint8_t *chips) {
 	EACH(ds_anim) put32(d + r[0], r[1] | r[2] << 8 | r[3] << 16 | r[4] << 24);
 }
 
-/* Keep only the two source ranges that need a decoder. Spans are
- * sorted on source. No data-dependent reads until the digest matches. */
+/* Keep only the two source ranges that need a decoder. No
+ * data-dependent reads until the digest matches. */
 struct DsSource {
-	size_t first;
+	const RomDs *ds;
 	uint8_t chips[BN5_CHIPS * BN5_DS_CHIP_SIZE];
 	uint8_t sound[BN5_DS_SOUND_BYTES];
 };
 
-DsSource *rom_ds_source(void) { return calloc(1, sizeof(DsSource)); }
+DsSource *rom_ds_source(const RomDs *ds) {
+	DsSource *src = calloc(1, sizeof *src);
+	if (src) src->ds = ds;
+	return src;
+}
 
 static void part(uint8_t *dst, uint32_t start, uint32_t len, const uint8_t *data, uint32_t off, uint32_t end) {
 	uint32_t lo = start > off ? start : off;
@@ -116,15 +140,33 @@ static void part(uint8_t *dst, uint32_t start, uint32_t len, const uint8_t *data
 	if (lo < hi) memcpy(dst + (lo - start), data + (lo - off), hi - lo);
 }
 
-void rom_ds_feed(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t size) {
-	uint32_t end = off + size;
+/* What the USA cartridge holds at [off, end). Spans are sorted on source,
+ * none longer than DS_SPAN_MAX. */
+#define DS_SPAN_MAX 0x2F940u
+static void spans(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t end) {
 	part(view + BN5_DS_VIEW_PICTURE, BN5_DS_CARD_PIX + 157 * 0x540, 0x540, data, off, end);
 	part(src->chips, BN5_DS_CHIPS, sizeof src->chips, data, off, end);
-	part(src->sound, BN5_DS_SDAT, sizeof src->sound, data, off, end);
-	for (size_t i = src->first; i < ROWS(ds_span) && ds_span[i][0] < end; ++i) {
-		const uint32_t *r = ds_span[i];
+	size_t lo = 0, hi = ROWS(ds_span);
+	while (lo < hi) {
+		size_t mid = (lo + hi) / 2;
+		if (ds_span[mid][0] + DS_SPAN_MAX <= off) lo = mid + 1;
+		else hi = mid;
+	}
+	for (; lo < ROWS(ds_span) && ds_span[lo][0] < end; ++lo) {
+		const uint32_t *r = ds_span[lo];
 		if (r[1] < ROM_SIZE && r[2] <= ROM_SIZE - r[1]) part(view + r[1], r[0], r[2], data, off, end);
-		if (i == src->first && r[0] + r[2] <= end) ++src->first;
+	}
+}
+
+void rom_ds_feed(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t size) {
+	const RomDs *ds = src->ds;
+	uint32_t end = off + size;
+	part(src->sound, ds->sdat, ds->sound_bytes, data, off, end);
+	for (unsigned i = 0; i < ds->texts; ++i) part(view + ds->words[i][1], ds->words[i][0], ds->words[i][2], data, off, end);
+	for (unsigned i = 0; i < ds->pieces; ++i) {
+		const uint32_t *p = ds->piece[i];
+		uint32_t lo = p[0] > off ? p[0] : off, hi = p[0] + p[2] < end ? p[0] + p[2] : end;
+		if (lo < hi) spans(src, view, data + (lo - off), p[1] + (lo - p[0]), p[1] + (hi - p[0]));
 	}
 }
 
@@ -245,13 +287,15 @@ static bool portraits(uint8_t *view) {
 }
 
 bool rom_ds_prepare(uint8_t *view, const DsSource *src) {
-	if (src->first != ROWS(ds_span)) return false;
+	const RomDs *ds = src->ds;
 	calls(view);
 	operands(view);
 	records(view, src->chips);
+	texts(view, ds);
+	for (unsigned i = 0; i < ds->halves; ++i) put16(view + ds->half[i][0], (uint16_t)ds->half[i][1]);
 	EACH(ds_call) if (!thumb_bl_write(view, r[0], 0, r[1])) return false;
 	put16(view + BN5_CHIP_ICON_PAL + 18, 8 * 0x421);   /* grey outline in the BN6 palette */
-	return portraits(view) && rom_ds_music(view, src->sound);
+	return portraits(view) && rom_ds_music(view, src->sound, ds);
 }
 
 #ifdef __PSP__

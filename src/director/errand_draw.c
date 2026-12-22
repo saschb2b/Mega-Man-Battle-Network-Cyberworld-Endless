@@ -375,7 +375,7 @@ static void parcel(const CafeGame *g, int x, int y) {
 static void shelf(const CafeGame *g, int x, int y, int i) {
 	bool focus = g->shop.covered && !g->finish && i == g->shop.choice;
 	int chip = stock(g, i), t = g->age;
-	char name[16];
+	char name[ROM_NAME];
 	chips_name(chip, name, sizeof name);
 	x += 42 + i * 78;
 	y += focus ? 83 + g->shop.fold / 3 : 87;
