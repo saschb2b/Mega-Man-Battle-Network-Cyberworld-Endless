@@ -48,6 +48,10 @@
 /* Two of BN6's songs a run gives a place of its own (docs/multirom/bn6-gaps.md, Music) */
 #define BN6_SONG_SORROW       0x0D        /* bn6f's SONG_SAD: BN6's sad scenes (its opening in ACDC Town): a lost run's summary on the title */
 #define BN6_SONG_SHOWDOWN     0x22        /* bn6f's SONG_CROSSOVER_BATTLE: the music byte of BN6's story record 0, no other battle's: Chaud's netbattle */
+/* ... and the cafe's small games (src/director/cafe_music.c; where each plays: docs/game/pet.md, The Jukebox) */
+#define BN6_SONG_SKY_TOWN     0x07        /* group 0x05's first map */
+#define BN6_SONG_ROBOT_CONTROL 0x10       /* group 0x80, Robot Control Comp */
+#define BN6_SONG_FANFARE      0x1F        /* a battle's win, by its options, else Victory 0x19 */
 /* the five words that name the table, one a routine of the sound engine's that takes a song's number (m4aSongNumStart,
  * StartOrChange, StartOrContinue, Stop and Continue, in the library's order: each ldr r1,=table; lsls r0,#16; lsrs r0,#13;
  * adds r0,r1, no bound on the number): song_table.h points them at the grown copy */

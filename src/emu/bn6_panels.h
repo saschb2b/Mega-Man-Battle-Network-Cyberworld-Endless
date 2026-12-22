@@ -229,6 +229,8 @@
 #define BN6_PANEL_DRAW_ANIMATED 0x0800C5E6u /* the panels' draw, past its palette step (ldr r7,[pc,#0x2e4]): the palettes as they will be shown */
 #define BN6_PANEL_TILES       0x086DDA1Cu /* the tile table: 32 bytes per type x 6 + alliance x 3 + row - 1 (5x3 BG map entries), BN6_PANEL_TYPES types; */
 #define BN6_PANEL_TILES_REF   0x0800C07Cu /* ... its one literal (0x0800C060's ldr r6) */
+#define BN6_PANEL_LIP         13          /* ... past its types two highlights (entries 78, 79), then the field's front edge, 80 yours and 81 the foes':
+                                           * read as this type, alliance 0 row 2 and alliance 1 row 0 */
 #define BN6_PANEL_TILESET     0x086DBB24u /* the panels' tiles (LZ77), 498 of them to VRAM from tile 0xA3 (0x06001460), BG2's char base 0; */
 #define BN6_PANEL_TILESET_REF 0x0800761Cu /* ... its one literal (0x080075E2's ldr r0); tiles 0x295-0x3FF free in a battle */
 #define BN6_TILE_PANELS       0xA3        /* ... the first tile they take, */

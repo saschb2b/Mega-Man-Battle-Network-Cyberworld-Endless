@@ -773,10 +773,18 @@ Advance list), against the ROM:
   [rescue drill](../game/last-one-back.md#take-a-side) on seed 2 and
   the first round of [Guts Quake](../game/netcafe.md#guts-quake).
   Whole frames matched byte for byte between Red Sun and Blue Moon.
-  We sampled every four ticks for the drill (69 frames per side),
-  every six for the original bout (75 frames) and every two for
-  the new rhythm game (288 frames). Both editions use the same
+  We sampled every four ticks for the drill (69 frames per side) and
+  took every frame of the bout from its title to the wipe back into
+  the café (722), one blow missed on purpose. The sound of the visit
+  matched sample for sample. Both editions use the same
   [Navi entry and animation](../rom/world.md).
+- *How does GutsMan's hammer bring the rocks down in BN4?*
+  **Verified** on 22 December 2026 in Red Sun's
+  [code](../rom/bn4.md#gutsmans-hammer) and on screen. He swings for
+  40 ticks. Halfway through the floor quakes with a sound of its own
+  and the panels crack. The rocks spawn 30 ticks later, 160 pixels up,
+  fall faster and faster, strike from 30 pixels and break in two with
+  a second sound.
 - *BN4's element chips AquaPowr, WoodPowr and ThunPlus raise no chip's
   damage; FirePlus lays grass* (11 November 2026): **verified** in Red
   Sun (USA) `B4WE`, by experiment and by the code. BN4's own battle run

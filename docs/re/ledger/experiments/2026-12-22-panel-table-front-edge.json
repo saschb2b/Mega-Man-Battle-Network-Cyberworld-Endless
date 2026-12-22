@@ -1,0 +1,8 @@
+{
+  "feature": "NetCafe visitors",
+  "date": "2026-12-22",
+  "name": "The field’s front edge in Gregar’s panel table",
+  "result": "The table at 0x086DDA1C goes on after its 13 types. Entries 78 and 79 are two highlights in palette bank 4, 80 and 81 the front edge of each side. A battle field’s BG map has the same tiles under its front row.",
+  "meaning": "A field drawn outside a battle gets its real front edge from the same table.",
+  "link": "../rom/bn5-world.md"
+}
