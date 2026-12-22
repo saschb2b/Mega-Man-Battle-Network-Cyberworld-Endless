@@ -4,8 +4,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* US Double Team DS only, after the full cartridge digest matches. */
-bool rom_ds_music(uint8_t *view, const uint8_t *sdat);
+#include "rom_ds.h"
+
+/* After the full cartridge digest matches. */
+bool rom_ds_music(uint8_t *view, const uint8_t *sdat, const RomDs *ds);
 
 /* Only the index survives cartridge preparation. Each gate is a wait
  * in DS sequence ticks, zero plays a one-shot wave through its end. */
@@ -27,6 +29,7 @@ typedef struct {
 typedef struct {
 	DsSpan voices, stream;
 	const DsCall *calls;
+	int count;
 } DsRecordings;
 
 const DsRecordings *rom_ds_recordings(void);

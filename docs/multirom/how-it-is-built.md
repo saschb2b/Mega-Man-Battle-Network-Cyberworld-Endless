@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "How it is built"
 description: "Extra ROMs found by game code and SHA-1 (`src/core/rom.c`), their maps learned and tile sets copied into BN6's free space (BN4's 256-colour ones shown so), areas dressed by `run_dress` or held for review, songs copied by `xsong.c`, and the extra ROMs offered on each platform (BN4's whole since 5 November 2026)."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # How it is built
@@ -12,13 +12,18 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:13:53Z }
    their header's game code and SHA-1, read and never run
    (`xrom_find`). Each has its layout (`XRomLayout`): its tables, found by
    their structure (`tools/rom_tables.py`) and noted in [ROM data](../rom/overview.md).
-   Both US BN4 editions share one id and one set of area, chip and save
+   Every edition of BN4 shares one id and one set of area, chip and save
    numbers. The first valid file fills it. `xrom_edition` selects its exact
    code, hash, file name and native layout. For [Blue Moon](../rom/bn4.md#blue-moon),
    `rom_blue_prepare` puts only the shared installers' reads in Red Sun
    coordinates in memory. Desktop imports keep the verified original.
    The browser and phones also keep the original under `bn4bm.gba`.
    The cartridge label is cobalt for Blue Moon and red for Red Sun.
+   A Japanese cartridge fills its game's slot the same way. It is laid out
+   in memory at the USA edition's addresses before anything reads it
+   (`rom_jp_prepare`, BN5's by the DS loader), so nothing below asks for the
+   region ([The Japanese cartridges](../rom/japan.md)). `rom_edition` and
+   `xrom_edition` say which it was where a name is shown and online.
    An area can still be held alone (`NetAreaDef.held`, the walk's gate), which `run_dress` passes
    over.
 2. **A map from any of them** (`area_src_load_x`): the map reader takes

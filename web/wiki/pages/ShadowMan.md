@@ -6,7 +6,7 @@ sources: docs/game/bosses/bn5-navis.md, docs/multirom/navis.md, docs/game/team-p
 infobox:
   Kind: Guardian
   Game: Battle Network 5
-  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS
   Card: Blade of the Shadows
   Guards: [[Oran_Area]], for [[Green_Area]]
   Acts: 2 and 3; the deep acts' pool

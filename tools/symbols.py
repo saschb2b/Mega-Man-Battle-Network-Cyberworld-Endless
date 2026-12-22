@@ -41,6 +41,8 @@ import os
 import re
 import sys
 
+import rom_rows
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = 'docs/symbols'
 FULL = '.build/symbols'           # the full map: never committed
@@ -352,14 +354,18 @@ def split_top(text):
     return parts
 
 
-def slots(fields, text, at, prefix=''):
+def slots(fields, text, at, prefix='', macro=lambda name: None):
     """(name, C type, value text, its offset in the file, comment) of each
     scalar an initializer gives a struct's fields: positional elements in
-    the fields' order, or .name = designated ones; arrays as name.0, name.1."""
+    the fields' order, or .name = designated ones; arrays as name.0, name.1;
+    a macro's own elements."""
     out = []
     for k, (part, off) in enumerate(split_top(text)):
         part_at = at + off + len(part) - len(part.lstrip())
         part = part.strip()
+        if shared := re.fullmatch(r'\w+', part) and macro(part):
+            out += slots(fields, *shared, prefix, macro)
+            continue
         dm = re.match(r'\.(\w+)\s*=\s*', part)
         if dm:
             field = next((f for f in fields if f[0] == dm.group(1)), None)
@@ -370,7 +376,7 @@ def slots(fields, text, at, prefix=''):
             continue
         name, ctype, count, comment = field
         if isinstance(ctype, list):
-            out += slots(ctype, part[1:-1], part_at + 1, prefix + name + '.')
+            out += slots(ctype, part[1:-1], part_at + 1, prefix + name + '.', macro)
         elif count is not None and part.startswith('{'):
             for j, (sub, soff) in enumerate(split_top(part[1:-1])):
                 out.append((f'{prefix}{name}.{j}', ctype, sub.strip(), part_at + 1 + soff + len(sub) - len(sub.lstrip()), comment))
@@ -391,7 +397,7 @@ def layout_symbols(game):
         depth += {'{': 1, '}': -1}.get(src[end], 0)
         end += 1
     info, syms = {}, {}
-    for name, ctype, text, at, comment in slots(fields, src[begin:end - 1], begin):
+    for name, ctype, text, at, comment in slots(fields, src[begin:end - 1], begin, macro=lambda m: rom_rows.macro(src, m)):
         if name in ('name', 'sha1', 'code'):
             info[name] = text.strip('"')
         if game['key'] == 'bn5' and name == 'song_table':

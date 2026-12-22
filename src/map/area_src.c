@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "area_jp.h"
 #include "bn5_liberation.h"
 #include "bn6_map.h"
 #include "bytes.h"
@@ -60,6 +61,8 @@ static uint32_t group_slot(uint32_t rw_table, uint32_t net_table, int group) {
 	return group - 0x80 < src.net_groups ? net_table + (uint32_t)(group - 0x80) * 4 : 0;
 }
 
+
+static bool japanese(const AreaSrc *a) { return a->rom == SLOT_BN6 && rom_bn6_japanese(); }
 
 /* A map's tile graphics (as the game loads them to VRAM) and colours. */
 static uint8_t *map_gfx(uint32_t ts, uint32_t pal, uint32_t colors[256]) {
@@ -190,6 +193,7 @@ static bool decode_tiles(AreaSrc *a, bool draw) {
 		for (size_t i = 0; i < cells; ++i) a->tile[l][i] = (uint16_t)(m[(l * cells + i) * 2] | m[(l * cells + i) * 2 + 1] << 8);
 	}
 	free(m);
+	if (japanese(a)) area_jp_tiles(a);
 	if (!draw) return a->layers != 0;
 #ifdef __PSP__
 	if (scratch_planes(a, cells * 64)) return draw_map(a, ts, pal, tm);
@@ -362,6 +366,7 @@ static void decode_coords(AreaSrc *a) {
 			cc->value = sh[1];
 			cc->height = sh[2];
 			cc->type = sh[3];
+			if (s == 3 && japanese(a) && area_jp_lane(a, cc)) --a->nsec[s];
 		}
 	}
 	free(d);

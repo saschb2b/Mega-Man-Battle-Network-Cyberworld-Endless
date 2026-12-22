@@ -9,6 +9,8 @@ LOST = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile'
 # (the short net's last layer, the Cybeast's Nest, its foes at 1 HP: its fall wins the run)
 WON = 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --setup short --run-depth 10 --dev onehit,god,hp=1000'
 MENU = ('repeat', 'press START; wait 40', 'title=menu')
+ALL_MARKS = ('gregar:6,1,30,23 std:37,4,29,16 mega:67,4,30,16 giga:98,4,29,16 pa:128,4,27,16 '
+             'bass:156,4,16,16 protoman:173,2,28,21 s:202,4,31,17')
 NEXT = [   # the way on from the title: NEW GAME, the setup (a profile with a run behind it), the next run
     MENU,
     ('expect', 'saved=0'),                        # the run is over: no CONTINUE
@@ -99,7 +101,20 @@ MANY = {
         ('expect', 'fightkind=won'),
         ('expect', 'opened~the endless net'),
     ]),
+    # BN6's marks on the title, each whole (where its pixels stand, and their size), in one row above the logo,
+    # whose emblem begins at y 25; away while the menu or a notice is up
     'the-marks-option': dict(START='--scene title --marks 1FE', STEPS=[
         ('expect', 'marks=1fe'),
+        ('expect', 'markrow=' + ALL_MARKS),
+        MENU,
+        ('expect', 'markrow=none'),
+        ('do', 'press B; wait 10'),
+        ('expect', 'markrow=' + ALL_MARKS),
+    ]),
+    'the-marks-in-the-middle': dict(START='CYBERWORLD_UPDATE_PENDING=0.1.0 --scene title --marks 188', STEPS=[
+        ('do', 'wait 60'),
+        ('expect', 'markrow=none'),               # (the last update's notice in their row)
+        ('do', 'wait 200'),
+        ('expect', 'markrow=gregar:73,1,30,23 bass:111,4,16,16 s:135,4,31,17'),
     ]),
 }

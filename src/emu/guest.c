@@ -252,9 +252,10 @@ bool guest_start(int xrom) {
 	if (ready || failed) return ready && G == g;   /* (one game a process) */
 	failed = true;
 	if (!g) return false;
-	/* The differential's guest executes an original Red Sun ROM. Blue
-	 * Moon's prepared buffer and Double Team DS only supply data to the BN6 installers. */
-	if (!XR[xrom].data || (g == &bn4 && xrom_blue_moon())) return false;
+	/* The differential's guest executes an original Red Sun ROM. Blue Moon's
+	 * and a Japanese cartridge's prepared buffers and Double Team DS only
+	 * supply data to the BN6 installers. */
+	if (!XR[xrom].data || (g == &bn4 && (xrom_blue_moon() || XR[xrom].layout->jp))) return false;
 	G = g;
 	emu_log_quiet();
 	if (!core_make(xrom)) return false;

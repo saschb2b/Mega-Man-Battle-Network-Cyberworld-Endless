@@ -42,7 +42,9 @@ def pet(row):
 def use(hp):
     return [
         ('repeat', 'press A; wait 40', 'choice=1/2'),
-        ('do', 'press A; wait 145; press A; wait 60'),
+        ('do', 'press A; wait 6'),
+        ('repeat', 'wait 10; press A; wait 60', f'hp={hp}', 6),      # (a box counts its options while it still types them)
+        ('repeat', 'wait 60; press A; wait 60', 'chat=closed', 6),   # (one is taken away as its words close)
         ('expect', f'hp={hp}'),
         ('expect', 'subchips~minienrg 0 fullenrg 0'),
         ('expect', 'halfenrg=0'),

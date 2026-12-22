@@ -35,7 +35,7 @@ static void tally(FitTally *t, const char *kind, int id, const char *name, const
 int pick_fit_run(const char *spec) {
 	bool all = spec && !strcmp(spec, "all");
 	FitTally t = { 0 };
-	char text[256], name[24];
+	char text[256], name[ROM_NAME];
 	printf("pick-fit: the information box holds %d lines whole\n", reward_pick_info_room());
 	for (int p = 1; p < 64; ++p) {
 		if (!navicust_about(p)) continue;

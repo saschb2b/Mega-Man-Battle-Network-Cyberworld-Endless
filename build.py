@@ -233,7 +233,7 @@ def default_rom_dir():
     return os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
 
 
-ROM_INSTRUCTIONS = ('Copy your three unmodified US ROMs into this folder.\n'
+ROM_INSTRUCTIONS = ('Copy your three unmodified ROMs into this folder, each the USA or the Japanese version.\n'
                     'Mega Man Battle Network 6: Cybeast Gregar (.gba)\n'
                     'Mega Man Battle Network 5: Double Team DS (.nds)\n'
                     'Mega Man Battle Network 4: Red Sun or Blue Moon (.gba, either edition)\n')
@@ -886,9 +886,9 @@ def deb():
                 'Description: roguelike on Mega Man Battle Network 6\n'
                 ' Every run builds a new net in the style of Mega Man Battle Network 6\n'
                 ' and the game runs it: its battles, chips, Navis and music. It needs the\n'
-                ' player\'s own US ROMs of BN6 Cybeast Gregar, BN5 Double Team DS and BN4\n'
-                ' Red Sun or Blue Moon. No game data is included. Unofficial, not affiliated\n'
-                ' with Capcom.\n')
+                ' player\'s own ROMs (USA or Japan) of BN6 Cybeast Gregar, BN5 Double Team DS\n'
+                ' and BN4 Red Sun or Blue Moon. No game data is included. Unofficial, not\n'
+                ' affiliated with Capcom.\n')
     os.chmod(os.path.join(root, 'DEBIAN', 'control'), 0o644)
     out = os.path.join(RELEASE, DEB_NAME)
     if os.name == 'nt':
@@ -1822,7 +1822,7 @@ SCREENSHOTS = [
     # (a won short net's summary: the run, then the records and what it opened)
     ('summary', ['--scene', 'summary', '--setup', 'short', '--run-depth', '10', '--input', '100:,4:A,36:'],
      [(90, 'summary'), (139, 'summary-records')], {}),
-    ('marks', ['--scene', 'title', '--marks', '18A'], [(80, 'marks')], {}),
+    ('marks', ['--scene', 'title', '--marks', '1FA'], [(80, 'marks')], {}),
     # (issue #104: the statistics' question at a first start, the data folder fresh)
     ('stats-ask', ['--dev', 'statistics=ask'], [(100, 'stats-ask')], {}),
     # (seed 7's layer 3 walks straight to BlastMan's arena, then the first

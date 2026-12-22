@@ -396,7 +396,7 @@ static void board_posts(SquareFacts *f, const OnlineSnapshot *s) {
 			const char *name = NULL;
 			for (size_t k = 0; !mine && k < s->peer_count; ++k) if (s->peers[k].id == all[i].player) name = s->peers[k].name;
 			if (!mine && !name) continue;
-			char chip[24];
+			char chip[ROM_NAME];
 			chips_name(all[i].have.id, chip, sizeof chip);
 			snprintf(f->posts[f->nposts].chip, sizeof f->posts[0].chip, "%s %c", chip, all[i].have.code == 26 ? '*' : 'A' + all[i].have.code);
 			f->posts[f->nposts].name = name;

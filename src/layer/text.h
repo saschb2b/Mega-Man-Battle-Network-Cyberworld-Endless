@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 #define TEXT_MAX_SCRIPTS 48   /* (the Net Square's L chat takes 35: its twelve emotes, issue #176) */
-#define TEXT_MAX_BYTES 4096
+#define TEXT_MAX_BYTES 5500   /* (a layer's words, 3100 at most, are half as long again on a Japanese BN6: two bytes a small letter) */
 
 typedef struct {
 	uint8_t buf[TEXT_MAX_BYTES];
@@ -17,12 +17,13 @@ typedef struct {
 } TextArchive;
 
 void ta_begin(TextArchive *t);
-/* `s` in the game's charmap, at most `max` bytes; returns how many. */
+/* `s` (rom_text.h's strings) in the game's codes, at most `max` bytes;
+ * returns how many. */
 int ta_encode(const char *s, uint8_t *out, int max);
 /* Starts the next script; returns its index. */
 int ta_script(TextArchive *t);
 void ta_bytes(TextArchive *t, const uint8_t *b, int n);
-/* ASCII text; '\n' breaks the line. */
+/* `s`; '\n' breaks the line. */
 void ta_text(TextArchive *t, const char *s);
 void ta_open(TextArchive *t);            /* E8 00: open the chat box */
 void ta_wait(TextArchive *t);            /* E7 00: wait for A */

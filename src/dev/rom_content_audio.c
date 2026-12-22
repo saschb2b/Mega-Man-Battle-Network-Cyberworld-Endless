@@ -158,13 +158,13 @@ static bool recording(int id) {
 
 static bool ds_recordings(FILE *out) {
 	bool stream = recording(0);
-	int voices = 0;
-	for (int i = 1; i <= DS_CLIP_CALLS; ++i) {
+	int voices = 0, calls = ds_clip_calls();
+	for (int i = 1; i <= calls; ++i) {
 		if (recording(i)) ++voices;
 		else fprintf(out, "BN5 voice %d failed playback\n", i);
 	}
-	fprintf(out, "BN5 sound test %d/%d calls audible, %d/1 stereo stream complete\n", voices, DS_CLIP_CALLS, stream);
-	return stream && voices == DS_CLIP_CALLS;
+	fprintf(out, "BN5 sound test %d/%d calls audible, %d/1 stereo stream complete\n", voices, calls, stream);
+	return stream && voices == calls;
 }
 
 /* Check the entries the game installs first, then exercise the other

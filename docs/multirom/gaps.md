@@ -3,7 +3,7 @@ type: Status
 title: "What is not ported yet"
 description: "The audit of 9 November 2026: what BN5 Team Colonel's ROM holds that a run does not use yet, kind by kind (areas, families, Navis, Souls, DarkChips, chips and Program Advances, NaviCust programs, Liberation, songs, bystanders and towns, finds), each verified and sized, BN4 Red Sun's open phases beside them, and a ranked list for a content-filler version."
 tags: [multirom, bn5, bn4, status]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:33:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
 sources:
   - id: bn5-rom
     resource: "Mega Man Battle Network 5: Team Colonel (USA), SHA-1 5f472f78d8de2df01d5039e045c043cb40969a39, read through tools/xrecipe.py's readers by scratch scripts (not in git)"
@@ -183,14 +183,15 @@ a run](music.md); [the PET](../game/pet.md)). Not in a run, by BN5's
 own callers ([BN5's maps, songs, text and
 objects](../rom/bn5-world.md), Where BN5 plays its songs):
 
-- the towns' 0x03, 0x04, 0x05 and 0x0C, waiting on a town (below);
+- the towns' 0x03, 0x04, 0x05, 0x07, 0x08, 0x09, 0x0B and 0x0C, waiting
+  on a town (below);
 - weighed and left out: 0x02, 0x06, 0x0D, 0x0E, 0x17, 0x23;
 - started by BN5 and never weighed: 0x19 and 0x1F (a battle's win, 0x19
-  where the options' bit 2 is set), 0x10 (its first comp's map list),
-  0x01, 0x0B, 0x0F, 0x1A, 0x1B, 0x1D, 0x1E. The win's song after a battle
+  where the options' bit 2 is set), its five comps' 0x10, 0x11, 0x12,
+  0x20 and 0x21,
+  0x01, 0x0F, 0x1A, 0x1B, 0x1D, 0x1E. The win's song after a battle
   on BN5's areas is the felt one: **S**, a hook like the one-turn win's
-  (`BN6_WIN_SONG`); 0x10 comes with BN5's comps;
-- never started by BN5 itself: 0x07, 0x08, 0x09, 0x11, 0x12, 0x20, 0x21.
+  (`BN6_WIN_SONG`); the comps' come with BN5's comps.
 
 ## Bystanders and towns
 

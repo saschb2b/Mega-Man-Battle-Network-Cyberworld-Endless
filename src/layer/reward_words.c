@@ -109,7 +109,7 @@ static void give(TextArchive *t, const ScriptsReward *r, int kind) {
 static void reward_items(TextArchive *t, const ScriptsReward *r, bool *first, bool capped) {
 	const char *thing[4];
 	int kind[4], n = 0;
-	char hp[24], chip[32];
+	char hp[24], chip[ROM_NAME_CODE];
 	if (r->cross) { kind[n] = GOT_CROSS; thing[n++] = r->cross; }
 	/* At the cap omit the HPMemory. Only a route without a trip home
 	 * needs its heal here, as on the way to a second fight in the Nest. */

@@ -6,7 +6,7 @@ sources: docs/GUIDE.md, docs/code/platforms.md, docs/code/builds.md, docs/engine
 redirects: Install
 hatnote: For the ROM files themselves, see [[ROMs]]. For building the game from its source, see [[Building]].
 ---
-**Installation** differs by system: Cyberworld Endless runs on fourteen of them, each with a download of its own, and every one needs the player's own [[ROMs|ROM]] of *Mega Man Battle Network 6: Cybeast Gregar* (USA). This page lists them by kind; each system's page has its steps.
+**Installation** differs by system: Cyberworld Endless runs on fourteen of them, each with a download of its own, and every one needs the player's own [[ROMs]] of BN6 Cybeast Gregar, BN5 Double Team DS and BN4 Red Sun or Blue Moon. This page lists them by kind; each system's page has its steps.
 
 ![The ROMs screen, a computer's first start](shots/launcher-desktop.png)
 

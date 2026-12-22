@@ -21,7 +21,7 @@ infobox:
 ## インストール
 
 1. [ダウンロードページ](site:download/)の`cyberworld-endless-psp.zip`を、メモリースティックのルートに展開します。ゲームは`PSP/GAME/cyberworld-endless/`に入ります（PSP goの本体メモリでは`ef0:/PSP/GAME/`）。
-2. 北米版のGregar、Double Team DS、Red SunまたはBlue Moonの3本のROMを`PSP/GAME/cyberworld-endless/rom/`に置きます。
+2. エグゼ6 グレイガ、エグゼ5 DS、エグゼ4（レッドサン または ブルームーン）の3本のROMを`PSP/GAME/cyberworld-endless/rom/`に置きます。
 3. XMBの「ゲーム」、「メモリースティック」から起動します。
 
 ## ROMとセーブ

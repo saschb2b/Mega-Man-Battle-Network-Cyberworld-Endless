@@ -6,35 +6,39 @@
   "original_platform": "gba",
   "type": "emulator",
   "license": "MIT",
-  "description": "A roguelike for Mega Man Battle Network 6: a new net every run, with viruses, Navis and chips from BN4, BN5 and BN6, and NetBattles in the online Net Square. It plays BN6 in a built-in GBA core and needs your own BN6 Cybeast Gregar, BN5 Double Team DS and BN4 Red Sun or Blue Moon, all USA.",
+  "description": "A roguelike for Mega Man Battle Network 6: a new net every run, with viruses, Navis and chips from BN4, BN5 and BN6, and NetBattles in the online Net Square. It plays BN6 in a built-in GBA core and needs your own BN6 Cybeast Gregar, BN5 Double Team DS and BN4 Red Sun or Blue Moon, each the USA or the Japanese version.",
   "genres": ["rpg", "action"],
   "dual_screen": true,
   "asset_pattern": "(?i)^cyberworld-endless\\.apk$",
   "assets": [
     {
       "id": "bn6",
-      "label": "Mega Man Battle Network 6: Cybeast Gregar ROM (USA, GBA)",
+      "label": "Mega Man Battle Network 6: Cybeast Gregar ROM (USA or Japan, GBA)",
       "accepted": [
-        { "sha1": "89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6", "label": "USA", "format": "gba" }
+        { "sha1": "89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6", "label": "USA", "format": "gba" },
+        { "sha1": "48472efa4657db47cd3b6d146d9fe9fe730c4439", "label": "Rockman EXE 6 Gregar (Japan)", "format": "gba" }
       ],
       "delivery": { "mode": "in_app_picker" },
-      "instructions_md": "Save BN6, BN5 and BN4 into one folder. Cyberworld opens on its ROMs screen: tap BN6's slot and choose that folder. Cybeast Falzar and other regions don't work."
+      "instructions_md": "Save BN6, BN5 and BN4 into one folder. Cyberworld opens on its ROMs screen: tap BN6's slot and choose that folder. Cybeast Falzar and the European version don't work."
     },
     {
       "id": "bn5",
-      "label": "Mega Man Battle Network 5: Double Team DS ROM (USA, DS)",
+      "label": "Mega Man Battle Network 5: Double Team DS ROM (USA or Japan, DS)",
       "accepted": [
-        { "sha1": "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "label": "Double Team DS (USA)", "format": "nds" }
+        { "sha1": "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "label": "Double Team DS (USA)", "format": "nds" },
+        { "sha1": "91c0e8cbab2b1887e73f9f0275514965f51f29b8", "label": "Rockman EXE 5 DS Twin Leaders (Japan)", "format": "nds" }
       ],
       "delivery": { "mode": "in_app_picker" },
       "instructions_md": "Save it into the same folder as BN6. The GBA editions, Team Colonel and Team ProtoMan, can't fill this slot."
     },
     {
       "id": "bn4",
-      "label": "Mega Man Battle Network 4: Red Sun or Blue Moon ROM (USA, GBA)",
+      "label": "Mega Man Battle Network 4: Red Sun or Blue Moon ROM (USA or Japan, GBA)",
       "accepted": [
         { "sha1": "a97e96a7da03abd70f7953328e511b9fa29179f1", "label": "Red Sun (USA)", "format": "gba" },
-        { "sha1": "5e017c803ddc768efb8010314b46bc17e9757f71", "label": "Blue Moon (USA)", "format": "gba" }
+        { "sha1": "5e017c803ddc768efb8010314b46bc17e9757f71", "label": "Blue Moon (USA)", "format": "gba" },
+        { "sha1": "7efe1b77c39b58e1400af5392bec313003fa7861", "label": "Rockman EXE 4 Red Sun (Japan)", "format": "gba" },
+        { "sha1": "c4302ada1ff652c740dff51df6dec801fd5b7854", "label": "Rockman EXE 4 Blue Moon (Japan)", "format": "gba" }
       ],
       "delivery": { "mode": "in_app_picker" },
       "instructions_md": "Either edition works. Save it into the same folder as BN6."

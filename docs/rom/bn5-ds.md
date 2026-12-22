@@ -3,7 +3,7 @@ type: ROM Map
 title: "Double Team DS and the BN5 slot"
 description: "How the US Double Team DS cartridge supplies the BN5 slot, which bytes match Team Colonel and how to verify the differences."
 tags: [rom, bn5, multirom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T01:24:01Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
 sources:
   - id: ds
     resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
@@ -15,8 +15,8 @@ sources:
 
 # Double Team DS and the BN5 slot
 
-**Double Team DS (USA)** is the only cartridge that fills the
-[BN5 slot](../multirom/status.md). The launcher identifies the 32 MiB
+**Double Team DS (USA)** or its Japanese edition, [Twin Leaders](#twin-leaders-japan),
+fills the [BN5 slot](../multirom/status.md). The launcher identifies the 32 MiB
 `A5TE` image by SHA-1 `251ac54ed93e680a64b2fc51f2b806d6b768acfc`.
 One cartridge supplies both teams. The GBA Team Colonel image is a
 development reference for the battle comparisons and the addresses
@@ -41,6 +41,7 @@ ranges with the GBA reference. Nothing from either game is written out.
 | Liberation Order Points, `BN5_DS_LIB_HUD_DIGITS` and `BN5_DS_LIB_HUD_MASKS` | Searching A5TE for Team Colonel's ten 32-byte digits at `0x7E4704` and the first 68 bytes of the bar table at `0x53240` gives one match each, at `0x15DCE00` and `0x111C14` respectively. | Run `tools/bn5_ds.py`. For each count from zero to eight, compare the prepared digit at `0x7E4704 + 32 × count` and the four-byte mask at `0x53240 + 8 × count` with Team Colonel. The previous spans missed both reads at one point. |
 | Chip art | 244 of 244 icon ranges match in ARM9. 154 of 155 picture ranges and 293 of 294 palette ranges match in the DS card banks. The remaining palette occurs elsewhere. No exact match anywhere for the picture shared by GBA ids 315–317. | Follow all 424 GBA chip records, once per distinct source pointer per field. Compare icons against ARM9 (offset `0x4000`, size `0x160D78`, header fields `0x20` and `0x2C`), pictures and palettes against `data/rom/c/card_pix.bin` and `card_clt.bin`, then search the full image for misses. These matches say nothing about the DS ids or chip effects. |
 | Battle routines | Only 5 of 460 distinct Team Colonel ranges match raw bytes anywhere in the DS image. The matches are 18, 30, 484, 22 and 4 bytes long. | Check the GBA CRCs from `xvirus_bn5.c`, `xnavi_bn5.c`, `xchips_bn5.c` and `soulcode_bn5.c`, excluding the BN6 HeatMan control. Search once per distinct range. Overlapping ranges count separately. A short match can be incidental. |
+| Map music, `BN5_DS_MAP_MUSIC` | The same 28 chapter lists as Team Colonel's, naming the same song for every map: 3,283 map entries over all chapters, no difference. | Run `python3 tools/bn5_songs.py --ds DOUBLE.nds`. The table is at ARM9 file offset `0x10BB94`, found by the bytes of ACDC Town's row (`03 04 04 04 04 04 04 05`) and the pointers back to it. A word a chapter up to 0x63 leads to eight-byte entries, the map group then a pointer to a song byte per map, up to a group of `0xFF`. The tool also prints the SDAT's own name for each sequence (the SYMB block at +16), which agree with [the Jukebox's names](../game/pet.md#the-jukebox). |
 | Music | The file `data/rom/ds/sound_data.sdat` has the SDAT signature and is 4,725,728 bytes long. | Read its allocation entry and signature. The [music installer](../multirom/music.md) reads MP2K tracks, voices and samples. The conversion and playback checks are below. |
 
 ## Preparing the BN5 input
@@ -317,3 +318,27 @@ the Jukebox in the game. The DS soundtrack is adapted to at most eight
 tracks per cue with reduced sample rates. The assigned BN5 effects use
 the DS sound archive.
 The checks cover the portions of BN5 that Cyberworld Endless uses.
+
+## Twin Leaders (Japan)
+
+Rockman EXE 5 DS: Twin Leaders, `A5TJ`, 32 MiB, SHA-1
+`91c0e8cbab2b1887e73f9f0275514965f51f29b8`, holds the same code, art and
+sound at other places. The tables above stay the USA cartridge's.
+`rom_ds_jp.inc` says where this file keeps the same bytes, and the loader
+reads them as if they came from there.
+
+| Table | What it says | How to check it |
+| --- | --- | --- |
+| `jp_piece` | 99 runs equal in both files: this one's offset, the USA one's, bytes | Compare the two files at both offsets. |
+| `jp_words` | 13 texts of its own, each at the view's place for the USA text: names, descriptions, the missions' words and the Darkloids' lines | Find the archive in the filename table (`chipname0.msg` and its like) and compare it string by string. |
+| `jp_table` | Three tables of offsets into those texts, raised from one entry on where a text's upper half moved | Follow the last entry to its string. |
+| `jp_half` | 45 halfwords of the view that no run brings | Follow each to its routine or record in Team Colonel. |
+| `BN5_DS_JP_SDAT`, `BN5_DS_JP_SOUND_BYTES`, `BN5_DS_JP_BANKS`, `BN5_DS_JP_VOICE_COUNT` | `sound_data.sdat` at `0x11FA600`, `0x34F270` bytes through music bank 2's waves, 84 banks and 273 voice calls | Read the SDAT header as above. |
+
+The prepared view, SHA-1 `4e73bffdd0468cd6282e0a1aed906487cc84b64a`, is the
+USA one but for the texts, the sprite with the Liberation banners' words and
+each chip's place in the alphabet. `python3 tools/bn5_ds.py TWIN_LEADERS.nds`
+checks maps, all 482 code ranges, 424 chip records, seven text archives and
+the songs. The checks above of the Crosses, the portraits and the Darkloids'
+lines run on Double Team only. What both Japanese slots share is in
+[The Japanese cartridges](japan.md).

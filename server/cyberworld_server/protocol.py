@@ -96,9 +96,20 @@ class ProtocolError(Exception):
         self.code = code
 
 
+def cartridges(*names):
+    """The cartridges a slot takes: each game code with its own digest."""
+    return {(SPEC[name + "_code"].encode(), bytes.fromhex(SPEC[name + "_sha1"])) for name in names}
+
+
+BN6_ROMS = cartridges("rom", "rom_j")
+BN5_ROMS = cartridges("bn5", "bn5_j")
+BN4_ROMS = cartridges("bn4", "bn4_blue", "bn4_j", "bn4_blue_j")
+
+
 def read_hello(data):
     """Validate all three cartridge identities before creating or resuming a session.
-    Return name, guest key, requested channel, resume and Arena limitation."""
+    Return name, guest key, requested channel, resume, Arena limitation and the
+    cartridges' regions, the last letter of each game code (b"EEE", b"JJJ")."""
     # (which side is behind, so the game can say where the newer one is: the
     # version read first, as another version's HELLO may be shaped otherwise; v10)
     version = hello_version(data)
@@ -117,13 +128,11 @@ def read_hello(data):
         raise ProtocolError("Square generation mismatch", 3)
     if square_hash != SPEC["square_hash"]:
         raise ProtocolError("Square generation mismatch", 3)
-    if rom != SPEC["rom_code"].encode() or digest.hex() != SPEC["rom_sha1"]:
+    if (rom, digest) not in BN6_ROMS:
         raise ProtocolError("BN6 identity mismatch", 4)
-    if rom5 != SPEC["bn5_code"].encode() or digest5.hex() != SPEC["bn5_sha1"]:
+    if (rom5, digest5) not in BN5_ROMS:
         raise ProtocolError("BN5 identity mismatch", 15)
-    if (rom4, digest4.hex()) not in (
-            (SPEC["bn4_code"].encode(), SPEC["bn4_sha1"]),
-            (SPEC["bn4_blue_code"].encode(), SPEC["bn4_blue_sha1"])):
+    if (rom4, digest4) not in BN4_ROMS:
         raise ProtocolError("BN4 identity mismatch", 15)
     if not any(key):
         raise ProtocolError("A random guest key is required", 9)
@@ -134,7 +143,8 @@ def read_hello(data):
     requested = channel & ~(SPEC["hello_resume"] | SPEC["hello_no_arena"])
     if requested > 256:
         raise ProtocolError("Invalid channel")
-    return name.decode("ascii").rstrip(), key, requested, resume, bool(channel & SPEC["hello_no_arena"])
+    return (name.decode("ascii").rstrip(), key, requested, resume, bool(channel & SPEC["hello_no_arena"]),
+            rom[3:] + rom5[3:] + rom4[3:])
 
 
 def hello_version(data):
@@ -206,7 +216,8 @@ def link_bars(round_trip):
 
 
 def peer_byte(player, busy):
-    """Hardware, activity and latency in a SNAPSHOT peer record."""
+    """Hardware, activity and latency in a SNAPSHOT peer record. (The first
+    bit is set as well where the two games could not link: app.py, tick.)"""
     return ((SPEC["peer_no_arena"] if player.no_arena else 0)
             | busy << SPEC["busy_shift"] | link_bars(player.round_trip) << SPEC["link_shift"])
 

@@ -88,7 +88,7 @@ static bool quiet(void) {
  * (docs/multirom/one-net.md, One net: the telegraph), named by its family */
 void nets_words_due(void) {
 	if (!D.visitor_due || !quiet()) return;
-	char name[24], words[240];
+	char name[ROM_NAME], words[240];
 	enemy_name(visitor_id(visitor_net(D.visitor_family), D.visitor_family, 0), name, sizeof name);
 	/* (Lan's answer by where they stand: in the deep MegaMan has said both
 	 * Nets run together; a layer wearing an older Net's area over battles

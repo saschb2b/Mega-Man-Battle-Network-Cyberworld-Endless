@@ -6,7 +6,7 @@ sources: docs/game/bosses/bn4-navis.md, docs/multirom/bn4-navis.md, docs/game/bo
 infobox:
   Kind: Guardian
   Game: Battle Network 4
-  ROM needed: BN6's, and Battle Network 4: Red Sun or Blue Moon (USA)
+  ROM needed: BN6's, and Battle Network 4: Red Sun or Blue Moon
   Card: The Towering Timber
   Guards: [[Park_Area]], for [[Green_Area]]
   Acts: 2 and 3

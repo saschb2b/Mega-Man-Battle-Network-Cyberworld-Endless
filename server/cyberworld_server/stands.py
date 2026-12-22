@@ -43,8 +43,9 @@ FIRST_MOST = 60          # a side's first keys come at its input delay's frame, 
 class Book:
     """A started battle as the stands keep it."""
 
-    def __init__(self, match, channel, names, delay):
+    def __init__(self, match, channel, names, delay, regions):
         self.match, self.channel, self.names, self.delay = match, channel, names, delay
+        self.regions = regions            # its players' cartridges' (Player.links, app.py)
         seats = len(match.seats)          # (2, or a 2v2's 4: v15)
         self.loadout = [None] * seats     # each seat's ARENA_LOADOUT, as relayed
         self.record = [None] * seats      # ... its ARENA_HASH of the installs' record
@@ -96,7 +97,7 @@ class Stands:
         a, b = players.get(match.a), players.get(match.b)
         if not a or not b:
             return
-        book = self.books[match.id] = Book(match, a.channel, (a.name, b.name), delay)
+        book = self.books[match.id] = Book(match, a.channel, (a.name, b.name), delay, a.regions)
         team = self.server.teams.matches.get(getattr(match, "team", 0))
         # (a relay's bout its number; side by side the one battle, v15)
         book.bout = protocol.SPEC["stands_side_by_side"] if match.four else team.number if team else 0
@@ -189,6 +190,9 @@ class Stands:
         book = self.books.get(match_id)
         if not book or book.over_time is not None or book.broken or book.channel != player.channel:
             await self.server.notice(player, 17, "That battle is over")
+        elif player.regions != book.regions:
+            # (a spectator's game runs the battle from its own cartridges: Player.links, app.py)
+            await self.server.notice(player, 18, "Their games are from another region")
         elif player.id in book.match.seats or player.id in self.server.arena.of:
             await self.server.notice(player, 16, "That Navi is busy")
         elif len(book.watchers) >= protocol.SPEC["watch_most"] and player.id not in book.watchers:

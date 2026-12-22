@@ -16,7 +16,7 @@
 #define BN5_PLAY_MUSIC_FADE   0x0800062Au /* ... faded in: r1 the fade's speed, r2 the player; the BGM byte set for songs up to 0x23 */
 #define BN5_PLAY_SOUND        0x08000598u /* PlaySoundEffect: a song begun on the players its entry names, the BGM byte left as it is */
 #define BN5_PLAY_MAP_MUSIC    0x0803730Cu /* the map's song played: the byte at +4 of the map's music state (0x020029AC, eToolkit +0x40) */
-#define BN5_MAP_MUSIC_PICK    0x080372D8u /* ... that byte taken from the map-music lists (0x080361C8, by game state +7), 0x63 for a group none names */
+#define BN5_MAP_MUSIC_PICK    0x080372D8u /* ... that byte taken from the map-music lists (0x080361C8, one a chapter by game state +7), 0x63 for a group its list leaves out */
 
 /* The scripts' commands that start one (a map's, a cutscene's, an object's, a text's) */
 #define BN5_MAP_SCRIPT_CMDS   0x08035934u /* the map scripts' 0x46 commands: 0x30 a song (s16; below 0 the map's), 0x31 one faded in, 0x26 a cutscene */

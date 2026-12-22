@@ -13,13 +13,14 @@ cannot be a signed title.
 - Copy `cyberworld-endless.pkg` to a USB drive (or send it over the
   network) and install it from GoldHEN's Package Installer, or on a PS5
   from etaHEN's.
-- The ROM, Mega Man Battle Network 6: Cybeast Gregar (USA), goes in
+- The ROM, Mega Man Battle Network 6: Cybeast Gregar, goes in
   `/data/cyberworld-endless/rom/` on the internal drive (GoldHEN's FTP
   reaches it), or stays on a USB drive: `/mnt/usb0/roms/gba`,
   `/mnt/usb0/gba` or the drive's top. Any file name works: the game reads
   the header and checks the contents.
-- Mega Man Battle Network 5: Double Team DS (USA) and Mega Man Battle
-  Network 4: Red Sun or Blue Moon (USA) are required too.
+- Mega Man Battle Network 5: Double Team DS and Mega Man Battle
+  Network 4: Red Sun or Blue Moon are required too. Each of the three can
+  be the USA or the Japanese version.
   Put them beside BN6's ROM or in any of those folders.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `/data/cyberworld-endless/`.

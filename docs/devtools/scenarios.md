@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:25:50Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -359,6 +359,31 @@ rather than on a count of frames, the field running at the clock's
 pace ([The shared dive](../online/shared-dive.md), The screen that
 takes his keys).
 
+## On a Japanese set
+
+```bash
+CYBERWORLD_ROM_DIR=~/roms-jp python3 build.py scenarios
+```
+
+The folder holds one cartridge of each game, of either region
+([the Japanese cartridges](../rom/japan.md)). The courses are written on the
+USA set, and three things a course may read are not the same there:
+
+- **A name.** The state says a chip's, a Navi's and a virus's as the
+  cartridge has it (`foldercard ハイキャノン`), so `enemynames=GutsM` fails,
+  and so may `folder`, `pay`, `desktag` and `flamechip`.
+- **The dice.** They are the cartridge's own: what a battle deals, draws or
+  pays, and whether the autopilot wins it.
+- **A text's length.** A press after a counted wait comes too early or too
+  late. Pressed until the state says what it did, it holds on every set
+  (`use` in `layer_subchips.py`).
+
+Of 1,203 scenarios 1,074 pass on the full Japanese set (22 December 2026).
+Of the others 116 stop at a name and 13 at the dice, ten of these in one
+battle: HeatMan beats the autopilot on seed 3, and on none of 23 other
+seeds. Read a failure's step first. Where it names no chip or foe, play the
+course on another seed before looking for a bug.
+
 ## A bug a scenario finds
 
 A scenario written for a journey that turns out broken is the bug's
@@ -705,7 +730,7 @@ change nothing.
 
 | Where | Lines |
 | --- | --- |
-| The title | `title` its step, `cursor` new, continue or options, `saved` the layer of the run CONTINUE takes (0 none), `asks` typing, no or yes while NEW GAME asks, `runs`, `best` and `marks` (hex) of the profile |
+| The title | `title` its step, `cursor` new, continue or options, `saved` the layer of the run CONTINUE takes (0 none), `asks` typing, no or yes while NEW GAME asks, `runs`, `best` and `marks` (hex) of the profile, `markrow` where [the marks](../game/meta/title-marks.md) stand in the picture, each `name:x,y,w,h` of its pixels, or none while the menu or a notice has their place |
 | The JACK-IN SETUP | `tab` run, help or extras; `row` net, folder, cross, threat, seed, a helper's or an extra's number, or foot; `seed` random or the eight digits typed, and `seedtyping` the digit under the cursor while they are ([A seed of your own](../game/meta/seeded-runs.md)); the choice as `net` short or endless, `startfolder`, `startcross`, `threat`, `helpers` and `extrasoff` (bits); what is open as `endless` open or shut, `folders`, `crosses`, `threatmax`, `helpersshown`; the shelf ([The shelf of starting folders](../game/meta/shelf.md)) as `folderlook` (the folder the row shows), `folderstate` locked, heard or open, and `shelf Blade:locked,Storm:heard,...` |
 | A run | the same six lines of the setup it began with (`net` ... `extrasoff`): kept on the setup with `keep`, they are the `same` in the run |
 | A run's summary | the battles' scenarios' lines (`title_summary_describe`): `page` result or records, `ended` won or deleted, `cause`, `reached`, `viruses`, `navis`, `learned`, `newbest`, `opened` (what it opened, apart by commas; nothing), `seed` the run's as RECORDS' band shows it and `seeded` yes where it was typed |

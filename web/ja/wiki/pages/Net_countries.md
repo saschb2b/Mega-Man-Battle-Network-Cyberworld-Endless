@@ -1,6 +1,6 @@
 ---
 title: 各国のネット
-summary: エグゼ4の各国のネットは、北米版エグゼ4のROMがあれば、スカイエリアの代わりに現れます。緑の床とクリーム色の枠つきの足場。約半分のランでサンダーマンかウインドマンがガーディアンに。
+summary: エグゼ4の各国のネットは、エグゼ4のROMがあれば、スカイエリアの代わりに現れます。緑の床とクリーム色の枠つきの足場。約半分のランでサンダーマンかウインドマンがガーディアンに。
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-countries.png
@@ -9,7 +9,7 @@ infobox:
   ゲーム: ロックマンエグゼ4
   出番: 3つ目の幕。[[Endless_Net|エンドレスネット]]では4つ目の幕も
   代わりになるエリア: [[Sky_Area|スカイエリア]]
-  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun または Blue Moon）
+  必要なROM: エグゼ6と、エグゼ4（レッドサン または ブルームーン）
   組み方: ハブ、ルート（スカイエリアのもの）
   仕掛け: ラッシュのすき間、リンクナビの障害物、紫のミステリーデータ、矢印のレーン、見えない道
   ガーディアン: サンダーマン、ウインドマン。またはスカイエリアのナビ
@@ -17,7 +17,7 @@ infobox:
   登場: {{v|0.20.0}}
 ---
 
-**各国のネット**（ゲーム内では「Net countries」）は、エグゼ4の外国のネットです。北米版エグゼ4『Mega Man Battle Network 4: Red Sun』または『Blue Moon』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_4]]）、[[Sky_Area|スカイエリア]]の代わりに現れます。そこに来る[[Run|ラン]]の約半分、[[SciLab_Area|エグゼ5の科学省エリア]]も出られるなら約4分の1で。
+**各国のネット**（ゲーム内では「Net countries」）は、エグゼ4の外国のネットです。エグゼ4『レッドサン』または『ブルームーン』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_4]]）、[[Sky_Area|スカイエリア]]の代わりに現れます。そこに来る[[Run|ラン]]の約半分、[[SciLab_Area|エグゼ5の科学省エリア]]も出られるなら約4分の1で。
 
 ## ランでの出番
 

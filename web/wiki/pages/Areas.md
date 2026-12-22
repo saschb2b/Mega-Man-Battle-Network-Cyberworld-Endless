@@ -74,7 +74,7 @@ Their set pieces are a security cube with its P-Code and purple Mystery Data; Ju
 
 ## Battle Network 5
 
-With *Mega Man Battle Network 5: Double Team DS* (USA) beside the BN6 ROM, six of BN5's net areas stand in for the BN6 areas they resemble, each in about half the runs that come there. A layer keeps the BN6 area's layouts and set pieces (but teleport pads, whose gem is BN6's) and takes BN5's tiles, music, bystanders, battle backgrounds and battles, the battles fought in BN6's engine. In about half of those runs a Navi of BN5's guards the area, and from act 2 his [[Team_ProtoMan]] partner in half of those; beaten, he gives his [[Souls|Soul]].
+With *Mega Man Battle Network 5: Double Team DS* beside the BN6 ROM, six of BN5's net areas stand in for the BN6 areas they resemble, each in about half the runs that come there. A layer keeps the BN6 area's layouts and set pieces (but teleport pads, whose gem is BN6's) and takes BN5's tiles, music, bystanders, battle backgrounds and battles, the battles fought in BN6's engine. In about half of those runs a Navi of BN5's guards the area, and from act 2 his [[Team_ProtoMan]] partner in half of those; beaten, he gives his [[Souls|Soul]].
 
 | Area | Stands in for | Acts | Its own | Music | Its game's guardians |
 | --- | --- | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ With *Mega Man Battle Network 5: Double Team DS* (USA) beside the BN6 ROM, six o
 
 ## Battle Network 4
 
-With *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) beside the BN6 ROM, BN4's five net areas stand in the same way: each in about half the runs that come there, a quarter where BN5 has an area there too. A layer takes BN4's tiles, music and battle backgrounds; its battles and bystanders are BN6's. In about half the runs one of BN4's Navis guards the area.
+With *Mega Man Battle Network 4: Red Sun or Blue Moon* beside the BN6 ROM, BN4's five net areas stand in the same way: each in about half the runs that come there, a quarter where BN5 has an area there too. A layer takes BN4's tiles, music and battle backgrounds; its battles and bystanders are BN6's. In about half the runs one of BN4's Navis guards the area.
 
 | Area | Stands in for | Acts | Its own | Music | Its game's guardians |
 | --- | --- | --- | --- | --- | --- |

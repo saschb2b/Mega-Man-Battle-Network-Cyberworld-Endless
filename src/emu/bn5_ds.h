@@ -1,11 +1,16 @@
 /* Double Team DS (USA), see tools/bn5_ds.py. File offsets in the
- * NDS header and the archive index. See docs/rom/bn5-ds.md. */
+ * NDS header and the archive index. _JP_ names Rockman EXE 5 DS (Japan)
+ * where it differs. See docs/rom/bn5-ds.md. */
 #ifndef CW_BN5_DS_H
 #define CW_BN5_DS_H
 
 #define BN5_DS_SIZE          0x02000000u
 #define BN5_DS_SDAT           0xFBEC00u
 #define BN5_DS_SOUND_BYTES    0x3AB090u    /* through music bank 2's SWAR */
+#define BN5_DS_BANKS          83           /* instrument banks, each with a wave archive */
+#define BN5_DS_JP_SDAT        0x11FA600u
+#define BN5_DS_JP_SOUND_BYTES 0x34F270u
+#define BN5_DS_JP_BANKS       84
 #define BN5_DS_SONGS          0x140000u
 #define BN5_DS_SEQ_END        0x1C9800u
 #define BN5_DS_SAMPLES        0x760000u
@@ -18,6 +23,7 @@
 #define BN5_DS_SFX_BANK       42
 #define BN5_DS_SFX_WAVES      125
 #define BN5_DS_VOICE_COUNT    242  /* nonzero-bank SSAR sequences */
+#define BN5_DS_JP_VOICE_COUNT 273
 #define BN5_DS_STREAM         208  /* SDAT file after the music SWARs */
 #define BN5_DS_OTENKO_SPRITE  0x605200u
 #define BN5_DS_CARD_PIX       0xB7F400u
@@ -32,6 +38,7 @@
 #define BN5_DS_SLOT_FLAGS     0xCFFFCu
 #define BN5_DS_SLOT_SET       0x4E4Cu
 #define BN5_DS_SLOT_BATTLE    0x926F6u
+#define BN5_DS_MAP_MUSIC      0x10BB94u   /* its map-music lists, a word a chapter (tools/bn5_songs.py --ds) */
 /* The verification tool checks these against the FAT and the prepared view.
  * The two teams' original HP rows are reference material only. */
 #define BN5_DS_LIB_MISSIONS   0xF179Cu   /* one opening mission, then two records per board */

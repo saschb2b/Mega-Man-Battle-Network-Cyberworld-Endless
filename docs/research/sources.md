@@ -3,7 +3,7 @@ type: Research
 title: "Sources"
 description: "Where to look for claims about BN6 and BN5 (romlab, the bn6f disassembly, community wikis, players), how a claim is verified, and the findings: Japanese names, link battles, Chip Trader codes, Liberation, BN4's reception, music, players' reports."
 tags: [research]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:25:50Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
 ---
 
 # Sources
@@ -1010,7 +1010,8 @@ how it is known:
   text read for research, none of it kept). Of the names BN6's numbering
   had lent it, Nebula 0x02, Crisis 0x0C, Sorrow 0x0D, Before the Boss 0x1C,
   Final Battle 0x17, Victory 0x19 and Fanfare 0x1F are verified so; 0x0B
-  plays as a stranger shows himself (A Stranger), 0x0E as friends come to
+  plays in the mine on Oran Isle (Oran Isle Mine; A Stranger until 22
+  December 2026, for the one scene that starts it), 0x0E as friends come to
   help (Hope); and 0x05, which an earlier reading named School, plays in
   SciLab and at Higsby's (seen in romlab). BN4's the same way
   ([BN4 Red Sun's tables](../rom/bn4.md), Where BN4 plays its songs; `tools/bn4_songs.py`), its
@@ -1023,11 +1024,20 @@ how it is known:
   NaviCust, Fanfare), each verified where BN4 plays it, not by the order.
   The earlier label Den City for the street of shops was inferred
   from the Metroline title. Den Dome (group 0x02) is inferred from its scenes.
+- **The DS cartridge's own names, 22 December 2026.** Double Team DS's
+  sound archive names its sequences (`python3 tools/bn5_songs.py --ds
+  DOUBLE.nds`, [Double Team DS and the BN5 slot](../rom/bn5-ds.md)): a
+  shop's song for our Indoors, the science lab's for SciLab, Oran Isle's
+  for Beach Day, the boat's, the castle's and the dark chip factory's for
+  Queen Bohemia, End City and Nebula Base, their comps' for Ship,
+  Gargoyle and Drill, the last dungeon's for Factory, the one before a
+  boss for Before the Boss, a minigame's for Challenge. Read as leads
+  beside the map lists. All 40 agree with where our names put them.
 - **Community identifications, 15 December 2026.** The owner's suggestion
   to check online led to The Rockman EXE Zone's Custom Battle Guides.
   Their Music tables give hexadecimal song numbers, unlike album track
-  numbers. Verified against the lists below. The exact triggers remain
-  unverified where the searches below found none.
+  numbers. Verified against the lists below, and since 22 December 2026
+  against the games' own map-music lists.
   - [BN5](https://forums.therockmanexezone.com/mmbn5-custom-battle-guide-t5381.html)
     identifies 07–09 as the ship Queen Bohemia, End City and the Nebula
     base. The comps at 10–12 are Main, Drill and Factory, with Ship at
@@ -1042,25 +1052,24 @@ how it is known:
   - [BN6](https://forums.therockmanexezone.com/mmbn6-custom-battle-guide-t5316.html)
     identifies 22 as the crossover battle and 23 as the shark chase.
     We file the chase with story events.
-- **No start found by the searches:** BN5's 0x07, 0x08, 0x09, 0x11, 0x12, 0x20 and 0x21.
-  Searched: every call of its song starters (PlayMusic `0x080005A0`, its
+- **Every song has its start, 22 December 2026.** Until then the searches
+  found none for ten: BN5's 0x07, 0x08, 0x09, 0x11, 0x12, 0x20 and 0x21,
+  BN4's 0x10, 0x11 and 0x20. They had read each game's map-music table as
+  four lists. It holds a word a chapter (BN5 28 lists up to 0x63, BN4 63
+  up to 0x7A, as BN6's 27), and the later chapters' lists start all ten on
+  the maps the community's names say. What the searches read:
+  every call of BN5's song starters (PlayMusic `0x080005A0`, its
   forced and faded-in forms, PlaySoundEffect with a song's number), its
-  four map-music lists, every battle record's music byte, every map
+  map-music lists, every battle record's music byte, every map
   group's map scripts and the cutscenes they start (24411 commands), the
-  missions' own scripts, every object script and text archive found by
-  its shape (1746 and 643), and the bytes of each music command with
-  these songs over the cutscenes' whole region: none (`tools/bn5_songs.py`
-  runs the search again). Read in part: the
-  cutscenes' camera scripts (whose 0x10 plays a song: none of these at
-  their starts). BN4's 0x10, 0x11 and 0x20: the same searches over Red
-  Sun (its four starters, its four map-music lists, every record of its
-  encounters' and story's battle tables, 60108 script commands from its
-  map groups' tables and the cutscenes they start, the object scripts
-  and 662 text archives found by their shape, the bytes of each map
-  script's and cutscene's music command with these songs over the
-  scripts' whole region: one, in a table of triples, no script), none
-  (`tools/bn4_songs.py`). Not here: Team ProtoMan's version. A player who knows where one plays is the lead to verify
-  (Learned from players, below).
+  missions' own scripts and every object script and text archive found by
+  its shape (1746 and 643) (`tools/bn5_songs.py`), and the same over Red
+  Sun (its four starters, its map-music lists, every record of its
+  encounters' and story's battle tables, 60108 script commands, the
+  object scripts and 662 text archives, `tools/bn4_songs.py`). BN5's 0x0A
+  is empty on both cartridges. Team ProtoMan's lists were not read by
+  themselves; Double Team DS holds both teams' story and its lists are
+  Team Colonel's.
 
 ## MegaMan's colours, BN2 to BN6 (24 November 2026)
 
@@ -1171,6 +1180,7 @@ For Options' Audio ([The sound out](../engine/sound-out.md)):
 
 | What | Who, where | Verified |
 | --- | --- | --- |
+| The title's badges "do conflict with the logo a little, as well as being color inverted" | Pink5G on Discord, with a picture of five of them, relayed by the owner on 22 December 2026 | Yes. Gregar's own title in romlab with every mark set, compared with [the ROM's map](../rom/graphics.md): BN6 loads their palettes from OBJ bank 6, where our drawing counted from 5, so each mark wore the next palette's colours. The lowest eight rows are 32 pixels wide, where ours drew 16: Gregar lost a paw, the S its last sparkles and ProtoMan his hair. BN6's second row stood in our logo's way, which rests higher than BN6's. Two marks had been taken for other pictures: 0x100 is ProtoMan's head and 0x02 Bass's emblem, by the events a won battle sets for [ProtoMan FZ and Bass SP](../rom/battle.md). [One row above the logo](../game/meta/title-marks.md#the-row) since |
 | On a Liberation board "you can do this and walk in between a lot of them": diagonally between two dark panels that meet at a corner | HUB3180 on Discord, with a clip of layer 30, 22 December 2026 | Reproduced on BN6 alone and with BN5 beside it, on foot and running: from 243 of 768 starts round one board's gaps. BN5 does not allow it. Its [borders](../game/liberation/bn5/look-and-motion.md) put a wall across half of the walked panel's corner cell there, read in its tables, and in romlab MegaMan crosses from none of 64 places on mission 1's panel beside two such corners, either way ([the ROM data](../rom/liberation.md)). [The board's fence](../game/liberation/building/stage-1.md) does the same since. |
 | “Chips like numberball dont work” | Player report relayed by the owner, 21 December 2026. Battle mode and HP unknown. | On US Gregar in romlab, NumberBall hit four times for 27 at 2,027 HP and four times for 99 at 2,099 HP. At 2,000 HP the target kept all 800 HP. In a solo run at 2,027 HP a RareMttr2 went from 180 to 72. Separately, a [partner's hand](../online/arena/two-a-side/hands.md#chip-power) lost the calculated power of several chips. |
 | MiniEnrg loses its value above 1,000 HP. Could it heal a quarter, alongside a half and a full heal? | Aguiargo 100, relayed by the owner on 21 December 2026 | The 50 HP and full recovery descriptions agree with the Falzar reference (dism-exe/bn6f, `CompText86CFAF8`). Gregar's [shop records](../rom/scripts-and-shops.md#healing-subchips) give unlimited stock at 100z and 1,000z. The [PET's recovery routine](../rom/pet-and-second-screen.md#healing-subchips) confirms both amounts in Gregar. The [Endless prices and stock](../game/economy/subchips.md) change with the heals. |

@@ -69,10 +69,12 @@ void begin_area(bool new_act) {
 #define LABEL_SIZE  0x1000
 #define PET_LABEL_AT FREE_PET_LABEL          /* the PET's PLACE: the area and the layer (docs/engine/emulation/) */
 
+#define LABEL_LETTERS 12
+
 /* The archive holds more than names: the PET prints its HP, zenny and
  * BugFrags by scripts 0xF0-0xF2, and others are placeholders. A copy of the
- * player's own archive is written with only its twelve-character names
- * pointed at the label. */
+ * player's own archive is written with only its twelve-letter names pointed
+ * at the label. */
 static int label_archive(const char *label, uint8_t *out, int max) {
 	uint32_t src = rom_u32(BN6_MAP_NAMES_PTR - 0x08000000u) - 0x08000000u;
 	if (src + 2 > ROM_SIZE) return 0;
@@ -83,21 +85,21 @@ static int label_archive(const char *label, uint8_t *out, int max) {
 		while (src + (uint32_t)j < ROM_SIZE && R.data[src + (uint32_t)j] != 0xE6) ++j;
 		if (j + 1 > end) end = j + 1;
 	}
-	if (end + 13 > max) return 0;
+	if (end + 2 * LABEL_LETTERS + 1 > max) return 0;
 	memcpy(out, R.data + src, (size_t)end);
 	char padded[20];
-	snprintf(padded, sizeof padded, "%12.12s", label);
-	ta_encode(padded, out + end, 12);
-	out[end + 12] = 0xE6;
+	snprintf(padded, sizeof padded, "%*.*s", LABEL_LETTERS, LABEL_LETTERS, label);
+	int len = end + ta_encode(padded, out + end, 2 * LABEL_LETTERS);
+	out[len++] = 0xE6;
 	for (int k = 0; k < n; ++k) {
-		int o = rom_u16(src + 2 * (uint32_t)k), len = 0;
-		bool name = true;
-		while (R.data[src + (uint32_t)(o + len)] != 0xE6 && len < 16) { name &= R.data[src + (uint32_t)(o + len)] < 0xE7; ++len; }
-		if (!name || len != 12) continue;
+		const uint8_t *s = R.data + src + rom_u16(src + 2 * (uint32_t)k);
+		int letters = 0;
+		while (*s < 0xE5 && letters <= LABEL_LETTERS) { s += rom_code_len(s, 2); ++letters; }
+		if (*s != 0xE6 || letters != LABEL_LETTERS) continue;
 		out[2 * k] = (uint8_t)end;
 		out[2 * k + 1] = (uint8_t)(end >> 8);
 	}
-	return end + 13;
+	return len;
 }
 
 void map_label(void) {

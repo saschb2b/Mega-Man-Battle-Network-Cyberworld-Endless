@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 4
   Acts: 2 and 3
   Stands in for: [[Green_Area]]
-  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon (USA)
+  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon
   Layouts: Ladder, Route (Green Area's)
   Set pieces: Rush's gaps, purple Mystery Data, Link Navi obstacles, arrow lanes
   Guardians' pool: WoodMan; else Green Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.20.0}}
 ---
 
-**Park Area** of Battle Network 4 stands in for [[Green_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[Oran_Area|BN5's Oran Area]] can stand there too.
+**Park Area** of Battle Network 4 stands in for [[Green_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[Oran_Area|BN5's Oran Area]] can stand there too.
 
 ## In a run
 

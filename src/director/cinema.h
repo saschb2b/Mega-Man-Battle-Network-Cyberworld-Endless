@@ -65,6 +65,8 @@ void cinema_title_grand(const char *top, const char *name, const char *sub, cons
  * back over `out` (a super boss's reveal, as BN6's own scenes fade): no
  * flashing, one slow fade. */
 void cinema_whiteout(int in, int hold, int out);
+/* The bytes a card keeps of each of its lines (the act's with a foe's name of a Japanese cartridge, ROM_NAME) */
+#define CINEMA_LINE 72
 /* A card between areas: `small` over `big`, then up to two lines.
  * An unidentified guardian carries ROUTE's moving signal on the last line. */
 void cinema_card(const char *small, const char *big, const char *line1, const char *line2, SDL_Color accent, int frames, bool signal);

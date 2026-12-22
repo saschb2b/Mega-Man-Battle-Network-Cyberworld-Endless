@@ -196,8 +196,8 @@ static const char *nets_card(int biome) {
 	int signature = echo_signature();
 	if (signature < 0) signature = loot_arc_signature(run.depth, biome);
 	if (signature >= 0) {
-		static char line[40];
-		char name[24];
+		static char line[ROM_NAME + 12];
+		char name[ROM_NAME];
 		enemy_name(signature, name, sizeof name);
 		snprintf(line, sizeof line, " - %s signal", name);
 		return line;
@@ -240,7 +240,7 @@ const char *bracket_round_label(int round) {
 }
 
 void area_card(void) {
-	char act[48];
+	char act[CINEMA_LINE];
 	int biome = run.biome, act_no = ((run.depth - 1) % CYCLE_LAYERS) / 3 + 1;
 	/* (the Undernet's layer and the Glitch layer stand in the act's second
 	 * layer's place since issue #922, no warp of their own on a floor:

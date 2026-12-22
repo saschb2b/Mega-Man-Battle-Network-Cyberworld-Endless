@@ -3,7 +3,7 @@ type: Status
 title: "Status"
 description: "Checklist of what BN5's ROM brings a run: done, its areas dressing BN6's, music, bystanders, battles, chips, Navis and Souls in BN6's engine, the 3DS; open, its towns and Falzar; and BN4 Red Sun or Blue Moon, offered to players, its five net areas dressing BN6's in runs since 5 November 2026 and nine of its Navis guarding them."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T02:14:22Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
 ---
 
 # Status
@@ -141,7 +141,8 @@ graphic, branch of a script or undocumented data block has been found.
 
 ## Checklist
 
-- [x] [Double Team DS (USA)](../rom/bn5-ds.md) is the sole BN5 source.
+- [x] [Double Team DS](../rom/bn5-ds.md) is the sole BN5 source, the USA
+  cartridge or Twin Leaders (Japan).
   Both teams contribute guardians, Souls, portraits and Navi chips.
   The DS music uses up to eight tracks. The DS effects bank supplies
   the sounds assigned to BN5's imported attacks.
@@ -211,15 +212,15 @@ graphic, branch of a script or undocumented data block has been found.
   none of those yet.
 - [x] Its areas' themes, from its own map-music lists: ACDC Area, Oran
   Area, SciLab and End Area its net theme (song 0x13), its Undernet and
-  Nebula Area its Undernet's (0x14). Its lists name no other song for any
-  of its net areas: 0x13 for ACDC Area, the other areas' maps group 0x86
-  holds (ACDC Area 3, Oran Area 3, SciLab 3, End Area 2 and 5), its
-  homepages and its object comps, 0x14 for the Undernet and Nebula Area,
-  0x10 for its first comp (group 0x80). Oran Area, SciLab and End Area's
-  own groups (0x91-0x93) are in no list: a warp into them stops the music
-  (song 0x63, as in BN6), and how BN5's own ways between its areas keep a
-  theme playing there is not traced; End Area's maps that are listed (2
-  and 5) play 0x13, its theme here. The rest of its music its scripts and
+  Nebula Area its Undernet's (0x14). Every chapter's list was read (22
+  December 2026): they name no other song for any
+  of its net areas. 0x13 plays in ACDC Area, Oran Area, SciLab and End
+  Area (groups 0x90-0x93, each from the chapter that opens it), the
+  maps of theirs group 0x86 holds (ACDC Area 3, Oran Area 3, SciLab 3,
+  End Area 2 and 5), its homepages and its object comps, 0x14 in the
+  Undernet and Nebula Area, and each scenario comp has its own (0x10,
+  0x11, 0x20, 0x21, 0x12: groups 0x80-0x84). Double Team DS's own lists
+  say the same. The rest of its music its scripts and
   code start, every one traced ([BN5's maps, songs, text and objects](../rom/bn5-world.md), Where BN5 plays its
   songs); three of them play in a run where BN5 plays them (BN5's music in
   a run, below).
@@ -336,6 +337,10 @@ graphic, branch of a script or undocumented data block has been found.
   a BN4 area offers its own dark chips.
 - [x] [BN4 Blue Moon (USA)](../rom/bn4.md#blue-moon) fills the same slot as
   Red Sun with the same content and drops.
+- [x] [The Japanese cartridges](../rom/japan.md) of all three games fill the
+  slots in any mix: Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders, EXE 4 Red
+  Sun and Blue Moon. A seed's run is the same one. Their own text is
+  Japanese, the engine's own lines are not translated yet.
 - [ ] BN6 Falzar.
 
 ## BN4 Red Sun's areas

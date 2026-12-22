@@ -238,41 +238,12 @@ static void overlay_set(const XNavi *n, const Game *g) {
 
 /* ---- its ids: their triples, names and reward rows ---- */
 
-/* A Navi's name of BN5's in BN6's text codes: its version marks as BN6's
- * glyphs where BN6 has one (SP, BN5's 0xE4 0x23, BN6's 0x43), spelt in
- * letters where it has none (V2 and V3, BN5's 0xAE and 0xAF; the DS) */
-static uint32_t name_bn6(const Game *g, const uint8_t *s, uint32_t n, uint8_t *out, uint32_t max) {
-	if (!g->bn5) {
-		uint32_t k = n < max ? n : max;
-		memcpy(out, s, k);
-		return k;
-	}
-	uint32_t k = 0;
-	for (uint32_t i = 0; i < n && k + 2 <= max;) {
-		const uint8_t v2[2] = { 0x0B + 'V' - 'A', 0x01 + 2 }, v3[2] = { 0x0B + 'V' - 'A', 0x01 + 3 }, sp = 0x43;
-		if (s[i] == 0xAE || s[i] == 0xAF) {
-			memcpy(out + k, s[i] == 0xAE ? v2 : v3, 2);
-			k += 2;
-			++i;
-		} else if (s[i] == 0xE4 && i + 1 < n && s[i + 1] == 0x23) {
-			out[k++] = sp;
-			i += 2;
-		} else {
-			uint32_t run = i;
-			while (run < n && s[run] != 0xAE && s[run] != 0xAF && s[run] != 0xE4) ++run;
-			k += (uint32_t)xrom_text_bn6(XROM_BN5_DS_US, s + i, run - i, out + k, max - k);
-			i = run;
-		}
-	}
-	return k;
-}
-
-/* a word of a game's script at `bus`: `n` letters (its text codes 0x0B-0x3F), where the ROM is the one expected */
-static bool script_word(const uint8_t *rom, uint32_t bus, uint32_t n) {
-	if (bus < BUS || bus - BUS + n > ROM_SIZE) return false;
-	for (uint32_t k = 0; k < n; ++k)
-		if (rom[bus - BUS + k] < 0x0B || rom[bus - BUS + k] > 0x3F) return false;
-	return true;
+/* a word of a game's script at `bus`: its letters (its text codes past the digits), `most` at most, up to a space */
+static uint32_t script_word(const uint8_t *rom, uint32_t bus, uint32_t most) {
+	uint32_t n = 0;
+	if (bus < BUS || bus - BUS + most > ROM_SIZE) return 0;
+	while (n < most && rom[bus - BUS + n] >= 0x0B && rom[bus - BUS + n] < 0xE4) ++n;
+	return n;
 }
 
 /* its versions' names from its game's Navi archive (each version's as its
@@ -302,11 +273,15 @@ static void names_of(const XNavi *n, const Game *g) {
 		uint32_t p = g->names - BUS + get16(g->rom + at), len = 0;
 		while (p + len < ROM_SIZE && len < NAME_BYTES && g->rom[p + len] != TEXT_END) ++len;
 		if (p + len >= ROM_SIZE || len >= NAME_BYTES) { xv_fail("its name %d has no end", v); return; }
-		if (g->bn5 && n->code.names[v] == BN5_DARK_SOUL_ID && script_word(g->rom, BN5_DARK_SOUL_NAME, BN5_DARK_SOUL_NAME_LEN)) {
+		uint32_t word = g->bn5 && n->code.names[v] == BN5_DARK_SOUL_ID ? script_word(g->rom, BN5_DARK_SOUL_NAME, BN5_DARK_SOUL_NAME_LEN) : 0;
+		if (word) {
 			p = BN5_DARK_SOUL_NAME - BUS;
-			len = BN5_DARK_SOUL_NAME_LEN;
+			len = word;
 		}
-		uint32_t k = name_bn6(g, g->rom + p, len, rec.name[v], NAME_BYTES - 1);
+		/* (BN5's in BN6's text codes, its version marks with them: rom_text.h) */
+		uint32_t k = len;
+		if (g->bn5) k = (uint32_t)xrom_text_bn6(XROM_BN5_DS_US, g->rom + p, len, rec.name[v], NAME_BYTES - 1);
+		else memcpy(rec.name[v], g->rom + p, k);
 		rec.name[v][k] = TEXT_END;
 		rec.name_len[v] = k + 1;
 	}

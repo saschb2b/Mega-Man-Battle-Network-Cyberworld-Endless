@@ -22,6 +22,12 @@ def masked(data, opcode=2):
     return header + mask + bytes(value ^ mask[i % 4] for i, value in enumerate(data))
 
 
+def japanese(*slots):
+    """HELLO's fields of a game with Japanese cartridges in these of the three slots (all by default)."""
+    spec = protocol.SPEC
+    return {f"{slot}_{field}": spec[f"{slot}_j_{field}"] for slot in slots or ("rom", "bn5", "bn4") for field in ("code", "sha1")}
+
+
 class Client:
     async def open(self, port, name="Lan", protocols=None, **identity):
         self.reader, self.writer = await asyncio.open_connection("127.0.0.1", port)
@@ -138,7 +144,11 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                                (dict(bn5_code="BRKE", bn5_sha1="5f472f78d8de2df01d5039e045c043cb40969a39"), 15),
                                (dict(bn5_sha1="00" * 20), 15), (dict(bn4_code="B4BE"), 15),
                                (dict(bn4_sha1=protocol.SPEC["bn4_blue_sha1"]), 15),
-                               (dict(bn4_sha1="00" * 20), 15)):
+                               (dict(bn4_sha1="00" * 20), 15),
+                               # (a Japanese cartridge's code with the USA one's digest, and the other way round)
+                               (dict(rom_code="BR5J"), 4), (dict(rom_sha1=protocol.SPEC["rom_j_sha1"]), 4),
+                               (dict(bn5_code="A5TJ"), 15), (dict(bn5_sha1=protocol.SPEC["bn5_j_sha1"]), 15),
+                               (dict(bn4_code="B4WJ"), 15), (dict(japanese("bn4"), bn4_code="B4BJ"), 15)):
             client, response = await self.connect(**identity)
             self.assertEqual(response[:3], struct.pack("!BH", protocol.SPEC["error"], code))
             await client.close()
@@ -299,11 +309,11 @@ class ContractTests(unittest.TestCase):
             self.assertNotIn(gone, protocol.SPEC)
             self.assertNotIn("ONLINE_" + gone.upper(), header)
         self.assertEqual(protocol.HELLO.size, protocol.SPEC["hello_bytes"])
-        # (BN5's identity as the game checks its ROM: src/core/rom.c's xlayouts, web/play/app.js)
-        rom = (ROOT / "src/core/rom.c").read_text()
-        self.assertIn(f'"{protocol.SPEC["bn5_sha1"]}", "{protocol.SPEC["bn5_code"]}"', rom)
-        self.assertIn(f'.sha1 = "{protocol.SPEC["bn4_blue_sha1"]}", .code = "{protocol.SPEC["bn4_blue_code"]}"', rom)
-        self.assertIn(f'.sha1 = "{protocol.SPEC["bn4_sha1"]}", .code = "{protocol.SPEC["bn4_code"]}"', rom)
+        # (each cartridge's identity as the game checks its ROM: src/core/rom.c's tables)
+        rom = re.sub(r"\s+", " ", (ROOT / "src/core/rom.c").read_text())
+        for name in ("rom", "rom_j", "bn5", "bn5_j", "bn4", "bn4_j", "bn4_blue", "bn4_blue_j"):
+            digest, code = protocol.SPEC[name + "_sha1"], protocol.SPEC[name + "_code"]
+            self.assertTrue(f'"{digest}", "{code}"' in rom or f'.sha1 = "{digest}", .code = "{code}"' in rom, name)
 
     def test_ten_bit_chip_ids(self):
         """Protocol v16: a chip past BN6's 511 (ten-bit chip ids, to 1023) is
@@ -323,9 +333,12 @@ class ContractTests(unittest.TestCase):
             protocol.read_hello(protocol.hello("Lan") + b"trailing")
         spec = protocol.SPEC
         self.assertEqual(spec["bn5_code"], "A5TE")
-        for edition in ({}, dict(bn4_code=spec["bn4_blue_code"], bn4_sha1=spec["bn4_blue_sha1"])):
+        blue = dict(bn4_code=spec["bn4_blue_code"], bn4_sha1=spec["bn4_blue_sha1"])
+        blue_j = dict(bn4_code=spec["bn4_blue_j_code"], bn4_sha1=spec["bn4_blue_j_sha1"])
+        for edition, regions in (({}, b"EEE"), (blue, b"EEE"), (japanese(), b"JJJ"), (dict(japanese(), **blue_j), b"JJJ"),
+                                 (japanese("rom"), b"JEE"), (japanese("bn5"), b"EJE"), (blue_j, b"EEJ")):
             hello = protocol.hello("Lan", channel=3, resume=True, **edition)
-            self.assertEqual(protocol.read_hello(hello)[2:], (3, True, False))
+            self.assertEqual(protocol.read_hello(hello)[2:], (3, True, False, regions))
         with self.assertRaises(protocol.ProtocolError):
             protocol.read_hello(protocol.hello("Lan", channel=0x4001))
         self.assertFalse(spec["hello_no_arena"] & spec["hello_resume"])
@@ -338,7 +351,7 @@ class ContractTests(unittest.TestCase):
         self.assertLessEqual(spec["divers_head"] + spec["divers_most"] * spec["divers_entry_bytes"], spec["max_message"])
         # (a system that cannot run the Arena says so in the channel word too, clear of the channel and the others)
         self.assertEqual(protocol.read_hello(protocol.hello("Lan", channel=5, no_arena=True))[2:],
-                         (5, False, True))
+                         (5, False, True, b"EEE"))
 
 
 if __name__ == "__main__":

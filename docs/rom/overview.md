@@ -3,7 +3,7 @@ type: Overview
 title: "ROM data"
 description: "Where BN6 Gregar's ROM data lives: every offset is for the USA ROM by its SHA-1 and lives in `RomLayout` (`src/core/rom.c`), found through bn6f and checked in `tools/romlab`; the tables by subsystem."
 tags: [rom]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-25T12:29:26Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"
@@ -21,7 +21,9 @@ All offsets are for Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1
 targets Cybeast Falzar; most code-region tables sit at the same addresses in
 Gregar, and the rest were found by searching the Gregar ROM for the
 structures the disassembly describes. `tools/romlab` runs the ROM in libmgba
-to confirm findings against real frames and VRAM.
+to confirm findings against real frames and VRAM. A Japanese cartridge is laid
+out in memory at these same addresses, so the tables hold for it too
+([The Japanese cartridges](japan.md)).
 
 ## Contents
 
@@ -48,3 +50,4 @@ the first one's name: a new table goes at the end, so no published name changes.
 - [Navis moved into BN6's battle engine](navis.md)
 - [MegaMan's forms and BN5's Souls in BN6's engine](souls.md)
 - [BN6's Virus Battler](virus-battler.md)
+- [The Japanese cartridges](japan.md)

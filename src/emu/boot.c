@@ -19,6 +19,7 @@
 #include "game.h"
 #include "gamecall.h"
 #include "platform.h"
+#include "rom.h"
 
 static int ran;   /* frames the boot has run */
 
@@ -88,6 +89,15 @@ static bool new_game_held(void) {
 	return ok;
 }
 
+/* end the intro: no cutscene script, chat box closed (chatbox_E6_end) */
+static void end_intro(void) {
+	emu_write32(BN6_CUTSCENE_POS, 0);
+	emu_write32(BN6_CUTSCENE_POS0, 0);
+	emu_write32(BN6_CHATBOX_FLAGS, emu_read32(BN6_CHATBOX_FLAGS) & ~0xC8u);
+	emu_write8(BN6_CHATBOX, 0);
+	emu_write8(BN6_CHATBOX_STATE, 0);
+}
+
 bool emu_boot(const char *from) {
 	char path[600];
 	was_remade = false;
@@ -105,14 +115,12 @@ bool emu_boot(const char *from) {
 	run(100, 0);
 	run(4, KEY_A);             /* NEW GAME */
 	run(200, 0);
+	/* (the Japanese first line is shorter: it waits for A by now, and would
+	 * read on in its text's buffer, which the warp's map loads over) */
+	if (rom_bn6_japanese()) end_intro();
 	emu_warp(0x91, 0, 0, 0, 5);  /* Seaside Area 1: a layer loads as a new area group */
 	run(120, 0);
-	/* end the intro: no cutscene script, chat box closed (chatbox_E6_end) */
-	emu_write32(BN6_CUTSCENE_POS, 0);
-	emu_write32(BN6_CUTSCENE_POS0, 0);
-	emu_write32(BN6_CHATBOX_FLAGS, emu_read32(BN6_CHATBOX_FLAGS) & ~0xC8u);
-	emu_write8(BN6_CHATBOX, 0);
-	emu_write8(BN6_CHATBOX_STATE, 0);
+	end_intro();
 	run(30, 0);
 	bool kept = emu_save_state(path);
 	/* (the old number's, no build reads it now: its 420 KB back) */

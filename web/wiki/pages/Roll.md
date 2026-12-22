@@ -8,7 +8,7 @@ caption: Roll in battle
 infobox:
   Kind: Guardian
   Game: Battle Network 4
-  ROM needed: BN6's, and Battle Network 4: Red Sun or Blue Moon (USA)
+  ROM needed: BN6's, and Battle Network 4: Red Sun or Blue Moon
   Card: The Summoning Petal
   Guards: [[Town_Area]], for [[Seaside_Area]]
   Acts: 1 and 2

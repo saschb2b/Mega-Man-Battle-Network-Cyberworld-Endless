@@ -8,6 +8,7 @@
 #include "bn6.h"
 #include "emu.h"
 #include "free_space.h"
+#include "rom.h"
 
 #define CALL_FRAMES 120   /* frames a game call may wait for the game's own mode (gamecall.c) */
 #define SEASIDE_1   0x91  /* the boot's warp: Seaside Area 1, as boot.c's */
@@ -87,7 +88,10 @@ int core_boot_frame(CoreBoot *b) {
 	const Step *s = &steps[b->step];
 	if (s->act == ACT_END_INTRO) end_intro(b->core);
 	else {
-		if (s->act == ACT_WARP && b->in_step == 0) warp(b);
+		if (s->act == ACT_WARP && b->in_step == 0) {
+			if (rom_bn6_japanese()) end_intro(b->core);   /* (as boot.c does) */
+			warp(b);
+		}
 		b->core->setKeys(b->core, s->keys);
 		b->core->runFrame(b->core);
 		emu_audio_drop_from(b->core);   /* (the boot is not heard) */

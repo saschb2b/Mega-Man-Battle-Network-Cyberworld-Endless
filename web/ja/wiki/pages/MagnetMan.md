@@ -8,7 +8,7 @@ caption: マグネットマンとマグネットパネル
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5（チーム オブ ブルース）
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   カード: Lord of Magnetism
   守るエリア: [[ACDC_Area_(BN5)]]（[[Central_Area]]の代わり）
   幕: 2から、相方のエリアで。深い幕のプール
@@ -23,7 +23,7 @@ infobox:
   ナビチップ: MagnetMan、MagnetMan SP
   登場: {{v|0.24.0}}
 ---
-**マグネットマン**は、エグゼ5のもう片方のバージョンのチーム、[[Team_ProtoMan|チーム オブ ブルース]]のナビです。[[Battle_Network_5|エグゼ5]]（北米版 Double Team DS）のROMがあるランでは、相方の[[KnightMan|ナイトマン]]の代わりに、[[Guardians|ガーディアン]]として[[ACDC_Area_(BN5)]]の幕の終わりに立つことがあります。タイトルカードの二つ名は「Lord of Magnetism」。倒すと、チーム オブ カーネルのロックマンにはなかったマグネットソウルが手に入ります。
+**マグネットマン**は、エグゼ5のもう片方のバージョンのチーム、[[Team_ProtoMan|チーム オブ ブルース]]のナビです。[[Battle_Network_5|エグゼ5 DS]]のROMがあるランでは、相方の[[KnightMan|ナイトマン]]の代わりに、[[Guardians|ガーディアン]]として[[ACDC_Area_(BN5)]]の幕の終わりに立つことがあります。タイトルカードの二つ名は「Lord of Magnetism」。倒すと、チーム オブ カーネルのロックマンにはなかったマグネットソウルが手に入ります。
 
 ## 守る場所
 

@@ -3,7 +3,7 @@ type: Design
 title: "MegaMan's palettes, earned"
 description: "How a profile earns MegaMan's palettes (epic #854): six by milestones it already records, three at AsterLand's counter for 6000 zenny each, two as a rare find one run in a while by the Spins' rule, one as Dad's December gift; each ends in looks_grant, MegaMan's word and BN6's got box, and Dad's mail the first time."
 tags: [game, meta, looks]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T01:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T15:08:24Z }
 sources:
   - id: owner
     resource: "The owner's calls on issue 854, 24 November 2026"
@@ -55,9 +55,9 @@ MegaMan says so there.
 | ProtoMan | Chaud's respect | His second clearance, three duels won: the netbattle with ProtoMan won, the rivalry's top rung ([the rival](rival.md)) |
 | Nebula | BN5's Darkloids | One of the four deleted (rivals.sav) |
 | Tournament | BN4's tournament won | No record: granted as its final's Navi falls; a profile that won one before palettes earns it at the next win |
-| Hazard | The top threat rung cleared | The title's disc |
+| Hazard | The top threat rung cleared | ProtoMan's mark on [the title](meta/title-marks.md) |
 
-A palette earned as a run ends (the disc's Hazard) is named on the
+A palette earned as a run ends (the top rung's Hazard) is named on the
 summary ("Unlocked: the Hazard colors") and said at the next start.
 
 ## The home shop: three

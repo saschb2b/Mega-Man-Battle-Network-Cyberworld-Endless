@@ -318,7 +318,7 @@ enum { BN5_NAVI_PROTOMAN = 1, BN5_NAVI_GYROMAN, BN5_NAVI_SEARCHMAN, BN5_NAVI_NAP
 #define BN5_DARK_SOUL_NAME 0x087F4404u /* "DarkSoul", a word of its script: the Dark Soul's name in BN6's engine. Its id's entry
                                        * in BN5_NAVI_NAMES reads DrkCloud (BN5's own first Custom screen names the id so), and a
                                        * failed Chaos Unison brings it later, past the one screen that names the foes */
-#define BN5_DARK_SOUL_NAME_LEN 8   /* ... its letters, no end of its own (the script runs on) */
+#define BN5_DARK_SOUL_NAME_LEN 8   /* ... its letters, the Japanese build's two less: no end of its own (the script runs on) */
 /* What BN6's engine lacks, which a Navi's moved code calls: stubbed */
 #define BN5_CLAIM_SPAWN   0x080EA08Cu /* a panel claim spawned (the fourth kind's 0x83) where the battle is a gate's (0x080090E8: BattleState
                                        * +0x32 bit 0x40, set by 0x0802D594 alone), else r0 0: the stub's answer, its result unread by its callers */

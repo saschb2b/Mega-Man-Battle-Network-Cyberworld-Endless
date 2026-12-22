@@ -229,10 +229,28 @@
       "updated": "2026-12-20",
       "link": "../rom/bn5-ds.md",
       "state_text": "Works"
+    },
+    {
+      "name": "Japanese cartridges",
+      "state": "works",
+      "now": "Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and EXE 4 Red Sun or Blue Moon fill the three slots in any mix with the USA ones. BN6 and BN4 are laid out in memory at the USA build's addresses, each image pinned by its SHA-1. In lockstep with the cartridge as sold, 70,000 frames from power-on, every page of the PET and battles against 286 enemies give the same pictures, dice, HP and memory, but for eleven enemies that reckon with an address, and what play does not reach is read against the USA ROM word by word. A seed gives the same run on either region's set.",
+      "left": "The engine's own lines are English on every set. A second revision of either BN4 cartridge has not been seen. Not run on a device yet.",
+      "updated": "2026-12-22",
+      "link": "../rom/japan.md",
+      "state_text": "Works"
     }
   ],
   "decisions": [],
-  "since": [],
+  "since": [
+    {
+      "date": "2026-12-22",
+      "what": "Mapped the Japanese Gregar, Red Sun, Blue Moon and Twin Leaders onto the USA builds' addresses and proved the BN6 map by running the cartridge and its layout side by side."
+    },
+    {
+      "date": "2026-12-22",
+      "what": "Ran Gregar's own title with every mark set and matched each one's tiles and palette bank to the ROM. Followed the two Navi marks to the event a won battle sets for each deleted Navi: ProtoMan FZ's and Bass SP's."
+    }
+  ],
   "experiments": [
     {
       "feature": "BN5's Liberation Missions",
@@ -259,6 +277,22 @@
       "link": "../rom/bn4.md#gutsmans-hammer"
     },
     {
+      "feature": "Japanese cartridges",
+      "date": "2026-12-22",
+      "name": "The Japanese Gregar beside its layout at the USA build's addresses",
+      "result": "The same buttons for both: 70,000 frames from power-on, the PET's pages, L on 22 kinds of map and battles against 286 enemies, every picture, both random numbers, HP and work RAM compared each frame. All equal but the BX versions of six Navis and five of Falzar's.",
+      "meaning": "The map is whole wherever play went. The BX versions read past tables of four into the addresses behind them, and a part of Falzar is placed by a buffer's address: both then play as on the USA build, which its own run beside the layout shows.",
+      "link": "../rom/japan.md#checks"
+    },
+    {
+      "feature": "Japanese cartridges",
+      "date": "2026-12-22",
+      "name": "The L talk's buffer and the backdrops'",
+      "result": "With a map's backdrop unpacked where the USA build has it (0x02034A00), L opened a box of rubbish: the Japanese build keeps the talk loaded there and never reads it again. With the backdrops left at the cartridge's 0x0203E000, BN4's Meteor Comp ran past the work RAM's end and MegaMan arrived at -27500, -26987.",
+      "meaning": "The two buffers change places. One can only move together with everybody who trusts what it still holds, and a cartridge's own has the room its own data needs, not the room ours does.",
+      "link": "../rom/japan.md#the-letters"
+    },
+    {
       "feature": "NetCafe visitors",
       "date": "2026-12-22",
       "name": "Mick’s Navi on a generated layer",
@@ -273,6 +307,14 @@
       "result": "The table at 0x086DDA1C goes on after its 13 types. Entries 78 and 79 are two highlights in palette bank 4, 80 and 81 the front edge of each side. A battle field’s BG map has the same tiles under its front row.",
       "meaning": "A field drawn outside a battle gets its real front edge from the same table.",
       "link": "../rom/bn5-world.md"
+    },
+    {
+      "feature": "Japanese cartridges",
+      "date": "2026-12-22",
+      "name": "The Japanese Gregar's layout read against the USA ROM, word by word",
+      "result": "Every pointer, call and work RAM address compared, every routine followed over its pieces' edges, 958 addresses the engine names looked up. 51 words were still aimed at their place on the cartridge: 44 of 273 dialogue pointers in story cutscenes, a song's third track, a map script, three literals of one sound and two commands of the small text engine. After the fix nothing is unexplained.",
+      "meaning": "The lockstep run proves what play reaches, the reading the rest. Of 70 faults put in on purpose play met 45, and 24 of the other 25 hold the USA ROM's bytes.",
+      "link": "../rom/japan.md#checks"
     },
     {
       "feature": "Double Team DS as a BN5 source",

@@ -8,7 +8,7 @@ caption: 秋原エリアでのタイトルカード
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   カード: The Iron Fortress
   守るエリア: [[ACDC_Area_(BN5)]]（[[Central_Area]]の代わり）
   幕: 1、2。深い幕のプール

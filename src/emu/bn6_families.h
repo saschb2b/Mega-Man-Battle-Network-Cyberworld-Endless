@@ -97,6 +97,8 @@
 #define BN6_ENEMY_IDS_REF     0x080182C0u /* the one word naming RomLayout.enemy_ids (its reader 0x080182B4: id x 3, no bound) */
 #define BN6_ENEMY_IDS_COUNT   0x1C4       /* ... its ids: BN6's viruses to 0xBA, filler to 0xFF, the Navis 0x100-0x190, filler, the player's forms
                                              0x1A0-0x1C3; code from 0x08018810 */
+#define BN6_NAVI_DELETED      0x0800B6F2u /* as a battle is won, an event flag set for each foe of id 0x100 and up (bn6f sub_800B6F2): */
+#define BN6_FLAG_DELETED      0x0200      /* ... this + its id (0x340 ProtoMan FZ's, 0x370 Bass SP's: two of BN6's title marks) */
 #define BN6_DROP_ROWS_REF     0x080AC714u /* the one word naming BN6_DROP_ROWS (its reader 0x080AC708: id x 0x28, no bound) */
 #define BN6_DROP_ROW_COUNT    0x191       /* ... its rows, ids 0x000-0x190; code from 0x080B05C0 */
 #define BN6_NAME_OF           0x0800EC56u /* an enemy id's name: r0 the id, back r0 the text archive (RomLayout.enemy_names[0], [1] past 0xFF) and

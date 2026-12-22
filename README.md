@@ -119,13 +119,13 @@ purple data an Unlocker opens, security cubes and their P-Codes, arrow lanes, te
 </table>
 
 <p align="center">
-<i>Double Team DS (USA)</i> brings BN5's areas, viruses, chips and Navis to the runs,
+<i>Double Team DS</i> brings BN5's areas, viruses, chips and Navis to the runs,
 in its own tiles, music and bystanders, fought in BN6's engine. In a SOUL BN5 run, beat one of its Navis
 for his Soul, and UNITE with it in every battle after.
 </p>
 
 <p align="center">
-<i>Red Sun or Blue Moon (USA)</i> brings BN4's five areas in its own tiles, music and battle
+<i>Red Sun or Blue Moon</i> brings BN4's five areas in its own tiles, music and battle
 backgrounds, with its viruses, its chips and its Navis as guardians. Now and then a layer holds
 a tournament: three Navis in a row on BN4's own bracket, bigger each time you win one.
 Deep in the endless net, the two games' last bosses wait beyond the guardian, for those who choose them.
@@ -172,7 +172,7 @@ Every file is on the [releases page](https://github.com/saschb2b/Mega-Man-Battle
 the [download page](https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/download/) leads with your system.
 
 > [!IMPORTANT]
-> **Bring three unmodified US ROMs** from your own cartridges.
+> **Bring three unmodified ROMs** from your own cartridges, each the USA or the Japanese version.
 > You need *Battle Network 6: Cybeast Gregar* (.gba), *Battle Network 5: Double Team DS* (.nds)
 > and **one** edition of *Battle Network 4*, either *Red Sun* or *Blue Moon* (.gba).
 > No download or page includes game data.

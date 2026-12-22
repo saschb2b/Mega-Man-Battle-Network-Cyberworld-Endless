@@ -114,7 +114,7 @@ static void foes_lines(FILE *f) {
 		if (!(emu_read8(o) & 1) || emu_read8(o + BN6_T1_ALLIANCE) != 1 || !emu_read8(o + BN6_T1_PANEL_X)) continue;
 		fprintf(f, "%c%d%d", n ? '+' : ' ', emu_read8(o + BN6_T1_PANEL_X), emu_read8(o + BN6_T1_PANEL_Y));
 		int id = emu_read16(o + BN6_T1_NAME_ID);
-		char name[24];
+		char name[ROM_NAME];
 		enemy_name(id, name, sizeof name);
 		size_t m = strlen(names);
 		snprintf(names + m, sizeof names - m, "%s%s", m ? "+" : "", name);

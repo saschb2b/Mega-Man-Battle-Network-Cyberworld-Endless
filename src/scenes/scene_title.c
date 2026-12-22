@@ -1,7 +1,7 @@
 /* The title screen. The logo is the original's (docs/rom/), taken
- * from its 256-colour picture without the 6, the CYBEAST GREGAR plate and
- * the Cybeast; in the 6's place the engine draws an infinity mark in the
- * 6's colours, and under BATTLE NETWORK the subtitle CYBERWORLD ENDLESS in
+ * from its 256-colour picture without the 6, the plate with the version's
+ * name and the Cybeast; in the 6's place the engine draws an infinity mark
+ * in the 6's colours, and under the name the subtitle CYBERWORLD ENDLESS in
  * the plate's. Behind it the battle backgrounds of the areas a run passes
  * through take turns, scrolling and animated as in battle. PRESS START,
  * NEW GAME / CONTINUE, the cursor and the copyright line are the game's,
@@ -21,10 +21,10 @@
 #include "platform.h"
 #include "rom.h"
 #include "meta.h"
-#include "save.h"
 #include "saves.h"
 #include "saves_cloud.h"
 #include "second.h"
+#include "title_marks.h"
 #include "title_menu.h"
 #include "navi_log.h"
 #include "title_setup.h"
@@ -43,7 +43,6 @@
 #define SHOW_FRAMES 600  /* each backdrop's turn */
 #define SWAP_FRAMES 12   /* mosaic out and in between them */
 #define LOGO_UP 6        /* the logo's resting lift on PRESS START */
-#define LOGO_BOTTOM 95   /* below: the CYBEAST GREGAR plate */
 #define LOGO_END 0x50    /* banks 0-4 draw the logo, 5-6 the blue, 7-13 the Cybeast */
 
 /* The areas of a run, in the order of their acts (the BIOME_* numbers):
@@ -94,9 +93,37 @@ static bool logo_ready;
 /* ------------------------------------------------------------------ */
 /* The logo */
 
+/* Where a cartridge's picture holds its logo's parts, and the parts' colours
+ * by its own palette (tools: docs/rom/graphics.md): the 6's rows from top to
+ * bottom with its light edge, the plate's (light, white in the middle, dark),
+ * each with its rings outside the black outline. */
+typedef struct {
+	int bottom;            /* the last row above the plate */
+	int plate_y;           /* the subtitle's first */
+	uint8_t outline, plate[9], plate_ring[2], six[20], six_edge, six_ring[2];
+} LogoArt;
+
+static const LogoArt art_us = {
+	.bottom = 95, .plate_y = 98, .outline = 0x13,
+	.plate = { 0x24, 0x35, 0x24, 0x2C, 0x2D, 0x2D, 0x2C, 0x24, 0x35 }, .plate_ring = { 0x18, 0x27 },
+	.six = { 0x3E, 0x3E, 0x3D, 0x3D, 0x3D, 0x3C, 0x41, 0x42, 0x45, 0x45,
+	         0x44, 0x44, 0x39, 0x33, 0x31, 0x30, 0x30, 0x2F, 0x2F, 0x2E },
+	.six_edge = 0x46, .six_ring = { 0x18, 0x02 },
+};
+static const LogoArt art_j = {
+	.bottom = 84, .plate_y = 92, .outline = 0x4F,
+	.plate = { 0x29, 0x29, 0x2A, 0x2B, 0x2D, 0x21, 0x23, 0x25, 0x27 }, .plate_ring = { 0x49, 0x32 },
+	.six = { 0x15, 0x15, 0x14, 0x14, 0x0F, 0x0F, 0x12, 0x0E, 0x0D, 0x0D,
+	         0x0C, 0x0C, 0x09, 0x09, 0x08, 0x07, 0x07, 0x06, 0x05, 0x04 },
+	.six_edge = 0x0B, .six_ring = { 0x49, 0x48 },
+};
+static const LogoArt *art = &art_us;
+
 /* Keep just the emblem above the name (four stray background pixels
- * shared its colours), then follow the italic N and BATTLE NETWORK's K. */
+ * shared its colours), then follow the italic N and BATTLE NETWORK's K; the
+ * Japanese name's last letter, ROCKMAN EXE above it. */
 static int six_left(int y) {
+	if (art == &art_j) return y < 54 ? 104 : 166 - (y - 54) / 3;
 	if (y < 47) return 80;
 	if (y < 54) return 177 - (y - 44) / 2;
 	if (y < 82) return 171 - (y - 54) / 3;
@@ -106,7 +133,11 @@ static int six_left(int y) {
 /* the dark rim the 6 has around its outline */
 static bool rim(uint8_t v) { return v == 0x01 || v == 0x02 || (v >= 0x16 && v <= 0x1C); }
 
-#define OUTLINE 0x13   /* black */
+/* a colour of the logo's dark outlines */
+static bool dark(uint8_t v) {
+	if (art == &art_j) return v == 0x2F || (v >= 0x3A && v <= 0x3F) || v >= 0x45;
+	return v == art->outline || rim(v);
+}
 
 /* Puts a mask (1 fill, 2 outline) into the logo at (x0, y0): its fill in
  * graded rows (or a light top edge with `bevel`), a black outline and rings. */
@@ -119,7 +150,7 @@ static void stamp(const uint8_t *m, int w, int h, int x0, int y0, const uint8_t 
 			int X = x0 + c, Y = y0 + r;
 			if (X < 0 || X >= 256 || Y < 0 || Y >= 160) continue;
 			uint8_t v = AT(r, c);
-			if (v == 2) { logo[Y][X] = OUTLINE; continue; }
+			if (v == 2) { logo[Y][X] = art->outline; continue; }
 			if (v == 1) {
 				logo[Y][X] = bevel && !AT(r - 1, c) ? bevel : fill[r * nfill / h];
 				continue;
@@ -130,7 +161,7 @@ static void stamp(const uint8_t *m, int w, int h, int x0, int y0, const uint8_t 
 					int k = abs(dr) > abs(dc) ? abs(dr) : abs(dc);
 					if (k < d && AT(r + dr, c + dc)) d = k;
 				}
-			if (d == 1) logo[Y][X] = OUTLINE;
+			if (d == 1) logo[Y][X] = art->outline;
 			else if (d - 2 < nring) logo[Y][X] = ring[d - 2];
 		}
 #undef AT
@@ -172,11 +203,8 @@ static void build_subtitle(void) {
 		}
 		x += GLYPH_ADV;
 	}
-	/* the plate's colours: green, white in the middle, green (its rows'
-	 * palette indices), a black outline, a dark and a grey rim */
-	static const uint8_t fill[] = { 0x24, 0x35, 0x24, 0x2C, 0x2D, 0x2D, 0x2C, 0x24, 0x35 };
-	static const uint8_t ring[] = { 0x18, 0x27 };
-	stamp(m, w, GLYPH_H, (CORE_W - w) / 2, 98, fill, (int)sizeof fill, 0, ring, 2);
+	/* the plate's colours, a black outline, a dark and a grey rim */
+	stamp(m, w, GLYPH_H, (CORE_W - w) / 2, art->plate_y, art->plate, (int)sizeof art->plate, 0, art->plate_ring, 2);
 	free(m);
 }
 
@@ -225,17 +253,13 @@ static void build_infinity(void) {
 			}
 		}
 	}
-	/* rows of the 6's colours from top to bottom (palette indices) */
-	static const uint8_t fill[] = { 0x3E, 0x3E, 0x3D, 0x3D, 0x3D, 0x3C, 0x41, 0x42, 0x45, 0x45,
-	                                0x44, 0x44, 0x39, 0x33, 0x31, 0x30, 0x30, 0x2F, 0x2F, 0x2E };
-	static const uint8_t ring[] = { 0x18, 0x02 };
 	int top = H, bottom = 0;
 	for (int r = 0; r < H; ++r)
 		for (int c = 0; c < W; ++c)
 			if (m[r][c]) { if (r < top) top = r; bottom = r; }
 	if (top > bottom) return;
-	stamp(&m[top][0], W, bottom - top + 1, LOOP_X, LOOP_Y + top, fill, (int)sizeof fill,
-	      0x46, ring, 2);
+	stamp(&m[top][0], W, bottom - top + 1, LOOP_X, LOOP_Y + top, art->six, (int)sizeof art->six,
+	      art->six_edge, art->six_ring, 2);
 }
 
 static bool build_logo(void) {
@@ -243,6 +267,7 @@ static bool build_logo(void) {
 	uint8_t *tiles = lz77_decompress(R.data + T.bg_tiles, ROM_SIZE - T.bg_tiles, &n);
 	if (!tiles) return false;
 	memset(logo, 0, sizeof logo);
+	art = rom_bn6_japanese() ? &art_j : &art_us;
 	for (int ty = 0; ty < 20; ++ty)
 		for (int tx = 0; tx < 32; ++tx) {
 			uint16_t e = rom_u16(T.bg_map + (uint32_t)(ty * 32 + tx) * 2);
@@ -252,12 +277,12 @@ static bool build_logo(void) {
 				for (int x = 0; x < 8; ++x) {
 					int X = tx * 8 + ((e & 0x400) ? 7 - x : x), Y = ty * 8 + ((e & 0x800) ? 7 - y : y);
 					uint8_t v = tiles[at + y * 8 + x];
-					if (v < LOGO_END && Y <= LOGO_BOTTOM && X < six_left(Y)) logo[Y][X] = v;
+					if (v < LOGO_END && Y <= art->bottom && X < six_left(Y)) logo[Y][X] = v;
 				}
 		}
 	free(tiles);
-	/* the 6's rim where it leant against the N */
-	for (int y = 44; y < 82; ++y)
+	/* the 6's rim where it leant against the N (the Japanese one stands apart) */
+	for (int y = 44; y < 82 && art == &art_us; ++y)
 		for (int x = six_left(y) - 1; x > 0 && rim(logo[y][x]); --x) logo[y][x] = 0;
 	build_subtitle();
 	build_infinity();
@@ -417,20 +442,6 @@ static void press_start(void) {
  * first run deleted ElecMan, and the setup with his Cross never came) */
 static bool setup_wanted(void) { return S.list.count || profile.runs > 0 || meta_setup_has_choice(); }
 
-/* ---- the title's marks (docs/game/meta/): BN6's own sprites, where its title
- * draws them, loaded with the copyright line (tiles from OBJ tile 0x180,
- * palettes from OBJ bank 5: docs/rom/) ---- */
-
-static const struct { int bit, x, y, tile, w, h, bank; } mark_parts[] = {
-	{ MARK_WIN, 4, 2, 0x280, 4, 2, 9 }, { MARK_WIN, 4, 18, 0x288, 2, 1, 9 },
-	{ MARK_STD, 44, 4, 0x220, 4, 2, 8 }, { MARK_MEGA, 84, 4, 0x230, 4, 2, 8 }, { MARK_GIGA, 124, 4, 0x240, 4, 2, 8 },
-	{ MARK_PA, 164, 4, 0x250, 4, 2, 8 }, { MARK_THREAT, 204, 4, 0x260, 4, 2, 8 },
-	{ MARK_SECRET, 142, 20, 0x210, 4, 2, 7 }, { MARK_SECRET, 142, 36, 0x218, 2, 1, 7 },
-	{ MARK_NEST, 64, 20, 0x200, 4, 2, 7 }, { MARK_NEST, 64, 36, 0x208, 2, 1, 7 },
-};
-
-#define MARK_ARRIVE 96   /* frames a new mark blinks, 4 on and 4 off */
-
 /* Smooth ease-out lift (0..LIFT_PX) as the title opens into its menu */
 static int logo_lift_px(void) {
 	if (S.menu) return LIFT_PX;
@@ -442,20 +453,11 @@ static int logo_lift_px(void) {
 	return (LIFT_PX * u * (2 * span - u) + span * span / 2) / (span * span);
 }
 
-static void marks_draw(int x0, int y0, int notice) {
-	/* Slide the marks clear as the menu opens or a notice fades in. */
-	int rise = logo_lift_px() * 48 / LIFT_PX;
-	if (notice * 48 / 255 > rise) rise = notice * 48 / 255;
-	if (rise >= 48) return;
-	uint32_t copy = gfx_lz_ref(T.copy_tiles) + 4;
-	for (unsigned i = 0; i < sizeof mark_parts / sizeof *mark_parts; ++i) {
-		if (!(profile.marks & mark_parts[i].bit)) continue;
-		if ((S.new_marks & mark_parts[i].bit) && S.t < MARK_ARRIVE && (S.t / 4) % 2) continue;
-		int y = mark_parts[i].y - rise;
-		if (y + mark_parts[i].h * 8 <= 0) continue;
-		rom_tiles(copy + (uint32_t)(mark_parts[i].tile - 0x180) * 32, T.copy_pal + (uint32_t)(mark_parts[i].bank - 5) * 32,
-			x0 + mark_parts[i].x, y0 + y, mark_parts[i].w, mark_parts[i].h, 0);
-	}
+/* The marks above the name slide up and out as the menu opens, or before a
+ * notice (`notice`, its strength of 255) is half there: it takes their row. */
+static TitleMarks marks_now(int notice) {
+	int lift = logo_lift_px() * TITLE_MARKS_RISE / LIFT_PX, away = notice < 128 ? notice * TITLE_MARKS_RISE / 128 : TITLE_MARKS_RISE;
+	return (TitleMarks){ .earned = profile.marks, .fresh = S.new_marks, .frame = S.t, .rise = lift > away ? lift : away };
 }
 
 static void summary_update(void) {
@@ -580,11 +582,14 @@ static void update(void) {
 	menu_choice();
 }
 
+static int notice_now(char *s, size_t n);
+
 /* The title in the state's words (capture.c), a fact a line: the step it
  * is on, the row its menu's cursor is on, the saved run CONTINUE takes
  * (its layer, 0 none), the list's selection, what
- * the profile holds (its runs, best layer and marks), and the setup's own
- * lines (the summary's are title_summary_describe's). Reads only. */
+ * the profile holds (its runs, best layer and marks, and where those stand),
+ * and the setup's own lines (the summary's are title_summary_describe's).
+ * Reads only. */
 void title_describe(FILE *f) {
 	const char *step = S.leaving ? "leaving" : title_setup_shown() ? "setup" : S.summary ? "summary" : !S.pressed ? "start"
 		: !S.menu ? "opening" : S.list.open ? "runs" : "menu";
@@ -597,6 +602,9 @@ void title_describe(FILE *f) {
 	fprintf(f, "title %s\ncursor %s\nsaved %d\ndivesaved %d\n", step, cursor, top->run.depth ? top->run.depth : S.list.count ? -1 : 0, S.list.dive);
 	title_runs_describe(&S.list, f);
 	fprintf(f, "runs %d\nbest %d\nmarks %03x\n", profile.runs, profile.best_depth, profile.marks);
+	char note[160];
+	TitleMarks marks = marks_now(notice_now(note, sizeof note));
+	title_marks_describe(f, &marks);
 	title_setup_describe(f);
 }
 
@@ -622,7 +630,7 @@ static uint32_t mix(uint32_t a, uint32_t b, uint32_t t) {
 static uint32_t logo_pixel(int x, int y, int beat) {
 	uint8_t v = logo[y][x];
 	uint32_t c = logo_col[v];
-	if (beat > GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2 || v == OUTLINE || rim(v)) return c;
+	if (beat > GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2 || dark(v)) return c;
 	if (x >= LOOP_X && x < LOOP_X + LOOP_W && y >= LOOP_Y && y < LOOP_Y + LOOP_H) {
 		int pos = arc[y - LOOP_Y][x - LOOP_X];
 		if (pos) {
@@ -655,14 +663,15 @@ static uint32_t shade_pixel(uint32_t a, uint32_t inv, uint32_t brb, uint32_t bg)
 }
 
 /* Keep the motion and colour behind the name. Fade the field into
- * midnight blue under the small type, even on the brightest backgrounds. */
-static void compose(uint32_t *px, int lift) {
+ * midnight blue under the small type and the marks, even on the brightest
+ * backgrounds. */
+static void compose(uint32_t *px, int lift, const TitleMarks *marks) {
 	int beat = S.t % 300, up = LOGO_UP + lift;
 	bool glint = beat <= GLINT_START + (LOOP_STEPS + GLINT_TRAIL) / 2;
 	const uint32_t sh_rb = (0x06102Au & 0xFF00FFu) * 220u, sh_g = (0x06102Au & 0xFF00u) * 220u;
 	for (int y = 0; y < CORE_H; ++y) {
 		int ly = y + up;
-		uint32_t shade = (uint32_t)(48 + y / 2 + lift * 2 + (y > 116 ? (y - 116) * 2 : 0));
+		uint32_t shade = (uint32_t)(48 + y / 2 + lift * 2 + (y > 116 ? (y - 116) * 2 : 0) + title_marks_shade(marks, y));
 		uint32_t inv = 256u - shade, brb = (0x06102Au & 0xFF00FFu) * shade, bg = (0x06102Au & 0xFF00u) * shade;
 		uint32_t *row = px + y * CORE_W;
 		if (ly - 2 >= CORE_H) {
@@ -680,7 +689,7 @@ static void compose(uint32_t *px, int lift) {
 	sparkle(px, up, beat);
 }
 
-static void render(void) {
+static void render(const TitleMarks *marks) {
 	uint32_t *px = platform_pixels();
 	uint8_t dim[CORE_H];
 	memset(dim, 1 + S.lift, sizeof dim);
@@ -690,7 +699,7 @@ static void render(void) {
 		else if (k > SHOW_FRAMES - SWAP_FRAMES) mosaic = k - (SHOW_FRAMES - SWAP_FRAMES);
 	}
 	backdrop_draw(&bd, k, 0, S.jack_y >> 4, dim, mosaic, px);
-	compose(px, logo_lift_px());
+	compose(px, logo_lift_px(), marks);
 	lcd_canvas_pixels(px, 240 * 160);
 	if (!S.tex) {
 		S.tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 240, 160);
@@ -719,13 +728,12 @@ static bool top_note(char *s, size_t n, int *t, int *len) {
 	return *t > 0 && *t < UPDATED_LEN && title_version_note(s, n);
 }
 
-static void top_draw(int x0, int y0) {
-	char s[160];
-	int t, len, alpha = 0;
-	if (top_note(s, sizeof s, &t, &len))
-		alpha = t < 8 ? t * 255 / 8 : len - t < 16 ? (len - t) * 255 / 16 : 255;
-	marks_draw(x0, y0, alpha);
-	if (alpha > 0) title_note_draw(x0, y0, s, alpha);
+/* The notice as it stands this frame: its words into s, and its strength
+ * of 255 as it fades in and out, 0 none */
+static int notice_now(char *s, size_t n) {
+	int t, len;
+	if (!top_note(s, n, &t, &len)) return 0;
+	return t < 8 ? t * 255 / 8 : len - t < 16 ? (len - t) * 255 / 16 : 255;
 }
 
 /* The pill names the same checkpoint that CONTINUE will open. */
@@ -768,12 +776,16 @@ static void draw(void) {
 	if (title_setup_shown()) { title_setup_draw(x0, y0); return; }
 	/* (and the run's summary, the title's picture after it) */
 	if (S.summary) { title_summary_draw(x0, y0); return; }
-	render();
+	char note[160];
+	int notice = notice_now(note, sizeof note);
+	TitleMarks marks = marks_now(notice);
+	render(&marks);
 	SDL_Rect dst = { x0, y0, 240, 160 };
 	SDL_RenderCopy(P.renderer, S.tex, NULL, &dst);
 
 	footer_draw(x0, y0);
-	top_draw(x0, y0);
+	title_marks_draw(x0, y0, &marks);
+	if (notice > 0) title_note_draw(x0, y0, note, notice);
 
 	if (!S.menu && (!S.pressed || S.t - S.pressed < LIFT_START)) {
 		title_prompt_draw(x0, y0, S.t, S.pressed != 0);

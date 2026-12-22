@@ -10,7 +10,7 @@ What starts a song, each found as the ROM has it:
            PlayMusic 0x08000568, its forced form 0x08000586,
            PlaySoundEffect 0x08000560 or the faded-in start 0x080005F2; and
            a battle's win, its song in r2
-  map      the map-music lists 0x0802AFD0 (by the game state's +7)
+  map      the map-music lists 0x0802AFD0, one a chapter (the game state's +7)
   battle   a battle record's music byte (+3), or its mode's song from
            0x08007510 (modes 0x46 on)
   ms, cs   a map script's 0x2C/0x2D/0x2E, a cutscene's 0x49/0x4A/0x4B: every
@@ -342,19 +342,22 @@ def text_songs(places):
 # ---- lists and records ----
 
 MAP_MUSIC = 0x0802AFD0   # BN4_MAP_MUSIC
+CHAPTERS = 0x7B          # its lists: a word a chapter, 0 for one the story has none of
 MODE_SONGS = 0x08007510  # BN4_MODE_SONGS: modes 0x46 on
 
 
 def map_list_songs(places):
-    counts = map_counts()
-    for i in range(4):
-        a = l = u32(MAP_MUSIC + 4 * i)
-        while u8(a) != 0xFF and a - l < 0x200:
-            g, p = u8(a), u32(a + 4)
-            for m in range(counts.get(g, 0)):
-                s = u8(p + m)
-                if s <= LAST: places[s].append(('map', p + m, 'list %d group %02x map %d' % (i, g, m)))
+    counts, arrays = map_counts(), defaultdict(list)   # (a group's songs, a byte a map: the chapters whose lists name them)
+    for c in range(CHAPTERS):
+        a = l = u32(MAP_MUSIC + 4 * c)
+        while l and u8(a) != 0xFF and a - l < 0x200:
+            arrays[u8(a), u32(a + 4)].append(c)
             a += 8
+    for (g, p), chapters in sorted(arrays.items()):
+        for m in range(counts.get(g, 0)):
+            s = u8(p + m)
+            if s <= LAST:
+                places[s].append(('map', p + m, 'group %02x map %d, chapters %s' % (g, m, ' '.join('%02x' % c for c in chapters))))
 
 
 BATTLE_TABLES = 0x08017FB8   # BN4_BATTLE_TABLES: the real world's groups (6), the net's (21); a pointer per map index, a list of records each

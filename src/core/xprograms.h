@@ -22,7 +22,7 @@
 typedef struct {
 	uint8_t head[XPROGRAM_VARIANTS][8];   /* a variant's record's first eight bytes, BN6's layout: +0 category, +1 part, +3 colour (0 none), +4 bug's kind */
 	uint8_t shape[XPROGRAM_SHAPE], small[XPROGRAM_SHAPE];   /* its shape and its compressed one, nonzero where a block stands */
-	uint8_t name[12], about[64];          /* its name, and its description's lines with BN6's line break (0xE9) between: BN6's codes, no end */
+	uint8_t name[12], about[96];          /* its name, and its description's lines with BN6's line break (0xE9) between: BN6's codes, no end */
 	uint8_t name_len, about_len;
 } XProgram;
 

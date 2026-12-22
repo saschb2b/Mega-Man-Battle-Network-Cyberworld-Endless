@@ -34,7 +34,7 @@
 #define PROG_SPRITE 61     /* list 6's Mr.Prog */
 #define RETURN_OBJECT 0xAF  /* OverworldMapObjects: list 7, 0x81, animation 0, priority 3 */
 #define SQUARE_WRITER "online square"
-#define PROG_TEXT 1024
+#define PROG_TEXT 1536
 #define DESK_SPRITE 0x78   /* list 7's reception desk, two robot clerks at it: Trade Central */
 #define DESK_ANIM 0        /* its one animation: the clerks at work */
 #define DESK_RADIUS 28     /* walked into and spoken to as far from its middle */

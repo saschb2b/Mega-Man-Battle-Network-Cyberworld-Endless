@@ -7,7 +7,7 @@ hatnote: For BN6's own Colonel, see [[Colonel]].
 infobox:
   Kind: Guardian
   Game: Battle Network 5
-  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS
   Card: Commander of the Old Net
   Guards: [[Undernet_(BN5)]]
   Acts: 5 and 6

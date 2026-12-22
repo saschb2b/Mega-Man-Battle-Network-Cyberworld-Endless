@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T01:39:44Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 ---
 
 # Portable saves
@@ -370,7 +370,7 @@ cannot be read refuses an import or an Undo before any folder moves.
 ### A checkpoint that does not load
 
 A run whose `run.state` is missing, cut short or refused by the core
-(another game's, a ROM of another size; mGBA's reason, where it gives one, goes to the log as
+(another game's, the other region's BN6, a ROM of another size; mGBA's reason, where it gives one, goes to the log as
 `emu: GBA Savestate: ...`) is not continued: `director_resume` returns
 false having entered and saved nothing, and CONTINUE goes back to the
 title's menu, its note "The run did not load. It is kept." (`saves_text.c`) over it
