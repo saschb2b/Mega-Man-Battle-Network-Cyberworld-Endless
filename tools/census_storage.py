@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import struct
 
+import rom_rows
 from bn4_faces import lz77
 from bn5_ds import catalog, constants, word
 
@@ -91,14 +92,15 @@ def filesystem(ds):
                 staged_bytes=sum(b-a for a, b in spans), staged=spans, unstaged=list(complement(spans, len(ds))))
 
 
-def layout_offsets(field):
-    return [int(s, 16) for s in re.findall(r'\.' + field + r'\s*=\s*(0x[0-9a-fA-F]+)', LAYOUT)]
+def gregar(field):
+    """Gregar's offset, from rom.c's first row."""
+    return int(re.search(r'\.' + field + r'\s*=\s*(0x[0-9a-fA-F]+)', LAYOUT).group(1), 16)
 
 
 def sprite_lists(game, data):
     """Use consecutive list starts. Table nine has no following start, so mark its bounds as inferred."""
-    gregar, red, blue = layout_offsets('sprite_lists')
-    base = dict(bn6=gregar, bn5=DS['VIEW_LISTS'], bn4=blue if data[0xAC:0xB0] == b'B4BE' else red)[game]
+    base = dict(bn6=gregar('sprite_lists'), bn5=DS['VIEW_LISTS'],
+                bn4=rom_rows.offset(rom_rows.bn4(data), 'sprite_lists'))[game]
     starts = [p - BUS for p in struct.unpack_from('<10I', data, base)]
     if not (starts[0] == base + 40 and sorted(starts) == starts):
         raise ValueError(game + ' sprite header')
@@ -131,7 +133,7 @@ def sprite_lists(game, data):
 def navi_cust(roms):
     six = constants('bn6_navicust.h', 'BN6_NCP_')
     five = constants('bn5_navicust.h', 'BN5_NCP_')
-    tables = [('bn6', layout_offsets('navicust_programs')[0], six['RECORDS_OWN']),
+    tables = [('bn6', gregar('navicust_programs'), six['RECORDS_OWN']),
               ('bn5', five['RECORDS'] - BUS, 48 * 4)]
     result = {}
     for g, base, n in tables:

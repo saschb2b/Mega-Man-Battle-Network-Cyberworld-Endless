@@ -54,8 +54,7 @@ int main(void) {
     R.layout = &layouts[ROM_BN6_GREGAR_US];
     for (int g = 0; g < XROM_COUNT; ++g) {
         XR[g].data = view[1 + g];
-        XR[g].layout = g == XROM_BN4_RED_SUN_US && !memcmp(XR[g].data + 0xAC, blue_moon.code, 4)
-            ? &blue_moon : xrom_layout(g);
+        XR[g].layout = g == XROM_BN5_DS_US ? xrom_layout(g) : xrom_edition((const char *)XR[g].data + 0xAC);
     }
     xsong_install(XROM_BN5_DS_US, -1, -1);
     for (int i = 0; i < X.nsongs; ++i)

@@ -28,6 +28,7 @@ import re
 
 from functools import lru_cache
 
+import rom_rows
 import shards
 from xdiff_bn4_effects import compare_hp
 from xdiff_bn4_opening import CompanionClock, Opening
@@ -156,8 +157,6 @@ def sprite_rows(foes=None):
     attacks' sprites in the art's room (XN_BN4_ART, src/emu/xnavi_bn4_art.h), each Navi's laid out over the others': the
     room holds the battle's Navi's alone, read for him"""
     text = recipes_text()
-    rom_c = open(os.path.join(ROOT, 'src', 'core', 'rom.c')).read()
-    m = re.search(r'\[XROM_BN4_RED_SUN_US\].*?\.sprite_lists = (0x[0-9A-Fa-f]+)', rom_c, re.S)
     row = re.compile(r'\{ (\d+), 0x([0-9A-Fa-f]+), \d+, 0x[0-9A-Fa-f]+, (?:(XV_ART|XV_LATE_ART|XN_BN4_ART|XC4_ART) \+ 0x([0-9A-Fa-f]+), 0x([0-9A-Fa-f]+)|'
                      r'(XN_BN4_SPRITE), XN_BN4_SPRITE_SIZE|(XC4_ROOM_ROW)\((\d+)\), 0x([0-9A-Fa-f]+)) \}')
     rows = []
@@ -171,7 +170,7 @@ def sprite_rows(foes=None):
                 rows.append((r.group(1), r.group(2), 'XC4_ROOM_ROW', r.group(8), r.group(9)))
                 continue
             rows.append(r.groups()[:5] if not r.group(6) else (r.group(1), r.group(2), 'XN_BN4_SPRITE', '0', f'{XN_BN4_SPRITE_SIZE:X}'))
-    return (0x08000000 + int(m.group(1).rstrip('uU'), 0) if m else None), rows
+    return 0x08000000 + rom_rows.offset('RED_SUN', 'sprite_lists'), rows
 
 
 CACHE_SLOTS, CACHE_KEYS, CACHE_SPRITES = 8, 0x04, 0x14   # (src/emu/bn4.h BN4_SPRITE_CACHE: its count, keys and sprites)

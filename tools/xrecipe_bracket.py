@@ -35,7 +35,9 @@ BRACKET_SETUP, BRACKET_SCREEN, BRACKET_STATES, BRACKET_PLATE = 0x080438F8, 0x080
 MENU_SPRITE_SPAWN, MENU_SPRITE_TYPES = 0x08054056, 0x08053E24
 # the menu sprites' runner: its set-up (all freed, then cleared), its spawn by a list, its run and its draw
 MENU_SPRITE_INIT, MENU_SPRITE_LIST, MENU_SPRITE_RUN, MENU_SPRITE_DRAW = 0x0805404A, 0x08053F8C, 0x08053FA8, 0x08053FE4
-ROOTS = (BRACKET_SETUP, BRACKET_SCREEN, BRACKET_PLATE, MENU_SPRITE_INIT, MENU_SPRITE_LIST, MENU_SPRITE_RUN, MENU_SPRITE_DRAW,
+# the title as two menu sprites: no USA routine calls it, a Japanese cartridge's screen does (docs/rom/japan.md)
+BRACKET_TITLE = 0x08043D48
+ROOTS = (BRACKET_SETUP, BRACKET_SCREEN, BRACKET_TITLE, BRACKET_PLATE, MENU_SPRITE_INIT, MENU_SPRITE_LIST, MENU_SPRITE_RUN, MENU_SPRITE_DRAW,
          MENU_SPRITE_SPAWN, 0x08001BE8)
 STATES = 3
 # the screen's own regions: a routine reached in one is the screen's, moved with it
