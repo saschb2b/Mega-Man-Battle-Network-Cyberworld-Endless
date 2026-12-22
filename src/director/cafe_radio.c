@@ -17,15 +17,10 @@ static uint32_t choices[ALBUM_SLOTS];
 static const JukeSong *playing;
 static bool arrived;
 
-/* Give the count-in the room to itself. Leave the house song held
- * on the GBA. A request can start again when the last bell rings. */
-static bool ringside(void) {
-	const CafeGame *g = cafe_game_view();
-	return g && g->who == FRIEND_GUTS;
-}
-
-bool cafe_radio_playing(void) { return playing && !ringside(); }
-bool cafe_radio_holds_music(void) { return playing || ringside(); }
+/* A small game brings its own song. The house song stays held on the
+ * GBA, and a request starts again after the last reaction. */
+bool cafe_radio_playing(void) { return playing && !cafe_game_playing(); }
+bool cafe_radio_holds_music(void) { return playing || cafe_game_playing(); }
 
 void cafe_radio_break(bool quiet) {
 	if (!playing) return;

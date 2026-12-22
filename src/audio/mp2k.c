@@ -164,8 +164,10 @@ void mp2k_song_fade_in(int rom, int song, int speed) {
 	Mp2kPlayer *pl = player_of(rom, song, NULL);
 	mp2k_read(0);
 	if (!pl) return;
+	/* (one under way goes on down from its level: the library's own would
+	 * start over, loud again) */
+	pl->fade_ov = (uint16_t)(pl->fade_oi ? pl->fade_ov & ~3 : 64 << 2);
 	pl->fade_oc = pl->fade_oi = (uint16_t)speed;
-	pl->fade_ov = 64 << 2;
 }
 
 void mp2k_song_fade(int song, int speed) { mp2k_song_fade_in(0, song, speed); }

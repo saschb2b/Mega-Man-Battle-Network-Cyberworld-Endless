@@ -11,6 +11,9 @@ sources:
     author: human:saschb2b
   - resource: "Owner’s decision of 22 December 2026 to dodge each of GutsMan’s punches with one timed step"
     author: human:saschb2b
+  - id: review
+    resource: "Owner’s review of 22 December 2026: a hazard has to come from somewhere and never pass through MegaMan, nothing counts down in beeps, and every small game needs music"
+    author: human:saschb2b
   - id: research
     resource: "docs/research/friendship-in-games.md and docs/research/lan-and-friends.md"
     title: "BN6 NetCafes, the school friends and their ambitions, and how other games develop friendships"
@@ -149,7 +152,7 @@ no prizes and never change what friends have promised each other.
 | Guest | Game | How to play |
 | --- | --- | --- |
 | Roll | Net Tag | Watch the heart after Roll’s first step. Pick a side with left or right or the middle jump with up or down. A commits. Meet her at the crossing to tag her, then pick a different crossing from the one she guards. |
-| GutsMan | Guts Quake | Start the count with A. Listen for GUTS, BAM, STEP. Tap up or down on STEP to dodge into the solid row. Dodge all five to win. |
+| GutsMan | Guts Quake | Start the count with A. The blue panel is the safe one. Tap left or right on STEP to get there before the rocks land. Dodge all five to win. |
 | Glide | Wind Patrol | Watch Glide's gate calls. Up or down chooses a bridge. A blows one Catack back three panels. The others advance one. Clear each bridge before a Catack reaches red. |
 | Mick's Navi | Fire Crew | Mick’s Navi works the pump. Move with the pad. Face a fire and press A to spray. A rock stops the stream. Put out all three fires to save the Academy Bot. |
 | Tab's Navi | Rush Order | Match the icons on the slip with the chips in the case. A covers it. Choose with left and right and pack with A in the order shown. |
@@ -163,20 +166,66 @@ the slip so the two symbols can be compared.
 
 ### Guts Quake
 
-GutsMan sets the pace with two knocks. **GUTS** is the windup.
-**BAM** is his fist hitting the floor. **STEP** is the shockwave
-reaching MegaMan. The ropes mark all three beats. The key on the
-solid row lights up as the wave approaches. You can play by sight.
+A practice bout in BN4's Den Dome. One blow takes one bar of
+**Tournament Bout**, the song BN4 plays for its matches there.
 
-One fresh tap commits the dodge. A step before the window, a step
-the wrong way or a missed beat each cost one lamp. Keep going.
-The next solid row is one step from where MegaMan actually stands.
-GutsMan changes the pattern for a rematch.
+| Beat | What happens |
+| --- | --- |
+| **GUTS!** | GutsMan swings the hammer over his head. The panels about to be hit turn yellow. The one beside MegaMan turns blue, with the key to press in front of it. |
+| **BAM!** | The hammer comes down. The floor shakes, rocks drop from the roof and their shadows spread over the yellow panels. |
+| **STEP!** | The corners closing in on the blue panel meet. Tap now. |
+| **CRASH!** | The rocks land beside MegaMan and break in two. |
 
-The bout borrows the Virus Den pickaxe’s 32-frame beat and its
-nine frames of leeway on either side. The [café](#the-room) goes
-quiet during the count and the punches. The house tune resumes
-afterwards. If Roll was playing a request it starts again.
+The song is the only count. No sound counts down to a blow.[^review]
+The four words light up in turn, so the picture is enough when the
+sound is off.
+
+One fresh tap commits the dodge. It counts within nine frames of the
+beat and is PERFECT within three. An early, late or wrong step costs
+the lamp and the rock finds his helmet. Keep going. The next blow aims
+at the column MegaMan is standing in and always leaves the one beside
+it free. GutsMan changes the pattern for a rematch.
+
+The rocks fall down the screen and MegaMan steps across it. None lands
+in front of him, so nothing passes through him on its way. If the
+touch menu interrupts a blow, it starts over on a new bar line after
+two beats of READY and GO. A device too slow for sixty frames a second
+skips the ones it missed, so the blows stay on the song's beat.
+
+The hammer, the quake, the rocks and both sounds are
+[BN4's own](../rom/bn4.md#gutsmans-hammer).
+
+### Music and wipes
+
+Every small game plays a song of its own from the player's
+cartridges.[^review] Pick one for a new game before building it.
+
+| Game | Song | What it has to do with it |
+| --- | --- | --- |
+| Net Tag | The Net, BN4 | A race across Sky Area |
+| Guts Quake | Tournament Bout, BN4 | A match at the Den Dome, and its beat |
+| Wind Patrol | Sky Town, BN6 | Bridges high over the Net |
+| Fire Crew | Robot Control, BN6 | The Academy Bot's own Comp |
+| Rush Order | ElecTown, BN4 | A morning behind the till in a street of shops |
+| Cafe Shift | Indoors, BN4 | Everybody at home |
+| Energy Converter | BN1 Battle, Double Team DS | An old arcade cabinet |
+
+The scene wipes in over the café as the song starts. The room's own
+song waits where it was. A win plays that cartridge's Fanfare while
+the winner cheers. Any other result gets a short cue and the song dies
+away while the result is up. A or B moves on once it has registered.
+Then the café wipes back in with its own music. Between two songs it's
+never quiet for longer than that wipe. A song Roll was playing on
+request starts again from the top.
+
+Two games end without a verdict. OVERFLOW keeps the cabinet's song on
+until A, so there's time to read the score. Cafe Shift plays through
+the first sip. Both fade out with the wipe.
+
+The songs follow the music volume, the sounds the effects'. With the
+music turned off a win plays the item jingle in place of the Fanfare.
+The state's `cafemusic` line names the song, `room` or `request` for
+the [scenarios](../devtools/scenarios.md).
 
 ## Cafe Shift
 
@@ -449,6 +498,7 @@ pointless, work on the company before adding another game.
   [typed seeds](meta/seeded-runs.md) and [weekly competition](meta/weekly-net.md)
   play the same with a full café and an empty one.
 
+[^review]: The owner's review of the first rhythm version. Its shockwave appeared at the ropes, slid along the floor and passed through MegaMan while beeps counted down to it.
 [^brief]: The owner's idea is a personal meeting place on the Net with casual conversation and games, alongside scripted outings.
 [^research]: [Friendships between adventures](../research/friendship-in-games.md) covers the café, ambitions and comparisons. [Lan's friends](../research/lan-and-friends.md) covers Dex's little brother, the two school groups and the Navis' voices.
 [^pitch]: Original draft scenes and dialogue. See the first section for the current rules.

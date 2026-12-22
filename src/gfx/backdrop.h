@@ -21,6 +21,8 @@ typedef struct {
 
 typedef struct {
 	int id;                   /* -1: nothing loaded */
+	const uint8_t *rom;       /* the cartridge it comes from */
+	uint32_t pal_ram;         /* ... and where that game keeps its BG palette */
 	uint8_t vram[0x8000];     /* the BG character block as the game fills it */
 	uint16_t map[32 * 32];
 	uint8_t pal[512];
@@ -30,6 +32,9 @@ typedef struct {
 } Backdrop;
 
 bool backdrop_load(Backdrop *b, int id);
+/* ... one of BN4's (0x00-0x1A, bn4_tournament.h's venues) where its ROM is
+ * read. It stands still: only its colours and tiles move. */
+bool backdrop_load_bn4(Backdrop *b, int id);
 /* The 240x160 view at `frame` of the animations and scroll, moved a further
  * (ox, oy) pixels, into px (ARGB, 240 wide). Each row is darkened by dim[y]
  * steps of 31 per channel; mosaic > 1 draws blocks of that size. */

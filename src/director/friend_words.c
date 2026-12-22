@@ -306,7 +306,7 @@ const char *friend_crew(enum CrewCall call) {
 static FriendTalk games(enum FriendScene scene, int who, int value) {
 	static const char *const invite[][2] = {
 		{ "I'm it! No,wait. YOU are!|@M Roll!!|Pick a crossing!|@M Your hearts give you away!|Oh,yeah? See if you can catch me!", "Net Tag" },
-		{ "I'll count you in!|GUTS! BAM!|@M Then I step!|Right when the wave gets here!|All five,Guts!!", "Guts Quake" },
+		{ "They play my song at the Den Dome!|GUTS! BAM! Rocks come down!|@M WHAT comes down!?|You step,THEN they crash!|All five,Guts!!", "Guts Quake" },
 		{ "Miss Yai put me on patrol.|@M On your day off!?|It's a game,MegaMan!|Wind pushes one Catack back three panels.|The others advance one. Shall we?", "Wind Patrol" },
 		{ "The Bot's on fire!|@M Another drill for Mick?|Hmph! I'll run the pump.|Face a fire and spray it!", "Fire Crew" },
 		{ "Tab left me the keys!|Pack orders from memory? Or try the arcade?", "Rush Order" }

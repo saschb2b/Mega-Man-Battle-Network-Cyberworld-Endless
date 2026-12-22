@@ -189,7 +189,7 @@ static void bezel(int x, int y, int w, int h) {
 
 static void board(const Converter *g, int x, int y, int tick) {
 	SDL_Rect glass = { x + 25, y + 5, 92, 150 };
-	gfx_clip(&glass);
+	cafe_clip(&glass);
 	for (int c = 0; c < CONV_W; ++c) {
 		int u = x + LEFT + c * DX;
 		if (g->glow[c]) dissolving(g, c, u, y, tick);
@@ -211,8 +211,7 @@ static void board(const Converter *g, int x, int y, int tick) {
 		jewel(x + LEFT + d->col * DX, y + BASE - d->y * DY / CONV_UNIT, d->kind, true, false, tick);
 	}
 	fill_rect(x + 25, y + BASE + 7 - DY * CONV_H, 92, 1, LOOK_ORANGE);
-	SDL_Rect full = { x, y, 240, 160 };
-	gfx_clip(&full);
+	cafe_clip(NULL);
 	if (g->over) {
 		bezel(x + 28, y + 58, 86, 43);
 		fill_rect(x + 29, y + 59, 84, 16, METAL);
@@ -238,7 +237,7 @@ static void nameplate(const Converter *g, int x, int y) {
 	text_draw(x + 6, y + 12, "MegaMan", recoil ? LAMP : LOOK_TEXT, TEXT_LEFT);
 	Anim actor = { .spr = sprite_get(SPR_MUGSHOT, FACE_MEGAMAN) };
 	SDL_Rect crop = { x + 59, y, WIDE - 55, 34 };
-	gfx_clip(&crop);
+	cafe_clip(&crop);
 	sprite_draw_scaled(&actor, x + 88 - recoil, y + 13, 1, true, 255);
 }
 
@@ -300,7 +299,7 @@ static void opponent(const Converter *g, int x, int y, int tick, int t) {
 
 static void arena(const Converter *g, int x, int y, int tick) {
 	SDL_Rect crt = { x + 1, y + 98, WIDE - 2, 45 };
-	gfx_clip(&crt);
+	cafe_clip(&crt);
 	Anim logo = { .spr = sprite_get(SPR_MUGSHOT, FACE_MEGAMAN) };
 	sprite_draw_scaled(&logo, x + 70, y + 112, 3, true, 144);
 	fill_rect(x, y + 98, WIDE, 45, rgba(0, 170, 144, 192));
@@ -324,9 +323,8 @@ void converter_draw(int x, int y, int tick) {
 	field(x, y);
 	board(g, x, y, tick);
 	arena(g, x + SCREEN, y, tick);
-	SDL_Rect full = { x, y, 240, 160 };
-	gfx_clip(&full);
+	cafe_clip(NULL);
 	score(g, x + SCREEN, y);
 	nameplate(g, x + SCREEN, y);
-	gfx_clip(&full);
+	cafe_clip(NULL);
 }

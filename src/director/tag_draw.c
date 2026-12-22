@@ -9,9 +9,14 @@
 #include "pet_look.h"
 
 enum { TOP = 45, MID = 89, LOW = 133 };
+/* A tag holds both of them up for this long. */
+enum { GREET = 15 };
 enum { BLUE, PINK, SILVER };
 
 static int gate(int lane) { return lane == 2 ? 120 : lane ? 208 : 32; }
+
+/* Frames into the run. After the last one both stay where it ended. */
+static int running(const CafeGame *g) { return g->finish ? CHASE + g->age : g->age; }
 
 /* The original tile rims meet on their diagonal. The lower lip
  * comes from the isolated step in the same area. */
@@ -51,10 +56,10 @@ void cafe_heart(int x, int y) {
 }
 
 static void mark(const CafeGame *g, int x, int y) {
-	if (g->age >= CONTACT) return;
+	if (running(g) >= CONTACT) return;
 	int u = x + gate(g->lane), v = y + MID;
 	look_corners(u - 20, v - 10, 40, 20);
-	if (g->age) return;
+	if (running(g)) return;
 	cafe_key(u, v, g->tick % 40 < 20);
 	if (g->lane != 0) look_arrow(x + gate(0) - 5, v - 4, false);
 	if (g->lane != 1) look_arrow(x + gate(1) - 4, v - 4, true);
@@ -90,7 +95,7 @@ static void waiting(const CafeGame *g, int x, int y, bool bottom) {
 static int mix(int a, int b, int t, int span) { return a + (b - a) * t / span; }
 
 static int approach(const CafeGame *g, bool roll, int lane, int *side) {
-	int t = g->age;
+	int t = running(g);
 	if (!roll || g->turn || g->tag.tell == lane) return t;
 	if (t >= 12) return (t - 12) * CONTACT / (CONTACT - 12);
 	*side = gate(g->tag.tell) - 120;
@@ -100,7 +105,7 @@ static int approach(const CafeGame *g, bool roll, int lane, int *side) {
 /* Swap ends after the catch. On the central shortcut they jump
  * directly between three floating stepping stones. */
 static void sprint(const CafeGame *g, int x, int y, bool bottom, bool caught) {
-	int t = g->age;
+	int t = running(g);
 	int face = bottom == !!g->turn ? BN6_OW_MEGAMAN : g->face;
 	int lane = face == BN6_OW_MEGAMAN ? g->lane : (g->turn ? g->tag.watch : g->tag.route);
 	int side = gate(lane) - 120, origin = bottom ? LOW : TOP;
@@ -114,18 +119,19 @@ static void sprint(const CafeGame *g, int x, int y, bool bottom, bool caught) {
 		if (!side) hop = d * (CONTACT - d) / 23;
 	} else {
 		int k = t - CONTACT;
-		if (caught && k < 15) {
+		if (caught && k < GREET) {
 			u = 120 + side + sign * 8;
 			v = MID;
-			hop = k * (15 - k) / 6;
+			hop = k * (GREET - k) / 6;
 			pose = bottom ? 5 : 3;
 		} else {
-			int depart = caught ? 15 : 0, span = CHASE - CONTACT;
+			int depart = caught ? GREET : 0, span = CHASE - CONTACT;
 			int d = k - depart < span ? k - depart : span;
 			u = mix(120 + side + (caught ? sign * 8 : 0), 120, d, span);
 			v = mix(MID, bottom ? TOP : LOW, d, span);
 			pose = d < span ? 16 + direction(-side, !bottom) : (bottom ? 3 : 7);
 			if (!side) hop = d * (span - d) / 17;
+			if (d == span && g->finish && g->finish != (face == BN6_OW_MEGAMAN ? MISSED : WON)) hop = cafe_cheer(g->age);
 		}
 	}
 	cafe_actor(face, pose, t, x + u, y + v, hop);
@@ -133,7 +139,7 @@ static void sprint(const CafeGame *g, int x, int y, bool bottom, bool caught) {
 
 void tag_draw(const CafeGame *g, int x, int y) {
 	bool caught = g->lane == (g->turn ? g->tag.watch : g->tag.route);
-	int t = g->age;
+	int t = running(g);
 	mark(g, x, y);
 	if (t) {
 		sprint(g, x, y, t >= CONTACT, caught);
@@ -152,5 +158,7 @@ void tag_draw(const CafeGame *g, int x, int y) {
 		}
 	}
 	cafe_title(x + 42, y + 5, "Net Tag");
+	if (g->finish && g->age >= GREET)
+		cafe_title(x + 120, y + MID - 9, g->finish == WON ? "YOU WIN!" : g->finish == DRAWN ? "A TIE!" : "ROLL WINS!");
 	cafe_caption(x + 193, y + 11, hint, true);
 }
