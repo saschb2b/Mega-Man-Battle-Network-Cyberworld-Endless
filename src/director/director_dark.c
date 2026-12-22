@@ -52,7 +52,7 @@ static bool dark_kind_plays(int k) {
  * BugFrag it burns and its base chip, from the ROM; `flame` its list-7
  * sprite (BN6's blue flame turned purple, or BN5's on its acts). */
 static void dark6_flame_setup(int k, int flame) {
-	static char chip[20], base[20], does[100];
+	static char chip[ROM_NAME], base[ROM_NAME], does[100];
 	static ScriptsDark6 words;
 	int id = dark_bn6_id(k), from = darkbn6_base(id);
 	layer_objs_dark_flame = id && from ? flame : -1;
@@ -93,7 +93,7 @@ void dark_flame_setup(void) {
 	if (D.dark_kind < 0) return;
 	int flame = five ? xnavi_object(XOBJ_DARK_FLAME) : xnavi_bn6_flame();
 	if (dark_bn6_rule(D.dark_kind)) { dark6_flame_setup(D.dark_kind, flame); return; }
-	static char chip[20];
+	static char chip[ROM_NAME];
 	ChipInfo ci;
 	int id = dark_chip_id(D.dark_kind);
 	chip_info(id, &ci);

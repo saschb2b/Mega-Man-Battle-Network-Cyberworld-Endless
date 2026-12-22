@@ -293,12 +293,12 @@ static void row(int x, int y, const LibSlot *s, bool seen, int lit_t) {
 		return;
 	}
 	second_chip_icon(s->chip, x + 120, y - 1);
-	char name[24];
+	char name[ROM_NAME];
 	chips_name(s->chip, name, sizeof name);
 	text_draw_cells(x + 136, y + 1, name, LOOK_TEXT, LOOK_SHADE);
 	const uint8_t *rec = chips_record(s->chip);
 	/* (a name past BN6's eight letters leaves the stars no room) */
-	if (rec && strlen(name) <= 8) stars(x + 201, y + 7, rec[BN6_CHIP_RARITY] > 4 ? 4 : rec[BN6_CHIP_RARITY]);
+	if (rec && text_count(name) <= 8) stars(x + 201, y + 7, rec[BN6_CHIP_RARITY] > 4 ? 4 : rec[BN6_CHIP_RARITY]);
 }
 
 /* the page's count in its pill, as the Library's 12/200: right-ended at x, 12 tall, gold where the class is whole */

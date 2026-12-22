@@ -11,10 +11,10 @@ side is behind, rather than a refused upgrade (v10).
 
 | Message | Direction | Payload after the one-byte type |
 | --- | --- | --- |
-| HELLO (1) | client → server, first | u16 protocol, u16 SQUARE_MAKE, u32 SQUARE_HASH, 4-byte ROM game code, 20-byte ROM SHA-1 (BN6's), 4-byte and 20-byte game code and SHA-1 of the loaded BN5 edition (US Double Team DS, A5TE and its digest), then the loaded BN4 edition's (US Red Sun or Blue Moon, each code paired with its own SHA-1, v17), 16-byte private guest key, u16 requested channel (0 chooses one; its top bit, `hello_resume` 32768, takes back a place held: below; v19: bit 13, `hello_no_arena` 8192, the game's system cannot run the Arena, a party's linked fighter), u8 name length, name bytes |
+| HELLO (1) | client → server, first | u16 protocol, u16 SQUARE_MAKE, u32 SQUARE_HASH, 4-byte ROM game code, 20-byte ROM SHA-1 (BN6's), 4-byte and 20-byte game code and SHA-1 of the loaded BN5 edition (Double Team DS or Twin Leaders DS), then the loaded BN4 edition's (Red Sun or Blue Moon, USA or Japan, each code paired with its own SHA-1, v17), 16-byte private guest key, u16 requested channel (0 chooses one; its top bit, `hello_resume` 32768, takes back a place held: below; v19: bit 13, `hello_no_arena` 8192, the game's system cannot run the Arena, a party's linked fighter), u8 name length, name bytes |
 | WELCOME (2) | server → client | u32 world seed, u32 session player ID, u16 tick Hz, u8 room capacity, u16 channel, 16-byte public identity, u16 channel count, u32 the week's seed (never 0), u16 the week's number (weeks since Monday 5 January 1970, `week_epoch`) |
 | STATE (3) | client → server | i32 x, i32 y, i32 z in whole world units, u8 facing (0..7) |
-| SNAPSHOT (4) | server → client | u8 peer count, then 56 bytes per peer (50 before v30): u32 session ID, 16-byte public identity, three i32 coordinates, u8 facing, 16-byte zero-padded name, u8 peer flags (bit 0, `peer_no_arena`, the device cannot fight or watch; v13: bits 1-2, from `busy_shift`, what he is busy with, 0 free, `busy_battle` 1 a NetBattle under way (his own or his team match's), `busy_watch` 2 watching one, `busy_trade` 3 a trade; bits 3-4, from `link_shift`, his link's bars from the round trip his PING said, 0 unknown, 3 under `link_good_ms` (100), 2 under `link_fair_ms` (200), else 1; bits 5-6 reserved and zero; v19: bit 7, `peer_diving`, he dives: a dive room's peers, never a Square channel's), then (v30) his MegaMan's look, six bytes as LOOK carries it (all `look_none` until his game sends one) |
+| SNAPSHOT (4) | server → client | u8 peer count, then 56 bytes per peer (50 before v30): u32 session ID, 16-byte public identity, three i32 coordinates, u8 facing, 16-byte zero-padded name, u8 peer flags (bit 0, `peer_no_arena`, the peer's game cannot fight or watch with the recipient's: a New 3DS, or cartridges of other regions; v13: bits 1-2, from `busy_shift`, what he is busy with, 0 free, `busy_battle` 1 a NetBattle under way (his own or his team match's), `busy_watch` 2 watching one, `busy_trade` 3 a trade; bits 3-4, from `link_shift`, his link's bars from the round trip his PING said, 0 unknown, 3 under `link_good_ms` (100), 2 under `link_fair_ms` (200), else 1; bits 5-6 reserved and zero; v19: bit 7, `peer_diving`, he dives: a dive room's peers, never a Square channel's), then (v30) his MegaMan's look, six bytes as LOOK carries it (all `look_none` until his game sends one) |
 | ERROR (5) | server → client | u16 reason code, at most 96 printable ASCII bytes |
 | PING (6) / PONG (7) | client → server / server → client | u32 client clock value, echoed unchanged (PONG: 5 bytes); since v13 PING is `ping_bytes` (7): the clock, then u16 the sender's round trip in ms as it measures it (0 unknown; a game on the server's own machine says 1), for its link's bars in the others' SNAPSHOT. A 5-byte PING is still answered, its round trip unknown |
 | PROFILE (8) | client → server | 69-byte public profile, described below |
@@ -116,10 +116,12 @@ server together. The WebSocket subprotocol stays `cyberworld.presence.v32`
 so peers can report a binary version mismatch. HELLO contains no ROM
 or save data. The fields must match `protocol.json` as follows.
 
-- Gregar USA requires `rom_code` and `rom_sha1` (ERROR 4).
-- Double Team DS USA requires `bn5_code` and `bn5_sha1` (ERROR 15).
-- Red Sun USA requires `bn4_code` and `bn4_sha1`, or Blue Moon USA
-  requires `bn4_blue_code` and `bn4_blue_sha1` (ERROR 15).
+- BN6 Gregar: `rom_code` and `rom_sha1` (USA), or `rom_j_code` and
+  `rom_j_sha1` (Japan). Anything else is ERROR 4.
+- BN5 DS: `bn5_code` and `bn5_sha1` (Double Team, USA), or `bn5_j_code` and
+  `bn5_j_sha1` (Twin Leaders, Japan). Anything else is ERROR 15.
+- BN4: the pair of `bn4` (Red Sun) or `bn4_blue` (Blue Moon) for the USA,
+  of `bn4_j` or `bn4_blue_j` for Japan. Anything else is ERROR 15.
 
 Zero fields, mixed code/digest pairs and the former one-extra flag are
 invalid. A modified client can forge metadata. Every admitted session
@@ -132,6 +134,15 @@ with NOTICE 18 on unsupported systems. Trades and weekly dives remain
 available, including the linked role in a party. NOTICE 29 (`notice_team`)
 refuses a challenge between a team and a lone Navi, or within one team, and an ask
 to team up where either is on a team already.
+
+**Regions.** A cartridge's region is the last letter of its game code (`E`
+or `J`). In a linked battle each game runs both sides from its own
+cartridges, and the two regions' BN6 draw their random numbers at different
+frames. So a challenge, a team and a stand's match need all three
+regions alike (`Player.links`). To a game that cannot link with theirs, a
+peer's SNAPSHOT record has `peer_no_arena` set, and asking or watching is
+answered with NOTICE 18. The Square, trades, offers and dives are open to
+every set, and a party across regions fights as `arena_linked`.
 
 ### Earlier protocol versions
 
@@ -642,8 +653,8 @@ stay), leaves the dive or the server, or ends his dive (DIVE end).
 `crew_way` tells every member which fork's portal each stands on, so each
 game opens it only when all agree. `crew_battle` offers a crewmate's
 random battle to his crewmates in the same room, never to or from a
-session whose HELLO said `hello_no_arena` (the battle is fought on one
-field); `crew_join` answers
+session whose HELLO said `hello_no_arena` or whose cartridges are of other
+regions (the battle is fought on one field); `crew_join` answers
 within `crew_join_ms` (3000). When everyone offered has joined, or the
 window ends, a party battle starts, the owner seat 0 and the joiners
 after him; with nobody, the owner is told `crew_alone`.
@@ -657,8 +668,8 @@ puts him last. A start makes a party battle: a battle ID from the
 Arena's count and seats in queue order, each told with ARENA_STATE START
 (its seat, the delay from the seats' round trips, its format, the
 seats' sessions) after QUEUE_STATE started. A seat's format is
-`arena_party` where both its system and seat 0's run the Arena, else
-`arena_linked`. The New 3DS sets `hello_no_arena` and fights on its
+`arena_party` where both its system and seat 0's run the Arena on
+cartridges of the same regions, else `arena_linked`. The New 3DS sets `hello_no_arena` and fights on its
 own field, sharing the guardian's HP. With a New 3DS in seat 0 every
 seat is linked. The PSP plays offline. Party seats' ARENA_LOADOUT, ARENA_INPUT and ARENA_HASH go to
 the other party seats as ARENA_SEAT; a linked fighter's PARTY_DAMAGE

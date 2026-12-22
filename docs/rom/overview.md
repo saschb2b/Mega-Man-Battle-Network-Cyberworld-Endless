@@ -21,7 +21,9 @@ All offsets are for Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1
 targets Cybeast Falzar; most code-region tables sit at the same addresses in
 Gregar, and the rest were found by searching the Gregar ROM for the
 structures the disassembly describes. `tools/romlab` runs the ROM in libmgba
-to confirm findings against real frames and VRAM.
+to confirm findings against real frames and VRAM. A Japanese cartridge is laid
+out in memory at these same addresses, so the tables hold for it too
+([The Japanese cartridges](japan.md)).
 
 ## Contents
 
@@ -48,3 +50,4 @@ the first one's name: a new table goes at the end, so no published name changes.
 - [Navis moved into BN6's battle engine](navis.md)
 - [MegaMan's forms and BN5's Souls in BN6's engine](souls.md)
 - [BN6's Virus Battler](virus-battler.md)
+- [The Japanese cartridges](japan.md)

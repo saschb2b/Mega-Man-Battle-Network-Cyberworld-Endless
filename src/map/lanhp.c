@@ -34,7 +34,8 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 #define COURIER_SPRITE 60
 #define MARK_SPRITE 0x07
 #define MARK_Z 46
-#define COURIER_TEXT 1280  /* the bytes his words may take (a request's chip asked for, seven held and the keys: 780, issue #841; with the Chip Trader's pick among them, issue 842) */
+#define COURIER_TEXT 2048  /* the bytes his words may take (a request's chip asked for, seven held and the keys: 780, issue #841; with the Chip Trader's pick among them, issue 842). The rooms
+                            * here have as much again and more to spare for a Japanese BN6, whose small letters take two bytes (rom_text.h) */
 
 /* The Net Square's gate (docs/world/home/square-gate.md; docs/online/): BN6's
  * great white teleporter (sprite list 7's 0x06: its core lit in animation
@@ -48,7 +49,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 #define GATE_REACH 14      /* MegaMan on its core: within this of its middle */
 #define KEEPER_FACE 7      /* -y: towards the room */
 #define KEEPER_SPRITE 61
-#define KEEPER_TEXT 1536
+#define KEEPER_TEXT 2304
 
 /* The Battle Lab (docs/game/battle-lab.md, Where it lives): the lab's
  * station. Its keeper, a Navi of Dad's lab (BN6's teal
@@ -62,7 +63,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 #define LAB_SPRITE 0x41    /* list 6's teal Navi, by BN6's own variation of her sprite (npc_variation): no one else in a run has this look */
 #define LAB_CAPSULE 61
 #define LAB_MONITOR 149
-#define LAB_TEXT 768
+#define LAB_TEXT 1152
 
 /* The sparring HeelNavi (docs/world/level-design/virus-battler.md, Practice
  * at home; issue #921): BN6's own BtlrCard seller's look (list 6's 0x43,
@@ -70,7 +71,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
  * his words an archive of their own, which the director writes */
 #define SPAR_FACE 3        /* +y: towards the room */
 #define SPAR_SPRITE 0x43
-#define SPAR_TEXT 1024
+#define SPAR_TEXT 1536
 
 /* The chip archive's Mr.Prog (docs/game/meta/archive.md, issue #918): a
  * Mr.Prog of Dad's lab, at the archive;
@@ -78,7 +79,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
  * own, which the director writes */
 #define ARCHIVE_FACE 5     /* -x: face the visitor on the gold landing */
 #define ARCHIVE_SPRITE 60
-#define ARCHIVE_TEXT 1280
+#define ARCHIVE_TEXT 1920
 
 /* On the original HP the pink trigger missed MegaMan at (194, 0)
  * and at (176, 0) on its left rim. Measure the 62 by 42 ring at his

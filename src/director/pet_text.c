@@ -35,6 +35,14 @@
 #define MAILS_MAX  0x2000
 #define BODIES_MAX 0xC000
 
+/* the bytes of a name of our own (eight letters), a description (its
+ * opening, three lines of twenty letters, its end) and a mail's line: a
+ * Japanese BN6's small letters take two each */
+#define NAME_BYTES 20
+#define DESC_BYTES 160
+#define LINE_BYTES 48
+#define BODY_BYTES 3600   /* (a text of 2000) */
+
 /* the run's own key items, in ids BN6 leaves nameless (0x47-0x4F; each
  * its own place in the screen's order, Gregar's table at 0x0812A4A0) */
 enum { ITEM_SCRT = 0x31, ITEM_COLORS = 0x4D /* ColrData: scripts.h's SCRIPTS_COLOR_DATA */, ITEM_CODES = 0x47, ITEM_PASS = 0x48, ITEM_LIBRARY = 0x49, ITEM_RETIRED = 0x4A, ITEM_JUKEBOX = PET_ITEM_JUKEBOX, ITEM_LAB = 0x4C };
@@ -148,10 +156,10 @@ static int codes_known(char *text, int size) {
 
 /* R in the shop uses the same item archive as the PET but a quick box
  * of its own. Preserve the opening of the game's item description. */
-static Script heal_description(const uint8_t *src, const char *line, uint8_t out[80]) {
+static Script heal_description(const uint8_t *src, const char *line, uint8_t out[DESC_BYTES]) {
 	static const uint8_t hold[] = { 0xEE, 0xFF, 0, 0 };
 	memcpy(out, src + u16at(src, SUB_MINI_ENERGY), 5);
-	return (Script){ out, 5 + words(line, hold, sizeof hold, out + 5, 75) };
+	return (Script){ out, 5 + words(line, hold, sizeof hold, out + 5, DESC_BYTES - 5) };
 }
 
 static void install_descriptions(void) {
@@ -159,10 +167,10 @@ static void install_descriptions(void) {
 	uint8_t *src = unpack(BN6_KEY_DESCS, &len);
 	if (!src) return;
 	int n = u16at(src, 0) / 2;
-	static uint8_t out[DESCS_MAX], scrt[128], codes[160], pass[128], library[128], jukebox[128], lab[128];
+	static uint8_t out[DESCS_MAX], scrt[DESC_BYTES], codes[DESC_BYTES], pass[DESC_BYTES], library[DESC_BYTES], jukebox[DESC_BYTES], lab[DESC_BYTES];
 	Script rep[256] = { 0 };
 	if (n > 256 || SUB_HALF_ENERGY >= n) { free(src); return; }
-	uint8_t heals[3][80];
+	uint8_t heals[3][DESC_BYTES];
 	rep[SUB_MINI_ENERGY] = heal_description(src, "25% of max HP.\nAt least 50 HP.\nOne heal per shop.", heals[0]);
 	rep[SUB_HALF_ENERGY] = heal_description(src, "Half of max HP.\nOne heal per shop.", heals[1]);
 	rep[SUB_FULL_ENERGY] = heal_description(src, "Restores all HP.\nOne heal per shop.", heals[2]);
@@ -200,15 +208,16 @@ static void install_names(void) {
 	const uint8_t *a = R.data + src;
 	int n = u16at(a, 0) / 2, end = 0;
 	if (n < ITEM_LAB + 1 || n > 256) return;
+	/* (BN6's last nine ids have no name: their entries stand at the last one's end) */
 	for (int i = 0; i < n; ++i) {
 		int o = u16at(a, i), j = o;
-		while (src + (uint32_t)j < ROM_SIZE && a[j] != 0xE6 && j < 0x2000) ++j;
-		if (j + 1 > end) end = j + 1;
+		while (j < o + 64 && src + (uint32_t)j < ROM_SIZE && a[j] != 0xE6) ++j;
+		if (j < o + 64 && j + 1 > end) end = j + 1;
 	}
 	static const uint8_t e6[] = { 0xE6 };
-	static uint8_t out[NAMES_MAX], codes[16], pass[16], library[16], jukebox[16], lab[16], colors[16];
+	static uint8_t out[NAMES_MAX], codes[NAME_BYTES], pass[NAME_BYTES], library[NAME_BYTES], jukebox[NAME_BYTES], lab[NAME_BYTES], colors[NAME_BYTES];
 	Script rep[256] = { 0 };
-	uint8_t heals[SUB_UNLOCKER - SUB_MINI_ENERGY][12];
+	uint8_t heals[SUB_UNLOCKER - SUB_MINI_ENERGY][NAME_BYTES];
 	for (int id = SUB_MINI_ENERGY; id < SUB_UNLOCKER; ++id) {
 		const char *name = shop_heal_name(id);
 		if (!name) continue;
@@ -264,7 +273,7 @@ static int mail_pages(const char *s, uint8_t *out, int max) {
 		int n = (int)strcspn(p, "\n\f");
 		if (n > 20) n = 20;
 		if (p[n] && p[n] != '\n' && p[n] != '\f') { int c = n; while (c > 0 && p[c] != ' ') --c; if (c > 0) n = c; }
-		if (k + 40 > max) return -1;
+		if (k + LINE_BYTES > max) return -1;
 		if (lines == 3) { out[k++] = 0xE7; out[k++] = 0x00; out[k++] = 0xF2; lines = 0; }
 		else if (lines) out[k++] = 0xE9;
 		snprintf(line, sizeof line, "%.*s", n, p);
@@ -554,7 +563,7 @@ static void install_mails(void) {
 	uint8_t *senders = unpack(BN6_MAIL_TEXT, &slen), *bodies = unpack(BN6_MAIL_BODIES, &blen);
 	if (!senders || !bodies) { free(senders); free(bodies); return; }
 	int ns = u16at(senders, 0) / 2, nb = u16at(bodies, 0) / 2;
-	static uint8_t sout[MAILS_MAX], bout[BODIES_MAX], from[MAIL_LAST + 1][16], about[MAIL_LAST + 1][24], body[MAIL_LAST + 1][2000];
+	static uint8_t sout[MAILS_MAX], bout[BODIES_MAX], from[MAIL_LAST + 1][LINE_BYTES], about[MAIL_LAST + 1][LINE_BYTES], body[MAIL_LAST + 1][BODY_BYTES];
 	Script srep[512] = { 0 }, brep[256] = { 0 };
 	int last = friends_enabled() ? MAIL_LAST : MAIL_HOLIDAY;
 	if (ns > 512 || nb > 256 || ns < 2 * (last + 1) || nb < last + 1) { free(senders); free(bodies); return; }

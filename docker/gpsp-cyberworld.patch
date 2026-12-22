@@ -154,6 +154,25 @@ index 1e304ee..2ba1157 100644
    gamepak_file_large = filestream_open(name, RETRO_VFS_FILE_ACCESS_READ,
                                         RETRO_VFS_FILE_ACCESS_HINT_NONE);
    if(gamepak_file_large)
+diff --git a/gba_over.h b/gba_over.h
+--- a/gba_over.h
++++ b/gba_over.h
+@@ -823,6 +823,15 @@
+       0,                           /* translation_gate_target_3 */
+    },
+    {
++      // Rockman EXE 6 Dennoujuu Gregar (J), laid out at the USA build's addresses
++      "BR5J",                      /* gamepak_code         */
++      FLAGS_SERIAL | FLAGS_RFU,    /* flags                */
++      0x80003da,                   /* idle_loop_target_pc  */
++      0,                           /* translation_gate_target_1 */
++      0,                           /* translation_gate_target_2 */
++      0,                           /* translation_gate_target_3 */
++   },
++   {
+       // Mega Man Battle Network 6 Cybeast Falzar (U)
+       "BR6E",                      /* gamepak_code         */
+       FLAGS_SERIAL | FLAGS_RFU,    /* flags                */
 diff --git a/libretro/libretro.c b/libretro/libretro.c
 index ed2a7d2..eb12ee3 100644
 --- a/libretro/libretro.c

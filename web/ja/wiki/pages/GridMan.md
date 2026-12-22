@@ -8,7 +8,7 @@ caption: ウラインターネットでのカード
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5（ネビュラ）
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   カード: Bulldozer of Nebula
   守るエリア: ウラインターネットとグレイブヤードの幕
   幕: 5と6だけ

@@ -1,0 +1,8 @@
+{
+  "name": "Japanese cartridges",
+  "state": "works",
+  "now": "Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and EXE 4 Red Sun or Blue Moon fill the three slots in any mix with the USA ones. BN6 and BN4 are laid out in memory at the USA build's addresses, each image pinned by its SHA-1. In lockstep with the cartridge as sold, 70,000 frames from power-on, every page of the PET and battles against 286 enemies give the same pictures, dice, HP and memory, but for eleven enemies that reckon with an address, and what play does not reach is read against the USA ROM word by word. A seed gives the same run on either region's set.",
+  "left": "The engine's own lines are English on every set. A second revision of either BN4 cartridge has not been seen. Not run on a device yet.",
+  "updated": "2026-12-22",
+  "link": "../rom/japan.md"
+}

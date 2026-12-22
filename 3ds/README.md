@@ -18,13 +18,14 @@ GBA core alone takes longer than a frame there.
   saves.
 - The game checks for **updates** at startup unless you switch them
   off in Options. [Both versions can update without scanning a code](#updates).
-- The ROM, Mega Man Battle Network 6: Cybeast Gregar (USA), goes in
+- The ROM, Mega Man Battle Network 6: Cybeast Gregar, goes in
   `sdmc:/3ds/cyberworld-endless/rom/`, or stays where 3DS players keep GBA
   games (`sdmc:/roms/gba`, `sdmc:/roms`, `sdmc:/gba`). Any file name works:
   the game reads the header and checks the contents.
-- You also need Mega Man Battle Network 5: Double Team DS (USA) and
-  Mega Man Battle Network 4: Red Sun or Blue Moon (USA). Put them beside
-  Gregar or in any of the same folders. A missing game stops startup
+- You also need Mega Man Battle Network 5: Double Team DS and
+  Mega Man Battle Network 4: Red Sun or Blue Moon. Put them beside
+  Gregar or in any of the same folders. Each can be the USA or the
+  Japanese version. A missing game stops startup
   before the title and the screen names the file you need.
 - The first NEW GAME boots BN6 from power-on once, about 15 seconds of black
   screen; later starts load what it kept (`boot-3.state`).

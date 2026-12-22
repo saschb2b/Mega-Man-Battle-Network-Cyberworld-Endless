@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#include "rom_text.h"   /* ROM_NAME */
+
 typedef struct {
 	const char *name;
 	void (*enter)(void);
@@ -131,7 +133,7 @@ typedef struct {
 	int kind;                  /* END_* */
 	int navi;                  /* guardian/boss/duel navi index (guardians.h), 0 none */
 	int foe_id;                /* the battle name's ID, 0 if unknown */
-	char foe_name[24];         /* primary culprit's battle name ("Bass", "HeatManEX", "Piranha2") */
+	char foe_name[ROM_NAME];   /* primary culprit's battle name ("Bass", "HeatManEX", "Piranha2") */
 	char area[32];             /* clean area name ("Undernet", "Robot Control Comp") */
 	int foe_hp, foe_max_hp;    /* culprit's HP left and max HP at deletion, 0 unknown */
 	int foes_alive, foes_total;/* foes still standing and total in that battle */

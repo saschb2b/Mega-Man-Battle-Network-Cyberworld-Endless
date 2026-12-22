@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cyberworld_server import admin, crews, party, protocol, week
 from cyberworld_server.app import Server
 from cyberworld_server.arena import ENDED, LEAVE, OVER, START
-from test_server import Client
+from test_server import Client, japanese
 from test_week import MONDAY, board
 
 SPEC = protocol.SPEC
@@ -808,6 +808,16 @@ class DiveTests(unittest.IsolatedAsyncioTestCase):
         await a.send(protocol.queue(SPEC["queue_start"]))
         self.assertEqual([arena_state(await self.until(x, SPEC["arena_state"]))["form"] for x in (a, b)],
                          [SPEC["arena_linked"], SPEC["arena_linked"]])
+
+    async def test_a_seat_of_another_region_is_linked(self):
+        a, b, c = await self.connect("Alpha", **japanese("rom")), await self.connect("Beta"), await self.connect("Gamma", **japanese("rom"))
+        for client in (a, b, c):
+            await self.enter(client, 1)
+            await client.send(protocol.queue(SPEC["queue_join"], (1, 0, 0)))
+        await self.until(a, SPEC["queue_state"], lambda m: m[6] == 3)
+        await a.send(protocol.queue(SPEC["queue_start"]))
+        self.assertEqual([arena_state(await self.until(x, SPEC["arena_state"]))["form"] for x in (a, b, c)],
+                         [SPEC["arena_party"], SPEC["arena_linked"], SPEC["arena_party"]])
 
     async def test_party_delay_uses_worst_pair_minus_rollback(self):
         # Worst-pair one-way transit less PARTY_WINDOW rollback coverage (instead of raw max RTT).

@@ -1,6 +1,6 @@
 ---
 title: ロックマンエグゼ5
-summary: 北米版エグゼ5『Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア6つ、ウイルス25種類、チップとダークチップとプログラムアドバンス、ガーディアンになるナビ14人、ソウル12種類。バトルはすべてエグゼ6のエンジンで戦います。
+summary: エグゼ5 DS『ツインリーダーズ』（北米版『Double Team DS』）のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア6つ、ウイルス25種類、チップとダークチップとプログラムアドバンス、ガーディアンになるナビ14人、ソウル12種類。バトルはすべてエグゼ6のエンジンで戦います。
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
@@ -8,8 +8,8 @@ hatnote: 機種ごとに必要なファイルは[[ROMs]]へ。
 image: shots/bn5-oran.png
 caption: ランに現れたオラン島エリア。タイルはエグゼ5のもの
 infobox:
-  ゲーム: 北米版『Mega Man Battle Network 5: Double Team DS』
-  ゲームコード: A5TE
+  ゲーム: 『ロックマンエグゼ5 DS ツインリーダーズ』（日本版）または『Double Team DS』（北米版）
+  ゲームコード: A5TJ（日本版）または A5TE（北米版）
   SHA-1: [[ROMs|対応ROM]]
   必要か: 必要
   エリア: 6
@@ -19,13 +19,13 @@ infobox:
   ジュークボックスの曲: 35曲
   追加: {{v|0.6.0}}
 ---
-**ロックマンエグゼ5**は、北米版『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。
+**ロックマンエグゼ5**は、『ロックマンエグゼ5 DS ツインリーダーズ』（北米版『Double Team DS』）のROMをエグゼ6のROMの横に置くと、ランに加わります。エグゼ5のネットのエリア、ウイルス、チップ、ナビ、ソウルが、そのタイルと音楽のままエンドレスネットに現れ、バトルはすべてエグゼ6のエンジンで戦います。ランのチップも[[Crosses|クロス]]も、そこでそのまま使えます。
 
-日本版の『チーム オブ カーネル』『チーム オブ ブルース』には対応していません。ゲーム内の文章は北米版の英語のままなので、このページのウイルスやチップの名前も、ゲームに出るとおりの英語で書きます。
+GBAの『チーム オブ カーネル』『チーム オブ ブルース』には対応していません。このページのウイルスやチップの名前は、北米版のROMでゲームに出る英語で書いています。
 
 ## ROM
 
-北米版のDouble Team DS（`.nds`）を使います。GBA版の2本は使えません。[[ROMs|対応ROM]]の表でSHA-1を確認できます。両チームのナビとチップが加わります。DS版は最大8トラックで音楽を再生し、効果音にはエグゼ6のものを使います。
+日本版の『ロックマンエグゼ5 DS ツインリーダーズ』か、北米版の『Double Team DS』（`.nds`）を使います。GBAの2本は使えません。[[ROMs|対応ROM]]の表でSHA-1を確認できます。両チームのナビとチップが加わります。DS版は最大8トラックで音楽を再生し、効果音にはエグゼ6のものを使います。
 
 | 機種 | ROMの置き場所 |
 | --- | --- |

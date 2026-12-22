@@ -7,14 +7,10 @@
 
 #include "bn6_chips.h"
 #include "chips.h"
+#include "gfx_raw.h"
 #include "platform.h"
 #include "rom.h"
 #include "sprite_frame.h"
-
-/* The textures made from colours (sprites' frames, tiles, the font and
- * its lines) made again where lcd_canvas.h's correction came on or off
- * since: Options' Colour correction, or a screen of its own */
-static void colours_follow(void);
 
 /* ------------------------------------------------------------------ */
 /* Sprites
@@ -236,7 +232,7 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 }
 
 CachedFrame *gfx_frame_part(Sprite *s, int anim, int frame, int pal, int part) {
-	if (part != RAW_PART) colours_follow();
+	if (part != RAW_PART) gfx_colours_follow();
 	const uint8_t *f = frame_ptr(s, anim, frame);
 	if (!f) return NULL;
 	uint32_t off = (uint32_t)(f - s->base);
@@ -422,7 +418,7 @@ static void tile_cache_clear(void) {
 }
 
 static SDL_Texture *tile_texture(uint32_t tile, uint32_t pal, int flip) {
-	colours_follow();
+	gfx_colours_follow();
 	uint32_t h = (tile * 2654435761u ^ pal * 40503u ^ (uint32_t)flip) & (TILE_CACHE - 1);
 	for (int probe = 0; probe < TILE_CACHE; ++probe, h = (h + 1) & (TILE_CACHE - 1)) {
 		TileEntry *e = &tile_cache[h];
@@ -494,13 +490,13 @@ void rom_tiles_scaled(uint32_t first, uint32_t pal, int x, int y, int w, int h, 
 /* Drawing into memory (gfx_draw_into): RGBA8888 pixels, blended as SDL's
  * software renderer blends them, so the picture is its own to the pixel. */
 
-static struct { uint32_t *px; int w, h, stride; } raw;
+GfxRaw gfx_raw;
 /* sprites drawn into memory kept to this (gfx_clip), w 0 none */
 static SDL_Rect raw_clip;
 
 void gfx_clip(const SDL_Rect *r) {
 	raw_clip = r ? *r : (SDL_Rect){ 0, 0, 0, 0 };
-	if (!raw.px) SDL_RenderSetClipRect(P.renderer, r);
+	if (!gfx_raw.px) SDL_RenderSetClipRect(P.renderer, r);
 }
 
 /* ROM tiles as drawn into memory, decoded once: RGBA8888, 0 for colour 0
@@ -547,11 +543,11 @@ static void raw_tile_scaled(uint32_t tile, uint32_t pal, int x, int y, int scale
 	if (!px) return;
 	for (int j = 0; j < 8 * scale; ++j) {
 		int qy = y + j;
-		if (qy < 0 || qy >= raw.h) continue;
+		if (qy < 0 || qy >= gfx_raw.h) continue;
 		for (int i = 0; i < 8 * scale; ++i) {
 			int qx = x + i;
 			uint32_t c = px[(j / scale) * 8 + i / scale];
-			if (c && qx >= 0 && qx < raw.w) raw.px[qy * raw.stride + qx] = c;
+			if (c && qx >= 0 && qx < gfx_raw.w) gfx_raw.px[qy * gfx_raw.stride + qx] = c;
 		}
 	}
 }
@@ -564,20 +560,20 @@ static void raw_tile(uint32_t tile, uint32_t pal, int x, int y, int flip) {
 		for (int i = 0; i < 8; ++i) {
 			int qx = x + i, qy = y + j;
 			uint32_t c = px[j * 8 + i];
-			if (c && qx >= 0 && qy >= 0 && qx < raw.w && qy < raw.h) raw.px[qy * raw.stride + qx] = c;
+			if (c && qx >= 0 && qy >= 0 && qx < gfx_raw.w && qy < gfx_raw.h) gfx_raw.px[qy * gfx_raw.stride + qx] = c;
 		}
 }
 
 
 void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int scale) {
-	CachedFrame *c = raw.px ? gfx_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
+	CachedFrame *c = gfx_raw.px ? gfx_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
 	if (!c || !c->raw) return;
 	x += c->ox * scale;
 	y += c->oy * scale;
-	int x0 = 0, y0 = 0, x1 = raw.w, y1 = raw.h;
+	int x0 = 0, y0 = 0, x1 = gfx_raw.w, y1 = gfx_raw.h;
 	if (raw_clip.w) {
 		x0 = SDL_max(0, raw_clip.x); y0 = SDL_max(0, raw_clip.y);
-		x1 = SDL_min(raw.w, raw_clip.x + raw_clip.w); y1 = SDL_min(raw.h, raw_clip.y + raw_clip.h);
+		x1 = SDL_min(gfx_raw.w, raw_clip.x + raw_clip.w); y1 = SDL_min(gfx_raw.h, raw_clip.y + raw_clip.h);
 	}
 	for (int j = 0; j < c->h * scale; ++j) {
 		int qy = y + j;
@@ -585,348 +581,47 @@ void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int
 		for (int i = 0; i < c->w * scale; ++i) {
 			int qx = x + i;
 			uint32_t v = c->raw[(j / scale) * c->w + i / scale];
-			if (v && qx >= x0 && qx < x1) raw.px[qy * raw.stride + qx] = v;
+			if (v && qx >= x0 && qx < x1) gfx_raw.px[qy * gfx_raw.stride + qx] = v;
 		}
 	}
 }
 
-bool gfx_in_memory(void) { return raw.px != NULL; }
+bool gfx_in_memory(void) { return gfx_raw.px != NULL; }
 
 void gfx_draw_into(uint32_t *px, int w, int h, int pitch) {
-	raw.px = px;
-	raw.w = w;
-	raw.h = h;
-	raw.stride = pitch / 4;
-}
-
-/* a fill's blend over one pixel: (r, g, b) already times a / 255 */
-static uint32_t raw_blend(uint32_t d, unsigned r, unsigned g, unsigned b, unsigned a) {
-	unsigned inva = 255 - a;
-	return (inva * (d >> 24) / 255 + r) << 24 | (inva * (d >> 16 & 0xFF) / 255 + g) << 16
-		| (inva * (d >> 8 & 0xFF) / 255 + b) << 8 | (inva * (d & 0xFF) / 255 + a);
+	gfx_raw.px = px;
+	gfx_raw.w = w;
+	gfx_raw.h = h;
+	gfx_raw.stride = pitch / 4;
 }
 
 static void raw_fill(int x, int y, int w, int h, SDL_Color c) {
 	int x1 = x + w, y1 = y + h;
 	if (x < 0) x = 0;
 	if (y < 0) y = 0;
-	if (x1 > raw.w) x1 = raw.w;
-	if (y1 > raw.h) y1 = raw.h;
+	if (x1 > gfx_raw.w) x1 = gfx_raw.w;
+	if (y1 > gfx_raw.h) y1 = gfx_raw.h;
 	if (x >= x1 || y >= y1) return;
 	unsigned a = c.a, r = c.r * a / 255, g = c.g * a / 255, b = c.b * a / 255;
 	uint32_t solid = (uint32_t)c.r << 24 | (uint32_t)c.g << 16 | (uint32_t)c.b << 8 | a;
 	if (a == 255) {
 		for (int j = y; j < y1; ++j)
-			for (uint32_t *p = raw.px + j * raw.stride + x, *e = p + (x1 - x); p < e; ++p) *p = solid;
+			for (uint32_t *p = gfx_raw.px + j * gfx_raw.stride + x, *e = p + (x1 - x); p < e; ++p) *p = solid;
 		return;
 	}
 	/* (the last pixel's blend kept: a fill mostly lies on one colour) */
-	uint32_t in = raw.px[y * raw.stride + x], out = raw_blend(in, r, g, b, a);
+	uint32_t in = gfx_raw.px[y * gfx_raw.stride + x], out = gfx_raw_blend(in, r, g, b, a);
 	for (int j = y; j < y1; ++j)
-		for (uint32_t *p = raw.px + j * raw.stride + x, *e = p + (x1 - x); p < e; ++p) {
-			if (*p != in) { in = *p; out = raw_blend(in, r, g, b, a); }
+		for (uint32_t *p = gfx_raw.px + j * gfx_raw.stride + x, *e = p + (x1 - x); p < e; ++p) {
+			if (*p != in) { in = *p; out = gfx_raw_blend(in, r, g, b, a); }
 			*p = out;
 		}
 }
 
 /* ------------------------------------------------------------------ */
-/* Font: 8x16 cells at FONT_BASE + code * 64, two tones (fill, shade). */
-
-#define FONT_BASE rom_off(BN6_CHIP_FONT)
-static uint8_t vp_glyph[BN6_CHIP_GLYPH];
-#define FONT_TOP 2
-static SDL_Texture *font_tex;
-static uint8_t font_w[256];
-/* One list for the atlas and for drawing into memory. Each glyph
- * has up to 8 x 16 texels, with its x, y and a bit for the shade. */
-static uint16_t glyph_texels[8 * 16 * 128];
-static uint16_t glyph_first[129];
-
-static int punctuation_code(unsigned char ch) {
-	switch (ch) {
-	case '*': return 0x25;
-	case '-': return 0x98;
-	case '=': return 0x9A;
-	case ':': return 0x9B;
-	case '%': return 0x9C;
-	case '?': return 0x9D;
-	case '+': return 0x9E;
-	case '!': return 0xA2;
-	case '&': return 0xA3;
-	case ',': return 0xA4;
-	case '.': return 0xA6;
-	case ';': return 0xA8;
-	case '\'': return 0xA9;
-	case '"': return 0xAA;
-	case '~': return 0xAB;
-	case '/': return 0xAC;
-	case '(': return 0xAD;
-	case ')': return 0xAE;
-	case '>': return 0xB1;
-	case '_': return 0xB2;
-	default: return -1;
-	}
-}
-
-int text_code(unsigned char ch) {
-	if (ch == CHIPS_VP_MARK) return BN6_MARK_VP;
-	if (ch >= 1 && ch <= 5) return BN6_MARK_RV + ch - 1; /* version marks */
-	if (ch == ' ') return 0;
-	if (ch >= '0' && ch <= '9') return 1 + ch - '0';
-	if (ch >= 'A' && ch <= 'Z') return 0x0B + ch - 'A';
-	if (ch >= 'a' && ch <= 'z') return 0x26 + ch - 'a';
-	return punctuation_code(ch);
-}
-
-/* a glyph's first drawn column in its 8-pixel cell (8: none) */
-static int glyph_left(const uint8_t *g) {
-	int minx = 8;
-	for (int i = 0; i < 64; ++i)
-		for (int k = 0; k < 2; ++k)
-			if ((k ? g[i] >> 4 : g[i] & 15) && 2 * (i % 4) + k < minx) minx = 2 * (i % 4) + k;
-	return minx;
-}
-
-/* an atlas's texel as drawn: the fill white, tinted by the text's colour;
- * the shade corrected (lcd_canvas.h), as the colour is */
-static uint32_t font_texel(uint16_t t) { return t & 0x100 ? lcd_canvas_argb(0xFF182040u) : 0xFFFFFFFFu; }
-
-/* Only the upload needs a full atlas. */
-static void font_texture(void) {
-	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 16 * 128, 16, 32, SDL_PIXELFORMAT_ARGB8888);
-	if (!s) return;
-	uint32_t *px = s->pixels;
-	for (int ch = 0; ch < 128; ++ch) {
-		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
-			uint16_t t = glyph_texels[k];
-			px[((t >> 4) & 15) * 16 * 128 + ch * 16 + (t & 15)] = font_texel(t);
-		}
-	}
-	font_tex = SDL_CreateTextureFromSurface(P.renderer, s);
-	SDL_SetTextureBlendMode(font_tex, SDL_BLENDMODE_BLEND);
-	SDL_FreeSurface(s);
-}
-
-static void build_font(void) {
-	/* Atlas of 16x16 cells indexed by byte 0-127 (1-6 are version marks,
-	 * 32-127 ASCII). Fill is white so it can be tinted; shade stays dark. */
-	int n = 0;
-	chips_vp_mark(vp_glyph, false);
-	for (int ch = 1; ch < 128; ++ch) {
-		glyph_first[ch] = (uint16_t)n;
-		if (ch > CHIPS_VP_MARK && ch < 32) continue;
-		int code = text_code((unsigned char)ch);
-		if (code < 0) { font_w[ch] = 4; continue; }
-		const uint8_t *g = ch == CHIPS_VP_MARK ? vp_glyph : R.data + FONT_BASE + code * BN6_CHIP_GLYPH;
-		/* (a narrow glyph stands in its 8-pixel cell with blank columns on
-		 * its left, BN6's l, i and ! three: drawn at their advance, those
-		 * read as a gap before it, "Co lone l's" (issue #145); each glyph
-		 * starts one column in, as the round letters do) */
-		int minx = glyph_left(g), shift = minx > 1 && minx < 8 ? minx - 1 : 0;
-		int maxx = 0;
-		for (int half = 0; half < 2; ++half) {
-			for (int py = 0; py < 8; ++py) {
-				for (int x = shift; x < 8; ++x) {
-					uint8_t v = g[half * 32 + py * 4 + x / 2];
-					int ci = (x & 1) ? v >> 4 : v & 15;
-					if (!ci) continue;
-					int y = half * 8 + py - FONT_TOP;
-					if (y < 0 || y >= 16) continue;
-					glyph_texels[n++] = (uint16_t)((ci == 1 ? 0 : 0x100) | (y << 4) | (x - shift));
-					if (x - shift + 1 > maxx) maxx = x - shift + 1;
-				}
-			}
-		}
-		font_w[ch] = (uint8_t)(code == 0 ? 4 : maxx);
-	}
-	glyph_first[128] = (uint16_t)n;
-	font_texture();
-}
-
-void text_draw_cells(int x, int y, const char *s, SDL_Color c, SDL_Color shade) {
-	SDL_Rect r[2][256];
-	int n[2] = { 0, 0 };
-	for (; R.data && *s; ++s, x += 8) {
-		unsigned char ch = (unsigned char)*s;
-		int code = ch < 128 ? text_code(ch) : -1;
-		if (code <= 0) continue;
-		const uint8_t *g = ch == CHIPS_VP_MARK ? vp_glyph : R.data + FONT_BASE + code * BN6_CHIP_GLYPH;
-		for (int i = 0; i < 128; ++i) {
-			int row = i / 8 - FONT_TOP, ci = (i & 1) ? g[i / 2] >> 4 : g[i / 2] & 15, k = ci == 1 ? 0 : 1;
-			if (ci && row >= 0 && n[k] < 256) r[k][n[k]++] = (SDL_Rect){ x + i % 8, y + row, 1, 1 };
-		}
-		/* (a long line: what is gathered drawn, and on) */
-		if (n[0] > 192 || n[1] > 192) {
-			fill_rects(r[1], n[1], shade);
-			fill_rects(r[0], n[0], c);
-			n[0] = n[1] = 0;
-		}
-	}
-	fill_rects(r[1], n[1], shade);
-	fill_rects(r[0], n[0], c);
-}
-
-int text_width(const char *s) {
-	int w = 0;
-	for (; *s; ++s) {
-		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch == 0 || ch >= 128) continue;
-		w += font_w[ch];
-	}
-	return w;
-}
-
-static void raw_text(int x, int y, const char *s, SDL_Color c, int scale);
-
-/* ---- a line of text drawn whole ----
- * SDL's software renderer (the 3DS's, the headless captures') blits a
- * string glyph by glyph: each a 16x16 cell of the atlas for a glyph some
- * 6 wide, its colour and alpha applied to every texel, and scaled, a
- * surface made and freed for each glyph. An area's card took 8 to 10 ms
- * a frame of a New 3DS's drawing that way. A string drawn on two frames
- * running (or twice in one) is drawn once into a texture of its own, the
- * atlas's texels at their places and scale, and blitted whole with the
- * same colour and alpha: the same pixels, each blended once, as the
- * glyphs' texels never overlap (a glyph's advance is its texels' width).
- * One that changes each frame (a timer) stays glyph by glyph. */
-#define TEXT_LINES 24
-#define LINE_CHARS 64
-typedef struct { char s[LINE_CHARS]; int scale, w; uint64_t frame; SDL_Texture *tex; } Line;
-static Line lines[TEXT_LINES], seen_lines[TEXT_LINES];   /* (drawn whole; and met once, waiting for a second draw) */
-
-static Line *line_find(Line *set, const char *s, int scale) {
-	for (int i = 0; i < TEXT_LINES; ++i)
-		if (set[i].scale == scale && !strcmp(set[i].s, s)) return &set[i];
-	return NULL;
-}
-
-static Line *line_oldest(Line *set) {
-	Line *o = &set[0];
-	for (int i = 1; i < TEXT_LINES; ++i)
-		if (!set[i].scale || (o->scale && set[i].frame < o->frame)) o = &set[i];
-	return o;
-}
-
-/* the string's texture (its texels white and shade, as the atlas's), or
- * NULL where it is to be drawn glyph by glyph */
-static SDL_Texture *line_tex(const char *s, int scale) {
-	if (!font_tex || strlen(s) >= LINE_CHARS) return NULL;
-	uint64_t now = P.frame;
-	Line *l = line_find(lines, s, scale);
-	if (l) { l->frame = now; return l->tex; }
-	Line *met = line_find(seen_lines, s, scale);
-	if (!met || met->frame + 1 < now) {
-		met = met ? met : line_oldest(seen_lines);
-		snprintf(met->s, LINE_CHARS, "%s", s);
-		met->scale = scale;
-		met->frame = now;
-		return NULL;
-	}
-	int w = text_width(s) * scale, h = 16 * scale;
-	if (w <= 0) return NULL;
-	uint32_t *px = calloc((size_t)w * (size_t)h, 4);
-	if (!px) return NULL;
-	int x = 0;
-	for (const char *p = s; *p; ++p) {
-		unsigned char ch = (unsigned char)*p;
-		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
-		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
-			int tx = glyph_texels[k] & 15, ty = glyph_texels[k] >> 4 & 15;
-			uint32_t v = font_texel(glyph_texels[k]);
-			for (int j = 0; j < scale; ++j)
-				for (int i = 0; i < scale; ++i) {
-					int qx = x + tx * scale + i;
-					if (qx < w) px[(ty * scale + j) * w + qx] = v;
-				}
-		}
-		x += font_w[ch] * scale;
-	}
-	SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormatFrom(px, w, h, 32, w * 4, SDL_PIXELFORMAT_ARGB8888);
-	SDL_Texture *tex = surf ? SDL_CreateTextureFromSurface(P.renderer, surf) : NULL;
-	if (surf) SDL_FreeSurface(surf);
-	free(px);
-	if (!tex) return NULL;
-	SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
-	l = line_oldest(lines);
-	if (l->tex) SDL_DestroyTexture(l->tex);
-	snprintf(l->s, LINE_CHARS, "%s", s);
-	l->scale = scale;
-	l->w = w;
-	l->frame = now;
-	l->tex = tex;
-	return tex;
-}
-
-void text_draw_scaled(int x, int y, const char *s, SDL_Color c, int align, int scale) {
-	if (align == TEXT_CENTER) x -= text_width(s) * scale / 2;
-	else if (align == TEXT_RIGHT) x -= text_width(s) * scale;
-	if (raw.px) { raw_text(x, y, s, c, scale); return; }
-	colours_follow();
-	c = lcd_canvas_colour(c);
-	SDL_Texture *whole = line_tex(s, scale);
-	if (whole) {
-		SDL_SetTextureColorMod(whole, c.r, c.g, c.b);
-		SDL_SetTextureAlphaMod(whole, c.a);
-		SDL_Rect dst = { x, y, text_width(s) * scale, 16 * scale };
-		SDL_RenderCopy(P.renderer, whole, NULL, &dst);
-		return;
-	}
-	SDL_SetTextureColorMod(font_tex, c.r, c.g, c.b);
-	SDL_SetTextureAlphaMod(font_tex, c.a);
-	for (; *s; ++s) {
-		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
-		SDL_Rect src = { ch * 16, 0, 16, 16 };
-		SDL_Rect dst = { x, y, 16 * scale, 16 * scale };
-		SDL_RenderCopy(P.renderer, font_tex, &src, &dst);
-		x += font_w[ch] * scale;
-	}
-}
-
-/* the atlas's texels times the text's colour, as SDL's blit modulates
- * and blends them */
-static void raw_text(int x, int y, const char *s, SDL_Color c, int scale) {
-	/* (the atlas's two tones, white and the shade 0x182040, times the
-	 * colour; every texel drawn is opaque) */
-	unsigned sa = c.a;
-	if (!sa) return;
-	unsigned tone[2][3] = { { c.r, c.g, c.b }, { 0x18 * c.r / 255u, 0x20 * c.g / 255u, 0x40 * c.b / 255u } };
-	if (sa < 255)
-		for (int k = 0; k < 2; ++k)
-			for (int i = 0; i < 3; ++i) tone[k][i] = tone[k][i] * sa / 255;
-	for (; *s; ++s) {
-		unsigned char ch = (unsigned char)*s;
-		if ((ch < 32 && ch > CHIPS_VP_MARK) || ch >= 128) continue;
-		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
-			int tx = glyph_texels[k] & 15, ty = glyph_texels[k] >> 4 & 15;
-			const unsigned *t = tone[glyph_texels[k] >> 8];
-			for (int j = 0; j < scale; ++j)
-				for (int i = 0; i < scale; ++i) {
-					int px = x + tx * scale + i, py = y + ty * scale + j;
-					if (px < 0 || py < 0 || px >= raw.w || py >= raw.h) continue;
-					uint32_t *d = raw.px + py * raw.stride + px;
-					*d = sa == 255 ? t[0] << 24 | t[1] << 16 | t[2] << 8 | 255 : raw_blend(*d, t[0], t[1], t[2], sa);
-				}
-		}
-		x += font_w[ch] * scale;
-	}
-}
-
-void text_draw(int x, int y, const char *s, SDL_Color c, int align) { text_draw_scaled(x, y, s, c, align, 1); }
-
-void text_drawf(int x, int y, SDL_Color c, int align, const char *fmt, ...) {
-	char buf[256];
-	va_list ap;
-	va_start(ap, fmt);
-	vsnprintf(buf, sizeof buf, fmt, ap);
-	va_end(ap);
-	text_draw(x, y, buf, c, align);
-}
-
-/* ------------------------------------------------------------------ */
 
 void fill_rect(int x, int y, int w, int h, SDL_Color c) {
-	if (raw.px) { raw_fill(x, y, w, h, c); return; }
+	if (gfx_raw.px) { raw_fill(x, y, w, h, c); return; }
 	c = lcd_canvas_colour(c);
 	SDL_SetRenderDrawBlendMode(P.renderer, c.a < 255 ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
 	SDL_SetRenderDrawColor(P.renderer, c.r, c.g, c.b, c.a);
@@ -936,7 +631,7 @@ void fill_rect(int x, int y, int w, int h, SDL_Color c) {
 
 void fill_rects(const SDL_Rect *r, int n, SDL_Color c) {
 	if (n <= 0) return;
-	if (raw.px) {
+	if (gfx_raw.px) {
 		for (int i = 0; i < n; ++i) raw_fill(r[i].x, r[i].y, r[i].w, r[i].h, c);
 		return;
 	}
@@ -948,7 +643,7 @@ void fill_rects(const SDL_Rect *r, int n, SDL_Color c) {
 
 bool gfx_init(void) {
 	/* (once: the launcher reads it as BN6 goes in, the game's start again) */
-	if (!font_tex) build_font();
+	gfx_text_init();
 	return true;
 }
 
@@ -967,7 +662,7 @@ static void frames_forget(Sprite *s) {
 	}
 }
 
-static void colours_follow(void) {
+void gfx_colours_follow(void) {
 	static unsigned made;
 	static int made_lost;
 	unsigned now = lcd_canvas_gen();
@@ -978,12 +673,5 @@ static void colours_follow(void) {
 		for (int i = 0; i < 256; ++i) frames_forget(sprite_table[c][i]);
 	for (int i = 0; i < KEPT; ++i) frames_forget(kept[i].s);
 	tile_cache_clear();
-	for (int i = 0; i < TEXT_LINES; ++i)
-		if (lines[i].tex) SDL_DestroyTexture(lines[i].tex);
-	memset(lines, 0, sizeof lines);
-	memset(seen_lines, 0, sizeof seen_lines);
-	if (font_tex) {
-		SDL_DestroyTexture(font_tex);
-		font_texture();
-	}
+	gfx_text_forget();
 }

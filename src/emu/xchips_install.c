@@ -207,12 +207,13 @@ static void install_hooks(void) {
 }
 
 static void install_vp_mark(void) {
-	uint8_t mark[0x60];
+	uint8_t mark[BN6_CHAT_GLYPH];
+	uint32_t cell = (uint32_t)rom_glyph(CHIPS_VP_MARK);
 	chips_vp_mark(mark, false);
-	emu_write(BN6_CHIP_FONT + BN6_MARK_VP * BN6_CHIP_GLYPH, mark, BN6_CHIP_GLYPH);
+	emu_write(BN6_CHIP_FONT + cell * BN6_CHIP_GLYPH, mark, BN6_CHIP_GLYPH);
 	chips_vp_mark(mark, true);
-	emu_write(BN6_CHAT_FONT + BN6_MARK_VP * sizeof mark, mark, sizeof mark);
-	emu_write8(BN6_CHAT_FONT_WIDTHS + BN6_MARK_VP, 8);
+	emu_write(BN6_CHAT_FONT + cell * BN6_CHAT_GLYPH, mark, BN6_CHAT_GLYPH);
+	emu_write8(BN6_CHAT_FONT_WIDTHS + cell, 8);
 }
 
 static bool install(void) {

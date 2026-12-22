@@ -20,7 +20,8 @@ explains which files belong to the branch.
 ## project
 
 Cyberworld Endless is a roguelike that runs Mega Man Battle Network 6:
-Cybeast Gregar (USA) from the player's own ROM on an embedded mGBA core and
+Cybeast Gregar from the player's own ROM (USA, or the Japanese cartridge
+laid out at the same addresses) on an embedded mGBA core and
 directs it: generated layers in the game's map formats, the run's structure,
 loot and saves. It is written in C11 with SDL2 and ships as a PortMaster port
 for ROCKNIX, the primary target, as a Linux desktop build, as a Windows
@@ -185,6 +186,10 @@ part of the tree; a new file gets its line there.
   edited by hand.
 - A new ROM offset needs a row in `docs/rom/` saying how it was
   located and how to verify it.
+- An address of BN6 the engine newly names has to mean the same in the
+  Japanese cartridge's layout: `tools/rom_jp_audit.py JAPANESE.gba USA.gba`
+  says whether it does (docs/rom/japan.md, Checks). Without that file, the
+  PR says it was not run.
 
 Use `.claude/skills/reverse-engineering/SKILL.md` before investigating a
 new ROM behavior, offset, hook, transplant, save format or emulated link.

@@ -263,7 +263,7 @@ void second_read_status(void) {
 	*p = 0;
 	for (int e = 0; e < BN6_NAVICUST_PLACED_MAX; ++e) {
 		int v = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
-		char name[16];
+		char name[ROM_NAME];
 		if (!v) break;
 		program_name(v / 4, name, sizeof name);
 		int k = snprintf(p, left, "%s%s", *S2.st_programs ? ", " : "", name);
@@ -324,7 +324,7 @@ void second_read_library(void) {
  * the scripts) in ASCII, "" past its scripts: E-Mail's, the run's in the
  * free space or BN6's unpacked into memory */
 static void bus_text(uint32_t a, int i, char *out, size_t n) {
-	uint8_t s[24];
+	uint8_t s[48];   /* (a Japanese BN6's small letters take two) */
 	*out = 0;
 	bool mapped = (a >= BN6_EWRAM && a < BN6_EWRAM_END) || a >> 24 == 0x08;
 	if (!mapped || i < 0 || i >= emu_read16(a) / 2) return;

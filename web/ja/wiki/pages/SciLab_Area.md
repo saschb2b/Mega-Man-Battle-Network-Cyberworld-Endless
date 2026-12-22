@@ -1,6 +1,6 @@
 ---
 title: 科学省エリア
-summary: エグゼ5の科学省エリアは、北米版エグゼ5のROMがあれば、スカイエリアに来るランの約半分でその代わりに現れます。緑の回路と白っぽい八角形のハブ。その半分でトマホークマンがガーディアンに。
+summary: エグゼ5の科学省エリアは、エグゼ5 DSのROMがあれば、スカイエリアに来るランの約半分でその代わりに現れます。緑の回路と白っぽい八角形のハブ。その半分でトマホークマンがガーディアンに。
 categories: Areas, BN5_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-scilab.png
@@ -9,7 +9,7 @@ infobox:
   ゲーム: ロックマンエグゼ5
   出番: 3つ目の幕。[[Endless_Net|エンドレスネット]]では4つ目の幕も
   代わりになるエリア: [[Sky_Area|スカイエリア]]
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   組み方: ハブ、ルート（スカイエリアのもの）
   仕掛け: ラッシュのすき間、リンクナビの障害物、紫のミステリーデータ、矢印のレーン、見えない道
   ガーディアン: トマホークマン、ナパームマン。またはスカイエリアのナビ
@@ -17,7 +17,7 @@ infobox:
   登場: {{v|0.9.0}}
 ---
 
-エグゼ5の**科学省エリア**は、北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Sky_Area|スカイエリア]]に来る[[Run|ラン]]の約半分で、その代わりに現れます。スカイエリアの代わりなので終盤のエリアで、3つ目の幕か、エンドレスネットの4つ目の幕に来ます。
+エグゼ5の**科学省エリア**は、エグゼ5 DS『ツインリーダーズ』（北米版『Double Team DS』）のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Sky_Area|スカイエリア]]に来る[[Run|ラン]]の約半分で、その代わりに現れます。スカイエリアの代わりなので終盤のエリアで、3つ目の幕か、エンドレスネットの4つ目の幕に来ます。
 
 ## ランでの出番
 

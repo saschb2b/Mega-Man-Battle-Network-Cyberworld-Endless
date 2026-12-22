@@ -178,8 +178,9 @@ The sections' sessions and every later edit write to this.
   Never name or link another fan engine used only as research.
 - **Japanese pages are written for Japan's players**, as `web/ja/` is: the
   game is ロックマンエグゼ6, BN's names as Capcom's Japanese releases write
-  them, the ROM they need said plainly (the game takes the North American
-  ROMs, and its text stays English). They are articles of their own, not
+  them, the ROMs they need said plainly (the Japanese cartridges work as the
+  North American ones do; what BN6 says itself is Japanese then, and the
+  game's own lines stay English). They are articles of their own, not
   word-for-word translations, with the same sections.
 - **Sections from the wikis' common stock** where they fit: Effects,
   Obtaining, Behavior, Strategy, Notes, History, Gallery, See also. History

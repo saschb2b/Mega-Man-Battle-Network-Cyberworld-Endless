@@ -5,11 +5,26 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
 ## Unreleased
 
+Bring your own Rockman EXE cartridges. The Japanese releases of all three
+games now fill the ROM slots.
+
+- **Japanese cartridges.** Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and
+  EXE 4 Red Sun or Blue Moon work together or mixed with the USA ones. A
+  seed gives the same run on every set. The games speak Japanese, while
+  the lines we add are still in English. A saved run goes on with the BN6
+  ROM it began with.
+- **Online with everyone.** Meet, trade and dive in the Net Square across
+  regions. A NetBattle needs two players whose three cartridges come from
+  the same regions.
 - **Your title marks, whole and in BN6's colours.** They stand in one row
   above the logo. Before, their colours were wrong, some had lost a corner
   and two ran into the name. Bass's emblem marks the endless net's Nest and
   ProtoMan a win on threat 10: the two had each other's picture. Thanks to
   Pink5G.
+- **Moloko with Blue Moon.** BN4's Moloko never showed up with Blue Moon in
+  the BN4 slot. The family is back in the net.
+- **Chips for BN4's Souls.** Some 30 BN6 chips that BN4 has too now count
+  for its Souls by their BN4 kind, as they were meant to.
 
 ## 0.29.2 (2026-12-21)
 

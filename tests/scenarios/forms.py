@@ -35,10 +35,11 @@ def course(form, power, soult=None):
     ]
 
 
-# (his power in the next battle: the game quit once his data is taken, a
-# quit that keeps the run as it stands, then CONTINUEd without the
+# (his power in the next battle: the game quit once his data is taken and
+# his words are paged, where a quit keeps the run as it stands, then CONTINUEd without the
 # autopilot, which takes neither a Cross nor UNITE, and a battle begun)
 ARRIVE = [
+    ('until', 'quit=here', 1200),
     ('restart', '--scene title --dev onehit,quiet,god'),
     ('repeat', 'press START; wait 40', 'title=menu'),
     ('expect', 'cursor=continue'),
@@ -75,10 +76,10 @@ def unite(soul, chip, turns):
 
 # (NapalmSoul, BN5's 4, by a Fire chip of BN6's, 107 (FireHit1: tests/xdiff/soul_napalm.json's): BN6's guardian 1, HeatMan,
 # pays the Soul of his kind, Fire, where one stands (src/director/forms.c, forms_pay_how's PAY_KIND))
-SOUL_USED = [*ARRIVE[:6], ('do', 'chip 107 D 30; foes 205@52'), *unite(4, 107, 3)]
+SOUL_USED = [*ARRIVE[:7], ('do', 'chip 107 D 30; foes 205@52'), *unite(4, 107, 3)]
 # (ThunSoul, BN6's Soul 13 (BN4's 6), handed to UNITE with BN4's bits (soulunite_bn4_bits), by BN6's chip 30, Elec:
 # tests/xdiff/soul_thun.json's)
-SOUL4_USED = [*ARRIVE[:6], ('do', 'chip 30 B 30; foes 205@52'), *unite(13, 30, 3)]
+SOUL4_USED = [*ARRIVE[:7], ('do', 'chip 30 B 30; foes 205@52'), *unite(13, 30, 3)]
 
 MANY = {
     # (no form asked: a new run is CROSS since the forms came out from behind their flag, and ToadMan pays SpoutCross,
@@ -181,7 +182,7 @@ MANY['ds-one-slot'] = dict(
 # contains it. Its used bit survives the three screens until battle end.
 MANY['ds-continue'] = dict(
     START=DS_SETUP + ',bass=2', NEEDS=('bn5', 'bn4'),
-    STEPS=[*ds_start('BassCross Gold'), *ARRIVE[:6], ('expect', 'powers=BassCross Gold'),
+    STEPS=[*ds_start('BassCross Gold'), *ARRIVE[:7], ('expect', 'powers=BassCross Gold'),
            ('expect', 'soulsbn5=1000 1000'), ('do', 'chip 1 A 30; foes 205@42'), *unite(29, 1, 3)])
 for left in (2, 1, 0):
     MANY['ds-continue']['STEPS'] += [
@@ -237,6 +238,6 @@ for colour, record, version in (('Gold', 'bass=2,beast=1', 1), ('Silver', 'bass=
     MANY['ds-promise-' + colour.lower()] = dict(
         START=start, NEEDS=('bn5',),
         STEPS=[*bring, ('expect', 'bassring=promise'),
-               ('restart', 'CYBERWORLD_AUTOPILOT=1 --scene title --dev onehit,quiet,god'), *ARRIVE[1:5],
+               ('restart', 'CYBERWORLD_AUTOPILOT=1 --scene title --dev onehit,quiet,god'), *ARRIVE[2:6],
                *BASS_MEET, ('expect', 'cardsays~A promise kept'), *BASS_WIN, *BASS_CALL, ('expect', 'bassring=whole'),
                ('restart', SECRET), *BASS_MEET, ('expect', 'bassring=whole')])

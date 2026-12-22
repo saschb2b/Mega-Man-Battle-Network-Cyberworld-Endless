@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 5
   Acts: 6 of the [[Endless_Net|endless net]]
   Stands in for: [[Graveyard]]
-  Needs: The BN6 ROM and BN5 Double Team DS (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS
   Layouts: Slabs, Web (the Graveyard's)
   Set pieces: Purple Mystery Data, Link Navi obstacles
   Guardians' pool: The deep acts' pool; else the Graveyard's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.6.0}}
 ---
 
-**Nebula Area** of Battle Network 5 stands in for the [[Graveyard]] in about half the [[Endless_Net|endless nets]], once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]): act 6, the last before the Cybeast's den.
+**Nebula Area** of Battle Network 5 stands in for the [[Graveyard]] in about half the [[Endless_Net|endless nets]], once *Mega Man Battle Network 5: Double Team DS* is read beside the BN6 ROM ([[Battle_Network_5]]): act 6, the last before the Cybeast's den.
 
 ## In a run
 

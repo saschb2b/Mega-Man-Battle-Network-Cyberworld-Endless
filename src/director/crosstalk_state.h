@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "groups.h"
+#include "rom_text.h"   /* ROM_NAME */
 
 typedef struct {
 	bool here, field, known[3];
@@ -12,7 +13,7 @@ typedef struct {
 	int shift, cursor, chosen, frame, moved, go, built;
 	int relays, fight, note;  /* bit per relay, 1 west / 2 east / 3 finale, last win to announce */
 	GroupFill trio, packs[3];
-	char names[3][24];
+	char names[3][ROM_NAME];
 } Radio;
 extern Radio CT;
 

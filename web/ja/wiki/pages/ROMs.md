@@ -1,6 +1,6 @@
 ---
 title: ROM
-summary: Cyberworld Endlessが使うROMファイル（北米版のエグゼ6 Cybeast Gregar、北米版のエグゼ5 Double Team DSとエグゼ4 Red Sun または Blue Moon）、そのSHA-1、受け付けないファイルとその理由、そしてゲームが同梱されていない理由。
+summary: Cyberworld Endlessが使うROMファイル（エグゼ6 電脳獣グレイガ、エグゼ5 DS ツインリーダーズ、エグゼ4 レッドサン または ブルームーン。日本版か北米版）、そのSHA-1、受け付けないファイルとその理由、そしてゲームが同梱されていない理由。
 categories: Setup
 sources: docs/releases/v0.27.0.md, docs/GUIDE.md, docs/game/fidelity.md, docs/multirom/index.md, src/core/rom.c, src/launcher/launcher_text.c, web/play/index.html
 redirects: ROM
@@ -8,30 +8,41 @@ hatnote: ファイルを入れる画面は[[ROMs_screen|ROMの画面]]へ。追�
 image: shots/launcher-bn4-line.png
 caption: BN6とBN5はスロットに入り、BN4はまだ空き
 infobox:
-  必要: 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』
-  ほかに必要: 北米版エグゼ5『Double Team DS』、北米版エグゼ4『Red Sun』または『Blue Moon』
+  必要: 『ロックマンエグゼ6 電脳獣グレイガ』
+  ほかに必要: 『ロックマンエグゼ5 DS ツインリーダーズ』、『ロックマンエグゼ4 トーナメント レッドサン』または『トーナメント ブルームーン』
+  地域: 日本版か北米版。混ぜてもよい
   形式: 改造していない`.gba`（8 MiB）または`.nds`（32 MiB）
   確かめ方: SHA-1
   同梱: なし。プレイヤー自身のもの
 ---
-**ROM**は、Cyberworld Endlessが動かすゲームのファイルです。北米版のBN6 Cybeast Gregar、BN5 Double Team DS、BN4 Red SunまたはBlue Moonの3本が必要です。自分のカートリッジから吸い出した未改造のROMを使ってください。ダウンロードにもページにもROMは入っていません。
-
-日本版の『ロックマンエグゼ6 電脳獣グレイガ』『電脳獣ファルザー』には、まだ対応していません。ゲーム内の文章は、北米版の英語のままです。
+**ROM**は、Cyberworld Endlessが動かすゲームのファイルです。『ロックマンエグゼ6 電脳獣グレイガ』、『ロックマンエグゼ5 DS ツインリーダーズ』、『ロックマンエグゼ4 トーナメント レッドサン』または『トーナメント ブルームーン』の3本が必要です。どれも日本版か北米版を使えます。自分のカートリッジから吸い出した未改造のROMを使ってください。ダウンロードにもページにもROMは入っていません。
 
 ## ファイル
 
-| ゲーム | 必要 | ゲームコード | SHA-1 |
+3つのゲームから1本ずつ：
+
+| ゲーム | 版 | ゲームコード | SHA-1 |
 | --- | --- | --- | --- |
-| 北米版エグゼ6『Mega Man Battle Network 6: Cybeast Gregar』 | はい | `BR5E` | `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` |
-| 北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』 | 必要 | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
-| 北米版エグゼ4『Mega Man Battle Network 4: Red Sun』 | どちらか1本 | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
-| 北米版エグゼ4『Mega Man Battle Network 4: Blue Moon』 | どちらか1本 | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
+| エグゼ6 | 日本版『ロックマンエグゼ6 電脳獣グレイガ』 | `BR5J` | `48472efa4657db47cd3b6d146d9fe9fe730c4439` |
+| エグゼ6 | 北米版『Mega Man Battle Network 6: Cybeast Gregar』 | `BR5E` | `89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6` |
+| エグゼ5 | 日本版『ロックマンエグゼ5 DS ツインリーダーズ』 | `A5TJ` | `91c0e8cbab2b1887e73f9f0275514965f51f29b8` |
+| エグゼ5 | 北米版『Mega Man Battle Network 5: Double Team DS』 | `A5TE` | `251ac54ed93e680a64b2fc51f2b806d6b768acfc` |
+| エグゼ4 | 日本版『ロックマンエグゼ4 トーナメント レッドサン』 | `B4WJ` | `7efe1b77c39b58e1400af5392bec313003fa7861` |
+| エグゼ4 | 日本版『ロックマンエグゼ4 トーナメント ブルームーン』 | `B4BJ` | `c4302ada1ff652c740dff51df6dec801fd5b7854` |
+| エグゼ4 | 北米版『Mega Man Battle Network 4: Red Sun』 | `B4WE` | `a97e96a7da03abd70f7953328e511b9fa29179f1` |
+| エグゼ4 | 北米版『Mega Man Battle Network 4: Blue Moon』 | `B4BE` | `5e017c803ddc768efb8010314b46bc17e9757f71` |
 
 ファイル名は関係ありません。ゲームはファイルのヘッダにあるゲームコードを読み、次にファイル全体のSHA-1を計算して、両方が合うものだけを受け付けます。GBA版は8 MiB、DS版は32 MiBです。
 
 パソコン、ブラウザ、PortMaster携帯機、ゲーム機では、.gbaまたは.ndsを1本ずつ.zipに入れたまま使えます。AndroidとiOSのアプリでは先に取り出してください。
 
 3本のROMは同じフォルダでも別の検索先でも使えます。エグゼ5とエグゼ4のエリア、ウイルス、チップ、ナビが[[Run|ラン]]に加わり、エグゼ6のエンジンで戦います。
+
+## 日本版と北米版
+
+3本とも、日本版と北米版のどちらでも使え、混ぜてもかまいません。どちらでもランは同じです。同じ[[Seeds|シード]]からは、同じネット、チップ、ショップ、報酬ができます。記録と解放したものは、どちらの版でも引きつがれます。[[Saves|セーブ]]したランは、エグゼ5やエグゼ4のROMをもう一方の版に替えても続けられますが、エグゼ6のROMは始めたときと同じ版が必要です。違う版ではCONTINUEが「THE RUN DID NOT LOAD. IT IS KEPT.」と出し、セーブはそのまま残ります。ROMの文章はそのまま出ます。日本版のエグゼ6なら、バトル、チップ、PETは日本語です。Cyberworld Endlessが加えた文章は英語です。
+
+オンラインの[[Net_Square|ネットスクエア]]、[[Trade_Central|トレード]]、[[DeepNet|ディープネット]]では、どちらの版のプレイヤーも一緒に遊べます。[[NetBattles|ネットバトル]]は、3本それぞれの版が同じ相手とだけできます。
 
 ## 受け付けないファイル
 
@@ -40,13 +51,13 @@ infobox:
 | ファイル | ゲームの表示 |
 | --- | --- |
 | もう一方のバージョン（Cybeast Falzar、Team ProtoMan） | その名前と、使えるバージョン：「BN6 Cybeast Falzar, not Gregar」 |
-| ほかの地域の版（欧州版、日本版のロックマンエグゼ） | その名前と「not the USA version」 |
+| 欧州版 | その名前と「not the USA or Japanese version」 |
 | ゲームは合っているが、パッチ済み、切り詰め、吸い出しミス | 「changed: patched, trimmed or a bad dump」 |
 | Android・iOSアプリの.zip、ブラウザで40 MiBを超える.zip、またはどの機種でも.7zや.rar | 先にROMを取り出してください |
 | ファイルのサイズが違う | GBA版は8 MiB、DS版は32 MiBの未改造のROMを使います |
 | ほかのGBAのゲーム | 「not a supported ROM」とそのゲームコード |
 
-Cybeast Falzar、ほかの地域の版、アドバンスドコレクションのデータには、まだ対応していません。理由はどれも同じです。エンジンは、ひとつのゲームのひとつのバージョンで突き止めたアドレスからエグゼ6のデータを読み、コードを呼んでいて、ほかのバージョンではそれが別の場所にあります。パッチを当てたファイルも、パッチの内容にかかわらず同じ理由で動きません。
+『電脳獣ファルザー』（Cybeast Falzar）、欧州版、アドバンスドコレクションのデータには対応していません。理由はどれも同じです。エンジンは、上の表の版で突き止めた場所からゲームのデータを読み、コードを呼んでいて、ほかの版ではそれが別の場所にあります。パッチを当てたファイルも、パッチの内容にかかわらず同じ理由で動きません。
 
 ## ファイルの置き場所
 

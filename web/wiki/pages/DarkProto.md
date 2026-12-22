@@ -9,7 +9,7 @@ caption: DarkProto's card in the Undernet
 infobox:
   Kind: Guardian
   Game: Battle Network 5, Team ProtoMan
-  ROM needed: BN6's, and Battle Network 5: Double Team DS (USA)
+  ROM needed: BN6's, and Battle Network 5: Double Team DS
   Card: Blade of the Old Dark
   Guards: [[Undernet_(BN5)]]
   Acts: 5, and the deep acts' pool

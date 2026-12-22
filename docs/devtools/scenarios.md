@@ -358,6 +358,31 @@ rather than on a count of frames, the field running at the clock's
 pace ([The shared dive](../online/shared-dive.md), The screen that
 takes his keys).
 
+## On a Japanese set
+
+```bash
+CYBERWORLD_ROM_DIR=~/roms-jp python3 build.py scenarios
+```
+
+The folder holds one cartridge of each game, of either region
+([the Japanese cartridges](../rom/japan.md)). The courses are written on the
+USA set, and three things a course may read are not the same there:
+
+- **A name.** The state says a chip's, a Navi's and a virus's as the
+  cartridge has it (`foldercard ハイキャノン`), so `enemynames=GutsM` fails,
+  and so may `folder`, `pay`, `desktag` and `flamechip`.
+- **The dice.** They are the cartridge's own: what a battle deals, draws or
+  pays, and whether the autopilot wins it.
+- **A text's length.** A press after a counted wait comes too early or too
+  late. Pressed until the state says what it did, it holds on every set
+  (`use` in `layer_subchips.py`).
+
+Of 1,203 scenarios 1,074 pass on the full Japanese set (22 December 2026).
+Of the others 116 stop at a name and 13 at the dice, ten of these in one
+battle: HeatMan beats the autopilot on seed 3, and on none of 23 other
+seeds. Read a failure's step first. Where it names no chip or foe, play the
+course on another seed before looking for a bug.
+
 ## A bug a scenario finds
 
 A scenario written for a journey that turns out broken is the bug's

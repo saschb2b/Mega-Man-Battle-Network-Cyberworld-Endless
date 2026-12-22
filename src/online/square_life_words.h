@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "rom_text.h"   /* ROM_NAME_CODE */
 #include "square_plan.h"
 
 /* The facts the lines are made of. */
@@ -29,7 +30,7 @@ typedef struct {
 	bool battle_on;         /* a NetBattle under way in the channel (the stands: square_watch.h) */
 	struct {                /* Trade Central's board: the offers up (online_board.c) */
 		const char *name;   /* the poster, NULL MegaMan's own */
-		char chip[32];      /* the chip he has, "Cannon A" */
+		char chip[ROM_NAME_CODE];   /* the chip he has, "Cannon A" */
 		int want;           /* what he wants for it (WANT_*, trade_want's words) */
 	} posts[4];
 	int nposts;

@@ -354,11 +354,16 @@ and setting it refuses startup.
 
 ## Trade Central and the Arena
 
-Protocol v37 checks all three US game identities at sign-in. Every
+Protocol v37 checks all three game identities at sign-in. Every
 player needs BN6 Cybeast Gregar, BN5 Double Team DS and either BN4
-Red Sun or Blue Moon. The server checks each game code and digest
-against [the protocol](../shared/online/README.md). It never needs a
+Red Sun or Blue Moon, each the USA cartridge or the Japanese one. The
+server checks each game code and digest against
+[the protocol](../shared/online/README.md). It never needs a
 ROM file. Upgrade the game and server together.
+
+A NetBattle, a team and a watched match need cartridges of the same regions,
+since each game plays both sides from its own. The Square, trades and dives
+are open to every set.
 
 The New 3DS identifies itself with `hello_no_arena`. It can trade,
 post offers and dive, but cannot fight or watch NetBattles. Everyone

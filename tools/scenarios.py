@@ -111,8 +111,12 @@ KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'kee
          'damage': (1, 1), 'untouched': (1, 1), 'clip': (1, 2)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
 ROMS = {'bn5': '251ac54ed93e680a64b2fc51f2b806d6b768acfc', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
-BN4_BLUE = '5e017c803ddc768efb8010314b46bc17e9757f71'
 BN6 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
+# (a game's other editions the engine reads, each in its place where the ROM folder holds it: Blue Moon, the Japanese cartridges
+# of docs/rom/japan.md)
+EDITIONS = {'5e017c803ddc768efb8010314b46bc17e9757f71': 'bn4', '7efe1b77c39b58e1400af5392bec313003fa7861': 'bn4',
+            'c4302ada1ff652c740dff51df6dec801fd5b7854': 'bn4', '91c0e8cbab2b1887e73f9f0275514965f51f29b8': 'bn5',
+            '48472efa4657db47cd3b6d146d9fe9fe730c4439': 'bn6'}
 # (files that are no ROM of the games', made here: a .gba whose header names another game, an archive)
 MADE = {'wrong': ('wrong.gba', bytes(0xAC) + b'ZZZZ' + bytes(0x1000)), 'zip': ('rom.zip', b'PK\x05\x06' + bytes(18)),
         'damaged': ('damaged.cwsave', b'CWSAVE1\n' + bytes(64))}   # (and saves cut short, for SAVES to refuse)
@@ -211,9 +215,9 @@ def have_roms():
     for path in sorted(glob.glob(os.path.join(play.ROM_DIR, '*.gba'))) + sorted(glob.glob(os.path.join(play.ROM_DIR, '*.nds'))):
         with open(path, 'rb') as f:
             sha = hashlib.sha1(f.read()).hexdigest()
-        for name, want in {'bn6': BN6, **ROMS}.items():
-            if want == sha or (name == 'bn4' and sha == BN4_BLUE):
-                have.setdefault(name, path)
+        name = EDITIONS.get(sha) or next((n for n, want in {'bn6': BN6, **ROMS}.items() if want == sha), None)
+        if name:
+            have.setdefault(name, path)
     return have
 
 

@@ -10,7 +10,7 @@ infobox:
   Game: Battle Network 5
   Acts: 1 and 2
   Stands in for: [[Central_Area]]
-  Needs: The BN6 ROM and BN5 Double Team DS (USA)
+  Needs: The BN6 ROM and BN5 Double Team DS
   Layouts: Trail, Field, Comb (Central Area's)
   Set pieces: Rush's gaps, purple Mystery Data, security cubes
   Guardians' pool: KnightMan, MagnetMan; else Central Area's
@@ -18,7 +18,7 @@ infobox:
   Since: {{v|0.6.0}}
 ---
 
-**ACDC Area** of Battle Network 5 stands in for [[Central_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* (USA) is read beside the BN6 ROM ([[Battle_Network_5]]). The layers keep Central Area's layouts and take BN5's tiles, music, bystanders and battles.
+**ACDC Area** of Battle Network 5 stands in for [[Central_Area]] in about half the [[Run|runs]] that come there, once *Mega Man Battle Network 5: Double Team DS* is read beside the BN6 ROM ([[Battle_Network_5]]). The layers keep Central Area's layouts and take BN5's tiles, music, bystanders and battles.
 
 ## In a run
 

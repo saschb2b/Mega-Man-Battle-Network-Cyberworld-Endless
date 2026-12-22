@@ -54,9 +54,15 @@ class Player:
     refused: bool = False     # sent away (a refusal, a moderator, replaced): no place held (holds.py)
     resumed: bool = False     # a place held taken back by this session (holds.py)
     no_arena: bool = False    # its system cannot run the Arena (HELLO's hello_no_arena, v19): a party's linked fighter (party.py)
+    regions: bytes = b"EEE"   # its cartridges' regions, BN6's, BN5's and BN4's (HELLO's game codes)
     look: bytes = protocol.LOOK_NONE   # MegaMan's look as its LOOK said (v30), in every SNAPSHOT that shows him
     udp: object = None        # its datagram side (udp.py, v32): key, address, sequences; None before its UDP_OFFER
     snapshot_sent: bool = False  # whether at least one SNAPSHOT went out on this connection (clears client reconnecting)
+
+    def links(self, other):
+        """Whether both games can run one linked battle: each runs both
+        sides from its own cartridges, so these are of the same regions."""
+        return not self.no_arena and not other.no_arena and self.regions == other.regions
 
 
 class Server:
@@ -273,7 +279,7 @@ class Server:
                 finally:
                     self.connections.discard(task)
 
-    def join(self, writer, name, key, requested, resume=False, no_arena=False):
+    def join(self, writer, name, key, requested, resume=False, no_arena=False, regions=b"EEE"):
         if self.maintenance:
             raise protocol.ProtocolError(self.maintenance, protocol.SPEC["error_maintenance"])
         identity = self.store.identity(key)
@@ -297,7 +303,7 @@ class Server:
         if not channel or len(self.players) - bool(old) >= self.player_cap:
             raise protocol.ProtocolError("Square or channel is full", 7)
         player = Player(self.next_id, name, writer, identity, channel, resumed=bool(old and resume),
-                        no_arena=no_arena)
+                        no_arena=no_arena, regions=regions)
         if not player.resumed:
             self.next_id = self.next_id % 0xffffffff + 1
         if old:
@@ -636,8 +642,11 @@ class Server:
             for p in self.players.values():
                 if p.id not in hidden:
                     flags = protocol.peer_byte(p, busy_by_id[p.id]) | self.dive.peer_bits(p.id)
-                    packed = protocol.PEER.pack(p.id, p.identity, *p.position, p.name.encode(), flags, p.look)
-                    by_channel.setdefault(p.channel, []).append((p.id, packed))
+                    # (a game this one cannot link with sees a player without the Arena: Player.links)
+                    packed = {linked: protocol.PEER.pack(p.id, p.identity, *p.position, p.name.encode(),
+                                                         flags if linked else flags | protocol.SPEC["peer_no_arena"], p.look)
+                              for linked in (True, False)}
+                    by_channel.setdefault(p.channel, []).append((p, packed))
             for player in list(self.players.values()):
                 if player.writer.is_closing():
                     continue
@@ -650,7 +659,7 @@ class Server:
                 if player.snapshot_sent and busy_by_id.get(player.id) == busy_battle:
                     if buffered > BATTLE_SNAPSHOT_PACE or (self.tick_count & 1):
                         continue
-                peers = [packed for pid, packed in by_channel.get(player.channel, ()) if pid != player.id]
+                peers = [packed[p.regions == player.regions] for p, packed in by_channel.get(player.channel, ()) if p.id != player.id]
                 payload = bytes((snapshot_kind, len(peers))) + b"".join(peers)
                 player.writer.write(websocket.frame(payload))
                 player.snapshot_sent = True

@@ -1,6 +1,6 @@
 ---
 title: タウンエリア
-summary: エグゼ4のタウンエリアは、北米版エグゼ4のROMがあれば、シーサイドエリアの代わりに現れます。幅1パネルのうすい水色の通路と黄色い道。約半分のランでファイアマンかロールがガーディアンに。
+summary: エグゼ4のタウンエリアは、エグゼ4のROMがあれば、シーサイドエリアの代わりに現れます。幅1パネルのうすい水色の通路と黄色い道。約半分のランでファイアマンかロールがガーディアンに。
 categories: Areas, BN4_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-town-exit-pad.png
@@ -9,7 +9,7 @@ infobox:
   ゲーム: ロックマンエグゼ4
   出番: 1つ目と2つ目の幕
   代わりになるエリア: [[Seaside_Area|シーサイドエリア]]
-  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun または Blue Moon）
+  必要なROM: エグゼ6と、エグゼ4（レッドサン または ブルームーン）
   組み方: フィールド、ルート（シーサイドエリアのもの）
   仕掛け: 矢印のレーン、紫のミステリーデータ、ラッシュのすき間、リンクナビの障害物、通行料のバリア、見えない道
   ガーディアン: ファイアマン、ロール。またはシーサイドエリアのナビ
@@ -17,7 +17,7 @@ infobox:
   登場: {{v|0.20.0}}
 ---
 
-エグゼ4の**タウンエリア**は、北米版エグゼ4『Mega Man Battle Network 4: Red Sun』または『Blue Moon』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_4]]）、[[Seaside_Area|シーサイドエリア]]の代わりに現れます。そこに来る[[Run|ラン]]の約半分、[[End_Area|エグゼ5のエンドエリア]]も出られるなら約4分の1で。
+エグゼ4の**タウンエリア**は、エグゼ4『レッドサン』または『ブルームーン』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_4]]）、[[Seaside_Area|シーサイドエリア]]の代わりに現れます。そこに来る[[Run|ラン]]の約半分、[[End_Area|エグゼ5のエンドエリア]]も出られるなら約4分の1で。
 
 ## ランでの出番
 

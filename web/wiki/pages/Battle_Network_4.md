@@ -1,6 +1,6 @@
 ---
 title: Battle Network 4
-summary: What the ROM of Mega Man Battle Network 4 Red Sun or Blue Moon (USA) adds to a run when it stands beside BN6's: five net areas, nine virus families, 77 chips and seventeen Program Advances, guardians and legends, and a tournament of three Navis in a row on BN4's own bracket.
+summary: What the ROM of Mega Man Battle Network 4 Red Sun or Blue Moon (USA or Japan) adds to a run when it stands beside BN6's: five net areas, nine virus families, 77 chips and seventeen Program Advances, guardians and legends, and a tournament of three Navis in a row on BN4's own bracket.
 categories: Project, Other_games
 sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
 redirects: BN4, Red_Sun
@@ -8,9 +8,9 @@ hatnote: For the files required on each system, see [[ROMs]].
 image: shots/bn4-acdc.png
 caption: BN4's ACDC Area in a run
 infobox:
-  Game: *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA)
-  Game code: B4WE (Red Sun) or B4BE (Blue Moon)
-  SHA-1: [[ROMs|Both checksums]]
+  Game: *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA or Japan)
+  Game code: B4WE or B4WJ (Red Sun), B4BE or B4BJ (Blue Moon)
+  SHA-1: [[ROMs|ROM table]]
   Needed: Yes
   Areas: 5
   Virus families: 9
@@ -19,11 +19,11 @@ infobox:
   Songs in the Jukebox: 34
   Since: {{v|0.20.0}}
 ---
-**Battle Network 4** joins a run when the ROM of *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) stands beside BN6's. Its net areas, viruses, chips and Navis turn up in the Endless Net as the older Net, fought in BN6's engine, and now and then a layer holds its tournament. It goes in wherever [[Battle_Network_5]] does, alongside it.
+**Battle Network 4** joins a run when the ROM of *Mega Man Battle Network 4: Red Sun or Blue Moon* stands beside BN6's. Its net areas, viruses, chips and Navis turn up in the Endless Net as the older Net, fought in BN6's engine, and now and then a layer holds its tournament. It goes in wherever [[Battle_Network_5]] does, alongside it.
 
 ## The ROM
 
-Use one unmodified US cartridge dump, either Red Sun (`B4WE`) or Blue Moon (`B4BE`). The game checks the size, header code and [[ROMs|SHA-1]]. Both editions unlock the same content. The Japanese releases are unsupported.
+Use one unmodified cartridge dump, either Red Sun or Blue Moon, from the USA or Japan (*Rockman EXE 4: Tournament Red Sun* or *Blue Moon*). The game checks the size, header code and [[ROMs|SHA-1]]. All four unlock the same content.
 
 It goes where BN5's ROM goes: beside the BN6 ROM on a handheld or a console, the BN4 slot of the [[ROMs_screen|ROMs screen]] (R on the title) on a PC, a Mac, a phone or a tablet, and its slot on the player's page in the [[Browser|browser]]. A [[New_3DS]] reads both extra ROMs since {{v|0.24.1}}.
 

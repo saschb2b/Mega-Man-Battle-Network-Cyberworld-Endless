@@ -1,0 +1,8 @@
+{
+  "feature": "Japanese cartridges",
+  "date": "2026-12-22",
+  "name": "The L talk's buffer and the backdrops'",
+  "result": "With a map's backdrop unpacked where the USA build has it (0x02034A00), L opened a box of rubbish: the Japanese build keeps the talk loaded there and never reads it again. With the backdrops left at the cartridge's 0x0203E000, BN4's Meteor Comp ran past the work RAM's end and MegaMan arrived at -27500, -26987.",
+  "meaning": "The two buffers change places. One can only move together with everybody who trusts what it still holds, and a cartridge's own has the room its own data needs, not the room ours does.",
+  "link": "../rom/japan.md#the-letters"
+}

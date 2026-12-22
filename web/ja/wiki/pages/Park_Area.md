@@ -1,6 +1,6 @@
 ---
 title: パークエリア
-summary: エグゼ4のパークエリアは、北米版エグゼ4のROMがあれば、グリーンエリアの代わりに現れます。ピンクの通路、もも色の足場、オレンジの道。約半分のランでウッドマンがガーディアンに。
+summary: エグゼ4のパークエリアは、エグゼ4のROMがあれば、グリーンエリアの代わりに現れます。ピンクの通路、もも色の足場、オレンジの道。約半分のランでウッドマンがガーディアンに。
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-park-road.png
@@ -9,7 +9,7 @@ infobox:
   ゲーム: ロックマンエグゼ4
   出番: 2つ目と3つ目の幕
   代わりになるエリア: [[Green_Area|グリーンエリア]]
-  必要なROM: エグゼ6と、北米版エグゼ4（Red Sun または Blue Moon）
+  必要なROM: エグゼ6と、エグゼ4（レッドサン または ブルームーン）
   組み方: ラダー、ルート（グリーンエリアのもの）
   仕掛け: ラッシュのすき間、紫のミステリーデータ、リンクナビの障害物、矢印のレーン
   ガーディアン: ウッドマン。またはグリーンエリアのナビ
@@ -17,7 +17,7 @@ infobox:
   登場: {{v|0.20.0}}
 ---
 
-エグゼ4の**パークエリア**は、北米版エグゼ4『Mega Man Battle Network 4: Red Sun』または『Blue Moon』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_4]]）、[[Green_Area|グリーンエリア]]の代わりに現れます。そこに来る[[Run|ラン]]の約半分、[[Oran_Area|エグゼ5のオラン島エリア]]も出られるなら約4分の1で。
+エグゼ4の**パークエリア**は、エグゼ4『レッドサン』または『ブルームーン』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_4]]）、[[Green_Area|グリーンエリア]]の代わりに現れます。そこに来る[[Run|ラン]]の約半分、[[Oran_Area|エグゼ5のオラン島エリア]]も出られるなら約4分の1で。
 
 ## ランでの出番
 

@@ -9,7 +9,7 @@ caption: ウラインターネットでのカード
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5（チーム オブ ブルース）
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   カード: Blade of the Old Dark
   守るエリア: [[Undernet_(BN5)]]
   幕: 5と、深い幕のプール
@@ -21,7 +21,7 @@ infobox:
   ナビチップ: ProtoMan、ProtoMan SP
   登場: {{v|0.24.0}}
 ---
-**ダークブルース**は、エグゼ5のもう片方のバージョンのチーム、[[Team_ProtoMan|チーム オブ ブルース]]のナビです。[[Battle_Network_5|エグゼ5]]（北米版 Double Team DS）のROMがあるランでは、相方の[[Colonel_(BN5)|カーネル]]の代わりに、[[Guardians|ガーディアン]]として[[Undernet_(BN5)]]の幕の終わりに立つことがあります。タイトルカードの二つ名は「Blade of the Old Dark」。倒すと、チーム オブ カーネルのロックマンにはなかったブルースソウルが手に入ります。
+**ダークブルース**は、エグゼ5のもう片方のバージョンのチーム、[[Team_ProtoMan|チーム オブ ブルース]]のナビです。[[Battle_Network_5|エグゼ5 DS]]のROMがあるランでは、相方の[[Colonel_(BN5)|カーネル]]の代わりに、[[Guardians|ガーディアン]]として[[Undernet_(BN5)]]の幕の終わりに立つことがあります。タイトルカードの二つ名は「Blade of the Old Dark」。倒すと、チーム オブ カーネルのロックマンにはなかったブルースソウルが手に入ります。
 
 ## 守る場所
 

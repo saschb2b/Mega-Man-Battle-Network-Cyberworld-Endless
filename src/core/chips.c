@@ -23,6 +23,7 @@
 
 #define BUS 0x08000000u
 #define ENTRY_MAX 160      /* a name's or a description's bytes at most (BN6's longest description is 80) */
+#define DESC_LINE 24       /* a line's of one, nine cells of two bytes at most */
 #define TEXT_END 0xE6      /* a text archive's entry ends with it */
 #define BLANK_RECORD 292   /* one of BN6's blank records (291-300): its art the placeholders', its bytes the records past BN6's */
 #define ICON_BYTES 0x80
@@ -230,46 +231,58 @@ static uint32_t box_make(uint8_t *b, uint32_t room, const uint8_t *const *lines,
 static void placeholder_text(Entries *e, bool desc, int game, int chip, int id) {
 	uint8_t b[ENTRY_MAX];
 	if (!desc) {
-		char name[16];
+		char name[ROM_NAME];
 		xchips_text_name(game, chip, name, sizeof name);
 		entry_add(e, b, (uint32_t)ta_encode(name, b, (int)sizeof b));
 		return;
 	}
 	const char *const *text = xchips_text_bn6_dark(id);
 	if (!text) text = xchips_text_desc;
-	uint8_t row[3][24];
+	uint8_t row[3][DESC_LINE];
 	const uint8_t *lines[3] = { row[0], row[1], row[2] };
 	uint32_t len[3];
 	for (int l = 0; l < 3; ++l) len[l] = (uint32_t)ta_encode(text[l], row[l], (int)sizeof row[l]);
 	entry_add(e, b, box_make(b, sizeof b, lines, len, 3));
 }
 
+/* `name` of chip `index` of game `game` as an entry, in BN6's eight cells (BN5's DS mark is two letters here, xchips_cells.h) */
+static void name_add(Entries *e, int game, int index, char *name) {
+	uint8_t b[ENTRY_MAX];
+	xchips_cells_fit(game, index, name);
+	entry_add(e, b, (uint32_t)rom_codes(name, b, (int)sizeof b));
+}
+
 static void own_text(const XChipReg *r, bool desc, Entries *e) {
 	if (!M.rom5) { placeholder_text(e, desc, 5, r->bn5, r->bn6); return; }
 	uint8_t b[ENTRY_MAX];
-	uint32_t arch = desc ? (r->bn5 < 256 ? BN5_CHIP_DESCS_LOW : BN5_CHIP_DESCS_HIGH) : (r->bn5 < 256 ? BN5_CHIP_NAMES_LOW : BN5_DS_UPPER_NAMES);
+	if (!desc) {
+		char name[ROM_NAME];
+		xrom_text(XROM_BN5_DS_US, r->bn5 < 256 ? BN5_CHIP_NAMES_LOW : BN5_DS_UPPER_NAMES, r->bn5 & 0xFF, name, sizeof name);
+		name_add(e, 5, r->bn5, name);
+		return;
+	}
 	const uint8_t *s;
-	uint32_t len = entry_at(M.rom5, arch, r->bn5 & 0xFFu, &s);
-	uint32_t n = (uint32_t)(desc ? xrom_script_bn6(XROM_BN5_DS_US, s, len, b, sizeof b) : xrom_text_bn6(XROM_BN5_DS_US, s, len, b, sizeof b));
-	/* (a name in BN6's eight cells: BN5's DS mark is two letters here, xchips_cells.h) */
-	if (!desc) n = (uint32_t)xchips_cells_fit(5, r->bn5, b, n);
-	entry_add(e, b, n);
+	uint32_t len = entry_at(M.rom5, r->bn5 < 256 ? BN5_CHIP_DESCS_LOW : BN5_CHIP_DESCS_HIGH, r->bn5 & 0xFFu, &s);
+	entry_add(e, b, (uint32_t)xrom_script_bn6(XROM_BN5_DS_US, s, len, b, sizeof b));
 }
 
 /* a chip of BN4's: its name (`desc` false) or description in BN6's text codes, the description's lines (BN4's box is
  * E7 02, F0 00 00, lines by BN4_TEXT_LINE, E6 01) set in BN6's box; without its ROM the placeholder's */
 static void own_text4(const XChipReg4 *r, bool desc, Entries *e) {
 	if (!M.rom4) { placeholder_text(e, desc, 4, r->bn4, r->bn6); return; }
-	uint8_t b[ENTRY_MAX], line[3][24];
+	if (!desc) {
+		char name[ROM_NAME];
+		xrom_text(XROM_BN4_RED_SUN_US, (r->bn4 < 256 ? BN4_CHIP_NAMES : BN4_CHIP_NAMES_HI) - BUS, r->bn4 & 0xFF, name, sizeof name);
+		name_add(e, 4, r->bn4, name);
+		return;
+	}
+	uint8_t b[ENTRY_MAX], line[3][DESC_LINE];
 	const uint8_t *lines[3] = { line[0], line[1], line[2] }, *s = NULL;
 	uint32_t n = 0, len[3] = { 0 }, got = 0;
 	int nlines = 0;
-	if (!desc || r->bn4 <= BN4_CHIP_DESC_LAST)
-		got = entry_to(M.rom4, (desc ? (r->bn4 < 256 ? BN4_CHIP_DESCS : BN4_CHIP_DESCS_HI) : (r->bn4 < 256 ? BN4_CHIP_NAMES : BN4_CHIP_NAMES_HI)) - BUS,
-			r->bn4 & 0xFFu, BN4_TEXT_END, &s);
-	if (!desc) {
-		n = (uint32_t)xchips_cells_fit(4, r->bn4, b, xrom_text_bn6(XROM_BN4_RED_SUN_US, s, got, b, sizeof b));
-	} else if (r->how == XREG_OP || r->bn6 == XREG4_FIRE_PLUS || r->bn6 == XREG4_BLAK_WEAP) {
+	if (r->bn4 <= BN4_CHIP_DESC_LAST)
+		got = entry_to(M.rom4, (r->bn4 < 256 ? BN4_CHIP_DESCS : BN4_CHIP_DESCS_HI) - BUS, r->bn4 & 0xFFu, BN4_TEXT_END, &s);
+	if (r->how == XREG_OP || r->bn6 == XREG4_FIRE_PLUS || r->bn6 == XREG4_BLAK_WEAP) {
 		const char *const *text = xchips_text_card(r->bn6);
 		for (int l = 0; l < 3; ++l) len[l] = (uint32_t)ta_encode(text[l], line[l], (int)sizeof line[l]);
 		n = box_make(b, sizeof b, lines, len, 3);
@@ -307,7 +320,7 @@ static uint32_t archive_of(bool desc, int half) {
  * record. Every form has its own id, also on the remote battle core. */
 static void call_desc(uint8_t *b, int form, int hp, int max) {
 	char text[3][16];
-	uint8_t row[3][9];
+	uint8_t row[3][DESC_LINE];
 	const uint8_t *lines[3] = { row[0], row[1], row[2] };
 	uint32_t len[3];
 	xchips_text_partner(text, form, hp, max);
@@ -320,12 +333,12 @@ static void call_text(Entries *e, int id, bool desc) {
 	uint8_t b[CHIPS_CALL_DESC];
 	int enemy = id - PARTNER_FIRST + 1;
 	if (!desc) {
-		char name[32] = "";
+		char name[ROM_NAME] = "";
 		int ai = partner_ai(id);
-		enemy_name(partner_id(ai, PET_V1), name, sizeof name);
-		int n = ta_encode(name, b, (int)sizeof b - 1);
-		b[n++] = BN6_MARK_VP;
-		entry_add(e, b, (uint32_t)xchips_cells_fit(6, ai, b, (size_t)n));
+		enemy_name(partner_id(ai, PET_V1), name, sizeof name - 1);
+		size_t n = strlen(name);
+		text_put(name + n, sizeof name - n, CHIPS_VP_MARK);
+		name_add(e, 6, ai, name);
 		return;
 	}
 	int hp = 0, power = 0;
@@ -380,7 +393,7 @@ static const uint8_t *text_of(int id, bool desc, uint32_t *n) {
 /* the folder editor's ABC places of the own records: after BN6's chips of
  * the names before theirs (xrec_abc_place) */
 static void abc_make(void) {
-	static char names[CHIPS_BN6_RECORDS][24];
+	static char names[CHIPS_BN6_RECORDS][ROM_NAME];
 	static const char *refs[CHIPS_BN6_RECORDS];
 	static uint16_t places[CHIPS_BN6_RECORDS];
 	int n = 0;
@@ -393,21 +406,21 @@ static void abc_make(void) {
 	for (int i = 0; i < xreg_count; ++i) {
 		const XChipReg *r = &xreg_rows[i];
 		if (!xreg_own(r)) continue;
-		char me[24];
+		char me[ROM_NAME];
 		chips_name(r->bn6, me, sizeof me);
 		put16(M.img + XREC_SIZE * r->bn6 + BN6_CHIP_ALPHA_SORT, xrec_abc_place(me, refs, places, n));
 	}
 	/* All learned forms sort by the same VP name. */
 	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai) {
 		if (!partner_family(ai)) continue;
-		char me[24];
+		char me[ROM_NAME];
 		chips_name(partner_chip(ai, PET_V1), me, sizeof me);
 		uint16_t place = xrec_abc_place(me, refs, places, n);
 		for (int f = PET_V1; f < PARTNER_FORMS; ++f)
 			put16(M.img + XREC_SIZE * (uint32_t)partner_chip(ai, f) + BN6_CHIP_ALPHA_SORT, place);
 	}
 	for (int i = 0; i < xreg4_count; ++i) {
-		char me[24];
+		char me[ROM_NAME];
 		if (M.alias == xreg4_rows[i].bn6) continue;
 		chips_name(xreg4_rows[i].bn6, me, sizeof me);
 		put16(M.img + XREC_SIZE * xreg4_rows[i].bn6 + BN6_CHIP_ALPHA_SORT, xrec_abc_place(me, refs, places, n));
@@ -600,29 +613,28 @@ bool chips_preset_nine(uint16_t e) {
  * battle font's marks start on row 3, the chat font's on row 1. */
 void chips_vp_mark(uint8_t *out, bool chat) {
 	const uint8_t *font = R.data + rom_off(chat ? BN6_CHAT_FONT : BN6_CHIP_FONT);
-	size_t bytes = chat ? 0x60 : BN6_CHIP_GLYPH;
+	size_t bytes = chat ? BN6_CHAT_GLYPH : BN6_CHIP_GLYPH;
 	size_t pitch = chat ? 8 : 4;
 	size_t lower = (chat ? 7 : 9) * pitch;
 	size_t rows = (chat ? 5 : 6) * pitch;
 	memset(out, 0, bytes);
-	memcpy(out + lower - 6 * pitch, font + BN6_MARK_RV * bytes + lower, rows);
-	memcpy(out + lower, font + BN6_MARK_SP * bytes + lower, rows);
+	memcpy(out + lower - 6 * pitch, font + (size_t)rom_glyph(CHIPS_RV_MARK) * bytes + lower, rows);
+	memcpy(out + lower, font + (size_t)rom_glyph(CHIPS_SP_MARK) * bytes + lower, rows);
 }
 
 void chips_name(int id, char *out, size_t n) {
 	uint32_t len;
 	if (id < 0 || id >= CHIPS_IDS || !ready()) { if (n) out[0] = 0; return; }
 	const uint8_t *s = text_of(id, false, &len);
-	rom_text_bytes(s, len, out, n);
-	/* Code 45 is special only in our call names. Other games keep
-	 * their own decoding of this cell. */
-	if (partner_ai(id) && n) {
-		size_t k = strlen(out);
-		if (k < len && s[k] == BN6_MARK_VP && k + 1 < n) {
-			out[k] = CHIPS_VP_MARK;
-			out[k + 1] = 0;
-		}
-	}
+	/* (the mark's cell is special only in our call names, their last: other
+	 * games keep their own decoding of it) */
+	const int mark = partner_ai(id) ? rom_glyph(CHIPS_VP_MARK) : -1;
+	uint32_t k = 0;
+	while (mark >= 0 && k < len && s[k] < 0xE5 && s[k] != mark) k += (uint32_t)rom_code_len(s + k, len - k);
+	const bool call = mark >= 0 && k < len && s[k] == mark;
+	rom_text_bytes(s, call ? k : len, out, n);
+	const size_t at = strlen(out);
+	if (call) text_put(out + at, n - at, CHIPS_VP_MARK);
 }
 
 void chips_desc(int id, char *out, size_t n) {

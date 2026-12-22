@@ -1,8 +1,7 @@
 /* pixfont.h. Each letter a few rows of pixels, from the top of the
  * capitals down past the baseline (the last two rows a descender's), as
- * wide as its rows; drawn here, for this engine. The letters go into a
- * texture once (white, tinted as they are drawn), their shade one pixel
- * to the right and below in a dark tone first. */
+ * wide as its rows; drawn here, for this engine. Their shade one pixel to
+ * the right and below in a dark tone first. */
 #include "pixfont.h"
 
 #include <stdint.h>
@@ -11,7 +10,9 @@
 
 #include "gfx.h"
 #include "pet_type.h"
+#include "pixfont_kana.h"
 #include "platform.h"
+#include "rom_text.h"
 
 typedef struct {
 	char ch;
@@ -113,90 +114,77 @@ static const Glyph glyphs[] = {
 	{ '\x03', { "..", "..", "..", "##", "##" } },
 };
 
-#define CELL_W 8
 #define CHARS 128
 #define SPACE_W 2
-#define PIX_RUNS 1536
+#define KANA 64   /* (more than a screen's names have apart; the first is made again past them) */
 
-typedef struct { uint8_t x, y, len; } PixRun;
-static PixRun pix_runs[PIX_RUNS];
-static uint16_t pix_first[CHARS + 1];
-static uint8_t widths[CHARS];
-static bool runs_built;
+static PixLetter letters[CHARS];
+static struct { int ch; PixLetter letter; } kana[KANA];
+static int kana_used;
+static bool built;
 
-static void build_runs(void) {
-	runs_built = true;
-	memset(widths, 0, sizeof widths);
-	const Glyph *by_ch[CHARS] = { 0 };
-	for (size_t g = 0; g < sizeof glyphs / sizeof *glyphs; ++g)
-		by_ch[(unsigned char)glyphs[g].ch] = &glyphs[g];
-	int n = 0;
-	for (int ch = 0; ch < CHARS; ++ch) {
-		pix_first[ch] = (uint16_t)n;
-		const Glyph *g = by_ch[ch];
-		if (!g) continue;
-		int w = 0;
-		for (int r = 0; r < PIXFONT_H && g->rows[r]; ++r) {
-			const char *row = g->rows[r];
+static void build(void) {
+	built = true;
+	for (size_t g = 0; g < sizeof glyphs / sizeof *glyphs; ++g) {
+		PixLetter *l = &letters[(unsigned char)glyphs[g].ch];
+		for (int r = 0; r < PIXFONT_H && glyphs[g].rows[r]; ++r) {
+			const char *row = glyphs[g].rows[r];
 			int len = (int)strlen(row);
-			if (len > w) w = len;
-			for (int c = 0; c < len && c < CELL_W;) {
-				if (row[c] != '#') { ++c; continue; }
-				int k = c + 1;
-				while (k < len && k < CELL_W && row[k] == '#') ++k;
-				if (n < PIX_RUNS) pix_runs[n++] = (PixRun){ (uint8_t)c, (uint8_t)r, (uint8_t)(k - c) };
-				c = k;
-			}
+			for (int x = 0; x < len; ++x)
+				if (row[x] == '#') l->row[r] |= (uint16_t)(1u << x);
+			if (len > l->w) l->w = (uint8_t)len;
 		}
-		widths[ch] = (uint8_t)(w < CELL_W ? w : CELL_W);
 	}
-	pix_first[CHARS] = (uint16_t)n;
-	widths[' '] = SPACE_W;
+	letters[' '].w = SPACE_W;
 }
 
-/* the letter `ch` stands for: a character the font lacks is a space */
-static unsigned glyph_of(unsigned char ch) {
-	if (!runs_built) build_runs();
-	return ch < CHARS && widths[ch] ? ch : ' ';
+const PixLetter *pixfont_letter(int ch) {
+	if (!built) build();
+	if (ch < CHARS) return ch > 0 && letters[ch].w ? &letters[ch] : &letters[' '];
+	for (int i = 0; i < KANA; ++i)
+		if (kana[i].ch == ch) return &kana[i].letter;
+	int i = kana_used++ % KANA;
+	kana[i].ch = ch;
+	if (!pixfont_kana(ch, &kana[i].letter)) kana[i].letter = letters[' '];
+	return &kana[i].letter;
 }
 
-int pixfont_glyph(char ch, const char *const **rows) {
-	unsigned g = glyph_of((unsigned char)ch);
-	*rows = NULL;
-	for (size_t i = 0; g != ' ' && i < sizeof glyphs / sizeof *glyphs; ++i)
-		if ((unsigned char)glyphs[i].ch == g) *rows = glyphs[i].rows;
-	return widths[g];
+int pixfont_rects(const PixLetter *l, int x, int y, int scale, SDL_Rect *out) {
+	int n = 0;
+	for (int r = 0; r < PIXFONT_H; ++r) {
+		int at = 0, len = 0;
+		for (unsigned row = l->row[r]; row; at += len) {
+			for (; !(row & 1); row >>= 1) ++at;
+			for (len = 0; row & 1; row >>= 1) ++len;
+			out[n++] = (SDL_Rect){ x + at * scale, y + r * scale, len * scale, scale };
+		}
+	}
+	return n;
 }
 
 int pixfont_width(const char *s, int scale) {
 	int w = 0, n = 0;
-	for (const unsigned char *p = (const unsigned char *)s; *p; ++p, ++n) w += widths[glyph_of(*p)] + 1;
+	for (int ch; (ch = text_next(&s)) != 0; ++n) w += pixfont_letter(ch)->w + 1;
 	return n ? (w - 1) * scale : 0;
 }
 
 static void draw_pass(int x, int y, const char *s, SDL_Color c, int scale) {
 	SDL_Rect rects[256];
 	int n = 0;
-	for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
-		unsigned ch = glyph_of(*p);
-		if (ch != ' ') {
-			for (int k = pix_first[ch]; k < pix_first[ch + 1]; ++k) {
-				const PixRun *u = &pix_runs[k];
-				if (n == 256) { fill_rects(rects, n, c); n = 0; }
-				rects[n++] = (SDL_Rect){ x + u->x * scale, y + u->y * scale, u->len * scale, scale };
-			}
-		}
-		x += (widths[ch] + 1) * scale;
+	for (int ch; (ch = text_next(&s)) != 0;) {
+		const PixLetter *l = pixfont_letter(ch);
+		if (n > 256 - PIXFONT_RECTS) { fill_rects(rects, n, c); n = 0; }
+		n += pixfont_rects(l, x, y, scale, rects + n);
+		x += (l->w + 1) * scale;
 	}
 	fill_rects(rects, n, c);
 }
 
 void pixfont_draw(int x, int y, const char *s, SDL_Color c, SDL_Color shade, int align, int scale) {
 	if (!s || !*s) return;
-	if (!runs_built) build_runs();
 	if (align == PIXFONT_CENTER) x -= pixfont_width(s, scale) / 2;
 	else if (align == PIXFONT_RIGHT) x -= pixfont_width(s, scale);
-	if (P.density && scale == 1 && pet_type_pixel(x, y, s, c, shade, widths)) return;
+	if (P.density && scale == 1 && pet_type_pixel(x, y, s, c, shade)) return;
 	if (shade.a) draw_pass(x + scale, y + scale, s, shade, scale);
 	draw_pass(x, y, s, c, scale);
 }
@@ -220,7 +208,8 @@ int pixfont_wrap(const char *text, int w, int scale, char lines[][96], int most)
 			if (!len && over) {
 				size_t cut = word;
 				while (cut > 1) {
-					snprintf(next, sizeof next, "%.*s", (int)--cut, p);
+					do --cut; while (cut > 1 && ((unsigned char)p[cut] & 0xC0) == 0x80);   /* (a kana whole) */
+					snprintf(next, sizeof next, "%.*s", (int)cut, p);
 					if (pixfont_width(next, scale) <= w) break;
 				}
 				len = (int)(cut < sizeof line - 1 ? cut : sizeof line - 1);

@@ -5,7 +5,6 @@
 #include "bn5.h"   /* BN5_NAVI_* */
 #include "rom_file.h"
 #include "rom_blue.h"
-#include "rom_ds.h"
 #include "bn5_ds.h"
 
 #include <dirent.h>
@@ -22,6 +21,29 @@ Rom R;
 
 /* (an area's looks, bit per LOOK_*) */
 #define L(look) (1u << LOOK_##look)
+static const NetAreaDef gregar_areas[NET_AREAS] = {
+	{ 0x90, 0, 0x100018, 0x0040, false, 0x13, 0x90, 0, 3, { { 0x90, 1 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(TREE) | L(SIGN), .pad_hues = 0x0040 },     /* Central Area 1 (its framed pads, their blue recess, cut whole); battles of Central 1-3; the Net Dealer's capsule is Sky Area 3's, in the same tiles as Central Area 2's (bank 3), in Central's colours */
+	{ 0x91, 0, 0x2040, 0x0006, false, 0x11, 0x91, 0, 3, { { 0x91, 1 }, { 0x91, 2 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(BBS) | L(SIGN), .pad_hues = 0x0006, .host = 2, .skip_styles = 0x8C00, .leads = 3, .split_floors = true },     /* Seaside Area 1 (its framed pads, their yellow recess, cut whole); Seaside 1-3 (and their colours: TILES_MORE_COLOURS, Seaside 2 and 3's yellow panels are its second floor's only fields); its layers in Seaside Area 2's slot (Area 1 draws sprites behind its second layer) */
+	{ 0x94, 1, 0x505000, 0x0040, false, 0x0A, 0x94, 0, 3, { { 0x94, 0 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(TREE) | L(SIGN), .pad_hues = 0x0F00, .arrow_maps = { { 0x94, 2 } }, .leads = 1, .lay = 16, .glass_edges = true, .alt_bg = { 0x94, 2 } },     /* Sky Area 2 (its framed pads, their lavender recess, cut whole; its walkways the cyan glass catwalks alone: the lavender ones' walls and pieces turned up at every bend of the cyan ones; its fields the panels of their hue in blocks, the catwalks those a panel wide, TILES_WALK_NARROW; its arena a field, TILES_ARENA_FLOOR); Sky 1-3 (not the look of its pads, round pods: TILES_NO_PAD_LOOK); the Net Dealer's capsule of Sky Area 3 */
+	{ 0x92, 0, 0x100010, 0x0001, false, 0x12, 0x92, 0, 2, { { 0 } }, 0, NET_APART_PLATFORMS, .counter = { 0x92, 1, -28, -468 }, .looks = L(TREE) | L(GIANT_TREE) | L(SIGN), .arrow_maps = { { 0x92, 1 } }, .lay = 31 | 128 },     /* Green Area 1; Green 1-2 (its planks reach the raised grass by stairs, never flush); the Net Dealer's NetCafe desk of Green Area 2 */
+	{ 0x96, 1, 0x11000, 0x0100, false, 0x09, 0x96, 0, 3, .looks = L(MONUMENT) | L(GRAVE), .emblem = 0x56C0, .rebank = { 2, 1 } },     /* Graveyard; Graveyard 1-3 (its cyan crosses; its pale platforms' tiles drawn in its dark slabs' colours); its slabs' edges are rims with clips at the panels' joins (TILES_RIMMED) */
+	{ 0x95, 0, 0x811000, 0x0C01, true, 0x14, 0x95, 0, 3, { { 0x95, 2 } }, .looks = L(STATUE) | L(BRAZIER), .emblem = 0x7D3F, .skip_styles = 0x8038, .joint_hues = 0x0006, .sides = 1 | SIDES_BEHIND_FRONT, .side_maps = { { 0x95, 1 } } },      /* Undernet 1; Undernet 1-3 (mauve stone plateaus in a red lip with spikes, TILES_RIMMED; its magenta crosses; its red striped bridges turn and end in joints with a yellow gem, redder: walkway floor too) */
+	{ 0x95, 1, 0x811000, 0x0C01, true, 0x20, 0x95, 2, 2, .looks = L(STATUE) | L(BRAZIER), .emblem = 0x7D3F, .joint_hues = 0x0006, .sides = 1 | SIDES_BEHIND_FRONT, .side_maps = { { 0x95, 0 }, { 0x95, 2 } } },      /* Undernet Zero; Undernet 3-4 (the same plateaus, crosses and bridges) */
+	{ 0x93, 1, 0x211000, 0x0004, true, 0x21, 0x93, 0, 2, { { 0x93, 0 } }, .leads = 1, .emblem = 0x5340, .sides = 1 | 8 },     /* Underground 2; Underground 1-2 (grey stone platforms in a magenta lip with spikes, TILES_RIMMED; its walkways the magenta links with a yellow gem; no scenery: its one piece, a grey cube, is debris under the altar, TILES_NO_SCENERY) */
+	{ 0x8C, 0, 0x80002, 0x0008, false, 0x13, 0x8C, 0, 16, .alt_bg = { 0x8D, 2 } },    /* a comp (orange, green; its green crosses its orange fields in stripes, TILES_CROSSING); the comps of group 0x8C */
+	{ 0x88, 3, 0x80800, 0x0020, false, 0x13, 0x88, 1, 6 },     /* a homepage (pink, teal); the homepages */
+	{ 0x8C, 1, 0x800C0, 0x0400, false, 0x13, 0x8D, 0, 16, .alt_bg = { 0x8D, 0 } },    /* a comp (blue, pink); the comps of group 0x8D */
+	{ 0x80, 1, 0x171000, 0x0200, false, 0x10, 0x80, 0, 2, { { 0x80, 0 }, { 0x85, 3 } }, 9, .pad_hues = 0x0040, .scenery_reach = 20, .robot_scenery = true, .pad_arcs = true, .shape_leads = 3, .alt_bg = { 0x85, 3 } },     /* Robot Control Comp 2 (white, violet walkways; its teal pads are flat inside and would fill the platforms). Its white platforms are framed by two bands half a panel deep (TILES_RIMMED); the walls inside them ring the grey cubes that stand on them, no holes (TILES_INNER_WALLS); its one small platform is the striped conveyor before the robot's door, so its pads take the look of Comp 1's and the Pavilion's raised white platforms (TILES_MORE_PADS); its guardian's arena in its platforms' floor, its circuits a panel wide (TILES_ARENA_FLOOR) */
+	{ 0x81, 2, 0x00C0, 0x0000, false, 0x11, 0x81, 0, 3, { { 0x81, 0 }, { 0x81, 1 }, { 0x85, 0 } }, 16, NET_APART_PADS, .leads = 6, .sides = 2 | 32, .alt_bg = { 0x85, 0 } },     /* Aquarium Comp 3 (water; its mazes are water too, its yellow fish two panels long; its platforms are glass pads, raised on legs and reached by stairs) */
+	{ 0x82, 2, 0x4003, 0x0000, false, 0x12, 0x82, 0, 3, { { 0x82, 0 }, { 0x82, 1 }, { 0x85, 1 } }, 0, NET_APART_NONE, 0x0001, .pad_hues = 0x0003, .leads = 7, .sides = 64, .alt_bg = { 0x85, 1 } },     /* Judge Tree Comp 3 (brick; the tiles of its flat red courts are left out, and its pads' look, round stumps: TILES_NO_PAD_LOOK; pad_hues cuts the stump's lit centre from its own map, stamped inside the ring alone: netmap_paste.c, inside_centre) */
+	{ 0x83, 2, 0x4110180, 0x1000, true, 0x0A, 0x83, 0, 3, { { 0x83, 0 }, { 0x83, 1 }, { 0x85, 2 } }, .host = 1, .skip_styles = 0x4000, .leads = 3, .alt_bg = { 0x85, 2 } },     /* Mr. Weather Comp 3 (lavender; its pale conveyor belts the walkways; snow and clouds on the back layer, their drifts too ragged to learn; its guardian's arena in its platforms' floor, its lamps a panel wide, TILES_ARENA_FLOOR; its fields' edges are rims, TILES_RIMMED; its fan belts and the clouds on its fields lend no tiles, SKIP_PALE; its walled slots, sunken floor, are no floor to lay in a gap between two of a layer's floors, TILES_GAPS_APART, issue 836); its layers in Comp 1's slot (mapslot.c clears its original bridge priority) */
+	{ 0x85, 4, 0x8000, 0x8000, false, 0x20, 0x85, 0, 5, { { 0 } }, 0, NET_APART_PLATFORMS, .lay = 31 | 32, .sides = 1 | 4 | SIDES_STANDS },     /* CopyBot Comp, its floors told by shape (TILES_BY_SHAPE): hue cannot part its purple plateaus in stone rims from its pink and white walkways with teal discs; its plateaus stand on pods, reached by ladders; the Pavilion comps' battles */
+	{ 0x88, 1, 0x80003, 0x1000, false, 0x13, 0x88, 1, 1, .alt_bg = { 0x88, 0 } },     /* ACDC HP (yellow, grey) */
+	{ 0x88, 5, 0x80002, 0x0008, false, 0x13, 0x88, 5, 1 },     /* Green HP (brown, green) */
+	{ 0x88, 6, 0x80100, 0x00C0, false, 0x13, 0x88, 6, 1 },     /* Sky HP (purple, cyan) */
+};
+#undef L
+
 static const RomLayout layouts[] = {
 	[ROM_BN6_GREGAR_US] = {
 		.name = "Mega Man Battle Network 6: Cybeast Gregar (USA)",
@@ -46,27 +68,7 @@ static const RomLayout layouts[] = {
 		.navicust_names = 0x73C98C,
 		.item_names = 0x73B938,
 		.title = { 0x7F3040, 0x7F7CFC, 0x7F2E40, 0x7F1EBC, 0x7F216C, 0x7F218C, 0x7F21EC, 0x7F2C20, 0x6A280C, 0x6A344C },
-		.net_area = {
-			{ 0x90, 0, 0x100018, 0x0040, false, 0x13, 0x90, 0, 3, { { 0x90, 1 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(TREE) | L(SIGN), .pad_hues = 0x0040 },     /* Central Area 1 (its framed pads, their blue recess, cut whole); battles of Central 1-3; the Net Dealer's capsule is Sky Area 3's, in the same tiles as Central Area 2's (bank 3), in Central's colours */
-			{ 0x91, 0, 0x2040, 0x0006, false, 0x11, 0x91, 0, 3, { { 0x91, 1 }, { 0x91, 2 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(BBS) | L(SIGN), .pad_hues = 0x0006, .host = 2, .skip_styles = 0x8C00, .leads = 3, .split_floors = true },     /* Seaside Area 1 (its framed pads, their yellow recess, cut whole); Seaside 1-3 (and their colours: TILES_MORE_COLOURS, Seaside 2 and 3's yellow panels are its second floor's only fields); its layers in Seaside Area 2's slot (Area 1 draws sprites behind its second layer) */
-			{ 0x94, 1, 0x505000, 0x0040, false, 0x0A, 0x94, 0, 3, { { 0x94, 0 } }, .counter = { 0x94, 2, -300, -144 }, .looks = L(TREE) | L(SIGN), .pad_hues = 0x0F00, .arrow_maps = { { 0x94, 2 } }, .leads = 1, .lay = 16, .glass_edges = true, .alt_bg = { 0x94, 2 } },     /* Sky Area 2 (its framed pads, their lavender recess, cut whole; its walkways the cyan glass catwalks alone: the lavender ones' walls and pieces turned up at every bend of the cyan ones; its fields the panels of their hue in blocks, the catwalks those a panel wide, TILES_WALK_NARROW; its arena a field, TILES_ARENA_FLOOR); Sky 1-3 (not the look of its pads, round pods: TILES_NO_PAD_LOOK); the Net Dealer's capsule of Sky Area 3 */
-			{ 0x92, 0, 0x100010, 0x0001, false, 0x12, 0x92, 0, 2, { { 0 } }, 0, NET_APART_PLATFORMS, .counter = { 0x92, 1, -28, -468 }, .looks = L(TREE) | L(GIANT_TREE) | L(SIGN), .arrow_maps = { { 0x92, 1 } }, .lay = 31 | 128 },     /* Green Area 1; Green 1-2 (its planks reach the raised grass by stairs, never flush); the Net Dealer's NetCafe desk of Green Area 2 */
-			{ 0x96, 1, 0x11000, 0x0100, false, 0x09, 0x96, 0, 3, .looks = L(MONUMENT) | L(GRAVE), .emblem = 0x56C0, .rebank = { 2, 1 } },     /* Graveyard; Graveyard 1-3 (its cyan crosses; its pale platforms' tiles drawn in its dark slabs' colours); its slabs' edges are rims with clips at the panels' joins (TILES_RIMMED) */
-			{ 0x95, 0, 0x811000, 0x0C01, true, 0x14, 0x95, 0, 3, { { 0x95, 2 } }, .looks = L(STATUE) | L(BRAZIER), .emblem = 0x7D3F, .skip_styles = 0x8038, .joint_hues = 0x0006, .sides = 1 | SIDES_BEHIND_FRONT, .side_maps = { { 0x95, 1 } } },      /* Undernet 1; Undernet 1-3 (mauve stone plateaus in a red lip with spikes, TILES_RIMMED; its magenta crosses; its red striped bridges turn and end in joints with a yellow gem, redder: walkway floor too) */
-			{ 0x95, 1, 0x811000, 0x0C01, true, 0x20, 0x95, 2, 2, .looks = L(STATUE) | L(BRAZIER), .emblem = 0x7D3F, .joint_hues = 0x0006, .sides = 1 | SIDES_BEHIND_FRONT, .side_maps = { { 0x95, 0 }, { 0x95, 2 } } },      /* Undernet Zero; Undernet 3-4 (the same plateaus, crosses and bridges) */
-			{ 0x93, 1, 0x211000, 0x0004, true, 0x21, 0x93, 0, 2, { { 0x93, 0 } }, .leads = 1, .emblem = 0x5340, .sides = 1 | 8 },     /* Underground 2; Underground 1-2 (grey stone platforms in a magenta lip with spikes, TILES_RIMMED; its walkways the magenta links with a yellow gem; no scenery: its one piece, a grey cube, is debris under the altar, TILES_NO_SCENERY) */
-			{ 0x8C, 0, 0x80002, 0x0008, false, 0x13, 0x8C, 0, 16, .alt_bg = { 0x8D, 2 } },    /* a comp (orange, green; its green crosses its orange fields in stripes, TILES_CROSSING); the comps of group 0x8C */
-			{ 0x88, 3, 0x80800, 0x0020, false, 0x13, 0x88, 1, 6 },     /* a homepage (pink, teal); the homepages */
-			{ 0x8C, 1, 0x800C0, 0x0400, false, 0x13, 0x8D, 0, 16, .alt_bg = { 0x8D, 0 } },    /* a comp (blue, pink); the comps of group 0x8D */
-			{ 0x80, 1, 0x171000, 0x0200, false, 0x10, 0x80, 0, 2, { { 0x80, 0 }, { 0x85, 3 } }, 9, .pad_hues = 0x0040, .scenery_reach = 20, .robot_scenery = true, .pad_arcs = true, .shape_leads = 3, .alt_bg = { 0x85, 3 } },     /* Robot Control Comp 2 (white, violet walkways; its teal pads are flat inside and would fill the platforms). Its white platforms are framed by two bands half a panel deep (TILES_RIMMED); the walls inside them ring the grey cubes that stand on them, no holes (TILES_INNER_WALLS); its one small platform is the striped conveyor before the robot's door, so its pads take the look of Comp 1's and the Pavilion's raised white platforms (TILES_MORE_PADS); its guardian's arena in its platforms' floor, its circuits a panel wide (TILES_ARENA_FLOOR) */
-			{ 0x81, 2, 0x00C0, 0x0000, false, 0x11, 0x81, 0, 3, { { 0x81, 0 }, { 0x81, 1 }, { 0x85, 0 } }, 16, NET_APART_PADS, .leads = 6, .sides = 2 | 32, .alt_bg = { 0x85, 0 } },     /* Aquarium Comp 3 (water; its mazes are water too, its yellow fish two panels long; its platforms are glass pads, raised on legs and reached by stairs) */
-			{ 0x82, 2, 0x4003, 0x0000, false, 0x12, 0x82, 0, 3, { { 0x82, 0 }, { 0x82, 1 }, { 0x85, 1 } }, 0, NET_APART_NONE, 0x0001, .pad_hues = 0x0003, .leads = 7, .sides = 64, .alt_bg = { 0x85, 1 } },     /* Judge Tree Comp 3 (brick; the tiles of its flat red courts are left out, and its pads' look, round stumps: TILES_NO_PAD_LOOK; pad_hues cuts the stump's lit centre from its own map, stamped inside the ring alone: netmap_paste.c, inside_centre) */
-			{ 0x83, 2, 0x4110180, 0x1000, true, 0x0A, 0x83, 0, 3, { { 0x83, 0 }, { 0x83, 1 }, { 0x85, 2 } }, .host = 1, .skip_styles = 0x4000, .leads = 3, .alt_bg = { 0x85, 2 } },     /* Mr. Weather Comp 3 (lavender; its pale conveyor belts the walkways; snow and clouds on the back layer, their drifts too ragged to learn; its guardian's arena in its platforms' floor, its lamps a panel wide, TILES_ARENA_FLOOR; its fields' edges are rims, TILES_RIMMED; its fan belts and the clouds on its fields lend no tiles, SKIP_PALE; its walled slots, sunken floor, are no floor to lay in a gap between two of a layer's floors, TILES_GAPS_APART, issue 836); its layers in Comp 1's slot (mapslot.c clears its original bridge priority) */
-			{ 0x85, 4, 0x8000, 0x8000, false, 0x20, 0x85, 0, 5, { { 0 } }, 0, NET_APART_PLATFORMS, .lay = 31 | 32, .sides = 1 | 4 | SIDES_STANDS },     /* CopyBot Comp, its floors told by shape (TILES_BY_SHAPE): hue cannot part its purple plateaus in stone rims from its pink and white walkways with teal discs; its plateaus stand on pods, reached by ladders; the Pavilion comps' battles */
-			{ 0x88, 1, 0x80003, 0x1000, false, 0x13, 0x88, 1, 1, .alt_bg = { 0x88, 0 } },     /* ACDC HP (yellow, grey) */
-			{ 0x88, 5, 0x80002, 0x0008, false, 0x13, 0x88, 5, 1 },     /* Green HP (brown, green) */
-			{ 0x88, 6, 0x80100, 0x00C0, false, 0x13, 0x88, 6, 1 },     /* Sky HP (purple, cyan) */
-		},
+		.net_area = gregar_areas,
 		.song_table = 0x159F48,
 		.battle_bgs = 0x082058,
 		.battle_bg_anims = 0x0822E0,
@@ -75,9 +77,40 @@ static const RomLayout layouts[] = {
 		.map_enters = 0x03093C,
 		.map_anims = 0x030998,
 	},
+	[ROM_BN6_GREGAR_J] = {
+		.name = "Rockman EXE 6: Dennoujuu Gregar (Japan)",
+		.sha1 = "48472efa4657db47cd3b6d146d9fe9fe730c4439",
+		.code = "BR5J",
+		.sprite_lists = 0x031CC4,
+		.chip_data = 0x021DA8,
+		.chip_names = { 0x6E88D0, 0x6E9228 },
+		.chip_descs = { 0x6E9740, 0x6EC1CC },
+		.enemy_ids = 0x0182C4,
+		.enemy_stats = 0x00F260,
+		.enemy_traits = 0x00F230,
+		.encounters = 0x020170,
+		.navicust_programs = 0x13B22C,
+		.navicust_codes = 0x13D302,
+		.program_advances = 0x02BA60,
+		.battle_gem_rewards = 0x0211A0,
+		.chip_icon_pal = 0x72AED0,
+		.element_icons = 0x6E1B20,
+		.element_icon_pal = 0x6E2360,
+		.enemy_names = { 0x6ED784, 0x79AD20 },
+		.navicust_names = 0x73C8AC,
+		.item_names = 0x73B938,
+		.title = { 0x7F2D0C, 0x7F7A38, 0x7F2B0C, 0x7F1A9C, 0x7F1E38, 0x7F1E58, 0x7F1EB8, 0x7F28EC, 0x6A280C, 0x6A344C },
+		.net_area = gregar_areas,
+		.song_table = 0x159F48,
+		.battle_bgs = 0x082058,
+		.battle_bg_anims = 0x0822E0,
+		.battle_bg_scroll = 0x081EF4,
+		.battle_bg_refs = { 0x082054, 0x081EEC, 0x081EF0 },
+		.map_enters = 0x03093C,
+		.map_anims = 0x030998,
+		.jp = &rom_jp_bn6,
+	},
 };
-
-#undef L
 
 /* ---- SHA-1 (FIPS 180-1) ---- */
 typedef struct { uint32_t h[5]; uint64_t len; uint8_t buf[64]; size_t fill; } Sha1;
@@ -181,150 +214,6 @@ uint8_t *lz77_decompress(const uint8_t *src, size_t avail, size_t *out_len) {
 	}
 	if (out_len) *out_len = n;
 	return out;
-}
-
-/* ---- Text ---- */
-static const char *glyph(uint8_t c) {
-	static const char *punct[] = {
-		[0x98] = "-", [0x99] = "x", [0x9A] = "=", [0x9B] = ":", [0x9C] = "%", [0x9D] = "?", [0x9E] = "+",
-		[0xA2] = "!", [0xA3] = "&", [0xA4] = ",", [0xA6] = ".", [0xA8] = ";", [0xA9] = "'", [0xAA] = "\"",
-		[0xAB] = "~", [0xAC] = "/", [0xAD] = "(", [0xAE] = ")", [0xB1] = ">", [0xB2] = "_",
-	};
-	static char one[2];
-	if (c == 0) return " ";
-	if (c >= 0x01 && c <= 0x0A) { one[0] = '0' + c - 1; one[1] = 0; return one; }
-	if (c >= 0x0B && c <= 0x24) { one[0] = 'A' + c - 0x0B; one[1] = 0; return one; }
-	if (c == 0x25) return "*";
-	if (c >= 0x26 && c <= 0x3F) { one[0] = 'a' + c - 0x26; one[1] = 0; return one; }
-	/* Version marks ([RV] [BX] [EX] [SP] [FZ]) have their own glyphs; they
-	 * travel through strings as control bytes 1-5. */
-	if (c >= 0x40 && c <= 0x44) { one[0] = (char)(1 + c - 0x40); one[1] = 0; return one; }
-	if (c < sizeof punct / sizeof *punct && punct[c]) return punct[c];
-	return "";
-}
-
-void rom_text_bytes(const uint8_t *s, size_t n, char *out, size_t outlen) {
-	size_t o = 0;
-	for (size_t i = 0; i < n && s[i] < 0xE5; ++i)
-		for (const char *g = glyph(s[i]); *g && o + 1 < outlen; ++g) out[o++] = *g;
-	if (outlen) out[o] = 0;
-}
-
-/* Entry `index` of the text archive at offset `archive` of ROM `data`
- * (ROM_SIZE bytes): where its bytes begin, `*n` of them to the ROM's end
- * (64 at most) */
-static const uint8_t *entry_of(const uint8_t *data, uint32_t archive, int index, size_t *n) {
-	uint32_t at = archive + 2u * (uint32_t)index, p = ROM_SIZE;
-	if (at + 2 <= ROM_SIZE) p = archive + (uint32_t)(data[at] | data[at + 1] << 8);
-	*n = p < ROM_SIZE ? ROM_SIZE - p : 0;
-	if (*n > 64) *n = 64;
-	return data + (p < ROM_SIZE ? p : 0);
-}
-
-void rom_text(uint32_t archive, int index, char *out, size_t outlen) {
-	size_t n;
-	const uint8_t *s = entry_of(R.data, archive, index, &n);
-	rom_text_bytes(s, n, out, outlen);
-}
-
-/* A code of BN5 Team Colonel's text as BN6's code of the same glyph
- * (docs/rom/bn5-world.md, BN5's text: both fonts compared glyph for glyph):
- * the same to 0x3F (space, digits, letters, *), then five on, as BN6 put
- * its version marks at 0x40-0x44 before the rest, three on past BN5's own
- * marks; XTEXT_DS for its DS mark, -1 for a glyph BN6's font lacks (its
- * alpha, beta, omega and three more) */
-#define XTEXT_DS (-2)
-static int bn5_code(uint8_t c) {
-	if (c < 0x40) return c;
-	if (c <= 0x92 || (c >= 0x94 && c <= 0x9A)) return c + 5;
-	if (c >= 0xA0 && c <= 0xAD && c != 0xA5) return c + 3;
-	switch (c) {
-	case 0x93: case 0x9C: return 0x98;   /* a dash (BN6's names spell theirs 0x98; its 0xA1 is the same glyph) */
-	case 0x9D: return 0xA2;              /* ! */
-	case 0x9E: return 0x43;              /* the SP mark */
-	case 0x9F: return XTEXT_DS;          /* the DS mark: none in BN6 */
-	case 0x9B: case 0xA5: case 0xB1: case 0xB4: return 0xA0;   /* the empty box */
-	case 0xAE: case 0xAF: case 0xB0: case 0xB5: case 0xB6: case 0xB7: return -1;
-	default: return c;                   /* (0xB2, 0xB3, 0xB8 on: the same) */
-	}
-}
-
-/* ... and of BN4 Red Sun's: the same to 0x3F; its punctuation, 0x40 to
- * 0x57, BN6's 0x58 on (BN6 put its version marks and more before them:
- * BN4's dash 0x40 is BN6's 0x98, its plus 0x46 the 0x9E, its dot 0x4E the
- * 0xA6). Measured over its chips' names and the 64 descriptions it shares
- * word for word with BN6's or BN5's chip of the name: ten codes there
- * (0x40, 0x42, 0x43, 0x46, 0x4A, 0x4B, 0x4C, 0x4E, 0x51, 0x54), each 0x58
- * below BN6's every time; the rest of the run assumed (docs/multirom/
- * bn4-chips.md, The census). Past it, as they are */
-static int bn4_code(uint8_t c) { return c >= 0x40 && c <= 0x57 ? c + 0x58 : c; }
-
-size_t xrom_text_bn6(int xrom, const uint8_t *src, size_t n, uint8_t *dst, size_t max) {
-	size_t k = 0;
-	for (size_t i = 0; i < n && src[i] < 0xE5; ++i) {
-		int c = xrom == XROM_BN5_DS_US ? bn5_code(src[i]) : xrom == XROM_BN4_RED_SUN_US ? bn4_code(src[i]) : src[i];
-		/* (the DS mark spelt as BN6 can: D and S) */
-		const uint8_t ds[2] = { 0x0B + 'D' - 'A', 0x0B + 'S' - 'A' }, one[1] = { (uint8_t)c };
-		const uint8_t *put = c == XTEXT_DS ? ds : one;
-		size_t len = c == XTEXT_DS ? 2 : c >= 0 ? 1 : 0;
-		for (size_t j = 0; j < len && k < max; ++j) dst[k++] = put[j];
-	}
-	return k;
-}
-
-void xrom_text(int xrom, uint32_t archive, int index, char *out, size_t outlen) {
-	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data) { if (outlen) out[0] = 0; return; }
-	size_t n;
-	if (xrom == XROM_BN5_DS_US && archive == BN5_CHIP_NAMES_HIGH) archive = BN5_DS_UPPER_NAMES;
-	const uint8_t *s = entry_of(XR[xrom].data, archive, index, &n);
-	uint8_t bn6[96];
-	rom_text_bytes(bn6, xrom_text_bn6(xrom, s, n, bn6, sizeof bn6), out, outlen);
-}
-
-/* the arguments a script command of a description takes (a byte past it):
- * E8 three, F1 two, E7 one; E9 and E6 none; -1 one it does not know */
-static int command_args(uint8_t c) {
-	switch (c) {
-	case 0xE8: return 3;
-	case 0xF1: return 2;
-	case 0xE7: return 1;
-	case 0xE9: case 0xE6: return 0;
-	default: return -1;
-	}
-}
-
-size_t xrom_script_bn6(int xrom, const uint8_t *src, size_t n, uint8_t *dst, size_t max) {
-	size_t k = 0;
-	for (size_t i = 0; i < n && k < max;) {
-		if (src[i] < 0xE5) {
-			size_t run = i;
-			while (run < n && src[run] < 0xE5) ++run;
-			k += xrom_text_bn6(xrom, src + i, run - i, dst + k, max - k);
-			i = run;
-			continue;
-		}
-		int args = command_args(src[i]);
-		if (args < 0) { ++i; continue; }
-		for (int j = 0; j <= args && i < n && k < max; ++j) dst[k++] = src[i++];
-		if (dst[k - 1] == 0xE6 && !args) break;
-	}
-	return k;
-}
-
-void rom_desc_bytes(const uint8_t *s, size_t n, char *out, size_t outlen) { rom_desc_lines(s, n, out, outlen, ' '); }
-
-void rom_desc_lines(const uint8_t *s, size_t n, char *out, size_t outlen, char line) {
-	size_t o = 0;
-	for (size_t i = 0; i < n && o + 1 < outlen;) {
-		uint8_t c = s[i];
-		if (c == 0xE8) { i += 4; continue; }   /* ts_msg_open_quick_ext */
-		if (c == 0xF1) { i += 3; continue; }   /* ts_text_speed */
-		if (c == 0xE9) { out[o++] = line; ++i; continue; }   /* a new line */
-		if (c >= 0xE5) break;                  /* ts_key_wait, ts_end */
-		for (const char *g = glyph(c); *g && o + 1 < outlen; ++g) out[o++] = *g;
-		++i;
-	}
-	if (outlen) out[o] = 0;
 }
 
 /* ---- ROM SHA-1 cache ----
@@ -442,18 +331,15 @@ static bool rom_hash_check(const char *path, const uint8_t *data, size_t len, co
  * game code (android/.../RomLook.java's and src/core/ios.m's) */
 static const RomRefusal others[] = {
 	{ SLOT_BN6, "BR6E", "BN6 Cybeast Falzar, not Gregar" },
-	{ SLOT_BN6, "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar (USA)" },
-	{ SLOT_BN6, "BR6J", "Rockman EXE 6 Falzar (Japan), not BN6 Gregar (USA)" },
-	{ SLOT_BN6, "BR5P", "BN6 Cybeast Gregar (Europe), not the USA version" },
-	{ SLOT_BN6, "BR5J", "Rockman EXE 6 Gregar (Japan), not the USA version" },
+	{ SLOT_BN6, "BR6P", "BN6 Cybeast Falzar (Europe), not Gregar" },
+	{ SLOT_BN6, "BR6J", "Rockman EXE 6 Falzar (Japan), not Gregar" },
+	{ SLOT_BN6, "BR5P", "BN6 Cybeast Gregar (Europe), not the USA or Japanese version" },
 	{ SLOT_BN5, "BRKE", "BN5 Team Colonel is a GBA game. Use Double Team DS (USA)" },
 	{ SLOT_BN5, "BRBE", "BN5 Team ProtoMan is a GBA game. Use Double Team DS (USA)" },
 	{ SLOT_BN5, "BRKP", "BN5 Team Colonel (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Double Team DS (USA)" },
+	{ SLOT_BN5, "BRKJ", "BN5 Team of Colonel (Japan) is a GBA game. Use Twin Leaders DS (Japan)" },
 	{ SLOT_BN5, "BRBP", "BN5 Team ProtoMan (Europe) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN5, "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Double Team DS (USA)" },
-	{ SLOT_BN4, "B4BJ", "Rockman EXE 4 Blue Moon (Japan), not the USA version" },
-	{ SLOT_BN4, "B4WJ", "Rockman EXE 4 Red Sun (Japan), not the USA version" },
+	{ SLOT_BN5, "BRBJ", "BN5 Team of Blues (Japan) is a GBA game. Use Twin Leaders DS (Japan)" },
 };
 
 const RomRefusal *rom_other(const char code[4]) {
@@ -478,7 +364,11 @@ const char *rom_problem(void) {
 	return NULL;
 }
 
-const char *rom_bn6_sha1(void) { return layouts[ROM_BN6_GREGAR_US].sha1; }
+const RomLayout *rom_edition(const char code[4]) {
+	for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i)
+		if (!memcmp(code, layouts[i].code, 4)) return &layouts[i];
+	return NULL;
+}
 
 bool rom_load_file(const char *path, char *msg, size_t msglen) {
 	const char *file = strrchr(path, '/');
@@ -496,9 +386,7 @@ bool rom_load_file(const char *path, char *msg, size_t msglen) {
 	if (size != ROM_SIZE) { snprintf(msg, msglen, "%s is not an 8 MB GBA ROM", file); return false; }
 	char code[5] = "";
 	memcpy(code, head + 0xAC, 4);
-	bool known = false;
-	for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i) known |= !memcmp(code, layouts[i].code, 4);
-	if (!known) {
+	if (!rom_edition(code)) {
 		const char *why = wrong_edition(code);
 		if (why) snprintf(msg, msglen, "%s", why);
 		else snprintf(msg, msglen, "%s is not a supported ROM (game code %.4s)", file, code);
@@ -509,7 +397,13 @@ bool rom_load_file(const char *path, char *msg, size_t msglen) {
 	if (!rom_file_read(path, data, ROM_SIZE)) { free(data); snprintf(msg, msglen, "Short read on %s", file); return false; }
 	char hex[41] = "";
 	for (size_t i = 0; i < sizeof layouts / sizeof *layouts; ++i) {
-		if (rom_hash_check(path, data, ROM_SIZE, layouts[i].sha1, hex)) {
+		if (!memcmp(code, layouts[i].code, 4) && rom_hash_check(path, data, ROM_SIZE, layouts[i].sha1, hex)) {
+			if (layouts[i].jp && !rom_jp_prepare(data, layouts[i].jp)) {
+				free(data);
+				snprintf(msg, msglen, "Not enough memory to read %s", file);
+				return false;
+			}
+			if (layouts[i].jp) rom_letters(data);
 			free(R.data);
 			R.data = data;
 			R.version = (RomVersion)i;
@@ -675,41 +569,48 @@ static const NetAreaDef bn4_areas[] = {
 		.name = "Meteor Comp", .short_name = "Meteor", .motto = "The net in outer space" },
 };
 
+/* BN4's tables as docs/rom/bn4.md found them; its battle backgrounds and
+ * map routines named in bn4.h, as their records are 9 words to BN5's 7; its
+ * battle themes copied as a run's music starts, as a game's that lends
+ * areas (src/audio/xsong.c); its prelude BN6's, BN4 has none of its own
+ * named. Blue Moon has its own pointer trees, the same areas and slot; the
+ * remaining reads use the common view prepared in rom_blue.c. */
+#define BN4_SHARED .rw_groups = 6, .net_groups = 21, .areas = bn4_areas, .nareas = (int)(sizeof bn4_areas / sizeof *bn4_areas), \
+	.battle_songs = { BN4_SONG_BATTLE, BN4_SONG_BOSS }, .bg_words = 9, .tag = "BN4", .face = BN4_MUGSHOT_FACE
+#define RED_SUN BN4_SHARED, .map_table_rw = 0x028304u, .map_table = 0x02831Cu, .coord_table_rw = 0x028F04u, .coord_table = 0x028F1Cu, \
+	.song_table = 0x155FF8u, .sprite_lists = 0x02793Cu, .battle_bgs = 0x08563Cu, .battle_bg_anims = 0x085A50u, \
+	.battle_bg_scroll = 0x085488u, .map_enters = 0x026634u, .map_anims = 0x026688u, .file = "bn4rs.gba"
+#define BLUE_MOON BN4_SHARED, .map_table_rw = 0x028308u, .map_table = 0x028320u, .coord_table_rw = 0x028F08u, .coord_table = 0x028F20u, \
+	.song_table = 0x15600Cu, .sprite_lists = 0x027940u, .battle_bgs = 0x085648u, .battle_bg_anims = 0x085A5Cu, \
+	.battle_bg_scroll = 0x085494u, .map_enters = 0x026638u, .map_anims = 0x02668Cu, .file = "bn4bm.gba"
+
+/* BN5's in the view prepared from the DS cartridge (rom_ds.c) */
+#define DOUBLE_TEAM .map_table_rw = 0x0331B4u, .map_table = 0x0331CCu, .coord_table_rw = 0x033FACu, .coord_table = 0x033FC4u, \
+	.rw_groups = 6, .net_groups = 21, .areas = bn5_areas, .nareas = (int)(sizeof bn5_areas / sizeof *bn5_areas), \
+	.song_table = BN5_DS_SONGS, .sprite_lists = 0x03272Cu, .battle_songs = { 0x15, 0x16 }, .battle_bgs = 0x08C5E8u, \
+	.battle_bg_anims = 0x08C9DCu, .battle_bg_scroll = 0x08C39Cu, .map_enters = 0x031414u, .map_anims = 0x031468u, \
+	.tag = "BN5", .face = 0x45, .prelude_song = 0x1C, .file = "bn5ds.nds", .win_songs = { BN5_SONG_VICTORY, BN5_SONG_FANFARE }
+
 static const XRomLayout xlayouts[XROM_COUNT] = {
 	/* (tables found by their structure beside BN6's own, docs/rom/) */
-	[XROM_BN5_DS_US] = { "Mega Man Battle Network 5: Double Team DS (USA)", "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "A5TE",
-		0x0331B4u, 0x0331CCu, 0x033FACu, 0x033FC4u, 6, 21, bn5_areas, (int)(sizeof bn5_areas / sizeof *bn5_areas), BN5_DS_SONGS,
-		0x03272Cu, { 0x15, 0x16 }, 0x08C5E8u, 0x08C9DCu, 0x08C39Cu, 0x031414u, 0x031468u, "BN5", 0x45, 0x1C, .file = "bn5ds.nds",
-		.win_songs = { BN5_SONG_VICTORY, BN5_SONG_FANFARE } },
-	/* (its tables as docs/rom/bn4.md found them; its battle backgrounds and
-	 * map routines named in bn4.h, as their records are 9 words to BN5's 7) */
-	[XROM_BN4_RED_SUN_US] = { .name = "Mega Man Battle Network 4: Red Sun (USA)", .sha1 = "a97e96a7da03abd70f7953328e511b9fa29179f1", .code = "B4WE",
-		.map_table_rw = 0x028304u, .map_table = 0x02831Cu, .coord_table_rw = 0x028F04u, .coord_table = 0x028F1Cu,
-		.rw_groups = 6, .net_groups = 21, .song_table = 0x155FF8u, .sprite_lists = 0x02793Cu,
-		/* (its battle themes, copied as a run's music starts, as a game's that
-		 * lends areas: src/audio/xsong.c; its prelude BN6's, BN4 has none of
-		 * its own named) */
-		.battle_songs = { BN4_SONG_BATTLE, BN4_SONG_BOSS },
-		.areas = bn4_areas, .nareas = (int)(sizeof bn4_areas / sizeof *bn4_areas),
-		.battle_bgs = 0x08563Cu, .battle_bg_anims = 0x085A50u, .battle_bg_scroll = 0x085488u, .bg_words = 9,
-		.map_enters = 0x026634u, .map_anims = 0x026688u, .tag = "BN4", .face = BN4_MUGSHOT_FACE, .file = "bn4rs.gba" },
+	[XROM_BN5_DS_US] = { "Mega Man Battle Network 5: Double Team DS (USA)", "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "A5TE", DOUBLE_TEAM, .ds = &rom_ds_us },
+	[XROM_BN4_RED_SUN_US] = { "Mega Man Battle Network 4: Red Sun (USA)", "a97e96a7da03abd70f7953328e511b9fa29179f1", "B4WE", RED_SUN },
 };
 
-/* Its own pointer trees, the same areas and slot. The remaining reads
- * use the common view prepared in rom_blue.c (docs/rom/bn4.md). */
-static const XRomLayout blue_moon = {
-	.name = "Mega Man Battle Network 4: Blue Moon (USA)", .sha1 = "5e017c803ddc768efb8010314b46bc17e9757f71", .code = "B4BE",
-	.map_table_rw = 0x028308u, .map_table = 0x028320u, .coord_table_rw = 0x028F08u, .coord_table = 0x028F20u,
-	.rw_groups = 6, .net_groups = 21, .song_table = 0x15600Cu, .sprite_lists = 0x027940u,
-	.battle_songs = { BN4_SONG_BATTLE, BN4_SONG_BOSS },
-	.areas = bn4_areas, .nareas = (int)(sizeof bn4_areas / sizeof *bn4_areas),
-	.battle_bgs = 0x085648u, .battle_bg_anims = 0x085A5Cu, .battle_bg_scroll = 0x085494u, .bg_words = 9,
-	.map_enters = 0x026638u, .map_anims = 0x02668Cu, .tag = "BN4", .face = BN4_MUGSHOT_FACE, .file = "bn4bm.gba",
+/* The other cartridges that fill a slot. A Japanese one is laid out as its
+ * USA edition before anything reads it (rom_jp.h). */
+static const XRomLayout editions[] = {
+	{ "Rockman EXE 5 DS: Twin Leaders (Japan)", "91c0e8cbab2b1887e73f9f0275514965f51f29b8", "A5TJ", DOUBLE_TEAM, .ds = &rom_ds_jp },
+	{ "Mega Man Battle Network 4: Blue Moon (USA)", "5e017c803ddc768efb8010314b46bc17e9757f71", "B4BE", BLUE_MOON },
+	{ "Rockman EXE 4: Tournament Red Sun (Japan)", "7efe1b77c39b58e1400af5392bec313003fa7861", "B4WJ", RED_SUN, .jp = &rom_jp_bn4rs },
+	{ "Rockman EXE 4: Tournament Blue Moon (Japan)", "c4302ada1ff652c740dff51df6dec801fd5b7854", "B4BJ", BLUE_MOON, .jp = &rom_jp_bn4bm },
 };
 
 XRom XR[XROM_COUNT];
 
-bool xrom_blue_moon(void) { return XR[XROM_BN4_RED_SUN_US].layout == &blue_moon; }
+/* (B4BE and B4BJ to B4WE and B4WJ) */
+static bool blue_moon(const XRomLayout *l) { return l && l->code[2] == 'B'; }
+bool xrom_blue_moon(void) { return blue_moon(XR[XROM_BN4_RED_SUN_US].layout); }
 
 const NetAreaDef *net_area_def(int area) {
 	if (area < 0) return NULL;
@@ -774,22 +675,23 @@ static void ds_chunk(void *ctx, const uint8_t *data, size_t n) {
 	r->off += (uint32_t)n;
 }
 
-static bool ds_read(const char *path, uint8_t *view, DsSource *src, char hex[41]) {
+static bool ds_read(const char *path, uint8_t *view, DsSource *src, const char *sha1) {
+	char hex[41];
 	DsRead r = { sha1_initial, src, view, 0 };
 	if (!rom_file_chunks(path, BN5_DS_SIZE, ds_chunk, &r)) return false;
 	sha1_end(r.hash, NULL, r.off, 0, hex);
-	return !strcmp(hex, xlayouts[XROM_BN5_DS_US].sha1);
+	return !strcmp(hex, sha1);
 }
 
-static bool ds_load(const char *path, uint8_t *view) {
+static bool ds_load(const char *path, uint8_t *view, const XRomLayout *layout) {
 	char hex[41];
-	DsSource *src = rom_ds_source();
-	bool ok = src && ds_read(path, view, src, hex) && rom_ds_prepare(view, src);
+	DsSource *src = rom_ds_source(layout->ds);
+	bool ok = src && ds_read(path, view, src, layout->sha1) && rom_ds_prepare(view, src);
 	free(src);
 	if (!ok) return false;
 	/* Pin the complete result, including the code, art and audio. */
 	sha1_hex(view, ROM_SIZE, hex);
-	return !strcmp(hex, "293306f8894236ff85231d5847229620aeae090e");
+	return !strcmp(hex, layout->ds->view);
 }
 
 bool xrom_load(const char *path) {
@@ -801,32 +703,36 @@ bool xrom_load(const char *path) {
 	if (id < 0) { wrong_edition(code); return false; }
 	if (XR[id].data) return false;
 	const XRomLayout *layout = xrom_edition(code);
-	bool ds = id == XROM_BN5_DS_US;
+	bool ds = layout->ds != NULL;
 	if (ds != (size == BN5_DS_SIZE)) return false;
 	uint8_t *data = ds ? calloc(ROM_SIZE, 1) : malloc(ROM_SIZE);
 	char hex[41] = "";
 	if (!data) return false;
-	bool ok = ds ? ds_load(path, data) : rom_file_read(path, data, ROM_SIZE) && rom_hash_check(path, data, ROM_SIZE, layout->sha1, hex);
+	bool ok = ds ? ds_load(path, data, layout) : rom_file_read(path, data, ROM_SIZE) && rom_hash_check(path, data, ROM_SIZE, layout->sha1, hex) &&
+		(!layout->jp || rom_jp_prepare(data, layout->jp));
 	if (!ok) {
-		rejected[1 + id] = ds ? "Check your copy of BN5 Double Team DS." : "Check your copy of BN4 Red Sun or Blue Moon.";
+		rejected[1 + id] = ds ? "Check your copy of BN5 Double Team DS or Twin Leaders DS." : "Check your copy of BN4 Red Sun or Blue Moon.";
 		free(data);
 		return false;
 	}
-	if (layout == &blue_moon) rom_blue_prepare(data);
+	if (blue_moon(layout)) rom_blue_prepare(data);
 	XR[id] = (XRom){ data, layout, "" };
 	snprintf(XR[id].path, sizeof XR[id].path, "%s", path);
 	return true;
 }
 
 const XRomLayout *xrom_edition(const char *code) {
-	if (!memcmp(code, blue_moon.code, 4)) return &blue_moon;
-	return xrom_layout(xrom_of_code(code));
+	for (int i = 0; i < XROM_COUNT; ++i)
+		if (!memcmp(code, xlayouts[i].code, 4)) return &xlayouts[i];
+	for (size_t i = 0; i < sizeof editions / sizeof *editions; ++i)
+		if (!memcmp(code, editions[i].code, 4)) return &editions[i];
+	return NULL;
 }
 
 int xrom_of_code(const char *code) {
-	if (!memcmp(code, blue_moon.code, 4)) return XROM_BN4_RED_SUN_US;
-	for (int i = 0; i < XROM_COUNT; ++i)
-		if (!memcmp(code, xlayouts[i].code, 4)) return i;
+	const XRomLayout *l = xrom_edition(code);
+	for (int i = 0; l && i < XROM_COUNT; ++i)
+		if (!strcmp(l->tag, xlayouts[i].tag)) return i;
 	return -1;
 }
 
@@ -862,7 +768,7 @@ int xrom_find_beside(void) {
 bool rom_find(const char *dir, char *msg, size_t msglen) {
 	rom_find_close = false;
 	DIR *d = opendir(dir);
-	snprintf(msg, msglen, "Put your Mega Man Battle Network 6: Cybeast Gregar (USA) ROM in %s", dir);
+	snprintf(msg, msglen, "Put your Mega Man Battle Network 6: Cybeast Gregar ROM (USA or Japan) in %s", dir);
 	if (!d) return false;
 	struct dirent *e;
 	bool found = false;

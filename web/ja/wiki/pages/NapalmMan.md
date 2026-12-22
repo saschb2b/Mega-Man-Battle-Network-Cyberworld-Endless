@@ -6,7 +6,7 @@ sources: docs/game/bosses/bn5-navis.md, docs/multirom/navis.md, docs/game/team-p
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5（チーム オブ ブルース）
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   カード: The Walking Arsenal
   守るエリア: [[SciLab_Area]]（[[Sky_Area]]の代わり）
   幕: 2から、相方のエリアで。深い幕のプール
@@ -21,7 +21,7 @@ infobox:
   ナビチップ: NapalmMan、NapalmMan SP
   登場: {{v|0.24.0}}
 ---
-**ナパームマン**は、エグゼ5のもう片方のバージョンのチーム、[[Team_ProtoMan|チーム オブ ブルース]]のナビです。[[Battle_Network_5|エグゼ5]]（北米版 Double Team DS）のROMがあるランでは、相方の[[TomahawkMan_(BN5)|トマホークマン]]の代わりに、[[Guardians|ガーディアン]]として[[SciLab_Area]]の幕の終わりに立つことがあります。タイトルカードの二つ名は「The Walking Arsenal」。倒すと、チーム オブ カーネルのロックマンにはなかったナパームソウルが手に入ります。
+**ナパームマン**は、エグゼ5のもう片方のバージョンのチーム、[[Team_ProtoMan|チーム オブ ブルース]]のナビです。[[Battle_Network_5|エグゼ5 DS]]のROMがあるランでは、相方の[[TomahawkMan_(BN5)|トマホークマン]]の代わりに、[[Guardians|ガーディアン]]として[[SciLab_Area]]の幕の終わりに立つことがあります。タイトルカードの二つ名は「The Walking Arsenal」。倒すと、チーム オブ カーネルのロックマンにはなかったナパームソウルが手に入ります。
 
 ## 守る場所
 

@@ -98,9 +98,6 @@ void rom_tiles(uint32_t first, uint32_t pal, int x, int y, int w, int h, int fli
 void rom_tiles_scaled(uint32_t first, uint32_t pal, int x, int y, int w, int h, int scale);
 /* ROM tiles dropped because the tile texture cache was full (0 when it resets before filling) */
 int gfx_tile_drops(void);
-/* The game's character code for a byte of text (1-6 the version marks),
- * -1 where it has none; the battle and chat fonts share the codes. */
-int text_code(unsigned char ch);
 /* Text in the game's bold battle font. Height 12 on screen. */
 enum { TEXT_LEFT = 0, TEXT_CENTER = 1, TEXT_RIGHT = 2 };
 int text_width(const char *s);

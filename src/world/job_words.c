@@ -34,7 +34,7 @@ static const char *an_element(int e) {
 
 /* the pay as a thing: "600 Zenny", "7 BugFrags", "Cannon A", "2 HPMemory" */
 static const char *pay_name(const Job *j) {
-	static char w[32];
+	static char w[ROM_NAME_CODE];
 	ChipInfo ci;
 	switch (j->pay_kind) {
 	case PAY_ZENNY: snprintf(w, sizeof w, "%u Zenny", j->pay); break;
@@ -365,7 +365,7 @@ static int hand_over(TextArchive *t, int id, int code, int paid, bool first) {
 	ChipInfo ci;
 	chip_info(id, &ci);
 	int i = ta_script(t);
-	char line[48];
+	char line[ROM_NAME_CODE + 24];
 	snprintf(line, sizeof line, "Lan handed over:\n\"%s %c\".", ci.name, code == 26 ? '*' : 'A' + code);
 	ta_page(t, FACE_NONE, line, first);
 	uint8_t take[] = { 0xF4, 0x11, (uint8_t)id, (uint8_t)(id >> 8), (uint8_t)code, 1 };   /* ts_item_take_chip */

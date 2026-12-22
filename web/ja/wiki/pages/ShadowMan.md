@@ -6,7 +6,7 @@ sources: docs/game/bosses/bn5-navis.md, docs/multirom/navis.md, docs/game/team-p
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   カード: Blade of the Shadows
   守るエリア: [[Oran_Area]]（[[Green_Area]]の代わり）
   幕: 2、3。深い幕のプール

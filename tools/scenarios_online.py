@@ -658,8 +658,9 @@ def pick(done, game=''):
 
 
 def home_again(game=''):
-    """From the Square home: R's question, Yes, the gate's word paged."""
-    return (at(game, ('do', 'press R; wait 6')) + yes(game) + soon('visit=home', game, 900)
+    """From the Square home: R's question, Yes, the gate's word (a few
+    frames after the arrival) paged."""
+    return (at(game, ('do', 'press R; wait 6')) + yes(game) + soon('visit=home', game, 900) + soon('chat=open', game, 120)
             + at(game, ('repeat', 'mash A 60; wait 30', 'chat=closed')))
 
 

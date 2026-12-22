@@ -8,7 +8,7 @@ caption: バトルのメディ
 infobox:
   種類: ガーディアン
   ゲーム: エグゼ5（チーム オブ ブルース）
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   カード: Nurse of the Old Net
   守るエリア: [[End_Area]]（[[Seaside_Area]]の代わり）
   幕: 2から、相方のエリアで。深い幕のプール
@@ -23,7 +23,7 @@ infobox:
   ナビチップ: Meddy、Meddy SP
   登場: {{v|0.24.0}}
 ---
-**メディ**は、エグゼ5のもう片方のバージョンのチーム、[[Team_ProtoMan|チーム オブ ブルース]]のナビです。[[Battle_Network_5|エグゼ5]]（北米版 Double Team DS）のROMがあるランでは、相方の[[ToadMan|トードマン]]の代わりに、[[Guardians|ガーディアン]]として[[End_Area]]の幕の終わりに立つことがあります。タイトルカードの二つ名は「Nurse of the Old Net」。倒すと、チーム オブ カーネルのロックマンにはなかったメディソウルが手に入ります。
+**メディ**は、エグゼ5のもう片方のバージョンのチーム、[[Team_ProtoMan|チーム オブ ブルース]]のナビです。[[Battle_Network_5|エグゼ5 DS]]のROMがあるランでは、相方の[[ToadMan|トードマン]]の代わりに、[[Guardians|ガーディアン]]として[[End_Area]]の幕の終わりに立つことがあります。タイトルカードの二つ名は「Nurse of the Old Net」。倒すと、チーム オブ カーネルのロックマンにはなかったメディソウルが手に入ります。
 
 ## 守る場所
 

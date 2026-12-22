@@ -20,8 +20,8 @@ battle ID from the Arena's count and seats 0..N-1, seat 0 the leader (or
 the battle's owner), each told with ARENA_STATE START: its seat, the input
 delay from the seats' round trips as arena.py fits a pair's, the format
 (`arena_party`, one field; `arena_linked` for a member whose system
-cannot run the Arena, HELLO's hello_no_arena, and for every member where
-seat 0's cannot) and the four seats' sessions. What a party seat sends
+cannot run the Arena, HELLO's hello_no_arena, or whose cartridges are of
+other regions than seat 0's, and for every member where seat 0's cannot) and the four seats' sessions. What a party seat sends
 (ARENA_LOADOUT, ARENA_INPUT, ARENA_HASH) goes to the other party seats as
 ARENA_SEAT, as a 2v2's does; a linked fighter's PARTY_DAMAGE goes to seat
 0 as ARENA_SEAT, and seat 0's PARTY_HP to every linked fighter as sent.
@@ -207,8 +207,8 @@ class Parties:
         players, arena = self.server.players, self.server.arena
         battle_id = arena.next
         arena.next = arena.next % 0xffffffff + 1
-        host = not players[seats[0]].no_arena
-        forms = {p: SPEC["arena_party"] if host and not players[p].no_arena else SPEC["arena_linked"] for p in seats}
+        host = players[seats[0]]
+        forms = {p: SPEC["arena_party"] if host.links(players[p]) else SPEC["arena_linked"] for p in seats}
         battle = self.battles[battle_id] = Battle(battle_id, seats, forms, key or room.key, guardian)
         for player_id in seats:
             self.seat_of[player_id] = battle_id

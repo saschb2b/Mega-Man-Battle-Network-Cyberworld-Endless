@@ -155,7 +155,7 @@ int main(int argc, char **argv) {
     const RomLayout *l = &layouts[ROM_BN6_GREGAR_US];
     const XRomLayout *f = &xlayouts[XROM_BN5_DS_US];
     const XRomLayout *x = game == 6 ? NULL : game == 5 ? f :
-        !memcmp(view + 0xAC, blue_moon.code, 4) ? &blue_moon : &xlayouts[XROM_BN4_RED_SUN_US];
+        xrom_edition(view[0xAE] == 'B' ? "B4BE" : "B4WE");
     uint32_t en = x ? x->map_enters : l->map_enters, an = x ? x->map_anims : l->map_anims;
     int rw = x ? x->rw_groups : RW_GROUPS, net = x ? x->net_groups : (int)(an - en) / 4;
     if (game != 5) printf("dispatch %u %u\n", BUS + en - 4*rw, BUS + an);

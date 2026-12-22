@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cyberworld_server import protocol
 from cyberworld_server.app import Server
 from cyberworld_server.arena import delay_for
-from test_server import Client
+from test_server import Client, japanese
 
 SPEC = protocol.SPEC
 
@@ -169,6 +169,15 @@ class StandsTests(unittest.IsolatedAsyncioTestCase):
         d, _ = await self.connect("Delta")
         await d.send(watch(1, match))
         self.assertEqual(protocol.WATCH_STATE.unpack(await d.message(SPEC["watch_state"]))[1], 1)
+
+    async def test_spectating_needs_the_players_regions(self):
+        # (a spectator's game runs the battle from its own cartridges)
+        a, b, a_id, b_id, match = await self.battle()
+        c, _ = await self.connect("Gamma", **japanese("bn4"))
+        await self.stands_until(c, lambda e: e and e[0][0] == match)
+        await c.send(watch(1, match))
+        self.assertEqual(struct.unpack("!H", (await c.message(SPEC["notice"]))[1:3])[0], 18)
+        self.assertFalse(self.server.stands.watching)
 
     async def test_cheers_are_held_from_the_players_and_counted(self):
         a, b, a_id, b_id, match = await self.battle()

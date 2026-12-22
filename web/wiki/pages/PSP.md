@@ -21,7 +21,7 @@ The **PSP** build of Cyberworld Endless runs on a PSP-2000, PSP-3000, PSP Go or 
 ## Installing
 
 1. Unpack `cyberworld-endless-psp.zip` from the [download page](site:download/) onto the memory stick's root. The game lands in `PSP/GAME/cyberworld-endless/` (on a PSP Go's own memory, `ef0:/PSP/GAME/`).
-2. Put all three US ROMs (Gregar, Double Team DS and either Red Sun or Blue Moon) in `PSP/GAME/cyberworld-endless/rom/`.
+2. Put all three ROMs (Gregar, Double Team DS and either Red Sun or Blue Moon) in `PSP/GAME/cyberworld-endless/rom/`.
 3. Start it from the XMB, under Game, Memory Stick.
 
 ## ROMs and saves

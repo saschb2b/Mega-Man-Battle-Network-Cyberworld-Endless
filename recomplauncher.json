@@ -6,31 +6,37 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your Mega Man Battle Network 6: Cybeast Gregar (USA) ROM (.gba)",
-      "help": "Game code BR5E. Cybeast Falzar and the other regions don't work.",
+      "label": "Your Mega Man Battle Network 6: Cybeast Gregar ROM (.gba)",
+      "help": "The USA version (game code BR5E) or the Japanese one (BR5J). Cybeast Falzar and the European version don't work.",
       "formats": [{ "type": "file", "extensions": ["gba", "zip"] }],
-      "check": { "ids": ["BR5E"] },
-      "dumps": [{ "name": "USA", "size": 8388608, "crc32": "79452182" }]
+      "check": { "ids": ["BR5E", "BR5J"] },
+      "dumps": [
+        { "name": "USA", "size": 8388608, "crc32": "79452182" },
+        { "name": "Japan", "size": 8388608, "crc32": "6285918a" }
+      ]
     },
     {
       "id": "bn5",
-      "label": "Mega Man Battle Network 5: Double Team DS (USA) ROM (.nds)",
-      "help": "Use Double Team DS. The GBA editions cannot fill this slot.",
+      "label": "Mega Man Battle Network 5: Double Team DS ROM (.nds)",
+      "help": "Double Team DS (USA) or Twin Leaders DS (Japan). The GBA editions cannot fill this slot.",
       "formats": [{ "type": "file", "extensions": ["nds", "zip"] }],
-      "check": { "ids": ["A5TE"] },
+      "check": { "ids": ["A5TE", "A5TJ"] },
       "dumps": [
-        { "name": "Double Team DS (USA)", "size": 33554432, "crc32": "16f03f13" }
+        { "name": "Double Team DS (USA)", "size": 33554432, "crc32": "16f03f13" },
+        { "name": "Twin Leaders DS (Japan)", "size": 33554432, "crc32": "9fdf2ece" }
       ]
     },
     {
       "id": "bn4",
-      "label": "Mega Man Battle Network 4: Red Sun or Blue Moon (USA) ROM (.gba)",
-      "help": "Choose either Red Sun or Blue Moon.",
+      "label": "Mega Man Battle Network 4: Red Sun or Blue Moon ROM (.gba)",
+      "help": "Either Red Sun or Blue Moon, the USA or the Japanese version.",
       "formats": [{ "type": "file", "extensions": ["gba", "zip"] }],
-      "check": { "ids": ["B4WE", "B4BE"] },
+      "check": { "ids": ["B4WE", "B4BE", "B4WJ", "B4BJ"] },
       "dumps": [
         { "name": "Red Sun (USA)", "size": 8388608, "crc32": "2120695c" },
-        { "name": "Blue Moon (USA)", "size": 8388608, "crc32": "758a46e9" }
+        { "name": "Blue Moon (USA)", "size": 8388608, "crc32": "758a46e9" },
+        { "name": "Red Sun (Japan)", "size": 8388608, "crc32": "6a51907d" },
+        { "name": "Blue Moon (Japan)", "size": 8388608, "crc32": "ed7c5b50" }
       ]
     }
   ],

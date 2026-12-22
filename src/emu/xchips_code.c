@@ -506,7 +506,8 @@ static void otenko_stage(void) {
 		return;
 	}
 	xvirus_sprite_stage(XROM_BN5_DS_US, s);
-	xv_word(BN6_OTENKO_SPRITE, 0x01000C00u, 0x01000C00u | s->to_index);
+	/* (the Japanese cartridge still has his own sprite there, list 3's 0x49) */
+	xv_word(BN6_OTENKO_SPRITE, rom_bn6_japanese() ? 0x01000C49u : 0x01000C00u, 0x01000C00u | s->to_index);
 	xv_word(BN6_OTENKO_LIFE, 1800, BN5_OTENKO_TICKS);
 }
 

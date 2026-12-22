@@ -1,6 +1,5 @@
-/* Text archive builder. Characters follow the game's charmap: space 0x00,
- * digits 0x01-0x0A, A-Z 0x0B-0x24, a-z 0x26-0x3F, punctuation as below;
- * 0xE9 breaks the line. */
+/* Text archive builder: the engine's strings in the running BN6's codes
+ * (rom_text.h). */
 #include "text.h"
 
 #include <stdbool.h>
@@ -9,39 +8,29 @@
 #include "chips.h"
 #include "layer_objs.h"
 #include "mapslot.h"
+#include "rom_text.h"
 #include "script_kit.h"
 
-static int code_of(char c) {
-	if (c == ' ') return 0x00;
-	if (c >= '0' && c <= '9') return 0x01 + (c - '0');
-	if (c >= 'A' && c <= 'Z') return 0x0B + (c - 'A');
-	if (c >= 'a' && c <= 'z') return 0x26 + (c - 'a');
-	switch (c) {
-	case '*': return 0x25; case '-': return 0x98; case '=': return 0x9A; case ':': return 0x9B;
-	case '%': return 0x9C; case '?': return 0x9D; case '+': return 0x9E; case '!': return 0xA2;
-	case '&': return 0xA3; case ',': return 0xA4; case '.': return 0xA6; case ';': return 0xA8;
-	case '\'': return 0xA9; case '"': return 0xAA; case '~': return 0xAB; case '/': return 0xAC;
-	case '(': return 0xAD; case ')': return 0xAE; case '>': return 0xB1; case '_': return 0xB2;
-	case '\n': return 0xE9;
-	default: return 0x00;
-	}
-}
-
-/* The version marks chip names carry as bytes 1-6 (rom.c): the chat
+/* The version marks chip names carry as bytes 1-6 (rom_text.h): the chat
  * box's font has kanji where the chip font has them, so they are spelt
  * out ("BlastMn" and [EX] showed as "BlastMn" and a blank). */
-static const char *mark_letters(char c) {
+static const char *mark_letters(int ch) {
 	static const char *const marks[] = { "RV", "BX", "EX", "SP", "FZ", "VP" };
-	return c >= 1 && c <= CHIPS_VP_MARK ? marks[c - 1] : NULL;
+	return ch >= 1 && ch <= CHIPS_VP_MARK ? marks[ch - 1] : NULL;
+}
+
+/* a character's codes, a mark's as its two letters': how many bytes, 0
+ * where `max` are too few */
+static int letter(int ch, uint8_t *out, int max) {
+	char one[4];
+	const char *m = mark_letters(ch);
+	if (!m) text_put(one, sizeof one, ch);
+	return rom_codes(m ? m : one, out, max);
 }
 
 int ta_encode(const char *s, uint8_t *out, int max) {
 	int n = 0;
-	for (; *s && n < max; ++s) {
-		const char *m = mark_letters(*s);
-		if (m) { for (; *m && n < max; ++m) out[n++] = (uint8_t)code_of(*m); continue; }
-		out[n++] = (uint8_t)code_of(*s);
-	}
+	for (int ch, k; (ch = text_next(&s)) != 0 && (k = letter(ch, out + n, max - n)) != 0;) n += k;
 	return n;
 }
 
@@ -60,16 +49,8 @@ void ta_bytes(TextArchive *t, const uint8_t *b, int n) {
 }
 
 void ta_text(TextArchive *t, const char *s) {
-	for (; *s; ++s) {
-		const char *m = mark_letters(*s);
-		for (; m && *m; ++m) {
-			uint8_t c = (uint8_t)code_of(*m);
-			ta_bytes(t, &c, 1);
-		}
-		if (m) continue;
-		uint8_t c = (uint8_t)code_of(*s);
-		ta_bytes(t, &c, 1);
-	}
+	uint8_t b[4];
+	for (int ch; (ch = text_next(&s)) != 0;) ta_bytes(t, b, letter(ch, b, sizeof b));
 }
 
 void ta_open(TextArchive *t) { static const uint8_t b[] = { 0xE8, 0x00 }; ta_bytes(t, b, 2); }
@@ -80,10 +61,29 @@ void ta_mugshot(TextArchive *t, int m) { uint8_t b[] = { 0xF5, 0x00, (uint8_t)m 
 
 /* Word wrap to the chat box: its text fits 22 characters a line (8 pixels
  * each, beside the face's place, which the box keeps with or without a
- * face); 20 leaves the page's arrow its room. Three lines a page. */
+ * face); 20 leaves the page's arrow its room. Three lines a page. A
+ * Japanese cartridge's letters are wider, so the pixels count too. */
 #define LINE_CHARS 20
+#define LINE_WIDTH (8 * LINE_CHARS)
 
 #define MAX_LINES 24
+
+typedef struct { int n, width; } Span;
+
+/* the letters of `s` to `end` and their pixels, a mark as the `spelt`
+ * letters of its two */
+static Span span(const char *s, const char *end, int spelt) {
+	Span r = { 0, 0 };
+	for (int ch; s < end && (ch = text_next(&s)) != 0;) {
+		const char *m = mark_letters(ch);
+		for (int k = 0; k < (m ? spelt : 1); ++k, ++r.n) {
+			int w;
+			rom_chat_letter(m ? m[k] : ch, &w);
+			r.width += w;
+		}
+	}
+	return r;
+}
 
 /* Whether a line ends a sentence (a good place to turn the page). */
 static bool sentence_end(const char *line) {
@@ -91,34 +91,66 @@ static bool sentence_end(const char *line) {
 	return n && (line[n - 1] == '.' || line[n - 1] == '!' || line[n - 1] == '?');
 }
 
+/* the box's lines, and the bytes and the letters of the one under way */
+typedef struct {
+	char text[MAX_LINES][3 * LINE_CHARS + 1];   /* (a kana's three bytes) */
+	int n;
+	size_t bytes;
+	Span line;
+} Lines;
+
+static void line_end(Lines *l) {
+	if (!l->bytes || l->n >= MAX_LINES) return;
+	l->text[l->n++][l->bytes] = 0;
+	l->bytes = 0;
+	l->line = (Span){ 0, 0 };
+}
+
+/* `from` to `end` on the line under way, as far as it goes (a mark takes
+ * one letter of it, its second one of the two the arrow has) */
+static void line_letters(Lines *l, const char *from, const char *end) {
+	while (from < end && l->n < MAX_LINES && l->line.n < LINE_CHARS) {
+		const char *next = from;
+		text_next(&next);
+		Span one = span(from, next, 1);
+		memcpy(l->text[l->n] + l->bytes, from, (size_t)(next - from));
+		l->bytes += (size_t)(next - from);
+		l->line.n += one.n;
+		l->line.width += one.width;
+		from = next;
+	}
+}
+
+/* a word on the line under way, on the next one where that has no room */
+static void line_word(Lines *l, const char *w, const char *end) {
+	static const char space[] = " ";
+	Span word = span(w, end, 2), gap = span(space, space + 1, 1);
+	if (!word.n) return;
+	if (l->line.n + 1 + word.n > LINE_CHARS || l->line.width + gap.width + word.width > LINE_WIDTH) line_end(l);
+	if (l->bytes) line_letters(l, space, space + 1);
+	line_letters(l, w, end);
+}
+
 /* `s` word-wrapped into the open box. Pages hold three lines; a box that
  * does not fill its pages evenly spreads its lines over them (four lines
  * are two pages of two, never three and one), turning where a sentence
  * ends if it can. */
 static void wrap(TextArchive *t, const char *s) {
-	static char lines[MAX_LINES][LINE_CHARS + 1];
-	int nl = 0, n = 0;
-	const char *p = s;
-	for (;;) {
-		/* the next word */
+	static Lines l;
+	l.n = 0;
+	l.bytes = 0;
+	l.line = (Span){ 0, 0 };
+	for (const char *p = s;; ++p) {
 		while (*p == ' ') ++p;
 		const char *w = p;
 		while (*p && *p != ' ' && *p != '\n') ++p;
-		int wl = (int)(p - w), wide = wl;
-		for (const char *c = w; c < p; ++c) wide += mark_letters(*c) != NULL;   /* (a mark is spelt in two) */
-		bool brk = *p == '\n' || !*p;
-		if (wl && n + (n ? 1 : 0) + wide > LINE_CHARS && n && nl < MAX_LINES) { lines[nl++][n] = 0; n = 0; }
-		if (wl && nl < MAX_LINES) {
-			if (n) lines[nl][n++] = ' ';
-			for (int k = 0; k < wl && n < LINE_CHARS; ++k) lines[nl][n++] = w[k];
-		}
-		if (brk && n && nl < MAX_LINES) { lines[nl++][n] = 0; n = 0; }
+		line_word(&l, w, p);
+		if (*p != ' ') line_end(&l);
 		if (!*p) break;
-		if (*p == '\n') ++p;
 	}
 	/* the fewest pages, then the page breaks that cost least: a page of one
 	 * line, a page turned mid-sentence */
-	int pages = (nl + 2) / 3;
+	int nl = l.n, pages = (nl + 2) / 3;
 	enum { BIG = 1 << 20 };
 	static int cost[MAX_LINES + 1][MAX_LINES / 3 + 2], from[MAX_LINES + 1][MAX_LINES / 3 + 2];
 	for (int i = 0; i <= nl; ++i)
@@ -129,7 +161,7 @@ static void wrap(TextArchive *t, const char *s) {
 			for (int take = 1; take <= 3 && take <= i; ++take) {
 				int prev = cost[i - take][k - 1];
 				if (prev >= BIG) continue;
-				int c = prev + (take == 1 && nl > 1 ? 3 : 0) + (i < nl && !sentence_end(lines[i - 1]) ? 2 : 0);
+				int c = prev + (take == 1 && nl > 1 ? 3 : 0) + (i < nl && !sentence_end(l.text[i - 1]) ? 2 : 0);
 				if (c < cost[i][k]) { cost[i][k] = c; from[i][k] = i - take; }
 			}
 	int ends[MAX_LINES / 3 + 2];
@@ -138,7 +170,7 @@ static void wrap(TextArchive *t, const char *s) {
 		if (k) { ta_wait(t); ta_clear(t); }
 		for (int first = i; i < ends[k]; ++i) {
 			if (i > first) ta_text(t, "\n");
-			ta_text(t, lines[i]);
+			ta_text(t, l.text[i]);
 		}
 	}
 }
@@ -212,6 +244,7 @@ int ta_rom_pages(const uint8_t *a, int n, int i, uint8_t *out, int max) {
 		if (c == 0xF7 && (a[p + 1] == 0x02 || a[p + 1] == 0x04)) p += a[p + 1] == 0x02 ? 5 : 4;   /* (ts_position_text, ts_position_arrow) */
 		else if (c == 0xEE) return a[p + 1] == 0xFF && len ? len : 0;   /* (ts_wait_hold: its end) */
 		else if (c == 0xE7) { out[len++] = c; out[len++] = a[p + 1]; p += 2; }   /* (ts_key_wait) */
+		else if (c == 0xE4) { out[len++] = c; out[len++] = a[p + 1]; p += 2; }   /* (a character of two bytes) */
 		else if (c < 0xE5 || c == 0xE9 || c == 0xF2) { out[len++] = c; ++p; }   /* (a character, a line's break, ts_clear_msg) */
 		else return 0;
 	}

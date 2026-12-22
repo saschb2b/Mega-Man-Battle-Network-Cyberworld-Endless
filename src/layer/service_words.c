@@ -50,14 +50,15 @@ void ta_heal_bytes(int amount, uint8_t a[2], uint8_t got[HEAL_GOT_LEN]) {
  * with spaces; where that line lies in the script's bytes. */
 static int heal_got(TextArchive *t, int amount) {
 	static const uint8_t hide[] = { 0xF5, 0x01 };   /* (no face, as ta_page's FACE_NONE) */
-	static const uint8_t pad[HEAL_GOT_LEN] = { 0 };
+	uint8_t given[2], got[HEAL_GOT_LEN];
 	char s[48];
-	int got = (int)(heal_line(s, amount) - s), len = (int)strlen(s);
+	s[heal_line(s, amount) - s] = 0;
 	ta_bytes(t, hide, sizeof hide);
 	ta_clear(t);
-	int at = t->len + got;
 	ta_text(t, s);
-	if (len - got < HEAL_GOT_LEN) ta_bytes(t, pad, HEAL_GOT_LEN - (len - got));
+	int at = t->len;
+	ta_heal_bytes(amount, given, got);
+	ta_bytes(t, got, sizeof got);
 	ta_wait(t);
 	return at;
 }
@@ -211,7 +212,7 @@ int ta_challenge(TextArchive *t, ScriptsChoice c, int won_flag, int pick, const 
 	int no = ta_closing(t);
 	/* (what it pays, the three by name: "a good chip" left a playtester
 	 * guessing whether the risk was worth it) */
-	char held[96];
+	char held[160];
 	snprintf(held, sizeof held, "It holds %s %c,%s %c and %s %c!", v->name[0], v->code[0] == 26 ? '*' : 'A' + v->code[0],
 		v->name[1], v->code[1] == 26 ? '*' : 'A' + v->code[1], v->name[2], v->code[2] == 26 ? '*' : 'A' + v->code[2]);
 	/* (said on the layer, a later talk, after a No or a run from its

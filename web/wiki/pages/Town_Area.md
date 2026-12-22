@@ -9,7 +9,7 @@ infobox:
   Game: Battle Network 4
   Acts: 1 and 2
   Stands in for: [[Seaside_Area]]
-  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon (USA)
+  Needs: The BN6 ROM and BN4 Red Sun or Blue Moon
   Layouts: Field, Route (Seaside Area's)
   Set pieces: Arrow lanes, purple Mystery Data, Rush's gaps, Link Navi obstacles, toll barriers, invisible paths
   Guardians' pool: FireMan, Roll; else Seaside Area's
@@ -17,7 +17,7 @@ infobox:
   Since: {{v|0.20.0}}
 ---
 
-**Town Area** of Battle Network 4 stands in for [[Seaside_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[End_Area|BN5's End Area]] can stand there too.
+**Town Area** of Battle Network 4 stands in for [[Seaside_Area]], once *Mega Man Battle Network 4: Red Sun or Blue Moon* is read beside the BN6 ROM ([[Battle_Network_4]]): in about half the [[Run|runs]] that come there, a quarter where [[End_Area|BN5's End Area]] can stand there too.
 
 ## In a run
 

@@ -48,7 +48,7 @@ int tourney_prize_chips(int rank) { return rank >= 2 ? 3 : rank == 1 ? 2 : 1; }
 
 bool tourney_prize_talk(const RunBracket *b) {
 	static TextArchive t;
-	static char names[3][24];
+	static char names[3][ROM_NAME];
 	const char *name[3];
 	int chip[3], code[3], n = 0;
 	for (int r = 3 - tourney_prize_chips(b->rank); r < 3; ++r) {

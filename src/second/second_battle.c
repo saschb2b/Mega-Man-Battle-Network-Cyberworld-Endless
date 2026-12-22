@@ -166,7 +166,7 @@ static int foes(SDL_Rect b) {
 	for (int i = 0; i < S2.nfoes; ++i) {
 		int x = b.x + 4 + (i % 2) * col, y = y0 + (i / 2) * (FOE_H + 2);
 		second_slot(x, y, col - 2, FOE_H);
-		char name[24], hp[16];
+		char name[ROM_NAME], hp[16];
 		enemy_name(S2.foe[i].name, name, sizeof name);
 		snprintf(hp, sizeof hp, "%d", S2.foe[i].hp);
 		text_draw(x + col - 6, y + 2, hp, S2.foe[i].hp * 4 <= S2.foe[i].max_hp ? PET_GOLD : PET_WHITE, TEXT_RIGHT);

@@ -107,7 +107,7 @@ void trade_central_reset(void) {
 }
 
 static void chip_words(TradeChip c, char *out, size_t n) {
-	char name[24];
+	char name[ROM_NAME];
 	chips_name(c.id, name, sizeof name);
 	snprintf(out, n, "%s %c", name, c.code == 26 ? '*' : 'A' + c.code);
 }
@@ -138,7 +138,7 @@ static void clerk(void) {
 	if (now == C.clerk || emu_read8(BN6_CHATBOX)) return;
 	static TextArchive t;
 	static uint8_t out[TEXT_ARCHIVE_MAX];
-	char chip[32];
+	char chip[ROM_NAME_CODE];
 	const char *const *options = trade_options;
 	int n = 3, flags[3] = { OFFER_FLAG, BOARD_FLAG, -1 };
 	ta_begin(&t);
@@ -278,7 +278,7 @@ static void board(void) {
 		const char *labels[3];
 		int to[3], k = 0;
 		if (m) {
-			char chip[32];
+			char chip[ROM_NAME_CODE];
 			chip_words(C.shown[p].have, chip, sizeof chip);
 			ta_page(&t, FACE_PROG, trade_board_offer(name_of(C.shown[p].player), chip, C.shown[p].want), false);
 			labels[k] = trade_board_options[0]; to[k++] = boxes + p;
@@ -335,7 +335,7 @@ static void wanted(void) {
 	C.wanting = false;
 	int want = listed_pick(WANT_COUNT);
 	if (want < 0 || !online_board_post(C.post, want)) return;
-	char chip[32];
+	char chip[ROM_NAME_CODE];
 	chip_words(C.post, chip, sizeof chip);
 	talk_start(trade_posted(chip, want), FACE_PROG);
 }
@@ -361,7 +361,7 @@ static void news(void) {
 	if (C.deal && C.deal == v->id) { deal(v); return; }
 	C.deal = 0;
 	if (v->serial == C.said) return;
-	char theirs[32];
+	char theirs[ROM_NAME_CODE];
 	chip_words(v->theirs, theirs, sizeof theirs);
 	bool said = true;
 	/* (one called off unheard of: only its end, should it have been done) */

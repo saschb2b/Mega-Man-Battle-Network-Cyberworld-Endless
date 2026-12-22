@@ -33,6 +33,7 @@
 #include "free_space_watch.h"
 #include "hook_gpsp.h"
 #include "platform.h"
+#include "rom.h"
 #include "rom_ds.h"
 #include "save_queue.h"
 #include "save_mask.h"
@@ -487,15 +488,17 @@ bool emu_keep(uint32_t addr, const void *was, const void *now, size_t len) {
 }
 
 /* ---- states: gpSP's own, the cart's save RAM after them ---- */
-#define STATE_MAGIC 0x53475743u   /* "CWGS": a state of the game on gpSP */
+#define STATE_MAGIC   0x53475743u   /* "CWGS": a state of the game on gpSP */
+#define STATE_MAGIC_J 0x4A475743u   /* "CWGJ": the Japanese build's, whose RAM points into its own ROM (mGBA's states tell the two by the header's game code) */
 typedef struct { uint32_t magic, state, save; } StateHead;
+static uint32_t state_magic(void) { return rom_bn6_japanese() ? STATE_MAGIC_J : STATE_MAGIC; }
 
 /* the whole state in memory (*size bytes): its head, gpSP's state, the save RAM */
 static uint8_t *state_bytes(size_t *size) {
 	size_t n = retro_serialize_size(), s = retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
 	uint8_t *b = malloc(sizeof(StateHead) + n + s);
 	if (!b) return NULL;
-	StateHead head = { STATE_MAGIC, (uint32_t)n, (uint32_t)s };
+	StateHead head = { state_magic(), (uint32_t)n, (uint32_t)s };
 	memcpy(b, &head, sizeof head);
 	/* (with the game's own bytes where the engine keeps RAM patched: a
 	 * state holds the game's RAM, whatever build loads it) */
@@ -514,8 +517,8 @@ static bool state_from(const uint8_t *b, size_t size) {
 	if (size < sizeof head) return false;
 	memcpy(&head, b, sizeof head);
 	size_t s = retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
-	/* (a state of mGBA's, another system's, is not one of gpSP's) */
-	if (head.magic != STATE_MAGIC || head.state != retro_serialize_size() || head.save != s ||
+	/* (a state of mGBA's, another system's, is not one of gpSP's, nor one of the other BN6 cartridge) */
+	if (head.magic != state_magic() || head.state != retro_serialize_size() || head.save != s ||
 		size < sizeof head + head.state + head.save) return false;
 	if (!retro_unserialize(b + sizeof head, head.state)) return false;
 	uint8_t *save = retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);

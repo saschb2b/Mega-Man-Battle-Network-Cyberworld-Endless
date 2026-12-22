@@ -10,8 +10,8 @@ caption: The title screen, the infinity mark in the 6's place
 infobox:
   Developer: Saschb2b
   Genre: Roguelike
-  Runs: *Mega Man Battle Network 6: Cybeast Gregar* (USA), from the player's own [[ROMs|ROM]]
-  Optional: [[Battle_Network_5|Battle Network 5: Double Team DS]] and [[Battle_Network_4|Battle Network 4: Red Sun or Blue Moon]] (USA)
+  Runs: *Mega Man Battle Network 6: Cybeast Gregar* (USA or Japan), from the player's own [[ROMs|ROM]]
+  Also required: [[Battle_Network_5|Battle Network 5: Double Team DS]] and [[Battle_Network_4|Battle Network 4: Red Sun or Blue Moon]] (USA or Japan)
   Engine: C11 and SDL2 around an embedded mGBA core
   Systems: [[Windows]], [[macOS]], [[Linux]], [[Steam_Deck]], [[Android]], [[iPhone_and_iPad]], [[PortMaster]], [[New_3DS]], [[Nintendo_Switch]], [[PS_Vita]], [[PSP]], [[PS4]], [[PS5]], [[Browser]]
   First version: {{v|0.1.0}} (27 September 2026)
@@ -43,7 +43,7 @@ A run can hold more than layers and guardians: a [[Liberation_Missions|Liberatio
 
 ### Other games
 
-With *Mega Man Battle Network 5: Double Team DS* (USA) beside the BN6 ROM, BN5's areas, viruses, chips and Navis join the runs in their own tiles and music, fought in BN6's engine, and a run can play BN5's [[Souls]] as its form. *Mega Man Battle Network 4: Red Sun or Blue Moon* (USA) adds BN4's areas, viruses, chips and Navis the same way. [[Battle_Network_5]] and [[Battle_Network_4]] say what each ROM brings.
+With *Mega Man Battle Network 5: Double Team DS* beside the BN6 ROM, BN5's areas, viruses, chips and Navis join the runs in their own tiles and music, fought in BN6's engine, and a run can play BN5's [[Souls]] as its form. *Mega Man Battle Network 4: Red Sun or Blue Moon* adds BN4's areas, viruses, chips and Navis the same way. [[Battle_Network_5]] and [[Battle_Network_4]] say what each ROM brings.
 
 ## Online
 

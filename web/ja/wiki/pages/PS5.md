@@ -31,7 +31,7 @@ PS5の自作ソフトのストア、Prospero Storeからなら、そこで**Cybe
 
 ## ROMとセーブ
 
-ROMの場所はPS4と同じです：`/data/cyberworld-endless/rom/`か、USBドライブの`roms/gba/`、`gba/`、いちばん上。ファイル名は何でもかまいません。北米版の[[Battle_Network_5|エグゼ5（Double Team DS）]]と[[Battle_Network_4|エグゼ4（Red Sun または Blue Moon）]]のROMは、その横か、同じどれかのフォルダへ。
+ROMの場所はPS4と同じです：`/data/cyberworld-endless/rom/`か、USBドライブの`roms/gba/`、`gba/`、いちばん上。ファイル名は何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、その横か、同じどれかのフォルダへ。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`は`/data/cyberworld-endless/`にあります。アプリのフォルダの外なので、アップデートしても残ります。PS4版のセーブも同じ場所です。
 

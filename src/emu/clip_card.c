@@ -13,6 +13,7 @@
 #include "clip_opening.h"
 #include "duel_record.h"
 #include "pixfont.h"
+#include "rom_text.h"
 
 #define RGB(r,g,b) ((uint32_t)(r) | (uint32_t)(g) << 8 | (uint32_t)(b) << 16)
 #define INK RGB(5, 10, 32)
@@ -47,18 +48,17 @@ static void box(uint32_t *p, int x, int y, int w, int h, uint32_t color) {
 /* A forward lean, dark extrusion and bright fill for the names. */
 static void letters(uint32_t *p, int x, int y, const char *s, int k, bool shadow) {
 	int bold = k / 2, edge = shadow ? (k + 1) / 2 : 0;
-	for (; *s; ++s) {
-		const char *const *rows;
-		int w = pixfont_glyph(*s, &rows);
-		for (int r = 0; rows && r < PIXFONT_H && rows[r]; ++r) {
+	for (int ch; (ch = text_next(&s)) != 0;) {
+		const PixLetter *l = pixfont_letter(ch);
+		for (int r = 0; r < PIXFONT_H; ++r) {
 			int lean = k > 1 ? (6 - r)*k/3 : 0;
 			uint32_t tint = shadow ? INK : WHITE;
-			for (int c = 0; c < w; ++c) {
-				if (rows[r][c] != '#') continue;
+			for (int c = 0; c < l->w; ++c) {
+				if (!(l->row[r] >> c & 1)) continue;
 				box(p, x + lean + c*k - edge, y + r*k - edge, k + bold + 2*edge, k + 2*edge + (shadow ? k : 0), tint);
 			}
 		}
-		x += (w + 1)*k;
+		x += (l->w + 1)*k;
 	}
 }
 

@@ -1,6 +1,6 @@
 ---
 title: オラン島エリア
-summary: エグゼ5のオラン島エリアは、北米版エグゼ5のROMがあれば、グリーンエリアに来るランの約半分でその代わりに現れます。オリーブ色の回路とオレンジのハブ。その半分でシャドーマンがガーディアンに。
+summary: エグゼ5のオラン島エリアは、エグゼ5 DSのROMがあれば、グリーンエリアに来るランの約半分でその代わりに現れます。オリーブ色の回路とオレンジのハブ。その半分でシャドーマンがガーディアンに。
 categories: Areas, BN5_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/one-net.md, docs/multirom/overview.md, docs/game/bosses/bn5-navis.md, docs/world/level-design/identity.md, docs/world/level-design/props.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn5-oran.png
@@ -9,7 +9,7 @@ infobox:
   ゲーム: ロックマンエグゼ5
   出番: 2つ目と3つ目の幕
   代わりになるエリア: [[Green_Area|グリーンエリア]]
-  必要なROM: エグゼ6と、北米版エグゼ5（Double Team DS）
+  必要なROM: エグゼ6と、エグゼ5 DS（ツインリーダーズ または Double Team DS）
   組み方: ラダー、ルート（グリーンエリアのもの）
   仕掛け: ラッシュのすき間、紫のミステリーデータ、リンクナビの障害物、矢印のレーン
   ガーディアン: シャドーマン、ジャイロマン。またはグリーンエリアのナビ
@@ -17,7 +17,7 @@ infobox:
   登場: {{v|0.9.0}}
 ---
 
-エグゼ5の**オラン島エリア**は、北米版エグゼ5『Mega Man Battle Network 5: Double Team DS』のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Green_Area|グリーンエリア]]に来る[[Run|ラン]]の約半分で、その代わりに現れます。グリーンエリアの代わりなので中盤のエリアで、2つ目か3つ目の幕に来ます。
+エグゼ5の**オラン島エリア**は、エグゼ5 DS『ツインリーダーズ』（北米版『Double Team DS』）のROMをエグゼ6のROMの横に置くと（[[Battle_Network_5]]）、[[Green_Area|グリーンエリア]]に来る[[Run|ラン]]の約半分で、その代わりに現れます。グリーンエリアの代わりなので中盤のエリアで、2つ目か3つ目の幕に来ます。
 
 ## ランでの出番
 
