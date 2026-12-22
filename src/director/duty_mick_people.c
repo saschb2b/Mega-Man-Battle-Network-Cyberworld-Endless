@@ -187,28 +187,31 @@ MickPoint mick_look_from(const MickRoom *m, const MickShy *s) {
 	return (MickPoint){ (int16_t)u, (int16_t)v };
 }
 
+/* How wide open they are, -1 not to be seen */
+static int lids(const MickRoom *m, const MickShy *s, bool dark) {
+	bool look = s->left && s->clue == CLUE_EYES;
+	if (dark) return (m->over + 23 * (int)(s - m->shy)) % 60 < 6 ? -1 : BIG;
+	if (s->way == WAY_PRESENT || (s->way == WAY_MAP && !look)) return -1;
+	if (s->wince) return SHUT;
+	if (s->nerve > MICK_LOOK) return BIG;
+	if (s->nerve > MICK_PEEK || (s->way == WAY_GUIDE && s->count) || s->way == WAY_SEAT) return s->left % 90 == 1 ? THIN : ROUND;
+	if (s->nerve > 60) return THIN;
+	return look && s->left % 34 >= 5 ? ROUND : -1;
+}
+
 /* Shut tight, a thin wary line, big and round: nothing else says how near
  * somebody is to coming out. */
 static void glance(const MickRoom *m, const MickShy *s, int x, int y) {
 	const MickPoint from = mick_look_from(m, s);
-	int u = from.x, v = from.y, how = ROUND;
-	int px = m->x > s->x + 20 * MICK_PX ? 1 : m->x < s->x - 20 * MICK_PX ? -1 : 0, py = m->y / MICK_PX > s->y / MICK_PX + 12 ? 1 : 0;
+	bool dark = m->over && mick_pool(m) == 0;
+	int u = x + from.x, v = y + from.y, how = lids(m, s, dark), turn = (s->nerve - MICK_LOOK) / 80;
+	int px = m->x > s->x + 20 * MICK_PX ? 1 : m->x < s->x - 20 * MICK_PX ? -1 : 0, py = !dark && m->y / MICK_PX > s->y / MICK_PX + 12;
 	if (s->doing == SHY_RUNNING) {
-		eyes(x + u, y + v - (s->age < AIR ? hop(s->age) : s->age / 4 % 2), BIG, 0, 0);
+		eyes(u, v - (s->age < AIR ? hop(s->age) : s->age / 4 % 2), BIG, 0, 0);
 		return;
 	}
-	bool look = s->left && s->clue == CLUE_EYES, dark = m->over && mick_pool(m) == 0;
-	if (dark) { if ((m->over + 23 * (int)(s - m->shy)) % 60 < 6) return; how = BIG; py = 0; }
-	else if (s->way == WAY_PRESENT) return;
-	else if (s->way == WAY_MAP && !look) return;
-	else if (s->wince) how = SHUT;
-	else if (s->nerve > MICK_LOOK) how = BIG;
-	else if (s->nerve > MICK_PEEK || (s->way == WAY_GUIDE && s->count) || s->way == WAY_SEAT) how = s->left % 90 == 1 ? THIN : ROUND;
-	else if (s->nerve > 60) how = THIN;
-	else if (!look) return;
-	else if (s->left % 34 < 5) return;
-	if (s->nerve > MICK_LOOK && s->nerve < MICK_TOE) px = (s->nerve - MICK_LOOK) / 80 == 0 ? -1 : (s->nerve - MICK_LOOK) / 80 == 1 ? 1 : px;
-	eyes(x + u, y + v, how, px, py);
+	if (s->nerve > MICK_LOOK && s->nerve < MICK_TOE && turn < 2) px = turn ? 1 : -1;
+	if (how >= 0) eyes(u, v, how, px, py);
 }
 
 /* BN6's own "!!" over whoever is off */
@@ -257,8 +260,8 @@ static void mega(const MickRoom *m, int x, int y) {
 	else if (m->over) pose = 4;
 	else if (m->fright && scared < 24) { pose = BN6_OW_ANIM_STARTLED; jump = scared < 10 ? scared * (10 - scared) / 8 : 0; }
 	cafe_blob(x, y);
-	if (m->along && !won) {
-		/* (in hiding himself, and only his helmet looks out) */
+	if (m->along) {
+		/* (in hiding himself, and only his helmet looks out. He hops behind there, too) */
 		mick_navi(FACE_MEGAMAN, 0, pose, frame, x, y - 6 - jump);
 		mick_box(x, y + 4);
 	} else mick_navi(FACE_MEGAMAN, 0, pose, frame, x, y - jump);

@@ -1,10 +1,11 @@
 /* Mick's Navi and the ones who hide (duty_mick.h): the job around the
  * search. The question, what came of it, and the NaviCust programs that
  * those who came out had with them. */
-#include "duty.h"
+#include "duty_mick.h"
 
 #include "cafe_game.h"
 #include "director_state.h"
+#include "duty.h"
 #include "duty_mick_draw.h"
 #include "emu.h"
 #include "flags.h"

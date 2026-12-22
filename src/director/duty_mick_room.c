@@ -490,20 +490,32 @@ static bool on_the_way(void) {
 	return false;
 }
 
-void mick_room_play(uint32_t keys) {
-	++M.tick;
+/* What wears off */
+static void fade(void) {
 	if (M.flash) --M.flash;
 	if (M.shake) --M.shake;
 	if (M.say && M.tick - M.said > (cry(M.say) ? OPEN - 30 : OPEN + 10)) M.say = SAY_NOTHING;
+}
+
+/* What Mick has to say, and the lamp's click */
+static void moments(void) {
+	if (M.fright && M.tick == M.fright + 70) tip(SAY_NOT_AT);
+	if (M.tick == 11) audio_sfx(SFX_DESC_OPEN);
+	if (M.tick == MICK_LENGTH - 600) tip(SAY_LOW);
+}
+
+void mick_room_play(uint32_t keys) {
+	++M.tick;
+	fade();
 	bool done = M.out >= M.wanted;
-	if (!done && !M.over) lamp(keys);
-	if (!done && !M.over) M.off = keys & KEY_B ? M.off + 1 : M.off > 3 ? M.off - 3 : 0;
+	if (!done && !M.over) {
+		lamp(keys);
+		M.off = keys & KEY_B ? M.off + 1 : M.off > 3 ? M.off - 3 : 0;
+	}
 	bool dark = M.tick >= MICK_LENGTH || M.off >= MICK_OFF;
 	nearest();
 	for (int i = 0; i < M.people; ++i) somebody(&M.shy[i]);
-	if (M.fright && M.tick == M.fright + 70) tip(SAY_NOT_AT);
-	if (M.tick == 11) audio_sfx(SFX_DESC_OPEN);   /* (click) */
-	if (M.tick == MICK_LENGTH - 600) tip(SAY_LOW);
+	moments();
 	if (!M.over && (M.tick == MICK_LENGTH || M.off == MICK_OFF) && !done) lights_out();
 	if (M.over) ++M.over;
 	else if (done || (dark && !on_the_way())) {
@@ -512,8 +524,6 @@ void mick_room_play(uint32_t keys) {
 	}
 	if (M.over == CHEERING && done) off_home();
 }
-
-bool mick_room_over(void) { return M.over > 0; }
 
 bool mick_room_done(void) {
 	const MickShy *s = &M.shy[MICK_WANTED - 1];

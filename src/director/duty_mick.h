@@ -77,8 +77,7 @@ void mick_room_deal(uint32_t seed, int way);
  * how many of those brought home have come to help */
 void mick_room_guests(bool along, bool again, int homes);
 void mick_room_play(uint32_t keys);
-/* Every one is out or the light is, and what comes after it is done too */
-bool mick_room_over(void);
+/* Everybody is out or the light is, and what comes after it is over too */
 bool mick_room_done(void);
 void mick_room_describe(FILE *f);
 
