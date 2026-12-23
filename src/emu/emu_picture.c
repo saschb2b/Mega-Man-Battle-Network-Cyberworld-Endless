@@ -9,6 +9,7 @@
 
 #include <SDL.h>
 
+#include "chat_box.h"
 #include "director.h"
 #include "lcd_frame.h"
 #include "online_visit.h"
@@ -132,6 +133,9 @@ void emu_picture_draw(int x, int y) {
 	shade_box = box;
 	if (!hour) memcpy(px, v, (size_t)rows * EMU_W * sizeof *px);
 	else for (int i = 0; i < EMU_W * rows; ++i) px[i] = shade(v[i], i / EMU_W);
+	/* (where the core names no layer, the chat box too got the hour's colours) */
+	chat_box_find(v, hour && box);
+	chat_box_keep(px, v);
 	if (rows < EMU_H) pet_menu_under(v, hour ? shade : NULL);
 	else if (!online_visit_away()) {
 		director_house_tv(px);

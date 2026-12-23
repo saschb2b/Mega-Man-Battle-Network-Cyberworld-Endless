@@ -267,9 +267,10 @@ room, and the owner knew it at sight.
 
 The room is now one of our own, made of the player's three games: BN5's
 lobby wall with SciLab's sign, its mainframe's console and his whole
-corner, BN4's great display and the bay window with the globe from NAXA.
-The city outside is ours. It's small and it's lived in, with sofas nobody
-has sat on for a while. In BN5 a machine stands before the short side of
+corner, BN4's great display and the bay window with the globe from NAXA,
+whose stand is red out of Red Sun and blue out of Blue Moon. The city
+outside is ours. It's small and it's lived in, with sofas nobody has sat
+on for a while. In BN5 a machine stands before the short side of
 his desk, so there was nothing under it. Here that side is finished: its
 drawers go on to an end of their own, and his coffee stands on it. It's
 built in `src/map/sci_lab.c`, its format in [the real world's maps](../rom/world.md).

@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "chat_box.h"
 #include "emu.h"
 #include "gfx.h"
 #include "run.h"
@@ -140,7 +141,7 @@ static uint32_t behind(void) {
 
 static void put(uint32_t *px, int u, int v, uint32_t c) {
 	int x = u + camp.left, y = v + camp.top;
-	if (x < 0 || x >= EMU_W || y < 0 || y >= EMU_H || camp_of_box(px[y * EMU_W + x], x, y)) return;
+	if (x < 0 || x >= EMU_W || y < 0 || y >= EMU_H || chat_box_has(px[y * EMU_W + x], x, y)) return;
 	px[y * EMU_W + x] = (px[y * EMU_W + x] & 0xFF000000u) | c;
 }
 
@@ -148,7 +149,7 @@ static void room(uint32_t *px, const uint32_t *v) {
 	uint32_t dark = behind();
 	for (int y = 0; y < EMU_H; ++y) for (int x = 0; x < EMU_W; ++x) {
 		uint32_t c = v[y * EMU_W + x], out;
-		if (camp_of_box(c, x, y)) continue;
+		if (chat_box_has(c, x, y)) continue;
 		int u = x - camp.left, w = y - camp.top, kind = seen_outside(u, w, c);
 		out = kind >= 0 ? view(kind, u, w, c) : camp_rgb555(c) == camp.behind ? dark : lit(c, u, w);
 		px[y * EMU_W + x] = (px[y * EMU_W + x] & 0xFF000000u) | out;

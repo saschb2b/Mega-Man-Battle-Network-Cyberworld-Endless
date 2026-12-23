@@ -9,6 +9,7 @@
 #include <stdlib.h>
 
 #include "camp_words.h"
+#include "chat_box.h"
 #include "emu.h"
 #include "gfx.h"
 #include "pet_look.h"
@@ -224,7 +225,7 @@ void camp_screen_picture(uint32_t *px, const uint32_t *v) {
 	paint(&glass[1], whole);
 	gfx_draw_into(NULL, 0, 0, 0);
 	for (int y = 0, i = 0; y < EMU_H; ++y) for (int x = 0; x < EMU_W; ++x, ++i) {
-		if (camp_of_box(v[i], x, y)) continue;
+		if (chat_box_has(v[i], x, y)) continue;
 		uint32_t c = camp_screen_pixel(whole, EMU_W, EMU_H, x, y);
 		px[i] = (px[i] & 0xFF000000u) | c >> 24 | (c >> 16 & 0xFF) << 8 | (c >> 8 & 0xFF) << 16;
 	}

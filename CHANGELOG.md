@@ -117,6 +117,8 @@ Lan's friends come along.
   his HP were gone for one frame. They stay now.
 - **R at every corner of the PC.** At one end of Lan's desk R did nothing.
   He takes the step to his PC and jacks in from there, too.
+- **The PSP's chat box in town.** It went orange in the evening and dark
+  blue at night along with the street. It stays white at any hour now.
 
 ## 0.29.2 (2026-12-21)
 

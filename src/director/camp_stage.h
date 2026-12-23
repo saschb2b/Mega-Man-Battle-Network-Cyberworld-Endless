@@ -221,11 +221,9 @@ bool camp_cast_busy(void);
 void camp_pan_to(int x, int y, int frames);
 
 /* The core's picture (camp_wall.c): whether its pixel `c` is the map's, not
- * someone's on it (a core that does not say has all of it the map's); and
- * whether `c` at (x, y) is the chat box's, which no light of ours falls
- * on. */
+ * someone's on it (a core that does not say has all of it the map's). No
+ * light of ours falls on the chat box (chat_box.h). */
 bool camp_of_map(uint32_t c);
-bool camp_of_box(uint32_t c, int x, int y);
 static inline uint16_t camp_rgb555(uint32_t c) { return (uint16_t)((c >> 3 & 0x1F) | (c >> 6 & 0x3E0) | (c >> 9 & 0x7C00)); }
 
 /* Lan's room lit as it is at six in the morning, and him in his bed. */

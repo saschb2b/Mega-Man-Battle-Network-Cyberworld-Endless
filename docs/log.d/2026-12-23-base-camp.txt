@@ -9,3 +9,4 @@ at: 2026-12-23T06:34:23Z
 * **Update**: game/base-camp.md and game/progression/structure.md (Lan's promise on layer 22 is kept in the profile and MegaMan asks about it at home), game/meta/achievements.md (the friends' 16 Emblems are in everybody's Navi Log, 98 in all), game/data-capsule.md (an alert with a long name goes on to the right), code/core.md (the friends' file read with the profile), rom/world.md (the café's visitors are there for everyone).
 * **Update**: GUIDE.md (how a run begins, what each of Lan's friends needs, the way to the NetCafe).
 * **Update**: world/home/central-town.md and rom/net-maps.md (R on the cut corners of the PC's jack-in cells), devtools/scenarios.md (the base camp's word `storytold`).
+* **Update**: world/home/time-of-day.md and code/emu.md (the chat box found by its outline, `chat_box.c`: on the PSP's core it took the hour's colours).

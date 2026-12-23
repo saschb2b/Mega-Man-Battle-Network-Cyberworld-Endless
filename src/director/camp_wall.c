@@ -10,16 +10,13 @@
 #include <stdlib.h>
 
 #include "camp_words.h"
+#include "chat_box.h"
 #include "director.h"
 #include "director_echo.h"
 #include "emu.h"
 #include "gfx.h"
 
 enum { SCREEN_W = SCI_LAB_GLASS_W, SCREEN_H = SCI_LAB_GLASS_H };
-/* BN6's chat box in the core's own picture: its outline and the band in
- * it, and the column its height is read at as it opens (100 to 155 when it
- * has), its tab standing BOX_TAB rows over its right end */
-enum { BOX_LINE = 0x00C66B08, BOX_BAND = 0x00F7BD4A, BOX_COLUMN = 60, BOX_LEFT = 2, BOX_TOP = 96, BOX_TAB = 4 };
 
 static uint32_t screen[SCREEN_H * SCREEN_W];   /* RGBA8888, gfx_draw_into's */
 
@@ -32,8 +29,7 @@ static void paint(void) {
 /* ---- the room ---- */
 
 /* A picture's pixel names its layer in its top byte (emu_picture.c's
- * tinted): the room is BG1. A chat box's are named as the sprites are, the
- * people it stands before too, so its place is read off its own outline */
+ * tinted): the room is BG1 */
 bool camp_of_map(uint32_t c) {
 #ifdef CW_GPSP
 	(void)c;
@@ -41,23 +37,6 @@ bool camp_of_map(uint32_t c) {
 #else
 	return (c >> 24 & 0x38) == 0x18;
 #endif
-}
-
-static int box_from, box_to;   /* the box's first row and its last, none where they cross */
-static void find_box(const uint32_t *v) {
-	box_from = EMU_H;
-	box_to = -1;
-	for (int y = BOX_TOP; camp.chat && y < EMU_H; ++y) {
-		if ((v[y * EMU_W + BOX_COLUMN] & 0xFFFFFF) != BOX_LINE) continue;
-		if (box_from == EMU_H) box_from = y;
-		box_to = y;
-	}
-}
-bool camp_of_box(uint32_t c, int x, int y) {
-	if (y > box_to || y < box_from - BOX_TAB || x < BOX_LEFT || x >= EMU_W - BOX_LEFT) return false;
-	if (y >= box_from) return !camp_of_map(c) || c >> 24 == 0;
-	c &= 0xFFFFFF;
-	return x > EMU_W / 2 && (c == BOX_LINE || c == BOX_BAND);
 }
 
 /* The light by the hour, and over it the display's, calm and alarmed, or on
@@ -141,7 +120,7 @@ static void light(uint32_t *px, const uint32_t *v) {
 	if (!nest) beam_at(beam);
 	for (int y = 0; y < EMU_H; ++y) for (int x = 0; x < EMU_W; ++x) {
 		uint32_t c = v[y * EMU_W + x];
-		if (camp_of_box(c, x, y)) continue;
+		if (chat_box_has(c, x, y)) continue;
 		int kind = nest || !camp_of_map(c) ? SCI_LAB_UNLIT : sci_lab_light(camp_rgb555(c));
 		if (kind) {
 			px[y * EMU_W + x] = (px[y * EMU_W + x] & 0xFF000000u) | own_light(c, kind, x - camp.left, y - camp.top);
@@ -165,7 +144,7 @@ static void lay_screen(uint32_t *px, const uint32_t *v) {
 	paint();
 	for (int x = 0; x < SCREEN_W; ++x) for (int y = 0; y < SCREEN_H; ++y) {
 		int u = camp.left + x, w = camp.top + y - x / 2;
-		if (u < 0 || u >= EMU_W || w < 0 || w >= EMU_H || !camp_of_map(v[w * EMU_W + u]) || camp_of_box(v[w * EMU_W + u], u, w)) continue;
+		if (u < 0 || u >= EMU_W || w < 0 || w >= EMU_H || !camp_of_map(v[w * EMU_W + u]) || chat_box_has(v[w * EMU_W + u], u, w)) continue;
 		uint32_t c = camp_screen_pixel(screen, SCREEN_W, SCREEN_H, x, y), *p = &px[w * EMU_W + u];
 		*p = (*p & 0xFF000000u) | (c >> 24) * on >> 8 | ((c >> 16 & 0xFF) * on >> 8) << 8 | ((c >> 8 & 0xFF) * on >> 8) << 16;
 	}
@@ -182,7 +161,7 @@ static void shaken(uint32_t *px, const uint32_t *v) {
 		int x = i % EMU_W, y = i / EMU_W, u = x + dx, w = y + dy;
 		u = u < 0 ? 0 : u >= EMU_W ? EMU_W - 1 : u;
 		w = w < 0 ? 0 : w >= EMU_H ? EMU_H - 1 : w;
-		if (!camp_of_box(v[i], x, y) && !camp_of_box(v[w * EMU_W + u], u, w)) px[i] = px[w * EMU_W + u];
+		if (!chat_box_has(v[i], x, y) && !chat_box_has(v[w * EMU_W + u], u, w)) px[i] = px[w * EMU_W + u];
 	}
 }
 
@@ -198,7 +177,7 @@ static void picture(uint32_t *px, const uint32_t *v) {
 
 void director_camp_picture(uint32_t *px, const uint32_t *v) {
 	if (!camp.room && !camp.here) return;
-	find_box(v);
+	chat_box_find(v, camp.chat);
 	picture(px, v);
 	if (camp.shake > 0) shaken(px, v);
 }
