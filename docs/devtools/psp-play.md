@@ -3,7 +3,7 @@ type: Tool
 title: "The PSP's build played in PPSSPP"
 description: "`tools/psp_play.py` plays the PSP's EBOOT in PPSSPP held to a PSP's 51 MB: nine scripted sessions, each judged by its frames, its heap and what SDL refused, with a sheet of pictures and a profile by function."
 tags: [devtools, platforms, performance]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
 ---
 
 # The PSP's build played in PPSSPP

@@ -3,7 +3,7 @@ type: Tool
 title: "Profiling: where a start's instructions go"
 description: "How the time to the first layer is profiled (Valgrind's callgrind on the host build, in the build image, counting each function's instructions), what the profiles of November and December 2026 found, the last of them on a PSP, what was made faster, and the hot spots left."
 tags: [devtools, performance, layers]
-generated: { by: antigravity/gemini, at: 2026-12-10T20:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
 ---
 
 # Profiling: where a start's instructions go

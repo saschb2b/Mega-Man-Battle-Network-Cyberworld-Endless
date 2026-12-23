@@ -3,7 +3,7 @@ type: Process
 title: "Agent instructions by task"
 description: "Project rules, commands and verification steps selected by topic with `tools/guide.py`."
 tags: [project, testing, agents]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
 sources:
   - { resource: "AGENTS.md at 50257fabc", title: "Owner's instructions and verification table" }
   - { resource: "tools/guide.py" }
