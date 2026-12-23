@@ -432,6 +432,7 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 }
 
 const uint32_t *emu_video(void) { return threaded ? shown : video; }
+const PictureInk *emu_video_inks(void) { return emu_video(); }
 
 uint32_t emu_pictures(void) { return pictures; }
 

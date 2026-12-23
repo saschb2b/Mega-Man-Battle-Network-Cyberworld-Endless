@@ -46,7 +46,7 @@ bool ambush_enter(int t, bool there);
 bool ambush_speak(bool final);
 void ambush_stage(int phase, int t);
 void ambush_describe(FILE *f);
-void ambush_picture(uint32_t *pixels);
+void ambush_picture(void);
 void ambush_draw(int chat_top, int bar);
 void ambush_title(int depth);
 const char *ambush_words(bool final, const char *host);

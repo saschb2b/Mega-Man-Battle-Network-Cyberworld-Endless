@@ -212,3 +212,40 @@
      int i;
      int done = 0;
      int input_text_length = 32; // SDL_SendKeyboardText supports up to 32 characters per event
+--- a/src/video/SDL_blit_N.c
++++ b/src/video/SDL_blit_N.c
+@@ -2450,6 +2450,34 @@
+     int dstbpp = dstfmt->BytesPerPixel;
+     int c;
+ 
++#ifdef __PSP__
++    /* (Cyberworld Endless: 32 bits a pixel to a texture's 1555, the format
++     * SDL gives every picture with an alpha on a PSP. The loop below took 70
++     * instructions a pixel, half of the title's time.) */
++    if (srcbpp == 4 && dstbpp == 2 && srcfmt->Amask == 0xFF000000 && srcfmt->Gmask == 0x0000FF00 &&
++        dstfmt->Amask == 0x8000 && dstfmt->Bmask == 0x7C00 && dstfmt->Gmask == 0x03E0 && dstfmt->Rmask == 0x001F) {
++        const int red = srcfmt->Rmask == 0x00FF0000;   /* ARGB, else ABGR */
++        while (height--) {
++            const Uint32 *from = (const Uint32 *)src;
++            Uint16 *to = (Uint16 *)dst;
++            if (red) {
++                for (c = width; c; --c) {
++                    Uint32 p = *from++;
++                    *to++ = (Uint16)((p >> 16 & 0x8000) | (p << 7 & 0x7C00) | (p >> 6 & 0x03E0) | (p >> 19 & 0x001F));
++                }
++            } else {
++                for (c = width; c; --c) {
++                    Uint32 p = *from++;
++                    *to++ = (Uint16)((p >> 16 & 0x8000) | (p >> 9 & 0x7C00) | (p >> 6 & 0x03E0) | (p >> 3 & 0x001F));
++                }
++            }
++            src += width * 4 + srcskip;
++            dst += width * 2 + dstskip;
++        }
++        return;
++    }
++#endif
++
+ #if HAVE_FAST_WRITE_INT8
+     /* Blit with permutation: 4->4 */
+     if (srcbpp == 4 && dstbpp == 4 &&

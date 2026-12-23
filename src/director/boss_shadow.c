@@ -143,11 +143,11 @@ static int direction(void) {
 	return g->stand_x + g->stand_y <= g->x + g->y ? 1 : -1;
 }
 
-void ambush_picture(uint32_t *pixels) {
+void ambush_picture(void) {
 	if (!A.active || !seen.on_map || A.phase != ARENA_SEAL || A.t < 52 || A.t >= AMBUSH_LAND) return;
 	int d = direction(), x = mark().x - P.core_x + 13 * d;
 	int k = A.t < 72 ? A.t - 52 : A.t > AMBUSH_LAND - 20 ? AMBUSH_LAND - A.t : 20;
-	echo_rift(pixels, x - 30 * d, x + 30 * d, A.t % 64, k * 256 / 20, false, CORE_H);
+	echo_rift(emu_picture_pixels(), x - 30 * d, x + 30 * d, A.t % 64, k * 256 / 20, false, CORE_H);
 }
 
 static void host(SDL_Point p) {

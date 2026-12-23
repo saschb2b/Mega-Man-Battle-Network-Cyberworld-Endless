@@ -26,7 +26,6 @@ typedef struct {
 	const TileGrid *g;
 	TileFloor floor;
 	const void *ctx;
-	uint16_t *map;
 	TilePick *pick;   /* (look SEAM_ANY: not picked yet) */
 	bool *on;         /* on the floor: has a pair */
 	uint8_t *off;     /* how far its pair was seen from its neighbourhood, why, and its colours (tiles_pick_off, _why, _other) */
@@ -40,6 +39,9 @@ static void picked_close(Picked *p) {
 	free(p->off);
 	free(p->dirty);
 	free(p->whole);
+	p->pick = NULL;
+	p->on = NULL;
+	p->off = p->dirty = p->whole = NULL;
 }
 
 /* Their memory, none picked yet; false, and none held, where it ran out. */
@@ -58,11 +60,14 @@ static bool picked_open(Picked *p, size_t cells) {
 	return true;
 }
 
-/* Tile (tx, ty)'s four neighbours: left, above, right, below. */
-static void neighbours(const Picked *p, int tx, int ty, TileNeighbours *n) {
+/* Tile (tx, ty)'s neighbours: left, above, right, below (bit k of `ask`:
+ * the others SEAM_ANY). */
+#define ALL_SIDES 0xF
+static void neighbours(const Picked *p, int tx, int ty, unsigned ask, TileNeighbours *n) {
 	static const int d[4][2] = { { -1, 0 }, { 0, -1 }, { 1, 0 }, { 0, 1 } };
 	n->known = 0;
 	for (int k = 0; k < 4; ++k) {
+		if (!(ask >> k & 1)) { n->look[k] = SEAM_ANY; n->mask[k] = 0; n->side[k] = 0; continue; }
 		int x = tx + d[k][0], y = ty + d[k][1];
 		bool off = x < 0 || y < 0 || x >= p->g->tw || y >= p->g->th;
 		const TilePick *t = off ? NULL : &p->pick[y * p->g->tw + x];
@@ -74,42 +79,35 @@ static void neighbours(const Picked *p, int tx, int ty, TileNeighbours *n) {
 }
 
 static bool pick_one(Picked *p, int tx, int ty) {
-	size_t i = (size_t)ty * p->g->tw + tx, cells = (size_t)p->g->tw * p->g->th;
+	size_t i = (size_t)ty * p->g->tw + tx;
 	TileNeighbours n;
-	neighbours(p, tx, ty, &n);
+	neighbours(p, tx, ty, ALL_SIDES, &n);
 	p->pick[i] = (TilePick){ 0, 0, SEAM_VOID, 0, NULL };
 	bool on = tiles_pick(p->books, p->nbooks, p->g, tx, ty, p->floor, p->ctx, p->seams, &n, &p->pick[i]);
 	if (!on) p->pick[i] = (TilePick){ 0, 0, SEAM_VOID, 0, NULL };
-	p->map[i] = p->pick[i].e0;
-	p->map[cells + i] = p->pick[i].e1;
 	p->off[i] = (uint8_t)(tiles_pick_off | tiles_pick_why << 2 | tiles_pick_other << 5);
 	return on;
 }
 
-/* The sides (bit k: left, above, right, below) where tile (tx, ty) meets its
- * neighbour badly; with `seams`, only where no original map sets the two
- * side by side (the seams the tile test counts: the breaks in the picture
- * it counts in the picture itself, breaks.h). */
-static unsigned trouble(const Picked *p, int tx, int ty, bool seams) {
-	size_t i = (size_t)ty * p->g->tw + tx;
-	TileNeighbours n = { { 0 }, { 0 }, { 0 }, 0 };
-	neighbours(p, tx, ty, &n);
+/* Those of the sides `ask` (bit k: left, above, right, below) where tile
+ * (tx, ty) meets its neighbour badly; with `seams`, only where no original
+ * map sets the two side by side (the seams the tile test counts: the breaks
+ * in the picture it counts in the picture itself, breaks.h). */
+static unsigned trouble(const Picked *p, int tx, int ty, unsigned ask, bool seams) {
+	const TilePick *t = &p->pick[(size_t)ty * p->g->tw + tx];
+	TileNeighbours n;
+	neighbours(p, tx, ty, ask, &n);
+	if (seams) n.known = 0;
 	unsigned sides = 0;
-	for (int k = 0; k < 4; ++k) {
-		TileNeighbours one = { { SEAM_ANY, SEAM_ANY, SEAM_ANY, SEAM_ANY }, { 0 }, { 0 }, 0 };
-		one.look[k] = n.look[k];
-		one.mask[k] = n.mask[k];
-		one.side[k] = n.side[k];
-		one.known = seams ? 0 : n.known & 1u << k;
-		if (tiles_trouble(p->seams, p->pick[i].look, p->pick[i].mask, p->pick[i].side, &one)) sides |= 1u << k;
-	}
+	for (int k = 0; k < 4; ++k)
+		if (ask >> k & 1 && tiles_trouble_at(p->seams, t->look, t->mask, t->side, &n, k)) sides |= 1u << k;
 	return sides;
 }
 
 /* How many sides the tiles `at` (n of them) meet a neighbour badly on. */
 static int troubles(const Picked *p, const size_t *at, int n) {
 	int sum = 0;
-	for (int k = 0; k < n; ++k) sum += __builtin_popcount(trouble(p, (int)(at[k] % (size_t)p->g->tw), (int)(at[k] / (size_t)p->g->tw), false));
+	for (int k = 0; k < n; ++k) sum += __builtin_popcount(trouble(p, (int)(at[k] % (size_t)p->g->tw), (int)(at[k] / (size_t)p->g->tw), ALL_SIDES, false));
 	return sum;
 }
 
@@ -119,7 +117,7 @@ static int troubles(const Picked *p, const size_t *at, int n) {
 #define PANEL_MOST 32
 static bool take_up(Picked *p, int tx, int ty, uint8_t *up) {
 	int tw = p->g->tw, n = 0;
-	size_t cells = (size_t)tw * p->g->th, at[PANEL_MOST];
+	size_t at[PANEL_MOST];
 	TilePick was[PANEL_MOST];
 	panels_mark(p->g, tx, ty, up);
 	for (int y = ty - 4; y <= ty + 4; ++y)
@@ -144,8 +142,6 @@ static bool take_up(Picked *p, int tx, int ty, uint8_t *up) {
 		p->pick[at[k]] = was[k];
 		p->on[at[k]] = false;
 		p->off[at[k]] = 0;
-		p->map[at[k]] = was[k].e0;
-		p->map[cells + at[k]] = was[k].e1;
 	}
 	return false;
 }
@@ -153,7 +149,7 @@ static bool take_up(Picked *p, int tx, int ty, uint8_t *up) {
 /* How many of tile (tx, ty)'s pixels must be floor. */
 static int floor_px(const Picked *p, int tx, int ty) {
 	uint64_t must, never, deep;
-	tl_expect(p->g, tx, ty, p->floor, p->ctx, TILE_A, &must, &never, &deep);
+	tl_expect(&(TileSpot){ p->g, tx, ty, p->floor, p->ctx, TILE_A }, &must, &never, &deep);
 	return tl_popcount64(must);
 }
 
@@ -169,28 +165,39 @@ static bool on_floor(const Picked *p, int tx, int ty) {
 	return false;
 }
 
+/* Whether a tile at one of the grid's sides `cut` (bit k: left, above,
+ * right, below) is laid. */
+static bool rim_laid(const Picked *p, unsigned cut) {
+	int tw = p->g->tw, th = p->g->th;
+	for (int tx = 0; tx < tw; ++tx)
+		if ((cut & 2 && p->whole[tx]) || (cut & 8 && p->whole[(size_t)(th - 1) * tw + tx])) return true;
+	for (int ty = 0; ty < th; ++ty)
+		if ((cut & 1 && p->whole[(size_t)ty * tw]) || (cut & 4 && p->whole[(size_t)ty * tw + tw - 1])) return true;
+	return false;
+}
+
 /* The original's panels whole where the floor has them, then the rest
  * tile by tile; then each panel whose tiles meet those picked beside them
- * badly is tried tile by tile too (take_up). */
-static void lay_whole(Picked *p) {
+ * badly is tried tile by tile too (take_up). False, and nothing picked,
+ * where they are laid up to a side where the map is `cut` (rim_laid). */
+static bool lay_whole(Picked *p, unsigned cut) {
 	int tw = p->g->tw, th = p->g->th;
 	size_t cells = (size_t)tw * th;
 	panels_lay(p->books, p->nbooks, p->seams, p->g, p->floor, p->ctx, p->pick);
 	for (size_t i = 0; i < cells; ++i) p->whole[i] = p->pick[i].look != SEAM_ANY;
+	if (rim_laid(p, cut)) return false;
 	for (int ty = 0; ty < th; ++ty)
 		for (int tx = 0; tx < tw; ++tx) {
 			size_t i = (size_t)ty * tw + tx;
 			/* (thin books, a road's: off its floor nothing is picked alone,
 			 * where its rim came out as blocks of plain floor) */
 			if (!p->whole[i] && p->g->thin && !on_floor(p, tx, ty)) continue;
-			if (!p->whole[i]) { p->on[i] = pick_one(p, tx, ty); continue; }
-			p->map[i] = p->pick[i].e0;
-			p->map[cells + i] = p->pick[i].e1;
+			if (!p->whole[i]) p->on[i] = pick_one(p, tx, ty);
 		}
 	uint8_t *up = p->g->thin ? NULL : calloc(cells, 1);
 	for (int ty = 0; up && ty < th; ++ty)
 		for (int tx = 0; tx < tw; ++tx)
-			if (p->whole[ty * tw + tx] && trouble(p, tx, ty, false)) take_up(p, tx, ty, up);
+			if (p->whole[ty * tw + tx] && trouble(p, tx, ty, ALL_SIDES, false)) take_up(p, tx, ty, up);
 	free(up);
 	int whole = 0;
 	for (size_t i = 0; i < cells; ++i) {
@@ -199,6 +206,7 @@ static void lay_whole(Picked *p) {
 	}
 	tiles_stats.picks += whole;
 	tiles_stats.whole += whole;
+	return true;
 }
 
 /* (TileGrid.gaps_apart, TILES_GAPS_APART) The gaps one panel wide between two floors whose tiles, as picked,
@@ -289,7 +297,7 @@ static const TileCand *better_join(const Picked *p, int x, int y, const TileNeig
 			unsigned next = joined(p->seams, n, c->side, blank);
 			if (!improves(old->side, c->side, good, next)) continue;
 			if (c->mask != old->mask) {
-				if (!checked) tl_expect(p->g, x, y, p->floor, p->ctx, ob & 0x10 ? TILE_B : TILE_A, &must, &never, &deep);
+				if (!checked) tl_expect(&(TileSpot){ p->g, x, y, p->floor, p->ctx, ob & 0x10 ? TILE_B : TILE_A }, &must, &never, &deep);
 				checked = true;
 				if ((must & ~c->mask) || (never & c->mask)) continue;
 			}
@@ -315,15 +323,13 @@ static void refine(Picked *p) {
 			TilePick *old = &p->pick[i];
 			if (p->whole[i] || !old->mask || !old->side) continue;
 			TileNeighbours n;
-			neighbours(p, x, y, &n);
+			neighbours(p, x, y, ALL_SIDES, &n);
 			for (int k = 0; k < 4; ++k) if (!n.mask[k]) n.side[k] = blank[0];
 			unsigned good = joined(p->seams, &n, old->side, blank[0]);
 			if (good == n.known) continue;
 			const TileCand *c = better_join(p, x, y, &n, good, blank[0], &p->off[i]);
 			if (!c) continue;
 			*old = (TilePick){ c->e0, c->e1, c->e0, c->mask, c->side };
-			p->map[i] = c->e0;
-			p->map[i + tw * th] = c->e1;
 		}
 }
 
@@ -337,7 +343,7 @@ static int relax_pass(Picked *p, int tw, int th) {
 			size_t i = (size_t)ty * tw + tx;
 			if (!p->dirty[i] || !p->on[i]) continue;
 			p->dirty[i] = 0;
-			unsigned sides = trouble(p, tx, ty, false);
+			unsigned sides = trouble(p, tx, ty, ALL_SIDES, false);
 			/* the tile, then the neighbours it meets badly */
 			for (int k = 0; sides && k < 5; ++k) {
 				if (k && !(sides >> (k - 1) & 1)) continue;
@@ -357,30 +363,151 @@ static int relax_pass(Picked *p, int tw, int th) {
 	return changed;
 }
 
-static void pick_all(const TileBook *books, int nbooks, const TileSeams *seams, const TileGrid *g,
-	TileFloor floor, const void *ctx, uint16_t *map, uint8_t *left) {
-	int tw = g->tw, th = g->th;
-	size_t cells = (size_t)tw * th;
-	Picked p = { books, nbooks, seams, g, floor, ctx, map, NULL, NULL, NULL, NULL, NULL };
-	memset(map, 0, cells * 2 * sizeof *map);   /* (off the floor a tile keeps nothing) */
-	memset(left, 0, cells);
-	if (!picked_open(&p, cells)) return;   /* (no memory: a map of nothing) */
-	tiles_keep_begin(g, floor, ctx, true);
-	lay_whole(&p);
+/* ---- a floor's own stretch of the map ---- */
+
+/* The panels a floor has: the first and the last of A, of B, of A + B
+ * (across the screen) and of B - A (down it). None: a0 past a1. */
+typedef struct { int a0, a1, b0, b1, s0, s1, d0, d1; } Reach;
+
+static void reach_to(Reach *r, int a, int b) {
+	if (a < r->a0) r->a0 = a;
+	if (a > r->a1) r->a1 = a;
+	if (b < r->b0) r->b0 = b;
+	if (b > r->b1) r->b1 = b;
+	if (a + b < r->s0) r->s0 = a + b;
+	if (a + b > r->s1) r->s1 = a + b;
+	if (b - a < r->d0) r->d0 = b - a;
+	if (b - a > r->d1) r->d1 = b - a;
+}
+
+/* A floor, each panel of the map asked once, and the panels it has */
+typedef struct { TileFloor floor; const void *ctx; int A0, B0, w, h; uint8_t *of; Reach has; } Asked;
+
+_Static_assert(TILE_ROAD < 256, "a panel's floor in a byte");
+static bool asked_open(Asked *f, const TileGrid *g, TileFloor floor, const void *ctx) {
+	*f = (Asked){ .floor = floor, .ctx = ctx, .has = { INT_MAX, INT_MIN, INT_MAX, INT_MIN, INT_MAX, INT_MIN, INT_MAX, INT_MIN } };
+	tl_panels_box(g, 1, &f->A0, &f->B0, &f->w, &f->h);
+	f->of = malloc((size_t)f->w * f->h);
+	if (!f->of) return false;
+	for (int i = 0; i < f->w * f->h; ++i) {
+		int a = f->A0 + i % f->w, b = f->B0 + i / f->w, panel = floor(a, b, ctx);
+		f->of[i] = (uint8_t)panel;
+		if (TILE_MATERIAL(panel)) reach_to(&f->has, a, b);
+	}
+	return true;
+}
+
+static int asked_floor(int A, int B, const void *ctx) {
+	const Asked *f = ctx;
+	unsigned x = (unsigned)(A - f->A0), y = (unsigned)(B - f->B0);
+	return x < (unsigned)f->w && y < (unsigned)f->h ? f->of[y * (unsigned)f->w + x] : f->floor(A, B, f->ctx);
+}
+
+/* The tiles of the map [x0, x1) x [y0, y1) that a floor can show on: those
+ * whose own panel is floor or beside one, and `around` tiles more, where a
+ * border's art goes on (panels_lay.c) and a tile of nothing ends it. A
+ * floor in pieces is picked a dozen times over, a dozen panels of it at a
+ * time: each on its own stretch, not on the map's fifteen thousand tiles. */
+typedef struct { int x0, y0, x1, y1; } Stretch;
+#define AROUND 4
+
+static int within(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+static Stretch stretch_of(const TileGrid *g, const Reach *r, int around) {
+	/* (from the panel up and left of the first to the far corner of the one
+	 * past the last, as tile_class has a tile's middle) */
+	int u = g->ex + g->ey + g->tw * 4 - 4, v = (g->ey - g->ex) / 2 + g->th * 4 - 4;
+	return (Stretch){ within(tl_floor_shift(u + 32 * (r->s0 - 2), 3) - around, 0, g->tw), within(tl_floor_shift(v + 16 * (r->d0 - 3), 3) - around, 0, g->th),
+		within(tl_floor_shift(u + 32 * (r->s1 + 4), 3) + 1 + around, 0, g->tw), within(tl_floor_shift(v + 16 * (r->d1 + 3), 3) + 2 + around, 0, g->th) };
+}
+
+/* Grid g's stretch `at` as a grid of its own: its tiles lie among the
+ * panels as they do on the map. The panels to lay are its tiles' and the
+ * floor's, with those beside them, as far as the map has them laid: past its
+ * edge they show nothing, and decide with the rest what suits beside them. */
+static TileGrid stretch_grid(const TileGrid *g, const Stretch *at, const Reach *r) {
+	TileGrid own = *g;
+	own.tw = at->x1 - at->x0;
+	own.th = at->y1 - at->y0;
+	own.x0 += at->x0;
+	own.y0 += at->y0;
+	int across = 4 * at->x0 + 2 * (own.tw - g->tw), down = 8 * at->y0 + 4 * (own.th - g->th);   /* (its middle from the map's, in world units) */
+	own.ex -= across - down;
+	own.ey -= across + down;
+	int A0, B0, w, h, oA, oB, ow, oh;
+	tl_panels_box(g, 0, &A0, &B0, &w, &h);
+	tl_panels_box(&own, 0, &oA, &oB, &ow, &oh);
+	int a0 = within(r->a0 - 1, A0, oA), b0 = within(r->b0 - 1, B0, oB);
+	own.laid.A0 = a0;
+	own.laid.B0 = b0;
+	own.laid.w = within(r->a1 + 2, oA + ow, A0 + w) - a0;
+	own.laid.h = within(r->b1 + 2, oB + oh, B0 + h) - b0;
+	return own;
+}
+
+/* The tiles of `map` (both layers, `left` beside them) where p's grid lies
+ * on grid g, as picked. */
+static void picks_out(const Picked *p, const TileGrid *g, const Stretch *at, uint16_t *map, uint8_t *left) {
+	size_t cells = (size_t)g->tw * g->th;
+	for (int ty = 0, i = 0; ty < p->g->th; ++ty)
+		for (int tx = 0; tx < p->g->tw; ++tx, ++i) {
+			size_t to = (size_t)(at->y0 + ty) * g->tw + at->x0 + tx;
+			map[to] = p->pick[i].e0;
+			map[cells + to] = p->pick[i].e1;
+			left[to] = (uint8_t)(trouble(p, tx, ty, 1u << 2 | 1u << 3, true) >> 2 | p->off[i] << 2);   /* (off: bits 2-3, why: 4-6, other: 7) */
+		}
+}
+
+/* The tiles of grid g's stretch `at` picked into `map` and `left`, both of
+ * g's size, `own` the stretch as a grid; false, and nothing picked, where
+ * something is laid up to a rim of it that is not the map's. */
+static bool pick_stretch(Picked *p, const TileGrid *g, const Stretch *at, const TileGrid *own, uint16_t *map, uint8_t *left) {
+	p->g = own;
+	if (!picked_open(p, (size_t)own->tw * own->th)) return true;   /* (no memory: a map of nothing) */
+	tiles_keep_books(p->books, p->nbooks, own);
+	if (!lay_whole(p, (at->x0 > 0) | (at->y0 > 0) << 1 | (at->x1 < g->tw) << 2 | (at->y1 < g->th) << 3)) {
+		picked_close(p);
+		return false;
+	}
 	TileStats first = tiles_stats;   /* (the passes below would count twice) */
 	for (int pass = 0; pass < PASSES; ++pass)
-		if (!relax_pass(&p, tw, th)) break;
-	gaps_apart(&p);
-	refine(&p);
-	if (g->circuit) circuit_fit(g, floor, ctx, p.pick, map);
+		if (!relax_pass(p, own->tw, own->th)) break;
+	gaps_apart(p);
+	refine(p);
+	if (own->circuit) circuit_fit(own, p->floor, p->ctx, p->pick);
 	tiles_stats = first;
-	for (int ty = 0; ty < th; ++ty)
-		for (int tx = 0; tx < tw; ++tx) {
-			unsigned sides = trouble(&p, tx, ty, true);
-			left[ty * tw + tx] = (uint8_t)((sides >> 2 & 1) | (sides >> 3 & 1) << 1 | p.off[ty * tw + tx] << 2);   /* (off: bits 2-3, why: 4-6, other: 7) */
-		}
-	picked_close(&p);
-	tiles_keep_end();
+	picks_out(p, g, at, map, left);
+	picked_close(p);
+	return true;
+}
+
+/* A whole floor picked into `map` and `left`; the stretch of them it lies
+ * on (off it they hold nothing). */
+static Stretch pick_all(const TileBook *books, int nbooks, const TileSeams *seams, const TileGrid *g,
+	TileFloor floor, const void *ctx, uint16_t *map, uint8_t *left) {
+	size_t cells = (size_t)g->tw * g->th;
+	memset(map, 0, cells * 2 * sizeof *map);
+	memset(left, 0, cells);
+	Asked f;
+	Picked p = { .books = books, .nbooks = nbooks, .seams = seams, .floor = floor, .ctx = ctx };
+	Stretch at = { 0, 0, g->tw, g->th };
+	if (!asked_open(&f, g, floor, ctx)) {   /* (no memory for it: asked again and again, the whole map) */
+		pick_stretch(&p, g, &at, g, map, left);
+		return at;
+	}
+	p.floor = asked_floor;
+	p.ctx = &f;
+	const Reach *has = &f.has;
+	if (g->circuit) pick_stretch(&p, g, &at, g, map, left);
+	/* (further out where the art goes on that far, at last to the map's edges) */
+	for (int around = AROUND; !g->circuit; around *= 3) {
+		at = has->a0 <= has->a1 ? stretch_of(g, has, around) : (Stretch){ 0, 0, 0, 0 };
+		if (at.x0 >= at.x1 || at.y0 >= at.y1) break;   /* (no floor on it) */
+		TileGrid own = stretch_grid(g, &at, has);
+		if (pick_stretch(&p, g, &at, &own, map, left)) break;
+	}
+	free(f.of);
+	return at;
 }
 
 /* Where pieces stand apart, the floor in pieces: each piece (its TILE_APART
@@ -538,18 +665,7 @@ static void label_from(Pieces *p, size_t i, uint8_t open, uint8_t l, int *queue)
 /* Labels the floor's pieces; how many apart from the rest it found: the
  * rooms, then the roads (from p->roads), each joined to its own kind. */
 static int label_pieces(const TileGrid *g, Pieces *p) {
-	int phase, A, B, A1 = INT_MIN, B1 = INT_MIN;
-	p->A0 = p->B0 = INT_MAX;
-	for (int k = 0; k < 4; ++k) {   /* the map's corners reach furthest */
-		tile_class(g, k & 1 ? g->tw - 1 : 0, k & 2 ? g->th - 1 : 0, &phase, &A, &B);
-		if (A < p->A0) p->A0 = A;
-		if (B < p->B0) p->B0 = B;
-		if (A > A1) A1 = A;
-		if (B > B1) B1 = B;
-	}
-	p->A0 -= 1; p->B0 -= 1;   /* (a tile looks a panel further) */
-	p->w = A1 + 2 - p->A0;
-	p->h = B1 + 2 - p->B0;
+	tl_panels_box(g, 1, &p->A0, &p->B0, &p->w, &p->h);   /* (a tile looks a panel further) */
 	size_t n = (size_t)p->w * p->h;
 	p->label = calloc(n, 1);
 	int *queue = malloc(n * sizeof *queue), pieces = 0;
@@ -594,7 +710,7 @@ typedef struct {
 /* Draw a road or a walkway from its own maps where it has them. Their
  * side faces can be shallower than the framed squares'. Use one plane
  * per piece so two pieces can share a tile. */
-static void pick_piece(const Stack *s, const TileBook *books, int nbooks, const TileSeams *seams) {
+static Stretch pick_piece(const Stack *s, const TileBook *books, int nbooks, const TileSeams *seams) {
 	TileGrid grid = *s->g;
 	grid.single = true;
 	bool road = s->view->under;
@@ -606,7 +722,7 @@ static void pick_piece(const Stack *s, const TileBook *books, int nbooks, const 
 		grid.face = books[0].face;
 		grid.hang = books[0].hang;
 	}
-	pick_all(books, nbooks, seams, &grid, pieces_floor, s->view, s->one, s->one_left);
+	return pick_all(books, nbooks, seams, &grid, pieces_floor, s->view, s->one, s->one_left);
 }
 
 /* Whether a road's tile at (tx, ty) is its own to draw: in a panel of its
@@ -706,7 +822,9 @@ static void stacked_seams(const TileGrid *g, const uint8_t *stacked, uint8_t *le
 void tilemap_pick(const TileBook *books, int nbooks, const TileSeams *seams, const TileGrid *g,
 	TileFloor floor, const void *ctx, uint16_t *map, uint8_t *left) {
 	if (!g->apart && !g->nroads) {
+		tiles_keep_begin(true);
 		pick_all(books, nbooks, seams, g, floor, ctx, map, left);
+		tiles_keep_end();
 		return;
 	}
 	/* Each piece as if no other floor were there, then the rest of the
@@ -732,6 +850,7 @@ void tilemap_pick(const TileBook *books, int nbooks, const TileSeams *seams, con
 	Pieces laid = all, view = all;   /* the pieces laid so far, the next one */
 	laid.lo = FIRST_PIECE; laid.hi = FIRST_PIECE - 1;
 	Stack stack = { g, &all, &view, &laid, map, one, left, one_left, stacked };
+	tiles_keep_begin(true);
 	for (int k = 0; k <= pieces; ++k) {
 		int l = k < pieces ? FIRST_PIECE + k : REST;
 		view.lo = view.hi = l;
@@ -742,12 +861,13 @@ void tilemap_pick(const TileBook *books, int nbooks, const TileSeams *seams, con
 		view.under = road;
 		if (l == REST && g->plain_ends && g->square_pads && (g->rules & LAY_ROOMS_OVER))
 			view.square = g->rules & LAY_PADS_WHOLE ? WHOLE_PADS : SHORT_GAPS;
-		pick_piece(&stack, books, nbooks, seams);
-		for (int ty = 0; ty < g->th; ++ty)
-			for (int tx = 0; tx < g->tw; ++tx) road ? stack_road(&stack, tx, ty) : stack_tile(&stack, tx, ty);
+		Stretch at = pick_piece(&stack, books, nbooks, seams);
+		for (int ty = at.y0; ty < at.y1; ++ty)
+			for (int tx = at.x0; tx < at.x1; ++tx) road ? stack_road(&stack, tx, ty) : stack_tile(&stack, tx, ty);
 		if (l != REST) laid.hi = l;
 		else laid.lo = REST;
 	}
+	tiles_keep_end();
 	stacked_seams(g, stacked, left);
 	free(one);
 	free(one_left);

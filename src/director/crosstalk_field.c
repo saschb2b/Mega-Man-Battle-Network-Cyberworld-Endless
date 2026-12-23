@@ -3,6 +3,7 @@
 #include "crosstalk_state.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "bn6_fields.h"
 #include "director.h"
@@ -11,20 +12,23 @@
 #include "gba_tiles.h"
 #include "net_crosstalk.h"
 #include "netmap.h"
+#include "picture_ink.h"
 #include "platform.h"
 
-#define RGB(r,g,b) (0xff000000u | (uint32_t)(b) << 16 | (uint32_t)(g) << 8 | (uint32_t)(r))
+#define RGB(r,g,b) picture_ink(0xff000000u | (uint32_t)(b) << 16 | (uint32_t)(g) << 8 | (uint32_t)(r))
 #define ICE RGB(79,248,255)
 #define ROSE RGB(255,123,223)
 #define LIGHT RGB(255,255,210)
 #define GOLD RGB(255,196,63)
 
+enum { SKY_W = 128 };
+enum { FLOOR = 1, VOID = 3 };   /* gba_field_mask's */
 static struct {
-	int x, y, len, tick;
+	int x, y, len, tick;   /* the bridge's foot on the frame, its length, the clock */
+	_Alignas(4) uint8_t mask[EMU_W * EMU_H];
 	bool visible;
-	uint8_t mask[EMU_W * EMU_H];
 	int sky_phase;
-	uint32_t sky_tile[64][128];
+	PictureInk sky_tile[64][SKY_W + 4];   /* (its first four columns again at the end) */
 } scene = { .sky_phase = -1 };
 
 void radio_field_reset(void) { scene.visible = false; }
@@ -66,11 +70,11 @@ void radio_field_update(void) {
 
 /* Staggered repeat like the moving net backdrops. A pair of columns
  * fills a 128 by 64 repeat. Each packet lights the three arcs in turn. */
-static uint32_t sky_texel(int u, int ty, int phase) {
+static PictureInk sky_texel(int u, int ty, int phase) {
 	int v = (ty - (u >> 6) * 32) & 63;
 	int dx = abs((u & 63) - 32), dy = abs(v - 32);
 	int r = dx * dx + dy * dy;
-	uint32_t dark = RGB(13, 14, 69);
+	PictureInk dark = RGB(13, 14, 69);
 	if (dx > 22 || dy > 21) return dark;
 	if (dy <= 3 && dx >= 17) {
 		if (dx + dy > 23) return dark;
@@ -80,7 +84,7 @@ static uint32_t sky_texel(int u, int ty, int phase) {
 	if (r > 355) return dx + dy < 25 ? RGB(50, 69, 183) : dark;
 	if (r > 305) return dark;
 	if (r > 250) return v < 32 ? RGB(54, 57, 178) : RGB(39, 39, 141);
-	uint32_t inside = RGB(26, 28, 109);
+	PictureInk inside = RGB(26, 28, 109);
 	int up = 40 - v;
 	if (up * up + dx * dx <= 6) return RGB(118, 181, 255);
 	if (up < 4 || dx > up) return inside;
@@ -96,24 +100,24 @@ static void sky_cache_update(void) {
 	if (phase == scene.sky_phase) return;
 	scene.sky_phase = phase;
 	for (int ty = 0; ty < 64; ++ty)
-		for (int u = 0; u < 128; ++u) scene.sky_tile[ty][u] = sky_texel(u, ty, phase);
+		for (int u = 0; u < SKY_W + 4; ++u) scene.sky_tile[ty][u] = sky_texel(u & (SKY_W - 1), ty, phase);
 }
 
 /* Rings of light in the three floor panels. The field mask keeps the
  * player and the native sprites in front of the light. */
-static uint32_t pad(int i, int a, int b, uint32_t base) {
+static PictureInk pad(int i, int a, int b, PictureInk base) {
 	int radius = a * a + b * b;
 	if (radius > 210) return base;
 	int lane = CT.cursor < 0 ? 0 : i - CT.cursor;
 	if (lane < 0) lane += 3;
-	uint32_t hi = lane == 1 ? ICE : lane == 2 ? ROSE : GOLD;
+	PictureInk hi = lane == 1 ? ICE : lane == 2 ? ROSE : GOLD;
 	if (radius > 168) return RGB(40, 50, 105);
 	if (radius > 104) return ((a + b + scene.tick / 2) & 31) < 6 ? LIGHT : hi;
 	if (radius < 26) return i == CT.cursor ? LIGHT : hi;
 	return RGB(53, 65, 138);
 }
 
-static uint32_t line_ink(int line, int u, int v, int d, uint32_t base) {
+static PictureInk line_ink(int line, int u, int v, int d, PictureInk base) {
 	if (line == CT_LOOP) {
 		if (!CT.relays || CT.relays == 3)
 			return !d && ((u - v) & 7) < 5 ? RGB(80, 120, 171) : base;
@@ -132,29 +136,21 @@ static uint32_t line_ink(int line, int u, int v, int d, uint32_t base) {
 	return line == CT_CYAN ? RGB(0, 232, 255) : line == CT_PINK ? RGB(255, 92, 175) : GOLD;
 }
 
-/* In visiting order the floor carries a blue and a pink line out,
- * then carries both back to the central switch. The bridge feed is
- * dark until the two relays have answered. */
-static uint32_t trace(int u, int v, uint32_t base) {
-	const Room *r = &layer.rooms[CT_BANK];
-	int x = r->ax + ((v + 4112) / 32 - 128), y = r->y - 1 - ((u + 4096) / 32 - 128);
-	if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return base;
-	int a = ((v + 16) & 31) - 16, b = 16 - (u & 31);
-	if (CT.chosen < 0 && x + y == 66 && x >= 32 && x <= 34) return pad(x - 32, a, b, base);
-	int tile = ct_tracks[y][x];
-	if (!tile) return base;
+/* A panel with a line, and a pixel (a, b) from its centre. In visiting
+ * order the floor carries a blue and a pink line out, then carries both
+ * back to the central switch. The bridge feed is dark until the two relays
+ * have answered. */
+static PictureInk trace(int tile, bool hub, int a, int b, int u, int v, PictureInk base) {
 	bool across = tile & (a < 0 ? 4 : 1), along = tile & (b < 0 ? 8 : 2);
 	int d = across ? abs(b) : 99;
 	if (along && abs(a) < d) d = abs(a);
 	if (d > 3) return base;
-	int line = tile >> 4;
-	if (x == layer.rooms[CT_HUB].ax && y == layer.rooms[CT_HUB].ay)
-		line = a < 0 && abs(a) > b ? CT_GOLD : b > a ? CT_CYAN : CT_PINK;
+	int line = hub ? a < 0 && abs(a) > b ? CT_GOLD : b > a ? CT_CYAN : CT_PINK : tile >> 4;
 	return line_ink(line, u, v, d, base);
 }
 
 /* Distances along and across the bridge, in the floor's world units. */
-static uint32_t deck(int u, int v) {
+static PictureInk deck(int u, int v) {
 	int d = abs(v);
 	if (d == 15 || d == 16) return LIGHT;
 	if (d == 14) return GOLD;
@@ -170,11 +166,11 @@ static unsigned mod96(unsigned n) {
 	return (q - ((q * 43691u) >> 17) * 3u) * 32u + (n & 31u);
 }
 
-static uint32_t signals(int u, int v, uint32_t back) {
+static PictureInk signals(int u, int v, PictureInk back) {
 	int left = scene.len - u;
 	int d = abs(v) - (left < 32 ? (22 * left) >> 5 : 22);
 	if (abs(d) > 5) return back;
-	uint32_t color = v < 0 ? ICE : ROSE;
+	PictureInk color = v < 0 ? ICE : ROSE;
 	int pos = (int)mod96((unsigned)(2 * scene.tick - (v < 0 ? 0 : (28 * (left < 32 ? left : 32)) >> 5) + 384));
 	int dist = (pos - u + 384) >= 0 ? (int)mod96((unsigned)(pos - u + 384)) : (pos - u + 384) % 96;
 	if (dist < 18 && abs(d) <= (18 - dist) / 4) return dist < 6 ? LIGHT : color;
@@ -185,7 +181,7 @@ static uint32_t signals(int u, int v, uint32_t back) {
 
 /* Within the span, the dotted lines give way to the rising deck and
  * the two signals along its rails. */
-static uint32_t bridge(int u, int v, uint32_t back) {
+static PictureInk bridge(int u, int v, PictureInk back) {
 	int d = abs(v);
 	if (CT.relays != 3 || u >= CT.built) {
 		if ((u & 15) < 5 && (v == 0 || d == 12))
@@ -201,29 +197,100 @@ static uint32_t bridge(int u, int v, uint32_t back) {
 	return signals(u, v, back);
 }
 
-static uint32_t surface(int x, int dy, const uint32_t *sky_row, int u_off, bool space, uint32_t base) {
-	int dx = x - scene.x;
-	int u = (dx - 2 * dy + 1024) / 2 - 512, v = dx - u;
-	bool span = u >= 0 && u < scene.len;
-	if (!space && !(span && v >= -18 && v <= 27)) return trace(u, v, base);
-	uint32_t back = sky_row[(x + u_off) & 127];
-	return span && abs(v) < 29 ? bridge(u, v, back) : back;
+/* The floor's place (u, v), u along the bridge and v across it, shows
+ * u + v pixels right of the bridge's foot and (u + v) / 2 - u below it: one
+ * pixel for each. So what is drawn on the floor is drawn along v, from
+ * `from` to `to` or as much of it as the frame has. */
+typedef struct { int u, from, to; } Strip;
+
+static Strip strip_at(int u, int from, int to) {
+	int left = -scene.x - u, top = u - 2 * scene.y;   /* the v of the frame's first column, and of its first row */
+	if (from < left) from = left;
+	if (from < top) from = top;
+	if (to > left + EMU_W - 1) to = left + EMU_W - 1;
+	if (to > top + 2 * EMU_H - 1) to = top + 2 * EMU_H - 1;
+	return (Strip){ u, from, to };
 }
 
-void director_radio_frame(uint32_t *pixels) {
+static int pixel_at(int u, int v) { return (scene.y + ((u + v) >> 1) - u) * EMU_W + scene.x + u + v; }
+
+/* The three pads, while a line is still to choose */
+static void draw_pad(PictureInk *px, int i, int u0, int v0) {
+	for (int b = -14; b <= 14; ++b) {
+		Strip s = strip_at(u0 - b, v0 - 14, v0 + 14);
+		for (int v = s.from; v <= s.to; ++v) {
+			int at = pixel_at(s.u, v);
+			if (scene.mask[at] == FLOOR) px[at] = pad(i, v - v0, b, px[at]);
+		}
+	}
+}
+
+/* A panel's arms of a line, seven pixels wide, no pixel beside them asked for */
+static void draw_line(PictureInk *px, int tile, bool hub, int u0, int v0) {
+	for (int b = -15; b <= 16; ++b) {
+		bool along = tile & (b < 0 ? 8 : 2), across = abs(b) <= 3;
+		int from = across && (tile & 4) ? -16 : along ? -3 : 0, to = across && (tile & 1) ? 15 : along ? 3 : -1;
+		Strip s = strip_at(u0 - b, v0 + from, v0 + to);
+		for (int v = s.from; v <= s.to; ++v) {
+			int at = pixel_at(s.u, v);
+			if (scene.mask[at] == FLOOR) px[at] = trace(tile, hub, v - v0, b, s.u, v, px[at]);
+		}
+	}
+}
+
+static void floor_lines(PictureInk *px) {
+	const Room *bank = &layer.rooms[CT_BANK], *hub = &layer.rooms[CT_HUB];
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) {
+			bool choice = CT.chosen < 0 && x + y == 66 && x >= 32 && x <= 34;
+			if (!ct_tracks[y][x] && !choice) continue;
+			/* (its centre, and whether its 64 by 32 pixels touch the frame) */
+			int u = (bank->y - 1 - y) * 32 + 16, v = (x - bank->ax) * 32;
+			int right = scene.x + u + v, down = scene.y + (v - u) / 2;
+			if (right < -32 || right > EMU_W + 32 || down < -17 || down > EMU_H + 17) continue;
+			if (choice) draw_pad(px, x - 32, u, v);
+			else draw_line(px, ct_tracks[y][x], x == hub->ax && y == hub->ay, u, v);
+		}
+}
+
+/* The bridge over the void, and over the edge of the floor it lands on */
+static void draw_bridge(PictureInk *px, int sky_at, int down) {
+	for (int u = 0; u < scene.len; ++u) {
+		Strip s = strip_at(u, -28, 28);
+		for (int v = s.from; v <= s.to; ++v) {
+			int at = pixel_at(u, v), m = scene.mask[at];
+			if (m != VOID && (m != FLOOR || v < -18 || v > 27)) continue;
+			int x = scene.x + u + v, y = scene.y + ((u + v) >> 1) - u;
+			px[at] = bridge(u, v, scene.sky_tile[(y + down) & 63][(x + sky_at) & (SKY_W - 1)]);
+		}
+	}
+}
+
+/* The void: the sky, the mask asked four pixels at a time */
+static void draw_sky(PictureInk *px, int sky_at, int down) {
+	const uint8_t *mask = scene.mask;
+	for (int y = 0; y < EMU_H; ++y) {
+		const PictureInk *sky = scene.sky_tile[(y + down) & 63];
+		for (int x = 0; x < EMU_W; x += 4, px += 4, mask += 4) {
+			uint32_t other;
+			memcpy(&other, __builtin_assume_aligned(mask, 4), sizeof other);
+			other ^= VOID * 0x01010101u;   /* (a byte of 0 for each pixel of the void) */
+			const PictureInk *from = sky + ((x + sky_at) & (SKY_W - 1));
+			if (!other) { px[0] = from[0]; px[1] = from[1]; px[2] = from[2]; px[3] = from[3]; }
+			else if ((other - 0x01010101u) & ~other & 0x80808080u)
+				for (int i = 0; i < 4; ++i) if (!(other >> 8 * i & 0xFFu)) px[i] = from[i];
+		}
+	}
+}
+
+void director_radio_frame(void) {
 	if (!scene.visible || !CT.here) return;
 	int cover = director_cover();
 	if (cover != COVER_NONE && cover != COVER_CHAT && cover != COVER_CARD) return;
 	sky_cache_update();
-	int u_off = -(scene.tick >> 1), v_off = scene.tick >> 2;
-	for (int y = 0; y < EMU_H; ++y) {
-		const uint32_t *sky_row = scene.sky_tile[(y + v_off) & 63];
-		int dy = y - scene.y, base_k = y * EMU_W;
-		const uint8_t *mrow = scene.mask + base_k;
-		uint32_t *prow = pixels + base_k;
-		for (int x = 0; x < EMU_W; ++x) {
-			int m = mrow[x];
-			if (m == 1 || m == 3) prow[x] = surface(x, dy, sky_row, u_off, m == 3, prow[x]);
-		}
-	}
+	PictureInk *px = emu_picture_inks();
+	int sky_at = -(scene.tick >> 1), down = scene.tick >> 2;
+	draw_sky(px, sky_at, down);
+	floor_lines(px);
+	draw_bridge(px, sky_at, down);
 }

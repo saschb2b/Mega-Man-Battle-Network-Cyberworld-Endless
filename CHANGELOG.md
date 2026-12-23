@@ -146,6 +146,12 @@ Lan's friends come along.
   BN6's sound engine there. Every area, fight and chip is still in. Dad's
   night at SciLab and the jump into the Net keep their speed on it, in
   light that's a little coarser.
+- **The PSP got a lot quicker.** A new area could keep you waiting for more
+  than a minute there. Now it's about 12 seconds, and 2 for the next layer
+  of the same area. The title, Glitch layers and Crosstalk layers run at
+  full speed. That's measured in PPSSPP, so a real PSP may take a bit
+  longer. And the words we add to the map and the menus were never drawn
+  on a PSP. You can read them now.
 - **No more little hitches while you explore.** The next layer was built
   the moment you stepped on the exit pad, so the picture and the music
   stood still before MegaMan even jacked out. He jacks out first now, the

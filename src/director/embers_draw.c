@@ -40,9 +40,12 @@ void area_embers_update(void) {
 
 /* Whether the frame shows the world at a pixel, by the core's layer tags
  * (emu_picture.c); a core without them has the HP's corner alone */
-static bool world(uint32_t tag, int x, int y) {
-	unsigned of = tag >> 24;
-	return !((of & 0x08) && !(of >> 4 & 3)) && (x >= HP_W || y >= HP_H);
+static bool world(int x, int y) {
+#ifndef CW_GPSP
+	unsigned of = emu_video()[y * EMU_W + x] >> 24;
+	if ((of & 0x08) && !(of >> 4 & 3)) return false;
+#endif
+	return x >= HP_W || y >= HP_H;
 }
 
 static uint32_t mix(uint32_t under, uint32_t over, int strength) {
@@ -54,8 +57,9 @@ static uint32_t mix(uint32_t under, uint32_t over, int strength) {
 	return out;
 }
 
-void director_embers(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
+void director_embers(uint8_t *hud) {
 	if (!air.e.strength || air.frame != D.frame) return;
+	PictureInk *px = emu_picture_inks();
 	const uint8_t *look = R.data + rom_off(get32(R.data + rom_off(BN6_EMBERS_LOOKS) + 4 * (uint32_t)(air.e.flown / LOOK_FRAMES % LOOKS)));
 	const uint8_t *tiles = R.data + rom_off(BN6_EMBERS_TILES);
 	uint32_t colour[16];
@@ -69,8 +73,8 @@ void director_embers(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
 		for (int i = 0; i < TILE * TILE; ++i) {
 			int x = left + i % TILE, y = top + i / TILE, at = y * EMU_W + x;
 			int c = tiles[tile * TILE_BYTES + i / 2] >> (i & 1) * 4 & 15;
-			if (!c || (unsigned)x >= EMU_W || (unsigned)y >= EMU_H || !world(tags[at], x, y)) continue;
-			px[at] = mix(px[at], colour[c], air.e.strength);
+			if (!c || (unsigned)x >= EMU_W || (unsigned)y >= EMU_H || !world(x, y)) continue;
+			px[at] = picture_ink(mix(picture_colour(px[at]), colour[c], air.e.strength));
 			if (hud) hud[at] = 1;
 		}
 	}

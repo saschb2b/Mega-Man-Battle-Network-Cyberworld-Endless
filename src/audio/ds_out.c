@@ -12,35 +12,47 @@
 #define OUT_CUT 0.945        /* the filter's edge, of the DS's half rate */
 #define OUT_SHAPE 6.0        /* a Kaiser window's */
 #define FILTER_ONE 14        /* its coefficients' point */
+#define OUT_TERMS 20         /* the window's sum has at most */
 #define RAMP (DS_FULL / 480) /* a sample's step of the gain at most: 10 ms from none to all */
 #define SILENT_TICKS 3       /* in a row: the last of a wave is out, and through the filter */
 
 static int16_t filter[OUT_PHASES][DS_TAPS];
 
-/* I0, for the window */
+/* I0, for the window: a sum over (x / 2)^2k / k!^2, up to a term that adds
+ * nothing. `over` keeps 1 / k^2: a PSP divides a double in software. */
 static double bessel(double x) {
-	double sum = 1, term = 1;
-	for (int k = 1; k < 20; ++k) {
-		term *= x * x / (4.0 * k * k);
+	static double over[OUT_TERMS + 1];
+	double sum = 1, term = 1, quarter = x * x / 4;
+	for (int k = 1; k <= OUT_TERMS; ++k) {
+		if (!over[k]) over[k] = 1.0 / (k * k);
+		term *= quarter * over[k];
+		if (sum + term == sum) break;
 		sum += term;
 	}
 	return sum;
 }
 
+/* What `x` samples from a sample's place takes of it */
+static double tap_at(double x) {
+	const double pi = 3.14159265358979323846, at = x / (DS_TAPS / 2);
+	if (at * at >= 1) return 0;
+	double wave = x == 0 ? OUT_CUT : sin(pi * OUT_CUT * x) / (pi * x);
+	return wave * bessel(OUT_SHAPE * sqrt(1 - at * at));
+}
+
 void ds_out_init(void) {
 	if (filter[0][DS_TAPS / 2]) return;
 	ds_channels_init();
-	const double pi = acos(-1.0), half = DS_TAPS / 2.0;
-	for (int p = 0; p < OUT_PHASES; ++p) {
+	for (int p = 0; p <= OUT_PHASES / 2; ++p) {
 		double tap[DS_TAPS], sum = 0;
+		for (int k = 0; k < DS_TAPS; ++k) sum += tap[k] = tap_at(k - DS_TAPS / 2 + p / (double)OUT_PHASES);
+		/* (the newest sample's first: the line has the oldest first. The
+		 * phases past the half are the ones before it, from the other end) */
+		sum = (1 << FILTER_ONE) / sum;
 		for (int k = 0; k < DS_TAPS; ++k) {
-			double x = k - half + p / (double)OUT_PHASES, at = x / half;
-			double wave = x == 0 ? OUT_CUT : sin(pi * OUT_CUT * x) / (pi * x);
-			tap[k] = at * at < 1 ? wave * bessel(OUT_SHAPE * sqrt(1 - at * at)) : 0;
-			sum += tap[k];
+			filter[p][DS_TAPS - 1 - k] = (int16_t)lround(tap[k] * sum);
+			if (p) filter[OUT_PHASES - p][k] = filter[p][DS_TAPS - 1 - k];
 		}
-		/* (the newest sample's first: the line has the oldest first) */
-		for (int k = 0; k < DS_TAPS; ++k) filter[p][DS_TAPS - 1 - k] = (int16_t)lround(tap[k] / sum * (1 << FILTER_ONE));
 	}
 }
 

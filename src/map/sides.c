@@ -24,19 +24,21 @@
 #define UNDER_PX     6   /* pixels over a panel at least for the panel to count as under it */
 #define LOOKS       24   /* looks of a floor's sides, under or behind it, a book takes at most */
 
-static int div_floor(int a, int b) { return a / b - (a % b < 0); }
-
 /* Whether panel (A, B) is floor on the ground (a raised view's: at its level). */
 static bool ground(const AreaSrc *a, int A, int B) {
 	int X = a->ex + 16 + 32 * A, Y = a->ey + 16 + 32 * B;
 	return area_src_walled_floor(a, X, Y) == 1 && area_src_height(a, X, Y) == a->level;
 }
 
-/* The panel whose ground top holds map pixel (x, y). */
-static void panel_at(const AreaSrc *a, int x, int y, int *A, int *B) {
-	int u = x - a->tw * 4, v = 2 * (y - FLOOR_DV - a->th * 4);
-	*A = div_floor(div_floor(u - v, 2) - a->ex, 32);
-	*B = div_floor(div_floor(u + v, 2) - a->ey, 32);
+/* The panel whose ground top holds map pixel (x, y) (a shift rounds down
+ * below zero too: tiles_parts.h), and how many pixels on in its row the
+ * next one begins. */
+static int panel_at(const AreaSrc *a, int x, int y, int *A, int *B) {
+	int u = x - a->tw * 4, v = 2 * (y - FLOOR_DV - a->th * 4), da = u - v - 2 * a->ex, db = u + v - 2 * a->ey;
+	*A = da >> 6;
+	*B = db >> 6;
+	int left_a = 64 - (da & 63), left_b = 64 - (db & 63);
+	return left_a < left_b ? left_a : left_b;
 }
 
 /* A piece while it is measured: its tiles, and the pixels it draws by the
@@ -639,54 +641,44 @@ void stands_learn(const AreaSrc *a, SideBook *out) {
 /* Which of the map's pixels lie on a ground panel's top, a bit each. */
 static uint8_t *tops_of(const AreaSrc *a) {
 	int W = a->tw * 8, H = a->th * 8;
-	uint8_t *t = calloc(((size_t)W * H + 7) / 8, 1);
-	for (int y = 0; t && y < H; ++y) {
-		int lastA = 0, lastB = 0;
-		bool on = false, known = false;
-		for (int x = 0; x < W; ++x) {
-			int A, B;
-			panel_at(a, x, y, &A, &B);
-			if (!known || A != lastA || B != lastB) { on = ground(a, A, B); lastA = A; lastB = B; known = true; }
-			if (on) t[((size_t)y * W + x) >> 3] |= (uint8_t)(1u << (x & 7));
+	uint8_t *t = calloc((size_t)a->tw * (size_t)H, 1);
+	for (int y = 0; t && y < H; ++y)
+		for (int x = 0, end, A, B; x < W; x = end) {
+			end = x + panel_at(a, x, y, &A, &B);
+			if (end > W) end = W;
+			if (!ground(a, A, B)) continue;
+			for (int at = x; at < end; at = (at | 7) + 1)
+				t[(size_t)y * (size_t)a->tw + (size_t)(at >> 3)] |= (uint8_t)(0xFF << (at & 7) & (end - (at & ~7) < 8 ? (1 << (end & 7)) - 1 : 0xFF));
 		}
-	}
 	return t;
 }
 
-static bool top_at(const AreaSrc *a, const uint8_t *t, int x, int y) {
-	int W = a->tw * 8;
-	return y >= 0 && y < a->th * 8 && t[((size_t)y * W + x) >> 3] >> (x & 7) & 1;
-}
+/* ... of the eight in row y of a tile's column tx */
+static unsigned tops_at(const AreaSrc *a, const uint8_t *t, int tx, int y) { return y >= 0 && y < a->th * 8 ? t[(size_t)y * (size_t)a->tw + (size_t)tx] : 0; }
 
-/* What first-layer pixel (x, y) is to the floor: 0 past its body, 1 its
- * top, 2 its rim (its top just under it), 3 its wall (its top within the
- * wall's height over it). */
-static int body_at(const AreaSrc *a, const uint8_t *t, int face, int x, int y) {
-	if (top_at(a, t, x, y)) return 1;
-	for (int d = 1; d <= RIM_UP; ++d)
-		if (top_at(a, t, x, y + d)) return 2;
-	for (int d = 1; d <= face; ++d)
-		if (top_at(a, t, x, y - d)) return 3;
-	return 0;
-}
-
-/* Per tile: bit 0 it grows on the floor, bit 1 it draws the floor's art
- * too (BODY_PX of its pixels); and over the map, how many of those pixels are a rim's and a
- * wall's, in rim[] and wall[] by tile. */
+/* Per tile: bit 0 it grows on the floor, bit 1 it draws the floor's art too
+ * (BODY_PX of its pixels); and over the map, how many of those pixels are a
+ * rim's and a wall's, in rim[] and wall[] by tile. What a first-layer pixel
+ * is to the floor: its top; its rim (the top just under it); its wall (the
+ * top within the wall's height over it); or past its body. */
 static uint8_t *grow_marks(const AreaSrc *a, int face, uint16_t *rim, uint16_t *wall) {
-	int tw = a->tw, th = a->th, W = tw * 8;
+	int tw = a->tw, th = a->th;
 	uint8_t *t = tops_of(a), *m = calloc((size_t)tw * th, 1);
 	for (int i = 0; t && m && i < tw * th; ++i) {
 		if (!(a->tile[0][i] & 0x3FF)) continue;
 		int past = 0, body = 0;
-		for (int y = i / tw * 8; y < i / tw * 8 + 8; ++y)
-			for (int x = i % tw * 8; x < i % tw * 8 + 8; ++x) {
-				if (!a->idx0[(size_t)y * W + x]) continue;
-				int b = body_at(a, t, face, x, y);
-				++*(b ? &body : &past);
-				if (b == 2) ++rim[i];
-				if (b == 3) ++wall[i];
-			}
+		for (int y = i / tw * 8, end = y + 8, tx = i % tw; y < end; ++y) {
+			const uint8_t *px = a->idx0 + ((size_t)y * (size_t)tw + (size_t)tx) * 8;
+			if (area_src_none(area_src_eight(px))) continue;
+			unsigned drawn = 0, on = tops_at(a, t, tx, y), under = 0, over = 0;
+			for (int k = 0; k < 8; ++k) drawn |= (px[k] ? 1u : 0u) << k;
+			for (int d = 1; d <= RIM_UP; ++d) under |= tops_at(a, t, tx, y + d);
+			for (int d = 1; d <= face; ++d) over |= tops_at(a, t, tx, y - d);
+			body += __builtin_popcount(drawn & (on | under | over));
+			past += __builtin_popcount(drawn & ~(on | under | over));
+			rim[i] = (uint16_t)(rim[i] + __builtin_popcount(drawn & under & ~on));
+			wall[i] = (uint16_t)(wall[i] + __builtin_popcount(drawn & over & ~(on | under)));
+		}
 		m[i] = (uint8_t)((past >= PAST_PX) | (body >= BODY_PX) << 1);
 	}
 	free(t);

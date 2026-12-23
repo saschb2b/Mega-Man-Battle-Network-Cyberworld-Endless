@@ -155,7 +155,20 @@ bool rom_file_read(const char *path, uint8_t *out, size_t n) {
 	return ok;
 }
 
-bool rom_file_chunks(const char *path, size_t n, RomChunk receive, void *ctx) {
+/* (a deflated member is unpacked whole, its receiver given what it wants) */
+typedef struct {
+	const uint8_t *wanted;
+	RomChunk receive;
+	void *ctx;
+} Chosen;
+
+static void chosen(void *ctx, const uint8_t *data, size_t n) {
+	Chosen *c = ctx;
+	c->receive(c->ctx, !c->wanted || *c->wanted++ ? data : NULL, n);
+}
+
+bool rom_file_chunks(const char *path, size_t n, const uint8_t *wanted, RomChunk receive, void *ctx) {
+	_Static_assert(ROM_FILE_CHUNK == INFLATE_WINDOW, "a chunk is the unpacker's window");
 	FILE *f = fopen(path, "rb");
 	if (!f) return false;
 	Member m = { 0 };
@@ -165,11 +178,13 @@ bool rom_file_chunks(const char *path, size_t n, RomChunk receive, void *ctx) {
 	if (!buf) ok = false;
 	if (ok && m.method) {
 		Packed p = { f, m.packed };
-		ok = inflate_chunks(packed_read, &p, buf, n, receive, ctx);
+		Chosen c = { wanted, receive, ctx };
+		ok = inflate_chunks(packed_read, &p, buf, n, chosen, &c);
 	} else while (ok && n) {
 		size_t len = n < INFLATE_WINDOW ? n : INFLATE_WINDOW;
-		ok = fread(buf, 1, len, f) == len;
-		if (ok) receive(ctx, buf, len);
+		bool reads = !wanted || *wanted++;
+		ok = reads ? fread(buf, 1, len, f) == len : !fseek(f, (long)len, SEEK_CUR);
+		if (ok) receive(ctx, reads ? buf : NULL, len);
 		n -= len;
 	}
 	free(buf);

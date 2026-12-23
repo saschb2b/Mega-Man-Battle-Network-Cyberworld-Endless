@@ -8,6 +8,7 @@
 #include "net_shapes.h"
 #include "netmap_learn.h"
 #include "netmap_paste.h"
+#include "tiles_parts.h"
 
 static void add_extra(int s, CoordCell c);
 
@@ -205,7 +206,12 @@ CoordExtra nm_extra;
 
 NetmapTimes netmap_times;
 
-void netmap_times_begin(void) { memset(&netmap_times, 0, sizeof netmap_times); }
+void netmap_make_begin(void) {
+	memset(&netmap_times, 0, sizeof netmap_times);
+	tiles_keep_begin(false);
+}
+
+void netmap_make_end(void) { tiles_keep_end(); }
 
 bool nm_coords_timed(uint32_t slot, const CoordPad *pads, int n) {
 	bool ok;

@@ -8,8 +8,17 @@
 
 #include "netmap.h"
 
-/* A colour of the map's picture as a tile's pixels hold them. */
-static unsigned colour_of(uint32_t c) { return (c >> 19 & 31) | (c >> 11 & 31) << 5 | (c >> 3 & 31) << 10; }
+/* A panel as a pixel's byte: its place in a lattice of PIECES by PIECES
+ * panels, from 1 (0: no art). Two panels PIECES apart share a number, and
+ * no tile draws both. The codes past them are a pixel's while the art is
+ * followed: one that joins the outline's next line, one open to it (off
+ * the floor's tiles, or where they may draw), and floor of another kind. */
+#define PIECES 15
+enum { ART_NONE, ART_LINE = 252, ART_OPEN, ART_MAY, OTHERS };
+_Static_assert(PIECES * PIECES < ART_LINE, "space for unclaimed pixels");
+
+static int wrap(int v) { return (v % PIECES + PIECES) % PIECES; }
+static uint8_t panel_code(int A, int B) { return (uint8_t)(1 + wrap(A) + PIECES * wrap(B)); }
 
 /* Whether panel (A, B) is floor whose tiles are learned. */
 static bool own_floor(const Src *src, int A, int B) {
@@ -17,15 +26,60 @@ static bool own_floor(const Src *src, int A, int B) {
 	return (st == TILE_A || st == TILE_B) && !tl_skipped(src, A, B);
 }
 
-/* Whether tile (tx, ty) has floor whose tiles are learned in or round its
- * panel. */
-static bool near_own_floor(const Src *src, const TileGrid *g, int tx, int ty) {
+/* The nine panels round (A, B), one after another by columns of A. From a
+ * tile to the next they are mostly the same. */
+typedef struct {
+	int A, B;
+	bool near, any;     /* floor whose tiles are learned among them; floor at all */
+	uint8_t code[9];    /* 0 no floor, OTHERS another kind's, else panel_code */
+	uint8_t place[9];   /* panel_code of each */
+} Round;
+
+static void round_at(const Src *src, int A, int B, Round *r) {
+	if (r->A == A && r->B == B) return;
+	*r = (Round){ .A = A, .B = B };
+	for (int k = 0; k < 9; ++k) {
+		int pa = A + k % 3 - 1, pb = B + k / 3 - 1;
+		r->place[k] = panel_code(pa, pb);
+		bool own = own_floor(src, pa, pb);
+		r->code[k] = own ? r->place[k] : tl_src_panel(src, pa, pb) ? OTHERS : ART_NONE;
+		r->near |= own;
+		r->any |= r->code[k] != ART_NONE;
+	}
+}
+#define ROUND_NONE { .A = INT32_MIN }
+
+/* The panels round tile (tx, ty)'s, and where its first pixel lies among
+ * them (tl_pixel_place; round_of a pixel's). A tile's pixels lie on no
+ * others. False where the map draws nothing in the tile, or there is no
+ * floor in or round its panel. */
+static bool tile_round(const Src *src, const TileGrid *g, int tx, int ty, Round *r, int *a0, int *b0) {
 	int phase, A, B;
 	tile_class(g, tx, ty, &phase, &A, &B);
-	for (int k = 0; k < 9; ++k)
-		if (own_floor(src, A + k % 3 - 1, B + k / 3 - 1)) return true;
-	return false;
+	round_at(src, A, B, r);
+	if (!r->any) return false;
+	const AreaSrc *a = src->a;
+	size_t W = (size_t)a->tw * 8, at = (size_t)ty * 8 * W + (size_t)tx * 8;
+	uint32_t drawn = 0;
+	for (int y = 0; y < 8; ++y, at += W) {
+		AreaEight back = area_src_eight(a->idx0 + at), all = area_src_eight(a->idx + at);
+		drawn |= back.four[0] | back.four[1] | all.four[0] | all.four[1];
+	}
+	tl_pixel_place(g, tx * 8, ty * 8, a0, b0);
+	*a0 -= 128 * (A - 1);
+	*b0 -= 128 * (B - 1);
+	return drawn;
 }
+
+/* ... the one its pixel at (a, b) lies on */
+static inline uint8_t round_of(const Round *r, int a, int b) { return r->code[tl_floor_shift(b, 7) * 3 + tl_floor_shift(a, 7)]; }
+
+/* A tile's mask of 64 pixels, its row y's eight */
+static inline unsigned mask_row(uint64_t mask, int y) { return (uint32_t)(mask >> (y & 4) * 8) >> (y & 3) * 8 & 0xFF; }
+
+/* The ink of the map's floor at a pixel, 0 where it draws none
+ * (area_src_floor_px's) */
+static inline uint8_t ink_at(const AreaSrc *a, size_t at) { return a->idx0[at] ? a->idx0[at] : a->idx[at]; }
 
 /* (in at least one in SIDE_SHARE of the tiles the most common such colour
  * is in; counted by tiles, not pixels: a side's outline is a pixel or two
@@ -33,25 +87,29 @@ static bool near_own_floor(const Src *src, const TileGrid *g, int tx, int ty) {
 #define SIDE_SHARE 4
 uint8_t *tl_pad_colours(const Src *src, const TileGrid *g) {
 	const AreaSrc *a = src->a;
-	int W = a->tw * 8;
+	size_t W = (size_t)a->tw * 8;
 	uint16_t *n = calloc(TILE_COLOURS, 2 * sizeof *n), *last = n ? n + TILE_COLOURS : NULL;
 	uint8_t *own = n ? calloc(TILE_COLOURS, 1) : NULL;
 	if (!own) { free(n); return NULL; }
+	Round r = ROUND_NONE;
 	for (int ty = 0, tile = 1; ty < a->th; ++ty)
-		for (int tx = 0; tx < a->tw; ++tx, ++tile) {
-			if (!near_own_floor(src, g, tx, ty)) continue;
+		for (int tx = 0, a0, b0; tx < a->tw; ++tx, ++tile) {
+			if (!tile_round(src, g, tx, ty, &r, &a0, &b0) || !r.near) continue;
 			uint64_t must, never, deep, deep_b;
-			tl_expect(g, tx, ty, tl_src_floor, src, TILE_B, &must, &never, &deep_b);
-			tl_expect(g, tx, ty, tl_src_floor, src, TILE_A, &must, &never, &deep);
-			for (int i = 0, pa, pb; i < 64; ++i) {
-				uint32_t c = area_src_floor_px(a, (size_t)(ty * 8 + i / 8) * W + tx * 8 + i % 8);
-				if (!(c >> 24)) continue;
-				tl_pixel_panel(g, tx * 8 + i % 8, ty * 8 + i / 8, &pa, &pb);
-				if ((deep | deep_b) >> i & 1 && own_floor(src, pa, pb)) own[colour_of(c)] = 1;
+			tl_expect(&(TileSpot){ g, tx, ty, tl_src_floor, src, TILE_B }, &must, &never, &deep_b);
+			tl_expect(&(TileSpot){ g, tx, ty, tl_src_floor, src, TILE_A }, &must, &never, &deep);
+			deep |= deep_b;
+			for (int i = 0; i < 64; ++i) {
+				int x = i % 8, y = i / 8;
+				uint8_t ink = ink_at(a, (size_t)(ty * 8 + y) * W + (size_t)(tx * 8 + x));
+				if (!ink) continue;
+				uint16_t c = a->gba[ink];
+				uint8_t code = round_of(&r, a0 + 2 * x - 4 * y, b0 + 2 * x + 4 * y);
+				if (code && code != OTHERS && deep >> i & 1) own[c] = 1;
 				/* (each colour once a tile: `last`, the tile it was last seen in) */
-				if (!(must >> i & 1) || tl_src_panel(src, pa, pb) || last[colour_of(c)] == (uint16_t)tile) continue;
-				last[colour_of(c)] = (uint16_t)tile;
-				++n[colour_of(c)];
+				if (code || !(must >> i & 1) || last[c] == (uint16_t)tile) continue;
+				last[c] = (uint16_t)tile;
+				++n[c];
 			}
 		}
 	int most = 0;
@@ -79,51 +137,35 @@ uint8_t *tl_pad_colours(const Src *src, const TileGrid *g) {
  * by the piece of floor it hangs on, a platform's rim from the walkway's
  * that runs past it. A tile may draw the art of the floors in and round
  * its own panel wherever it lies (panels.h, panels_own), and no other's. */
-/* The panel codes leave room for every unclaimed state. A bit per
- * pixel distinguishes this pass's new owners until the pass ends. */
-enum { ART_NONE, ART_OWN, ART_LINE, ART_OPEN = 253, ART_MAY };
-typedef struct { const AreaSrc *a; uint8_t *pending, *of; int W, H; } Art;
+typedef struct {
+	const AreaSrc *a;
+	const uint8_t *seeds;
+	uint8_t *of;       /* each pixel's panel_code, or how it stands with the art */
+	uint32_t *queue;   /* pixels (`packed`), room for all that were open, */
+	uint8_t *run;      /* ... and a byte a column (art_under) */
+	int W, H, open;
+} Art;
 
-/* A panel as a pixel's byte: its place in a lattice of PIECES by PIECES
- * panels, from 1 (0: no art). Two panels PIECES apart share a number, and
- * no tile draws both. */
-#define PIECES 15
-#define OTHERS 0xFF   /* (in `of` while the art is followed: floor of another kind's) */
-_Static_assert(PIECES * PIECES < ART_OPEN, "space for unclaimed pixels");
-
-static inline int art_state(const Art *t, size_t i) {
-	uint8_t code = t->of[i];
-	if (!code || code == ART_OPEN || code == ART_MAY) return code;
-	return (t->pending[i / 8] >> (i % 8) & 1) ? ART_LINE : ART_OWN;
+/* A pixel in the queue: x, on which of its sides the pixel lies that it
+ * joins the art from (left, right, up, down), and y */
+static inline uint32_t packed(int x, int side, int y) { return (uint32_t)x | (uint32_t)side << 14 | (uint32_t)y << 16; }
+static inline size_t place_of(const Art *t, uint32_t p) { return (size_t)(p >> 16) * (size_t)t->W + (p & 0x3FFF); }
+static inline size_t beside(const Art *t, size_t i, int side) { return side < 2 ? i - 1 + 2 * (size_t)side : side == 2 ? i - (size_t)t->W : i + (size_t)t->W; }
+static inline bool has_side(const Art *t, int x, int y, int side) {
+	return side == 0 ? x > 0 : side == 1 ? x + 1 < t->W : side == 2 ? y > 0 : y + 1 < t->H;
 }
 
-static void art_finish(const Art *t) {
-	memset(t->pending, 0, (size_t)t->W * t->H / 8);
-}
+static inline bool is_open(uint8_t code) { return code == ART_OPEN || code == ART_MAY; }
+/* (the floor's art, or another kind's) */
+static inline bool is_art(uint8_t code) { return code == OTHERS || (code && code < ART_LINE); }
 
-static int wrap(int v) { return (v % PIECES + PIECES) % PIECES; }
-static uint8_t panel_code(int A, int B) { return (uint8_t)(1 + wrap(A) + PIECES * wrap(B)); }
-
-/* Where the panel of `code` lies round panel (A, B): k as a shape's bits
- * (panel (A + k % 3 - 1, B + k / 3 - 1)), 9 further off. */
-static int code_round(uint8_t code, int A, int B) {
-	int da = wrap((code - 1) % PIECES - A + 1), db = wrap((code - 1) / PIECES - B + 1);
-	return da > 2 || db > 2 ? 9 : db * 3 + da;
-}
-
-static int art_at(const Art *t, int x, int y) {
-	return x < 0 || y < 0 || x >= t->W || y >= t->H ? ART_NONE : art_state(t, (size_t)y * t->W + x);
-}
-
-/* The map's floor pixel at flat index `at` or (x, y), 0 where it draws none. */
-static inline uint32_t art_px_at(const Art *t, size_t at) {
-	uint32_t c = area_src_floor_px(t->a, at);
-	return c >> 24 ? c : 0;
-}
-
-static uint32_t art_px(const Art *t, int x, int y) {
-	if (x < 0 || y < 0 || x >= t->W || y >= t->H) return 0;
-	return art_px_at(t, (size_t)y * (size_t)t->W + (size_t)x);
+/* Whether some of the four pixels from `of` on (at a word's place) are open,
+ * or may be: the codes from ART_LINE on alone have their top six bits set */
+static inline bool four_open(const uint8_t *of) {
+	uint32_t four;
+	memcpy(&four, __builtin_assume_aligned(of, 4), sizeof four);
+	four = ~four & 0xFCFCFCFCu;
+	return (four - 0x01010101u) & ~four & 0x80808080u;
 }
 
 /* The floor panel straight above a face's pixel (up >= 1, caller already
@@ -140,38 +182,41 @@ static uint8_t owner_above(const Src *src, const TileGrid *g, int x, int y) {
 /* Where the art begins and how far it may go: the pixels the floor's tiles
  * must draw its own (with `seeds`, those in these colours), the others of
  * the tiles round the floor open to it; and floor of another kind begins
- * art of its own, which is none of the floor's. */
-static void art_begin(const Src *src, const TileGrid *g, const uint8_t *seeds, Art *t) {
-	for (int ty = 0; ty < t->a->th; ++ty)
-		for (int tx = 0; tx < t->a->tw; ++tx) {
-			bool near = near_own_floor(src, g, tx, ty);
-			uint64_t must = 0, never = 0, deep;
-			if (near) tl_expect(g, tx, ty, tl_src_floor, src, TILE_A, &must, &never, &deep);
-			for (int i = 0, pa, pb; i < 64; ++i) {
-				int x = tx * 8 + (i & 7), y = ty * 8 + (i >> 3);
-				size_t at = (size_t)y * (size_t)t->W + (size_t)x;
-				uint32_t c = art_px_at(t, at);
-				if (!c) continue;
-				tl_pixel_panel(g, x, y, &pa, &pb);
-				int st = tl_src_panel(src, pa, pb);
-				bool own = (st == TILE_A || st == TILE_B) && !tl_skipped(src, pa, pb);
-				/* (floor of another kind, wherever it lies: its art is followed as
-				 * the floor's own is, and what is nearer to it is its, not ours) */
-				if (st && !own) {
-					t->of[at] = OTHERS;
-					continue;
-				}
-				if (!near) continue;
-				uint8_t state = must >> i & 1 && (!seeds || seeds[colour_of(c)]) ? ART_OWN : never >> i & 1 ? ART_OPEN : ART_MAY;
-				t->of[at] = state != ART_OWN ? state : own ? panel_code(pa, pb) : owner_above(src, g, x, y);
-			}
+ * art of its own, which is none of the floor's (wherever it lies: it is
+ * followed as the floor's own is, and what is nearer to it is its, not
+ * ours). */
+typedef struct { const Src *src; const TileGrid *g; Art *t; Round r; } Begin;
+
+/* ... a tile's row of pixels, from (x0, y) on, whose first lies at (a, b) on
+ * the lattice: `in` those the tile must draw, `off` those it must not */
+static void begin_row(Begin *w, int x0, int y, int a, int b, unsigned in, unsigned off) {
+	Art *t = w->t;
+	size_t at = (size_t)y * (size_t)t->W + (size_t)x0;
+	if (area_src_none(area_src_eight(t->a->idx + at)) && area_src_none(area_src_eight(t->a->idx0 + at))) return;
+	for (int x = 0; x < 8; ++x) {
+		uint8_t ink = ink_at(t->a, at + (size_t)x);
+		if (!ink) continue;
+		uint8_t code = round_of(&w->r, a + 2 * x, b + 2 * x);
+		if (code != OTHERS) {
+			if (!w->r.near) continue;
+			if (!(in >> x & 1) || (t->seeds && !t->seeds[t->a->gba[ink]])) {
+				code = off >> x & 1 ? ART_OPEN : ART_MAY;
+				++t->open;
+			} else if (!code) code = owner_above(w->src, w->g, x0 + x, y);
 		}
+		t->of[at + (size_t)x] = code;
+	}
 }
 
-/* Pixel i joins the art as its pixel `from` did. */
-static inline void art_join(const Art *t, size_t i, size_t from) {
-	t->pending[i / 8] |= (uint8_t)(1u << (i % 8));
-	t->of[i] = t->of[from];
+static void art_begin(const Src *src, const TileGrid *g, Art *t) {
+	Begin w = { .src = src, .g = g, .t = t, .r = ROUND_NONE };
+	for (int ty = 0; ty < t->a->th; ++ty)
+		for (int tx = 0, a, b; tx < t->a->tw; ++tx) {
+			if (!tile_round(src, g, tx, ty, &w.r, &a, &b)) continue;
+			uint64_t must = 0, never = 0, deep;
+			if (w.r.near) tl_expect(&(TileSpot){ g, tx, ty, tl_src_floor, src, TILE_A }, &must, &never, &deep);
+			for (int y = 0; y < 8; ++y) begin_row(&w, tx * 8, ty * 8 + y, a - 4 * y, b + 4 * y, mask_row(must, y), mask_row(never, y));
+		}
 }
 
 /* Whether open pixel i may join the art from its pixel `from`: in its own
@@ -181,67 +226,62 @@ static inline void art_join(const Art *t, size_t i, size_t from) {
  * its rim is not begun in its own colours as the floor's is, and would go
  * to the floor whose rim of the same colour it runs into (BN5's Oran Area:
  * a walkway's grey rim off a room's corner, laid as spikes on every room). */
-static inline bool art_joins(const Art *t, const uint8_t *seeds, size_t i, size_t from) {
-	if (t->of[i] != ART_OPEN && t->of[i] != ART_MAY) return false;
+static inline bool art_joins(const Art *t, size_t i, size_t from) {
 	if (t->of[from] == OTHERS) return true;
-	uint32_t c = art_px_at(t, i);
-	return (seeds && seeds[colour_of(c)]) || c == art_px_at(t, from);
+	uint16_t c = t->a->gba[ink_at(t->a, i)];
+	return (t->seeds && t->seeds[c]) || c == t->a->gba[ink_at(t->a, from)];
 }
 
-static inline uint32_t pack_xy(int x, int y) { return (uint32_t)x | ((uint32_t)y << 16); }
-
-/* First ART_OWN 4-neighbour of (x, y) that open pixel `i` may join (in
- * left, right, up, down order); (size_t)-1 if none. */
-static size_t seed_from(const Art *t, const uint8_t *seeds, int x, int y, size_t i) {
-	size_t W = (size_t)t->W;
-	if (x > 0 && art_state(t, i - 1) == ART_OWN && art_joins(t, seeds, i, i - 1)) return i - 1;
-	if (x + 1 < t->W && art_state(t, i + 1) == ART_OWN && art_joins(t, seeds, i, i + 1)) return i + 1;
-	if (y > 0 && art_state(t, i - W) == ART_OWN && art_joins(t, seeds, i, i - W)) return i - W;
-	if (y + 1 < t->H && art_state(t, i + W) == ART_OWN && art_joins(t, seeds, i, i + W)) return i + W;
-	return (size_t)-1;
-}
-
-static void follow_push(const Art *t, const uint8_t *seeds, int x, int y, size_t from, uint32_t *queue, int *tail) {
+/* The first of open pixel (x, y)'s sides on which the art lies, with
+ * `joins` art it may join; -1 none */
+static int art_side(const Art *t, int x, int y, bool joins) {
 	size_t i = (size_t)y * (size_t)t->W + (size_t)x;
-	if (!art_joins(t, seeds, i, from)) return;
-	art_join(t, i, from);
-	queue[(*tail)++] = pack_xy(x, y);
+	for (int side = 0; side < 4; ++side) {
+		if (!has_side(t, x, y, side)) continue;
+		size_t from = beside(t, i, side);
+		if (is_art(t->of[from]) && (!joins || art_joins(t, i, from))) return side;
+	}
+	return -1;
+}
+
+/* The queue's pixels from `head` to `tail` join the art, each as the one on
+ * its side did: all at once, those found among them told by none. */
+static void art_join(const Art *t, int head, int tail) {
+	for (; head < tail; ++head) {
+		size_t i = place_of(t, t->queue[head]);
+		t->of[i] = t->of[beside(t, i, (int)(t->queue[head] >> 14 & 3))];
+	}
 }
 
 /* The art followed from the pixels it begins in: each open pixel beside one
  * of the art's that it may join (art_joins) joins it, nearest first, so a
  * pixel between two floors goes to the nearer one's art and not to the one
  * a sweep over the map comes from. (Swept there and back instead, a
- * walkway's rim running past a room came out the room's: BN5's Oran Area.)
- * False without memory. */
-static bool art_follow(const Art *t, const uint8_t *seeds) {
-	int n = 0, head = 0, tail = 0, W = t->W, H = t->H;
-	for (int i = 0; i < W * H; ++i) n += t->of[i] == ART_OPEN || t->of[i] == ART_MAY;
-	uint32_t *queue = malloc(((size_t)n + 1) * sizeof *queue);
-	if (!queue) return false;
-	for (int y = 0; y < H; ++y) {
-		size_t row = (size_t)y * (size_t)W;
-		for (int x = 0; x < W; ++x) {
-			size_t i = row + (size_t)x;
-			if (t->of[i] != ART_OPEN && t->of[i] != ART_MAY) continue;
-			size_t from = seed_from(t, seeds, x, y, i);
-			if (from == (size_t)-1) continue;
-			art_join(t, i, from);
-			queue[tail++] = pack_xy(x, y);
+ * walkway's rim running past a room came out the room's: BN5's Oran Area.) */
+static void art_follow(const Art *t) {
+	int tail = 0;
+	for (int y = 0; y < t->H; ++y) {
+		const uint8_t *of = t->of + (size_t)y * (size_t)t->W;
+		for (int x = 0; x < t->W; ++x) {
+			if (!(x & 3) && !four_open(of + x)) { x += 3; continue; }
+			if (!is_open(of[x])) continue;
+			int side = art_side(t, x, y, true);
+			if (side >= 0) t->queue[tail++] = packed(x, side, y);
 		}
 	}
-	while (head < tail) {
-		uint32_t p = queue[head++];
-		int x = (int)(p & 0xFFFFu), y = (int)(p >> 16);
-		size_t from = (size_t)y * (size_t)W + (size_t)x;
-		t->pending[from / 8] &= (uint8_t)~(1u << (from % 8));
-		if (x > 0) follow_push(t, seeds, x - 1, y, from, queue, &tail);
-		if (x + 1 < W) follow_push(t, seeds, x + 1, y, from, queue, &tail);
-		if (y > 0) follow_push(t, seeds, x, y - 1, from, queue, &tail);
-		if (y + 1 < H) follow_push(t, seeds, x, y + 1, from, queue, &tail);
+	art_join(t, 0, tail);
+	for (int head = 0; head < tail; ++head) {
+		uint32_t p = t->queue[head];
+		int x = (int)(p & 0x3FFF), y = (int)(p >> 16);
+		size_t from = place_of(t, p);
+		for (int side = 0; side < 4; ++side) {
+			if (!has_side(t, x, y, side)) continue;
+			size_t i = beside(t, from, side);
+			if (!is_open(t->of[i]) || !art_joins(t, i, from)) continue;
+			t->of[i] = t->of[from];
+			t->queue[tail++] = packed(x + (side == 1) - (side == 0), 0, y + (side == 3) - (side == 2));
+		}
 	}
-	free(queue);
-	return true;
 }
 
 /* What is drawn straight under the art joins it, whatever its colours: a
@@ -249,25 +289,40 @@ static bool art_follow(const Art *t, const uint8_t *seeds) {
  * their own joins across a step. As far down as a tile may draw there (a
  * face and what hangs under it), and past that line as many pixels as a
  * tile may draw beyond its floor's edge, no further (BN5's Undernet hangs
- * lava under its floors). */
+ * lava under its floors). A row at a time, `run` how far past the line each
+ * column is: RUN_OUT once it has ended. */
+#define RUN_OUT (TILE_OUT + 1)
 static void art_under(const Art *t) {
-	for (int x = 0; x < t->W; ++x)
-		for (int y = 1, run = 0; y < t->H; ++y) {
-			size_t i = (size_t)y * t->W + x;
-			if (art_state(t, i) == ART_OWN) { run = 0; continue; }
-			bool under = run || art_state(t, i - t->W) == ART_OWN || art_state(t, i - t->W) == ART_LINE;
-			if (t->of[i] == ART_MAY && under && run <= TILE_OUT) { art_join(t, i, i - t->W); continue; }
-			run = t->of[i] == ART_OPEN && under && run < TILE_OUT ? run + 1 : TILE_OUT + 1;
-			if (run <= TILE_OUT) art_join(t, i, i - t->W);
+	for (int x = 0; x < t->W; ++x) t->run[x] = is_art(t->of[x]) ? 0 : RUN_OUT;
+	for (int y = 1; y < t->H; ++y) {
+		uint8_t *of = t->of + (size_t)y * (size_t)t->W;
+		for (int x = 0; x < t->W; ++x) {
+			if (!(x & 7) && area_src_none(area_src_eight(of + x))) { memset(t->run + x, RUN_OUT, 8); x += 7; continue; }
+			if (is_art(of[x])) { t->run[x] = 0; continue; }
+			if (t->run[x] == RUN_OUT) continue;
+			if (of[x] != ART_MAY) t->run[x] = of[x] == ART_OPEN && t->run[x] < TILE_OUT ? t->run[x] + 1 : RUN_OUT;
+			if (t->run[x] < RUN_OUT) of[x] = of[x - t->W];
 		}
-	art_finish(t);
+	}
 }
 
 static bool has_bare_near(const Art *t, int x, int y, int n) {
-	for (int dy = -n; dy <= n; ++dy)
-		for (int dx = -n; dx <= n; ++dx)
-			if (!art_px(t, x + dx, y + dy)) return true;
+	for (int py = y - n; py <= y + n; ++py)
+		for (int px = x - n; px <= x + n; ++px)
+			if (px < 0 || py < 0 || px >= t->W || py >= t->H || !ink_at(t->a, (size_t)py * (size_t)t->W + (size_t)px)) return true;
 	return false;
+}
+
+/* Open pixel (x, y), if it lies beside the art, put in the queue where
+ * nothing is drawn `n` pixels round it, and else open no longer (nor would
+ * it be nearer to nothing for the lines after). */
+static int outline_take(const Art *t, int x, int y, int n, int tail) {
+	int side = art_side(t, x, y, false);
+	if (side < 0) return tail;
+	bool takes = has_bare_near(t, x, y, n);
+	t->of[(size_t)y * (size_t)t->W + (size_t)x] = takes ? ART_LINE : ART_NONE;
+	if (takes) t->queue[tail++] = packed(x, side, y);
+	return tail;
 }
 
 /* The art's outline joins it: what is drawn between its art and nothing,
@@ -275,23 +330,28 @@ static bool has_bare_near(const Art *t, int x, int y, int n) {
  * a tile may draw pixels beyond its floor's edge (a rim's highlight, its
  * shade and its outline; never where the floor's tiles must draw, so no
  * colour of theirs). BN4's Park Area's platform ends in such a rim 13 pixels
- * past its right corner, where a tile may draw 3. */
+ * past its right corner, where a tile may draw 3. Each line past the first
+ * lies beside the one before it. */
 static void art_outline(const Art *t) {
-	static const int side[4][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
-	for (int line = 0; line < TILE_OUT; ++line) {
-		int n = TILE_OUT - line;
-		for (int y = 0; y < t->H; ++y) {
-			size_t row = (size_t)y * (size_t)t->W;
-			for (int x = 0; x < t->W; ++x) {
-				size_t i = row + (size_t)x;
-				if (t->of[i] != ART_OPEN && t->of[i] != ART_MAY) continue;
-				int from = -1;
-				for (int k = 0; k < 4 && from < 0; ++k)
-					if (art_at(t, x + side[k][0], y + side[k][1]) == ART_OWN) from = (int)i + side[k][0] + side[k][1] * t->W;
-				if (from >= 0 && has_bare_near(t, x, y, n)) art_join(t, i, (size_t)from);
+	int tail = 0;
+	for (int y = 0; y < t->H; ++y) {
+		const uint8_t *of = t->of + (size_t)y * (size_t)t->W;
+		for (int x = 0; x < t->W; ++x) {
+			if (!(x & 3) && !four_open(of + x)) { x += 3; continue; }
+			if (is_open(of[x])) tail = outline_take(t, x, y, TILE_OUT, tail);
+		}
+	}
+	art_join(t, 0, tail);
+	for (int n = TILE_OUT - 1, head = 0; n > 0; --n) {
+		int line = tail;
+		for (; head < line; ++head) {
+			int x = (int)(t->queue[head] & 0x3FFF), y = (int)(t->queue[head] >> 16);
+			for (int side = 0; side < 4; ++side) {
+				int nx = x + (side == 1) - (side == 0), ny = y + (side == 3) - (side == 2);
+				if (has_side(t, x, y, side) && is_open(t->of[(size_t)ny * (size_t)t->W + (size_t)nx])) tail = outline_take(t, nx, ny, n, tail);
 			}
 		}
-		art_finish(t);
+		art_join(t, line, tail);
 	}
 }
 
@@ -307,19 +367,37 @@ static bool one_level(const AreaSrc *a) {
 	return !a->level;
 }
 
-/* Once ownership is settled, keep just the mask used by the learner.
- * The pending bits already occupy exactly one word per 8x8 tile. */
-static uint64_t owned_pixels(const Art *t, const TileGrid *g, int tx, int ty) {
-	int phase, A, B;
-	tile_class(g, tx, ty, &phase, &A, &B);
-	uint64_t own = 0;
-	for (int i = 0; i < 64; ++i) {
-		uint8_t code = t->of[(size_t)(ty * 8 + i / 8) * t->W + tx * 8 + i % 8];
-		if (!code || code >= ART_OPEN) continue;
-		int k = code_round(code, A, B);
-		if (k >= 0 && k < 9) own |= 1ull << i;
+/* Once ownership is settled, keep just the mask used by the learner: a
+ * tile's pixels that are the art of the panels in and round it. */
+static uint64_t owned_pixels(const Art *t, const Round *r, const bool mine[256], int tx, int ty) {
+	const uint8_t *of = t->of + (size_t)ty * 8 * (size_t)t->W + (size_t)tx * 8;
+	uint32_t own[2] = { 0, 0 };
+	if (!r->near) return 0;
+	for (int y = 0; y < 8; ++y, of += t->W) {
+		if (area_src_none(area_src_eight(of))) continue;
+		unsigned row = 0;
+		for (int x = 0; x < 8; ++x) row |= (unsigned)mine[of[x]] << x;
+		own[y / 4] |= (uint32_t)row << y % 4 * 8;
 	}
-	return own;
+	return (uint64_t)own[1] << 32 | own[0];
+}
+
+static uint64_t *owned(const Art *t, const Src *src, const TileGrid *g) {
+	uint64_t *mask = malloc((size_t)g->tw * (size_t)g->th * sizeof *mask);
+	bool mine[256] = { false };
+	Round r = ROUND_NONE;
+	for (int ty = 0, i = 0; mask && ty < g->th; ++ty)
+		for (int tx = 0; tx < g->tw; ++tx, ++i) {
+			int phase, A, B;
+			tile_class(g, tx, ty, &phase, &A, &B);
+			if (A != r.A || B != r.B) {
+				for (int k = 0; k < 9; ++k) mine[r.place[k]] = false;
+				round_at(src, A, B, &r);
+				for (int k = 0; k < 9; ++k) mine[r.place[k]] = true;
+			}
+			mask[i] = owned_pixels(t, &r, mine, tx, ty);
+		}
+	return mask;
 }
 
 /* An ordinary map's foreground is a binary mask. Pack it while the
@@ -334,33 +412,41 @@ static uint8_t *art_storage(Art *t, size_t n) {
 	}
 	uint8_t *bits = calloc(n / 8, 1);
 	if (!bits) return NULL;
-	for (size_t i = 0; i < n; ++i)
-		if (a->front[i]) bits[i / 8] |= (uint8_t)(1u << (i % 8));
+	for (size_t i = 0; i < n; i += 8) {
+		if (area_src_none(area_src_eight(a->front + i))) continue;
+		for (int k = 0; k < 8; ++k) bits[i / 8] |= (uint8_t)((a->front[i + (size_t)k] ? 1u : 0u) << k);
+	}
 	t->of = memset(a->front, 0, n);
 	return bits;
 }
 
 static void art_release(Art *t, uint8_t *bits, size_t n) {
 	if (!bits) { free(t->of); return; }
-	for (size_t i = 0; i < n; ++i) t->of[i] = bits[i / 8] >> (i % 8) & 1;
+	for (size_t i = 0; i < n; i += 8) {
+		static const AreaEight none, all = { { 0x01010101u, 0x01010101u } };
+		unsigned eight = bits[i / 8];
+		if (!eight || eight == 0xFF) memcpy(__builtin_assume_aligned(t->of + i, 4), eight ? &all : &none, sizeof all);
+		else for (int k = 0; k < 8; ++k) t->of[i + (size_t)k] = eight >> k & 1;
+	}
 	free(bits);
 }
 
 uint64_t *tl_own_art(const Src *src, const TileGrid *g, const uint8_t *seeds) {
-	Art t = { src->a, NULL, NULL, src->a->tw * 8, src->a->th * 8 };
-	size_t n = (size_t)t.W * t.H;
-	t.pending = calloc(n / 8, 1);
-	if (!t.pending) return NULL;
+	Art t = { .a = src->a, .seeds = seeds, .W = src->a->tw * 8, .H = src->a->th * 8 };
+	size_t n = (size_t)t.W * (size_t)t.H;
 	uint8_t *bits = art_storage(&t, n);
-	if (!t.of) { free(t.pending); return NULL; }
-	art_begin(src, g, seeds, &t);
-	if (!art_follow(&t, seeds)) { free(t.pending); art_release(&t, bits, n); return NULL; }
-	if (!seeds && one_level(src->a)) art_under(&t);
-	art_outline(&t);
-	uint64_t *mask = (void *)t.pending;
-	for (int ty = 0; ty < g->th; ++ty)
-		for (int tx = 0; tx < g->tw; ++tx)
-			mask[(size_t)ty * g->tw + tx] = owned_pixels(&t, g, tx, ty);
+	if (!t.of) return NULL;
+	art_begin(src, g, &t);
+	uint64_t *mask = NULL;
+	t.queue = malloc((size_t)t.open * sizeof *t.queue + (size_t)t.W);
+	if (t.queue) {
+		t.run = (uint8_t *)(t.queue + t.open);
+		art_follow(&t);
+		if (!seeds && one_level(src->a)) art_under(&t);
+		art_outline(&t);
+		free(t.queue);
+		mask = owned(&t, src, g);
+	}
 	art_release(&t, bits, n);
 	return mask;
 }
