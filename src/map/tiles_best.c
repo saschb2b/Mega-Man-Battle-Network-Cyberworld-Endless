@@ -92,52 +92,53 @@ static int hue_of(uint16_t c) {
 	return hue[c & 0x7FFF];
 }
 
-/* Pixels well inside material m's floor where `c` looks like none of its
- * plain looks: its pattern, in their colours or another shade of their hues
- * (the Green HP draws its walkways a shade darker than its platforms, in
- * tiles of their own), each colour of theirs one of its own and no two the
- * same. */
-static int unplain(const TileBook *b, int m, int phase, const TileCand *c, uint64_t deep) {
-	if (!deep || !b->nplain[m][phase]) return 0;
-	int best = 64;
-	for (int k = 0; k < b->nplain[m][phase]; ++k) {
-		const TileCand *p = &b->cand[b->plain[m][phase][k]];
-		uint16_t from[16], to[16];
-		int n = 0, pairs = 0;
-		for (int i = 0; i < 64; ++i) {
-			if (!(deep >> i & 1)) continue;
+/* How many of the pixels in `deep` pair `c` draws otherwise than plain look
+ * `p`: its pattern, in its colours or another shade of their hues (the
+ * Green HP draws its walkways a shade darker than its platforms, in tiles
+ * of their own), each colour of its one of the pair's own and no two the
+ * same. Counted no further than one past `most`. */
+static int unlike(const TileCand *p, const TileCand *c, uint64_t deep, int most) {
+	uint16_t from[16], to[16];
+	int n = 0, pairs = 0;
+	uint32_t last = UINT32_MAX;   /* (no colour's) */
+	bool alike = false;
+	for (int half = 0; half < 64; half += 32) {
+		int i = half;
+		for (uint32_t left = (uint32_t)(deep >> half); left; left >>= 1, ++i) {
+			if (!(left & 1)) continue;
 			uint16_t a = p->px[i], t = c->px[i];
-			int j = 0;
-			while (j < pairs && from[j] != a && to[j] != t) ++j;
-			if (j < pairs) n += from[j] != a || to[j] != t;
-			else if (pairs < 16 && (a == t || hue_of(a) == hue_of(t))) { from[pairs] = a; to[pairs++] = t; }
-			else ++n;
+			uint32_t both = (uint32_t)a << 16 | t;
+			/* (two colours found alike once stay so, and two that were not) */
+			if (both != last) {
+				int j = 0;
+				while (j < pairs && from[j] != a && to[j] != t) ++j;
+				if (j < pairs) alike = from[j] == a && to[j] == t;
+				else {
+					alike = pairs < 16 && (a == t || hue_of(a) == hue_of(t));
+					if (alike) { from[pairs] = a; to[pairs++] = t; }
+				}
+				last = both;
+			}
+			if (!alike && ++n > most) return n;
 		}
-		if (n < best) best = n;
 	}
+	return n;
+}
+
+/* Pixels well inside material m's floor where `c` looks like none of its
+ * plain looks */
+static int unplain(const TileBook *b, int m, int phase, const TileCand *c, uint64_t deep) {
+	int n = b->nplain[m][phase], best = deep && n ? 64 : 0;
+	for (int k = 0; k < n && best; ++k) best = unlike(&b->cand[b->plain[m][phase][k]], c, deep, best - 1);
 	return best;
 }
 
-/* unplain's answers through a map's pick, its passes' as well: a pair and
- * the tile's deep pixels decide them, and a map's tiles share them */
-#define MEMO_SIZE (LEAN_SMALL_TABLES ? 1 << 12 : 1 << 16)
-#define MEMO_PROBES 8
-typedef struct { const TileCand *pair; uint64_t deep; int m, value; } PlainMemo;
-static PlainMemo *plain_memo;
-
-static int unplain_kept(const TileBook *b, int m, int phase, const TileCand *c, uint64_t deep) {
-	if (!plain_memo || !deep) return unplain(b, m, phase, c, deep);
-	uint64_t k = ((uint64_t)(uintptr_t)c * 0x9E3779B97F4A7C15ull) ^ (deep * 0xC2B2AE3D27D4EB4Full) ^ (uint64_t)m;
-	uint32_t h = (uint32_t)(k >> 48) & (MEMO_SIZE - 1);
-	for (int i = 0; i < MEMO_PROBES; ++i) {
-		PlainMemo *e = &plain_memo[(h + (uint32_t)i) & (MEMO_SIZE - 1)];
-		if (e->pair == c && e->deep == deep && e->m == m) return e->value;
-		if (!e->pair) {
-			e->pair = c; e->deep = deep; e->m = m;
-			return e->value = unplain(b, m, phase, c, deep);
-		}
-	}
-	return unplain(b, m, phase, c, deep);
+/* ... whether no more than `most` do */
+static bool plain_enough(const TileBook *b, int m, int phase, const TileCand *c, uint64_t deep, int most) {
+	int n = deep ? b->nplain[m][phase] : 0;
+	for (int k = 0; k < n; ++k)
+		if (unlike(&b->cand[b->plain[m][phase][k]], c, deep, most) <= most) return true;
+	return !n;
 }
 
 /* ---- what a tile shows of its panels ---- */
@@ -336,11 +337,37 @@ static int look_cost(const Want *w, const TileCand *c) {
 	return (c->pad != w->pad ? PAD_LOOK : 0) + (c->other && !w->field ? OTHER_COST : 0);
 }
 
+/* The answers through a map's pick, its passes' as well: a pair and the
+ * tile's deep pixels decide them, and a map's tiles share them */
+#define MEMO_SIZE (LEAN_SMALL_TABLES ? 1 << 12 : 1 << 16)
+#define MEMO_PROBES 8
+typedef struct { const TileCand *pair; uint64_t deep; int what, value; } PlainMemo;
+static PlainMemo *plain_memo;
+
+/* An answer's place, its pair NULL where it is still to be found; NULL
+ * where it is not kept */
+static PlainMemo *plain_kept(const TileCand *c, uint64_t deep, int what) {
+	if (!plain_memo) return NULL;
+	uint32_t h = (uint32_t)(uintptr_t)c * 0x9E3779B1u ^ (uint32_t)deep * 0x85EBCA77u ^ (uint32_t)(deep >> 32) * 0xC2B2AE3Du ^ (uint32_t)what;
+	h ^= h >> 15;
+	for (uint32_t i = 0; i < MEMO_PROBES; ++i) {
+		PlainMemo *e = &plain_memo[(h + i) & (MEMO_SIZE - 1)];
+		if (!e->pair || (e->pair == c && e->deep == deep && e->what == what)) return e;
+	}
+	return NULL;
+}
+
 /* How many of its middle's pixels look unplain (a pad's middle is not the
- * usual floor: it has its own look; nor is a rimmed floor's edge) */
-static int unplain_there(const Want *w, const TileBook *b, const TileCand *c) {
-	if (w->pad || (w->g->rimmed && (w->oa | w->ob) != 0x1FF)) return 0;
-	return unplain_kept(b, w->cm - 1, w->phase, c, w->deep);
+ * usual floor: it has its own look; nor is a rimmed floor's edge). With
+ * `fits`, only whether more than are allowed do. */
+static int unplain_there(const Want *w, const TileBook *b, const TileCand *c, bool fits) {
+	if (w->pad || !w->deep || (w->g->rimmed && (w->oa | w->ob) != 0x1FF)) return 0;
+	int m = w->cm - 1;
+	PlainMemo *e = plain_kept(c, w->deep, m << 1 | fits);
+	if (e && e->pair) return e->value;
+	int value = !fits ? unplain(b, m, w->phase, c, w->deep) : plain_enough(b, m, w->phase, c, w->deep, w->allowed) ? 0 : w->allowed + 1;
+	if (e) *e = (PlainMemo){ c, w->deep, m << 1 | fits, value };
+	return value;
 }
 
 /* ---- the pairs that fit, nearest first ---- */
@@ -349,37 +376,75 @@ static int unplain_there(const Want *w, const TileBook *b, const TileCand *c) {
  * and the pixels where it shows other floors than the tile's */
 typedef struct { const TileCand *pair; int book, d, pic; } Fit;
 
+/* The classes of a tile's phase, of all its books, by their distance: a
+ * chain of them for each (NEAR_LAST also what is further), so that the
+ * nearest are asked first. As many at a time as there is room for. */
+#define NEAR_LAST 63
+#define NEAR_ROOM 1024
+typedef struct { uint8_t d, book; uint16_t cls, next; } Near;
+typedef struct { int n; uint16_t first[NEAR_LAST + 1]; Near at[NEAR_ROOM + 1]; } Nearest;   /* (from at[1] on, 0 a chain's end) */
+
+/* What a book's pairs are tested by there */
+typedef struct { uint64_t must, never; } Test;
+
+static void near_add(Nearest *to, int d, int book, int cls) {
+	uint16_t *first = &to->first[d < NEAR_LAST ? d : NEAR_LAST];
+	to->at[++to->n] = (Near){ (uint8_t)d, (uint8_t)book, (uint16_t)cls, *first };
+	*first = (uint16_t)to->n;
+}
+
+/* The pairs of the classes gathered that fit, handed to `take`: the
+ * distance past which it wants none now, `*all` false where one was passed
+ * over for that. */
+static int near_take(const Want *w, Nearest *near, const Test *test, int from, int most, bool *all, int (*take)(void *ctx, const Fit *f), void *ctx) {
+	for (int near_d = 0; near_d <= NEAR_LAST; ++near_d)
+		for (int j = near->first[near_d]; j; j = near->at[j].next) {
+			const Near *c = &near->at[j];
+			if (c->d > most) { *all = false; continue; }
+			const TileBook *b = &w->books[c->book];
+			uint32_t key = b->cls[c->cls].key;
+			int pic = -1, end = c->cls + 1 < b->ncls ? b->cls[c->cls + 1].first : b->n;
+			for (int i = b->cls[c->cls].first; i < end; ++i) {
+				const TileCand *t = &b->cand[i];
+				if (tl_misses(t->mask, test[c->book].must, test[c->book].never) > SLACK || !allowed_pair(w, t)) continue;
+				if (pic < 0) pic = PICTURE_COST * picture_diff(w->cols, w->mine, KEY_A(key), KEY_B(key));
+				int d = c->d + look_cost(w, t) + pic;
+				if (d < from) continue;
+				if (d > most) { *all = false; continue; }
+				if (unplain_there(w, b, t, true) <= w->allowed) most = take(ctx, &(Fit){ t, c->book, d, pic / PICTURE_COST });
+			}
+		}
+	near->n = 0;
+	memset(near->first, 0, sizeof near->first);
+	return most;
+}
+
 /* Every pair that fits the tile (its pixels and its middle), from distance
  * `from` on, handed to `take`, which returns the distance past which it
- * wants none. False where one was passed over for that. */
+ * wants none, in no order but that the nearest neighbourhoods come first.
+ * False where one was passed over for that. */
 static bool fitting(Want *w, int from, int most, int (*take)(void *ctx, const Fit *f), void *ctx) {
-	want_all(w);
-	uint64_t must = 0, never = 0;
+	static Nearest near;
+	Test test[TILE_BOOKS_MOST];
 	bool all = true;
+	want_all(w);
 	for (int k = 0, kface = -1, khang = -1; k < w->nbooks; ++k) {
 		const TileBook *b = &w->books[k];
 		int face, hang;
 		faces_of(w, k, &face, &hang);
 		/* (outlines beside its faces as deep as this map's) */
-		if (face != kface || hang != khang) tl_look_for(&w->look, face, hang, w->g->face, &must, &never);
+		if (face != kface || hang != khang) tl_look_for(&w->look, face, hang, w->g->face, &test[k].must, &test[k].never);
+		else test[k] = test[k - 1];
 		kface = face; khang = hang;
 		const uint8_t *weight = weights(w->phase, b->face > TALL_FACE);
 		for (int j = tl_first_class(b, KEY(w->phase, 0, 0)), past = tl_first_class(b, KEY(w->phase + 1, 0, 0)); j < past; ++j) {
-			uint32_t key = b->cls[j].key;
-			int d0 = distance(weight, w->oa, w->ob, key, most), pic = -1;
-			if (d0 > most) { all = false; continue; }
-			int end = j + 1 < b->ncls ? b->cls[j + 1].first : b->n;
-			for (int i = b->cls[j].first; i < end; ++i) {
-				const TileCand *c = &b->cand[i];
-				if (tl_misses(c->mask, must, never) > SLACK || !allowed_pair(w, c)) continue;
-				if (pic < 0) pic = PICTURE_COST * picture_diff(w->cols, w->mine, KEY_A(key), KEY_B(key));
-				int d = d0 + look_cost(w, c) + pic;
-				if (d < from) continue;
-				if (d > most) { all = false; continue; }
-				if (unplain_there(w, b, c) <= w->allowed) most = take(ctx, &(Fit){ c, k, d, pic / PICTURE_COST });
-			}
+			int d = distance(weight, w->oa, w->ob, b->cls[j].key, most);
+			if (d > most) { all = false; continue; }
+			if (near.n == NEAR_ROOM) most = near_take(w, &near, test, from, most, &all, take, ctx);
+			near_add(&near, d, k, j);
 		}
 	}
+	near_take(w, &near, test, from, most, &all, take, ctx);
 	return all;
 }
 
@@ -495,7 +560,7 @@ static int why_off(Want *w) {
 			const TileCand *t = &b->cand[i];
 			if (!allowed_pair(w, t) || picture_diff(w->cols, w->mine, KEY_A(t->key), KEY_B(t->key)) > OFF_EDGE_PX) continue;
 			int got = TILE_WHY_PIXELS;
-			if (tl_misses(t->mask, must, never) <= SLACK) got = unplain_there(w, b, t) <= w->allowed ? TILE_WHY_RANKED : TILE_WHY_PLAIN;
+			if (tl_misses(t->mask, must, never) <= SLACK) got = unplain_there(w, b, t, true) <= w->allowed ? TILE_WHY_RANKED : TILE_WHY_PLAIN;
 			if (got > why) why = got;
 		}
 	}
@@ -544,7 +609,7 @@ static const TileCand *weigh_all(Want *w, const TileSeams *seams, const TileNeig
 				if (pic < 0) pic = picture_diff(w->cols, w->mine, KEY_A(key), KEY_B(key));
 				d += PICTURE_COST * pic;
 				if (!can_win(m, d, pic, fit_d, shows_d, any_score)) continue;
-				int u = unplain_there(w, b, c);
+				int u = unplain_there(w, b, c, false);
 				if (seams) d += tiles_trouble(seams, tl_look_of(c), c->mask, c->side, n);
 				if (tiles_measure && tl_tile_debug(w->tx, w->ty))
 					fprintf(stderr, "tile %d,%d phase %d ours a %03x b %03x: book %d e0 %04x e1 %04x count %u pad %d other %d key a %03x b %03x: d %d (picture %d) misses %d unplain %d of %d\n",
