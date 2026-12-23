@@ -21,7 +21,7 @@ A **run** is one playthrough: Lan jacks MegaMan in at his PC, MegaMan goes down 
 
 ## Course
 
-A run begins at home, in Lan's room in [[Central_Town]]. Step up to his PC and press R: Lan jacks MegaMan in to [[Lan's_HP]], and its pink pad leads into the net.
+A run begins at home, in Lan's room in [[Central_Town]]. Step up to his PC and press R: Lan jacks MegaMan in to [[Lan's_HP]], and its pink pad leads into the net. Before a profile's first run the [[Story|story]] opens at SciLab.
 
 Each layer is a new layout of platforms and walkways in the style of one of the game's [[Areas|areas]]. Find the exit pad to go one layer deeper. On the way the area's [[Viruses|viruses]] meet MegaMan in BN6's own random [[Battles|battles]], and each act is about one virus family, named on the act's card ([[Encounter_groups]]). [[Mystery_Data]], a [[Shops|Net Dealer]] and a Recovery Mr.Prog ([[Healing]]) stand along the way.
 
@@ -54,7 +54,7 @@ The short net takes about an hour. The endless net has no end of its own: 19 lay
 
 A run ends in one of three ways.
 
-- **A win.** In the short net, the fall of the Nest's guardian on layer 10 wins the run (on threat 10, the fall of a second guardian below it). The endless net is never won: the Cybeast's fall on layer 19 is a milestone, and the net goes on.
+- **A win.** In the short net, the fall of the Nest's guardian on layer 10 wins the run (on threat 10, the fall of a second guardian below it). The story goes on from there, with the run's summary in the middle of it. The endless net is never won: the Cybeast's fall on layer 19 is a milestone, and the net goes on.
 - **Deletion.** When MegaMan is deleted the run is over. [[Deletion]] says what the title shows then and what stays.
 - **Giving up.** Starting a NEW GAME over a saved run ends it; so does deleting `savedata/run.sav` in the data folder. The best depth stays in the profile.
 

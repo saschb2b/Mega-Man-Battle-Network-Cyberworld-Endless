@@ -47,7 +47,9 @@ The town has thirteen people, the plaza's Mr.Prog and a robot dog among them. Mo
 
 Each of the four has one line a visit, new each time. At each visit a different one in four of the crowd is out, and the ones who stand trade places; the Mr.Prog and the robot dog keep theirs.
 
-Indoors the people are fixed. In AsterLand the clerk stands behind the counter with the SubChip seller beside him, a NetBattler waits at the request board, and a shopper looks at the rare chips. In class 6-1 the NetBattle club meets, since there is no class today, and a first grader waits in the 1F hallway. The NetBattler and the club's member post the visit's other two requests ([[Jobs]]).
+[[Lan's_friends|Lan's friends]] join them after the first battle with a guardian: Mayl at the LevBus stop by day, Dex and Mick in class 6-1, Yai and Tab in AsterLand. In Lan's house his mother has something to do at every hour, and on the night before the Nest his father is home for dinner.
+
+The others indoors are fixed. In AsterLand the clerk stands behind the counter with the SubChip seller beside him, a NetBattler waits at the request board, and a shopper looks at the rare chips. In class 6-1 the NetBattle club meets, since there is no class today, and a first grader waits in the 1F hallway. The NetBattler and the club's member post the visit's other two requests ([[Jobs]]).
 
 ## In a run
 
