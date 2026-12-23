@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T01:40:00Z
-* **Update**: game/friend-duties/not-looking.md (the light counts on their eyes and not only on the floor, and is drawn as far as it counts; Mick whispers from the corner; the song in parts; the next time: tricks, tiptoe, a shorter lamp; the players' table), game/friend-duties/four-jobs.md (`lost=1` to `12`), devtools/dev-menu.md (the same switch), rom/game-state.md (the director's talks keep the frame's own update, so nothing blinks as a box opens).

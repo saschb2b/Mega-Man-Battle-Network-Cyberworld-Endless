@@ -4,7 +4,7 @@ title: "Not looking"
 description: "The job of Mick's Navi: three lost Navis hide in a dark corner of the Net, and they only come out for somebody who keeps the light beside them and holds still."
 tags: [game, design, events, friends]
 status: draft
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:40:00Z }
 sources:
   - resource: "Owner's choice of 22 December 2026 for Mick's job: find the ones who hide, with a flashlight, and shine right at nobody"
     author: human:saschb2b

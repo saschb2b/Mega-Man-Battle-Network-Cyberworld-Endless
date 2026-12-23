@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T00:10:00Z
-* **Update**: game/friend-duties/rescue-pack.md (the job of Tab's Navi is a packing puzzle now: cartons that turn, stickers, a square only Lan's Beat goes in, up to three calls, the solver's table, the price), game/friend-duties/four-jobs.md (one of his boxes is a minute, what is only watched is short), code/director.md (its files), devtools/dev-menu.md (`friends=11`).

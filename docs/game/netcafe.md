@@ -4,7 +4,7 @@ title: "Save me a seat"
 description: "A NetCafe off Lan’s HP where MegaMan can drop in on friends, pick a game together and see what they did while he was away."
 tags: [game, design, events, home, friends, netcafe]
 status: draft
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:35:00Z }
 sources:
   - id: brief
     resource: "Owner’s request of 21 December 2026 for friendship progression, friends’ own plans and a café through a second portal near the Virus Den"

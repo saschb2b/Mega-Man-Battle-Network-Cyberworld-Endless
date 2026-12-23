@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-22T21:30:00Z
-* **Update**: game/friend-duties/stay-on-the-line.md (built: the call, twelve callers and their songs, the prize, the bots' numbers), engine/emulation/engine-sound.md (A song taken apart), code/director.md (Roll's job, its files), code/gfx-and-audio.md (mp2k_tune.c).

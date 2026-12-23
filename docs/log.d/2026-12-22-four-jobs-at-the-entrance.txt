@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-22T22:35:00Z
-* **Creation**: game/friend-duties/ (four jobs for Lan's other friends on a dive, what they share and a design for each), game/last-one-back.md (who takes turns at the entrance, one lost Navi for everybody, new first meetings for Mick's and Tab's Navis: the ones who hide and the rescue pack), game/netcafe.md (what those two do), devtools/dev-menu.md (friends=7 to 10), engine/emulation/layer.md (flags 0x14E4 to 0x14E7), code/director.md (their rows, patrol_props.c).
