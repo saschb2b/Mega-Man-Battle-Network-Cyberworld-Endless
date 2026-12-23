@@ -18,7 +18,7 @@ infobox:
 
 | News | What it shows | Its button |
 | --- | --- | --- |
-| The run was saved | "Run saved", or "Run not saved" | Opens the player |
+| The run was saved | "Run saved", or "Run not saved". On the week's [[DeepNet]] "Dive saved" | Opens the player |
 | CONTINUE | Where the run goes on from | Opens the player |
 | A [[Jobs|request]] taken, or a battle or a layer that moved it on | Its title and its count | Opens the player |
 | A song found in [[Mystery_Data]] | NEW SONG and its title | Plays it on the run |

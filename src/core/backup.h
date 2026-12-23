@@ -37,6 +37,7 @@ typedef struct {
 	int runs, best;      /* the profile's runs and deepest layer (0, 0: none in it) */
 	int run_depth;       /* the deepest personal checkpoint, 0 for none */
 	int checkpoints, run_slot, depths[PERSONAL_RUNS];   /* derived from the files, never trusted to the manifest */
+	int dive_depth;      /* ... as is the layer of the week's dive, 0 without an unfinished one */
 	uint32_t hash;       /* its files' (names and bytes): two with the same hold the same saves */
 	int format, run_area, run_act;
 	bool needs_bn5, has_profile, has_run, has_state;

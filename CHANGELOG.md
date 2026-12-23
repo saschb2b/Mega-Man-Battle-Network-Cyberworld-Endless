@@ -39,6 +39,14 @@ Lan's friends come along.
 - **Online with everyone.** Meet, trade and dive in the Net Square across
   regions. A NetBattle needs two players whose three cartridges come from
   the same regions.
+- **NetBattles keep moving.** When a press of the other player's came
+  late, both games stopped for it, first one and then the other, so a bad
+  moment on somebody's Wi-Fi froze both pictures over and over. A late
+  press now holds up one game for a moment at most and never the other.
+  Where one side's connection keeps falling behind, that player's own
+  buttons answer a little later until it gets better, a twelfth of a
+  second at most. It works best once you both have this version. Thanks to
+  unprimed_hunter and IronSour.
 - **Your three cartridges.** The ROMs screen shows BN6 and BN4 as Game Boy
   Advance cartridges and BN5 as the DS card it is, each with the title
   picture from your own ROM on it. BN5 used to look like a third Game Boy
@@ -83,6 +91,18 @@ Lan's friends come along.
   three chips, and you pick one of the four. From the third act on a
   guardian's offer often looks ahead: AirShoes when the next area is full
   of holes, FlotShoe before the Undernet's poison.
+- **Your viruses are yours to keep.** The Virus Den and everything you
+  raise in it stay with you from run to run. They always have, but nothing
+  told you. The Virus Battler says so now when he hands you the card, and
+  Grow says it before you spend a chip. After your first run with the card
+  the Partner row in the setup is marked NEW, so you can bring one along.
+- **The weekly dive says what it is.** It's a net of its own next to your
+  runs, and what you find down there stays there. It looked just like a new
+  run, though. Now the portal tells you before your first dive, the first
+  card says Weekly Dive, the map's corner says Deep Net 4 and a save says
+  Dive saved. When it's over, RECORDS points you back to your own run, which
+  waited the whole time. SAVES shows an unfinished dive, too. Thanks to
+  OuidStax for asking where the garden went.
 - **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
   pages for guardians, rival Navis, side trips, the Virus Den and Lan's
   friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay

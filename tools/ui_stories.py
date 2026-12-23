@@ -58,6 +58,7 @@ def stories():
     spar = scenario('home_spar')
     lab = scenario('home_lab')
     den = scenario('virus_partner')
+    week = scenario('weekly_dive')
     cafe = scenario('netcafe')
     shop = cafe.MANY['shop-first']
     tab = shop['STEPS'] + cafe.TAB_MENU
@@ -122,6 +123,7 @@ def stories():
         Story('energy-converter', 'NetCafe · Energy Converter', shop['START'], 'convert~play', tab + cafe.CONVERT + [cafe.pick(1), cafe.PAIR], 12, 4),
         Story('cafe-shift', 'NetCafe · Cafe Shift', cafe.HOME, 'brew~step 1', cafe.SHIFT + ['press A; wait 24'], 12, 3),
         Story('den', 'Virus Den', den.HOME, 'screen=den', den.ENTER + ['press L; wait 36'], 12, 6),
+        Story('den-dive', "Virus Den · on the week's dive", week.DIVE, 'screen=den', week.ARRIVED + week.CARD + week.DEN, 12, 6),
         Story('school', 'Den · echo the call', games.SCHOOL, 'school~0 notes 2', games.OPEN, 10, 4),
         Story('duel', 'Rival encounter', duel.MANY['won']['START'], 'chat=open',
               ['wait 150; mash A 300; wait 20', ('repeat', 'mash A 60; wait 30', 'chat=closed'),
@@ -136,6 +138,7 @@ def stories():
               [('until', 'staging=approach', 3000), ('repeat', 'wait 4', 'card=title', 90)], 16, 5),
         Story('act', 'Arrival · unknown guardian', hp.HOME, 'card=area',
               setup + ['press A; wait 4', ('repeat', 'wait 4', 'card=area', 300)], 16, 6),
+        Story('dive', "Arrival · the week's dive", week.DIVE, 'card=area', [('repeat', 'wait 4', 'card=area', 300)], 16, 6),
         Story('arrival', 'Arrival · Undernet', way.FORK, 'card=area', way.MANY['way-taken-shown']['STEPS'], 16, 6),
         Story('save', 'Capsule · run saved', hp.HOME, 'capsule~news saved', hp.ARRIVED + [('repeat', 'wait 4', 'capsule~news saved', 30)], 12, 4),
         Story('red-data', 'Red Data · Untrap held', red.TRAP, 'choice=1/3', red.OFFER),

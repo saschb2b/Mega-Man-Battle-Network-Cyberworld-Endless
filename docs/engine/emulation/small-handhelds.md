@@ -60,7 +60,7 @@ that the game had outgrown the PSP: held to 51, `dev`'s build of 22 December
 | The heap | 36,009 |
 | ... of it the three games | 24,576 |
 | ... the most held by the autopilot, three layers and a guardian's battle | 32,006 |
-| ... the most held in a new game, its CONTINUE and the whole [keynote](../../game/keynote.md), 1,300 of it the test's own script | 33,895 |
+| ... the most held in a new game, its CONTINUE and the whole [keynote](../../game/keynote.md), 1,300 of it the test's own script | 34,478 |
 | ... the most held in the story's opening, from [the lab](../../game/base-camp.md) into layer 1 | 33,714 |
 | ... the most held in the other sessions, on a layer in the evening | 33,966 |
 

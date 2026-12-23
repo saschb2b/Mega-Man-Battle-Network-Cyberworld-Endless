@@ -86,7 +86,7 @@ static struct {
 
 /* the rows the last summary's unlocks are on (profile.setup_new) */
 static int row_new(int row) {
-	static const int bits[RUN_ROWS] = { SETUP_NEW_NET, SETUP_NEW_FOLDER, SETUP_NEW_FORM, SETUP_NEW_CROSS, 0, SETUP_NEW_THREAT, 0 };
+	static const int bits[RUN_ROWS] = { SETUP_NEW_NET, SETUP_NEW_FOLDER, SETUP_NEW_FORM, SETUP_NEW_CROSS, SETUP_NEW_PARTNER, SETUP_NEW_THREAT, 0 };
 	return row >= 0 && row < RUN_ROWS ? profile.setup_new & bits[row] : 0;
 }
 

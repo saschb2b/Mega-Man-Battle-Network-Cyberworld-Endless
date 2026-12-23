@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Keys over UDP"
 description: "A NetBattle's keys as datagrams too (issue #180, protocol v32): each frame's keys with every key the others lack, relayed by the server to their datagram addresses, a keyed hash on each; the first copy taken, the WebSocket the fallback; a dropped WebSocket ridden out without a wait."
 tags: [online, arena, netcode]
-generated: { by: antigravity/gemini-4-neon, at: 2026-12-18T01:02:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Keys over UDP
@@ -35,7 +35,10 @@ WebSocket still carries every control message (stands, resends, hashes,
 lag notes, readies), so a game that cannot reach the port, the browser
 (no datagrams in a page), the 3DS and the PSP plays as before, and the
 first copy of a frame to come is taken, the other skipped as any resent
-key is.
+key is. What a battle without datagrams costs both players is measured in
+[Late keys](late-keys.md). Whether they reach a server its `/health` says
+(`"udp"`, the players whose datagrams do) and its `/stats` (`battles_udp`,
+those of the day's finished battles whose keys came so from both).
 
 **Redundant, without non-UDP bloat.** A KEYS datagram carries my keys
 from the first frame any UDP-live other seat has not yet said it has, the

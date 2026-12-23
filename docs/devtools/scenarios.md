@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -215,6 +215,7 @@ on every seed ([tools/play.py](play.md) has the steps):
 
 | The state says | Where | Written by |
 | --- | --- | --- |
+| `label Layer 4` and `petplace JudgeTree 4`: the words in the map's corner and on the PET's PLACE as last written, `Deep Net 4` for both on [the week's dive](../online/weekly-net.md#telling-a-dive-from-a-run) | a run, at home too | `label_describe`, `director_label.c` |
 | `savemasks N` (the masks BN6's own save has made since the start: one a save, where nothing wrote into the RAM while it was masked; a write fails the save's sum, and BN6 masks and saves it all again), `savemasked yes` or `no` (the RAM masked now) | a run, at home too | `save_mask_describe`, `src/emu/save_mask.c` |
 | `drawwaits N` (the reads of the game made while a frame was drawn that waited for the core's next frame, since the start: 0 unless the core runs on its own thread, `CYBERWORLD_EMU_THREAD=1`, and then 0 wherever nothing drawn reads the game; `tests/scenarios/draw_waits.py` holds it there, issue #897, [The core on its own thread](../engine/emulation/thread.md), Nothing drawn reads the game) | a run, at home too | `director_describe`, `director_describe.c` |
 | `chips N` (the chips owned, the Folder's and the Pack's: BN6's pack counts both), `programs N`, `unlockers N`, `rushfood N`, `regmemory N` | a run, at home too | `holds_describe`, `director_folder.c` |
@@ -265,7 +266,7 @@ from scenarios_online import soon
 
 NEEDS = online.NEEDS                  # all three ROMs in each game
 START = online.HOME                    # Lan's HP after act 2, the gate at {server} as {name}
-SERVER = True                          # or dict(seed=120, weeks=[(name, depth, won, minutes[, pulled])], settings=dict(capacity=2))
+SERVER = True                          # or dict(seed=120, weeks=[(name, depth, won, minutes[, pulled])], settings=dict(capacity=2), network='--way 40 --no-udp')
 GAMES = {'beta': online.HOME}          # other games, started beside the first
 STEPS = online.course(
     online.into_square(), online.into_square('beta'),
@@ -283,6 +284,11 @@ STEPS = online.course(
   server that fell over, and `('server', 'start')` brings it back on the
   same port with the same state. Two scenarios never share one, so they
   play side by side.
+- **A bad network** before it is `SERVER = dict(network='--way 40 --every
+  1.5 --block 120 --no-udp')`: the games reach the server through
+  `tools/link_relay.py` with those switches ([The Net
+  Square](net-square.md)), the same for every game
+  (`online-arena/late-keys`).
 - **Places in braces** in a `START`, a game's or a file's text name what
   only the run knows: `{server}` its server's address, `{nowhere}` an
   address of this machine nothing answers on (a port bound and never
@@ -359,7 +365,8 @@ none|offered|waiting|answered|accepted|done|cancelled` with `tradewith`,
 battle|over` with `arenacard won|lost|stopped`, `arenahp MINE HIS`, `rematch`,
 `arenalooks on|none` (the bout's looks, [Looks in a NetBattle](../online/arena/looks.md))
 and `arenastop apart|left|...` (why the last match stopped), `arenaask MS ms window W guessed|kept|first|set|delay past MS` (the last challenge's or Yes's ask: the round trip, the window and where it came from, what of the trip it leaves uncovered) (`square_arena_describe`), `bouts N`, `bout won against NAME won 1 lost 0`,
-`weekoffer none|new|again|on|trade`, `week N`, `weekboard WORDS`; on
+`weekoffer none|new|again|on|trade`, `weekrule due|told` (whether the
+portal has yet to say what a dive is), `week N`, `weekboard WORDS`; on
 a dive with its link `divers N: NAMES`, `diver NAME at X Y`, `tags N:
 NAMES` (the names shown over the divers' heads, `NAME+K` where K more
 stand under one, `NAME*` a crewmate's; `dive_people_describe`), `rings
@@ -478,11 +485,12 @@ MegaMan stands, and the folder.
 The situations are the fuzz's own reading (`situation`), not the
 engine's word on what a quit keeps: 0.22.0's won battle was lost exactly
 where the engine said "Run saved at the layer's start". Three state lines
-were added for it:
+were added for it, and `quitsays` since:
 
 | Line | Says |
 | --- | --- |
 | `quit here`, `after`, `talk`, `pet`, `checkpoint` | what a quit now would keep, by the engine (`director_quit_describe`): the run where MegaMan stands; after the game is run on (a won battle, a layer's exit); as it stood before the talk or the PET; the last checkpoint. Printed with a failure, the place to start reading from |
+| `quitsays WORDS` | what the quit prompt would tell the player of it, "Run saved at the layer's start" or "Dive saved ..." on the week's dive |
 | `saves N` | the checkpoints saved since the game started: the fuzz keeps the states either side of the last, which is what "the last checkpoint" is held to |
 | `battlestep start`, `custom`, `fight`, `won`, `over` | a battle's phase; `won` from its RESULT, where the engine's keeping begins. BN6's phase goes back under the Custom screen's as the battle fades out, so the fuzz remembers a `won` until MegaMan is free |
 
@@ -580,7 +588,7 @@ its own part and called from `director_describe` (the summary's from
 | `duel none`, `waiting`, `on` or `fought`; `rung N`; `duelhit yes` or `no` during the no-hit race; `duelswon N`, `duelslost N`, `clearance N`; `chaud new` or `known`; `verdict none`, `beat`, `slow`, `hit` or `lost` | `duel_describe` (`director_duel.c`) | the rival: the layer's duel and its rung, the record, what his respect has opened, whether Chaud has called before, the last verdict |
 | `pick gift`, `draft`, `vault`, `order`, `official`, `server`, `copy`, `workshop` or `friend`; on the workshop `workprice N` (the row's, in BugFrags), `workfits N` (the program the board has room for once it is compressed, 0 none waiting) and `working yes` or `no` (paid, the work on the screen); `offers hpmemory:2 chip:137 program:1 [bugfrags]`; `pickrows N`, `pickrow N`, `pickready yes` or `no` | `director_pick_describe` (`reward_pick.c`) | a reward pick while it is up: its rows, the cursor's, whether an A would take one yet |
 | `ways none` or `up`; up, `waypage on` or `back` and `waypages N`, `waykinds line undernet` (the page's rows' kinds: `line`, `undernet`, `glitch`, `dark`, `special`, `sealed`, `back`, `missed`), `wayrows N`, `wayrow N` the cursor's from 0, `wayto NAME` its row's name, `wayready yes` or `no` (an A would take it), `waygoing yes` or `no` (a way taken, shown before the screen closes) | the ROUTE screen at a pink pad that forks ([the ways on](../game/ways-on.md)) | `director_fork_describe` (`fork_panel.c`) |
-| `card title`, `area` or `grand`; `cardsays TOP / NAME / LINE / LINE / LINE` | `cinema_describe` (`cinema.c`) | the card that shows: a guardian's title, the act's ("Guardian: ???") |
+| `card none`, `title`, `area` or `grand`; `cardsays TOP / NAME / LINE / LINE / LINE` while one shows | `cinema_describe` (`cinema.c`) | the card that shows: a guardian's title, the act's ("Guardian: ???"), the week's dive's ("Weekly Dive") |
 | `page result` or `records`; `ended deleted` or `won`; `cause in RoboDog Comp`; `reached N`, `viruses N`, `navis N`; `learned NAME` or `none`; `newbest yes` or `no`; `opened the endless net, threat 1` or `nothing`; `nextgoal` the closest unlock's sentence, or `none` | `title_summary_describe` (`title_summary.c`) | the finished run's summary over the title, both its screens' facts while it shows |
 
 A drop-in start (`--scene emu`) is no player's arrival: the `battle` and
@@ -769,7 +777,7 @@ change nothing.
 | The controls screen | `device` controller or keyboard, `button` the row (a, b, dpad, ... or setall, defaults, done), `slot` main or also, `bound` what is on it, `asking` none, slot, dpad, all or keep, `said` its passing word |
 | The statistics | `statistics` on, off or unasked, where the session may hold an answer; `answer` wait, no or yes while the question is up |
 | The update | `update` none, found, getting, failed, ready or downloaded, where this copy looks, `newversion` the version it found, `updateview` the box's screen, `updatecode` the QR code shown or hidden, `package` the downloaded file's name, `updatefailure` transfer, write, check or missing |
-| SAVES | `savesview` home, compare, result, send or receive; `savespage` cloud, code or file; `savesfocus` the line or button; `here` this device's saves' hash (none), `herelayer`, `hereruns`; `theirs`, `theirlayer`, `theirstatus` ok or refused; `undo` yes or no; `autocopy`; `savesasks`; `savesnote` |
+| SAVES | `savesview` home, compare, result, send or receive; `savespage` cloud, code or file; `savesfocus` the line or button; `here` this device's saves' hash (none), `herelayer`, `heredive` the unfinished weekly dive's layer or 0, `hereruns`; `theirs`, `theirlayer`, `theirstatus` ok or refused; `undo` yes or no; `autocopy`; `savesasks`; `savesnote` |
 | The cloud (every scene, where this system is linked to a slot) | `cloud` idle, pulling, pushing or dropping; `cloudtrouble` the last exchange's: fine, unreached, busy, gone, denied, off, conflict, damaged, toobig or nomemory; `cloudgen` the receipt's generation; `cloudends` exchanges ended so far |
 | The ROMs | `roms` those read (`bn6 bn5`, none) on every screen; on the ROMs screen `cartridges`, `romfocus` bn6, bn5, bn4, alt or play, `romnote` and `romnotekind` info, good or bad |
 

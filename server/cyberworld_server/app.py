@@ -442,6 +442,8 @@ class Server:
     def health(self):
         return {"status": "ok", "protocol": protocol.SPEC["version"], "name": self.name,
                 "motd": self.motd, "players": len(self.players), "player_cap": self.player_cap,
+                # (those of them whose datagrams come through, udp.py: none of many is a UDP port that is closed)
+                "udp": sum(bool(p.udp and p.udp.address) for p in self.players.values()),
                 "room_capacity": self.capacity, "channels": self.max_channels,
                 "rules": {"free_text": False, "trading": self.trading, "arena": self.arena_on,
                           "transfers": self.transfers.on, "sync": self.slots.on},
