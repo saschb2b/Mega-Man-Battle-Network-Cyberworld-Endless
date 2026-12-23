@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "What a lookout takes for a touch",
+  "result": "A pressed within about 20 units of one deletes him from any side. MegaMan walking through him does nothing: the handler's test looks at bit 0 alone, the spot A opens ahead of MegaMan, and MegaMan himself is another bit of the same word. With the test replaced by cmp r0, #0 in the loaded copy, any contact starts his scene.",
+  "meaning": "The list of overlaps names who met whom, so one patched instruction chooses between a button and a touch.",
+  "link": "../rom/field-games.md"
+}

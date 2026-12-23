@@ -9,15 +9,9 @@
 #include "area_src.h"
 #include "bn6_map.h"
 #include "emu.h"
+#include "lean.h"
 #include "platform.h"
 #include "rom.h"
-
-/* (what a small heap does without: a map's half, most of it) */
-#if defined(__PSP__) || defined(CW_HEAP_PSP)
-#define NO_HALVES true
-#else
-#define NO_HALVES false
-#endif
 
 enum { VRAM = 0x10000, SIZES = 5, HALF = 1, QUARTER = 2, EIGHTH = 3, SMALLEST = 4, ROWS_A_STEP = 6, SOLID = 0x8000 };
 
@@ -131,7 +125,7 @@ NetPicture *net_picture_begin(const NetPictureOf *of) {
 	p->tiles = calloc(VRAM, 1);
 	bool ok = p->tiles && (of->rom == NET_PICTURE_INSTALLED ? from_core(p, of) : from_rom(p, of)) && p->tw > 0 && p->th > 0;
 	if (ok) rebank(p, of->recolour);
-	for (int k = NO_HALVES ? QUARTER : HALF; ok && k < SIZES; ++k) {
+	for (int k = LEAN_FEW_AREAS_SEEN ? QUARTER : HALF; ok && k < SIZES; ++k) {
 		p->at[k] = calloc(across(p, k) * down(p, k), sizeof *p->at[k]);
 		ok = p->at[k] || k == HALF;
 	}

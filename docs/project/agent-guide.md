@@ -3,7 +3,7 @@ type: Process
 title: "Agent instructions by task"
 description: "Project rules, commands and verification steps selected by topic with `tools/guide.py`."
 tags: [project, testing, agents]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 sources:
   - { resource: "AGENTS.md at 50257fabc", title: "Owner's instructions and verification table" }
   - { resource: "tools/guide.py" }
@@ -273,6 +273,12 @@ its dashboard) are `dev`'s workflow's to write, not a branch's
   page in step with `docs/itch/` (docs/project/itch.md, Keeping it in step). A
   baseline only shrinks: after fixing one, `build.py lint --update`.
 
+- No handheld is dropped for being old or small (the owner's call,
+  23 December 2026). The whole game stays on it, and its room and time come
+  from fluff: effects, ornaments, copies kept to save a wait. What a PSP or
+  a New 3DS leaves out is a gate in `src/core/lean.h`, asked for by its name
+  and never by the machine's, and no other system changes for it
+  (docs/engine/emulation/small-handhelds.md, What a new feature is held to).
 - One thing per file, named for it. Past 1000 lines (a header 400) a file
   holds more than one thing, and is split by what each part does. A module
   of several files shares its state through a header of its own
@@ -682,7 +688,7 @@ Apply the push policy above to every row. Each key prints that row alone.
 | `3ds` | 3DS build | `build.py 3ds`; `python3 tools/heap3ds.py` where a change allocates more (the 3DS's heap modelled here); on a New 3DS (3ds/README.md): the CIA installed with FBI (its QR code, or from the SD card) and started from the HOME Menu, the .3dsx over ftpd and a start from the Homebrew Launcher, NEW GAME to the first layer and its map on the bottom screen, `log.txt`'s frame lines (`frame_log = on`, the heap's high-water mark among them); with BN5's ROM beside BN6's, 3ds/README.md's BN5 checks (`log.txt`'s BN5 and heap lines, a layer of BN5's areas over 3dslink's `--net-biome x0`-`x5`); the other targets still build, as the 3DS's changes are mostly shared code |
 | `switch` | Switch build | `build.py switch`; on a Switch with Atmosphère (switch/README.md, Testing on a Switch): the `.nro` over nxlink or ftpd and a start from the Homebrew Menu, `log.txt`'s `switch:` line, NEW GAME to the first layer, A on the button marked A, docked and handheld, HOME's close and CONTINUE, the gate to the Net Square and a NetBattle (`--dev rollbench`); the other targets still build, the 3DS's above all, whose libcurl stream the Switch shares |
 | `vita` | PS Vita build | `build.py vita`; on a Vita with HENkaku or h-encore (vita/README.md, Testing on a Vita): the VPK over VitaShell's FTP and installed, `log.txt`'s `vita:` and `emu:` lines, NEW GAME to the first layer at full speed (`frame_log = on`), Cross as A, the touch controls, a close from the LiveArea and CONTINUE, the gate to the Net Square and a NetBattle's frame times; the other targets still build, the consoles' above all, whose start (`start_console.h`) and curl stream the Vita shares |
-| `psp` | PSP build | `build.py psp`; in PPSSPP (psp/README.md, Testing on a PSP and in PPSSPP): the title, NEW GAME to the first layer, and the autopilot (`env.txt`, `args.txt`'s `--scene emu`) to a guardian at 60 frames a second with `frame_log`'s heap under its room; where the core's side changes (`src/emu/emu_gpsp.c`, `hook_gpsp.c`, `docker/gpsp-cyberworld.patch`), the host built on gpSP too (`make TARGET=host CORE=gpsp GPSP=...`, its library from `docker/gpsp.sh host`) and its autopilot run; on a PSP-2000 or later with custom firmware, `log.txt`'s frames at 333 MHz; the other targets still build, as the PSP's changes are mostly shared code |
+| `psp` | PSP build | `build.py psp`; in PPSSPP (psp/README.md, Testing on a PSP and in PPSSPP): the title, NEW GAME to the first layer, and the autopilot (`env.txt`, `args.txt`'s `--scene emu`) to a guardian at 60 frames a second with `frame_log`'s heap 5,120 KB under its size (PPSSPP gives 56 MB, a PSP 51: docs/engine/emulation/small-handhelds.md) and no `no room in the heap` in `log.txt`; where the core's side changes (`src/emu/emu_gpsp.c`, `hook_gpsp.c`, `docker/gpsp-cyberworld.patch`), the host built on gpSP too (`make TARGET=host CORE=gpsp GPSP=...`, its library from `docker/gpsp.sh host`) and its autopilot run; on a PSP-2000 or later with custom firmware, `log.txt`'s frames at 333 MHz; the other targets still build, as the PSP's changes are mostly shared code |
 | `ps4` | PS4 build | `build.py ps4` (its PKG validated by `PkgTool.Core pkg_validate`); on a PS4 with GoldHEN, and a PS5 with etaHEN (ps4/README.md, Testing on a PS4): the PKG installed, `log.txt`'s `ps4:` and `emu:` lines over FTP, NEW GAME to the first layer at full speed, Cross as A, a close and CONTINUE, the gate to the Net Square and a NetBattle; the other targets still build, as the PS4's changes are mostly shared code |
 | `ps5` | PS5 build | `build.py ps5` (its zip's folder, `param.json` and signed `eboot.bin` checked as CI does; `sce_sys/param.json`'s contentVersion raised with each release, `build.py lint` holding it to the CHANGELOG's version); on a jailbroken PS5 with ShadowMountPlus (ps5/README.md, Testing on a PS5): the folder in `/data/homebrew/`, `log.txt`'s `ps5:` and `emu:` lines, NEW GAME to the first layer, Cross as A, the gate to the Net Square and a NetBattle, the statistics' question, an update over the folder keeping the saves; the title ID stays `CWEN00001` |
 | `portmaster` | PortMaster port | `build.py package`; `build/port/cyberworld` copied into a PortMaster-New checkout's `ports/` passes its `tools/build_release.py --do-check` and `tools/build_gameinfo.py`; the binary asks for glibc 2.30 at most (CI checks); a device run; a new PortMaster-New pull request needs the testing its template lists (ArkOS, AmberELEC, ROCKNIX, muOS, Knulli; 640x480 and larger) |

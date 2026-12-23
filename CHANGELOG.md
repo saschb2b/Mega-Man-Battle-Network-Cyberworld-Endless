@@ -100,6 +100,10 @@ Lan's friends come along.
   turn up on it now. Their slots were empty.
 - **LCD 3x and Depth lighting on a PS5.** Either one slowed the whole game
   down there. It keeps its full speed with them now. Thanks to Cubones.
+- **It fits a PSP again.** With three games on board it had outgrown a
+  PSP's memory, and a run could stay black there. Now it fits with room to
+  spare. A few effects are thinner on a PSP, and BN5's songs come from
+  BN6's sound engine there. Every area, fight and chip is still in.
 - **No more little hitches while you explore.** The next layer was built
   the moment you stepped on the exit pad, so the picture and the music
   stood still before MegaMan even jacked out. He jacks out first now, the

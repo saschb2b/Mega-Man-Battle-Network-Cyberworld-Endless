@@ -9,12 +9,13 @@
 #include "dive_looks.h"
 #include "dive_people.h"
 #include "game.h"
+#include "lean.h"
 #include "network_prefs.h"
 #include "saves_cloud.h"
 #include "transfer.h"
 
 void start_net(bool headless, bool plain) {
-#ifndef __PSP__
+#if !LEAN_OFFLINE
 	/* Registering the desktop presence observer on the offline PSP
 	 * would pull the Arena scene and link cores into the EBOOT. */
 	analytics_net_start(headless, plain);

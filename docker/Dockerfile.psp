@@ -1,10 +1,13 @@
-# Build image for the PSP (psp/README.md): pspdev's toolchain with its
-# packages (SDL2), pinned. gpSP runs the game (docker/gpsp.sh) and the
-# engine's music player uses mGBA's audio library (docker/mgba.sh).
+# Build image for the PSP (psp/README.md): pspdev's toolchain, pinned, and
+# SDL2 built small for it (docker/sdl2.sh). gpSP runs the game
+# (docker/gpsp.sh) and the engine's music player uses mGBA's audio library
+# (docker/mgba.sh).
 # The game builds into an EBOOT.PBP for
 # the memory stick's PSP/GAME folder (build.py psp).
 FROM pspdev/pspdev@sha256:ee385df3aa783189d5a033af5eb1d4a9cdd93718fb8bf652ec7bb48e54038a8b
 RUN apk add --no-cache curl patch python3
+COPY sdl2.sh sdl2-psp.patch /tmp/
+RUN sh /tmp/sdl2.sh psp
 COPY mgba.sh /tmp/mgba.sh
 RUN sh /tmp/mgba.sh psp
 COPY gpsp.sh gpsp-cyberworld.patch /tmp/

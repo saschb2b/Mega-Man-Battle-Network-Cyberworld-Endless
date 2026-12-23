@@ -464,7 +464,7 @@ static bool build_layer(void) {
 	extras_log(tiles);
 	prepare_layer_objects();
 	int song = layer_song(tiles, a->song);   /* (before the objects: the guardian's prelude names its song) */
-	if (!layer_objs_install(D.group, D.number, &D.objs)) return false;
+	if (!layer_objs_install(D.group, D.number, &D.objs) || !area_game_install(D.group, D.number)) return false;
 	lib_begin();
 	glitch_layer_begin();
 	/* (the run's choices: a dark layer or the Undernet's entered, once) */
@@ -484,6 +484,7 @@ static bool build_layer(void) {
 	D.start_y = D.objs.start_y;
 	D.start_face = layer.arrive_face;
 	patrol_begin();
+	area_game_begin();
 	D.free_x = D.start_x;
 	D.free_y = D.start_y;
 	D.wedged = 0;

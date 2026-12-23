@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "A scene that ends with MegaMan held",
+  "result": "A cutscene that holds MegaMan and ends without the command that lets him go leaves him held for good, through a battle and the map's reload too. Letting him go two frames before its end is enough.",
+  "meaning": "Every scene of the engine's own has to end with BN6_CS_PLAYER 4, and a battle may start only once the scene is over.",
+  "link": "../rom/field-games.md"
+}

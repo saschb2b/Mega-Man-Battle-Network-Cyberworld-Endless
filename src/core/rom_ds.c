@@ -12,7 +12,9 @@
 #include "bn6_chips.h"
 #include "bn5_ds.h"
 #include "bytes.h"
+#include "lean.h"
 #include "rom.h"
+#include "rom_spare.h"
 #include "thumb_reloc.h"
 
 #include "rom_ds_spans.inc"
@@ -315,11 +317,10 @@ bool rom_ds_prepare(uint8_t *view, const DsSource *src) {
 	lview_keys(view);
 	if (!portraits(view) || !rom_ds_music(view, src->sound, ds)) return false;
 	/* (without its songs and effects kept as they are, BN6's engine plays the ones just written for it) */
-	if (!rom_ds_songs_keep(src->sound, ds->sound_bytes)) fprintf(stderr, "BN5: its music and sounds are played by BN6's sound engine (too little memory?)\n");
+	if (!LEAN_NO_DS_SOUND && !rom_ds_songs_keep(src->sound, ds->sound_bytes)) fprintf(stderr, "BN5: its music and sounds are played by BN6's sound engine (too little memory?)\n");
 	return true;
 }
 
-#ifdef __PSP__
 /* The prepared DS view is sparse. A gpSP page can start between two
  * page boundaries, so track space in smaller blocks. Reserve every
  * source span, even zero-filled ones, plus records and converted music. */
@@ -350,8 +351,7 @@ uint8_t *rom_ds_spare_page(void) {
 		uint32_t i = start;
 		if (!reserved[start / DS_BLOCK]) while (i < next && !view[i]) ++i;
 		gap = i == next ? gap + DS_BLOCK : 0;
-		if (gap == DS_PAGE_SIZE) return view + next - DS_PAGE_SIZE;
+		if (gap == ROM_SPARE_PAGE) return view + next - ROM_SPARE_PAGE;
 	}
 	return NULL;
 }
-#endif

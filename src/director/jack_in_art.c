@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "cel.h"
+#include "lean.h"
 #include "look_apply.h"
 
 /* The board of circuits, smaller the farther it lies, and shorter along the
@@ -16,12 +17,7 @@ enum { SIZES = 4, WIDE = 128, LONG = 64, BOARD = WIDE * LONG * 4 / 3 };
 enum { CELL = 8, CELLS_X = CEL_W / CELL, CELLS_Y = CEL_H / CELL, CELLS = CELLS_X * CELLS_Y };
 enum { HALF_W = EMU_W / 2, HALF_H = EMU_H / 2, TURN = 1024, A_STEP = 16 };
 
-/* What streaks past fills the picture: a small console draws it by blocks */
-#if defined(__PSP__) || defined(CW_HEAP_PSP) || defined(__3DS__) || defined(CW_HEAP_3DS)
-enum { GRAIN = 2 };
-#else
-enum { GRAIN = 1 };
-#endif
+enum { GRAIN = LEAN_COARSE_LIGHT ? 2 : 1 };   /* (what streaks past fills the picture) */
 
 struct JackArt {
 	uint8_t cel[2][CEL_H][CEL_W];       /* he bursts in; his arm goes past */

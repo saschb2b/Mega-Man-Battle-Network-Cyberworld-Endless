@@ -702,7 +702,8 @@ PSP_ZIP = 'cyberworld-endless-psp.zip'
 
 def psp_release():
     """build/psp/cyberworld-endless-psp.zip: the memory stick's PSP/GAME/cyberworld-endless/
-    with the EBOOT, a rom/ for the three games, and the licenses; gpSP, which the PSP's
+    with the EBOOT, the TV's opening as a file (read as it plays: the memory is short,
+    src/core/lean.h), a rom/ for the three games, and the licenses; gpSP, which the PSP's
     build links, is GPL-2.0, so the source's place goes with it (psp/README.md)."""
     import zipfile
     out = os.path.join(ROOT, 'build', 'psp')
@@ -722,6 +723,7 @@ def psp_release():
     archive = os.path.join(out, PSP_ZIP)
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(out, 'EBOOT.PBP'), base + 'EBOOT.PBP')
+        z.write(os.path.join(ROOT, 'src', 'director', 'nt-warrior.ctv'), base + 'nt-warrior.ctv')
         z.writestr(base + 'rom/README.txt', ROM_INSTRUCTIONS)
         z.write(os.path.join(ROOT, 'LICENSE'), base + 'LICENSE.txt')
         for name in ('gpSP.txt', 'mGBA.txt'):

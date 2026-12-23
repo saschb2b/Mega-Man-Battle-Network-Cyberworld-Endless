@@ -316,10 +316,10 @@ static void sofas(Lab *r) {
 
 /* ---- the room ---- */
 
-static bool from(Lab *r, int xrom, int group, int number, int inks) {
+static bool from(Lab *r, int slot, int group, int number, int inks) {
 	area_src_free(&r->src);
 	r->src = (AreaSrc){ 0 };
-	if (!area_src_load_x(xrom, group, number, &r->src)) return false;
+	if (!area_src_picture(slot, group, number, &r->src)) return false;
 	for (int i = 0; i < 256; ++i) {
 		uint32_t c = r->src.colors[i];
 		r->ink[inks + i] = rgb555(c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF);
@@ -330,18 +330,18 @@ static bool from(Lab *r, int xrom, int group, int number, int inks) {
 static bool compose(Lab *r, int hour) {
 	static const uint8_t chart_wall[] = { 9, 0 };
 	our_inks(r, hour);
-	if (!from(r, XROM_BN5_DS_US, 0x01, 4, LOBBY)) return false;
+	if (!from(r, SLOT_BN5, 0x01, 4, LOBBY)) return false;
 	walls(r);
 	piece(r, LOBBY, &(Piece){ .u = 281, .v = 74, .w = 113, .h = 105, .to_u = 337, .to_v = 117, .falls = true });   /* SciLab's sign */
-	if (!from(r, XROM_BN4_RED_SUN_US, 0x05, 0, NAXA)) return false;
+	if (!from(r, SLOT_BN4, 0x05, 0, NAXA)) return false;
 	panes(r, hour);
 	houses(r, hour);
 	bay_front(r);
 	display(r);
 	piece(r, NAXA, &(Piece){ .u = 438, .v = 247, .w = 33, .h = 24, .to_u = 50, .to_v = 190, .falls = true, .drop = chart_wall });
-	if (!from(r, XROM_BN5_DS_US, 0x01, 3, MAIN)) return false;
+	if (!from(r, SLOT_BN5, 0x01, 3, MAIN)) return false;
 	console(r);
-	if (!from(r, XROM_BN5_DS_US, 0x01, 0, DESK)) return false;
+	if (!from(r, SLOT_BN5, 0x01, 0, DESK)) return false;
 	floor_of(r);
 	shade_oval(r, 272, 206, 40, 14);
 	for (int k = 1; k < 17; ++k) for (int u = 108 + k; u < 214 + k; ++u) shade(r, u, foot(u) + k);

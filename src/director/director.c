@@ -469,7 +469,7 @@ static void battle_update(void) {
 		if (s != -2) {
 			D.record_known = true;
 			loot_battle_fought(&D.next);
-			runlog_battle_start(&D.next, D.duel ? "duel" : D.challenge ? "challenge" : D.floor_fight ? "floor" : "battle");
+			runlog_battle_start(&D.next, D.duel ? "duel" : D.challenge ? "challenge" : D.floor_fight ? "floor" : area_game_battle() ? area_game_battle() : "battle");
 		}
 		if (emu_debug_on() && s != -2) fprintf(stderr, "battle from record %d: field %02x player %02x foes %d\n", s, D.next.field, D.next.player, D.foes);
 	}
@@ -482,6 +482,7 @@ static void after_battle(void) {
 	/* back from a battle: count the deleted viruses (a navi counts below) */
 	D.in_battle = false;
 	D.floor_fight = false;
+	area_game_battle_over();
 	D.placed_told = false;
 	D.battle_record = 0;
 	/* (and a Rare deleted on BN6's BtlrCard, for the profile's card) */
@@ -753,6 +754,7 @@ void director_update(void) {
 	duel_card_frame();
 	echo_update();
 	patrol_update();
+	area_game_update();
 	lib_update();
 	crosstalk_update();
 	dev_steps();

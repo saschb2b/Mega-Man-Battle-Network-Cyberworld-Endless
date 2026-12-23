@@ -1,8 +1,8 @@
 {
   "name": "The games BN6 plays on its maps",
-  "state": "proven",
-  "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played in the lab and their tables, state and starts named (src/emu/bn6_field_games.h). The spirits and the dark start on a device comp from data alone, the comp being the map group a layer uses.",
-  "left": "HeatMan's Kettles and the games of Robot Control, Aquarium and Mr. Weather Comp are read in their text alone. The Judge Tree's grass is not drawn on another floor yet. How a cyberbattery is charged and how a lookout is deleted from behind are open: A does neither for MegaMan, so both may be their Link Navis' to do. Nothing is in a run: each waits on the owner (docs/game/field-games.md).",
+  "state": "building",
+  "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts, and all ten have been seen in the lab. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played and their tables, state and starts named (src/emu/bn6_field_games.h). The lookouts stand on a run's Undernet: BN6's own object turns them, draws the bracket and sees MegaMan, the records and both scenes are the engine's. Robot Control's firestorm was played through once and its code read. The dark's batteries are picked up by walking onto one, its patrols read programs of seven commands, and a Kettle takes fire to beat.",
+  "left": "Next on a run's layers are the vegetables, Robot Control's firestorm and the dark with its patrols, then the Aquarium's escort, the spirits, Mr. Weather's colours and the law (docs/game/field-games.md). Not played: the Kettles' own battles, a shark, Mr. Weather's ring. The Judge Tree's grass is not drawn on another floor yet. None of it was read in the Japanese cartridge.",
   "updated": "2026-12-23",
   "link": "../rom/field-games.md"
 }

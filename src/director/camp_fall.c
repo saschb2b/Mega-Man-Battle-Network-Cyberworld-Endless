@@ -16,6 +16,7 @@
 #include "emu.h"
 #include "jack_in_art.h"
 #include "jack_in_diver.h"
+#include "lean.h"
 #include "net_fall.h"
 #include "rom.h"
 
@@ -24,7 +25,7 @@
  * of each) */
 #define BN5(number, recolour) { 1 + XROM_BN5_DS_US, 0x90, number, recolour }
 #define BN4(group, number) { 1 + XROM_BN4_RED_SUN_US, group, number, 0 }
-#if defined(__PSP__) || defined(CW_HEAP_PSP)
+#if LEAN_FEW_AREAS_SEEN
 static const NetPictureOf under[] = { BN5(0, 0), BN5(13, 0) };
 enum { LIGHT_ONES = 1 };
 #else

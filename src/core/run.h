@@ -102,10 +102,11 @@ enum { HELP_HEAD_START = 1, HELP_HEALS = 2, HELP_GENTLE = 4, HELP_ALL_STAR = 8, 
  * BN5's Liberation Missions (the dark layer), the tournament (a bracket
  * of three Navis in an act's arena), the Glitch layer, the Virus Battler,
  * the DarkChips' flames of darkness, the older nets (BN5's and BN4's
- * areas, Navis and viruses in BN6's) and the seasons (a run begun in
- * December dressed for it, docs/game/seasons/). A run's are chosen in the
- * setup's EXTRAS and kept. */
-enum { EXTRA_LIBERATION, EXTRA_TOURNEY, EXTRA_GLITCH, EXTRA_BATTLER, EXTRA_DARKCHIPS, EXTRA_OLDER, EXTRA_SEASONAL, EXTRAS };
+ * areas, Navis and viruses in BN6's), the seasons (a run begun in
+ * December dressed for it, docs/game/seasons/) and the areas' games (what
+ * BN6 plays in an area, docs/game/field-games.md). A run's are chosen in
+ * the setup's EXTRAS and kept. */
+enum { EXTRA_LIBERATION, EXTRA_TOURNEY, EXTRA_GLITCH, EXTRA_BATTLER, EXTRA_DARKCHIPS, EXTRA_OLDER, EXTRA_SEASONAL, EXTRA_GAMES, EXTRAS };
 /* The run's season (SEASON_*, season.h) in run.extras_off's top four bits,
  * apart from the extras' own: taken as the run begins (run_take_season),
  * kept to its end */

@@ -20,6 +20,7 @@
 #include "jack_in_art.h"
 #include "jack_in_diver.h"
 #include "lanhp.h"
+#include "lean.h"
 #include "mapslot.h"
 #include "net.h"
 #include "net_fall.h"
@@ -29,12 +30,7 @@
 /* The maps it looks at, in the order they are made: what is not whole as
  * the tunnel begins is left out. Of the acts won the last ones, a few: more
  * would go by faster than an eye should be asked to take. */
-#if defined(__PSP__) || defined(CW_HEAP_PSP)
-#define ACTS_SEEN 1
-#else
-#define ACTS_SEEN 2
-#endif
-enum { THE_NET, LANDS, NEXT, WON, MOST_WON = ACTS_SEEN, MAPS = WON + MOST_WON, UNDER = 3, FLOORS = 1 + MOST_WON + 1 + UNDER };
+enum { THE_NET, LANDS, NEXT, WON, MOST_WON = LEAN_FEW_AREAS_SEEN ? 1 : 2, MAPS = WON + MOST_WON, UNDER = 3, FLOORS = 1 + MOST_WON + 1 + UNDER };
 enum { NET_GROUP = 0x90, NET_NUMBER = 2 };   /* (Central Area 3, the great hole's) */
 /* The frames of it: out of white the ride, then his body, then the dive,
  * and white again */

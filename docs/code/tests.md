@@ -3,7 +3,7 @@ type: Code Map
 title: "The tests"
 description: "What the ROM-free unit tests cover (`tests/test_core.c`, `test_backup.c`, `test_saves.c`, the transfer, discovery and map-slot tests, the Android saves and Steam scripts, the voice catalog) and the lint baselines."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
 
 # The tests
@@ -29,6 +29,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 | `tests/scenarios/battle_clip.py` | [Battle clips](../engine/emulation/battle-clips.md) on a win and a deletion, a guardian, the threaded core with both extra ROMs, cancellation, retry and an unwritable destination. The exported movie must decode with picture and audible game sound in sync. |
 | `tests/scenarios/battle_mystery_data.py` | Keep green Mystery Data intact through a win, check [both rewards](../rom/battle.md) and count the chips and zenny back on the map. Includes Catack and Armadill, O, P, star and a chip past 511. |
 | `tests/scenarios/battle_guardian.py`, `battle_guardian_continue.py`, `hp_memory_cap.py` | Check HP at the crystal, through the warp and after the [home greeting](../world/home/lans-hp.md), including the cap and CONTINUE. |
+| `tests/test_games.c`, `test_games.h` | In test_core, [the areas' games](../game/field-games.md): which layers play one, that a layer without its game is the same layer, and the lookouts' posts (off the walk, apart, a clear line, none over the arrival, a talker, a stair or a pad). |
+| `tests/scenarios/layer_lookouts.py` | [The Undernet's lookouts](../game/field-games.md#the-undernets-lookouts): seen and fought twice, met from behind, left under his shout and continued, hidden by a SneakRun, switched off, and an act walked by the autopilot. |
 | `tests/test_den.c`, `test_den.h` | In test_core, try every recruit first and last. Check the [habitats](../game/virus-partner.md#habitats) stay reachable and the residents can walk back to a song. |
 | `tests/test_ds_song.c`, `test_ds_song.h` | In test_core, [the DS's sound driver](../rom/ds-sound.md) on a made-up archive: levels, pitch, seventeen notes on sixteen channels, a loop, an end, holds, cuts and fades, BN6's music player followed, and the effects: a pulse, noise, tied notes, and which gives way. |
 | `tests/scenarios/xrom_ds_music.py` | [Double Team DS's songs](../multirom/music.md#the-dss-own-sound) in a run: a layer, the PET, a battle with a DarkChip under the cursor, its pause and win, a CONTINUE and a song left on in the Jukebox. |
@@ -41,6 +43,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 | `tests/test_rom_share.c` | Runs both ends of [ROM sharing](../engine/rom-sharing.md) over the loopback with made-up files, and reads its messages and names. |
 | `tests/test_mapslot.c` | Checks Mystery Data list isolation and the projected extents of a layer with a shifted source origin. |
 | `tests/test_rom_undo.c`, `test_rom_undo.h` | In test_emu, what a visit writes into the ROM copy is gone at its end ([the run meanwhile](../game/keynote.md#the-run-meanwhile)), what was written before and after it stays. |
+| `tests/test_rom_spare.c`, `test_rom_spare.h` | In test_core, [the pages a PSP's core is lent](../engine/emulation/small-handhelds.md#the-psps-memory) in BN5's and BN4's views, on made-up ones: each empty, each given once, none where a piece of the cartridge goes. |
 | `tests/test_keynote.c`, `test_keynote.h` | In test_core, [the keynote's](../game/keynote.md) words in BN6's chat box, and its two counts against the Emblems and songs there are. |
 | `tests/test_cartridge.c`, `test_cartridge.h` | In test_core, a ROM told by its header whatever its file's size, [another DS game](../rom/bn5-ds.md) passed over, and a cartridge's [label](../rom/graphics.md) printed from a made-up title, a GBA one's and the DS's. |
 | `tests/test_emblems.c`, `test_emblems.h` | In test_core, [the Navi Log's](../game/meta/achievements.md) catalogue (pages, grades, words, pictures), old profiles, notices, the pin, and what each goal counts, the friends' too, in a personal, a weekly and a seeded run. |

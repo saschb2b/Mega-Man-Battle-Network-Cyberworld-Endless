@@ -9,6 +9,7 @@
 #include "bn6_expression.h"
 #include "chips.h"
 #include "gfx_raw.h"
+#include "lean.h"
 #include "platform.h"
 #include "rom.h"
 #include "sprite_frame.h"
@@ -532,11 +533,7 @@ bool gfx_clip_within(const SDL_Rect *r, SDL_Rect *was) {
 /* ROM tiles as drawn into memory, decoded once: RGBA8888, 0 for colour 0
  * (a second screen's thirty chip icons decoded at each draw were 2 ms of a
  * New 3DS's) */
-#ifdef __PSP__
-#define RAW_TILES 256
-#else
-#define RAW_TILES 1024
-#endif
+#define RAW_TILES (LEAN_SMALL_TABLES ? 256 : 1024)
 static struct { uint32_t tile, pal; int flip; bool used; uint32_t px[64]; } raw_tiles[RAW_TILES];
 static int raw_tiles_used;
 

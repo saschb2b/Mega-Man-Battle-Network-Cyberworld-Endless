@@ -43,17 +43,6 @@ size_t netmap_tilemap_bytes(void) { return tilemap_bytes; }
 /* the centrepieces' tiles (the four surface areas share their tile set) */
 const int nm_ornament_tile[3] = { 0x379, 0x372, 0x375 };
 
-/* A learned area holds several MiB. PSP and New 3DS keep only the
- * current one and learn it afresh on a return visit. The host can
- * exercise the same eviction with tools/heap3ds.py or set AREAS_KEPT
- * for another limit (docs/engine/emulation/3ds-memory.md). */
-#ifndef AREAS_KEPT
-#if defined(__3DS__) || defined(CW_HEAP_3DS) || defined(__PSP__) || defined(CW_HEAP_PSP)
-#define AREAS_KEPT 1
-#else
-#define AREAS_KEPT 0   /* (all) */
-#endif
-#endif
 static Learned pool[AREAS_KEPT ? AREAS_KEPT : NET_AREAS + XAREAS_MAX];
 static Learned *learned[NET_AREAS + XAREAS_MAX];
 static unsigned area_used[NET_AREAS + XAREAS_MAX], area_clock;
@@ -910,6 +899,7 @@ bool netmap_build_layer(int area, uint32_t seed) {
 	for (int i = 0; i < layer.nstairs; ++i) lock(locked, layer.stair[i].x, layer.stair[i].y, stair_w(&layer.stair[i]), stair_h(&layer.stair[i]), 2);
 	lock_pieces(locked);
 	layer_keep_heart(locked);
+	layer_keep_game(locked);
 	/* (and in another game's area, the way's floor: its maps' walkways are
 	 * one panel wide, and the legalizer wore the way's widened walkways
 	 * back to one wide, stepped them aside and cut their mouths off a
@@ -940,7 +930,9 @@ bool netmap_build_layer(int area, uint32_t seed) {
 		const Room *a = &layer.rooms[layer.arena];
 		lay.ax = a->x; lay.ay = a->y; lay.aw = a->w; lay.ah = a->h;
 	}
-	return netmap_build(area, &lay);
+	if (!netmap_build(area, &lay)) return false;
+	layer_settle_game();
+	return true;
 }
 
 const uint16_t *netmap_last_tiles(int *tw, int *th) {

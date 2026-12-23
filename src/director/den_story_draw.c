@@ -10,6 +10,7 @@
 #include "bn6_families.h"
 #include "bn6_panels.h"
 #include "controls_prompt.h"
+#include "lean.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "run.h"
@@ -35,7 +36,7 @@ static void scenery(const DenGame *g, int x, int y) {
 	if (!tex || b.id < 0) { fill_rect(x, y, 240, 160, INK); return; }
 	int d = g->ai == MANOR ? 4 : g->ai == CASTLE ? 2 : 7;
 	int pan = g->ai == PINBALL ? (int)g->pin.scroll / 3 : 0;
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	int step = (g->time / 4) * 2;
 #else
 	int step = g->time / 2;
@@ -255,7 +256,7 @@ static void water(int x, int y, int time) {
 	fill_rect(x, y + 14, 240, 146, rgba(6, 68, 127, 114));
 	SDL_Rect shafts[210], b1[37], b2[16];
 	int ns = 0, n1 = 0, n2 = 0;
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	const int jstep = 2, sh = 8, bstep = 2;
 #else
 	const int jstep = 1, sh = 4, bstep = 1;

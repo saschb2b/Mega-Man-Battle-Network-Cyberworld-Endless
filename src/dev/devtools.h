@@ -199,6 +199,9 @@ bool devtools_open(void);
 /* Whether this build has the dev menu: a development build's alone
  * (devtools_built.c, docs/devtools/dev-menu.md) */
 bool devtools_built(void);
+/* The game's core has the ROM: such a build spoils what a PSP's would put
+ * its own pages over (rom_spare.h), so a read there shows here first. */
+void devtools_core_started(void);
 /* 10000 zenny, the game's way (the menu's, and --talk zenny). */
 void devtools_zenny(void);
 /* After each game frame: the switches' effects. */

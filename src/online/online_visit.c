@@ -10,6 +10,7 @@
 #include "dive_link.h"
 #include "emu.h"
 #include "game.h"
+#include "lean.h"
 #include "loot.h"
 #include "online_field.h"
 #include "online_scene.h"
@@ -22,13 +23,9 @@
 #include "square_arena.h"
 #include "square_watch.h"
 
-/* The PSP is offline. Keep the Square and its extra cores out of
- * the handheld's executable and leave their memory for the three ROMs. */
-#ifdef __PSP__
-#define OFFLINE true
-#else
-#define OFFLINE false
-#endif
+/* The PSP is offline (LEAN_OFFLINE, lean.h). Keep the Square and its extra
+ * cores out of the handheld's executable and leave their memory for the
+ * three ROMs. */
 
 #define CALL_TIMEOUT_MS 20000   /* a server that never answers */
 
@@ -84,7 +81,7 @@ static void counted(VisitEnd why, bool away) {
 }
 
 bool online_visit_begin(const char *url, const char *name, const uint8_t identity[ONLINE_IDENTITY_BYTES], bool official) {
-	if (OFFLINE) return false;
+	if (LEAN_OFFLINE) return false;
 	if (V.stage != VISIT_HOME) return false;
 	/* (a visit from a dive takes the dive's link over: dive_link.h) */
 	dive_link_close();
@@ -199,7 +196,7 @@ static void go_away(const OnlineSnapshot *s) {
 }
 
 void online_visit_update(void) {
-	if (OFFLINE) return;
+	if (LEAN_OFFLINE) return;
 	if (V.stage == VISIT_HOME) { dive_link_frame(); return; }
 	if (V.stage == VISIT_AWAY) {
 		VisitEnd why = online_scene_update(director_archive_shown());
@@ -213,10 +210,10 @@ void online_visit_update(void) {
 	else if (SDL_GetTicks() - V.called_at > CALL_TIMEOUT_MS) come_home(VISIT_END_UNREACHABLE);
 }
 
-bool online_visit_waiting(void) { return !OFFLINE && V.stage == VISIT_AWAY && online_scene_waiting(); }
+bool online_visit_waiting(void) { return !LEAN_OFFLINE && V.stage == VISIT_AWAY && online_scene_waiting(); }
 
 void online_visit_wait_frame(void) {
-	if (OFFLINE) return;
+	if (LEAN_OFFLINE) return;
 	VisitEnd why = online_scene_wait();
 	if (why != VISIT_END_NONE) come_home(why);
 }
@@ -228,7 +225,7 @@ void online_visit_wait_frame(void) {
 static uint32_t held_after;
 
 uint32_t online_visit_keys(uint32_t keys) {
-	if (OFFLINE) return keys;
+	if (LEAN_OFFLINE) return keys;
 	held_after &= keys;
 	keys &= ~(held_after & ~(uint32_t)(KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT));
 	if (V.stage == VISIT_AWAY) return director_archive_shown() ? 0 : online_scene_keys(keys);
@@ -244,12 +241,12 @@ const VisitHold *online_visit_hold;
 static bool hold_on(void) { return online_visit_hold && online_visit_hold->held(); }
 
 bool online_visit_held(void) {
-	return !OFFLINE && ((V.stage == VISIT_AWAY && (square_arena_on() || square_watch_on())) || hold_on());
+	return !LEAN_OFFLINE && ((V.stage == VISIT_AWAY && (square_arena_on() || square_watch_on())) || hold_on());
 }
 
 /* (a battle of this game's, or one watched from the stands) */
 void online_visit_held_frame(uint32_t keys) {
-	if (OFFLINE) return;
+	if (LEAN_OFFLINE) return;
 	held_after = ~0u;
 	/* (another part's screen over the held game: the shared dive's party core, party_play.h) */
 	if (hold_on()) { online_visit_hold->frame(keys); return; }
@@ -260,7 +257,7 @@ void online_visit_held_frame(uint32_t keys) {
 }
 
 void online_visit_draw(void) {
-	if (OFFLINE) return;
+	if (LEAN_OFFLINE) return;
 	if (hold_on()) { online_visit_hold->draw(); return; }
 	if (online_visit_held() && square_arena_on()) square_arena_draw();
 	else if (online_visit_held()) square_watch_draw();
@@ -270,7 +267,7 @@ void online_visit_draw(void) {
 }
 
 void online_visit_leave(VisitEnd why) {
-	if (OFFLINE) return;
+	if (LEAN_OFFLINE) return;
 	if (V.stage != VISIT_HOME) come_home(why);
 }
 
@@ -287,7 +284,7 @@ unsigned online_visit_count(void) { return V.visits; }
 const char *online_visit_end_note(void) { return V.note; }
 
 void online_visit_shutdown(void) {
-	if (OFFLINE) return;
+	if (LEAN_OFFLINE) return;
 	if (V.stage == VISIT_HOME) { dive_link_scene_left(); return; }
 	emu_sync();
 	director_archive_close();
@@ -301,7 +298,7 @@ void online_visit_shutdown(void) {
 const char *online_visit_name(void) { return V.name; }
 
 void online_visit_carried_again(void) {
-	if (OFFLINE) return;
+	if (LEAN_OFFLINE) return;
 	if (V.stage != VISIT_AWAY) return;
 	V.carried = online_snapshot_square(&V.loadout, V.souls);
 	OnlineProfile card;
