@@ -5,7 +5,7 @@
 #include "keynote_words.h"
 
 /* He is late, as ever, and he worked through the night */
-const char keynote_morning[] = "@D Sorry! I'm late!|@D Good morning!|@D ...It is morning,right?|@O It's evening,dear.|@D Good evening!",
+const char keynote_morning[] = "@D Sorry! I'm late!|@D Good morning!|@D ...It is morning,right?|@O It's evening,honey.|@D Good evening!",
 	keynote_changes[] = "@D Today changes everything!|@D Again.",
 	keynote_new_pet[] = "@D This is PET 27!|@C ...It looks like PET 26.|@D It's bluer!";
 

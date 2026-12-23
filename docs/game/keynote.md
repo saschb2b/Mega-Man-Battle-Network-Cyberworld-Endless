@@ -126,6 +126,15 @@ and L's counts are away, and the second screen has the PET. A quit in the
 middle, a phone's too, first puts the game back and then saves as always,
 and so does the soft reset.
 
+## At home afterwards
+
+[Lan's mother](../world/home/mom.md#her-husbands-keynote) sits in the front
+row. It is she who tells Dad that it is evening. Before the mail she hears
+him rehearse, after the show she calls Lan down to talk about it, and
+"homework" turns out to have been her idea. The TV in the living room
+[has recorded it](../world/home/town-remembers.md#what-the-tv-recorded),
+off the picture the player saw, and plays it while she cooks.
+
 ## Changing it
 
 - The words are in `keynote_words.c`, the course in `keynote_script.c`, one
@@ -137,7 +146,8 @@ and so does the soft reset.
 - A feature that moves takes its card with it: the screen names the menu
   it is in.
 - A new show for a later version needs a note of its own in the profile.
-  Today's says seen or not, not which.
+  Today's says seen or not, not which. The same goes for the TV's tape and
+  for what his mother has told (`Profile.mom`).
 
 ## Checked on 23 December 2026
 

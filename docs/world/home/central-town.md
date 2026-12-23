@@ -29,7 +29,8 @@ the PC (destination 1) runs a line of its story's that turns Lan back
 ("Lan,let's check out the town first!"), so the room's table goes
 through the town's destination with Lan's plain "Jack in!". The house
 and the room are BN6's maps, their furniture, checks and song (`0x04`)
-kept, no people or story scripts; the room's stairs and the house's
+kept, no story scripts, and in the house [his mother](mom.md); the room's
+stairs and the house's
 front door and stairs are BN6's doors, the bathroom's left out, and the
 front door lets Lan out where the planned town has it. The town keeps
 its houses, people and checks, and Lan's front door (its warp 1, carried
