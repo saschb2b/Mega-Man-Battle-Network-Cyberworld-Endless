@@ -76,6 +76,7 @@
 #include "glitch_words.h"
 #include "super_boss.h"
 #include "home_words.h"
+#include "camp.h"
 #include "camp_words.h"
 #include "xpeople.h"
 #include "economy.h"
