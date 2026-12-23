@@ -39,6 +39,14 @@ Lan's friends come along.
 - **Online with everyone.** Meet, trade and dive in the Net Square across
   regions. A NetBattle needs two players whose three cartridges come from
   the same regions.
+- **NetBattles keep moving.** When a press of the other player's came
+  late, both games stopped for it, first one and then the other, so a bad
+  moment on somebody's Wi-Fi froze both pictures over and over. A late
+  press now holds up one game for a moment at most and never the other.
+  Where one side's connection keeps falling behind, that player's own
+  buttons answer a little later until it gets better, a twelfth of a
+  second at most. It works best once you both have this version. Thanks to
+  unprimed_hunter and IronSour.
 - **Your three cartridges.** The ROMs screen shows BN6 and BN4 as Game Boy
   Advance cartridges and BN5 as the DS card it is, each with the title
   picture from your own ROM on it. BN5 used to look like a third Game Boy

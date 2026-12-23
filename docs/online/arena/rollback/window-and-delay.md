@@ -53,9 +53,15 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T14:00:00Z }
   a fast desktop near the server asks for 2, a slower system or a long
   link for more, and a frame's keys come late by at most the window of
   the game that asked for the most.
+- **In need** a game guesses up to five frames past its window
+  (`arena_reach_for`, `ARENA_REACH_MOST`), as far as running them again
+  stays under a tick and a half: 14 here, none more on a device whose
+  window is already short of time. Nothing asks with it or counts on it;
+  and what START gave may grow by up to five frames lent ([Late
+  keys](../late-keys.md)).
 - **Overrides:** `--dev arenawindow=W` sets the window (0: the delay
   alone, a frame run once its keys have all come; it also asks with that
-  window), `--dev arenadelay=N` asks for N frames (in `--dev arena`, its
+  window, and reaches nothing past it), `--dev arenadelay=N` asks for N frames (in `--dev arena`, its
   delay).
 - Systems: the desktops, Android, iOS and the browser battle and roll
   back ([In the browser](browser.md), below). The New 3DS builds the

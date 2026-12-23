@@ -2544,7 +2544,7 @@ rollback are tuned on real networks.
 | When | What is sent |
 | --- | --- |
 | A visit to a Net Square ends | the system, how it ended (left, called off, no answer, another version, another ROM, the name refused, full, barred, removed, the connection lost, gone to dive, under maintenance, an older server, another Square after the connection came back, the game closed), the minutes in the Square, and whether the server was the official one (never its address) |
-| A NetBattle ends | the system, which side of the cable you were, the input delay and rollback window, the rollbacks and the deepest, the longest tick in milliseconds, the stalls waiting for the other's keys, its seconds, and how it ended (won, lost, disconnected, the two games apart, stopped, left) |
+| A NetBattle ends | the system, which side of the cable you were, the input delay and rollback window, the rollbacks and the deepest, the longest tick in milliseconds, the stalls waiting for the other's keys, the frames of delay lent to a slow link, how much of the other's keys came by the faster way (UDP) in percent, its seconds, and how it ended (won, lost, disconnected, the two games apart, stopped, left) |
 | A trade is done | that one was, and whether it began with a trade board's offer |
 | You stop watching a battle | how (its end, left, too slow, stopped, the connection lost) and its seconds |
 | The week's dive begins | MegaMan's form, whether its setup was the week's standard one and MegaMan a new game's, and a hash of its starting folder (a number, never the chips) |

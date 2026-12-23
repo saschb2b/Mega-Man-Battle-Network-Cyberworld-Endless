@@ -4,7 +4,8 @@ server): counts of each UTC day, with no personal data.
 A day counts its joins; its distinct public identities, as a number only
 (a set held in memory for the day and dropped at its end, never written
 and never served); the most players online at once; the trades
-committed; the NetBattles started and finished; the battles watched; the
+committed; the NetBattles started and finished, and those whose keys came
+as datagrams too (udp.py); the battles watched; the
 week's dives posted; the saves sent by a code that were held and those
 taken (transfer.py); the saves kept in step pulled and pushed, and the
 slots kept as the day ends (sync.py); the HELLOs by the protocol version they carry (a game
@@ -28,7 +29,7 @@ from .identity import rewrite_log, state_lock
 LOG = "stats.jsonl"
 SHOWN = 30              # the days /stats serves besides today
 VERSIONS = 16           # protocol versions counted apart; the rest as "other"
-COUNTS = ("joins", "peak", "trades", "battles_started", "battles_finished", "watched", "dives",
+COUNTS = ("joins", "peak", "trades", "battles_started", "battles_finished", "battles_udp", "watched", "dives",
           "transfers_held", "transfers_taken", "sync_pulls", "sync_pushes", "dives_flagged")
 KEPT = ("sync_slots",)  # how many of a thing are kept as the day ends (or so far): a number, not counted up
 

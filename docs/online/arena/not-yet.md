@@ -43,11 +43,16 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:18:00Z }
 - Each player's own delay ([Each player's own
   delay](own-delay.md)): down to 0 seen on one machine, through a local
   server and the local link; not between two devices or through the
-  deployed server, and not yet asked of players.
+  deployed server, and not yet asked of players. Between two players far
+  apart every press of the other's is put right as many frames late as the
+  trip takes, seven on America's east coast ([Late keys](late-keys.md)): a
+  least delay of two or three frames would halve that for a slower own
+  hand, the owner's call.
 - Keys over UDP ([Keys over UDP](keys-over-udp.md)): seen through a
-  local server on one machine; not yet over a real network's loss, from
-  behind a router's NAT, or through the deployed server (its host's UDP
-  port to open in Coolify). The consoles build it (the Switch, the Vita,
+  local server on one machine and a modelled network's loss; not yet over a
+  real one's, from behind a router's NAT, or through the deployed server
+  (its host's UDP port to open; `/health` says whether any player's
+  datagrams come through). The consoles build it (the Switch, the Vita,
   the PS4 and the PS5) but are untried; the browser, the 3DS and the PSP
   keep the WebSocket alone.
 - The battle's sound: the scene plays the player's core only where the

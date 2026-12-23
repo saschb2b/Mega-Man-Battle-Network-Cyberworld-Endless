@@ -108,7 +108,11 @@ against simulated displays.
 - **The clock alone** paces a display no whole number of refreshes fits
   (75, 90, 144, 165 Hz), one without vsync, and any display while others
   play on ([a visit to the Net Square, a shared dive or a
-  NetBattle](../online/overview.md)), where nothing is let go. [Smooth
+  NetBattle](../online/overview.md)), where nothing is let go: a hitch is
+  made up for by frames played unshown, a fifth of a second of it at most.
+  Until 23 December 2026 one of more than a tenth was let go whole, and in
+  a NetBattle the other player's game waited for what was gone ([the late
+  key](../online/arena/late-keys.md)). [Smooth
   motion](../GUIDE.md#screen) mixes frames there alone.
 - **A present that returns at once** paces nothing: a display holds one
   only when its queue of them is full. Where the clock has paced half a

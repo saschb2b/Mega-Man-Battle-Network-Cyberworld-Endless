@@ -266,7 +266,7 @@ from scenarios_online import soon
 
 NEEDS = online.NEEDS                  # all three ROMs in each game
 START = online.HOME                    # Lan's HP after act 2, the gate at {server} as {name}
-SERVER = True                          # or dict(seed=120, weeks=[(name, depth, won, minutes[, pulled])], settings=dict(capacity=2))
+SERVER = True                          # or dict(seed=120, weeks=[(name, depth, won, minutes[, pulled])], settings=dict(capacity=2), network='--way 40 --no-udp')
 GAMES = {'beta': online.HOME}          # other games, started beside the first
 STEPS = online.course(
     online.into_square(), online.into_square('beta'),
@@ -284,6 +284,11 @@ STEPS = online.course(
   server that fell over, and `('server', 'start')` brings it back on the
   same port with the same state. Two scenarios never share one, so they
   play side by side.
+- **A bad network** before it is `SERVER = dict(network='--way 40 --every
+  1.5 --block 120 --no-udp')`: the games reach the server through
+  `tools/link_relay.py` with those switches ([The Net
+  Square](net-square.md)), the same for every game
+  (`online-arena/late-keys`).
 - **Places in braces** in a `START`, a game's or a file's text name what
   only the run knows: `{server}` its server's address, `{nowhere}` an
   address of this machine nothing answers on (a port bound and never
