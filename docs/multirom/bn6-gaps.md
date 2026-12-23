@@ -141,9 +141,10 @@ text script's chatbox command could start (not searched).
 
 ## NaviCust programs
 
-The pool leaves out twelve of BN6's 46 programs ([The NaviCust](../game/navicust.md),
-6); ten are inert or harmful in a run by design (Humor, Poem, Rush,
-Beat, Tango, OilBody, Fish, Battery, Jungle, Millions). The other two,
+The pool left out twelve of BN6's 46 programs. Seven of the ten that were
+inert or harmful in a run work there since 23 December 2026 (Humor, Poem,
+OilBody, Fish, Battery, Jungle, Millions: [The NaviCust](../game/navicust.md),
+12); Rush, Beat and Tango act in a NetBattle alone. The other two,
 traced on 11 November 2026 ([The NaviCust](../rom/navicust.md), SneakRun
 and NumbrOpn):
 

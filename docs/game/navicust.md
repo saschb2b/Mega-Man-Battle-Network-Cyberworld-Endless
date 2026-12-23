@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "The NaviCust"
-description: "The NaviCust as a run's second build axis: fit it or force it, the board grown by ExpMemry at acts 2 and 4, guardian drafts from 34 programs and BN5's SoulT+1 while the run holds a Soul, readable bugs, and what is built (`src/layer/navicust.c`)."
+description: "The NaviCust as a run's second build axis: fit it or force it, the board grown by ExpMemry at acts 2 and 4, guardian drafts from 42 of BN6's 46 programs and BN5's SoulT+1 while the run holds a Soul, the seven that work on the net (OilBody, Fish, Battery, Jungle, Millions, Humor, Poem), readable bugs, and what is built (`src/layer/navicust.c`)."
 tags: [game, navicust]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:08:00Z }
 ---
@@ -41,7 +41,8 @@ Read with the skill's smell catalog:
 - **Dead options.** Humor and Poem answer the L button, which the engine
   takes; OilBody, Fish, Battery and Jungle steer an encounter roll the
   engine replaces; Rush, Beat and Tango act only in VS battles; Millions
-  would hang the game on the engine's Mystery Data.
+  would hang the game on the engine's Mystery Data. (All but Rush, Beat
+  and Tango work in a run since 23 December 2026: 12, below.)
 
 ## The experience
 
@@ -140,9 +141,10 @@ moment it lands: after the NaviCust runs, MegaMan names each active bug and
 what it does in plain words ("An HP bug: I'll lose HP slowly in battle,
 faster each time I'm hit"), then which program broke which rule, read
 from the game's own board ("HP+100 is a plus part on the command line:
-plus parts go anywhere else"), and L's status and the SELECT map show the
-bugs. A bug the player cannot read is a punishment; one they can read is a
-decision.
+plus parts go anywhere else"). L's briefing and the SELECT map say nothing
+of the bugs: the note at the RUN and MegaMan's word as the map is back do,
+and the voice sweep keeps L short. A bug the player cannot read is a
+punishment; one they can read is a decision.
 
 BugStop, which cancels every bug, is the overcharm of this board: eight
 blocks (six compressed) that let a player pack the rest past its edge. It
@@ -150,9 +152,9 @@ comes late and rarely.
 
 ### 6. The pool, and the builds it makes
 
-The pool holds 35 of BN6's 46 programs, by tier (the act they can appear
-from), and leaves out the inert and the harmful: Humor, Poem, Rush, Beat,
-Tango, OilBody, Fish, Battery, Jungle, Millions, and SneakRun, which judges
+The pool holds 42 of BN6's 46 programs, by tier (the act they can appear
+from), and leaves out four: Rush, Beat and Tango, which act in a NetBattle
+alone, and SneakRun, which judges
 BN6's rolled battle before the engine's takes its place and would call off
 a layer's every battle, the battle floor's owed one too ([BN6 Gregar's own
 gaps](../multirom/bn6-gaps.md), NaviCust programs: the owner's call). Four builds come out of BN6's own
@@ -163,7 +165,7 @@ programs, each needing more space than a 4x4 board has:
 | Buster | Attack+1, Speed+1, Charge+1, BustPack, AttckMAX, SpeedMAX, ChargMAX | The buster between chips, and a charge shot worth holding |
 | Hand | Custom1, Custom2, MegFldr1, MegFldr2, GigFldr1, FldrPak1, FldrPak2, ChpShufl, NumbrOpn | More chips a turn, more Megas and a Giga in the folder, a hand of ten |
 | Guard | SuprArmr, FstBarr, Shield, Reflect, AntiDmg, UnderSht, BodyPack | Defense verbs on B+Left, no flinching, a barrier, surviving a lethal hit |
-| Field | FlotShoe, AirShoes, AutoHeal, SlipRunr, Collect, BugStop | The panels, the map, the drops, the bugs |
+| Field | FlotShoe, AirShoes, AutoHeal, SlipRunr, Collect, BugStop, and the net's seven (12): OilBody, Fish, Battery, Jungle, Millions, Humor, Poem | The panels, the map, what is met and dropped there, the bugs |
 
 HP+50 to HP+500 stay plus parts of every build, held to the early tiers
 (+50 to +200 in the first cycle) so they do not outgrow the HPMemory the
@@ -171,7 +173,7 @@ guardians give: more HP is magnitude, and the skill's treadmill smell.
 
 Tiers: acts 1 and 2 draw the small programs (Attack+1, Speed+1, Charge+1,
 HP+50, HP+100, UnderSht, FstBarr, Shield, SlipRunr, Custom1, MegFldr1,
-SuprArmr); acts 3 and 4 add the middle ones (Reflect, AntiDmg, FlotShoe,
+SuprArmr, the net's seven); acts 3 and 4 add the middle ones (Reflect, AntiDmg, FlotShoe,
 AirShoes, AutoHeal, HP+200, Collect, FldrPak1, BustPack, MegFldr2,
 ChargMAX, SpeedMAX); from act 5 the large ones (Custom2, GigFldr1,
 AttckMAX, BodyPack, FldrPak2, ChpShufl, BugStop, NumbrOpn, HP+300 and up
@@ -253,10 +255,12 @@ What BN6 does with a second copy, verified in bn6f's compile
 | FldrPak1, FldrPak2 | Adds as Custom and MegFldr together |
 | Attack+1, Speed+1, Charge+1, BustPack | Adds one (BustPack three to each; each stat capped at 4) |
 | HP+50 to HP+500 | Adds its HP, with no cap |
+| OilBody, Fish, Battery, Jungle, Millions, Humor, Poem | Nothing: each sets a byte |
 
 Programs of one category in their record's first byte run once from the
 command line, the rightmost: Shield, Reflect and AntiDmg share one (2),
-SuprArmr has its own (1).
+the four elements' another (3), Humor and Poem theirs (4), ChpShufl and
+NumbrOpn theirs (5); SuprArmr has its own (1).
 
 So the draft offers no program that would add nothing to the programs
 held (`navicust_adds_nothing`): not one whose effect is set and already
@@ -296,7 +300,7 @@ skill (10 November 2026):
   (each unison still gives up a chip and comes once a battle),
   card-draft-with-skip (it takes one of the draft's three places).
 - **No dead option.** A SoulT+1 with no Soul does nothing, and a menu that
-  offers it is a lying signifier, as the pool leaves out Humor and Rush.
+  offers it is a lying signifier, as the pool leaves out Rush.
   So it is in the pool only while the run holds a Soul as the layer is
   made, or the layer's guardian gives one. The layer-1 gift never has it,
   nor BN6's own shop lists. By the run's form ([MegaMan's forms](meta/forms.md)):
@@ -351,6 +355,91 @@ guardian pays (`forms_pay`); `tests/scenarios/forms.py` reads the draft of
 each form's course. MegaMan's word for
 it: "SoulT+1: a Soul stays one more turn." Proved in both games by each
 game's own compile and battle (`build.py xdiff soul_soult`).
+
+### 12. The programs that work on the net
+
+Seven of BN6's programs change the net and no battle, and the first pool
+left them out, as the engine had taken their places: L was MegaMan's
+briefing, a layer's battles the engine's, its Mystery Data of one content
+each. On 23 December 2026 a player who had been after Humor for its
+emotion bug read here that no run had it. The owner: "not yet", and then
+the NaviCust "to its fullest potential". All seven are Field programs of
+the first tier now, and each does in a run what BN6 wrote it to do
+([The NaviCust's addresses](../rom/navicust.md), The net's programs;
+`src/director/director_programs.c`):
+
+| Program | In a run |
+| --- | --- |
+| OilBody (fire), Fish (aqua), Battery (elec), Jungle (wood) | BN6's roll keeps those of the area's battles that hold a virus of the element, where one does. So do a layer's: the area's own that hold one inside the act's band, and beside the act's signature one of the element in [its beat](progression/encounter-groups.md#a-programs-lure) |
+| Millions | Every green Mystery Data on the layer is zenny, as BN6 takes its zenny entry; taken off the board, those left hold their own again |
+| Humor, Poem | L, once MegaMan's briefing was heard on the layer: one of BN6's own jokes or poems, read from the player's ROM, the area's six in turn, the arrow's way with it. While the arrow stands (ten seconds) L is the briefing again |
+
+Reasoned with the game-design skill:
+
+- **The dialectic** is the board's, fit it or force it, and with a lure
+  the meta layer's too, what you bring against what you find. Five cells
+  (four compressed) say what the act's battles will hold: an elec folder's
+  targets, a family's chips, or fewer of a kind the folder can't answer.
+- **The loop layers:** the layer (its battles, its data) and the act (the
+  folder and the board prepared for one element). A battle is untouched.
+- **Variety, not power.** A lured battle is one of the same records at the
+  same versions, inside the same band and caps (`build.py pacing`, The
+  elements' programs: none past it). No battle is added and no drop is
+  raised. Millions moves the green data's chips, BugFrags and SubChips into
+  zenny: a trade, not a sum.
+- **The signature stays** ([Encounter groups](progression/encounter-groups.md),
+  the owner's call: "The signature family pays"). A lured beat keeps the
+  family the act card named and pays from its row; the element stands
+  beside it.
+- **What is not lured:** a Server's challenge, a duel, a dark layer's
+  board, a Glitch layer's mixed battles, a story echo's, and a personal
+  dive's battles, which are the same for everyone: its drafts leave the
+  four out (`navicust_set_lures`).
+- **Not six places of one draft.** The four elements are one program in
+  four colours to a draft, Humor and Poem one in two, so each pair or four
+  counts as one candidate of its build (`deal`): act 1's Field build
+  chooses among four, from act 3 among eight.
+- **Humor and Poem give no power**, and need not: they are BN6's joke, the
+  cheapest Expression on the board. Their use to a build is their bug.
+- **MegaMan's briefing comes first**, on every layer: L is how a run asks
+  where to go, and a joke in its place would take that away.
+
+What a forced one brings, BN6's own bugs, which no program of the pool but
+Collect had brought:
+
+| Bug | From | What BN6 does |
+| --- | --- | --- |
+| Emotion | Humor, Poem | Each second of a fight his emotion is drawn anew, of sixteen: worried 8, calm 6, angry 1, Full Synchro 1, and never the one he is in |
+| Encounter | OilBody, Fish, Battery, Jungle | The next battle is met sooner: the odds begin at 0x80 walked, where no layer's map has any before 0x140, and are higher at every step after |
+| Reward | Millions, Collect | RESULT pays zenny where it would pay a chip |
+
+The emotion bug is the one a player may want: two of its sixteen are
+emotions a fight has to earn otherwise. All three pay BugFrags as every
+bug does (3).
+
+How often a battle holds the element, without its program and with it
+(`build.py pacing`, 40 runs an area, the four elements and the act's areas
+together):
+
+| Act | The area's own battles | The act's beat |
+| --- | --- | --- |
+| 1 | 8 > 25% | 0 > 0% |
+| 2 | 16 > 41% | 17 > 70% |
+| 3 | 15 > 53% | 23 > 91% |
+| 4 | 15 > 56% | 21 > 70% |
+| 5 | 23 > 83% | 27 > 79% |
+| 6 | 18 > 58% | 21 > 82% |
+| 7 | 36 > 75% | 31 > 100% |
+
+An area that has a virus of the element in the band brings it every time;
+one that has none is as it was, as in BN6, so in act 1, whose beats' eased
+limits leave no family of an element, a lure works in some areas alone.
+The first draft comes with act 1's guardian.
+
+**Rush, Beat and Tango** stay out: each reads the link battle's flag and
+acts in a NetBattle alone, once. Their place would be the Arena
+([What the Arena has not yet done](../online/arena/not-yet.md)), not a
+run's draft. **SneakRun** stays the owner's call (6).
 
 ## Teaching it
 
@@ -412,7 +501,7 @@ each was found go into `docs/rom/` as the parts are built.
 Built (`src/layer/navicust.c`, the Guardian Data script in
 `src/layer/scripts.c`, the bug watch in `src/director/director_board.c`):
 
-- The pool of 34 programs with their tiers and builds, and MegaMan's
+- The pool of 42 programs with their tiers and builds, and MegaMan's
   words for each.
 - A draft offers only programs that fit beside those on MegaMan's board
   (read as each layer is made, kept with the run), on the board its
@@ -481,6 +570,14 @@ Built (`src/layer/navicust.c`, the Guardian Data script in
   about half a program an act, a light bug most of one. Act 1's vendor is a
   window most runs can't buy from yet: he shows what BugFrags buy before
   the first draft asks whether to skip.
+
+- The programs that work on the net (12, 23 December 2026): OilBody, Fish,
+  Battery and Jungle in a layer's own rolls (`loot.h` `loot_lure`),
+  Millions on its green Mystery Data, Humor and Poem on L
+  (`src/layer/program_talk.c`). The state tells `lure`, `nextelements`,
+  `greenzenny`, `lwords`, `ncpbugs` and `emotion`
+  ([Scenarios](../devtools/scenarios.md)); `tests/scenarios/programs_net.py`
+  plays each from the PET's NaviCust.
 
 - The older Net's program (11, 10 November 2026): BN5's SoulT+1 as BN6's
   program 48 where BN5's ROM is read, on BN6's own NaviCust screen (its

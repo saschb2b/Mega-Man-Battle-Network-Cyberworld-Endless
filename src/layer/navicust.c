@@ -471,7 +471,7 @@ static bool pack(const NaviShape *shapes, int n, int w, int h, int nfree) {
 	if (n <= 0) return true;
 	if (n > PACK_MAX || w > 7 || h > 7) return false;
 	static Piece pieces[PACK_MAX];
-	int order[PACK_MAX], cells = 0;
+	int order[PACK_MAX] = { 0 }, cells = 0;
 	for (int i = 0; i < n; ++i) {
 		piece_of(&shapes[i], i < nfree, &pieces[i]);
 		cells += pieces[i].turn[0].n;

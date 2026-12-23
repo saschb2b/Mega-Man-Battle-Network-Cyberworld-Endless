@@ -120,17 +120,17 @@ static void lured_arc(void) {
 	for (unsigned k = 0; k < 2; ++k)
 		for (uint32_t roll = 1; roll <= 50; ++roll) {
 			GroupFill g, again;
-			bool ok = group_arc_lured(pool, 4, &l, 0, ARC_PAIR, want[k].elem, roll, &g);
+			bool ok = group_arc_lured(pool, 4, &l, &(ArcLure){ 0, ARC_PAIR, want[k].elem, roll }, &g);
 			CHECK(ok && g.n == 2 && (g.fam[0] == 0 || g.fam[1] == 0) && (g.fam[0] == want[k].fam || g.fam[1] == want[k].fam) && group_fill_holds(pool, &g, want[k].elem),
 				"a lured pair keeps the signature beside the element's");
 			CHECK(ok && g.hp <= l.band.hi && g.pressure <= l.pressure, "a lured pair inside the beat's limits (HP %d, pressure %d)", g.hp, g.pressure);
-			CHECK(group_arc_lured(pool, 4, &l, 0, ARC_PAIR, want[k].elem, roll, &again) && !memcmp(g.fam, again.fam, sizeof g.fam), "one roll, one pair");
-			if (group_arc_lured(pool, 4, &l, 0, ARC_CONSTELLATION, want[k].elem, roll, &g))
+			CHECK(group_arc_lured(pool, 4, &l, &(ArcLure){ 0, ARC_PAIR, want[k].elem, roll }, &again) && !memcmp(g.fam, again.fam, sizeof g.fam), "one roll, one pair");
+			if (group_arc_lured(pool, 4, &l, &(ArcLure){ 0, ARC_CONSTELLATION, want[k].elem, roll }, &g))
 				CHECK(group_fill_holds(pool, &g, want[k].elem) && (g.fam[0] == 0 || g.fam[1] == 0 || (g.n == 3 && g.fam[2] == 0)), "a lured constellation holds both");
 		}
 	GroupFill g;
-	CHECK(!group_arc_lured(pool, 4, &l, 0, ARC_PAIR, ELEM_WOOD, 1, &g) && !group_arc_lured(pool, 4, &l, 0, ARC_PAIR, 0, 1, &g) &&
-		!group_arc_lured(pool, 4, &l, -1, ARC_PAIR, ELEM_AQUA, 1, &g), "no pair where none holds the element");
+	CHECK(!group_arc_lured(pool, 4, &l, &(ArcLure){ 0, ARC_PAIR, ELEM_WOOD, 1 }, &g) && !group_arc_lured(pool, 4, &l, &(ArcLure){ 0, ARC_PAIR, 0, 1 }, &g) &&
+		!group_arc_lured(pool, 4, &l, &(ArcLure){ -1, ARC_PAIR, ELEM_AQUA, 1 }, &g), "no pair where none holds the element");
 }
 
 static void lured_endless(void) {

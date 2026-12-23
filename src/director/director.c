@@ -29,7 +29,6 @@
 #include "director_home.h"
 #include "director_keys.h"
 #include "director_layer.h"
-#include "director_programs.h"
 #include "director_save.h"
 #include "director_state.h"
 #include "director_way.h"

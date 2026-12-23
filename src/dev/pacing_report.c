@@ -585,7 +585,7 @@ int pacing_report_run(const char *path) {
 
 	flagged += first_cycle_guardians(out) + older_guardians(out) + routes_report(out) + pacing_bracket_report(out);
 	families_report(out);
-	flagged += pacing_groups_report(out) + pacing_arcs_report(out) + pacing_lures_report(out);
+	flagged += pacing_groups_report(out) + pacing_arcs_report(out);
 	super_report(out);
 	flagged += pacing_legends_report(out);
 	clock_report(out);
@@ -625,6 +625,7 @@ int pacing_report_run(const char *path) {
 		}
 	}
 	drafts_report(out);
+	flagged += pacing_lures_report(out);   /* (last: it draws from the run's random stream as those above do) */
 	fclose(out);
 	printf("pacing report in %s: %d battles or guardians past their band\n", path, flagged);
 	return 0;

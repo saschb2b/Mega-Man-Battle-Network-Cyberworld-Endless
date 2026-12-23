@@ -143,11 +143,11 @@ bool group_arc_make(const GroupFam *pool, int n, const ArcRules *r, uint32_t rol
 	return true;
 }
 
-bool group_arc_lured(const GroupFam *pool, int n, const GroupLimits *l, int sig, int beat, int elem, uint32_t roll, GroupFill *out) {
-	if (n <= 0 || n > GROUP_POOL_MAX || sig < 0 || sig >= n || elem <= 0) return false;
-	Seek s = { .size = 3, .with = sig, .also = -1, .without = -1, .elem = elem };
-	uint32_t at = roll ^ 0x4C555245u;   /* ("LURE") */
-	if (beat == ARC_CONSTELLATION && seek_one(pool, n, l, s, at, out)) return true;
+bool group_arc_lured(const GroupFam *pool, int n, const GroupLimits *l, const ArcLure *w, GroupFill *out) {
+	if (n <= 0 || n > GROUP_POOL_MAX || w->sig < 0 || w->sig >= n || w->elem <= 0) return false;
+	Seek s = { .size = 3, .with = w->sig, .also = -1, .without = -1, .elem = w->elem };
+	uint32_t at = w->roll ^ 0x4C555245u;   /* ("LURE") */
+	if (w->beat == ARC_CONSTELLATION && seek_one(pool, n, l, s, at, out)) return true;
 	s.size = 2;
 	return seek_one(pool, n, l, s, at, out);
 }

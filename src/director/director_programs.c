@@ -13,7 +13,7 @@
  *   and has BN6's own said after it (program_talk.h).
  * The encounter bug (BN6_NAVI_ENCOUNTER_BUG) and the emotion window's are
  * BN6's alone, on its own walk and in its own battle. */
-#include "director_programs.h"
+#include "director_state.h"
 
 #include <string.h>
 
@@ -21,7 +21,6 @@
 #include "bn6_forms.h"
 #include "data.h"
 #include "director_layer.h"
-#include "director_state.h"
 #include "director_way.h"
 #include "emu.h"
 #include "encounter.h"

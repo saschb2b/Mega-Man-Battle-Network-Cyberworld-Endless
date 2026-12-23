@@ -20,7 +20,6 @@
 #include "director_duel.h"
 #include "director_folder.h"
 #include "director_home.h"
-#include "director_programs.h"
 #include "director_state.h"
 #include "emu.h"
 #include "encounter.h"

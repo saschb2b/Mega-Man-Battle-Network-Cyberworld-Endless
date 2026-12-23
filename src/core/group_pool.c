@@ -286,8 +286,8 @@ static const GroupFill *lured_beat(const GroupFam *pool, int n, const GroupArc *
 		kept.elem = loot_lure;
 		kept.made_n = P.made_n;
 		kept.territory = loot_arc_territory;
-		kept.ok = group_arc_lured(pool, n, beat == ARC_ALONE ? &r.eased : &r.plain, arc->signature, beat, loot_lure,
-			mix(run_seed ^ (uint32_t)depth * 0x9E3779B9u), &kept.fill);
+		const ArcLure want = { arc->signature, beat, loot_lure, mix(run_seed ^ (uint32_t)depth * 0x9E3779B9u) };
+		kept.ok = group_arc_lured(pool, n, beat == ARC_ALONE ? &r.eased : &r.plain, &want, &kept.fill);
 	}
 	return kept.ok ? &kept.fill : NULL;
 }

@@ -745,6 +745,20 @@ The owner's go for step 3, 11 November 2026: "Yes, ease then on", the arc
 turned on for players once act 1's pair is eased, without waiting for
 BN4's remaining chips.
 
+### A program's lure
+
+With OilBody, Fish, Battery or Jungle on the board
+([The NaviCust](../navicust.md), 12; 23 December 2026) an act's beat holds
+a virus of the program's element beside its signature: one of the
+fillings under the beat's own limits that has both, by the beat's own
+seed; the constellation of three families where one has both, else of
+two, and the lone first beat a pair (`group_arc_lured`,
+`src/core/group_arc.c`). The signature stays, so the card is still true
+and its row still pays. Where no filling has both, the beat is as it was.
+A rebuilt Net's groups take one the same way
+(`src/core/group_endless.c`), its story's fights but. Never lured: the
+Server's challenge and a Glitch layer's groups.
+
 ## The pair after a rebuild
 
 [The last command](structure.md#the-last-command) replaces only the first

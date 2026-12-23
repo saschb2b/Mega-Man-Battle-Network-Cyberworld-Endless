@@ -14,7 +14,6 @@
 #include "director.h"
 #include "director_map.h"
 #include "director_home.h"
-#include "director_programs.h"
 #include "director_see.h"
 #include "director_state.h"
 #include "director_way.h"
