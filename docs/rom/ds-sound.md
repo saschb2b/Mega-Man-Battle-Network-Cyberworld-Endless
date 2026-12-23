@@ -187,12 +187,14 @@ original's moments for its own:
   so some of them change a sample or two after others. For the mix the
   engine's player is told how many samples into its tick each came.
 
-**What it can catch** was tried by breaking the player on song `0x13`: the
-channel order, an attack step, the release, the pan's centre, the vibrato's
-step, a volume, the tempo, the late start of a wave, the two sides swapped,
-a loop a sample off and a mix one cycle slow in 512. All eleven fail. A
-twelfth passes: a volume of 127 left at 127 is 0.07 dB, below what the mix
-is held to.
+**What it can catch** was tried with 32 bugs put into the driver on purpose,
+one at a time, and one sound for each. Among them: the channels' order, an
+attack's step, the pan's centre a step off, a wave nine samples late, a
+volume of 127 left at 127 (0.07 dB), a pulse's high steps first, noise that
+starts one bit off, ties not known, a third track left out, an equal effect
+refused and a cut effect ringing on. All 32 fail. A number that no sound
+asks for is not heard here. `tools/bn5_ds.py` compares the driver's tables
+with the cartridge's entry by entry.
 
 **What it cannot tell.** melonDS stands in for the DS. A DS's own sound was
 not recorded. The songs and the effects are checked from their start at the
