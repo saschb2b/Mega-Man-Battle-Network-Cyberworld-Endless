@@ -8,6 +8,7 @@
 #include "net_shapes.h"
 #include "netmap_learn.h"
 #include "netmap_paste.h"
+#include "tiles_parts.h"
 
 static void add_extra(int s, CoordCell c);
 

@@ -80,6 +80,16 @@ static void ground_fill(int level, int rise, int *x0, int *x1, int *y0, int *y1)
 		}
 }
 
+/* A cell with floor on two sides round a corner (a walkway's mouth; `m` the
+ * sides with floor: -X, +X, -Y, +Y) has the corner's type, as the originals
+ * have it there: two edges in one cell, the game took either, and the
+ * mouth's side pushed MegaMan out sideways or held him. 0 where it is none. */
+static int mouth(int m) {
+	static const int corner[2][2] = { { 5, 7 }, { 6, 8 } };   /* [+X][+Y] */
+	if (!(m & 3) || (m & 3) == 3 || !(m & 12) || (m & 12) == 12) return 0;
+	return corner[(m & 2) != 0][(m & 8) != 0];
+}
+
 /* The wall cells around the floor of `level`, 8 high from z. Walls beside
  * a stair rise with it from the ground (the original's are 10 higher than
  * the climb), and the ground has none where a stair's top meets the raised
@@ -97,16 +107,11 @@ static int walls(Cell *w, int cap, int level, int z, int rise) {
 	for (int cy = y0 > -126 ? y0 - 1 : -126; cy <= y1 + 1 && cy < 126; ++cy)
 		for (int cx = x0 > -126 ? x0 - 1 : -126; cx <= x1 + 1 && cx < 126; ++cx) {
 			if (G(cx, cy) & (G_FLOOR | G_RAISED)) continue;
-			/* floor on two sides round a corner (a walkway's mouth): the
-			 * corner's type, as the originals have it there; two edges in
-			 * one cell, the game took either, and the mouth's side pushed
-			 * MegaMan out sideways or held him */
 			int m = 0;
 			for (int k = 0; k < 4; ++k)
 				if ((G(cx + dir[k][0], cy + dir[k][1]) & (G_FLOOR | G_STAIR)) == G_FLOOR) m |= 1 << k;
-			if ((m & 3) && (m & 3) != 3 && (m & 12) && (m & 12) != 12 && n < cap) {
-				static const int corner[2][2] = { { 5, 7 }, { 6, 8 } };   /* [+X][+Y] */
-				w[n++] = cell(cx, cy, z, 0, height, corner[(m & 2) != 0][(m & 8) != 0]);
+			if (mouth(m) && n < cap) {
+				w[n++] = cell(cx, cy, z, 0, height, mouth(m));
 				continue;
 			}
 			bool edge = false;

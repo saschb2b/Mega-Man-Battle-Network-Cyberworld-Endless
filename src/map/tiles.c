@@ -370,38 +370,44 @@ uint64_t tl_drawn(const AreaSrc *a, bool first, int tx, int ty, uint16_t px[64])
 	return (uint64_t)half[1] << 32 | half[0];
 }
 
+/* The edges down column x of the map, counted: in `top` how far below a
+ * panel's top edge the first drawn pixel is, in `face` how many follow each
+ * other under a bottom edge. Down a column the floor changes only where it
+ * crosses a panel's side, every sixteen pixels or so: `step` pixels to the
+ * next. */
+static void column_edges(const AreaSrc *a, const Src *src, const TileGrid *g, int x, int *top, int *face) {
+	const int W = a->tw * 8, H = a->th * 8;
+	int a4, b4;
+	tl_pixel_place(g, x, 0, &a4, &b4);
+	bool above, here = tl_src_floor(tl_floor_shift(a4, 7), tl_floor_shift(b4, 7), src);
+	for (int y = 0;;) {
+		int past_a = (a4 & 127) / 4 + 1, past_b = (131 - (b4 & 127)) / 4, step = past_a < past_b ? past_a : past_b;
+		y += step;
+		a4 -= 4 * step;
+		b4 += 4 * step;
+		if (y + 8 >= H) break;
+		above = here;
+		here = tl_src_floor(tl_floor_shift(a4, 7), tl_floor_shift(b4, 7), src);
+		if (!above && here && !a->idx[(size_t)(y - 1) * W + x])
+			for (int d = 0; d <= 8; ++d)
+				if (a->idx[(size_t)(y + d) * W + x]) { top[d]++; break; }
+		if (above && !here) {
+			int d = 0;
+			while (d < FACE_MAX && y + d < H && a->idx[(size_t)(y + d) * W + x]) ++d;
+			face[d]++;
+		}
+	}
+}
+
 /* How the map draws its floor: how far below the panels' top edges it
  * starts (the most common distance to the first drawn pixel under an edge)
  * how tall the side face under a bottom edge is (the most common run of
  * drawn pixels there) and how far below it the map still draws often (legs
  * and pedestals: the longest run seen at least a quarter as often). */
 void tl_calibrate(const AreaSrc *a, const Src *src, TileGrid *g) {
-	int top[9] = { 0 }, face[FACE_MAX + 1] = { 0 }, W = a->tw * 8, H = a->th * 8;
+	int top[9] = { 0 }, face[FACE_MAX + 1] = { 0 }, W = a->tw * 8;
 	g->dv = g->face = g->hang = 0;
-	for (int x = 0; x < W; ++x) {
-		/* (down a column the floor changes only where it crosses a panel's
-		 * side, every sixteen pixels or so: `step` pixels to the next) */
-		int a4, b4;
-		tl_pixel_place(g, x, 0, &a4, &b4);
-		bool above, here = tl_src_floor(tl_floor_shift(a4, 7), tl_floor_shift(b4, 7), src);
-		for (int y = 0;;) {
-			int past_a = (a4 & 127) / 4 + 1, past_b = (131 - (b4 & 127)) / 4, step = past_a < past_b ? past_a : past_b;
-			y += step;
-			a4 -= 4 * step;
-			b4 += 4 * step;
-			if (y + 8 >= H) break;
-			above = here;
-			here = tl_src_floor(tl_floor_shift(a4, 7), tl_floor_shift(b4, 7), src);
-			if (!above && here && !a->idx[(size_t)(y - 1) * W + x])
-				for (int d = 0; d <= 8; ++d)
-					if (a->idx[(size_t)(y + d) * W + x]) { top[d]++; break; }
-			if (above && !here) {
-				int d = 0;
-				while (d < FACE_MAX && y + d < H && a->idx[(size_t)(y + d) * W + x]) ++d;
-				face[d]++;
-			}
-		}
-	}
+	for (int x = 0; x < W; ++x) column_edges(a, src, g, x, top, face);
 	for (int d = 1; d <= 8; ++d) if (top[d] > top[g->dv]) g->dv = d;
 	/* (edges with nothing drawn under them, beside panels of other styles,
 	 * say nothing of the faces) */

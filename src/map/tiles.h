@@ -362,25 +362,6 @@ typedef struct { uint32_t look[4]; uint64_t mask[4]; uint32_t side[4]; unsigned 
  * left, top, right, bottom). */
 void tiles_sides(const uint16_t *px, uint64_t mask, uint32_t side[4]);
 
-/* How badly a tile that looks like `look` and draws `mask` with sides
- * `side` (NULL: not known) meets them: SEAM_COST for each neighbour no original map sets beside it
- * (where either is not drawn whole: at the floor's edges; inside the
- * floor, where both are, the classes keep the look, and pairs the
- * originals happen not to show are no seam), BREAK_COST more where the
- * picture breaks across their edge, inside the floor too (the strip of
- * pixels there is one no original map shows at a tile's edge, seams.h: a
- * panel's line cut off, a block of another shade), and a point
- * for each pixel along its top and bottom where it draws and the tile over
- * or under it does not (or the other way round), past the few a diagonal
- * edge crossing there leaves: a floor that stops on a tile's edge instead
- * of its own shows as steps. */
-#define SEAM_COST 3
-#define BREAK_COST 4
-#define CUT_EDGE 3
-int tiles_trouble(const TileSeams *s, uint32_t look, uint64_t mask, const uint32_t *side, const TileNeighbours *n);
-/* ... with neighbour k alone. */
-int tiles_trouble_at(const TileSeams *s, uint32_t look, uint64_t mask, const uint32_t *side, const TileNeighbours *n, int k);
-
 /* The layer entries for tile (tx, ty) of a map whose floor is `floor`: of
  * the pairs whose pixels cover the floor there, do not reach beyond it and
  * look like plain floor well inside it, the one seen with the nearest
@@ -396,14 +377,6 @@ bool tiles_pick(const TileBook *books, int nbooks, const TileGrid *g, int tx, in
  * in tile (tx, ty): whether fa shows in front. A floor's top in front of the
  * other's side faces; where only faces meet, the floor lower on screen. */
 bool tiles_in_front(const TileGrid *g, int tx, int ty, TileFloor fa, const void *ca, TileFloor fb, const void *cb);
-/* From here to its tiles_keep_end (one may lie inside another) the tiles'
- * pixel tests are kept, by the panels each looks at (tiles_look.c), and
- * while `picking` how plain each pair's middle looks and a tile's nearest
- * pairs, of these books, which must not change meanwhile, on such a grid
- * (tiles_best.c). */
-void tiles_keep_begin(bool picking);
-void tiles_keep_books(const TileBook *books, int nbooks, const TileGrid *g);
-void tiles_keep_end(void);
 /* A panel's neighbourhood: its 3 x 3 panels' floors (bit k: panel
  * (A + k % 3 - 1, B + k / 3 - 1)) and whether it lies on a pad. */
 #define TILE_SHAPE(oa, ob, pad) ((uint32_t)(oa) << 10 | (uint32_t)(ob) << 1 | ((pad) ? 1u : 0u))

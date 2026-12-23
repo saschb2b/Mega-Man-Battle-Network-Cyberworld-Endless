@@ -240,7 +240,7 @@ static bool mend(Panels *p, int tx, int ty, uint64_t top, uint64_t drawn, uint16
 	tl_pixel_panel(g, tx * 8 + first % 8, ty * 8 + first / 8, &HA, &HB);
 	int under = p->floor(HA, HB, p->ctx);
 	uint64_t must, deep;
-	tl_expect(g, tx, ty, p->floor, p->ctx, TILE_MATERIAL(under) ? TILE_MATERIAL(under) : TILE_A, &must, &h.never, &deep);
+	tl_expect(&(TileSpot){ g, tx, ty, p->floor, p->ctx, TILE_MATERIAL(under) ? TILE_MATERIAL(under) : TILE_A }, &must, &h.never, &deep);
 	if (under & TILE_ROAD && g->nroads) try_books(&h, g->roads, g->nroads, phase);
 	if (h.cost == INT_MAX) try_books(&h, p->f->books, p->f->nbooks, phase);
 	if (h.cost == INT_MAX) return false;

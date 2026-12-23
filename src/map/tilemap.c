@@ -149,7 +149,7 @@ static bool take_up(Picked *p, int tx, int ty, uint8_t *up) {
 /* How many of tile (tx, ty)'s pixels must be floor. */
 static int floor_px(const Picked *p, int tx, int ty) {
 	uint64_t must, never, deep;
-	tl_expect(p->g, tx, ty, p->floor, p->ctx, TILE_A, &must, &never, &deep);
+	tl_expect(&(TileSpot){ p->g, tx, ty, p->floor, p->ctx, TILE_A }, &must, &never, &deep);
 	return tl_popcount64(must);
 }
 
@@ -297,7 +297,7 @@ static const TileCand *better_join(const Picked *p, int x, int y, const TileNeig
 			unsigned next = joined(p->seams, n, c->side, blank);
 			if (!improves(old->side, c->side, good, next)) continue;
 			if (c->mask != old->mask) {
-				if (!checked) tl_expect(p->g, x, y, p->floor, p->ctx, ob & 0x10 ? TILE_B : TILE_A, &must, &never, &deep);
+				if (!checked) tl_expect(&(TileSpot){ p->g, x, y, p->floor, p->ctx, ob & 0x10 ? TILE_B : TILE_A }, &must, &never, &deep);
 				checked = true;
 				if ((must & ~c->mask) || (never & c->mask)) continue;
 			}

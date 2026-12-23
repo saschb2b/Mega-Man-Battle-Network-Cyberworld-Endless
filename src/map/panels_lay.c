@@ -106,7 +106,7 @@ static void lift_strays(const TileBook *books, const TileGrid *g, TileFloor floo
 			tile_class(g, tx, ty, &phase, &A, &B);
 			if (books[from >> 16].panels.panel[from & 0xFFFF].edge >> d->slot[phase] & 1) continue;   /* (a border's overhang, the learner's to judge) */
 			uint64_t must, never, deep;
-			tl_expect(g, tx, ty, floor, ctx, TILE_A, &must, &never, &deep);
+			tl_expect(&(TileSpot){ g, tx, ty, floor, ctx, TILE_A }, &must, &never, &deep);
 			if (tl_misses(t->mask, must, never) <= SLACK) continue;
 			if (tl_misses(t->mask, must, never & ~tl_above_floor(g, tx, ty, floor, ctx, WALL_BAND)) > SLACK) lift(g, d, i, tx, ty);
 		}

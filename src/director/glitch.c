@@ -26,7 +26,6 @@
 #include "glitch_field.h"
 #include "glitch_words.h"
 #include "lean.h"
-#include "mapslot.h"
 #include "net_shapes.h"
 #include "npc_sprite.h"
 #include "platform.h"

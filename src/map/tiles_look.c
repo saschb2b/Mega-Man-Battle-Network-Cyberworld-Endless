@@ -251,18 +251,19 @@ static bool inner_at(Round *r, const Look *l, int x, int y) {
 }
 
 static void look_make(const TileLook *t, Look *l) {
+	const int cm = t->at.cm;
 	Round r;
-	round_open(&r, t->g, t->tx, t->ty, t->floor, t->ctx);
+	round_open(&r, t->at.g, t->at.tx, t->at.ty, t->at.floor, t->at.ctx);
 	look_up(&r, t->reach, l);
 	l->inner = l->below = l->deep = 0;
 	for (int y = 0; y < 8; ++y)
 		for (int x = 0; x < 8; ++x) {
 			uint64_t bit = 1ull << (y * 8 + x);
-			if (floor_below(&r, t->g->undernet, l, x, y)) l->below |= bit;
+			if (floor_below(&r, t->at.g->undernet, l, x, y)) l->below |= bit;
 			if (l->up[y][x + OUT] || !inner_at(&r, l, x, y)) continue;   /* (not on the floor, or at its edge) */
 			l->inner |= bit;
-			if (round_at(&r, x, y) == t->cm && round_at(&r, x - DEEP, y) == t->cm && round_at(&r, x + DEEP, y) == t->cm && round_at(&r, x, y - DEEP / 2) == t->cm &&
-				round_at(&r, x, y + DEEP / 2) == t->cm) l->deep |= bit;
+			if (round_at(&r, x, y) == cm && round_at(&r, x - DEEP, y) == cm && round_at(&r, x + DEEP, y) == cm && round_at(&r, x, y - DEEP / 2) == cm &&
+				round_at(&r, x, y + DEEP / 2) == cm) l->deep |= bit;
 		}
 }
 
@@ -306,17 +307,17 @@ static void expect_for(const Look *l, int face, int hang, int map_face, uint64_t
 	}
 }
 
-void tl_look_at(TileLook *t, const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, int reach) {
+void tl_look_at(TileLook *t, const TileSpot *at, int reach) {
 	int phase, A, B;
-	*t = (TileLook){ .g = g, .tx = tx, .ty = ty, .floor = floor, .ctx = ctx, .cm = cm, .reach = reach };
-	tile_class(g, tx, ty, &phase, &A, &B);
-	const View *v = reach <= VIEW_UP ? view_of(g, tx, ty, phase) : NULL;
+	*t = (TileLook){ .at = *at, .reach = reach };
+	tile_class(at->g, at->tx, at->ty, &phase, &A, &B);
+	const View *v = reach <= VIEW_UP ? view_of(at->g, at->tx, at->ty, phase) : NULL;
 	if (!v) return;
 	t->view = v;
-	t->id = KEPT_USED | (uint64_t)look.at << 56 | (uint64_t)phase << 50 | (uint64_t)cm << 48;
+	t->id = KEPT_USED | (uint64_t)look.at << 56 | (uint64_t)phase << 50 | (uint64_t)at->cm << 48;
 	_Static_assert(2 * VIEW_PANELS <= 48, "a view's panels beside the phase and the material");
 	for (int k = 0; k < v->n && v->panel[k].up <= reach; ++k)
-		t->panels |= (uint64_t)TILE_MATERIAL(floor(A + v->panel[k].a, B + v->panel[k].b, ctx)) << (2 * k);
+		t->panels |= (uint64_t)TILE_MATERIAL(at->floor(A + v->panel[k].a, B + v->panel[k].b, at->ctx)) << (2 * k);
 }
 
 /* What the panels that faces and legs so deep make the tile look at are,
@@ -362,11 +363,10 @@ void tl_look_for(TileLook *t, int face, int hang, int side, uint64_t *must, uint
 	t->deep = k->deep;
 }
 
-/* The pixels of tile (tx, ty) that must be drawn, those that must not, and
- * those well inside floor of material `cm`. */
-void tl_expect(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, uint64_t *must, uint64_t *never, uint64_t *deep) {
+void tl_expect(const TileSpot *at, uint64_t *must, uint64_t *never, uint64_t *deep) {
+	const TileGrid *g = at->g;
 	TileLook t;
-	tl_look_at(&t, g, tx, ty, floor, ctx, cm, tl_reach_of(g->face, g->hang));
+	tl_look_at(&t, at, tl_reach_of(g->face, g->hang));
 	tl_look_for(&t, g->face, g->hang, g->side, must, never);
 	*deep = t.deep;
 }

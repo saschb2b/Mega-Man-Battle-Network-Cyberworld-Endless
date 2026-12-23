@@ -505,7 +505,7 @@ static bool learn_tile(Learning *L, int tx, int ty, Sample *sample) {
 	 * and no more, or is none of theirs) */
 	bool only = L->src->styles & TILES_PADS_ALONE && L->src->art;
 	uint64_t must, never, deep;
-	tl_expect(L->g, tx, ty, tl_src_floor, L->src, TILE_A, &must, &never, &deep);
+	tl_expect(&(TileSpot){ L->g, tx, ty, tl_src_floor, L->src, TILE_A }, &must, &never, &deep);
 	/* (off the floor, filler the map hides under what it sets over it: no
 	 * tile of the floor's, nor of its panel's) */
 	bool filler = off_floor && tl_filler(L->src, L->g, tx, ty, !oa && ob);

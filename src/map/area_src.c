@@ -106,7 +106,8 @@ static inline bool tile_row(const uint8_t *t, uint16_t e, int y, bool bpp8, uint
 
 /* Draws a tile map over px (tw * 8 x th * 8, ARGB) and over its colour
  * indices idx, and marks its pixels in front, each where given. */
-static void draw_layer(const uint8_t *vram, const uint32_t colors[256], const uint16_t *tile, int tw, int th, uint32_t *px, uint8_t *front, uint8_t *idx, bool bpp8) {
+typedef struct { uint32_t *px; uint8_t *front, *idx; } Drawn;   /* (what is wanted of it, NULL the rest) */
+static void draw_layer(const uint8_t *vram, const uint32_t colors[256], const uint16_t *tile, int tw, int th, Drawn to, bool bpp8) {
 	int W = tw * 8;
 	size_t size = bpp8 ? 64 : 32;
 	for (int ty = 0; ty < th; ++ty)
@@ -119,9 +120,9 @@ static void draw_layer(const uint8_t *vram, const uint32_t colors[256], const ui
 				size_t at = (size_t)(ty * 8 + y) * W + tx * 8;
 				for (int x = 0; x < 8; ++x) {
 					if (!row[x]) continue;
-					if (px) px[at + x] = colors[row[x]];
-					if (idx) idx[at + x] = row[x];
-					if (front) front[at + x] = 1;
+					if (to.px) to.px[at + x] = colors[row[x]];
+					if (to.idx) to.idx[at + x] = row[x];
+					if (to.front) to.front[at + x] = 1;
 				}
 			}
 		}
@@ -163,9 +164,9 @@ static bool draw_map(AreaSrc *a, uint32_t ts, uint32_t pal, uint32_t tm) {
 	bool rw = map_bpp8(a->group, tm);
 	memcpy(a->colors, colors, sizeof a->colors);
 	for (int i = 0; i < 256; ++i) a->gba[i] = su16(pal + (uint32_t)i * 2) & 0x7FFF;
-	draw_layer(vram, colors, a->tile[0], a->tw, a->th, NULL, a->layers > 1 ? NULL : a->front, a->idx0, rw);
+	draw_layer(vram, colors, a->tile[0], a->tw, a->th, (Drawn){ .front = a->layers > 1 ? NULL : a->front, .idx = a->idx0 }, rw);
 	memcpy(a->idx, a->idx0, (size_t)a->tw * a->th * 64);
-	if (a->layers > 1) draw_layer(vram, colors, a->tile[1], a->tw, a->th, NULL, a->front, a->idx, rw);
+	if (a->layers > 1) draw_layer(vram, colors, a->tile[1], a->tw, a->th, (Drawn){ .front = a->front, .idx = a->idx }, rw);
 	free(vram);
 	return true;
 }
@@ -231,7 +232,7 @@ uint32_t *area_src_render(int rom, int group, int number, const uint16_t *tiles,
 	if (!vram || !px) { free(vram); free(px); return NULL; }
 	/* as the game shows them, in the real world and the internet alike: the
 	 * second layer (BG2, priority 2) over the first (BG1, priority 3) */
-	for (int l = 0; l < 2; ++l) draw_layer(vram, colors, tiles + (size_t)l * tw * th, tw, th, px, NULL, NULL, map_bpp8(group, tm));
+	for (int l = 0; l < 2; ++l) draw_layer(vram, colors, tiles + (size_t)l * tw * th, tw, th, (Drawn){ .px = px }, map_bpp8(group, tm));
 	free(vram);
 	return px;
 }

@@ -305,7 +305,7 @@ static void want(Want *w, TileFloor floor, const void *ctx) {
 		if (r > reach) reach = r;
 	}
 	w->cm = w->ob & 0x10 ? TILE_B : TILE_A;
-	tl_look_at(&w->look, w->g, w->tx, w->ty, floor, ctx, w->cm, reach);
+	tl_look_at(&w->look, &(TileSpot){ w->g, w->tx, w->ty, floor, ctx, w->cm }, reach);
 	unsigned pads = 0;
 	tile_class(w->g, w->tx, w->ty, &w->phase, &A, &B);
 	for (int k = 0; k < 9; ++k)
@@ -669,61 +669,72 @@ static inline bool can_win(int m, int d, int pic, int fit_d, int shows_d, int an
 	return (m <= SLACK && (d <= fit_d || (pic <= OFF_EDGE_PX && d < shows_d))) || m + 4 * d < any_score;
 }
 
+/* What weighing them has come to: the best that fits, the nearest showing
+ * what the tile shows, however its middle looks (a join's own tile, a bridge
+ * plugging into the Graveyard's slabs, lightens the slab around it), and
+ * the least bad of all */
+typedef struct {
+	const TileSeams *seams;
+	const TileNeighbours *n;
+	uint64_t must, never;   /* the book's pixel test */
+	const TileCand *fit, *shows, *any;
+	int fit_d, fit_k, fit_p, shows_d, shows_p, any_score, any_p;
+} Weighing;
+
+/* Class j of book k, `far` off. Its pairs share that distance, which each
+ * only adds to, and what they show otherwise. */
+static void weigh_class(Want *w, Weighing *g, int k, int j, int far) {
+	const TileBook *b = &w->books[k];
+	const uint32_t key = b->cls[j].key;
+	int pic = -1, end = j + 1 < b->ncls ? b->cls[j + 1].first : b->n;
+	for (int i = b->cls[j].first; i < end; ++i) {
+		const TileCand *c = &b->cand[i];
+		if (!allowed_pair(w, c)) continue;
+		int d = far + look_cost(w, c), m = tl_misses(c->mask, g->must, g->never);
+		/* (what follows only adds: a pair that cannot win is left) */
+		if (!beat_any(m, d, g->fit_d, g->any_score)) continue;
+		if (pic < 0) pic = picture_diff(w->cols, w->mine, KEY_A(key), KEY_B(key));
+		d += PICTURE_COST * pic;
+		if (!can_win(m, d, pic, g->fit_d, g->shows_d, g->any_score)) continue;
+		int u = unplain_there(w, b, c, false);
+		if (g->seams) d += tiles_trouble(g->seams, tl_look_of(c), c->mask, c->side, g->n);
+		if (tiles_measure && tl_tile_debug(w->g, w->tx, w->ty))
+			fprintf(stderr, "tile %d,%d phase %d ours a %03x b %03x: book %d e0 %04x e1 %04x count %u pad %d other %d key a %03x b %03x: d %d (picture %d) misses %d unplain %d of %d\n",
+				w->g->x0 + w->tx, w->g->y0 + w->ty, w->phase, w->oa, w->ob, k, c->e0, c->e1, c->count, c->pad, c->other, KEY_A(key), KEY_B(key), d, pic, m, u, w->allowed);
+		/* (as before() has them; the other floor's edge coming along
+		 * where only one is costs its pixels) */
+		if (m <= SLACK && u <= w->allowed && (d < g->fit_d || (d == g->fit_d && k == g->fit_k && c->count > g->fit->count))) { g->fit = c; g->fit_d = d; g->fit_k = k; g->fit_p = pic; }
+		if (m <= SLACK && pic <= OFF_EDGE_PX && d < g->shows_d) { g->shows = c; g->shows_d = d; g->shows_p = pic; }
+		if (m + u + 4 * d < g->any_score) { g->any = c; g->any_score = m + u + 4 * d; g->any_p = pic; }
+	}
+}
+
 /* The best pair where no ranking tells: the nearest neighbourhood seen
  * whose tile fits there and meets its neighbours as the originals do, most
  * common first, preferring those with the same floors on the panels nearest
  * the tile; failing that, the least bad. */
 static const TileCand *weigh_all(Want *w, const TileSeams *seams, const TileNeighbours *n, int *dist, int *off) {
-	uint64_t must = 0, never = 0;
-	const TileCand *fit = NULL, *any = NULL, *shows = NULL;
-	int fit_d = INT_MAX, any_score = INT_MAX, fit_k = -1, fit_p = 0, any_p = 0, shows_d = INT_MAX, shows_p = 0;
+	Weighing g = { .seams = seams, .n = n, .fit_d = INT_MAX, .fit_k = -1, .shows_d = INT_MAX, .any_score = INT_MAX };
 	want_all(w);
 	for (int k = 0, kface = -1, khang = -1; k < w->nbooks; ++k) {
 		const TileBook *b = &w->books[k];
 		int face, hang;
 		faces_of(w, k, &face, &hang);
-		if (face != kface || hang != khang) tl_look_for(&w->look, face, hang, w->g->face, &must, &never);
+		if (face != kface || hang != khang) tl_look_for(&w->look, face, hang, w->g->face, &g.must, &g.never);
 		kface = face; khang = hang;
 		const uint8_t *weight = weights(w->phase, b->face > TALL_FACE);
 		for (int j = tl_first_class(b, KEY(w->phase, 0, 0)), past = tl_first_class(b, KEY(w->phase + 1, 0, 0)); j < past; ++j) {
-			/* a class's pairs share its distance, which each only adds to:
-			 * a class too far to win is passed whole; and what they show
-			 * otherwise */
-			uint32_t key = b->cls[j].key;
-			int d0 = distance(weight, w->oa, w->ob, key, INT_MAX), pic = -1;
-			if (d0 > fit_d && 4 * d0 >= any_score) continue;
-			int end = j + 1 < b->ncls ? b->cls[j + 1].first : b->n;
-			for (int i = b->cls[j].first; i < end; ++i) {
-				const TileCand *c = &b->cand[i];
-				if (!allowed_pair(w, c)) continue;
-				int d = d0 + look_cost(w, c), m = tl_misses(c->mask, must, never);
-				/* (what follows only adds: a pair that cannot win is left) */
-				if (!beat_any(m, d, fit_d, any_score)) continue;
-				if (pic < 0) pic = picture_diff(w->cols, w->mine, KEY_A(key), KEY_B(key));
-				d += PICTURE_COST * pic;
-				if (!can_win(m, d, pic, fit_d, shows_d, any_score)) continue;
-				int u = unplain_there(w, b, c, false);
-				if (seams) d += tiles_trouble(seams, tl_look_of(c), c->mask, c->side, n);
-				if (tiles_measure && tl_tile_debug(w->g, w->tx, w->ty))
-					fprintf(stderr, "tile %d,%d phase %d ours a %03x b %03x: book %d e0 %04x e1 %04x count %u pad %d other %d key a %03x b %03x: d %d (picture %d) misses %d unplain %d of %d\n",
-						w->g->x0 + w->tx, w->g->y0 + w->ty, w->phase, w->oa, w->ob, k, c->e0, c->e1, c->count, c->pad, c->other, KEY_A(key), KEY_B(key), d, pic, m, u, w->allowed);
-				/* (as before() has them; the other floor's edge coming along
-				 * where only one is costs its pixels) */
-				if (m <= SLACK && u <= w->allowed && (d < fit_d || (d == fit_d && k == fit_k && c->count > fit->count))) { fit = c; fit_d = d; fit_k = k; fit_p = pic; }
-				/* (and the nearest showing what the tile shows, however its
-				 * middle looks: a join's own tile, a bridge plugging into the
-				 * Graveyard's slabs, lightens the slab around it) */
-				if (m <= SLACK && pic <= OFF_EDGE_PX && d < shows_d) { shows = c; shows_d = d; shows_p = pic; }
-				if (m + u + 4 * d < any_score) { any = c; any_score = m + u + 4 * d; any_p = pic; }
-			}
+			/* (a class too far to win is passed whole) */
+			int far = distance(weight, w->oa, w->ob, b->cls[j].key, INT_MAX);
+			if (far <= g.fit_d || 4 * far < g.any_score) weigh_class(w, &g, k, j, far);
 		}
 	}
 	/* a tile showing other floors than its own is worse than one whose
 	 * middle is not the plain floor's */
-	if (fit && fit_p > OFF_EDGE_PX && shows) { fit = shows; fit_d = shows_d; fit_p = shows_p; }
-	*dist = fit ? fit_d : -1;
-	const TileCand *c = fit ? fit : any;
-	*off = !tiles_measure ? TILE_EXACT : c ? off_by(w->oa, w->ob, c, fit ? fit_p : any_p) : TILE_OFF_NEAR;
+	if (g.fit && g.fit_p > OFF_EDGE_PX && g.shows) { g.fit = g.shows; g.fit_d = g.shows_d; g.fit_p = g.shows_p; }
+	*dist = g.fit ? g.fit_d : -1;
+	const TileCand *c = g.fit ? g.fit : g.any;
+	*off = !tiles_measure ? TILE_EXACT : c ? off_by(w->oa, w->ob, c, g.fit ? g.fit_p : g.any_p) : TILE_OFF_NEAR;
 	if (*off == TILE_OFF_NEAR) tiles_pick_why = why_off(w);
 	return c;
 }

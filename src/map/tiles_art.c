@@ -96,8 +96,8 @@ uint8_t *tl_pad_colours(const Src *src, const TileGrid *g) {
 		for (int tx = 0, a0, b0; tx < a->tw; ++tx, ++tile) {
 			if (!tile_round(src, g, tx, ty, &r, &a0, &b0) || !r.near) continue;
 			uint64_t must, never, deep, deep_b;
-			tl_expect(g, tx, ty, tl_src_floor, src, TILE_B, &must, &never, &deep_b);
-			tl_expect(g, tx, ty, tl_src_floor, src, TILE_A, &must, &never, &deep);
+			tl_expect(&(TileSpot){ g, tx, ty, tl_src_floor, src, TILE_B }, &must, &never, &deep_b);
+			tl_expect(&(TileSpot){ g, tx, ty, tl_src_floor, src, TILE_A }, &must, &never, &deep);
 			deep |= deep_b;
 			for (int i = 0; i < 64; ++i) {
 				int x = i % 8, y = i / 8;
@@ -185,32 +185,37 @@ static uint8_t owner_above(const Src *src, const TileGrid *g, int x, int y) {
  * art of its own, which is none of the floor's (wherever it lies: it is
  * followed as the floor's own is, and what is nearer to it is its, not
  * ours). */
+typedef struct { const Src *src; const TileGrid *g; Art *t; Round r; } Begin;
+
+/* ... a tile's row of pixels, from (x0, y) on, whose first lies at (a, b) on
+ * the lattice: `in` those the tile must draw, `off` those it must not */
+static void begin_row(Begin *w, int x0, int y, int a, int b, unsigned in, unsigned off) {
+	Art *t = w->t;
+	size_t at = (size_t)y * (size_t)t->W + (size_t)x0;
+	if (area_src_none(area_src_eight(t->a->idx + at)) && area_src_none(area_src_eight(t->a->idx0 + at))) return;
+	for (int x = 0; x < 8; ++x) {
+		uint8_t ink = ink_at(t->a, at + (size_t)x);
+		if (!ink) continue;
+		uint8_t code = round_of(&w->r, a + 2 * x, b + 2 * x);
+		if (code != OTHERS) {
+			if (!w->r.near) continue;
+			if (!(in >> x & 1) || (t->seeds && !t->seeds[t->a->gba[ink]])) {
+				code = off >> x & 1 ? ART_OPEN : ART_MAY;
+				++t->open;
+			} else if (!code) code = owner_above(w->src, w->g, x0 + x, y);
+		}
+		t->of[at + (size_t)x] = code;
+	}
+}
+
 static void art_begin(const Src *src, const TileGrid *g, Art *t) {
-	const AreaSrc *a = t->a;
-	Round r = ROUND_NONE;
-	for (int ty = 0; ty < a->th; ++ty)
-		for (int tx = 0, a0, b0; tx < a->tw; ++tx) {
-			if (!tile_round(src, g, tx, ty, &r, &a0, &b0)) continue;
+	Begin w = { .src = src, .g = g, .t = t, .r = ROUND_NONE };
+	for (int ty = 0; ty < t->a->th; ++ty)
+		for (int tx = 0, a, b; tx < t->a->tw; ++tx) {
+			if (!tile_round(src, g, tx, ty, &w.r, &a, &b)) continue;
 			uint64_t must = 0, never = 0, deep;
-			if (r.near) tl_expect(g, tx, ty, tl_src_floor, src, TILE_A, &must, &never, &deep);
-			size_t at = (size_t)ty * 8 * (size_t)t->W + (size_t)tx * 8;
-			for (int y = 0; y < 8; ++y, at += (size_t)t->W, a0 -= 4, b0 += 4) {
-				if (area_src_none(area_src_eight(a->idx + at)) && area_src_none(area_src_eight(a->idx0 + at))) continue;
-				unsigned in = mask_row(must, y), off = mask_row(never, y);
-				for (int x = 0; x < 8; ++x) {
-					uint8_t ink = ink_at(a, at + (size_t)x);
-					if (!ink) continue;
-					uint8_t code = round_of(&r, a0 + 2 * x, b0 + 2 * x);
-					if (code != OTHERS) {
-						if (!r.near) continue;
-						if (!(in >> x & 1) || (t->seeds && !t->seeds[a->gba[ink]])) {
-							code = off >> x & 1 ? ART_OPEN : ART_MAY;
-							++t->open;
-						} else if (!code) code = owner_above(src, g, tx * 8 + x, ty * 8 + y);
-					}
-					t->of[at + (size_t)x] = code;
-				}
-			}
+			if (w.r.near) tl_expect(&(TileSpot){ g, tx, ty, tl_src_floor, src, TILE_A }, &must, &never, &deep);
+			for (int y = 0; y < 8; ++y) begin_row(&w, tx * 8, ty * 8 + y, a - 4 * y, b + 4 * y, mask_row(must, y), mask_row(never, y));
 		}
 }
 

@@ -3,12 +3,13 @@
  * tiles, with the copy's pulse running out through the cuts. Everything
  * here reads the current frame, including when depth lighting draws it in
  * bands on several threads. */
-#include "glitch_cuts.h"
+#include "glitch_field.h"
 
 #include <stdlib.h>
 #include <string.h>
 
 #include "gba_tiles.h"
+#include "glitch_cuts.h"
 
 static uint32_t noise(uint32_t seed, int x, int y) {
 	uint32_t h = seed ^ (uint32_t)x * 0x9E3779B9u ^ (uint32_t)y * 0x85EBCA6Bu;
