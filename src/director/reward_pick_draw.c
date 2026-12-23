@@ -39,11 +39,13 @@
 #define WIN_Y 17
 #define WIN_W (CORE_W - WIN_X - 7)
 /* The window fitted to its rows, the information box under it to the
- * body's foot: a row with a chip's icon the Library's 16 tall, the rest
- * the chat font's 13, as the Liberation pick's (a draft's four, its
- * programs and the BugFrags). Every pick then leaves the box four lines
- * whole; a longer text scrolls (info()), and --pick-fit lists them. */
+ * body's foot: a row with a chip's icon the Library's 16 tall, or the
+ * icon's own 14 where a Server's four stand, the rest the chat font's 13,
+ * as the Liberation pick's (a draft's four, its programs and the
+ * BugFrags). Every pick then leaves the box four lines whole; a longer
+ * text scrolls (info()), and --pick-fit lists them. */
 #define ROW_CHIP_H VAULT_ROW
+#define ROW_FOUR_H 14
 #define ROW_TEXT_H 13
 #define WIN_H(rows, row_h) (2 * LOOK_FRAME + 4 + (rows) * (row_h))
 #define INFO_Y(win_h) (WIN_Y + (win_h) + 2)
@@ -193,7 +195,7 @@ static int room_of(int info_h) { return (info_h - 2 - LOOK_CAPS_H - 1 - 2 - 1 - 
 /* the shown pick's rows' height and its window's */
 static int row_h(void) {
 	for (int k = 0; k < RP.o.n; ++k)
-		if (RP.o.c[k].what == PICK_CHIP) return ROW_CHIP_H;
+		if (RP.o.c[k].what == PICK_CHIP) return RP.o.n > PICK_CHIPS ? ROW_FOUR_H : ROW_CHIP_H;
 	return ROW_TEXT_H;
 }
 static int win_h(void) { return WIN_H(reward_pick_rows(), row_h()); }
@@ -216,10 +218,13 @@ void reward_pick_info_text(int what, int id, char *s, size_t n) {
 
 int reward_pick_info_lines(const char *s) { return look_wrapped_lines(s, INFO_TEXT_W); }
 
-/* (the least a pick leaves: a draft's four rows of text, three of chips) */
+/* (the least a pick leaves: a draft's four rows of text, three of chips, a
+ * Server's four) */
 int reward_pick_info_room(void) {
-	int draft = room_of(INFO_H(WIN_H(PICK_MOST + 1, ROW_TEXT_H))), chips = room_of(INFO_H(WIN_H(PICK_MOST, ROW_CHIP_H)));
-	return draft < chips ? draft : chips;
+	int least = room_of(INFO_H(WIN_H(PICK_CHIPS + 1, ROW_TEXT_H))), chips = room_of(INFO_H(WIN_H(PICK_CHIPS, ROW_CHIP_H))),
+		server = room_of(INFO_H(WIN_H(PICK_MOST, ROW_FOUR_H)));
+	if (chips < least) least = chips;
+	return server < least ? server : least;
 }
 
 /* A text longer than the box, scrolled as BN6's chat box scrolls: the

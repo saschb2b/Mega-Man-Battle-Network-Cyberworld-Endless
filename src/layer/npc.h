@@ -39,6 +39,9 @@ uint32_t npc_floor_live(int category, int index, int x, int y, int anim, uint32_
 /* ... and standing at world (x, y, z), as npc_mark's: a dark layer's
  * units, their animations the board's (docs/game/liberation/) */
 uint32_t npc_live(int category, int index, int x, int y, int z, int anim, uint32_t *anim_at);
+/* ... set down at world (x, y, z) in `anim` between the game's frames, the
+ * `slot`th of the map's list: the game makes its people in that order. */
+void npc_set_down(int slot, uint32_t anim_at, int x, int y, int z, int anim);
 
 /* A standing NPC that talks with `script` of the text archive at `archive`,
  * and leaves once event flag `gone_flag` is set (-1: never); a `floor` one

@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 
+#include "bn6.h"
 #include "chip_entry.h"
 #include "data.h"
 #include "director_see.h"
@@ -24,6 +25,7 @@ static void find_name(uint32_t find, char *out, size_t n) {
 	}
 	else if (kind == 3) snprintf(out, n, "%dZ", what);
 	else if (kind == 5) snprintf(out, n, "%d BugFrag", what);
+	else if (kind == MD_KIND_PROGRAM) program_name((what - BN6_PROGRAM_ITEMS) / 4, out, n);
 	else if (what == SCRIPTS_HP_MEMORY) snprintf(out, n, "HPMemory");
 	else if (what == SCRIPTS_SECRET_DATA) snprintf(out, n, "ScrtData");
 	else if (what == SCRIPTS_COLOR_DATA) snprintf(out, n, "ColrData");

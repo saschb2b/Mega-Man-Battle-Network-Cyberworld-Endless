@@ -51,8 +51,6 @@ void director_camp_shut(void) {
 	jack_in_shut();
 }
 
-static const int sprite_of[CAMP_CREW] = { 0x25, 0x30, 0x36, 0x35 };
-#define OFF_STAGE -2000   /* a place no camera sees */
 /* the GBA's: the scroll of the map's layer, and the first palette colour, shown where no layer is */
 #define SCROLL_X  0x04000014u
 #define SCROLL_Y  0x04000016u
@@ -91,12 +89,6 @@ const char *director_place_name(void) { return camp_playing() && in_lab() ? camp
 
 /* ---- the room ---- */
 
-static bool install(void) {
-	CampActor cast[CAMP_CREW];
-	for (int i = 0; i < CAMP_CREW; ++i) cast[i] = (CampActor){ sprite_of[i], OFF_STAGE, OFF_STAGE, 3 };
-	return camp_room_install(camp.light, cast, CAMP_CREW);
-}
-
 /* Lan's object out of the picture: the bit BN6's own scenes clear (bn6f
  * MakeOWPlayerInvisible), again each frame, as entering a map sets it */
 static void lan_shown(bool on) {
@@ -117,7 +109,7 @@ bool camp_begin(int scene, int then, int way) {
 	if (!beats || beats[0].op != CB_ROOM) return false;
 	memset(&camp, 0, sizeof camp);
 	camp.light = beats[0].a == CAMP_NOW ? home_hour() : beats[0].a;
-	if (!install()) return false;
+	if (!camp_cast_install(scene)) return false;
 	from.group = emu_read8(BN6_MAP_GROUP);
 	from.number = emu_read8(BN6_MAP_NUMBER);
 	from.x = bn6_player_x();
@@ -262,11 +254,7 @@ static void clear_to(int place) {
 	camp.close = false;
 	camp.alarm = camp.alarm_to = camp.hour_t = camp.copy_len = camp.speaks = camp.shake = 0;
 	camp.cut = camp.city = (CampRamp){ 0 };
-	for (int i = 0; i < CAMP_CREW; ++i) {
-		memset(&camp.who[i], 0, sizeof camp.who[i]);
-		camp.who[i].x = camp.who[i].gx = camp.who[i].y = camp.who[i].gy = OFF_STAGE * 16;
-		camp.who[i].face = 3;
-	}
+	camp_cast_off();
 }
 
 /* To Lan's room, him in his bed: the game's own Lan stands beside it,
@@ -526,6 +514,7 @@ void camp_see(void) {
 	if (!camp_playing()) lift();
 	camp.here = camp_here();
 	camp.chat = emu_read8(BN6_CHATBOX) != 0;
+	camp.copied = talk_voice() == 'E';
 	camp.room = room_shows();
 	if (!camp.here && !camp.room) return;
 	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
