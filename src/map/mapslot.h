@@ -124,6 +124,7 @@ void mapslot_cafe(bool on);
 void mapslot_hall(bool on);
 void mapslot_hp(bool on);
 void mapslot_house(bool on);
+void mapslot_camp(bool on);
 /* ... and home's other places, each a part of its own (`part` 1
  * AsterLand, 2 the Cyber Academy; 0 the layers' again), begun afresh as it
  * is switched on */

@@ -254,8 +254,7 @@ typedef struct {
 	 * which its arrows bring back; the run begun on a typed seed (its seed)
 	 * and whether the run begun last was one; a profile saved before reads
 	 * them 0 */
-	uint32_t last_seed;
-	uint32_t seeded_run;
+	uint32_t last_seed, seeded_run;
 	uint8_t seeded_on;
 	/* In the three bytes previously reserved here. The last personal
 	 * Endless loss leaves a facing and a depth for its echo. */
@@ -306,6 +305,8 @@ typedef struct {
 	uint8_t archive_pad[2];
 	DuelFinish duel_last;
 	AchievementsMore achievements_more;
+	uint32_t story;                                /* the base camp's scenes told, a bit each (camp_story.c) */
+	uint8_t story_now, story_count, story_pad[2];  /* ... the one begun and not over, and the count on its wall */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
@@ -338,9 +339,8 @@ static inline RunLoss profile_loss(void) {
  * ProtoMan himself has been beaten (the third rung, a third win). */
 static inline int rival_clearance(void) { return profile.duel_won >= 3 ? 2 : profile.duel_won >= 1 ? 1 : 0; }
 
-/* Whether NaviCust program `program`'s compression code has been entered
- * in any run, and how many have (issue #50); noted as the NaviCust
- * compresses it. */
+/* Whether NaviCust program `program`'s compression code has been entered in
+ * any run, and how many have (issue #50); noted as the NaviCust compresses it. */
 bool profile_code_entered(int program);
 int profile_codes_entered(void);
 void profile_code_note(int program);

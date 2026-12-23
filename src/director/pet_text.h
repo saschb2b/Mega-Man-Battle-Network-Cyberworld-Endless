@@ -25,8 +25,7 @@ void pet_text_install(void);
 void pet_text_items(void);
 /* Whether the key items are current, including after a checkpoint load. */
 bool pet_text_items_held(void);
-/* Friends' letters live in the ordinary inbox while the preview is on. */
-void pet_friend_restore(void);
+/* Friends' letters live in the ordinary inbox. */
 void pet_friend_refresh(void);
 bool pet_club_read(void);
 void pet_patrol_read(void);

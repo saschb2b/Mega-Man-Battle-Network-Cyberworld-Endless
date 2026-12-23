@@ -218,6 +218,13 @@ bool coords_write_cafe(uint32_t slot, bool (*floor)(int cx, int cy), const Coord
 	return ok;
 }
 
+bool coords_write_camp(uint32_t slot, bool (*floor)(int cx, int cy)) {
+	fixed_floor = floor;
+	bool ok = write_at(FREE_CAMP_WALLS, FREE_CAMP_WALLS_END, slot, NULL, 0, NULL);
+	fixed_floor = NULL;
+	return ok;
+}
+
 bool coords_write_hall(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra) {
 	fixed_floor = floor;
 	bool ok = write_at(FREE_KEYNOTE_HALL + HALL_WALLS, FREE_KEYNOTE_HALL + HALL_FOLK, slot, NULL, 0, extra);

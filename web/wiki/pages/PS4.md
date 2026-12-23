@@ -1,6 +1,6 @@
 ---
 title: PS4
-summary: Cyberworld Endless on a PS4 with GoldHEN: a package its Package Installer takes, the ROM on the internal drive or a USB drive, online with NetBattles.
+summary: Cyberworld Endless on a PS4 with GoldHEN: a package its Package Installer takes, the ROMs on the internal drive or a USB drive, online with NetBattles.
 categories: Systems
 sources: docs/GUIDE.md, ps4/README.md, docs/code/platforms.md, docs/engine/updates.md
 redirects: PlayStation_4
@@ -10,7 +10,7 @@ infobox:
   Kind: Console
   File: `cyberworld-endless.pkg`
   Needs: A PS4 with GoldHEN
-  ROMs: `/data/cyberworld-endless/rom/`, or a USB drive (`roms/gba/`, `gba/` or its top)
+  ROMs: `/data/cyberworld-endless/rom/`, or a USB drive (`roms/gba/`, `roms/nds/`, `gba/`, `nds/` or its top)
   Saves: `/data/cyberworld-endless/`
   Online: All of it
   Updates: By hand: the new package
@@ -22,12 +22,12 @@ The **PS4** build of Cyberworld Endless is a package for a PS4 with GoldHEN, ins
 
 1. Copy `cyberworld-endless.pkg` from the [download page](site:download/) to a USB drive, or send it over the network.
 2. Install it from GoldHEN's Package Installer (on a PS5, from etaHEN's).
-3. Put the ROM in `/data/cyberworld-endless/rom/` on the internal drive, which GoldHEN's FTP reaches.
+3. Put the ROMs in `/data/cyberworld-endless/rom/` on the internal drive, which GoldHEN's FTP reaches.
 4. Start the game from its tile.
 
 ## ROMs and saves
 
-The ROM can also stay on a USB drive: in `roms/gba/`, in `gba/` or at the drive's top (`/mnt/usb0/`). Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders.
+The ROMs can also stay on a USB drive: in `roms/gba/` and `roms/nds/`, in `gba/` and `nds/` or at the drive's top (`/mnt/usb0/`). Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) can be in another of those folders than BN6's.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `/data/cyberworld-endless/`.
 

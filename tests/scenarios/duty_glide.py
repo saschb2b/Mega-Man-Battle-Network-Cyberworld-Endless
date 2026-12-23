@@ -4,7 +4,7 @@ lost Navis walks home by them. A quit before they are home is a fresh
 try. After it a CONTINUE picks up at their words, and Yai's marks and the
 player's own signs are there once and for this act alone."""
 
-FLAG = 'CYBERWORLD_FRIENDS=1 CYBERWORLD_STATE_POS=1 '
+POS = 'CYBERWORLD_STATE_POS=1 '
 # (every player has the three games, and the layer they make together)
 ALL = ('bn4', 'bn5')
 FREE = ('until', 'held=none', 600)
@@ -15,12 +15,12 @@ RESUME = [
     ('repeat', 'press START; wait 40', 'title=menu'), ('expect', 'cursor=continue'),
     ('repeat', 'press A; wait 40', 'scene=emu'),
 ]
-CONTINUE = [('restart', FLAG + '--scene title --dev quiet')] + RESUME
+CONTINUE = [('restart', POS + '--scene title --dev quiet')] + RESUME
 GEAR = 'hp zenny bugfrags folder chips battles viruses'
 
 
 def dive(seed, depth=4):
-    return f'{FLAG}--scene emu --seed {seed} --run-depth {depth} --dev quiet,friends=8'
+    return f'{POS}--scene emu --seed {seed} --run-depth {depth} --dev quiet,friends=8'
 
 
 ASKED = [('do', 'by patrol; wait 22; press A; wait 40'), ('repeat', 'press A; wait 40', 'choice=1/2', 25)]

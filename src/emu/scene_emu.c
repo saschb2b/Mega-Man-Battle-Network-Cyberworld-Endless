@@ -40,6 +40,7 @@ bool emu_resume_requested;
 bool emu_from_title;
 bool emu_start_in_town;
 bool emu_start_at_home;
+bool emu_story;
 
 const char *emu_saved_place(uint32_t seed, int depth, bool *home, int *area) { return director_saved_place(seed, depth, home, area); }
 
@@ -132,6 +133,7 @@ static void leave(void) {
 	director_duel_shut();
 	director_spar_shut();
 	director_den_shut();
+	director_camp_shut();
 	online_visit_shutdown();
 	audio_external(NULL);
 	platform_second_screen(NULL, NULL);
@@ -179,6 +181,12 @@ static void after_frame(void) {
 	cinema_update();
 	second_update();
 	emu_debug_frame();
+	/* (deleted, and Dad's base camp sees it: a new game for the scene, as a run's start has) */
+	if (!director_camp_boots()) return;
+	director_before_boot();
+	emu_boot(NULL);
+	game_hooks_after_boot();
+	director_camp_booted();
 }
 
 /* The GBA's reset chord belongs to the run's title (issue #113): checked
@@ -409,6 +417,7 @@ static void update(void) {
 static void overlays_draw(void) {
 	TIMED("patrol", director_draw_patrol());   /* (they stand on the layer's floor, under every card and note) */
 	TIMED("cinema", cinema_draw());
+	TIMED("camp", director_draw_camp());
 	TIMED("request clear", director_draw_request_clear());
 	TIMED("map", director_draw_map());
 	TIMED("archive", director_draw_archive());

@@ -27,7 +27,7 @@ The form's fields are what it takes to play your run again.
 | --- | --- |
 | Version | The title screen shows it in the bottom left corner |
 | System and device | Which of the [[Installation|systems]], and on a PortMaster handheld the device and its firmware; a phone's model; which browser |
-| Other ROMs | Whether [[Battle_Network_5]] and [[Battle_Network_4]] were read: a run's areas, viruses and chips depend on them |
+| Your ROMs | The edition of each, as the [[ROMs_screen|ROMs screen]] names it: USA or Japan, and for [[Battle_Network_4]] Red Sun or Blue Moon |
 | Where were you? | A battle, a guardian's battle, a dark layer, a tournament, walking a layer, the town or Lan's HP, the Net Square, a menu, the title |
 | Layer and area | The layer's number and the area's name, as far as you know them |
 | What happened | What you did right before it, and what the game did then: froze with the music still playing, went black, closed, showed the wrong thing |

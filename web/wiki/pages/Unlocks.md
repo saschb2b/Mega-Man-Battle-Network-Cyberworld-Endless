@@ -57,6 +57,7 @@ These need no choice: once the profile has them, every later run does.
 | Unlock | Opened by | Gives |
 | --- | --- | --- |
 | The [[Battle_Lab]] | Battle data complete on three virus families, eight deletions each | A Navi of Dad's lab in [[Lan's_HP]]: test battles that pay nothing and cannot delete MegaMan |
+| The NetCafe | Mayl's walk through town, once a guardian has been battled | [[Lan's_friends|Lan's friends]] off Lan's HP and at work on the layers. What they remember stays from run to run |
 | A collector's vault | A Library of 30 chips in act 2, 60 in act 3, 90 later | Three rare chips to pick one from, where a layer holds a vault |
 | The [[Title_marks|title's marks]] | Milestones: a short net won, the endless net's Nest, the Secret Area, the top threat rung, a class of the Library complete | BN6's own marks on the title. Trophies, never keys |
 | Palettes for MegaMan's [[Colours|colours]] (eleven beside Classic) | Six by milestones, three bought at AsterLand's counter for 6000 zenny each, two found in a blue Mystery Data | Colours for his plain body: a look and nothing else |

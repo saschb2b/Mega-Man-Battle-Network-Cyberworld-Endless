@@ -54,6 +54,18 @@
  * BN6_NPC_STATE): AnimationSelect, the animation of its sprite it plays,
  * which the NPC scripts' command 0x16 sets */
 #define BN6_NPC_ANIM            0x14
+/* ... and HiddenOAMPieces: the pieces of its sprite's frames left out, bit 31
+ * the first of them. Several people can be one sprite, a head a piece of it:
+ * list 6's 0x05 and 0x15, list 5's 0x25 and 0x35, are Dr. Hikari and
+ * SciLab's staff, list 6's 0x3E-0x42 five Normal Navis */
+#define BN6_NPC_HIDES           0x68
+/* ... which of them are whose (bn6f OverworldNPCSpriteVariations): a list 6
+ * sprite's number, the pieces left out (bit 7 the first) and the palette it
+ * is drawn in, 0xFF after the last; NPC command 0x17 takes both from here
+ * (docs/rom/graphics.md) */
+#define BN6_NPC_DRESS           0x0809FA68u
+#define BN6_NPC_DRESS_SIZE      3
+#define BN6_NPC_DRESS_MOST      32      /* rows looked through at most (it has 20) */
 #define BN6_NPCSCRIPT_MIRROR    0x26   /* toggle the NPC's horizontal flip, across animation changes (docs/rom/graphics.md) */
 
 /* The NPC script's hop in place, as BN6's excited bystanders do it (bn6f
@@ -106,12 +118,30 @@
 #define BN6_SOUND_RANK_UP       0x74   /* "Your Request Rank has been increased" */
 #define BN6_SOUND_TYPE          0x65   /* a letter typed in the chat box (bn6f SOUND_TYPE) */
 #define BN6_SOUND_HIT           0x6B   /* a hit (bn6f SOUND_HIT_6B) */
+#define BN6_SOUND_SHOT          0x6A   /* the buster's shot (bn6f SOUND_BUSTER_6A) */
 #define BN6_SOUND_BUSTER_CHARGE 0x71   /* the buster charging (bn6f SOUND_BUSTER_CHARGE) */
 #define BN6_SOUND_LOG_IN        0x77   /* a Navi's log-in (bn6f SOUND_LOG_IN_77) */
 #define BN6_SOUND_CURSOR        0x7F   /* a menu's cursor moved (bn6f SOUND_MENU_CUR_MOVE) */
 #define BN6_SOUND_FADE          0x8E   /* bn6f SOUND_FADE_8E, its use not looked up (assumed soft) */
 #define BN6_SOUND_LOG_OUT       0x76   /* the beam (bn6f SOUND_LOG_OUT_76): a Navi's log-in and log-out alike */
+/* (named for what is heard of them, docs/rom/sound.md: the jack-in's, src/director/jack_in.c) */
+#define BN6_SOUND_CHARGED       0x72   /* a bright ring, as a charge is full */
+#define BN6_SOUND_PASSES        0x8C   /* a rush of air, dull at its end: something large goes by */
+#define BN6_SOUND_SWISH         0xB0   /* a blade through the air */
+#define BN6_SOUND_SWELL         0x141  /* wind that comes nearer and stops */
+#define BN6_SOUND_GUST          0x15C  /* a long gust, up and away again, a second and a half */
+#define BN6_SOUND_RUSH          0x17D  /* wind past the ear, all at once and long away */
+/* (... and the base camp's, src/director/camp_scenes.c) */
+#define BN6_SOUND_PING          0xC2   /* a clear high note, a third of a second going */
+#define BN6_SOUND_DATA_TORN     0xE5   /* noise cut into pieces, faster and faster, under a second */
+#define BN6_SOUND_FAR_RUMBLE    0xE7   /* the ground a long way off, a second and a half */
+#define BN6_SOUND_QUAKE         0x15F  /* ... and right under it, two seconds and loud */
+#define BN6_SOUND_RUNS_DOWN     0x18C  /* a large machine slowing till it stands, three seconds */
+#define BN6_SOUND_RUNS_UP       0x18D  /* ... and the same one starting again, as long */
+#define BN6_SOUND_STEPS         0x1B7  /* "*thump,thump...*": someone running, a second and a half */
 #define BN6_SOUND_LINK_NAVI     0x8F   /* "... became Lan's LinkNavi!" */
+#define BN6_SOUND_RUMBLE        0xE3   /* the ground under a boss, a second of it (docs/game/bosses/super-bosses.md) */
+#define BN6_SOUND_REVEAL        0x100  /* ... and its white, all at once and a second going */
 #define BN6_SOUND_APPEAR        0x94   /* a sparkle as something appears */
 #define BN6_SOUND_MAIL          0x9A   /* the PET as a mail or a call comes, "*beep beep!*": BN6's own effect 2 rings it every 96 frames (bn6f sub_8033D88) */
 #define BN6_SOUND_BEEP          0xCD   /* "*BEEP! BEEP!*", an alarm */

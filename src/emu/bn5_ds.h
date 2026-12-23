@@ -74,7 +74,32 @@
 #define BN5_DS_VIEW_FACES     0x7411FCu
 #define BN5_DS_VIEW_PALS      0x742ADCu
 #define BN5_DS_VIEW_LISTS     0x03272Cu
+/* Five cels of the opening (data/rom/db/op300a laid out by op300b, 410a, 411a, 412a, 413a),
+ * their files whole: the tiles, then in a table of its own each one's
+ * palette and, BN5_DS_CEL_MAP after it, its map (src/gfx/cel.c) */
+#define BN5_DS_CEL_BOARD      0x481600u
+#define BN5_DS_CEL_BURSTS_IN  0x4F8400u
+#define BN5_DS_CEL_ARM_PAST   0x493400u
+#define BN5_DS_CEL_AIMS       0x5C0200u
+#define BN5_DS_CEL_FIRES      0x6CCE00u
+#define BN5_DS_CEL_SMALL      0x60DA00u
+#define BN5_DS_CEL_STEP       0xA60u
+#define BN5_DS_CEL_MAP        0x230u
+/* Dr. Hikari's field sprite (data/rom/a/man05.bin), Team Colonel's own at list 5's 0x27, and five of its
+ * portraits with a mood, which that has none of, one every BN5_DS_MOOD_STEP: face05, 44, 43, 45 and
+ * Lan's 34 (src/layer/xpeople.c). Each has the face still, blinking and speaking as whole frames */
+#define BN5_DS_HIKARI         0x4A8000u
+#define BN5_DS_HIKARI_SIZE    0x5B1Cu
+#define BN5_DS_MOODS          0x4ADC00u
+#define BN5_DS_MOOD_STEP      0x1A00u
+/* The title's picture (data/rom_usa/a/title.bin, .srn and .clt, a Japanese
+ * cartridge's data/rom/a/): on its card on the ROMs screen */
+#define BN5_DS_TITLE          0x126E00u
+#define BN5_DS_TITLE_BYTES    0xBE80u     /* 762 tiles, the USA one's 761 and a tile of padding */
+#define BN5_DS_TITLE_PAL      0x132C80u
+#define BN5_DS_TITLE_MAP      0x132E80u   /* 32 x 24 */
 #define BN5_DS_CODE          0x0Cu
+#define BN5_DS_LOGO_SUM      0x15Cu  /* the logo's checksum, 0xCF56 on every DS card */
 #define BN5_DS_ARM9          0x20u
 #define BN5_DS_ARM9_RAM       0x28u  /* ARM9 load address, used by the chip icons */
 #define BN5_DS_ARM9_SIZE     0x2Cu

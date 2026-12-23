@@ -335,12 +335,15 @@ bool desktop_saves_default(char *path, size_t n) {
 void desktop_rom_folders(DesktopVisit visit, void *ctx) {
 	const char *home = getenv("HOME");
 	if (!home || !*home) return;
-	/* EmuDeck's folder, on the Deck or its SD card (/run/media/mmcblk0p1 or
-	 * /run/media/deck/LABEL), RetroDECK's, a ROMs folder, the downloads */
+	/* EmuDeck's folders, on the Deck or its SD card (/run/media/mmcblk0p1 or
+	 * /run/media/deck/LABEL), RetroDECK's, a ROMs folder, the downloads: GBA
+	 * games and DS games (BN5) each in their own */
 	static const char *const places[] = {
 		"~/Emulation/roms/gba", "/run/media/*/Emulation/roms/gba", "/run/media/*/*/Emulation/roms/gba",
+		"~/Emulation/roms/nds", "/run/media/*/Emulation/roms/nds", "/run/media/*/*/Emulation/roms/nds",
 		"~/retrodeck/roms/gba", "/run/media/*/retrodeck/roms/gba", "/run/media/*/*/retrodeck/roms/gba",
-		"~/ROMs/gba", "~/ROMs/GBA", "~/roms/gba", "~/ROMs", "~/roms", NULL,
+		"~/retrodeck/roms/nds", "/run/media/*/retrodeck/roms/nds", "/run/media/*/*/retrodeck/roms/nds",
+		"~/ROMs/gba", "~/ROMs/GBA", "~/ROMs/nds", "~/ROMs/NDS", "~/roms/gba", "~/roms/nds", "~/ROMs", "~/roms", NULL,
 	};
 	char pattern[1100], dl[1024];
 	downloads_dir(home, dl, sizeof dl);

@@ -64,11 +64,13 @@ def stage(n):
 MANY = {
     'warp-taken': dict(
         GUARDS="The Glitch layer's row on the exit pad's panel: a Glitch layer of the same area in the act's second layer's "
-               'place, at stage 0, its copy waiting; a quit and CONTINUE keeps it; its exit leads to the guardian\'s layer.',
+               'place, at stage 0, its copy waiting; a quit and CONTINUE keeps it; its exit leads to the guardian\'s layer. The '
+               'spiral in the pad turns another way every few seconds.',
         START=WARP,
         STEPS=[
             *ARRIVE,
             ('expect', 'glitchwarp=here'), ('expect', 'exitlink=net'),
+            ('expect', 'glitchpad>=0'), ('repeat', 'wait 30', 'glitchpad!=1', 40),
             ('expect', 'sidelayer=none'),
             ('keep', 'area'),
             *PANEL,

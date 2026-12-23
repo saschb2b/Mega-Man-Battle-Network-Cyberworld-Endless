@@ -6,11 +6,11 @@ page: Cyberworld_Endless
 Setup | セットアップ
   Installation, ROMs, Controls, Fast_forward, Options, Display, Sound, Saves, Updates, Anonymous_statistics, Troubleshooting
 Gameplay | ゲームプレイ
-  Run, Endless_Net, Acts, Layers, Battles, Encounter_groups, Rewards, Mystery_Data, Zenny, Shops, Healing, Deletion, Threat, Seeds
+  Run, Story, Endless_Net, Acts, Layers, Battles, Encounter_groups, Rewards, Mystery_Data, Zenny, Shops, Healing, Deletion, Threat, Seeds
 MegaMan | ロックマン
   MegaMan, NaviCust, Folder, Crosses, Beast_Out, Souls, Forms, Colours
 World | 世界
-  Areas, Home, Central_Town, Lan's_HP, Virus_Den, Home_shop, Nest, Secret_Area, Real_world
+  Areas, Home, Central_Town, Lan's_HP, Virus_Den, Home_shop, Nest, Secret_Area, Real_world, Lan's_friends
 Chips and foes | チップと敵
   Chips, Program_Advances, DarkChips, Viruses, Guardians, Super_bosses, Team_ProtoMan
 Events | イベント

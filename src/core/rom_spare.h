@@ -1,6 +1,6 @@
 /* Room inside the two other games' 8 MB for the pages gpSP copies as the
  * engine writes them (src/emu/emu_gpsp.c): what the engine never reads of
- * BN5 and BN4, a page at a time. The PSP's heap would need another 4.5 MB.
+ * BN5 and BN4, a page at a time. The PSP's heap would need another 4.1 MB.
  * docs/engine/emulation/small-handhelds.md */
 #ifndef CW_ROM_SPARE_H
 #define CW_ROM_SPARE_H

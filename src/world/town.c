@@ -853,6 +853,7 @@ int town_triggers(const CoordCell **cells) {
 }
 
 bool town_after_abandon;
+int town_call;
 
 bool town_on_port(int x, int y) {
 	for (int i = 0; i < T.ntrig; ++i) {

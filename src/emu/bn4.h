@@ -389,7 +389,6 @@
 #define BN4_GROUP_PARK    0x92        /* ... Park Area 1-3, */
 #define BN4_GROUP_COUNTRIES 0x93      /* ... the four countries' areas, a look each, */
 #define BN4_GROUP_UNDERNET 0x94       /* maps 0-5 Undernet, 6-7 Black Earth */
-#define BN4_MUGSHOT_FACE  0x61        /* sprite list 8's (XRomLayout.sprite_lists 0x0802793C) Duo: BN4's face on the ROMs screen's cartridge */
 #define BN4_MAP_ENTERS    0x08026634u /* net groups' EnterMapGroup routines, LoadBGAnim the fifth call */
 #define BN4_MAP_ANIMS     0x08026688u /* ... their LoadGFXAnims routines, called before EnterMapGroup */
 #include "bn4_navis.h"   /* BN4's Navis: their types, routines and the engine's they share (docs/rom/bn4.md) */

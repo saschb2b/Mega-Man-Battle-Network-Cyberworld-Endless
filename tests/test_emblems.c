@@ -222,17 +222,18 @@ static void den(void) {
 	CHECK(has(AC_GAMES) && has(AC_TEN_HOME) && has(AC_DEN), "everybody home");
 }
 
-/* The friends' store, as their preview hands it over */
+/* The friends' store, as src/world/friends.c hands it over */
 static uint32_t theirs, theirs_seen;
-static int saves, together;
+static int saves, loads, together;
 static int friends_value(int id) { return id == AC_FIVE ? together : 0; }
 static void friends_kept(void) { ++saves; }
+static void friends_read(void) { ++loads; theirs = theirs_seen = 0; }
 
 static void friends(void) {
-	static const FriendEmblems store = { &theirs, &theirs_seen, friends_value, friends_kept };
+	static const FriendEmblems store = { &theirs, &theirs_seen, friends_value, friends_kept, friends_read };
 	empty();
 	achievement_earn(AC_DUCKS);
-	CHECK(!theirs && !achievement_count(false), "no friends' goal without their preview");
+	CHECK(!theirs && !achievement_count(false), "no friends' goal before their file is read");
 	achievement_friends(&store);
 	catalogue(98, 32, 55, 11);
 	achievement_earn(AC_DUCKS);
@@ -250,12 +251,15 @@ static void friends(void) {
 	AchievementRow r;
 	CHECK(achievement_pinned(&r) && r.value == 4 && r.target == 5, "four friends' chairs");
 	achievement_friends(NULL);
-	CHECK(!achievement_pinned(&r) && !achievement_count(false), "the preview away, theirs out of sight");
+	CHECK(!achievement_pinned(&r) && !achievement_count(false), "without them, theirs out of sight");
 	catalogue(82, 26, 46, 10);
 	achievement_friends(&store);
 	together = 5;
 	achievements_refresh(false);
-	CHECK(has(AC_FIVE) && has(AC_DUCKS) && !achievement_pinned(&r), "and back again with it, the fifth earned");
+	CHECK(has(AC_FIVE) && has(AC_DUCKS) && !achievement_pinned(&r), "and back again with them, the fifth earned");
+	together = 0;
+	achievements_loaded();
+	CHECK(loads == 1 && !achievement_count(false) && !achievement_count(true), "a backup put back: their file read again with the profile");
 	achievement_friends(NULL);
 }
 

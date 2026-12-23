@@ -10,7 +10,7 @@ infobox:
   種類: 携帯ゲーム機、据え置き機
   ファイル: `cyberworld-endless.nro`
   必要なもの: カスタムファームウェア（Atmosphère）
-  ROM: `sdmc:/switch/cyberworld-endless/rom/`、または`sdmc:/roms/gba/`、`sdmc:/roms/`、`sdmc:/gba/`
+  ROM: `sdmc:/switch/cyberworld-endless/rom/`、または`sdmc:/roms/gba/`、`sdmc:/roms/nds/`、`sdmc:/roms/`、`sdmc:/gba/`、`sdmc:/nds/`
   セーブ: `sdmc:/switch/cyberworld-endless/`
   オンライン: すべて
   アップデート: 自分で入れる
@@ -21,14 +21,14 @@ infobox:
 ## インストール
 
 1. [ダウンロードページ](site:download/)の`cyberworld-endless.nro`を、SDカードの`sdmc:/switch/cyberworld-endless/`にコピーします。
-2. ROMを`sdmc:/switch/cyberworld-endless/rom/`に置きます。
+2. 3本のROMを`sdmc:/switch/cyberworld-endless/rom/`に置きます。
 3. ゲームを起動するときにRを押したままにしてHomebrew Menuを開き、**Cyberworld Endless**を起動します。
 
 この開き方なら、ゲームはタイトル1本分のメモリを全部使えます。アルバムから開いたHomebrew Menuではアプレットとして動き、メモリが少なくなります。どちらで動いていて、メモリがどれだけあったかは、`log.txt`の最初の行に出ます。
 
 ## ROMとセーブ
 
-ROMは、SwitchでGBAのゲームをよく置く場所（`sdmc:/roms/gba/`、`sdmc:/roms/`、`sdmc:/gba/`）にそのまま置いてもかまいません。ファイル名も何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、その横か、同じどれかのフォルダへ。
+ROMは、SwitchでGBAやDSのゲームをよく置く場所（`sdmc:/roms/gba/`、`sdmc:/roms/nds/`、`sdmc:/roms/`、`sdmc:/gba/`、`sdmc:/nds/`）にそのまま置いてもかまいません。ファイル名も何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、エグゼ6と別のフォルダにあってもかまいません。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`は`sdmc:/switch/cyberworld-endless/`にあります。
 

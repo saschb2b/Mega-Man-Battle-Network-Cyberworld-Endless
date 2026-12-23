@@ -21,39 +21,8 @@ _Static_assert(HP_CELLS * 4 <= BN6_TILEMAP_MAX, "Lan's HP past the map buffer");
 _Static_assert(24 + LZ_LITERAL_MAX(HP_TILES * 32) + 4 + HP_BANKS * 32 + 12 +
 	LZ_LITERAL_MAX(HP_CELLS * 4) <= GARDEN_BYTES, "Lan's HP past its region");
 
-/* LZ77 with one previous 3-byte prefix per bucket. The den is mostly
- * foliage and repeated turf. A literal-only map would need twice its room.
- * Output never exceeds LZ_LITERAL_MAX (the staging buffer above). */
-static size_t compact(const uint8_t *src, size_t n, uint8_t *out) {
-	static uint16_t last[4096];
-	memset(last, 0, sizeof last);
-	put32(out, (uint32_t)(n << 8) | 0x10u);
-	size_t at = 4;
-	for (size_t i = 0; i < n;) {
-		size_t flag = at++;
-		out[flag] = 0;
-		for (unsigned bit = 128; bit && i < n; bit >>= 1) {
-			size_t len = 0, back = 0;
-			if (n - i >= 3) {
-				unsigned key = (src[i] * 521u + src[i + 1] * 31u + src[i + 2]) & 4095;
-				back = i - last[key];
-				if (back >= 2) last[key] = (uint16_t)i;
-				if (back >= 2 && back <= 4096)
-					while (len < 18 && i + len < n && src[i + len] == src[i + len - back]) ++len;
-			}
-			if (len < 3) { out[at++] = src[i++]; continue; }
-			out[flag] |= (uint8_t)bit;
-			out[at++] = (uint8_t)(((len - 3) << 4) | ((back - 1) >> 8));
-			out[at++] = (uint8_t)(back - 1);
-			i += len;
-		}
-	}
-	while (at & 3) out[at++] = 0;
-	return at;
-}
-
 static bool install(uint32_t desc, uint8_t *data, const HpTiles *art, uint32_t where, uint32_t end) {
-	size_t (*pack)(const uint8_t *, size_t, uint8_t *) = where == FREE_HP_GARDEN ? lz_literal : compact;
+	size_t (*pack)(const uint8_t *, size_t, uint8_t *) = where == FREE_HP_GARDEN ? lz_literal : lz_pack;
 	/* One contiguous block from tile zero. The second header stays empty. */
 	put32(data, (uint32_t)art->count * 8);
 	put32(data + 4, 24);

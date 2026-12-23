@@ -238,8 +238,24 @@ void home_order_watch(void) {
 	counted = made;   /* (the flag cleared as a visit begins: the next order counted) */
 }
 
+void home_to_room(void) {
+	int x, y, face;
+	lan_room_start(&x, &y, &face);
+	emu_warp(LAN_HOUSE_GROUP, LAN_ROOM, x, y, face);
+	D.free_x = x;
+	D.free_y = y;
+}
+
+/* MegaMan sent to Lan's HP at once as he comes home: a scene at the base camp was told first */
+static void home_to_hp(void) {
+	int x, y;
+	lanhp_arrival(&x, &y);
+	emu_warp(LANHP_GROUP, LANHP_NUMBER, x, y, ARRIVE_FACE);
+}
+
 bool home_run_start(bool abandoned) {
 	town_after_abandon = abandoned;
+	town_call = camp_story_call();
 	D.home_hp_capped = false;   /* (a run begins at 100) */
 	work_out_ways();
 	town_ways(1);   /* (the town's ports are no ways: docs/world/home/) */
@@ -250,9 +266,7 @@ bool home_run_start(bool abandoned) {
 	flag_clear(BN6_FLAG_NO_JACK);
 	flag_set(BN6_FLAG_NO_PET_SAVE);
 	flag_set(BN6_FLAG_NAVICUST);
-	int x, y, face;
-	lan_room_start(&x, &y, &face);
-	emu_warp(LAN_HOUSE_GROUP, LAN_ROOM, x, y, face);
+	if (!camp_story_start()) home_to_room();
 	D.town = true;
 	D.home = false;
 	D.hp_said = false;
@@ -262,8 +276,6 @@ bool home_run_start(bool abandoned) {
 	D.intro_said = false;
 	D.port_told = false;
 	D.errands_told = false;
-	D.free_x = x;
-	D.free_y = y;
 	return true;
 }
 
@@ -271,6 +283,7 @@ bool home_run_start(bool abandoned) {
  * ways worked out, the exit's warp to Lan's HP */
 static bool home_arrive(const char *beaten, bool back) {
 	D.home_hp_capped = emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT;
+	town_call = TOWN_CALL_NONE;
 	work_out_ways();
 	if (!home_install(true)) return false;
 	if (!back) shop_home_new_act();
@@ -339,7 +352,7 @@ void home_resume(void) {
 	if (g == LANHP_GROUP && (wash || n == 3 || n == 6)) {
 		n = lanhp_cafe_number();
 		if (n < 0) {
-			/* A preview checkpoint remains playable with the flag off. */
+			/* A checkpoint from the cafe stays playable without it. */
 			n = LANHP_NUMBER;
 			/* Changing maps makes BN6 walk off the pad itself. */
 			lanhp_arrival(&x, &y);
@@ -389,8 +402,5 @@ bool director_dev_go_home(void) {
 }
 
 void director_dev_home(void) {
-	if (!home_begin(NULL)) return;
-	int x, y;
-	lanhp_arrival(&x, &y);
-	emu_warp(LANHP_GROUP, LANHP_NUMBER, x, y, ARRIVE_FACE);
+	if (home_begin(NULL)) home_to_hp();
 }

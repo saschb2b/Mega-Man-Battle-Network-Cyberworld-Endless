@@ -10,6 +10,7 @@
 #include "foes.h"
 
 #define ECHO_STEPS 24
+#define ECHO_PROMISE (CYCLE_LAYERS + 3)   /* the layer on which he asks whether he can come home, too, and Lan gives his word */
 typedef struct { int8_t x, y; uint8_t face; } EchoStep;
 typedef struct { uint16_t stage, hp; } EchoRescue;
 typedef struct {
@@ -45,6 +46,12 @@ int echo_signature(void);
 void echo_describe(FILE *f);
 void echo_field_begin(void);
 void echo_rift(uint32_t *pixels, int player, int copy, int pulse, int strength, bool bright, int height);
+/* The copied voice's face in the chat box, inked in the core's picture
+ * once the box is open: `dark` the ambush's colours, `torn` Bass's gold */
+void echo_face_ink(uint32_t *pixels, bool dark, bool torn);
+/* The other MegaMan standing at (x, y), as the layers' signal shows him */
+typedef struct { struct Sprite *sprite; int pose, frame, alpha, pulse; } EchoFigure;   /* (gfx.h's Sprite) */
+void echo_figure(const EchoFigure *e, int x, int y);
 void echo_field_update(int scene, int voice, int call);
 bool echo_start_arrival(void);
 void echo_arrival_words(void);

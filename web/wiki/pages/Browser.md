@@ -22,7 +22,7 @@ The **browser** build of Cyberworld Endless is the [player](site:play/) on the p
 
 1. Open [the player](site:play/).
 2. Select several ROMs together or drop them on the page. Where available, **Add folder** checks a folder and its immediate subfolders. Use one game per ZIP. Extract the ROM first for archives over 40 MiB.
-3. The page checks each file by its SHA-1, says why it refuses one, and shows each game's face on its cartridge.
+3. The page checks each file by its SHA-1, says why it refuses one, and puts each game's title picture on its cartridge.
 4. **Play** requires all three ROMs. Adding the last game starts play automatically unless a file needs attention.
 
 On a phone or tablet, the browser's *Add to Home screen* or *Install* makes the page open full screen like an app.

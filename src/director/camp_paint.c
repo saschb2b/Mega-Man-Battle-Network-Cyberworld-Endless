@@ -1,0 +1,154 @@
+/* What the lab's great display shows (camp_stage.h's enum CampWall),
+ * painted flat, its glass's size: camp_wall.c lays it on the wall. A
+ * machine's picture, not the PET's: its own colours. */
+#include "camp_stage.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "camp.h"
+#include "camp_words.h"
+#include "gfx.h"
+#include "pet_look.h"
+#include "run.h"
+
+#define FIELD   rgba(10, 32, 72, 255)
+#define GRID    rgba(20, 52, 104, 255)
+#define NET     rgba(136, 216, 255, 255)
+#define NET_IN  rgba(40, 112, 184, 255)
+#define COPY    rgba(255, 136, 120, 255)
+#define COPY_IN rgba(176, 40, 64, 255)
+#define SAFE    rgba(160, 248, 176, 255)
+#define NONE    rgba(0, 0, 0, 0)
+
+enum { W = SCI_LAB_GLASS_W, H = SCI_LAB_GLASS_H };
+
+static void box(int x, int y, int w, int h, SDL_Color c) { if (w > 0 && h > 0) fill_rect(x, y, w, h, c); }
+
+static SDL_Color between(SDL_Color a, SDL_Color b, int k) {
+	return rgba(a.r + (b.r - a.r) * k / 256, a.g + (b.g - a.g) * k / 256, a.b + (b.b - a.b) * k / 256, 255);
+}
+
+int camp_breath(int t) { t &= 127; return camp_ease(t < 64 ? t : 128 - t, 64); }
+
+/* ---- what it copies ---- */
+
+/* A block for each letter of a name it does not say, and the ending every
+ * Navi's has; filled from the left as the count runs. As the count is
+ * full each block turns into its letter. */
+enum { BLOCK_W = 9, BLOCK_H = 12, BLOCK_Y = 7 };
+static void count(void) {
+	const char *name = camp_word(READ_NAME), *end = camp_word(READ_ENDING);
+	int wide = CAMP_BLOCKS * (BLOCK_W + 1) + 1 + look_title_width(end), x = (W - wide) / 2, full = CAMP_BLOCKS * BLOCK_W * camp.count / 100;
+	for (int k = 0; k < CAMP_BLOCKS; ++k, full -= BLOCK_W) {
+		int bx = x + k * (BLOCK_W + 1), w = full > BLOCK_W ? BLOCK_W : full;
+		box(bx, BLOCK_Y, BLOCK_W, BLOCK_H, NET_IN);
+		box(bx + 1, BLOCK_Y + 1, BLOCK_W - 2, BLOCK_H - 2, FIELD);
+		box(bx, BLOCK_Y, w, BLOCK_H, camp.wall == WALL_NAME ? COPY_IN : between(COPY_IN, COPY, camp_breath(camp.wall_t + 8 * k) / 2 + 64));
+		int t = camp.wall_t - k * CAMP_LETTER_FRAMES;
+		if (camp.wall != WALL_NAME || t < 0) continue;
+		char letter[2] = { name[k], 0 };
+		look_title(bx + (BLOCK_W - look_title_width(letter) + 1) / 2, BLOCK_Y + 3, letter, t < 6 ? WHITE : COPY);
+	}
+	look_title(x + CAMP_BLOCKS * (BLOCK_W + 1) + 1, BLOCK_Y + 3, end, COPY);
+	char number[8];
+	snprintf(number, sizeof number, "%d%%", camp.count);
+	text_draw(W / 2, BLOCK_Y + BLOCK_H + 6, number, camp.halted ? SAFE : NET, TEXT_CENTER);
+	if (camp.halted) box(x, BLOCK_Y + BLOCK_H + 2, wide, 1, SAFE);
+}
+
+/* ---- the Net from its side ---- */
+
+enum { LINES_W = 44, LINE_GAP = 4, DEEP_FROM = 50, NO_BOTTOM = 90 };
+static int inset(int n) { return n % 3 == 0 ? 0 : n % 3 == 1 ? 6 : 3; }
+
+/* A line a layer, down to the bottom, and then on. The number runs away
+ * from whoever reads it. */
+static void depth(void) {
+	int t = camp.wall_t - DEEP_FROM, run_on = t < 0 ? 0 : t * t * LINE_GAP / 60, past = run_on / LINE_GAP;
+	for (int y = 1 - run_on % LINE_GAP, n = 1 + past; y < H; y += LINE_GAP, ++n) {
+		if (n > SHORT_LAYERS + past + 1) break;
+		if (y >= 0) box(4 + inset(n), y, LINES_W - 2 * inset(n), n == SHORT_LAYERS ? 2 : 1, n > SHORT_LAYERS ? COPY : NET);
+	}
+	char number[12];
+	if (past < NO_BOTTOM) snprintf(number, sizeof number, "%d", SHORT_LAYERS + past);
+	else snprintf(number, sizeof number, "%s", camp_word(READ_NO_END));
+	text_draw_scaled(76, 10, number, past ? COPY : NET, TEXT_CENTER, 2);
+}
+
+/* The second one, down there: a light among the lines, on its way to one
+ * place and the next (and in a friend's scene the Navi who is lost) */
+enum { LEG = 70, LEG_MOVES = 46 };
+static void moves(void) {
+	int t = camp.wall_t, scroll = t / 3;
+	for (int y = 1 - scroll % LINE_GAP, n = 20 + scroll / LINE_GAP; y < H; y += LINE_GAP, ++n)
+		if (y >= 0) box(6 + inset(n), y, W - 12 - 2 * inset(n), 1, NET_IN);
+	static const int8_t stop[][2] = { { 30, 20 }, { 58, 12 }, { 44, 28 }, { 74, 24 }, { 22, 10 }, { 62, 32 } };
+	enum { STOPS = sizeof stop / sizeof *stop };
+	int k = t / LEG % STOPS, n = (k + 1) % STOPS, e = camp_ease(t % LEG, LEG_MOVES);
+	int x = stop[k][0] + (stop[n][0] - stop[k][0]) * e / 256, y = stop[k][1] + (stop[n][1] - stop[k][1]) * e / 256;
+	bool lost = camp.scene >= CAMP_FOR_FRIEND;
+	box(x - 3, y - 3, 7, 7, lost ? NET_IN : COPY_IN);
+	box(x - 1, y - 1, 3, 3, lost ? SAFE : COPY);
+}
+
+/* ---- MegaMan's signal ---- */
+
+/* A beat every PULSE pixels, running to the left: what reached the
+ * glass's right edge `at` frames in */
+enum { PULSE = 33, SIGNAL_CUT = 40, SIGNAL_BACK = 10, LONG = 1 << 20 };
+static int beat(int at) {
+	static const int8_t shape[] = { 0, -1, -2, -1, 0, 2, -9, -5, 6, 3, 0, -1, -2, -2, -1 };
+	int k = at % PULSE;
+	return k >= 0 && k < (int)sizeof shape ? shape[k] : 0;
+}
+
+static void trace(int y, int t, int from, int to, SDL_Color c) {
+	int last = y;
+	for (int x = 0; x < W; ++x) {
+		int at = t - (W - x), v = y + (at >= from && at < to ? beat(at - from) : 0);
+		box(x, v < last ? v : last, 1, abs(v - last) + 1, c);
+		last = v;
+	}
+}
+
+static void whose(int y, SDL_Color c) { look_caps(4, y, camp_word(READ_SIGNAL), c, NONE); }
+
+static void signals(void) {
+	int t = camp.wall_t + W;   /* (the glass is full as it comes on) */
+	if (camp.wall == WALL_SIGNAL) {
+		bool gone = camp.wall_t > SIGNAL_CUT;
+		whose(4, gone ? COPY : NET);
+		trace(25, t, 0, W + SIGNAL_CUT, gone ? COPY : SAFE);
+		const char *lost = camp_word(READ_LOST);
+		if (camp.wall_t > SIGNAL_CUT + 30) look_caps(W - 4 - look_caps_width(lost), 32, lost, COPY, NONE);
+	} else if (camp.wall == WALL_BACK) {
+		whose(4, NET);
+		trace(25, t, W + SIGNAL_BACK, LONG, SAFE);
+	} else {
+		whose(3, NET);
+		trace(14, t, 0, LONG, SAFE);
+		whose(23, COPY);
+		trace(34, t + PULSE / 2, 0, LONG, COPY);
+	}
+}
+
+void camp_paint_field(int w, int h) {
+	box(0, 0, w, h, FIELD);
+	for (int u = 9; u < w; u += 10) box(u, 0, 1, h, GRID);
+	for (int v = 6; v < h; v += 10) box(0, v, w, 1, GRID);
+	/* (a line of light down the glass, slowly) */
+	int glint = camp.wall_t / 5 % (h + 30);
+	if (glint < h) box(0, glint, w, 1, rgba(180, 220, 255, 40));
+}
+
+void camp_paint(uint32_t *to) {
+	camp_paint_field(W, H);
+	if (camp.wall < WALL_COUNT) { camp_screen_paint(to); return; }
+	switch (camp.wall) {
+	case WALL_COUNT: case WALL_NAME: count(); break;
+	case WALL_DEPTH: depth(); break;
+	case WALL_MOVES: moves(); break;
+	default: signals(); break;
+	}
+}

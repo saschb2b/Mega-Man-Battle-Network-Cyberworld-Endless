@@ -9,7 +9,7 @@ image: shots/title-best.png
 caption: タイトル画面。右下にプロフィールの最高到達レイヤー
 infobox:
   種類: セーブデータ
-  ファイル: `profile.sav`、`rivals.sav`、`battle.sav`
+  ファイル: `profile.sav`、`rivals.sav`、`friends.sav`、`battle.sav`
   場所: データフォルダの`savedata/`
   中身: 開いたもの、コレクション、バトルデータ、記録
   残る期間: ランが終わっても残る

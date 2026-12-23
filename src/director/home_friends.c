@@ -58,8 +58,8 @@ static void stage_friends(void) {
 	if (director_dev_friends == 6 && F.project[FRIEND_GUTS] < CLUB_HOME) F.project[FRIEND_GUTS] = CLUB_HOME;
 }
 
-void director_friends_open(bool enabled) {
-	friends_load(enabled);
+void director_friends_open(void) {
+	friends_load();
 	if (friends_enabled() && director_dev_friends >= 4 && director_dev_friends <= 11) stage_friends();
 	achievements_refresh(true);
 }
@@ -105,7 +105,6 @@ void home_friends_begin(bool fresh) {
 }
 
 void home_friends_restore(bool home) {
-	pet_friend_restore();
 	if (home && friends_invited()) clear_answers();
 }
 

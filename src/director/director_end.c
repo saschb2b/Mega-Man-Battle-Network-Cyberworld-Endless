@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 
+#include "camp.h"
 #include "director_folder.h"
 #include "director_jobs.h"
 #include "game.h"
@@ -68,7 +69,8 @@ void end_run(void) {
 	run.active = false;
 	D.active = false;
 	title_summary = true;
-	scene_set(&scene_title);
+	/* (the first one, seen from Dad's base camp before the summary) */
+	if (!camp_story_fell()) scene_set(&scene_title);
 }
 
 /* The short net won: its Nest's guardian fell and MegaMan stepped on its
@@ -100,5 +102,6 @@ void win_run(void) {
 	run.active = false;
 	D.active = false;
 	title_summary = true;
-	scene_set(&scene_title);
+	/* (the first won, the exit's warp leads to the base camp: its ending) */
+	if (!camp_story_won()) scene_set(&scene_title);
 }

@@ -30,6 +30,7 @@
 #include "save.h"
 
 #define LOOK_FRAMES 180   /* a ROM put in by hand looked for every three seconds */
+#define IN_TURN 9         /* frames between two cartridges falling in */
 
 Launcher L;
 static bool use_defaults;
@@ -243,11 +244,13 @@ static void copy_pressed(void) {
 	sound(begun ? SFX_SELECT : SFX_ERROR);
 }
 
+/* (several that came at once go in one after another) */
 static void fills(void) {
-	for (int s = 0; s < SLOTS; ++s) {
+	for (int s = 0, at = L.t; s < SLOTS; ++s) {
 		if (L.had[s] || !roms_have(s)) continue;
 		L.had[s] = true;
-		L.filled_at[s] = L.t;
+		L.filled_at[s] = at;
+		at += IN_TURN;
 		if (s == SLOT_BN6) gfx_init();
 	}
 }

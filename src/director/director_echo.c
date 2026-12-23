@@ -9,6 +9,7 @@
 #include "bn6_fields.h"
 #include "boss.h"
 #include "boss_stage.h"
+#include "camp.h"
 #include "cinema.h"
 #include "data.h"
 #include "director_save.h"
@@ -102,6 +103,7 @@ static void transmission(void) {
 		flag_clear(LAYER_ECHO_FLAG);
 		E.playing = false;
 		E.voice = ECHO_QUIET;
+		if (run.depth == ECHO_PROMISE) camp_story_promised();
 	} else if (flag_get(LAYER_ECHO_FLAG)) E.voice = ECHO_REPLAY;
 	else if (E.voice == ECHO_REPLAY) E.voice = ECHO_LIVE;
 }

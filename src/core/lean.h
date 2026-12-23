@@ -37,6 +37,13 @@
  * learned as the layer begins, a second on a New 3DS) */
 #define LEAN_TWO_LOOKS (LEAN_LEVEL >= 1)
 
+/* the light MegaMan rides into the Net in blocks of four pixels */
+#define LEAN_COARSE_LIGHT (LEAN_LEVEL >= 1)
+
+/* fewer areas to fall past, there and at the short net's end, and none of
+ * their pictures kept at half its size as well */
+#define LEAN_FEW_AREAS_SEEN (LEAN_LEVEL >= 2)
+
 /* BN5's songs and sounds from BN6's own sound engine, which has every one
  * of them, and not from the DS's as well: 1.8 MB, 2.4 to 3.5 ms a frame */
 #define LEAN_NO_DS_SOUND (LEAN_LEVEL >= 2)

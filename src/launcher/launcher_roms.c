@@ -23,7 +23,7 @@
 #include "rom_file.h"
 #include "startup.h"
 
-#define HEAD 0xB0   /* a GBA ROM's header, its game code at 0xAC */
+#define HEAD 0xB0   /* a ROM's header as far as rom_code reads it */
 
 _Static_assert(SLOTS == 1 + XROM_COUNT && SLOT_BN5 == 1 + XROM_BN5_DS_US && SLOT_BN4 == 1 + XROM_BN4_RED_SUN_US,
 	"a cartridge an extra ROM, in XRomId's order");
@@ -68,7 +68,7 @@ static bool write_copy(const char *name, const char *dir, const uint8_t *data, s
 /* A second valid edition fills the same slot. Compare with the identity
  * on disk, never with a buffer laid out anew (rebased). */
 static bool verified(const uint8_t *data, size_t size, int slot) {
-	const char *code = (const char *)data + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC), *sha1 = NULL;
+	const char *code = rom_code(data), *sha1 = NULL;
 	if (slot != SLOT_BN6) sha1 = xrom_of_code(code) == slot - 1 ? xrom_edition(code)->sha1 : NULL;
 	else if (rom_edition(code)) sha1 = rom_edition(code)->sha1;
 	char hex[41];
@@ -80,7 +80,7 @@ static bool verified(const uint8_t *data, size_t size, int slot) {
 #if defined(CW_DESKTOP) || CW_SHARE
 /* `file`, a verified cartridge's */
 static bool write_edition(int slot, const char *dir, const uint8_t *file) {
-	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : xrom_edition((const char *)file + (slot == SLOT_BN5 ? BN5_DS_CODE : 0xAC))->file;
+	const char *name = slot == SLOT_BN6 ? "bn6g.gba" : xrom_edition(rom_code(file))->file;
 	return write_copy(name, dir, file, roms_file_size(slot));
 }
 #endif
@@ -147,7 +147,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 		refused(scan, -1, file, launcher_word(why), picked);
 		return -1;
 	}
-	const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
+	const char *code = rom_code(head);
 	int x = xrom_of_code(code);
 	int slot = rom_edition(code) ? SLOT_BN6 : x >= 0 ? 1 + x : -1;
 	if (slot < 0) {

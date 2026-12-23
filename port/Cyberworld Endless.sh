@@ -39,7 +39,7 @@ fi
 
 $GPTOKEYB "cyberworld.aarch64" &
 pm_platform_helper "$GAMEDIR/cyberworld.aarch64"
-CYBERWORLD_GBA_DIR="/$directory/gba" ./cyberworld.aarch64 --rom-dir "$GAMEDIR/rom" --data-dir "$GAMEDIR"
+CYBERWORLD_GBA_DIR="/$directory/gba" CYBERWORLD_NDS_DIR="/$directory/nds" ./cyberworld.aarch64 --rom-dir "$GAMEDIR/rom" --data-dir "$GAMEDIR"
 
 if [ -f "$UPDATEDIR/ready.txt" ]; then
   pm_message "Installing the update. Keep the device on."

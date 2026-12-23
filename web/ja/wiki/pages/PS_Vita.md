@@ -10,7 +10,7 @@ infobox:
   種類: 携帯ゲーム機
   ファイル: `cyberworld-endless.vpk`
   必要なもの: カスタムファームウェア（HENkakuかh-encore）とVitaShell
-  ROM: `ux0:data/cyberworld-endless/rom/`、または`ux0:roms/gba/`、`ux0:roms/`、`ux0:data/gba/`
+  ROM: `ux0:data/cyberworld-endless/rom/`、または`ux0:roms/gba/`、`ux0:roms/nds/`、`ux0:roms/`、`ux0:data/gba/`
   セーブ: `ux0:data/cyberworld-endless/`
   オンライン: すべて
   アップデート: リリースへのQRコードを出す
@@ -22,12 +22,12 @@ infobox:
 
 1. [ダウンロードページ](site:download/)の`cyberworld-endless.vpk`をメモリーカードにコピーします。
 2. VitaShellでインストールします（ファイルの上で×ボタン）。
-3. ROMを`ux0:data/cyberworld-endless/rom/`に置きます。
+3. 3本のROMを`ux0:data/cyberworld-endless/rom/`に置きます。
 4. ホーム画面のアイコンから起動します。
 
 ## ROMとセーブ
 
-ROMは、VitaでGBAのゲームをよく置く場所（`ux0:roms/gba/`、`ux0:roms/`、`ux0:data/gba/`）にそのまま置いてもかまいません。ファイル名も何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、その横か、同じどれかのフォルダへ。
+ROMは、VitaでGBAやDSのゲームをよく置く場所（`ux0:roms/gba/`、`ux0:roms/nds/`、`ux0:roms/`、`ux0:data/gba/`）にそのまま置いてもかまいません。ファイル名も何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、エグゼ6と別のフォルダにあってもかまいません。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`は`ux0:data/cyberworld-endless/`にあります。
 
