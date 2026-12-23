@@ -3,7 +3,7 @@ type: Feature
 title: "The Navi Log"
 description: "The 82 Emblems shared across personal runs, their ten pages and three challenge grades, the 16 that come with Lan's friends, how to pin a goal, which records carry over and the game comparisons behind the requests and Emblems."
 tags: [game, meta, achievements, requests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 sources:
   - id: orderspay
     resource: "https://eremitegames.com/time-is-money-update/"

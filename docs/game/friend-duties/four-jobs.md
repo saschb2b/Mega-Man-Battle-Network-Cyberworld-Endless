@@ -4,7 +4,7 @@ title: "Four jobs at the entrance"
 description: "What Roll's, Glide's, Mick's Navi's and Tab's Navi's jobs on a dive share: where to find them, what they give for how much, how one ends and is remembered, and the lost Navi who runs through all of them."
 tags: [game, design, events, friends]
 status: draft
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 sources:
   - resource: "Owner's approval of 22 December 2026 of what each friend gives and what it costs, and his reminder that players come back to a finished friendship and still expect something"
     author: human:saschb2b
