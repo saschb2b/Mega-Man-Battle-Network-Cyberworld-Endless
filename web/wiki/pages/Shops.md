@@ -9,7 +9,7 @@ image: shots/dealer-one-box.png
 caption: The Net Dealer
 infobox:
   Net Dealer: Chips, an HPMemory, keys and SubChips, for zenny
-  NaviCust vendor: Programs and a rare chip, for BugFrags
+  NaviCust vendor: Programs, a rare chip and compression, for BugFrags
   Chip Trader: Three chips in, one out
   Screens: BN6's own shop and trader
   Since: {{v|0.1.0}}
@@ -38,7 +38,7 @@ On [[Threat|threat]] 3 every price is half again. In later cycles of the [[Endle
 
 ![The NaviCust vendor's list, priced in BugFrags](shots/vendor-shop.png)
 
-A pink Navi on every act's middle layer, who takes BugFrags: [[NaviCust]] programs, two of them first from those MegaMan has run with before, and one rare chip from the BugFrag Trader's pool at 10 BugFrags and up.
+A pink Navi on every act's middle layer, who takes BugFrags: [[NaviCust]] programs, two of them first from those MegaMan has run with before, and one rare chip from the BugFrag Trader's pool at 10 BugFrags and up. If MegaMan has a program whose [[NaviCust#Compression_codes|compression code]] nobody has entered yet, he offers to compress it for 3 BugFrags a block.
 
 ## Chip Trader
 

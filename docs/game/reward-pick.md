@@ -3,7 +3,7 @@ type: Design
 title: "The reward pick's screen"
 description: "How the PET shows a reward, opens the first dive gift, offers one reroll and gives the selected item through the layer's script."
 tags: [game, ui, navicust, rewards]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:46:00Z }
 ---
 
 # The reward pick's screen
@@ -27,6 +27,7 @@ what is built.
 | A Glitch layer's copy ([the Glitch layer](glitch-layer.md)) | three chips | leaves | GLITCH DATA |
 | Mr.Prog's gift on the first layer | HPMemory, a fitting attack with [archive extras](meta/archive.md) or a NaviCust program | cancels a reroll review, otherwise waits for a pick | DIVE GIFT |
 | GutsMan's thanks for [a rescued Navi](last-one-back.md#what-its-worth) | his punch, beside it GutsMan himself from the second rescue on | waits for a pick | FRIEND DATA |
+| The NaviCust vendor's [compression](navicust.md), 4 | the programs he can compress, with a price | leaves | WORKSHOP |
 
 BN6 hands its rewards out one at a time (RESULT's chip, a Mystery Data's
 find, a shop's buy) and has no screen for a pick of one among several;
@@ -133,6 +134,30 @@ screen opens.
 Everything is read from the player's ROM as it is drawn (the chip's
 picture, icon and description, the program's name and shape); nothing of
 it is kept in the repository.
+
+## The workshop
+
+The vendor's compression is no reward but a purchase, on the same page
+because it asks the same question: a program's cells on the board. Its
+kind is `PICK_WORKSHOP`; `workshop.c` makes the list as his talk asks for
+it and does the work once it is paid, `workshop_draw.c` draws it.
+
+- **The card** shows the program's shape with the blocks it loses drawn
+  hollow, and under it BLOCKS, before and after.
+- **The window** is the draft's with BugFrags on its band, the sum MegaMan
+  has over the prices. A row he can't pay for is dim, name and price, as
+  the PET's lists dim what can't be taken, and A there gives BN6's error
+  sound. The list scrolls past four.
+- **The information box** says what the board has room for then, or what
+  the program does.
+- **The band's hint** is the draft's, CHOOSE, RELEASE and then the button
+  with COMPRESS; a row he can't pay for keeps CHOOSE.
+- **The work** takes 48 frames: BN6's sound for a code taken, the hollow
+  blocks gone one by one, the price off the sum. Then it closes, and
+  MegaMan says what was learned.
+
+A page of ours and not BN6's shop, whose list has no room for a shape, and
+not the NaviCust screen, which shows no price.
 
 ## The information box on the other picks
 

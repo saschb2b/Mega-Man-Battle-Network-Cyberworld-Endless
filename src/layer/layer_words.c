@@ -150,18 +150,6 @@ ShopWords dealer_words(const DealerTalk *d) {
 	return (ShopWords){ hello, "Back for more? Take a look!", "Sold out,MegaMan!|You bought every chip I had!" };
 }
 
-/* The NaviCust vendor's greeting, naming the programs MegaMan has used in
- * earlier runs that lead his list (`names`, n of them) */
-ShopWords vendor_words(char names[][16], int n) {
-	static char hello[300];
-	char again[140] = "";
-	if (n == 1) snprintf(again, sizeof again, "|I hear you've used %s before!|So I brought it along!", names[0]);
-	else if (n == 2)
-		snprintf(again, sizeof again, "|I hear you've used %s and %s!|So I brought them along!", names[0], names[1]);
-	snprintf(hello, sizeof hello, "NaviCust programs,for BugFrags!|Fresh from my workbench!%s", again);
-	return (ShopWords){ hello, "More programs? Take a look!", "Sold out!|Everything I brought is yours!" };
-}
-
 /* ProtoMan knows his squad. MegaMan recognises a real threat. */
 void duel_terms(char *terms, size_t n, int foes, int rung) {
 	static const char *const count[] = { "Viruses", "One virus", "Two viruses", "Three viruses", "Four viruses" };

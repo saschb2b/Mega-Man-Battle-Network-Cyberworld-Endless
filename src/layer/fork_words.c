@@ -14,15 +14,17 @@
 
 /* At home the area and guardian already have a box each. Leave room
  * for one more sound. At the exit, let him pick out two. */
-static const struct { unsigned holds; bool portal; const char *line; } calls[] = {
-	{ HOLDS_GUARDIAN, false, "Whoa! What a strong Navi signal!" },
-	{ HOLDS_TOURNEY, true, "Lan,hear that crowd cheering!?" },
-	{ HOLDS_RELAY, true, "Hey! Is that Dad's relay?" },
-	{ HOLDS_SERVER, true, "That signal's from a virus!?" },
-	{ HOLDS_PROGRAMS, true, "Huh? Programs for sale?" },
-	{ HOLDS_TRADER, true, "Ka-chunk! A Chip Trader?" },
-	{ HOLDS_BUGTRADER, true, "Who's asking for BugFrags?" },
-	{ HOLDS_DEALER, false, "Is that a Net Dealer I hear?" },
+#define EXIT_ALONE (HOLDS_GUARDIAN | HOLDS_DEALER)
+static const struct { unsigned holds; const char *line; } calls[] = {
+	{ HOLDS_GUARDIAN, "Whoa! What a strong Navi signal!" },
+	{ HOLDS_TOURNEY, "Lan,hear that crowd cheering!?" },
+	{ HOLDS_RELAY, "Hey! Is that Dad's relay?" },
+	{ HOLDS_SERVER, "That signal's from a virus!?" },
+	{ HOLDS_KITCHEN, "Sniff,sniff... Fresh veggies!?" },
+	{ HOLDS_PROGRAMS, "Huh? Programs for sale?" },
+	{ HOLDS_TRADER, "Ka-chunk! A Chip Trader?" },
+	{ HOLDS_BUGTRADER, "Who's asking for BugFrags?" },
+	{ HOLDS_DEALER, "Is that a Net Dealer I hear?" },
 };
 
 const char *fork_words(unsigned holds, bool dark, int where) {
@@ -31,7 +33,7 @@ const char *fork_words(unsigned holds, bool dark, int where) {
 	if (dark) return pad ? "@M Lan!? It just went dark!|@M This feeling... Nebula!?" : NULL;
 	int k = 0, left = pad ? 2 : 1;
 	for (size_t i = 0; i < sizeof calls / sizeof *calls && left; ++i) {
-		if (!(holds & calls[i].holds) || (!pad && !calls[i].portal)) continue;
+		if (!(holds & calls[i].holds) || (!pad && (calls[i].holds & EXIT_ALONE))) continue;
 		k += snprintf(words + k, sizeof words - (size_t)k, "%s@M %s", k ? "|" : "", calls[i].line);
 		--left;
 	}

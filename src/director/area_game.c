@@ -13,8 +13,10 @@
 #include "emu.h"
 #include "encounter.h"
 #include "flags.h"
+#include "kitchen.h"
 #include "liberation_field.h"
 #include "lookouts.h"
+#include "map_bodies.h"
 #include "net.h"
 #include "talk.h"
 
@@ -23,12 +25,16 @@
 static const char *fight;   /* the battle the game has started, as the run log names it */
 static int grace;
 
-bool area_game_install(int group, int number) { return lookouts_install(group, number); }
+bool area_game_install(int group, int number) {
+	map_bodies_near_only(layer.game.n ? group : -1, number);
+	return lookouts_install(group, number) && kitchen_install(group, number);
+}
 
 void area_game_begin(void) {
 	fight = NULL;
 	grace = GRACE;
 	lookouts_begin();
+	kitchen_begin();
 }
 
 const char *area_game_arrival(bool act) { return layer.game.kind == GAME_LOOKOUTS ? lookout_arrival(act) : NULL; }
@@ -67,6 +73,7 @@ static void lookouts_update(void) {
 void area_game_update(void) {
 	if (D.warping || D.in_battle || emu_battle_forcing()) return;
 	if (layer.game.kind == GAME_LOOKOUTS) lookouts_update();
+	if (layer.game.kind == GAME_KITCHEN) kitchen_update();
 }
 
 void area_game_battle_over(void) {
@@ -76,7 +83,14 @@ void area_game_battle_over(void) {
 
 const char *area_game_battle(void) { return fight; }
 
+int area_game_talk(int i, int *x, int *y) { return layer.game.kind == GAME_KITCHEN ? kitchen_talk(i, x, y) : 0; }
+
+bool area_game_scene(void) { return layer.game.kind == GAME_KITCHEN && emu_read32(BN6_CUTSCENE_POS) != 0; }
+
+int area_game_asks(void) { return layer.game.kind == GAME_KITCHEN ? kitchen_asks() : -1; }
+
 void area_game_describe(FILE *f) {
 	fprintf(f, "areagame %s\n", layer_game_name(layer.game.kind));
 	if (layer.game.kind == GAME_LOOKOUTS) lookouts_describe(f);
+	if (layer.game.kind == GAME_KITCHEN) kitchen_describe(f);
 }

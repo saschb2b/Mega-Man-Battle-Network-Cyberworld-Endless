@@ -3,7 +3,7 @@ type: Feature
 title: "Compression codes, kept once entered"
 description: "NaviCust compression codes kept once entered (issue #50) and, since 23 October 2026, applied as every run begins by setting BN6's colour flags (`0x2660` + variant); Dad's Compression mail lists the known codes."
 tags: [game, meta]
-generated: { by: claude-code/unrecorded, at: 2026-10-23T20:35:40Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:46:00Z }
 ---
 
 # Compression codes, kept once entered (3 October 2026; applied, 23 October 2026)
@@ -56,7 +56,14 @@ as every run begins**:
   Compression mail lists every program it compresses with its code
   ([The PET](../pet.md)), NEW with each new one, so a code stays there to look up.
 - **What could go wrong:** a profile from before has its codes compressed
-  at the next run without a word, but for the mail's first line; the
-  planned NaviCust workshop ([The NaviCust](../navicust.md), 4) sells compression, and
-  with codes applied its part is to compress a program the first time, and
-  so teach its code.
+  at the next run without a word, but for the mail's first line.
+
+## Bought from the NaviCust vendor (23 December 2026)
+
+The vendor on an act's middle layer compresses a program MegaMan has for
+BugFrags ([The NaviCust](../navicust.md), 4). With codes applied, his part
+is the first time: he enters the code, and the profile keeps it as one the
+player entered. The secret stays one: his list is of programs held, by
+their names, and the code itself is read in Dad's mail afterwards. The
+Emblem for five codes counts his too ("Learn 5 different compression
+codes.").

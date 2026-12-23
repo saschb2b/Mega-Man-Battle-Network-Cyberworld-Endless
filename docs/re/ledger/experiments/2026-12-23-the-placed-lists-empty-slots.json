@@ -1,0 +1,8 @@
+{
+  "feature": "BN6's NaviCust compression, sold on a layer",
+  "date": "2026-12-23",
+  "name": "The placed list's empty slots",
+  "result": "UnderSht set first and SuprArmr second, then UnderSht taken off: BN6's list read 0, then SuprArmr. The build before stopped at the 0, and MegaMan said SuperArmor was not on the board while it was.",
+  "meaning": "A 0 in the list is an empty slot, not its end. Every reader walks all 49.",
+  "link": "../rom/navicust.md"
+}

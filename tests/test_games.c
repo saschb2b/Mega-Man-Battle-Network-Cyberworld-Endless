@@ -1,5 +1,5 @@
 /* The areas' games (net_games.h): the layers that play one, and where a
- * layer's lookouts stand. See docs/game/field-games.md. */
+ * layer's lookouts and its vegetables stand. See docs/game/field-games.md. */
 #include "test_games.h"
 
 #include <stdio.h>
@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "game.h"
+#include "map_bodies.h"
 #include "net_games.h"
 #include "net_gen.h"
 #include "run.h"
@@ -23,7 +24,8 @@ static void chosen(bool *weekly) {
 	memset(&run, 0, sizeof run);
 	run.seed = 0x5EED;
 	for (int d = 1; d <= CYCLE_LAYERS; ++d) {
-		int biome = biome_for_depth(d), want = biome == BIOME_UNDERNET && !is_boss_depth(d) ? GAME_LOOKOUTS : GAME_NONE;
+		int biome = biome_for_depth(d), want = is_boss_depth(d) ? GAME_NONE : biome == BIOME_UNDERNET ? GAME_LOOKOUTS :
+			biome == BIOME_GREEN || biome == BIOME_GREEN_HP ? GAME_KITCHEN : GAME_NONE;
 		CHECK(layer_game(d, biome, LAYER_NORMAL) == want, "layer %d plays %s", d, layer_game_name(layer_game(d, biome, LAYER_NORMAL)));
 	}
 	CHECK(layer_game(5, BIOME_UNDERNET, LAYER_UNDERNET) == GAME_LOOKOUTS, "a fork's Undernet has its lookouts");
@@ -36,6 +38,14 @@ static void chosen(bool *weekly) {
 	run.extras_off = 1 << EXTRA_GAMES;
 	CHECK(!layer_game(13, BIOME_UNDERNET, LAYER_NORMAL), "a game with Area games off");
 	run.extras_off = 0;
+	/* (the vegetables stand in for a patch: not where there are as many as
+	 * asked for, nor where a request forbids one) */
+	run.helpers = HELP_HEALS;
+	CHECK(!layer_game(5, BIOME_GREEN, LAYER_NORMAL), "vegetables beside the Heals helper");
+	run.helpers = 0;
+	run.job = (Job){ .kind = JOB_VOW, .state = JOB_TAKEN, .depth = 4 };
+	CHECK(jobs_vow_holds(&run.job, 5) && !layer_game(5, BIOME_GREEN, LAYER_NORMAL), "vegetables under a vow to take no patch");
+	run.job = (Job){ 0 };
 }
 
 /* ---- the lookouts ---- */
@@ -138,10 +148,82 @@ static void lookouts(const LayerKit *kit) {
 	CHECK(!layer.game.kind, "lookouts on a dark layer, whose board fills it");
 }
 
+/* ---- the vegetables ---- */
+
+static int apart(int ax, int ay, int bx, int by) {
+	int dx = abs(ax - bx), dy = abs(ay - by);
+	return dx > dy ? dx : dy;
+}
+
+static int far;   /* (the vegetables more than five panels from him) */
+
+static void vegetable(int i, const NetObj *cook, unsigned seed, int depth) {
+	const GameSpot *p = &layer.game.spot[i];
+	int x = p->x + step[p->dir][0], y = p->y + step[p->dir][1];
+	CHECK(layer.cell[p->y][p->x] == C_PATH && layer.cell[y][x] == C_PATH, "seed %u, layer %d: vegetable %d or its side is over no floor", seed, depth, i);
+	CHECK(layer.level[p->y][p->x] == layer.level[y][x], "seed %u, layer %d: vegetable %d and its side on two heights", seed, depth, i);
+	CHECK(ng_way_band[p->y][p->x] != 2, "seed %u, layer %d: vegetable %d stands on the way", seed, depth, i);
+	CHECK(apart(p->x, p->y, (int)cook->x, (int)cook->y) <= 24, "seed %u, layer %d: vegetable %d far from its Mr. Prog", seed, depth, i);
+	far += apart(p->x, p->y, (int)cook->x, (int)cook->y) > 5;
+	for (int k = 0; k < layer.nobj; ++k) {
+		CHECK(apart(p->x, p->y, (int)layer.obj[k].x, (int)layer.obj[k].y) > 1, "seed %u, layer %d: vegetable %d beside object %d", seed, depth, i, k);
+		CHECK((int)layer.obj[k].x != x || (int)layer.obj[k].y != y, "seed %u, layer %d: object %d where vegetable %d is cut from", seed, depth, k, i);
+	}
+	for (int k = 0; k < i; ++k)
+		CHECK(apart(layer.game.spot[k].x, layer.game.spot[k].y, p->x, p->y) > 1, "seed %u, layer %d: vegetables %d and %d together", seed, depth, k, i);
+}
+
+static void kitchens(const LayerKit *kit) {
+	static Layer with;
+	int layers = 0, cooked = 0;
+	for (unsigned s = 1; s <= 2 * SEEDS; ++s) {
+		static const struct { int depth, biome, kind; } on[] = { { 4, BIOME_GREEN, LAYER_NORMAL }, { 5, BIOME_GREEN, LAYER_NORMAL }, { 5, BIOME_GREEN_HP, LAYER_NORMAL },
+			{ 8, BIOME_GREEN_HP, LAYER_BACK }, { 29, BIOME_GREEN, LAYER_NORMAL } };
+		memset(&run, 0, sizeof run);
+		run.seed = s * 2654435761u;
+		for (int k = 0; k < 5; ++k) {
+			int depth = on[k].depth, biome = on[k].biome, kind = on[k].kind;
+			uint32_t seed = run.seed ^ (uint32_t)depth;
+			layer_generate(seed, depth, biome, kind, kit);
+			const NetObj *cook = NULL;
+			for (int i = 0; i < layer.nobj; ++i)
+				if (layer.obj[i].type == OBJ_HEAL) cook = &layer.obj[i];
+			CHECK(layer.game.kind == (cook ? GAME_KITCHEN : GAME_NONE) && layer.game.n == (cook ? 2 : 0), "seed %u, layer %d of area %d: %d vegetables%s", s, depth, biome, layer.game.n,
+				cook ? "" : " and no Mr. Prog");
+			CHECK(!(layer_holds(seed, depth, biome, kind) & HOLDS_KITCHEN) == !cook, "seed %u, layer %d: the fork reads another kitchen than there is", s, depth);
+			++layers;
+			cooked += cook != NULL;
+			for (int i = 0; cook && i < layer.game.n; ++i) vegetable(i, cook, s, depth);
+			with = layer;
+			run.extras_off = 1 << EXTRA_GAMES;
+			layer_generate(seed, depth, biome, kind, kit);
+			run.extras_off = 0;
+			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
+				"seed %u, layer %d: more than the vegetables changed without them", s, depth);
+		}
+	}
+	CHECK(cooked * 2 > layers, "%d kitchens on %d layers", cooked, layers);
+	CHECK(far * 20 < cooked * 2, "%d vegetables of %d stand far from their Mr. Prog", far, 2 * cooked);
+}
+
+/* What MegaMan can touch from where he stands keeps its place among BN6's
+ * bodies (his furthest spot is 8 ahead of him and 8 wide, and he runs 2 a
+ * frame), what stands two panels off loses it. */
+static void bodies(void) {
+	static const int radius[] = { 4, 8, 10, 20 };
+	for (int i = 0; i < 4; ++i) {
+		int r = radius[i], touch = r + 8 + 8 + 2;
+		CHECK(!map_body_far(touch, -touch, r) && !map_body_far(0, touch, r), "a body %d wide is let go within MegaMan's reach", r);
+		CHECK(map_body_far(64 + r, 0, r) && map_body_far(3, -64 - r, r), "a body %d wide keeps its place two panels off", r);
+	}
+}
+
 int test_games(const LayerKit *kit, bool *weekly) {
 	Run before = run;
 	chosen(weekly);
 	lookouts(kit);
+	kitchens(kit);
+	bodies();
 	run = before;
 	return failures;
 }

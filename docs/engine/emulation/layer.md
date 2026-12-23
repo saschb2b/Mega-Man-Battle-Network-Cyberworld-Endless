@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "A layer"
 description: "How a layer is built into the game (`net_gen.c`, `netmap.c`, `layer_objs.c`, `mapslot.c`), its exit pad's warp, what `director.c` watches, checkpoints and CONTINUE, the engine's event flags and `talk.c`'s conversations."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:46:00Z }
 ---
 
 # A layer
@@ -165,7 +165,9 @@ a CONTINUE brings none of them either. `run.seen` beside it keeps the map's pane
 far, and event flag `0x144E` in the state that L has told where they are,
 which CONTINUE clears so that L starts over (`0x144F`: that the Net
 Dealer has said his words, so a later talk is a line and the list;
-`0x1450` the same for the NaviCust vendor, `0x1451` for a
+`0x1450` the same for the NaviCust vendor, whose talk offers his
+compression while `0x14FF` is set, the director's on his layer while
+MegaMan has a program with blocks to lose (`workshop.c`), `0x1451` for a
 Recovery Mr. Prog, whose heal is then one box, and `0x1464` that
 MegaMan's HP is full, the director's each frame on the map, so he keeps
 his patch; `0x1452` that a super

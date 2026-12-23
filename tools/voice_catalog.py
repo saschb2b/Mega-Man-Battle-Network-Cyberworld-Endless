@@ -86,6 +86,7 @@ DOMAINS = {
     'guardian_lines': ('Guardians', 'Guardian', 'speech'),
     'super_lines': ('Super bosses', 'Bass', 'speech'),
     'layer_words': ('Layers: dealers and finds', 'Shop Navi', 'speech'),
+    'vendor_words': ('Layers: dealers and finds', 'Shop Navi', 'speech'),
     'service_words': ('Layers: services', 'MegaMan', 'speech'),
     'reward_words': ('Layers: rewards', 'MegaMan', 'speech'),
     'lock_words': ('Layers: locks', 'MegaMan', 'speech'),
