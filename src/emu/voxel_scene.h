@@ -12,7 +12,8 @@
 /* This frame of the core's (`shown`: its colours as the picture shows
  * them) made into the voxel picture, where display.h's voxel is on and
  * MegaMan walks a layer's map. True where it was: `hud` then holds 1 for
- * each pixel the canvas keeps. */
+ * each pixel the canvas keeps (as the last call left it, for a frame the
+ * loop does not show: the last picture stays). */
 bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud);
 
 /* What the frame is of, for depth lighting and the 3DS's 3D depth: a net

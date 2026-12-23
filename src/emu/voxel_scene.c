@@ -402,6 +402,11 @@ static bool scene_read(int kind, int cam_u, int cam_v) {
 bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	int kind = display_voxel() ? scene_now() : SCENE_NONE;
 	if (kind == SCENE_NONE) return false;
+	/* (a frame the loop plays to catch up is not shown: the core makes no
+	 * picture for it, emu.c, and the last one's world stays too. Made for it
+	 * as well, the world took the time to catch up in, and a system a little
+	 * short of it stayed at 30 frames a second) */
+	if (P.skip_present && !P.blend && vox && V.live == P.frame) { V.live = P.frame + 1; return true; }
 	if (!vox) {
 		vox = calloc(1, sizeof *vox);
 		if (!vox) return false;
