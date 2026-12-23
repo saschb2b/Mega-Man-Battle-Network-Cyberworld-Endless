@@ -140,11 +140,11 @@ What the order says, beyond the obvious:
 | Unit | Files of `src/core/` |
 | --- | --- |
 | `formats` | `chip_entry.h` (a chip's entry as the game packs it; `bn6_chips.h` includes it) |
-| `core.base` | `platform*`, `present_3ds`, `second_android`, `android_call`, `sdl_old.h`, `app_icon.h`; input: `buttons.h`, `pads`, `padmap`, `keymap`, `touch`, `touch_layout`, `feel`, `feel_out`, `fast_forward`; `display`, `frame_log`; `compat`, `save_queue`, `settings_line`, `text_input`, `network_3ds`; `desktop*`, `ios*`, `ps5_*`; `rom` (the ROM files and `RomLayout`), `rng.c`, `game.h` |
+| `core.base` | `platform*`, `present_3ds`, `second_android`, `android_call`, `sdl_old.h`, `app_icon.h`; input: `buttons.h`, `pads`, `padmap`, `keymap`, `touch`, `touch_layout`, `feel`, `feel_out`, `fast_forward`; `display`, `frame_log`, `frame_pace`; `compat`, `save_queue`, `save_work`, `settings_line`, `text_input`, `network_3ds`; `desktop*`, `ios*`, `ps5_*`; `rom` (the ROM files and `RomLayout`), `rng.c`, `game.h` |
 | `core.data` | `data`, `chips`, `chip_pool`, `foes.h`, `library_pages*`, `xchips*` (the registry, the moved chips, the Program Advances), `xprograms`, `xrecords` |
 | `core` (the run) | Everything else: `run*`, `save*`, `backup*`, `meta*`, `loot*`, `pacing`, `economy`, `jobs`, `rivals`, `weekly`, `groups`, `group_*`, `formations`, `visitors`, `visitor_families`, `xbattles`, `super_boss`, `battle_data`, `extras*` |
 | `core.options` | `options*`, `controls*`, `touch_art`, `pet_panel.h` |
-| `core.app` | `main.c`, `startup`, `start_3ds`, `start_console.h`, `start_ps4`, `start_switch`, `start_vita` |
+| `core.app` | `main.c`, `frame_loop`, `startup`, `start_3ds`, `start_console.h`, `start_ps4`, `start_switch`, `start_vita` |
 
 A new file of `core` that no pattern takes is the run's. `game.h` stands
 in `core.base` because `net` and `emu` include it for the PRNG and the
@@ -298,7 +298,8 @@ those for `P.core_x` and `P.core_y`, where the picture sits; 21 use
    nothing else. 8 use only `platform_persist`, which is the saves'
    business (`save_queue.h`).
 2. `P`'s fields are written by `core.base` (28 of them) and, a few each,
-   from `scenes`, the game's scene, `main.c`, `emu`, `online` and `dev`;
+   from `scenes`, the game's scene, `frame_loop.c`, `emu`, `online` and
+   `dev`;
    those few become calls.
 
 **`run.h`** (94, 146: 52 files get it only through another header,

@@ -293,7 +293,7 @@ static bool frame_goes_on(int i, int speed) {
 }
 
 /* the game held under a screen of the engine's this frame, and the scene's
- * own Options and the touch controls' menu (main.c): its music carried on
+ * own Options and the touch controls' menu (frame_loop.c): its music carried on
  * under it (audio.h, music_carry_held, music_ds_frame), where no screen plays its
  * own (the Jukebox) and no other core sounds (a NetBattle from the Net Square) */
 static void held(void) {

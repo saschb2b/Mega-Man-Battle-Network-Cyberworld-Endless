@@ -4,7 +4,9 @@
  * (folder ANSWERED ALLOWS COPIED_AT SCOPE) the file the player answered
  * there, whether that answer lets the copy write over it, and the time of
  * the last copy. A look at the place reads its file into memory and
- * writes nothing. */
+ * writes nothing. The title and SAVES look at it on the game's thread, the
+ * player waiting for it; the copy, made as the player walks on, reads,
+ * packs and writes on a thread of its own (save_work.h). */
 #include "mirror.h"
 
 #include <inttypes.h>
@@ -19,6 +21,7 @@
 #include "pick.h"
 #include "platform.h"
 #include "save_queue.h"
+#include "save_work.h"
 
 #define REST_MS 3000      /* the saves untouched this long: a checkpoint's files all written */
 #define WROTE_KEPT 8
@@ -39,16 +42,36 @@ static struct {
 	int count;
 } rec;
 
-/* what the last look found */
-enum { LOOK_FREE, LOOK_OURS, LOOK_HELD, LOOK_UNREAD };
-static bool looked, found_shown, have_stat, place_taken;
-static int verdict;
+/* the place's file, by its size and time: where the system can tell them
+ * without reading it (a phone's provider cannot, and it is read once a
+ * start) */
+typedef struct {
+	bool there;
+	uint64_t size;
+	int64_t mtime;
+} Seen;
+
+/* what a look found: no file, this device's own (one it wrote or may
+ * write over, or one with the very saves here), another device's, or one
+ * that cannot be read */
+typedef enum { LOOK_FREE, LOOK_OURS, LOOK_HELD, LOOK_UNREAD } Verdict;
+typedef struct {
+	Verdict verdict;
+	Seen seen;
+	uint8_t *bytes;     /* another device's file */
+	size_t n;
+	uint32_t hash;
+	bool saves;         /* ... which holds saves, */
+	uint32_t saves_hash;   /* ... these (BackupInfo.hash) */
+} Look;
+
+static bool looked, found_shown, place_taken;
+static Verdict verdict;
 static char place[1024], scope[1024];
 static uint8_t *found;
 static size_t found_n;
 static uint32_t found_hash;
-static uint64_t seen_size;
-static int64_t seen_mtime;
+static Seen seen;
 
 static bool dirty, failed;
 static uint32_t written_at, put_hash;
@@ -101,6 +124,11 @@ static void receipts_save(void) {
 	}
 	if (used >= sizeof text) return;
 	snprintf(path, sizeof path, "%s/%s", g_data_dir, RECEIPTS);
+	/* (off the frame, as the saves are written: save_queue.h) */
+	uint8_t *bytes = malloc(used + 1);
+	if (bytes) memcpy(bytes, text, used);
+	if (bytes && save_queue_file(path, bytes, used)) return;
+	free(bytes);
 	/* (no platform_persist where it would note a change of the saves: the
 	 * browser's, which keeps its files only when told) */
 	if (backup_write_file(path, (const uint8_t *)text, used) && !(pick_saves_capabilities() & SAVES_CAN_AUTO)) platform_persist();
@@ -121,10 +149,14 @@ static Place *place_entry(bool make) {
 	return &rec.places[0];
 }
 
-static bool wrote_here(uint32_t hash) {
+/* A file written out by this device, by its hash: false where it is on
+ * the list already */
+static bool wrote_file(uint32_t hash) {
 	receipts_load();
-	for (int i = 0; i < WROTE_KEPT; ++i) if (rec.wrote[i] == hash) return true;
-	return false;
+	for (int i = 0; i < WROTE_KEPT; ++i) if (rec.wrote[i] == hash) return false;
+	memmove(&rec.wrote[1], &rec.wrote[0], (WROTE_KEPT - 1) * sizeof *rec.wrote);
+	rec.wrote[0] = hash;
+	return true;
 }
 
 /* (SAVES' sync, mirror_follow) */
@@ -133,11 +165,8 @@ static const MirrorFollow *follow;
 void mirror_follow(const MirrorFollow *f) { follow = f; }
 
 void mirror_wrote(const uint8_t *bytes, size_t n) {
-	uint32_t hash = fnv(bytes, n);
-	if (wrote_here(hash)) return;
-	memmove(&rec.wrote[1], &rec.wrote[0], (WROTE_KEPT - 1) * sizeof *rec.wrote);
-	rec.wrote[0] = hash;
-	receipts_save();
+	save_work_wait();
+	if (wrote_file(fnv(bytes, n))) receipts_save();
 }
 
 /* ---- the local saves ---- */
@@ -166,60 +195,107 @@ static void take_place(void) {
 	place_taken = true;
 }
 
-/* (the file as the last look saw it, by its size and time, where the
- * system can tell without reading it; a phone's provider cannot, and is
- * read once a start) */
-static bool unchanged(void) {
-	uint64_t size = 0;
-	int64_t mtime = 0;
-	bool there = pick_saves_stat(&size, &mtime);
-	return there == have_stat && (!there || (size == seen_size && mtime == seen_mtime));
+static Seen place_seen(void) {
+	Seen now = { 0 };
+	now.there = pick_saves_stat(&now.size, &now.mtime);
+	return now;
 }
 
-static void judge(uint8_t *b, size_t n) {
-	uint32_t hash = fnv(b, n);
+/* (the file as the last look saw it) */
+static bool unchanged(void) {
+	Seen now = place_seen();
+	return now.there == seen.there && (!now.there || (now.size == seen.size && now.mtime == seen.mtime));
+}
+
+/* The files that are this device's own, by their hashes: a copy of the
+ * receipts, as a look may run off the game's thread */
+typedef struct {
+	uint32_t wrote[WROTE_KEPT];
+	uint32_t leave;   /* the one answered with leave to write over it, 0 none */
+} Own;
+
+static Own own_files(void) {
+	Own o = { .leave = 0 };
 	const Place *p = place_entry(false);
-	BackupInfo info, here;
-	if (wrote_here(hash) || (p && p->allows && p->answered == hash)) verdict = LOOK_OURS;
-	else if (backup_info(b, n, &info) && mirror_local(&here) && info.hash == here.hash) {
-		verdict = LOOK_OURS;
-		put_hash = here.hash;   /* (the same saves: no copy of them again) */
-	} else {
-		verdict = LOOK_HELD;
-		found = b;
-		found_n = n;
-		found_hash = hash;
-		found_shown = p && p->answered == hash;
-		return;
+	memcpy(o.wrote, rec.wrote, sizeof o.wrote);
+	if (p && p->allows) o.leave = p->answered;
+	return o;
+}
+
+/* The place's file read and told apart. Touches nothing of this file's. */
+static Look read_place(const Own *own) {
+	Look l = { .verdict = LOOK_FREE, .seen = place_seen() };
+	int r = pick_saves_read(&l.bytes, &l.n);
+	if (r <= 0) {
+		if (r < 0) l.verdict = LOOK_UNREAD;
+		return l;
 	}
-	free(b);
+	l.hash = fnv(l.bytes, l.n);
+	bool ours = own->leave && l.hash == own->leave;
+	for (int i = 0; i < WROTE_KEPT; ++i) ours |= own->wrote[i] == l.hash;
+	l.verdict = ours ? LOOK_OURS : LOOK_HELD;
+	if (ours) {
+		free(l.bytes);
+		l.bytes = NULL;
+		return l;
+	}
+	BackupInfo info;
+	l.saves = backup_info(l.bytes, l.n, &info);
+	if (l.saves) l.saves_hash = info.hash;
+	return l;
+}
+
+/* (another's file, but with the very saves here, `here` their hash) */
+static bool same_saves(Look *l, uint32_t here) {
+	if (l->verdict != LOOK_HELD || !l->saves || l->saves_hash != here) return false;
+	l->verdict = LOOK_OURS;
+	free(l->bytes);
+	l->bytes = NULL;
+	return true;
+}
+
+/* A look's finding taken in */
+static void take_look(const Look *l) {
+	looked = true;
+	forget_found();
+	found_shown = false;
+	verdict = l->verdict;
+	seen = l->seen;
+	if (verdict != LOOK_HELD) return;
+	found = l->bytes;
+	found_n = l->n;
+	found_hash = l->hash;
+	const Place *p = place_entry(false);
+	found_shown = p && p->answered == found_hash;
 }
 
 static void look(void) {
+	save_work_wait();   /* (a copy under way writes that very file) */
 	if (pick_busy() || pick_saves_busy()) return;   /* (once the picker is done) */
 	char was[sizeof scope];
 	snprintf(was, sizeof was, "%s", scope);
 	take_place();
 	if (looked && !strcmp(was, scope) && unchanged()) return;
-	looked = true;
-	forget_found();
-	found_shown = false;
-	verdict = LOOK_FREE;
-	have_stat = pick_saves_stat(&seen_size, &seen_mtime);
 	save_queue_wait();   /* (the saves as the game last wrote them) */
-	uint8_t *b = NULL;
-	size_t n = 0;
-	int r = place[0] ? pick_saves_read(&b, &n) : 0;
-	if (r < 0) verdict = LOOK_UNREAD;
-	else if (r > 0) judge(b, n);
+	Look l = { .verdict = LOOK_FREE };
+	if (place[0]) {
+		Own own = own_files();
+		l = read_place(&own);
+	}
+	BackupInfo here;
+	/* (the same saves: no copy of them again) */
+	if (l.verdict == LOOK_HELD && l.saves && mirror_local(&here) && same_saves(&l, here.hash)) put_hash = here.hash;
+	take_look(&l);
 }
 
 void mirror_rescan(void) {
+	save_work_wait();
 	looked = false;
 	if (follow) follow->rescan();
 }
 
 void mirror_new_folder(void) {
+	save_work_wait();
 	looked = false;
 	failed = false;
 	put_hash = 0;
@@ -279,33 +355,84 @@ void mirror_status(MirrorStatus *out) {
 	else out->state = out->copied_at ? MIRROR_COPIED : MIRROR_WAITING;
 }
 
+/* One copy: what the game's thread knows as it begins, and what came of
+ * it. Between the two it is the work's alone (save_work.h). */
+static struct {
+	char dir[512];
+	bool look;            /* the place's file read first: a start's or a resume's first copy, or a file changed since */
+	Own own;
+	uint32_t last;        /* the saves last copied: the same ones are not copied again */
+	Look at;
+	bool put, ok;
+	uint32_t saves, file;   /* the hashes of the saves and of the file written */
+	Seen seen;
+} copy;
+
+static void copy_work(void *unused) {
+	(void)unused;
+	size_t n = 0;
+	uint8_t *b = backup_pack_still(copy.dir, 0, &n);
+	save_queue_go();
+	BackupInfo info;
+	bool have = b && backup_info(b, n, &info);
+	if (copy.look) {
+		copy.at = read_place(&copy.own);
+		if (have && same_saves(&copy.at, info.hash)) copy.last = info.hash;
+		have = have && (copy.at.verdict == LOOK_FREE || copy.at.verdict == LOOK_OURS);
+	}
+	if (have) copy.saves = info.hash;
+	copy.put = have && info.hash != copy.last;
+	if (copy.put) {
+		copy.ok = pick_saves_put(b, n);
+		copy.file = fnv(b, n);
+		copy.seen = place_seen();
+	}
+	free(b);
+}
+
+static void copy_done(void *unused) {
+	(void)unused;
+	if (copy.look) {
+		take_look(&copy.at);
+		put_hash = copy.last;
+		/* (held: due still, for the player's answer) */
+		if (verdict == LOOK_HELD || verdict == LOOK_UNREAD) dirty = true;
+	}
+	if (!copy.put) return;
+	failed = !copy.ok;
+	if (failed) {
+		fprintf(stderr, "saves: the copy in %s could not be written\n", place);
+		return;
+	}
+	put_hash = copy.saves;
+	wrote_file(copy.file);
+	Place *p = place_entry(true);
+	time_t now = time(NULL);
+	if (p) p->copied_at = now > 0 ? (uint64_t)now : 1;
+	receipts_save();
+	verdict = LOOK_OURS;
+	seen = copy.seen;
+}
+
+/* The copy begun, where one is due and none holds it */
 static void put(void) {
 	if (!dirty || pick_busy() || pick_saves_busy() || !pick_saves_auto_enabled()) return;
 	/* (the place looked at once a start; a desktop's file looked at again
 	 * where it changed since) */
-	if (!looked || !unchanged()) {
-		looked = false;
-		look();
+	bool again = !looked || !unchanged();
+	if (again) take_place();
+	else if (verdict == LOOK_HELD || verdict == LOOK_UNREAD) return;
+	if (!place[0]) {
+		take_look(&(Look){ .verdict = LOOK_FREE });
+		return;
 	}
-	if (!looked || verdict == LOOK_HELD || verdict == LOOK_UNREAD || !place[0]) return;
+	memset(&copy, 0, sizeof copy);
+	snprintf(copy.dir, sizeof copy.dir, "%s", g_data_dir);
+	copy.look = again;
+	copy.own = own_files();
+	copy.last = put_hash;
 	dirty = false;
-	size_t n = 0;
-	uint8_t *b = backup_pack(g_data_dir, 0, &n);
-	BackupInfo info;
-	if (!b || !backup_info(b, n, &info) || info.hash == put_hash) { free(b); return; }
-	bool ok = pick_saves_put(b, n);
-	failed = !ok;
-	if (ok) {
-		put_hash = info.hash;
-		mirror_wrote(b, n);
-		Place *p = place_entry(true);
-		time_t now = time(NULL);
-		if (p) p->copied_at = now > 0 ? (uint64_t)now : 1;
-		receipts_save();
-		verdict = LOOK_OURS;
-		have_stat = pick_saves_stat(&seen_size, &seen_mtime);
-	} else fprintf(stderr, "saves: the copy in %s could not be written\n", place);
-	free(b);
+	save_work_start(copy_work, copy_done, NULL);
 }
 
 void mirror_note(void) {
@@ -318,12 +445,16 @@ void mirror_note(void) {
 /* (no copy while the last look holds it; a look due again, after a resume
  * or a folder chosen, is put()'s to make) */
 void mirror_tick(void) {
+	save_work_tick();
 	bool held = looked && (verdict == LOOK_HELD || verdict == LOOK_UNREAD);
-	if (dirty && !held && SDL_GetTicks() - written_at >= REST_MS) put();
+	if (dirty && !held && SDL_GetTicks() - written_at >= REST_MS && save_work_free()) put();
 	if (follow) follow->tick();
 }
 
 void mirror_flush(void) {
+	save_work_wait();
 	put();
+	save_work_wait();
 	if (follow) follow->flush();
+	save_queue_wait();   /* (the receipts) */
 }

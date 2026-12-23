@@ -6,7 +6,9 @@
  * player answered in SAVES' comparison (USE THE FILE'S or KEEP THESE);
  * any other file holds it, and SAVES compares that file first. The place
  * is looked at once a start or resume, and as SAVES opens, never every
- * frame. The browser has no copy: it exports by download. */
+ * frame. A copy is read, packed and written off the frame (save_work.h):
+ * its three seconds end as the player walks on. The browser has no copy:
+ * it exports by download. */
 #ifndef CW_MIRROR_H
 #define CW_MIRROR_H
 
@@ -37,10 +39,11 @@ void mirror_status(MirrorStatus *out);
 /* Files were written (platform_persist): the local saves read again when
  * next asked, a copy due once they rest */
 void mirror_note(void);
-/* Each frame: the copy, once the saves have rested */
+/* Each frame: a copy begun once the saves have rested, and what came of
+ * the last taken in */
 void mirror_tick(void);
 /* The app going away (quit, sent to the background): the copy made now,
- * where it is due */
+ * where it is due, and waited for */
 void mirror_flush(void);
 /* A start or a resume: the place looked at again when next needed */
 void mirror_rescan(void);

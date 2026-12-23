@@ -82,5 +82,15 @@ void mp2k_shares_set(int music, int effects);
 const int8_t *mp2k_mix_right(void);
 const int8_t *mp2k_mix_left(void);
 int mp2k_per_frame(void);
+/* ... and what it mixed `back` frames before that (`side` 0 right, 1 left) */
+const int8_t *mp2k_mix_before(int side, int back);
+/* The ring of its last mixes in the place of the game's (BN6_SOUND_RING's
+ * bytes, right then left, `count` its DMA's, BN6_SOUND_DMA_COUNT), so its
+ * reverb and what is still to be heard are the game's (false: no such
+ * count); and the game's made what the engine has mixed since, each part
+ * where the game's DMA, stood still at `count`, comes to it */
+#define MP2K_RING 1584
+bool mp2k_ring_in(const int8_t ring[2][MP2K_RING], int count);
+void mp2k_ring_out(int8_t ring[2][MP2K_RING], int count);
 
 #endif

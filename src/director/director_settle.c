@@ -16,6 +16,7 @@
 #include "boss.h"
 #include "director.h"
 #include "director_hold.h"
+#include "director_leave.h"
 #include "emu.h"
 #include "game.h"
 #include "talk.h"
@@ -43,7 +44,7 @@ void director_settle_watch(void) {
  * what they paid lost (the fuzz of quits' first find,
  * docs/devtools/scenarios.md, A quit at any frame). Not home's trip, nor
  * with a box open, which has its own save before it. */
-static bool arriving(void) { return D.warping || (D.checkpoint && on_map() && !emu_read8(BN6_CHATBOX)); }
+static bool arriving(void) { return (D.warping && !leave_homeward()) || (D.checkpoint && on_map() && !emu_read8(BN6_CHATBOX)); }
 
 bool director_settles(void) {
 	return (won_back || arriving()) && D.active && !D.town && !D.gameover && boss_idle() && !D.challenge && !D.battler_series &&
@@ -60,6 +61,9 @@ uint32_t director_settle_keys(int frame) {
 
 /* (a talk due after the battle waits: begun while the game runs on, its
  * box would hold MegaMan, and no state is saved under one) */
-void director_settling(bool on) { talk_refuse(on); }
+void director_settling(bool on) {
+	talk_refuse(on);
+	leave_unwatched(on);
+}
 
 bool director_quit_keeps(void) { return director_can_suspend() || director_settles(); }

@@ -45,12 +45,15 @@ typedef struct {
 	bool fullscreen;
 	uint64_t frame;
 	bool keyboard_last; /* last input came from the keyboard */
-	bool skip_present;  /* this frame is played, not shown: the loop catching up (main.c) */
+	bool skip_present;  /* this frame is played, not shown: the loop catching up (frame_loop.c) */
 	bool blend;         /* smooth motion (settings.ini): each refresh a mix of the last two frames */
+	double slow;        /* how much longer a frame lasts now than a 60th of a second, as a share of one (frame_pace.h) */
+	bool lets_go;       /* what a hitch takes is let go, no frame played for it (frame_pace.h): the core's sound makes up for it (emu_sound.c) */
+	unsigned lost;      /* ... and how much that was so far, in milliseconds */
 	bool paused;        /* the browser page's menu open over the game: no frames, no sound (cw_set_paused) */
 	int quit_prompt;    /* frames left of "Esc again to quit" after one Escape */
 	bool quit_pad;      /* ... opened by a controller's SELECT+START, held */
-	bool background;    /* the app sent to the background (SDL_APP_*): on iOS the loop draws nothing then (main.c) */
+	bool background;    /* the app sent to the background (SDL_APP_*): on iOS the loop draws nothing then (frame_loop.c) */
 	int textures_lost;  /* the renderer's resets (SDL_RENDER_DEVICE_RESET): a texture made before the last is gone */
 	/* Full-screen effects, set by the scene each frame while drawing and
 	 * applied to the canvas before it is shown (the GBA's MOSAIC register and
@@ -141,6 +144,10 @@ void platform_set_smooth(bool on);
 /* Smooth motion: the display refreshed with the game's last two frames
  * mixed, `w` (0-1) of the newer; the loop's frames were played unshown. */
 void platform_present_blend(double w);
+/* The refreshes a second of the display the window is on, as the system
+ * tells it (59 for 59.94; 0 where it does not), asked anew after the
+ * window's events (platform_window.c) */
+int platform_refresh(void);
 /* --frame-log (or CYBERWORLD_FRAME_LOG): a line a second of the frames'
  * pacing on stdout */
 extern bool platform_frame_log;
@@ -169,9 +176,10 @@ static inline void frame_part_end(const char *name, uint64_t begun) {
 /* A picture under the canvas (voxel mode's, src/emu/voxel_scene.c): at
  * each present `fn` tells it, `canvas` the canvas's place on the screen, or
  * false where there is none now: w by h pixels (ABGR8888, opaque), and their
- * own place, within the canvas's. The canvas is laid over it, clear where
- * its pixels' alpha is 0. */
-typedef struct { const uint32_t *px; int w, h; SDL_Rect at; } PlatformPicture;
+ * own place, within the canvas's; `made` counts the pictures, from 1 (a
+ * present may show one again, frame_pace.h: its pixels are not sent twice).
+ * The canvas is laid over it, clear where its pixels' alpha is 0. */
+typedef struct { const uint32_t *px; int w, h; SDL_Rect at; unsigned made; } PlatformPicture;
 typedef bool (*PlatformUnder)(const SDL_Rect *canvas, PlatformPicture *out);
 void platform_set_under(PlatformUnder fn);
 void platform_present_now(void);

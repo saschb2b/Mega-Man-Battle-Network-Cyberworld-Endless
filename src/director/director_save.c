@@ -502,7 +502,7 @@ bool director_resume(void) {
 	folder_souls_load();
 	runlog_tally_load(run.seed);
 	/* the layer's tables live in the ROM copy, which a state does not hold */
-	if (!new_layer(false)) return false;
+	if (!new_layer()) return false;
 	/* (saved at home: the town's too, the layer behind its port) */
 	bool home = act_note_ok && (act_note.where == SAVED_HOME || act_note.where == SAVED_HOME_HERE) && home_rebuild();
 	char path[600];

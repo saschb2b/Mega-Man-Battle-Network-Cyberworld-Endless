@@ -16,6 +16,8 @@
 #include "game.h"
 #include "mirror.h"
 #include "rom.h"
+#include "save_queue.h"
+#include "save_work.h"
 #include "saves.h"
 #include "saves_actions.h"
 #include "saves_code.h"
@@ -63,15 +65,53 @@ static bool may_push_now(void) {
 #endif
 }
 
-/* These saves pushed where they are not the ones the slot has */
-static void push_now(const CloudState *s) {
-	const CloudLink *c = cloud_link();
+/* These saves packed for a push, off the frame (save_work.h), ... */
+static struct {
+	char dir[512];
+	uint8_t *bytes;
+	size_t n;
+	uint32_t hash;
+} packed;
+
+static void pack_work(void *unused) {
+	(void)unused;
 	BackupInfo info;
-	if (!c || !s->linked || !mirror_local(&info)) return;
-	if (s->generation && info.hash == s->hash) return;
-	size_t n = 0;
-	uint8_t *bytes = backup_pack(g_data_dir, 0, &n);
-	if (bytes) c->push(bytes, n, s->generation, info.hash);
+	packed.bytes = backup_pack_still(packed.dir, 0, &packed.n);
+	save_queue_go();
+	if (packed.bytes && backup_info(packed.bytes, packed.n, &info)) {
+		packed.hash = info.hash;
+		return;
+	}
+	free(packed.bytes);
+	packed.bytes = NULL;
+}
+
+/* ... and pushed where they are not the ones the slot has. Saves written
+ * since the pack began outdate it, a pull taken in above all: from the
+ * slot's new generation the old saves would be kept over the pulled ones.
+ * Theirs follows once they rest. */
+static void pack_done(void *unused) {
+	(void)unused;
+	const CloudLink *c = cloud_link();
+	uint8_t *bytes = packed.bytes;
+	packed.bytes = NULL;
+	if (!c || !bytes || K.dirty) { free(bytes); return; }
+	CloudState s;
+	c->state(&s);
+	if (!s.linked || (s.generation && packed.hash == s.hash)) { free(bytes); return; }
+	c->push(bytes, packed.n, s.generation, packed.hash);
+}
+
+/* (saves here, and not the ones the slot has) */
+static bool push_due(const CloudState *s) {
+	BackupInfo info;
+	return mirror_local(&info) && !(s->generation && info.hash == s->hash);
+}
+
+static void push_begin(void) {
+	K.dirty = false;
+	snprintf(packed.dir, sizeof packed.dir, "%s", g_data_dir);
+	save_work_start(pack_work, pack_done, NULL);
 }
 
 /* ---- the saves' writes (mirror.h's hooks: every scene) ---- */
@@ -88,8 +128,7 @@ static void each_frame(void) {
 	c->state(&s);
 	/* (a push after another system's waits for the pull at the title) */
 	if (!s.linked || !K.dirty || s.trouble == CLOUD_CONFLICT || SDL_GetTicks() - K.written_at < REST_MS || !may_push_now()) return;
-	K.dirty = false;
-	push_now(&s);
+	if (save_work_free()) push_begin();
 }
 
 static void closing(void) {
@@ -99,7 +138,12 @@ static void closing(void) {
 	c->state(&s);
 	if (!s.linked || s.trouble == CLOUD_CONFLICT) return;
 	K.dirty = false;
-	push_now(&s);
+	/* (iOS asks at every turn of its loop in the background: packed only
+	 * where a push is due) */
+	if (push_due(&s)) {
+		push_begin();
+		save_work_wait();
+	}
 	c->wait(CLOSE_MS);
 }
 
@@ -248,10 +292,8 @@ void saves_cloud_line(char *out, size_t n) { saves_cloud_status(&shown, out, n);
 static void turn_on(void) {
 	const CloudLink *c = cloud_link();
 	if (!c->create()) return;
-	CloudState s;
-	c->state(&s);
-	K.dirty = false;
-	push_now(&s);
+	push_begin();
+	save_work_wait();   /* (the player pressed for it) */
 	SV.said[0] = 0;   /* (the line says the sending, then that they are in step) */
 }
 

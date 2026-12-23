@@ -56,7 +56,7 @@ waits under it as it waits under Options.
 - **Online the game goes on under it.** Others play on in the Net Square, a
   dive or a NetBattle, and a game that stands still drops off its server.
   The question takes the buttons and the scene's frames run with none
-  down (`main.c`, `update_unpressed`).
+  down (`frame_loop.c`, `update_unpressed`).
 - **An answer names its call** (`ShareHost.call`), so a Yes for one device
   never counts for another that asked in the same moment.
 

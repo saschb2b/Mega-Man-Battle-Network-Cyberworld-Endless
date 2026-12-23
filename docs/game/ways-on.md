@@ -185,7 +185,7 @@ The Undernet and other side layers that advance the run keep the spiral.
 The short Net's Nest also keeps it, including the first of two guardians
 at threat 10. Its final exit ends the run.
 
-`install_exit` follows the destinations in `follow_exit_warp` through
+`install_exit` follows the destinations in `director_leave.c` through
 `guardian_leads_home()` and `LAYER_BACK`. The internal name `OBJ_RETURN`
 alone covers both kinds of trip. The [floor sprite](../rom/net-maps.md)
 changes only the art. The position, trigger cells, barrier and ROUTE
@@ -340,7 +340,7 @@ As built: `ForkWay.signal` (`SIGNAL_NAVI`, `SIGNAL_BEAST`,
 reads; `signal_wave`, `off_map` and `slip` in `fork_panel_draw.c`;
 `WAY_MISSED` and `WAY_SHUT`. The lost route is a bit of
 `run.dark_taken` (`RUN_ROUTE_MISSED`), set as the dark layer is left
-with its route hidden (`run_left`), cleared as the fork at home is
+with its route hidden (`run_left`, `director_leave.c`), cleared as the fork at home is
 passed (`home_route_passed`); `Run` and `RUN_MAGIC` are unchanged, the
 byte's other bit the dark layer's choice as before. `--dev missed`
 sets it for a look; the state says `route missed`.
@@ -529,9 +529,10 @@ act's map, for a fork two ways wide and one layer deep.
   makes changed (`LAYER_MAKE` 179).
 - **Lan's HP** (`home_fork.c`): where `run_ways` gives more than one way
   or a way back waits, the Net link's own warp is off (`home_lit`) and
-  it opens the screen; a way on is taken as its portal was
-  (`home_take_way`), a way back as its link's Yes was (`home_go_back`),
-  and the Net link's warp plays to the layer built. Where it is the one
+  it opens the screen; the Net link's warp plays, and the layer it leads
+  to is made under its black, a way on's (`home_take_way`) or a way
+  back's (`home_go_back`; [Leaving a
+  layer](../engine/emulation/layer.md#leaving-a-layer)). Where it is the one
   way the pad warps as BN6's does, and A facing it still has MegaMan
   read it. The portal's tint in BN5's dark colours went with the dark
   way (`liberation_way.c`).

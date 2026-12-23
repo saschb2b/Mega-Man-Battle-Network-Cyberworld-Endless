@@ -22,6 +22,24 @@ void platform_window_icon(SDL_Window *win) {
 #endif
 }
 
+static int refresh = -1;   /* (-1: to be asked) */
+
+void platform_refresh_forget(void) { refresh = -1; }
+
+int platform_refresh(void) {
+	if (refresh >= 0) return refresh;
+	refresh = 0;
+#ifndef __EMSCRIPTEN__   /* (a page is not told its screen's) */
+	SDL_DisplayMode m;
+	int at = P.window ? SDL_GetWindowDisplayIndex(P.window) : -1;
+	if (at >= 0 && SDL_GetCurrentDisplayMode(at, &m) == 0 && m.refresh_rate > 0) refresh = m.refresh_rate;
+	static int said = -1;
+	if (said != refresh && !P.headless) printf("display: %d Hz\n", refresh);
+	said = refresh;
+#endif
+	return refresh;
+}
+
 static Uint32 order;   /* the window's pixel order, with its alpha; 0: a GPU's, or none of ours */
 static int alpha;      /* ... that channel's place in it */
 static SDL_Texture *copy;
