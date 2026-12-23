@@ -70,6 +70,9 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_THIRD_TIME] = "@F That's the third time,Doctor.",
 	[SAY_HUNDRED] = "@S What happens at a hundred?",
 	[SAY_FIRST] = "@D? ...Lan'll be there first.",
+	/* (told to go home since four that first morning; Lan finds him there: mom_words.c) */
+	[SAY_DINNER] = "@D+ ...I'm going home for dinner.",
+	[SAY_NEVER_HOME] = "@S He never goes home.|" "@F ...I know.",
 
 	[SAY_GONE] = "@F MegaMan's signal is gone!!|" "@D! Run the backup!!",
 	[SAY_HOME_SAFE] = "@S ...He's home! He's safe!",

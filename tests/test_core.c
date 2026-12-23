@@ -52,6 +52,7 @@
 #include "test_rom_file.h"
 #include "test_den.h"
 #include "test_keynote.h"
+#include "test_mom.h"
 #include "test_duty_tab.h"
 #include "test_cartridge.h"
 #include "test_ds_song.h"
@@ -10774,6 +10775,7 @@ int main(int argc, char **argv) {
 	failures += test_ds_song();
 	failures += test_discord();
 	failures += test_keynote(check_talk);
+	failures += test_mom(check_talk);
 	failures += test_transfer_code();
 	failures += test_rom_file();
 	test_launcher();

@@ -22,8 +22,8 @@ enum { TO_US = 4, ASIDE = 6 };   /* (the one who forms: BN6's Navis') */
 #define THE_PHONE  { CB_SOUND, BN6_SOUND_PHONE }, { CB_WAIT, 56 }
 
 /* His corner: he stands at his keyboard, whoever comes to him behind him,
- * the way out past the sofas */
-enum { DESK_X = -121, DESK_Y = -49, BY_X = -109, BY_Y = -9, DOOR_X = -40, DOOR_Y = 130 };
+ * the way out past the sofas' near end */
+enum { DESK_X = -121, DESK_Y = -49, BY_X = -109, BY_Y = -9, DOOR_X = -80, DOOR_Y = 166 };
 
 /* That night they stand where their work is: the man right at the display,
  * the woman with the clerk by the globe. Dr. Hikari runs from his desk
@@ -482,7 +482,8 @@ static const CampBeat late[] = {
 	{ CB_END },
 };
 
-/* The night before the Nest: he can't stand still, until he is asked */
+/* The night before the Nest: he can't stand still, until he is asked. Then
+ * he goes home, which nobody there has seen him do */
 static const CampBeat last_night[] = {
 	{ CB_ROOM, CAMP_NOW },
 	AT_WORK,
@@ -523,6 +524,16 @@ static const CampBeat last_night[] = {
 	{ CB_TURN, DAD, WALL },
 	{ CB_WAIT, 50 },
 	{ CB_SAY, SAY_FIRST },
+	{ CB_WAIT, 50 },
+	{ CB_TURN, DAD, OUT },
+	{ CB_WAIT, 40 },
+	{ CB_SAY, SAY_DINNER },
+	/* (behind her, she looks up; and he is out of the picture before a word is said) */
+	{ CB_WALK, DAD, DOOR_X, DOOR_Y },
+	{ CB_WAIT, 90 },
+	{ CB_TURN, WOMAN, OUT },
+	{ CB_WAIT, 130 },
+	{ CB_SAY, SAY_NEVER_HOME },
 	{ CB_WAIT, 40 },
 	{ CB_DARK, 60 },
 	{ CB_END },
@@ -791,10 +802,11 @@ static const CampBeat calling[] = {
 	{ CB_SONG, CAMP_HOPE },
 	{ CB_WAIT, 40 },
 	{ CB_SAY, SAY_BOTH_HOME },
-	/* (everyone at it, and the town they are coming home to) */
+	/* (the two of them at it, him on his way home, and the town they are all coming home to) */
 	{ CB_TURN, MAN, WALL }, { CB_TYPE, MAN, LONG },
 	{ CB_TURN, WOMAN, WALL }, { CB_TYPE, WOMAN, LONG },
-	{ CB_WAIT, 30 },
+	{ CB_WALK, DAD, HIS_KEYS_X, PACE_Y }, { CB_ON, DAD, DOOR_X, DOOR_Y },
+	{ CB_WAIT, 50 },
 	{ CB_PAN, BAY_X, BAY_Y, 130 },
 	{ CB_WAIT, 170 },
 	{ CB_FADE, 160 },

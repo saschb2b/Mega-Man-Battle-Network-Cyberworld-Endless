@@ -505,7 +505,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c tests/t
 	tests/test_duty_tab.c src/director/duty_tab_rules.c \
 	tests/test_ds_song.c src/audio/ds_song.c src/audio/ds_seq.c src/audio/ds_channel.c src/audio/ds_spu.c src/audio/ds_out.c src/audio/ds_effects.c src/audio/ds_follow.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \
-	tests/test_keynote.c src/director/keynote_words.c \
+	tests/test_keynote.c src/director/keynote_words.c tests/test_mom.c src/director/mom_words.c \
 	tests/test_update.c src/update/update_manifest.c src/update/update_sha256.c src/update/update_swap.c src/update/update_port.c \
 	tests/test_transfer_code.c src/online/transfer_box.c third_party/monocypher/monocypher.c
 # (each source its own object, so make -j compiles them side by side and keeps the unchanged; apart with -Werror and

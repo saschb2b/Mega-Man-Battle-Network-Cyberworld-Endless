@@ -9,14 +9,17 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from home_jackin import ARRIVED, JACK_IN  # noqa: E402
+from home_mom import CALLED, JACK_OUT, STAIRS, asks  # noqa: E402
 from home_town import OUT, talk  # noqa: E402
 from keynote import RINGS  # noqa: E402
+from netcafe import CLUB_INVITE, HOME as CAFE  # noqa: E402
 
 # (story=99: a headless run told the story as one of the title's is;
 # storytold=: the scenes told before, a bit each by enum CampScene)
 NEEDS = ('bn4', 'bn5')
 ROOM = 'CYBERWORLD_STATE_POS=1 --scene town --seed 2 --dev story=99'
 OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, TWO_SIGNALS = range(1, 8)
+FOR_GUTS = 11
 FREE = ('until', 'held=none', 900)
 
 
@@ -32,6 +35,16 @@ def home(depth, *before, setup='short'):
     """An act's last layer, its guardian deleted by the autopilot, and the way home."""
     return (f'CYBERWORLD_AUTOPILOT=1 CYBERWORLD_STATE_POS=1 --scene emu --seed 3 --run-depth {depth} --guardian 1 --setup {setup} '
             f'--dev onehit,quiet,story=99,storytold={told(*before)}')
+
+
+def in_the_hp(acts, *before):
+    """MegaMan just home in Lan's HP after so many acts of a short net, nobody playing for him."""
+    return f'CYBERWORLD_STATE_POS=1 --scene home --run-depth {3 * acts + 1} --seed 3 --setup short --dev story=99,storytold={told(*before)}'
+
+
+def heard(scene):
+    """His words as he comes home, and the scene after them, paged."""
+    return [('repeat', 'mash A 60', f'camp={scene}', 20), paged('camp=0'), ('until', "place=Lan's HP", 900), FREE]
 
 
 def nest(*before):
@@ -209,6 +222,41 @@ MANY = {
     'home-the-night-before-the-nest': visit(LAST_NIGHT, 9, OPENING, FIRST_HOME, LATE, guards='The night before the Nest: the third time he asks'),
     'home-from-the-endless-net': visit(TWO_SIGNALS, 3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, setup='endless',
                                        guards="The endless net's first act won: two signals on the wall"),
+    'he-calls-home': dict(
+        GUARDS="The evening he rings Lan's mother up and says that both of them are fine: at home she has had the call, and asks why he did.",
+        NEEDS=NEEDS, START=in_the_hp(2, OPENING, FIRST_HOME), STEPS=heard(LATE) + [
+            ('expect', 'storycall=3'),
+            *JACK_OUT, FREE, *STAIRS,
+            ('expect', 'hour=evening'),
+            ('expect', 'dad=out'),
+            *asks(74, -66, 7),
+            ('expect', 'momasked=1 told 0 dined 0'),
+        ]),
+    'he-goes-home': dict(
+        GUARDS="The night before the Nest he leaves the lab for dinner: Lan's mother calls Lan down, and his father is there.",
+        NEEDS=NEEDS, START=in_the_hp(3, OPENING, FIRST_HOME, LATE), STEPS=heard(LAST_NIGHT) + [
+            *JACK_OUT, *CALLED,
+            ('expect', 'hour=night'),
+            ('expect', 'dad=home'),
+            *asks(4, -80, 1),
+            ('expect', 'momasked=0 told 0 dined 1'),
+        ]),
+    'a-friends-turn': dict(
+        GUARDS="GutsMan trusts MegaMan with his plan in the cafe: why Dad needs him is told at the next homecoming, but never on the night "
+               "before the Nest, when Dad is home for dinner.",
+        NEEDS=NEEDS, START=CAFE, STEPS=CLUB_INVITE + [
+            ('restart', in_the_hp(3, OPENING, FIRST_HOME, LATE, LAST_NIGHT)),
+            ('until', "place=Lan's HP", 900),
+            ('until', 'chat=open', 900),
+            ('repeat', 'mash A 60', 'held=none', 20),
+            ('do', 'wait 200'),
+            ('expect', 'hour=night'),
+            ('expect', 'camp=0'),
+            ('expect', 'story=0'),
+            ('restart', in_the_hp(2, OPENING, FIRST_HOME, LATE, LAST_NIGHT)),
+            *heard(FOR_GUTS),
+            ('expect', f'story={1 << FOR_GUTS:x}'),
+        ]),
     'fell': dict(
         GUARDS="MegaMan's first deletion: the camp's side of it, then the run's summary; the second one the summary alone.",
         NEEDS=NEEDS, START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile,story=99,storytold={told(OPENING)}', STEPS=[

@@ -19,6 +19,7 @@
 #define DEEPER_HEARD  1u    /* profile.story's first bit, no scene's: Dad's call before the endless net */
 #define TRUSTED       3     /* friendship.close: he waits for Lan in town, his own job next (friends.h) */
 #define DEEP_MOVES    10    /* the endless net's layer from which the second signal is seen moving */
+enum { EVENING = 2, NIGHT = 3 };   /* home_hour's; the last, before a Nest, has him home for dinner (mom.h) */
 
 static bool core_due;       /* a deletion's scene waits for the core booted again */
 static struct { uint32_t seed; int depth; } visit;   /* the homecoming the last scene was told at: one a visit */
@@ -49,8 +50,9 @@ void camp_scene_told(int scene, int count) {
 	if (rehearsed()) return;
 	profile.story |= 1u << scene;
 	profile.story_now = CAMP_NONE;
-	/* (Dad's first call is the scene's) */
+	/* (Dad's first call is the scene's; and Lan's mother has had his of the evening) */
 	if (scene == CAMP_OPENING) profile.seen_intro = true;
+	if (scene == CAMP_LATE) town_call = TOWN_CALL_HOME;
 	if (count > profile.story_count) profile.story_count = (uint8_t)count;
 	profile_save();
 }
@@ -102,19 +104,21 @@ static int story_due(void) {
 	if (!its_place()) return CAMP_NONE;
 	if (!told(CAMP_ENDING)) {
 		if (!told(CAMP_FIRST_HOME)) return CAMP_FIRST_HOME;
-		if (hour == 2 && !told(CAMP_LATE) && !told(CAMP_LAST_NIGHT)) return CAMP_LATE;
-		return hour == 3 && !told(CAMP_LAST_NIGHT) ? CAMP_LAST_NIGHT : CAMP_NONE;
+		if (hour == EVENING && !told(CAMP_LATE) && !told(CAMP_LAST_NIGHT)) return CAMP_LATE;
+		return hour == NIGHT && !told(CAMP_LAST_NIGHT) ? CAMP_LAST_NIGHT : CAMP_NONE;
 	}
 	if (run.mode != RUN_ENDLESS || run.depth > CYCLE_LAYERS) return CAMP_NONE;
 	if (!told(CAMP_TWO_SIGNALS)) return CAMP_TWO_SIGNALS;
 	if (run.depth >= DEEP_MOVES && !told(CAMP_ONE_MOVES)) return CAMP_ONE_MOVES;
-	return hour == 3 && !told(CAMP_CALLING) ? CAMP_CALLING : CAMP_NONE;
+	return hour == NIGHT && !told(CAMP_CALLING) ? CAMP_CALLING : CAMP_NONE;
 }
 
 bool camp_story_home(void) {
 	if (!on() || !told(CAMP_OPENING) || (visit.seed == run.seed && visit.depth == run.depth)) return false;
 	int scene = story_due();
 	if (!scene) scene = friend_due();
+	/* (on the night he is home for dinner, only what ends with him on his way there) */
+	if (home_hour() == NIGHT && scene != CAMP_LAST_NIGHT && scene != CAMP_CALLING) scene = CAMP_NONE;
 	if (!scene || !camp_begin(scene, CAMP_BACK, CAMP_FADE)) return false;
 	visit.seed = run.seed;
 	visit.depth = run.depth;

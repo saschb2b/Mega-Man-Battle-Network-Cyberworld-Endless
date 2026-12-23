@@ -121,7 +121,7 @@ after an act, after its end. Nothing of a dive waits for one.
 | **The opening** | Before a profile's first dive | The second area, the second Navi, the blackout, the files. Then six in the morning in Lan's room: dark, him in bed, MegaMan shouting from the PET. He's up with "I'M UP!!" and nods off sitting. The sun comes in as Dad says he needs the two of them |
 | **One again** | The first act won | The second area goes out, and the man's Navi is home. Just one of him? Just one! "That's my boys." Then the count, and a call to Chaud that Lan isn't to hear about |
 | **The evening** | Home after act 2 | Dad alone in his corner, sent home twice. He calls home. He'll be late again, and they're both fine. Then he looks at the wall, and calls Mayl |
-| **The night before the Nest** | Home after act 3 | The backup checked for the third time. "What happens at a hundred?" "...Lan'll be there first." |
+| **The night before the Nest** | Home after act 3 | The backup checked for the third time. "What happens at a hundred?" "...Lan'll be there first." Then he [goes home](#what-is-heard-at-home) for dinner |
 | **The signal** | MegaMan's first deletion, before the run's summary | The other end of Game Over: NO SIGNAL, the backup, "He's home! He's safe!", and the count that moved when he fell |
 | **The short net's end** | Every short net won | [Below](#the-short-nets-end) |
 | **Two signals** | The endless net, an act won | Two of one name on the wall. "Shouldn't you tell them?" |
@@ -139,12 +139,35 @@ old call isn't said on top of it.
 Outside they talk about the night. The plaza's Mr.Prog was switched off
 and wants to know what he missed, an old lady has never seen so many
 stars, and there's a plate of pancakes left for Dad. He'll be home for
-dinner, MegaMan says at the front door. In the short net's last scene the
-dinner is getting cold.
+dinner, MegaMan says at the front door.
 
 A few minutes later MegaMan has [SciLab's mail](keynote.md) for him, with
 Dad in a good mood on a stage. It's from last week, he says, so the show
 was before all this. No news rings during a scene.
+
+## What is heard at home
+
+[Lan's mother](../world/home/mom.md) isn't told anything. She asks what
+he left out, for whoever comes downstairs and talks to her.
+
+| After | What she says |
+| --- | --- |
+| The opening | "I heard you're up,Lan." "...You heard that?" "The whole street heard that." |
+| The evening, once he has rung her | "Your father called. He says you're fine." "We ARE fine,Mom!" "Then why did he call?" |
+| The short net's end | "Your father's dinner is still on the table." "He said to start without him." "It's breakfast time,Lan." |
+
+He's told to go home at four that first morning and again in the evening,
+and says five more minutes each time. The night before the Nest nobody
+tells him. He looks at the number and goes.
+
+> **Man in the white coat** · He never goes home.
+>
+> **Woman** · ...I know.
+
+Then it's dinner time in Lan's house, and [he's there](../world/home/mom.md#the-night-he-is-home).
+Before the endless net's Nest it's the same: "They're both coming home",
+and he walks out past them. So nothing else is told on those two nights.
+A friend's scene waits for the next visit.
 
 ## The short net's end
 

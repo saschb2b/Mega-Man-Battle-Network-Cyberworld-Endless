@@ -38,9 +38,16 @@ static void shots_shut(void) {
 	camp_screen_drop();
 }
 
+/* where MegaMan stood as it began (CAMP_BACK); and where Lan did as he
+ * jacked in, which BN6 keeps anew on every way from the real world into the
+ * net, the lab's too: its jack-out would set him down there */
+enum { LANS_PLACE = 5 };   /* the words from BN6_SAVED_X: x, y, z, facing, map */
+static struct { int group, number, x, y, z, face; uint32_t lan[LANS_PLACE]; bool away; } from;
+
 void director_camp_shut(void) {
 	shots_shut();
 	memset(&camp, 0, sizeof camp);
+	from.away = false;
 	jack_in_shut();
 }
 
@@ -59,9 +66,6 @@ enum {
 	LET_IN = 3,          /* the frames till the game's own Lan is in the picture */
 	PET_LIT = 220, PET_LOW = 100, PET_STEP = 8,   /* the PET's light: on, at its least as it rings, and its change a frame */
 };
-
-/* where MegaMan stood as it began (CAMP_BACK) */
-static struct { int group, number, x, y, z, face; } from;
 
 int camp_ease(int t, int len) {
 	if (t >= len || len <= 0) return 256;
@@ -119,6 +123,8 @@ bool camp_begin(int scene, int then, int way) {
 	from.y = bn6_player_y();
 	from.z = bn6_player_z();
 	from.face = emu_read8(BN6_PLAYER_FACING);
+	from.away = then == CAMP_BACK;
+	for (unsigned i = 0; i < LANS_PLACE; ++i) from.lan[i] = emu_read32(BN6_SAVED_X + 4 * i);
 	camp.scene = scene;
 	camp.then = then;
 	camp_scene_begun(scene);
@@ -445,9 +451,17 @@ static void beats(void) {
 	}
 }
 
+/* MegaMan back where he was: Lan is, too */
+static void lan_back(void) {
+	if (!from.away || !map_is(from.group, from.number) || !on_map() || emu_read8(BN6_WARP_PENDING)) return;
+	for (unsigned i = 0; i < LANS_PLACE; ++i) emu_write32(BN6_SAVED_X + 4 * i, from.lan[i]);
+	from.away = false;
+}
+
 bool camp_frame(void) {
 	if (!camp_playing()) {
 		if (camp.morning) ++camp.time;   /* (what its window shows goes on) */
+		lan_back();
 		return false;
 	}
 	if (going()) return true;
