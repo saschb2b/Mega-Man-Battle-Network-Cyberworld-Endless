@@ -19,8 +19,9 @@ enum { BEAM = 0, BEAM_RISE = 8, LOGS_IN = 17, LOGS_OUT = 17 };   /* the beam's s
 
 /* An NPC's script in BN6's bytecode (src/layer/npc.c names its commands): its sprite, nothing to walk into or talk to,
  * then a loop the show writes into, one pass a frame, LOOP_BYTES and a jump back; and another sprite put on, from where
- * the loop goes on */
-enum { LOOP = 9, LOOP_BYTES = 15, AGAIN = LOOP + LOOP_BYTES + 1, DRESS = AGAIN + 4, BYTES = DRESS + 8 };
+ * the loop goes on. Its sprite by the command that dresses it as BN6 does (npc_variation): Dr. Hikari's figure has a
+ * colleague's head as well, over his own till that one's piece is hidden */
+enum { LOOP = 8, LOOP_BYTES = 15, AGAIN = LOOP + LOOP_BYTES + 1, DRESS = AGAIN + 4, BYTES = DRESS + 8 };
 
 /* Where each is from: a seat in the hall (which row, which of its seats from the left wing's outer end, or the right
  * wing's), or a place on the stage; and the face that speaks for them */
@@ -72,7 +73,7 @@ int cast_seat_facing(int who) { return roles[who].row < 0 ? 4 : roles[who].right
 
 static uint32_t script(int sprite) {
 	uint8_t s[BYTES] = {
-		0x09, 0x25, (uint8_t)sprite, PEOPLE * 4, 0x0A, 0, 0x1F, 0x0E, 0x13,
+		0x09, 0x17, (uint8_t)sprite, 0x0A, 0, 0x1F, 0x0E, 0x13,
 		[LOOP] = 0x09, 0x16, 0, 0x2B, 0, 0, 0x14, 0, 0, 0, 0, 0, 0, 0x10, 1, 0x02,
 		[DRESS] = 0x25, 0, 0, 0x02,
 	};
