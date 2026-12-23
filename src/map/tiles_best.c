@@ -376,47 +376,124 @@ static int unplain_there(const Want *w, const TileBook *b, const TileCand *c, bo
  * and the pixels where it shows other floors than the tile's */
 typedef struct { const TileCand *pair; int book, d, pic; } Fit;
 
-/* The classes of a tile's phase, of all its books, by their distance: a
- * chain of them for each (NEAR_LAST also what is further), so that the
- * nearest are asked first. As many at a time as there is room for. */
-#define NEAR_LAST 63
-#define NEAR_ROOM 1024
-typedef struct { uint8_t d, book; uint16_t cls, next; } Near;
-typedef struct { int n; uint16_t first[NEAR_LAST + 1]; Near at[NEAR_ROOM + 1]; } Nearest;   /* (from at[1] on, 0 a chain's end) */
+/* Every class of a map's books, phase after phase, those with floor on the
+ * same panels together (a book with tall faces apart, its weights being
+ * others): how far that floor is from a tile's is asked once for all of
+ * them, and most are passed so. Made at a map's first pick. */
+typedef struct { uint32_t first : 22, floor : 9, tall : 1; } Floors;
+static struct {
+	Floors *group;   /* (one past the last: where its classes end) */
+	uint32_t *cls;   /* a class_ref each */
+	int at[65];      /* a phase's first group */
+} known;
 
-/* What a book's pairs are tested by there */
-typedef struct { uint64_t must, never; } Test;
+static inline uint32_t class_ref(int book, int cls, uint32_t key) { return (uint32_t)book << 25 | KEY_A(key) << 16 | (uint32_t)cls; }
+static inline int ref_book(uint32_t ref) { return (int)(ref >> 25); }
+static inline unsigned ref_a(uint32_t ref) { return ref >> 16 & 0x1FF; }
+static inline int ref_class(uint32_t ref) { return (int)(ref & 0xFFFF); }
 
-static void near_add(Nearest *to, int d, int book, int cls) {
-	uint16_t *first = &to->first[d < NEAR_LAST ? d : NEAR_LAST];
-	to->at[++to->n] = (Near){ (uint8_t)d, (uint8_t)book, (uint16_t)cls, *first };
-	*first = (uint16_t)to->n;
+static void known_free(void) {
+	free(known.group);
+	free(known.cls);
+	known.group = NULL;
+	known.cls = NULL;
 }
 
-/* The pairs of the classes gathered that fit, handed to `take`: the
- * distance past which it wants none now, `*all` false where one was passed
- * over for that. */
-static int near_take(const Want *w, Nearest *near, const Test *test, int from, int most, bool *all, int (*take)(void *ctx, const Fit *f), void *ctx) {
-	for (int near_d = 0; near_d <= NEAR_LAST; ++near_d)
-		for (int j = near->first[near_d]; j; j = near->at[j].next) {
-			const Near *c = &near->at[j];
-			if (c->d > most) { *all = false; continue; }
-			const TileBook *b = &w->books[c->book];
-			uint32_t key = b->cls[c->cls].key;
-			int pic = -1, end = c->cls + 1 < b->ncls ? b->cls[c->cls + 1].first : b->n;
-			for (int i = b->cls[c->cls].first; i < end; ++i) {
-				const TileCand *t = &b->cand[i];
-				if (tl_misses(t->mask, test[c->book].must, test[c->book].never) > SLACK || !allowed_pair(w, t)) continue;
-				if (pic < 0) pic = PICTURE_COST * picture_diff(w->cols, w->mine, KEY_A(key), KEY_B(key));
-				int d = c->d + look_cost(w, t) + pic;
-				if (d < from) continue;
-				if (d > most) { *all = false; continue; }
-				if (unplain_there(w, b, t, true) <= w->allowed) most = take(ctx, &(Fit){ t, c->book, d, pic / PICTURE_COST });
+/* (a phase's classes counted by their floor, then set in its order: with
+ * `count` only how many groups that makes) */
+static int known_phase(const TileBook *books, int nbooks, int phase, bool count, int groups, uint32_t *put) {
+	uint32_t n[1 << 10] = { 0 };
+	int made = 0;
+	for (int set = 0; set < (count ? 1 : 2); ++set) {
+		for (int k = 0; k < nbooks; ++k) {
+			const TileBook *b = &books[k];
+			unsigned tall = (b->face > TALL_FACE) << 9;
+			for (int j = tl_first_class(b, KEY(phase, 0, 0)); j < b->ncls && KEY_PHASE(b->cls[j].key) == phase; ++j) {
+				uint32_t *of = &n[tall | KEY_A(b->cls[j].key) | KEY_B(b->cls[j].key)];
+				if (set) known.cls[(*of)++] = class_ref(k, j, b->cls[j].key);
+				else if (!(*of)++) ++made;
 			}
 		}
-	near->n = 0;
-	memset(near->first, 0, sizeof near->first);
-	return most;
+		if (count || set) continue;
+		for (unsigned f = 0; f < 1 << 10; ++f) {
+			if (!n[f]) continue;
+			known.group[groups++] = (Floors){ .first = *put, .floor = f & 0x1FF, .tall = f >> 9 };
+			*put += n[f];
+			n[f] = *put - n[f];
+		}
+	}
+	return made;
+}
+
+static bool known_make(const TileBook *books, int nbooks) {
+	int groups = 0;
+	uint32_t n = 0;
+	for (int k = 0; k < nbooks; ++k) n += (uint32_t)books[k].ncls;
+	for (int p = 0; p < 64; ++p) {
+		known.at[p] = groups;
+		groups += known_phase(books, nbooks, p, true, 0, NULL);
+	}
+	known.at[64] = groups;
+	known.group = malloc(((size_t)groups + 1) * sizeof *known.group);
+	known.cls = malloc(((size_t)n + 1) * sizeof *known.cls);
+	if (!known.group || !known.cls) { known_free(); return false; }
+	n = 0;
+	for (int p = 0; p < 64; ++p) known_phase(books, nbooks, p, false, known.at[p], &n);
+	known.group[groups].first = n & 0x3FFFFF;
+	return true;
+}
+
+/* The pairs that fit a tile, as they are asked for: from distance `from` on
+ * and no further than `most`, which `take`, handed each, gives anew */
+typedef struct {
+	const Want *w;
+	struct { uint64_t must, never; } test[TILE_BOOKS_MOST];   /* by book */
+	int from, most;
+	bool all;   /* none was passed over for `most` */
+	int (*take)(void *ctx, const Fit *f);
+	void *ctx;
+} Asking;
+
+/* A class at distance `far`: its pairs that fit */
+static void ask_class(Asking *q, uint32_t ref, int far) {
+	const Want *w = q->w;
+	int k = ref_book(ref), j = ref_class(ref), pic = -1;
+	const TileBook *b = &w->books[k];
+	uint32_t key = b->cls[j].key;
+	for (int i = b->cls[j].first, end = j + 1 < b->ncls ? b->cls[j + 1].first : b->n; i < end; ++i) {
+		const TileCand *c = &b->cand[i];
+		if (tl_misses(c->mask, q->test[k].must, q->test[k].never) > SLACK || !allowed_pair(w, c)) continue;
+		if (pic < 0) pic = PICTURE_COST * picture_diff(w->cols, w->mine, KEY_A(key), KEY_B(key));
+		int d = far + look_cost(w, c) + pic;
+		if (d < q->from) continue;
+		if (d > q->most) { q->all = false; continue; }
+		if (unplain_there(w, b, c, true) <= w->allowed) q->most = q->take(q->ctx, &(Fit){ c, k, d, pic / PICTURE_COST });
+	}
+}
+
+/* Classes to ask at a distance still ahead, chained by it; one there is no
+ * room for is asked at once */
+#define FAR 63
+#define LATER 512
+_Static_assert(2 * (4 * 4 + 2 + 4 * 1) <= FAR, "the furthest two neighbourhoods are apart (weights)");
+typedef struct { int n; uint16_t first[FAR + 1], next[LATER + 1]; uint32_t ref[LATER + 1]; } Later;
+
+/* A group's classes, its floor `far` from the tile's: the other material on
+ * a panel both have floor on comes on top (distance) */
+static void ask_floor(Asking *q, const Floors *f, const uint8_t *weight, int far, Later *later) {
+	unsigned both = (q->w->oa | q->w->ob) & f->floor;
+	for (uint32_t i = f->first; i < f[1].first; ++i) {
+		uint32_t ref = known.cls[i];
+		unsigned m = both & (q->w->oa ^ ref_a(ref));
+		int d = far + (m ? weight[m & 0x0F] + weight[32 + (m >> 5)] + (m & 0x10 ? 6 : 0) : 0);
+		if (d > q->most) q->all = false;
+		else if (d == far || later->n == LATER) ask_class(q, ref, d);
+		else {
+			later->ref[++later->n] = ref;
+			later->next[later->n] = later->first[d];
+			later->first[d] = (uint16_t)later->n;
+		}
+	}
 }
 
 /* Every pair that fits the tile (its pixels and its middle), from distance
@@ -424,28 +501,40 @@ static int near_take(const Want *w, Nearest *near, const Test *test, int from, i
  * wants none, in no order but that the nearest neighbourhoods come first.
  * False where one was passed over for that. */
 static bool fitting(Want *w, int from, int most, int (*take)(void *ctx, const Fit *f), void *ctx) {
-	static Nearest near;
-	Test test[TILE_BOOKS_MOST];
-	bool all = true;
+	static Later later;
+	static uint16_t next[(1 << 10) + 1];   /* the groups at one distance, from first[] on (0 a chain's end) */
+	uint16_t first[FAR + 1] = { 0 };
+	Asking q = { .w = w, .from = from, .most = most, .all = true, .take = take, .ctx = ctx };
 	want_all(w);
 	for (int k = 0, kface = -1, khang = -1; k < w->nbooks; ++k) {
-		const TileBook *b = &w->books[k];
 		int face, hang;
 		faces_of(w, k, &face, &hang);
 		/* (outlines beside its faces as deep as this map's) */
-		if (face != kface || hang != khang) tl_look_for(&w->look, face, hang, w->g->face, &test[k].must, &test[k].never);
-		else test[k] = test[k - 1];
+		if (face != kface || hang != khang) tl_look_for(&w->look, face, hang, w->g->face, &q.test[k].must, &q.test[k].never);
+		else q.test[k] = q.test[k - 1];
 		kface = face; khang = hang;
-		const uint8_t *weight = weights(w->phase, b->face > TALL_FACE);
-		for (int j = tl_first_class(b, KEY(w->phase, 0, 0)), past = tl_first_class(b, KEY(w->phase + 1, 0, 0)); j < past; ++j) {
-			int d = distance(weight, w->oa, w->ob, b->cls[j].key, most);
-			if (d > most) { all = false; continue; }
-			if (near.n == NEAR_ROOM) most = near_take(w, &near, test, from, most, &all, take, ctx);
-			near_add(&near, d, k, j);
-		}
 	}
-	near_take(w, &near, test, from, most, &all, take, ctx);
-	return all;
+	const uint8_t *weight[2] = { weights(w->phase, false), weights(w->phase, true) };
+	const Floors *group = &known.group[known.at[w->phase]];
+	unsigned floor = w->oa | w->ob;
+	for (int i = 0, n = known.at[w->phase + 1] - known.at[w->phase]; i < n; ++i) {
+		const uint8_t *t = weight[group[i].tall];
+		unsigned x = floor ^ group[i].floor;
+		int d = 2 * (t[x & 31] + t[32 + (x >> 5)]);
+		if (d > most) { q.all = false; continue; }
+		next[i + 1] = first[d];
+		first[d] = (uint16_t)(i + 1);
+	}
+	later.n = 0;
+	memset(later.first, 0, sizeof later.first);
+	for (int d = 0; d <= FAR; ++d) {
+		if (d > q.most) { q.all &= !first[d] && !later.first[d]; continue; }
+		for (int i = first[d]; i; i = next[i]) ask_floor(&q, &group[i - 1], weight[group[i - 1].tall], d, &later);
+		for (int i = later.first[d]; i; i = later.next[i])
+			if (d <= q.most) ask_class(&q, later.ref[i], d);
+			else q.all = false;
+	}
+	return q.all;
 }
 
 /* A tile's nearest pairs as they are kept, by all that tells it from
@@ -466,7 +555,7 @@ static Ranked *ranks;
 /* (a Fit in a word, the nearer the smaller) */
 #define RANK_PIC 7
 _Static_assert(OFF_EDGE_PX < RANK_PIC, "the pixels shown otherwise in three bits");
-_Static_assert(TILE_BOOKS_MOST <= 32, "an area's books in five bits");
+_Static_assert(TILE_BOOKS_MOST <= 32, "an area's books in five bits, a class's too");
 static uint32_t rank_of(const TileBook *books, const Fit *f) {
 	return (uint32_t)f->d << 24 | (uint32_t)(f->pic < RANK_PIC ? f->pic : RANK_PIC) << 21 | (uint32_t)f->book << 16 | (uint32_t)(f->pair - books[f->book].cand);
 }
@@ -491,7 +580,7 @@ static int rank_take(void *ctx, const Fit *f) {
 
 /* The tile's ranking, made where it is not kept yet; NULL where none is. */
 static const Ranked *ranked(Want *w) {
-	if (!ranks || !w->look.view) return NULL;
+	if (!ranks || !w->look.view || !(known.group || known_make(w->books, w->nbooks))) return NULL;
 	uint64_t panels = w->look.id | w->look.panels;
 	uint32_t round = 1u << 31 | (uint32_t)w->single << 20 | (uint32_t)w->field << 19 | (uint32_t)w->pad << 18 | w->ob << 9 | w->oa;
 	uint32_t h = (uint32_t)(panels >> 32) * 0x9E3779B1u ^ (uint32_t)panels * 0x85EBCA77u ^ round * 0xC2B2AE3Du;
@@ -654,6 +743,7 @@ void tl_best_begin(void) {
 void tl_best_end(void) {
 	free(plain_memo);
 	free(ranks);
+	known_free();
 	plain_memo = NULL;
 	ranks = NULL;
 }
