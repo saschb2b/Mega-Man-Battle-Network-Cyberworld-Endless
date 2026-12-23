@@ -8,7 +8,8 @@
 #include <stdbool.h>
 
 #define RATE 48000
-#define ECHO 4096        /* the room, about 85 ms of it */
+#define ECHO 4096        /* the room, about 85 ms of it, */
+#define KEPT 1024.f      /* ... in whole numbers of a 1024th: half a float's memory */
 
 static SDL_atomic_t want;
 
@@ -21,7 +22,7 @@ static struct {
 	uint32_t chance;
 	float hall;          /* how many clap, 0-1, on its way to what is asked */
 	Side side[2];
-	float room[2][ECHO];
+	int16_t room[2][ECHO];
 	int at;
 	int whistle;         /* somebody's whistle: samples of it left, */
 	float phase;
@@ -86,10 +87,10 @@ void applause_mix(int16_t *out, int frames, int gain) {
 		if (!A.whistle && ask > 0.9f && chance() < 0.55f / RATE) A.whistle = WHISTLE;
 		w = whistle();
 		for (int s = 0; s < 2; ++s) {
-			float *room = A.room[s];
+			int16_t *room = A.room[s];
 			float v = clap(&A.side[s], rate) * loud + w * (s ? 0.7f : 1);
-			v += 0.34f * room[(A.at - 1733 - 211 * s) & (ECHO - 1)] + 0.22f * room[(A.at - 3541 + 307 * s) & (ECHO - 1)];
-			room[A.at] = v;
+			v += (0.34f * room[(A.at - 1733 - 211 * s) & (ECHO - 1)] + 0.22f * room[(A.at - 3541 + 307 * s) & (ECHO - 1)]) / KEPT;
+			room[A.at] = (int16_t)(KEPT * SDL_clamp(v, -31, 31));
 			int o = out[2 * f + s] + (int)(v * 3400 * (float)gain / 256);
 			out[2 * f + s] = (int16_t)(o > 32767 ? 32767 : o < -32768 ? -32768 : o);
 		}

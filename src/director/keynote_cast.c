@@ -216,13 +216,13 @@ static uint16_t shade(int light) {
 static void again(const Actor *a, int to) {
 	uint8_t b[4];
 	put32(b, a->at + (uint32_t)to);
-	emu_write(a->at + AGAIN, b, sizeof b);
+	emu_write_data(a->at + AGAIN, b, sizeof b);
 }
 
 void cast_dress(int who, int list, int sprite) {
 	Actor *a = &cast[who];
 	const uint8_t b[2] = { (uint8_t)sprite, (uint8_t)(list * 4) };
-	emu_write(a->at + DRESS + 1, b, sizeof b);
+	emu_write_data(a->at + DRESS + 1, b, sizeof b);
 	again(a, DRESS);
 	a->dressing = 2;
 	a->look = 0;
@@ -309,7 +309,7 @@ void cast_frame(void) {
 		put16(s + 11, (uint16_t)(a->z + off_floor(a)));
 		s[13] = 0x10;
 		s[14] = 1;
-		emu_write(a->at + LOOP, s, sizeof s);
+		emu_write_data(a->at + LOOP, s, sizeof s);
 		if (a->look && (a->beam <= 0 || a->beam > 1 + BEAM_RISE)) look_sprite_paint(object(a), a->look - 1);
 		if (a->dressing && !--a->dressing) again(a, LOOP);
 	}

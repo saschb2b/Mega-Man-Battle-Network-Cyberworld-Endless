@@ -24,7 +24,22 @@ enum { W = HALL_SCREEN_W, H = HALL_SCREEN_H, INKS = HALL_SCREEN_INKS };
 /* BN6's own PET, as its corner of the picture shows it (docs/rom/pet-and-second-screen.md): 2 x 4 tiles and their colours */
 enum { PET_ART = 0x6BEC6C, PET_COLOURS = 0x6BEA6C, PET_W = 16, PET_H = 19 };
 
-static uint32_t px[H * W];
+static uint32_t *px, *under;   /* the slide, and what a thing drawn on it stands on */
+static uint8_t *out, *before;  /* its colours' numbers, and the slide's before it */
+
+bool slides_open(void) {
+	px = calloc(H * W, 2 * sizeof *px + 2);
+	if (!px) return false;
+	under = px + H * W;
+	out = (uint8_t *)(under + H * W);
+	before = out + H * W;
+	return true;
+}
+
+void slides_close(void) {
+	free(px);
+	px = NULL;
+}
 
 /* ---- the picture's colours ---- */
 
@@ -35,7 +50,6 @@ static int apart(uint16_t a, uint16_t b) {
 }
 
 static void show(void) {
-	static uint8_t out[H * W];
 	uint16_t ink[INKS] = { 0 };
 	int n = 0;
 	for (int i = 0; i < H * W; ++i) {
@@ -49,7 +63,10 @@ static void show(void) {
 		}
 		out[i] = (uint8_t)at;
 	}
-	hall_screen(out, ink);
+	hall_screen(out, before, ink);
+	uint8_t *last = before;
+	before = out;
+	out = last;
 }
 
 /* ---- its pieces ---- */
@@ -134,11 +151,10 @@ void keynote_pet(int x, int y) { rom_tiles(PET_ART, PET_COLOURS, x, y, 2, 4, 0);
 
 /* The PET, twice its size; `bluer`: 0 to 256, what was not blue in its blue gone */
 static void pet(int t, int bluer) {
-	static uint32_t under[H * W];
 	int up = (256 - eased(t, 14)) * 40 / 256, x = 16;
 	blue();
 	for (int r = 26; r > 0; r -= 3) fill_rect(x + PET_W - r, 29 - r, 2 * r, 2 * r, rgba(120, 190, 255, 14));
-	memcpy(under, px, sizeof under);
+	memcpy(under, px, H * W * sizeof *under);
 	rom_tiles_scaled(PET_ART, PET_COLOURS, x, 29 - PET_H + up, 2, 4, 2);
 	for (int i = 0; bluer && i < H * W; ++i) {
 		uint32_t c = px[i], r = c >> 24, g = c >> 16 & 255, b = c >> 8 & 255;
@@ -335,6 +351,7 @@ static void price(int t, bool gone) {
 }
 
 void slide_draw(Slide s, int t) {
+	if (s == SLIDE_NONE && t) return;   /* (dark since its first frame) */
 	gfx_draw_into(px, W, H, W * 4);
 	fill_rect(0, 0, W, H, BLACK);
 	switch (s) {

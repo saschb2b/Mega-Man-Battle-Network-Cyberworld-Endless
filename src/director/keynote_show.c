@@ -11,6 +11,7 @@
 #include "gamecall.h"
 #include "gfx.h"
 #include "hall_map.h"
+#include "keynote_slides.h"
 #include "keynote_state.h"
 #include "keynote_words.h"
 #include "lab_battle.h"
@@ -48,8 +49,8 @@ static bool make_hall(void) {
 }
 
 bool keynote_open(void) {
-	if (S.state != OFF || !lab_battle_keep()) return false;
-	rom_undo_begin();
+	if (S.state != OFF || !rom_undo_begin()) return false;
+	if (!lab_battle_keep()) { rom_undo_end(); return false; }
 	S = (__typeof__(S)){ .state = DIMS, .hint = HINT };
 	return true;
 }
@@ -73,7 +74,7 @@ static bool on_the_map(void) {
 
 static bool go_in(void) {
 	if (!map_free() && !on_the_map()) return false;
-	if (!make_hall()) return false;
+	if (!slides_open() || !make_hall()) return false;
 	emu_warp(HALL_GROUP, HALL_NUMBER, HALL_AWAY_X, HALL_AWAY_Y, 0);
 	keynote_begin();
 	return true;
@@ -84,6 +85,7 @@ void director_keynote_end(void) {
 	bool went = S.state > DIMS;
 	S = (__typeof__(S)){ .over = P.frame };
 	if (went) keynote_over();
+	slides_close();
 	emu_sync();
 	rom_undo_end();
 	lab_battle_put("the keynote's hall gone");

@@ -463,6 +463,12 @@ void emu_write(uint32_t a, const void *data, size_t len) {
 	emu_write_audio(a, data, data, len);
 }
 
+void emu_write_data(uint32_t a, const void *data, size_t len) {
+	bool code = rom_written;
+	emu_write(a, data, len);
+	rom_written = code;
+}
+
 void emu_write_audio(uint32_t a, const void *data, const void *shared, size_t len) {
 	const uint8_t *p = data;
 	claims_note(a, (uint32_t)len);

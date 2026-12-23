@@ -15,7 +15,7 @@ typedef struct { uint32_t at; uint8_t was[PAGE]; } Page;
 
 static struct {
 	bool on, short_of_memory;
-	uint8_t kept[PAGES / 8 + 1];
+	uint8_t *kept;   /* a bit a page */
 	Page *pages;
 	int n, room;
 	uint32_t hash;   /* the ROM copy's as the visit began, for the debug line */
@@ -31,11 +31,14 @@ static uint32_t rom_hash(void) {
 	return h;
 }
 
-void rom_undo_begin(void) {
-	if (U.on) return;
+bool rom_undo_begin(void) {
+	if (U.on) return true;
 	memset(&U, 0, sizeof U);
+	U.kept = calloc(PAGES / 8 + 1, 1);
+	if (!U.kept) return false;
 	U.on = true;
 	if (emu_debug_on()) U.hash = rom_hash();
+	return true;
 }
 
 static bool keep(uint32_t at) {
@@ -81,6 +84,8 @@ bool rom_undo_end(void) {
 	if (emu_debug_on()) fprintf(stderr, "rom undo: %d pages put back, the ROM copy %08x, then %08x\n", U.n, (unsigned)U.hash, (unsigned)rom_hash());
 	if (U.short_of_memory) fprintf(stderr, "rom undo: out of memory, some of the ROM copy is not as it was\n");
 	free(U.pages);
+	free(U.kept);
 	U.pages = NULL;
+	U.kept = NULL;
 	return !U.short_of_memory;
 }

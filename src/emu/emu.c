@@ -562,6 +562,8 @@ void emu_write(uint32_t a, const void *data, size_t len) {
 	emu_write_audio(a, data, data, len);
 }
 
+void emu_write_data(uint32_t a, const void *data, size_t len) { emu_write(a, data, len); }
+
 void emu_write_audio(uint32_t a, const void *data, const void *shared, size_t len) {
 	const uint8_t *p = data;
 	wait_frame();

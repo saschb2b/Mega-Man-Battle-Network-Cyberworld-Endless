@@ -22,17 +22,21 @@ enum { TILE = 64, TILES_MAX = 760 };   /* (the chat box's own tiles start where 
 enum { SCREEN_TW = HALL_SCREEN_W / 8, SCREEN_TH = HALL_SCREEN_H / 8 };
 enum { COLOURS = HALL_INKS + HALL_SCREEN_INKS, SCREEN_INK = HALL_INKS };   /* its colours, then the screen's: none past 207 (the chat box's) */
 
+/* Where the benches' backs and the posts are in front: along each row and past its end, as deep as its seats and a step
+ * before them */
+enum { BEHIND_DEEP = 3, BEHIND_MAX = 2 * HALL_ROWS * BEHIND_DEEP * 30 };
+
 typedef struct {
 	HallPicture pic;
 	uint8_t tiles[TILES_MAX][TILE];
 	uint16_t bucket[1024], next[TILES_MAX];   /* tiles by their hash: chains of their numbers, 0 the end */
 	uint16_t map[2][CELLS];
+	CoordCell behind[BEHIND_MAX];
 	int ntiles;
 	bool full;
 } Hall;
 
 static struct { uint16_t c[HALL_INKS]; uint8_t light[HALL_INKS]; int n; } inks;   /* the room's, as it stands */
-static uint8_t shown[SCREEN_TW * SCREEN_TH][TILE];
 
 /* ---- the tiles ---- */
 
@@ -65,7 +69,6 @@ static void cut(Hall *h) {
 	static const uint8_t empty[TILE];
 	h->ntiles = 1 + SCREEN_TW * SCREEN_TH;   /* (tile 0 clear, then the screen's own, each its own) */
 	memset(h->tiles[1], SCREEN_INK, (size_t)(h->ntiles - 1) * TILE);
-	memset(shown, SCREEN_INK, sizeof shown);
 	for (int i = 0; i < 2 * CELLS; ++i) {
 		int cx = i % TW, cy = i % CELLS / TW, sx = cx - HALL_SCREEN_X / 8, sy = cy - HALL_SCREEN_Y / 8;
 		uint8_t t[TILE];
@@ -117,12 +120,7 @@ static bool write_room(const Hall *h, uint32_t desc) {
 /* The player's own few cells, out of the picture: no one else is stopped by a wall */
 static bool waiting_place(int cx, int cy) { return abs(8 * cx + 4 - HALL_AWAY_X) < 24 && abs(8 * cy + 4 - HALL_AWAY_Y) < 24; }
 
-/* Where the benches' backs and the posts are in front: along each row and past its end, as deep as its seats and a step
- * before them */
-enum { BEHIND_DEEP = 3, BEHIND_MAX = 2 * HALL_ROWS * BEHIND_DEEP * 30 };
-
-static bool walls(uint32_t slot) {
-	static CoordCell behind[BEHIND_MAX];
+static bool walls(CoordCell *behind, uint32_t slot) {
 	int n = 0;
 	for (int i = 0; i < 2 * HALL_ROWS; ++i) {
 		const HallRow *r = &hall_rows[i / 2];
@@ -140,7 +138,7 @@ bool hall_map_install(const NpcList *npcs) {
 	Hall *h = calloc(1, sizeof *h);
 	bool ok = h && area_src_slots(HALL_GROUP, HALL_NUMBER, &desc, &coord) && hall_draw(&h->pic);
 	if (ok) cut(h);
-	ok = ok && !h->full && write_room(h, desc) && walls(coord) && mapslot_install(HALL_GROUP, HALL_NUMBER, npcs, NULL, 0);
+	ok = ok && !h->full && write_room(h, desc) && walls(h->behind, coord) && mapslot_install(HALL_GROUP, HALL_NUMBER, npcs, NULL, 0);
 	if (ok) {
 		memcpy(inks.c, h->pic.ink, sizeof inks.c);
 		memcpy(inks.light, h->pic.light, sizeof inks.light);
@@ -170,16 +168,17 @@ void hall_lights(int house, int stage_light, int spot) {
 	emu_write(BN6_BG_PALETTE, b, (size_t)(2 * inks.n));
 }
 
-void hall_screen(const uint8_t *pixels, const uint16_t *of) {
+void hall_screen(const uint8_t *pixels, const uint8_t *was, const uint16_t *of) {
 	uint8_t b[2 * HALL_SCREEN_INKS];
 	for (int i = 0; i < HALL_SCREEN_INKS; ++i) put16(b + 2 * i, of[i]);
 	emu_write(BN6_BG_PALETTE + 2 * SCREEN_INK, b, sizeof b);
 	for (int i = 0; i < SCREEN_TW * SCREEN_TH; ++i) {
+		const int at = i / SCREEN_TW * 8 * HALL_SCREEN_W + i % SCREEN_TW * 8;
 		uint8_t t[TILE];
-		for (int k = 0; k < TILE; ++k)
-			t[k] = (uint8_t)(SCREEN_INK + pixels[(i / SCREEN_TW * 8 + k / 8) * HALL_SCREEN_W + i % SCREEN_TW * 8 + k % 8]);
-		if (!memcmp(t, shown[i], TILE)) continue;
-		memcpy(shown[i], t, TILE);
+		int y = 0;
+		while (y < 8 && !memcmp(pixels + at + y * HALL_SCREEN_W, was + at + y * HALL_SCREEN_W, 8)) ++y;
+		if (y == 8) continue;
+		for (int k = 0; k < TILE; ++k) t[k] = (uint8_t)(SCREEN_INK + pixels[at + k / 8 * HALL_SCREEN_W + k % 8]);
 		emu_write(0x06000000u + (uint32_t)(1 + i) * TILE, t, TILE);
 	}
 }

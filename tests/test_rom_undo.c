@@ -13,14 +13,13 @@
 #include "emu.h"
 #include "free_space.h"
 #include "free_space_watch.h"
-#include "hall_map.h"
 #include "rom_undo.h"
 
 static int failures;
 #define CHECK(cond, ...) do { if (!(cond)) { ++failures; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
 
 #define HALL FREE_KEYNOTE_HALL
-#define EDGE (FREE_KEYNOTE_HALL + HALL_WALLS)   /* (the hall's tiles' end, its walls' start) */
+#define EDGE FREE_NO_MYSTERY   /* (where FREE_CALL_RETURN ends, in the middle of a page) */
 #define RAM 0x02030000u
 
 /* (rom_undo.c's debug line is the game's) */
@@ -36,7 +35,7 @@ int rom_undo_checks(void) {
 	uint32_t code = emu_read32(0x080000D0);
 	emu_read_bytes(HALL + 0x1000, back, sizeof back);
 
-	rom_undo_begin();
+	CHECK(rom_undo_begin(), "no memory for a visit");
 	emu_write32(HALL + 0x10, 0xAAAAAAAA);
 	emu_write8(HALL + 0x11, 0xBB);
 	emu_write32(HALL + 0x10, 0xCCCCCCCC);

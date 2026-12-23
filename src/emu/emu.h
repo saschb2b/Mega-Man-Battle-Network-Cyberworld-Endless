@@ -135,6 +135,10 @@ uint32_t emu_read32(uint32_t addr);
 void emu_write8(uint32_t addr, uint8_t v);
 void emu_write32(uint32_t addr, uint32_t v);
 void emu_write(uint32_t addr, const void *data, size_t len);
+/* ... what the game reads there and never runs, an NPC's script moved every
+ * frame: on gpSP the translated code stands, which any other write into the
+ * ROM copy drops, and making it anew takes a PSP two frames' time */
+void emu_write_data(uint32_t addr, const void *data, size_t len);
 /* A local soundtrack may differ between editions. Record the shared row
  * for both link cores, or NULL for data only the local row points to. */
 void emu_write_audio(uint32_t addr, const void *data, const void *shared, size_t len);

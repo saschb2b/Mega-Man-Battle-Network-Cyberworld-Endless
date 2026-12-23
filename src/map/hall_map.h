@@ -42,9 +42,9 @@ enum { HALL_LIT = 256 };
 void hall_lights(int house, int stage, int spot);
 
 /* The screen over the stage: HALL_SCREEN_W x HALL_SCREEN_H pixels, each 0
- * to HALL_SCREEN_INKS - 1 of `inks` (BGR555); the tiles that changed are
- * written */
+ * to HALL_SCREEN_INKS - 1 of `inks` (BGR555); the tiles that changed since
+ * the picture before it, `was` (all 0 as the hall is made), are written */
 enum { HALL_SCREEN_W = 128, HALL_SCREEN_H = 56, HALL_SCREEN_INKS = 64 };
-void hall_screen(const uint8_t *pixels, const uint16_t *inks);
+void hall_screen(const uint8_t *pixels, const uint8_t *was, const uint16_t *inks);
 
 #endif

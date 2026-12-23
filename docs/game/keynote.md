@@ -147,4 +147,8 @@ before and after from Lan's room, from Lan's HP and from a layer
 (`CYBERWORLD_EMU_DEBUG`). By eye on whole 240 by 160 frames of every
 scene.
 
+The PSP build in PPSSPP continued a run, opened the mail with the
+capsule's button and played the show to its last scenes at its pace
+([The PSP and the DS](../engine/emulation/psp-and-ds.md)).
+
 Not on a device yet, and not with a Japanese cartridge.

@@ -241,6 +241,16 @@ translated code each frame. Of 508 samples, 19 fell below 50 fps
 including loads and none below 21. These are emulator measurements.
 Hardware timing still needs checking.
 
+Bytes that change every frame and are never run go in with
+`emu_write_data` (`src/emu/emu.h`), which leaves the translations
+standing. SciLab's [keynote](../../game/keynote.md) moves its cast by NPC
+scripts written anew each frame. With the plain write BN6's frame took
+20 to 42 ms of PPSSPP's count on 23 December 2026, 14 to 59 frames a
+second were shown and the sound broke up. With this one the frame takes
+9.4 to 13.2 ms and the show keeps its pace: 60 frames shown while the
+screen over the stage is dark, 29 to 60 with a slide moving on it. The
+sound still runs dry for two seconds, in the scene that fast forwards.
+
 ## The DS
 
 No GBA core runs on a DS, and none was built for one. A DS's ARM9 runs at
