@@ -1,6 +1,7 @@
 /* claims.h: the installers' bytes, a list of ranges by who wrote them,
  * each new range looked for among the others'. */
 #include "claims.h"
+#include "lean.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -123,13 +124,13 @@ static bool claim(const char *who, uint32_t at, uint32_t end) {
 bool claims_note(uint32_t at, uint32_t len) {
 	const char *who = current();
 	if (!who || !len) return true;
-	return claim(who, at, at + len);
+	return LEAN_NO_CLAIMS || claim(who, at, at + len);
 }
 
 bool claims_hook(uint32_t at) {
 	const char *who = current();
 	at &= ~1u;
-	return claim(who ? who : CLAIMS_HOOKS, at, at + 2);
+	return LEAN_NO_CLAIMS || claim(who ? who : CLAIMS_HOOKS, at, at + 2);
 }
 
 const char *claims_who(uint32_t at) {

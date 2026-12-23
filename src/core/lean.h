@@ -59,6 +59,13 @@
  * does not fit: 1 MB as a map is made, 200 KB always */
 #define LEAN_SMALL_TABLES (LEAN_LEVEL >= 2)
 
+/* ---- a developer's checks ---- */
+
+/* the bytes each installer writes are not kept to find two of them over
+ * each other's: half a second of every start and 64 KB. The other builds
+ * keep them, with the same ROMs and the same installers */
+#define LEAN_NO_CLAIMS (LEAN_LEVEL >= 2)
+
 /* ---- what only the network needs ---- */
 
 /* the installs' record, which the Arena's cores read: 2 MB, kept for a
