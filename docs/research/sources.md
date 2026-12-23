@@ -1267,6 +1267,22 @@ cartridge. Both are the project's own drawings, no picture copied.
   [DS cards](https://commons.wikimedia.org/wiki/File:Nintendo_game_cards.jpg)
   and [one beside a 3DS's](https://commons.wikimedia.org/wiki/File:Nintendo-3ds-ds-cartridge.jpg).
 
+## Two MegaMen, and the series' endings (23 December 2026)
+
+For [both of them](../game/both-of-them.md), the plan for what comes of
+the second MegaMan. Read on Wikipedia, not checked in the games' scripts.
+
+- **[Mega Man Battle Network 3](https://en.wikipedia.org/wiki/Mega_Man_Battle_Network_3)**:
+  "In an attempt to allow Lan to escape, MegaMan overloads, sacrificing
+  his own life to save Lan." Dr. Hikari "manages to find and recover
+  MegaMan during a salvage operation of the affected network location,
+  and is finally able to revive him."
+- **[Mega Man Battle Network 6](https://en.wikipedia.org/wiki/Mega_Man_Battle_Network_6)**,
+  on Colonel and Iris: Wily "planted a program forbidding these Navis to
+  merge by having them explode if they were ever to do so." At the end
+  "instead of separating, they sacrifice themselves to destroy the
+  Cybeast once and for all".
+
 ## The games BN6 plays on its maps (23 December 2026)
 
 For [the doodads' audit](../multirom/doodads.md) and

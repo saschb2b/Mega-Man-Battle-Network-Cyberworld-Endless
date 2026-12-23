@@ -517,7 +517,9 @@ and can never block the walk.
   own battles.
 - **Layer 22.** The delay falls to six frames. The other MegaMan asks if
   he can come home too. He turns to hear Lan's promise, even if the data
-  broke or the player got here without a virus fight. A first ordinary
+  broke or the player got here without a virus fight. The profile keeps
+  the promise, and [at home MegaMan asks about it](../base-camp.md#what-is-heard-at-home).
+  What it could lead to is [a plan](../both-of-them.md). A first ordinary
   fight here takes the family's pincer where one fits. The guardian
   keeps its own battle.
 - **The second Nest.** Dad picks up a signal from the core. Lan asks

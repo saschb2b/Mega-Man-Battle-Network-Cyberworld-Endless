@@ -160,6 +160,7 @@ static void hp_greeting(void) {
 	} else if (!talk_start(D.home ? arrival_words() : home_hp_words(profile.hp_taught), FACE_MEGAMAN)) return;
 	if (D.home) D.intro_said = true;
 	else D.hp_said = true;
+	if (D.home && !D.home_back) home_words_said();
 	if (introduce) profile.heard |= HEARD_ARCHIVE;
 	if (teach) profile.hp_taught = 1;
 	if (introduce || teach) profile_save();

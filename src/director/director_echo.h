@@ -10,6 +10,7 @@
 #include "foes.h"
 
 #define ECHO_STEPS 24
+#define ECHO_PROMISE (CYCLE_LAYERS + 3)   /* the layer on which he asks whether he can come home, too, and Lan gives his word */
 typedef struct { int8_t x, y; uint8_t face; } EchoStep;
 typedef struct { uint16_t stage, hp; } EchoRescue;
 typedef struct {

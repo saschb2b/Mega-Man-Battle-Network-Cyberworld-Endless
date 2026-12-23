@@ -2,6 +2,7 @@
 
 * [The core loop, reviewed](core-loop.md) - The core loop reviewed in October 2026 with the game-design skill, a team of six analysts, a devil's advocate and the players' own statistics: what works, what it lacks, what has grown, the next evolution's phases, what it freezes and the owner's decisions.
 * [Base camp](base-camp.md) - Dr. Hikari's night crew at SciLab, seen between Lan's dives: the night the Net was copied, why he calls his two boys, what he watches while they're down there, and a short net whose end opens the endless one.
+* [Both of them](both-of-them.md) - A plan for the chapter after Dr. Hikari's promise that both MegaMen are coming home: Lan's friends bring the second one up, Lan tells the two apart, and he finds a place of his own and a reason to go back down.
 * [How an event grows](event-playbook.md) - A proposal for making a decision on one dive matter hours later, with a playbook for new events and a first experiment at the Virus Battler's practice court.
 * [Games for a layer's floor](field-games.md) - Proposals of 23 December 2026 for the ten games BN6 plays on its maps and the props around them: lookouts in place of random battles, spirits cleared with counted strikes, a train past a layer, a Cross as its Navi's class, the beast's trail through a net, and two short stories from BN4 and BN5.
 * [By the Ducks](by-the-ducks.md) - Lan meets Mayl at the LevBus and visits both groups of school friends, bringing their Navis to the NetCafe.

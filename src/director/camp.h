@@ -67,6 +67,13 @@ void camp_story_called(int call);
 /* Home, the run saved there and its words said: the scene of the visit,
  * once; true where one begins. */
 bool camp_story_home(void);
+/* Lan has promised the other MegaMan to come and get him (echo_words.c,
+ * the endless net's layer 22): the profile keeps it, for what comes of it
+ * (docs/game/both-of-them.md). The first time home after that MegaMan asks
+ * about him (home_words.c): whether it is due, and that he did. */
+void camp_story_promised(void);
+bool camp_story_asks(void);
+void camp_story_asked(void);
 /* The run just ended, by a deletion or on the short net's last exit: true
  * where a scene comes before the title's summary. After a deletion the
  * game is booted again for it first (director.h's director_camp_boots). */

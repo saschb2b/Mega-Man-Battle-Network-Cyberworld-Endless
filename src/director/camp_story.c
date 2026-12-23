@@ -19,6 +19,7 @@
 #define DEEPER_HEARD  1u    /* profile.story's first bit, no scene's: Dad's call before the endless net */
 #define TRUSTED       3     /* friendship.close: he waits for Lan in town, his own job next (friends.h) */
 #define DEEP_MOVES    10    /* the endless net's layer from which the second signal is seen moving */
+enum { PROMISED = 29, ASKED };     /* ... and its last two, no scenes' either: what Lan promised the other MegaMan, and MegaMan asked about it */
 enum { EVENING = 2, NIGHT = 3 };   /* home_hour's; the last, before a Nest, has him home for dinner (mom.h) */
 
 static bool core_due;       /* a deletion's scene waits for the core booted again */
@@ -85,6 +86,21 @@ int camp_story_call(void) {
 void camp_story_called(int call) {
 	if (call != TOWN_CALL_DEEPER) return;
 	profile.story |= DEEPER_HEARD;
+	profile_save();
+}
+
+/* ---- the promise ---- */
+
+void camp_story_promised(void) {
+	if (told(PROMISED)) return;
+	profile.story |= 1u << PROMISED;
+	profile_save();
+}
+
+bool camp_story_asks(void) { return told(PROMISED) && !told(ASKED); }
+
+void camp_story_asked(void) {
+	profile.story |= 1u << ASKED;
 	profile_save();
 }
 

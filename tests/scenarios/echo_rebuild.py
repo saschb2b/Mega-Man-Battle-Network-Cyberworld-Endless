@@ -111,8 +111,9 @@ MANY = {
         # The voice on the line changes sides before the field projection turns.
         ('expect', 'echoface=copy'), ('repeat', 'press A; wait 14', 'echoface=normal', 12),
         ('expect', 'echovoice=recorded'), ('repeat', 'press A; wait 14', 'echoface=copy', 12),
-        ('repeat', 'press A; wait 14', 'echovoice=live', 30), ('expect', 'echoface=normal'), *ARRIVE,
+        ('repeat', 'press A; wait 14', 'echovoice=live', 30), ('expect', 'echoface=normal'), ('expect', 'story=0'), *ARRIVE,
         ('expect', 'echovoice=none'), ('expect', 'battles=0'),
+        ('expect', 'story=20000000'),   # (Lan's word, kept: base_camp.py's `where-will-he-sleep`)
     ]),
     'which-two': dict(START=START.replace('depth 20', 'depth 39'), STEPS=[
         ('until', 'echovoice=recorded', 1200), ('expect', 'echo=trace'),

@@ -184,6 +184,10 @@ bool chips_all_star(void) { return run_all_star(); }
  * guardian is the run's pick) */
 int run_dress(int biome) { return biome; }
 int run_guardian(int biome) { return run.boss_order[biome]; }
+/* (what Lan promised the other MegaMan, camp_story.c: home_words.c asks) */
+static bool promised_him;
+bool camp_story_asks(void) { return promised_him; }
+void camp_story_asked(void) { promised_him = false; }
 /* Two dark forks when enabled, to test that the radio roll keeps off them. */
 bool run_dark_act(int act) { return run_extra(EXTRA_LIBERATION) && (act == 2 || act == 3); }
 static uint32_t rng_s = 1;
@@ -2464,6 +2468,15 @@ static void test_home_words(void) {
 				if (ways >= 2) check_talk(what, home_words("TomahawkMan", ways, false, true));
 			}
 		}
+	/* (the other MegaMan is promised a way home: asked about once, last of all that is said) */
+	run.mode = RUN_ENDLESS;
+	run.depth = CYCLE_LAYERS + 4;
+	promised_him = true;
+	const char *asks = home_words("TomahawkMan", 3, true, true);
+	check_talk("home after the promise", asks);
+	CHECK(strlen(asks) > 9 && !strcmp(asks + strlen(asks) - 9, "@M ...Me."), "MegaMan's question ends what is said at home: %s", asks);
+	home_words_said();
+	CHECK(!strstr(home_words("TomahawkMan", 3, true, true), "...Me."), "MegaMan asks once");
 	for (int b = 0; b < BIOME_COUNT; ++b) {
 		check_talk("a special route's portal", home_port_words(b, 0, b == BIOME_UNDERNET, false, true, 0));
 		check_talk("a special route's portal, a guardian known", home_port_words(b, 3, false, false, true, 0));

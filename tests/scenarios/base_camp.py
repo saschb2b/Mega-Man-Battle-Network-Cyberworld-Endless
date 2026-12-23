@@ -20,6 +20,7 @@ NEEDS = ('bn4', 'bn5')
 ROOM = 'CYBERWORLD_STATE_POS=1 --scene town --seed 2 --dev story=99'
 OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, TWO_SIGNALS = range(1, 8)
 FOR_GUTS = 11
+PROMISED, ASKED = 29, 30   # (no scenes: what Lan promised the other MegaMan, and MegaMan's question about it)
 FREE = ('until', 'held=none', 900)
 
 
@@ -222,6 +223,17 @@ MANY = {
     'home-the-night-before-the-nest': visit(LAST_NIGHT, 9, OPENING, FIRST_HOME, LATE, guards='The night before the Nest: the third time he asks'),
     'home-from-the-endless-net': visit(TWO_SIGNALS, 3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, setup='endless',
                                        guards="The endless net's first act won: two signals on the wall"),
+    'where-will-he-sleep': dict(
+        GUARDS="On the endless net's layer 22 Lan promises the other MegaMan to come and get him: the profile keeps it, and MegaMan asks about "
+               "him the first time home.",
+        START=home(22, setup='endless') + ',god,hp=1000', STEPS=[
+            ('until', 'exitpad=open', 9000),
+            ('expect', f'story={told(PROMISED):x}'),
+            ('until', 'where=town', 3000),
+            ('until', "place=Lan's HP", 900),
+            ('until', f'story={told(PROMISED, ASKED):x}', 1500),
+            ('expect', 'chat=open'),
+        ]),
     'he-calls-home': dict(
         GUARDS="The evening he rings Lan's mother up and says that both of them are fine: at home she has had the call, and asks why he did.",
         NEEDS=NEEDS, START=in_the_hp(2, OPENING, FIRST_HOME), STEPS=heard(LATE) + [

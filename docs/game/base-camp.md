@@ -60,6 +60,8 @@ takes him for his own.
 >
 > **Dr. Hikari** · ...Both. They're both coming home.
 
+What comes of that promise is [a plan of its own](both-of-them.md).
+
 Nobody at the camp ever says what's going on. They say what they see on
 the wall. The player, who has just been down there, can put it together
 before they do.
@@ -168,6 +170,17 @@ Then it's dinner time in Lan's house, and [he's there](../world/home/mom.md#the-
 Before the endless net's Nest it's the same: "They're both coming home",
 and he walks out past them. So nothing else is told on those two nights.
 A friend's scene waits for the next visit.
+
+MegaMan has a question of his own. On the endless net's layer 22 Lan
+[gives the other MegaMan his word](progression/structure.md#the-last-command)
+that he'll come and get him. The first time home after that it's the last
+thing MegaMan says as he comes in, once.
+
+> **MegaMan** · ...Where's he going to sleep?
+>
+> **Lan** · Who?
+>
+> **MegaMan** · ...Me.
 
 ## The short net's end
 
@@ -305,17 +318,23 @@ been told. The [state's words](../devtools/scenarios.md#the-screens-lines)
 name the scene, its beat, its place and the line in the box.
 
 `tests/scenarios/base_camp.py` plays the opening told, skipped, quit and
-looked back on, the homecomings, the deletion, and the ending won once,
-twice, by a veteran, skipped and quit.
+looked back on, the homecomings, the dinner, a friend's scene that waits
+for the next visit, the promise, the deletion, and the ending won once,
+twice, by a veteran, skipped and quit. `tests/test_core.c` checks that
+every line fits its box.
 
-Measured on 23 December 2026 on the development laptop:
+Measured on 23 December 2026 on the development laptop, each scene filmed
+from its first frame to its last:
 
+- **Length:** the opening lasts 3:18 at a reader's pace. Fast forward
+  works in it as on a layer, and its mark stands under START's hint.
 - **The ending's own pictures** take 0.41 ms a frame while he aims and
   0.71 ms in the fall. They're made beforehand, in 122 steps of at most
   1.31 ms.
 - **Flashing:** no part of the picture flashes more than three times a
-  second in the shot, the fall or the title's arrival.
-- **Sound:** the loudest sample is 24,868 of 32,767. Nothing clips.
+  second in any scene.
+- **Sound:** the loudest sample is 27,701 of 32,767 in the opening and
+  24,868 in the ending. Nothing clips.
 
 ## Open
 
