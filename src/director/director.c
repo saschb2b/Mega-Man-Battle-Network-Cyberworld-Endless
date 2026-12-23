@@ -123,18 +123,7 @@ bool director_on_map(void) { return D.active && on_map(); }
 
 bool director_field_walk(void) { return emu_ready() && on_map(); }
 
-void director_stop(void) { crosstalk_stop(); D.active = false; }
-
-/* Into the Undernet or the Secret Area: MegaMan jacks out as on a warp pad,
- * and into the side layer built meanwhile. */
-static void enter_side_layer(void) {
-	note_folder_codes();
-	home_jobs_layer_left();
-	if (!new_layer(true)) return;
-	D.warping = true;
-	D.checkpoint = true;
-	emu_warp_out();
-}
+void director_stop(void) { crosstalk_stop(); leave_forget(); D.active = false; }
 
 /* A Yes in a layer's choice: a challenge battle, or into a side layer. */
 static bool act_on_choices(void) {
@@ -171,8 +160,7 @@ static bool act_on_choices(void) {
 			flag_set(LAYER_DUEL_CALLED_FLAG);
 			return true;
 		case OBJ_SECRET_GATE:
-			run.side_kind = LAYER_SECRET;
-			enter_side_layer();
+			leave_by_gate();
 			return true;
 		case OBJ_COPY:
 			/* (the Glitch layer's copy, docs/game/glitch-layer.md) */
@@ -223,21 +211,14 @@ static bool act_on_choices(void) {
  * MegaMan's step on it does. A dark layer in its place is that same warp,
  * the choice kept for the layer it builds (run.dark_taken). The Undernet's
  * or the Glitch layer in its place is a side layer at the second layer's
- * depth, built while he jacks out, this layer left for good; its exit
- * leads to the guardian's layer. */
+ * depth (leave_to_side). */
 static void exit_flag(bool entered);
-static void run_left(void);
 static bool act_on_fork(void) {
 	int side = ALT_NONE;
 	switch (fork_layer_frame(&side)) {
 	case FORK_SIDE:
 		if (side != ALT_DARK) {
-			run_left();
-			runlog_layer_left(D.battles, D.objs.guardian.navi);
-			run.depth++;
-			if (side == ALT_CROSSTALK) crosstalk_enter();
-			else run.side_kind = side == ALT_GLITCH ? LAYER_GLITCH : LAYER_UNDERNET;
-			enter_side_layer();
+			leave_to_side(side);
 			return true;
 		}
 		run.dark_taken = RUN_DARK_TAKEN;
@@ -249,60 +230,6 @@ static bool act_on_fork(void) {
 	default:
 		return false;
 	}
-}
-
-/* What the run keeps as MegaMan leaves a layer by its exit: past the short
- * net's first Nest guardian the second's (threat 10); past the endless
- * net's, the net rebuilt (the next arrival says so; counted with the next
- * checkpoint, which a CONTINUE cannot undo) and its den the Cybeast's
- * again; a dark layer's special route found, kept for its fork's third way
- * (docs/game/liberation/special-routes.md) */
-static void run_left(void) {
-	if (boss_beaten() && run.biome == BIOME_NEST && run_short_nest(run.depth)) run.boss_order[BIOME_NEST] = (uint8_t)run_nest_second();
-	if (boss_beaten() && run.biome == BIOME_NEST && !run_short_nest(run.depth)) {
-		D.nest_cleared = true;
-		run_nest_rebuilt();
-	}
-	if (run.side_kind == LAYER_NORMAL && lib_route_found()) run_route_keep(run.depth);
-	/* (the act's dark layer left: its choice spent; a route its board kept is marked for the fork at home) */
-	if (run.side_kind == LAYER_NORMAL && layer_in_act(run.depth) == 1) run.dark_taken = lib_route_hidden() ? RUN_ROUTE_MISSED : 0;
-}
-
-/* MegaMan stepped on the exit pad: the game plays its warp (jack out, fade,
- * jack in) to warp 1. While it jacks out, the next layer is built and warp 1
- * pointed at its start; nothing else happens until MegaMan has arrived. */
-static bool follow_exit_warp(void) {
-	int pending = emu_read8(BN6_WARP_PENDING);
-	if (D.warping) {
-		bool arrived = pending == 0 && on_map() &&
-			emu_read8(BN6_MAP_GROUP) == D.group && emu_read8(BN6_MAP_NUMBER) == D.number;
-		if (arrived) D.warping = false;
-		return !arrived;
-	}
-	if (pending != 1 || emu_read8(BN6_WARP_INDEX) != 1) return false;
-	/* the short net's Nest fallen: the run is won (on threat 10, its first
-	 * guardian's exit leads down to the second's, docs/game/meta/) */
-	if (boss_beaten() && run.biome == BIOME_NEST && run_short_last(run.depth)) { win_run(); return true; }
-	run_left();
-	runlog_layer_left(D.battles, D.objs.guardian.navi);
-	if (boss_beaten()) clear_card();
-	/* (an act's last layer: home, docs/world/home/) */
-	bool home = home_due();
-	const char *beaten = D.act_guardian;
-	/* a side layer's exit leads one area deeper too; a trip back's home
-	 * (docs/world/home/), the run's own layer made again for it */
-	home_jobs_layer_left();
-	bool back = run.side_kind == LAYER_BACK;
-	if (back) run.depth = run.home_depth;
-	else run.depth++;
-	run.home_depth = 0;
-	run.side_kind = LAYER_NORMAL;
-	note_folder_codes();
-	if (!new_layer(true)) return false;
-	if ((home && home_begin(beaten)) || (back && home_return())) return true;
-	D.warping = true;
-	D.checkpoint = true;
-	return true;
 }
 
 /* The exit pad shut while a guardian stands: its warp-off flag, written
@@ -797,7 +724,7 @@ void director_update(void) {
 	if (D.town) { home_update(); return; }
 	++D.frame;
 	++D.act_frames;
-	if (gameover_update() || follow_exit_warp()) return;
+	if (gameover_update() || leave_frame()) return;
 	map_label();   /* (once MegaMan has arrived: not over the jack-out) */
 	/* (no way-on arrow over a liberation's board: its way is the board's) */
 	if (!lib_on()) arrow_update();

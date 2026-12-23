@@ -54,7 +54,7 @@ const char *refuse_why(const char code[4], int slot_of_code);
 void saves_line_desktop(const char *where, char *out, size_t n);
 void saves_line_phone(const char *folder, bool automatic, bool refused, char *out, size_t n);
 
-/* "Press Esc again to quit", as main.c says it where there is a ROM */
+/* "Press Esc again to quit", as frame_loop.c says it where there is a ROM */
 const char *quit_words(bool pad);
 
 #endif

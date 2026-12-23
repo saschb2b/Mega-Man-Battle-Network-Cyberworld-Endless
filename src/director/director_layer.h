@@ -6,6 +6,7 @@
 #include <stdio.h>
 
 #include "crosstalk.h"
+#include "director_leave.h"   /* (MegaMan on his way to the next one) */
 #include "glitch.h"       /* (the run's Glitch layer, made with the layer: docs/game/glitch-layer.md) */
 #include "liberation.h"   /* (a dark layer's board, made with the layer: docs/game/liberation/) */
 #include "runlog.h"
@@ -27,7 +28,11 @@ void roll_encounter(void);
 /* The kind (loot.h's ENC_*) of the layer's random battle `index`: the run's
  * first, the act's opening ones, else a normal one */
 int encounter_kind(int index);
-bool new_layer(bool leaving);
+/* The run's layer made (run.depth, run.side_kind) and put in its map */
+bool new_layer(void);
+/* How long that will take, in milliseconds, by the last one made and the
+ * last area whose maps were learned */
+double layer_make_ms(void);
 void layer_resume_music(bool same_map);
 void forget_heard(void);
 /* What stands on the layer, for a state (director_describe; tests/scenarios

@@ -532,7 +532,7 @@ static void install_begin(Install *in) {
 /* The exit (or return) pad: the game's own warp pad, trigger cells taking
  * warp 1. An arena with a cyberbarrier shows the pad beyond it from the start. */
 static void install_exit(Install *in, const NetObj *o, int wx, int wy, int wz) {
-	/* Side trips normally lead deeper too (follow_exit_warp). */
+	/* Side trips normally lead deeper too (director_leave.c). */
 	int pad = layer_pad_sprite(in->out, run.side_kind == LAYER_BACK || guardian_leads_home());
 	in->out->exit_x = wx; in->out->exit_y = wy;
 	set_pads(in->group, in->number, wx, wy);

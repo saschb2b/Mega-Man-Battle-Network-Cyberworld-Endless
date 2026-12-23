@@ -3,7 +3,8 @@
  * act's last layer takes MegaMan to Lan's HP, BN6's own homepage
  * (lanhp.c), where the next act's ways are portals; the next act's first
  * layer is built for the first way as he leaves, and again for another
- * way when he steps on its portal. The older portals beside them go back
+ * way when he takes that one, each under its warp's black
+ * (director_leave.c). The older portals beside them go back
  * to the areas the run has won, a trip of one layer each, once a visit,
  * each a notch on the Net's clock; its exit leads home again. From Lan's
  * HP he jacks out to Lan's room, as BN6 does, and the PC's jack-in takes
@@ -116,7 +117,7 @@ bool home_go_back(int k) {
 	run.side_kind = LAYER_BACK;
 	run.clock = (uint8_t)home_next_clock();
 	if (emu_debug_on()) fprintf(stderr, "home: back to depth %d area %d, the Net's clock at %d\n", run.depth, biome_for_depth(run.depth), run.clock);
-	if (!new_layer(false)) {
+	if (!new_layer()) {
 		/* (none made: the portal goes on leading home) */
 		run.depth = run.home_depth;
 		run.home_depth = 0;
@@ -172,7 +173,7 @@ bool home_take_way(int k) {
 	run.route_way = (uint8_t)(ways[k].route ? act + 1 : 0);
 	taken = k;
 	if (emu_debug_on()) fprintf(stderr, "home: way %d taken, area %d\n", k, ways[k].biome);
-	if (!new_layer(false)) return false;
+	if (!new_layer()) return false;
 	lanhp_portal(k, D.group, D.number, D.start_x, D.start_y, D.start_face);
 	return true;
 }
@@ -395,7 +396,7 @@ bool director_dev_go_home(void) {
 	run.home_depth = 0;
 	run.depth++;
 	run.side_kind = LAYER_NORMAL;
-	if (!new_layer(true)) return false;
+	if (!new_layer()) return false;
 	director_dev_home();
 	return true;
 }

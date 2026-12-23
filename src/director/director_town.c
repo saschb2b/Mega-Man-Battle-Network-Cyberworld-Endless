@@ -210,9 +210,8 @@ static void link_portal(void) {
 	if (k == 0 && idle && settled()) lanhp_pad_take(x, y);
 }
 
-/* MegaMan on a portal: its way's first layer built (another way's than the
- * one built at the exit), or an older portal's trip back, while BN6's link
- * plays, and the run locked again */
+/* MegaMan on the pink pad where it is the one way: the layer built at the
+ * act's exit is its, and the run is locked again */
 static void portal_taken(void) {
 	if (!home_in_hp() || D.portal_taken || emu_read8(BN6_WARP_PENDING) != 1) return;
 	int k = lanhp_portal_of(emu_read8(BN6_WARP_INDEX));
@@ -310,6 +309,7 @@ void home_update(void) {
 	if (camp_tonight()) return;
 	link_portal();
 	portal_taken();
+	leave_home_frame();
 	bool arrived = D.town_seen && on_map() && emu_read8(BN6_WARP_PENDING) == 0 &&
 		emu_read8(BN6_MAP_GROUP) == D.group && emu_read8(BN6_MAP_NUMBER) == D.number;
 	if (!arrived) return;

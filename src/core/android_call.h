@@ -1,8 +1,8 @@
-/* A call into GameActivity's Java from the game's thread, with SDL's
- * JNIEnv: the method looked up by its name and signature, then the call,
- * then its end, which clears what Java threw. Android's alone (the ROMs'
- * pickers, launcher/pick_android.c; the game's update,
- * update/update_android.c). */
+/* A call into GameActivity's Java from the game's thread or a work's
+ * (save_work.h), with the JNIEnv SDL keeps for each: the method looked up
+ * by its name and signature, then the call, then its end, which clears
+ * what Java threw. Android's alone (the ROMs' pickers,
+ * launcher/pick_android.c; the game's update, update/update_android.c). */
 #ifndef CW_ANDROID_CALL_H
 #define CW_ANDROID_CALL_H
 

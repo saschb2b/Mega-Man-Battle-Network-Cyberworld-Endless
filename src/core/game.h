@@ -15,12 +15,12 @@ typedef struct {
 	void (*draw)(void);
 	void (*leave)(void);
 	/* a frame its update did not run, Options or the touch controls'
-	 * menu over it (main.c); NULL none */
+	 * menu over it (frame_loop.c); NULL none */
 	void (*held)(void);
 } Scene;
 
 void scene_set(const Scene *s);
-/* The scene the frames run (main.c), NULL before the first */
+/* The scene the frames run (frame_loop.c), NULL before the first */
 const Scene *scene_current(void);
 /* A part above the scenes watching each frame, after its update and
  * before its drawing (it reads the game, never changes it), and the

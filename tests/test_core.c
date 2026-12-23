@@ -38,6 +38,7 @@
 #include "bracket.h"
 #include "analytics.h"
 #include "audio_pace.h"
+#include "frame_pace.h"
 #include "analytics_online.h"
 #include "online_visit.h"
 #include "area_src.h"
@@ -49,6 +50,7 @@
 #include "shop.h"
 #include "test_backup.h"
 #include "test_discord.h"
+#include "test_frame_pace.h"
 #include "test_rom_file.h"
 #include "test_den.h"
 #include "test_emblems.h"
@@ -7785,38 +7787,49 @@ static uint32_t qr_hash(const uint8_t *m, int n) {
  * every 1/60 s makes 48000 * adj / 59.7275 samples. The pitch moves less
  * than a cent from frame to frame (the fill itself took it 10 to 18 cents
  * a frame, a warble), runs 0.45% high on average as the game does at 60
- * frames a second, and the ring never runs dry. */
+ * frames a second, and the ring never runs dry. On a display a little off
+ * 60 Hz a frame lasts as long as its refresh (frame_pace.h) and makes as
+ * much more sound, or less, from the first frames on: after ten seconds by
+ * the clock too, as an online visit ends (a stretch two seconds in the
+ * making ran the ring dry at 59.1 Hz). */
 static void test_audio_pace(void) {
-	static const struct { int block, target, delay; } dev[] = {
-		{ 512, 1024, 0 }, { 1024, 1536, 0 }, { 1024, AUDIO_TARGET_3DS, 1 }
+	static const struct { int block, target, delay; double hz; } dev[] = {
+		{ 512, 1024, 0, 60.0 }, { 1024, 1536, 0, 60.0 }, { 1024, AUDIO_TARGET_3DS, 1, 60.0 },
+		{ 1024, 1536, 0, 59.94 }, { 512, 1024, 0, 59.1 }, { 512, 1024, 0, 60.9 }
 	};
 	for (size_t d = 0; d < sizeof dev / sizeof *dev; ++d) {
 		AudioPace pace = { 0 };
-		double adj = 1.0, made = 0.0, next_read = 0.0, last = 0.0, step = 0.0, sum = 0.0;
+		FramePace frame = { 0 };
+		double adj = 1.0, made = 0.0, now = 0.0, next_read = 0.0, last = 0.0, step = 0.0, sum = 0.0;
 		int fill = dev[d].target, dry = 0, frames = 0;
-		for (int f = 0; f < 60 * 60; ++f) {
+		for (int f = 0; f < 60 * 70; ++f) {
+			PaceHow how = { .stands = 1, .clock = f < 60 * 10 };
+			double len = 1.0 / (how.clock ? 60.0 : dev[d].hz);
 			/* The 3DS occasionally misses a refresh and catches up on the next.
 			 * An odd interval exercises different parts of the device block. */
 			int late = f % 121 == 60 ? dev[d].delay : 0;
-			for (; next_read <= (f + late) / 60.0; next_read += dev[d].block / 48000.0) {
+			for (; next_read <= now + late * len; next_read += dev[d].block / 48000.0) {
 				dry += fill < dev[d].block;
 				fill = fill < dev[d].block ? 0 : fill - dev[d].block;
 			}
-			made += 48000.0 * adj / 59.7275;
+			frame_pace(&frame, len, how);
+			double rate = adj * (1.0 + frame_pace_slow(&frame));
+			made += 48000.0 * rate / 59.7275;
 			fill += (int)made;
 			made -= (int)made;
-			adj = audio_pace(&pace, fill, dev[d].target);
-			if (f >= 60 * 20) {
-				if (fabs(adj - last) > step) step = fabs(adj - last);
+			if (f >= 60 * 30) {
+				if (fabs(rate - last) > step) step = fabs(rate - last);
 				sum += adj;
 				++frames;
 			}
-			last = adj;
+			last = rate;
+			adj = audio_pace(&pace, fill, dev[d].target);
+			now += len;
 		}
 		double cents = 1200.0 * log2(step + 1.0), mean = sum / frames;
-		CHECK(cents < 1.0, "the pitch moved %.2f cents in a frame (%d-sample reads)", cents, dev[d].block);
-		CHECK(fabs(mean - 59.7275 / 60.0) < 0.0005, "the rate averaged %.5f, not the GBA's 59.7275 to 60 (%d-sample reads)", mean, dev[d].block);
-		CHECK(dry == 0, "the ring ran dry %d times (%d-sample reads)", dry, dev[d].block);
+		CHECK(cents < 1.0, "the pitch moved %.2f cents in a frame (%d-sample reads, %.2f Hz)", cents, dev[d].block, dev[d].hz);
+		CHECK(fabs(mean - 59.7275 / 60.0) < 0.0005, "the rate averaged %.5f, not the GBA's 59.7275 to 60 (%d-sample reads, %.2f Hz)", mean, dev[d].block, dev[d].hz);
+		CHECK(dry == 0, "the ring ran dry %d times (%d-sample reads, %.2f Hz)", dry, dev[d].block, dev[d].hz);
 	}
 }
 
@@ -10704,6 +10717,7 @@ int main(int argc, char **argv) {
 	failures += test_mom(check_talk);
 	failures += test_transfer_code();
 	failures += test_rom_file();
+	failures += test_frame_pace();
 	test_launcher();
 	test_bug_cause();
 	test_xnavi();

@@ -168,6 +168,9 @@ void netmap_add_walls(const CoordCell *c, int n);
 /* The layer's warp pads (the walls are written again with them). */
 bool netmap_set_pads(const CoordPad *pads, int n);
 
+/* Whether area `area`'s maps are learned already, the longest part of its
+ * first layer (true too where it has none to learn) */
+bool netmap_known(int area);
 /* How long the parts of making a layer took since netmap_times_begin, in
  * milliseconds: its area's maps learned (only where they were not kept),
  * the floor made drawable, the tiles picked, the coordinate data written.

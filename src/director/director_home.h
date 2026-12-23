@@ -81,17 +81,18 @@ const RunWay *home_ways(int *n, bool *dark_sealed);
  * visit. */
 bool home_take_way(int k);
 /* The act's fork on the ROUTE panel (home_fork.c; docs/game/ways-on.md):
- * whether more than one way leads on, so the pink pad asks; the panel
- * opened with the ways; and its row taken, that way's first layer built
- * and the pink pad's warp to it played. */
+ * whether more than one way leads on, so the pink pad asks. */
 bool home_forks(void);
 /* ... each frame in Lan's HP while it forks: `on_pad` MegaMan on the pink
  * pad, `may_open` nothing else has him (no talk, no warp). The panel
  * opens once each time he steps on the pad; HOME_FORK_HOLDS while the pad
  * is the fork's (no warp of BN6's), HOME_FORK_TOOK as a row's way was
- * taken, its first layer built and the pink pad's warp to it played */
+ * taken and the pink pad's warp began (leave_home) */
 enum { HOME_FORK_IDLE, HOME_FORK_HOLDS, HOME_FORK_TOOK };
 int home_fork_frame(bool on_pad, bool may_open);
+/* ... and the layer that way `k` leads to, made as the warp's screen is
+ * black, the pink pad pointed at it (director_leave.c) */
+void home_fork_make(int k);
 /* MegaMan arrived on the next act's first layer from home: a special
  * route the fork offered spent (run.route_found), and whether its way was
  * the one taken kept for the act's card (run.route_way; docs/game/liberation/special-routes.md,

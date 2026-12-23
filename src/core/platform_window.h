@@ -1,5 +1,6 @@
-/* The window's own parts: its icon, and its pixels where SDL has no GPU to
- * draw them with (the PS5's and the PS4's SDL, a headless run).
+/* The window's own parts: its icon, its display's refresh, and its pixels
+ * where SDL has no GPU to draw them with (the PS5's and the PS4's SDL, a
+ * headless run).
  *
  * There SDL's software renderer draws the canvas onto the window's surface,
  * and at 1080p only its plain copy fits in a frame: one that turns the
@@ -21,6 +22,10 @@
 
 /* The desktops' window its icon, the application's (app_icon.h) */
 void platform_window_icon(SDL_Window *win);
+
+/* The window moved, came back or changed: platform_refresh asks again which
+ * display it is on, and how often that refreshes */
+void platform_refresh_forget(void);
 
 /* At each layout of the canvas (P.w by P.h): finds once whether the window
  * is to be painted here, and makes the canvas-sized copy where it is */

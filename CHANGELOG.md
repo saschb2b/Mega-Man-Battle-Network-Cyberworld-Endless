@@ -100,6 +100,17 @@ Lan's friends come along.
   turn up on it now. Their slots were empty.
 - **LCD 3x and Depth lighting on a PS5.** Either one slowed the whole game
   down there. It keeps its full speed with them now. Thanks to Cubones.
+- **No more little hitches while you explore.** The next layer was built
+  the moment you stepped on the exit pad, so the picture and the music
+  stood still before MegaMan even jacked out. He jacks out first now, the
+  layer is built while the screen is black, and the music plays on. The
+  walk itself is smoother too. The game counted 60 frames a second, but
+  most screens refresh a touch slower or faster, so every few seconds a
+  step was never shown, and on a busy phone many more. Each frame gets a
+  refresh of its own now, two at 120 Hz. And the copy of your saves, which
+  Android, iPhone and iPad make by themselves, held the game a moment a few
+  seconds after every save, right as you walked on. It is made beside the
+  game now, and so are cloud saves.
 - **Whole floors on the move.** A strip of floor could go missing at the
   right of the screen as the view moved over a Liberation board or a Glitch
   layer flipped. The floor stays whole now.

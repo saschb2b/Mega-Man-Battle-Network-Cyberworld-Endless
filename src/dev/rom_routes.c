@@ -84,7 +84,7 @@ bool rom_routes(FILE *out) {
 		for (int depth = 1; depth <= CYCLE_LAYERS; ++depth) {
 			run.depth = depth;
 			run.side_kind = LAYER_NORMAL;
-			if (!new_layer(false)) {
+			if (!new_layer()) {
 				fprintf(stderr, "rom census: cannot build seed %u depth %d area %d\n", run.seed, depth, D.layer_tiles);
 				return false;
 			}

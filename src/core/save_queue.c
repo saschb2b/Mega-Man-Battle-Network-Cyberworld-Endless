@@ -51,6 +51,12 @@ static bool queue_file(const char *path, void *data, size_t n) {
 
 void save_queue_wait(void) {}
 
+bool save_queue_idle(void) { return true; }
+
+bool save_queue_still(void) { return false; }
+
+void save_queue_go(void) {}
+
 void save_queue_quit(void) {}
 #else
 typedef struct Job {
@@ -64,7 +70,7 @@ static SDL_Thread *thread;
 static SDL_mutex *lock;
 static SDL_cond *wake, *idle;
 static Job *head, *tail;
-static bool busy, stopping, no_thread;
+static bool busy, still, stopping, no_thread;
 
 static int writer(void *unused) {
 	(void)unused;
@@ -72,7 +78,7 @@ static int writer(void *unused) {
 	SDL_SetThreadPriority(SDL_THREAD_PRIORITY_LOW);
 	SDL_LockMutex(lock);
 	for (;;) {
-		while (!head && !stopping) SDL_CondWait(wake, lock);
+		while (still || (!head && !stopping)) SDL_CondWait(wake, lock);
 		if (!head) break;
 		Job *j = head;
 		head = j->next;
@@ -134,7 +140,33 @@ static bool queue_file(const char *path, void *data, size_t n) {
 void save_queue_wait(void) {
 	if (!thread) return;
 	SDL_LockMutex(lock);
-	while (head || busy) SDL_CondWait(idle, lock);
+	while (head || busy || still) SDL_CondWait(idle, lock);
+	SDL_UnlockMutex(lock);
+}
+
+bool save_queue_idle(void) {
+	if (!thread) return true;
+	SDL_LockMutex(lock);
+	bool none = !head && !busy;
+	SDL_UnlockMutex(lock);
+	return none;
+}
+
+bool save_queue_still(void) {
+	if (!started()) return false;
+	save_queue_wait();
+	SDL_LockMutex(lock);
+	still = true;   /* (nothing was queued since the wait: the game's thread alone does) */
+	SDL_UnlockMutex(lock);
+	return true;
+}
+
+void save_queue_go(void) {
+	if (!thread) return;
+	SDL_LockMutex(lock);
+	still = false;
+	SDL_CondSignal(wake);
+	if (!head) SDL_CondBroadcast(idle);
 	SDL_UnlockMutex(lock);
 }
 

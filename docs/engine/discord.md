@@ -3,7 +3,7 @@ type: Feature
 title: "Discord's presence"
 description: "How the desktop builds show a player's friends on Discord that they play and how far the run has come (Rich Presence): what friends see at each place of the game, the local pipe to the Discord app and the two commands sent over it, the pace and the retries Discord's limits ask for, the Options line and settings.ini's discord line, the Flatpak's permission, the application the owner registers, and what is left out."
 tags: [engine, discord, platforms, online]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-18T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 sources:
   - { id: bp, title: "Discord: Best Practices for Rich Presence", resource: "https://github.com/discord/discord-api-docs/blob/main/developers/rich-presence/best-practices.mdx" }
   - { id: assets, title: "Discord: How to get your game seen (asset keys and external image URLs)", resource: "https://github.com/discord/discord-api-docs/blob/main/developers/game-development/how-to-get-your-game-seen.mdx" }
@@ -127,7 +127,7 @@ closed) goes back to looking. At the game's end the activity is cleared
 and the pipe closed; Discord clears a closed pipe's activity itself too.
 
 The game is only read: `frame_watch` (set by `start_net.c`, called by
-`main.c` after a frame's update and before its drawing) reads the scene,
+`frame_loop.c` after a frame's update and before its drawing) reads the scene,
 the run, the director's battle and home, the Net Square's visit and the
 profile's best, and changes none of them.
 
