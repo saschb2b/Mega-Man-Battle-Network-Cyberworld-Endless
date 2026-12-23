@@ -39,8 +39,18 @@ generated: { by: claude-code/unrecorded, at: 2026-10-20T22:52:50Z }
   [TCRF](https://tcrf.net/Mega_Man_Battle_Network_6)) exist so that
   players trade, as Pokemon's do
   ([Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Version-exclusive_Pok%C3%A9mon)).
-- **Assumed, not checked in code:** the busting score (delete time 7 to 4
-  points, hits taken to minus 3, two or three deleted at once plus 2 or 4,
-  0-2 steps plus 1, over 10 S; [The Rockman EXE Zone](https://www.therockmanexezone.com/wiki/Busting_Level)
-  through a search's excerpt, for the series); a folder's copies by the
-  chip's MB (5 under 20 MB to 1 from 50; `loot_folder_full` keeps it).
+- **A clean, fast win makes the level** (verified: read in Gregar's code
+  and measured in the running game, [BN6's battles](../../rom/battle.md),
+  The busting level; [The Rockman EXE Zone](https://www.therockmanexezone.com/wiki/Busting_Level)
+  has the same). The delete time gives most: 6 points for viruses within
+  5 seconds down to 3 past 36, 10 for a boss within 30 down to 4 past 50.
+  No hit gives 1 and four or more take 3, two or three deleted at once
+  give 2 or 4, counter hits up to 3, two steps or fewer 1, no Cross 1.
+  Over 10 is S. A run's guardians were scored by the viruses' times until
+  23 December 2026: at the players' median 29 seconds in act 1
+  ([the core loop](../core-loop.md)) a win without a hit was a 6, and is
+  an S since. It moves few rewards, a guardian's row paying the same at
+  every level: the super bosses' (1000 to 3000 zenny) and the chip of a
+  Server's SP Navi.
+- **Assumed, not checked in code:** a folder's copies by the chip's MB
+  (5 under 20 MB to 1 from 50; `loot_folder_full` keeps it).

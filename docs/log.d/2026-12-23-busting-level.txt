@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-23T20:38:00Z
+* **Update**: rom/battle.md (how BN6 makes the busting level, its tables read from the ROM, whose battles go by a boss's times), game/economy/bn6.md (the level's points checked, no longer assumed), game/fidelity.md (a battle with a Navi in it is scored as a boss's), research/sources.md (two players on the S rank, and the wiki's page beside the ROM), devtools/scenarios.md (the state's `bustingby` and `busting`), code/tests.md (`battle_busting.py`).

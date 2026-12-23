@@ -49,9 +49,10 @@ def sealed(start, what, kind):
     ])
 
 
-def asked(start, what, answer):
+def asked(start, what, answer, by='virus'):
     """`what`'s question, its cursor on No as it comes up; No: the map, and
-    nothing changed; Yes: its battle."""
+    nothing changed; Yes: its battle, its busting level by a virus battle's
+    times or a boss's."""
     steps = ARRIVE + [
         ('do', f'by {what}; wait 10'),
         ('repeat', 'press A; wait 30', 'choice=2/2', 30),       # on No: an A pressed through the words takes nothing
@@ -63,6 +64,8 @@ def asked(start, what, answer):
         ('expect', 'choice=1/2'),
         ('do', 'press A; wait 30'),
         ('until', 'screen=battle', 1800),
+        ('until', 'phase=custom', 600),
+        ('expect', f'bustingby={by}'),
     ])
 
 
@@ -71,7 +74,7 @@ MANY = {
     'navi-gate-sealed': words_only(GATE, 'navigate', ('expect', 'gate~sealed')),
     # ... earned (he was deleted twice): it asks for his SP
     'navi-gate-declined': asked(f'{GATE},veteran', 'navigate', 'no'),
-    'navi-gate-opens': asked(f'{GATE},veteran', 'navigate', 'yes'),
+    'navi-gate-opens': asked(f'{GATE},veteran', 'navigate', 'yes', 'boss'),
     # a collector's vault and a small Library: shut
     'vault-shut': sealed(VAULT, 'vault', 'vault'),
     # ... a Library that opens it: one of its three chips taken, and the vault is empty after

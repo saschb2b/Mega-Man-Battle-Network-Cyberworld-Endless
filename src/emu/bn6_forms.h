@@ -139,6 +139,11 @@
 #define BN6_BATTLE_SETTINGS   (BN6_BATTLE_STATE + 0x3C) /* u32 the battle's BattleSettings; its +3 the mode (0x0802D234), BN6_BATTLE_LINK a link */
 #define BN6_SETTINGS_MODE     0x03        /* a BattleSettings' +3: the battle's mode (0x0802D242), BN6_BATTLE_LINK a link */
 #define BN6_SETTINGS_SIDES    0x06        /* a BattleSettings' +6: its column pattern (bn6_panels.h's BN6_SIDES_PLAIN and the rest; BN6_SIDES_OF reads it) */
+#define BN6_SETTINGS_OPTIONS  0x08        /* u32 a BattleSettings' +8: its options (GetBattleEffects, 0x0802D246): */
+#define BN6_OPTIONS_RANDOM    0x000049E2u /* ... those of a random battle in BN6's areas */
+#define BN6_OPTION_BOSS       0x00000001u /* ... a boss's, as in every record of BN6's that plays the boss's or the final battle's theme: its
+                                           * busting level by a boss's times (0x0800AF84; docs/rom/battle.md, The busting level) */
+#define BN6_OPTION_RUN        0x00000020u /* ... MegaMan may run from it (0x08026EC8) */
 #define BN6_BATTLE_LINK       1           /* BN6_SETTINGS_MODE: a link battle (where neither game offers UNITE) */
 #define BN6_NAVI_MOOD         0x0E        /* a battle NaviStats' +0x0E: its side's mood (BN6_BATTLE_MOOD's), read by BN5's thresholds (BN5_MOOD_WORRIED) */
 #define BN6_NAVI_FORM         0x2C        /* a battle NaviStats' +0x2C: its side's form (BN6_BATTLE_FORM's) */
