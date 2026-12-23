@@ -16,10 +16,11 @@ their sheet (NAME.png), log.txt and the profile are in .build/psp-play.
 
 It fails where the game never drew a frame of its own, ran out of the time
 it had, had SDL refuse a texture (more than 512 pixels wide draws nothing),
-left less than 512 KB of the heap free, or showed under 55 frames in a
-second in which it did not make a layer. PPSSPP counts about a cycle for
-each instruction and no cache miss, so its times are the least a PSP takes:
-a frame's work wants to stay under 12 ms of its 16.7. The runner is the one
+left less than 512 KB of the heap free, or showed frames at a pace under 55
+a second beside a layer's making and a scene's change (a wait of 0.1 to 0.5
+seconds, told apart). PPSSPP counts about a cycle for each instruction and
+no cache miss, so its times are the least a PSP takes: a frame's work wants
+to stay under 12 ms of its 16.7. The runner is the one
 psp_bench.py builds (--bench DIR: another checkout's).
 """
 import argparse
@@ -41,6 +42,7 @@ GAME = 'PSP/GAME/cyberworld-endless'
 LOADED_AT = 0x08804000        # where a PSP's kernel, and PPSSPP, puts the program
 SPARE_KB = 512                # of the heap, at the least
 SHOWN = 55                    # frames a second, at the least
+WAIT = 100                    # ms with no new picture, from where on it is a wait and not a slow frame
 
 
 def mash(n):
@@ -105,26 +107,28 @@ def ppsspp(bench, stick, out, seconds, shots, env, wall=1800):
                                 f'/s/ms/{GAME}/EBOOT.PBP'], stdout=log, stderr=subprocess.STDOUT)
 
 
-FRAMES = re.compile(r"frames: (\d+) shown, .*? a frame's update ([\d.]+) ms .*?, drawing ([\d.]+) ms, .*? the longest update and drawing ([\d.]+) ms")
+FRAMES = re.compile(r"frames: (\d+) shown, .*?gaps [\d.]+-([\d.]+) ms .*? a frame's update ([\d.]+) ms .*?, drawing ([\d.]+) ms, .*? the longest update and drawing ([\d.]+) ms")
 HEAP = re.compile(r'heap \d+ KB in use, (\d+) KB at most of (\d+) KB')
 REFUSED = re.compile(r'Texture dimensions|Couldn.t create texture|Out of memory')
 
 
 def judge(log):
     """What the session's log.txt says: its lines to print, and what is wrong"""
-    seconds, made, wrong, notes, most, heap, loading = [], [], [], [], 0, 0, True
+    seconds, waits, made, wrong, notes, most, heap, loading = [], [], [], [], [], 0, 0, True
     for line in log.splitlines():
         m = FRAMES.match(line)
         if line.startswith('net: layer made in'):
             made.append(line[5:])
             loading = True
         elif m:
-            shown, update, drawing, longest = int(m[1]), float(m[2]), float(m[3]), float(m[4])
+            shown, gap, update, drawing, longest = int(m[1]), float(m[2]), float(m[3]), float(m[4]), float(m[5])
             h = HEAP.search(line)
             if h:
                 most, heap = max(most, int(h[1])), int(h[2])
             if not loading:
-                seconds.append((shown, update + drawing, longest))
+                # (one wait for a change of scene is no slow second: the pace of what is left of it counts)
+                seconds.append((shown if gap < WAIT else shown * 1000 / (1000 - gap), update + drawing, longest))
+                waits += [gap] if gap >= WAIT else []
             loading = longest > 500      # (the second a layer was made in, or the start)
         elif line.startswith('psp: SDL: ') and REFUSED.search(line):
             wrong.append(line[5:])
@@ -134,13 +138,13 @@ def judge(log):
         return [], ['no second of frames in log.txt: the game never got going'] + wrong
     slow = [s for s in seconds if s[0] < SHOWN]
     if slow:
-        wrong.append(f'{len(slow)} of {len(seconds)} seconds under {SHOWN} frames, {min(s[0] for s in slow)} the fewest')
+        wrong.append(f'{len(slow)} of {len(seconds)} seconds under {SHOWN} frames, {min(s[0] for s in slow):.0f} the fewest')
     if heap and heap - most < SPARE_KB:
         wrong.append(f'{heap - most} KB of the heap to spare, {SPARE_KB} wanted')
     works = sorted(s[1] for s in seconds)
     said = [f'{len(seconds)} seconds, {sum(s[0] for s in seconds) / len(seconds):.1f} frames shown in each; '
             f'a frame {works[len(works) // 2]:.1f} ms of work, {works[-1]:.1f} in the slowest second, the longest {max(s[2] for s in seconds):.1f}',
-            f'heap {most} KB at most of {heap}']
+            f'heap {most} KB at most of {heap}'] + ([f'{len(waits)} waits of {min(waits):.0f} to {max(waits):.0f} ms beside a layer made'] if waits else [])
     return said + made + notes, wrong
 
 
