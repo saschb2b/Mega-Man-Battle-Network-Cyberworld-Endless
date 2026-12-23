@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "BN5's music in a run"
 description: "How BN5's songs and sound effects sound in a run and where it plays the songs: from the player's Double Team DS on the DS's own sound driver (`src/audio/ds_*.c`) while BN6's music player keeps the time with a silent copy (`xsong.c`) and the effects begin where BN6 asks for them (`effects_ds.c`); Before the Boss 0x1C at a guardian's prelude on BN5's areas, its Victory 0x19 and Fanfare 0x1F at a battle won there, Area Liberated 0x18 and One-Turn Win 0x24 on dark layers, Final Battle 0x17 at Nebula Grey's battle."
 tags: [multirom, bn5]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # BN5's music in a run

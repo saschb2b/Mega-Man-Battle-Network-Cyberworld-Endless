@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Saving a battle clip"
 description: "How the client keeps a run battle in memory and renders a video with stereo sound on request from RESULT or the deletion summary."
 tags: [engine, emulation, battle, replay]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T21:07:08Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 sources:
   - { id: gallery, resource: "src/core/replay_gallery.c", title: "Navi Log grid and file details" }
   - { id: player, resource: "src/core/replay_player.c", title: "Playback, pause and the sound clock" }

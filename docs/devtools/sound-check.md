@@ -3,7 +3,7 @@ type: Tool
 title: "The engine's sound against the game's"
 description: "`python3 tools/mp2k_verify.py [SONG...]` lays the engine's MP2K beside BN6's own sound in romlab frame by frame, comparing SoundInfo, channels, registers and the sound for PASS or each first difference, with mute and phase switches; `xN/SONG` lays another game's song, copied into BN6 by xsong.c, beside that game playing it. `tools/ds_verify.py` holds the engine's DS sound driver to Double Team DS's own."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T02:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # The engine's sound against the game's

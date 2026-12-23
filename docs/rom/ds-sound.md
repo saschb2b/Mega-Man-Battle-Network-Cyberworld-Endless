@@ -3,7 +3,7 @@ type: ROM Map
 title: "The DS's sound driver"
 description: "How Double Team DS plays its songs and sound effects: their files in the cartridge, Nintendo's sound driver on the DS's second processor (its tick, tables, notes and sixteen channels), the sound hardware behind it, what the game does to a song and an effect, and the check that holds the engine's own version against the original."
 tags: [rom, bn5]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 sources:
   - id: ds
     resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc, played in tools/dslab"
