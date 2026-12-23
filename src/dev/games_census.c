@@ -89,7 +89,9 @@ static void left(const LayerGame *made, int side) {
 	for (int i = 0; i < made->n; ++i) {
 		const GameSpot *was = &made->spot[i], *is = &layer.game.spot[i];
 		++t->pieces;
-		t->off += !ng_floor_cell(is->x, is->y);
+		/* (a cube is no floor itself: the panel behind it is) */
+		bool cube = made->kind == GAME_FIRESTORM;
+		t->off += cube ? layer.cell[is->y][is->x] != C_SOLID || !ng_floor_cell(is->x + dir_dx[is->dir & 3], is->y + dir_dy[is->dir & 3]) : !ng_floor_cell(is->x, is->y);
 		t->cut += memcmp(was->reach, is->reach, sizeof was->reach) != 0;
 	}
 }

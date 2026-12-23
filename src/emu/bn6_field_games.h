@@ -3,9 +3,9 @@
  * Tree's law, and the classes of ChargeMan, ElecMan, EraseMan and SlashMan
  * (docs/rom/field-games.md). Each is a call in a map's enter script, a call
  * its continuous script makes every frame, and map objects of its own.
- * EraseMan's lookouts and SlashMan's vegetables stand on a run's layers
- * (src/layer/lookouts.c, kitchen.c); docs/game/field-games.md says what the
- * others are for and docs/multirom/doodads.md what else stands unused. A
+ * EraseMan's lookouts, SlashMan's vegetables and Robot Control's fire are
+ * on a run's layers (src/layer/lookouts.c, kitchen.c, firestorm.c);
+ * docs/game/field-games.md says what the others are for and docs/multirom/doodads.md what else stands unused. A
  * routine is written as the map scripts hold it, its Thumb bit set. */
 #ifndef CW_BN6_FIELD_GAMES_H
 #define CW_BN6_FIELD_GAMES_H
@@ -14,6 +14,8 @@
 #define BN6_MS_CALL           0x25        /* map script: a routine (u32) called with a word (u32) */
 #define BN6_MS_CUTSCENE       0x26        /* map script: a cutscene (u32) started with a word (u32) */
 #define BN6_MS_SET_FLAG       0x1F        /* map script: 0xFF, an event flag (u16) set */
+#define BN6_MS_CLEAR_FLAG     0x20        /* map script: 0xFF, an event flag (u16) cleared */
+#define BN6_MS_UNLESS_FLAG    0x05        /* map script: 0xFF, an event flag (u16) that is clear: on from there (u32) */
 /* ... and a cutscene's, for a scene of ours in one's place (bn6f cutscene_script.inc) */
 #define BN6_CS_END            0x00        /* cutscene: over */
 #define BN6_CS_PAUSE          0x02        /* cutscene: 0xFF, frames (u8) */
@@ -147,13 +149,41 @@
 #define BN6_FLAG_KETTLE_ASKED 0x063B      /* set by the Yes, the map's continuous script starts the battle */
 #define BN6_FLAG_KETTLE_WON   0x0659      /* set by the win: he stands no more */
 
-/* Robot Control Comp's firestorm: the floor reddens, embers show the side, rows of fire cross it */
+/* Robot Control Comp's firestorm: the floor reddens, embers fly the way the
+ * fire will, five rows of flames cross the floor from that side, round
+ * where MegaMan stood, and stop at a steel cube. Its tables go by the
+ * map's number in group 0x80, 0 to 2. */
 #define BN6_STORM_ENTER       0x08084CFDu /* BN6_MS_CALL in a floor's enter script: its steel cubes (handler 4) */
+#define BN6_STORM_CUBES       0x08084D0Cu /* ... its instruction with how many a floor has: movs r6, #0xb */
 #define BN6_STORM_RESUME      0x08084E85u /* ... on the way back into one mid-storm */
 #define BN6_STORM_CHECK       0x08084D2Du /* ... in its continuous script: a storm begins on a trigger tile, once each */
-#define BN6_STORM_COURSE      0x08084EB1u /* ... its course while BN6_FLAG_STORM stands */
-#define BN6_STORM_STATE       0x02013960u /* its state, kept over a battle at 0x02000AC0 */
+#define BN6_STORM_COURSE      0x08084EB1u /* ... its course while BN6_FLAG_STORM stands; it waits while a scene or a box runs */
+#define BN6_STORM_BURNT       0x08084DC4u /* cutscene, the continuous script's while BN6_FLAG_STORM_HIT stands: his head on fire, his HP, the storm's end */
+#define BN6_STORM_BURN_MOST   0x08085374u /* ... its two instructions with the HP it takes: cmp r0, #0xa, MegaMan left with 1 at so many or less, */
+#define BN6_STORM_BURN        0x0808537Cu /* ... and movs r2, #0xa */
+#define BN6_STORM_COOLS_FLOOR 0x08085138u /* the colours the floor is given as a storm ends (u32), a pulse with no end; */
+#define BN6_STORM_COOLS_REST  0x0808513Cu /* ... and the sprites */
+#define BN6_STORM_FADES_FLOOR 0x081429ECu /* the same back to their own and over, the floor's */
+#define BN6_STORM_FADES_REST  0x08142A24u /* ... and the sprites' */
+#define BN6_STORM_CUBE_PLACES 0x080A69C4u /* a pointer a number to its cubes' places, s16 x and y: a cube's middle is 8 less and 8 more */
+#define BN6_STORM_STOP_PLACES 0x080A6BF4u /* ... the same for what stops a flame, 12 along and 32 across, */
+#define BN6_STORM_STOP_COUNTS 0x080A6C00u /* ... and how many, a byte a number: two at the least, 1 is a flame that waits */
+#define BN6_STORM_TOUCH       0x080A6C24u /* a flame's test of MegaMan, r5 its object: any flame has him, off the floor trigger 0xC0 + the storm's way */
+#define BN6_STORM_FLAME       5           /* the map-object handler of a flame: +5 it is on the screen, +0xC and +0x10 x and y (16.16), 16 less and 16 more than its middle */
+#define BN6_STORM_CUBE_SPRITE 0x0C        /* list 7's, compressed as the flame's is */
+#define BN6_STORM_FIRE_SPRITE 0x0B
+#define BN6_STORM_STATE       0x02013960u /* its state, kept over a battle at 0x02000AC0: +0 its part, 1 the embers, 2 and 3 the fire, 4 and 5 the end; */
+#define BN6_STORM_STATE_BYTES 0x20        /* ... +5 the way it flies (0 world +x, 1 +y, 2 -x, 3 -y), +0xB the frames before the fire, +0x14 and +0x16 (u16) the embers' and the fire's still to come */
 #define BN6_FLAG_STORM        0x04E9      /* a storm is on */
+#define BN6_FLAG_STORM_HIT    0x04EA      /* a flame has MegaMan */
+#define BN6_FLAG_STORM_OVER   0x04EB      /* it ends now */
+#define BN6_FLAG_STORM_DONE   0x04F2      /* + a trigger of the second floor's nine: its storm has been */
+/* ... its embers, over the floor's second tile layer (BG2, the net's own on a layer): */
+#define BN6_EMBERS_FRAME      0x0804CE1Cu /* the map effect's routine, push first, */
+#define BN6_EMBERS_END        0x0804CE38u /* ... and its end's */
+#define BN6_EMBERS_COLOURS    0x086998C8u /* its 16 colours, */
+#define BN6_EMBERS_TILES      0x086998E8u /* ... six 4-bit tiles, the first empty, */
+#define BN6_EMBERS_LOOKS      0x0804CF78u /* ... and a pointer to each of its eight looks, ten frames each: 32 by 32 screen entries, tiles from 0x260 on */
 
 /* The Aquarium Comp's escort: a lost FishPrgm follows, sharks (handler 7) carry it off */
 #define BN6_ESCORT_ENTER      0x08087EB9u /* BN6_MS_CALL in a floor's enter script */

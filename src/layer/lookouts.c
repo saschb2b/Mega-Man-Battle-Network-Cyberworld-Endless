@@ -17,6 +17,7 @@
 #include "mapslot.h"
 #include "net.h"
 #include "netmap.h"
+#include "scene_bytes.h"
 
 /* Frames he keeps his line and turns from it, an even beat: a run (B)
  * takes MegaMan across four panels in 64 of them, a walk in 128. */
@@ -28,33 +29,17 @@ void lookouts_sprites(NpcList *npcs) {
 	mark = layer.game.kind == GAME_LOOKOUTS && npc_need_sprite(npcs, 7, BN6_GAZE_MARK_SPRITE);
 }
 
-/* His panel's way (DIR_*) as BN6 counts them */
-static int way_of(int dir) { return (dir + 1) % 4; }
-
-static int put_call(uint8_t *s, int n, int op, uint32_t fn) {
-	s[n] = (uint8_t)op;
-	put32(s + n + 1, fn);
-	return n + 5;
-}
-
-static int put_flag(uint8_t *s, int n, int op, int flag) {
-	s[n] = (uint8_t)op;
-	s[n + 1] = 0xFF;
-	put16(s + n + 2, (uint32_t)flag);
-	return n + 4;
-}
-
 /* He has seen MegaMan: they face each other, his mark, his sound. MegaMan
  * is let go two frames after the flag, once lookouts_call has ended the
  * look: held, he stood there for good after the battle; let go with it, he
  * was seen again. */
 static uint32_t seen_scene(void) {
 	uint8_t s[32] = { BN6_CS_PLAYER, 0 };
-	int n = put_call(s, 2, BN6_CS_CALL, BN6_GAZE_TURN);
-	if (mark) n = put_call(s, n, BN6_CS_CALL, BN6_GAZE_MARK);
+	int n = scene_word(s, 2, BN6_CS_CALL, BN6_GAZE_TURN);
+	if (mark) n = scene_word(s, n, BN6_CS_CALL, BN6_GAZE_MARK);
 	else { s[n++] = BN6_CS_SOUND; s[n++] = BN6_GAZE_MARK_SOUND; s[n++] = 0; }
 	s[n++] = BN6_CS_PAUSE; s[n++] = 0xFF; s[n++] = 24;
-	n = put_flag(s, n, BN6_CS_SET_FLAG, LOOKOUT_SEEN_FLAG);
+	n = scene_flag(s, n, BN6_CS_SET_FLAG, LOOKOUT_SEEN_FLAG);
 	s[n++] = BN6_CS_PAUSE; s[n++] = 0xFF; s[n++] = 2;
 	s[n++] = BN6_CS_PLAYER; s[n++] = 4;
 	s[n++] = BN6_CS_END;
@@ -64,10 +49,10 @@ static uint32_t seen_scene(void) {
 /* MegaMan has him: he blinks out */
 static uint32_t touched_scene(void) {
 	uint8_t s[32] = { BN6_CS_PLAYER, 0, BN6_CS_SOUND, 0xBC, 0 };
-	int n = put_call(s, 5, BN6_CS_CALL, BN6_GAZE_BLINK);
+	int n = scene_word(s, 5, BN6_CS_CALL, BN6_GAZE_BLINK);
 	s[n++] = BN6_CS_PAUSE; s[n++] = 0xFF; s[n++] = 24;
-	n = put_flag(s, n, BN6_CS_CLEAR_FLAG, 0x1731);
-	n = put_flag(s, n, BN6_CS_SET_FLAG, LOOKOUT_TOUCHED_FLAG);
+	n = scene_flag(s, n, BN6_CS_CLEAR_FLAG, 0x1731);
+	n = scene_flag(s, n, BN6_CS_SET_FLAG, LOOKOUT_TOUCHED_FLAG);
 	s[n++] = BN6_CS_PLAYER; s[n++] = 4;
 	s[n++] = BN6_CS_END;
 	return mapslot_alloc(s, n);
@@ -82,15 +67,15 @@ static uint32_t record_of(const GameSpot *p, int ox, int oy) {
 	netmap_world(p->x, p->y, &wx, &wy);
 	r[0] = (uint8_t)(((wx - 16 + ox) >> 5) + 0x80);
 	r[1] = (uint8_t)(((wy - 16 + oy) >> 5) + 0x80);
-	put16(r + 2, (uint32_t)way_of(p->dir));
+	put16(r + 2, (uint32_t)bn6_way(p->dir));
 	put16(r + BN6_GAZE_FIRST_WAIT, WAIT);
 	r[6] = 0xFF;
 	for (int d = 0; d < 4; ++d) {
-		uint8_t *w = r + BN6_GAZE_WAYS + way_of(d) * BN6_GAZE_WAY;
+		uint8_t *w = r + BN6_GAZE_WAYS + bn6_way(d) * BN6_GAZE_WAY;
 		for (int to = 0; to < 4; ++to) {
 			bool turns = p->reach[to] != GAME_BLIND && to != d && (d == p->dir || to == p->dir);
-			w[way_of(to)] = turns ? 0x20 : 0;
-			put16(w + 4 + 2 * way_of(to), WAIT);
+			w[bn6_way(to)] = turns ? 0x20 : 0;
+			put16(w + 4 + 2 * bn6_way(to), WAIT);
 		}
 		w[12] = p->reach[d] == GAME_BLIND ? 0 : p->reach[d];
 		w[13] = 0xFF;
@@ -126,10 +111,8 @@ bool lookouts_install(int group, int number) {
 	claims_end();
 	/* (no random battles here: BN6 clears the flag as it enters a map) */
 	uint8_t enter[16];
-	int n = put_flag(enter, 0, BN6_MS_SET_FLAG, BN6_FLAG_NO_ENCOUNTERS);
-	n = put_call(enter, n, BN6_MS_CALL, BN6_GAZE_ENTER);
-	put32(enter + n, 0);
-	n += 4;
+	int n = scene_flag(enter, 0, BN6_MS_SET_FLAG, BN6_FLAG_NO_ENCOUNTERS);
+	n = scene_start(enter, n, BN6_MS_CALL, BN6_GAZE_ENTER);
 	enter[n++] = 0;
 	return mapslot_scripts(group, number, enter, n, NULL, 0);
 }

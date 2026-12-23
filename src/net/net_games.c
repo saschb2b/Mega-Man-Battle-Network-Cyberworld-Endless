@@ -4,6 +4,7 @@
 
 #include "game.h"
 #include "net.h"
+#include "net_firestorm.h"
 #include "net_gen.h"
 #include "net_kitchen.h"
 #include "net_lookouts.h"
@@ -14,7 +15,7 @@
 int layer_game_forced;
 
 const char *layer_game_name(int game) {
-	static const char *const names[GAME_KINDS] = { "none", "lookouts", "kitchen" };
+	static const char *const names[GAME_KINDS] = { "none", "lookouts", "kitchen", "firestorm" };
 	return game >= 0 && game < GAME_KINDS ? names[game] : "?";
 }
 
@@ -24,6 +25,7 @@ static int area_game(int biome) {
 	switch (biome) {
 	case BIOME_UNDERNET: return GAME_LOOKOUTS;
 	case BIOME_GREEN: case BIOME_GREEN_HP: return GAME_KITCHEN;
+	case BIOME_ROBOT_COMP: return GAME_FIRESTORM;
 	default: return GAME_NONE;
 	}
 }
@@ -42,6 +44,7 @@ int layer_game(int depth, int biome, int kind) {
 	if (kind == LAYER_SECRET || kind == LAYER_GLITCH || kind == LAYER_CROSSTALK) return GAME_NONE;
 	if (kind == LAYER_NORMAL && is_boss_depth(depth)) return GAME_NONE;
 	int game = layer_game_forced > 0 ? layer_game_forced : area_game(biome);
+	if (game == GAME_FIRESTORM && biome != BIOME_ROBOT_COMP) return GAME_NONE;   /* (forced: BN6's fire knows its own maps alone) */
 	return held_back(game, depth) ? GAME_NONE : game;
 }
 
@@ -62,6 +65,7 @@ void ng_place_game(uint32_t seed, int depth, int biome, int kind) {
 	rng_seed(seed ^ 0x6A3E5C1Du);
 	if (game == GAME_LOOKOUTS) ng_place_lookouts(4 + layer.game.level);
 	if (game == GAME_KITCHEN) ng_place_kitchen();
+	if (game == GAME_FIRESTORM) ng_place_firestorm(layer.game.level ? 3 : 1);
 	if (layer.game.n) layer.game.kind = game;
 	rng_restore(before);
 }
