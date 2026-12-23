@@ -3,7 +3,7 @@ type: ROM Map
 title: "Scripts, text and shops"
 description: "Addresses of BN6's NPC and text scripts, its shops and the talking reach that the engine's layer objects use (`src/layer/npc.c`, `text.c`, `shop.c`)."
 tags: [rom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:30:57Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"
