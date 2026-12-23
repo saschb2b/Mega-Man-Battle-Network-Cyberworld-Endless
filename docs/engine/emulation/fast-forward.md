@@ -34,7 +34,10 @@ played only where the batch's time and the last frame's still fit, so a
 machine that cannot run 3x runs what it can, and the loop's own pace is
 kept (headless, it runs at the speed set). Every frame but the last is
 played unshown, mGBA's `frameskipCounter` set so the core draws no
-picture for it, as for a frame the loop catches up with. On the core's
+picture for it, as for a frame the loop catches up with. The PSP's gpSP
+does the same since 23 December 2026: it leaves a picture out where its
+frontend says the sound is about to run dry, so it is told so before each
+frame nobody sees (`leaves_out`, `src/emu/emu_gpsp.c`). On the core's
 own thread (the New 3DS) each frame of the batch waits for the one before
 it, so the budget lets fewer through: not measured on a 3DS yet.
 

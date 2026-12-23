@@ -36,8 +36,10 @@ void chat_box_find(const uint32_t *v, bool open) {
 	}
 }
 
+bool chat_box_row(int y) { return y <= to && y >= from - TAB; }
+
 bool chat_box_has(uint32_t c, int x, int y) {
-	if (y > to || y < from - TAB) return false;
+	if (!chat_box_row(y)) return false;
 	return y >= from ? x >= left[y] && x <= right[y] : x > EMU_W / 2 && of_frame(c);
 }
 

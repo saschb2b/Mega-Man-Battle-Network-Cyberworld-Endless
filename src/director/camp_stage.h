@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "camp_room.h"
+#include "lean.h"
 #include "sci_lab.h"
 
 /* Who stands in the camp: the cast's places, and CAMP_CREW of them. */
@@ -222,9 +223,34 @@ void camp_pan_to(int x, int y, int frames);
 
 /* The core's picture (camp_wall.c): whether its pixel `c` is the map's, not
  * someone's on it (a core that does not say has all of it the map's). No
- * light of ours falls on the chat box (chat_box.h). */
-bool camp_of_map(uint32_t c);
+ * light of ours falls on the chat box (chat_box.h). mGBA names a pixel's
+ * layer in its top byte (emu_picture.c's tinted): the room is BG1. */
+static inline bool camp_of_map(uint32_t c) {
+#ifdef CW_GPSP
+	(void)c;
+	return true;
+#else
+	return (c >> 24 & 0x38) == 0x18;
+#endif
+}
 static inline uint16_t camp_rgb555(uint32_t c) { return (uint16_t)((c >> 3 & 0x1F) | (c >> 6 & 0x3E0) | (c >> 9 & 0x7C00)); }
+
+/* A room's light at one place: what it makes of red, green and blue, in
+ * 256ths, ten bits each. And the picture's pixel `c` in it. */
+static inline uint32_t camp_light_of(int r, int g, int b) { return (uint32_t)r | (uint32_t)g << 10 | (uint32_t)b << 20; }
+static inline uint32_t camp_lit(uint32_t c, uint32_t by) {
+	uint32_t r = (c & 0xFF) * (by & 0x3FF) >> 8, g = (c >> 8 & 0xFF) * (by >> 10 & 0x3FF) >> 8, b = (c >> 16 & 0xFF) * (by >> 20) >> 8;
+	return (c & 0xFF000000u) | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r);
+}
+/* The core's picture `v` in a room's light, into `px` (camp_wall.c), all but
+ * the chat box. `row_of` gives that light for a row, `look` what a colour
+ * comes to in it, `*here` set where that is so at this one place alone. The
+ * light is each pixel's own, on a small handheld a block's of them, and
+ * falls off in steps there (lean.h). */
+enum { CAMP_LIT_W = LEAN_COARSE_LIGHT ? 4 : 1, CAMP_LIT_H = LEAN_COARSE_LIGHT ? 2 : 1, CAMP_LIT_STEP = LEAN_COARSE_LIGHT ? 8 : 1 };
+typedef void CampLightRow(uint32_t *row, int y);
+typedef uint32_t CampLook(uint32_t c, uint32_t by, int x, int y, bool *here);
+void camp_light(uint32_t *px, const uint32_t *v, CampLightRow *row_of, CampLook *look);
 
 /* Lan's room lit as it is at six in the morning, and him in his bed. */
 void camp_bed_picture(uint32_t *px, const uint32_t *v);
@@ -253,12 +279,12 @@ void camp_area_draw(uint32_t *px, int w, int x, int y, bool large);
 void camp_area_copy(uint32_t *px, int w, int x, int y, bool large, int grown, int glow);
 
 /* The display's scenes of Central Area (camp_screen.c): on its glass, `to`
- * as camp_paint's; and alone in the picture, the chat box left on it. Its
- * pixel (x, y) of `w` by `h` as it is painted in `from`, torn or drawn
- * together as the display is at this frame. Whether a blip is heard now. */
+ * as camp_paint's; and alone in the picture, the chat box left on it. Row
+ * `y` of the `w` by `h` painted in `from`, torn or drawn together as the
+ * display is at this frame. Whether a blip is heard now. */
 void camp_screen_paint(uint32_t *to);
 void camp_screen_picture(uint32_t *px, const uint32_t *v);
-uint32_t camp_screen_pixel(const uint32_t *from, int w, int h, int x, int y);
+const uint32_t *camp_screen_row(const uint32_t *from, int w, int h, int y);
 bool camp_screen_ping(void);
 void camp_screen_drop(void);
 /* The one who forms on the Nest's floor, his feet at (CAMP_COPY_X, _Y) in

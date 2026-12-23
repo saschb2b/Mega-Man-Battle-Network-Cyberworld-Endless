@@ -282,7 +282,7 @@ static SDL_Thread *worker;
 
 /* (the frame in flight runs without its picture: set before the worker is
  * woken, read by it and as the frame is taken in, wait_frame) */
-static bool flight_unshown;
+static bool flight_unshown, flight_covered;
 
 static int worker_main(void *arg) {
 	(void)arg;
@@ -323,8 +323,8 @@ static void wait_frame(void) {
 	SDL_SemWait(done);
 	in_flight = false;
 	/* (a frame run without its picture left the one before it: nothing to take) */
-	if (!flight_unshown) {
-		memcpy(shown, video, sizeof shown);
+	if (!flight_unshown) memcpy(shown, video, sizeof shown);
+	if (!flight_unshown || flight_covered) {
 		++pictures;
 		if (after_frame) after_frame();
 	}
@@ -409,7 +409,8 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 	if (threaded) {
 		/* (a frame asked for without its picture: mGBA's video thread, on
 		 * the 3DS the main core's, draws nothing for it) */
-		flight_unshown = (how & EMU_FRAME_UNSHOWN) && layout_ok;
+		flight_covered = how & EMU_FRAME_COVERED;
+		flight_unshown = (how & (EMU_FRAME_UNSHOWN | EMU_FRAME_COVERED)) && layout_ok;
 		if (flight_unshown) ((struct GBA *)core->board)->video.frameskipCounter = 1;
 		in_flight = true;
 		SDL_SemPost(go);
@@ -420,11 +421,11 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 	 * every frame shown; of fast forward's batch only its last is.
 	 * START can end the batch on its first frame. The PET keeps that
 	 * picture with the map label hidden, so it must be fresh.) */
-	bool unshown = ((P.skip_present && !P.blend) || (how & EMU_FRAME_UNSHOWN)) && layout_ok;
+	bool behind = P.skip_present && !P.blend, unshown = (behind || (how & (EMU_FRAME_UNSHOWN | EMU_FRAME_COVERED))) && layout_ok;
 	if ((keys & KEY_START) && !emu_video_layer_shown(0)) unshown = false;
 	if (unshown) ((struct GBA *)core->board)->video.frameskipCounter = 1;
 	run_frame(unshown);
-	if (!unshown) {
+	if (!unshown || ((how & EMU_FRAME_COVERED) && !behind)) {
 		++pictures;
 		if (after_frame) after_frame();
 	}

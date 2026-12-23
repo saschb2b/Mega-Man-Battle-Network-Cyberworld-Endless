@@ -43,8 +43,10 @@ void emu_frame(uint32_t keys);
 /* ... a frame of fast forward's batch (fast_forward.h): its picture not
  * drawn, as none shows it, and its sound not heard, but for the first of
  * its batch, joined to the last heard by a short crossfade, so the music
- * keeps its pitch as it plays faster */
-enum { EMU_FRAME_UNSHOWN = 1, EMU_FRAME_UNHEARD = 2 };
+ * keeps its pitch as it plays faster. Covered: the engine's own picture
+ * stands over the whole of it, the core draws none, and where the loop shows
+ * the frame it counts as one all the same (emu_pictures) */
+enum { EMU_FRAME_UNSHOWN = 1, EMU_FRAME_UNHEARD = 2, EMU_FRAME_COVERED = 4 };
 void emu_frame_as(uint32_t keys, unsigned how);
 /* A step run before each frame of BN6's core, its game's memory read and
  * written as the frame's own (an install's: BN4's Navis' sound pool,
