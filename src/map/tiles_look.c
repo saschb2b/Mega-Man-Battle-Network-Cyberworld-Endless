@@ -132,35 +132,51 @@ static void view_make(View *v, const TileGrid *g, int tx, int ty) {
 		for (int x = -OUT; x < 8 + OUT && v->n <= VIEW_PANELS; ++x) view_add(v, &r, x, -up, up);
 }
 
-/* The views of one lattice's phases, each made as it is first asked for, and
- * the tests kept of its tiles, by the panels of their view: two bits each,
- * from the lowest, then the phase and the material whose middle is asked. */
+/* How a map's floor lies among its tiles, with the views of its phases, each
+ * made as it is first asked for: an area's maps draw theirs a pixel or two
+ * apart, and a tile's test is the same on all that draw it alike. */
+typedef struct { int lie, dv; bool undernet; uint64_t have; View view[64]; } Lattice;
+#define LATTICES 4   /* (told apart in a test's `id`) */
+/* A tile's test, by the panels of its view: two bits each, from the lowest,
+ * then the material whose middle is asked, the phase and the lattice. */
 typedef struct { uint64_t panels, must, never, deep; int16_t face, hang, side; } Kept;
-#define KEPT (LEAN_SMALL_TABLES ? 1 << 10 : 1 << 12)
+#define KEPT (LEAN_SMALL_TABLES ? 1 << 11 : 1 << 12)
 #define KEPT_USED (1ull << 63)
+typedef struct { Kept slot[KEPT]; Lattice lattice[LATTICES]; } Tests;
 static struct {
-	View view[64];
-	uint64_t have;
-	int lie, dv;
-	bool undernet;
-	Kept *slot;
-	int begun;   /* how many tiles_keep_begin are open */
+	Tests *kept;
+	int lattices, at;   /* how many of them it holds, and the one asked last */
+	int begun;          /* how many tiles_keep_begin are open */
 } look;
+
+static bool lies_so(const Lattice *l, int lie, const TileGrid *g) { return l->lie == lie && l->dv == g->dv && l->undernet == g->undernet; }
+
+/* Grid g's lattice: a new one where none lies so (past the last, all that
+ * is kept is forgotten). */
+static Lattice *lattice_of(const TileGrid *g) {
+	int lie = tl_lie(g);
+	if (look.at < look.lattices && lies_so(&look.kept->lattice[look.at], lie, g)) return &look.kept->lattice[look.at];
+	for (look.at = 0; look.at < look.lattices; ++look.at)
+		if (lies_so(&look.kept->lattice[look.at], lie, g)) return &look.kept->lattice[look.at];
+	if (look.lattices == LATTICES) {
+		memset(look.kept->slot, 0, sizeof look.kept->slot);
+		look.lattices = look.at = 0;
+	}
+	Lattice *l = &look.kept->lattice[look.lattices++];
+	l->lie = lie;
+	l->dv = g->dv;
+	l->undernet = g->undernet;
+	l->have = 0;
+	return l;
+}
 
 /* The view of tile (tx, ty), or NULL where its test is not kept. */
 static const View *view_of(const TileGrid *g, int tx, int ty, int phase) {
-	if (!look.slot) return NULL;
-	int lie = tl_lie(g);
-	if (lie != look.lie || g->dv != look.dv || g->undernet != look.undernet) {
-		look.lie = lie;
-		look.dv = g->dv;
-		look.undernet = g->undernet;
-		look.have = 0;
-		memset(look.slot, 0, KEPT * sizeof *look.slot);
-	}
-	View *v = &look.view[phase];
-	if (!(look.have >> phase & 1)) {
-		look.have |= 1ull << phase;
+	if (!look.kept) return NULL;
+	Lattice *l = lattice_of(g);
+	View *v = &l->view[phase];
+	if (!(l->have >> phase & 1)) {
+		l->have |= 1ull << phase;
 		view_make(v, g, tx, ty);
 	}
 	return v->n <= VIEW_PANELS ? v : NULL;
@@ -169,8 +185,8 @@ static const View *view_of(const TileGrid *g, int tx, int ty, int phase) {
 void tiles_keep_begin(bool picking) {
 	if (picking) tl_best_begin();
 	if (look.begun++) return;
-	look.slot = calloc(KEPT, sizeof *look.slot);   /* (none: each tile tested afresh) */
-	look.have = 0;
+	look.kept = calloc(1, sizeof *look.kept);   /* (none: each tile tested afresh) */
+	look.lattices = look.at = 0;
 }
 
 void tiles_keep_books(const TileBook *books, int nbooks, const TileGrid *g) { tl_best_books(books, nbooks, g); }
@@ -178,8 +194,8 @@ void tiles_keep_books(const TileBook *books, int nbooks, const TileGrid *g) { tl
 void tiles_keep_end(void) {
 	tl_best_end();
 	if (--look.begun) return;
-	free(look.slot);
-	look.slot = NULL;
+	free(look.kept);
+	look.kept = NULL;
 }
 
 /* ---- the test ---- */
@@ -297,7 +313,7 @@ void tl_look_at(TileLook *t, const TileGrid *g, int tx, int ty, TileFloor floor,
 	const View *v = reach <= VIEW_UP ? view_of(g, tx, ty, phase) : NULL;
 	if (!v) return;
 	t->view = v;
-	t->id = KEPT_USED | (uint64_t)phase << 50 | (uint64_t)cm << 48;
+	t->id = KEPT_USED | (uint64_t)look.at << 56 | (uint64_t)phase << 50 | (uint64_t)cm << 48;
 	_Static_assert(2 * VIEW_PANELS <= 48, "a view's panels beside the phase and the material");
 	for (int k = 0; k < v->n && v->panel[k].up <= reach; ++k)
 		t->panels |= (uint64_t)TILE_MATERIAL(floor(A + v->panel[k].a, B + v->panel[k].b, ctx)) << (2 * k);
@@ -312,6 +328,10 @@ static uint64_t kept_by(const TileLook *t, int reach) {
 	return t->id | (t->panels & ((1ull << (2 * n)) - 1));
 }
 
+static bool is_kept(const Kept *k, uint64_t panels, int face, int hang, int side) {
+	return k->panels == panels && k->face == face && k->hang == hang && k->side == side;
+}
+
 void tl_look_for(TileLook *t, int face, int hang, int side, uint64_t *must, uint64_t *never) {
 	Look l;
 	if (!t->view) {
@@ -322,8 +342,15 @@ void tl_look_for(TileLook *t, int face, int hang, int side, uint64_t *must, uint
 	}
 	uint64_t panels = kept_by(t, tl_reach_of(face, hang));
 	uint32_t h = (uint32_t)(panels >> 32) * 0x9E3779B1u ^ (uint32_t)panels * 0x85EBCA77u ^ (uint32_t)(face * 64 + hang) * 0xC2B2AE3Du;
-	Kept *k = &look.slot[(h ^ h >> 15) & (KEPT - 1)];
-	if (k->panels != panels || k->face != face || k->hang != hang || k->side != side) {
+	/* (two places for each, the one asked last first: with one, a layer
+	 * made twice as many tests over) */
+	Kept *k = &look.kept->slot[(h ^ h >> 15) & (KEPT - 2)];
+	if (!is_kept(k, panels, face, hang, side)) {
+		Kept was = *k;
+		*k = k[1];
+		k[1] = was;
+	}
+	if (!is_kept(k, panels, face, hang, side)) {
 		look_make(t, &l);
 		expect_for(&l, face, hang, side, &k->must, &k->never);
 		k->deep = l.deep;
