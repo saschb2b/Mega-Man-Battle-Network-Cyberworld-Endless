@@ -275,13 +275,18 @@ static void rom_cache_load(void) {
 	fclose(f);
 }
 
-/* what is kept of the file as it was written at `mtime`, NULL nothing */
-static const RomHashEntry *rom_cache_find(const char *path, long long mtime) {
-	if (!rom_cache_file[0]) return NULL;
+/* What is kept of the file as it was written at `mtime`: its SHA-1 and the
+ * spot it was kept with. False where nothing is. */
+static bool rom_cache_get(const char *path, long long mtime, unsigned long long *spot, char hex[41]) {
+	if (!rom_cache_file[0]) return false;
 	if (!rom_cache_loaded) rom_cache_load();
 	for (int i = 0; i < rom_cache_n; ++i)
-		if (rom_cache[i].mtime == mtime && !strcmp(rom_cache[i].path, path)) return &rom_cache[i];
-	return NULL;
+		if (rom_cache[i].mtime == mtime && !strcmp(rom_cache[i].path, path)) {
+			*spot = rom_cache[i].spot;
+			memcpy(hex, rom_cache[i].hex, 41);
+			return true;
+		}
+	return false;
 }
 
 static void rom_cache_put(const char *path, long long mtime, unsigned long long spot, const char hex[41]) {
@@ -316,10 +321,9 @@ static bool rom_time(const char *path, size_t len, long long *mtime) {
 static bool rom_hash_get(const char *path, const uint8_t *data, size_t len, char hex[41], bool *from_cache, long long *mtime, unsigned long long *spot) {
 	bool has_st = rom_time(path, len, mtime);
 	*spot = has_st ? rom_spot_hash(data, len) : 0;
-	const RomHashEntry *kept = has_st ? rom_cache_find(path, *mtime) : NULL;
-	*from_cache = kept && kept->spot == *spot;
-	if (*from_cache) memcpy(hex, kept->hex, 41);
-	else sha1_hex(data, len, hex);
+	unsigned long long kept = 0;
+	*from_cache = has_st && rom_cache_get(path, *mtime, &kept, hex) && kept == *spot;
+	if (!*from_cache) sha1_hex(data, len, hex);
 	return has_st;
 }
 
@@ -750,14 +754,13 @@ static bool ds_view(const char *path, uint8_t *view, const XRomLayout *layout, u
 static bool ds_load(const char *path, uint8_t *view, const XRomLayout *layout) {
 	long long mtime;
 	bool keeps = rom_time(path, BN5_DS_SIZE, &mtime);
-	const RomHashEntry *e = keeps ? rom_cache_find(path, mtime) : NULL;
-	unsigned long long kept = e && !strcmp(e->hex, layout->sha1) ? e->spot : 0;
-	if (kept) {
-		if (ds_view(path, view, layout, &kept)) return true;
-		/* (another file, or a build that makes the view another way) */
-		memset(view, 0, ROM_SIZE);
-		kept = 0;
-	}
+	unsigned long long kept = 0;
+	char hex[41];
+	const bool known = keeps && rom_cache_get(path, mtime, &kept, hex) && !strcmp(hex, layout->sha1);
+	if (known && ds_view(path, view, layout, &kept)) return true;
+	/* (another file, or a build that makes the view another way) */
+	if (known) memset(view, 0, ROM_SIZE);
+	kept = 0;
 	if (!ds_view(path, view, layout, &kept)) return false;
 	if (keeps) rom_cache_put(path, mtime, kept, layout->sha1);
 	return true;
