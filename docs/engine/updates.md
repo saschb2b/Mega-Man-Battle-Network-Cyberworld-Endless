@@ -3,7 +3,7 @@ type: Feature
 title: "The game's own updates"
 description: "How the game learns a newer version is out and, where it can, puts it in place itself: the release's update.json, the look at each start (on by default, Options' Updates line switches it off), the title's note and Options' update line, each system's way (the AppImage over itself, the Windows installer run silently, the PortMaster launcher after the game, the browser on Android, the Switch's .nro and the 3DS's .3dsx swapped as the game ends, the download page, the itch app, the releases page or store on the 3DS's CIA, the Vita and the PS5), the checks before a file is placed, the roots the consoles carry for GitHub, and what other systems are to get."
 tags: [engine, updates, platforms]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T17:05:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 ---
 
 # The game's own updates
@@ -78,7 +78,7 @@ next](#what-comes-next).
   Later was said, and Options' line says why (`Not installed last
   time`). Before this the only sign was the version under the logo, and
   a failure the old launcher left in `update.log` was not seen at all.
-  The note box is the title's own (`cinema_note_box`): the line beside
+  The note box is the title's own (`title_note_draw`): the line beside
   the version runs into the keyboard's centred `ENTER` hint.
 
 The notes come in update.json's `changes`, written by

@@ -1,5 +1,5 @@
-/* A new family heads to the grass. An injured partner recovers at home.
- * Both play over the field without holding the game or taking a key.
+/* A new family heads to the grass, told by the capsule. An injured partner
+ * recovers at home, beside MegaMan's HP. Neither holds the game.
  * See docs/game/virus-partner.md, Joining the den and Returning home. */
 #include "den.h"
 
@@ -28,16 +28,15 @@ static void take_next(DenArrival *a) {
 		a->pending &= ~(1u << ai);
 		a->ai = ai;
 		enemy_name(partner_id(ai, PET_V1), a->name, sizeof a->name);
-		anim_play(&a->pet, sprite_get(SPR_VIRUS, ai), 0);
 	}
 }
 
-/* Readable time on the field. A map, conversation, battle or an
- * earlier song find can all take the screen back. Fast forward can
- * run several emulated frames in one display frame. */
+/* Readable time on the field. A map, conversation or battle can take
+ * the screen back. Fast forward can run several emulated frames in one
+ * display frame. */
 static bool clear_field(void) {
-	return director_cover() == COVER_NONE && !seen.counts_a && !den.show_find &&
-		!director_pick_shown() && !director_fork_shown() && !director_den_shown();
+	return director_cover() == COVER_NONE && !seen.counts_a && !director_pick_shown() &&
+		!director_fork_shown() && !director_den_shown();
 }
 
 /* The chip recovered on the warp. Wait for the greeting to finish
@@ -61,33 +60,11 @@ static void recovery_frame(void) {
 	anim_update(&r->pet);
 }
 
-void den_arrival_frame(void) {
-	recovery_frame();
-	DenArrival *a = &den.arrival;
-	a->visible = false;
-	if (!a->pending && !a->ai) return;
-	if (!D.active || D.town) { *a = (DenArrival){ 0 }; return; }
-	if (!clear_field()) return;
-	a->visible = true;
-	if (a->last == P.frame && a->ai) return;
-	a->last = P.frame;
-	if (!a->ai) take_next(a);
-	if (++a->ticks > CLOSE) {
-		a->visible = false;
-		a->ai = a->ticks = 0;
-		return;
-	}
-	anim_update(&a->pet);
-	if (a->ticks == OPEN) audio_sfx(SFX_SELECT);
-	if (a->ticks == LIFT) audio_sfx(SFX_WARP);
-	if (a->ticks == TOUCHDOWN) audio_sfx(SFX_GOT);
-}
-
 void den_arrival_describe(FILE *f) {
 	const DenArrival *a = &den.arrival;
 	fprintf(f, "healing %d tick %d\n", den.recovery.hp.ai, den.recovery.ticks);
 	const char *step = !a->ai ? "none" : a->ticks < LIFT ? "card" : a->ticks < TOUCHDOWN ? "warp" : "den";
-	fprintf(f, "recruit %s family %d visible %d tick %d\n", step, a->ai, a->visible, a->ticks);
+	fprintf(f, "recruit %s family %d tick %d\n", step, a->ai, a->ticks);
 }
 
 /* The live V1 on the card, in a blue scanning grid. */
@@ -116,8 +93,8 @@ static void transfer(SDL_Rect r, int t) {
 	}
 }
 
-static void portrait(const DenArrival *a, SDL_Rect r) {
-	int t = a->ticks, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+static void portrait(const DenArrival *a, SDL_Rect r, int t) {
+	int cx = r.x + r.w / 2, cy = r.y + r.h / 2;
 	if (t < CROSS) den_scan(r, t);
 	else den_garden_view((SDL_Rect){ 112, 43, r.w, r.h }, r, false);
 	int jump = t - TOUCHDOWN;
@@ -175,36 +152,55 @@ static void recovery_draw(void) {
 	gfx_obj_alpha = old;
 }
 
-void den_arrival_draw(void) {
-	recovery_draw();
+/* ---- the capsule's news of it (capsule.h): the card's virus scanned, then
+ * landing on the Den's grass ---- */
+
+#define SHOW_X 5
+#define SHOW_Y 5
+#define WORDS_X (SHOW_X + VIEW + 7)
+
+static void news_draw(int x, int y, int t) {
 	const DenArrival *a = &den.arrival;
-	if (!a->visible || !clear_field()) return;
-	bool grass = a->ticks >= CROSS;
-	int w = look_text_width(a->name) + VIEW + 23;
-	if (w < 175) w = 175;
-	int x = P.core_x + 237 - w, y = P.core_y + 3;
-	int t = a->ticks, edge = t <= OPEN ? t : t > CLOSE - OPEN ? CLOSE - t : OPEN;
-	SDL_Rect show = { x, y, w, 44 * edge / OPEN };
-	if (!show.h) return;
-	gfx_clip(&show);
-	SDL_Rect f = look_box(x, y, w, 44, LOOK_NAVY);
-	int u = f.x + VIEW + 1, width = f.w - VIEW - 1;
-	fill_rect(u, f.y, width, 13, grass ? LOOK_BAND : LOOK_NAVY_LO);
-	look_title(u + 5, f.y + 3, grass ? "VIRUS DEN" : "BTLRCARD", LOOK_PAGE);
+	bool grass = t >= CROSS;
 	char count[12];
 	snprintf(count, sizeof count, "%d/%d", a->count, BN6_CARD_FAMILIES);
-	const char *mark = grass ? "NEW!" : count;
-	look_title(u + width - 5 - look_title_width(mark), f.y + 3, mark, LOOK_GOLD);
-	look_text(u + width / 2, f.y + (grass ? 14 : 18), a->name, LOOK_PAGE, LOOK_NAVY_LO, TEXT_CENTER);
-	if (grass) {
-		const char *place = den_land_name(den_native(a->ai));
-		look_caps(u + (width - look_caps_width(place)) / 2, f.y + 29, place, LOOK_GOLD, LOOK_NAVY_LO);
-	}
-	fill_rect(u - 1, f.y, 1, f.h, LOOK_EDGE);
-	SDL_Rect r = { f.x, f.y, VIEW, f.h }, part;
-	if (SDL_IntersectRect(&show, &r, &part)) {
-		gfx_clip(&part);
-		portrait(a, r);
-	}
-	gfx_clip(NULL);
+	int u = x + WORDS_X;
+	look_caps(u, y + 8, grass ? "VIRUS DEN" : "BTLRCARD", LOOK_GOLD, LOOK_NAVY_LO);
+	look_text(u, y + 16, a->name, LOOK_TEXT, LOOK_NAVY_LO, TEXT_LEFT);
+	look_caps(u, y + 34, grass ? den_land_name(den_native(a->ai)) : count, LOOK_EDGE_HI, LOOK_NAVY_LO);
+	SDL_Rect r = { x + SHOW_X, y + SHOW_Y, VIEW, CAPSULE_SHOW_H - 2 * SHOW_Y };
+	if (!capsule_window(&r)) return;
+	portrait(a, r, t);
+	capsule_window(NULL);
 }
+
+static void news_tick(int t) {
+	DenArrival *a = &den.arrival;
+	a->ticks = t;
+	if (t == 1) anim_play(&a->pet, sprite_get(SPR_VIRUS, a->ai), 0);
+	else anim_update(&a->pet);
+	if (t == OPEN) audio_sfx(SFX_SELECT);
+	if (t == LIFT) audio_sfx(SFX_WARP);
+	if (t == TOUCHDOWN) audio_sfx(SFX_GOT);
+}
+
+static void news_done(void) { den.arrival.ai = den.arrival.ticks = 0; }
+
+void den_arrival_frame(void) {
+	recovery_frame();
+	DenArrival *a = &den.arrival;
+	if (!a->pending && !a->ai) return;
+	if (!D.active || D.town) {
+		capsule_drop("virus");
+		*a = (DenArrival){ 0 };
+		return;
+	}
+	if (a->ai) return;
+	take_next(a);
+	int name = look_text_width(a->name), land = look_caps_width(den_land_name(den_native(a->ai))), w = look_caps_width("VIRUS DEN");
+	w = WORDS_X + SDL_max(w, SDL_max(name, land)) + 9;
+	capsule_post(&(CapsuleNews){ .name = "virus", .w = SDL_min(w + (w & 1), CAPSULE_MOST), .h = CAPSULE_SHOW_H, .frames = CLOSE, .read = TOUCHDOWN,
+		.rim = LOOK_GREEN_HI, .draw = news_draw, .tick = news_tick, .done = news_done });
+}
+
+void den_arrival_draw(void) { recovery_draw(); }

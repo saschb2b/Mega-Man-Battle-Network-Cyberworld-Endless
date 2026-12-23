@@ -29,8 +29,8 @@ and a `SOURCE.txt` that says so.
   are up to you. Each file is verified before play.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are beside the EBOOT.
 - The GBA's buttons are on the PSP's: Cross is A, Circle B, L and R,
-  START and SELECT, the D-pad or the analog nub; Options' Controls moves
-  them.
+  START and SELECT, the D-pad or the analog nub. Triangle opens the Data
+  Capsule. Options' Controls moves them.
 - Not on a PSP: online play (the Net Square, NetBattles, trades, the
   DeepNet), the anonymous statistics, the second screen, rumble and the
   voxel views.

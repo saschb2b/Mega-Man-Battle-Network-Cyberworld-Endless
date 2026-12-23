@@ -16,6 +16,7 @@
 #define ROUNDS 2        /* a looping song's times round before the next, in order or shuffled */
 #define FADE_SPEED 10   /* ... then its fade: 16 steps of 10 frames */
 #define GAP 45          /* frames of quiet between two songs */
+#define PAST 8          /* songs shuffled by that it can go back through */
 #define SILENT 180      /* a song that has sounded and is then silent this long has ended: BN6's
                          * jingles hold a minute of rests before their FINE */
 
@@ -26,6 +27,7 @@ static struct {
 	bool heard, begun;   /* it is heard; its song is on the engine's player */
 	int row;             /* the Jukebox's, as jukebox.ini has it */
 	int quiet, silent;   /* frames of quiet after its song ended; frames none of its tracks sounded */
+	int past[PAST], npast;   /* the songs before it, shuffled by, the last one last */
 	bool fading;
 	int level, tempo;    /* as the engine was last told (pet_player_follow), 0 to be told */
 	uint64_t frame;      /* the platform's frame last heard */
@@ -155,6 +157,40 @@ static int next_song(void) {
 	return rows[pick >= at ? pick + 1 : pick];
 }
 
+static void remember(int song) {
+	if (S.npast == PAST) memmove(S.past, S.past + 1, (size_t)--S.npast * sizeof *S.past);
+	S.past[S.npast++] = song;
+}
+
+/* any song found but `now` (-1: any) */
+static int any_song(int now) {
+	int n = 0;
+	for (int i = 0; i < jukebox_song_count; ++i) n += i != now && found(i);
+	if (!n) return now;
+	int pick = (int)(next_random() % (uint32_t)n);
+	for (int i = 0; i < jukebox_song_count; ++i)
+		if (i != now && found(i) && !pick--) return i;
+	return now;
+}
+
+int pet_player_beside(int by) {
+	int now = S.v.song;
+	if (!by || now < 0) {
+		if (S.row >= 0 && found(S.row)) return S.row;
+		if (S.v.mode == JUKE_SHUFFLE) return any_song(-1);
+		now = by < 0 ? 0 : jukebox_song_count - 1;
+		by = by < 0 ? -1 : 1;
+	} else if (S.v.mode == JUKE_SHUFFLE && by > 0) {
+		remember(now);
+		return any_song(now);
+	} else if (S.v.mode == JUKE_SHUFFLE && S.npast) return S.past[--S.npast];
+	for (int k = 0, i = now; k < jukebox_song_count; ++k) {
+		i = (i + by + jukebox_song_count) % jukebox_song_count;
+		if (found(i)) return i;
+	}
+	return -1;
+}
+
 /* (a looping song round twice, then faded; an ended or faded one, after a
  * quiet, the next) */
 bool pet_player_frame(void) {
@@ -179,9 +215,10 @@ bool pet_player_frame(void) {
 		return false;
 	}
 	if (++S.quiet < GAP) return false;
-	int was = S.v.song;
-	pet_player_play(next_song());
-	return S.v.song != was;
+	int was = S.v.song, next = next_song();
+	if (S.v.mode == JUKE_SHUFFLE && next != was) remember(was);
+	pet_player_play(next);
+	return next != was;
 }
 
 void pet_player_shut(void) {

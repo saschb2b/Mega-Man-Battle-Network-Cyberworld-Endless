@@ -120,6 +120,12 @@ static void act_note_read(void) {
 	}
 }
 
+static void say(CapsuleMark mark, const char *text, int frames) {
+	CapsuleLine line = { .mark = mark };
+	SDL_strlcpy(line.text, text, sizeof line.text);
+	capsule_say("saves", &line, frames);
+}
+
 /* CONTINUE's word on where the run goes on from: a playtester's two chips,
  * bought after the layer's checkpoint, were gone with no word why
  * (session 63) */
@@ -127,8 +133,8 @@ static void resume_note(bool restarted) {
 	/* (a layer made otherwise, by this build or without the ROM that drew
 	 * it, starts again: "From where you left off" over the layer's start
 	 * misled a playtester, session 67) */
-	if (restarted) cinema_note(from[SAVED_START], 240);
-	else if (act_note_ok && act_note.where >= SAVED_START && act_note.where <= SAVED_PET) cinema_note(from[act_note.where], 240);
+	if (restarted) say(CAPSULE_PLAIN, from[SAVED_START], 240);
+	else if (act_note_ok && act_note.where >= SAVED_START && act_note.where <= SAVED_PET) say(CAPSULE_PLAIN, from[act_note.where], 240);
 	/* (already at the arena's door: MegaMan said his "just ahead" line before the save) */
 	if (!restarted && act_note_ok && act_note.where == SAVED_DOOR) D.last_stop_told = true;
 }
@@ -291,7 +297,7 @@ bool director_save_here(void) {
 	 * 70) */
 	if (!D.active) return false;
 	if (D.town && D.home) { D.home_save_due = true; return true; }
-	if (D.town) { cinema_note("Saves begin on layer 1", 150); return false; }
+	if (D.town) { say(CAPSULE_WARN, "Saves begin on layer 1", 150); return false; }
 	D.checkpoint = true;
 	D.checkpoint_here = true;
 	return true;
@@ -311,13 +317,13 @@ void arena_door_save(void) {
 	cinema_saved(66);   /* in the lower bar, clear by the login beam */
 }
 
-/* (the PET's Save says so in its own box, pet.c; the others in the
- * corner's note) */
+/* (the PET's Save says so in its own box, pet.c; the others on the
+ * capsule) */
 static void home_save(bool pet) {
 	save_checkpoint();
 	D.saved_at = "Run saved at home";
 	if (pet) pet_said = true;
-	else cinema_saved(150);
+	else capsule_saved();
 }
 
 /* Home's saves once MegaMan (or Lan) is free: its checkpoint in Lan's HP,
@@ -356,7 +362,7 @@ void checkpoint_update(void) {
 	D.saved_at = D.checkpoint_here ? "Run saved where you saved it" : D.checkpoint_data ? "Run saved at the Guardian Data" :
 		"Run saved at the layer's start";
 	if (D.checkpoint_here) pet_said = true;
-	else cinema_saved(150);
+	else capsule_saved();
 	D.checkpoint_data = D.checkpoint_here = false;
 	if (D.nest_cleared) { D.nest_cleared = false; profile.nest_clears++; profile_save(); }
 }

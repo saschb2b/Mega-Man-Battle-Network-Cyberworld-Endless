@@ -7,9 +7,9 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#include "capsule.h"
 #include "director_steps.h"
 #include "duel_record.h"
-#include "emblem_popup.h"
 
 /* The Net Square the gate leads to, as it calls it (--dev online's, else
  * the one picked in network.ini), the player's name and his identity there
@@ -110,6 +110,8 @@ void director_archive_draw(void);
 void director_archive_describe(FILE *f);
 /* ... the picture's row under them while they show, else 0 */
 int director_counts_bottom(void);
+/* ... and their left edge, the picture's width while they do not */
+int director_counts_left(void);
 /* The run's reward pick (reward_pick.h): a pick's flag as its script set
  * it (EV_PICK, SetEventFlag's hook); after each frame (director_update,
  * after the events), a pick its script asked for opens, and the script

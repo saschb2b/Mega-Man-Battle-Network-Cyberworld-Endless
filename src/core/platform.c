@@ -153,10 +153,8 @@ static int safe_top(void) {
 #endif
 }
 
-/* A screen of its own (platform_own_taps): its taps and the mouse's, files
- * dropped on the window, and its own back */
-static bool own_taps, own_wide, picture_taps;
-static int tap_x = -1, tap_y = -1, point_x = -1, point_y = -1;
+/* A screen of its own (platform_own_taps), and its own back */
+static bool own_taps, own_wide;
 #ifndef __EMSCRIPTEN__
 static bool (*back_hook)(void);   /* (a browser's page keeps Escape) */
 #endif
@@ -321,18 +319,10 @@ void platform_set_smooth(bool on) {
 	blend_reset();
 }
 
-/* A point on the screen (its pixels) as the canvas pixel under it */
-static void canvas_point(float sx, float sy, int *x, int *y) {
-	float kx = P.fill > 0 ? P.fill : (float)P.scale, ky = P.fill > 0 ? P.fill_y : (float)P.scale;
-	float ox = ((float)P.screen_w - (float)P.w * kx) / 2, oy = ((float)P.screen_h - (float)P.h * ky) / 2;
-	*x = (int)((sx - ox) / kx);
-	*y = (int)((sy - oy) / ky);
-}
-
 void platform_own_taps(bool on) {
 	if (on == own_taps) return;
 	own_taps = on;
-	tap_x = tap_y = point_x = point_y = -1;
+	platform_taps_forget();
 	/* (the touch controls away, and back as they were; the mouse's cursor
 	 * shown over it, a fullscreen game's too) */
 	touch_own_screen(on);
@@ -345,37 +335,6 @@ void platform_own_taps(bool on) {
 bool platform_own_screen(void) { return own_taps; }
 
 void platform_own_wide(bool on) { own_wide = on; }
-
-void platform_picture_taps(bool on) {
-	picture_taps = on;
-	if (!own_taps) tap_x = tap_y = point_x = point_y = -1;
-}
-
-/* A finger on none of the touch controls while picture_taps is set (the
- * emote strip): its taps the screen's, as a screen of its own takes them */
-static bool picture_finger(uint32_t type, SDL_FingerID id, float x, float y) {
-	static SDL_FingerID held;
-	static bool holding;
-	if (!picture_taps) return holding = false;
-	if (type == SDL_FINGERDOWN && !holding && touch_shown() && !touch_takes(type, id, x, y)) { held = id; holding = true; }
-	if (!holding || held != id) return false;
-	if (type == SDL_FINGERUP) holding = false;
-	return true;
-}
-
-bool platform_tap(int *x, int *y) {
-	if (tap_x < 0) return false;
-	*x = tap_x;
-	*y = tap_y;
-	tap_x = tap_y = -1;
-	return true;
-}
-
-bool platform_pointer(int *x, int *y) {
-	*x = point_x;
-	*y = point_y;
-	return point_x >= 0;
-}
 
 void platform_on_back(bool (*back)(void)) {
 #ifndef __EMSCRIPTEN__
@@ -408,38 +367,15 @@ void platform_safe_edges(int *top, int *left, int *bottom, int *right) {
 #endif
 }
 
-/* The mouse over a screen of its own (a finger's own mouse aside): where
- * it is, and where its left button let go */
-static void mouse(const SDL_Event *e) {
-	if (!own_taps && !picture_taps) return;
-	bool motion = e->type == SDL_MOUSEMOTION;
-	if ((motion ? e->motion.which : e->button.which) == SDL_TOUCH_MOUSEID) return;
-	if (!motion && e->button.button != SDL_BUTTON_LEFT) return;
-	int ww = 0, wh = 0;
-	SDL_GetWindowSize(P.window, &ww, &wh);
-	/* (the window's points as the renderer's pixels: a high-DPI window's differ) */
-	float kx = ww > 0 ? (float)P.screen_w / (float)ww : 1, ky = wh > 0 ? (float)P.screen_h / (float)wh : 1;
-	if (motion) canvas_point((float)e->motion.x * kx, (float)e->motion.y * ky, &point_x, &point_y);
-	else canvas_point((float)e->button.x * kx, (float)e->button.y * ky, &tap_x, &tap_y);
-}
-
 void platform_finger(uint32_t type, SDL_FingerID id, float x, float y) {
-	/* (a screen that takes its own taps, or the picture's: where on the
-	 * canvas a finger is, and where it lifted) */
-	if (own_taps || picture_finger(type, id, x, y)) {
-		if (type == SDL_FINGERUP) {
-			canvas_point(x, y, &tap_x, &tap_y);
-			point_x = point_y = -1;
-		} else canvas_point(x, y, &point_x, &point_y);
-		return;
-	}
+	if (platform_taps_finger(type, id, x, y)) return;
 	/* (the controls screen takes the fingers while it is open; Options and
 	 * the questions over it leave the touch controls' buttons theirs, the
 	 * D-pad, A and B answering them as keys do: a phone's player pressed
 	 * them and nothing came) */
 	if (options_shown() && !(options_takes_buttons() && touch_takes(type, id, x, y))) {
 		int cx, cy;
-		canvas_point(x, y, &cx, &cy);
+		platform_canvas_point(x, y, &cx, &cy);
 		options_finger(type, id, cx, cy);
 		return;
 	}
@@ -718,7 +654,7 @@ static void poll_event(const SDL_Event *e) {
 		key_bits &= ~keymap_button(e->key.keysym.scancode);
 		break;
 	case SDL_MOUSEMOTION:
-	case SDL_MOUSEBUTTONUP: mouse(e); break;
+	case SDL_MOUSEBUTTONUP: platform_mouse(e); break;
 	/* (a file dropped: the title and SAVES take it, as screens that own their taps do) */
 	case SDL_DROPFILE: platform_drop_add(e->drop.file); break;
 	case SDL_DROPTEXT:
@@ -727,7 +663,7 @@ static void poll_event(const SDL_Event *e) {
 	case SDL_WINDOWEVENT:
 		if (e->window.event == SDL_WINDOWEVENT_SIZE_CHANGED) resized();
 		if (e->window.event == SDL_WINDOWEVENT_FOCUS_LOST) let_go();
-		if (e->window.event == SDL_WINDOWEVENT_LEAVE) point_x = point_y = -1;
+		if (e->window.event == SDL_WINDOWEVENT_LEAVE) platform_mouse(e);
 		break;
 	/* (and the saves' copy made: the app may be ended there unasked) */
 	case SDL_APP_WILLENTERBACKGROUND: let_go(); mirror_flush(); break;

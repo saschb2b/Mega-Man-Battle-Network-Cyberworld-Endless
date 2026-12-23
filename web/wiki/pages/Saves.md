@@ -18,7 +18,7 @@ infobox:
 
 ## When a run is saved
 
-![The corner says "Run saved" at a guardian's door](shots/arena-save.png)
+![The Data Capsule says "Run saved" as MegaMan arrives on layer 3](shots/layer-saved.png)
 
 The run is saved:
 
@@ -28,7 +28,7 @@ The run is saved:
 - with **Save** in the [[PET]], where MegaMan stands;
 - at a quit, or Options' Return to title, while MegaMan is free to move on a layer.
 
-CONTINUE on the title brings the run back to where it was saved. "Run saved" shows in the corner each time. A quit in a battle, a talk or a guardian's scene saves nothing new, and the quit prompt says which it is: CONTINUE then begins at the checkpoint before. The same holds for the soft reset, A+B+Select+Start, which never saves ([[Controls#Soft_reset]]).
+CONTINUE on the title brings the run back to where it was saved. "Run saved" shows at the top of the screen each time, in the [[Data_Capsule]]. A quit in a battle, a talk or a guardian's scene saves nothing new, and the quit prompt says which it is: CONTINUE then begins at the checkpoint before. The same holds for the soft reset, A+B+Select+Start, which never saves ([[Controls#Soft_reset]]).
 
 When MegaMan is [[Deletion|deleted]] the run is over. The profile stays: the best depth, the records and everything a run opens ([[Profiles]], [[Unlocks]]).
 
