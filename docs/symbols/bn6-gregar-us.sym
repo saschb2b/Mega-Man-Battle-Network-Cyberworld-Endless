@@ -146,6 +146,7 @@
 0200AD04 bn5_chips_code.byte
 0200AF70 BN6_OBJECT_RUNNING
 0200B1B0 link_lib_out_other
+0200BE70 what_map_bn6.0_1_tile_map_width_height
 0200DF20 BN6_PET_MENU
 0200DF24 BN6_PET_CURSOR
 0200DF25 BN6_PET_MENU_OPEN
@@ -1306,6 +1307,7 @@
 080301E8 gutsman_attack_against.bn6
 08030284 gutsman_attack_against.bn6_2
 080302A8 soul_look.at_080302a8
+08030580 what_map_bn6.routine
 08030904 real_world_map_jumps
 08030920 one_word_per_real_world_group
 0803093C BN6_ENTER_GROUP

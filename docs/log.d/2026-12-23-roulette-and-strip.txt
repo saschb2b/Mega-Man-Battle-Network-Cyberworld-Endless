@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T00:51:00Z
-* **Update**: rom/net-maps.md (what of a map BN6 last drew: its record and routine), rom/liberation.md (a roulette slot's icon is an animation; which tiles the board's screen map holds), game/liberation/building/bonus-panels.md (the three empty slots), game/liberation/building/stage-1.md and game/glitch-layer.md (the screen maps made again by `screen_maps.c`), devtools/scenarios.md (`staletiles`, `boardart`'s roulette), code/net-and-map.md (its row).

@@ -3,7 +3,7 @@ type: Feature
 title: "BonusPanels as BN5's, as built"
 description: "BonusPanels as built from BN5's ROM: freed by Liberation without a battle or a spent action (`liberation_bonus.c`), BN5's roulette and five slots (`liberation_roulette.c`), chips in the item panels' band, placement at stubs' ends."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T00:18:16Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
 ---
 
 # BonusPanels as BN5's, as built (25 October 2026)

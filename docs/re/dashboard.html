@@ -328,6 +328,10 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     {
       "date": "2026-12-23",
       "what": "Followed Gregar's word on L from its check on the map to the cutscene that holds MegaMan, its two flags and the lists of its texts."
+    },
+    {
+      "date": "2026-12-23",
+      "what": "Read how Gregar draws a map's new columns and rows as the camera moves, and the record it keeps of the tile it last drew them round. A floor the engine changes is written into the picture from that record now."
     }
   ],
   "experiments": [
@@ -342,10 +346,26 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     {
       "feature": "BN5's Liberation Missions",
       "date": "2026-12-23",
+      "name": "The floor's picture made again as the camera moves right",
+      "result": "The window written again was taken from the scroll registers, a frame behind Gregar's own drawing. Where the last write fell on a step right, the newest column was covered with one gone by: 12 wrong tiles in the L view of seed 5's board, 21 after 3 of 14 flips of a Glitch layer's floor. Taken from Gregar's record at 0x0200BE70 it leaves none, on the USA and the Japanese cartridge.",
+      "meaning": "Work RAM is ahead of the registers by a frame. What is written into the game's own screen maps must go by the game's own record of them.",
+      "link": "../rom/net-maps.md"
+    },
+    {
+      "feature": "BN5's Liberation Missions",
+      "date": "2026-12-23",
       "name": "L held on a board after the first mail",
       "result": "With flag 0x1CA0 set, L opened Lan's word on jacking out over the L view. Gregar set 0x1731 and held MegaMan, the view stayed open under the box and the camera drifted by the direction held at the press. Without that flag nothing showed: a board's map plays script 5, silent until the first mail. With the button kept from Gregar on a board the view opens, moves and closes by L alone.",
       "meaning": "BN6's own check at 0x08034D7C reads L on every map, a board's too. A button the engine gives a meaning of its own must be taken from BN6 there.",
       "link": "../rom/game-state.md"
+    },
+    {
+      "feature": "BN5's Liberation Missions",
+      "date": "2026-12-23",
+      "name": "The bonus roulette's icons by their record",
+      "result": "BN5's object 0x23 takes a slot's second byte as its sprite's animation (0x08126CE0): 0 for the shield and the skull, 2 for the heart, the Order Point and the chip. Read as a part of the first animation, those three drew nothing. Played as animations all five show, on the USA and Japanese DS cartridges.",
+      "meaning": "The words under them are parts of one frame, the icons are not. The state names the icon now, and a slot with nothing to show fails its scenario.",
+      "link": "../rom/liberation.md"
     },
     {
       "feature": "BN5's Liberation Missions",

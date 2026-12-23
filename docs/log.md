@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-23
+* **Update**: rom/net-maps.md (what of a map BN6 last drew: its record and routine), rom/liberation.md (a roulette slot's icon is an animation; which tiles the board's screen map holds), game/liberation/building/bonus-panels.md (the three empty slots), game/liberation/building/stage-1.md and game/glitch-layer.md (the screen maps made again by `screen_maps.c`), devtools/scenarios.md (`staletiles`, `boardart`'s roulette), code/net-and-map.md (its row).
 * **Update**: rom/bn5-ds.md (Liberation pieces and sprites: the twenty ranges the boards read, each held whole, and the check that names a missing one; the DS help's L; CosmoMan's face; the view's digests), rom/game-state.md (BN6's own word on L), rom/liberation.md (the L view's words are one sprite), rom/japan.md (Lan's name in kanji), game/liberation/building/words-and-banners.md (the L view's two panels, L the board's alone), game/liberation/building/stage-1.md (the L view moves the camera), game/looks-earning.md (Nebula by a Darkloid's version beaten on his board, told after the prize), GUIDE.md (L on a board), research/sources.md (unprimed_hunter's report and Nebula's), devtools/scenarios.md (`boardview`, `cameraoff`, `boardart`), devtools/npc-anims.md (a refused sprite fails), code/tools.md (`bn5_ds.py` on the boards), code/tests.md (liberation_view.py).
 
 ## 2026-12-22
