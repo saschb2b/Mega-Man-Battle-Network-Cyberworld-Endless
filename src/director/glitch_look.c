@@ -17,7 +17,6 @@
 #include <string.h>
 
 #include "bn6.h"
-#include "bn6_fields.h"
 #include "bn6_map.h"
 #include "director_state.h"
 #include "emu.h"
@@ -26,6 +25,7 @@
 #include "netmap.h"
 #include "rom.h"
 #include "run.h"
+#include "screen_maps.h"
 #include "xbackdrop.h"
 
 /* (the looks made as the layer begins: learning an area's maps takes
@@ -38,8 +38,6 @@
 #endif
 #define VRAM 0x06000000u
 #define PALETTE_SIZE 0x1A0    /* the 13 banks BN6 copies at a map's entry (bn6f decompAndCopyMapTiles_8030472) */
-#define GBA_BG2HOFS 0x04000018u
-#define GBA_BG2VOFS 0x0400001Au
 
 static struct {
 	NetmapLook look[LOOKS];
@@ -173,32 +171,6 @@ static void keep_own(int tw, int th) {
 	if (map_bytes) emu_read_bytes(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD, (uint8_t *)L.map, (uint32_t)map_bytes);
 }
 
-/* The screen maps where the picture shows the tile map (and a tile round
- * it), both layers: BG1 and BG2 scroll alike (bn6_map.h) */
-static void screen_refresh(int tw, int th, const uint16_t *map) {
-	int px = bn6_player_x(), py = bn6_player_y();
-	int u = px + py + 4 * tw - 120, v = (py - px) / 2 + 4 * th - 80;
-	int cu = (emu_read16(GBA_BG2HOFS) & 0x1FF) - 376 + 4 * tw, cv = (emu_read16(GBA_BG2VOFS) & 0x1FF) + 176 + 4 * th;
-	u += ((cu - u) % 256 + 256 + 128) % 256 - 128;
-	v += ((cv - v) % 256 + 256 + 128) % 256 - 128;
-	int tx0 = (u >> 3) - 1, ty0 = (v >> 3) - 1, ox = ((376 - 4 * tw) >> 3) & 31, oy = ((-176 - 4 * th) >> 3) & 31;
-	uint16_t row[32];
-	size_t plane = (size_t)tw * (size_t)th;
-	for (int layer_k = 0; layer_k < 2; ++layer_k) {
-		uint32_t screen = layer_k ? BN6_BG2_SCREEN : BN6_BG1_SCREEN;
-		const uint16_t *src = map + (size_t)layer_k * plane;
-		for (int ty = ty0; ty < ty0 + 22; ++ty) {
-			if (ty < 0 || ty >= th) continue;
-			const uint16_t *srow = src + (size_t)ty * (size_t)tw;
-			for (int k = 0; k < 32; ++k) {
-				int tx = tx0 + k;
-				row[(tx + ox) & 31] = tx >= 0 && tx < tw ? srow[tx] : 0;
-			}
-			emu_write(screen + 64u * (uint32_t)((ty + oy) & 31), row, sizeof row);
-		}
-	}
-}
-
 void glitch_look_flip(int k) {
 	if (k >= L.n || k == L.shown || (L.step && k == L.want) || !on_map()) return;
 	int tw = emu_read8(BN6_MAP_TILEMAP_W), th = emu_read8(BN6_MAP_TILEMAP_H);
@@ -256,7 +228,7 @@ void glitch_look_update(void) {
 	const uint16_t *map = L.want >= 0 ? L.look[L.want].map : L.map;
 	if ((size_t)tw * (size_t)th * 4u == L.map_bytes) {
 		emu_write(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD, map, L.map_bytes);
-		screen_refresh(tw, th, map);
+		screen_maps_refresh(0, 1);
 	}
 	L.shown = L.want;
 	L.step = 0;

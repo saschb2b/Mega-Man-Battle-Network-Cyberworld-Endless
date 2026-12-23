@@ -212,7 +212,8 @@ floor as it stands (`netmap_look`: the areas that draw the run's this
 run, BN5's among them where its ROM is there, the layer's own props left
 out, two looks on the 3DS and PSP), and a flip writes a look's tile sets and colours
 into VRAM and the palette buffer in one director step and its tile map
-into BN6's buffer and the screen maps in the next (`glitch_look.c`): the
+into BN6's buffer and the screen maps in the next (`glitch_look.c`,
+`src/map/screen_maps.c`): the
 frame between, one area's tile map read with the other's tiles, is the
 corruption a GBA really shows, kept as the flip's edge. The way back
 writes what the look covered, read before it came. Sprites, MegaMan, the
