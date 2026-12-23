@@ -49,8 +49,10 @@ int town_triggers(const CoordCell **cells);
  * the town's first words do not speak of how it ended. */
 extern bool town_after_abandon;
 /* Dad's call as the run begins, where the base camp's story has one
- * (camp_story.c): the one down into the endless net after its ending. */
-enum { TOWN_CALL_NONE, TOWN_CALL_DEEPER };
+ * (camp_story.c): the one down into the endless net after its ending; or
+ * the first of all, told by its opening, and it is the morning after the
+ * lights went out all over town (town_lines.h). None once Lan comes home. */
+enum { TOWN_CALL_NONE, TOWN_CALL_DEEPER, TOWN_CALL_MORNING };
 extern int town_call;
 /* Whether world position (x, y) is a jack-in cell (R jacks in there). */
 bool town_on_port(int x, int y);

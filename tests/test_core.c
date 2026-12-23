@@ -1408,6 +1408,7 @@ static void test_bracket_draw(void) {
 /* The seasons (docs/game/seasons/): December's dates, the run's season in
  * extras_off's top bits apart from the extras, December's words where a
  * December run asks for them and none in a run of no season */
+static void check_talk(const char *what, const char *s);
 static void test_seasons(void) {
 	CHECK(season_of_date(12, 1) == SEASON_DECEMBER && season_of_date(12, 31) == SEASON_DECEMBER, "December's days are its season");
 	CHECK(season_of_date(11, 30) == SEASON_NONE && season_of_date(1, 1) == SEASON_NONE, "November and January are none");
@@ -1431,7 +1432,23 @@ static void test_seasons(void) {
 	int december = 0;
 	for (int i = 0; i < 12; ++i) december += strstr(npc_line(2, i), "Brrr") || strstr(npc_line(2, i), "winter") || strstr(npc_line(2, i), "ice") || strstr(npc_line(2, i), "scarf");
 	CHECK(december >= 3, "one bystander in three speaks of December, %d of 12", december);
+	/* (the morning after the base camp's opening, in December too: five of
+	 * them and Lan's own door speak of the night, docs/game/base-camp.md) */
+	town_call = TOWN_CALL_MORNING;
+	t = town_lines_of(0);
+	CHECK(strstr(t->checks[0], "pancakes") && strstr(t->checks[9], "scarf"), "the morning after the opening: his door's words over December's");
+	check_talk("his door on the morning after the opening", t->checks[0]);
+	static const struct { int cat, sprite; } up[] = { { 7, 0x0F }, { 5, 0x34 }, { 5, 0x38 }, { 5, 0x39 }, { 5, 0x2D } };
+	for (size_t k = 0; k < sizeof up / sizeof *up; ++k) {
+		const char *said = town_morning_folk(up[k].cat, up[k].sprite);
+		CHECK(said, "%d:%02x speaks of the night the lights went out", up[k].cat, up[k].sprite);
+		check_talk("the town on the morning after the opening", said);
+	}
+	CHECK(!town_morning_folk(5, 0x36), "whoever slept through it says what they always say");
 	run.extras_off = 0;
+	t = town_lines_of(0);
+	CHECK(strstr(t->checks[0], "pancakes") && t->checks[9] == town_lines[0].checks[9], "... and out of the season over the town's own");
+	town_call = TOWN_CALL_NONE;
 	CHECK(run_season() == SEASON_NONE && town_lines_of(0) == &town_lines[0], "a run of no season keeps the town's own lines");
 	for (int i = 0; i < 12; ++i) CHECK(!strstr(npc_line(2, i), "Brrr"), "no December bystander out of the season");
 	CHECK(!strcmp(looks_palette_name(LOOK_HOLIDAY), "Holiday") && LOOK_HOLIDAY == LOOK_PALETTES - 1, "the Holiday colours, the thirteenth palette");

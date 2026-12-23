@@ -280,6 +280,7 @@ bool home_run_start(bool abandoned) {
  * ways worked out, the exit's warp to Lan's HP */
 static bool home_arrive(const char *beaten, bool back) {
 	D.home_hp_capped = emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT;
+	town_call = TOWN_CALL_NONE;
 	work_out_ways();
 	if (!home_install(true)) return false;
 	if (!back) shop_home_new_act();

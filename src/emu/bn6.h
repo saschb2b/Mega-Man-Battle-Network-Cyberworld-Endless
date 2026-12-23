@@ -53,7 +53,6 @@
 #define BN6_CHATBOX_FLAGS     0x02009F38u /* eFlags2009F38, u32 */
 #define BN6_CHAT_ACTIVE       0x80        /* BN6_CHATBOX_FLAGS: a chat under way (bn6f chatbox_mask_eFlags2009F38): START and the encounter roll wait */
 #define BN6_PLAYER            0x02009F40u /* the overworld player object (OverworldPlayerObject) */
-#define BN6_OBJECT_VISIBLE    0x02        /* the flags an object begins with, BN6_PLAYER's here: drawn (bn6f MakeOWPlayerInvisible_809e13c clears it, MakeOWPlayerVisible sets it) */
 #define BN6_PLAYER_MAIN       (BN6_PLAYER + 0x08)  /* Unk_08: 0 just spawned, 4 once its update runs (bn6f owPlayer_main) */
 #define BN6_PLAYER_STATE      (BN6_PLAYER + 0x09)  /* JumptableIndex_09: 0 stands, 4 walks, 8 runs (the pad read), 0x0C and 0x10 a talk, 0x14 BN6's conveyor */
 #define BN6_PLAYER_FACING     (BN6_PLAYER + 0x10)  /* FacingDirection, 0-7 */

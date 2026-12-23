@@ -4,6 +4,13 @@ and at the short net's end, each told once a profile (the short net's end
 after every win), START through any of them, and none lost to a quit. A
 typed seed's run hears none of it, nor does the week's dive
 (online_week.py)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from home_jackin import ARRIVED, JACK_IN  # noqa: E402
+from home_town import OUT, talk  # noqa: E402
+from keynote import RINGS  # noqa: E402
 
 # (story=99: a headless run told the story as one of the title's is;
 # storytold=: the scenes told before, a bit each by enum CampScene)
@@ -114,8 +121,9 @@ MANY = {
             ('expect', 'chat=closed'),
         ]),
     'opening-from-the-title': dict(
-        GUARDS="NEW GAME on a fresh profile, its first setup jacked in: the lab, then Lan's room, as from any other start.",
-        NEEDS=NEEDS, START='CYBERWORLD_STATE_POS=1 --scene title --dev story=99', STEPS=[
+        GUARDS="NEW GAME on a fresh profile, its first setup jacked in: the lab, then Lan's room, as from any other start. SciLab's mail of its "
+               "keynote stays quiet till MegaMan has greeted Lan's HP.",
+        NEEDS=NEEDS, START='CYBERWORLD_KEYNOTE=on CYBERWORLD_STATE_POS=1 --scene title --dev story=99', STEPS=[
             ('repeat', 'press START; wait 40', 'title=menu'),
             ('expect', 'cursor=new'),
             ('repeat', 'press A; wait 40', 'title=setup|title=leaving|scene=emu'),
@@ -125,6 +133,33 @@ MANY = {
             ('expect', 'campback=no'),
             *TO_LAN,
             ('expect', 'story=2'),
+            ('expect', 'capsule!~mail'),
+            *JACK_IN[:2], *RINGS,
+        ]),
+    'the-morning-after': dict(
+        GUARDS="The town on the opening's morning has its words of the night, the plaza's Mr.Prog's among them.",
+        NEEDS=NEEDS, START=ROOM, STEPS=[
+            ('until', f'camp={OPENING}', 600),
+            *TO_LAN,
+            ('expect', 'storycall=2'),
+            ('expect', 'campmorning=1'),
+            *OUT,
+            *talk(60, -160),
+            ('expect', 'place=Central Town'),
+        ]),
+    'the-morning-ends': dict(
+        GUARDS="The first way home ends that morning: its light and the town's words of the night are over once Lan is back from the net.",
+        NEEDS=NEEDS, START=ROOM, STEPS=[
+            ('until', f'camp={OPENING}', 600),
+            *TO_LAN, *JACK_IN,
+            ('do', 'wait 60; hold UP+RIGHT 540'),   # (the corridor's pink pad)
+            *ARRIVED,
+            ('expect', 'storycall=2'),
+            ('do', 'home; wait 60'),
+            ('until', "place=Lan's HP", 900),
+            ('repeat', 'mash A 60', f'camp={FIRST_HOME}', 20),      # (MegaMan's words as they come home)
+            ('expect', 'storycall=0'),
+            ('expect', 'campmorning=0'),
         ]),
     'typed-seed-silent': dict(
         GUARDS="A run on a seed of the player's own hears nothing of the story, for anyone may be racing it: Dad's own call, and Lan in his room.",

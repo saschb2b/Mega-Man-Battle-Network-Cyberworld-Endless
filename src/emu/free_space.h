@@ -1,8 +1,9 @@
 /* The free space past the game's 8 MB in the core's ROM copy, and the RAM
- * BN6 leaves alone: one plan every part of the engine follows. WRITTEN BY
- * tools/free_space.py FROM src/emu/free_space.plan: edit the plan, run the
- * tool, and build.py lint keeps the two in step (docs/engine/emulation/
- * free-space.md: the zones, their headroom and how a region is placed).
+ * BN6 leaves alone: one plan every part of the engine follows,
+ * written by tools/free_space.py from src/emu/free_space.plan. Edit the plan,
+ * run the tool, and build.py lint keeps the two in step (docs/engine/
+ * emulation/free-space.md: the zones, their headroom and how a region is
+ * placed).
  * Each region is its writer's, [its start, its end), inside its zone; a span
  * no region names is free. tests/test_core.c checks the regions in order
  * and apart from FREE_SPACE_ROM and FREE_SPACE_RAM, emu.c's writes into the

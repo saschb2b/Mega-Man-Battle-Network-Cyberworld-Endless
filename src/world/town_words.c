@@ -13,6 +13,7 @@
 #include "rivals.h"
 #include "run.h"
 #include "save.h"
+#include "town.h"
 #include "town_lines.h"
 
 /* who has lines of their own: the Mr.Prog of sprite list 7, and people of
@@ -97,6 +98,8 @@ static const char *gossip_words(char *w, size_t n) {
 const char *town_folk_words(int cat, int sprite, const char *place_line) {
 	static char w[240];
 	int biome = 0, navi = last_guardian(&biome);
+	const char *of_the_night = town_call == TOWN_CALL_MORNING ? town_morning_folk(cat, sprite) : NULL;
+	if (of_the_night) return of_the_night;
 	if (cat == 7 && sprite == NEWS_PROG) return news_words(w, sizeof w, navi, biome);
 	if (run_season() == SEASON_DECEMBER) place_line = town_december_folk(cat, sprite, place_line);
 	if (cat != 5) return place_line;

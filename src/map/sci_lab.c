@@ -16,6 +16,7 @@
 #include "coords.h"
 #include "emu.h"
 #include "lz.h"
+#include "netmap.h"
 #include "rom.h"
 
 enum { W = SCI_LAB_W, H = SCI_LAB_H, OX = 112, TW = W / 8, TH = H / 8, CELLS = TW * TH };
@@ -486,7 +487,7 @@ static bool install(uint32_t desc, const Tiles *t, const Colours *p) {
 	return true;
 }
 
-bool sci_lab_install(int group, int number, int hour) {
+static bool built(int group, int number, int hour) {
 	uint32_t desc, coord;
 	Lab *r = calloc(1, sizeof *r);
 	Colours *p = calloc(1, sizeof *p);
@@ -501,6 +502,14 @@ bool sci_lab_install(int group, int number, int hour) {
 	}
 	free(p);
 	free(t);
-	if (!ok) fprintf(stderr, "sci_lab: the room could not be built\n");
 	return ok;
+}
+
+bool sci_lab_install(int group, int number, int hour) {
+	if (built(group, number, hour)) return true;
+	/* (a PSP with the three ROMs may have less left than this takes) */
+	netmap_forget();
+	if (built(group, number, hour)) return true;
+	fprintf(stderr, "sci_lab: the room could not be built\n");
+	return false;
 }

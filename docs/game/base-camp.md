@@ -82,6 +82,13 @@ came to eight habits:
 | Move the people, and the camera for them | It follows whoever runs: the woman to his desk, him to the display, back to his own screen to make sure, and to the display again. The clerk goes to the window, so we see the city |
 | Give every sound a cause | Keys, steps, the alarm, a machine running down and the same machine starting up |
 
+The scenes at home keep the seventh habit. He runs in from his desk when
+he's called, and it's his running that says how bad it is. In the evening
+she puts the light out behind her, his keys stop, and he crosses the dark
+lab to stand in front of the number. The night before the Nest he walks
+up and down behind them until somebody asks what happens at a hundred,
+and then he stands still.
+
 No music plays until the second area is there and none from the moment
 the man's Navi goes in. Then it's keys, steps and voices for well over a
 minute, until the power comes back and with it
@@ -129,14 +136,26 @@ After the opening Lan is out of bed and free to walk, with the first
 light still in his room and the town until he first comes home. Dad's
 old call isn't said on top of it.
 
+Outside they talk about the night. The plaza's Mr.Prog was switched off
+and wants to know what he missed, an old lady has never seen so many
+stars, and there's a plate of pancakes left for Dad. He'll be home for
+dinner, MegaMan says at the front door. In the short net's last scene the
+dinner is getting cold.
+
+A few minutes later MegaMan has [SciLab's mail](keynote.md) for him, with
+Dad in a good mood on a stage. It's from last week, he says, so the show
+was before all this. No news rings during a scene.
+
 ## The short net's end
 
 The result card used to come up after the last battle and list ENDLESS
 NET among what's new. The owner called that a letdown after a cinematic,
 so the card is a part of the scene now and the net isn't on it.
 
-1. The count climbs to 99 and halts. They cheer. "Go home, everyone. Get
-   some sleep." They walk out past him.
+1. Dad walks up and down behind them while the count climbs. At 99 it
+   halts, and so does he, and so do their keys. He goes up to the display
+   to see for himself. Then they cheer. "Go home, everyone. Get some
+   sleep." They walk out past him.
 2. The run's card comes up on the dark lab as it does after any run,
    records and all, to BN6's credits.
 3. The best layer on it doesn't stop. It runs on past 10, faster and
@@ -220,7 +239,9 @@ drawers go on to an end of their own, and his coffee stands on it. It's
 built in `src/map/sci_lab.c`, its format in [the real world's maps](../rom/world.md).
 
 The crew are BN6's: a man in a white coat, a woman, and one of SciLab's
-staff who never says a word. None of them has a name. Dr. Hikari is BN5's,
+staff who never says a word. None of them has a name. By day the man
+works at the display, the woman at the keys beside it and the clerk by
+the globe, and nobody stands in a row. Dr. Hikari is BN5's,
 whose same figure can also be thrown to the floor and get up, and whose
 portraits are drawn troubled, shouting, hurt and smiling where BN6's only
 smiles. BN5 draws three men with that figure and leaves two heads out of
@@ -281,5 +302,9 @@ Measured on 23 December 2026 on the development laptop:
 - **On in the same run?** The floor opens under a run that's over. A run
   that could follow him down would be a new rule, so it's the owner's
   call.
+- **SciLab's show so soon?** Its mail comes minutes after the blackout.
+  Its owner wants everybody to know from the start what the game adds.
+  It could also wait until the first run is over, when Dad has had some
+  sleep.
 - **The scenes on demand.** Lan's bed could play them as dreams. An idea,
   not built.

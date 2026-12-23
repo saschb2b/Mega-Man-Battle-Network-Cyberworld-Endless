@@ -11,7 +11,6 @@
 #include "bn6_fields.h"
 #include "boss.h"
 #include "briefing_words.h"
-#include "camp.h"
 #include "den.h"
 #include "director.h"
 #include "director_board.h"

@@ -6,8 +6,28 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 ## Unreleased
 
 Bring your own Rockman EXE cartridges. The Japanese releases of all three
-games now fill the ROM slots.
+games now fill the ROM slots. Dad's night at SciLab opens the game, and
+Lan's friends come along.
 
+- **How it began.** Your first dive used to start with two sentences from
+  Dad. Now you see his night at SciLab. The Net does something it
+  shouldn't, and at six in the morning he calls Lan out of bed. You're
+  back in his lab when you come home between dives, and after MegaMan's
+  first deletion. If you've played before, you get the opening once, as a
+  look back. START skips it.
+- **The Short Net's end.** It closes with a scene now, your results in the
+  middle of it, and you'll see why there's an Endless Net under it. It
+  plays after every Short Net you win, so you haven't missed it.
+- **Jacking in.** MegaMan rides the line into the Net, takes shape and
+  dives past the areas your run has won.
+- **Lan's friends.** Mayl writes to Lan after a guardian fight. Meet her at
+  the LevBus, call on Dex and Yai, and a NetCafe off Lan's HP has a table
+  for their Navis. Get to know them and Dad gives them work on the deep
+  Net. GutsMan fights beside MegaMan on layers 7 and 16. Roll, Glide,
+  Mick's Navi and Tab's Navi need a minute of your help at the start of
+  layers 1, 4, 10 and 13, for a chip, a NaviCust program, a chip to buy or
+  the act's Mystery Data on your map. What they remember is in your
+  backups, too.
 - **Japanese cartridges.** Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and
   EXE 4 Red Sun or Blue Moon work together or mixed with the USA ones. A
   seed gives the same run on every set. The games speak Japanese, while
@@ -71,6 +91,10 @@ games now fill the ROM slots.
   for its Souls by their BN4 kind, as they were meant to.
 - **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine
   A Stranger. It has the mine's name now and sits with the towns.
+- **One head each.** Net Dealers and a few others on the Net and in town
+  had several heads drawn over one another. They wear their own.
+- **The Glitch's warp.** Its spiral turns in all three of its currents
+  again. Since 0.29.0 it knew only one.
 - **Nobody blinks.** When somebody on the Net started to talk, MegaMan and
   his HP were gone for one frame. They stay now.
 

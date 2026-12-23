@@ -254,8 +254,7 @@ typedef struct {
 	 * which its arrows bring back; the run begun on a typed seed (its seed)
 	 * and whether the run begun last was one; a profile saved before reads
 	 * them 0 */
-	uint32_t last_seed;
-	uint32_t seeded_run;
+	uint32_t last_seed, seeded_run;
 	uint8_t seeded_on;
 	/* In the three bytes previously reserved here. The last personal
 	 * Endless loss leaves a facing and a depth for its echo. */
@@ -305,10 +304,7 @@ typedef struct {
 	 * result across slots, separate from each checkpoint's duel_beat. */
 	uint8_t archive_pad[2];
 	DuelFinish duel_last;
-	/* The base camp's scenes this profile has been told (camp.h), a bit
-	 * each by its number, bit 0 Dad's call into the endless net after the
-	 * ending; the scene begun and not told to its end; the count its wall
-	 * was left at. */
+	/* The base camp's scenes told, a bit each (camp_story.c), the one begun and not over, and the count on its wall */
 	uint32_t story;
 	uint8_t story_now, story_count, story_pad[2];
 } Profile;
@@ -342,8 +338,6 @@ static inline RunLoss profile_loss(void) {
  * ProtoMan himself has been beaten (the third rung, a third win). */
 static inline int rival_clearance(void) { return profile.duel_won >= 3 ? 2 : profile.duel_won >= 1 ? 1 : 0; }
 
-/* Whether MegaMan has battled virus family `fam` in any run; noted as a
- * battle with it ends. */
 /* Whether NaviCust program `program`'s compression code has been entered
  * in any run, and how many have (issue #50); noted as the NaviCust
  * compresses it. */

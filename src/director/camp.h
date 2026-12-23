@@ -54,10 +54,6 @@ int camp_morning(void);
  * the scenes the profile has been told. */
 void camp_describe(FILE *f);
 
-/* What the drawing (director.h's director_camp_picture and
- * director_draw_camp) reads of the game, each frame (director_see). */
-void camp_see(void);
-
 /* ---- the story (camp_story.c) ---- */
 
 /* The scene the run begins with, begun: the opening before a profile's

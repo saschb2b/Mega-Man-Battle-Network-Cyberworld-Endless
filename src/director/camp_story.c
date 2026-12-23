@@ -74,6 +74,9 @@ bool camp_story_start(void) {
 
 int camp_story_call(void) {
 	if (!on()) return TOWN_CALL_NONE;
+	/* (asked before the opening begins, and whoever has dived already only
+	 * looks back on that night) */
+	if (!told(CAMP_OPENING)) return profile.seen_intro ? TOWN_CALL_NONE : TOWN_CALL_MORNING;
 	return told(CAMP_ENDING) && !(profile.story & DEEPER_HEARD) && run.mode == RUN_ENDLESS ? TOWN_CALL_DEEPER : TOWN_CALL_NONE;
 }
 
@@ -151,7 +154,7 @@ void camp_describe(FILE *f) {
 	static const char *const places[] = { [AT_LAB] = "lab", [AT_NEST] = "nest", [AT_DARK] = "dark", [AT_HOME] = "home" };
 	static const char *const shots[] = { [SHOT_NONE] = "none", [SHOT_AIMS] = "aims", [SHOT_FIRES] = "fires", [SHOT_FALLS] = "falls" };
 	fprintf(f, "story %x\nstorynow %d\nstorycount %d\nstorycall %d\ncampmorning %d\ncamp %d\n", (unsigned)profile.story, profile.story_now, profile.story_count,
-		camp_story_call(), camp.morning, camp.scene);
+		town_call, camp.morning, camp.scene);
 	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp.count,
 		camp.chat ? camp.line : -1, camp.black, camp.past ? "yes" : "no", !camp.result ? "none" : camp.runs_on ? "runs-on" : "up", shots[camp.shot]);
 }

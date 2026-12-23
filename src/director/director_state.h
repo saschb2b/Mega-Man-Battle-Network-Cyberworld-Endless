@@ -164,6 +164,9 @@ bool run_won_here(void);
 int main_mode(void);
 bool on_map(void);
 int key_item(int id);
+/* What the base camp's drawing (director.h's director_camp_picture and
+ * director_draw_camp) reads of the game, each frame (camp.c) */
+void camp_see(void);
 /* The way into the Net (jack_in.c): its frame read for the drawing, its
  * maps made while Lan throws the plug, and let go with the scene */
 void jack_in_see(void);
