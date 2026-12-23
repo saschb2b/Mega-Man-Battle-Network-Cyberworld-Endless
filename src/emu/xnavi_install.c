@@ -287,6 +287,29 @@ static void names_of(const XNavi *n, const Game *g) {
 	}
 }
 
+/* His game's enemy `id`'s reward row as a run pays it, false past the ROM. A
+ * chip with no place in a run pays the most zenny his own row holds, where it
+ * holds some, not a virus's 200 (xchips.h): BN4's BassSP and BassXX give 5000
+ * at the low busting levels and BlakBarr, which sits out, at the high ones.
+ * BN5's ids past its rows, DarkMegaMan's and the Dark Soul's, have none: the
+ * bytes there are other data, 9216 zenny in them */
+static bool drops_of(const Game *g, uint32_t id, uint16_t drops[ENEMY_DROPS]) {
+	bool none = g->bn5 && id >= BN5_REWARD_ROW_COUNT;
+	uint32_t from = none ? 0 : g->rows - BUS + 2u * ENEMY_DROPS * id;
+	if (from + 2u * ENEMY_DROPS > ROM_SIZE) return false;
+	uint16_t most = 0;
+	for (uint32_t k = 0; k < ENEMY_DROPS; ++k) {
+		drops[k] = none ? REWARD_NONE : get16(g->rom + from + 2 * k);
+		if (reward_kind(drops[k]) == REWARD_ZENNY && drops[k] > most) most = drops[k];
+	}
+	for (uint32_t k = 0; k < ENEMY_DROPS; ++k) {
+		bool chip = reward_is_chip(drops[k]);
+		drops[k] = g->bn5 ? xchips_reward_bn6(drops[k]) : g->bn4 ? xchips_reward_bn4(drops[k]) : drops[k];
+		if (most && chip && reward_kind(drops[k]) == REWARD_ZENNY) drops[k] = most;
+	}
+	return true;
+}
+
 static void ids_set(const XNavi *n, const Game *g, uint8_t kind) {
 	const XVirusFamily *f = &n->code;
 	names_of(n, g);
@@ -304,16 +327,9 @@ static void ids_set(const XNavi *n, const Game *g, uint8_t kind) {
 			end += rec.name_len[v];
 		} else if (!xv_failed() && xn_name(id & 0xFF, off, rec.name[v], rec.name_len[v]))
 			off += rec.name_len[v];
-		/* (BN5's ids past its rows, DarkMegaMan's and the Dark Soul's, have none: the bytes there are other data, 9216 zenny in them) */
-		bool none = g->bn5 && f->names[v] >= BN5_REWARD_ROW_COUNT;
-		uint32_t from = none ? 0 : g->rows - BUS + 2u * ENEMY_DROPS * f->names[v];
-		if (from + 2u * ENEMY_DROPS > ROM_SIZE) { xv_fail("its reward row %d", v); return; }
+		if (!drops_of(g, f->names[v], rec.drops[v])) { xv_fail("its reward row %d", v); return; }
 		uint8_t row[2 * ENEMY_DROPS];
-		for (uint32_t k = 0; k < ENEMY_DROPS; ++k) {
-			uint16_t e = none ? REWARD_NONE : get16(g->rom + from + 2 * k);
-			rec.drops[v][k] = g->bn5 ? xchips_reward_bn6(e) : g->bn4 ? xchips_reward_bn4(e) : e;
-			put16(row + 2 * k, rec.drops[v][k]);
-		}
+		for (uint32_t k = 0; k < ENEMY_DROPS; ++k) put16(row + 2 * k, rec.drops[v][k]);
 		if (!xv_failed()) xg_set(XG_ROWS, id, row);
 	}
 }

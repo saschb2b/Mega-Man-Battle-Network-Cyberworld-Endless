@@ -677,7 +677,10 @@ So any two late families fight in one battle, each with its sounds.
 9. **Decided, 5 November 2026: a chip BN6 lacks pays 200 zenny**, BN5's
    visitors' rule (Its viruses' rewards, above), until Phase 4 brings
    BN4's chips; over a missing chip paying its row's best zenny and over
-   a BN6 chip mapped to it by hand.
+   a BN6 chip mapped to it by hand. A Navi's row is read otherwise since
+   23 December 2026: BassSP and BassXX, the two of BN5's and BN4's whose
+   row holds zenny beside a chip that sits out, pay that zenny
+   ([Legends](../game/bosses/legends.md), For the owner).
 10. **Decided, 5 November 2026: enable everything.** "just enable
    everything. no need to held them back": BN4 comes into players' runs
    whole at once, its ROM offered, its six families visiting and its five
