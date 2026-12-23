@@ -140,7 +140,7 @@ What the order says, beyond the obvious:
 | Unit | Files of `src/core/` |
 | --- | --- |
 | `formats` | `chip_entry.h` (a chip's entry as the game packs it; `bn6_chips.h` includes it) |
-| `core.base` | `platform*`, `present_3ds`, `second_android`, `android_call`, `sdl_old.h`, `app_icon.h`; input: `buttons.h`, `pads`, `padmap`, `keymap`, `touch`, `touch_layout`, `feel`, `feel_out`, `fast_forward`; `display`, `frame_log`; `compat`, `save_queue`, `settings_line`, `text_input`, `network_3ds`; `desktop*`, `ios*`, `ps5_*`; `rom` (the ROM files and `RomLayout`), `rng.c`, `game.h` |
+| `core.base` | `platform*`, `present_3ds`, `second_android`, `android_call`, `sdl_old.h`, `app_icon.h`; input: `buttons.h`, `pads`, `padmap`, `keymap`, `touch`, `touch_layout`, `feel`, `feel_out`, `fast_forward`; `display`, `frame_log`; `lean.h` (what a small handheld leaves out), `compat`, `save_queue`, `settings_line`, `text_input`, `network_3ds`; `desktop*`, `ios*`, `ps5_*`; `rom` (the ROM files and `RomLayout`), `rom_spare`, `rng.c`, `game.h` |
 | `core.data` | `data`, `chips`, `chip_pool`, `foes.h`, `library_pages*`, `xchips*` (the registry, the moved chips, the Program Advances), `xprograms`, `xrecords` |
 | `core` (the run) | Everything else: `run*`, `save*`, `backup*`, `meta*`, `loot*`, `pacing`, `economy`, `jobs`, `rivals`, `weekly`, `groups`, `group_*`, `formations`, `visitors`, `visitor_families`, `xbattles`, `super_boss`, `battle_data`, `extras*` |
 | `core.options` | `options*`, `controls*`, `touch_art`, `pet_panel.h` |

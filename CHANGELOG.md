@@ -74,6 +74,10 @@ games now fill the ROM slots.
   turn up on it now. Their slots were empty.
 - **LCD 3x and Depth lighting on a PS5.** Either one slowed the whole game
   down there. It keeps its full speed with them now. Thanks to Cubones.
+- **It fits a PSP again.** With three games on board it had outgrown a
+  PSP's memory, and a run could stay black there. Now it fits with room to
+  spare. A few effects are thinner on a PSP, and BN5's songs come from
+  BN6's sound engine there. Every area, fight and chip is still in.
 - **Whole floors on the move.** A strip of floor could go missing at the
   right of the screen as the view moved over a Liberation board or a Glitch
   layer flipped. The floor stays whole now.

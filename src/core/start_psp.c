@@ -4,7 +4,9 @@
 #include "start_console.h"
 
 #ifdef __PSP__
+#include <limits.h>
 #include <malloc.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,13 +22,49 @@
 #include "game.h"
 #include "rom.h"
 
-/* (SDL2main names the module and starts the main thread in user mode
- * with the VFPU, and its HOME button's exit; here the stack the 3DS's and
- * the Vita's have, 1 MB, for a layer's making, and the heap all the memory
- * the PSP gives the game less newlib's reserve for system allocations:
- * MEMSIZE=1 in PARAM.SFO asks for a PSP-2000's 52 MB) */
-PSP_MAIN_THREAD_STACK_SIZE_KB(1024);
-PSP_HEAP_SIZE_KB(-1024);   /* negative selects the maximum less newlib's reserve */
+/* SDL2main names the module and starts the main thread in user mode with
+ * the VFPU, and its HOME button's exit. The memory is MEMSIZE=1's
+ * (PARAM.SFO), 51 MB on a PSP-2000 or later, for the module, this stack and
+ * the heap (docs/engine/emulation/small-handhelds.md). The stack held 28 KB
+ * at the deepest, a layer's making; the reserve is what the heap leaves for
+ * the other threads (the sound's 64 KB, the save writer's 32) and the
+ * system's own. */
+#define HEAP_RESERVE_KB 256
+PSP_MAIN_THREAD_STACK_SIZE_KB(256);
+PSP_HEAP_SIZE_KB(-1);   /* (all there is but the reserve) */
+PSP_HEAP_THRESHOLD_SIZE_KB(HEAP_RESERVE_KB);
+
+static unsigned heap_kb;   /* all the heap may take */
+
+/* (the C library takes the heap's block before main and tells nobody its
+ * size: asked for what is left of it and given back) */
+static void heap_measure(void) {
+	mallopt(M_TRIM_THRESHOLD, INT_MAX);   /* (the heap's high-water mark kept, as the 3DS's) */
+	size_t left = 0;
+	for (size_t step = 32u << 20; step >= 1024; step /= 2)
+		while (sbrk((ptrdiff_t)step) != (void *)-1) left += step;
+	sbrk(-(ptrdiff_t)left);
+	heap_kb = (unsigned)((left + (size_t)mallinfo().arena) / 1024);
+}
+
+/* An allocation the heap had no room for goes to log.txt with its size
+ * (the Makefile's --wrap: SDL's and the core's too), whatever its caller
+ * then makes of it */
+void *__real_malloc(size_t size);
+void *__real_calloc(size_t count, size_t size);
+void *__real_realloc(void *old, size_t size);
+void *__wrap_malloc(size_t size);
+void *__wrap_calloc(size_t count, size_t size);
+void *__wrap_realloc(void *old, size_t size);
+
+static void *had(void *got, size_t size) {
+	if (!got && size) printf("psp: no room in the heap for %u bytes\n", (unsigned)size);
+	return got;
+}
+
+void *__wrap_malloc(size_t size) { return had(__real_malloc(size), size); }
+void *__wrap_calloc(size_t count, size_t size) { return had(__real_calloc(count, size), count * size); }
+void *__wrap_realloc(void *old, size_t size) { return had(__real_realloc(old, size), size); }
 
 static char rom_psp[600];   /* the game's own rom folder */
 
@@ -46,17 +84,16 @@ void console_args(int *argc, char ***argv) {
 	*argv = words;
 }
 
-/* The heap in words for frame_log: what is in use and the most it held,
- * against what newlib has taken (docs/engine/emulation/psp-and-ds.md) */
+/* The heap in words for frame_log, as start_3ds_heap's, and how much of the
+ * main thread's stack was never touched */
 static void heap_words(char *out, size_t n) {
-	static size_t most;
-	struct mallinfo mi = mallinfo();
-	if ((size_t)mi.uordblks > most) most = (size_t)mi.uordblks;
-	snprintf(out, n, "heap %u KB in use, %u KB at most of %u KB", (unsigned)(mi.uordblks / 1024), (unsigned)(most / 1024),
-		(unsigned)(mi.arena / 1024));
+	struct mallinfo m = mallinfo();
+	snprintf(out, n, "heap %u KB in use, %u KB at most of %u KB, %u KB of the stack never used", (unsigned)(m.uordblks / 1024),
+		(unsigned)(m.arena / 1024), heap_kb, (unsigned)(sceKernelGetThreadStackFreeSize(0) / 1024));
 }
 
 void console_start(bool data_dir_given) {
+	heap_measure();
 	/* (the PSP's highest clock: its 333 MHz Allegrex runs the GBA's core
 	 * and the engine on one core, docs/engine/emulation/psp-and-ds.md) */
 	scePowerSetClockFrequency(333, 333, 166);
@@ -75,7 +112,7 @@ void console_start(bool data_dir_given) {
 	char log[600];
 	snprintf(log, sizeof log, "%s/log.txt", g_data_dir);
 	console_log(log);
-	printf("psp: the CPU at %d MHz, %u KB free for the heap\n", scePowerGetCpuClockFrequency(),
+	printf("psp: the CPU at %d MHz, a heap of %u KB and %u KB beside it\n", scePowerGetCpuClockFrequency(), heap_kb,
 		(unsigned)(sceKernelTotalFreeMemSize() / 1024));
 	/* (a PSP starts its games with no command line: env.txt beside the
 	 * EBOOT, where there is one, sets the variables a test sets on a

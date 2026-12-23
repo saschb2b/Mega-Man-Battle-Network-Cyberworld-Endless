@@ -6,6 +6,7 @@
 #include "bn6_expression.h"
 #include "bn6_families.h"
 #include "controls_prompt.h"
+#include "lean.h"
 #include "pet_look.h"
 #include "save.h"
 
@@ -204,9 +205,9 @@ static void ring(int x, int y, int r, bool target) {
 	}
 }
 
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 /* Fold two sequential constant-colour alpha blends (dst <- a, then b) into one
- * equivalent blend so 3DS/PSP avoids three full-screen software blend passes. */
+ * equivalent blend, so a small handheld is spared three full-screen software passes. */
 static SDL_Color fold_tint(SDL_Color a, SDL_Color b) {
 	int ia = 255 - b.a, out_a = b.a + (a.a * ia + 127) / 255;
 	if (!out_a) return (SDL_Color){ 0, 0, 0, 0 };
@@ -221,7 +222,7 @@ static void aquarium(const DenGame *g, int x, int y) {
 	int t = g->time;
 	SDL_Rect shafts[39], rivets[18], waves[18];
 	int ns = 0;
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	SDL_Color base = fold_tint(rgba(7, 35, 101, 125), rgba(41, 234, 215, 8 * g->hits));
 	fill_rect(x, y + 14, 240, 1, base);
 	fill_rect(x, y + 158, 240, 2, base);
@@ -232,7 +233,7 @@ static void aquarium(const DenGame *g, int x, int y) {
 	for (int i = 0; i < 13; ++i) {
 		int v = y + 15 + i * 11;
 		SDL_Color band = rgba(0, 216, 255, 95 - i * 7);
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 		fill_rect(x, v, 240, 11, fold_tint(base, band));
 #else
 		fill_rect(x, v, 240, 11, band);
@@ -243,7 +244,7 @@ static void aquarium(const DenGame *g, int x, int y) {
 		}
 	}
 	fill_rects(shafts, ns, rgba(169, 255, 239, 30));
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	SDL_Rect bub[14], glint[14];
 	int nb = 0;
 	for (int i = 0; i < 28; i += 2) {

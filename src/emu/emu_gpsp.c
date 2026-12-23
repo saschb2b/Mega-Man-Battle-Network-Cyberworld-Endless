@@ -34,7 +34,7 @@
 #include "hook_gpsp.h"
 #include "platform.h"
 #include "rom.h"
-#include "rom_ds.h"
+#include "rom_spare.h"
 #include "rom_undo.h"
 #include "save_queue.h"
 #include "save_mask.h"
@@ -77,11 +77,8 @@ static bool rom_written, ram_code_written;
 static uint8_t *rom_write_at(uint32_t a) {
 	uint32_t i = (a & (EMU_ROM_SIZE - 1)) / PAGE;
 	if (!owned[i]) {
-		uint8_t *p = NULL;
-#ifdef __PSP__
-		_Static_assert(PAGE == DS_PAGE_SIZE, "gpSP and the DS view use the same page size");
-		p = rom_ds_spare_page();
-#endif
+		_Static_assert(PAGE == ROM_SPARE_PAGE, "gpSP's page and the views' are one size");
+		uint8_t *p = rom_spare_page();
 		if (!p) p = malloc(PAGE);
 		if (!p) return NULL;
 		memcpy(p, cw_rom_pages[i], PAGE);

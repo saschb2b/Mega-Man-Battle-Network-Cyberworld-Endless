@@ -69,9 +69,10 @@ and [the café's](../game/netcafe.md#music-and-wipes).
 **What it costs.** In PPSSPP at 333 MHz a second of music takes 106 to
 145 ms, depending on the song: 1.8 to 2.4 ms of a frame's 16.7. An effect
 adds 1.0 ms while it sounds, five at once 1.1. The 3DS's modelled peak is
-72.1 MB of its 86, the PSP's arena 35.2 MB of 52. No device was measured.
-If there is no memory for them, the log says so and BN6's engine plays the
-copies aloud, as it did before.
+72.1 MB of its 86. No device was measured. Where there is no memory for
+them, the log says so and BN6's engine plays the copies aloud, as it did
+before. The PSP always plays them that way
+([Small handhelds](../engine/emulation/small-handhelds.md)).
 
 **Check it** with `--render-song x0/0x13:30:PATH` and a listen. In play the
 state's `dsmusic` line names the song and what it follows, `dseffects` the

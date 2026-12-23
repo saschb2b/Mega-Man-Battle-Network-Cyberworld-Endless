@@ -18,6 +18,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T13:40:00Z }
 | `src/core/rom_blue.c`, `rom_blue.h` | Prepares the verified [Blue Moon](../rom/bn4.md#blue-moon) content buffer for the BN4 installers and keeps rewards common to both editions. |
 | `src/core/rom_ds.c`, `rom_ds.h` | Gathers [Double Team DS](../rom/bn5-ds.md) resources and adapts the verified cartridge for BN5. |
 | `src/core/rom_ds_spans.inc`, `rom_ds_links.inc`, `rom_ds_fields.inc` | Numeric DS source ranges, calls, pointers and field adjustments used by `rom_ds.c`. |
+| `src/core/lean.h` | What [a small handheld](../engine/emulation/small-handhelds.md) leaves out, the PSP and the New 3DS: every gate in one place, each named for what it leaves out. |
+| `src/core/rom_spare.c`, `rom_spare.h` | Room for the pages gpSP copies in what the engine never reads of BN5's and BN4's views ([the PSP's memory](../engine/emulation/small-handhelds.md#the-psps-memory)), and the poison a developer's build writes there. |
 | `src/core/rom_ds_jp.inc` | Where [Twin Leaders](../rom/bn5-ds.md#twin-leaders-japan) keeps what the DS tables name, and its own texts. |
 | `src/core/rom_jp.c`, `rom_jp.h`, `rom_jp_bn6.inc`, `rom_jp_bn4rs.inc`, `rom_jp_bn4bm.inc` | Lays a verified [Japanese cartridge](../rom/japan.md) out in memory at the USA build's addresses. `tools/rom_jp.py` writes the tables. |
 | `src/core/rom_text.c`, `rom_text.h` | The games' text: each cartridge's letter codes, the engine's strings with [Japanese letters](../rom/japan.md#the-letters) in UTF-8, and the archives' entries read from one game's codes into another's. BN6's fonts are named in `bn6_chips.h` and `bn6_letters.h` of `src/emu/`. |

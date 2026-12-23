@@ -49,7 +49,9 @@ and decisions briefly. Avoid repeating plans, logs, code or unchanged results.
   for docs, site and PRs. Keep the online reference engine unnamed everywhere.
 - C changes read `code engine`. Build warning-free. Lint baselines only
   shrink. Read input once in `platform_poll`. Drawing cannot change state.
-  No movement assist. Adapt tiles to layouts. Read `seeds` for saves or
+  No movement assist. Never drop a handheld for being old or small: cut
+  fluff there, behind `src/core/lean.h`'s gates, and nowhere else
+  (docs/engine/emulation/small-handhelds.md). Adapt tiles to layouts. Read `seeds` for saves or
   generation. Keep generation independent of RAM. Bump `RUN_MAGIC` for
   `Run` changes and add a `LAYER_MAKE` file for changed seed results.
 - Read `rom` before ROM work. Use the reverse-engineering skill before new
