@@ -242,14 +242,14 @@ static void layout_canvas(void) {
 	if (P.sharp) SDL_DestroyTexture(P.sharp);
 	P.sharp = NULL;
 	if (P.fill > 0) {
+#ifdef __PSP__   /* (its textures are 512 pixels wide at most, its video memory 2 MB: the canvas itself to the screen, smoothly) */
+		SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeLinear);
+#else
 		/* (the whole scales just over the fill's, across and down) */
 		int wx = (int)P.fill + 1, wy = (int)P.fill_y + 1;
 		P.sharp = SDL_CreateTexture(P.renderer, CANVAS_FORMAT, SDL_TEXTUREACCESS_TARGET, P.w * wx, P.h * wy);
 		if (P.sharp) SDL_SetTextureScaleMode(P.sharp, SDL_ScaleModeLinear);
-#ifdef __PSP__   /* (its 2 MB of video memory holds none past the canvas: the canvas itself to the screen, smoothly) */
-		else SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeLinear);
-#else   /* (no memory for it: the canvas at the whole scale, a little wide; stretched, the picture alone at it) */
-		else P.fill = P.fill_y = 0;
+		else P.fill = P.fill_y = 0;   /* (no memory for it: the canvas at the whole scale, a little wide; stretched, the picture alone at it) */
 #endif
 	}
 }
