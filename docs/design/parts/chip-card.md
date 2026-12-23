@@ -16,7 +16,7 @@ variants:
   custom: [9, 50, 300, 102, ["Second display · horizontal card", "サブ画面・横長のカード"]]
   second-library: [56, 310, 304, 107, ["Companion · codes and description", "サブ画面・コードと説明"]]
 ja: ["チップカード", "チップの絵をコード、属性、威力と結びます。", "閲覧には説明付き、ナビが説明するときは小型、交換では対等な2枚を使います。", "入力機器でチップコードを変えず、エンブレムにチップの能力値を付けません。", "絵、コード、属性、威力が基本です。威力はBN6のカードと同じく、数字、???、または空欄です。全体カードは説明と金の端子を加え、小型ギフトは説明をナビに移します。", "原寸で交換の両カードを比べます。絵が似ていても、名前とコードを下の質問と照合できるか確認します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:52:14Z }
 sources:
   - resource: docs/design/cards.md
   - resource: docs/engine/ui.md

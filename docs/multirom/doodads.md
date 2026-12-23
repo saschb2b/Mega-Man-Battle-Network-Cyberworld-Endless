@@ -3,7 +3,7 @@ type: Status
 title: "Doodads nobody has stood yet"
 description: "The audit of 23 December 2026: every map object of BN6 Gregar, BN5 and BN4 looked at, BN6's ten games on the map found among them and all ten seen in the lab, three of them now on a run's layers, and what is left standing in each ROM, what it did there and what it costs to bring."
 tags: [multirom, world, status]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:33:31Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:31Z }
 sources:
   - id: brief
     resource: "Owner's request of 23 December 2026 to go through the three required ROMs for doodads a run does not use and what could grow around them"
