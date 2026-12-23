@@ -533,9 +533,6 @@ static bool game_ready(const Options *o) {
 	}
 	say_roms();
 	save_init();
-	/* A release cannot opt in, including via --dev fixture switches. */
-	const char *preview = devtools_built() ? getenv("CYBERWORLD_FRIENDS") : NULL;
-	director_friends_open(preview && !strcmp(preview, "1"));
 	devtools_veteran();
 	if (o->marks_spec >= 0) profile.marks = (uint16_t)o->marks_spec;
 	return true;

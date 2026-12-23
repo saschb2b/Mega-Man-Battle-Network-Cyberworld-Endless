@@ -640,31 +640,6 @@ static void mail_first(int m) {
 	emu_write(BN6_MAIL_LIST, list, sizeof list);
 }
 
-/* A checkpoint carries the inbox in BN6's RAM. Keep the order and
- * read marks of every other message when leaving the preview. */
-static void remove_letter(int m) {
-	if (!flag_get(BN6_FLAG_MAIL_GOT + m)) return;
-	uint32_t n = emu_read32(BN6_MAIL_COUNT);
-	if (n > BN6_MAIL_MAX) return;
-	for (uint32_t i = 0; i < n; ++i) {
-		if (emu_read8(BN6_MAIL_LIST + i) != m) continue;
-		for (; i + 1 < n; ++i) emu_write8(BN6_MAIL_LIST + i, emu_read8(BN6_MAIL_LIST + i + 1));
-		emu_write8(BN6_MAIL_LIST + i, 0);
-		emu_write32(BN6_MAIL_COUNT, n - 1);
-		flag_clear(BN6_FLAG_MAIL_GOT + m);
-		flag_clear(BN6_FLAG_MAIL_NEW + m);
-		flag_clear(BN6_FLAG_MAIL_READ + m);
-		break;
-	}
-}
-
-void pet_friend_restore(void) {
-	if (friends_enabled()) return;
-	remove_letter(MAIL_PATROL);
-	remove_letter(MAIL_CLUB);
-	remove_letter(MAIL_FRIEND);
-}
-
 bool pet_club_read(void) {
 	return flag_get(BN6_FLAG_MAIL_GOT + MAIL_CLUB) && flag_get(BN6_FLAG_MAIL_READ + MAIL_CLUB);
 }
@@ -777,7 +752,6 @@ static void lab_mails(bool there[MAIL_LAST + 1], bool news[MAIL_LAST + 1]) {
 }
 
 int pet_text_refresh(void) {
-	pet_friend_restore();
 	pet_text_items();
 	install_mails();
 	int got = 0;

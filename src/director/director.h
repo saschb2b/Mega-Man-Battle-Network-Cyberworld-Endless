@@ -198,8 +198,9 @@ uint32_t director_lab_after(uint32_t keys);
  * let go), and shut as the scene leaves */
 bool director_den_shown(void);
 void director_den_keys(uint32_t keys);
-/* Development preview only, closed unless explicitly enabled. */
-void director_friends_open(bool enabled);
+/* What Lan's friends remember, read as a run begins or goes on (a copy of
+ * the saves may have been put back since the last one). */
+void director_friends_open(void);
 extern int director_dev_friends, director_dev_lost;
 bool director_cafe_playing(void);
 void director_cafe_keys(uint32_t keys);

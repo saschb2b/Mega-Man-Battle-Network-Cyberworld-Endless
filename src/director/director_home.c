@@ -348,7 +348,7 @@ void home_resume(void) {
 	if (g == LANHP_GROUP && (wash || n == 3 || n == 6)) {
 		n = lanhp_cafe_number();
 		if (n < 0) {
-			/* A preview checkpoint remains playable with the flag off. */
+			/* A checkpoint from the cafe stays playable without it. */
 			n = LANHP_NUMBER;
 			/* Changing maps makes BN6 walk off the pad itself. */
 			lanhp_arrival(&x, &y);

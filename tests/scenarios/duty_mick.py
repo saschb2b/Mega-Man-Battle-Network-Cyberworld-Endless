@@ -7,13 +7,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from home_pet import left_on  # noqa: E402
 
-FLAG = 'CYBERWORLD_FRIENDS=1 CYBERWORLD_STATE_POS=1 '
+POS = 'CYBERWORLD_STATE_POS=1 '
 FREE = ('until', 'held=none', 600)
 GEAR = 'hp zenny bugfrags folder chips programs'
 
 
 def dive(depth, seed=2, dev=''):
-    return f'{FLAG}--scene emu --seed {seed} --run-depth {depth} --dev quiet,friends=9{dev}'
+    return f'{POS}--scene emu --seed {seed} --run-depth {depth} --dev quiet,friends=9{dev}'
 
 
 # (B closes whatever the arrival has to say)
@@ -33,7 +33,7 @@ PICK = [('repeat', 'press A; wait 70', 'pick~friend', 14), ('do', 'wait 60')]
 TAKE = [('do', 'press A; wait 60'), ('repeat', 'press A; wait 70', 'patrol~away', 14), FREE]
 SAVE = [('do', 'press START; wait 40; press UP; wait 10; press A; wait 60'), ('expect', 'chat=open'),
         ('repeat', 'press A; wait 20', 'chat=closed', 40), FREE]
-CONTINUE = [('restart', FLAG + '--scene title --dev quiet'), ('repeat', 'press START; wait 40', 'title=menu'),
+CONTINUE = [('restart', POS + '--scene title --dev quiet'), ('repeat', 'press START; wait 40', 'title=menu'),
             ('expect', 'cursor=continue'), ('repeat', 'press A; wait 40', 'scene=emu')]
 
 MANY = {

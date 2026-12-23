@@ -14,15 +14,16 @@
 #include "save.h"
 #include "script_kit.h"
 
-#define FRIEND_FILE "friends-preview.sav"
+#define FRIEND_FILE "friends.sav"
+#define FRIEND_PREVIEW "friends-preview.sav"   /* (its name while they were a development preview: read on where there is no other) */
 #define FRIEND_MAGIC 0x31465243u
 
 FriendProgress friendship;
-static bool preview;
 
-void friends_load(bool enabled) {
-	preview = enabled;
-	if (!preview || !save_read_blob_upto(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship))
+void friends_load(void) {
+	if (!friends_enabled()) return;
+	if (!save_read_blob_upto(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship) &&
+	    !save_read_blob_upto(FRIEND_PREVIEW, FRIEND_MAGIC, &friendship, sizeof friendship))
 		friendship = (FriendProgress){ 0 };
 	/* (before `home` was kept they came home one after the other) */
 	if (friendship.rescues && !friendship.home) {
@@ -31,7 +32,7 @@ void friends_load(bool enabled) {
 	}
 }
 
-bool friends_enabled(void) { return preview && !save_slot_weekly(); }
+bool friends_enabled(void) { return !save_slot_weekly(); }
 
 void friends_save(void) {
 	if (friends_enabled()) save_write_blob(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship);
@@ -109,7 +110,6 @@ static bool guest(NpcList *npcs, int list, int sprite, int x, int y, int face, i
 		NpcTalk navi = { .category = list, .index = sprite, .x = x, .y = y, .anim = face, .archive = archive };
 		NpcGlance glance = event ? chairs[event - 1].glance : (NpcGlance){ 7, 182, 38 };
 		at = npc_social_talker(&navi, glance, event ? 0 : 12);
-		if (sprite == FACE_MICK_NAVI) npc_variation(at);
 	} else at = npc_talker(list, sprite, x, y, 0, face, archive, 0, -1, false);
 	if (!at) return false;
 	npcs->script[npcs->n++] = at;

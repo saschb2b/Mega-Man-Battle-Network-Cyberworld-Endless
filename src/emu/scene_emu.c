@@ -91,6 +91,7 @@ static void enter(void) {
 	effects_ds_install();
 	emu_video_before_frame(emu_picture_prepare);
 	cinema_reset();
+	director_friends_open();
 	if (emu_resume_requested) {
 		emu_resume_requested = false;
 		game_hooks_after_boot();
