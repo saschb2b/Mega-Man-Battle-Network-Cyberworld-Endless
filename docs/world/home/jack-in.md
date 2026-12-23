@@ -3,7 +3,7 @@ type: Feature
 title: "The way into the Net"
 description: "Our own jack-in in place of BN6's tunnel, in its time and to its song: MegaMan rides ahead as a comet of light, takes shape out of squares of data and falls head first past the areas the run has won to Lan's HP; made of BN5 DS's cels, BN4's airborne frames and the Net's own maps, with its cues, fallback and measures."
 tags: [world, home, animation, sound]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:45:00Z }
 sources:
   - resource: "Owner's calls of 22 and 23 December 2026: a jack-in of our own, no Lan in it, NT Warrior or Digimon as the lead, then sound, and a fall that doesn't look like a Lego figure's"
     author: human:saschb2b
