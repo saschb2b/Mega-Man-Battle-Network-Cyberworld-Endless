@@ -84,7 +84,7 @@ answers him. [Nobody will](unknown-caller.md#what-nobody-knows).
 On a layer it fools them with MegaMan's voice, so the box has [his face on
 violet](both-of-them.md#the-voice). On the lab's phone it has none. The frame
 stays dark, and a small yellow light moves about in it
-(`echo_face_light` in `echo_field.c`).
+(`echo_face_light` in `echo_face.c`).
 
 ## On the way down
 
