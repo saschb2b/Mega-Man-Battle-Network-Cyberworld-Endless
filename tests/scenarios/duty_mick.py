@@ -1,6 +1,11 @@
 """Mick's Navi and the ones who hide (docs/game/friend-duties/not-looking.md).
 Three lost Navis in a dark corner and one pool of light. The layer deals the
 corner, so the same pad finds the same three."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from home_pet import left_on  # noqa: E402
 
 FLAG = 'CYBERWORLD_FRIENDS=1 CYBERWORLD_STATE_POS=1 '
 FREE = ('until', 'held=none', 600)
@@ -85,6 +90,14 @@ MANY = {
         ] + LIGHT + ALL + PICK + [
             ('do', 'press B; wait 60'), FREE, ('expect', 'patrol~duty'), ('same', GEAR), ('do', 'press A; wait 80'),
         ] + PICK + TAKE + [('moved', 'programs', 1)]),
+    'own-song': dict(
+        GUARDS="A song of the player's own on the run rests under the scene, its capsule out of the picture, and goes on after it.",
+        START=dive(1, dev=',recordings'), FILES=left_on('0 13'), STEPS=MEET + [
+            ('expect', 'runmusic=bn6:13 plays'), ('expect', 'capsule~song'), WALK, ROWS,
+        ] + LIGHT + [
+            ('expect', 'runmusic=bn6:13 held'), ('expect', 'capsule~off'), ('do', 'hold B 60'), OVER,
+            ('until', 'runmusic=bn6:13 plays', 120), ('expect', 'capsule~song'),
+        ]),
     'gift-first': dict(
         GUARDS="Mr.Prog's Dive Gift or theirs, never both. With his in the bag there is still something under the crate.",
         START=dive(1), STEPS=MEET + [
