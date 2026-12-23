@@ -394,7 +394,7 @@ static void update(void) {
 			if (started) TIMED("director", after_frame());
 			/* (without its picture where our start menu stands still over it, pet.h; fast forward's own frames
 			 * without one stay as they were on this thread, every one drawn) */
-			emu_frame_as(cinema_keys(frame_keys()), dev_fast ? 0 : (fast_forward_how(i) & ~(unsigned)EMU_FRAME_UNSHOWN) | pet_frame_how());
+			emu_frame_as(cinema_keys(frame_keys()), dev_fast ? 0 : (fast_forward_how(i) & ~(unsigned)EMU_FRAME_UNSHOWN) | pet_frame_how() | director_frame_how());
 			started = true;
 		}
 		if (revealed || director_arrived()) ++revealed;
@@ -407,7 +407,7 @@ static void update(void) {
 	for (int i = 0; frame_goes_on(i, speed); ++i) {
 		/* (the way into BN6's folder editor is pressed a frame at a time, run through at once: its keys each frame) */
 		if (i && director_lab_editing()) keys = frame_keys();
-		emu_frame_as(cinema_keys(keys), dev_fast ? 0 : fast_forward_how(i));
+		emu_frame_as(cinema_keys(keys), dev_fast ? 0 : fast_forward_how(i) | director_frame_how());
 		TIMED("director", after_frame());
 	}
 	if (revealed || director_arrived()) ++revealed;

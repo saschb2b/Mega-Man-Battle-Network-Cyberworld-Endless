@@ -60,8 +60,10 @@ bool group_arc_at(uint32_t run_seed, int depth, int biome, GroupArc *out);
  * `depth` (its first layer the signature alone, its second the pair, its
  * third the constellation; the Nest's one layer its constellation), or
  * where `challenge` the Server's; Encounter.arc_beat and .signature say
- * which. False, `e` as it was, where the act has no arc (or no
- * challenge). */
+ * which. A program's lure (loot.h's loot_lure) has the beat hold one of
+ * its element beside the signature, where the beat has none and one fits
+ * its limits (group_arc_lured); never the challenge. False, `e` as it was,
+ * where the act has no arc (or no challenge). */
 bool group_arc_battle(uint32_t run_seed, int depth, int biome, bool challenge, Encounter *e);
 /* Put the chosen beat on a legal field, keeping its rear family as the
  * paying enemy. Use a clear field for the breakable transmission. */
@@ -71,7 +73,7 @@ void group_rebuild_battle(const Rebuild *plan, bool swap, int beat, Encounter *e
  * starts. A promised pair must appear at the named versions. */
 typedef struct {
 	GroupFill fill;
-	int index, signature, escort, rare;
+	int index, signature, escort, rare, lure;
 	FamilyMask last, before;
 } EndlessRoll;
 void group_endless_battle(int index, const GroupFill *promised, EndlessRoll *roll, Encounter *e);

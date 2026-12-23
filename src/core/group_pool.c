@@ -270,14 +270,37 @@ static int signature_foe(const GroupFam *pool, const GroupArc *arc, const Encoun
 	return 0;
 }
 
+/* The beat's group with the lure's element beside the signature
+ * (group_arc_lured), kept for the layer and the element once found: the
+ * layer's battle is rolled again every few seconds; NULL where the beat
+ * holds the element already, or none fits it */
+static const GroupFill *lured_beat(const GroupFam *pool, int n, const GroupArc *arc, uint32_t run_seed, int depth, int biome, int beat) {
+	static struct { uint32_t seed; int depth, biome, elem, made_n, territory; bool ok; GroupFill fill; } kept;
+	if (loot_lure <= 0 || group_fill_holds(pool, &arc->beat[beat], loot_lure)) return NULL;
+	if (kept.elem != loot_lure || kept.seed != run_seed || kept.depth != depth || kept.biome != biome || kept.made_n != P.made_n ||
+		kept.territory != loot_arc_territory) {
+		ArcRules r = rules_at(group_arc_depth(depth), biome);
+		kept.seed = run_seed;
+		kept.depth = depth;
+		kept.biome = biome;
+		kept.elem = loot_lure;
+		kept.made_n = P.made_n;
+		kept.territory = loot_arc_territory;
+		const ArcLure want = { arc->signature, beat, loot_lure, mix(run_seed ^ (uint32_t)depth * 0x9E3779B9u) };
+		kept.ok = group_arc_lured(pool, n, beat == ARC_ALONE ? &r.eased : &r.plain, &want, &kept.fill);
+	}
+	return kept.ok ? &kept.fill : NULL;
+}
+
 bool group_arc_battle(uint32_t run_seed, int depth, int biome, bool challenge, Encounter *e) {
 	const GroupFam *pool;
 	GroupArc arc;
-	group_pool(&pool);
+	int n = group_pool(&pool);
 	if (!group_arc_at(run_seed, depth, biome, &arc) || (challenge && !arc.has_challenge)) return false;
 	/* (the Nest's one layer is its constellation's) */
 	int beat = pacing_act(depth) == 6 ? ARC_CONSTELLATION : ((depth - 1) % CYCLE_LAYERS) % 3;
-	battle_of(pool, challenge ? &arc.challenge : &arc.beat[beat], biome, mix(run_seed ^ (uint32_t)depth * 0x9E3779B9u), e);
+	const GroupFill *lured = challenge ? NULL : lured_beat(pool, n, &arc, run_seed, depth, biome, beat);
+	battle_of(pool, challenge ? &arc.challenge : lured ? lured : &arc.beat[beat], biome, mix(run_seed ^ (uint32_t)depth * 0x9E3779B9u), e);
 	e->arc_beat = 1 + (challenge ? ARC_BEATS : beat);
 	e->signature = signature_foe(pool, &arc, e);
 	return true;
@@ -332,12 +355,12 @@ void group_endless_battle(int index, const GroupFill *promised, EndlessRoll *rol
 	int id = rare ? rare->id : -1;
 	LootMemory m;
 	loot_memory(&m);
-	if (!roll->fill.n || roll->index != index || roll->signature != family || roll->escort != escort || roll->rare != id ||
+	if (!roll->fill.n || roll->index != index || roll->signature != family || roll->escort != escort || roll->rare != id || roll->lure != loot_lure ||
 		memcmp(&roll->last, &m.families, sizeof m.families) || memcmp(&roll->before, &m.families_before, sizeof m.families_before)) {
-		EndlessFight fight = { run.seed, run.depth, index, -1, group_nets(), m.families, m.families_before, promised, rare };
+		EndlessFight fight = { run.seed, run.depth, index, -1, group_nets(), m.families, m.families_before, promised, rare, loot_lure };
 		for (int i = 0; i < n; ++i)
 			if (pool[i].family == family) fight.signature = i;
-		*roll = (EndlessRoll){ .index = index, .signature = family, .escort = escort, .rare = id,
+		*roll = (EndlessRoll){ .index = index, .signature = family, .escort = escort, .rare = id, .lure = loot_lure,
 			.last = m.families, .before = m.families_before };
 		if (!group_endless_pick(pool, n, &fight, &roll->fill)) return;
 	}

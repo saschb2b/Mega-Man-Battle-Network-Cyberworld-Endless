@@ -1,0 +1,8 @@
+{
+  "feature": "BN6's NaviCust programs on the net",
+  "date": "2026-12-23",
+  "name": "The encounter bug on a layer",
+  "result": "The roll reads the map's class as 0, whose odds begin at 0x80 walked. With Fish forced a battle came inside 0x90 walked; with Fish placed right the same walk met none, as every class a layer's map has gives none before 0x140.",
+  "meaning": "BN6's own roll still decides when a layer's battle comes, so its bug works there with nothing added.",
+  "link": "../rom/navicust.md"
+}

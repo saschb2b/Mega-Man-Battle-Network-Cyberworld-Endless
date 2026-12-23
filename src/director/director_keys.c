@@ -478,8 +478,8 @@ static void l_keys(bool pressed) {
 	}
 	if (pressed && can_l) {
 		l_taken();
-		/* (the arrow shows through the words and a few seconds after) */
-		if (talk_start(status_words(), FACE_MEGAMAN)) {
+		/* (the arrow shows through the words and a few seconds after; BN6's Humor's or Poem's where the board has them) */
+		if (programs_talk() || talk_start(status_words(), FACE_MEGAMAN)) {
 			D.arrow_pending = true;
 			cinema_arrow(way_last(), 600);
 		}

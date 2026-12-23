@@ -44,6 +44,7 @@ typedef struct {
 	int stuck, patience;       /* frames the clock paced on a display that could, and how many before its queue is filled */
 	int deep, fills;           /* ... the presents that took the last time, and those still to go */
 	int twos, rest;            /* the twos measured, and the frames until another is tried */
+	int rested;                /* ... and how many that was, the last time they won no time (0: they do) */
 	bool lets_go;              /* what a hitch takes is let go now, no frame played for it (frame_pace_lets_go) */
 	double lost;               /* ... and how much that was so far, in frames */
 	bool waited;               /* the clock waited on since the last began: the display does not pace the loop */

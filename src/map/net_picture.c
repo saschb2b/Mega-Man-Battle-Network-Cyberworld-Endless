@@ -297,11 +297,22 @@ static View view_of(const NetFloor *f, int x, int y) {
 	return w;
 }
 
-/* The floor's colour at its (u, v), 65536ths; 0 none */
-static inline unsigned seen(const View *w, int u, int v) {
-	const NetPicture *p = w->map;
-	if (!w->size) return pixel(p, u, v);
-	return p->at[w->size][(size_t)(v >> w->size) * across(p, w->size) + (size_t)(u >> w->size)];
+/* A row of a floor from column `left` on: its colour there, 0 none. (Within
+ * the map its place holds in 32 bits, in which a handheld counts.) */
+typedef struct { const NetPicture *map; const uint16_t *line; int size, v; uint32_t u, step, was; unsigned c; } Along;
+
+static bool along(const View *w, int row, Along *a) {
+	int64_t v = (w->v + (int64_t)w->step * row) >> 16;
+	if (v < 0 || v >= w->map->th * 8) return false;
+	*a = (Along){ .map = w->map, .size = 16 + w->size, .v = (int)v, .u = (uint32_t)(w->u + (int64_t)w->step * w->left), .step = (uint32_t)w->step, .was = UINT32_MAX };
+	if (w->size) a->line = w->map->at[w->size] + (size_t)(v >> w->size) * across(w->map, w->size);
+	return true;
+}
+
+static inline unsigned seen(Along *a) {
+	uint32_t u = a->u >> a->size;
+	if (u != a->was) { a->was = u; a->c = a->line ? a->line[u] : pixel(a->map, (int)u, a->v); }
+	return a->c;
 }
 
 static inline uint32_t shown(const View *w, unsigned c) { return w->red[c & 31] | w->green[c >> 5 & 31] | w->blue[c >> 10 & 31]; }
@@ -313,29 +324,28 @@ static uint32_t over(uint32_t under, uint32_t nearer, int past) {
 }
 
 void net_picture_draw(uint32_t *px, const NetFloor *floor, int n, int x, int y) {
-	enum { MOST = 8 };
+	enum { MOST = 8, ROWS = LEAN_COARSE_LIGHT ? 2 : 1 };   /* (rows of the picture to one of a floor) */
 	View view[MOST];
 	if (n < 1) return;
 	if (n > MOST) n = MOST;
 	for (int k = 0; k < n; ++k) view[k] = view_of(&floor[k], x, y);
 	int first = view[0].past > 0;
-	for (int row = 0; row < CORE_H; ++row, px += CORE_W) {
+	for (int row = 0; row < CORE_H; row += ROWS, px += ROWS * CORE_W) {
 		bool taken[CORE_W] = { false };
+		Along a;
 		for (int k = first; k < n; ++k) {
 			const View *w = &view[k];
-			int64_t v = (w->v + (int64_t)w->step * row) >> 16, u = w->u + (int64_t)w->step * w->left;
-			if (v < 0 || v >= w->map->th * 8) continue;
-			for (int i = w->left; i < w->right; ++i, u += w->step) {
-				unsigned c = taken[i] ? 0 : seen(w, (int)(u >> 16), (int)v);
+			if (!along(w, row, &a)) continue;
+			for (int i = w->left; i < w->right; ++i, a.u += a.step) {
+				unsigned c = taken[i] ? 0 : seen(&a);
 				if (c) { px[i] = shown(w, c); taken[i] = true; }
 			}
 		}
-		if (!first || view[0].past >= 256) continue;
 		const View *w = &view[0];
-		int64_t v = (w->v + (int64_t)w->step * row) >> 16, u = w->u + (int64_t)w->step * w->left;
-		for (int i = w->left; v >= 0 && v < w->map->th * 8 && i < w->right; ++i, u += w->step) {
-			unsigned c = seen(w, (int)(u >> 16), (int)v);
+		if (first && w->past < 256 && along(w, row, &a)) for (int i = w->left; i < w->right; ++i, a.u += a.step) {
+			unsigned c = seen(&a);
 			if (c) px[i] = over(px[i], shown(w, c), w->past);
 		}
+		if (ROWS > 1) memcpy(px + CORE_W, px, CORE_W * sizeof *px);
 	}
 }

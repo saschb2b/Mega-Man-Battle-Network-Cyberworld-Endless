@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:18:00Z }
 ---
 
 # The player's guide
@@ -1261,7 +1261,11 @@ guardian. A run meets two at most, one a fork, and the short net none.
   name ("Held 1"), and one a copy would add nothing to (a second UnderSht
   or SuperArmor, SuperArmor beside BodyPack, Attack+1 beside AttckMAX) is
   not offered. The second and fourth acts' guardians grow the board
-  from 4x4 to 5x4, then 5x5. A layout that breaks BN6's rules runs bugged,
+  from 4x4 to 5x4, then 5x5. Programs that work on the net do so on a
+  layer: OilBody, Fish, Battery and Jungle bring battles with viruses of
+  their element, Millions turns the green Mystery Data to zenny, and with
+  Humor or Poem a second L after MegaMan's word on the way gets you a joke
+  or a poem. A layout that breaks BN6's rules runs bugged,
   and MegaMan says what the bug does. A program turns with L and R only
   with its colour's Spin: each run hides one, a colour you don't have yet,
   in a blue Mystery Data deeper in, and you keep it for every run after.

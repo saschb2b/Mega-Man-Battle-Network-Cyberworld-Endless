@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The loop's pacing: a frame to a refresh"
 description: "How the game's 60 frames a second are laid on a display's refreshes (`src/core/frame_pace.c`): a frame to each refresh near 60 Hz, one to every second or fourth at 120 or 240, by the clock elsewhere; what a display is off by let go instead of caught up unshown; what others who play on keep, the sound's share, and how it was measured. Opens with the three causes of a player's \"it lags a tiny bit exploring\", the next layer's making the largest."
 tags: [engine, display]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:45:00Z }
 ---
 
 # The loop's pacing: a frame to a refresh
@@ -93,8 +93,18 @@ against simulated displays.
   hitch).
 - **What is caught up.** Three frames behind, one is played unshown, as
   before, for a phone too slow to show them all or a 50 Hz display. Two
-  frames are timed against one: where playing one unshown wins no time, the
-  next four seconds show every frame.
+  frames are timed against one, three times in turn. Where playing one
+  unshown wins no time, the next 8 frames are all shown and both are timed
+  anew, then the next 32, 128 and 240 (four seconds). Until 23 December
+  2026 it was four seconds at once, and wrong in two cases: the frame alone
+  was timed before the game fell behind, often in a scene that cost less,
+  and a hitch can fall into one of the two. In the simulation scenes of 12
+  and 28 ms a frame by turns play at 58.9 frames a second instead of 48.3,
+  a phone at 21 ms with a hitch every ten seconds at 59.4 instead of 54.9.
+  Nothing is drawn for a frame nobody sees, neither the core's picture
+  (gpSP's too since that day) nor one of ours over it. A PSP that played
+  [the way into the Net](../world/home/jack-in.md) at 41 to 46 frames a
+  second plays it at 54 to 57.
 - **The clock alone** paces a display no whole number of refreshes fits
   (75, 90, 144, 165 Hz), one without vsync, and any display while others
   play on ([a visit to the Net Square, a shared dive or a

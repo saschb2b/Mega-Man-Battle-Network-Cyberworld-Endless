@@ -28,6 +28,7 @@ typedef struct {
 	int queue;          /* the presents it takes ahead of the one shown, NO_SYNC or PAGE */
 	double work;        /* a frame's work, milliseconds */
 	double spike;       /* ... and this much more, once every ten seconds */
+	double dear;        /* ... and so long in its place every other four seconds, a scene that costs more (0: none) */
 	bool clock, shown;  /* PaceHow's */
 	double unshown;     /* an unshown frame's share of the work (0: 0.8) */
 	double late;        /* a held present's return after its refresh, milliseconds (0: 0.12) */
@@ -54,9 +55,9 @@ static double spread(void) {
 	return s - 6;
 }
 
-static double work_of(const Display *d) {
-	double w = d->work * (1 + 0.08 * spread());
-	return w < d->work / 2 ? d->work / 2 : w;
+static double work_of(const Display *d, double t) {
+	double usual = d->dear > 0 && (long)(t / 4000) % 2 ? d->dear : d->work, w = usual * (1 + 0.08 * spread());
+	return w < usual / 2 ? usual / 2 : w;
 }
 
 /* The pictures by the refresh they came on, counted as they stood */
@@ -91,9 +92,9 @@ static Seen run(const Display *d, double seconds) {
 		PaceStep now = frame_pace(&p, (t - last) / 1000, how);
 		last = t;
 		if (now == PACE_WAIT) { t += 1.06 + 0.05 * fabs(spread()); continue; }
-		if (now == PACE_TWO) { t += work_of(d) * (d->unshown > 0 ? d->unshown : 0.8); ++frame; ++unshown; }
+		if (now == PACE_TWO) { t += work_of(d, t) * (d->unshown > 0 ? d->unshown : 0.8); ++frame; ++unshown; }
 		if (now != PACE_AGAIN) {
-			t += work_of(d);
+			t += work_of(d, t);
 			++frame;
 			if (d->spike > 0 && t - spiked > 10000) { t += d->spike; spiked = t; }
 		} else if (d->queue != PAGE) t += 0.2;
@@ -208,6 +209,14 @@ static void test_slow(void) {
 	Display stuck = { .hz = 60, .queue = 1, .work = 30, .unshown = 1 };
 	s = run(&stuck, 120);
 	CHECK(s.unshown < 60 && s.shown > 29, "pace: a core too slow for two frames in three refreshes: %.1f a minute never shown, %.1f shown a second", s.unshown, s.shown);
+	/* (held against a frame of the cheap scene before it, two frames of a
+	 * dear one won no time, and it ran slow for four seconds) */
+	Display scenes = { .hz = 59.94, .queue = 1, .work = 12, .dear = 28, .unshown = 0.2 };
+	s = run(&scenes, 120);
+	CHECK(s.played > 57 && s.shown > 42, "pace: scenes that cost 12 and 28 ms a frame by turns: %.1f played a second, %.1f shown", s.played, s.shown);
+	Display hitches = { .hz = 59.94, .queue = 1, .work = 21, .unshown = 0.3, .spike = 90 };
+	s = run(&hitches, 120);
+	CHECK(s.played > 58.5, "pace: a slow phone with a hitch now and then: %.1f played a second", s.played);
 	Display fifty = { .hz = 50, .queue = 1, .work = 5 };
 	s = run(&fifty, 120);
 	CHECK(fabs(s.played - 60) < 0.05 && s.shown > 49.5, "pace: a 50 Hz display: %.2f played a second, %.2f shown", s.played, s.shown);

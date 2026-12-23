@@ -3,7 +3,7 @@ type: Feature
 title: "The way into the Net"
 description: "Our own jack-in in place of BN6's tunnel, in its time and to its song: MegaMan rides ahead as a comet of light, takes shape out of squares of data and falls head first past the areas the run has won to Lan's HP; made of BN5 DS's cels, BN4's airborne frames and the Net's own maps, with its cues, fallback and measures."
 tags: [world, home, animation, sound]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:45:00Z }
 sources:
   - resource: "Owner's calls of 22 and 23 December 2026: a jack-in of our own, no Lan in it, NT Warrior or Digimon as the lead, then sound, and a fall that doesn't look like a Lego figure's"
     author: human:saschb2b
@@ -132,5 +132,9 @@ and all of it let go once he stands in Lan's HP.
 | The loudest sample | about 24,180 of 32,767, nothing clips |
 | Blocks of 40 × 40 pixels that flash more than three times in a second | 2 of 24 on a first run, 9 of 24 at layer 13. BN6's own tunnel: 20 of 24 |
 
-A PSP and a 3DS draw the ride and the rays two pixels at a time. Neither
-has been measured yet.
+A PSP and a New 3DS draw it in blocks of two to eight pixels, with half as
+many of him trailing behind
+([Small handhelds](../../engine/emulation/small-handhelds.md)). On a PSP in
+PPSSPP a frame of it takes 14 to 17 ms to draw, and BN6's own frame under
+it, whose picture nobody sees, 6 to 7. It plays at 54 to 57 frames a second
+there, about two in three of them shown. A 3DS hasn't been measured yet.

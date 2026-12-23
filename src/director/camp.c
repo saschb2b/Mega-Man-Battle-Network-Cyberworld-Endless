@@ -76,6 +76,7 @@ int camp_ease(int t, int len) {
 
 bool camp_playing(void) { return camp.scene != CAMP_NONE; }
 bool director_in_camp(void) { return camp_playing() || camp.room; }
+bool director_camp_lights(void) { return camp.room || camp.here; }
 
 static bool map_is(int group, int number) { return emu_read8(BN6_MAP_GROUP) == group && emu_read8(BN6_MAP_NUMBER) == number; }
 static bool place_here(void) {
