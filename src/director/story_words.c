@@ -136,6 +136,15 @@ static void battlefield_words(void) {
 			icy ? "@M Brr... The battlefields here are icy,Lan." : "@M The battlefields here have conveyors and ice!");
 }
 
+/* Arriving in the Undernet, its act's first layer or its copy at a fork,
+ * watched by its lookouts or not */
+static const char *undernet_arrival(void) {
+	bool act = run.side_kind == LAYER_NORMAL;
+	const char *watched = area_game_arrival(act);
+	return watched ? watched : act ? "@M Even the Undernet got copied...|@L Then stay sharp,MegaMan!"
+		: "@M A copy of the Undernet...|@M The viruses in here are no joke,Lan.|@L Stay sharp! The exit pad leads back,right?|@M Right. Back to the main path!";
+}
+
 /* What MegaMan and Lan (and Dad) say on arriving somewhere new: the first
  * layer, a new cycle, the Undernet, the Graveyard, the Nest, the side
  * layers; where a super boss waits, what MegaMan senses of him. Empty for
@@ -151,8 +160,7 @@ void arrival_words(void) {
 	if (grand)
 		snprintf(D.beat, sizeof D.beat, "%s", grand);
 	else if (run.side_kind == LAYER_UNDERNET)
-		snprintf(D.beat, sizeof D.beat, "@M A copy of the Undernet...|@M The viruses in here are no joke,Lan.|@L Stay sharp! The exit pad leads back,right?|"
-			"@M Right. Back to the main path!");
+		snprintf(D.beat, sizeof D.beat, "%s", undernet_arrival());
 	else if (run.side_kind == LAYER_CROSSTALK)
 		snprintf(D.beat, sizeof D.beat, "@M Lan,I can hear you three times!|@L Three!? Hang on,I'll cut one of the lines!");
 	/* (the run's Glitch layer: docs/game/glitch-layer.md) */
@@ -177,7 +185,7 @@ void arrival_words(void) {
 	else if (run.biome == BIOME_NEST)
 		snprintf(D.beat, sizeof D.beat, "%s", nest_arrival());
 	else if (first_of_act && run.biome == BIOME_UNDERNET)
-		snprintf(D.beat, sizeof D.beat, "@M Even the Undernet got copied...|@L Then stay sharp,MegaMan!");
+		snprintf(D.beat, sizeof D.beat, "%s", undernet_arrival());
 	else if (first_of_act && run.biome == BIOME_GRAVEYARD)
 		snprintf(D.beat, sizeof D.beat, "@M So much deleted data...|@L Creepy... Is the bottom close?|@M I think so,Lan.");
 	/* (a new act's other areas: none, where they are and whose copy waits

@@ -57,6 +57,7 @@
 #include "test_keynote.h"
 #include "test_duty_tab.h"
 #include "test_programs.h"
+#include "test_games.h"
 #include "test_ds_song.h"
 #include "test_transfer_code.h"
 #include "test_update.h"
@@ -1250,6 +1251,12 @@ static uint32_t set_pieces_hash(uint32_t h) {
 	for (int i = 0; i < 2 && layer.nteleports; ++i) h = mix(mix(h, layer.teleport_x[i]), layer.teleport_y[i]);
 	h = mix(h, layer.nlanes);
 	for (int i = 0; i < layer.nlanes; ++i) h = mix(mix(mix(mix(h, layer.lane[i].x), layer.lane[i].y), layer.lane[i].dir), layer.lane[i].len);
+	h = mix(mix(h, layer.game.kind), layer.game.n);
+	for (int i = 0; i < layer.game.n; ++i) {
+		const GameSpot *p = &layer.game.spot[i];
+		h = mix(mix(mix(h, p->x), p->y), p->dir);
+		for (int d = 0; d < 4; ++d) h = mix(h, p->reach[d]);
+	}
 	return h;
 }
 
@@ -10643,6 +10650,7 @@ int main(int argc, char **argv) {
 	failures += test_den();
 	failures += test_duty_tab();
 	failures += test_programs();
+	failures += test_games(&kit, &test_weekly);
 	failures += test_ds_song();
 	failures += test_discord();
 	failures += test_keynote(check_talk);

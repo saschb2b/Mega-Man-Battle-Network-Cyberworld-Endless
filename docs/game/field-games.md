@@ -1,13 +1,12 @@
 ---
 type: Design
 title: "Games for a layer's floor"
-description: "Proposals of 23 December 2026 for the ten games BN6 plays on its maps and the props around them: lookouts in place of random battles, spirits cleared with counted strikes, a train past a layer, a Cross as its Navi's class, the beast's trail through a net, and two short stories from BN4 and BN5."
+description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts as built, the others as refined and what was cut."
 tags: [game, design, events, world, story]
-status: draft
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T09:00:00Z }
 sources:
   - id: brief
-    resource: "Owner's request of 23 December 2026 for enrichments, mechanics, stories, chains or lore around the doodads the three ROMs still hold"
+    resource: "Owner's request of 23 December 2026 for enrichments, mechanics, stories, chains or lore around the doodads the three ROMs still hold, and the go on the proposals the same day"
     author: human:saschb2b
   - id: audit
     resource: "docs/multirom/doodads.md and docs/rom/field-games.md"
@@ -18,75 +17,186 @@ sources:
   - id: model
     resource: "A model of the SoulWeapons' rules as measured in the lab, 23 December 2026: 400 fields made for each setting, played by two simple rules, and 60 searched for a way through (scratch scripts, not in git)"
     title: "How hard a field of spirits is"
+  - id: census
+    resource: "build/host/cyberworld --headless --atlas games:games:60, 23 December 2026"
+    title: "480 layers of the Undernet built, their lookouts counted"
 ---
 
 # Games for a layer's floor
 
-**You could see a random battle coming.** BN6 built that once, for
-EraseMan's class. HeelNavis stand about the Undernet. Each one's look is
-a bracket that slides over the tiles around him. Step under it and he
-shouts, and it's a battle. Wait for the gap and it isn't.
+**You can see the next battle coming.** A HeelNavi stands off the
+walkway. His look is a bracket that lies on the panels in front of him
+and swings away again. Walk through it and he shouts, and it's a battle.
+Wait for the gap and it isn't. Or walk up behind him.
 
-It is one of [ten games BN6 plays on its maps](../multirom/doodads.md#bn6s-own-games).
-A run plays none of them. This page is what I'd do with them and with the
-props that stand around them. Nothing here is built. Every proposal
-waits for the owner.
+BN6 built that once, for EraseMan's class, and [nine more games](../multirom/doodads.md#bn6s-own-games)
+like it, each for a chapter. The first version of this page wanted them
+one by one, here and there. The owner said go and named the risk in the
+same breath: "not just sprinkled in as a one-time thing".
 
-## What a layer is missing
+So they got a home.
 
-[The core loop](core-loop.md) names two things players asked for that
-have no design yet, a risk they choose on the layer and random battles as
-a choice. [A layer's ways on](ways-on.md) kept a place for a quiet way
-and left it empty.
+## An area plays its own game
 
-A layer has one verb. MegaMan walks it, battles come when they like, and
-the player decides which spurs to look down. BN6 gives its own maps a
-second verb about once a chapter. So the rule for all of this is **one
-layer, one odd rule, and you see it before it bites**. Never two in an
-act. Never in the first act. The row on the ROUTE screen says it in
-three words.
+BN6 gives every one of its areas a game. **A run's area plays the one BN6
+plays there.** It belongs to the area like its tiles, its viruses and its
+[signature rooms](../world/level-design/identity.md). It is there every
+time a run comes through, in the short net and the endless one. Someone
+who picks Sky over Green at the fork picks the dark over the vegetables.
 
-## Three ways past a random battle
+| Area | What you do there | Whose it is in BN6 | In a run |
+| --- | --- | --- | --- |
+| Undernet, and every fork's Undernet | Get past the lookouts, or don't | EraseMan's class | **Built** |
+| Green | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | Next |
+| Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | Next |
+| Sky | Dodge Navis on their rounds, in the light and then without it | ElecMan's class | Next |
+| Aquarium | Bring a lost Mr. Prog past the sharks | Aquarium Comp | Refined |
+| Mr. Weather | Rain, and seven colours to collect on the way | Mr. Weather Comp | Refined |
+| Central and Seaside from the second cycle on | Clear the spirits the beast left, with five strikes | The last chapter | Refined |
+| Judge Tree | Never step back | Judge Tree Comp | Refined, last |
+| The first cycle's Central and Seaside | Nothing. Theirs [didn't hold](#what-i-cut) | HeatMan's class | |
+| CopyBot, homepages, the Graveyard | Nothing. BN6 plays none there | | |
 
-### Don't get seen
+An act dressed as an older net's area keeps the game of the BN6 area it
+stands in for. BN5's Undernet has its lookouts, in BN5's own HeelNavis.
 
-The Undernet's layer has no random battles any more. It has four
-lookouts. A battle is a mistake you made or a fight you picked.
+What all of them keep to:
 
-- **He stands where the floor narrows** or where a spur leads to Mystery
-  Data. The first one's bracket crosses a stretch you can watch from the
-  arrival, so you know the rule before you walk under it.
-- **Seen, you fight** what a random battle on that layer would have
-  held, for what it would have paid. In BN6 it's a virus battle too.
-  Ours would be gone afterwards.
-- **Sneaking pays nothing** but the HP you still have. With a folder
-  that needs zenny and chips you walk into the light on purpose. With 40
-  HP left you count the bracket's steps. Same floor, two ways to play,
-  and no menu between them.
+- **It takes the place of something.** A random battle, a stretch of
+  walk, a heal. It never comes on top. [Pace](core-loop.md#what-it-lacks)
+  is the first thing players complain about.
+- **You see it before it bites.** The first one stands where you can
+  watch it work.
+- **Gentle on an act's first layer, in full on its second**, or on the
+  risked layer in its place. None on the guardian's layer, on a dark
+  layer or in the Glitch layer, which have rules of their own. The first
+  act only gets the ones that can't hurt a new player.
+- **No lock, no gathering, no currency.** [Eight kinds of lock](core-loop.md#what-has-grown-that-should-not-have)
+  are enough. You can always walk past.
+- **The ROUTE screen says it.** The Undernet's row reads
+  "Lookouts,better data".
+- **One switch**, Area games among [the extras](meta/extras.md).
 
-A layer has 1.2 to 1.5 random battles [today](progression/structure.md#the-battle-floor-26-october-2026).
-Four lookouts leave room for a player who takes all four and one who
-takes none. The story you tell a friend is "I waited behind the skull
-door for ten seconds and *walked straight into the next one*".
+None on [the week's dive](../online/shared-dive.md). A crew shares its
+battles there, and that goes through the random roll these games replace.
 
-The Undernet's layer is the risked way every fork can fall back on, so
-this reaches more runs than any new kind would, with no new row to
-explain. **M.** I'd build it first.
+## The Undernet's lookouts
 
-### Count your strikes
+**There are no random battles on their layers.** Four lookouts stand on
+an act's first Undernet layer, five on its second and on a fork's. A
+battle there is a mistake you made or a fight you picked.
 
-An officer of the NetPolice is sitting at the arrival. The viruses have
-run. What's left is spirits, red, yellow and blue. He gives Lan what he
-has: a knife, two swords, an axe, a gun. Nine spirits stand on the floor.
-**Five strikes.**
+- **He has one line.** Up to four panels, along a walk and not across
+  one, because a runner is through a crossing before a look takes hold.
+  His post goes where the most walking is: the way to the exit, then the
+  walk to blue and purple data, then green. That is why nobody has to
+  guard the good data on purpose. The good data's walk is watched.
+- **He keeps a beat.** 88 frames on his line, 88 turned away. A runner
+  crosses four panels in 64 of them, a walker needs 128 and has to know
+  where to stop.
+- **Twenty frames in his look and he has you.** BN6's own number. The
+  first on a layer shouts ("Heh heh heh... I see you,kid!"). After him
+  it's only the mark over his head, and the battle.
+- **Seen**, you fight the battle the layer would have rolled next, on
+  even ground, for its usual pay.
+- **Walk into him from where he doesn't look** and the same battle starts
+  with a column of his ground already yours, BN5's wide field. That is
+  the third way through, for a folder that wants the fight.
+- **He's gone after it.** Beaten once, his line is free for the visit.
+- **Nobody sees MegaMan for two seconds** when he comes back from a
+  battle or a CONTINUE, or while a box or a choice holds him.
+- **A SneakRun hides him** from all of them while its walk lasts, about
+  three layers. The SubChip was for sale all along and [did next to
+  nothing in a run](economy/subchips.md).
 
-The rules are BN6's, all of them measured. The knife takes the tile
-ahead, the sword two, the axe three across, the gun the one three tiles
-off. A hit takes one level off a spirit. From behind it takes them all.
-Whatever still stands beside MegaMan then bites for 10, 20 or 30.
+Sneaking past pays nothing but the HP you still have. Someone short of
+chips walks into the light on purpose. Someone at 40 HP counts the beat.
+Same floor, no menu between them.
 
-I wanted to know whether that is a decision or a chore, so I made fields
-backwards from five strikes and let two simple players at them.
+So a layer can be left without a battle now, against
+[the battle floor](progression/structure.md#the-battle-floor-26-october-2026).
+The owner allowed it for these layers.
+
+### Where they stand
+
+Over 60 runs, 480 layers of the Undernet: four of them on most first
+layers (67 of 120, 35 with five), five on most of the risked ones (220 of
+360). Their lines cover 14 to 15 panels in a hundred of the way. No two
+stand closer than five panels. None watches the arrival, a talker's
+side, a stair or a pad. The map's build moves floor its tiles can't
+draw, so it has to leave a lookout's post and line alone
+(`layer_keep_game`). Before it did, 98 of 2,079 stood over nothing.
+
+### The rules under it
+
+`src/net/net_lookouts.c` measures the walks from the arrival and picks
+the posts, from the layer's seed on numbers of its own. A layer without
+them is the same layer (`tests/test_games.c`). BN6's own object turns
+them, draws the bracket and sees MegaMan (`src/layer/lookouts.c`). Its
+two scenes are ours, so nothing of EraseMan's story runs. Who is gone
+stands in BN6's event flags and so in the run's save. The director
+(`src/director/area_game.c`) turns a look into the layer's battle.
+
+One thing had to change in BN6's code. Its class deletes a lookout with
+A. MegaMan could run straight through one and nothing happened. Now any
+touch counts ([the record](../rom/field-games.md)).
+
+## The next ones
+
+### Behind the cube (Robot Control)
+
+The floor goes red. Embers drift in from one side. That is the side the
+fire comes from, and you have a second and a half. Every platform where
+it can start has a steel cube on it. Get behind it.
+
+BN6's own storm runs there from its own tables, and the run's layer
+already stands on its map. A storm takes about ten seconds of a layer
+and nobody fights during it. One on an act's first layer, two or three
+on its second. A hit costs a twentieth of MegaMan's HP. The direction
+is new each time, so the cube is an answer and not a parking spot.
+
+### Lights out (Sky)
+
+HeelNavis walk their rounds up here, and as on the Undernet they are the
+only battles. On an act's first layer you see them come. On its second
+the power is out, and MegaMan walks in a circle of light two panels wide
+each way. A Navi he runs into is the layer's next battle and costs him a
+size of light, of five. BN6's own price.
+
+A cyberbattery off the way brings the light back up, and the last of
+them the power, for good. The arrow for the way on stays, and so does
+the map on SELECT, so the dark costs you what lies off the way and never
+the way itself.
+
+BN6 writes a round as a short list, walk this far, wait, start over, so
+one can follow any floor. This is the game that could be only slow. It
+gets played before it stays.
+
+### Six keys (Green)
+
+A carrot, a radish or a cabbage stands in a field off the way. A starts
+it: six keys on a band, four seconds, five grams a key, ten more for all
+six in time. It heals by the gram, on the spot. Nothing to carry.
+
+BN6's game as it is. The amount has to stay below what
+[a dealer's heal](economy/subchips.md) buys, or nobody pays for one.
+
+### Bring one back (Aquarium)
+
+A Mr. Prog has lost his way among the canals. He follows once you've
+found him. Sharks go round in the water, and one that gets him takes him
+back where he was. At the exit he pays. BN6 has the follower, the sharks
+and their rounds. He is one of [Dad's lost ones](last-one-back.md) for a
+layer.
+
+### Five strikes (the haunted net)
+
+Clear a floor of spirits with a handful of strikes: a knife, a sword, an
+axe, a gun, each its own tiles. A hit takes one level off a spirit, one
+from behind takes them all, and whatever is left beside MegaMan bites.
+
+I made fields backwards from five strikes and let two simple players at
+them.
 
 | Nine spirits, five strikes, 5 by 5 tiles | Takes the biggest hit every time | Wastes no tile |
 | --- | ---: | ---: |
@@ -94,228 +204,127 @@ backwards from five strikes and let two simple players at them.
 | A third of them strong, to be hit from behind | 47%, 26 HP | 62%, 15 HP |
 
 A search found a way through 59 of 60 fields of the second kind, 37 of
-them without a bite. **The puzzle is in the gap between 47 and 98.** The
-dial is how many have to be hit from behind, which is how BN6 makes its
-last floors hard: Central Area's first floor is even, the Underground's
-fall 11 tiles short of what a plain hit could clear.
+them without a bite. **The puzzle is in the gap between 47 and 98.**
 
-- Only the spirits in the exit's way matter. The others sit on Mystery
-  Data. Out of strikes, you can push past one and take its bite. Nobody
-  gets stuck.
-- A strike left over is worth BugFrags at the exit, as in BN6 (from a
-  walkthrough).
-- BN6 asks "Yes or No" before each strike and shouts after it. Both go.
-  Five strikes should take under a minute.
+BN6 lets them loose on Central and Seaside after the beasts wake. A run
+wakes one at the bottom of every cycle. So the second cycle's first
+areas are haunted, by what got out when Gregar fell.
 
-It ran on a device comp from data alone, colours, song and all. **M.**
+### The storm's colours (Mr. Weather)
 
-### Take the train
+BN6 gathers seven colours to draw a ring round a typhoon. Here they hang
+along the way and down its spurs, and all seven are a bonus at the exit.
+Its code has been read in part.
 
-There's a sign on an act's first layer. The train is due. Board it and
-you skip the second layer, its battles, its data, its dealer and its
-heal. **You drive.**
+### Court is in session (Judge Tree)
 
-BN6's ride is all there. Three tracks, UP and DOWN. Mr. Progs wait along
-the line and you pick them up. Boulders lie on it and you go round, or
-you hold A until the engine glows, let go and go *through*. Leave
-somebody behind or hit a rock cold and a passenger's face turns red. At
-four the ride is over. START to GOAL takes 38 seconds, through a tunnel
-that swaps one area's sky for the next one's, and near the end there's a
-wall across all three tracks.
-
-- **Four red faces and the doors open.** BN6 sends you back to the
-  station to try again. Here you'd step out on the layer you meant to
-  skip, everything on it as it would have been. The price of bad driving
-  is a walk.
-- **The passengers are the lost ones.** [Dad's job](last-one-back.md) for
-  Lan's friends is to bring them up out of the deep Net. The train is the
-  one place MegaMan could bring home a whole carriage. They could turn up
-  in [Lan's HP](../world/home/lans-hp.md) the next evening, still talking
-  about the driving.
-- **Somebody wanted this train.** In BN6 its operator dreams of running
-  a steam engine through this very city and is turned down. "I'll wait
-  for another day to fulfill my dream."
-
-The owner asked of [the rescue pack](friend-duties/rescue-pack.md), "Why
-is it a side scroller?" There the walk was in the way of the game. Here
-the driving is the game. I'd still show the clip before building a day of
-it. **M**, and the one with the biggest question over it, because a good
-folder might always ride. One act in three has a station.
+Floor you've stepped off turns to grass, and a step on grass is a crime.
+BN6 calls that law "a means to prevent backtracking", which is the thing
+our layers are worst at. It needs floors made of loops where ours end in
+spurs. The funniest one here and the last I'd start.
 
 ## His Cross is his class
 
-In BN6 only the Link Navi can do what his class is about. ElecMan
-charges the batteries. EraseMan deletes the lookouts. In a run MegaMan
-wears their Crosses, and [the obstacles](../world/level-design/link-navi-obstacles.md)
-already ask which ones he has.
-
-**So let the floor ask too.** Everybody can play every game. Having the
-Cross adds a trick.
+In BN6 only the Link Navi can do what his class is about. In a run
+MegaMan wears their Crosses, and [the obstacles](../world/level-design/link-navi-obstacles.md)
+already ask which ones he has. **So the floor asks too.** Everybody can
+play every game. Having the Cross adds a trick.
 
 | Cross | The trick |
 | --- | --- |
-| EraseCross | Step up behind a lookout and he's gone. No shout, no battle, no pay |
-| ElecCross | A cyberbattery you charge stays on. The dark has a lamp in it for the way back |
-| ChargeCross | A station on every act, and an engine that glows in half the time |
-| SlashCross | The [carrot](#small-things) |
-| HeatCross | Kettles burn where you can see them, and you choose which to put out |
+| EraseCross | A beside a lookout deletes him. No shout, no battle, no pay |
+| ElecCross | His light never shrinks |
+| SlashCross | Longer on the clock |
+| HeatCross | Walks through the fire |
+| ChargeCross | The train's engine glows in half the time |
 
 Now the guardian you picked at a fork changes what you can do on the
-next floors, and you can point at the fight that did it. No path needs
-one. A Soul run gets the floors without the tricks, as it gets the
-obstacles.
+next floors. No path needs one. A Soul run gets the floors without the
+tricks, as it gets the obstacles. Built once three areas have their game.
+
+## The train
+
+A sign on an act's first layer. Board, and you skip the second one, its
+battles, its data, its dealer and its heal. **You drive.**
+
+BN6's ride is all there: three tracks, Mr. Progs to pick up, boulders to
+go round or through. START to GOAL takes 38 seconds. Four angry
+passengers and the ride is over, and you step out on the layer you meant
+to skip, everything on it as it would have been. The price of bad
+driving is a walk.
+
+It is [a way on](ways-on.md) beside the Undernet's, not an area's game.
+The question over it hasn't changed: a good folder might always ride.
 
 ## The beast went by here
 
 Half the props in the audit belong to one story BN6 tells once. In the
 endless net [the Cybeast](bosses/super-bosses.md) waits at the bottom of
-every cycle and nothing on the way down says so. Four beats, each of
-which stands without the others:
+every cycle and nothing on the way down says so. With the haunted net it
+gets its three signs. A statue of Gregar in a hall. The spirits you left
+standing, back on a later layer on top of a Mystery Data, in the colour
+they had. The cyberspring before the Nest, where you wash them off.
 
-1. **A statue of Gregar** at the back of a hall, two or three acts up.
-   BN6's own word for it is "There is an ominous power coming from
-   them...". It's a true sign. The spirits are on this act's other way. **S**
-2. **The haunted layer**, with BN6's song for the beasts. That's the
-   officer and his five strikes. **M**
-3. **What you left standing follows you.** Every spirit still on that
-   floor turns up on a later layer, on top of a Mystery Data, the same
-   colour it was. Pay its bite or leave the data. *You* put it there. **S**
-4. **The cyberspring** on the last layer before the Nest. "People say
-   this water has the power to get rid of evil." Wash, and nothing
-   follows any more. Or walk by, and the ones you owe stand round the
-   arena when the beast comes in. They only watch. The battle is BN6's. **S**
+A player who cleared the floor and one who ran through it get different
+layers for the rest of the cycle, and both know why.
 
-The third beat is the one I'd protect. A player who cleared the floor
-and one who ran through it get different layers for the rest of the
-cycle, and both know why.
+## The mirror
 
-## Two short stories
+BN4's Mirror of the Heart, once in a while, deep down, off the way. It
+looks at the run and says what it sees. *Will you confront the darkness?*
+Yes is [DarkMegaMan](../multirom/navis.md). No is "That too is one way to
+live!", and it keeps what it saw. Weeks later another dive finds it, and
+the MegaMan in it still has that night's form and folder.
 
-**The one who closed his eyes** (BN4's Mirror of the Heart). Once, deep
-down, off the way, a black mirror in a frame of ice. It looks at the run
-and says what it sees. BN4 wrote a line for each of twelve Souls, "A
-fiery soul burning all", "A cool, calm soul of a sniper". *Will you
-confront the darkness?*
+It comes back and it remembers, so it isn't a one-time thing. After the
+areas.
 
-- **Yes** is a battle with [DarkMegaMan](../multirom/navis.md), who
-  already fights in BN6's engine.
-- **No** is "That too is one way to live!", and the mirror keeps what it
-  saw. Weeks later another dive finds it again. It still shows the form
-  and the chip you leaned on *that* night. The MegaMan in it is the one
-  who closed his eyes, and now you can fight him.
+## What I cut
 
-That is the event playbook's [round you walked away from](event-playbook.md),
-with the walking away as the good part. The [Glitch layer's copy](glitch-layer.md)
-is the neighbour to stay clear of. It changes shape and talks. This one
-is still and remembers. **S to M.**
-
-**Two babies crying** (BN5's VisionBurst). [A rumour](meta/rumors.md)
-says the air shimmers at the end of a certain kind of layer. Step in and
-MegaMan is in ACDC Town with no colour, no music and nobody about. The
-lot next door is empty. *A house will be built here.* Behind one door a
-baby is crying. Then another one.
-
-He goes home without a word on it. [Lan's mother](../world/home/mom.md)
-[knows who MegaMan is](../research/lans-mother.md#what-she-knows), and BN6
-never has her say so to him. The next time Lan stands in the kitchen she
-hums something, stops, and puts out one plate more. No reward, no log
-entry, once a profile. The town is a BN5 map the DS card holds and the
-engine has never loaded. **M to L**, and the one people will write to
-each other about.
-
-## Two odd rules
-
-**Lights out.** The power is gone from here down. MegaMan walks in a
-circle of light that shrinks by itself, five sizes, and a cyberbattery
-fills it. The map on L shows what you have lit and nothing else. It suits
-the Graveyard. The dark alone is a day's work. Whether it's fun or only
-slow is one evening's test, and the way-on arrow has to stay. **S, then M.**
-
-**Court is in session.** Floor you've stepped off turns to grass. Step
-on grass and that is one crime. At the exit there's a judge, a trial and
-your number read out. BN6 calls the law "a means to prevent
-backtracking", which is the thing our layers are worst at. The puzzle is
-on L: draw one line through as many data as you can and out.
-
-BN6's sentence is 1 HP and a cell in a tree stump. A guardian is next
-door, so I'd fine a tenth of MegaMan's HP a crime, five at most. It needs
-floors made of loops where ours end in spurs. **L.** The funniest thing
-on this page and the last I'd start.
-
-## Small things
-
-Each **S**, each good on its own.
-
-- **Mayl's bear, Dex's shogi piece, Yai's ducks** at the spot where that
-  friend's Navi has [a job](friend-duties/four-jobs.md). You know who is
-  there from across the layer.
-- **A burning Kettle** on the floor of HeatMan's act. One battle you can
-  see, take or leave.
-- **One carrot.** Six keys in four seconds, five grams a key. Let it heal
-  by the gram, on the spot, nothing to carry. It's a heal, so the amount
-  is the owner's.
-- **ShadeMan's coffin** in his arena, shut until MegaMan walks up.
-- **Station signs** before there's a train. An empty platform is a promise.
-  Only once the train is a yes.
-- **Six obelisks** round [the RV six](../multirom/bn6-gaps.md), when they
-  get their Graveyard.
-
-## Against the playbook
-
-| Pitch | The first time | What I put into it | Where I meet it again |
-| --- | --- | --- | --- |
-| Lookouts | I waited, and it worked | How many I fought | Every act's fork, and my EraseCross |
-| Spirits | One axe for three of them | The ones I left | On my data two layers down |
-| Train | I'm driving ChargeMan's train | Who I left on the platform | Lan's HP |
-| Mirror | It knew which Soul I use | The night I said no | A later dive |
-| Babies | Wait. Two? | Nothing. It's theirs | The kitchen table |
-
-And what could go wrong:
-
-- **Always the same choice.** The train for a strong folder, sneaking for
-  everybody. Both show as a rate near all or none.
-- **More rules than decisions.** The review's complaint about
-  [eight kinds of lock](core-loop.md#what-has-grown-that-should-not-have).
-  Hence one odd rule an act, and nothing here is a lock.
-- **Longer layers.** The spirits take thinking time and the dark takes
-  walking time. The lookouts and the train give some back.
-- **A way that lies.** The row says "Lookouts", "Spirits, 5 strikes",
-  "Express". Never what's behind them.
-
-## How I'd find out
-
-1. **One layer with four lookouts**, random battles off, reached by the
-   dev menu alone. Watch whether anyone waits. If nobody does, the
-   brackets are too quick or the fights too good, and both are numbers.
-2. **Twenty fields of spirits** on paper, from the same model, handed to
-   someone who never played BN6. If they clear them without looking at
-   which way a spirit faces, the colours carry too little.
-3. **The train's clip** to the owner. Yes or no before any code.
-4. Then the rates [the forks already count](ways-on.md#as-built), the way
-   taken against the way offered, with battles fought, HP in and out and
-   whether the next guardian fell.
-
-## Left out
-
+- **The two babies** (BN5's VisionBurst). Best story in the three ROMs,
+  once a profile, a town the engine has never loaded. That is a week of
+  work for one evening, the exact thing the owner warned of. It can come
+  back when BN5's town does.
+- **Small props on their own**, the bear, the ducks, the coffin, the
+  obelisks. They come with something that needs them or not at all.
 - The torches that ask for a chip by the shape of its fire. I love them,
   and they are a ninth lock.
 - Vegetables carried home for soup, keys dug up, rocks smashed, air
   running out under water. Gathering, or a longer walk.
-- The pit in Green Area that leads down. The owner took extra pads off
-  the floor.
-- Django's sun dishes and storybook. Konami's hero, in a Capcom game, in
-  ours. His to ask for, not mine.
+- **Battles you can see on Central.** HeatMan's class stands burning
+  Kettles where everybody can pick one, and I wanted that for the first
+  act. Then I fought one. The buster does nothing to it, a Cannon does
+  nothing, and it doesn't fight back. Only fire counts. A folder without
+  any would stand there for good.
+- A guard posted on the good data. The lookouts' own rule does it.
+- Django's sun dishes. Konami's hero, in a Capcom game, in ours. The
+  owner's to ask for, not mine.
 
-## The owner's calls
+## What could go wrong
 
-1. **Lookouts instead of random battles** on the Undernet's layer? With
-   it, may that layer be crossed without a battle, against
-   [the battle floor](progression/structure.md#the-battle-floor-26-october-2026)?
-2. **New kinds of way**, held back since 29 November until the forks'
-   rates were in. The haunted layer first?
-3. **A train that skips a layer.** Yes, no, or only as a friend's job?
-4. **A Cross as its Navi's class**, a trick more on these floors?
-5. **What follows you** staying for the rest of a cycle?
-6. **What the mirror's fight pays**, and whether it may remember across
-   dives.
-7. **The two babies.** Do we touch that story at all?
+- **Everybody sneaks, or nobody does.** Either is a number: the beat, how
+  many panels he sees, how many stand there. `build.py atlas`'s [games
+  report](../devtools/atlas.md) says what they cover, the run log says
+  how many fights a layer had.
+- **More rules than decisions.** One game a layer, and only in its area.
+- **A way that lies.** The row names the game. Never what's behind it.
+
+## The calls
+
+The owner, 23 December 2026: "Sounds good so refine the idea again, go
+over it again if it's a good place in our style and if it's good
+implemented and not just sprinkled in as a one-time thing", then
+"implement your ideas". That settles the seven questions this page
+ended on:
+
+1. Lookouts in place of random battles, and the Undernet's layer may be
+   crossed without one. **Built.**
+2. The haunted net and the other areas' games. Yes, by area.
+3. The train. A way on, after the areas.
+4. A Cross as its Navi's class. Yes, a trick and never a key.
+5. What follows you, for the rest of a cycle. With the haunted net.
+6. The mirror. After the areas. What its fight pays is still open.
+7. The two babies. Cut by the owner's own measure, above.
+
+Mine, to be told no to: SneakRun hides MegaMan from the lookouts. The
+week's dive has none of these games.

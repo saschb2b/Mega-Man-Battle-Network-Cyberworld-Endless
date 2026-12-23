@@ -96,6 +96,7 @@
 #define BN6_SUBCHIP_LABELS    0x08126640u /* sub_81247EC: six u16 item IDs */
 #define BN6_SUBCHIP_ROWS      0x08126182u /* sub_8124384: r4 the list, r7 the next ID */
 #define BN6_SUBCHIP_USE       0x081263E8u /* sub_81245D4: six Thumb handlers */
+#define BN6_STEPS_SNEAK       0x24        /* ... SneakRun's: the walk left to it, u32 at BN6_TOOLKIT_STEPS' +0x24: 6000 as it is used (0x0812601A), 0 none */
 #define BN6_SUBCHIP_HEAL      0x08126422u /* sub_8124624: stores the amount in r1 */
 #define BN6_SUBCHIP_TICK      0x08125FA0u /* submenu_subchip_81241A0: r4 HP this frame */
 #define BN6_SUBCHIP_DESCRIBE  0x08126332u /* sub_812453C: r1 the script index */

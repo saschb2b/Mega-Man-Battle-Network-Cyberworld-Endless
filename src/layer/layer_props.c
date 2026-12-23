@@ -10,6 +10,7 @@
 #include "bytes.h"
 #include "debug.h"
 #include "layer_objs.h"
+#include "lookouts.h"
 #include "netmap.h"
 #include "rom.h"
 #include "rush.h"
@@ -62,6 +63,7 @@ int layer_prop_objects(NpcList *npcs, const NetProp *p, int cz, uint8_t *recs, i
 uint32_t layer_props_objects(NpcList *npcs) {
 	static uint8_t recs[(MAX_PROPS * 3 + RUSH_OBJECTS_MAX + MAX_BLOCKS + 2) * 20];
 	int n = 0;
+	lookouts_sprites(npcs);   /* (before the props': a layer reads without a tree of its own, not without its game) */
 	for (int i = 0; i < layer.nprops; ++i) {
 		const NetProp *p = &layer.props[i];
 		if (p->kind != PROP_SPRITE) continue;

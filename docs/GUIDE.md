@@ -1103,6 +1103,13 @@ offers one, or the run's Glitch layer ("???", and the exit pad itself
 glitches where one waits).
 The cursor never starts on the risked row.
 
+The Undernet has no random battles. HeelNavis stand watch there, each
+with one stretch of the walk he looks along and away from again. The
+bracket on the floor is his look. Stay in it too long and he comes at
+you. Go through while he looks away, or walk up to him from any other
+side: the battle is the same, but part of his ground is yours. He's gone
+after it. A SneakRun hides you from all of them for as long as it lasts.
+
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
 pad on the first island and watch the two lights in the corner.
@@ -1379,10 +1386,12 @@ with BN4's ROM, on BN4's own bracket;
 [A run](#a-run)),
 Glitch (the rare Glitch layer), Virus Battler, DarkChips (the flames of
 darkness), where another game's ROM is read, Older nets (its areas,
-Navis and viruses in BN6's net), and Seasonal (the time of year: a run
+Navis and viruses in BN6's net), Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
-holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians). A run keeps what it was started with, counts for
+holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
+and Area games (the Undernet's lookouts; off, it has random battles like
+any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on

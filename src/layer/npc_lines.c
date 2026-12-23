@@ -37,6 +37,7 @@ static const char *const deep[] = {
 	"Some Navis down here just say the same thing...|Over and over. Copies,I guess...",
 	"Phew... I always heal up before a guardian.|There's a Mr.Prog by every arena!",
 	"My operator wants to jack me out...|But I've gotta see what's at the bottom!",
+	"The Undernet's lookouts only see what's in front!|So I walk up behind 'em... Heh heh heh!",
 };
 
 /* a net the Nest has rebuilt */
@@ -56,11 +57,10 @@ static const char *const december[] = {
 };
 
 const char *npc_line(int depth, int i) {
-	int place = (depth - 1) % CYCLE_LAYERS;
-	const char *const *tier = place < 6 ? early : place < 12 ? mid : deep;
-	int n = place < 6 ? N(early) : place < 12 ? N(mid) : N(deep);
+	static const struct { const char *const *line; int n; } tiers[] = { { early, N(early) }, { mid, N(mid) }, { deep, N(deep) } };
+	int place = (depth - 1) % CYCLE_LAYERS, t = place < 6 ? 0 : place < 12 ? 1 : 2, n = tiers[t].n;
 	/* in a rebuilt net every other bystander remembers */
 	if (run_season() == SEASON_DECEMBER && i % 3 == 1) return december[((i / 3) % N(december) + N(december)) % N(december)];
 	if (depth > CYCLE_LAYERS && i % 2 == 0) return again[((i / 2) % N(again) + N(again)) % N(again)];
-	return tier[((i % n) + n) % n];
+	return tiers[t].line[((i % n) + n) % n];
 }

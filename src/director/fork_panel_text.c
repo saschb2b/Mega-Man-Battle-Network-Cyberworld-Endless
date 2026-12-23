@@ -14,6 +14,7 @@
 
 #include "fork_panel.h"
 #include "net.h"
+#include "net_games.h"
 #include "run.h"
 
 const char *fork_text_title(void) { return "ROUTE"; }
@@ -53,7 +54,11 @@ void fork_text_middle(char *out, size_t n, unsigned holds) {
 
 void fork_text_guardian(char *out, size_t n, const char *name) { snprintf(out, n, "%s", name ? name : "NEW"); }
 
-const char *fork_text_undernet(void) { return "Tough viruses,better data"; }
+/* (with its lookouts, which are what the way asks of a player: the
+ * viruses are MegaMan's read's, undernet_way_words) */
+const char *fork_text_undernet(void) {
+	return layer_game(run.depth, BIOME_UNDERNET, LAYER_UNDERNET) == GAME_LOOKOUTS ? "Lookouts,better data" : "Tough viruses,better data";
+}
 
 const char *fork_text_dark(void) { return "Liberation / Par bonus"; }
 
