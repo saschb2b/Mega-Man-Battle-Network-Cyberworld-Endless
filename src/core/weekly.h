@@ -48,7 +48,8 @@ typedef struct {
 	uint8_t crew_fought, crew_won;   /* the dive in the slot: its crew's battles fought and won (issue #769; 0 in older files) */
 	uint16_t intro_week; /* the week whose first layer's words and act card were shown (issue #779; 0 none: an older file's) */
 	uint8_t older_slots; /* one bit per personal run played before this dive, zero in older saves */
-	uint8_t told;        /* the portal has said once that finds stay on a dive (0 in older saves: who dived before hears it too) */
+	uint8_t told;        /* what the portal has said a dive is: 1 the player's net waits and finds stay there, 2 their Virus Den waits too
+	                      * (0 in older saves: who dived before hears it too) */
 	WeeklyStart start;   /* the dive in the slot: how it began (protocol v34; none kept in older files) */
 	WeeklyStart r_start; /* the end to post: how its dive began */
 } WeeklyRecord;
@@ -66,7 +67,8 @@ void weekly_intro_mark(void);
 /* ... and the first of all of them: no week's words shown yet */
 bool weekly_intro_first(void);
 /* That a dive is its own and what is found on it stays there: said once by
- * the week's portal, before the first dive begun since (square_week.c). */
+ * the week's portal, before the first dive begun since, and once more to a
+ * player with a Virus Den by then, which waits as well (square_week.c). */
 bool weekly_told(void);
 void weekly_tell(void);
 /* The record as weekly.sav holds it (read once, again after the title). */

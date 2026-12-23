@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include "archive.h"
 #include "bn6_fields.h"
-#include "btlr_card.h"
 #include "cafe_wash.h"
 #include "den_habitat.h"
 #include "director.h"
@@ -13,10 +12,11 @@
 #include "lab_keeper.h"
 #include "lanhp.h"
 #include "npc.h"
+#include "partner.h"
 #include "save.h"
 
 bool home_hp_install(int acts) {
-	HpVisit visit = { acts, save_slot_weekly() ? -1 : archive_pack(), lab_there(), card_held(), profile.btlr_data, friend_known(FRIEND_ROLL), friends_day(),
+	HpVisit visit = { acts, save_slot_weekly() ? -1 : archive_pack(), lab_there(), partner_card(), profile.btlr_data, friend_known(FRIEND_ROLL), friends_day(),
 		D.other_comes || other_at_the_gate() };
 	return lanhp_install(&visit, D.group, D.number) && friends_furnish();
 }
@@ -49,7 +49,7 @@ const char *home_hp_label(void) {
 	}
 	switch (hp_at(x, y)) {
 	case HP_CAFE: return "To NetCafe";
-	case HP_LAWN: return card_held() && x > 0 ? "To Virus Den" : "Lan's HP";
+	case HP_LAWN: return partner_card() && x > 0 ? "To Virus Den" : "Lan's HP";
 	case HP_MAIL: return "Requests";
 	case HP_FILES: return "Chip Archive";
 	case HP_BRIDGE: case HP_TERRACE: return "Sky Garden";

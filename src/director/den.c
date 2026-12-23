@@ -211,5 +211,5 @@ void home_den_describe(FILE *f) {
 		const PartnerTrip *t = &p->family[p->active];
 		fprintf(f, "partner %d chip %d %c hp %d form %s battles %d calls %d finishes %d guardians %d\n",
 			p->active, chip, 'A' + t->code, t->hp, partner_rank(t->form), t->battles, t->calls, t->finishes, t->guardians);
-	}
+	} else fprintf(f, "partner none\n");
 }

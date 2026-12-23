@@ -207,7 +207,8 @@ Undernet's lookouts, 2 Green's vegetables; -1 none anywhere,
 `viruses=MASK` (the profile's BtlrCard held with the families of the
 mask's bits, a bit per AI index 1-29, beside Mettaur and Gunner:
 `viruses=0x10000` puts ErthDrgn on it, whose V1 with Mettaur wins Battler
-1's series; [The Virus Battler](../world/level-design/virus-battler.md)), and `mapall` (the layer's map whole,
+1's series; [The Virus Battler](../world/level-design/virus-battler.md); with `--scene
+dive` it is the card left at home), and `mapall` (the layer's map whole,
 as if every panel were seen: a capture of the map and its way, as
 `tools/before_after.py` compares two builds' with it), and `xcontrol`
 (the control family installed as the core starts: BN6's own Mettaur

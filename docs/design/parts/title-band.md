@@ -21,7 +21,6 @@ variants:
   game: [5, 0, 230, 15, ["Options · Game", "設定・ゲーム"]]
   result: [5, 0, 230, 15, ["Result", "結果"]]
   den: [5, 0, 230, 15, ["Virus Den", "ウイルスの庭"]]
-  den-dive: [5, 0, 230, 15, ["Virus Den · this dive", "ウイルスの庭・ダイブ中"]]
   looks: [5, 0, 230, 15, ["Colours", "カラー"]]
   trade: [5, 0, 230, 15, ["Chip Trade", "チップ交換"]]
   library: [5, 0, 230, 15, ["Library · counts", "ライブラリ・収集数"]]
@@ -37,7 +36,7 @@ variants:
   vault: [5, 0, 230, 15, ["Chip Vault", "チップ金庫"]]
   spares: [5, 0, 230, 15, ["Trade list", "交換リスト"]]
   defaults: [5, 0, 230, 15, ["Options · reset", "設定・初期化"]]
-ja: ["タイトル帯", "どの画面を開いているかを示します。", "画面名は一つです。子画面では名前を入れ替え、2本の斜線を残します。", "階層表示や操作名を斜線に重ねません。操作は対象のそばに移します。", "メインの帯の下には1ピクセルの区切りがあり、左右にレールが続きます。名前と数は斜線の手前までに収めます。ダイブ中の庭のTHIS DIVEのように、いつまで残るかを示す言葉も同じです。入りきらない見出しには付けません。", "最小表示で短い名前と長い名前を試し、タイトル、数、斜線が重ならないか見ます。"]
+ja: ["タイトル帯", "どの画面を開いているかを示します。", "画面名は一つです。子画面では名前を入れ替え、2本の斜線を残します。", "階層表示や操作名を斜線に重ねません。操作は対象のそばに移します。", "メインの帯の下には1ピクセルの区切りがあり、左右にレールが続きます。名前と数は斜線の手前までに収めます。", "最小表示で短い名前と長い名前を試し、タイトル、数、斜線が重ならないか見ます。"]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 sources:
   - resource: docs/design/frames.md
@@ -56,7 +55,6 @@ sources:
   - resource: docs/screenshots/ui-game.png
   - resource: docs/screenshots/ui-result.png
   - resource: docs/screenshots/ui-den.png
-  - resource: docs/screenshots/ui-den-dive.png
   - resource: docs/screenshots/ui-looks.png
   - resource: docs/screenshots/ui-trade.png
   - resource: docs/screenshots/ui-library.png
@@ -80,7 +78,7 @@ The band tells the player which screen is open.
 
 ## Specs
 
-The main band is followed by a one-pixel divider. Rails run down the sides. The title and an optional count must end before the stripes start. So must a word on how long the page’s things last, as THIS DIVE in the Den on a weekly dive. A title too long for it goes without.
+The main band is followed by a one-pixel divider. Rails run down the sides. The title and an optional count must end before the stripes start.
 
 ## Do
 

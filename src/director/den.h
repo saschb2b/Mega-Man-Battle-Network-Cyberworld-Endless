@@ -54,13 +54,6 @@ void den_grow_describe(FILE *f);
 void den_evolve_keys(uint32_t now);
 void den_evolve_draw(int x, int y);
 void den_info(int x, int y, const char *title, const char *line);
-/* A page of the Den on the PET's screen under `title`; on the week's dive
- * the band says beside it whose Den this is, where the title leaves room */
-void den_screen(int x, int y, const char *title);
-/* How long the BtlrCard and all that is raised with it lasts, in small
- * capitals: the week's dive's as long as the dive. NULL in a run of the
- * player's own, whose card is theirs for good */
-const char *den_lasts(void);
 const char *den_goal_note(char *s, size_t n);
 void den_music_leave(void);
 /* The PET's player (pet_player.h) with the recordings the profile holds,

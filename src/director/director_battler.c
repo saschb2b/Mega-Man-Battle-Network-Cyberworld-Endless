@@ -71,7 +71,10 @@ void battler_round_over(int result) {
 	if (emu_debug_on()) fprintf(stderr, "battler %d: round %d result %d\n", B.k, B.round + 1, result);
 }
 
-void battler_card_note(void) { den.arrival.pending |= card_from_game(); }
+void battler_card_note(void) {
+	uint32_t added = card_from_game();
+	if (partner_card()) den.arrival.pending |= added;   /* (a lent card's have no den to go to) */
+}
 
 /* (a round's battle: BN6's VIRUS LIST, the picks placed, its question, the fight) */
 void battler_round_describe(FILE *f) {
@@ -90,7 +93,7 @@ static const char *result_word(int result) {
 }
 
 void battler_describe(FILE *f) {
-	fprintf(f, "btlrcard %s\nvirusdata %d\n", card_held() ? "held" : "none", card_families());
+	fprintf(f, "btlrcard %s\nvirusdata %d\n", !card_held() ? "none" : partner_card() ? "held" : "lent", card_families());
 	if (!B.known || !B.k) { fprintf(f, "battler none\n"); return; }
 	bool on = D.battler_series, round = D.battler && !on_map();
 	int stake = battler_stake(B.k), wins = on ? B.round + (!D.battler && B.won) : 0;
