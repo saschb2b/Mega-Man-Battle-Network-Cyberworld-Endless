@@ -91,6 +91,15 @@ their colours; the plain body takes the look again the frame the form ends.
 `look_palette_of` gives the same sixteen colours for any look and art,
 for a peer's MegaMan in the Square and a NetBattle's two sides.
 
+**In another game's pictures.** On [the way into the Net](../world/home/jack-in.md)
+he falls in his look as well. His frames in the air are Battle Network 4's,
+whose colours stand in BN6's order, so `look_palette_of` is enough. The
+close-ups are Double Team DS's cels with 256 colours each in no order.
+`look_picture` asks of every colour what it looks to be: the blue of his
+armour, his suit's dark, his gold or none of them. Most are between two, so
+each takes a share of both and no seam shows where one part of him runs
+into the next.
+
 ### How a pick colours a ramp
 
 A pick sets a channel's average. The mean hue, saturation and value of

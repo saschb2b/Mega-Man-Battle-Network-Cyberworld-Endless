@@ -13,6 +13,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
 | `src/net/net_crosstalk.c`, `net_crosstalk.h` | [Crosstalk's](../game/crosstalk.md) two relay arms, return loop, spurs and bridge, with the tracks the field lights up. |
 | `src/map/hp_garden.c`, `hp_tiles.c`, `hp_map.c`, `lanhp.c` | Build [Lan's HP](../world/home/lans-hp.md) and its two optional links. The NetCafe has its own floor and priority at the counter. |
 | `src/map/cafe_room.c`, `cafe_sky.c`, `cafe_wash.h` | [The NetCafe](../game/netcafe.md#the-room) fits the Hikari kitchen and the school lounge into two map planes. The hatch and the counter game share a sign and awning. The WC has its own fixtures, scanner mats and exit. The backdrop has its own steam animation. |
+| `src/map/sci_lab.c`, `sci_lab.h` | [Dr. Hikari's lab](../game/base-camp.md#where-he-works), a room of our own out of BN5's and BN4's, built as one of BN6's [real-world maps](../rom/world.md) and what in it gives light of its own. |
+| `src/map/net_picture.c`, `net_picture.h` | A whole net map as one small picture, made a few milliseconds a frame, for [the falls](../world/home/jack-in.md) past it. |
 | `src/map/den_habitat.c`, `den_habitat.h` | [Virus Den habitats](../game/virus-partner.md#habitats), one home per family, the paths, landmarks and walls they open, and resident detours to reach a visitor. |
 | `src/map/comp.c`, `comp.h` | Read BN4's [Comp floors](../world/level-design/comp-floors.md) and fit trusses, spines, lamps and framed pads to the finished layout. |
 | `src/map/den_tiles.c` | Pack Green Town, the Aquarium, ACDC Town and Sky Town scenery into the den's two native planes. |

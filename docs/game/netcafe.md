@@ -3,7 +3,6 @@ type: Design
 title: "Save me a seat"
 description: "A NetCafe off Lan’s HP where MegaMan can drop in on friends, pick a game together and see what they did while he was away."
 tags: [game, design, events, home, friends, netcafe]
-status: draft
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:35:00Z }
 sources:
   - id: brief
@@ -27,10 +26,6 @@ sources:
 ---
 
 # Save me a seat
-
-**Development preview.** This is off by default. Published builds
-cannot open it. See [the development flag](../devtools/dev-menu.md#friendship-preview)
-for the opt-in and test starts.
 
 ## A place to go on an ordinary day
 
@@ -315,7 +310,7 @@ on the Net can lead to a conversation in town and back again.
 Only pass along what the pair agreed to share. GutsMan can know to
 set up a game without hearing what Dex told Lan over the desks.
 
-A preview file keeps these memories across personal dives. A repeat chat, a win, a
+A [file of the friends' own](../engine/saves.md#what-travels) keeps these memories across personal dives. A repeat chat, a win, a
 gift or another lap through the portal earns no credit. Time away
 costs nothing. There is no romance route, daily obligation or
 competition for a best friend. Favouring one person changes whose
@@ -432,9 +427,10 @@ to stop. Give him his own choice of what goes up next.
 
 ## What they play
 
-Each guest brings a different piece of their history. The five
-signature games belong to this preview. Tab also brings the arcade
-game described above.
+Each guest brings a different piece of their history and a game that
+goes with it. Tab also brings the arcade game described above.
+[`friends=3`](../devtools/dev-menu.md#lans-friends) seats them all for a
+test.
 
 * [Roll challenges MegaMan to tag](../research/lan-and-friends.md#what-to-listen-for)
   before a tournament in Red Sun. This time they swap roles.

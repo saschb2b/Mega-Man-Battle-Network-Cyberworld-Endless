@@ -3,7 +3,6 @@ type: Design
 title: "Four jobs at the entrance"
 description: "What Roll's, Glide's, Mick's Navi's and Tab's Navi's jobs on a dive share: where to find them, what they give for how much, how one ends and is remembered, and the lost Navi who runs through all of them."
 tags: [game, design, events, friends]
-status: draft
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:40:00Z }
 sources:
   - resource: "Owner's approval of 22 December 2026 of what each friend gives and what it costs, and his reminder that players come back to a finished friendship and still expect something"
@@ -144,6 +143,6 @@ the question beside the friend, the stage, their words about it, the thanks.
 picture in and out, plays a song and reads the pad. `duty_gift.c` puts up the
 [reward pick's screen](../reward-pick.md) and hands over the thing by BN6's own script.
 
-[The preview's switches](../../devtools/dev-menu.md#friendship-preview)
+[The development switches](../../devtools/dev-menu.md#lans-friends)
 `friends=7` to `10` start with both meetings behind you and that one friend on duty,
 and `lost=1` to `12` say who is lost.

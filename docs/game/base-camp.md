@@ -49,12 +49,20 @@ Alpha, Asteroid, Nebula: five times somebody ended it, and the same name
 is signed under each. His son's. But it'll copy his Navi too, the woman
 says.
 
-> **Dr. Hikari** · ...I'd know those two anywhere.
+> **Dr. Hikari** · ...Lan won't have to ask which one's his.
 
-Every scene after that leans on this line, and the short net's end is
-the answer to it. Nobody at the camp ever says what's going on. They say
-what they see on the wall. The player, who has just been down there, can
-put it together before they do.
+Every scene after that leans on this line. The short net's end puts it to
+the test, and the last scene in the lab asks it again. That's the night
+before the endless net's Nest. Under it the other MegaMan calls, and Lan
+takes him for his own.
+
+> **Man in the white coat** · ...Which one's Lan's?
+>
+> **Dr. Hikari** · ...Both. They're both coming home.
+
+Nobody at the camp ever says what's going on. They say what they see on
+the wall. The player, who has just been down there, can put it together
+before they do.
 
 ## How it gets dangerous
 
@@ -105,13 +113,13 @@ after an act, after its end. Nothing of a dive waits for one.
 | --- | --- | --- |
 | **The opening** | Before a profile's first dive | The second area, the second Navi, the blackout, the files. Then six in the morning in Lan's room: dark, him in bed, MegaMan shouting from the PET. He's up with "I'M UP!!" and nods off sitting. The sun comes in as Dad says he needs the two of them |
 | **One again** | The first act won | The second area goes out, and the man's Navi is home. Just one of him? Just one! "That's my boys." Then the count, and a call to Chaud that Lan isn't to hear about |
-| **The evening** | Home after act 2 | Dad alone in his corner, sent home twice. He calls Lan's mother: he'll be late again |
+| **The evening** | Home after act 2 | Dad alone in his corner, sent home twice. He calls home. He'll be late again, and they're both fine. Then he looks at the wall, and calls Mayl |
 | **The night before the Nest** | Home after act 3 | The backup checked for the third time. "What happens at a hundred?" "...Lan'll be there first." |
 | **The signal** | MegaMan's first deletion, before the run's summary | The other end of Game Over: NO SIGNAL, the backup, "He's home! He's safe!", and the count that moved when he fell |
 | **The short net's end** | Every short net won | [Below](#the-short-nets-end) |
 | **Two signals** | The endless net, an act won | Two of one name on the wall. "Shouldn't you tell them?" |
 | **The second one moves** | The endless net from layer 10 | It isn't running away. "He's looking for someone." |
-| **Calling** | The night before the endless net's Nest | "Both. They're both coming home." It leads to [the last command](progression/structure.md#the-last-command), where MegaMan meets him |
+| **Calling** | The night before the endless net's Nest | It isn't copying anything anymore. It's calling. "Get the backup ready." "...Which one's Lan's?" It leads to [the last command](progression/structure.md#the-last-command), where MegaMan meets him |
 | **Before a friend's job** | Home, once a friend is trusted with it | [Below](#the-friends) |
 
 The hours are the [town's own](../world/home/time-of-day.md). The bay
@@ -189,10 +197,11 @@ the call that follows is a choice Dad made:
 That's Mick's. For Mayl it's a man who has hung up nine times and needs
 someone who'll wait, for Dex viruses on both sides of a stranger, for
 Yai three rescuers walking in a circle by Dad's own map, for Tab a Navi
-who can't take another step. They play in the
-[friendship preview](../devtools/dev-menu.md#friendship-preview), one a
-visit home, once the friend is trusted and the story has nothing of its
-own to tell there. In the evening scene he rings Mayl instead of home.
+who can't take another step. They play one a visit home, once the friend
+is trusted and the story has nothing of its own to tell there.
+
+The first of these calls comes earlier, in the evening scene. He has just
+told Lan's mother that the two of them are fine.
 
 ## Where he works
 
@@ -210,10 +219,13 @@ his desk, so there was nothing under it. Here that side is finished: its
 drawers go on to an end of their own, and his coffee stands on it. It's
 built in `src/map/sci_lab.c`, its format in [the real world's maps](../rom/world.md).
 
-The crew are BN6's: a man in a white coat, a woman, and a clerk who never
-says a word. None of them has a name. Dr. Hikari is BN5's, whose same
-figure can also be thrown to the floor and get up, and whose portraits
-are drawn troubled, shouting, hurt and smiling where BN6's only smiles.
+The crew are BN6's: a man in a white coat, a woman, and one of SciLab's
+staff who never says a word. None of them has a name. Dr. Hikari is BN5's,
+whose same figure can also be thrown to the floor and get up, and whose
+portraits are drawn troubled, shouting, hurt and smiling where BN6's only
+smiles. BN5 draws three men with that figure and leaves two heads out of
+it each time. Drawn whole he had a pale face that wasn't his, until the
+owner saw it ([whose head it is](../rom/bn5-ds.md#people)).
 Lan's startled face is from there, too (`src/layer/xpeople.c`,
 [BN5 DS's people](../rom/bn5-ds.md#people)).
 

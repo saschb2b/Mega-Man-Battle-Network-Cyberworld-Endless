@@ -401,6 +401,15 @@ left or right, `0x1A` to `0x1D` bent over a console facing each way,
 knocked down. The bent ones don't fit his desk's height, so he types
 standing.
 
+**Whose head it is.** The figure is three people. In every pose piece 3 is
+Dr. Hikari's head, 4 a fair-haired colleague's and 5 a brown-haired one's,
+laid over each other with the last on top. BN6's figure has two of them.
+Both games leave out the heads of whoever isn't meant
+([the people who share a sprite](graphics.md)), and `src/world/camp_room.c`
+does the same: without pieces 4 and 5 he's himself, and BN6's `0x35`
+without piece 3, in palette 1, is the clerk. In the first pictures of the
+lab he had his colleague's pale face. The owner saw it at once.
+
 **The faces.** A mood is a portrait of its own, with the three animations
 any BN6 portrait has: still, blinking, speaking. Its frames each bring
 their own tiles where BN6's share one set, so `src/layer/xpeople.c` folds

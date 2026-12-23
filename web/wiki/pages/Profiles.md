@@ -9,7 +9,7 @@ image: shots/title-best.png
 caption: The title, with the profile's best depth at the lower right
 infobox:
   Kind: Save data
-  Files: `profile.sav`, `rivals.sav`, `battle.sav`
+  Files: `profile.sav`, `rivals.sav`, `friends.sav`, `battle.sav`
   Kept in: `savedata/` in the data folder
   Holds: Unlocks, the collection, battle data, records
   Outlives: Every run

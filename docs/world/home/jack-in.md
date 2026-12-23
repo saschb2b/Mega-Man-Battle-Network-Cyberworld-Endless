@@ -117,6 +117,10 @@ milliseconds each. What isn't whole when the tunnel begins is left out. If
 the cels, the airborne frames or the landing's map can't be had, BN6's
 tunnel shows as it always did.
 
+`home-jackin/our-own-way-in` in the [scenarios](../../devtools/scenarios.md)
+has it drawn over the tunnel with all three ROMs, a floor to fall past,
+and all of it let go once he stands in Lan's HP.
+
 ## Measured
 
 23 December 2026, on the development laptop:

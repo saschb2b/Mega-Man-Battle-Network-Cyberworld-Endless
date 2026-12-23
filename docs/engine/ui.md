@@ -412,7 +412,10 @@ the kinds `look_window`, `look_card`, `look_pill`, `look_button`,
   run's `NEW` unlocks (or the run's Folder, Form and Net loadout when
   nothing unlocked) and the `INFORMATION` box with the run's `SEED` in its
   header `look_tag` and the closest goal on its page. Like BN6's RESULT it
-  waits for A, without naming A.
+  waits for A, without naming A. After a short net is won it comes up in
+  the middle of [the net's last scene](../game/base-camp.md#the-short-nets-end),
+  over the darkened lab, and the best layer on RECORDS runs on past 10
+  while the rest of the card goes out.
 - Over a battle's field, a crewmate's name and HP stand beside his
   MegaMan as BN6 writes an enemy's HP under it, in BN6's own digits; BN6
   places one label per actor and never stacks actors in a column, so

@@ -185,6 +185,7 @@ The file holds only the progress files under `savedata/`:
 | `profile.sav` | Runs, records, unlocks and the Library |
 | `played.sav` | Three unsigned 32-bit UTC timestamps in slot order, seconds since 1970, zero for unknown (`CWPD`). The dive uses the first entry in its own `weekly-played.sav`. |
 | `rivals.sav`, `battle.sav` | The rival and guardian records, and the last two fights' virus families for [encounter rotation](../game/progression/encounter-groups.md#after-gregar) |
+| `friends.sav` | What Lan's friends remember of him and MegaMan: visits, habits, the seat kept, [their jobs](../game/last-one-back.md) and who has been brought home (`src/world/friends.h`, magic `CRF1`). It grows at its end alone, and the week's net has none |
 | `run.sav`, `run.state` | The current run and its emulator checkpoint |
 | `run.make`, `run.area`, `run.seen`, `run.folder`, `run.act`, `run.dark`, `run.souls`, `run.board`, `run.lib`, `run.tally`, `run.data` | The checkpoint's generation version, area and the rest of the run's data (`run.act`: what the director knows of the act, where the checkpoint was saved and the random battles fought on its layer, so a CONTINUE goes on with the layer's next battle, [Encounter groups](../game/progression/encounter-groups.md). At home bytes 40–51 hold the [archive report](../game/meta/archive.md) until read. Bytes 52–135 hold the short walk, the first two families met and the call's progress for [the rebuilt Net](../game/progression/structure.md#the-last-command). Bytes 136–139 hold the [rescue](../game/progression/structure.md#the-fight-he-lost) stage and HP lent. Byte 140 keeps the third family of a trio, zero in an older note. Bytes 144–147 keep the spent [gift reroll](../game/reward-pick.md#dive-gift). The note takes 148 bytes. A spare byte of the walk records the [ambush](../game/bosses/sequence.md#the-empty-arena) visitor at his crystal until the next layer. The two replies start from the checkpoint after the debit and the one before the credit. Older notes read with their missing tail zeroed. The profile keeps the facing and depth of the last personal Endless loss in three previously reserved bytes at 1673–1675. `run.lib`: a dark layer's liberation board as it stood, [Liberation Missions](../game/liberation/overview.md); `run.tally`: its economy's counts, [Economy](../game/economy/overview.md); `run.data`: the viruses it deleted by family, which join the profile's battle data as it ends, [the Battle Lab](../game/battle-lab.md)) |
 | `2-` or `3-` before `battle.sav` and the listed `run.*` files | The two additional personal checkpoints |
@@ -297,8 +298,10 @@ profile's size are the same in both slots; the slot's profile is a
 
 The carrier, automatic copy, Undo and recovery move the whole set.
 `backup_progress_name` admits only the listed names. At capacity that is
-42 personal files, three shared records, 17 weekly files, the weekly record
-and the manifest, all 64 entries. `backup_info.c` checks each personal
+42 personal files, four shared records, 18 weekly files, the weekly record
+and the manifest, all 66 entries (`BACKUP_FILES_MAX`; 64 until
+23 December 2026, before the friends' file travelled, so an older version
+refuses a file whose every slot is full). `backup_info.c` checks each personal
 run against its own state. The deepest personal checkpoint supplies the
 manifest's layer, act and area. The newest layer maker and any need for
 BN5 apply across slots. The list of depths is read from the files. A
@@ -315,7 +318,7 @@ allow 2,097,152 bytes including the seal (`shared/online/protocol.h`).
 State sizes can differ by core.
 
 One more personal run at the measured 444,432 bytes would exceed that
-budget and bring the entry count to 76. Growing the list calls for
+budget and bring the entry count to 80. Growing the list calls for
 revisiting both limits, as well as navigation beyond three visible rows.
 The [game comparisons](saves-screens.md#choosing-a-run) informed the
 interaction. They establish no ideal slot count.
@@ -333,7 +336,7 @@ before SAVES still reads. Every number is little endian:
 | Each file: name length, name, byte length, bytes | u16, that many bytes, u32, that many bytes |
 | FNV-1a of all the bytes before it | u32 |
 
-A file is at most 16 MiB, with at most 64 entries of at most 4 MiB each.
+A file is at most 16 MiB, with at most 66 entries of at most 4 MiB each.
 Every name and bound is checked before anything is written: duplicate
 names, embedded nulls, paths that climb out and unknown names are
 refused. The four settings files an old carrier held (`settings.ini`,
