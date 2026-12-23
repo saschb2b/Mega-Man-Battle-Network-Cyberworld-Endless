@@ -39,7 +39,7 @@ personal Endless run, [later cycles](#later-cycles) change its battles.
 | Layer | Battles | Services |
 | --- | --- | --- |
 | First | The easier half of the act's band (the run's first layer: its first two battles) | Mystery Data; a Net Dealer from act 2 on (a shop at 50% on the run's first layer) |
-| Second | The full band; a marked Server challenge may appear | Net Dealer and Recovery Mr. Prog, always |
+| Second | The full band; a marked Server challenge may appear | Net Dealer and Recovery Mr. Prog, always (in Green [his vegetables](../field-games.md#greens-kitchen) in place of his patch) |
 | Third | The full band | Heal and Net Dealer before the arena, then the guardian |
 
 The guardian leaves its reward (see [Growth](#growth)). A trip to

@@ -137,7 +137,8 @@ cursor, in its NAVIGATOR box. What changed here:
 On [ROUTE](../../game/ways-on.md) the PET lists stops and costs. The
 bracket shows whether the roads meet. MegaMan hears someone call out
 or feels a signal drop. He can recognize a guardian he has fought or
-remember finding a link behind a barrier. At home the area's feel and
+remember finding a link behind a barrier, and he smells
+[Green's vegetables](../../game/field-games.md#greens-kitchen). At home the area's feel and
 the guardian leave room for one more call. At an exit he can pick out
 two. Each fits one NAVIGATOR page.
 

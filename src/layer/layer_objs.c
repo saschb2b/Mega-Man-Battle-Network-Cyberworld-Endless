@@ -834,8 +834,7 @@ static bool install_talk(Install *in, const NetObj *o, Talker *tk, int i) {
 	case OBJ_MYSTERY: mystery_or_flame(in, tk, i); return false;
 	case OBJ_NPC: bystander(in, tk, i); return false;
 	case OBJ_HEAL:
-		tk->script = ta_heal(in->text, o->npc_line + run.depth, LAYER_HEAL_TOLD_FLAG, LAYER_HP_FULL_FLAG, layer_heal_amount(),
-			jobs_vow_holds(&run.job, run.depth), in->heal.amount_at < 0 ? &in->heal : NULL);
+		tk->script = layer_heal_talk(in->text, o->npc_line + run.depth, in->heal.amount_at < 0 ? &in->heal : NULL);
 		return false;
 	case OBJ_TRADER:
 	case OBJ_BUGTRADER: install_trader(in, o, tk); return false;
