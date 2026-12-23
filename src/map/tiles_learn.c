@@ -84,20 +84,26 @@ static void learn_shapes(const Src *src, uint8_t *pads, TileBook *out) {
 	out->nshapes = 0;
 	bool branches = (src->styles & TILES_BRANCHES) == TILES_BRANCHES;
 	out->shapes = walled_pads ? malloc((branches ? 2 : 1) * SPAN * SPAN * sizeof *out->shapes) : NULL;   /* (none: memory ran out) */
-	for (int B = -SPAN / 2 + 1; out->shapes && walled_pads && B < SPAN / 2 - 1; ++B)
-		for (int A = -SPAN / 2 + 1; A < SPAN / 2 - 1; ++A) {
-			unsigned oa = 0, ob = 0;
-			bool mixed = false;
-			for (int k = 0; k < 9; ++k) {
-				int st = tl_src_panel(&walled, A + k % 3 - 1, B + k / 3 - 1);
-				if (st == OTHER) mixed = true;
-				if (st == TILE_A) oa |= 1u << k;
-				if (st == TILE_B) ob |= 1u << k;
+	const int8_t *st = tl_src_panels(&walled);
+	for (int j = 1; out->shapes && walled_pads && j < SPAN - 1; ++j) {
+		/* (the 3 x 3 panels round (i, j), bit k as TILE_SHAPE's: a column on, theirs move a bit down) */
+		unsigned oa = 0, ob = 0, other = 0;
+		for (int i = -1; i < SPAN - 1; ++i) {
+			oa = oa >> 1 & 0xDB;
+			ob = ob >> 1 & 0xDB;
+			other = other >> 1 & 0xDB;
+			for (int k = 0; k < 3; ++k) {
+				int is = st[(j + k - 1) * SPAN + i + 1];
+				oa |= (is == TILE_A ? 4u : 0u) << 3 * k;
+				ob |= (is == TILE_B ? 4u : 0u) << 3 * k;
+				other |= (is == OTHER ? 4u : 0u) << 3 * k;
 			}
-			if (branches && ((oa | ob) & 0x10)) out->shapes[out->nshapes++] = outline(&walled, A, B);
-			if (mixed || !(oa | ob)) continue;
-			out->shapes[out->nshapes++] = TILE_SHAPE(oa, ob, walled_pads[(B + SPAN / 2) * SPAN + A + SPAN / 2]);
+			if (i < 1) continue;
+			if (branches && ((oa | ob) & 0x10)) out->shapes[out->nshapes++] = outline(&walled, i - SPAN / 2, j - SPAN / 2);
+			if (other || !(oa | ob)) continue;
+			out->shapes[out->nshapes++] = TILE_SHAPE(oa, ob, walled_pads[j * SPAN + i]);
 		}
+	}
 	if (own) {
 		src_close(&walled);
 		free(walled_pads);

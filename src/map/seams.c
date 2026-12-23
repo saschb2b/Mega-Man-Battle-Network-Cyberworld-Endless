@@ -37,31 +37,21 @@ static bool grow(TileSeams *s) {
 	return true;
 }
 
-/* Eight of a map's pixels, along a tile's side or a row of it, as their
- * colour indices (0 where nothing is drawn) */
-typedef struct { uint32_t four[2]; } Eight;
-
-static inline Eight eight_across(const uint8_t *p) {
-	Eight e;
-	memcpy(e.four, p, sizeof e.four);
-	return e;
+/* Eight of a map's pixels down a tile's side, as area_src_eight has a row's */
+static inline AreaEight eight_down(const uint8_t *p, int W) {
+	_Alignas(4) uint8_t px[8];
+	for (int i = 0; i < 8; ++i, p += W) px[i] = *p;
+	return area_src_eight(px);
 }
 
-static inline Eight eight_down(const uint8_t *p, int W) {
-	uint8_t px[8];
-	for (int i = 0; i < 8; ++i) px[i] = p[i * W];
-	return eight_across(px);
-}
-
-static inline bool eight_empty(Eight e) { return !(e.four[0] | e.four[1]); }
-static inline bool eight_same(Eight a, Eight b) { return a.four[0] == b.four[0] && a.four[1] == b.four[1]; }
+static inline bool eight_same(AreaEight a, AreaEight b) { return a.four[0] == b.four[0] && a.four[1] == b.four[1]; }
 
 /* Tile i of map a as its neighbours see it. */
 static uint32_t look(const AreaSrc *a, bool bg_in_map, int tx, int ty) {
 	int W = a->tw * 8;
 	const uint8_t *p = (bg_in_map ? a->idx0 : a->idx) + (size_t)(ty * 8) * W + tx * 8;
 	for (int y = 0; y < 8; ++y, p += W)
-		if (!eight_empty(eight_across(p))) return a->tile[0][(size_t)ty * a->tw + tx];
+		if (!area_src_none(area_src_eight(p))) return a->tile[0][(size_t)ty * a->tw + tx];
 	return SEAM_VOID;
 }
 
@@ -76,10 +66,6 @@ static uint64_t strip_hash(uint32_t first, uint32_t second, bool vertical) {
 	return mix(((uint64_t)first << 32 | second) ^ (vertical ? 0xD6E8FEB86659FD93ull : 0x2D358DCCAA6C78A5ull));
 }
 
-static uint16_t strip_px(uint32_t c) {
-	return c >> 24 ? (uint16_t)((c >> 19 & 31) | (c >> 11 & 31) << 5 | (c >> 3 & 31) << 10) : STRIP_NONE;
-}
-
 /* A map as its seams are added: the sides and the pairs met last, by a few
  * bits of theirs. A map repeats some hundred sides at its fifty thousand
  * edges, and a pair in the set needs no second look at it (the two hashes
@@ -89,9 +75,9 @@ typedef struct { uint32_t first, second; bool in; } Pair;
 typedef struct {
 	TileSeams *s;
 	const AreaSrc *a;
-	uint32_t blank;                                  /* the side where nothing is drawn */
-	struct { Eight px; uint32_t side; } side[MET];   /* (no pixel drawn: none yet) */
-	Pair tiles[2][MET], strips[2][MET];              /* (by `vertical`) */
+	uint32_t blank;                                      /* the side where nothing is drawn */
+	struct { AreaEight px; uint32_t side; } side[MET];   /* (no pixel drawn: none yet) */
+	Pair tiles[2][MET], strips[2][MET];                  /* (by `vertical`) */
 } Adding;
 
 static inline unsigned met_at(uint32_t a, uint32_t b) {
@@ -107,16 +93,16 @@ static bool fresh(Pair *met, uint32_t first, uint32_t second) {
 	return true;
 }
 
-static uint32_t side_now(const AreaSrc *a, Eight px) {
+static uint32_t side_now(const AreaSrc *a, AreaEight px) {
 	uint8_t of[8];
 	uint16_t colour[8];
 	memcpy(of, px.four, sizeof of);
-	for (int i = 0; i < 8; ++i) colour[i] = strip_px(area_src_colour(a, of, (size_t)i));
+	for (int i = 0; i < 8; ++i) colour[i] = of[i] ? a->gba[of[i]] : STRIP_NONE;
 	return seams_side(colour);
 }
 
-static uint32_t side_of(Adding *m, Eight px) {
-	if (eight_empty(px)) return m->blank;
+static uint32_t side_of(Adding *m, AreaEight px) {
+	if (area_src_none(px)) return m->blank;
 	unsigned at = met_at(px.four[0], px.four[1]);
 	if (!eight_same(m->side[at].px, px)) {
 		m->side[at].px = px;
@@ -132,10 +118,10 @@ static uint32_t side_of(Adding *m, Eight px) {
 static void strips_put(Adding *m, int tx, int ty, bool vertical) {
 	int W = m->a->tw * 8;
 	size_t at = vertical ? (size_t)(ty * 8 + 7) * W + tx * 8 : (size_t)(ty * 8) * W + tx * 8 + 7;
-	Eight was[2] = { { { 0, 0 } }, { { 0, 0 } } };
+	AreaEight was[2] = { { { 0, 0 } }, { { 0, 0 } } };
 	for (int k = 0; k < 2; ++k) {
 		const uint8_t *p = (k ? m->a->idx0 : m->a->idx) + at;
-		Eight first = vertical ? eight_across(p) : eight_down(p, W), second = vertical ? eight_across(p + W) : eight_down(p + 1, W);
+		AreaEight first = vertical ? area_src_eight(p) : eight_down(p, W), second = vertical ? area_src_eight(p + W) : eight_down(p + 1, W);
 		/* (nothing drawn, which the first layer alone then draws neither; or the second layer draws nothing here) */
 		if (eight_same(first, was[0]) && eight_same(second, was[1])) return;
 		was[0] = first;
@@ -153,7 +139,7 @@ void seams_add(TileSeams *s, const AreaSrc *a, bool bg_in_map) {
 	if (!k || !m) { free(k); free(m); return; }
 	m->s = s;
 	m->a = a;
-	m->blank = side_now(a, (Eight){ { 0, 0 } });
+	m->blank = side_now(a, (AreaEight){ { 0, 0 } });
 	for (int ty = 0; ty < a->th; ++ty)
 		for (int tx = 0; tx < a->tw; ++tx) k[ty * a->tw + tx] = look(a, bg_in_map, tx, ty);
 	for (int ty = 0; ty < a->th; ++ty)

@@ -38,6 +38,7 @@ typedef struct {
 } Src;
 
 int tl_src_panel(const Src *s, int A, int B);
+const int8_t *tl_src_panels(const Src *s);   /* ... of all of them, by rows of B: SPAN x SPAN */
 int tl_src_floor(int A, int B, const void *ctx);
 
 #define PAD_LOOK 8      /* how far a tile of the wrong look (pad or not) is */

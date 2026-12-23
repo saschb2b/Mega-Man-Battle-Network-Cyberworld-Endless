@@ -162,6 +162,7 @@ static bool draw_map(AreaSrc *a, uint32_t ts, uint32_t pal, uint32_t tm) {
 	if (!vram) return false;
 	bool rw = map_bpp8(a->group, tm);
 	memcpy(a->colors, colors, sizeof a->colors);
+	for (int i = 0; i < 256; ++i) a->gba[i] = su16(pal + (uint32_t)i * 2) & 0x7FFF;
 	draw_layer(vram, colors, a->tile[0], a->tw, a->th, NULL, a->layers > 1 ? NULL : a->front, a->idx0, rw);
 	memcpy(a->idx, a->idx0, (size_t)a->tw * a->th * 64);
 	if (a->layers > 1) draw_layer(vram, colors, a->tile[1], a->tw, a->th, NULL, a->front, a->idx, rw);
@@ -920,6 +921,14 @@ static size_t raise_rows(const AreaSrc *a, int z, int *rows, int *zz) {
 	return (size_t)*rows * a->tw * 2 * 2 + (size_t)*zz * a->tw * 8 * 3;
 }
 
+/* A plane's first `n` rows moved `by` rows on, the last of them first
+ * (newlib's memmove goes backwards a byte at a time, on a PSP a fifteenth
+ * of learning an area) */
+static void rows_on(void *plane, size_t row, int n, int by) {
+	uint8_t *p = plane;
+	while (by && n-- > 0) memcpy(p + (size_t)(n + by) * row, p + (size_t)n * row, row);
+}
+
 bool area_src_raise_in(AreaSrc *a, int z, AreaSrc *r) {
 	*r = *a;
 	for (int k = 0; k < 4; ++k) { r->sec[k] = NULL; r->nsec[k] = 0; }   /* (as area_src_raise's) */
@@ -931,7 +940,7 @@ bool area_src_raise_in(AreaSrc *a, int z, AreaSrc *r) {
 		if (a->tile[l]) memcpy(at, a->tile[l] + (size_t)(a->th - rows) * a->tw, (size_t)rows * trow);
 		at += (size_t)rows * trow;
 		if (!a->tile[l]) continue;
-		memmove(a->tile[l] + (size_t)rows * a->tw, a->tile[l], (size_t)(a->th - rows) * trow);
+		rows_on(a->tile[l], trow, a->th - rows, rows);
 		memset(a->tile[l], 0, (size_t)rows * trow);
 	}
 	uint8_t *plane[3] = { a->idx, a->idx0, a->front };
@@ -940,7 +949,7 @@ bool area_src_raise_in(AreaSrc *a, int z, AreaSrc *r) {
 		uint8_t *p = plane[k];
 		if (p) {
 			memcpy(at, p + (size_t)(H - zz) * row, (size_t)zz * row);
-			memmove(p + (size_t)zz * row, p, (size_t)(H - zz) * row);
+			rows_on(p, row, H - zz, zz);
 			memset(p, 0, (size_t)zz * row);
 		}
 		at += (size_t)zz * row;

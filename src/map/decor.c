@@ -119,9 +119,7 @@ static void scenery_tiles(const AreaSrc *a, bool bg_in_map, const uint8_t *fp, u
 			bool on_floor = false;
 			const uint8_t *px = (bg_in_map ? a->idx0 : a->idx) + (size_t)(ty * 8) * W + tx * 8;
 			for (int y = 0; y < 8; ++y, px += W) {
-				uint32_t four[2];
-				memcpy(four, px, sizeof four);
-				if (!(four[0] | four[1])) continue;
+				if (area_src_none(area_src_eight(px))) continue;
 				unsigned row = 0;
 				for (int x = 0; x < 8; ++x) row |= (px[x] ? 1u : 0u) << x;
 				drawn += __builtin_popcount(row);

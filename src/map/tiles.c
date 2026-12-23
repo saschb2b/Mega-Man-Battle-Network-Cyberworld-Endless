@@ -218,6 +218,13 @@ int tl_src_panel(const Src *s, int A, int B) {
 	return *st;
 }
 
+/* ... of every panel, by rows of B */
+const int8_t *tl_src_panels(const Src *s) {
+	for (int i = 0; i < SPAN * SPAN; ++i)
+		if (s->state[i] < 0) s->state[i] = (int8_t)measure_panel(s, i % SPAN - SPAN / 2, i / SPAN - SPAN / 2);
+	return s->state;
+}
+
 /* as the pixel test sees it: floor of another style is floor too */
 int tl_src_floor(int A, int B, const void *ctx) {
 	int st = tl_src_panel(ctx, A, B);
@@ -233,16 +240,17 @@ int tl_src_floor(int A, int B, const void *ctx) {
 uint8_t *tl_find_pads(const Src *s) {
 	uint8_t *block = calloc(SPAN * SPAN, 1), *pad = calloc(SPAN * SPAN, 1);
 	if (!block || !pad) { free(block); free(pad); return NULL; }
-	int H = SPAN / 2;
+	const int8_t *st = tl_src_panels(s);
 	for (int j = 0; j + 1 < SPAN; ++j)
-		for (int i = 0; i + 1 < SPAN; ++i)
-			if (tl_src_panel(s, i - H, j - H) && tl_src_panel(s, i + 1 - H, j - H) && tl_src_panel(s, i - H, j + 1 - H) && tl_src_panel(s, i + 1 - H, j + 1 - H))
-				block[j * SPAN + i] = block[j * SPAN + i + 1] = block[(j + 1) * SPAN + i] = block[(j + 1) * SPAN + i + 1] = 1;
-	static int q[SPAN * SPAN];
+		for (int i = j * SPAN, was = 0, two; i < (j + 1) * SPAN; ++i, was = two) {
+			two = st[i] && st[i + SPAN];
+			if (two && was) block[i - 1] = block[i] = block[i + SPAN - 1] = block[i + SPAN] = 1;
+		}
+	static uint16_t q[SPAN * SPAN];
 	for (int start = 0; start < SPAN * SPAN; ++start) {
 		if (block[start] != 1) continue;
 		int n = 0, h = 0;
-		q[n++] = start;
+		q[n++] = (uint16_t)start;
 		block[start] = 2;
 		while (h < n) {
 			int c = q[h++], x = c % SPAN, y = c / SPAN;
@@ -251,7 +259,7 @@ uint8_t *tl_find_pads(const Src *s) {
 				int nx = x + d[k][0], ny = y + d[k][1];
 				if (nx < 0 || ny < 0 || nx >= SPAN || ny >= SPAN || block[ny * SPAN + nx] != 1) continue;
 				block[ny * SPAN + nx] = 2;
-				q[n++] = ny * SPAN + nx;
+				q[n++] = (uint16_t)(ny * SPAN + nx);
 			}
 		}
 		if (s->styles & TILES_SQUARE_PADS ? n >= 9 && n <= 16 : n <= PAD_PANELS)
@@ -334,14 +342,13 @@ uint64_t tl_drawn(const AreaSrc *a, bool first, int tx, int ty, uint16_t px[64])
 	const uint8_t *row = (first ? a->idx0 : a->idx) + (size_t)(ty * 8) * W + tx * 8;
 	uint32_t half[2] = { 0, 0 };
 	for (int y = 0; y < 8; ++y, row += W, px += 8) {
-		uint32_t four[2];
-		memcpy(four, row, sizeof four);
-		if (!(four[0] | four[1])) { memset(px, 0, 8 * sizeof *px); continue; }
+		unsigned drawn = 0;
+		if (area_src_none(area_src_eight(row))) { memset(px, 0, 8 * sizeof *px); continue; }
 		for (int x = 0; x < 8; ++x) {
-			uint32_t c = row[x] ? a->colors[row[x]] : 0;
-			px[x] = (uint16_t)((c >> 19 & 31) | (c >> 11 & 31) << 5 | (c >> 3 & 31) << 10);
-			if (c >> 24) half[y / 4] |= 1u << (y % 4 * 8 + x);
+			px[x] = row[x] ? a->gba[row[x]] : 0;
+			drawn |= (row[x] ? 1u : 0u) << x;
 		}
+		half[y / 4] |= drawn << y % 4 * 8;
 	}
 	return (uint64_t)half[1] << 32 | half[0];
 }
