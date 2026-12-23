@@ -11,6 +11,7 @@
 #define OCTAVE 768           /* 64ths of a semitone */
 #define CENTRE 64
 #define ENVELOPE_START (-92544)
+#define PULSE_RATE 8006      /* a pulse's and noise's timer at their own pitch */
 
 static int16_t decibels[128];          /* a volume's square, as tenths of a decibel */
 static uint8_t volumes[-DS_SILENCE + 1];   /* the hardware's volume for a level, before its shift */
@@ -76,59 +77,69 @@ static uint16_t fall_step(int rate) {
 }
 
 void ds_channel_envelope(DsChannel *c, int attack, int decay, int sustain, int release) {
-	c->attack = attack_step(attack & 127);
-	c->decay = fall_step(decay & 127);
-	c->sustain = (uint8_t)(sustain & 127);
-	c->release = fall_step(release & 127);
+	if (attack != DS_OWN) c->attack = attack_step(attack & 127);
+	if (decay != DS_OWN) c->decay = fall_step(decay & 127);
+	if (sustain != DS_OWN) c->sustain = (uint8_t)(sustain & 127);
+	if (release != DS_OWN) c->release = fall_step(release & 127);
 }
 
 /* off its track's list */
-static void unlink_channel(DsSong *s, DsChannel *c) {
-	if (c->track == DS_NONE) return;
-	uint8_t *at = &s->track[c->track].head;
-	while (*at != DS_NONE && *at != c->id) at = &s->channel[*at].next;
+static void unlink_channel(DsDriver *d, DsChannel *c) {
+	if (!c->track) return;
+	uint8_t *at = &c->track->head;
+	while (*at != DS_NONE && *at != c->id) at = &d->channel[*at].next;
 	if (*at == c->id) *at = c->next;
-	c->track = c->next = DS_NONE;
+	c->track = NULL;
+	c->next = DS_NONE;
 }
 
-DsChannel *ds_channel_take(DsSong *s, int priority, int track) {
+DsChannel *ds_channel_take(DsDriver *d, int kind, int priority, DsTrack *t) {
 	static const uint8_t order[DS_CHANNELS] = { 4, 5, 6, 7, 2, 0, 3, 1, 8, 9, 10, 11, 14, 12, 15, 13 };
+	/* (the hardware's: pulses on 8 to 13 alone, noise on 14 and 15) */
+	unsigned may = kind == DS_PULSE ? 0x3F00 : kind == DS_NOISE ? 0xC000 : 0xFFFF;
 	DsChannel *best = NULL;
 	for (int i = 0; i < DS_CHANNELS; ++i) {
-		DsChannel *c = &s->channel[order[i]];
+		DsChannel *c = &d->channel[order[i]];
+		if (!(may >> c->id & 1)) continue;
 		if (!best || c->priority < best->priority ||
 			(c->priority == best->priority && ds_channel_loudness(c) < ds_channel_loudness(best)))
 			best = c;
 	}
 	if (priority < best->priority) return NULL;
-	unlink_channel(s, best);
+	unlink_channel(d, best);
 	DsVoice voice = best->voice;
-	*best = (DsChannel){ .id = best->id, .track = (uint8_t)track, .next = s->track[track].head, .stop = true,
+	*best = (DsChannel){ .id = best->id, .track = t, .next = t->head, .stop = true,
 		.priority = (uint8_t)priority, .volume = 127, .voice = voice };
-	s->track[track].head = best->id;
+	t->head = best->id;
 	return best;
 }
 
-void ds_channel_begin(DsChannel *c, const uint8_t *wave, int32_t length) {
+void ds_channel_begin(DsChannel *c, int kind, const uint8_t *tone, const uint8_t *wave, int32_t length) {
+	bool whole = tone[8] == DS_OWN;   /* it plays to its wave's end, whatever the note's length */
+	c->kind = (uint8_t)kind;
+	c->duty = tone[0] & 7;
 	c->wave = wave;
-	c->rate = get16(wave + 4);
-	c->length = length;
+	c->rate = kind == DS_WAVE ? get16(wave + 4) : PULSE_RATE;
+	c->length = whole ? -1 : length;
+	c->root = tone[4];
+	c->wave_pan = (int8_t)(tone[9] - CENTRE);
+	ds_channel_envelope(c, tone[5] & 127, tone[6] & 127, tone[7] & 127, whole ? 0 : tone[8]);
 	c->envelope = ENVELOPE_START;
 	c->phase = DS_ATTACK;
 	c->start = c->active = true;
 }
 
-void ds_channels_release(DsSong *s, int track, int release) {
-	DsTrack *t = &s->track[track];
+void ds_channels_release(DsDriver *d, DsTrack *t, int release) {
 	while (t->head != DS_NONE) {
-		DsChannel *c = &s->channel[t->head];
+		DsChannel *c = &d->channel[t->head];
 		if (c->active) {
 			if (release >= 0) c->release = fall_step(release);
 			c->priority = 1;
 			c->phase = DS_RELEASE;
 		}
 		t->head = c->next;
-		c->track = c->next = DS_NONE;
+		c->track = NULL;
+		c->next = DS_NONE;
 	}
 }
 
@@ -174,15 +185,15 @@ static int lfo(DsChannel *c) {
 	return (int)v;
 }
 
-static void ended(DsSong *s, DsChannel *c) {
-	unlink_channel(s, c);
+static void ended(DsDriver *d, DsChannel *c) {
+	unlink_channel(d, c);
 	c->priority = 0;
 	c->volume = 0;
 	c->active = false;
 }
 
-static void channel_tick(DsSong *s, DsChannel *c) {
-	if (!c->start && !c->voice.on) { ended(s, c); return; }
+static void channel_tick(DsDriver *d, DsChannel *c) {
+	if (!c->start && !c->voice.on) { ended(d, c); return; }
 	int level = decibels[c->velocity] + envelope(c), pitch = (c->key - c->root) * 64 + sweep(c), pan = 0, move = lfo(c);
 	level += c->level;
 	pitch += c->pitch;
@@ -192,28 +203,28 @@ static void channel_tick(DsSong *s, DsChannel *c) {
 	if (c->phase == DS_RELEASE && level <= DS_SILENCE) {
 		c->stop = true;
 		c->start = false;
-		ended(s, c);
+		ended(d, c);
 		return;
 	}
 	pan += c->wave_pan + c->pan + CENTRE;
 	c->volume = (uint16_t)volume_at(level);
-	c->timer = (uint16_t)timer_at(c->rate, pitch);
+	c->timer = (uint16_t)(timer_at(c->rate, pitch) & (c->kind == DS_PULSE ? 0xFFFCu : 0xFFFFu));
 	c->side = (uint8_t)(pan < 0 ? 0 : pan > 127 ? 127 : pan);
 	c->set = true;
 }
 
-void ds_channels_tick(DsSong *s) {
+void ds_channels_tick(DsDriver *d) {
 	for (int i = 0; i < DS_CHANNELS; ++i)
-		if (s->channel[i].active) channel_tick(s, &s->channel[i]);
+		if (d->channel[i].active) channel_tick(d, &d->channel[i]);
 }
 
-void ds_channels_apply(DsSong *s) {
+void ds_channels_apply(DsDriver *d) {
 	for (int i = 0; i < DS_CHANNELS; ++i) {
-		DsChannel *c = &s->channel[i];
+		DsChannel *c = &d->channel[i];
 		if (c->stop) c->voice.on = false;
 		if (c->set) {
 			ds_voice_set(&c->voice, c->volume, c->timer, c->side);
-			if (c->start) ds_voice_start(&c->voice, c->wave);
+			if (c->start) ds_voice_start(&c->voice, c);
 			c->start = false;
 		}
 		c->stop = c->set = false;

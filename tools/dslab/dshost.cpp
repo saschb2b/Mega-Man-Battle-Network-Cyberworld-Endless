@@ -2,10 +2,12 @@
 // its sound driver tells the sound unit, what it asks of it and what the unit
 // mixes, for tools/dslab/check.py. A research tool, never shipped.
 //
-//   dshost ROM SECONDS PATCH LOG MIX
+//   dshost ROM SECONDS PATCH LOG MIX [KEYS]
 //
 // PATCH: lines "offset hexbytes" put on the loaded image, never on the file.
-// START is pressed at 5 and 8 seconds, past the opening to the title.
+// KEYS: what is pressed when, for four frames: "3@5,3@8" is START (bit 3 of
+// the DS's keys) at 5 and 8 seconds, past the opening to the title, and what
+// is pressed without them.
 #include <condition_variable>
 #include <cstdarg>
 #include <cstdio>
@@ -150,7 +152,7 @@ void* DynamicLibrary_LoadFunction(DynamicLibrary*, const char*) { return nullptr
 }  // namespace melonDS::Platform
 
 int main(int argc, char** argv) {
-	if (argc != 6) return 2;
+	if (argc < 6) return 2;
 	FILE *f = fopen(argv[1], "rb"), *patch = fopen(argv[3], "r");
 	writes = fopen(argv[4], "wb");
 	mix = fopen(argv[5], "wb");
@@ -180,10 +182,15 @@ int main(int argc, char** argv) {
 	spu_asked = asked;
 	spu_mixed = mixes;
 	const double frame = 560190.0 / 33513982.0;   // seconds
+	const std::string keys = argc > 6 ? argv[6] : "3@5,3@8";
 	for (long n = 0; n * frame < atof(argv[2]); n++) {
-		double now = n * frame;
-		bool start = (now >= 5 && now < 5 + 4 * frame) || (now >= 8 && now < 8 + 4 * frame);
-		console->SetKeyMask(start ? 0xFFF & ~8u : 0xFFF);
+		u32 held = 0;
+		for (const char* k = keys.c_str(); k; k = strchr(k, ',') ? strchr(k, ',') + 1 : nullptr) {
+			unsigned key;
+			double at;
+			if (sscanf(k, "%u@%lf", &key, &at) == 2 && n * frame >= at && n * frame < at + 4 * frame) held |= 1u << key;
+		}
+		console->SetKeyMask(0xFFF & ~held);
 		console->RunFrame();
 		static s16 drop[2048];
 		while (console->SPU.ReadOutput(drop, 1024) > 0) {}

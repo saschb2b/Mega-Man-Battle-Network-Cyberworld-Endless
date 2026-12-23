@@ -1,7 +1,8 @@
-/* The DS's sound driver (src/audio/ds_song.h) on a sound archive made up
- * here: songs that begin, end, go round, fade and are held, their pitch and
- * level by the DS's own arithmetic, and BN6's music player followed
- * (ds_follow.h). What it plays of Double Team DS's is held against the
+/* The DS's sound driver (src/audio/ds_song.h, ds_effects.h) on a sound
+ * archive made up here: songs that begin, end, go round, fade and are held,
+ * their pitch and level by the DS's own arithmetic, BN6's music player
+ * followed (ds_follow.h); effects of a pulse, of noise, of notes tied into
+ * one, and which of them gives way. What it plays of Double Team DS's is held against the
  * original driver by tools/ds_verify.py, which needs the cartridge. */
 #include "test_ds_song.h"
 
@@ -15,6 +16,7 @@
 #include "audio.h"
 #include "bn6.h"
 #include "bytes.h"
+#include "ds_effects.h"
 #include "ds_follow.h"
 #include "ds_song.h"
 #include "mp2k_layout.h"
@@ -27,12 +29,13 @@ static int failures;
 void audio_lock(void) {}
 void audio_unlock(void) {}
 
-/* ---- the archive: songs of one sequence each, two instruments ---- */
+/* ---- the archive: songs of one sequence each, effects, four instruments ---- */
 
-enum { INFO = 0x40, FAT = 0x800, FILES = 0x1000, LEVEL = 8000, WAVE = 512, PERIOD = 64, TIMER = 512 };
-enum { STEADY, SINE };   /* its instruments: a level held, for the volumes; a sine, for the pitch */
+enum { INFO = 0x40, FAT = 0x800, FILES = 0x1000, EFFECTS_FILE = 43, LEVEL = 8000, WAVE = 512, PERIOD = 64, TIMER = 512 };
+enum { STEADY, SINE, PULSE, NOISE, INSTRUMENTS };   /* a level held, for the volumes; a sine, for the pitch; a pulse high for a quarter of its time */
 enum { JINGLE = 1, ROUND, HIGHER, CROWD, HALF };   /* its songs */
-static uint8_t sdat[0x4000];
+enum { LEVEL_FX = BN5_DS_SFX_FIRST, PULSE_FX, NOISE_FX, TIED_FX, LONG_FX, LOW_FX, HIGH_FX, SINGLE_FX, VOICE_FX, NO_FX };   /* ... and effects */
+static uint8_t sdat[0x6000];
 static uint32_t end;
 
 static uint32_t file(int id, const uint8_t *data, uint32_t n) {
@@ -67,28 +70,66 @@ static uint32_t wave(uint8_t *to, int kind) {
 	return 16 + (WAVE + 8) / 2;
 }
 
+/* The effects' own archive: a row each (where its commands start, its bank,
+ * its volume, its channels' priority and its own, the player it plays on),
+ * then the commands of all of them. A tick of theirs is one of the driver's */
+static uint32_t effects(uint8_t *to) {
+	enum { ROWS = 32, ROW = 12, COMMANDS = ROWS + ROW * (BN5_DS_SFX_LAST + 1) };
+	static const struct { uint8_t bank, priority, player, n, commands[24]; } made[] = {
+		[LEVEL_FX - BN5_DS_SFX_FIRST] = { 0, 64, 1, 9, { 0xE1, 240, 0, 0x81, STEADY, 60, 127, 48, 0xFF } },
+		[PULSE_FX - BN5_DS_SFX_FIRST] = { 0, 64, 1, 9, { 0xE1, 240, 0, 0x81, PULSE, 60, 127, 48, 0xFF } },
+		[NOISE_FX - BN5_DS_SFX_FIRST] = { 0, 64, 1, 9, { 0xE1, 240, 0, 0x81, NOISE, 60, 127, 48, 0xFF } },
+		/* (0xC8 ties: its three notes are one that moves up an octave and two, till it is untied) */
+		[TIED_FX - BN5_DS_SFX_FIRST] = { 0, 64, 1, 19, { 0xE1, 240, 0, 0x81, SINE, 0xC8, 1, 48, 127, 48, 60, 127, 48, 72, 127, 48, 0xC8, 0, 0xFF } },
+		[LONG_FX - BN5_DS_SFX_FIRST] = { 0, 64, 1, 10, { 0xE1, 240, 0, 0x81, STEADY, 60, 32, 0x87, 0x68, 0xFF } },
+		[LOW_FX - BN5_DS_SFX_FIRST] = { 0, 63, 1, 10, { 0xE1, 240, 0, 0x81, STEADY, 60, 32, 0x87, 0x68, 0xFF } },
+		[HIGH_FX - BN5_DS_SFX_FIRST] = { 0, 65, 1, 10, { 0xE1, 240, 0, 0x81, STEADY, 60, 32, 0x87, 0x68, 0xFF } },
+		[SINGLE_FX - BN5_DS_SFX_FIRST] = { 0, 64, 2, 10, { 0xE1, 240, 0, 0x81, STEADY, 60, 32, 0x87, 0x68, 0xFF } },
+		[VOICE_FX - BN5_DS_SFX_FIRST] = { 1, 64, 1, 1, { 0xFF } },
+	};
+	uint32_t at = 0;
+	memset(to, 0, ROWS);
+	put32(to + 24, COMMANDS);
+	memset(to + ROWS, 0xFF, COMMANDS - ROWS);
+	for (size_t i = 0; i < sizeof made / sizeof *made; ++i) {
+		uint8_t *row = to + ROWS + ROW * (BN5_DS_SFX_FIRST + i);
+		put32(row, at);
+		memcpy(row + 4, (const uint8_t[]){ made[i].bank, 0, 127, 64, made[i].priority, made[i].player }, 6);
+		memcpy(to + COMMANDS + at, made[i].commands, made[i].n);
+		at += made[i].n;
+	}
+	return COMMANDS + at;
+}
+
 static void archive(void) {
 	memset(sdat, 0, sizeof sdat);
 	end = FILES;
 	put32(sdat + 24, INFO);
 	put32(sdat + 32, FAT);
 	uint8_t *info = sdat + INFO;
-	/* (its lists, a row of offsets each: the songs, one bank, its waves) */
-	enum { SONGS = 0x40, BANKS = 0x100, WAVES = 0x110, SONG = 0x120, BANK = 0x400, ARC = 0x410 };
+	/* (its lists, a row of offsets each: the songs, the effects, one bank, its waves, the players) */
+	enum { SONGS = 0x40, BANKS = 0x100, WAVES = 0x110, SONG = 0x120, EFFECTS = 0x280, PLAYERS = 0x290, EFFECT = 0x3F0, BANK = 0x400, ARC = 0x410, PLAYER = 0x420 };
 	put32(info + 8, SONGS);
+	put32(info + 8 + 4 * 1, EFFECTS);
 	put32(info + 8 + 4 * 2, BANKS);
 	put32(info + 8 + 4 * 3, WAVES);
+	put32(info + 8 + 4 * 4, PLAYERS);
+	put32(info + EFFECTS + 4, EFFECT);
 	put32(info + BANKS + 4, BANK);
 	put32(info + WAVES + 4, ARC);
+	put16(info + EFFECT, EFFECTS_FILE);
 	put16(info + BANK, 0);
 	put16(info + ARC, 1);
+	/* (player 1 takes three effects at once, player 2 one, for want of a record) */
+	put32(info + PLAYERS + 4 + 4 * 1, PLAYER);
+	info[PLAYER] = 3;
 
-	uint8_t bank[128] = { 0 };
-	put32(bank + 56, 2);
-	for (uint32_t i = 0; i < 2; ++i) {
+	uint8_t bank[160] = { 0 };
+	put32(bank + 56, INSTRUMENTS);
+	for (uint32_t i = 0; i < INSTRUMENTS; ++i) {
 		uint8_t *tone = bank + 80 + 16 * i;
-		put32(bank + 60 + 4 * i, 1 | (80 + 16 * i) << 8);
-		put16(tone, (uint16_t)i);
+		put32(bank + 60 + 4 * i, (i == PULSE ? 2 : i == NOISE ? 3 : 1) | (80 + 16 * i) << 8);
+		put16(tone, i == PULSE ? 1 : (uint16_t)i);   /* (its wave, or its duty) */
 		memcpy(tone + 4, (const uint8_t[]){ 60, 127, 127, 127, 127, 64 }, 6);   /* at once at its level, held, gone at once */
 	}
 	file(0, bank, sizeof bank);
@@ -120,6 +161,8 @@ static void archive(void) {
 		info[SONG + 8 * i + 6] = i == HALF ? 64 : 127;
 		file((int)(1 + i), sequence, 28 + sizes[k]);
 	}
+	static uint8_t rows[0x1800];
+	file(EFFECTS_FILE, rows, effects(rows));
 }
 
 /* ---- the songs ---- */
@@ -250,6 +293,97 @@ static void test_hold(void) {
 	CHECK(peak(0, 100) > 1000 && !peak(600, 4200), "... cut in ten milliseconds");
 }
 
+/* ---- the effects ---- */
+
+static void effects_hear(int frames, int share) {
+	memset(out, 0, sizeof out);
+	ds_effects_mix(DS_EFFECTS_OF_GAME, &out[0][0], frames, share);
+}
+
+/* whether these are the effects that sound, 0 none, in any order */
+static bool sounding(int a, int b, int c) {
+	DsEffectHeard h[DS_EFFECTS_MOST];
+	int n = ds_effects_heard(DS_EFFECTS_OF_GAME, h), want[3] = { a, b, c }, wanted = 0;
+	for (int i = 0; i < 3; ++i) {
+		int at = 0;
+		if (!want[i]) continue;
+		++wanted;
+		while (at < n && h[at].id != want[i]) ++at;
+		if (at == n) return false;
+		h[at].id = 0;
+	}
+	return n == wanted;
+}
+
+static void test_effect_sounds(void) {
+	CHECK(ds_effect_has(LEVEL_FX) && !ds_effect_has(VOICE_FX) && !ds_effect_has(NO_FX) && !ds_effect_has(ROUND), "the effects of bank 0 alone");
+	/* (48 ticks, a quarter of a second) */
+	ds_effect_start(DS_EFFECTS_OF_GAME, LEVEL_FX);
+	effects_hear(48000, 256);
+	int full = out[9600][0];
+	CHECK(full > 1000 && about(out[9600][1], full, 1) && !out[14000][0] && sounding(0, 0, 0), "a level for a quarter of a second: %d, then %d", full, out[14000][0]);
+	ds_effect_start(DS_EFFECTS_OF_GAME, LEVEL_FX);
+	effects_hear(9600, 64);
+	CHECK(about(out[9599][0], full / 4, 2), "at a quarter of the volume: %d of %d", out[9599][0], full);
+	ds_effects_mix(DS_EFFECTS_OF_GAME, NULL, 9600, 64);
+	CHECK(sounding(0, 0, 0), "gone by unheard, it ends as it would have");
+
+	/* 16,756,991 / 8006 / 8 = 261.6 Hz, two of its eight steps up */
+	ds_effect_start(DS_EFFECTS_OF_GAME, PULSE_FX);
+	effects_hear(12000, 256);
+	int up = 0;
+	for (int i = 1000; i < 10600; ++i) up += out[i][0] > 0;
+	CHECK(about(rises(1000, 9600), 52, 1) && about(up, 2400, 100), "a pulse: %d rounds in a fifth of a second, %d of 9600 samples up", rises(1000, 9600), up);
+	/* (a bit of its register's a step, 419 of them in a fifth of a second) */
+	effects_hear(48000, 256);
+	ds_effect_start(DS_EFFECTS_OF_GAME, NOISE_FX);
+	effects_hear(12000, 256);
+	up = 0;
+	for (int i = 1000; i < 10600; ++i) up += out[i][0] > 0;
+	CHECK(about(rises(1000, 9600), 105, 35) && about(up, 4800, 1600), "noise: %d rises in a fifth of a second, %d of 9600 samples up", rises(1000, 9600), up);
+	effects_hear(48000, 256);
+
+	/* a sine an octave under its own pitch, at it and above it, 48 ticks each, without a gap */
+	ds_effect_start(DS_EFFECTS_OF_GAME, TIED_FX);
+	effects_hear(40000, 256);
+	int least = 1 << 15;
+	for (int i = 1000; i < 35000; i += 200) least = peak(i, 200) < least ? peak(i, 200) : least;
+	CHECK(about(rises(1000, 9600), 51, 1) && about(rises(13000, 9600), 102, 1) && about(rises(25200, 9600), 205, 2) && least > 1000,
+		"notes tied: %d, %d and %d rounds in a fifth of a second, no quieter than %d", rises(1000, 9600), rises(13000, 9600), rises(25200, 9600), least);
+	CHECK(!peak(37500, 2000) && sounding(0, 0, 0), "... until it is untied");
+}
+
+/* Player 1 takes three. The fourth takes the lowest's place, the first
+ * begun of equals; where all are higher than itself it is refused */
+static void test_effect_places(void) {
+	ds_effect_start(DS_EFFECTS_OF_GAME, LONG_FX);
+	ds_effect_start(DS_EFFECTS_OF_GAME, LOW_FX);
+	ds_effect_start(DS_EFFECTS_OF_GAME, HIGH_FX);
+	effects_hear(4800, 256);
+	int three = out[4799][0];
+	CHECK(sounding(LONG_FX, LOW_FX, HIGH_FX), "three at once");
+	ds_effect_start(DS_EFFECTS_OF_GAME, HIGH_FX);
+	CHECK(sounding(LONG_FX, HIGH_FX, HIGH_FX), "the lowest gives way");
+	ds_effect_start(DS_EFFECTS_OF_GAME, LOW_FX);
+	CHECK(sounding(LONG_FX, HIGH_FX, HIGH_FX), "a lower one is refused");
+	ds_effect_start(DS_EFFECTS_OF_GAME, SINGLE_FX);
+	ds_effect_start(DS_EFFECTS_OF_GAME, SINGLE_FX);
+	effects_hear(4800, 256);
+	DsEffectHeard h[DS_EFFECTS_MOST];
+	CHECK(ds_effects_heard(DS_EFFECTS_OF_GAME, h) == 4 && about(out[4799][0], three * 4 / 3, three / 50), "another player's one beside them: %d, three were %d", out[4799][0], three);
+	CHECK(h[0].wave > 0 && !h[0].pulse && !h[0].noise, "how loud it is told: %d", h[0].wave);
+	/* (a tick of the driver's, 250 samples, and the filter) */
+	ds_effects_cut(DS_EFFECTS_OF_GAME);
+	CHECK(sounding(0, 0, 0), "all cut");
+	effects_hear(4800, 256);
+	CHECK(peak(0, 100) > three && !peak(600, 4200), "... at once: %d, then %d", peak(0, 100), peak(600, 4200));
+	ds_effect_start(DS_EFFECTS_OF_GAME, LONG_FX);
+	effects_hear(4800, 256);
+	ds_effects_drop(DS_EFFECTS_OF_GAME);
+	effects_hear(4800, 256);
+	CHECK(!peak(0, 4800) && sounding(0, 0, 0), "all gone");
+}
+
 /* ---- BN6's player followed ---- */
 
 /* its RAM: the player and two tracks, the first of them ended */
@@ -369,6 +503,8 @@ int test_ds_song(void) {
 	test_end();
 	test_pitch();
 	test_hold();
+	test_effect_sounds();
+	test_effect_places();
 	test_copy();
 	test_follow();
 	return failures;
