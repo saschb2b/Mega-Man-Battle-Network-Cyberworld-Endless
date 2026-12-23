@@ -44,7 +44,7 @@ static void stop(const Glass *g, int k, float *x, float *y) {
 }
 
 static void on_way(const Glass *g, int along, int *x, int *y) {
-	float px[STOPS], py[STOPS], length = 0;
+	float px[STOPS] = { 0 }, py[STOPS] = { 0 }, length = 0;
 	for (int k = 0; k < STOPS; ++k) {
 		stop(g, k, &px[k], &py[k]);
 		if (k) length += hypotf(px[k] - px[k - 1], py[k] - py[k - 1]);

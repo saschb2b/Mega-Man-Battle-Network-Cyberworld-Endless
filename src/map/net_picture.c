@@ -214,7 +214,7 @@ static void take_cell(NetPicture *p, int tx, int ty) {
 	bool any = false;
 	for (int l = 0; l < p->layers; ++l) any |= (p->cell[l][cell] & 0x3FF) != 0;
 	if (!any) return;
-	uint16_t full[64], half[16];
+	uint16_t full[64] = { 0 }, half[16] = { 0 };
 	for (int i = 0; i < 64; ++i) full[i] = (uint16_t)pixel(p, tx * 8 + (i & 7), ty * 8 + (i >> 3));
 	halve(full, 8, 8, half, 4);
 	for (int y = 0; p->at[HALF] && y < 4; ++y) memcpy(p->at[HALF] + (size_t)(ty * 4 + y) * (size_t)(p->tw * 4) + tx * 4, half + y * 4, 4 * sizeof *half);

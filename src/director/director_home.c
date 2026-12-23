@@ -245,7 +245,8 @@ void home_to_room(void) {
 	D.free_y = y;
 }
 
-void home_to_hp(void) {
+/* MegaMan sent to Lan's HP at once as he comes home: a scene at the base camp was told first */
+static void home_to_hp(void) {
 	int x, y;
 	lanhp_arrival(&x, &y);
 	emu_warp(LANHP_GROUP, LANHP_NUMBER, x, y, ARRIVE_FACE);
