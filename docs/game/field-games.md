@@ -342,10 +342,10 @@ You hear about it where it counts. At the pad: "This pad's hot!
 HeatCross time!" Among the lookouts: "Then get me close and hit A,Lan!"
 From the cook: "OH! SLASHCROSS! TAKE YOUR TIME,CHEF!"
 
-Falzar's Navis had classes of their own on the other cartridge, which
-isn't in the project. Here each stands beside the one who does the same
-work: an axe chops too, water is the end of a fire, and somebody has to
-take out the trash.
+Falzar's Navis come from the other cartridge, which isn't in the
+project. Here each stands beside the one who does the same work: an axe
+chops too, water is the end of a fire, and somebody has to take out the
+trash.
 
 `src/layer/cross_tricks.c` is the table, by the Crosses the run holds
 right now, spares on the Forms screen among them. A lookout deleted this
