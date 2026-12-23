@@ -353,30 +353,24 @@ static bool ends_here(const Laid *d, int A, int B) {
 	return false;
 }
 
-/* Whether panel c of book k lends a floor's panel of `shape` any tile
- * (slots_like, not tight), and which: *out. */
-static bool lends_pieces(const Laid *d, int k, int c, uint32_t shape, Liked *out) {
-	const TilePanels *p = &d->books[k].panels;
+/* Whether panel c of book p, some of whose tiles suit a floor's panel of
+ * `shape`, may lend it any. */
+static bool lends_pieces(const TileGrid *g, const TilePanels *p, int c, uint32_t shape) {
 	const TilePanel *t = &p->panel[c];
-	unsigned like = slots_like(d->view, t, shape, false);
-	if (!like || t->rare || (d->g->single && two_layers(p, t))) return false;
+	if (t->rare || (g->single && two_layers(p, t))) return false;
 	/* (LAY_RIM_OWN: a room's rim is no walkway, and a panel with platform
 	 * floor beside it takes no piece of one with none. CopyBot Comp's pools
 	 * stood in the walkways' pattern, where its maps frame them in stone) */
-	if (d->g->rules & LAY_RIM_OWN && shape >> 18 & 0x1FF && !(t->shape >> 18 & 0x1FF)) return false;
-	/* (thin books, a road's: its ends are arrows' heads, wider than their
-	 * panel; an end and the panels round it lend nothing where the floor
-	 * has no end) */
-	*out = (Liked){ (int8_t)k, rule(d->g, LAY_NO_END_ART) && ends_near(p, c), (uint16_t)c, (uint16_t)like };
-	return true;
+	return !(g->rules & LAY_RIM_OWN && shape >> 18 & 0x1FF && !(t->shape >> 18 & 0x1FF));
 }
 
-/* For one shape, the panels that lend it a tile, in the books' order: what
- * the pieces' search tried of every panel of every book for each panel of
- * the floor, for each of its slots still open and round after round,
- * depends on the shape alone (the slots' views and the books lent are the
- * map's). Asked once a shape: in BN5's Undernet the trying was a quarter of
- * making a layer (docs/devtools/profiling.md). NULL without memory for it. */
+/* For one shape, the panels that lend it a tile, in the books' order, and
+ * the slots they suit (slots_like, not tight): what the pieces' search
+ * tried of every panel of every book for each panel of the floor, for each
+ * of its slots still open and round after round, depends on the shape alone
+ * (the slots' views and the books lent are the map's). Asked once a shape:
+ * in BN5's Undernet the trying was a quarter of making a layer
+ * (docs/devtools/profiling.md). NULL without memory for it. */
 static const struct Likes *likes_of(Laid *d, int nbooks, uint32_t shape) {
 	for (int j = 0; j < d->nlikes; ++j)
 		if (d->likes[j].shape == shape) return &d->likes[j];
@@ -389,17 +383,27 @@ static const struct Likes *likes_of(Laid *d, int nbooks, uint32_t shape) {
 	}
 	struct Likes l = { shape, 0, NULL };
 	int cap = 0;
-	for (int k = 0; k < nbooks; ++k)
-		for (int c = 0; d->lend[k] && c < d->books[k].panels.n + d->books[k].panels.npart; ++c) {
-			Liked one;
-			if (!lends_pieces(d, k, c, shape, &one)) continue;
+	for (int k = 0; k < nbooks; ++k) {
+		const TilePanels *p = &d->books[k].panels;
+		const TilePanel *last = NULL;
+		unsigned like = 0;
+		for (int c = 0; d->lend[k] && c < p->n + p->npart; ++c) {
+			const TilePanel *t = &p->panel[c];
+			/* (a shape's whole panels lie together, and suit alike) */
+			if (!last || t->shape != last->shape || t->no != last->no || t->has != last->has) like = slots_like(d->view, t, shape, false);
+			last = t;
+			if (!like || !lends_pieces(d->g, p, c, shape)) continue;
 			if (l.n == cap) {
 				Liked *more = realloc(l.e, (size_t)(cap = cap ? 2 * cap : 64) * sizeof *more);
 				if (!more) { free(l.e); return NULL; }
 				l.e = more;
 			}
-			l.e[l.n++] = one;
+			/* (thin books, a road's: its ends are arrows' heads, wider than
+			 * their panel; an end and the panels round it lend nothing where
+			 * the floor has no end) */
+			l.e[l.n++] = (Liked){ (int8_t)k, rule(d->g, LAY_NO_END_ART) && ends_near(p, c), (uint16_t)c, (uint16_t)like };
 		}
+	}
 	d->likes[d->nlikes] = l;
 	return &d->likes[d->nlikes++];
 }
@@ -432,16 +436,12 @@ static bool lay_pieces(int nbooks, Laid *d, size_t i, bool loose) {
 		if (d->pieces[at].book[s] >= 0) q.left &= ~(1u << s);
 	if (!q.left) return false;
 	const struct Likes *likes = likes_of(d, nbooks, shape);
+	if (!likes) return false;
 	q.ends = rule(d->g, LAY_NO_END_ART) && ends_here(d, A, B);
 	beside_of(d, A, B, true, &round);
 	while (q.left) {
 		q.score = -1;
-		for (int j = 0; likes && j < likes->n; ++j) consider(d, &likes->e[j], &q);
-		for (int k = 0; !likes && k < nbooks; ++k)
-			for (int c = 0; d->lend[k] && c < d->books[k].panels.n + d->books[k].panels.npart; ++c) {
-				Liked one;
-				if (lends_pieces(d, k, c, shape, &one)) consider(d, &one, &q);
-			}
+		for (int j = 0; j < likes->n; ++j) consider(d, &likes->e[j], &q);
 		if (q.score < 0) break;
 		if (at < 0) {
 			if ((at = pieced_new(d)) < 0) return false;
