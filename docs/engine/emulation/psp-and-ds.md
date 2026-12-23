@@ -3,7 +3,7 @@ type: Measurement
 title: "The PSP and the DS, measured"
 description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
 
 # The PSP and the DS, measured
@@ -91,7 +91,8 @@ dynarec written for that CPU.
   (the harness's EBOOT, as `psp_bench.py` builds it, with the ROM beside
   it in `ms0:/PSP/GAME/cwgpsp/`).
 - **Memory** is the PSP's harder limit, below. A PSP-2000, 3000 or Go
-  gives homebrew about 52 MB with large memory; a PSP-1000 about 24.
+  gives homebrew [51 MB](small-handhelds.md#the-psps-memory) with large
+  memory; a PSP-1000 about 24.
 - **Making a layer** took about 20 seconds on the New 3DS for a run's
   first layer ("Building the net...", `3ds/README.md`); a PSP's CPU at
   333 MHz with no L2 cache would take two to three times that, not
@@ -216,9 +217,10 @@ cores. It builds for size and reuses a single frame buffer for uploads.
 1.65 MB of the heap and 106 to 145 ms for each second of music in PPSSPP
 at 333 MHz, 1.8 to 2.4 ms of a frame (23 December 2026). Its
 [effects](../../multirom/music.md#the-sound-effects) take 0.2 MB, and 1.0
-to 1.1 ms of a frame while any sounds. With both the arena holds 35.2 of
-its 52 MiB. On gpSP such an effect is heard 15.6 ms before one of BN6's own
-asked for in the same frame, on mGBA within 0.3 ms of it.
+to 1.1 ms of a frame while any sounds. On gpSP such an effect is heard
+15.6 ms before one of BN6's own asked for in the same frame, on mGBA
+within 0.3 ms of it. The PSP has left both out since, and BN6's own sound
+engine plays them ([Small handhelds](small-handhelds.md#what-is-left-out)).
 The music player needs mGBA's PSG, sync, timing and blip buffer only.
 The engine supplies the PSG sequencer, so that library can be built
 without the second emulator. gpSP keeps its 2 MiB ROM translation
@@ -267,12 +269,12 @@ layer learns the area again, as after a change of area. During the show
 35.5 MB are in use.
 
 Those are the 56 MB PPSSPP gives a program that asks for a PSP-2000's
-memory. Built with the heap that 52 MB would leave (34,754 KB at
-0.29.2's code: 52 MB less the module, its stack and 1 MB), the same
-session made its layer with all three ROMs and then neither saved the
-run nor continued it, the checkpoint's own memory missing. Double Team
-DS's sound came after that, and the 36.2 MB a layer holds with it is
-more than the whole of such a heap. No PSP has tried it yet.
+memory. A PSP itself gives 51, and there that build stayed black where the
+run's first layer should be. [Small handhelds](small-handhelds.md) has what
+was left out and made smaller to fit. With PPSSPP held to 51 MB the same
+session now makes its layer, saves, continues and plays the whole show,
+with 33.9 of the heap's 36.4 MB held at most, 1.3 of them the test's own
+script. No PSP has tried it yet.
 
 ## The DS
 

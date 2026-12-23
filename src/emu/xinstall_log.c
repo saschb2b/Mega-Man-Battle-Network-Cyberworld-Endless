@@ -7,7 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if defined(__3DS__) || defined(__PSP__) || defined(CW_HEAP_PSP)
+#include "lean.h"
+#if LEAN_NO_INSTALL_RECORD
 #include "devtools.h"
 #endif
 
@@ -34,7 +35,7 @@ static struct {
  * out of a run's heap but for --dev rollbench and --dev arena, which run
  * the pair there: src/online/arena_pair.h, CW_ARENA) */
 static bool kept(void) {
-#if defined(__3DS__) || defined(__PSP__) || defined(CW_HEAP_PSP)
+#if LEAN_NO_INSTALL_RECORD
 	return dev.rollbench || dev.arena;
 #else
 	return true;

@@ -3,7 +3,7 @@ type: Feature
 title: "7. A town that remembers"
 description: "A town that remembers (issue #87): the plaza Mr.Prog calls the Net's news, four townsfolk speak of the run (`town_words.c`), and people stand elsewhere at each visit (`town_folk.c`)."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
 
 # 7. A town that remembers
@@ -43,7 +43,10 @@ The downstairs TV plays the full MegaMan NT Warrior opening from the
 beginning on each visit. The owner supplied the video and approved
 shipping this silent 32 by 18 conversion as an exception to the asset
 rule. The executable contains one copy of `src/director/nt-warrior.ctv`
-(724 frames, 417,800 bytes). The original MP4 stays out of the build.
+(724 frames, 417,800 bytes). The original MP4 stays out of the build. On a
+PSP the file lies beside the game instead and is read as it plays, for
+[its memory](../../engine/emulation/small-handhelds.md)'s sake. Without it
+the set shows BN6's own picture.
 
 Check the set and Lan and MegaMan catch someone watching them. Lan turns
 to face the player as he asks how long they've been there and looks back

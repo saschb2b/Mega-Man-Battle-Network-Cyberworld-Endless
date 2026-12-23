@@ -3,7 +3,7 @@ type: Code Map
 title: "The tests"
 description: "What the ROM-free unit tests cover (`tests/test_core.c`, `test_backup.c`, `test_saves.c`, the transfer, discovery and map-slot tests, the Android saves and Steam scripts, the voice catalog) and the lint baselines."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
 
 # The tests
@@ -42,6 +42,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 | `tests/test_rom_share.c` | Runs both ends of [ROM sharing](../engine/rom-sharing.md) over the loopback with made-up files, and reads its messages and names. |
 | `tests/test_mapslot.c` | Checks Mystery Data list isolation and the projected extents of a layer with a shifted source origin. |
 | `tests/test_rom_undo.c`, `test_rom_undo.h` | In test_emu, what a visit writes into the ROM copy is gone at its end ([the run meanwhile](../game/keynote.md#the-run-meanwhile)), what was written before and after it stays. |
+| `tests/test_rom_spare.c`, `test_rom_spare.h` | In test_core, [the pages a PSP's core is lent](../engine/emulation/small-handhelds.md#the-psps-memory) in BN5's and BN4's views, on made-up ones: each empty, each given once, none where a piece of the cartridge goes. |
 | `tests/test_keynote.c`, `test_keynote.h` | In test_core, [the keynote's](../game/keynote.md) words in BN6's chat box, and its two counts against the Emblems and songs there are. |
 | `tests/test_emblems.c`, `test_emblems.h` | In test_core, [the Navi Log's](../game/meta/achievements.md) catalogue (pages, grades, words, pictures), old profiles, notices, the pin, and what each goal counts, the friends' too, in a personal, a weekly and a seeded run. |
 | `tests/scenarios/emblems.py` | [Emblems](../game/meta/achievements.md) earned in play: a guardian beaten in a Cross and in Beast Out, one who deleted MegaMan before, a finish in Full Synchro, the capsule's count of a pinned goal, a loss told to GutsMan and made good, and a voice from Roll's phone brought home. |

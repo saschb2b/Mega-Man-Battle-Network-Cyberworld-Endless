@@ -6,6 +6,7 @@
 #include "bn6_expression.h"
 #include "bn6_families.h"
 #include "controls_prompt.h"
+#include "lean.h"
 #include "pet_look.h"
 
 #define BARK rgba(67, 33, 47, 255)
@@ -270,7 +271,7 @@ static void field(const DenGame *g, int x, int y) {
 	}
 	roots(g, x, y);
 	scales(p, x, y);
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	fill_rect(x + 46, y + 35, 148, PIN_RISE + 76, rgba(48, 212, 161, 24));
 	fill_rect(x + 58, y + 47, 124, PIN_RISE + 64, rgba(48, 212, 161, 32));
 #else
@@ -286,7 +287,7 @@ static void field(const DenGame *g, int x, int y) {
 	}
 	SDL_Rect motes[30];
 	int nm = 0;
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	const int mstep = 2;
 #else
 	const int mstep = 1;

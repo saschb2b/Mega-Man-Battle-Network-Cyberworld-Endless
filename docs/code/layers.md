@@ -3,7 +3,7 @@ type: Measurement
 title: "The code's layers"
 description: "Which part of `src/` may include which: the dependencies between its folders measured (`tools/layers.py`), the intended order as 27 units lowest first (`tests/lint/layers.txt`), the rule `build.py lint` holds with a baseline that only shrinks, how to fix a violation, what the six widest headers' includers use of them, the files a tool writes, the first ten cuts and the numbers a release records."
 tags: [code, lint, architecture, process]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 sources:
   - { id: measure, title: "python3 tools/layers.py and its --cuts, --uses and --generated on dev at 2744367e (12 November 2026)", resource: "tools/layers.py" }
   - { id: rule, title: "tests/lint/layers.txt, the units and what each may include; tests/lint/layer_violations.txt, the includes it does not allow as they stood", resource: "tests/lint/layers.txt, tests/lint/layer_violations.txt" }
@@ -140,7 +140,7 @@ What the order says, beyond the obvious:
 | Unit | Files of `src/core/` |
 | --- | --- |
 | `formats` | `chip_entry.h` (a chip's entry as the game packs it; `bn6_chips.h` includes it) |
-| `core.base` | `platform*`, `present_3ds`, `second_android`, `android_call`, `sdl_old.h`, `app_icon.h`; input: `buttons.h`, `pads`, `padmap`, `keymap`, `touch`, `touch_layout`, `feel`, `feel_out`, `fast_forward`; `display`, `frame_log`, `frame_pace`; `compat`, `save_queue`, `save_work`, `settings_line`, `text_input`, `network_3ds`; `desktop*`, `ios*`, `ps5_*`; `rom` (the ROM files and `RomLayout`), `rng.c`, `game.h` |
+| `core.base` | `platform*`, `present_3ds`, `second_android`, `android_call`, `sdl_old.h`, `app_icon.h`; input: `buttons.h`, `pads`, `padmap`, `keymap`, `touch`, `touch_layout`, `feel`, `feel_out`, `fast_forward`; `display`, `frame_log`, `frame_pace`; `lean.h` (what a small handheld leaves out), `compat`, `save_queue`, `save_work`, `settings_line`, `text_input`, `network_3ds`; `desktop*`, `ios*`, `ps5_*`; `rom` (the ROM files and `RomLayout`), `rom_spare`, `rng.c`, `game.h` |
 | `core.data` | `data`, `chips`, `chip_pool`, `foes.h`, `library_pages*`, `xchips*` (the registry, the moved chips, the Program Advances), `xprograms`, `xrecords` |
 | `core` (the run) | Everything else: `run*`, `save*`, `backup*`, `meta*`, `loot*`, `pacing`, `economy`, `jobs`, `rivals`, `weekly`, `groups`, `group_*`, `formations`, `visitors`, `visitor_families`, `xbattles`, `super_boss`, `battle_data`, `extras*` |
 | `core.options` | `options*`, `controls*`, `touch_art`, `pet_panel.h` |

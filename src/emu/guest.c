@@ -19,6 +19,7 @@
 #include "bn5.h"
 #include "emu.h"
 #include "rom.h"
+#include "rom_file.h"
 
 /* (PSP and New 3DS have room for one core) */
 #if !defined(__3DS__) && !defined(__PSP__)
@@ -228,7 +229,10 @@ static bool core_make(int xrom) {
 	if (!copy) return false;
 	if (xrom == XROM_BN5_DS_US) {
 		if (!guest_colonel(copy)) { free(copy); return false; }
-	} else memcpy(copy, XR[xrom].data, ROM_SIZE);
+	} else if (!rom_file_read(XR[xrom].path, copy, ROM_SIZE)) {   /* (its file: a developer's build writes over what the engine never reads of the view, rom_spare.h) */
+		free(copy);
+		return false;
+	}
 	memset(copy + ROM_SIZE, 0xFF, EMU_ROM_SIZE - ROM_SIZE);
 	struct VFile *vf = VFileMemChunk(copy, EMU_ROM_SIZE);
 	free(copy);

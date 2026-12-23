@@ -18,6 +18,7 @@
 #include "gamecall.h"
 #include "gfx.h"
 #include "guardians.h"
+#include "lean.h"
 #include "platform.h"
 #include "rom.h"
 #include "xbackdrop.h"
@@ -185,7 +186,7 @@ void boss_stage_draw(int chat_top, int bar) {
 	const GuardianStage *g = &D.objs.guardian;
 	SDL_Point p = cinema_point(g->x, g->y, g->z);
 	if (S.shadow && !seen.chat) {
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 		int a = S.shadow * 2;
 		if (a > 220) a = 220;
 		shade(p, 96 - S.shadow, a);

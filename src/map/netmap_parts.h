@@ -11,6 +11,7 @@
 #include "comp.h"
 #include "decor.h"
 #include "judge_tree.h"
+#include "lean.h"
 #include "sides.h"
 #include "netmap.h"
 #include "props.h"
@@ -59,6 +60,14 @@ typedef struct {
 	HubRim rim;
 	Plateau *plateau;
 } Learned;
+
+/* A learned area holds several MiB. A small handheld keeps only the
+ * current one (lean.h) and learns it afresh on a return visit. The host
+ * can exercise the same eviction with tools/heap3ds.py or set AREAS_KEPT
+ * for another limit (docs/engine/emulation/3ds-memory.md). */
+#ifndef AREAS_KEPT
+#define AREAS_KEPT (LEAN_ONE_AREA ? 1 : 0)   /* (0: all) */
+#endif
 
 extern const int nm_ornament_tile[3];
 
