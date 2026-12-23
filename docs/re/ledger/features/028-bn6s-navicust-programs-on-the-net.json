@@ -1,0 +1,8 @@
+{
+  "name": "BN6's NaviCust programs on the net",
+  "state": "works",
+  "now": "OilBody, Fish, Battery, Jungle, Millions, Humor and Poem work on a run's layers. BN6's own effects set their bytes as the board runs; the engine's rolls read the element, the layer's green Mystery Data turn to zenny, and L's words are found in the player's ROM by BN6's own script (src/director/director_programs.c, src/layer/program_talk.c). The three bugs they bring were read in the code, two of them seen in play. Seven scenarios play each program from the PET's NaviCust (tests/scenarios/programs_net.py).",
+  "left": "The reward bug was read, not played. Rush, Beat and Tango act in a NetBattle alone, their effect there not tried. SneakRun is the owner's call. None of it was run on the Japanese cartridge: tools/rom_jp_audit.py needs one.",
+  "updated": "2026-12-23",
+  "link": "../rom/navicust.md"
+}

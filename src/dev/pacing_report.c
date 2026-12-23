@@ -625,6 +625,7 @@ int pacing_report_run(const char *path) {
 		}
 	}
 	drafts_report(out);
+	flagged += pacing_lures_report(out);   /* (last: it draws from the run's random stream as those above do) */
 	fclose(out);
 	printf("pacing report in %s: %d battles or guardians past their band\n", path, flagged);
 	return 0;

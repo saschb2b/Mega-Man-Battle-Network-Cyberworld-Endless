@@ -288,6 +288,9 @@ static void fill_mystery(MysteryData *m, const NetObj *o, int i, MysteryPlan *p,
 		bool hp = m->content[0] == 4 && m->content[4] == SCRIPTS_HP_MEMORY;
 		if (hp) memcpy(out->md_rich[out->nmd], rich, 8);
 		else memset(out->md_rich[out->nmd], 0, 8);
+		/* (Millions' zenny, after the object's own rolls and from its own stream) */
+		memcpy(out->md_green[out->nmd], m->content, 8);
+		out->md_zenny[out->nmd] = m->type == MYSTERY_GREEN ? (uint16_t)loot_green_zenny(run.depth + o->deep) : 0;
 		out->md_obj[out->nmd] = (uint8_t)i;
 		out->md_x[out->nmd] = (int16_t)m->x;
 		out->md_y[out->nmd] = (int16_t)m->y;

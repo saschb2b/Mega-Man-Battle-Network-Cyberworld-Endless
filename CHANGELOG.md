@@ -63,6 +63,12 @@ Lan's friends come along.
   Square and one more thing. It takes two and a half minutes and START
   skips it. You are told once. It stays in your E-Mail, so you can watch
   it again.
+- **Seven more NaviCust programs.** Guardians now offer the ones that work
+  on the net. OilBody, Fish, Battery and Jungle bring battles with fire,
+  aqua, elec or wood viruses, and Millions turns a layer's green Mystery
+  Data to zenny. With Humor or Poem, press L a second time and MegaMan
+  has a joke or a poem for you. Force one onto the board and you get its
+  bug too, the emotion window's among them. Thanks to unprimed_hunter.
 - **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
   pages for guardians, rival Navis, side trips, the Virus Den and Lan's
   friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay
