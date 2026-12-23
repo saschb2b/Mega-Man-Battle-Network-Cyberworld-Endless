@@ -27,7 +27,10 @@
 int director_dev_story, director_dev_told;
 CampStage camp;
 
-void director_camp_shut(void) { memset(&camp, 0, sizeof camp); }
+void director_camp_shut(void) {
+	memset(&camp, 0, sizeof camp);
+	jack_in_shut();
+}
 
 static const int sprite_of[CAMP_CREW] = { 0x25, 0x30, 0x36, 0x30 };
 #define OFF_STAGE -2000   /* a place no camera sees */

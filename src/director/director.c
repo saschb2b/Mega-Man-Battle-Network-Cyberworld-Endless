@@ -778,6 +778,7 @@ void director_update(void) {
 	if (lab_battle_frame()) { patrol_dissolve(); patrol_battle_frame(); return; }
 	/* (a scene at the base camp, between two dives: nothing else runs beside it) */
 	if (camp_frame()) return;
+	jack_in_frame();
 	director_hp_cap_frame();
 	/* (the run's time, a game frame at a time, so fast forward leaves the
 	 * statistics' minutes and the week's Board as they were: save.h) */

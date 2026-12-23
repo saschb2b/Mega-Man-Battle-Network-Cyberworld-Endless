@@ -44,6 +44,10 @@ void look_apply_worn(void);
  * the Square and a NetBattle's two sides. False, `out16` untouched, where
  * `which` is out of range or there is no ROM. */
 bool look_palette_of(const Look *look, int which, uint16_t out16[16]);
+/* (look_palette.c) The `n` BGR555 colours (at most 256) of a picture of him
+ * that is none of these sprites, as Double Team DS's cels: each by what it
+ * looks to be, his armour's blue, his suit's dark or his gold */
+void look_picture(const Look *look, uint16_t *colours, int n);
 /* (look_palette.c) Where BN6 keeps sprite `which`'s palette in its ROM (0
  * out of range); the face's is BN6_FACE_PALS's face 0, which the game's
  * core reads through BN6_FACE_PALS_REF */

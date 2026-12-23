@@ -1,0 +1,51 @@
+/* What the way into the Net is drawn with (docs/world/home/jack-in.md): the
+ * ride, MegaMan a comet of light ahead between two boards of circuits; then
+ * his body, built of squares of data out of that light, coloured in, and
+ * bursting at the eye until his arm hides everything. Drawn into the core's
+ * 240 x 160 picture, red in the low byte. */
+#ifndef CW_JACK_IN_ART_H
+#define CW_JACK_IN_ART_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "emu.h"
+#include "looks.h"
+
+typedef struct JackArt JackArt;
+
+/* The frames each part takes; the light that ends the ride is still there
+ * as the body begins */
+enum { JACK_RIDE = 47, JACK_BODY = 45 };
+
+/* In the look he wears; NULL where BN5's cels cannot be had. The rest is
+ * made by the steps that follow, a few milliseconds each, true once it is
+ * whole. */
+JackArt *jack_art_begin(const Look *worn);
+bool jack_art_step(JackArt *a);
+void jack_art_free(JackArt *a);
+void jack_art_ride(const JackArt *a, uint32_t *px, float t);
+void jack_art_body(const JackArt *a, uint32_t *px, float t);
+
+/* ---- a pixel's arithmetic ---- */
+
+/* 0 to 1 as `x` goes from `from` to `to`, slow at both ends */
+static inline float smooth(float x, float from, float to) {
+	float k = (x - from) / (to - from);
+	k = k < 0 ? 0 : k > 1 ? 1 : k;
+	return k * k * (3 - 2 * k);
+}
+
+static inline uint32_t colour(int r, int g, int b) { return (uint32_t)r | (uint32_t)g << 8 | (uint32_t)b << 16; }
+
+/* `a` on its way to `b`, 0 to 256 */
+static inline uint32_t mix(uint32_t a, uint32_t b, int k) {
+	uint32_t n = (uint32_t)k, m = 256 - n;
+	return (((a & 0xFF00FF) * m + (b & 0xFF00FF) * n) >> 8 & 0xFF00FF) | (((a & 0xFF00) * m + (b & 0xFF00) * n) >> 8 & 0xFF00);
+}
+
+static inline void dot(uint32_t *px, int x, int y, uint32_t c, int k) {
+	if (x >= 0 && x < EMU_W && y >= 0 && y < EMU_H) px[y * EMU_W + x] = mix(px[y * EMU_W + x], c, k);
+}
+
+#endif

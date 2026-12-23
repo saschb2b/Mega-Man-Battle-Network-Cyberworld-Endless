@@ -136,6 +136,7 @@ void emu_picture_draw(int x, int y) {
 	else if (!online_visit_away()) {
 		director_house_tv(px);
 		director_camp_picture(px, v);
+		director_jack_in_picture(px);
 		director_snow_steps(px, EMU_W, v);
 		director_echo_frame(px);
 	}

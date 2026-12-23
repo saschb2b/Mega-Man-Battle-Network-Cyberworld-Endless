@@ -58,6 +58,17 @@
 #define BN5_DS_VIEW_FACES     0x7411FCu
 #define BN5_DS_VIEW_PALS      0x742ADCu
 #define BN5_DS_VIEW_LISTS     0x03272Cu
+/* Five cels of the opening (data/rom/db/op300a, 410a, 411a, 412a, 413a),
+ * their files whole: the tiles, then in a table of its own each one's
+ * palette and, BN5_DS_CEL_MAP after it, its map (src/gfx/cel.c) */
+#define BN5_DS_CEL_BOARD      0x481600u
+#define BN5_DS_CEL_BURSTS_IN  0x4F8400u
+#define BN5_DS_CEL_ARM_PAST   0x493400u
+#define BN5_DS_CEL_AIMS       0x5C0200u
+#define BN5_DS_CEL_FIRES      0x6CCE00u
+#define BN5_DS_CEL_SMALL      0x60DA00u
+#define BN5_DS_CEL_STEP       0xA60u
+#define BN5_DS_CEL_MAP        0x230u
 #define BN5_DS_CODE          0x0Cu
 #define BN5_DS_ARM9          0x20u
 #define BN5_DS_ARM9_RAM       0x28u  /* ARM9 load address, used by the chip icons */

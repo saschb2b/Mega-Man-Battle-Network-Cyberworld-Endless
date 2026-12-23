@@ -565,9 +565,8 @@ static void raw_tile(uint32_t tile, uint32_t pal, int x, int y, int flip) {
 }
 
 
-void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int scale) {
-	CachedFrame *c = gfx_raw.px ? gfx_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
-	if (!c || !c->raw) return;
+/* A frame's kept pixels into memory */
+static void raw_frame(const CachedFrame *c, int x, int y, int scale) {
 	x += c->ox * scale;
 	y += c->oy * scale;
 	int x0 = 0, y0 = 0, x1 = gfx_raw.w, y1 = gfx_raw.h;
@@ -584,6 +583,21 @@ void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int
 			if (v && qx >= x0 && qx < x1) gfx_raw.px[qy * gfx_raw.stride + qx] = v;
 		}
 	}
+}
+
+void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int scale) {
+	const CachedFrame *c = gfx_raw.px ? gfx_frame_part(s, anim, frame, pal, RAW_PART) : NULL;
+	if (c && c->raw) raw_frame(c, x, y, scale);
+}
+
+void sprite_draw_into_as(Sprite *s, int anim, int frame, int x, int y, const uint8_t pal[32]) {
+	const uint8_t *f = s && gfx_raw.px ? frame_ptr(s, anim, frame) : NULL;
+	if (!f) return;
+	own_pal = pal;
+	CachedFrame *c = build_frame(s, f, OWN_PAL, RAW_PART);
+	if (c && c->raw) raw_frame(c, x, y, 1);
+	if (c) free(c->raw);
+	free(c);
 }
 
 bool gfx_in_memory(void) { return gfx_raw.px != NULL; }
