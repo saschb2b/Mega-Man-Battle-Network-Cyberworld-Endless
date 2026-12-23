@@ -2,7 +2,9 @@
 
 #include <stdio.h>
 
+#include "bn5_ds.h"
 #include "bn6.h"
+#include "effects_ds.h"
 #include "emu.h"
 #include "feel_out.h"
 #include "hook.h"
@@ -23,6 +25,8 @@ static uint32_t tracks[BN6_MPLAY_COUNT], info[BN6_MPLAY_COUNT];
 static uint8_t counts[BN6_MPLAY_COUNT];
 static uint32_t was_song[BN6_MPLAY_COUNT], was_clock[BN6_MPLAY_COUNT];
 static bool his[BN6_MPLAY_COUNT];
+/* ... and Double Team DS's effects, played beside them (effects_ds.h) */
+static bool ds_his[BN5_DS_SFX_LAST + 1];
 static bool hooked;
 
 /* PlaySoundEffect: started while an object of MegaMan's side runs (him,
@@ -53,6 +57,13 @@ static uint32_t header_of(uint16_t song) {
 	return at ? emu_read32(at + BN6_SONG_HEADER) : 0;
 }
 
+/* (the buster's charging hum is felt by the charge itself, feel_game.c) */
+static bool felt(const Started *s) {
+	bool is = s->mine && s->song != BN6_SOUND_BUSTER_CHARGE;
+	if (is && feel_tracing()) printf("feel: frame %llu: his sound 0x%X\n", (unsigned long long)P.frame, s->song);
+	return is;
+}
+
 static int player_of_track(uint32_t t) {
 	for (int p = 0; p < BN6_MPLAY_COUNT; ++p)
 		if (t >= tracks[p] && t < tracks[p] + counts[p] * BN6_TRACK_SIZE) return p;
@@ -71,16 +82,16 @@ static bool take_started(void) {
 		if (song != was_song[p] || clock < was_clock[p]) {
 			bool mine = false;
 			for (int i = 0; i < nstarted; ++i)
-				if (header_of(started[i].song) == song) {
-					/* (the buster's charging hum is felt by the charge itself, feel_game.c) */
-					mine = started[i].mine && started[i].song != BN6_SOUND_BUSTER_CHARGE;
-					if (mine && feel_tracing()) printf("feel: frame %llu: his sound 0x%X\n", (unsigned long long)P.frame, started[i].song);
-				}
+				if (header_of(started[i].song) == song) mine = felt(&started[i]);
 			his[p] = mine;
 			began |= mine;
 		}
 		was_song[p] = song;
 		was_clock[p] = clock;
+	}
+	for (int i = 0; i < nstarted; ++i) {
+		int id = started[i].age ? effects_ds_of(started[i].song) : 0;
+		if (id) began |= ds_his[id] = felt(&started[i]);
 	}
 	int kept = 0;
 	for (int i = 0; i < nstarted; ++i)
@@ -107,24 +118,39 @@ static void put(int *m, int v) {
 	if (v > *m) *m = v;
 }
 
-/* a channel of his sounds playing: its level, 0-255, at the motors its
- * kind moves (a sample both, the heavy one more; the PSG's noise the
- * heavy one; its squares and wave the light one) */
+/* a sound's level, 0-255, at the motors its kind moves (a sample both, the
+ * heavy one more; noise the heavy one; the PSG's squares and wave the light
+ * one) */
+enum { SAMPLE, NOISE, TONE };
+static void move(int kind, int level, int *low, int *high) {
+	if (level > 255) level = 255;
+	if (kind == SAMPLE) {
+		put(low, level);
+		put(high, level / 2);
+	} else if (kind == NOISE) {
+		put(low, level * 3 / 4);
+		put(high, level / 2);
+	} else put(high, level);
+}
+
+/* a channel of his sounds playing */
 static void channel(uint32_t c, bool psg, int *low, int *high) {
 	if (!emu_read8(c + BN6_CHAN_STATUS)) return;
 	int p = player_of_track(emu_read32(c + BN6_CHAN_TRACK));
 	if (p < 0 || !his[p]) return;
 	int type = emu_read8(c + BN6_CHAN_TYPE) & 7, env = emu_read8(c + BN6_CHAN_ENV);
 	int loud = psg ? env * 17 : env * sample_loudness(emu_read32(c + BN6_CHAN_CUR)) / 255;
-	int level = loud * emu_read8(c + BN6_CHAN_VELOCITY) / 127;
-	if (level > 255) level = 255;
-	if (!psg) {
-		put(low, level);
-		put(high, level / 2);
-	} else if (type == 4) {
-		put(low, level * 3 / 4);
-		put(high, level / 2);
-	} else put(high, level);
+	move(!psg ? SAMPLE : type == 4 ? NOISE : TONE, loud * emu_read8(c + BN6_CHAN_VELOCITY) / 127, low, high);
+}
+
+static void ds_effects(int *low, int *high) {
+	DsEffectHeard h[DS_EFFECTS_MOST];
+	for (int n = ds_effects_heard(DS_EFFECTS_OF_GAME, h); n-- > 0;) {
+		if (!ds_his[h[n].id]) continue;
+		move(SAMPLE, h[n].wave, low, high);
+		move(NOISE, h[n].noise, low, high);
+		move(TONE, h[n].pulse, low, high);
+	}
 }
 
 bool feel_sound_frame(bool fight, uint8_t *low, uint8_t *high) {
@@ -137,6 +163,7 @@ bool feel_sound_frame(bool fight, uint8_t *low, uint8_t *high) {
 	int lo = 0, hi = 0, n = emu_read8(BN6_SOUND_MAX_CHANS);
 	for (int i = 0; i < n && i < 12; ++i) channel(BN6_SOUND_CHANS + (uint32_t)i * BN6_CHAN_SIZE, false, &lo, &hi);
 	for (int i = 0; i < BN6_CGB_CHAN_COUNT; ++i) channel(BN6_SOUND_CGB_CHANS + (uint32_t)i * BN6_CHAN_SIZE, true, &lo, &hi);
+	ds_effects(&lo, &hi);
 	*low = (uint8_t)lo;
 	*high = (uint8_t)hi;
 	return began;

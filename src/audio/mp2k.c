@@ -201,6 +201,10 @@ void mp2k_song_stop_in(int rom, int song) {
 	if (pl) mp2k_player_stop(pl);
 }
 
+void mp2k_music_stop(void) {
+	if (M.ready) mp2k_player_stop(&M.players[MP2K_MUSIC]);
+}
+
 /* (a song begun and not yet ticked is on too: MPlayStart leaves its status
  * 0 till MPlayMain's first tick, which over the held game runs only while
  * the engine is busy) */

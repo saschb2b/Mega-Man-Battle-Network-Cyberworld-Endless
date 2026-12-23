@@ -212,6 +212,13 @@ just the composite image on the heap until the visit ends.
 
 The PSP build leaves out desktop reports and the online game's extra
 cores. It builds for size and reuses a single frame buffer for uploads.
+[Double Team DS's songs](../../multirom/music.md#the-dss-own-sound) take
+1.65 MB of the heap and 106 to 145 ms for each second of music in PPSSPP
+at 333 MHz, 1.8 to 2.4 ms of a frame (23 December 2026). Its
+[effects](../../multirom/music.md#the-sound-effects) take 0.2 MB, and 1.0
+to 1.1 ms of a frame while any sounds. With both the arena holds 35.2 of
+its 52 MiB. On gpSP such an effect is heard 15.6 ms before one of BN6's own
+asked for in the same frame, on mGBA within 0.3 ms of it.
 The music player needs mGBA's PSG, sync, timing and blip buffer only.
 The engine supplies the PSG sequencer, so that library can be built
 without the second emulator. gpSP keeps its 2 MiB ROM translation

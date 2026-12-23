@@ -28,12 +28,16 @@ static bool away_taken;
 static volatile uint32_t songs_away[2];
 static uint32_t songs_taken[2];
 
+/* (the songs the engine plays itself) */
+static bool (*volatile songs_own)(uint32_t header);
+
+bool sound_quiet_song_replaced(uint32_t header) { return header && (header == songs_away[0] || header == songs_away[1]); }
+
 /* (whether the game's player holds one of them now, in the hook) */
 static bool song_away(void) {
-	uint32_t a = songs_away[0], b = songs_away[1];
-	if (!a && !b) return false;
+	bool (*own)(uint32_t) = songs_own;
 	uint32_t song = hook_read32(BN6_MUSIC_PLAYER);
-	return song && (song == a || song == b);
+	return sound_quiet_song_replaced(song) || (own && own(song));
 }
 
 /* what the player of the track at `t` is heard at */
@@ -145,3 +149,5 @@ void sound_quiet_song_away(uint32_t header, uint32_t other) {
 	songs_away[0] = header;
 	songs_away[1] = other;
 }
+
+void sound_quiet_songs_own(bool (*own)(uint32_t header)) { songs_own = own; }
