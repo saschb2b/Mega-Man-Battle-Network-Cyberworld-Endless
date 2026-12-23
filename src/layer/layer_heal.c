@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "bn6.h"
+#include "cross_tricks.h"
 #include "emu.h"
 #include "kitchen_words.h"
 #include "run.h"
@@ -27,7 +28,7 @@ static int layer_heal_amount(void) {
 }
 
 int layer_heal_talk(TextArchive *t, int variant, HealSpot *spot) {
-	if (layer.game.kind == GAME_KITCHEN) return ta_kitchen_cook(t, LAYER_HEAL_TOLD_FLAG);
+	if (layer.game.kind == GAME_KITCHEN) return ta_kitchen_cook(t, LAYER_HEAL_TOLD_FLAG, cross_trick(GAME_KITCHEN));
 	return ta_heal(t, variant, LAYER_HEAL_TOLD_FLAG, LAYER_HP_FULL_FLAG, layer_heal_amount(), jobs_vow_holds(&run.job, run.depth), spot);
 }
 

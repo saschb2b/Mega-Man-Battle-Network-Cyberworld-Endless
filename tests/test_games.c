@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cross_tricks.h"
 #include "game.h"
 #include "map_bodies.h"
 #include "net_firestorm.h"
@@ -286,9 +287,34 @@ static void bodies(void) {
 	}
 }
 
+/* A Cross has its trick with one game alone, the run's own Cross and one
+ * won from the last guardian alike, and a Soul run has none. */
+static void crosses(void) {
+	static const struct { int navi, game; const char *name; } has[] = {
+		{ 1, GAME_FIRESTORM, "HeatCross" }, { 3, GAME_KITCHEN, "SlashCross" }, { 4, GAME_LOOKOUTS, "EraseCross" },
+		{ 6, GAME_FIRESTORM, "SpoutCross" }, { 7, GAME_KITCHEN, "TomahawkCross" }, { 10, GAME_LOOKOUTS, "DustCross" },
+	};
+	memset(&run, 0, sizeof run);
+	run.depth = 4;
+	for (int form = 0; form < RUN_FORMS; ++form)
+		for (int navi = 0; navi <= RUN_CROSS_NAVIS; ++navi)
+			for (int game = 0; game < GAME_KINDS; ++game) {
+				run.form = (uint8_t)form;
+				run.cross = (uint8_t)(form == RUN_FORM_MIX ? navi : 0);
+				run.cross_held = (uint16_t)(form == RUN_FORM_CROSS && navi ? 1u << (navi - 1) : 0);
+				const char *want = NULL, *got = cross_trick(game);
+				for (size_t i = 0; run_form_crosses() && i < sizeof has / sizeof *has; ++i)
+					if (has[i].navi == navi && has[i].game == game) want = has[i].name;
+				CHECK(want ? got && !strcmp(want, got) : !got, "form %d, Cross %d and %s: %s, not %s", form, navi, layer_game_name(game), got ? got : "none",
+					want ? want : "none");
+			}
+	memset(&run, 0, sizeof run);
+}
+
 int test_games(const LayerKit *kit, bool *weekly) {
 	Run before = run;
 	chosen(weekly);
+	crosses();
 	lookouts(kit);
 	kitchens(kit);
 	cubes(kit);

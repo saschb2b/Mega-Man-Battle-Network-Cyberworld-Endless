@@ -4,6 +4,7 @@
  * begins anew after it. */
 #include "area_game_words.h"
 #include "area_parts.h"
+#include "cross_tricks.h"
 #include "director_crew.h"
 #include "director_state.h"
 #include "firestorm.h"
@@ -26,7 +27,7 @@ void area_storm_update(void) {
 	int i = on || !area_free() || D.map_shown ? -1 : firestorm_near();
 	if (i < 0) return;
 	/* (what he feels first, on an act's first layer: the floor does the rest) */
-	if (!flag_get(FIRESTORM_SAID_FLAG) && talk_start(firestorm_words(run.layer_seed), FACE_MEGAMAN)) {
+	if (!flag_get(FIRESTORM_SAID_FLAG) && talk_start(firestorm_words(run.layer_seed, cross_trick(GAME_FIRESTORM)), FACE_MEGAMAN)) {
 		flag_set(FIRESTORM_SAID_FLAG);
 		return;
 	}

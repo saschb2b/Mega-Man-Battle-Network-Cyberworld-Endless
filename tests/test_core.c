@@ -2081,6 +2081,18 @@ static void test_route_reads(void) {
 	Run before = run;
 	char what[96];
 	for (unsigned h = 0; h < HOLDS_LOOKOUTS << 1; ++h) check_route_read("an act's fork, the second layer", fork_words(h, false, FORK_PAD));
+	/* (the areas' games with the Cross for each, cross_tricks.h) */
+	run.form = RUN_FORM_CROSS;
+	for (int navi = 1; navi <= RUN_CROSS_NAVIS; ++navi) {
+		run.cross_held = (uint16_t)(1u << (navi - 1));
+		static const unsigned games[] = { HOLDS_LOOKOUTS, HOLDS_KITCHEN, HOLDS_FIRE };
+		for (int g = 0; g < 3; ++g) {
+			check_talk("a fork's read with a Cross for it", fork_words(games[g], false, FORK_PAD));
+			check_route_read("an act's fork, a Cross for its game", fork_words(games[g], false, FORK_PAD));
+			check_route_read("Lan's HP, a Cross for the way's game", fork_words(games[g], false, FORK_PORTAL));
+		}
+	}
+	run = before;
 	check_route_read("an act's fork, a dark layer", fork_words(0, true, FORK_PAD));
 	check_route_read("an act's fork, the Glitch layer", glitch_way_words());
 	check_route_read("an act's fork, Crosstalk", fork_radio_words());

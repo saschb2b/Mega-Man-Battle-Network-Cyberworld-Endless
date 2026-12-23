@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Games for a layer's floor"
-description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen and Robot Control's firestorm as built, the others as refined and what was cut."
+description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen and Robot Control's firestorm as built, the trick each Link Navi's Cross adds, the others as refined and what was cut."
 tags: [game, design, events, world, story]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:33:31Z }
 sources:
@@ -321,17 +321,35 @@ MegaMan wears their Crosses, and [the obstacles](../world/level-design/link-navi
 already ask which ones he has. **So the floor asks too.** Everybody can
 play every game. Having the Cross adds a trick.
 
-| Cross | The trick |
-| --- | --- |
-| EraseCross | A beside a lookout deletes him. No shout, no battle, no pay |
-| ElecCross | His light never shrinks |
-| SlashCross | Longer on the clock |
-| HeatCross | Walks through the fire |
-| ChargeCross | The train's engine glows in half the time |
+| The game | Gregar's | Falzar's | The trick |
+| --- | --- | --- | --- |
+| Lookouts | EraseCross | DustCross | A beside one deletes him. No shout, no battle, no pay |
+| Vegetables | SlashCross | TomahawkCross | Half as long again on the clock |
+| Firestorm | HeatCross | SpoutCross | Walks through the fire |
+| The dark | ElecCross | | His light never shrinks. With Sky |
+| The train | ChargeCross | | The engine glows in half the time. With the train |
 
 Now the guardian you picked at a fork changes what you can do on the
 next floors. No path needs one. A Soul run gets the floors without the
-tricks, as it gets the obstacles. Built once three areas have their game.
+tricks, as it gets the obstacles.
+
+A trick is one more thing to choose and takes nothing away. With
+EraseCross you can still walk into a lookout and have the battle, a
+column of his ground and its pay. A HeatCross can still wait behind the
+cube.
+
+You hear about it where it counts. At the pad: "This pad's hot!
+HeatCross time!" Among the lookouts: "Then get me close and hit A,Lan!"
+From the cook: "OH! SLASHCROSS! TAKE YOUR TIME,CHEF!"
+
+Falzar's Navis had classes of their own on the other cartridge, which
+isn't in the project. Here each stands beside the one who does the same
+work: an axe chops too, water is the end of a fire, and somebody has to
+take out the trash.
+
+`src/layer/cross_tricks.c` is the table, by the Crosses the run holds
+right now, spares on the Forms screen among them. A lookout deleted this
+way goes in BN6's own bursts.
 
 ## The train
 
@@ -412,7 +430,8 @@ ended on:
    crossed without one. **Built.**
 2. The haunted net and the other areas' games. Yes, by area.
 3. The train. A way on, after the areas.
-4. A Cross as its Navi's class. Yes, a trick and never a key.
+4. A Cross as its Navi's class. Yes, a trick and never a key. **Built**
+   for the three areas that have their game.
 5. What follows you, for the rest of a cycle. With the haunted net.
 6. The mirror. After the areas. What its fight pays is still open.
 7. The two babies. Cut by the owner's own measure, above.
@@ -422,4 +441,5 @@ week's dive has none of these games. Green's vegetables stand in for the
 Recovery Mr. Prog's patch, a third of max HP each, and its homepage has
 them too. The storm's three warnings, a twentieth of max HP for a burn,
 and a cube that is always the answer. Home's ROUTE rows name each area's
-game, and leave out what every way there has.
+game, and leave out what every way there has. Falzar's Crosses share
+the tricks of Gregar's.

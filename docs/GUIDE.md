@@ -1133,12 +1133,14 @@ bracket on the floor is his look. Stay in it too long and he comes at
 you. Go through while he looks away, or walk up to him from any other
 side: the battle is the same, but part of his ground is yours. He's gone
 after it. A SneakRun hides you from all of them for as long as it lasts.
+With EraseCross or DustCross, press A right beside one: he's gone, and
+there is no battle.
 
 Robot Control Comp catches fire. When you come near a steel cube the
 floor turns red and embers fly in from one side: the flames come from
 there. Get to the other side of the cube and stay behind it until the
 floor is itself again. A flame takes a little of your HP and the fire is
-over. Each cube has one.
+over. Each cube has one. HeatCross and SpoutCross walk right through.
 
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
@@ -1331,7 +1333,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | NaviCust vendor (a pink navi), on every act's middle layer | NaviCust programs and a rare chip, for BugFrags |
 | Chip Trader | Three chips in, one out |
 | BugFrag Trader | The game's BugFrag trades |
-| Recovery Mr. Prog | Restores HP. In Green he has two vegetables instead: press A in front of one and then the six keys it shows, before the clock runs out. Every key you get heals MegaMan a little, all six a third of his HP |
+| Recovery Mr. Prog | Restores HP. In Green he has two vegetables instead: press A in front of one and then the six keys it shows, before the clock runs out. Every key you get heals MegaMan a little, all six a third of his HP. SlashCross and TomahawkCross have longer |
 | Server | A strong virus signal: an optional harder battle that pays your pick of three better chips or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
