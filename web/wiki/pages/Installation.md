@@ -1,6 +1,6 @@
 ---
 title: Installation
-summary: How Cyberworld Endless gets onto each of its fourteen systems: the file to take, where the ROM goes and what differs.
+summary: How Cyberworld Endless gets onto each of its fourteen systems: the file to take, where the ROMs go and what differs.
 categories: Systems, Setup
 sources: docs/GUIDE.md, docs/code/platforms.md, docs/code/builds.md, docs/engine/updates.md, web/download/index.html
 redirects: Install
@@ -13,14 +13,14 @@ hatnote: For the ROM files themselves, see [[ROMs]]. For building the game from 
 ## What every install needs
 
 - **The system's file.** Every release carries all of them on its [releases page](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases). The site's [download page](site:download/) leads with the system it is visited from and lists every other. All of them are free.
-- **The ROMs.** Bring unmodified US copies of BN6 Cybeast Gregar, [[Battle_Network_5|BN5 Double Team DS]] and [[Battle_Network_4|BN4 Red Sun or Blue Moon]]. File names do not matter. The game checks the contents.
+- **The ROMs.** Bring unmodified copies of BN6 Cybeast Gregar, [[Battle_Network_5|BN5 Double Team DS]] and [[Battle_Network_4|BN4 Red Sun or Blue Moon]], each from the USA or Japan. File names do not matter. The game checks the contents.
 - **Custom firmware on the consoles.** A game that runs and patches another game's ROM cannot be a signed title, so on Nintendo's and Sony's systems homebrew is the only way.
 
-A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its first start, where the files are chosen. A handheld or a console has a folder the ROM is copied into, and also looks where its players keep GBA games.
+A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its first start, where the files are chosen. A handheld or a console has a folder the ROMs are copied into, and also looks where its players keep GBA and DS games.
 
 ## Computers
 
-| System | File | The ROM | What differs |
+| System | File | The ROMs | What differs |
 | --- | --- | --- | --- |
 | [[Windows]] 10 or 11, 64-bit | `cyberworld-endless-windows-x64-setup.exe` (installer) or `cyberworld-endless-windows-x64.zip` | The ROMs screen; found in Downloads | Not signed: **More info**, **Run anyway**. The installer's copy updates itself |
 | [[macOS]] 11 or newer | `cyberworld-endless-macos.dmg` | The ROMs screen; found in Downloads | Not notarized: **Open Anyway** in System Settings |
@@ -28,10 +28,10 @@ A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its 
 
 ## Handhelds
 
-| System | File | The ROM | What differs |
+| System | File | The ROMs | What differs |
 | --- | --- | --- | --- |
 | [[Steam_Deck]] | `cyberworld-endless.flatpak` | EmuDeck's or RetroDECK's folders, or Downloads | Added to Steam with one command; 5x in Gaming Mode |
-| A handheld with [[PortMaster]] (AmberELEC, ArkOS, Knulli, muOS, ROCKNIX and more) | `cyberworld-endless-portmaster.zip` | `ports/cyberworld/rom/` or `gba/` | Fills the screen; updates itself |
+| A handheld with [[PortMaster]] (AmberELEC, ArkOS, Knulli, muOS, ROCKNIX and more) | `cyberworld-endless-portmaster.zip` | `ports/cyberworld/rom/`, or `gba/` and `nds/` | Fills the screen; updates itself |
 | [[New_3DS]], New 3DS XL, New 2DS XL (Luma3DS) | `cyberworld-endless.cia`, a HOME Menu title FBI installs from a QR code, or `cyberworld-endless.3dsx` for the Homebrew Launcher | `sdmc:/3ds/cyberworld-endless/rom/` | The bottom screen is the PET; 3D depth; no [[NetBattles]] |
 | [[Nintendo_Switch]] (Atmosphère) | `cyberworld-endless.nro` | `sdmc:/switch/cyberworld-endless/rom/` | Started from the Homebrew Menu, opened over a game |
 | [[PS_Vita]], PS TV (HENkaku or h-encore) | `cyberworld-endless.vpk` | `ux0:data/cyberworld-endless/rom/` | Closing it ends it at once |
@@ -39,21 +39,21 @@ A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its 
 
 ## Consoles
 
-| System | File | The ROM | What differs |
+| System | File | The ROMs | What differs |
 | --- | --- | --- | --- |
 | [[PS4]] (GoldHEN) | `cyberworld-endless.pkg` | `/data/cyberworld-endless/rom/` or a USB drive | Sends no statistics; does not look for updates |
 | [[PS5]] (jailbroken, ShadowMountPlus) | `cyberworld-endless-ps5.zip` | `/data/cyberworld-endless/rom/` or a USB drive | A native app; the touchpad is SELECT |
 
 ## Phones and tablets
 
-| System | File | The ROM | What differs |
+| System | File | The ROMs | What differs |
 | --- | --- | --- | --- |
 | [[Android]] 5 or newer | `cyberworld-endless.apk` | The ROMs screen: the folder the ROMs are in | Touch controls, the PET on a second screen and updates from the download page |
 | [[iPhone_and_iPad]], iOS 14 or newer | SideStore's or AltStore Classic's source, `altstore-source.json`; or `cyberworld-endless.ipa` | The ROMs screen: a folder in Files | Installed with the player's own Apple ID, renewed every seven days |
 
 ## Browser
 
-| System | File | The ROM | What differs |
+| System | File | The ROMs | What differs |
 | --- | --- | --- | --- |
 | A current [[Browser|browser]], a phone's too | None: [the player](site:play/) | The player's cartridge slots; kept in the browser's storage | Nothing to install; never uploads anything |
 

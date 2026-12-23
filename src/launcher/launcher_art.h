@@ -1,32 +1,12 @@
-/* The launcher's pictures (launcher_art.c), drawn here in the colours of
- * Gregar's PET (second_frame.h, tools/site_art.py): a cartridge's shell,
- * its label in its game's colours with the game's own face read from its
- * ROM as the screen is drawn (never kept in a file), the open spot a
- * cartridge goes in, the buttons and the small plates on them. */
+/* The launcher's small pictures (launcher_art.c), drawn here in the colours
+ * of Gregar's PET (pet_look.h, tools/site_art.py): the plus of an open
+ * spot, the cursor, the buttons and the small plates with a word. */
 #ifndef CW_LAUNCHER_ART_H
 #define CW_LAUNCHER_ART_H
 
 #include <SDL.h>
 #include <stdbool.h>
 
-/* A cartridge's sizes, in canvas pixels: compact where three stand side
- * by side on a small screen, small, large where there is room */
-enum { CART_COMPACT, CART_SMALL, CART_LARGE, CART_SIZES };
-#define CART_COMPACT_W 70
-#define CART_COMPACT_H 48
-#define CART_W 92
-#define CART_H 58
-#define CART_LARGE_W 112
-#define CART_LARGE_H 72
-int art_cart_w(int size);
-int art_cart_h(int size);
-
-/* Cartridge `slot` (launcher_text.h's SLOT_*) in `r`, of `size`
- * (CART_*); `flash` (0-255) a white over its label, just in */
-void art_cartridge(int slot, SDL_Rect r, int size, int flash);
-/* An open spot of a cartridge's size: a recess with its outline in dashes,
- * marching by `phase`, gold where the cursor is (`lit`) */
-void art_open_spot(SDL_Rect r, int phase, bool lit);
 /* A plus 9 x 9 round (cx, cy) */
 void art_plus(int cx, int cy, SDL_Color c);
 /* The cursor's frame round `r`, its light coming and going with `t` */

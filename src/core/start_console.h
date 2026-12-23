@@ -31,8 +31,8 @@ static inline void console_log(const char *path) {
 	if (freopen(path, "a", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
 }
 /* The ROM: --rom-dir's, else the game's own rom folder, then where the
- * console's players keep GBA ROMs; `msg` where there is none. BN5's
- * beside it, or in those folders */
+ * console's players keep GBA and DS ROMs; `msg` where there is none. BN5's
+ * and BN4's beside it, or in those folders */
 bool console_rom(const char *rom_dir, char *msg, size_t n);
 #ifdef __PSP__
 /* The command line a PSP's start has not: args.txt's words beside the

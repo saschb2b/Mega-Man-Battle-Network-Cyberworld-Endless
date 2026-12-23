@@ -65,7 +65,8 @@ NEEDS=..., GUARDS=..., KNOWN=..., ROMS=...)} (tests/scenarios/routes.py: a scena
 In a START and in COMMANDS, {dir} is the game's own folder (a second data
 folder, a HOME for its Downloads), {roms} the folder of BN6's ROM and its
 NEEDS, and {bn6}, {bn5}, {bn4} a ROM's file alone in a folder, {wrong} a
-.gba that is none of the games' and {zip} an archive, to drop on the ROMs
+.gba that is none of the games', {gba5} one that is BN5's for the GBA,
+{short5} a Double Team DS cut short and {zip} an archive, to drop on the ROMs
 screen, {damaged} a .cwsave cut short, to drop on the title, and {update}
 the address of a made-up newer version's update.json, served here while
 the scenarios play (CYBERWORLD_UPDATE_URL={update}). ROMS names the files
@@ -117,8 +118,10 @@ BN6 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
 EDITIONS = {'5e017c803ddc768efb8010314b46bc17e9757f71': 'bn4', '7efe1b77c39b58e1400af5392bec313003fa7861': 'bn4',
             'c4302ada1ff652c740dff51df6dec801fd5b7854': 'bn4', '91c0e8cbab2b1887e73f9f0275514965f51f29b8': 'bn5',
             '48472efa4657db47cd3b6d146d9fe9fe730c4439': 'bn6'}
-# (files that are no ROM of the games', made here: a .gba whose header names another game, an archive)
+# (files that are no ROM of the games', made here: a .gba whose header names another game, one that names BN5's GBA edition,
+# a .nds with Double Team DS's header and no more, an archive)
 MADE = {'wrong': ('wrong.gba', bytes(0xAC) + b'ZZZZ' + bytes(0x1000)), 'zip': ('rom.zip', b'PK\x05\x06' + bytes(18)),
+        'gba5': ('bn5.gba', bytes(0xAC) + b'BRKE' + bytes(0x1000)), 'short5': ('bn5.nds', bytes(0x0C) + b'A5TE' + bytes(0x1000)),
         'damaged': ('damaged.cwsave', b'CWSAVE1\n' + bytes(64))}   # (and saves cut short, for SAVES to refuse)
 EACH = os.path.join(WORK, '.roms', 'each')   # every file a scenario may name: {bn6}, {wrong}
 

@@ -28,13 +28,12 @@ const char *launcher_word(LauncherWord w);
 
 /* A cartridge's names: on its open spot ("BN6"), under it ("Cybeast
  * Gregar (USA)", brief where three stand side by side, "Gregar (USA)",
- * and the least a narrow screen shows, "DS (USA)"), on its label (one
- * line, or two on a large one; "" for an open spot's) */
+ * and the least a narrow screen shows, "DS (USA)"), and on the read-only
+ * check (its name's two lines, then its file's kind, ".nds") */
 typedef enum { CAPTION_FULL, CAPTION_BRIEF, CAPTION_LEAST, CAPTIONS } CaptionSize;
 const char *slot_short(int slot);
-const char *slot_check_line(int slot, int line);
 const char *slot_caption(int slot, CaptionSize size);
-const char *slot_label(int slot, int line, bool large);
+const char *slot_check_line(int slot, int line);
 
 /* The cursor's note and the results of a whole selection. */
 void note_slot_empty(int slot, unsigned kind, char *out, size_t n);

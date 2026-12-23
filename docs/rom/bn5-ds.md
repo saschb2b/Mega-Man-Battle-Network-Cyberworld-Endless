@@ -55,7 +55,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`322dc208460312fbc9382d714732f76b3d5bf103` before exposing it. The
+`36c33b5f6f9c956467397266dce905782279f4c6` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 **Both teams' cards.** A match somewhere in the file does not establish
@@ -99,7 +99,9 @@ digest. A new ROM revision needs its own checks.
 | `BN5_DS_OTENKO_SPRITE` | Find Team Colonel sprite 3:49 by its complete bytes at DS file offset `0x605200`. | Follow `BN5_DS_VIEW_LISTS` to list 3, entry 0x49 in the view. Compare all `0x689` bytes at `0x3264E4` with that file range and the reference. |
 | Palettes for LeaderR and ChaosL | DS card field +38 in units of 16 bytes from `card_clt.bin` at `0xB7CC00` gives `0xB7EF40` and `0xB7EF60`. The original GBA pointers refer to RAM. | Follow prepared pointers at `0x217AC` and `0x217D8` to `0x735D84` and `0x735DA4`. Compare each 32-byte palette with the DS bank. |
 | `BN5_DS_CARD_PIX`, `BN5_DS_VIEW_PICTURE` | The allocation entry for `card_pix.bin` starts at `0xB7F400`. IDs 315–317 give picture 157 (record +36 in 16-byte units), used at view offset `0x731B64`. | Read that field in all three DS records and compare each 1,344-byte picture with the view. Their different DS picture is intentional. |
-| Names, faces and panels | `BN5_DS_UPPER_NAMES` at view offset `0x540000` leaves room for the longer bank from `0x132700`. The browser reads Colonel's `face95.bin` at `0x46FE00` and the game follows its relocated pointer. Panel tiles come from `bfpix_LZ.bin` at `0x2DB400`. | Check the upper names through `xrom_bn5_archive`, the face through the launcher and the 26,944 panel bytes after the four-byte inner header. The shared battle archives expand three abbreviations at ids 68, 192 and 218. |
+| `BN5_DS_TITLE`, `BN5_DS_TITLE_MAP`, `BN5_DS_TITLE_PAL`, `BN5_DS_TITLE_BYTES` | The title's picture is three files: `data/rom_usa/a/title.bin` (48,704 bytes, 761 tiles in 256 colours, not packed) at `0x1692C00`, `title00.srn` (a 32 × 24 map) at `0x169EE00` and `title00.clt` (256 colours) at `0x169EC00`. Twin Leaders has them in `data/rom/a/` at `0x99A400` (48,768 bytes), `0x9A6600` and `0x9A6400`. The view keeps them at `0x126E00`, `0x132E80` and `0x132C80`, which neither team's layout uses. | `tools/bn5_ds.py` compares each file with the view in either edition. Drawn, they are the edition's own title, which the ROMs screen prints on [its card](graphics.md). |
+| `BN5_DS_CODE`, `BN5_DS_LOGO_SUM` | A DS card's header has its game code at `0x0C`, inside what is the title in a GBA cartridge's, and at `0x15C` the checksum of the logo before it, `0xCF56`. `rom_code` tells BN5's card by the code whatever the file's size, and `rom_find` passes over any other DS game by the checksum. | Read both in either edition: `A5TE` or `A5TJ`, then `56 CF`. The seven GBA ROMs at hand have `0x1004` or `0xE00F` there. |
+| Names, faces and panels | `BN5_DS_UPPER_NAMES` at view offset `0x540000` leaves room for the longer bank from `0x132700`. Colonel's face is `face95.bin` at `0x46FE00`, which the game follows by its relocated pointer. Panel tiles come from `bfpix_LZ.bin` at `0x2DB400`. | Check the upper names through `xrom_bn5_archive`, the face by its pointer in list 8 and the 26,944 panel bytes after the four-byte inner header. The shared battle archives expand three abbreviations at ids 68, 192 and 218. |
 | `BN5_DS_SDAT`, `BN5_DS_SOUND_BYTES` | `sound_data.sdat` starts at `0xFBEC00`. Its FAT at the relative offset in +32 gives size and location for each SSEQ, bank and wave archive. Stage through file 207's end, `0x3AB090` bytes. | Follow sequence ids 1 through `BN5_DS_LAST_MUSIC` (41). Id 10 shares file 1. For each id above 10, subtract one to get the file id. The normal bank and waves are files 123 and 206, the credits' 124 and 207. The [songs' records and the driver that plays them](ds-sound.md) have a page of their own. |
 | `BN5_DS_SONGS` to `BN5_DS_SEQ_END`, `BN5_DS_SAMPLES` to `BN5_DS_SAMPLES_END` | Two gaps between the mapped resources, `[0x140000,0x1C9800)` for the table, instruments and sequences and `[0x760000,0x7E0000)` for PCM. | Check the 41 music headers and track addresses with the tool, then run each through the [music player](../multirom/music.md). All 41 produced samples and reached a loop or ended within 9,000 frames. |
 | `BN5_DS_SFX_ARCHIVE`, `BN5_DS_SFX_BANK`, `BN5_DS_SFX_WAVES` | SDAT file 41 is the SSAR at relative offset `0x389C0`. Bank 0 uses file 42 at `0x3E6A0`, its wave archive file 125 at `0x42700`. | Read the INFO offset at SDAT +24, then the first entries of tables 1, 2 and 3. Follow those file IDs through the FAT. The bank's halfword at INFO entry +4 selects wave archive 0. |
@@ -449,13 +451,13 @@ reads them as if they came from there.
 
 | Table | What it says | How to check it |
 | --- | --- | --- |
-| `jp_piece` | 108 runs equal in both files: this one's offset, the USA one's, bytes | Compare the two files at both offsets. |
+| `jp_piece` | 110 runs equal in both files: this one's offset, the USA one's, bytes | Compare the two files at both offsets. |
 | `jp_words` | 15 texts of its own, each at the view's place for the USA text: names, descriptions, the missions' words, the L view's and the tally, and the Darkloids' lines | Find the archive in the filename table (`chipname0.msg` and its like) and compare it string by string. |
 | `jp_table` | Three tables of offsets into those texts, raised from one entry on where a text's upper half moved | Follow the last entry to its string. |
-| `jp_half` | 45 halfwords of the view that no run brings | Follow each to its routine or record in Team Colonel. |
+| `jp_half` | 50 halfwords of the view that no run brings | Follow each to its routine or record in Team Colonel. |
 | `BN5_DS_JP_SDAT`, `BN5_DS_JP_SOUND_BYTES`, `BN5_DS_JP_BANKS`, `BN5_DS_JP_VOICE_COUNT` | `sound_data.sdat` at `0x11FA600`, `0x34F270` bytes through music bank 2's waves, 84 banks and 273 voice calls | Read the SDAT header as above. |
 
-The prepared view, SHA-1 `02f4de8881aed23965e40ee27761a1bc89be5658`, is the
+The prepared view, SHA-1 `bad9f52dd903c62fb4ef497715e235d85055711b`, is the
 USA one but for the texts, the sprites with the Liberation banners' and L
 view's words and each chip's place in the alphabet. `python3 tools/bn5_ds.py TWIN_LEADERS.nds`
 checks maps, the boards' pieces and sprites, the portraits, all 482 code ranges,

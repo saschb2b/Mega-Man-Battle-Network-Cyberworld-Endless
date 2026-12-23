@@ -1,5 +1,5 @@
 /* Rockman EXE 4 Blue Moon (B4BJ) at the addresses of the USA edition, for what the engine reads. See docs/rom/japan.md. Places, lengths and operands only. */
-/* view: 9b1cc66419c7a35451bed5447b60113b0a4ae3cc (its SHA-1, tools/rom_jp.py check) */
+/* view: 5e08c1394f2064b96025ff4ceb9e854c7c98a5a8 (its SHA-1, tools/rom_jp.py check) */
 /* the cartridge's place, the USA build's, the length */
 static const uint32_t bn4bm_part[][3] = {
 	{0x0,0x0,0x41E}, {0x422,0x42A,0xA58}, {0xE7A,0xE86,0x4CC}, {0x1356,0x1376,0x4DB8}, {0x612C,0x6148,0x2E}, {0x6170,0x6194,0xDAE},
@@ -62,7 +62,7 @@ static const uint32_t bn4bm_part[][3] = {
 	{0x6FD876,0x6FDB64,0x3A}, {0x6FD8CE,0x6FF112,0x36}, {0x6FD966,0x6FFA76,0x1AC2}, {0x6FF522,0x701612,0x5C6}, {0x6FFBE2,0x701CB2,0xAA},
 	{0x700CD0,0x702F1C,0x62A}, {0x7015DA,0x703856,0x32}, {0x7019BC,0x703CD4,0x6C40}, {0x70881C,0x70AB14,0x3D08C}, {0x7459D4,0x747CCC,0x998},
 	{0x74636C,0x748708,0x4E0}, {0x747C4C,0x74A274,0x908}, {0x749A28,0x74C670,0x2449}, {0x74BE71,0x74F800,0x2F7}, {0x74C168,0x74EACC,0xD34},
-	{0x7F739C,0x7F739C,0x8C64},
+	{0x7D976C,0x7D976C,0x46D0}, {0x7F739C,0x7F739C,0x8C64},
 };
 /* halfwords that only look like a call */
 static const uint32_t bn4bm_call_skip[] = {
@@ -1421,7 +1421,7 @@ static const uint32_t bn4bm_half[][2] = {
 	{0x74C86E,0x3461},
 };
 const RomJp rom_jp_bn4bm = {
-	.part = bn4bm_part, .parts = ROWS(bn4bm_part), .mapped = 322, .code_end = 0x130000, .ptr_end = 0x220000,
+	.part = bn4bm_part, .parts = ROWS(bn4bm_part), .mapped = 323, .code_end = 0x130000, .ptr_end = 0x220000,
 	.call_skip = bn4bm_call_skip, .call_skips = ROWS(bn4bm_call_skip),
 	.ptr_skip = bn4bm_ptr_skip, .ptr_skips = sizeof bn4bm_ptr_skip, .ptr_odd = bn4bm_ptr_odd, .ptr_odds = sizeof bn4bm_ptr_odd,
 	.ram = bn4bm_ram, .rams = sizeof bn4bm_ram, .ram_edge = 0x0, .ram_low = 0x0, .ram_high = 0x0,

@@ -165,7 +165,7 @@ is the first that looks: install it by hand once, as before.
 ### The ROMs screen
 
 Add the three ROMs together or one at a time, in any order. Each slot takes the first
-verified cartridge for that game. Double Team DS has a purple label. BN4 is red for Red Sun and blue for Blue Moon.
+verified ROM for that game. BN6 and BN4 stand there as Game Boy Advance cartridges and BN5 as a DS card.
 A check mark means the file passed its SHA-1 check. File names do not matter.
 
 On systems without a file picker, **ROM CHECK** shows which cartridges
@@ -184,8 +184,8 @@ replace that file with one the slot shows, the USA or the Japanese version.
 - **Steam Deck or Linux without a file chooser.** Put your files in
   Downloads. The screen checks again every few seconds, or use **SCAN
   AGAIN**. The desktop builds also check their own `rom` folder and common
-  GBA folders, including EmuDeck's and RetroDECK's. The games can be in
-  different folders. On Linux the chooser uses `zenity` or `kdialog`.
+  GBA and DS folders, including EmuDeck's and RetroDECK's. The games can be
+  in different folders. On Linux the chooser uses `zenity` or `kdialog`.
 - **Android, iPhone or iPad.** Choose **ADD FOLDER** to remember a folder
   for later starts, or **ADD FILES** to select several ROMs.
   Extract ZIPs first. On Android, use **ADD FILES** for ROMs directly in
@@ -211,8 +211,8 @@ over, checked. On a handheld's **ROM CHECK** press A.
 
 If you add BN4 or BN5 first, it stays ready while you find BN6. A wrong
 edition or damaged file leaves the good ones in place. **PLAY** appears
-when all three slots are ready. Each cartridge shows its game's face, drawn
-from your ROM.
+when all three slots are ready. Each label is its game's own title picture,
+read from your ROM.
 
 Later starts go straight to the game. If a ROM is missing, the screen
 opens again so you can replace it before starting or continuing a run.
@@ -319,12 +319,13 @@ software:
    choose **Add to Steam**.
 3. Return to Gaming Mode: the game is in your library under **Non-Steam**,
    and Steam hands the Deck's controls to it as a gamepad.
-4. The ROM: with EmuDeck or RetroDECK there is nothing to do. The game looks
-   in `Emulation/roms/gba` and `retrodeck/roms/gba`, on the Deck and on its
-   SD card, finds the ROM by its contents and keeps a copy of its own.
-   Otherwise put the `.gba` or `.nds` file, or its `.zip`, into Downloads: the ROMs screen
-   finds it within a few seconds, in Gaming Mode too, which has no file
-   chooser. Or choose it there in Desktop Mode.
+4. The ROMs: with EmuDeck or RetroDECK there is nothing to do. The game looks
+   in the `gba` and `nds` folders of `Emulation/roms` and `retrodeck/roms`,
+   on the Deck and on its SD card, finds the ROMs by their contents and keeps
+   copies of its own. Otherwise put the `.gba` and `.nds` files, or their
+   `.zip`s, into Downloads: the ROMs screen finds them within a few seconds,
+   in Gaming Mode too, which has no file chooser. Or choose them there in
+   Desktop Mode.
 
 The AppImage works too: right-click it, **Properties**, **Permissions**,
 **Is executable**, and start it once in Desktop Mode. It offers to add
@@ -428,9 +429,9 @@ Android device, take that system's download from the table above.
 2. Copy `cyberworld/` and `Cyberworld Endless.sh` into the handheld's
    `ports` folder, where PortMaster keeps its ports (on ROCKNIX:
    `/storage/roms/ports/`).
-3. Leave the ROMs in the `gba` folder next to `ports`, or copy them into
-   `ports/cyberworld/rom/`. The game checks both folders, starting with
-   its own. File names do not matter.
+3. Leave the ROMs in the `gba` and `nds` folders next to `ports`, or copy
+   them into `ports/cyberworld/rom/`. The game checks its own folder first,
+   then those two. File names do not matter.
 4. Refresh the game list and start **Cyberworld Endless**.
 
 The first start records the game's boot once, which takes a few seconds.
@@ -461,11 +462,10 @@ same game for the Homebrew Launcher (`sdmc:/3ds/`).
   press START to refresh it and A to open it. Choose `cyberworld-endless.cia`
   and confirm. When the queue finishes, start the game from the HOME Menu.
 
-Put your ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where you
-keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any file
-name works. Double Team DS goes beside it, or in any of those folders,
-and BN4's the same way: the 3DS reads both (one of them, BN5's
-first, until 0.24.0).
+Put your three ROMs in `sdmc:/3ds/cyberworld-endless/rom/`, or leave them
+where you keep GBA and DS games (`sdmc:/roms/gba/`, `sdmc:/roms/nds/`,
+`sdmc:/roms/`, `sdmc:/gba/`, `sdmc:/nds/`). They can be in different
+folders, and any file name works.
 The first NEW GAME boots BN6 once, about 15 seconds of black
 screen. The bottom screen is the PET beside the game, framed like BN6's
 own PET screens, with HP, Zenny and BugFrags; on the net it shows the
@@ -490,10 +490,10 @@ card and start it from the Homebrew Menu. Open the Menu by holding R while
 you start a game, which gives the game a title's whole memory; from the
 Album it runs with less.
 
-Put your ROM in `sdmc:/switch/cyberworld-endless/rom/`, or leave it where
-you keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any
-file name works. BN5's and BN4's go beside it, or in
-any of those folders. The GBA's buttons are on the Switch's buttons of the same names,
+Put your three ROMs in `sdmc:/switch/cyberworld-endless/rom/`, or leave
+them where you keep GBA and DS games (`sdmc:/roms/gba/`, `sdmc:/roms/nds/`,
+`sdmc:/roms/`, `sdmc:/gba/`, `sdmc:/nds/`). They can be in different
+folders, and any file name works. The GBA's buttons are on the Switch's buttons of the same names,
 Plus for START and Minus for SELECT. Online is as everywhere, NetBattles
 included. [switch/README.md](../switch/README.md) has the rest.
 
@@ -503,10 +503,10 @@ On a PlayStation Vita or PlayStation TV with custom firmware (HENkaku or
 h-encore), copy `cyberworld-endless.vpk` to the memory card and install it
 from VitaShell; the game gets its bubble on the home screen.
 
-Put your ROM in `ux0:data/cyberworld-endless/rom/`, or leave it where you
-keep GBA games (`ux0:roms/gba/`, `ux0:roms/`, `ux0:data/gba/`): any file
-name works. BN5's and BN4's go beside it, or in any of
-those folders. Cross is the GBA's A and Circle its B; a touch on the front screen shows
+Put your three ROMs in `ux0:data/cyberworld-endless/rom/`, or leave them
+where you keep GBA and DS games (`ux0:roms/gba/`, `ux0:roms/nds/`,
+`ux0:roms/`, `ux0:data/gba/`). They can be in different folders, and any
+file name works. Cross is the GBA's A and Circle its B; a touch on the front screen shows
 the touch controls. Closing the game from the LiveArea ends it at once, so
 a run goes on from its last checkpoint. Online is as everywhere.
 [vita/README.md](../vita/README.md) has the rest.
@@ -536,10 +536,10 @@ On a PS4 with GoldHEN, install `cyberworld-endless.pkg` from its Package
 Installer; a PS5 that installs PS4 packages (etaHEN) takes the same
 package. The game gets its tile on the home screen.
 
-Put your ROM in `/data/cyberworld-endless/rom/` on the internal drive
-(GoldHEN's FTP reaches it), or leave it on a USB drive (`roms/gba/`,
-`gba/` or the drive's top): any file name works. BN5 Double Team DS's and
-BN4's go beside it, or in any of those folders. Cross is the GBA's
+Put your three ROMs in `/data/cyberworld-endless/rom/` on the internal
+drive (GoldHEN's FTP reaches it), or leave them on a USB drive (`roms/gba/`,
+`roms/nds/`, `gba/`, `nds/` or the drive's top). They can be in different
+folders, and any file name works. Cross is the GBA's
 A and Circle its B. Online is as everywhere; this build sends no statistics and never
 asks. [ps4/README.md](../ps4/README.md) has the rest.
 

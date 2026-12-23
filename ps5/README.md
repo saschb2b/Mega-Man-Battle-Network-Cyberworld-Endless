@@ -13,12 +13,11 @@ installs PS4 packages can take the PS4 build's PKG instead, ps4/README.md.)
 - From Prospero Store once it lists the game, or by hand: unzip
   `cyberworld-endless-ps5.zip` and copy its `CWEN00001/` folder into
   `/data/homebrew/` (over FTP); ShadowMountPlus registers it.
-- The ROM, Mega Man Battle Network 6: Cybeast Gregar, goes in
-  `/data/cyberworld-endless/rom/`, or stays on a USB drive:
-  `/mnt/usb0/roms/gba`, `/mnt/usb0/gba` or the drive's top. Any file name
-  works. You also need BN5 Double Team DS and BN4 Red Sun or Blue
-  Moon. Put them beside it or in any of
-  those folders. Each can be the USA or the Japanese version.
+- The three ROMs, Mega Man Battle Network 6: Cybeast Gregar, Battle
+  Network 5: Double Team DS and Battle Network 4: Red Sun or Blue Moon, each
+  the USA or the Japanese version, go in `/data/cyberworld-endless/rom/`, or
+  stay on a USB drive: `/mnt/usb0/roms/gba`, `/mnt/usb0/roms/nds`,
+  `/mnt/usb0/gba`, `/mnt/usb0/nds` or the drive's top. Any file name works.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `/data/cyberworld-endless/`, outside the app's folder, so an update
   keeps them; the PS4 build keeps its own there too.

@@ -106,10 +106,10 @@ void console_start(bool data_dir_given) {
 
 bool console_rom(const char *rom_dir, char *msg, size_t n) {
 	if (rom_dir) return rom_find(rom_dir, msg, n);
-	/* (the game's own rom folder, then where Switch players keep GBA ROMs:
-	 * a header check passes over the other games without reading them;
+	/* (the game's own rom folder, then where Switch players keep GBA and DS
+	 * ROMs: a header check passes over the other games without reading them;
 	 * the game's own folder's too where --data-dir gave another) */
-	const char *places[] = { rom_switch, "sdmc:/switch/cyberworld-endless/rom", "sdmc:/roms/gba", "sdmc:/roms", "sdmc:/gba" };
+	const char *places[] = { rom_switch, "sdmc:/switch/cyberworld-endless/rom", "sdmc:/roms/gba", "sdmc:/roms/nds", "sdmc:/roms", "sdmc:/gba", "sdmc:/nds" };
 	return rom_find_in(places, sizeof places / sizeof *places, msg, n);
 }
 #endif

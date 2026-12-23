@@ -10,7 +10,7 @@ infobox:
   種類: 携帯ゲーム機
   ファイル: `cyberworld-endless.cia`（HOMEメニュー）か`cyberworld-endless.3dsx`（Homebrew Launcher）
   必要なもの: Luma3DSを入れたNew 3DS、New 3DS LL、New 2DS LL。CIAにはFBI
-  ROM: `sdmc:/3ds/cyberworld-endless/rom/`、または`sdmc:/roms/gba/`、`sdmc:/roms/`、`sdmc:/gba/`
+  ROM: `sdmc:/3ds/cyberworld-endless/rom/`、または`sdmc:/roms/gba/`、`sdmc:/roms/nds/`、`sdmc:/roms/`、`sdmc:/gba/`、`sdmc:/nds/`
   セーブ: `sdmc:/3ds/cyberworld-endless/`
   オンライン: [[NetBattles|ネットバトル]]以外
   アップデート: `.3dsx`は自分で入れる。CIAはQRコードを出す
@@ -31,7 +31,7 @@ Homebrew Launcherで使うなら、`cyberworld-endless.3dsx`を`sdmc:/3ds/`に�
 
 ## ROMとセーブ
 
-ROMは`sdmc:/3ds/cyberworld-endless/rom/`に置くか、3DSでGBAのゲームをよく置く場所（`sdmc:/roms/gba/`、`sdmc:/roms/`、`sdmc:/gba/`）にそのまま置いておきます。ファイル名は何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、その横か、同じどれかのフォルダへ。ゲームが読んで確かめるぶん、起動が数秒長くなります。
+3本のROMは`sdmc:/3ds/cyberworld-endless/rom/`に置くか、3DSでGBAやDSのゲームをよく置く場所（`sdmc:/roms/gba/`、`sdmc:/roms/nds/`、`sdmc:/roms/`、`sdmc:/gba/`、`sdmc:/nds/`）にそのまま置いておきます。ファイル名は何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、エグゼ6と別のフォルダにあってもかまいません。ゲームが3本を読んで確かめるので、起動に数秒かかります。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`は`sdmc:/3ds/cyberworld-endless/`にあります。
 

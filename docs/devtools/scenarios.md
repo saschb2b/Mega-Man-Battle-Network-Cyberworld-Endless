@@ -124,7 +124,7 @@ puts them in:
 | `{dir}` | the game's own folder under `.build/scenarios/`, new each time: `--data-dir {dir}/other` is a second device's saves, `HOME={dir}` gives the game a Downloads of its own (SAVES writes its file there) and keeps the ROMs screen from finding this machine's ROMs where downloads and front ends keep theirs |
 | `{bn6}`, `{bn5}`, `{bn4}` | a ROM's file, alone in a folder (one dropped with another game's beside it brings that along) |
 | `{roms}` | the folder of BN6's ROM and the scenario's `NEEDS` together |
-| `{wrong}`, `{zip}`, `{damaged}` | files made here: a `.gba` whose header names no game of ours, an archive, a `.cwsave` cut short |
+| `{wrong}`, `{gba5}`, `{short5}`, `{zip}`, `{damaged}` | files made here: a `.gba` whose header names no game of ours, one that names BN5's GBA edition, a `.nds` with Double Team DS's header and no more, an archive, a `.cwsave` cut short |
 | `{update}` | the address of a made-up newer version's `update.json`, which the runner serves on this machine while the scenarios play (`CYBERWORLD_UPDATE_URL={update}`: [The game's own updates](../engine/updates.md)) |
 
 `ROMS` names the files in the game's ROM folder where they are not BN6's

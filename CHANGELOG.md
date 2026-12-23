@@ -36,6 +36,12 @@ Lan's friends come along.
 - **Online with everyone.** Meet, trade and dive in the Net Square across
   regions. A NetBattle needs two players whose three cartridges come from
   the same regions.
+- **Your three cartridges.** The ROMs screen shows BN6 and BN4 as Game Boy
+  Advance cartridges and BN5 as the DS card it is, each with the title
+  picture from your own ROM on it. BN5 used to look like a third Game Boy
+  Advance cartridge. The game looks in `roms/nds` beside `roms/gba` now,
+  so Double Team DS can stay with your DS games. The browser player has
+  the same three.
 - **The Data Capsule.** News on the map comes up in one small box at the
   top of the screen: the run saved, how far your request is, a new song, a
   new Emblem, a virus on its way to your Den. Then it shrinks back. Press

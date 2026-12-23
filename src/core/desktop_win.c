@@ -129,15 +129,15 @@ bool desktop_choose_path(int kind, const char *title, const char *start, char *p
 /* ---- the ROM where downloads and front ends keep it ---- */
 
 void desktop_rom_folders(DesktopVisit visit, void *ctx) {
-	char places[6][1024];
+	char places[8][1024];
 	int n = 0;
 	PWSTR w = NULL;
 	if (SHGetKnownFolderPath(&FOLDERID_Downloads, 0, NULL, &w) == S_OK && narrow(w, places[n], sizeof places[n])) ++n;
 	CoTaskMemFree(w);
 	const char *home = getenv("USERPROFILE");
 	if (home && *home) {
-		/* EmuDeck's folder, a ROMs folder */
-		static const char *const under[] = { "Emulation/roms/gba", "ROMs/gba", "ROMs", "roms" };
+		/* EmuDeck's folders, a ROMs folder: GBA games, and BN5 with the DS's */
+		static const char *const under[] = { "Emulation/roms/gba", "Emulation/roms/nds", "ROMs/gba", "ROMs/nds", "ROMs", "roms" };
 		for (size_t i = 0; i < sizeof under / sizeof *under; ++i) {
 			snprintf(places[n], sizeof places[n], "%s/%s", home, under[i]);
 			for (char *c = places[n]; *c; ++c)

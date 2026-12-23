@@ -604,7 +604,7 @@ Its table, a row each, split by subsystem; its opening into [ROM data](../rom/ov
 | Talking reach | [Scripts, text and shops](../rom/scripts-and-shops.md) |
 | Map-name label | [Sprites, fonts and pictures](../rom/graphics.md) |
 | Mugshots | [Sprites, fonts and pictures](../rom/graphics.md) |
-| The ROMs screen's faces | [Sprites, fonts and pictures](../rom/graphics.md) |
+| The ROMs screen's faces, now its titles | [Sprites, fonts and pictures](../rom/graphics.md) |
 | MegaMan deleted | [BN6's battles](../rom/battle.md) |
 | Text commands for gifts | [The game's structures, boot and events](../rom/game-state.md) |
 | NaviCust | [The NaviCust](../rom/navicust.md) |

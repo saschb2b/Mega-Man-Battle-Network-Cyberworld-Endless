@@ -249,6 +249,16 @@ def story(gba, ds, view, files, h):
     print(f'The story: {len(LAB[1])} rooms of SciLab, {len(PEOPLE)} of its people\'s sprites and {len(CELS)} cels of the opening, whole')
 
 
+def title(ds, view, files, h):
+    """The title's picture, printed on the card the ROMs screen draws (launcher_label.c), whole in either view, and the
+    header's checksum that tells any DS game (rom.c)."""
+    for name, key in (('title.bin', 'TITLE'), ('title00.srn', 'TITLE_MAP'), ('title00.clt', 'TITLE_PAL')):
+        lo, hi = next(files[f] for f in (f'data/rom_usa/a/{name}', f'data/rom/a/{name}') if f in files)
+        check(view[h[key]:h[key] + hi - lo] == ds[lo:hi], f'title: {name}')
+    check(struct.unpack_from('<H', ds, h['LOGO_SUM'])[0] == 0xCF56, "the header's logo checksum")
+    print('The title: its tiles, map and colours, whole')
+
+
 def chips(gba, ds, files, header):
     h = constants('bn5.h', 'BN5_')
     fields = constants('bn6_chips.h', 'BN6_CHIP_')
@@ -547,6 +557,7 @@ def japan(nds, reference, gba, ds, files, h):
     pieces(gba, ds, view, files, h)
     sprites(gba, ds, view, files, h)
     story(gba, ds, view, files, h)
+    title(ds, view, files, h)
     navis(ds, view, files, h)
     recipes(gba, ds, view)
     b = constants('bn5.h', 'BN5_')
@@ -599,6 +610,7 @@ def main():
     pieces(gba, ds, view, files, h)
     sprites(gba, ds, view, files, h)
     story(gba, ds, view, files, h)
+    title(ds, view, files, h)
     recipes(gba, ds, view)
     prepared(gba, ds, view, files, h)
     sounds(gba, ds, view, h)

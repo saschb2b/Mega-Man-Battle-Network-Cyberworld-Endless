@@ -92,7 +92,14 @@
 #define BN5_DS_HIKARI_SIZE    0x5B1Cu
 #define BN5_DS_MOODS          0x4ADC00u
 #define BN5_DS_MOOD_STEP      0x1A00u
+/* The title's picture (data/rom_usa/a/title.bin, .srn and .clt, a Japanese
+ * cartridge's data/rom/a/): on its card on the ROMs screen */
+#define BN5_DS_TITLE          0x126E00u
+#define BN5_DS_TITLE_BYTES    0xBE80u     /* 762 tiles, the USA one's 761 and a tile of padding */
+#define BN5_DS_TITLE_PAL      0x132C80u
+#define BN5_DS_TITLE_MAP      0x132E80u   /* 32 x 24 */
 #define BN5_DS_CODE          0x0Cu
+#define BN5_DS_LOGO_SUM      0x15Cu  /* the logo's checksum, 0xCF56 on every DS card */
 #define BN5_DS_ARM9          0x20u
 #define BN5_DS_ARM9_RAM       0x28u  /* ARM9 load address, used by the chip icons */
 #define BN5_DS_ARM9_SIZE     0x2Cu

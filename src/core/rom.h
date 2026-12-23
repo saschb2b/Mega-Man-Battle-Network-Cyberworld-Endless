@@ -169,7 +169,11 @@ typedef struct {
 	uint32_t battle_bgs, battle_bg_anims, battle_bg_scroll;   /* its battle backgrounds' tables, as BN6's */
 	uint32_t map_enters, map_anims;         /* its internet map groups' EnterMapGroup and LoadGFXAnims routines, as BN6's */
 	const char *tag;                        /* its short name for the player ("BN5"): used by the ROM picker and logs */
-	uint8_t face;                           /* the mugshot (sprite list 8) on its cartridge in the launcher (docs/rom/) */
+	struct {                                /* its title picture, printed on its cartridge in the launcher (docs/rom/) */
+		uint32_t tiles;                     /* 8bpp: LZ77, the DS cartridge's plain */
+		uint32_t map;                       /* 32 tiles wide */
+		uint32_t pal;
+	} title;
 	uint8_t prelude_song;                   /* the song its scenes play before a boss's fight: a guardian's prelude on its areas (docs/multirom/) */
 	uint8_t bg_words;                       /* its backgrounds' records (BGAnimData), in words: 0 BN6's 7; BN4's 9, a buffer after its tiles
 	                                         * and after its map (src/gfx/xbackdrop.c) */
@@ -218,13 +222,16 @@ int xrom_find(const char *dir);
 bool xrom_load(const char *path);
 /* The extra ROM a cartridge header's game code (4 characters) names, -1 for none */
 int xrom_of_code(const char *code);
+/* The game code in a cartridge's header (0xB0 bytes): BN5's DS card's in
+ * its place, else where a GBA cartridge has it */
+const char *rom_code(const uint8_t *head);
 /* The exact edition (and digest) of a four-byte game code, NULL if unknown. */
 const XRomLayout *xrom_edition(const char *code);
 bool xrom_blue_moon(void);
 /* ... in the folder BN6's ROM was found in. */
 int xrom_find_beside(void);
 /* Extra ROM `xrom`'s layout, read or not (its name, SHA-1, game code,
- * tag, face and copy's name); NULL past the last */
+ * tag, title and copy's name); NULL past the last */
 const XRomLayout *xrom_layout(int xrom);
 /* The net areas: BN6's (0 to NET_AREAS - 1), then the other games' (from
  * NET_AREAS, in XRomId order, XAREAS_MAX at most); NULL for one whose
@@ -232,15 +239,16 @@ const XRomLayout *xrom_layout(int xrom);
  * keeps a loaded area out of ordinary runs. */
 #define XAREAS_MAX 42
 const NetAreaDef *net_area_def(int area);
-/* Looks for a supported ROM in dir (any *.gba). On failure, msg explains why. */
+/* Looks for BN6's ROM in dir (a .gba or .zip), then for the others beside it.
+ * On failure, msg explains why. */
 bool rom_find(const char *dir, char *msg, size_t msglen);
 /* A handheld's folders in order. BN6 and each extra may be in different ones. */
 bool rom_find_in(const char *const *places, size_t count, char *msg, size_t n);
 /* Directory where verified ROM SHA-1 hashes are cached beside the saves so
  * unchanged files skip re-hashing 8 MB per ROM on later starts. */
 void rom_set_cache_dir(const char *dir);
-/* After a rom_find that found none: a .gba of the right size was there but
- * not the right game or version (its message says which). */
+/* After a rom_find that found none: a GBA ROM was there but not the right
+ * game or version (its message says which). */
 extern bool rom_find_close;
 bool rom_load_file(const char *path, char *msg, size_t msglen);
 

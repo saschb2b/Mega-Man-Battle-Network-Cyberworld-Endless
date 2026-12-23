@@ -1247,6 +1247,26 @@ took from them is in [the base camp](../game/base-camp.md#how-it-gets-dangerous)
   [Raiders of the Lost Ark's blocking](https://nofilmschool.com/spielberg-raiders-blocking-soderbergh)
   and [Blocking, not boring](https://nofilmschool.com/blocking-not-boring).
 
+## The two cartridges (23 December 2026)
+
+For the ROMs screen, whose BN5 had stood there as a Game Boy Advance
+cartridge. Both are the project's own drawings, no picture copied.
+
+- **A DS card** is 35 mm high, 33 mm wide and 3.8 mm thick
+  ([Nintendo Game Card, Wikipedia](https://en.wikipedia.org/wiki/Nintendo_Game_Card)).
+- **A Game Boy Advance cartridge** is 35 by 57 by 7.5 mm, most of them in
+  dark grey plastic ([Game Boy Game Pak, Wikipedia](https://en.wikipedia.org/wiki/Game_Boy_Game_Pak)).
+  *Assumed:* that its top is a little wider than its foot, which the page
+  itself wants a better source for. The photographs show it.
+- **The outlines**, looked at in photographs on Wikimedia Commons: a
+  [Game Boy Advance cartridge from the front](https://commons.wikimedia.org/wiki/File:Simcity2000_advance_cartridge_by_zeartul.jpg),
+  measured (shoulders 7 mm high and 1.1 mm wider, the arch in the top edge
+  1.5 mm, the label 41.9 by 21.7 mm),
+  [its kinds](https://commons.wikimedia.org/wiki/File:GBA_Cartridge_Types.jpg)
+  and [another](https://commons.wikimedia.org/wiki/File:WarioWareTwisted_Cartridge.jpg);
+  [DS cards](https://commons.wikimedia.org/wiki/File:Nintendo_game_cards.jpg)
+  and [one beside a 3DS's](https://commons.wikimedia.org/wiki/File:Nintendo-3ds-ds-cartridge.jpg).
+
 ## Learned from players
 
 | What | Who, where | Verified |

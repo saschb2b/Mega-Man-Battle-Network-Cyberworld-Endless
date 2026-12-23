@@ -25,7 +25,7 @@ every build, BN5's areas', Navis' and chips' too ([One net: the design](../multi
 net): BN5's ROM is read as data, and its own core (`src/emu/guest.c`) is
 the differential's reference alone, never started in a run. `build.py serve` also serves the
 developer's ROMs, told by their SHA-1, for tests in a local browser:
-BN6's at `/.dev/rom.gba`, BN5's at `/.dev/bn5.gba`; the page itself only
+BN6's at `/.dev/rom.gba`, BN5's at `/.dev/bn5.nds`; the page itself only
 takes the ROMs the player chooses.
 
 Driving it in a test browser: the game reads held keys once a frame, so a

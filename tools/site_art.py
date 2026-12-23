@@ -547,87 +547,111 @@ def icon(rows):
     return im
 
 
-# The player page's cartridges (web/play/): the shape the game's launcher
-# draws (src/launcher/launcher_art.c), pixel for pixel at its small size:
-# a shell after the Game Boy Advance's in its proportions, a grip along its
-# top, the label in a recess in its game's colours with light stripes, the
-# face's dark window (the page draws the game's face there from the ROM),
-# the connector's slot below. Never traced from a cartridge.
-CART_W, CART_H = 92, 58
-CART_OUTLINE = (24, 40, 56)
-CART_GRIP = (140, 165, 189)
-CART_RECESS = (60, 80, 100)
-CART_PIN = (198, 150, 40)
-CART_FACE = (16, 54, 74)
-CART_LABEL = {   # top, foot, stripes
-    'bn6': ((8, 189, 115), (0, 140, 82), (74, 231, 115)),
-    'bn4': ((231, 74, 49), (165, 24, 16), (255, 140, 107)),
-    'bn5': ((148, 99, 222), (74, 41, 156), (214, 189, 255)),
-    'bn4-blue': ((57, 99, 239), (24, 41, 148), (132, 181, 255)),
-}
-LABEL_X, LABEL_Y, LABEL_W, LABEL_H, FACE = 6, 9, 80, 38, 34
+# The player page's cartridges (web/play/): what the game's launcher draws
+# (src/launcher/launcher_cart.c), pixel for pixel at its small size: a Game
+# Boy Advance cartridge, a DS card, and an open spot in the shape of each.
+# After the real things' proportions, never traced. The page prints the
+# label from the player's ROM.
+PAK = {'size': (92, 57), 'label': (11, 12, 70, 36), 'hi': (126, 134, 152), 'mid': (74, 80, 92), 'lo': (48, 53, 63),
+       'line': (18, 22, 30), 'recess': (34, 38, 46)}
+DS_CARD = {'size': (53, 57), 'label': (4, 4, 45, 46), 'hi': (98, 104, 118), 'mid': (54, 58, 70), 'lo': (34, 37, 46),
+           'line': (14, 16, 22), 'recess': (22, 24, 30)}
+SHADOW, SHADOW_BY = (0, 0, 0, 80), 2
+STRIP, STRIP_H, PRINT = (32, 36, 46), 9, (232, 238, 244)
+DS = ('####...####', '#...#.#....', '#...#.#....', '#...#..###.', '#...#.....#', '#...#.....#', '####..####.')
 
 
-def cartridge(game):
-    w, h = CART_W, CART_H
-    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+def in_pak(x, y):
+    """The cartridge's outline: shoulders wider than its foot, an arch along its top."""
+    (w, h), rise = PAK['size'], 2
+    side, down = min(x, w - 1 - x), y - rise
+    along = side - w * 27 // 100
+    arch = min(rise, 0 if along < 1 else 1 if along < 4 else 2)
+    if side < 0 or y >= h or down < -arch:
+        return False
+    if y < h // 5:
+        return side + down >= 2
+    return side >= (w * 2 + 50) // 100 + (y == h - 1)
 
-    def inside(x, y):
-        if x < 0 or y < 0 or x >= w or y >= h:
-            return False
-        dx = x if x < w // 2 else w - 1 - x
-        return not ((y < 2 and dx + y < 2) or (y == h - 1 and dx == 0))
 
-    def box(x0, y0, bw, bh, c):
-        for y in range(y0, y0 + bh):
-            for x in range(x0, x0 + bw):
-                if 0 <= x < w and 0 <= y < h:
-                    im.putpixel((x, y), c + (255,))
+def in_card(x, y):
+    """The DS card's: its lower left corner cut, its foot a pixel narrower at the right."""
+    w, h = DS_CARD['size']
+    up = h - 1 - y
+    if not (0 <= x < w and 0 <= y < h) or (y == 0 and x in (0, w - 1)) or (up < 4 and x < (4, 2, 1, 1)[up]):
+        return False
+    return up >= 8 or x < w - 1
 
+
+def shape_of(kind):
+    return in_card if kind is DS_CARD else in_pak
+
+
+def shell(kind):
+    """The cartridge or the card without its label's print, its shadow beside it."""
+    inside, (w, h) = shape_of(kind), kind['size']
+    im = Image.new('RGBA', (w + SHADOW_BY, h + SHADOW_BY), (0, 0, 0, 0))
+
+    def box(x, y, bw, bh, c):
+        for j in range(y, y + bh):
+            for i in range(x, x + bw):
+                im.putpixel((i, j), c + (255,))
+
+    def arrow(x, y, half, rows, c):
+        for r in range(rows):
+            reach = half * (rows - r) // rows
+            box(x - reach, y + r, 2 * reach + 1, 1, c)
+
+    for y in range(im.height):
+        for x in range(im.width):
+            if not inside(x, y):
+                if inside(x - SHADOW_BY, y - SHADOW_BY):
+                    im.putpixel((x, y), SHADOW)
+                continue
+            edge = not (inside(x - 1, y) and inside(x + 1, y) and inside(x, y - 1) and inside(x, y + 1))
+            lit = not (inside(x, y - 2) and inside(x - 2, y))
+            dim = not (inside(x, y + 2) and inside(x + 2, y))
+            im.putpixel((x, y), kind['line' if edge else 'hi' if lit else 'lo' if dim else 'mid'] + (255,))
+    lx, ly, lw, lh = kind['label']
+    if kind is DS_CARD:
+        box(lx - 1, ly - 1, lw + 2, lh + 2, kind['recess'])
+        box(lx, ly, lw, STRIP_H, STRIP)
+        for j, row in enumerate(DS):
+            for i, ch in enumerate(row):
+                if ch == '#':
+                    im.putpixel((lx + 2 + i, ly + 1 + j), PRINT + (255,))
+        for k in range(4):
+            box(lx, ly + lh - 4 + k, k + 1, 1, kind['recess'])
+        arrow(w // 2, h - 5, 2, 2, kind['hi'])
+        return im
+    # (the thumb's hollow under the arch, its lower lip in the light)
+    start = w * 29 // 100
+    wide, deep = w - 2 * start, ly - 5
+    for i in range(wide):
+        off = 2 * i - (wide - 1)
+        down = deep * (wide * wide - off * off) // (wide * wide)
+        box(start + i, 2, 1, down, kind['lo'])
+        box(start + i, 2 + down, 1, 1, kind['hi'])
+    # (the label's bed: dark where its rim shades it, light where the rim faces up)
+    box(lx - 2, ly - 2, lw + 4, lh + 4, kind['hi'])
+    box(lx - 2, ly - 2, lw + 3, lh + 3, kind['lo'])
+    box(lx - 1, ly - 1, lw + 2, lh + 2, kind['recess'])
+    foot = ly + lh + 3
+    arrow(w // 2, foot, w * 9 // 100, (h - 3 - foot + 1) * 2 // 3, kind['lo'])
+    return im
+
+
+def open_spot(kind, colour):
+    """The recess it goes in, its edge in dashes of three, a gap of two, clockwise."""
+    inside, (w, h) = shape_of(kind), kind['size']
+    im = Image.new('RGBA', (w + SHADOW_BY, h + SHADOW_BY), (0, 0, 0, 0))
     for y in range(h):
         for x in range(w):
             if not inside(x, y):
                 continue
-            edge = not (inside(x - 1, y) and inside(x + 1, y) and inside(x, y - 1) and inside(x, y + 1))
-            c = CART_OUTLINE if edge else METAL
-            if not edge and (y == 1 or x == 1):
-                c = METAL_HI
-            if not edge and (y == h - 2 or x == w - 2):
-                c = METAL_LO
-            im.putpixel((x, y), c + (255,))
-    for x in range(w * 5 // 8, w - 5):
-        for y in range(2, 6):
-            im.putpixel((x, y), (METAL_LO if x & 1 else CART_GRIP) + (255,))
-    top, foot, stripe = CART_LABEL[game]
-    box(LABEL_X - 1, LABEL_Y - 1, LABEL_W + 2, LABEL_H + 2, CART_RECESS)
-    for y in range(LABEL_H):
-        for x in range(LABEL_W):
-            # (as C divides: toward zero)
-            c = stripe if (x + y) % 12 < 2 else tuple(a + int((b - a) * y / LABEL_H) for a, b in zip(top, foot))
-            im.putpixel((LABEL_X + x, LABEL_Y + y), c + (255,))
-    box(LABEL_X + 2, LABEL_Y + 2, FACE, FACE, CART_FACE)
-    floor = h - 8
-    box(3, floor - 1, w - 6, 1, METAL_LO)
-    box(w // 2 - 16, h - 5, 32, 4, CART_OUTLINE)
-    for x in range(w // 2 - 14, w // 2 + 14, 2):
-        box(x, h - 4, 1, 3, CART_PIN)
-    for r in range(3):
-        box(7 + r, floor + 1 + r, 5 - 2 * r, 1, METAL_LO)
-    return im
-
-
-def open_spot(colour):
-    """An open cartridge spot: the recess, its edge in dashes of three, a gap of two."""
-    w, h = CART_W, CART_H
-    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    for y in range(1, h - 1):
-        for x in range(1, w - 1):
-            im.putpixel((x, y), (10, 58, 80, 255))
-    edge = [(x, 0) for x in range(w)] + [(w - 1, y) for y in range(1, h)] + \
-        [(x, h - 1) for x in range(w - 2, -1, -1)] + [(0, y) for y in range(h - 2, 0, -1)]
-    for i, p in enumerate(edge):
-        if i % 5 < 3:
-            im.putpixel(p, colour + (255,))
+            at = (x if not inside(x, y - 1) else w + y if not inside(x + 1, y) else
+                  2 * w + h - x if not inside(x, y + 1) else 2 * (w + h) - y if not inside(x - 1, y) else -1)
+            im.putpixel((x, y), (colour if at >= 0 and at % 5 < 3 else (10, 58, 80)) + (255,))
     return im
 
 
@@ -655,12 +679,10 @@ def main():
         'pill': pill(20, 13, [(1, CYAN_LO), (1, (CYAN_HI, CYAN))], CYAN),
         'pill-gold': pill(20, 13, [(1, GOLD_LO), (1, ((255, 247, 165), (247, 165, 0)))], (255, 198, 33)),
     }
-    art['cart-bn6'] = cartridge('bn6')
-    art['cart-bn5'] = cartridge('bn5')
-    art['cart-bn4'] = cartridge('bn4')
-    art['cart-bn4-blue'] = cartridge('bn4-blue')
-    art['cart-spot'] = open_spot(CYAN)
-    art['cart-spot-on'] = open_spot(GOLD)
+    for name, kind in (('pak', PAK), ('card', DS_CARD)):
+        art[f'cart-{name}'] = shell(kind)
+        art[f'cart-{name}-spot'] = open_spot(kind, CYAN)
+        art[f'cart-{name}-spot-on'] = open_spot(kind, GOLD)
     for name, im in art.items():
         im.save(os.path.join(OUT, f'{name}.png'), optimize=True)
     for name, rows in ICONS.items():

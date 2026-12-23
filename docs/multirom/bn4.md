@@ -329,8 +329,8 @@ below), and a BN4 visitor named as the older Net's (call 5), built.
 On 5 November 2026 the owner turned BN4 on for players whole, its
 viruses and its areas with their music at once (call 10, below): "just
 enable everything. no need to held them back". BN4's ROM is offered and
-read as BN5's is: a third cartridge on the ROMs screen (red, Duo's
-face), the phones' pickers, the browser, the desktops' dialogs, the
+read as BN5's is: a third cartridge on the ROMs screen,
+the phones' pickers, the browser, the desktops' dialogs, the
 title's and the PET's found lines, and the New 3DS where BN5's is not
 read. Its layout's `research` mark is gone ([How it is
 built](how-it-is-built.md), 1 and 6), and its five areas' `held` with
@@ -482,7 +482,7 @@ battle frame by frame, as BN5's were.
    November 2026): everything a player needs to bring BN4's ROM, on every
    platform, its research mark the one line that offers it
    ([How it is built](how-it-is-built.md), Platforms): its cartridge on
-   the ROMs screen (red, Duo's face), the phones' pickers, the browser,
+   the ROMs screen, the phones' pickers, the browser,
    the desktops' dialogs, the title's and the PET's found lines, and the
    3DS (the mark gone on 5 November 2026: Its viruses as visitors,
    Turned on, whole), whose heap held one extra ROM beside BN6's then (`tools/heap3ds.py`:
