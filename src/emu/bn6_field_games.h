@@ -17,9 +17,16 @@
 /* ... and a cutscene's, for a scene of ours in one's place (bn6f cutscene_script.inc) */
 #define BN6_CS_END            0x00        /* cutscene: over */
 #define BN6_CS_PAUSE          0x02        /* cutscene: 0xFF, frames (u8) */
+#define BN6_CS_BOX_SHUT       0x04        /* cutscene: 0x80, held until the chat box is shut */
+#define BN6_CS_FADED          0x07        /* cutscene: held until the fade is done */
+#define BN6_CS_IF_FLAG        0x17        /* cutscene: 0xFF, an event flag (u16) that is set: on from there (u32) */
+#define BN6_CS_FADE           0x27        /* cutscene: 0xFF, the fade (0x0C to black, 0x08 from it), its speed */
 #define BN6_CS_SET_FLAG       0x29        /* cutscene: 0xFF, an event flag (u16) set */
 #define BN6_CS_CLEAR_FLAG     0x2A        /* cutscene: 0xFF, an event flag (u16) cleared */
-#define BN6_CS_PLAYER         0x3F        /* cutscene: MegaMan held (0) or let go (4) */
+#define BN6_CS_SAY            0x3A        /* cutscene: 0xFF, a script (u8) of its text archive in the chat box */
+#define BN6_CS_TEXTS          0x3E        /* cutscene: its text archive (u32) */
+#define BN6_CS_PLAYER         0x3F        /* cutscene: MegaMan held (0) or let go (4), through the walls (0x1C) or not (0x18) */
+#define BN6_CS_OBJECTS        0x4A        /* cutscene: the map's NPCs away (5) or stood anew (3) */
 #define BN6_CS_CALL           0x4B        /* cutscene: a routine (u32) called each frame until it returns 0 */
 #define BN6_CS_SOUND          0x4D        /* cutscene: a sound (u16) */
 
@@ -104,10 +111,32 @@
 #define BN6_FLAG_GAZE_DONE    0x0D04      /* set, the enter call leaves the first map alone */
 #define BN6_FLAG_GAZE_BATTLE  0x0D06      /* set by BN6's own scene: the enter call settles the battle it started */
 
-/* SlashMan's class: a vegetable cut by the keys on the band, before the time is up */
+/* SlashMan's class: a vegetable cut by the keys on the band, before the
+ * time is up. Its maps are three, and with a map comes the vegetable, the
+ * keys and the clock: 8C:10 the radish, UP to LEFT and 5 seconds, 92:0 the
+ * carrot, A and B with them and 4, 92:1 the cabbage, L and R too and 3. */
 #define BN6_COOK_ENTER        0x08144415u /* BN6_MS_CALL in the enter scripts of Green Area 1 and 2 and of the comp 8C:10 */
-#define BN6_COOK_PLACES       0x0814433Cu /* a pointer a map (8C:10, 92:0, 92:1) to its vegetables (list 7's 0x5B), 8 bytes each, FF ends: 3, 4 and 5 */
+#define BN6_COOK_MAPS         0x081444D8u /* its three maps, a halfword each (the group, the number << 8), 0 ends: another map's here makes that map one */
+#define BN6_COOK_PLACES       0x0814433Cu /* a pointer a map to its vegetables (list 7's BN6_COOK_SPRITE), 8 bytes each: its place in the list, */
+                                          /* ... the side MegaMan cuts it from (1 the panel at world +x of it, 3 +y, 5 -x, 7 -y), s16 x, y, z; FF and how many there are end it */
+#define BN6_COOK_GOALS        0x08144704u /* the grams a map asks for, a word each: 80, 120, 160 */
 #define BN6_COOK_TIMES        0x08144354u /* a pointer a map to three counts of frames (u32): what the clock starts from, then two under it */
+#define BN6_COOK_EXITS        0x0814462Cu /* a pointer a map to the ways out the enter call shuts, 8 bytes each, a 0 byte ends */
+#define BN6_COOK_AFRESH       0x0814444Au /* the enter call's bl to the grams and vegetables begun afresh, as MegaMan comes from another map */
+#define BN6_COOK_SCENE_AT     0x080A99CCu /* the scene an A in front of one starts, as the handler (0x15) names it (BN6's 0x0808CFC0) */
+#define BN6_COOK_GAME         0x0808D15Du /* the scene's call (BN6_CS_CALL) that plays the game through: script 0 of its text archive before the clock starts, 10 to 12 and 15 after */
+#define BN6_COOK_STATE        0x02001010u /* the map's own game and its HUD, 0x48 bytes (0x08003A64 starts one): 1 while it runs, which one (the vegetables' BN6_COOK_HUD, the light's 3), */
+#define BN6_COOK_STATE_BYTES  0x48        /* ... 1 kept over a map's change, 1 as its HUD is to be drawn anew; the rest its own */
+#define BN6_COOK_HUD          1           /* the grams of the goal in the top right corner (0x081447E2; none once BN6_FLAG_COOK_DONE is set) */
+#define BN6_COOK_CLOCK        0x02001020u /* u32: frames left of the one being cut */
+#define BN6_COOK_GAUGE        0x081207A6u /* the HUD's object's bl to the map's place, which picks the goal it shows, 80, 120 or 160 g (its icon comes from another) */
+#define BN6_COOK_GRAMS        0x02001024u /* u32: grams cut on the map so far, 5 a key and 10 for all six in time */
+#define BN6_COOK_KEYS         0x02001028u /* the six keys asked, a byte each: 0 A, 1 B, 2 L, 3 R, 4 UP, 5 RIGHT, 6 DOWN, 7 LEFT */
+#define BN6_COOK_CUT          0x02001038u /* ... and pressed so far, 0xFF none yet */
+#define BN6_COOK_SPRITE       0x5B        /* list 7's: the three vegetables, four stages of going bad each */
+#define BN6_COOK_RING         8           /* its body's radius on the map (the handler's literal at 0x080A9988) */
+#define BN6_FLAG_COOK_DONE    0x0995      /* + the map's place: its grams are in, the enter call leaves it alone */
+#define BN6_FLAG_COOK_GONE    0x0998      /* + 16 a map's place + the vegetable's: cut, or gone bad */
 
 /* HeatMan's class: Kettles that stand on the floor, each an NPC who asks */
 #define BN6_KETTLE_SPRITE     0x4C        /* list 7's, compressed: a Kettle on its flame, animation 3 */

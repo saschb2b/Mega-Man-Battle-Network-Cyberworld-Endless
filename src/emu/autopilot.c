@@ -23,6 +23,7 @@
 #include "director.h"
 #include "emu.h"
 #include "flags.h"
+#include "kitchen.h"
 #include "layer_objs.h"
 #include "liberation.h"
 #include "net.h"
@@ -548,7 +549,15 @@ static bool heal_panel(bool guardian, int *x, int *y) {
 		return false;
 	}
 	if (healed_on == run.depth && hp * 2 > max && !guardian) return false;
-	for (int i = 0; i < layer.nobj; ++i)
+	/* (Green's vegetables in place of his patch, one after the other) */
+	for (int i = 0, wx, wy; layer.game.kind == GAME_KITCHEN && i < layer.game.n; ++i)
+		if (kitchen_talk(i, &wx, &wy)) {
+			*x = layer.game.spot[i].x;
+			*y = layer.game.spot[i].y;
+			going = run.depth;
+			return true;
+		}
+	for (int i = 0; i < layer.nobj && layer.game.kind != GAME_KITCHEN; ++i)
 		if (layer.obj[i].type == OBJ_HEAL) {
 			*x = (int)layer.obj[i].x;
 			*y = (int)layer.obj[i].y;
@@ -642,6 +651,10 @@ uint32_t autopilot_keys(void) {
 	}
 	battle_frames = 0;
 	if (emu_read8(BN6_CHATBOX)) return chat_keys(frame);
+	/* (a vegetable's six keys, one every sixth of a second) */
+	static const uint32_t cut[8] = { KEY_A, KEY_B, KEY_L, KEY_R, KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT };
+	int ask = kitchen_asks();
+	if (ask >= 0) return frame % 10 < 2 ? cut[ask] : 0;
 	int px = bn6_player_x(), py = bn6_player_y();
 	int cx, cy, ex, ey, nx, ny;
 	bool talk = false;
