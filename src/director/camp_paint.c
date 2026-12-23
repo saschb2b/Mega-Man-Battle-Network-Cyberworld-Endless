@@ -70,7 +70,7 @@ static void depth(void) {
 		if (n > SHORT_LAYERS + past + 1) break;
 		if (y >= 0) box(4 + inset(n), y, LINES_W - 2 * inset(n), n == SHORT_LAYERS ? 2 : 1, n > SHORT_LAYERS ? COPY : NET);
 	}
-	char number[8];
+	char number[12];
 	if (past < NO_BOTTOM) snprintf(number, sizeof number, "%d", SHORT_LAYERS + past);
 	else snprintf(number, sizeof number, "%s", camp_word(READ_NO_END));
 	text_draw_scaled(76, 10, number, past ? COPY : NET, TEXT_CENTER, 2);
