@@ -128,33 +128,69 @@ static void together(At *a) {
 			a->pair[i + k - 1] = a->multi || a->f[i] == a->f[k] ? NULL : pair_of(a->f[i]->net, a->f[i]->family, a->f[k]->net, a->f[k]->family);
 }
 
-/* (family `i`'s hit at the version fought over its V1's) */
-static double scale_of(const At *a, int i) {
-	int v1 = a->f[i]->ver[0].hit > 1 ? a->f[i]->ver[0].hit : 1;
-	return (double)ver(a, i)->hit / (double)v1;
-}
+/* What a group's pressure (`cost` false) or its cost is predicted from:
+ * measured numbers at V1, each by one family's hit at the version fought
+ * over its V1's. Several of one family: their measured number together;
+ * else each family's own alone (`own` of them), and for each two of them
+ * what the pairs' passes found pressing or costing more together, by the
+ * larger of their two scales. */
+typedef struct { int n, own, of[2 * GROUP_SIZE], by[2 * GROUP_SIZE]; } Parts;
 
-/* A group's pressure (`cost` false) or its cost, predicted: several of
- * one family their measured number by the hit's scale; else each family's
- * own alone at V1 by its hit at the version fought over its V1's, added
- * up, and for each two of them the pairs' passes found pressing or
- * costing more together, that excess by the larger of their two scales.
- * -1 where one was not measured. */
-static int predicted(const At *a, bool cost) {
+static int first_hit(const At *a, int i) { return a->f[i]->ver[0].hit > 1 ? a->f[i]->ver[0].hit : 1; }
+
+/* (false where a family was not measured) */
+static bool parts_of(const At *a, bool cost, Parts *p) {
 	const GroupMulti *m = a->multi;
-	if (m) return (int)lrint((double)((cost ? m->cost1 : m->pressure1) - 1) * scale_of(a, 0));
-	double sum = 0;
+	if (m) {
+		*p = (Parts){ .n = 1, .of = { (cost ? m->cost1 : m->pressure1) - 1 } };
+		return true;
+	}
+	p->n = p->own = a->n;
 	for (int i = 0; i < a->n; ++i) {
-		int own = cost ? a->f[i]->cost : a->f[i]->pressure, v1 = a->f[i]->ver[0].hit > 1 ? a->f[i]->ver[0].hit : 1;
-		if (own < 0) return -1;
-		sum += (double)(own * ver(a, i)->hit) / (double)v1;
+		p->of[i] = cost ? a->f[i]->cost : a->f[i]->pressure;
+		p->by[i] = i;
+		if (p->of[i] < 0) return false;
 	}
 	for (int i = 0; i < a->n; ++i)
 		for (int k = i + 1; k < a->n; ++k) {
-			const GroupPair *p = a->pair[i + k - 1];
-			int extra = p ? (cost ? p->cost : p->extra) : 0;
-			if (extra) sum += extra * (scale_of(a, i) > scale_of(a, k) ? scale_of(a, i) : scale_of(a, k));
+			const GroupPair *of = a->pair[i + k - 1];
+			int extra = of ? (cost ? of->cost : of->extra) : 0;
+			if (!extra) continue;
+			p->of[p->n] = extra;
+			p->by[p->n++] = ver(a, i)->hit * first_hit(a, k) > ver(a, k)->hit * first_hit(a, i) ? i : k;
 		}
+	return true;
+}
+
+/* Their sum in whole numbers: a PSP divides a double in software, and an
+ * act's arc asks for some hundred thousand of these (seconds of a layer
+ * there). In 256ths, each part rounded down, so up to one short for each;
+ * NOT_SURE where what is missing could round the sum to another number, or
+ * a part does not fit. */
+#define NOT_SURE (-2)
+#define PART_MOST (1 << 20)
+static int sum_near(const At *a, const Parts *p) {
+	uint32_t sum = 128;
+	for (int j = 0; j < p->n; ++j) {
+		int hit = ver(a, p->by[j])->hit;
+		if (p->of[j] < 0 || hit < 0 || p->of[j] * hit >= PART_MOST) return NOT_SURE;
+		sum += (uint32_t)(p->of[j] * hit) * 256 / (uint32_t)first_hit(a, p->by[j]);
+	}
+	return !(sum & 255) || (sum & 255) + (uint32_t)p->n > 255 ? NOT_SURE : (int)(sum >> 8);
+}
+
+/* The group's pressure or its cost, predicted; -1 where one of its
+ * families was not measured. */
+static int predicted(const At *a, bool cost) {
+	Parts p;
+	if (!parts_of(a, cost, &p)) return -1;
+	int near = sum_near(a, &p);
+	if (near != NOT_SURE) return near;
+	double sum = 0;
+	for (int j = 0; j < p.n; ++j) {
+		double hit = ver(a, p.by[j])->hit, v1 = first_hit(a, p.by[j]);
+		sum += j < p.own ? p.of[j] * hit / v1 : p.of[j] * (hit / v1);
+	}
 	return (int)lrint(sum);
 }
 
