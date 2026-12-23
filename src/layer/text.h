@@ -6,6 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "bn6_faces.h"
+
 #define TEXT_MAX_SCRIPTS 48   /* (the Net Square's L chat takes 35: its twelve emotes, issue #176) */
 #define TEXT_MAX_BYTES 5500   /* (a layer's words, 3100 at most, are half as long again on a Japanese BN6: two bytes a small letter) */
 
@@ -30,37 +32,6 @@ void ta_wait(TextArchive *t);            /* E7 00: wait for A */
 void ta_clear(TextArchive *t);           /* F2 */
 void ta_end(TextArchive *t);             /* E6 */
 void ta_mugshot(TextArchive *t, int m);  /* F5 00 m */
-
-/* The speakers' faces (the game's mugshots; docs/rom/). Townsfolk of
- * sprite list 5 have the face of their sprite less 0x20, Navis of list 6
- * that of their sprite. */
-#define FACE_NONE    -1
-#define FACE_LAN     0x00
-#define FACE_MAYL    0x01
-#define FACE_DEX     0x02
-#define FACE_YAI     0x03
-#define FACE_MICK    0x14
-#define FACE_ROLL    0x38
-#define FACE_GUTS    0x39
-#define FACE_GLIDE   0x3A
-#define FACE_MICK_NAVI 0x57
-#define FACE_CHAUD   0x04
-#define FACE_DAD     0x05
-#define FACE_MOM     0x06
-#define FACE_ELDER   0x19   /* an old man with a cane */
-#define FACE_WILY    0x1D
-#define FACE_MEGAMAN 0x37
-#define FACE_CLERK   0x33   /* AsterLand's clerk, the Order Service's (docs/rom/world.md, Home's shops) */
-#define FACE_PROG    0x3C   /* Mr. Prog */
-#define FACE_NAVI    0x3E   /* a Normal Navi, the Net Dealers' own */
-#define FACE_NAVI_ROSE  0x3F /* ... the same face in rose, in brown */
-#define FACE_NAVI_BROWN 0x40
-#define FACE_TECH    0x45   /* GirlNavi, the NaviCust vendor (shop 3's keeper, 0x42, is the Net Dealer's GreenNavi on the map) */
-#define FACE_HEEL    0x43   /* a HeelNavi */
-#define FACE_HEEL_RED 0x44  /* ... in red */
-#define FACE_TECH_GOLD 0x46 /* GirlNavi in gold */
-#define FACE_LAB     0x41   /* BN6's teal Navi, the Battle Lab's keeper (docs/game/battle-lab.md) */
-#define FACE_BEAST   0x58   /* MegaMan in Gregar's BeastOut */
 
 /* A page of a chat: `face`, then the box opened (first) or cleared, `s`
  * word-wrapped to the box (20 characters a line; '\n' breaks the line, a

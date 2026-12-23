@@ -13,6 +13,8 @@
 #include "emblem_text.h"
 
 enum { GRID_X = 80, GRID_Y = CW_BATTLE_CLIPS ? 40 : 35, GRID_W = 148, STEP = CW_BATTLE_CLIPS ? 24 : 27, WORD_W = 175 };
+/* A mark a page on the window's lower edge, the open page's as wide again */
+enum { MARKS_Y = 88, MARK = 5, MARK_STEP = 9 };
 static struct {
 	bool open, memory;
 	int page, at, tick, navigator;
@@ -69,11 +71,25 @@ void navi_log_close(void) {
 	audio_sfx(SFX_CANCEL);
 }
 
-static void move_to(int turn, int at) {
+static void move_to(int page, int at) {
 	achievement_read(A.page, A.at);
-	int pages = achievement_pages();
-	focus((A.page + turn + pages) % pages, at);
+	focus(page, at);
 	audio_sfx(SFX_CURSOR);
+}
+
+static void turn_to(int page) {
+	int pages = achievement_pages();
+	move_to((page + pages) % pages, 0);
+}
+
+/* Where the marks begin, all of them in the middle under the grid */
+static int marks_left(void) { return GRID_X + (GRID_W - MARK_STEP * achievement_pages() - MARK + MARK_STEP - MARK) / 2; }
+
+static int mark_at(int x) {
+	int at = x - marks_left(), open = MARK_STEP * A.page;
+	if (at >= open + MARK_STEP + MARK) at -= MARK;
+	else if (at >= open) return A.page;
+	return SDL_clamp(at / MARK_STEP, 0, achievement_pages() - 1);
 }
 
 static void choose(void) {
@@ -111,14 +127,31 @@ void navi_log_update(void) {
 	if (gallery_open()) { gallery_update(); return; }
 	if (!achievements_available()) return;
 	int line = A.at / columns(), base = line * columns(), n = row_size(line), col = A.at - base;
-	if (btn_pressed(BTN_L)) move_to(-1, 0);
-	else if (btn_pressed(BTN_R)) move_to(1, 0);
-	else if (btn_repeat(BTN_LEFT)) move_to(0, base + (col + n - 1) % n);
-	else if (btn_repeat(BTN_RIGHT)) move_to(0, base + (col + 1) % n);
+	if (btn_repeat(BTN_L)) turn_to(A.page - 1);
+	else if (btn_repeat(BTN_R)) turn_to(A.page + 1);
+	else if (btn_repeat(BTN_LEFT)) move_to(A.page, base + (col + n - 1) % n);
+	else if (btn_repeat(BTN_RIGHT)) move_to(A.page, base + (col + 1) % n);
 	else if (btn_repeat(BTN_UP) || btn_repeat(BTN_DOWN)) {
 		int other = 1 - line;
-		move_to(0, other * columns() + SDL_min(col, row_size(other) - 1));
+		move_to(A.page, other * columns() + SDL_min(col, row_size(other) - 1));
 	} else if (btn_pressed(BTN_A)) choose();
+}
+
+/* In the window: its heading turns the page, then the sockets, and on the
+ * lower edge the marks */
+static void tap_sheet(int x, int y) {
+	if (y < GRID_Y) {
+		turn_to(A.page + (x < GRID_X + GRID_W / 2 ? -1 : 1));
+		return;
+	}
+	if (y >= GRID_Y + 2 * STEP) {
+		if (mark_at(x) != A.page) turn_to(mark_at(x));
+		return;
+	}
+	int line = (y - GRID_Y) / STEP;
+	int at = line * columns() + SDL_min(x - GRID_X, GRID_W - 1) * row_size(line) / GRID_W;
+	if (at == A.at) choose();
+	else move_to(A.page, at);
 }
 
 void navi_log_tap(int x, int y) {
@@ -132,13 +165,8 @@ void navi_log_tap(int x, int y) {
 	if (y < 15) navi_log_close();
 	else if (gallery_open()) gallery_tap(x, y);
 	else if (!achievements_available()) navi_log_close();
-	else if (y < GRID_Y && x >= GRID_X) move_to(x < GRID_X + GRID_W / 2 ? -1 : 1, 0);
-	else if (y < GRID_Y + 2 * STEP && x >= GRID_X && x < GRID_X + GRID_W) {
-		int line = (y - GRID_Y) / STEP;
-		int at = line * columns() + (x - GRID_X) * row_size(line) / GRID_W;
-		if (at == A.at) choose();
-		else move_to(0, at);
-	} else choose();
+	else if (x >= GRID_X && y < MARKS_Y + 6) tap_sheet(x, y);
+	else choose();
 }
 
 static bool rival_goal(int id) { return id == AC_DUEL || id == AC_PROTO; }
@@ -182,24 +210,43 @@ static void log_tabs(int x, int y) {
 	control_toggle(f.x, f.y, f.w, clips, BTN_SELECT, clips ? "REPLAYS" : "EMBLEMS", clips ? "EMBLEMS" : "REPLAYS");
 }
 
+/* Dark while a page has goals left, gold once it has none. A page with
+ * something unread has its sockets' lamp. */
+static void marks(int x, int y) {
+	int at = x + marks_left();
+	y += MARKS_Y;
+	for (int p = 0; p < achievement_pages(); ++p) {
+		int w = p == A.page ? 2 * MARK : MARK;
+		bool done = achievement_page_count(p, false) == achievement_rows(p);
+		if (p != A.page && achievement_page_count(p, true)) {
+			fill_rect(at, y - 1, 5, 5, LOOK_NEW_SHADE);
+			fill_rect(at + 1, y, 3, 3, LOOK_PANEL_GOLD);
+		} else {
+			fill_rect(at, y, w, 3, LOOK_NAVY_LO);
+			if (done || p == A.page) fill_rect(at + 1, y, w - 2, 2, done ? LOOK_PANEL_GOLD : LOOK_PAGE);
+		}
+		at += w + MARK_STEP - MARK;
+	}
+}
+
 static void sheet(int x, int y) {
-	int n = columns(), have = 0;
+	int n = columns(), rows = achievement_rows(A.page), have = achievement_page_count(A.page, false);
 	int top = y + (CW_BATTLE_CLIPS ? 31 : 20);
 	if (!CW_BATTLE_CLIPS) look_window(x + 75, y + 15, 158, 78, 13, false);
 	look_arrow(x + 80, top - 1, false);
 	look_arrow(x + 220, top - 1, true);
-	look_title(x + 94, top, achievement_page(A.page), LOOK_PAGE);
-	for (int i = 0; i < achievement_rows(A.page); ++i) {
+	look_title(x + 94, top, achievement_page(A.page), have == rows ? LOOK_PANEL_GOLD : LOOK_PAGE);
+	for (int i = 0; i < rows; ++i) {
 		AchievementRow r = achievement_row(A.page, i);
 		int cx = GRID_X + (2 * (i % n) + 1) * GRID_W / (2 * row_size(i / n));
 		emblem_slot(x + cx - 10, y + GRID_Y + 1 + STEP * (i / n), r, i == A.at, A.tick);
-		have += r.earned;
 	}
+	marks(x, y);
 	if (CW_BATTLE_CLIPS) {
 		char count[24];
-		snprintf(count, sizeof count, "%d / %d", have, achievement_rows(A.page));
-		look_caps(x + 184, top + 1, count, LOOK_GOLD, LOOK_SHADE);
-	} else counter(x + 174, top, 39, have, achievement_rows(A.page));
+		snprintf(count, sizeof count, "%d / %d", have, rows);
+		look_caps(x + 215 - look_caps_width(count), top + 1, count, have == rows ? LOOK_PANEL_GOLD : LOOK_TEXT, LOOK_SHADE);
+	} else counter(x + 174, top, 39, have, rows);
 }
 
 /* Keep the grade and action at fixed edges. Centre the status in the

@@ -9,6 +9,7 @@
 
 #include "cafe_game.h"
 #include "gfx.h"
+#include "people.h"
 #include "pet_look.h"
 #include "run.h"
 #include "second_art.h"
@@ -221,7 +222,7 @@ static void seated(int f, int x, int y) {
 	int pose = f == FACE_HEEL ? 0x2D : f == FACE_TECH || f == FACE_TECH_GOLD ? 0x19 : 0x29;
 	Sprite *s = sprite_get(SPR_NPC, f);
 	cafe_blob(x, y);
-	if (sprite_frame_count(s, pose)) sprite_draw_frame(s, pose, 0, x, y - SEATED, false, cafe_field_palette(f), FX_NO_SHADOW);
+	if (sprite_frame_count(s, pose)) sprite_draw_frame(s, pose, 0, x, y - SEATED, false, people_field_palette(f), FX_NO_SHADOW);
 }
 
 /* The box small, and how it stands open */

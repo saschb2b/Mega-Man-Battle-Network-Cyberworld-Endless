@@ -88,6 +88,8 @@ def stories():
         Story('program', 'Dive Gift · program', opening, 'pickof=program', gift.OPEN + ['press DOWN; press DOWN; wait 18']),
         Story('reroll', 'Reroll · cancel selected', opening, 'giftroll=no', gift.OPEN + ['press R; wait 12']),
         Story('log', 'Navi Log', 'pet/navi-log', 'screen=navi-log', frames=10, stride=5),
+        Story('log-later', 'Navi Log · a finished page and a new Emblem elsewhere', 'pet/navi-log --dev emblems=59', 'category=Folders II',
+              ['press L; wait 40'], frames=10, stride=5),
         Story('replays', 'Navi Log · Replays', 'pet/navi-log', 'replay=grid', ['press SELECT; wait 12']),
         Story('request', 'Request BBS', receipt, 'accept=browse',
               job.ARRIVED + job.COURIER + [job.PAGED, job.FREE] + job.POSTS + ['wait 36']),

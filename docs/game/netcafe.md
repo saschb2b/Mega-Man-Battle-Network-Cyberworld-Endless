@@ -316,7 +316,9 @@ Only pass along what the pair agreed to share. GutsMan can know to
 set up a game without hearing what Dex told Lan over the desks.
 
 A preview file keeps these memories across personal dives. A repeat chat, a win, a
-gift or another lap through the portal earns no credit. Time away
+gift or another lap through the portal earns no credit. The [Navi Log's
+Friends page](meta/achievements.md#lans-friends) keeps the firsts, once
+each. Time away
 costs nothing. There is no romance route, daily obligation or
 competition for a best friend. Favouring one person changes whose
 story you know best and who comes looking for you.

@@ -10,13 +10,13 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "bn6_faces.h"
 #include "gfx.h"
 #include "launcher_text.h"
 #include "pixfont.h"
 #include "platform.h"
 #include "rom.h"
 #include "second_frame.h"
-#include "text.h"
 
 #define OUTLINE 0xFF182838u
 #define METAL_HI 0xFFC6DEEFu

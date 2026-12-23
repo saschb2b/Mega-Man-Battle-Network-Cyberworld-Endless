@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "achievements.h"
 #include "audio.h"
 #include "cafe_game.h"
 #include "director_see.h"
@@ -363,6 +364,7 @@ static int how(void) { return G.phase == ALL_HOME ? DUTY_WELL : G.phase == GIVEN
 static void shut(void) {
 	glide_shut();
 	if (how() != DUTY_NEVER) glide_keep(&G);
+	if (G.phase == ALL_HOME && !G.walks) achievement_earn(AC_SIGNS);
 }
 
 static const DutyStage stage = { .play = play, .draw = glide_draw, .shut = shut, .song = SONG_PLAN };

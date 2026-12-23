@@ -56,6 +56,7 @@ typedef struct {
 	int reward;     /* reward=ID: every battle's reward chip ID, in its first code (a chip on the results screen; past 511 a reward's wide form) */
 	int archive;    /* archive=N: the first N standard kinds in the chip archive at the start (archive_fill), for its pictures and the gift's pack */
 	int library;    /* library=N: every Nth chip id in the profile's Library at the start (1: every chip; devtools_veteran), for its pictures (src/library/) */
+	int emblems;    /* emblems=N: the Emblems of the first N ids earned, the last two of them unread (the Navi Log's finished pages) */
 	int pack;       /* pack=N: a copy of each of the first N chips in the pack, in its first code (the folder editor's pack, issue #75) */
 	int programs;   /* programs=N: a copy of each of the first N NaviCust programs, in a colour the ROM draws (the NaviCustomizer, issue #76) */
 	int program;    /* program=P: a copy of program P too, in the first colour the ROM draws (a draft's held count, docs/game/navicust.md) */

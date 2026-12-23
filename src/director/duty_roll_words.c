@@ -117,7 +117,7 @@ const char *roll_words_tell(int who, int how, int light, bool back) {
 	static char line[320];
 	if (back) return how == DUTY_WELL ? "There you are!|@Y I'll take the next call. Go on!" : "No calls yet...";
 	if (how != DUTY_WELL) return "They hung up...|@M Will they be OK?|They'll call again. And we'll be here!";
-	const char *sang = light >= 97 ? "We didn't miss a note!" : light >= 88 ? "We hardly missed a note!"
+	const char *sang = light >= ROLL_FLAWLESS ? "We didn't miss a note!" : light >= 88 ? "We hardly missed a note!"
 		: light >= 65 ? "We make a good choir!" : "We got there! Together!";
 	snprintf(line, sizeof line, "%s|%s", callers[who].after, sang);
 	return line;

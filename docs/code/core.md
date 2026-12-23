@@ -10,10 +10,11 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T04:11:22Z }
 
 | Path | Contents |
 | --- | --- |
-| `src/core/achievements.c`, `achievements.h`, `achievement_view.h` | [Personal achievements](../game/meta/achievements.md), permanent IDs, record tests and progress for each page. |
+| `src/core/achievements.c`, `achievements.h`, `achievement_view.h` | [Personal achievements](../game/meta/achievements.md), permanent IDs, record tests and progress for each page. The friends' goals ask the preview for theirs through `FriendEmblems`. |
+| `src/core/achievement_list.c`, `achievement_list.h` | [The log's pages](../game/meta/achievements.md#ten-pages) and each goal's name, words, target and grade. |
 | `src/core/duel_record.h` | [ProtoMan](../game/rival.md) finish IDs, stored clocks and the shared score read by the Navi Log. |
 | `src/core/replay_gallery.c`, `replay_gallery.h`, `replay_player.c`, `replay_player.h`, `replay_apple.m` | [Replays in the Navi Log](../engine/emulation/battle-clips.md#watching-a-saved-clip). The grid, file details, share sheet and playback clock. |
-| `src/core/navi_log.c`, `navi_log.h`, `emblem_notice.c`, `emblem_art.c`, `emblem_art.h`, `emblem_text.c`, `emblem_text.h` | Navi Log navigation, the new Emblem on RECORDS, the gold circuit and each Emblem's Library illustration. `emblem_text.c` pairs its chip ID and Navigator memory under its permanent save ID. |
+| `src/core/navi_log.c`, `navi_log.h`, `emblem_notice.c`, `emblem_art.c`, `emblem_art.h`, `emblem_text.c`, `emblem_text.h` | Navi Log navigation, the new Emblem on RECORDS, the gold circuit and each Emblem's Library illustration. `emblem_text.c` pairs its chip ID, or a friend's face, and Navigator memory under its permanent save ID. |
 | `src/core/rom_blue.c`, `rom_blue.h` | Prepares the verified [Blue Moon](../rom/bn4.md#blue-moon) content buffer for the BN4 installers and keeps rewards common to both editions. |
 | `src/core/rom_ds.c`, `rom_ds.h` | Gathers [Double Team DS](../rom/bn5-ds.md) resources and adapts the verified cartridge for BN5. |
 | `src/core/rom_ds_spans.inc`, `rom_ds_links.inc`, `rom_ds_fields.inc` | Numeric DS source ranges, calls, pointers and field adjustments used by `rom_ds.c`. |

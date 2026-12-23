@@ -46,7 +46,7 @@ MANY = {
         ] + CONTINUE + [('until', 'patrol~duty', 1200), FREE, ('same', GEAR), ('expect', 'wayafter~marked 0')] + ASKED + YES + [
             ('expect', 'wayhome~left 2 walks 0'), ('do', FIRST + '; ' + SECOND), ('expect', 'wayhome~left 0'),
         ] + GO + HOME + [
-            ('expect', 'wayhome~end 0 in 2 of 2'), ('until', 'dutystage=0', 600), ('until', 'chat=open', 300),
+            ('expect', 'wayhome~end 0 in 2 of 2'), ('until', 'dutystage=0', 600), ('expect', 'emblems~[First try]'), ('until', 'chat=open', 300),
         ] + CONTINUE + [
             ('until', 'chat=open', 1200), PAGED, ('until', 'patrol~away', 600), FREE,
             ('expect', 'dutytimes=1 last 1 news 1'), ('same', GEAR),
@@ -69,5 +69,5 @@ MANY = {
         GUARDS="Everybody walks the way the puzzle was made for: one sign short they miss it, with the second one they are home.",
         START=dive(4), NEEDS=ALL, STEPS=OPEN + [('do', FIRST)] + ANYWAY + [('until', 'wayhome~phase 2', 1500), ('expect', 'wayhome~in 0 of 2')]
         + [('until', 'wayhome~phase 0', 600), ('do', 'wait 40; ' + SECOND)] + GO + HOME + [('expect', 'wayhome~walks 1 end 0 in 2 of 2')]
-        + THANKED + [('expect', 'wayafter~marked 1 opened 0'), ('expect', 'wayafter~signs 2')]),
+        + THANKED + [('expect', 'emblems!~[First try]'), ('expect', 'wayafter~marked 1 opened 0'), ('expect', 'wayafter~signs 2')]),
 }

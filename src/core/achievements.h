@@ -12,12 +12,32 @@ typedef struct {
 	uint32_t pinned;  /* permanent ID plus one, zero for none */
 } Achievements;
 
+/* IDs 64 to 127, at the profile's end */
+typedef struct { uint32_t earned[2], seen[2]; } AchievementsMore;
+
+/* The friends' Emblems, AC_FRIENDS and up: their bits, what they have come
+ * to and how they are kept are the preview's (src/world/friends.c).
+ * NULL takes their pages out of the log. */
+typedef struct {
+	uint32_t *earned, *seen;
+	int (*value)(int id);
+	void (*save)(void);
+} FriendEmblems;
+void achievement_friends(const FriendEmblems *store);
+
 void achievements_refresh(bool loading);
 void achievement_earn(int id);
+/* While a run has the field: its depth counts before its end records it */
+void achievement_dive(void);
 void achievement_win(int folder, int trips, int threat);
 void achievement_paid(int kind);
 bool achievement_filed(int kind);
-void achievement_battle(int lost, int frames, int rank, int ground);
-void achievement_guardian(int hp, int max_hp, int frames);
+/* A field battle won: HP lost, frames, BN6's Busting LV, the enemy's
+ * panels left (-1 not known) and whether he ended it in Full Synchro */
+typedef struct { int lost, frames, rank, ground; bool synchro; } AchievementBattle;
+void achievement_battle(const AchievementBattle *won);
+/* A guardian deleted: MegaMan's HP, his max, frames, and the battle form
+ * he stood in (BN6_BATTLE_FORM) */
+void achievement_guardian(int hp, int max_hp, int frames, int form);
 
 #endif

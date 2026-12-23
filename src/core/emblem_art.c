@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "emblem_text.h"
+#include "people.h"
 #include "pet_panel.h"
 #include "second_art.h"
 
@@ -55,12 +56,26 @@ static void power_up(int x, int y, int tick) {
 	if (tick >= 8 && tick < 32) glint(bx + 13, by + 2, 6 - (tick - 8) / 5);
 }
 
+/* A chip's picture as its card shows it, or a friend's as BN6 frames it */
+static void picture(int id, int x, int y) {
+	int face = emblem_face(id);
+	if (face == FACE_NONE) { second_chip_art(emblem_subject(id), x, y, 1); return; }
+	people_portrait(face, x + 28, y + 24);
+}
+
+static void icon(int id, int x, int y) {
+	int face = emblem_face(id);
+	if (face == FACE_NONE) { second_chip_icon(emblem_subject(id), x, y); return; }
+	fill_rect(x, y, 16, 16, LOOK_SLOT);
+	people_head(face, x, y);
+}
+
 void emblem_card(int x, int y, AchievementRow r, int tick) {
 	look_card(x, y, 68, 78);
 	fill_rect(x + 4, y + 3, 60, 64, LOOK_CARD_DARK);
-	second_chip_art(emblem_subject(r.id), x + 6, y + 5, 1);
+	picture(r.id, x + 6, y + 5);
 	char id[24];
-	snprintf(id, sizeof id, "NO.%02d", r.id + 1);
+	snprintf(id, sizeof id, "NO.%02d", r.no);
 	look_caps(x + 7, y + 58, id, LOOK_PAGE, LOOK_CARD_INK);
 	if (r.earned) power_up(x + 6, y + 5, tick);
 	else if (r.pinned) look_new(x + 42, y + 58, "PIN");
@@ -78,7 +93,7 @@ void emblem_slot(int x, int y, AchievementRow r, bool focus, int tick) {
 	fill_rect(x, y + 2, 23, 20, rim);
 	fill_rect(x + 2, y, 21, 2, rim);
 	fill_rect(x + 2, y + 1, 20, 17, r.earned ? LOOK_PAGE : LOOK_NAVY_LO);
-	second_chip_icon(emblem_subject(r.id), x + 4, y + 2);
+	icon(r.id, x + 4, y + 2);
 	if (!r.earned) fill_rect(x + 4, y + 2, 16, 16, rgba(10, 58, 80, focus ? 15 : 90));
 	for (int i = 0; i < 3; ++i) {
 		fill_rect(x + 3 + 6 * i, y + 18, 5, 4, LOOK_CARD_DARK);

@@ -128,7 +128,8 @@ A job ends well, short, or it's walked past. The friend brings it up at
 the [café](../netcafe.md) next time MegaMan sits down with them, once.
 Their operator has a word about it in town. Roll, Glide and the two
 others each keep a few bytes of their own in the friendship file, so
-they can pick up where they left off.
+they can pick up where they left off. A job done without a slip has an
+Emblem on the [Navi Log's On duty page](../meta/achievements.md#lans-friends).
 
 A quit in the middle of a job keeps the run as it stood before it. The layer's
 own flags remember a job that's done and a gift that's been given. A CONTINUE

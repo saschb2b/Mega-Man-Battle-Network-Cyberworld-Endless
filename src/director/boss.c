@@ -570,6 +570,7 @@ void boss_battle_over(bool won) {
 	}
 	friends_result(B.foe, B.practice_version, RIVAL_MEGAMAN_WON);
 	rival_result(B.foe, RIVAL_MEGAMAN_WON, &(RivalEnd){ B.form, B.hp, B.max }, profile.runs + 1);
+	achievements_refresh(false);
 	/* Only super bosses still require a win for each Lab copy. */
 	int beaten = B.fought.nfoes ? B.fought.foes[0].version : -1;
 	if (super_boss(B.foe) && beaten >= 0 && beaten < 8) {
@@ -589,6 +590,7 @@ void boss_lost(void) {
 }
 
 int boss_foe(void) { return B.foe; }
+int boss_form(void) { return B.form; }
 
 
 bool boss_exit_open(void) { return B.state == B_NONE || B.state >= B_OPEN; }

@@ -62,7 +62,7 @@ static bool dev_switch(const char *t) {
 		{ "feel", &dev.feel }, { "settings", &dev.settings }, { "bn4families", &dev.bn4families }, { "shelf", &dev.shelf }, { "recordings", &director_dev_recordings },
 	};
 	static const struct { const char *name; int *value; } numbers[] = {
-		{ "speed=", &dev.speed }, { "duels=", &dev.duels }, { "looks=", &dev.looks }, { "looksnew=", &dev.looks_new }, { "pack=", &dev.pack }, { "library=", &dev.library }, { "archive=", &dev.archive }, { "alias=", &dev.alias }, { "reward=", &dev.reward }, { "programs=", &dev.programs }, { "program=", &dev.program }, { "codes=", &dev.codes }, { "clock=", &dev.clock },
+		{ "speed=", &dev.speed }, { "duels=", &dev.duels }, { "looks=", &dev.looks }, { "looksnew=", &dev.looks_new }, { "emblems=", &dev.emblems }, { "pack=", &dev.pack }, { "library=", &dev.library }, { "archive=", &dev.archive }, { "alias=", &dev.alias }, { "reward=", &dev.reward }, { "programs=", &dev.programs }, { "program=", &dev.program }, { "codes=", &dev.codes }, { "clock=", &dev.clock },
 		{ "job=", &dev.job }, { "jobstate=", &dev.job_state }, { "zenny=", &dev.zenny }, { "libpar=", &dev.lib_par }, { "libhp=", &dev.lib_hp },
 		{ "crosstalk=", &director_dev_crosstalk }, { "side=", &dev.side }, { "glitchstage=", &dev.glitch_stage }, { "battler=", &layer_battler_forced }, { "bass=", &dev.bass }, { "legend=", &dev.legend }, { "beast=", &dev.beast }, { "heard=", &dev.heard }, { "proxybreak=", &dev.proxybreak },
 		{ "unitebreak=", &dev.unitebreak }, { "soulbreak=", &dev.soulbreak }, { "form=", &dev.form }, { "season=", &run_debug_season },
@@ -165,6 +165,15 @@ static void dev_looks(void) {
 	if (dev.looks || dev.looks_new) profile_save();
 }
 
+/* (emblems=N: the last two of them unread) */
+static void dev_emblems(void) {
+	for (int id = 0; id < dev.emblems && id < 64; ++id) {
+		uint32_t bit = UINT32_C(1) << id % 32;
+		profile.achievements.earned[id / 32] |= bit;
+		if (id < dev.emblems - 2) profile.achievements.seen[id / 32] |= bit;
+	}
+}
+
 void devtools_veteran(void) {
 	/* (the worn slot's look, saved: a CONTINUE without the switch keeps it) */
 	if (dev_look_on) looks_set(looks_slot(), &dev_look_set);
@@ -183,6 +192,7 @@ void devtools_veteran(void) {
 	 * not saved by this, as when the screen filled them as it opened) */
 	for (int id = dev.library; dev.library > 0 && id < META_LIBRARY_IDS; id += dev.library) meta_library_add(id);
 	archive_fill(dev.archive);   /* (none where 0) */
+	dev_emblems();
 	/* (the card as the first Battler gives it, Mettaur's and Gunner's data
 	 * on it, and the mask's: btlr_card.h) */
 	if (dev.viruses) {

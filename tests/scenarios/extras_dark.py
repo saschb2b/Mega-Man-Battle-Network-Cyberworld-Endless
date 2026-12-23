@@ -153,6 +153,7 @@ MANY = {
             ('expect', 'basehp=80'),
             ('expect', 'hp~/80'),
             ('expect', 'darktaught=price'),
+            ('expect', 'emblems~[Price to pay]'),
             ('until', 'talk=director', 600),          # what it took, in MegaMan's words
             ('repeat', 'press A; wait 30', 'chat=closed', 30),
             ('restart', '--scene title'),
@@ -180,6 +181,7 @@ MANY = {
             ('expect', 'basehp=100'),
             ('expect', 'hp~/100'),
             ('expect', 'darktaught=none'),
+            ('expect', 'emblems!~[Price to pay]'),
             ('until', 'talk=director', 600),          # "... was only a Sword."
         ]),
     'held-unused': dict(

@@ -94,6 +94,7 @@ void roll_call_play(uint32_t keys, uint32_t press);
 void roll_call_describe(FILE *f);
 /* The whole call, wherever it stands: what of it they sang together, in percent */
 int roll_call_percent(void);
+enum { ROLL_FLAWLESS = 97 };   /* ... and from here on they missed no note */
 
 /* ---- what they say (duty_roll_words.c) ---- */
 

@@ -89,7 +89,8 @@ with `look_band_space`.
 
 The cursor selects a request. Mr.Prog describes that row, then asks
 Yes or No in the same space. The Navi Log's page arrows belong by
-the page name. PIN or CHAT belongs with the Navigator's goal. Both
+the page name, and a mark for each page on the window's lower frame.
+PIN or CHAT belongs with the Navigator's goal. Both
 screens use the usual confirm and cancel inputs without a legend.
 
 A shortcut a player has little reason to guess stays visible. Put

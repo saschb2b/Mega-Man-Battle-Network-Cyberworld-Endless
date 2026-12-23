@@ -110,6 +110,7 @@ MANY = {
         STEPS=after(6)[1] + JACK_OUT + [
             *CALLED, ('expect', 'hour=night'), ('expect', 'dad=home'), ('expect', 'mom~dinner busy'),
             ('expect', 'momasked=0 told 0 dined 0'), *asks(4, -80, 1), ('expect', 'momasked=0 told 0 dined 1'),
+            ('expect', "emblems~[Dinner's ready]"),
             *asks(4, -80, 1), *asks(60, -66, 7), ('expect', 'place=Lan\'s House'),
             ('restart', TITLE), *CONTINUE, *JACK_OUT, *CALLED, ('expect', 'dad=home'), ('expect', 'momasked=0 told 0 dined 1'), *asks(4, -80, 1),
         ]),

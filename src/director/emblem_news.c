@@ -3,13 +3,14 @@
 
 #include <stdio.h>
 
-#include "achievement_view.h"
+#include "achievements.h"
 #include "audio.h"
 #include "capsule.h"
 #include "capsule_text.h"
 #include "emblem_art.h"
 #include "pet_look.h"
 #include "pet_options.h"
+#include "platform.h"
 
 #define FRAMES 210
 #define READ 60
@@ -39,9 +40,30 @@ static bool act(void) {
 	return true;
 }
 
+/* The pinned goal's count, told as a request's is when it goes up. One just
+ * pinned, or another profile's, is only noted. */
+static void pinned_count(void) {
+	static int id = -1, had;
+	AchievementRow r;
+	if (!achievement_pinned(&r)) { id = -1; return; }
+	bool more = r.id == id && r.value > had && r.target > 1;
+	id = r.id;
+	had = r.value;
+	if (!more) return;
+	CapsuleLine line = { .mark = CAPSULE_PLAIN };
+	SDL_strlcpy(line.text, r.name, sizeof line.text);
+	snprintf(line.value, sizeof line.value, "%d/%d", r.value, r.target);
+	capsule_say("goal", &line, 150);
+}
+
 void emblem_news_frame(bool field) {
+	if (!field) return;
+	if (P.frame % 30 == 0) {
+		achievement_dive();
+		pinned_count();
+	}
 	/* (left for Records to tell where none was told: taken only as it can show) */
-	if (!field || capsule_has("emblem")) return;
+	if (capsule_has("emblem")) return;
 	got.count = achievement_notice(&got.page, &got.row);
 	if (!got.count) return;
 	if (got.count > 1) snprintf(heading, sizeof heading, "%d %s", got.count, capsule_emblems);
@@ -50,4 +72,12 @@ void emblem_news_frame(bool field) {
 		.frames = FRAMES, .read = READ, .rim = LOOK_PANEL_GOLD, .draw = draw, .tick = tick, .act = act });
 }
 
-void emblem_news_describe(FILE *f) { fprintf(f, "emblemnotice %s\n", capsule_has("emblem") ? row().name : "off"); }
+void emblem_news_describe(FILE *f) {
+	fprintf(f, "emblemnotice %s\nemblems", capsule_has("emblem") ? row().name : "off");
+	for (int p = 0; p < achievement_pages(); ++p)
+		for (int i = 0; i < achievement_rows(p); ++i) {
+			AchievementRow r = achievement_row(p, i);
+			if (r.fresh) fprintf(f, " [%s]", r.name);
+		}
+	fprintf(f, "\n");
+}

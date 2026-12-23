@@ -46,8 +46,10 @@ which keeps the run as a quit does and shows the title's menu.
 ## Personal runs
 
 The [Navi Log](../game/meta/achievements.md) travels with the common
-profile. Its 24 bytes begin at byte 3568. Older profiles load with that
-tail zeroed and the log credits established records on load. The earned
+profile. Its 24 bytes begin at byte 3568 and hold the first 64 goals. The
+next 64 have 16 bytes at 3,672, the end of the 3,688-byte profile. Older
+profiles load with that tail zeroed and the log credits established
+records on load. The earned
 and read bits, paid request types and pin stay in place when changing
 personal slots. A checkpoint keeps the active job in its existing Run
 fields. A save import replaces the profile along with its log.

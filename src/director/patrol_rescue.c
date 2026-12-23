@@ -7,6 +7,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "achievements.h"
 #include "audio.h"
 #include "bn6_panels.h"
 #include "chip_pool.h"
@@ -287,6 +288,7 @@ void patrol_rescue_over(Patrol *p, bool won) {
 	duty_brought_home(p->story);
 	F.rescued = F.news = HOME_SAFE;
 	friends_save();
+	if (duty_lost_voice()) achievement_earn(AC_KNOWN);
 }
 
 /* Each step waits for the last box to close. */
