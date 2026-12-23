@@ -268,10 +268,10 @@ attacks there. On an act's first layer you see them come. On its second
 the power goes out, two steps after you arrive, and all you have is the
 light MegaMan carries.
 
-- **A round is a line there and back, or a box.** Up to four of them
-  (five panels a line, four by three a box), laid where the most walking
-  is. Where one walks along with you there is always floor beside him,
-  so you can let him by.
+- **A round is a line there and back, or a box**, five panels at most
+  or four by three, laid where the most walking is. Three of them on a
+  first layer, four on a second. Where one walks along with you there is
+  always floor beside him, so you can let him by.
 - **He has whoever he touches**, and doesn't look ahead. His round is
   the whole puzzle, and it's the same every time. He goes two thirds of
   MegaMan's walk on a first layer and his walk on a second. Running beats
@@ -299,16 +299,19 @@ and so does the map, which only keeps what your light has touched. The
 dark costs you what lies off the way and never the way itself.
 
 Does it replace something? The autopilot dodges nobody and walked
-straight to the exit of the same forty layers. @PACE@
+straight to the exit of the same forty layers. First layers cost it 1.75
+battles, 1.25 without the game, and dark ones 1.90 and 1.40. That is the
+worst a layer does to you, and every Navi you let pass comes off it. I
+had four rounds on the first layers too. They came to 2.45, so one went.
 
 ### Where they walk
 
-Over 200 runs, 400 layers of Sky: four rounds on most first layers (147
-of 200, 23 with three, 30 with two). They cover 31 panels in a hundred of
-the way. The dark layers all had their two batteries, and 190 two
-switches. The other ten are too small for a second one worth standing
-on. No round goes over the arrival, a talker's side, a stair or a pad,
-and no two touch.
+Over 200 runs, 400 layers of Sky: three rounds on most first layers (171
+of 200, the rest have two), four on most dark ones. They cover 30 panels
+in a hundred of the way. The dark layers all had their two batteries, and
+190 two switches. The other ten are too small for a second one worth
+standing on. No round goes over the arrival, a talker's side, a stair or a
+pad, and no two touch.
 
 ### The rules under it
 
@@ -503,7 +506,8 @@ Recovery Mr. Prog's patch, a third of max HP each, and its homepage has
 them too. The storm's three warnings, a twentieth of max HP for a burn,
 and a cube that is always the answer. Home's ROUTE rows name each area's
 game, and leave out what every way there has. Falzar's Crosses share
-the tricks of Gregar's. In Sky no random battles, four rounds, a light
-that begins at three, two batteries for the power, and what shines. And
+the tricks of Gregar's. In Sky no random battles, three rounds and then
+four, a light that begins at three, two batteries for the power, and what
+shines. And
 for all of them, that nobody comes while MegaMan stands and reads the
 map.

@@ -63,7 +63,7 @@ void ng_place_game(uint32_t seed, int depth, int biome, int kind) {
 	if (game == GAME_LOOKOUTS) ng_place_lookouts(4 + layer.game.level);
 	if (game == GAME_KITCHEN) ng_place_kitchen();
 	if (game == GAME_FIRESTORM) ng_place_firestorm(layer.game.level ? 3 : 1);
-	if (game == GAME_BLACKOUT) ng_place_blackout(4, layer.game.level > 0);
+	if (game == GAME_BLACKOUT) ng_place_blackout(3 + layer.game.level, layer.game.level > 0);
 	if (layer.game.n) layer.game.kind = game;
 	rng_restore(before);
 }

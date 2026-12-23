@@ -361,7 +361,7 @@ static void rounds(const LayerKit *kit) {
 				else lit(i, s, depth);
 			}
 			rounds_kept();
-			CHECK(has[SKY_ROUND] >= 1 && has[SKY_ROUND] <= 4, "seed %u, layer %d: %d rounds", s, depth, has[SKY_ROUND]);
+			CHECK(has[SKY_ROUND] >= 1 && has[SKY_ROUND] <= 3 + layer.game.level, "seed %u, layer %d: %d rounds", s, depth, has[SKY_ROUND]);
 			CHECK(layer.game.level ? has[SKY_BATTERY] >= 1 && has[SKY_BATTERY] <= 2 && has[SKY_SWITCH] <= 2 : !has[SKY_BATTERY] && !has[SKY_SWITCH],
 				"seed %u, layer %d: %d batteries and %d switches", s, depth, has[SKY_BATTERY], has[SKY_SWITCH]);
 			walkers += has[SKY_ROUND];
