@@ -26,10 +26,8 @@ DsSource *rom_ds_source(const RomDs *ds);
 void rom_ds_feed(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t size);
 bool rom_ds_prepare(uint8_t *view, const DsSource *src);
 
-#ifdef __PSP__
-/* Unmapped storage in the verified view, reserved once for gpSP. */
-#define DS_PAGE_SIZE 32768u
+/* Unmapped storage in the verified view, a page of ROM_SPARE_PAGE bytes at
+ * a time, each given once (rom_spare.h). */
 uint8_t *rom_ds_spare_page(void);
-#endif
 
 #endif

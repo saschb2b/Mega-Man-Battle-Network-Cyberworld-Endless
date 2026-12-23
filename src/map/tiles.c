@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "lean.h"
 #include "panels.h"
 #include "tiles_art.h"
 #include "tiles_learn.h"
@@ -361,11 +362,7 @@ static int floor_px_on(const TileGrid *g, TileFloor floor, const void *ctx, int 
 /* floor_px's answers kept per map pixel through a map's pick
  * (tiles_keep_begin): each tile's test asks after a thousand pixels, most
  * of them its neighbours', and again as the pick goes back over it */
-#if defined(__PSP__) || defined(CW_HEAP_PSP)
-#define STRIP_ROWS 128
-#else
-#define STRIP_ROWS 0
-#endif
+#define STRIP_ROWS (LEAN_SMALL_TABLES ? 128 : 0)   /* (0: the map's own) */
 static struct {
 	int8_t *px;   /* (-1: not asked yet) */
 	int x0, y0, w, h;

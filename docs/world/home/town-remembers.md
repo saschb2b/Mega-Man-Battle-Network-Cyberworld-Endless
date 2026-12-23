@@ -43,7 +43,10 @@ The downstairs TV plays the full MegaMan NT Warrior opening from the
 beginning on each visit. The owner supplied the video and approved
 shipping this silent 32 by 18 conversion as an exception to the asset
 rule. The executable contains one copy of `src/director/nt-warrior.ctv`
-(724 frames, 417,800 bytes). The original MP4 stays out of the build.
+(724 frames, 417,800 bytes). The original MP4 stays out of the build. On a
+PSP the file lies beside the game instead and is read as it plays, for
+[its memory](../../engine/emulation/small-handhelds.md)'s sake. Without it
+the set shows BN6's own picture.
 
 Check the set and Lan and MegaMan catch someone watching them. Lan turns
 to face the player as he asks how long they've been there and looks back

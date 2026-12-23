@@ -9,6 +9,7 @@
 #include "controls_prompt.h"
 #include "hp_tiles.h"
 #include "lcd_canvas.h"
+#include "lean.h"
 #include "pet_look.h"
 #include "platform.h"
 
@@ -51,7 +52,7 @@ static void field(const DenGame *g, int x, int y) {
 	int bump = !night && d >= 0 && d < 6 && !g->finish ? (d % 2 ? -1 : 1) * (6 - d) / 2 : 0;
 	SDL_Rect src = { 8, 8 + bump, 240, 160 }, dst = { x, y, 240, 160 };
 	den_garden_view(src, dst, night);
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	const int fstep = 2;
 #else
 	const int fstep = 1;
@@ -61,7 +62,7 @@ static void field(const DenGame *g, int x, int y) {
 		int u = x + (37 * i + t / 4) % 237;
 		int v = y + 23 + (i * 41 + (night ? 192 - t : t) / 4) % 108;
 		int a = 96 - abs(t - 96);
-#if !defined(__3DS__) && !defined(__PSP__)
+#if !LEAN_FEW_SPARKS
 		if (night) fill_rect(u - 1, v - 1, 4, 4, rgba(43, 252, 206, a / 2));
 #endif
 		fill_rect(u, v, 2, night ? 2 : 1, rgba(255, 255, 159, a * 2));
@@ -250,7 +251,7 @@ static void crystal(const DenGame *g, int lane, int x, int v) {
 /* Moonlight through the trees. The reflection breaks into shorter
  * strokes towards the near bank, well behind the live track. */
 static void reflections(int x, int y, int time) {
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	SDL_Rect lo[32], hi[32];
 	int nlo = 0, nhi = 0;
 	for (int i = 0; i < 80; i += 3) {

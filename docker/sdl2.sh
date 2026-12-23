@@ -6,7 +6,10 @@
 # /opt/mingw.cmake), a static library the game links in; `sdl2.sh android`
 # only unpacks the source into /opt/sdl2-src, which the Android app builds
 # with itself (its Java classes and its CMake project); `sdl2.sh 3ds` builds
-# it for the Nintendo 3DS (devkitPro's devkitARM and libctru), static.
+# it for the Nintendo 3DS (devkitPro's devkitARM and libctru), static;
+# `sdl2.sh psp` builds it for the PSP (pspdev's psp-gcc), static and small:
+# sdl2-psp.patch over it, and of its blitters, renderers and devices what
+# the game asks of it there (docs/engine/emulation/psp-and-ds.md).
 # SDL2 is zlib-licensed: https://github.com/libsdl-org/SDL
 set -e
 VER=2.32.10
@@ -23,6 +26,13 @@ fi
 if [ "$1" = 3ds ]; then
 	cmake -S SDL2-$VER -B build-sdl2 -DCMAKE_TOOLCHAIN_FILE="$DEVKITPRO/cmake/3DS.cmake" -DCMAKE_BUILD_TYPE=Release \
 	 -DCMAKE_INSTALL_PREFIX=/opt/sdl2 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF -DSDL_TESTS=OFF
+elif [ "$1" = psp ]; then
+	(cd SDL2-$VER && patch -s -p1 < /tmp/sdl2-psp.patch)
+	cmake -S SDL2-$VER -B build-sdl2 -DCMAKE_TOOLCHAIN_FILE="$PSPDEV/psp/share/pspdev.cmake" -DCMAKE_BUILD_TYPE=MinSizeRel \
+	 -DCMAKE_INSTALL_PREFIX=/opt/sdl2 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF -DSDL_TESTS=OFF -DSDL_CCACHE=OFF \
+	 -DSDL_OPENGL=OFF -DSDL_HAPTIC=OFF -DSDL_SENSOR=OFF -DSDL_HIDAPI=OFF -DSDL_VIRTUAL_JOYSTICK=OFF \
+	 -DSDL_DISKAUDIO=OFF -DSDL_DUMMYAUDIO=OFF -DSDL_DUMMYVIDEO=OFF -DSDL_OFFSCREEN=OFF \
+	 "-DCMAKE_C_FLAGS=-G0 -ffunction-sections -fdata-sections -DSDL_VIDEO_RENDER_SW=0 -DSDL_HAVE_BLIT_0=0 -DSDL_HAVE_BLIT_1=0 -DSDL_HAVE_BLIT_A=0 -DSDL_HAVE_BLIT_AUTO=0 -DSDL_HAVE_RLE=0 -DSDL_HAVE_YUV=0"
 elif [ "$1" = windows ]; then
 	cmake -S SDL2-$VER -B build-sdl2 -DCMAKE_TOOLCHAIN_FILE=/opt/mingw.cmake -DCMAKE_BUILD_TYPE=Release \
 	 -DCMAKE_INSTALL_PREFIX=/opt/sdl2 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF -DSDL_TESTS=OFF

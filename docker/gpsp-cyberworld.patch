@@ -1,5 +1,19 @@
+diff --git a/Makefile b/Makefile
+index f5e3bf2..61b85ce 100644
+--- a/Makefile
++++ b/Makefile
+@@ -247,6 +247,9 @@ else ifeq ($(platform), psp1)
+ 	STATIC_LINKING = 1
+ 	HAVE_DYNAREC = 1
+ 	CPU_ARCH := mips
++# (Cyberworld Endless: the translator for its size, 240 KB less of the PSP's
++# memory; what it writes, the code that runs all the time, is the same)
++cpu_threaded.o ./cpu_threaded.o: OPTIMIZE := -Os -DNDEBUG
+ 
+ # Vita
+ else ifeq ($(platform), vita)
 diff --git a/Makefile.common b/Makefile.common
-index 9742c05..9ffc873 100644
+index 9742c05..ea867b5 100644
 --- a/Makefile.common
 +++ b/Makefile.common
 @@ -8,6 +8,7 @@ SOURCES_CC := $(CORE_DIR)/video.cc \
@@ -10,6 +24,14 @@ index 9742c05..9ffc873 100644
               $(CORE_DIR)/gba_memory.c \
               $(CORE_DIR)/savestate.c \
               $(CORE_DIR)/input.c \
+@@ -19,7 +20,6 @@ SOURCES_C := $(CORE_DIR)/main.c \
+              $(CORE_DIR)/rfu.c \
+              $(CORE_DIR)/serial_proto.c \
+              $(CORE_DIR)/libretro/libretro.c \
+-             $(CORE_DIR)/gba_cc_lut.c \
+              $(LIBRETRO_COMM_DIR)/compat/compat_posix_string.c \
+              $(LIBRETRO_COMM_DIR)/compat/compat_strl.c \
+              $(LIBRETRO_COMM_DIR)/compat/fopen_utf8.c \
 diff --git a/cpu_threaded.c b/cpu_threaded.c
 index 923d962..624c23e 100644
 --- a/cpu_threaded.c
@@ -155,12 +177,14 @@ index 1e304ee..2ba1157 100644
                                         RETRO_VFS_FILE_ACCESS_HINT_NONE);
    if(gamepak_file_large)
 diff --git a/gba_over.h b/gba_over.h
+index fd77e08..4815664 100644
 --- a/gba_over.h
 +++ b/gba_over.h
-@@ -823,6 +823,15 @@
+@@ -822,6 +822,15 @@ static const ini_t gbaover[] = {
+       0,                           /* translation_gate_target_2 */
        0,                           /* translation_gate_target_3 */
     },
-    {
++   {
 +      // Rockman EXE 6 Dennoujuu Gregar (J), laid out at the USA build's addresses
 +      "BR5J",                      /* gamepak_code         */
 +      FLAGS_SERIAL | FLAGS_RFU,    /* flags                */
@@ -169,23 +193,61 @@ diff --git a/gba_over.h b/gba_over.h
 +      0,                           /* translation_gate_target_2 */
 +      0,                           /* translation_gate_target_3 */
 +   },
-+   {
+    {
        // Mega Man Battle Network 6 Cybeast Falzar (U)
        "BR6E",                      /* gamepak_code         */
-       FLAGS_SERIAL | FLAGS_RFU,    /* flags                */
+diff --git a/gpsp_config.h b/gpsp_config.h
+index 625f46e..baf8b6b 100644
+--- a/gpsp_config.h
++++ b/gpsp_config.h
+@@ -25,7 +25,11 @@
+ #define TRANSLATION_CACHE_LIMIT_THRESHOLD (1024 * 2)
+ 
+ /* Hash table size for ROM trans cache lookups */
++#if defined(PSP)
++#define ROM_BRANCH_HASH_BITS                           14
++#else
+ #define ROM_BRANCH_HASH_BITS                           16
++#endif
+ #define ROM_BRANCH_HASH_SIZE   (1 << ROM_BRANCH_HASH_BITS)
+ 
+ /* RFU Multiplayer config, do not mess around too much with it */
 diff --git a/libretro/libretro.c b/libretro/libretro.c
-index ed2a7d2..eb12ee3 100644
+index ed2a7d2..ec1bda5 100644
 --- a/libretro/libretro.c
 +++ b/libretro/libretro.c
-@@ -13,6 +13,7 @@
+@@ -13,7 +13,7 @@
  #include "libretro_core_options.h"
  
  #include "../gba_memory.h"
+-#include "../gba_cc_lut.h"
 +#include "../cw.h"
- #include "../gba_cc_lut.h"
  
  #if defined(VITA) && defined(HAVE_DYNAREC)
-@@ -681,7 +682,8 @@ void retro_init(void)
+ #include <psp2/kernel/sysmem.h>
+@@ -245,10 +245,7 @@ static void video_post_process_cc(void)
+ 
+    for (i = 0; i < npx; i++)
+    {
+-      uint16_t src_color = src[i];
+-
+-      /* Convert colour to RGB555 and perform lookup */
+-      dst[i] = gba_cc_lut[((src_color & 0xFFC0) >> 1) | (src_color & 0x1F)];
++      dst[i] = src[i];   /* (Cyberworld Endless: without the 64 KB table, which the engine never asks for) */
+    }
+ }
+ 
+@@ -314,8 +311,7 @@ static void video_post_process_cc_mix(void)
+ 
+       uint16_t rgb_mix  = (rgb_curr + rgb_prev + ((rgb_curr ^ rgb_prev) & 0x821)) >> 1;
+ 
+-      /* Convert colour to RGB555 and perform lookup */
+-      dst[i] = gba_cc_lut[((rgb_mix & 0xFFC0) >> 1) | (rgb_mix & 0x1F)];
++      dst[i] = rgb_mix;
+    }
+ 
+    {
+@@ -681,7 +677,8 @@ void retro_init(void)
    #endif
  #endif
  
@@ -195,7 +257,7 @@ index ed2a7d2..eb12ee3 100644
     init_sound();
  
     if(!gba_screen_pixels)
-@@ -1218,7 +1220,7 @@ bool retro_load_game(const struct retro_game_info* info)
+@@ -1218,7 +1215,7 @@ bool retro_load_game(const struct retro_game_info* info)
      * leave none of them allocated.  load_gamepak() reads the cartridge
      * header straight out of gamepak_buffers[0], so there is no way to
      * proceed from here without dereferencing NULL. */
@@ -275,6 +337,45 @@ index ef3eecf..3f549a4 100644
  
  #if !defined(MMAP_JIT_CACHE)
  
+diff --git a/sound.c b/sound.c
+index 97380cb..91e81f3 100644
+--- a/sound.c
++++ b/sound.c
+@@ -698,6 +698,11 @@ bool sound_read_savestate(const u8 *src)
+     bson_read_bytes(snddoc, "wav-samples", wave_samples, sizeof(wave_samples))))
+     return false;
+ 
++  /* (Cyberworld Endless: a state kept with the longer ring, its places in
++   * this one as far apart as they were) */
++  sound_buffer_base &= BUFFER_SIZE_MASK;
++  gbc_sound_buffer_index &= BUFFER_SIZE_MASK;
++
+   for (i = 0; i < 2; i++)
+   {
+     direct_sound_struct *ds = &direct_sound_channel[i];
+@@ -712,6 +717,7 @@ bool sound_read_savestate(const u8 *src)
+       bson_read_bytes(sndchan, "fifo-bytes", ds->fifo, sizeof(ds->fifo)) &&
+       bson_read_int32(sndchan, "buf-idx", &ds->buffer_index)))
+       return false;
++    ds->buffer_index &= BUFFER_SIZE_MASK;
+   }
+ 
+   for (i = 0; i < 4; i++)
+diff --git a/sound.h b/sound.h
+index 5164cd8..77e6159 100644
+--- a/sound.h
++++ b/sound.h
+@@ -20,7 +20,9 @@
+ #ifndef SOUND_H
+ #define SOUND_H
+ 
+-#define BUFFER_SIZE        (1 << 16)
++/* (Cyberworld Endless: an eighth of a second at 64 KHz where gpSP kept a
++ * half, 192 KB less. Every frame is read as it ends, 2.2 K of them.) */
++#define BUFFER_SIZE        (1 << 14)
+ #define BUFFER_SIZE_MASK   (BUFFER_SIZE - 1)
+ 
+ /* Runtime output rate, restricted to powers of two so that all fixed point
 diff --git a/x86/x86_emit.h b/x86/x86_emit.h
 index dfa4833..a64ffbc 100644
 --- a/x86/x86_emit.h
@@ -305,14 +406,3 @@ index dfa4833..a64ffbc 100644
  #define arm_process_cheats()                                                  \
    generate_c_function_call(process_cheats);
  
-diff --git a/gpsp_config.h b/gpsp_config.h
---- a/gpsp_config.h
-+++ b/gpsp_config.h
-@@ -27,3 +27,7 @@
- /* Hash table size for ROM trans cache lookups */
-+#if defined(PSP)
-+#define ROM_BRANCH_HASH_BITS                           14
-+#else
- #define ROM_BRANCH_HASH_BITS                           16
-+#endif
- #define ROM_BRANCH_HASH_SIZE   (1 << ROM_BRANCH_HASH_BITS)

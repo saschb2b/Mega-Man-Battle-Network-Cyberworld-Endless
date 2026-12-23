@@ -11,6 +11,7 @@
 #include "controls_prompt.h"
 #include "data.h"
 #include "emu.h"
+#include "lean.h"
 #include "pet_look.h"
 #include "text.h"
 
@@ -78,7 +79,7 @@ static void sky(int x, int y, int t) {
 		fill_rect(x, y + 4 * k, 240, 4, rgba(6 + surge + (rare ? d : 0), 9 + d * 2 + surge,
 			55 + d * 3 + surge, 255));
 	}
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	const int s_n = 32, d_n = 24;
 #else
 	const int s_n = 64, d_n = 48;
@@ -124,7 +125,7 @@ static void ring(int x, int y, int w, int h, int thick, SDL_Color c) {
 
 static void pedestal(int x, int y, int t) {
 	int r = 62 + pulse(t, 25, 115, LAND, 29);
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	fill_rect(x - 44, y - 10, 88, 21, rgba(24, 155, 248, 95));
 	fill_rect(x - 64, y - 6, 128, 13, rgba(24, 155, 248, 95));
 #else
@@ -186,7 +187,7 @@ static void ribbon(int x, int y, int t, int side, bool front) {
 	int count = ramp(k, 16, 63, 64);
 	float vscale = 26.0f + 12.0f * cosf(k * 0.052f);
 	float wbase = (1.0f - burst / 36.0f) * (front ? 6.4f : 4.4f);
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 	const int rstep = 2;
 #else
 	const int rstep = 1;
@@ -230,7 +231,7 @@ static void scatter(int x, int y, int t) {
 	SDL_Rect bits[96];
 	if (age < 26) ring(x, y, 14 + age * 6, 12 + age * 5, 3, rgba(239, 255, 255, 240 - age * 9));
 	if (age < 70) {
-#if defined(__3DS__) || defined(__PSP__)
+#if LEAN_FEW_SPARKS
 		const int b_n = 48;
 #else
 		const int b_n = 96;

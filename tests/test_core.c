@@ -51,6 +51,7 @@
 #include "test_discord.h"
 #include "test_frame_pace.h"
 #include "test_rom_file.h"
+#include "test_rom_spare.h"
 #include "test_den.h"
 #include "test_emblems.h"
 #include "test_keynote.h"
@@ -10644,6 +10645,7 @@ int main(int argc, char **argv) {
 	failures += test_keynote(check_talk);
 	failures += test_transfer_code();
 	failures += test_rom_file();
+	failures += test_rom_spare();
 	failures += test_frame_pace();
 	test_launcher();
 	test_bug_cause();

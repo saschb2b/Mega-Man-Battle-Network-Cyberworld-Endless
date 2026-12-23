@@ -5,6 +5,13 @@
  * so that devtools.c leaves version.h, rewritten at every commit, alone. */
 #include "devtools.h"
 
+#include "rom_spare.h"
 #include "version.h"   /* CW_DEV_MENU, from the build (Makefile) */
 
 bool devtools_built(void) { return CW_DEV_MENU; }
+
+void devtools_core_started(void) {
+#ifndef CW_GPSP   /* (gpSP has its pages there) */
+	if (devtools_built()) rom_spare_poison();
+#endif
+}

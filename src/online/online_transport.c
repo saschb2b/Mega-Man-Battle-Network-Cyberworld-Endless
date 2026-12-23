@@ -7,6 +7,7 @@
 #include <SDL.h>
 
 #include "arena_pair.h"
+#include "lean.h"
 #include "online_browser.h"
 #include "online_socket.h"
 #include "online_udp.h"
@@ -19,7 +20,7 @@
  * length and its bytes in a ring, with room for a watched battle's keys as a spectator
  * who came late catches up (the server's 2 KB a tick, the game's frame held up a few
  * ticks by the way in) */
-#define RING 65536
+#define RING (LEAN_OFFLINE ? 1 : 65536)
 #define HELLO_KEY 81       /* HELLO: the guest key, after the three games' identities (v17: BN4's at 57) */
 #define HELLO_CHANNEL 97   /* ... the channel asked for, then the name's length */
 typedef struct { uint8_t b[RING]; unsigned head, tail; } Ring;
