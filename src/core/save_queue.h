@@ -31,8 +31,18 @@ bool save_queue_held(void);
 /* The held set queued (or written at once where nothing queues), or forgotten */
 void save_queue_release(void);
 void save_queue_drop(void);
-/* Until every file queued is written */
+/* Until every file queued is written, and another thread has read them
+ * where one does (save_queue_still) */
 void save_queue_wait(void);
+/* Whether every file queued is written */
+bool save_queue_idle(void);
+/* The saves read by another thread (save_work.h): every file queued is
+ * written first, and none queued from here on is begun until
+ * save_queue_go(). The game's thread holds them still, the reader lets
+ * go. False where nothing is written off the frame, so nothing is to be
+ * read off it either. */
+bool save_queue_still(void);
+void save_queue_go(void);
 /* Every file queued written, and the thread gone (the game's end) */
 void save_queue_quit(void);
 /* The bytes written to `path` now, beside it and then renamed over it

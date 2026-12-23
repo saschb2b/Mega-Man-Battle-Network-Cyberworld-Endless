@@ -549,8 +549,8 @@ void platform_shutdown(void) {
 	/* (the saves as the game ends them, written and then copied before it
 	 * goes: save_queue.h, mirror.h; a statistics' request under way given
 	 * up) */
-	save_queue_quit();
 	mirror_flush();
+	save_queue_quit();
 	analytics_net_quit();
 	feel_close();
 	pads_close();

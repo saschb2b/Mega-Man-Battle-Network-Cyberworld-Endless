@@ -463,6 +463,21 @@ iOS one in iCloud and not yet on the phone, which is sent for). A copy
 that fails is tried again at the next save, and the line on SAVES' home
 says so.
 
+The copy is made off the frame (`src/core/save_work.c`): its three
+seconds end as the player walks on. On the game's thread it held the game
+still for 21 to 30 ms each time on a computer, 450 KB with one run saved, and
+longer on a phone, whose folder is written through some seven calls to
+its document provider: one of three causes of a player's "sometimes it lags
+a tiny bit exploring" (December 2026; [The loop's
+pacing](frame-pacing.md#the-three-causes) has them all). A thread of its own
+now reads and packs the saves, looks at the folder and writes the file; the
+game's thread begins it and takes in what came of it, under 0.3 ms for both.
+The saves stand still while they are read: a file the game saves meanwhile waits in the
+save queue (`save_queue_still`), so a copy is always one moment's saves,
+and the later save is copied in its turn. The app going away waits for
+the copy, and so do SAVES and the title's look, which read the same file.
+The browser has no threads and no copy.
+
 The folder is read once a start or resume and as SAVES opens (a
 desktop's Downloads only then, or with the copy on): its file read into
 memory and hashed, nothing written. Where the system can tell a file's
@@ -619,8 +634,10 @@ opens the comparison at once with THE CLOUD, USE THOSE and KEEP THESE
 ("KEEP THESE sends this device's saves to the cloud."),
 the cursor on the side with more progress as ever; DONE leaves it to
 the next start. Three seconds after the saves were last written
-(mirror.c's hooks, `MirrorFollow`) they are pushed where they are not
-the ones in step, and again as the game closes, waited for four seconds
+(mirror.c's hooks, `MirrorFollow`) they are packed off the frame, as [the
+automatic copy](#the-automatic-copy) is, and pushed where they are not
+the ones in step (saves written since the pack began outdate it, a pull
+taken in above all), and again as the game closes, waited for four seconds
 at most; a New 3DS packs and seals only outside a run (its heap), its
 run's saves going up at the title or as it closes. A push the server
 answers CONFLICT (another system's came first) stops the pushes until

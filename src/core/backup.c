@@ -169,6 +169,10 @@ static bool finish(Pack *p, uint64_t stamp) {
 
 uint8_t *backup_pack(const char *data_dir, uint64_t stamp, size_t *n) {
 	save_queue_wait();   /* (the files a checkpoint queued, all written) */
+	return backup_pack_still(data_dir, stamp, n);
+}
+
+uint8_t *backup_pack_still(const char *data_dir, uint64_t stamp, size_t *n) {
 	Pack p = { .ok = true };
 	if (!grow(&p, BACKUP_HEAD)) return NULL;
 	memcpy(p.buf, MAGIC, 8);
