@@ -9121,7 +9121,7 @@ static bool stats_keys_only(const char *json, const char *const *keys, int n) {
 
 static void test_analytics_online(void) {
 	static const char *const allowed[] = { "system", "pass", "ended", "minutes", "official", "result", "side", "delay", "window",
-		"rollbacks", "deepest", "stalls", "worst_tick_ms", "seconds", "board", "layer", "act", "won",
+		"rollbacks", "deepest", "stalls", "worst_tick_ms", "lent", "udp", "seconds", "board", "layer", "act", "won",
 		"layers", "shared", "most", "crew", "parties", "party" };
 	const int nallowed = (int)(sizeof allowed / sizeof *allowed);
 	char base[64], settings[128];
@@ -9154,15 +9154,15 @@ static void test_analytics_online(void) {
 		!strcmp(ends[VISIT_END_REMOVED], "removed") && !strcmp(ends[VISIT_END_LOST], "lost"), "online statistics: the ends' words");
 	/* a NetBattle's end and its network's numbers */
 	stats_posts = 0;
-	AnalyticsBattle b = { ANALYTICS_BATTLE_WON, 1, 4, 3, 39, 2, 5, 7.6, 1731 };
+	AnalyticsBattle b = { ANALYTICS_BATTLE_WON, 1, 4, 3, 39, 2, 5, 7.6, 1731, 2, 97 };
 	analytics_netbattle(&b);
 	CHECK(stats_posts == 1 && strstr(stats_sent[0], "\"name\":\"netbattle\",\"data\":{\"system\":\"linux\",\"result\":\"won\",\"side\":1,"
-		"\"delay\":4,\"window\":3,\"rollbacks\":39,\"deepest\":2,\"stalls\":5,\"worst_tick_ms\":8,\"seconds\":29}"),
-		"online statistics: netbattle names the end, the delay, the window, the rollbacks, the worst tick and the stalls (%s)", stats_sent[0]);
+		"\"delay\":4,\"window\":3,\"rollbacks\":39,\"deepest\":2,\"stalls\":5,\"worst_tick_ms\":8,\"lent\":2,\"udp\":97,\"seconds\":29}"),
+		"online statistics: netbattle names the end, the delay, the window, the rollbacks, the worst tick, the stalls, the delay lent and the datagrams' share (%s)", stats_sent[0]);
 	static const char *const results[] = { "won", "lost", "over", "disconnected", "apart", "stopped", "left" };
 	for (int h = ANALYTICS_BATTLE_WON; h <= ANALYTICS_BATTLE_LEFT; ++h) {
 		char want[32];
-		b = (AnalyticsBattle){ h, 0, 2, 0, 0, 0, 0, 0, 0 };
+		b = (AnalyticsBattle){ h, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0 };
 		analytics_netbattle(&b);
 		snprintf(want, sizeof want, "\"result\":\"%s\"", results[h]);
 		CHECK(strstr(stats_sent[stats_posts - 1], want) && !strstr(stats_sent[stats_posts - 1], "\"seconds\""),
@@ -9184,7 +9184,7 @@ static void test_analytics_online(void) {
 		"online statistics: online-trade, online-watch and deepnet-post (%s %s %s)", stats_sent[0], stats_sent[1], stats_sent[3]);
 	/* nothing but the keys named, every payload within its size */
 	analytics_visit(VISIT_END_LEFT, 60, true);
-	b = (AnalyticsBattle){ ANALYTICS_BATTLE_APART, 0, 30, 16, 1 << 30, 1 << 30, 1 << 30, 1e9, 1 << 30 };
+	b = (AnalyticsBattle){ ANALYTICS_BATTLE_APART, 0, 30, 16, 1 << 30, 1 << 30, 1 << 30, 1e9, 1 << 30, 5, 100 };
 	analytics_netbattle(&b);
 	for (int i = 0; i < stats_posts; ++i) {
 		CHECK(stats_keys_only(stats_sent[i], allowed, nallowed), "online statistics: payload %d holds only the keys named (%s)", i, stats_sent[i]);

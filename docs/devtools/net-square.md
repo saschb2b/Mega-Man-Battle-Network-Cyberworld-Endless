@@ -69,7 +69,16 @@ A dropped link ([A dropped link](../online/square/dropped-link.md)) is tried wit
 "cut 5" | nc 127.0.0.1 8932`): `cut N` holds every byte both ways for N
 seconds (a stall: the sockets survive), `close N` closes every link and
 refuses new ones for N seconds (a drop: the server sees it at once),
-`status` says what is in force. A second game straight to the server, run
+`status` says what is in force. A NetBattle's datagrams go by the relay
+too, lost while a cut lasts. It also stands in for a distance and a bad
+network ([Late keys](../online/arena/late-keys.md)): `--way 58` holds
+everything 58 ms each way (US East to the official server), `--noise 2`
+some ms more, each message its own, `--every 5 --block 40` lets nothing
+pass for some 40 ms every five seconds as a Wi-Fi does, `--loss 0.3`
+loses that many packets in a hundred (what follows one on the WebSocket
+waits until it is sent again), `--no-udp` lets no datagram through, and
+`--seed N` makes the same network again. Two games to fight each other
+take a relay each. A second game straight to the server, run
 with `CYBERWORLD_ONLINE_TRACE=FILE`, writes the peers it sees every sixth
 frame, which says whether it ever lost sight of the first. Its wait is
 drawn over any screen, for a capture, by the dev step `reconnect N` (as

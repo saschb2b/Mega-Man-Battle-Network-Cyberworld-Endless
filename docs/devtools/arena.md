@@ -52,9 +52,15 @@ straight (`arena: frame N: core ...'s state apart` where not), and every
 60th frame the game's hash said (`the game's hash`, the pair's hash,
 which leaves the sound's fields out), which a run with `arenaroll=0` says
 too, for the two to be compared ([The Arena](../online/arena/overview.md),
-Rollback). A battle's end says its rollbacks: `arena: window W, delay D:
-N rollbacks, F frames run again, M the most at once; a frame of the pair
-... ms, a tick at worst ... ms, K past a 60th`.
+Rollback). A battle's end says its rollbacks: `arena: window W, R in
+need, delay D: N rollbacks, F frames run again, M the most at once; a
+frame of the pair ... ms, a tick at worst ... ms, K past a 60th`, and what
+late keys cost ([Late keys](../online/arena/late-keys.md)): `the other's
+keys' lag N ticks, his of mine M as he last said it; L frames of delay
+lent him at the end, A asked for`. Each 60th frame's line has the ticks
+waited and held so far and my keys' delay, and in the Square the state
+says `arenastalls N` and `arenapace held N lent N asked N`. A window set by
+hand reaches nothing past it in need.
 
 A battle from the Net Square between two games takes `arenahp=N` too
 (each game's own MegaMan, so both pairs stay the same), and

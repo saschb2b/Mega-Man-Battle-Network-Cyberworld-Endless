@@ -95,6 +95,13 @@ fought to its end on both games, 12 hashes agreeing, no stall, 29
 rollbacks of 31 frames, 2 at most. The other Arena and team scenarios
 (`arenadelay=6`: 6 on both streams) passed unchanged.
 
+## A frame lent
+
+START's own delay stood for the whole battle until 23 December 2026. Since
+then a game whose other's keys come short again and again asks for a frame
+more on them, five at most, and gives it back once they come in time
+([Late keys](late-keys.md)).
+
 ## Not yet
 
 Seen on one machine only: not between two devices, nor through the

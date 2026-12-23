@@ -567,7 +567,11 @@ published:
    [`shared/online/protocol.json`](../shared/online/protocol.json): 10
    for 0.13.0), `"trading":true` and `"arena":true`.
 6. A game of the release through the gate into the Square; `/health`
-   counts it in `"players"`.
+   counts it in `"players"`, and in `"udp"` a second later. `"udp":0`
+   there is a UDP port that is closed: open UDP 8765 in the host's own
+   firewall too, beside the compose file's port. Without it a NetBattle's
+   keys go over the WebSocket alone, where a lost packet holds up every
+   key behind it ([Late keys](../docs/online/arena/late-keys.md)).
 7. A moderator action: **Terminal**, container `cyberworld`:
    `python3 /app/cyberworld-server.pyz --state-dir /data --admin list`
    shows that game's name and public identity; `--admin mute --identity
@@ -706,6 +710,7 @@ Each UTC day the server counts, with no personal data (`stats.py`):
 | `peak` | the most players online at once |
 | `trades` | trades committed |
 | `battles_started`, `battles_finished` | NetBattles begun, and those whose end the cable's first game told (a battle left or broken is begun and not finished) |
+| `battles_udp` | those of the NetBattles finished in which every game's keys came as datagrams too. With battles finished and none of these, UDP does not get through: `/health` says so without a battle, its `"udp"` the players whose datagrams do |
 | `watched` | battles watched from the stands |
 | `dives` | the week's dives posted to the Board |
 | `transfers_held`, `transfers_taken` | saves sent by a code: those held (a put whose last byte came in), and those taken (a DONE that let one go) |

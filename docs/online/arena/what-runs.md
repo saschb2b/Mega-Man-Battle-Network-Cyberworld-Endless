@@ -1,7 +1,7 @@
 ---
 type: Engine Mechanism
 title: "What runs"
-description: "The Arena's parts file by file (`arena_pair.c`, `arena_boot.c`, `arena_input.c`, `arena_sync.c`, `arena.c` and more), the lockstep's frame timing and 128-frame cap, the pair hash every 60 frames, and the `ArenaLink` interface."
+description: "The Arena's parts file by file (`arena_pair.c`, `arena_boot.c`, `arena_input.c`, `arena_pace.c`, `arena_sync.c`, `arena.c` and more), the lockstep's frame timing and 128-frame cap, the pair hash every 60 frames, and the `ArenaLink` interface."
 tags: [online, arena]
 generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
 ---
@@ -16,7 +16,8 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T21:07:20Z }
 | The way in | `src/online/arena_boot.c` | One core boots as `src/emu/boot.c` does (NEW GAME, the game's warp through its own call, hooked on that core alone); each side's MegaMan is written into a copy of its state; then the pair, on the cable, goes through BN6's menus (PET, Comm, Link Cable, NetBattle, Single Battle, Practice) with the research's scripted keys to the Custom screen; as Practice's last confirm is pressed the bout's seed goes into BN6's random words on both GBAs, and the pair is kept there, in memory, for a rematch to go in from ([A rematch in a second](from-square/rematch-in-a-second.md)). No state is written or committed; it runs in slices behind a "connecting" picture |
 | A carried MegaMan | `src/online/arena_loadout.c`, `arena_carry.c` | The `OnlineLoadout` (`online_snapshot.h`) written into BN6's own RAM through `bn6.h`'s names: the first folder, its chip ownership marks (`BN6_TOOLKIT_CHIP_MARKS`, plus partners' folders/decks and Program Advances on party and team screen cores so BN6's Custom screen and battle hand checks keep them instead of blank chip 389), the pack's own ids, the NaviCust's board, HP (full) and base HP, the buster, Regular and TagChips, the Crosses' and Beast Out's flags. Checked by what the pair's cores hold, never by the game's own ROMs, so both games check a MegaMan alike. Refused, with the reason, where the cores cannot carry it: a chip id past the chip registry, a code past `*`, a max HP of 0 or past 9999. Before v9 BN6's rules refused BN5's chips and the Souls too. `arena_carry.c` reads the data folder's checkpoint, its `run.state` loaded into a plain core that never runs |
 | Keys | `src/online/arena_input.c` | Both players' keys by frame in a ring; each stream in order, a resent frame left, a gap or a frame past the ring refused; for a frame run on a guess the other's keys not yet come held as his last, and the first frame a key that came otherwise reached |
-| The time sync | `src/online/arena_sync.c` | The leading game's tick held now and then, spread out, by the lag of the other's keys against the other's lag of its own (protocol v11's notes; before the first, its own round trip), on a tick nobody sees; the round trips kept in the Square for the delay asked for ([Smoothed delay](smoothed-delay.md), below); the rollback window a frame's cost affords and the latency asked for less what it covers ([Rollback](rollback/overview.md)) |
+| The pace | `src/online/arena_pace.c` | What a tick does with my clock and my keys: sent on through a wait, the clock held where I lead or wait long, a frame more of delay asked of the other's keys and lent on mine ([Late keys](late-keys.md)) |
+| The time sync | `src/online/arena_sync.c` | How far this game leads, by the lag of the other's keys against the other's lag of its own (protocol v11's notes; before the first, its own round trip), and the tick held for it, on one nobody sees; the round trips kept in the Square for the delay asked for ([Smoothed delay](smoothed-delay.md), below); the rollback window a frame's cost affords, what it reaches to in need, and the latency asked for less what it covers ([Rollback](rollback/overview.md)) |
 | The window kept | `src/online/arena_window.c` | What a battle frame of the pair costs on this system, kept in the data folder (`arena.ini`, never in a `.cwsave`), for the delay the next challenge or Yes asks for |
 | The snapshot | `src/online/arena_pair.c` | The pair's state for a rollback, both cores and what no core's state holds (`arena_pair_save`, `arena_pair_load`), and where two differ ([Rollback](rollback/overview.md), below) |
 | The measurement | `src/dev/rollbench.c` | `--dev rollbench`: what a rollback costs on the machine it runs on, and the window the Arena picks there |
@@ -44,12 +45,12 @@ keys of its own frame clock. With a rollback window *W* the frame runs at
 its tick while at most *W* frames have run on a guess of the other
 player's keys ([Rollback](rollback/overview.md)); with none it runs once all its
 keys are known, so a delay of 1 frame plus the link's one-way latency
-never waits. A frame that may not run waits, once, as many ticks as it
-falls short, and stays that far behind. A frame that waits moves the game's
-clock (issue #128): the tick after it samples no key and runs that frame,
-so a wait shows one frame twice and never skips one; the game that leads
-holds a tick now and then until it does not ([Smoothed
-delay](smoothed-delay.md), below). A tick catches up two frames at most.
+never waits. A frame that may not run waits; the ticks go on sampling
+keys and sending them, and a tick catches up two frames at most once the
+other's are there. Only the game that leads holds a tick now and then
+until it does not ([Late keys](late-keys.md)). From issue #128 to 23
+December 2026 a wait moved the game's clock ([Smoothed
+delay](smoothed-delay.md)), which made its own keys late for the other.
 A core as far ahead as the keys go waits for its partner. My keys run at most
 128 frames (half `ARENA_RING`) past the pair's next frame: past that a
 tick samples none and waits, so the other game held still for seconds

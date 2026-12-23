@@ -9,7 +9,7 @@
 #define HITCH 0.4         /* a frame that lasted as much longer: a refresh missed, at 120 Hz too */
 #define BEHIND 3.0        /* as late as this, a frame is played unshown */
 #define LATE_CLOCK 0.88   /* ... and by the clock alone */
-#define LATE_MOST 6.0     /* ... which makes up no more than this (a tenth of a second) */
+#define LATE_MOST 12.0    /* ... which makes up no more than this, a fifth of a second: the others wait for what is let go */
 #define WINS 1.75         /* two frames in less than this many alone: playing one unshown wins time */
 #define TRIES 3           /* ... judged from as many */
 #define REST 8            /* ... and where it does not, not tried again for as many frames */
@@ -127,7 +127,7 @@ PaceStep frame_pace(FramePace *p, double dt, PaceHow how) {
 	p->due -= 1;
 	double go = 0;
 	if (how.clock) {
-		if (p->due > LATE_MOST) p->due = 0;
+		if (p->due > LATE_MOST) p->due = LATE_MOST;
 		p->known = 0;
 	} else {
 		if (even) go = held(p->due, -LET_GO, LET_GO);
