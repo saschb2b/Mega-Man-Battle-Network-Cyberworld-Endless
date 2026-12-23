@@ -654,7 +654,7 @@ static int diamond(int a, int b, const void *ctx) {
 
 static bool allowed(const TileGrid *g, int material, int x, int y) {
 	uint64_t must, never, deep;
-	tl_expect(g, x / 8, y / 8, diamond, &material, material, &must, &never, &deep);
+	tl_expect(&(TileSpot){ g, x / 8, y / 8, diamond, &material, material }, &must, &never, &deep);
 	return !(never >> ((y % 8) * 8 + x % 8) & 1);
 }
 
