@@ -23,7 +23,8 @@ installs PS4 packages can take the PS4 build's PKG instead, ps4/README.md.)
   `/data/cyberworld-endless/`, outside the app's folder, so an update
   keeps them; the PS4 build keeps its own there too.
 - Cross is the GBA's A, Circle its B, the touchpad's press SELECT (BN6's
-  map; Create is the PS5's own); Options' Controls moves the rest.
+  map; Create is the PS5's own). Triangle opens the Data Capsule. Options'
+  Controls moves the rest.
 - Online is as on every system, and the anonymous statistics are asked
   for as elsewhere.
 - At each start the game looks on GitHub for a newer version (Options'

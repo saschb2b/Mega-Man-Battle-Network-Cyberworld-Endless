@@ -13,7 +13,8 @@
 
 ControlsState C;
 
-int controls_gba_of(int row) { return row >= ROW_A && row <= ROW_SELECT ? row - ROW_A + 4 : row == ROW_FAST ? PAD_FAST : -1; }
+_Static_assert(ROW_CAPSULE - ROW_A + 4 == PAD_CAPSULE && ROW_FAST - ROW_A + 4 == PAD_FAST, "the rows from A on are the buttons in their order");
+int controls_gba_of(int row) { return row >= ROW_A && row <= ROW_CAPSULE ? row - ROW_A + 4 : -1; }
 
 static void say(const char *s, bool warn) {
 	snprintf(C.said, sizeof C.said, "%s", s);
@@ -107,14 +108,14 @@ static bool put(int gba, int slot, int input, int family) {
 	bool swapped = old != (family < 0 ? 0 : PAD_NONE) && owner_of(gba, old, family) == r;
 	int kept = family < 0 ? platform_keys_slot(&C.keys, r, 0) : C.pads.in[family][r][0];
 	if (swapped) snprintf(s, sizeof s, "Swapped: %s now on %s", padmap_gba_name(r), input_word(old, family));
-	/* (fast forward's may be left with none) */
+	/* (the engine's own may be left with none) */
 	else if (kept == (family < 0 ? 0 : PAD_NONE)) snprintf(s, sizeof s, "Taken from %s, which has none now", padmap_gba_name(r));
 	else snprintf(s, sizeof s, "Taken from %s, which keeps %s", padmap_gba_name(r), input_word(kept, family));
 	say(s, false);
 	return true;
 }
 
-/* ---- the box: a slot, the D-pad's four, Set all's eleven ---- */
+/* ---- the box: a slot, the D-pad's four, Set all's every one ---- */
 
 static void ask_start(int ask, int gba, int slot) {
 	C.pads_before = C.pads;

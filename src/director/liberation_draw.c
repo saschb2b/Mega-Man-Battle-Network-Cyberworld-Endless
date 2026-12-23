@@ -92,6 +92,7 @@ static void describe_art(FILE *f) {
 		for (int i = 0; i < LIB_POPS; ++i) n += describe_sprite(f, items[LB.pop[i].kind % BN5_LIB_ITEM_KIND_COUNT], S.pop_on[i] ? &S.pop[i] : NULL);
 		n += describe_sprite(f, fx == BN5_LIB_WARP_SPRITE ? "warp" : fx == BN5_LIB_FLAME_SPRITE ? "flame" : fx == BN5_LIB_HEAL_SPRITE ? "heal" : "blow",
 			S.effect_n >= 0 ? &S.effect : NULL);
+		n += describe_sprite(f, "roulette", lib_roulette_icon());
 	}
 	fputs(n ? "\n" : " none\n", f);
 }

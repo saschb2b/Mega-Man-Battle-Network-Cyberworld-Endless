@@ -81,10 +81,12 @@ void platform_load_keys(const char *path);
  * defaults, put in play and written to keys.ini; a button's keys in words
  * ("J, X"; NULL: the map in play), and its key in a slot (0 none). Escape
  * and F11 are no button's. The GBA's ten buttons in buttons.h's order,
- * then fast forward's (KEYS_FAST, BTN_FAST), which may have no key. */
+ * then the engine's own, which may have no key: fast forward's (KEYS_FAST,
+ * BTN_FAST) and the capsule's (KEYS_CAPSULE, BTN_CAPSULE). */
 #define KEYS_PER 4
 #define KEYS_FAST 10
-#define KEYS_ROWS 11
+#define KEYS_CAPSULE 11
+#define KEYS_ROWS 12
 typedef struct { uint16_t slot[KEYS_ROWS][KEYS_PER]; } KeyMap;
 void platform_keys_get(KeyMap *k);
 void platform_keys_default(KeyMap *k);
@@ -107,6 +109,14 @@ int platform_keys_pressed(int *out, int most);
 /* A finger at screen pixel (x, y): to the controls screen while it is
  * open, else the touch controls (platform_poll's, and --taps' in tests). */
 void platform_finger(uint32_t type, SDL_FingerID id, float x, float y);
+/* ... before those: true where a screen that takes taps (below) took it.
+ * The mouse, moved, its left button let go or off the window. Where both
+ * were, forgotten; and a screen pixel as the canvas pixel under it
+ * (src/core/platform_taps.c). */
+bool platform_taps_finger(uint32_t type, SDL_FingerID id, float x, float y);
+void platform_mouse(const SDL_Event *e);
+void platform_taps_forget(void);
+void platform_canvas_point(float sx, float sy, int *x, int *y);
 void platform_begin_frame(void);
 /* From here the PET can use a finer grid. Positions and taps stay logical. */
 void platform_detail_begin(void);
@@ -191,6 +201,12 @@ void platform_picture_taps(bool on);
 /* ... where the mouse is over it, or a finger on it: its canvas pixel;
  * false where neither is */
 bool platform_pointer(int *x, int *y);
+/* A part of the canvas a tap acts on while the game runs on around it (the
+ * capsule, src/director/capsule.h), given again each frame it takes them: a
+ * finger that comes down there, on none of the touch controls and whether
+ * or not they are shown, and a left click. Its last tap, once. */
+void platform_tap_zone(SDL_Rect r);
+bool platform_zone_tap(int *x, int *y);
 /* A file dropped on the window this frame (a desktop's): its path, once
  * (SDL's, UTF-8: the one who takes it makes it the program's own on
  * Windows, compat.h's cw_path_from_utf8). */

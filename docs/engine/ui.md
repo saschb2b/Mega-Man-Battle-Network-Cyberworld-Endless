@@ -3,7 +3,7 @@ type: Style Guide
 title: "The PET's screens: Battle Network's rules"
 description: "BN6's PET screens' rules measured from Gregar (band, windows, information box, cursor, motion, keys, letters, colours) and what the engine's own screens (the Jukebox, Options and its pages and scene, Trade Central) take from them through `pet_look.c`."
 tags: [engine, ui]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 ---
 
 # The PET's screens: Battle Network's rules
@@ -478,17 +478,26 @@ the name stands still in white. Return costs and clear times use the
 same space without a wave. A side route with nothing to show there
 closes the strip below its motto.
 
-The corner note opposite HP has a thin cyan edge. A mint check settles
-beside “Run saved” once. The note on CONTINUE says where the run resumed
-and carries no check. The arena door keeps its save in the lower bar.
-`cinema.c` draws both the note and the card. The native canvas reuses
-the settled card as a texture and draws the live wave over it.
+`cinema.c` draws the card. The native canvas reuses the settled card as a
+texture and draws the live wave over it. The arena door keeps its save in
+the lower bar.
 
-[The run's song](../game/pet.md#the-song-on-a-run) has the same slim box
-(`cinema_note_frame`) at the picture's top centre: a gold note, the
-song's name, and three level columns over dim ones, so a quiet moment
-still reads as a meter and not as dots after the name. At home NEXT RUN
-in the small capitals stands in the note's place. It keeps clear of HP,
-the corner note and a dark layer's gauge, a row down (`y` 19 for 3) where
-they leave it no room. `run_music.c` draws it, under every screen and box
-of ours.
+### The Data Capsule
+
+[What happens on the map](../game/data-capsule.md) is told in one box at
+the picture's top centre (`src/director/capsule_draw.c`). A dark pixel all
+round keeps it apart from any floor, the line inside that has the news'
+colour, and its ground is `LOOK_NAVY_LO`. The corners' rows stand in by
+5, 3, 2, 1 and 1 pixels: round ends on the 15-pixel line, and the same cut
+on the taller shapes. What it holds stands in by 6.
+
+A line has its words in the pixel font, a heading before them in gold
+small capitals, a value after them in gold. A mint check marks a save, a
+note a song, a stroke with a dot a loss. An alert has a socket of 23 x 22
+at (6, 3), then the heading over the name, and at its right end the
+button's face over what it does. On touch screens TAP stands there.
+
+The song's level is three columns over dim ones, so a quiet moment still
+reads as a meter and not as dots after the note. At rest the capsule keeps
+to the plain grid: the [finer one](#display-density) copies the picture
+each frame, and a song would ask for that the whole run long.

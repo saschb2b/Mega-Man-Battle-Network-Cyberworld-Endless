@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -208,14 +208,16 @@ on every seed ([tools/play.py](play.md) has the steps):
 | `savemasks N` (the masks BN6's own save has made since the start: one a save, where nothing wrote into the RAM while it was masked; a write fails the save's sum, and BN6 masks and saves it all again), `savemasked yes` or `no` (the RAM masked now) | a run, at home too | `save_mask_describe`, `src/emu/save_mask.c` |
 | `drawwaits N` (the reads of the game made while a frame was drawn that waited for the core's next frame, since the start: 0 unless the core runs on its own thread, `CYBERWORLD_EMU_THREAD=1`, and then 0 wherever nothing drawn reads the game; `tests/scenarios/draw_waits.py` holds it there, issue #897, [The core on its own thread](../engine/emulation/thread.md), Nothing drawn reads the game) | a run, at home too | `director_describe`, `director_describe.c` |
 | `chips N` (the chips owned, the Folder's and the Pack's: BN6's pack counts both), `programs N`, `unlockers N`, `rushfood N`, `regmemory N` | a run, at home too | `holds_describe`, `director_folder.c` |
-| `runmusic none`, or `runmusic bn6:13 plays pill 34`: the [song left on in the Jukebox](../game/pet.md#the-song-on-a-run) by its cartridge and number, whether it `plays` in place of the layer's own or is `held`, and the frames its pill has shown (0 none up) | a run, at home too | `run_music_describe`, `run_music.c` |
+| `runmusic none`, or `runmusic bn6:13 plays`: the [song left on in the Jukebox](../game/pet.md#the-song-on-a-run) by its cartridge and number, and whether it `plays` in place of the layer's own, is `held`, or is `tried` at home on the open capsule | a run, at home too | `run_music_describe`, `run_music.c` |
 | `dsmusic none`, or `dsmusic 13 plays level 256 tempo 256 pitch 0`: the [DS's song](../multirom/music.md#the-dss-own-sound) that BN6's music player holds a copy of, whether it `plays`, is `held` or is `over` (the copy at its end), and what it follows: the level and the tempo in 256ths, the pitch in 64ths of a semitone | a run, at home too | `music_ds_describe`, `music_ds.c` |
 | `dseffects none asked 0 last 000`, or `dseffects 0BD asked 1 last 0BD`: the [DS's sound effects](../multirom/music.md#the-sound-effects) that sound now, by their numbers, how many BN6 has asked for since the start and the last of them | a run, at home too | `effects_ds_describe`, `effects_ds.c` |
+| `capsule off`, `song title` or `song -`, `news NAME` (`saved`, `request`, `recording`, `emblem`, `virus`, `nextrun`) or `open -`, then `t` the frames it has shown that, `w` and `h` its box now and `waits` the news behind it ([The Data Capsule](../game/data-capsule.md)); a line's words on `capsulesays Run saved`; open, `player at next mode repeat heard 1`, `at none` after a tap | a run, at home too | `capsule_describe`, `capsule.c` |
+| `emblemnotice NAME`: the [new Emblem](../game/meta/achievements.md#the-emblem-as-a-shortcut) that waits for its turn or shows, `off` for none | a run, at home too | `emblem_news_describe`, `emblem_news.c` |
 | `map open`, `hidden` (opened by a press, under a chat for now) or `closed`: the layer's map over the picture (issue #840) | a layer | `director_describe`, `director_describe.c` |
 | `choice K/N` (the cursor on option K of the N a chat box asks) | while BN6's box shows a question | `talk_describe`, `talk.c` |
 | `pickat K/N` the cursor's row as a player counts it, `pickof hp`, `chip`, `program` or `skip` what that row is (with the pick's other lines, `pick`, `offers`, `pickrows`, `pickrow`, `pickready`, below) | a reward pick's screen | `director_pick_describe`, `reward_pick.c` |
 | `shoprows N`, and of the row under the cursor `price N` (as shown, zenny or BugFrags) and `stock N` | BN6's shop screen | `shop_describe`, `shop.c` |
-| `exitpad shut` or `open`, `heard yes` once a Navi has named the act's guardian, `greentaken N`, `bluetaken N`, `purpletaken N`, `redtaken N`, `redtrap none/clear/sprung`, `untrap off/active`, `locks N` (still standing), `pcode told`, `laststop told` once MegaMan has said whose arena is just ahead (`untold` before), `gate HeatMan sealed` or `earned`, `whisperfolder Blade` or `none` (the starting folder the second bystander's whisper tells how to open), `on floor`, `teleport1`, `teleport2`, `gap`, `lane` or `path`, `hpcap on` or `off` (MegaMan's HPMemory at BN6's cap, the flag a Guardian Data reads) and `richdata hpmemory`, `kind K V` (the stand-in at the cap, a chip's kind 1 and id), `taken` or `none` (the layer's rich Mystery Data, read from its content in the ROM copy; issue 967) | a layer | `layer_describe`, `layer_describe.c` |
+| `exitpad shut` or `open`, `heard yes` once a Navi has named the act's guardian, `greentaken N`, `bluetaken N`, `purpletaken N`, `redtaken N`, `redtrap none/clear/sprung`, `untrap off/active`, `locks N` (still standing), `pcode told`, `laststop told` once MegaMan has said whose arena is just ahead (`untold` before), `gate HeatMan sealed` or `earned`, `whisperfolder Blade` or `none` (the starting folder the second bystander's whisper tells how to open), `on floor`, `teleport1`, `teleport2`, `gap`, `lane` or `path`, `staletiles N` (the floor's tiles in the picture that are not the map's, `src/map/screen_maps.c`: 0, but for a change not drawn yet), `hpcap on` or `off` (MegaMan's HPMemory at BN6's cap, the flag a Guardian Data reads) and `richdata hpmemory`, `kind K V` (the stand-in at the cap, a chip's kind 1 and id), `taken` or `none` (the layer's rich Mystery Data, read from its content in the ROM copy; issue 967) | a layer | `layer_describe`, `layer_describe.c` |
 
 With `CYBERWORLD_STATE_POS=1` first in its START a scenario reads
 `fieldpriority`, the priority bits of MegaMan's overworld sprite.
@@ -596,9 +598,9 @@ adds `foehp`, `soul` and `cross`. With BN5's look, `boardview open` while
 L holds BN5's view of the board up, and `cameraoff` how far the camera
 stands from the Navi in play, pixels across and down (`0 0`: on him).
 `boardart` names BN5's sprites over the board: the faced panel's outline,
-a freed item's icon, an effect of the Darkloids' phase. One with nothing
-to show is `NAME:blank`, as a key's and zenny's icons were with a DS
-cartridge ([Liberation pieces and
+a freed item's icon, an effect of the Darkloids' phase, the bonus
+roulette's icon. One with nothing to show is `NAME:blank`, as a key's and
+zenny's icons were with a DS cartridge ([Liberation pieces and
 sprites](../rom/bn5-ds.md#liberation-pieces-and-sprites)). On every layer, board or not, `camera`
 names who holds BN6's camera (`camera.c`): `megaman` (BN6's map follows
 him), `board` (the board's pan), `still` (its mode 0 and no one holding

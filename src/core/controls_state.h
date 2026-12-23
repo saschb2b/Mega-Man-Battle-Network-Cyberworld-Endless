@@ -4,9 +4,9 @@
  * Set All): a tab per device, CONTROLLER and KEYBOARD, switched with L and
  * R; a row per GBA button, each with a MAIN and an ALSO slot and a dot
  * that lights while it is pressed, so the map is tried on the spot; the
- * D-pad's four directions one row, asked in turn; fast forward's button
- * last, which may have none; a slot asked for in a
- * box over the rows, a clash swapped and said; Set all, which asks every
+ * D-pad's four directions one row, asked in turn; the engine's own last,
+ * fast forward's and the capsule's, which may have none; a slot asked for
+ * in a box over the rows, a clash swapped and said; Set all, which asks every
  * button in turn for a pad nobody laid out; DEFAULTS per device; DONE,
  * kept once the new A is pressed. */
 #ifndef CW_CONTROLS_STATE_H
@@ -26,13 +26,13 @@
 #endif
 
 /* The list's rows, then the bottom line's items */
-enum { ROW_PRESET, ROW_DPAD, ROW_A, ROW_B, ROW_L, ROW_R, ROW_START, ROW_SELECT, ROW_FAST, ROWS, ROW_BOTTOM = ROWS };
+enum { ROW_PRESET, ROW_DPAD, ROW_A, ROW_B, ROW_L, ROW_R, ROW_START, ROW_SELECT, ROW_FAST, ROW_CAPSULE, ROWS, ROW_BOTTOM = ROWS };
 #define ROWS_SHOWN 5   /* the list's rows in view at once, the rest a scroll away */
 enum { ITEM_SETALL, ITEM_DEFAULTS, ITEM_DONE, ITEMS };
 enum { TAB_PAD, TAB_KEYS };
 enum { SLOT_MAIN, SLOT_ALSO };
 /* what a box over the rows asks for: a slot's input, the D-pad's four
- * directions for one slot, or Set all's ten buttons */
+ * directions for one slot, or Set all's buttons */
 enum { ASK_NONE, ASK_SLOT, ASK_DPAD, ASK_ALL };
 
 #define ASK_TIME 300   /* frames a box waits for a press (Set all: then the button is skipped) */
@@ -61,8 +61,8 @@ typedef struct {
 } ControlsState;
 extern ControlsState C;
 
-/* The row's button (ROW_A ... ROW_SELECT a GBA button's, ROW_FAST
- * PAD_FAST; the D-pad's directions are UP 0 to RIGHT 3) */
+/* The row's button (ROW_A ... ROW_SELECT a GBA button's, ROW_FAST and
+ * ROW_CAPSULE the engine's own; the D-pad's directions are UP 0 to RIGHT 3) */
 int controls_gba_of(int row);
 /* A slot's input in words, on the tab shown ("-" for none): one GBA
  * button's, or the D-pad's four as one ("D-pad", "L stick", "WASD") */

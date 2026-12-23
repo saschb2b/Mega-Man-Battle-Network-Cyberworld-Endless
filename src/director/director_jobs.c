@@ -11,6 +11,7 @@
 #include "bn6.h"
 #include "boss.h"
 #include "bring_choice.h"
+#include "capsule.h"
 #include "cinema.h"
 #include "data.h"
 #include "debug.h"
@@ -24,13 +25,13 @@
 #include "mapslot.h"
 #include "pack_spares.h"
 #include "request_bbs.h"
-#include "net.h"
 #include "save.h"
 #include "talk.h"
 
 static struct {
 	Job next;             /* fresh post behind the one being settled */
-	int hp_before;        /* MegaMan's HP as the battle began */
+	int hp_before;        /* MegaMan's HP as the battle began, */
+	int got_before;       /* ... and the job's count */
 	int frames;           /* how long it has run */
 	bool watch_chip;      /* chip use can settle this job during battle */
 	bool healed;          /* the layer’s patch, as last seen */
@@ -195,9 +196,21 @@ static bool live(void) {
 	return !D.town && !run.home_depth && run.job.state == JOB_TAKEN && !jobs_due(&run.job, run.depth);
 }
 
+/* Its count moved, `was` before: on the capsule (capsule.h). The last one is
+ * MegaMan's to say. */
+static void count_told(int was) {
+	const Job *j = &run.job;
+	if (j->state != JOB_TAKEN || j->kind == JOB_BRING || j->need < 2 || j->got == was) return;
+	CapsuleLine line = { .mark = j->got < was ? CAPSULE_WARN : CAPSULE_PLAIN };
+	SDL_strlcpy(line.text, job_bbs_title(j), sizeof line.text);
+	snprintf(line.value, sizeof line.value, "%u/%u", j->got, j->need);
+	capsule_say("request", &line, 150);
+}
+
 void home_jobs_battle_start(void) {
 	J.watch_chip = live() && (run.job.kind == JOB_DRY || run.job.kind == JOB_SOLO || run.job.kind == JOB_LINK);
 	J.hp_before = emu_read16(BN6_NAVI_HP);
+	J.got_before = run.job.got;
 	J.frames = 0;
 }
 
@@ -210,6 +223,7 @@ void home_jobs_battle_end(bool won, int hp, int frames) {
 	if (frames < 0) frames = J.frames;
 	if (won && !D.town && !D.lab) achievement_battle(J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground);
 	if (live() && jobs_battle(&run.job, won, J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground)) J.words = job_done_words(&run.job);
+	count_told(J.got_before);
 	if (emu_debug_on() && run.job.state)
 		fprintf(stderr, "jobs: battle %s, %d HP lost, %d frames: %d of %d\n", won ? "won" : "left", J.hp_before - hp, frames, run.job.got, run.job.need);
 }
@@ -228,7 +242,9 @@ void home_jobs_layer_left(void) {
 	int opened = 0;
 	for (int k = 0; k < D.objs.nmd; ++k) opened += flag_get(MAPSLOT_MD_FLAG + k);
 	home_jobs_md_counted();
+	int got = run.job.got;
 	if (live() && jobs_layer_left(&run.job, D.objs.nmd, opened)) J.words = job_done_words(&run.job);
+	count_told(got);
 	J.healed = false;
 }
 

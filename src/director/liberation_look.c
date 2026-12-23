@@ -24,7 +24,6 @@
 #include <string.h>
 
 #include "bn5_liberation.h"
-#include "bn6_fields.h"
 #include "bn6.h"
 #include "bn6_map.h"
 #include "debug.h"
@@ -34,10 +33,9 @@
 #include "netmap.h"
 #include "rom.h"
 #include "run.h"
+#include "screen_maps.h"
 #include "xnavi.h"
 
-#define GBA_BG2HOFS    0x04000018u
-#define GBA_BG2VOFS    0x0400001Au
 #define TILEMAP_RAM    (BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD)
 #define LOOKS          14            /* BN5's twelve, the start's, and the reach's red (BN5_LOOK_REACH) */
 #define BLANK_TILE     864           /* the looks' empty tile, the overlay set's first (all 0: transparent) */
@@ -187,25 +185,6 @@ static void box_at(int x, int y, int *tx, int *ty) {
 	*ty = py >> 3;
 }
 
-/* The map tiles BG2's ring holds now: from the picture's corner (the
- * scroll, which is the map's pixel there plus a constant: x + y + 256 and
- * (y - x) / 2 - 256 of the world at the picture's middle, measured; taken
- * near MegaMan's place, as it is mod 256), those in the picture and a tile
- * round it; and where the map's tile t sits in the ring, t + the offset */
-static void ring_window(int *tx0, int *ty0, int *ox, int *oy) {
-	/* (the camera's place, MegaMan's but while the board pans it) */
-	int px = bn6_player_x(), py = bn6_player_y();
-	lib_camera_place(&px, &py);
-	int u = px + py + 4 * K.tw - 120, v = (py - px) / 2 + 4 * K.th - 80;
-	int cu = (emu_read16(GBA_BG2HOFS) & 0x1FF) - 376 + 4 * K.tw, cv = (emu_read16(GBA_BG2VOFS) & 0x1FF) + 176 + 4 * K.th;
-	u += ((cu - u) % 256 + 256 + 128) % 256 - 128;
-	v += ((cv - v) % 256 + 256 + 128) % 256 - 128;
-	*tx0 = (u >> 3) - 1;
-	*ty0 = (v >> 3) - 1;
-	*ox = ((376 - 4 * K.tw) >> 3) & 31;
-	*oy = ((-176 - 4 * K.th) >> 3) & 31;
-}
-
 /* Look `l` at panel (x, y): its entries into the RAM map's layer 1 (BG2's
  * screen map takes them in refresh_screen) */
 static void put_look(int x, int y, int l) {
@@ -223,23 +202,13 @@ static void put_look(int x, int y, int l) {
 	K.refresh = REFRESH_FRAMES;
 }
 
-/* BG2's screen map made the RAM map's layer 1 where the picture shows it
- * (and a tile round it), a while after the looks change: the camera read
- * afresh each frame, as BN6 may still be setting it after a map's entry */
+/* BG2's screen map made the RAM map's layer 1 where the picture shows it,
+ * a while after the looks change: the camera's place read afresh each
+ * frame, as BN6 may still be setting it after a map's entry */
 static void refresh_screen(void) {
 	if (!K.refresh) return;
 	--K.refresh;
-	int tx0, ty0, ox, oy;
-	ring_window(&tx0, &ty0, &ox, &oy);
-	static uint16_t row[32];
-	for (int ty = ty0; ty < ty0 + 22; ++ty) {
-		if (ty < 0 || ty >= K.th) continue;
-		for (int k = 0; k < 32; ++k) {
-			int tx = tx0 + k;
-			row[(tx + ox) & 31] = tx >= 0 && tx < K.tw ? emu_read16(TILEMAP_RAM + 2u * (uint32_t)(K.tw * K.th + ty * K.tw + tx)) : 0;
-		}
-		emu_write(BN6_BG2_SCREEN + 64u * (uint32_t)((ty + oy) & 31), row, sizeof row);
-	}
+	screen_maps_refresh(1, 1);
 }
 
 /* The overlay's tiles into VRAM, a word at a time (VRAM takes no bytes:

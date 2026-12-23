@@ -399,6 +399,31 @@
   "cafe_book_lines:shelves": {
    "line": 23
   },
+  "capsule_text:capsule_emblem": {
+   "header": "news with a button: a heading (an Emblem's, several of them's count) and what the button does",
+   "line": 7
+  },
+  "capsule_text:capsule_mode_does": {
+   "header": "... what each of its buttons does: the mode's by its name",
+   "line": 15
+  },
+  "capsule_text:capsule_saved_words": {
+   "header": "a run saved, and a request taken, before its title",
+   "line": 5
+  },
+  "capsule_text:capsule_song_new": {
+   "line": 10
+  },
+  "capsule_text:capsule_song_none": {
+   "line": 13
+  },
+  "capsule_text:capsule_song_off": {
+   "header": "the player: no song on, none found and where they are, and under its title at home, what is on is for the run to come",
+   "line": 12
+  },
+  "capsule_text:capsule_song_where": {
+   "line": 14
+  },
   "crew_words:crew_pull_back_words": {
    "line": 3
   },
@@ -1131,7 +1156,7 @@
    "line": 132
   },
   "jukebox_text:jukebox_next_label": {
-   "header": "on the run's pill at home, before the song's name (src/director/run_music.c)",
+   "header": "on the capsule at home, before the next run's song (src/director/run_music.c)",
    "line": 137
   },
   "jukebox_text:jukebox_now_label": {
@@ -3292,6 +3317,15 @@
    "speaker": "MegaMan",
    "stem": "cafe_book_lines"
   },
+  "src/director/capsule_text.c": {
+   "comment": "capsule_text.h.",
+   "domain": "Other",
+   "kind": "speech",
+   "lines": 7,
+   "shows": [],
+   "speaker": "MegaMan",
+   "stem": "capsule_text"
+  },
   "src/director/crew_words.c": {
    "comment": "",
    "domain": "Other",
@@ -4136,7 +4170,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 4863,
+  "boxes": 4870,
   "domains": {
    "Arena": {
     "files": [
@@ -4301,6 +4335,7 @@
      "src/core/rom_text.c",
      "src/director/archive_text.c",
      "src/director/cafe_book_lines.c",
+     "src/director/capsule_text.c",
      "src/director/crew_words.c",
      "src/director/den_text.c",
      "src/director/duty_words.c",
@@ -4336,9 +4371,9 @@
      "src/update/update_text.c",
      "src/world/order_looks_words.c"
     ],
-    "flagged": 146,
-    "lines": 1428,
-    "speech": 1388
+    "flagged": 147,
+    "lines": 1435,
+    "speech": 1395
    },
    "Powers": {
     "files": [
@@ -4453,7 +4488,7 @@
     "speech": 11
    }
   },
-  "flagged": 247,
+  "flagged": 248,
   "flags": {
    "beats": 6,
    "box-words": 15,
@@ -4462,7 +4497,7 @@
    "comma-space": 17,
    "line-long": 18,
    "long-speech": 94,
-   "meta": 32,
+   "meta": 33,
    "pages": 33,
    "paren": 4,
    "prog-caps": 7,
@@ -4588,7 +4623,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 3656,
+  "lines": 3663,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -5324,7 +5359,7 @@
     "words_per_box": 4.6
    }
   },
-  "speech": 2804
+  "speech": 2811
  },
  "version": 1,
  "conversations": [
@@ -5944,6 +5979,13 @@
   {"container":"battler_words:ta_battler_after","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:ta_battler_after","line":152,"lines":["battler_words:ta_battler_after:0","battler_words:ta_battler_after:1"],"speakers":["Mr.Prog"],"title":"Battler after","when":""},
   {"container":"cafe_book_lines:shelves","domain":"Other","file":"src/director/cafe_book_lines.c","id":"cafe_book_lines:shelves","line":24,"lines":["cafe_book_lines:shelves:0.label","cafe_book_lines:shelves:0.set.0.0","cafe_book_lines:shelves:0.set.0.1.0","cafe_book_lines:shelves:0.set.0.1.1","cafe_book_lines:shelves:0.set.0.1.2","cafe_book_lines:shelves:0.set.0.2.0","cafe_book_lines:shelves:0.set.0.2.1","cafe_book_lines:shelves:0.set.0.2.2","cafe_book_lines:shelves:0.set.1.0","cafe_book_lines:shelves:0.set.1.1.0","cafe_book_lines:shelves:0.set.1.1.1","cafe_book_lines:shelves:0.set.1.1.2","cafe_book_lines:shelves:0.set.1.2.0","cafe_book_lines:shelves:0.set.1.2.1","cafe_book_lines:shelves:0.set.1.2.2","cafe_book_lines:shelves:0.set.2.0","cafe_book_lines:shelves:0.set.2.1.0","cafe_book_lines:shelves:0.set.2.1.1","cafe_book_lines:shelves:0.set.2.1.2","cafe_book_lines:shelves:0.set.2.2.0","cafe_book_lines:shelves:0.set.2.2.1","cafe_book_lines:shelves:0.set.2.2.2","cafe_book_lines:shelves:1.label","cafe_book_lines:shelves:1.set.0.1.0","cafe_book_lines:shelves:1.set.0.1.1","cafe_book_lines:shelves:1.set.0.1.2","cafe_book_lines:shelves:1.set.0.2.0","cafe_book_lines:shelves:1.set.0.2.1","cafe_book_lines:shelves:1.set.0.2.2","cafe_book_lines:shelves:1.set.1.0","cafe_book_lines:shelves:1.set.1.1.0","cafe_book_lines:shelves:1.set.1.1.1","cafe_book_lines:shelves:1.set.1.1.2","cafe_book_lines:shelves:1.set.1.2.0","cafe_book_lines:shelves:1.set.1.2.1","cafe_book_lines:shelves:1.set.1.2.2","cafe_book_lines:shelves:1.set.2.0","cafe_book_lines:shelves:1.set.2.1.0","cafe_book_lines:shelves:1.set.2.1.1","cafe_book_lines:shelves:1.set.2.1.2","cafe_book_lines:shelves:1.set.2.2.0","cafe_book_lines:shelves:1.set.2.2.1","cafe_book_lines:shelves:1.set.2.2.2","cafe_book_lines:shelves:2.label","cafe_book_lines:shelves:2.set.0.0","cafe_book_lines:shelves:2.set.0.1.0","cafe_book_lines:shelves:2.set.0.1.1","cafe_book_lines:shelves:2.set.0.1.2","cafe_book_lines:shelves:2.set.0.2.0","cafe_book_lines:shelves:2.set.0.2.1","cafe_book_lines:shelves:2.set.0.2.2","cafe_book_lines:shelves:2.set.1.0","cafe_book_lines:shelves:2.set.1.1.0","cafe_book_lines:shelves:2.set.1.2.0","cafe_book_lines:shelves:2.set.1.2.1","cafe_book_lines:shelves:2.set.1.2.2","cafe_book_lines:shelves:2.set.2.0","cafe_book_lines:shelves:2.set.2.1.0","cafe_book_lines:shelves:2.set.2.1.1","cafe_book_lines:shelves:2.set.2.1.2","cafe_book_lines:shelves:2.set.2.2.0","cafe_book_lines:shelves:2.set.2.2.1","cafe_book_lines:shelves:2.set.2.2.2","cafe_book_lines:shelves:3.label","cafe_book_lines:shelves:3.set.0.0","cafe_book_lines:shelves:3.set.0.1.0","cafe_book_lines:shelves:3.set.0.1.1","cafe_book_lines:shelves:3.set.0.1.2","cafe_book_lines:shelves:3.set.0.2.0","cafe_book_lines:shelves:3.set.0.2.1","cafe_book_lines:shelves:3.set.0.2.2","cafe_book_lines:shelves:3.set.1.0","cafe_book_lines:shelves:3.set.1.1.0","cafe_book_lines:shelves:3.set.1.1.1","cafe_book_lines:shelves:3.set.1.1.2","cafe_book_lines:shelves:3.set.1.2.0","cafe_book_lines:shelves:3.set.1.2.1","cafe_book_lines:shelves:3.set.1.2.2","cafe_book_lines:shelves:3.set.2.0","cafe_book_lines:shelves:3.set.2.1.0","cafe_book_lines:shelves:3.set.2.1.1","cafe_book_lines:shelves:3.set.2.1.2","cafe_book_lines:shelves:3.set.2.2.0","cafe_book_lines:shelves:3.set.2.2.1"],"speakers":["MegaMan","Mr.Prog","Narration","Roll","Lan","Dex","GutsMan","Glide","Yai","Tab","Mick","Mayl"],"title":"Shelves","when":""},
   {"container":"cafe_book_lines:album","domain":"Other","file":"src/director/cafe_book_lines.c","id":"cafe_book_lines:album","line":98,"lines":["cafe_book_lines:album:0","cafe_book_lines:album:1","cafe_book_lines:album:2","cafe_book_lines:album:3","cafe_book_lines:album:4"],"speakers":["MegaMan","Lan"],"title":"The last page in Dear Reader changes with Lan's actual visit","when":"The last page in Dear Reader changes with Lan's actual visit. Keep even the first photo true if he only met Mayl."},
+  {"container":"capsule_text:capsule_saved_words","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_saved_words","line":5,"lines":["capsule_text:capsule_saved_words:0"],"speakers":["MegaMan"],"title":"A run saved, and a request taken, before its title","when":"a run saved, and a request taken, before its title"},
+  {"container":"capsule_text:capsule_emblem","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_emblem","line":7,"lines":["capsule_text:capsule_emblem:0"],"speakers":["Mr.Prog"],"title":"News with a button","when":"news with a button: a heading (an Emblem's, several of them's count) and what the button does"},
+  {"container":"capsule_text:capsule_song_new","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_song_new","line":10,"lines":["capsule_text:capsule_song_new:0"],"speakers":["Mr.Prog"],"title":"Capsule song new","when":""},
+  {"container":"capsule_text:capsule_song_off","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_song_off","line":12,"lines":["capsule_text:capsule_song_off:0"],"speakers":["MegaMan"],"title":"The player","when":"the player: no song on, none found and where they are, and under its title at home, what is on is for the run to come"},
+  {"container":"capsule_text:capsule_song_none","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_song_none","line":13,"lines":["capsule_text:capsule_song_none:0"],"speakers":["MegaMan"],"title":"Capsule song none","when":""},
+  {"container":"capsule_text:capsule_song_where","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_song_where","line":14,"lines":["capsule_text:capsule_song_where:0"],"speakers":["Mr.Prog"],"title":"Capsule song where","when":""},
+  {"container":"capsule_text:capsule_mode_does","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_mode_does","line":15,"lines":["capsule_text:capsule_mode_does:1"],"speakers":["Mr.Prog"],"title":"Capsule mode does","when":"... what each of its buttons does: the mode's by its name"},
   {"container":"crew_words:crew_pull_back_words","domain":"Other","file":"src/director/crew_words.c","id":"crew_words:crew_pull_back_words","line":3,"lines":["crew_words:crew_pull_back_words:0"],"speakers":["MegaMan"],"title":"Crew pull back words","when":""},
   {"container":"crew_words:crew_pull_gave_words","domain":"Other","file":"src/director/crew_words.c","id":"crew_words:crew_pull_gave_words","line":5,"lines":["crew_words:crew_pull_gave_words:0"],"speakers":["MegaMan"],"title":"Crew pull gave words","when":""},
   {"container":"den_text:games","domain":"Other","file":"src/director/den_text.c","id":"den_text:games","line":13,"lines":["den_text:games:0.name","den_text:games:0.goal","den_text:games:1.name","den_text:games:1.goal","den_text:games:2.name","den_text:games:2.goal","den_text:games:3.name","den_text:games:3.goal","den_text:games:3.place","den_text:games:4.name","den_text:games:4.goal","den_text:games:4.place","den_text:games:5.name","den_text:games:5.goal","den_text:games:5.place","den_text:games:6.name","den_text:games:6.goal","den_text:games:6.place","den_text:games:7.name","den_text:games:7.goal","den_text:games:7.place"],"speakers":["MegaMan","Mr.Prog"],"title":"Order is also the saved keepsake bit","when":"Order is also the saved keepsake bit. New hosts follow the existing ones."},
@@ -6066,7 +6108,7 @@
   {"container":"jukebox_text:jukebox_kind_names","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_kind_names","line":130,"lines":["jukebox_text:jukebox_kind_names:1"],"speakers":["MegaMan"],"title":"The sections' names, and each game's short name on its cartridge","when":"the sections' names, and each game's short name on its cartridge"},
   {"container":"jukebox_text:jukebox_mode_names","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_mode_names","line":132,"lines":["jukebox_text:jukebox_mode_names:1"],"speakers":["MegaMan"],"title":"The play modes' names","when":"the play modes' names (jukebox.h's JukeMode order)"},
   {"container":"jukebox_text:jukebox_now_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_now_label","line":135,"lines":["jukebox_text:jukebox_now_label:0"],"speakers":["MegaMan"],"title":"Jukebox now label","when":""},
-  {"container":"jukebox_text:jukebox_next_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_next_label","line":137,"lines":["jukebox_text:jukebox_next_label:0"],"speakers":["MegaMan"],"title":"On the run's pill at home, before the song's name","when":"on the run's pill at home, before the song's name (src/director/run_music.c)"},
+  {"container":"jukebox_text:jukebox_next_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_next_label","line":137,"lines":["jukebox_text:jukebox_next_label:0"],"speakers":["MegaMan"],"title":"On the capsule at home, before the next run's song","when":"on the capsule at home, before the next run's song (src/director/run_music.c)"},
   {"container":"jukebox_text:jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_empty","line":138,"lines":["jukebox_text:jukebox_empty:0"],"speakers":["MegaMan"],"title":"Jukebox empty","when":""},
   {"container":"jukebox_text:jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_find","line":139,"lines":["jukebox_text:jukebox_find:0","jukebox_text:jukebox_find:1","jukebox_text:jukebox_find:2"],"speakers":["MegaMan"],"title":"Jukebox find","when":""},
   {"container":"jukebox_text:jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_number_words","line":141,"lines":["jukebox_text:jukebox_number_words:0"],"speakers":["MegaMan"],"title":"Jukebox number words","when":"\"No. 13\" as the card shows a song's number"},
@@ -6915,6 +6957,13 @@
   {"boxes":[{"pages":[["A picture of class","6-1..."]],"speaker":"MegaMan","text":"A picture of class 6-1..."},{"pages":[["Mick blinked!"]],"speaker":"MegaMan","text":"Mick blinked!"},{"pages":[["No,he's winking!"]],"speaker":"Lan","text":"No,he's winking!"},{"pages":[["With both eyes?"]],"speaker":"MegaMan","text":"With both eyes?"}],"container":"album","domain":"Other","file":"src/director/cafe_book_lines.c","flags":[],"id":"cafe_book_lines:album:2","kind":"speech","line":102,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"A picture of class 6-1...|@M Mick blinked!|@L No,he's winking!|@M With both eyes?","text_hash":"ca4e5e21c2d7"},
   {"boxes":[{"pages":[["The gang at","AsterLand..."]],"speaker":"MegaMan","text":"The gang at AsterLand..."},{"pages":[["Where's Tab?"]],"speaker":"MegaMan","text":"Where's Tab?"},{"pages":[["He's in the window!"]],"speaker":"Lan","text":"He's in the window!"},{"pages":[["Oh! He's taking the","picture!"]],"speaker":"MegaMan","text":"Oh! He's taking the picture!"}],"container":"album","domain":"Other","file":"src/director/cafe_book_lines.c","flags":[],"id":"cafe_book_lines:album:3","kind":"speech","line":104,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"The gang at AsterLand...|@M Where's Tab?|@L He's in the window!|@M Oh! He's taking the picture!","text_hash":"521f6de713e0"},
   {"boxes":[{"pages":[["Mayl and Lan by the","blue bird..."]],"speaker":"MegaMan","text":"Mayl and Lan by the blue bird..."},{"pages":[["Lan,how many times","did you take this?"]],"speaker":"MegaMan","text":"Lan,how many times did you take this?"},{"pages":[["Her eyes kept","closing!"]],"speaker":"Lan","text":"Her eyes kept closing!"},{"pages":[["Those are YOUR eyes!"]],"speaker":"MegaMan","text":"Those are YOUR eyes!"}],"container":"album","domain":"Other","file":"src/director/cafe_book_lines.c","flags":[],"id":"cafe_book_lines:album:4","kind":"speech","line":105,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"Mayl and Lan by the blue bird...|@M Lan,how many times did you take this?|@L Her eyes kept closing!|@M Those are YOUR eyes!","text_hash":"9c33af88790e"},
+  {"boxes":[{"flags":[{"at":"saved","code":"meta"}],"pages":[["Run saved"]],"speaker":"MegaMan","text":"Run saved"}],"container":"capsule_saved_words","domain":"Other","file":"src/director/capsule_text.c","flags":["meta"],"fragment":true,"id":"capsule_text:capsule_saved_words:0","kind":"speech","line":5,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Run saved","text_hash":"19a3042aefdf"},
+  {"boxes":[{"pages":[["NEW EMBLEM"]],"speaker":"Mr.Prog","text":"NEW EMBLEM"}],"container":"capsule_emblem","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_emblem:0","kind":"speech","line":7,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEW EMBLEM","text_hash":"2d7069b364d4"},
+  {"boxes":[{"pages":[["NEW SONG"]],"speaker":"Mr.Prog","text":"NEW SONG"}],"container":"capsule_song_new","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_song_new:0","kind":"speech","line":10,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEW SONG","text_hash":"39cef4dce6b9"},
+  {"boxes":[{"pages":[["Layer's own"]],"speaker":"MegaMan","text":"Layer's own"}],"container":"capsule_song_off","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_song_off:0","kind":"speech","line":12,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Layer's own","text_hash":"79899ade0017"},
+  {"boxes":[{"pages":[["No songs yet"]],"speaker":"MegaMan","text":"No songs yet"}],"container":"capsule_song_none","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_song_none:0","kind":"speech","line":13,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No songs yet","text_hash":"70cd5c188453"},
+  {"boxes":[{"pages":[["IN MYSTERY DATA"]],"speaker":"Mr.Prog","text":"IN MYSTERY DATA"}],"container":"capsule_song_where","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_song_where:0","kind":"speech","line":14,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"IN MYSTERY DATA","text_hash":"9ca91a1f2f03"},
+  {"boxes":[{"pages":[["IN ORDER"]],"speaker":"Mr.Prog","text":"IN ORDER"}],"container":"capsule_mode_does","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_mode_does:1","kind":"speech","line":15,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"IN ORDER","text_hash":"e0832f5fa57f"},
   {"boxes":[{"pages":[["Phew... The crew","pulled us back!"]],"speaker":"MegaMan","text":"Phew... The crew pulled us back!"}],"container":"crew_pull_back_words","domain":"Other","file":"src/director/crew_words.c","flags":[],"id":"crew_words:crew_pull_back_words:0","kind":"speech","line":3,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Phew... The crew pulled us back!","text_hash":"41dac9839adf"},
   {"boxes":[{"pages":[["Lan,we shared our","HP. They're back!"]],"speaker":"MegaMan","text":"Lan,we shared our HP. They're back!"}],"container":"crew_pull_gave_words","domain":"Other","file":"src/director/crew_words.c","flags":[],"id":"crew_words:crew_pull_gave_words:0","kind":"speech","line":5,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lan,we shared our HP. They're back!","text_hash":"e9046272b47d"},
   {"boxes":[{"pages":[["That bug's gone now.","But something","stays..."]],"speaker":"MegaMan","text":"That bug's gone now. But something stays..."},{"pages":[["My max HP fell by","{lost},for this whole","dive."]],"speaker":"MegaMan","text":"My max HP fell by {lost},for this whole dive."}],"container":"dark_price_words","domain":"DarkChips","file":"src/director/dark_words.c","flags":[],"id":"dark_words:dark_price_words:0","kind":"speech","line":12,"placeholders":[{"name":"lost","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M That bug's gone now. But something stays...|@M My max HP fell by {lost},for this whole dive.","text_hash":"5be4e0a97fc3"},

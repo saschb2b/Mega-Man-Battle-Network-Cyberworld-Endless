@@ -19,6 +19,7 @@
 #include "net_shapes.h"
 #include "netmap.h"
 #include "rivals.h"
+#include "screen_maps.h"
 #include "scripts.h"
 
 /* whether panel (px, py) is one of the `len` panels that lead from (x, y) along `dir` */
@@ -80,5 +81,7 @@ void layer_describe(FILE *f) {
 	if (D.objs.gate_navi)
 		fprintf(f, "gate %s %s\n", guardian(D.objs.gate_navi)->name, rival(D.objs.gate_navi)->megaman_won >= GATE_CODE ? "earned" : "sealed");
 	fprintf(f, "on %s\n", standing_on());
+	/* (the floor's picture against its tile map, screen_maps.h) */
+	if (on_map()) fprintf(f, "staletiles %d\n", screen_maps_stale());
 	hp_cap_describe(f);
 }

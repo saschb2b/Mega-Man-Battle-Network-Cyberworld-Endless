@@ -25,8 +25,8 @@ cannot be a signed title.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `/data/cyberworld-endless/`.
 - The GBA's buttons are on the controller's: Cross is A, Circle B, L1 and
-  R1, OPTIONS for START, the D-pad or the left stick; Options' Controls
-  moves them and sets SELECT.
+  R1, OPTIONS for START, the D-pad or the left stick. Triangle opens the
+  Data Capsule. Options' Controls moves them and sets SELECT.
 - Online is as on every system: the gate in Lan's HP, the Net Square,
   NetBattles, trades and the DeepNet. The anonymous statistics are not
   sent from this build, and it never asks.

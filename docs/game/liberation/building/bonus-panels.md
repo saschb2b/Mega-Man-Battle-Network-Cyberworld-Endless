@@ -3,7 +3,7 @@ type: Feature
 title: "BonusPanels as BN5's, as built"
 description: "BonusPanels as built from BN5's ROM: freed by Liberation without a battle or a spent action (`liberation_bonus.c`), BN5's roulette and five slots (`liberation_roulette.c`), chips in the item panels' band, placement at stubs' ends."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/unrecorded, at: 2026-10-25T00:18:16Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
 ---
 
 # BonusPanels as BN5's, as built (25 October 2026)
@@ -21,7 +21,10 @@ BN5's ROM as the game runs, nothing of it kept:
   the band, the slot's icon sliding in, "PRESS A BUTTON", the slot every
   4 frames from a random first one with BN5's tick, A to stop it with
   BN5's sound, its name held 88 frames, out and shut: BN5's sprites
-  (list 9's icons and words) and frames.
+  (list 9's icons and words) and frames. A slot's icon is an animation of
+  its own sprite, begun as the slot comes up. The heart, the Order Point
+  and the chip use their sprite's third, which was first read as a part of
+  the first: those three slots stood empty until 23 December 2026.
 - **The slots, BN5's order:** no harm on the board this phase
   (`LB.shield`, BN5's sound); HP full; five Order Points; a chip; Major
   Hit (the camera on the nearest guardian, deleted, its DarkHole sending

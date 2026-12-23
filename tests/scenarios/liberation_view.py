@@ -6,7 +6,11 @@ left open, drifting by whatever was held as he pressed it. BN6's L speaks
 there once the story's first mail is in, which every profile has from its
 first guardian on, so each course has it in (event flag 0x1CA0). The state
 says `boardview` and `cameraoff` (across, down). What the view's panels
-hold is the cartridge's own: tools/bn5_ds.py checks it against the ROMs."""
+hold is the cartridge's own: tools/bn5_ds.py checks it against the ROMs.
+`staletiles` counts the floor's tiles in the picture that are not the map's.
+The view opened lights each enemy's reach, and for 30 frames the floor's
+picture is made again; a camera still on its way right as those end had the
+column just come in written over with one gone by."""
 import os
 import sys
 
@@ -34,6 +38,12 @@ MANY = {
         # (as reported: a way held before L, and after it)
         ('do', 'hold LEFT 2; hold LEFT+L 5; hold LEFT 2; wait 2'), *HOME, *QUIET,
         *FREE,
+    ]),
+    'floor': dict(NEEDS=('bn5',), START=START, GUARDS="The floor is the board's to the picture's edge, wherever the view goes.", STEPS=BRIEFED + [
+        MAILED, ('expect', 'staletiles=0'),
+        ('do', 'hold L+B+DOWN 20; hold L+B+RIGHT 14; hold L 5'), ('expect', 'cameraoff=112 160'), ('expect', 'staletiles=0'),
+        ('do', 'wait 2'), *HOME, ('expect', 'staletiles=0'),
+        ('do', 'hold L+B+LEFT 22; hold L+B+RIGHT 12; hold L 5'), ('expect', 'cameraoff=-24 28'), ('expect', 'staletiles=0'),
     ]),
     'plain': dict(START=START, GUARDS="With BN6's ROM alone the board has no such view: L does nothing, and he walks on under it.", STEPS=BRIEFED + [
         MAILED, ('expect', 'boardlook=plain'),

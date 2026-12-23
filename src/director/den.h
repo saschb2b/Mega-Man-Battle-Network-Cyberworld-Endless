@@ -13,9 +13,7 @@
 enum { DEN_PLAY, DEN_TEAM, DEN_STORY, DEN_GROW, DEN_ACTIONS };
 typedef struct {
 	uint32_t pending;
-	uint64_t last;
 	int ai, ticks, count;
-	bool visible;
 	Anim pet;
 	char name[32];
 } DenArrival;
@@ -30,12 +28,12 @@ typedef struct {
 	DenRecovery recovery;
 	PartnerPlace place;
 	bool up, editing, visible, concert, turns;
-	bool listening, show_find, theme, beach;
+	bool listening, theme, beach;
 	bool bank, game, guide, cabinet;
 	int float_time, phase, news;
 	uint32_t layer;
 	const JukeSong *recording, *playing;
-	int find_time, taken, beat, loud, silent, dancer;
+	int taken, beat, loud, silent, dancer;
 	int ai, action, code, ticks, play, joined;
 	int page, goal, row, food, pick, fed, from, scene, shine;
 	uint32_t was, release;
@@ -62,6 +60,8 @@ void den_music_leave(void);
  * the week's net's its own; every one there is for the release pictures */
 void den_music_load(void);
 void den_music_open(bool garden);
+/* The garden's own song off while the PET's is tried there, and on again */
+void den_music_break(bool quiet);
 void den_music_start(const JukeSong *song);
 void den_music_station(int x, int y, int time);
 enum { DEN_BUILDER, DEN_DANCER, DEN_SLEEPY, DEN_CURIOUS, DEN_SOCIAL };
@@ -90,7 +90,6 @@ void den_arrival_frame(void);
 void den_arrival_draw(void);
 void den_arrival_describe(FILE *f);
 void den_music_frame(void);
-void den_music_news(void);
 void den_music_tick(uint32_t keys);
 void den_music_remember(void);
 void den_music_describe(FILE *f);

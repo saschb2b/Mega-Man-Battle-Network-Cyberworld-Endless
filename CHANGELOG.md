@@ -16,10 +16,19 @@ games now fill the ROM slots.
 - **Online with everyone.** Meet, trade and dive in the Net Square across
   regions. A NetBattle needs two players whose three cartridges come from
   the same regions.
+- **The Data Capsule.** News on the map comes up in one small box at the
+  top of the screen: the run saved, how far your request is, a new song, a
+  new Emblem, a virus on its way to your Den. Then it shrinks back. Press
+  its button (Y on a handheld or an Xbox pad, Triangle on PlayStation, X on
+  Nintendo, I on a keyboard) or tap it and it opens. Skip songs, shuffle or stop them right
+  there, no way through the PET. Under a new Emblem the same button opens
+  the Navi Log, so you no longer hold START for it. The controls screen
+  has a CAPSULE row to change the button. On some touch layouts MENU moved
+  under R to make room.
 - **Your song on the run.** Leave a song playing in the Jukebox and it
-  becomes the music of your run's layers. A small note at the top of the
-  screen names it as you arrive. Battles, guardians and Lan's home keep
-  their own music. Press A on the song again to turn it off. Thanks to
+  becomes the music of your run's layers. The capsule names it and keeps
+  a small note up while it plays. Battles, guardians and Lan's home keep
+  their own music. Stop gives you the layer's own back. Thanks to
   xBluePoisonx for the idea.
 - **BN5's music and sounds as the DS plays them.** They ran through BN6's
   sound engine, which has four voices for songs written for sixteen, so
@@ -44,6 +53,11 @@ games now fill the ROM slots.
   board in his own body.
 - **Nebula's colours.** They stayed locked after you deleted a Darkloid on
   his board. Now they open, and one you beat before counts too.
+- **The BonusPanel's roulette.** The heart, the Order Point and the chip
+  turn up on it now. Their slots were empty.
+- **Whole floors on the move.** A strip of floor could go missing at the
+  right of the screen as the view moved over a Liberation board or a Glitch
+  layer flipped. The floor stays whole now.
 - **Moloko with Blue Moon.** BN4's Moloko never showed up with Blue Moon in
   the BN4 slot. The family is back in the net.
 - **Chips for BN4's Souls.** Some 30 BN6 chips that BN4 has too now count

@@ -64,7 +64,7 @@ The summary has two tabs. RESULT shows how the run ended. RECORDS shows the seed
 
 ## Saving
 
-The run is saved each time MegaMan arrives on a layer, as a guardian's Guardian Data appears, the frame he steps into a guardian's arena, and when the player quits while MegaMan is free to move on a layer; "Run saved" shows in the corner. CONTINUE on the title goes on from there. The PET's Save saves the run where MegaMan stands. [[Deletion#Quitting]] says what a quit keeps, and [[Saves]] how a run moves to another system.
+The run is saved each time MegaMan arrives on a layer, as a guardian's Guardian Data appears, the frame he steps into a guardian's arena, and when the player quits while MegaMan is free to move on a layer; the [[Data_Capsule]] says "Run saved" at the top. CONTINUE on the title goes on from there. The PET's Save saves the run where MegaMan stands. [[Deletion#Quitting]] says what a quit keeps, and [[Saves]] how a run moves to another system.
 
 ## History
 
