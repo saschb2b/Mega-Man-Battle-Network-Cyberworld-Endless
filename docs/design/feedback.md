@@ -11,7 +11,7 @@ ja_rules: {"Usage": "知るだけのことは1行で、操作できることは�
 states: [[["Request clear", "依頼達成"], ["Finish the ribbon before the award appears.", "達成の帯が消えてから報酬を出します。"]], [["Capsule button or tap on an alert", "お知らせ中にボタン・タップ"], ["Do what the alert says. An Emblem opens Navi Log at the earned entry.", "お知らせに書かれた操作をします。エンブレムならナビログの該当項目を開きます。"]], [["Capsule button or tap otherwise", "それ以外でボタン・タップ"], ["Open the player and hold the game under it.", "プレイヤーを開き、ゲームを止めます。"]]]
 site: {"story": "emblem", "label": ["New Emblem", "新しいエンブレム"], "also": {"player": ["Data Capsule, open", "開いたデータカプセル"], "mail-news": ["New mail", "新着メール"], "run-song": ["Song on the run", "ランの曲"], "joins": ["A virus joins", "ウイルスが仲間に"]}}
 ja: ["通知と報酬", "出来事の大きさに合わせて目立たせ方を変え、次にできることを伝えます。", "セーブは画面上部のデータカプセルに1行で出します。エンブレムや新しい曲は、バッジと名前、操作の表示が入る大きさに広がります。依頼達成には帯を使います。"]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

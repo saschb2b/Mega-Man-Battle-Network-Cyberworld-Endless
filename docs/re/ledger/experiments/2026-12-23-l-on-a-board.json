@@ -1,0 +1,8 @@
+{
+  "feature": "BN5's Liberation Missions",
+  "date": "2026-12-23",
+  "name": "L held on a board after the first mail",
+  "result": "With flag 0x1CA0 set, L opened Lan's word on jacking out over the L view. Gregar set 0x1731 and held MegaMan, the view stayed open under the box and the camera drifted by the direction held at the press. Without that flag nothing showed: a board's map plays script 5, silent until the first mail. With the button kept from Gregar on a board the view opens, moves and closes by L alone.",
+  "meaning": "BN6's own check at 0x08034D7C reads L on every map, a board's too. A button the engine gives a meaning of its own must be taken from BN6 there.",
+  "link": "../rom/game-state.md"
+}

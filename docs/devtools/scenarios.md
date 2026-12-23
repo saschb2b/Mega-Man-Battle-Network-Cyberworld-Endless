@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -221,7 +221,7 @@ on every seed ([tools/play.py](play.md) has the steps):
 | `choice K/N` (the cursor on option K of the N a chat box asks) | while BN6's box shows a question | `talk_describe`, `talk.c` |
 | `pickat K/N` the cursor's row as a player counts it, `pickof hp`, `chip`, `program` or `skip` what that row is (with the pick's other lines, `pick`, `offers`, `pickrows`, `pickrow`, `pickready`, below) | a reward pick's screen | `director_pick_describe`, `reward_pick.c` |
 | `shoprows N`, and of the row under the cursor `price N` (as shown, zenny or BugFrags) and `stock N` | BN6's shop screen | `shop_describe`, `shop.c` |
-| `exitpad shut` or `open`, `heard yes` once a Navi has named the act's guardian, `greentaken N`, `bluetaken N`, `purpletaken N`, `redtaken N`, `redtrap none/clear/sprung`, `untrap off/active`, `locks N` (still standing), `pcode told`, `laststop told` once MegaMan has said whose arena is just ahead (`untold` before), `gate HeatMan sealed` or `earned`, `whisperfolder Blade` or `none` (the starting folder the second bystander's whisper tells how to open), `on floor`, `teleport1`, `teleport2`, `gap`, `lane` or `path`, `hpcap on` or `off` (MegaMan's HPMemory at BN6's cap, the flag a Guardian Data reads) and `richdata hpmemory`, `kind K V` (the stand-in at the cap, a chip's kind 1 and id), `taken` or `none` (the layer's rich Mystery Data, read from its content in the ROM copy; issue 967) | a layer | `layer_describe`, `layer_describe.c` |
+| `exitpad shut` or `open`, `heard yes` once a Navi has named the act's guardian, `greentaken N`, `bluetaken N`, `purpletaken N`, `redtaken N`, `redtrap none/clear/sprung`, `untrap off/active`, `locks N` (still standing), `pcode told`, `laststop told` once MegaMan has said whose arena is just ahead (`untold` before), `gate HeatMan sealed` or `earned`, `whisperfolder Blade` or `none` (the starting folder the second bystander's whisper tells how to open), `on floor`, `teleport1`, `teleport2`, `gap`, `lane` or `path`, `staletiles N` (the floor's tiles in the picture that are not the map's, `src/map/screen_maps.c`: 0, but for a change not drawn yet), `hpcap on` or `off` (MegaMan's HPMemory at BN6's cap, the flag a Guardian Data reads) and `richdata hpmemory`, `kind K V` (the stand-in at the cap, a chip's kind 1 and id), `taken` or `none` (the layer's rich Mystery Data, read from its content in the ROM copy; issue 967) | a layer | `layer_describe`, `layer_describe.c` |
 
 With `CYBERWORLD_STATE_POS=1` first in its START a scenario reads
 `fieldpriority`, the priority bits of MegaMan's overworld sprite.
@@ -599,7 +599,14 @@ is none), the window's `command`, how the last battle ended (`lastfight won`, `o
 `timeup`, `lost`) and the frames its fight ran on under its closing banners
 (`foughton 0`: paused under TIME UP! and LIBERATE FAILED!, issue #794),
 the `prize`'s tier and `boardexit`. A battle of its own
-adds `foehp`, `soul` and `cross`. On every layer, board or not, `camera`
+adds `foehp`, `soul` and `cross`. With BN5's look, `boardview open` while
+L holds BN5's view of the board up, and `cameraoff` how far the camera
+stands from the Navi in play, pixels across and down (`0 0`: on him).
+`boardart` names BN5's sprites over the board: the faced panel's outline,
+a freed item's icon, an effect of the Darkloids' phase, the bonus
+roulette's icon. One with nothing to show is `NAME:blank`, as a key's and
+zenny's icons were with a DS cartridge ([Liberation pieces and
+sprites](../rom/bn5-ds.md#liberation-pieces-and-sprites)). On every layer, board or not, `camera`
 names who holds BN6's camera (`camera.c`): `megaman` (BN6's map follows
 him), `board` (the board's pan), `still` (its mode 0 and no one holding
 it, the view left behind as he walks: issue #1016) or `other` (BN6's own);

@@ -3,7 +3,7 @@ type: Feature
 title: "The board's words and banners as BN5's, as built"
 description: "The board's words and banners as BN5's: the Darkloid's entrance line (`lib_entrance_words`), the L view's keys, the units' reach in red while L is held (`lib_threat`), and the win's SUCCESS! and tally."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T15:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 ---
 
 # The board's words and banners as BN5's, as built (25 October 2026)
@@ -29,10 +29,20 @@ and tiles never kept:
   ProtoMan said a fallback line until the polish pass, [Polished by
   play](polish.md)). Not kept
   across a CONTINUE: a board continued in its first phase hears it again.
-- **The L view's keys.** BN5's help at the top right, its eight OBJs
-  ("+ MoveCam", "B+ + MoveCam(F)", "L Back") from its tiles on the band's
-  fill in WIN0, drawn with the view's phases and arrows
-  (`lib_piece_phases`).
+- **The L view's keys.** BN5's help at the top right ("+ MoveCam",
+  "B+ + MoveCam(F)", "L Back") and "PHASE", "TRGT PHASE" at the bottom
+  left are one sprite, the cartridge's own, each on the band's fill,
+  drawn with the view's numbers, arrows and cross (`lib_piece_phases`).
+  Double Team DS lets "L or R" go back. R passes play to the next Navi on
+  our boards, so only its L is shown (`lview_keys`, `src/core/rom_ds.c`).
+- **L is the board's alone** (`lib_keys`). BN6 has a word of its own on L
+  ([The game's structures, boot and events](../../../rom/game-state.md)),
+  and on a board it was still handed the button. Lan then spoke of jacking
+  out, MegaMan stood under his box and the view stayed open, drifting by
+  whatever was held as L was pressed (a player's report, December 2026).
+  L never reaches BN6 there now, and the view is open only while L is held
+  in his phase with no box up. It needs BN5's look: with BN6's ROM alone
+  L does nothing.
 - **The guardians' reach in the L view.** BN5's L view shows no reach: the
   camera taken onto a BigBrute in it, A, R and SELECT pressed, nothing
   changes (its help names the D-pad, B and L alone). The quality bar's
@@ -65,4 +75,7 @@ and tiles never kept:
 
 **Checked:** side by side with BN5 in the pull request (the entrance,
 the L view, the clear); an autopilot run through seed 1's act 2 board
-(`--run-depth 5 --seed 1 --dev dark,god,onehit`).
+(`--run-depth 5 --seed 1 --dev dark,god,onehit`). The L view's camera,
+its way home and BN6's word kept out: `tests/scenarios/liberation_view.py`.
+What its panels hold, from either DS cartridge: `tools/bn5_ds.py`
+([Double Team DS](../../../rom/bn5-ds.md#liberation-pieces-and-sprites)).

@@ -11,6 +11,7 @@
 #include "director_state.h"
 #include "emu.h"
 #include "flags.h"
+#include "liberation.h"
 #include "looks.h"
 #include "looks_routes.h"
 #include "looks_words.h"
@@ -66,7 +67,9 @@ void looks_due_frame(void) {
 	if (on_layer && D.frame < ARRIVAL_FRAMES) L.home |= untold;
 	if (!on_layer) L.home = 0;
 	untold &= ~L.home;
-	bool calm = on_map() && hold_save_ok() && !emu_read8(BN6_CHATBOX) && cinema_input_mode() == CINEMA_FREE;
+	/* (a dark board first runs to its end: Nebula comes due as its Darkloid
+	 * falls, before SUCCESS!, the tally and the prize) */
+	bool calm = on_map() && !lib_on() && hold_save_ok() && !emu_read8(BN6_CHATBOX) && cinema_input_mode() == CINEMA_FREE;
 	if (!untold || !calm) {
 		L.calm = 0;
 		return;

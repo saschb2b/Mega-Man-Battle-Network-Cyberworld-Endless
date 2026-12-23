@@ -3,7 +3,7 @@ type: Code Map
 title: "The tests"
 description: "What the ROM-free unit tests cover (`tests/test_core.c`, `test_backup.c`, `test_saves.c`, the transfer, discovery and map-slot tests, the Android saves and Steam scripts, the voice catalog) and the lint baselines."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 ---
 
 # The tests
@@ -45,6 +45,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
 | `tests/test_layer_art.c` | The [six Red Sun Net looks](../devtools/tile-test.md#red-suns-net-plates-and-rings) on synthetic tile planes, the raised plate and the maps left alone. Whole rows of Robot Control figures and springs clear on both planes, synthetic stairs in both directions and split across tile planes, a raised edge over another floor with both planes restored, all four sides of a pad with and without paths, visible edges with the floor covered, solid walkway rims, separate path tiles at framed pads with the front plane clear, and a choice of two floor edits with one familiar outline and locked cells. Town checks that an interior panel takes the inward halves together and rejects incomplete or overlapping tiles. At a step, the four sides decide between a centre, a straight rim and an arrow even where a diagonal is missing. Aquarium rows run on both diagonals and stop at an obstruction on the front plane. The Undernet check covers the reach of clamps and corner pins on platform rims. ToyRobo checks the track's two planes and lower lip, both rails on each slope, the continuous face of a pink spur, two kinds of station and the unframed floor at an off-centre join. The Judge Tree fits in either direction and a single occupied tile on either plane rules out the whole tree. [The tile test](../devtools/tile-test.md) checks the maps themselves. |
 | `tests/scenarios/battle_guardian_grand.py` | [Bass and Gregar](../game/bosses/super-bosses.md) from their entrance to the opening of the passage. |
 | `tests/scenarios/boss_bodies.py` | Both approaches to each [legend](../game/bosses/legends.md) and Gregar, from the arrival through the chat, battle and departure to the open barrier. |
+| `tests/scenarios/liberation_view.py` | L on a [dark layer's board](../game/liberation/building/words-and-banners.md): the camera by the D-pad and home again, BN6's own word on L kept out, and nothing at all with BN6's ROM alone. |
 | `tests/scenarios/layer_stairs.py` | MegaMan walks up and down a Weather Comp stair, his sprite in front at both landings (#1128). |
 | `tests/lint/layers.txt`, `tests/lint/layer_violations.txt` | The code's layers ([The code's layers](layers.md)): the units of `src/` and what each may include, lowest first, a person's to edit; and the includes that rule does not allow as they stood when it came, which `tools/layers.py --update` writes and which only shrinks |
 | `tests/layer_make_hash.txt` | The layers' make and `layer_generate`'s hash over the unit tests' seeds as `dev` last recorded them (`test_layer_make` compares; `tools/layer_make.py` writes it on `dev`, never a branch) |

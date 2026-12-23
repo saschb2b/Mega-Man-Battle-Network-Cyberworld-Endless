@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bn5_ds.h"
 #include "bn5_liberation.h"
 #include "bn5_liberation_rules.h"
 #include "gfx.h"
@@ -137,34 +138,18 @@ static void lview_arrows(int t) {
 	xtiles_draw(cross, pal, P.core_x + 112, P.core_y + 72, 2, 2, 0);
 }
 
-/* The L view's keys' help at the top right, BN5's eight OBJs (traced: its
- * OAM): x, y, width in tiles (8 high), the first of BN5_LIB_LVIEW_HELP's tiles */
-static const struct { uint8_t x, y, w, tile; } help_objs[] = {
-	{ 140, 16, 4, 0 }, { 172, 16, 4, 15 },
-	{ 124, 24, 2, 19 }, { 140, 24, 4, 0 }, { 172, 24, 2, 13 }, { 188, 24, 4, 9 },
-	{ 140, 32, 4, 5 }, { 172, 32, 1, 4 },
-};
-
-static void lview_help(const uint8_t *pal) {
-	for (size_t i = 0; i < sizeof help_objs / sizeof *help_objs; ++i)
-		xtiles_draw(bn5(BN5_LIB_LVIEW_HELP + 32u * help_objs[i].tile, 32u * help_objs[i].w), pal, P.core_x + help_objs[i].x, P.core_y + help_objs[i].y,
-			help_objs[i].w, 1, 0);
-}
-
 void lib_piece_phases(int phase, int par, int t) {
-	const uint8_t *words = bn5(BN5_LIB_PHASE_TILES, 9 * 32), *pal = bn5(BN5_LIB_PHASE_PAL, 32), *band = bn5(BN5_LIB_PHASE_WORDS_PAL, 32);
-	if (!words || !pal || !band || !bn5(BN5_LIB_LVIEW_HELP, 21 * 32)) return;
+	/* (its words, one sprite of the cartridge's own: the keys at the top right and "PHASE", "TRGT PHASE") */
+	const uint8_t *words = bn5(0x08000000u + BN5_DS_VIEW_LVIEW + 4, 64), *band = bn5(BN5_LIB_PHASE_WORDS_PAL, 32);
+	if (!words || !band) return;
 	/* (the panels behind them: BG0 in WIN1 and WIN0, blended as the banners' band) */
 	uint16_t fill = (uint16_t)(band[2 * BN5_LIB_BAND_COLOUR] | band[2 * BN5_LIB_BAND_COLOUR + 1] << 8);
 	xtiles_blend_rect(P.core_x + BN5_LIB_LVIEW_PANEL_X, P.core_y + BN5_LIB_LVIEW_PANEL_Y, BN5_LIB_LVIEW_PANEL_W, BN5_LIB_LVIEW_PANEL_H, fill, 16, 8);
 	xtiles_blend_rect(P.core_x + BN5_LIB_HELP_PANEL_X, P.core_y + BN5_LIB_HELP_PANEL_Y, BN5_LIB_HELP_PANEL_W, BN5_LIB_HELP_PANEL_H, fill, 16, 8);
-	lview_help(pal);
+	lib_sprite_draw(words, BN5_LIB_LVIEW_KEYS, -1, BN5_LIB_LVIEW_KEYS_X, BN5_LIB_LVIEW_KEYS_Y);
 	lview_arrows(t);
-	/* "PHASE" its five tiles, "TRGT" the four after them */
-	xtiles_draw(words, pal, P.core_x + 54, P.core_y + 124, 5, 1, 0);
+	lib_sprite_draw(words, BN5_LIB_LVIEW_PHASES, -1, BN5_LIB_LVIEW_PHASES_X, BN5_LIB_LVIEW_PHASES_Y);
 	phase_number(phase, 97, 124);
-	xtiles_draw(words + 5 * 32, pal, P.core_x + 22, P.core_y + 136, 4, 1, 0);
-	xtiles_draw(words, pal, P.core_x + 54, P.core_y + 136, 5, 1, 0);
 	phase_number(par, 97, 136);
 }
 

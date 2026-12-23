@@ -14,6 +14,7 @@
 #include "game.h"
 #include "liberation.h"
 #include "liberation_pieces.h"
+#include "liberation_roulette.h"
 #include "liberation_state.h"
 #include "liberation_team.h"
 #include "liberation_words.h"
@@ -179,7 +180,7 @@ static void roulette(void) {
 	if (r == SLIDE_AT) lib_sound(BN5_LIB_PHASE_SOUND);
 }
 
-void lib_bonus_update(void) {
+static void bonus_frame(void) {
 	if (S.phase == PH_AIM || S.phase == PH_STRIKE) { if (S.target >= 0) strike(); else LB.step = LIB_STEP_MOVE; return; }
 	if (!lib_quiet() && S.phase == PH_LEAD && S.t == 0) return;
 	/* (without BN5's ROM, nothing of its roulette to show: its first slot given) */
@@ -199,6 +200,11 @@ void lib_bonus_update(void) {
 	if (S.phase == PH_STOPPED) { if (++S.t >= DONE_AT) give(); return; }
 	++S.t;
 	roulette();
+}
+
+void lib_bonus_update(void) {
+	bonus_frame();
+	lib_roulette_icon_run();
 }
 
 void lib_bonus_keys(uint32_t pressed) {

@@ -3,7 +3,7 @@ type: Tool
 title: "A controller in a test"
 description: "`--pad KIND` (xbox, playstation, ps5, nintendo, generic) attaches an SDL virtual controller to a headless shot or `tools/play.py` game, and `pad.NAME` and `key.NAME` steps press its buttons and keyboard keys as a player's."
 tags: [devtools]
-generated: { by: claude-code/unrecorded, at: 2026-10-24T23:07:49Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 ---
 
 # A controller in a test

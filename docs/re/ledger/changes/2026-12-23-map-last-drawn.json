@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-23",
+  "what": "Read how Gregar draws a map's new columns and rows as the camera moves, and the record it keeps of the tile it last drew them round. A floor the engine changes is written into the picture from that record now."
+}
