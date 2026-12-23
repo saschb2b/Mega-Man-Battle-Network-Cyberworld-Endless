@@ -10,11 +10,11 @@ static const struct { const char *form; uint8_t stickers; } thing_of[THINGS] = {
 	[THING_FISH] = { "#", STICK_UP | STICK_GLASS }, [THING_FLOWER] = { "#|#", STICK_UP | STICK_GLASS },
 	[THING_TEA] = { "#|#", STICK_HOT }, [THING_LAMP] = { "#|#", STICK_UP }, [THING_CAKE] = { "##", STICK_UP | STICK_GLASS },
 	[THING_ICE] = { "##", STICK_COLD }, [THING_RADIO] = { "##", 0 }, [THING_CAMERA] = { "##", STICK_GLASS }, [THING_SLIPPERS] = { "##", 0 },
-	[THING_UMBRELLA] = { "###", 0 }, [THING_CHAIR] = { "#.|##", 0 }, [THING_TEDDY] = { "#.|##", 0 },
+	[THING_UMBRELLA] = { "###", 0 }, [THING_CHAIR] = { "#-|##", 0 }, [THING_TEDDY] = { "#-|##", 0 },
 	[THING_BLANKET] = { "##|##", 0 }, [THING_SOUP] = { "##|##", STICK_HOT }, [THING_COOLER] = { "##|##", STICK_COLD },
-	[THING_PRESENT] = { "##|##", STICK_UP | STICK_GLASS }, [THING_ROPE] = { ".##|##.", 0 }, [THING_LIGHTS] = { "##.|.##", 0 },
-	[THING_SWEATER] = { "###|.#.", 0 }, [THING_SIGN] = { "###|.#.", STICK_UP }, [THING_SOCK] = { "###|#..", 0 },
-	[THING_FLAG] = { "###|..#", 0 }, [THING_SCARF] = { "####", 0 }, [THING_PAN] = { "##.|###", STICK_HOT }
+	[THING_PRESENT] = { "##|##", STICK_UP | STICK_GLASS }, [THING_ROPE] = { "-##|##-", 0 }, [THING_LIGHTS] = { "##-|-##", 0 },
+	[THING_SWEATER] = { "###|-#-", 0 }, [THING_SIGN] = { "###|-#-", STICK_UP }, [THING_SOCK] = { "###|#--", 0 },
+	[THING_FLAG] = { "###|--#", 0 }, [THING_SCARF] = { "####", 0 }, [THING_PAN] = { "##-|###", STICK_HOT }
 };
 
 int tab_stickers(int thing) { return thing_of[thing].stickers; }

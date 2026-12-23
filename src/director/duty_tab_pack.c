@@ -23,7 +23,8 @@ unsigned tab_in(void) {
 	return in;
 }
 
-bool tab_kept(int i) { return tab.box.packed && !i; }
+/* The present: it stays where it is. */
+static bool tab_kept(int i) { return tab.box.packed && !i; }
 
 static const TabForm *form(int i) { return tab_form(tab.put[i].thing, tab.put[i].turn); }
 static uint32_t mask(int i) { return tab_mask(&tab.box, &tab.put[i]); }

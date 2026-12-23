@@ -103,9 +103,6 @@ extern const Duty duty_roll, duty_glide, duty_mick, duty_tab;
 
 /* The layer they are on, never 0 */
 uint32_t duty_here(void);
-/* Which of `n` stories it is tonight: the next one after each that went
- * well, the same again where the layer has been counted already */
-int duty_story(int who, int n);
 /* Over: how it ended (DUTY_WELL, DUTY_SHORT) remembered, for the cafe and
  * the town as well. A good one is counted once for a layer */
 void duty_ended(int who, int how);

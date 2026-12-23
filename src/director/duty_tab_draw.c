@@ -356,14 +356,15 @@ static Rows in_rows(const char *s) {
 	Rows r = { .w = chatbox_text_width(s) };
 	snprintf(r.row[0], sizeof r.row[0], "%s", s);
 	int best = r.w > ROW ? 1 << 10 : -(1 << 10);
-	for (const char *c = strchr(s, ' '); c && c > s; c = strchr(c + 1, ' ')) {
+	for (int i = 1, n = (int)strlen(s); i < n; ++i) {
 		char head[48];
-		snprintf(head, sizeof head, "%.*s", (int)(c - s), s);
-		int one = chatbox_text_width(head), two = chatbox_text_width(c + 1), off = abs(one - two) - (strchr("!?.", c[-1]) ? 200 : 0);
+		if (s[i] != ' ') continue;
+		snprintf(head, sizeof head, "%.*s", i, s);
+		int one = chatbox_text_width(head), two = chatbox_text_width(s + i + 1), off = abs(one - two) - (strchr("!?.", s[i - 1]) ? 200 : 0);
 		if (one > ROW || two > ROW || off >= best) continue;
 		best = off;
 		memcpy(r.row[0], head, sizeof head);
-		snprintf(r.row[1], sizeof r.row[1], "%s", c + 1);
+		snprintf(r.row[1], sizeof r.row[1], "%s", s + i + 1);
 		r.w = one > two ? one : two;
 	}
 	return r;

@@ -203,12 +203,6 @@ void duty_brought_home(int navi) {
 
 /* ---- what they remember ---- */
 
-int duty_story(int who, int n) {
-	const DutyMemory *m = &F.duty[who];
-	bool counted = m->times && m->layer == duty_here();
-	return (m->times - counted) % n;
-}
-
 void duty_ended(int who, int how) {
 	DutyMemory *m = &F.duty[who];
 	if (how == DUTY_WELL) {

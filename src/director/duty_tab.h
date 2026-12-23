@@ -79,7 +79,6 @@ int tab_level(void);                       /* how full it is, of 256: the song g
 
 /* duty_tab_pack.c */
 unsigned tab_in(void);                     /* a bit for each thing in the box */
-bool tab_kept(int i);                      /* the present: it stays where it is */
 void tab_throw(int i);                     /* over the counter with it */
 void tab_things(void);                     /* a frame of everything that's on its way */
 void tab_pack(uint32_t keys, uint32_t press);
