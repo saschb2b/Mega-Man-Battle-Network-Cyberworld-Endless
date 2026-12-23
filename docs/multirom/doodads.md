@@ -50,10 +50,10 @@ Addresses and how each was checked are in
 | EvilSpirits, SoulWeapons | Clears a floor of spirits with a handful of strikes: knife, sword, axe, gun, each its own tiles. From behind a hit takes all of a spirit's levels. One left beside him bites | `0x4E` in red, yellow, blue | Played with every weapon, then on comp 8C:4 | **M**. Its data takes any map. Needs walls round each spirit and a field that can be won |
 | Judge Tree's law | Never steps back. Floor behind him turns to grass, a step on it is a crime, the exit holds a trial | `0x56` panels, `0x52` gavel, `0x55` and `0x57` officials, `0x59` book, `0x5A` benches, `0x5D` throne | Played through alarm, trial and cell. The count runs on 8C:4, the grass is not drawn there | **M to L**. Needs its own grass and a layout with no forced way back |
 | ChargeMan's train | Drives on three tracks, picks up Mr. Progs, goes round boulders or charges and rams them. Four angry passengers end it | `0x47` tram, `0x95` station signs | Played from Central Area 3 to Seaside Area 3 without an angry passenger, and to failure | **M**. A whole scene with its own picture, started by one command. Where it lets MegaMan off needs a change |
-| ElecMan's dark | Walks in a circle of light, finds cyberbatteries, keeps clear of HeelNavis | `0x74` batteries, BG3's black with a hole | Looked round in Sky Area. All five sizes of light shown on 8C:4 | **S** for the dark, **M** with batteries and patrols |
+| ElecMan's dark | Walks in a circle of light, picks up cyberbatteries, keeps clear of HeelNavis on their rounds. One who walks into him costs a size of light | `0x74` batteries, `0x73` floor switch, BG3's black with a hole | Looked round in Sky Area, a battery picked up. All five sizes of light shown on 8C:4 | **S** for the dark, **M** with batteries and patrols |
 | EraseMan's lookouts | Crosses the Undernet unseen. Each HeelNavi's look is a bracket on the floor. Being seen is a battle, A beside one deletes him | Handler `0x24` round a HeelNavi | Played, seen and deleted | **In a run**, [the Undernet's](../game/field-games.md#the-undernets-lookouts) |
 | SlashMan's vegetables | Cuts a carrot, radish or cabbage by six keys against the clock, for grams | `0x5B` | Played, won and lost | **S to M** for one vegetable |
-| HeatMan's Kettles | Fights the burning Kettles on Central Area's floor, each after a Yes | `0x4C` | Seen standing, asked. The battle was not played | **S**. A virus you can see before you touch it. Plain NPCs and a scene |
+| HeatMan's Kettles | Fights the burning Kettles on Central Area's floor, each after a Yes | `0x4C` | Seen standing, asked. One fought in the engine: only fire heats it up, and it never attacks | **Cut**. A folder without fire can't win it |
 | Robot Control Comp | Crosses under fireballs, hides behind steel cubes, reads the embers for where the next comes from | `0x0B` fireballs, `0x0C` cube, `0x10` | Played through one storm, its code read | **M**. Its tables go by map group, and the layer stands on that group |
 | Aquarium Comp | Leads lost FishPrgms to the right tank by hints. A shark in the water carries them off | `0x2F` sharks, `0x35`, `0x45`, `0x46` | One followed, no shark met. Its calls and objects read | **M to L** |
 | Mr. Weather Comp | Rides a cloud, gathers seven colours, draws a ring round the typhoon | `0x6C` cloud, `0x6B` arc, `0x69` machines, `0x65` Mr. Weather | Looked round in the rain. The ring is from a walkthrough | **L** |
@@ -78,7 +78,7 @@ of that.
 | `0x95` orange station signs | Four areas | A stop someone could wait at. **S** |
 | `0x8F` six blue obelisks | Graveyard 1 | Six of anything, once [the RV six](bn6-gaps.md) have a home. **S** |
 | `0x9C` violet portal with runes | Undernet Zero and the Graveyard | Close to [the purple vortex](../research/sources.md#the-purple-vortex-at-the-edge-of-a-platform) the owner keeps off layers. Left alone |
-| `0x73` floor switch | Sinks under whoever stands on it | A weight puzzle for two. Its map was not found |
+| `0x73` floor switch | ElecMan's dark. Stood on, it puts the lights on, and stepped off, out again. No map stands one | A room lit for as long as you stay. With the dark |
 | `0x26` skull panel | The last room of each story comp | Marks a boss's floor. **S** |
 | `0x8C` laser fence, `0x90` ice, `0x91` gust, `0x41` spout, `0x58` fires | Barriers of the real world and the Expo | Need a reason to open. [Eight locks](../game/core-loop.md#what-has-grown-that-should-not-have) are enough |
 
@@ -126,6 +126,5 @@ of that.
 ## What was not checked
 
 The text dump behind the quotes is incomplete. The train's own lines are
-missing from it, so a line not found there proves nothing. Handlers
-`0x0B` and `0x23` and the purposes of `0x6D`, `0x73` and `0x26` were not
-followed. Nothing was read in the Japanese cartridges.
+missing from it, so a line not found there proves nothing. Handler
+`0x0B` and the purposes of `0x6D` and `0x26` were not followed. Nothing was read in the Japanese cartridges.

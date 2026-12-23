@@ -47,14 +47,14 @@ who picks Sky over Green at the fork picks the dark over the vegetables.
 | Area | What you do there | Whose it is in BN6 | In a run |
 | --- | --- | --- | --- |
 | Undernet, and every fork's Undernet | Get past the lookouts, or don't | EraseMan's class | **Built** |
+| Green | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | Next |
 | Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | Next |
-| Sky | Walk in a circle of light that shrinks, charge the batteries | ElecMan's class | Refined |
-| Green | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | Refined |
-| Central, the small comps | Pick your fights. Kettles burn where you can see them | HeatMan's class | Refined |
+| Sky | Dodge Navis on their rounds, in the light and then without it | ElecMan's class | Next |
 | Aquarium | Bring a lost Mr. Prog past the sharks | Aquarium Comp | Refined |
 | Mr. Weather | Rain, and seven colours to collect on the way | Mr. Weather Comp | Refined |
 | Central and Seaside from the second cycle on | Clear the spirits the beast left, with five strikes | The last chapter | Refined |
 | Judge Tree | Never step back | Judge Tree Comp | Refined, last |
+| The first cycle's Central and Seaside | Nothing. Theirs [didn't hold](#what-i-cut) | HeatMan's class | |
 | CopyBot, homepages, the Graveyard | Nothing. BN6 plays none there | | |
 
 An act dressed as an older net's area keeps the game of the BN6 area it
@@ -157,13 +157,20 @@ is new each time, so the cube is an answer and not a parking spot.
 
 ### Lights out (Sky)
 
-MegaMan walks in a circle of light. It has five sizes and it shrinks.
-A cyberbattery on a platform brings it back up. Charge all of them and
-the power is on for good. The arrow for the way on stays, and so does
+HeelNavis walk their rounds up here, and as on the Undernet they are the
+only battles. On an act's first layer you see them come. On its second
+the power is out, and MegaMan walks in a circle of light two panels wide
+each way. A Navi he runs into is the layer's next battle and costs him a
+size of light, of five. BN6's own price.
+
+A cyberbattery off the way brings the light back up, and the last of
+them the power, for good. The arrow for the way on stays, and so does
 the map on SELECT, so the dark costs you what lies off the way and never
 the way itself.
 
-This is the one that could be only slow. It gets played before it stays.
+BN6 writes a round as a short list, walk this far, wait, start over, so
+one can follow any floor. This is the game that could be only slow. It
+gets played before it stays.
 
 ### Six keys (Green)
 
@@ -173,13 +180,6 @@ six in time. It heals by the gram, on the spot. Nothing to carry.
 
 BN6's game as it is. The amount has to stay below what
 [a dealer's heal](economy/subchips.md) buys, or nobody pays for one.
-
-### Pick your fights (Central, comps)
-
-HeatMan hunts Kettles, viruses that burn on the floor where everybody
-can see them. On these layers the battles stand there too. You choose
-which, when and with how much HP. The layer still wants its one battle
-before the exit opens, since the first act lives on that money.
 
 ### Bring one back (Aquarium)
 
@@ -233,7 +233,7 @@ play every game. Having the Cross adds a trick.
 | Cross | The trick |
 | --- | --- |
 | EraseCross | A beside a lookout deletes him. No shout, no battle, no pay |
-| ElecCross | Charges a battery without paying for it |
+| ElecCross | His light never shrinks |
 | SlashCross | Longer on the clock |
 | HeatCross | Walks through the fire |
 | ChargeCross | The train's engine glows in half the time |
@@ -291,6 +291,11 @@ areas.
   and they are a ninth lock.
 - Vegetables carried home for soup, keys dug up, rocks smashed, air
   running out under water. Gathering, or a longer walk.
+- **Battles you can see on Central.** HeatMan's class stands burning
+  Kettles where everybody can pick one, and I wanted that for the first
+  act. Then I fought one. The buster does nothing to it, a Cannon does
+  nothing, and it doesn't fight back. Only fire counts. A folder without
+  any would stand there for good.
 - A guard posted on the good data. The lookouts' own rule does it.
 - Django's sun dishes. Konami's hero, in a Capcom game, in ours. The
   owner's to ask for, not mine.
