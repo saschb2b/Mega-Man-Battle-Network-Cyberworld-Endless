@@ -56,13 +56,13 @@ def flmhook(needs):
         START=START, NEEDS=needs,
         GUARDS=f"FlmHook1, formed from FireHit1 D, E and F{' with BN4' if needs else ''}: used, its 300 off the foe's HP",
         STEPS=[
-            # (the folder's first 5 D, then E to 15, F to 29: this seed's first hand E E F D D)
+            # (the folder's first 5 D, then E to 15, F to 29: this seed's first hand E D D F E)
             ('do', f'chip 107 F 29; chip 107 E 15; chip 107 D 5; foes {foes}'),
             ('until', 'drawn~107', 900),
-            ('expect', 'drawn=107E 107E 107F 107D 107D'),
-            # (D, E, F picked in order: the fourth card, the second, the third)
-            ('do', 'press RIGHT; wait 6; press RIGHT; wait 6; press RIGHT; wait 6; press A; wait 10; '
-                   'press LEFT; wait 6; press LEFT; wait 6; press A; wait 10; press RIGHT; wait 6; press A; wait 30'),
+            ('expect', 'drawn=107E 107D 107D 107F 107E'),
+            # (D, E, F picked in order: the second card, the first, the fourth)
+            ('do', 'press RIGHT; wait 6; press A; wait 10; press LEFT; wait 6; press A; wait 10; '
+                   'press RIGHT; wait 6; press RIGHT; wait 6; press RIGHT; wait 6; press A; wait 30'),
             ('expect', 'handpicks=3'),
             ('do', 'press START; wait 10; press A'),
             ('until', 'hand=1', 600),
