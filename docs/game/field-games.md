@@ -3,7 +3,7 @@ type: Design
 title: "Games for a layer's floor"
 description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts as built, the others as refined and what was cut."
 tags: [game, design, events, world, story]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T09:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
 sources:
   - id: brief
     resource: "Owner's request of 23 December 2026 for enrichments, mechanics, stories, chains or lore around the doodads the three ROMs still hold, and the go on the proposals the same day"

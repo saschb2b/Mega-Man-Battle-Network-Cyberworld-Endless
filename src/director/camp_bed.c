@@ -75,35 +75,42 @@ static int pet_light(int u, int v) {
 }
 
 /* How far BN6 has the room gone white (a jack-in's way in), 0 to 256: by the
- * red of the dark behind it, BEHIND_RED of 31 as the room stands */
+ * red of the dark behind it, which is BEHIND as the room stands */
+enum { BEHIND = 0x772F, BEHIND_RED = BEHIND & 31 };
 static int whiteness(void) {
-	enum { BEHIND_RED = 15 };
 	int red = camp.behind & 31;
 	return red <= BEHIND_RED ? 0 : (red - BEHIND_RED) * 256 / (31 - BEHIND_RED);
 }
 
-/* A colour of the room as it looks at (u, v) */
-static uint32_t lit(uint32_t c, int u, int v) {
-	int w = window_light(u, v), p = camp.pet_glow ? pet_light(u, v) : 0, out[3];
+/* The room's light at (u, v), and a colour of the room as it looks in it */
+static uint32_t light_at(int u, int v) {
+	int w = window_light(u, v) & -CAMP_LIT_STEP, p = camp.pet_glow ? pet_light(u, v) & -CAMP_LIT_STEP : 0, by[3];
+	for (int i = 0; i < 3; ++i) by[i] = by_room[i] + (by_window[i] * w + by_pet[i] * p) / 256;
+	return camp_light_of(by[0], by[1], by[2]);
+}
+static uint32_t lit(uint32_t c, uint32_t by) {
+	if (!white) return camp_lit(c, by);
+	int out[3];
 	for (int i = 0; i < 3; ++i) {
 		int was = (int)(c >> (8 * i) & 0xFF);
-		out[i] = mix(was * (by_room[i] + (by_window[i] * w + by_pet[i] * p) / 256) >> 8, was, white);
+		out[i] = mix(was * (int)(by >> (10 * i) & 0x3FF) >> 8, was, white);
 	}
 	return pixel(out[0], out[1], out[2]);
 }
 
-/* The window's two panes, and what each pixel of them was last seen to
- * show: a member of outside[] and 1, 0 their frame. (BN6 fades a room by
- * its palette: its colours are only themselves while it does not.) */
+/* The window's two panes, and what each pixel of them showed when the room
+ * last stood, BEHIND behind it: a member of outside[] and 1, 0 their frame.
+ * (BN6 fades a room by its palette: its colours are only themselves while it
+ * does not, and on the way the frame comes past some of the sky's.) */
 enum { PANE_U = 187, PANE_V = 73, PANE_W = 35, PANE_H = 28 };
 static uint8_t pane[PANE_H][PANE_W];
 
 static int seen_outside(int u, int v, uint32_t c) {
 	bool in = (u >= PANE_U && u <= 200 && v >= PANE_V && v <= 98) || (u >= 204 && u < PANE_U + PANE_W && v >= 82 && v < PANE_V + PANE_H);
 	if (!in || !camp_of_map(c)) return -1;
-	int kind = member(outside, OUTSIDE, camp_rgb555(c));
-	if (kind >= 0) pane[v - PANE_V][u - PANE_U] = (uint8_t)(kind + 1);
-	return pane[v - PANE_V][u - PANE_U] - 1;
+	uint8_t *shows = &pane[v - PANE_V][u - PANE_U];
+	if (camp.behind == BEHIND) *shows = (uint8_t)(member(outside, OUTSIDE, camp_rgb555(c)) + 1);
+	return *shows - 1;
 }
 
 /* The last stars */
@@ -145,14 +152,24 @@ static void put(uint32_t *px, int u, int v, uint32_t c) {
 	px[y * EMU_W + x] = (px[y * EMU_W + x] & 0xFF000000u) | c;
 }
 
-static void room(uint32_t *px, const uint32_t *v) {
-	uint32_t dark = behind();
-	for (int y = 0; y < EMU_H; ++y) for (int x = 0; x < EMU_W; ++x) {
-		uint32_t c = v[y * EMU_W + x], out;
-		if (chat_box_has(c, x, y)) continue;
-		int u = x - camp.left, w = y - camp.top, kind = seen_outside(u, w, c);
-		out = kind >= 0 ? view(kind, u, w, c) : camp_rgb555(c) == camp.behind ? dark : lit(c, u, w);
-		px[y * EMU_W + x] = (px[y * EMU_W + x] & 0xFF000000u) | out;
+static uint32_t dark;   /* (behind(), this frame's) */
+
+static void light_row(uint32_t *row, int y) {
+	for (int x = CAMP_LIT_W / 2; x < EMU_W; x += CAMP_LIT_W) *row++ = light_at(x - camp.left, y - camp.top);
+}
+
+static uint32_t look(uint32_t c, uint32_t by, int x, int y, bool *here) {
+	(void)x; (void)y; (void)here;
+	return camp_rgb555(c) == camp.behind ? dark : lit(c, by);
+}
+
+static void window(uint32_t *px, const uint32_t *v) {
+	for (int w = PANE_V; w < PANE_V + PANE_H; ++w) for (int u = PANE_U; u < PANE_U + PANE_W; ++u) {
+		int x = u + camp.left, y = w + camp.top;
+		if (x < 0 || x >= EMU_W || y < 0 || y >= EMU_H) continue;
+		uint32_t c = v[y * EMU_W + x];
+		int kind = chat_box_has(c, x, y) ? -1 : seen_outside(u, w, c);
+		if (kind >= 0) put(px, u, w, view(kind, u, w, c));
 	}
 }
 
@@ -216,13 +233,14 @@ static void blanket_draw(uint32_t *px) {
 	for (int j = 0; j < BED_H + HIGHEST; ++j) for (int i = 0; i < BED_W; ++i)
 		height[j][i] = (int16_t)raised(twice_x(BED_U + i, BED_V + j), twice_y(BED_U + i, BED_V + j));
 	for (int v = BED_V; v < BED_V + BED_H; ++v) for (int u = BED_U; u < BED_U + BED_W; ++u) for (int h = HIGHEST; h >= 0; --h) {
+		if (height[v + h - BED_V][u - BED_U] + 8 < 16 * h) continue;
 		int x = twice_x(u, v + h), y = twice_y(u, v + h);
 		bool over = pull && x > 60;
 		if (over && (y < 68 || y > 132 || x > 68 + 2 * pull)) continue;
 		uint32_t c = over ? blanket_at(u - pull, v + h + pull / 2) : blanket_at(u, v + h);
-		if (!c || height[v + h - BED_V][u - BED_U] + 8 < 16 * h) continue;
+		if (!c) continue;
 		int k = 256 + 2 * (raised(x, y + 2) - raised(x, y - 2));
-		put(px, u, v, lit(pixel((int)(c & 0xFF) * k >> 8, (int)(c >> 8 & 0xFF) * k >> 8, (int)(c >> 16 & 0xFF) * k >> 8), u, v));
+		put(px, u, v, lit(pixel((int)(c & 0xFF) * k >> 8, (int)(c >> 8 & 0xFF) * k >> 8, (int)(c >> 16 & 0xFF) * k >> 8), light_at(u, v)));
 		break;
 	}
 }
@@ -250,7 +268,7 @@ static void pose_draw(uint32_t *px, const Pose *p) {
 		uint32_t c = figure[j * FIGURE_W + (p->flip ? 2 * FEET_X - 1 - i : i)];
 		int u = p->u + i - FEET_X, v = p->v + j - FEET_Y;
 		if (!c || (p->under && v >= upper_end(u) + p->under)) continue;
-		put(px, u, v, lit(pixel((int)(c >> 24), (int)(c >> 16 & 0xFF), (int)(c >> 8 & 0xFF)), u, v));
+		put(px, u, v, lit(pixel((int)(c >> 24), (int)(c >> 16 & 0xFF), (int)(c >> 8 & 0xFF)), light_at(u, v)));
 	}
 }
 
@@ -329,7 +347,9 @@ void camp_bed_picture(uint32_t *px, const uint32_t *v) {
 	}
 	breath = camp_breath(camp.time * 3 / 5);
 	white = whiteness();
-	room(px, v);
+	dark = behind();
+	camp_light(px, v, light_row, look);
+	window(px, v);
 	if (run_season() == SEASON_DECEMBER) snow(px);
 	if (camp.morning || (camp.lan == LAN_HERE && camp.lan_t >= LAN_PUT)) return;
 	if (camp.lan >= LAN_JUMPS) { lan_draw(px); return; }
