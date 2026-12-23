@@ -10,7 +10,7 @@ roles: ["LOOK_PILL_H", "LOOK_TABS_IN", "LOOK_TAB_GAP", "LOOK_ADJUST", "LOOK_ARRO
 ja_rules: {"Usage": "調整できる値は左右の印、子画面は進む矢印で示します。ゲームのタブで操作設定と早送りを比べます。", "Avoid": "見本にカーソルを移すと設定に戻りにくくなります。編集中の行で操作します。", "Accessibility": "パッドとタップでページを移動します。見本を隠してもページ、項目、値が読め、取り消すと以前の値が保たれるか確認します。", "Behaviour": "タブをタップ可能にし、対応する画面では復帰時に前のページと行を保ちます。起動時やセーブでは原作フォントが使えない場合もあり、スロットの状態を文と印で示します。途中のダイブは、CONTINUE、RUNS、セーブの欄のどこでもWeeklyと呼び、自分のランと見分けられるようにします。", "Review": "長い機器名、キーとパッドのタブ、初期化の取消、空きスロット、選択中のソフトを確認します。見本と操作を分けます。"}
 site: {"story": "game", "label": ["Game", "ゲーム"], "also": {"defaults": ["Reset options", "設定の初期化"]}}
 ja: ["準備と設定", "タブ、項目の一覧、設定の効果を示す欄の位置をそろえます。", "タブを一覧の上に置き、変えられる値には矢印を付けます。画面設定は情報欄で変化を確認できます。ボタンの割り当ては操作設定で変更します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

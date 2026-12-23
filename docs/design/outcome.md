@@ -10,7 +10,7 @@ roles: ["LOOK_PILL_H", "LOOK_NEW", "LOOK_PANEL_GOLD", "LOOK_NAV_LINE"]
 ja_rules: {"Usage": "リザルトで終了理由を示し、収集の進捗は記録に置きます。周回を比べる前に原因が読めます。", "Avoid": "新着の印で相手を覆うと終了理由が隠れます。該当するタブに置きます。", "Accessibility": "バーの色に頼らず結果と残りHPを読みます。記録へ移って戻り、選択タブと操作の対応を確認します。", "Behaviour": "利用できるときは結果に動画保存、記録にナビログを添えます。変化を確認するまでタブに新着を残し、通常の決定は表示しません。ショートネットをクリアした時は最後の場面の中に出て、記録から場面へ戻ります。今週のダイブの帯はWEEKLY DIVEで、記録には見つけたものの行方と自分のランの場所を出します。", "Review": "両方のページと復帰を確認します。長い名前、少ないHP、周回の条件と一緒に原因が読め、次の入力を受ける準備ができているか見ます。"}
 site: {"story": "result", "label": ["Result", "リザルト"], "also": {"records": ["Records", "記録"]}}
 ja: ["リザルトと記録", "手に入れたものを見せる前に、ランがどう終わったかを伝えます。", "リザルトは対戦相手や勝利を結果の隣に、集計をナビ欄の上に出します。記録ではコレクションと戦績を進行状況やシードと一緒に表示します。"]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h
