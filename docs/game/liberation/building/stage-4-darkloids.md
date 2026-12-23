@@ -89,8 +89,11 @@ BN6's is, whose rival record and Battle Lab byte both saves kept
 already, so neither grows. No overworld sprite of his in BN5's lists 6
 and 8 has been read: he stands in a HeelNavi's body and speaks without
 a face, as Nebula's two do. He has no chip of his own, so his board pays
-a Server's prize at par, as a BN6 Navi's did. A dark layer's Darkloid
-differs where he is drawn, so `LAYER_MAKE` is bumped.
+a Server's prize at par, as a BN6 Navi's did. Nor has BN5 a reward row for
+his ids (its rows end at 376, `BN5_REWARD_ROW_COUNT`): his battle pays the
+act's zenny, as the other four's do. Until 23 December 2026 it paid by the
+bytes past the rows, 9216 zenny among them from level 7 up. A dark layer's
+Darkloid differs where he is drawn, so `LAYER_MAKE` is bumped.
 
 **Left:** CosmoMan's attack
 below half his HP, which no spec reaches; the

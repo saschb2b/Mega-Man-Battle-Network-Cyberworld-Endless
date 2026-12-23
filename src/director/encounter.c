@@ -296,6 +296,8 @@ static void lean_row(int id) {
 	if (!row) return;
 	for (uint32_t k = 0; k < 20; ++k) {
 		uint16_t v = enemy_drop(id, (int)k);
+		/* (a guardian with no row in his own game, DarkMegaMan, pays as the others do) */
+		if (boss_on && v == REWARD_NONE) hook_write16(row + 2 * k, boss_zenny());
 		if (!reward_is_chip(v)) continue;
 		int chip = (int)reward_chip_id(v), code = (int)reward_chip_code(v);
 		bool navi = chip_family(chip) == CHIP_FAMILY_NAVI || xguardian_navi_chip(chip);   /* (BN5's Navi chips by the registry: their families BN5's) */
