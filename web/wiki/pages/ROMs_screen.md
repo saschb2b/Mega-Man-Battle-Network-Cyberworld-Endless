@@ -13,7 +13,7 @@ infobox:
   Slots: BN6, BN5, BN4 (all required)
   Since: {{v|0.11.0}}
 ---
-The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a PC, a Mac, an Android device, an iPhone or an iPad. **PLAY** is available once all three slots are ready. The BN5 slot takes Double Team DS (purple). The first valid US BN4 cartridge fills the third slot, red for Red Sun or blue for Blue Moon.
+The **ROMs screen** is where the game takes the player's [[ROMs|ROM files]] on a PC, a Mac, an Android device, an iPhone or an iPad. **PLAY** is available once all three slots are ready. BN6 and BN4 go in as Game Boy Advance cartridges, BN5 Double Team DS as a DS card. Either BN4, Red Sun or Blue Moon, fills the third slot: the first one found.
 
 ## Putting a ROM in
 
@@ -25,7 +25,7 @@ On a phone or tablet, **ADD FOLDER** remembers a folder. **ADD FILES** accepts m
 
 A ROM the game finds by itself is in its slot already: it looks in Downloads, in EmuDeck's and RetroDECK's folders and in its own `rom` folder. Where there is no file chooser (a Steam Deck's Gaming Mode, a Linux PC without `zenity` or `kdialog`, such as the Flatpak's sandbox), put the file in Downloads, and the screen finds it within a few seconds. **SCAN AGAIN** checks immediately.
 
-Each file is checked by its SHA-1, and one that is not right is named with the reason, such as "BN6 Cybeast Falzar, not Gregar" ([[ROMs#What_is_refused]]). A cartridge that is in shows its game's face on its label, drawn from the player's ROM as the screen opens; the cartridge around it is the project's own drawing.
+Each file is checked by its SHA-1, and one that is not right is named with the reason, such as "BN6 Cybeast Falzar, not Gregar" ([[ROMs#What_is_refused]]). A cartridge that is in carries its game's title picture on its label, read from the player's ROM as the screen opens; the cartridge around it is the project's own drawing.
 
 ## Later starts
 
@@ -39,7 +39,7 @@ SAVES opens over this screen as it opens over the title, so a copy found in the 
 
 ## Other systems
 
-The handhelds and the consoles have no ROMs screen: the game reads its `rom` folder and the card's usual GBA folders as it starts, and names the folder where it found none ([[Installation]]). The [[Browser|browser]] player has the three slots on its own page.
+The handhelds and the consoles have no ROMs screen: the game reads its `rom` folder and the card's usual GBA and DS folders as it starts, and names the folder where it found none ([[Installation]]). The [[Browser|browser]] player has the three slots on its own page.
 
 ## History
 

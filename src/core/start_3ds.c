@@ -153,7 +153,7 @@ void console_start(bool data_dir_given) {
 _Static_assert(XROM_COUNT == 2, "a third extra ROM: model the 3DS's heap with it (tools/heap3ds.py --cases all --cap 86) before it is read here");
 
 bool console_rom(const char *rom_dir, char *msg, size_t n) {
-	const char *places[] = { rom_3ds, "sdmc:/3ds/cyberworld-endless/rom", "sdmc:/roms/gba", "sdmc:/roms", "sdmc:/gba" };
+	const char *places[] = { rom_3ds, "sdmc:/3ds/cyberworld-endless/rom", "sdmc:/roms/gba", "sdmc:/roms/nds", "sdmc:/roms", "sdmc:/gba", "sdmc:/nds" };
 	u64 t0 = osGetTime();
 	bool found = rom_dir ? rom_find(rom_dir, msg, n) : rom_find_in(places, sizeof places / sizeof *places, msg, n);
 	char heap[120];

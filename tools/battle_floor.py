@@ -12,8 +12,10 @@ battles 1`). A layer without a guardian (not a dark layer's board, not a
 trip back) holds LAYER_BAND random battles, NONE marking one without; an
 act whose guardian's layer was left holds ACT_MOST at most, its guardian's
 layer's own battles among them (its least the floor of its layers, one a
-layer: a dark layer's board has its own battles and no floor). Needs the ROM (local only) and build/host. Prints
-how many were past their band, and exits 0."""
+layer: a dark layer's board has its own battles and no floor, nor has a
+layer the Undernet's lookouts watch, docs/game/field-games.md). Needs the
+ROM (local only) and build/host. Prints how many were past their band, and
+exits 0."""
 import argparse
 import os
 import re
@@ -27,7 +29,7 @@ WORK = os.path.join(ROOT, '.build', 'battle_floor')
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
 LAYER_BAND = (1, 3)   # random battles on a layer without a guardian: the floor, and BN6's walk's most
 ACT_MOST = 6          # ... in an act, its layers' together (BN5's End Area's eight in two, OVER)
-LINE = re.compile(r'depth (\d+) area (\d+) act (\d+) (\S+)( dark)? left battles (\d+)( guardian)?')
+LINE = re.compile(r'depth (\d+) area (\d+) act (\d+) (\S+)( dark)? left battles (\d+)( guardian| lookouts)?')
 
 
 def seeds_of(spec):
@@ -67,10 +69,10 @@ def report(runs):
             if not m:
                 continue
             depth, a, kind, n = int(m.group(1)), int(m.group(3)), m.group(4) + (m.group(5) or ''), int(m.group(6))
-            guardian = bool(m.group(7))
+            guardian, sneaked = m.group(7) == ' guardian', m.group(7) == ' lookouts'
             mark = ''
             if kind in ('layer', 'undernet', 'secret') and not guardian:
-                mark = past(n, LAYER_BAND)
+                mark = past(n, LAYER_BAND) if n or not sneaked else ''
                 acts.setdefault(a, []).append(n)
             if kind != 'back' and 'dark' not in kind:
                 act.setdefault(a, []).append(n)
@@ -81,7 +83,7 @@ def report(runs):
                     flagged += 1
                     row.append(f'act {a} {total} OVER')
             flagged += bool(mark)
-            row.append(f'{depth}{"" if kind == "layer" else kind[0]}{"g" if guardian else ""}:{n}{" " + mark if mark else ""}')
+            row.append(f'{depth}{"" if kind == "layer" else kind[0]}{"g" if guardian else "l" if sneaked else ""}:{n}{" " + mark if mark else ""}')
         out.append(f'seed {seed:2}: ' + ' '.join(row))
     out.append('')
     out.append(f'per act (a layer without a guardian {LAYER_BAND[0]}-{LAYER_BAND[1]}, an act {ACT_MOST} at most):')

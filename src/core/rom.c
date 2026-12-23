@@ -1,7 +1,7 @@
 #include "rom.h"
 
 #include "net.h"   /* LOOK_* */
-#include "bn4.h"   /* BN4_GROUP_*, BN4_MUGSHOT_FACE */
+#include "bn4.h"   /* BN4_GROUP_* */
 #include "bn5.h"   /* BN5_NAVI_* */
 #include "rom_file.h"
 #include "rom_blue.h"
@@ -396,15 +396,15 @@ bool rom_load_file(const char *path, char *msg, size_t msglen) {
 		snprintf(msg, msglen, rom_file_zipped(path) ? "Cannot unzip %s" : "Cannot open %s", file);
 		return false;
 	}
-	if (size != ROM_SIZE) { snprintf(msg, msglen, "%s is not an 8 MB GBA ROM", file); return false; }
-	char code[5] = "";
-	memcpy(code, head + 0xAC, 4);
-	if (!rom_edition(code)) {
-		const char *why = wrong_edition(code);
+	const char *code = rom_code(head), *why = wrong_edition(code);
+	if (!rom_edition(code) && (why || xrom_of_code(code) >= 0)) {
+		/* (another of the games: BN5's DS card is none of the wrong size) */
 		if (why) snprintf(msg, msglen, "%s", why);
-		else snprintf(msg, msglen, "%s is not a supported ROM (game code %.4s)", file, code);
+		else snprintf(msg, msglen, "%s is %s, not BN6 Gregar", file, xrom_edition(code)->name);
 		return false;
 	}
+	if (size != ROM_SIZE) { snprintf(msg, msglen, "%s is not an 8 MB GBA ROM", file); return false; }
+	if (!rom_edition(code)) { snprintf(msg, msglen, "%s is not a supported ROM (game code %.4s)", file, code); return false; }
 	uint8_t *data = malloc(ROM_SIZE);
 	if (!data) { snprintf(msg, msglen, "Not enough memory to read %s", file); return false; }
 	if (!rom_file_read(path, data, ROM_SIZE)) { free(data); snprintf(msg, msglen, "Short read on %s", file); return false; }
@@ -589,7 +589,7 @@ static const NetAreaDef bn4_areas[] = {
  * named. Blue Moon has its own pointer trees, the same areas and slot; the
  * remaining reads use the common view prepared in rom_blue.c. */
 #define BN4_SHARED .rw_groups = 6, .net_groups = 21, .areas = bn4_areas, .nareas = (int)(sizeof bn4_areas / sizeof *bn4_areas), \
-	.battle_songs = { BN4_SONG_BATTLE, BN4_SONG_BOSS }, .bg_words = 9, .tag = "BN4", .face = BN4_MUGSHOT_FACE
+	.battle_songs = { BN4_SONG_BATTLE, BN4_SONG_BOSS }, .bg_words = 9, .tag = "BN4"
 #define RED_SUN BN4_SHARED, .map_table_rw = 0x028304u, .map_table = 0x02831Cu, .coord_table_rw = 0x028F04u, .coord_table = 0x028F1Cu, \
 	.song_table = 0x155FF8u, .sprite_lists = 0x02793Cu, .battle_bgs = 0x08563Cu, .battle_bg_anims = 0x085A50u, \
 	.battle_bg_scroll = 0x085488u, .map_enters = 0x026634u, .map_anims = 0x026688u, .file = "bn4rs.gba"
@@ -602,21 +602,25 @@ static const NetAreaDef bn4_areas[] = {
 	.rw_groups = 6, .net_groups = 21, .areas = bn5_areas, .nareas = (int)(sizeof bn5_areas / sizeof *bn5_areas), \
 	.song_table = BN5_DS_SONGS, .sprite_lists = 0x03272Cu, .battle_songs = { 0x15, 0x16 }, .battle_bgs = 0x08C5E8u, \
 	.battle_bg_anims = 0x08C9DCu, .battle_bg_scroll = 0x08C39Cu, .map_enters = 0x031414u, .map_anims = 0x031468u, \
-	.tag = "BN5", .face = 0x45, .prelude_song = 0x1C, .file = "bn5ds.nds", .win_songs = { BN5_SONG_VICTORY, BN5_SONG_FANFARE }
+	.tag = "BN5", .title = { BN5_DS_TITLE, BN5_DS_TITLE_MAP, BN5_DS_TITLE_PAL }, .prelude_song = 0x1C, .file = "bn5ds.nds", .win_songs = { BN5_SONG_VICTORY, BN5_SONG_FANFARE }
 
 static const XRomLayout xlayouts[XROM_COUNT] = {
 	/* (tables found by their structure beside BN6's own, docs/rom/) */
 	[XROM_BN5_DS_US] = { "Mega Man Battle Network 5: Double Team DS (USA)", "251ac54ed93e680a64b2fc51f2b806d6b768acfc", "A5TE", DOUBLE_TEAM, .ds = &rom_ds_us },
-	[XROM_BN4_RED_SUN_US] = { "Mega Man Battle Network 4: Red Sun (USA)", "a97e96a7da03abd70f7953328e511b9fa29179f1", "B4WE", RED_SUN },
+	[XROM_BN4_RED_SUN_US] = { "Mega Man Battle Network 4: Red Sun (USA)", "a97e96a7da03abd70f7953328e511b9fa29179f1", "B4WE", RED_SUN,
+		.title = { 0x7F0D0C, 0x7F3EB4, 0x7F0AE8 } },
 };
 
 /* The other cartridges that fill a slot. A Japanese one is laid out as its
  * USA edition before anything reads it (rom_jp.h). */
 static const XRomLayout editions[] = {
 	{ "Rockman EXE 5 DS: Twin Leaders (Japan)", "91c0e8cbab2b1887e73f9f0275514965f51f29b8", "A5TJ", DOUBLE_TEAM, .ds = &rom_ds_jp },
-	{ "Mega Man Battle Network 4: Blue Moon (USA)", "5e017c803ddc768efb8010314b46bc17e9757f71", "B4BE", BLUE_MOON },
-	{ "Rockman EXE 4: Tournament Red Sun (Japan)", "7efe1b77c39b58e1400af5392bec313003fa7861", "B4WJ", RED_SUN, .jp = &rom_jp_bn4rs },
-	{ "Rockman EXE 4: Tournament Blue Moon (Japan)", "c4302ada1ff652c740dff51df6dec801fd5b7854", "B4BJ", BLUE_MOON, .jp = &rom_jp_bn4bm },
+	{ "Mega Man Battle Network 4: Blue Moon (USA)", "5e017c803ddc768efb8010314b46bc17e9757f71", "B4BE", BLUE_MOON,
+		.title = { 0x7F07B4, 0x7F3DC4, 0x7F0590 } },
+	{ "Rockman EXE 4: Tournament Red Sun (Japan)", "7efe1b77c39b58e1400af5392bec313003fa7861", "B4WJ", RED_SUN, .jp = &rom_jp_bn4rs,
+		.title = { 0x7DA1CC, 0x7DDE08, 0x7D9C0C } },
+	{ "Rockman EXE 4: Tournament Blue Moon (Japan)", "c4302ada1ff652c740dff51df6dec801fd5b7854", "B4BJ", BLUE_MOON, .jp = &rom_jp_bn4bm,
+		.title = { 0x7D9D2C, 0x7DD93C, 0x7D976C } },
 };
 
 XRom XR[XROM_COUNT];
@@ -762,19 +766,18 @@ static bool ds_load(const char *path, uint8_t *view, const XRomLayout *layout) {
 bool xrom_load(const char *path) {
 	uint8_t head[0xB0];
 	long size = rom_file_head(path, head, sizeof head);
-	if (size != ROM_SIZE && size != BN5_DS_SIZE) return false;
-	const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
+	if (size < (long)sizeof head) return false;
+	const char *code = rom_code(head);
 	int id = xrom_of_code(code);
 	if (id < 0) { wrong_edition(code); return false; }
 	if (XR[id].data) return false;
 	const XRomLayout *layout = xrom_edition(code);
-	bool ds = layout->ds != NULL;
-	if (ds != (size == BN5_DS_SIZE)) return false;
-	uint8_t *data = ds ? calloc(ROM_SIZE, 1) : malloc(ROM_SIZE);
+	bool ds = layout->ds != NULL, whole = size == (ds ? (long)BN5_DS_SIZE : (long)ROM_SIZE);
+	uint8_t *data = !whole ? NULL : ds ? calloc(ROM_SIZE, 1) : malloc(ROM_SIZE);
 	char hex[41] = "";
-	if (!data) return false;
-	bool ok = ds ? ds_load(path, data, layout) : rom_file_read(path, data, ROM_SIZE) && rom_hash_check(path, data, ROM_SIZE, layout->sha1, hex) &&
-		(!layout->jp || rom_jp_prepare(data, layout->jp));
+	if (whole && !data) return false;
+	bool ok = whole && (ds ? ds_load(path, data, layout) : rom_file_read(path, data, ROM_SIZE) && rom_hash_check(path, data, ROM_SIZE, layout->sha1, hex) &&
+		(!layout->jp || rom_jp_prepare(data, layout->jp)));
 	if (!ok) {
 		rejected[1 + id] = ds ? "Check your copy of BN5 Double Team DS or Twin Leaders DS." : "Check your copy of BN4 Red Sun or Blue Moon.";
 		free(data);
@@ -800,6 +803,14 @@ int xrom_of_code(const char *code) {
 		if (!strcmp(l->tag, xlayouts[i].tag)) return i;
 	return -1;
 }
+
+const char *rom_code(const uint8_t *head) {
+	const char *ds = (const char *)head + BN5_DS_CODE;
+	return xrom_of_code(ds) >= 0 ? ds : (const char *)head + 0xAC;
+}
+
+/* Any DS game's header: its logo's checksum, one on every card (docs/rom/bn5-ds.md) */
+static bool ds_header(const uint8_t *head) { return head[BN5_DS_LOGO_SUM] == 0x56 && head[BN5_DS_LOGO_SUM + 1] == 0xCF; }
 
 static bool xrom_missing(void) { return (roms_missing() & ~ROM_BN6_BIT) != 0; }
 
@@ -842,14 +853,14 @@ bool rom_find(const char *dir, char *msg, size_t msglen) {
 		if (!rom_file_ours(e->d_name)) continue;
 		char path[1024];
 		snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
-		/* (a zip that holds no ROM, an archive among the downloads, is no near miss) */
+		/* (a zip that holds no ROM, an archive among the downloads, is no near
+		 * miss, nor is a DS game: BN5's is looked for below) */
 		char why[512];
-		uint8_t head[0xB0];
+		uint8_t head[BN5_DS_LOGO_SUM + 2] = { 0 };
 		found = rom_load_file(path, why, sizeof why);
 		if (found) break;
 		long size = rom_file_head(path, head, sizeof head);
-		const char *code = (const char *)head + (size == BN5_DS_SIZE ? BN5_DS_CODE : 0xAC);
-		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && xrom_of_code(code) >= 0)) continue;
+		if (size == ROM_FILE_NONE || (size >= (long)sizeof head && (ds_header(head) || xrom_of_code(rom_code(head)) >= 0))) continue;
 		snprintf(last, sizeof last, "%s", why);
 	}
 	closedir(d);

@@ -3,8 +3,7 @@ type: Design
 title: "The rescue pack"
 description: "The job of Tab's Navi: somebody deep down can't take another step. Turn everything they need until it fits the box, mind the stickers, and Lan's Beat flies it over."
 tags: [game, design, events, friends, puzzle, economy]
-status: draft
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - resource: "Owner's rework of 23 December 2026: no side-scroller, a packing puzzle with odd shapes that turn, things that can't lie next to each other, something only Lan can put in, and then it flies by itself"
     author: human:saschb2b
@@ -18,7 +17,7 @@ sources:
 
 # The rescue pack
 
-In the preview (`CYBERWORLD_FRIENDS=1`). What [the four jobs](four-jobs.md) share is on its own page.
+What [the four jobs](four-jobs.md) share is on its own page.
 
 Some of the lost Navis can't walk another step, too deep down for anybody to carry them. Dad asks
 Tab what he does when a customer can't come to the shop. ["We deliver!"](../last-one-back.md#tab-and-his-navi-send-a-pack-down)

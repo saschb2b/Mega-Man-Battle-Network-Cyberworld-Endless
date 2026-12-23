@@ -14,9 +14,9 @@ hatnote: For each system's own steps, see [[Installation]].
 | "Put your Mega Man Battle Network 6: Cybeast Gregar ROM (USA or Japan) in ..." | The game found no ROM. Put the `.gba` file in the folder the message names (`ports/cyberworld/rom/` on a PortMaster handheld), or use the [[ROMs_screen|ROMs screen]] |
 | "... is not a supported ROM", or a slot's "Not taken" with a reason | The file is another game, version or region. Only unmodified ROMs from the USA or Japan work: [[ROMs#What_is_refused]] |
 | "... is not an 8 MB GBA ROM", "changed: patched, trimmed or a bad dump" | The file is patched, trimmed, compressed or badly dumped. Dump it again, unpatched |
-| "zipped: unzip it first" | Extract the .gba for the browser, phone or tablet. Desktop builds, PortMaster handhelds and consoles also read .zip files. |
+| "zipped: unzip it first" | Extract the ROM on a phone or tablet. Desktop builds, the browser, PortMaster handhelds and consoles also read .zip files. |
 | No file chooser opens (a Steam Deck's Gaming Mode, a Linux PC without `zenity` or `kdialog`, the Flatpak) | Put the file in Downloads: the ROMs screen finds it within a few seconds |
-| PLAY is missing | Fill all three slots. BN5 needs Double Team DS (.nds). For BN4 use either Red Sun or Blue Moon (.gba). Check the US editions in [[ROMs]]. |
+| PLAY is missing | Fill all three slots. BN5 needs Double Team DS (.nds). For BN4 use either Red Sun or Blue Moon (.gba). Check the editions in [[ROMs]]. |
 | The ROMs screen comes back at a start | BN6's ROM is missing from where it was, or BN5's or BN4's has gone |
 
 ## Buttons

@@ -3,7 +3,7 @@ type: Measurement
 title: "The PSP and the DS, measured"
 description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
 
 # The PSP and the DS, measured
@@ -238,7 +238,9 @@ available. A host check on the verified US DS view with all nine
 [Liberation boards](../../rom/bn5-ds.md) and the [DS Crosses](../../rom/bn5-ds.md#double-team-ds-crosses)
 walked all 73 pages (2,336 KiB)
 and checked each byte against the reserved ranges and all previous
-pages. No file on the memory stick is modified by this reuse.
+pages. The [story's art](../../rom/bn5-ds.md#people) leaves 65 of them
+(2,080 KiB), walked the same way on both editions. No file on the memory
+stick is modified by this reuse.
 
 A second probe ran gpSP under PPSSPP with the PSP application's 52 MiB
 budget on 20 December 2026. All 39 area fingerprints and a second visit

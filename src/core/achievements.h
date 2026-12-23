@@ -16,15 +16,19 @@ typedef struct {
 typedef struct { uint32_t earned[2], seen[2]; } AchievementsMore;
 
 /* The friends' Emblems, AC_FRIENDS and up: their bits, what they have come
- * to and how they are kept are the preview's (src/world/friends.c).
- * NULL takes their pages out of the log. */
+ * to and the file they are kept in are the friends' (src/world/friends.c),
+ * who hand them over as it is first read. Without (NULL) the log has no page
+ * of theirs. */
 typedef struct {
 	uint32_t *earned, *seen;
 	int (*value)(int id);
-	void (*save)(void);
+	void (*save)(void), (*load)(void);
 } FriendEmblems;
 void achievement_friends(const FriendEmblems *store);
 
+/* The profile read, or read again under a game that goes on (a backup put
+ * back): the friends' file with it */
+void achievements_loaded(void);
 void achievements_refresh(bool loading);
 void achievement_earn(int id);
 /* While a run has the field: its depth counts before its end records it */

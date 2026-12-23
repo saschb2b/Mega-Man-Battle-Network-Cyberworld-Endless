@@ -20,6 +20,7 @@ NEW = [MENU, ('do', 'press UP; wait 6; press A; wait 6'), ('expect', 'title=setu
 JACK_IN = [
     ('repeat', 'press START; wait 60', 'scene=emu'),
     ('until', 'where=town', 1200),
+    ('repeat', 'press START; wait 120', 'camp=0', 5),   # (all three games there: START through the story's opening, base_camp.py)
     ('do', 'wait 40; mash A 460; wait 30'),
     ('repeat', 'mash A 60; wait 30', 'chat=closed'),
 ]
@@ -69,13 +70,14 @@ MANY = {
         ('expect', 'uidensity=3'), ('expect', 'award=Top marks'), ('expect', 'pinned=yes'),
     ]),
     'navi-log-pin': dict(START=FRESH, STEPS=[
-        *NAVI_LOG, ('expect', 'award=Home in time'), ('expect', 'awards~0/82'), ('expect', 'clippedgoals=0'),
+        *NAVI_LOG, ('expect', 'award=Home in time'), ('expect', 'awards~0/98'), ('expect', 'clippedgoals=0'),
         ('do', 'press R; wait 6; press DOWN; wait 6; press RIGHT; wait 6; press A; wait 10'),
         ('expect', 'award=In sync'), ('expect', 'pinned=yes'),
         ('do', 'press B; wait 10'), ('expect', 'cursor=navi-log'),
         ('restart', FRESH), *NAVI_LOG, ('expect', 'award=In sync'), ('expect', 'pinned=yes'),
         ('do', 'press A; wait 6'), ('expect', 'pinned=no'),
-        ('do', 'press L; wait 6; press L; wait 6; press LEFT; wait 6'),
+        # (over the front page and the friends' two at the end)
+        ('do', 'press L; wait 6; press L; wait 6; press L; wait 6; press L; wait 6; press LEFT; wait 6'),
         ('expect', 'award=Brush fire'), ('expect', 'grade=MEGA'),
         ('do', 'press DOWN; wait 6'), ('expect', 'award=Change of plan'), ('expect', 'grade=GIGA'),
         ('do', 'press LEFT; wait 6'), ('expect', 'award=Fault line'),
@@ -83,25 +85,23 @@ MANY = {
     ]),
     'navi-log-pages': dict(
         GUARDS="A tap on a page's mark opens it. L and R held go on turning. Emblems earned show on their pages, the first unread one opens the log.",
-        # (its finger on the seventh mark, Requests, then on the last one, Folders II)
-        START=FRESH + ' --size 720x480 --taps 700:507,267;900:591,267', STEPS=[
+        # (its finger on the seventh mark, Requests, then on the last one, On duty)
+        START=FRESH + ' --size 720x480 --taps 700:481,267;900:615,267', STEPS=[
             *NAVI_LOG, ('expect', 'category=The Net'),
             ('until', 'category=Requests', 700), ('expect', 'award=First request'),
-            ('until', 'category=Folders II', 300),
-            ('do', 'hold R 60; wait 6'), ('expect', 'category!=The Net'), ('do', 'hold L 60; wait 6'), ('expect', 'category=Folders II'),
+            ('until', 'category=On duty', 300),
+            ('do', 'hold R 60; wait 6'), ('expect', 'category!=The Net'), ('do', 'hold L 60; wait 6'), ('expect', 'category=On duty'),
             ('restart', FRESH + ' --dev emblems=59'), *NAVI_LOG,
-            ('expect', 'awards=59/82 new 2'), ('expect', 'award=Factory spec'),
+            ('expect', 'awards=59/98 new 2'), ('expect', 'award=Factory spec'),
             ('do', 'press A; wait 6; press A; wait 6'), ('expect', 'award=Second lap'), ('expect', 'awards~new 1'),
         ]),
     'navi-log-friends': dict(
-        GUARDS="The friends' two pages stand at the log's end with their preview, and are nowhere in it without.",
-        START='CYBERWORLD_FRIENDS=1 ' + FRESH, STEPS=[
+        GUARDS="The friends' two pages stand at the log's end. A goal of theirs pinned there is still pinned at the next start.",
+        START=FRESH, STEPS=[
             *NAVI_LOG, ('expect', 'award=Home in time'), ('expect', 'awards~0/98'), ('expect', 'clippedgoals=0'),
             ('do', 'press L; wait 6'), ('expect', 'category=On duty'), ('expect', 'award=Back to back'),
             ('do', 'press L; wait 6; press A; wait 10'), ('expect', 'award=By the ducks'), ('expect', 'pinned=yes'),
-            ('restart', FRESH), *NAVI_LOG, ('expect', 'award=Home in time'), ('expect', 'awards~0/82'),
-            ('do', 'press L; wait 6'), ('expect', 'category=Folders II'),
-            ('restart', 'CYBERWORLD_FRIENDS=1 ' + FRESH), *NAVI_LOG, ('expect', 'award=By the ducks'), ('expect', 'pinned=yes'),
+            ('restart', FRESH), *NAVI_LOG, ('expect', 'award=By the ducks'), ('expect', 'pinned=yes'),
         ]),
     # no saved run: PRESS START, then NEW GAME, NAVI LOG and OPTIONS, round; no CONTINUE
     'rows-without-a-save': dict(START=FRESH, STEPS=[

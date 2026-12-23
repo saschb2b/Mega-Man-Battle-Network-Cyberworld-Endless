@@ -19,8 +19,7 @@ enum {
 	AC_LIBERATE = 67, AC_PAR, AC_RELAY, AC_PROTOCOL,
 	AC_PARTNER = 71, AC_GROWN, AC_GAMES, AC_TEN_HOME, AC_FINISH, AC_RARE, AC_TUNES, AC_DEN,
 	AC_DINNER = 79, AC_GUIDE, AC_STD, AC_COUNT,
-	/* Lan's friends. Their preview keeps its own file and its own bits
-	 * (src/world/friends.h), and without it these are nowhere in the log. */
+	/* Lan's friends: their bits are in their own file (src/world/friends.h) */
 	AC_FRIENDS = 128,
 	AC_DUCKS = 128, AC_CONFIDE, AC_FIVE, AC_PLAYED, AC_COFFEE, AC_CHAIN, AC_COMFORT, AC_HANDS,
 	AC_DRILL = 136, AC_RESCUE, AC_DUET, AC_SIGNS, AC_LIGHT, AC_BOXES, AC_KNOWN, AC_TWELVE, AC_IDS

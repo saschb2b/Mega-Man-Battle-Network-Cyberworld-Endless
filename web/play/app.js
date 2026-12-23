@@ -14,31 +14,32 @@ const DATA = '/cyberworld-endless', ROM_DIR = DATA + '/rom';
 // code, checked by SHA-1 and kept in ROM_DIR, where the game finds all three
 // at startup. A Japanese cartridge's copy has the USA one's name: one copy
 // fills the slot. `tag` names it in a note, `version` under its cartridge;
-// `face` is its label's mugshot in the file as it is: the sprite lists and
-// the number in list 8 (docs/rom/japan.md), or the sprite's own place.
+// `title` is its title picture in the file as it is (docs/rom/graphics.md),
+// and the slot's `print` what of it the label shows: from column `x`, `w`
+// wide, round row `mid` (src/launcher/launcher_label.c's crop).
 const JA = LANG === 'ja';
 const DS_SIZE = 32 * 1024 * 1024;
 const ROMS = {
-	bn6: { named: JA ? 'BN6 グレイガ' : 'BN6 Gregar', size: ROM_SIZE, code: 0xAC, editions: [
-		{ code: 'BR5E', sha1: '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', file: 'bn6g.gba', face: { lists: 0x031CC4, face: 0x37 },   // MegaMan
+	bn6: { named: JA ? 'BN6 グレイガ' : 'BN6 Gregar', size: ROM_SIZE, code: 0xAC, print: { x: 8, w: 224, mid: 64 }, editions: [
+		{ code: 'BR5E', sha1: '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6', file: 'bn6g.gba', title: { tiles: 0x7F3040, map: 0x7F7CFC, pal: 0x7F2E40 },
 			tag: JA ? '北米版 BN6 Cybeast Gregar' : 'BN6 Cybeast Gregar (USA)', version: JA ? 'Cybeast Gregar（北米版）' : 'Cybeast Gregar (USA)' },
-		{ code: 'BR5J', sha1: '48472efa4657db47cd3b6d146d9fe9fe730c4439', file: 'bn6g.gba', face: { lists: 0x032C80, face: 0x37 },
+		{ code: 'BR5J', sha1: '48472efa4657db47cd3b6d146d9fe9fe730c4439', file: 'bn6g.gba', title: { tiles: 0x7F892C, map: 0x7FD658, pal: 0x7F872C },
 			tag: JA ? '日本版『ロックマンエグゼ6 電脳獣グレイガ』' : 'BN6 Gregar (Japan)', version: JA ? '電脳獣グレイガ（日本版）' : 'Gregar (Japan)' },
 	] },
-	bn5: { named: JA ? 'BN5 DS' : 'BN5 Double Team DS', size: DS_SIZE, code: 0x0C, editions: [
-		{ code: 'A5TE', sha1: '251ac54ed93e680a64b2fc51f2b806d6b768acfc', file: 'bn5ds.nds', face: { offset: 0x46FE00 },   // Colonel
+	bn5: { named: JA ? 'BN5 DS' : 'BN5 Double Team DS', size: DS_SIZE, code: 0x0C, print: { x: 6, w: 242, mid: 96 }, editions: [
+		{ code: 'A5TE', sha1: '251ac54ed93e680a64b2fc51f2b806d6b768acfc', file: 'bn5ds.nds', title: { tiles: 0x1692C00, map: 0x169EE00, pal: 0x169EC00 },
 			tag: JA ? '北米版 BN5 Double Team DS' : 'BN5 Double Team DS (USA)', version: JA ? 'Double Team DS（北米版）' : 'Double Team DS (USA)' },
-		{ code: 'A5TJ', sha1: '91c0e8cbab2b1887e73f9f0275514965f51f29b8', file: 'bn5ds.nds', face: { offset: 0x4C3600 },
+		{ code: 'A5TJ', sha1: '91c0e8cbab2b1887e73f9f0275514965f51f29b8', file: 'bn5ds.nds', title: { tiles: 0x99A400, map: 0x9A6600, pal: 0x9A6400 },
 			tag: JA ? '日本版『ロックマンエグゼ5 DS ツインリーダーズ』' : 'BN5 Twin Leaders DS (Japan)', version: JA ? 'DS ツインリーダーズ（日本版）' : 'Twin Leaders DS (Japan)' },
 	] },
-	bn4: { named: JA ? 'BN4 レッドサン・ブルームーン' : 'BN4 Red Sun or Blue Moon', size: ROM_SIZE, code: 0xAC, editions: [
-		{ code: 'B4WE', sha1: 'a97e96a7da03abd70f7953328e511b9fa29179f1', file: 'bn4rs.gba', face: { lists: 0x02793C, face: 0x61 },   // Duo (src/emu/bn4.h's BN4_MUGSHOT_FACE)
+	bn4: { named: JA ? 'BN4 レッドサン・ブルームーン' : 'BN4 Red Sun or Blue Moon', size: ROM_SIZE, code: 0xAC, print: { x: 2, w: 236, mid: 60 }, editions: [
+		{ code: 'B4WE', sha1: 'a97e96a7da03abd70f7953328e511b9fa29179f1', file: 'bn4rs.gba', title: { tiles: 0x7F0D0C, map: 0x7F3EB4, pal: 0x7F0AE8 },
 			tag: JA ? '北米版 BN4 Red Sun' : 'BN4 Red Sun (USA)', version: JA ? 'Red Sun（北米版）' : 'Red Sun (USA)' },
-		{ code: 'B4WJ', sha1: '7efe1b77c39b58e1400af5392bec313003fa7861', file: 'bn4rs.gba', face: { lists: 0x027854, face: 0x61 },
+		{ code: 'B4WJ', sha1: '7efe1b77c39b58e1400af5392bec313003fa7861', file: 'bn4rs.gba', title: { tiles: 0x7DA1CC, map: 0x7DDE08, pal: 0x7D9C0C },
 			tag: JA ? '日本版『ロックマンエグゼ4 トーナメント レッドサン』' : 'BN4 Red Sun (Japan)', version: JA ? 'レッドサン（日本版）' : 'Red Sun (Japan)' },
-		{ code: 'B4BE', sha1: '5e017c803ddc768efb8010314b46bc17e9757f71', file: 'bn4bm.gba', moon: true, face: { lists: 0x027940, face: 0x61 },
+		{ code: 'B4BE', sha1: '5e017c803ddc768efb8010314b46bc17e9757f71', file: 'bn4bm.gba', title: { tiles: 0x7F07B4, map: 0x7F3DC4, pal: 0x7F0590 },
 			tag: JA ? '北米版 BN4 Blue Moon' : 'BN4 Blue Moon (USA)', version: JA ? 'Blue Moon（北米版）' : 'Blue Moon (USA)' },
-		{ code: 'B4BJ', sha1: 'c4302ada1ff652c740dff51df6dec801fd5b7854', file: 'bn4bm.gba', moon: true, face: { lists: 0x027858, face: 0x61 },
+		{ code: 'B4BJ', sha1: 'c4302ada1ff652c740dff51df6dec801fd5b7854', file: 'bn4bm.gba', title: { tiles: 0x7D9D2C, map: 0x7DD93C, pal: 0x7D976C },
 			tag: JA ? '日本版『ロックマンエグゼ4 トーナメント ブルームーン』' : 'BN4 Blue Moon (Japan)', version: JA ? 'ブルームーン（日本版）' : 'Blue Moon (Japan)' },
 	] },
 };
@@ -264,7 +265,7 @@ function offer(note) {
 	if (full) $('play').focus({ preventScroll: true });
 }
 
-// ---- the cartridges: an open spot, or the cartridge with its game's face ----
+// ---- the cartridges: an open spot, or the cartridge with its game's title ----
 
 const drawn = {};
 
@@ -275,13 +276,9 @@ function showCart(id) {
 	if (!rom || drawn[id]) return;
 	drawn[id] = true;
 	caption.textContent = rom.version;
-	if (id === 'bn4') {
-		cart.classList.toggle('blue-moon', !!rom.moon);
-		cart.querySelector('.sub').textContent = rom.moon ? 'Blue Moon' : 'Red Sun';
-	}
 	try {
-		face(Module.FS.readFile(ROM_DIR + '/' + rom.file), rom.face, cart.querySelector('canvas'));
-	} catch (e) { /* (a label without its face) */ }
+		label(Module.FS.readFile(ROM_DIR + '/' + rom.file), rom.title, ROMS[id].print, cart.querySelector('canvas'));
+	} catch (e) { /* (a blank label) */ }
 }
 
 // GBA LZ77 (the BIOS's type 0x10), as src/core/rom.c reads it
@@ -304,50 +301,31 @@ function lz77(d, at) {
 	return out;
 }
 
-// A mugshot's first frame into `canvas` (40 x 48), read from the ROM as
-// src/gfx/gfx.c reads a sprite: the list's pointer (compressed or not),
-// its animation's first frame, its objects' tiles in their palette
-function face(rom, where, canvas) {
-	const u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
-	const list = where.offset ? 0 : u32(rom, where.lists + 8 * 4) - 0x08000000;
-	const ptr = where.offset ? 0x08000000 + where.offset : u32(rom, list + where.face * 4);
-	let b;
-	if (ptr & 0x80000000) {
-		const d = lz77(rom, (ptr & 0x7FFFFFFF) - 0x08000000);
-		if (!d) return;
-		b = d.subarray(8);
-	} else b = rom.subarray(ptr - 0x08000000 + 4);
-	const f = u32(b, 0), tiles = u32(b, f), pals = u32(b, f + 4) + 4, mini = u32(b, f + 8), objtab = u32(b, f + 12);
-	const tdata = b.subarray(tiles + 4, tiles + 4 + u32(b, tiles));
-	const objs = objtab + u32(b, objtab + b[mini + u32(b, mini)] * 4);
-	const dims = [[[8, 8], [16, 16], [32, 32], [64, 64]], [[16, 8], [32, 8], [32, 16], [64, 32]], [[8, 16], [8, 32], [16, 32], [32, 64]]];
-	const parts = [];
-	for (let o = objs; !(b[o] === 0xFF && b[o + 1] === 0xFF) && parts.length < 64; o += 5) {
-		if ((b[o + 4] & 3) > 2) continue;
-		const [w, h] = dims[b[o + 4] & 3][b[o + 3] & 3];
-		parts.push({ tile: b[o], x: (b[o + 1] << 24) >> 24, y: (b[o + 2] << 24) >> 24, w, h, hf: b[o + 3] & 0x40, vf: b[o + 3] & 0x80, bank: b[o + 4] >> 4 });
+// A game's title into its label, as src/launcher/launcher_label.c prints it:
+// 8-bit tiles (packed on the GBA after four bytes of their own), a map 32
+// tiles wide, each pixel of the label the mean of the light it covers
+function label(rom, title, print, canvas) {
+	const ds = rom.length === DS_SIZE, tiles = ds ? rom.subarray(title.tiles) : lz77(rom, title.tiles).subarray(4), rows = ds ? 192 : 160;
+	const u16 = (o) => rom[o] | rom[o + 1] << 8, light = Array.from({ length: 32 }, (_, i) => (i / 31) ** 2.2);
+	const colour = (x, row) => {
+		const y = Math.min(Math.max(row, 0), rows - 1), e = u16(title.map + 2 * ((y >> 3) * 32 + (x >> 3)));
+		return u16(title.pal + 2 * tiles[(e & 0x3FF) * 64 + (e & 0x800 ? 7 - (y & 7) : y & 7) * 8 + (e & 0x400 ? 7 - (x & 7) : x & 7)]);
+	};
+	const { width: w, height: h } = canvas, ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h);
+	const wide = print.w / w, top = print.mid - wide * h / 2;
+	for (let i = 0; i < w * h; ++i) {
+		const sum = [0, 0, 0];
+		for (let k = 0; k < 64; ++k) {
+			const c = colour(Math.floor(print.x + wide * (i % w + ((k & 7) + 0.5) / 8)), Math.floor(top + wide * (Math.floor(i / w) + ((k >> 3) + 0.5) / 8)));
+			for (let j = 0; j < 3; ++j) sum[j] += light[c >> 5 * j & 31];
+		}
+		for (let j = 0; j < 3; ++j) img.data[i * 4 + j] = Math.round((sum[j] / 64) ** (1 / 2.2) * 255);
+		img.data[i * 4 + 3] = 255;
 	}
-	if (!parts.length) return;
-	const minx = Math.min(...parts.map((p) => p.x)), miny = Math.min(...parts.map((p) => p.y));
-	const ctx = canvas.getContext('2d'), img = ctx.createImageData(canvas.width, canvas.height);
-	for (const p of parts)
-		for (let y = 0; y < p.h; ++y)
-			for (let x = 0; x < p.w; ++x) {
-				const t = p.tile + (y >> 3) * (p.w >> 3) + (x >> 3), at = t * 32 + (y & 7) * 4 + ((x & 7) >> 1);
-				const ci = at < tdata.length ? ((x & 1) ? tdata[at] >> 4 : tdata[at] & 15) : 0;
-				if (!ci) continue;
-				const c = b[pals + p.bank * 32 + ci * 2] | b[pals + p.bank * 32 + ci * 2 + 1] << 8;
-				const X = p.x - minx + (p.hf ? p.w - 1 - x : x), Y = p.y - miny + (p.vf ? p.h - 1 - y : y);
-				if (X < 0 || Y < 0 || X >= canvas.width || Y >= canvas.height) continue;
-				const k = (Y * canvas.width + X) * 4;
-				// (five bits to eight as src/gfx/gfx.h's bgr555 spreads them)
-				const r = c & 31, g = c >> 5 & 31, bl = c >> 10 & 31;
-				img.data[k] = r << 3 | r >> 2;
-				img.data[k + 1] = g << 3 | g >> 2;
-				img.data[k + 2] = bl << 3 | bl >> 2;
-				img.data[k + 3] = 255;
-			}
 	ctx.putImageData(img, 0, 0);
+	// (a cartridge's label has round corners, a card's its lower left cut)
+	const cut = ds ? [[0, h - 4, 1], [0, h - 3, 2], [0, h - 2, 3], [0, h - 1, 4]] : [[0, 0, 1], [w - 1, 0, 1], [0, h - 1, 1], [w - 1, h - 1, 1]];
+	for (const [x, y, n] of cut) ctx.clearRect(x, y, n, 1);
 }
 
 function start() {

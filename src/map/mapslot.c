@@ -36,7 +36,8 @@
 #define HP_ARENA     FREE_LAN_HP           /* Lan's HP's (docs/world/home/) */
 #define HP_SIZE      0x8000
 #define INDOORS_ARENA FREE_INDOORS          /* home's other places: AsterLand, the Cyber Academy */
-#define INDOORS_PART 0x8000                /* ... each its own */
+#define INDOORS_PART 0x8000                /* ... each its own, */
+#define INDOORS_SIZE (FREE_CAMP_TILES - FREE_INDOORS)   /* ... the room past it the base camp's */
 
 #define RW_GROUPS      7
 #define RW_NPC_LISTS   0x08034638u /* NPCList_maps00 */
@@ -73,9 +74,10 @@ void mapslot_cafe(bool on) { use_arena(on ? FREE_CAFE_FOLK : 0, FREE_CAFE_FOLK_E
 void mapslot_hall(bool on) { use_arena(on ? HALL_ARENA : 0, FREE_KEYNOTE_HALL_END - HALL_ARENA); }
 void mapslot_hp(bool on) { use_arena(on ? HP_ARENA : 0, HP_SIZE / 2); }
 void mapslot_house(bool on) { use_arena(on ? HP_ARENA + HP_SIZE / 2 : 0, HP_SIZE / 2); }
+void mapslot_camp(bool on) { use_arena(on ? FREE_BASE_CAMP : 0, FREE_BASE_CAMP_END - FREE_BASE_CAMP); }
 void mapslot_indoors(int part) {
 	bool on = part > 0 && part <= MAPSLOT_INDOOR_PARTS;
-	use_arena(on ? INDOORS_ARENA + (uint32_t)(part - 1) * INDOORS_PART : 0, INDOORS_PART);
+	use_arena(on ? INDOORS_ARENA + (uint32_t)(part - 1) * INDOORS_PART : 0, INDOORS_SIZE);
 }
 
 uint32_t mapslot_alloc(const void *bytes, int len) {
@@ -407,6 +409,19 @@ bool mapslot_install(int group, int number, const NpcList *npcs, const MysteryDa
 	return install_mystery(group, number, md, nmd);
 }
 
+/* Script `k` of the map, 0 its on-enter one, 1 its continuous one */
+static bool map_script(int group, int number, int k, const uint8_t *script, int len) {
+	uint32_t lists = emu_read32((real_world(group) ? RW_MAP_SCRIPTS + (uint32_t)group * 8 : BN6_MAP_SCRIPTS + (uint32_t)(group - 0x80) * 8) + (uint32_t)k * 4);
+	uint32_t at = mapslot_alloc(script, len);
+	if (!at || lists < 0x08000000u) return false;
+	emu_write32(lists + (uint32_t)number * 4, at);
+	return true;
+}
+
+bool mapslot_scripts(int group, int number, const uint8_t *enter, int enter_len, const uint8_t *each, int each_len) {
+	return (!enter || map_script(group, number, 0, enter, enter_len)) && (!each || map_script(group, number, 1, each, each_len));
+}
+
 bool mapslot_weather(int group, int number) {
 	if (group != 0x01 || number != 0x00 || run_season() != SEASON_DECEMBER) return true;
 	uint8_t script[14] = { BN6_MS_INIT_EFFECT };
@@ -414,10 +429,7 @@ bool mapslot_weather(int group, int number) {
 	put32(script + 5, BN6_SNOW_END);
 	put32(script + 9, BN6_SNOW_WORD);
 	script[13] = 0;   /* (the script's end) */
-	uint32_t at = mapslot_alloc(script, sizeof script), scripts = emu_read32(RW_MAP_SCRIPTS + (uint32_t)group * 8);
-	if (!at || scripts < 0x08000000u) return false;
-	emu_write32(scripts + (uint32_t)number * 4, at);
-	return true;
+	return map_script(group, number, 0, script, sizeof script);
 }
 
 /* the maps whose songs the lists hold: the town, the layer, and home's

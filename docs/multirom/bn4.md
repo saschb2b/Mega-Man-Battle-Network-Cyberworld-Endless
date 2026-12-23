@@ -3,7 +3,7 @@ type: Design
 title: "Battle Network 4 in a run"
 description: "What BN4 Red Sun's ROM lends a run (measured) and where that stands in 0.21.0, what players said of BN4 and what follows from it, the design checked against the core loop (BN4's Navis and viruses first, its tournament as an act's climax), its viruses as visitors in the nets' one-in-four (the encounter groups' signatures since 12 November 2026), BN4 whole in players' runs since 5 November 2026 (its viruses, areas and music: the owner's call 10), and a phased plan with the owner's calls (the tournament an act's climax, areas shared by the seed, BN4's net the older Net, its visitors out once six were proved)."
 tags: [multirom, bn4, design]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -20,7 +20,7 @@ fills the BN4 slot. [Blue Moon](../rom/bn4.md#blue-moon) supplies the same
 content and uses the same save ids. Red Sun remains the reference for the measurements
 below and the differential.
 
-Battle Network 4 is a third, optional ROM beside BN6's, lending a
+Battle Network 4 is a third ROM beside BN6's, required as BN5's is, lending a
 run what its data holds as BN5's does ([Other games' ROMs](overview.md)).
 Researched first (3 November 2026), then built phase by phase (The plan,
 below): its tables are in [BN4 Red Sun's tables](../rom/bn4.md),
@@ -329,8 +329,8 @@ below), and a BN4 visitor named as the older Net's (call 5), built.
 On 5 November 2026 the owner turned BN4 on for players whole, its
 viruses and its areas with their music at once (call 10, below): "just
 enable everything. no need to held them back". BN4's ROM is offered and
-read as BN5's is: a third cartridge on the ROMs screen (red, Duo's
-face), the phones' pickers, the browser, the desktops' dialogs, the
+read as BN5's is: a third cartridge on the ROMs screen,
+the phones' pickers, the browser, the desktops' dialogs, the
 title's and the PET's found lines, and the New 3DS where BN5's is not
 read. Its layout's `research` mark is gone ([How it is
 built](how-it-is-built.md), 1 and 6), and its five areas' `held` with
@@ -482,7 +482,7 @@ battle frame by frame, as BN5's were.
    November 2026): everything a player needs to bring BN4's ROM, on every
    platform, its research mark the one line that offers it
    ([How it is built](how-it-is-built.md), Platforms): its cartridge on
-   the ROMs screen (red, Duo's face), the phones' pickers, the browser,
+   the ROMs screen, the phones' pickers, the browser,
    the desktops' dialogs, the title's and the PET's found lines, and the
    3DS (the mark gone on 5 November 2026: Its viruses as visitors,
    Turned on, whole), whose heap held one extra ROM beside BN6's then (`tools/heap3ds.py`:

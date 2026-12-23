@@ -1,4 +1,5 @@
 /* ROM-free checks: hashing, decompression and map generation. */
+#include <ctype.h>
 #include <math.h>
 #include <dirent.h>
 #include <stdio.h>
@@ -55,7 +56,11 @@
 #include "test_den.h"
 #include "test_emblems.h"
 #include "test_keynote.h"
+#include "test_mom.h"
 #include "test_duty_tab.h"
+#include "test_programs.h"
+#include "test_cartridge.h"
+#include "test_games.h"
 #include "test_ds_song.h"
 #include "test_transfer_code.h"
 #include "test_update.h"
@@ -76,6 +81,9 @@
 #include "glitch_words.h"
 #include "super_boss.h"
 #include "home_words.h"
+#include "camp.h"
+#include "camp_words.h"
+#include "xpeople.h"
 #include "economy.h"
 #include "jobs.h"
 #include "album.h"
@@ -182,6 +190,10 @@ bool chips_all_star(void) { return run_all_star(); }
  * guardian is the run's pick) */
 int run_dress(int biome) { return biome; }
 int run_guardian(int biome) { return run.boss_order[biome]; }
+/* (what Lan promised the other MegaMan, camp_story.c: home_words.c asks) */
+static bool promised_him;
+bool camp_story_asks(void) { return promised_him; }
+void camp_story_asked(void) { promised_him = false; }
 /* Two dark forks when enabled, to test that the radio roll keeps off them. */
 bool run_dark_act(int act) { return run_extra(EXTRA_LIBERATION) && (act == 2 || act == 3); }
 static uint32_t rng_s = 1;
@@ -248,6 +260,9 @@ int chip_pool_class_count(int cls) { (void)cls; return 0; }
 bool chip_pool_older(int rom_id) { (void)rom_id; return false; }
 int chip_pool_tier(int rom_id) { (void)rom_id; return -1; }
 bool town_after_abandon;
+int town_call;
+/* (a face in a mood is the player's BN5 cartridge's, xpeople.c: his plain one) */
+int xpeople_face(int face, char mood) { (void)mood; return face; }
 /* (the older net's chips' share, home's requests' rolls; BN6's stages by depth) */
 int loot_older_share, loot_older_net;
 int loot_stage_allowed(int depth) { return depth > 12 ? 2 : depth > 6 ? 1 : 0; }
@@ -1249,6 +1264,12 @@ static uint32_t set_pieces_hash(uint32_t h) {
 	for (int i = 0; i < 2 && layer.nteleports; ++i) h = mix(mix(h, layer.teleport_x[i]), layer.teleport_y[i]);
 	h = mix(h, layer.nlanes);
 	for (int i = 0; i < layer.nlanes; ++i) h = mix(mix(mix(mix(h, layer.lane[i].x), layer.lane[i].y), layer.lane[i].dir), layer.lane[i].len);
+	h = mix(mix(h, layer.game.kind), layer.game.n);
+	for (int i = 0; i < layer.game.n; ++i) {
+		const GameSpot *p = &layer.game.spot[i];
+		h = mix(mix(mix(h, p->x), p->y), p->dir);
+		for (int d = 0; d < 4; ++d) h = mix(h, p->reach[d]);
+	}
 	return h;
 }
 
@@ -1407,6 +1428,7 @@ static void test_bracket_draw(void) {
 /* The seasons (docs/game/seasons/): December's dates, the run's season in
  * extras_off's top bits apart from the extras, December's words where a
  * December run asks for them and none in a run of no season */
+static void check_talk(const char *what, const char *s);
 static void test_seasons(void) {
 	CHECK(season_of_date(12, 1) == SEASON_DECEMBER && season_of_date(12, 31) == SEASON_DECEMBER, "December's days are its season");
 	CHECK(season_of_date(11, 30) == SEASON_NONE && season_of_date(1, 1) == SEASON_NONE, "November and January are none");
@@ -1430,7 +1452,23 @@ static void test_seasons(void) {
 	int december = 0;
 	for (int i = 0; i < 12; ++i) december += strstr(npc_line(2, i), "Brrr") || strstr(npc_line(2, i), "winter") || strstr(npc_line(2, i), "ice") || strstr(npc_line(2, i), "scarf");
 	CHECK(december >= 3, "one bystander in three speaks of December, %d of 12", december);
+	/* (the morning after the base camp's opening, in December too: five of
+	 * them and Lan's own door speak of the night, docs/game/base-camp.md) */
+	town_call = TOWN_CALL_MORNING;
+	t = town_lines_of(0);
+	CHECK(strstr(t->checks[0], "pancakes") && strstr(t->checks[9], "scarf"), "the morning after the opening: his door's words over December's");
+	check_talk("his door on the morning after the opening", t->checks[0]);
+	static const struct { int cat, sprite; } up[] = { { 7, 0x0F }, { 5, 0x34 }, { 5, 0x38 }, { 5, 0x39 }, { 5, 0x2D } };
+	for (size_t k = 0; k < sizeof up / sizeof *up; ++k) {
+		const char *said = town_morning_folk(up[k].cat, up[k].sprite);
+		CHECK(said, "%d:%02x speaks of the night the lights went out", up[k].cat, up[k].sprite);
+		check_talk("the town on the morning after the opening", said);
+	}
+	CHECK(!town_morning_folk(5, 0x36), "whoever slept through it says what they always say");
 	run.extras_off = 0;
+	t = town_lines_of(0);
+	CHECK(strstr(t->checks[0], "pancakes") && t->checks[9] == town_lines[0].checks[9], "... and out of the season over the town's own");
+	town_call = TOWN_CALL_NONE;
 	CHECK(run_season() == SEASON_NONE && town_lines_of(0) == &town_lines[0], "a run of no season keeps the town's own lines");
 	for (int i = 0; i < 12; ++i) CHECK(!strstr(npc_line(2, i), "Brrr"), "no December bystander out of the season");
 	CHECK(!strcmp(looks_palette_name(LOOK_HOLIDAY), "Holiday") && LOOK_HOLIDAY == LOOK_PALETTES - 1, "the Holiday colours, the thirteenth palette");
@@ -1915,7 +1953,7 @@ static void check_pages(const char *what, const char *s);
 static void check_talk(const char *what, const char *s) {
 	if (!s) return;
 	check_pages(what, s);
-	static const char marks[] = "LMDPBCYHNERGIXAKTOJW";
+	static const char marks[] = "LMDPBCYHNERGIXAKTOJWSFZ1";
 	static const char punct[] = " *-=:%?+!&,.;'\"~/()>_\n|";
 	int box = 0, word = 0;
 	for (const char *p = s; *p; ++p) {
@@ -2238,7 +2276,7 @@ static void check_pages(const char *what, const char *s) {
 					CHECK(page_lines[k] > 1 || total == 1, "%s: a line alone on a page", what);
 				}
 				pages = 0;
-				i += t.buf[i + 1] == 0x00 ? 2 : 1;   /* F5 00 face, F5 01 */
+				i += t.buf[i + 1] == 0x01 ? 1 : 2;   /* F5 00 face, F5 01, F5 03 animation */
 			}
 			continue;
 		}
@@ -2442,6 +2480,15 @@ static void test_home_words(void) {
 				if (ways >= 2) check_talk(what, home_words("TomahawkMan", ways, false, true));
 			}
 		}
+	/* (the other MegaMan is promised a way home: asked about once, last of all that is said) */
+	run.mode = RUN_ENDLESS;
+	run.depth = CYCLE_LAYERS + 4;
+	promised_him = true;
+	const char *asks = home_words("TomahawkMan", 3, true, true);
+	check_talk("home after the promise", asks);
+	CHECK(strlen(asks) > 9 && !strcmp(asks + strlen(asks) - 9, "@M ...Me."), "MegaMan's question ends what is said at home: %s", asks);
+	home_words_said();
+	CHECK(!strstr(home_words("TomahawkMan", 3, true, true), "...Me."), "MegaMan asks once");
 	for (int b = 0; b < BIOME_COUNT; ++b) {
 		check_talk("a special route's portal", home_port_words(b, 0, b == BIOME_UNDERNET, false, true, 0));
 		check_talk("a special route's portal, a guardian known", home_port_words(b, 3, false, false, true, 0));
@@ -2449,6 +2496,37 @@ static void test_home_words(void) {
 	run.depth = 1;
 }
 
+
+/* The base camp's story (docs/game/base-camp.md): every line there, in the
+ * chat box's characters and pages, and none longer to say than BN6's own
+ * longest, twelve words (docs/voice/rules.md). */
+static void test_camp_words(void) {
+	Run was = run;
+	uint8_t heard = profile.heard;
+	for (int k = 0; k < 4; ++k) {
+		run.mode = k & 1 ? RUN_ENDLESS : RUN_SHORT;
+		run.extras_off = (uint16_t)((k & 1 ? (unsigned)SEASON_DECEMBER : 0u) << RUN_SEASON_SHIFT);
+		profile.heard = k & 2 ? HEARD_CHAUD : 0;
+		for (int i = 0; i < CAMP_LINES; ++i) {
+			char what[40];
+			snprintf(what, sizeof what, "the base camp's line %d", i);
+			const char *s = camp_line(i);
+			CHECK(strcmp(s, "...") && s[0] == '@', "%s: no words, or nobody to say them", what);
+			check_talk(what, s);
+			int words = 0, most = 0;
+			for (const char *p = s; *p; ++p) {
+				if (*p == '|' || *p == '@') words = 0;
+				else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)p[-1]) && p[-1] != '\'' && p[-1] != '@' && ++words > most) most = words;
+				CHECK(*p != ',' || p[1] != ' ', "%s: BN6 has no space after a comma: \"%s\"", what, s);
+			}
+			CHECK(most <= 12, "%s: %d words in one breath: \"%s\"", what, most, s);
+		}
+	}
+	for (int i = 0; i < CAMP_READS; ++i) CHECK(camp_word(i)[0], "the lab's screens: word %d is there", i);
+	for (int i = 0; i < CAMP_FILES; ++i) CHECK(camp_file(i)[0], "the closed files: name %d is there", i);
+	run = was;
+	profile.heard = heard;
+}
 
 /* Following the arrow gets MegaMan there: from the arrival and from each
  * room, walking the way it shows at a run's pace (a look every 5 frames, a
@@ -3329,7 +3407,7 @@ static void test_way_links(void) {
  * each of a tier its act has reached, none of the left-out ones; and
  * MegaMan's words for the bugs. */
 static void test_navicust(void) {
-	static const int left_out[] = { 16, 17, 18, 19, 20, 22, 23, 24, 32, 33, 34 };
+	static const int left_out[] = { 16, 32, 33, 34 };
 	int offered[47] = { 0 };
 	/* (NumbrOpn sets the hand to ten: Custom1 and Custom2 add nothing beside it, FldrPak1 its MegFldr1 still) */
 	const uint8_t numbropn[1] = { 15 * 4 };
@@ -3352,7 +3430,8 @@ static void test_navicust(void) {
 			/* the first act's guardian: small programs only; HP+300 and up
 			 * wait for the second cycle */
 			if (depth == 3) CHECK(p[k].program <= 2 || p[k].program == 4 || p[k].program == 7 || p[k].program == 8 ||
-				p[k].program == 13 || p[k].program == 25 || (p[k].program >= 35 && p[k].program <= 37) ||
+				p[k].program == 13 || (p[k].program >= 17 && p[k].program <= 20) || (p[k].program >= 22 && p[k].program <= 25) ||
+				(p[k].program >= 35 && p[k].program <= 37) ||
 				p[k].program == 41 || p[k].program == 42, "act 1's guardian offered program %d", p[k].program);
 			if (depth <= 18) CHECK(p[k].program < 44, "the first cycle offered HP+%d00", p[k].program - 41);
 			CHECK(p[k].program <= 46, "depth %d: program %d offered with no Soul held", depth, p[k].program);
@@ -3361,7 +3440,7 @@ static void test_navicust(void) {
 	}
 	int kinds = 0;
 	for (int i = 1; i <= 46; ++i) kinds += offered[i] > 0;
-	CHECK(kinds >= 25, "only %d programs ever offered", kinds);
+	CHECK(kinds >= 32, "only %d programs ever offered", kinds);
 	/* a program held whose effect is set, not added to, is not offered
 	 * again (a player took a second UnderSht); one that adds is, its
 	 * copies counted (variants: program * 4 + v) */
@@ -10552,6 +10631,7 @@ int main(int argc, char **argv) {
 	test_economy();
 	test_zenny();
 	test_home_words();
+	test_camp_words();
 	test_lz77();
 	test_pad_art();
 	test_obstacle_crosses();
@@ -10640,9 +10720,13 @@ int main(int argc, char **argv) {
 	failures += test_update();
 	failures += test_den();
 	failures += test_duty_tab();
+	failures += test_programs();
+	failures += test_cartridge();
+	failures += test_games(&kit, &test_weekly);
 	failures += test_ds_song();
 	failures += test_discord();
 	failures += test_keynote(check_talk);
+	failures += test_mom(check_talk);
 	failures += test_transfer_code();
 	failures += test_rom_file();
 	failures += test_rom_spare();

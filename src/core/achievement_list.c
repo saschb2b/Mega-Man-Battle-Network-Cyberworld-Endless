@@ -3,8 +3,8 @@
 
 #define PAGE(name, ...) { name, (const uint8_t[]){ __VA_ARGS__ }, (int)sizeof((const uint8_t[]){ __VA_ARGS__ }) }
 
-/* The friends' pages stay last. They come and go with the preview, and no
- * card before them changes its number. */
+/* The friends' pages stay last, so that no card before them changes its
+ * number. */
 const AchievementPage achievement_log[LOG_PAGES + LOG_FRIEND_PAGES] = {
 	PAGE("The Net", AC_SHORT, AC_THREE, AC_SIX, AC_TEN, AC_STOCK, AC_DEEP, AC_CYCLE, AC_TWICE, AC_SECRET, AC_CLOCK),
 	PAGE("Battle", AC_S, AC_FLASH, AC_SURGE, AC_THIN, AC_GRIDLOCK, AC_ADVANCE, AC_SYNC, AC_DARK, AC_LAB),

@@ -261,7 +261,6 @@ static void cb_video(const void *data, unsigned w, unsigned h, size_t pitch) {
 	if (!data || w != EMU_W || h != EMU_H || pitch != EMU_W * sizeof *drawn) return;
 	drawn = data;
 	video_made = false;
-	++pictures;
 }
 
 /* a colour's five bits a channel, each to eight */
@@ -301,6 +300,10 @@ static int16_t cb_input(unsigned port, unsigned device, unsigned index, unsigned
 	return id < 16 && key_of[id] && (cur_keys & key_of[id]) ? 1 : 0;
 }
 
+/* gpSP asks how near the sound is to running dry, and draws no picture for a
+ * frame before which it is told so: said before each, of what none will see */
+static retro_audio_buffer_status_callback_t leaves_out;
+
 static const char *system_dir = ".";
 static bool cb_environment(unsigned cmd, void *data) {
 	switch (cmd) {
@@ -309,13 +312,18 @@ static bool cb_environment(unsigned cmd, void *data) {
 	case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT: return *(const enum retro_pixel_format *)data == RETRO_PIXEL_FORMAT_RGB565;
 	case RETRO_ENVIRONMENT_GET_VARIABLE: {
 		/* (gpSP's own BIOS, the game booted as the player's cart starts it, the
-		 * dynarec on, every frame drawn but those cw_unshown names, the sound at
-		 * the GBA's own 32768 samples a second, as mGBA has it) */
+		 * dynarec on, a frame's picture left out where it is told to (`leaves_out`),
+		 * the sound at the GBA's own 32768 samples a second, as mGBA has it) */
 		struct retro_variable *v = data;
 		v->value = !strcmp(v->key, "gpsp_bios") ? "builtin" : !strcmp(v->key, "gpsp_boot_mode") ? "game" :
-			!strcmp(v->key, "gpsp_drc") ? "enabled" : !strcmp(v->key, "gpsp_frameskip") ? "disabled" :
+			!strcmp(v->key, "gpsp_drc") ? "enabled" : !strcmp(v->key, "gpsp_frameskip") ? "auto" :
 			!strcmp(v->key, "gpsp_sound_rate") ? "32768" : NULL;
 		return v->value != NULL;
+	}
+	case RETRO_ENVIRONMENT_SET_AUDIO_BUFFER_STATUS_CALLBACK: {
+		const struct retro_audio_buffer_status_callback *cb = data;
+		leaves_out = cb ? cb->callback : NULL;
+		return true;
 	}
 	case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool *)data = false; return true;
 	case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS: return true;
@@ -460,17 +468,18 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 	else if (ram_code_written) flush_translation_cache_ram();
 	rom_written = ram_code_written = false;
 	cur_keys = keys;
-	/* (a frame the loop plays to catch up, one of fast forward's batch or
-	 * under a menu of ours: played whole, no picture drawn, as emu.c's) */
-	cw_unshown = (P.skip_present && !P.blend) || (how & EMU_FRAME_UNSHOWN);
+	bool behind = P.skip_present && !P.blend, unshown = behind || (how & (EMU_FRAME_UNSHOWN | EMU_FRAME_COVERED));
+	if (leaves_out) leaves_out(true, 0, unshown);
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	retro_run();
 	uint64_t dt = SDL_GetPerformanceCounter() - t0;
 	emu_core_ticks += dt;
+	if (unshown) { emu_core_unshown_ticks += dt; ++emu_core_unshown; }
 	if (dt > emu_core_longest) emu_core_longest = dt;
 	timed_ticks += dt;
 	++timed_frames;
 	pull_audio();
+	if (!unshown || ((how & EMU_FRAME_COVERED) && !behind)) ++pictures;
 }
 
 const uint32_t *emu_video(void) {

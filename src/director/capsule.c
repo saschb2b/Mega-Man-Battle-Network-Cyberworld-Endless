@@ -184,7 +184,7 @@ static void size(int show, int *w, int *h) {
  * row under them */
 static void place(int w, int *x, int *y) {
 	int gauge = director_board_corner(), counts = director_counts_left(), right = (gauge < counts ? gauge : counts) - 3;
-	*x = CORE_W / 2;
+	*x = w > CAPSULE_MOST ? LEFT_MOST + w / 2 : CORE_W / 2;
 	*y = TOP;
 	if (cap.show == CAPSULE_OPENED || right >= CORE_W - 3 || *x + w / 2 <= right) return;
 	if (w <= right - LEFT_MOST) *x = right - w / 2;

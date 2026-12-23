@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:18:00Z }
 ---
 
 # The player's guide
@@ -165,7 +165,7 @@ is the first that looks: install it by hand once, as before.
 ### The ROMs screen
 
 Add the three ROMs together or one at a time, in any order. Each slot takes the first
-verified cartridge for that game. Double Team DS has a purple label. BN4 is red for Red Sun and blue for Blue Moon.
+verified ROM for that game. BN6 and BN4 stand there as Game Boy Advance cartridges and BN5 as a DS card.
 A check mark means the file passed its SHA-1 check. File names do not matter.
 
 On systems without a file picker, **ROM CHECK** shows which cartridges
@@ -184,8 +184,8 @@ replace that file with one the slot shows, the USA or the Japanese version.
 - **Steam Deck or Linux without a file chooser.** Put your files in
   Downloads. The screen checks again every few seconds, or use **SCAN
   AGAIN**. The desktop builds also check their own `rom` folder and common
-  GBA folders, including EmuDeck's and RetroDECK's. The games can be in
-  different folders. On Linux the chooser uses `zenity` or `kdialog`.
+  GBA and DS folders, including EmuDeck's and RetroDECK's. The games can be
+  in different folders. On Linux the chooser uses `zenity` or `kdialog`.
 - **Android, iPhone or iPad.** Choose **ADD FOLDER** to remember a folder
   for later starts, or **ADD FILES** to select several ROMs.
   Extract ZIPs first. On Android, use **ADD FILES** for ROMs directly in
@@ -211,8 +211,8 @@ over, checked. On a handheld's **ROM CHECK** press A.
 
 If you add BN4 or BN5 first, it stays ready while you find BN6. A wrong
 edition or damaged file leaves the good ones in place. **PLAY** appears
-when all three slots are ready. Each cartridge shows its game's face, drawn
-from your ROM.
+when all three slots are ready. Each label is its game's own title picture,
+read from your ROM.
 
 Later starts go straight to the game. If a ROM is missing, the screen
 opens again so you can replace it before starting or continuing a run.
@@ -319,12 +319,13 @@ software:
    choose **Add to Steam**.
 3. Return to Gaming Mode: the game is in your library under **Non-Steam**,
    and Steam hands the Deck's controls to it as a gamepad.
-4. The ROM: with EmuDeck or RetroDECK there is nothing to do. The game looks
-   in `Emulation/roms/gba` and `retrodeck/roms/gba`, on the Deck and on its
-   SD card, finds the ROM by its contents and keeps a copy of its own.
-   Otherwise put the `.gba` or `.nds` file, or its `.zip`, into Downloads: the ROMs screen
-   finds it within a few seconds, in Gaming Mode too, which has no file
-   chooser. Or choose it there in Desktop Mode.
+4. The ROMs: with EmuDeck or RetroDECK there is nothing to do. The game looks
+   in the `gba` and `nds` folders of `Emulation/roms` and `retrodeck/roms`,
+   on the Deck and on its SD card, finds the ROMs by their contents and keeps
+   copies of its own. Otherwise put the `.gba` and `.nds` files, or their
+   `.zip`s, into Downloads: the ROMs screen finds them within a few seconds,
+   in Gaming Mode too, which has no file chooser. Or choose them there in
+   Desktop Mode.
 
 The AppImage works too: right-click it, **Properties**, **Permissions**,
 **Is executable**, and start it once in Desktop Mode. It offers to add
@@ -428,9 +429,9 @@ Android device, take that system's download from the table above.
 2. Copy `cyberworld/` and `Cyberworld Endless.sh` into the handheld's
    `ports` folder, where PortMaster keeps its ports (on ROCKNIX:
    `/storage/roms/ports/`).
-3. Leave the ROMs in the `gba` folder next to `ports`, or copy them into
-   `ports/cyberworld/rom/`. The game checks both folders, starting with
-   its own. File names do not matter.
+3. Leave the ROMs in the `gba` and `nds` folders next to `ports`, or copy
+   them into `ports/cyberworld/rom/`. The game checks its own folder first,
+   then those two. File names do not matter.
 4. Refresh the game list and start **Cyberworld Endless**.
 
 The first start records the game's boot once, which takes a few seconds.
@@ -461,11 +462,10 @@ same game for the Homebrew Launcher (`sdmc:/3ds/`).
   press START to refresh it and A to open it. Choose `cyberworld-endless.cia`
   and confirm. When the queue finishes, start the game from the HOME Menu.
 
-Put your ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where you
-keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any file
-name works. Double Team DS goes beside it, or in any of those folders,
-and BN4's the same way: the 3DS reads both (one of them, BN5's
-first, until 0.24.0).
+Put your three ROMs in `sdmc:/3ds/cyberworld-endless/rom/`, or leave them
+where you keep GBA and DS games (`sdmc:/roms/gba/`, `sdmc:/roms/nds/`,
+`sdmc:/roms/`, `sdmc:/gba/`, `sdmc:/nds/`). They can be in different
+folders, and any file name works.
 The first NEW GAME boots BN6 once, about 15 seconds of black
 screen. The bottom screen is the PET beside the game, framed like BN6's
 own PET screens, with HP, Zenny and BugFrags; on the net it shows the
@@ -490,10 +490,10 @@ card and start it from the Homebrew Menu. Open the Menu by holding R while
 you start a game, which gives the game a title's whole memory; from the
 Album it runs with less.
 
-Put your ROM in `sdmc:/switch/cyberworld-endless/rom/`, or leave it where
-you keep GBA games (`sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`): any
-file name works. BN5's and BN4's go beside it, or in
-any of those folders. The GBA's buttons are on the Switch's buttons of the same names,
+Put your three ROMs in `sdmc:/switch/cyberworld-endless/rom/`, or leave
+them where you keep GBA and DS games (`sdmc:/roms/gba/`, `sdmc:/roms/nds/`,
+`sdmc:/roms/`, `sdmc:/gba/`, `sdmc:/nds/`). They can be in different
+folders, and any file name works. The GBA's buttons are on the Switch's buttons of the same names,
 Plus for START and Minus for SELECT. Online is as everywhere, NetBattles
 included. [switch/README.md](../switch/README.md) has the rest.
 
@@ -503,10 +503,10 @@ On a PlayStation Vita or PlayStation TV with custom firmware (HENkaku or
 h-encore), copy `cyberworld-endless.vpk` to the memory card and install it
 from VitaShell; the game gets its bubble on the home screen.
 
-Put your ROM in `ux0:data/cyberworld-endless/rom/`, or leave it where you
-keep GBA games (`ux0:roms/gba/`, `ux0:roms/`, `ux0:data/gba/`): any file
-name works. BN5's and BN4's go beside it, or in any of
-those folders. Cross is the GBA's A and Circle its B; a touch on the front screen shows
+Put your three ROMs in `ux0:data/cyberworld-endless/rom/`, or leave them
+where you keep GBA and DS games (`ux0:roms/gba/`, `ux0:roms/nds/`,
+`ux0:roms/`, `ux0:data/gba/`). They can be in different folders, and any
+file name works. Cross is the GBA's A and Circle its B; a touch on the front screen shows
 the touch controls. Closing the game from the LiveArea ends it at once, so
 a run goes on from its last checkpoint. Online is as everywhere.
 [vita/README.md](../vita/README.md) has the rest.
@@ -537,10 +537,10 @@ On a PS4 with GoldHEN, install `cyberworld-endless.pkg` from its Package
 Installer; a PS5 that installs PS4 packages (etaHEN) takes the same
 package. The game gets its tile on the home screen.
 
-Put your ROM in `/data/cyberworld-endless/rom/` on the internal drive
-(GoldHEN's FTP reaches it), or leave it on a USB drive (`roms/gba/`,
-`gba/` or the drive's top): any file name works. BN5 Double Team DS's and
-BN4's go beside it, or in any of those folders. Cross is the GBA's
+Put your three ROMs in `/data/cyberworld-endless/rom/` on the internal
+drive (GoldHEN's FTP reaches it), or leave them on a USB drive (`roms/gba/`,
+`roms/nds/`, `gba/`, `nds/` or the drive's top). They can be in different
+folders, and any file name works. Cross is the GBA's
 A and Circle its B. Online is as everywhere; this build sends no statistics and never
 asks. [ps4/README.md](../ps4/README.md) has the rest.
 
@@ -764,6 +764,21 @@ to one a step or two before him, for running through a layer without
 lining up with each thing; never over a gap or off a ledge, where he
 walks there as in BN6. The real world is BN6's either way.
 
+### How it begins
+
+Your first run opens at SciLab, hours before Lan is up. **A** turns the
+page, **START** skips to the next part and then to your run. From then on
+the game looks in on Dr. Hikari now and then: when you come home after an
+act, after MegaMan's first deletion and at the end of a short net. You see
+each of these once. The short net's end plays every time you win one, with
+your results in the middle of it.
+
+Nothing in these scenes changes your run. If you've played before, your
+next new run shows you the opening once, as a look back. Quit in the
+middle and it starts over next time. The
+[week's DeepNet](#the-weeks-deepnet) and a run on a seed you typed in have
+none of them.
+
 ### SciLab's keynote
 
 The first time you are out on the Net the PET rings: SciLab has sent a
@@ -917,6 +932,9 @@ here. Take a side path when you have something to do at home.
   extends a clearing. Follow the sand behind the Jukebox to find
   Piranha at the **Tide Pools**, or look for Cragger among the rocks
   in the **Quarry**. The ring, pond and Jukebox stay put.
+- Once Mayl has been in town, the ring with the steaming cup leads to the
+  **NetCafe** ([Lan's friends](#lans-friends)). Take the last turn down,
+  then the path off its side before the lawn.
 - Press A on the grass to call nearby friends over, beside one to
   pet it and again to play fetch. L opens its card. Pick **Team** and
   a chip code, or flip through the families with L and R. Leave by the
@@ -1103,6 +1121,13 @@ offers one, or the run's Glitch layer ("???", and the exit pad itself
 glitches where one waits).
 The cursor never starts on the risked row.
 
+The Undernet has no random battles. HeelNavis stand watch there, each
+with one stretch of the walk he looks along and away from again. The
+bracket on the floor is his look. Stay in it too long and he comes at
+you. Go through while he looks away, or walk up to him from any other
+side: the battle is the same, but part of his ground is yours. He's gone
+after it. A SneakRun hides you from all of them for as long as it lasts.
+
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
 pad on the first island and watch the two lights in the corner.
@@ -1230,7 +1255,11 @@ guardian. A run meets two at most, one a fork, and the short net none.
   name ("Held 1"), and one a copy would add nothing to (a second UnderSht
   or SuperArmor, SuperArmor beside BodyPack, Attack+1 beside AttckMAX) is
   not offered. The second and fourth acts' guardians grow the board
-  from 4x4 to 5x4, then 5x5. A layout that breaks BN6's rules runs bugged,
+  from 4x4 to 5x4, then 5x5. Programs that work on the net do so on a
+  layer: OilBody, Fish, Battery and Jungle bring battles with viruses of
+  their element, Millions turns the green Mystery Data to zenny, and with
+  Humor or Poem a second L after MegaMan's word on the way gets you a joke
+  or a poem. A layout that breaks BN6's rules runs bugged,
   and MegaMan says what the bug does. A program turns with L and R only
   with its colour's Spin: each run hides one, a colour you don't have yet,
   in a blue Mystery Data deeper in, and you keep it for every run after.
@@ -1379,10 +1408,12 @@ with BN4's ROM, on BN4's own bracket;
 [A run](#a-run)),
 Glitch (the rare Glitch layer), Virus Battler, DarkChips (the flames of
 darkness), where another game's ROM is read, Older nets (its areas,
-Navis and viruses in BN6's net), and Seasonal (the time of year: a run
+Navis and viruses in BN6's net), Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
-holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians). A run keeps what it was started with, counts for
+holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
+and Area games (the Undernet's lookouts; off, it has random battles like
+any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on
@@ -1476,7 +1507,7 @@ it on a touchscreen. The log opens on that Emblem. **B** takes you
 straight back to the field. If the run ends as you earn an Emblem, look
 for it on RECORDS and press **SELECT**.
 
-All three personal runs share the Navi Log offline. Each of the 82
+All three personal runs share the Navi Log offline. Each of the 98
 Emblems records a goal once, and its grade says how hard it is: Standard,
 Mega or Giga. Clients pay for requests during a run. Emblems give no
 rewards. Losing or abandoning a run leaves the log intact. Try a
@@ -1599,6 +1630,47 @@ damage). Clearing a Protocol pays a folder-aware `SYNCHRO DATA` pick
 (Protocol 1 targets missing third chips for two-of-three Program Advances
 in your folder) and unlocks **Real-Op** on the Battle Lab's `STAGE`
 screen.
+
+### Lan's friends
+
+Come home after your first battle with a guardian, won or lost, and there
+is a mail from Mayl: **The ducks!** Meet her at the LevBus stop in Central
+Town before dark, then check the blue bird on the plaza and choose who to
+see first, Dex in class 6-1 or Yai at AsterLand. See both and the bird
+calls everybody together.
+
+After the first walk Roll has the **NetCafe** open, day and night, and
+everything in it is free.
+
+- **Talk** to the Navi at the table and choose what the two of you do from
+  now on. Come back after a dive and they have something on their mind.
+  Then go and see their operator in town. That's where Dad calls the two
+  of them to work.
+- **Play** their own game. There's nothing to win or lose in it.
+- At the counter, have a coffee, save somebody a seat for next time or
+  take the orders yourself.
+
+Dad's work is getting lost Navis out of the Endless Net, so you run into
+the friends near the entrance of a layer. Walk past or stop. The first two
+times you only talk. After that each of them needs a minute of your help,
+on every dive.
+
+| Layer | Who | What you do | What you get |
+| --- | --- | --- | --- |
+| 1 and 10 | Roll | Follow a frightened caller's song up and down until they aren't afraid any more | Her chip |
+| 1 and 10 | Mick's Navi | Shine a light beside the ones who hide, never at them, until they come out | A NaviCust program |
+| 4 and 13 | Glide | Point the way home at the forks of this layer | The act's Mystery Data on your map |
+| 4 and 13 | Tab's Navi | Pack a box for somebody who can't walk any more | One of three good chips, for zenny |
+| 7 and 16 | GutsMan | Fight for a cornered Navi. Pick the virus you take and he hammers the other | His punch, or his Navi chip after the first time |
+
+Past layer 19 the count starts again. The two of a pair take turns from
+dive to dive. On layer 1 the present takes the place of Mr.Prog's Dive
+Gift, so have a look at both. GutsMan's battle is a real one, with your HP
+and your folder. The other jobs can only cost you the present.
+
+What they remember about you stays from run to run and is in your
+[backups](#moving-saves-between-devices). The week's DeepNet has none of
+them.
 
 ### Saving and losing
 

@@ -40,6 +40,7 @@ typedef struct {
 	FamilyMask last, before;
 	const GroupLimits *limits;
 	int fixed, version;     /* the family's pool index and optional rare version */
+	int elem;               /* the element a group must hold, 0 any */
 	int draws, count, repeats;
 	GroupFill picks[GROUP_POOL_MAX];
 } Draw;
@@ -47,6 +48,7 @@ typedef struct {
 static void consider(Draw *d, const GroupFill *g) {
 	/* Prefer new faces within the card, especially over a repeat of
 	 * the last fight. The signature itself can be compulsory. */
+	if (d->elem && !group_fill_holds(d->pool, g, d->elem)) return;
 	int repeats = 0;
 	for (int i = 0; i < g->n; ++i) {
 		int family = d->pool[g->fam[i]].family;
@@ -93,7 +95,7 @@ static void partners(const GroupFill *g, void *ctx) {
 /* Rotate the problem across the available templates. A stride across the deck
  * on a second battle separates it from the next layer's first. A card
  * that has no legal answer with this signature gives way to the next. */
-static bool pair(Draw *d, int n, const EndlessFight *f, int signature, GroupFill *out) {
+static bool any_pair(Draw *d, int n, const EndlessFight *f, int signature, GroupFill *out) {
 	static const int deck[] = { GROUP_WALL, GROUP_PANEL_WAR, GROUP_CLASH, GROUP_HELD_GROUND,
 		GROUP_ONE_ELEMENT, GROUP_SUMMONER, GROUP_NETS_MEET };
 	/* Summoners and mixed Nets require an older Net in the pool. */
@@ -107,13 +109,26 @@ static bool pair(Draw *d, int n, const EndlessFight *f, int signature, GroupFill
 	return false;
 }
 
+/* With a lure, a group of any template that holds its element before one
+ * that does not. */
+static bool pair(Draw *d, int n, const EndlessFight *f, int signature, GroupFill *out) {
+	d->elem = f->elem;
+	if (d->elem && any_pair(d, n, f, signature, out)) return true;
+	d->elem = 0;
+	return any_pair(d, n, f, signature, out);
+}
+
 /* Bring in a different role on the free row. A third virus that does
  * the same job as one of its partners just doubles the same demand. */
-static void reinforce(Draw *d, int n, GroupFill *g) {
+static void reinforce(Draw *d, int n, int elem, GroupFill *g) {
 	d->count = 0;
-	for (int i = 0; i < n; ++i) {
-		GroupFill trio;
-		if (support(d, g, i, &trio)) consider(d, &trio);
+	/* (a lure's element among the three, where a third brings it) */
+	for (d->elem = elem; !d->count; d->elem = 0) {
+		for (int i = 0; i < n; ++i) {
+			GroupFill trio;
+			if (support(d, g, i, &trio)) consider(d, &trio);
+		}
+		if (!d->elem) break;
 	}
 	if (d->count) *g = strongest(d);
 }
@@ -145,6 +160,6 @@ bool group_endless_pick(const GroupFam *pool, int n, const EndlessFight *f, Grou
 	/* On the first return the last layer of an act brings the third
 	 * role. Then the middle layer does too. From the third rebuild it
 	 * can already be there at entry. Later fights get the same test. */
-	if (loop + pos % 3 >= 3 || f->index) reinforce(&d, n, out);
+	if (loop + pos % 3 >= 3 || f->index) reinforce(&d, n, f->elem, out);
 	return true;
 }

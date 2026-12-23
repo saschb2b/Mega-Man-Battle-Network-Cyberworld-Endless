@@ -324,33 +324,76 @@ static bool too_many_slashers(const Formation *f, int depth) {
 
 #define MAX_FIT 160
 
+/* What a roll looks for among an area's formations */
+typedef struct {
+	const Formation *list;
+	int n, depth;
+	int target;        /* the version aimed at */
+	PacingBand band;
+	int allowed;       /* the latest stage of its families */
+	int skip;          /* one left out, -1 none */
+	int most;          /* its viruses at most */
+	int elem;          /* over 0: a virus of that element among them */
+} Search;
+
 /* Each formation's version inside the band (fit[i], -1 for none), and their
  * weight together: the ones that reach the band's aim if any do, else the
- * lighter ones. `skip` is left out. */
-static int weigh(const Formation *list, int n, int depth, int target, PacingBand band, int allowed, int skip, int most,
-                 int8_t fit[MAX_FIT]) {
+ * lighter ones. */
+static int weigh(const Search *s, int8_t fit[MAX_FIT]) {
 	static uint8_t inside[MAX_FIT];
 	int in_total = 0, any_total = 0;
-	for (int i = 0; i < n && i < MAX_FIT; ++i) {
+	for (int i = 0; i < s->n && i < MAX_FIT; ++i) {
+		const Formation *f = &s->list[i];
 		fit[i] = -1;
 		inside[i] = 0;
-		if (i == skip || list[i].navi || !reached(&list[i], allowed) || viruses_in(&list[i]) > most || too_many_slashers(&list[i], depth)) continue;
-		for (int v = target; v >= 0; --v) {
+		if (i == s->skip || f->navi || !reached(f, s->allowed) || viruses_in(f) > s->most || too_many_slashers(f, s->depth)) continue;
+		for (int v = s->target; v >= 0; --v) {
 			Encounter t;
 			int hp, dmg;
-			build_foes(&list[i], depth, v, false, &t, &hp, &dmg);
-			if (hp > band.hi || dmg > band.cap) continue;
+			build_foes(f, s->depth, v, false, &t, &hp, &dmg);
+			if (hp > s->band.hi || dmg > s->band.cap || (s->elem && !loot_holds(&t, s->elem))) continue;
 			fit[i] = (int8_t)v;
-			inside[i] = hp >= band.lo;
+			inside[i] = hp >= s->band.lo;
 			break;
 		}
 		if (fit[i] < 0) continue;
-		any_total += list[i].weight;
-		if (inside[i]) in_total += list[i].weight;
+		any_total += f->weight;
+		if (inside[i]) in_total += f->weight;
 	}
 	if (!in_total) return any_total;
-	for (int i = 0; i < n && i < MAX_FIT; ++i) if (!inside[i]) fit[i] = -1;
+	for (int i = 0; i < s->n && i < MAX_FIT; ++i) if (!inside[i]) fit[i] = -1;
 	return in_total;
+}
+
+/* ... not the last battle again, unless nothing else fits */
+static int weigh_fresh(Search s, int8_t fit[MAX_FIT]) {
+	int total = weigh(&s, fit);
+	if (total || s.skip < 0) return total;
+	s.skip = -1;
+	return weigh(&s, fit);
+}
+
+/* ... of most[0] viruses at most, else of most[1], then of most[2] (0 ends
+ * them), the band widened where none fits. With a program's lure first
+ * those that hold its element inside the band itself (loot.h). */
+static int gather(const Search *from, const int8_t most[3], int8_t fit[MAX_FIT]) {
+	int total = 0;
+	for (int t = 0; t < 3 && most[t] && !total && loot_lure; ++t) {
+		Search s = *from;
+		s.most = most[t];
+		s.elem = loot_lure;
+		total = weigh_fresh(s, fit);
+	}
+	for (int t = 0; t < 3 && most[t] && !total; ++t) {
+		Search s = *from;
+		s.most = most[t];
+		for (int widen = 0; widen < 4 && !total; ++widen) {
+			if (widen == 3) s.allowed = 3;   /* an area of late viruses only */
+			total = weigh_fresh(s, fit);
+			s.band = pacing_band_wider(s.band);
+		}
+	}
+	return total;
 }
 
 /* A formation from the area's original random battles, at the highest
@@ -382,8 +425,8 @@ static bool from_formations(int depth, int biome, int kind, Encounter *e);
  * version `target`; their count, 0 for none. */
 static int fielded(int depth, int biome, int target, const Formation **list, int8_t fit[MAX_FIT]) {
 	int n = formations_of(biome, list);
-	int allowed = loot_stage_allowed(depth);
-	return n && weigh(*list, n, depth, target, pacing_band(depth, false, false), allowed, -1, 9, fit) ? n : 0;
+	const Search s = { *list, n, depth, target, pacing_band(depth, false, false), loot_stage_allowed(depth), .skip = -1, .most = 9 };
+	return n && weigh(&s, fit) ? n : 0;
 }
 
 int loot_territory = -1;
@@ -391,7 +434,14 @@ int loot_arc_territory = -1;
 int loot_deep[2] = { -1, -1 };
 int loot_older_share, loot_older_net = CHIP_NET_BN5;
 int loot_groups_always;
+int loot_lure;
 bool loot_arc = true;
+
+bool loot_holds(const Encounter *e, int elem) {
+	for (int i = 0; i < e->nfoes; ++i)
+		if (e->foes[i].kind == FOE_VIRUS && enemy_element(e->foes[i].id) == elem) return true;
+	return false;
+}
 
 /* What each virus family the area's plain random battles can hold at
  * `depth` is weak to, as they field it (a bit per ELEM_* in weak[family]):
@@ -429,8 +479,14 @@ static void weak_kinds_here(int depth, int biome, uint16_t weak[64]) {
 static bool original_encounter(int depth, int biome, int kind, Encounter *e) {
 	/* its thirds of the battles from the shared area, where one fits the act */
 	int thirds = 0, other = shares_with(biome, &thirds);
-	if (other >= 0 && rng_range(0, 2) < thirds && from_formations(depth, other, kind, e)) return true;
-	return from_formations(depth, biome, kind, e);
+	const Encounter blank = *e;
+	if (other >= 0 && rng_range(0, 2) < thirds && from_formations(depth, other, kind, e) && (!loot_lure || loot_holds(e, loot_lure))) return true;
+	if (loot_lure) *e = blank;
+	if (!from_formations(depth, biome, kind, e)) return false;
+	/* (a program's lure: the shared area's where its own hold none of the element) */
+	Encounter t = blank;
+	if (loot_lure && other >= 0 && !loot_holds(e, loot_lure) && from_formations(depth, other, kind, &t) && loot_holds(&t, loot_lure)) *e = t;
+	return true;
 }
 
 /* Whether formation `f` is one of BN6's own random battles a Server never
@@ -466,7 +522,6 @@ static bool from_formations(int depth, int biome, int kind, Encounter *e) {
 	int n = formations_of(biome, &list);
 	if (!n) return false;
 	bool challenge = encounter_challenge(kind), easy = kind == ENC_EASY || kind == ENC_FIRST || (kind == ENC_NORMAL && (run.helpers & HELP_GENTLE));
-	int allowed = loot_stage_allowed(depth);
 	int target = pacing_virus_version(depth, challenge);
 	bool rare = pacing_rare(depth, rng_range(0, 99));
 	/* from the fourth act a challenge may meet one of the area's SP navis,
@@ -476,21 +531,11 @@ static bool from_formations(int depth, int biome, int kind, Encounter *e) {
 		return true;
 	static int8_t fit[MAX_FIT];
 	PacingBand band = pacing_band(depth, challenge, easy);
-	int total = 0;
 	/* an opening battle sets out two viruses at most, the run's first one,
 	 * where the area has such battles */
 	static const int8_t tries[3][3] = { { 9, 0, 0 }, { 2, 9, 0 }, { 1, 2, 9 } };
-	const int8_t *most = tries[kind == ENC_FIRST ? 2 : easy ? 1 : 0];
-	for (int t = 0; t < 3 && most[t] && !total; ++t) {
-		PacingBand b = band;
-		for (int widen = 0; widen < 4 && !total; ++widen) {
-			int allow = widen == 3 ? 3 : allowed;   /* an area of late viruses only */
-			/* not the last battle again, unless nothing else fits */
-			total = weigh(list, n, depth, target, b, allow, biome == last_biome ? last_pick : -1, most[t], fit);
-			if (!total) total = weigh(list, n, depth, target, b, allow, -1, most[t], fit);
-			b = pacing_band_wider(b);
-		}
-	}
+	const Search from = { list, n, depth, target, band, loot_stage_allowed(depth), .skip = biome == last_biome ? last_pick : -1 };
+	int total = gather(&from, tries[kind == ENC_FIRST ? 2 : easy ? 1 : 0], fit);
 	if (!total) return false;
 	/* none of the last two battles' virus families where another battle
 	 * fits (a Server's pair came back two fights after it, and planes flew
@@ -539,15 +584,15 @@ static bool from_formations(int depth, int biome, int kind, Encounter *e) {
 }
 
 /* The run's first battle: the formation's first virus alone (the areas'
- * own battles all bring two or more) */
+ * own battles all bring two or more), its first of a lured element */
 static void first_alone(Encounter *e) {
-	int n = 0;
-	bool kept = false;
+	int n = 0, keep = -1;
 	for (int i = 0; i < e->nfoes; ++i) {
-		if (e->foes[i].kind == FOE_VIRUS && kept) continue;
-		kept |= e->foes[i].kind == FOE_VIRUS;
-		e->foes[n++] = e->foes[i];
+		if (e->foes[i].kind != FOE_VIRUS) continue;
+		if (keep < 0 || (loot_lure && enemy_element(e->foes[keep].id) != loot_lure && enemy_element(e->foes[i].id) == loot_lure)) keep = i;
 	}
+	for (int i = 0; i < e->nfoes; ++i)
+		if (e->foes[i].kind != FOE_VIRUS || i == keep) e->foes[n++] = e->foes[i];
 	for (int i = n; i < e->nfoes; ++i) e->foes[i].id = -1;
 	e->nfoes = n;
 }
@@ -741,6 +786,8 @@ int roll_chip(int depth, int bonus_tier, char *code) {
 static int md_zenny(int param, int depth) {
 	return param == 0 ? econ_payout(ECON_GREEN, depth, rng_range(0, 8)) : econ_payout(ECON_BLUE, depth, 0);
 }
+
+int loot_green_zenny(int depth) { return md_zenny(0, depth); }
 
 /* A find's chip of bonus tier `bonus` (roll_chip), leaned: a share of
  * them, where the run holds a Soul, of its kind, of the tier rolled

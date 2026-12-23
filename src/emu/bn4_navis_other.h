@@ -116,4 +116,11 @@
 #define BN4_BASS_PANELS   0x080C4C34u /* a free panel of his side at random by the masks in r2 and r3 (wanted 0, refused 0x20 or
                                        * 0x08000020: BN4_PANEL_FLAGS' side bit, an occupant's) and his own grid at his +0x60 */
 
+/* MegaMan in the field, his colours in the order of BN6's (BN6_LOOK_FIELD_PALS; docs/rom/bn4.md, MegaMan in the field): the
+ * frames of him in the air the jack-in takes (src/director/jack_in_diver.c) */
+#define BN4_OW_MEGAMAN    0x40        /* sprite list 6 */
+#define BN4_OW_ANIM_FALLS 0x3A        /* ... head over heels: tucked, stretched out, kicking (3 frames, 8 long, looping) */
+#define BN4_OW_ANIM_LEAPS 0x48        /* ... + 0-3, in mid-leap, arms flung wide, four ways (1 frame) */
+#define BN4_OW_ANIM_HOPS  0x6E        /* ... a hop toward the eye: off the ground, arms out (2 frames) */
+
 #endif

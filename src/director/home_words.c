@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "bracket.h"
+#include "camp.h"
 #include "fork_words.h"
 #include "guardians.h"
 #include "net.h"
@@ -37,7 +38,14 @@ const char *home_words(const char *beaten, int ways, bool sealed, bool route) {
 	else if (ways == 3) snprintf(words + k, sizeof words - k, "|@M Three ways open this time!");
 	k = strlen(words);
 	if (sealed) snprintf(words + k, sizeof words - k, "|@M And something dark,sealed off...");
+	k = strlen(words);
+	/* (the other MegaMan, whom Lan has promised to bring home) */
+	if (camp_story_asks()) snprintf(words + k, sizeof words - k, "|@M ...Where's he going to sleep?|@L Who?|@M ...Me.");
 	return words;
+}
+
+void home_words_said(void) {
+	if (camp_story_asks()) camp_story_asked();
 }
 
 const char *home_missed_words(void) { return "@M Lan,remember that barrier?|@M What was behind it...?"; }

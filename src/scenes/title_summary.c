@@ -1,4 +1,4 @@
-/* title_summary.h. Reworked two-tab PET summary (docs/engine/summary-screens.md):
+/* game.h's title_summary_*. Reworked two-tab PET summary (docs/engine/summary-screens.md):
  * RESULT showcases the Cause of Defeat (or Victory) with a visual culprit slot
  * (guardian mugshot or 1:1 fatal battle snapshot), fight kind, bold culprit
  * name, area and remaining HP bar, followed by a compact 3-column telemetry
@@ -6,8 +6,6 @@
  * shows Library and Best cards, new unlocks (or run loadout when none) and
  * the next goal with the run's seed on its tag bar. L/R flip tabs freely and
  * A/START step RESULT -> RECORDS -> close. Drawing changes nothing. */
-#include "title_summary.h"
-
 #include <stdio.h>
 #include <string.h>
 
@@ -80,6 +78,7 @@ static struct {
 	bool records;
 	EmblemNotice emblem;
 	int t;
+	int past;     /* layers the best has run on past what it was (title_summary_run_on) */
 	SDL_Texture *snap_tex;
 	bool snap_ready;
 } U;
@@ -367,13 +366,17 @@ static void navigator_note_draw(int x0, int y0) {
 
 /* ---- Page 1: RECORDS ---- */
 
+static void best_words(char *out, size_t n) {
+	int layer = title_dive ? title_dive
+		: run_reached() > profile.best_depth && !profile_run_seeded() ? run_reached() : profile.best_depth;
+	summary_layer(out, n, layer + U.past);
+}
+
 static void records_cards_draw(int x0, int y0) {
 	char lv[24], bv[24];
 	int added = title_dive ? 0 : meta_library_new();
 	summary_library(lv, sizeof lv, meta_library_count(-1), added);
-	int layer = title_dive ? title_dive
-		: run_reached() > profile.best_depth && !profile_run_seeded() ? run_reached() : profile.best_depth;
-	summary_layer(bv, sizeof bv, layer);
+	best_words(bv, sizeof bv);
 	int x = x0 + BOX_X, y = y0 + CARD_Y;
 	stat_cell_draw(x, y, CARD_W, CARD_H, summary_text(SM_LIBRARY), lv, added > 0);
 	stat_cell_draw(x + CARD_W + CARD_GAP, y, BOX_W - CARD_W - CARD_GAP, CARD_H, summary_text(title_dive ? SM_WEEK : SM_BEST), bv,
@@ -445,6 +448,19 @@ void title_summary_draw(int x0, int y0) {
 		records_note_draw(x0, y0);
 	}
 	look_fade_in(x0, y0, CORE_W, CORE_H, U.t);
+}
+
+void title_summary_run_on(int past) { U.past = past; }
+
+/* (where stat_cell_draw has it, over whatever has gone dark: redder the
+ * farther it has run, its shade gone with the panel) */
+void title_summary_best_draw(int x0, int y0) {
+	enum { INSET_X = 5, INSET_Y = 8, REDDEST = 40, DARK = 10 };
+	char bv[24];
+	int red = U.past < REDDEST ? U.past : REDDEST, left = U.past < DARK ? DARK - U.past : 0;
+	best_words(bv, sizeof bv);
+	look_text(x0 + BOX_X + CARD_W + CARD_GAP + INSET_X, y0 + CARD_Y + INSET_Y, bv,
+		rgba(247 + 8 * red / REDDEST, 255 - 119 * red / REDDEST, 247 - 127 * red / REDDEST, 255), rgba(0, 74 * left / DARK, 41 * left / DARK, 255), TEXT_LEFT);
 }
 
 /* The summary in the state's words (capture.c's state; tests/scenarios

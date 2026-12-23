@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Small handhelds"
 description: "The owner's rule that no handheld is dropped for being old or small: what the PSP and the New 3DS leave out (`src/core/lean.h`), the PSP's 51 MB, and what a new feature is held to."
 tags: [engine, emulation, platforms]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:45:00Z }
 ---
 
 # Small handhelds
@@ -30,6 +30,8 @@ the machine.
 | --- | --- | --- | --- | --- |
 | `LEAN_FEW_SPARKS` | yes | yes | Half the motes, bubbles, streaks and light bands in the garden's games and a Virus's evolution. A guardian's shadow has two steps | Time while they are on screen |
 | `LEAN_TWO_LOOKS` | yes | yes | A [Glitch layer](../../game/glitch-layer.md) turns between two looks, not three | A second of a New 3DS's making of the layer, some 20 of a PSP's |
+| `LEAN_COARSE_LIGHT` | yes | yes | On [the way into the Net](../../world/home/jack-in.md) the circuits and the light around MegaMan are drawn in blocks of two to eight pixels, and half as many of him trail behind. In [Dr. Hikari's scenes](../../game/base-camp.md) the light on the lab and on Lan's dark room is worked out once for eight pixels, and a torn display shows each row twice | [The PSP's time](#the-psps-time), not measured apart from the rest there |
+| `LEAN_FEW_AREAS_SEEN` | yes | | He falls past one won area on the way in, not two, and past two areas at [the short net's end](../../game/base-camp.md), not five. No picture of an area is kept at half its size as well | 2 MB on the way in, 4 MB in the fall |
 | `LEAN_NO_DS_SOUND` | yes | | [BN5's songs and sounds](../../multirom/music.md) come from BN6's own sound engine, not the DS's | 1.8 MB, 2.4 to 3.5 ms a frame |
 | `LEAN_FILM_FROM_CARD` | yes | | [The TV's opening](../../world/home/town-remembers.md#the-living-room-tv) is read from the memory stick | 408 KB |
 | `LEAN_ONE_AREA` | yes | yes | One area's learned maps are kept, others learned again on a return | About 2 MB an area |
@@ -57,6 +59,7 @@ that the game had outgrown the PSP: held to 51, `dev`'s build of 22 December
 | ... of it the three games | 24,576 |
 | ... the most held by the autopilot, three layers and a guardian's battle | 31,527 |
 | ... the most held in a new game, its CONTINUE and the whole [keynote](../../game/keynote.md), 1,300 of it the test's own script | 33,895 |
+| ... the most held in [Dr. Hikari's scenes](../../game/base-camp.md): the opening into layer 1, the first way home, the short net's end | 32,696 |
 
 Most of what was won leaves nothing out:
 
@@ -68,15 +71,46 @@ Most of what was won leaves nothing out:
   less. Its translator is compiled for size (what it writes is the same),
   a colour table the engine never asks for is gone, its sound ring holds an
   eighth of a second.
-- **Pages in what is never read** (`src/core/rom_spare.c`), 4.5 MB less of
+- **Pages in what is never read** (`src/core/rom_spare.c`), 4.1 MB less of
   the heap. gpSP copies a 32 KB page of the ROM before the engine writes
-  it. The first 145 copies go where BN5's prepared view is empty and where
+  it. The first 131 copies go where BN5's prepared view is empty and where
   BN4 keeps what this game has no use for: its story's text, its menus'
-  pictures, its towns and the people walking in them. Two runs of every
+  pictures, its towns and the people walking in them, but for what
+  [Dr. Hikari's scenes](../../game/base-camp.md) and the ROMs screen show of
+  it (a control room, MegaMan in the air, its title). Two runs of every
   scenario marked each 4 KB read of BN4's view, once with Red Sun and once
   with Blue Moon, and none of these pages was ever read. A developer's
   build on any other system writes over all of them as the core starts, so
   a feature that comes to want one fails on a computer first.
+
+## The PSP's time
+
+A frame has 16.7 ms. PPSSPP counts about one cycle for each instruction and
+nothing for a wait on memory, so a PSP takes longer than these figures. On
+23 December 2026 the story's scenes were timed there piece by piece, in
+milliseconds a frame:
+
+| | Before | Since |
+| --- | --- | --- |
+| The light on the lab | 23 to 25 | 3.5 to 6 |
+| The display as it's torn | 20 to 22 | 9 to 10 |
+| Lan's room before dawn | 10 to 16.5 | 5.6 to 8 |
+| The way into the Net | 31 to 42 | 14 to 17 |
+| BN6's frame where nobody sees its picture | 9 to 11 | 4 to 6 |
+
+Part of it is `LEAN_COARSE_LIGHT`. The rest is the same picture for less, on
+every machine: a light worked out once a frame and not once a pixel, a colour
+next to its like not worked out again, no evening's shade under a scene that
+lights the room itself. And gpSP draws no picture where nobody sees it: a
+frame [played to catch up](../frame-pacing.md), the way into the Net, a batch
+of [fast forward](fast-forward.md).
+
+The opening from the lab to layer 1 took 281 seconds, at 34.9 frames a
+second, and its sound ran dry for 46.7 of them. It takes 140 now, at 59.5
+frames a second, with 0.4 seconds of silence in 49 short gaps. The first
+way home plays at 59.0 instead of 53.3, the short net's end at 60 as before.
+What is left there is the making of a layer: nearly all of the first way
+home's 4.3 silent seconds (13.1 before).
 
 ## What a new feature is held to
 
@@ -84,6 +118,9 @@ Most of what was won leaves nothing out:
   program, `frame_log = on` the heap's use, its most and the stack's rest,
   a line a second in `log.txt`. An allocation that found no room is a line
   of its own there: `psp: no room in the heap for N bytes`.
+- Time counts like room. `frame_log = on` splits a frame into its parts, and
+  a new drawing over the whole picture wants under 6 ms on a PSP. Nothing is
+  drawn for a frame nobody sees (`P.skip_present` without `P.blend`).
 - PPSSPP gives 5 MB more than a PSP. The heap's "at most" has to stay
   5,120 KB under the size the log's first line names.
 - Before a gate, look for the same thing at less: read from the memory

@@ -397,6 +397,7 @@ bool meta_beast_open(void) { return (profile.beast & BEAST_OPEN) || beast_earned
 int meta_helpers_shown(void) { return meta_beast_open() ? HELPERS : HELPER_BEAST; }
 
 
+#define ENDLESS_OPENED "the endless net"
 static const char *said[6];
 static uint16_t marks_new;
 static char lines[6][48];
@@ -633,7 +634,7 @@ void meta_run_over(bool won) {
 	} else if (profile.lab_sent && data == 1) say("%s", "battle data on 1 family");
 	else if (profile.lab_sent && data) say("battle data on %d families", data);
 	/* the endless net, once a short one is won */
-	if (won && run.mode == RUN_SHORT && !meta_endless_open()) { say("%s", "the endless net"); profile.setup_new |= SETUP_NEW_NET; }
+	if (won && run.mode == RUN_SHORT && !meta_endless_open()) { say("%s", ENDLESS_OPENED); profile.setup_new |= SETUP_NEW_NET; }
 	if (won && run.mode == RUN_SHORT) {
 		++profile.short_wins;
 		achievement_win(run.folder, run.clock, run.threat);
@@ -671,6 +672,12 @@ void meta_run_over(bool won) {
 }
 
 uint16_t meta_marks_new(void) { return marks_new; }
+
+void meta_endless_unsaid(void) {
+	int kept = 0;
+	for (int i = 0; i < nsaid; ++i) if (strcmp(said[i], ENDLESS_OPENED)) said[kept++] = said[i];
+	nsaid = kept;
+}
 
 void meta_run_quiet(void) {
 	nsaid = 0;

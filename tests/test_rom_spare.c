@@ -23,6 +23,19 @@ static size_t count(const uint8_t *view, uint32_t from, uint32_t to, uint8_t wha
 	return n;
 }
 
+/* What the story shows of BN4: each edition's title on its cartridge (its
+ * colours, tiles and map one after the other), the control room in the
+ * night crew's lab, MegaMan as he falls into the Net */
+static void shown(const uint8_t *four) {
+	static const char *const code[] = { "B4WE", "B4BE", "B4WJ", "B4BJ" };
+	for (size_t k = 0; k < sizeof code / sizeof *code; ++k) {
+		const XRomLayout *x = xrom_edition(code[k]);
+		CHECK(x && x->title.pal < x->title.map && !count(four, x->title.pal, x->title.map + 32 * 20 * 2, SPOILED), "a page over %s's title", code[k]);
+	}
+	CHECK(!count(four, 0x573440, 0x577698, SPOILED), "a page over NAXA's control room");
+	CHECK(!count(four, 0x450E50, 0x465D48, SPOILED), "a page over MegaMan");
+}
+
 /* Every page of BN5's is empty, none holds a byte the cartridge fills, not
  * even one it fills with zeros; BN4's are those rom_spare.c names. */
 static void pages(uint8_t *five, uint8_t *four, uint8_t *chunk) {
@@ -41,10 +54,11 @@ static void pages(uint8_t *five, uint8_t *four, uint8_t *chunk) {
 	CHECK(!rom_spare_page(), "a page left after all were taken");
 	CHECK(five[lone] == KEPT, "a page over a byte that is not empty");
 	size_t of5 = count(five, 0, ROM_SIZE, SPOILED), of4 = count(four, 0, ROM_SIZE, SPOILED);
-	CHECK(of5 % ROM_SPARE_PAGE == 0 && of5 >= 73u * ROM_SPARE_PAGE, "%zu bytes of BN5's in its pages", of5);
-	CHECK(of4 == 72u * ROM_SPARE_PAGE, "%zu bytes of BN4's in its pages", of4);
+	CHECK(of5 % ROM_SPARE_PAGE == 0 && of5 >= 65u * ROM_SPARE_PAGE, "%zu bytes of BN5's in its pages", of5);
+	CHECK(of4 == 66u * ROM_SPARE_PAGE, "%zu bytes of BN4's in its pages", of4);
 	CHECK(!count(five, BN5_DS_SONGS, BN5_DS_SEQ_END, SPOILED) && !count(five, BN5_DS_SAMPLES, BN5_DS_SAMPLES_END, SPOILED) &&
 		!count(five, BN5_CHIP_RECORDS, BN5_CHIP_RECORDS + BN5_CHIPS * BN5_DS_VIEW_CHIP_SIZE, SPOILED), "a page over BN5's songs, samples or records");
+	shown(four);
 	/* the whole cartridge read again: no piece of it lands in a page */
 	DsSource *src = rom_ds_source(&rom_ds_us);
 	CHECK(src, "no memory for the cartridge's sound");

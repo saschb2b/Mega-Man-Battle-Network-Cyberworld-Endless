@@ -17,9 +17,10 @@
       Navi waits at the end of every act, and the run ends when MegaMan is deleted.
     </p>
     <p>
-      You need your own copy of Mega Man Battle Network 6: Cybeast Gregar (USA) as an unmodified
-      .gba file. No game data is included. This is an unofficial fan project, not affiliated with
-      or endorsed by Capcom.
+      You need your own copies of Mega Man Battle Network 6: Cybeast Gregar (.gba), Battle
+      Network 5: Double Team DS (.nds) and Battle Network 4: Red Sun or Blue Moon (.gba),
+      unmodified, from the USA or Japan. No game data is included. This is an unofficial fan
+      project, not affiliated with or endorsed by Capcom.
     </p>
   </description>
   <launchable type="desktop-id">io.github.saschb2b.Mega-Man-Battle-Network-Cyberworld-Endless.desktop</launchable>

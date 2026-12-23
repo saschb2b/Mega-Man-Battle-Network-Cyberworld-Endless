@@ -188,21 +188,16 @@ body:not(.playing) .hints, .touch-play .hints, .touch-play > .console > #app > .
 @container player (max-width: 350px) { .hints span:nth-child(n+4) { display: none; } }
 @media (pointer: coarse) { .hints, .menu-btn kbd, .menu-foot { display: none; } }
 
-/* The cartridge slots follow the game's launcher (src/launcher/):
- * an open spot until the ROM is in, then the cartridge, its label in its
- * game's colours with the game's face, drawn from the ROM by app.js (never
- * a file of the site). All three slots must be filled. */
-.carts { display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: calc(3 * var(--px, 3px)); }
-.cart.main { --k: max(1.5px, calc(0.88 * var(--px, 3px))); }
-.cart.extra { --k: max(1.2px, calc(0.64 * var(--px, 3px))); }
-@media (max-width: 500px) {
-	.cart.main { flex-basis: 100%; --k: 1.8px; }
-	.cart.extra { --k: 1.25px; }
-	.cart.extra .caption:lang(ja) { min-height: 2.4em; }
-	.carts .cart { padding: 4px; }
-	.carts .cart .spot .need { font-size: 10px; }
-}
+/* The slots follow the game's launcher (src/launcher/launcher_cart.c): an
+ * open spot in the shape of what goes in it until the ROM is in, then the
+ * cartridge, BN5's a DS card, its label the game's own title, drawn from
+ * the ROM by app.js (never a file of the site). All three must be filled.
+ * Lengths are the picture's pixels, --k each, whole ones where the browser
+ * can round. --w is the shell's width, its shadow two pixels more. */
+.carts { --k: max(1.5px, calc(0.8 * var(--px, 3px))); display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: calc(3 * var(--px, 3px)); }
+@supports (width: round(down, 1px, 1px)) { .carts { --k: max(1.5px, round(down, 0.8 * var(--px, 3px), 0.5px)); } }
 .cart {
+	--w: 92;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -214,37 +209,51 @@ body:not(.playing) .hints, .touch-play .hints, .touch-play > .console > #app > .
 	font: inherit;
 	cursor: pointer;
 }
-.cart .spot, .cart .shell { position: relative; width: calc(92 * var(--k)); height: calc(58 * var(--k)); background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
-.cart .spot {
-	display: grid;
-	place-content: center;
-	justify-items: center;
-	gap: calc(2 * var(--k));
-	background-image: url(../assets/ui/cart-spot.png);
+.cart.card { --w: 53; min-width: calc(80 * var(--k)); }
+.cart .spot, .cart .shell {
+	position: relative;
+	width: calc((var(--w) + 2) * var(--k));
+	height: calc(59 * var(--k));
+	margin: 0 calc(-2 * var(--k)) calc(4 * var(--k)) 0;
+	background: 0 0 / 100% 100% no-repeat;
+	image-rendering: pixelated;
 }
-.cart:hover .spot, .cart:focus-visible .spot { background-image: url(../assets/ui/cart-spot-on.png); }
-.cart .spot b { font: 700 calc(11 * var(--k))/0.8 var(--caps); color: #6bdeff; }
-.cart .spot .big { font: 700 calc(13 * var(--k))/1 var(--caps); color: #6bdeff; text-shadow: var(--k) var(--k) 0 #00314a; }
-.cart .spot .need { font: 700 calc(4.5 * var(--k))/1 var(--caps); color: var(--orange); text-transform: uppercase; }
-.cart:hover .spot b, .cart:focus-visible .spot b, .cart:hover .spot .need, .cart:focus-visible .spot .need { color: var(--gold); }
-.cart .shell { display: none; background-image: url(../assets/ui/cart-bn6.png); }
-#cart-bn5 .shell { background-image: url(../assets/ui/cart-bn5.png); }
-#cart-bn4 .shell { background-image: url(../assets/ui/cart-bn4.png); }
-#cart-bn4.blue-moon .shell { background-image: url(../assets/ui/cart-bn4-blue.png); }
+.cart .spot { background-image: url(../assets/ui/cart-pak-spot.png); }
+.cart.card .spot { background-image: url(../assets/ui/cart-card-spot.png); }
+.cart:hover .spot, .cart:focus-visible .spot { background-image: url(../assets/ui/cart-pak-spot-on.png); }
+.cart.card:hover .spot, .cart.card:focus-visible .spot { background-image: url(../assets/ui/cart-card-spot-on.png); }
+.cart .shell { display: none; background-image: url(../assets/ui/cart-pak.png); }
+.cart.card .shell { background-image: url(../assets/ui/cart-card.png); }
 .cart.in .spot { display: none; }
-.cart.in .shell { display: block; }
+.cart.in .shell { display: block; animation: put-in 0.17s ease-out; }
+@keyframes put-in { from { translate: 0 calc(-14 * var(--k)); } }
+.cart canvas { position: absolute; left: calc(11 * var(--k)); top: calc(12 * var(--k)); width: calc(70 * var(--k)); height: calc(36 * var(--k)); image-rendering: pixelated; }
+.cart.card canvas { left: calc(4 * var(--k)); top: calc(13 * var(--k)); width: calc(45 * var(--k)); height: calc(37 * var(--k)); }
+.cart b, .cart .big, .cart .need, .cart .ready { position: absolute; left: calc(var(--w) / 2 * var(--k)); translate: -50% 0; font: 700 calc(13 * var(--k))/1 var(--caps); color: #6bdeff; white-space: nowrap; }
+.cart b { top: calc(9 * var(--k)); font-size: calc(11 * var(--k)); }
+/* (the bold cut's 4 reads as a 9) */
+.cart .big { top: calc(22 * var(--k)); font-size: calc(16 * var(--k)); font-weight: 400; text-shadow: var(--k) var(--k) 0 #00314a; }
+/* the plate at the foot: what is needed, or that it is in */
+.cart .need, .cart .ready { top: calc(51 * var(--k)); padding: calc(2.6 * var(--k)) calc(3 * var(--k)) calc(2 * var(--k)); font-size: calc(6.4 * var(--k)); text-transform: uppercase; }
+.cart .need { background: #0a3a50; color: var(--gold); }
+.cart .ready { background: #108c52; color: var(--white); }
+.cart .ready::before { content: "\2713\00a0"; }
+.cart:hover .spot b, .cart:focus-visible .spot b, .cart:hover .spot .big, .cart:focus-visible .spot .big { color: var(--gold); }
 .cart:focus-visible { outline: none; }
 .cart.in:focus-visible .shell, .cart.in:hover .shell { outline: var(--k) solid var(--gold); outline-offset: calc(2 * var(--k)); }
-/* the face's window on the label (34 x 34 of the mugshot's 40 x 48, its shoulders cut) */
-.cart .face { position: absolute; left: calc(8 * var(--k)); top: calc(11 * var(--k)); width: calc(34 * var(--k)); height: calc(34 * var(--k)); overflow: hidden; }
-.cart .face canvas { position: absolute; left: calc(-3 * var(--k)); top: calc(-5 * var(--k)); width: calc(40 * var(--k)); height: calc(48 * var(--k)); image-rendering: pixelated; }
-.cart .game, .cart .sub { position: absolute; left: calc(45 * var(--k)); width: calc(39 * var(--k)); text-align: center; color: var(--white); text-shadow: var(--k) var(--k) 0 #00314a; }
-.cart .game { top: calc(11 * var(--k)); font: 700 calc(13 * var(--k))/1 var(--caps); }
-.cart .sub { top: calc(32 * var(--k)); font: 700 calc(5 * var(--k))/1 var(--caps); text-transform: uppercase; }
-.cart .ready { position: absolute; right: calc(3 * var(--k)); bottom: var(--k); padding: calc(1.3 * var(--k)) calc(2 * var(--k)) calc(0.7 * var(--k)); background: #108c52; font: 700 calc(4.3 * var(--k))/1 var(--caps); text-transform: uppercase; }
-.cart .ready::before { content: "\2713\00a0"; }
-.cart .caption { max-width: calc(92 * var(--k)); font: 700 max(12px, calc(4.8 * var(--k)))/1.2 var(--pixel); color: #bedcea; }
+.cart .caption { max-width: calc(92 * var(--k)); font: 600 max(13px, calc(5 * var(--k)))/1.25 var(--body); color: #bedcea; }
+.cart .caption:lang(ja) { word-break: keep-all; }
 .cart.in .caption { color: var(--white); }
+/* a phone: BN6 over the other two */
+@media (max-width: 500px) {
+	.carts { --k: 1.75px; }
+	.cart { padding: 4px; }
+	#cart-bn6 { margin-inline: 20%; }
+	.cart.card { min-width: 0; }
+	.cart.card .caption { max-width: calc(62 * var(--k)); }
+	@supports (width: round(down, 1px, 1px)) { .carts { --k: min(2px, round(down, (100vw - 60px) / 165, 0.25px)); } }
+}
+@media (prefers-reduced-motion: reduce) { .cart.in .shell { animation: none; } }
 
 /* ---- plates: the PET's menu, flat on the left, slanted on the right ---- */
 

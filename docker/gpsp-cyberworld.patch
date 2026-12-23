@@ -75,10 +75,10 @@ index 923d962..624c23e 100644
      block_data_position++;
 diff --git a/cw.c b/cw.c
 new file mode 100644
-index 0000000..bcbdbb3
+index 0000000..37711d9
 --- /dev/null
 +++ b/cw.c
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,38 @@
 +/* cw.h: Cyberworld Endless's additions to gpSP (GPL-2.0 as gpSP) */
 +#include "common.h"
 +#include "cw.h"
@@ -86,7 +86,6 @@ index 0000000..bcbdbb3
 +bool cw_mode;
 +uint8_t *cw_rom_pages[CW_PAGES];
 +bool (*cw_hooked)(uint32_t pc);
-+bool cw_unshown;
 +#ifdef USE_XBGR1555_FORMAT
 +const bool cw_bgr555 = true;
 +#else
@@ -120,10 +119,10 @@ index 0000000..bcbdbb3
 +}
 diff --git a/cw.h b/cw.h
 new file mode 100644
-index 0000000..88b3311
+index 0000000..26751fe
 --- /dev/null
 +++ b/cw.h
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,35 @@
 +/* Cyberworld Endless's additions to gpSP (the game's docker/gpsp-cyberworld.patch,
 + * GPL-2.0 as gpSP), included by gpSP and by the game alike: the ROM taken
 + * from the game's own pages, and hooks the translator calls out to at
@@ -147,9 +146,6 @@ index 0000000..88b3311
 + * hooks changed, between frames */
 +void cw_flush(void);
 +
-+/* A frame that is not to be drawn, set before retro_run and left as it is:
-+ * the game runs the same, the picture stays the one before */
-+extern bool cw_unshown;
 +/* The picture's pixels are the GBA's own, five bits a channel with red in
 + * the low ones (USE_XBGR1555_FORMAT), else RGB565 */
 +extern const bool cw_bgr555;
@@ -240,7 +236,7 @@ index 625f46e..baf8b6b 100644
  
  /* RFU Multiplayer config, do not mess around too much with it */
 diff --git a/libretro/libretro.c b/libretro/libretro.c
-index ed2a7d2..1250bb7 100644
+index ed2a7d2..ec1bda5 100644
 --- a/libretro/libretro.c
 +++ b/libretro/libretro.c
 @@ -13,7 +13,7 @@
@@ -293,16 +289,6 @@ index ed2a7d2..1250bb7 100644
     {
        error_msg("Not enough memory to allocate the ROM buffer.");
        return false;
-@@ -1435,6 +1432,9 @@ void retro_run(void)
-       }
-    }
- 
-+   if (cw_unshown)
-+      skip_next_frame = 1;
-+
-    /* If frameskip settings have changed, update
-     * frontend audio latency */
-    if (update_audio_latency)
 diff --git a/mips/mips_emit.h b/mips/mips_emit.h
 index 61e02da..043bf29 100644
 --- a/mips/mips_emit.h

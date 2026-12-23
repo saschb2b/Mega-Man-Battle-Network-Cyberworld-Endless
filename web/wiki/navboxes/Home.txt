@@ -6,4 +6,4 @@ page: Home
 Places | 場所
   Home, Central_Town, Lan's_HP, Virus_Den, Home_shop, Real_world, Nest
 Related | 関連
-  Jobs, Rumors, Net_Square, Second_screen, Colours
+  Lan's_friends, Story, Jobs, Rumors, Net_Square, Second_screen, Colours

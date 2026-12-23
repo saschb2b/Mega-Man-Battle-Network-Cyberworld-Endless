@@ -12,15 +12,14 @@ signed title.
   you start a game: the game then has a title's whole memory. Opened from
   the Album, the Menu runs it as an applet, with less; `log.txt`'s first
   line says which, and how much it had.
-- The ROM, Mega Man Battle Network 6: Cybeast Gregar, goes in
-  `sdmc:/switch/cyberworld-endless/rom/`, or stays where Switch players
-  keep GBA games (`sdmc:/roms/gba`, `sdmc:/roms`, `sdmc:/gba`). Any file
-  name works: the game reads the header and checks the contents.
-- Mega Man Battle Network 5: Double Team DS and Mega Man Battle
-  Network 4: Red Sun or Blue Moon are required too. Each of the three can
-  be the USA or the Japanese version.
-  Put them beside BN6's ROM or in any of those folders. Their nets join the runs as on every other system
-  (docs/GUIDE.md, What you need).
+- The three ROMs, Mega Man Battle Network 6: Cybeast Gregar, Battle
+  Network 5: Double Team DS and Battle Network 4: Red Sun or Blue Moon, each
+  the USA or the Japanese version, go in
+  `sdmc:/switch/cyberworld-endless/rom/`, or stay where Switch players keep
+  GBA and DS games (`sdmc:/roms/gba`, `sdmc:/roms/nds`, `sdmc:/roms`,
+  `sdmc:/gba`, `sdmc:/nds`). Any file name works: the game reads the header
+  and checks the contents. All three nets join the runs as on every other
+  system (docs/GUIDE.md, What you need).
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `sdmc:/switch/cyberworld-endless/`.
 - The GBA's buttons are on the Switch's buttons of the same names: A, B,

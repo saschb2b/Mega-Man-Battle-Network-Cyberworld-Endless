@@ -478,8 +478,8 @@ static void l_keys(bool pressed) {
 	}
 	if (pressed && can_l) {
 		l_taken();
-		/* (the arrow shows through the words and a few seconds after) */
-		if (talk_start(status_words(), FACE_MEGAMAN)) {
+		/* (the arrow shows through the words and a few seconds after; BN6's Humor's or Poem's where the board has them) */
+		if (programs_talk() || talk_start(status_words(), FACE_MEGAMAN)) {
 			D.arrow_pending = true;
 			cinema_arrow(way_last(), 600);
 		}
@@ -577,6 +577,7 @@ static uint32_t field_keys(uint32_t keys, bool a_pressed, bool pressed, bool r_p
 }
 
 uint32_t director_keys(uint32_t keys) {
+	if (camp_playing()) return camp_keys(keys);
 	keys = director_lab_after(keys);
 	keys = director_spar_after(keys);
 	keys = director_requests_after(keys);

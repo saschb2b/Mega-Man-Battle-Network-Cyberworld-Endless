@@ -2,6 +2,7 @@
 
 * [Home](overview.md) - Home in a run: Central Town and Lan's HP, the warp zone where the run's portals grow; its design, the owner's decisions, going back, jobs, the shop, a town that remembers, the Square's gate.
 * [10. AsterLand and the Cyber Academy](asterland-and-academy.md) - AsterLand and the Cyber Academy (issue #96): BN6's maps taken over (`aster_land.c`, `academy.c`), AsterLand's clerk, Request BBS and Chip Trader with the Number Trader off, class 6-1's NetBattle club.
+* [The way into the Net](jack-in.md) - Our own jack-in in place of BN6's tunnel, in its time and to its song: MegaMan rides ahead as a comet of light, takes shape out of squares of data and falls head first past the areas the run has won to Lan's HP; made of BN5 DS's cels, BN4's airborne frames and the Net's own maps, with its cues, fallback and measures.
 * [What BN6 has at home](bn6-at-home.md) - What BN6 itself has at home, verified in bn6f and Gregar: Central Town's maps, Lan's PC jacking in to Lan's HP (0x88:00), jack-in points, the Request BBS, AsterLand's Order Service, no day or night.
 * [Lan's HP after an act, the warp zone](lans-hp.md) - Lan's HP at jack-in and after each act, with a boardwalk between the pads, the courier, archive and Online Gate below and a garden shared by the two practice rooms above.
 * [11. The Net Square's gate](square-gate.md) - The Net Square's gate (epic #120): going online at BN6's white teleporter in Lan's HP, beside a Mr.Prog keeper (`lanhp.c`, `director_gate.c`), not from a menu; consent, name, servers in `network.ini`.

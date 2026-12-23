@@ -3,8 +3,7 @@ type: Design
 title: "Last one back"
 description: "Dad trusts each of Lan’s friends with a job on the deep Net. Follow the rescue drill, the cornered Navis who pay with GutsMan’s chip on every dive, and four other assignments."
 tags: [game, design, events, friends, netcafe]
-status: draft
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:35:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - resource: "Owner’s request of 21 December 2026 for friends with a purpose on a dive, each taking a part of their own side objective while MegaMan fights"
   - resource: "Owner’s decisions of 21 December 2026 on a safe club exercise, GutsMan’s opening hammer, Dad’s rescue assignment and occasional escorts on deeper layers"
@@ -27,7 +26,6 @@ sources:
 
 # Last one back
 
-In the [friendship preview](../devtools/dev-menu.md#friendship-preview),
 Dad asks Dex and GutsMan to bring lost Navis back up the Endless Net.
 Dex has won plenty of battles. Getting somebody else home safely is
 new to him. He asks Lan for a practice match.
@@ -202,7 +200,7 @@ his passenger in time and only stops for a chat.
 
 ## Why Dad calls each friend
 
-**All five pairs are playable in the friendship preview.** These
+**All five pairs are playable.** These
 assignments and conversations belong to Endless. The links below
 give the moments in the games that suggested each job.
 
@@ -218,7 +216,7 @@ remembers exactly what he said.
 
 Follow through on a confidence in [town](netcafe.md#a-place-to-go-on-an-ordinary-day).
 The operator takes Dad’s call at the end of that visit. Friends
-who already reached that point in a previous preview can start on
+who are already past that point can start on
 the Net. There’s no need to change a habit or win a game.
 
 | Which assignment | First meeting | Meet again |
@@ -235,7 +233,7 @@ still take place at an unclaimed ordinary entrance. The same exclusions
 as for [the cornered Navis](#where-they-stand) apply.
 
 Walk on or close the question to leave it open. Both replies work.
-The answer lives in the friendship preview, so a later dive can pick
+The answer lives in the friends' own file, so a later dive can pick
 up a conversation even after a loss. Another friend can start work
 in the meantime. Finishing the reunion frees the early meeting for
 the next friend. Their café greetings wait independently until the

@@ -38,7 +38,8 @@ bool director_in_town(void);
 bool director_in_hp(void);
 /* World height of the home floor for a CONTINUE or a dev placement. */
 int director_hp_height(int x, int y);
-/* Where Lan or MegaMan is at home: "Lan's HP", or the town's name. */
+/* Where Lan or MegaMan is at home: "Lan's HP", or the town's name; in a
+ * scene of the base camp, there (camp.c). */
 const char *director_place_name(void);
 /* The first older portal open in Lan's HP (docs/world/home/going-back.md): its
  * number (lanhp.h), -1 none. */
@@ -48,8 +49,10 @@ int director_older_portal(void);
 int director_route_portal(void);
 /* The town's hour at this visit (docs/world/home/time-of-day.md): 0 morning, 1
  * afternoon, 2 evening, 3 night; and the hour its picture is tinted by
- * while Lan stands on its map (0 none), `box` whether a chat box is open
+ * while Lan stands on its map (0 none; TOWN_DAWN the story's first
+ * morning, camp.h's, in his house too), `box` whether a chat box is open
  * over it (the drawing reads them: draws change nothing). */
+#define TOWN_DAWN 4
 int director_town_hour(void);
 int director_town_tint(bool *box);
 /* What is drawn into the core's own picture asks for it (emu_picture_inks,
@@ -59,6 +62,25 @@ int director_town_tint(bool *box);
  * NULL the picture); and his house's TV. */
 void director_snow_steps(uint32_t *world, int stride);
 void director_house_tv(void);
+/* The base camp's scenes (camp.h): the wall's screen and the room's light
+ * in the picture, and what is drawn over it */
+void director_camp_picture(void);
+void director_draw_camp(void);
+bool director_camp_lights(void);   /* whether every pixel of the map is that picture's own */
+/* The way into the Net in the place of BN6's tunnel (jack_in.c), as long as
+ * that is under way; and how the game's next frame is to run: covered by it
+ * (emu.h's EMU_FRAME_COVERED) or 0 */
+void director_jack_in_picture(void);
+unsigned director_frame_how(void);
+bool director_in_camp(void);   /* that picture is what shows: a scene under way, or Lan's room in the morning after it */
+extern int director_dev_story;   /* --dev story=N: its scene N as the run begins; 99 the story as a run of the title's has it */
+extern int director_dev_told;    /* --dev storytold=N: scenes told before, bits by their numbers (2 the opening) */
+/* A deletion's scene waits for the game to be booted again (GAME OVER left
+ * it on its own title), and begins once it is; the game's scene left: a
+ * scene under way there ends untold. */
+bool director_camp_boots(void);
+void director_camp_booted(void);
+void director_camp_shut(void);
 /* The ways lit at home (Lan's HP's portals, docs/world/home/): each one's area,
  * its guardian (0 none: a trip back), and whether it goes back to an area
  * won; at most `most`, how many. */
@@ -177,6 +199,10 @@ uint32_t director_lab_edit_keys(uint32_t keys);
  * frames in place of the director's own update, what is drawn over the picture; and its end, all put back (none on: nothing) */
 bool director_keynote_on(void);
 bool director_keynote_shown(void);   /* ... and the picture is the hall's, not the game's own on its way into the dark */
+/* The row under START's hint in the picture's corner, there and in a scene
+ * at the base camp, else 0: fast forward's mark goes under it */
+int director_keynote_hint(void);
+int director_camp_hint(void);
 uint32_t director_keynote_keys(uint32_t keys);
 void director_keynote_frame(void);
 void director_keynote_draw(void);
@@ -197,8 +223,9 @@ uint32_t director_lab_after(uint32_t keys);
  * let go), and shut as the scene leaves */
 bool director_den_shown(void);
 void director_den_keys(uint32_t keys);
-/* Development preview only, closed unless explicitly enabled. */
-void director_friends_open(bool enabled);
+/* What Lan's friends remember, read as the game starts. From then on it is
+ * read again wherever the profile is (achievements_loaded). */
+void director_friends_open(void);
 extern int director_dev_friends, director_dev_lost;
 bool director_cafe_playing(void);
 void director_cafe_keys(uint32_t keys);

@@ -3,7 +3,7 @@ type: Redirect Map
 title: "Where the old docs went"
 description: "Where each of the 27 old flat docs (EMULATION, ROM_DATA and the rest) and every section and ROM data row went, by old anchor, for the old names in commits, issues and notes."
 tags: [project]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # Where the old docs went
@@ -604,7 +604,7 @@ Its table, a row each, split by subsystem; its opening into [ROM data](../rom/ov
 | Talking reach | [Scripts, text and shops](../rom/scripts-and-shops.md) |
 | Map-name label | [Sprites, fonts and pictures](../rom/graphics.md) |
 | Mugshots | [Sprites, fonts and pictures](../rom/graphics.md) |
-| The ROMs screen's faces | [Sprites, fonts and pictures](../rom/graphics.md) |
+| The ROMs screen's faces, now its titles | [Sprites, fonts and pictures](../rom/graphics.md) |
 | MegaMan deleted | [BN6's battles](../rom/battle.md) |
 | Text commands for gifts | [The game's structures, boot and events](../rom/game-state.md) |
 | NaviCust | [The NaviCust](../rom/navicust.md) |

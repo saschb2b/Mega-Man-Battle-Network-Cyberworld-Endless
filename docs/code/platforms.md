@@ -3,7 +3,7 @@ type: Code Map
 title: "The platforms and their packaging"
 description: "What each platform's folder holds: the PortMaster port, the Linux, Windows, macOS, iOS and Android releases, the New 3DS, Switch, PS Vita, PSP, PS4 and PS5 builds, the Docker build images and the CI and release workflows."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T15:49:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
 
 # The platforms and their packaging
@@ -84,8 +84,8 @@ The form asks for what it takes to load the reporter's run. Required:
 which build (a release, [the nightly](../engine/nightly.md) or one built
 from the source), the version (the title's bottom left corner), the
 system, and what happened and what was expected. Asked: the device (a PortMaster
-handheld's firmware, a phone's model, the browser), BN5's and BN4's ROMs
-read (BN6's always is), where in the run (a dropdown, then the layer and
+handheld's firmware, a phone's model, the browser), the edition of each
+of the three ROMs, where in the run (a dropdown, then the layer and
 area), in a battle the last chip, the Navi played and the enemies, whether
 it happens again after CONTINUE, the save, and pictures or a video. The
 save is the title's SAVES > EXPORT ([Portable saves](../engine/saves.md)):

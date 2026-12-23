@@ -2,8 +2,8 @@
 town. It's safe to play, decline, return through the ring, or CONTINUE
 among the same friends without spending a dive or a chip."""
 
-FLAG = 'CYBERWORLD_FRIENDS=1 '
-HOME = FLAG + 'CYBERWORLD_STATE_POS=1 --scene home --run-depth 7 --seed 3 --dev friends=3,viruses=1,lab'
+POS = 'CYBERWORLD_STATE_POS=1 '
+HOME = POS + '--scene home --run-depth 7 --seed 3 --dev friends=3,viruses=1,lab'
 FREE = ('until', 'held=none', 600)
 PAGED = ('repeat', 'press A; wait 20', 'chat=closed', 40)
 HEARD = ('repeat', 'press B; wait 20', 'chat=closed', 60)  # to the end of a chat, and no to whatever it asks
@@ -28,7 +28,7 @@ def pick(n):
 
 
 SHORTCUT = ('do', 'wait 60; place 144 48 1; wait 10; ' + TO_CAFE + '; wait 200')
-ROLL = FLAG + 'hp --dev friends=2'
+ROLL = 'hp --dev friends=2'
 READING = 'place 112 8 3; wait 12; press A; wait 40'
 LOUNGE = 'place 48 46 3; wait 12; press A; wait 40'
 
@@ -245,7 +245,7 @@ MANY = {
             ('expect', 'friends~next 5'), ('keep', 'friends table'),
             ('do', 'press START; wait 40; press UP; wait 10; press A; wait 60'),
             ('expect', 'chat=open'), PAGED, FREE,
-            ('restart', FLAG + 'CYBERWORLD_STATE_POS=1 --scene title'),
+            ('restart', POS + '--scene title'),
             ('repeat', 'press START; wait 40', 'title=menu'), ('expect', 'cursor=continue'),
             ('repeat', 'press A; wait 40', 'scene=emu'), ('until', 'place=NetCafe', 1200),
             ('do', 'wait 120'), FREE, ('same', 'friends table chips folder'),
@@ -294,43 +294,33 @@ RESUME = [
 ]
 MANY.update({
     'wash-save': dict(
-        GUARDS="Rebuild the washroom on CONTINUE. The same save leads home when the preview is off.",
+        GUARDS="Rebuild the washroom on CONTINUE. Its door still leads back to the same guests.",
         START=HOME, STEPS=WASH + SAVE + [
-            ('restart', FLAG + 'CYBERWORLD_STATE_POS=1 --scene title'),
+            ('restart', POS + '--scene title'),
         ] + RESUME + [
             ('until', 'place=Washroom', 1200), ('do', 'wait 120'), FREE, ('same', 'friends table chips folder zenny'),
             ('do', 'press R; wait 200'), ('expect', 'place=NetCafe'), FREE, ('same', 'table'),
-            ('restart', 'CYBERWORLD_FRIENDS=0 CYBERWORLD_STATE_POS=1 --scene title'),
-        ] + RESUME + [
-            ('until', "place=Lan's HP", 1200), ('do', 'wait 120'), FREE,
-            ('expect', 'mail=0 unread 0'), ('same', 'chips folder zenny'),
         ]),
     'school-first': dict(
         GUARDS="Meet Mayl, name the bird, see Dex then Yai, call everyone over and reach the cafe in the same visit without the Den.",
-        START=FLAG + 'room --dev friends=1', STEPS=WALK + [pick(1), PAGED, FREE] + SCHOOL + [
+        START='room --dev friends=1', STEPS=WALK + [pick(1), PAGED, FREE] + SCHOOL + [
             DESK, ('expect', 'friends~walk 2 visits 1'), PAGED, FREE,
         ] + BACK + YAI + [('expect', 'friends~visits 3'), PAGED, FREE] + TO_TOWN + [
             ('do', 'place 120 -98 7; wait 14; press A; wait 60'), ask(2), pick(1), PAGED, FREE, ('expect', 'friends~party 1'),
         ] + GO_HOME + [('expect', 'table=0 1 3')]),
     'shop-first': dict(
         GUARDS="Leave the decision open at the bird, come back for AsterLand first and meet the shop group.",
-        START=FLAG + 'room --dev friends=1', STEPS=WALK + [
+        START='room --dev friends=1', STEPS=WALK + [
             ('do', 'wait 40; press B; wait 45'), FREE, ('expect', 'friends~walk 1 visits 0'),
             ('do', 'press A; wait 60'), ask(2), pick(2), PAGED, FREE,
         ] + YAI + [('expect', 'friends~walk 3 visits 2'), PAGED, FREE] + TO_TOWN + GO_HOME + [('expect', 'table=0 2 4')]),
-    'default-off': dict(
-        GUARDS="The fixture switch alone cannot enable friends, deliver Mayl's note or leave the cafe link in the garden.",
-        START='CYBERWORLD_FRIENDS=0 ' + HOME[len(FLAG):], STEPS=ARRIVED + [
-            ('do', 'wait 60; place 144 48 1; wait 10; ' + TO_CAFE + '; wait 200'),
-            ('expect', "place=Lan's HP"), ('expect', 'mail=0 unread 0'),
-        ]),
-    'preview-off': dict(
-        GUARDS="Load the same cafe save without the preview. MegaMan lands at home, Mayl's mail is gone and the pink route still opens.",
+    'file-damaged': dict(
+        GUARDS="The friends' own file is damaged. The same cafe save still loads. MegaMan lands at home and the pink route opens.",
         START=HOME, STEPS=ENTER + [('expect', 'mail=1 unread 1')] + SAVE + [
-            ('restart', 'CYBERWORLD_FRIENDS=0 CYBERWORLD_STATE_POS=1 --scene title'),
+            ('damage', 'friends.sav'), ('restart', POS + '--scene title'),
         ] + RESUME + [
             ('until', "place=Lan's HP", 1200), ('do', 'wait 120'), FREE,
-            ('expect', 'mail=0 unread 0'), ('expect', 'pos~-254 -14 0 '), ('same', 'chips folder'),
+            ('expect', 'pos~-254 -14 0 '), ('same', 'chips folder'),
             ('do', 'hold UP+RIGHT 540'), ('expect', 'ways=up'),
         ]),
     'saved-guest': dict(
@@ -353,7 +343,7 @@ REQUEST = [
 ]
 MANY['roll-radio'] = dict(
     GUARDS="Even without an album Roll can play the room's song. She remembers the request, and the PET gains no recording.",
-    START=FLAG + 'hp --dev friends=2', STEPS=[SHORTCUT, ('expect', 'table=0 -1 -1')] + REQUEST + [
+    START='hp --dev friends=2', STEPS=[SHORTCUT, ('expect', 'table=0 -1 -1')] + REQUEST + [
         ('do', 'press R; wait 200'), ('expect', "place=Lan's HP"), ('same', 'songs'),
         ('do', 'hold UP+RIGHT 35; wait 200'), ('expect', 'requestsong=20 playing 1'), ('same', 'songs'),
     ])
@@ -382,7 +372,7 @@ MANY['club-promise'] = dict(
         ('repeat', 'press A; wait 40', 'mail=2 unread 1', 18),
         ('repeat', 'press B; wait 40', 'held=none', 20), FREE,
         ('do', GUEST), ask(3), pick(1), PAGED, FREE, ('expect', 'mail=2 unread 1'), ('expect', 'club=3'),
-        ('restart', FLAG + 'room'),
+        ('restart', 'room'),
     ] + WALK[:6] + SCHOOL + [
         DESK, ask(2), pick(2), PAGED, FREE, ('expect', 'friends~next 2'), ('restart', HOME),
     ] + ARRIVED + [
@@ -391,12 +381,9 @@ MANY['club-promise'] = dict(
         ('expect', 'friend1~habit 1 close 4'), ('expect', 'club=2'),
     ])
 MANY['club-letter'] = dict(
-    GUARDS="Dex waits even if Lan leaves the letter unread. The answer is at the desks. A save without the flag restores neither preview letter.",
-    START=HOME, STEPS=CLUB_INVITE + SAVE + [
-        ('restart', 'CYBERWORLD_FRIENDS=0 CYBERWORLD_STATE_POS=1 --scene title'),
-    ] + RESUME + [
-        ('until', "place=Lan's HP", 1200), ('do', 'wait 120'), FREE, ('expect', 'mail=0 unread 0'),
-        ('restart', FLAG + 'room'),
+    GUARDS="Dex waits even if Lan leaves the letter unread. The answer is at the desks.",
+    START=HOME, STEPS=CLUB_INVITE + [
+        ('restart', 'room'),
     ] + WALK[:6] + SCHOOL + [
         DESK, ask(2), pick(1), PAGED, FREE, ('restart', HOME),
     ] + ARRIVED + [
@@ -404,11 +391,11 @@ MANY['club-letter'] = dict(
     ])
 MANY['company'] = dict(
     GUARDS="A real loss opens the walk. After the reunion GutsMan waits for permission, then offers the Lab's copy. L leaves without paying out.",
-    START=FLAG + 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev fragile,quiet',
+    START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev fragile,quiet',
     STEPS=[
         ('until', 'battle=guardian', 4000), ('until', 'scene=title', 8000), ('expect', 'ended=deleted'),
-        ('restart', FLAG + 'room'), ('expect', 'friends~walk 0'), ('expect', 'mail=1 unread 1'),
-        ('restart', FLAG + 'room --dev friends=3,lab'),
+        ('restart', 'room'), ('expect', 'friends~walk 0'), ('expect', 'mail=1 unread 1'),
+        ('restart', 'room --dev friends=3,lab'),
     ] + WALK[:6] + [
         ('do', 'place 120 -98 7; wait 14; press A; wait 60'), ask(2), pick(1), PAGED, FREE, ('expect', 'friends~party 1'),
     ] + GO_HOME + [
@@ -419,7 +406,7 @@ MANY['company'] = dict(
 
 # Dad calls after Lan answers Dex in person. The second fixture enters
 # directly at the drill so either flank and a loss can be played alone.
-DIVE = FLAG + 'CYBERWORLD_STATE_POS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,onehit'
+DIVE = POS + '--scene emu --seed 2 --run-depth 1 --dev quiet,onehit'
 DRILL = DIVE + ',friends=4'
 # (B closes whatever the arrival has to say. A would talk to whoever stands there.)
 MEET = [('do', 'wait 190; mash B 400; wait 60'), ('repeat', 'mash B 65; wait 40', 'held=none', 30), FREE]
@@ -434,12 +421,12 @@ MANY['club-promise']['STEPS'] += [('restart', DIVE)] + MEET + [('expect', 'patro
 MANY['club-letter']['STEPS'] += [('expect', 'mail=3 unread 2')]
 MANY['rescue-mail'] = dict(
     GUARDS="Dad sends the assignment once. Reading it leaves Mayl's invitation alone and survives a restart.",
-    START=FLAG + 'hp --dev friends=4',
+    START='hp --dev friends=4',
     STEPS=[('do', 'wait 140'), ('expect', 'mail=3 unread 2'),
            ('do', 'press START; wait 45; ' + 'press DOWN; ' * 7 + 'press A; wait 90'),
            ('repeat', 'press A; wait 80', 'mail=3 unread 1', 12),
            ('repeat', 'press B; wait 40', 'held=none', 20), FREE,
-           ('restart', FLAG + 'hp'), ('do', 'wait 160'), ('expect', 'mail=3 unread 1')])
+           ('restart', 'hp'), ('do', 'wait 160'), ('expect', 'mail=3 unread 1')])
 MANY['rescue-front'] = dict(
     GUARDS="GutsMan takes the Gunner. He waits for MegaMan on the guardian floor and finds somebody cornered on layer 7.",
     START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + START_DRILL + [
@@ -482,7 +469,7 @@ MANY['rescue-gauge'] = dict(
 # The real thing on the first floors of the third and the sixth act: the
 # run's own HP and a chip. Every new dive finds somebody else to help.
 def rescue(seed, depth, dev='onehit,hp=900/900'):
-    return f'{FLAG}CYBERWORLD_STATE_POS=1 --scene emu --seed {seed} --run-depth {depth} --dev quiet,{dev}'
+    return f'{POS}--scene emu --seed {seed} --run-depth {depth} --dev quiet,{dev}'
 
 
 FOUND = MEET + [('until', 'patrol~trapped', 600)]
@@ -503,7 +490,7 @@ def win(side):
 
 
 TAKEN = [('do', 'press A; wait 60'), ('repeat', 'press A; wait 60', 'patrol~gone', 25), FREE, ('moved', 'chips', 1)]
-CONTINUE = [('restart', FLAG + 'CYBERWORLD_STATE_POS=1 --scene title --dev quiet')] + RESUME
+CONTINUE = [('restart', POS + '--scene title --dev quiet')] + RESUME
 MANY['rescue-win'] = dict(
     GUARDS="Quit on the card, CONTINUE and take GutsMan's punch once. The next dive finds another Navi, and he offers himself as well.",
     START=rescue(4, 7) + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + [
@@ -544,17 +531,6 @@ MANY['rescue-bare'] = dict(
         ('until', 'patrol~escort', 600), ('keep', GEAR), HELLO, ('expect', 'patrol~leaving'), PAGED, FREE, ('do', 'wait 96'), ('same', GEAR),
     ])
 
-MANY['rescue-off'] = dict(
-    GUARDS="A checkpoint with all three letters restores an ordinary inbox with the friendship preview disabled.",
-    START=HOME.replace('friends=3', 'friends=4'), STEPS=ARRIVED + [
-        ('expect', 'mail=3 unread 2'), ('keep', 'chips folder'),
-    ] + SAVE + [
-        ('restart', 'CYBERWORLD_FRIENDS=0 CYBERWORLD_STATE_POS=1 --scene title'),
-    ] + RESUME + [
-        ('until', "place=Lan's HP", 1200), ('do', 'wait 120'), FREE,
-        ('expect', 'mail=0 unread 0'), ('same', 'chips folder'),
-    ])
-
 MANY['rescue-leave'] = dict(
     GUARDS="Leaving from the first Custom screen cancels the hammer and leaves the exercise open.",
     START=DRILL, NEEDS=('bn4',), STEPS=MEET + TEAM + START_DRILL + [
@@ -565,7 +541,7 @@ MANY['rescue-leave'] = dict(
 # The first trip mixes replies. The next one must not overwrite
 # either earlier job or make a visit to the cafe a requirement.
 JOBS = DIVE + ',friends=5'
-CAFE = FLAG + 'CYBERWORLD_STATE_POS=1 hp --dev friends=5'
+CAFE = POS + 'hp --dev friends=5'
 
 
 def shifts(reply):
@@ -616,14 +592,14 @@ MANY['duty-decline'] = dict(
 def call(who, first, second, town, depth, name):
     retry = []
     if who == 0:
-        retry = [('expect', 'chat=open'), ('expect', 'friends~next 0'), ('restart', FLAG + 'room')] + WALK[:6] + town
+        retry = [('expect', 'chat=open'), ('expect', 'friends~next 0'), ('restart', 'room')] + WALK[:6] + town
     return dict(
         GUARDS=f"Lan follows up in person. Dad calls the right pair and {name} has a job on the next dive.",
-        START=ROLL if who == 0 else FLAG + 'hp --dev friends=3',
-        STEPS=([('restart', FLAG + 'hp')] if who == 4 else []) + [
+        START=ROLL if who == 0 else 'hp --dev friends=3',
+        STEPS=([('restart', 'hp')] if who == 4 else []) + [
             SHORTCUT, ('do', first), ask(3), pick(1), ask(2), pick(1), PAGED, FREE, ('expect', f'friend{who}~close 1'),
-            ('restart', FLAG + 'hp'), SHORTCUT, ('do', second), ask(3), pick(1), ask(2), pick(1), PAGED, FREE,
-            ('expect', f'friend{who}~close 3'), ('restart', FLAG + 'room'),
+            ('restart', 'hp'), SHORTCUT, ('do', second), ask(3), pick(1), ask(2), pick(1), PAGED, FREE,
+            ('expect', f'friend{who}~close 3'), ('restart', 'room'),
         ] + WALK[:6] + town + retry + [
             ('expect', 'chat=open'), PAGED, FREE, ('expect', f'friends~next {who + 1}'),
             ('restart', DIVE.replace('depth 1', f'depth {depth}')),

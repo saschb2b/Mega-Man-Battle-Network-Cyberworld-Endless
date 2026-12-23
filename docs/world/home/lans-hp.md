@@ -3,13 +3,13 @@ type: Feature
 title: "Lan's HP after an act, the warp zone"
 description: "Lan's HP at jack-in and after each act, with a boardwalk between the pads, the courier, archive and Online Gate below and a garden shared by the two practice rooms above."
 tags: [world, home]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T19:18:07Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 ---
 
 # Lan's HP after an act, the warp zone
 
 The first jack-in and each return after a Guardian lead to the same blue
-pad. The link to the Endless Net is straight up the boardwalk. The three turns between
+pad, and [the fall to it](jack-in.md) goes past the areas the run has won. The link to the Endless Net is straight up the boardwalk. The three turns between
 them lead to places to take care of a request, set a chip aside, meet
 other players or practise before leaving. The field name changes on the
 approach. The PET and the save still name the whole place Lan's HP.

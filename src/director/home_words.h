@@ -14,6 +14,8 @@ extern const char home_rebuild_words[];
  * `sealed` a dark way standing shut beside them, `route` a special
  * route's way among them (docs/game/liberation/special-routes.md). */
 const char *home_words(const char *beaten, int ways, bool sealed, bool route);
+/* ... and that they are being said: what they tell a profile once is told. */
+void home_words_said(void);
 /* MegaMan at a portal (docs/world/home/): what he reads through the link of
  * area `biome` (its data, never its name: he has not been there) and of
  * `navi` its guardian (his signal named where MegaMan has battled him);

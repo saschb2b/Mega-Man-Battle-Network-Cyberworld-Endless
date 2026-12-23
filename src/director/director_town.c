@@ -160,6 +160,7 @@ static void hp_greeting(void) {
 	} else if (!talk_start(D.home ? arrival_words() : home_hp_words(profile.hp_taught), FACE_MEGAMAN)) return;
 	if (D.home) D.intro_said = true;
 	else D.hp_said = true;
+	if (D.home && !D.home_back) home_words_said();
 	if (introduce) profile.heard |= HEARD_ARCHIVE;
 	if (teach) profile.hp_taught = 1;
 	if (introduce || teach) profile_save();
@@ -175,6 +176,7 @@ static void home_talk(void) {
 	if (D.home || D.intro_said || !talk_script(town_info()->talk_archive, town_info()->intro)) return;
 	D.intro_said = true;
 	if (!profile.seen_intro) { profile.seen_intro = true; profile_save(); }
+	camp_story_called(town_call);
 	/* (Dad's word on the CybeastButton, all of it once: town_intro) */
 	if (run_beast_start() && !(profile.beast & BEAST_TAUGHT)) { profile.beast |= BEAST_TAUGHT; profile_save(); }
 }
@@ -230,13 +232,15 @@ int home_hour(void) {
 	return acts >= last ? 3 : acts * 3 / last;
 }
 
-/* the town's tint as Lan stands on its map, BN6's own indoors lit as ever:
- * through a door's fade too, where the game is off the map (a flash of
- * daylight as Lan stepped into AsterLand, issue #92), but not over the
- * PET's menu */
+/* the town's tint as Lan stands on its map, BN6's own indoors lit as ever
+ * (but his house on the story's first morning, camp.h): through a door's
+ * fade too, where the game is off the map (a flash of daylight as Lan
+ * stepped into AsterLand, issue #92), but not over the PET's menu */
 static void town_tint(void) {
-	D.tint = main_mode() == BN6_MODE_GAME && emu_read8(BN6_GAMESTATE) != BN6_SUB_PET && map_is(town_info()->group, town_info()->number) ?
-		home_hour() : 0;
+	bool world = main_mode() == BN6_MODE_GAME && emu_read8(BN6_GAMESTATE) != BN6_SUB_PET;
+	bool town = world && map_is(town_info()->group, town_info()->number), house = world && (place_here() == HOME_PLACE_ROOM || place_here() == HOME_PLACE_HOUSE);
+	int dawn = camp_morning();
+	D.tint = dawn ? (town || house ? dawn : 0) : town ? home_hour() : 0;
 	D.tint_box = emu_read8(BN6_CHATBOX) != 0;
 }
 
@@ -253,6 +257,12 @@ static void megaman_in_pet(void) {
 	if (flag_get(BN6_FLAG_NAVI_IN_PET)) return;
 	flag_set(BN6_FLAG_NAVI_IN_PET);
 	fprintf(stderr, "home: MegaMan was not in the PET with Lan free in the real world; put back (issue #682)\n");
+}
+
+/* Home after an act, its words said and the run saved there: what Dad's
+ * base camp sees of it (camp_story.c), before the player is free to go on */
+static bool camp_tonight(void) {
+	return home_in_hp() && D.home && D.home_saved && !D.home_back && settled() && talk_due_now() && camp_story_home();
 }
 
 void home_update(void) {
@@ -296,6 +306,7 @@ void home_update(void) {
 	home_hold();
 	home_talk();
 	home_saves();
+	if (camp_tonight()) return;
 	link_portal();
 	portal_taken();
 	leave_home_frame();

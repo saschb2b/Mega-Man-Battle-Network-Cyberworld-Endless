@@ -904,6 +904,7 @@ bool netmap_build_layer(int area, uint32_t seed) {
 	for (int i = 0; i < layer.nstairs; ++i) lock(locked, layer.stair[i].x, layer.stair[i].y, stair_w(&layer.stair[i]), stair_h(&layer.stair[i]), 2);
 	lock_pieces(locked);
 	layer_keep_heart(locked);
+	layer_keep_game(locked);
 	/* (and in another game's area, the way's floor: its maps' walkways are
 	 * one panel wide, and the legalizer wore the way's widened walkways
 	 * back to one wide, stepped them aside and cut their mouths off a
@@ -934,7 +935,9 @@ bool netmap_build_layer(int area, uint32_t seed) {
 		const Room *a = &layer.rooms[layer.arena];
 		lay.ax = a->x; lay.ay = a->y; lay.aw = a->w; lay.ah = a->h;
 	}
-	return netmap_build(area, &lay);
+	if (!netmap_build(area, &lay)) return false;
+	layer_settle_game();
+	return true;
 }
 
 const uint16_t *netmap_last_tiles(int *tw, int *th) {

@@ -3544,8 +3544,18 @@ WIKI_SHOTS = [
             'wait 520; mash A 300; wait 270; place -144 84 3; wait 10; ' + 'press A; wait 140; ' * 3 + 'shot'),
     n24_run(['archive-gift'], '--scene emu --seed 3 --dev quiet,archive=30',
             'wait 300; ' + 'press A; wait 20; ' * 12 + 'wait 120; ' + 'press A; wait 30; ' * 5 + 'wait 60; press DOWN; wait 20; shot'),
+    # (the story's opening and the night before the Nest, rehearsed at a reader's pace; and Lan's friends: the NetCafe
+    # with three of them in it, and Roll's night phone on layer 1, as netcafe.py and duty_roll.py reach them)
+    n24_run(['story-lab'], '--scene town --seed 2 --dev story=1', 'wait 60; ' + 'press A; wait 96; ' * 4 + 'wait 60; shot'),
+    n24_run(['story-count'], '--scene town --seed 2 --setup short --run-depth 10 --dev story=4', 'wait 60; ' + 'press A; wait 96; ' * 10 + 'wait 35; shot'),
+    n24_run(['netcafe'], '--scene home --run-depth 7 --seed 3 --dev friends=3',
+            'wait 300; mash A 900; wait 60; place 144 48 1; wait 10; hold UP+RIGHT 64; hold DOWN+RIGHT 32; hold UP+RIGHT 52; wait 260; '
+            'hold UP+RIGHT 40; wait 60; hold UP+RIGHT 60; wait 60; shot'),
+    n24_run(['friend-roll'], '--scene emu --seed 2 --run-depth 1 --dev quiet,friends=7',
+            'wait 190; mash B 460; wait 100; by patrol; wait 22; press A; wait 80; ' + 'press A; wait 90; ' * 7 + 'press A; wait 144; shot'),
 ]
 SCREENSHOTS += WIKI_SHOTS
+WHOLE_ROMS_A += ('story-lab', 'story-count', 'netcafe', 'friend-roll')
 
 
 # 0.24.2's notes (a hotfix): a guardian's arena on BN5's area 5 at layer 18 (seed 4, issue #932: it had none), AsterLand's

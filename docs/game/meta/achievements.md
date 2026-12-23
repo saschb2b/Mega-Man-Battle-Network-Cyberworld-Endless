@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "The Navi Log"
-description: "The 82 Emblems shared across personal runs, their ten pages and three challenge grades, the 16 that come with Lan's friends, how to pin a goal, which records carry over and the game comparisons behind the requests and Emblems."
+description: "The 98 Emblems shared across personal runs, their twelve pages and three challenge grades, two pages of them about Lan's friends, how to pin a goal, which records carry over and the game comparisons behind the requests and Emblems."
 tags: [game, meta, achievements, requests]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 sources:
@@ -90,8 +90,8 @@ to turn down a request if the route or the folder wants something else.
 
 Open **NAVI LOG** on the title even with no checkpoint, or go right from
 ChipFolder in the [PET](../pet-menu.md) during a run. SELECT on the
-personal run's Records page opens the same log. L and R turn the ten
-pages, and go on turning while held. The direction pad moves between the
+personal run's Records page opens the same log. L and R turn the
+twelve pages, and go on turning while held. The direction pad moves between the
 sockets. On touch, tap a space, tap again to act, or tap the top band to
 close.
 
@@ -146,7 +146,7 @@ that exact space even with older emblems unread. At the end of a run,
 RECORDS uses its information box and SELECT for the same shortcut.
 Continuing a save never replays old chimes.
 
-### Ten pages
+### The pages
 
 | Page | Goals | What changes across runs |
 | --- | ---: | --- |
@@ -177,10 +177,9 @@ There is no deadline. Time to completion needs player data across runs.
 
 ### Lan's friends
 
-Two more pages follow with the [friends](../netcafe.md), 16 goals in all.
-They are part of the development preview. A published build has no page,
-count or mark of them, and an Emblem earned with the preview open waits in
-the preview's own file until it is open again.
+The last two pages are about the [friends](../netcafe.md), 16 goals in
+all. They came with the friends' preview and are everybody's since the
+friends are.
 
 | Page | Goals | What earns them |
 | --- | ---: | --- |
@@ -201,16 +200,15 @@ its subject and the gold rim shows whether the player earned it.
 
 | Grade | Count | Design test |
 | --- | ---: | --- |
-| Standard | 26 | Try a system or achieve a first success, such as firing a Program Advance. |
-| Mega | 46 | Shape a route, build or collection. Overtime asks for two trips back, which give the guardians ahead [more HP](../../world/home/going-back.md). |
-| Giga | 10 | Combine hard conditions or show sustained mastery. Gridlock needs S and three enemy panels or fewer in the same win. Second lap requires two complete Endless cycles. |
+| Standard | 32 | Try a system or achieve a first success, such as firing a Program Advance. |
+| Mega | 55 | Shape a route, build or collection. Overtime asks for two trips back, which give the guardians ahead [more HP](../../world/home/going-back.md). |
+| Giga | 11 | Combine hard conditions or show sustained mastery. Gridlock needs S and three enemy panels or fewer in the same win. Second lap requires two complete Endless cycles. |
 
-The ten Giga goals cover threat 10, Factory spec, Second lap, Gridlock,
+The eleven Giga goals cover threat 10, Factory spec, Second lap, Gridlock,
 Perfect tempo, Bass, all 27 virus families, twelve kinds of paid jobs,
-every Standard chip and five winning starts. Factory spec checks the
-starting folder and threat together. The friends' pages add six Standard
-goals, nine Mega and one Giga, the twelve lost Navis. Grade never changes
-an older Emblem's earned, read or pinned state.
+every Standard chip, five winning starts and the twelve lost Navis.
+Factory spec checks the starting folder and threat together. Grade never
+changes an older Emblem's earned, read or pinned state.
 
 ## What other games do
 
@@ -270,10 +268,10 @@ reloaded checkpoints and repeated payments set the same bits. The
 [typed seed](seeded-runs.md) grants no performance or payment emblems. A
 collection the profile itself keeps remains visible.
 
-IDs from 128 are the friends'. Their bits lie in the preview's own file
-(`src/world/friends.c`), which is written only while it is open. The
-release's profile never learns of them, apart from a pin, and a pin on a
-goal the log does not show is no pin.
+IDs from 128 are the friends'. Their bits lie in the friends' own file
+beside the profile (`src/world/friends.c`), and the profile holds no more
+of them than a pin. The file is read again wherever the profile is
+(`achievements_loaded`), so a backup put back over the title brings both.
 
 When adding an emblem, reserve an unused ID, choose its grade and Library
 subject, write its memory, name the exact event or durable fact, and place

@@ -65,9 +65,9 @@ Big Picture it fills the screen.
 library artwork (Steam closes for a moment and opens again; `steam/` holds
 the script and the pictures), and the first start from the desktop offers
 it. Start it from Steam, which then gives it the Deck's controls as a
-gamepad. A ROM in EmuDeck's
-`Emulation/roms/gba` or RetroDECK's `retrodeck/roms/gba`, on the Deck or its
-SD card, or in Downloads, is found by its contents and copied in.
+gamepad. ROMs in the `gba` and `nds` folders of EmuDeck's `Emulation/roms`
+or RetroDECK's `retrodeck/roms`, on the Deck or its SD card, or in Downloads,
+are found by their contents and copied in.
 
 ## Saves
 

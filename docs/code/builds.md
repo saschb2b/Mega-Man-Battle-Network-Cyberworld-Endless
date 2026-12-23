@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The builds: desktop and browser"
 description: "How the desktop builds differ (CW_DESKTOP: a window, saves and the ROM in the user's data folder) and the browser build's limits (no threads, one frame per 1/60 s, IndexedDB through `platform_persist()`, BN5 read as data)."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # The builds: desktop and browser
@@ -25,7 +25,7 @@ every build, BN5's areas', Navis' and chips' too ([One net: the design](../multi
 net): BN5's ROM is read as data, and its own core (`src/emu/guest.c`) is
 the differential's reference alone, never started in a run. `build.py serve` also serves the
 developer's ROMs, told by their SHA-1, for tests in a local browser:
-BN6's at `/.dev/rom.gba`, BN5's at `/.dev/bn5.gba`; the page itself only
+BN6's at `/.dev/rom.gba`, BN5's at `/.dev/bn5.nds`; the page itself only
 takes the ROMs the player chooses.
 
 Driving it in a test browser: the game reads held keys once a frame, so a

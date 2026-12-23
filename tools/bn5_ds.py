@@ -41,6 +41,14 @@ APART = {'MISSIONS', 'TEXT', 'LETTERS', 'LETTER_SPACE', 'LETTER_BANG', 'LETTER_C
 # the BonusPanel's are picked by the cartridge's own tables (sprites).
 SPRITES = dict(OUTLINE=(7, 1), WARP_SPRITE=(7, 1), FLAME_SPRITE=(7, 1), BLOW_SPRITE=(7, 1), HEAL_SPRITE=(7, 1), GUARD_SPRITE=(6, 3))
 
+# The real world's maps, a table a group (area_src.c), and the rooms of SciLab's that the engine takes pieces of.
+ROOMS = 0x0331B4
+LAB = (1, (0, 3, 4))
+# The opening's cels in cel.c's order: the files of their tiles and colours, and of the map that lays them out.
+CELS = dict(BOARD=('op300a', 'op300b'), BURSTS_IN=('op410a',) * 2, ARM_PAST=('op411a',) * 2, AIMS=('op412a',) * 2, FIRES=('op413a',) * 2)
+# Dr. Hikari in the field, and the portraits with a mood in xpeople.c's order.
+PEOPLE = ('man05', 'face05', 'face44', 'face43', 'face45', 'face34')
+
 
 def constants(header, prefix):
     text = (EMU / header).read_text()
@@ -215,6 +223,40 @@ def sprites(gba, ds, view, files, h):
     at = (packed & 0x7FFFFFFF) - BUS
     check(packed >> 31 and view[at:at + 5] == ds[lo:lo + 5] and view[at + 7:at + hi - lo] == ds[lo + 7:hi], 'BonusPanel words')
     print(f'Liberation sprites: {len(drawn)} whole, every one the boards draw, and the BonusPanel\'s words')
+
+
+def story(gba, ds, view, files, h):
+    """What Dr. Hikari's lab is made of (sci_lab.c), he and the moods of its people (xpeople.c), and the opening's five
+    cels (cel.c), whole in either view."""
+    at = ROOMS + 4 * LAB[0]
+    check(word(view, at) == word(gba, at), 'SciLab room table')
+    for room in LAB[1]:
+        record = word(gba, at) - BUS + 12 * room
+        for part, ptr in zip(('pib', 'clb', 'srb'), struct.unpack_from('<III', gba, record)):
+            lo, hi = files[f'data/rom/a/st{LAB[0]:02}{room:02}.{part}']
+            start = ptr - BUS
+            check(ds[lo:hi] == gba[start:start + hi - lo] == view[start:start + hi - lo], f'SciLab room {room}, {part}')
+        check(view[record:record + 12] == gba[record:record + 12], f'SciLab room {room}, its record')
+    for i, (key, (name, drawn)) in enumerate(CELS.items()):
+        small = h['CEL_SMALL'] + i * h['CEL_STEP']
+        for file, start in ((name + '_ch', h['CEL_' + key]), (name + '_pl', small), (drawn + '_sc', small + h['CEL_MAP'])):
+            lo, hi = files[f'data/rom/db/{file}.bin']
+            check(view[start:start + hi - lo] == ds[lo:hi], f'cel {file}')
+    for i, name in enumerate(PEOPLE):
+        lo, hi = files[f'data/rom/a/{name}.bin']
+        start = h['MOODS'] + (i - 1) * h['MOOD_STEP'] if i else h['HIKARI']
+        check(view[start:start + hi - lo] == ds[lo:hi] and hi - lo <= (h['MOOD_STEP'] if i else h['HIKARI_SIZE']), name)
+    print(f'The story: {len(LAB[1])} rooms of SciLab, {len(PEOPLE)} of its people\'s sprites and {len(CELS)} cels of the opening, whole')
+
+
+def title(ds, view, files, h):
+    """The title's picture, printed on the card the ROMs screen draws (launcher_label.c), whole in either view, and the
+    header's checksum that tells any DS game (rom.c)."""
+    for name, key in (('title.bin', 'TITLE'), ('title00.srn', 'TITLE_MAP'), ('title00.clt', 'TITLE_PAL')):
+        lo, hi = next(files[f] for f in (f'data/rom_usa/a/{name}', f'data/rom/a/{name}') if f in files)
+        check(view[h[key]:h[key] + hi - lo] == ds[lo:hi], f'title: {name}')
+    check(struct.unpack_from('<H', ds, h['LOGO_SUM'])[0] == 0xCF56, "the header's logo checksum")
+    print('The title: its tiles, map and colours, whole')
 
 
 def chips(gba, ds, files, header):
@@ -514,6 +556,8 @@ def japan(nds, reference, gba, ds, files, h):
     maps(view, ds, files)
     pieces(gba, ds, view, files, h)
     sprites(gba, ds, view, files, h)
+    story(gba, ds, view, files, h)
+    title(ds, view, files, h)
     navis(ds, view, files, h)
     recipes(gba, ds, view)
     b = constants('bn5.h', 'BN5_')
@@ -565,6 +609,8 @@ def main():
     boards(gba, ds, view, h)
     pieces(gba, ds, view, files, h)
     sprites(gba, ds, view, files, h)
+    story(gba, ds, view, files, h)
+    title(ds, view, files, h)
     recipes(gba, ds, view)
     prepared(gba, ds, view, files, h)
     sounds(gba, ds, view, h)

@@ -3,8 +3,7 @@ type: Design
 title: "The way home"
 description: "Glide's job: a few signs for this layer's own forks, a group of lost Navis with a habit of their own, and everybody home by the way you pointed out."
 tags: [game, design, events, friends, puzzle, map]
-status: draft
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - resource: "Owner's requests of 21 and 22 December 2026, quoted in four-jobs.md"
     author: human:saschb2b

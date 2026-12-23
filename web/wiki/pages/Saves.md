@@ -76,7 +76,7 @@ A save file holds the progress and nothing else:
 | Travels | Stays on each device |
 | --- | --- |
 | The profile: runs, records, unlocks and the [[Library]] | Controls, keys and the touch layout |
-| The [[Rival|rival]]'s and the guardians' records | Screen settings and the volumes |
+| The [[Rival|rival]]'s and the guardians' records, and what [[Lan's_friends|Lan's friends]] remember | Screen settings and the volumes |
 | The current run and its checkpoint | The answer to the statistics' question |
 | The week's [[DeepNet]] dive | SAVES' own settings: the copy's switch and folder |
 

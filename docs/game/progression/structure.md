@@ -3,7 +3,7 @@ type: Design
 title: "The structure"
 description: "The progression structure: depth decides difficulty, the short and endless nets, per-act HP and damage targets, how battles, BN5's records, areas and guardians are chosen, the battle floor, growth, risk the player chooses, the Cybeast, later cycles."
 tags: [game, progression]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
 ---
 
 # The structure
@@ -138,7 +138,9 @@ battle:
   Over seeds 1-12 that was 1 layer of 92.
 - Not on a guardian's layer (his battle is its own), a dark layer's board
   (its battles are the board's), a trip back (the player's errand home),
-  or where BN6's random battles are off.
+  or where BN6's random battles are off: the Undernet's, whose lookouts
+  start its battles ([the lookouts](../field-games.md#the-undernets-lookouts),
+  23 December 2026). That layer can be crossed without one.
 
 The battles are the roll's as ever, so the first act keeps its gentler
 openings (the run's first two battles and the first layer after each
@@ -477,6 +479,10 @@ Net can choose. Each virus keeps the HP and damage of its own version.
 
 ## The last command
 
+[Dr. Hikari's night crew](../base-camp.md) sees him first, at the end of
+the short net and between the endless net's acts: a second signal of
+MegaMan's name that isn't running away.
+
 When the Net rebuilds, one of the things it copies is Lan's last few
 commands. The other MegaMan remembers walking the path. He can still
 call Lan. Can Lan get a new command through to him?
@@ -513,7 +519,9 @@ and can never block the walk.
   own battles.
 - **Layer 22.** The delay falls to six frames. The other MegaMan asks if
   he can come home too. He turns to hear Lan's promise, even if the data
-  broke or the player got here without a virus fight. A first ordinary
+  broke or the player got here without a virus fight. The profile keeps
+  the promise, and [at home MegaMan asks about it](../base-camp.md#what-is-heard-at-home).
+  What it could lead to is [a plan](../both-of-them.md). A first ordinary
   fight here takes the family's pincer where one fits. The guardian
   keeps its own battle.
 - **The second Nest.** Dad picks up a signal from the core. Lan asks

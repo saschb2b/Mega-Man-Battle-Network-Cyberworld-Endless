@@ -3,7 +3,7 @@ type: Design
 title: "MegaMan's look"
 description: "Each profile's MegaMan in colours of its own, on Warframe's model (issue #854): three channels of his plain body (armour, suit, accent) each coloured from one of thirteen palettes the profile owns, earned by milestones, the home shop, rare finds and Dad's December gift, looks only; the owner's calls of 24 November 2026 and what is built."
 tags: [game, design, meta, megaman]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T01:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - id: issue
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/854"
@@ -90,6 +90,15 @@ changes. A Cross, a Soul and BeastOut draw palettes of their own and keep
 their colours; the plain body takes the look again the frame the form ends.
 `look_palette_of` gives the same sixteen colours for any look and art,
 for a peer's MegaMan in the Square and a NetBattle's two sides.
+
+**In another game's pictures.** On [the way into the Net](../world/home/jack-in.md)
+he falls in his look as well. His frames in the air are Battle Network 4's,
+whose colours stand in BN6's order, so `look_palette_of` is enough. The
+close-ups are Double Team DS's cels with 256 colours each in no order.
+`look_picture` asks of every colour what it looks to be: the blue of his
+armour, his suit's dark, his gold or none of them. Most are between two, so
+each takes a share of both and no seam shows where one part of him runs
+into the next.
 
 ### How a pick colours a ramp
 

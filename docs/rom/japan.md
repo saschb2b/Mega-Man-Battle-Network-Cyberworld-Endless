@@ -3,7 +3,7 @@ type: ROM Map
 title: "The Japanese cartridges"
 description: "How Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and EXE 4 Red Sun and Blue Moon (Japan) fill the three ROM slots: each laid out in memory at the addresses of its USA build, what a run takes as the USA build has it, how their letters are read and drawn, and how to check all of it."
 tags: [rom, bn6, bn5, bn4, multirom, text]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 sources:
   - id: exe6
     resource: "Rockman EXE 6: Dennoujuu Gregar (Japan), BR5J, SHA-1 48472efa4657db47cd3b6d146d9fe9fe730c4439"
@@ -59,7 +59,7 @@ freed at once.
 
 | Table (`src/core/rom_jp_*.inc`) | What it says | How to check it |
 | --- | --- | --- |
-| `bn6_part`, `bn4rs_part`, `bn4bm_part` | A piece's place on the cartridge, its place in the USA build, its length. BN6's are 506, the first 484 the ones a pointer is looked up in. What is between them is zero but for `0x0F80B0`, a 7 in both builds, which ChargeMan's nameless sixth version reads past the end of a table. | `tools/rom_jp.py where ROM 0xADDRESS` gives a USA address's place on the cartridge, `where -c` the other way. Compare both sides' disassembly. |
+| `bn6_part`, `bn4rs_part`, `bn4bm_part` | A piece's place on the cartridge, its place in the USA build, its length. BN6's are 506, the first 484 the ones a pointer is looked up in. What is between them is zero but for `0x0F80B0`, a 7 in both builds, which ChargeMan's nameless sixth version reads past the end of a table. BN4's titles (`0x7D9C0C`, `0x7D976C`) stay where the cartridge has them, since only [the ROMs screen](bn4.md) reads them. | `tools/rom_jp.py where ROM 0xADDRESS` gives a USA address's place on the cartridge, `where -c` the other way. Compare both sides' disassembly. |
 | `*_call_skip` | Thumb BLs are aimed again by one rule: read against the cartridge's place, written against the new one. Listed are halfwords that only look like a BL, and three calls aimed by hand. | Disassemble the listed place: data, or one of the three below. |
 | `*_ptr_skip`, `*_ptr_odd` | Aligned words that point into the ROM are aimed again by one rule. Listed are the words that only look like it, and the scripts' pointers at odd places. | Read the word's table or script by the USA build's row on this map. |
 | `*_ram` | Work RAM the USA build keeps lower: `0x400` below `0x02014000`, `0x600` from there to `0x02034000`. Listed are the literals that move with it. | Both builds agree below `0x02011800` but in the save block (below), and from `0x02034000` on. |
@@ -67,8 +67,8 @@ freed at once.
 
 The finished image of each is pinned by its SHA-1 in the table's head:
 `28a926bf6b2e4b7e6c267985b6ca575ddc846e0f` (BN6),
-`b0d53eb4f03bacf4b3c0a4cc90af5d3dd66dbf2c` (Red Sun) and
-`9b1cc66419c7a35451bed5447b60113b0a4ae3cc` (Blue Moon).
+`728ca25d7909435f392a69d07cb4863eb6ed33b1` (Red Sun) and
+`5e08c1394f2064b96025ff4ceb9e854c7c98a5a8` (Blue Moon).
 `python3 tools/rom_jp.py check ROM...` builds it with the engine's own code
 and with the tool's, and compares both with the pin. A pointer the tables
 missed is added with `rom_jp.py fix`, which writes the table and the new pin.

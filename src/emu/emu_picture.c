@@ -9,6 +9,7 @@
 
 #include <SDL.h>
 
+#include "chat_box.h"
 #include "director.h"
 #include "lcd_frame.h"
 #include "online_visit.h"
@@ -23,13 +24,14 @@
 
 /* The town's hour on its picture (docs/world/home/time-of-day.md): each colour
  * channel of the map's layers and of the sprites over it times the hour's
- * (in 256ths: afternoon a touch warm, evening orange, night a dim blue).
+ * (in 256ths: afternoon a touch warm, evening orange, night a dim blue, the
+ * story's first dawn cool still).
  * mGBA's top byte names a pixel's layer: a background's has 0x08 and its
  * index at bit 4 (BG0, the chat's text, kept), a sprite's none; with a chat
  * box open the sprites in its rows (its frame and face) keep theirs too. */
 #define TINT_BOX_TOP 96
 static uint32_t tinted(uint32_t c, int hour, bool box_row) {
-	static const uint16_t by[4][3] = { { 256, 256, 256 }, { 262, 246, 222 }, { 270, 196, 150 }, { 104, 124, 184 } };
+	static const uint16_t by[TOWN_DAWN + 1][3] = { { 256, 256, 256 }, { 262, 246, 222 }, { 270, 196, 150 }, { 104, 124, 184 }, { 214, 176, 178 } };
 	uint32_t flags = c >> 24;
 	if ((flags & 0x08) ? (flags >> 4 & 3) == 0 : box_row) return c;
 	uint32_t r = (c & 0xFF) * by[hour][0] >> 8, g = (c >> 8 & 0xFF) * by[hour][1] >> 8, b = (c >> 16 & 0xFF) * by[hour][2] >> 8;
@@ -62,14 +64,15 @@ static uint32_t *colours_make(uint32_t *px) {
 	/* (no hour to show, the net's every frame: the frame copied whole, not a pixel at a time asking the hour) */
 	if (!pic.hour) memcpy(px, v, (size_t)pic.rows * EMU_W * sizeof *v);
 	else for (int i = 0; i < EMU_W * pic.rows; ++i) px[i] = shade(v[i], i / EMU_W);
+	/* (where the core names no layer, the chat box too got the hour's colours) */
+	chat_box_keep(px, v);
 	return px;
 }
 
 #ifdef CW_GPSP
 /* gpSP's frame in its own pixels, each opaque (SDL's renderer on a PSP draws
  * none with an alpha of 0), into rows `stride` pixels apart: two at a time;
- * with the hour as `tinted` has it (gpSP names no layers, so a chat box's
- * rows are left alone) */
+ * with the hour as `tinted` has it, all but the chat box */
 #define OPAQUE 0x8000u
 static void own_row(PictureInk *out, const uint16_t *own) {
 	uint32_t *to = __builtin_assume_aligned(out, 4);
@@ -95,12 +98,15 @@ static void hour_of(uint16_t by[3][32]) {
 static void own_rows(PictureInk *out, int stride, const uint16_t *own) {
 	uint16_t by[3][32];
 	if (pic.hour) hour_of(by);
-	for (int y = 0; y < pic.rows; ++y, out += stride, own += EMU_W)
-		if (!pic.hour || (pic.box && y >= TINT_BOX_TOP)) own_row(out, own);
-		else for (int x = 0; x < EMU_W; ++x) {
+	for (int y = 0; y < pic.rows; ++y, out += stride, own += EMU_W) {
+		if (!pic.hour) { own_row(out, own); continue; }
+		for (int x = 0; x < EMU_W; ++x) {
 			unsigned c = own[x];
 			out[x] = by[0][c & 31] | by[1][c >> 5 & 31] | by[2][c >> 10 & 31];
 		}
+		for (int x = 0; chat_box_row(y) && x < EMU_W; ++x)
+			if (chat_box_has(picture_colour(own[x]), x, y)) out[x] = own[x] | OPAQUE;
+	}
 }
 
 /* (both in the one buffer, turned into each other in place) */
@@ -237,9 +243,13 @@ void emu_picture_draw(int x, int y) {
 	pic.box = false;
 	pic.hour = away ? 0 : director_town_tint(&pic.box);
 	pic.rows = !away && pet_menu_covers() ? PET_MENU_BAND : EMU_H;
+	const bool boxed = pic.hour && pic.box;
+	chat_box_find(boxed ? emu_video() : NULL, boxed);
 	if (pic.rows < EMU_H) pet_menu_under(emu_video(), pic.hour ? shade : NULL);
 	else if (!away) {
 		director_house_tv();
+		director_camp_picture();
+		director_jack_in_picture();
 		director_snow_steps(NULL, EMU_W);
 		director_echo_frame();
 	}

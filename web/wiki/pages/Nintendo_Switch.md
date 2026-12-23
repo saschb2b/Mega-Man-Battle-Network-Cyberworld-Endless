@@ -10,7 +10,7 @@ infobox:
   Kind: Handheld and console
   File: `cyberworld-endless.nro`
   Needs: Custom firmware (Atmosphère)
-  ROMs: `sdmc:/switch/cyberworld-endless/rom/`, or `sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`
+  ROMs: `sdmc:/switch/cyberworld-endless/rom/`, or `sdmc:/roms/gba/`, `sdmc:/roms/nds/`, `sdmc:/roms/`, `sdmc:/gba/`, `sdmc:/nds/`
   Saves: `sdmc:/switch/cyberworld-endless/`
   Online: All of it
   Updates: Installs them itself
@@ -21,14 +21,14 @@ The **Nintendo Switch** build of Cyberworld Endless is a `.nro` for the Homebrew
 ## Installing
 
 1. Copy `cyberworld-endless.nro` from the [download page](site:download/) into `sdmc:/switch/cyberworld-endless/` on the SD card.
-2. Put the ROM in `sdmc:/switch/cyberworld-endless/rom/`.
+2. Put the ROMs in `sdmc:/switch/cyberworld-endless/rom/`.
 3. Open the Homebrew Menu by holding R while starting a game, and start **Cyberworld Endless** there.
 
 Opened that way, the game has a title's whole memory. Opened from the Album, the Menu runs it as an applet, with less; `log.txt`'s first line says which, and how much it had.
 
 ## ROMs and saves
 
-The ROM can also stay where Switch players keep GBA games: `sdmc:/roms/gba/`, `sdmc:/roms/` or `sdmc:/gba/`. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders.
+The ROMs can also stay where Switch players keep GBA and DS games: `sdmc:/roms/gba/`, `sdmc:/roms/nds/`, `sdmc:/roms/`, `sdmc:/gba/` or `sdmc:/nds/`. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) can be in another of those folders than BN6's.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `sdmc:/switch/cyberworld-endless/`.
 

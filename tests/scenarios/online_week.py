@@ -37,6 +37,13 @@ MANY = {
         ('expect', 'archive~none'), ('expect', 'filing~send 0 food 0 news 0'),
         ('same', 'chips folder spares'),
     )),
+    'no-story': dict(CAST, GUARDS="The way home tells the base camp's next scene in one's own run and none in the week's dive: others are racing the same net.",
+                     START=online.HOME + ',story=99,storytold=2', STEPS=online.course(
+        ('repeat', 'press A; wait 20', 'camp=2', 90), ('repeat', 'press START; wait 20', 'camp=0', 40),
+        online.into_square(), dive(), ('expect', 'camp=0'),
+        ('do', 'home; wait 200; mash A 500; wait 140'), ('expect', "place=Lan's HP"),
+        ('expect', 'camp=0'), ('expect', 'storynow=0'),
+    )),
     'song-of-its-own': dict(CAST, GUARDS="The week's net has an album of its own: a run's song from the Jukebox waits outside it, and its file is left alone.",
                             START=online.HOME + ',recordings', FILES={'jukebox.ini': 'song = 0 13\nrun = 0 13\nmode = 0\n'}, STEPS=online.course(
         ('expect', 'runmusic~bn6:13 held'), online.into_square(), dive(), ('expect', 'runmusic=none'),

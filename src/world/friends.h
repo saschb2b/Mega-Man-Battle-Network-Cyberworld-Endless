@@ -11,8 +11,8 @@ enum { FRIEND_ROLL, FRIEND_GUTS, FRIEND_GLIDE, FRIEND_MICK, FRIEND_TAB, FRIEND_C
 enum { FRIEND_BUS, FRIEND_BIRD, FRIEND_SCHOOL, FRIEND_SHOP };
 enum { FRIEND_CLUB = 1, FRIEND_STORE = 2 };
 enum { FRIEND_FLAG = 0x14FC, FRIEND_SEATS = 3 };
-/* The old preview's spare byte. Reading the mail is optional.
- * The two replies match the choices at Dex's desk. */
+/* Reading the mail is optional. The two replies match the choices at
+ * Dex's desk. */
 enum { CLUB_UNOPENED, CLUB_CHALLENGE, CLUB_PARTNERS, CLUB_READ };
 
 /* GutsMan's project continues after the usual two homecomings.
@@ -43,8 +43,8 @@ typedef struct {
 	uint32_t layer;         /* where the last good one was counted: a reload counts it once */
 } DutyMemory;
 
-/* The preview has its own file. Never extend the release Profile or
- * Run, and never write a preview file while playing without the flag. */
+/* What they remember, in a file of its own beside the profile
+ * (friends.sav, docs/engine/saves.md): it grows at its end alone. */
 typedef struct {
 	uint8_t walk, visits, invited, seat, turn, shared, told, party;
 	uint8_t habit[FRIEND_COUNT], close[FRIEND_COUNT], first[FRIEND_COUNT], project[FRIEND_COUNT];
@@ -74,7 +74,9 @@ typedef struct {
 	uint8_t beaten, spare[3];
 } FriendProgress;
 extern FriendProgress friendship;
-void friends_load(bool enabled);
+/* Read with the profile. In the week's net none of them is met and nothing
+ * of theirs is written; the Navi Log shows their pages there, too. */
+void friends_load(void);
 bool friends_enabled(void);
 void friends_save(void);
 void friends_result(int foe, int version, int result);

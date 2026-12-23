@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "How it is built"
 description: "Extra ROMs found by game code and SHA-1 (`src/core/rom.c`), their maps learned and tile sets copied into BN6's free space (BN4's 256-colour ones shown so), areas dressed by `run_dress` or held for review, songs copied by `xsong.c`, and the extra ROMs offered on each platform (BN4's whole since 5 November 2026)."
 tags: [multirom, bn5]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # How it is built
@@ -18,7 +18,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:10:00Z }
    `rom_blue_prepare` puts only the shared installers' reads in Red Sun
    coordinates in memory. Desktop imports keep the verified original.
    The browser and phones also keep the original under `bn4bm.gba`.
-   The cartridge label is cobalt for Blue Moon and red for Red Sun.
+   Its label on the ROMs screen is that edition's own title.
    A Japanese cartridge fills its game's slot the same way. It is laid out
    in memory at the USA edition's addresses before anything reads it
    (`rom_jp_prepare`, BN5's by the DS loader), so nothing below asks for the

@@ -3,7 +3,7 @@ type: Design
 title: "A layer's ways on, chosen at the pad"
 description: "Issue #922: every choice of where the run goes next made on one ROUTE screen at the portal (`fork_panel.c`, `director_fork.c`, `home_fork.c`): an act's area and guardian and the ways back in Lan's HP, and inside every act from the second its second layer as it is or a risked layer in its place (the Undernet's, a dark layer, the Glitch layer, Crosstalk); the second pads on a layer and Lan's HP's links gone; the statistics before it, other run-based games compared, the iterations, three rounds of review by players of those games, and the owner's calls."
 tags: [game, design, ui, progression]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
 sources:
   - id: issue
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/922"
@@ -259,7 +259,7 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 | A way | Its shape | Beside its name | Under its name |
 | --- | --- | --- | --- |
 | An act's second layer as it is | square | nothing | Shop + Heal + NaviCust, using the stops rolled |
-| The Undernet's layer in its place | wedge | No shop/heal or No shop, gold | Tough viruses,better data |
+| The Undernet's layer in its place | wedge | No shop/heal or No shop, gold | Lookouts,better data ([its area's game](field-games.md#the-undernets-lookouts)); Tough viruses,better data with Area games off |
 | A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation / Par bonus |
 | The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal or No shop, gold | Unstable signal |
 | [Crosstalk](crosstalk.md) over Wi-Fi in the endless net | three rising bars | No shop/heal, gold | 3 crossed signals |
@@ -374,7 +374,7 @@ Four beats:
    warp is BN6's own, untouched. B closes the screen the same way.
 4. **The card answers the row.** The Undernet's layer and the Glitch
    layer open on the act's card with the row's own words under the
-   area's name, in a list's light green: "Tough viruses,better data",
+   area's name, in a list's light green: "Lookouts,better data",
    "Unstable signal". Their cards said "Through a dark warp" and
    "Through a glitching warp", warps that left the floor with issue
    #922; they say the act now, as the layer stands in the act's second

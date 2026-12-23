@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler"
 description: "BN6's Virus Battler in a run: his Mr.Prog on a side path, the BtlrCard on the profile, battle mode 6's VIRUS LIST and timed fight, the five Battlers' series, the stake and the pot, by BN6's own code."
 tags: [world, level-design]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T14:07:08Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 ---
 
 # The Virus Battler
@@ -49,7 +49,8 @@ a later cycle's acts the fifth. His layer holds no other Mr.Prog's event:
 0.27.0 met both, two blue Mr.Progs a few panels apart, and took them for
 one doubled). Never on a side layer, a trip back, a
 guardian's layer or a dark one. He wears his own Mr.Prog, set by BN6's own
-NPC command, which gives his sprite its colour (`npc_variation`).
+NPC command, which gives his sprite its colour, as it does everyone's who
+[shares a sprite](../../rom/graphics.md).
 
 **The card** (`src/director/btlr_card.c`). The profile stores the
 BtlrCard and one bit per family (`Profile.btlr_card`, `btlr_data`).

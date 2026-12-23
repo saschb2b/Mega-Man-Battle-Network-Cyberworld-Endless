@@ -41,6 +41,15 @@
  * are, no darkness, echo or falling data over the rest (glitch_sparse.c) */
 #define LEAN_SPARSE_GLITCH (LEAN_LEVEL >= 1)
 
+/* the way into the Net in blocks of four pixels, half as many of MegaMan
+ * trailing behind him; and in Dr. Hikari's scenes a room's light worked
+ * out once for eight, a torn display's rows shown twice */
+#define LEAN_COARSE_LIGHT (LEAN_LEVEL >= 1)
+
+/* fewer areas to fall past, there and at the short net's end, and none of
+ * their pictures kept at half its size as well */
+#define LEAN_FEW_AREAS_SEEN (LEAN_LEVEL >= 2)
+
 /* BN5's songs and sounds from BN6's own sound engine, which has every one
  * of them, and not from the DS's as well: 1.8 MB, 2.4 to 3.5 ms a frame */
 #define LEAN_NO_DS_SOUND (LEAN_LEVEL >= 2)

@@ -84,6 +84,7 @@ const char *emu_title_where(void);
 void emu_to_title(void);
 extern bool emu_start_in_town;    /* scene_emu starts the run in the town (NEW GAME) */
 extern bool emu_start_at_home;    /* ... or at home before its first layer's act (--scene home) */
+extern bool emu_story;            /* the run was begun or continued on the title: the base camp's scenes are told in it (camp_story.c) */
 /* Read the checkpoint's location and the area that drew it. */
 const char *emu_saved_place(uint32_t seed, int depth, bool *home, int *area);
 /* Save the battle from its RESULT or, after GAME OVER, the summary. */
@@ -95,6 +96,12 @@ int battle_clip_draw(int x, int y, bool summary);
 void battle_clip_close(void);
 void battle_clip_describe(FILE *f);
 extern bool title_summary;          /* the title opens on the finished run's summary */
+/* ... or out of the short net's end (src/director/camp_scenes.c), which had
+ * that summary in it: out of its white, the light of it running round the
+ * endless mark, or out of the black START left. Where that win opened the
+ * endless net, its first key leads to the setup, not to the menu. */
+enum { TITLE_PLAIN, TITLE_FROM_WHITE, TITLE_FROM_BLACK };
+extern int title_arrival;
 extern bool title_setup;            /* ... or on the setup after NEW GAME (--scene setup, for a capture) */
 extern bool title_runs;             /* ... or the personal runs after an import */
 extern bool title_menu;             /* ... or on its menu (back from SAVES) */
@@ -104,9 +111,24 @@ extern bool title_unloaded;         /* ... on its menu, saying CONTINUE's checkp
  * continue, options), the saved run's layer, the profile's runs, best and
  * marks, and the setup's lines where it is up: scene_title.c */
 void title_describe(FILE *f);
-/* ... and while the finished run's summary shows (title_summary.c): its
- * screen, how the run ended and where, its rows, the battle data a loss
- * gave, what it opened */
+/* The finished run's summary (title_summary.c; docs/game/meta/), as BN6's
+ * battle's RESULT in two beats: the run (how it ended, how far, MegaMan's
+ * word, title_lines.h), then the records (the Library, the best, what it
+ * opened and the closest goal); a helped run's helpers on the band. Over the
+ * title, and in the base camp's ending over the game (camp.c). Opened on
+ * the run; a frame of it, true as the player closes it (A or START turns to
+ * the records, then closes them); whether it shows; its picture's top left
+ * at (x0, y0). */
+void title_summary_open(void);
+bool title_summary_update(void);
+bool title_summary_shown(void);
+void title_summary_draw(int x0, int y0);
+/* ... closed there, its records drawn on: their best runs on from what it
+ * was, `past` layers of it, and is drawn again over all that goes dark */
+void title_summary_run_on(int past);
+void title_summary_best_draw(int x0, int y0);
+/* ... and in the state's words while it shows: its screen, how the run
+ * ended and where, its rows, the battle data a loss gave, what it opened */
 void title_summary_describe(FILE *f);
 /* Whether the title is showing a failed CONTINUE. */
 void title_unloaded_describe(FILE *f);

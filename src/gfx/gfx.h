@@ -89,6 +89,8 @@ void sprite_draw_palette(Sprite *s, int anim, int frame, int x, int y, bool flip
 /* ... drawn into memory (gfx_draw_into's), `scale` times as large, its
  * origin at (x, y): a face on the second screen */
 void sprite_draw_into(Sprite *s, int anim, int frame, int x, int y, int pal, int scale);
+/* ... as large as it is, in a palette of the caller's (sprite_draw_palette's), built anew at each call */
+void sprite_draw_into_as(Sprite *s, int anim, int frame, int x, int y, const uint8_t pal[32]);
 
 /* A tile reference for LZ77 block `lz` (add the offset into its data,
  * which starts with the game's 4-byte size word) for rom_tiles. */

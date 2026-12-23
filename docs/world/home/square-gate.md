@@ -3,7 +3,7 @@ type: Feature
 title: "11. The Net Square's gate"
 description: "The Net Square's gate (epic #120): going online at BN6's white teleporter in Lan's HP, beside a Mr.Prog keeper (`lanhp.c`, `director_gate.c`), not from a menu; consent, name, servers in `network.ini`."
 tags: [world, home]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 ---
 
 # 11. The Net Square's gate
@@ -19,7 +19,7 @@ its core lit in animation 0 and dark in 2) stands on a glass court down
 the lower-right branch of the middle crossing in [Lan's HP](lans-hp.md).
 The field name reads Online Gate before the player reaches its core at
 (16, 72). Two WELCOME signs mark the far edge. The keeper, a Mr.Prog
-(list 6's 61), stands clear of the approach. The blue pad docks, the pink
+(list 6's 60), stands clear of the approach. The blue pad docks, the pink
 pad leads on or back and the white one leads to other players. Built in
 `src/map/lanhp.c` (the gate, its keeper) and `src/director/director_gate.c`
 (what they do), their words in `gate_words.c`.

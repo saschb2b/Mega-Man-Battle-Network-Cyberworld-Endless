@@ -10,15 +10,14 @@ signed title.
 
 - Copy `cyberworld-endless.vpk` to the memory card and install it from
   VitaShell (X on the file). The game has its bubble on the home screen.
-- The ROM, Mega Man Battle Network 6: Cybeast Gregar, goes in
-  `ux0:data/cyberworld-endless/rom/`, or stays where Vita players keep
-  GBA games (`ux0:roms/gba`, `ux0:roms`, `ux0:data/gba`). Any file name
-  works: the game reads the header and checks the contents.
-- Mega Man Battle Network 5: Double Team DS and Mega Man Battle
-  Network 4: Red Sun or Blue Moon are required too. Each of the three can
-  be the USA or the Japanese version.
-  Put them beside BN6's ROM or in any of those folders. Their nets join the runs as on every other system
-  (docs/GUIDE.md, What you need).
+- The three ROMs, Mega Man Battle Network 6: Cybeast Gregar, Battle
+  Network 5: Double Team DS and Battle Network 4: Red Sun or Blue Moon, each
+  the USA or the Japanese version, go in
+  `ux0:data/cyberworld-endless/rom/`, or stay where Vita players keep GBA
+  and DS games (`ux0:roms/gba`, `ux0:roms/nds`, `ux0:roms`, `ux0:data/gba`).
+  Any file name works: the game reads the header and checks the contents.
+  All three nets join the runs as on every other system (docs/GUIDE.md,
+  What you need).
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `ux0:data/cyberworld-endless/`.
 - The GBA's buttons are on the Vita's: Cross is A, Circle B, L and R,

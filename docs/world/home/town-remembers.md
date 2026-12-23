@@ -3,7 +3,7 @@ type: Feature
 title: "7. A town that remembers"
 description: "A town that remembers (issue #87): the plaza Mr.Prog calls the Net's news, four townsfolk speak of the run (`town_words.c`), and people stand elsewhere at each visit (`town_folk.c`)."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
 
 # 7. A town that remembers
@@ -34,6 +34,10 @@ different one in four is out and the standing people trade places
 (`town_folk.c`: from the run's depth, so a CONTINUE finds them where they
 were; a walker keeps his walk, the Mr.Prog and the robot dog theirs).
 The profile keeps how the last run ended (`last_lost_to`, `last_won`).
+On the morning after [the base camp's opening](../../game/base-camp.md)
+five of them speak of the night the lights went out, and so does Lan at
+his front door (`town_morning_folk` in `town_lines.c`). That's over once
+he comes home from the first act.
 More walkers and news on the TV are still ideas. Indoors the one who
 remembers is [his mother](mom.md).
 

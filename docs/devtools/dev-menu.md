@@ -3,7 +3,7 @@ type: Tool
 title: "Dev menu: shorter test runs"
 description: "Select+R opens the dev menu in battle or on the net (can't die, one-hit enemies, speed, next layer), and `--dev` sets those switches and many with no menu entry (`fragile`, `dark`, `souls=MASK`, `folder=ID`, `hp=N`)."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
 ---
 
 # Dev menu: shorter test runs
@@ -42,43 +42,41 @@ as Gradle's `cwDevMenu`. The `--dev` switches below are the command line's
 and stay in every build: a device test of a release (`--dev statscheck`,
 `--dev rollbench`) uses them.
 
-### Friendship preview
+### Lan's friends
 
-Use a development build with `CYBERWORLD_FRIENDS=1` to try
-[Mayl's walk](../game/by-the-ducks.md) and [the NetCafe](../game/netcafe.md).
-An unset variable, any other value or a build without the dev menu
-keeps the preview off. Weekly runs leave it out. No ordinary
-`--dev` switch bypasses that check. With the preview on, the
-[Navi Log](../game/meta/achievements.md#lans-friends) has the friends' two
-pages after its own.
+[Mayl's walk](../game/by-the-ducks.md), [the NetCafe](../game/netcafe.md)
+and [the friends' jobs](../game/last-one-back.md) are in every run but the
+week's net. `friends=N` starts further into them, so nobody has to play up
+to the part they want to see. Their two pages of the
+[Navi Log](../game/meta/achievements.md#lans-friends) fill with them.
 
 For a quick visit, run from the project root.
 
 ```sh
-python3 tools/cw.py play friends --start 'CYBERWORLD_FRIENDS=1 room --dev friends=1'
+python3 tools/cw.py play friends --start 'room --dev friends=1'
 python3 tools/cw.py play friends --do stop
-python3 tools/cw.py shot 'CYBERWORLD_FRIENDS=1 hp --dev friends=3' --do 'wait 60; place 144 48 1; wait 10; hold UP+RIGHT 64; hold DOWN+RIGHT 32; hold UP+RIGHT 52; wait 200'
+python3 tools/cw.py shot 'hp --dev friends=3' --do 'wait 60; place 144 48 1; wait 10; hold UP+RIGHT 64; hold DOWN+RIGHT 32; hold UP+RIGHT 52; wait 200'
 ```
 
 `friends=1` starts with Mayl's invitation, `2` opens Roll's café,
 `3` includes both outings and `4` starts after Lan answered Dex
 in class. To try the [rescue drill](../game/last-one-back.md#take-a-side),
-start `CYBERWORLD_FRIENDS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,friends=4`.
+start `--scene emu --seed 2 --run-depth 1 --dev quiet,friends=4`.
 Walk up to GutsMan or use the step `by patrol`. The shortcut keeps an
 existing win or reunion.
 
 `friends=6` skips to [the cornered Navis](../game/last-one-back.md#this-isnt-practice)
 with the drill and the reunion behind them. Start on 7 or 16, e.g.
-`CYBERWORLD_FRIENDS=1 --scene emu --seed 4 --run-depth 7 --dev quiet,friends=6`
-with BN4's ROM beside BN6's. Start again on the same preview save for
+`--scene emu --seed 4 --run-depth 7 --dev quiet,friends=6`
+with BN4's ROM beside BN6's. Start again on the same saves for
 the next Navi and the pick of two.
 
 Use `friends=5` for [the other four assignments](../game/last-one-back.md#when-to-look-for-them).
-On a fresh preview, seed 2 with all three games brings Roll to 1
+On fresh saves, seed 2 with all three games brings Roll to 1
 and Glide to 4. Try `by patrol` and speak to either one. Keep the
-same preview save for their returns on 10 and 13. Seed 3 puts
+same saves for their returns on 10 and 13. Seed 3 puts
 Mick’s and Tab’s Navis first. Try `hp --dev friends=5` with the
-flag and the same save to catch up at their tables.
+same saves to catch up at their tables.
 
 `friends=7` to `11` put both meetings behind you and leave one friend on
 duty for [their own job](../game/friend-duties/four-jobs.md): `7` Roll and
@@ -86,16 +84,41 @@ duty for [their own job](../game/friend-duties/four-jobs.md): `7` Roll and
 with an idea from Tab’s Navi at every SELECT, so a scenario can pack a box it hasn’t seen.
 `lost=1` to `12` says who is [lost tonight](../game/friend-duties/four-jobs.md#the-navi-who-is-lost-tonight),
 in the order of `patrol_lines.c`. E.g.
-`CYBERWORLD_FRIENDS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,friends=7`.
+`--scene emu --seed 2 --run-depth 1 --dev quiet,friends=7`.
 
 Leave the switch out to play from the first guardian meeting.
-The flag is read at startup. The
-preview writes `friends-preview.sav` alongside the personal profile,
-using the usual checksummed save queue. An older, shorter file reads
-on with nobody rescued yet. It adds nothing to Profile or Run.
-GutsMan's chip lies in the run's Pack like any other. Continue a café or washroom save with the preview off to
-return to the HP. All three preview letters leave the PET and the separate memories stay
-on disk until the player opts back in.
+What the friends remember is `friends.sav` beside the profile, one of
+[the files that travel](../engine/saves.md#what-travels). It's read with
+the profile, as the game starts, and written through the usual
+checksummed save queue. An older, shorter file reads on with nobody
+rescued yet. It adds nothing to Profile or Run. GutsMan's chip lies in
+the run's Pack like any other. A café or washroom save whose friends'
+file is lost or damaged goes on in the HP.
+
+Until 23 December 2026 all of this was behind `CYBERWORLD_FRIENDS=1` in
+development builds. The file was called `friends-preview.sav` then, and it
+is still read where there's no `friends.sav`.
+
+### The story's scenes
+
+The scenes at [the base camp](../game/base-camp.md) play in runs begun
+from the title. A headless start is told none of them, so that no
+[scenario](scenarios.md) has to sit through the opening.
+
+| Switch | What it does |
+| --- | --- |
+| `story=N` | Rehearses scene N as the run begins, and leaves the profile as it was. The numbers are `enum CampScene`'s in `src/director/camp.h`: 1 the opening, 6 the short net's end, 10 to 14 the friends' |
+| `story=99` | Tells a headless run the story as the title's gets it |
+| `storytold=BITS` | ... with these scenes behind it, a bit each by the same numbers |
+
+The light in a rehearsed scene is the run's: `--run-depth 6` with
+`--scene town` is an evening. `--shot-range` films a scene, and
+[Sound in a session](play.md#sound-in-a-session) says how its sound is
+kept in step with the frames.
+
+```sh
+python3 tools/cw.py play camp --start '--scene town --seed 2 --dev story=2' --until 'campplace=lab'
+```
 
 ### Command line switches
 
@@ -177,6 +200,9 @@ path; `pieces=32` to look at an area's arrow lane and ride it;
 1-5, on every normal layer but a guardian's, the first too, at a side
 path's end; `--talk battler:FRAME` opens his offer, and the debug log
 names where he stands: `battler K at X Y`, for `place`), and
+`game=K` (the area's game K on every layer that may play one: 1 the
+Undernet's lookouts; -1 none anywhere,
+[an area plays its own game](../game/field-games.md)), and
 `viruses=MASK` (the profile's BtlrCard held with the families of the
 mask's bits, a bit per AI index 1-29, beside Mettaur and Gunner:
 `viruses=0x10000` puts ErthDrgn on it, whose V1 with Mettaur wins Battler

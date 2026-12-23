@@ -30,6 +30,8 @@ typedef struct {
 	uint8_t content[8];
 } MysteryData;
 
+#define MD_KIND_ZENNY  3   /* (a content's first byte, where it holds zenny) */
+
 #define MYSTERY_BLUE   1
 #define MYSTERY_PURPLE 3   /* locked: the game's text asks for an Unlocker (item 0x85) and takes it */
 #define MYSTERY_GREEN  5
@@ -53,6 +55,11 @@ uint32_t mapslot_md_content(int i);
  * with `md` NULL a net map of the run's own, as Lan's HP, with none, the
  * layers' lists left as they are). */
 bool mapslot_install(int group, int number, const NpcList *npcs, const MysteryData *md, int nmd);
+/* The map's own scripts, which mapslot_install leaves it none of: `enter`
+ * run each time BN6 enters the map (from a warp, back from a battle and at
+ * a CONTINUE), `each` every frame on it; map script bytes with their end
+ * (bn6f map_script.inc), NULL for none. False where no room is left. */
+bool mapslot_scripts(int group, int number, const uint8_t *enter, int enter_len, const uint8_t *each, int each_len);
 /* The object spawns map (group, number) has now (BN6's own until a layer or
  * the town takes it over), for NpcList.objects. */
 uint32_t mapslot_objects(int group, int number);
@@ -119,6 +126,7 @@ void mapslot_cafe(bool on);
 void mapslot_hall(bool on);
 void mapslot_hp(bool on);
 void mapslot_house(bool on);
+void mapslot_camp(bool on);
 /* ... and home's other places, each a part of its own (`part` 1
  * AsterLand, 2 the Cyber Academy; 0 the layers' again), begun afresh as it
  * is switched on */

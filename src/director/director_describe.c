@@ -100,6 +100,8 @@ static void describe_place(FILE *f) {
 }
 
 void director_describe(FILE *f) {
+	camp_describe(f);
+	jack_in_describe(f);
 	/* (off the run's maps, the Net Square's visit: where MegaMan stands, for a tour's walk) */
 	if (!D.active) { fprintf(f, "where none\npos %d %d %d\n", bn6_player_x(), bn6_player_y(), bn6_player_z()); return; }
 	int sub = emu_read8(BN6_GAMESTATE), hp, max;
@@ -162,6 +164,7 @@ void director_describe(FILE *f) {
 	if (D.town) return;
 	fprintf(f, "layer %d\narea %s\nscrtdata %d\n", run.depth, guardian_area_in_text(run.biome, run.side_kind), run.fragments);
 	layer_describe(f);
+	programs_describe(f);   /* (what the board's programs do on the layer, and its bugs) */
 	/* (the run's tally, the card that shows, the rival, the guardian's course: each its own part's) */
 	tally_describe(f);
 	cinema_describe(f);

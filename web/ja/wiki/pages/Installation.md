@@ -16,7 +16,7 @@ hatnote: ROMのファイルそのものについては[[ROMs]]へ。ソースか
 - **ROM。** 『ロックマンエグゼ6 電脳獣グレイガ』の、改造していない`.gba`ファイル。自分のカートリッジから吸い出したものです。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]も必要です。どれも日本版か北米版を使えます。ダウンロードにカプコンのデータは入っておらず、ROMがなければゲームは始まりません。ファイル名は何でもかまいません。ゲームが中身を確かめます。
 - **ゲーム機ではカスタムファームウェア。** ほかのゲームのROMを動かして書きかえるゲームは、署名つきのタイトルにはなれません。任天堂とソニーの機種では、自作ソフトとして入れるしかありません。
 
-パソコン、スマホ、タブレットでは、最初の起動で[[ROMs_screen|ROMの画面]]が開き、そこでファイルを選びます。携帯ゲーム機と据え置き機では、決まったフォルダにROMをコピーします。GBAのゲームをよく置くフォルダも探します。
+パソコン、スマホ、タブレットでは、最初の起動で[[ROMs_screen|ROMの画面]]が開き、そこでファイルを選びます。携帯ゲーム機と据え置き機では、決まったフォルダにROMをコピーします。GBAやDSのゲームをよく置くフォルダも探します。
 
 ## パソコン
 
@@ -31,7 +31,7 @@ hatnote: ROMのファイルそのものについては[[ROMs]]へ。ソースか
 | 機種 | ファイル | ROM | ちがい |
 | --- | --- | --- | --- |
 | [[Steam_Deck]] | `cyberworld-endless.flatpak` | EmuDeck・RetroDECKのフォルダ、またはダウンロードフォルダ | コマンド1行でSteamに追加。ゲームモードでは5倍 |
-| [[PortMaster]]対応の携帯ゲーム機（AmberELEC、ArkOS、Knulli、muOS、ROCKNIXなど） | `cyberworld-endless-portmaster.zip` | `ports/cyberworld/rom/` または `gba/` | 全画面。自分でアップデート |
+| [[PortMaster]]対応の携帯ゲーム機（AmberELEC、ArkOS、Knulli、muOS、ROCKNIXなど） | `cyberworld-endless-portmaster.zip` | `ports/cyberworld/rom/`、または`gba/`と`nds/` | 全画面。自分でアップデート |
 | [[New_3DS]]、New 3DS LL、New 2DS LL（Luma3DS） | `cyberworld-endless.cia`（FBIでQRコードから入れるHOMEメニューのタイトル）か、Homebrew Launcher用の`cyberworld-endless.3dsx` | `sdmc:/3ds/cyberworld-endless/rom/` | 下画面がPET。立体視。[[NetBattles|ネットバトル]]なし |
 | [[Nintendo_Switch]]（Atmosphère） | `cyberworld-endless.nro` | `sdmc:/switch/cyberworld-endless/rom/` | ゲームの上で開いたHomebrew Menuから起動 |
 | [[PS_Vita]]、PS TV（HENkakuかh-encore） | `cyberworld-endless.vpk` | `ux0:data/cyberworld-endless/rom/` | 閉じるとその場で終了 |

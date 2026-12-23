@@ -135,9 +135,18 @@ static AnalyticsAct *act_now(void) {
 	return &T.act;
 }
 
+/* (whether a battle of this kind is one of the layer's own: its random
+ * ones, and those a lookout begins in their place) */
+static bool act_own(const char *kind) {
+	static const char *const own[] = { "battle", "challenge", "floor", "lookout", "ambush" };
+	for (unsigned i = 0; i < sizeof own / sizeof *own; ++i)
+		if (!strcmp(kind, own[i])) return true;
+	return false;
+}
+
 static void act_battle_start(const Encounter *e, const char *kind) {
 	counted = NULL;
-	if (!e || run.side_kind != LAYER_NORMAL || (strcmp(kind, "battle") && strcmp(kind, "challenge") && strcmp(kind, "floor"))) return;
+	if (!e || run.side_kind != LAYER_NORMAL || !act_own(kind)) return;
 	AnalyticsAct *a = act_now();
 	counted = e->group ? &a->group : &a->own;
 	counted_hp = megaman_hp();
@@ -280,6 +289,7 @@ void runlog_layer_left(int battles, int guardian) {
 	int n = snprintf(line, sizeof line, "seed %08x depth %d area %d act %d %s%s left battles %d", (unsigned)run.seed, run.depth, run.biome,
 		pacing_act(run.depth) + 1, kind[run.side_kind & 3], layer.dark ? " dark" : "", battles);
 	if (guardian && n < (int)sizeof line) snprintf(line + n, sizeof line - (size_t)n, " guardian g%d", guardian);
+	else if (layer.game.kind && n < (int)sizeof line) snprintf(line + n, sizeof line - (size_t)n, " %s", layer_game_name(layer.game.kind));
 	append(line);
 	/* (the act's last layer of the main path: its battles' counts sent) */
 	if (run.side_kind == LAYER_NORMAL && (layer_in_act(run.depth) == 2 || pacing_act(run.depth) == 6)) act_over(true);

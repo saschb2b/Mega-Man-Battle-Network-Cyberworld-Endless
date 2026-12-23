@@ -84,6 +84,8 @@ bool area_src_load(int group, int number, AreaSrc *a);
  * (0 for BN6 or 1 + XRomId for another game). */
 bool area_src_tiles_as(int rom, int group, int number, AreaSrc *a);
 bool area_src_tiles(int group, int number, AreaSrc *a);
+/* ... and its picture too: for a map that is shown and never walked. */
+bool area_src_picture(int rom, int group, int number, AreaSrc *a);
 /* The same from an extra game's ROM (XRomId, docs/multirom/), where it
  * has been read. */
 bool area_src_load_x(int xrom, int group, int number, AreaSrc *a);

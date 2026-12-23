@@ -30,6 +30,8 @@
 #define FACE_HEEL_RED 0x44  /* ... in red */
 #define FACE_TECH_GOLD 0x46 /* GirlNavi in gold */
 #define FACE_LAB     0x41   /* BN6's teal Navi, the Battle Lab's keeper (docs/game/battle-lab.md) */
+#define FACE_CAMP_MAN   0x10   /* the base camp's two (docs/game/base-camp.md): a man in a white coat, */
+#define FACE_CAMP_WOMAN 0x16   /* ... a woman in a light one, glasses on both */
 #define FACE_BEAST   0x58   /* MegaMan in Gregar's BeastOut */
 
 /* A townsperson's sprite in list 5 from their face, and the last face of

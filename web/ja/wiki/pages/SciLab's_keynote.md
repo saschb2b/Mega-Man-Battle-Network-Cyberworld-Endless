@@ -36,7 +36,7 @@ infobox:
 | COLOURS | [[Colours|ロックマンのカラー]] | PET › Colours |
 | VIRUS DEN | [[Virus_Den|ウイルスの庭]] | 熱斗のHPの青いリング |
 | SONGS | [[Jukebox|ジュークボックス]] | KeyItem › Jukebox |
-| 59個のエンブレム | プロフィールで手に入れたもの | PET › Navi Log |
+| 98個のエンブレム | プロフィールで手に入れたもの | PET › Navi Log |
 | NET SQUARE | [[Net_Square|ネットスクエア]] | 熱斗のHPのゲート |
 | DATA CAPSULE | [[Data_Capsule|データカプセル]] | 画面に出るボタン |
 

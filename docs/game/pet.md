@@ -3,7 +3,7 @@ type: Feature
 title: "The PET"
 description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items and the Jukebox, and the hooks that take them over."
 tags: [game, pet]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 ---
 
 # The PET
@@ -99,16 +99,16 @@ two tiles more after them, and the PET's load list points at the copy
 
 ## Letters from friends
 
-In the [friendship preview](../devtools/dev-menu.md#friendship-preview),
-Mayl's **The ducks!** keeps the meeting place for the group.
+Mayl's **The ducks!** comes with the first visit home after a guardian
+and keeps the meeting place for the group.
 Dex writes **Come early?** to Lan separately. It comes after
 [GutsMan's quiet request](netcafe.md#dex-writes-to-lan).
 Reading it clears NEW. The original letter stays in E-Mail after
 Lan answers in class 6-1. Going straight to school works too.
 Dad then sends **Rescue duty**. He’s asked Dex and GutsMan to escort
 lost Navis back up the Net. The [practice battle](last-one-back.md#take-a-side)
-is available even if Lan leaves Dad’s letter unread. Leaving the preview
-removes all three letters from a restored inbox.
+is available even if Lan leaves Dad’s letter unread. The week's net has
+none of the three.
 
 ## E-Mail: Dad's lab
 

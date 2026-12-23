@@ -1,0 +1,147 @@
+/* The areas' games (net_games.h): the layers that play one, and where a
+ * layer's lookouts stand. See docs/game/field-games.md. */
+#include "test_games.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "game.h"
+#include "net_games.h"
+#include "net_gen.h"
+#include "run.h"
+
+enum { SEEDS = 60, QUIET = 7, APART = 5, SIGHT = 4 };
+static int failures;
+#define CHECK(cond, ...) do { if (!(cond)) { ++failures; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
+
+static const int step[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+
+/* ---- which layers ---- */
+
+static void chosen(bool *weekly) {
+	memset(&run, 0, sizeof run);
+	run.seed = 0x5EED;
+	for (int d = 1; d <= CYCLE_LAYERS; ++d) {
+		int biome = biome_for_depth(d), want = biome == BIOME_UNDERNET && !is_boss_depth(d) ? GAME_LOOKOUTS : GAME_NONE;
+		CHECK(layer_game(d, biome, LAYER_NORMAL) == want, "layer %d plays %s", d, layer_game_name(layer_game(d, biome, LAYER_NORMAL)));
+	}
+	CHECK(layer_game(5, BIOME_UNDERNET, LAYER_UNDERNET) == GAME_LOOKOUTS, "a fork's Undernet has its lookouts");
+	CHECK(layer_game(14, BIOME_UNDERNET, LAYER_BACK) == GAME_LOOKOUTS, "... and a layer walked back");
+	static const int others[] = { LAYER_SECRET, LAYER_GLITCH, LAYER_CROSSTALK };
+	for (int i = 0; i < 3; ++i) CHECK(!layer_game(13, BIOME_UNDERNET, others[i]), "a game on a layer of kind %d", others[i]);
+	*weekly = true;
+	CHECK(!layer_game(13, BIOME_UNDERNET, LAYER_NORMAL), "a game on the week's dive, whose battles a crew shares");
+	*weekly = false;
+	run.extras_off = 1 << EXTRA_GAMES;
+	CHECK(!layer_game(13, BIOME_UNDERNET, LAYER_NORMAL), "a game with Area games off");
+	run.extras_off = 0;
+}
+
+/* ---- the lookouts ---- */
+
+static int walk[MAP_H][MAP_W];
+
+static void measure_walk(void) {
+	static int queue[MAP_W * MAP_H];
+	int x = (int)layer.obj[0].x, y = (int)layer.obj[0].y, n = 0;
+	memset(walk, -1, sizeof walk);
+	walk[y][x] = 0;
+	queue[n++] = y * MAP_W + x;
+	for (int i = 0; i < n; ++i)
+		for (int d = 0; d < 4; ++d) {
+			x = queue[i] % MAP_W + step[d][0];
+			y = queue[i] / MAP_W + step[d][1];
+			if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H || layer.cell[y][x] != C_PATH || walk[y][x] >= 0) continue;
+			walk[y][x] = walk[queue[i] / MAP_W][queue[i] % MAP_W] + 1;
+			queue[n++] = y * MAP_W + x;
+		}
+}
+
+static void lookout(int i, unsigned seed, int depth) {
+	const GameSpot *p = &layer.game.spot[i];
+	CHECK(layer.cell[p->y][p->x] == C_PATH && walk[p->y][p->x] >= QUIET, "seed %u, layer %d: lookout %d stands %d panels of walk in", seed, depth, i, walk[p->y][p->x]);
+	CHECK(ng_way_band[p->y][p->x] != 2, "seed %u, layer %d: lookout %d stands on the way itself", seed, depth, i);
+	for (int k = 0; k < layer.nobj; ++k)
+		CHECK(abs((int)layer.obj[k].x - p->x) > 1 || abs((int)layer.obj[k].y - p->y) > 1, "seed %u, layer %d: lookout %d beside object %d", seed, depth, i, k);
+	for (int k = 0; k < i; ++k)
+		CHECK(abs(layer.game.spot[k].x - p->x) + abs(layer.game.spot[k].y - p->y) >= APART, "seed %u, layer %d: lookouts %d and %d together", seed, depth, k, i);
+	int ways = 0;
+	for (int d = 0; d < 4; ++d) {
+		if (p->reach[d] == GAME_BLIND) continue;
+		++ways;
+		CHECK(p->reach[d] <= SIGHT, "seed %u, layer %d: lookout %d sees %d panels", seed, depth, i, p->reach[d]);
+		for (int k = 1; k <= p->reach[d]; ++k) {
+			int x = p->x + step[d][0] * k, y = p->y + step[d][1] * k;
+			CHECK(layer.cell[y][x] == C_PATH && layer.level[y][x] == layer.level[p->y][p->x] && walk[y][x] >= QUIET,
+				"seed %u, layer %d: lookout %d watches no floor, another height or the arrival", seed, depth, i);
+		}
+	}
+	/* (a line to keep and one side to turn to, so there is always a moment to pass) */
+	CHECK(ways == 2 && p->reach[p->dir] >= 1 && p->reach[p->dir] != GAME_BLIND, "seed %u, layer %d: lookout %d looks %d ways", seed, depth, i, ways);
+}
+
+/* (the map's build may change any floor but a post, the panels round it
+ * and the line kept; the side he turns to is cut to what is left) */
+static void settled(const LayerKit *kit) {
+	static uint8_t keep[MAP_H][MAP_W];
+	run.seed = 0x5EED;
+	layer_generate(run.seed ^ 14u, 14, BIOME_UNDERNET, LAYER_NORMAL, kit);
+	LayerGame made = layer.game;
+	layer_settle_game();
+	CHECK(!memcmp(&made, &layer.game, sizeof made), "lookouts cut on the floor they were made for");
+	memset(keep, 0, sizeof keep);
+	layer_keep_game(keep);
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x)
+			if (!keep[y][x]) layer.cell[y][x] = C_VOID;
+	layer_settle_game();
+	for (int i = 0; i < made.n; ++i) {
+		const GameSpot *was = &made.spot[i], *is = &layer.game.spot[i];
+		CHECK(layer.cell[is->y][is->x] == C_PATH && is->reach[is->dir] == was->reach[was->dir], "lookout %d lost his post or his line", i);
+		for (int d = 0; d < 4; ++d)
+			for (int k = 1; is->reach[d] != GAME_BLIND && k <= is->reach[d]; ++k)
+				CHECK(layer.cell[is->y + step[d][1] * k][is->x + step[d][0] * k] == C_PATH, "lookout %d sees over no floor", i);
+	}
+}
+
+static void lookouts(const LayerKit *kit) {
+	static Layer with;
+	int layers = 0, stand = 0;
+	for (unsigned s = 1; s <= SEEDS; ++s) {
+		static const struct { int depth, kind; } on[] = { { 13, LAYER_NORMAL }, { 14, LAYER_NORMAL }, { 5, LAYER_UNDERNET }, { 32, LAYER_NORMAL } };
+		memset(&run, 0, sizeof run);
+		run.seed = s * 2654435761u;
+		for (int k = 0; k < 4; ++k) {
+			int depth = on[k].depth;
+			layer_generate(run.seed ^ (uint32_t)depth, depth, BIOME_UNDERNET, on[k].kind, kit);
+			CHECK(layer.game.kind == GAME_LOOKOUTS && layer.game.n >= 1 && layer.game.n <= GAME_SPOTS, "seed %u, layer %d: %d lookouts", s, depth, layer.game.n);
+			measure_walk();
+			for (int i = 0; i < layer.game.n; ++i) lookout(i, s, depth);
+			++layers;
+			stand += layer.game.n;
+			/* (placed last, on numbers of their own: the same layer without them) */
+			with = layer;
+			run.extras_off = 1 << EXTRA_GAMES;
+			layer_generate(run.seed ^ (uint32_t)depth, depth, BIOME_UNDERNET, on[k].kind, kit);
+			run.extras_off = 0;
+			CHECK(!layer.game.kind && !layer.game.n, "seed %u, layer %d: lookouts with Area games off", s, depth);
+			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
+				"seed %u, layer %d: more than the lookouts changed without them", s, depth);
+		}
+	}
+	CHECK(stand >= layers * 3, "%d lookouts on %d layers", stand, layers);
+	settled(kit);
+	layer_make_dark = true;
+	layer_generate(0x5EED, 14, BIOME_UNDERNET, LAYER_NORMAL, kit);
+	layer_make_dark = false;
+	CHECK(!layer.game.kind, "lookouts on a dark layer, whose board fills it");
+}
+
+int test_games(const LayerKit *kit, bool *weekly) {
+	Run before = run;
+	chosen(weekly);
+	lookouts(kit);
+	run = before;
+	return failures;
+}

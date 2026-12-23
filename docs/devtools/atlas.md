@@ -3,7 +3,7 @@ type: Tool
 title: "Atlas: every layer drawn"
 description: "`python3 build.py atlas [BIOMES] [SEEDS]` draws every area's layers in its own tiles without running the game: sheets, seam and defect pictures and a report in `.build/atlas`, failing where a layer is worse than `tests/atlas_baseline.txt`."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T19:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
 ---
 
 # Atlas: every layer drawn
@@ -104,7 +104,12 @@ game builds it, its area dressed by the run's seed and its kit that
 area's, it counts the [set pieces](../world/level-design/set-pieces.md) the act's plan
 gave each layer beside those that stand, by the layer's place in its act,
 by BN6's areas and the dressed ones and by area, and in which act each
-run met its first lock, in `DIR/pieces.txt` (`src/dev/pieces_census.c`).
+run met its first lock, in `DIR/pieces.txt` (`src/dev/pieces_census.c`). `games` does the same
+for [the areas' games](../game/field-games.md): over SEEDS runs, each
+layer that plays one, how many pieces it placed, how far apart, how much
+of the way they hold, and the first six layers of each drawn in letters,
+in `DIR/games.txt` (`src/dev/games_census.c`). It builds each layer's map
+too and fails where one left a piece off the floor.
 
 The seams pictures frame the tiles whose top showed a hole, the
 background through a walkable panel ([holes in the floor](../world/level-design/floor-holes.md)):

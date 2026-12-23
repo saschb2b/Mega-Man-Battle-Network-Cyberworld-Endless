@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "area_game.h"   /* (the game the layer's floor plays) */
 #include "camera.h"   /* (BN6's camera, whose it is: the state's line, the checkpoint's guard) */
 #include "director_echo.h"
 #include "layer_objs.h"
@@ -164,6 +165,17 @@ bool run_won_here(void);
 int main_mode(void);
 bool on_map(void);
 int key_item(int id);
+/* What the base camp's drawing (director.h's director_camp_picture and
+ * director_draw_camp) reads of the game, each frame (camp.c) */
+void camp_see(void);
+/* The way into the Net (jack_in.c): its frame read for the drawing, its
+ * maps made while Lan throws the plug, and let go with the scene */
+void jack_in_see(void);
+void jack_in_frame(void);
+void jack_in_shut(void);
+/* ... in a state's words: `jackin` BN6's frame of the tunnel ours is drawn
+ * over, 0 outside it, and `jackinfloors` the floors MegaMan falls past */
+void jack_in_describe(FILE *f);
 void end_run(void);
 /* The short net won: its Nest's guardian fell and MegaMan stepped on its
  * exit (director_end.c, as end_run) */
@@ -220,6 +232,25 @@ void relay_battle_over(bool won, bool spared);
 bool op_battle_active(void);
 uint32_t op_battle_keys(uint32_t keys);
 void op_battle_update(void);
+
+/* Mystery Data k's content, its eight copies in the ROM copy, made `c`
+ * where it is not, and what the run counts of it (director_hp_cap.c) */
+void md_hold(int k, const uint8_t c[8]);
+
+/* BN6's NaviCust programs that work on the net, carried on a run's layers
+ * (director_programs.c; docs/game/navicust.md, 12): the element (data.h's
+ * ELEM_*) whose viruses the board's OilBody, Fish, Battery or Jungle
+ * brings, 0 none, for the layer's own rolls (loot.h's loot_lure); L asked
+ * again after its briefing with Humor or Poem on the board, BN6's own
+ * words of it by the map, true where they began (asked once more before
+ * the arrow has gone, the briefing's); each frame on the map, the next
+ * battle rolled again as the lure changes and the green Mystery Data as
+ * Millions has them; and the state's words of them and of the board's
+ * bugs (docs/devtools/scenarios.md). */
+int programs_lure(void);
+bool programs_talk(void);
+void programs_frame(void);
+void programs_describe(FILE *f);
 
 /* The shared dive (director_crew.c, docs/online/shared-dive.md): whether a
  * dive is under way, and the layer's random battle `index` as every

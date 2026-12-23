@@ -47,10 +47,10 @@ void console_start(bool data_dir_given) {
 bool console_rom(const char *rom_dir, char *msg, size_t n) {
 	if (rom_dir) return rom_find(rom_dir, msg, n);
 	/* (the game's own rom folder on the internal drive, then where PS4 and
-	 * PS5 players keep GBA ROMs, there or on a USB drive: a header check passes
-	 * over the other games without reading them) */
-	const char *places[] = { rom_own, "/data/cyberworld-endless/rom", "/data/roms/gba", "/mnt/usb0/roms/gba", "/mnt/usb0/gba",
-		"/mnt/usb0", "/mnt/usb1/roms/gba", "/mnt/usb1" };
+	 * PS5 players keep GBA and DS ROMs, there or on a USB drive: a header
+	 * check passes over the other games without reading them) */
+	const char *places[] = { rom_own, "/data/cyberworld-endless/rom", "/data/roms/gba", "/data/roms/nds", "/mnt/usb0/roms/gba", "/mnt/usb0/roms/nds",
+		"/mnt/usb0/gba", "/mnt/usb0/nds", "/mnt/usb0", "/mnt/usb1/roms/gba", "/mnt/usb1/roms/nds", "/mnt/usb1" };
 	return rom_find_in(places, sizeof places / sizeof *places, msg, n);
 }
 

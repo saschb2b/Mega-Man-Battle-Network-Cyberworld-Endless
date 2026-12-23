@@ -40,7 +40,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 /* The Net Square's gate (docs/world/home/square-gate.md; docs/online/): BN6's
  * great white teleporter (sprite list 7's 0x06: its core lit in animation
  * 0, dark in 2) on the free floor at the middle crossing, the way out
- * to other players; its keeper, a Mr.Prog (list 6's 61) beside it, facing
+ * to other players; its keeper, a Mr.Prog (list 6's 60) beside it, facing
  * the room, his words an archive of their own, which the director writes */
 #define GATE_SPRITE 0x06
 #define GATE_LIT 0
@@ -48,7 +48,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 #define GATE_FLICKER 8     /* frames lit and dark while a call is under way */
 #define GATE_REACH 14      /* MegaMan on its core: within this of its middle */
 #define KEEPER_FACE 7      /* -y: towards the room */
-#define KEEPER_SPRITE 61
+#define KEEPER_SPRITE 60
 #define KEEPER_TEXT 2304
 
 /* The Battle Lab (docs/game/battle-lab.md, Where it lives): the lab's
@@ -60,7 +60,7 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
  * the gauge. Each talks as the keeper does, whose words are an archive of
  * their own, which the director writes */
 #define LAB_FACE 3         /* +y: towards the room and whoever walks up to him */
-#define LAB_SPRITE 0x41    /* list 6's teal Navi, by BN6's own variation of her sprite (npc_variation): no one else in a run has this look */
+#define LAB_SPRITE 0x41    /* list 6's teal Navi: no one else in a run has this look */
 #define LAB_CAPSULE 61
 #define LAB_MONITOR 149
 #define LAB_TEXT 1152
@@ -190,7 +190,6 @@ static void lab(NpcList *npcs, bool open) {
 		npc_talker(7, LAB_MONITOR, HP_SCOPE_X, HP_SCOPE_Y, HP_RISE, 0, H.lab_text, 0, LANHP_LAB_GONE_FLAG, false),
 	};
 	part[2] = npc_talker(6, LAB_SPRITE, HP_LAB_X, HP_LAB_Y, HP_RISE, LAB_FACE, H.lab_text, 0, LANHP_LAB_GONE_FLAG, false);
-	npc_variation(part[2]);
 	for (int i = 0; i < 3; ++i)
 		if (part[i]) npcs->script[npcs->n++] = part[i];
 }
@@ -243,7 +242,8 @@ int lanhp_cafe_number(void) { return current.cafe ? cafe_slot : -1; }
 
 int lanhp_wash_number(void) { return current.cafe ? wash_slot : -1; }
 
-/* Still recognise a saved visit when the preview has been turned off. */
+/* Still recognise a saved visit where there is no cafe to go back to (the
+ * friends' own file gone from beside the run's). */
 bool lanhp_wash_save(int number) { return number == wash_slot; }
 
 void lanhp_cafe_link(uint32_t back) {

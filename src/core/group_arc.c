@@ -37,11 +37,20 @@ typedef struct {
 	bool hardest;
 	int count;
 	GroupFill got;
+	int elem;                 /* where over 0, a virus of that element among them */
+	const GroupFam *pool;     /* (the walk's: seek's to set) */
 } Seek;
+
+bool group_fill_holds(const GroupFam *pool, const GroupFill *g, int elem) {
+	for (int i = 0; i < g->n; ++i)
+		if (pool[g->fam[i]].ver[g->ver[i]].elem == elem) return true;
+	return false;
+}
 
 static void seek_each(const GroupFill *g, void *ctx) {
 	Seek *s = ctx;
 	if ((s->size && g->n != s->size) || !holds(g, s->with) || (s->also >= 0 && !holds(g, s->also)) || (s->without >= 0 && holds(g, s->without))) return;
+	if (s->elem && !group_fill_holds(s->pool, g, s->elem)) return;
 	bool take = s->hardest ? !s->count || g->pressure > s->got.pressure || (g->pressure == s->got.pressure && g->hp > s->got.hp) : s->count == s->want;
 	if (take) s->got = *g;
 	++s->count;
@@ -49,6 +58,7 @@ static void seek_each(const GroupFill *g, void *ctx) {
 
 static int seek(const GroupFam *pool, int n, const GroupLimits *l, Seek *s) {
 	s->count = 0;
+	s->pool = pool;
 	for (int t = 0; t < GROUP_TEMPLATES; ++t)
 		if (t != GROUP_SWARM) group_fillings_with(pool, n, l, t, s->with, seek_each, s);
 	return s->count;
@@ -123,6 +133,15 @@ bool group_arc_make(const GroupFam *pool, int n, const ArcRules *r, uint32_t rol
 		out->has_challenge = true;
 	}
 	return true;
+}
+
+bool group_arc_lured(const GroupFam *pool, int n, const GroupLimits *l, const ArcLure *w, GroupFill *out) {
+	if (n <= 0 || n > GROUP_POOL_MAX || w->sig < 0 || w->sig >= n || w->elem <= 0) return false;
+	Seek s = { .size = 3, .with = w->sig, .also = -1, .without = -1, .elem = w->elem };
+	uint32_t at = w->roll ^ 0x4C555245u;   /* ("LURE") */
+	if (w->beat == ARC_CONSTELLATION && seek_one(pool, n, l, s, at, out)) return true;
+	s.size = 2;
+	return seek_one(pool, n, l, s, at, out);
 }
 
 /* A rebuilt Net's first pair takes the Undernet's limits, then the

@@ -1,0 +1,159 @@
+/* The people of a base camp scene and the camera on them (camp.h): who
+ * walks, runs or types, and what the camera does about it. It
+ * moves for someone or stands still: after whoever runs it comes a little
+ * late, as someone holding it would. */
+#include "camp_stage.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "bn6_expression.h"
+#include "camera.h"
+#include "camp_room.h"
+
+enum {
+	HOP_FRAMES = 16,
+	WALK = 14,                /* 16ths of a unit a frame, BN6's people's pace */
+	RUN = 32,                 /* ... and of someone who has no time */
+	WALKS = 8, RUNS = 16,     /* their animations, from the standing one's on */
+	KEY = 7, KEYS = 9,        /* typing: the frames of a key, and the keys to a pause */
+	UNIT = 256,               /* the camera's */
+	PULL = 4, DRAG = 64,      /* its way after someone, 256ths a frame: as fast as it comes to rest without going past */
+};
+
+/* (down, below 0 too: a truncated place stood still for a frame as it went past it) */
+static int whole(int v, int of) { return v >= 0 ? v / of : -((of - 1 - v) / of); }
+
+/* ---- the people ---- */
+
+/* The facing that goes (dx, dy): 1 +x, then clockwise in eighths */
+static int way(int dx, int dy) {
+	int a = abs(dx), b = abs(dy);
+	if (a > 2 * b) return dx > 0 ? 1 : 5;
+	if (b > 2 * a) return dy > 0 ? 3 : 7;
+	return dx > 0 ? dy > 0 ? 2 : 0 : dy > 0 ? 4 : 6;
+}
+
+/* A frame of his way, false where he is there */
+static bool step(CampWho *w) {
+	if (w->x == w->gx && w->y == w->gy) {
+		if (!w->legs) return false;
+		w->gx = w->leg[0][0];
+		w->gy = w->leg[0][1];
+		memmove(w->leg[0], w->leg[1], sizeof w->leg - sizeof w->leg[0]);
+		--w->legs;
+	}
+	int dx = w->gx - w->x, dy = w->gy - w->y;
+	if (w->runs) {
+		int far = (int)hypotf((float)dx, (float)dy);
+		w->face = way(dx, dy);
+		w->x = far <= RUN ? w->gx : w->x + dx * RUN / far;
+		w->y = far <= RUN ? w->gy : w->y + dy * RUN / far;
+		return true;
+	}
+	/* (along one of the room's two ways at a time, as BN6's people walk) */
+	int *v = dx ? &w->x : &w->y, d = dx ? dx : dy, by = abs(d) < WALK ? abs(d) : WALK;
+	w->face = dx ? (dx > 0 ? 1 : 5) : dy > 0 ? 3 : 7;
+	*v += d > 0 ? by : -by;
+	return true;
+}
+
+/* A frame at the keys: how far he is up from it. A few at a time, then he
+ * reads. */
+static int types(CampWho *w) {
+	int t = --w->type, key = t / KEY;
+	bool reads = key / KEYS % 3 == 1 || key % KEYS == 2;
+	if (!reads && t % KEY == 0) camp_sound(BN6_SOUND_TYPE);
+	return !reads && t % KEY > 3;
+}
+
+void camp_people_tick(void) {
+	for (int i = 0; i < CAMP_CREW; ++i) {
+		CampWho *w = &camp.who[i];
+		int z = 0;
+		w->walks = step(w);
+		if (w->hop) {
+			int t = HOP_FRAMES - w->hop--;
+			z = t * (HOP_FRAMES - t) / 8;
+		}
+		if (w->type) z += types(w);
+		camp_actor_set(i, whole(w->x, 16), whole(w->y, 16), z, w->face + (!w->walks ? 0 : w->runs ? RUNS : WALKS));
+	}
+}
+
+bool camp_cast_busy(void) {
+	for (int i = 0; i < CAMP_CREW; ++i) if (camp.who[i].walks || camp.who[i].hop) return true;
+	return false;
+}
+
+/* ---- the camera ---- */
+
+void camp_pan_to(int x, int y, int frames) {
+	camp.follow = 0;
+	camp.settles = false;
+	camp.vel_x = camp.vel_y = 0;
+	camp.from_x = camp.cam_x;
+	camp.from_y = camp.cam_y;
+	camp.to_x = x * UNIT;
+	camp.to_y = y * UNIT;
+	camp.pan = frames;
+	camp.pan_t = 0;
+	if (!frames) { camp.cam_x = camp.to_x; camp.cam_y = camp.to_y; }
+}
+
+static void pulled(int *at, int *vel, int to) {
+	*vel += ((to - *at) * PULL - *vel * DRAG) / UNIT;
+	*at += *vel;
+}
+
+void camp_camera_tick(void) {
+	if (camp.follow || camp.settles) {
+		const CampWho *w = &camp.who[camp.follow ? camp.follow - 1 : 0];
+		pulled(&camp.cam_x, &camp.vel_x, camp.follow ? whole(w->x, 16) * UNIT : camp.to_x);
+		pulled(&camp.cam_y, &camp.vel_y, camp.follow ? whole(w->y, 16) * UNIT : camp.to_y);
+	} else if (camp.pan_t < camp.pan) {
+		int k = camp_ease(++camp.pan_t, camp.pan);
+		camp.cam_x = camp.from_x + (camp.to_x - camp.from_x) * k / 256;
+		camp.cam_y = camp.from_y + (camp.to_y - camp.from_y) * k / 256;
+	}
+	camera_focus(whole(camp.cam_x, UNIT), whole(camp.cam_y, UNIT), 256);
+}
+
+/* ---- their beats ---- */
+
+static void goes(CampWho *w, const CampBeat *b, bool runs) {
+	w->gx = b->b * 16;
+	w->gy = b->c * 16;
+	w->legs = w->type = 0;
+	w->runs = runs;
+}
+
+static void goes_on(CampWho *w, const CampBeat *b) {
+	if (w->legs == CAMP_LEGS) return;
+	w->leg[w->legs][0] = b->b * 16;
+	w->leg[w->legs++][1] = b->c * 16;
+}
+
+bool camp_cast_beat(const CampBeat *b) {
+	CampWho *w = &camp.who[b->a >= 0 && b->a < CAMP_CREW ? b->a : 0];
+	switch (b->op) {
+	case CB_CAST: goes(w, b, false); w->x = w->gx; w->y = w->gy; break;
+	case CB_WALK: goes(w, b, false); break;
+	case CB_RUN: goes(w, b, true); break;
+	case CB_ON: goes_on(w, b); break;
+	case CB_TURN: w->face = b->b; break;
+	case CB_HOP: w->hop = HOP_FRAMES; break;
+	case CB_TYPE: w->type = b->b; break;
+	case CB_PAN: camp_pan_to(b->a, b->b, b->c); break;
+	case CB_FOLLOW: camp.follow = b->a + 1; camp.settles = false; break;
+	case CB_SETTLE:
+		camp.follow = 0;
+		camp.settles = true;
+		camp.to_x = b->a * UNIT;
+		camp.to_y = b->b * UNIT;
+		break;
+	default: return false;
+	}
+	return true;
+}

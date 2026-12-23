@@ -217,9 +217,12 @@ typedef struct {
 	bool again[POOL_MAX];
 } TPool;
 
-/* (each record of it translated, as the repeat rule reads a formation) */
+/* (each record of it translated, as the repeat rule reads a formation;
+ * with a program's lure, those that hold its element alone, where any does:
+ * loot.h) */
 static void candidates(TPool *t) {
-	int last_area, last_pick;
+	int last_area, last_pick, lured = 0;
+	static bool holds[POOL_MAX];
 	loot_last_fought(&last_area, &last_pick);
 	for (int i = 0; i < t->n; ++i) {
 		Encounter e;
@@ -228,7 +231,11 @@ static void candidates(TPool *t) {
 		t->c[i] = (LootCand){ ok, ok ? e.from_families : FAMILY_MASK_NONE, ok ? e.from_viruses : 0 };
 		t->nv[i] = ok ? e.nfoes : MAX_FOES + 1;
 		t->again[i] = last_area == t->area && last_pick == (int)(t->rec[i] - BUS);
+		holds[i] = ok && loot_lure && loot_holds(&e, loot_lure);
+		lured += holds[i];
 	}
+	for (int i = 0; i < t->n && lured; ++i)
+		if (!holds[i]) t->c[i].weight = 0;
 }
 
 /* The pick among them: an opening battle two viruses at most where the

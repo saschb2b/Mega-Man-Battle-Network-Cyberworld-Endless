@@ -18,6 +18,7 @@ const HelperInfo *extra_words(int e) {
 		{ "DarkChips", "A flame of darkness offers a DarkChip in each act", NULL },
 		{ "Older nets", "Other games' areas, Navis and viruses in BN6's net", NULL },
 		{ "Seasonal", "The time of year, in town and in the Net", NULL },
+		{ "Area games", "Each area's own game, like the Undernet's lookouts", NULL },
 	};
 	return &extras[e >= 0 && e < EXTRAS ? e : 0];
 }

@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T15:25:00Z
-* **Addition**: engine/emulation/small-handhelds.md (the owner's rule that no handheld is dropped for being old or small, what the PSP and the New 3DS leave out, the PSP's 51 MB and how a feature is held to it), engine/emulation/psp-and-ds.md (a PSP gives a program 51 MB, not 52; the DS's sound left out there; the session that stayed black now runs whole), multirom/music.md (the PSP plays BN6's copies), world/home/town-remembers.md (the TV's film read from a file on the PSP), project/agent-guide.md (the rule, the PSP's row), code/core.md, code/layers.md, code/platforms.md, code/tests.md (the new files), GUIDE.md (the PSP's effects).

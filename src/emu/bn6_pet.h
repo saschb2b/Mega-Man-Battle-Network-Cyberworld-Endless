@@ -16,7 +16,7 @@
 #define BN6_PET_HOLD          (BN6_PET_MENU + 0x09) /* a count that holds its input off */
 #define BN6_PET_MENU_TAKEN    (BN6_PET_MENU + 0x0F) /* the entry the engine's hook on its input took (2 Library, 6 Options, 7 Save) */
 #define BN6_KEYS_PRESSED      0x0200A272u           /* eJoypad +2: the keys just pressed (u16, the GBA's bits) */
-#define BN6_PET_ICON          0x02011E34u           /* the PET in the real world's corner: 0 none, 1 there, 2 it rings, 3 a new mail */
+#define BN6_PET_ICON          0x02011E34u           /* the PET in the map's corner and MegaMan in it (bn6f doPETEffect_8033fc0 writes it, dispatch_80339CC draws by it): 0 none, 1 there, 2 it rings, 3 a new mail */
 #define BN6_PET_INPUT_PTR     0x08120B1Cu /* the state table's pointer to its input handler */
 #define BN6_PET_INPUT         0x08120B91u /* that handler (Thumb) */
 #define BN6_PET_GREY_SAVE     0x08120F26u /* the grey's store to Save's colour */
@@ -96,6 +96,7 @@
 #define BN6_SUBCHIP_LABELS    0x08126640u /* sub_81247EC: six u16 item IDs */
 #define BN6_SUBCHIP_ROWS      0x08126182u /* sub_8124384: r4 the list, r7 the next ID */
 #define BN6_SUBCHIP_USE       0x081263E8u /* sub_81245D4: six Thumb handlers */
+#define BN6_STEPS_SNEAK       0x24        /* ... SneakRun's: the walk left to it, u32 at BN6_TOOLKIT_STEPS' +0x24: 6000 as it is used (0x0812601A), 0 none */
 #define BN6_SUBCHIP_HEAL      0x08126422u /* sub_8124624: stores the amount in r1 */
 #define BN6_SUBCHIP_TICK      0x08125FA0u /* submenu_subchip_81241A0: r4 HP this frame */
 #define BN6_SUBCHIP_DESCRIBE  0x08126332u /* sub_812453C: r1 the script index */

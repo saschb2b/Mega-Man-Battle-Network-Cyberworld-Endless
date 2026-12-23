@@ -22,9 +22,9 @@ and a `SOURCE.txt` that says so.
   memory, `ef0:/PSP/GAME/`). The game shows on the XMB under Game, Memory
   Stick. A new version is the new zip unpacked over it; the saves beside
   the EBOOT stay. The PSP plays offline, so it does not look for one.
-- Put your own unmodified US copies of BN6 Cybeast Gregar (`.gba`),
-  BN5 Double Team DS (`.nds`) and either BN4 Red Sun or Blue Moon
-  (`.gba`) in `PSP/GAME/cyberworld-endless/rom/`. The game also checks
+- Put your own unmodified ROMs, USA or Japanese, of BN6 Cybeast Gregar
+  (`.gba`), BN5 Double Team DS (`.nds`) and either BN4 Red Sun or Blue
+  Moon (`.gba`) in `PSP/GAME/cyberworld-endless/rom/`. The game also checks
   `ms0:/ROMS/GBA`, `ms0:/ROMS` and `ms0:/PSP/GAME/gpSP`. File names
   are up to you. Each file is verified before play.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are beside the EBOOT.
