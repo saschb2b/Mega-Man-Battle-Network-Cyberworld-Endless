@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-23T04:11:22Z
+* **Update**: engine/lcd.md (where SDL has no GPU, lcd3x's factors go into the game's own loops as they paint the screen), engine/voxel.md (no world made for a frame the loop does not show), code/core.md (`platform_window.c` paints the window there, `platform_paint.c` its loops: on the PS5 LCD 3x and Depth lighting had slowed the game itself), code/tests.md (`test_paint.c`).

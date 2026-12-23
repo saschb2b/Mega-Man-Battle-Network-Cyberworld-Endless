@@ -218,7 +218,11 @@ screen (`platform.c`'s `show_frames`, after smooth motion's mix and a
 Fill's scaling), at the screen's own pixels as the preset draws it, and
 under the touch controls. Not on a screen of its own (the ROMs screen,
 SAVES), nor on the 3DS, whose top screen its own GPU fills
-(`present_3ds.c`).
+(`present_3ds.c`). Where SDL has no GPU (the PS5, the PS4) it takes MOD
+a pixel at a time, too slowly for the game to keep up: there the same
+factors (`lcd_grid_factors`) go into the game's own loops as they paint
+the screen ([the PS5's picture](../../ps5/README.md#building)), and
+the pixels come out the same.
 
 ## Checked against mGBA
 

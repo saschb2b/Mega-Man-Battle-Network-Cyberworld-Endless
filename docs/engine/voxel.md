@@ -163,6 +163,10 @@ in whole numbers). What made it so:
   of its tile for every eight pixels (`gba_tiles.h`), video memory copied
   whole (`emu_read_bytes`), and every colour the world shows comes from a
   table of the 32,768 made once for each colour correction and town hour.
+- **Frames that are shown.** A frame the loop plays to catch up, not shown,
+  keeps the last one's world, as the core makes no picture for it either.
+  With one made for it too, a system a little short of time spent it on
+  two worlds for each one shown, and stayed at 30 frames a second.
 - **Threads that stay awake.** The passes' rows (or columns) are handed
   out a few at a time from a counter to the workers (a core each but the
   game's, seven at most) and the game's own thread; a worker waits for the
