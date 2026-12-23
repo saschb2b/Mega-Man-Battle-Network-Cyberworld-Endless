@@ -132,6 +132,13 @@ The joke needs a quiet minute after it. He's home, and everything is
 where he left it, and it's somebody else's. Nobody says so. He looks
 around MegaMan's HP, and MegaMan lets him.
 
+At dinner Lan's mother has always set [a fourth plate](../world/home/mom.md#the-night-he-is-home),
+for MegaMan. That evening there are five.
+
+> **Lan** · Who's the fifth one for?
+>
+> **Mom** · Your father said both.
+
 Dad has no Navi in this game. So the second one goes to work with him.
 
 - **The lab** has MegaMan in it from then on. He's the first one Dad
