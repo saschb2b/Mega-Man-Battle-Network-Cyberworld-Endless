@@ -15,6 +15,7 @@
 #include "audio.h"
 #include "options.h"
 #include "backdrop.h"
+#include "capitals.h"
 #include "title_runs.h"
 #include "game.h"
 #include "gfx.h"
@@ -29,7 +30,6 @@
 #include "navi_log.h"
 #include "title_setup.h"
 #include "text.h"
-#include "title_summary.h"
 #include "title_version.h"
 
 #include "weekly.h"
@@ -168,43 +168,14 @@ static void stamp(const uint8_t *m, int w, int h, int x0, int y0, const uint8_t 
 }
 
 /* CYBERWORLD ENDLESS in bold capitals, leaning like the logo. */
-static const struct { char ch; const char *rows[9]; } glyphs[] = {
-	{ 'C', { ".#####.", "##...##", "##.....", "##.....", "##.....", "##.....", "##.....", "##...##", ".#####." } },
-	{ 'Y', { "##...##", "##...##", "##...##", ".##.##.", "..###..", "..###..", "..###..", "..###..", "..###.." } },
-	{ 'B', { "######.", "##...##", "##...##", "##...##", "######.", "##...##", "##...##", "##...##", "######." } },
-	{ 'E', { "#######", "##.....", "##.....", "##.....", "######.", "##.....", "##.....", "##.....", "#######" } },
-	{ 'R', { "######.", "##...##", "##...##", "##...##", "######.", "##.##..", "##..##.", "##...##", "##...##" } },
-	{ 'W', { "##...##", "##...##", "##...##", "##.#.##", "##.#.##", "##.#.##", "##.#.##", "#######", ".##.##." } },
-	{ 'O', { ".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####." } },
-	{ 'L', { "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "#######" } },
-	{ 'D', { "######.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "######." } },
-	{ 'N', { "##...##", "###..##", "####.##", "##.####", "##..###", "##...##", "##...##", "##...##", "##...##" } },
-	{ 'S', { ".######", "##.....", "##.....", "##.....", ".#####.", ".....##", ".....##", ".....##", "######." } },
-};
-#define GLYPH_H 9
-#define GLYPH_ADV 8
-#define SPACE_ADV 5
-#define LEAN 3          /* rows per pixel of slant */
-
 static void build_subtitle(void) {
 	const char *s = "CYBERWORLD ENDLESS";
-	int w = (GLYPH_H - 1) / LEAN - 1;   /* the slant, less the last letter's gap */
-	for (const char *p = s; *p; ++p) w += *p == ' ' ? SPACE_ADV : GLYPH_ADV;
-	uint8_t *m = calloc((size_t)w * GLYPH_H, 1);
+	int w = capitals_width(s);
+	uint8_t *m = calloc((size_t)w * CAPITALS_H, 1);
 	if (!m) return;
-	int x = 0;
-	for (const char *p = s; *p; ++p) {
-		if (*p == ' ') { x += SPACE_ADV; continue; }
-		for (size_t g = 0; g < sizeof glyphs / sizeof *glyphs; ++g) {
-			if (glyphs[g].ch != *p) continue;
-			for (int r = 0; r < GLYPH_H; ++r)
-				for (int k = 0; glyphs[g].rows[r][k]; ++k)
-					if (glyphs[g].rows[r][k] == '#') m[r * w + x + k + (GLYPH_H - 1 - r) / LEAN] = 1;
-		}
-		x += GLYPH_ADV;
-	}
+	capitals_lay(s, m, w);
 	/* the plate's colours, a black outline, a dark and a grey rim */
-	stamp(m, w, GLYPH_H, (CORE_W - w) / 2, art->plate_y, art->plate, (int)sizeof art->plate, 0, art->plate_ring, 2);
+	stamp(m, w, CAPITALS_H, (CORE_W - w) / 2, art->plate_y, art->plate, (int)sizeof art->plate, 0, art->plate_ring, 2);
 	free(m);
 }
 

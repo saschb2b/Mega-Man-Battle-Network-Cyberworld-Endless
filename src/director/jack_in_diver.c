@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "bn4_navis_other.h"
+#include "doubled.h"
 #include "emu.h"
 #include "gfx.h"
 #include "jack_in_art.h"
@@ -66,27 +67,13 @@ static void read_pose(Diver *d, int pose, uint8_t out[CELL][CELL]) {
 	}
 }
 
-/* Twice as large, `n` pixels a side in and `n` x 2 out: a corner between two
- * alike takes their colour (the rule known as Scale2x) */
-static void doubled(const uint8_t *in, uint8_t *out, int n) {
-	for (int v = 0; v < n; ++v) for (int u = 0; u < n; ++u) {
-		uint8_t p = in[v * n + u], a = v ? in[(v - 1) * n + u] : p, d = v < n - 1 ? in[(v + 1) * n + u] : p;
-		uint8_t c = u ? in[v * n + u - 1] : p, b = u < n - 1 ? in[v * n + u + 1] : p;
-		uint8_t *o = out + (v * 2 * n + u) * 2;
-		o[0] = c == a && c != d && a != b ? a : p;
-		o[1] = a == b && a != c && b != d ? b : p;
-		o[2 * n] = d == c && d != b && c != a ? c : p;
-		o[2 * n + 1] = b == d && b != a && d != c ? d : p;
-	}
-}
-
 bool diver_step(Diver *d) {
 	static uint8_t once[CELL][CELL], twice[2 * CELL][2 * CELL];
 	if (d->made == DIVER_POSES) return true;
 	int k = d->made++;
 	read_pose(d, k, once);
-	doubled(once[0], twice[0], CELL);
-	doubled(twice[0], d->px[k][0], 2 * CELL);
+	doubled(once[0], CELL, CELL, twice[0]);
+	doubled(twice[0], 2 * CELL, 2 * CELL, d->px[k][0]);
 	int n = 0, x = 0, y = 0;
 	for (int v = 0; v < PIXELS; ++v) for (int u = 0; u < PIXELS; ++u) if (d->px[k][v][u]) { ++n; x += u; y += v; }
 	d->x[k] = n ? (float)x / (float)n : PIXELS / 2;

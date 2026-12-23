@@ -104,9 +104,24 @@ extern bool title_unloaded;         /* ... on its menu, saying CONTINUE's checkp
  * continue, options), the saved run's layer, the profile's runs, best and
  * marks, and the setup's lines where it is up: scene_title.c */
 void title_describe(FILE *f);
-/* ... and while the finished run's summary shows (title_summary.c): its
- * screen, how the run ended and where, its rows, the battle data a loss
- * gave, what it opened */
+/* The finished run's summary (title_summary.c; docs/game/meta/), as BN6's
+ * battle's RESULT in two beats: the run (how it ended, how far, MegaMan's
+ * word, title_lines.h), then the records (the Library, the best, what it
+ * opened and the closest goal); a helped run's helpers on the band. Over the
+ * title, and in the base camp's ending over the game (camp.c). Opened on
+ * the run; a frame of it, true as the player closes it (A or START turns to
+ * the records, then closes them); whether it shows; its picture's top left
+ * at (x0, y0). */
+void title_summary_open(void);
+bool title_summary_update(void);
+bool title_summary_shown(void);
+void title_summary_draw(int x0, int y0);
+/* ... closed there, its records drawn on: their best runs on from what it
+ * was, `past` layers of it, and is drawn alone, `a` of 255 of it */
+void title_summary_run_on(int past);
+void title_summary_best_draw(int x0, int y0, int a);
+/* ... and in the state's words while it shows: its screen, how the run
+ * ended and where, its rows, the battle data a loss gave, what it opened */
 void title_summary_describe(FILE *f);
 /* Whether the title is showing a failed CONTINUE. */
 void title_unloaded_describe(FILE *f);
