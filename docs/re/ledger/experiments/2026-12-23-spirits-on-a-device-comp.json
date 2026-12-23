@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "EvilSpirits on a floor that never had them",
+  "result": "Two map script calls, the comp's own id in the first of eight places and a list of four spirits put them on 8C:4 in the plain ROM. The haunted colours came, the aim opened, and one axe strike took a level off three of them.",
+  "meaning": "The game takes any map. A layer needs a list that can be won, walls round each spirit and nothing of BN6's code changed.",
+  "link": "../rom/field-games.md"
+}

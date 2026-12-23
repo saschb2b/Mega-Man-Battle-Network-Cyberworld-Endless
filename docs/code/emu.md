@@ -19,6 +19,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 | `src/emu/bn5_ds.h` | [Double Team DS](../rom/bn5-ds.md) cartridge, card, bank and view offsets for the game and comparison tool. |
 | `src/emu/bn4_blue.h` | [Blue Moon](../rom/bn4.md#blue-moon) file ranges and displacements relative to the BN4 recipes. |
 | `src/emu/partner_call.c`, `partner_call.h` | The [call chip](../game/virus-partner.md) attack, the native spawn, time, HP and credit for finishes per core and caller. |
+| `src/emu/bn6_field_games.h`, `bn4_objects.h` | Addresses of [the games BN6 plays on the map](../rom/field-games.md) and of [BN4's map objects](../rom/bn4.md), read for [the doodads' audit](../multirom/doodads.md). Nothing in a run uses them yet. |
 | `src/emu/bn4_chip_units.h`, `bn6_holding.h` | [BN4 chip routines](../rom/bn4.md), their Gregar counterparts and the movement and display hooks for Holding. |
 | `src/emu/xchips_barrier.c` | BlakBarr’s break and recharge in Gregar’s barrier routine. |
 | `src/emu/xchips_support.c`, `xchips_bugs.h` | BugChain’s link check and bug transfer and SignlRed’s first animation step. |

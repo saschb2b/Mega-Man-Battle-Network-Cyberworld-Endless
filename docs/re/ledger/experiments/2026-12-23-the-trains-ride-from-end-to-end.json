@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "The train's ride from end to end",
+  "result": "Central Area 3 to Seaside Area 3 with the count of angry passengers written back to 0 each 6 frames: START to GOAL in about 2,300 frames, the backdrop changed in a tunnel on the way, MegaMan let off under the other sign.",
+  "meaning": "The whole game is one cutscene of 38 seconds. Only where it ends belongs to the map it came from.",
+  "link": "../rom/field-games.md"
+}
