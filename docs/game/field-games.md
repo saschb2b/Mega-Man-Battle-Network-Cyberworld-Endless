@@ -116,10 +116,12 @@ you skip the second layer, its battles, its data, its dealer and its
 heal. **You drive.**
 
 BN6's ride is all there. Three tracks, UP and DOWN. Mr. Progs wait along
-the line and you pick them up. Boulders lie on it and you go round. Leave
-one behind or hit a rock and a passenger's face turns red. At four the
-ride is over. START to GOAL takes 38 seconds, through a tunnel that
-swaps one area's sky for the next one's.
+the line and you pick them up. Boulders lie on it and you go round, or
+you hold A until the engine glows, let go and go *through*. Leave
+somebody behind or hit a rock cold and a passenger's face turns red. At
+four the ride is over. START to GOAL takes 38 seconds, through a tunnel
+that swaps one area's sky for the next one's, and near the end there's a
+wall across all three tracks.
 
 - **Four red faces and the doors open.** BN6 sends you back to the
   station to try again. Here you'd step out on the layer you meant to
@@ -154,7 +156,7 @@ Cross adds a trick.
 | --- | --- |
 | EraseCross | Step up behind a lookout and he's gone. No shout, no battle, no pay |
 | ElecCross | A cyberbattery you charge stays on. The dark has a lamp in it for the way back |
-| ChargeCross | A station on every act |
+| ChargeCross | A station on every act, and an engine that glows in half the time |
 | SlashCross | The [carrot](#small-things) |
 | HeatCross | Kettles burn where you can see them, and you choose which to put out |
 

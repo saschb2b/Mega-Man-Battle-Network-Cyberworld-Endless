@@ -1208,9 +1208,10 @@ the steps to see each again are in [the ROM's record](../rom/field-games.md).
   MegaMan bites for 10, 20 or 30 HP by its level. The Judge Tree counts a
   step on grass as a crime and its trial leaves 1 HP. A passenger of
   ChargeMan's train is angry for each Mr. Prog left behind and each
-  boulder struck, and the fourth stops the ride. A HeelNavi who sees
-  MegaMan in EraseMan's class starts a virus battle. A vegetable of
-  SlashMan's class is cut by six keys against a clock.
+  boulder struck, and the fourth stops the ride. A held for 80 frames and
+  let go takes the engine through a boulder with nobody angry. A HeelNavi
+  who sees MegaMan in EraseMan's class starts a virus battle. A vegetable
+  of SlashMan's class is cut by six keys against a clock.
 - **Verified on another floor.** The spirits and ElecMan's circle of light
   start on a device comp that never had them, from a map script and
   tables alone. The Judge Tree's count does, its grass does not.
