@@ -204,11 +204,14 @@ on every seed ([tools/play.py](play.md) has the steps):
   panels off it), and `arena` on the guardian's way in, two panels short
   of his arena, facing it. `lookout` is one of the Undernet's lookouts,
   from behind, `watched` a panel of the line he keeps (`lookout2`,
-  `watched2` the second's). `--talk` runs a chat's script with no one walked up to;
+  `watched2` the second's). `vegetable` is one of Green's, on the panel
+  MegaMan cuts it from. `--talk` runs a chat's script with no one walked up to;
   `by` and `press A` go through BN6's own check and the director's keys.
 - `hold AHEAD 40` holds the d-pad the way MegaMan faces: over Rush's
   back, onto an arrow lane, along an invisible path, wherever the seed
-  laid it.
+  laid it. `hold ASKED 1` is the key the area's game asks for on that
+  frame, one of the six over a vegetable (`cutnext` in the state). The
+  next frame it asks for the next, so hold it one frame at a time.
 
 | The state says | Where | Written by |
 | --- | --- | --- |
@@ -690,7 +693,7 @@ there are:
 | The state says | Where | Written by |
 | --- | --- | --- |
 | `echo` (none, trace, near, together, stop, step or core), `echosteps` (samples kept), `echosignal` (none, broken, heard, lost, front on an old checkpoint or ground), `echoescorts` (the two possible escorts), `echovoice` (none, recorded or live on the arrival pages), `echoface` (normal or copy for the current speaker), `lastloss`, `lasthp` and `lastmax` (the lost battle's depth, last HP and maximum), `rescue` (none, offer, missed, taken, sent, saved, beyond, due, returned or freed), `loan` (HP still out), `ambush` (waiting, empty, rift, dark, host, clear or release) and `ambushbody` (the actual combatant) | [The last command](../game/progression/structure.md#the-last-command) on the main path | `director_echo.c` through `extras_describe.c` |
-| `areagame none` or `lookouts` ([an area plays its own game](../game/field-games.md)); with lookouts `lookout N at X Y keeps D R turns D R` (his line's way and its panels, and the side he turns to), `looks D seen F` (where he looks now, MegaMan's frames in it) and `there` or `gone`, `lookouts N`, `lookoutsgone N`; in a battle one began `battle lookout` (he saw MegaMan) or `battle ambush` | a layer | `area_game_describe`, `src/director/area_game.c`; `battle_state.c` |
+| `areagame none`, `lookouts` or `kitchen` ([an area plays its own game](../game/field-games.md)); with lookouts `lookout N at X Y keeps D R turns D R` (his line's way and its panels, and the side he turns to), `looks D seen F` (where he looks now, MegaMan's frames in it) and `there` or `gone`, `lookouts N`, `lookoutsgone N`; in a battle one began `battle lookout` (he saw MegaMan) or `battle ambush`; with vegetables `vegetable N at X Y from D there` or `gone` (the side MegaMan cuts it from), `vegetables N` still standing, `grams N`, `cutnext KEY` or `none` | a layer | `area_game_describe`, `src/director/area_game.c`; `battle_state.c` |
 | `ncpbugs none`, or each bug of the NaviCust's board and its level, `ncpbugs emotion:1 encounter:1` (`moving`, `emotion`, `panel`, `custom`, `encounter`, `reward`, `buster`, `hp`); in a battle `emotion calm`, `worried`, `angry`, `synchro` or `dark`; `lure fire`, `aqua`, `elec`, `wood` or `none` (the element a program on the board brings), `nextelements aqua ...` (the elements in the layer's next battle), `greenzenny N/M` (how many of the layer's M green Mystery Data left hold zenny), `lwords N` (Humor's or Poem's words said on the layer) ([The NaviCust](../game/navicust.md), 12) | a layer, a battle | `programs_describe`, `src/director/director_programs.c` |
 | `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none` (the Undernet's row at the layer's exit pad), `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
 | `glitchwarp here` or `none` (the Glitch layer's row at the layer's exit pad) and there `glitchpad N`, which of its three currents the pad's spiral turns in (-1 where it cannot change); on a Glitch layer `glitchstage N` (0-4), `glitchsignal N` (the strength by stage and distance from the copy, 0-100, zero once settled), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |

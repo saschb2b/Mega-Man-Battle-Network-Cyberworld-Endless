@@ -48,6 +48,9 @@ int ta_heal(TextArchive *t, int variant, int told_flag, int full_flag, int amoun
  * the HP said into `got` ("70HP!" and spaces), as ta_heal writes them at
  * its HealSpot. */
 void ta_heal_bytes(int amount, uint8_t a[2], uint8_t got[HEAL_GOT_LEN]);
+/* ... given and said in a box of its own, into the script under way (the
+ * box opened with it); where both lie. */
+HealSpot ta_heal_given(TextArchive *t, int amount);
 /* A choice's two event flags: `flag`, set on Yes (the director acts on
  * it), and `told`, set by its first talk on the layer as the question
  * comes, after which a talk there is a box and the question, as the Net
