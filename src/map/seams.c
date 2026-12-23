@@ -125,8 +125,8 @@ static void strips_put(Adding *m, int tx, int ty, bool vertical) {
 	for (int k = 0; k < 2; ++k) {
 		const uint8_t *p = (k ? m->a->idx0 : m->a->idx) + at;
 		AreaEight first = vertical ? area_src_eight(p) : eight_down(p, W), second = vertical ? area_src_eight(p + W) : eight_down(p + 1, W);
-		/* (nothing drawn, which the first layer alone then draws neither; or the second layer draws nothing here) */
-		if (eight_same(first, was[0]) && eight_same(second, was[1])) return;
+		/* (nothing drawn on it, or the first layer is all that is shown) */
+		if ((area_src_none(first) && area_src_none(second)) || (eight_same(first, was[0]) && eight_same(second, was[1]))) continue;
 		was[0] = first;
 		was[1] = second;
 		uint32_t a = side_of(m, first), b = side_of(m, second);
