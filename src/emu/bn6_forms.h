@@ -143,6 +143,7 @@
 #define BN6_NAVI_MOOD         0x0E        /* a battle NaviStats' +0x0E: its side's mood (BN6_BATTLE_MOOD's), read by BN5's thresholds (BN5_MOOD_WORRIED) */
 #define BN6_NAVI_FORM         0x2C        /* a battle NaviStats' +0x2C: its side's form (BN6_BATTLE_FORM's) */
 #define BN6_NAVI_SIDE_NAVI    0x29        /* a battle NaviStats' +0x29: the Navi it is, 0 MegaMan (the turns count down for him alone, 0x08015A16) */
+#define BN6_AI_WORRY          0x32        /* u16 a player's AI data +0x32: his emotion the getter's 1 while it is not 0 (0xFFFF by the NaviCust's emotion bug, 0x0801443C) */
 #define BN6_AI_ANGER          0x34        /* u16 a player's AI data +0x34: his anger's frames (both games' emotion getters: 3, which UNITE stands in) */
 #define BN6_AI_FLAGS          0x44        /* u32 a player's AI data +0x44: his requests (0x40 to leave his form: 0x08015994; 0x4000 to enter one) */
 #define BN6_AI_MODES          0x48        /* u32 a player's AI data +0x48: flags (0x08010312 sets them; BN5's 0x200, BN5_AI_UNDER, no code of BN6's) */

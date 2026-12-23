@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "bn6_forms.h"
 #include "data.h"
 #include "director_layer.h"
 #include "director_state.h"
@@ -28,6 +29,7 @@
 #include "liberation.h"
 #include "loot.h"
 #include "mapslot.h"
+#include "navicust.h"
 #include "net.h"
 #include "program_talk.h"
 #include "run.h"
@@ -128,8 +130,38 @@ void programs_frame(void) {
 	talk_frame();
 }
 
+/* ---- the state's lines ---- */
+
+/* The board's bugs, by BN6's count of each kind (navicust_bug_words' names) */
+static void bugs_describe(FILE *f) {
+	static const char *const kind[NAVICUST_BUGS] = {
+		[1] = "moving", [2] = "emotion", [3] = "panel", [4] = "custom", [5] = "encounter", [6] = "reward", [7] = "buster", [9] = "hp",
+	};
+	int n = 0;
+	fprintf(f, "ncpbugs");
+	for (int t = 1; t < NAVICUST_BUGS; ++t) {
+		int count = emu_read8(BN6_NAVICUST_BUGS + (uint32_t)t);
+		if (!count) continue;
+		if (kind[t]) fprintf(f, " %s:%d", kind[t], count);
+		else fprintf(f, " %d:%d", t, count);
+		++n;
+	}
+	fprintf(f, n ? "\n" : " none\n");
+}
+
+/* In a battle, MegaMan's emotion as BN6's window has it (its getter's order) */
+static void emotion_describe(FILE *f) {
+	uint32_t me = on_map() ? 0 : emu_read32(BN6_BATTLE_PLAYERS), ai = me ? emu_read32(me + BN6_T1_AI_DATA) : 0;
+	if (!ai) return;
+	int mood = emu_read8(BN6_BATTLE_MOOD);
+	fprintf(f, "emotion %s\n", !mood ? "dark" : emu_read16(ai + BN6_AI_ANGER) ? "angry" : emu_read16(ai + BN6_AI_WORRY) ? "worried" :
+		mood == BN6_MOOD_SYNCHRO ? "synchro" : "calm");
+}
+
 void programs_describe(FILE *f) {
 	static const char *const names[] = { [ELEM_FIRE] = "fire", [ELEM_AQUA] = "aqua", [ELEM_ELEC] = "elec", [ELEM_WOOD] = "wood" };
+	bugs_describe(f);
+	emotion_describe(f);
 	int lure = programs_lure(), green = 0, zenny = 0;
 	fprintf(f, "lure %s\nnextelements", lure ? names[lure] : "none");
 	for (int e = ELEM_FIRE; e <= ELEM_WOOD; ++e)

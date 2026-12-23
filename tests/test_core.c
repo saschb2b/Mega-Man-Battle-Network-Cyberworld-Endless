@@ -56,6 +56,7 @@
 #include "test_emblems.h"
 #include "test_keynote.h"
 #include "test_duty_tab.h"
+#include "test_programs.h"
 #include "test_ds_song.h"
 #include "test_transfer_code.h"
 #include "test_update.h"
@@ -3329,7 +3330,7 @@ static void test_way_links(void) {
  * each of a tier its act has reached, none of the left-out ones; and
  * MegaMan's words for the bugs. */
 static void test_navicust(void) {
-	static const int left_out[] = { 16, 17, 18, 19, 20, 22, 23, 24, 32, 33, 34 };
+	static const int left_out[] = { 16, 32, 33, 34 };
 	int offered[47] = { 0 };
 	/* (NumbrOpn sets the hand to ten: Custom1 and Custom2 add nothing beside it, FldrPak1 its MegFldr1 still) */
 	const uint8_t numbropn[1] = { 15 * 4 };
@@ -3352,7 +3353,8 @@ static void test_navicust(void) {
 			/* the first act's guardian: small programs only; HP+300 and up
 			 * wait for the second cycle */
 			if (depth == 3) CHECK(p[k].program <= 2 || p[k].program == 4 || p[k].program == 7 || p[k].program == 8 ||
-				p[k].program == 13 || p[k].program == 25 || (p[k].program >= 35 && p[k].program <= 37) ||
+				p[k].program == 13 || (p[k].program >= 17 && p[k].program <= 20) || (p[k].program >= 22 && p[k].program <= 25) ||
+				(p[k].program >= 35 && p[k].program <= 37) ||
 				p[k].program == 41 || p[k].program == 42, "act 1's guardian offered program %d", p[k].program);
 			if (depth <= 18) CHECK(p[k].program < 44, "the first cycle offered HP+%d00", p[k].program - 41);
 			CHECK(p[k].program <= 46, "depth %d: program %d offered with no Soul held", depth, p[k].program);
@@ -3361,7 +3363,7 @@ static void test_navicust(void) {
 	}
 	int kinds = 0;
 	for (int i = 1; i <= 46; ++i) kinds += offered[i] > 0;
-	CHECK(kinds >= 25, "only %d programs ever offered", kinds);
+	CHECK(kinds >= 32, "only %d programs ever offered", kinds);
 	/* a program held whose effect is set, not added to, is not offered
 	 * again (a player took a second UnderSht); one that adds is, its
 	 * copies counted (variants: program * 4 + v) */
@@ -10640,6 +10642,7 @@ int main(int argc, char **argv) {
 	failures += test_update();
 	failures += test_den();
 	failures += test_duty_tab();
+	failures += test_programs();
 	failures += test_ds_song();
 	failures += test_discord();
 	failures += test_keynote(check_talk);

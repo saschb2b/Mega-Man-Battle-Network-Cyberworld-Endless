@@ -63,7 +63,8 @@
 #define BN6_NAVI_HUMOR         0x25        /* NaviStats +0x25: Humor on the command line (its effect 0x0813E7A0): L is answered from its archive, */
 #define BN6_NAVI_POEM          0x5F        /* ... +0x5F Poem's (0x0813E7B0), read after it: BN6_L_HUMOR_REF's routine */
 #define BN6_NAVI_LURE          0x27        /* ... +0x27: OilBody 2, Fish 4, Battery 8, Jungle 0x10 (0x0813E728, 73C, 750, 764): 1 << the element (1 fire, 2 aqua,
-                                              3 elec, 4 wood) whose viruses the random battle's roll keeps a map's records for, where one holds any (0x080ABE8C) */
+                                              3 elec, 4 wood) whose viruses the random battle's roll keeps a map's records for, where one holds any (read at 0x080ABDFA, the filter
+                                              0x080ABE64, called again with every element's bit, 0x1F, where none does) */
 #define BN6_NAVI_ENCOUNTER_BUG 0x28        /* ... +0x28: the encounter bug: the roll reads the map as class 0, BN6's quickest (0x080ABD6A) */
 #define BN6_NAVI_MILLIONS      0x33        /* ... +0x33: Millions (0x0813E790): a green Mystery Data's zenny entry taken (BN6_MILLIONS_WALK) */
 #define BN6_L_HUMOR_REF        0x0809A7CCu /* the word that names Humor's archive, in L's routine on the map (0x0809A750): bit 31 set, LZ77, a word, then 81 scripts; */
