@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -214,6 +214,8 @@ on every seed ([tools/play.py](play.md) has the steps):
 | `drawwaits N` (the reads of the game made while a frame was drawn that waited for the core's next frame, since the start: 0 unless the core runs on its own thread, `CYBERWORLD_EMU_THREAD=1`, and then 0 wherever nothing drawn reads the game; `tests/scenarios/draw_waits.py` holds it there, issue #897, [The core on its own thread](../engine/emulation/thread.md), Nothing drawn reads the game) | a run, at home too | `director_describe`, `director_describe.c` |
 | `chips N` (the chips owned, the Folder's and the Pack's: BN6's pack counts both), `programs N`, `unlockers N`, `rushfood N`, `regmemory N` | a run, at home too | `holds_describe`, `director_folder.c` |
 | `runmusic none`, or `runmusic bn6:13 plays`: the [song left on in the Jukebox](../game/pet.md#the-song-on-a-run) by its cartridge and number, and whether it `plays` in place of the layer's own, is `held`, or is `tried` at home on the open capsule | a run, at home too | `run_music_describe`, `run_music.c` |
+| `dsmusic none`, or `dsmusic 13 plays level 256 tempo 256 pitch 0`: the [DS's song](../multirom/music.md#the-dss-own-sound) that BN6's music player holds a copy of, whether it `plays`, is `held` or is `over` (the copy at its end), and what it follows: the level and the tempo in 256ths, the pitch in 64ths of a semitone | a run, at home too | `music_ds_describe`, `music_ds.c` |
+| `dseffects none asked 0 last 000`, or `dseffects 0BD asked 1 last 0BD`: the [DS's sound effects](../multirom/music.md#the-sound-effects) that sound now, by their numbers, how many BN6 has asked for since the start and the last of them | a run, at home too | `effects_ds_describe`, `effects_ds.c` |
 | `capsule off`, `song title` or `song -`, `news NAME` (`saved`, `request`, `recording`, `emblem`, `virus`, `nextrun`, `mail`) or `open -`, then `t` the frames it has shown that, `w` and `h` its box now and `waits` the news behind it ([The Data Capsule](../game/data-capsule.md)); a line's words on `capsulesays Run saved`; open, `player at next mode repeat heard 1`, `at none` after a tap | a run, at home too | `capsule_describe`, `capsule.c` |
 | `emblemnotice NAME`: the [new Emblem](../game/meta/achievements.md#the-emblem-as-a-shortcut) that waits for its turn or shows, `off` for none | a run, at home too | `emblem_news_describe`, `emblem_news.c` |
 | `keynotemail told 1 seen 0 due`: how often the capsule has offered [SciLab's mail](../game/keynote.md#its-mail), whether the keynote was seen, and whether the mail is `due`, `offered` or `quiet`; while the show is on `keynote 3 cue 40 box 2/5`, its state (3: it plays), cue and chat box, and `screen=keynote` | a run, at home too | `director_keynote_describe`, `keynote_news.c` |

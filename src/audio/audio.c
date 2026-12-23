@@ -1,7 +1,8 @@
 /* The engine's own sound: BN6's songs and effects on BN6's own engine
  * (MP2K, mp2k.h) and the GBA's sound after it (gba_sound.h), as mGBA plays
  * the game, for the screens before and beside it; the embedded game's own
- * sound while it plays (audio_external), the engine's effects over it. */
+ * sound while it plays (audio_external), the engine's effects over it;
+ * Double Team DS's songs on the DS's own driver over either (ds_song.h). */
 #include "audio.h"
 
 #include <stdio.h>
@@ -12,9 +13,11 @@
 
 #include "applause.h"
 #include "bn6_sound.h"
+#include "ds_song.h"
 #include "gba_sound.h"
 #include "intro_chime.h"
 #include "mp2k.h"
+#include "mp2k_tune.h"
 #include "platform.h"
 #include "rom.h"
 #include "sound_filter.h"
@@ -63,18 +66,41 @@ static bool in_ring;
 static int8_t ds_late[2][704];
 
 /* A small game's song (audio_theme_start) and the frames it has played,
- * counted where they are mixed, for the frame's thread to keep time by */
-static struct { bool on; int rom, song, share; } theme;
-static SDL_atomic_t theme_frames;
+ * counted where they are mixed, for the frame's thread to keep time by.
+ * `ds`: on the DS's driver, `samples` of the device's */
+enum { THEME_PARTS = 8 };
+static struct {
+	bool on, ds;
+	int rom, song, share;
+	uint32_t samples;
+	int now[THEME_PARTS], to[THEME_PARTS], step[THEME_PARTS];   /* each of its tracks' loudness, and on its way where */
+} theme;
+static SDL_atomic_t theme_frames, theme_place;
+
+/* The song's tracks a frame further on their way to their loudness */
+static void theme_parts(void) {
+	for (int i = 0; i < THEME_PARTS; ++i) {
+		int left = theme.to[i] - theme.now[i], step = theme.step[i];
+		if (!left) continue;
+		theme.now[i] = left > step ? theme.now[i] + step : left < -step ? theme.now[i] - step : theme.to[i];
+		mp2k_song_part(theme.rom, theme.song, i, theme.now[i]);
+	}
+}
+
+/* Whether song `song` of ROM `rom` (0 BN6's, 1 + XRomId) is one of Double
+ * Team DS's its cartridge is there to play, rather than its copy for MP2K */
+static bool on_ds(int rom, int song) { return rom == 1 + XROM_BN5_DS_US && ds_song_has(song); }
 
 static void engine_frame(void) {
 	int louder = louder_level(), music = sound_heard_share(music_level(), louder);
-	if (theme.on) {
+	if (theme.on && !theme.ds) {
 		music = music * theme.share / SOUND_SHARE_ALL;
 		SDL_AtomicAdd(&theme_frames, 1);
+		theme_parts();
 	}
 	mp2k_shares_set(music, sound_heard_share(sound_heard_effects(), louder));
 	mp2k_frame();
+	if (theme.on && !theme.ds) SDL_AtomicSet(&theme_place, mp2k_song_place(theme.rom, theme.song));
 	int n = mp2k_per_frame();
 	if (in_ring) {
 		int late = n * CORE_SOUND_LINE / GBA_LINES;
@@ -127,6 +153,16 @@ static void chime_mix(int16_t *out, int frames) {
 	}
 }
 
+/* Double Team DS's songs over the rest: the game's at the core's level, the
+ * engine's own at theirs */
+static void ds_mix(int16_t *out, int frames) {
+	int share = sound_heard_share(music_level(), louder_level()), own = share * music_volume / 8;
+	ds_song_mix(DS_OF_GAME, out, frames, share);
+	ds_song_mix(DS_OF_PET, out, frames, own);
+	ds_song_mix(DS_OF_ENGINE, out, frames, own);
+	if (theme.on && theme.ds) SDL_AtomicSet(&theme_frames, (int)((theme.samples += (uint32_t)frames) / (OUT_RATE / 60)));
+}
+
 static FILE *dump; /* CYBERWORLD_AUDIO_DUMP: raw 48 kHz s16 stereo of everything played */
 static bool offline; /* no device: audio_frame() renders the dump a frame at a time */
 
@@ -177,6 +213,7 @@ static void mix_out(int16_t *out, int frames) {
 	else {
 		mix_sources(out, frames);
 		radio_mix(out, frames, sound_heard_share(music_level(), louder_level()));
+		ds_mix(out, frames);
 		applause_mix(out, frames, sound_heard_share(sound_heard_effects(), louder_level()) * sfx_volume / 8);
 	}
 	sound_filter_run(out, frames, louder_level());
@@ -306,6 +343,7 @@ void audio_play_song(int id, bool music) {
 		printf("music: song %#x\n", id);
 		current_music = id;
 		asked = false;
+		ds_song_hold(DS_OF_ENGINE, true);
 	}
 	mp2k_song_start(id);
 	unlock();
@@ -344,11 +382,29 @@ void audio_music_id(int id) {
 	audio_play_song(id, true);
 }
 
+/* A cartridge's song on the engine's music player: MP2K's or the DS's
+ * driver, whichever plays it, the other's stopped */
+static void song_start(int rom, int song) {
+	printf("music: song %#x of rom %d\n", song, rom);
+	if (on_ds(rom, song)) {
+		mp2k_music_stop();
+		ds_song_start(DS_OF_ENGINE, song, 0);
+	} else {
+		ds_song_stop(DS_OF_ENGINE);
+		mp2k_song_start_in(rom, song);
+	}
+	asked = false;
+}
+
+static void song_stop(int rom, int song) {
+	if (!on_ds(rom, song)) mp2k_song_stop_in(rom, song);
+	else if (ds_song_on(DS_OF_ENGINE) == song) ds_song_hold(DS_OF_ENGINE, true);
+}
+
 void audio_song_start(int rom, int song) {
 	if (!dev && !offline) return;
 	lock();
-	printf("music: song %#x of rom %d\n", song, rom);
-	mp2k_song_start_in(rom, song);
+	song_start(rom, song);
 	asked = true;
 	unlock();
 }
@@ -356,37 +412,50 @@ void audio_song_start(int rom, int song) {
 void audio_song_stop(int rom, int song) {
 	if (!dev && !offline) return;
 	lock();
-	mp2k_song_stop_in(rom, song);
+	song_stop(rom, song);
 	asked = false;
 	unlock();
 }
+
+/* (the PET's song is on the DS's driver) */
+static bool pet_ds;
 
 void audio_pet_start(int rom, int song) {
 	if (!audio_on()) return;
 	lock();
 	printf("music: song %#x of rom %d on the PET\n", song, rom);
-	mp2k_pet_start(rom, song);
+	pet_ds = on_ds(rom, song);
+	if (pet_ds) {
+		mp2k_pet_hold(true);
+		ds_song_start(DS_OF_PET, song, 0);
+	} else {
+		ds_song_stop(DS_OF_PET);
+		mp2k_pet_start(rom, song);
+	}
 	unlock();
 }
 
 void audio_pet_fade(int speed) {
 	if (!audio_on()) return;
 	lock();
-	mp2k_pet_fade(speed);
+	if (pet_ds) ds_song_fade(DS_OF_PET, speed);
+	else mp2k_pet_fade(speed);
 	unlock();
 }
 
 void audio_pet_hold(bool held) {
 	if (!audio_on()) return;
 	lock();
-	mp2k_pet_hold(held);
+	if (pet_ds) ds_song_hold(DS_OF_PET, held);
+	else mp2k_pet_hold(held);
 	unlock();
 }
 
 void audio_pet_follow(int level, int tempo) {
 	if (!audio_on()) return;
 	lock();
-	mp2k_pet_follow(level, tempo);
+	if (pet_ds) ds_song_follow(DS_OF_PET, (DsHeard){ .level = level, .tempo = tempo });
+	else mp2k_pet_follow(level, tempo);
 	unlock();
 }
 
@@ -394,7 +463,7 @@ int audio_pet_state(uint8_t *levels, int max, int *tracks) {
 	*tracks = 0;
 	if (!audio_on()) return 0;
 	lock();
-	int loops = mp2k_pet_state(levels, max, tracks);
+	int loops = pet_ds ? ds_song_state(DS_OF_PET, levels, max, tracks) : mp2k_pet_state(levels, max, tracks);
 	unlock();
 	return loops;
 }
@@ -419,22 +488,21 @@ void audio_theme_start(int rom, int song, int share) {
 	log_start("theme", rom, song);
 	if (!dev && !offline) return;
 	lock();
-	printf("music: song %#x of rom %d\n", song, rom);
-	mp2k_song_start_in(rom, song);
+	song_start(rom, song);
 	gba_sound_pace(OUT_RATE / 60);
-	theme.on = true;
-	theme.rom = rom;
-	theme.song = song;
-	theme.share = share;
-	asked = false;
+	theme = (__typeof__(theme)){ .on = true, .ds = on_ds(rom, song), .rom = rom, .song = song, .share = share };
+	for (int i = 0; i < THEME_PARTS; ++i) theme.now[i] = theme.to[i] = SOUND_SHARE_ALL;
+	if (theme.ds) ds_song_follow(DS_OF_ENGINE, (DsHeard){ .level = share, .tempo = SOUND_SHARE_ALL });
 	SDL_AtomicSet(&theme_frames, 0);
+	SDL_AtomicSet(&theme_place, theme.ds ? AUDIO_NO_PLACE : -TUNE_TICK);
 	unlock();
 }
 
 void audio_theme_fade(int speed) {
 	if (!theme.on) return;
 	lock();
-	mp2k_song_fade_in(theme.rom, theme.song, speed);
+	if (theme.ds) ds_song_fade(DS_OF_ENGINE, speed);
+	else mp2k_song_fade_in(theme.rom, theme.song, speed);
 	unlock();
 }
 
@@ -442,22 +510,55 @@ void audio_theme_stop(void) {
 	if (!theme.on) return;
 	log_start("theme end", theme.rom, theme.song);
 	lock();
-	mp2k_song_stop_in(theme.rom, theme.song);
+	song_stop(theme.rom, theme.song);
 	gba_sound_pace(0);
 	theme.on = false;
 	unlock();
 }
 
 /* (a headless run is not held to the clock its device keeps) */
-int audio_theme_frame(void) { return theme.on && (offline || !P.headless) ? SDL_AtomicGet(&theme_frames) : -1; }
+static bool theme_sounds(void) { return theme.on && (offline || !P.headless); }
+
+int audio_theme_frame(void) { return theme_sounds() ? SDL_AtomicGet(&theme_frames) : -1; }
+
+int audio_theme_place(void) { return theme_sounds() ? SDL_AtomicGet(&theme_place) : AUDIO_NO_PLACE; }
+
+/* (one on the DS's driver stays whole) */
+static bool theme_apart(void) { return theme.on && !theme.ds; }
+
+void audio_theme_part(int track, int level, int frames) {
+	if (!theme_apart() || track < 0 || track >= THEME_PARTS) return;
+	lock();
+	theme.to[track] = level;
+	theme.step[track] = frames > 0 ? (abs(level - theme.now[track]) + frames - 1) / frames : SOUND_SHARE_ALL;
+	unlock();
+}
+
+void audio_theme_pace(int factor) {
+	if (!theme_apart()) return;
+	lock();
+	mp2k_song_pace(theme.rom, theme.song, factor);
+	unlock();
+}
+
+void audio_theme_from(int tick) {
+	if (!theme_apart()) return;
+	lock();
+	mp2k_song_from(theme.rom, theme.song, tick);
+	SDL_AtomicSet(&theme_place, mp2k_song_place(theme.rom, theme.song));
+	unlock();
+}
 
 int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks) {
 	*tracks = 0;
 	/* (no sound to play it on: as if it played, quiet, and never went round) */
 	if (!dev && !offline) return 0;
 	lock();
-	int loops = mp2k_song_loops(rom, song);
-	*tracks = mp2k_song_levels(rom, song, levels, max);
+	int loops = -1;
+	if (!on_ds(rom, song)) {
+		loops = mp2k_song_loops(rom, song);
+		*tracks = mp2k_song_levels(rom, song, levels, max);
+	} else if (ds_song_on(DS_OF_ENGINE) == song) loops = ds_song_state(DS_OF_ENGINE, levels, max, tracks);
 	unlock();
 	return loops;
 }
@@ -483,7 +584,7 @@ void audio_set_volume(int music, int sfx) {
  * they stand by default). */
 bool audio_render_wav(int rom, int song, int seconds, const char *path) {
 	if (!mp2k_init()) return false;
-	mp2k_song_start_in(rom, song);
+	song_start(rom, song);
 	FILE *f = fopen(path, "wb");
 	if (!f) return false;
 	uint32_t frames = (uint32_t)(OUT_RATE * seconds), bytes = frames * 4;
@@ -500,6 +601,7 @@ bool audio_render_wav(int rom, int song, int seconds, const char *path) {
 	for (uint32_t done = 0; done < frames;) {
 		int n = frames - done > 2048 ? 2048 : (int)(frames - done);
 		render(buf, n);
+		ds_mix(buf, n);
 		sound_filter_run(buf, n, louder_level());
 		fwrite(buf, 4, (size_t)n, f);
 		done += (uint32_t)n;

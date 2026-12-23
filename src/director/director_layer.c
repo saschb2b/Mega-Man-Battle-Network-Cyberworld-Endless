@@ -348,6 +348,7 @@ static void layer_flags_clear(void) {
 		LAYER_TOURNEY_LOST_FLAG, LAYER_RELAY_IN_FLAG, LAYER_RELAY_WON_FLAG, LAYER_RELAY_LOST_FLAG, LAYER_RELAY_TAKEN_FLAG,
 		LAYER_RESCUE_WON_FLAG, LAYER_RESCUE_PAID_FLAG };
 	for (unsigned k = 0; k < sizeof flags / sizeof *flags; ++k) flag_clear(flags[k]);
+	for (int k = 0; k < LAYER_DUTY_FLAGS; ++k) flag_clear(LAYER_DUTY_FLAG + k);
 	for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
 }
 

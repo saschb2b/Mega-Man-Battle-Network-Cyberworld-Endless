@@ -193,6 +193,7 @@ int ta_speaker(const char **s, int face) {
 		{ 'A', FACE_YAI }, { 'K', FACE_MICK }, { 'T', FACE_CLERK },
 		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE }, { 'E', FACE_MEGAMAN },
 		{ 'O', FACE_MOM }, { 'J', FACE_ELDER }, { 'W', FACE_WILY },
+		{ '1', FACE_NAVI }, { '2', FACE_NAVI_ROSE }, { '3', FACE_NAVI_BROWN }, { '4', FACE_TECH }, { '5', FACE_TECH_GOLD }, { '6', FACE_HEEL_RED },
 	};
 	const char *p = *s;
 	if (p[0] != '@') return face;

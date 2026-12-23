@@ -87,6 +87,8 @@ static void enter(void) {
 	printf("3ds: the core started, the installs done; %s\n", heap);
 #endif
 	game_hooks_install();
+	music_ds_install();
+	effects_ds_install();
 	emu_video_before_frame(emu_picture_prepare);
 	cinema_reset();
 	if (emu_resume_requested) {
@@ -119,6 +121,9 @@ static void leave(void) {
 	if (!title_summary) battle_clip_close();
 	music_fast_drop();
 	music_carry_drop();
+	music_ds_drop();
+	effects_ds_drop();
+	director_duty_shut();
 	pet_leave();
 	director_pick_shut();
 	director_fork_shut();
@@ -159,14 +164,15 @@ static uint32_t frame_keys(void) {
 static void after_frame(void) {
 	if (save_masked()) return;
 	TIMED("online", online_visit_update());
-	if (online_visit_away()) { pet_away(); TIMED("second", second_update()); emu_debug_frame(); return; }
-	if (director_keynote_on()) { TIMED("keynote", director_keynote_frame()); TIMED("second", second_update()); emu_debug_frame(); return; }
+	if (online_visit_away()) { pet_away(); music_ds_frame(); TIMED("second", second_update()); emu_debug_frame(); return; }
+	if (director_keynote_on()) { TIMED("keynote", director_keynote_frame()); music_ds_frame(); TIMED("second", second_update()); emu_debug_frame(); return; }
 	director_see();
 	director_update();
 	director_lab_watch();
 	director_hold_watch();
 	director_settle_watch();
 	pet_update();
+	music_ds_frame();
 	devtools_update();
 	tour_update();
 	cinema_update();
@@ -282,18 +288,20 @@ static int frames_speed(void) { return director_lab_loading() ? LAB_LOAD_SPEED :
 /* whether the i-th of the game's frames to the one shown runs: a speed's count of them (the Lab's ending as its field
  * is up), or fast forward's */
 static bool frame_goes_on(int i, int speed) {
-	if (i && (director_duel_shown() || director_cafe_playing())) return false;
+	if (i && (director_duel_shown() || director_cafe_playing() || director_duty_playing())) return false;
 	return speed > 1 ? i < speed && !director_lab_shown() : fast_forward_goes_on(i);
 }
 
 /* the game held under a screen of the engine's this frame, and the scene's
  * own Options and the touch controls' menu (main.c): its music carried on
- * under it (audio.h, music_carry_held), where no screen plays its own (the
- * Jukebox) and no other core sounds (a NetBattle from the Net Square) */
+ * under it (audio.h, music_carry_held, music_ds_frame), where no screen plays its
+ * own (the Jukebox) and no other core sounds (a NetBattle from the Net Square) */
 static void held(void) {
 	music_fast_held();
 	pet_held();
-	if (!pet_plays_music() && !online_visit_held() && !online_visit_waiting()) music_carry_held();
+	if (pet_plays_music() || online_visit_held() || online_visit_waiting()) { music_ds_hold(); return; }
+	music_ds_frame();
+	music_carry_held();
 }
 
 /* fast forward's state read before the update's frames (none at the dev
@@ -329,6 +337,7 @@ static bool panel_frame(void) {
 	}
 	if (choice_screen()) return true;
 	if (director_cafe_playing()) director_cafe_keys(keys_from_buttons());
+	else if (director_duty_playing()) director_duty_keys(keys_from_buttons());
 	else if (director_den_shown()) director_den_keys(keys_from_buttons());
 	else if (director_spar_shown()) director_spar_keys(keys_from_buttons());
 	else if (director_lab_shown()) director_lab_keys(keys_from_buttons());
@@ -340,11 +349,11 @@ static void update(void) {
 	emu_drawing = false;
 	director_fork_tick();
 	if (soft_reset()) return;
-	if (battle_clip_update(false)) return;
+	if (battle_clip_update(false)) { music_ds_hold(); return; }
 	/* (a NetBattle from the Net Square: the game's core holds still under it) */
-	if (online_visit_held()) { music_fast_held(); online_visit_held_frame(keys_from_buttons()); return; }
+	if (online_visit_held()) { music_fast_held(); music_ds_hold(); online_visit_held_frame(keys_from_buttons()); return; }
 	/* (the link to the Square dropped: the game's core holds still under the wait) */
-	if (online_visit_waiting()) { music_fast_held(); online_visit_wait_frame(); return; }
+	if (online_visit_waiting()) { music_fast_held(); music_ds_hold(); online_visit_wait_frame(); return; }
 	if (panel_frame()) { held(); return; }
 	/* (the PET's Jukebox or Library up: the game's core, its music with it, holds still under it) */
 	if (pet_holds()) {
@@ -421,6 +430,7 @@ static void overlays_draw(void) {
 	TIMED("lab", director_draw_lab());
 	TIMED("spar", director_draw_spar());
 	TIMED("cafe", director_draw_cafe());
+	TIMED("duty", director_draw_duty());
 	TIMED("den", director_draw_den());
 	battle_clip_draw(P.core_x, P.core_y + CORE_H - 8, false);
 }

@@ -6,6 +6,7 @@
 #include "bn6.h"
 #include "gba_sound.h"
 #include "mp2k_state.h"
+#include "mp2k_tune.h"
 #include "rom.h"
 #include "sound_heard.h"
 
@@ -154,6 +155,7 @@ void mp2k_player_start(Mp2kPlayer *pl, int rom, uint32_t header) {
 	pl->tempo_u = 0x100;
 	pl->tempo_c = 0;
 	pl->fade_oi = 0;
+	memset(pl->cut, 0, sizeof pl->cut);
 	int count = mp2k_u8(header);
 	for (int i = 0; i < pl->tracks; ++i) {
 		Mp2kTrack *t = &M.tracks[pl->first + i];
@@ -199,6 +201,10 @@ void mp2k_song_stop_in(int rom, int song) {
 	Mp2kPlayer *pl = player_of(rom, song, NULL);
 	mp2k_read(0);
 	if (pl) mp2k_player_stop(pl);
+}
+
+void mp2k_music_stop(void) {
+	if (M.ready) mp2k_player_stop(&M.players[MP2K_MUSIC]);
 }
 
 /* (a song begun and not yet ticked is on too: MPlayStart leaves its status
@@ -250,6 +256,41 @@ int mp2k_player_levels(const Mp2kPlayer *pl, uint8_t *out, int max) {
 int mp2k_song_levels(int rom, int song, uint8_t *out, int max) {
 	const Mp2kPlayer *pl = player_playing(rom, song);
 	return pl ? mp2k_player_levels(pl, out, max) : 0;
+}
+
+/* ---- a song taken apart ---- */
+
+/* ... the same, to change something of it */
+static Mp2kPlayer *player_at(int rom, int song) {
+	const Mp2kPlayer *pl = player_playing(rom, song);
+	return pl ? &M.players[pl - M.players] : NULL;
+}
+
+void mp2k_song_part(int rom, int song, int track, int level) {
+	Mp2kPlayer *pl = player_at(rom, song);
+	if (!pl || track < 0 || track >= pl->tracks || track >= MP2K_PART_TRACKS || pl->cut[track] == SOUND_SHARE_ALL - level) return;
+	pl->cut[track] = (uint16_t)(SOUND_SHARE_ALL - level);
+	M.tracks[pl->first + track].flags |= TRK_VOLCHG;
+}
+
+void mp2k_song_pace(int rom, int song, int factor) {
+	Mp2kPlayer *pl = player_at(rom, song);
+	if (!pl || pl->tempo_u == factor) return;
+	pl->tempo_u = (uint16_t)factor;
+	pl->tempo_i = (uint16_t)((pl->tempo_d * (uint32_t)factor) >> 8);
+}
+
+void mp2k_song_from(int rom, int song, int tick) {
+	Mp2kPlayer *pl = player_at(rom, song);
+	if (!pl) return;
+	mp2k_read(rom);
+	mp2k_player_skip((int)(pl - M.players), tick + 1 - (int)pl->clock);
+	mp2k_read(0);
+}
+
+int mp2k_song_place(int rom, int song) {
+	const Mp2kPlayer *pl = player_playing(rom, song);
+	return pl ? ((int)pl->clock - 1) * TUNE_TICK + pl->tempo_c : MP2K_NO_PLACE;
 }
 
 bool mp2k_busy(void) {

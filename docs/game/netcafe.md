@@ -4,7 +4,7 @@ title: "Save me a seat"
 description: "A NetCafe off Lan’s HP where MegaMan can drop in on friends, pick a game together and see what they did while he was away."
 tags: [game, design, events, home, friends, netcafe]
 status: draft
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:35:00Z }
 sources:
   - id: brief
     resource: "Owner’s request of 21 December 2026 for friendship progression, friends’ own plans and a café through a second portal near the Virus Den"
@@ -105,9 +105,9 @@ again as he guides other travellers up from the depths.
 
 [Dad calls the other four pairs](last-one-back.md#when-to-look-for-them)
 when Lan follows up in person. Listen in on Roll’s night phone,
-help Glide check a sign, join Mick’s night class or mind the last
-counter with Tab’s Navi. The way MegaMan helps changes the next
-meeting deeper down. Finish a conversation at the table to hear
+help Glide check a sign, look away with Mick’s Navi until somebody
+comes out of hiding or put something into Tab’s rescue pack. The way
+MegaMan helps changes the next meeting deeper down. Finish a conversation at the table to hear
 what came of it. A saved seat, a different habit or a new dive
 won’t erase the answer. A promised report about a battle comes
 first. Talk to the guest again for the rest of the story.

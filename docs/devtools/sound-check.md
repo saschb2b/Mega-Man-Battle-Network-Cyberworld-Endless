@@ -1,9 +1,9 @@
 ---
 type: Tool
 title: "The engine's sound against the game's"
-description: "`python3 tools/mp2k_verify.py [SONG...]` lays the engine's MP2K beside BN6's own sound in romlab frame by frame, comparing SoundInfo, channels, registers and the sound for PASS or each first difference, with mute and phase switches; `xN/SONG` lays another game's song, copied into BN6 by xsong.c, beside that game playing it."
+description: "`python3 tools/mp2k_verify.py [SONG...]` lays the engine's MP2K beside BN6's own sound in romlab frame by frame, comparing SoundInfo, channels, registers and the sound for PASS or each first difference, with mute and phase switches; `xN/SONG` lays another game's song, copied into BN6 by xsong.c, beside that game playing it. `tools/ds_verify.py` holds the engine's DS sound driver to Double Team DS's own."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-04T02:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # The engine's sound against the game's
@@ -63,3 +63,16 @@ compared on the way. A pointer the copy did not move, a sample copied
 wrong or a note played otherwise is a FAIL. Into `.build/mp2k/check/`
 (`xN_SONG.pack`, `.map`, `_game.*`, `_ours.*`).
 
+## Double Team DS's songs and effects
+
+```bash
+python3 tools/ds_verify.py                # five songs, seven effects, the rules
+python3 tools/ds_verify.py fx0C0 13       # an effect and a song
+python3 tools/ds_verify.py all            # all of them
+```
+
+[Those](../multirom/music.md#the-dss-own-sound) play on the DS's sound
+driver, `src/audio/ds_*.c`, and have a check of their own against the
+cartridge in an emulated DS. What it compares and what it can't tell:
+[The DS's sound driver](../rom/ds-sound.md#checking-it). `x0/SONG` above
+compares the MP2K copy.

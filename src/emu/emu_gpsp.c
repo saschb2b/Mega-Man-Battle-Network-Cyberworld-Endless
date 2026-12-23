@@ -196,7 +196,9 @@ static void pull_audio(void) {
 		blip_read_samples(blip[0], tmp, got, 1);
 		blip_read_samples(blip[1], tmp + 1, got, 1);
 		/* (a frame fast forward does not sound: its sound dropped) */
-		if (frame_how & EMU_FRAME_UNHEARD) continue;
+		bool unheard = frame_how & EMU_FRAME_UNHEARD;
+		emu_sound_beside_mix(unheard ? NULL : tmp, got);
+		if (unheard) continue;
 		emu_sound_mix(tmp, got);
 		emu_sound_put(tmp, got);
 	}
@@ -522,6 +524,15 @@ static uint8_t *state_bytes(size_t *size) {
 	return b;
 }
 
+/* A state is loaded: the patches the engine keeps in the RAM written again,
+ * what follows the game's sound told */
+static void loaded(void) {
+	keep_put(false);
+	sound_quiet_loaded();
+	emu_sound_beside_loaded();
+	save_mask_loaded();
+}
+
 static bool state_from(const uint8_t *b, size_t size) {
 	StateHead head;
 	if (size < sizeof head) return false;
@@ -533,9 +544,7 @@ static bool state_from(const uint8_t *b, size_t size) {
 	if (!retro_unserialize(b + sizeof head, head.state)) return false;
 	uint8_t *save = retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
 	if (s && save) memcpy(save, b + sizeof head + head.state, s);
-	keep_put(false);
-	sound_quiet_loaded();
-	save_mask_loaded();
+	loaded();
 	xchips_pack_ready(NULL);
 	return true;
 }
@@ -587,9 +596,7 @@ size_t emu_state_size(void) { return ready ? retro_serialize_size() : 0; }
 bool emu_state_save(void *state) { return ready && retro_serialize(state, retro_serialize_size()); }
 bool emu_state_load(const void *state) {
 	if (!ready || !retro_unserialize(state, retro_serialize_size())) return false;
-	keep_put(false);
-	sound_quiet_loaded();
-	save_mask_loaded();
+	loaded();
 	return true;
 }
 

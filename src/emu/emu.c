@@ -209,6 +209,7 @@ static void pull_audio_from(struct mCore *c) {
 		if (got > 1024) got = 1024;
 		blip_read_samples(l, tmp, got, 1);
 		blip_read_samples(r, tmp + 1, got, 1);
+		if (own) emu_sound_beside_mix(unheard && !tail_wanted ? NULL : tmp, got);
 		if (unheard) { tail_take(tmp, got); continue; }
 		if (own) {
 			tail_join(tmp, got);
@@ -687,6 +688,17 @@ bool emu_save_state_queued(const char *path) {
 	return emu_save_state(path);
 }
 
+/* A state is loaded. It holds RAM, not the ROM copy: hooks in RAM are
+ * written again, and the patches the engine keeps there; what follows the
+ * game's sound is told */
+static void loaded(void) {
+	hook_reapply();
+	keep_put(false);
+	sound_quiet_loaded();
+	emu_sound_beside_loaded();
+	save_mask_loaded();
+}
+
 bool emu_load_state(const char *path) {
 	save_queue_wait();
 	wait_frame();
@@ -696,13 +708,8 @@ bool emu_load_state(const char *path) {
 	if (!vf) return false;
 	bool ok = mCoreLoadStateNamed(core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC);
 	vf->close(vf);
-	/* (a state holds RAM, not the ROM copy: hooks in RAM are written again,
-	 * and the patches the engine keeps there) */
 	if (ok) {
-		hook_reapply();
-		keep_put(false);
-		sound_quiet_loaded();
-		save_mask_loaded();
+		loaded();
 		xchips_pack_ready(core);   /* (a state from before the pack's entries in the save RAM: xchips_pack.h) */
 	}
 	return ok;
@@ -723,10 +730,7 @@ bool emu_state_save(void *state) {
 bool emu_state_load(const void *state) {
 	wait_frame();
 	if (!core || !core->loadState(core, state)) return false;
-	hook_reapply();
-	keep_put(false);
-	sound_quiet_loaded();
-	save_mask_loaded();
+	loaded();
 	return true;
 }
 
@@ -753,12 +757,7 @@ bool emu_snapshot_load(void *bytes, size_t size) {
 	if (!vf) return false;
 	bool ok = mCoreLoadStateNamed(core, vf, SAVESTATE_SAVEDATA | SAVESTATE_RTC);
 	vf->close(vf);
-	if (ok) {
-		hook_reapply();
-		keep_put(false);
-		sound_quiet_loaded();
-		save_mask_loaded();
-	}
+	if (ok) loaded();
 	return ok;
 }
 

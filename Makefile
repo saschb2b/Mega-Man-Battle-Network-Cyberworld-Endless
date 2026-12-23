@@ -490,7 +490,7 @@ clean:
 # ROM-free unit tests (host only), with the address and undefined-behaviour
 # sanitizers
 TEST_SAN := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
-TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_file.c src/core/inflate.c src/core/pacing.c src/net/net_gen.c src/net/net_detours.c src/net/net_landmarks.c src/net/net_set_pieces.c src/net/net_pieces.c src/net/net_arena.c src/net/net_height.c src/net/net_shapes.c src/net/net_layouts.c src/net/net_trails.c src/net/net_seaside.c src/net/net_route.c src/net/net_way.c src/net/net_plan.c src/net/net_signature.c src/net/net_services.c src/net/net_glitch.c src/net/net_crosstalk.c src/core/run_crosstalk.c src/net/net_tourney.c src/net/net_relay.c src/core/run_glitch.c src/core/run_tourney.c src/core/run_relay.c src/core/run_battler.c \
+TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_ds_songs.c src/core/rom_file.c src/core/inflate.c src/core/pacing.c src/net/net_gen.c src/net/net_detours.c src/net/net_landmarks.c src/net/net_set_pieces.c src/net/net_pieces.c src/net/net_arena.c src/net/net_height.c src/net/net_shapes.c src/net/net_layouts.c src/net/net_trails.c src/net/net_seaside.c src/net/net_route.c src/net/net_way.c src/net/net_plan.c src/net/net_signature.c src/net/net_services.c src/net/net_glitch.c src/net/net_crosstalk.c src/core/run_crosstalk.c src/net/net_tourney.c src/net/net_relay.c src/core/run_glitch.c src/core/run_tourney.c src/core/run_relay.c src/core/run_battler.c \
 	src/core/xprograms.c src/layer/navicust.c src/layer/navicust_words.c src/layer/npc_lines.c src/layer/guardians.c src/layer/npc_sprite.c src/layer/xguardian_bn4.c src/layer/guardian_lines.c src/layer/legend.c src/layer/legend_lines.c src/core/rivals.c src/director/powers.c src/director/powers_words.c src/director/forms.c src/director/forms_words.c src/layer/text.c src/layer/scripts.c src/layer/service_words.c src/core/touch_layout.c src/core/padmap.c \
 	src/audio/xsong.c src/layer/xnavi.c src/emu/thumb_reloc.c src/emu/battle_rng.c src/emu/xvirus_recipe.c src/emu/xvirus_dispatch.c src/emu/xvirus_moved.c src/emu/xvirus_families.c src/emu/xvirus_bn5.c src/emu/xvirus_bn4.c src/emu/xvirus_shim.c src/emu/xnavi_recipe.c src/emu/xnavi_bn5.c src/emu/xnavi_bn4.c src/emu/xchips_bn5.c src/emu/xchips_bn4.c src/emu/song_table.c src/emu/soulcode_bn5.c \
 	src/core/data.c src/core/xchips.c src/core/chips.c src/core/xchips_registry.c src/core/xchips_registry_bn4.c src/core/xchips_record.c src/core/xchips_moved.c src/core/xchips_pas.c src/core/xchips_pas_bn4.c src/core/xchips_text.c src/core/xchips_cells.c src/core/xchips_folder.c src/emu/claims.c src/emu/free_space_watch.c src/emu/soulkinds.c src/director/souls.c src/director/darkchips.c src/director/liberation_board.c src/director/liberation_rules.c src/director/liberation_plan.c src/gfx/qr.c src/director/home_words.c src/layer/fork_words.c src/director/fork_read.c src/layer/glitch_words.c src/core/jobs.c src/core/achievements.c \
@@ -499,6 +499,8 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/cor
 	src/analytics/analytics.c src/analytics/analytics_text.c src/analytics/analytics_online.c src/emu/audio_pace.c src/audio/sound_filter.c src/audio/crossfeed.c src/audio/sound_heard.c src/core/settings_line.c src/gfx/letters.c src/gfx/lcd_frame.c tests/test_voxel.c src/director/glitch_field.c src/gfx/gba_layers.c src/gfx/gba_world.c src/gfx/voxel_lift.c src/gfx/voxel_light.c src/gfx/voxel_draw.c tests/test_stereo.c src/gfx/stereo.c src/gfx/stereo_battle.c \
 	src/jukebox/jukebox_text.c src/jukebox/album.c src/core/library_pages.c src/core/library_pages_data.c src/core/archive.c src/core/fast_forward.c src/core/feel.c src/map/area_src.c src/map/area_jp.c src/map/lz.c \
 	tests/test_den.c src/map/den_habitat.c src/map/hp_garden.c \
+	tests/test_duty_tab.c src/director/duty_tab_rules.c \
+	tests/test_ds_song.c src/audio/ds_song.c src/audio/ds_seq.c src/audio/ds_channel.c src/audio/ds_spu.c src/audio/ds_out.c src/audio/ds_effects.c src/audio/ds_follow.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \
 	tests/test_keynote.c src/director/keynote_words.c \
 	tests/test_update.c src/update/update_manifest.c src/update/update_sha256.c src/update/update_swap.c src/update/update_port.c \
@@ -507,7 +509,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/cor
 # without, so an object built without it never stands in for one CI's flags would refuse)
 TEST_OBJ_DIR := build/test$(if $(WERROR),-werror)
 TEST_OBJS := $(patsubst %.c,$(TEST_OBJ_DIR)/%.o,$(TEST_SRCS))
-$(TEST_OBJ_DIR)/%.o: %.c src/*/*.h tests/test_backup.h tests/test_voxel.h tests/test_stereo.h tests/backup_fixture.h tests/backup_fixture_v2.h $(LAYER_MAKE_GEN) $(CHANNEL_GEN) | $(GEN)/version.h
+$(TEST_OBJ_DIR)/%.o: %.c src/*/*.h tests/test_backup.h tests/test_voxel.h tests/test_stereo.h tests/test_ds_song.h tests/backup_fixture.h tests/backup_fixture_v2.h $(LAYER_MAKE_GEN) $(CHANNEL_GEN) | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(TEST_WARN) -D_DEFAULT_SOURCE -I$(GEN) -Ishared/online -isystem third_party/monocypher $(addprefix -I,$(SRC_DIRS)) $(TEST_OBJ_SDL) -c -o $@ $<
 TEST_WARN = $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror)
@@ -586,7 +588,7 @@ build/host/test_voids: tests/test_voids.c src/map/voids.c src/map/voids.h src/ma
 		-o $@ tests/test_voids.c src/map/voids.c src/map/tiles.c -lm
 
 NETWORK_TEST_SRCS := tests/test_network.c src/online/network_prefs.c src/online/network_address.c src/online/network_identity.c \
-	src/online/network_server_identity.c src/core/text_input.c src/core/compat.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/emu/thumb_reloc.c src/core/rom_file.c src/core/inflate.c
+	src/online/network_server_identity.c src/core/text_input.c src/core/compat.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_ds_songs.c src/emu/thumb_reloc.c src/core/rom_file.c src/core/inflate.c
 build/host/test_network: $(NETWORK_TEST_SRCS) src/online/network_prefs.h src/online/network_address.h
 	@mkdir -p build/host
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) -D_DEFAULT_SOURCE $(if $(WERROR),-Werror) \
@@ -656,7 +658,7 @@ test: build/host/test_core build/host/test_emu build/host/test_transfer build/ho
 # Native transport runtime checks use the same platform sources as the game.
 TRANSPORT_TEST_SRCS := tests/test_online_transport.c src/online/online_transport.c src/online/online_wire.c \
 	src/online/online_socket.c src/online/online_stream.c src/online/online_windows.c src/online/online_udp.c \
-	src/online/network_identity.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/emu/thumb_reloc.c src/core/rom_file.c src/core/inflate.c third_party/monocypher/monocypher.c
+	src/online/network_identity.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_ds_songs.c src/emu/thumb_reloc.c src/core/rom_file.c src/core/inflate.c third_party/monocypher/monocypher.c
 TRANSPORT_PROBE := $(OUT)/online-transport-probe$(if $(filter windows,$(TARGET)),.exe)
 $(TRANSPORT_PROBE): $(TRANSPORT_TEST_SRCS) src/online/*.h shared/online/protocol.h
 	@mkdir -p $(@D)

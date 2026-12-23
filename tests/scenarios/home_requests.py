@@ -178,14 +178,15 @@ MANY = {
     'counted-kept-paid': dict(
         GUARDS="A request's whole course: taken, its battles counted in the Net until it is done, home after the act's guardian, kept through a quit and CONTINUE there, and paid by its asker in class 6-1.",
         # Three short fights before the guardian, however few encounters
-        # the walk across the layer rolls. The pilot has to win each one.
+        # the walk across the layer rolls. The pilot has to win each one,
+        # and in one turn: 12 frames on he does, as at any from 3 to 24.
         START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --dev job=2,god,onehit,quiet',
         STEPS=[
             ('expect', 'request~quick taken got 0 of 3'),
             ('until', 'chat=open', 1200),
             ('until', 'held=none', 1200),
             *[step for win in range(1, 4) for step in (
-                ('do', 'foes 01@52'),
+                ('do', f'wait {12 if win == 3 else 1}; foes 01@52'),
                 ('until', f'request~got {win} of 3', 6000),
                 *([('until', f'capsulesays=Speed Busting! {win}/3', 900)] if win < 3 else []),   # (the last one is MegaMan's to say)
             )],

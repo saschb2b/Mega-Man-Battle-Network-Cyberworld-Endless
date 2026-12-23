@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "How it is built"
 description: "Extra ROMs found by game code and SHA-1 (`src/core/rom.c`), their maps learned and tile sets copied into BN6's free space (BN4's 256-colour ones shown so), areas dressed by `run_dress` or held for review, songs copied by `xsong.c`, and the extra ROMs offered on each platform (BN4's whole since 5 November 2026)."
 tags: [multirom, bn5]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:10:00Z }
 ---
 
 # How it is built
@@ -59,7 +59,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
    plays on (`src/audio/xsong.c`): its sequence with the pointers moved,
    the voices it selects, their key splits, drum kits and samples, and
    entered in one of BN6's 61 empty song slots, where BN6's own sound
-   engine plays it as one of its own; its battles name its game's battle
+   engine plays it as one of its own (BN5's silently, for
+   [the DS's driver](music.md#the-dss-own-sound) to follow); its battles name its game's battle
    themes, copied the same way (`encounter_song`), and its areas' battle
    backgrounds (`encounter_backdrop`). The run's seed picks it,
    with the ROMs present, so nothing is saved (`run_dress`: a coin per

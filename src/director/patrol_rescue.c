@@ -14,15 +14,13 @@
 #include "debug.h"
 #include "director_layer.h"
 #include "director_state.h"
+#include "duty.h"
 #include "flags.h"
-#include "friends.h"
 #include "group_pool.h"
 #include "layer_objs.h"
 #include "liberation_field.h"
 #include "loot.h"
 #include "netmap.h"
-#include "reward_pick.h"
-#include "script_kit.h"
 #include "talk.h"
 #include "xchips.h"
 #include "xchips_partner.h"
@@ -35,7 +33,6 @@ static struct {
 	Foe side[2];           /* one flank's virus and the other's, both ways the same version */
 	char name[2][24];
 	PickOffer gift;
-	int pick;              /* what MegaMan took, -1 not yet */
 	bool ran, told;        /* he ran from the fight; the walk back up was told before a CONTINUE */
 } S;
 
@@ -214,20 +211,10 @@ static bool cornered(Patrol *p) {
 
 /* ---- the scene ---- */
 
-static uint32_t here(void) { return run.layer_seed ? run.layer_seed : 1; }
-
-/* Who is lost: the next of them, or the same one again on a layer whose
- * checkpoint is from before he was counted. */
-static int passenger(void) {
-	bool counted = F.rescues && F.rescue_layer == here();
-	return (F.rescues - counted) % PATROL_PASSENGERS;
-}
-
 bool patrol_rescue_begin(Patrol *p) {
 	memset(&S, 0, sizeof S);
-	S.pick = -1;
 	if (!gifts() || !flanks() || !cornered(p)) { p->people = 0; return false; }
-	p->story = passenger();
+	p->story = duty_lost();
 	p->rescue = true;
 	for (int k = 0; k < 2; ++k) {
 		den_motion_begin(&p->virus[k], S.side[k].family);
@@ -256,7 +243,7 @@ void patrol_rescue_left(const Patrol *p) {
 
 bool patrol_rescue_ask(Patrol *p) {
 	const char *const option[] = { S.name[0], S.name[1], "Not now" };
-	if (!patrol_ask(p->tried ? patrol_invite(true) : patrol_alarm(p->story, deep(), S.ran), patrol_passenger_face(p->story), FACE_GUTS, option, 3, NULL)) return false;
+	if (!patrol_ask(p->tried ? patrol_invite(true) : patrol_alarm(p->story, deep(), S.ran, duty_lost_voice()), patrol_passenger_face(p->story), FACE_GUTS, option, 3, NULL)) return false;
 	S.ran = false;
 	return true;
 }
@@ -295,29 +282,11 @@ void patrol_rescue_over(Patrol *p, bool won) {
 	flag_set(LAYER_RESCUE_WON_FLAG);
 	p->people = VIRUS;
 	p->scene = FREED;
-	if (F.rescue_layer != here() && F.rescues < UINT8_MAX) ++F.rescues;
-	F.rescue_layer = here();
+	if (F.rescue_layer != duty_here() && F.rescues < UINT8_MAX) ++F.rescues;
+	F.rescue_layer = duty_here();
+	duty_brought_home(p->story);
 	F.rescued = F.news = HOME_SAFE;
 	friends_save();
-}
-
-static void picked(int row) { if (row >= 0 && row < S.gift.n) S.pick = row; }
-
-static bool give(void) {
-	static TextArchive t;
-	const PickChoice *c = &S.gift.c[S.pick];
-	ChipInfo ci;
-	chip_info(c->id, &ci);
-	bool first = true;
-	ta_begin(&t);
-	ta_script(&t);
-	if (S.gift.n > 1) ta_pages(&t, patrol_present(!S.pick), FACE_GUTS, &first);
-	ta_give_chip(&t, c->id, c->code, 1);
-	ta_flag_set(&t, LAYER_RESCUE_PAID_FLAG);
-	ta_got_chip(&t, ci.name, c->code, &first);
-	ta_pages(&t, patrol_until_then(), FACE_GUTS, &first);
-	ta_end(&t);
-	return !t.full && talk_archive(&t, 0);
 }
 
 /* Each step waits for the last box to close. */
@@ -330,10 +299,11 @@ void patrol_rescue_frame(Patrol *p) {
 		if (talk_start(S.told ? patrol_freed_again(pick) : patrol_freed(p->story, pick), patrol_passenger_face(p->story))) p->scene = THANKING;
 	} else if (p->scene == THANKING) {
 		p->scene = REWARD;
-		reward_pick_open_cb(PICK_FRIEND, &S.gift, picked);
+		duty_gift_open(&S.gift);
 	} else if (p->scene == REWARD) {
+		int row = duty_gift_row();
 		if (flag_get(LAYER_RESCUE_PAID_FLAG)) { p->scene = LEAVING; p->age = 0; }
-		else if (S.pick >= 0) give();
+		else if (row >= 0) duty_gift_give(FACE_GUTS, S.gift.n > 1 ? patrol_present(!row) : NULL, patrol_until_then(), 0);
 	}
 }
 

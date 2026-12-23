@@ -41,7 +41,7 @@ def engine_loader(rom, code, check):
     with tempfile.TemporaryDirectory() as work:
         lib = Path(work) / 'loader.so'
         includes = ['-I' + str(d) for d in (ROOT / 'src').iterdir() if d.is_dir()]
-        core = ('rom', 'rom_text', 'rom_file', 'inflate', 'rom_blue', 'rom_jp', 'rom_ds', 'rom_ds_music')
+        core = ('rom', 'rom_text', 'rom_file', 'inflate', 'rom_blue', 'rom_jp', 'rom_ds', 'rom_ds_music', 'rom_ds_songs')
         subprocess.run(['cc', '-shared', '-fPIC', '-std=c11', '-D_DEFAULT_SOURCE', '-O2', *includes,
                         *('src/core/' + name + '.c' for name in core), 'src/emu/thumb_reloc.c',
                         '-x', 'c', '-', '-o', lib], cwd=ROOT, input=LOADER, text=True, check=True)

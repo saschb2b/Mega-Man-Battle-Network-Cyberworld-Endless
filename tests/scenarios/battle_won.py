@@ -29,6 +29,6 @@ def won(seed, foes, reward, paid):
 
 
 MANY = {
-    'zenny': won(2, 2, 'zenny 200', 'zenny=200'),
-    'chip': won(1, 3, 'chip', 'zenny=0'),
+    'zenny': won(1, 3, 'zenny 200', 'zenny=200'),
+    'chip': won(2, 2, 'chip', 'zenny=0'),
 }

@@ -58,11 +58,12 @@ ClipVideo *clip_video_open(FILE *file, struct mCore *player, bool compress) {
 
 /* Drain every GBA frame even though only every second picture is shown.
  * These samples never enter the live audio ring or its speed correction. */
-bool clip_video_audio(ClipVideo *v) {
+bool clip_video_audio(ClipVideo *v, void (*over)(int16_t *samples, int n)) {
 	int n = blip_samples_avail(v->left);
 	if (n < 0 || n > AUDIO_ROOM - v->samples || n != blip_samples_avail(v->right)) return false;
 	int16_t *p = v->audio + 2 * v->samples;
 	if (blip_read_samples(v->left, p, n, 1) != n || blip_read_samples(v->right, p + 1, n, 1) != n) return false;
+	over(p, n);
 	v->samples += n;
 	return true;
 }

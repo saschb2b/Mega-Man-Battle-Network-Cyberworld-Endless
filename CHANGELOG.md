@@ -37,6 +37,14 @@ games now fill the ROM slots.
   Square and one more thing. It takes two and a half minutes and START
   skips it. You are told once. It stays in your E-Mail, so you can watch
   it again.
+- **BN5's music and sounds as the DS plays them.** They ran through BN6's
+  sound engine, which has four voices for songs written for sixteen, so
+  parts went missing and the rest came out dull. The game now plays them
+  the way a DS does, straight from your cartridge: in BN5's areas and
+  battles, the Jukebox, the Virus Den and saved battle videos. BN5's
+  attacks have their full sound back too. It had been much too quiet, and
+  another sound could swallow it. No extra ROM needed. Thanks to
+  xBluePoisonx for asking.
 - **Your title marks, whole and in BN6's colours.** They stand in one row
   above the logo. Before, their colours were wrong, some had lost a corner
   and two ran into the name. Bass's emblem marks the endless net's Nest and
@@ -63,6 +71,8 @@ games now fill the ROM slots.
   for its Souls by their BN4 kind, as they were meant to.
 - **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine
   A Stranger. It has the mine's name now and sits with the towns.
+- **Nobody blinks.** When somebody on the Net started to talk, MegaMan and
+  his HP were gone for one frame. They stay now.
 
 ## 0.29.2 (2026-12-21)
 
