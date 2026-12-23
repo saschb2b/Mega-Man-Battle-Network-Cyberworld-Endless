@@ -38,11 +38,14 @@ static bool past_band(const Encounter *e, int depth) {
 	return hp > band.hi || hit > band.cap;
 }
 
-static Lured lured(int first, int last, int biome, int lure) {
-	Lured r = { { 0 }, { { 0 } }, 0 };
-	loot_lure = lure;
+/* What a battle adds to a count */
+typedef void (*BattleCount)(const Encounter *e, int depth, void *to);
+
+/* An area's battles in an act's layers as the engine picks them, two a
+ * layer in each of `runs` runs */
+static void each_battle(int first, int last, int biome, int runs, BattleCount count, void *to) {
 	for (int depth = first; depth <= last; ++depth)
-		for (int k = 0; k < RUNS; ++k) {
+		for (int k = 0; k < runs; ++k) {
 			run.seed = 0x10ABu + (uint32_t)k * 2654435761u;
 			run.depth = depth;
 			run.layer_seed = run_layer_seed(depth, LAYER_NORMAL);
@@ -51,12 +54,23 @@ static Lured lured(int first, int last, int biome, int lure) {
 				/* (each roll as a battle fought, for the repeat rule) */
 				Encounter e = loot_random_battle(depth, biome, ENC_NORMAL, run.layer_seed, i);
 				loot_battle_fought(&e);
-				bool beat = e.arc_beat != 0;
-				++r.of[beat];
-				for (int el = ELEM_FIRE; el <= ELEM_WOOD; ++el) r.held[beat][el] += loot_holds(&e, el);
-				r.over += !beat && past_band(&e, depth);
+				count(&e, depth, to);
 			}
 		}
+}
+
+static void count_elements(const Encounter *e, int depth, void *to) {
+	Lured *r = to;
+	bool beat = e->arc_beat != 0;
+	++r->of[beat];
+	for (int el = ELEM_FIRE; el <= ELEM_WOOD; ++el) r->held[beat][el] += loot_holds(e, el);
+	r->over += !beat && past_band(e, depth);
+}
+
+static Lured lured(int first, int last, int biome, int lure) {
+	Lured r = { { 0 }, { { 0 } }, 0 };
+	loot_lure = lure;
+	each_battle(first, last, biome, RUNS, count_elements, &r);
 	loot_lure = 0;
 	return r;
 }
@@ -101,30 +115,26 @@ static int area(FILE *out, int act, int biome, int tiles, const char *name) {
 	return over;
 }
 
-/* Of the battles an act's area gives as the engine picks them, the
- * percentage with a panel of one of `types` on MegaMan's side */
+/* Battles, and those with a panel of one of `types` on MegaMan's side */
+typedef struct { unsigned types; int of, with; } Floored;
+
+static void count_floor(const Encounter *e, int depth, void *to) {
+	Floored *f = to;
+	bool has = false;
+	for (int p = 0; p < 9; ++p) {
+		int t = visitor_panel(e, p % 3, p / 3);
+		if (e->xrecord) t = xfield_type(t);
+		has |= t >= 0 && (f->types >> t & 1);
+	}
+	++f->of;
+	f->with += has;
+}
+
+/* Of the battles an act's area gives, the percentage on such a floor */
 static int floor_fought(int first, int last, int biome, unsigned types) {
-	int of = 0, with = 0;
-	for (int depth = first; depth <= last; ++depth)
-		for (int k = 0; k < RUNS * 4; ++k) {
-			run.seed = 0x10ABu + (uint32_t)k * 2654435761u;
-			run.depth = depth;
-			run.layer_seed = run_layer_seed(depth, LAYER_NORMAL);
-			rng_seed(run.layer_seed);
-			for (int i = 0; i < 2; ++i) {
-				Encounter e = loot_random_battle(depth, biome, ENC_NORMAL, run.layer_seed, i);
-				loot_battle_fought(&e);
-				bool has = false;
-				for (int p = 0; p < 9; ++p) {
-					int t = visitor_panel(&e, p % 3, p / 3);
-					if (e.xrecord) t = xfield_type(t);
-					has |= t >= 0 && (types >> t & 1);
-				}
-				++of;
-				with += has;
-			}
-		}
-	return share(with, of);
+	Floored f = { types, 0, 0 };
+	each_battle(first, last, biome, RUNS * 4, count_floor, &f);
+	return share(f.with, f.of);
 }
 
 static int floor_line(FILE *out, int act, int biome, int tiles, const char *name) {
