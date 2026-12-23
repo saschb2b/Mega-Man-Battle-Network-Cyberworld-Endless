@@ -28,6 +28,21 @@ enum { DUTY_CHOICE = 3, DUTY_REUNION = 5, DUTY_CAFE = 7 };
  * remembers it for his next hello, and at the cafe while `news` waits. */
 enum { NO_RESCUE, HOME_SAFE, SENT_BACK, WALKED_BY };
 
+/* The Navis who get lost, in turn (src/director/patrol_lines.c) */
+enum { LOST_NAVIS = 12 };
+
+/* ... and how the last job with one of the other four ended */
+enum { DUTY_NEVER, DUTY_WELL, DUTY_SHORT, DUTY_PAST };
+
+/* What each of them keeps of the jobs (src/director/duty.h). `own` is
+ * that job's to use, zero on a file from before it. */
+typedef struct {
+	uint8_t times, last;    /* how often it went well, how the last one ended */
+	uint8_t news, word;     /* yet to tell at the cafe (as `last`), and for the operator to tell in town */
+	uint8_t own[8];
+	uint32_t layer;         /* where the last good one was counted: a reload counts it once */
+} DutyMemory;
+
 /* The preview has its own file. Never extend the release Profile or
  * Run, and never write a preview file while playing without the flag. */
 typedef struct {
@@ -40,6 +55,19 @@ typedef struct {
 	 * layer the last one was counted on, so a reload counts it once */
 	uint8_t rescues, rescued, news;
 	uint32_t rescue_layer;
+	/* (appended) Two pairs share the entrances of four floors. Who of a
+	 * pair (1 or 2) came on the first of them last, who is on duty (the
+	 * friend's number and one) and on which layer. `brought`: the Navi
+	 * GutsMan got home last, and one */
+	uint8_t early[2], on_duty, brought;
+	uint32_t duty_layer;
+	DutyMemory duty[FRIEND_COUNT];
+	/* (appended) The Navi lost on this half of a trip (and one), who got
+	 * through to them on the way (the friend's number and one), everybody
+	 * who is home, a bit each, and the half `out` is about */
+	uint8_t out, heard;
+	uint16_t home;
+	uint32_t out_trip;
 } FriendProgress;
 extern FriendProgress friendship;
 void friends_load(bool enabled);

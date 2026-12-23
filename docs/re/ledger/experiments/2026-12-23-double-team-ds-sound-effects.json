@@ -1,0 +1,8 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-23",
+  "name": "The DS's sound effects on the driver written again, against the cartridge's",
+  "result": "All 289 effects and seven rules of which effect gives way: the same in every write to the sound registers and every sample. 32 bugs put into the driver on purpose are each caught. The 37 effects in the game are 0.6 dB louder than BN5's GBA version in the median, their copies on BN6's engine were 8.3 dB quieter.",
+  "meaning": "BN5's attacks sound as they do on a DS, at the level of BN6's own sounds, in melonDS's hearing: no DS was recorded.",
+  "link": "../rom/ds-sound.md#checking-it"
+}

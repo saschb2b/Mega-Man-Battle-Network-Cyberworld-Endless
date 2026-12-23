@@ -32,12 +32,24 @@ bool mp2k_busy(void);
 void mp2k_song_start_in(int rom, int song);
 void mp2k_song_fade_in(int rom, int song, int speed);
 void mp2k_song_stop_in(int rom, int song);
+/* The music's player (MP2K_MUSIC) stopped, whatever it plays */
+void mp2k_music_stop(void);
 /* While song `song` of ROM `rom` plays: the times its first track has gone
  * back to its loop since it began (-1 where it does not play), and its
  * tracks' loudness now (0-255 each, at most `max`, its channels'
  * envelopes): how many tracks it has (0 where it does not play) */
 int mp2k_song_loops(int rom, int song);
 int mp2k_song_levels(int rom, int song, uint8_t *out, int max);
+/* ... that song taken apart while it plays: track `track` at `level` 256ths
+ * of its own loudness, its tempo at `factor` 256ths of its own (0 holds it
+ * on the notes it is on), both until its player begins another song. It goes
+ * on from its tick `tick`, further on than it is, at once. How far it has come, as mp2k_tune.h counts a song (from -TUNE_TICK, before
+ * its first tick), MP2K_NO_PLACE where it does not play */
+#define MP2K_NO_PLACE (-0x7FFFFFFF)
+void mp2k_song_part(int rom, int song, int track, int level);
+void mp2k_song_pace(int rom, int song, int factor);
+void mp2k_song_from(int rom, int song, int tick);
+int mp2k_song_place(int rom, int song);
 /* The PET's song (audio.h, audio_pet_start), on a player of its own past
  * BN6's, whichever its song table names (mp2k_pet.c): begun, faded as
  * mp2k_song_fade, held where it is and on again from there. `level` its

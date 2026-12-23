@@ -38,6 +38,10 @@ const char *friend_patrol_letter(void);
 /* patrol_words.c: GutsMan's word on the last rescue, and class 6-1's count */
 const char *friend_rescue_news(void);
 const char *friend_rescue_count(void);
+/* duty.c: what one of the other four tells after a job on a dive, and
+ * their operator in town. NULL where there is nothing new */
+const char *friend_dive_news(int who);
+const char *friend_dive_word(int who);
 const char *friend_parcel(int who, bool packed);
 
 #endif

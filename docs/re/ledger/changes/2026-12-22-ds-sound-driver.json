@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-22",
+  "what": "Gave Double Team DS's songs the DS's own sound driver, read from the cartridge's second processor and written again in C. A tool plays each song on the original in an emulated DS and compares every channel in every tick."
+}

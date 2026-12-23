@@ -293,24 +293,34 @@ static void fade(Mp2kPlayer *pl) {
 
 /* ---- a player's frame: MPlayMain ---- */
 
+/* a tick of its tracks: false where none is left to play */
+static bool player_tick(int p) {
+	Mp2kPlayer *pl = &M.players[p];
+	uint32_t bits = 0;
+	for (int i = 0; i < pl->tracks; ++i) {
+		Mp2kTrack *t = &M.tracks[pl->first + i];
+		if (!(t->flags & TRK_EXIST)) continue;
+		bits |= 1u << i;
+		gates(t);
+		if (t->flags & TRK_START) track_begin(t);
+		track_tick(p, t);
+	}
+	++pl->clock;
+	pl->status = bits ? bits : (uint32_t)PLAYER_PAUSE;
+	return bits != 0;
+}
+
+/* (the engine's own, not MP2K's: a note begun and let go on the way is
+ * never heard, one still held comes in where the song goes on) */
+void mp2k_player_skip(int p, int ticks) {
+	while (ticks-- > 0 && player_tick(p)) continue;
+}
+
 static void player_ticks(int p) {
 	Mp2kPlayer *pl = &M.players[p];
 	pl->tempo_c = (uint16_t)(pl->tempo_c + pl->tempo_i);
-	while (pl->tempo_c >= 150) {
-		uint32_t bits = 0;
-		for (int i = 0; i < pl->tracks; ++i) {
-			Mp2kTrack *t = &M.tracks[pl->first + i];
-			if (!(t->flags & TRK_EXIST)) continue;
-			bits |= 1u << i;
-			gates(t);
-			if (t->flags & TRK_START) track_begin(t);
-			track_tick(p, t);
-		}
-		++pl->clock;
-		if (!bits) { pl->status = (uint32_t)PLAYER_PAUSE; return; }
-		pl->status = bits;
-		pl->tempo_c = (uint16_t)(pl->tempo_c - 150);
-	}
+	for (; pl->tempo_c >= 150; pl->tempo_c = (uint16_t)(pl->tempo_c - 150))
+		if (!player_tick(p)) return;
 	for (int i = 0; i < pl->tracks; ++i) {
 		Mp2kTrack *t = &M.tracks[pl->first + i];
 		if ((t->flags & TRK_EXIST) && (t->flags & 0x0F)) track_apply(p, t);

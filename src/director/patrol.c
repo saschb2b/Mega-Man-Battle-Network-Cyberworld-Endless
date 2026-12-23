@@ -1,5 +1,6 @@
-/* GutsMan brings lost Navis back up. The patrol lives over the layer
- * like an echo, with no object, wall or script in its save. */
+/* GutsMan brings lost Navis back up, and the other four have a job of
+ * their own (duty.h). The patrol lives over the layer like an echo, with
+ * no object, wall or script in its save. */
 #include "patrol.h"
 
 #include <stdlib.h>
@@ -9,18 +10,15 @@
 #include "data.h"
 #include "director.h"
 #include "director_state.h"
-#include "flags.h"
+#include "duty.h"
 #include "friend_words.h"
-#include "friends.h"
 #include "pet_text.h"
 #include "lab_battle.h"
 #include "liberation_field.h"
 #include "netmap.h"
 #include "npc.h"
-#include "patrol_crew.h"
 #include "patrol_floor.h"
 #include "save.h"
-#include "script_kit.h"
 #include "talk.h"
 
 #define F friendship
@@ -29,8 +27,11 @@ static Patrol p;
 
 bool patrol_starting(void) { return p.scene == LINKING; }
 
+/* In the middle of a job of its own way they can still be talked to */
+static bool working(void) { return p.scene == MISSION && p.people && !p.quiet; }
+
 static bool available(void) {
-	return p.scene == WAITING || p.scene == BEND || p.scene == ESCORT || p.scene == ON_DUTY || p.scene == TRAPPED;
+	return p.scene == WAITING || p.scene == BEND || p.scene == ESCORT || p.scene == ON_DUTY || p.scene == TRAPPED || working();
 }
 
 bool patrol_panel(int *x, int *y) {
@@ -68,7 +69,8 @@ bool patrol_vacant(int x, int y, int near) {
 
 bool patrol_passable(const Patrol *q, int level) { return patrol_floor_ways(q->spot, q->people, q->in, level); }
 
-/* A step apart on their panel, the one toward the way in nearer. */
+/* A step apart on their panel, the one toward the way in nearer. Mick's
+ * Navi has somebody right behind him. */
 static void pair_up(int x, int y) {
 	int wx, wy;
 	netmap_world(x, y, &wx, &wy);
@@ -77,7 +79,7 @@ static void pair_up(int x, int y) {
 	p.sign = wx + wy < D.start_x + D.start_y ? -1 : 1;
 	p.z = layer.level[y][x] ? netmap_rise() : 0;
 	p.people = p.who == FRIEND_ROLL || p.scene == BEND ? 1 : 2;
-	int a = p.people == 1 ? 0 : 6 * p.sign, b = p.people == 1 ? 0 : 3;
+	int a = p.people == 1 ? 0 : (p.who == FRIEND_MICK ? 3 : 6) * p.sign, b = p.people == 1 ? 0 : 3;
 	p.spot[LEAD] = (SDL_Point){ wx - a - b, wy - a + b };
 	p.spot[GUEST] = (SDL_Point){ wx + a + b, wy + a - b };
 }
@@ -112,32 +114,6 @@ static bool meeting_place(void) {
 	return true;
 }
 
-/* One shift per entrance. Keep the two halves on separate floors
- * so a reload can never turn an answer into a reunion. Leave the
- * second floor of each act to ProtoMan and 7 and 16 to GutsMan. */
-static int on_duty(int floor) {
-	static const int shifts[][2] = { { FRIEND_ROLL, FRIEND_MICK }, { FRIEND_GLIDE, FRIEND_TAB } };
-	if (floor != 1 && floor != 4 && floor != 10 && floor != 13) return -1;
-	const int *pair = shifts[floor == 4 || floor == 13];
-	/* Stable on CONTINUE. On another dive or cycle the other pair
-	 * can take the first shift even if we walked past this one. */
-	int first = (int)((run.seed + run.depth / CYCLE_LAYERS) % 2);
-	int next = -1;
-	for (int i = 0; i < 2; ++i) {
-		int who = pair[first ^ i];
-		if (!friend_known(who) || F.close[who] != 4) continue;
-		int stage = F.project[who];
-		if (floor < 10) {
-			if (stage < DUTY_CHOICE) return who;
-			if (stage < DUTY_REUNION) return -1;
-		} else {
-			if (stage >= DUTY_CHOICE && stage < DUTY_REUNION) return who;
-			if (stage >= DUTY_CAFE && next < 0) next = who;
-		}
-	}
-	return next;
-}
-
 /* On the first floors of the third and sixth acts, once the club has
  * practiced. Before the reunion GutsMan is there by himself, after it
  * he is with us. Where nobody can be cornered he has found the lost
@@ -147,7 +123,7 @@ static void trip_down(void) {
 	bool linked = CLUB >= CLUB_HOME;
 	if (patrol_rescue_begin(&p)) p.scene = linked ? ARRIVING : TRAPPED;
 	else if (linked && meeting_place()) {
-		p.story = (int)(run.seed % PATROL_PASSENGERS) + run.depth / CYCLE_LAYERS * 2 + (run.depth > 9);
+		p.story = duty_lost();
 		p.scene = ARRIVING;
 	}
 }
@@ -162,13 +138,17 @@ static SDL_Point arrival(void) {
 
 void patrol_begin(void) {
 	patrol_rescue_left(&p);
+	duty_left(&p);
+	duty_gift_forget();
 	p = (Patrol){ .seed = run.seed, .depth = run.depth, .who = -1, .in = arrival() };
 	if (!friends_enabled() || profile_run_seeded() || dive_battles() || run.side_kind != LAYER_NORMAL ||
 	    layer.dark || D.objs.script_of[OBJ_DUEL] >= 0) return;
 	int floor = (run.depth - 1) % CYCLE_LAYERS + 1;
-	p.who = layer.boss_layer ? -1 : on_duty(floor);
+	p.who = layer.boss_layer ? -1 : duty_shift(floor);
 	if (p.who >= 0) {
-		if (meeting_place()) p.scene = ON_DUTY;
+		if (!meeting_place()) return;
+		p.scene = ON_DUTY;
+		duty_begin(&p);
 		return;
 	}
 	if (F.close[FRIEND_GUTS] != 4) return;
@@ -178,7 +158,10 @@ void patrol_begin(void) {
 	if (!meeting_place()) p.scene = GONE;
 }
 
-void patrol_resume(void) { if (p.rescue) patrol_rescue_resume(&p); }
+void patrol_resume(void) {
+	if (p.rescue) patrol_rescue_resume(&p);
+	else if (p.who >= 0 && p.scene) duty_resume(&p);
+}
 
 /* Somebody in front of MegaMan, the nearest of them. An A still meant
  * for the arrival asks nobody: he has moved, turned or stood there a
@@ -199,62 +182,54 @@ static bool in_reach(void) {
 }
 
 bool patrol_ask(const char *line, int face, int asker, const char *const *option, int n, const char *const *reply) {
-	static TextArchive t;
-	const int script[] = { 1, 2, 3 };
-	ta_begin(&t);
-	ta_script(&t);
-	bool first = true;
-	ta_pages(&t, line, face, &first);
-	ta_mugshot(&t, asker);
-	ta_clear(&t);
-	ta_options(&t, option, n);
-	ta_choose(&t, script, n, 3);
-	for (int i = 0; i < 3; ++i) {
-		ta_script(&t);
-		if (reply && i < 2) ta_pages(&t, reply[i], face, &first);
-		if (i < 2) ta_flag_set(&t, FRIEND_FLAG + i);
-		ta_end(&t);
-	}
-	if (t.full || !talk_archive(&t, 0)) return false;
-	flag_clear(FRIEND_FLAG);
-	flag_clear(FRIEND_FLAG + 1);
+	if (!duty_ask(line, face, asker, option, n, reply)) return false;
 	p.scene = reply ? DUTY_CHAT : PICK_END;
 	p.tried = true;
 	return true;
 }
 
+/* The first meeting asks something, the next one tells how it went. After
+ * those two it is their own job, where there is one. */
 static bool check_in(void) {
-	const FriendDuty *job = &friend_duty[p.who];
+	const FriendDuty *words = &friend_duty[p.who];
 	int stage = F.project[p.who];
-	if (stage < DUTY_CHOICE) return patrol_ask(job->question, friend_face(p.who), FACE_MEGAMAN, job->option, 2, job->reply);
+	if (stage < DUTY_CHOICE) return patrol_ask(words->question, friend_face(p.who), FACE_MEGAMAN, words->option, 2, words->reply);
+	if (stage >= DUTY_REUNION && p.job) {
+		if (!duty_talk(&p)) return false;
+		p.go = false;
+		p.scene = MISSION;
+		return true;
+	}
 	int reply = (stage - DUTY_CHOICE) % 2;
-	const char *line = stage < DUTY_REUNION ? job->reunion[reply] : job->later[reply];
+	const char *line = stage < DUTY_REUNION ? words->reunion[reply] : words->later[reply];
 	if (!talk_start(line, friend_face(p.who))) return false;
 	p.scene = DUTY_CHAT;
+	p.age = 0;
 	return true;
 }
 
 static void sign_off(void) {
 	uint8_t *stage = &F.project[p.who];
 	if (*stage < DUTY_CHOICE) {
-		int reply = flag_get(FRIEND_FLAG) ? 0 : flag_get(FRIEND_FLAG + 1) ? 1 : -1;
+		int reply = duty_answer();
 		if (reply < 0) { p.scene = ON_DUTY; return; }
-		flag_clear(FRIEND_FLAG + reply);
 		*stage = (uint8_t)(DUTY_CHOICE + reply);
+		F.duty[p.who].layer = duty_here();   /* (nobody is back on the same layer) */
 		friends_save();
 	} else if (*stage < DUTY_REUNION) {
 		*stage += DUTY_REUNION - DUTY_CHOICE;
 		friends_save();
+		if (p.job) { p.scene = ON_DUTY; p.go = true; return; }
 	}
-	p.scene = SIGN_OFF;
-	p.age = 0;
+	duty_leave(&p);
 }
 
 bool patrol_action(void) {
-	if (!p.near && available()) p.age = 0;
+	if (!p.near && available() && p.scene != MISSION) p.age = 0;
 	if (!p.near || !p.visible || D.map_shown || lab_battle_on()) return false;
 	static const char *const flank[] = { "Front  Mettaurs", "Back   Gunners", "Sit this out" };
 	if (p.scene == ON_DUTY) return check_in();
+	if (p.scene == MISSION) return duty_talk(&p);
 	if (p.scene == TRAPPED) return patrol_rescue_ask(&p);
 	if (p.scene == WAITING) return patrol_ask(patrol_invite(p.tried), FACE_NAVI, FACE_GUTS, flank, 3, NULL);
 	if (p.scene == ESCORT) {
@@ -288,16 +263,13 @@ static Encounter exercise(int side) {
 }
 
 static void split_up(void) {
+	int side = duty_answer();
 	p.scene = p.rescue ? TRAPPED : WAITING;
-	for (int side = 0; side < 2; ++side) {
-		if (!flag_get(FRIEND_FLAG + side)) continue;
-		flag_clear(FRIEND_FLAG + side);
-		p.age = 0;
-		p.side = side;
-		p.scene = LINKING;
-		audio_sfx(SFX_WARP);
-		return;
-	}
+	if (side < 0) return;
+	p.age = 0;
+	p.side = side;
+	p.scene = LINKING;
+	audio_sfx(SFX_WARP);
 }
 
 static void launch(void) {
@@ -386,6 +358,7 @@ static void locate(void) {
 	p.me = patrol_floor_megaman();
 	for (int i = 0; i < p.people; ++i) p.at[i] = patrol_floor_at(p.spot[i], p.z);
 	patrol_floor_stand(p.spot, p.people, p.z, p.scene != SIGN_OFF && p.scene != LEAVING);
+	duty_place(&p);
 	p.aim = p.scene == PICK_END && p.rescue ? talk_cursor() : -1;
 	p.near = false;
 	p.visible = true;
@@ -427,10 +400,15 @@ static void transfer(void) {
 static void go_on(void) {
 	switch (p.scene) {
 	case PICK_END: split_up(); break;
+	case ON_DUTY: if (p.go) check_in(); break;
 	case DUTY_CHAT: sign_off(); break;
+	case MISSION: case AWAY: duty_frame(&p); break;
 	case SIGN_OFF:
 		if (!p.age) audio_sfx(SFX_WARP);
-		if (++p.age > 30) p.scene = GONE;
+		if (++p.age <= 30) break;
+		/* (what they did here may stay on the layer) */
+		p.scene = AWAY;
+		p.people = 0;
 		break;
 	case EXERCISE: finish(); break;
 	case COUNTING:
@@ -454,7 +432,7 @@ void patrol_update(void) {
 	p.tick = (p.tick + 1) % 28800;
 	prowl();
 	if (D.area_card || cinema_busy() || emu_read8(BN6_FADE_ACTIVE) == 1) return;
-	if ((p.scene == COUNTING || available()) && p.age < 120) ++p.age;
+	if (p.scene == DUTY_CHAT || ((p.scene == COUNTING || (available() && p.scene != MISSION)) && p.age < 120)) ++p.age;
 	if (p.come || talk_busy() || emu_read8(BN6_CHATBOX)) return;
 	p.near = available() && in_reach();
 	go_on();
@@ -470,10 +448,10 @@ void director_draw_patrol(void) {
 void patrol_describe(FILE *f) {
 	if (!p.scene && !p.rescue) return;
 	static const char *const title[] = { "gone", "waiting", "pick", "fight", "count", "bend", "together", "escort", "leaving", "linking", "arriving",
-		"duty", "conversation", "departing", "trapped", "battle", "freed", "thanks", "reward" };
+		"duty", "conversation", "departing", "trapped", "battle", "freed", "thanks", "reward", "mission", "away" };
 	fprintf(f, "patrol %s at %d %d side %d club %u\n", title[p.scene], p.spot[LEAD].x, p.spot[LEAD].y, p.side, CLUB);
 	patrol_rescue_describe(&p, f);
-	if (p.who >= 0) fprintf(f, "duty %s project %u\n", friend_name(p.who), F.project[p.who]);
+	if (p.who >= 0) duty_describe(&p, f);
 	if (p.scene == JOINING || p.scene == LINKING || p.scene == ARRIVING || p.scene == LEAVING)
 		fprintf(f, "transfer %d\n", p.age);
 	if (side_by_side())

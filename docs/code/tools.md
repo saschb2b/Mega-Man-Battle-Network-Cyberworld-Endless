@@ -3,7 +3,7 @@ type: Code Map
 title: "Tools and skills"
 description: "The research and test tools (romlab, uinput_keys.py, play.py, the cyberworld MCP server and cw.py, the voice catalog and dashboard) and the repository's skills (playtest-loop, game-design, trailer, youtube-publish, release, course-check, discord-sweep, agent-browser)."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # Tools and skills
@@ -12,6 +12,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 | --- | --- |
 | `tools/clip_brand.py` | Renders two stereo cues, the title artwork and the download QR for [battle clips](../engine/emulation/battle-clips.md) into `src/emu/clip_opening.h`, `clip_closing.h` and `clip_brand.h`. |
 | `tools/bn5_ds.py` | Checks the real loader, battle ranges, art, DS Cross bodies and charge times, parameters, music headers, Slot-2 battle themes, effect programs and players, the Order Points digits and bars, every piece and sprite the Liberation boards read, both teams’ HP and every portrait frame against the [Double Team DS map](../rom/bn5-ds.md). Given Twin Leaders (Japan) it checks what the loader prepares from that one, the boards' pieces and sprites among it. |
+| `tools/ds_verify.py`, `tools/dslab/` | [The DS's sound driver](../rom/ds-sound.md#checking-it) on the cartridge, in melonDS without a screen, beside the engine's own: every channel in every tick and every sample of the mix, for the songs, the effects and the rules of which effect gives way. |
 | `tools/rom_jp.py` | The tables that lay a [Japanese cartridge](../rom/japan.md) out at the USA build's addresses: built by the tool and by the engine's own code and compared with the pinned SHA-1 (`check`), written out for a disassembler (`view`), an address's place on the other side (`where`), an entry added or mended (`fix`). |
 | `tools/rom_lockstep.py`, `tools/romlab/lockstep.c` | BN6's Japanese cartridge as it was sold beside its layout, two cores on the same buttons, every picture, both random numbers, the HP and the work RAM compared, and beside the USA build a battle against each enemy ([in lockstep](../devtools/romlab.md#two-roms-in-lockstep)). |
 | `tools/rom_jp_audit.py` | A Japanese cartridge's layout read against the USA ROM: pointers, calls and work RAM addresses left or altered, routines followed over the edges of their pieces, each BN6 address the engine names and the tables a run is made from ([Checks](../rom/japan.md#checks)). To run after a change to the tables or a new BN6 address. |

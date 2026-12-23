@@ -48,6 +48,19 @@ void emu_sound_mix(int16_t *frames, int n) {
 	if (mix) mix(frames, n);
 }
 
+static void (*beside)(int16_t *frames, int n);
+static void (*beside_loaded)(void);
+void emu_sound_beside(void (*mix)(int16_t *frames, int n), void (*loaded)(void)) {
+	beside = mix;
+	beside_loaded = loaded;
+}
+void emu_sound_beside_mix(int16_t *frames, int n) {
+	if (beside) beside(frames, n);
+}
+void emu_sound_beside_loaded(void) {
+	if (beside_loaded) beside_loaded();
+}
+
 void emu_sound_put(const int16_t *frames, int n) {
 	if (!ring_lock || n <= 0) return;
 	SDL_LockMutex(ring_lock);

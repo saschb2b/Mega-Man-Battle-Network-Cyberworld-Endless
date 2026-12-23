@@ -6,6 +6,7 @@ FLAG = 'CYBERWORLD_FRIENDS=1 '
 HOME = FLAG + 'CYBERWORLD_STATE_POS=1 --scene home --run-depth 7 --seed 3 --dev friends=3,viruses=1,lab'
 FREE = ('until', 'held=none', 600)
 PAGED = ('repeat', 'press A; wait 20', 'chat=closed', 40)
+HEARD = ('repeat', 'press B; wait 20', 'chat=closed', 60)  # to the end of a chat, and no to whatever it asks
 ARRIVED = [('until', 'chat=open', 900), ('repeat', 'mash A 60', 'chat=closed', 20), FREE]
 TO_CAFE = 'hold UP+RIGHT 64; hold DOWN+RIGHT 32; hold UP+RIGHT 52'
 ENTER = ARRIVED + [
@@ -521,18 +522,18 @@ MANY['rescue-ran'] = dict(
     ])
 MANY['rescue-lost'] = dict(
     GUARDS="Deleted beside GutsMan. On the next dive the last run calls first. Then he comes out, glad to see MegaMan.",
-    START=rescue(2, 7, 'hp=20/100') + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + ALARM + fight(1) + [
+    START=rescue(2, 7, 'hp=20/100') + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + [('expect', 'passenger=0')] + ALARM + fight(1) + [
         ('repeat', 'press START; wait 10; press A; wait 240', 'scene=title', 30), ('expect', 'ended=deleted'),
         ('restart', rescue(5, 7)), ('repeat', 'press A; wait 60', 'choice~/2', 30), ('expect', 'patrol~arriving'),
         ('repeat', 'press RIGHT; wait 12', 'choice=2/2', 4), ('do', 'press A; wait 60'), ('repeat', 'press A; wait 60', 'chat=closed', 12),
-        ('until', 'patrol~trapped', 900), ('expect', 'lasttrip=2'), ('expect', 'passenger=0'),
+        ('until', 'patrol~trapped', 900), ('expect', 'lasttrip=2'), ('expect', 'passenger=1'),
     ] + ALARM)
 MANY['rescue-past'] = dict(
     GUARDS="Walk by without a word. GutsMan remembers it on the next dive.",
     START=rescue(2, 7) + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + [
-        ('expect', 'lasttrip=0'), ('do', 'by exit; wait 60'), ('repeat', 'press A; wait 18', 'layer~8', 60),
+        ('expect', 'lasttrip=0'), ('expect', 'passenger=0'), ('do', 'by exit; wait 60'), ('repeat', 'press A; wait 18', 'layer~8', 60),
         ('restart', rescue(5, 7)),
-    ] + FOUND + [('expect', 'lasttrip=3'), ('expect', 'passenger=0')] + ALARM)
+    ] + FOUND + [('expect', 'lasttrip=3'), ('expect', 'passenger=1')] + ALARM)
 MANY['rescue-bare'] = dict(
     GUARDS="A test set without BN4 has no chip of his to give. He only brings somebody by.",
     START=rescue(2, 7) + ',friends=6', STEPS=MEET + [
@@ -575,7 +576,7 @@ def shifts(reply):
             ('restart', DIVE.replace('depth 1', f'depth {depth + 9}')),
         ] + MEET + [
             ('expect', f'duty={name} project {2 + reply}'), ('keep', GEAR), HELLO,
-            ('expect', 'patrol~conversation'), PAGED, FREE, ('same', GEAR),
+            ('expect', 'patrol~conversation'), HEARD, FREE, ('same', GEAR),
         ]
         memories[who] = 4 + reply
         reply = 3 - reply
@@ -588,7 +589,7 @@ def shifts(reply):
         steps += [('do', seat), ask(3), ('do', 'press B; wait 45'), FREE,
                   ('expect', f'friend{who}~project {memories[who] + 2}')]
     return steps + [('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
-        ('expect', f'duty=Roll project {memories[0] + 2}'), HELLO, PAGED, FREE,
+        ('expect', f'duty=Roll project {memories[0] + 2}'), HELLO, HEARD, FREE,
     ]
 
 
@@ -639,9 +640,9 @@ MANY['duty-rotate'] = dict(
     ] + MEET + [
         ('expect', "duty=Mick's Navi project 0"), HELLO, ask(2), pick(2), PAGED, FREE,
         ('restart', DIVE.replace('depth 1', 'depth 10')),
-    ] + MEET + [('expect', 'duty=Roll project 3'), HELLO, PAGED, FREE,
-                ('restart', DIVE.replace('depth 1', 'depth 10'))] + MEET + [
-        ('expect', "duty=Mick's Navi project 4"), HELLO, PAGED, FREE, ('restart', CAFE), SHORTCUT,
+    ] + MEET + [('expect', 'duty=Roll project 3'), HELLO, HEARD, FREE,
+                ('restart', DIVE.replace('depth 1', 'depth 10').replace('seed 2', 'seed 3'))] + MEET + [
+        ('expect', "duty=Mick's Navi project 4"), HELLO, HEARD, FREE, ('restart', CAFE), SHORTCUT,
         ('do', READING), ('expect', 'chat=open'), ('restart', CAFE), SHORTCUT,
         ('expect', 'friend3~project 6'), ('do', GUEST), ask(3), ('do', 'press B; wait 45'), FREE,
         ('expect', 'friend3~project 8'),

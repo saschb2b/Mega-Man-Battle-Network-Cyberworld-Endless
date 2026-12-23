@@ -4,6 +4,8 @@
 #ifndef CW_CHATBOX_H
 #define CW_CHATBOX_H
 
+#include <stdbool.h>
+
 /* Where the game puts it on its 240x160 screen: the box, the face in it
  * (its centre, a mugshot's origin; 40x48 from 5,104) and the first of its
  * three lines, 14 apart. */
@@ -20,6 +22,9 @@ void chatbox_frame(int x, int y, int w, int h);
 /* ... without its tab: a small box of the same look (a caption over a
  * MegaMan's head in the Net Square, online_labels.c) */
 void chatbox_bubble(int x, int y, int w, int h);
+/* That one's tail from its line at (x, y): 4 pixels to the right from its
+ * tip at somebody on the left, or 4 down, 7 wide, at somebody below */
+void chatbox_tail(int x, int y, bool left);
 /* The pixels text in the chat font takes across. */
 int chatbox_text_width(const char *s);
 /* Text in the chat font, its top-left at (x, y), the first `n` characters

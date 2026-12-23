@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "director_state.h"
+#include "mapslot.h"
 #include "net.h"
 #include "net_shapes.h"
 #include "pet_look.h"
@@ -555,6 +556,11 @@ void map_art_megaman(int x, int y, int face, int frame) {
 		fill_rect(px - 1, py - 1, 3, 3, MAP_OUTLINE);
 		fill_rect(px, py, 1, 1, LOOK_GOLD);
 	}
+}
+
+SDL_Color map_art_mystery(int colour) {
+	static const SDL_Color on_floor[MD_COLOURS] = { { 74, 242, 118, 255 }, { 164, 232, 255, 255 }, { 214, 118, 255, 255 }, { 255, 80, 86, 255 } };
+	return on_floor[mystery_index(colour)];
 }
 
 /* Faceted MMBN Mystery Data crystal, 7 x 7 from top-left (x, y). */

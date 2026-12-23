@@ -85,6 +85,7 @@ bool mp2k_carry_in(const Mp2kGameMusic *g) {
 	mp2k_get_player(pl, g->player);
 	pl->rom = MP2K_ROM_GAME;
 	pl->loops = 0;
+	memset(pl->cut, 0, sizeof pl->cut);
 	for (int i = 0; i < music_tracks(); ++i) {
 		mp2k_get_track(&M.tracks[pl->first + i], g->track[i]);
 		M.tracks[pl->first + i].chan = MP2K_NONE;

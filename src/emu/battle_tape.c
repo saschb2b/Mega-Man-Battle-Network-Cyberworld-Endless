@@ -33,6 +33,7 @@ static struct {
 	unsigned frames, played;
 	bool failed, mismatch, race;
 	uint32_t check;
+	void (*met)(uint32_t pc, uint32_t r0);
 } T;
 
 void tape_drop(void) {
@@ -180,11 +181,14 @@ static uint32_t take(unsigned until) {
 static void instruction(struct ARMCore *cpu, unsigned ahead) {
 	uint32_t pc = take(TAPE_EXEC);
 	if (T.mismatch || (uint32_t)cpu->gprs[ARM_PC] != pc + ahead) { T.mismatch = true; return; }
+	if (T.met) T.met(pc, (uint32_t)cpu->gprs[0]);
 	ARMRunFake(cpu, T.log[T.read++]);
 }
 
 static void thumb(struct ARMCore *cpu, int imm) { instruction(cpu, 4); }
 static void arm(struct ARMCore *cpu, int imm) { instruction(cpu, 8); }
+
+void tape_watch(void (*met)(uint32_t pc, uint32_t r0)) { T.met = met; }
 
 bool tape_rewind(struct mCore *other) {
 	if (tape_live || T.failed || !T.source || !other || other == T.source) return false;

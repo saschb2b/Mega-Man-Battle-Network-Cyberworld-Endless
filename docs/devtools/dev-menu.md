@@ -3,7 +3,7 @@ type: Tool
 title: "Dev menu: shorter test runs"
 description: "Select+R opens the dev menu in battle or on the net (can't die, one-hit enemies, speed, next layer), and `--dev` sets those switches and many with no menu entry (`fragile`, `dark`, `souls=MASK`, `folder=ID`, `hp=N`)."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:40:00Z }
 ---
 
 # Dev menu: shorter test runs
@@ -77,6 +77,14 @@ and Glide to 4. Try `by patrol` and speak to either one. Keep the
 same preview save for their returns on 10 and 13. Seed 3 puts
 Mick’s and Tab’s Navis first. Try `hp --dev friends=5` with the
 flag and the same save to catch up at their tables.
+
+`friends=7` to `11` put both meetings behind you and leave one friend on
+duty for [their own job](../game/friend-duties/four-jobs.md): `7` Roll and
+`9` Mick’s Navi on 1 and 10, `8` Glide and `10` Tab’s Navi on 4 and 13. `11` is `10`
+with an idea from Tab’s Navi at every SELECT, so a scenario can pack a box it hasn’t seen.
+`lost=1` to `12` says who is [lost tonight](../game/friend-duties/four-jobs.md#the-navi-who-is-lost-tonight),
+in the order of `patrol_lines.c`. E.g.
+`CYBERWORLD_FRIENDS=1 --scene emu --seed 2 --run-depth 1 --dev quiet,friends=7`.
 
 Leave the switch out to play from the first guardian meeting.
 The flag is read at startup. The
