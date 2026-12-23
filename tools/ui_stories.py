@@ -68,6 +68,7 @@ def stories():
     gates = scenario('layer_gates')
     red = scenario('red_data')
     bench = scenario('programs_workshop').MANY['what-fits']
+    server = scenario('programs_found').MANY['server-program']
     boss = scenario('battle_guardian')
     board = scenario('liberation_board')
     setup = hp.ARRIVED + hp.PANEL + [('until', 'wayready=yes', 200)]
@@ -130,6 +131,7 @@ def stories():
         Story('vault', 'Vault · locked', gates.VAULT, 'vaultlock=vault', gates.ARRIVE + ['by vault; wait 10; press A; wait 40']),
         Story('scan', 'Vault · chip scan', gates.MANY['vault-pays-one-chip']['START'], 'pickof=chip',
               gates.ARRIVE + ['by vault; wait 10; press A; wait 1'], 16, 3),
+        Story('server', "Server · a program beside its chips", server['START'], 'pickof=program', through(server, 'pickof=program') + ['wait 24']),
         Story('guardian', 'Guardian announced', boss.START, 'card=title',
               [('until', 'staging=approach', 3000), ('repeat', 'wait 4', 'card=title', 90)], 16, 5),
         Story('act', 'Arrival · unknown guardian', hp.HOME, 'card=area',

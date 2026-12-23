@@ -114,6 +114,26 @@ void navicust_set_lures(bool open);
 /* The element whose viruses `program` brings (data.h's ELEM_FIRE to
  * ELEM_WOOD), 0 for none. */
 int navicust_lure(int program);
+/* The panels (a bit a BN6_PANEL_TYPE) that a program answers: those AirShoes
+ * stands on, none and a hole (bn6f 0x0800E618 asks a floor of the panel
+ * stepped on only where the object has not its flag, 0x10), and those
+ * FlotShoe floats over, whose steps pass by its flag, 0x20: poison
+ * (0x0801A186), ice (0x0801A3DA), the conveyors (0x0801A400) and BN5's lava
+ * (XPANEL_LAVA). */
+#define NAVICUST_HOLES     (1u << 0 | 1u << 1)
+#define NAVICUST_BAD_FLOOR (1u << 4 | 1u << 7 | 1u << 9 | 1u << 10 | 1u << 11 | 1u << 12 | 1u << 13)
+#define PROGRAM_FLOTSHOE 11
+#define PROGRAM_AIRSHOES 12
+/* What an area's floors ask for of the two (docs/game/navicust.md, 2), of a
+ * hundred of its battles `holes` with holes on MegaMan's side and `bad` with
+ * the others' panels: a program that more than a quarter of them would
+ * want, the more wanted first; 0 for none. */
+void navicust_floor(int holes, int bad, int answer[2]);
+/* ... those of the act to come, for its guardian's draft: where one of the
+ * three is a Field program, one time in two the first of `answer` that the
+ * act may offer, that fits and that gives MegaMan anything stands in its
+ * place. None until set. */
+void navicust_set_floor(const int answer[2]);
 /* The board's size after `expmemry` ExpMemry (0-2): 4x4, 5x4, 5x5. */
 void navicust_board(int expmemry, int *w, int *h);
 /* BugFrags a guardian's draft pays when none is taken, at `depth`. */

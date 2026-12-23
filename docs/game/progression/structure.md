@@ -401,7 +401,8 @@ prize's code as BN6 does, three in four one the pack lacks.
   reward, on the collector's vault's screen: each the hardest hitting of
   four rolled two layers deeper, the ones the layer's Net Dealer doesn't
   sell first, in the folder's codes or their *, all three named in the
-  offer. B leaves them at the Server, whose talk opens the pick again
+  offer. Beside them stands a NaviCust program, one of the four to take
+  ([The NaviCust](../navicust.md), 2). B leaves them at the Server, whose talk opens the pick again
   until one is taken. From act 4 it may hold the area's SP Navi, who keeps his own
   HP: never Bass BX, MegaMan's beast or the place of the Navi the US
   version cut, whose records the Graveyard's and the Nest's tables hold

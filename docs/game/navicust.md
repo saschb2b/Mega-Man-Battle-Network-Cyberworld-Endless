@@ -92,21 +92,75 @@ feels punishing; one too generous stops biting. BN6 itself stops at 5x5.)
 - **The guardian's draft.** Every Guardian Data adds a choice of three
   programs or none (card-draft-with-skip), but the run's last: nothing is
   left to run with (a playtester took HP+50 after the final fight, and was
-  told on the way out to place it). One answers the next act's
-  guardian or area where one does (AirShoes where the floor has holes,
-  SuperArmor against a guardian that flinches MegaMan, Shield or Reflect
-  against one that shoots); one fits the board's build (a Charge+1 beside
-  an Attack+1); one is from the act's tier. "None" pays BugFrags, so a
-  thin, clean board is a real choice.
+  told on the way out to place it). The three are of three builds, from
+  the act's tiers, so the choice is a direction, and a build the board has
+  begun is among them three times in five. The Field build's leans to the
+  floor ahead (below). "None" pays BugFrags, so a thin, clean board is a
+  real choice.
 - **The layer-1 gift** keeps its program option: one that changes how a
   first act plays at once (SuperArmor, Custom1, Attack+1, Charge+1), in
   one of the colours the ROM's program records give it. MegFldr1 left
   it: room for a Mega chip beside a starting folder was no choice.
-- **Blue Mystery Data**, as BN6 hides programs: on the Undernet's layers
-  and as a Server challenge's prize, where the run already takes a risk.
+- **Blue Mystery Data**, as BN6 hides programs: one on each of the
+  Undernet's layers, and one on the table of a Server's prize, where the
+  run already takes a risk (both below).
 
 About twelve program choices a cycle against a board that holds three to
 six: the budget bites.
+
+**What the Undernet hides** (23 December 2026, `src/layer/layer_programs.c`).
+Every layer of the Undernet, the act's three and the one behind a dark
+warp, holds one program in a blue Mystery Data. BN6 hides 24 of its own
+that way, and 3 in purple ones.
+
+- **In place of a find, not beside it.** It lies in the least of the
+  layer's blue data, never the far detour's, the RegUp's, the Spin's or the
+  rare find's, and only where blue data are left for the layer's other key
+  items. An Undernet act gives three programs for about 2 chips and 1,300
+  zenny (`build.py economy`: 16.8 chips to 14.9, 7,139 zenny to 5,807): the
+  folder's finds for the board's, and no gift on top.
+- **It fits** beside what MegaMan had as the layer was made, as a draft's
+  does, and adds something to it. Where nothing would, the data keeps its
+  own find. SoulT+1 may lie there while the run holds a Soul (11).
+- **Nothing says which data.** It is a find like any other, in BN6's own box.
+
+**A Server's fourth choice** (23 December 2026). A won Server's pick has a
+program under its three chips, one of the four to take, named before the
+battle as they are. It is of the tier two layers deeper, as the chips are,
+fits the board, and is none the layer's vendor sells, who asks BugFrags
+alone for his. No chip makes room for it: a chip goes to the Pack, which
+has no slot to fill, and a program to the board, which has, so the pick
+asks what the run is short of. About 0.2 Servers stand in act 1, 0.5 in acts 2
+and 3 and 0.7 in acts 4 to 6.
+
+**The floor ahead** (23 December 2026, `src/core/floors.c`). The draft's
+Field program is, one time in two, the shoe the next area's battles ask
+for: AirShoes where more than a quarter of them have holes on MegaMan's
+side, FlotShoe where more than a quarter have poison, ice, conveyors or
+BN5's lava there. The more wanted comes first, the other where the first
+is held or doesn't fit. Both are of the middle tier, so it begins with act
+3's guardian.
+
+- **The question** is the act card's, what waits there, and the board can
+  answer it as the folder does with the dealer's chip.
+- **One time in two:** the Undernet asks for FlotShoe in every run. Always,
+  and the draft before it would never hold Collect, AutoHeal or a lure.
+- **Nothing says why.** A player of BN6 knows the Undernet's floor.
+- **The guardian has no answer here.** The first plan had SuprArmr against
+  one who flinches MegaMan and Shield or Reflect against one who shoots.
+  Nearly any Navi's hit flinches him and most can be shielded (BN6's rule,
+  not counted guardian by guardian), so the three would come before each,
+  and the Net Dealer's first chip answers the guardian already.
+- **How the floors are read:** the area the run has planned for the next
+  act, in the look it draws. Half of a layer's battles are the area's own
+  records, by their weight, and half the act's beats, on any of its
+  battlefields alike. `build.py pacing` prints the estimate beside the
+  battles as the engine fights them (The floors a program answers): of a
+  hundred for FlotShoe 47 and 24 in BN6's Undernet, 63 and 43 in BN5's.
+- **What it comes to in the first cycle:** before act 4 AirShoes for the Sky
+  Area, the SciLab Area and Mr. Weather's comp, both shoes for CopyBot's
+  comp, neither for ACDC HP; then FlotShoe for the Undernet and the
+  Graveyard, and AirShoes for the Nest.
 
 ### 3. BugFrags are the NaviCust's currency
 
@@ -621,6 +675,12 @@ Built (`src/layer/navicust.c`, the Guardian Data script in
   ([Scenarios](../devtools/scenarios.md)); `tests/scenarios/programs_net.py`
   plays each from the PET's NaviCust.
 
+- Programs found beside the drafts (2, 23 December 2026): the Undernet's
+  and the Server's in `src/layer/layer_programs.c`, the floor ahead in
+  `navicust_draft_fitting`, told by `director_board.c`'s `floor_sync`. The
+  state tells `dataprogram`; `tests/scenarios/programs_found.py` plays each,
+  and FlotShoe on a field of poison.
+
 - The older Net's program (11, 10 November 2026): BN5's SoulT+1 as BN6's
   program 48 where BN5's ROM is read, on BN6's own NaviCust screen (its
   name, its 2 x 2, BN5's three lines; RUN answers OK), in a Soul's
@@ -629,5 +689,5 @@ Built (`src/layer/navicust.c`, the Guardian Data script in
   placed, where it read 3, 2, 1; a Beast Out lasts three turns either
   way.
 
-Next: programs in blue Mystery Data and as a Server's prize (2), and the
-next act's answer in the draft (2).
+Left to build: nothing of this page. SneakRun waits for the owner's call
+(6).

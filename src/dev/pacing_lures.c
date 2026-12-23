@@ -1,15 +1,20 @@
 /* pacing_report.h: the battles OilBody, Fish, Battery and Jungle bring
- * (docs/game/navicust.md, 12; loot.h's loot_lure). */
+ * (docs/game/navicust.md, 12; loot.h's loot_lure), and the floors AirShoes
+ * and FlotShoe answer (2). */
 #include "pacing_report.h"
 
 #include "data.h"
+#include "floors.h"
 #include "game.h"
 #include "guardians.h"
 #include "loot.h"
+#include "navicust.h"
 #include "net.h"
 #include "pacing.h"
 #include "rom.h"
 #include "run.h"
+#include "visitor_families.h"
+#include "xfields.h"
 
 #define RUNS 12        /* runs an area's layers are rolled in */
 #define ELEMS (ELEM_WOOD + 1)
@@ -74,6 +79,62 @@ static int area(FILE *out, int act, int biome, const char *name) {
 	return over;
 }
 
+/* Of the battles an act's area gives as the engine picks them, the
+ * percentage with a panel of one of `types` on MegaMan's side */
+static int floor_fought(int first, int last, int biome, unsigned types) {
+	int of = 0, with = 0;
+	for (int depth = first; depth <= last; ++depth)
+		for (int k = 0; k < RUNS * 4; ++k) {
+			run.seed = 0x10ABu + (uint32_t)k * 2654435761u;
+			run.depth = depth;
+			run.layer_seed = run_layer_seed(depth, LAYER_NORMAL);
+			rng_seed(run.layer_seed);
+			for (int i = 0; i < 2; ++i) {
+				Encounter e = loot_random_battle(depth, biome, ENC_NORMAL, run.layer_seed, i);
+				loot_battle_fought(&e);
+				bool has = false;
+				for (int p = 0; p < 9; ++p) {
+					int t = visitor_panel(&e, p % 3, p / 3);
+					if (e.xrecord) t = xfield_type(t);
+					has |= t >= 0 && (types >> t & 1);
+				}
+				++of;
+				with += has;
+			}
+		}
+	return share(with, of);
+}
+
+/* (one area, as `tiles` draws it) */
+static void floor_line(FILE *out, int act, int biome, int tiles, const char *name) {
+	int first = act * 3 + 1, last = act == 6 ? first : first + 2, answer[2];
+	int holes = floors_share(biome, tiles, NAVICUST_HOLES), bad = floors_share(biome, tiles, NAVICUST_BAD_FLOOR);
+	navicust_floor(holes, bad, answer);
+	fprintf(out, "  act %d %-18s  AirShoes %3d / %3d  FlotShoe %3d / %3d ", act + 1, name, holes, floor_fought(first, last, biome, NAVICUST_HOLES),
+		bad, floor_fought(first, last, biome, NAVICUST_BAD_FLOOR));
+	for (int k = 0; k < 2 && answer[k]; ++k) fprintf(out, " %s", answer[k] == PROGRAM_AIRSHOES ? "AirShoes" : "FlotShoe");
+	fprintf(out, "\n");
+}
+
+static void floors(FILE *out) {
+	fprintf(out, "\nThe floors a program answers (docs/game/navicust.md, 2): of each act's area's battles, the percentage with a panel on\n"
+		"MegaMan's side that AirShoes stands on, and that FlotShoe floats over: as floors_share reads the area / as the engine\n"
+		"fights them; then what the draft before the area offers in its Field program's place (navicust_floor)\n");
+	for (int act = 0; act < PACING_ACTS; ++act) {
+		uint8_t areas[PACING_AREA_POOL] = { act == 4 ? BIOME_UNDERNET : act == 5 ? BIOME_GRAVEYARD : BIOME_NEST };
+		int na = act < 4 ? pacing_area_pool(act, areas) : 1;
+		for (int i = 0; i < na; ++i) {
+			floor_line(out, act, areas[i], areas[i], guardian_area_original_name(areas[i]));
+			for (int k = 0; k < XAREAS_MAX; ++k) {
+				const NetAreaDef *x = net_area_def(NET_AREAS + k);
+				if (!x || x->held || x->like != areas[i] || x->xrom <= 0) continue;
+				if (loot_layer_nets(areas[i], NET_AREAS + k) && loot_territory >= 0) floor_line(out, act, areas[i], NET_AREAS + k, x->name);
+				loot_layer_nets(-1, -1);
+			}
+		}
+	}
+}
+
 int pacing_lures_report(FILE *out) {
 	Run saved = run;
 	uint32_t state = rng_state();
@@ -94,6 +155,7 @@ int pacing_lures_report(FILE *out) {
 			}
 		}
 	}
+	floors(out);
 	run = saved;
 	rng_restore(state);
 	return flagged;

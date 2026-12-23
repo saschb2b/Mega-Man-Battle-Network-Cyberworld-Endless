@@ -23,6 +23,8 @@ void spins_sync(void);
 void drafts_sync(void);
 /* SoulT+1 open to the layer's draft and vendor, or not (navicust_set_soul): once its objects are known, before their scripts */
 void soult_sync(void);
+/* ... and the floor of the act to come open to its guardian's draft (navicust_set_floor) */
+void floor_sync(void);
 void item_given(int item);
 void spin_watch(void);
 void reg_watch(void);

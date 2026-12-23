@@ -8,6 +8,7 @@
 #include "bn5.h"
 #include "bn6.h"
 #include "data.h"
+#include "floors.h"
 #include "formations.h"
 #include "loot.h"
 #include "rom.h"
@@ -41,21 +42,10 @@ static struct {
 	int8_t role[VISIT_NETS][VISITOR_KIN_MAX];   /* every family's role in each net's records, by family */
 } K;
 
-/* A field's panel type (its game's numbering) at column `col`, row `row`
- * (from 0): `table` its battlefields (12 bytes each, three u32 rows, a
- * nibble a column, the low first), in ROM file `d` */
-static int field_panel(const uint8_t *d, uint32_t table, int field, int col, int row) {
-	if (!d || field < 0 || field > 0xFF || col < 0 || col > 5 || row < 0 || row > 2) return -1;
-	uint32_t at = table - BUS + 12u * (uint32_t)field + 4u * (uint32_t)row;
-	if (at + 4 > ROM_SIZE) return -1;
-	uint32_t w = (uint32_t)d[at] | (uint32_t)d[at + 1] << 8 | (uint32_t)d[at + 2] << 16 | (uint32_t)d[at + 3] << 24;
-	return (int)(w >> (4 * col) & 15);
-}
-
 int visitor_panel(const Encounter *e, int col, int row) {
 	const uint8_t *d5 = XR[XROM].data;
-	if (e->xrecord) return d5 && e->xrecord >= BUS && e->xrecord - BUS < ROM_SIZE ? field_panel(d5, BN5_FIELDS, d5[e->xrecord - BUS], col, row) : -1;
-	return e->field >= 0 && e->field < BN6_FIELD_COUNT ? field_panel(R.data, BN6_FIELDS, e->field, col, row) : -1;
+	if (e->xrecord) return d5 && e->xrecord >= BUS && e->xrecord - BUS < ROM_SIZE ? floors_panel(d5, BN5_FIELDS, d5[e->xrecord - BUS], col, row) : -1;
+	return e->field >= 0 && e->field < BN6_FIELD_COUNT ? floors_panel(R.data, BN6_FIELDS, e->field, col, row) : -1;
 }
 
 /* (a placement of `family` at column `col` from 0, on panel type `panel`) */
@@ -92,7 +82,7 @@ static void tally_bn6(Tally *t) {
 				 * type 0 are rocks, cubes and other objects, loot.c) */
 				if (!row || row[1] != 0 || row[2] < 1 || row[2] > 29 || enemy_id(0, row[2], row[0]) != list[i].ent[k].id) continue;
 				int col = (list[i].ent[k].panel & 15) - 1, r = (list[i].ent[k].panel >> 4) - 1;
-				tally_one(t, row[2], col, field_panel(R.data, BN6_FIELDS, list[i].battlefield, col, r), loot_family_stage(row[2]));
+				tally_one(t, row[2], col, floors_panel(R.data, BN6_FIELDS, list[i].battlefield, col, r), loot_family_stage(row[2]));
 			}
 		}
 	}
@@ -114,7 +104,7 @@ static void tally_bn5(Tally *t) {
 				int what;
 				if (d[r - BUS + 7] || xbattle_translate(XROM, r, (XScale){ 0, 0 }, &e, &what) != XB_FIGHTABLE) continue;
 				for (int f = 0; f < e.nfoes; ++f)
-					tally_one(t, e.foes[f].family, e.foes[f].col, field_panel(d, BN5_FIELDS, d[r - BUS], e.foes[f].col, e.foes[f].row), stage);
+					tally_one(t, e.foes[f].family, e.foes[f].col, floors_panel(d, BN5_FIELDS, d[r - BUS], e.foes[f].col, e.foes[f].row), stage);
 			}
 	}
 }

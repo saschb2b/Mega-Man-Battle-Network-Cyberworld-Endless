@@ -1251,7 +1251,8 @@ guardian. A run meets two at most, one a fork, and the short net none.
   from each of three builds (buster, hand, guard, field, HP), or BugFrags
   if you take none. BugFrags are what the NaviCust vendor takes, and a
   battle won with bugs on the board pays a BugFrag a bug level, five at
-  most. A program you already hold shows how many beside its
+  most. The Undernet hides one program in a blue Mystery Data on each of
+  its layers, and a Server's prize has one beside its chips. A program you already hold shows how many beside its
   name ("Held 1"), and one a copy would add nothing to (a second UnderSht
   or SuperArmor, SuperArmor beside BodyPack, Attack+1 beside AttckMAX) is
   not offered. The second and fourth acts' guardians grow the board
@@ -1319,7 +1320,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | Chip Trader | Three chips in, one out |
 | BugFrag Trader | The game's BugFrag trades |
 | Recovery Mr. Prog | Restores HP |
-| Server | A strong virus signal: an optional harder battle that pays your pick of three better chips, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
+| Server | A strong virus signal: an optional harder battle that pays your pick of three better chips or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |

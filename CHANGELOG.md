@@ -75,6 +75,11 @@ Lan's friends come along.
   shrinks where it stands, and every later run starts with it small.
   Guardians count on the small shapes now when they pick what fits. And
   MegaMan no longer says a program isn't on your board when it is.
+- **More programs to find.** Each layer of the Undernet hides a NaviCust
+  program in a blue Mystery Data. A Server you beat has one beside its
+  three chips, and you pick one of the four. From the third act on a
+  guardian's offer often looks ahead: AirShoes when the next area is full
+  of holes, FlotShoe before the Undernet's poison.
 - **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
   pages for guardians, rival Navis, side trips, the Virus Den and Lan's
   friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay

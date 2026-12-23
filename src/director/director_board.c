@@ -16,6 +16,7 @@
 #include "director_folder.h"
 #include "director_state.h"
 #include "emu.h"
+#include "floors.h"
 #include "forms.h"
 #include "gamecall.h"
 #include "guardians.h"
@@ -261,6 +262,17 @@ void soult_sync(void) {
 		else gives = souls && !super_boss(navi) && forms_pay(run.form, navi, held, run.layer_seed) != 0;
 	}
 	navicust_set_soul(xncp_installed() && souls && (held || gives), gives);
+}
+
+/* The floor of the act after the layer's guardian, for his draft
+ * (docs/game/navicust.md, 2): the area the run planned for it, as this run
+ * draws it. */
+void floor_sync(void) {
+	int answer[2] = { 0, 0 }, biome = biome_for_depth(run.depth + 1), tiles = run_dress(biome);
+	if (run.side_kind == LAYER_NORMAL && is_boss_depth(run.depth))
+		navicust_floor(floors_share(biome, tiles, NAVICUST_HOLES), floors_share(biome, tiles, NAVICUST_BAD_FLOOR), answer);
+	navicust_set_floor(answer);
+	if (answer[0] && emu_debug_on()) fprintf(stderr, "floor: area %d (%d) asks for program %d, then %d\n", biome, tiles, answer[0], answer[1]);
 }
 
 /* A key item the game gave (EV_ITEM_GIVEN): a ScrtData, which MegaMan

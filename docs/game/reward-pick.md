@@ -23,7 +23,7 @@ what is built.
 | A guardian's Guardian Data ([the NaviCust](navicust.md), 2) | up to three programs, then the BugFrags of none | to the BugFrags' row | PROGRAM DATA |
 | A collector's vault ([phase two](meta/phase-two.md)) | three chips | leaves, the vault keeps | CHIP VAULT |
 | An official gate ([the rival](rival.md)) | three chips | leaves, the gate keeps | CHIP ORDER (level 1), MEGACHIP VAULT (level 2) |
-| A won Server's pick | three chips | leaves | SERVER DATA |
+| A won Server's pick | three chips and a [NaviCust program](navicust.md) | leaves | SERVER DATA |
 | A Glitch layer's copy ([the Glitch layer](glitch-layer.md)) | three chips | leaves | GLITCH DATA |
 | Mr.Prog's gift on the first layer | HPMemory, a fitting attack with [archive extras](meta/archive.md) or a NaviCust program | cancels a reroll review, otherwise waits for a pick | DIVE GIFT |
 | GutsMan's thanks for [a rescued Navi](last-one-back.md#what-its-worth) | his punch, beside it GutsMan himself from the second rescue on | waits for a pick | FRIEND DATA |
@@ -163,8 +163,10 @@ not the NaviCust screen, which shows no price.
 
 The window is fitted to its rows: a row with a chip's icon is the
 Library's 16 pixels tall, the rest the chat font's 13 (as the Liberation
-pick's), so a draft's four rows of programs and BugFrags and a vault's
-three chips alike leave the box under them four lines whole. A text
+pick's), and each of a Server's four rows, three chips and a program, 14,
+the icon's own height. So a draft's four rows of programs and BugFrags, a
+vault's three chips and a Server's four choices alike leave the box under
+them four lines whole. A text
 longer than that scrolls as BN6's chat box scrolls its lines: the first
 four held a second and a half, then a line up each second, the last held
 two, and round from the top, from the cursor's last move.

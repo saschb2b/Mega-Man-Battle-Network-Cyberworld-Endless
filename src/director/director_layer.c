@@ -431,6 +431,7 @@ static void prepare_layer_objects(void) {
 	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
 	drafts_sync();   /* (the draft fits what turns, and what is compressed) */
 	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
+	floor_sync();   /* (... and what the next area's floors ask for) */
 	navicust_set_lures(!dive_battles());   /* (... and an element's lure where a layer's battles are the run's own) */
 	D.duel_call_due = false;
 	for (int i = 0; i < layer.nobj; ++i)

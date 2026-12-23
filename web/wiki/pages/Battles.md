@@ -62,7 +62,7 @@ The first two battles of a run, and every battle on the first layer after a guar
 
 ## The Server's challenge
 
-A Server holds a strong virus signal: the next act's band, one version up, fought at the layer's own depth. It is the act's hardest constellation around its signature family. A win pays a pick of one chip from three, named in the offer, on top of BN6's own reward ([[Rewards]]). Running from it leaves it standing: only a win pays. From act 4 it may hold the area's SP Navi instead; on threat 5, from act 1.
+A Server holds a strong virus signal: the next act's band, one version up, fought at the layer's own depth. It is the act's hardest constellation around its signature family. A win pays a pick of one from four, three chips and a [[NaviCust]] program, all named in the offer, on top of BN6's own reward ([[Rewards]]). Running from it leaves it standing: only a win pays. From act 4 it may hold the area's SP Navi instead; on threat 5, from act 1.
 
 ## What they pay
 

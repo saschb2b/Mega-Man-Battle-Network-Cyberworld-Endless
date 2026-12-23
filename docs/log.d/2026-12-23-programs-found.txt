@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-23T20:06:00Z
+* **Update**: game/navicust.md (2, what the Undernet hides, a Server's fourth choice and the floor ahead in a draft; Status), game/reward-pick.md (a Server's four rows), game/progression/structure.md and game/core-loop.md (the Server's program), rom/navicust.md (FlotShoe and AirShoes on a battlefield), rom/net-maps.md (a Mystery Data's kind 9), design/rewards.md (the Server's four rows and their story), devtools/scenarios.md (`by program`, `dataprogram`), code/layer.md, code/core.md, code/dev.md, code/tests.md (the new files), GUIDE.md (The NaviCust, Server)
