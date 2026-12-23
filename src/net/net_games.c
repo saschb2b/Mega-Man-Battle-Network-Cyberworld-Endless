@@ -4,7 +4,9 @@
 
 #include "game.h"
 #include "net.h"
+#include "net_gen.h"
 #include "net_lookouts.h"
+#include "net_shapes.h"
 #include "run.h"
 #include "save.h"
 
@@ -46,4 +48,31 @@ void ng_place_game(uint32_t seed, int depth, int biome, int kind) {
 	if (game == GAME_LOOKOUTS) ng_place_lookouts(4 + game_level(depth, kind));
 	if (layer.game.n) layer.game.kind = game;
 	rng_restore(before);
+}
+
+/* A lookout's post with the floor round him, for a walk past him, and the
+ * line he keeps; where he turns to may lose its floor. */
+void layer_keep_game(uint8_t keep[MAP_H][MAP_W]) {
+	for (int i = 0; i < layer.game.n; ++i) {
+		const GameSpot *p = &layer.game.spot[i];
+		for (int y = p->y - 1; y <= p->y + 1; ++y)
+			for (int x = p->x - 1; x <= p->x + 1; ++x) keep[y][x] = 1;
+		for (int k = 1; k <= p->reach[p->dir]; ++k) keep[p->y + dir_dy[p->dir] * k][p->x + dir_dx[p->dir] * k] = 1;
+	}
+}
+
+void layer_settle_game(void) {
+	for (int i = 0; i < layer.game.n; ++i) {
+		GameSpot *p = &layer.game.spot[i];
+		for (int d = 0; d < 4; ++d) {
+			if (p->reach[d] == GAME_BLIND) continue;
+			int n = 0;
+			while (n < p->reach[d]) {
+				int x = p->x + dir_dx[d] * (n + 1), y = p->y + dir_dy[d] * (n + 1);
+				if (!ng_floor_cell(x, y) || layer.level[y][x] != layer.level[p->y][p->x]) break;
+				++n;
+			}
+			p->reach[d] = (uint8_t)n;
+		}
+	}
 }

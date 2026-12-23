@@ -123,7 +123,9 @@ Over 60 runs, 480 layers of the Undernet: four of them on most first
 layers (67 of 120, 35 with five), five on most of the risked ones (220 of
 360). Their lines cover 14 to 15 panels in a hundred of the way. No two
 stand closer than five panels. None watches the arrival, a talker's
-side, a stair or a pad.
+side, a stair or a pad. The map's build moves floor its tiles can't
+draw, so it has to leave a lookout's post and line alone
+(`layer_keep_game`). Before it did, 98 of 2,079 stood over nothing.
 
 ### The rules under it
 

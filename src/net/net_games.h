@@ -36,5 +36,9 @@ extern int layer_game_forced;
 /* Its pieces placed (net_gen.c, once the layer is whole): the game left
  * out where the floor has no room for it */
 void ng_place_game(uint32_t seed, int depth, int biome, int kind);
+/* The map's build changes floor its area's tiles cannot draw
+ * (netmap_build_layer), all but what the pieces need (layer_keep_game,
+ * net.h). Once it is done, what they see is cut to the floor there is. */
+void layer_settle_game(void);
 
 #endif

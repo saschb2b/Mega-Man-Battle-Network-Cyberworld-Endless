@@ -20,7 +20,7 @@
 
 /* A game's layers: how many, by the pieces placed, the panels of the way
  * and those under a piece's eyes, the least panels between two pieces */
-typedef struct { int layers, by_pieces[GAME_SPOTS + 1], way, held, apart[32]; } Tally;
+typedef struct { int layers, by_pieces[GAME_SPOTS + 1], way, held, apart[32], pieces, off, cut; } Tally;
 static Tally tallies[GAME_KINDS][2];   /* (on the way, on a risked layer) */
 static int drawn[GAME_KINDS];
 
@@ -81,6 +81,18 @@ static void count(FILE *out, uint32_t seed, int depth, int side) {
 	draw(out, m);
 }
 
+/* (what the area's tiles left of a layer's pieces: those off the floor,
+ * and the looks cut shorter, as the map's build settled them) */
+static void left(const LayerGame *made, int side) {
+	Tally *t = &tallies[made->kind][side != LAYER_NORMAL];
+	for (int i = 0; i < made->n; ++i) {
+		const GameSpot *was = &made->spot[i], *is = &layer.game.spot[i];
+		++t->pieces;
+		t->off += !ng_floor_cell(is->x, is->y);
+		t->cut += memcmp(was->reach, is->reach, sizeof was->reach) != 0;
+	}
+}
+
 static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
 	run_new(seed);
 	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : biome_for_depth(depth);
@@ -89,8 +101,13 @@ static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
 	run.biome = biome;
 	run.side_kind = side;
 	LayerKit kit;
-	netmap_kit(run_dress(biome), &kit);
-	layer_generate(run_layer_seed(depth, side), depth, biome, side, &kit);
+	int tiles = run_dress(biome);
+	uint32_t layer_seed = run_layer_seed(depth, side);
+	netmap_kit(tiles, &kit);
+	layer_generate(layer_seed, depth, biome, side, &kit);
+	LayerGame made = layer.game;
+	if (!netmap_build_layer(tiles, layer_seed)) { fprintf(out, "seed %08x depth %d: no map\n", (unsigned)seed, depth); return; }
+	left(&made, side);
 	count(out, seed, depth, side);
 }
 
@@ -106,6 +123,7 @@ int games_census_run(const char *dir, int runs) {
 			if (layer_in_act(depth) == 1) one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_UNDERNET);
 		}
 	fprintf(out, "\nthe areas' games over %d runs, depths 1-%d\n", runs, CYCLE_LAYERS);
+	int off = 0;
 	for (int k = 1; k < GAME_KINDS; ++k)
 		for (int side = 0; side < 2; ++side) {
 			const Tally *t = &tallies[k][side];
@@ -114,9 +132,10 @@ int games_census_run(const char *dir, int runs) {
 			for (int n = 0; n <= GAME_SPOTS; ++n) if (t->by_pieces[n]) fprintf(out, " %d:%d", n, t->by_pieces[n]);
 			fprintf(out, "; least apart");
 			for (int d = 0; d < 32; ++d) if (t->apart[d]) fprintf(out, " %d:%d", d, t->apart[d]);
-			fputc('\n', out);
+			fprintf(out, "; %d pieces, %d off the floor, %d looks cut\n", t->pieces, t->off, t->cut);
+			off += t->off;
 		}
 	fclose(out);
-	printf("the areas' games in %s\n", path);
-	return 0;
+	printf("the areas' games in %s%s\n", path, off ? ", a piece stands off the floor" : "");
+	return off > 0;
 }

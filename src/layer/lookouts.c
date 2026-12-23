@@ -175,8 +175,10 @@ void lookouts_describe(FILE *f) {
 		uint32_t at = BN6_GAZE_STATE + BN6_GAZE_STANDS * (uint32_t)i;
 		bool gone = flag_get(BN6_FLAG_GAZE_GONE + i);
 		int looks = (emu_read8(at) & 3) + 3;   /* (BN6's way back to DIR_*) */
-		fprintf(f, "lookout %d at %d %d keeps %c %d looks %c seen %d %s\n", i + 1, p->x, p->y, ways[p->dir & 3], p->reach[p->dir & 3], ways[looks % 4],
-			emu_read8(count_of(i)), gone ? "gone" : "there");
+		int side = 0;
+		while (side < 3 && (side == p->dir || p->reach[side] == GAME_BLIND)) ++side;
+		fprintf(f, "lookout %d at %d %d keeps %c %d turns %c %d looks %c seen %d %s\n", i + 1, p->x, p->y, ways[p->dir & 3], p->reach[p->dir & 3],
+			ways[side], p->reach[side], ways[looks % 4], emu_read8(count_of(i)), gone ? "gone" : "there");
 		away += gone;
 	}
 	fprintf(f, "lookouts %d\nlookoutsgone %d\n", layer.game.n, away);

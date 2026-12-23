@@ -155,6 +155,7 @@ typedef struct { int x, y, dir, len; } NetLane;
  * it leaves from, DIR_* into it, and its half width (0 if absent). */
 typedef struct { int x, y, dir, radius; } NetHeart;
 void layer_keep_heart(uint8_t keep[MAP_H][MAP_W]);
+void layer_keep_game(uint8_t keep[MAP_H][MAP_W]);   /* (... and the floor its game's pieces need) */
 
 typedef struct {
 	uint8_t cell[MAP_H][MAP_W];

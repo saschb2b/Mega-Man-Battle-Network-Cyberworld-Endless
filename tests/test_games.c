@@ -81,6 +81,30 @@ static void lookout(int i, unsigned seed, int depth) {
 	CHECK(ways == 2 && p->reach[p->dir] >= 1 && p->reach[p->dir] != GAME_BLIND, "seed %u, layer %d: lookout %d looks %d ways", seed, depth, i, ways);
 }
 
+/* (the map's build may change any floor but a post, the panels round it
+ * and the line kept; the side he turns to is cut to what is left) */
+static void settled(const LayerKit *kit) {
+	static uint8_t keep[MAP_H][MAP_W];
+	run.seed = 0x5EED;
+	layer_generate(run.seed ^ 14u, 14, BIOME_UNDERNET, LAYER_NORMAL, kit);
+	LayerGame made = layer.game;
+	layer_settle_game();
+	CHECK(!memcmp(&made, &layer.game, sizeof made), "lookouts cut on the floor they were made for");
+	memset(keep, 0, sizeof keep);
+	layer_keep_game(keep);
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x)
+			if (!keep[y][x]) layer.cell[y][x] = C_VOID;
+	layer_settle_game();
+	for (int i = 0; i < made.n; ++i) {
+		const GameSpot *was = &made.spot[i], *is = &layer.game.spot[i];
+		CHECK(layer.cell[is->y][is->x] == C_PATH && is->reach[is->dir] == was->reach[was->dir], "lookout %d lost his post or his line", i);
+		for (int d = 0; d < 4; ++d)
+			for (int k = 1; is->reach[d] != GAME_BLIND && k <= is->reach[d]; ++k)
+				CHECK(layer.cell[is->y + step[d][1] * k][is->x + step[d][0] * k] == C_PATH, "lookout %d sees over no floor", i);
+	}
+}
+
 static void lookouts(const LayerKit *kit) {
 	static Layer with;
 	int layers = 0, stand = 0;
@@ -107,6 +131,7 @@ static void lookouts(const LayerKit *kit) {
 		}
 	}
 	CHECK(stand >= layers * 3, "%d lookouts on %d layers", stand, layers);
+	settled(kit);
 	layer_make_dark = true;
 	layer_generate(0x5EED, 14, BIOME_UNDERNET, LAYER_NORMAL, kit);
 	layer_make_dark = false;
