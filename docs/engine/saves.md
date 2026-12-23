@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # Portable saves
@@ -193,7 +193,9 @@ The file holds only the progress files under `savedata/`:
 | `transfer.manifest` | Its format, where it was made and a summary of its progress |
 
 The [Virus Den](../game/virus-partner.md) appends its family histories
-and the last setup choice to the profile (1,684 to 2,408 bytes). The
+and the last setup choice to the profile (1,684 to 2,408 bytes). Its last
+byte, at 2,407 and spare before, has two bits of [Lan's
+mother](../world/home/mom.md): told of the keynote, dined together. The
 [Jukebox](../game/pet.md#the-jukebox) and garden take it to 3,208 bytes.
 Each cartridge has 64 slots for the layer seed of a find. The last 32
 bytes hold a song per family and the pond's toy, host and keepsakes.
@@ -252,7 +254,10 @@ an older format plays to its end as the mix, every system at once
 (`tests/test_legacy.c`). `run.souls` holds BN4's twelve Souls past the
 eight bytes it held, which an older file reads as none.
 
-ROMs, boot states and any other file are never packed. Controls, keys,
+ROMs, boot states and any other file are never packed, nor is
+`house-tape.sav`, what the [TV at
+home](../world/home/town-remembers.md#what-the-tv-recorded) recorded of
+the keynote. Controls, keys,
 the touch layout, screen settings, the volumes and the statistics answer
 stay on each device, as do SAVES' own files (below). The two volumes are
 stored inside `Profile`, so an export sets them to fixed values and

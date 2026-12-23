@@ -47,6 +47,7 @@ void home_describe(FILE *f) {
 	home_lab_describe(f);
 	home_spar_describe(f);
 	home_archive_describe(f);
+	home_mom_describe(f);
 }
 
 static void print_near(int id, int x, int y, void *ctx) {

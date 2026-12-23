@@ -35,7 +35,7 @@ static const Folk central_folk[] = {
  * bed, the bus stop, Aster Land's door, the Expo gates' signs and road, the
  * Academy's gate, the statue, Aster Land's window. */
 static const char *const central_checks[16] = {
-	"@L Home sweet home! Mom's making curry tonight!|@M Yum! Let's be back for dinner,Lan!",
+	"@L Home sweet home! Mom's cooking tonight!|@M Yum! Let's be back for dinner,Lan!",
 	"A pink house. The curtains are drawn.",
 	"Someone is watering the plants on the roof terrace.",
 	"Two gray houses,side by side. It's quiet in there.",

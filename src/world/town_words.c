@@ -20,9 +20,7 @@
  * list 5 by their sprites */
 enum { NEWS_PROG = 0x0F, CLASSMATE = 0x34, NEIGHBOR = 0x38, LAB = 0x2D, GOSSIP = 0x36 };
 
-/* the guardian deleted at the act just done, and his area; 0 at the run's
- * start */
-static int last_guardian(int *biome) {
+int town_news_guardian(int *biome) {
 	int depth = run_reached(), p = (depth - 1) % CYCLE_LAYERS;
 	if (depth <= 1) return 0;
 	/* (past the endless Nest, the next cycle's start) */
@@ -97,7 +95,7 @@ static const char *gossip_words(char *w, size_t n) {
 
 const char *town_folk_words(int cat, int sprite, const char *place_line) {
 	static char w[240];
-	int biome = 0, navi = last_guardian(&biome);
+	int biome = 0, navi = town_news_guardian(&biome);
 	const char *of_the_night = town_call == TOWN_CALL_MORNING ? town_morning_folk(cat, sprite) : NULL;
 	if (of_the_night) return of_the_night;
 	if (cat == 7 && sprite == NEWS_PROG) return news_words(w, sizeof w, navi, biome);

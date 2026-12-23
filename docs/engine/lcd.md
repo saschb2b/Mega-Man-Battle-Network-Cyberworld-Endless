@@ -3,7 +3,7 @@ type: Feature
 title: "The GBA's screen: colour correction, frame blending, lcd3x"
 description: "Options' Display can show the game as a GBA's own screen did (issue #265): mGBA's libretro core's Color Correction and Interframe Blending on BN6's picture, step for step (`lcd_frame.c`), libretro's handheld colour shaders (VBA, DS, PSP) over that picture as RetroArch runs them, the chosen colours on what the engine draws over it too (`lcd_canvas.c`), and RetroArch's lcd3x shader over the screen (`lcd_grid.c`); what each does, where it runs, and how it was checked against mGBA's own code and the shaders' math."
 tags: [engine, display, options]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-02T02:04:44Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T04:11:22Z }
 sources:
   - id: mgba-libretro
     resource: "https://github.com/libretro/mgba/blob/master/src/platform/libretro/libretro.c"
@@ -218,7 +218,11 @@ screen (`platform.c`'s `show_frames`, after smooth motion's mix and a
 Fill's scaling), at the screen's own pixels as the preset draws it, and
 under the touch controls. Not on a screen of its own (the ROMs screen,
 SAVES), nor on the 3DS, whose top screen its own GPU fills
-(`present_3ds.c`).
+(`present_3ds.c`). Where SDL has no GPU (the PS5, the PS4) it takes MOD
+a pixel at a time, too slowly for the game to keep up: there the same
+factors (`lcd_grid_factors`) go into the game's own loops as they paint
+the screen ([the PS5's picture](../../ps5/README.md#building)), and
+the pixels come out the same.
 
 ## Checked against mGBA
 

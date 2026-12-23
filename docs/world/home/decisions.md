@@ -3,7 +3,7 @@ type: Decision Record
 title: "The owner's decisions"
 description: "The owner's decisions on home (October 2026): home after every act, Lan's HP as the run's warp zone, going back priced by the Net's clock, Central Town always home, AsterLand and the Academy opened."
 tags: [world, home]
-generated: { by: claude-code/unrecorded, at: 2026-10-06T00:18:57Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 sources:
   - id: owner
     resource: "The owner's decisions, given in the project's sessions and written down here"
@@ -46,3 +46,9 @@ October 2026):
    open for the clubs; classmates in Lan's classroom and the NetBattle
    club post some of the jobs and talk about the run. A few of its maps,
    no new systems.
+
+And on 23 December 2026, with the keynote on its way:
+
+11. **Lan's mother lives in the house** ([12. Lan's mother](mom.md)): "doing
+   mom stuff", a character with a life of her own, and not clueless about
+   her husband's keynote. How she does it was left to the work.

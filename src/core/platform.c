@@ -232,7 +232,7 @@ static void layout_canvas(void) {
 	if (P.canvas) SDL_DestroyTexture(P.canvas);
 	if (P.fx_copy) SDL_DestroyTexture(P.fx_copy);
 	blend_reset();
-	platform_window_layout(P.renderer, P.window, CANVAS_FORMAT, P.w, P.h);
+	platform_window_layout();
 #ifndef __3DS__
 	P.canvas = SDL_CreateTexture(P.renderer, CANVAS_FORMAT, SDL_TEXTUREACCESS_TARGET, P.w, P.h);
 	SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeNearest);
@@ -244,7 +244,7 @@ static void layout_canvas(void) {
 	if (P.fill > 0) {
 		/* (the whole scales just over the fill's, across and down) */
 		int wx = (int)P.fill + 1, wy = (int)P.fill_y + 1;
-		P.sharp = SDL_CreateTexture(P.renderer, platform_window_format(CANVAS_FORMAT), SDL_TEXTUREACCESS_TARGET, P.w * wx, P.h * wy);
+		P.sharp = SDL_CreateTexture(P.renderer, CANVAS_FORMAT, SDL_TEXTUREACCESS_TARGET, P.w * wx, P.h * wy);
 		if (P.sharp) SDL_SetTextureScaleMode(P.sharp, SDL_ScaleModeLinear);
 #ifdef __PSP__   /* (its 2 MB of video memory holds none past the canvas: the canvas itself to the screen, smoothly) */
 		else SDL_SetTextureScaleMode(P.canvas, SDL_ScaleModeLinear);
@@ -830,14 +830,40 @@ static void copy_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha, con
 	SDL_SetTextureAlphaMod(newer, 255);
 }
 
+/* The picture under the canvas (platform_set_under) drawn on the screen. */
+static bool draw_under(const PlatformPicture *p) {
+	static SDL_Texture *tex;
+	static int w, h, lost;   /* (its size; P.textures_lost when it was made) */
+	if (!tex || w != p->w || h != p->h || lost != P.textures_lost) {
+		if (tex && lost == P.textures_lost) SDL_DestroyTexture(tex);
+		tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, p->w, p->h);
+		w = p->w;
+		h = p->h;
+		lost = P.textures_lost;
+		if (!tex) return false;
+		SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
+	}
+	SDL_SetTextureScaleMode(tex, p->at.w % p->w == 0 ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
+	SDL_UpdateTexture(tex, NULL, p->px, p->w * 4);
+	SDL_RenderCopy(P.renderer, tex, NULL, &p->at);
+	return true;
+}
+
 /* The frame (or smooth motion's two) on the cleared screen: at a whole
  * scale straight; filling it, whole-scaled into P.sharp first and from
  * there smoothly to its size (sharp bilinear: a pixel's edges a little
  * soft, no pixel drawn wider than the next). */
 static void show_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha) {
 	SDL_Rect dst = canvas_rect();
+	PlatformPicture under;
+	bool over = under_canvas && under_canvas(&dst, &under);
+	/* (no GPU: the same picture by our own loops, platform_window.h) */
+	if (!P.detail && platform_window_target()) {
+		copy_frames(older, newer, alpha, NULL, false);
+		platform_window_paint(&dst, over ? &under : NULL, !own_taps && lcd_grid());
+		return;
+	}
 	if (P.detail) older = P.detail;
-	else if (platform_window_target(P.renderer)) { copy_frames(older, newer, alpha, NULL, false); older = platform_window_copy(); newer = NULL; }
 	if (P.fill > 0 && P.sharp && P.sharp != older) {
 		SDL_SetRenderTarget(P.renderer, P.sharp);
 		copy_frames(older, newer, alpha, NULL, false);
@@ -845,8 +871,8 @@ static void show_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha) {
 	SDL_SetRenderTarget(P.renderer, NULL);
 	SDL_SetRenderDrawColor(P.renderer, 0, 0, 0, 255);
 	SDL_RenderClear(P.renderer);
-	/* (a picture under the canvas, which is clear where it shows: platform_set_under) */
-	bool over = under_canvas && under_canvas(P.renderer, &dst);
+	/* (the canvas is clear where the picture under it shows) */
+	over = over && draw_under(&under);
 	if (P.fill > 0 && P.sharp) SDL_SetTextureBlendMode(P.sharp, over ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
 	if (P.fill > 0 && P.sharp) SDL_RenderCopy(P.renderer, P.sharp, NULL, &dst);
 	else copy_frames(older, newer, alpha, &dst, over);

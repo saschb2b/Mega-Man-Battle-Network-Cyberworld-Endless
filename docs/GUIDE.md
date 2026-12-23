@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # The player's guide
@@ -994,7 +994,11 @@ morning as it begins, afternoon after the first act, evening after the
 second, night before the Nest. The town remembers: the plaza's Mr.Prog
 calls the Net's news (the guardian MegaMan just deleted, or how the last
 run ended), Lan's classmate, the neighbor and the man from the lab speak
-of the run, and the crowd stands somewhere new at each visit. AsterLand
+of the run, and the crowd stands somewhere new at each visit. In the
+house Lan's mother goes about her day, by the hour: the dishes, the
+laundry, dinner. Talk to her if you like. She hears the fridge from the
+other end of the house, and one night a run somebody else is home for
+dinner. AsterLand
 and the Cyber Academy are open. At AsterLand's counter the Order Service
 sells any chip the Library holds, in your folder's codes, one order a
 visit. Its list sorts as the folder editor's does: START goes on to the

@@ -3,7 +3,7 @@ type: Code Map
 title: "The director: the run on the game"
 description: "What `src/director/` holds, file by file: the frame's course and its shared state, layers, checkpoints, encounters, bosses, home and Lan's HP, the requests, a dark layer's liberation, and the words files."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # The director: the run on the game
@@ -20,6 +20,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 | `src/director/duel_card.c` | [ProtoMan's invitation](../game/rival.md#the-duel), choice input, race clocks and the result beside Chaud's reply. |
 | `src/director/request_clear.c` | The [Request Clear](../world/home/jobs.md) animation after a handoff in town or Lan's HP. |
 | `src/director/house_tv.c`, `src/director/nt-warrior.ctv` | The [living room TV](../world/home/town-remembers.md#the-living-room-tv), the bundled opening, local overrides and its position as Lan walks |
+| `src/director/house_tape.c`, `house_tape.h` | [What it recorded](../world/home/town-remembers.md#what-the-tv-recorded): small pictures of SciLab's keynote taken from BN6's frame as it plays, kept beside the profile and played round and round. |
+| `src/director/home_mom.c`, `mom_words.c`, `mom_words.h` | [Lan's mother](../world/home/mom.md) and his father at dinner: when they speak and of what, asked and unasked. Where she is and what she does there is `src/world/mom.c`'s. |
 | `src/director/den_motion.c`, `den_motion.h` | Each [resident's gait and greetings](../game/virus-partner.md#how-the-residents-move), its own clock for the body and parts, and the height above its feet. |
 | `src/director/home_friends.c`, `friend_words.c`, `friend_words.h` | [Save me a seat](../game/netcafe.md), the walk from the LevBus, each pair's plans, native choices, Mayl's note, Dex's personal invitation and a voluntary Lab rematch. |
 | `src/director/camp.c`, `camp.h`, `camp_stage.h`, `camp_scenes.c`, `camp_words.c`, `camp_words.h`, `camp_story.c` | [Dr. Hikari's base camp](../game/base-camp.md). `camp_scenes.c` holds each scene as a list of beats, `camp_words.c` every word. `camp.c` plays the beats and hands the run on, `camp_story.c` says [which scene is due](../game/base-camp.md#what-is-told-and-when) and what the profile keeps of it. |

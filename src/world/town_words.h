@@ -7,5 +7,8 @@
  * home: the run's news, its progress, the runs before it, where they have
  * a line of their own; else `place_line`, what is said where they stand. */
 const char *town_folk_words(int cat, int sprite, const char *place_line);
+/* The guardian (guardians.h) deleted at the act just done, and his area;
+ * 0 at the run's start: the news at home. */
+int town_news_guardian(int *biome);
 
 #endif

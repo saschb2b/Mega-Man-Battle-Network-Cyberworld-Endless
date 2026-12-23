@@ -3,7 +3,7 @@ type: Feature
 title: "4. Central Town, home"
 description: "Central Town as every run's home (issue #94): its original width, Lan's house and room taken over (`lan_house.c`), his PC the run's jack-in to Lan's HP, and his room's words recalling the last run."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T02:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # 4. Central Town, home
@@ -30,7 +30,8 @@ the PC (destination 1) runs a line of its story's that turns Lan back
 through the town's destination with Lan's plain "Jack in!". What is seen
 between the throw and the landing is [ours](jack-in.md). The house
 and the room are BN6's maps, their furniture, checks and song (`0x04`)
-kept, no people or story scripts; the room's stairs and the house's
+kept, no story scripts, and in the house [his mother](mom.md); the room's
+stairs and the house's
 front door and stairs are BN6's doors, the bathroom's left out, and the
 front door lets Lan out where the planned town has it. The town keeps
 its houses, people and checks, and Lan's front door (its warp 1, carried

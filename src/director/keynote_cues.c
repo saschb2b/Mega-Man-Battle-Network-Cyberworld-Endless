@@ -14,6 +14,7 @@
 #include "flags.h"
 #include "gamecall.h"
 #include "hall_map.h"
+#include "house_tape.h"
 #include "keynote_crowd.h"
 #include "keynote_slides.h"
 #include "look_apply.h"
@@ -258,6 +259,7 @@ void keynote_begin(void) {
 	look_apply(&plain);
 	crowd_mood(CROWD_CHATS);
 	run_music_rest();
+	house_tape_begin();
 }
 
 void keynote_over(void) {
@@ -266,6 +268,7 @@ void keynote_over(void) {
 	talk_reset();
 	game_call_cancel();
 	camera_focus(0, 0, 0);
+	house_tape_end();
 }
 
 bool cue_scene(const KeynoteCue *c, int t) { (void)c; (void)t; return true; }
@@ -295,6 +298,7 @@ bool keynote_cues(void) {
 	crowd_frame();
 	lights();
 	cast_frame();
+	if (stage.slide != SLIDE_NONE) house_tape_take(emu_video(), stage.slide_t);
 	slide_draw((Slide)stage.slide, stage.slide_t++);
 	camera();
 	++stage.capsule_t;

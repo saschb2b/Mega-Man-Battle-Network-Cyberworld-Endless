@@ -36,6 +36,17 @@ void home_friends_frame(void);
 void home_friends_describe(FILE *f);
 bool home_friends_check(void);
 uint32_t home_cafe_keys(uint32_t keys, bool l, bool r);
+/* Lan's mother in his house (home_mom.c, docs/world/home/mom.md): a visit
+ * home begins, before the house is made; each frame at home; A pressed
+ * where home's place answers `says` (NULL: BN6 does), and what is read;
+ * whether the TV plays her husband's keynote, which it recorded; and in
+ * words, in the house (`mom` what she is at, walks or busy, where), reads
+ * only. */
+void home_mom_visit(void);
+void home_mom_frame(void);
+const char *home_mom_reads(const char *says);
+bool home_mom_records(void);
+void home_mom_describe(FILE *f);
 uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r);
 void home_den_describe(FILE *f);
 

@@ -88,6 +88,8 @@ Lan's friends come along.
   his board. Now they open, and one you beat before counts too.
 - **The BonusPanel's roulette.** The heart, the Order Point and the chip
   turn up on it now. Their slots were empty.
+- **LCD 3x and Depth lighting on a PS5.** Either one slowed the whole game
+  down there. It keeps its full speed with them now. Thanks to Cubones.
 - **Whole floors on the move.** A strip of floor could go missing at the
   right of the screen as the view moved over a Liberation board or a Glitch
   layer flipped. The floor stays whole now.
