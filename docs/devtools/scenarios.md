@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -592,7 +592,14 @@ is none), the window's `command`, how the last battle ended (`lastfight won`, `o
 `timeup`, `lost`) and the frames its fight ran on under its closing banners
 (`foughton 0`: paused under TIME UP! and LIBERATE FAILED!, issue #794),
 the `prize`'s tier and `boardexit`. A battle of its own
-adds `foehp`, `soul` and `cross`. On every layer, board or not, `camera`
+adds `foehp`, `soul` and `cross`. With BN5's look, `boardview open` while
+L holds BN5's view of the board up, and `cameraoff` how far the camera
+stands from the Navi in play, pixels across and down (`0 0`: on him).
+`boardart` names BN5's sprites over the board: the faced panel's outline,
+a freed item's icon, an effect of the Darkloids' phase. One with nothing
+to show is `NAME:blank`, as a key's and zenny's icons were with a DS
+cartridge ([Liberation pieces and
+sprites](../rom/bn5-ds.md#liberation-pieces-and-sprites)). On every layer, board or not, `camera`
 names who holds BN6's camera (`camera.c`): `megaman` (BN6's map follows
 him), `board` (the board's pan), `still` (its mode 0 and no one holding
 it, the view left behind as he walks: issue #1016) or `other` (BN6's own);

@@ -3,7 +3,7 @@ type: Design
 title: "MegaMan's palettes, earned"
 description: "How a profile earns MegaMan's palettes (epic #854): six by milestones it already records, three at AsterLand's counter for 6000 zenny each, two as a rare find one run in a while by the Spins' rule, one as Dad's December gift; each ends in looks_grant, MegaMan's word and BN6's got box, and Dad's mail the first time."
 tags: [game, meta, looks]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T15:08:24Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 sources:
   - id: owner
     resource: "The owner's calls on issue 854, 24 November 2026"
@@ -53,7 +53,7 @@ MegaMan says so there.
 | Undernet | A run reaches the Undernet | No record: granted as an Undernet layer begins (the endless net's fifth act, or the dark warp's side layer); a profile's best dive past layer 12 for one from before |
 | Gregar | The Cybeast's fall at the endless Nest | Bass's mark, or a Nest cleared past the short nets' wins (as [BeastOut](meta/beastout-cybeast.md) reads it) |
 | ProtoMan | Chaud's respect | His second clearance, three duels won: the netbattle with ProtoMan won, the rivalry's top rung ([the rival](rival.md)) |
-| Nebula | BN5's Darkloids | One of the four deleted (rivals.sav) |
+| Nebula | BN5's Darkloids | One of the five deleted (ShadeMan, BlizzardMan, CloudMan, CosmoMan, DarkMegaMan) on a [dark layer's board](liberation/building/stage-4-darkloids.md): his version beaten, the byte the [Battle Lab](battle-lab.md) opens him by. DarkMegaMan beaten in an empty arena counts too (rivals.sav). A Navi of BN6's in a Darkloid's place, without BN5's ROM, does not |
 | Tournament | BN4's tournament won | No record: granted as its final's Navi falls; a profile that won one before palettes earns it at the next win |
 | Hazard | The top threat rung cleared | ProtoMan's mark on [the title](meta/title-marks.md) |
 
@@ -126,7 +126,8 @@ which takes no season, never gives it.
 A palette got is said at the first calm moment on the map (no chat box,
 the player's keys free, half a second; one got in a layer's first five
 seconds, as the Undernet's is, waits for home, where no board's talk or
-guardian's staging is due), by MegaMan in a box of his own
+guardian's staging is due; one got on a dark layer's board waits for
+SUCCESS!, the tally and the prize), by MegaMan in a box of his own
 naming where it came from ("We beat the beast,Lan! I kept its colors!"),
 then BN6's "MegaMan got:" box naming it (`src/director/looks_words.c`).
 Several at once (a profile's from before palettes) are one word and a box
@@ -141,6 +142,9 @@ AsterLand sells some ([the PET](pet.md), E-Mail).
 
 `tests/scenarios/looks_routes.py`: a milestone granted once (ProtoMan,
 `--dev duels=3`), the Mystery and the Glitch finds picked up, and a run
-whose profile owns Mystery holding none; `tests/scenarios/looks_shop.py`:
+whose profile owns Mystery holding none; `liberation-team/cleared`:
+Nebula for ShadeMan's fall, told after the prize; `test_nebula_earned`
+(`tests/test_core.c`): each Navi's deletion, Nebula for the five alone;
+`tests/scenarios/looks_shop.py`:
 a sale, too little zenny, and the clerk's orders alone once all three are
 owned. `--dev looks=MASK` sets the palettes owned and said.

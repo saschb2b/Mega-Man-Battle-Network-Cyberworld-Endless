@@ -3,7 +3,7 @@ type: Tool
 title: "NPC animations: another game's sprites play what they draw"
 description: "`python3 build.py npc-anims` (the host build's `--npc-anims`, the ROMs read) checks every NPC the game places in BN5's or BN4's sprite against the sprite copied into the core: each animation our code can tell it to play is there, and one it stands in draws something, failing where one does not (issue #614)."
 tags: [devtools, sprites, multirom, npc]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T15:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 ---
 
 # NPC animations: another game's sprites play what they draw
@@ -30,7 +30,11 @@ every sprite as a run does (`src/layer/xnavi.c`) and reads each through
 `src/layer/npc_sprite.c`, the engine's own reader of a sprite's table:
 its count (the first offset over four) and whether an animation's first
 frame draws anything (an object list that is not empty, tiles not all
-colour 0: BN4's blank facings are one tile of nothing). A line per NPC:
+colour 0: BN4's blank facings are one tile of nothing). A sprite whose
+own game's ROM is there and that is not copied in fails as well: its NPC
+stands as BN6's HeelNavi, or not at all, without a word. CosmoMan stood
+so on his board with a DS cartridge until December 2026 ([Double Team DS
+and the BN5 slot](../rom/bn5-ds.md)). A line per NPC:
 
 | NPC | What its code tells it | Checked |
 | --- | --- | --- |

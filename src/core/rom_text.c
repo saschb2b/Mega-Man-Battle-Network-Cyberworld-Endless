@@ -148,7 +148,8 @@ static int jp_code(int ch) {
 	if (!jp.made) tables_make();
 	if (ch < 128) return jp.ascii[ch];
 	if (ch >= KANA_FIRST && ch <= KANA_LAST) return jp.kana[ch - KANA_FIRST];
-	for (int c = 0x80; c < CODES; ++c)
+	/* (kanji and marks: the two of Lan's name stand among the katakana, the rest past them) */
+	for (int c = 0x37; c < CODES; ++c)
 		if (jp.letter[JP_BN6][c] == ch) return c;
 	return -1;
 }

@@ -106,11 +106,17 @@ void sprite_draw_mosaic(SDL_Texture *tex, int w, SDL_Rect dst, bool flip, int n)
 	}
 }
 
-static SDL_Rect bounds(Sprite *spr, int pose) {
-	CachedFrame *c = gfx_frame_part(spr, pose, 0, 0, RAW_PART);
+static SDL_Rect bounds(Sprite *spr, int pose, int frame) {
+	CachedFrame *c = gfx_frame_part(spr, pose, frame, 0, RAW_PART);
 	if (!c || !c->raw) return (SDL_Rect){ 0 };
 	if (!c->has_ink) { c->ink = ink_bounds(c); c->has_ink = true; }
 	return c->ink;
+}
+
+bool anim_shows(const Anim *a) {
+	for (int i = 0, n = sprite_frame_count(a->spr, a->anim); i < n; ++i)
+		if (bounds(a->spr, a->anim, i).w > 0) return true;
+	return false;
 }
 
 static void paint(const Anim *a, SDL_Rect box, SDL_Point at, int size, int pal, int alpha, int part) {
@@ -128,7 +134,7 @@ static void paint(const Anim *a, SDL_Rect box, SDL_Point at, int size, int pal, 
 
 void anim_portrait(const Anim *a, int x, int y, int size, int pal, int alpha) {
 	if (!a->spr || alpha <= 0) return;
-	paint(a, bounds(a->spr, 0), (SDL_Point){ x, y }, size, pal, alpha, 0);
+	paint(a, bounds(a->spr, 0, 0), (SDL_Point){ x, y }, size, pal, alpha, 0);
 }
 
 void sprite_draw_scaled(const Anim *a, int x, int y, int scale, bool flip, int alpha) {
@@ -151,10 +157,10 @@ void virus_portrait(const Anim *a, int ai, int ticks, SDL_Point at, int size, in
 	Anim body = *a;
 	if (ai == 26) { body.anim = BN6_SNAKE_TOP; body.frame = 0; }
 	if (ai == 29) { body.anim = BN6_NIGHT_FLOAT; body.frame = ticks / 12 % 4; }
-	SDL_Rect box = bounds(a->spr, ai == 26 || ai == 29 ? body.anim : 0);
+	SDL_Rect box = bounds(a->spr, ai == 26 || ai == 29 ? body.anim : 0, 0);
 	int part = virus_part(ai, body.anim);
 	if (part >= 0) {
-		SDL_Rect extra = bounds(a->spr, virus_part(ai, 0));
+		SDL_Rect extra = bounds(a->spr, virus_part(ai, 0), 0);
 		SDL_UnionRect(&box, &extra, &box);
 	}
 	paint(&body, box, at, size, pal, alpha, 0);

@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 ---
 
 # The player's guide
@@ -1070,7 +1070,9 @@ Gregar's Cross Navis whose Crosses you hold come along, and with Double Team DS 
 room for (two at act 2, up to five later); where you hold more, you pick
 the team as you arrive. Each takes his turn every PLAYER PHASE: walk him
 beside a dark panel and press A for Liberation, his own command or Pass
-to rest; R hands play to the next Navi yet to act. The commands are
+to rest; R hands play to the next Navi yet to act. Hold **L** to look
+round the board: the D-pad moves the view, faster with B, and the panels
+the Darkloids can strike next glow red. The commands are
 BN5's. Team Colonel's: Colonel's ScrenDiv, TomahawkMan's TomahawkSwing,
 NumberMan's NumberCheck, ShadowMan's SneakAttack, ToadMan's LifeMelody,
 MegaMan's LongSwrd; KnightMan has none, and nothing on the board hurts

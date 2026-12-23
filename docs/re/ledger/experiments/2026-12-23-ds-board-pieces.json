@@ -1,0 +1,8 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-23",
+  "name": "The Liberation boards' reads against both DS cartridges",
+  "result": "Twenty ranges were short in the prepared view, seven of them empty. The team's HP read 0 from mission 3 on, so no Soul Navi joined there. The L view's words, the tally, a key's and zenny's icon and the Darkloid's heal were missing, three digits were holes, and CosmoMan stood as a HeelNavi. With each file held whole, all 22 pieces, 19 sprites and 308 portrait frames match from both cartridges. Taking out any one piece or sprite fails the check by its name.",
+  "meaning": "The spans held what one playthrough had read, and a read past them is a silent zero. The check now takes the BN5_LIB_ names from the engine's sources, so a new read it does not list fails.",
+  "link": "../rom/bn5-ds.md#liberation-pieces-and-sprites"
+}

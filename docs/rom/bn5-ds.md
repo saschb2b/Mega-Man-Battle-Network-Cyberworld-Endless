@@ -3,7 +3,7 @@ type: ROM Map
 title: "Double Team DS and the BN5 slot"
 description: "How the US Double Team DS cartridge supplies the BN5 slot, which bytes match Team Colonel and how to verify the differences."
 tags: [rom, bn5, multirom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 sources:
   - id: ds
     resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
@@ -28,7 +28,8 @@ Run `python3 tools/bn5_ds.py DOUBLE.nds COLONEL.gba` with both original
 files and a C compiler. Only this comparison needs both. The tool builds
 the real loader, refuses a false header with a bad digest, rejects both GBA codes
 and a duplicate and compares the prepared records, map resources, art and battle
-ranges with the GBA reference. Nothing from either game is written out.
+ranges with the GBA reference. What the [Liberation boards](#liberation-pieces-and-sprites)
+read is held whole. Nothing from either game is written out.
 
 ## Direct matches
 
@@ -54,7 +55,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`293306f8894236ff85231d5847229620aeae090e` before exposing it. The
+`4154be7be88e8c26f482562a334a55116aa08d93` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 **Both teams' cards.** A match somewhere in the file does not establish
@@ -240,7 +241,7 @@ use these attacks for a timed UNITE in Cyberworld Endless.
 
 ## Bodies and dialogue
 
-The allocation entries for the bystander and five extra Navis
+The allocation entries for the bystander, five extra Navis and CosmoMan
 give the following file offsets. The last two columns locate the
 resources through the prepared lists, in bytes from the start of the view.
 
@@ -252,12 +253,19 @@ resources through the prepared lists, in bytes from the start of the view.
 | NapalmMan | 92 | 0xAD3C00 | 0xAA2000 | 0x3B864C | 0x3D7C78 |
 | MagnetMan | 93 | 0xADD000 | 0xAA3200 | 0x3C1984 | 0x3D8CD0 |
 | Meddy | 94 | 0xAE9400 | 0xAA4C00 | 0x3CDCB4 | 0x3DA51C |
+| CosmoMan | 9e | 0x543800 | 0x476E00 | 0x470AD8 | 0x502E9C |
 
 Slot 62 had Mr. Prog's `man85.bin` with the yellow Navi's `face8e.bin`
 (#1330). The duplicate body pointers at view offsets `0x32C8C` and
 `0x32C90` now share the 0x2E9C bytes of `data/rom/a/man8e.bin`.
 `tools/bn5_ds.py` compares the whole sprite with its allocation.
 On End Area, depth 2, seed 1, use `by npc` and talk to the bystander.
+
+CosmoMan's body was there, but the pointer to his face led to Team
+Colonel's place for it, which the view does not fill. A Navi whose face
+or body is refused stands as BN6's HeelNavi without a mugshot, so CosmoMan
+did on his own board. `--npc-anims FILE` now fails where a sprite of a
+game in its slot is refused ([the check](../devtools/npc-anims.md)).
 
 GyroMan's dialogue showed stray tiles across the board and text. DS
 portraits store rest, blinking and speech as separate animations. BN6
@@ -266,7 +274,7 @@ expects three subanimations on a single frame with one tile bank.
 writes the three scripts in memory. The source cartridge stays untouched.
 `tools/bn5_ds.py` walks both layouts independently, comparing palette,
 object order, coordinates, shape, size, tile bytes, delay and end flags.
-All 291 frames of the 16 portraits at slots 60, 62 and 64–77 matched.
+All 308 frames of the 17 portraits at slots 60, 62 and 64–78 matched.
 In a dark board at depth 5, seed 6, `--dev dark,souls=128,god`, select
 GyroMan and open his command to see the speaking portrait.
 
@@ -310,6 +318,62 @@ the [board's median HP](../game/liberation/building/cross-navis-team.md).
 | 3 | SearchMan | 300 | 300 | 300 | 300 | 300 | 350 | 450 | 550 | 650 |
 | 6 | Meddy | 300 | 300 | 300 | 300 | 300 | 300 | 400 | 500 | 600 |
 
+## Liberation pieces and sprites
+
+The view is zero wherever no span reaches, and nothing says so to what
+reads there. 0.29.0 had the spans its playthroughs had read. A player's
+picture of the L view (December 2026) showed two empty panels where BN5
+has the view's keys and phases. The same gap was in every range below. The
+team's Navis had no HP from the third act on, so none of them joined.
+In the HP box the digits 6, 7 and 9 were holes that BN6's own showed
+through, so a Navi's 276 over MegaMan's 1098 read 298, and under a unit 6
+and 9 were left out. The tally, the icons of a key and of zenny, the last
+frames of BigBrute's flame and the lines of the Darkloid's heal were
+missing.
+
+Each is now the whole file, or the whole table in ARM9. Offsets are in
+the two cartridges and in the view. The files are in `data/rom/a/`,
+the last three on the USA cartridge in `data/rom_usa/a/`.
+
+| Read by the boards | File | USA | Japan | View | Bytes |
+| --- | --- | --- | --- | --- | --- |
+| HP per mission, ids 7–12 (`BN5_LIB_NAVI_HP`) | ARM9 | `0xF1E30` | `0xF0754` | `0x4F968` | `0x78` |
+| Item kinds (`BN5_LIB_ITEM_KINDS`) | ARM9 | `0xF3F38` | `0xF285C` | `0x51924` | `0x30` |
+| Digits under a unit (`BN5_LIB_DIGITS`) | `em_hp_num.bin` | `0x3FCA00` | `0x44EC00` | `0x6F7DEC` | `0x280` |
+| HP box and its digits (`BN5_LIB_HP_BOX`) | `petplhp.bin` + `0x60` | `0x55F460` | `0x5DCE60` | `0x6D5964` | `0x340` |
+| Text, the tally among it (`BN5_LIB_TEXT`) | `liberate.msg` | `0x15DAA00` | `0x50FC00` | `0x7E866C` | `0x7AA`, Japan `0x655` |
+| L view's arrows, digits and cross (`BN5_LIB_LVIEW_ARROWS`) | `libe_ckpt_cam.pix` | `0x15DC200` | `0x511200` | `0x7E4B64` | `0x440` |
+| L view's words (`BN5_DS_VIEW_LVIEW`) | `libe_cockpit00.bin` | `0x15DE600` | `0x513600` | `0x7E6600` | `0x4D8`, Japan `0x4D0` |
+
+| Sprite, by list and number | File | USA | Japan | View | Bytes |
+| --- | --- | --- | --- | --- | --- |
+| Outline of the faced panel, 7:15 | `set0f.bin` | `0x628800` | `0x6BCA00` | `0x48A5E0` | `0xD98` |
+| Heart, 7:24 and 9:60 | `set18.bin` | `0x62CA00` | `0x6C0C00` | `0x48DF40` | `0x2B8` |
+| Key, 7:25 | `set19.bin` | `0x62CE00` | `0x6C1000` | `0x48E1F8` | `0x274` |
+| Zenny, 7:37 | `set25.bin` | `0x62FC00` | `0x6C3E00` | `0x4907AC` | `0x274` |
+| BugFrags, 7:38 (on no board of ours) | `set26.bin` | `0x630000` | `0x6C4200` | `0x490A20` | `0x274` |
+| Order Points, 7:41 and 9:61 | `set29.bin` | `0x633400` | `0x6C7600` | `0x492EF8` | `0x470` |
+| Chip, 7:83 and 9:62 | `set53.bin` | `0x63FE00` | `0x6D4000` | `0x49D508` | `0x2EC` |
+| Shield, 9:63 | `set79.bin` | `0x64B600` | `0x6DF800` | `0x4A6A74` | `0x164` |
+| Major Hit, 9:64 | `set7a.bin` | `0x64B800` | `0x6DFA00` | `0x4A6BD8` | `0x260` |
+| BigBrute's flame, 7:56 | `shl03.bin` | `0x661200` | `0x6F5400` | `0x33A1B4` | `0x135C` |
+| A blow, 7:58 | `efc04.bin` | `0x3BD200` | `0x40DA00` | `0x37CBF8` | `0xD9C` |
+| A guardian's warp, 7:59 | `efc0d.bin` | `0x3CAC00` | `0x41B400` | `0x389E68` | `0x11F0` |
+| The Darkloid's heal, 7:120 | `pshl12.bin` | `0x5DAA00` | `0x659E00` | `0x2FF3AC` | `0xFB8` |
+
+To check them, run `tools/bn5_ds.py` with either DS cartridge. Its `PIECES` and
+`SPRITES` name each range and its length, and it compares every byte with
+Team Colonel. The two texts are compared with the cartridge's own files.
+It reads the engine's sources for the `BN5_LIB_` names in use and fails on
+one it does not list, so a new read cannot be a silent zero again. Taking any one of
+the spans out fails it by the piece's name.
+
+**The L view's words.** The DS help says "L or R … Back" where Team Colonel says
+"L Back". On our boards R passes play to the next Navi, so `lview_keys`
+(`rom_ds.c`) moves the DS's own L into the R's place and ends the list
+before "L or". The sprite is longer than Team Colonel's at
+`0x7E4274`, so it has a place of its own in the view.
+
 ## In play
 
 Point `CYBERWORLD_ROM_DIR` at Gregar, Double Team DS and one supported
@@ -331,17 +395,18 @@ reads them as if they came from there.
 | Table | What it says | How to check it |
 | --- | --- | --- |
 | `jp_piece` | 99 runs equal in both files: this one's offset, the USA one's, bytes | Compare the two files at both offsets. |
-| `jp_words` | 13 texts of its own, each at the view's place for the USA text: names, descriptions, the missions' words and the Darkloids' lines | Find the archive in the filename table (`chipname0.msg` and its like) and compare it string by string. |
+| `jp_words` | 15 texts of its own, each at the view's place for the USA text: names, descriptions, the missions' words, the L view's and the tally, and the Darkloids' lines | Find the archive in the filename table (`chipname0.msg` and its like) and compare it string by string. |
 | `jp_table` | Three tables of offsets into those texts, raised from one entry on where a text's upper half moved | Follow the last entry to its string. |
 | `jp_half` | 45 halfwords of the view that no run brings | Follow each to its routine or record in Team Colonel. |
 | `BN5_DS_JP_SDAT`, `BN5_DS_JP_SOUND_BYTES`, `BN5_DS_JP_BANKS`, `BN5_DS_JP_VOICE_COUNT` | `sound_data.sdat` at `0x11FA600`, `0x34F270` bytes through music bank 2's waves, 84 banks and 273 voice calls | Read the SDAT header as above. |
 
-The prepared view, SHA-1 `4e73bffdd0468cd6282e0a1aed906487cc84b64a`, is the
-USA one but for the texts, the sprite with the Liberation banners' words and
-each chip's place in the alphabet. `python3 tools/bn5_ds.py TWIN_LEADERS.nds`
-checks maps, all 482 code ranges, 424 chip records, seven text archives and
-the songs. The checks above of the Crosses, the portraits and the Darkloids'
-lines run on Double Team only. *Assumed:* its songs come out of the DS's
-driver as Double Team's do. It keeps them in the same lists, but no
-Twin Leaders was at hand to hear them. What both Japanese slots share is in
+The prepared view, SHA-1 `d196f1791c7772792df3fae59dff1cc4de2348c0`, is the
+USA one but for the texts, the sprites with the Liberation banners' and L
+view's words and each chip's place in the alphabet. `python3 tools/bn5_ds.py TWIN_LEADERS.nds`
+checks maps, the boards' pieces and sprites, the portraits, all 482 code ranges,
+424 chip records, seven text archives and the songs. The checks above of the
+Crosses and the Darkloids' lines run on Double Team only. *Assumed:* its
+songs and effects come out of the DS's driver as Double Team's do. It keeps
+them in the same lists, but no Twin Leaders was at hand to hear them. What
+both Japanese slots share is in
 [The Japanese cartridges](japan.md).
