@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-23
+* **Update**: rom/field-games.md, multirom/doodads.md, research/sources.md and game/field-games.md (ChargeMan's train: A charges the engine and lets it ram a boulder, the whole ride driven clean with the keys alone).
 * **Creation**: multirom/doodads.md (the audit of the three cartridges' map objects), rom/field-games.md (the addresses of six games BN6 plays on its maps), game/field-games.md (what they could become, for the owner).
 * **Update**: rom/bn4.md (the map objects and the mirror), multirom/bn6-gaps.md (the comps' games read), research/sources.md (what was verified of them), code/emu.md (the two headers of names).
 * **Update**: game/meta/achievements.md (82 Emblems on ten pages in place of 59 on eight, 16 more with the friends' preview, the page marks, the pinned goal's count and where the new bits are kept), game/data-capsule.md (a pinned goal's count), game/keynote.md (its count), game/netcafe.md and game/friend-duties/four-jobs.md (the log's pages about them), design/progress.md, design/parts/selection-grid.md, design/parts/emblem-slot.md, design/parts/count.md and engine/ui.md (the page marks, the new frames), engine/saves.md (16 more bytes at the profile's end), devtools/dev-menu.md (`emblems=N`), devtools/scenarios.md (the line `emblems`, the news `goal`), code/core.md, code/gfx-and-audio.md, code/emu.md, code/director.md and code/tests.md (the new files), rom/graphics.md and rom/world.md (the faces' header).

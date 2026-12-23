@@ -243,7 +243,7 @@
       "name": "The games BN6 plays on its maps",
       "state": "proven",
       "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played in the lab and their tables, state and starts named (src/emu/bn6_field_games.h). The spirits and the dark start on a device comp from data alone, the comp being the map group a layer uses.",
-      "left": "HeatMan's Kettles and the games of Robot Control, Aquarium and Mr. Weather Comp are read in their text alone. The Judge Tree's grass is not drawn on another floor yet. What A does on the train, how a cyberbattery is charged and how a lookout is deleted from behind are open. Nothing is in a run: each waits on the owner (docs/game/field-games.md).",
+      "left": "HeatMan's Kettles and the games of Robot Control, Aquarium and Mr. Weather Comp are read in their text alone. The Judge Tree's grass is not drawn on another floor yet. How a cyberbattery is charged and how a lookout is deleted from behind are open: A does neither for MegaMan, so both may be their Link Navis' to do. Nothing is in a run: each waits on the owner (docs/game/field-games.md).",
       "updated": "2026-12-23",
       "link": "../rom/field-games.md",
       "state_text": "Proven in research, not built"
@@ -327,6 +327,14 @@
       "name": "The circle of light on a device comp",
       "result": "The map script command that starts Central Town's snow starts ElecMan's dark on 8C:4 with other words. Writing 1 to 5 to one byte shows its five sizes.",
       "meaning": "A dark layer of BN6's own costs one command and one byte. It takes the same single effect a map may run as the snow does.",
+      "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-23",
+      "name": "The train's charge",
+      "result": "A held for 80 frames and let go takes the engine through a boulder with nobody angry; 79 frames do not. Against the wall on all three tracks before the GOAL it works when let go up to 58 frames ahead. A search over the keys then drove the whole ride with no angry passenger.",
+      "meaning": "The ride is dodging and a charge shot. Its last wall can only be passed clean with a charge ready.",
       "link": "../rom/field-games.md"
     },
     {

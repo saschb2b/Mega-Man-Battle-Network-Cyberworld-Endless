@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T08:10:00Z
-* **Update**: rom/field-games.md, multirom/doodads.md, research/sources.md and game/field-games.md (ChargeMan's train: A charges the engine and lets it ram a boulder, the whole ride driven clean with the keys alone).
