@@ -52,12 +52,12 @@ int director_route_portal(void);
  * over it (the drawing reads them: draws change nothing). */
 int director_town_hour(void);
 int director_town_tint(bool *box);
-/* What is drawn into the core's own picture asks for it (emu_picture_pixels)
- * once it has something to draw: a PSP shows a picture nobody asked for as
- * gpSP made it. Lan's footprints in December, on the exposed pavement (into
- * `px` in rows of `stride`, voxel mode's map; NULL the picture); and his
- * house's TV. */
-void director_snow_steps(uint32_t *px, int stride);
+/* What is drawn into the core's own picture asks for it (emu_picture_inks,
+ * emu_picture_pixels) once it has something to draw: a PSP shows a picture
+ * nobody asked for as gpSP made it. Lan's footprints in December, on the
+ * exposed pavement (into `world` in rows of `stride`, voxel mode's map;
+ * NULL the picture); and his house's TV. */
+void director_snow_steps(uint32_t *world, int stride);
 void director_house_tv(void);
 /* The ways lit at home (Lan's HP's portals, docs/world/home/): each one's area,
  * its guardian (0 none: a trip back), and whether it goes back to an area

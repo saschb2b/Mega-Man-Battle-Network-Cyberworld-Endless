@@ -172,15 +172,15 @@ void house_tv_see(void) {
 
 void director_house_tv(void) {
 	if (!visible) return;
-	uint32_t *px = emu_picture_pixels();
+	PictureInk *px = emu_picture_inks();
 	for (int x = 0; x < WIDTH; ++x) {
 		int u = left + x;
 		if (u < 0 || u >= EMU_W) continue;
 		for (int y = 0; y < HEIGHT; ++y) {
 			int v = top + y - x / 2;
 			if (v < 0 || v >= EMU_H || (seen.chat && v >= 96)) continue;
-			uint32_t *p = px + v * EMU_W + u;
-			*p = (*p & 0xFF000000u) | glass[y][x];
+			PictureInk *p = px + v * EMU_W + u;
+			*p = picture_ink((picture_colour(*p) & 0xFF000000u) | glass[y][x]);
 		}
 	}
 }

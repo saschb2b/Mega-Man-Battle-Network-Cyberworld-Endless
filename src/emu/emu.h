@@ -8,6 +8,7 @@
 
 #include "free_space.h"   /* EMU_FREE and the plan of what goes past it */
 #include "hook.h"
+#include "picture_ink.h"
 
 #define EMU_W 240
 #define EMU_H 160
@@ -99,6 +100,10 @@ void emu_picture_draw(int x, int y);
 /* ... while it is drawn, its pixels as emu_video's, to draw into; made when
  * first asked for, so what has nothing to draw does not ask */
 uint32_t *emu_picture_pixels(void);
+/* ... the same picture in its own pixels (picture_ink.h: a PSP's are 16
+ * bits), for what lays whole colours on it. Each call may move the other
+ * one's: a pointer lasts until the other is asked for */
+PictureInk *emu_picture_inks(void);
 /* Its own pixels again over what the engine drew on it since, at the same
  * (x, y): those `mask` names (240x160, non-zero) inside `box`, 64x64 at
  * most. MegaMan in front of somebody of ours (patrol_floor.c) */
