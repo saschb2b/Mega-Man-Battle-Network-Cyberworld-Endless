@@ -407,6 +407,19 @@ bool mapslot_install(int group, int number, const NpcList *npcs, const MysteryDa
 	return install_mystery(group, number, md, nmd);
 }
 
+/* Script `k` of the map, 0 its on-enter one, 1 its continuous one */
+static bool map_script(int group, int number, int k, const uint8_t *script, int len) {
+	uint32_t lists = emu_read32((real_world(group) ? RW_MAP_SCRIPTS + (uint32_t)group * 8 : BN6_MAP_SCRIPTS + (uint32_t)(group - 0x80) * 8) + (uint32_t)k * 4);
+	uint32_t at = mapslot_alloc(script, len);
+	if (!at || lists < 0x08000000u) return false;
+	emu_write32(lists + (uint32_t)number * 4, at);
+	return true;
+}
+
+bool mapslot_scripts(int group, int number, const uint8_t *enter, int enter_len, const uint8_t *each, int each_len) {
+	return (!enter || map_script(group, number, 0, enter, enter_len)) && (!each || map_script(group, number, 1, each, each_len));
+}
+
 bool mapslot_weather(int group, int number) {
 	if (group != 0x01 || number != 0x00 || run_season() != SEASON_DECEMBER) return true;
 	uint8_t script[14] = { BN6_MS_INIT_EFFECT };
@@ -414,10 +427,7 @@ bool mapslot_weather(int group, int number) {
 	put32(script + 5, BN6_SNOW_END);
 	put32(script + 9, BN6_SNOW_WORD);
 	script[13] = 0;   /* (the script's end) */
-	uint32_t at = mapslot_alloc(script, sizeof script), scripts = emu_read32(RW_MAP_SCRIPTS + (uint32_t)group * 8);
-	if (!at || scripts < 0x08000000u) return false;
-	emu_write32(scripts + (uint32_t)number * 4, at);
-	return true;
+	return map_script(group, number, 0, script, sizeof script);
 }
 
 /* the maps whose songs the lists hold: the town, the layer, and home's

@@ -1,0 +1,28 @@
+/* The game the layer's floor plays, for the director (net_games.h;
+ * docs/game/field-games.md): what BN6's own objects report, turned into
+ * the layer's battles, its words and its state. */
+#ifndef CW_AREA_GAME_H
+#define CW_AREA_GAME_H
+
+#include <stdbool.h>
+#include <stdio.h>
+
+/* The layer's game put on its map (group, number), once the layer's
+ * objects are; true where it has none, false where the map has no room */
+bool area_game_install(int group, int number);
+/* A layer begins: its game as it stands on arrival */
+void area_game_begin(void);
+/* What MegaMan and Lan say of it on arriving, on an act's own first layer
+ * (`act`) or in a layer at its fork; NULL where the arrival's own words
+ * stand */
+const char *area_game_arrival(bool act);
+/* A frame on the layer's map */
+void area_game_update(void);
+/* Back on the map from a battle */
+void area_game_battle_over(void);
+/* The battle under way as the run log names it, NULL where the game
+ * didn't start it */
+const char *area_game_battle(void);
+void area_game_describe(FILE *f);
+
+#endif

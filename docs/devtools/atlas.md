@@ -104,7 +104,11 @@ game builds it, its area dressed by the run's seed and its kit that
 area's, it counts the [set pieces](../world/level-design/set-pieces.md) the act's plan
 gave each layer beside those that stand, by the layer's place in its act,
 by BN6's areas and the dressed ones and by area, and in which act each
-run met its first lock, in `DIR/pieces.txt` (`src/dev/pieces_census.c`).
+run met its first lock, in `DIR/pieces.txt` (`src/dev/pieces_census.c`). `games` does the same
+for [the areas' games](../game/field-games.md): over SEEDS runs, each
+layer that plays one, how many pieces it placed, how far apart, how much
+of the way they hold, and the first six layers of each drawn in letters,
+in `DIR/games.txt` (`src/dev/games_census.c`).
 
 The seams pictures frame the tiles whose top showed a hole, the
 background through a walkable panel ([holes in the floor](../world/level-design/floor-holes.md)):

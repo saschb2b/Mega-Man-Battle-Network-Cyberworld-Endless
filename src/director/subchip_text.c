@@ -8,6 +8,7 @@
 #include "claims.h"
 #include "emu.h"
 #include "rom.h"
+#include "run.h"
 #include "shop.h"
 #include "text.h"
 
@@ -57,6 +58,11 @@ static HookAct describe(HookRegs *r, void *user) {
 	int id = (int)r->r[1] + SUB_MINI_ENERGY;
 	if (id == SUB_UNTRAP) {
 		script(r->r[1], DESCRIPTION, "Open Red\nData safely", false);
+		return HOOK_CONTINUE;
+	}
+	/* (what it does besides BN6's "No weak viruses": area_game.c) */
+	if (id == SUB_SNEAK_RUN && run_extra(EXTRA_GAMES)) {
+		script(r->r[1], DESCRIPTION, "No weak\nviruses or\nlookouts", false);
 		return HOOK_CONTINUE;
 	}
 	if (!shop_heal_name(id)) return HOOK_CONTINUE;

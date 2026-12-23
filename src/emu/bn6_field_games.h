@@ -3,15 +3,25 @@
  * Tree's law, and the classes of ChargeMan, ElecMan, EraseMan and SlashMan
  * (docs/rom/field-games.md). Each is a call in a map's enter script, a call
  * its continuous script makes every frame, and map objects of its own.
- * Nothing in a run uses them yet: docs/multirom/doodads.md has what else
- * stands unused, docs/game/field-games.md what they could become. A routine
- * is written as the map scripts hold it, its Thumb bit set. */
+ * EraseMan's lookouts stand on a run's layers (src/layer/lookouts.c);
+ * docs/game/field-games.md says what the others are for and
+ * docs/multirom/doodads.md what else stands unused. A routine is written
+ * as the map scripts hold it, its Thumb bit set. */
 #ifndef CW_BN6_FIELD_GAMES_H
 #define CW_BN6_FIELD_GAMES_H
 
 /* The map script commands that start them (BN6_MS_INIT_EFFECT is the third, bn6_map.h) */
 #define BN6_MS_CALL           0x25        /* map script: a routine (u32) called with a word (u32) */
 #define BN6_MS_CUTSCENE       0x26        /* map script: a cutscene (u32) started with a word (u32) */
+#define BN6_MS_SET_FLAG       0x1F        /* map script: 0xFF, an event flag (u16) set */
+/* ... and a cutscene's, for a scene of ours in one's place (bn6f cutscene_script.inc) */
+#define BN6_CS_END            0x00        /* cutscene: over */
+#define BN6_CS_PAUSE          0x02        /* cutscene: 0xFF, frames (u8) */
+#define BN6_CS_SET_FLAG       0x29        /* cutscene: 0xFF, an event flag (u16) set */
+#define BN6_CS_CLEAR_FLAG     0x2A        /* cutscene: 0xFF, an event flag (u16) cleared */
+#define BN6_CS_PLAYER         0x3F        /* cutscene: MegaMan held (0) or let go (4) */
+#define BN6_CS_CALL           0x4B        /* cutscene: a routine (u32) called each frame until it returns 0 */
+#define BN6_CS_SOUND          0x4D        /* cutscene: a sound (u16) */
 
 /* EvilSpirits and SoulWeapons: eight floors, Central Area 1-3, Seaside Area 1-3, the Underground's two */
 #define BN6_SPIRITS_ENTER     0x08143A39u /* BN6_MS_CALL in a floor's enter script: its spirits, its weapons, their palette and song 0x21 */
@@ -66,10 +76,67 @@
 #define BN6_GAZE_CHECK        0x0814585Du /* ... in their continuous scripts, the first of two */
 #define BN6_GAZE_SEEN         0x081458F1u /* ... the second */
 #define BN6_GAZE_OBJECT       0x24        /* the map-object handler that sweeps a tile's bracket about its HeelNavi */
+#define BN6_GAZE_MAPS         0x08145984u /* its two maps, a halfword each (the group, the number << 8), 0 ends: another map's here makes that map one */
+#define BN6_GAZE_LISTS        0x0814534Cu /* a pointer a map to its lookouts' pointers, 0 ends: eight each */
+#define BN6_GAZE_RECORD       0x40        /* a lookout's record: +0 tile (x, y: the world's / 32 + 128), +2 the way he looks first, */
+#define BN6_GAZE_FIRST_WAIT   0x04        /* ... u16: frames before he first turns */
+#define BN6_GAZE_WAYS         0x08        /* ... then 14 bytes a way he looks (0 world +x, 1 +y, 2 -x, 3 -y): a weight each for the way he turns to next, */
+#define BN6_GAZE_WAY          14          /* ... u16 frames before he turns on from it, one for each such way, and at +12 the tiles he sees (0 none; BN6's 1 to 4) */
+#define BN6_GAZE_OFFSETS      0x08145B58u /* how far a map's floor lies off the world's 32s, x and y a signed byte each, a pair a map */
+#define BN6_GAZE_EXITS        0x08145A30u /* a pointer a map to the ways out the enter call shuts, 8 bytes each, a 0 byte ends */
+#define BN6_GAZE_SPRITE       0x080AAF26u /* the instruction that names his sprite, list 6's: movs r2, #0x43 */
+#define BN6_GAZE_SEEN_AT1     0x080AB0E0u /* the scene his look starts after 20 frames on MegaMan, as the handler's two words name it: */
+#define BN6_GAZE_SEEN_AT2     0x080AB330u /* ... (BN6's 0x08094748: he turns, a mark over him, his shout, the battle) */
+#define BN6_GAZE_TOUCHED_AT1  0x080AB07Cu /* the scene a touch starts, as its two words name it: */
+#define BN6_GAZE_TOUCHED_AT2  0x080AB0E4u /* ... (BN6's 0x080947B7: EraseMan has deleted him) */
+#define BN6_GAZE_TOUCH_TEST   0x080AB038u /* the handler's test of who overlaps him: movs r1, #1; tst r0, r1; beq past the touch, r0 the kinds that do: 1 */
+                                          /* ... the spot 8 ahead of MegaMan as A is pressed (BN6's), 0x10000 MegaMan himself (docs/rom/field-games.md) */
+#define BN6_GAZE_TURN         0x08094871u /* a scene's call (BN6_CS_CALL): MegaMan turns to the lookout the scene was started with */
+#define BN6_GAZE_MARK         0x080948E1u /* ... a mark over that lookout (list 7's BN6_GAZE_MARK_SPRITE, compressed: the map loads it), its sound, his place in the list kept (u32 past the toolkit's 0x40, at +0x34) */
+#define BN6_GAZE_MARK_SPRITE  0x7C        /* "!!" in a yellow burst, one animation of 4 frames */
+#define BN6_GAZE_MARK_SOUND   0xA5
+#define BN6_GAZE_BLINK        0x080948ADu /* ... he blinks out, a burst over him */
+#define BN6_GAZE_STATE        0x02000000u /* the lookouts as they stand, BN6_GAZE_STANDS bytes each: +0 the way he looks in its low two bits, 0x40 MegaMan in it; */
+#define BN6_GAZE_STANDS       6
+#define BN6_GAZE_COUNT        2           /* ... u8: MegaMan's frames in his look, in a row: at 20 his scene starts, kept at 19 then */
+#define BN6_GAZE_SEES         19          /* ... as it stands while that scene runs */
+#define BN6_FLAG_GAZE_GONE    0x0D08      /* + his place in the list: he stands no more (the first map's 16) */
+#define BN6_FLAG_GAZE_DONE    0x0D04      /* set, the enter call leaves the first map alone */
+#define BN6_FLAG_GAZE_BATTLE  0x0D06      /* set by BN6's own scene: the enter call settles the battle it started */
 
 /* SlashMan's class: a vegetable cut by the keys on the band, before the time is up */
 #define BN6_COOK_ENTER        0x08144415u /* BN6_MS_CALL in the enter scripts of Green Area 1 and 2 and of the comp 8C:10 */
 #define BN6_COOK_PLACES       0x0814433Cu /* a pointer a map (8C:10, 92:0, 92:1) to its vegetables (list 7's 0x5B), 8 bytes each, FF ends: 3, 4 and 5 */
 #define BN6_COOK_TIMES        0x08144354u /* a pointer a map to three counts of frames (u32): what the clock starts from, then two under it */
+
+/* HeatMan's class: Kettles that stand on the floor, each an NPC who asks */
+#define BN6_KETTLE_SPRITE     0x4C        /* list 7's, compressed: a Kettle on its flame, animation 3 */
+#define BN6_KETTLE_BATTLE     0x0809A5F0u /* cutscene: the battle its Yes starts, the word 0x01FF0049 */
+#define BN6_FLAG_KETTLE_ASKED 0x063B      /* set by the Yes, the map's continuous script starts the battle */
+#define BN6_FLAG_KETTLE_WON   0x0659      /* set by the win: he stands no more */
+
+/* Robot Control Comp's firestorm: the floor reddens, embers show the side, rows of fire cross it */
+#define BN6_STORM_ENTER       0x08084CFDu /* BN6_MS_CALL in a floor's enter script: its steel cubes (handler 4) */
+#define BN6_STORM_RESUME      0x08084E85u /* ... on the way back into one mid-storm */
+#define BN6_STORM_CHECK       0x08084D2Du /* ... in its continuous script: a storm begins on a trigger tile, once each */
+#define BN6_STORM_COURSE      0x08084EB1u /* ... its course while BN6_FLAG_STORM stands */
+#define BN6_STORM_STATE       0x02013960u /* its state, kept over a battle at 0x02000AC0 */
+#define BN6_FLAG_STORM        0x04E9      /* a storm is on */
+
+/* The Aquarium Comp's escort: a lost FishPrgm follows, sharks (handler 7) carry it off */
+#define BN6_ESCORT_ENTER      0x08087EB9u /* BN6_MS_CALL in a floor's enter script */
+#define BN6_ESCORT_CHECK      0x08087F69u /* ... in its continuous script */
+#define BN6_FLAG_ESCORT       0x05F2      /* one is following */
+
+/* Mr. Weather Comp's storm: rain, seven colours to gather, a typhoon */
+#define BN6_WEATHER_ENTER     0x08091585u /* BN6_MS_CALL in a floor's enter script */
+#define BN6_WEATHER_CHECK     0x080915C5u /* ... in its continuous script */
+
+/* What overlaps what on the map: everything that can be met adds itself each frame */
+#define BN6_OVERLAPS          0x020081D0u /* 0x14 bytes each, 0x20 at most: s16 x, y, z, u8 radius, height; +8 what it is, +0xC what it meets, */
+#define BN6_OVERLAPS_COUNT    0x0200AC18u /* ... +0x10 where the kinds it met are written (docs/rom/field-games.md has the kinds) */
+
+/* A map object of BN6's own handlers: 0x080047B4 their table, 0x2F of them */
+#define BN6_OW_HANDLERS       0x080047B4u
 
 #endif

@@ -177,6 +177,9 @@ path; `pieces=32` to look at an area's arrow lane and ride it;
 1-5, on every normal layer but a guardian's, the first too, at a side
 path's end; `--talk battler:FRAME` opens his offer, and the debug log
 names where he stands: `battler K at X Y`, for `place`), and
+`game=K` (the area's game K on every layer that may play one: 1 the
+Undernet's lookouts; -1 none anywhere,
+[an area plays its own game](../game/field-games.md)), and
 `viruses=MASK` (the profile's BtlrCard held with the families of the
 mask's bits, a bit per AI index 1-29, beside Mettaur and Gunner:
 `viruses=0x10000` puts ErthDrgn on it, whose V1 with Mettaur wins Battler

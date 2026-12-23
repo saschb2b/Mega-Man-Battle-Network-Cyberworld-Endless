@@ -36,6 +36,7 @@ void extras_describe(FILE *f) {
 	glitch_describe(f);
 	echo_describe(f);
 	patrol_describe(f);
+	area_game_describe(f);
 	crosstalk_describe(f);
 	tourney_describe(f);
 	relay_describe(f);

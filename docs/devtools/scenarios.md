@@ -202,7 +202,9 @@ on every seed ([tools/play.py](play.md) has the steps):
   is a later one (`npc2`). A pad is stepped on, so `exit`, `return`,
   `teleport`, `gap`, `lane` and `path` put him on it (`exitside`: two
   panels off it), and `arena` on the guardian's way in, two panels short
-  of his arena, facing it. `--talk` runs a chat's script with no one walked up to;
+  of his arena, facing it. `lookout` is one of the Undernet's lookouts,
+  from behind, `watched` a panel of the line he keeps (`lookout2`,
+  `watched2` the second's). `--talk` runs a chat's script with no one walked up to;
   `by` and `press A` go through BN6's own check and the director's keys.
 - `hold AHEAD 40` holds the d-pad the way MegaMan faces: over Rush's
   back, onto an arrow lane, along an invisible path, wherever the seed
@@ -687,6 +689,7 @@ there are:
 | The state says | Where | Written by |
 | --- | --- | --- |
 | `echo` (none, trace, near, together, stop, step or core), `echosteps` (samples kept), `echosignal` (none, broken, heard, lost, front on an old checkpoint or ground), `echoescorts` (the two possible escorts), `echovoice` (none, recorded or live on the arrival pages), `echoface` (normal or copy for the current speaker), `lastloss`, `lasthp` and `lastmax` (the lost battle's depth, last HP and maximum), `rescue` (none, offer, missed, taken, sent, saved, beyond, due, returned or freed), `loan` (HP still out), `ambush` (waiting, empty, rift, dark, host, clear or release) and `ambushbody` (the actual combatant) | [The last command](../game/progression/structure.md#the-last-command) on the main path | `director_echo.c` through `extras_describe.c` |
+| `areagame none` or `lookouts` ([an area plays its own game](../game/field-games.md)); with lookouts `lookout N at X Y keeps D R` (his line's way and its panels), `looks D seen F` (where he looks now, MegaMan's frames in it) and `there` or `gone`, `lookouts N`, `lookoutsgone N`; in a battle one began `battle lookout` (he saw MegaMan) or `battle ambush` | a layer | `area_game_describe`, `src/director/area_game.c`; `battle_state.c` |
 | `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none` (the Undernet's row at the layer's exit pad), `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
 | `glitchwarp here` or `none` (the Glitch layer's row at the layer's exit pad); on a Glitch layer `glitchstage N` (0-4), `glitchsignal N` (the strength by stage and distance from the copy, 0-100, zero once settled), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
 | `bracket none` (no tournament on this layer), `waiting` (its Mr.Prog stands, not entered), `asking` (his question open), `study` (its projector checked: BN4's bracket shown, nothing entered), `entered` (the Yes, the run being saved), `screen` (BN4's, off the map), `round` (one under way: its card, its battle), `won` or `lost`; `round N` (3 the final, 4 all won), `roundfoe NAME`, `rank N` (0 The Den Battle Tournament to 3 the Free Tournament), `tourneyswon N` (the run's), in a round's battle `roundhp N`; a battle's `battle tourney` | a layer | `tourney_describe`, `tourney.c`; `battle_state.c` |

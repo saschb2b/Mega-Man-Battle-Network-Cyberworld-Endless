@@ -128,7 +128,7 @@ MANY = {
         ('do', 'press B; wait 4'), ('expect', 'ways=up'),      # taken: B leaves it no more
         ('until', 'ways=none', 80),
         ('until', 'layer=5', 900), ('expect', 'sidelayer=undernet'),
-        ('until', 'card=area', 600), ('expect', 'cardsays~Act 2'), ('expect', 'cardsays~Tough viruses,better data'),
+        ('until', 'card=area', 600), ('expect', 'cardsays~Act 2'), ('expect', 'cardsays~Lookouts,better data'),
     ]),
     # ... and a second A cuts it short
     'way-taken-cut-short': dict(START=FORK, STEPS=ARRIVE + PANEL + [

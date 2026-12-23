@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "net_games.h"
+
 #define MAP_W 64
 #define MAP_H 64
 #define MAX_OBJS 64
@@ -201,6 +203,7 @@ typedef struct {
 	int arrive_side;   /* the side of the screen MegaMan arrives at (SIDE_*, issue #106) */
 	int arrive_face;   /* ... and the way he faces there, BN6's (0-7, UP first): along the way on */
 	bool dark;         /* a dark layer (docs/game/liberation/): its floor flat and bare, a liberation's board */
+	LayerGame game;    /* the game its floor plays (net_games.h), its pieces where they stand */
 } Layer;
 
 /* The sides of the screen a layer's arrival lies at (docs/world/level-design/arrivals.md,
