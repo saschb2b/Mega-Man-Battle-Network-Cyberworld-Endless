@@ -193,14 +193,17 @@ static void steps_aside(int16_t off[MAP_H][MAP_W]) {
 	}
 }
 
-/* Whether something of the game's may lie on panel (x, y): nothing else on
- * it or beside it, no stair, off every round */
-static bool lies(int x, int y) {
+/* Whether something of the game's, a `what`, may lie on panel (x, y):
+ * nothing else on it or beside it, no stair, off every round, and `apart`
+ * panels from the other of its kind */
+static bool lies(int x, int y, int what, int apart) {
 	if (!open[y][x] || !ng_cell_free(x, y)) return false;
 	for (int i = 0; i < layer.nobj; ++i)
 		if (abs((int)layer.obj[i].x - x) <= 1 && abs((int)layer.obj[i].y - y) <= 1) return false;
-	for (int i = 0; i < layer.game.n; ++i)
-		if (layer.game.spot[i].what != SKY_ROUND && abs(layer.game.spot[i].x - x) + abs(layer.game.spot[i].y - y) < 4) return false;
+	for (int i = 0; i < layer.game.n; ++i) {
+		const GameSpot *p = &layer.game.spot[i];
+		if (p->what != SKY_ROUND && abs(p->x - x) + abs(p->y - y) < (p->what == what ? apart : 4)) return false;
+	}
 	return true;
 }
 
@@ -211,32 +214,40 @@ static int sides(int x, int y) {
 	return n;
 }
 
-/* The best place for a battery or a switch between `from` and `to` panels
- * of walk from the arrival, `least` to `most` steps off the way; its score */
-static int best_place(GameSpot *at, int16_t off[MAP_H][MAP_W], int from, int to, int least, int most) {
+/* Where a battery or a switch may go: `from` to `to` panels of walk from
+ * the arrival, `least` to `most` steps off the way, `apart` from the other */
+typedef struct { int from, to, least, most, apart; } Where;
+
+/* The best place there for *at, false where there is none */
+static bool best_place(GameSpot *at, int16_t off[MAP_H][MAP_W], const Where *w) {
 	int best = 0;
 	for (int y = 1; y < MAP_H - 1; ++y)
 		for (int x = 1; x < MAP_W - 1; ++x) {
-			if (ng_walk[y][x] < from || ng_walk[y][x] >= to || off[y][x] < least || off[y][x] > most || !lies(x, y)) continue;
+			if (ng_walk[y][x] < w->from || ng_walk[y][x] >= w->to || off[y][x] < w->least || off[y][x] > w->most || !lies(x, y, at->what, w->apart)) continue;
 			int score = 1 + rng_range(0, 3) + (at->what == SKY_BATTERY ? 3 * (off[y][x] > FAR ? FAR : off[y][x]) : 4 * sides(x, y));
 			if (score <= best) continue;
 			best = score;
 			at->x = (uint8_t)x;
 			at->y = (uint8_t)y;
 		}
-	return best;
+	return best > 0;
 }
 
 /* A battery there, a few steps off the way, or a switch on it. Where the
  * rounds have left it no such place, one farther along or back, and then
- * one nearer the way, or a step or two off it. */
+ * one nearer the way, or a step or two off it. The second battery lies
+ * beside the first before there is none; two switches on one view are one
+ * too many. */
 static void place_power(int what, int16_t off[MAP_H][MAP_W], int from, int to) {
-	static const uint8_t steps[][3] = { { 0, ASIDE, 0 }, { 8, ASIDE, 0 }, { 8, 1, 1 }, { 255, 0, 2 } };   /* (how much farther, a battery's least steps, a switch's most) */
+	static const struct { uint8_t farther, least, most, apart; } steps[] = {   /* (a battery's least steps, a switch's most) */
+		{ 0, ASIDE, 0, 10 }, { 8, ASIDE, 0, 10 }, { 8, 1, 1, 8 }, { 255, 0, 2, 8 }, { 255, 0, 2, 4 },
+	};
+	bool battery = what == SKY_BATTERY;
 	GameSpot at = { .what = (uint8_t)what };
-	for (int i = 0; i < 4; ++i) {
-		int back = from - steps[i][0] < TRAFFIC_QUIET ? TRAFFIC_QUIET : from - steps[i][0];
-		bool battery = what == SKY_BATTERY;
-		if (!best_place(&at, off, back, to + steps[i][0], battery ? steps[i][1] : 0, battery ? MAP_W * MAP_H : steps[i][2])) continue;
+	for (int i = 0; i < (battery ? 5 : 4); ++i) {
+		int back = from - steps[i].farther;
+		Where w = { back < TRAFFIC_QUIET ? TRAFFIC_QUIET : back, to + steps[i].farther, battery ? steps[i].least : 0, battery ? MAP_W * MAP_H : steps[i].most, steps[i].apart };
+		if (!best_place(&at, off, &w)) continue;
 		layer.game.spot[layer.game.n++] = at;
 		return;
 	}

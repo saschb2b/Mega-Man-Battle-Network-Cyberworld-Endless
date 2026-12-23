@@ -33,11 +33,14 @@ enum {
 typedef struct { uint8_t x, y, dir, reach[4], what; } GameSpot;
 /* `what` one of Sky's is: a Navi on his round, a cyberbattery, a floor switch */
 enum { SKY_ROUND, SKY_BATTERY, SKY_SWITCH };
-typedef struct { int kind, n, level; GameSpot spot[GAME_SPOTS]; } LayerGame;   /* (level: how far it goes, net_games.c's game_level) */
+typedef struct { int kind, n, level; GameSpot spot[GAME_SPOTS]; } LayerGame;   /* (level: how far it goes, layer_game_level) */
 
 /* The game of a layer of kind `kind` (LAYER_*) in area `biome`, GAME_NONE
  * most often: nothing on an act's guardian's layer. */
 int layer_game(int depth, int biome, int kind);
+/* ... and how far it goes there: gentle (0) on an act's first layer, in
+ * full (1) on its second, on a risked one in its place and on a trip back */
+int layer_game_level(int depth, int kind);
 /* ... as the state's words and the atlas name it */
 const char *layer_game_name(int game);
 /* (dev: --dev game=K) game K on every layer that can hold it, -1 none anywhere, 0 the run's own */

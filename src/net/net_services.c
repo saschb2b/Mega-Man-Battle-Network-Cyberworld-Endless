@@ -94,7 +94,7 @@ unsigned layer_holds(uint32_t seed, int depth, int biome, int kind) {
 	static const unsigned games[GAME_KINDS] = { [GAME_LOOKOUTS] = HOLDS_LOOKOUTS, [GAME_KITCHEN] = HOLDS_KITCHEN, [GAME_FIRESTORM] = HOLDS_FIRE, [GAME_BLACKOUT] = HOLDS_BLACKOUT };
 	unsigned game = games[layer_game(depth, biome, kind)];
 	if (game == HOLDS_KITCHEN && !s.heal) game = 0;   /* (in place of his patch) */
-	if (game == HOLDS_BLACKOUT && !layer_in_act(depth)) game = HOLDS_PATROLS;
+	if (game == HOLDS_BLACKOUT && !layer_game_level(depth, kind)) game = HOLDS_PATROLS;
 	return game | (s.shop ? HOLDS_DEALER : 0u) | (s.heal ? HOLDS_HEAL : 0u) | (s.trader ? HOLDS_TRADER : 0u) |
 		(s.programs ? HOLDS_PROGRAMS : 0u) | (s.bugtrader ? HOLDS_BUGTRADER : 0u) | (s.challenge ? HOLDS_SERVER : 0u) |
 		(s.duel ? HOLDS_DUEL : 0u) | (s.navi_gate || s.vault || s.official ? HOLDS_GATE : 0u) |

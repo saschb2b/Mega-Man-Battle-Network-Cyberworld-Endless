@@ -1,6 +1,6 @@
 /* What the areas' games share in the director, a file each beside
  * area_game.c: area_lookouts.c, area_storm.c and its embers_draw.c,
- * area_blackout.c and its blackout_draw.c. */
+ * area_blackout.c and its blackout_draw.c, and area_picture.c under both. */
 #ifndef CW_AREA_PARTS_H
 #define CW_AREA_PARTS_H
 
@@ -43,8 +43,11 @@ void area_dark_begin(void);
 int area_dark_since(void);
 bool area_dark_turns(int frame);
 void area_dark_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud);
-/* Whether the core's picture shows the world at its `pixel`, and not text
- * or MegaMan's HP (embers_draw.c) */
-bool area_world_at(uint32_t pixel, int x, int y);
+/* What lies over the world in the core's picture `tags`, its text, MegaMan's
+ * HP, the blackout's gauge, an open box (`chat`): found once a frame,
+ * `fades` while BN6 fades it and no colour is its own; and then 1 for each
+ * of row y's pixels [from, to) that has any of it (area_picture.c) */
+void area_world_find(const uint32_t *tags, bool chat, bool fades);
+void area_world_row(const uint32_t *tags, int y, int from, int to, uint8_t *over);
 
 #endif

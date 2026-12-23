@@ -255,18 +255,18 @@ bool blackout_dark(void) {
 	return layer.game.kind == GAME_BLACKOUT && blackout_power() == BLACKOUT_OUT && !switch_down();
 }
 
-int blackout_light(void) {
+static int light_size(void) {
 	int size = emu_read8(BN6_BLACKOUT_LIGHT);
 	return size > BLACKOUT_WHOLE ? BLACKOUT_WHOLE : size < 1 ? 1 : size;
 }
 
 int blackout_reach(void) {
 	static const uint8_t reach[BLACKOUT_WHOLE] = { 36, 50, 66, 84, 104 };
-	return reach[blackout_light() - 1];
+	return reach[light_size() - 1];
 }
 
 void blackout_dim(void) {
-	int size = blackout_light();
+	int size = light_size();
 	if (size > 1 && !cross_trick(GAME_BLACKOUT)) emu_write8(BN6_BLACKOUT_LIGHT, (uint8_t)(size - 1));
 }
 
@@ -324,5 +324,5 @@ void blackout_describe(FILE *f) {
 	}
 	fprintf(f, "walkers %d\nwalkersgone %d\nbatteries %d\nbatteriestaken %d\n", count_of(SKY_ROUND), away, count_of(SKY_BATTERY), taken);
 	static const char *const states[] = { "on", "out", "back" };
-	fprintf(f, "power %s\nswitched %s\nlight %d\n", states[blackout_power()], switch_down() ? "yes" : "no", blackout_light());
+	fprintf(f, "power %s\nswitched %s\nlight %d\n", states[blackout_power()], switch_down() ? "yes" : "no", light_size());
 }

@@ -1133,6 +1133,7 @@ bracket on the floor is his look. Stay in it too long and he comes at
 you. Go through while he looks away, or walk up to him from any other
 side: the battle is the same, but part of his ground is yours. He's gone
 after it. A SneakRun hides you from all of them for as long as it lasts.
+Stand still with the map open and nobody comes. Walk on under it and they do.
 With EraseCross or DustCross, press A right beside one: he's gone, and
 there is no battle.
 
@@ -1141,6 +1142,16 @@ floor turns red and embers fly in from one side: the flames come from
 there. Get to the other side of the cube and stay behind it until the
 floor is itself again. A flame takes a little of your HP and the fire is
 over. Each cube has one. HeatCross and SpoutCross walk right through.
+
+Sky Area has no random battles either. HeelNavis walk their rounds
+there, the same way every time. Watch one go by and step in behind him,
+or run into his back and part of his ground is yours. On the act's
+second layer the lights go out. You see what's near MegaMan and whatever
+shines by itself: lanterns, pads, the Net Dealer, cyberbatteries. Bump
+into a HeelNavi and your light shrinks. A battery fills it, and the
+second one brings the power back. Stand on a floor switch and you see
+everything until you step off. With ElecCross or TenguCross your light
+stays full.
 
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
@@ -1430,9 +1441,10 @@ Navis and viruses in BN6's net), Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
-and Area games (the Undernet's lookouts, Green's vegetables and Robot
-Control's fire; off, the first has random battles, the second a Recovery
-Mr. Prog's patch and the third a quiet floor, like any other area). A run keeps what it was started with, counts for
+and Area games (the Undernet's lookouts, Green's vegetables, Robot
+Control's fire and Sky's patrols; off, the first and the last have random
+battles, the second a Recovery Mr. Prog's patch and the third a quiet
+floor, like any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on

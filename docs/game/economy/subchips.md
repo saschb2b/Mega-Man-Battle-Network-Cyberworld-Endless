@@ -151,7 +151,8 @@ chip in [Red Data](../../world/level-design/red-data.md).
 **SneakRun.** Since 23 December 2026 it has a use of its own: on [the
 Undernet's layers](../field-games.md#the-undernets-lookouts) no lookout
 sees MegaMan while its walk lasts, 6,000 frames, about three layers. Its
-panel says so. The proposal below is for the other layers and stands. After the layer's [required battle](../progression/structure.md),
+panel says so. In [Sky](../field-games.md#lights-out) no patrol hears him,
+and whoever walks into him is the one surprised. The proposal below is for the other layers and stands. After the layer's [required battle](../progression/structure.md),
 let it cancel the next optional random encounter on that layer. The
 player gives up the potential battle reward. Spend it only on an actual skip.
 Leaving disarms it. No effect on scripted fights, challenges, boards,

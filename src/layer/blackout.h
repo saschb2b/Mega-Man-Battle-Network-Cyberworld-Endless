@@ -64,11 +64,10 @@ void blackout_out(void);
 /* Whether MegaMan has his own light alone: the power is out and he stands
  * on no switch */
 bool blackout_dark(void);
-/* How wide that is, 1 to BLACKOUT_WHOLE, and how far it reaches on the
- * screen, in pixels (BN6's own five reach 28 to 66); and a size less of it,
- * never the last. With the Cross for it (cross_tricks.h) it is whole from
- * the first and stays so. */
-int blackout_light(void);
+/* How far that reaches on the screen, in pixels, in its BLACKOUT_WHOLE
+ * sizes (BN6's own five reach 28 to 66); and a size less of it, never the
+ * last. With the Cross for it (cross_tricks.h) it is whole from the first
+ * and stays so. */
 int blackout_reach(void);
 void blackout_dim(void);
 

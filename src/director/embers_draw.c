@@ -8,7 +8,6 @@
 #include "bn6.h"
 #include "bn6_field_games.h"
 #include "bytes.h"
-#include "chat_box.h"
 #include "director_state.h"
 #include "emu.h"
 #include "firestorm.h"
@@ -21,8 +20,6 @@
 
 enum { SPARKS = 32, TILE = 8, TILE_BYTES = 32, TILES = 6, LOOKS = 8, LOOK_FRAMES = 10 };
 enum { FIRST = 0xD260 };          /* the screen entry of the first tile, the empty one */
-enum { HP_W = 46, HP_H = 17 };    /* MegaMan's HP, in the corner */
-enum { NAME_X = 144, NAME_Y = 144, NAME_WHITE = 0x7BFE, NAME_GREY = 0x2928 };
 
 /* as the last frame left them, for the drawing: it reads nothing of the game's */
 static struct {
@@ -37,15 +34,6 @@ void area_embers_update(void) {
 	air.u = emu_read16(GBA_BG1HOFS);
 	air.v = emu_read16(GBA_BG1VOFS);
 	air.frame = D.frame;
-}
-
-bool area_world_at(uint32_t pixel, int x, int y) {
-	unsigned of = pixel >> 24;
-	if (((of & 0x08) && !(of >> 4 & 3)) || (x < HP_W && y < HP_H)) return false;
-	/* (the layer's name at the bottom right loses its tag where a backdrop shines
-	 * through under it, and gpSP has none: its letters by their two colours) */
-	int c = picture_five_bits(pixel);
-	return x < NAME_X || y < NAME_Y || (of && of != 0xFF) || (c != NAME_WHITE && c != NAME_GREY);
 }
 
 static uint32_t mix(uint32_t under, uint32_t over, int strength) {
@@ -63,18 +51,23 @@ void area_embers_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
 	const uint8_t *tiles = R.data + rom_off(BN6_EMBERS_TILES);
 	uint32_t colour[16];
 	for (int i = 0; i < 16; ++i) colour[i] = gba_shown(get16(R.data + rom_off(BN6_EMBERS_COLOURS) + 2 * i));
+	area_world_find(tags, false, false);
 	/* (a wind that rises: BN6 speeds them up as they go) */
 	int gone = air.e.flown + air.e.flown * air.e.flown / 80, u = air.e.right * gone - air.u, v = air.e.down * gone / 2 - air.v;
 	for (int k = 0; k < SPARKS * SPARKS; ++k) {
 		int tile = get16(look + 2 * k) - FIRST;
 		if (tile <= 0 || tile >= TILES || (LEAN_FEW_SPARKS && (k ^ k / SPARKS) & 1)) continue;
 		int left = ((k % SPARKS * TILE + u + TILE) & 255) - TILE, top = ((k / SPARKS * TILE + v + TILE) & 255) - TILE;
-		for (int i = 0; i < TILE * TILE; ++i) {
-			int x = left + i % TILE, y = top + i / TILE, at = y * EMU_W + x;
-			int c = tiles[tile * TILE_BYTES + i / 2] >> (i & 1) * 4 & 15;
-			if (!c || (unsigned)x >= EMU_W || (unsigned)y >= EMU_H || !area_world_at(tags[at], x, y)) continue;
-			px[at] = mix(px[at], colour[c], air.e.strength);
-			if (hud) hud[at] = 1;
+		int from = left < 0 ? 0 : left, to = left + TILE > EMU_W ? EMU_W : left + TILE;
+		for (int y = top < 0 ? 0 : top; from < to && y < top + TILE && y < EMU_H; ++y) {
+			uint8_t over[TILE];
+			area_world_row(tags, y, from, to, over);
+			for (int x = from; x < to; ++x) {
+				int i = (y - top) * TILE + x - left, c = tiles[tile * TILE_BYTES + i / 2] >> (i & 1) * 4 & 15, at = y * EMU_W + x;
+				if (!c || over[x - from]) continue;
+				px[at] = mix(px[at], colour[c], air.e.strength);
+				if (hud) hud[at] = 1;
+			}
 		}
 	}
 }

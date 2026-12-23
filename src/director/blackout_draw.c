@@ -2,7 +2,7 @@
  * out): black but for the light MegaMan carries and whatever shines by
  * itself. BN6 draws its own as one circle round MegaMan, and this one has a
  * light for each lantern, battery and pad, so it is put into the frame,
- * under the text, the HP and BN6's own gauge of it, a bulb and five cells. */
+ * under the text, the HP and BN6's own gauge of it (area_picture.c). */
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,10 +11,10 @@
 #include "blackout.h"
 #include "bn6.h"
 #include "bn6_fields.h"
-#include "chat_box.h"
 #include "director_see.h"
 #include "director_state.h"
 #include "emu.h"
+#include "map_label.h"
 #include "net.h"
 
 #define GBA_BG1HOFS 0x04000014u
@@ -22,8 +22,7 @@
 #define GBA_MOSAIC  0x0400004Cu
 
 enum { DARK, EDGE, LIT };                      /* a pixel's light */
-enum { RIM = 4, GROWS = 2, CHEST = 9 };        /* the edge's width; how fast MegaMan's light changes, in pixels a frame; its middle over his feet */
-enum { INK = 0x0C63 };                         /* the gauge's outline (picture_five_bits) */
+enum { RIM = 4, GROWS = 2, CHEST = 11 };       /* the edge's width; how fast MegaMan's light changes, in pixels a frame; its middle over his feet */
 
 /* as the last frame left it, for the drawing: it reads nothing of the game's */
 static struct {
@@ -65,11 +64,14 @@ static bool settled(void) {
 static int unwrap(int v, int near) { return near + ((v - near) % 256 + 256 + 128) % 256 - 128; }
 
 static void see_lights(void) {
-	int px = seen.px, py = seen.py, pz = bn6_player_z(), to = blackout_reach();
-	dark.u = unwrap(emu_read16(GBA_BG1HOFS), px + py);
-	dark.v = unwrap(emu_read16(GBA_BG1VOFS), (py - px) / 2 - pz);
-	dark.x = EMU_W / 2 + px + py - dark.u;
-	dark.y = EMU_H / 2 + (py - px) / 2 - pz - dark.v - CHEST;
+	int to = blackout_reach(), eye[3] = { seen.px, seen.py, bn6_player_z() };
+	/* (MegaMan's by the camera BN6 has now. The floor in the picture is a
+	 * frame behind both, so whatever stands on it goes by the scroll it was drawn with.) */
+	map_label_camera(eye);
+	map_label_floor(seen.px, seen.py, bn6_player_z(), eye, &dark.x, &dark.y);
+	dark.y -= CHEST;
+	dark.u = unwrap(emu_read16(GBA_BG1HOFS), eye[0] + eye[1]);
+	dark.v = unwrap(emu_read16(GBA_BG1VOFS), (eye[1] - eye[0]) / 2 - eye[2]);
 	if (!dark.reach || abs(to - dark.reach) <= GROWS) dark.reach = to;
 	else dark.reach += to > dark.reach ? GROWS : -GROWS;
 	dark.n = blackout_lamps(dark.lamp);
@@ -111,42 +113,13 @@ static void shine(uint8_t *row, int at, int x, int y, int reach) {
 	}
 }
 
-/* BN6's gauge in the other corner: a row's first pixel and its last from
- * GAUGE_Y on, and whether the picture has it (it goes with the HP while a
- * scene or a box is up) */
-enum { GAUGE_Y = 2, GAUGE_ROWS = 22 };
-static const uint8_t gauge[GAUGE_ROWS][2] = {
-	{ 181, 184 }, { 179, 186 }, { 177, 188 }, { 177, 188 }, { 176, 189 }, { 176, 189 }, { 175, 190 }, { 175, 190 },
-	{ 175, 234 }, { 175, 234 }, { 176, 237 }, { 176, 237 }, { 177, 237 }, { 177, 237 }, { 179, 237 }, { 179, 237 },
-	{ 179, 237 }, { 179, 237 }, { 179, 237 }, { 179, 237 }, { 180, 234 }, { 181, 234 },
-};
-
-static bool gauge_shown(const uint32_t *v) {
-	static const uint8_t ink[4][2] = { { 182, 2 }, { 210, 10 }, { 237, 16 }, { 210, 23 } };
-	for (int i = 0; i < 4; ++i) if (picture_five_bits(v[ink[i][1] * EMU_W + ink[i][0]]) != INK) return false;
-	return true;
-}
-
-static bool on_gauge(int x, int y) {
-	return (unsigned)(y - GAUGE_Y) < GAUGE_ROWS && x >= gauge[y - GAUGE_Y][0] && x <= gauge[y - GAUGE_Y][1];
-}
-
-/* A pixel of the world as dark as `light` leaves it, under BN6's fade */
-static uint32_t dimmed(uint32_t c, int light) {
-	uint32_t out = c & 0xFF000000u;
-	for (int k = 0; k < 24; k += 8) {
-		int from = light == EDGE ? (int)(c >> k & 255) / 2 : 0;
-		out |= (uint32_t)(from + (light == EDGE ? 127 : 255) * dark.white / 256) << k;
-	}
-	return out;
-}
-
 void area_dark_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
 	if (!dark.on) return;
-	chat_box_find(tags, dark.chat);
-	bool gauged = dark.fades || gauge_shown(tags);
+	area_world_find(tags, dark.chat, dark.fades);
+	/* (a picture that fades to white has a dark as white as the rest) */
+	const uint32_t veil = 0x010101u * (uint32_t)(255 * dark.white / 256), half = 0x010101u * (uint32_t)(127 * dark.white / 256);
 	for (int y = 0; y < EMU_H; ++y) {
-		uint8_t row[EMU_W];
+		uint8_t row[EMU_W], over[EMU_W];
 		memset(row, DARK, sizeof row);
 		int of = y - y % dark.block;
 		shine(row, of, dark.x, dark.y, dark.reach);
@@ -154,13 +127,13 @@ void area_dark_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
 			const Lamp *l = &dark.lamp[i];
 			shine(row, of, EMU_W / 2 + l->x + l->y - dark.u + l->aside, EMU_H / 2 + (l->y - l->x) / 2 - l->z - dark.v - l->up, l->reach);
 		}
-		bool boxed = chat_box_row(y);
-		for (int x = 0; x < EMU_W; ++x) {
-			int at = y * EMU_W + x, light = row[x - x % dark.block];
-			if (light == LIT || !area_world_at(tags[at], x, y) || (gauged && on_gauge(x, y)) || (boxed && chat_box_has(tags[at], x, y))) continue;
-			px[at] = dimmed(px[at], light);
+		for (int x = 0; dark.block > 1 && x < EMU_W; ++x) row[x] = row[x - x % dark.block];
+		area_world_row(tags, y, 0, EMU_W, over);
+		for (int x = 0, at = y * EMU_W; x < EMU_W; ++x, ++at) {
+			if (row[x] == LIT || over[x]) continue;
+			px[at] = (px[at] & 0xFF000000u) | (row[x] == EDGE ? (px[at] >> 1 & 0x7F7F7Fu) + half : veil);
 			/* (voxel mode's world has no half: every other pixel of the edge) */
-			if (hud && (light == DARK || ((x ^ y) & 1))) hud[at] = 1;
+			if (hud && (row[x] == DARK || ((x ^ y) & 1))) hud[at] = 1;
 		}
 	}
 }

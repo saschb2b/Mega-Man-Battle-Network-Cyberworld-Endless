@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-24",
+  "name": "Sky Area 1's dark on another floor",
+  "result": "The class' enter call finds its map in 0x08144D78 and takes the batteries, patrols, switches and exits from a table each. With a layer's map written over Sky Area 1's and four lists of the engine's own, patrols, batteries and switches stood and worked on 0x94:1 and 0x90:0, meetings, the gauge and the light's five sizes with them. Coming back from a battle it put beaten patrols at their start again until the reset at 0x08144C10 was two nops.",
+  "meaning": "Only the lists belong to Sky's floor. The rounds are programs in RAM, so each layer writes its own.",
+  "link": "../rom/field-games.md"
+}

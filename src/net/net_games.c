@@ -50,17 +50,12 @@ int layer_game(int depth, int biome, int kind) {
 	return held_back(game, depth) ? GAME_NONE : game;
 }
 
-/* How far the game goes on this layer: gentle (0) on an act's first layer,
- * in full (1) on its second, on a risked one in its place and on a trip
- * back. */
-static int game_level(int depth, int kind) {
-	return kind != LAYER_NORMAL || layer_in_act(depth) > 0;
-}
+int layer_game_level(int depth, int kind) { return kind != LAYER_NORMAL || layer_in_act(depth) > 0; }
 
 void ng_place_game(uint32_t seed, int depth, int biome, int kind) {
 	layer.game.kind = GAME_NONE;
 	layer.game.n = 0;
-	layer.game.level = game_level(depth, kind);
+	layer.game.level = layer_game_level(depth, kind);
 	int game = layer.dark ? GAME_NONE : layer_game(depth, biome, kind);
 	if (!game) return;
 	uint32_t before = rng_state();
