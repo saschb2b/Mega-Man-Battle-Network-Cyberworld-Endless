@@ -6651,6 +6651,8 @@ static void test_xtext(void) {
 	/* (its room kept: the DS mark's two letters at its end, one of them) */
 	const uint8_t ds[] = { 0x0B, 0x9F };
 	CHECK(xrom_text_bn6(XROM_BN5_DS_US, ds, sizeof ds, out, 2) == 2 && out[1] == 0x0E, "xtext: the room for its text kept");
+	/* (Lan's name in kanji, 0x37 and 0x38 in the Japanese build, the only two among its kana: 0x3A on in the USA one) */
+	CHECK(rom_codes("\u71B1\u6597", out, sizeof out) == 2 && out[0] == 0x71 && out[1] == 0x72, "xtext: Lan's name in kanji (%02X %02X)", out[0], out[1]);
 	/* (BN6's own text, and another game's that spells as BN6's: as it is) */
 	CHECK(xrom_text_bn6(XROM_COUNT, kana, sizeof kana, out, sizeof out) == 5 && out[0] == 0x40, "xtext: text of no game BN6's numbers differ from");
 }
