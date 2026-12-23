@@ -752,13 +752,17 @@ static SyncRun sync_run(unsigned offset, const unsigned half[2], unsigned delay,
 }
 
 static void sync(void) {
-	/* the target: the round trip's ticks and one */
+	/* the lag a game holds itself at: its least round trip's ticks (six in 100 ms) and one */
 	ArenaSync s;
+	int lead;
 	arena_sync_init(&s);
 	arena_sync_rtt(&s, 100);
 	arena_sync_rtt(&s, 0);
 	arena_sync_rtt(&s, 120);
-	assert(s.rtt_ms == 100 && arena_sync_target(&s) == 7);
+	for (int i = 0; i < 60; ++i) arena_sync_arrived(&s, 7);
+	assert(s.rtt_ms == 100 && arena_sync_lead(&s, &lead) && lead < ARENA_SYNC_EVEN);
+	for (int i = 0; i < 60; ++i) arena_sync_arrived(&s, 8);
+	assert(arena_sync_lead(&s, &lead) && lead == ARENA_SYNC_EVEN);
 	/* no hold before a second's keys are judged, nor without a round trip */
 	ArenaSync none;
 	arena_sync_init(&none);
@@ -802,7 +806,7 @@ static void sync(void) {
 		if (arena_sync_hold(&s, true, 0)) at[held++ & 7] = w;
 		else if (w > 60) arena_sync_arrived(&s, 7);
 	}
-	int lag, lead;
+	int lag;
 	assert(held == 3 && at[1] - at[0] == ARENA_SYNC_SPREAD && arena_sync_lead(&s, &lead) && lead < ARENA_SYNC_EVEN);
 	/* ... and once it knows them, he is taken at his word */
 	for (uint32_t w = 0; w < 200; ++w) arena_sync_hold(&s, true, 0);

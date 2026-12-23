@@ -72,9 +72,6 @@ void arena_sync_init(ArenaSync *s);
 void arena_sync_rtt(ArenaSync *s, uint32_t ms);
 /* a key of the other player's come, `lag` ticks after the tick it was sampled on, by my clock */
 void arena_sync_arrived(ArenaSync *s, int32_t lag);
-/* the lag the game holds itself at: ticks of its least round trip, and one
- * for the tick a key waits to be taken */
-unsigned arena_sync_target(const ArenaSync *s);
 /* how far I lead, in ticks of lag: ARENA_SYNC_EVEN and I hold; false while it cannot be told */
 bool arena_sync_lead(const ArenaSync *s, int *lead);
 /* a tick begun: true where it is held (my clock waits a tick); `quiet`
