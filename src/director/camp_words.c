@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 
+#include "camp.h"
 #include "run.h"
 #include "save.h"
 #include "season.h"
@@ -29,7 +30,7 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_ALL_DARK] = "@F The whole city's dark...",
 	[SAY_TOOK_HIM] = "@S ...It took them both.",
 	[SAY_GET_BACK] = "@D? We'll get him back.|" "@S How!? It'll copy anyone we send!",
-	[SAY_SAME_NAME] = "@F L.Hikari... L.Hikari...|" "@F It's the same name every time!|" "@S Hikari!? Doctor,who is that?",
+	[SAY_SAME_NAME] = "@F L.Hikari... L.Hikari...|" "@F It's the same name every time!|" "@S Hikari!? Doctor,is that YOU?",
 	[SAY_MY_SON] = "@D? ...My son. He's in sixth grade.|" "@S SIXTH GRADE!?",
 	[SAY_HIS_NAVI] = "@F But it'll copy his Navi,too!",
 	/* (as the man had to; the crew asks it for him in SAY_BOTH_BACKUPS) */
@@ -56,6 +57,7 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_CHAUD] = "@D? Chaud? It's Dr.Hikari.|" "@C ...ProtoMan's already on his way.|" "@D? Don't tell Lan I asked.|" "@C I wasn't going to.",
 
 	[SAY_GO_HOME] = "@F Go home,Doctor. I'll call you.|" "@D+ ...Five more minutes.",
+	/* (his first word that very morning, on a run that has come this far in a day: camp_line) */
 	[SAY_YESTERDAY] = "@F You said that yesterday.",
 	[SAY_ONE_NIGHT] = "@D? A whole area took it one night...",
 	[SAY_ALL_DAY] = "@D? This one's taken it all day.",
@@ -94,11 +96,24 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_WHEN_SURE] = "@D~ ...When I'm sure.",
 	[SAY_SECOND_MOVES] = "@S The second one's moving!|" "@F Is it running away?",
 	[SAY_LOOKING] = "@D? ...No. He's looking for someone.",
-	[SAY_THEN_WHAT] = "@F It's not copying anymore.|" "@S Then what's it doing?",
+
+	[SAY_ALREADY] = "@F He's down,Doctor!|" "@D! The backup!|" "@S It's already running!",
+	/* (SAY_STANDS by whether they have seen the second signal: camp_line) */
+	[SAY_WHAT_FOR] = "@S What's he doing there?",
 	[SAY_CALLING] = "@D? ...Calling.",
 	/* (the question Lan never has to ask: SAY_WONT_ASK) */
 	[SAY_BOTH_BACKUPS] = "@D? Get the backup ready.|" "@S ...Which one's Lan's?",
 	[SAY_BOTH_HOME] = "@D+ ...Both. They're both coming home.",
+
+	[SAY_AT_LANS] = "@F Both signals are at Lan's,Doctor!|" "@S BOTH of them!?",
+	[SAY_HERE_HE_COMES] = "@L Dad! Here he comes!",
+	/* (BN6's: a machine a Navi can walk about in) */
+	[SAY_A_BODY] = "@S A CopyBot?|" "@D+ He'll need a body.",
+	[SAY_HEAVY] = "@E Whoa!|" "@E ...Everything's so heavy up here.",
+	[SAY_HIS_NAME] = "@S Doctor... What do we call him?|" "@D+ MegaMan.|" "@F And the other one?|" "@D+ ...MegaMan.",
+	[SAY_STILL_DAD] = "@E ...Can I still say Dad?|" "@D+ What else would you say?",
+	[SAY_WHO_COPIES] = "@D? Who's copying everything down there?|" "@E ...The core.|" "@D? And who's in there?",
+	[SAY_LOOKED] = "@E ...Nobody. I looked.",
 
 	/* (who's lost, and what his team tried: the friend it takes is the one
 	 * he calls next, duty_words.c) */
@@ -109,10 +124,11 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_FOR_TAB] = "@S Keep walking! You're almost home!|" "@F She can't take another step.|" "@D? ...Then we'll go to her.",
 };
 
-/* The call to Chaud goes by whether Lan has heard from him yet. The Nest is
- * as far down as the run's; and Lan's first look out of the window in
- * December is the scene's, where it stands for the town's first words
- * (docs/game/seasons/december.md) */
+/* The call to Chaud goes by whether Lan has heard from him yet, and what
+ * the lab sees of the other MegaMan, and of the count, by whether it has
+ * before. The Nest is as far down as the run's; and Lan's first look out
+ * of the window in December is the scene's, where it stands for the town's
+ * first words (docs/game/seasons/december.md) */
 const char *camp_line(int line) {
 	static char words[160];
 	if (line == SAY_REACH_IT) {
@@ -120,6 +136,11 @@ const char *camp_line(int line) {
 			run.mode == RUN_SHORT ? SHORT_LAYERS : CYCLE_LAYERS);
 		return words;
 	}
+	if (line == SAY_STANDS) return camp_story_told(CAMP_TWO_SIGNALS) ? "@F Doctor. The other one's stopped walking.|@S That's where MegaMan fell!"
+		: "@F Doctor! There's a second signal!|@S It's MegaMan,too!|@F ...It's right where he fell.";
+	if (line == SAY_YESTERDAY && !profile.runs) return "@F You said that this morning.";
+	/* (nobody at the lab has seen that number before) */
+	if (line == SAY_MOVED && !camp_story_told(CAMP_FIRST_HOME)) return "@F Doctor... That wasn't there before he fell.";
 	if (line == SAY_FROM_PC && run_season() == SEASON_DECEMBER) return "@L Whoa! MegaMan,it's snowing!|@M Hehe. To your PC,before you catch a cold!";
 	if (line == SAY_CHAUD && (profile.heard & HEARD_CHAUD))
 		return "@D? Chaud? How's he doing down there?|@C ...He talks too much.|@D+ Is that good?|@C ...It's not bad.";

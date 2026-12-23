@@ -33,6 +33,7 @@ Blue data also holds what a run looks for:
 
 - the layer's RegUp, on each layer before a guardian's;
 - the run's Spin for the [[NaviCust]], one a run, a colour the profile lacks, deeper in;
+- a NaviCust program on each of the Undernet's layers, in a find's place;
 - ScrtData in deep layers, three of which open the golden gate;
 - an Unlocker, on three in ten of the layers that hold a purple data.
 

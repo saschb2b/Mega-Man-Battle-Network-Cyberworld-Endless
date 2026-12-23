@@ -193,7 +193,7 @@ int ta_speaker(const char **s, int face) {
 		{ 'L', FACE_LAN }, { 'M', FACE_MEGAMAN }, { 'D', FACE_DAD }, { 'P', FACE_PROG }, { 'B', FACE_BEAST },
 		{ 'R', FACE_ROLL }, { 'G', FACE_GUTS }, { 'I', FACE_GLIDE }, { 'X', FACE_DEX },
 		{ 'A', FACE_YAI }, { 'K', FACE_MICK }, { 'T', FACE_CLERK },
-		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE }, { 'E', FACE_MEGAMAN },
+		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE }, { 'E', FACE_MEGAMAN }, { 'V', FACE_MEGAMAN },
 		{ 'O', FACE_MOM }, { 'J', FACE_ELDER }, { 'W', FACE_WILY },
 		{ '1', FACE_NAVI }, { '2', FACE_NAVI_ROSE }, { '3', FACE_NAVI_BROWN }, { '4', FACE_TECH }, { '5', FACE_TECH_GOLD }, { '6', FACE_HEEL_RED },
 		{ 'S', FACE_CAMP_MAN }, { 'F', FACE_CAMP_WOMAN }, { 'Z', FACE_LAN },
@@ -212,6 +212,13 @@ int ta_speaker(const char **s, int face) {
 	return face;
 }
 
+/* The flag a page of the other MegaMan's is up under, or of the voice that
+ * has his words: whoever inks the face goes by it */
+static int voice_flag(const char *box) {
+	if (box[0] != '@') return 0;
+	return box[1] == 'E' ? LAYER_ECHO_FACE_FLAG : box[1] == 'V' ? LAYER_VOICE_FACE_FLAG : 0;
+}
+
 /* The animation the face shown next keeps, over its own */
 static void mugshot_anim(TextArchive *t, int n) { uint8_t b[] = { BN6_TEXT_MUGSHOT, 0x03, (uint8_t)n }; ta_bytes(t, b, 3); }
 
@@ -223,15 +230,16 @@ void ta_pages(TextArchive *t, const char *boxes, int face, bool *first) {
 		box[k] = 0;
 		k = 0;
 		const char *b = box;
-		bool echo = box[0] == '@' && box[1] == 'E', asleep = box[0] == '@' && box[1] == 'Z';
+		bool asleep = box[0] == '@' && box[1] == 'Z';
+		int voice = voice_flag(box);
 		int f = ta_speaker(&b, face);
 		/* Keep the mark through wrapping and the wait, then drop it
 		 * before the next speaker, even if they have the same face. */
-		if (echo) ta_flag_set(t, LAYER_ECHO_FACE_FLAG);
+		if (voice) ta_flag_set(t, voice);
 		if (asleep) mugshot_anim(t, BN6_MUGSHOT_EYES_SHUT);
 		ta_page(t, f, b, *first);
 		if (asleep) mugshot_anim(t, BN6_MUGSHOT_STILL);
-		if (echo) ta_flag_clear(t, LAYER_ECHO_FACE_FLAG);
+		if (voice) ta_flag_clear(t, voice);
 		*first = false;
 		if (!*p) break;
 	}

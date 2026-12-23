@@ -125,9 +125,7 @@ typedef struct {
 	 * many that mail showed when last marked NEW */
 	uint8_t codes_entered[8];
 	uint8_t codes_mailed;
-	/* MegaMan has said what Reg memory is for (the first RegUp found) and
-	 * what the TagChip system Chaud's first clearance brings does (issue #51) */
-	uint8_t reg_taught, tag_taught;
+	uint8_t reg_taught, tag_taught;   /* MegaMan has said what Reg memory (the first RegUp found) and Chaud's TagChip system are for (issue #51) */
 	uint8_t bbs_seen;         /* the Endless Net BBS's posts when its mail was last marked NEW (rumors) */
 	uint8_t pack_taught;      /* (unused: the Pack is BN6's own, unexplained for its players; kept for the profile's layout) */
 	uint8_t guest_taught;     /* (unused since the guest core left runs, issue #82: what an older net's battle on it was; kept for the profile's layout) */
@@ -305,12 +303,14 @@ typedef struct {
 	uint8_t archive_pad[2];
 	DuelFinish duel_last;
 	AchievementsMore achievements_more;
-	uint32_t story;                                /* the base camp's scenes told, a bit each (camp_story.c) */
-	uint8_t story_now, story_count, story_pad[2];  /* ... the one begun and not over, and the count on its wall */
+	uint32_t story;                    /* the base camp's scenes told, a bit each (camp_story.c) */
+	uint8_t story_now, story_count;    /* ... the one begun and not over, and the count on its wall */
+	uint8_t other_home, other_calls;   /* the other MegaMan (other_mega.h): how he came home, how often he has rung since, */
+	uint16_t other_rang, other_dark, other_left, other_sent;   /* ... last in which run; whether MegaMan fell to him; MegaMan's HP as he called, how much he sent */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
-enum { MOM_TOLD = 1, MOM_DINED = 2 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner */
+enum { MOM_TOLD = 1, MOM_DINED = 2, MOM_FIVE = 4 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner, and with a fifth plate */
 enum { BTLR_CARD_HELD = 1, BTLR_CARD_TOLD = 2 /* a run's end or the setup has said that a partner can be brought (meta.c's open_partner) */ };
 enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_SPAR = 8 /* the sparring HeelNavi in Lan's HP, spar.c */,
 	HEARD_ARCHIVE = 16 /* the archive Mr.Prog in Lan's HP, archive_prog.c */, HEARD_REALOP = 32 /* Dad's Link Relay call, relay.c */,

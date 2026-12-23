@@ -16,6 +16,7 @@
 #include "layer_objs.h"
 #include "mapslot.h"
 #include "meta.h"
+#include "navicust.h"
 #include "net_shapes.h"
 #include "netmap.h"
 #include "rivals.h"
@@ -44,6 +45,19 @@ static void hp_cap_describe(FILE *f) {
 		return;
 	}
 	fprintf(f, "richdata none\n");
+}
+
+/* The NaviCust program a Mystery Data of the layer holds (layer_programs.c):
+ * its number and colour, and whether it is taken; none where none does */
+static void program_describe(FILE *f) {
+	for (int k = 0; k < D.objs.nmd && k < 16; ++k)
+		if (D.objs.md_find[k] >> 16 == MD_KIND_PROGRAM) {
+			uint32_t at = mapslot_md_content(k);
+			fprintf(f, "dataprogram %u %s %s\n", ((D.objs.md_find[k] & 0xFFFFu) - BN6_PROGRAM_ITEMS) / 4, at ? navicust_color_name(emu_read8(at + 3)) : "?",
+				flag_get(MAPSLOT_MD_FLAG + k) ? "taken" : "there");
+			return;
+		}
+	fprintf(f, "dataprogram none\n");
 }
 
 static const char *standing_on(void) {
@@ -84,4 +98,5 @@ void layer_describe(FILE *f) {
 	/* (the floor's picture against its tile map, screen_maps.h) */
 	if (on_map()) fprintf(f, "staletiles %d\n", screen_maps_stale());
 	hp_cap_describe(f);
+	program_describe(f);
 }

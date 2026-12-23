@@ -11,6 +11,7 @@
 #include "friends.h"
 #include "game.h"
 #include "meta.h"
+#include "other_mega.h"
 #include "run.h"
 #include "save.h"
 #include "town.h"
@@ -19,22 +20,24 @@
 #define DEEPER_HEARD  1u    /* profile.story's first bit, no scene's: Dad's call before the endless net */
 #define TRUSTED       3     /* friendship.close: he waits for Lan in town, his own job next (friends.h) */
 #define DEEP_MOVES    10    /* the endless net's layer from which the second signal is seen moving */
-enum { PROMISED = 29, ASKED };     /* ... and its last two, no scenes' either: what Lan promised the other MegaMan, and MegaMan asked about it */
-enum { EVENING = 2, NIGHT = 3 };   /* home_hour's; the last, before a Nest, has him home for dinner (mom.h) */
+enum { VOICE = 27, CALLED, PROMISED, ASKED };   /* ... and its last four, no scenes' either: a call heard that was not the other MegaMan's, Dad told Lan who calls from where he lost, what Lan promised that MegaMan, and MegaMan asked about it */
 
-static bool core_due;       /* a deletion's scene waits for the core booted again */
+static int fell;            /* a deletion's scene, waiting for the core booted again */
 static struct { uint32_t seed; int depth; } visit;   /* the homecoming the last scene was told at: one a visit */
 
 /* --dev story=N, one scene as the run begins, the profile left as it is */
 static bool rehearsed(void) { return director_dev_story && director_dev_story != AS_FROM_TITLE; }
 static bool on(void) { return (emu_story || director_dev_story == AS_FROM_TITLE) && !save_slot_weekly() && !profile_run_seeded(); }
 static bool told(int scene) { return (profile.story | (uint32_t)director_dev_told) >> scene & 1; }
+bool camp_story_on(void) { return on(); }
+bool camp_story_told(int scene) { return told(scene); }
 /* Whoever has been past the endless net's first Nest has met the other
  * MegaMan there (docs/game/progression/structure.md, The last command). To
  * them the story up to him is told where it is at home, in a short net, and
  * from its ending on as to anyone. */
 static bool met_him(void) { return profile.best_depth > CYCLE_LAYERS || run.depth > CYCLE_LAYERS; }
 static bool its_place(void) { return told(CAMP_ENDING) || run.mode == RUN_SHORT || !met_him(); }
+static bool knows_him(void) { return told(CAMP_ENDING) || met_him(); }
 
 /* ---- what the scenes leave (camp_stage.h) ---- */
 
@@ -80,12 +83,14 @@ int camp_story_call(void) {
 	/* (asked before the opening begins, and whoever has dived already only
 	 * looks back on that night) */
 	if (!told(CAMP_OPENING)) return profile.seen_intro ? TOWN_CALL_NONE : TOWN_CALL_MORNING;
-	return told(CAMP_ENDING) && !(profile.story & DEEPER_HEARD) && run.mode == RUN_ENDLESS ? TOWN_CALL_DEEPER : TOWN_CALL_NONE;
+	if (run.mode != RUN_ENDLESS) return TOWN_CALL_NONE;
+	if (told(CAMP_ENDING) && !(profile.story & DEEPER_HEARD)) return TOWN_CALL_DEEPER;
+	return !other_waits() ? TOWN_CALL_NONE : told(CALLED) ? TOWN_CALL_WAITS : TOWN_CALL_SOMEONE;
 }
 
 void camp_story_called(int call) {
-	if (call != TOWN_CALL_DEEPER) return;
-	profile.story |= DEEPER_HEARD;
+	if (call != TOWN_CALL_DEEPER && call != TOWN_CALL_SOMEONE) return;
+	profile.story |= call == TOWN_CALL_DEEPER ? DEEPER_HEARD : 1u << CALLED;
 	profile_save();
 }
 
@@ -97,10 +102,18 @@ void camp_story_promised(void) {
 	profile_save();
 }
 
-bool camp_story_asks(void) { return told(PROMISED) && !told(ASKED); }
+bool camp_story_asks(void) { return told(PROMISED) && !told(ASKED) && !other_home(); }
 
 void camp_story_asked(void) {
 	profile.story |= 1u << ASKED;
+	profile_save();
+}
+
+bool camp_story_voice(void) { return told(VOICE); }
+
+void camp_story_voiced(void) {
+	if (told(VOICE)) return;
+	profile.story |= 1u << VOICE;
 	profile_save();
 }
 
@@ -113,28 +126,33 @@ static int friend_due(void) {
 	return CAMP_NONE;
 }
 
-/* The next scene of the story this homecoming has the hour for. The
- * evening's is left out once the last night has been told. */
+/* The next scene of the story this homecoming has the hour for: the other
+ * MegaMan's first evening at the lab before anything else. The first
+ * evening's is left out once the last night has been told, and what the
+ * second signal does down there once the lab has seen him wait. */
 static int story_due(void) {
 	int hour = home_hour();
+	if (other_home() && !told(CAMP_HE_IS_HOME)) return CAMP_HE_IS_HOME;
 	if (!its_place()) return CAMP_NONE;
 	if (!told(CAMP_ENDING)) {
 		if (!told(CAMP_FIRST_HOME)) return CAMP_FIRST_HOME;
-		if (hour == EVENING && !told(CAMP_LATE) && !told(CAMP_LAST_NIGHT)) return CAMP_LATE;
-		return hour == NIGHT && !told(CAMP_LAST_NIGHT) ? CAMP_LAST_NIGHT : CAMP_NONE;
+		if (hour == HOME_EVENING && !told(CAMP_LATE) && !told(CAMP_LAST_NIGHT)) return CAMP_LATE;
+		return hour == HOME_NIGHT && !told(CAMP_LAST_NIGHT) ? CAMP_LAST_NIGHT : CAMP_NONE;
 	}
-	if (run.mode != RUN_ENDLESS || run.depth > CYCLE_LAYERS) return CAMP_NONE;
+	if (run.mode != RUN_ENDLESS || run.depth > CYCLE_LAYERS || told(CAMP_CALLING)) return CAMP_NONE;
 	if (!told(CAMP_TWO_SIGNALS)) return CAMP_TWO_SIGNALS;
-	if (run.depth >= DEEP_MOVES && !told(CAMP_ONE_MOVES)) return CAMP_ONE_MOVES;
-	return hour == NIGHT && !told(CAMP_CALLING) ? CAMP_CALLING : CAMP_NONE;
+	return run.depth >= DEEP_MOVES && !told(CAMP_ONE_MOVES) ? CAMP_ONE_MOVES : CAMP_NONE;
 }
 
+bool camp_story_visited(void) { return visit.depth && visit.seed == run.seed && visit.depth == run.depth; }
+
 bool camp_story_home(void) {
-	if (!on() || !told(CAMP_OPENING) || (visit.seed == run.seed && visit.depth == run.depth)) return false;
+	if (!on() || !told(CAMP_OPENING) || camp_story_visited()) return false;
 	int scene = story_due();
 	if (!scene) scene = friend_due();
-	/* (on the night he is home for dinner, only what ends with him on his way there) */
-	if (home_hour() == NIGHT && scene != CAMP_LAST_NIGHT && scene != CAMP_CALLING) scene = CAMP_NONE;
+	/* (on the night before a Nest, when Dad is home for dinner (mom.h), only
+	 * what ends with him on his way there, and what nothing puts off) */
+	if (home_hour() == HOME_NIGHT && scene != CAMP_LAST_NIGHT && scene != CAMP_HE_IS_HOME) scene = CAMP_NONE;
 	if (!scene || !camp_begin(scene, CAMP_BACK, CAMP_FADE)) return false;
 	visit.seed = run.seed;
 	visit.depth = run.depth;
@@ -143,14 +161,20 @@ bool camp_story_home(void) {
 
 /* ---- the run's end ---- */
 
-bool camp_story_fell(void) {
-	core_due = on() && told(CAMP_OPENING) && !told(CAMP_ENDING) && !told(CAMP_FELL) && its_place();
-	return core_due;
+/* MegaMan's first deletion, and later his first in the endless net once the
+ * lab knows of the other one: he waits where MegaMan fell. */
+static int fall_scene(void) {
+	if (!on() || !told(CAMP_OPENING)) return CAMP_NONE;
+	if (!told(CAMP_ENDING) && !told(CAMP_FELL) && its_place()) return CAMP_FELL;
+	return run.mode == RUN_ENDLESS && knows_him() && !other_home() && !told(CAMP_CALLING) ? CAMP_CALLING : CAMP_NONE;
 }
-bool director_camp_boots(void) { return core_due; }
+
+bool camp_story_fell(void) { return (fell = fall_scene()) != CAMP_NONE; }
+bool director_camp_boots(void) { return fell != CAMP_NONE; }
 void director_camp_booted(void) {
-	core_due = false;
-	if (!camp_begin(CAMP_FELL, CAMP_TO_TITLE, CAMP_AT_ONCE)) scene_set(&scene_title);
+	int scene = fell;
+	fell = CAMP_NONE;
+	if (!camp_begin(scene, CAMP_TO_TITLE, CAMP_AT_ONCE)) scene_set(&scene_title);
 }
 
 /* Every short net won ends there, the first time as it happens and then

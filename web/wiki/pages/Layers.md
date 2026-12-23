@@ -33,7 +33,7 @@ A layer is made from the run's seed alone, so a CONTINUE finds it as it was. An 
 | BugFrag Trader | The game's BugFrag trades |
 | Recovery Mr.Prog | Restores HP, once a layer ([[Healing]]) |
 | Bystanders | Navis with a word: a rumor, the guardian's name, a [[Starting_folders|folder]]'s deed |
-| Server | A strong virus signal: an optional harder [[Battles|battle]] that pays a pick of three better chips, named before the fight. From the fourth act it may hold an SP Navi. Never on a run's first layer |
+| Server | A strong virus signal: an optional harder [[Battles|battle]] that pays a pick of three better chips or a [[NaviCust]] program, named before the fight. From the fourth act it may hold an SP Navi. Never on a run's first layer |
 | Golden gate | Three ScrtData open the Secret Area; once it has been cleared, Bass waits behind it ([[Super_bosses]]) |
 | Sealed gate | From the third act: sealed with a Navi's code, earned by deleting him twice as a guardian, in any runs. It opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a [[Library]] of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
@@ -101,5 +101,5 @@ Every layer without a guardian has at least one random battle. Where BN6's roll 
 ![The path across Sky Area on the SELECT map](shots/minimap-sky.png)
 ![MegaMan senses what a layer holds](shots/sense.png)
 ![A Chip Trader on a layer, after a trade](shots/trader-after-trade.png)
-![A Server names the three chips it holds](shots/server-offer.png)
+![A Server names what it holds: three chips and a program](shots/server-names.png)
 ![The broken circuit leads to the copy on a Glitch layer](clips/glitch-29.gif)

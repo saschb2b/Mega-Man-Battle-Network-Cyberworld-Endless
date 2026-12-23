@@ -34,7 +34,8 @@ void ta_options(TextArchive *t, const char *const *labels, int n);
 void ta_choose_at(TextArchive *t, const int *scripts, int n, int b, int row);
 void ta_choose(TextArchive *t, const int *scripts, int n, int b);
 void ta_end_or(TextArchive *t, int next);
-void ta_program_name(TextArchive *t, int program);
+/* NaviCust program `program` (its number * 4) of colour `color` given, and BN6's box that says so */
+void ta_got_program(TextArchive *t, int program, int color, bool *first);
 void ta_flag_clear(TextArchive *t, int flag);
 /* The NaviCust vendor's workbench asked for, a screen of ours (reward_pick.h, PICK_WORKSHOP), and the script's end */
 void ta_workshop(TextArchive *t);

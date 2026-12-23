@@ -268,7 +268,7 @@ static void layer_flags_clear(void) {
 		LAYER_OFFICIAL_FLAG, LAYER_DUEL_CALLED_FLAG, LAYER_PCODE_FLAG, LAYER_NUMBER_SEALED_FLAG, LAYER_DARK_TAKEN_FLAG, LAYER_SERVER_WON_FLAG,
 		LAYER_SERVER_TAKEN_FLAG, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, LAYER_TOURNEY_IN_FLAG, LAYER_TOURNEY_WON_FLAG,
 		LAYER_TOURNEY_LOST_FLAG, LAYER_RELAY_IN_FLAG, LAYER_RELAY_WON_FLAG, LAYER_RELAY_LOST_FLAG, LAYER_RELAY_TAKEN_FLAG,
-		LAYER_RESCUE_WON_FLAG, LAYER_RESCUE_PAID_FLAG };
+		LAYER_RESCUE_WON_FLAG, LAYER_RESCUE_PAID_FLAG, LAYER_VOICE_FACE_FLAG };
 	for (unsigned k = 0; k < sizeof flags / sizeof *flags; ++k) flag_clear(flags[k]);
 	for (int k = 0; k < LAYER_DUTY_FLAGS; ++k) flag_clear(LAYER_DUTY_FLAG + k);
 	for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
@@ -354,6 +354,7 @@ static void prepare_layer_objects(void) {
 	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
 	drafts_sync();   /* (the draft fits what turns, and what is compressed) */
 	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
+	floor_sync();   /* (... and what the next area's floors ask for) */
 	navicust_set_lures(!dive_battles());   /* (... and an element's lure where a layer's battles are the run's own) */
 	D.duel_call_due = false;
 	for (int i = 0; i < layer.nobj; ++i)

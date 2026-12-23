@@ -1,5 +1,5 @@
 /* The stage of a base camp scene (camp.h), shared by the player of its
- * beats (camp.c), the scenes themselves (camp_scenes.c), the story they
+ * beats (camp.c), the scenes themselves (camp_scenes.c, camp_endless.c), the story they
  * belong to (camp_story.c) and what is drawn over the room. */
 #ifndef CW_CAMP_STAGE_H
 #define CW_CAMP_STAGE_H
@@ -11,8 +11,10 @@
 #include "lean.h"
 #include "sci_lab.h"
 
-/* Who stands in the camp: the cast's places, and CAMP_CREW of them. */
-enum { DAD, MAN, WOMAN, CLERK, CAMP_CREW };
+/* Who stands in the camp: the cast's places, CAMP_CREW of them that night;
+ * and once the other MegaMan is there (other_mega.h) him, the CopyBot he
+ * walks about in as long as it's empty, and its stand on the floor. */
+enum { DAD, MAN, WOMAN, CLERK, CAMP_CREW, HIM = CAMP_CREW, DUMMY, STAND, CAMP_ALL };
 
 /* A beat: what it does with its three numbers. One that takes time holds
  * the scene until it is done, the rest go on beside the next. */
@@ -87,6 +89,9 @@ enum CampWall {
 	WALL_BACK,     /* ... and home */
 	WALL_BOTH,     /* two signals of one name */
 	WALL_MOVES,    /* the second one on its way below */
+	WALL_WAITS,    /* ... and it stands still, on the layer MegaMan fell on */
+	WALL_SAFE,     /* both of them home */
+	WALL_NOBODY,   /* a light a long way down, and no name to it */
 };
 enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
 #define CAMP_HOUR_FRAMES 200   /* the corner's line */
@@ -151,7 +156,7 @@ typedef struct {
 	int place;                /* enum CampPlace */
 	int out;                  /* frames left till the picture is dark and the game goes there */
 	bool begun, skip;         /* its first beat taken; START pressed */
-	CampWho who[CAMP_CREW];
+	CampWho who[CAMP_ALL];
 	/* the camera, in 256ths of a world unit: a pan's two ends and its
 	 * frames, or its way after someone (1 + who) or to rest at `to` */
 	int cam_x, cam_y, from_x, from_y, to_x, to_y, pan, pan_t;
@@ -190,14 +195,17 @@ typedef struct {
 	int line;                 /* the line last said */
 	/* read from the game for the drawing (camp_see) */
 	bool here, chat;
+	bool copied;              /* ... the other MegaMan's face is in the box (script_kit.h's @E) */
 	bool room;                /* Lan's room shows, in the light of the scene or its morning (camp_bed.c) */
 	int left, top;            /* in the picture: the display's glass, or that room's own corner */
 	uint16_t behind;          /* the colour behind the map */
 } CampStage;
 extern CampStage camp;
 
-/* `scene`'s beats, the room's first */
+/* `scene`'s beats, the room's first; and of those the endless net's
+ * (camp_endless.c), NULL for no scene */
 const CampBeat *camp_beats(int scene);
+const CampBeat *camp_endless_beats(int scene);
 
 /* 0 to 256 over `len` frames, slow at both ends */
 int camp_ease(int t, int len);
@@ -212,9 +220,13 @@ void camp_song(int song);
 void camp_song_fade(int frames);
 void camp_song_ready(void);
 
-/* The people and the camera (camp_cast.c): a beat of theirs begun, false
- * where `b` is none of them; a frame of both; whether anyone is on his way.
- * The camera to world (x, y) in `frames`, 0 at once. */
+/* The people and the camera (camp_cast.c): the room built with whoever
+ * `scene` has in it, all of them where no camera sees them, false where it
+ * can't be; back there; a beat of theirs begun, false where `b` is none of
+ * them; a frame of both; whether anyone is on his way. The camera to world
+ * (x, y) in `frames`, 0 at once. */
+bool camp_cast_install(int scene);
+void camp_cast_off(void);
 bool camp_cast_beat(const CampBeat *b);
 void camp_people_tick(void);
 void camp_camera_tick(void);

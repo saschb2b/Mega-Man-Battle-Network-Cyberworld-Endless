@@ -18,6 +18,9 @@ Lan's friends come along.
 - **The Short Net's end.** It closes with a scene now, your results in the
   middle of it, and you'll see why there's an Endless Net under it. It
   plays after every Short Net you win, so you haven't missed it.
+- **The other MegaMan.** He remembers you now. He waits on the layer your
+  last Endless Net run was lost on, and whether you send him HP or not, a
+  run can bring him home. Dad will tell you where to look.
 - **Jacking in.** MegaMan rides the line into the Net, takes shape and
   dives past the areas your run has won.
 - **Lan's friends.** Mayl writes to Lan after a guardian fight. Meet her at
@@ -83,6 +86,11 @@ Lan's friends come along.
   shrinks where it stands, and every later run starts with it small.
   Guardians count on the small shapes now when they pick what fits. And
   MegaMan no longer says a program isn't on your board when it is.
+- **More programs to find.** Each layer of the Undernet hides a NaviCust
+  program in a blue Mystery Data. A Server you beat has one beside its
+  three chips, and you pick one of the four. From the third act on a
+  guardian's offer often looks ahead: AirShoes when the next area is full
+  of holes, FlotShoe before the Undernet's poison.
 - **Your viruses are yours to keep.** The Virus Den and everything you
   raise in it stay with you from run to run. They always have, but nothing
   told you. The Virus Battler says so now when he hands you the card, and

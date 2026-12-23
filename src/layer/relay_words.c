@@ -84,15 +84,8 @@ int ta_relay_take_chip(TextArchive *t, int chip, const char *name, int code, boo
 
 int ta_relay_take_program(TextArchive *t, int program, int color, int taken_flag) {
 	int i = ta_script(t);
-	uint8_t give[] = { 0xEF, 0x1B, (uint8_t)program, 1, (uint8_t)color };
-	ta_bytes(t, give, sizeof give);
-	static const uint8_t no_face[] = { 0xF5, 0x01 };
-	ta_bytes(t, no_face, sizeof no_face);
-	ta_open(t);
-	ta_text(t, "MegaMan got:\n\"");
-	ta_program_name(t, program);
-	ta_text(t, "\"!!");
-	ta_wait(t);
+	bool first = true;
+	ta_got_program(t, program, color, &first);
 	ta_flag_set(t, taken_flag);
 	ta_end(t);
 	return i;
