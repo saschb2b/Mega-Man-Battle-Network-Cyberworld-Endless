@@ -224,4 +224,6 @@
 #define BN4_MENU_SPRITE_PTRS_USED 6   /* BN4_MENU_SPRITE_PTRS' entries the screen reads (0-5; 2-5 its art) */
 #define BN4_PLATE_SHEET_B_END 0x084BEADCu /* the second sheet's end, BN4_MENU_SPRITE_PTRS 2-5's art's (the first's is BN4_PLATE_SHEET_B) */
 
+#include "bn4_objects.h"   /* (the map objects, and the mirror among them) */
+
 #endif
