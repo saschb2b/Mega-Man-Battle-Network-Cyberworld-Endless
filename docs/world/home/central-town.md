@@ -27,7 +27,8 @@ home safe last time." after a plain quit), and Dad's backup only after a
 deletion. BN6's own jack-in from
 the PC (destination 1) runs a line of its story's that turns Lan back
 ("Lan,let's check out the town first!"), so the room's table goes
-through the town's destination with Lan's plain "Jack in!". The house
+through the town's destination with Lan's plain "Jack in!". What is seen
+between the throw and the landing is [ours](jack-in.md). The house
 and the room are BN6's maps, their furniture, checks and song (`0x04`)
 kept, no story scripts, and in the house [his mother](mom.md); the room's
 stairs and the house's
@@ -44,7 +45,10 @@ reads the trigger under him): two playtesters standing at the desk, 3
 and 5 units in front of the cells, heard "The PC's straight up,Lan!"
 (15 November 2026). So R within 12 units of them steps Lan onto them,
 as the town's R does a step short of a jack-in cell, and BN6's own
-jack-in follows. BN6's jack-out from
+jack-in follows. BN6 cuts the four corner cells across, and on their
+outer half R did nothing at all, no jack-in and no word (at (-23, -1),
+on the straight way from the bed where the opening leaves Lan, 23
+December 2026). There he takes the step as well. BN6's jack-out from
 Lan's HP sets Lan down at his PC. In the house the arrow leads from the
 front door straight up past the sofa's end before it turns to the
 stairs: the straight line runs into the shoe cabinet and the sofa

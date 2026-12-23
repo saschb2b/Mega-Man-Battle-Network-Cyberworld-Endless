@@ -63,7 +63,7 @@ Cybeast Falzar, the European releases and the Legacy Collection's versions do no
 
 On a PC, a Mac, an Android device, an iPhone or an iPad the [[ROMs_screen|ROMs screen]] takes files or folders. A desktop also accepts drops on the window. It also looks by itself in Downloads and in EmuDeck's and RetroDECK's folders. In the [[Browser|browser]] the player's page has the same three slots.
 
-On a handheld or a console the file goes into the game's own `rom` folder, or stays where GBA games are kept on the card: [[Installation]] names the folders for each system.
+On a handheld or a console the file goes into the game's own `rom` folder, or stays where GBA and DS games are kept on the card: [[Installation]] names the folders for each system.
 
 ## Why no game is included
 

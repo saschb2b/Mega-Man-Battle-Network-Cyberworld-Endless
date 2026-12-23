@@ -36,7 +36,7 @@ The letter stays in E-Mail in every run, and closing it plays the show again. In
 | COLOURS | [[Colours|MegaMan's palettes]] | PET › Colours |
 | VIRUS DEN | The [[Virus_Den]] | The blue ring in Lan's HP |
 | SONGS | The [[Jukebox]] | KeyItem › Jukebox |
-| 59 Emblems | What the profile has earned | PET › Navi Log |
+| 98 Emblems | What the profile has earned | PET › Navi Log |
 | NET SQUARE | The [[Net_Square]] | The gate in Lan's HP |
 | DATA CAPSULE | The [[Data_Capsule]] | Its button, shown on the slide |
 

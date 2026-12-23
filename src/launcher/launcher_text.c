@@ -59,18 +59,18 @@ static const struct { const char *shortname, *caption[CAPTIONS], *needed, *named
 		"BN4 Red Sun or Blue Moon", "Adds areas, viruses, Navis and chips." },
 };
 
-/* The edition on a cartridge, by its game code: its captions, its label
- * (a small one's line, then a large one's two) and its name in a note. */
-typedef struct { const char *code, *caption[CAPTIONS], *label[3], *tag; } Edition;
+/* The edition on a cartridge, by its game code: its captions, its two
+ * lines on the read-only check and its name in a note. */
+typedef struct { const char *code, *caption[CAPTIONS], *check[2], *tag; } Edition;
 static const Edition editions[] = {
-	{ "BR5E", { "Cybeast Gregar (USA)", "Gregar (USA)", "Gregar (USA)" }, { "GREGAR", "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)" },
-	{ "BR5J", { "Gregar (Japan)", "Gregar (JPN)", "Gregar (JPN)" }, { "GREGAR", "GREGAR", "JAPAN" }, "BN6 Gregar (Japan)" },
-	{ "A5TE", { "Double Team DS (USA)", "Double Team DS", "DS (USA)" }, { "DS", "DOUBLE", "TEAM DS" }, "BN5 Double Team DS (USA)" },
-	{ "A5TJ", { "Twin Leaders DS (Japan)", "Twin Leaders DS", "DS (JPN)" }, { "DS", "TWIN", "LEADERS" }, "BN5 Twin Leaders DS (Japan)" },
-	{ "B4WE", { "Red Sun (USA)", "Red Sun (USA)", "Red Sun" }, { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (USA)" },
-	{ "B4WJ", { "Red Sun (Japan)", "Red Sun (JPN)", "Red Sun" }, { "RED SUN", "RED", "SUN" }, "BN4 Red Sun (Japan)" },
-	{ "B4BE", { "Blue Moon (USA)", "Blue Moon", "Blue Moon" }, { "BLUE", "BLUE", "MOON" }, "BN4 Blue Moon (USA)" },
-	{ "B4BJ", { "Blue Moon (Japan)", "Blue Moon", "Blue Moon" }, { "BLUE", "BLUE", "MOON" }, "BN4 Blue Moon (Japan)" },
+	{ "BR5E", { "Cybeast Gregar (USA)", "Gregar (USA)", "Gregar (USA)" }, { "CYBEAST", "GREGAR" }, "BN6 Cybeast Gregar (USA)" },
+	{ "BR5J", { "Gregar (Japan)", "Gregar (JPN)", "Gregar (JPN)" }, { "GREGAR", "JAPAN" }, "BN6 Gregar (Japan)" },
+	{ "A5TE", { "Double Team DS (USA)", "Double Team DS", "DS (USA)" }, { "DOUBLE", "TEAM DS" }, "BN5 Double Team DS (USA)" },
+	{ "A5TJ", { "Twin Leaders DS (Japan)", "Twin Leaders DS", "DS (JPN)" }, { "TWIN", "LEADERS" }, "BN5 Twin Leaders DS (Japan)" },
+	{ "B4WE", { "Red Sun (USA)", "Red Sun (USA)", "Red Sun" }, { "RED", "SUN" }, "BN4 Red Sun (USA)" },
+	{ "B4WJ", { "Red Sun (Japan)", "Red Sun (JPN)", "Red Sun" }, { "RED", "SUN" }, "BN4 Red Sun (Japan)" },
+	{ "B4BE", { "Blue Moon (USA)", "Blue Moon", "Blue Moon" }, { "BLUE", "MOON" }, "BN4 Blue Moon (USA)" },
+	{ "B4BJ", { "Blue Moon (Japan)", "Blue Moon", "Blue Moon" }, { "BLUE", "MOON" }, "BN4 Blue Moon (Japan)" },
 };
 
 static int clamp_slot(int slot) { return slot >= 0 && slot < SLOTS ? slot : SLOT_BN6; }
@@ -93,10 +93,6 @@ const char *slot_caption(int slot, CaptionSize size) {
 	const Edition *e = edition_in(slot);
 	return e ? e->caption[size] : slots[clamp_slot(slot)].caption[size];
 }
-const char *slot_label(int slot, int line, bool large) {
-	const Edition *e = edition_in(slot);
-	return e ? e->label[large ? 1 + (line ? 1 : 0) : 0] : "";
-}
 
 /* The read-only check has room to spell out both editions of a slot. */
 const char *slot_check_line(int slot, int line) {
@@ -104,7 +100,8 @@ const char *slot_check_line(int slot, int line) {
 		[SLOT_BN6] = { "CYBEAST", "GREGAR" }, [SLOT_BN5] = { "DOUBLE TEAM/", "TWIN LEADERS" }, [SLOT_BN4] = { "RED SUN OR", "BLUE MOON" },
 	};
 	if (line == 2) return slot == SLOT_BN5 ? ".nds" : ".gba";
-	return edition_in(slot) ? slot_label(slot, line, true) : open[clamp_slot(slot)][line ? 1 : 0];
+	const Edition *e = edition_in(slot);
+	return e ? e->check[line ? 1 : 0] : open[clamp_slot(slot)][line ? 1 : 0];
 }
 
 /* The cartridges in a set, in screen order. */

@@ -36,7 +36,7 @@ const char *echo_arrival(int beat, const char *front, const char *ground) {
 		else if (D.echo.signal == ECHO_LOST)
 			snprintf(D.beat, sizeof D.beat, "@M %s!?|@M That's what he was trying to tell me!", front);
 		else snprintf(D.beat, sizeof D.beat, "@M Lan,here comes %s!", front);
-	} else if (run.depth == CYCLE_LAYERS + 3) {
+	} else if (run.depth == ECHO_PROMISE) {
 		snprintf(D.beat, sizeof D.beat, "@L ...Yeah.|@L I'll come get you. I promise.");
 		return "@E ...Lan?|@L Yeah?|@E When you jack out...|@E Can I go home,too?";
 	}

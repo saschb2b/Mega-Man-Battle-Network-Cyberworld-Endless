@@ -30,6 +30,8 @@ the machine.
 | --- | --- | --- | --- | --- |
 | `LEAN_FEW_SPARKS` | yes | yes | Half the motes, bubbles, streaks and light bands in the garden's games and a Virus's evolution. A guardian's shadow has two steps | Time while they are on screen |
 | `LEAN_TWO_LOOKS` | yes | yes | A [Glitch layer](../../game/glitch-layer.md) turns between two looks, not three | A second of a New 3DS's making of the layer, some 20 of a PSP's |
+| `LEAN_COARSE_LIGHT` | yes | yes | On [the way into the Net](../../world/home/jack-in.md) the light around MegaMan is drawn in blocks of four pixels | Three quarters of that light's time |
+| `LEAN_FEW_AREAS_SEEN` | yes | | He falls past one won area on the way in, not two, and past two areas at [the short net's end](../../game/base-camp.md), not five. No picture of an area is kept at half its size as well | 2 MB on the way in, 4 MB in the fall |
 | `LEAN_NO_DS_SOUND` | yes | | [BN5's songs and sounds](../../multirom/music.md) come from BN6's own sound engine, not the DS's | 1.8 MB, 2.4 to 3.5 ms a frame |
 | `LEAN_FILM_FROM_CARD` | yes | | [The TV's opening](../../world/home/town-remembers.md#the-living-room-tv) is read from the memory stick | 408 KB |
 | `LEAN_ONE_AREA` | yes | yes | One area's learned maps are kept, others learned again on a return | About 2 MB an area |
@@ -57,6 +59,7 @@ that the game had outgrown the PSP: held to 51, `dev`'s build of 22 December
 | ... of it the three games | 24,576 |
 | ... the most held by the autopilot, three layers and a guardian's battle | 31,527 |
 | ... the most held in a new game, its CONTINUE and the whole [keynote](../../game/keynote.md), 1,300 of it the test's own script | 33,895 |
+| ... the most held in [Dr. Hikari's scenes](../../game/base-camp.md): the opening into layer 1, the first way home, the short net's end | 32,696 |
 
 Most of what was won leaves nothing out:
 
@@ -68,11 +71,13 @@ Most of what was won leaves nothing out:
   less. Its translator is compiled for size (what it writes is the same),
   a colour table the engine never asks for is gone, its sound ring holds an
   eighth of a second.
-- **Pages in what is never read** (`src/core/rom_spare.c`), 4.5 MB less of
+- **Pages in what is never read** (`src/core/rom_spare.c`), 4.1 MB less of
   the heap. gpSP copies a 32 KB page of the ROM before the engine writes
-  it. The first 145 copies go where BN5's prepared view is empty and where
+  it. The first 131 copies go where BN5's prepared view is empty and where
   BN4 keeps what this game has no use for: its story's text, its menus'
-  pictures, its towns and the people walking in them. Two runs of every
+  pictures, its towns and the people walking in them, but for what
+  [Dr. Hikari's scenes](../../game/base-camp.md) and the ROMs screen show of
+  it (a control room, MegaMan in the air, its title). Two runs of every
   scenario marked each 4 KB read of BN4's view, once with Red Sun and once
   with Blue Moon, and none of these pages was ever read. A developer's
   build on any other system writes over all of them as the core starts, so

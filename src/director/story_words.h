@@ -2,11 +2,14 @@
 #ifndef CW_STORY_WORDS_H
 #define CW_STORY_WORDS_H
 
+#include <stdbool.h>
+
 void beat_said(void);
 void arrival_words(void);
 void area_card(void);
 void clear_card(void);
-const char *final_words(void);
+/* `ending`: the base camp's ending follows (camp.h), which says the rest */
+const char *final_words(bool ending);
 const char *mail_words(int navi);
 const char *bass_call_words(int call);
 const char *secret_call_words(void);

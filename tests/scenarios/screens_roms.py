@@ -93,6 +93,17 @@ MANY = {
         ('expect', 'roms=none'),
         ('expect', 'screen=launcher'),
     ]),
+    # BN5 is a DS game here: its GBA edition is told which to bring, a card cut short to bring a whole one
+    'bn5-is-a-ds-game': dict(START=LAUNCHER, NEEDS=('bn4',), STEPS=[
+        ('do', 'wait 20; drop {gba5}; wait 20'),
+        ('expect', 'romnotekind=bad'),
+        ('expect', 'romnote~is a GBA game. Use Double Team DS'),
+        ('do', 'drop {short5}; wait 20'),
+        ('expect', 'romnotekind=bad'),
+        ('expect', 'romnote~unmodified copy of BN5 Double Team DS'),
+        ('expect', 'roms=bn6 bn4'),
+        ('expect', 'romfocus=bn5'),
+    ]),
     # ... and in the ROM folder at the start it is no ROM either
     'a-wrong-file-in-the-folder': dict(START=LAUNCHER, ROMS=('wrong',), STEPS=[
         ('expect', 'screen=launcher'),

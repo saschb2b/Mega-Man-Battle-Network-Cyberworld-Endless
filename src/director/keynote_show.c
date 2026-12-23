@@ -143,6 +143,8 @@ void director_keynote_frame(void) {
 	if (S.state == GOES_OUT && S.cover == COVER) director_keynote_end();
 }
 
+int director_keynote_hint(void) { return S.state > DIMS && S.hint ? 2 + 16 : 0; }
+
 static void hint(int right, int y) {
 	int w = control_hint_width(BTN_START, keynote_skip) + 8;
 	look_panel(right - w, y, w, 16);

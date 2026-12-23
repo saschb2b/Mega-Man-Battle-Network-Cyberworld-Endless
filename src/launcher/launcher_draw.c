@@ -9,6 +9,7 @@
 #include "controls_prompt.h"
 #include "game.h"
 #include "launcher_art.h"
+#include "launcher_cart.h"
 #include "launcher_roms.h"
 #include "launcher_share.h"
 #include "launcher_share_text.h"
@@ -24,7 +25,9 @@
 #define FRAME 4         /* the body's green and cyan round it */
 #define PAD 4
 #define GAP 3
+#define APART 6         /* stacked, a caption from the slot under it: nearer its own */
 #define CAPTION_H 9
+#define HANG 5          /* a slot's plate (READY, NEEDED) hangs this far below it, clear of the label */
 #define BUTTON_H 16
 #define LINE PIXFONT_LINE
 
@@ -50,30 +53,30 @@ static int saves_split(int w, char lines[3][96]) {
 	return n;
 }
 
-/* A short portrait screen has room for a label beside each cartridge.
+/* A short portrait screen has room for a caption beside each cartridge.
  * At 160 x 240 this leaves three lines for the result and both buttons. */
 static int carts_h(const LauncherLayout *lay, int n) {
-	int h = art_cart_h(lay->size);
-	if (lay->rows) return n * h + (n - 1) * 2;
-	return (lay->upright ? n : 1) * (h + 2 + CAPTION_H) + (lay->upright ? n - 1 : 0) * GAP;
+	int h = cart_h(lay->size) + HANG;
+	if (lay->rows) return n * h + n - 1;
+	return (lay->upright ? n : 1) * (h + 2 + CAPTION_H) + (lay->upright ? n - 1 : 0) * APART;
 }
 
 static void place_carts(LauncherLayout *lay, int n, SDL_Rect box) {
-	int cw = art_cart_w(lay->size), ch = art_cart_h(lay->size);
+	int cw = cart_w(lay->size), ch = cart_h(lay->size), foot = ch + HANG;
 	int gap = (box.w - n * cw) / (n + 1);
 	for (int s = 0; s < n; ++s) {
 		if (lay->rows) {
 			lay->cart[s] = (SDL_Rect){ box.x, box.y, cw, ch };
 			lay->caption[s] = (SDL_Rect){ box.x + cw + GAP, box.y, box.w - cw - GAP, ch };
-			box.y += ch + 2;
+			box.y += foot + 1;
 		} else if (lay->upright) {
 			lay->cart[s] = (SDL_Rect){ box.x + (box.w - cw) / 2, box.y, cw, ch };
-			lay->caption[s] = (SDL_Rect){ box.x, box.y + ch + 2, box.w, CAPTION_H };
-			box.y += ch + 2 + CAPTION_H + GAP;
+			lay->caption[s] = (SDL_Rect){ box.x, box.y + foot + 2, box.w, CAPTION_H };
+			box.y += foot + 2 + CAPTION_H + APART;
 		} else {
 			int x = box.x + gap + s * (cw + gap);
 			lay->cart[s] = (SDL_Rect){ x, box.y, cw, ch };
-			lay->caption[s] = (SDL_Rect){ x - gap / 2, box.y + ch + 2, cw + gap, CAPTION_H };
+			lay->caption[s] = (SDL_Rect){ x - gap / 2, box.y + foot + 2, cw + gap, CAPTION_H };
 			int half = pixfont_width(slot_caption(s, CAPTION_FULL), 1) / 2, mid = x + cw / 2;
 			lay->brief |= mid - half < box.x || mid + half > box.x + box.w;
 			if (s) lay->brief |= half + pixfont_width(slot_caption(s - 1, CAPTION_FULL), 1) / 2 + 3 > cw + gap;
@@ -124,7 +127,7 @@ void launcher_layout(LauncherLayout *lay) {
 	int room = ih - 2 * GAP - bh;
 	if (!lay->rows) {
 		for (int size = CART_LARGE; size > CART_COMPACT; --size) {
-			if (!lay->upright && iw < n * art_cart_w(size) + (n + 1) * GAP) continue;
+			if (!lay->upright && iw < n * cart_w(size) + (n + 1) * GAP) continue;
 			lay->size = size;
 			if (carts_h(lay, n) + 3 * LINE + GAP + saves * LINE <= room) break;
 			lay->size = CART_COMPACT;
@@ -177,52 +180,61 @@ static void frame(const LauncherLayout *lay) {
 	fill_rect(b.x, b.y, b.w, b.h, LOOK_NAVY);
 }
 
-/* the drop of a cartridge just in: from above, slowing; and its label's flash */
-static int drop(int slot, int room, int *flash) {
-	int k = L.filled_at[slot] < 0 ? 99 : L.t - L.filled_at[slot];
-	*flash = k < 12 ? 200 - k * 16 : 0;
-	int height = room < 20 ? room : 20;
-	return k < 10 && height > 0 ? -(10 - k) * (10 - k) * height / 100 : 0;
+/* A cartridge just in (below 0: its turn is still to come): how far above
+ * its place it still is, falling and slowing, then its label's flash as it
+ * sits */
+enum { DROP_TIME = 10, FLASH_TIME = 12 };
+static int since_in(const LauncherLayout *lay, int slot) { return lay->check || L.filled_at[slot] < 0 ? 99 : L.t - L.filled_at[slot]; }
+
+static int drop(int k, int room) {
+	int height = room < 20 ? room : 20, left = DROP_TIME - k;
+	return left > 0 && height > 0 ? -left * left * height / (DROP_TIME * DROP_TIME) : 0;
 }
 
-static void cartridge_or_spot(const LauncherLayout *lay, int slot, int tick) {
-	SDL_Rect r = lay->cart[slot];
-	bool lit = !lay->check && L.focus == slot;
-	if (!r.w) return;
-	if (roms_have(slot)) {
-		/* The label stays inside its row, clear of the header and the
-		 * preceding cartridge's caption even in the smallest layout. */
-		int room = lay->upright && slot ? (lay->rows ? 2 : GAP) : r.y - lay->body.y - 1;
-		int flash = 0, dy = lay->check ? 0 : drop(slot, room, &flash);
-		SDL_Rect at = { r.x, r.y + dy, r.w, r.h };
-		if (lit) art_cursor(r, L.t);
-		art_cartridge(slot, at, lay->size, flash);
-		/* READY on its foot, at the right */
-		const char *ready = launcher_word(W_READY);
-		int cw = art_chip_width(ready, true);
-		art_chip(at.x + at.w - cw - 3, at.y + at.h - CHIP_H - 1, ready, rgba(16, 140, 82, 255), PET_WHITE, true);
-		return;
-	}
+/* The plate at a slot's foot. Its room is the whole word's, so that a word
+ * whose dots come and go stands still. */
+static void plate(SDL_Rect r, const char *whole, int letters, bool ready) {
+	char said[32];
+	int w = art_chip_width(whole, ready), x = r.x + (r.w - w) / 2, y = r.y + r.h + HANG - CHIP_H;
+	if (ready) { art_chip(x, y, whole, rgba(16, 140, 82, 255), PET_WHITE, true); return; }
+	snprintf(said, sizeof said, "%.*s", letters, whole);
+	art_chip(x, y, whole, LOOK_NAVY_LO, none(), false);
+	pixfont_draw(x + 3, y + 2, said, PET_GOLD, none(), PIXFONT_LEFT, 1);
+}
+
+static void open_spot(const LauncherLayout *lay, int slot, SDL_Rect r, bool lit) {
 	bool busy = !lay->check && pick_busy() && (L.busy_slot == slot || L.busy_slot == FOCUS_ALT);
-	art_open_spot(r, tick / 6, lit || lay->check);
-	int cx = r.x + r.w / 2;
-	/* (a compact spot's pieces closer: the plus, the name and the word one under another) */
-	int mid = lay->size == CART_COMPACT ? r.y + 20 : r.y + r.h / 2;
+	int cx = r.x + r.w / 2, mid = lay->size == CART_COMPACT ? r.y + 20 : r.y + r.h / 2;
 	art_plus(cx, mid - (lay->size == CART_COMPACT ? 11 : 12), lit ? PET_GOLD : PET_CYAN_HI);
 	pixfont_draw(cx, mid - 3, slot_short(slot), lit ? PET_WHITE : PET_CYAN_HI, ink_shade(), PIXFONT_CENTER, 2);
 	/* Keep the requirement visible under the cursor too. */
 	const CopyView *copy = copy_view();
 	bool coming = copy->state == COPY_COMING && copy->slot == slot;
 	if (coming) {
-		/* (the ROM on its way: how much of it is here along the spot's foot) */
-		fill_rect(r.x + 4, r.y + r.h - 4, r.w - 8, 2, LOOK_NAVY_LO);
-		fill_rect(r.x + 4, r.y + r.h - 4, (r.w - 8) * copy->part / 100, 2, PET_GOLD);
+		/* (the ROM on its way: how much of it is here, over the plate) */
+		SDL_Rect bar = { r.x + 5, r.y + r.h - 9, r.w - 10, 2 };
+		fill_rect(bar.x, bar.y, bar.w, bar.h, LOOK_NAVY_LO);
+		fill_rect(bar.x, bar.y, bar.w * copy->part / 100, bar.h, PET_GOLD);
 	}
 	busy |= copy_busy();
-	LauncherWord w = coming ? W_COPYING : busy ? W_WAITING : W_NEEDED;
 	char word[32];
-	snprintf(word, sizeof word, "%s%s", launcher_word(w), busy ? &"..."[2 - (L.t / 12) % 3] : "");
-	pixfont_draw(cx, r.y + r.h - (lay->size == CART_COMPACT ? 11 : 13), word, PET_GOLD, ink_shade(), PIXFONT_CENTER, 1);
+	snprintf(word, sizeof word, "%s%s", launcher_word(coming ? W_COPYING : busy ? W_WAITING : W_NEEDED), busy ? "..." : "");
+	plate(r, word, (int)strlen(word) - (busy ? 2 - (L.t / 12) % 3 : 0), false);
+}
+
+static void cartridge_or_spot(const LauncherLayout *lay, int slot, int tick) {
+	SDL_Rect slot_at = lay->cart[slot], r = cart_place(slot, slot_at, lay->size);
+	int k = since_in(lay, slot);
+	bool lit = !lay->check && L.focus == slot, have = roms_have(slot) && k >= 0;
+	if (!slot_at.w) return;
+	if (!have || k < DROP_TIME) cart_spot(slot, r, tick / 6, !have && (lit || lay->check));
+	if (!have) { open_spot(lay, slot, r, lit); return; }
+	/* The label stays inside its row, clear of the header and the
+	 * preceding cartridge's caption even in the smallest layout. */
+	int room = lay->upright && slot ? (lay->rows ? 1 : APART) : r.y - lay->body.y - 1;
+	if (lit) art_cursor(r, L.t);
+	cart_draw(slot, (SDL_Rect){ r.x, r.y + drop(k, room), r.w, r.h }, lay->size, k >= DROP_TIME && k < DROP_TIME + FLASH_TIME ? 200 - (k - DROP_TIME) * 16 : 0);
+	if (k >= DROP_TIME + 4) plate(r, launcher_word(W_READY), 0, true);
 }
 
 static void captions(const LauncherLayout *lay) {
@@ -255,7 +267,9 @@ static void note(const LauncherLayout *lay) {
 		while (k > 0 && pixfont_width(last, 1) + pixfont_width("...", 1) > lay->note.w) last[--k] = 0;
 		snprintf(last + k, 96 - k, "...");
 	}
-	for (int i = 0; i < n; ++i) pixfont_draw(lay->note.x, lay->note.y + i * LINE, lines[i], c, ink_shade(), PIXFONT_LEFT, 1);
+	/* (with a line to spare it stands a little off the captions) */
+	int y = lay->note.y + (n < most ? 4 : 0);
+	for (int i = 0; i < n; ++i) pixfont_draw(lay->note.x, y + i * LINE, lines[i], c, ink_shade(), PIXFONT_LEFT, 1);
 }
 
 static void buttons(const LauncherLayout *lay) {

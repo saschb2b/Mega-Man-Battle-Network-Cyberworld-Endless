@@ -10,7 +10,7 @@ infobox:
   Kind: Handheld
   File: `cyberworld-endless.cia` (HOME Menu) or `cyberworld-endless.3dsx` (Homebrew Launcher)
   Needs: A New 3DS, New 3DS XL or New 2DS XL with Luma3DS; FBI for the CIA
-  ROMs: `sdmc:/3ds/cyberworld-endless/rom/`, or `sdmc:/roms/gba/`, `sdmc:/roms/`, `sdmc:/gba/`
+  ROMs: `sdmc:/3ds/cyberworld-endless/rom/`, or `sdmc:/roms/gba/`, `sdmc:/roms/nds/`, `sdmc:/roms/`, `sdmc:/gba/`, `sdmc:/nds/`
   Saves: `sdmc:/3ds/cyberworld-endless/`
   Online: All but [[NetBattles]]
   Updates: The `.3dsx` installs them itself; the CIA shows a QR code
@@ -31,7 +31,7 @@ For the Homebrew Launcher, copy `cyberworld-endless.3dsx` to `sdmc:/3ds/` and st
 
 ## ROMs and saves
 
-Put the ROM in `sdmc:/3ds/cyberworld-endless/rom/`, or leave it where 3DS players keep GBA games: `sdmc:/roms/gba/`, `sdmc:/roms/` or `sdmc:/gba/`. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders; the start then takes a few seconds more, as the game reads and checks them.
+Put the ROMs in `sdmc:/3ds/cyberworld-endless/rom/`, or leave them where 3DS players keep GBA and DS games: `sdmc:/roms/gba/`, `sdmc:/roms/nds/`, `sdmc:/roms/`, `sdmc:/gba/` or `sdmc:/nds/`. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) can be in another of those folders than BN6's. The start takes a few seconds, as the game reads and checks all three.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `sdmc:/3ds/cyberworld-endless/`.
 

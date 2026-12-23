@@ -5,7 +5,7 @@
 #include "backup.h"
 
 #define BACKUP_HEAD 20
-#define BACKUP_FILES_MAX 64
+#define BACKUP_FILES_MAX 66   /* every slot full (tests/test_backup.c), and the manifest */
 #define BACKUP_FILE_MAX (4u << 20)
 #define BACKUP_MANIFEST_MAX 1600
 

@@ -135,7 +135,8 @@ void console_start(bool data_dir_given) {
 bool console_rom(const char *rom_dir, char *msg, size_t n) {
 	if (rom_dir) return rom_find(rom_dir, msg, n);
 	/* (the game's own rom folder, then where PSP players keep GBA ROMs for
-	 * their emulators: a header check passes over the other games) */
+	 * their emulators, BN5's DS one put beside them: a header check passes
+	 * over the other games) */
 	const char *places[] = { rom_psp, "ms0:/ROMS/GBA", "ms0:/ROMS", "ms0:/PSP/GAME/gpSP", "ef0:/ROMS/GBA" };
 	return rom_find_in(places, sizeof places / sizeof *places, msg, n);
 }

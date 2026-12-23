@@ -103,7 +103,6 @@ static bool program_had(int program) {
 typedef struct {
 	int x, y, z, cat, sprite, script, gone_flag;
 	bool floor;
-	bool variation;     /* its sprite in BN6's variation of it (npc_variation) */
 	uint32_t archive;   /* its text archive; 0: the layer's */
 	/* behind a counter: facing its front (animation), spoken to across it
 	 * at (sx, sy) from where it stands */
@@ -545,9 +544,9 @@ static void install_exit(Install *in, const NetObj *o, int wx, int wy, int wz) {
 	 * the same ring, with two more animations for the director to switch
 	 * to between glitches; checked with A, a word) */
 	if (o->type == OBJ_EXIT && run.side_kind == LAYER_NORMAL && !layer.boss_layer && !layer.dark && run_glitch_at(run.depth) && in->ntalk < 16) {
-		Talker tk = { wx, wy, wz, 7, pad, ta_glitch_pad(in->text), -1, true, false, 0, false, -1, 0, 0, true };
+		in->talkers[in->ntalk++] = (Talker){ .x = wx, .y = wy, .z = wz, .cat = 7, .sprite = pad, .script = ta_glitch_pad(in->text), .gone_flag = -1,
+			.floor = true, .anim = -1, .looks = true };
 		glitch_warp_looks(in->out, pad);
-		in->talkers[in->ntalk++] = tk;
 		return;
 	}
 	if (in->npcs.n < 32)
@@ -821,7 +820,7 @@ static bool install_place(Install *in, const NetObj *o, int wx, int wy, int wz) 
  * aisle, facing its front (screen down-right or down-left: the game's
  * facings 3 and 5). */
 static Talker talker_at(const NetObj *o, int wx, int wy, int wz) {
-	Talker tk = { wx, wy, wz, 6, SPR_PROG, -1, -1, false, false, 0, false, -1, 0, 0 };
+	Talker tk = { .x = wx, .y = wy, .z = wz, .cat = 6, .sprite = SPR_PROG, .script = -1, .gone_flag = -1, .anim = -1 };
 	if (o->prop >= 0 && netmap_prop_navi(o->prop, &tk.x, &tk.y, &tk.sx, &tk.sy)) {
 		tk.behind = true;
 		tk.anim = layer.props[o->prop].faces == FACES_X ? 3 : 5;
@@ -853,12 +852,11 @@ static bool install_talk(Install *in, const NetObj *o, Talker *tk, int i) {
 	case OBJ_VAULT: install_vault(in, tk); return false;
 	case OBJ_TOURNEY: return tourney_objs_stand(in->text, o->param, &tk->cat, &tk->sprite, &tk->script, &tk->anim);   /* (a tournament's Mr.Prog, a watcher, BN4's projector) */
 	case OBJ_RELAY:
-		tk->sprite = SPR_PROG_BLUE; tk->variation = true; npc_need_sprite(&in->npcs, 6, SPR_PROG_BLUE);
+		tk->sprite = SPR_PROG_BLUE; npc_need_sprite(&in->npcs, 6, SPR_PROG_BLUE);
 		return true;
 	case OBJ_BATTLER:
 		/* (his own Mr.Prog, as BN6 dresses each of its five) */
 		tk->sprite = battler_sprite(o->param);
-		tk->variation = true;
 		npc_need_sprite(&in->npcs, 6, tk->sprite);
 		if (emu_debug_on()) fprintf(stderr, "battler %d at %d %d\n", o->param, tk->x, tk->y);
 		return true;
@@ -910,7 +908,6 @@ static void install_talkers(Install *in, uint32_t archive) {
 		npcs->script[npcs->n++] = t->looks ? npc_talker_looks(&looks, &in->out->glitch_warp)
 			: t->behind ? npc_counter_talker(t->cat, t->sprite, t->x, t->y, t->z, t->anim, a, t->script, t->sx, t->sy)
 			: npc_talker(t->cat, t->sprite, t->x, t->y, t->z, t->anim >= 0 ? t->anim : t->cat == 7 ? 0 : 4, a, t->script, t->gone_flag, t->floor);
-		if (t->variation) npc_variation(npcs->script[npcs->n - 1]);
 	}
 }
 

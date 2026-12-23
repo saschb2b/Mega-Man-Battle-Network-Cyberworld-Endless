@@ -35,7 +35,7 @@ static int dive;                  /* how deep the run on the field has come. The
 void achievement_friends(const FriendEmblems *store) { friends = store; }
 
 /* The profile had room for 64. The next ones stand at its end, and the
- * friends' in their preview's own file. */
+ * friends' in their own file. */
 static uint32_t *word(int id, bool seen) {
 	int w = id / 32;
 	if (id >= AC_FRIENDS) return seen ? friends->seen : friends->earned;
@@ -281,6 +281,11 @@ void achievements_refresh(bool loading) {
 				if (!earned(id) && value(id) >= target(id)) award(id);
 			}
 	if (loading) memset(pending, 0, sizeof pending);
+}
+
+void achievements_loaded(void) {
+	if (friends) friends->load();
+	achievements_refresh(true);
 }
 
 const char *achievement_grade(int grade) {

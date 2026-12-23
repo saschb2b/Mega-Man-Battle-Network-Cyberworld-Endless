@@ -72,8 +72,6 @@ bool director_in_town(void) { return D.active && D.town && !home_in_hp() && !hom
 
 bool director_in_hp(void) { return D.active && home_in_hp(); }
 
-const char *director_place_name(void) { return home_place_name(); }
-
 int director_town_hour(void) { return home_hour(); }
 
 int director_town_tint(bool *box) {
@@ -113,6 +111,7 @@ static void guardian_update(void) {
 }
 
 bool director_arrived(void) {
+	if (camp_playing()) return camp_here();
 	if (!D.active || !on_map()) return false;
 	int group = emu_read8(BN6_MAP_GROUP), number = emu_read8(BN6_MAP_NUMBER);
 	return D.town ? home_map(group, number) : group == D.group && number == D.number;
@@ -375,7 +374,7 @@ void director_party_over(bool won, int hp) {
  * the title's summary) */
 static void final_update(void) {
 	if (!D.final_told && run.biome == BIOME_NEST && run_short_last(run.depth) && boss_done() && !boss_cinematic() && !emu_read8(BN6_CHATBOX) &&
-		!talk_busy() && !cinema_busy() && !D.warping && talk_start(final_words(), FACE_MEGAMAN))
+		!talk_busy() && !cinema_busy() && !D.warping && talk_start(final_words(camp_story_ends()), FACE_MEGAMAN))
 		D.final_told = true;
 }
 
@@ -705,6 +704,9 @@ void director_update(void) {
 	 * in them, and the frame it ends on is the one it was asked on, put
 	 * back: lab_battle.h) */
 	if (lab_battle_frame()) { patrol_dissolve(); patrol_battle_frame(); return; }
+	/* (a scene at the base camp, between two dives: nothing else runs beside it) */
+	if (camp_frame()) return;
+	jack_in_frame();
 	director_hp_cap_frame();
 	/* (the run's time, a game frame at a time, so fast forward leaves the
 	 * statistics' minutes and the week's Board as they were: save.h) */

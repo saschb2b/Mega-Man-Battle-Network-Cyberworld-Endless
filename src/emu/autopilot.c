@@ -18,6 +18,7 @@
 #include "bn6_fields.h"
 #include "bn6_forms.h"
 #include "bn6_panels.h"
+#include "camp.h"
 #include "darkchips.h"
 #include "data.h"
 #include "director.h"
@@ -32,7 +33,12 @@
 #include "lanhp.h"
 #include "town.h"
 
-bool autopilot_on(void) { return getenv("CYBERWORLD_AUTOPILOT") != NULL; }
+static bool weak(void) {
+	const char *how = getenv("CYBERWORLD_AUTOPILOT");
+	return how && !strcmp(how, "weak");
+}
+/* (weak: a scene of the story is the pad's to page, tests/scenarios/base_camp.py) */
+bool autopilot_on(void) { return getenv("CYBERWORLD_AUTOPILOT") != NULL && !(weak() && camp_playing()); }
 
 /* A battle's memory as the fight reads it: BN6's (BN5's battles on a
  * second core, which this read at their own addresses, left runs in issue
@@ -109,11 +115,6 @@ static int next_panel(int sx, int sy, int tx, int ty, int *nx, int *ny) {
 
 /* battle object i, of the virus kind (T1) */
 static uint32_t t1(uint32_t i) { return B->t1 + i * T1_SIZE; }
-
-static bool weak(void) {
-	const char *how = getenv("CYBERWORLD_AUTOPILOT");
-	return how && !strcmp(how, "weak");
-}
 
 /* A battle object that is in play: flag bit 0 of its header, HP left. */
 static bool alive(uint32_t o) { return (B->r8(o) & 1) && B->r16(o + BN6_T1_HP) > 0; }

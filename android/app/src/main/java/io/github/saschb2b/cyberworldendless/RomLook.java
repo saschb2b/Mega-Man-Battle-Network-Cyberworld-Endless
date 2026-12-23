@@ -211,7 +211,7 @@ final class RomLook {
     static final class Look {
         String where;                                   // the folder's name; null for files picked
         String lost;                                    // the folder could not be opened: why
-        int files, gba, battleNetwork;                  // files picked; .gba looked at; Battle Network ROMs refused
+        int files, roms, battleNetwork;                 // files picked; .gba and .nds looked at; Battle Network ROMs refused
         final Rom[] kept = new Rom[SLOTS];              // copied in now
         final List<String> refused = new ArrayList<>();    // "name: why", Battle Network ROMs first
         final List<String> zipped = new ArrayList<>();
@@ -228,8 +228,8 @@ final class RomLook {
     }
 
     /**
-     * A look at the folder (tree, called where): its .gba files and those of
-     * the folders directly in it. A look no player asked for (a start's) is
+     * A look at the folder (tree, called where): its .gba and .nds files and
+     * those of the folders directly in it. A look no player asked for (a start's) is
      * quick: only a cartridge of a supported size not settled before (its document, size and
      * date) is opened. The saves' copy is the game's to read (savesGet).
      */
@@ -248,7 +248,7 @@ final class RomLook {
             if (seen.size() > 400) seen.clear();
             prefs.edit().putStringSet("seen", seen).apply();
         }
-        Log.i(TAG, "looked in " + where + ": " + l.gba + " ROMs" + (l.bits() != 0 ? ", kept " + l.bits() : "")
+        Log.i(TAG, "looked in " + where + ": " + l.roms + " ROMs" + (l.bits() != 0 ? ", kept " + l.bits() : "")
             + (l.refused.isEmpty() ? "" : ", refused " + l.refused)
             + (l.lost != null ? ", could not open it (" + l.lost + ")" : ""));
         return l;
@@ -268,7 +268,7 @@ final class RomLook {
                 }
             } catch (Exception e) { /* (named generically) */ }
             if (zipped(name, l)) continue;
-            ++l.gba;
+            ++l.roms;
             offer(u, name, size, l);
         }
         Log.i(TAG, "looked at " + l.files + " files picked: kept " + l.bits() + (l.refused.isEmpty() ? "" : ", refused " + l.refused));
@@ -288,7 +288,7 @@ final class RomLook {
                 if (name == null || zipped(name, l) || (!name.toLowerCase(Locale.ROOT).endsWith(".gba") && !name.toLowerCase(Locale.ROOT).endsWith(".nds"))) continue;
                 long size = c.isNull(3) ? -1 : c.getLong(3), date = c.isNull(4) ? 0 : c.getLong(4);
                 String key = id + "|" + size + "|" + date;
-                ++l.gba;
+                ++l.roms;
                 if (quick && ((size != ROM_SIZE && size != DS_SIZE) || seen.contains(key))) continue;
                 if (offer(DocumentsContract.buildDocumentUriUsingTree(tree, id), name, size, l)) seen.add(key);
             }
@@ -390,7 +390,7 @@ final class RomLook {
             if (missing == 0) s.append("All the ROMs are in already.");
             else s.append("No ").append(tags(missing, "").replace(" and ", " or ")).append(l.where != null ? " in " + l.where : " there").append('.');
         } else if (l.where != null) {
-            s.append(l.gba == 0 ? "No .gba or .nds file in " + l.where + " or the folders in it." : "No " + BN6_NAMED + " in " + l.where + ".");
+            s.append(l.roms == 0 ? "No .gba or .nds file in " + l.where + " or the folders in it." : "No " + BN6_NAMED + " in " + l.where + ".");
         } else s.append(l.files == 1 ? "That is not " : "None of those is ").append(BN6_NAMED).append('.');
         int shown = 0;
         for (String r : l.refused) {

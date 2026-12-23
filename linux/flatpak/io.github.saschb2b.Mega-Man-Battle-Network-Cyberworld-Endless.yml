@@ -25,11 +25,13 @@ finish-args:
   # Downloads, read and written: the ROM found there by its contents, and
   # SAVES' file exported there and imported from there (docs/engine/saves.md)
   - --filesystem=xdg-download
-  # the ROM, read only, where players keep it: EmuDeck's and RetroDECK's
-  # gba folders (on the home or an SD card) and ~/ROMs; the game copies it
-  # into its own folder
+  # the ROMs, read only, where players keep them: EmuDeck's and RetroDECK's
+  # gba and nds folders (on the home or an SD card) and ~/ROMs; the game
+  # copies them into its own folder
   - --filesystem=~/Emulation/roms/gba:ro
+  - --filesystem=~/Emulation/roms/nds:ro
   - --filesystem=~/retrodeck/roms/gba:ro
+  - --filesystem=~/retrodeck/roms/nds:ro
   - --filesystem=~/ROMs:ro
   - --filesystem=~/roms:ro
   - --filesystem=/run/media:ro

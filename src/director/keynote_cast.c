@@ -19,7 +19,7 @@ enum { BEAM = 0, BEAM_RISE = 8, LOGS_IN = 17, LOGS_OUT = 17 };   /* the beam's s
 
 /* An NPC's script in BN6's bytecode (src/layer/npc.c names its commands): its sprite, nothing to walk into or talk to,
  * then a loop the show writes into, one pass a frame, LOOP_BYTES and a jump back; and another sprite put on, from where
- * the loop goes on. Its sprite by the command that dresses it as BN6 does (npc_variation): Dr. Hikari's figure has a
+ * the loop goes on. Its sprite by the command that dresses it as BN6 does (npc_sprite_bytes): Dr. Hikari's figure has a
  * colleague's head as well, over his own till that one's piece is hidden */
 enum { LOOP = 8, LOOP_BYTES = 15, AGAIN = LOOP + LOOP_BYTES + 1, DRESS = AGAIN + 4, BYTES = DRESS + 8 };
 

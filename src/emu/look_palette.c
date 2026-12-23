@@ -87,6 +87,11 @@ static int scale(int x, int m, int t) {
 	return y > ONE ? ONE : y;
 }
 
+/* A shade at its place around the mean, the mean now the pick */
+static Hsv placed(Hsv o, Hsv mean, Hsv pick) {
+	return (Hsv){ pick.h + hue_off(o.h, mean.h), scale(o.s, mean.s, pick.s), level(o.v, mean.v, pick.v) };
+}
+
 /* ---- BN6's own palettes ---- */
 
 static bool rom_pal(uint32_t at, uint16_t out[16]) {
@@ -123,11 +128,7 @@ static void colour_ramp(uint16_t pal[16], const uint16_t base[16], Span sp, uint
 		v += o.v;
 	}
 	Hsv mean = { first_h + dh / n, s / n, v / n }, pick = hsv_of(c);
-	for (int i = sp.first; i <= sp.last; ++i) {
-		Hsv o = hsv_of(pal[i]);
-		Hsv out = { pick.h + hue_off(o.h, mean.h), scale(o.s, mean.s, pick.s), level(o.v, mean.v, pick.v) };
-		pal[i] = rgb_of(out);
-	}
+	for (int i = sp.first; i <= sp.last; ++i) pal[i] = rgb_of(placed(hsv_of(pal[i]), mean, pick));
 }
 
 bool look_palette_of(const Look *look, int which, uint16_t out16[16]) {
@@ -143,3 +144,74 @@ bool look_palette_of(const Look *look, int which, uint16_t out16[16]) {
 	return true;
 }
 
+/* ---- a picture of him that none of BN6's palettes colours ---- */
+
+#define DEG(x) ((x) * ONE / 60)
+#define PCT(x) ((x) * ONE / 100)
+
+static int least(int a, int b) { return a < b ? a : b; }
+static int most(int a, int b) { return a > b ? a : b; }
+static int held(int x) { return most(0, least(x, ONE)); }
+/* None of it at `from`, all of it at `to`, straight between */
+static int between(int x, int from, int to) { return held((x - from) * ONE / (to - from)); }
+
+/* What share of a colour each channel has. The colours stand in no order
+ * and run from one part of him into the next, so none is wholly one
+ * channel's while its neighbour is another's: two shades side by side stay
+ * so in any look. Armour is the blue that keeps its colour in shadow, the
+ * suit black and navy, gold runs from amber to cream. Skin, eyes and red
+ * have none, and an outline stays dark whatever he wears. */
+static void shares_of(Hsv o, int share[LOOK_CHANNELS]) {
+	int drawn = between(o.v, PCT(3), PCT(13)), pale = most(o.v - PCT(50), 0) / 2;
+	int blue = least(between(o.h, DEG(185), DEG(195)), between(o.h, DEG(276), DEG(266)));
+	int plate = held((o.s - PCT(64) + pale) * 25 / 3 + least(DEG(224) - o.h, DEG(8)) * 6);
+	int navy = least(between(o.s, PCT(12), PCT(22)), between(o.v, PCT(68), PCT(56)));
+	int black = least(between(o.s, PCT(20), PCT(12)), between(o.v, PCT(24), PCT(18)));
+	int warm = least(between(o.h, DEG(9), DEG(14)), between(o.h, DEG(68), DEG(62)));
+	int amber = least(between(o.s, PCT(66), PCT(74)), between(o.v, PCT(30), PCT(45)));
+	int cream = least(between(o.h, DEG(37), DEG(42)), least(between(o.s, PCT(12), PCT(20)), between(o.v, PCT(75), PCT(90))));
+	share[LOOK_ARMOUR] = least(drawn, blue * plate / ONE);
+	share[LOOK_SUIT] = least(drawn, most(blue * least(ONE - plate, navy) / ONE, black));
+	share[LOOK_ACCENT] = least(drawn, warm * most(amber, cream) / ONE);
+}
+
+/* A colour as its channel's ramp has it: the suit's black has no hue to
+ * turn, so it is taken for the navy it stands beside */
+static Hsv as_of(Hsv o, int channel) {
+	const int hue = 4 * ONE - ONE / 8, full = ONE / 2;
+	if (channel != LOOK_SUIT) return o;
+	return (Hsv){ hue + hue_off(o.h, hue) * least(o.s, full) / full, most(o.s, full), o.v };
+}
+
+void look_picture(const Look *look, uint16_t *colours, int n) {
+	Hsv mean[LOOK_CHANNELS];
+	int share[LOOK_CHANNELS];
+	if (!look || !look_valid(look)) return;
+	for (int ch = 0; ch < LOOK_CHANNELS; ++ch) {
+		static const int about[LOOK_CHANNELS] = { DEG(212), DEG(232), DEG(42) };
+		int all = 0, h = 0, s = 0, v = 0;
+		for (int i = 0; i < n; ++i) {
+			Hsv o = as_of(hsv_of(colours[i]), ch);
+			shares_of(hsv_of(colours[i]), share);
+			int part = share[ch] / 64;
+			all += part;
+			h += hue_off(o.h, about[ch]) * part;
+			s += o.s * part;
+			v += o.v * part;
+		}
+		mean[ch] = all ? (Hsv){ about[ch] + h / all, s / all, v / all } : (Hsv){ about[ch], ONE, ONE };
+	}
+	for (int i = 0; i < n; ++i) {
+		int left = ONE, sum[3] = { ONE / 2, ONE / 2, ONE / 2 };
+		shares_of(hsv_of(colours[i]), share);
+		for (int ch = 0; ch <= LOOK_CHANNELS; ++ch) {
+			bool rest = ch == LOOK_CHANNELS;
+			if (!rest && look->palette[ch] == LOOK_NONE) continue;
+			int part = rest ? left : share[ch];
+			uint16_t c = rest ? colours[i] : rgb_of(placed(as_of(hsv_of(colours[i]), ch), mean[ch], hsv_of(looks_colour(look->palette[ch], look->colour[ch]))));
+			for (int k = 0; k < 3; ++k) sum[k] += (c >> 5 * k & 31) * part;
+			left -= part;
+		}
+		colours[i] = (uint16_t)(sum[0] / ONE | sum[1] / ONE << 5 | sum[2] / ONE << 10);
+	}
+}

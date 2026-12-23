@@ -255,7 +255,7 @@ static void item_set(int id, int count) {
 static bool mail_of(int navi) { return guardian_mailed(navi); }
 enum { MAIL_REPORT = 19, MAIL_RECORDS = 20, MAIL_CODES = 21, MAIL_BBS = 22, MAIL_LAB = 23, MAIL_LOOKS = 24,
 	MAIL_HOLIDAY = 25, MAIL_FRIEND = 26, MAIL_CLUB = 27, MAIL_PATROL = 28, MAIL_FILM = PET_MAIL_FILM, MAIL_LAST = MAIL_FILM };
-/* (the friends' letters, in the preview alone) */
+/* (the friends' letters: the week's net has none) */
 static bool mail_kept_back(int m) { return m >= MAIL_FRIEND && m <= MAIL_PATROL && !friends_enabled(); }
 
 /* (the profile owns a palette past Classic: Dad's mail on the colours,
@@ -648,31 +648,6 @@ static void mail_first(int m) {
 	emu_write(BN6_MAIL_LIST, list, sizeof list);
 }
 
-/* A checkpoint carries the inbox in BN6's RAM. Keep the order and
- * read marks of every other message when leaving the preview. */
-static void remove_letter(int m) {
-	if (!flag_get(BN6_FLAG_MAIL_GOT + m)) return;
-	uint32_t n = emu_read32(BN6_MAIL_COUNT);
-	if (n > BN6_MAIL_MAX) return;
-	for (uint32_t i = 0; i < n; ++i) {
-		if (emu_read8(BN6_MAIL_LIST + i) != m) continue;
-		for (; i + 1 < n; ++i) emu_write8(BN6_MAIL_LIST + i, emu_read8(BN6_MAIL_LIST + i + 1));
-		emu_write8(BN6_MAIL_LIST + i, 0);
-		emu_write32(BN6_MAIL_COUNT, n - 1);
-		flag_clear(BN6_FLAG_MAIL_GOT + m);
-		flag_clear(BN6_FLAG_MAIL_NEW + m);
-		flag_clear(BN6_FLAG_MAIL_READ + m);
-		break;
-	}
-}
-
-void pet_friend_restore(void) {
-	if (friends_enabled()) return;
-	remove_letter(MAIL_PATROL);
-	remove_letter(MAIL_CLUB);
-	remove_letter(MAIL_FRIEND);
-}
-
 bool pet_club_read(void) {
 	return flag_get(BN6_FLAG_MAIL_GOT + MAIL_CLUB) && flag_get(BN6_FLAG_MAIL_READ + MAIL_CLUB);
 }
@@ -793,7 +768,6 @@ static void lab_mails(bool there[MAIL_LAST + 1], bool news[MAIL_LAST + 1]) {
 }
 
 int pet_text_refresh(void) {
-	pet_friend_restore();
 	pet_text_items();
 	install_mails();
 	int got = 0;

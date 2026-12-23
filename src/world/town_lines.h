@@ -35,6 +35,10 @@ const TownLines *town_lines_of(int style);
 /* A townsperson's words in December: what someone of list `cat`,
  * sprite `sprite` says where they stand in the snow, else `place_line` */
 const char *town_december_folk(int cat, int sprite, const char *place_line);
+/* What a person of list `cat` says of the night the lights went out, on
+ * the morning after it (town.h's TOWN_CALL_MORNING; docs/game/base-camp.md),
+ * NULL for whoever slept through it. */
+const char *town_morning_folk(int cat, int sprite);
 
 /* What Lan and MegaMan say as a run begins, in Lan's room: on the first
  * dive ever, Dad's call about the Endless Net; after that, a word about

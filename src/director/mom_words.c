@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "town.h"
+
 #define LINES 2   /* of each chore: which comes first goes by the dives so far, the other at the next asking */
 
 /* What she says of what she is at */
@@ -88,8 +90,15 @@ static const char *const second_lines[TURNS] = {
 static const char first_dive[] = "@O So you're going into that new Net?|@L Dad said it's OK!|@O He says that about everything.|@O ...Be careful,you two.";
 static const char nest_down[] = "@O Your father called from the lab!|@O He was shouting. I didn't get a word.|@L We beat the Nest!|@O Oh! THAT's what it was.";
 
-/* Before his keynote, and once its mail is there and nobody watched it */
-static const char mirror_line[] = "@O Your father's practicing a speech.|@O In front of the bathroom mirror.|@L Is it any good?|@O The mirror liked it.";
+/* The base camp's story as it is heard at home (docs/game/base-camp.md): Lan shouted awake at six, his father ringing up
+ * in the evening, and the morning after he told them to start without him. She asks what he did not say. */
+static const char *const calls[] = {
+	[TOWN_CALL_MORNING] = "@O I heard you're up,Lan.|@L ...You heard that?|@O The whole street heard that.",
+	[TOWN_CALL_HOME] = "@O Your father called. He says you're fine.|@L We ARE fine,Mom!|@O Then why did he call?",
+	[TOWN_CALL_DEEPER] = "@O Your father's dinner is still on the table.|@L He said to start without him.|@O It's breakfast time,Lan." };
+
+/* Before the mail of his keynote, which was last week, and once it is there and nobody watched it */
+static const char mirror_line[] = "@O Your father practiced a speech all week.|@O In front of the bathroom mirror.|@L Was it any good?|@O The mirror liked it.";
 static const char front_row[] = "@O Did you watch your father's video?|@L Um... Almost!|@O I'm in the front row,Lan.";
 
 /* `line` with his name in it, where it has room for one */
@@ -109,8 +118,9 @@ static const char *dive_words(const MomKnows *m) {
 }
 
 const char *mom_mind(const MomKnows *m, int k) {
-	const char *mind[2];
+	const char *mind[3];
 	int n = 0;
+	if (m->call > TOWN_CALL_NONE && m->call < (int)(sizeof calls / sizeof *calls) && calls[m->call]) mind[n++] = calls[m->call];
 	if (dive_words(m)) mind[n++] = dive_words(m);
 	if (!m->seen && m->hour != MOM_NIGHT) mind[n++] = m->mailed ? front_row : mirror_line;
 	else if (m->recorded) mind[n++] = kitchen_line;

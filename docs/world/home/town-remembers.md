@@ -34,6 +34,10 @@ different one in four is out and the standing people trade places
 (`town_folk.c`: from the run's depth, so a CONTINUE finds them where they
 were; a walker keeps his walk, the Mr.Prog and the robot dog theirs).
 The profile keeps how the last run ended (`last_lost_to`, `last_won`).
+On the morning after [the base camp's opening](../../game/base-camp.md)
+five of them speak of the night the lights went out, and so does Lan at
+his front door (`town_morning_folk` in `town_lines.c`). That's over once
+he comes home from the first act.
 More walkers and news on the TV are still ideas. Indoors the one who
 remembers is [his mother](mom.md).
 

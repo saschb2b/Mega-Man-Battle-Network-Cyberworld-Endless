@@ -165,6 +165,17 @@ bool run_won_here(void);
 int main_mode(void);
 bool on_map(void);
 int key_item(int id);
+/* What the base camp's drawing (director.h's director_camp_picture and
+ * director_draw_camp) reads of the game, each frame (camp.c) */
+void camp_see(void);
+/* The way into the Net (jack_in.c): its frame read for the drawing, its
+ * maps made while Lan throws the plug, and let go with the scene */
+void jack_in_see(void);
+void jack_in_frame(void);
+void jack_in_shut(void);
+/* ... in a state's words: `jackin` BN6's frame of the tunnel ours is drawn
+ * over, 0 outside it, and `jackinfloors` the floors MegaMan falls past */
+void jack_in_describe(FILE *f);
 void end_run(void);
 /* The short net won: its Nest's guardian fell and MegaMan stepped on its
  * exit (director_end.c, as end_run) */

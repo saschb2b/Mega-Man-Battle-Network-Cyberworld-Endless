@@ -61,10 +61,10 @@ void console_start(bool data_dir_given) {
 
 bool console_rom(const char *rom_dir, char *msg, size_t n) {
 	if (rom_dir) return rom_find(rom_dir, msg, n);
-	/* (the game's own rom folder, then where Vita players keep GBA ROMs: a
-	 * header check passes over the other games without reading them; the
-	 * game's own folder's too where --data-dir gave another) */
-	const char *places[] = { rom_vita, "ux0:data/cyberworld-endless/rom", "ux0:roms/gba", "ux0:roms", "ux0:data/gba" };
+	/* (the game's own rom folder, then where Vita players keep GBA and DS
+	 * ROMs: a header check passes over the other games without reading them;
+	 * the game's own folder's too where --data-dir gave another) */
+	const char *places[] = { rom_vita, "ux0:data/cyberworld-endless/rom", "ux0:roms/gba", "ux0:roms/nds", "ux0:roms", "ux0:data/gba" };
 	return rom_find_in(places, sizeof places / sizeof *places, msg, n);
 }
 #endif

@@ -10,7 +10,7 @@ infobox:
   Kind: Console
   File: `cyberworld-endless-ps5.zip`, or from Prospero Store
   Needs: A jailbroken PS5 with ShadowMountPlus
-  ROMs: `/data/cyberworld-endless/rom/`, or a USB drive (`roms/gba/`, `gba/` or its top)
+  ROMs: `/data/cyberworld-endless/rom/`, or a USB drive (`roms/gba/`, `roms/nds/`, `gba/`, `nds/` or its top)
   Saves: `/data/cyberworld-endless/`
   Online: All of it
   Updates: Names Prospero Store, which lists the new version
@@ -26,12 +26,12 @@ By hand:
 
 1. Unzip `cyberworld-endless-ps5.zip` from the [download page](site:download/).
 2. Copy its `CWEN00001/` folder into `/data/homebrew/` over FTP. ShadowMountPlus registers it as a title.
-3. Put the ROM in `/data/cyberworld-endless/rom/`.
+3. Put the ROMs in `/data/cyberworld-endless/rom/`.
 4. Start the game from its tile.
 
 ## ROMs and saves
 
-The ROM goes where the PS4's does: `/data/cyberworld-endless/rom/`, or a USB drive, in `roms/gba/`, in `gba/` or at the drive's top. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders.
+The ROMs go where the PS4's do: `/data/cyberworld-endless/rom/`, or a USB drive, in `roms/gba/` and `roms/nds/`, in `gba/` and `nds/` or at the drive's top. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) can be in another of those folders than BN6's.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `/data/cyberworld-endless/`, outside the app's folder, so an update keeps them. The PS4's build keeps its own there too.
 

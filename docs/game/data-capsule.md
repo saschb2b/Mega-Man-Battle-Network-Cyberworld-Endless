@@ -48,7 +48,7 @@ screen are something else.
 | --- | --- | --- |
 | At rest: the song's note and its level in three columns | 28 x 15 | while the song left on plays on the map |
 | A line | 15 high, as wide as its words | 150 to 240 frames |
-| An alert: an icon, what it is, its name, its button over what that does | 28 high | 210 frames |
+| An alert: an icon, what it is, its name, its button over what that does | 28 high, up to 184 wide | 210 frames |
 | A picture | 48 high | the virus's way home, 148 frames |
 | Open: the player | 148 x 58 | until it is closed |
 
@@ -128,8 +128,9 @@ L's counts, since it tells nothing that would need reading.
 Two pixels under the picture's top edge, at its centre. That row holds
 MegaMan's HP at the left and nothing at the right, but for a dark layer's
 gauge and L's counts. There it moves between them where it fits, and into
-the row under them where it does not. Open it stands at the centre over
-the darkened field.
+the row under them where it does not. An alert whose name and button need
+more than 148 pixels starts at the HP's edge and goes on to the right.
+Open it stands at the centre over the darkened field.
 
 A finger may land 8 pixels beside it or under it. With the touch controls
 shown, its place opens the player even while nothing is there. MENU stood

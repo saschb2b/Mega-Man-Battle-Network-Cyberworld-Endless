@@ -4,6 +4,7 @@
 #include "bytes.h"
 #include "emu.h"
 #include "mapslot.h"
+#include "npc.h"
 
 #define SCRIPT_LOOP 9
 #define SCRIPT_VISIBLE SCRIPT_LOOP
@@ -23,6 +24,7 @@ uint32_t puppet_make(int category, int index) {
 		0x10, 1, 0x02, 0, 0, 0, 0,
 		0x28, 0, 0, 0x02, 0, 0, 0, 0,
 	};
+	npc_sprite_bytes(script + 1, category, index, script[0]);
 	_Static_assert(sizeof script == PUPPET_BYTES, "a puppet's bytes (puppet.h)");
 	uint32_t at = mapslot_alloc(script, sizeof script);
 	if (!at) return 0;

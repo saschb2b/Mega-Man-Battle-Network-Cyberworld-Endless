@@ -66,7 +66,5 @@ void crosstalk_terminals(NpcList *npcs, const LayerObjs *out) {
 	}
 	netmap_world(CT_GATE_X, CT_GATE_Y, &wx, &wy);
 	npc_need_sprite(npcs, 6, SPR_PROG_BLUE);
-	uint32_t at = npc_talker(6, SPR_PROG_BLUE, wx, wy, 0, 4, out->archive, out->radio_gate, RADIO_GATE_FLAG, false);
-	npc_variation(at);
-	npcs->script[npcs->n++] = at;
+	npcs->script[npcs->n++] = npc_talker(6, SPR_PROG_BLUE, wx, wy, 0, 4, out->archive, out->radio_gate, RADIO_GATE_FLAG, false);
 }

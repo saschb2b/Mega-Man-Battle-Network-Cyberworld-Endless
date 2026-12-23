@@ -25,7 +25,7 @@ typedef struct {
 	char note[1100];          /* what the note says (a result), "" for the cursor's own */
 	int note_kind;            /* NOTE_* */
 	int note_focus;           /* the cursor's place when the note was set: moving on clears it */
-	int filled_at[SLOTS];     /* the frame a cartridge went in (its drop), -1 */
+	int filled_at[SLOTS];     /* the frame a cartridge goes in (its drop), -1 */
 	bool had[SLOTS];          /* in at the last look */
 	int looked_at;            /* the frame of the last look for a ROM put in by hand */
 	char saves[200];          /* the saves' line */
@@ -44,7 +44,7 @@ typedef struct {
 	bool check;              /* show the verified set without picker actions */
 	bool upright;            /* stacked, a phone held upright */
 	bool rows;               /* short portrait: captions beside the cartridges */
-	int size;                /* the cartridges' size (launcher_art.h's CART_*) */
+	int size;                /* the cartridges' size (launcher_cart.h's CART_*) */
 	bool brief;              /* their lines the brief ones: three side by side */
 	SDL_Rect head, body;
 	SDL_Rect cart[SLOTS];    /* each cartridge or its open spot (w 0: not shown) */

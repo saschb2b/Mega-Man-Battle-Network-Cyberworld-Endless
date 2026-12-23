@@ -25,7 +25,7 @@ Everything in the Endless Net is copied from the real net, and something at the 
 
 ### The short net
 
-A new run is the short net: three [[Acts|acts]], then the Nest on layer 10, about an hour. The last visit [[Home|home]] before it is at night. The Nest is paced as a fourth act: its battles lie in act 4's band, and its guardian is one of the Nest's own Navis, SlashMan, EraseMan or ProtoMan, picked and versioned as a fourth act's and never SP. When he falls, the run is won. The first win opens the endless net.
+A new run is the short net: three [[Acts|acts]], then the Nest on layer 10, about an hour. The last visit [[Home|home]] before it is at night. The Nest is paced as a fourth act: its battles lie in act 4's band, and its guardian is one of the Nest's own Navis, SlashMan, EraseMan or ProtoMan, picked and versioned as a fourth act's and never SP. When he falls, the run is won, and the [[Story|story]] goes on from there. The first win opens the endless net. The first win opens the endless net.
 
 ### The endless net
 

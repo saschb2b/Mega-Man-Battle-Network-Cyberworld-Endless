@@ -15,6 +15,7 @@
 #include "audio.h"
 #include "options.h"
 #include "backdrop.h"
+#include "capitals.h"
 #include "title_runs.h"
 #include "game.h"
 #include "gfx.h"
@@ -29,7 +30,6 @@
 #include "navi_log.h"
 #include "title_setup.h"
 #include "text.h"
-#include "title_summary.h"
 #include "title_version.h"
 
 #include "weekly.h"
@@ -51,6 +51,7 @@ static const uint8_t cycle[] = { 0x09, 0x0B, 0x04, 0x0D, 0x14, 0x0F, 0x13, 0x15 
 #define NCYCLE (int)(sizeof cycle / sizeof *cycle)
 
 bool title_summary;
+int title_arrival;
 bool title_setup;
 bool title_menu;
 bool title_runs;
@@ -75,6 +76,8 @@ static struct {
 	int lift;             /* the backdrop's own darkening: a bright one more (the Sky's pale clouds took the logo's white) */
 	uint16_t new_marks;   /* marks the run just over earned: they blink in after its summary */
 	bool unloaded;        /* back from a CONTINUE whose checkpoint did not load: the note says so */
+	int arrives;          /* out of the short net's end: its frames, 0 none (arrival_draw) */
+	bool to_setup;        /* ... and the first key leads to the setup */
 	SDL_Texture *tex;
 } S;
 
@@ -168,43 +171,14 @@ static void stamp(const uint8_t *m, int w, int h, int x0, int y0, const uint8_t 
 }
 
 /* CYBERWORLD ENDLESS in bold capitals, leaning like the logo. */
-static const struct { char ch; const char *rows[9]; } glyphs[] = {
-	{ 'C', { ".#####.", "##...##", "##.....", "##.....", "##.....", "##.....", "##.....", "##...##", ".#####." } },
-	{ 'Y', { "##...##", "##...##", "##...##", ".##.##.", "..###..", "..###..", "..###..", "..###..", "..###.." } },
-	{ 'B', { "######.", "##...##", "##...##", "##...##", "######.", "##...##", "##...##", "##...##", "######." } },
-	{ 'E', { "#######", "##.....", "##.....", "##.....", "######.", "##.....", "##.....", "##.....", "#######" } },
-	{ 'R', { "######.", "##...##", "##...##", "##...##", "######.", "##.##..", "##..##.", "##...##", "##...##" } },
-	{ 'W', { "##...##", "##...##", "##...##", "##.#.##", "##.#.##", "##.#.##", "##.#.##", "#######", ".##.##." } },
-	{ 'O', { ".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####." } },
-	{ 'L', { "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "#######" } },
-	{ 'D', { "######.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "######." } },
-	{ 'N', { "##...##", "###..##", "####.##", "##.####", "##..###", "##...##", "##...##", "##...##", "##...##" } },
-	{ 'S', { ".######", "##.....", "##.....", "##.....", ".#####.", ".....##", ".....##", ".....##", "######." } },
-};
-#define GLYPH_H 9
-#define GLYPH_ADV 8
-#define SPACE_ADV 5
-#define LEAN 3          /* rows per pixel of slant */
-
 static void build_subtitle(void) {
 	const char *s = "CYBERWORLD ENDLESS";
-	int w = (GLYPH_H - 1) / LEAN - 1;   /* the slant, less the last letter's gap */
-	for (const char *p = s; *p; ++p) w += *p == ' ' ? SPACE_ADV : GLYPH_ADV;
-	uint8_t *m = calloc((size_t)w * GLYPH_H, 1);
+	int w = capitals_width(s);
+	uint8_t *m = calloc((size_t)w * CAPITALS_H, 1);
 	if (!m) return;
-	int x = 0;
-	for (const char *p = s; *p; ++p) {
-		if (*p == ' ') { x += SPACE_ADV; continue; }
-		for (size_t g = 0; g < sizeof glyphs / sizeof *glyphs; ++g) {
-			if (glyphs[g].ch != *p) continue;
-			for (int r = 0; r < GLYPH_H; ++r)
-				for (int k = 0; glyphs[g].rows[r][k]; ++k)
-					if (glyphs[g].rows[r][k] == '#') m[r * w + x + k + (GLYPH_H - 1 - r) / LEAN] = 1;
-		}
-		x += GLYPH_ADV;
-	}
+	capitals_lay(s, m, w);
 	/* the plate's colours, a black outline, a dark and a grey rim */
-	stamp(m, w, GLYPH_H, (CORE_W - w) / 2, art->plate_y, art->plate, (int)sizeof art->plate, 0, art->plate_ring, 2);
+	stamp(m, w, CAPITALS_H, (CORE_W - w) / 2, art->plate_y, art->plate, (int)sizeof art->plate, 0, art->plate_ring, 2);
 	free(m);
 }
 
@@ -213,6 +187,9 @@ static void build_subtitle(void) {
 enum { LOOP_W = 96, LOOP_H = 52, LOOP_X = 201 - LOOP_W / 2, LOOP_Y = 62 - LOOP_H / 2, LOOP_STEPS = 160 };
 enum { GLINT_START = 44, GLINT_TRAIL = 20 };
 static uint8_t arc[LOOP_H][LOOP_W];   /* 0 outside the gold, 1 at the left turn */
+#define LOOP_A 23.8f       /* half its width, half its height's measure, its lean */
+#define LOOP_B 40.8f
+#define LOOP_SLANT 0.42f
 
 /* The infinity mark: a lemniscate of Bernoulli drawn as a thick stroke,
  * slanted like the logo, the stroke from the upper right to the lower left
@@ -220,22 +197,22 @@ static uint8_t arc[LOOP_H][LOOP_W];   /* 0 outside the gold, 1 at the left turn 
  * the 6's size it stood over them and outweighed the name). */
 static void build_infinity(void) {
 	enum { W = LOOP_W, H = LOOP_H, N = 360 };
-	const float A = 23.8f, B = 40.8f, RAD = 3.6f, SLANT = 0.42f;
+	const float RAD = 3.6f;
 	const float rad2 = RAD * RAD, near2 = (RAD + 1.2f) * (RAD + 1.2f);
 	static float seg[2][N + 1][2];
 	for (int s = 0; s < 2; ++s)
 		for (int i = 0; i <= N; ++i) {
 			float t = (float)M_PI * (s + (float)i / N), sn = sinf(t), cs = cosf(t), k = 1.0f + sn * sn;
-			seg[s][i][0] = A * cs / k;
-			seg[s][i][1] = B * sn * cs / k;
+			seg[s][i][0] = LOOP_A * cs / k;
+			seg[s][i][1] = LOOP_B * sn * cs / k;
 		}
 	static uint8_t m[H][W];
 	memset(m, 0, sizeof m);
 	for (int r = 0; r < H; ++r) {
 		float py = (float)(r - H / 2);
 		for (int c = 0; c < W; ++c) {
-			float px = (float)(c - W / 2) + py * SLANT;
-			if (fabsf(px) > A + RAD + 2.0f) continue;
+			float px = (float)(c - W / 2) + py * LOOP_SLANT;
+			if (fabsf(px) > LOOP_A + RAD + 2.0f) continue;
 			float d[2] = { near2 + 1.0f, rad2 + 1.0f };
 			int nearest[2] = { 0 };
 			for (int s = 0; s < 2; ++s)
@@ -319,6 +296,17 @@ static void show_area(int b) {
 	else { show(biome_backdrop(b, 0)); S.next = 0; }
 }
 
+/* The title itself begins, after what came before it: the marks the run
+ * earned blink in */
+static void begun(void) {
+	S.t = S.shown_at = 0;
+	S.new_marks = meta_marks_new();
+	if (S.new_marks) audio_sfx(SFX_REVEAL);
+}
+
+static void jack_in(void);
+static void begin_new(void);
+
 static void enter(void) {
 	SDL_Texture *tex = S.tex;
 	memset(&S, 0, sizeof S);
@@ -332,21 +320,24 @@ static void enter(void) {
 	S.cursor = S.list.count || S.list.dive ? TITLE_CONTINUE_ROW : TITLE_NEW_ROW; /* CONTINUE when there is one */
 	S.summary = title_summary;
 	title_summary = false;
+	int from = title_arrival;
+	title_arrival = TITLE_PLAIN;
+	S.arrives = from == TITLE_FROM_WHITE;
+	S.to_setup = from != TITLE_PLAIN && (profile.setup_new & SETUP_NEW_NET);   /* (the first time it opened) */
 	S.first = true;
 	title_setup_reset();
 	/* (the second screen: the PET at rest, issue #79) */
 	platform_second_screen(second_title_draw, second_title_changed);
 	platform_second_screen_soon();
-	if (S.summary) {
-		title_summary_open();
-		show_area(run.biome);
-	}
+	if (S.summary) title_summary_open();
+	if (S.summary || from != TITLE_PLAIN) show_area(run.biome);
 	else if (S.list.slots[S.list.latest].readable) show_area(S.list.slots[S.list.latest].run.biome);
 	else show_next();
 	/* (a won run's summary to BN6's staff roll theme, the title's after:
 	 * the Nest's fall went from the exit pad to the title's own tune; a
 	 * lost run's to BN6's Sorrow, its sad scenes' theme) */
-	audio_music(!S.summary ? MUS_TITLE : title_won ? MUS_CREDITS : MUS_SORROW);
+	audio_music(S.arrives ? MUS_NONE : !S.summary ? MUS_TITLE : title_won ? MUS_CREDITS : MUS_SORROW);
+	if (from == TITLE_FROM_BLACK) begun();
 	if (title_setup) {
 		title_setup = false;
 		S.pressed = S.menu = 1;
@@ -362,8 +353,6 @@ static void enter(void) {
 	 * build can send, after the start's screens, issue #104) */
 	if (entries == 1) options_first_start();
 }
-
-static void jack_in(void);
 
 /* SELECT, on the title and its menu: Options, as the menu's OPTIONS
  * (a quiet shortcut the hint no longer names: the row is what shows);
@@ -431,10 +420,15 @@ static void press_start(void) {
 	if (S.t <= 20) return;
 	if (btn_held(BTN_L)) return;
 	bool btn = (P.pressed & ~(BTN_L | BTN_R | BTN_SELECT)) != 0;
-	if (btn || any_key_pressed()) {
-		S.pressed = S.t;
-		audio_sfx(SFX_SELECT);
-	}
+	if (!btn && !any_key_pressed()) return;
+	S.pressed = S.t;
+	if (S.to_setup) {
+		/* (the endless net is what the player comes from: on to it) */
+		S.to_setup = false;
+		S.menu = S.t;
+		S.cursor = TITLE_NEW_ROW;
+		begin_new();
+	} else audio_sfx(SFX_SELECT);
 }
 
 /* (a first run starts as the net comes: nothing to choose yet. A run
@@ -464,9 +458,21 @@ static void summary_update(void) {
 	if (!title_summary_update()) return;
 	S.summary = false;
 	audio_music(MUS_TITLE);
-	S.t = S.shown_at = 0;
-	S.new_marks = meta_marks_new();
-	if (S.new_marks) audio_sfx(SFX_REVEAL);
+	begun();
+}
+
+/* Out of the white the short net's end left: true until the title is there,
+ * or a key has it there */
+enum { ARRIVES_POINT = 24, ARRIVES_WHOLE = 88, ARRIVES_CLEAR = 30 };
+static bool arriving(void) {
+	if (!S.arrives) return false;
+	if (S.arrives >= ARRIVES_WHOLE) { if (++S.arrives > ARRIVES_WHOLE + ARRIVES_CLEAR) S.arrives = 0; return false; }
+	if (++S.arrives == ARRIVES_POINT) audio_sfx(SFX_GLEAM);
+	if (S.arrives < ARRIVES_WHOLE && !(S.arrives > 8 && P.pressed)) return true;
+	S.arrives = ARRIVES_WHOLE;
+	audio_music(MUS_TITLE);
+	begun();
+	return true;
 }
 
 /* Jacking in: MegaMan's fall into the net, then the run (CONTINUE's, or a
@@ -485,6 +491,7 @@ static void leave_step(void) {
 		title_runs_open(&S.list, RUNS_ERROR);
 		return;
 	}
+	emu_story = true;
 	if (S.choice) emu_resume_requested = true;
 	else {
 		/* (a seed typed on the setup: the run made on it as it is, never
@@ -553,6 +560,7 @@ static void menu_choice(void) {
 }
 
 static void update(void) {
+	if (arriving()) return;
 	++S.t;
 	if (!S.leaving && !S.summary && !S.list.open && !title_setup_shown() && launcher_title_drop()) return;
 	saves_tick();
@@ -592,7 +600,7 @@ static int notice_now(char *s, size_t n);
  * and the setup's own lines (the summary's are title_summary_describe's).
  * Reads only. */
 void title_describe(FILE *f) {
-	const char *step = S.leaving ? "leaving" : title_setup_shown() ? "setup" : S.summary ? "summary" : !S.pressed ? "start"
+	const char *step = S.arrives && S.arrives < ARRIVES_WHOLE ? "arrives" : S.leaving ? "leaving" : title_setup_shown() ? "setup" : S.summary ? "summary" : !S.pressed ? "start"
 		: !S.menu ? "opening" : S.list.open ? "runs" : "menu";
 	const char *cursor = "options";
 	if (S.cursor == TITLE_NEW_ROW) cursor = "new";
@@ -690,6 +698,16 @@ static void compose(uint32_t *px, int lift, const TitleMarks *marks) {
 	sparkle(px, up, beat);
 }
 
+static void pixels_draw(uint32_t *px) {
+	lcd_canvas_pixels(px, 240 * 160);
+	if (!S.tex) {
+		S.tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 240, 160);
+		SDL_SetTextureScaleMode(S.tex, SDL_ScaleModeNearest);
+	}
+	SDL_UpdateTexture(S.tex, NULL, px, 240 * 4);
+	SDL_RenderCopy(P.renderer, S.tex, NULL, &(SDL_Rect){ P.core_x, P.core_y, 240, 160 });
+}
+
 static void render(const TitleMarks *marks) {
 	uint32_t *px = platform_pixels();
 	uint8_t dim[CORE_H];
@@ -701,12 +719,31 @@ static void render(const TitleMarks *marks) {
 	}
 	backdrop_draw(&bd, k, 0, S.jack_y >> 4, dim, mosaic, px);
 	compose(px, logo_lift_px(), marks);
-	lcd_canvas_pixels(px, 240 * 160);
-	if (!S.tex) {
-		S.tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 240, 160);
-		SDL_SetTextureScaleMode(S.tex, SDL_ScaleModeNearest);
+	pixels_draw(px);
+}
+
+/* The light the short net's end went into draws together to a point on the
+ * endless mark, runs its loops and leaves them gold */
+static void arrival_draw(void) {
+	enum { TRAIL = 26, HALO = 15 };
+	const uint32_t night = 0xFF06102Au, gold = 0xFFFFD850u;
+	uint32_t *px = platform_pixels();
+	float t = (float)S.arrives, on = fmaxf(t - ARRIVES_POINT, 0) / (ARRIVES_WHOLE - ARRIVES_POINT), closes = fminf(t / ARRIVES_POINT, 1);
+	float head = LOOP_STEPS * on * (.6f + .4f * on), turn = (float)M_PI * (1 + 2 * head / LOOP_STEPS), sn = sinf(turn), cs = cosf(turn), k = 1 + sn * sn;
+	float hy = LOOP_B * sn * cs / k, hx = LOOP_X + LOOP_W / 2 + LOOP_A * cs / k - hy * LOOP_SLANT, r = 270 * (1 - closes) * (1 - closes);
+	hy += LOOP_Y + LOOP_H / 2 - LOGO_UP;
+	for (int y = 0; y < CORE_H; ++y) for (int x = 0; x < CORE_W; ++x) {
+		int u = x - LOOP_X, v = y + LOGO_UP - LOOP_Y, pos = u >= 0 && u < LOOP_W && v >= 0 && v < LOOP_H ? arc[v][u] : 0;
+		float dx = (float)x - hx, dy = (float)y - hy, far = sqrtf(dx * dx + dy * dy), white = fmaxf(0, 1 - fmaxf(far - r, 0) / (4 + r * .4f)), halo = fmaxf(0, 1 - far / HALO);
+		uint32_t c = night;
+		if (pos && (float)pos <= head) {
+			float age = (head - (float)pos) / TRAIL;
+			c = mix(logo_col[logo[y + LOGO_UP][x]], 0xFFFFFFFF, age < 1 ? (uint32_t)(256 * (1 - age)) : 0);
+		}
+		c = mix(c, gold, (uint32_t)(150 * halo * halo));
+		px[y * CORE_W + x] = mix(c, 0xFFFFFFFF, (uint32_t)(256 * (on > 0 ? halo * halo * halo : white)));
 	}
-	SDL_UpdateTexture(S.tex, NULL, px, 240 * 4);
+	pixels_draw(px);
 }
 
 void title_unloaded_describe(FILE *f) {
@@ -777,12 +814,11 @@ static void draw(void) {
 	if (title_setup_shown()) { title_setup_draw(x0, y0); return; }
 	/* (and the run's summary, the title's picture after it) */
 	if (S.summary) { title_summary_draw(x0, y0); return; }
+	if (S.arrives && S.arrives < ARRIVES_WHOLE) { arrival_draw(); return; }
 	char note[160];
 	int notice = notice_now(note, sizeof note);
 	TitleMarks marks = marks_now(notice);
 	render(&marks);
-	SDL_Rect dst = { x0, y0, 240, 160 };
-	SDL_RenderCopy(P.renderer, S.tex, NULL, &dst);
 
 	footer_draw(x0, y0);
 	title_marks_draw(x0, y0, &marks);
@@ -794,7 +830,9 @@ static void draw(void) {
 		TitleMenu m = menu_now();
 		title_menu_draw(x0, y0, &m);
 	}
-	if (S.first && S.t < 16 && !S.summary) { P.fx_fade = 16 - S.t; P.fx_fade_color = BLACK; }
+	/* (up from black, or out of the light that has run the mark's loops) */
+	if (S.arrives) fill_rect(x0, y0, CORE_W, CORE_H, rgba(255, 252, 232, 200 * (ARRIVES_WHOLE + ARRIVES_CLEAR - S.arrives) / ARRIVES_CLEAR));
+	else if (S.first && S.t < 16 && !S.summary) { P.fx_fade = 16 - S.t; P.fx_fade_color = BLACK; }
 	if (S.leaving) fill_rect(x0, y0, CORE_W, CORE_H, rgba(255, 255, 255, S.leaving * 255 / LEAVE_WHITE));
 }
 

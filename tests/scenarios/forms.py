@@ -99,7 +99,8 @@ MANY = {
 
 # These starts are never guardian drops. Select through the real setup so
 # the rivalry, Library, saved slot and battle masks must all agree.
-DS_SETUP = '--scene setup --seed 15 --net-biome 0 --dev folders,quiet,god,hp=2000'
+# (storytold=2: the opening seen before, base_camp.py's)
+DS_SETUP = '--scene setup --seed 15 --net-biome 0 --dev folders,quiet,god,hp=2000,storytold=2'
 
 
 def power_row(form):

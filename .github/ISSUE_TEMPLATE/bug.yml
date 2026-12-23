@@ -62,11 +62,17 @@ body:
   - type: checkboxes
     id: roms
     attributes:
-      label: Other ROMs
-      description: BN6 Cybeast Gregar is always there. Tick the others the game has read (the ROMs screen shows them); a run's areas, viruses and chips depend on them.
+      label: Your ROMs
+      description: The edition of each, as the ROMs screen names it (Options, Game, ROMs).
       options:
-        - label: BN5 Team Colonel
-        - label: BN4 Red Sun
+        - label: BN6 Cybeast Gregar (USA)
+        - label: BN6 Gregar (Japan)
+        - label: BN5 Double Team DS (USA)
+        - label: BN5 Twin Leaders DS (Japan)
+        - label: BN4 Red Sun (USA)
+        - label: BN4 Red Sun (Japan)
+        - label: BN4 Blue Moon (USA)
+        - label: BN4 Blue Moon (Japan)
   - type: dropdown
     id: where
     attributes:

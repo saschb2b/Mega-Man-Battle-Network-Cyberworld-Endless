@@ -33,7 +33,9 @@ BN6 brings news by mail, so this does too. MegaMan is out on the Net after
 the title, whatever he had to say there is said, and for 40 frames nothing
 else goes on. Then the PET rings in BN6's own box ("\*beep beep!\*", its
 effect and its sound), MegaMan says who wrote, and the capsule offers it:
-NEW MAIL, The new PET, WATCH on its button.
+NEW MAIL, The new PET, WATCH on its button. The mail is a week old, he
+adds. A new player has just seen Dad up all night with
+[a copied Net](base-camp.md), so the show has to be from before it.
 
 | | |
 | --- | --- |
@@ -72,7 +74,7 @@ Fast forward works, on the show as in it.
 | `colours` | COLOURS, PET > COLOURS | MegaMan in six of his colours. He stays pink |
 | `virus` | VIRUS DEN, LAN'S HP > BLUE RING | A Mettaur falls onto the stage. "It's in your PET. We put it there." |
 | `songs` | 1,000 SONGS, then 111 SONGS, KEYITEM > JUKEBOX | Chaud has counted |
-| `emblems` | 82 EMBLEMS, PET > NAVI LOG | They do nothing. Yai wants them all |
+| `emblems` | 98 EMBLEMS, PET > NAVI LOG | They do nothing. Yai wants them all |
 | `square` | NET SQUARE, LAN'S HP > GATE | Three more MegaMen beam in, each sure to be the one |
 | `more` | seven cards | What there is no time for, with fast forward on: always running, A's reach, quitting anywhere, three runs, the chip archive, the Battle Lab, and the jack, which stays |
 | `leave`, `thing` | One more thing... | Everybody goes home, and runs back in |
@@ -142,9 +144,9 @@ off the picture the player saw, and plays it while she cooks.
   ([Playing headless](../devtools/play.md)) starts at a scene of the table, `keynote mail` brings
   the mail.
 - The Emblems and the songs are counted as the show is on (`keynote_counted`:
-  a `#` in the words). The 82 are the Navi Log's, 98 with the
-  friends' preview open. The 111 are [the Jukebox's](pet.md#the-jukebox)
-  of all three cartridges. The first show had BN6's 37 alone.
+  a `#` in the words). The 98 are the Navi Log's, with the friends'. The
+  111 are [the Jukebox's](pet.md#the-jukebox) of all three cartridges. The
+  first show had BN6's 37 alone.
 - A feature that moves takes its card with it: the screen names the menu
   it is in.
 - A new show for a later version needs a note of its own in the profile.

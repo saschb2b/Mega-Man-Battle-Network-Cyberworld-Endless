@@ -18,7 +18,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:10:00Z }
    `rom_blue_prepare` puts only the shared installers' reads in Red Sun
    coordinates in memory. Desktop imports keep the verified original.
    The browser and phones also keep the original under `bn4bm.gba`.
-   The cartridge label is cobalt for Blue Moon and red for Red Sun.
+   Its label on the ROMs screen is that edition's own title.
    A Japanese cartridge fills its game's slot the same way. It is laid out
    in memory at the USA edition's addresses before anything reads it
    (`rom_jp_prepare`, BN5's by the DS loader), so nothing below asks for the

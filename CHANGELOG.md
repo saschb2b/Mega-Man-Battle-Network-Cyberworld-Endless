@@ -6,8 +6,28 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 ## Unreleased
 
 Bring your own Rockman EXE cartridges. The Japanese releases of all three
-games now fill the ROM slots.
+games now fill the ROM slots. Dad's night at SciLab opens the game, and
+Lan's friends come along.
 
+- **How it began.** Your first dive used to start with two sentences from
+  Dad. Now you see his night at SciLab. The Net does something it
+  shouldn't, and at six in the morning he calls Lan out of bed. You're
+  back in his lab when you come home between dives, and after MegaMan's
+  first deletion. If you've played before, you get the opening once, as a
+  look back. START skips it.
+- **The Short Net's end.** It closes with a scene now, your results in the
+  middle of it, and you'll see why there's an Endless Net under it. It
+  plays after every Short Net you win, so you haven't missed it.
+- **Jacking in.** MegaMan rides the line into the Net, takes shape and
+  dives past the areas your run has won.
+- **Lan's friends.** Mayl writes to Lan after a guardian fight. Meet her at
+  the LevBus, call on Dex and Yai, and a NetCafe off Lan's HP has a table
+  for their Navis. Get to know them and Dad gives them work on the deep
+  Net. GutsMan fights beside MegaMan on layers 7 and 16. Roll, Glide,
+  Mick's Navi and Tab's Navi need a minute of your help at the start of
+  layers 1, 4, 10 and 13, for a chip, a NaviCust program, a chip to buy or
+  the act's Mystery Data on your map. What they remember is in your
+  backups, too.
 - **Japanese cartridges.** Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and
   EXE 4 Red Sun or Blue Moon work together or mixed with the USA ones. A
   seed gives the same run on every set. The games speak Japanese, while
@@ -16,6 +36,12 @@ games now fill the ROM slots.
 - **Online with everyone.** Meet, trade and dive in the Net Square across
   regions. A NetBattle needs two players whose three cartridges come from
   the same regions.
+- **Your three cartridges.** The ROMs screen shows BN6 and BN4 as Game Boy
+  Advance cartridges and BN5 as the DS card it is, each with the title
+  picture from your own ROM on it. BN5 used to look like a third Game Boy
+  Advance cartridge. The game looks in `roms/nds` beside `roms/gba` now,
+  so Double Team DS can stay with your DS games. The browser player has
+  the same three.
 - **The Data Capsule.** News on the map comes up in one small box at the
   top of the screen: the run saved, how far your request is, a new song, a
   new Emblem, a virus on its way to your Den. Then it shrinks back. Press
@@ -43,13 +69,13 @@ games now fill the ROM slots.
   Data to zenny. With Humor or Poem, press L a second time and MegaMan
   has a joke or a poem for you. Force one onto the board and you get its
   bug too, the emotion window's among them. Thanks to unprimed_hunter.
-- **82 Emblems.** The Navi Log had 59 and now covers the whole game, with
-  pages for guardians, rival Navis, side trips and the Virus Den. Beat a
-  guardian in a Cross, end a fight in Full Synchro, pay back a Navi who
-  deleted you or bring home all 27 virus families. What you have already
-  done counts from the first start. Marks under the page show what is
-  finished and where something new waits. Pin a goal and the capsule tells
-  you when you get closer.
+- **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
+  pages for guardians, rival Navis, side trips, the Virus Den and Lan's
+  friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay
+  back a Navi who deleted you or bring home all 27 virus families. What you
+  have already done counts from the first start. Marks under the page show
+  what is finished and where something new waits. Pin a goal and the
+  capsule tells you when you get closer.
 - **Somebody's home.** Lan's mother lives in his house now. She has things
   to do at every hour, from the dishes to her plant, and tells you what is
   on her mind when you ask. Once a run Dad makes it home for dinner.
@@ -104,8 +130,16 @@ games now fill the ROM slots.
   for its Souls by their BN4 kind, as they were meant to.
 - **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine
   A Stranger. It has the mine's name now and sits with the towns.
+- **One head each.** Net Dealers and a few others on the Net and in town
+  had several heads drawn over one another. They wear their own.
+- **The Glitch's warp.** Its spiral turns in all three of its currents
+  again. Since 0.29.0 it knew only one.
 - **Nobody blinks.** When somebody on the Net started to talk, MegaMan and
   his HP were gone for one frame. They stay now.
+- **R at every corner of the PC.** At one end of Lan's desk R did nothing.
+  He takes the step to his PC and jacks in from there, too.
+- **The PSP's chat box in town.** It went orange in the evening and dark
+  blue at night along with the street. It stays white at any hour now.
 
 ## 0.29.2 (2026-12-21)
 

@@ -12,7 +12,6 @@
 #include "mapslot.h"
 #include "town.h"
 
-#define HOME_SONG 0x04       /* BN6's for the house and its rooms */
 #define FRONT_DOOR 1
 #define STAIRS_UP 3          /* the house's */
 #define STAIRS_DOWN 1        /* the room's */
@@ -64,8 +63,8 @@ bool lan_house_install(int to_group, int to_number, int x, int y) {
 	/* (the PC through the town's destination, Lan's plain "Jack in!": BN6's
 	 * own, destination 1, runs a line of its story's that turns him back,
 	 * "Lan,let's check out the town first!") */
-	uint32_t house = indoors_take_over(LAN_HOUSE_GROUP, LAN_HOUSE, hx, hy, HOUSE_DOORS, 1, HOME_SONG);
-	bool ok = house && indoors_take_over(LAN_HOUSE_GROUP, LAN_ROOM, rx, ry, 1u << STAIRS_DOWN, 2, HOME_SONG) &&
+	uint32_t house = indoors_take_over(LAN_HOUSE_GROUP, LAN_HOUSE, hx, hy, HOUSE_DOORS, 1, LAN_HOUSE_SONG);
+	bool ok = house && indoors_take_over(LAN_HOUSE_GROUP, LAN_ROOM, rx, ry, 1u << STAIRS_DOWN, 2, LAN_HOUSE_SONG) &&
 		mapslot_jack_in(LAN_HOUSE_GROUP, LAN_ROOM, to_group, to_number, x, y, JACK_IN_FACE);
 	mapslot_house(false);
 	/* (out of the front door where the planned town has it: BN6's place is
@@ -102,8 +101,14 @@ bool lan_house_door(int *x, int *y) {
 	return true;
 }
 
+/* (BN6 cuts the corner cells across: R on their outer half is no jack-in,
+ * docs/rom/net-maps.md) */
 bool lan_room_on_pc(int x, int y) {
-	return read_spots() && x >= L.pc_box[0] && y >= L.pc_box[1] && x < L.pc_box[2] && y < L.pc_box[3];
+	enum { CELL = 8 };
+	if (!read_spots()) return false;
+	const int *b = L.pc_box;
+	if (x < b[0] || y < b[1] || x >= b[2] || y >= b[3]) return false;
+	return !((x < b[0] + CELL || x >= b[2] - CELL) && (y < b[1] + CELL || y >= b[3] - CELL));
 }
 
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }

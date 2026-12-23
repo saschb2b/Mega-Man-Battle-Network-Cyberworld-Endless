@@ -10,7 +10,7 @@ infobox:
   種類: 据え置き機
   ファイル: `cyberworld-endless.pkg`
   必要なもの: GoldHENを入れたPS4
-  ROM: `/data/cyberworld-endless/rom/`、またはUSBドライブ（`roms/gba/`、`gba/`、いちばん上）
+  ROM: `/data/cyberworld-endless/rom/`、またはUSBドライブ（`roms/gba/`、`roms/nds/`、`gba/`、`nds/`、いちばん上）
   セーブ: `/data/cyberworld-endless/`
   オンライン: すべて
   アップデート: 手動：新しいパッケージ
@@ -22,12 +22,12 @@ infobox:
 
 1. [ダウンロードページ](site:download/)の`cyberworld-endless.pkg`をUSBドライブにコピーするか、ネットワークで送ります。
 2. GoldHENのPackage Installerでインストールします（PS5ではetaHENのもので）。
-3. ROMを本体のドライブの`/data/cyberworld-endless/rom/`に置きます。GoldHENのFTPで届きます。
+3. 3本のROMを本体のドライブの`/data/cyberworld-endless/rom/`に置きます。GoldHENのFTPで届きます。
 4. ホーム画面のタイルから起動します。
 
 ## ROMとセーブ
 
-ROMはUSBドライブに置いたままでもかまいません：`roms/gba/`、`gba/`、またはドライブのいちばん上（`/mnt/usb0/`）。ファイル名も何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、その横か、同じどれかのフォルダへ。
+ROMはUSBドライブに置いたままでもかまいません：`roms/gba/`と`roms/nds/`、`gba/`と`nds/`、またはドライブのいちばん上（`/mnt/usb0/`）。ファイル名も何でもかまいません。[[Battle_Network_5|エグゼ5 DS]]と[[Battle_Network_4|エグゼ4]]のROMは、エグゼ6と別のフォルダにあってもかまいません。
 
 [[Saves|セーブ]]、`settings.ini`、`keys.ini`、`log.txt`は`/data/cyberworld-endless/`にあります。
 

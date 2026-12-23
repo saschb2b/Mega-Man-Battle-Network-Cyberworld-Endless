@@ -205,6 +205,9 @@ void meta_run_quiet(void);
 /* The marks the run just over earned (MARK_* bits): the title shows them
  * arriving. */
 uint16_t meta_marks_new(void);
+/* The endless net it opened is told by the scene that follows, not in a
+ * line (src/director/camp_story.c). */
+void meta_endless_unsaid(void);
 /* What the run just over unlocked, up to `max` lines; how many. */
 int meta_unlocked(const char **out, int max);
 /* The closest unlock still ahead, a line, or NULL. */

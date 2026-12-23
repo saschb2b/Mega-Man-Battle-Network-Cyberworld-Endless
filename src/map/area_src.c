@@ -632,14 +632,21 @@ bool area_src_arrow_at(const AreaSrc *a, int X, int Y) {
 	return false;
 }
 
-static bool load(int rom, int group, int number, AreaSrc *a) {
+/* The map's tiles, expanded to its picture where that is asked for */
+static bool tiles_of(int rom, int group, int number, bool draw, AreaSrc *a) {
 	if (!use_rom(rom)) return false;
 	memset(a, 0, sizeof *a);
 	a->group = group;
 	a->number = number;
 	a->rom = (int8_t)rom;
+	if (decode_tiles(a, draw)) return true;
+	area_src_free(a);
+	return false;
+}
+
+static bool load(int rom, int group, int number, AreaSrc *a) {
+	if (!tiles_of(rom, group, number, true, a)) return false;
 	a->stacked = rom == 1 + XROM_BN5_DS_US && group == 0x90 && number == 14;
-	if (!decode_tiles(a, true)) { area_src_free(a); return false; }
 	decode_coords(a);
 	decode_edges(a);
 	/* (a Liberation map's panels' edges, its board's: its record's origin) */
@@ -650,16 +657,8 @@ static bool load(int rom, int group, int number, AreaSrc *a) {
 	return true;
 }
 
-bool area_src_tiles_as(int rom, int group, int number, AreaSrc *a) {
-	if (!use_rom(rom)) return false;
-	memset(a, 0, sizeof *a);
-	a->group = group;
-	a->number = number;
-	a->rom = (int8_t)rom;
-	if (decode_tiles(a, false)) return true;
-	area_src_free(a);
-	return false;
-}
+bool area_src_tiles_as(int rom, int group, int number, AreaSrc *a) { return tiles_of(rom, group, number, false, a); }
+bool area_src_picture(int rom, int group, int number, AreaSrc *a) { return tiles_of(rom, group, number, true, a); }
 
 bool area_src_tiles(int group, int number, AreaSrc *a) {
 	return area_src_tiles_as(SLOT_BN6, group, number, a);
