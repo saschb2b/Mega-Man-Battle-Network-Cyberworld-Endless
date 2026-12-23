@@ -13,6 +13,7 @@ from home_mom import CALLED, JACK_OUT, STAIRS, asks  # noqa: E402
 from home_town import OUT, talk  # noqa: E402
 from keynote import RINGS  # noqa: E402
 from netcafe import CLUB_INVITE, HOME as CAFE  # noqa: E402
+from new_game_reaches_the_net import STEPS as NEW_GAME  # noqa: E402
 
 # (story=99: a headless run told the story as one of the title's is;
 # storytold=: the scenes told before, a bit each by enum CampScene)
@@ -149,6 +150,17 @@ MANY = {
             ('expect', 'storytold=2'),
             ('expect', 'capsule!~mail'),
             *JACK_IN[:2], *RINGS,
+        ]),
+    'opening-to-layer-one': dict(
+        GUARDS="NEW GAME by the autopilot, the opening paged to its end: from his bed Lan goes straight to his PC, jacks in, and the first layer is "
+               "reached.",
+        NEEDS=NEEDS, START='CYBERWORLD_AUTOPILOT=1 --scene title', STEPS=[
+            *NEW_GAME[:-2],
+            ('until', f'camp={OPENING}', 600),
+            ('until', 'camp=0', 12000),
+            ('expect', 'storytold=2'),
+            ('until', 'where=layer', 6000),
+            ('expect', 'layer=1'),
         ]),
     'the-morning-after': dict(
         GUARDS="The town on the opening's morning has its words of the night, the plaza's Mr.Prog's among them.",
