@@ -427,7 +427,8 @@ any that creep back (`words` in `tests/lint/smells.txt`).
 | The guardians: meeting, rematch, revenge, defeat, their tips, rumors, Souls | `src/layer/guardian_lines.c` |
 | The super bosses: Bass's and the Cybeast's meetings by their record, last words, tips, their data's words and title cards | `src/layer/super_lines.c` |
 | The older Net's legends (Nebula Grey, Duo, BN5's and BN4's Bass): the fork's warning, the act's arrival, L's word, the last stop, their meetings by record, last words, cards and data | `src/layer/legend_lines.c` |
-| The Net Dealer, the NaviCust vendor, ProtoMan's terms, a rumor, the invisible path's hint, a ScrtData, a Spin | `src/layer/layer_words.c` |
+| The Net Dealer, ProtoMan's terms, a rumor, the invisible path's hint, a ScrtData, a Spin | `src/layer/layer_words.c` |
+| The NaviCust vendor: his greeting, his programs, his compression | `src/layer/vendor_words.c` |
 | Services' chats: Mr.Prog's heal, shops, a Server, flames of darkness, the duel, dark warps, the golden gate | `src/layer/service_words.c` |
 | A Virus Battler Mr.Prog: the BtlrCard and his rules (once a profile), his pair and stake, a round's result, the pot, TAKE THE POT or FIGHT ON, a series won and his prize | `src/layer/battler_words.c` |
 | Rewards' chats: Guardian Data and its draft, a Navi gate, a vault, an official gate, the gift | `src/layer/reward_words.c` |

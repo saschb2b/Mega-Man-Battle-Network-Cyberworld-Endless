@@ -1266,7 +1266,10 @@ guardian. A run meets two at most, one a fork, and the short net none.
   A program's compression code, once you enter it (hold RIGHT on the
   program in the NaviCust and press its ten buttons), is kept: in every run
   after, the program comes compressed, and Dad's Compression mail lists its
-  code. Entered again, the code undoes it for that run, as in BN6.
+  code. Entered again, the code undoes it for that run, as in BN6. The
+  NaviCust vendor enters one for you, 3 BugFrags for each block it takes
+  off: his screen shows the shape it leaves and which of your programs
+  would then fit, and a program on the board shrinks where it stands.
 - **Reg memory.** Each layer before a guardian hides a RegUp, behind a
   lock or at a detour's end: Reg memory grows from 4 MB to about 20 by the
   third act, and a Regular Chip that fits (the folder's EDIT, SELECT)

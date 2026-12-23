@@ -251,6 +251,12 @@ int programs_lure(void);
 bool programs_talk(void);
 void programs_frame(void);
 void programs_describe(FILE *f);
+/* The NaviCust vendor's workbench (workshop.c): LAYER_WORKSHOP_FLAG kept on
+ * his layer and the work paid for done (each frame on the map); its screen,
+ * as his talk asks for it; and the board in the state's words. */
+void workshop_frame(void);
+void workshop_open(void);
+void workshop_describe(FILE *f);
 
 /* The shared dive (director_crew.c, docs/online/shared-dive.md): whether a
  * dive is under way, and the layer's random battle `index` as every

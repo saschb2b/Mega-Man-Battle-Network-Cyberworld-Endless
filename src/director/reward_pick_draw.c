@@ -53,8 +53,7 @@ static int row_h(void);
 
 /* ---- the card ---- */
 
-/* a program's colour variant (program * 4 + v) of colour `color` */
-static int variant_of(int program, int color) {
+int reward_pick_variant(int program, int color) {
 	for (int v = 0; v < 4; ++v) {
 		int kind, c;
 		if (navicust_part(program * 4 + v, &kind, &c) && c == color) return program * 4 + v;
@@ -123,7 +122,7 @@ static void chip_card(int x, int y, const PickChoice *c) {
 static void program_card(int x, int y, const PickChoice *c) {
 	library_card_blank(x, y, LIB_STD);
 	NaviShape s;
-	if (navicust_shape(variant_of(c->id, c->code), &s)) second_program_shape(&s, x + 7 + (66 - SECOND_SHAPE_W) / 2, y + 2 + (66 - SECOND_SHAPE_W) / 2);
+	if (navicust_shape(reward_pick_variant(c->id, c->code), &s)) second_program_shape(&s, x + 7 + (66 - SECOND_SHAPE_W) / 2, y + 2 + (66 - SECOND_SHAPE_W) / 2);
 	items_box(x + 5, y + 78, RP.cursor, true);
 }
 
@@ -237,11 +236,22 @@ static int scrolled(int lines, int room) {
 	return k < extra ? k : extra;
 }
 
-static void info(int x, int y, int h) {
-	const char *label = RP.vault ? (RP.kind == PICK_ORDER ? "ORDER ONE" : "TAKE ONE") : reward_pick_label();
+_Static_assert(PICK_CELL == SECOND_SHAPE_CELL && PICK_SHAPE_W == SECOND_SHAPE_W, "a program's shape is the second screen's");
+void reward_pick_shape(const NaviShape *s, int x, int y) { second_program_shape(s, x, y); }
+void reward_pick_color(int color, int x, int y, int size) { second_color_swatch(color, x, y, size); }
+
+void reward_pick_page(int x, int y, int h, const char *label, const char *s) {
 	SDL_Rect r = look_info(x, y, WIN_W, h, label);
 	fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 1, LOOK_PAGE);
+	int room = room_of(h), lines = reward_pick_info_lines(s);
+	LookLines at = { r.x + 5, r.y + 1, INFO_TEXT_W, scrolled(lines, room), room, LOOK_INK, LOOK_INK_SHADE };
+	look_wrapped_from(s, &at);
+}
+
+static void info(int x, int y, int h) {
+	const char *label = RP.vault ? (RP.kind == PICK_ORDER ? "ORDER ONE" : "TAKE ONE") : reward_pick_label();
 	char s[200] = "";
+	const char *tag = NULL;
 	if (RP.cursor >= RP.o.n) reward_pick_skip_info(s, sizeof s, RP.o.frags);
 	else {
 		const PickChoice *c = &RP.o.c[RP.cursor];
@@ -250,15 +260,14 @@ static void info(int x, int y, int h) {
 			/* (its part on the box's tag, as KeyItem's box carries KEYITEM) */
 			reward_pick_info_text(PICK_PROGRAM, c->id, s, sizeof s);
 			int part = NAVI_PART, color;
-			navicust_part(variant_of(c->id, c->code), &part, &color);
-			const char *tag = reward_pick_part(part);
-			int tw = look_caps_width(tag) + 8;
-			look_tag(x + WIN_W - tw - 3, y + 1, tw, 7, tag, LOOK_BAND);
+			navicust_part(reward_pick_variant(c->id, c->code), &part, &color);
+			tag = reward_pick_part(part);
 		} else reward_pick_hp_info(s, sizeof s, RP.hp_gain, RP.max_hp);
 	}
-	int room = room_of(h), lines = reward_pick_info_lines(s);
-	LookLines at = { r.x + 5, r.y + 1, INFO_TEXT_W, scrolled(lines, room), room, LOOK_INK, LOOK_INK_SHADE };
-	look_wrapped_from(s, &at);
+	reward_pick_page(x, y, h, label, s);
+	if (!tag) return;
+	int tw = look_caps_width(tag) + 8;
+	look_tag(x + WIN_W - tw - 3, y + 1, tw, 7, tag, LOOK_BAND);
 }
 
 /* ---- the first layer's gift ----
@@ -355,7 +364,7 @@ static void gift_preview(int x, int y, const PickChoice *c) {
 	look_box(x, y, 68, 78, LOOK_NAVY_LO);
 	if (c->what == PICK_PROGRAM) {
 		NaviShape s;
-		int variant = variant_of(c->id, c->code), part = NAVI_PART, color;
+		int variant = reward_pick_variant(c->id, c->code), part = NAVI_PART, color;
 		if (navicust_shape(variant, &s)) second_program_shape(&s, x + 4, y + 4);
 		navicust_part(variant, &part, &color);
 		const char *kind = reward_pick_part(part);
@@ -425,16 +434,16 @@ static void gift(int x, int y) {
 
 /* Only the action that works now. Keep RELEASE steady between taps
  * while paging, then show how to browse or take the selected program. */
-static void draft_hint(int x, int y) {
+void reward_pick_hint(int x, int y, const char *take) {
 	int right = x + CORE_W - 13;
 	bool ready = reward_pick_ready();
 	bool release = RP.rest < PICK_REST && RP.rest < RP.t;
-	const char *action = ready ? "TAKE" : release ? "RELEASE" : "CHOOSE";
+	const char *action = ready && take ? take : release ? "RELEASE" : "CHOOSE";
 	int label = look_caps_width(action);
-	int key = ready || release ? control_key_width(BTN_A) : 20;
+	int key = (ready && take) || release ? control_key_width(BTN_A) : 20;
 	int left = right - key - 4 - label;
 	fill_rect(left - 4, y, right - left + 9, LOOK_BAND_H, LOOK_BAND);
-	if (ready) {
+	if (ready && take) {
 		control_hint(left + 1, y + 1, BTN_A, action);
 		return;
 	}
@@ -445,6 +454,7 @@ static void draft_hint(int x, int y) {
 	}
 	int tx = release ? left : right - label;
 	look_caps(tx, y + 3, action, LOOK_PAGE, LOOK_GREEN_LO);
+	if (ready) return;
 	int width = release ? RP.rest * label / PICK_REST : (RP.t + 1) * label / PICK_SEEN;
 	fill_rect(tx, y + 10, label, 2, LOOK_GREEN_LO);
 	fill_rect(tx, y + 10, width, 2, LOOK_GOLD);
@@ -452,7 +462,7 @@ static void draft_hint(int x, int y) {
 
 static void other_pick(int x0, int y0) {
 	SDL_Rect body = look_screen(x0, y0, CORE_W, CORE_H, reward_pick_title(RP.kind));
-	if (RP.kind == PICK_DRAFT) draft_hint(x0, y0);
+	if (RP.kind == PICK_DRAFT) reward_pick_hint(x0, y0, "TAKE");
 	if (RP.locked) {
 		vault_access(body);
 		return;
@@ -469,6 +479,7 @@ void director_draw_pick(void) {
 	if (!RP.up) return;
 	int x0 = P.core_x, y0 = P.core_y;
 	if (RP.kind == PICK_GIFT) gift(x0, y0);
+	else if (RP.kind == PICK_WORKSHOP) workshop_draw(x0, y0);
 	else other_pick(x0, y0);
 	look_fade_in(x0, y0, CORE_W, CORE_H, RP.t);
 }

@@ -36,5 +36,7 @@ void ta_choose(TextArchive *t, const int *scripts, int n, int b);
 void ta_end_or(TextArchive *t, int next);
 void ta_program_name(TextArchive *t, int program);
 void ta_flag_clear(TextArchive *t, int flag);
+/* The NaviCust vendor's workbench asked for, a screen of ours (reward_pick.h, PICK_WORKSHOP), and the script's end */
+void ta_workshop(TextArchive *t);
 
 #endif

@@ -278,6 +278,7 @@ static const int sfx_ids[SFX_COUNT] = {
 	[SFX_CHIP_OK] = 0x82, [SFX_DESC_OPEN] = 0x9C, [SFX_DESC_CLOSE] = 0x9E, [SFX_GAUGE_FULL] = 0x8F,
 	[SFX_DELETE] = 0x6F, [SFX_REVEAL] = 0x7E, [SFX_GOT] = 0x95, [SFX_CHARGE_START] = 0x71,
 	[SFX_SHOCKWAVE] = 0xA6, [SFX_PICKAXE] = 0x183, [SFX_LOW_HP] = 0x84, [SFX_PAUSE] = 0x9F, [SFX_BOMB] = 0x70, [SFX_GLEAM] = 0x8E,
+	[SFX_COMPRESS] = 0x8B,   /* (the NaviCust's compression code taken: 0x0813E16E, bn6f sub_813C334) */
 };
 
 static const int music_ids[MUS_COUNT] = {

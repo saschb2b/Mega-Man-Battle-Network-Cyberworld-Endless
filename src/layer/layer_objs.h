@@ -48,6 +48,9 @@
 /* ... and the NaviCust vendor his, and a Recovery Mr. Prog. */
 #define LAYER_VENDOR_TOLD_FLAG 0x1450
 #define LAYER_HEAL_TOLD_FLAG   0x1451
+/* MegaMan has a program the NaviCust vendor can compress (the director
+ * keeps it on the vendor's layer: workshop.c): his talk offers it. */
+#define LAYER_WORKSHOP_FLAG    0x14FF
 /* The layer's vault gave its chip (docs/game/meta/phase-two.md, gates). */
 #define LAYER_VAULT_FLAG       0x1453
 /* The layer's official gate gave its chip (docs/game/rival.md). */
