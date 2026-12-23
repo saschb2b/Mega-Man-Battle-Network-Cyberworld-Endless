@@ -15,6 +15,8 @@
  * on it. BN6's own else: the probes as the ROM has them, and A goes to the
  * game as it was pressed, no turn and no walk up. */
 bool talk_reach_wide(void);
+/* A frame on a map: BN6's facing probes as far as A reaches there */
+void talk_reach_probes(void);
 /* Where target `i` stands as BN6 measures it for talking and collision, and
  * its ring; false where it is gone. Past the NPCs, the things of the area's
  * game an A works on (area_game.h). */

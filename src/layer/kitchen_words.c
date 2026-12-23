@@ -8,7 +8,7 @@ int ta_kitchen_cook(TextArchive *t, int told_flag) {
 	int i = ta_script(t);
 	bool first = true;
 	ta_if_flag(t, told_flag, thanks);
-	ta_pages(t, "NO PATCHES HERE!\nJUST FRESH VEGGIES!|CHOP FAST! MORE GRAMS,MORE HP!", FACE_PROG, &first);
+	ta_pages(t, "NO PATCHES HERE!\nJUST FRESH VEGGIES!|CHOP FAST!\nMORE GRAMS,MORE HP!", FACE_PROG, &first);
 	ta_end(t);
 	return i;
 }
@@ -23,6 +23,6 @@ void ta_kitchen_ate(TextArchive *t, HealSpot *meal) {
 	ta_bytes(t, ta_full_hp, sizeof ta_full_hp);
 	ta_page(t, FACE_NONE, "MegaMan's HP was fully restored!", true);
 	ta_end(t);
-	ta_say(t, FACE_MEGAMAN, "Too slow,Lan... It's gone bad!");
+	ta_say(t, FACE_MEGAMAN, "Yuck... We can't eat that,Lan!");
 	ta_say(t, FACE_MEGAMAN, "I'm full,Lan! Let's save it.");
 }

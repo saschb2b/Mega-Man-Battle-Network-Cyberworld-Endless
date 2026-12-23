@@ -9,6 +9,7 @@
 #include "director.h"
 #include "director_keys.h"
 #include "director_state.h"
+#include "npc.h"
 #include "talk.h"
 #include "talk_line.h"
 
@@ -16,6 +17,11 @@
 #define TARGETS (TALK_NPCS + AREA_GAME_TALKS)
 
 bool talk_reach_wide(void) { return director_reach_wide() || autopilot_on(); }
+
+/* (BN6's own in the real world, its checks a cell deep; the Net's map
+ * groups from 0x80, bn6f INTERNET_MAP_GROUP_START, wide where the player
+ * has it so) */
+void talk_reach_probes(void) { npc_reach(talk_reach_wide() && emu_read8(BN6_MAP_GROUP) >= 0x80); }
 
 /* A on the map: MegaMan turns to face what he means to talk to, so the
  * game's own check finds it (walking into a navi slides him round it, and a

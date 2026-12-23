@@ -4,6 +4,7 @@
  * L's briefing; and MegaMan freed from inside an NPC. */
 #include "director_keys.h"
 
+#include "area_game.h"
 #include "autopilot.h"
 #include "bn6_fields.h"
 #include "boss.h"
@@ -18,7 +19,6 @@
 #include "lan_house.h"
 #include "lesson_words.h"
 #include "liberation.h"
-#include "npc.h"
 #include "platform.h"
 #include "talk.h"
 #include "talk_reach.h"
@@ -346,7 +346,7 @@ static void map_close(uint32_t keys) {
  * the map's alone on a layer (a warp's frames too) */
 static uint32_t map_frame(uint32_t keys, bool chord) {
 	if (!D.active || D.town || !on_map()) { map_close(keys); return keys; }
-	if (D.warping || boss_cinematic() || emu_read8(BN6_WARP_PENDING) != 0) { map_close(keys); return keys & ~KEY_SELECT; }
+	if (D.warping || boss_cinematic() || area_game_scene() || emu_read8(BN6_WARP_PENDING) != 0) { map_close(keys); return keys & ~KEY_SELECT; }
 	return map_keys(keys, chord);
 }
 
@@ -355,6 +355,8 @@ static uint32_t field_keys(uint32_t keys, bool a_pressed, bool pressed, bool r_p
 	if (D.arrival_hold && a_pressed && cinema_card_age() >= CARD_SKIP) cinema_card_yield();
 	if (home_in_den()) return home_den_keys(keys, a_pressed, pressed, r_pressed);
 	if (director_radio_action(a_pressed, pressed)) return keys & ~(KEY_A | KEY_L);
+	/* (BN6's scene has the pad: its game asks for L and R too) */
+	if (!D.town && area_game_scene()) { D.chat_was_open = emu_read8(BN6_CHATBOX) != 0; return keys; }
 	if (!lib_on()) keys = a_keys(keys, a_pressed);
 	if (home_in_cafe()) return home_cafe_keys(keys, pressed, r_pressed);
 	/* (a liberation's board: its own moves and menu, docs/game/liberation/) */
@@ -380,10 +382,7 @@ uint32_t director_keys(uint32_t keys) {
 	if (home_gate_holds() || (D.active && !D.town && patrol_starting())) return 0;
 	/* (Operation Battle: player drives the 3-chip bar & lane stance, AI drives MegaMan) */
 	if (op_battle_active()) return op_battle_keys(keys);
-	/* (A's reach: BN6's own in the real world, its checks a cell deep;
-	 * the Net's map groups from 0x80, bn6f INTERNET_MAP_GROUP_START, wide
-	 * where the player has it so) */
-	if (D.active && on_map()) npc_reach(talk_reach_wide() && emu_read8(BN6_MAP_GROUP) >= 0x80);
+	if (D.active && on_map()) talk_reach_probes();
 	if (D.active) keys = choice_guard(shop_guard(keys));
 	bool l = (keys & KEY_L) != 0, pressed = l && !D.l_held;
 	bool r = (keys & KEY_R) != 0, r_pressed = r && !D.r_held;

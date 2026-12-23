@@ -10,6 +10,7 @@
 #include "gamecall.h"
 #include "idle.h"
 #include "look_apply.h"
+#include "map_bodies.h"
 #include "npc.h"
 #include "order_sort.h"
 #include "party_play.h"
@@ -39,6 +40,8 @@ void game_hooks_install(void) {
 	/* (the music or effects off: Options' Audio) */
 	sound_quiet_install();
 	npc_reach_install();
+	/* (whom he cannot meet left out of BN6's 32 places for overlaps) */
+	map_bodies_install();
 	chat_marks_install();
 	pet_install();
 	order_sort_install();

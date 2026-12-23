@@ -19,6 +19,7 @@ static const struct { unsigned holds; bool portal; const char *line; } calls[] =
 	{ HOLDS_TOURNEY, true, "Lan,hear that crowd cheering!?" },
 	{ HOLDS_RELAY, true, "Hey! Is that Dad's relay?" },
 	{ HOLDS_SERVER, true, "That signal's from a virus!?" },
+	{ HOLDS_KITCHEN, true, "Sniff,sniff... Fresh veggies!?" },
 	{ HOLDS_PROGRAMS, true, "Huh? Programs for sale?" },
 	{ HOLDS_TRADER, true, "Ka-chunk! A Chip Trader?" },
 	{ HOLDS_BUGTRADER, true, "Who's asking for BugFrags?" },

@@ -33,7 +33,8 @@ static uint32_t archive, said;   /* ... that archive's scripts, and the scene's 
 static uint32_t eaten;           /* the grams on the map before this cut */
 
 void kitchen_sprites(NpcList *npcs) {
-	if (layer.game.kind == GAME_KITCHEN) npc_need_sprite(npcs, 7, BN6_COOK_SPRITE);
+	static const uint8_t own[] = { BN6_COOK_SPRITE, BN6_COOK_PIECES, BN6_COOK_5G };
+	for (int i = 0; layer.game.kind == GAME_KITCHEN && i < (int)(sizeof own / sizeof *own); ++i) npc_need_sprite(npcs, 7, own[i]);
 }
 
 /* The class's map the layer is: its keys and its clock, harder the farther
@@ -179,9 +180,23 @@ static int left(void) {
 	return n;
 }
 
+/* The heal is given: no vegetable stands (a patch taken against a vow, on
+ * a layer built again without it, among the ways there), and BN6's gauge
+ * goes with them */
+static void all_cut(void) {
+	for (int i = 0; i < layer.game.n; ++i) flag_set(BN6_FLAG_COOK_GONE + 16 * stage() + i);
+	flag_set(BN6_FLAG_COOK_DONE + stage());
+	flag_set(LAYER_HEAL_TOLD_FLAG);
+}
+
 void kitchen_update(void) {
+	if (flag_get(BN6_FLAG_COOK_DONE + stage())) return;
 	uint32_t grams = emu_read32(BN6_COOK_GRAMS);
-	if (!emu_read32(BN6_CUTSCENE_POS)) eaten = grams;
+	if (!emu_read32(BN6_CUTSCENE_POS)) {
+		eaten = grams;
+		/* (the arrow and L lead nowhere now) */
+		if (!left() || flag_get(LAYER_HEAL_TOLD_FLAG)) all_cut();
+	}
 	if (!flag_get(KITCHEN_CUT_FLAG)) return;
 	flag_clear(KITCHEN_CUT_FLAG);
 	int max = emu_read16(BN6_NAVI_MAX_HP), hp = emu_read16(BN6_NAVI_HP);
@@ -193,8 +208,6 @@ void kitchen_update(void) {
 		emu_write(archive + (uint32_t)meal.got_at, line, sizeof line);
 	}
 	emu_write8(said, (uint8_t)(!got ? SAY_BAD : hp + got >= max ? SAY_FULL : SAY_ATE));
-	/* (the last one: no heal left here, for the arrow and L) */
-	if (!left()) flag_set(LAYER_HEAL_TOLD_FLAG);
 }
 
 int kitchen_talk(int i, int *x, int *y) {

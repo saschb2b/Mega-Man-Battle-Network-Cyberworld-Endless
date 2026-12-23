@@ -134,6 +134,8 @@
 #define BN6_COOK_KEYS         0x02001028u /* the six keys asked, a byte each: 0 A, 1 B, 2 L, 3 R, 4 UP, 5 RIGHT, 6 DOWN, 7 LEFT */
 #define BN6_COOK_CUT          0x02001038u /* ... and pressed so far, 0xFF none yet */
 #define BN6_COOK_SPRITE       0x5B        /* list 7's: the three vegetables, four stages of going bad each */
+#define BN6_COOK_PIECES       0x61        /* ... what flies off one at a cut, two animations a vegetable */
+#define BN6_COOK_5G           0x6D        /* ... the grams over it, 1g and 5g: compressed as the others are, so the map loads all three */
 #define BN6_COOK_RING         8           /* its body's radius on the map (the handler's literal at 0x080A9988) */
 #define BN6_FLAG_COOK_DONE    0x0995      /* + the map's place: its grams are in, the enter call leaves it alone */
 #define BN6_FLAG_COOK_GONE    0x0998      /* + 16 a map's place + the vegetable's: cut, or gone bad */
@@ -164,6 +166,7 @@
 /* What overlaps what on the map: everything that can be met adds itself each frame */
 #define BN6_OVERLAPS          0x020081D0u /* 0x14 bytes each, 0x20 at most: s16 x, y, z, u8 radius, height; +8 what it is, +0xC what it meets, */
 #define BN6_OVERLAPS_COUNT    0x0200AC18u /* ... +0x10 where the kinds it met are written (docs/rom/field-games.md has the kinds) */
+#define BN6_OVERLAPS_ADD      0x080037ACu /* adds one: r0-r2 its place (16.16), r3 radius and height << 8, r4-r6 the rest; dropped once 0x20 are in (src/emu/map_bodies.c) */
 
 /* A map object of BN6's own handlers: 0x08004724 their table, 0x2F of them */
 #define BN6_OW_HANDLERS       0x08004724u
