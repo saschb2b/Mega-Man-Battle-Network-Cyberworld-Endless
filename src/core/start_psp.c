@@ -86,12 +86,16 @@ static void SDLCALL sdl_said(void *none, int category, SDL_LogPriority priority,
 static char rom_psp[600];   /* the game's own rom folder */
 
 void console_args(int *argc, char ***argv) {
-	static char text[1024];
 	static char *words[48];
-	FILE *f = fopen("args.txt", "r");
+	struct stat is;
+	FILE *f = stat("args.txt", &is) ? NULL : fopen("args.txt", "r");
 	if (!f) return;
-	size_t n = fread(text, 1, sizeof text - 1, f);
+	/* (as long as it is: a session's --input is a few thousand letters, and
+	 * its walk was cut off at 1,023 without a word) */
+	char *text = malloc((size_t)is.st_size + 1);
+	size_t n = text ? fread(text, 1, (size_t)is.st_size, f) : 0;
 	fclose(f);
+	if (!text) return;
 	text[n] = 0;
 	int k = 0;
 	for (int i = 0; i < *argc && k < 47; ++i) words[k++] = (*argv)[i];

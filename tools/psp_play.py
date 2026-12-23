@@ -45,15 +45,17 @@ SHOWN = 55                    # frames a second, at the least
 WAIT = 100                    # ms with no new picture, from where on it is a wait and not a slow frame
 
 
-def mash(n):
-    """A pressed `n` times, six a second"""
-    return '4:A,6:,' * n
+def mash(n, every=10):
+    """A pressed `n` times, one each `every` frames (the table holds 512 steps, two a press)"""
+    return f'4:A,{every - 4}:,' * n
 
 
 # from the foot of the stairs through Lan's house and out of its door
 HOUSE = '100:DOWN+LEFT,6:,60:DOWN,6:,120:DOWN+RIGHT,6:,50:UP+RIGHT,6:,70:DOWN+RIGHT,6:,40:DOWN+LEFT,6:,60:DOWN,240:,'
 AROUND = '90:UP,90:RIGHT,90:DOWN,90:LEFT,' * 4 + '200:,'
 STROLL = '150:UP+RIGHT,60:,100:DOWN+LEFT,60:,120:UP,120:,' + AROUND
+# every line of the opening paged, from the bed to the PC, jacked in, Lan's HP's words, along it onto the pink pad
+OPENING = '200:,' + mash(236, 36) + '60:,60:LEFT,6:,6:R,600:,' + mash(9, 36) + '540:UP+RIGHT,300:,'
 
 # name: (emulated seconds, args.txt, env.txt's lines, what it goes through)
 SESSIONS = {
@@ -67,6 +69,7 @@ SESSIONS = {
     'crosstalk': (60, '--scene emu --seed 4 --run-depth 5 --setup endless,0,0,0,0,5 --dev side=5,crosstalk=2,quiet --input 200:,' + mash(60) + AROUND, '',
                   'a Crosstalk layer over its sky'),
     'dark': (75, '--scene emu --seed 5 --run-depth 5 --dev dark --input 200:,' + mash(160) + AROUND, '', 'a liberation'),
+    'story': (215, '--scene town --seed 2 --dev story=1,season=-1 --input ' + OPENING, '', "the story's opening, the way into the Net and the first layer"),
     'pet': (60, '--scene town --seed 2 --input 200:,' + mash(60) + '6:START,90:,' + '6:DOWN,20:,' * 6 + '6:A,120:,6:B,60:,' +
             '6:DOWN,20:,6:A,120:,6:B,90:,' * 6, '', "the PET's pages"),
 }
