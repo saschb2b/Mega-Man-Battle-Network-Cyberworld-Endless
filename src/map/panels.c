@@ -373,14 +373,7 @@ void panels_drop_pads(TilePanels *p) {
 	free(drop);
 }
 
-/* The book's panel at (A, B), -1 none: read from its grid where it has
- * one (panels.c), else found by halving the book */
-int panels_at(const TilePanels *p, int A, int B) {
-	if (p->grid) {
-		unsigned a = (unsigned)(A - p->grid_a0), b = (unsigned)(B - p->grid_b0);
-		int i = a < (unsigned)p->grid_w && b < (unsigned)p->grid_h ? p->grid[b * (unsigned)p->grid_w + a] : NO_TILE;
-		return i == NO_TILE ? -1 : i;
-	}
+int panels_find(const TilePanels *p, int A, int B) {
 	int lo = 0, hi = p->n + p->npart;
 	while (lo < hi) {
 		int mid = (lo + hi) / 2;

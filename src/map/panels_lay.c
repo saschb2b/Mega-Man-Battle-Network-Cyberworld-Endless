@@ -32,9 +32,10 @@ typedef struct { int8_t book[PANEL_TILES]; uint16_t index[PANEL_TILES]; } Pieced
 #define REACH 8
 typedef struct { uint16_t near, wide, up, down, on; } View;   /* (on: the panels it lies on, none beside) */
 
-/* A panel whose tiles suit a shape (book, panel, the slots they suit), and
- * a shape's list of them (likes_of) */
-typedef struct { int8_t k; uint16_t c, like; } Liked;
+/* A panel that lends a shape tiles (book, panel, the slots they suit;
+ * `ends`: only where the floor ends too, LAY_NO_END_ART), and a shape's list
+ * of them (likes_of) */
+typedef struct { int8_t k; bool ends; uint16_t c, like; } Liked;
 struct Likes { uint32_t shape; int n; Liked *e; };
 
 /* The floor's panels a map shows, w x h from (A0, B0), each with its shape
@@ -91,55 +92,98 @@ static const PanelTile *slot_tile(const Laid *d, size_t i, int s) {
 	return p->panel[c].tile[s] == NO_TILE ? NULL : &p->tile[p->panel[c].tile[s]];
 }
 
-/* Whether panel c of book k is drawn along its edge towards the panel at
- * round8[way] as the floor's panel i is laid there: the very tiles, in
- * every slot that touches that neighbour, whatever map each is from. (A
- * map and its mirror image set the same tile where the art is the same on
- * both sides: a platform's rim.) */
-static bool same_edge(const Laid *d, size_t i, int k, int c, int way) {
-	const TilePanels *p = &d->books[k].panels;
-	int bit = (round8[way][1] + 1) * 3 + round8[way][0] + 1, n = 0;
+/* What a panel laid beside another draws along the edge the two share: the
+ * tiles of its slots that touch the other. (n -1: it lacks one of them, or
+ * they draw nothing.) */
+typedef struct { int n; uint8_t slot[PANEL_TILES]; const PanelTile *tile[PANEL_TILES]; } Edge;
+
+static void edge_of(const Laid *d, size_t i, int way, Edge *e) {
+	int bit = (round8[way][1] + 1) * 3 + round8[way][0] + 1;
+	bool draws = false;
+	e->n = 0;
 	for (int s = 0; s < PANEL_TILES; ++s) {
 		if (!(d->view[s].near >> bit & 1)) continue;
-		const PanelTile *a = slot_tile(d, i, s), *b = p->panel[c].tile[s] == NO_TILE ? NULL : &p->tile[p->panel[c].tile[s]];
-		if (!a || !b || a->e0 != b->e0 || a->e1 != b->e1 || a->mask != b->mask) return false;
-		n += a->mask != 0;
+		const PanelTile *t = slot_tile(d, i, s);
+		if (!t) { e->n = -1; return; }
+		draws |= t->mask != 0;
+		e->slot[e->n] = (uint8_t)s;
+		e->tile[e->n++] = t;
 	}
-	return n > 0;
+	if (!draws) e->n = -1;
 }
 
-/* How well panel c of book k suits the floor's panel (A, B): most where it
- * lies beside the panels laid beside it as its map lays them (16 a side),
- * or beside one drawn as theirs (12), and with `corners` half that corner
- * to corner; then, in *alike, by the panels around it having the floor's
- * neighbourhoods too (1 each). */
-#define BESIDE 16
-#define ALIKE 12
-static int suits(const Laid *d, int k, int c, int A, int B, bool corners, int *alike) {
-	const TilePanels *p = &d->books[k].panels;
-	const TilePanel *t = &p->panel[c];
-	int score = 0;
+/* Whether a book's panel t is drawn along that edge so too: the very tiles,
+ * whatever map each is from. (A map and its mirror image set the same tile
+ * where the art is the same on both sides: a platform's rim.) */
+static bool same_edge(const Edge *e, const TilePanels *p, const TilePanel *t) {
+	for (int k = 0; k < e->n; ++k) {
+		if (t->tile[e->slot[k]] == NO_TILE) return false;
+		const PanelTile *a = e->tile[k], *b = &p->tile[t->tile[e->slot[k]]];
+		if (a->e0 != b->e0 || a->e1 != b->e1 || a->mask != b->mask) return false;
+	}
+	return e->n > 0;
+}
+
+/* What lies round the floor's panel a panel is sought for: those laid
+ * beside it (which way, round8's, their book and panel, and what they draw
+ * along the edge they share with it), and the shapes on its nine places. */
+typedef struct {
+	int n;
+	struct { int way, k, c; Edge edge; } laid[8];
+	uint32_t shape[9];
+} Beside;
+
+/* (`corners`: those that touch it corner to corner too, and the edges) */
+static void beside_of(const Laid *d, int A, int B, bool corners, Beside *b) {
+	b->n = 0;
 	for (int s = 0; s < (corners ? 8 : 4); ++s) {
 		int nA = A + round8[s][0], nB = B + round8[s][1];
 		if (nA < d->A0 || nB < d->B0 || nA >= d->A0 + d->w || nB >= d->B0 + d->h) continue;
 		size_t ni = (size_t)(nB - d->B0) * d->w + nA - d->A0;
 		if (d->book[ni] < 0) continue;
-		int beside = panels_at(p, t->A + round8[s][0], t->B + round8[s][1]);
-		if (beside < 0) continue;
-		if (d->book[ni] == k && beside == d->index[ni]) score += s < 4 ? BESIDE : BESIDE / 2;
-		else if (d->book[ni] == k && !memcmp(p->panel[beside].tile, p->panel[d->index[ni]].tile, sizeof t->tile)) score += s < 4 ? ALIKE : ALIKE / 2;
-		/* (piece by piece: or drawn alike along the edge the two share,
-		 * round8[s ^ 2] or its corner from there) */
-		else if (corners && same_edge(d, ni, k, beside, s < 4 ? s ^ 2 : 11 - s)) score += s < 4 ? ALIKE : ALIKE / 2;
+		b->laid[b->n].way = s;
+		b->laid[b->n].k = d->book[ni];
+		b->laid[b->n].c = d->index[ni];
+		/* (round8[s ^ 2], or its corner from there) */
+		if (corners) edge_of(d, ni, s < 4 ? s ^ 2 : 11 - s, &b->laid[b->n].edge);
+		else b->laid[b->n].edge.n = -1;
+		++b->n;
 	}
-	*alike = 0;
-	for (int j = 0; j < 9; ++j) {
-		if (j == 4) continue;
-		int beside = panels_at(p, t->A + j % 3 - 1, t->B + j / 3 - 1);
-		uint32_t want = shape_at(d, A + j % 3 - 1, B + j / 3 - 1);
-		*alike += beside >= 0 ? p->panel[beside].shape == want : !want;
+	for (int j = 0; j < 9; ++j) b->shape[j] = shape_at(d, A + j % 3 - 1, B + j / 3 - 1);
+}
+
+/* How well panel c of book k suits that place by what is laid beside it:
+ * most where it lies beside those panels as its map lays them (16 a side),
+ * or beside one drawn as they are, or piece by piece drawn alike along the
+ * edge the two share (12), and half that corner to corner. */
+#define BESIDE 16
+#define ALIKE 12
+static int goes_with(const Beside *b, const TilePanels *p, int k, int c) {
+	const TilePanel *t = &p->panel[c];
+	int score = 0;
+	for (int i = 0; i < b->n; ++i) {
+		int way = b->laid[i].way, at = panels_at(p, t->A + round8[way][0], t->B + round8[way][1]), worth = 0;
+		if (at < 0) continue;
+		if (b->laid[i].k == k && at == b->laid[i].c) worth = BESIDE;
+		else if (b->laid[i].k == k && !memcmp(p->panel[at].tile, p->panel[b->laid[i].c].tile, sizeof t->tile)) worth = ALIKE;
+		else if (same_edge(&b->laid[i].edge, p, &p->panel[at])) worth = ALIKE;
+		score += way < 4 ? worth : worth / 2;
 	}
 	return score;
+}
+
+/* ... and by the panels round it having the floor's neighbourhoods too: how
+ * many of the eight. */
+#define ROUND_MOST 8
+static int alike_round(const Beside *b, const TilePanels *p, int c) {
+	const TilePanel *t = &p->panel[c];
+	int n = 0;
+	for (int j = 0; j < 9; ++j) {
+		if (j == 4) continue;
+		int at = panels_at(p, t->A + j % 3 - 1, t->B + j / 3 - 1);
+		n += at >= 0 ? p->panel[at].shape == b->shape[j] : !b->shape[j];
+	}
+	return n;
 }
 
 /* The books whose panels this map can take: their floor drawn where it
@@ -227,13 +271,15 @@ static void laid_close(Laid *d) {
 /* The panel that suits the floor's panel i best, of the books' with its
  * shape (the first book's first, then the first found); false none. */
 static bool lay_one(const TileBook *books, int nbooks, const TileGrid *g, Laid *d, size_t i) {
-	int A = d->A0 + (int)(i % d->w), B = d->B0 + (int)(i / d->w), best = -1, alike;
+	int best = -1;
+	Beside round;
+	beside_of(d, d->A0 + (int)(i % d->w), d->B0 + (int)(i / d->w), false, &round);
 	for (int k = 0; k < nbooks; ++k) {
 		const TilePanels *p = &books[k].panels;
 		if (!d->lend[k]) continue;
 		for (int c = first_of(p, d->shape[i]); c < p->n && p->panel[c].shape == d->shape[i]; ++c) {
 			if (p->panel[c].rare || (g->single && two_layers(p, &p->panel[c]))) continue;
-			int score = suits(d, k, c, A, B, false, &alike) + alike;
+			int score = goes_with(&round, p, k, c) + alike_round(&round, p, c);
 			if (score <= best) continue;
 			best = score;
 			d->book[i] = (int8_t)k;
@@ -307,27 +353,30 @@ static bool ends_here(const Laid *d, int A, int B) {
 	return false;
 }
 
-/* Whether the book's panel c may lend the floor's panel i pieces at all. */
-static bool lends_pieces(const TileGrid *g, const Laid *d, const TilePanels *p, int c, size_t i) {
-	int A = d->A0 + (int)(i % d->w), B = d->B0 + (int)(i / d->w);
-	if (p->panel[c].rare || (g->single && two_layers(p, &p->panel[c]))) return false;
-	/* (thin books, a road's: its ends are arrows' heads, wider than their
-	 * panel; an end and the panels round it lend nothing where the floor
-	 * has no end) */
-	if (rule(g, LAY_NO_END_ART) && ends_near(p, c) && !ends_here(d, A, B)) return false;
+/* Whether panel c of book k lends a floor's panel of `shape` any tile
+ * (slots_like, not tight), and which: *out. */
+static bool lends_pieces(const Laid *d, int k, int c, uint32_t shape, Liked *out) {
+	const TilePanels *p = &d->books[k].panels;
+	const TilePanel *t = &p->panel[c];
+	unsigned like = slots_like(d->view, t, shape, false);
+	if (!like || t->rare || (d->g->single && two_layers(p, t))) return false;
 	/* (LAY_RIM_OWN: a room's rim is no walkway, and a panel with platform
 	 * floor beside it takes no piece of one with none. CopyBot Comp's pools
 	 * stood in the walkways' pattern, where its maps frame them in stone) */
-	return !(g->rules & LAY_RIM_OWN && d->shape[i] >> 18 & 0x1FF && !(p->panel[c].shape >> 18 & 0x1FF));
+	if (d->g->rules & LAY_RIM_OWN && shape >> 18 & 0x1FF && !(t->shape >> 18 & 0x1FF)) return false;
+	/* (thin books, a road's: its ends are arrows' heads, wider than their
+	 * panel; an end and the panels round it lend nothing where the floor
+	 * has no end) */
+	*out = (Liked){ (int8_t)k, rule(d->g, LAY_NO_END_ART) && ends_near(p, c), (uint16_t)c, (uint16_t)like };
+	return true;
 }
 
-/* For one shape, the panels whose tiles suit it in some slot (slots_like,
- * not tight), in the books' order, with those slots: what the pieces'
- * search tried of every panel of every book for each panel of the floor,
- * for each of its slots still open and round after round, depends on the
- * shape alone (the slots' views and the books lent are the map's). Asked
- * once a shape: in BN5's Undernet the trying was a quarter of making a
- * layer (docs/devtools/profiling.md). NULL without memory for it. */
+/* For one shape, the panels that lend it a tile, in the books' order: what
+ * the pieces' search tried of every panel of every book for each panel of
+ * the floor, for each of its slots still open and round after round,
+ * depends on the shape alone (the slots' views and the books lent are the
+ * map's). Asked once a shape: in BN5's Undernet the trying was a quarter of
+ * making a layer (docs/devtools/profiling.md). NULL without memory for it. */
 static const struct Likes *likes_of(Laid *d, int nbooks, uint32_t shape) {
 	for (int j = 0; j < d->nlikes; ++j)
 		if (d->likes[j].shape == shape) return &d->likes[j];
@@ -342,63 +391,70 @@ static const struct Likes *likes_of(Laid *d, int nbooks, uint32_t shape) {
 	int cap = 0;
 	for (int k = 0; k < nbooks; ++k)
 		for (int c = 0; d->lend[k] && c < d->books[k].panels.n + d->books[k].panels.npart; ++c) {
-			unsigned like = slots_like(d->view, &d->books[k].panels.panel[c], shape, false);
-			if (!like) continue;
+			Liked one;
+			if (!lends_pieces(d, k, c, shape, &one)) continue;
 			if (l.n == cap) {
 				Liked *more = realloc(l.e, (size_t)(cap = cap ? 2 * cap : 64) * sizeof *more);
 				if (!more) { free(l.e); return NULL; }
 				l.e = more;
 			}
-			l.e[l.n++] = (Liked){ (int8_t)k, (uint16_t)c, (uint16_t)like };
+			l.e[l.n++] = one;
 		}
 	d->likes[d->nlikes] = l;
 	return &d->likes[d->nlikes++];
 }
 
-/* The pieces' search for the floor's panel i (loose: lay_pieces'), and
- * its best so far: its score (-1 none), book, panel and slots. */
-typedef struct { size_t i; bool loose; int score, k, c; unsigned like; } Best;
+/* The pieces' search for a floor's panel: what lies round it, whether it
+ * takes a panel that goes with nothing laid there (its own floor, and
+ * lay_pieces' `loose`) or an end's, the slots still open; and its best so
+ * far: its score (-1 none) and slots. */
+typedef struct { const Beside *round; bool alone, ends; unsigned left; int score; Liked best; } Search;
 
-/* Book k's panel c tried, the slots it suits that are still open `like`:
- * kept in *b where it scores higher. */
-static void consider(const TileGrid *g, const Laid *d, int k, int c, unsigned like, Best *b) {
-	size_t i = b->i;
-	if (!like || !lends_pieces(g, d, &d->books[k].panels, c, i)) return;
-	int A = d->A0 + (int)(i % d->w), B = d->B0 + (int)(i / d->w), alike;
-	int cont = suits(d, k, c, A, B, true, &alike), score = cont * 64 + __builtin_popcount(like) * MOST + alike;
+/* A lender tried: kept where it scores higher. */
+static void consider(const Laid *d, const Liked *l, Search *q) {
+	unsigned like = l->like & q->left;
+	if (!like || (l->ends && !q->ends)) return;
+	const TilePanels *p = &d->books[l->k].panels;
+	int with = goes_with(q->round, p, l->k, l->c), score = with * 64 + __builtin_popcount(like) * MOST;
 	/* (off the floor, only as a map lays it beside what is laid) */
-	if (!cont && !b->loose && !((d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10)) return;
-	if (score > b->score) { b->score = score; b->k = k; b->c = c; b->like = like; }
+	if ((!with && !q->alone) || score + ROUND_MOST <= q->score) return;
+	score += alike_round(q->round, p, l->c);
+	if (score > q->score) { q->score = score; q->best = *l; q->best.like = (uint16_t)like; }
 }
 
-static bool lay_pieces(const TileBook *books, int nbooks, const TileGrid *g, Laid *d, size_t i, bool loose) {
-	int at = d->pieced[i];
-	unsigned left = 0xFFFF;
+static bool lay_pieces(int nbooks, Laid *d, size_t i, bool loose) {
+	int at = d->pieced[i], A = d->A0 + (int)(i % d->w), B = d->B0 + (int)(i / d->w);
+	uint32_t shape = d->shape[i];
 	bool any = false;
+	Beside round;
+	Search q = { .round = &round, .alone = loose || (shape >> 18 | shape >> 9) & 0x10, .left = 0xFFFF };
 	for (int s = 0; at >= 0 && s < PANEL_TILES; ++s)
-		if (d->pieces[at].book[s] >= 0) left &= ~(1u << s);
-	const struct Likes *likes = likes_of(d, nbooks, d->shape[i]);
-	while (left) {
-		Best b = { i, loose, -1, 0, 0, 0 };
-		for (int j = 0; likes && j < likes->n; ++j) consider(g, d, likes->e[j].k, likes->e[j].c, likes->e[j].like & left, &b);
+		if (d->pieces[at].book[s] >= 0) q.left &= ~(1u << s);
+	if (!q.left) return false;
+	const struct Likes *likes = likes_of(d, nbooks, shape);
+	q.ends = rule(d->g, LAY_NO_END_ART) && ends_here(d, A, B);
+	beside_of(d, A, B, true, &round);
+	while (q.left) {
+		q.score = -1;
+		for (int j = 0; likes && j < likes->n; ++j) consider(d, &likes->e[j], &q);
 		for (int k = 0; !likes && k < nbooks; ++k)
-			for (int c = 0; d->lend[k] && c < books[k].panels.n + books[k].panels.npart; ++c)
-				consider(g, d, k, c, slots_like(d->view, &books[k].panels.panel[c], d->shape[i], false) & left, &b);
-		if (b.score < 0) break;
-		int best_k = b.k, best_c = b.c;
-		unsigned best_like = b.like;
+			for (int c = 0; d->lend[k] && c < d->books[k].panels.n + d->books[k].panels.npart; ++c) {
+				Liked one;
+				if (lends_pieces(d, k, c, shape, &one)) consider(d, &one, &q);
+			}
+		if (q.score < 0) break;
 		if (at < 0) {
 			if ((at = pieced_new(d)) < 0) return false;
 			d->pieced[i] = (int16_t)at;
-			d->book[i] = (int8_t)best_k;
-			d->index[i] = (uint16_t)best_c;
+			d->book[i] = q.best.k;
+			d->index[i] = q.best.c;
 		}
 		for (int s = 0; s < PANEL_TILES; ++s)
-			if (best_like >> s & 1) {
-				d->pieces[at].book[s] = (int8_t)best_k;
-				d->pieces[at].index[s] = (uint16_t)best_c;
+			if (q.best.like >> s & 1) {
+				d->pieces[at].book[s] = q.best.k;
+				d->pieces[at].index[s] = q.best.c;
 			}
-		left &= ~best_like;
+		q.left &= ~(unsigned)q.best.like;
 		any = true;
 	}
 	return any;
@@ -483,6 +539,7 @@ static void lift_strays(const TileBook *books, const TileGrid *g, TileFloor floo
 			if (books[from >> 16].panels.panel[from & 0xFFFF].edge >> d->slot[phase] & 1) continue;   /* (a border's overhang, the learner's to judge) */
 			uint64_t must, never, deep;
 			tl_expect(g, tx, ty, floor, ctx, TILE_A, &must, &never, &deep);
+			if (tl_misses(t->mask, must, never) <= SLACK) continue;
 			if (tl_misses(t->mask, must, never & ~tl_above_floor(g, tx, ty, floor, ctx, WALL_BAND)) > SLACK) lift(g, d, i, tx, ty);
 		}
 }
@@ -505,26 +562,23 @@ static bool hidden_end(const TileGrid *g, const Laid *d, size_t i, size_t j) {
 /* Two tiles laid side by side that no map lays so must still meet as the
  * maps' tiles do: where a strip across their edge is one no map shows, the
  * later of the two is taken up again (picked one by one, to meet what
- * stays): its whole panel, or the tile alone in a panel laid in pieces. */
+ * stays): its whole panel, or the tile alone in a panel laid in pieces.
+ * (Once over the map: what is taken up leaves no new pair behind.) */
 static void take_up(const TileBook *books, const TileSeams *seams, const TileGrid *g, Laid *d) {
-	for (bool changed = true; changed;) {
-		changed = false;
-		for (int ty = 0; ty < g->th; ++ty)
-			for (int tx = 0; tx < g->tw; ++tx) {
-				size_t i = 0, j = 0;
-				uint32_t fi = 0, fj = 0;
-				const PanelTile *t = laid_tile(books, g, d, tx, ty, &i, &fi);
-				if (!t || !t->mask) continue;
-				for (int k = 2; k < 4; ++k) {
-					const PanelTile *u = laid_tile(books, g, d, tx + (k == 2), ty + (k == 3), &j, &fj);
-					if (!u || !u->mask || (j == i && fj == fi) || (k == 2 && mirrored(t, u)) || seams_strip_seen(seams, t->side[k], u->side[k ^ 2], k & 1)) continue;
-					if (hidden_end(g, d, i, j)) continue;
-					changed = true;
-					if (i > j) { lift(g, d, i, tx, ty); break; }
-					lift(g, d, j, tx + (k == 2), ty + (k == 3));
-				}
+	for (int ty = 0; ty < g->th; ++ty)
+		for (int tx = 0; tx < g->tw; ++tx) {
+			size_t i = 0, j = 0;
+			uint32_t fi = 0, fj = 0;
+			const PanelTile *t = laid_tile(books, g, d, tx, ty, &i, &fi);
+			if (!t || !t->mask) continue;
+			for (int k = 2; k < 4; ++k) {
+				const PanelTile *u = laid_tile(books, g, d, tx + (k == 2), ty + (k == 3), &j, &fj);
+				if (!u || !u->mask || (j == i && fj == fi) || (k == 2 && mirrored(t, u)) || seams_strip_seen(seams, t->side[k], u->side[k ^ 2], k & 1)) continue;
+				if (hidden_end(g, d, i, j)) continue;
+				if (i > j) { lift(g, d, i, tx, ty); break; }
+				lift(g, d, j, tx + (k == 2), ty + (k == 3));
 			}
-	}
+		}
 }
 
 /* Whether panel i's tiles meet those laid beside them as a map's do
@@ -851,17 +905,34 @@ static void keep_to_whole(const TileGrid *g, Laid *d) {
 	}
 }
 
-/* What lies round the floor, round after round (panels_lay). */
-static void lay_around(const TileBook *books, int nbooks, const TileGrid *g, Laid *d) {
+/* The panels round panel i to be looked at again: something was laid there. */
+static void look_again(const Laid *d, size_t i, uint8_t *again) {
+	int x = (int)(i % d->w), y = (int)(i / d->w);
+	for (int k = 0; k < 8; ++k) {
+		int nx = x + round8[k][0], ny = y + round8[k][1];
+		if (nx >= 0 && ny >= 0 && nx < d->w && ny < d->h) again[(size_t)ny * d->w + nx] = 1;
+	}
+}
+
+/* What lies round the floor, round after round (panels_lay); a panel round
+ * which nothing was laid since would come out as it did. */
+static void lay_around(int nbooks, Laid *d) {
+	size_t n = (size_t)d->w * d->h;
+	uint8_t *again = malloc(n);   /* (no memory: all of them, every round) */
+	if (again) memset(again, 1, n);
 	for (bool laid = true; laid;) {
 		laid = false;
-		for (size_t i = 0, n = (size_t)d->w * d->h; i < n; ++i) {
+		for (size_t i = 0; i < n; ++i) {
 			bool is_floor = (d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10;
-			if (is_floor || !(d->shape[i] >> 9) || !lay_pieces(books, nbooks, g, d, i, false)) continue;
+			if (is_floor || !(d->shape[i] >> 9) || (again && !again[i])) continue;
+			if (again) again[i] = 0;
+			if (!lay_pieces(nbooks, d, i, false)) continue;
 			if (d->apart[i]) lay_more(d, i);
+			if (again) look_again(d, i, again);
 			laid = true;
 		}
 	}
+	free(again);
 }
 
 /* Thin books (TileGrid.thin): what was taken up laid again as far as a
@@ -871,12 +942,12 @@ static void lay_thin(const TileBook *books, int nbooks, const TileSeams *seams, 
 	if (!seams || !rule(g, LAY_AGAIN)) return;
 	lay_again(books, nbooks, seams, g, d);
 	for (size_t i = 0; i < n; ++i)
-		if ((d->pieced[i] >= 0 || d->book[i] < 0) && (d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10) lay_pieces(books, nbooks, g, d, i, false);
-	lay_around(books, nbooks, g, d);
+		if ((d->pieced[i] >= 0 || d->book[i] < 0) && (d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10) lay_pieces(nbooks, d, i, false);
+	lay_around(nbooks, d);
 	/* (and what is still open round the floor from any panel alike,
 	 * beside what is laid as its map has it or not) */
 	for (size_t i = 0; i < n; ++i)
-		if (!((d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10) && d->shape[i] >> 9) lay_pieces(books, nbooks, g, d, i, true);
+		if (!((d->shape[i] >> 18 | d->shape[i] >> 9) & 0x10) && d->shape[i] >> 9) lay_pieces(nbooks, d, i, true);
 }
 
 /* A plain strip three panels wide has just one row of centres.
@@ -947,7 +1018,7 @@ int panels_lay(const TileBook *books, int nbooks, const TileSeams *seams, const 
 		bool is_floor = (d.shape[i] >> 18 | d.shape[i] >> 9) & 0x10;
 		if (!is_floor || (middles && d.shape[i] == PANEL_SHAPE(0x1FF, 0, 0))) continue;
 		if (g->rules & LAY_PADS_WHOLE && !(d.shape[i] & 0x10)) continue;   /* (its pads alone) */
-		if (!lay_one(books, nbooks, g, &d, i)) lay_pieces(books, nbooks, g, &d, i, false);
+		if (!lay_one(books, nbooks, g, &d, i)) lay_pieces(nbooks, &d, i, false);
 		if (d.pieced[i] >= 0 && d.apart[i]) lay_more(&d, i);
 	}
 	/* (round after round, while any tile is laid: each lies beside one laid
@@ -955,7 +1026,7 @@ int panels_lay(const TileBook *books, int nbooks, const TileSeams *seams, const 
 	 * laid early takes what a later neighbour hands it: under a corner's
 	 * tip, the half its map's mirror image has) */
 	lay_plain(books, nbooks, seams, g, &d);
-	lay_around(books, nbooks, g, &d);
+	lay_around(nbooks, &d);
 	/* (thin books: beside a panel laid whole, its map's own tiles before
 	 * any is judged by how it meets them) */
 	keep_to_whole(g, &d);
