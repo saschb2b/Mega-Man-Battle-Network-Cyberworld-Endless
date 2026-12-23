@@ -1496,6 +1496,10 @@
    "comment": "The map, and who it finds",
    "line": 18
   },
+  "keynote_words:keynote_no_room": {
+   "comment": "... on the Data Capsule, its subject as E-Mail has it (pet_text.c)",
+   "line": 58
+  },
   "keynote_words:keynote_one_more": {
    "comment": "One more thing: the Data Capsule",
    "line": 44
@@ -3902,7 +3906,7 @@
    "comment": "keynote_words.h. Dad shows the new PET as a maker of phones shows its new one each autumn: he loves every bit of it, the hall loves all of it, and what he shows is really there. A box is one beat, and the joke is in what the hall does with it.",
    "domain": "SciLab's keynote",
    "kind": "speech",
-   "lines": 57,
+   "lines": 58,
    "shows": [
     "screenshots/ui-keynote.png",
     "screenshots/ui-keynote-fast.png"
@@ -4648,7 +4652,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 5694,
+  "boxes": 5695,
   "domains": {
    "Arena": {
     "files": [
@@ -4886,8 +4890,8 @@
      "src/director/keynote_words.c"
     ],
     "flagged": 1,
-    "lines": 57,
-    "speech": 29
+    "lines": 58,
+    "speech": 30
    },
    "Statistics": {
     "files": [
@@ -5113,7 +5117,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 4206,
+  "lines": 4207,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -5892,7 +5896,7 @@
     "words_per_box": 5.2
    }
   },
-  "speech": 3323
+  "speech": 3324
  },
  "version": 1,
  "conversations": [
@@ -6936,6 +6940,7 @@
   {"container":"keynote_words:keynote_new_mail","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_new_mail","line":58,"lines":["keynote_words:keynote_new_mail:0"],"speakers":["Screen"],"title":"Keynote new mail","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
   {"container":"keynote_words:keynote_subject","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_subject","line":58,"lines":["keynote_words:keynote_subject:0"],"speakers":["Screen"],"title":"Keynote subject","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
   {"container":"keynote_words:keynote_at_home","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_at_home","line":59,"lines":["keynote_words:keynote_at_home:0"],"speakers":["Screen"],"title":"Keynote at home","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
+  {"container":"keynote_words:keynote_no_room","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_no_room","line":59,"lines":["keynote_words:keynote_no_room:0"],"speakers":["Dad"],"title":"Keynote no room","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
   {"container":"keynote_words:slide_fast","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_fast","line":64,"lines":["keynote_words:slide_fast:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
   {"container":"keynote_words:slide_colours_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_colours_where","line":65,"lines":["keynote_words:slide_colours_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
   {"container":"keynote_words:slide_den","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_den","line":66,"lines":["keynote_words:slide_den:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
@@ -8750,6 +8755,7 @@
   {"boxes":[{"pages":[["NEW MAIL"]],"speaker":"Screen","text":"NEW MAIL"}],"container":"keynote_new_mail","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_new_mail:0","kind":"screen","line":58,"speaker":"Screen","speakers":["Screen"],"text":"NEW MAIL","text_hash":"5ba134f47059"},
   {"boxes":[{"pages":[["The new PET"]],"speaker":"Screen","text":"The new PET"}],"container":"keynote_subject","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_subject:0","kind":"screen","line":58,"speaker":"Screen","speakers":["Screen"],"text":"The new PET","text_hash":"8cffde16b286"},
   {"boxes":[{"pages":[["Watch it back home"]],"speaker":"Screen","text":"Watch it back home"}],"container":"keynote_at_home","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_at_home:0","kind":"screen","line":59,"speaker":"Screen","speakers":["Screen"],"text":"Watch it back home","text_hash":"f1abc9c177df"},
+  {"boxes":[{"pages":[["Not enough memory"]],"speaker":"Dad","text":"Not enough memory"}],"container":"keynote_no_room","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"fragment":true,"id":"keynote_words:keynote_no_room:0","kind":"speech","line":59,"speaker":"Dad","speakers":["Dad"],"text":"Not enough memory","text_hash":"facd4c2d5bdc"},
   {"boxes":[{"pages":[["FAST FORWARD"]],"speaker":"Screen","text":"FAST FORWARD"}],"container":"slide_fast","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_fast:0","kind":"screen","line":64,"speaker":"Screen","speakers":["Screen"],"text":"FAST FORWARD","text_hash":"8c31d50bc219"},
   {"boxes":[{"pages":[["PET > COLOURS"]],"speaker":"Screen","text":"PET > COLOURS"}],"container":"slide_colours_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_colours_where:0","kind":"screen","line":65,"speaker":"Screen","speakers":["Screen"],"text":"PET > COLOURS","text_hash":"8346cc938fa4"},
   {"boxes":[{"pages":[["VIRUS DEN"]],"speaker":"Screen","text":"VIRUS DEN"}],"container":"slide_den","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_den:0","kind":"screen","line":66,"speaker":"Screen","speakers":["Screen"],"text":"VIRUS DEN","text_hash":"714ad7441e9f"},

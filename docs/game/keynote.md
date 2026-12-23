@@ -46,7 +46,9 @@ NEW MAIL, The new PET, WATCH on its button.
 The owner's rule is that a player needs to see it once, and that those
 with a run under way are not left out. So the note of it is the profile's
 (`Profile.keynote`), not the run's. The show counts as seen as it begins:
-a player who skips it has seen what they wanted.
+a player who skips it has seen what they wanted. Where its hall finds no
+memory the capsule says so ("Not enough memory"), the run goes on where
+it was and the mail stays unseen.
 
 Its letter in E-Mail, read and closed, plays it again, from Lan's room as
 from a layer. In the [Net Square](../online/overview.md) the capsule
@@ -93,21 +95,21 @@ its chat box, its songs and its sounds.
 The room is set at the moment from pieces of three maps of the player's
 own cartridge (`src/map/hall_draw.c`): the Expo pavilion's plates and
 platform, the courthouse's carpet, benches and flags, and its entrance
-hall's flowers, plants and lamp posts. The flags have 27 on them in place
-of their leaf. Its lights are its colours: the house, the stage, the
-spot, the flags' lamps and the pools under the posts each dim on their
-own. The screen over the stage is 128 by 56 pixels of the map itself, so
-whoever stands before it is before it.
+hall's flowers, plants and lamp posts. One map is read at a time and only
+the part used is kept, which a PSP's heap needs. The flags have 27 on
+them in place of their leaf. Its lights are its colours: the house, the
+stage, the spot, the flags' lamps and the pools under the posts each dim
+on their own. The screen over the stage is 128 by 56 pixels of the map
+itself, so whoever stands before it is before it.
 
 Sixteen people is all BN6 keeps on a map, and all of them have a part: Dad,
 MegaMan and the Mettaur on the stage, thirteen in the benches. They are
 dressed by BN6's own [sprite command](../rom/scripts-and-shops.md), since
 Dad's figure has a colleague's head in it as well, over his own until that
-is hidden. The crowd
-has moods (`src/director/keynote_crowd.c`): it cheers, dances to the
-song, starts, looks back at Wily, leaves and returns, each in their own
-time and the same way every time. The applause is noise made as it is
-heard (`src/audio/applause.c`), not a recording.
+is hidden. The crowd has moods (`src/director/keynote_crowd.c`): it
+cheers, dances to the song, starts, looks back at Wily, leaves and
+returns, each in their own time and the same way every time. The applause
+is noise made as it is heard (`src/audio/applause.c`), not a recording.
 
 ## The run meanwhile
 
@@ -150,8 +152,11 @@ before and after from Lan's room, from Lan's HP and from a layer
 (`CYBERWORLD_EMU_DEBUG`). By eye on whole 240 by 160 frames of every
 scene.
 
-The PSP build in PPSSPP continued a run, opened the mail with the
-capsule's button and played the show to its last scenes at its pace
-([The PSP and the DS](../engine/emulation/psp-and-ds.md)).
+The PSP build in PPSSPP continued a run on a layer with all three ROMs,
+opened the mail with the capsule's button, played the show to its end at
+its pace and went on with the run ([The PSP and the
+DS](../engine/emulation/psp-and-ds.md)). With every allocation of the
+hall refused on the host, the picture came back, the capsule said why,
+and the ROM copy's and the RAM's hashes were the ones from before.
 
 Not on a device yet, and not with a Japanese cartridge.
