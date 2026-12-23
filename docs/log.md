@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-23
+* **Update**: game/navicust.md (2, what the Undernet hides, a Server's fourth choice and the floor ahead in a draft; Status), game/reward-pick.md (a Server's four rows), game/progression/structure.md and game/core-loop.md (the Server's program), rom/navicust.md (FlotShoe and AirShoes on a battlefield), rom/net-maps.md (a Mystery Data's kind 9), design/rewards.md (the Server's four rows and their story), devtools/scenarios.md (`by program`, `dataprogram`), code/layer.md, code/core.md, code/director.md, code/dev.md, code/tests.md (the new files), GUIDE.md (The NaviCust, Server)
 * **Creation**: game/unknown-caller.md, the whole story on one page with the owner's answers of 23 December 2026: the program's name is Unknown, Lan is in the lab only in scenes for now, and the page may stand in the repository.
 * **Update**: game/both-of-them.md (no plan any longer, built: the other MegaMan waits where the last endless run was lost, is brought home whether he got HP or not, lives at Dad's lab and rings, and whoever calls down there after that isn't him), game/base-camp.md (where he waits is told at MegaMan's first deletion in the endless net, not on the night before its Nest, and the evening he gets to the lab), game/progression/structure.md (the last command, the fight he lost and the voice the core kept lead home once the lab has seen him wait, and have other lines after that).
 * **Update**: game/glitch-layer.md (a link to what the layer is to the story), research/sources.md (A story told over many runs).

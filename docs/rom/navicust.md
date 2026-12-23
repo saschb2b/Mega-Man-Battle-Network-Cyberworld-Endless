@@ -3,7 +3,7 @@ type: ROM Map
 title: "The NaviCust"
 description: "Addresses of the NaviCust: its programs, compression and compression codes, the board, Reg memory and RegUps, the TagChip system and the Spins found in the net; BN5's seven programs BN6 has none of, and what each sets; program 48, BN5's SoulT+1 in BN6's tables grown by one; the programs that work on the net (OilBody, Fish, Battery, Jungle, Millions, Humor, Poem) and the emotion, encounter and reward bugs."
 tags: [rom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:46:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"
