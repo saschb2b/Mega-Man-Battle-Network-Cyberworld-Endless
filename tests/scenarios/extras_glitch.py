@@ -154,6 +154,21 @@ MANY = {
             ('expect', 'glitchshare<100'),
             ('expect', 'glitchstage=4'),
         ]),
+    # (a flip writes the whole floor's picture afresh. As the camera went right in that very frame, the column just come in
+    # was written over with one gone by: 3 of these 14 flips left a strip of bare sky down the floor. An `expect` reads the
+    # state its `do` left, so the many cost nothing)
+    'flips-on-the-run': dict(
+        GUARDS="The floor's flips while MegaMan runs to and fro: whole to the picture's edge after each.",
+        START=LAYER + ',glitchstage=5',
+        STEPS=[
+            *ARRIVE,
+            ('repeat', 'mash A 60; wait 30', 'glitchsaid=4', 30),
+            ('repeat', 'mash A 60; wait 30', 'chat=closed'),
+            ('expect', 'staletiles=0'),
+            *[step for _ in range(60) for way in ('RIGHT', 'LEFT') for step in (('do', f'hold B+{way} 40'), ('expect', 'staletiles=0'))],
+            ('expect', 'glitchflips>=10'),
+            ('expect', 'chat=closed'),
+        ]),
     'copy-deleted': dict(
         GUARDS="The copy's Yes: its forms fought in one battle, each swapped in as the last falls; deleted, the glitch settles "
                'and its pick of Navi chips is taken, the copy gone; then the exit to the next layer.',

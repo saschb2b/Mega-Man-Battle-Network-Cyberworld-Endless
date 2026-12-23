@@ -167,7 +167,10 @@ frames, then three frames down and up, 216 frames round; the DarkHoles'
 back. BN6 reads the tile map in place and builds each BG's
 screen map in IWRAM, copied to VRAM every frame (`src/emu/bn6_map.h`): a
 look goes into the map's layer 1, and BG2's screen map is made from it for
-the picture a while after the looks change (the map's layer 1 and BG2
+the picture a while after the looks change (`src/map/screen_maps.c`, round
+the tile [BN6 last drew it round](../../../rom/net-maps.md): a window taken
+from the scroll was a tile behind, and left a strip of the wrong floor at
+the right of a moving picture; the map's layer 1 and BG2
 cleared first, as BN5's BG2 holds the looks alone; again after a battle,
 whose return loads the tile map afresh). A panel freed blinks as BN5's
 do (traced): its old look while the board fades back in (27 frames), then
