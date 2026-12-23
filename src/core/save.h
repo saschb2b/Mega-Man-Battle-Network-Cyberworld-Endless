@@ -277,7 +277,7 @@ typedef struct {
 	uint8_t realop_best;
 	PartnerHistory den[PARTNER_FAMILIES + 1];
 	uint8_t last_partner, partner_code;
-	uint8_t archive_manual, mom;  /* once reserved: zero keeps automatic collection on; what Lan's mother has said once (MOM_TOLD) */
+	uint8_t archive_manual, mom;  /* once reserved: zero keeps automatic collection on; what Lan's mother has said once (home_mom.c) */
 	/* One layer seed per recording, in cartridge and song order.
 	 * Zero is uncollected. The den keeps its projects between runs. */
 	uint32_t songs[192];
@@ -309,7 +309,6 @@ typedef struct {
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
 enum { BTLR_CARD_HELD = 1 };
-enum { MOM_TOLD = 1 /* of her husband's keynote, which Lan has seen */, MOM_DINED = 2 /* the night all of them had dinner: home_mom.c */ };
 enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_SPAR = 8 /* the sparring HeelNavi in Lan's HP, spar.c */,
 	HEARD_ARCHIVE = 16 /* the archive Mr.Prog in Lan's HP, archive_prog.c */, HEARD_REALOP = 32 /* Dad's Link Relay call, relay.c */,
 	HEARD_BASS = 64 /* Lan answered Bass in his own voice, at the stone */, HEARD_KEPT = 0x80 /* the byte is kept: a profile of before is judged once */ };

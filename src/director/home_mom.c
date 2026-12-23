@@ -28,9 +28,11 @@ enum { CLOSE = 72, FACE_TO_FACE = 26 };         /* ... from how near, and on her
 enum { RUNNING = 8, RUNS = 360 };               /* BN6_PLAYER_STATE as he runs; frames of it she puts up with */
 enum { EARSHOT = 48 };                          /* from further off than this she hears the fridge rather than sees him at it */
 
+enum { MOM_TOLD = 1, MOM_DINED = 2 };           /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner */
+
 typedef enum { NOTHING, FRIDGE, PAN } Hers;
 
-/* An act's visit home; a trip back and a CONTINUE go on with it */
+/* An act's visit home, which Lan back from an older area goes on with */
 static struct {
 	uint32_t seed;
 	int depth;

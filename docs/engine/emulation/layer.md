@@ -193,7 +193,10 @@ asked for, its Yes and its order or a team challenge's format (`0x14C6`-`0x14C9`
 (`0x14D0`, issue #176);
 [Online: the Net Square](../../online/overview.md). Its life
 (`square_life.c`: the walkers, the log-in beam, the cheer, the greeter's
-and the referee's words) takes none.
+and the referee's words) takes none. In Lan's house, which never meets the
+Square's RAM, `0x1480` and `0x1481` are A at [his
+mother](../../world/home/mom.md) and at his father (`MOM_FLAG`,
+`DAD_FLAG`, `mom.h`), cleared as the director reads them.
 CONTINUE loads the state and enters the map again, so the game reloads it
 from the current build's tables.
 

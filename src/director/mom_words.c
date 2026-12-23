@@ -10,35 +10,26 @@
 
 /* What she says of what she is at */
 static const char *const chore_lines[MOM_CHORES][LINES] = {
-	[MOM_SINK] = {
-		"@O Did you wash your hands,Lan?|@L ...Yes.|@O With water?",
+	[MOM_SINK] = { "@O Did you wash your hands,Lan?|@L ...Yes.|@O With water?",
 		"@O Your father's plate is clean again.|@O He ate at his desk. I just know it." },
-	[MOM_WINDOW] = {
-		"@O Such nice weather! I'll do the laundry.|@O Lan,there was a chip in your pocket.|@L Is it OK!?|@O It's very clean.",
+	[MOM_WINDOW] = { "@O Such nice weather! I'll do the laundry.|@O Lan,there was a chip in your pocket.|@L Is it OK!?|@O It's very clean.",
 		"@O I want to plant something out there.|@L You said that when we moved in!|@O The garden's in no hurry." },
-	[MOM_PLANT] = {
-		"@O Look! Two new leaves!|@L How do you do that?|@O I talk to it.|@O It listens better than you do.",
+	[MOM_PLANT] = { "@O Look! Two new leaves!|@L How do you do that?|@O I talk to it.|@O It listens better than you do.",
 		"@O Say good morning,Lan.|@L To a plant!?|@M Good morning,plant!|@O MegaMan has such nice manners." },
-	[MOM_TV] = {
-		"@O This TV records what we like.|@O It has nine hours of NetBattles.|@L Hehe...|@O I wonder who that was.",
+	[MOM_TV] = { "@O This TV records what we like.|@O It has nine hours of NetBattles.|@L Hehe...|@O I wonder who that was.",
 		"@O So much dust!|@L It looks clean to me.|@O You say that about your room,too." },
-	[MOM_FRIDGE] = {
-		"@O Eggs,milk,leeks...|@L Pudding!|@O We have pudding.|@L ...Had.",
+	[MOM_FRIDGE] = { "@O Eggs,milk,leeks...|@L Pudding!|@O We have pudding.|@L ...Had.",
 		"@O I'm going shopping. Need anything?|@L A GigaChip!|@O They only had leeks last time." },
-	[MOM_SHOES] = {
-		"@O Shoes go in the rack,Lan.|@L They're right next to it!|@O So close...",
+	[MOM_SHOES] = { "@O Shoes go in the rack,Lan.|@L They're right next to it!|@O So close...",
 		"@O These are your father's slippers.|@L They look brand new!|@O He's never home to wear them." },
-	[MOM_PICTURE] = {
-		"@O Does it look crooked to you?|@L It's straight,Mom.|@O Then it's the smile.",
-		"@O I might paint another one.|@L Of me!?|@O You'd have to sit still.|@L ...Paint MegaMan!" },
-	[MOM_STOVE] = {
-		"@O Ten more minutes!|@L You said that ten minutes ago!|@O And it's still true.",
+	/* (BN6 calls it "Smile", and it is easily taken for a duck) */
+	[MOM_PICTURE] = { "@L Nice duck,Mom!|@O That's you,Lan.|@L ...|@M I can see it!",
+		"@O Does it look crooked to you?|@L It's straight,Mom.|@O Then it's the smile." },
+	[MOM_STOVE] = { "@O Ten more minutes!|@L You said that ten minutes ago!|@O And it's still true.",
 		"@O Doesn't it smell good?|@M What does it smell like?|@O ...Like everybody's home." },
-	[MOM_COUNTER] = {
-		"@O You're just in time! Set the table.|@L I think MegaMan's calling!|@M No,I'm not.",
+	[MOM_COUNTER] = { "@O You're just in time! Set the table.|@L I think MegaMan's calling!|@M No,I'm not.",
 		"@O I'll keep a plate warm for your father.|@L Is he coming?|@O He always says so." },
-	[MOM_DOOR] = {
-		"@O Shh... I thought I heard your father.|@L It was just me.|@O ...Shoes,Lan.",
+	[MOM_DOOR] = { "@O Shh... I thought I heard your father.|@L It was just me.|@O ...Shoes,Lan.",
 		"@O He said he'd be home at seven.|@L Which day?|@O ...I didn't ask." },
 };
 

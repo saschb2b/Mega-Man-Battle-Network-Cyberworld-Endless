@@ -15,7 +15,7 @@ reading a summary of a regular sentence". They were right: our boxes held too
 much, said it flatly, and explained where BN6's people just talk.
 
 This page is the measure for all of it: MegaMan, Lan, Mr.Prog, the shops,
-the bystanders, the guardians, Dad, Chaud, ProtoMan, the townsfolk, the
+the bystanders, the guardians, Dad, Mom, Chaud, ProtoMan, the townsfolk, the
 rumors, the PET's mails and the BBS. Read it before writing or changing any
 of them (AGENTS.md points here). Menus, labels, the README and the site
 keep their own plain style.
@@ -35,6 +35,7 @@ is ours.
 | Mr.Prog | 6.6 | 0.17 | 0.32 | rare | (ALL CAPITALS) WELCOME, HELLO |
 | Navis (bosses, bystanders) | 6.2 | 0.20 | 0.39 | 1 in 70 | Hey, Hmm, C'mon, Heh |
 | Dad | 7.4 | 0.03 | 0.33 | rare | OK, Now, now |
+| Mom | 7.2 | 0.04 | 0.38 | never | Lan, Oh, Welcome home |
 | Chaud | 6.7 | 0.05 | 0.41 | never | Hmph, Lan |
 | **Ours, before this page** | **8.8** | rare | rare | never | facts |
 
@@ -210,6 +211,22 @@ now.", "Be careful,OK?".
 > MegaMan,Lan... Be careful down there.
 > I'll keep a backup of MegaMan,just in case.
 > Now,now. Don't look so down.
+
+### Mom
+
+Keeps the house while the other two save the world, and is not impressed.
+She asks about hands, shoes, dinner and homework, answers her own
+questions, and says the driest thing in the room without noticing. She
+calls Lan with his name drawn out, her husband "honey", and speaks to
+MegaMan as to a son: BN6 has her
+[know who he is](../research/lans-mother.md#what-she-knows). She learns of
+the Net from the news and from the phone, so she never explains it. What
+she does all day: [Lan's mother](../world/home/mom.md).
+
+> Laaan! Dinner!
+> That's nice! Did you eat?
+> He said he'd be home at seven. ...I didn't ask which day.
+> MegaMan has such nice manners.
 
 ### Chaud
 
@@ -416,6 +433,7 @@ any that creep back (`words` in `tests/lint/smells.txt`).
 | The stands in the Net Square (issue #128): the referee Mr.Prog calling the channel's NetBattle (who fights whom, the HP, the last chips, who watches, the winner, the cheers) and his "WANNA WATCH?", the Board's posts on it; the watching screen's heading, keys and end | `src/online/stands_words.c`, `src/online/stands_text.c` |
 | MegaMan on a Practice NetBattle in the Net Square: the challenge sent, a challenge refused (busy, gone, the Arena closed, the stamp), the question a challenge asks, the folder he carries, a MegaMan who can't go, the word after the battle | `src/online/arena_words.c` |
 | SciLab's keynote: Dad on its stage, the hall's answers, what the screen behind him says; MegaMan and Lan on its mail | `src/director/keynote_words.c` |
+| Lan's mother at home, asked and unasked; his father at dinner; Lan and MegaMan before the TV that recorded him | `src/director/mom_words.c` |
 | A NetBattle's PET screens (issue #167): the way in's panel, the result card and the rematch asked on it with the other's answer, the stall's note, a stop's line | `src/online/arena_text.c` |
 
 ## The voice review

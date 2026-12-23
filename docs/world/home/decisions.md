@@ -46,3 +46,9 @@ October 2026):
    open for the clubs; classmates in Lan's classroom and the NetBattle
    club post some of the jobs and talk about the run. A few of its maps,
    no new systems.
+
+And on 23 December 2026, with the keynote on its way:
+
+11. **Lan's mother lives in the house** ([12. Lan's mother](mom.md)): "doing
+   mom stuff", a character with a life of her own, and not clueless about
+   her husband's keynote. How she does it was left to the work.
