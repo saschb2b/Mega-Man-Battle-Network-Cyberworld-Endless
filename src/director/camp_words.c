@@ -109,20 +109,19 @@ static const char *const read[CAMP_READS] = {
 	[READ_PAIR] = "L.HIKARI",
 	[READ_FIRST_HOUR] = "4:12 A.M.",
 	[READ_THAT_NIGHT] = "The night it all began...",
+	[READ_NO_END_YET] = "The night it didn't end...",
 	[READ_SIX] = "6:00 A.M.",
 	[READ_NAME] = "MEGAMAN",
 	[READ_ENDING] = ".EXE",
 	[READ_SIGNAL] = "MEGAMAN.EXE",
 	[READ_LOST] = "NO SIGNAL",
 	[READ_NO_END] = "--",
-	[READ_ENDLESS] = "THE ENDLESS NET",
+	[READ_THE] = "THE",
+	[READ_ENDLESS] = "ENDLESS NET",
 	[READ_SKIP] = "SKIP",
 };
 
-/* (that night is looked back on where Dad's first call was heard before
- * the scenes were there to be told) */
 const char *camp_word(int word) {
-	if (word == READ_THAT_NIGHT && !profile.seen_intro) return "";
 	return word >= 0 && word < CAMP_READS && read[word] ? read[word] : "";
 }
 

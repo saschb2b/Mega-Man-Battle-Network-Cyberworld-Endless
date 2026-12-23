@@ -33,11 +33,6 @@ struct JackArt {
 	int rows;                           /* of that quarter, made */
 };
 
-static uint32_t from_555(uint16_t c) {
-	int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
-	return colour(r << 3 | r >> 2, g << 3 | g >> 2, b << 3 | b >> 2);
-}
-
 static inline void grain(uint32_t *px, int i, int j, uint32_t c) {
 	for (int y = j; y < j + GRAIN; ++y) for (int x = i; x < i + GRAIN; ++x) px[y * EMU_W + x] = c;
 }

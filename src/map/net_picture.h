@@ -21,6 +21,12 @@ typedef struct { int rom, group, number; uint32_t recolour; } NetPictureOf;   /*
 NetPicture *net_picture_begin(const NetPictureOf *of);
 bool net_picture_step(NetPicture *p);
 void net_picture_free(NetPicture *p);
+/* A hole broken through it about its pixel (u, v), before the first step: the
+ * shape of a panel, `half` pixels to its corners left and right and half as
+ * many up and down, its edge in ragged tiles. What was there is left in
+ * `out`, 2 * half pixels a row and half rows, BGR555 with its top bit set, 0
+ * where nothing was. */
+void net_picture_break(NetPicture *p, int u, int v, int half, uint16_t *out);
 /* The widest opening near its middle, where one who falls goes through (its
  * own pixels; past its edge where it has none), and the pixel of world
  * (x, y) */

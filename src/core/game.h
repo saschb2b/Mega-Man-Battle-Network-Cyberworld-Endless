@@ -95,6 +95,12 @@ int battle_clip_draw(int x, int y, bool summary);
 void battle_clip_close(void);
 void battle_clip_describe(FILE *f);
 extern bool title_summary;          /* the title opens on the finished run's summary */
+/* ... or out of the short net's end (src/director/camp_scenes.c), which had
+ * that summary in it: out of its white, the light of it running round the
+ * endless mark, or out of the black START left. Where that win opened the
+ * endless net, its first key leads to the setup, not to the menu. */
+enum { TITLE_PLAIN, TITLE_FROM_WHITE, TITLE_FROM_BLACK };
+extern int title_arrival;
 extern bool title_setup;            /* ... or on the setup after NEW GAME (--scene setup, for a capture) */
 extern bool title_runs;             /* ... or the personal runs after an import */
 extern bool title_menu;             /* ... or on its menu (back from SAVES) */
@@ -117,9 +123,9 @@ bool title_summary_update(void);
 bool title_summary_shown(void);
 void title_summary_draw(int x0, int y0);
 /* ... closed there, its records drawn on: their best runs on from what it
- * was, `past` layers of it, and is drawn alone, `a` of 255 of it */
+ * was, `past` layers of it, and is drawn again over all that goes dark */
 void title_summary_run_on(int past);
-void title_summary_best_draw(int x0, int y0, int a);
+void title_summary_best_draw(int x0, int y0);
 /* ... and in the state's words while it shows: its screen, how the run
  * ended and where, its rows, the battle data a loss gave, what it opened */
 void title_summary_describe(FILE *f);

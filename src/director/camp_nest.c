@@ -1,23 +1,18 @@
 /* Where the camp's ending leaves it (camp.h): the one who forms on the
- * Nest's floor out of all it copied, and the endless net's name. He is the
- * other MegaMan the endless net's layers have (director_echo.h), so he
- * looks as he does there. */
+ * Nest's floor out of all it copied. He is the other MegaMan the endless
+ * net's layers have (director_echo.h), so he looks as he does there. */
 #include "camp_stage.h"
 
 #include <stdlib.h>
 
 #include "bn6_expression.h"
-#include "camp_words.h"
 #include "director_echo.h"
 #include "gfx.h"
-#include "pet_look.h"
 #include "platform.h"
 
 #define LIGHT(a)  rgba(160, 255, 255, a)
 #define DATA(a)   rgba(93, 220, 255, a)
 #define VIOLET(a) rgba(172, 119, 255, a)
-
-/* ---- he forms ---- */
 
 enum { FLOOR_OPENS = 40, HALF = 8, TALL = 36, WIDE = 30, BITS = 14, BIT_FALLS = 22 };
 
@@ -47,7 +42,7 @@ static void data_falls(int x, int edge) {
 }
 
 void camp_draw_copy(void) {
-	if (!camp.copy_len) return;
+	if (!camp.copy_len || camp.shot) return;
 	Sprite *s = sprite_get(SPR_NPC, BN6_OW_MEGAMAN);
 	if (!s) return;
 	int x = P.core_x + CAMP_COPY_X, y = P.core_y + CAMP_COPY_Y;
@@ -64,33 +59,4 @@ void camp_draw_copy(void) {
 	gfx_clip(NULL);
 	fill_rect(x - WIDE / 2, edge, WIDE, 1, LIGHT(200));
 	data_falls(x, edge);
-}
-
-/* ---- the endless net's name ---- */
-
-/* A line down from the name into the dark, and the layers going by it,
- * faster and faster */
-enum { NAME_Y = 52, RULE_Y = 74, NAME_IN = 30, RULE_FROM = 36, FALL_FROM = 60, STEP_DOWN = 11, OUT = 30 };
-
-static void layers_go_by(int t, int a) {
-	int fallen = t * t / 40, foot = CORE_H;
-	int down = (foot - RULE_Y) * camp_ease(t + 24, 50) / 256;
-	fill_rect(P.core_x + CORE_W / 2, P.core_y + RULE_Y, 1, down, rgba(248, 208, 88, a));
-	for (int v = foot + STEP_DOWN - fallen % STEP_DOWN, n = fallen / STEP_DOWN; v > RULE_Y; v -= STEP_DOWN, --n) {
-		if (n < 0 || v >= RULE_Y + down) continue;
-		/* (dim as they come up to the name) */
-		int k = (v - RULE_Y) * a / (foot - RULE_Y), w = 14 + abs(n * 7919 % 5) * 8, u = abs(n * 104729 % 3) * 6 - 6;
-		int red = n * 6 > 160 ? 160 : n * 6;
-		fill_rect(P.core_x + CORE_W / 2 + u - w / 2, P.core_y + v, w, 1, rgba(80 + red, 200 - red / 2, 255 - red / 2, k));
-	}
-}
-
-void camp_draw_title(void) {
-	if (!camp.title_t) return;
-	int t = camp.title_t, left = camp.title_len - t, a = left >= OUT ? 255 : left > 0 ? left * 255 / OUT : 0;
-	int name = t < NAME_IN ? t * 255 / NAME_IN : a, half = 88 * camp_ease(t - RULE_FROM, 30) / 256;
-	if (name > a) name = a;
-	text_draw(P.core_x + CORE_W / 2, P.core_y + NAME_Y, camp_word(READ_ENDLESS), rgba(255, 255, 255, name), TEXT_CENTER);
-	fill_rect(P.core_x + CORE_W / 2 - half, P.core_y + RULE_Y, 2 * half + (half > 0), 1, rgba(248, 208, 88, a));
-	if (t > FALL_FROM) layers_go_by(t - FALL_FROM, a);
 }

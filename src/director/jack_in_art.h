@@ -41,6 +41,12 @@ static inline float smooth(float x, float from, float to) {
 
 static inline uint32_t colour(int r, int g, int b) { return (uint32_t)r | (uint32_t)g << 8 | (uint32_t)b << 16; }
 
+/* One of the GBA's own, its top five bits again as its lower three */
+static inline uint32_t from_555(uint16_t c) {
+	int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+	return colour(r << 3 | r >> 2, g << 3 | g >> 2, b << 3 | b >> 2);
+}
+
 /* `a` on its way to `b`, 0 to 256 */
 static inline uint32_t mix(uint32_t a, uint32_t b, int k) {
 	uint32_t n = (uint32_t)k, m = 256 - n;

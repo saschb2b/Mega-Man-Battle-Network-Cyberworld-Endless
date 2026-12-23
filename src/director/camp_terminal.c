@@ -11,6 +11,7 @@
 #include "camp_words.h"
 #include "controls_prompt.h"
 #include "director.h"
+#include "game.h"
 #include "gfx.h"
 #include "pet_look.h"
 #include "platform.h"
@@ -106,18 +107,28 @@ static void page(void) {
 	}
 }
 
-/* (the dark goes on where no scene is: its way in and its way out) */
+/* (the dark goes on where no scene is: its way in and its way out, in
+ * white from one that ended in it) */
+static void veil(int dark) {
+	Uint8 all = camp.white ? 255 : 0;
+	if (dark) fill_rect(P.core_x, P.core_y, CORE_W, CORE_H, rgba(all, all, all, (Uint8)(dark > 255 ? 255 : dark)));
+}
+
 void director_draw_camp(void) {
 	bool here = camp_playing() && camp.here;
-	int dark = here && !camp.begun ? 256 : camp.black;
+	if (here && camp.result) {
+		title_summary_draw(P.core_x, P.core_y);
+		veil(camp.black);
+		if (camp.runs_on) title_summary_best_draw(P.core_x, P.core_y);
+		return;
+	}
 	if (here) {
 		page();
 		camp_draw_copy();
 		hour();
 	}
-	if (dark) fill_rect(P.core_x, P.core_y, CORE_W, CORE_H, rgba(0, 0, 0, (Uint8)(dark > 255 ? 255 : dark)));
+	veil(here && !camp.begun ? 256 : camp.black);
 	if (!here) return;
 	card();
-	camp_draw_title();
 	skip_prompt();
 }

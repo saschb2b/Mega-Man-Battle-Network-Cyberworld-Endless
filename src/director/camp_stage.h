@@ -36,12 +36,15 @@ enum CampOp {
 	CB_ALARM,   /* 0-256, at once: the red in the room's light, else reached slowly */
 	CB_PAGE,    /* the terminal's page (enum CampPage), from its start */
 	CB_HOUR,    /* line: the hour in the corner */
-	CB_CARD,    /* line, frames: a line alone on the black; none, no wait */
+	CB_CARD,    /* line, frames: a line alone on the black, where the scene is looked back on */
 	CB_SHAKE,   /* frames, pixels */
 	CB_NEST,    /* from the lab to the Nest's floor, under black (the black alone where the run's Nest is gone) */
 	CB_COPY,    /* frames: he forms there, a row at a time */
 	CB_COPY_TURN, /* facing */
-	CB_TITLE,   /* frames: the endless net's name, alone on the black */
+	CB_RESULT,  /* song: the run's own card and its records, to that song, until they are closed. A part of its own, only where the title comes after the scene */
+	CB_RUNS_ON, /* the best layer on them runs on, and all but it goes dark */
+	CB_SHOT,    /* what fills the picture from here (enum CampShot), the frames it stands: goes on beside the next */
+	CB_SHOWN,   /* held until it has stood them */
 	CB_HOME,    /* from the lab to Lan's room, under black, him asleep in it. A part of its own: START in the lab leads here */
 	CB_LAN,     /* what he does there (enum CampLan) */
 	CB_RING,    /* his PET (enum CampPet) */
@@ -68,6 +71,14 @@ enum CampWall {
 };
 enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
 #define CAMP_HOUR_FRAMES 200   /* the corner's line */
+
+/* A picture of its own, in the room's place */
+enum CampShot {
+	SHOT_NONE,
+	SHOT_AIMS,    /* the one who formed takes aim (camp_aim.c) */
+	SHOT_FIRES,   /* ... and fires */
+	SHOT_FALLS    /* down through the endless net (camp_fall.c) */
+};
 
 /* The terminal, over the room */
 enum CampPage {
@@ -110,7 +121,7 @@ typedef struct {
 	/* people: place, goal and facing in world units (x, y in 16ths) */
 	struct { int x, y, gx, gy, face, hop; bool walks; } who[CAMP_CREW];
 	int cam_x, cam_y, from_x, from_y, to_x, to_y, pan, pan_t;
-	int black;                /* 0 clear to 256 */
+	int black;                /* 0 clear to 256 (white where the scene ended in it) */
 	int back;                 /* frames of the way up from it, the scene over */
 	int wall, wall_t;
 	int count, count_from, count_to, count_t, count_len;
@@ -120,11 +131,17 @@ typedef struct {
 	int page, page_t;
 	int hour, hour_t;         /* the corner's line, frames left */
 	int card, card_t, card_len;
-	int title_t, title_len;   /* the title's frames, 0 none, and how long it stands */
+	bool result;              /* the run's card is up, */
+	int runs_on;              /* ... and its best runs on: the frames of that, 0 not yet */
+	int shot, shot_t;         /* the picture in the room's place, its frames, */
+	int shot_len, aimed;      /* ... how long it stands, and the frames he has taken aim */
+	bool making;              /* the pictures of it are being made, a step a frame */
+	bool white;               /* the scene ended in white, not in black */
 	int lan, lan_t;           /* Lan in his room, and the frames of it */
 	int pet, pet_t, pet_glow; /* his PET, its frames and its light, 0-256 */
 	int dawn, dawn_from, dawn_to, dawn_t, dawn_len;   /* 0 the night to 256 the morning */
 	bool past;                /* told as that night looked back on: it leads to today */
+	bool brief;               /* ... and left with START: after the run's card, its end */
 	bool morning;             /* the scene over, its morning still in Lan's house and the town */
 	bool gone;                /* the scene over, and the game has left its place since */
 	int copy_t, copy_len, copy_face;   /* he forms: his frames, and the frames it takes, 0 none of him yet */
@@ -165,10 +182,21 @@ void camp_paint(void);
 /* 0 to 256 and back every 128 frames, slow at both ends */
 int camp_breath(int t);
 /* The one who forms on the Nest's floor, his feet at (CAMP_COPY_X, _Y) in
- * the picture, and the endless net's name after him (camp_nest.c). */
+ * the picture (camp_nest.c). */
 enum { CAMP_COPY_X = 120, CAMP_COPY_Y = 84 };
 void camp_draw_copy(void);
-void camp_draw_title(void);
+
+/* He takes aim, `t` frames in, and fires, `fired` frames ago or not yet, 0
+ * (camp_aim.c); and what his shot opened, `t` frames of `len` (camp_fall.c).
+ * Both are made a step a frame before they show, true once they are whole.
+ * Whether the fall goes through a floor at its frame `t`. */
+bool camp_aim_make(void);
+void camp_aim_drop(void);
+void camp_aim_picture(uint32_t *px, int t, int fired);
+bool camp_fall_make(void);
+void camp_fall_drop(void);
+void camp_fall_picture(uint32_t *px, int t, int len);
+bool camp_fall_passes(int t);
 
 /* The story's side (camp_story.c): a scene begun and one told to its end,
  * the count it left on the wall; the count it finds there, and where a

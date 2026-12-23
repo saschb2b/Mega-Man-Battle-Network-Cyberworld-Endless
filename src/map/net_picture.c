@@ -170,6 +170,22 @@ static inline unsigned pixel(const NetPicture *p, int u, int v) {
 	return 0;
 }
 
+/* Whether tile (x, y) is in a hole broken about pixel (u, v) */
+static bool broken(int x, int y, int u, int v, int half) {
+	unsigned rough = (unsigned)(y * 131 + x) * 2654435761u >> 26;   /* (0 to 63) */
+	return abs(x * 8 + 4 - u) + 2 * abs(y * 8 + 4 - v) < half * (224 + (int)rough) / 256;
+}
+
+void net_picture_break(NetPicture *p, int u, int v, int half, uint16_t *out) {
+	for (int j = 0; j < half; ++j) for (int i = 0; i < 2 * half; ++i) {
+		int a = u - half + i, b = v - half / 2 + j;
+		bool was = a >= 0 && b >= 0 && a < p->tw * 8 && b < p->th * 8 && broken(a >> 3, b >> 3, u, v, half);
+		*out++ = was ? (uint16_t)pixel(p, a, b) : 0;
+	}
+	for (int l = 0; l < p->layers; ++l) for (int y = 0; y < p->th; ++y) for (int x = 0; x < p->tw; ++x)
+		if (broken(x, y, u, v, half)) p->cell[l][y * p->tw + x] = 0;
+}
+
 /* Four pixels as one: none where most of them are none */
 static uint16_t blend(unsigned a, unsigned b, unsigned c, unsigned d) {
 	const unsigned px[4] = { a, b, c, d };

@@ -43,10 +43,7 @@ Diver *diver_begin(const Look *worn) {
 	Diver *d = s && look_palette_of(worn, LOOK_SPRITE_FIELD, pal) ? calloc(1, sizeof *d) : NULL;
 	if (!d) return NULL;
 	d->sprite = s;
-	for (int i = 0; i < COLOURS; ++i) {
-		int r = pal[i] & 31, g = pal[i] >> 5 & 31, b = pal[i] >> 10 & 31;
-		d->hue[i] = colour(r << 3 | r >> 2, g << 3 | g >> 2, b << 3 | b >> 2);
-	}
+	for (int i = 0; i < COLOURS; ++i) d->hue[i] = from_555(pal[i]);
 	return d;
 }
 

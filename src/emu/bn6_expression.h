@@ -105,6 +105,7 @@
 #define BN6_SOUND_RANK_UP       0x74   /* "Your Request Rank has been increased" */
 #define BN6_SOUND_TYPE          0x65   /* a letter typed in the chat box (bn6f SOUND_TYPE) */
 #define BN6_SOUND_HIT           0x6B   /* a hit (bn6f SOUND_HIT_6B) */
+#define BN6_SOUND_SHOT          0x6A   /* the buster's shot (bn6f SOUND_BUSTER_6A) */
 #define BN6_SOUND_BUSTER_CHARGE 0x71   /* the buster charging (bn6f SOUND_BUSTER_CHARGE) */
 #define BN6_SOUND_LOG_IN        0x77   /* a Navi's log-in (bn6f SOUND_LOG_IN_77) */
 #define BN6_SOUND_CURSOR        0x7F   /* a menu's cursor moved (bn6f SOUND_MENU_CUR_MOVE) */
@@ -118,6 +119,8 @@
 #define BN6_SOUND_GUST          0x15C  /* a long gust, up and away again, a second and a half */
 #define BN6_SOUND_RUSH          0x17D  /* wind past the ear, all at once and long away */
 #define BN6_SOUND_LINK_NAVI     0x8F   /* "... became Lan's LinkNavi!" */
+#define BN6_SOUND_RUMBLE        0xE3   /* the ground under a boss, a second of it (docs/game/bosses/super-bosses.md) */
+#define BN6_SOUND_REVEAL        0x100  /* ... and its white, all at once and a second going */
 #define BN6_SOUND_APPEAR        0x94   /* a sparkle as something appears */
 #define BN6_SOUND_BEEP          0xCD   /* "*BEEP! BEEP!*", an alarm */
 #define BN6_SOUND_FALL          0x14B  /* "Waaa!!", "*thud*": a fall */

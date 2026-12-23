@@ -32,9 +32,9 @@ const char *camp_line(int line);
 /* The screens' own words */
 enum CampRead {
 	READ_FILES, READ_SIGNED, READ_PAIR,
-	READ_FIRST_HOUR, READ_THAT_NIGHT, READ_SIX,
+	READ_FIRST_HOUR, READ_THAT_NIGHT, READ_NO_END_YET, READ_SIX,
 	READ_NAME, READ_ENDING, READ_SIGNAL, READ_LOST, READ_NO_END,
-	READ_ENDLESS,
+	READ_THE, READ_ENDLESS,   /* (in the letters of capitals.c) */
 	READ_SKIP,
 	CAMP_READS
 };

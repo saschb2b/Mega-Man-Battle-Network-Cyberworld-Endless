@@ -131,6 +131,8 @@ static void lay_screen(uint32_t *px, const uint32_t *v) {
 void director_camp_picture(uint32_t *px, const uint32_t *v) {
 	if (camp.room) { camp_bed_picture(px, v); return; }
 	if (!camp.here) return;
+	if (camp.shot == SHOT_FALLS) { camp_fall_picture(px, camp.shot_t, camp.shot_len); return; }
+	if (camp.shot) { camp_aim_picture(px, camp.aimed + (camp.shot == SHOT_FIRES ? camp.shot_t : 0), camp.shot == SHOT_FIRES ? camp.shot_t : 0); return; }
 	camp_find_box(v);
 	light(px, v);
 	if (camp.place == AT_LAB) lay_screen(px, v);

@@ -1,0 +1,224 @@
+"""Dr. Hikari's base camp (docs/game/base-camp.md), its scenes met as a
+player meets them: before the first dive, on the way home, after a deletion
+and at the short net's end, each told once a profile (the short net's end
+after every win), START through any of them, and none lost to a quit."""
+
+# (story=99: a headless run told the story as one of the title's is;
+# storytold=: the scenes told before, a bit each by enum CampScene)
+NEEDS = ('bn4', 'bn5')
+ROOM = 'CYBERWORLD_STATE_POS=1 --scene town --seed 2 --dev story=99'
+OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, TWO_SIGNALS = range(1, 8)
+FREE = ('until', 'held=none', 900)
+
+
+def told(*scenes):
+    return sum(1 << s for s in scenes)
+
+
+def paged(cond, times=140):
+    return ('repeat', 'press A; wait 24', cond, times)
+
+
+def home(depth, *before, setup='short'):
+    """An act's last layer, its guardian deleted by the autopilot, and the way home."""
+    return (f'CYBERWORLD_AUTOPILOT=1 CYBERWORLD_STATE_POS=1 --scene emu --seed 3 --run-depth {depth} --guardian 1 --setup {setup} '
+            f'--dev onehit,quiet,story=99,storytold={told(*before)}')
+
+
+def nest(*before):
+    """The short net's last layer: its guardian deleted by the weak autopilot, and his pad."""
+    return f'CYBERWORLD_AUTOPILOT=weak --scene emu --seed 3 --run-depth 10 --setup short --dev quiet,story=99,storytold={told(*before)}'
+
+
+def visit(scene, depth, *before, setup='short', bit=None):
+    """The scene of a homecoming: once, and MegaMan left where he came home."""
+    return dict(NEEDS=NEEDS, START=home(depth, *before, setup=setup), STEPS=[
+        ('until', 'exitpad=open', 9000),
+        ('until', 'where=town', 3000),
+        ('until', f'camp={scene}', 1500),
+        ('expect', 'campplace=lab'),
+        ('expect', 'campback=no'),
+        ('expect', f'storynow={scene}'),
+        paged('camp=0'),
+        ('expect', f'story={1 << scene:x}'),
+        ('expect', 'storynow=0'),
+        ('until', 'where=town', 900),
+        ('until', "place=Lan's HP", 900),
+    ])
+
+
+WON = [
+    ('until', 'exitpad=open', 9000),
+    ('until', f'camp={ENDING}', 3000),
+]
+# the first telling, to the title: the run's card in it, its best running on, the shot, the fall
+THE_END = [
+    ('expect', 'campback=no'),
+    ('expect', 'campplace=lab'),
+    paged('campcard=up'),
+    ('repeat', 'press A; wait 40', 'campcard=runs-on', 12),
+    ('until', 'campcard=none', 300),
+    ('expect', 'camp=6'),
+    paged('campshot=aims'),
+    ('expect', 'campplace=nest'),
+    ('until', 'campshot=falls', 300),
+    ('until', 'title=arrives', 600),
+    ('until', 'title=start', 300),
+    ('expect', 'scene=title'),
+    ('expect', 'cursor=new'),
+    ('expect', 'marks=080'),
+]
+TO_LAN = [('repeat', 'press START; wait 60', 'camp=0', 4), ('until', "place=Lan's Room", 600), FREE]
+
+MANY = {
+    'opening': dict(
+        GUARDS="A profile's first dive begins in the lab and goes on in Lan's room at six, where he is up and free when it ends, no other call "
+               "from Dad: told once, not again on the next start.",
+        NEEDS=NEEDS, START=ROOM, STEPS=[
+            ('until', f'camp={OPENING}', 600),
+            ('expect', 'campplace=lab'),
+            ('expect', 'campback=no'),
+            paged('campplace=home'),
+            ('expect', 'camp=1'),
+            paged('camp=0'),
+            FREE,
+            ('expect', 'story=2'),
+            ('expect', 'storynow=0'),
+            ('expect', "place=Lan's Room"),
+            ('expect', 'talk=none'),
+            ('expect', 'chat=closed'),
+            ('expect', 'campmorning=1'),            # (its light stays till he first comes home)
+            ('do', 'hold DOWN 30; wait 10'),        # he walks
+            ('expect', 'held=none'),
+            ('restart', ROOM),
+            ('until', 'where=town', 600),
+            ('do', 'wait 120'),
+            ('expect', 'camp=0'),
+        ]),
+    'opening-skipped': dict(
+        GUARDS="START in the lab leads to Lan's room, not past it, and START there ends the scene: Lan up and free.",
+        NEEDS=NEEDS, START=ROOM, STEPS=[
+            ('until', f'camp={OPENING}', 600),
+            ('do', 'wait 60; press START; wait 70'),
+            ('expect', 'camp=1'),
+            ('expect', 'campplace=home'),
+            ('do', 'press START; wait 70'),
+            ('expect', 'camp=0'),
+            FREE,
+            ('expect', 'story=2'),
+            ('expect', "place=Lan's Room"),
+            ('expect', 'chat=closed'),
+        ]),
+    'opening-quit': dict(
+        GUARDS="Quit in the opening, it is told from its start the next time.",
+        NEEDS=NEEDS, START=ROOM, STEPS=[
+            ('until', f'camp={OPENING}', 600),
+            paged('campbeat>40', 60),
+            ('restart', ROOM),
+            ('until', f'camp={OPENING}', 600),
+            ('expect', 'story=0'),
+            ('expect', 'campbeat<30'),
+            *TO_LAN,
+            ('expect', 'story=2'),
+        ]),
+    'opening-looked-back-on': dict(
+        GUARDS="A profile that has dived before the story was there looks back on that night, and is in today's room after it.",
+        NEEDS=NEEDS, START='CYBERWORLD_STATE_POS=1 --scene town --seed 2', STEPS=[
+            ('until', 'chat=open', 600),            # Dad's own call, as before the story
+            ('repeat', 'mash A 60', 'chat=closed'),
+            FREE,
+            ('restart', ROOM),
+            ('until', f'camp={OPENING}', 600),
+            ('expect', 'campback=yes'),
+            *TO_LAN[:2],
+            ('until', 'chat=open', 600),            # what he says as any run of his begins
+            ('repeat', 'mash A 60', 'held=none', 20),
+            ('expect', 'campmorning=0'),
+            ('expect', 'story=2'),
+        ]),
+    'home-after-an-act': visit(FIRST_HOME, 3, OPENING),
+    'home-in-the-evening': visit(LATE, 6, OPENING, FIRST_HOME),
+    'home-the-night-before-the-nest': visit(LAST_NIGHT, 9, OPENING, FIRST_HOME, LATE),
+    'home-from-the-endless-net': visit(TWO_SIGNALS, 3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, setup='endless'),
+    'fell': dict(
+        GUARDS="MegaMan's first deletion: the camp's side of it, then the run's summary; the second one the summary alone.",
+        NEEDS=NEEDS, START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile,story=99,storytold={told(OPENING)}', STEPS=[
+            ('until', f'camp={FELL}', 14000),
+            ('expect', 'campplace=lab'),
+            paged('title=summary'),
+            ('expect', 'ended=deleted'),
+            ('restart', f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile,story=99,storytold={told(OPENING)}'),
+            ('until', f'title=summary|camp={FELL}', 14000),
+            ('expect', 'title=summary'),
+        ]),
+    'won-twice': dict(
+        GUARDS="The short net's end: the run's card in it, and the title out of its white, its first key to the setup on the net it opened. Won "
+               "again it is looked back on, START through it still shows the run's card, and the title is as after any run.",
+        NEEDS=NEEDS, START=nest(OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL), STEPS=[
+            *WON, *THE_END,
+            ('do', 'wait 30; press START; wait 60'),
+            ('expect', 'title=setup'),
+            ('expect', 'endless=open'),
+            ('expect', 'net=endless'),
+            ('repeat', 'press START; wait 60', 'scene=emu'),        # (jacked in: its news is over)
+            ('restart', nest(OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL)),
+            *WON,
+            ('expect', 'campback=yes'),
+            ('expect', 'story=40'),
+            ('expect', 'storycount=100'),
+            ('until', 'campbeat>14', 600),
+            ('do', 'press START; wait 60'),
+            ('expect', 'campcard=up'),
+            ('repeat', 'press A; wait 40', 'title=start', 12),
+            ('expect', 'runs=2'),
+            ('do', 'wait 30; press START; wait 60'),
+            ('expect', 'title=menu'),
+            ('expect', 'cursor=new'),
+        ]),
+    'won-by-a-veteran': dict(
+        GUARDS="A profile that has been past the endless net's first Nest before the story was there: the short net's end is told to it as well, "
+               "looked back on.",
+        NEEDS=NEEDS, START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 25 --setup endless --dev fragile', STEPS=[
+            ('until', 'title=summary', 14000),
+            ('restart', nest(OPENING)),
+            *WON,
+            ('expect', 'campback=yes'),
+            paged('campcard=up', 160),
+            ('repeat', 'press A; wait 40', 'campcard=runs-on', 12),
+            paged('campshot=aims'),
+            ('until', 'title=start', 1200),
+        ]),
+    'won-and-quit': dict(
+        GUARDS="Quit in the short net's end, the run over and kept: the next one begins with it, the card left out, and goes on in Lan's room.",
+        NEEDS=NEEDS, START=nest(OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL), STEPS=[
+            *WON,
+            ('do', 'wait 200'),
+            ('expect', 'storynow=6'),
+            ('restart', f'{ROOM},storytold={told(OPENING)}'),
+            ('until', f'camp={ENDING}', 600),
+            paged('campplace=dark', 200),
+            ('expect', 'campcard=none'),
+            ('repeat', 'press A; wait 24', 'camp=0', 80),
+            ('until', "place=Lan's Room", 600),
+            ('expect', 'story=40'),
+            ('expect', 'storynow=0'),
+        ]),
+    'won-and-skipped': dict(
+        GUARDS="START in the first telling leads to the run's card, then to what comes after it, then to the title, which the endless net's setup "
+               "is a key away from.",
+        NEEDS=NEEDS, START=nest(OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL), STEPS=[
+            *WON,
+            ('until', 'campbeat>14', 600),
+            ('do', 'press START; wait 60'),
+            ('expect', 'campcard=up'),
+            ('repeat', 'press A; wait 40', 'campcard=runs-on', 12),
+            ('until', 'campcard=none', 300),
+            ('do', 'wait 90'),
+            ('expect', 'camp=6'),
+            ('do', 'press START; wait 60'),
+            ('expect', 'title=start'),
+            ('do', 'press START; wait 60'),
+            ('expect', 'title=setup'),
+            ('expect', 'net=endless'),
+        ]),
+}

@@ -10,6 +10,7 @@
 #include "director_home.h"
 #include "friends.h"
 #include "game.h"
+#include "meta.h"
 #include "run.h"
 #include "save.h"
 #include "town.h"
@@ -27,15 +28,18 @@ static bool rehearsed(void) { return director_dev_story && director_dev_story !=
 static bool on(void) { return (emu_story || director_dev_story == AS_FROM_TITLE) && !save_slot_weekly() && !profile_run_seeded(); }
 static bool told(int scene) { return (profile.story | (uint32_t)director_dev_told) >> scene & 1; }
 /* Whoever has been past the endless net's first Nest has met the other
- * MegaMan there (docs/game/progression/structure.md, The last command):
- * the scenes that lead up to him would tell what he knows */
+ * MegaMan there (docs/game/progression/structure.md, The last command). To
+ * them the story up to him is told where it is at home, in a short net, and
+ * from its ending on as to anyone. */
 static bool met_him(void) { return profile.best_depth > CYCLE_LAYERS || run.depth > CYCLE_LAYERS; }
+static bool its_place(void) { return told(CAMP_ENDING) || run.mode == RUN_SHORT || !met_him(); }
 
 /* ---- what the scenes leave (camp_stage.h) ---- */
 
 void camp_scene_begun(int scene) {
-	/* (a profile that has dived already looks back on that night) */
-	camp.past = scene == CAMP_OPENING && profile.seen_intro;
+	/* (a profile that has dived already looks back on the night it began, one
+	 * that knows what comes after it on the night it did not end) */
+	camp.past = scene == CAMP_OPENING ? profile.seen_intro : scene == CAMP_ENDING && (told(CAMP_ENDING) || met_him());
 	if (rehearsed()) return;
 	profile.story_now = (uint8_t)scene;
 	profile_save();
@@ -70,7 +74,7 @@ bool camp_story_start(void) {
 
 int camp_story_call(void) {
 	if (!on()) return TOWN_CALL_NONE;
-	return told(CAMP_ENDING) && !(profile.story & DEEPER_HEARD) && run.mode == RUN_ENDLESS && !met_him() ? TOWN_CALL_DEEPER : TOWN_CALL_NONE;
+	return told(CAMP_ENDING) && !(profile.story & DEEPER_HEARD) && run.mode == RUN_ENDLESS ? TOWN_CALL_DEEPER : TOWN_CALL_NONE;
 }
 
 void camp_story_called(int call) {
@@ -92,13 +96,13 @@ static int friend_due(void) {
  * evening's is left out once the last night has been told. */
 static int story_due(void) {
 	int hour = home_hour();
-	if (met_him()) return CAMP_NONE;
+	if (!its_place()) return CAMP_NONE;
 	if (!told(CAMP_ENDING)) {
 		if (!told(CAMP_FIRST_HOME)) return CAMP_FIRST_HOME;
 		if (hour == 2 && !told(CAMP_LATE) && !told(CAMP_LAST_NIGHT)) return CAMP_LATE;
 		return hour == 3 && !told(CAMP_LAST_NIGHT) ? CAMP_LAST_NIGHT : CAMP_NONE;
 	}
-	if (run.mode != RUN_ENDLESS) return CAMP_NONE;
+	if (run.mode != RUN_ENDLESS || run.depth > CYCLE_LAYERS) return CAMP_NONE;
 	if (!told(CAMP_TWO_SIGNALS)) return CAMP_TWO_SIGNALS;
 	if (run.depth >= DEEP_MOVES && !told(CAMP_ONE_MOVES)) return CAMP_ONE_MOVES;
 	return hour == 3 && !told(CAMP_CALLING) ? CAMP_CALLING : CAMP_NONE;
@@ -117,7 +121,7 @@ bool camp_story_home(void) {
 /* ---- the run's end ---- */
 
 bool camp_story_fell(void) {
-	core_due = on() && told(CAMP_OPENING) && !told(CAMP_ENDING) && !told(CAMP_FELL) && !met_him();
+	core_due = on() && told(CAMP_OPENING) && !told(CAMP_ENDING) && !told(CAMP_FELL) && its_place();
 	return core_due;
 }
 bool director_camp_boots(void) { return core_due; }
@@ -126,14 +130,17 @@ void director_camp_booted(void) {
 	if (!camp_begin(CAMP_FELL, CAMP_TO_TITLE, CAMP_AT_ONCE)) scene_set(&scene_title);
 }
 
-/* (a run begun before the opening was told goes on without: the ending
- * would be the first its player sees of the camp) */
-bool camp_story_ends(void) { return on() && run.mode == RUN_SHORT && told(CAMP_OPENING) && !told(CAMP_ENDING) && !met_him(); }
+/* Every short net won ends there, the first time as it happens and then
+ * looked back on (START leaves it for the run's card). A run begun before
+ * the opening was told goes on without: the ending would be the first its
+ * player sees of the camp. */
+bool camp_story_ends(void) { return on() && run.mode == RUN_SHORT && told(CAMP_OPENING); }
 
 bool camp_story_won(void) {
 	if (!camp_story_ends() || !camp_begin(CAMP_ENDING, CAMP_TO_TITLE, CAMP_BY_EXIT)) return false;
-	/* (the scene ends on the endless net's name: the next setup starts on it) */
-	profile.last_net = RUN_ENDLESS;
+	/* (what it opened is what the scene tells, and the next setup starts on it) */
+	meta_endless_unsaid();
+	if (profile.setup_new & SETUP_NEW_NET) profile.last_net = RUN_ENDLESS;
 	profile_save();
 	return true;
 }
@@ -141,6 +148,10 @@ bool camp_story_won(void) {
 /* ---- for a headless run's state ---- */
 
 void camp_describe(FILE *f) {
-	fprintf(f, "story %x\nstorynow %d\nstorycount %d\ncamp %d\n", (unsigned)profile.story, profile.story_now, profile.story_count, camp.scene);
-	if (camp_playing()) fprintf(f, "campbeat %d\ncampcount %d\ncampline %d\ncampblack %d\n", camp.beat, camp.count, camp.chat ? camp.line : -1, camp.black);
+	static const char *const places[] = { [AT_LAB] = "lab", [AT_NEST] = "nest", [AT_DARK] = "dark", [AT_HOME] = "home" };
+	static const char *const shots[] = { [SHOT_NONE] = "none", [SHOT_AIMS] = "aims", [SHOT_FIRES] = "fires", [SHOT_FALLS] = "falls" };
+	fprintf(f, "story %x\nstorynow %d\nstorycount %d\nstorycall %d\ncampmorning %d\ncamp %d\n", (unsigned)profile.story, profile.story_now, profile.story_count,
+		camp_story_call(), camp.morning, camp.scene);
+	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp.count,
+		camp.chat ? camp.line : -1, camp.black, camp.past ? "yes" : "no", !camp.result ? "none" : camp.runs_on ? "runs-on" : "up", shots[camp.shot]);
 }

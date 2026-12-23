@@ -15,7 +15,8 @@
 enum { VIEW_X = 27, VIEW_Y = 7, CONSOLE_X = 2, CONSOLE_Y = 14, AWAY_X = 60, AWAY_Y = 130, OFF_X = -130, OFF_Y = 15 };
 /* the bay from below, the night in it; and his own corner */
 enum { BAY_X = 146, BAY_Y = -2, CORNER_X = -98, CORNER_Y = -26 };
-enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7, TO_US = 4 };
+enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7 };
+enum { TO_US = 4, ASIDE = 6 };   /* (the one who forms: BN6's Navis') */
 #define THE_VIEW { CB_PAN, VIEW_X, VIEW_Y, 0 }
 #define CREW \
 	{ CB_CAST, DAD, 21, 17 }, { CB_TURN, DAD, WALL }, \
@@ -33,7 +34,7 @@ enum { DESK_X = -125, DESK_Y = -25, BY_X = -109, BY_Y = -9, DOOR_X = -40, DOOR_Y
 enum { BED_X = 2, BED_Y = 46 };
 
 /* BN6's songs a scene plays (docs/rom/world.md's real-world music) */
-enum { SONG_HOME = 0x04, SONG_UP = 0x0B, SONG_CRISIS = 0x0C };
+enum { SONG_HOME = 0x04, SONG_UP = 0x0B, SONG_CRISIS = 0x0C, SONG_RUSH = 0x0F /* the jack-in's */, SONG_CREDITS = 0x1D };
 enum { RED = 256, WHOLE = 999 };   /* the alarm's light; a screen as it stands once it is drawn */
 
 static const CampBeat opening[] = {
@@ -282,11 +283,13 @@ static const CampBeat fell[] = {
 	{ CB_END },
 };
 
-/* The short net won: it stops, and it does not */
+/* The short net won: it stops. Then the run's card, as any run's, and the
+ * best on it does not. */
 static const CampBeat ending[] = {
 	{ CB_ROOM, 3 },
 	CREW,
 	THE_VIEW,
+	{ CB_CARD, READ_NO_END_YET, 150 },
 	{ CB_SONG, SONG_CRISIS },
 	{ CB_ALARM, RED, 1 },
 	{ CB_WALL, WALL_COUNT },
@@ -314,10 +317,24 @@ static const CampBeat ending[] = {
 	{ CB_WAIT, 30 },
 	{ CB_WALK, MAN, AWAY_X, AWAY_Y },
 	{ CB_THERE },
-	{ CB_SONG, CAMP_HUSH },
 	{ CB_WAIT, 40 },
-	TO_CONSOLE,
-	{ CB_WAIT, 80 },
+	{ CB_DARK, 50 },
+	{ CB_RESULT, SONG_CREDITS },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_RUNS_ON },
+
+	/* he has stayed */
+	{ CB_ROOM, 3 },
+	{ CB_CAST, DAD, CONSOLE_X, CONSOLE_Y },
+	{ CB_TURN, DAD, WALL },
+	THE_VIEW,
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WALL, WALL_COUNT, WHOLE },
+	{ CB_COUNT, 99, 0 },
+	{ CB_HALT, 1 },
+	{ CB_WAIT, 40 },
+	{ CB_LIGHT, 60 },
+	{ CB_WAIT, 90 },
 	{ CB_SOUND, BN6_SOUND_BEEP },
 	{ CB_HALT, 0 },
 	{ CB_COUNT, 100, 12 },
@@ -345,10 +362,41 @@ static const CampBeat ending[] = {
 	{ CB_SAY, SAY_HEAR_ME },
 	{ CB_WAIT, 40 },
 	{ CB_SHAKE, 60, 3 },
+	{ CB_SOUND, BN6_SOUND_RUMBLE },
 	{ CB_SAY, SAY_GROWL },
-	{ CB_DARK, 30 },
-	{ CB_WAIT, 40 },
-	{ CB_TITLE, 300 },
+	{ CB_COPY_TURN, ASIDE },
+	{ CB_SHAKE, 26, 2 },
+	{ CB_SOUND, BN6_SOUND_RUMBLE },
+	{ CB_WAIT, 26 },
+	{ CB_DARK, 8 },
+	{ CB_WAIT, 24 },
+
+	/* what growled sees him aim, and what his shot opens */
+	{ CB_SHOT, SHOT_AIMS },
+	{ CB_WAIT, 10 },
+	{ CB_SOUND, BN6_SOUND_BUSTER_CHARGE },
+	{ CB_WAIT, 38 },
+	{ CB_SOUND, BN6_SOUND_BUSTER_CHARGE },
+	{ CB_WAIT, 38 },
+	{ CB_SOUND, BN6_SOUND_CHARGED },
+	{ CB_WAIT, 50 },
+	{ CB_SHOT, SHOT_FIRES },
+	{ CB_SOUND, BN6_SOUND_SHOT },
+	{ CB_SOUND, BN6_SOUND_REVEAL },
+	{ CB_WAIT, 15 },
+	/* (the jack-in's rush is over as the name is on its way; the wind of it
+	 * is loudest as it stands there, and again as it goes past) */
+	{ CB_SHOT, SHOT_FALLS, 420 },
+	{ CB_SONG, SONG_RUSH },
+	{ CB_WAIT, 186 },
+	{ CB_SOUND, BN6_SOUND_GUST },
+	{ CB_WAIT, 64 },
+	{ CB_SOUND, BN6_SOUND_RUMBLE },
+	{ CB_WAIT, 104 },
+	{ CB_SOUND, BN6_SOUND_SWELL },
+	{ CB_WAIT, 24 },
+	{ CB_SOUND, BN6_SOUND_REVEAL },
+	{ CB_SHOWN },
 	{ CB_END },
 };
 

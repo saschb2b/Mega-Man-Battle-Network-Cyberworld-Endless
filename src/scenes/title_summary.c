@@ -453,15 +453,15 @@ void title_summary_draw(int x0, int y0) {
 
 void title_summary_run_on(int past) { U.past = past; }
 
-/* (at its own place on the records, where stat_cell_draw has it in its panel,
- * over whatever has gone dark; redder the farther it has run) */
-void title_summary_best_draw(int x0, int y0, int a) {
-	enum { INSET_X = 5, INSET_Y = 8, REDDEST = 40 };
+/* (where stat_cell_draw has it, over whatever has gone dark: redder the
+ * farther it has run, its shade gone with the panel) */
+void title_summary_best_draw(int x0, int y0) {
+	enum { INSET_X = 5, INSET_Y = 8, REDDEST = 40, DARK = 10 };
 	char bv[24];
-	int k = U.past < REDDEST ? U.past : REDDEST;
+	int red = U.past < REDDEST ? U.past : REDDEST, left = U.past < DARK ? DARK - U.past : 0;
 	best_words(bv, sizeof bv);
-	text_draw(x0 + BOX_X + CARD_W + CARD_GAP + INSET_X, y0 + CARD_Y + INSET_Y, bv,
-		rgba(255, 255 - 119 * k / REDDEST, 255 - 135 * k / REDDEST, a), TEXT_LEFT);
+	look_text(x0 + BOX_X + CARD_W + CARD_GAP + INSET_X, y0 + CARD_Y + INSET_Y, bv,
+		rgba(247 + 8 * red / REDDEST, 255 - 119 * red / REDDEST, 247 - 127 * red / REDDEST, 255), rgba(0, 74 * left / DARK, 41 * left / DARK, 255), TEXT_LEFT);
 }
 
 /* The summary in the state's words (capture.c's state; tests/scenarios
