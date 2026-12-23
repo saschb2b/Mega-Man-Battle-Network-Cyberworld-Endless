@@ -128,8 +128,35 @@ The NaviCust vendor stands on every act's middle layer. He sells three or
 four programs of the act's tier for BugFrags, and **compresses** a program
 the player owns: BN6's compression code, entered for him, gives it its
 compressed shape for good (fusion-economy: the same power in fewer
-blocks). He says what fits: "Reflect won't sit on a 4x4 without a bug,
-unless I compress it."
+blocks). He says what fits.
+
+The compression (23 December 2026, `src/director/workshop.c`): "I compress
+them,too!" asks Programs or Compression while MegaMan has a program with
+blocks to lose, and opens his shop at once while he has none. His
+workbench is the [reward pick's page](reward-pick.md#the-workshop).
+
+- **What he offers:** each program MegaMan has whose code the profile
+  doesn't know, the most blocks first. A program whose code is known comes
+  compressed from the run's start (9), so there is nothing left to sell.
+- **The price is 3 BugFrags a block:** 3 to 9, beside a program's 6 to 23.
+  One currency then asks the board's own question, another program or
+  room for one held. It is flat, as the code it teaches is worth the same
+  in every act.
+- **Paid once, for good.** The code becomes the profile's, as one entered
+  by hand does (9), and MegaMan says so in the same words. That is
+  knowledge and no power: the codes are public, and ten buttons enter one
+  for nothing.
+- **What fits then** is the information box's: "Makes it fit the board."
+  for a program off the board, "Makes room for Custom2." where another
+  one waits for the blocks. Where nothing waits, it says what the program
+  does.
+- **On the board** the program loses its blocks where it stands, with no
+  trip to the PET. BN6 itself keeps a placed program's old shape until it
+  is picked up. A program part whose blocks on the command line are the
+  ones that go would then bug, so it moves to the nearest place on the
+  line that breaks no rule: SuprArmr standing on the line with its lowest
+  row goes a row down. A program the player had forced off the line stays
+  where he put it (`navicust_shrink`).
 
 ### 5. Bugs are a price the player can read
 
@@ -229,8 +256,12 @@ run on, the program is compressed as the run begins (`codes_bring`, the
 flags set as BN6's code input sets them), and the code entered again
 undoes it for that run, as in BN6. A compressed shape is always a part of
 the full one, so this deletes no decision ([The meta layer](meta/overview.md)); nothing names
-or applies a code not yet entered. MegaMan's fit checks read the shape the
-flags choose (issue #54).
+or applies a code not yet entered. The vendor enters one for BugFrags (4).
+MegaMan's fit checks read the shape the flags choose (issue #54), and the
+drafts fit each program by the shape the run gives it: compressed where
+the profile knows its code (`navicust_set_codes`, 23 December 2026). They
+fitted the full ones before, so a compressed board was offered less than
+it held.
 
 ### 10. What is held, beside the draft
 
@@ -572,6 +603,16 @@ Built (`src/layer/navicust.c`, the Guardian Data script in
   window most runs can't buy from yet: he shows what BugFrags buy before
   the first draft asks whether to skip.
 
+- The vendor's compression (4, 23 December 2026): `workshop.c` its course,
+  `workshop_draw.c` its picture, `src/layer/vendor_words.c` his talk;
+  `tests/scenarios/programs_workshop.py` plays it from his talk to BN6's
+  NaviCust.
+- The board read whole (23 December 2026): BN6 leaves an empty slot in its
+  list where a program is taken off, and the readers here stopped at it. A
+  player who set two programs and took the first off again heard that the
+  second "isn't on our board!", and the fits and the second screen's
+  lists went without it ([ROM data](../rom/navicust.md)).
+
 - The programs that work on the net (12, 23 December 2026): OilBody, Fish,
   Battery and Jungle in a layer's own rolls (`loot.h` `loot_lure`),
   Millions on its green Mystery Data, Humor and Poem on L
@@ -588,6 +629,5 @@ Built (`src/layer/navicust.c`, the Guardian Data script in
   placed, where it read 3, 2, 1; a Beast Out lasts three turns either
   way.
 
-Next: the vendor's compression (above, 4), the vendor's stock from this
-pool, then blue Mystery Data programs, the next act's answer in the
-draft, then the profile's programs.
+Next: programs in blue Mystery Data and as a Server's prize (2), and the
+next act's answer in the draft (2).

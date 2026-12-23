@@ -44,7 +44,7 @@ These need no choice: once the profile has them, every later run does.
 | The [[Library]] | Every chip MegaMan holds, in any run | The collection on a page per game in every run's PET. A Chip Trader's prize is new to the Library first |
 | Programs found | A [[NaviCust]] program MegaMan has run with | A later run's program vendor lists two of them first, at the others' price ([[Shops]]) |
 | The Spins | One a run: a blue [[Mystery_Data]] on a layer from 4 to 8 holds a Spin of a colour the profile lacks | That colour's programs turn with L and R on the NaviCust's board, in every run after. Six in all |
-| Compression codes | A code entered once on the NaviCust | Its program comes compressed in every run; Dad's Compression mail lists the codes known |
+| Compression codes | A code entered once on the NaviCust, or by its vendor for BugFrags ([[Shops]]) | Its program comes compressed in every run; Dad's Compression mail lists the codes known |
 | TagChips | Chaud's first clearance ([[Rival]]) | BN6's TagChip system in later runs |
 | The BtlrCard’s viruses | The first [[Virus_Battler]] gives Mettaur and Gunner. Win against new Rare or Rare 2 families to add them. | Battler rounds, practice and [[Virus_Den|partners]] who fight beside MegaMan |
 | Archived chip kinds | A spare chip sent to Dad's lab in each of a kind's codes ([[Chip_archive]]) | From ten kinds, the first layer's gift offers a chip from the archive; a pack of two from 25, of three from 50 |

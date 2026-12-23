@@ -15,14 +15,21 @@ static int pick_three(TextArchive *t, int kind, int flag, const ScriptsVault *v,
 
 /* The pick's screen asked for (reward_pick.h): its kind's flags, then the
  * one that asks, and the script's end, the chat box closed before it
- * opens over the game; `o` the offer it shows */
-static void pick_open(TextArchive *t, int kind, const PickOffer *o) {
-	reward_pick_offer(kind, o);
+ * opens over the game */
+static void pick_ask(TextArchive *t, int kind) {
 	for (int b = 0; b < REWARD_KIND_BITS; ++b)
 		if (kind & 1 << b) ta_flag_set(t, REWARD_KIND_FLAG + b);
 	ta_flag_set(t, REWARD_PICK_FLAG);
 	ta_end(t);
 }
+
+/* ... with `o`, the offer it shows */
+static void pick_open(TextArchive *t, int kind, const PickOffer *o) {
+	reward_pick_offer(kind, o);
+	pick_ask(t, kind);
+}
+
+void ta_workshop(TextArchive *t) { pick_ask(t, PICK_WORKSHOP); }
 
 /* the draft's branches: a program given, or BugFrags for none; each sets
  * `taken_flag` and ends, or goes on to the way on (`next`). What was got

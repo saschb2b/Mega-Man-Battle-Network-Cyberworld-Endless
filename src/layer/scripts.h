@@ -69,6 +69,12 @@ int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms);
  * (the flag set) and `again` after; `sold_out` instead of both, and no
  * screen, once nothing is left to buy. */
 int ta_shop(TextArchive *t, int shop, int face, const char *greeting, const char *again, const char *sold_out, int told_flag);
+/* The NaviCust vendor's (vendor_words.c): his greeting, which names the
+ * programs MegaMan used in earlier runs that lead his list (`names`, `n` of
+ * them, two at most), then the list; where MegaMan has a program he can
+ * compress (LAYER_WORKSHOP_FLAG), a choice of the list or his workbench,
+ * and on the layer again that choice alone. */
+int ta_vendor(TextArchive *t, char names[][16], int n);
 /* A counter: `greeting`, then shop `shop`'s screen; while event flag
  * `closed_flag` is set (-1 never), `closed` instead and no screen (home's
  * one order a visit); `sold_out` instead, and no screen, once nothing is

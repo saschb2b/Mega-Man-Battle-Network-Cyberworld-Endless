@@ -1,0 +1,8 @@
+{
+  "feature": "BN6's NaviCust compression, sold on a layer",
+  "date": "2026-12-23",
+  "name": "A placed program and its compressed flags",
+  "result": "SuprArmr set on the board, then its four flags set in RAM: it stood at 7 blocks through BN6's own RUN. Moved and set again on BN6's screen it had 4, with none of its old cells left.",
+  "meaning": "BN6 reads the shape only as a program is picked up or set, and clears one by its index, so the board's cells have to be written with the flags for the change to show at once.",
+  "link": "../rom/navicust.md"
+}

@@ -69,6 +69,12 @@ Lan's friends come along.
   Data to zenny. With Humor or Poem, press L a second time and MegaMan
   has a joke or a poem for you. Force one onto the board and you get its
   bug too, the emotion window's among them. Thanks to unprimed_hunter.
+- **The NaviCust vendor compresses.** Bring him a program and he enters its
+  compression code for you, 3 BugFrags a block. His screen shows the shape
+  it leaves and what fits on your board then. A program on the board
+  shrinks where it stands, and every later run starts with it small.
+  Guardians count on the small shapes now when they pick what fits. And
+  MegaMan no longer says a program isn't on your board when it is.
 - **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
   pages for guardians, rival Navis, side trips, the Virus Den and Lan's
   friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay

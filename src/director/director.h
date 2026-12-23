@@ -113,9 +113,12 @@ int director_trader_kind(void);
 int director_guardian_waiting(void);
 /* The NaviCust's board as it stands (the second screen, issue #76): why
  * RUN would bug, in MegaMan's words, or NULL; whether program variant `v`
- * (program * 4 + its colour's) fits its free cells as they stand */
+ * (program * 4 + its colour's) fits its free cells as they stand; the
+ * variant in slot `slot` of its BN6_NAVICUST_SLOTS, 0 for an empty one,
+ * which others may follow */
 const char *director_board_bug(void);
 bool director_board_fits(int v);
+int director_board_program(int slot);
 /* What the drawing reads of the game, taken after each frame, before the
  * update: on a 3DS the next frame runs on another core while this one is
  * drawn, and a read of the game then waits for it. */

@@ -596,9 +596,8 @@ static void install_vendor(Install *in, Talker *tk) {
 		if (!about || !shop_program_found(out->programs[k].id / 4) || program_had(out->programs[k].id / 4)) continue;
 		snprintf(names[nnames++], sizeof names[0], "%.*s", (int)strcspn(about, ":"), about);
 	}
-	ShopWords w = vendor_words(names, nnames);
 	tk->sprite = SPR_TECH;
-	tk->script = ta_shop(in->text, SHOP_PROGRAMS, FACE_TECH, w.hello, w.again, w.sold_out, LAYER_VENDOR_TOLD_FLAG);
+	tk->script = ta_vendor(in->text, names, nnames);
 }
 
 /* A Server: a win pays a pick of one chip from three (docs/game/core-loop.md,

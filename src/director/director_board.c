@@ -47,11 +47,18 @@ static void bit_set(uint8_t *set, int v) { set[v >> 3] |= (uint8_t)(1 << (v & 7)
 bool off_board_explained(int v) { return bit_of(off_explained, v); }
 void off_board_explain(int v) { bit_set(off_explained, v); }
 
+/* (a program taken off leaves its slot empty and the others in theirs, and
+ * the next one placed takes the first empty one: bn6f sub_813BA48,
+ * sub_813BA08) */
+int director_board_program(int slot) {
+	int v = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)slot * 8);
+	return v < NAVICUST_VARIANTS ? v : 0;
+}
+
 static void placed_note(void) {
-	for (int e = 0; e < BN6_NAVICUST_PLACED_MAX; ++e) {
-		int id = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
-		if (!id) break;
-		if (id > 0 && id < NAVICUST_VARIANTS) bit_set(placed_seen, id);
+	for (int e = 0; e < BN6_NAVICUST_SLOTS; ++e) {
+		int id = director_board_program(e);
+		if (id) bit_set(placed_seen, id);
 	}
 }
 
@@ -95,13 +102,10 @@ const char *program_off_board(int *variant) {
 	uint32_t items = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_KEY_ITEMS);
 	*variant = 0;
 	for (int v = 4; v < NAVICUST_VARIANTS; ++v) {
-		int owned = emu_read8(items + BN6_PROGRAM_ITEMS + (uint32_t)v), placed = 0;
-		if (!owned || bit_of(placed_seen, v)) continue;
-		for (int e = 0; e < BN6_NAVICUST_PLACED_MAX; ++e) {
-			int id = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
-			if (!id) break;
-			placed += id == v;
-		}
+		int owned = emu_read8(items + BN6_PROGRAM_ITEMS + (uint32_t)v), placed = 0, kind, color;
+		/* (no program's: the list's own RUN! is a key item too, held from the NaviCust's first visit on, and SoulT+1's come after it) */
+		if (!owned || bit_of(placed_seen, v) || !navicust_part(v, &kind, &color)) continue;
+		for (int e = 0; e < BN6_NAVICUST_SLOTS; ++e) placed += director_board_program(e) == v;
 		if (owned <= placed) continue;
 		*variant = v;
 		const char *about = navicust_about(v / 4);
@@ -112,6 +116,18 @@ const char *program_off_board(int *variant) {
 	return NULL;
 }
 
+/* A program variant's shape as the PET has it: compressed where its code
+ * was entered (BN6's flags BN6_FLAG_COMPRESSED + variant, which the
+ * NaviCust's shapes read; a playtester's two compressed Custom1 fit, and
+ * MegaMan said the second would not: issue #54). Not the draft's, made
+ * with the layer before a CONTINUE's state is back: that goes by the codes
+ * the profile knows (navicust_set_codes). */
+static bool shape_with(int v, int program, NaviShape *out) {
+	/* (`program`'s compressed whatever the PET says: 0 none) */
+	return navicust_shape_as(v, v / 4 == program || flag_get(BN6_FLAG_COMPRESSED + v), out);
+}
+static bool shape_now(int v, NaviShape *out) { return shape_with(v, 0, out); }
+
 /* The NaviCust's board as the game has it: the variants on it, then those
  * MegaMan has that are not, where they fit beside them (a program left
  * off because it cannot fit is left out); how many. */
@@ -121,19 +137,18 @@ int board_programs(uint8_t *out, int max) {
 	navicust_board(key_item(SCRIPTS_EXP_MEMORY), &w, &h);
 	NaviShape s[10];
 	int ns = 0;
-	for (int e = 0; e < BN6_NAVICUST_PLACED_MAX && n < max; ++e) {
-		int id = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
-		if (!id) break;
-		if (id >= NAVICUST_VARIANTS) continue;
+	for (int e = 0; e < BN6_NAVICUST_SLOTS && n < max; ++e) {
+		int id = director_board_program(e);
+		if (!id) continue;
 		out[n++] = (uint8_t)id;
-		if (ns < 10 && navicust_shape(id, &s[ns])) ++ns;
+		if (ns < 10 && shape_now(id, &s[ns])) ++ns;
 	}
 	if (items < BN6_EWRAM || items >= BN6_EWRAM_END) return n;
 	for (int v = 4; v < NAVICUST_VARIANTS && n < max && ns < 10; ++v) {
 		int owned = emu_read8(items + BN6_PROGRAM_ITEMS + (uint32_t)v), placed = 0;
 		for (int i = 0; i < n; ++i) placed += out[i] == v;
 		for (int k = placed; k < owned && n < max && ns < 10; ++k) {
-			if (!navicust_shape(v, &s[ns]) || !navicust_pack(s, ns + 1, w, h)) break;
+			if (!shape_now(v, &s[ns]) || !navicust_pack(s, ns + 1, w, h)) break;
 			out[n++] = (uint8_t)v;
 			++ns;
 		}
@@ -166,30 +181,20 @@ void dev_programs(void) {
 	if (dev.program > 0 && dev.program < NAVICUST_VARIANTS / 4) dev_give_program(dev.program, items, check);
 }
 
-/* A program variant's shape as the PET has it: compressed where its code
- * was entered (BN6's flags BN6_FLAG_COMPRESSED + variant, which the
- * NaviCust's shapes read; a playtester's two compressed Custom1 fit, and
- * MegaMan said the second would not: issue #54). Not the draft's, made
- * with the layer before a CONTINUE's state is back. */
-static bool shape_now(int v, NaviShape *out) { return navicust_shape_as(v, flag_get(BN6_FLAG_COMPRESSED + v), out); }
-
 /* Whether variant `v` fits the board beside the programs placed on it,
  * copies of it among them (a second Custom1 beside the first: issue #54),
- * compressed or not (fits_beside_placed: as the PET has it). */
-bool fits_beside_as(int v, bool compressed) {
+ * each as the PET has it, and `program`'s compressed whatever the PET says
+ * (the workshop's, before it is bought; 0 none). */
+bool fits_beside_with(int v, int program) {
 	int w, h, ns = 0;
 	navicust_board(key_item(SCRIPTS_EXP_MEMORY), &w, &h);
 	NaviShape s[10];
-	for (int e = 0; e < BN6_NAVICUST_PLACED_MAX && ns < 9; ++e) {
-		int id = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
-		if (!id) break;
-		if (shape_now(id, &s[ns])) ++ns;
-	}
-	if (!navicust_shape_as(v, compressed, &s[ns])) return true;
-	return navicust_pack(s, ns + 1, w, h);
+	for (int e = 0; e < BN6_NAVICUST_SLOTS && ns < 9; ++e)
+		if (shape_with(director_board_program(e), program, &s[ns])) ++ns;
+	return !shape_with(v, program, &s[ns]) || navicust_pack(s, ns + 1, w, h);
 }
 
-bool fits_beside_placed(int v) { return fits_beside_as(v, flag_get(BN6_FLAG_COMPRESSED + v)); }
+bool fits_beside_placed(int v) { return fits_beside_with(v, 0); }
 
 /* The NaviCust's rotations (key items 0x50-0x55, one a colour: white,
  * yellow, pink, red, blue, green; "Lets you rotate white parts with the L
@@ -221,11 +226,18 @@ void grant_spins(void) {
 	}
 }
 
+void drafts_sync(void) {
+	uint64_t codes = 0;
+	for (int p = 1; p < NAVICUST_PROGRAMS; ++p) codes |= (uint64_t)profile_code_entered(p) << p;
+	navicust_set_codes(codes);
+	navicust_set_spins(meta_spins());
+}
+
 /* The Spins as the profile has them, in the game's key items and the
  * drafts: as a layer is made and after a checkpoint's state (a run saved
  * by an older build held all six) */
 void spins_sync(void) {
-	navicust_set_spins(meta_spins());
+	drafts_sync();
 	grant_spins();
 }
 
@@ -335,58 +347,48 @@ void codes_bring(void) {
 		char code[12];
 		bool placed = false;
 		if (!profile_code_entered(p) || !navicust_code(p, code)) continue;
-		for (int e = 0; e < BN6_NAVICUST_PLACED_MAX && !placed; ++e) {
-			int id = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
-			if (!id) break;
-			placed = id / 4 == p;
-		}
+		for (int e = 0; e < BN6_NAVICUST_SLOTS && !placed; ++e) placed = director_board_program(e) / 4 == p;
 		for (int v = p * 4; v < p * 4 + 4 && !placed; ++v) flag_set(BN6_FLAG_COMPRESSED + v);
 	}
 }
 
-static NaviPart board_parts[BN6_NAVICUST_SLOTS];
-static uint8_t board_grid[NAVICUST_GRID * NAVICUST_GRID];
-
-/* The game's board: its grid and its programs from their records, the
- * number of slots read (0 without a ROM's records). */
-static int read_board(void) {
+/* The game's board: its grid, its programs from their records and its size;
+ * none of them (n 0) without a ROM's records. */
+NaviBoard board_now(void) {
+	static NaviPart parts[BN6_NAVICUST_SLOTS];
+	static uint8_t grid[NAVICUST_GRID * NAVICUST_GRID];
 	static char names[BN6_NAVICUST_SLOTS][16];
-	if (!R.data || !R.layout || !R.layout->navicust_programs) return 0;
-	int n = 0;
+	NaviBoard b = { grid, parts, 0, 0, 0 };
+	navicust_board(key_item(SCRIPTS_EXP_MEMORY), &b.w, &b.h);
+	if (!R.data || !R.layout || !R.layout->navicust_programs) return b;
 	for (int i = 0; i < BN6_NAVICUST_SLOTS; ++i) {
-		int v = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)i * 8);
-		const char *about = v > 0 && v < NAVICUST_VARIANTS ? navicust_about(v / 4) : NULL, *colon = about ? strchr(about, ':') : NULL;
+		int v = director_board_program(i);
+		const char *about = v ? navicust_about(v / 4) : NULL, *colon = about ? strchr(about, ':') : NULL;
 		int kind, color;
-		board_parts[i] = (NaviPart){ NULL, -1, 0 };
+		parts[i] = (NaviPart){ NULL, -1, 0 };
 		if (!navicust_part(v, &kind, &color)) continue;
 		snprintf(names[i], sizeof names[0], "%.*s", colon ? (int)(colon - about) : 0, colon ? about : "");
-		board_parts[i] = (NaviPart){ colon ? names[i] : NULL, kind, color };
-		n = i + 1;
+		parts[i] = (NaviPart){ colon ? names[i] : NULL, kind, color };
+		b.n = i + 1;
 	}
-	for (int i = 0; i < NAVICUST_GRID * NAVICUST_GRID; ++i) board_grid[i] = emu_read8(BN6_NAVICUST_GRID + (uint32_t)i);
-	return n;
+	for (int i = 0; i < NAVICUST_GRID * NAVICUST_GRID; ++i) grid[i] = emu_read8(BN6_NAVICUST_GRID + (uint32_t)i);
+	return b;
 }
 
 /* Why the board bugs, from the game's own grid and its programs'
  * records (navicust_bug_cause), or NULL. */
 const char *bug_cause(void) {
-	if (!R.data || !R.layout || !R.layout->navicust_programs) return NULL;
-	int n = read_board(), w, h;
-	navicust_board(key_item(SCRIPTS_EXP_MEMORY), &w, &h);
-	return navicust_bug_cause(board_grid, board_parts, n, w, h);
+	NaviBoard b = board_now();
+	return b.n ? navicust_bug_cause(b.grid, b.parts, b.n, b.w, b.h) : NULL;
 }
 
 /* Whether program variant `v` fits the board's free cells as its programs
  * stand (true where that cannot be read) */
-static bool fits_free_as(int v, bool compressed) {
+bool fits_as_it_stands(int v) {
 	NaviShape s;
-	int n = read_board(), w, h;
-	if (!R.data || !R.layout || !R.layout->navicust_programs || !navicust_shape_as(v, compressed, &s)) return true;
-	navicust_board(key_item(SCRIPTS_EXP_MEMORY), &w, &h);
-	return navicust_fits_free(board_grid, board_parts, n, &s, w, h);
+	NaviBoard b = board_now();
+	return !shape_now(v, &s) || navicust_fits_free(b.grid, b.parts, b.n, &s, b.w, b.h);
 }
-
-bool fits_as_it_stands(int v) { return fits_free_as(v, flag_get(BN6_FLAG_COMPRESSED + v)); }
 
 const char *director_board_bug(void) { return bug_cause(); }
 
