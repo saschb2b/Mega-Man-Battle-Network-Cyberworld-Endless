@@ -50,8 +50,14 @@ static void pages(uint8_t *five, uint8_t *four, uint8_t *chunk) {
 	CHECK(src, "no memory for the cartridge's sound");
 	if (!src) return;
 	memset(chunk, KEPT, CHUNK);
-	for (uint32_t off = 0; off < CARTRIDGE; off += CHUNK) rom_ds_feed(src, five, chunk, off, CHUNK);
+	unsigned wanted = 0;
+	enum { STEP = 32768 };
+	for (uint32_t off = 0; off < CARTRIDGE; off += STEP) wanted += rom_ds_feed(src, five, NULL, off, STEP);
+	CHECK(count(five, 0, ROM_SIZE, SPOILED) == of5 && wanted > 0 && wanted < CARTRIDGE / STEP / 2, "%u of the cartridge's %d chunks wanted", wanted, CARTRIDGE / STEP);
+	unsigned given = 0;
+	for (uint32_t off = 0; off < CARTRIDGE; off += STEP) given += rom_ds_feed(src, five, chunk, off, STEP);
 	free(src);
+	CHECK(given == wanted, "%u chunks taken, %u wanted", given, wanted);
 	CHECK(count(five, 0, ROM_SIZE, SPOILED) == of5, "a piece of BN5's cartridge in a page");
 }
 

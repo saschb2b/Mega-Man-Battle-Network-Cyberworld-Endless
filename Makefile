@@ -445,11 +445,12 @@ $(OUT)/obj/%.o: src/%.c | $(GEN)/version.h
 # Not `private`: a Mac's make is 3.81, which takes the word for a file)
 $(OUT)/obj/core/platform_paint.o: CFLAGS += -O3
 
-# (the PSP's program is made small, but for what a layer is made with and
-# what every frame's sound runs: docs/engine/emulation/psp-and-ds.md)
+# (the PSP's program is made small, but for what a layer is made with, what
+# every frame's sound runs and BN5's sounds, taken over at every start:
+# docs/engine/emulation/psp-and-ds.md)
 ifeq ($(TARGET),psp)
 $(addprefix $(OUT)/obj/,$(addsuffix .o,map/area_src map/decor map/legal map/panels map/panels_lay map/seams map/tilemap map/tiles map/tiles_art map/tiles_best \
-	map/tiles_learn map/tiles_look map/tiles_pick map/voids audio/gba_sound audio/mp2k_mix)): CFLAGS += -O2
+	map/tiles_learn map/tiles_look map/tiles_pick map/voids audio/gba_sound audio/mp2k_mix core/rom_ds_music)): CFLAGS += -O2
 endif
 
 # PS5 lacks __assert. On Vita the weak __assert_func in mGBA pulls in

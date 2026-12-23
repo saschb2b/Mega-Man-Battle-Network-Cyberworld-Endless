@@ -138,18 +138,19 @@ DsSource *rom_ds_source(const RomDs *ds) {
 	return src;
 }
 
-static void part(uint8_t *dst, uint32_t start, uint32_t len, const uint8_t *data, uint32_t off, uint32_t end) {
+static bool part(uint8_t *dst, uint32_t start, uint32_t len, const uint8_t *data, uint32_t off, uint32_t end) {
 	uint32_t lo = start > off ? start : off;
 	uint32_t hi = start + len < end ? start + len : end;
-	if (lo < hi) memcpy(dst + (lo - start), data + (lo - off), hi - lo);
+	if (lo < hi && data) memcpy(dst + (lo - start), data + (lo - off), hi - lo);
+	return lo < hi;
 }
 
 /* What the USA cartridge holds at [off, end). Spans are sorted on source,
  * none longer than DS_SPAN_MAX. */
 #define DS_SPAN_MAX 0x2F940u
-static void spans(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t end) {
-	part(view + BN5_DS_VIEW_PICTURE, BN5_DS_CARD_PIX + 157 * 0x540, 0x540, data, off, end);
-	part(src->chips, BN5_DS_CHIPS, sizeof src->chips, data, off, end);
+static bool spans(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t end) {
+	bool any = part(view + BN5_DS_VIEW_PICTURE, BN5_DS_CARD_PIX + 157 * 0x540, 0x540, data, off, end);
+	any |= part(src->chips, BN5_DS_CHIPS, sizeof src->chips, data, off, end);
 	size_t lo = 0, hi = ROWS(ds_span);
 	while (lo < hi) {
 		size_t mid = (lo + hi) / 2;
@@ -158,20 +159,22 @@ static void spans(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t of
 	}
 	for (; lo < ROWS(ds_span) && ds_span[lo][0] < end; ++lo) {
 		const uint32_t *r = ds_span[lo];
-		if (r[1] < ROM_SIZE && r[2] <= ROM_SIZE - r[1]) part(view + r[1], r[0], r[2], data, off, end);
+		if (r[1] < ROM_SIZE && r[2] <= ROM_SIZE - r[1]) any |= part(view + r[1], r[0], r[2], data, off, end);
 	}
+	return any;
 }
 
-void rom_ds_feed(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t size) {
+bool rom_ds_feed(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t size) {
 	const RomDs *ds = src->ds;
 	uint32_t end = off + size;
-	part(src->sound, ds->sdat, ds->sound_bytes, data, off, end);
-	for (unsigned i = 0; i < ds->texts; ++i) part(view + ds->words[i][1], ds->words[i][0], ds->words[i][2], data, off, end);
+	bool any = part(src->sound, ds->sdat, ds->sound_bytes, data, off, end);
+	for (unsigned i = 0; i < ds->texts; ++i) any |= part(view + ds->words[i][1], ds->words[i][0], ds->words[i][2], data, off, end);
 	for (unsigned i = 0; i < ds->pieces; ++i) {
 		const uint32_t *p = ds->piece[i];
 		uint32_t lo = p[0] > off ? p[0] : off, hi = p[0] + p[2] < end ? p[0] + p[2] : end;
-		if (lo < hi) spans(src, view, data + (lo - off), p[1] + (lo - p[0]), p[1] + (hi - p[0]));
+		if (lo < hi) any |= spans(src, view, data ? data + (lo - off) : NULL, p[1] + (lo - p[0]), p[1] + (hi - p[0]));
 	}
+	return any;
 }
 
 /* Double Team DS stores a portrait's resting, blinking and speaking

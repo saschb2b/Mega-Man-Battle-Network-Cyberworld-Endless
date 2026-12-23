@@ -54,7 +54,7 @@ static bool load(const DsRecordings *index, const DsCall *call) {
 	if (!window.data) return false;
 	if (zip) {
 		uint32_t offset = 0;
-		return rom_file_chunks(path, BN5_DS_SIZE, receive, &offset);
+		return rom_file_chunks(path, BN5_DS_SIZE, NULL, receive, &offset);
 	}
 	FILE *file = fopen(path, "rb");
 	if (!file) return false;
