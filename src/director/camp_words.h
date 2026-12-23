@@ -4,18 +4,18 @@
 #define CW_CAMP_WORDS_H
 
 /* The lines, in the order they are heard: talk.h's boxes, S the man in the
- * white coat, W the woman with him, V his Navi, Z Lan asleep */
+ * white coat, W the woman with him, 1 his Navi, Z Lan asleep */
 enum CampLine {
 	/* the opening */
 	SAY_BREAKFAST, SAY_DOCTOR, SAY_TWO_AREAS, SAY_SAME_PROGS, SAY_SAME_WARPS, SAY_PATHS, SAY_SENDING, SAY_KEEP_OUT,
 	SAY_ANSWER, SAY_HES_OUT, SAY_MADE_IT, SAY_WHICH, SAY_I_AM, SAY_CUT_IT, SAY_NO, SAY_ON_THE_FLOOR, SAY_ALL_RIGHT, SAY_ALL_DARK, SAY_TOOK_HIM, SAY_GET_BACK,
-	SAY_SAME_NAME, SAY_MY_SON, SAY_HIS_NAVI, SAY_ANYWHERE,
+	SAY_SAME_NAME, SAY_MY_SON, SAY_HIS_NAVI, SAY_WONT_ASK,
 	/* ... and Lan's room, at six */
 	SAY_WAKE_UP, SAY_FIVE_MORE, SAY_LAN, SAY_IT_IS_SIX, SAY_COPYING, SAY_EVERYONE, SAY_REACH_IT, SAY_LEAVE_IT, SAY_WHAT_STAYS, SAY_FROM_PC,
 	/* the first homecoming */
 	SAY_ONE_AGAIN, SAY_HES_HOME, SAY_MY_BOYS, SAY_STOPPED, SAY_WHAT_NOW, SAY_CHAUD,
 	/* the evening */
-	SAY_GO_HOME, SAY_YESTERDAY, SAY_ONE_NIGHT, SAY_ALL_DAY, SAY_ASK, SAY_THANKS,
+	SAY_GO_HOME, SAY_YESTERDAY, SAY_ONE_NIGHT, SAY_ALL_DAY, SAY_LATE_AGAIN, SAY_HES_FINE, SAY_MAYL, SAY_A_MINUTE,
 	/* the night before the Nest */
 	SAY_BACKUP, SAY_CHECK_AGAIN, SAY_THIRD_TIME, SAY_HUNDRED, SAY_FIRST,
 	/* MegaMan's first deletion */

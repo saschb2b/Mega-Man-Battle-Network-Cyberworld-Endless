@@ -4,7 +4,6 @@
 
 #include <stdio.h>
 
-#include "friends.h"
 #include "run.h"
 #include "save.h"
 #include "season.h"
@@ -33,7 +32,8 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_SAME_NAME] = "@W L.Hikari... L.Hikari...|@W It's the same name every time!|@S Hikari!? Doctor,who is that?",
 	[SAY_MY_SON] = "@D? ...My son. He's in sixth grade.|@S SIXTH GRADE!?",
 	[SAY_HIS_NAVI] = "@W But it'll copy his Navi,too!",
-	[SAY_ANYWHERE] = "@D+ ...I'd know those two anywhere.",
+	/* (as the man had to; the crew asks it for him in SAY_BOTH_BACKUPS) */
+	[SAY_WONT_ASK] = "@D+ ...Lan won't have to ask which one's his.",
 
 	/* (what his dad says in the evening, too) */
 	[SAY_WAKE_UP] = "@M Lan! Wake up! It's your dad!",
@@ -58,8 +58,11 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_YESTERDAY] = "@W You said that yesterday.",
 	[SAY_ONE_NIGHT] = "@D? A whole area took it one night...",
 	[SAY_ALL_DAY] = "@D? This one's taken it all day.",
-	[SAY_ASK] = "@D~ It's me. I'll be late again.",
-	[SAY_THANKS] = "@D+ ...He's fine. They both are.",
+	/* (home, and nobody there is to worry; then the first of Lan's friends) */
+	[SAY_LATE_AGAIN] = "@D~ It's me. I'll be late again.",
+	[SAY_HES_FINE] = "@D+ ...He's fine. They both are.",
+	[SAY_MAYL] = "@D? Mayl? It's Lan's dad.",
+	[SAY_A_MINUTE] = "@D? ...Do you have a minute?",
 
 	[SAY_BACKUP] = "@D? Is the backup ready?|@S Ready!",
 	[SAY_CHECK_AGAIN] = "@D? ...Check it again.",
@@ -88,7 +91,8 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_LOOKING] = "@D? ...No. He's looking for someone.",
 	[SAY_THEN_WHAT] = "@W It's not copying anymore.|@S Then what's it doing?",
 	[SAY_CALLING] = "@D? ...Calling.",
-	[SAY_BOTH_BACKUPS] = "@D? Get the backup ready.|@S For which one?",
+	/* (the question Lan never has to ask: SAY_WONT_ASK) */
+	[SAY_BOTH_BACKUPS] = "@D? Get the backup ready.|@S ...Which one's Lan's?",
 	[SAY_BOTH_HOME] = "@D+ ...Both. They're both coming home.",
 
 	/* (who's lost, and what his team tried: the friend it takes is the one
@@ -100,8 +104,7 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_FOR_TAB] = "@S Keep walking! You're almost home!|@W She can't take another step.|@D? ...Then we'll go to her.",
 };
 
-/* Two calls go by who Lan has met: Chaud, once he has called himself, and
- * Mayl where the friends' preview is on (docs/game/netcafe.md). The Nest is
+/* The call to Chaud goes by whether Lan has heard from him yet. The Nest is
  * as far down as the run's; and Lan's first look out of the window in
  * December is the scene's, where it stands for the town's first words
  * (docs/game/seasons/december.md) */
@@ -115,8 +118,6 @@ const char *camp_line(int line) {
 	if (line == SAY_FROM_PC && run_season() == SEASON_DECEMBER) return "@L Whoa! MegaMan,it's snowing!|@M Hehe. To your PC,before you catch a cold!";
 	if (line == SAY_CHAUD && (profile.heard & HEARD_CHAUD))
 		return "@D? Chaud? How's he doing down there?|@C ...He talks too much.|@D+ Is that good?|@C ...It's not bad.";
-	if (friends_enabled() && line == SAY_ASK) return "@D? Mayl? It's Lan's dad.";
-	if (friends_enabled() && line == SAY_THANKS) return "@D? ...Do you have a minute?";
 	return line >= 0 && line < CAMP_LINES && said[line] ? said[line] : "...";
 }
 
