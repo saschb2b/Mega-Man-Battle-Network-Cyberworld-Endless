@@ -48,4 +48,15 @@ MANY = {
             ('repeat', 'mash A 45; wait 35', 'screen=map', 16),
             ('until', 'runmusic~bn5:14 plays', 600), ('expect', 'dsmusic=none'),
         ]),
+    'capsule': dict(
+        GUARDS="The capsule over a layer whose song the DS's driver plays: that goes on under it, is held while the one left on in the Jukebox is played there, and is back once that is stopped.",
+        START=LAYER + ',recordings', NEEDS=('bn5',), FILES={'jukebox.ini': 'song = 1 14\nmode = 0\n'},
+        STEPS=ARRIVE + [
+            ('expect', 'runmusic=none'), ('expect', 'dsmusic~13 plays'),
+            ('do', 'press CAPSULE; wait 24'), ('expect', 'capsule~open'), ('expect', 'player~at play'), ('expect', 'dsmusic~13 plays'),
+            ('do', 'press A; wait 20'), ('expect', 'runmusic~bn5:14 plays'), ('expect', 'dsmusic~13 held'),
+            ('do', 'press A; wait 20'), ('expect', 'runmusic=none'), ('expect', 'dsmusic~13 plays'),
+            ('do', 'press A; wait 20; press CAPSULE; wait 30'), ('expect', 'capsule~song'),
+            ('expect', 'runmusic~bn5:14 plays'), ('expect', 'dsmusic=none'),
+        ]),
 }
