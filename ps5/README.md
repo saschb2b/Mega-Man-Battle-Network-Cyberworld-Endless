@@ -120,11 +120,19 @@ What differs from the other builds:
 - **The picture.** PacBrew's SDL draws the PS5's screen in software: its
   renderer draws into a 1920x1080 surface in ABGR order, which each
   present turns into the video buffer's tiles and then waits for the
-  refresh. The canvas is ARGB, and SDL stretches across two orders pixel
-  by pixel (some 20 ms a frame at 6x), so up to 0.27.0 a frame missed its
-  refresh and the PS5 showed 30 frames a second, the game still at the
-  GBA's pace. The canvas is copied into the window's order at its own size
-  first, and that copy stretched (2 ms; `src/core/platform_window.c`).
+  refresh. That renderer is quick at a plain copy alone. A step that turns
+  the pixels' order (the canvas is ARGB), multiplies (LCD 3x, twice),
+  blends (Depth lighting's world under the canvas) or smooths (Scale's
+  Fill and Stretch) goes pixel by pixel, 6 to 20 ms of a desktop's core at
+  1080p. The first of them left 30 frames a second up to 0.27.0; and as
+  the game plays two frames at most for each one shown, LCD 3x and Depth
+  lighting slowed the game itself up to 0.29.2. So SDL draws the canvas at
+  its own size alone, into a copy in the window's order
+  (`src/core/platform_window.c`), and the game's own loops paint the
+  window from that (`src/core/platform_paint.c`): 0.3 ms of the same core
+  as the picture comes, 0.8 with LCD 3x, 3 with Fill, Depth lighting and
+  LCD 3x at once. The picture is SDL's own, but for Fill's rounding (a
+  shade or two of 255).
 - **The launch and the end** (`src/core/main.c`, `start_ps4.c`): the
   system passes the app its title ID as an argument, which the game
   passes over; and an app may not return from `main` or call `exit` (its
@@ -166,8 +174,9 @@ the app as Prospero Store installed it): started from the home screen,
 `log.txt` over FTP with the "ps5:" line, the 1080p display, BN6's and
 BN5's ROMs found in `/data/cyberworld-endless/rom/`, the audio and the
 title's music; the system's quit ends it without a crash. Still to check
-by hand: NEW GAME to the first layer at full speed, Cross as A, a 4K
-screen, online (the Net Square, a trade, a NetBattle), the statistics'
+by hand: NEW GAME to the first layer at full speed, each line of
+Options' Display at 60 frames a second (`frame_log = on` in
+`settings.ini`), Cross as A, a 4K screen, online (the Net Square, a trade, a NetBattle), the statistics'
 question, and an update over an earlier folder with the saves kept.
 
 When it does not start, the console says why in its kernel log, not on
