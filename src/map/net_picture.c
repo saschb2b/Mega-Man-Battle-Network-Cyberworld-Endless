@@ -180,16 +180,20 @@ void net_picture_break(NetPicture *p, int u, int v, int half, uint16_t *out) {
 		if (broken(x, y, u, v, half)) p->cell[l][y * p->tw + x] = 0;
 }
 
+/* A colour's red, blue and green with room between them for four to be summed */
+static inline uint32_t apart(unsigned c) { return (c | (uint32_t)c << 16) & 0x3E07C1F; }
+
 /* Four pixels as one: none where most of them are none */
-static uint16_t blend(unsigned a, unsigned b, unsigned c, unsigned d) {
-	const unsigned px[4] = { a, b, c, d };
-	unsigned sum = 0, last = 0;
-	int n = 0;
-	for (int i = 0; i < 4; ++i)
-		if (px[i]) { last = (px[i] & 0x7C1F) | (px[i] & 0x3E0) << 16; sum += last; ++n; }
-	if (n < 2) return 0;
-	if (n == 3) sum += last;
-	sum >>= n == 2 ? 1 : 2;
+static inline uint16_t blend(unsigned a, unsigned b, unsigned c, unsigned d) {
+	uint32_t sum = apart(a) + apart(b) + apart(c) + apart(d);
+	int by = 2;
+	if (!(a && b && c && d)) {
+		const int n = !!a + !!b + !!c + !!d;
+		if (n < 2) return 0;
+		if (n == 3) sum += apart(d ? d : c);   /* (the last of them counts twice) */
+		else by = 1;
+	}
+	sum >>= by;
 	return (uint16_t)((sum & 0x7C1F) | (sum >> 16 & 0x3E0) | SOLID);
 }
 
@@ -202,14 +206,31 @@ static void halve(const uint16_t *from, int w, int h, uint16_t *to, int w2) {
 		}
 }
 
+/* Entry `e` of the map over what the layers behind it have put in its eight
+ * rows, as pixel() has them one by one */
+static void put_tile(const NetPicture *p, unsigned e, uint16_t full[64]) {
+	const uint8_t *row = p->tiles + (e & 0x3FF) * (p->wide ? 64 : 32);
+	const uint16_t *bank = p->colour + (e >> 12) * 16;
+	const unsigned over = e & 0x400 ? 7 : 0, down = e & 0x800 ? 56 : 0;
+	for (unsigned y = 0; y < 64; y += 8) {
+		uint16_t *to = full + (y ^ down);
+		if (p->wide) {
+			for (unsigned x = 0; x < 8; ++x, ++row) if (*row) to[x ^ over] = p->colour[*row];
+			continue;
+		}
+		uint32_t eight = (uint32_t)row[0] | (uint32_t)row[1] << 8 | (uint32_t)row[2] << 16 | (uint32_t)row[3] << 24;
+		for (unsigned x = 0; eight; eight >>= 4, ++x) if (eight & 15) to[x ^ over] = bank[eight & 15];
+		row += 4;
+	}
+}
+
 /* A tile of the map taken into its half and its quarter */
 static void take_cell(NetPicture *p, int tx, int ty) {
 	size_t cell = (size_t)ty * (size_t)p->tw + (size_t)tx;
 	bool any = false;
-	for (int l = 0; l < p->layers; ++l) any |= (p->cell[l][cell] & 0x3FF) != 0;
-	if (!any) return;
 	uint16_t full[64] = { 0 }, half[16] = { 0 };
-	for (int i = 0; i < 64; ++i) full[i] = (uint16_t)pixel(p, tx * 8 + (i & 7), ty * 8 + (i >> 3));
+	for (int l = 0; l < p->layers; ++l) if (p->cell[l][cell] & 0x3FF) { put_tile(p, p->cell[l][cell], full); any = true; }
+	if (!any) return;
 	halve(full, 8, 8, half, 4);
 	for (int y = 0; p->at[HALF] && y < 4; ++y) memcpy(p->at[HALF] + (size_t)(ty * 4 + y) * (size_t)(p->tw * 4) + tx * 4, half + y * 4, 4 * sizeof *half);
 	halve(half, 4, 4, p->at[QUARTER] + (size_t)(ty * 2) * (size_t)(p->tw * 2) + tx * 2, p->tw * 2);
@@ -223,28 +244,50 @@ static bool ring_clear(const NetPicture *p, int x, int y, int r) {
 	return true;
 }
 
-/* How far round tile (x, y) nothing stands, WIDEST rings at most */
+/* How far round tile (x, y) nothing stands, WIDEST rings at most: `far`'s
+ * answer where the tile is one of the map's */
 enum { WIDEST = 7, NARROWEST = 2 };
-static int opening(const NetPicture *p, int x, int y) {
+static int opening(const NetPicture *p, const uint8_t *far, int x, int y) {
 	int r = 0;
+	if (far && x >= 0 && y >= 0 && x < p->tw && y < p->th) return far[y * p->tw + x];
 	while (r < WIDEST && ring_clear(p, x, y, r)) ++r;
 	return r;
+}
+
+/* ... for every tile of the map at once: a ring more than the nearest of the
+ * tiles round it, met from both of the map's ends */
+static uint8_t *openings(const NetPicture *p) {
+	const int w = p->tw, h = p->th;
+	uint8_t *far = malloc((size_t)w * (size_t)h);
+	if (!far) return NULL;
+	for (int i = 0; i < w * h; ++i) far[i] = p->at[EIGHTH][i] ? 0 : WIDEST;
+	for (int back = 0; back < 2; ++back) for (int m = 0; m < h; ++m) for (int n = 0; n < w; ++n) {
+		const int d = back ? 1 : -1, x = back ? w - 1 - n : n;
+		uint8_t *at = far + (back ? h - 1 - m : m) * w + x;
+		int r = *at;
+		if (r && n && at[d] < r) r = at[d] + 1;
+		for (int k = -1; r && m && k <= 1; ++k) if (x + k >= 0 && x + k < w && at[d * w + k] < r) r = at[d * w + k] + 1;
+		*at = (uint8_t)r;
+	}
+	return far;
 }
 
 /* From the middle outward, a wider opening worth some way to it: a floor
  * without one is passed at its edge, where nothing stands any more */
 static void find_gap(NetPicture *p) {
 	enum { WORTH = 8 };
+	uint8_t *far = openings(p);
 	int best = -10000, mx = p->tw / 2, my = p->th / 2;
 	for (int off = 0; off < p->tw / 2 + p->th && WIDEST * WORTH - off > best; ++off)
 		for (int dy = -off / 2; dy <= off / 2; ++dy)
 			for (int side = -1; side <= 1; side += 2) {
-				int x = mx + side * (off - 2 * abs(dy)), y = my + dy, r = opening(p, x, y);
+				int x = mx + side * (off - 2 * abs(dy)), y = my + dy, r = opening(p, far, x, y);
 				if (r < NARROWEST || r * WORTH - off <= best) continue;
 				best = r * WORTH - off;
 				p->gap_u = x * 8 + 4;
 				p->gap_v = y * 8 + 4;
 			}
+	free(far);
 }
 
 bool net_picture_step(NetPicture *p) {
@@ -323,6 +366,34 @@ static uint32_t over(uint32_t under, uint32_t nearer, int past) {
 	return (((nearer & 0xFF00FF) * n + (under & 0xFF00FF) * k) >> 8 & 0xFF00FF) | (((nearer & 0xFF00) * n + (under & 0xFF00) * k) >> 8 & 0xFF00);
 }
 
+/* Columns of a row with nothing in them yet, `from` the first to before
+ * `to`; there is one with something between any two of them */
+typedef struct { uint8_t from, to; } Open;
+enum { OPEN_MOST = CORE_W / 2 + 1 };
+
+/* A row of a floor into what is open of it, which is what it leaves open
+ * then: in how many places */
+static int lay_row(const View *w, int row, uint32_t *px, Open *open, int n) {
+	Open left[OPEN_MOST];
+	Along a;
+	int m = 0;
+	if (!along(w, row, &a)) return n;
+	const uint32_t start = a.u - a.step * (uint32_t)w->left;
+	for (int k = 0; k < n; ++k) {
+		int from = open[k].from, i = from > w->left ? from : w->left, to = open[k].to < w->right ? open[k].to : w->right;
+		for (a.u = start + a.step * (uint32_t)i; i < to; ++i, a.u += a.step) {
+			unsigned c = seen(&a);
+			if (!c) continue;
+			px[i] = shown(w, c);
+			if (from < i) left[m++] = (Open){ (uint8_t)from, (uint8_t)i };
+			from = i + 1;
+		}
+		if (from < open[k].to) left[m++] = (Open){ (uint8_t)from, open[k].to };
+	}
+	memcpy(open, left, (size_t)m * sizeof *open);
+	return m;
+}
+
 void net_picture_draw(uint32_t *px, const NetFloor *floor, int n, int x, int y) {
 	enum { MOST = 8, ROWS = LEAN_COARSE_LIGHT ? 2 : 1 };   /* (rows of the picture to one of a floor) */
 	View view[MOST];
@@ -331,16 +402,9 @@ void net_picture_draw(uint32_t *px, const NetFloor *floor, int n, int x, int y) 
 	for (int k = 0; k < n; ++k) view[k] = view_of(&floor[k], x, y);
 	int first = view[0].past > 0;
 	for (int row = 0; row < CORE_H; row += ROWS, px += ROWS * CORE_W) {
-		bool taken[CORE_W] = { false };
+		Open open[OPEN_MOST] = { { 0, CORE_W } };
 		Along a;
-		for (int k = first; k < n; ++k) {
-			const View *w = &view[k];
-			if (!along(w, row, &a)) continue;
-			for (int i = w->left; i < w->right; ++i, a.u += a.step) {
-				unsigned c = taken[i] ? 0 : seen(&a);
-				if (c) { px[i] = shown(w, c); taken[i] = true; }
-			}
-		}
+		for (int k = first, places = 1; k < n && places; ++k) places = lay_row(&view[k], row, px, open, places);
 		const View *w = &view[0];
 		if (first && w->past < 256 && along(w, row, &a)) for (int i = w->left; i < w->right; ++i, a.u += a.step) {
 			unsigned c = seen(&a);

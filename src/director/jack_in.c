@@ -233,9 +233,9 @@ static void arm(uint32_t *px, DiverAt at, float t) {
 		float dy = (float)j - at.y, wide = r * r - dy * dy;
 		if (wide <= 0) continue;
 		wide = sqrtf(wide);
-		for (int i = (int)fmaxf(at.x - wide, 0), to = (int)fminf(at.x + wide, EMU_W - 1); i <= to; ++i) {
+		for (int i = (int)larger(at.x - wide, 0), to = (int)smaller(at.x + wide, EMU_W - 1); i <= to; ++i) {
 			float dx = (float)i - at.x, far = dx * dx + dy * dy;
-			px[i] = far <= inner * inner ? washed(px[i], whole) : mix(px[i], blue, (int)(left * fmaxf((r - sqrtf(far)) / (r * .3f), 0)));
+			px[i] = far <= inner * inner ? washed(px[i], whole) : mix(px[i], blue, (int)(left * larger((r - sqrtf(far)) / (r * .3f), 0)));
 		}
 	}
 }

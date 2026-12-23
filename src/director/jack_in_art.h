@@ -33,6 +33,12 @@ void glow(uint32_t *px, float x, float y, float r, uint32_t c, float strength);
 
 /* ---- a pixel's arithmetic ---- */
 
+/* (fminf, fmaxf and ceilf, which a PSP's library takes a hundred
+ * instructions for, asking first what kind of number it was given) */
+static inline float smaller(float a, float b) { return a < b ? a : b; }
+static inline float larger(float a, float b) { return a > b ? a : b; }
+static inline int ceiling(float x) { int n = (int)x; return n + ((float)n < x); }
+
 /* 0 to 1 as `x` goes from `from` to `to`, slow at both ends */
 static inline float smooth(float x, float from, float to) {
 	float k = (x - from) / (to - from);
