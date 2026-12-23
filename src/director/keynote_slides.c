@@ -288,7 +288,9 @@ static void den(int t) {
 }
 
 /* The songs counted, and what their sound does */
-static void songs(int t, const char *n) {
+static void songs(int t, const char *words) {
+	char n[8];
+	keynote_counted(n, sizeof n, words, KEYNOTE_SONGS);
 	blue();
 	for (int b = 0; b < 16; ++b) {
 		int h = 3 + abs((t * (5 + b * 7 % 5) / 6 + 11 * b) % 34 - 17);

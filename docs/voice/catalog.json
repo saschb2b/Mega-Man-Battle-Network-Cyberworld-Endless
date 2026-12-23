@@ -1417,184 +1417,184 @@
   },
   "keynote_words:keynote_at_home": {
    "comment": "... on the Data Capsule, its subject as E-Mail has it (pet_text.c)",
-   "line": 58
+   "line": 77
   },
   "keynote_words:keynote_back_row": {
    "comment": "The map, and who it finds",
-   "line": 18
+   "line": 37
   },
   "keynote_words:keynote_blue": {
    "comment": "MegaMan's colours",
-   "line": 23
+   "line": 42
   },
   "keynote_words:keynote_bye": {
    "comment": "What there is no time for",
-   "line": 40
+   "line": 59
   },
   "keynote_words:keynote_capsule": {
    "comment": "One more thing: the Data Capsule",
-   "line": 44
+   "line": 63
   },
   "keynote_words:keynote_changes": {
    "comment": "He is late, as ever, and he worked through the night",
-   "line": 8
+   "line": 27
   },
   "keynote_words:keynote_emblems": {
-   "comment": "The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems",
-   "line": 32
+   "comment": "The Jukebox, the Emblems: # is how many there are as the show is on",
+   "line": 51
   },
   "keynote_words:keynote_everybody": {
    "comment": "The Net Square: everybody else's MegaMan",
-   "line": 36
+   "line": 55
   },
   "keynote_words:keynote_feed": {
    "comment": "The Virus Den",
-   "line": 28
+   "line": 47
   },
   "keynote_words:keynote_homework": {
    "comment": "One more thing: the Data Capsule",
-   "line": 44
+   "line": 63
   },
   "keynote_words:keynote_lan": {
    "comment": "One more thing: the Data Capsule",
-   "line": 44
+   "line": 63
   },
   "keynote_words:keynote_look_up": {
    "comment": "One more thing: the Data Capsule",
-   "line": 44
+   "line": 63
   },
   "keynote_words:keynote_mailed": {
    "comment": "---- its mail ----",
-   "line": 55
+   "line": 74
   },
   "keynote_words:keynote_map": {
    "comment": "The map, and who it finds",
-   "line": 18
+   "line": 37
   },
   "keynote_words:keynote_megaman": {
    "comment": "MegaMan's colours",
-   "line": 23
+   "line": 42
   },
   "keynote_words:keynote_more": {
    "comment": "What there is no time for",
-   "line": 40
+   "line": 59
   },
   "keynote_words:keynote_morning": {
    "comment": "He is late, as ever, and he worked through the night",
    "header": "---- what they say, in the order of the show ----",
-   "line": 8
+   "line": 27
   },
   "keynote_words:keynote_new_mail": {
    "comment": "... on the Data Capsule, its subject as E-Mail has it (pet_text.c)",
-   "line": 58
+   "line": 77
   },
   "keynote_words:keynote_new_pet": {
    "comment": "He is late, as ever, and he worked through the night",
-   "line": 8
+   "line": 27
   },
   "keynote_words:keynote_next": {
    "comment": "The map, and who it finds",
-   "line": 18
+   "line": 37
   },
   "keynote_words:keynote_no_room": {
    "comment": "... on the Data Capsule, its subject as E-Mail has it (pet_text.c)",
-   "line": 58
+   "line": 77
   },
   "keynote_words:keynote_one_more": {
    "comment": "One more thing: the Data Capsule",
-   "line": 44
+   "line": 63
   },
   "keynote_words:keynote_pink": {
    "comment": "MegaMan's colours",
-   "line": 23
+   "line": 42
   },
   "keynote_words:keynote_please": {
    "comment": "One more thing: the Data Capsule",
-   "line": 44
+   "line": 63
   },
   "keynote_words:keynote_price": {
    "comment": "One more thing: the Data Capsule",
-   "line": 44
+   "line": 63
   },
   "keynote_words:keynote_rings": {
    "comment": "---- its mail ----",
    "header": "---- its mail: the PET as it rings, MegaMan's words, the capsule's; and where it is not shown, in the Net Square ----",
-   "line": 55
+   "line": 74
   },
   "keynote_words:keynote_slowly": {
    "comment": "Fast forward: an old man crosses the stage, and then he does it again",
-   "line": 13
+   "line": 32
   },
   "keynote_words:keynote_songs": {
-   "comment": "The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems",
-   "line": 32
+   "comment": "The Jukebox, the Emblems: # is how many there are as the show is on",
+   "line": 51
   },
   "keynote_words:keynote_square": {
    "comment": "The Net Square: everybody else's MegaMan",
-   "line": 36
+   "line": 55
   },
   "keynote_words:keynote_subject": {
    "comment": "... on the Data Capsule, its subject as E-Mail has it (pet_text.c)",
-   "line": 58
+   "line": 77
   },
   "keynote_words:keynote_time": {
    "comment": "Fast forward: an old man crosses the stage, and then he does it again",
-   "line": 13
+   "line": 32
   },
   "keynote_words:keynote_virus": {
    "comment": "The Virus Den",
-   "line": 28
+   "line": 47
   },
   "keynote_words:keynote_walking": {
    "comment": "Fast forward: an old man crosses the stage, and then he does it again",
-   "line": 13
+   "line": 32
   },
   "keynote_words:slide_capsule": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_cards": {
-   "line": 74
+   "line": 93
   },
   "keynote_words:slide_colours_where": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_den": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_den_where": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_emblems_where": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_fast": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_night": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_songs_where": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_square": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_square_where": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "keynote_words:slide_thing": {
    "comment": "---- on the screen ----",
-   "line": 63
+   "line": 82
   },
   "lab_text:lab_ask_leave": {
    "header": "B at a page's own place: the question, and its two answers",
@@ -5149,7 +5149,7 @@
      "MegaMan"
     ],
     "stutters": "never",
-    "words_per_box": 5.6
+    "words_per_box": 5.5
    },
    "Lan": {
     "bangs_per_box": 0.06,
@@ -5341,7 +5341,7 @@
      "MegaMan"
     ],
     "stutters": "never",
-    "words_per_box": 5.6
+    "words_per_box": 5.5
    },
    "Dex": {
     "bangs_per_box": 0.07,
@@ -7049,51 +7049,51 @@
   {"container":"options_text:options_lcd3x_note","domain":"Options","file":"src/core/options_text.c","id":"options_text:options_lcd3x_note","line":272,"lines":["options_text:options_lcd3x_note:0"],"speakers":["Screen"],"title":"Options lcd3x note","when":""},
   {"container":"options_text:options_voxel_note","domain":"Options","file":"src/core/options_text.c","id":"options_text:options_voxel_note","line":280,"lines":["options_text:options_voxel_note:0","options_text:options_voxel_note:1"],"speakers":["Screen"],"title":"Options voxel note","when":""},
   {"container":"options_text:options_fullscreen_note","domain":"Options","file":"src/core/options_text.c","id":"options_text:options_fullscreen_note","line":294,"lines":["options_text:options_fullscreen_note:0"],"speakers":["Screen"],"title":"Options fullscreen note","when":""},
-  {"container":"keynote_words:keynote_morning","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_morning","line":8,"lines":["keynote_words:keynote_morning:0"],"speakers":["Dad","Mom"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
-  {"container":"keynote_words:keynote_changes","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_changes","line":9,"lines":["keynote_words:keynote_changes:0"],"speakers":["Dad"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
-  {"container":"keynote_words:keynote_new_pet","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_new_pet","line":10,"lines":["keynote_words:keynote_new_pet:0"],"speakers":["Dad","Chaud"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
-  {"container":"keynote_words:keynote_walking","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_walking","line":13,"lines":["keynote_words:keynote_walking:0"],"speakers":["Dad"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
-  {"container":"keynote_words:keynote_slowly","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_slowly","line":14,"lines":["keynote_words:keynote_slowly:0"],"speakers":["Old man"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
-  {"container":"keynote_words:keynote_time","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_time","line":15,"lines":["keynote_words:keynote_time:0"],"speakers":["Dad","Old man"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
-  {"container":"keynote_words:keynote_next","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_next","line":18,"lines":["keynote_words:keynote_next:0"],"speakers":["Dad"],"title":"The map, and who it finds","when":"The map, and who it finds"},
-  {"container":"keynote_words:keynote_map","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_map","line":19,"lines":["keynote_words:keynote_map:0"],"speakers":["Dad","Mr.Prog"],"title":"The map, and who it finds","when":"The map, and who it finds"},
-  {"container":"keynote_words:keynote_back_row","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_back_row","line":20,"lines":["keynote_words:keynote_back_row:0"],"speakers":["Wily"],"title":"The map, and who it finds","when":"The map, and who it finds"},
-  {"container":"keynote_words:keynote_megaman","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_megaman","line":23,"lines":["keynote_words:keynote_megaman:0"],"speakers":["Dad"],"title":"MegaMan's colours","when":"MegaMan's colours"},
-  {"container":"keynote_words:keynote_blue","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_blue","line":24,"lines":["keynote_words:keynote_blue:0"],"speakers":["MegaMan","Dad"],"title":"MegaMan's colours","when":"MegaMan's colours"},
-  {"container":"keynote_words:keynote_pink","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_pink","line":25,"lines":["keynote_words:keynote_pink:0"],"speakers":["MegaMan","Mayl"],"title":"MegaMan's colours","when":"MegaMan's colours"},
-  {"container":"keynote_words:keynote_virus","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_virus","line":28,"lines":["keynote_words:keynote_virus:0"],"speakers":["Dex","Dad"],"title":"The Virus Den","when":"The Virus Den"},
-  {"container":"keynote_words:keynote_feed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_feed","line":29,"lines":["keynote_words:keynote_feed:0"],"speakers":["Dad","Mayl"],"title":"The Virus Den","when":"The Virus Den"},
-  {"container":"keynote_words:keynote_songs","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_songs","line":32,"lines":["keynote_words:keynote_songs:0"],"speakers":["Dad","Chaud"],"title":"The Jukebox","when":"The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems"},
-  {"container":"keynote_words:keynote_emblems","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_emblems","line":33,"lines":["keynote_words:keynote_emblems:0"],"speakers":["Dad","Yai"],"title":"The Jukebox","when":"The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems"},
-  {"container":"keynote_words:keynote_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_square","line":36,"lines":["keynote_words:keynote_square:0"],"speakers":["Dad"],"title":"The Net Square","when":"The Net Square: everybody else's MegaMan"},
-  {"container":"keynote_words:keynote_everybody","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_everybody","line":37,"lines":["keynote_words:keynote_everybody:0"],"speakers":["MegaMan"],"title":"The Net Square","when":"The Net Square: everybody else's MegaMan"},
-  {"container":"keynote_words:keynote_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_more","line":40,"lines":["keynote_words:keynote_more:0"],"speakers":["Dad"],"title":"What there is no time for","when":"What there is no time for"},
-  {"container":"keynote_words:keynote_bye","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_bye","line":41,"lines":["keynote_words:keynote_bye:0"],"speakers":["Dad"],"title":"What there is no time for","when":"What there is no time for"},
-  {"container":"keynote_words:keynote_one_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_one_more","line":44,"lines":["keynote_words:keynote_one_more:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
-  {"container":"keynote_words:keynote_look_up","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_look_up","line":45,"lines":["keynote_words:keynote_look_up:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
-  {"container":"keynote_words:keynote_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_capsule","line":46,"lines":["keynote_words:keynote_capsule:0"],"speakers":["MegaMan","Dad","Chaud"],"title":"One more thing","when":"One more thing: the Data Capsule"},
-  {"container":"keynote_words:keynote_price","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_price","line":47,"lines":["keynote_words:keynote_price:0"],"speakers":["Dad","Yai"],"title":"One more thing","when":"One more thing: the Data Capsule"},
-  {"container":"keynote_words:keynote_please","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_please","line":48,"lines":["keynote_words:keynote_please:0"],"speakers":["MegaMan","Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
-  {"container":"keynote_words:keynote_homework","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_homework","line":49,"lines":["keynote_words:keynote_homework:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
-  {"container":"keynote_words:keynote_lan","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_lan","line":49,"lines":["keynote_words:keynote_lan:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
-  {"container":"keynote_words:keynote_rings","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_rings","line":55,"lines":["keynote_words:keynote_rings:0"],"speakers":["Narration"],"title":"Keynote rings: its mail","when":"---- its mail ----"},
-  {"container":"keynote_words:keynote_mailed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_mailed","line":56,"lines":["keynote_words:keynote_mailed:0"],"speakers":["MegaMan","Lan"],"title":"Keynote mailed: its mail","when":"---- its mail ----"},
-  {"container":"keynote_words:keynote_new_mail","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_new_mail","line":58,"lines":["keynote_words:keynote_new_mail:0"],"speakers":["Screen"],"title":"Keynote new mail","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
-  {"container":"keynote_words:keynote_subject","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_subject","line":58,"lines":["keynote_words:keynote_subject:0"],"speakers":["Screen"],"title":"Keynote subject","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
-  {"container":"keynote_words:keynote_at_home","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_at_home","line":59,"lines":["keynote_words:keynote_at_home:0"],"speakers":["Screen"],"title":"Keynote at home","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
-  {"container":"keynote_words:keynote_no_room","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_no_room","line":59,"lines":["keynote_words:keynote_no_room:0"],"speakers":["Dad"],"title":"Keynote no room","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
-  {"container":"keynote_words:slide_fast","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_fast","line":64,"lines":["keynote_words:slide_fast:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_colours_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_colours_where","line":65,"lines":["keynote_words:slide_colours_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_den","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_den","line":66,"lines":["keynote_words:slide_den:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_den_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_den_where","line":66,"lines":["keynote_words:slide_den_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_songs_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_songs_where","line":67,"lines":["keynote_words:slide_songs_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_emblems_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_emblems_where","line":68,"lines":["keynote_words:slide_emblems_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_square","line":69,"lines":["keynote_words:slide_square:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_square_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_square_where","line":69,"lines":["keynote_words:slide_square_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_night","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_night","line":70,"lines":["keynote_words:slide_night:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_thing","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_thing","line":70,"lines":["keynote_words:slide_thing:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_capsule","line":71,"lines":["keynote_words:slide_capsule:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
-  {"container":"keynote_words:slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_cards","line":75,"lines":["keynote_words:slide_cards:0.0","keynote_words:slide_cards:0.1","keynote_words:slide_cards:1.0","keynote_words:slide_cards:1.1","keynote_words:slide_cards:2.0","keynote_words:slide_cards:2.1","keynote_words:slide_cards:3.0","keynote_words:slide_cards:3.1","keynote_words:slide_cards:4.0","keynote_words:slide_cards:4.1","keynote_words:slide_cards:5.0","keynote_words:slide_cards:5.1","keynote_words:slide_cards:6.0","keynote_words:slide_cards:6.1"],"speakers":["Screen"],"title":"Slide cards","when":""}
+  {"container":"keynote_words:keynote_morning","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_morning","line":27,"lines":["keynote_words:keynote_morning:0"],"speakers":["Dad","Mom"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
+  {"container":"keynote_words:keynote_changes","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_changes","line":28,"lines":["keynote_words:keynote_changes:0"],"speakers":["Dad"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
+  {"container":"keynote_words:keynote_new_pet","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_new_pet","line":29,"lines":["keynote_words:keynote_new_pet:0"],"speakers":["Dad","Chaud"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
+  {"container":"keynote_words:keynote_walking","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_walking","line":32,"lines":["keynote_words:keynote_walking:0"],"speakers":["Dad"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
+  {"container":"keynote_words:keynote_slowly","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_slowly","line":33,"lines":["keynote_words:keynote_slowly:0"],"speakers":["Old man"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
+  {"container":"keynote_words:keynote_time","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_time","line":34,"lines":["keynote_words:keynote_time:0"],"speakers":["Dad","Old man"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
+  {"container":"keynote_words:keynote_next","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_next","line":37,"lines":["keynote_words:keynote_next:0"],"speakers":["Dad"],"title":"The map, and who it finds","when":"The map, and who it finds"},
+  {"container":"keynote_words:keynote_map","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_map","line":38,"lines":["keynote_words:keynote_map:0"],"speakers":["Dad","Mr.Prog"],"title":"The map, and who it finds","when":"The map, and who it finds"},
+  {"container":"keynote_words:keynote_back_row","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_back_row","line":39,"lines":["keynote_words:keynote_back_row:0"],"speakers":["Wily"],"title":"The map, and who it finds","when":"The map, and who it finds"},
+  {"container":"keynote_words:keynote_megaman","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_megaman","line":42,"lines":["keynote_words:keynote_megaman:0"],"speakers":["Dad"],"title":"MegaMan's colours","when":"MegaMan's colours"},
+  {"container":"keynote_words:keynote_blue","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_blue","line":43,"lines":["keynote_words:keynote_blue:0"],"speakers":["MegaMan","Dad"],"title":"MegaMan's colours","when":"MegaMan's colours"},
+  {"container":"keynote_words:keynote_pink","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_pink","line":44,"lines":["keynote_words:keynote_pink:0"],"speakers":["MegaMan","Mayl"],"title":"MegaMan's colours","when":"MegaMan's colours"},
+  {"container":"keynote_words:keynote_virus","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_virus","line":47,"lines":["keynote_words:keynote_virus:0"],"speakers":["Dex","Dad"],"title":"The Virus Den","when":"The Virus Den"},
+  {"container":"keynote_words:keynote_feed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_feed","line":48,"lines":["keynote_words:keynote_feed:0"],"speakers":["Dad","Mayl"],"title":"The Virus Den","when":"The Virus Den"},
+  {"container":"keynote_words:keynote_songs","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_songs","line":51,"lines":["keynote_words:keynote_songs:0"],"speakers":["Dad","Chaud"],"title":"The Jukebox, the Emblems","when":"The Jukebox, the Emblems: # is how many there are as the show is on"},
+  {"container":"keynote_words:keynote_emblems","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_emblems","line":52,"lines":["keynote_words:keynote_emblems:0"],"speakers":["Dad","Yai"],"title":"The Jukebox, the Emblems","when":"The Jukebox, the Emblems: # is how many there are as the show is on"},
+  {"container":"keynote_words:keynote_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_square","line":55,"lines":["keynote_words:keynote_square:0"],"speakers":["Dad"],"title":"The Net Square","when":"The Net Square: everybody else's MegaMan"},
+  {"container":"keynote_words:keynote_everybody","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_everybody","line":56,"lines":["keynote_words:keynote_everybody:0"],"speakers":["MegaMan"],"title":"The Net Square","when":"The Net Square: everybody else's MegaMan"},
+  {"container":"keynote_words:keynote_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_more","line":59,"lines":["keynote_words:keynote_more:0"],"speakers":["Dad"],"title":"What there is no time for","when":"What there is no time for"},
+  {"container":"keynote_words:keynote_bye","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_bye","line":60,"lines":["keynote_words:keynote_bye:0"],"speakers":["Dad"],"title":"What there is no time for","when":"What there is no time for"},
+  {"container":"keynote_words:keynote_one_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_one_more","line":63,"lines":["keynote_words:keynote_one_more:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_look_up","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_look_up","line":64,"lines":["keynote_words:keynote_look_up:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_capsule","line":65,"lines":["keynote_words:keynote_capsule:0"],"speakers":["MegaMan","Dad","Chaud"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_price","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_price","line":66,"lines":["keynote_words:keynote_price:0"],"speakers":["Dad","Yai"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_please","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_please","line":67,"lines":["keynote_words:keynote_please:0"],"speakers":["MegaMan","Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_homework","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_homework","line":68,"lines":["keynote_words:keynote_homework:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_lan","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_lan","line":68,"lines":["keynote_words:keynote_lan:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_rings","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_rings","line":74,"lines":["keynote_words:keynote_rings:0"],"speakers":["Narration"],"title":"Keynote rings: its mail","when":"---- its mail ----"},
+  {"container":"keynote_words:keynote_mailed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_mailed","line":75,"lines":["keynote_words:keynote_mailed:0"],"speakers":["MegaMan","Lan"],"title":"Keynote mailed: its mail","when":"---- its mail ----"},
+  {"container":"keynote_words:keynote_new_mail","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_new_mail","line":77,"lines":["keynote_words:keynote_new_mail:0"],"speakers":["Screen"],"title":"Keynote new mail","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
+  {"container":"keynote_words:keynote_subject","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_subject","line":77,"lines":["keynote_words:keynote_subject:0"],"speakers":["Screen"],"title":"Keynote subject","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
+  {"container":"keynote_words:keynote_at_home","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_at_home","line":78,"lines":["keynote_words:keynote_at_home:0"],"speakers":["Screen"],"title":"Keynote at home","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
+  {"container":"keynote_words:keynote_no_room","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_no_room","line":78,"lines":["keynote_words:keynote_no_room:0"],"speakers":["Dad"],"title":"Keynote no room","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
+  {"container":"keynote_words:slide_fast","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_fast","line":83,"lines":["keynote_words:slide_fast:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_colours_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_colours_where","line":84,"lines":["keynote_words:slide_colours_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_den","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_den","line":85,"lines":["keynote_words:slide_den:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_den_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_den_where","line":85,"lines":["keynote_words:slide_den_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_songs_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_songs_where","line":86,"lines":["keynote_words:slide_songs_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_emblems_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_emblems_where","line":87,"lines":["keynote_words:slide_emblems_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_square","line":88,"lines":["keynote_words:slide_square:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_square_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_square_where","line":88,"lines":["keynote_words:slide_square_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_night","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_night","line":89,"lines":["keynote_words:slide_night:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_thing","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_thing","line":89,"lines":["keynote_words:slide_thing:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_capsule","line":90,"lines":["keynote_words:slide_capsule:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_cards","line":94,"lines":["keynote_words:slide_cards:0.0","keynote_words:slide_cards:0.1","keynote_words:slide_cards:1.0","keynote_words:slide_cards:1.1","keynote_words:slide_cards:2.0","keynote_words:slide_cards:2.1","keynote_words:slide_cards:3.0","keynote_words:slide_cards:3.1","keynote_words:slide_cards:4.0","keynote_words:slide_cards:4.1","keynote_words:slide_cards:5.0","keynote_words:slide_cards:5.1","keynote_words:slide_cards:6.0","keynote_words:slide_cards:6.1"],"speakers":["Screen"],"title":"Slide cards","when":""}
  ],
  "sweep": [
   {"group":"home","id":"town_lines:central_folk:12.5","ids":["town_lines:central_folk:12.5"],"live":["town_lines:central_folk:12.5"],"status":"cut","text":"Ack! I'm late for the Academy's NetBattle club!|Everyone's hunting for Program Advances!|**Three chips in the right order make a new one!**","why":"3: a bystander explains Program Advances; the gossip stays"},
@@ -8903,64 +8903,64 @@
   {"boxes":[{"pages":[["A WWW-ID"]],"speaker":"Mr.Prog","text":"A WWW-ID"}],"container":"home_courier_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"fragment":true,"id":"home_words:home_courier_words:1","kind":"speech","line":170,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"A WWW-ID","text_hash":"74d37e848e02"},
   {"boxes":[{"pages":[["ASTERLAND HAS"]],"speaker":"Mr.Prog","text":"ASTERLAND HAS "}],"container":"home_courier_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"fragment":true,"id":"home_words:home_courier_words:2","kind":"speech","line":172,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ASTERLAND HAS ","text_hash":"a01238ddce70"},
   {"boxes":[{"pages":[["Brrr! Glad I wore my","thermo shorts!"]],"speaker":"Lan","text":"Brrr! Glad I wore my thermo shorts!"},{"pages":[["What about your","knees,Lan?"]],"speaker":"MegaMan","text":"What about your knees,Lan?"}],"container":"home_snow_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"id":"home_words:home_snow_words:0","kind":"speech","line":179,"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L Brrr! Glad I wore my thermo shorts!|@M What about your knees,Lan?","text_hash":"239d7e647d03"},
-  {"boxes":[{"pages":[["Sorry! I'm late!"]],"speaker":"Dad","text":"Sorry! I'm late!"},{"pages":[["Good morning!"]],"speaker":"Dad","text":"Good morning!"},{"pages":[["...It is","morning,right?"]],"speaker":"Dad","text":"...It is morning,right?"},{"pages":[["It's evening,honey."]],"speaker":"Mom","text":"It's evening,honey."},{"pages":[["Good evening!"]],"speaker":"Dad","text":"Good evening!"}],"container":"keynote_morning","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_morning:0","kind":"speech","line":8,"speaker":"Dad","speakers":["Dad","Mom"],"text":"@D Sorry! I'm late!|@D Good morning!|@D ...It is morning,right?|@O It's evening,honey.|@D Good evening!","text_hash":"094f12cf154d"},
-  {"boxes":[{"pages":[["Today changes","everything!"]],"speaker":"Dad","text":"Today changes everything!"},{"pages":[["Again."]],"speaker":"Dad","text":"Again."}],"container":"keynote_changes","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_changes:0","kind":"speech","line":9,"speaker":"Dad","speakers":["Dad"],"text":"@D Today changes everything!|@D Again.","text_hash":"cf5c7aed7e28"},
-  {"boxes":[{"pages":[["This is PET 27!"]],"speaker":"Dad","text":"This is PET 27!"},{"pages":[["...It looks like PET","26."]],"speaker":"Chaud","text":"...It looks like PET 26."},{"pages":[["It's bluer!"]],"speaker":"Dad","text":"It's bluer!"}],"container":"keynote_new_pet","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_new_pet:0","kind":"speech","line":10,"speaker":"Dad","speakers":["Dad","Chaud"],"text":"@D This is PET 27!|@C ...It looks like PET 26.|@D It's bluer!","text_hash":"6e05f82b82ca"},
-  {"boxes":[{"pages":[["You said walking","takes time."]],"speaker":"Dad","text":"You said walking takes time."}],"container":"keynote_walking","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_walking:0","kind":"speech","line":13,"speaker":"Dad","speakers":["Dad"],"text":"@D You said walking takes time.","text_hash":"bea7febbf711"},
-  {"boxes":[{"pages":[["Don't... mind...","me..."]],"speaker":"Old man","text":"Don't... mind... me..."}],"container":"keynote_slowly","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_slowly:0","kind":"speech","line":14,"speaker":"Old man","speakers":["Old man"],"text":"@J Don't... mind... me...","text_hash":"71abf303b4c1"},
-  {"boxes":[{"pages":[["So we fixed time."]],"speaker":"Dad","text":"So we fixed time."},{"pages":[["Whoooooa!!"]],"speaker":"Old man","text":"Whoooooa!!"},{"pages":[["Never in battle. We","tried."]],"speaker":"Dad","text":"Never in battle. We tried."}],"container":"keynote_time","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_time:0","kind":"speech","line":15,"speaker":"Dad","speakers":["Dad","Old man"],"text":"@D So we fixed time.|@J Whoooooa!!|@D Never in battle. We tried.","text_hash":"25a4fb9a6411"},
-  {"boxes":[{"pages":[["Next is something","nobody has ever","seen."]],"speaker":"Dad","text":"Next is something nobody has ever seen."}],"container":"keynote_next","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_next:0","kind":"speech","line":18,"speaker":"Dad","speakers":["Dad"],"text":"@D Next is something nobody has ever seen.","text_hash":"830c44231413"},
-  {"boxes":[{"pages":[["A map."]],"speaker":"Dad","text":"A map."},{"pages":[["IT SHOWS WHERE","THINGS ARE!!"]],"speaker":"Mr.Prog","text":"IT SHOWS WHERE THINGS ARE!!"},{"pages":[["Look! There's","everybody!"]],"speaker":"Dad","text":"Look! There's everybody!"},{"pages":[["...And who's that in","the back?"]],"speaker":"Dad","text":"...And who's that in the back?"}],"container":"keynote_map","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_map:0","kind":"speech","line":19,"speaker":"Dad","speakers":["Dad","Mr.Prog"],"text":"@D A map.|@P IT SHOWS WHERE THINGS ARE!!|@D Look! There's everybody!|@D ...And who's that in the back?","text_hash":"6771222ddcbf"},
-  {"boxes":[{"pages":[["...Just looking."]],"speaker":"Wily","text":"...Just looking."}],"container":"keynote_back_row","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_back_row:0","kind":"speech","line":20,"speaker":"Wily","speakers":["Wily"],"text":"@W ...Just looking.","text_hash":"e2585ce622d4"},
-  {"boxes":[{"pages":[["You all know","MegaMan."]],"speaker":"Dad","text":"You all know MegaMan."}],"container":"keynote_megaman","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_megaman:0","kind":"speech","line":23,"speaker":"Dad","speakers":["Dad"],"text":"@D You all know MegaMan.","text_hash":"dc5674c30d73"},
-  {"boxes":[{"pages":[["Hi,everybody!"]],"speaker":"MegaMan","text":"Hi,everybody!"},{"pages":[["He's blue."]],"speaker":"Dad","text":"He's blue."},{"pages":[["Not anymore!"]],"speaker":"Dad","text":"Not anymore!"}],"container":"keynote_blue","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_blue:0","kind":"speech","line":24,"speaker":"MegaMan","speakers":["MegaMan","Dad"],"text":"@M Hi,everybody!|@D He's blue.|@D Not anymore!","text_hash":"ceb159870840"},
-  {"boxes":[{"pages":[["...What was wrong","with blue?"]],"speaker":"MegaMan","text":"...What was wrong with blue?"},{"pages":[["Pink looks great on","you!"]],"speaker":"Mayl","text":"Pink looks great on you!"}],"container":"keynote_pink","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_pink:0","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan","Mayl"],"text":"@M ...What was wrong with blue?|@Y Pink looks great on you!","text_hash":"d66abe5879e9"},
-  {"boxes":[{"pages":[["W-W-What's that!?"]],"speaker":"Dex","text":"W-W-What's that!?"},{"pages":[["A virus. It's in","your PET."]],"speaker":"Dad","text":"A virus. It's in your PET."},{"pages":[["WHAT!?"]],"speaker":"Dex","text":"WHAT!?"},{"pages":[["We put it there."]],"speaker":"Dad","text":"We put it there."}],"container":"keynote_virus","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_virus:0","kind":"speech","line":28,"speaker":"Dex","speakers":["Dex","Dad"],"text":"@X W-W-What's that!?|@D A virus. It's in your PET.|@X WHAT!?|@D We put it there.","text_hash":"2c9cf17f71ba"},
-  {"boxes":[{"pages":[["You can feed it!"]],"speaker":"Dad","text":"You can feed it!"},{"pages":[["...Aww!"]],"speaker":"Mayl","text":"...Aww!"}],"container":"keynote_feed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_feed:0","kind":"speech","line":29,"speaker":"Dad","speakers":["Dad","Mayl"],"text":"@D You can feed it!|@Y ...Aww!","text_hash":"53ac8eaabebd"},
-  {"boxes":[{"pages":[["And 1,000 songs in","your pocket!"]],"speaker":"Dad","text":"And 1,000 songs in your pocket!"},{"pages":[["I counted 37."]],"speaker":"Chaud","text":"I counted 37."},{"pages":[["And 37 songs in your","pocket!"]],"speaker":"Dad","text":"And 37 songs in your pocket!"}],"container":"keynote_songs","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_songs:0","kind":"speech","line":32,"speaker":"Dad","speakers":["Dad","Chaud"],"text":"@D And 1,000 songs in your pocket!|@C I counted 37.|@D And 37 songs in your pocket!","text_hash":"85d3db0d620e"},
-  {"boxes":[{"pages":[["And Emblems! 82 of","them!"]],"speaker":"Dad","text":"And Emblems! 82 of them!"},{"pages":[["What do they do?"]],"speaker":"Yai","text":"What do they do?"},{"pages":[["Nothing!"]],"speaker":"Dad","text":"Nothing!"},{"pages":[["I want them all!!"]],"speaker":"Yai","text":"I want them all!!"}],"container":"keynote_emblems","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_emblems:0","kind":"speech","line":33,"speaker":"Dad","speakers":["Dad","Yai"],"text":"@D And Emblems! 82 of them!|@A What do they do?|@D Nothing!|@A I want them all!!","text_hash":"4d74c623cf16"},
-  {"boxes":[{"pages":[["Now meet everybody","else's MegaMan!"]],"speaker":"Dad","text":"Now meet everybody else's MegaMan!"}],"container":"keynote_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_square:0","kind":"speech","line":36,"speaker":"Dad","speakers":["Dad"],"text":"@D Now meet everybody else's MegaMan!","text_hash":"8bbe563e70ac"},
-  {"boxes":[{"pages":[["I'm MegaMan!"]],"speaker":"MegaMan","text":"I'm MegaMan!"},{"pages":[["No,I am!"]],"speaker":"MegaMan","text":"No,I am!"},{"pages":[["Me,too!"]],"speaker":"MegaMan","text":"Me,too!"},{"pages":[["...I need to sit","down."]],"speaker":"MegaMan","text":"...I need to sit down."}],"container":"keynote_everybody","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":["long-speech"],"id":"keynote_words:keynote_everybody:0","kind":"speech","line":37,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M I'm MegaMan!|@M No,I am!|@M Me,too!|@M ...I need to sit down.","text_hash":"a5e3c32fbfbb"},
-  {"boxes":[{"pages":[["There's so much","more!"]],"speaker":"Dad","text":"There's so much more!"},{"pages":[["But it's late. Look","faster!"]],"speaker":"Dad","text":"But it's late. Look faster!"}],"container":"keynote_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_more:0","kind":"speech","line":40,"speaker":"Dad","speakers":["Dad"],"text":"@D There's so much more!|@D But it's late. Look faster!","text_hash":"adb4ba394ece"},
-  {"boxes":[{"pages":[["Oh,and we kept the","jack."]],"speaker":"Dad","text":"Oh,and we kept the jack."},{"pages":[["That's all! Good","night!"]],"speaker":"Dad","text":"That's all! Good night!"}],"container":"keynote_bye","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_bye:0","kind":"speech","line":41,"speaker":"Dad","speakers":["Dad"],"text":"@D Oh,and we kept the jack.|@D That's all! Good night!","text_hash":"59dc9d8b1abc"},
-  {"boxes":[{"pages":[["...One more thing."]],"speaker":"Dad","text":"...One more thing."}],"container":"keynote_one_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_one_more:0","kind":"speech","line":44,"speaker":"Dad","speakers":["Dad"],"text":"@D ...One more thing.","text_hash":"74ba93c46184"},
-  {"boxes":[{"pages":[["It's small. It's","round."]],"speaker":"Dad","text":"It's small. It's round."},{"pages":[["Look up!"]],"speaker":"Dad","text":"Look up!"}],"container":"keynote_look_up","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_look_up:0","kind":"speech","line":45,"speaker":"Dad","speakers":["Dad"],"text":"@D It's small. It's round.|@D Look up!","text_hash":"bd822547650b"},
-  {"boxes":[{"pages":[["Whoa! What is it?"]],"speaker":"MegaMan","text":"Whoa! What is it?"},{"pages":[["The Data Capsule!"]],"speaker":"Dad","text":"The Data Capsule!"},{"pages":[["It tells you what's","new."]],"speaker":"Dad","text":"It tells you what's new."},{"pages":[["And it plays your","songs."]],"speaker":"Dad","text":"And it plays your songs."},{"pages":[["...It's a box."]],"speaker":"Chaud","text":"...It's a box."},{"pages":[["It's a round box!"]],"speaker":"Dad","text":"It's a round box!"}],"container":"keynote_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_capsule:0","kind":"speech","line":46,"speaker":"MegaMan","speakers":["MegaMan","Dad","Chaud"],"text":"@M Whoa! What is it?|@D The Data Capsule!|@D It tells you what's new.|@D And it plays your songs.|@C ...It's a box.|@D It's a round box!","text_hash":"21e92f77e9d5"},
-  {"boxes":[{"pages":[["What would you pay","for this?"]],"speaker":"Dad","text":"What would you pay for this?"},{"pages":[["Everything!!"]],"speaker":"Yai","text":"Everything!!"},{"pages":[["It's free!"]],"speaker":"Dad","text":"It's free!"},{"pages":[["I'll take ten!!"]],"speaker":"Yai","text":"I'll take ten!!"},{"pages":[["It's already on your","PET."]],"speaker":"Dad","text":"It's already on your PET."},{"pages":[["We didn't ask."]],"speaker":"Dad","text":"We didn't ask."}],"container":"keynote_price","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_price:0","kind":"speech","line":47,"speaker":"Dad","speakers":["Dad","Yai"],"text":"@D What would you pay for this?|@A Everything!!|@D It's free!|@A I'll take ten!!|@D It's already on your PET.|@D We didn't ask.","text_hash":"f9d32214527c"},
-  {"boxes":[{"pages":[["Can I be blue again?"]],"speaker":"MegaMan","text":"Can I be blue again?"},{"pages":[["Coming later this","year!"]],"speaker":"Dad","text":"Coming later this year!"}],"container":"keynote_please","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_please:0","kind":"speech","line":48,"speaker":"MegaMan","speakers":["MegaMan","Dad"],"text":"@M Can I be blue again?|@D Coming later this year!","text_hash":"34d119628d33"},
-  {"boxes":[{"pages":[["...Oh,and Lan?"]],"speaker":"Dad","text":"...Oh,and Lan?"}],"container":"keynote_lan","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_lan:0","kind":"speech","line":49,"speaker":"Dad","speakers":["Dad"],"text":"@D ...Oh,and Lan?","text_hash":"861c7fc93035"},
-  {"boxes":[{"pages":[["Homework."]],"speaker":"Dad","text":"Homework."}],"container":"keynote_homework","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_homework:0","kind":"speech","line":49,"speaker":"Dad","speakers":["Dad"],"text":"@D Homework.","text_hash":"7087f5e52d4c"},
-  {"boxes":[{"pages":[["*beep beep!*"]],"speaker":"Narration","text":"*beep beep!*"}],"container":"keynote_rings","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_rings:0","kind":"speech","line":55,"speaker":"Narration","speakers":["Narration"],"text":"*beep beep!*","text_hash":"701b252201f9"},
-  {"boxes":[{"pages":[["Lan,you've got mail!"]],"speaker":"MegaMan","text":"Lan,you've got mail!"},{"pages":[["From who?"]],"speaker":"Lan","text":"From who?"},{"pages":[["SciLab! It's a","video!"]],"speaker":"MegaMan","text":"SciLab! It's a video!"}],"container":"keynote_mailed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_mailed:0","kind":"speech","line":56,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan,you've got mail!|@L From who?|@M SciLab! It's a video!","text_hash":"79fe540eb896"},
-  {"boxes":[{"pages":[["NEW MAIL"]],"speaker":"Screen","text":"NEW MAIL"}],"container":"keynote_new_mail","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_new_mail:0","kind":"screen","line":58,"speaker":"Screen","speakers":["Screen"],"text":"NEW MAIL","text_hash":"5ba134f47059"},
-  {"boxes":[{"pages":[["The new PET"]],"speaker":"Screen","text":"The new PET"}],"container":"keynote_subject","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_subject:0","kind":"screen","line":58,"speaker":"Screen","speakers":["Screen"],"text":"The new PET","text_hash":"8cffde16b286"},
-  {"boxes":[{"pages":[["Watch it back home"]],"speaker":"Screen","text":"Watch it back home"}],"container":"keynote_at_home","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_at_home:0","kind":"screen","line":59,"speaker":"Screen","speakers":["Screen"],"text":"Watch it back home","text_hash":"f1abc9c177df"},
-  {"boxes":[{"pages":[["Not enough memory"]],"speaker":"Dad","text":"Not enough memory"}],"container":"keynote_no_room","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"fragment":true,"id":"keynote_words:keynote_no_room:0","kind":"speech","line":59,"speaker":"Dad","speakers":["Dad"],"text":"Not enough memory","text_hash":"facd4c2d5bdc"},
-  {"boxes":[{"pages":[["FAST FORWARD"]],"speaker":"Screen","text":"FAST FORWARD"}],"container":"slide_fast","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_fast:0","kind":"screen","line":64,"speaker":"Screen","speakers":["Screen"],"text":"FAST FORWARD","text_hash":"8c31d50bc219"},
-  {"boxes":[{"pages":[["PET > COLOURS"]],"speaker":"Screen","text":"PET > COLOURS"}],"container":"slide_colours_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_colours_where:0","kind":"screen","line":65,"speaker":"Screen","speakers":["Screen"],"text":"PET > COLOURS","text_hash":"8346cc938fa4"},
-  {"boxes":[{"pages":[["VIRUS DEN"]],"speaker":"Screen","text":"VIRUS DEN"}],"container":"slide_den","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_den:0","kind":"screen","line":66,"speaker":"Screen","speakers":["Screen"],"text":"VIRUS DEN","text_hash":"714ad7441e9f"},
-  {"boxes":[{"pages":[["LAN'S HP > BLUE RING"]],"speaker":"Screen","text":"LAN'S HP > BLUE RING"}],"container":"slide_den_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_den_where:0","kind":"screen","line":66,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP > BLUE RING","text_hash":"aa652134e42f"},
-  {"boxes":[{"pages":[["KEYITEM > JUKEBOX"]],"speaker":"Screen","text":"KEYITEM > JUKEBOX"}],"container":"slide_songs_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_songs_where:0","kind":"screen","line":67,"speaker":"Screen","speakers":["Screen"],"text":"KEYITEM > JUKEBOX","text_hash":"f06d84a92785"},
-  {"boxes":[{"pages":[["PET > NAVI LOG"]],"speaker":"Screen","text":"PET > NAVI LOG"}],"container":"slide_emblems_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_emblems_where:0","kind":"screen","line":68,"speaker":"Screen","speakers":["Screen"],"text":"PET > NAVI LOG","text_hash":"00d458f5a270"},
-  {"boxes":[{"pages":[["NET SQUARE"]],"speaker":"Screen","text":"NET SQUARE"}],"container":"slide_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_square:0","kind":"screen","line":69,"speaker":"Screen","speakers":["Screen"],"text":"NET SQUARE","text_hash":"f36051372d4b"},
-  {"boxes":[{"pages":[["LAN'S HP > GATE"]],"speaker":"Screen","text":"LAN'S HP > GATE"}],"container":"slide_square_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_square_where:0","kind":"screen","line":69,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP > GATE","text_hash":"52f6c3028a82"},
-  {"boxes":[{"pages":[["night!"]],"speaker":"Screen","text":"night!"}],"container":"slide_night","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"fragment":true,"id":"keynote_words:slide_night:0","kind":"screen","line":70,"speaker":"Screen","speakers":["Screen"],"text":"night!","text_hash":"3296949cd209"},
-  {"boxes":[{"pages":[["One more thing..."]],"speaker":"Screen","text":"One more thing..."}],"container":"slide_thing","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_thing:0","kind":"screen","line":70,"speaker":"Screen","speakers":["Screen"],"text":"One more thing...","text_hash":"86fb393d7f09"},
-  {"boxes":[{"pages":[["DATA CAPSULE"]],"speaker":"Screen","text":"DATA CAPSULE"}],"container":"slide_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_capsule:0","kind":"screen","line":71,"speaker":"Screen","speakers":["Screen"],"text":"DATA CAPSULE","text_hash":"1ccb1121af0e"},
-  {"boxes":[{"pages":[["ALWAYS RUN"]],"speaker":"Screen","text":"ALWAYS RUN"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:0.0","kind":"screen","line":75,"speaker":"Screen","speakers":["Screen"],"text":"ALWAYS RUN","text_hash":"676f577f99d3"},
-  {"boxes":[{"pages":[["OPTIONS > RUN"]],"speaker":"Screen","text":"OPTIONS > RUN"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:0.1","kind":"screen","line":75,"speaker":"Screen","speakers":["Screen"],"text":"OPTIONS > RUN","text_hash":"aae016c37091"},
-  {"boxes":[{"pages":[["A REACHES FAR"]],"speaker":"Screen","text":"A REACHES FAR"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:1.0","kind":"screen","line":76,"speaker":"Screen","speakers":["Screen"],"text":"A REACHES FAR","text_hash":"be14be714657"},
-  {"boxes":[{"pages":[["OPTIONS > A'S REACH"]],"speaker":"Screen","text":"OPTIONS > A'S REACH"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:1.1","kind":"screen","line":76,"speaker":"Screen","speakers":["Screen"],"text":"OPTIONS > A'S REACH","text_hash":"bdedbf808fa3"},
-  {"boxes":[{"pages":[["QUIT ANYWHERE"]],"speaker":"Screen","text":"QUIT ANYWHERE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:2.0","kind":"screen","line":77,"speaker":"Screen","speakers":["Screen"],"text":"QUIT ANYWHERE","text_hash":"13099f345ec1"},
-  {"boxes":[{"pages":[["IT IS SAVED"]],"speaker":"Screen","text":"IT IS SAVED"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:2.1","kind":"screen","line":77,"speaker":"Screen","speakers":["Screen"],"text":"IT IS SAVED","text_hash":"b7941d50d105"},
-  {"boxes":[{"pages":[["THREE RUNS"]],"speaker":"Screen","text":"THREE RUNS"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:3.0","kind":"screen","line":78,"speaker":"Screen","speakers":["Screen"],"text":"THREE RUNS","text_hash":"ecc6e6c378d3"},
-  {"boxes":[{"pages":[["TITLE > RUNS"]],"speaker":"Screen","text":"TITLE > RUNS"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:3.1","kind":"screen","line":78,"speaker":"Screen","speakers":["Screen"],"text":"TITLE > RUNS","text_hash":"b878f14825ae"},
-  {"boxes":[{"pages":[["CHIP ARCHIVE"]],"speaker":"Screen","text":"CHIP ARCHIVE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:4.0","kind":"screen","line":79,"speaker":"Screen","speakers":["Screen"],"text":"CHIP ARCHIVE","text_hash":"d1df9727d9bb"},
-  {"boxes":[{"pages":[["LAN'S HP"]],"speaker":"Screen","text":"LAN'S HP"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:4.1","kind":"screen","line":79,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP","text_hash":"d305f38eb09b"},
-  {"boxes":[{"pages":[["BATTLE LAB"]],"speaker":"Screen","text":"BATTLE LAB"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:5.0","kind":"screen","line":80,"speaker":"Screen","speakers":["Screen"],"text":"BATTLE LAB","text_hash":"630dc8c3857a"},
-  {"boxes":[{"pages":[["LAN'S HP"]],"speaker":"Screen","text":"LAN'S HP"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:5.1","kind":"screen","line":80,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP","text_hash":"d305f38eb09b"},
-  {"boxes":[{"pages":[["THE JACK"]],"speaker":"Screen","text":"THE JACK"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:6.0","kind":"screen","line":81,"speaker":"Screen","speakers":["Screen"],"text":"THE JACK","text_hash":"9012ddddc8d4"},
-  {"boxes":[{"pages":[["STILL HERE"]],"speaker":"Screen","text":"STILL HERE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:6.1","kind":"screen","line":81,"speaker":"Screen","speakers":["Screen"],"text":"STILL HERE","text_hash":"a056a79e831c"},
+  {"boxes":[{"pages":[["Sorry! I'm late!"]],"speaker":"Dad","text":"Sorry! I'm late!"},{"pages":[["Good morning!"]],"speaker":"Dad","text":"Good morning!"},{"pages":[["...It is","morning,right?"]],"speaker":"Dad","text":"...It is morning,right?"},{"pages":[["It's evening,honey."]],"speaker":"Mom","text":"It's evening,honey."},{"pages":[["Good evening!"]],"speaker":"Dad","text":"Good evening!"}],"container":"keynote_morning","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_morning:0","kind":"speech","line":27,"speaker":"Dad","speakers":["Dad","Mom"],"text":"@D Sorry! I'm late!|@D Good morning!|@D ...It is morning,right?|@O It's evening,honey.|@D Good evening!","text_hash":"094f12cf154d"},
+  {"boxes":[{"pages":[["Today changes","everything!"]],"speaker":"Dad","text":"Today changes everything!"},{"pages":[["Again."]],"speaker":"Dad","text":"Again."}],"container":"keynote_changes","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_changes:0","kind":"speech","line":28,"speaker":"Dad","speakers":["Dad"],"text":"@D Today changes everything!|@D Again.","text_hash":"cf5c7aed7e28"},
+  {"boxes":[{"pages":[["This is PET 27!"]],"speaker":"Dad","text":"This is PET 27!"},{"pages":[["...It looks like PET","26."]],"speaker":"Chaud","text":"...It looks like PET 26."},{"pages":[["It's bluer!"]],"speaker":"Dad","text":"It's bluer!"}],"container":"keynote_new_pet","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_new_pet:0","kind":"speech","line":29,"speaker":"Dad","speakers":["Dad","Chaud"],"text":"@D This is PET 27!|@C ...It looks like PET 26.|@D It's bluer!","text_hash":"6e05f82b82ca"},
+  {"boxes":[{"pages":[["You said walking","takes time."]],"speaker":"Dad","text":"You said walking takes time."}],"container":"keynote_walking","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_walking:0","kind":"speech","line":32,"speaker":"Dad","speakers":["Dad"],"text":"@D You said walking takes time.","text_hash":"bea7febbf711"},
+  {"boxes":[{"pages":[["Don't... mind...","me..."]],"speaker":"Old man","text":"Don't... mind... me..."}],"container":"keynote_slowly","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_slowly:0","kind":"speech","line":33,"speaker":"Old man","speakers":["Old man"],"text":"@J Don't... mind... me...","text_hash":"71abf303b4c1"},
+  {"boxes":[{"pages":[["So we fixed time."]],"speaker":"Dad","text":"So we fixed time."},{"pages":[["Whoooooa!!"]],"speaker":"Old man","text":"Whoooooa!!"},{"pages":[["Never in battle. We","tried."]],"speaker":"Dad","text":"Never in battle. We tried."}],"container":"keynote_time","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_time:0","kind":"speech","line":34,"speaker":"Dad","speakers":["Dad","Old man"],"text":"@D So we fixed time.|@J Whoooooa!!|@D Never in battle. We tried.","text_hash":"25a4fb9a6411"},
+  {"boxes":[{"pages":[["Next is something","nobody has ever","seen."]],"speaker":"Dad","text":"Next is something nobody has ever seen."}],"container":"keynote_next","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_next:0","kind":"speech","line":37,"speaker":"Dad","speakers":["Dad"],"text":"@D Next is something nobody has ever seen.","text_hash":"830c44231413"},
+  {"boxes":[{"pages":[["A map."]],"speaker":"Dad","text":"A map."},{"pages":[["IT SHOWS WHERE","THINGS ARE!!"]],"speaker":"Mr.Prog","text":"IT SHOWS WHERE THINGS ARE!!"},{"pages":[["Look! There's","everybody!"]],"speaker":"Dad","text":"Look! There's everybody!"},{"pages":[["...And who's that in","the back?"]],"speaker":"Dad","text":"...And who's that in the back?"}],"container":"keynote_map","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_map:0","kind":"speech","line":38,"speaker":"Dad","speakers":["Dad","Mr.Prog"],"text":"@D A map.|@P IT SHOWS WHERE THINGS ARE!!|@D Look! There's everybody!|@D ...And who's that in the back?","text_hash":"6771222ddcbf"},
+  {"boxes":[{"pages":[["...Just looking."]],"speaker":"Wily","text":"...Just looking."}],"container":"keynote_back_row","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_back_row:0","kind":"speech","line":39,"speaker":"Wily","speakers":["Wily"],"text":"@W ...Just looking.","text_hash":"e2585ce622d4"},
+  {"boxes":[{"pages":[["You all know","MegaMan."]],"speaker":"Dad","text":"You all know MegaMan."}],"container":"keynote_megaman","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_megaman:0","kind":"speech","line":42,"speaker":"Dad","speakers":["Dad"],"text":"@D You all know MegaMan.","text_hash":"dc5674c30d73"},
+  {"boxes":[{"pages":[["Hi,everybody!"]],"speaker":"MegaMan","text":"Hi,everybody!"},{"pages":[["He's blue."]],"speaker":"Dad","text":"He's blue."},{"pages":[["Not anymore!"]],"speaker":"Dad","text":"Not anymore!"}],"container":"keynote_blue","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_blue:0","kind":"speech","line":43,"speaker":"MegaMan","speakers":["MegaMan","Dad"],"text":"@M Hi,everybody!|@D He's blue.|@D Not anymore!","text_hash":"ceb159870840"},
+  {"boxes":[{"pages":[["...What was wrong","with blue?"]],"speaker":"MegaMan","text":"...What was wrong with blue?"},{"pages":[["Pink looks great on","you!"]],"speaker":"Mayl","text":"Pink looks great on you!"}],"container":"keynote_pink","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_pink:0","kind":"speech","line":44,"speaker":"MegaMan","speakers":["MegaMan","Mayl"],"text":"@M ...What was wrong with blue?|@Y Pink looks great on you!","text_hash":"d66abe5879e9"},
+  {"boxes":[{"pages":[["W-W-What's that!?"]],"speaker":"Dex","text":"W-W-What's that!?"},{"pages":[["A virus. It's in","your PET."]],"speaker":"Dad","text":"A virus. It's in your PET."},{"pages":[["WHAT!?"]],"speaker":"Dex","text":"WHAT!?"},{"pages":[["We put it there."]],"speaker":"Dad","text":"We put it there."}],"container":"keynote_virus","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_virus:0","kind":"speech","line":47,"speaker":"Dex","speakers":["Dex","Dad"],"text":"@X W-W-What's that!?|@D A virus. It's in your PET.|@X WHAT!?|@D We put it there.","text_hash":"2c9cf17f71ba"},
+  {"boxes":[{"pages":[["You can feed it!"]],"speaker":"Dad","text":"You can feed it!"},{"pages":[["...Aww!"]],"speaker":"Mayl","text":"...Aww!"}],"container":"keynote_feed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_feed:0","kind":"speech","line":48,"speaker":"Dad","speakers":["Dad","Mayl"],"text":"@D You can feed it!|@Y ...Aww!","text_hash":"53ac8eaabebd"},
+  {"boxes":[{"pages":[["And 1,000 songs in","your pocket!"]],"speaker":"Dad","text":"And 1,000 songs in your pocket!"},{"pages":[["I counted #."]],"speaker":"Chaud","text":"I counted #."},{"pages":[["And # songs in your","pocket!"]],"speaker":"Dad","text":"And # songs in your pocket!"}],"container":"keynote_songs","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_songs:0","kind":"speech","line":51,"speaker":"Dad","speakers":["Dad","Chaud"],"text":"@D And 1,000 songs in your pocket!|@C I counted #.|@D And # songs in your pocket!","text_hash":"96705cb975d1"},
+  {"boxes":[{"pages":[["And Emblems! # of","them!"]],"speaker":"Dad","text":"And Emblems! # of them!"},{"pages":[["What do they do?"]],"speaker":"Yai","text":"What do they do?"},{"pages":[["Nothing!"]],"speaker":"Dad","text":"Nothing!"},{"pages":[["I want them all!!"]],"speaker":"Yai","text":"I want them all!!"}],"container":"keynote_emblems","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_emblems:0","kind":"speech","line":52,"speaker":"Dad","speakers":["Dad","Yai"],"text":"@D And Emblems! # of them!|@A What do they do?|@D Nothing!|@A I want them all!!","text_hash":"907a1021563c"},
+  {"boxes":[{"pages":[["Now meet everybody","else's MegaMan!"]],"speaker":"Dad","text":"Now meet everybody else's MegaMan!"}],"container":"keynote_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_square:0","kind":"speech","line":55,"speaker":"Dad","speakers":["Dad"],"text":"@D Now meet everybody else's MegaMan!","text_hash":"8bbe563e70ac"},
+  {"boxes":[{"pages":[["I'm MegaMan!"]],"speaker":"MegaMan","text":"I'm MegaMan!"},{"pages":[["No,I am!"]],"speaker":"MegaMan","text":"No,I am!"},{"pages":[["Me,too!"]],"speaker":"MegaMan","text":"Me,too!"},{"pages":[["...I need to sit","down."]],"speaker":"MegaMan","text":"...I need to sit down."}],"container":"keynote_everybody","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":["long-speech"],"id":"keynote_words:keynote_everybody:0","kind":"speech","line":56,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M I'm MegaMan!|@M No,I am!|@M Me,too!|@M ...I need to sit down.","text_hash":"a5e3c32fbfbb"},
+  {"boxes":[{"pages":[["There's so much","more!"]],"speaker":"Dad","text":"There's so much more!"},{"pages":[["But it's late. Look","faster!"]],"speaker":"Dad","text":"But it's late. Look faster!"}],"container":"keynote_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_more:0","kind":"speech","line":59,"speaker":"Dad","speakers":["Dad"],"text":"@D There's so much more!|@D But it's late. Look faster!","text_hash":"adb4ba394ece"},
+  {"boxes":[{"pages":[["Oh,and we kept the","jack."]],"speaker":"Dad","text":"Oh,and we kept the jack."},{"pages":[["That's all! Good","night!"]],"speaker":"Dad","text":"That's all! Good night!"}],"container":"keynote_bye","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_bye:0","kind":"speech","line":60,"speaker":"Dad","speakers":["Dad"],"text":"@D Oh,and we kept the jack.|@D That's all! Good night!","text_hash":"59dc9d8b1abc"},
+  {"boxes":[{"pages":[["...One more thing."]],"speaker":"Dad","text":"...One more thing."}],"container":"keynote_one_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_one_more:0","kind":"speech","line":63,"speaker":"Dad","speakers":["Dad"],"text":"@D ...One more thing.","text_hash":"74ba93c46184"},
+  {"boxes":[{"pages":[["It's small. It's","round."]],"speaker":"Dad","text":"It's small. It's round."},{"pages":[["Look up!"]],"speaker":"Dad","text":"Look up!"}],"container":"keynote_look_up","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_look_up:0","kind":"speech","line":64,"speaker":"Dad","speakers":["Dad"],"text":"@D It's small. It's round.|@D Look up!","text_hash":"bd822547650b"},
+  {"boxes":[{"pages":[["Whoa! What is it?"]],"speaker":"MegaMan","text":"Whoa! What is it?"},{"pages":[["The Data Capsule!"]],"speaker":"Dad","text":"The Data Capsule!"},{"pages":[["It tells you what's","new."]],"speaker":"Dad","text":"It tells you what's new."},{"pages":[["And it plays your","songs."]],"speaker":"Dad","text":"And it plays your songs."},{"pages":[["...It's a box."]],"speaker":"Chaud","text":"...It's a box."},{"pages":[["It's a round box!"]],"speaker":"Dad","text":"It's a round box!"}],"container":"keynote_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_capsule:0","kind":"speech","line":65,"speaker":"MegaMan","speakers":["MegaMan","Dad","Chaud"],"text":"@M Whoa! What is it?|@D The Data Capsule!|@D It tells you what's new.|@D And it plays your songs.|@C ...It's a box.|@D It's a round box!","text_hash":"21e92f77e9d5"},
+  {"boxes":[{"pages":[["What would you pay","for this?"]],"speaker":"Dad","text":"What would you pay for this?"},{"pages":[["Everything!!"]],"speaker":"Yai","text":"Everything!!"},{"pages":[["It's free!"]],"speaker":"Dad","text":"It's free!"},{"pages":[["I'll take ten!!"]],"speaker":"Yai","text":"I'll take ten!!"},{"pages":[["It's already on your","PET."]],"speaker":"Dad","text":"It's already on your PET."},{"pages":[["We didn't ask."]],"speaker":"Dad","text":"We didn't ask."}],"container":"keynote_price","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_price:0","kind":"speech","line":66,"speaker":"Dad","speakers":["Dad","Yai"],"text":"@D What would you pay for this?|@A Everything!!|@D It's free!|@A I'll take ten!!|@D It's already on your PET.|@D We didn't ask.","text_hash":"f9d32214527c"},
+  {"boxes":[{"pages":[["Can I be blue again?"]],"speaker":"MegaMan","text":"Can I be blue again?"},{"pages":[["Coming later this","year!"]],"speaker":"Dad","text":"Coming later this year!"}],"container":"keynote_please","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_please:0","kind":"speech","line":67,"speaker":"MegaMan","speakers":["MegaMan","Dad"],"text":"@M Can I be blue again?|@D Coming later this year!","text_hash":"34d119628d33"},
+  {"boxes":[{"pages":[["...Oh,and Lan?"]],"speaker":"Dad","text":"...Oh,and Lan?"}],"container":"keynote_lan","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_lan:0","kind":"speech","line":68,"speaker":"Dad","speakers":["Dad"],"text":"@D ...Oh,and Lan?","text_hash":"861c7fc93035"},
+  {"boxes":[{"pages":[["Homework."]],"speaker":"Dad","text":"Homework."}],"container":"keynote_homework","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_homework:0","kind":"speech","line":68,"speaker":"Dad","speakers":["Dad"],"text":"@D Homework.","text_hash":"7087f5e52d4c"},
+  {"boxes":[{"pages":[["*beep beep!*"]],"speaker":"Narration","text":"*beep beep!*"}],"container":"keynote_rings","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_rings:0","kind":"speech","line":74,"speaker":"Narration","speakers":["Narration"],"text":"*beep beep!*","text_hash":"701b252201f9"},
+  {"boxes":[{"pages":[["Lan,you've got mail!"]],"speaker":"MegaMan","text":"Lan,you've got mail!"},{"pages":[["From who?"]],"speaker":"Lan","text":"From who?"},{"pages":[["SciLab! It's a","video!"]],"speaker":"MegaMan","text":"SciLab! It's a video!"}],"container":"keynote_mailed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_mailed:0","kind":"speech","line":75,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan,you've got mail!|@L From who?|@M SciLab! It's a video!","text_hash":"79fe540eb896"},
+  {"boxes":[{"pages":[["NEW MAIL"]],"speaker":"Screen","text":"NEW MAIL"}],"container":"keynote_new_mail","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_new_mail:0","kind":"screen","line":77,"speaker":"Screen","speakers":["Screen"],"text":"NEW MAIL","text_hash":"5ba134f47059"},
+  {"boxes":[{"pages":[["The new PET"]],"speaker":"Screen","text":"The new PET"}],"container":"keynote_subject","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_subject:0","kind":"screen","line":77,"speaker":"Screen","speakers":["Screen"],"text":"The new PET","text_hash":"8cffde16b286"},
+  {"boxes":[{"pages":[["Watch it back home"]],"speaker":"Screen","text":"Watch it back home"}],"container":"keynote_at_home","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_at_home:0","kind":"screen","line":78,"speaker":"Screen","speakers":["Screen"],"text":"Watch it back home","text_hash":"f1abc9c177df"},
+  {"boxes":[{"pages":[["Not enough memory"]],"speaker":"Dad","text":"Not enough memory"}],"container":"keynote_no_room","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"fragment":true,"id":"keynote_words:keynote_no_room:0","kind":"speech","line":78,"speaker":"Dad","speakers":["Dad"],"text":"Not enough memory","text_hash":"facd4c2d5bdc"},
+  {"boxes":[{"pages":[["FAST FORWARD"]],"speaker":"Screen","text":"FAST FORWARD"}],"container":"slide_fast","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_fast:0","kind":"screen","line":83,"speaker":"Screen","speakers":["Screen"],"text":"FAST FORWARD","text_hash":"8c31d50bc219"},
+  {"boxes":[{"pages":[["PET > COLOURS"]],"speaker":"Screen","text":"PET > COLOURS"}],"container":"slide_colours_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_colours_where:0","kind":"screen","line":84,"speaker":"Screen","speakers":["Screen"],"text":"PET > COLOURS","text_hash":"8346cc938fa4"},
+  {"boxes":[{"pages":[["VIRUS DEN"]],"speaker":"Screen","text":"VIRUS DEN"}],"container":"slide_den","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_den:0","kind":"screen","line":85,"speaker":"Screen","speakers":["Screen"],"text":"VIRUS DEN","text_hash":"714ad7441e9f"},
+  {"boxes":[{"pages":[["LAN'S HP > BLUE RING"]],"speaker":"Screen","text":"LAN'S HP > BLUE RING"}],"container":"slide_den_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_den_where:0","kind":"screen","line":85,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP > BLUE RING","text_hash":"aa652134e42f"},
+  {"boxes":[{"pages":[["KEYITEM > JUKEBOX"]],"speaker":"Screen","text":"KEYITEM > JUKEBOX"}],"container":"slide_songs_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_songs_where:0","kind":"screen","line":86,"speaker":"Screen","speakers":["Screen"],"text":"KEYITEM > JUKEBOX","text_hash":"f06d84a92785"},
+  {"boxes":[{"pages":[["PET > NAVI LOG"]],"speaker":"Screen","text":"PET > NAVI LOG"}],"container":"slide_emblems_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_emblems_where:0","kind":"screen","line":87,"speaker":"Screen","speakers":["Screen"],"text":"PET > NAVI LOG","text_hash":"00d458f5a270"},
+  {"boxes":[{"pages":[["NET SQUARE"]],"speaker":"Screen","text":"NET SQUARE"}],"container":"slide_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_square:0","kind":"screen","line":88,"speaker":"Screen","speakers":["Screen"],"text":"NET SQUARE","text_hash":"f36051372d4b"},
+  {"boxes":[{"pages":[["LAN'S HP > GATE"]],"speaker":"Screen","text":"LAN'S HP > GATE"}],"container":"slide_square_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_square_where:0","kind":"screen","line":88,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP > GATE","text_hash":"52f6c3028a82"},
+  {"boxes":[{"pages":[["night!"]],"speaker":"Screen","text":"night!"}],"container":"slide_night","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"fragment":true,"id":"keynote_words:slide_night:0","kind":"screen","line":89,"speaker":"Screen","speakers":["Screen"],"text":"night!","text_hash":"3296949cd209"},
+  {"boxes":[{"pages":[["One more thing..."]],"speaker":"Screen","text":"One more thing..."}],"container":"slide_thing","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_thing:0","kind":"screen","line":89,"speaker":"Screen","speakers":["Screen"],"text":"One more thing...","text_hash":"86fb393d7f09"},
+  {"boxes":[{"pages":[["DATA CAPSULE"]],"speaker":"Screen","text":"DATA CAPSULE"}],"container":"slide_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_capsule:0","kind":"screen","line":90,"speaker":"Screen","speakers":["Screen"],"text":"DATA CAPSULE","text_hash":"1ccb1121af0e"},
+  {"boxes":[{"pages":[["ALWAYS RUN"]],"speaker":"Screen","text":"ALWAYS RUN"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:0.0","kind":"screen","line":94,"speaker":"Screen","speakers":["Screen"],"text":"ALWAYS RUN","text_hash":"676f577f99d3"},
+  {"boxes":[{"pages":[["OPTIONS > RUN"]],"speaker":"Screen","text":"OPTIONS > RUN"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:0.1","kind":"screen","line":94,"speaker":"Screen","speakers":["Screen"],"text":"OPTIONS > RUN","text_hash":"aae016c37091"},
+  {"boxes":[{"pages":[["A REACHES FAR"]],"speaker":"Screen","text":"A REACHES FAR"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:1.0","kind":"screen","line":95,"speaker":"Screen","speakers":["Screen"],"text":"A REACHES FAR","text_hash":"be14be714657"},
+  {"boxes":[{"pages":[["OPTIONS > A'S REACH"]],"speaker":"Screen","text":"OPTIONS > A'S REACH"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:1.1","kind":"screen","line":95,"speaker":"Screen","speakers":["Screen"],"text":"OPTIONS > A'S REACH","text_hash":"bdedbf808fa3"},
+  {"boxes":[{"pages":[["QUIT ANYWHERE"]],"speaker":"Screen","text":"QUIT ANYWHERE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:2.0","kind":"screen","line":96,"speaker":"Screen","speakers":["Screen"],"text":"QUIT ANYWHERE","text_hash":"13099f345ec1"},
+  {"boxes":[{"pages":[["IT IS SAVED"]],"speaker":"Screen","text":"IT IS SAVED"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:2.1","kind":"screen","line":96,"speaker":"Screen","speakers":["Screen"],"text":"IT IS SAVED","text_hash":"b7941d50d105"},
+  {"boxes":[{"pages":[["THREE RUNS"]],"speaker":"Screen","text":"THREE RUNS"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:3.0","kind":"screen","line":97,"speaker":"Screen","speakers":["Screen"],"text":"THREE RUNS","text_hash":"ecc6e6c378d3"},
+  {"boxes":[{"pages":[["TITLE > RUNS"]],"speaker":"Screen","text":"TITLE > RUNS"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:3.1","kind":"screen","line":97,"speaker":"Screen","speakers":["Screen"],"text":"TITLE > RUNS","text_hash":"b878f14825ae"},
+  {"boxes":[{"pages":[["CHIP ARCHIVE"]],"speaker":"Screen","text":"CHIP ARCHIVE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:4.0","kind":"screen","line":98,"speaker":"Screen","speakers":["Screen"],"text":"CHIP ARCHIVE","text_hash":"d1df9727d9bb"},
+  {"boxes":[{"pages":[["LAN'S HP"]],"speaker":"Screen","text":"LAN'S HP"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:4.1","kind":"screen","line":98,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP","text_hash":"d305f38eb09b"},
+  {"boxes":[{"pages":[["BATTLE LAB"]],"speaker":"Screen","text":"BATTLE LAB"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:5.0","kind":"screen","line":99,"speaker":"Screen","speakers":["Screen"],"text":"BATTLE LAB","text_hash":"630dc8c3857a"},
+  {"boxes":[{"pages":[["LAN'S HP"]],"speaker":"Screen","text":"LAN'S HP"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:5.1","kind":"screen","line":99,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP","text_hash":"d305f38eb09b"},
+  {"boxes":[{"pages":[["THE JACK"]],"speaker":"Screen","text":"THE JACK"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:6.0","kind":"screen","line":100,"speaker":"Screen","speakers":["Screen"],"text":"THE JACK","text_hash":"9012ddddc8d4"},
+  {"boxes":[{"pages":[["STILL HERE"]],"speaker":"Screen","text":"STILL HERE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:6.1","kind":"screen","line":100,"speaker":"Screen","speakers":["Screen"],"text":"STILL HERE","text_hash":"a056a79e831c"},
   {"boxes":[{"pages":[["BATTLE LAB"]],"speaker":"MegaMan","text":"BATTLE LAB"}],"container":"lab_title","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_title:0","kind":"screen","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"BATTLE LAB","text_hash":"630dc8c3857a"},
   {"boxes":[{"pages":[["BATTLE!"]],"speaker":"Mr.Prog","text":"BATTLE!"}],"container":"lab_go","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_go:0","kind":"speech","line":13,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"BATTLE!","text_hash":"d5a73634e967"},
   {"boxes":[{"pages":[["Changes all 18","panels."]],"speaker":"MegaMan","text":"Changes all 18 panels."}],"container":"lab_preset_hint","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_preset_hint:0","kind":"screen","line":16,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Changes all 18 panels.","text_hash":"d99c997f70ae"},

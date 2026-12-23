@@ -53,7 +53,7 @@ static uint32_t dusk(uint32_t c) {
 
 static bool islands(void) {
 	enum { BLUE_X = 912, BLUE_Y = 416, LONE_X = 912, LONE_Y = 64 };
-	static const int8_t at[][2] = { { 6, 104 }, { 38, 120 }, { -26, 120 }, { 6, 136 } };
+	static const int16_t at[][2] = { { 6, 104 }, { 38, 120 }, { -26, 120 }, { 6, 136 } };
 	AreaSrc a = { 0 };
 	if (!area_src_load(0x94, 2, &a)) return false;
 	uint32_t *ground = calloc(W * H, sizeof *ground);
