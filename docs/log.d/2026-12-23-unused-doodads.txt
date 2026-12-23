@@ -1,4 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T09:00:00Z
-* **Creation**: multirom/doodads.md (the audit of the three cartridges' map objects), rom/field-games.md (the addresses of six games BN6 plays on its maps), game/field-games.md (what they could become, for the owner).
-* **Update**: rom/bn4.md (the map objects and the mirror), multirom/bn6-gaps.md (the comps' games read), research/sources.md (what was verified of them), code/emu.md (the two headers of names).

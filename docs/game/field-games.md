@@ -4,7 +4,7 @@ title: "Games for a layer's floor"
 description: "Proposals of 23 December 2026 for the ten games BN6 plays on its maps and the props around them: lookouts in place of random battles, spirits cleared with counted strikes, a train past a layer, a Cross as its Navi's class, the beast's trail through a net, and two short stories from BN4 and BN5."
 tags: [game, design, events, world, story]
 status: draft
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:55:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T09:00:00Z }
 sources:
   - id: brief
     resource: "Owner's request of 23 December 2026 for enrichments, mechanics, stories, chains or lore around the doodads the three ROMs still hold"
