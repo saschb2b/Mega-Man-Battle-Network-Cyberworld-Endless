@@ -221,9 +221,11 @@ static void cube(int i, unsigned seed, int depth) {
 	for (int gy = 0; gy < MAP_H; ++gy)
 		for (int gx = 0; gx < MAP_W; ++gx) near += ng_way_band[gy][gx] == 2 && layer.cell[gy][gx] == C_PATH && layer_fire_near(gx, gy) == i;
 	CHECK(near > 0, "seed %u, layer %d: cube %d is too far from the way to be met", seed, depth, i);
-	for (int k = 0; k < layer.nobj; ++k)
-		CHECK(apart(p->x, p->y, (int)layer.obj[k].x, (int)layer.obj[k].y) > 1 && ((int)layer.obj[k].x != x || (int)layer.obj[k].y != y),
-			"seed %u, layer %d: cube %d hides object %d, or its lee is taken", seed, depth, i, k);
+	for (int k = 0; k < layer.nobj; ++k) {
+		int ox = (int)layer.obj[k].x, oy = (int)layer.obj[k].y, t = layer.obj[k].type;
+		bool seen = apart(p->x, p->y, ox, oy) > 1 || ((t == OBJ_MYSTERY || t == OBJ_EXIT) && (p->x < ox || p->y < oy));
+		CHECK(seen && (ox != x || oy != y), "seed %u, layer %d: cube %d hides object %d, or its lee is taken", seed, depth, i, k);
+	}
 	/* (far enough apart that one storm over, MegaMan does not stand in reach of another) */
 	for (int k = 0; k < i; ++k) {
 		const GameSpot *q = &layer.game.spot[k];

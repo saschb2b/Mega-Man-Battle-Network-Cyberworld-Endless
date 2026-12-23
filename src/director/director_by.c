@@ -87,19 +87,19 @@ static bool by_piece(const char *name, int *x, int *y) {
 
 /* ... one of its area's game's (net_games.h): a lookout, from behind him,
  * or the second panel of the line he keeps (watched); a vegetable, from
- * the side it is cut from; a steel cube, from where its fire comes, or
- * from behind it (lee) */
+ * the side it is cut from; a steel cube, from where its fire comes, or the
+ * panel behind it (lee) */
 static bool by_game(const char *name, int nth, int *x, int *y) {
 	static const struct { const char *name; int game, from; } pieces[] = {
 		{ "lookout", GAME_LOOKOUTS, 2 }, { "watched", GAME_LOOKOUTS, 2 }, { "vegetable", GAME_KITCHEN, 0 },
-		{ "cube", GAME_FIRESTORM, 2 }, { "lee", GAME_FIRESTORM, 0 },
+		{ "cube", GAME_FIRESTORM, 2 }, { "lee", GAME_FIRESTORM, 2 },
 	};
 	size_t k = 0;
 	while (k < sizeof pieces / sizeof *pieces && strcmp(name, pieces[k].name) != 0) ++k;
 	if (k == sizeof pieces / sizeof *pieces || layer.game.kind != pieces[k].game || nth < 1 || nth > layer.game.n) return false;
 	const GameSpot *p = &layer.game.spot[nth - 1];
-	bool line = !strcmp(name, "watched");
-	int far = !line ? 0 : p->reach[p->dir] > 1 ? 2 : 1;
+	bool lee = !strcmp(name, "lee"), line = lee || !strcmp(name, "watched");
+	int far = !line ? 0 : !lee && p->reach[p->dir] > 1 ? 2 : 1;
 	*x = p->x + dir_dx[p->dir] * far;
 	*y = p->y + dir_dy[p->dir] * far;
 	by_along = line ? p->dir : -1;
@@ -168,7 +168,7 @@ bool director_dev_by(const char *name) {
 	/* (a pad is stepped on: MegaMan on it; the rest are talked to from the
 	 * nearest floor beside them he walks to, else any: a prize's island) */
 	static const char *const pads[] = { "exit", "return", "teleport", "gap", "lane", "path", "arena" };
-	bool pad = !strncmp(name, "watched", 7);
+	bool pad = !strncmp(name, "watched", 7) || !strncmp(name, "lee", 3);
 	for (unsigned i = 0; i < sizeof pads / sizeof *pads; ++i) pad |= !strcmp(name, pads[i]);
 	/* ("exitside": two panels off the pad, clear of its zone, not on it) */
 	char of[16];

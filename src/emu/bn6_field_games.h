@@ -5,8 +5,9 @@
  * its continuous script makes every frame, and map objects of its own.
  * EraseMan's lookouts, SlashMan's vegetables and Robot Control's fire are
  * on a run's layers (src/layer/lookouts.c, kitchen.c, firestorm.c);
- * docs/game/field-games.md says what the others are for and docs/multirom/doodads.md what else stands unused. A
- * routine is written as the map scripts hold it, its Thumb bit set. */
+ * docs/game/field-games.md says what the others are for and
+ * docs/multirom/doodads.md what else stands unused. A routine is written
+ * as the map scripts hold it, its Thumb bit set. */
 #ifndef CW_BN6_FIELD_GAMES_H
 #define CW_BN6_FIELD_GAMES_H
 
@@ -173,7 +174,12 @@
 #define BN6_STORM_CUBE_SPRITE 0x0C        /* list 7's, compressed as the flame's is */
 #define BN6_STORM_FIRE_SPRITE 0x0B
 #define BN6_STORM_STATE       0x02013960u /* its state, kept over a battle at 0x02000AC0: +0 its part, 1 the embers, 2 and 3 the fire, 4 and 5 the end; */
-#define BN6_STORM_STATE_BYTES 0x20        /* ... +5 the way it flies (0 world +x, 1 +y, 2 -x, 3 -y), +0xB the frames before the fire, +0x14 and +0x16 (u16) the embers' and the fire's still to come */
+#define BN6_STORM_STATE_BYTES 0x20
+#define BN6_STORM_WAY         0x02013965u /* ... the way it flies (0 world +x, 1 +y, 2 -x, 3 -y), */
+#define BN6_STORM_WARNS       0x0201396Bu /* ... the frames of embers before the fire, */
+#define BN6_STORM_COOLING     0x02013972u /* ... those left of the end, */
+#define BN6_STORM_LEFT        0x02013974u /* ... those left of the part it is in (u16), */
+#define BN6_STORM_WARNING     0x02013976u /* ... and those left before the fire (u16) */
 #define BN6_FLAG_STORM        0x04E9      /* a storm is on */
 #define BN6_FLAG_STORM_HIT    0x04EA      /* a flame has MegaMan */
 #define BN6_FLAG_STORM_OVER   0x04EB      /* it ends now */

@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "director_steps.h"
 #include "net.h"
 #include "net_gen.h"
 #include "net_games.h"
@@ -98,7 +99,7 @@ static void left(const LayerGame *made, int side) {
 
 static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
 	run_new(seed);
-	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : biome_for_depth(depth), game = layer_game(depth, biome, side);
+	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : director_debug_biome >= 0 ? director_debug_biome : biome_for_depth(depth), game = layer_game(depth, biome, side);
 	if (!game) return;
 	run.depth = depth;
 	run.biome = biome;
@@ -121,12 +122,14 @@ int games_census_run(const char *dir, int runs) {
 	FILE *out = fopen(path, "w");
 	if (!out) { fprintf(stderr, "games: cannot write %s\n", path); return 1; }
 	if (runs < 1) runs = 1;
+	bool alone = director_debug_biome >= 0;   /* (--net-biome N: act 2's layers of that area and no others) */
+	int first = alone ? 4 : 1, last = alone ? 5 : CYCLE_LAYERS;
 	for (int s = 1; s <= runs; ++s)
-		for (int depth = 1; depth <= CYCLE_LAYERS; ++depth) {
+		for (int depth = first; depth <= last; ++depth) {
 			one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_NORMAL);
-			if (layer_in_act(depth) == 1) one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_UNDERNET);
+			if (layer_in_act(depth) == 1 && !alone) one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_UNDERNET);
 		}
-	fprintf(out, "\nthe areas' games over %d runs, depths 1-%d\n", runs, CYCLE_LAYERS);
+	fprintf(out, "\nthe areas' games over %d runs, depths %d-%d\n", runs, first, last);
 	int off = 0;
 	for (int k = 1; k < GAME_KINDS; ++k)
 		for (int side = 0; side < 2; ++side) {

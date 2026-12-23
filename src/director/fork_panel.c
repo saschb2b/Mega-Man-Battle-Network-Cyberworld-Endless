@@ -128,6 +128,7 @@ void director_fork_describe(FILE *f) {
 	int at[FORK_MOST], n = fork_panel_rows(FK.page, at), back[FORK_MOST];
 	fprintf(f, "ways up\nwaypage %s\nwaypages %d\nwaykinds", FK.page == FORK_PAGE_BACK ? "back" : "on", 1 + (fork_panel_rows(FORK_PAGE_BACK, back) > 0));
 	for (int i = 0; i < n; ++i) fprintf(f, " %s", kinds[FK.o.w[at[i]].kind % WAY_KINDS]);
-	fprintf(f, "\nwayrows %d\nwayrow %d\nwayto %s\nwayready %s\nwaygoing %s\n", n, director_fork_row(), FK.o.w[FK.cursor].name, fork_panel_ready() ? "yes" : "no",
-		FK.go ? "yes" : "no");
+	const ForkWay *w = &FK.o.w[FK.cursor];
+	fprintf(f, "\nwayrows %d\nwayrow %d\nwayto %s\nwayfact %s\nwayready %s\nwaygoing %s\n", n, director_fork_row(), w->name, w->fact[0] ? w->fact : "none",
+		fork_panel_ready() ? "yes" : "no", FK.go ? "yes" : "no");
 }

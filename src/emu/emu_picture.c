@@ -114,6 +114,12 @@ static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t
 }
 #endif
 
+/* A firestorm's embers, which fly in the air: over voxel mode's world once
+ * it is `made`, or it would lift them with whatever they pass */
+static void storm_embers(uint32_t *px, const uint32_t *v, uint8_t *hud, bool made) {
+	if (made == (display_voxel() && voxel_scene_kind() == VOXEL_SCENE_LAYER)) director_embers(px, v, hud);
+}
+
 void emu_picture_draw(int x, int y) {
 	if (!tex) {
 		tex = SDL_CreateTexture(P.renderer, PICTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, EMU_W, EMU_H);
@@ -132,8 +138,6 @@ void emu_picture_draw(int x, int y) {
 	int rows = !online_visit_away() && pet_menu_covers() ? PET_MENU_BAND : EMU_H;
 	shade_hour = hour;
 	shade_box = box;
-	/* (what flies in the air over voxel mode's world, not lifted with it) */
-	bool depth = display_voxel() && voxel_scene_kind() == VOXEL_SCENE_LAYER;
 	if (!hour) memcpy(px, v, (size_t)rows * EMU_W * sizeof *px);
 	else for (int i = 0; i < EMU_W * rows; ++i) px[i] = shade(v[i], i / EMU_W);
 	/* (where the core names no layer, the chat box too got the hour's colours) */
@@ -145,7 +149,7 @@ void emu_picture_draw(int x, int y) {
 		director_camp_picture(px, v);
 		director_jack_in_picture(px);
 		director_snow_steps(px, EMU_W, v);
-		if (!depth) director_embers(px, v, NULL);
+		storm_embers(px, v, NULL, false);
 		director_echo_frame(px);
 	}
 	frame_part_end("picture: tint", tint_t);
@@ -176,7 +180,7 @@ void emu_picture_draw(int x, int y) {
 #else
 	static uint8_t hud[EMU_W * EMU_H];
 	bool voxel = voxel_scene_frame(px, hud);
-	if (depth) director_embers(px, v, voxel ? hud : NULL);
+	storm_embers(px, v, voxel ? hud : NULL, true);
 	for (int i = 0; i < EMU_W * EMU_H; ++i) px[i] = voxel && !hud[i] ? 0 : px[i] | 0xFF000000u;
 	/* (the 3DS's 3D depth, stereo_scene.h: the frame's rows in depth at its present) */
 	PART("picture: 3d", stereo_scene_frame(px));

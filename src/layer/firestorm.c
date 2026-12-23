@@ -133,10 +133,10 @@ void firestorm_start(int i) {
 	emu_write8(BN6_STORM_BURN, (uint8_t)burn);
 	claims_end();
 	uint8_t s[BN6_STORM_STATE_BYTES] = { WARMS };
-	s[5] = (uint8_t)bn6_way(layer.game.spot[i].dir);
-	s[0x0B] = (uint8_t)warning();
-	put16(s + 0x14, (uint32_t)warning());
-	put16(s + 0x16, (uint32_t)warning());
+	s[BN6_STORM_WAY - BN6_STORM_STATE] = (uint8_t)bn6_way(layer.game.spot[i].dir);
+	s[BN6_STORM_WARNS - BN6_STORM_STATE] = (uint8_t)warning();
+	put16(s + (BN6_STORM_LEFT - BN6_STORM_STATE), (uint32_t)warning());
+	put16(s + (BN6_STORM_WARNING - BN6_STORM_STATE), (uint32_t)warning());
 	emu_write(BN6_STORM_STATE, s, sizeof s);
 	now = i;
 	flag_set(BN6_FLAG_STORM_DONE + i);
@@ -162,7 +162,7 @@ static bool sheltered(int px, int py, int way) {
 
 /* Whether a flame meets MegaMan this frame */
 static bool met(void) {
-	int px = bn6_player_x(), py = bn6_player_y(), way = emu_read8(BN6_STORM_STATE + 5) & 3;
+	int px = bn6_player_x(), py = bn6_player_y(), way = emu_read8(BN6_STORM_WAY) & 3;
 	bool down = way & 1;   /* (they fly along y) */
 	if (sheltered(px, py, way)) return false;
 	for (uint32_t i = 0; i < BN6_OW_OBJECT_SLOTS; ++i) {
@@ -191,11 +191,11 @@ bool firestorm_lee(int *x, int *y) {
 Embers firestorm_embers(void) {
 	Embers e = { 0 };
 	if (!firestorm_on()) return e;
-	int part = emu_read8(BN6_STORM_STATE), way = emu_read8(BN6_STORM_STATE + 5) & 3, warm = emu_read8(BN6_STORM_STATE + 0x0B), cooling = 0;
-	if (part <= WARMS) e.flown = warm - emu_read16(BN6_STORM_STATE + 0x16);
-	else if (part <= BURNS) e.flown = warm + FIRE - emu_read16(BN6_STORM_STATE + 0x14);
+	int part = emu_read8(BN6_STORM_STATE), way = emu_read8(BN6_STORM_WAY) & 3, warm = emu_read8(BN6_STORM_WARNS), cooling = 0;
+	if (part <= WARMS) e.flown = warm - emu_read16(BN6_STORM_WARNING);
+	else if (part <= BURNS) e.flown = warm + FIRE - emu_read16(BN6_STORM_LEFT);
 	else {
-		cooling = COOLS - emu_read16(BN6_STORM_STATE + 0x12);
+		cooling = COOLS - emu_read16(BN6_STORM_COOLING);
 		e.flown = warm + FIRE + cooling;
 	}
 	e.strength = cooling > 0 ? 16 - cooling / 2 : e.flown / 2;
