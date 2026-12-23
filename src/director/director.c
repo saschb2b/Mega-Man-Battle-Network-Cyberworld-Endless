@@ -72,8 +72,6 @@ bool director_in_town(void) { return D.active && D.town && !home_in_hp() && !hom
 
 bool director_in_hp(void) { return D.active && home_in_hp(); }
 
-const char *director_place_name(void) { return home_place_name(); }
-
 int director_town_hour(void) { return home_hour(); }
 
 int director_town_tint(bool *box) {

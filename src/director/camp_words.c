@@ -70,13 +70,13 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_TELL_THEM] = "@S Shouldn't you tell them?|@D ...When I'm sure.",
 	[SAY_SECOND_MOVES] = "@S The second one's moving!|@W Is it running away?",
 	[SAY_LOOKING] = "@D ...No. He's looking for someone.",
-	[SAY_THEN_WHAT] = "@W It's not copying any more.|@S Then what's it doing?",
+	[SAY_THEN_WHAT] = "@W It's not copying anymore.|@S Then what's it doing?",
 	[SAY_CALLING] = "@D ...Calling.",
 	[SAY_BOTH_HOME] = "@D Get the backup ready.|@S For which one?|@D ...Both. They're both coming home.",
 
 	/* (who's lost, and what his team tried: the friend it takes is the one
 	 * he calls next, duty_words.c) */
-	[SAY_FOR_ROLL] = "@W He hung up again!|@S That's nine tonight!|@D ...We need someone who'll wait.",
+	[SAY_FOR_ROLL] = "@W He hung up again!|@S That's nine so far!|@D ...We need someone who'll wait.",
 	[SAY_FOR_GUTS] = "@W There's viruses on both sides of him!|@S Who'd go THAT deep for a stranger?|@D ...I know a club.",
 	[SAY_FOR_GLIDE] = "@S Three Navis walked in a circle!|@W They followed our map.|@D ...Who drew that map?|@S You did,Doctor.",
 	[SAY_FOR_MICK] = "@S HEY!! WE'RE HERE TO HELP!!|@W ...They hid again.|@D ...I wonder why.",
@@ -119,6 +119,7 @@ static const char *const read[CAMP_READS] = {
 	[READ_THE] = "THE",
 	[READ_ENDLESS] = "ENDLESS NET",
 	[READ_SKIP] = "SKIP",
+	[READ_CAMP] = "Dad's lab",
 };
 
 const char *camp_word(int word) {

@@ -65,6 +65,8 @@ static const int16_t hours[4][3] = { { 256, 256, 256 }, { 262, 246, 222 }, { 214
 static const int16_t deep[3] = { 52, 60, 108 };
 static const int16_t glow_calm[3] = { 74, 112, 104 }, glow_alarm[3] = { 176, 34, 10 }, glow_copy[3] = { 20, 120, 150 };
 enum { GLOW_REACH = 120, COPY_REACH = 84 };
+/* (people stand out of the night a little) */
+enum { NIGHT = 3, NIGHT_PEOPLE = 316 };
 
 /* How far a pixel is off what lights it: the display, its slant
  * taken out, or his feet, the floor's squares twice as wide as tall */
@@ -109,9 +111,10 @@ static void light(uint32_t *px, const uint32_t *v) {
 			continue;
 		}
 		int far = nest ? off_copy(x, y) : off_screen(x, y), k = far < reach ? (reach - far) * 256 / reach : 0;
+		int own = !nest && camp.light == NIGHT && !camp_of_map(c) ? NIGHT_PEOPLE : 256;
 		uint32_t out = px[y * EMU_W + x] & 0xFF000000u;
 		for (int i = 0; i < 3; ++i) {
-			int s = (int)(c >> (8 * i) & 0xFF) * (by[i] + glow[i] * k / 256) >> 8;
+			int s = (int)(c >> (8 * i) & 0xFF) * ((by[i] + glow[i] * k / 256) * own >> 8) >> 8;
 			out |= (uint32_t)(s > 255 ? 255 : s) << (8 * i);
 		}
 		px[y * EMU_W + x] = out;

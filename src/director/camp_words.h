@@ -36,6 +36,7 @@ enum CampRead {
 	READ_NAME, READ_ENDING, READ_SIGNAL, READ_LOST, READ_NO_END,
 	READ_THE, READ_ENDLESS,   /* (in the letters of capitals.c) */
 	READ_SKIP,
+	READ_CAMP,   /* (where one is, on the second screen and Discord) */
 	CAMP_READS
 };
 const char *camp_word(int word);

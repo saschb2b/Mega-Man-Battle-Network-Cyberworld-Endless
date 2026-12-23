@@ -82,6 +82,8 @@ static bool place_here(void) {
 static bool in_lab(void) { return camp.place == AT_LAB || camp.place == AT_DARK; }
 bool camp_here(void) { return camp_playing() && !camp.out && on_map() && place_here(); }
 
+const char *director_place_name(void) { return camp_playing() && in_lab() ? camp_word(READ_CAMP) : home_place_name(); }
+
 /* ---- the room ---- */
 
 static bool install(void) {

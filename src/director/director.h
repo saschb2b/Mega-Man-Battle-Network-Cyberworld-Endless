@@ -38,7 +38,8 @@ bool director_in_town(void);
 bool director_in_hp(void);
 /* World height of the home floor for a CONTINUE or a dev placement. */
 int director_hp_height(int x, int y);
-/* Where Lan or MegaMan is at home: "Lan's HP", or the town's name. */
+/* Where Lan or MegaMan is at home: "Lan's HP", or the town's name; in a
+ * scene of the base camp, there (camp.c). */
 const char *director_place_name(void);
 /* The first older portal open in Lan's HP (docs/world/home/going-back.md): its
  * number (lanhp.h), -1 none. */

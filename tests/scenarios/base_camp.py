@@ -77,6 +77,7 @@ MANY = {
         NEEDS=NEEDS, START=ROOM, STEPS=[
             ('until', f'camp={OPENING}', 600),
             ('expect', 'campplace=lab'),
+            ('expect', "place=Dad's lab"),
             ('expect', 'campback=no'),
             paged('campplace=home'),
             ('expect', 'camp=1'),
