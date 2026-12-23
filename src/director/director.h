@@ -62,6 +62,9 @@ int director_town_tint(bool *box);
  * NULL the picture); and his house's TV. */
 void director_snow_steps(uint32_t *world, int stride);
 void director_house_tv(void);
+/* Robot Control's embers in the picture; over voxel mode's world, `hud` then
+ * its pixels the canvas keeps, each of theirs one of them (NULL otherwise) */
+void director_embers(uint8_t *hud);
 /* The base camp's scenes (camp.h): the wall's screen and the room's light
  * in the picture, and what is drawn over it */
 void director_camp_picture(void);

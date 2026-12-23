@@ -70,7 +70,7 @@ static int16_t rdist[MAP_H][MAP_W];   /* cells from the way between the warps */
 
 /* A walk over the floor from (sx, sy): every cell's steps into d (-1 where
  * it is not reached). */
-static void walk_from(int sx, int sy, int16_t d[MAP_H][MAP_W]) {
+void ng_walk_from(int sx, int sy, int16_t d[MAP_H][MAP_W]) {
 	static int16_t qx[MAP_W * MAP_H], qy[MAP_W * MAP_H];
 	for (int y = 0; y < MAP_H; ++y) for (int x = 0; x < MAP_W; ++x) d[y][x] = -1;
 	if (sx < 0) return;
@@ -97,8 +97,8 @@ void ng_route_distances(void) {
 	int gx = -1, gy = -1;
 	for (int i = 0; i < layer.nobj; ++i)
 		if (layer.obj[i].type == OBJ_EXIT || layer.obj[i].type == OBJ_RETURN || layer.obj[i].type == OBJ_BOSS) { gx = (int)layer.obj[i].x; gy = (int)layer.obj[i].y; }
-	walk_from((int)layer.obj[0].x, (int)layer.obj[0].y, da);
-	walk_from(gx, gy, db);
+	ng_walk_from((int)layer.obj[0].x, (int)layer.obj[0].y, da);
+	ng_walk_from(gx, gy, db);
 	int h = 0, t = 0, whole = gx >= 0 ? da[gy][gx] : -1;
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x) {
@@ -127,7 +127,7 @@ int ng_far_from_way(int x, int y) { return rdist[y][x] < 0 ? 99 : rdist[y][x]; }
  * is chosen, the farthest of those first, so the way runs through it. */
 void ng_walk_past_signature(int16_t d[MAP_H][MAP_W]) {
 	static int16_t from_sig[MAP_H][MAP_W];
-	walk_from(layer.rooms[0].ax, layer.rooms[0].ay, d);
+	ng_walk_from(layer.rooms[0].ax, layer.rooms[0].ay, d);
 	if (layer.sig_room < 0) return;
 	/* (the cells a shortest walk reaches only through the signature: the
 	 * walk with the signature's room walled off is longer, or none) */
@@ -136,7 +136,7 @@ void ng_walk_past_signature(int16_t d[MAP_H][MAP_W]) {
 	for (int y = m->y; y < m->y + m->h; ++y)
 		for (int x = m->x; x < m->x + m->w; ++x) { keep[y][x] = layer.cell[y][x]; if (layer.cell[y][x] == C_PATH) layer.cell[y][x] = C_VOID; }
 	bool start_in = layer.rooms[0].ax >= m->x && layer.rooms[0].ax < m->x + m->w && layer.rooms[0].ay >= m->y && layer.rooms[0].ay < m->y + m->h;
-	walk_from(start_in ? -1 : layer.rooms[0].ax, layer.rooms[0].ay, from_sig);
+	ng_walk_from(start_in ? -1 : layer.rooms[0].ax, layer.rooms[0].ay, from_sig);
 	for (int y = m->y; y < m->y + m->h; ++y)
 		for (int x = m->x; x < m->x + m->w; ++x) layer.cell[y][x] = keep[y][x];
 	for (int y = 0; y < MAP_H; ++y)

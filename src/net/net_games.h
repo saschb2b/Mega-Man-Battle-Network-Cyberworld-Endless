@@ -15,6 +15,7 @@ enum {
 	GAME_NONE,
 	GAME_LOOKOUTS,   /* the Undernet's: Navis on watch in place of random battles */
 	GAME_KITCHEN,    /* Green's: vegetables to cut in place of the Recovery Mr. Prog's patch */
+	GAME_FIRESTORM,  /* Robot Control's: fire over the floor and steel cubes to get behind */
 	GAME_KINDS
 };
 
@@ -24,7 +25,7 @@ enum {
 /* A piece of the game, on panel (x, y). A lookout's: the way he keeps
  * (DIR_*) and the panels he sees each way, 0 where he turns away from the
  * floor, GAME_BLIND where he never turns. A vegetable's: the side MegaMan
- * cuts it from. */
+ * cuts it from. A cube's: the side behind it as its fire flies. */
 typedef struct { uint8_t x, y, dir, reach[4]; } GameSpot;
 typedef struct { int kind, n, level; GameSpot spot[GAME_SPOTS]; } LayerGame;   /* (level: how far it goes, net_games.c's game_level) */
 

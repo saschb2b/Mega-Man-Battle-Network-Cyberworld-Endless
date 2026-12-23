@@ -1,7 +1,7 @@
 ---
 type: Status
 title: "Doodads nobody has stood yet"
-description: "The audit of 23 December 2026: every map object of BN6 Gregar, BN5 and BN4 looked at, BN6's ten games on the map found among them and all ten seen in the lab, two of them now on a run's layers, and what is left standing in each ROM, what it did there and what it costs to bring."
+description: "The audit of 23 December 2026: every map object of BN6 Gregar, BN5 and BN4 looked at, BN6's ten games on the map found among them and all ten seen in the lab, three of them now on a run's layers, and what is left standing in each ROM, what it did there and what it costs to bring."
 tags: [multirom, world, status]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:33:31Z }
 sources:
@@ -55,7 +55,7 @@ Addresses and how each was checked are in
 | EraseMan's lookouts | Crosses the Undernet unseen. Each HeelNavi's look is a bracket on the floor. Being seen is a battle, A beside one deletes him | Handler `0x24` round a HeelNavi | Played, seen and deleted | **In a run**, [the Undernet's](../game/field-games.md#the-undernets-lookouts) |
 | SlashMan's vegetables | Cuts a carrot, radish or cabbage by six keys against the clock, for grams | `0x5B`, `0x61`, `0x6D` | Played, won and lost | **In a run**, [Green's](../game/field-games.md#greens-kitchen) |
 | HeatMan's Kettles | Fights the burning Kettles on Central Area's floor, each after a Yes | `0x4C` | Seen standing, asked. One fought in the engine: only fire heats it up, and it never attacks | **Cut**. A folder without fire can't win it |
-| Robot Control Comp | Crosses under fireballs, hides behind steel cubes, reads the embers for where the next comes from | `0x0B` fireballs, `0x0C` cube, `0x10` | Played through one storm, its code read | **M**. Its tables go by map group, and the layer stands on that group |
+| Robot Control Comp | Crosses under fireballs, hides behind steel cubes, reads the embers for where the next comes from | `0x0B` fireballs, `0x0C` cube, `0x10` | Played through one storm, its code read, then every side of it from a cube | **In a run**, [Robot Control's](../game/field-games.md#behind-the-cube) |
 | Aquarium Comp | Leads lost FishPrgms to the right tank by hints. A shark in the water carries them off | `0x2F` sharks, `0x35`, `0x45`, `0x46` | One followed, no shark met. Its calls and objects read | **M to L** |
 | Mr. Weather Comp | Rides a cloud, gathers seven colours, draws a ring round the typhoon | `0x6C` cloud, `0x6B` arc, `0x69` machines, `0x65` Mr. Weather | Looked round in the rain. The ring is from a walkthrough | **L** |
 

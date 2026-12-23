@@ -1,5 +1,6 @@
 /* The areas' games (net_games.h): the layers that play one, and where a
- * layer's lookouts and its vegetables stand. See docs/game/field-games.md. */
+ * layer's lookouts, its vegetables and its steel cubes stand. See
+ * docs/game/field-games.md. */
 #include "test_games.h"
 
 #include <stdio.h>
@@ -8,6 +9,7 @@
 
 #include "game.h"
 #include "map_bodies.h"
+#include "net_firestorm.h"
 #include "net_games.h"
 #include "net_gen.h"
 #include "run.h"
@@ -25,7 +27,7 @@ static void chosen(bool *weekly) {
 	run.seed = 0x5EED;
 	for (int d = 1; d <= CYCLE_LAYERS; ++d) {
 		int biome = biome_for_depth(d), want = is_boss_depth(d) ? GAME_NONE : biome == BIOME_UNDERNET ? GAME_LOOKOUTS :
-			biome == BIOME_GREEN || biome == BIOME_GREEN_HP ? GAME_KITCHEN : GAME_NONE;
+			biome == BIOME_GREEN || biome == BIOME_GREEN_HP ? GAME_KITCHEN : biome == BIOME_ROBOT_COMP ? GAME_FIRESTORM : GAME_NONE;
 		CHECK(layer_game(d, biome, LAYER_NORMAL) == want, "layer %d plays %s", d, layer_game_name(layer_game(d, biome, LAYER_NORMAL)));
 	}
 	CHECK(layer_game(5, BIOME_UNDERNET, LAYER_UNDERNET) == GAME_LOOKOUTS, "a fork's Undernet has its lookouts");
@@ -206,6 +208,72 @@ static void kitchens(const LayerKit *kit) {
 	CHECK(far * 20 < cooked * 2, "%d vegetables of %d stand far from their Mr. Prog", far, 2 * cooked);
 }
 
+/* ---- the steel cubes ---- */
+
+/* (`walk` measured with the cubes on the floor) */
+static void cube(int i, unsigned seed, int depth) {
+	const GameSpot *p = &layer.game.spot[i];
+	int x = p->x + step[p->dir][0], y = p->y + step[p->dir][1], near = 0;
+	CHECK(layer.cell[p->y][p->x] == C_SOLID && walk[y][x] >= 0, "seed %u, layer %d: cube %d is no wall or nobody gets behind it", seed, depth, i);
+	CHECK(!layer.level[p->y][p->x] && !layer.level[y][x], "seed %u, layer %d: cube %d or its lee is on raised floor, which the fire flies under", seed, depth, i);
+	CHECK(ng_way_band[p->y][p->x] != 2, "seed %u, layer %d: cube %d stands on the way", seed, depth, i);
+	CHECK(layer_fire_near((int)layer.obj[0].x, (int)layer.obj[0].y) < 0, "seed %u, layer %d: a storm where MegaMan arrives", seed, depth);
+	for (int gy = 0; gy < MAP_H; ++gy)
+		for (int gx = 0; gx < MAP_W; ++gx) near += ng_way_band[gy][gx] == 2 && layer.cell[gy][gx] == C_PATH && layer_fire_near(gx, gy) == i;
+	CHECK(near > 0, "seed %u, layer %d: cube %d is too far from the way to be met", seed, depth, i);
+	for (int k = 0; k < layer.nobj; ++k) {
+		int ox = (int)layer.obj[k].x, oy = (int)layer.obj[k].y, t = layer.obj[k].type;
+		bool seen = apart(p->x, p->y, ox, oy) > 1 || ((t == OBJ_MYSTERY || t == OBJ_EXIT) && (p->x < ox || p->y < oy));
+		CHECK(seen && (ox != x || oy != y), "seed %u, layer %d: cube %d hides object %d, or its lee is taken", seed, depth, i, k);
+	}
+	/* (far enough apart that one storm over, MegaMan does not stand in reach of another) */
+	for (int k = 0; k < i; ++k) {
+		const GameSpot *q = &layer.game.spot[k];
+		CHECK(abs(q->x + step[q->dir][0] - x) + abs(q->y + step[q->dir][1] - y) > 8, "seed %u, layer %d: cubes %d and %d together", seed, depth, k, i);
+	}
+}
+
+static void cubes(const LayerKit *kit) {
+	static Layer with;
+	static int round_them[MAP_H][MAP_W];
+	int stand = 0, full = 0;
+	for (unsigned s = 1; s <= 2 * SEEDS; ++s) {
+		static const struct { int depth, kind; } on[] = { { 4, LAYER_NORMAL }, { 5, LAYER_NORMAL }, { 26, LAYER_NORMAL }, { 7, LAYER_BACK } };
+		memset(&run, 0, sizeof run);
+		run.seed = s * 2654435761u;
+		for (int k = 0; k < 4; ++k) {
+			int depth = on[k].depth, most = k ? 3 : 1;
+			uint32_t seed = run.seed ^ (uint32_t)depth;
+			layer_generate(seed, depth, BIOME_ROBOT_COMP, on[k].kind, kit);
+			CHECK(layer.game.kind == GAME_FIRESTORM && layer.game.n >= 1 && layer.game.n <= most, "seed %u, layer %d: %d cubes", s, depth, layer.game.n);
+			CHECK(layer_holds(seed, depth, BIOME_ROBOT_COMP, on[k].kind) & HOLDS_FIRE, "seed %u, layer %d: the fork reads no fire", s, depth);
+			measure_walk();
+			for (int i = 0; i < layer.game.n; ++i) cube(i, s, depth);
+			stand += layer.game.n;
+			full += most;
+			with = layer;
+			memcpy(round_them, walk, sizeof walk);
+			run.extras_off = 1 << EXTRA_GAMES;
+			layer_generate(seed, depth, BIOME_ROBOT_COMP, on[k].kind, kit);
+			run.extras_off = 0;
+			measure_walk();
+			for (int i = 0; i < with.game.n; ++i) {
+				const GameSpot *p = &with.game.spot[i];
+				CHECK(layer.cell[p->y][p->x] == C_PATH, "seed %u, layer %d: cube %d on no floor of the layer's", s, depth, i);
+				layer.cell[p->y][p->x] = C_SOLID;
+				walk[p->y][p->x] = -1;
+			}
+			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
+				"seed %u, layer %d: more than the cubes changed without them", s, depth);
+			int cut = 0;
+			for (int y = 0; y < MAP_H; ++y)
+				for (int x = 0; x < MAP_W; ++x) cut += walk[y][x] >= 0 && round_them[y][x] < 0;
+			CHECK(!cut, "seed %u, layer %d: the cubes cut %d panels off", s, depth, cut);
+		}
+	}
+	CHECK(stand * 3 >= full * 2, "%d cubes stand of %d", stand, full);
+}
+
 /* What MegaMan can touch from where he stands keeps its place among BN6's
  * bodies (his furthest spot is 8 ahead of him and 8 wide, and he runs 2 a
  * frame), what stands two panels off loses it. */
@@ -223,6 +291,7 @@ int test_games(const LayerKit *kit, bool *weekly) {
 	chosen(weekly);
 	lookouts(kit);
 	kitchens(kit);
+	cubes(kit);
 	bodies();
 	run = before;
 	return failures;

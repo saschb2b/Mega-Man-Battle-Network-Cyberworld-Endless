@@ -29,24 +29,6 @@ static const int step[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };   /*
 static int16_t walk[MAP_H][MAP_W];
 static uint8_t busy[MAP_H][MAP_W];
 
-static void measure_walk(void) {
-	static int16_t queue[MAP_W * MAP_H];
-	memset(walk, -1, sizeof walk);
-	int x = (int)layer.obj[0].x, y = (int)layer.obj[0].y, head = 0, tail = 0;
-	walk[y][x] = 0;
-	queue[tail++] = (int16_t)(y * MAP_W + x);
-	while (head < tail) {
-		x = queue[head] % MAP_W;
-		y = queue[head++] / MAP_W;
-		for (int d = 0; d < 4; ++d) {
-			int nx = x + step[d][0], ny = y + step[d][1];
-			if (!ng_floor_cell(nx, ny) || walk[ny][nx] >= 0) continue;
-			walk[ny][nx] = (int16_t)(walk[y][x] + 1);
-			queue[tail++] = (int16_t)(ny * MAP_W + nx);
-		}
-	}
-}
-
 /* The walk to (x, y) from the way, or from the arrival, weighed `worth` */
 static void walk_to(int x, int y, int worth) {
 	while (walk[y][x] > 0 && ng_way_band[y][x] != 2) {
@@ -152,7 +134,7 @@ static void turn_away(GameSpot *s) {
 }
 
 void ng_place_lookouts(int want) {
-	measure_walk();
+	ng_walk_from((int)layer.obj[0].x, (int)layer.obj[0].y, walk);
 	measure_traffic();
 	int far = 0;
 	for (int y = 0; y < MAP_H; ++y)
