@@ -63,9 +63,31 @@ static Lured lured(int first, int last, int biome, int lure) {
 
 static int share(int part, int of) { return of ? part * 100 / of : 0; }
 
+/* A line on an area in an act, as `tiles` draws it; what it flags */
+typedef int (*AreaLine)(FILE *out, int act, int biome, int tiles, const char *name);
+
+/* The areas of every act, each older Net's drawn over them after its own */
+static int each_area(FILE *out, AreaLine line) {
+	int flagged = 0;
+	for (int act = 0; act < PACING_ACTS; ++act) {
+		uint8_t areas[PACING_AREA_POOL] = { act == 4 ? BIOME_UNDERNET : act == 5 ? BIOME_GRAVEYARD : BIOME_NEST };
+		int na = act < 4 ? pacing_area_pool(act, areas) : 1;
+		for (int i = 0; i < na; ++i) {
+			flagged += line(out, act, areas[i], areas[i], guardian_area_original_name(areas[i]));
+			for (int k = 0; k < XAREAS_MAX; ++k) {
+				const NetAreaDef *x = net_area_def(NET_AREAS + k);
+				if (!x || x->held || x->like != areas[i] || x->xrom <= 0) continue;
+				if (loot_layer_nets(areas[i], NET_AREAS + k) && loot_territory >= 0) flagged += line(out, act, areas[i], NET_AREAS + k, x->name);
+				loot_layer_nets(-1, -1);
+			}
+		}
+	}
+	return flagged;
+}
+
 /* One area in one act, its elements' shares without the program and with
  * it; how many more battles past the band the programs bring */
-static int area(FILE *out, int act, int biome, const char *name) {
+static int area(FILE *out, int act, int biome, int tiles, const char *name) {
 	int first = act * 3 + 1, last = act == 6 ? first : first + 2, over = 0;
 	Lured own = lured(first, last, biome, 0);
 	fprintf(out, "  act %d %-16s", act + 1, name);
@@ -105,8 +127,7 @@ static int floor_fought(int first, int last, int biome, unsigned types) {
 	return share(with, of);
 }
 
-/* (one area, as `tiles` draws it) */
-static void floor_line(FILE *out, int act, int biome, int tiles, const char *name) {
+static int floor_line(FILE *out, int act, int biome, int tiles, const char *name) {
 	int first = act * 3 + 1, last = act == 6 ? first : first + 2, answer[2];
 	int holes = floors_share(biome, tiles, NAVICUST_HOLES), bad = floors_share(biome, tiles, NAVICUST_BAD_FLOOR);
 	navicust_floor(holes, bad, answer);
@@ -114,47 +135,23 @@ static void floor_line(FILE *out, int act, int biome, int tiles, const char *nam
 		bad, floor_fought(first, last, biome, NAVICUST_BAD_FLOOR));
 	for (int k = 0; k < 2 && answer[k]; ++k) fprintf(out, " %s", answer[k] == PROGRAM_AIRSHOES ? "AirShoes" : "FlotShoe");
 	fprintf(out, "\n");
+	return 0;
 }
 
 static void floors(FILE *out) {
 	fprintf(out, "\nThe floors a program answers (docs/game/navicust.md, 2): of each act's area's battles, the percentage with a panel on\n"
 		"MegaMan's side that AirShoes stands on, and that FlotShoe floats over: as floors_share reads the area / as the engine\n"
 		"fights them; then what the draft before the area offers in its Field program's place (navicust_floor)\n");
-	for (int act = 0; act < PACING_ACTS; ++act) {
-		uint8_t areas[PACING_AREA_POOL] = { act == 4 ? BIOME_UNDERNET : act == 5 ? BIOME_GRAVEYARD : BIOME_NEST };
-		int na = act < 4 ? pacing_area_pool(act, areas) : 1;
-		for (int i = 0; i < na; ++i) {
-			floor_line(out, act, areas[i], areas[i], guardian_area_original_name(areas[i]));
-			for (int k = 0; k < XAREAS_MAX; ++k) {
-				const NetAreaDef *x = net_area_def(NET_AREAS + k);
-				if (!x || x->held || x->like != areas[i] || x->xrom <= 0) continue;
-				if (loot_layer_nets(areas[i], NET_AREAS + k) && loot_territory >= 0) floor_line(out, act, areas[i], NET_AREAS + k, x->name);
-				loot_layer_nets(-1, -1);
-			}
-		}
-	}
+	each_area(out, floor_line);
 }
 
 int pacing_lures_report(FILE *out) {
 	Run saved = run;
 	uint32_t state = rng_state();
-	int flagged = 0;
 	fprintf(out, "\nThe elements' programs (docs/game/navicust.md, 12): of %d runs' battles in each act's area, the percentage that holds a\n"
 		"virus of the element without its program > with it (OilBody Fire, Fish Aqua, Battery Elec, Jungle Wood): first the area's own\n"
 		"records', then the act's beats'. OVER where the program brings battles past the band.\n", RUNS);
-	for (int act = 0; act < PACING_ACTS; ++act) {
-		uint8_t areas[PACING_AREA_POOL] = { act == 4 ? BIOME_UNDERNET : act == 5 ? BIOME_GRAVEYARD : BIOME_NEST };
-		int na = act < 4 ? pacing_area_pool(act, areas) : 1;
-		for (int i = 0; i < na; ++i) {
-			flagged += area(out, act, areas[i], guardian_area_original_name(areas[i]));
-			for (int k = 0; k < XAREAS_MAX; ++k) {
-				const NetAreaDef *x = net_area_def(NET_AREAS + k);
-				if (!x || x->held || x->like != areas[i] || x->xrom <= 0) continue;
-				if (loot_layer_nets(areas[i], NET_AREAS + k) && loot_territory >= 0) flagged += area(out, act, areas[i], x->name);
-				loot_layer_nets(-1, -1);
-			}
-		}
-	}
+	int flagged = each_area(out, area);
 	floors(out);
 	run = saved;
 	rng_restore(state);

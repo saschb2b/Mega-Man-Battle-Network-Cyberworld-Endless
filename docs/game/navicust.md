@@ -433,7 +433,7 @@ skill (10 November 2026):
 
 Built (10 November 2026): `src/emu/xncp.c` (the program in BN6's tables),
 `src/core/xprograms.c` (BN5's record, name and lines), `navicust.c`'s pool
-entry behind `navicust_set_soul`, which `director_board.c`'s `soult_sync`
+entry behind `navicust_set_soul`, which `board_drafts.c`'s `soult_sync`
 sets as each layer is made, by the run's form, from the Souls held then
 (`forms_held_layer`, the same on a CONTINUE's rebuild) and what the layer's
 guardian pays (`forms_pay`); `tests/scenarios/forms.py` reads the draft of
@@ -677,7 +677,7 @@ Built (`src/layer/navicust.c`, the Guardian Data script in
 
 - Programs found beside the drafts (2, 23 December 2026): the Undernet's
   and the Server's in `src/layer/layer_programs.c`, the floor ahead in
-  `navicust_draft_fitting`, told by `director_board.c`'s `floor_sync`. The
+  `navicust_draft_fitting`, told by `board_drafts.c`'s `floor_sync`. The
   state tells `dataprogram`; `tests/scenarios/programs_found.py` plays each,
   and FlotShoe on a field of poison.
 

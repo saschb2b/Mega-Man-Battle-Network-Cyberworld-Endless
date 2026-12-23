@@ -223,7 +223,7 @@ void ta_end_or(TextArchive *t, int next) {
  * archive by one; a direct FA takes the name's index (bn6f chatbox_8041FB4:
  * a buffered value goes (value - 0x90) >> 2). The id itself read past the
  * 75 names for most programs and printed garbage into the gift's menu. */
-void ta_program_name(TextArchive *t, int program) {
+static void ta_program_name(TextArchive *t, int program) {
 	uint8_t b[] = { 0xFA, 0x00, (uint8_t)(program >> 2), 0x05 };
 	ta_bytes(t, b, sizeof b);
 }
