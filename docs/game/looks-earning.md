@@ -3,7 +3,7 @@ type: Design
 title: "MegaMan's palettes, earned"
 description: "How a profile earns MegaMan's palettes (epic #854): six by milestones it already records, three at AsterLand's counter for 6000 zenny each, two as a rare find one run in a while by the Spins' rule, one as Dad's December gift; each ends in looks_grant, MegaMan's word and BN6's got box, and Dad's mail the first time."
 tags: [game, meta, looks]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T15:08:24Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 sources:
   - id: owner
     resource: "The owner's calls on issue 854, 24 November 2026"
