@@ -18,7 +18,7 @@ The **Endless Net** is the stretch of net that has opened under the town, and th
 
 ## Premise
 
-Its paths change every time someone jacks in, it only goes down, and everything in it is copied from the real net, the [[Guardians|guardians]] too, built from every battle MegaMan has fought. Something at the bottom keeps copying. Lan's dad calls the first time; after that Lan and MegaMan talk it over as they go, and L asks MegaMan where they are.
+Its paths change every time someone jacks in, it only goes down, and everything in it is copied from the real net, the [[Guardians|guardians]] too, built from every battle MegaMan has fought. Something at the bottom keeps copying. The [[Story|story]]'s opening tells how that began. On the way down Lan and MegaMan talk it over, and L asks MegaMan where they are.
 
 ## The short net
 

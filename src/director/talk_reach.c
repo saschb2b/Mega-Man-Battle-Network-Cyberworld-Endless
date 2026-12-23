@@ -4,7 +4,6 @@
 #include <math.h>
 
 #include "area_game.h"
-#include "autopilot.h"
 #include "bn6_fields.h"
 #include "director.h"
 #include "director_keys.h"
@@ -15,8 +14,6 @@
 
 #define WALK_UP 45                              /* frames the walk up to one out of reach may take */
 #define TARGETS (TALK_NPCS + AREA_GAME_TALKS)
-
-bool talk_reach_wide(void) { return director_reach_wide() || autopilot_on(); }
 
 /* (BN6's own in the real world, its checks a cell deep; the Net's map
  * groups from 0x80, bn6f INTERNET_MAP_GROUP_START, wide where the player
@@ -193,14 +190,14 @@ uint32_t talk_walk(uint32_t keys) {
 }
 
 /* (the wide reach's alone; on BN6's own, the keys as they came) */
-uint32_t talk_net_a(uint32_t keys) {
+uint32_t talk_net_a(uint32_t keys, bool walk) {
 	if (!talk_reach_wide()) return keys;
 	talk_hide(-1, true);
 	int i = talk_target(), k;
 	if (i >= 0 && talk_reach(i, &k)) {
 		if (k != (emu_read8(BN6_PLAYER_FACING) & 7)) { talk_turn(k); keys &= ~PAD_KEYS; }
 		talk_only(i);
-	} else if (i >= 0 && !(keys & PAD_KEYS) && !autopilot_on()) {
+	} else if (i >= 0 && !(keys & PAD_KEYS) && walk) {
 		/* (not while he walks: the pad is his) */
 		D.walk_to = i;
 		D.walk_t = WALK_UP;

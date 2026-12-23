@@ -18,12 +18,12 @@
 #include "bn6_fields.h"
 #include "bn6_forms.h"
 #include "bn6_panels.h"
+#include "camp.h"
 #include "darkchips.h"
 #include "data.h"
 #include "director.h"
 #include "emu.h"
 #include "flags.h"
-#include "kitchen.h"
 #include "layer_objs.h"
 #include "liberation.h"
 #include "net.h"
@@ -33,7 +33,12 @@
 #include "lanhp.h"
 #include "town.h"
 
-bool autopilot_on(void) { return getenv("CYBERWORLD_AUTOPILOT") != NULL; }
+static bool weak(void) {
+	const char *how = getenv("CYBERWORLD_AUTOPILOT");
+	return how && !strcmp(how, "weak");
+}
+/* (weak: a scene of the story is the pad's to page, tests/scenarios/base_camp.py) */
+bool autopilot_on(void) { return getenv("CYBERWORLD_AUTOPILOT") != NULL && !(weak() && camp_playing()); }
 
 /* A battle's memory as the fight reads it: BN6's (BN5's battles on a
  * second core, which this read at their own addresses, left runs in issue
@@ -110,11 +115,6 @@ static int next_panel(int sx, int sy, int tx, int ty, int *nx, int *ny) {
 
 /* battle object i, of the virus kind (T1) */
 static uint32_t t1(uint32_t i) { return B->t1 + i * T1_SIZE; }
-
-static bool weak(void) {
-	const char *how = getenv("CYBERWORLD_AUTOPILOT");
-	return how && !strcmp(how, "weak");
-}
 
 /* A battle object that is in play: flag bit 0 of its header, HP left. */
 static bool alive(uint32_t o) { return (B->r8(o) & 1) && B->r16(o + BN6_T1_HP) > 0; }
@@ -549,14 +549,7 @@ static bool heal_panel(bool guardian, int *x, int *y) {
 		return false;
 	}
 	if (healed_on == run.depth && hp * 2 > max && !guardian) return false;
-	/* (Green's vegetables in place of his patch, one after the other) */
-	for (int i = 0, wx, wy; layer.game.kind == GAME_KITCHEN && i < layer.game.n; ++i)
-		if (kitchen_talk(i, &wx, &wy)) {
-			*x = layer.game.spot[i].x;
-			*y = layer.game.spot[i].y;
-			going = run.depth;
-			return true;
-		}
+	if (autopilot_game_heal(x, y)) { going = run.depth; return true; }
 	for (int i = 0; i < layer.nobj && layer.game.kind != GAME_KITCHEN; ++i)
 		if (layer.obj[i].type == OBJ_HEAL) {
 			*x = (int)layer.obj[i].x;
@@ -606,6 +599,7 @@ static uint32_t route_keys(uint32_t frame) {
 static int home_goal(int px, int py, uint32_t frame, int *wx, int *wy, uint32_t *keys) {
 	/* (a liberation's board, docs/game/liberation/: its own play) */
 	if (lib_on()) { *keys = lib_auto_keys((int)frame); return HOME_KEYS; }
+	if (autopilot_game_keys(frame, keys)) return HOME_KEYS;
 	/* (a reward pick's screen: its first row taken, as the chat box's
 	 * options were, A after a rest, as its keys want: reward_pick_state.h) */
 	if (director_pick_shown()) { *keys = frame % 32 < 2 ? KEY_A : 0; return HOME_KEYS; }
@@ -651,10 +645,6 @@ uint32_t autopilot_keys(void) {
 	}
 	battle_frames = 0;
 	if (emu_read8(BN6_CHATBOX)) return chat_keys(frame);
-	/* (a vegetable's six keys, one every sixth of a second) */
-	static const uint32_t cut[8] = { KEY_A, KEY_B, KEY_L, KEY_R, KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT };
-	int ask = kitchen_asks();
-	if (ask >= 0) return frame % 10 < 2 ? cut[ask] : 0;
 	int px = bn6_player_x(), py = bn6_player_y();
 	int cx, cy, ex, ey, nx, ny;
 	bool talk = false;

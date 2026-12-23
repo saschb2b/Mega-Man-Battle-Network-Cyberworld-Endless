@@ -1,0 +1,289 @@
+/* The stage of a base camp scene (camp.h), shared by the player of its
+ * beats (camp.c), the scenes themselves (camp_scenes.c), the story they
+ * belong to (camp_story.c) and what is drawn over the room. */
+#ifndef CW_CAMP_STAGE_H
+#define CW_CAMP_STAGE_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "camp_room.h"
+#include "sci_lab.h"
+
+/* Who stands in the camp: the cast's places, and CAMP_CREW of them. */
+enum { DAD, MAN, WOMAN, CLERK, CAMP_CREW };
+
+/* A beat: what it does with its three numbers. One that takes time holds
+ * the scene until it is done, the rest go on beside the next. */
+enum CampOp {
+	CB_END,
+	CB_ROOM,    /* hour (CAMP_NOW the run's): a scene's first beat, under black, no one on the lab's floor yet */
+	CB_CAST,    /* who, x, y (world): stands there at once; CB_TURN for the facing */
+	CB_LIGHT,   /* frames: up from black */
+	CB_DARK,    /* frames: down to black */
+	CB_WAIT,    /* frames */
+	CB_SAY,     /* line (camp_words.h): held until it is read */
+	CB_WALK,    /* who, x, y: he sets out, along x, then along y */
+	CB_RUN,     /* who, x, y: he runs there, straight */
+	CB_ON,      /* who, x, y: ... and from there on to here */
+	CB_THERE,   /* held until everyone has arrived */
+	CB_TURN,    /* who, facing */
+	CB_HOP,     /* who */
+	CB_TYPE,    /* who, frames: at the keyboard before him, 0 no more */
+	CB_PAN,     /* x, y, frames: the camera on its way */
+	CB_FOLLOW,  /* who: the camera after him, a little late */
+	CB_SETTLE,  /* x, y: ... and from wherever it is, to rest there */
+	CB_SONG,    /* song, CAMP_HUSH none, CAMP_HOPE */
+	CB_FADE,    /* frames: ... and it goes, over about that many */
+	CB_SOUND,   /* sound */
+	CB_WALL,    /* what the display shows (enum CampWall), frames into it already */
+	CB_CLOSE,   /* 1: ... and it alone, from right before it; 0 */
+	CB_SPEAKS,  /* which of the two faces on it does, a bit each */
+	CB_COUNT,   /* percent, frames: the count runs up to it (CAMP_JUMP: what a deletion brings it to) */
+	CB_HALT,    /* 1: the count stands still, and says so; 0 */
+	CB_ALARM,   /* 0-256, at once: the red in the room's light, else reached slowly */
+	CB_CUT,     /* 0-256, frames: how much of the lab's power is gone */
+	CB_CITY,    /* 0-256, frames: ... and of the city's behind the window */
+	CB_PAGE,    /* the terminal's page (enum CampPage), from its start */
+	CB_ROWS,    /* PAGE_SAME's rows there, the last of them now */
+	CB_HOUR,    /* line: the hour in the corner */
+	CB_CARD,    /* line, frames: a line alone on the black, where the scene is looked back on */
+	CB_SHAKE,   /* frames, pixels: the ground, less and less (the chat box holds still) */
+	CB_NEST,    /* from the lab to the Nest's floor, under black (the black alone where the run's Nest is gone) */
+	CB_COPY,    /* frames: he forms there, a row at a time */
+	CB_COPY_TURN, /* facing */
+	CB_RESULT,  /* song: the run's own card and its records, to that song, until they are closed. A part of its own, only where the title comes after the scene */
+	CB_RUNS_ON, /* the best layer on them runs on, and all but it goes dark */
+	CB_SHOT,    /* what fills the picture from here (enum CampShot), the frames it stands: goes on beside the next */
+	CB_SHOWN,   /* held until it has stood them */
+	CB_HOME,    /* from the lab to Lan's room, under black, him asleep in it. A part of its own: START in the lab leads here */
+	CB_LAN,     /* what he does there (enum CampLan) */
+	CB_RING,    /* his PET (enum CampPet) */
+	CB_DAWN,    /* 0-256, frames: from the night to the morning */
+};
+typedef struct { uint8_t op; int16_t a, b, c; } CampBeat;
+
+#define CAMP_HUSH 0x63   /* BN6's no song */
+#define CAMP_HOPE 0x10E  /* none of BN6's: BN5's, for the two of them (camp_music.c) */
+#define CAMP_NOW  -1
+#define CAMP_JUMP -1
+
+/* What the great display shows */
+enum CampWall {
+	WALL_ONE,      /* Central Area (camp_screen.c, these up to the count) */
+	WALL_TWICE,    /* ... a second just like it grows beside it */
+	WALL_IN,       /* a Navi on his way into that one, and his signal lost there */
+	WALL_OUT,      /* ... on his way out of it */
+	WALL_SECOND,   /* ... and a second behind him */
+	WALL_FACES,    /* both on the line */
+	WALL_TAKEN,    /* ... and both taken back, the picture torn */
+	WALL_SHUT,     /* it draws together into a line, and goes out */
+	WALL_GONE,     /* the second area goes, the Navi out of it for good */
+	WALL_COUNT,    /* the count alone, seven letters it does not say */
+	WALL_NAME,     /* ... and what they were */
+	WALL_DEPTH,    /* the bottom, and what is under it */
+	WALL_SIGNAL,   /* MegaMan's signal lost */
+	WALL_BACK,     /* ... and home */
+	WALL_BOTH,     /* two signals of one name */
+	WALL_MOVES,    /* the second one on its way below */
+};
+enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
+#define CAMP_HOUR_FRAMES 200   /* the corner's line */
+
+/* A picture of its own, in the room's place */
+enum CampShot {
+	SHOT_NONE,
+	SHOT_AIMS,    /* the one who formed takes aim (camp_aim.c) */
+	SHOT_FIRES,   /* ... and fires */
+	SHOT_FALLS    /* down through the endless net (camp_fall.c) */
+};
+
+/* The terminal, over the room */
+enum CampPage {
+	PAGE_NONE,
+	PAGE_SAME,     /* the two areas compared, a row at a time */
+	PAGE_FILES,    /* the old files opened, one after the other */
+	PAGE_WHO,      /* ... and whose name is on them */
+	PAGE_PAIR,     /* he and his Navi */
+};
+#define CAMP_FILE_FROM   16   /* PAGE_FILES' first row, and the frames to the next */
+#define CAMP_FILE_FRAMES 22
+enum { CAMP_ROWS = 4 };         /* PAGE_SAME's */
+
+/* Where the scene is */
+enum CampPlace {
+	AT_LAB,
+	AT_NEST,   /* the Nest's floor, where the copy stands */
+	AT_DARK,   /* ... or the black alone, where the run's Nest is gone */
+	AT_HOME    /* Lan's room */
+};
+
+/* Lan at six in the morning (camp_bed.c) */
+enum CampLan {
+	LAN_ASLEEP,
+	LAN_HIDES,    /* ... the blanket pulled over his head */
+	LAN_UP,       /* sits up with a start */
+	LAN_NODS,     /* ... and is asleep again, sitting */
+	LAN_JUMPS,    /* out of the bed, */
+	LAN_LISTENS,  /* ... and stands there with his PET */
+	LAN_HERE      /* puts it away: the game's own Lan, at the same place */
+};
+enum { LAN_JUMP = 26, LAN_PUT = 12 };   /* the frames of it, and until the game's own is there */
+enum CampPet { PET_DARK, PET_RINGS, PET_ON };
+
+/* One of the crew: place, goal and what comes after it in world units (x, y
+ * in 16ths), and the frames of a hop and of typing left */
+enum { CAMP_LEGS = 3 };
+typedef struct {
+	int x, y, gx, gy, face;
+	int leg[CAMP_LEGS][2], legs;
+	int hop, type;
+	bool runs, walks;
+} CampWho;
+/* A number on its way from one to another */
+typedef struct { int now, from, to, t, len; } CampRamp;
+
+typedef struct {
+	int scene, then;
+	int beat, t;              /* the beat under way and its frames */
+	int time;                 /* the scene's own */
+	int place;                /* enum CampPlace */
+	int out;                  /* frames left till the picture is dark and the game goes there */
+	bool begun, skip;         /* its first beat taken; START pressed */
+	CampWho who[CAMP_CREW];
+	/* the camera, in 256ths of a world unit: a pan's two ends and its
+	 * frames, or its way after someone (1 + who) or to rest at `to` */
+	int cam_x, cam_y, from_x, from_y, to_x, to_y, pan, pan_t;
+	int vel_x, vel_y, follow;
+	bool settles;
+	int black;                /* 0 clear to 256 (white where the scene ended in it) */
+	int back;                 /* frames of the way up from it, the scene over */
+	int wall, wall_t;
+	bool close;               /* the display alone fills the picture */
+	int speaks;               /* the faces on it that do */
+	int count, count_from, count_to, count_t, count_len;
+	bool halted;
+	int alarm, alarm_to;
+	CampRamp cut, city;       /* the power gone, the lab's and the city's: 0 none of it to 256 */
+	int shake, shake_len, shake_by;   /* the ground shaking: the frames left of them all, and how far at first */
+	int light;                /* the hour its light is of (home_hour) */
+	int page, page_t;
+	int rows, row_t;          /* PAGE_SAME's, and the last one's frames */
+	int hour, hour_t;         /* the corner's line, frames left */
+	int card, card_t, card_len;
+	bool result;              /* the run's card is up, */
+	int runs_on;              /* ... and its best runs on: the frames of that, 0 not yet */
+	int shot, shot_t;         /* the picture in the room's place, its frames, */
+	int shot_len, aimed;      /* ... how long it stands, and the frames he has taken aim */
+	bool making;              /* the pictures of it are being made, a step a frame */
+	bool white;               /* the scene ended in white, not in black */
+	int lan, lan_t;           /* Lan in his room, and the frames of it */
+	int pet, pet_t, pet_glow; /* his PET, its frames and its light, 0-256 */
+	int dawn, dawn_from, dawn_to, dawn_t, dawn_len;   /* 0 the night to 256 the morning */
+	bool past;                /* told as that night looked back on: it leads to today */
+	bool brief;               /* ... and left with START: after the run's card, its end */
+	bool morning;             /* the scene over, its morning still in Lan's house and the town */
+	bool gone;                /* the scene over, and the game has left its place since */
+	int copy_t, copy_len, copy_face;   /* he forms: his frames, and the frames it takes, 0 none of him yet */
+	int hint;                 /* START's hint, frames left */
+	int line;                 /* the line last said */
+	/* read from the game for the drawing (camp_see) */
+	bool here, chat;
+	bool room;                /* Lan's room shows, in the light of the scene or its morning (camp_bed.c) */
+	int left, top;            /* in the picture: the display's glass, or that room's own corner */
+	uint16_t behind;          /* the colour behind the map */
+} CampStage;
+extern CampStage camp;
+
+/* `scene`'s beats, the room's first */
+const CampBeat *camp_beats(int scene);
+
+/* 0 to 256 over `len` frames, slow at both ends */
+int camp_ease(int t, int len);
+
+/* A sound of BN6's (bn6_expression.h) */
+void camp_sound(int id);
+
+/* Its music (camp_music.c): BN6's song of that number, or CAMP_HOPE; the
+ * song playing faded out over `frames`. The first song of BN5's takes a
+ * moment to copy, made ready while the picture is black. */
+void camp_song(int song);
+void camp_song_fade(int frames);
+void camp_song_ready(void);
+
+/* The people and the camera (camp_cast.c): a beat of theirs begun, false
+ * where `b` is none of them; a frame of both; whether anyone is on his way.
+ * The camera to world (x, y) in `frames`, 0 at once. */
+bool camp_cast_beat(const CampBeat *b);
+void camp_people_tick(void);
+void camp_camera_tick(void);
+bool camp_cast_busy(void);
+void camp_pan_to(int x, int y, int frames);
+
+/* The core's picture (camp_wall.c): whether its pixel `c` is the map's, not
+ * someone's on it (a core that does not say has all of it the map's). No
+ * light of ours falls on the chat box (chat_box.h). */
+bool camp_of_map(uint32_t c);
+static inline uint16_t camp_rgb555(uint32_t c) { return (uint16_t)((c >> 3 & 0x1F) | (c >> 6 & 0x3E0) | (c >> 9 & 0x7C00)); }
+
+/* Lan's room lit as it is at six in the morning, and him in his bed. */
+void camp_bed_picture(uint32_t *px, const uint32_t *v);
+/* World (0, 0) in that room's picture, and where he stands beside his bed,
+ * in world units, and faces */
+enum { CAMP_ROOM_U = 152, CAMP_ROOM_V = 128 };
+enum { CAMP_BESIDE_X = 4, CAMP_BESIDE_Y = 22, CAMP_BESIDE_FACE = 5 };
+
+/* What the display shows, painted flat, its glass's size, RGBA8888
+ * (camp_paint.c); and its field, which all of it is painted on. */
+void camp_paint(uint32_t *to);
+void camp_paint_field(int w, int h);
+/* 0 to 256 and back every 128 frames, slow at both ends */
+int camp_breath(int t);
+
+/* Central Area as the display has it, BN6's own map from high above
+ * (camp_areas.c): made a step a frame, true once it is whole. Drawn into
+ * RGBA8888 pixels, `w` a row, its corner at (x, y), in one of two sizes. Its
+ * copy is `grown` along its paths, 0 none of it to CAMP_GROWN whole, and
+ * comes and goes in brightness by `glow` (0-256). */
+enum { CAMP_MAP_W = 144, CAMP_MAP_H = 92 };   /* the map's tiles, a unit each */
+enum { CAMP_AREA_W = 115, CAMP_AREA_H = 74, CAMP_SMALL_W = 48, CAMP_SMALL_H = 31, CAMP_GROWN = 270 };
+bool camp_areas_make(void);
+void camp_areas_drop(void);
+void camp_area_draw(uint32_t *px, int w, int x, int y, bool large);
+void camp_area_copy(uint32_t *px, int w, int x, int y, bool large, int grown, int glow);
+
+/* The display's scenes of Central Area (camp_screen.c): on its glass, `to`
+ * as camp_paint's; and alone in the picture, the chat box left on it. Its
+ * pixel (x, y) of `w` by `h` as it is painted in `from`, torn or drawn
+ * together as the display is at this frame. Whether a blip is heard now. */
+void camp_screen_paint(uint32_t *to);
+void camp_screen_picture(uint32_t *px, const uint32_t *v);
+uint32_t camp_screen_pixel(const uint32_t *from, int w, int h, int x, int y);
+bool camp_screen_ping(void);
+void camp_screen_drop(void);
+/* The one who forms on the Nest's floor, his feet at (CAMP_COPY_X, _Y) in
+ * the picture (camp_nest.c). */
+enum { CAMP_COPY_X = 120, CAMP_COPY_Y = 84 };
+void camp_draw_copy(void);
+
+/* He takes aim, `t` frames in, and fires, `fired` frames ago or not yet, 0
+ * (camp_aim.c); and what his shot opened, `t` frames of `len` (camp_fall.c).
+ * Both are made a step a frame before they show, true once they are whole.
+ * Whether the fall goes through a floor at its frame `t`. */
+bool camp_aim_make(void);
+void camp_aim_drop(void);
+void camp_aim_picture(uint32_t *px, int t, int fired);
+bool camp_fall_make(void);
+void camp_fall_drop(void);
+void camp_fall_picture(uint32_t *px, int t, int len);
+bool camp_fall_passes(int t);
+
+/* The story's side (camp_story.c): a scene begun and one told to its end,
+ * the count it left on the wall; the count it finds there, and where a
+ * deletion takes it. */
+void camp_scene_begun(int scene);
+void camp_scene_told(int scene, int count);
+int camp_count_before(void);
+int camp_count_fallen(void);
+
+#endif

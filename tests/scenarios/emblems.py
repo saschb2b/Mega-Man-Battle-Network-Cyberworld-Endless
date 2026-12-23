@@ -44,7 +44,7 @@ MANY = {
     'round-two': dict(
         GUARDS="GutsMan hears of a loss at the cafe. Then MegaMan beats the same guardian.",
         START=netcafe.MANY['company']['START'], STEPS=netcafe.MANY['company']['STEPS'] + [
-            ('expect', 'emblems!~[Round two]'), ('restart', netcafe.FLAG + GUARDIAN + '--dev onehit,god,quiet'),
+            ('expect', 'emblems!~[Round two]'), ('restart', GUARDIAN + '--dev onehit,god,quiet'),
         ] + ARRIVE + ARENA + FIGHT + WIN + earned('Payback', 'Round two')),
     'voice': dict(
         GUARDS="Roll sings with the Navi who is lost tonight. GutsMan brings the same one home further down that dive.",

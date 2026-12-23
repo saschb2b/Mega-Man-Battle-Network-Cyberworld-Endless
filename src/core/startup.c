@@ -222,10 +222,10 @@ bool start_rom(const char *rom_dir, char *msg, size_t msglen) {
 	if (rom_dir) return android_rom_start(rom_dir, msg, msglen);
 #endif
 	/* PortMaster knows which library this ports folder belongs to. */
-	const char *gba = getenv("CYBERWORLD_GBA_DIR");
+	const char *gba = getenv("CYBERWORLD_GBA_DIR"), *nds = getenv("CYBERWORLD_NDS_DIR");
 	if (rom_dir && gba && *gba) {
-		const char *places[] = { rom_dir, gba };
-		return rom_find_in(places, 2, msg, msglen);
+		const char *places[] = { rom_dir, gba, nds };
+		return rom_find_in(places, nds && *nds ? 3 : 2, msg, msglen);
 	}
 	return rom_dir || !DESKTOP ? rom_find(rom_dir ? rom_dir : "rom", msg, msglen) : desktop_rom(msg, msglen);
 }

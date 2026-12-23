@@ -21,7 +21,7 @@ The **Steam Deck** runs the [[Linux]] build of Cyberworld Endless, best as a Fla
 1. In Desktop Mode, download `cyberworld-endless.flatpak` from the [download page](site:download/) and open it: Discover installs it, and the runtime it needs from Flathub.
 2. Add it to Steam with one command ([[#Adding_it_to_Steam|below]]).
 3. Return to Gaming Mode: the game is in the library under **Non-Steam**.
-4. The ROM: with EmuDeck or RetroDECK there is nothing to do. Otherwise put the unzipped `.gba` file into Downloads.
+4. The ROMs: with EmuDeck or RetroDECK there is nothing to do. Otherwise put the `.gba` and `.nds` files, or their `.zip`s, into Downloads.
 
 ## Adding it to Steam
 
@@ -39,7 +39,7 @@ The AppImage works too: right-click it, **Properties**, **Permissions**, **Is ex
 
 ## ROMs and saves
 
-The game looks in `Emulation/roms/gba` and `retrodeck/roms/gba`, on the Deck and on its SD card, finds the ROM by its contents and keeps a copy of its own. A ROM in Downloads is found by the [[ROMs_screen|ROMs screen]] within a few seconds, in Gaming Mode too, which has no file chooser. In Desktop Mode the file can be chosen there.
+The game looks in the `gba` and `nds` folders of `Emulation/roms` and `retrodeck/roms`, on the Deck and on its SD card, finds the ROMs by their contents and keeps copies of its own. A ROM in Downloads is found by the [[ROMs_screen|ROMs screen]] within a few seconds, in Gaming Mode too, which has no file chooser. In Desktop Mode the file can be chosen there.
 
 The [[Saves|saves]] live in `~/.var/app/io.github.saschb2b.Mega-Man-Battle-Network-Cyberworld-Endless/data/cyberworld-endless/` (the AppImage's in `~/.local/share/cyberworld-endless/`) and survive SteamOS updates.
 

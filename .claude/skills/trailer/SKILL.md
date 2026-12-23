@@ -110,7 +110,7 @@ moment chosen) is the trailer's own.
 | 3. Feature segments | 3-5 bars each | One segment for each headline of the CHANGELOG, most important first, two to four segments. A segment opens on a one-bar section card (the feature's name, its colour), then two to four shots of a bar each, each showing one concrete thing the feature does. |
 | 4. The rest | 1-2 bars | Everything else in the CHANGELOG as one recap grid: a tile each, a short label and a picture, and a count where there is one. Dawnwalker's "1100+ other fixes and improvements" is the model. |
 | 5. Logo stinger | 1 bar | The logo with the version, on the music's last cadence. |
-| 6. End card | 2-3 bars, held | Logo, "0.16.0 · out now", where to play it (the systems by name or our own drawn icons), the site's address, and the ROM line (your own BN6 ROM; unofficial, not affiliated with Capcom). Still, readable, the cut's last frame. |
+| 6. End card | 2-3 bars, held | Logo, "0.16.0 · out now", where to play it (the systems by name or our own drawn icons), the site's address, and the ROM line (your own ROMs of BN6, BN5 and BN4; unofficial, not affiliated with Capcom). Still, readable, the cut's last frame. |
 
 The labels hold one grammar through the whole cut:
 - **The chapter heading** gets one bar beside a live take. Clear the

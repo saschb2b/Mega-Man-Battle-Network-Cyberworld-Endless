@@ -169,7 +169,7 @@ void kitchen_begin(void) {
 	/* (BN6 starts its gauge as it begins afresh, which it doesn't here) */
 	uint8_t state[BN6_COOK_STATE_BYTES] = { 0 };
 	if (layer.game.kind == GAME_KITCHEN) memcpy(state, (const uint8_t[]){ 1, BN6_COOK_HUD, 1, 1 }, 4);
-	if (layer.game.kind == GAME_KITCHEN || emu_read8(BN6_COOK_STATE + 1) == BN6_COOK_HUD) emu_write(BN6_COOK_STATE, state, sizeof state);
+	if (layer.game.kind == GAME_KITCHEN || emu_read8(BN6_COOK_KIND) == BN6_COOK_HUD) emu_write(BN6_COOK_STATE, state, sizeof state);
 }
 
 static bool gone(int i) { return flag_get(BN6_FLAG_COOK_GONE + 16 * stage() + i); }

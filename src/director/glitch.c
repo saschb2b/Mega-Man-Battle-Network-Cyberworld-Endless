@@ -359,6 +359,7 @@ void glitch_describe(FILE *f) {
 	bass_field_describe(f);
 	static const char *const fx[] = { "none", "tear", "slip", "turn", "flip" };
 	fprintf(f, "glitchwarp %s\n", G.warp && !G.on ? "here" : "none");
+	if (G.warp && !G.on) fprintf(f, "glitchpad %d\n", D.objs.glitch_warp.jump_at ? G.look_k : -1);
 	if (!G.on) return;
 	int depth = run.depth, look = glitch_look_shown();
 	bool mixed = false;

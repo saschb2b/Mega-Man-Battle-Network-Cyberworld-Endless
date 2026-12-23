@@ -52,7 +52,7 @@ enum { BN4_BASS_SPRITE = 0x19, BN4_BASS_CAPE = 14 };
 #define BN4_OW_COLDMAN    0x56 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_METALMAN   0x55 /* (named as he joined the proved, as TopMan: his saw and red frame, his battle sprite's colours; his eight
                                 * views laid out as GutsMan's) */
-#define BN4_OW_DUO        0x61 /* (his mugshot's number, BN4_MUGSHOT_FACE: four animations, as WindMan's) */
+#define BN4_OW_DUO        0x61 /* (his mugshot's number in list 8 too: four animations, as WindMan's) */
 #define BN4_OW_BASS       0x62 /* (named as he joined the proved, as TopMan) */
 #define BN4_OW_VIDEOMAN   0    /* none: no sprite of list 6 or 8 shares his battle sprite's colours (6 of 15 at most, by two steps), and
                                * none of 0x40-0x65 drawn is he (docs/rom/bn4.md, Sprite lists) */

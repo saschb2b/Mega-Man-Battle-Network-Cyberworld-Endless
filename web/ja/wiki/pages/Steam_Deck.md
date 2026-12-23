@@ -21,7 +21,7 @@ infobox:
 1. デスクトップモードで、[ダウンロードページ](site:download/)から`cyberworld-endless.flatpak`をダウンロードして開きます。Discoverが、必要なランタイム（Flathubから）といっしょにインストールします。
 2. コマンド1行でSteamに追加します（[[#Adding_it_to_Steam|下の節]]）。
 3. ゲームモードに戻ると、ライブラリの**非Steam**にゲームがあります。
-4. ROM：EmuDeckかRetroDECKを使っていれば、することはありません。そうでなければ、解凍した`.gba`ファイルをダウンロードフォルダに置きます。
+4. ROM：EmuDeckかRetroDECKを使っていれば、することはありません。そうでなければ、`.gba`と`.nds`のファイル（`.zip`のままでもかまいません）をダウンロードフォルダに置きます。
 
 ## Steamに追加する
 
@@ -39,7 +39,7 @@ AppImageも使えます。右クリックして**プロパティ**、**パーミ
 
 ## ROMとセーブ
 
-ゲームは、Deck本体とSDカードの`Emulation/roms/gba`と`retrodeck/roms/gba`を探し、中身でROMを見分けて、自分用のコピーを取ります。ダウンロードフォルダのROMは、[[ROMs_screen|ROMの画面]]が数秒で見つけます。ファイル選択のないゲームモードでも同じです。デスクトップモードなら、その画面でファイルを選べます。
+ゲームは、Deck本体とSDカードの`Emulation/roms`と`retrodeck/roms`にある`gba`と`nds`のフォルダを探し、中身でROMを見分けて、自分用のコピーを取ります。ダウンロードフォルダのROMは、[[ROMs_screen|ROMの画面]]が数秒で見つけます。ファイル選択のないゲームモードでも同じです。デスクトップモードなら、その画面でファイルを選べます。
 
 [[Saves|セーブ]]は`~/.var/app/io.github.saschb2b.Mega-Man-Battle-Network-Cyberworld-Endless/data/cyberworld-endless/`にあり（AppImageでは`~/.local/share/cyberworld-endless/`）、SteamOSのアップデートでも消えません。
 

@@ -9,7 +9,7 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T19:18:07Z }
 # Lan's HP after an act, the warp zone
 
 The first jack-in and each return after a Guardian lead to the same blue
-pad. The link to the Endless Net is straight up the boardwalk. The three turns between
+pad, and [the fall to it](jack-in.md) goes past the areas the run has won. The link to the Endless Net is straight up the boardwalk. The three turns between
 them lead to places to take care of a request, set a chip aside, meet
 other players or practise before leaving. The field name changes on the
 approach. The PET and the save still name the whole place Lan's HP.

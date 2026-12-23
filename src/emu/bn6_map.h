@@ -144,6 +144,14 @@
 #define BN6_EFFECT_SLOT       0x0200A6A0u /* the map's effect slot (bn6f eStruct200a6a0): +0 1 while armed, +4 its frame routine */
 #define BN6_EFFECT_ARMED      0x00
 #define BN6_EFFECT_FRAME      0x04
+/* BN6's jack-in: its cutscene (bn6f CutsceneScriptJackIn: Lan's line, his plug thrown, the picture gone white), then the main mode of its
+ * tunnel (bn6f ho_jackIn; a jack-out's too, which draws none), white again, and the map it leads to (docs/rom/net-maps.md) */
+#define BN6_CUTSCENE_JACK_IN  0x08099D5Cu /* BN6_CUTSCENE_POS0 as it plays */
+#define BN6_CUTSCENE_ARG      0x02011C54u /* BN6_CUTSCENE + 4: its jack-in record (mapslot_jack_original) */
+#define BN6_MODE_JACK_IN      0x08        /* BN6_TOOLKIT: the tunnel */
+#define BN6_JACK_IN_STEP      0x02011A40u /* its step: BN6_JACK_IN_TUNNEL from its first frame to its last */
+#define BN6_JACK_IN_TUNNEL    0x04
+#define BN6_JACK_IN_FRAME     0x02011A48u /* ... and the frames of it, a word: 1 to 161 */
 #define BN6_ENCOUNTER_ODDS    0x08020C5Cu /* bn6f byte_8020C5C: 17 rows of 8, a row each 0x40 walked (the last from 0x400), a column a class */
 #define BN6_ENCOUNTER_CLASS   0x08020CE4u /* bn6f byte_8020CE4: each net map's class, at (MapGroup - 0x80) * 16 + MapNumber: 0 the most battles, 7 none */
 

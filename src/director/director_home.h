@@ -9,6 +9,7 @@
 
 #include "archive_batch.h"
 #include "cafe_books.h"
+#include "camp.h"   /* (the scenes told between two dives) */
 #include "director_courier.h"   /* (Lan's HP's courier, another part) */
 #include "director_gate.h"   /* (its Net Square gate, another) */
 #include "director_jobs.h"   /* (jobs at home, its other part) */
@@ -68,6 +69,9 @@ bool home_return(void);
  * run before was given up, which its people speak of). False where they
  * cannot be built. */
 bool home_run_start(bool abandoned);
+/* Lan sent to his room at once as a run begins there: the opening was told
+ * first */
+void home_to_room(void);
 
 /* The next act's ways at home (Lan's HP's portals, docs/world/home/): how many
  * are open, and whether a dark way stands sealed. */

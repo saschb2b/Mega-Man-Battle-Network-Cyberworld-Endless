@@ -31,8 +31,8 @@ In the [[Endless_Net|endless net]] it goes the same way after each of its acts, 
 
 | Place | What it holds in a run |
 | --- | --- |
-| [[Lan's_HP]] | The pink pad's ROUTE screen (the ways on, two ways back), the Mr.Prog who pays a request, the gate to the [[Net_Square]] |
-| Lan's room and house | His PC, the run's jack-in |
+| [[Lan's_HP]] | The pink pad's ROUTE screen (the ways on, two ways back), the Mr.Prog who pays a request, the gate to the [[Net_Square]], the NetCafe of [[Lan's_friends|Lan's friends]] |
+| Lan's room and house | His PC, the run's jack-in, and his mother |
 | [[Central_Town]] | Its people, the plaza's Mr.Prog and his news, the man from the lab |
 | AsterLand | The [[Home_shop|home shop]]: the Order Service, MegaMan's colours, the SubChip seller, the Chip Trader, the Request BBS |
 | The Cyber Academy | Class 6-1, where the NetBattle club meets |

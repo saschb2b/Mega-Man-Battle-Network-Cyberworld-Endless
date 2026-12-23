@@ -21,7 +21,7 @@ const PlaceFolk place_folk[] = {
 	{ ASTER_GROUP, ASTER_LAND, { 28, -70, FACE_SE, 5, 0x53,
 		"Welcome to AsterLand!|Any chip you've had,I can order!|One order a visit,OK?" }, 10, 0, SHOP_ORDER + 1 },
 	{ ASTER_GROUP, ASTER_LAND, { -4, -70, FACE_SE, 5, 0x30, "SubChips and keys!|One heal per act!" }, 10, 0, SHOP_SUBS_HOME + 1 },
-	{ ASTER_GROUP, ASTER_LAND, { -92, -40, FACE_SE, 5, 0x35,
+	{ ASTER_GROUP, ASTER_LAND, { -92, -40, FACE_SE, 5, 0x32,
 		"Hmm... The request board's empty.|Doesn't anybody need a NetBattler?" }, 0, JOB_BOARD + 1 },
 	/* (at the NEW case beside the Chip Trader: before the counter she
 	 * stood in the SubChip seller's way, session 69) */

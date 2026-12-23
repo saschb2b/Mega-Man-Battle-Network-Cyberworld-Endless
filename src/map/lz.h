@@ -12,4 +12,8 @@ size_t lz_literal(const uint8_t *src, size_t n, uint8_t *out);
  * 8 bytes and the padding (a region's bound, docs/engine/emulation/free-space.md) */
 #define LZ_LITERAL_MAX(n) (4 + (n) + ((n) + 7) / 8 + 3)
 
+/* ... with what repeats left out: a room's tiles take half the space. For
+ * 64 KB at most, and never longer than lz_literal's. */
+size_t lz_pack(const uint8_t *src, size_t n, uint8_t *out);
+
 #endif

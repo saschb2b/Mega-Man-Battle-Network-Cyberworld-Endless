@@ -160,6 +160,10 @@ Every line is in a words file and follows the voice rules
 
 > Hehe. Let's dive before you catch a cold,Lan!
 
+On a profile's first dive [the base camp's opening](../base-camp.md) has
+the same moment at its end, once Lan is out of bed: "Whoa! MegaMan,it's
+snowing!" and "To your PC,before you catch a cold!"
+
 **Central Town.** The first time Lan steps out into the snow each
 December, once per profile, the two have a word.
 

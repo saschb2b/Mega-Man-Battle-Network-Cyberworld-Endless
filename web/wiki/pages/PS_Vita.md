@@ -10,7 +10,7 @@ infobox:
   Kind: Handheld
   File: `cyberworld-endless.vpk`
   Needs: Custom firmware (HENkaku or h-encore) and VitaShell
-  ROMs: `ux0:data/cyberworld-endless/rom/`, or `ux0:roms/gba/`, `ux0:roms/`, `ux0:data/gba/`
+  ROMs: `ux0:data/cyberworld-endless/rom/`, or `ux0:roms/gba/`, `ux0:roms/nds/`, `ux0:roms/`, `ux0:data/gba/`
   Saves: `ux0:data/cyberworld-endless/`
   Online: All of it
   Updates: Shows a QR code to the release
@@ -22,12 +22,12 @@ The **PS Vita** build of Cyberworld Endless is a `.vpk` for a PlayStation Vita o
 
 1. Copy `cyberworld-endless.vpk` from the [download page](site:download/) to the memory card.
 2. Install it from VitaShell (Cross on the file).
-3. Put the ROM in `ux0:data/cyberworld-endless/rom/`.
+3. Put the ROMs in `ux0:data/cyberworld-endless/rom/`.
 4. Start the game from its bubble.
 
 ## ROMs and saves
 
-The ROM can also stay where Vita players keep GBA games: `ux0:roms/gba/`, `ux0:roms/` or `ux0:data/gba/`. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) go beside it, or in any of those folders.
+The ROMs can also stay where Vita players keep GBA and DS games: `ux0:roms/gba/`, `ux0:roms/nds/`, `ux0:roms/` or `ux0:data/gba/`. Any file name works. [[Battle_Network_5|BN5 Double Team DS]]'s and [[Battle_Network_4|BN4]]'s (Red Sun or Blue Moon) can be in another of those folders than BN6's.
 
 The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are in `ux0:data/cyberworld-endless/`.
 

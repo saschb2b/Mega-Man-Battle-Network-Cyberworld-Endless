@@ -20,7 +20,7 @@ static const Folk central_folk[] = {
 	{ 60, -96, FACE_SE, 7, 0x0F, "NET NEWS! NET NEWS!|A NEW NET OPENED UNDER TOWN!" },
 	{ 44, -20, FACE_NE, 5, 0x2E, "I jacked in yesterday. Today the paths were all new!|Wow... It really does go on forever!" },
 	{ -172, -4, FACE_NW, 5, 0x2C, "Ooh! AsterLand got new chips in!|I could look at 'em all day..." },
-	{ -108, -36, FACE_NE, 5, 0x2B, "My dad parks here every Sunday!|AsterLand's the best!" },
+	{ -108, -36, FACE_NE, 5, 0x2B, "This lot's full every Sunday!|Everybody loves AsterLand!" },
 	{ 130, 150, FACE_NE, 5, 0x2F, "The Academy kids swear a GigaChip's under the LevBus!|One's waited a week for it to drive off!" },
 	{ 84, -180, FACE_SE, 5, 0x34, "Hey,Lan! No class today!|You diving into the Endless Net too?" },
 	{ -164, 196, FACE_NE, 5, 0x38, "Heading out,Lan?|Be careful on the Net,OK?" },
@@ -149,6 +149,13 @@ static const char *beast_words(bool called) {
 	return words;
 }
 
+/* Dad's call down into the endless net, where the base camp's story has it
+ * (camp_story.c): what its ending let the player hear and these two did
+ * not, Dad does not say either. */
+static const char *const deeper_call =
+	"@D Lan. There's more Net below the Nest.|@L How much more?|@D ...I can't find the bottom.|@M So it really IS endless!?|"
+	"@D Whatever I'm hearing,it's down there.|@L Then we'll dive till we find it!|@D ...MegaMan. Stay close to Lan.|@M Huh? I always do,Dad!";
+
 /* What Lan and MegaMan say as a run begins: on the first dive ever, Dad's
  * call about the Endless Net; after that, a word about the last one; and
  * with BeastOut brought the first time, Dad's word on it. */
@@ -163,8 +170,10 @@ const char *town_intro(const char *arrival) {
 	 * "The Endless Net again" read odd to a playtester who chose Short) */
 	const char *again = run.mode == RUN_SHORT ? "@L Down to the Nest again... I wonder what's new?"
 		: "@L The Endless Net again... I wonder what's new?";
-	bool called = !profile.seen_intro || (profile.nest_clears > 0 && profile.runs % 2);
-	if (!profile.seen_intro) {
+	bool deeper = town_call == TOWN_CALL_DEEPER, after_nest = profile.nest_clears > 0 && profile.runs % 2;
+	bool called = deeper || !profile.seen_intro || after_nest;
+	if (deeper) ADD("%s", deeper_call);
+	else if (!profile.seen_intro) {
 		/* (a first dive is the short net, its Nest at the bottom,
 		 * docs/game/progression/structure.md; the endless net's words, a
 		 * Net that only goes down, where a run is in it: a playtester's
@@ -190,7 +199,7 @@ const char *town_intro(const char *arrival) {
 		else ADD("@D So dive down to the Nest,and send me your battle data!|");
 		ADD("@L Leave it to us,Dad!|"
 			"@M Let's jack in from your PC,Lan!");
-	} else if (profile.nest_clears > 0 && profile.runs % 2) {
+	} else if (after_nest) {
 		/* (after a win, the ending's hook: "reached" undersold it to a
 		 * playtester who had won) */
 		if (profile.short_wins > 0)
@@ -259,6 +268,22 @@ const char *town_december_folk(int cat, int sprite, const char *place_line) {
 	return place_line;
 }
 
+/* The morning after the base camp's opening, over any season's */
+static const char *const door_morning = "@L There's a plate of pancakes left for Dad...|@M He'll be home for dinner,Lan!";
+static const struct { int cat, sprite; const char *words; } folk_morning[] = {
+	{ 7, 0x0F, "NET NEWS! NET NEWS!|I WAS SWITCHED OFF LAST NIGHT!|DID I MISS ANY NEWS?" },
+	{ 5, 0x34, "Hey,Lan! No class today!|The blackout broke the school bell! Hehe!" },
+	{ 5, 0x38, "You're up early,Lan!|Did your lights go out,too?" },
+	{ 5, 0x39, "My,my... The whole town went dark last night.|I've never seen so many stars!" },
+	{ 5, 0x2D, "Phew! What a night at the lab...|Your dad's still up there,Lan!" },
+};
+
+const char *town_morning_folk(int cat, int sprite) {
+	for (unsigned i = 0; i < sizeof folk_morning / sizeof *folk_morning; ++i)
+		if (folk_morning[i].cat == cat && folk_morning[i].sprite == sprite) return folk_morning[i].words;
+	return NULL;
+}
+
 #define FOLK(list) list, (int)(sizeof list / sizeof *list)
 
 const TownLines town_lines[TOWN_LINES] = {
@@ -270,13 +295,15 @@ const TownLines town_lines[TOWN_LINES] = {
 
 const TownLines *town_lines_of(int style) {
 	static const char *checks[16];
-	static TownLines december;
+	static TownLines today;
 	const TownLines *t = &town_lines[style >= 0 && style < TOWN_LINES ? style : 0];
-	if (t != &town_lines[0] || run_season() != SEASON_DECEMBER) return t;
-	december = *t;
-	for (int n = 0; n < 16; ++n) checks[n] = central_december[n] ? central_december[n] : t->checks[n];
-	december.checks = checks;
-	return &december;
+	bool december = run_season() == SEASON_DECEMBER, morning = town_call == TOWN_CALL_MORNING;
+	if (t != &town_lines[0] || !(december || morning)) return t;
+	today = *t;
+	for (int n = 0; n < 16; ++n) checks[n] = december && central_december[n] ? central_december[n] : t->checks[n];
+	if (morning) checks[0] = door_morning;
+	today.checks = checks;
+	return &today;
 }
 
 _Static_assert(sizeof central_folk / sizeof *central_folk <= MAX_FOLK && sizeof acdc_folk / sizeof *acdc_folk <= MAX_FOLK &&

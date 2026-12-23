@@ -1,8 +1,9 @@
 /* The free space past the game's 8 MB in the core's ROM copy, and the RAM
- * BN6 leaves alone: one plan every part of the engine follows. WRITTEN BY
- * tools/free_space.py FROM src/emu/free_space.plan: edit the plan, run the
- * tool, and build.py lint keeps the two in step (docs/engine/emulation/
- * free-space.md: the zones, their headroom and how a region is placed).
+ * BN6 leaves alone: one plan every part of the engine follows,
+ * written by tools/free_space.py from src/emu/free_space.plan. Edit the plan,
+ * run the tool, and build.py lint keeps the two in step (docs/engine/
+ * emulation/free-space.md: the zones, their headroom and how a region is
+ * placed).
  * Each region is its writer's, [its start, its end), inside its zone; a span
  * no region names is free. tests/test_core.c checks the regions in order
  * and apart from FREE_SPACE_ROM and FREE_SPACE_RAM, emu.c's writes into the
@@ -51,6 +52,12 @@
 #define FREE_TOWN            (EMU_FREE + 0x058000u)  /* the town's scripts, text and tables (mapslot.c) */
 #define FREE_LAN_HP          (EMU_FREE + 0x060000u)  /* Lan's HP's, then Lan's house's in its second half (mapslot.c, lanhp.c, lan_house.c) */
 #define FREE_INDOORS         (EMU_FREE + 0x068000u)  /* home's other places (mapslot.c, indoors.c, aster_land.c, ...) */
+#define FREE_CAMP_TILES      (EMU_FREE + 0x06A000u)  /* Dr. Hikari's lab: its tiles, past AsterLand's data (sci_lab.c) */
+#define FREE_CAMP_TILES_END  (EMU_FREE + 0x070000u)
+#define FREE_CAMP_MAP        (EMU_FREE + 0x072000u)  /* ... its colours and tile map, past the Academy's (sci_lab.c) */
+#define FREE_CAMP_MAP_END    (EMU_FREE + 0x076000u)
+#define FREE_CAMP_WALLS      (EMU_FREE + 0x076000u)  /* ... and its walls (coords.c) */
+#define FREE_CAMP_WALLS_END  (EMU_FREE + 0x078000u)
 #define FREE_CAFE_GARDEN     (EMU_FREE + 0x078000u)  /* The NetCafe or washroom tiles, rebuilt at the door (hp_map.c) */
 #define FREE_CAFE_GARDEN_END (EMU_FREE + 0x07D000u)
 #define FREE_CAFE_WALLS      (EMU_FREE + 0x07D000u)  /* Walls and obstacles for the active side of the WC door (coords.c) */
@@ -107,6 +114,8 @@
 #define FREE_PET_MENU_END    (EMU_FREE + 0x16E100u)
 #define FREE_BRING_ASK       (EMU_FREE + 0x16E100u)  /* a Bring request's question on the Chip Trader's screen, an archive (bring_choice.c) */
 #define FREE_BRING_ASK_END   (EMU_FREE + 0x16E200u)
+#define FREE_BASE_CAMP       (EMU_FREE + 0x16F000u)  /* Dr. Hikari's room in a scene between dives: its people's scripts, its lists (mapslot.c, camp_room.c) */
+#define FREE_BASE_CAMP_END   (EMU_FREE + 0x170000u)
 
 /* ---- world: +0x170000-+0x330000, other games' world, copied as their areas are entered: tiles, songs, overworld art, backgrounds ---- */
 #define FREE_XAREA           (EMU_FREE + 0x170000u)  /* another game's net area (netmap.c) */
@@ -203,6 +212,8 @@
 /* ---- art: +0x7A0000-+0x800000, art copied whole, a place each ---- */
 #define FREE_LIB_TEAM        (EMU_FREE + 0x7A0000u)  /* a liberation's teammates: BN5's Navis' overworld sprites and mugshots, a place each (xnavi.c) */
 #define FREE_LIB_TEAM_END    (EMU_FREE + 0x7FA000u)
+#define FREE_CAMP_FOLK       (EMU_FREE + 0x7F0000u)  /* Dr. Hikari's base camp's people from BN5's DS cartridge, in the last teammate's place: his field sprite, his portraits' moods (no mission is on while a scene plays) (xpeople.c) */
+#define FREE_CAMP_FOLK_END   (EMU_FREE + 0x7FA000u)
 #define FREE_NAVI_SHARED_FOUR (EMU_FREE + 0x7FA000u) /* the Navis' shared art's fourth room (a sprite of any Navi's once FREE_TEAM_SHARED_MORE is full: Meddy's last two first, CloudMan's before hers) (xnavi_install.c) */
 #define FREE_NAVI_SHARED_FOUR_END (EMU_FREE + 0x800000u)
 
@@ -267,6 +278,9 @@
 	X("FREE_TOWN", (EMU_FREE + 0x058000u), (EMU_FREE + 0x060000u), "", "layers") \
 	X("FREE_LAN_HP", (EMU_FREE + 0x060000u), (EMU_FREE + 0x068000u), "", "layers") \
 	X("FREE_INDOORS", (EMU_FREE + 0x068000u), (EMU_FREE + 0x078000u), "", "layers") \
+	X("FREE_CAMP_TILES", (EMU_FREE + 0x06A000u), (EMU_FREE + 0x070000u), "FREE_INDOORS", "layers") \
+	X("FREE_CAMP_MAP", (EMU_FREE + 0x072000u), (EMU_FREE + 0x076000u), "FREE_INDOORS", "layers") \
+	X("FREE_CAMP_WALLS", (EMU_FREE + 0x076000u), (EMU_FREE + 0x078000u), "FREE_INDOORS", "layers") \
 	X("FREE_CAFE_GARDEN", (EMU_FREE + 0x078000u), (EMU_FREE + 0x07D000u), "", "layers") \
 	X("FREE_CAFE_WALLS", (EMU_FREE + 0x07D000u), (EMU_FREE + 0x07E000u), "", "layers") \
 	X("FREE_CAFE_FOLK", (EMU_FREE + 0x07E000u), (EMU_FREE + 0x07F000u), "", "layers") \
@@ -301,6 +315,7 @@
 	X("FREE_CROSSSELECT", (EMU_FREE + 0x16C000u), (EMU_FREE + 0x16E000u), "", "words") \
 	X("FREE_PET_MENU", (EMU_FREE + 0x16E000u), (EMU_FREE + 0x16E100u), "", "words") \
 	X("FREE_BRING_ASK", (EMU_FREE + 0x16E100u), (EMU_FREE + 0x16E200u), "", "words") \
+	X("FREE_BASE_CAMP", (EMU_FREE + 0x16F000u), (EMU_FREE + 0x170000u), "", "words") \
 	X("FREE_XAREA", (EMU_FREE + 0x170000u), (EMU_FREE + 0x184000u), "", "world") \
 	X("FREE_BN4_CHIP_ART", (EMU_FREE + 0x184000u), (EMU_FREE + 0x1A0000u), "", "world") \
 	X("FREE_SONGS", (EMU_FREE + 0x1A0000u), (EMU_FREE + 0x240000u), "", "world") \
@@ -358,6 +373,7 @@
 	X("FREE_BRACKET_FACES", (EMU_FREE + 0x78C000u), (EMU_FREE + 0x790000u), "", "code") \
 	X("FREE_BRACKET", (EMU_FREE + 0x790000u), (EMU_FREE + 0x7A0000u), "", "code") \
 	X("FREE_LIB_TEAM", (EMU_FREE + 0x7A0000u), (EMU_FREE + 0x7FA000u), "", "art") \
+	X("FREE_CAMP_FOLK", (EMU_FREE + 0x7F0000u), (EMU_FREE + 0x7FA000u), "FREE_LIB_TEAM", "art") \
 	X("FREE_NAVI_SHARED_FOUR", (EMU_FREE + 0x7FA000u), (EMU_FREE + 0x800000u), "", "art")
 #define FREE_SPACE_ROM_ZONES(X) \
 	X("engine", (EMU_FREE + 0x000000u), (EMU_FREE + 0x002F00u)) \

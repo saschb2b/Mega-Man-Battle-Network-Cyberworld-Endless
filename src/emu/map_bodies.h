@@ -27,7 +27,7 @@ static inline bool map_body_far(int dx, int dy, int radius) {
 	return (x > y ? x : y) - radius > MAP_BODY_NEAR;
 }
 
-/* The hook, as the core starts (game_hooks.c) */
+/* The hook, as the core starts (npc_reach_install) */
 void map_bodies_install(void);
 
 #endif

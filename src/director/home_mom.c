@@ -21,6 +21,7 @@
 #include "save.h"
 #include "script_kit.h"
 #include "talk.h"
+#include "town.h"
 #include "town_words.h"
 
 enum { CALLS = 70, SPEAKS = 64 };               /* frames he is free upstairs till she calls, downstairs till she speaks; */
@@ -66,7 +67,7 @@ static MomKnows knows(void) {
 	int biome, navi = town_news_guardian(&biome);
 	return (MomKnows){ .hour = home_hour(), .runs = (int)profile.runs, .won = profile.last_won != 0, .december = run_season() == SEASON_DECEMBER,
 		.guardian = navi ? guardian(navi)->name : NULL, .beaten = run.bosses_beaten,
-		.seen = keynote_seen(), .mailed = keynote_offered() > 0, .recorded = V.recorded };
+		.seen = keynote_seen(), .mailed = keynote_offered() > 0, .recorded = V.recorded, .call = town_call };
 }
 
 static bool say(const char *words) { return talk_start(words, FACE_MOM); }

@@ -35,13 +35,14 @@ image).
 
 - Wayland or X11, PulseAudio (PipeWire), and the input devices for
   controllers.
-- Downloads, read and written: the game looks there for the ROM by its
+- Downloads, read and written: the game looks there for the ROMs by their
   contents, and SAVES exports `cyberworld-endless.cwsave` there and
   imports it from there.
-- Read only, where the game also looks for the ROM: EmuDeck's
-  `~/Emulation/roms/gba`, RetroDECK's `~/retrodeck/roms/gba`, `~/ROMs`,
-  `~/roms`, and `/run/media` for the same folders on an SD card. A ROM
-  found there is copied into the game's own folder.
+- Read only, where the game also looks for the ROMs: the `gba` and `nds`
+  folders of EmuDeck's `~/Emulation/roms` and RetroDECK's
+  `~/retrodeck/roms`, `~/ROMs`, `~/roms`, and `/run/media` for the same
+  folders on an SD card. A ROM found there is copied into the game's own
+  folder.
 
 ## Steam
 

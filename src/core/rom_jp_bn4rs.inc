@@ -1,5 +1,5 @@
 /* Rockman EXE 4 Red Sun (B4WJ) at the addresses of the USA edition, for what the engine reads. See docs/rom/japan.md. Places, lengths and operands only. */
-/* view: b0d53eb4f03bacf4b3c0a4cc90af5d3dd66dbf2c (its SHA-1, tools/rom_jp.py check) */
+/* view: 728ca25d7909435f392a69d07cb4863eb6ed33b1 (its SHA-1, tools/rom_jp.py check) */
 /* the cartridge's place, the USA build's, the length */
 static const uint32_t bn4rs_part[][3] = {
 	{0x0,0x0,0x41E}, {0x422,0x42A,0xA58}, {0xE7A,0xE86,0x4CC}, {0x1356,0x1376,0x4DB8}, {0x612C,0x6148,0x2E}, {0x6170,0x6194,0xDAE},
@@ -59,7 +59,7 @@ static const uint32_t bn4rs_part[][3] = {
 	{0x6FB5BE,0x6FD410,0x9A}, {0x6FDC2A,0x6FD4AA,0x74}, {0x6FDD3A,0x6FE070,0x3A}, {0x6FDD92,0x6FF61E,0x36}, {0x6FDE2A,0x6FFF82,0x1AC2},
 	{0x6FF9E6,0x701B1E,0x5C6}, {0x7000A6,0x7021BE,0xAA}, {0x701194,0x703428,0x62A}, {0x701A9E,0x703D62,0x32}, {0x701E80,0x7041E0,0x6C40},
 	{0x708CE0,0x70B020,0x3D08C}, {0x745E98,0x7481D8,0x998}, {0x746830,0x748C14,0x4E0}, {0x748110,0x74A780,0x908}, {0x749F30,0x74CBE0,0x2449},
-	{0x74C379,0x74FD70,0x2F7}, {0x74C670,0x74F03C,0xD34}, {0x7F739C,0x7F739C,0x8C64},
+	{0x74C379,0x74FD70,0x2F7}, {0x74C670,0x74F03C,0xD34}, {0x7D9C0C,0x7D9C0C,0x46FC}, {0x7F739C,0x7F739C,0x8C64},
 };
 /* halfwords that only look like a call */
 static const uint32_t bn4rs_call_skip[] = {
@@ -1417,7 +1417,7 @@ static const uint32_t bn4rs_half[][2] = {
 	{0x74CDD4,0x339A}, {0x74CDD6,0x33C0}, {0x74CDD8,0x33E9}, {0x74CDDA,0x3412}, {0x74CDDC,0x343B}, {0x74CDDE,0x3461},
 };
 const RomJp rom_jp_bn4rs = {
-	.part = bn4rs_part, .parts = ROWS(bn4rs_part), .mapped = 308, .code_end = 0x130000, .ptr_end = 0x220000,
+	.part = bn4rs_part, .parts = ROWS(bn4rs_part), .mapped = 309, .code_end = 0x130000, .ptr_end = 0x220000,
 	.call_skip = bn4rs_call_skip, .call_skips = ROWS(bn4rs_call_skip),
 	.ptr_skip = bn4rs_ptr_skip, .ptr_skips = sizeof bn4rs_ptr_skip, .ptr_odd = bn4rs_ptr_odd, .ptr_odds = sizeof bn4rs_ptr_odd,
 	.ram = bn4rs_ram, .rams = sizeof bn4rs_ram, .ram_edge = 0x0, .ram_low = 0x0, .ram_high = 0x0,

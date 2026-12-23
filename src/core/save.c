@@ -181,7 +181,7 @@ void profile_load(void) {
 	if (profile.personal >= PERSONAL_RUNS) profile.personal = 0;
 	looks_profile_loaded();
 	rivals_load();   /* (the Navi Log reads both) */
-	achievements_refresh(true);
+	achievements_loaded();
 }
 
 void save_init(void) {

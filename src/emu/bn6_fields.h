@@ -8,6 +8,11 @@
 #include "bn6_map.h"
 #include "emu.h"
 
+/* An object's first byte, its flags: whether the game draws it (BN6_PLAYER's:
+ * bn6f MakeOWPlayerInvisible_809e13c clears the bit, MakeOWPlayerVisible
+ * sets it) */
+#define BN6_OBJECT_VISIBLE 0x02
+
 static inline int bn6_player_x(void) { return (int)emu_read32(BN6_PLAYER_X) >> 16; }
 static inline int bn6_player_y(void) { return (int)emu_read32(BN6_PLAYER_Y) >> 16; }
 static inline int bn6_player_z(void) { return (int)emu_read32(BN6_PLAYER_Z) >> 16; }

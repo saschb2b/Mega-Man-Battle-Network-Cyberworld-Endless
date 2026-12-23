@@ -125,8 +125,9 @@
 #define BN6_COOK_AFRESH       0x0814444Au /* the enter call's bl to the grams and vegetables begun afresh, as MegaMan comes from another map */
 #define BN6_COOK_SCENE_AT     0x080A99CCu /* the scene an A in front of one starts, as the handler (0x15) names it (BN6's 0x0808CFC0) */
 #define BN6_COOK_GAME         0x0808D15Du /* the scene's call (BN6_CS_CALL) that plays the game through: script 0 of its text archive before the clock starts, 10 to 12 and 15 after */
-#define BN6_COOK_STATE        0x02001010u /* the map's own game and its HUD, 0x48 bytes (0x08003A64 starts one): 1 while it runs, which one (the vegetables' BN6_COOK_HUD, the light's 3), */
+#define BN6_COOK_STATE        0x02001010u /* the map's own game and its HUD, 0x48 bytes (0x08003A64 starts one): 1 while it runs, which one, */
 #define BN6_COOK_STATE_BYTES  0x48        /* ... 1 kept over a map's change, 1 as its HUD is to be drawn anew; the rest its own */
+#define BN6_COOK_KIND         0x02001011u /* which one of them runs: the vegetables' BN6_COOK_HUD, the light's 3 */
 #define BN6_COOK_HUD          1           /* the grams of the goal in the top right corner (0x081447E2; none once BN6_FLAG_COOK_DONE is set) */
 #define BN6_COOK_CLOCK        0x02001020u /* u32: frames left of the one being cut */
 #define BN6_COOK_GAUGE        0x081207A6u /* the HUD's object's bl to the map's place, which picks the goal it shows, 80, 120 or 160 g (its icon comes from another) */

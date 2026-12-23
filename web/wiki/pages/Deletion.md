@@ -17,7 +17,7 @@ infobox:
 
 ## What happens
 
-RESULT shows the guardian or virus that deleted MegaMan, its remaining HP, the layer reached and the viruses and Navis deleted. L or R switches to RECORDS for the [[Library]], best depth, unlocks and seed. A advances from RESULT to RECORDS and then to the title.
+RESULT shows the guardian or virus that deleted MegaMan, its remaining HP, the layer reached and the viruses and Navis deleted. L or R switches to RECORDS for the [[Library]], best depth, unlocks and seed. A advances from RESULT to RECORDS and then to the title. A profile's first deletion has a short scene of the [[Story|story]] before it.
 
 ![RECORDS shows the setup and seed when nothing new opened](shots/summary-records-27.png)
 

@@ -4,8 +4,8 @@ go in, no sticker broken, and Lan's Beat flies it over. Up to three calls
 come in. MegaMan buys one of the chips Beat brings back, once, whenever he
 quits in between."""
 
-FLAG = 'CYBERWORLD_FRIENDS=1 CYBERWORLD_STATE_POS=1 '
-DIVE = FLAG + '--scene emu --seed 2 --run-depth 4 --dev quiet,friends='
+POS = 'CYBERWORLD_STATE_POS=1 '
+DIVE = POS + '--scene emu --seed 2 --run-depth 4 --dev quiet,friends='
 # (11: Tab's Navi has his ideas at once, and SELECT packs the box)
 RICH, HELPED = DIVE + '10,zenny=9000', DIVE + '11,zenny=9000'
 GEAR = 'hp zenny bugfrags folder chips'
@@ -33,7 +33,7 @@ OVER = [('until', 'dutystage=0', 900), ('until', 'chat=open', 300)]
 PICK = ('repeat', 'press A; wait 60', 'pick~friend', 25)
 SAVE = [('do', 'press START; wait 40; press UP; wait 10; press A; wait 60'), ('expect', 'chat=open'),
         ('repeat', 'press A; wait 20', 'chat=closed', 40), FREE]
-CONTINUE = [('restart', FLAG + '--scene title --dev quiet'), ('repeat', 'press START; wait 40', 'title=menu'),
+CONTINUE = [('restart', POS + '--scene title --dev quiet'), ('repeat', 'press START; wait 40', 'title=menu'),
             ('expect', 'cursor=continue'), ('repeat', 'press A; wait 40', 'scene=emu')]
 ONE = MEET + ASKED + YES + BY_HAND + FLOWN + [RINGS, ('expect', 'rescuepack~call 2 of 3 sent 1'), ('do', 'wait 30; press B; wait 20')] + OVER
 

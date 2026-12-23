@@ -2,7 +2,8 @@
  * 0x03 free and end, 0x08 active and visible, 0x14 set coords (x, y, z
  * hwords), 0x16 set animation, 0x0A collision radius, 0x0E no interaction,
  * 0x1F disable collision, 0x1A/0x1B layer priority 2/3, 0x25 sprite with
- * category, 0x29 init Mystery Data (flag), 0x45 wait until taken (flag),
+ * category, 0x17 sprite of list 6 and what BN6 leaves out of it and its
+ * palette, 0x29 init Mystery Data (flag), 0x45 wait until taken (flag),
  * 0x10 pause (frames), 0x02 jump (address), 0x04 jump if flag set (flag,
  * address), 0x44 text script (index, archive), 0x13 do not face the player
  * when spoken to, 0x0C shift centre (x, y, z
@@ -26,6 +27,7 @@
 #include "bn6_map.h"
 #include "bytes.h"
 #include "emu.h"
+#include "map_bodies.h"
 #include "mapslot.h"
 #include "npc_sprite.h"
 #include "rom.h"
@@ -120,7 +122,10 @@ void npc_reach(bool wide) {
 	}
 }
 
-void npc_reach_install(void) { npc_reach(true); }
+void npc_reach_install(void) {
+	npc_reach(true);
+	map_bodies_install();
+}
 
 void npc_probe(int face, int *dx, int *dy) {
 	uint32_t o = (BN6_TALK_PROBES & 0x1FFFFFF) + (uint32_t)(face & 7) * 24;
@@ -208,9 +213,16 @@ uint32_t npc_live(int category, int index, int x, int y, int z, int anim, uint32
 	return live_and_write(s, 15, anim, anim_at);
 }
 
-/* (the next talker never turns to MegaMan, whatever its sprite draws:
- * npc_talker_looks') */
+/* (the next talker never turns to MegaMan, whatever its sprite draws, and
+ * is dressed by nobody, as its sprite will change: npc_talker_looks') */
 static bool still_next;
+
+void npc_sprite_bytes(uint8_t c[3], int category, int index, uint8_t shown) {
+	bool dressed = category * 4 == BN6_OW_NPC_LIST;
+	c[0] = dressed ? 0x17 : 0x25;
+	c[1] = (uint8_t)index;
+	c[2] = dressed ? shown : (uint8_t)(category * 4);   /* (0x17 is a byte shorter: `shown` once more) */
+}
 
 /* (behind: a navi behind a counter, drawn under the second layer that
  * draws the counter, its talk centre shifted by (sx, sy) towards the
@@ -229,6 +241,7 @@ static uint32_t talker(const NpcTalk *t, bool behind, int sx, int sy, const NpcG
 		0x44, (uint8_t)script, (uint8_t)archive, (uint8_t)(archive >> 8), (uint8_t)(archive >> 16), (uint8_t)(archive >> 24),
 	};
 	int n = 12;
+	if (!still_next) npc_sprite_bytes(s + 1, category, index, s[0]);
 	if (floor) n += floor_place(s + n, x, y, z);   /* a pad: under MegaMan */
 	else {
 		uint8_t c[] = { 0x14, (uint8_t)x, (uint8_t)(x >> 8), (uint8_t)y, (uint8_t)(y >> 8), (uint8_t)z, (uint8_t)(z >> 8) };
@@ -306,14 +319,6 @@ uint32_t npc_counter_talker(int category, int index, int x, int y, int z, int an
 	return talker(&t, true, sx, sy, NULL);
 }
 
-void npc_variation(uint32_t at) {
-	/* (its 0x25 sprite, index and category made 0x17 and its index, then
-	 * 0x08 again, which the script began with: the same length) */
-	if (!at || emu_read8(at + 1) != 0x25 || emu_read8(at + 3) != 6 * 4) return;
-	uint8_t c[3] = { 0x17, emu_read8(at + 2), 0x08 };
-	emu_write(at + 1, c, sizeof c);
-}
-
 uint32_t npc_desk(const NpcDesk *d) {
 	uint32_t a = d->archive;
 	uint8_t s[56] = {
@@ -343,6 +348,7 @@ uint32_t npc_walker(int category, int index, int x, int y, int face, int steps, 
 		0x38, (uint8_t)face, 6, (uint8_t)steps, 0, 0, 0, 0,
 	};
 	int n = 27, pace = n;
+	npc_sprite_bytes(s + 1, category, index, s[0]);
 	uint8_t loop[] = {
 		0x16, (uint8_t)(face + 8), 0x39, 0x00, 0x16, (uint8_t)face, 0x10, 0x3C,
 		0x16, (uint8_t)(back + 8), 0x39, 0x04, 0x16, (uint8_t)back, 0x10, 0x3C,

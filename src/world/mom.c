@@ -22,7 +22,7 @@ enum { SOON = 24, COMES = HEARS + SOON };      /* ... and with something to tell
 
 /* ---- the two of them on the map ---- */
 
-/* An NPC's script (src/layer/npc.c names its commands): the sprite, dressed as BN6 dresses it (npc_variation: Dr.
+/* An NPC's script (src/layer/npc.c names its commands): the sprite, dressed as BN6 dresses it (BN6_NPC_DRESS: Dr.
  * Hikari's has a colleague's head as well), the flag as A is pressed, then a loop written between frames (how wide, the
  * animation, where) with a frame's pause and a jump back */
 enum { LOOP = 9, LOOP_BYTES = 11, AGAIN = LOOP + LOOP_BYTES + 3, BYTES = AGAIN + 4 };

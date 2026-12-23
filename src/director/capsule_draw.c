@@ -169,7 +169,7 @@ int capsule_alert_width(const char *heading, const char *name, const char *verb)
 	int top = look_caps_width(heading), word = pixfont_width(name, 1);
 	int w = WORDS_X + (top > word ? top : word) + GAP + does_width(verb) + EDGE + 1;
 	w += w & 1;
-	return w < CAPSULE_MOST ? w : CAPSULE_MOST;
+	return w < CAPSULE_ALERT_MOST ? w : CAPSULE_ALERT_MOST;
 }
 
 void capsule_alert_words(int x, int y, int w, const char *heading, const char *name, const char *verb) {

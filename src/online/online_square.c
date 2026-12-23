@@ -31,7 +31,7 @@
 #include "square_plan.h"
 #include "xnavi.h"
 
-#define PROG_SPRITE 61     /* list 6's Mr.Prog */
+#define PROG_SPRITE 60     /* list 6's Mr.Prog */
 #define RETURN_OBJECT 0xAF  /* OverworldMapObjects: list 7, 0x81, animation 0, priority 3 */
 #define SQUARE_WRITER "online square"
 #define PROG_TEXT 1536

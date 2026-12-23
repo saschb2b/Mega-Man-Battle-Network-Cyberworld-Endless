@@ -12,8 +12,8 @@
 #define PAD_KEYS (KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT)
 
 /* The player's choice, and the autopilot's always, whose walks were timed
- * on it. BN6's own else: the probes as the ROM has them, and A goes to the
- * game as it was pressed, no turn and no walk up. */
+ * on it (director_keys.c). BN6's own else: the probes as the ROM has them,
+ * and A goes to the game as it was pressed, no turn and no walk up. */
 bool talk_reach_wide(void);
 /* A frame on a map: BN6's facing probes as far as A reaches there */
 void talk_reach_probes(void);
@@ -21,8 +21,9 @@ void talk_reach_probes(void);
  * its ring; false where it is gone. Past the NPCs, the things of the area's
  * game an A works on (area_game.h). */
 bool talk_target_at(int i, int *x, int *y, int *r);
-/* A pressed on the Net: the keys as they go on to the game */
-uint32_t talk_net_a(uint32_t keys);
+/* A pressed on the Net: the keys as they go on to the game; `walk`: up to
+ * one out of reach */
+uint32_t talk_net_a(uint32_t keys, bool walk);
 /* A frame of the walk up to the target an A was meant for (D.walk_t runs) */
 uint32_t talk_walk(uint32_t keys);
 /* A frame: the rings hidden for a press given back */

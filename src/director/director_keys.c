@@ -28,6 +28,9 @@
 #define PORT_STEP    16   /* world units from a jack-in cell that R steps onto it */
 #define PC_REACH     12   /* world units off Lan's PC's cells that R steps onto them (PORT_STEP from a cell's middle) */
 
+/* (Options' A's reach, field_buttons.h) */
+bool talk_reach_wide(void) { return director_reach_wide() || autopilot_on(); }
+
 /* The guards below hold off an A for a fifth of a second as a screen
  * changes under it: a press that soon cannot be an answer to what just
  * appeared (a reaction takes about that long), so it was pressed at what
@@ -248,7 +251,7 @@ static uint32_t a_keys(uint32_t keys, bool a_pressed) {
 	bool idle = !talk_busy() && !emu_read8(BN6_CHATBOX) && !cinema_busy() && !D.warping && (D.town || !boss_cinematic());
 	if (D.walk_t > 0) keys = talk_walk(keys);
 	else if (a_pressed && D.town && idle && home_a()) keys &= ~KEY_A;
-	else if (a_pressed && !D.town && idle) keys = patrol_action() ? keys & ~KEY_A : talk_net_a(keys);
+	else if (a_pressed && !D.town && idle) keys = patrol_action() ? keys & ~KEY_A : talk_net_a(keys, !autopilot_on());
 	return keys;
 }
 
@@ -371,6 +374,7 @@ static uint32_t field_keys(uint32_t keys, bool a_pressed, bool pressed, bool r_p
 }
 
 uint32_t director_keys(uint32_t keys) {
+	if (camp_playing()) return camp_keys(keys);
 	keys = director_lab_after(keys);
 	keys = director_spar_after(keys);
 	keys = director_requests_after(keys);

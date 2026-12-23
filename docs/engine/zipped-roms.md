@@ -72,7 +72,7 @@ The Android and iOS pickers still ask for extracted `.gba` or `.nds` files.
 
 ## RecompLauncher
 
-`recomplauncher.json`'s three inputs take `gba` and `zip`. The BN5 input also takes `nds`. The launcher
+`recomplauncher.json`'s inputs for BN6 and BN4 take `gba` and `zip`, BN5's `nds` and `zip`. The launcher
 reads no game code from a zipped ROM (its scanner's own rule), so a zip
 picked there is told by the game at its start, by the SHA-1, as any file.
 
