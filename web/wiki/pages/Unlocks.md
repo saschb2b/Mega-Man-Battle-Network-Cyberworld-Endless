@@ -31,6 +31,7 @@ From the second run, NEW GAME opens the JACK-IN SETUP in three pages, RUN, HELP 
 | [[BassCross_and_SolCross|BassCross Gold and Silver]] | Beat the real [[Bass]], then Bass SP behind the golden gate | Both available in Power in all three forms |
 | SolCross | Register Django, DjangoSP and DjangoDS in the [[Library]] | Available in the same slot in all three forms |
 | [[Threat]] rungs 1 to 10 | A win on the rung below | One more constraint each: a harder run, by choice |
+| A [[Virus_Den|partner]] | The BtlrCard, from the first [[Virus_Battler]] | The Partner row: one of your viruses fights beside MegaMan, for a Mega slot |
 | BeastOut from the first battle | The endless net's own [[Nest]] fallen | A fifth helper on the HELP page: [[Beast_Out|BeastOut]] on the Custom screen from layer 1 |
 
 A locked starting folder is shown too: what it plays like, and a hint at the kind of deed that opens it, never the deed. A bystander in the net may tell the rest, and when three runs have ended with nothing new heard, the Endless Net BBS in the PET's mail posts the next folder's deed ([[Starting_folders#Hearing_how_one_opens|Hearing how one opens]]). [[Starting_folders]] has the shelf.

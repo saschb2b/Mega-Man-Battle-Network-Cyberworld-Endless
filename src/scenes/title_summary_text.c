@@ -26,15 +26,18 @@ static const char *const words[] = {
 	"BEST",          /* SM_BEST */
 	"THIS WEEK",     /* SM_WEEK */
 	"NEW",           /* SM_NEW */
-	"DEEP NET",      /* SM_DIVE */
+	"WEEKLY DIVE",   /* SM_DIVE */
 	"CREW",          /* SM_CREW */
 	"BOARD",         /* SM_PLACE */
+	"Finds stay in the Deep Net. CONTINUE is your own run.",   /* SM_DIVE_BACK */
+	"Finds stay in the Deep Net. NEW GAME is your own run.",   /* SM_DIVE_NEW */
 	"A typed seed's net. It opens nothing and sets no record",   /* SM_SEEDED */
 	"Folder",        /* SM_FOLDER */
 	"Form",          /* SM_FORM */
 	"Net",           /* SM_NET */
 	"Short",         /* SM_NET_SHORT */
 	"Endless",       /* SM_NET_ENDLESS */
+	"Deep Net",      /* SM_NET_DEEP */
 };
 const char *summary_text(SummaryText w) {
 	_Static_assert(sizeof words / sizeof *words == SM_COUNT, "a word for each SummaryText");

@@ -43,7 +43,9 @@ Through the game-design skill:
 What the proposal left open, decided the same way:
 
 1. **What a dive shares with the normal runs.** Nothing that changes
-   what a run is or how strong it starts. A dive starts from a *standard
+   what a run is or how strong it starts, but for the
+   [virus partner](../game/virus-partner.md#kept-across-runs) and its
+   BtlrCard, which come along as they are. A dive starts from a *standard
    profile*, made from the player's at its start: his settings and what
    he has been told (MegaMan's tips are not said twice; [Voice](../voice/rules.md), a
    button is named once), and none of what runs earned: no threat rungs,
@@ -61,7 +63,7 @@ What the proposal left open, decided the same way:
    setup's chips and no swap can land in the other slot.
 2. **How an unfinished dive goes on.** The owner's call of 21 December
    2026 keeps the direct return from issue #759 for a dive played last.
-   CONTINUE names its layer (Dive L3) and resumes at its checkpoint.
+   CONTINUE names its layer (Weekly L3) and resumes at its checkpoint.
    Playing a personal run puts that slot on CONTINUE instead. RUNS
    always offers the unfinished dive, even offline. Both routes use
    `weekly_continue` and try to rejoin the Square as the portal does.
@@ -175,15 +177,15 @@ either, since a layer is still a claim.
 - **The portal** (`src/online/square_week.c`, words in
   `square_week_words.c`; the greeter Mr.Prog's place and words until 15
   November 2026, [The shared dive](shared-dive.md)) uses BN5's dark
-  hole. Its question has no mugshot. It gives the
-  week's post: the net shifted, this week's deep net open, its dates, every Navi
-  dives the same net, and "DIVE IN NOW?" (Yes/No, the cursor on No). With
-  an unfinished dive of this week, "YOUR DIVE INTO THE DEEP NET ISN'T
-  OVER!" and Keep diving, Start over, Not now. On a dive, he wishes
-  MegaMan luck; with a trade waiting to go home, he asks for the trade
-  home first (the swap is settled into the run the gate saved, never a
-  dive). His choice sets the Square's free flag `0x14AF` (with the way
-  home's `0x1493` beside it for Start over); the visit ends
+  hole. Its question has no mugshot: how many dive now and "DIVE IN?",
+  the week's dates a page before it on the week's first dive, and before a
+  player's first dive of all a page on what a dive is ([Telling a dive
+  from a run](#telling-a-dive-from-a-run)). With an unfinished dive of
+  this week it is Keep diving, Start over, Not now alone. With a trade
+  waiting to go home it asks for the trade home first (the swap is
+  settled into the run the gate saved, never a dive). The choice sets the
+  Square's free flag `0x14AF` (with the way home's `0x1493` beside it for
+  Start over); the visit ends
   (`VISIT_END_DIVE`) without the gate's resume, and the dive begins or
   goes on. The normal run's gate checkpoint stays as the gate wrote it.
 - **The post**: a dive's end (`weekly_ended`, after the run's records
@@ -198,8 +200,63 @@ either, since a layer is still a claim.
   last week's best three.
 - **The summary**: a dive's shows its layer, the viruses and Navis
   deleted, the Library without a count added, and "This week" with the
-  deepest layer of this week's dives in place of the best ever; no goal
-  line.
+  deepest layer of this week's dives in place of the best ever; in the
+  goal line's place, that finds stay in the Deep Net and which row of the
+  title is the player's own run.
+
+## Telling a dive from a run
+
+On 23 December 2026 a player on a 3DS wrote that they had lost their
+virus garden: "I started the run by going to the online server then
+started there", then a deletion, and "everything is reset back it didn't
+even save what level I went to". The owner read it as a dive: from the
+gate to the portal and down. A dive looked like a run to the letter, with
+an act's card, "Layer 4", "Run saved" and a BtlrCard with no word on how
+long it lasts. After it CONTINUE stands where the gate saved the player's
+own run, which for somebody who went online first is before its first
+layer. Nothing is lost, but nothing said so.
+
+The owner's call the same day: the dive stays a separate thing, and the
+game says so. In the game-design skill's terms this is a fault of
+usability, a mode that never named itself, so no rule changes and nothing
+comes home. What changes is that every place that lasts says which net
+this is, and the few that speak say it once.
+
+| Where | A run of your own | The week's dive |
+| --- | --- | --- |
+| The portal, a page before a player's first dive | | YOUR OWN NET WAITS. ALL FINDS STAY DOWN THERE! |
+| The first layer's card, again on each CONTINUE of a dive | Act 1, the area, its motto | The area, Weekly Dive, "What you find here stays here" |
+| The first words | the area's | "So this is the Deep Net!" and "Then our own net can wait!"; from the second week on, that this one is new |
+| The map's corner, the PET's PLACE, the second screen | Layer 4 | Deep Net 4 |
+| A save, the quit prompt | Run saved | Dive saved |
+| The Virus Battler, handing over the BtlrCard | YOURS FOR GOOD! | ONLY FOR THIS DIVE! |
+| The Virus Den: its band, a virus moving in, a form's switch | | THIS DIVE |
+| Grow, before chips are spent on a virus | KEPT ACROSS RUNS | THIS DIVE ONLY |
+| Home after the first act | "Let's catch our breath." | "Quick break,then back to the Deep Net!" |
+| CONTINUE, RUNS, SAVES | 01 L4 | Weekly L4; RUNS adds "Apart from your own runs" |
+| The end | RESULT | WEEKLY DIVE, and on RECORDS "Finds stay in the Deep Net. CONTINUE is your own run." |
+
+- **Two names, each for one thing.** Weekly Dive is the mode, as the
+  dock's sign says WEEKLY. Deep Net is the place, as the Board heads its
+  list. No label calls a dive a run, and where MegaMan stands is never
+  Layer 4. A depth counted is still in layers (RESULT's Reached, the
+  Board), under a heading that says whose. The colour is the portal's
+  light (`LOOK_WEEK`).
+- **No press more.** The portal's page comes once in a player's life
+  (`weekly_told`, `weekly.sav`; a No leaves it for the next time) and also
+  to players who dived before there was one. The card keeps to the week's
+  first dive ([The way in](shared-dive.md#the-way-in-22-november-2026)). A
+  second dive of the week is still three presses from the portal to
+  walking, and names itself by its labels alone.
+- **Left out:** a mark over the whole picture (the
+  [Data Capsule](../game/data-capsule.md) has the top centre, and the
+  map's corner already names the place), a second question at the portal,
+  and MegaMan reminding Lan along the way.
+
+`python3 tools/cw.py play NAME --start '--scene dive --seed 7'` begins a
+dive without its server, `--run-depth N` further down. `weekly-dive`
+holds the names against those of a run and a virus won on a dive to the
+dive, `online-week/rule-until-the-first-yes` the portal's page.
 
 `tests/test_backup.c` holds the slot carried and put back byte for byte
 in a `.cwsave`, its names (and none else) taken; `tests/test_online.c`

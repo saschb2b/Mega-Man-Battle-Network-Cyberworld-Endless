@@ -827,6 +827,17 @@ MANY['second-dive-of-the-week'] = dict(CAST, STEPS=online.course(
     ('expect', 'talk=none'),
 ))
 
+# The page before a player's first dive (docs/online/weekly-net.md, Telling a dive from a run)
+MANY['rule-until-the-first-yes'] = dict(CAST, GUARDS="The portal says that one's own net waits and all finds stay on the dive before a "
+                                        "player's first Yes. A No leaves it to be said again, a Yes has it told for good.",
+                                        STEPS=online.course(
+    online.into_square(), ('expect', 'weekrule=due'),
+    ('do', PORTAL), ('repeat', 'press A; wait 10', 'choice~/2', 20), ('expect', 'choice=2/2'),
+    ('repeat', 'press A; wait 10', 'chat=closed', 20), ('expect', 'dive=none'), ('expect', 'weekrule=due'),
+    dive(),
+    ('restart', online.HOME), online.into_square(), ('expect', 'weekoffer=again'), ('expect', 'weekrule=told'),
+))
+
 # A queued diver's link cut at the door (issue #751): the server took him out of its queue as it dropped; back, his
 # game joins it again (else, past 10 seconds down, he goes in alone): Beta, come to the door after, finds both in it
 MANY['door-cut'] = dict(CAST, GAMES={'beta': online.HOME}, STEPS=online.course(

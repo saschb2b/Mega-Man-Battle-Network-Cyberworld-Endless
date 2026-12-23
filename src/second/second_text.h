@@ -55,7 +55,9 @@ const char *second_board_rules(void);
 enum { SECOND_HOME_HP, SECOND_HOME_ROOM, SECOND_HOME_UP, SECOND_HOME_PORT };
 void second_home_next(int where, const char *landmark_at, char *out, size_t n);
 /* The run's setup in lines ("Short net, threat 2|Standard folder,
- * HeatCross"), into `out` */
+ * HeatCross"), into `out`, under its heading; the week's dive's says what
+ * a dive is instead of its net's kind, and what stays there */
+const char *second_setup_head(void);
 void second_home_setup(char *out, size_t n);
 /* The Net's clock (docs/world/home/going-back.md): its notches and what they
  * cost, empty before the first trip back; into `out` */

@@ -22,11 +22,13 @@ typedef enum {
 	SM_REACHED, SM_VIRUSES, SM_NAVIS,   /* the telemetry strip's labels */
 	SM_LIBRARY, SM_BEST, SM_WEEK,       /* the records' card labels */
 	SM_NEW,           /* what is new, as BN6 marks a new mail */
-	SM_DIVE,          /* a dive's end's band (issue #769) */
+	SM_DIVE,          /* a dive's end's band (issue #769): the mode's name, no run's RESULT */
 	SM_CREW, SM_PLACE,                  /* a dive's telemetry labels */
+	SM_DIVE_BACK,     /* ... its information box: what was found stays there, CONTINUE is the player's own run */
+	SM_DIVE_NEW,      /* ... and where none of theirs waits */
 	SM_SEEDED,        /* a typed seed's run's information box, in the goal's place (issue #915) */
 	SM_FOLDER, SM_FORM, SM_NET,         /* the loadout rows when nothing unlocked */
-	SM_NET_SHORT, SM_NET_ENDLESS,
+	SM_NET_SHORT, SM_NET_ENDLESS, SM_NET_DEEP,
 	SM_COUNT
 } SummaryText;
 const char *summary_text(SummaryText w);

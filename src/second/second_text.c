@@ -148,8 +148,14 @@ void second_home_next(int where, const char *landmark_at, char *out, size_t n) {
 	else snprintf(out, n, "R at the %s jacks MegaMan in", landmark_at && *landmark_at ? landmark_at : "port");
 }
 
+const char *second_setup_head(void) { return save_slot_weekly() ? "The dive" : "The run"; }
+
 void second_home_setup(char *out, size_t n) {
 	const FolderInfo *f = meta_folder(run.folder);
+	if (save_slot_weekly()) {
+		snprintf(out, n, "This week's Deep Net|What you find stays here|%s folder", f && f->name ? f->name : "Standard");
+		return;
+	}
 	int k = snprintf(out, n, "%s net", run.mode == RUN_SHORT ? "Short" : "Endless");
 	if (k > 0 && (size_t)k < n && run.threat) k += snprintf(out + k, n - (size_t)k, ", threat %d", run.threat);
 	if (k > 0 && (size_t)k < n && f && f->name) k += snprintf(out + k, n - (size_t)k, "|%s folder", f->name);

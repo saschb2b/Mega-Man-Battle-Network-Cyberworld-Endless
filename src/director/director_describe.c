@@ -120,6 +120,7 @@ void director_describe(FILE *f) {
 	 * tools/old_checkpoint.py watches it) */
 	fprintf(f, "gameframe %u\n", emu_read16(BN6_FRAME_COUNT));
 	describe_place(f);
+	label_describe(f);   /* (the map's corner and the PET's PLACE: director_label.c) */
 	/* (GameState's protected zenny, then its BugFrags) */
 	fprintf(f, "hp %d/%d\nzenny %u\nbugfrags %u\n", hp, max, (unsigned)emu_read32(BN6_ZENNY), (unsigned)emu_read32(BN6_BUGFRAGS));
 	save_mask_describe(f);   /* (BN6's own save's mask: issue #734) */

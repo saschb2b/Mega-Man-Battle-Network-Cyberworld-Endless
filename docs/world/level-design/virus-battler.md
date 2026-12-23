@@ -56,6 +56,9 @@ NPC command, which gives his sprite its colour, as it does everyone's who
 BtlrCard and one bit per family (`Profile.btlr_card`, `btlr_data`).
 The first Battler gives the card, Mettaur and Gunner before asking
 for the stake. Declining still leaves both starters on the card.
+How long it lasts comes first, YOURS FOR GOOD! on a run of one's own and
+ONLY FOR THIS DIVE! on the week's ([Kept across
+runs](../../game/virus-partner.md#kept-across-runs)).
 On each layer the game receives the stored flags and the key item.
 After each battle the director reads back any new Virus Data registered
 by BN6's results screen and saves it to the profile.

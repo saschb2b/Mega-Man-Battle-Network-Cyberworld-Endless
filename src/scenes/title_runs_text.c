@@ -68,7 +68,7 @@ static void rows(const TitleRuns *l, int x, int y) {
 		else if (i & 1) fill_rect(x + 12, top, WIDTH - 10, h, rgba(12, 73, 97, 255));
 		int slot = l->order[i];
 		if (slot == RUNS_DIVE) {
-			label(x + 44, line, "Dive", LOOK_PANEL_GOLD);
+			label(x + 44, line, "Weekly", LOOK_PANEL_GOLD);
 			label(x + 97, line, meta_folder(FOLDER_STANDARD)->name, LOOK_TEXT);
 			layer(x, line, l->dive);
 		} else if (i >= l->count) {
@@ -104,7 +104,7 @@ static const char *note(const TitleRuns *l, const SavedRun *s) {
 	if (l->notice == RUNS_ERROR) return "Could not change this slot.|Check your save storage.|Then try again.";
 	if (l->notice == RUNS_FULL) return "All three slots are in use.|Resume a run, or use Manage|to free a slot.";
 	if (l->notice == RUNS_REMOVED) return "Slot freed.|Your unlocks stay with you.";
-	if (!s) return "Weekly Dive|Resume even when offline.";
+	if (!s) return NULL;
 	if (!s->occupied) return l->count ? "Start fresh in a free slot.|Your other runs stay saved." : "Start a run.|It appears at the first save.";
 	if (!s->readable) return "Could not load this run.|Its slot stays reserved.|Other runs are still playable.";
 	return NULL;
@@ -115,6 +115,11 @@ static void details(const TitleRuns *l, const SavedRun *s, SDL_Rect page) {
 	const char *message = note(l, s);
 	if (message) {
 		control_info(message, x, y - 1, page.w - 12, 3);
+		return;
+	}
+	if (!s) {   /* (the dive: as small as a run's own two lines, the date under them) */
+		pixfont_draw(x, y, "Apart from your own runs", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
+		pixfont_draw(x, y + 12, "Resume even when offline", LOOK_INK, LOOK_INK_SHADE, PIXFONT_LEFT, 1);
 		return;
 	}
 	const NetAreaDef *a = net_area_def(s->area);

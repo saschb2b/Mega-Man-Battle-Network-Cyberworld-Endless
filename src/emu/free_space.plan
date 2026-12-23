@@ -78,8 +78,8 @@ FREE_TEAM_SHARED_MORE  +0x141000  +0x150000  end  xnavi_install.c           mult
 
 zone words  rom  +0x150000  +0x170000  -  the director's and the PET's words: text archives, labels, lists
 FREE_TALK              +0x150000  +0x152000  -    talk.c                    engine/emulation/layer.md   the director's conversations
-FREE_LABEL             +0x152000  +0x153000  -    director_layer.c          engine/emulation/memory.md  the map-name label's archive
-FREE_PET_LABEL         +0x153000  +0x154000  -    director_layer.c          game/pet.md                 the PET's PLACE
+FREE_LABEL             +0x152000  +0x153000  -    director_label.c          engine/emulation/memory.md  the map-name label's archive
+FREE_PET_LABEL         +0x153000  +0x154000  -    director_label.c          game/pet.md                 the PET's PLACE
 FREE_PET_TEXT          +0x154000  +0x155000  -    pet_text.c                game/pet.md                 the PET's words: the key items' names
 FREE_PET_DESCS         +0x155000  +0x158000  -    pet_text.c                game/pet.md                 the key items' descriptions
 FREE_PET_MAILS         +0x158000  +0x15A000  -    pet_text.c                game/pet.md                 the mails' senders and subjects
