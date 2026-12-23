@@ -103,7 +103,9 @@ Lan's friends come along.
 - **It fits a PSP again.** With three games on board it had outgrown a
   PSP's memory, and a run could stay black there. Now it fits with room to
   spare. A few effects are thinner on a PSP, and BN5's songs come from
-  BN6's sound engine there. Every area, fight and chip is still in.
+  BN6's sound engine there. Every area, fight and chip is still in. Dad's
+  night at SciLab and the jump into the Net keep their speed on it, in
+  light that's a little coarser.
 - **No more little hitches while you explore.** The next layer was built
   the moment you stepped on the exit pad, so the picture and the music
   stood still before MegaMan even jacked out. He jacks out first now, the

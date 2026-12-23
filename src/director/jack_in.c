@@ -24,6 +24,7 @@
 #include "mapslot.h"
 #include "net.h"
 #include "net_fall.h"
+#include "platform.h"
 #include "rom.h"
 #include "run.h"
 
@@ -195,16 +196,17 @@ static void shaft(uint32_t *px, DiverAt at, float t, float strength) {
 	float start[STREAKS], pace[STREAKS];
 	for (unsigned n = 0; n < STREAKS; ++n) { start[n] = chance(n, 0); pace[n] = .6f + .5f * chance(n, 1); }
 	glow(px, at.x, at.y, 34 * at.size, colour(90, 190, 255), .5f * strength);
-	for (int j = 0; j < (int)at.y && j < EMU_H; ++j) {
+	for (int j = 0; j < (int)at.y && j < EMU_H; j += GRAIN) {
 		float up = 1 - (float)j / at.y, wide = at.size * (8 + 12 * up);
-		for (int i = (int)(at.x - wide); i <= (int)(at.x + wide); ++i) {
+		for (int i = (int)(at.x - wide); i <= (int)(at.x + wide); i += GRAIN) {
 			float off = ((float)i - at.x) / wide, k = 1 - off * off;
 			if (k <= 0) continue;
 			int n = (int)((off + 1) * (STREAKS / 2));
 			float flows = start[n] + pace[n] * (up * 1.4f - t * .09f);
 			flows -= floorf(flows);
 			k *= (.45f + 2.2f * flows * (1 - flows)) * (1 - .45f * up);
-			dot(px, i, j, mix(edge, core, (int)(256 * k)), (int)(250 * k * strength));
+			const uint32_t c = mix(edge, core, (int)(256 * k));
+			for (int p = 0; p < GRAIN * GRAIN; ++p) dot(px, i + p % GRAIN, j + p / GRAIN, c, (int)(250 * k * strength));
 		}
 	}
 }
@@ -225,15 +227,22 @@ static void scraps(uint32_t *px, float t) {
  * it draws together into him */
 static void arm(uint32_t *px, DiverAt at, float t) {
 	const uint32_t blue = colour(26, 62, 128);
-	float r = 420 * expf(-t / 2.4f), left = 1 - smooth(t, 3, 8);
-	for (int j = 0; left > 0 && j < EMU_H; ++j) for (int i = 0; i < EMU_W; ++i) {
-		float dx = (float)i - at.x, dy = (float)j - at.y, in = (r - sqrtf(dx * dx + dy * dy)) / (r * .3f);
-		if (in > 0) px[j * EMU_W + i] = mix(px[j * EMU_W + i], blue, (int)(256 * left * fminf(in, 1)));
+	float r = 420 * expf(-t / 2.4f), left = 256 * (1 - smooth(t, 3, 8)), inner = .7f * r;
+	const Wash whole = wash_of(blue, (int)left);
+	for (int j = 0; left > 0 && j < EMU_H; ++j, px += EMU_W) {
+		float dy = (float)j - at.y, wide = r * r - dy * dy;
+		if (wide <= 0) continue;
+		wide = sqrtf(wide);
+		for (int i = (int)fmaxf(at.x - wide, 0), to = (int)fminf(at.x + wide, EMU_W - 1); i <= to; ++i) {
+			float dx = (float)i - at.x, far = dx * dx + dy * dy;
+			px[i] = far <= inner * inner ? washed(px[i], whole) : mix(px[i], blue, (int)(left * fmaxf((r - sqrtf(far)) / (r * .3f), 0)));
+		}
 	}
 }
 
 static void dive(uint32_t *px, int t) {
-	enum { LOOK_X = EMU_W / 2, LOOK_Y = 84, KEPT = 6 };
+	/* (where he was a moment ago, still a little to be seen: half as often on a small handheld, and twice as well) */
+	enum { LOOK_X = EMU_W / 2, LOOK_Y = 84, KEPT = 6 / GRAIN };
 	float time = (float)t, on = time - DIVE_FROM;
 	DiverAt at = falls_at(on);
 	net_fall_dark(px, LOOK_X, LOOK_Y, 200);
@@ -242,16 +251,20 @@ static void dive(uint32_t *px, int t) {
 	shaft(px, at, on, smooth(on, 5, 20));
 	arm(px, at, on);
 	scraps(px, on);
-	for (int k = KEPT; k > 0; --k) diver_draw(J.diver, px, falls_at(on - (float)k * .45f), 60 - 7 * k, 150);
+	for (int k = KEPT; k > 0; --k) diver_draw(J.diver, px, falls_at(on - (float)(k * GRAIN) * .45f), GRAIN * (60 - 7 * k * GRAIN), 150);
 	diver_draw(J.diver, px, at, 256, (int)(240 * (1 - smooth(on, 1, 8))));
 }
 
+/* (not its last: the frame after it is the game's) */
+unsigned director_frame_how(void) { return J.t && J.floors && J.t < LAST - 1 ? EMU_FRAME_COVERED : 0; }
+
 void director_jack_in_picture(uint32_t *px) {
-	if (!J.t || !J.floors) return;
+	if (!J.t || !J.floors || (P.skip_present && !P.blend)) return;   /* (a frame nobody sees, played to catch up) */
 	float t = (float)J.t;
 	if (J.t < BODY_FROM) jack_art_ride(J.art, px, t);
 	else if (J.t < DIVE_FROM) jack_art_body(J.art, px, t - BODY_FROM);
 	else dive(px, J.t);
 	int white = (int)(256 * (1 - smooth(t, 1, CLEAR) + smooth(t, WHITE_FROM, LAST - 4)));
-	for (int i = 0; white && i < EMU_W * EMU_H; ++i) px[i] = mix(px[i], 0xFFFFFF, white);
+	const Wash all = wash_of(0xFFFFFF, white);
+	for (int i = 0; white && i < EMU_W * EMU_H; ++i) px[i] = washed(px[i], all);
 }

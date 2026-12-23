@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-23T18:45:00Z
+* **Update**: engine/emulation/small-handhelds.md (the PSP's time in the story's scenes, before and since, and what a new drawing is held to), engine/frame-pacing.md (two frames judged against one by degrees, nothing drawn for a frame nobody sees), engine/emulation/fast-forward.md (gpSP leaves such a picture out, too), world/home/jack-in.md (the way in measured on a PSP).

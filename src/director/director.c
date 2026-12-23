@@ -76,7 +76,7 @@ int director_town_hour(void) { return home_hour(); }
 
 int director_town_tint(bool *box) {
 	*box = D.tint_box;
-	return D.active && D.town ? D.tint : 0;
+	return D.active && D.town && !director_camp_lights() ? D.tint : 0;
 }
 
 bool director_on_layer(void) { return D.active && !D.town; }
