@@ -64,7 +64,7 @@
 /* What a run gains or is offered on one layer (summed over the runs) */
 typedef struct {
 	double red, traps, red_mega, red_fit;
-	double md[4], md_chip, md_zenny, md_frags, md_hpmem, md_keys;
+	double md[4], md_chip, md_zenny, md_frags, md_hpmem, md_keys, md_programs;
 	double battles, bt_chip, bt_zenny, bt_hp, bt_frags;
 	double gem, gem_chip, gem_zenny;
 	double g_chip, g_zenny, g_hpmem;
@@ -260,20 +260,30 @@ static void purple_find(LayerTally *t, int depth) {
 	t->md_chip += 1;
 }
 
+/* The first of the layer's data a RegUp may take, -1 none */
+static int first_blue(void) {
+	for (int i = 0; i < layer.nobj; ++i)
+		if (layer.obj[i].type == OBJ_MYSTERY && layer.obj[i].param >= 1 && layer.obj[i].param != MD_PURPLE) return i;
+	return -1;
+}
+
 /* The layer's Mystery Data, every one opened: what each holds, but the
- * one a RegUp or a ScrtData takes (layer_objs.c, fill_mystery) */
+ * ones a RegUp, a NaviCust program or a ScrtData takes (layer_objs.c,
+ * fill_mystery) */
 static bool layer_mystery(LayerTally *t, int depth, int *fragments) {
 	LootFind finds[MAX_OBJS];
 	int n = 0;
 	RedData red = loot_red_data();
-	bool reg = layer_regup(depth, LAYER_NORMAL) > 0;
+	const int taken[LAYER_FINDS] = { layer_regup(depth, LAYER_NORMAL) > 0 ? first_blue() : -1, -1, -1 };
 	bool frag = *fragments < 3 && depth >= 4 && rng_range(0, 99) < 35;
+	int program = layer_hides_program(LAYER_NORMAL, run.biome) ? layer_program_md(taken, frag) : -1;
 	for (int i = 0; i < layer.nobj; ++i) {
 		const NetObj *o = &layer.obj[i];
 		if (o->type != OBJ_MYSTERY) continue;
 		t->md[o->param == MD_PURPLE ? 3 : o->param] += 1;
 		if (o->param == MD_PURPLE) { purple_find(t, depth); continue; }
-		if (reg && o->param >= 1) { reg = false; t->md_keys += 1; continue; }
+		if (i == taken[0]) { t->md_keys += 1; continue; }
+		if (i == program) { t->md_programs += 1; continue; }
 		if (frag) { frag = false; ++*fragments; t->md_keys += 1; continue; }
 		finds[n] = loot_mystery_roll(o->param, depth);
 		red_data_consider(&red, o, n, finds[n].kind == LOOT_FIND_CHIP);
@@ -581,13 +591,14 @@ static void sources_table(FILE *out, const Measure *m, const char *name) {
 static void bugfrag_table(FILE *out, const Measure *m) {
 	fprintf(out, "\nBugFrags by act, now (per run): the layers' Mystery Data, the requests' (all three offered), BN6's battle\n"
 		"rewards, the guardian's draft skipped, battles won with one bug level (a BugFrag each); the vendor's lists:\n"
-		"programs and the BugFrag Trader's chip, their mean price\n"
-		"act     MD  requests  battles   skip  bugged1   vendors  programs  price   chips  price\n");
+		"programs and the BugFrag Trader's chip, their mean price; the programs for none: the Undernet's blue data's, and\n"
+		"one beside each Server's chips\n"
+		"act     MD  requests  battles   skip  bugged1   vendors  programs  price   chips  price   hidden  Servers'\n");
 	for (int a = 0; a < ECON_ACTS; ++a) {
 		LayerTally s = act_sum(m, a);
-		fprintf(out, "%-4s %5.1f %8.1f %8.1f %6.1f %8.1f %9.2f %9.2f %6.1f %7.2f %6.1f\n", act_names[a], s.md_frags, s.job_frags,
+		fprintf(out, "%-4s %5.1f %8.1f %8.1f %6.1f %8.1f %9.2f %9.2f %6.1f %7.2f %6.1f %8.2f %9.2f\n", act_names[a], s.md_frags, s.job_frags,
 			s.bt_frags, s.skip_frags, s.battles, s.vendors, s.vendor_programs, s.vendor_programs ? s.vendor_cost / s.vendor_programs : 0,
-			s.vendor_chips, s.vendor_chips ? s.vendor_chip_cost / s.vendor_chips : 0);
+			s.vendor_chips, s.vendor_chips ? s.vendor_chip_cost / s.vendor_chips : 0, s.md_programs, s.servers);
 	}
 }
 

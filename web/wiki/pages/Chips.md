@@ -32,7 +32,7 @@ A run starts with one of the [[Starting_folders|starting folders]] and nothing i
 | Net Dealer ([[Shops]]) | Chips for zenny, and two of a chip that answers the act's [[Guardians|guardian]] |
 | NaviCust vendor | One rare chip beside its programs, for BugFrags |
 | Chip Trader, BugFrag Trader | BN6's trades. A prize is new to the Library first |
-| Server | An optional harder battle that pays a pick of three better chips, named before the fight |
+| Server | An optional harder battle that pays a pick of three better chips or a [[NaviCust]] program, named before the fight |
 | Collector's vault | Three rare chips, one to take, behind a lock the Library's count opens |
 | The first layer's gift | A ★3 chip, if that is the one of the three gifts picked |
 | Guardian Data | The guardian's own Navi chip ([[Guardians#Guardian_Data]]) |
@@ -105,7 +105,7 @@ The Library lists each game's chips on a page of its own, in that game's numbers
 ## Gallery
 
 ![A Net Dealer's shelf on a layer](shots/bn4-shop.png)
-![A Server's pick of three, named before the fight](shots/server-pick.png)
+![A won Server's pick: three chips and a program](shots/server-data.png)
 ![Meteors, one of Battle Network 4's chips, in a BN6 battle](shots/bn4-chip-meteors.png)
 ![A Navi chip of Battle Network 5's](shots/bn5-chip-shademan.png)
 ![The Library's page for Battle Network 4](shots/library-bn4.png)

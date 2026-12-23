@@ -22,7 +22,8 @@ enum { PICK_DRAFT, PICK_VAULT, PICK_ORDER, PICK_OFFICIAL, PICK_SERVER, PICK_COPY
 	PICK_RELAY, PICK_FRIEND /* (past what the kind's three flags hold: opened by reward_pick_open_cb alone) */, PICK_KINDS };
 /* what a choice is */
 enum { PICK_CHIP, PICK_PROGRAM, PICK_HP };
-#define PICK_MOST 3
+#define PICK_CHIPS 3  /* a pick's chips, its programs or the gift's three */
+#define PICK_MOST 4   /* ... and a Server's program beside its chips */
 #define PICK_ROOM 12  /* ... and the workshop's: a list, which scrolls */
 #define PICK_MORE 2   /* a chip row's pack: chips past its own */
 /* B on a pick: its skip's script (the draft's BugFrags, a row of its
