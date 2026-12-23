@@ -136,7 +136,7 @@
 #define BN6_OVERLAPS          0x020081D0u /* 0x14 bytes each, 0x20 at most: s16 x, y, z, u8 radius, height; +8 what it is, +0xC what it meets, */
 #define BN6_OVERLAPS_COUNT    0x0200AC18u /* ... +0x10 where the kinds it met are written (docs/rom/field-games.md has the kinds) */
 
-/* A map object of BN6's own handlers: 0x080047B4 their table, 0x2F of them */
-#define BN6_OW_HANDLERS       0x080047B4u
+/* A map object of BN6's own handlers: 0x08004724 their table, 0x2F of them */
+#define BN6_OW_HANDLERS       0x08004724u
 
 #endif
