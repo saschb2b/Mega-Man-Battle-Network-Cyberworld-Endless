@@ -101,8 +101,14 @@ bool lan_house_door(int *x, int *y) {
 	return true;
 }
 
+/* (BN6 cuts the corner cells across: R on their outer half is no jack-in,
+ * docs/rom/net-maps.md) */
 bool lan_room_on_pc(int x, int y) {
-	return read_spots() && x >= L.pc_box[0] && y >= L.pc_box[1] && x < L.pc_box[2] && y < L.pc_box[3];
+	enum { CELL = 8 };
+	if (!read_spots()) return false;
+	const int *b = L.pc_box;
+	if (x < b[0] || y < b[1] || x >= b[2] || y >= b[3]) return false;
+	return !((x < b[0] + CELL || x >= b[2] - CELL) && (y < b[1] + CELL || y >= b[3] - CELL));
 }
 
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }

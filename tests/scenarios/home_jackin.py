@@ -73,6 +73,14 @@ MANY = {
             ('do', 'place -40 10 7; wait 10; press R; wait 40'),
             ('until', "place=Lan's HP", 900),
         ]),
+    'pc-on-a-cut-corner': dict(
+        GUARDS="R on a corner cell of the PC's, which BN6 cuts across and Lan crosses straight from his bed, where the opening leaves him: "
+               "R did nothing at all there. He steps onto the cells and jacks in.",
+        START=ROOM,
+        STEPS=[
+            ('do', 'place -23 -1 3; wait 10; press R; wait 40'),
+            ('until', "place=Lan's HP", 900),
+        ]),
     'pc-away': dict(
         GUARDS="R in Lan's room away from the PC: MegaMan says where it is, and Lan stays in his room, free.",
         START=ROOM,

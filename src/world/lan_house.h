@@ -30,7 +30,8 @@ bool lan_house_goal(int number, int *x, int *y);
 bool lan_house_way(int number, int px, int py, int *x, int *y);
 /* Where the house's front door is (the middle of its warp's cells). */
 bool lan_house_door(int *x, int *y);
-/* Whether world (x, y) of the room stands on the PC's jack-in cells. */
+/* Whether world (x, y) of the room stands on the PC's jack-in cells, clear
+ * of their corner cells. */
 bool lan_room_on_pc(int x, int y);
 /* How far world (x, y) of the room is from the PC's jack-in cells, squared
  * (0 on them), and (*cx, *cy) the spot well on them nearest it, clear of

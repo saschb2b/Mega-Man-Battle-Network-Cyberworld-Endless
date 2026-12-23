@@ -115,6 +115,8 @@ Lan's friends come along.
   again. Since 0.29.0 it knew only one.
 - **Nobody blinks.** When somebody on the Net started to talk, MegaMan and
   his HP were gone for one frame. They stay now.
+- **R at every corner of the PC.** At one end of Lan's desk R did nothing.
+  He takes the step to his PC and jacks in from there, too.
 
 ## 0.29.2 (2026-12-21)
 
