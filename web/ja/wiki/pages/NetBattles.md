@@ -2,7 +2,7 @@
 title: ネットバトル
 summary: ネットバトルは、ネットスクエアで出会ったふたりが、ランで育てたロックマンのまま戦うエグゼ6の練習ネットバトル。ロールバックで動き、勝っても負けても得るものも失うものもなく、ほかの人は観客席から観戦できます。
 categories: Online
-sources: docs/releases/v0.28.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/not-yet.md
+sources: docs/releases/v0.28.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/online/arena-in-brief.md, docs/online/arena/from-square/way-in.md, docs/online/arena/from-square/square-before.md, docs/online/arena/from-square/rematches.md, docs/online/arena/teams.md, docs/online/arena/late-keys.md, docs/online/not-yet.md
 redirects: NetBattle, Arena_(online), Team_NetBattles
 hatnote: このページはプレイヤーどうしのバトルについてです。ランの中でのブルースとのネットバトルは[[Rival|ライバル]]へ。
 image: shots/online-battle.png
@@ -80,7 +80,7 @@ Side by side。4人のロックマンがひとつのフィールドで2対2で�
 
 ## ロールバック
 
-バトルはボタンにすぐ応えます。それぞれのゲームが待たずに先へ進み、相手のボタンを予想して、本当の入力が予想とちがえば、そのフレームを巻き戻してやり直します。相手のゲームの巻き戻しで足りる回線なら、押したフレームでそのまま入力が入ります。どこまで巻き戻せるかは機種ごとに測り、遅延はプレイヤーごとに別々に決まります。回線や機種が遅い側は相手に必要なぶんだけ遅延を持ち、近い側が遠い側の回線を待つことはありません。入力は、通る環境ではUDPでもサーバーに送られるので、パケットが1つ落ちても後ろの入力は止まりません。サーバーを通るのは、プレイヤーのボタンの入力だけです。
+バトルはボタンにすぐ応えます。それぞれのゲームが待たずに先へ進み、相手のボタンを予想して、本当の入力が予想とちがえば、そのフレームを巻き戻してやり直します。相手のゲームの巻き戻しで足りる回線なら、押したフレームでそのまま入力が入ります。どこまで巻き戻せるかは機種ごとに測り、遅延はプレイヤーごとに別々に決まります。回線や機種が遅い側は相手に必要なぶんだけ遅延を持ち、近い側が遠い側の回線を待つことはありません。それでも間に合わなかった入力が止めるのは、待っている側の画面だけで、それも一瞬です。片方の入力が何度も遅れるときは、回線がよくなるまで、その人のボタンの反応が最大5フレーム遅くなります。入力は、通る環境ではUDPでもサーバーに送られるので、パケットが1つ落ちても後ろの入力は止まりません。サーバーを通るのは、プレイヤーのボタンの入力だけです。
 
 ## 回線のバッジ
 
