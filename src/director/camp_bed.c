@@ -204,10 +204,19 @@ static uint8_t highest[BED_W];                     /* ... and at most in a colum
 static int upper_end(int u) { return CAMP_ROOM_V + 2 + (u - 220) / 2; }
 
 static void find_blanket(const PictureInk *v) {
+	PictureInk was = 0;
+	uint32_t of_it = 0;   /* (what `was` is of the blanket: a colour's neighbour is mostly the same) */
 	for (int j = 0; j < BED_H; ++j) for (int i = 0; i < BED_W; ++i) {
 		int u = BED_U + i, w = BED_V + j, x = u + camp.left, y = w + camp.top;
-		uint32_t c = x >= 0 && x < EMU_W && y >= 0 && y < EMU_H && w >= upper_end(u) - 1 ? picture_colour(v[y * EMU_W + x]) : 0;
-		blanket[j][i] = c && member(cloth, CLOTH, camp_rgb555(c)) >= 0 ? c | 0xFF000000u : 0;
+		blanket[j][i] = 0;
+		if (x < 0 || x >= EMU_W || y < 0 || y >= EMU_H || w < upper_end(u) - 1) continue;
+		PictureInk k = v[y * EMU_W + x];
+		if (k != was) {
+			uint32_t c = picture_colour(k);
+			was = k;
+			of_it = c && member(cloth, CLOTH, camp_rgb555(c)) >= 0 ? c | 0xFF000000u : 0;
+		}
+		blanket[j][i] = of_it;
 	}
 }
 static uint32_t blanket_at(int u, int v) {

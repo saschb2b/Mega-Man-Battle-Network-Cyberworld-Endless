@@ -241,15 +241,13 @@ void camp_screen_picture(PictureInk *px, const PictureInk *v) {
 	gfx_draw_into(NULL, 0, 0, 0);
 	/* (torn, a small handheld shows each of its rows twice) */
 	const bool twice = LEAN_COARSE_LIGHT && (camp.wall == WALL_TAKEN || camp.wall == WALL_SHUT);
-	const uint32_t *from = NULL;
-	for (int y = 0; y < EMU_H; ++y, px += EMU_W, v += EMU_W) {
-		if (!twice || !(y & 1)) from = camp_screen_row(whole, EMU_W, EMU_H, y);
-		for (int x = 0; x < EMU_W; ++x) {
-			uint32_t c = from[x];
-			px[x] = picture_ink((picture_colour(v[x]) & 0xFF000000u) | c >> 24 | (c >> 8 & 0xFF00) | (c & 0xFF00) << 8);
-		}
-		chat_box_keep(px, v, y);
+	for (int y = 0; y < EMU_H; y += 1 + twice) {
+		const uint32_t *from = camp_screen_row(whole, EMU_W, EMU_H, y);
+		PictureInk *to = px + y * EMU_W;
+		for (int x = 0; x < EMU_W; ++x) to[x] = picture_painted(from[x], v[y * EMU_W + x]);
+		if (twice) memcpy(to + EMU_W, to, EMU_W * sizeof *to);
 	}
+	for (int y = 0; y < EMU_H; ++y) chat_box_keep(px + y * EMU_W, v + y * EMU_W, y);
 }
 
 void camp_screen_drop(void) {

@@ -32,7 +32,7 @@
 #endif
 
 Platform P;
-static uint32_t upload[CORE_W * CORE_H];
+static _Alignas(16) uint32_t upload[CORE_W * CORE_H];   /* (a PSP takes four at a time, emu_picture.c) */
 
 uint32_t *platform_pixels(void) { return upload; }
 

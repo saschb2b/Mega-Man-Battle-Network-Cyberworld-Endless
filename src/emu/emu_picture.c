@@ -103,11 +103,28 @@ static void own_rows(PictureInk *out, int stride, const uint16_t *own) {
 typedef union { uint32_t px[EMU_W * EMU_H]; PictureInk inks[EMU_W * EMU_H]; } Buffer;
 static Buffer *buffer(void) { return (Buffer *)platform_pixels(); }
 
+/* The 32 bit pixels as the picture's own, from the first on. A PSP's VFPU
+ * has an instruction that makes four of them, which pixel by pixel are a
+ * tenth of a frame. */
+static void narrowed(Buffer *b) {
+#ifdef __PSP__
+	uint32_t *to = b->px;
+	for (uint32_t *from = b->px, *end = from + EMU_W * EMU_H; from < end; from += 4, to += 2) {
+		uint32_t one, two;
+		__asm__("lv.q C000, 0(%2)\n\tvt5551.q C010, C000\n\tmfv %0, S010\n\tmfv %1, S011" : "=r"(one), "=r"(two) : "r"(from), "m"(*(uint32_t (*)[4])from));
+		to[0] = one | OPAQUE << 16 | OPAQUE;
+		to[1] = two | OPAQUE << 16 | OPAQUE;
+	}
+#else
+	for (int i = 0; i < EMU_W * EMU_H; ++i) b->inks[i] = picture_ink(b->px[i]);
+#endif
+}
+
 PictureInk *emu_picture_inks(void) {
 	if (pic.inks) return pic.inks;
 	Buffer *b = buffer();
 	if (!pic.px) own_rows(b->inks, EMU_W, emu_video_inks());
-	else for (int i = 0; i < EMU_W * EMU_H; ++i) b->inks[i] = picture_ink(b->px[i]);
+	else narrowed(b);
 	pic.px = NULL;
 	return pic.inks = b->inks;
 }
