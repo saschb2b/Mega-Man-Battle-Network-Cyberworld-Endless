@@ -68,6 +68,14 @@ static const char *area_name(const BackupInfo *info) {
 	return info->needs_bn5 ? "The older Net (BN5)" : guardian_area_original_name(info->run_area);
 }
 
+void saves_brief(const BackupInfo *info, char *out, size_t n) {
+	out[0] = 0;
+	if (info->checkpoints > 1) snprintf(out, n, "%d runs", info->checkpoints);
+	else if (info->run_depth > 0) snprintf(out, n, "L%d", info->run_depth);
+	size_t k = strlen(out);
+	if (info->dive_depth > 0) snprintf(out + k, n - k, "%sWeekly L%d", k ? "  " : "", info->dive_depth);
+}
+
 int saves_rows(const BackupInfo *info, bool damaged, bool source, char rows[4][64]) {
 	if (damaged) {
 		snprintf(rows[0], 64, "Damaged");
@@ -82,11 +90,15 @@ int saves_rows(const BackupInfo *info, bool damaged, bool source, char rows[4][6
 			size_t at = strlen(layers);
 			snprintf(layers + at, sizeof layers - at, "%sL%d", at ? "  " : "", info->depths[i]);
 		}
+		size_t at = strlen(layers);
+		if (info->dive_depth > 0) snprintf(layers + at, sizeof layers - at, "  Weekly L%d", info->dive_depth);
 		snprintf(rows[k++], 64, "%s", layers);
-	} else if (info->run_depth > 0) {
-		snprintf(rows[k++], 64, "Layer %d, Act %d", info->run_depth, info->run_act);
-		const char *area = area_name(info);
-		if (area && *area) snprintf(rows[k++], 64, "%s", area);
+	} else {
+		const char *area = info->run_depth > 0 ? area_name(info) : NULL;
+		if (info->run_depth > 0) snprintf(rows[k++], 64, "Layer %d, Act %d", info->run_depth, info->run_act);
+		/* (an unfinished dive before the area's name: its layer is another than the run's, and it is saved too) */
+		if (info->dive_depth > 0) snprintf(rows[k++], 64, "Weekly Dive L%d", info->dive_depth);
+		else if (area && *area) snprintf(rows[k++], 64, "%s", area);
 	}
 	if (info->runs > 0) snprintf(rows[k++], 64, "%d run%s, best Layer %d", info->runs, info->runs == 1 ? "" : "s", best);
 	else if (info->run_depth <= 0 && best > 0) snprintf(rows[k++], 64, "Best Layer %d", best);
@@ -127,6 +139,7 @@ static void phrase(const BackupInfo *info, char *out, size_t n) {
 	int best = info->best > info->run_depth ? info->best : info->run_depth;
 	if (info->checkpoints > 1) snprintf(out, n, "%d saved runs", info->checkpoints);
 	else if (info->run_depth > 0) snprintf(out, n, "a run on Layer %d", info->run_depth);
+	else if (info->dive_depth > 0) snprintf(out, n, "a weekly dive on Layer %d", info->dive_depth);
 	else if (info->runs > 0) snprintf(out, n, "%d run%s, best Layer %d", info->runs, info->runs == 1 ? "" : "s", best);
 	else snprintf(out, n, "no runs yet");
 }

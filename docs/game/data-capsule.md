@@ -54,7 +54,7 @@ screen are something else.
 
 | News | Its words | Its button |
 | --- | --- | --- |
-| The run saved, or not | Run saved, Run not saved | opens the player |
+| The run saved, or not | Run saved, Run not saved; on [the week's dive](../online/weekly-net.md#telling-a-dive-from-a-run) Dive saved, Dive not saved | opens the player |
 | A CONTINUE | where it goes on from, "From the layer's start" | opens the player |
 | A [request](../world/home/jobs.md) taken, and its count after a battle or a layer that moved it | ACCEPTED and its title, then its title and 1/3 | opens the player |
 | The song that plays now | its title between the note and the level, once each time it changes | opens the player |

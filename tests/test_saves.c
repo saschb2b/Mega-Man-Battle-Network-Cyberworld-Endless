@@ -35,6 +35,7 @@
 #include "saves_text.h"
 #include "second_frame.h"
 #include "touch.h"
+#include "weekly.h"
 
 Platform P;
 Rom R;
@@ -317,6 +318,55 @@ static void test_rows(void) {
 	BackupInfo one = { .runs = 1, .best = 3 };
 	saves_rows(&one, false, false, rows);
 	CHECK(!strcmp(rows[0], "1 run, best Layer 3"), "saves: one run, not '1 runs' (%s)", rows[0]);
+}
+
+/* An unfinished weekly dive is in the saves and named with them (a player
+ * looked for theirs here, 23 December 2026: the run's Layer 1 stood
+ * there): beside the run on the strip, a row of its own in a panel, and
+ * the cursor on the side that has one where the rest is even. */
+static void test_dive(const char *base) {
+	char rows[4][64], brief[64], path[700];
+	BackupInfo dive = { .dive_depth = 5 }, both = { .run_depth = 1, .run_act = 1, .checkpoints = 1, .depths = { 1 }, .dive_depth = 5 };
+	CHECK(saves_rows(&dive, false, false, rows) == 1 && !strcmp(rows[0], "Weekly Dive L5"), "saves: a dive alone is no 'No runs yet' (%s)", rows[0]);
+	CHECK(saves_rows(&both, false, false, rows) == 2 && !strcmp(rows[0], "Layer 1, Act 1") && !strcmp(rows[1], "Weekly Dive L5"),
+		"saves: the run, then the dive (%s)", rows[1]);
+	BackupInfo many = { .run_depth = 82, .checkpoints = 2, .depths = { 82, 0, 7 }, .dive_depth = 10 };
+	saves_rows(&many, false, false, rows);
+	saves_brief(&many, brief, sizeof brief);
+	CHECK(!strcmp(rows[1], "L82  L7  Weekly L10") && !strcmp(brief, "2 runs  Weekly L10"), "saves: a dive beside several runs (%s; %s)", rows[1], brief);
+	WeeklyRecord w = { .week = 2963, .running = 1, .seed = 0x5eed };
+	Run r = { .active = true, .seed = 0x5eed, .depth = 5 };
+	snprintf(path, sizeof path, "%s/savedata/weekly.sav", g_data_dir);
+	CHECK(blob(path, WEEKLY_MAGIC, &w, sizeof w), "saves: an invented dive");
+	mirror_note();
+	open_home();
+	CHECK(SV.here.dive_depth == 1 && drawn("L4  Weekly L1"), "saves: a dive with no checkpoint yet is on its first layer");
+	snprintf(path, sizeof path, "%s/savedata/weekly-run.sav", g_data_dir);
+	CHECK(blob(path, RUN_MAGIC, &r, sizeof r), "saves: ... and one further down");
+	mirror_note();
+	open_home();
+	CHECK(SV.here.run_depth == 4 && SV.here.dive_depth == 5 && drawn("L4  Weekly L5"), "saves: the slim strip names both");
+	P.h = 240;
+	CHECK(drawn("Layer 4, Act 2") && drawn("Weekly Dive L5") && drawn("3 runs, best Layer 9"), "saves: a taller one has the dive in the area's place");
+	P.h = 160;
+	char file[700];
+	snprintf(file, sizeof file, "%s/in.cwsave", base);
+	CHECK(file_of(base, file, 3, 9, 4), "saves: a file as far as this device, without the dive");
+	saves_import(file);
+	press(0);
+	CHECK(SV.view == SAVES_COMPARE && SV.focus == SAVES_KEEP, "saves: ... the cursor on the side with the dive");
+	press(BTN_B);
+	w.running = 0;
+	snprintf(path, sizeof path, "%s/savedata/weekly.sav", g_data_dir);
+	CHECK(blob(path, WEEKLY_MAGIC, &w, sizeof w), "saves: the dive over");
+	mirror_note();
+	open_home();
+	CHECK(!SV.here.dive_depth && !drawn("Weekly"), "saves: a dive that is over is not named");
+	remove(path);
+	snprintf(path, sizeof path, "%s/savedata/weekly-run.sav", g_data_dir);
+	remove(path);
+	mirror_note();
+	open_home();
 }
 
 static void test_import_undo(const char *base) {
@@ -635,6 +685,7 @@ int main(void) {
 	if (made) {
 		test_rows();
 		test_home();
+		test_dive(base);
 		test_import_undo(base);
 		test_keep_and_refuse(base);
 		test_place_file(base);

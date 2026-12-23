@@ -299,7 +299,7 @@ static void to_nest(void) {
 static bool result(int song) {
 	if (!camp.result) {
 		set(&(CampBeat){ CB_SONG, song, 0, 0 });
-		title_summary_open();
+		title_summary_open(false);
 		camp.result = true;
 		camp.black = 0;
 	}

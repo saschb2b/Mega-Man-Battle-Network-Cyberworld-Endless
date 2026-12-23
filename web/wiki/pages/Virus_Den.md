@@ -23,6 +23,12 @@ With the card, win an ordinary battle against a Rare or Rare 2 virus from a new 
 
 Each new family opens a stretch of the garden. The landing after battle names the habitat. Look for Piranha on the sandy shore behind the Jukebox, Cragger in the Quarry to the left and HonyBmbr among the flowers in the Orchard. Friends visit each other and return to their own patch. The pond, Jukebox and return ring stay in place.
 
+## What is kept
+
+The Den is yours for good. The BtlrCard, every family on it, their forms, care, chips and feats, the [[Jukebox]]'s songs and the games' records stay however a run ends, and all your saved runs share them. Only the choice of a partner and its HP belong to a run.
+
+The week's [[DeepNet]] is the exception. Your viruses come along on a dive, but what joins them or learns something down there ends with it. The Battler says which it is as he hands over the card: YOURS FOR GOOD! or ONLY FOR THIS DIVE!
+
 ## Fighting together
 
 ![From a game of fetch to Mettaur V2 landing a counter hit](clips/den-partner-29.gif)
@@ -39,7 +45,7 @@ Each partner keeps its HP between battles. At zero its chip reads **Resting** an
 
 Open **Grow** on the card. Each evolution needs all three rows.
 
-- **Care.** Do two different activities. Press A beside a resident to pet it and again to play fetch. Dancing to a favourite [[Jukebox]] song or finishing its game at any score also counts.
+- **Care.** Do two different activities. Press A beside a resident to pet it and again to play fetch. Dancing to a favourite Jukebox song or finishing its game at any score also counts.
 - **Chips.** Feed it spare Standard chips from the Pack. Each gives one point. Its favourite, listed first, gives two.
 - **Feat.** Call the partner into a battle and win. Only the partner’s own finishing blows count towards its knockouts.
 
