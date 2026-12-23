@@ -112,6 +112,7 @@
 #define BN6_SOUND_LOG_OUT       0x76   /* the beam (bn6f SOUND_LOG_OUT_76): a Navi's log-in and log-out alike */
 #define BN6_SOUND_LINK_NAVI     0x8F   /* "... became Lan's LinkNavi!" */
 #define BN6_SOUND_APPEAR        0x94   /* a sparkle as something appears */
+#define BN6_SOUND_MAIL          0x9A   /* the PET as a mail or a call comes, "*beep beep!*": BN6's own effect 2 rings it every 96 frames (bn6f sub_8033D88) */
 #define BN6_SOUND_BEEP          0xCD   /* "*BEEP! BEEP!*", an alarm */
 #define BN6_SOUND_FALL          0x14B  /* "Waaa!!", "*thud*": a fall */
 #define BN6_SOUND_CHIME         0x14F  /* "*ding,dong, ding,doooong*" */

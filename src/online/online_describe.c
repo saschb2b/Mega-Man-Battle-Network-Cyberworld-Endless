@@ -119,4 +119,5 @@ void online_describe(FILE *f) {
 	online_board_describe(f, s.player_id);
 	square_arena_describe(f);
 	square_week_describe(f);
+	square_pet_describe(f);
 }

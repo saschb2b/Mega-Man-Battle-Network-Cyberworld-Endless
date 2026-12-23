@@ -161,7 +161,7 @@ static void title(void) {
 
 /* ---- the box ---- */
 
-static void spring(CapsuleSpring *s, float to) {
+void capsule_spring(CapsuleSpring *s, float to) {
 	s->v += (to - s->at) * STIFF - s->v * DRAG;
 	s->at += s->v;
 	if (SDL_fabsf(to - s->at) < 0.4f && SDL_fabsf(s->v) < 0.2f) { s->at = to; s->v = 0; }
@@ -197,10 +197,10 @@ static void box(void) {
 	place(w, &x, &y);
 	bool out = next == CAPSULE_NONE;
 	if (!cap.go && !out) cap.grown = (SDL_Rect){ x - w / 2, y, w, h };
-	spring(&cap.x, (float)x);
-	spring(&cap.y, (float)(out ? -CAPSULE_LINE_H - 4 : y));
-	spring(&cap.half, (float)(out ? CAPSULE_LINE_H : w) / 2);
-	spring(&cap.h, (float)h);
+	capsule_spring(&cap.x, (float)x);
+	capsule_spring(&cap.y, (float)(out ? -CAPSULE_LINE_H - 4 : y));
+	capsule_spring(&cap.half, (float)(out ? CAPSULE_LINE_H : w) / 2);
+	capsule_spring(&cap.h, (float)h);
 }
 
 SDL_Rect capsule_box(void) {
@@ -304,6 +304,7 @@ static uint32_t keys_down(void) {
 }
 
 bool capsule_input(void) {
+	if (director_keynote_on()) return false;
 	if (cap.show == CAPSULE_OPENED) {
 		if (capsule_player_keys()) return true;
 		bool jukebox = capsule_player_close();

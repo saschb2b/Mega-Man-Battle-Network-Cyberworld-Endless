@@ -37,6 +37,7 @@
 
 
 bool emu_resume_requested;
+bool emu_from_title;
 bool emu_start_in_town;
 bool emu_start_at_home;
 
@@ -146,6 +147,7 @@ static uint32_t frame_keys(void) {
 	uint32_t keys = autopilot_on() ? autopilot_keys() : capsule_keys(keys_from_buttons());
 	/* (in the Net Square the run's own keys rest: docs/online/) */
 	if (online_visit_away()) return field_run(online_visit_keys(keys));
+	if (director_keynote_on()) return director_keynote_keys(keys);
 	/* (the Battle Lab's folder in BN6's own editor, docs/game/battle-lab.md: its keys alone, no screen of ours over it) */
 	if (director_lab_editing()) return director_lab_edit_keys(keys);
 	/* (the dev menu's keys first: its A is never a dive's A on a diver) */
@@ -163,6 +165,7 @@ static void after_frame(void) {
 	if (save_masked()) return;
 	TIMED("online", online_visit_update());
 	if (online_visit_away()) { pet_away(); music_ds_frame(); TIMED("second", second_update()); emu_debug_frame(); return; }
+	if (director_keynote_on()) { TIMED("keynote", director_keynote_frame()); music_ds_frame(); TIMED("second", second_update()); emu_debug_frame(); return; }
 	director_see();
 	director_update();
 	director_lab_watch();
@@ -187,6 +190,7 @@ static void after_frame(void) {
  * closed, the director stopped, the checkpoint as it stands. */
 static void to_title(void) {
 	director_archive_close();
+	director_keynote_end();
 	online_visit_shutdown();
 	emu_sync();
 	director_stop();
@@ -239,6 +243,7 @@ static void save_runs_out(void) {
 
 void emu_keep_run(void) {
 	director_archive_close();
+	director_keynote_end();
 	/* (fast forward's music given back: the game's own kept where it was heard) */
 	music_fast_held();
 	save_runs_out();
@@ -443,7 +448,9 @@ static void draw(void) {
 	if (revealed < REVEAL_FRAMES) { P.fx_fade = REVEAL_FRAMES - revealed; P.fx_fade_color = BLACK; }
 	if (director_archive_shown()) { director_archive_draw(); return; }
 	if (online_visit_away()) { TIMED("square", online_visit_draw()); return; }
-	overlays_draw();
+	if (director_keynote_shown()) fast_forward_draw();
+	else overlays_draw();
+	TIMED("keynote", director_keynote_draw());
 }
 
 const Scene scene_emu = { "emu", enter, update, draw, leave, held };

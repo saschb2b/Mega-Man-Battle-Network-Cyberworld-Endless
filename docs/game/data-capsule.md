@@ -61,6 +61,7 @@ screen are something else.
 | A song found | NEW SONG and its title | PLAY: it is on at once |
 | An [Emblem](meta/achievements.md#the-emblem-as-a-shortcut) | NEW EMBLEM and its name, or 3 EMBLEMS and the first one's | LOG: the Navi Log, on it |
 | A virus from the [BtlrCard](virus-partner.md) | BTLRCARD, then VIRUS DEN and its land | opens the player |
+| [SciLab's mail](keynote.md#its-mail), once a player | NEW MAIL and The new PET, the PET ringing beside it | WATCH: the keynote |
 
 A request's count is new with it. Until then the player had to open the
 Request BBS or the Navi Log to see whether a battle had counted.

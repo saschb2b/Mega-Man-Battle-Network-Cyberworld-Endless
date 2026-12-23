@@ -45,6 +45,10 @@ typedef struct {
 } FastScene;
 bool fast_scene_allows(const FastScene *s);
 
+/* SciLab's keynote shows it off (docs/game/keynote.md): it runs as if turned on, its mark with it */
+void fast_show(bool on);
+bool fast_shown(void);
+
 /* Whether a batch that has played `played` frames, `spent` of the update's
  * time on them (any unit, `budget` the most), plays another: up to the
  * speed, and while the last one's time still fits */

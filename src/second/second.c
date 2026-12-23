@@ -58,6 +58,8 @@ static SecondContext context_now(void) {
 	/* (the Net Square: its pass, the run put aside meanwhile; BN6's PET up there reads as anywhere) */
 	bool away = online_visit_away();
 	if (online_visit_square()) return SECOND_SQUARE;
+	/* (SciLab's keynote plays over the run: the PET at home, no map of its hall) */
+	if (director_keynote_on()) return SECOND_PET;
 	bool home = director_in_town() || director_in_hp();
 	if (!away && !director_on_layer() && !home) return SECOND_DARK;
 	switch (emu_read8(emu_read32(BN6_TOOLKIT))) {

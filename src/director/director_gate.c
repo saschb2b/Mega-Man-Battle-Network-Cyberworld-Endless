@@ -238,6 +238,8 @@ static void field_done(const char *typed) {
 	if (store()) talk_start(gate_keeper_set(), FACE_PROG);
 }
 
+bool home_gate_visiting(void) { return online_visit_active(); }
+
 void home_gate_frame(void) {
 	if (!home_in_hp()) return;
 	lanhp_gate_calling(online_visit_stage() == VISIT_CALLING);

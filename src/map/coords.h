@@ -32,8 +32,10 @@ bool coords_write(uint32_t slot, const CoordPad *pads, int npads, const CoordExt
  * says are walkable (8-unit world cells), and `extra` (its triggers). */
 bool coords_write_town(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra);
 
-/* Lan's HP has its own walls while the layer and town are both live. */
+/* Lan's HP has its own walls while the layer and town are both live, and
+ * so has SciLab's hall (hall_map.h). */
 bool coords_write_cafe(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra);
+bool coords_write_hall(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra);
 bool coords_write_hp(bool den, uint32_t slot, bool (*floor)(int cx, int cy), int rise, const CoordExtra *extra);
 
 /* ... or only `extra`: a town copied whole brings its original's own walls

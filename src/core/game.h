@@ -70,6 +70,7 @@ bool saves_open(void);
  * (launcher_ask.h). Reads only. */
 void launcher_describe(FILE *f);
 extern bool emu_resume_requested; /* scene_emu continues the saved run */
+extern bool emu_from_title;       /* ... or begins one, as a player does, at the title or in SAVES: not a test's start on a layer */
 /* A quit (or iOS's background) in the game: the run kept where MegaMan
  * stands, on a won battle's way back the game run on to him free first
  * (director_settles) */

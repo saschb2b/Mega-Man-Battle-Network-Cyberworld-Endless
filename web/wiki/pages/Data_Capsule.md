@@ -25,6 +25,7 @@ infobox:
 | The run's song changes | Its title | Opens the player |
 | An Emblem earned | NEW EMBLEM and its name | Opens the Navi Log on it |
 | A virus that joins the BtlrCard | Its way home to the [[Virus_Den]] | Opens the player |
+| SciLab's mail about the new PET, until it has been watched | NEW MAIL and The new PET | Starts [[SciLab's_keynote|the keynote]] |
 
 News waits until MegaMan is free: a battle, a chat, the layer's map and the card that names a [[Layers|layer]] go first. Nothing is lost once it has gone by. The song is in the [[Jukebox]], the Emblem in the Navi Log and the virus in the Den.
 

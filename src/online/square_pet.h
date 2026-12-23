@@ -9,6 +9,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 
 /* A visit begins, the gate's checkpoint just saved and the run still in
  * place: nothing carried yet, and no record kept from a visit before */
@@ -27,6 +28,10 @@ void square_pet_draw(void);
 bool square_pet_calm(void);
 /* Save chosen in the Square's PET (pet.c): the game's note once the map is back, "Run saved at the gate" */
 void square_pet_saved(void);
+/* A line of the capsule's at once, over the PET too */
+void square_pet_say(const char *words);
+/* `squarenote WORDS`, the line of its own the capsule shows there, `-` none; reads only */
+void square_pet_describe(FILE *f);
 /* The Square left: the PET's own screens put away, a PET still open not noted */
 void square_pet_leave(void);
 /* A change the engine itself makes to the Square's game that home must have

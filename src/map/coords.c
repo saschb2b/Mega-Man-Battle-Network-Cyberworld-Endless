@@ -15,6 +15,7 @@
 #include "bytes.h"
 #include "debug.h"
 #include "emu.h"
+#include "hall_map.h"
 #include "lz.h"
 #include "netmap.h"
 
@@ -213,6 +214,13 @@ bool coords_write_town(uint32_t slot, bool (*floor)(int cx, int cy), const Coord
 bool coords_write_cafe(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra) {
 	fixed_floor = floor;
 	bool ok = write_at(FREE_CAFE_WALLS, FREE_CAFE_WALLS_END, slot, NULL, 0, extra);
+	fixed_floor = NULL;
+	return ok;
+}
+
+bool coords_write_hall(uint32_t slot, bool (*floor)(int cx, int cy), const CoordExtra *extra) {
+	fixed_floor = floor;
+	bool ok = write_at(FREE_KEYNOTE_HALL + HALL_WALLS, FREE_KEYNOTE_HALL + HALL_FOLK, slot, NULL, 0, extra);
 	fixed_floor = NULL;
 	return ok;
 }

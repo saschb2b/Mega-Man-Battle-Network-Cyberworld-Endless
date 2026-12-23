@@ -47,6 +47,10 @@ void fast_button(FastButton *b, bool down) {
 	b->held = 0;
 }
 
+static bool shown_off;
+void fast_show(bool on) { shown_off = on; }
+bool fast_shown(void) { return shown_off; }
+
 bool fast_scene_allows(const FastScene *s) {
 	if (!s->run || s->apart) return false;
 	/* (BN6's own menus, shops, traders and mail: a cursor's repeat at its pace) */

@@ -30,6 +30,8 @@ static const char *area(void) {
 /* What MegaMan does in the run's game */
 static DiscordDoing doing(int *foe) {
 	*foe = director_guardian_battle();
+	/* (SciLab's keynote is watched where MegaMan stands, and keeps the game as the Lab's battle does) */
+	if (director_keynote_on()) return DISCORD_WALKING;
 	if (lab_battle_on()) return DISCORD_LAB;
 	if (*foe) return DISCORD_GUARDIAN;
 	if (director_dueling()) return DISCORD_DUEL;

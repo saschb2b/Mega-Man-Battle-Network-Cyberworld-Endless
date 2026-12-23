@@ -36,7 +36,7 @@
 /* ---- scripted input and captures for headless tests ---- */
 /* A step holds buttons for some frames; one of no frames takes a picture
  * or writes the state instead (remote play). */
-typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], camera[8], drop[160], look[32]; int place[4], flags[3], stap[3], cross, folder, emote, sig, onehit; unsigned hold; bool placed, flagged, battle, held, lab, ahead, home; } InputStep;
+typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], camera[8], drop[160], look[32], keynote[24]; int place[4], flags[3], stap[3], cross, folder, emote, sig, onehit; unsigned hold; bool placed, flagged, battle, held, lab, ahead, home; } InputStep;
 /* (the steps taken from the heap by the first script, as only headless
  * tests and remote play have one: a megabyte no game holds otherwise) */
 #define SCRIPT_MAX 1024
@@ -121,6 +121,8 @@ static bool text_step(const char *tok, InputStep *s) {
 	else if (!strncmp(tok, "camera ", 7)) snprintf(s->camera, sizeof s->camera, "%s", tok + 7);
 	/* (MegaMan's look, "P,P,P,C,C,C" or "plain", into the slot worn: dev_look_step) */
 	else if (!strncmp(tok, "look ", 5)) snprintf(s->look, sizeof s->look, "%s", tok + 5);
+	/* (SciLab's keynote, "SCENE": from its start, or from that scene of it: director_dev_keynote) */
+	else if (!strncmp(tok, "keynote ", 8)) snprintf(s->keynote, sizeof s->keynote, "%s", tok + 8);
 	else if (!strncmp(tok, "cross ", 6)) s->cross = (int)strtol(tok + 6, NULL, 0);
 	else if (!strncmp(tok, "folder ", 7)) s->folder = (int)strtol(tok + 7, NULL, 0);
 	/* (Trade Central's screens in a run: trade_preview.h) */
@@ -141,7 +143,7 @@ static bool text_step(const char *tok, InputStep *s) {
 /* (... its steps that name something: a dev step's words) */
 static bool named_step(const InputStep *s) {
 	return s->foes[0] || s->swap[0] || s->status[0] || s->xrecord[0] || s->bracket[0] || s->chip[0] || s->trade[0] || s->reconnect[0] ||
-		s->dump[0] || s->by[0] || s->board[0] || s->camera[0] || s->drop[0] || s->look[0];
+		s->dump[0] || s->by[0] || s->board[0] || s->camera[0] || s->drop[0] || s->look[0] || s->keynote[0];
 }
 
 /* whether a step is one of the dev steps (no buttons, no frames of its own) */
@@ -279,6 +281,7 @@ static void place_steps(const InputStep *s) {
 	if (s->board[0]) director_dev_board(s->board);
 	if (!strcmp(s->camera, "still")) director_dev_camera_still();
 	if (s->look[0]) dev_look_step(s->look);
+	if (s->keynote[0]) director_dev_keynote(s->keynote);
 }
 
 /* A step's dev steps on the game: a battle, foes, a record of BN5's, a

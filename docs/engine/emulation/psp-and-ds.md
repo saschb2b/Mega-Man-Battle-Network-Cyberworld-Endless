@@ -248,6 +248,32 @@ translated code each frame. Of 508 samples, 19 fell below 50 fps
 including loads and none below 21. These are emulator measurements.
 Hardware timing still needs checking.
 
+Bytes that change every frame and are never run go in with
+`emu_write_data` (`src/emu/emu.h`), which leaves the translations
+standing. SciLab's [keynote](../../game/keynote.md) moves its cast by NPC
+scripts written anew each frame. With the plain write BN6's frame took
+20 to 42 ms of PPSSPP's count on 23 December 2026, 14 to 59 frames a
+second were shown and the sound broke up. With this one the whole show,
+on a layer with all three ROMs and Double Team DS's sound, takes 8.7 to
+14.2 ms a frame and keeps its pace: 55 to 61 frames shown in 59 of its
+112 seconds, 28 to 54 in the others, with a slide moving over the stage.
+The sound is short by 1.5 seconds in all, most of it where the show fast
+forwards and where MegaMan changes his colours.
+
+On such a layer 36.2 of the heap's 37.1 MB are in use and the hall finds
+no room in the rest. `hall_map_install` then gives back what the layer's
+area learned (`netmap_forget`, some 2 MB) and tries once more. The next
+layer learns the area again, as after a change of area. During the show
+35.5 MB are in use.
+
+Those are the 56 MB PPSSPP gives a program that asks for a PSP-2000's
+memory. Built with the heap that 52 MB would leave (34,754 KB at
+0.29.2's code: 52 MB less the module, its stack and 1 MB), the same
+session made its layer with all three ROMs and then neither saved the
+run nor continued it, the checkpoint's own memory missing. Double Team
+DS's sound came after that, and the 36.2 MB a layer holds with it is
+more than the whole of such a heap. No PSP has tried it yet.
+
 ## The DS
 
 No GBA core runs on a DS, and none was built for one. A DS's ARM9 runs at

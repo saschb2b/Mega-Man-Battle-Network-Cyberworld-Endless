@@ -17,6 +17,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 | `src/audio/music_ds.c`, `music_ds.h`, `ds_follow.c`, `ds_follow.h` | The game's music on that driver: BN6's music player read after each frame and [followed](../multirom/music.md#the-dss-own-sound). |
 | `src/audio/effects_ds.c`, `effects_ds.h` | [The DS's effects where BN6 asks for them](../multirom/music.md#the-sound-effects): the hook on its sound engine's start, and the moment in the frame's sound they begin at. |
 | `src/audio/radio_music.c`, `radio_music.h` | [Crosstalk's](../game/crosstalk.md) three voices. The muted line drops out at the crossing. |
+| `src/audio/applause.c`, `applause.h` | A hall that claps, made as it is heard, for [SciLab's keynote](../game/keynote.md#its-hall). |
 | `src/gfx/map_label.c`, `map_label.h` | Project a map point through the displayed camera for the archive desk, Net Square and shared dives. Draw nameplates and the player cursor. |
 | `src/gfx/pet_type.c`, `pet_type.h` | [PET typography](../engine/ui.md#display-density) on larger screens. The game builds the letter masks from the loaded chat font and the engine's own letters. |
 | `src/gfx/portrait.c`, `sprite_frame.h` | Shared virus palettes for setup and the [den](../game/virus-partner.md). Body and accessory frames share a pivot. The lawn can cache a frame without its battle shadow. `sprite_draw_scaled` enlarges animation frames about their own pivot, keeping GutsMan’s feet planted through the [five slams](../game/netcafe.md#the-room). |

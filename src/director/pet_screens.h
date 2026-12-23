@@ -6,8 +6,10 @@
 
 #include <stdbool.h>
 
-/* Each frame in the PET: what the screens keep in step with the run */
-void pet_screens_update(void);
+/* Each frame in the PET: what the screens keep in step with the run, and
+ * a letter of E-Mail's that does something as it is closed; in the Net
+ * Square (`visiting`) what is to be said of it, else NULL (keynote_mail.h) */
+const char *pet_screens_update(bool visiting);
 /* The frame's course of whichever is up: true while one holds the game */
 bool pet_screens_holds(void);
 /* Whether the second screen follows one (the forms screen's cursor) */

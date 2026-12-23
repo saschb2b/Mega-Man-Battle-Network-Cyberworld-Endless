@@ -293,7 +293,7 @@ typedef struct {
 	/* Slot zero keeps the original unprefixed files. A confirmed removal
 	 * is recorded with its credit before deleting any checkpoint files. */
 	uint16_t echo_pad;
-	uint8_t personal, removing, gave_up, slots_pad;
+	uint8_t personal, removing, gave_up, keynote;  /* keynote: SciLab's, seen and how often its mail was told of (keynote_mail.c), formerly slots_pad */
 	uint32_t recent[PERSONAL_RUNS];
 	RunNotes parked[PERSONAL_RUNS];
 	/* Shared by all personal slots, including discoveries made before

@@ -63,6 +63,9 @@ void netmap_look_free(NetmapLook *l);
 /* The side pieces the last pick set on the floor (beside it, under pads
  * and behind floors not counted): the layer's, or a look's just made */
 int netmap_sides(void);
+/* What was learned of the areas' maps, given back where memory is short:
+ * the next layer learns its area again, which takes a PSP 20 seconds */
+void netmap_forget(void);
 /* (dev) The hue buckets of area `area`'s roads, the second look of walkway
  * found in its own map (a bit each, 0-11 and 12 grey); 0 where it has none. */
 unsigned netmap_road_hues(int area);
