@@ -36,6 +36,11 @@ games now fill the ROM slots.
   board in his own body.
 - **Nebula's colours.** They stayed locked after you deleted a Darkloid on
   his board. Now they open, and one you beat before counts too.
+- **The BonusPanel's roulette.** The heart, the Order Point and the chip
+  turn up on it now. Their slots were empty.
+- **Whole floors on the move.** A strip of floor could go missing at the
+  right of the screen as the view moved over a Liberation board or a Glitch
+  layer flipped. The floor stays whole now.
 - **Moloko with Blue Moon.** BN4's Moloko never showed up with Blue Moon in
   the BN4 slot. The family is back in the net.
 - **Chips for BN4's Souls.** Some 30 BN6 chips that BN4 has too now count
