@@ -190,7 +190,8 @@ and red every 16 frames) no longer runs there. BN5's own pieces are drawn over i
 gauge at the top right (its six OBJs, the frame's tiles from its pieces,
 the bar masked by the count as BN5 masks it, filling from the right),
 the L view while L is held ("PHASE" and "TRGT PHASE" with their numbers,
-without BN5's corner arrows: BN6's camera stays on MegaMan), the command
+BN5's arrows and cross, the D-pad moving the camera: [The board's words
+and banners](words-and-banners.md)), the command
 window in BN5's frame on BG0's place with its cursor (its words in BN6's
 menu font, white, a command not to be taken in the paler colour of
 BN5's letters' edges), "LIBERATE SUCCESS!" or "1 TURN LIBERATE!" squashed in and out

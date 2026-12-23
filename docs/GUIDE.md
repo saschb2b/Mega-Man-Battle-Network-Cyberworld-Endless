@@ -1070,7 +1070,9 @@ Gregar's Cross Navis whose Crosses you hold come along, and with Double Team DS 
 room for (two at act 2, up to five later); where you hold more, you pick
 the team as you arrive. Each takes his turn every PLAYER PHASE: walk him
 beside a dark panel and press A for Liberation, his own command or Pass
-to rest; R hands play to the next Navi yet to act. The commands are
+to rest; R hands play to the next Navi yet to act. Hold **L** to look
+round the board: the D-pad moves the view, faster with B, and the panels
+the Darkloids can strike next glow red. The commands are
 BN5's. Team Colonel's: Colonel's ScrenDiv, TomahawkMan's TomahawkSwing,
 NumberMan's NumberCheck, ShadowMan's SneakAttack, ToadMan's LifeMelody,
 MegaMan's LongSwrd; KnightMan has none, and nothing on the board hurts

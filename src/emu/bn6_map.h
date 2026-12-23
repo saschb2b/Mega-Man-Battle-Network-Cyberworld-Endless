@@ -9,6 +9,16 @@
  * world's under it (bn6f's map groups; Lan's HP 0x88, a layer 0x8C) */
 #define BN6_GROUP_INTERNET    0x80
 
+/* BN6's own word on L (docs/rom/game-state.md): newly pressed on a map, L
+ * starts a cutscene that stands MegaMan under a chat box, the text the
+ * map's and the story's. The engine keeps L from BN6 on its layers and
+ * boards (director_keys.c, liberation.c), where L is its own. */
+#define BN6_L_TALK_CHECK      0x08034D7Cu /* bn6f sub_8034D7C: no cutscene, no slide, L pressed and the flag below clear */
+#define BN6_L_TALK            0x0809A72Cu /* its cutscene (bn6f CutsceneScriptLMessage_80991F4) */
+#define BN6_L_TALK_TEXTS      0x0804454Cu /* its texts on the Net: a list a map group from 0x80, an archive for GameState's +8, a script for its +0x15 */
+#define BN6_FLAG_L_TALK_OFF   0x1728      /* EVENT_L_MESSAGE_ACTIVE: while set L starts none */
+#define BN6_FLAG_IN_CUTSCENE  0x1731      /* set by a cutscene as it holds MegaMan, the L talk's among them */
+
 /* The SubChip screen sets this flag. Red Data honours it once.
  * List 7's crystal has four adjacent palette banks (docs/rom/net-maps.md). */
 #define BN6_FLAG_UNTRAP       0x1709
