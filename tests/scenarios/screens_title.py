@@ -20,7 +20,7 @@ NEW = [MENU, ('do', 'press UP; wait 6; press A; wait 6'), ('expect', 'title=setu
 JACK_IN = [
     ('repeat', 'press START; wait 60', 'scene=emu'),
     ('until', 'where=town', 1200),
-    ('repeat', 'press START; wait 60', 'camp=0', 6),   # (all three games there: START through the story's opening, base_camp.py)
+    ('repeat', 'press START; wait 120', 'camp=0', 5),   # (all three games there: START through the story's opening, base_camp.py)
     ('do', 'wait 40; mash A 460; wait 30'),
     ('repeat', 'mash A 60; wait 30', 'chat=closed'),
 ]
