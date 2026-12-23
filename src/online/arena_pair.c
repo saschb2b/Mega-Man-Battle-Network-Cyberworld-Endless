@@ -726,3 +726,7 @@ bool arena_core_rom(struct mCore *core, const uint8_t *rom, size_t size) {
 	memcpy(gba->memory.rom, rom, size);
 	return true;
 }
+
+void arena_core_read(struct mCore *core, uint32_t addr, uint8_t *out, size_t size) {
+	for (uint32_t i = 0; i < size; ++i) out[i] = (uint8_t)core->rawRead8(core, addr + i, -1);
+}

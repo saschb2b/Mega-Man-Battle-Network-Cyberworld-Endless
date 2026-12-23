@@ -427,8 +427,7 @@ static void records_note_draw(int x0, int y0) {
 	}
 	fill_rect(r.x, r.y, r.w, r.h, LOOK_PAGE);
 	if (U.emblem.count) {
-		emblem_notice_draw(&U.emblem, r.x + (r.w - emblem_notice_width(&U.emblem, false)) / 2,
-			r.y + (r.h - EMBLEM_NOTICE_H) / 2, -1);
+		emblem_notice_draw(&U.emblem, r);
 		return;
 	}
 	const char *next = title_dive ? summary_dive_words(true) : profile_run_seeded() ? summary_text(SM_SEEDED) : meta_next_goal();

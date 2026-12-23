@@ -7,12 +7,12 @@ redirects: Keys, Rumble
 image: shots/controls.png
 caption: The controls screen, a controller's tab
 infobox:
-  Buttons: The GBA's ten, and fast forward
+  Buttons: The GBA's ten, fast forward and the Data Capsule
   Keyboard: W A S D, J, K, Q, E, Enter, R
   Changed in: [[Options]] › Game › Controls
   Kept in: `pad.ini`, `keys.ini`, `touch.ini`
 ---
-The **controls** of Cyberworld Endless are the Game Boy Advance's buttons, and BN6 plays with them as it always has; the game adds one of its own, [[Fast_forward|fast forward]]. A keyboard starts with the layout of Capcom's PC version, a controller with its own buttons, a touch screen with buttons drawn on it, and all three can be changed.
+The **controls** of Cyberworld Endless are the Game Boy Advance's buttons, and BN6 plays with them as it always has; the game adds two of its own, for [[Fast_forward|fast forward]] and the [[Data_Capsule]]. A keyboard starts with the layout of Capcom's PC version, a controller with its own buttons, a touch screen with buttons drawn on it, and all three can be changed.
 
 ## Defaults
 
@@ -26,6 +26,7 @@ The **controls** of Cyberworld Endless are the Game Boy Advance's buttons, and B
 | Start | Enter | Keypad Enter | Start |
 | Select | R | Backspace | Back (Minus) |
 | Fast forward | Tab | Space | Right trigger, a press of the right stick |
+| Data Capsule | I | | Y (Triangle on a PlayStation pad, X on a Nintendo one) |
 
 The keyboard's layout is the one the Legacy Collection uses on a PC: the left hand moves and opens the Custom screen, the right hand uses chips and the buster. Keys are positions, not letters, so on an AZERTY keyboard MegaMan moves with Z Q S D.
 
@@ -70,7 +71,7 @@ As it comes, A answers on the net as in BN6: it talks to the Navi and opens the 
 
 Options' **Controls** opens the controls screen, on every system but the New 3DS, whose buttons are its own. [[Options]] itself opens from **OPTIONS** on the title's menu, or from **Options** in the PET's menu in a run. It has a tab for the controller and, on a PC or in a browser, one for the keyboard: L and R (Tab on a keyboard) switch them.
 
-Each GBA button has a row with a **MAIN** and an **ALSO** slot: choose a slot and press the button or key wanted there. A button that another GBA button had moves over, the two swapping where that one would be left with none, and the line under the rows says what moved. X (Backspace or Delete on a keyboard) clears a slot, though every GBA button keeps one. The dot at each row's end lights while its button is pressed, so a map can be tried before it is kept. Fast forward has a row too, **FAST**, which may be left empty.
+Each GBA button has a row with a **MAIN** and an **ALSO** slot: choose a slot and press the button or key wanted there. A button that another GBA button had moves over, the two swapping where that one would be left with none, and the line under the rows says what moved. X (Backspace or Delete on a keyboard) clears a slot, though every GBA button keeps one. The dot at each row's end lights while its button is pressed, so a map can be tried before it is kept. Fast forward and the Data Capsule have a row too, **FAST** and **CAPSULE**, which may be left empty.
 
 | Line | What it does |
 | --- | --- |

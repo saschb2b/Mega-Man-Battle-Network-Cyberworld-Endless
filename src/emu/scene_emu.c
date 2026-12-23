@@ -87,6 +87,8 @@ static void enter(void) {
 	printf("3ds: the core started, the installs done; %s\n", heap);
 #endif
 	game_hooks_install();
+	music_ds_install();
+	effects_ds_install();
 	emu_video_before_frame(emu_picture_prepare);
 	cinema_reset();
 	if (emu_resume_requested) {
@@ -115,11 +117,12 @@ static void enter(void) {
 }
 
 static void leave(void) {
-	emblem_popup_close();
 	director_archive_close();
 	if (!title_summary) battle_clip_close();
 	music_fast_drop();
 	music_carry_drop();
+	music_ds_drop();
+	effects_ds_drop();
 	pet_leave();
 	director_pick_shut();
 	director_fork_shut();
@@ -141,7 +144,7 @@ static uint32_t frame_keys(void) {
 	/* (BN6's save holding the RAM masked: the player's keys as they are,
 	 * none of ours read from it, save_mask.h) */
 	if (save_masked()) return autopilot_on() ? 0 : keys_from_buttons();
-	uint32_t keys = autopilot_on() ? autopilot_keys() : emblem_popup_keys(keys_from_buttons());
+	uint32_t keys = autopilot_on() ? autopilot_keys() : capsule_keys(keys_from_buttons());
 	/* (in the Net Square the run's own keys rest: docs/online/) */
 	if (online_visit_away()) return field_run(online_visit_keys(keys));
 	/* (the Battle Lab's folder in BN6's own editor, docs/game/battle-lab.md: its keys alone, no screen of ours over it) */
@@ -160,13 +163,14 @@ static uint32_t frame_keys(void) {
 static void after_frame(void) {
 	if (save_masked()) return;
 	TIMED("online", online_visit_update());
-	if (online_visit_away()) { pet_away(); TIMED("second", second_update()); emu_debug_frame(); return; }
+	if (online_visit_away()) { pet_away(); music_ds_frame(); TIMED("second", second_update()); emu_debug_frame(); return; }
 	director_see();
 	director_update();
 	director_lab_watch();
 	director_hold_watch();
 	director_settle_watch();
 	pet_update();
+	music_ds_frame();
 	devtools_update();
 	tour_update();
 	cinema_update();
@@ -292,12 +296,14 @@ static bool frame_goes_on(int i, int speed) {
 
 /* the game held under a screen of the engine's this frame, and the scene's
  * own Options and the touch controls' menu (main.c): its music carried on
- * under it (audio.h, music_carry_held), where no screen plays its own (the
- * Jukebox) and no other core sounds (a NetBattle from the Net Square) */
+ * under it (audio.h, music_carry_held, music_ds_frame), where no screen plays its
+ * own (the Jukebox) and no other core sounds (a NetBattle from the Net Square) */
 static void held(void) {
 	music_fast_held();
 	pet_held();
-	if (!pet_plays_music() && !online_visit_held() && !online_visit_waiting()) music_carry_held();
+	if (pet_plays_music() || online_visit_held() || online_visit_waiting()) { music_ds_hold(); return; }
+	music_ds_frame();
+	music_carry_held();
 }
 
 /* fast forward's state read before the update's frames (none at the dev
@@ -344,11 +350,11 @@ static void update(void) {
 	emu_drawing = false;
 	director_fork_tick();
 	if (soft_reset()) return;
-	if (battle_clip_update(false)) return;
+	if (battle_clip_update(false)) { music_ds_hold(); return; }
 	/* (a NetBattle from the Net Square: the game's core holds still under it) */
-	if (online_visit_held()) { music_fast_held(); online_visit_held_frame(keys_from_buttons()); return; }
+	if (online_visit_held()) { music_fast_held(); music_ds_hold(); online_visit_held_frame(keys_from_buttons()); return; }
 	/* (the link to the Square dropped: the game's core holds still under the wait) */
-	if (online_visit_waiting()) { music_fast_held(); online_visit_wait_frame(); return; }
+	if (online_visit_waiting()) { music_fast_held(); music_ds_hold(); online_visit_wait_frame(); return; }
 	if (panel_frame()) { held(); return; }
 	/* (the PET's Jukebox or Library up: the game's core, its music with it, holds still under it) */
 	if (pet_holds()) {
@@ -360,7 +366,7 @@ static void update(void) {
 		}
 		return;
 	}
-	if (!autopilot_on() && !devtools_open() && emblem_popup_input()) { held(); return; }
+	if (!autopilot_on() && !devtools_open() && capsule_input()) { held(); return; }
 	/* (the second screen first, from what the last update saw: the GBA's
 	 * frame runs on beside it, where the reads below would wait for it) */
 	TIMED("second screen", platform_second_screen_draw());
@@ -405,12 +411,10 @@ static void overlays_draw(void) {
 	TIMED("cinema", cinema_draw());
 	TIMED("camp", director_draw_camp());
 	TIMED("request clear", director_draw_request_clear());
-	TIMED("emblem", emblem_popup_draw());
 	TIMED("map", director_draw_map());
 	TIMED("archive", director_draw_archive());
 	TIMED("counts", director_draw_counts());
 	TIMED("fast forward", fast_forward_draw());
-	TIMED("song", pet_draw_song());
 	TIMED("bug note", director_draw_bug_note());
 	TIMED("duel", director_draw_duel());
 	TIMED("opbattle", director_draw_op_battle());
@@ -419,6 +423,7 @@ static void overlays_draw(void) {
 	TIMED("tent", director_draw_tent());
 	TIMED("dev tools", devtools_draw());
 	TIMED("visit", online_visit_draw());
+	TIMED("capsule", capsule_draw());
 	TIMED("pet", pet_draw());
 	TIMED("pick", director_draw_pick());
 	TIMED("fork", director_draw_fork());

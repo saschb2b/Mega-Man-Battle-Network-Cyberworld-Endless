@@ -4,16 +4,18 @@ title: "Field overlays"
 description: "Keep the playfield readable through arrival, navigation, a save and the approach to a fight."
 tags: [design, pet, ui]
 group: Screens
-symbols: ["cinema_draw", "cinema_note_box", "director_draw_map", "director_draw_layer_map", "director_draw_board", "director_draw_op_battle", "duel_describe"]
-stories: ["act", "arrival", "save", "run-song", "map", "red-data", "board", "operator", "duel", "guardian"]
+symbols: ["cinema_draw", "capsule_draw", "director_draw_request_clear", "director_draw_map", "director_draw_layer_map", "director_draw_board", "director_draw_op_battle", "duel_describe"]
+stories: ["act", "arrival", "save", "run-song", "clear", "map", "red-data", "board", "operator", "duel", "guardian"]
 roles: ["LOOK_BAND_H", "LOOK_RAIL", "LOOK_FRAME", "LOOK_TEXT"]
-ja_rules: {"Usage": "位置を確かめるときはマップ、一時的な出来事には短い通知を使います。地名を見出しに置き、マスを空けます。", "Avoid": "到着した地名をマップの上に残すと現在地と競合します。地図には専用の見出しを使います。", "Accessibility": "原寸で地名、数、位置の印を読みます。消音し、通知がHPや次の操作を隠さないか確認します。", "Behaviour": "経路、価格、時間は情報として示し、脅威の動きは危険なときに限ります。ライバル自身の言葉を使い、登場までは正体を伏せます。", "Review": "最初の表示から静止までを見ます。未知の相手と標語だけの寄り道を比べ、地図の終了と通知からメニューへの切替を実際の画面で確認します。"}
+ja_rules: {"Usage": "位置を確かめるときはマップ、一時的な出来事には短い通知を使います。地名を見出しに置き、マスを空けます。", "Avoid": "到着した地名をマップの上に残すと現在地と競合します。地図には専用の見出しを使います。", "Accessibility": "原寸で地名、数、位置の印を読みます。消音し、カプセルの知らせがHPや次の操作を隠さないか確認します。", "Behaviour": "経路、価格、時間は情報として示し、脅威の動きは危険なときに限ります。ライバル自身の言葉を使い、登場までは正体を伏せます。", "Review": "最初の表示から静止までを見ます。未知の相手と標語だけの寄り道を比べ、地図の終了と通知からメニューへの切替を実際の画面で確認します。"}
 site: {"story": "map", "label": ["Map", "マップ"], "also": {"act": ["New act", "次の章の到着"], "arrival": ["Area arrival", "エリア到着"], "guardian": ["Guardian", "ガーディアン"]}}
-ja: ["フィールド上の表示", "到着時や移動中、セーブ時や戦闘直前にもフィールドの様子が分かります。", "HPを残し、反対側の隅を小さな通知に使います。到着時には中央にエリア名を出し、マップでは地名を見出しにします。"]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+ja: ["フィールド上の表示", "到着時や移動中、セーブ時や戦闘直前にもフィールドの様子が分かります。", "HPを残し、上端の中央をデータカプセルに使います。右隅はゲージとLボタンの集計のために空けます。到着時には中央にエリア名を出し、マップでは地名を見出しにします。"]
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h
+  - resource: docs/game/data-capsule.md
+  - resource: src/director/capsule.c
   - resource: src/director/cinema.c
   - resource: src/director/director_map.c
   - resource: src/director/liberation_draw.c
@@ -31,7 +33,7 @@ Use a map for orientation and a short notice for a passing event. The map title 
 
 ## Structure
 
-Keep HP visible and reserve the opposite corner for quiet status. Centre the area name in the arrival sequence. The map uses the place as its title. A board carries its command and phase in the board’s own language.
+Keep HP visible. The top centre belongs to the [Data Capsule](../game/data-capsule.md) and the corner opposite HP to a dark layer’s gauge and L’s counts. Centre the area name in the arrival sequence. The map uses the place as its title. A board carries its command and phase in the board’s own language.
 
 ## Avoid
 

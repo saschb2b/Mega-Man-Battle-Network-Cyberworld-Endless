@@ -3,7 +3,7 @@ type: Tool
 title: "A controller in a test"
 description: "`--pad KIND` (xbox, playstation, ps5, nintendo, generic) attaches an SDL virtual controller to a headless shot or `tools/play.py` game, and `pad.NAME` and `key.NAME` steps press its buttons and keyboard keys as a player's."
 tags: [devtools]
-generated: { by: claude-code/unrecorded, at: 2026-10-24T23:07:49Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 ---
 
 # A controller in a test
@@ -27,7 +27,8 @@ by SDL's name held for the step (`pad.a`, `pad.dpup`, `pad.lefttrigger`,
 SDL's events as a player's, past any map; the GBA's own names (`A`,
 `UP+RIGHT`) still inject the buttons themselves, and `FAST` fast forward's
 (`30:,4:FAST` turns it on for the rest of the run, at 3x headless, which
-reads no `settings.ini`; [The player's guide](../GUIDE.md#fast-forward), Fast forward). It needs SDL 2.24 (every
+reads no `settings.ini`; [The player's guide](../GUIDE.md#fast-forward), Fast forward),
+`CAPSULE` the [Data Capsule's](../game/data-capsule.md). It needs SDL 2.24 (every
 build but the handhelds' PortMaster binary, linked against 2.0.14, where
 `--pad` says it has none).
 What the game sends it, rumble and a DualSense's trigger effects, it says

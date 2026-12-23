@@ -36,6 +36,7 @@ Without libcurl it never asks.
 | R | Jack in / open the Custom screen |
 | Start | Open the PET / pause |
 | Select (hold) | Map of the layer |
+| Y | Open the Data Capsule: your song, the news |
 | Select + Start | Quit |
 
 ## Compile

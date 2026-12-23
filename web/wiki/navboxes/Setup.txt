@@ -7,7 +7,7 @@ page: ROMs
 Files | ファイル
   ROMs, ROMs_screen, Saves
 Playing | 遊ぶ
-  Controls, Fast_forward
+  Controls, Fast_forward, Data_Capsule
 Options | オプション
   Options, Display, Sound, Anonymous_statistics, Discord_presence
 Upkeep | 手入れ

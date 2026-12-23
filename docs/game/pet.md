@@ -3,7 +3,7 @@ type: Feature
 title: "The PET"
 description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items and the Jukebox, and the hooks that take them over."
 tags: [game, pet]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:10:00Z }
 ---
 
 # The PET
@@ -38,14 +38,14 @@ to save yet, and a note says so.
 
 The box is there for the A that follows. BN6's Save is a screen of its own
 (bn6f's `HandleSaveMenu8132B88`) that asks, saves and ends on its words,
-which the next A closes. Ours closed to the map with only the corner's
+which the next A closes. Ours closed to the map with only a small note's
 "Run saved", and a playtester's A meant for a save box picked up the
 Guardian Data MegaMan faced (session 78). So from the PET's close until
 the box is up (the checkpoint waits for MegaMan free to move), A is kept
 from the map, for a second at most (`pet.c`, `SAVE_BOX_WAIT`); the box
 then takes it. The run's other saves (a layer's start, the arena's door,
-the Guardian Data, home) keep the corner's note alone: nobody asked for
-those.
+the Guardian Data, home) are a line on the [Data Capsule](data-capsule.md)
+alone: nobody asked for those.
 
 ## Library
 
@@ -229,9 +229,9 @@ KeyItem screen in the look of Trade Central (our own
 drawing: BN6 has no screen of the kind). Under it the game holds still,
 its core's frames not run (`pet_holds` in `scene_emu.c`), so its music
 stops with it and goes on where it was once the Jukebox closes; the
-songs play on the PET's own player (`src/jukebox/pet_player.c`) in the
-engine's MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md),
-The PET's player).
+songs play on the PET's own player (`src/jukebox/pet_player.c`). BN6's and
+BN4's are on the engine's MP2K, BN6's code ([The engine's own sound](../engine/emulation/engine-sound.md),
+The PET's player), and BN5's on [the DS's own sound driver](../multirom/music.md#the-dss-own-sound).
 
 The owner chose music only for the PET and Den. With no recordings the
 PET stays on the Mystery Data hint. With the full album, turning right
@@ -250,7 +250,7 @@ holds the list to each game's music player: every song of each range
 once, the ones left out each with its reason, and a game for each ROM the
 engine reads, so the next ROM's songs cannot be left out. The left panel shows the collection by cartridge until a song plays.
 Then it shows the song's name, game, number, elapsed time, loops and a
-meter for each of its eight tracks. The current mode and START share
+meter for each of its tracks, eight at most: a DS song with more shares them. The current mode and START share
 a panel below it. The right window holds the section's songs.
 
 | Key | Does |
@@ -387,9 +387,9 @@ plays in its own game. They need no recording and add none.
 ### The song on a run
 
 A song left on as the Jukebox closes goes on over KeyItem and the PET,
-then on the map, on every layer after it and on the next dives, until A
-stops it in the Jukebox or another takes its place
-(`src/director/run_music.c`). The owner's ask of 22 December 2026, from
+then on the map, on every layer after it and on the next dives, until it
+is stopped or another takes its place, in the Jukebox or on the
+[Data Capsule](data-capsule.md) (`src/director/run_music.c`). The owner's ask of 22 December 2026, from
 a player's idea in discussion #1355: the run's layers alone, under the
 fades and cuts their own music has. Home keeps the songs chosen for it.
 There is no table of songs to areas and no setting: one player with one
@@ -421,16 +421,14 @@ is asked for. In order and Shuffle go on from song to song as in the
 Jukebox. How it is heard and silenced: [The core's sound](../engine/emulation/core-sound.md)
 and [The engine's own sound](../engine/emulation/engine-sound.md).
 
-**The pill** at the picture's top centre names it: a note, the song's
-name and a level meter of three columns, in the corner note's box. It
-comes up once MegaMan can walk on a layer, and as the mode goes on to
-another song, and is gone after 170 frames. A song left on at home shows
-NEXT RUN before its name, since nothing of it is heard there. It gives
-way to a chat, the map, a battle and every screen of ours. Where a
-corner note or a dark layer's gauge leaves too little room beside
-MegaMan's HP, it stands one row down, still centred. It does not stay
-up: the song itself says that it plays, and a box for good over the top
-of a 240-pixel picture would cover the way north.
+**The [Data Capsule](data-capsule.md)** at the picture's top centre names
+it once MegaMan can walk on a layer, and again as another song comes on.
+Then a note and a level meter of 28 pixels stay up while it plays, and its
+button or a tap opens the player: the song before and after, Play and
+Stop, the mode, and the way to the whole list. A song left on at home
+shows NEXT RUN before its name, since nothing of it is heard there. The
+first version of the day went after 170 frames, so as not to cover the way
+north for good. The owner asked for the small one to stay.
 
 **Checked** on 22 December 2026 with the sound dumped
 (`CYBERWORLD_AUDIO_DUMP`, `CYBERWORLD_AUDIO_OFFLINE`): the Jukebox at
@@ -440,8 +438,9 @@ his prelude and the game's music after are the same samples, and the
 layers' own songs leave nothing in the song's place. Fast forward at 3x
 leaves the song matching its own render (`--render-song`, correlation
 1.00), and a Glitch layer does too until its drag begins. `tests/scenarios/home_pet.py` holds the rest
-(`jukebox-run-song`, `-act`, `-kept-out`, `jukebox-on-a-layer`), read
-from the state's `runmusic` and `juketime` lines
+(`jukebox-run-song`, `-act`, `-kept-out`, `jukebox-on-a-layer`) and
+`tests/scenarios/capsule.py` the player's part, read from the state's
+`runmusic`, `capsule` and `juketime` lines
 ([The agents' tools](../devtools/agents-tools.md)).
 
 ## How the entries are taken over

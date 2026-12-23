@@ -491,6 +491,12 @@ int xsong_copy_of(int slot, int *xrom) {
 	return -1;
 }
 
+int xsong_with_header(int xrom, uint32_t header) {
+	for (int i = 0; i < X.nsongs; ++i)
+		if (X.song[i].header == header && X.song[i].rom == xrom) return X.song[i].song;
+	return -1;
+}
+
 /* Another game's sounds that are no BN6 song, each at a slot of its own
  * whichever track's code plays it (issue #82's plan for its tracks and its
  * amendments; docs/rom/sound.md, BN6's empty song slots): copied by the

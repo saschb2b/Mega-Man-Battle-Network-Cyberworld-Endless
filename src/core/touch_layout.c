@@ -150,7 +150,16 @@ void touch_layout_for(const TouchScreen *s, const TouchPrefs *p, TouchLayout *t)
 		b[TOUCH_FAST] = box(W / 2, H - foot - 24 * u, SMALL_W * u, SMALL_H * u);
 		b[TOUCH_START] = box(W / 2, H - foot - 14 * u, SMALL_W * u, SMALL_H * u);
 		b[TOUCH_SELECT] = box(W / 2, H - foot - 4 * u, SMALL_W * u, SMALL_H * u);
+		/* (MENU in the middle over the picture, or, where it would stand on
+		 * the picture's own top, under R: the capsule is there,
+		 * src/director/capsule.h) */
 		b[TOUCH_MENU] = box(W / 2, edge + 3.5f * u, MENU_W * u, MENU_H * u);
+		if (s->py < edge + MENU_H * u) {
+			/* (a low screen leaves less between R and A: closer to them, then flatter) */
+			float under = edge + SHOULDER_H * u, room = b[TOUCH_A].cy - ROUND_D * u / 2 - under;
+			float air = minf(gap, maxf(gap / 3, (room - MENU_H * u) / 2)), tall = minf(MENU_H * u, room - 2 * air);
+			b[TOUCH_MENU] = box(W - edge - MENU_W * u / 2, under + air + tall / 2, MENU_W * u, tall);
+		}
 	}
 	/* left-handed: the D-pad under the right thumb, A and B under the left
 	 * (and MENU clear of the D-pad), the shoulders where the fingers are */

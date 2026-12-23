@@ -39,6 +39,11 @@ void pet_player_keep(int row);
 /* `song` from its top, -1: off; the next play mode */
 void pet_player_play(int song);
 void pet_player_mode_next(void);
+/* The song beside the one it plays, among all that were found: the one
+ * after it (`by` 1) or before (-1) in the list's order, shuffled any other
+ * and back through those it came by; 0, or with it off, one to begin on,
+ * the Jukebox's row where it has one. -1 where none was found */
+int pet_player_beside(int by);
 /* Heard, from where it was held or a song's top, or held there; `level`
  * its share of the music's volume and `tempo` its tempo's factor, both in
  * 256ths (audio.h, audio_pet_follow) */

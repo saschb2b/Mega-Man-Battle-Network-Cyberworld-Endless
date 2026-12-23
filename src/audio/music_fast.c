@@ -105,7 +105,8 @@ void music_fast_update(bool fast) {
 	if (state == OFF && !(fast && wanted)) return;
 	/* (the frame before ended, its sound heard: the core's thread idle) */
 	emu_sync();
-	if (!can()) {
+	/* (one of Double Team DS's keeps its own pace: music_ds_frame) */
+	if (!can() || music_ds_song()) {
 		music_fast_drop();
 		return;
 	}

@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # The player's guide
@@ -58,8 +58,8 @@ players whose three cartridges come from the same regions.
 - **Mega Man Battle Network 5: Double Team DS**, or Twin Leaders DS from
   Japan, an unmodified 32 MiB `.nds`. The one cartridge
   supplies both teams. If you used Team Colonel before, add the DS file
-  before starting the game. Keep your saves. The [DS music](rom/bn5-ds.md)
-  includes five alternate battle themes. Double Team DS also supplies
+  before starting the game. Keep your saves. Its [music](multirom/music.md)
+  plays as on a DS and includes five alternate battle themes. Double Team DS also supplies
   sound effects.
   BN5's net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
@@ -613,14 +613,17 @@ hand uses chips and the buster.
 | Start | Enter | Keypad Enter |
 | Select | R | Backspace |
 | [Fast forward](#fast-forward) | Tab | Space |
+| [Data Capsule](#the-data-capsule) | I | |
 
 Keys are positions, so on an AZERTY keyboard you move with Z Q S D. F11 or
 Alt+Enter switches to fullscreen (kept for the next start); Escape twice
 quits. A controller's D-pad
 and left stick move, its A and B are A and B (on a Nintendo pad the buttons
 marked so), its shoulders L and R and its left trigger L too, its right
-trigger and a press of its right stick fast forward, Start is Start and
-Back (Minus) is Select; holding Back and Start for a second, twice, quits,
+trigger and a press of its right stick fast forward, its Y (Triangle on a
+PlayStation pad, X on a Nintendo one) opens the
+[Data Capsule](#the-data-capsule), Start is Start and Back (Minus) is
+Select; holding Back and Start for a second, twice, quits,
 whatever they are set to. Two Joy-Cons are one controller, on a phone too;
 one alone is a small one held sideways.
 
@@ -760,6 +763,38 @@ to one a step or two before him, for running through a layer without
 lining up with each thing; never over a gap or off a ledge, where he
 walks there as in BN6. The real world is BN6's either way.
 
+### The Data Capsule
+
+The small box at the top of the screen, in the Net and at home. While
+[a song of yours](#the-jukebox) plays on your run it rests there as a note
+and a little level meter. When something happens it grows and tells you:
+the run was saved, how far your request is, a new song, a new Emblem, a
+virus on its way to your Den. One thing at a time, then it shrinks back.
+
+Press its button to open it: **Y** on a handheld or an Xbox controller,
+**Triangle** on a PlayStation one, **X** on a Switch or a Nintendo one,
+**I** on a keyboard. On a touch screen, tap it. MegaMan waits while it is
+open and the music plays on.
+
+| Open | |
+| --- | --- |
+| Left, Right and A | Pick one of its buttons and press it: the mode, the song before, Play or Stop, the next song, the whole Jukebox |
+| L / R | The song before, the next one |
+| Start or Select | Turn the mode: Repeat, In order, Shuffle |
+| B or its own button | Close it; on a touch screen, tap beside it |
+
+**Stop** gives the layer its own music back. In Lan's HP and in town you
+pick the song for your next run and hear it while the capsule is open.
+
+Under a new song its button plays it right away, and under a new Emblem it
+opens the Navi Log there. Nothing is lost if you let it go: the song is in
+the Jukebox and the Emblem in the log. In a battle or a chat the news
+waits until you are free.
+
+The controls screen sets its button (its **CAPSULE** row; it may have
+none). If you had given that button to something else before, it stays
+there and the capsule has none until you pick one.
+
 ### Fast forward
 
 Fast forward runs the game faster where nothing is decided against the
@@ -790,7 +825,7 @@ or **4x**, or **Off**, where its button does nothing (`fast_forward` in
 fast, and the game takes the song up where it got to when fast forward
 stops; the game's sounds play fast with what is on screen, at their own
 pitch. `fast_music = off` in `settings.ini` plays the music faster with
-the game instead, at its own pitch. A machine
+the game instead, at its own pitch (BN5's songs keep their pace). A machine
 that cannot run the game that fast runs it as fast as it can (the New 3DS
 gains little). The run's rules do not change with it: random battles come
 as often per step, every reward is the same, and the run's minutes count
@@ -969,7 +1004,8 @@ Each client has five kinds of work. One day the lab wants every Mystery
 Data on a layer. Another day it wants just one on each of two layers.
 The club might want a pair of clean wins in a row. The NetBattler might
 bet you can't finish the guardian above half HP. Pick one job for the
-act and press **L** in the Net to check on it. At the next visit, collect
+act. The [Data Capsule](#the-data-capsule) counts it with you as you go,
+and **L** in the Net tells you where it stands. At the next visit, collect
 from the client or the courier. Then you can take the next job.
 
 <p align="center">
@@ -1366,8 +1402,8 @@ The first Virus Battler you talk to gives you the **BtlrCard** with
 Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
-Back on the layer, watch it warp from your card into the garden as you
-walk. In Lan's HP, take the last turn on the right before the Net link.
+Back on the layer, watch it warp from your card into the garden in the
+[Data Capsule](#the-data-capsule) as you walk. In Lan's HP, take the last turn on the right before the Net link.
 The blue ring beside Mettaur takes you to the **Virus Den**. You can
 also talk to Mettaur. Visit your new friend, team up or pick it for a
 Virus Battler match. Each new family starts at V1. Later forms come
@@ -1410,11 +1446,11 @@ the other tab means **SELECT**. Move over an Emblem to see its goal. Press
 Press **A** again to unpin it. When a socket lights up, press **A**
 to hear what MegaMan remembers about that moment.
 
-Listen for a chime and watch for **EMBLEM GET!**. Hold **START** while
-the notice shows or tap it on a touchscreen. The log opens on that
-Emblem. **B** takes you straight back to the field. A quick press of
-**START** still opens the PET. If the run ends as you earn an Emblem,
-look for it on RECORDS and press **SELECT**.
+Listen for a chime and watch for **NEW EMBLEM** in the
+[Data Capsule](#the-data-capsule). Press its button while it shows or tap
+it on a touchscreen. The log opens on that Emblem. **B** takes you
+straight back to the field. If the run ends as you earn an Emblem, look
+for it on RECORDS and press **SELECT**.
 
 All three personal runs share the Navi Log offline. Each of the 59
 Emblems records a goal once. Look for Standard, Mega and Giga grades
@@ -1567,7 +1603,7 @@ This is permanent. A full list never replaces a run for you. If a run
 cannot load, its slot stays reserved until you remove it.
 
 The run is saved each time you arrive on a layer and as a guardian's
-Guardian Data appears ("Run saved" shows in the corner), and again when
+Guardian Data appears ("Run saved" shows at the top), and again when
 you quit while MegaMan is free to move on a layer (not in a battle, a
 talk or a guardian's scene; the quit prompt says which); CONTINUE brings
 you back to where it was saved. The PET's Save saves the run where
@@ -2179,7 +2215,8 @@ screens around it by the same engine's rules, followed note for note
 ([The engine's own sound](engine/emulation/engine-sound.md)). The Legacy Collection's are not: it plays recordings from
 the soundtrack CDs in their place, mixed its own way, BN6's more muffled
 than the cartridge (The Rockman EXE Zone's wiki). So the same song can
-sound brighter here. BN6 mixes its music 10512 times a second, and what
+sound brighter here. BN5's songs and its attacks' sounds
+[play as on a DS](multirom/music.md). BN6 mixes its music 10512 times a second, and what
 the GBA makes of that mix carries a bright hiss above the music.
 **Soft** gives the sound the Legacy Collection's balance, measured from a
 recording of it on the same songs: the highs from 5 kHz up taken down as it
@@ -2235,20 +2272,23 @@ there. You can find 111 songs across the three cartridges. BN6 has
 in the BN5 collection. The week's DeepNet has its own save slot, so
 songs found there stay in that dive.
 
-You can listen right on the layer where you found a song. Open
+You can listen right on the layer where you found a song. It comes up in
+the [Data Capsule](#the-data-capsule) at the top of the screen. Press the
+capsule's button and it plays on your run. For your whole collection open
 **KeyItem** in the PET and choose **Jukebox**. The game and its music
 pause until you close it. You can also play your collection
 for your friends in the Virus Den.
 
 **Leave a song on for your run.** Close the Jukebox while a song plays
 and it becomes the music of your run's layers, this run's and the next
-ones'. A small note at the top of the screen names it as you arrive on a
-layer. Battles, guardians and other big moments keep their own music, and
-your song goes on after them. Lan's home, the Virus Den and the NetCafe
-keep theirs, and so do a Crosstalk layer and the golden gate. Pick
-another song whenever you like. To hear the layers' own music again,
-open the Jukebox and press **A** on the song that plays. The week's
-DeepNet starts without your song, as it does without your collection.
+ones'. The Data Capsule names it and keeps a small note up while it plays.
+Open the capsule to skip to another song, change the mode or stop it, all
+without the PET. Battles, guardians and other big moments keep their own
+music, and your song goes on after them. Lan's home, the Virus Den and the
+NetCafe keep theirs, and so do a Crosstalk layer and the golden gate. To
+hear the layers' own music again, press **Stop** there, or **A** on the
+song that plays in the Jukebox. The week's DeepNet starts without your
+song, as it does without your collection.
 
 Each game has five music sections. Look in **Towns** for real-world places
 like Queen Bohemia and in **The Net** for areas and comps like ToyRobo

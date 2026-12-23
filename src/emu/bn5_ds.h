@@ -39,6 +39,18 @@
 #define BN5_DS_SLOT_SET       0x4E4Cu
 #define BN5_DS_SLOT_BATTLE    0x926F6u
 #define BN5_DS_MAP_MUSIC      0x10BB94u   /* its map-music lists, a word a chapter (tools/bn5_songs.py --ds) */
+/* The sound driver's tables in the code of its second processor, a song's
+ * own volume's and the instruments the game loads for each song, 127 bytes a
+ * song. The engine works the tables out itself (src/audio/ds_channel.c,
+ * docs/rom/ds-sound.md), tools/bn5_ds.py reads them. */
+#define BN5_DS_ARM7           0x29AE00u
+#define BN5_DS_DRIVER_SINE    0x2AA2CCu
+#define BN5_DS_DRIVER_LEVELS  0x2AA2F0u
+#define BN5_DS_DRIVER_SHIFTS  0x2AA3F0u
+#define BN5_DS_DRIVER_ORDER   0x2AA3F4u
+#define BN5_DS_DRIVER_ATTACKS 0x2AA404u
+#define BN5_DS_SONG_LEVELS    0x1412B4u
+#define BN5_DS_SONG_PROGRAMS  0x141884u
 /* The verification tool checks these against the FAT and the prepared view.
  * The two teams' original HP rows are reference material only. */
 #define BN5_DS_LIB_MISSIONS   0xF179Cu   /* one opening mission, then two records per board */

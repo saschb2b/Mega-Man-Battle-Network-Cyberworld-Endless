@@ -93,6 +93,8 @@ static void check(void) {
 
 void music_carry_held(void) {
 	if (carry != CARRY_NONE || !emu_ready() || !audio_on() || !mp2k_carry_track_at(0)) return;
+	/* (one of Double Team DS's goes on by itself: music_ds_frame) */
+	if (music_ds_plays()) return;
 	music_game_read(&taken);
 	bool ok = false;
 	if (mp2k_carry_plays(&taken)) {

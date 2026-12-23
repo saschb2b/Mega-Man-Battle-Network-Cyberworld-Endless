@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Fast forward"
 description: "Fast forward's frame batches in `scene_emu.c`: where BN6's state allows it (`fast_forward_game.c`, never the Custom screen or a fight), the 10 ms budget, the music at its own pace on the engine's MP2K and handed back, the effects kept at pitch by crossfaded grains, run time in game frames."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # Fast forward
@@ -60,7 +60,11 @@ a jingle to its end unless the game begins the next song first. A song
 [left on in the Jukebox](../../game/pet.md#the-song-on-a-run) sounding in
 place of the layer's already plays on a player of the engine's own at
 this pace, so the game's is not taken over while it does
-(`pet_plays_music`). The engine's sound goes through the core's ring, added to each frame of the
+(`pet_plays_music`). Nor is one of
+[Double Team DS's](../../multirom/music.md#the-dss-own-sound) (`music_ds_song`):
+it plays beside the core on the DS's driver and keeps its own pace, with
+`fast_music = off` too. Its [effects](../../multirom/music.md#the-sound-effects)
+are part of the core's sound and go through fast forward with it. The engine's sound goes through the core's ring, added to each frame of the
 core's heard (`emu_sound_mixer`, `audio_engine_add`), so the music and
 the effects keep one timeline: a GBA frame of the engine's to each,
 paced to as many samples as the core's frame gave (`gba_sound_pace`:

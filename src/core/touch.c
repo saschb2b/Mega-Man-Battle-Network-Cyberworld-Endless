@@ -319,6 +319,8 @@ bool touch_takes(uint32_t type, SDL_FingerID id, float x, float y) {
 	return c >= 0 && c != TOUCH_MENU;
 }
 
+bool touch_on_control(float x, float y) { return shown && !page && control_at(x, y, -1) >= 0; }
+
 uint32_t touch_held(void) {
 	uint32_t bits = 0;
 	if (page) return 0;

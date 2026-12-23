@@ -1,0 +1,8 @@
+{
+  "feature": "Double Team DS as a BN5 source",
+  "date": "2026-12-22",
+  "name": "The DS's sound driver written again, against the one on the cartridge",
+  "result": "All 40 songs for two minutes each, every write to the sound registers over some 23,000 ticks and every sample of the mix: the same. 29 songs are so on their own. In 11 a wave ends inside a tick, which on a DS depends on the video frame the song began in, and there the check takes the original's word for it.",
+  "meaning": "A run hears BN5's songs as a DS plays them, in melonDS's hearing: no DS was recorded. A song through BN6's sound engine is up to 8.5 dB off in the bands and about 1% off the tempo.",
+  "link": "../rom/ds-sound.md#checking-it"
+}

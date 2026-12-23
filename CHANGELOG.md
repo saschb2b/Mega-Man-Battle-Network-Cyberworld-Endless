@@ -16,11 +16,28 @@ games now fill the ROM slots.
 - **Online with everyone.** Meet, trade and dive in the Net Square across
   regions. A NetBattle needs two players whose three cartridges come from
   the same regions.
+- **The Data Capsule.** News on the map comes up in one small box at the
+  top of the screen: the run saved, how far your request is, a new song, a
+  new Emblem, a virus on its way to your Den. Then it shrinks back. Press
+  its button (Y on a handheld or an Xbox pad, Triangle on PlayStation, X on
+  Nintendo, I on a keyboard) or tap it and it opens. Skip songs, shuffle or stop them right
+  there, no way through the PET. Under a new Emblem the same button opens
+  the Navi Log, so you no longer hold START for it. The controls screen
+  has a CAPSULE row to change the button. On some touch layouts MENU moved
+  under R to make room.
 - **Your song on the run.** Leave a song playing in the Jukebox and it
-  becomes the music of your run's layers. A small note at the top of the
-  screen names it as you arrive. Battles, guardians and Lan's home keep
-  their own music. Press A on the song again to turn it off. Thanks to
+  becomes the music of your run's layers. The capsule names it and keeps
+  a small note up while it plays. Battles, guardians and Lan's home keep
+  their own music. Stop gives you the layer's own back. Thanks to
   xBluePoisonx for the idea.
+- **BN5's music and sounds as the DS plays them.** They ran through BN6's
+  sound engine, which has four voices for songs written for sixteen, so
+  parts went missing and the rest came out dull. The game now plays them
+  the way a DS does, straight from your cartridge: in BN5's areas and
+  battles, the Jukebox, the Virus Den and saved battle videos. BN5's
+  attacks have their full sound back too. It had been much too quiet, and
+  another sound could swallow it. No extra ROM needed. Thanks to
+  xBluePoisonx for asking.
 - **Your title marks, whole and in BN6's colours.** They stand in one row
   above the logo. Before, their colours were wrong, some had lost a corner
   and two ran into the name. Bass's emblem marks the endless net's Nest and

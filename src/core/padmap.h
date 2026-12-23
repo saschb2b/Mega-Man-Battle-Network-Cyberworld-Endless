@@ -52,8 +52,9 @@ enum { PAD_FAMILY_XBOX, PAD_FAMILY_NINTENDO, PAD_FAMILY_RAW, PAD_FAMILIES };
 enum { PAD_STYLE_GENERIC, PAD_STYLE_XBOX, PAD_STYLE_PLAYSTATION, PAD_STYLE_NINTENDO };
 
 #define PAD_GBA 10   /* the GBA's buttons, a bit each in buttons.h's order */
-#define PAD_FAST 10  /* ... then fast forward's (BTN_FAST), the engine's own */
-#define PAD_ROWS 11  /* the buttons a pad sets: the GBA's and PAD_FAST */
+#define PAD_FAST 10  /* ... then the engine's own: fast forward's (BTN_FAST) */
+#define PAD_CAPSULE 11 /* ... and the capsule's (BTN_CAPSULE) */
+#define PAD_ROWS 12  /* the buttons a pad sets: the GBA's and the engine's own */
 #define PAD_PER 4    /* the most inputs one button has */
 
 /* Per family and button its inputs, PAD_NONE after the last. */
@@ -62,15 +63,16 @@ typedef struct { uint8_t in[PAD_FAMILIES][PAD_ROWS][PAD_PER]; } PadMap;
 /* The defaults, the same names on both families: the D-pad and the left
  * stick move, a is A and b is B, the shoulders L and R and the left
  * trigger L too, start is START and back SELECT, the right trigger and
- * the right stick's press fast forward. A raw joystick's: the hat and the
- * first two axes move, b0 is A and b1 B, b4 or b6 L, b5 or b7 R, b9 or b11
- * START, b8 or b10 SELECT (a pad's common order, and 8BitDo's), and fast
- * forward on none. Every GBA button keeps an input; fast forward may have
- * none. */
+ * the right stick's press fast forward, and the top one of the four face
+ * buttons opens the capsule (y, or x on Nintendo's). A raw joystick's: the
+ * hat and the first two axes move, b0 is A and b1 B, b3 the capsule, b4 or
+ * b6 L, b5 or b7 R, b9 or b11 START, b8 or b10 SELECT (a pad's common
+ * order, and 8BitDo's), and fast forward on none. Every GBA button keeps
+ * an input; the engine's own may have none. */
 void padmap_default(PadMap *m);
 void padmap_default_family(PadMap *m, int family);
 bool padmap_same(const PadMap *a, const PadMap *b);
-/* The buttons (BTN_*, BTN_FAST too) an input presses on a family's pads. */
+/* The buttons (BTN_*, the engine's own too) an input presses on a family's pads. */
 uint32_t padmap_bits(const PadMap *m, int family, int input);
 /* `input` made button `gba`'s only one; a button that had it gives it
  * up, and one left with none takes the inputs `gba` had (two swap), so
@@ -98,7 +100,7 @@ int padmap_inputs(int family);
  * down-left, left, up-left), over 1 at rest; SDL's hat bits (1 up, 2
  * right, 4 down, 8 left). */
 int padmap_pov_hat(double v);
-/* A button's name in the files ("UP" ... "SELECT", "FAST") and back (-1). */
+/* A button's name in the files ("UP" ... "SELECT", "FAST", "CAPSULE") and back (-1). */
 const char *padmap_gba_name(int gba);
 int padmap_gba(const char *name);
 /* The words on the button, in a pad's style: "A", "Cross", "LB", "ZL";
@@ -118,9 +120,9 @@ int padmap_preset_of(const PadMap *m, int family);
 
 /* pad.ini: [pad], [nintendo] and [joystick], a line per button, "A = a, x".
  * Parsed over the defaults (a family or button the file leaves out keeps
- * them, but for fast forward's inputs a GBA button has: a file from before
- * it keeps R on the right trigger); returns the lines not understood, said
- * in `errors`. */
+ * them, but for inputs of the engine's own that a button before them has:
+ * a file from before fast forward keeps R on the right trigger); returns
+ * the lines not understood, said in `errors`. */
 int padmap_parse(const char *text, PadMap *m, char *errors, int size);
 int padmap_format(const PadMap *m, char *out, int size);
 

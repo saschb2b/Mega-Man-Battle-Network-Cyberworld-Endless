@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The core's sound"
 description: "How the core's sound reaches the device: `audio_pace.c` nudges mGBA's resampling by the ring's averaged fill, settings.ini's `sound` and `output` shape it, and a hook on TrkVolPitSet (`sound_quiet.c`) makes the quieter of music and effects quieter or silent."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # The core's sound
@@ -75,6 +75,20 @@ only while the game's music player holds that song's header
 on, and the one still sounding as he leaves it). The player is asked at
 each call, so a battle's theme or a jingle begun there is heard from its
 first note.
+
+**A cartridge's songs silenced.** The copies of
+[Double Team DS's songs](../../multirom/music.md#the-dss-own-sound) are
+silent the same way (`sound_quiet_songs_own`): the engine plays those
+songs on the DS's own driver, over the core's sound, and the copy only
+keeps the game's time. The hook asks whose song the player holds at each
+of its tracks' volumes, so the first note is silent too.
+
+**A sound beside the core's.** That cartridge's
+[effects](../../multirom/music.md#the-sound-effects) never reach BN6's
+sound engine. They are added to each frame's sound as it is taken from the
+core (`emu_sound_beside`), before fast forward shortens it or the ring
+takes it, on the core's thread where it has one. A frame that isn't heard
+still counts for them, and a state loaded drops them.
 
 A silenced note on the PSG ticked all the same. CgbSound starts a note
 with an attack at volume 0 and lets the PSG's own envelope step up. At

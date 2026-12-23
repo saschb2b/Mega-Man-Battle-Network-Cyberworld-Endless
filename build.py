@@ -3524,6 +3524,8 @@ WIKI_SHOTS = [
     n24_run(['launcher-refused'], '--scene launcher --size 1280x720', 'wait 30; drop /src/.build/screenshots/wrong.gba; wait 40; shot') + (2,),
     ('glitch-pick', ['--scene', 'emu', '--seed', '3', '--run-depth', '4', '--dev', 'glitch,quiet,side=4', '--talk', 'copy:800', '--input', WIKI_GLITCH],
      [(3200, 'glitch-pick')], {}),
+    # (the Data Capsule's "Run saved" as MegaMan comes down on a layer; at a guardian's door the lower bar says it)
+    ('layer-saved', ['--scene', 'emu', '--run-depth', '3', '--seed', '7', '--net-biome', '11', '--dev', 'quiet'], [(140, 'layer-saved')], {}),
     # (what players asked for on Discord and got, 29 November 2026: the setup's Seed row with 2F000000 kept, as
     # tests/scenarios/run_seeded.py types it; Options' Game page on Run, turned to Always; the sparring HeelNavi's
     # screen, as home_spar.py reaches it; the archive's Mr.Prog counting twelve kinds; and the first gift's pack of

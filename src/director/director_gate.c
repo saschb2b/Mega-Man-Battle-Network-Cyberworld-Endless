@@ -15,7 +15,6 @@
 #include <string.h>
 
 #include "bn6_fields.h"
-#include "cinema.h"
 #include "debug.h"
 #include "devtools.h"
 #include "director.h"
@@ -137,10 +136,10 @@ bool home_gate_save(void) {
 	return true;
 }
 
-/* The checkpoint not written: told in the game's note, as "Run saved" is,
- * and MegaMan stays home */
+/* The checkpoint not written: told on the capsule, as "Run saved" is, and
+ * MegaMan stays home */
 static void stay(void) {
-	cinema_note("Run not saved", 150);
+	capsule_say("saved", &(CapsuleLine){ CAPSULE_WARN, NULL, "Run not saved", "" }, 150);
 	talk_start(gate_save_failed(), FACE_MEGAMAN);
 }
 
@@ -152,7 +151,7 @@ static void go(void) {
 	}
 	G.going = 0;
 	if (!home_gate_save()) { stay(); return; }
-	cinema_saved(150);
+	capsule_saved();
 	const char *url = dev.online ? dev.online : G.prefs.servers[G.prefs.selected];
 	const char *name = dev.online_name ? dev.online_name : G.prefs.name;
 	if (!G.identity) store();

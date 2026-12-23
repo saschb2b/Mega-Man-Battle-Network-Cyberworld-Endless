@@ -758,14 +758,15 @@ static bool astray_update(void) {
 	return false;
 }
 
-static void emblem_notice(void) {
+/* The capsule's news wait for a quiet map (capsule.h) */
+static void news_update(void) {
 	bool field = on_map() && !D.warping && !D.in_battle && !D.duel_verdict_due && (D.town || !D.area_card) && !cinema_busy() &&
-		!cinema_note_height() && !talk_busy() && !emu_read8(BN6_CHATBOX);
+		!talk_busy() && !emu_read8(BN6_CHATBOX);
 	/* Full clearance also earns the colours. Their dialogue starts after
 	 * a short quiet spell that would otherwise consume the Emblem. */
 	if (field && looks_due_here()) field = false;
 	if (D.town && home_job_clear_frame(field)) field = false;
-	emblem_popup_frame(field);
+	capsule_frame(field);
 }
 
 void director_update(void) {
@@ -790,7 +791,7 @@ void director_update(void) {
 	held_watch();
 	if (!D.active) return;
 	netmap_colours();
-	emblem_notice();
+	news_update();
 	home_den_frame();
 	if (D.town) { home_update(); return; }
 	++D.frame;

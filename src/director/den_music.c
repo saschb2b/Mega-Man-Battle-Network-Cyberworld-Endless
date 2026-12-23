@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include "album.h"
 #include "audio.h"
+#include "capsule.h"
+#include "capsule_text.h"
 #include "director.h"
 #include "director_home.h"
 #include "director_see.h"
@@ -16,6 +18,7 @@
 #include "pet_look.h"
 #include "pet_player.h"
 #include "platform.h"
+#include "run_music.h"
 #include "save.h"
 #include "sound_quiet.h"
 
@@ -57,6 +60,10 @@ static void garden_music(void) {
 	if (!den.concert && !jukebox_shown()) beach_day(true);
 }
 
+void den_music_break(bool quiet) {
+	if (den.theme && !den.concert) beach_day(!quiet);
+}
+
 static const uint32_t *pet_songs(void) { return P.headless && director_dev_recordings ? NULL : profile.songs; }
 
 void den_music_load(void) { pet_player_load(pet_songs(), save_slot_weekly()); }
@@ -69,14 +76,50 @@ void den_music_open(bool garden) {
 	jukebox_open(garden ? profile.songs : pet_songs(), garden);
 }
 
+/* ---- a new song, the capsule's news (capsule.h) ---- */
+
+/* Its note and its cartridge, in a socket as an Emblem's */
+static void song_draw(int x, int y, int t) {
+	const JukeSong *s = den.recording;
+	SDL_Rect f = look_slot(x + CAPSULE_ICON_X, y + CAPSULE_ICON_Y, 23, 22);
+	int hop = t > 8 && t < 40 ? (t / 4) % 2 : 0;
+	jukebox_note(f.x + (f.w - 6) / 2, f.y + 3 - hop, LOOK_GOLD);
+	look_caps(f.x + (f.w - look_caps_width(jukebox_game_tags[s->game])) / 2, f.y + f.h - 7, jukebox_game_tags[s->game], LOOK_PAGE, LOOK_NAVY_LO);
+	capsule_alert_draw(x, y, capsule_song_new, s->title, capsule_song_does);
+}
+
+static void song_tick(int t) {
+	if (t == 1) audio_sfx(SFX_RECOVER);
+}
+
+/* Played: on this layer and the next ones, where they do not keep their own */
+static bool song_act(void) {
+	int song = (int)(den.recording - jukebox_songs);
+	den_music_load();
+	run_music_play(song);
+	run_music_settle();
+	pet_player_keep(song);
+	if (run_music_plays()) { capsule_song(); return false; }
+	CapsuleLine line = { .mark = CAPSULE_NOTE };
+	SDL_strlcpy(line.text, den.recording->title, sizeof line.text);
+	capsule_say("nextrun", &line, 170);
+	return false;
+}
+
+static void song_found(const JukeSong *s) {
+	den.recording = s;
+	profile_save();
+	capsule_post(&(CapsuleNews){ .name = "recording", .w = capsule_alert_width(capsule_song_new, s->title, capsule_song_does), .h = CAPSULE_ALERT_H,
+		.frames = 210, .read = 60, .rim = LOOK_GOLD, .draw = song_draw, .tick = song_tick, .act = song_act });
+}
+
 /* Read just the edges of the counters, never a new roll on CONTINUE
- * or a flag left over during a warp. Hold the news for a clear field. */
+ * or a flag left over during a warp. The capsule holds the news for a
+ * clear field. */
 void den_music_frame(void) {
 	garden_music();
-	den.show_find = false;
 	if (!D.active || D.town || D.warping) {
 		den.listening = false;
-		den.find_time = 0;
 		return;
 	}
 	if (!seen.on_map || seen.fade || seen.battle) return;
@@ -84,31 +127,11 @@ void den_music_frame(void) {
 	for (int i = 0; i < MD_COLOURS; ++i) taken += seen.md_taken[i];
 	if (den.listening && den.layer == run.layer_seed && taken > den.taken) {
 		const JukeSong *s = album_find(profile.songs, jukebox_games(), run.layer_seed, partner_open(1) ? 1 : 0);
-		if (s) {
-			den.recording = s;
-			den.find_time = 180;
-			profile_save();
-		}
+		if (s) song_found(s);
 	}
 	den.taken = taken;
 	den.listening = true;
 	den.layer = run.layer_seed;
-	if (!den.find_time || den.arrival.visible || seen.chat || D.map_shown || seen.counts_a) return;
-	den.show_find = true;
-	if (den.find_time == 180) audio_sfx(SFX_RECOVER);
-	--den.find_time;
-}
-
-void den_music_news(void) {
-	if (!den.show_find || !den.recording || jukebox_shown()) return;
-	const JukeSong *s = den.recording;
-	int width = look_text_width(s->title) + 22;
-	if (width < 126) width = 126;
-	int x = P.core_x + 236 - width, y = P.core_y + 3;
-	SDL_Rect f = look_box(x, y, width, 33, LOOK_NAVY);
-	look_caps(f.x + 5, f.y + 3, "NEW SONG", LOOK_GOLD, LOOK_NAVY_LO);
-	look_tag(f.x + f.w - 30, f.y + 2, 26, 9, jukebox_game_tags[s->game], LOOK_GREEN_LO);
-	look_text(f.x + 5, f.y + 11, s->title, LOOK_PAGE, LOOK_NAVY_LO, TEXT_LEFT);
 }
 
 void den_music_start(const JukeSong *s) {
@@ -199,5 +222,5 @@ void den_music_describe(FILE *f) {
 	fprintf(f, "songs %d of %d cabinet %d concert %d fan %d\n", album_count(profile.songs, games),
 		album_count(NULL, games), den.cabinet, den.concert, den.concert ? den.ai : 0);
 	if (den.ai && profile.danced[den.ai - 1]) fprintf(f, "danced %d %d\n", den.ai, profile.danced[den.ai - 1] - 1);
-	if (den.find_time && den.recording) fprintf(f, "recording %d %02X\n", den.recording->game, den.recording->song);
+	if (capsule_has("recording")) fprintf(f, "recording %d %02X\n", den.recording->game, den.recording->song);
 }

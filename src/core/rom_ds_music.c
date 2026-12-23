@@ -30,25 +30,22 @@ static const uint8_t *sound_file(const uint8_t *sdat, unsigned id) {
 	return sdat + get32(fat + 12 + 16 * id);
 }
 
-/* IMA ADPCM, low nibble first. */
-int rom_ds_adpcm(int sample, int *index, unsigned code) {
-	static const int steps[] = {
-		7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,
-		143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,
-		1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,
-		7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767
-	};
-	static const int delta[] = { -1,-1,-1,-1,2,4,6,8 };
-	int step = steps[*index], diff = step >> 3;
-	if (code & 1) diff += step >> 2;
-	if (code & 2) diff += step >> 1;
-	if (code & 4) diff += step;
-	*index += delta[code & 7];
-	if (*index < 0) *index = 0;
-	if (*index > 88) *index = 88;
-	sample += code & 8 ? -diff : diff;
-	return sample < -32767 ? -32767 : sample > 32767 ? 32767 : sample;
-}
+/* IMA ADPCM's steps, each as the differences its nibbles 0 to 7 make: an
+ * eighth of it, and a quarter, a half and all of it for a nibble's bits. */
+#define N(s, bits) (((s) >> 3) + ((bits) & 1 ? (s) >> 2 : 0) + ((bits) & 2 ? (s) >> 1 : 0) + ((bits) & 4 ? (s) : 0))
+#define S(s) { N(s, 0), N(s, 1), N(s, 2), N(s, 3), N(s, 4), N(s, 5), N(s, 6), N(s, 7) }
+const uint16_t rom_ds_steps[89][8] = {
+	S(7), S(8), S(9), S(10), S(11), S(12), S(13), S(14), S(16), S(17), S(19), S(21), S(23), S(25), S(28),
+	S(31), S(34), S(37), S(41), S(45), S(50), S(55), S(60), S(66), S(73), S(80), S(88), S(97), S(107),
+	S(118), S(130), S(143), S(157), S(173), S(190), S(209), S(230), S(253), S(279), S(307), S(337),
+	S(371), S(408), S(449), S(494), S(544), S(598), S(658), S(724), S(796), S(876), S(963), S(1060),
+	S(1166), S(1282), S(1411), S(1552), S(1707), S(1878), S(2066), S(2272), S(2499), S(2749), S(3024),
+	S(3327), S(3660), S(4026), S(4428), S(4871), S(5358), S(5894), S(6484), S(7132), S(7845), S(8630),
+	S(9493), S(10442), S(11487), S(12635), S(13899), S(15289), S(16818), S(18500), S(20350), S(22385),
+	S(24623), S(27086), S(29794), S(32767)
+};
+#undef S
+#undef N
 
 typedef enum { MELODY, DRUM, EFFECT } WaveKind;
 

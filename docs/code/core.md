@@ -3,7 +3,7 @@ type: Code Map
 title: "The core: entry, platform, Options, ROM access, run state and saves"
 description: "What `src/core/` holds, file by file: main and startup, platform and input, Options, ROM access and RomLayout, chips and loot, BN5's records, the chip registry, run state, the .cwsave carrier, jobs, the economy's plans."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # The core: entry, platform, Options, ROM access, run state and saves
@@ -13,7 +13,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 | `src/core/achievements.c`, `achievements.h`, `achievement_view.h` | [Personal achievements](../game/meta/achievements.md), permanent IDs, record tests and progress for each page. |
 | `src/core/duel_record.h` | [ProtoMan](../game/rival.md) finish IDs, stored clocks and the shared score read by the Navi Log. |
 | `src/core/replay_gallery.c`, `replay_gallery.h`, `replay_player.c`, `replay_player.h`, `replay_apple.m` | [Replays in the Navi Log](../engine/emulation/battle-clips.md#watching-a-saved-clip). The grid, file details, share sheet and playback clock. |
-| `src/core/navi_log.c`, `navi_log.h`, `emblem_notice.c`, `emblem_art.c`, `emblem_art.h`, `emblem_text.c`, `emblem_text.h` | Navi Log navigation, the new Emblem notice, the gold circuit and each Emblem's Library illustration. `emblem_text.c` pairs its chip ID and Navigator memory under its permanent save ID. |
+| `src/core/navi_log.c`, `navi_log.h`, `emblem_notice.c`, `emblem_art.c`, `emblem_art.h`, `emblem_text.c`, `emblem_text.h` | Navi Log navigation, the new Emblem on RECORDS, the gold circuit and each Emblem's Library illustration. `emblem_text.c` pairs its chip ID and Navigator memory under its permanent save ID. |
 | `src/core/rom_blue.c`, `rom_blue.h` | Prepares the verified [Blue Moon](../rom/bn4.md#blue-moon) content buffer for the BN4 installers and keeps rewards common to both editions. |
 | `src/core/rom_ds.c`, `rom_ds.h` | Gathers [Double Team DS](../rom/bn5-ds.md) resources and adapts the verified cartridge for BN5. |
 | `src/core/rom_ds_spans.inc`, `rom_ds_links.inc`, `rom_ds_fields.inc` | Numeric DS source ranges, calls, pointers and field adjustments used by `rom_ds.c`. |
@@ -22,8 +22,10 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
 | `src/core/rom_text.c`, `rom_text.h` | The games' text: each cartridge's letter codes, the engine's strings with [Japanese letters](../rom/japan.md#the-letters) in UTF-8, and the archives' entries read from one game's codes into another's. BN6's fonts are named in `bn6_chips.h` and `bn6_letters.h` of `src/emu/`. |
 | `src/core/xchips_names.inc` | The chips' names as numbers, for [namesakes](../rom/japan.md#namesakes) across games and languages. `tools/chip_namesakes.py` writes it. |
 | `src/core/rom_ds_music.c`, `rom_ds_music.h` | Converts the two DS music banks and the effects bank to [MP2K music and sound effects](../multirom/music.md). |
+| `src/core/rom_ds_songs.c`, `rom_ds_songs.h` | Keeps Double Team DS's songs and sound effects, their instrument banks and waves as the cartridge has them, for [the DS's sound driver](../rom/ds-sound.md). |
 | `src/core/run_crosstalk.c`, `platform_radio.h`, `platform_radio.c` | [Crosstalk](../game/crosstalk.md) fork selection and the local Wi-Fi signal reading. |
 | `src/core/partner.c`, `partner.h`, `xchips_partner.h` | [Virus partners](../game/virus-partner.md), the card's families, care, gifts, battle feats and learned forms across dives, with a chip id for each form. |
+| `src/core/platform_taps.c` | Taps on the picture, a finger's or the mouse's, beside the touch controls' own fingers, and the zone the [capsule](../game/data-capsule.md) keeps for itself. |
 | `src/core/platform_drop.c` | Keeps every path dropped during one SDL poll in order. The [ROMs screen](../GUIDE.md#the-roms-screen) and SAVES consume the paths before the next poll clears the rest. |
 | `src/core/platform_detail.c` | Chooses and prepares the [finer PET grid](../engine/ui.md#display-density). Keeps the field, touch positions and logical captures at their original size. |
 | `src/core/controls_glyph.c`, `controls_glyph.h`, `controls_glyph_detail.c`, `controls_glyph_detail.h` | [Device glyphs](../engine/ui.md#device-glyphs) for field prompts, compact actions and Controls, matched to the physical key or button. |

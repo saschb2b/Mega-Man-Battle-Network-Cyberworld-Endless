@@ -34,7 +34,8 @@ def scenario(name):
 def through(case, expect):
     """Reuse the scenario up to a named assertion, even when its setup grows."""
     steps = case['STEPS']
-    return steps[:steps.index(('expect', expect)) + 1]
+    at = next(i for i, step in enumerate(steps) if step[0] in ('expect', 'until') and step[1] == expect)
+    return steps[:at + 1]
 
 
 def stories():
@@ -43,6 +44,8 @@ def stories():
     swap = scenario('home_forms').MANY['swap']
     songs = scenario('home_pet').MANY
     jukebox, run_song = songs['jukebox-pictures'], songs['jukebox-run-song']
+    new_song = scenario('capsule').MANY['new-song']
+    joins = scenario('extras_battler').MANY['rare-joins-the-card']
     way = scenario('layer_way')
     gift = scenario('run_opening_gift')
     job = scenario('home_requests')
@@ -64,7 +67,8 @@ def stories():
     setup = hp.ARRIVED + hp.PANEL + [('until', 'wayready=yes', 200)]
     opening = gift.MANY['reroll']['START']
     paid = job.ARRIVED + job.COURIER + [job.PAGED, ('repeat', 'wait 4', 'requestfx=clear', 35)]
-    emblem = paid + [('repeat', 'wait 4', 'emblemnotice=First request', 60)]
+    emblem = paid + [('repeat', 'wait 4', 'capsule~news emblem', 60)]
+    counted = job.MANY['counted-kept-paid']
     receipt = job.home(7, 10, 'job=3,jobstate=2')
     summary = [('until', 'title=summary', 12000), 'wait 70']
     return [
@@ -83,8 +87,12 @@ def stories():
         Story('request', 'Request BBS', receipt, 'accept=browse',
               job.ARRIVED + job.COURIER + [job.PAGED, job.FREE] + job.POSTS + ['wait 36']),
         Story('clear', 'Request clear', receipt, 'requestfx=clear', paid, 12, 5),
-        Story('emblem', 'Emblem earned', receipt, 'emblemnotice=First request', emblem, 14, 3),
-        Story('hold', 'Hold to inspect', receipt, 'emblemhold=12', emblem + ['wait 18; hold START 12']),
+        Story('emblem', 'Capsule · new Emblem', receipt, 'emblemnotice=First request', emblem, 14, 3),
+        # (which song it is goes by the cartridges there are)
+        Story('new-song', 'Capsule · new song', new_song['START'], 'capsule~news recording', new_song['STEPS'][:1], 14, 3),
+        Story('joins', 'Capsule · a virus joins', joins['START'], 'capsule~news virus', through(joins, 'capsule~news virus'), 16, 12),
+        Story('count', 'Capsule · request count', counted['START'], 'capsulesays=Speed Busting! 1/3',
+              through(counted, 'capsulesays=Speed Busting! 1/3'), 12, 4),
         Story('archive', 'Archive · spares', archive.HOME, 'screen=archive', archive.ARRIVED + archive.SPARES + archive.OPEN),
         Story('spar', 'Practice rounds', spar.HOME + ' --dev viruses=0x10000', 'screen=spar', spar.ARRIVED + spar.SCREEN + ['wait 36']),
         Story('operator', 'Real-Op · chip dock', operator.START, 'opbattle=active',
@@ -112,7 +120,7 @@ def stories():
         Story('act', 'Arrival · unknown guardian', hp.HOME, 'card=area',
               setup + ['press A; wait 4', ('repeat', 'wait 4', 'card=area', 300)], 16, 6),
         Story('arrival', 'Arrival · Undernet', way.FORK, 'card=area', way.MANY['way-taken-shown']['STEPS'], 16, 6),
-        Story('save', 'Run saved', hp.HOME, 'held=none', hp.ARRIVED, 16, 8),
+        Story('save', 'Capsule · run saved', hp.HOME, 'capsule~news saved', hp.ARRIVED + [('repeat', 'wait 4', 'capsule~news saved', 30)], 12, 4),
         Story('red-data', 'Red Data · Untrap held', red.TRAP, 'choice=1/3', red.OFFER),
         Story('map', 'Layer map', way.MIDDLE, 'map=open', way.ARRIVE + ['press SELECT; wait 60'], 10, 6),
         Story('board', 'Liberation board', board.DARK, 'board=move', board.BRIEFED),
@@ -139,8 +147,10 @@ def stories():
         Story('jukebox', 'Jukebox · empty', 'jukebox', 'screen=jukebox'),
         Story('recording', 'Jukebox · playing', jukebox['START'], 'jukebox~playing bn4:10',
               through(jukebox, 'jukebox~playing bn4:10'), 10, 4),
-        Story('run-song', 'Run song · on the map', SOUND + run_song['START'], 'runmusic!~pill 0',
-              through(run_song, 'runmusic!~pill 0'), 12, 4),
+        Story('run-song', 'Capsule · song on the run', SOUND + run_song['START'], 'capsule~song title',
+              through(run_song, 'capsule~song title'), 14, 14),
+        Story('player', 'Capsule · open', SOUND + run_song['START'], 'capsule~open',
+              through(run_song, 'capsule~song title') + ['press CAPSULE'], 16, 3),
         Story('spares', 'Trade · spare chips', 'hp', 'screen=town', ['chip 20 F 1; chip 1 A 1; wait 8; trade list; wait 35']),
         Story('trade', 'Trade offer', 'hp', 'screen=town', ['trade deal 20 5 411 12; wait 35']),
         Story('link', 'Reconnect', 'hp', 'screen=town', ['reconnect 12; wait 45']),

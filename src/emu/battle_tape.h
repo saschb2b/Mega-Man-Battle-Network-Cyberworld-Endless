@@ -24,6 +24,9 @@ void tape_drop(void);
 /* Restore the cartridge before loading the opening snapshot on a
  * private core. Run a frame for each input. A mismatch fails the export. */
 bool tape_rewind(struct mCore *other);
+/* `met` is told the hooks that core comes past, each with its r0 (NULL
+ * none), until the tape is dropped */
+void tape_watch(void (*met)(uint32_t pc, uint32_t r0));
 bool tape_step(uint32_t *elapsed, bool *hit);
 
 /* Called only on the source core, in order, even on a threaded build. */

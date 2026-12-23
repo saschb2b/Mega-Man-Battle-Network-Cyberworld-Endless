@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "capsule.h"
 #include "cinema.h"
 #include "debug.h"
 #include "devtools.h"
@@ -179,7 +180,7 @@ bool square_pet_frame(void) {
 }
 
 void square_pet_draw(void) {
-	if (S.note && !S.open) cinema_note_box(P.core_x, P.core_y, "Run saved at the gate", S.note, SAVED_NOTE, true);
+	if (S.note && !S.open) capsule_line_draw(P.core_x, P.core_y, &(CapsuleLine){ CAPSULE_CHECK, NULL, "Run saved at the gate", "" }, S.note, SAVED_NOTE);
 	if (!S.open) return;
 	jukebox_draw();
 	library_draw();

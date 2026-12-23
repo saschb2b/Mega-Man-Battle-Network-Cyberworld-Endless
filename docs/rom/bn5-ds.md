@@ -3,7 +3,7 @@ type: ROM Map
 title: "Double Team DS and the BN5 slot"
 description: "How the US Double Team DS cartridge supplies the BN5 slot, which bytes match Team Colonel and how to verify the differences."
 tags: [rom, bn5, multirom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 sources:
   - id: ds
     resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"
@@ -43,7 +43,7 @@ read is held whole. Nothing from either game is written out.
 | Chip art | 244 of 244 icon ranges match in ARM9. 154 of 155 picture ranges and 293 of 294 palette ranges match in the DS card banks. The remaining palette occurs elsewhere. No exact match anywhere for the picture shared by GBA ids 315–317. | Follow all 424 GBA chip records, once per distinct source pointer per field. Compare icons against ARM9 (offset `0x4000`, size `0x160D78`, header fields `0x20` and `0x2C`), pictures and palettes against `data/rom/c/card_pix.bin` and `card_clt.bin`, then search the full image for misses. These matches say nothing about the DS ids or chip effects. |
 | Battle routines | Only 5 of 460 distinct Team Colonel ranges match raw bytes anywhere in the DS image. The matches are 18, 30, 484, 22 and 4 bytes long. | Check the GBA CRCs from `xvirus_bn5.c`, `xnavi_bn5.c`, `xchips_bn5.c` and `soulcode_bn5.c`, excluding the BN6 HeatMan control. Search once per distinct range. Overlapping ranges count separately. A short match can be incidental. |
 | Map music, `BN5_DS_MAP_MUSIC` | The same 28 chapter lists as Team Colonel's, naming the same song for every map: 3,283 map entries over all chapters, no difference. | Run `python3 tools/bn5_songs.py --ds DOUBLE.nds`. The table is at ARM9 file offset `0x10BB94`, found by the bytes of ACDC Town's row (`03 04 04 04 04 04 04 05`) and the pointers back to it. A word a chapter up to 0x63 leads to eight-byte entries, the map group then a pointer to a song byte per map, up to a group of `0xFF`. The tool also prints the SDAT's own name for each sequence (the SYMB block at +16), which agree with [the Jukebox's names](../game/pet.md#the-jukebox). |
-| Music | The file `data/rom/ds/sound_data.sdat` has the SDAT signature and is 4,725,728 bytes long. | Read its allocation entry and signature. The [music installer](../multirom/music.md) reads MP2K tracks, voices and samples. The conversion and playback checks are below. |
+| Music | The file `data/rom/ds/sound_data.sdat` has the SDAT signature and is 4,725,728 bytes long. | Read its allocation entry and signature. A run plays its songs and effects on [the DS's own sound driver](ds-sound.md). The [music installer](../multirom/music.md) also makes MP2K copies, which the game keeps the songs' time with. Their checks are below. |
 
 ## Preparing the BN5 input
 
@@ -100,7 +100,7 @@ digest. A new ROM revision needs its own checks.
 | Palettes for LeaderR and ChaosL | DS card field +38 in units of 16 bytes from `card_clt.bin` at `0xB7CC00` gives `0xB7EF40` and `0xB7EF60`. The original GBA pointers refer to RAM. | Follow prepared pointers at `0x217AC` and `0x217D8` to `0x735D84` and `0x735DA4`. Compare each 32-byte palette with the DS bank. |
 | `BN5_DS_CARD_PIX`, `BN5_DS_VIEW_PICTURE` | The allocation entry for `card_pix.bin` starts at `0xB7F400`. IDs 315–317 give picture 157 (record +36 in 16-byte units), used at view offset `0x731B64`. | Read that field in all three DS records and compare each 1,344-byte picture with the view. Their different DS picture is intentional. |
 | Names, faces and panels | `BN5_DS_UPPER_NAMES` at view offset `0x540000` leaves room for the longer bank from `0x132700`. The browser reads Colonel's `face95.bin` at `0x46FE00` and the game follows its relocated pointer. Panel tiles come from `bfpix_LZ.bin` at `0x2DB400`. | Check the upper names through `xrom_bn5_archive`, the face through the launcher and the 26,944 panel bytes after the four-byte inner header. The shared battle archives expand three abbreviations at ids 68, 192 and 218. |
-| `BN5_DS_SDAT`, `BN5_DS_SOUND_BYTES` | `sound_data.sdat` starts at `0xFBEC00`. Its FAT at the relative offset in +32 gives size and location for each SSEQ, bank and wave archive. Stage through file 207's end, `0x3AB090` bytes. | Follow sequence ids 1 through `BN5_DS_LAST_MUSIC` (41). Id 10 shares file 1. For each id above 10, subtract one to get the file id. The normal bank and waves are files 123 and 206, the credits' 124 and 207. |
+| `BN5_DS_SDAT`, `BN5_DS_SOUND_BYTES` | `sound_data.sdat` starts at `0xFBEC00`. Its FAT at the relative offset in +32 gives size and location for each SSEQ, bank and wave archive. Stage through file 207's end, `0x3AB090` bytes. | Follow sequence ids 1 through `BN5_DS_LAST_MUSIC` (41). Id 10 shares file 1. For each id above 10, subtract one to get the file id. The normal bank and waves are files 123 and 206, the credits' 124 and 207. The [songs' records and the driver that plays them](ds-sound.md) have a page of their own. |
 | `BN5_DS_SONGS` to `BN5_DS_SEQ_END`, `BN5_DS_SAMPLES` to `BN5_DS_SAMPLES_END` | Two gaps between the mapped resources, `[0x140000,0x1C9800)` for the table, instruments and sequences and `[0x760000,0x7E0000)` for PCM. | Check the 41 music headers and track addresses with the tool, then run each through the [music player](../multirom/music.md). All 41 produced samples and reached a loop or ended within 9,000 frames. |
 | `BN5_DS_SFX_ARCHIVE`, `BN5_DS_SFX_BANK`, `BN5_DS_SFX_WAVES` | SDAT file 41 is the SSAR at relative offset `0x389C0`. Bank 0 uses file 42 at `0x3E6A0`, its wave archive file 125 at `0x42700`. | Read the INFO offset at SDAT +24, then the first entries of tables 1, 2 and 3. Follow those file IDs through the FAT. The bank's halfword at INFO entry +4 selects wave archive 0. |
 | `BN5_DS_VOICE_COUNT` | 242 populated SSAR rows with nonzero bank, from row 500 through row 871 with gaps. | At SSAR +28 read the row count. Traverse the 12-byte rows at +32, skipping offset `0xffffffff` and bank zero. Follow bank +4 in each row through INFO tables 2 and 3. Bank N uses files 42 + N and 125 + N. |
@@ -181,9 +181,11 @@ Its 419 program slots include 80 sampled voices, seven pulse programs
 and a noise program. The other 80 banks hold 242 voice calls, separate
 from the effects. `tools/bn5_ds.py` checks the archive against the view.
 The 289 effects use 273 single-track, 15 two-track and one three-track
-sequence. The adapter handles note waits, plays a zero-duration sample
-to its end or holds its loop, and maps the pulse and noise programs to
-the PSG. Envelope shapes, modulation and pitch bends are approximations.
+sequence. A run plays them [on the DS's own driver](../multirom/music.md#the-sound-effects).
+Each also has a copy for BN6's engine. There the adapter handles note
+waits, plays a zero-duration sample to its end or holds its loop, and maps
+the pulse and noise programs to the PSG. Envelope shapes, modulation and
+pitch bends are approximations.
 
 The two music banks and one effects bank use 514,332 bytes of the
 524,288-byte PCM region, measured at the end of `rom_ds_music`.
@@ -424,10 +426,9 @@ Point `CYBERWORLD_ROM_DIR` at Gregar, Double Team DS and one supported
 BN4 cartridge. Run `python3 build.py scenarios --jobs 6`. The loader
 test separately checks both rejected GBA codes, the digest and duplicate
 handling. Check a guardian, each teammate's dialogue, the Library and
-the Jukebox in the game. The DS soundtrack is adapted to at most eight
-tracks per cue with reduced sample rates. The assigned BN5 effects use
-the DS sound archive.
-The checks cover the portions of BN5 that Cyberworld Endless uses.
+the Jukebox in the game. The songs and the assigned BN5 effects play on
+[the DS's sound driver](ds-sound.md). The checks cover the portions of BN5
+that Cyberworld Endless uses.
 
 ## Twin Leaders (Japan)
 
@@ -449,6 +450,9 @@ The prepared view, SHA-1 `02f4de8881aed23965e40ee27761a1bc89be5658`, is the
 USA one but for the texts, the sprites with the Liberation banners' and L
 view's words and each chip's place in the alphabet. `python3 tools/bn5_ds.py TWIN_LEADERS.nds`
 checks maps, the boards' pieces and sprites, the portraits, all 482 code ranges,
-424 chip records, seven text archives, the songs and what the story uses. The checks above of the
-Crosses and the Darkloids' lines run on Double Team only. What both Japanese slots share is in
+424 chip records, seven text archives, the songs and what the story uses. The
+checks above of the Crosses and the Darkloids' lines run on Double Team only.
+*Assumed:* its songs and effects come out of the DS's driver as Double Team's
+do. It keeps them in the same lists, but no Twin Leaders was at hand to hear
+them. What both Japanese slots share is in
 [The Japanese cartridges](japan.md).

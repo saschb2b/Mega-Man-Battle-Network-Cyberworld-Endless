@@ -3,7 +3,7 @@ type: Research
 title: "Sources"
 description: "Where to look for claims about BN6 and BN5 (romlab, the bn6f disassembly, community wikis, players), how a claim is verified, and the findings: Japanese names, link battles, Chip Trader codes, Liberation, BN4's reception, music, players' reports."
 tags: [research]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
 
 # Sources
@@ -445,6 +445,27 @@ matches for Team Colonel's [digit tiles and bar masks](../rom/bn5-ds.md#direct-m
 With one point in the same mission, the old loader left both parts
 blank. The complete tables show a 1 and one filled segment. The loader
 comparison checks each count from zero through eight.
+
+## Why don't BN5's songs and sounds sound like the cartridge?
+
+A player asked in [discussion #1355](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions/1355),
+and whether Team Colonel's ROM could bring the GBA's versions back.
+
+**Verified on 22 December 2026** on the US Double Team DS in melonDS. The
+songs in a run were the DS game's, squeezed through BN6's sound engine.
+Their arrangements have up to twelve parts, and 38 of the 40 use all
+sixteen voices of a DS at once. BN6's engine plays four sampled ones.
+[The DS's sound driver](../rom/ds-sound.md) was read from the cartridge,
+with GBATEK and pret's disassembly of another DS game as leads, and a run
+now plays the songs on it. What the DS game does as it stops, changes and
+fades a song was read in its code.
+
+**Verified on 23 December 2026** for BN5's sound effects the same way: all
+289 match the cartridge's in every sample, with the DS game's rule for
+which gives way when many sound. 37 are in the game. Beside recordings of
+BN5's GBA version they are 0.6 dB louder in the median. The copies BN6's
+engine played were 8.3 dB too quiet. 218 of the 289 are the same sound as
+one of BN6's, at the same loudness. *Not checked:* the sound of a real DS.
 
 ## BN5's Liberation Missions have no special routes
 

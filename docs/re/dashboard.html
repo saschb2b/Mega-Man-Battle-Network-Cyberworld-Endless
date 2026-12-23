@@ -303,8 +303,8 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     {
       "name": "Double Team DS as a BN5 source",
       "state": "works",
-      "now": "Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 308 portrait frames, 108 original HP values and the Liberation boards' 22 pieces and 19 sprites. All 18 Team ProtoMan Navi chips count in the Library. All 40 distinct DS songs and 289 effects produced audio. The mixes of the 37 assigned effects matched their relocated copies.",
-      "left": "The mix reduces music tracks and sample rates. The 242 voice calls are separate from the effects. One chip illustration differs. Test low-memory hardware with a loose DS file.",
+      "now": "Double Team DS alone fills the BN5 slot for both teams. Verified 469 code ranges, 424 chip records, 60 map reads, 308 portrait frames, 108 original HP values and the Liberation boards' 22 pieces and 19 sprites. All 18 Team ProtoMan Navi chips count in the Library. All 40 distinct DS songs and 289 effects produced audio. The mixes of the 37 assigned effects matched their relocated copies. The songs and the assigned effects play on the DS's own sound driver, written again in C and the same as the original in an emulated DS, sample for sample (tools/ds_verify.py). BN6's player keeps the songs' time with a silent copy.",
+      "left": "The 242 voice calls are heard in the developer's check alone. In NetBattles and the battles of a shared dive Gregar's sounds stand in for BN5's. One chip illustration differs. Test low-memory hardware with a loose DS file, and the sound on a real handheld and against a real DS.",
       "updated": "2026-12-23",
       "link": "../rom/bn5-ds.md",
       "state_text": "Works"
@@ -327,6 +327,10 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     },
     {
       "date": "2026-12-23",
+      "what": "Gave Double Team DS's sound effects the same driver as its songs: pulses, noise, tied notes and the DS game's rule for which effect gives way. The check now holds songs and effects to the original in every sample."
+    },
+    {
+      "date": "2026-12-23",
       "what": "Followed Gregar's word on L from its check on the map to the cutscene that holds MegaMan, its two flags and the lists of its texts."
     },
     {
@@ -335,6 +339,14 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     }
   ],
   "experiments": [
+    {
+      "feature": "Double Team DS as a BN5 source",
+      "date": "2026-12-23",
+      "name": "The DS's sound effects on the driver written again, against the cartridge's",
+      "result": "All 289 effects and seven rules of which effect gives way: the same in every write to the sound registers and every sample. 32 bugs put into the driver on purpose are each caught. The 37 effects in the game are 0.6 dB louder than BN5's GBA version in the median, their copies on BN6's engine were 8.3 dB quieter.",
+      "meaning": "BN5's attacks sound as they do on a DS, at the level of BN6's own sounds, in melonDS's hearing: no DS was recorded.",
+      "link": "../rom/ds-sound.md#checking-it"
+    },
     {
       "feature": "Double Team DS as a BN5 source",
       "date": "2026-12-23",
@@ -374,6 +386,14 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "result": "In romlab, mission 1, PLAYER PHASE 1: MegaMan on clean panel (0x7b, 0x80), dark panels on both sides and clean ones across two corners. LEFT held stops him at (-156, 28) and UP at (-140, 28), the middle of his own corner cell, from each of 64 places on the panel. The live list at 0x02030804 (2227 entries, handed over by 0x080315D4) holds a wall of type 9-0xC there, as 0x0804FB94's tables say for look 2; with the fifteen such walls cut from it he stops half a cell on, at the corner's point.",
       "meaning": "A panel's borders are walls read by the wall test 0x08031644, not heights, and BN5 shuts a corner between two dark panels. The engine's fence does the same with BN6's own wall types.",
       "link": "../game/liberation/building/stage-1.md"
+    },
+    {
+      "feature": "Double Team DS as a BN5 source",
+      "date": "2026-12-22",
+      "name": "The DS's sound driver written again, against the one on the cartridge",
+      "result": "All 40 songs for two minutes each, every write to the sound registers over some 23,000 ticks and every sample of the mix: the same. 29 songs are so on their own. In 11 a wave ends inside a tick, which on a DS depends on the video frame the song began in, and there the check takes the original's word for it.",
+      "meaning": "A run hears BN5's songs as a DS plays them, in melonDS's hearing: no DS was recorded. A song through BN6's sound engine is up to 8.5 dB off in the bands and about 1% off the tempo.",
+      "link": "../rom/ds-sound.md#checking-it"
     },
     {
       "feature": "BN4’s battle sprites",

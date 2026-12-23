@@ -2,7 +2,9 @@
  * existing BN5 installers check. docs/rom/bn5-ds.md */
 #include "rom_ds.h"
 #include "rom_ds_music.h"
+#include "rom_ds_songs.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -311,7 +313,10 @@ bool rom_ds_prepare(uint8_t *view, const DsSource *src) {
 	EACH(ds_call) if (!thumb_bl_write(view, r[0], 0, r[1])) return false;
 	put16(view + BN5_CHIP_ICON_PAL + 18, 8 * 0x421);   /* grey outline in the BN6 palette */
 	lview_keys(view);
-	return portraits(view) && rom_ds_music(view, src->sound, ds);
+	if (!portraits(view) || !rom_ds_music(view, src->sound, ds)) return false;
+	/* (without its songs and effects kept as they are, BN6's engine plays the ones just written for it) */
+	if (!rom_ds_songs_keep(src->sound, ds->sound_bytes)) fprintf(stderr, "BN5: its music and sounds are played by BN6's sound engine (too little memory?)\n");
+	return true;
 }
 
 #ifdef __PSP__
