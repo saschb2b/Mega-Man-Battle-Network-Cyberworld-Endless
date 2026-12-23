@@ -2177,7 +2177,8 @@ screens around it by the same engine's rules, followed note for note
 ([The engine's own sound](engine/emulation/engine-sound.md)). The Legacy Collection's are not: it plays recordings from
 the soundtrack CDs in their place, mixed its own way, BN6's more muffled
 than the cartridge (The Rockman EXE Zone's wiki). So the same song can
-sound brighter here. BN6 mixes its music 10512 times a second, and what
+sound brighter here. BN5's songs and its attacks' sounds
+[play as on a DS](multirom/music.md). BN6 mixes its music 10512 times a second, and what
 the GBA makes of that mix carries a bright hiss above the music.
 **Soft** gives the sound the Legacy Collection's balance, measured from a
 recording of it on the same songs: the highs from 5 kHz up taken down as it

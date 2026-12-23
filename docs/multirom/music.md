@@ -1,7 +1,7 @@
 ---
 type: Engine Mechanism
 title: "BN5's music in a run"
-description: "How BN5's songs sound in a run and where it plays them: from the player's Double Team DS on the DS's own sound driver (`src/audio/ds_*.c`) while BN6's music player keeps the time with a silent copy (`xsong.c`); Before the Boss 0x1C at a guardian's prelude on BN5's areas, its Victory 0x19 and Fanfare 0x1F at a battle won there, Area Liberated 0x18 and One-Turn Win 0x24 on dark layers, Final Battle 0x17 at Nebula Grey's battle."
+description: "How BN5's songs and sound effects sound in a run and where it plays the songs: from the player's Double Team DS on the DS's own sound driver (`src/audio/ds_*.c`) while BN6's music player keeps the time with a silent copy (`xsong.c`) and the effects begin where BN6 asks for them (`effects_ds.c`); Before the Boss 0x1C at a guardian's prelude on BN5's areas, its Victory 0x19 and Fanfare 0x1F at a battle won there, Area Liberated 0x18 and One-Turn Win 0x24 on dark layers, Final Battle 0x17 at Nebula Grey's battle."
 tags: [multirom, bn5]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:26:20Z }
 ---
@@ -31,8 +31,8 @@ ROM asked for. Everything needed is in the DS cartridge we already read.
 - **The driver** is Nintendo's, with the DS's sound hardware behind it, in
   the engine's own C ([The DS's sound driver](../rom/ds-sound.md)).
   `python3 tools/ds_verify.py` holds it against the original, running in an
-  emulated DS, in every tick of every channel.
-- **The rate.** A DS mixes 32,728 samples a second. `ds_song.c` takes them
+  emulated DS, in every tick of every channel and every sample of the mix.
+- **The rate.** A DS mixes 32,728 samples a second. `ds_out.c` takes them
   to the device's 48,000 through a filter of 24 taps: level to 13 kHz,
   0.9 dB down from there to 15 and 2.1 up to 16.3, where a DS stops.
 - **The level** is a DS's times 210/256. The songs then sit where BN6's own
@@ -64,20 +64,54 @@ has it too: the core that plays the battle again has the copy silent, as
 the game had it, and the song is laid over that core's sound. Songs the
 engine plays itself are on the same driver: the Jukebox's and
 [one left on for a run](../game/pet.md#the-song-on-a-run), the Virus Den's
-and [the café's](../game/netcafe.md#music-and-wipes). The effects are still
-BN6's engine's, on [the DS's samples](../rom/bn5-ds.md#battle-themes-and-sound-effects)
-at a reduced rate.
+and [the café's](../game/netcafe.md#music-and-wipes).
 
-**What it costs.** In PPSSPP at 333 MHz a second of music takes 92 to
-120 ms, depending on the song: 1.5 to 2.0 ms of a frame's 16.7. The 3DS's
-modelled peak is 71.9 MB of its 86, the PSP's arena 35.0 MB of 52. No
-device was measured. If there is no memory for the songs, the log says so
-and BN6's engine plays the copies aloud, as it did before.
+**What it costs.** In PPSSPP at 333 MHz a second of music takes 106 to
+145 ms, depending on the song: 1.8 to 2.4 ms of a frame's 16.7. An effect
+adds 1.0 ms while it sounds, five at once 1.1. The 3DS's modelled peak is
+72.1 MB of its 86, the PSP's arena 35.2 MB of 52. No device was measured.
+If there is no memory for them, the log says so and BN6's engine plays the
+copies aloud, as it did before.
 
 **Check it** with `--render-song x0/0x13:30:PATH` and a listen. In play the
-state's `dsmusic` line names the song and what it follows. The scenarios
-`xrom-ds-music` walk it through a layer, the PET, a battle with a DarkChip,
-the win, a CONTINUE and a song left on in the Jukebox.
+state's `dsmusic` line names the song and what it follows, `dseffects` the
+effects that sound. The scenarios `xrom-ds-music` walk the music through a
+layer, the PET, a battle with a DarkChip, the win, a CONTINUE and a song
+left on in the Jukebox. `xrom-ds-effects` are a chip, a virus and a Navi of
+BN5's with sounds of their own.
+
+## The sound effects
+
+Many of BN5's sounds are BN6's as well, and there a run plays BN6's own.
+Where a BN5 chip, virus or Navi has one that BN6 lacks, it comes from the
+DS cartridge: 33 of its 289 effects, and four more are set aside
+(`XSOUNDS`, `src/audio/xsong.c`). Until 23 December 2026 BN6's engine
+played copies of those too. Their waves had come down from 11 kHz to 3.7,
+and beside BN5's own game they were 8 dB too quiet. Now the DS's driver
+plays them (`src/audio/ds_effects.c`) from the cartridge's own data, 206 KB
+more to keep.
+
+- **The start** is caught where BN6's sound engine is asked for a song
+  (a hook on `BN6_M4A_SONG_START`, `effects_ds.c`). An effect of the DS's
+  never gets there. It takes none of BN6's four voices, and no sound of
+  BN6's cuts it off or turns it away.
+- **The moment** is the one BN6's engine would have had it heard at: in the
+  sound of the frame that asked, within 0.3 ms of one of BN6's own. On the
+  PSP's core, gpSP, the DS's effects come 15.6 ms before BN6's.
+- **Which gives way** when many sound is
+  [the DS's rule](../rom/ds-sound.md#what-the-game-does-to-an-effect), eleven
+  at once, on channels apart from the song's. One asked for twice in a frame
+  sounds once. Where BN6 stops all sound at a scene's end
+  (`BN6_M4A_ALL_STOP`), they are cut too.
+- **The level** is the songs' 210/256 of a DS's. An effect that both games
+  have is then as loud as BN6's (0.4 dB over it, the median of 218). The
+  effects' volume in the options counts for them.
+- **The rest follows the game's sound:** fast forward, rumble for MegaMan's
+  own, a saved battle's video. A state loaded drops them.
+
+NetBattles and the battles of a shared dive need the same game image on
+every side, so there Gregar's own sounds stand in for BN5's, songs and
+effects alike.
 
 ## The copy BN6 plays
 
@@ -85,13 +119,13 @@ the win, a CONTINUE and a song left on in the Jukebox.
 keeps up to eight parts, converts the 48-tick timings to 24 and decodes
 the two banks' IMA ADPCM to signed 8-bit PCM at a reduced rate. Instrument
 envelopes are approximate. Some DS controller events have no counterpart.
-The [DS effects bank](../rom/bn5-ds.md#battle-themes-and-sound-effects)
-supplies the effects assigned to BN5 in `XSOUNDS`. The two players in
-an Arena match still use shared Gregar rows for the copies. The GBA
-addresses below are Team Colonel's.
+The effects in `XSOUNDS` have copies from
+[the DS's effects bank](../rom/bn5-ds.md#battle-themes-and-sound-effects)
+too. The two players in an Arena match use shared Gregar rows for all of
+them. The GBA addresses below are Team Colonel's.
 
-Its sound matters only where the DS's songs couldn't be kept, and to the
-content check, which plays it. What follows was measured on it.
+The copies are heard only where the DS's sounds couldn't be kept, and by
+the content check, which plays them. What follows was measured on them.
 
 The DS music converter keeps percussion up to 300 ms long at about
 10.5 kHz. Other samples keep the 4 kHz target. It rounds the stride to

@@ -42,7 +42,7 @@ ranges with the GBA reference. Nothing from either game is written out.
 | Chip art | 244 of 244 icon ranges match in ARM9. 154 of 155 picture ranges and 293 of 294 palette ranges match in the DS card banks. The remaining palette occurs elsewhere. No exact match anywhere for the picture shared by GBA ids 315–317. | Follow all 424 GBA chip records, once per distinct source pointer per field. Compare icons against ARM9 (offset `0x4000`, size `0x160D78`, header fields `0x20` and `0x2C`), pictures and palettes against `data/rom/c/card_pix.bin` and `card_clt.bin`, then search the full image for misses. These matches say nothing about the DS ids or chip effects. |
 | Battle routines | Only 5 of 460 distinct Team Colonel ranges match raw bytes anywhere in the DS image. The matches are 18, 30, 484, 22 and 4 bytes long. | Check the GBA CRCs from `xvirus_bn5.c`, `xnavi_bn5.c`, `xchips_bn5.c` and `soulcode_bn5.c`, excluding the BN6 HeatMan control. Search once per distinct range. Overlapping ranges count separately. A short match can be incidental. |
 | Map music, `BN5_DS_MAP_MUSIC` | The same 28 chapter lists as Team Colonel's, naming the same song for every map: 3,283 map entries over all chapters, no difference. | Run `python3 tools/bn5_songs.py --ds DOUBLE.nds`. The table is at ARM9 file offset `0x10BB94`, found by the bytes of ACDC Town's row (`03 04 04 04 04 04 04 05`) and the pointers back to it. A word a chapter up to 0x63 leads to eight-byte entries, the map group then a pointer to a song byte per map, up to a group of `0xFF`. The tool also prints the SDAT's own name for each sequence (the SYMB block at +16), which agree with [the Jukebox's names](../game/pet.md#the-jukebox). |
-| Music | The file `data/rom/ds/sound_data.sdat` has the SDAT signature and is 4,725,728 bytes long. | Read its allocation entry and signature. A run plays its songs on [the DS's own sound driver](ds-sound.md). The [music installer](../multirom/music.md) also makes the MP2K copies the game keeps time with. Their checks are below. |
+| Music | The file `data/rom/ds/sound_data.sdat` has the SDAT signature and is 4,725,728 bytes long. | Read its allocation entry and signature. A run plays its songs and effects on [the DS's own sound driver](ds-sound.md). The [music installer](../multirom/music.md) also makes MP2K copies, which the game keeps the songs' time with. Their checks are below. |
 
 ## Preparing the BN5 input
 
@@ -179,9 +179,11 @@ Its 419 program slots include 80 sampled voices, seven pulse programs
 and a noise program. The other 80 banks hold 242 voice calls, separate
 from the effects. `tools/bn5_ds.py` checks the archive against the view.
 The 289 effects use 273 single-track, 15 two-track and one three-track
-sequence. The adapter handles note waits, plays a zero-duration sample
-to its end or holds its loop, and maps the pulse and noise programs to
-the PSG. Envelope shapes, modulation and pitch bends are approximations.
+sequence. A run plays them [on the DS's own driver](../multirom/music.md#the-sound-effects).
+Each also has a copy for BN6's engine. There the adapter handles note
+waits, plays a zero-duration sample to its end or holds its loop, and maps
+the pulse and noise programs to the PSG. Envelope shapes, modulation and
+pitch bends are approximations.
 
 The two music banks and one effects bank use 514,332 bytes of the
 524,288-byte PCM region, measured at the end of `rom_ds_music`.
@@ -314,9 +316,9 @@ Point `CYBERWORLD_ROM_DIR` at Gregar, Double Team DS and one supported
 BN4 cartridge. Run `python3 build.py scenarios --jobs 6`. The loader
 test separately checks both rejected GBA codes, the digest and duplicate
 handling. Check a guardian, each teammate's dialogue, the Library and
-the Jukebox in the game. The songs play on [the DS's sound driver](ds-sound.md).
-The assigned BN5 effects use the DS sound archive at a reduced rate.
-The checks cover the portions of BN5 that Cyberworld Endless uses.
+the Jukebox in the game. The songs and the assigned BN5 effects play on
+[the DS's sound driver](ds-sound.md). The checks cover the portions of BN5
+that Cyberworld Endless uses.
 
 ## Twin Leaders (Japan)
 

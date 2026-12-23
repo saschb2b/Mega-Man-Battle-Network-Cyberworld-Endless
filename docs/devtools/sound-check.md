@@ -63,16 +63,16 @@ compared on the way. A pointer the copy did not move, a sample copied
 wrong or a note played otherwise is a FAIL. Into `.build/mp2k/check/`
 (`xN_SONG.pack`, `.map`, `_game.*`, `_ours.*`).
 
-## Double Team DS's songs
+## Double Team DS's songs and effects
 
 ```bash
-python3 tools/ds_verify.py        # five songs
-python3 tools/ds_verify.py all    # all forty
+python3 tools/ds_verify.py                # five songs, seven effects, the rules
+python3 tools/ds_verify.py fx0C0 13       # an effect and a song
+python3 tools/ds_verify.py all            # all of them
 ```
 
 [Those](../multirom/music.md#the-dss-own-sound) play on the DS's sound
 driver, `src/audio/ds_*.c`, and have a check of their own against the
-cartridge in an emulated DS. What it compares, the one difference it
-allows and what it can't tell:
+cartridge in an emulated DS. What it compares and what it can't tell:
 [The DS's sound driver](../rom/ds-sound.md#checking-it). `x0/SONG` above
 compares the MP2K copy.

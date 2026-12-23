@@ -1,7 +1,7 @@
 ---
 type: ROM Map
 title: "The DS's sound driver"
-description: "How Double Team DS plays its songs: a song's files in the cartridge, Nintendo's sound driver on the DS's second processor (its tick, tables, notes and sixteen channels), the sound hardware behind it, what the game does to a song, and the check that holds the engine's own version against the original."
+description: "How Double Team DS plays its songs and sound effects: their files in the cartridge, Nintendo's sound driver on the DS's second processor (its tick, tables, notes and sixteen channels), the sound hardware behind it, what the game does to a song and an effect, and the check that holds the engine's own version against the original."
 tags: [rom, bn5]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:10:00Z }
 sources:
@@ -22,17 +22,20 @@ sources:
 # The DS's sound driver
 
 A song of Double Team DS is a sequence, an instrument bank and a wave
-archive. Nintendo's sound driver reads them on the DS's second processor
-(the ARM7) and tells the sound hardware what to play. The engine has both
-written again in C (`src/audio/ds_seq.c`, `ds_channel.c`, `ds_spu.c`), so
-[a run hears the songs as a DS plays them](../multirom/music.md). This page
-says how the original works. Offsets are the USA cartridge's in its file.
+archive. A sound effect is a short sequence with a bank and waves too.
+Nintendo's sound driver reads them on the DS's second processor (the ARM7)
+and tells the sound hardware what to play. The engine has both written
+again in C (`src/audio/ds_seq.c`, `ds_channel.c`, `ds_spu.c`), so
+[a run hears them as a DS plays them](../multirom/music.md). This page says
+how the original works. Offsets are the USA cartridge's in its file.
 
-## Where a song is
+## Where a sound is
 
 | Data | Where, and what it says | How to check |
 | --- | --- | --- |
 | A song's record | [`BN5_DS_SDAT`](bn5-ds.md): INFO's offset at +0x18, its lists' at INFO +8, the songs' the first. A record: +0 its file, +4 its bank, +6 its volume | `rom_ds_songs_keep` (`src/core/rom_ds_songs.c`) follows them. Songs 1 to 41 use bank 81 (files 123 and 206), the credits (29) bank 82 (files 124 and 207) |
+| The effects, `BN5_DS_SFX_ARCHIVE` | File 41, 23,768 bytes, the first record of INFO's second list: +0x18 where the sequences' commands start, +0x1C how many rows (872), the rows from +0x20 on. A row, 12 bytes: +0 its first command from that start (−1 none), +4 its bank, +6 its volume, +7 its notes' priority, +8 its own, +9 its player | `rom_ds_songs_keep` and `row_of` (`src/audio/ds_effects.c`). The 289 rows of bank 0 (files 42 and 125) are the effects, `0x65` to `0x1A2`. The others [are voices](bn5-ds.md#battle-themes-and-sound-effects) |
+| The effects' players | INFO's fifth list, 32 records: +0 how many effects one takes at once. Player 0 takes eleven and has 281 of the effects, the others one each | `music.most` in `rom_ds_songs.c` |
 | The driver, `BN5_DS_ARM7` | `0x29AE00`, `0x26F28` bytes, loaded at `0x02380000` (header fields `0x30`, `0x38` and `0x3C`) | Its tables below lie in it |
 | `BN5_DS_DRIVER_LEVELS` | `0x2AA2F0`, 128 signed halfwords: a volume of 0 to 127 in tenths of a decibel, `400 log10(v / 127)`, so by its square. 0 is −723 and 1 is −722 | `python3 tools/bn5_ds.py` works out every table here and compares it. Found by searching the ARM7's code for the formula's numbers |
 | `BN5_DS_DRIVER_SINE` | `0x2AA2CC`, 33 bytes: `127 sin(i π / 64)`, a quarter of the vibrato's wave | the same |
@@ -50,21 +53,26 @@ and up is written one lower because the hardware counts 127 as 128. All
 
 A timer calls the driver every 64 × 2,728 cycles of the DS's 33,513,982 Hz
 clock: 191.95 times a second, 170.5 samples of the mix. Each time it hands
-the hardware what the last tick worked out, then runs the sequence, then
+the hardware what the last tick worked out, then runs every sequence, then
 works out every channel. A note is therefore heard a tick after its
 command.
 
-**The sequence.** Sixteen tracks. The tempo is added to a count each tick
-of the driver, and each 240 in it is a tick of the song, 48 to a beat. A
-note's length counts those. The commands the songs use are in
+**A sequence.** Up to sixteen tracks: a song's twelve or so, an effect's
+one (273 of the 289), two (15) or three (one). The tempo is added to a
+count each tick of the driver, and each 240 in it is a tick of the
+sequence, 48 to a beat. A note's length counts those. The commands are in
 `src/audio/ds_seq.c`: notes, rests, instruments, jumps, calls and loops
 three deep, pan, volume, expression, transposition, pitch bend and its
 range, priority, slides, the vibrato and an envelope of the track's own.
+One effect (`0xAC`) ties its notes: the next only moves the channel that
+sounds.
 
 **A channel.** Sixteen of them. A note takes one that is free. With none it
 takes the one of lowest priority, among those the quietest, in the order of
-the table above. If all outrank it, the note is dropped. A song's note has
-its track's priority, one let go of has 1.
+the table above. If all outrank it, the note is dropped. A wave may have
+any of the sixteen, a pulse only 8 to 13 and noise only 14 and 15. A song's
+note has its track's priority, an effect's has its row's on top (64 for
+most), and one let go of has 1.
 
 **Its level** is a sum in tenths of a decibel: the note's velocity, the
 track's volume and expression, the song's own volume, the envelope and the
@@ -74,16 +82,25 @@ line to the sustain level, and in another once the note is let go. Then the
 channel ends as soon as the whole sum is down to −72.3 dB.
 
 **Its pitch** is in 64ths of a semitone: the key less the instrument's
-root, the bend, the slide and the vibrato.
+root, the bend, the slide and the vibrato. A wave brings its own rate.
+Pulses and noise start from 8,006 of the hardware's cycles a step, middle C
+for a pulse, whose rate is then cut to a multiple of four.
 
 ## The hardware
 
-Sixteen channels read their waves at a rate of their own and are added up
-at 32,728.5 Hz. Each holds a wave's sample until the next one is due, so
-nothing smooths a low wave played slowly. The songs' waves are all IMA
-ADPCM, most at 22,050 or 44,100 Hz. Such a wave starts ten of its own
-samples late. A volume or pan of 127 counts as 128. The sum is cut off at
-the end of 16 bits.
+Sixteen channels each step at a rate of their own and are added up at
+32,728.5 Hz. Each holds its sample until the next one is due, so nothing
+smooths a low wave played slowly. A volume or pan of 127 counts as 128. The
+sum is cut off at the end of 16 bits.
+
+- **Waves** are all IMA ADPCM: the songs' most at 22,050 or 44,100 Hz, the
+  effects' at 11,025. One starts ten of its own samples late. 112 of the
+  effects are made of them.
+- **A pulse** goes round in eight steps, the last one to seven of them high
+  and the others low.
+- **Noise** is a shift register of 15 bits from `0x7FFF`. Each step takes
+  its lowest bit, low where it is set, high where not. Where it was set,
+  the register shifted is flipped by `0x6000`.
 
 A DS then drops the mix to ten bits for its speaker and headphones. The
 engine keeps all sixteen, and the check turns the reduction off.
@@ -110,42 +127,65 @@ These were read in the game's code from the driver's commands back. The
 engine cuts and fades the same way (`ds_song_stop`, `ds_song_fade`), with
 ten milliseconds of slope at a cut so that it doesn't click.
 
+## What the game does to an effect
+
+- **It is asked for by its number** (`0x02018F4C`). The request waits in a
+  list of 32 at `0x0215F250` (`0x02018B18`), carried out once a frame
+  (`0x02018F90`). One already in the list isn't added again, so an effect
+  asked for twice in a frame sounds once.
+- **Its player gives it a place** (`0x02026F5C`). Eleven effects sound at
+  once. With all places taken, the one of lowest priority is cut and gives
+  its place up, the first of equals. If that one outranks the new effect,
+  the new one isn't played. 264 of the 289 have the same priority.
+- **A stop is a cut** here too (`0x0206C184`), of all effects (`0x02018D88`,
+  `0x020185B0` with the songs) or of one by its number (`0x02018F08`).
+
+An effect's notes outrank a song's, so on a DS they take channels from the
+music where none is free. The engine gives the effects sixteen of their
+own, so a song keeps all its notes.
+
 ## Checking it
 
 ```bash
-python3 tools/ds_verify.py               # five songs; PASS, or the first differences
-python3 tools/ds_verify.py all           # every song, two minutes each
-python3 tools/ds_verify.py 13 1D --seconds 60
+python3 tools/ds_verify.py               # five songs, seven effects, the rules
+python3 tools/ds_verify.py all           # everything: 40 songs of two minutes, 289 effects, 7 rules
+python3 tools/ds_verify.py 13 fx0C0 --seconds 60
 ```
 
 The tool runs the cartridge in a DS without a screen
-(`tools/dslab/`, melonDS in Docker) and presses START at the title. In
-memory the title's song is another one, with its instrument list, and the
-effects are silent. Every write to the sound registers and every sample of
-the mix is written down. The engine's player then plays the same song and
-the two are laid side by side from the first note:
+(`tools/dslab/`, melonDS in Docker) and presses START at the title. For a
+song, the title's is another one in memory, with its instrument list, and
+the effects are silent. For an effect, the song is silent and the sound of
+START is that effect. The rules of who gives way are heard on short effects
+made up for them, with the player's eleven places made one or two. Every
+write to the sound registers and every sample of the mix is written down.
+The engine's player then plays the same, and the two are laid side by side
+from the first note. Both must be equal:
 
 - **the registers**: each channel's start, volume, rate and pan in every
-  tick, all of them equal;
-- **the mix**: each third of an octave within 0.3 dB, and the levels over
-  time at a correlation of 0.998 or more.
+  tick, about 23,000 of a song;
+- **the mix**: every sample of it.
 
-All 40 songs pass. In their first two minutes, about 23,000 ticks each, 29
-are the same in every tick. The other 11 part only where a wave ends, which
-is the difference allowed below. No band of any mix is off by more than
-0.15 dB.
+All 336 pass (23 December 2026): 164,314 notes and 164 million samples.
 
-**One difference is allowed.** The driver asks the hardware whether a wave
-still sounds, and it asks some way into its tick. The first question comes
-about 2,370 cycles in. Each note begun in that tick adds some 2,430, each
-active channel before it 507. In about a third of the ticks, once a video
-frame, an order from the ARM9 adds 18,800 more. A wave that ends in that
-gap counts as over a tick early. Its channel is then free for the next
-note, which would otherwise have taken another. On a DS that depends on the
-video frame a song happened to begin in. The engine asks at the tick
-itself. Where a song first parts, `tools/dslab/trace.c` takes the
-original's answers in place of its own. The rest must then agree, and
-every answer unlike the engine's must be the end of a wave.
+**The original's moment.** The driver doesn't do all of a tick at once, and
+when it comes to a channel depends on the moment the sound began at. The
+engine does all of it at the tick. In two places the check takes the
+original's moments for its own:
+
+- **The end of a wave.** The driver asks the hardware whether a wave still
+  sounds. The first question comes about 2,370 cycles into its tick. Each
+  note begun in that tick adds some 2,430, each active channel before it
+  507. In about a third of the ticks, once a video frame, an order from the
+  ARM9 adds 18,800 more. A wave that ends in that gap counts as over a tick
+  early. Its channel is then free for the next note, which would otherwise
+  have taken another. Where the registers part, `tools/dslab/trace.c` takes
+  the original's answers in place of its own. The rest must then agree, and
+  every answer unlike the engine's must be the end of a wave. Eleven songs
+  need that, 10 to 377 times in their two minutes, and no effect does.
+- **A tick's changes.** The hardware is told of one channel after another,
+  so some of them change a sample or two after others. For the mix the
+  engine's player is told how many samples into its tick each came.
 
 **What it can catch** was tried by breaking the player on song `0x13`: the
 channel order, an attack step, the release, the pan's centre, the vibrato's
@@ -155,6 +195,6 @@ twelfth passes: a volume of 127 left at 127 is 0.07 dB, below what the mix
 is held to.
 
 **What it cannot tell.** melonDS stands in for the DS. A DS's own sound was
-not recorded. The songs are checked from their start at the title, without
-the game's effects on other channels, and the Japanese cartridge was not
-played: it keeps its songs in the same lists, so the same code reads them.
+not recorded. The songs and the effects are checked from their start at the
+title, never together. The Japanese cartridge was not played: it keeps its
+sounds in the same lists, so the same code reads them.

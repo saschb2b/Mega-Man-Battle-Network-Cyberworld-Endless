@@ -83,6 +83,13 @@ songs on the DS's own driver, over the core's sound, and the copy only
 keeps the game's time. The hook asks whose song the player holds at each
 of its tracks' volumes, so the first note is silent too.
 
+**A sound beside the core's.** That cartridge's
+[effects](../../multirom/music.md#the-sound-effects) never reach BN6's
+sound engine. They are added to each frame's sound as it is taken from the
+core (`emu_sound_beside`), before fast forward shortens it or the ring
+takes it, on the core's thread where it has one. A frame that isn't heard
+still counts for them, and a state loaded drops them.
+
 A silenced note on the PSG ticked all the same. CgbSound starts a note
 with an attack at volume 0 and lets the PSG's own envelope step up. At
 64 Hz it reached 1 of 15 on the right before the next frame held the

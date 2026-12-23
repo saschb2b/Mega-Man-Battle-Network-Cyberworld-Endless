@@ -123,7 +123,10 @@ at the GBA's pace. Its two channels go straight to the movie at 32 kHz,
 independent of the device volume and the live audio buffer. The tape
 holds the writes that silenced [Double Team DS's songs](../../multirom/music.md#the-dss-own-sound),
 so that core plays their copies silent as well. `battle_clip.c` follows
-its music player and lays the DS's song over each frame's samples. [^video]
+its music player and lays the DS's song over each frame's samples. The
+tape also says where the core comes past a hook (`tape_watch`), so
+[the DS's effects](../../multirom/music.md#the-sound-effects) begin there
+as they did in the game. [^video]
 
 The number of stereo samples from the core sets each H.264 picture's
 duration, so rounding the GBA's frame rate cannot accumulate drift. The
