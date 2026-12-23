@@ -3,7 +3,7 @@ type: Feature
 title: "ROM sharing"
 description: "How a device without the ROMs copies them from a desktop on the same network with one press: who shares, the question over whatever its player is doing, the search and copy on port 27913, what is checked, and the test switch."
 tags: [engine, rom, launcher, network, platforms]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T00:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # ROM sharing

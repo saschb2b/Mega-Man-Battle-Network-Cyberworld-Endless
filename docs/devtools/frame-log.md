@@ -3,7 +3,7 @@ type: Tool
 title: "Frame log: pacing on a player's machine"
 description: "`CYBERWORLD_FRAME_LOG=1` (on the 3DS `frame_log = on` in `settings.ini`) prints a line a second of frames shown and played, the gaps between them and each frame's update, drawing and present times, plus the 3DS's heap."
 tags: [devtools]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:48:53Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # Frame log: pacing on a player's machine

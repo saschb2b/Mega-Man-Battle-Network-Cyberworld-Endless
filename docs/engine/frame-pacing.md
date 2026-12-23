@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The loop's pacing: a frame to a refresh"
 description: "How the game's 60 frames a second are laid on a display's refreshes (`src/core/frame_pace.c`): a frame to each refresh near 60 Hz, one to every second or fourth at 120 or 240, by the clock elsewhere; what a display is off by let go instead of caught up unshown; what others who play on keep, the sound's share, and how it was measured. Opens with the three causes of a player's \"it lags a tiny bit exploring\", the next layer's making the largest."
 tags: [engine, display]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T05:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # The loop's pacing: a frame to a refresh
