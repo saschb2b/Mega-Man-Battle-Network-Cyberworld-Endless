@@ -121,7 +121,20 @@ void cafe_panel(int x, int y, int type, int side, int row) {
 }
 /* The same red variant as the cafe guest (docs/rom/world.md).
  * His field sprite and mugshot have different palette orders. */
-int cafe_field_palette(int face) { return face == FACE_MICK_NAVI ? SPRITE_PAL_GROUP + BN6_OW_MICK_PALETTE : 0; }
+/* BN6 draws several Navis with one sprite. Which of its palettes is whose,
+ * on the map and in a portrait (docs/rom/graphics.md) */
+static const struct { uint8_t face, field, portrait; } dressed[] = {
+	{ FACE_MICK_NAVI, BN6_OW_MICK_PALETTE, 3 }, { FACE_NAVI_ROSE, 2, 1 }, { FACE_NAVI_BROWN, 8, 2 }, { FACE_TECH_GOLD, 1, 1 }, { FACE_HEEL_RED, 2, 1 }
+};
+
+static int dress(int face, bool portrait) {
+	for (unsigned i = 0; i < sizeof dressed / sizeof *dressed; ++i)
+		if (dressed[i].face == face) return SPRITE_PAL_GROUP + (portrait ? dressed[i].portrait : dressed[i].field);
+	return 0;
+}
+
+int cafe_field_palette(int face) { return dress(face, false); }
+int cafe_face_palette(int face) { return dress(face, true); }
 
 /* Under anybody's feet, as faint as the sprites are drawn */
 void cafe_blob(int x, int y) {
@@ -197,14 +210,27 @@ void cafe_clip(const SDL_Rect *r) {
 	gfx_clip(&cut);
 }
 
+bool cafe_wipe_begin(int open, int close) {
+	int w = 240 * (close ? WIPE - close : open) / WIPE;
+	if (w <= 0) return false;
+	shown = (SDL_Rect){ P.core_x, P.core_y, w, 160 };
+	cafe_clip(NULL);
+	return true;
+}
+
+void cafe_wipe_end(void) {
+	cafe_clip(NULL);
+	if (shown.w < 240) {
+		fill_rect(shown.x + shown.w - 6, shown.y, 6, 160, LOOK_EDGE);
+		fill_rect(shown.x + shown.w - 3, shown.y, 2, 160, LOOK_PAGE);
+	}
+	gfx_clip(NULL);
+}
+
 void director_draw_cafe(void) {
 	const CafeGame *g = cafe_game_view();
-	if (!g) return;
+	if (!g || !cafe_wipe_begin(g->open, g->close)) return;
 	int x = P.core_x, y = P.core_y;
-	int w = 240 * (g->close ? WIPE - g->close : g->open) / WIPE;
-	if (w <= 0) return;
-	shown = (SDL_Rect){ x, y, w, 160 };
-	cafe_clip(NULL);
 	if (!background(g)) fill_rect(x, y, 240, 160, LOOK_NAVY);
 	switch (g->who) {
 	case CAFE_BARISTA: barista_draw(x, y, g->tick); break;
@@ -215,11 +241,7 @@ void director_draw_cafe(void) {
 	case FRIEND_MICK: crew_draw(g, x, y); break;
 	case FRIEND_TAB: shop_draw(g, x, y); break;
 	}
-	if (w < 240) {
-		fill_rect(x + w - 6, y, 6, 160, LOOK_EDGE);
-		fill_rect(x + w - 3, y, 2, 160, LOOK_PAGE);
-	}
-	gfx_clip(NULL);
+	cafe_wipe_end();
 }
 
 /* Keep the same pivot across all his poses. The counter hides
@@ -238,7 +260,7 @@ void cafe_call(int face, int x, int y, int tick) {
 	look_box(x - 23, y - 27, 46, 54, LOOK_NAVY_LO);
 	int frames = sprite_frame_count(s, 1);
 	bool turn = face != FACE_GUTS && face != FACE_ROLL;
-	if (s) sprite_draw_frame(s, frames ? 1 : 0, frames ? tick / 12 % frames : 0, x, y, turn, face == FACE_MICK_NAVI ? SPRITE_PAL_GROUP + 3 : 0, 0);
+	if (s) sprite_draw_frame(s, frames ? 1 : 0, frames ? tick / 12 % frames : 0, x, y, turn, cafe_face_palette(face), 0);
 }
 
 /* An oval on the panels, w and h from its middle to its edge. Each row

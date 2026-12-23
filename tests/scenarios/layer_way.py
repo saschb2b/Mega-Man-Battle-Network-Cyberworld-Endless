@@ -36,7 +36,8 @@ MANY = {
         ('expect', 'exitpad=shut'),
         ('until', 'screen=battle', 8000),
         ('expect', 'exitpad=shut'),
-        ('until', 'exitpad=open', 8000),
+        # (looked at more often than an until does: from a battle beside the pad the autopilot is down it soon after)
+        ('repeat', 'wait 20', 'exitpad=open', 400),
         ('expect', 'layer=2'),
     ]),
     # the exit pad, stepped on: the next layer, its own arrival's words, and on a guardian's layer the pad shut

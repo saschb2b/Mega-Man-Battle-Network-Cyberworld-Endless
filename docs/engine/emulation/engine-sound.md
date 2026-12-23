@@ -166,3 +166,28 @@ dumped with `CYBERWORLD_AUDIO_DUMP` and `CYBERWORLD_AUDIO_OFFLINE`), the
 build before fell silent from Options' opening; this one holds the
 room's song at its level all through, with no gap or doubling at either
 seam.
+
+## A song taken apart
+
+[Stay on the line](../../game/friend-duties/stay-on-the-line.md) needs a song's
+melody before it sounds, and its parts one by one.
+
+**The notes ahead of time** (`mp2k_tune.c`). `mp2k_tune_notes` walks one
+track of a song in the ROM without playing it and gives its notes as tick, key and
+length: waits, notes with their gates and ties, the key shift, the patterns and the jump
+back. `mp2k_tune_tempos` gives the changes of tempo from whichever track has them. The
+player adds the tempo to a count each frame and makes a tick of every 150, so a place in
+a song is counted in 150ths of a tick, and one frame moves on by the tempo.
+
+**The parts of the theme song that plays.** `audio_theme_part` takes a track to a
+level over a few frames (the track's own volume control, `vol_x`), so a part can leave
+and come back without a click. `audio_theme_pace` slows the whole song down or holds it.
+`audio_theme_from` moves on to a tick at once, each track's commands read on the way, so voice,
+volume and key are what they'd be there. `audio_theme_place` is where the song is, for a
+picture that keeps time with it. All four are for songs on BN6's engine. One of Double Team
+DS's on [the DS's own driver](../../multirom/music.md) stays whole and has no place.
+
+It was checked against the player itself: every song of BN6's (0x00 to 0x25) and BN4's (0x00 to
+0x21) for 90 seconds, the reader's list beside what the live tracks started frame by frame.
+Of 175,245 notes two were off, both in the silent song 0x00. Moved on to ticks 96, 492, 1164 and 2316
+first, none were.

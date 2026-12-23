@@ -45,7 +45,8 @@ static void begin(uint32_t archive, int script) {
 	/* (the run as it stood before it, for a quit with it open) */
 	director_before_talk();
 	hold(true);
-	game_call(BN6_CHAT_RUN_SCRIPT, archive, (uint32_t)script);
+	/* (with the frame's own update, or MegaMan and the HP box blink) */
+	game_call_then_update(BN6_CHAT_RUN_SCRIPT, archive, (uint32_t)script);
 	cinema_input(CINEMA_TALK);
 	K.running = true;
 	K.seen = false;

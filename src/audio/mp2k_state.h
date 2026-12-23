@@ -15,6 +15,7 @@
 #define MP2K_PLAYERS 33       /* BN6's music players (BN6_MPLAYS), and the PET's */
 #define MP2K_SONGS 474        /* BN6's song table's entries */
 #define MP2K_PET_TRACKS 8     /* ... its tracks, as many as BN6's music player's */
+#define MP2K_PART_TRACKS 8    /* (ours) the tracks of a player with a loudness of their own (mp2k_song_part): BN6's most */
 #define MP2K_TRACKS (112 + MP2K_PET_TRACKS)   /* every player's tracks together (BN6's: 8 and 31 of 1-3; the PET's) */
 #define MP2K_DS_MAX 12        /* DirectSound channels at most (the library's); BN6 mixes 4 */
 #define MP2K_CGB 4            /* the PSG's channels: square 1 and 2, wave, noise */
@@ -93,6 +94,7 @@ typedef struct {
 	uint8_t tracks;           /* its tracks (BN6_MPLAYS) */
 	uint8_t rom;              /* (ours) the ROM its song is in: 0 BN6's, 1 + XRomId another's (mp2k.h) */
 	uint16_t loops;           /* (ours) its first track's GOTOs since its song began: the times it went round */
+	uint16_t cut[MP2K_PART_TRACKS];   /* (ours) what each of its tracks is short of its own loudness, in 256ths (mp2k_song_part) */
 } Mp2kPlayer;
 
 /* SoundInfo, and what the library reads from the ROM */
@@ -150,8 +152,10 @@ void mp2k_player_reverb(const Mp2kPlayer *pl);
 bool mp2k_player_on(const Mp2kPlayer *pl);
 int mp2k_player_levels(const Mp2kPlayer *pl, uint8_t *out, int max);
 void mp2k_player_louder(Mp2kPlayer *pl);
-/* (mp2k_seq.c) a frame of every player, BN6's order: MPlayMain */
+/* (mp2k_seq.c) a frame of every player, BN6's order: MPlayMain. Player p
+ * `ticks` further in one go, its song's ROM being read (mp2k_song_from) */
 void mp2k_players_frame(void);
+void mp2k_player_skip(int p, int ticks);
 /* (mp2k_note.c) a note (ply_note), its end (ply_endtie), a track's volume and
  * pitch worked out (TrkVolPitSet), a channel's volumes (ChnVolSetAsm), a
  * sample's pitch (MidiKeyToFreq) */

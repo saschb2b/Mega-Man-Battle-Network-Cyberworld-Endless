@@ -78,9 +78,11 @@ An engine screen can hold the core on the last frame of a map. Its
 sprite mask cut through the O in CHIP ORDER while choosing from
 ProtoMan's folder (#1217). `stereo_scene_frame` checks what covers the
 picture at draw time, including the first frame of a pick, the closing
-halves of ROUTE, the Battle Lab while its field loads, the Den, the
-map panel, the PET's own screens drawn by the engine, Options and the
-quit question. Both eyes see the same canvas until the screen clears.
+halves of ROUTE, the Battle Lab while its field loads, the Den, a cafe
+game or [a friend's scene on a dive](../game/friend-duties/four-jobs.md)
+with their wipes, the map panel, the PET's own screens drawn by the
+engine, Options and the quit question. Both eyes see the same canvas
+until the screen clears.
 A card or a jolt that moves the whole picture off its mask also draws
 flat. None of these checks reads the running core.
 

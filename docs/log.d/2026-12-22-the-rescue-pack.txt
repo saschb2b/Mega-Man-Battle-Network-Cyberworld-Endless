@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-22T23:01:00Z
+* **Update**: game/friend-duties/rescue-pack.md (the job of Tab's Navi as it is built: the things and what they are good for, twelve travellers, the solver's table, the price, the music), code/director.md (its files).

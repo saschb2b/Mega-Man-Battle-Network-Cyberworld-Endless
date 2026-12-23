@@ -24,7 +24,8 @@ typedef struct {
 	int tent_x, tent_y;
 	int md_taken[MD_COLOURS], md_known[MD_COLOURS];   /* the layer's Mystery Data MegaMan knows of, by colour (green, blue, purple, red): taken, known */
 	int counts_a;                   /* L's overlay of them: its alpha, 0 hidden */
-	uint16_t md_marked;             /* the ones the map marks, a bit each: untaken, on a panel it shows, or purple with an Unlocker held */
+	uint16_t md_marked;             /* the ones the map marks, a bit each: untaken, on a panel it shows, purple with an Unlocker held, or marked by Yai */
+	bool md_named;                  /* ... and says what is in them (Yai's marks, duty_glide.h) */
 	uint8_t locks;                  /* the layer's locks still shut (layer.block[k], a bit each): the map marks them */
 	bool vault_taken, official_taken, vault_locked;
 	bool flame;                     /* ... and the flame of darkness while it burns (flame_here) */
@@ -37,6 +38,8 @@ void home_archive_see(void);
 
 bool md_on_map(int k);
 bool md_known(int k, bool taken);
+/* No secret of the layer's: what Yai can mark (duty_glide.h) */
+bool md_plain(int k);
 bool lock_shut(int k);
 void l_taken(void);
 

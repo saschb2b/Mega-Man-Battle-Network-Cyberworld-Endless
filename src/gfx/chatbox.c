@@ -37,6 +37,19 @@ static void rows(int x, int y, int w, int h) {
 
 void chatbox_bubble(int x, int y, int w, int h) { rows(x, y, w, h); }
 
+void chatbox_tail(int x, int y, bool left) {
+	for (int i = 0; i < 4; ++i) {
+		int page = 5 - 2 * i;
+		if (left) {
+			fill_rect(x + i, y - i, 1, 2 * i + 1, LINE);
+			if (i) fill_rect(x + i + 1, y + 1 - i, 1, 2 * i - 1, PAGE);
+		} else {
+			fill_rect(x + i, y + i, 7 - 2 * i, 1, LINE);
+			if (page > 0) fill_rect(x + i + 1, y + i, page, 1, PAGE);
+		}
+	}
+}
+
 void chatbox_frame(int x, int y, int w, int h) {
 	int r = x + w - 1;
 	rows(x, y, w, h);
