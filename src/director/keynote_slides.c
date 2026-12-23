@@ -24,24 +24,62 @@ enum { W = HALL_SCREEN_W, H = HALL_SCREEN_H, INKS = HALL_SCREEN_INKS };
 /* BN6's own PET, as its corner of the picture shows it (docs/rom/pet-and-second-screen.md): 2 x 4 tiles and their colours */
 enum { PET_ART = 0x6BEC6C, PET_COLOURS = 0x6BEA6C, PET_W = 16, PET_H = 19 };
 
-static uint32_t *px, *under;   /* the slide, and what a thing drawn on it stands on */
-static uint8_t *out, *before;  /* its colours' numbers, and the slide's before it */
+enum { EVERY = 1 << 15 };   /* the colours there are */
+
+static struct Screen {
+	uint32_t px[H * W], under[H * W];   /* the slide, and what a thing drawn on it stands on */
+	uint8_t out[2][H * W];              /* its colours' numbers, and the slide's before it, */
+	int now;                            /* ... which of them is which */
+	uint16_t ink[INKS];                 /* the screen's colours by their numbers */
+	uint8_t number[EVERY];              /* any colour's number from 1 on, where `known` has its bit this frame */
+	uint8_t known[EVERY / 8];
+} *scr;
+static uint32_t *px;   /* its slide */
 
 bool slides_open(void) {
-	px = calloc(H * W, 2 * sizeof *px + 2);
-	if (!px) return false;
-	under = px + H * W;
-	out = (uint8_t *)(under + H * W);
-	before = out + H * W;
-	return true;
+	scr = calloc(1, sizeof *scr);
+	px = scr ? scr->px : NULL;
+	return scr;
 }
 
 void slides_close(void) {
-	free(px);
-	px = NULL;
+	free(scr);
+	scr = NULL;
 }
 
 /* ---- the picture's colours ---- */
+
+static uint16_t ink_of(uint32_t c) { return (uint16_t)((c >> 27 & 31) | (c >> 19 & 31) << 5 | (c >> 11 & 31) << 10); }
+
+/* Whether the colour has been met this frame: it has from now on */
+static bool met(uint16_t c) {
+	uint8_t bit = (uint8_t)(1u << c % 8);
+	bool was = scr->known[c / 8] & bit;
+	scr->known[c / 8] |= bit;
+	return was;
+}
+
+static bool is_ink(uint16_t c) { return scr->number[c] && scr->ink[scr->number[c] - 1] == c; }
+
+/* The first INKS colours the slide has are the screen's; how many it has of them. One the screen had keeps its number:
+ * only what moved is written again, and with BN6's copy of the colours a frame late the rest still looks right */
+static int pick(uint16_t *of) {
+	bool kept[INKS] = { false };
+	int n = 0, at = 0;
+	for (int i = 0; i < H * W && n < INKS; ++i) {
+		uint16_t c = ink_of(px[i]);
+		if (met(c)) continue;
+		if (is_ink(c)) kept[scr->number[c] - 1] = true;
+		of[n++] = c;
+	}
+	for (int k = 0; k < n; ++k) {
+		if (is_ink(of[k])) continue;
+		while (kept[at]) ++at;
+		scr->ink[at] = of[k];
+		scr->number[of[k]] = (uint8_t)++at;
+	}
+	return n;
+}
 
 static int apart(uint16_t a, uint16_t b) {
 	int d = 0;
@@ -49,24 +87,25 @@ static int apart(uint16_t a, uint16_t b) {
 	return d;
 }
 
+static uint8_t nearest(const uint16_t *of, int n, uint16_t c) {
+	int at = 0;
+	for (int k = 1; k < n; ++k) if (apart(of[k], c) < apart(of[at], c)) at = k;
+	return scr->number[of[at]];
+}
+
 static void show(void) {
-	uint16_t ink[INKS] = { 0 };
-	int n = 0;
+	uint16_t of[INKS];
+	uint8_t *out = scr->out[scr->now];
+	memset(scr->known, 0, sizeof scr->known);
+	int n = pick(of);
 	for (int i = 0; i < H * W; ++i) {
-		uint16_t c = (uint16_t)((px[i] >> 27 & 31) | (px[i] >> 19 & 31) << 5 | (px[i] >> 11 & 31) << 10);
-		int at = i ? out[i - 1] : 0;   /* (mostly the pixel's before it) */
-		if (at >= n || ink[at] != c) for (at = 0; at < n && ink[at] != c; ++at) {}
-		if (at == n && n < INKS) ink[n++] = c;
-		if (at == INKS) {
-			at = 0;
-			for (int k = 1; k < INKS; ++k) if (apart(ink[k], c) < apart(ink[at], c)) at = k;
-		}
-		out[i] = (uint8_t)at;
+		if (i && px[i] == px[i - 1]) { out[i] = out[i - 1]; continue; }
+		uint16_t c = ink_of(px[i]);
+		if (!met(c)) scr->number[c] = nearest(of, n, c);
+		out[i] = (uint8_t)(scr->number[c] - 1);
 	}
-	hall_screen(out, before, ink);
-	uint8_t *last = before;
-	before = out;
-	out = last;
+	hall_screen(out, scr->out[!scr->now], scr->ink);
+	scr->now = !scr->now;
 }
 
 /* ---- its pieces ---- */
@@ -154,11 +193,11 @@ static void pet(int t, int bluer) {
 	int up = (256 - eased(t, 14)) * 40 / 256, x = 16;
 	blue();
 	for (int r = 26; r > 0; r -= 3) fill_rect(x + PET_W - r, 29 - r, 2 * r, 2 * r, rgba(120, 190, 255, 14));
-	memcpy(under, px, H * W * sizeof *under);
+	memcpy(scr->under, px, sizeof scr->under);
 	rom_tiles_scaled(PET_ART, PET_COLOURS, x, 29 - PET_H + up, 2, 4, 2);
 	for (int i = 0; bluer && i < H * W; ++i) {
 		uint32_t c = px[i], r = c >> 24, g = c >> 16 & 255, b = c >> 8 & 255;
-		if (c == under[i] || b < 150 || r > 180) continue;
+		if (c == scr->under[i] || b < 150 || r > 180) continue;
 		px[i] = (r - r * (uint32_t)bluer / 300) << 24 | (g - g * (uint32_t)bluer / 420) << 16 | (b + (255 - b) * (uint32_t)bluer / 256) << 8 | 255;
 	}
 	big(62, 4, slide_pet, 2, WHITE);

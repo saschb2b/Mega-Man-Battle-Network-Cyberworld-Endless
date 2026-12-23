@@ -17,7 +17,7 @@ typedef enum {
 	SLIDE_COUNT
 } Slide;
 
-/* The slides' memory, some 70 KB, held only while the keynote plays: false
+/* The slides' memory, some 110 KB, held only while the keynote plays: false
  * where there is none, no slide drawn then */
 bool slides_open(void);
 void slides_close(void);
