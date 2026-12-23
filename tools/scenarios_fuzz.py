@@ -97,7 +97,7 @@ def situation(s, won=False):
     RESULT was seen), 'box', 'map'; None where no run is under way."""
     if s.get('scene') != 'emu' or s.get('where') not in ('layer', 'town') or s.get('doing') == 'gameover':
         return None
-    if s['where'] == 'town':
+    if s['where'] == 'town' or s.get('leaving') == 'home':   # (or in the exit's warp there: a trip that keeps nothing new from its first step)
         return 'home'
     if s.get('guardian', '').split()[-1:] in (['fighting'], ['beaten']):
         return 'guardian'

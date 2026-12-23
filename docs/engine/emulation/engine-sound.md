@@ -167,6 +167,38 @@ build before fell silent from Options' opening; this one holds the
 room's song at its level all through, with no gap or doubling at either
 seam.
 
+**Through a layer's making.** The core stands still as well while [the next
+layer is made](layer.md#leaving-a-layer) in the dark of a warp, and the
+song is carried through that the same way (`music_carry_still`: the game's
+song alone, the NaviCust's theme never begun). No screen's sounds cover a
+seam there, so the engine takes the game's place to the sample
+(`audio_in_place`):
+
+- It waits until the core's ring is played out.
+- The ring of BN6's last mixes comes over with the song and goes back with
+  it (`mp2k_ring_in`, `mp2k_ring_out`). The core plays a mix from line 175
+  of the next frame ([Fast forward](fast-forward.md)), so two are still to
+  be heard where it stops, and the reverb needs the others.
+- As the song is given back, what the engine has rendered and not played
+  goes into the core's ring first. The core's next frame is faded in over
+  what the engine would have played on with (`emu_sound_join`, the
+  crossfade of fast forward's grains), as the game's FIFOs still hold 2.5 ms
+  from before.
+- Two frames of the game are run at once, its warp still waiting: the ring
+  stood empty, and the device's next read found nothing in it.
+
+Measured on 23 December 2026. The game held for 12 frames in an offline run
+against one never held (seed 3, one of BN6's net songs, the DirectSound
+alone): the song goes on 4 to 7 samples from its place and comes back 36
+off, by which the GBA's pace and the loop's part in that time. The largest
+step from one sample to the next is 6048 at the seams, where the song's own
+is 5049, and with the PSG heard too no larger than the song's. On a sound
+device with an exact clock, three layers made in 238, 242 and 335 ms as
+MegaMan leaves by the pad: no silence in any of them, where the build before
+was silent for 241 of the 254 ms its making took. A song of Double Team
+DS's goes on by itself. A browser plays its sound on the page's one thread,
+so there it still stands with the picture.
+
 ## A song taken apart
 
 [Stay on the line](../../game/friend-duties/stay-on-the-line.md) needs a song's
