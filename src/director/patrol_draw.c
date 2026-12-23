@@ -227,8 +227,7 @@ static bool idle(const Patrol *p) { return !p->near && (p->scene == WAITING || p
 /* The lost Navi looks from one virus to the other with his back to the
  * void, and jumps for joy when they are gone. */
 static void guest(const Patrol *p, int u, int v) {
-	int who = p->who < 0 && p->rescue ? patrol_passenger_face(p->story) : FACE_NAVI;
-	int toward = p->at[GUEST].x < p->me.x ? 3 : 5;
+	int who = patrol_passenger_face(p->story), toward = p->at[GUEST].x < p->me.x ? 3 : 5;
 	if (p->scene == LEAVING) { patrol_beam_draw(who, toward, u, v, p->age - 1, false); return; }
 	if (p->people > VIRUS) {
 		int t = p->tick % 150, other = p->at[p->tick / 40 % 2 ? VIRUS : VIRUS + 1].x;

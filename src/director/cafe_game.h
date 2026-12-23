@@ -46,6 +46,8 @@ int cafe_cheer(int t);
 void cafe_mega_cheer(int x, int y, int t, bool flip);
 void cafe_shadow(int x, int y, int w, int h, int lean);
 int cafe_field_palette(int face);
+/* ... and of a portrait */
+int cafe_face_palette(int face);
 void cafe_blob(int x, int y);
 void cafe_actor(int face, int pose, int time, int x, int y, int jump);
 struct Sprite *cafe_gutsman(void);
