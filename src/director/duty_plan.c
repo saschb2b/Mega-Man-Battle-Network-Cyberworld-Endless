@@ -95,7 +95,7 @@ static void picked(const DutyPlan *d, Patrol *p) {
 
 void duty_plan_frame(const DutyPlan *d, Patrol *p) {
 	int was = S.step;
-	if (S.still < BOX_GONE) { ++S.still; return; }
+	if (S.step != ON_STAGE && S.still < BOX_GONE) { ++S.still; return; }   /* (what came of a scene counts at once) */
 	switch (S.step) {
 	case ASKED: answered(d, p); break;
 	case ON_STAGE: over(d, p); break;

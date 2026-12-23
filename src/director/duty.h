@@ -88,6 +88,9 @@ typedef struct {
 	 * the picture to the front (patrol_floor_row). x, y the picture's
 	 * corner. Changes nothing */
 	void (*draw)(const Patrol *p, int x, int y, bool chat);
+	/* Without a `draw`: the face of whoever stands with them now, 0 their
+	 * usual company */
+	int (*guest)(void);
 	void (*describe)(const Patrol *p, FILE *f);
 	/* What they tell at the cafe and their operator in town, once after a
 	 * job, by how it ended (friendship.duty[who].news and .word: he may
@@ -169,6 +172,7 @@ bool duty_talk(Patrol *p);
 void duty_frame(Patrol *p);
 void duty_place(Patrol *p);
 bool duty_draw(const Patrol *p, int x, int y, bool chat);
+int duty_guest(const Patrol *p);
 void duty_describe(const Patrol *p, FILE *f);
 /* A new layer, or the scene left: no gift or stage of the last one */
 void duty_gift_forget(void);

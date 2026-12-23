@@ -25,6 +25,7 @@ static void shy(MickShy *s, int d) {
 	mick_dare(s, d, s->colour ? 224 : 256);
 	mick_clues(s, d, KINDS_ALL);
 	done(s);
+	mick_sneak(s, d);
 }
 
 /* NOBODY HERE, says his sign. He only looks out for somebody who reads it. */
@@ -132,6 +133,7 @@ static void photo(MickShy *s, int d) {
 	}
 	mick_clues(s, d, 0);
 	done(s);
+	mick_sneak(s, d);
 }
 
 /* One more round! Being found is the fun of it. */
@@ -180,6 +182,7 @@ static void singer(MickShy *s, int d) {
 	s->left = 2;
 	s->count = d < MICK_NEAR ? 3 : d < MICK_FAR ? 2 : 1;
 	done(s);
+	mick_sneak(s, d);
 }
 
 /* A huge shadow. Whoever doesn't budge hears him run out of breath. */
@@ -222,8 +225,7 @@ static void guide(MickShy *s, int d) {
 		mick_say(SAY_CALL, (int)(s - m->shy));
 	}
 	if (m->sight >= 0 && s->timer < 189) {
-		MickPoint at = m->spot[m->sight].at;
-		if (mick_away(at.x, at.y - 12) < MICK_POOL && m->speed <= 60) ++m->seen;
+		if (mick_off(m->sight) < MICK_POOL && m->speed <= 60) ++m->seen;
 		if (m->seen > LONG_ENOUGH) { m->sight = -1; m->seen = 0; ++s->count; audio_sfx(SFX_STEP); }
 	}
 	mick_dare(s, d, 150);

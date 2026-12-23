@@ -370,15 +370,6 @@ static Rows in_rows(const char *s) {
 }
 
 /* It points at the portrait, or down at whoever stands there. */
-static void tail(int x, int y, bool left) {
-	for (int i = 0; i < 4; ++i) {
-		SDL_Rect line = left ? (SDL_Rect){ x + i, y - i, 1, 2 * i + 1 } : (SDL_Rect){ x + i, y + i, 7 - 2 * i, 1 };
-		SDL_Rect page = left ? (SDL_Rect){ x + i + 1, y + 1 - i, 1, 2 * i - 1 } : (SDL_Rect){ x + i + 1, y + i, 5 - 2 * i, 1 };
-		fill_rects(&line, 1, rgba(8, 107, 198, 255));
-		if (page.w > 0 && page.h > 0) fill_rects(&page, 1, WHITE);
-	}
-}
-
 static void voice(int x, int y) {
 	const char *s = tab.voice.line;
 	if (!s || tab.voice.who == SAYS_LAN) return;
@@ -392,8 +383,8 @@ static void voice(int x, int y) {
 	}
 	int pop = tab.voice.age < 3 ? 3 - tab.voice.age : 0, foot = there ? THERE_FOOT : VOICE_FOOT, top = y + foot - h, said = tab.voice.age * 3 / 2;
 	chatbox_bubble(x + l, top + pop, w, h - 2 * pop);
-	if (phone) tail(x + l - 3, y + VOICE_FOOT - VOICE_H / 2, true);
-	else tail(x + who - 3, y + foot - 1, false);
+	if (phone) chatbox_tail(x + l - 3, y + VOICE_FOOT - VOICE_H / 2, true);
+	else chatbox_tail(x + who - 3, y + foot - 1, false);
 	if (pop) return;
 	chatbox_text(x + l + 7, top + 2, r.row[0], said);
 	if (r.row[1][0] && said > (int)strlen(r.row[0])) chatbox_text(x + l + 7, top + 2 + ROW_H, r.row[1], said - (int)strlen(r.row[0]));

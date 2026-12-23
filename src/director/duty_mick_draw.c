@@ -72,7 +72,7 @@ static int wide(int r, int v) {
 /* It opens like an eye, and at the end the battery is low: smaller, and it
  * goes out twice for a moment. */
 int mick_pool(const MickRoom *m) {
-	int left = MICK_LENGTH - m->tick;
+	int left = m->length - m->tick;
 	if (m->tick < ON) return m->tick < 12 ? 0 : MICK_POOL * (m->tick - 11) / (ON - 11);
 	if (mick_won(m)) return m->over < 2 * DAWN ? MICK_POOL : 0;
 	if (left <= 0 || (left < 420 && left > 412) || (left < 404 && left > 399) || (left < 90 && left > 85)) return 0;
@@ -92,18 +92,14 @@ static int gloom(const MickRoom *m) {
 	if (won) return won / DAWN < 5 ? NIGHT * (4 - won / DAWN) / 5 + (won < DAWN ? NIGHT / 5 : 0) : 0;
 	if (m->over) return NIGHT + SDL_min(m->over / 10, 4) * 10;
 	if (m->flash > 12) return NIGHT / 5;
-	if (m->closest >= 0) {
-		const MickShy *s = &m->shy[m->closest];
-		if (s->doing == SHY_HIDING && s->nerve > MICK_PEEK && m->still) alpha += SDL_min((s->nerve - MICK_PEEK) / 50, 8) * 3;
-	}
-	return alpha;
+	return alpha + mick_breath() / 32 * 3;
 }
 
 /* The dark over everything, in four steps down to the light: the last of
- * them is what falls on whoever is beside it */
+ * them is what falls on whoever is beside it, as far as that counts */
 static void night(const MickRoom *m, int x, int y, int alpha) {
 	enum { STEPS = 4 };
-	static const uint8_t out[STEPS] = { 0, 4, 11, 28 }, of16[STEPS] = { 5, 9, 13, 16 };
+	static const uint8_t out[STEPS] = { 0, 4, 11, MICK_NEAR - MICK_POOL }, of16[STEPS] = { 5, 9, 13, 16 };
 	static Rows q[STEPS];
 	int r = mick_pool(m), lx = m->x / MICK_PX, ly = m->y / MICK_PX, most = r + out[STEPS - 1];
 	int top = SDL_max(ly - most * 2 / 3, 0), foot = SDL_min(ly + most * 2 / 3, 160);
@@ -129,7 +125,7 @@ static void night(const MickRoom *m, int x, int y, int alpha) {
  * battery goes */
 static void beam(const MickRoom *m, int x, int y) {
 	static Rows q;
-	int r = mick_pool(m), lx = m->x / MICK_PX, ly = m->y / MICK_PX, left = SDL_max(MICK_LENGTH - m->tick, 0);
+	int r = mick_pool(m), lx = m->x / MICK_PX, ly = m->y / MICK_PX, left = SDL_max(m->length - m->tick, 0);
 	int green = left < WEAK ? 150 + 50 * left / WEAK : 200, blue = left < WEAK ? 60 + 40 * left / WEAK : 100;
 	int from = MICK_MEGA_X + (lx < MICK_MEGA_X - 8 ? -9 : 9), span = MICK_FRONT - 19 - ly;
 	q.n = 0;

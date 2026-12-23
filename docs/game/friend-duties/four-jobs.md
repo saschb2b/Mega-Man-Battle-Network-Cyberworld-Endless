@@ -145,4 +145,5 @@ picture in and out, plays a song and reads the pad. `duty_gift.c` puts up the
 [reward pick's screen](../reward-pick.md) and hands over the thing by BN6's own script.
 
 [The preview's switches](../../devtools/dev-menu.md#friendship-preview)
-`friends=7` to `10` start with both meetings behind you and that one friend on duty.
+`friends=7` to `10` start with both meetings behind you and that one friend on duty,
+and `lost=1` to `12` say who is lost.

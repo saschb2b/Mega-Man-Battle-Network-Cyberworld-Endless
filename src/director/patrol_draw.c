@@ -166,11 +166,14 @@ static int peek(int t, int *way) {
 }
 
 /* Later he looks away himself for the next one, or he jumps out at
- * MegaMan. */
+ * MegaMan. Whoever a search got out has his place then, and looks at him. */
 static void hiding(const Patrol *p, int u, int v, int face) {
 	enum { BEHIND = 6, OUT = 12, BOO = 160 };   /* (about when his friend has finished saying nothing) */
-	int side = p->sign, t = at_work(p), out = 0, way = 0, pose = 4, jump = 0, fright = -1;
-	if (other_way(p)) {
+	int side = p->sign, t = at_work(p), out = 0, way = 0, pose = 4, jump = 0, fright = -1, guest = duty_guest(p);
+	if (guest) {
+		out = OUT;
+		pose = p->at[LEAD].x < p->me.x ? 3 : 5;
+	} else if (other_way(p)) {
 		int k = p->scene == DUTY_CHAT ? p->age - BOO : p->scene == SIGN_OFF ? 18 : 0;
 		out = OUT * SDL_min(SDL_max(k, 0), 18) / 18;
 		jump = hop(k);
@@ -183,7 +186,7 @@ static void hiding(const Patrol *p, int u, int v, int face) {
 		out = peek(t, &way);
 		if (way) pose = 8 + (way * side > 0 ? 3 : 5);
 	}
-	person(p, GUEST, FACE_NAVI, pose, u + side * (BEHIND + out), v - 6, jump);
+	person(p, GUEST, guest ? guest : FACE_NAVI, pose, u + side * (BEHIND + out), v - 6, jump);
 	person(p, LEAD, friend_face(p->who), face, u, v, hop(fright));
 	if (fright >= 0) alarmed(u - 14 * side, v - 40, fright);
 }

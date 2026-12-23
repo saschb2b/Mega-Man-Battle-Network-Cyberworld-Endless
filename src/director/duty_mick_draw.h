@@ -40,7 +40,6 @@ void mick_front(const MickRoom *m, int x, int y);
 /* Something to hide behind, its foot at (x, y), its height over it, and
  * half its width */
 void mick_thing(const MickRoom *m, int spot, int x, int y);
-int mick_thing_top(int thing);
 int mick_thing_half(int thing);
 /* What tonight's Navi has with them, behind them and in front, at their
  * feet (x, y) */
@@ -62,10 +61,11 @@ void mick_words_draw(const MickRoom *m, int x, int y);
 /* The talks around it. `times` he has done it, `last` how it went then
  * (DUTY_*), `along` he hides as well, `gift` Mr.Prog has one too */
 const char *mick_ask(bool again, int times, int last, bool along, bool gift);
-/* `met`: tonight's Navi came out, `back`: MegaMan comes for what he left */
+/* `met`: tonight's Navi came out, `back`: MegaMan comes for what he left.
+ * `face`: whoever of them stands there */
 const char *mick_tell(int out, int tonight, bool met, bool back);
-const char *mick_bye(int times);
-const char *mick_small(int out, bool before);
+const char *mick_bye(int times, int face);
+const char *mick_small(int out, bool before, int face);
 const char *mick_news(int out);
 const char *mick_town(int out);
 /* Program `i` of the three that lie in the dark tonight, false none */

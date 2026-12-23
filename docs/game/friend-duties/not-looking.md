@@ -33,8 +33,13 @@ cup that says WELCOME. The layer shuffles them. At the front Mick's Navi sits wi
 his back to it all, and MegaMan holds the flashlight. Its beam runs from his hand to one warm
 pool on the floor.
 
+What you see is what the rules go by. The light is on somebody as soon as both their eyes are in the
+bright pool, and the fainter ring past its rim is as far as "beside them" goes.
+
 Everything stays easy to make out in the dark. The eyes, the words and what somebody
-hums or snores lie on top of it.
+hums or snores lie on top of it. A cry out of the dark is in small caps. Whoever is out in
+the light talks in one of BN6's bubbles, and Mick leans in from the corner, face
+and all, to whisper.
 
 ## A search
 
@@ -44,6 +49,7 @@ The pad moves the light. That's all. It has a little weight, so stopping where y
   sneezes. None of that happens near the light, so you find them where it isn't.
 * **Right on them.** "EEK!" They shoot up and run for another hiding place. The eyes
   bob through the dark, so you know where they went. Whoever has been frightened twice doesn't run far.
+  It's the same on their eyes, on the thing they hide behind and on the floor under it.
 * **Beside them, and still.** A thin wary line, then round eyes, then a head that looks left and
   right. Then one foot. Then somebody sneezes at the other end of the room, and
   they are gone again. Stay where you are. They come back, walk into the light on their own feet
@@ -57,7 +63,10 @@ The sneeze is what makes holding still exciting. It scares the one you've nearly
 shows you the next one, both in the same moment. When nobody else is left to sneeze, it's Mick
 ("ACHOO!! ...Sorry.").
 
-It lasts 24 bars of the Graveyard's own song, 52 seconds. In the last twenty the
+It lasts 24 bars of the Graveyard's own song, 52 seconds. It starts with the bass, the pad and
+soft drums, and each one who comes out brings a part along: the ripple first, then the tune, then
+the strings. While somebody makes up their mind everything but the pad holds its breath
+and it gets darker around the two of them. In the last twenty seconds the
 battery runs low: the pool gets smaller and redder, and goes out for a moment twice.
 Nothing beeps and nothing counts. Holding B switches the lamp off early, and in the first
 fifteen seconds that is only a look: MegaMan can come back.
@@ -83,13 +92,29 @@ hides the way they are. You have to notice it, nobody explains it.
 | Tour guide | "On your left... a duck!" | Look where he points. After three sights the tour is over |
 
 Everybody out, the night lifts, all of them hop, and tonight's Navi marches off home. The wrong way.
-Then the other way. Every head in the front row goes with them, except the one of Mick's Navi. What they say afterwards is their own, too ("SOMEBODY WAS HERE.").
+Then the other way, to the whole song. Every head in the front row goes with them, except the one of Mick's Navi.
+Each of the twelve has their own excuse ("...Our scenic route!"). Back on the layer they stand beside
+Mick's Navi, where the green helper stood, and what they say there is their own, too ("SOMEBODY WAS HERE.").
 
 Those GutsMan has [brought home](four-jobs.md#the-navi-who-is-lost-tonight) come back to
 help, three of them at most. They sit in the front row and look at nothing very hard.
 
 If MegaMan [hid with the shy one](../last-one-back.md#mick-and-his-navi-find-the-ones-who-hide) in the
 first story, he works the light from behind a box himself, and only his helmet looks out.
+
+## The next time
+
+A player who comes back has understood the light. So do those who hide: "They're teaching
+each other how to HIDE!" From the second search on
+
+* one of the two shy ones has picked up a trick from somebody else. They sleep, ask whether
+  you are gone, walk around as a present, sing, hold a map or want to be found again.
+* the shy ones, the singer and the photographer don't stay put. While the light is far away one of them
+  goes on tiptoe to another place, now and then. Two eyes wander through the dark, and a
+  light on them is an "EEK!".
+* the lamp lasts 18 bars, 39 seconds. Mick read his comics by it.
+
+With twelve lost Navis, six tricks and nine things shuffled by the layer no two searches are the same.
 
 ## What it's worth
 
@@ -109,17 +134,23 @@ programs MegaMan has, from the layer's own seed. A CONTINUE finds the same three
 
 ## Is it a game?
 
-Little players of the rules alone, 300 layers for each of the thirteen ways to hide, plain shy included:
+Little players of the rules alone, 300 layers for each of the thirteen ways to hide, plain shy
+included. They see the eyes where they are drawn and nothing else:
 
-| Player | Nobody | One | Two | All three | On average |
-| --- | --- | --- | --- | --- | --- |
-| Does nothing | 94% | 6% | 0% | 0% | 0.06 |
-| Holds still in the middle | 57% | 39% | 4% | 0% | 0.47 |
-| Sweeps in rows | 87% | 13% | 0% | 0% | 0.13 |
-| Goes right at every pair of eyes | 69% | 14% | 4% | 14% | 0.62 |
-| Stops beside every thing in turn, without looking | 28% | 48% | 22% | 2% | 0.99 |
-| Frightens two, then understands | 0% | 1% | 9% | 90% | 2.89, in 37 seconds |
-| Reads the dark, reacts like a person, slips now and then | 0% | 0% | 3% | 96% | 2.96, in 31 seconds |
+| Player | Nobody | One | Two | All three | On average | Later on |
+| --- | --- | --- | --- | --- | --- | --- |
+| Does nothing | 94% | 6% | 0% | 0% | 0.06 | 0.20 |
+| Holds still in the middle | 57% | 39% | 4% | 0% | 0.47 | 0.63 |
+| Sweeps in rows | 88% | 12% | 0% | 0% | 0.12 | 0.39 |
+| Goes right at every pair of eyes | 70% | 24% | 1% | 5% | 0.41 | 0.87 |
+| Stops beside every thing in turn, without looking | 39% | 47% | 13% | 1% | 0.77 | 0.67 |
+| Frightens two, then understands | 0% | 1% | 11% | 88% | 2.86, in 37 seconds | 2.72, all three 76% |
+| Reads the dark, reacts like a person, slips now and then | 0% | 0% | 3% | 96% | 2.96, in 32 seconds | 2.92, all three 92% |
 
 So looking pays, and nothing else does. It's generous to whoever has understood it. That is meant.
 The brothers are the hardest of the twelve: the last two bring in all three seven times in ten.
+
+The first of these players went for the floor under the eyes, and the numbers looked just as good.
+Then somebody held the light on the eyes themselves in the real game, and the shy one got braver, with Mick
+whispering "Not AT them!" beside it. The light counted on the floor alone. A player who
+looks at the picture found all three six times in ten instead of nine, and one in six went home with nobody.

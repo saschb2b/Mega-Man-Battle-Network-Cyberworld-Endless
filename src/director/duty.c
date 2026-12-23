@@ -22,6 +22,8 @@ enum { LATE = 10 };
 
 uint32_t duty_here(void) { return run.layer_seed ? run.layer_seed : 1; }
 
+int director_dev_lost;   /* --dev lost=1 to 12: tonight's lost Navi, in patrol_lines.c's order */
+
 /* ---- whose turn ---- */
 
 /* `--dev friends=7` Roll, 8 Glide, 9 Mick's Navi, 10 and 11 Tab's */
@@ -119,6 +121,8 @@ bool duty_draw(const Patrol *p, int x, int y, bool chat) {
 	return true;
 }
 
+int duty_guest(const Patrol *p) { return job(p) && job(p)->guest ? job(p)->guest() : 0; }
+
 void duty_leave(Patrol *p) {
 	flag_set(LAYER_RESCUE_PAID_FLAG);
 	p->scene = SIGN_OFF;
@@ -173,7 +177,7 @@ bool duty_home(int navi) { return F.home >> navi & 1; }
 
 int duty_lost(void) {
 	if (F.out && F.out_trip == half_trip()) return F.out - 1;
-	int next = F.out % PATROL_PASSENGERS, left = PATROL_PASSENGERS;
+	int next = (director_dev_lost ? director_dev_lost - 1 : F.out) % PATROL_PASSENGERS, left = PATROL_PASSENGERS;
 	while (duty_home(next) && --left) next = (next + 1) % PATROL_PASSENGERS;
 	/* (everybody is home: the one after the last gets lost again) */
 	if (!left) next = F.out % PATROL_PASSENGERS;

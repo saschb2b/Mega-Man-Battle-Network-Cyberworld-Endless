@@ -22,13 +22,16 @@ void mick_navi(int face, int pal, int pose, int frame, int x, int y) {
  * GutsMan will find. */
 int mick_face(const MickRoom *m, const MickShy *s) {
 	int i = (int)(s - m->shy);
-	return i < 2 ? FACE_NAVI : patrol_passenger_face(m->tonight);
+	return i < 2 ? FACE_NAVI : i > 2 ? FACE_NAVI_BROWN : patrol_passenger_face(m->tonight);   /* (his brother is in brown) */
 }
 
+/* Blue and rose, or green where tonight's one is in rose. (BN6's orange is
+ * too near to the red of Mick's Navi.) */
 static int colour(const MickRoom *m, const MickShy *s) {
-	static const uint8_t bank[] = { 4, 6 };
+	enum { GREEN = 0, ROSE = 2, BLUE = 4 };
 	int i = (int)(s - m->shy);
-	return i < 2 ? SPRITE_PAL_GROUP + bank[i] : 0;
+	if (i > 1) return cafe_field_palette(mick_face(m, s));
+	return SPRITE_PAL_GROUP + (!i ? BLUE : patrol_passenger_face(m->tonight) == FACE_NAVI_ROSE ? GREEN : ROSE);
 }
 
 void mick_sit(int face, int pal, int pose, int x, int y, int jump) {
@@ -75,7 +78,7 @@ static void walker(const MickRoom *m, const MickShy *s, int x, int y) {
 	int face = mick_face(m, s), pal = colour(m, s), won = mick_won(m);
 	bool there = s->leg >= s->legs;
 	switch (s->doing) {
-	case SHY_RUNNING: if (s->age < AIR) { jump = hop(s->age); pose = 4; } break;
+	case SHY_RUNNING: if (s->age < AIR && !s->sneaks) { jump = hop(s->age); pose = 4; } break;
 	case SHY_COMING: if (s->way == WAY_SEAT && s->age < 10) jump = SEATED_UP * (10 - s->age) / 10; break;
 	case SHY_SAFE: pose = won ? turned(heard(m, s->x / MICK_PX)) : 4; frame = 0; jump = cafe_cheer(s->way == WAY_PRESENT ? SDL_max(s->age - MICK_UNPACK, 0) : s->age); break;
 	case SHY_SEATED:
@@ -138,12 +141,12 @@ static void hider(const MickRoom *m, const MickShy *s, int x, int y) {
 
 /* Out in the open from the start: under a box, behind a map, on a crate */
 static void stander(const MickRoom *m, const MickShy *s, int x, int y) {
-	int u = x + s->x / MICK_PX, v = y + s->y / MICK_PX, face = mick_face(m, s);
+	int u = x + s->x / MICK_PX, v = y + s->y / MICK_PX, face = mick_face(m, s), pal = colour(m, s);
 	bool walks = s->way == WAY_PRESENT && s->leg < s->legs;
 	cafe_blob(u, v);
 	mick_prop_behind(m, s, u, v);
-	if (s->way == WAY_SEAT) mick_navi(face, 0, 4, 0, u, v - SEATED_UP);
-	else mick_navi(face, 0, walks ? 8 + s->face : 4, s->step / (5 * MICK_PX), u, v);
+	if (s->way == WAY_SEAT) mick_navi(face, pal, 4, 0, u, v - SEATED_UP);
+	else mick_navi(face, pal, walks ? 8 + s->face : 4, s->step / (5 * MICK_PX), u, v);
 	mick_prop_before(m, s, u, v);
 }
 
@@ -181,7 +184,7 @@ MickPoint mick_look_from(const MickRoom *m, const MickShy *s) {
 	int u = s->x / MICK_PX, v = s->y / MICK_PX - 22;
 	if (s->doing == SHY_HIDING && s->spot < MICK_SPOTS) {
 		int out = mick_out(s);
-		if (out <= 4) v = m->spot[s->spot].at.y - mick_thing_top(m->spot[s->spot].thing) - 4;
+		if (out <= 4) v = mick_eyes_at(s);
 		u += s->side * out;
 	} else if (s->doing == SHY_HIDING && s->way == WAY_SEAT) v -= SEATED_UP;
 	return (MickPoint){ (int16_t)u, (int16_t)v };
@@ -207,7 +210,8 @@ static void glance(const MickRoom *m, const MickShy *s, int x, int y) {
 	int u = x + from.x, v = y + from.y, how = lids(m, s, dark), turn = (s->nerve - MICK_LOOK) / 80;
 	int px = m->x > s->x + 20 * MICK_PX ? 1 : m->x < s->x - 20 * MICK_PX ? -1 : 0, py = !dark && m->y / MICK_PX > s->y / MICK_PX + 12;
 	if (s->doing == SHY_RUNNING) {
-		eyes(u, v - (s->age < AIR ? hop(s->age) : s->age / 4 % 2), BIG, 0, 0);
+		if (s->sneaks) eyes(u, v - s->age / 13 % 2, ROUND, px, py);
+		else eyes(u, v - (s->age < AIR ? hop(s->age) : s->age / 4 % 2), BIG, 0, 0);
 		return;
 	}
 	if (s->nerve > MICK_LOOK && s->nerve < MICK_TOE && turn < 2) px = turn ? 1 : -1;
@@ -229,8 +233,10 @@ void mick_eyes(const MickRoom *m, int x, int y) {
 		if (s->doing > SHY_RUNNING) continue;
 		glance(m, s, x, y);
 		mick_prop_over(m, s, u, v);
-		if (s->doing == SHY_RUNNING && s->age >= AIR) puff(u, v, s->age - AIR);
-		if (s->doing == SHY_RUNNING) alarmed(u + 12, v - 34, s->age);
+		if (s->doing == SHY_RUNNING && !s->sneaks) {
+			puff(u, v, s->age - AIR);
+			alarmed(u + 12, v - 34, s->age);
+		}
 		if (s->doing == SHY_HIDING && s->clue == CLUE_SNEEZE && s->left) puff(u + s->side * 16, v - 14, 60 - s->left);
 	}
 	if (!m->over || mick_pool(m) || mick_won(m)) return;
@@ -272,8 +278,8 @@ void mick_front(const MickRoom *m, int x, int y) {
 	int won = mick_won(m), side = m->sneezed && m->tick - m->sneezed < 50 ? -1 : 0;
 	for (int i = 0, seat = 0; i < PATROL_PASSENGERS && seat < m->homes; ++i) {
 		if (!duty_home(i)) continue;
-		int u = guest_x(seat);
-		mick_sit(patrol_passenger_face(i), 0, turned(heard(m, u)), x + u, y + MICK_FRONT, won ? cafe_cheer(won + 7 * ++seat) : 0);
+		int u = guest_x(seat), face = patrol_passenger_face(i);
+		mick_sit(face, cafe_field_palette(face), turned(heard(m, u)), x + u, y + MICK_FRONT, won ? cafe_cheer(won + 7 * ++seat) : 0);
 		if (!won) ++seat;
 	}
 	mick_sit(FACE_MICK_NAVI, cafe_field_palette(FACE_MICK_NAVI), 4, x + MICK_NAVI_X, y + MICK_FRONT, won ? cafe_cheer(won + 3) : side ? 2 : 0);

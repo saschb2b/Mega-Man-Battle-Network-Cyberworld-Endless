@@ -6,26 +6,27 @@
 #include <string.h>
 
 #include "cafe_game.h"
+#include "chatbox.h"
 #include "gfx.h"
 #include "pet_look.h"
 #include "platform.h"
+#include "text.h"
 
-/* BN6's objects (sprite list 7) that are about as big as a Navi. The
- * tallest five come first (duty_mick_room.c). */
-static const struct { uint8_t sprite, top, half; int8_t down; } things[MICK_SPOTS] = {
-	{ 0x0C, 41, 23, 0 },    /* a steel crate */
-	{ 0x2B, 38, 15, -4 },   /* a cup that says WELCOME */
-	{ 0x5C, 44, 15, 0 },    /* a computer */
-	{ 0x7F, 37, 18, 0 },    /* a teddy bear */
-	{ 0x7E, 38, 20, 0 },    /* a shogi piece */
-	{ 0x1B, 25, 16, 0 },    /* a blue chest */
-	{ 0x3D, 32, 16, 0 },    /* a capsule */
-	{ 0x80, 27, 19, 0 },    /* a rubber duck */
-	{ 0x75, 32, 14, 0 },    /* a little robot */
+/* BN6's objects (sprite list 7) that are about as big as a Navi. How tall
+ * they are is part of the rules (duty_mick_room.c), the tallest five first. */
+static const struct { uint8_t sprite, half; int8_t down; } things[MICK_SPOTS] = {
+	{ 0x0C, 23, 0 },    /* a steel crate */
+	{ 0x2B, 15, -4 },   /* a cup that says WELCOME */
+	{ 0x5C, 15, 0 },    /* a computer */
+	{ 0x7F, 18, 0 },    /* a teddy bear */
+	{ 0x7E, 20, 0 },    /* a shogi piece */
+	{ 0x1B, 16, 0 },    /* a blue chest */
+	{ 0x3D, 16, 0 },    /* a capsule */
+	{ 0x80, 19, 0 },    /* a rubber duck */
+	{ 0x75, 14, 0 },    /* a little robot */
 };
 enum { PARCEL = 0x1B, STOOL = 0x5E, PARCEL_TOP = 25 };
 
-int mick_thing_top(int thing) { return things[thing].top - things[thing].down; }
 int mick_thing_half(int thing) { return things[thing].half; }
 
 static void object(int sprite, int x, int y, int tick) {
@@ -241,7 +242,7 @@ static void cell(int color, int x, int y, int size) {
 }
 
 void mick_program(int i, int x, int y) {
-	enum { CELL = 3 };
+	enum { CELL = 4 };
 	NaviShape s;
 	int l = 7, t = 7, r = -1, b = -1;
 	if (!mick_prize(i, &s)) return;
@@ -273,17 +274,40 @@ static int beside_eyes(const MickRoom *m, int u, int v, int half) {
 	return v;
 }
 
-/* One line at a time, over whoever says it. Mick whispers over all of it. */
+/* Out loud, in the chat box's own letters: a tail down to whoever says it
+ * at `who`, or to the left where that is -1 */
+static void aloud(const char *s, int age, int who, int l, int top) {
+	enum { TALL = 18, ROOM = 7 };
+	int w = chatbox_text_width(s) + 2 * ROOM, pop = age < 3 ? 3 - age : 0;
+	if (who >= 0) l = SDL_max(P.core_x + 2, SDL_min(who - w / 2, P.core_x + 238 - w));
+	chatbox_bubble(l, top + pop, w, TALL - 2 * pop);
+	if (who < 0) chatbox_tail(l - 3, top + TALL / 2, true);
+	else chatbox_tail(SDL_max(l + 3, SDL_min(who - 3, l + w - 10)), top + TALL - 1, false);
+	if (!pop) chatbox_text(l + ROOM, top + 2, s, age * 3 / 2);
+}
+
+/* Mick leans into the picture, whispers, and is gone again. */
+static void whisper(const char *s, int age, int left, int tick, int x, int y) {
+	enum { LEAN = 7, WIDE = 48, TALL = 56 };
+	int in = SDL_min(SDL_min(age, left), LEAN);
+	cafe_call(FACE_MICK, x + WIDE / 2 - (LEAN - in) * WIDE / LEAN, y + TALL / 2, tick);
+	if (in == LEAN) aloud(s, age - LEAN, -1, x + WIDE + 5, y + 4);
+}
+
+/* One line at a time. In the light they talk, in the dark it's a cry or a
+ * whisper over whoever it comes from. */
 void mick_words_draw(const MickRoom *m, int x, int y) {
 	const char *s = mick_line(m);
+	int age = m->tick - m->said;
 	if (!s) return;
-	if (m->who < 0) { cafe_caption(x + 120, y + 5, s, true); return; }
+	if (m->who < 0) { whisper(s, age, mick_say_lasts(m->say) - age, m->tick, x, y); return; }
 	const MickShy *t = &m->shy[m->who];
 	int u = t->x / MICK_PX, v = t->y / MICK_PX - 44, half = look_caps_width(s) / 2 + 3;
+	if (t->doing == SHY_SAFE || t->doing == SHY_LEAVING) v -= 9;   /* (over what they hold up) */
+	if (t->doing >= SHY_SAFE) { aloud(s, age, x + u, 0, y + SDL_max(v - 14, 2)); return; }
 	if (t->doing == SHY_HIDING && t->spot < MICK_SPOTS) v = m->spot[t->spot].at.y - mick_thing_top(m->spot[t->spot].thing) - 17;
 	if (t->way == WAY_HEEL && t->doing == SHY_HIDING) v = m->spot[t->spot].at.y - 8;
 	if (t->way == WAY_SEAT && t->doing == SHY_HIDING) v -= 13;
-	if (t->doing == SHY_SAFE || t->doing == SHY_LEAVING) v -= 9;   /* (over what they hold up) */
 	if (t->way == WAY_SIGN && m->lift) v -= 14;
 	u = SDL_max(half, SDL_min(u, 240 - half));
 	cafe_caption(x + u, y + SDL_max(beside_eyes(m, u, v, half), 5), s, false);

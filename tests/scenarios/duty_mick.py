@@ -35,7 +35,7 @@ MANY = {
     'three': dict(
         GUARDS="Wait beside three of them until they come out. Quit before the thanks, CONTINUE and take one of three programs, once.",
         START=dive(1), STEPS=MEET + [('keep', GEAR), WALK, ROWS] + LIGHT + ALL + [
-            ('expect', 'dutytimes=1 last 1 news 1'), ('expect', 'mick~played 1 came 3 met 1 here 3'), ('same', GEAR),
+            ('expect', 'dutytimes=1 last 1 news 1'), ('expect', 'mick~played 1 came 3 met 1 here 3 guest 1'), ('same', GEAR),
         ] + PICK + CONTINUE + PICK + [
             ('expect', 'dutytimes=1 last 1 news 1'), ('expect', 'mick~here 3'), ('same', GEAR),
         ] + TAKE + [('moved', 'programs', 1), ('same', 'hp zenny bugfrags folder chips')] + SAVE + [('keep', GEAR)] + CONTINUE + [
@@ -48,10 +48,24 @@ MANY = {
             ('until', 'shy1~hiding', 240), ('do', 'hold UP 14; hold LEFT 6'), ('until', 'search~out 1 of 3', 1100),
             ('expect', 'shy1~ran 1'),
         ]),
+    'not-in-their-eyes': dict(
+        GUARDS="The light on somebody's eyes, over the top of their thing and well off the floor, is right in their face as well.",
+        START=dive(1), STEPS=MEET + [WALK, ROWS] + LIGHT + [
+            ('do', 'hold LEFT 30; wait 20; hold UP 56; wait 14'), ('expect', 'shy0~ran 0'), ('do', 'hold LEFT 24'),
+            ('until', 'shy0~running', 60), ('expect', 'shy0~ran 1'), ('expect', 'shy0~nerve 0 '), ('expect', 'shy1~ran 0'),
+        ]),
+    'later': dict(
+        GUARDS="On a later dive one of them hides like somebody else, in the dark they change places on tiptoe, and the lamp is out sooner.",
+        START=dive(1), STEPS=MEET + [WALK, ROWS] + LIGHT + ALL + [
+            ('expect', 'mick~played 1 came 3 met 1'), ('restart', dive(1, 3)),
+        ] + MEET + [WALK, ROWS] + LIGHT + [
+            ('expect', 'shy0~way 12 '), ('expect', 'shy1!~way 12 '), ('until', 'shy0~sneaking|shy1~sneaking|shy2~sneaking', 1500),
+            ('until', 'dutystage=0', 2700), ('expect', 'dutytimes=1 last 2 news 2'),
+        ]),
     'nobody': dict(
         GUARDS="Leave the light where it is for the whole song. Nobody comes out, and what he sat on is still something.",
         START=dive(1), STEPS=MEET + [('keep', GEAR), WALK, ROWS] + LIGHT + [
-            OVER, ('expect', 'dutytimes=0 last 2 news 2'), ('expect', 'mick~came 0 met 0 here 0'),
+            OVER, ('expect', 'dutytimes=0 last 2 news 2'), ('expect', 'mick~came 0 met 0 here 0 guest 0'),
         ] + CONTINUE + [
             ('repeat', 'press A; wait 70', 'patrol~away', 20), FREE, ('moved', 'bugfrags', 1), ('same', 'hp zenny folder chips programs'),
         ]),

@@ -5,8 +5,10 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "duty.h"
+#include "text.h"
 
 /* ---- in the dark ---- */
 
@@ -27,14 +29,30 @@ static const char *sight(const MickRoom *m) {
 
 /* "...Hi.", each in their own way */
 static const char *hello(const MickRoom *m) {
-	static const char *const says[MICK_WAYS] = {
+	static const char *const says[MICK_WAYS] = {   /* (but the shy ones) */
 		[WAY_SIGN] = "You can READ!?", [WAY_ASLEEP] = "*yawn* ...Morning?", [WAY_PRESENT] = "It's for you!", [WAY_MAP] = "You're not on my map!",
 		[WAY_GONE] = "...You came back?", [WAY_SEAT] = "Thought you'd never ask!", [WAY_PHOTO] = "Say cheese!", [WAY_MORE] = "OK! You got me!",
 		[WAY_BROTHERS] = "Both of us!", [WAY_SINGER] = "La la... Hi!", [WAY_HEEL] = "*huff* ...OK.", [WAY_GUIDE] = "Tips are welcome!"
 	};
-	if (m->who >= MICK_WANTED - 1) return says[m->tonight % WAY_SHY];
-	return m->who ? "...Is it safe?" : "...Hi.";
+	const char *own = says[m->shy[m->who].way];
+	return own ? own : m->who ? "...Is it safe?" : "...Hi.";
 }
+
+/* On the way home at last, and it's the wrong way */
+static const char *const off_home[PATROL_PASSENGERS][2] = {
+	{ "My sign says this way!", "...Wrong sign!" },
+	{ "*yawn* Home... to bed...", "...Bed's THAT way!" },
+	{ "Express delivery!", "...Wrong address!" },
+	{ "I know the way now!", "...Upside down again!" },
+	{ "It can't be far!", "...It IS far!" },
+	{ "Home! To my sofa!", "...It's THAT way!" },
+	{ "One more picture!", "...Better light there!" },
+	{ "OK! Home this time!", "...Just one more look!" },
+	{ "This way,bro!", "No,THAT way,bro!" },
+	{ "La la! Off I go!", "...Wrong exit! La la!" },
+	{ "Heh! I'm not lost!", "...I was TESTING you!" },
+	{ "And here's the exit!", "...Our scenic route!" },
+};
 
 const char *mick_line(const MickRoom *m) {
 	static const char *const call[MICK_WAYS] = {
@@ -48,8 +66,8 @@ const char *mick_line(const MickRoom *m) {
 	case SAY_ROAR: return "GRAAAH!!";
 	case SAY_LAUGH: return "Heh heh heh!";
 	case SAY_ACHOO: return m->who < 0 ? "ACHOO!! ...Sorry." : "ACHOO!";
-	case SAY_THIS_WAY: return "I know the way home!";
-	case SAY_THAT_WAY: return "...It's THAT way!";
+	case SAY_THIS_WAY: return off_home[m->tonight % PATROL_PASSENGERS][0];
+	case SAY_THAT_WAY: return off_home[m->tonight % PATROL_PASSENGERS][1];
 	case SAY_NOT_AT: return "Shh! Not AT them!";
 	case SAY_HOLD: return "Hold still...";
 	case SAY_SLOWLY: return "Sloooowly...";
@@ -65,10 +83,13 @@ static const char *greeting(int times, int last, bool along) {
 	static const char *const well[] = {
 		"Shh... You again. They asked for you.|@M Really!?|...Then they went and hid."
 		"|@K Three of them! I'm NOT looking!",
+		"@K They're teaching each other how to HIDE!|...And he read comics by our light."
+		"|@M How much is left?|@K ENOUGH!|...Three of them.",
+		"@M How many today?|Three. One just sneezed.|@K That was me!|...Three.",
 		"@K I've been sitting here an HOUR!|He just got here.|@K ...It FELT like an hour!"
-		"|Three of them. The light's yours.",
-		"@M How many today?|Three. One just sneezed.|@K That was me!|...Three."
+		"|Three of them. The light's yours."
 	};
+	enum { WELL = sizeof well / sizeof *well };
 	if (!times)
 		return "Shh...! Three of them went in there.|@M Should I call them?"
 		       "|@K NO!! Dr.Hikari tried that! That's WHY they're hiding!"
@@ -78,7 +99,7 @@ static const char *greeting(int times, int last, bool along) {
 		return "Three more. They've heard of you.|@M Good things?|@K They heard your light's REALLY bright!"
 		       "|...Beside them. Not at them.";
 	if (along && times == 1) return "@K Your box is still here!|@M You kept it?|...Somebody was in it.|@K Three of them this time! Shh!";
-	return well[times % 3];
+	return well[times % WELL];
 }
 
 const char *mick_ask(bool again, int times, int last, bool along, bool gift) {
@@ -86,6 +107,19 @@ const char *mick_ask(bool again, int times, int last, bool along, bool gift) {
 	if (again) return "They're still in there. All three.|@K I haven't looked ONCE!";
 	snprintf(line, sizeof line, "%s%s", greeting(times, last, along),
 		gift ? "|They'll have something for you. So does Mr.Prog.|@K You only get ONE!" : "");
+	return line;
+}
+
+/* @N is whoever came out: tonight's Navi, in the face GutsMan will find */
+static const char *with_face(const char *s, int face) {
+	static const struct { int face; char mark; } marks[] = {
+		{ FACE_NAVI_ROSE, '2' }, { FACE_NAVI_BROWN, '3' }, { FACE_TECH, '4' }, { FACE_TECH_GOLD, '5' }, { FACE_HEEL, 'H' }
+	};
+	static char line[512];
+	char mark = '1';
+	for (unsigned i = 0; i < sizeof marks / sizeof *marks; ++i) if (marks[i].face == face) mark = marks[i].mark;
+	snprintf(line, sizeof line, "%s", s);
+	for (char *c = line; (c = strstr(c, "@N")); ) c[1] = mark;
 	return line;
 }
 
@@ -110,23 +144,23 @@ const char *mick_tell(int out, int tonight, bool met, bool back) {
 	if (back) return out ? "They left this with me.|They were too shy to wait." : "...They're still not looking at you.";
 	if (!out) return "@M Nobody came out...|@K They looked at you,though!|Three times. I counted.";
 	const char *left = out == 1 ? "Two of them are still in there.|@K I'll sit here! I've got ALL day!" : "One of them's still in there.|@K I'll sit here! I've got ALL day!";
-	snprintf(line, sizeof line, "%s%s", met ? farewell[tonight % PATROL_PASSENGERS] : left,
+	snprintf(line, sizeof line, "%s%s", met ? with_face(farewell[tonight % PATROL_PASSENGERS], patrol_passenger_face(tonight)) : left,
 		out == 1 ? "|...This was in the light. It's yours." : "|They put these in the light.|...Take one. They're watching.");
 	return line;
 }
 
-const char *mick_bye(int times) {
+const char *mick_bye(int times, int face) {
 	static const char *const bye[] = {
 		"@K I'm off to find more of them!|He means he'll sit down somewhere.|@K SAME thing!",
-		"@N ...Bye,MegaMan! Don't look!|@M I'm not looking!|@K He's SMILING! ...I mean,I didn't look!",
+		"@N ...Bye,MegaMan! Don't look!|@M I'm not looking!|@K That was a SMILE! ...I mean,I didn't look!",
 		"We'll stay a while.|@K And not look!|...And not talk.|@K RIGHT!!"
 	};
-	return bye[times % 3];
+	return with_face(bye[times % 3], face);
 }
 
 /* Nothing to choose: nobody came, or he has had the other present */
-const char *mick_small(int out, bool before) {
-	if (out) return before ? "Mr.Prog gave you something already?|@K Then you get what was under the crate!" : "@N Thanks... for not looking.";
+const char *mick_small(int out, bool before, int face) {
+	if (out) return before ? "Mr.Prog gave you something already?|@K Then you get what was under the crate!" : with_face("@N Thanks... for not looking.", face);
 	return before ? "They know you now. Next time.|@K Look what I sat on!" : "...I saw a toe. That's a start.";
 }
 
