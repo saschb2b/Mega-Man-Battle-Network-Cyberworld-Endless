@@ -4,7 +4,6 @@
  * the tile shows. */
 #include "panels.h"
 
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -183,17 +182,7 @@ static void views(const TileBook *books, int nbooks, const TileGrid *g, Laid *d)
 
 /* The panels a map shows and their shapes; false without memory. */
 static bool laid_open(Laid *d, const TileBook *books, int nbooks, const TileGrid *g, TileFloor floor, const void *ctx) {
-	int phase, A, B, A1 = INT_MIN, B1 = INT_MIN;
-	d->A0 = d->B0 = INT_MAX;
-	for (int k = 0; k < 4; ++k) {   /* the map's corners reach furthest */
-		tile_class(g, k & 1 ? g->tw - 1 : 0, k & 2 ? g->th - 1 : 0, &phase, &A, &B);
-		if (A < d->A0) d->A0 = A;
-		if (B < d->B0) d->B0 = B;
-		if (A > A1) A1 = A;
-		if (B > B1) B1 = B;
-	}
-	d->w = A1 + 1 - d->A0;
-	d->h = B1 + 1 - d->B0;
+	tl_panels_box(g, 0, &d->A0, &d->B0, &d->w, &d->h);
 	size_t n = (size_t)d->w * d->h;
 	d->shape = malloc(n * sizeof *d->shape);
 	d->book = malloc(n);
@@ -933,7 +922,7 @@ static void inset_pads(Laid *d, int nbooks) {
 /* (dev) Tile (tx, ty) as laid, for CYBERWORLD_TILE_AT (docs/devtools/tile-test.md). */
 static void print_laid(const TileBook *books, const Laid *d, int tx, int ty, size_t i, uint32_t from, const PanelTile *t) {
 	uint32_t shape = t == &nothing ? 0 : books[from >> 16].panels.panel[from & 0xFFFF].shape;
-	fprintf(stderr, "tile %d,%d laid: panel %zu (shape %08x) from book %u panel %u (shape %08x)%s e0 %04x e1 %04x\n", tx, ty, i, d->shape[i],
+	fprintf(stderr, "tile %d,%d laid: panel %zu (shape %08x) from book %u panel %u (shape %08x)%s e0 %04x e1 %04x\n", d->g->x0 + tx, d->g->y0 + ty, i, d->shape[i],
 		from >> 16, from & 0xFFFF, shape, d->pieced[i] >= 0 ? " in pieces" : "", t->e0, t->e1);
 }
 
@@ -986,7 +975,7 @@ int panels_lay(const TileBook *books, int nbooks, const TileSeams *seams, const 
 			const PanelTile *t = laid_tile(books, g, &d, tx, ty, &i, &from);
 			if (!t) continue;
 			size_t at = (size_t)ty * g->tw + tx;
-			if (tiles_measure && tl_tile_debug(tx, ty)) print_laid(books, &d, tx, ty, i, from, t);
+			if (tiles_measure && tl_tile_debug(g, tx, ty)) print_laid(books, &d, tx, ty, i, from, t);
 			pick[at] = (TilePick){ t->e0, t->e1, t->mask ? t->e0 : SEAM_VOID, t->mask, t->side };
 			++tiles;
 		}

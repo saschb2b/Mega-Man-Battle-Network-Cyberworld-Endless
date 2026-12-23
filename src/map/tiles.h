@@ -131,6 +131,7 @@ typedef struct {
 	bool square_pads;  /* framed squares (TILES_SQUARE_PADS), with straight walkways under their upper rims */
 	bool undernet;     /* the pixel test allows clamps above platform rims and pins beside their corners */
 	const struct Circuit *circuit;   /* SciLab Area only, its straight runs before stacking */
+	int x0, y0;        /* where its first tile lies on the map, a stretch of which it is (tilemap.c) */
 } TileGrid;
 
 /* TileGrid.rules: an end's panels lend a panel that is no end nothing; a
@@ -388,10 +389,13 @@ bool tiles_pick(const TileBook *books, int nbooks, const TileGrid *g, int tx, in
  * in tile (tx, ty): whether fa shows in front. A floor's top in front of the
  * other's side faces; where only faces meet, the floor lower on screen. */
 bool tiles_in_front(const TileGrid *g, int tx, int ty, TileFloor fa, const void *ca, TileFloor fb, const void *cb);
-/* From here to tiles_keep_end the tiles' pixel tests are kept, by the
- * panels each looks at (tiles_look.c), and while `picking` a map's tiles
- * how plain each pair's middle looks: its books must not change meanwhile. */
+/* From here to its tiles_keep_end (one may lie inside another) the tiles'
+ * pixel tests are kept, by the panels each looks at (tiles_look.c), and
+ * while `picking` how plain each pair's middle looks and a tile's nearest
+ * pairs, of these books, which must not change meanwhile, on such a grid
+ * (tiles_best.c). */
 void tiles_keep_begin(bool picking);
+void tiles_keep_books(const TileBook *books, int nbooks, const TileGrid *g);
 void tiles_keep_end(void);
 /* A panel's neighbourhood: its 3 x 3 panels' floors (bit k: panel
  * (A + k % 3 - 1, B + k / 3 - 1)) and whether it lies on a pad. */

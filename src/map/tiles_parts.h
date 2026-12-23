@@ -81,6 +81,17 @@ static inline void tl_pixel_place(const TileGrid *g, int px, int py, int *a, int
 	*a = u2 - 2 * v2 - 4 * g->ex;
 	*b = u2 + 2 * v2 - 4 * g->ey;
 }
+/* How a grid's tiles lie among its panels, dv aside: tiles step by four
+ * units of the panels' lattice, so a map's all lie by the same remainder.
+ * Tiles of one phase show the same of their panels on every grid with the
+ * same lie and dv. */
+static inline int tl_lie(const TileGrid *g) {
+	int x = -2 - 2 * g->tw - g->ex, y = 2 - 2 * g->tw - g->ey;
+	return (x & 3) << 2 | (y & 3);
+}
+/* The panels a grid's tiles lie in, w x h from (*A0, *B0), and `past` more
+ * on every side. */
+void tl_panels_box(const TileGrid *g, int past, int *A0, int *B0, int *w, int *h);
 /* v / 2^n rounded down (a call to divide, a few per pixel, was a tenth of
  * learning an area on a PSP) */
 static inline int tl_floor_shift(int v, int n) { return v >> n; }
@@ -154,12 +165,14 @@ typedef struct { TileFloor floor; const void *ctx; unsigned oa, ob; bool pad, si
  * near it came (-1: none fits) and how far off it was seen (TILE_EXACT ...).
  * With `seams` it also meets the tiles beside it. */
 const TileCand *tl_best(const TileAt *at, const TileSeams *seams, const TileShown *shown, int *dist, int *off);
-/* From here on a map's tiles are picked, and what they share is kept */
+/* From here on tiles are picked, and what those of the same books on the
+ * same lattice share is kept (tl_best_books: of these books and grid now) */
 void tl_best_begin(void);
+void tl_best_books(const TileBook *books, int nbooks, const TileGrid *g);
 void tl_best_end(void);
 
-/* (dev) Whether tile (tx, ty) is one CYBERWORLD_TILE_AT names, "x,y;x,y": its picks and its laid panel printed */
-bool tl_tile_debug(int tx, int ty);
+/* (dev) Whether grid g's tile (tx, ty) is one CYBERWORLD_TILE_AT names, "x,y;x,y" on the whole map: its picks and its laid panel printed */
+bool tl_tile_debug(const TileGrid *g, int tx, int ty);
 int tl_first_class(const TileBook *b, uint32_t key);
 int tl_first_of(const TileBook *b, uint32_t key);
 

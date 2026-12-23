@@ -911,9 +911,9 @@ static int wire_floor(int a, int b, const void *ctx) {
  * rim belongs to the circuit above. The whole run must then stay put. */
 static void test_wire(bool flip) {
 	enum { W = 144, H = 88, N = W * H };
-	static uint16_t source[N], map[2 * N];
+	static uint16_t source[N];
 	static uint8_t pixels[64 * N];
-	static TilePick pick[N];
+	static TilePick pick[N], was[N];
 	AreaSrc a = { .rom = 1 + XROM_BN5_DS_US, .group = 0x90, .number = 5, .tw = W, .th = H,
 		.ex = 20, .ey = 12, .tile = { source }, .idx0 = pixels };
 	a.colors[1] = 0xFFFFFFFFu;
@@ -925,15 +925,16 @@ static void test_wire(bool flip) {
 	TileGrid g = { .tw = W, .th = H, .ex = 20, .ey = 12, .circuit = c };
 	int d = flip ? -1 : 1, wire = (H / 2 - 5) * W + W / 2 + 8 + (flip ? -4 : 3);
 	memset(pick, 0, sizeof pick);
-	for (int i = 0; i < 2 * N; ++i) map[i] = 99;
+	for (int i = 0; i < N; ++i) pick[i].e0 = pick[i].e1 = 99;
 	pick[wire].mask = 1;
-	circuit_fit(&g, wire_floor, &flip, pick, map);
-	for (int i = 0; i < 2 * N; ++i) assert(map[i] == 99);
+	memcpy(was, pick, sizeof pick);
+	circuit_fit(&g, wire_floor, &flip, pick);
+	assert(!memcmp(was, pick, sizeof pick));
 	pick[wire].mask = 0;
-	circuit_fit(&g, wire_floor, &flip, pick, map);
+	circuit_fit(&g, wire_floor, &flip, pick);
 	for (int k = 0; k < 3; ++k) {
-		assert(map[wire + k * d] == (flip ? 0x414 : 0x14) + k);
-		assert(!map[wire + k * d + N]);
+		assert(pick[wire + k * d].e0 == (flip ? 0x414 : 0x14) + k);
+		assert(!pick[wire + k * d].e1);
 	}
 	free(c);
 	source[27 * W + 84] = 0;

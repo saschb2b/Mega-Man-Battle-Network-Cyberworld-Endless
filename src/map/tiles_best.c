@@ -164,13 +164,17 @@ typedef struct { uint8_t n, open, k[COL_MAX], part[COL_MAX]; } PixCol;
  * quarter of a map's pick). */
 typedef struct { int n; PixCol col[64]; uint8_t count[64]; } Columns;
 
-/* (the same for every tile of a phase in a map: kept per phase) */
+/* (the same for every tile of a phase on a lattice: kept per phase) */
 static const Columns *columns(const TileGrid *g, int tx, int ty) {
 	static Columns cache[64];
 	static uint64_t have;
-	static TileGrid of;
-	if (g->tw != of.tw || g->th != of.th || g->ex != of.ex || g->ey != of.ey || g->dv != of.dv || g->face != of.face || g->hang != of.hang) {
-		of = *g;
+	static struct { int lie, dv, face, hang; } of;
+	int lie = tl_lie(g);
+	if (lie != of.lie || g->dv != of.dv || g->face != of.face || g->hang != of.hang) {
+		of.lie = lie;
+		of.dv = g->dv;
+		of.face = g->face;
+		of.hang = g->hang;
 		have = 0;
 	}
 	int phase, A, B;
@@ -700,9 +704,9 @@ static const TileCand *weigh_all(Want *w, const TileSeams *seams, const TileNeig
 				if (!can_win(m, d, pic, fit_d, shows_d, any_score)) continue;
 				int u = unplain_there(w, b, c, false);
 				if (seams) d += tiles_trouble(seams, tl_look_of(c), c->mask, c->side, n);
-				if (tiles_measure && tl_tile_debug(w->tx, w->ty))
+				if (tiles_measure && tl_tile_debug(w->g, w->tx, w->ty))
 					fprintf(stderr, "tile %d,%d phase %d ours a %03x b %03x: book %d e0 %04x e1 %04x count %u pad %d other %d key a %03x b %03x: d %d (picture %d) misses %d unplain %d of %d\n",
-						w->tx, w->ty, w->phase, w->oa, w->ob, k, c->e0, c->e1, c->count, c->pad, c->other, KEY_A(key), KEY_B(key), d, pic, m, u, w->allowed);
+						w->g->x0 + w->tx, w->g->y0 + w->ty, w->phase, w->oa, w->ob, k, c->e0, c->e1, c->count, c->pad, c->other, KEY_A(key), KEY_B(key), d, pic, m, u, w->allowed);
 				/* (as before() has them; the other floor's edge coming along
 				 * where only one is costs its pixels) */
 				if (m <= SLACK && u <= w->allowed && (d < fit_d || (d == fit_d && k == fit_k && c->count > fit->count))) { fit = c; fit_d = d; fit_k = k; fit_p = pic; }
@@ -729,7 +733,7 @@ const TileCand *tl_best(const TileAt *at, const TileSeams *seams, const TileShow
 		.oa = shown->oa, .ob = shown->ob, .pad = shown->pad, .single = shown->single };
 	want(&w, shown->floor, shown->ctx);
 	Fit best;
-	if ((tiles_measure && tl_tile_debug(w.tx, w.ty)) || !pick_ranked(&w, seams, at->n, &best)) return weigh_all(&w, seams, at->n, dist, off);
+	if ((tiles_measure && tl_tile_debug(w.g, w.tx, w.ty)) || !pick_ranked(&w, seams, at->n, &best)) return weigh_all(&w, seams, at->n, dist, off);
 	*dist = best.d;
 	*off = tiles_measure ? off_by(w.oa, w.ob, best.pair, best.pic) : TILE_EXACT;
 	return best.pair;
@@ -738,6 +742,18 @@ const TileCand *tl_best(const TileAt *at, const TileSeams *seams, const TileShow
 void tl_best_begin(void) {
 	plain_memo = calloc(MEMO_SIZE, sizeof *plain_memo);
 	ranks = calloc(RANKS, sizeof *ranks);   /* (none: each tile's pairs weighed afresh) */
+}
+
+void tl_best_books(const TileBook *books, int nbooks, const TileGrid *g) {
+	/* (all of the grid a tile's pairs are ranked by) */
+	static struct { const TileBook *books; int nbooks, lie, dv, face, hang; bool gaps_apart, single, rimmed, undernet; } of;
+	int lie = tl_lie(g);
+	if (known.group && books == of.books && nbooks == of.nbooks && lie == of.lie && g->dv == of.dv && g->face == of.face && g->hang == of.hang &&
+		g->gaps_apart == of.gaps_apart && g->single == of.single && g->rimmed == of.rimmed && g->undernet == of.undernet) return;
+	of.books = books; of.nbooks = nbooks; of.lie = lie; of.dv = g->dv; of.face = g->face; of.hang = g->hang;
+	of.gaps_apart = g->gaps_apart; of.single = g->single; of.rimmed = g->rimmed; of.undernet = g->undernet;
+	known_free();
+	if (ranks) memset(ranks, 0, RANKS * sizeof *ranks);
 }
 
 void tl_best_end(void) {

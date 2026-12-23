@@ -132,7 +132,7 @@ static void view_make(View *v, const TileGrid *g, int tx, int ty) {
 		for (int x = -OUT; x < 8 + OUT && v->n <= VIEW_PANELS; ++x) view_add(v, &r, x, -up, up);
 }
 
-/* The views of one grid's phases, each made as it is first asked for, and
+/* The views of one lattice's phases, each made as it is first asked for, and
  * the tests kept of its tiles, by the panels of their view: two bits each,
  * from the lowest, then the phase and the material whose middle is asked. */
 typedef struct { uint64_t panels, must, never, deep; int16_t face, hang, side; } Kept;
@@ -141,16 +141,19 @@ typedef struct { uint64_t panels, must, never, deep; int16_t face, hang, side; }
 static struct {
 	View view[64];
 	uint64_t have;
-	int tw, th, ex, ey, dv;
+	int lie, dv;
 	bool undernet;
 	Kept *slot;
+	int begun;   /* how many tiles_keep_begin are open */
 } look;
 
 /* The view of tile (tx, ty), or NULL where its test is not kept. */
 static const View *view_of(const TileGrid *g, int tx, int ty, int phase) {
 	if (!look.slot) return NULL;
-	if (g->tw != look.tw || g->th != look.th || g->ex != look.ex || g->ey != look.ey || g->dv != look.dv || g->undernet != look.undernet) {
-		look.tw = g->tw; look.th = g->th; look.ex = g->ex; look.ey = g->ey; look.dv = g->dv;
+	int lie = tl_lie(g);
+	if (lie != look.lie || g->dv != look.dv || g->undernet != look.undernet) {
+		look.lie = lie;
+		look.dv = g->dv;
 		look.undernet = g->undernet;
 		look.have = 0;
 		memset(look.slot, 0, KEPT * sizeof *look.slot);
@@ -164,16 +167,19 @@ static const View *view_of(const TileGrid *g, int tx, int ty, int phase) {
 }
 
 void tiles_keep_begin(bool picking) {
-	tiles_keep_end();
 	if (picking) tl_best_begin();
+	if (look.begun++) return;
 	look.slot = calloc(KEPT, sizeof *look.slot);   /* (none: each tile tested afresh) */
 	look.have = 0;
 }
 
+void tiles_keep_books(const TileBook *books, int nbooks, const TileGrid *g) { tl_best_books(books, nbooks, g); }
+
 void tiles_keep_end(void) {
+	tl_best_end();
+	if (--look.begun) return;
 	free(look.slot);
 	look.slot = NULL;
-	tl_best_end();
 }
 
 /* ---- the test ---- */

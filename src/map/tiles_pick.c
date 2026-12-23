@@ -9,13 +9,13 @@
 #include "tiles_parts.h"
 
 /* (dev) CYBERWORLD_TILE_AT "x,y;x,y": the tiles whose picks are printed */
-bool tl_tile_debug(int tx, int ty) {
+bool tl_tile_debug(const TileGrid *g, int tx, int ty) {
 	static const char *at;
 	static bool read;
 	if (!read) { read = true; at = getenv("CYBERWORLD_TILE_AT"); }
 	if (!at) return false;
 	char want[32];
-	snprintf(want, sizeof want, "%d,%d", tx, ty);
+	snprintf(want, sizeof want, "%d,%d", g->x0 + tx, g->y0 + ty);
 	for (const char *p = at; (p = strstr(p, want)); p += strlen(want))
 		if ((p == at || p[-1] == ';') && (p[strlen(want)] == ';' || !p[strlen(want)])) return true;
 	return false;

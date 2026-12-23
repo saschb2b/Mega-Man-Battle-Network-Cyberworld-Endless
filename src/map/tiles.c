@@ -16,6 +16,7 @@
  * a cell tiles_pick.c's. */
 #include "tiles.h"
 
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -280,6 +281,22 @@ void tile_class(const TileGrid *g, int tx, int ty, int *phase, int *A, int *B) {
 	*B = tl_floor_shift(Y - g->ey, 5);
 	int fx = X - g->ex - 32 * *A, fy = Y - g->ey - 32 * *B;
 	*phase = (fx / 4) * 8 + fy / 4;
+}
+
+void tl_panels_box(const TileGrid *g, int past, int *A0, int *B0, int *w, int *h) {
+	int phase, A, B, A1 = INT_MIN, B1 = INT_MIN;
+	*A0 = *B0 = INT_MAX;
+	for (int k = 0; k < 4; ++k) {   /* (its corners reach furthest) */
+		tile_class(g, k & 1 ? g->tw - 1 : 0, k & 2 ? g->th - 1 : 0, &phase, &A, &B);
+		if (A < *A0) *A0 = A;
+		if (B < *B0) *B0 = B;
+		if (A > A1) A1 = A;
+		if (B > B1) B1 = B;
+	}
+	*w = A1 - *A0 + 1 + 2 * past;
+	*h = B1 - *B0 + 1 + 2 * past;
+	*A0 -= past;
+	*B0 -= past;
 }
 
 /* The panels nearest a tile at `phase`: the centre and the two nearest
