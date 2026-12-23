@@ -207,6 +207,33 @@ static void made_chunk(void *ctx, const uint8_t *data, size_t n) {
 	*total += n;
 }
 
+/* Of a file whose chunks each hold their own number, those asked for */
+typedef struct { size_t at; int given, passed; } Picked;
+static void picked_chunk(void *ctx, const uint8_t *data, size_t n) {
+	Picked *p = ctx;
+	if (data) CHECK(data[0] == p->at / ROM_FILE_CHUNK && data[n - 1] == data[0], "a chunk picked at %zu is another's", p->at);
+	++*(data ? &p->given : &p->passed);
+	p->at += n;
+}
+
+static void test_picked(const char *path) {
+	static uint8_t all[3 * ROM_FILE_CHUNK + 5];
+	static const uint8_t wanted[4] = { 0, 1, 0, 1 }, none[1] = { 0 };
+	for (size_t i = 0; i < sizeof all; ++i) all[i] = (uint8_t)(i / ROM_FILE_CHUNK);
+	put_file(path, all, sizeof all);
+	Picked p = { 0, 0, 0 };
+	CHECK(rom_file_chunks(path, sizeof all, wanted, picked_chunk, &p) && p.at == sizeof all && p.given == 2 && p.passed == 2,
+		"a file's chunks picked: %d given, %d passed, %zu bytes", p.given, p.passed, p.at);
+	remove(path);
+	put_file(path, zip_deflated, sizeof zip_deflated);
+	char zip[640];
+	snprintf(zip, sizeof zip, "%s.zip", path);
+	rename(path, zip);
+	p = (Picked){ 0, 0, 0 };
+	CHECK(rom_file_chunks(zip, 4096, none, picked_chunk, &p) && p.at == 4096 && !p.given && p.passed == 1, "a deflated chunk nobody wants given");
+	remove(zip);
+}
+
 static void test_zips(void) {
 	char dir[512] = "", path[600];
 	if (!getcwd(dir, sizeof dir)) return;
@@ -220,8 +247,8 @@ static void test_zips(void) {
 	snprintf(path, sizeof path, "%s/game.ZIP", dir);
 	put_file(path, zip_deflated, sizeof zip_deflated);
 	size_t total = 0;
-	CHECK(rom_file_chunks(path, sizeof all, made_chunk, &total) && total == sizeof all, "deflated ROM streamed");
-	CHECK(!rom_file_chunks(path, sizeof all + 1, made_chunk, &total), "wrong member size refused");
+	CHECK(rom_file_chunks(path, sizeof all, NULL, made_chunk, &total) && total == sizeof all, "deflated ROM streamed");
+	CHECK(!rom_file_chunks(path, sizeof all + 1, NULL, made_chunk, &total), "wrong member size refused");
 	CHECK(rom_file_head(path, head, sizeof head) == 4096 && is_made(head, sizeof head),
 		"a deflated .gba's size and head, past a Mac's ._ file and a readme");
 	CHECK(rom_file_read(path, all, sizeof all) && is_made(all, sizeof all), "a deflated .gba read whole");
@@ -230,7 +257,7 @@ static void test_zips(void) {
 	snprintf(path, sizeof path, "%s/stored.zip", dir);
 	put_file(path, zip_stored, sizeof zip_stored);
 	total = 0;
-	CHECK(rom_file_chunks(path, 200, made_chunk, &total) && total == 200, "stored ROM streamed");
+	CHECK(rom_file_chunks(path, 200, NULL, made_chunk, &total) && total == 200, "stored ROM streamed");
 	CHECK(rom_file_head(path, head, sizeof head) == 200 && is_made(head, sizeof head), "a stored .gba's size and head");
 	CHECK(rom_file_read(path, all, 200) && is_made(all, 200) && !rom_file_read(path, all, 201), "a stored .gba read, and no further");
 	remove(path);
@@ -256,6 +283,8 @@ static void test_zips(void) {
 	CHECK(rom_file_head(path, head, sizeof head) == 300 && is_made(head, sizeof head) && rom_file_read(path, all, 300),
 		"a .gba read as it is");
 	remove(path);
+	snprintf(path, sizeof path, "%s/picked", dir);
+	test_picked(path);
 	snprintf(path, sizeof path, "%s/missing.zip", dir);
 	CHECK(rom_file_head(path, head, sizeof head) == ROM_FILE_BAD, "a missing file");
 	rmdir(dir);

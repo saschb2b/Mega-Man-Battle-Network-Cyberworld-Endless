@@ -8,7 +8,8 @@ ten for one, a ScrtData, and the golden gate that three of them open."""
 # (--dev last: a scenario adds its own switch to it, ",veteran")
 RUN = 'CYBERWORLD_STATE_POS=1 --scene emu'
 GATE = f'{RUN} --seed 13 --run-depth 7 --dev quiet'       # SpoutMan's gate; a veteran's record has deleted him twice
-VAULT = f'{RUN} --seed 8 --run-depth 4 --dev quiet'       # a collector's vault; library=1 fills the Library
+# (a firestorm's cube stands beside the vault: that layer without its game)
+VAULT = f'{RUN} --seed 8 --run-depth 4 --dev quiet,game=-1'   # a collector's vault; library=1 fills the Library
 OFFICIAL = f'{RUN} --seed 3 --run-depth 2 --dev quiet'    # ProtoMan and his official gate
 SERVER = f'{RUN} --seed 1 --run-depth 3 --dev quiet'      # a Server's strong virus signal
 TRADER = f'{RUN} --seed 5 --run-depth 4 --dev quiet'      # a Chip Trader; pack=6 puts six spare chips in the Pack

@@ -14,9 +14,10 @@ const char *fork_text_page(int page);
 
 /* A place MegaMan cannot read: the Glitch layer's, a route left unfound */
 const char *fork_text_unknown(void);
-/* What an act's first layer holds beyond what every one does, its strongest
+/* What an act's area has that another has not: the game it plays (GAME_*,
+ * net_games.h; docs/game/field-games.md), else its first layer's strongest
  * call (its HOLDS_* bits, net.h); "" for nothing of note */
-void fork_text_first(char *out, size_t n, unsigned holds);
+void fork_text_first(char *out, size_t n, int game, unsigned holds);
 /* An act's second layer as it is: its Net Dealer and heal, and its strongest call */
 void fork_text_middle(char *out, size_t n, unsigned holds);
 /* A way's guardian, beside its name: his name where MegaMan knows him, else

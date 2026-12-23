@@ -18,6 +18,8 @@
 #include <pspkernel.h>
 #include <psppower.h>
 
+#include <SDL.h>
+
 #include "frame_log.h"
 #include "game.h"
 #include "rom.h"
@@ -66,15 +68,34 @@ void *__wrap_malloc(size_t size) { return had(__real_malloc(size), size); }
 void *__wrap_calloc(size_t count, size_t size) { return had(__real_calloc(count, size), count * size); }
 void *__wrap_realloc(void *old, size_t size) { return had(__real_realloc(old, size), size); }
 
+/* What SDL refuses, each of its words once: a texture wider than the 512
+ * pixels a PSP takes left every line of the engine's font undrawn, and
+ * nothing told */
+static void SDLCALL sdl_said(void *none, int category, SDL_LogPriority priority, const char *words) {
+	static uint32_t heard[32];
+	static int n;
+	(void)none; (void)category; (void)priority;
+	uint32_t h = 2166136261u;
+	for (const char *p = words; *p; ++p) h = (h ^ (uint8_t)*p) * 16777619u;
+	for (int i = 0; i < n; ++i) if (heard[i] == h) return;
+	if (n == sizeof heard / sizeof *heard) return;
+	heard[n++] = h;
+	printf("psp: SDL: %s\n", words);
+}
+
 static char rom_psp[600];   /* the game's own rom folder */
 
 void console_args(int *argc, char ***argv) {
-	static char text[1024];
 	static char *words[48];
-	FILE *f = fopen("args.txt", "r");
+	struct stat is;
+	FILE *f = stat("args.txt", &is) ? NULL : fopen("args.txt", "r");
 	if (!f) return;
-	size_t n = fread(text, 1, sizeof text - 1, f);
+	/* (as long as it is: a session's --input is a few thousand letters, and
+	 * its walk was cut off at 1,023 without a word) */
+	char *text = malloc((size_t)is.st_size + 1);
+	size_t n = text ? fread(text, 1, (size_t)is.st_size, f) : 0;
 	fclose(f);
+	if (!text) return;
 	text[n] = 0;
 	int k = 0;
 	for (int i = 0; i < *argc && k < 47; ++i) words[k++] = (*argv)[i];
@@ -112,6 +133,8 @@ void console_start(bool data_dir_given) {
 	char log[600];
 	snprintf(log, sizeof log, "%s/log.txt", g_data_dir);
 	console_log(log);
+	SDL_LogSetOutputFunction(sdl_said, NULL);
+	SDL_LogSetPriority(SDL_LOG_CATEGORY_ERROR, SDL_LOG_PRIORITY_DEBUG);   /* (SDL_SetError's) */
 	printf("psp: the CPU at %d MHz, a heap of %u KB and %u KB beside it\n", scePowerGetCpuClockFrequency(), heap_kb,
 		(unsigned)(sceKernelTotalFreeMemSize() / 1024));
 	/* (a PSP starts its games with no command line: env.txt beside the

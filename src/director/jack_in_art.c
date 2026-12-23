@@ -168,8 +168,8 @@ static Spot spot(const Eye *w, float x, float y, float z) {
 static void quad(uint32_t *px, const Spot p[4], uint32_t c, int k) {
 	const Wash with = wash_of(c, k);
 	float top = p[0].y, foot = p[0].y;
-	for (int i = 1; i < 4; ++i) { top = fminf(top, p[i].y); foot = fmaxf(foot, p[i].y); }
-	int from = (int)ceilf(fmaxf(top, 0) - .5f), to = (int)ceilf(fminf(foot, SHEET_H) - .5f);
+	for (int i = 1; i < 4; ++i) { top = smaller(top, p[i].y); foot = larger(foot, p[i].y); }
+	int from = ceiling(larger(top, 0) - .5f), to = ceiling(smaller(foot, SHEET_H) - .5f);
 	if (from < 0) from = 0;
 	for (int j = from; j < to; ++j) {
 		float y = (float)j + .5f, l = 1e9f, r = -1e9f;
@@ -177,10 +177,10 @@ static void quad(uint32_t *px, const Spot p[4], uint32_t c, int k) {
 			Spot a = p[i], b = p[(i + 1) & 3];
 			if ((a.y <= y) == (b.y <= y)) continue;
 			float x = a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y);
-			l = fminf(l, x);
-			r = fmaxf(r, x);
+			l = smaller(l, x);
+			r = larger(r, x);
 		}
-		int a = (int)ceilf(fmaxf(l, 0) - .5f), b = (int)ceilf(fminf(r, SHEET_W) - .5f);
+		int a = ceiling(larger(l, 0) - .5f), b = ceiling(smaller(r, SHEET_W) - .5f);
 		uint32_t *row = px + j * SHEET_W;
 		for (int i = a < 0 ? 0 : a; i < b; ++i) row[i] = washed(row[i], with);
 	}
@@ -190,11 +190,11 @@ static void quad(uint32_t *px, const Spot p[4], uint32_t c, int k) {
  * pixels, each of which it lies on for itself) */
 static void glow_on(uint32_t *px, int w, int h, Spot at, float r, uint32_t c, float strength) {
 	const int across = LEAN_COARSE_LIGHT && w == EMU_W ? 4 : 1, down = across > 1 ? 2 : 1;
-	int from = (int)fmaxf(at.y - r, 0) & -down, to = (int)fminf(at.y + r, (float)(h - 1));
+	int from = (int)larger(at.y - r, 0) & -down, to = (int)smaller(at.y + r, (float)(h - 1));
 	float per = 1 / (r * r);
 	for (int j = from; j <= to; j += down) {
 		float dy = (float)j + .5f * (float)(down - 1) - at.y, left = r * r - dy * dy, wide = left > 0 ? sqrtf(left) : 0;
-		for (int i = (int)fmaxf(at.x - wide, 0) & -across, e = (int)fminf(at.x + wide, (float)(w - 1)); left > 0 && i <= e; i += across) {
+		for (int i = (int)larger(at.x - wide, 0) & -across, e = (int)smaller(at.x + wide, (float)(w - 1)); left > 0 && i <= e; i += across) {
 			float dx = (float)i + .5f * (float)(across - 1) - at.x, k = (left - dx * dx) * per;
 			if (k <= 0) continue;
 			k *= 256 * k;
@@ -216,7 +216,7 @@ static void block(uint32_t *px, const Eye *w, unsigned n, float z, const float l
 	float wide = .16f + .95f * chance(n, 0) * chance(n, 1), tall = .035f + .05f * chance(n, 2), deep = .2f + 1.1f * chance(n, 3);
 	float x = (chance(n, 4) - .5f) * 9 - w->aside, y = -1.1f + 1.95f * chance(n, 5);
 	if (fabsf(x) < wide + .55f && fabsf(y) < .42f) y += y < 0 ? -.45f : .45f;   /* (never in the eye) */
-	float z0 = fmaxf(z, NEAR), z1 = z + deep, l = x - wide, r = x + wide, u = y - tall, d = y + tall;
+	float z0 = larger(z, NEAR), z1 = z + deep, l = x - wide, r = x + wide, u = y - tall, d = y + tall;
 	if (z1 < NEAR) return;
 	/* (what comes near loses its light and lets the way through: as bright as
 	 * it was it would flash as it goes by) */
@@ -258,11 +258,11 @@ static void comet(uint32_t *px, const Eye *w, float t) {
 		x += was.aside - w->aside;
 		if (z < .22f) continue;
 		Spot p = spot(w, x, y, z);
-		float left = 1 - (float)k / (TAIL + 1), r = fminf((.05f + .13f * left) * FOCUS / z, 60);
+		float left = 1 - (float)k / (TAIL + 1), r = smaller((.05f + .13f * left) * FOCUS / z, 60);
 		if (k && fabsf(p.x - last_x) + fabsf(p.y - last_y) < r * .4f / GRAIN) continue;   /* (no thicker where he turns) */
 		last_x = p.x;
 		last_y = p.y;
-		if (!k) ride_glow(px, p, fminf(.55f * FOCUS / z, 110), colour(104, 176, 255), .8f);
+		if (!k) ride_glow(px, p, smaller(.55f * FOCUS / z, 110), colour(104, 176, 255), .8f);
 		ride_glow(px, p, k ? r : r * 1.9f, mix(colour(120, 96, 255), colour(255, 176, 240), (int)(256 * left)), .3f + .7f * left);
 	}
 }

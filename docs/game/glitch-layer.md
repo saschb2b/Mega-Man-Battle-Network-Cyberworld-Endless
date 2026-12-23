@@ -3,7 +3,7 @@ type: Design
 title: "The Glitch layer"
 description: "A rare side layer behind a glitching exit pad: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026."
 tags: [game, design, glitch]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
 sources:
   - id: owner
     resource: "The owner's brief, given in the project's sessions on 4 November 2026"
@@ -246,12 +246,14 @@ an open chat box. The cuts paint only where the actual map has a pixel.
 [Depth lighting](../engine/voxel.md) reads the same cuts on its separate
 map and sky before raising the floor. Neither draw advances the effect.
 
-On the PSP, gpSP draws the open cuts, the two arms, the ring at the
+[Small handhelds](../engine/emulation/small-handhelds.md) have a drawing of
+their own (`glitch_sparse.c`): the open cuts, the two arms, the ring at the
 copy's feet and the leading edge of each wave. The sky and the intact
-floor keep their colours. On a frame the PSP will neither show nor
-blend, the signal still advances but the director can skip the mask.
+floor keep their colours. On a frame that will be neither shown nor
+blended, the signal still advances but the director can skip the mask.
 The same scripted approach in PPSSPP went from about 14 pictures shown
-a second with the full effect to about 30 with this pass.
+a second with the full effect to about 30 with this pass, and to 59 once
+it drew in [the PSP's own pixels](../engine/emulation/psp-and-ds.md#a-frame-in-the-psps-own-pixels).
 
 **The signal** runs out from the copy in a broken diamond every 128 map
 frames. The sky darkens and streaks pass behind the paths. Within 14

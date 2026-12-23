@@ -2,6 +2,8 @@
  * tough, one box, and the battle is on. */
 #include "area_game_words.h"
 
+#include <stdio.h>
+
 const char *lookout_shout(uint32_t seed) {
 	static const char *const shouts[] = {
 		"Hey! Who goes there!?",
@@ -16,7 +18,26 @@ const char *lookout_shout(uint32_t seed) {
 	return shouts[(seed >> 7) % (sizeof shouts / sizeof *shouts)];
 }
 
-const char *lookout_arrival(int act) {
-	return act ? "@M Even the Undernet got copied...|@M Lan,somebody's keeping watch in here!|@L Then let's stay out of sight!"
-		: "@M A copy of the Undernet...|@M Those Navis are on the lookout,Lan.|@L Then we sneak past!|@M Or up behind 'em!";
+const char *lookout_arrival(int act, const char *cross) {
+	static char words[200];
+	const char *there = act ? "@M Even the Undernet got copied...|@M Lan,somebody's keeping watch in here!" :
+		"@M A copy of the Undernet...|@M Those Navis are on the lookout,Lan.";
+	if (cross) snprintf(words, sizeof words, "%s|@L %s can get rid of 'em!|@M Then get me close and hit A,Lan!", there, cross);
+	else snprintf(words, sizeof words, "%s|%s", there, act ? "@L Then let's stay out of sight!" : "@L Then we sneak past!|@M Or up behind 'em!");
+	return words;
+}
+
+const char *firestorm_words(uint32_t seed, const char *cross) {
+	static char mine[160];
+	if (cross) {
+		if (seed >> 7 & 1) snprintf(mine, sizeof mine, "@M Lan! The floor's heating up!|@L Let it burn! You've got %s!", cross);
+		else snprintf(mine, sizeof mine, "@M Is it getting hot in here...?|@L Not for %s! Walk right through!", cross);
+		return mine;
+	}
+	static const char *const words[] = {
+		"@M Lan! The floor's heating up!|@L Quick! Behind that steel cube!",
+		"@M Is it getting hot in here...?|@L MegaMan! Get behind the cube!",
+		"@M Sparks! A fire's coming,Lan!|@L Put that steel cube in its way!",
+	};
+	return words[(seed >> 7) % (sizeof words / sizeof *words)];
 }

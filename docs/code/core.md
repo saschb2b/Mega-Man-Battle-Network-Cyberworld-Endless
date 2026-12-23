@@ -3,7 +3,7 @@ type: Code Map
 title: "The core: entry, platform, Options, ROM access, run state and saves"
 description: "What `src/core/` holds, file by file: main and startup, platform and input, Options, ROM access and RomLayout, chips and loot, BN5's records, the chip registry, run state, the .cwsave carrier, jobs, the economy's plans."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:52:14Z }
 ---
 
 # The core: entry, platform, Options, ROM access, run state and saves
@@ -25,6 +25,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
 | `src/core/rom_jp.c`, `rom_jp.h`, `rom_jp_bn6.inc`, `rom_jp_bn4rs.inc`, `rom_jp_bn4bm.inc` | Lays a verified [Japanese cartridge](../rom/japan.md) out in memory at the USA build's addresses. `tools/rom_jp.py` writes the tables. |
 | `src/core/rom_text.c`, `rom_text.h` | The games' text: each cartridge's letter codes, the engine's strings with [Japanese letters](../rom/japan.md#the-letters) in UTF-8, and the archives' entries read from one game's codes into another's. BN6's fonts are named in `bn6_chips.h` and `bn6_letters.h` of `src/emu/`. |
 | `src/core/xchips_names.inc` | The chips' names as numbers, for [namesakes](../rom/japan.md#namesakes) across games and languages. `tools/chip_namesakes.py` writes it. |
+| `src/core/chip_power.c`, `chip_power.h` | [A chip's power as its card shows it](../multirom/chips-code.md#a-chips-power-on-a-card), a number, `???` or nothing, for every card, list and sort the engine draws, and the number a roll weighs a Navi chip SP by. |
 | `src/core/rom_ds_music.c`, `rom_ds_music.h` | Converts the two DS music banks and the effects bank to [MP2K music and sound effects](../multirom/music.md). |
 | `src/core/rom_ds_songs.c`, `rom_ds_songs.h` | Keeps Double Team DS's songs and sound effects, their instrument banks and waves as the cartridge has them, for [the DS's sound driver](../rom/ds-sound.md). |
 | `src/core/run_crosstalk.c`, `platform_radio.h`, `platform_radio.c` | [Crosstalk](../game/crosstalk.md) fork selection and the local Wi-Fi signal reading. |

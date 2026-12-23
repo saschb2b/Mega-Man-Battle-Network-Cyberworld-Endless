@@ -25,9 +25,12 @@ long rom_file_head(const char *path, uint8_t *head, size_t n);
 /* The ROM's first n bytes into out; false where fewer came. */
 bool rom_file_read(const char *path, uint8_t *out, size_t n);
 
-/* Read n bytes in 32 KiB chunks, with a shorter last chunk if needed.
- * The receiver consumes each chunk before the next overwrites it. */
+/* Read n bytes in chunks of ROM_FILE_CHUNK, with a shorter last chunk if
+ * needed. The receiver consumes each chunk before the next overwrites it.
+ * `wanted` names the chunks to read, a byte each, NULL all of them. One
+ * that is not comes as NULL (a loose file's is passed over unread). */
+#define ROM_FILE_CHUNK 32768u
 typedef void (*RomChunk)(void *ctx, const uint8_t *data, size_t n);
-bool rom_file_chunks(const char *path, size_t n, RomChunk receive, void *ctx);
+bool rom_file_chunks(const char *path, size_t n, const uint8_t *wanted, RomChunk receive, void *ctx);
 
 #endif

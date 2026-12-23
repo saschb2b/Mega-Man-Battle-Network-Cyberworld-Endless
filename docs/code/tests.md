@@ -3,7 +3,7 @@ type: Code Map
 title: "The tests"
 description: "What the ROM-free unit tests cover (`tests/test_core.c`, `test_backup.c`, `test_saves.c`, the transfer, discovery and map-slot tests, the Android saves and Steam scripts, the voice catalog) and the lint baselines."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T21:14:54Z }
 ---
 
 # The tests
@@ -15,6 +15,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 | `tests/xdiff/{spidy,boomer,dharma,weather,moloko,gaia}_*.json`, `legit/bn4/hold_flash.json` | [BN4 families](../multirom/families.md) across all six grades, three opening damage checks and the shared hit flash. |
 | `tests/xdiff/chip_team_*.json` | Compare the sixteen [Team ProtoMan chip attacks](../rom/bn5-ds.md#chips-and-battle-code) with their original routines for 300 fight frames each, including the DS variants in dark mode. |
 | `tests/scenarios/party_chip_power.py` | Check the base power in [each hand on a shared field](../online/arena/two-a-side/hands.md#chip-power) with different HP for the lead and partners. |
+| `tests/scenarios/trade_chip_power.py`, `tests/test_chip_power.c`, `test_chip_power.h` | [A chip's power on its card](../multirom/chips-code.md#a-chips-power-on-a-card): NumbrBl N and four other pairs in the chip trade, the spares list, and every chip against BN6's own routine. In test_core, the flags, the ten time limits, a power the engine wrote and the other games' rows on made-up ROMs. |
 | `tests/scenarios/arena_bn4.py` | Choose BugChain and both DarkNeo recipes in [linked play](../online/arena/overview.md), reading both cores. |
 | `tests/scenarios/lab_operator.py` | Exercise [Real-Op](../game/real-op.md) orders in the Lab’s folder editor and in battle, including the initial power of a directly dealt SP chip. |
 | `tests/scenarios/real_op.py` | Let MegaMan dodge the first Armadill charge on his own in the Relay, against Swordy and Armadill with BN6 alone and two Armadills with all three games. |
@@ -35,6 +36,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 | `tests/scenarios/layer_lookouts.py` | [The Undernet's lookouts](../game/field-games.md#the-undernets-lookouts): seen and fought twice, met from behind, met on a layer full of Navis, left under his shout and continued, hidden by a SneakRun, switched off, and an act walked by the autopilot. |
 | `tests/scenarios/programs_workshop.py` | [The NaviCust vendor's compression](../game/navicust.md), from his talk through his screen to BN6's own NaviCust: a program on the board shrunk where it stands or moved back onto the command line, one off the board, what fits then, a purse too light, and none left to compress; and the board read past a program taken off it, and past the list's RUN! to SoulT+1. |
 | `tests/scenarios/layer_kitchen.py` | [Green's kitchen](../game/field-games.md#greens-kitchen): both cut whole for a third of max HP each, the clock run out, refused at full HP, left between two and mid-cut and continued, L and R asked on a layer full of Navis, switched off, and the layer walked by the autopilot, hurt. |
+| `tests/scenarios/layer_firestorm.py` | [Robot Control's firestorm](../game/field-games.md#behind-the-cube): the whole storm behind a cube and the next one's, one flame in the open down to the last HP, on a layer dressed as BN4's comp, onto the exit with the fire on, quit under the embers and continued, switched off, and the act walked by the autopilot. |
+| `tests/scenarios/layer_tricks.py` | [His Cross is his class](../game/field-games.md#his-cross-is-his-class): a lookout deleted with an A by EraseCross and the next walked into, the same A with another Cross, TomahawkCross's longer clock, and a storm out in the open with SpoutCross. |
 | `tests/scenarios/programs_net.py` | [The programs that work on the net](../game/navicust.md), each placed and RUN in the PET's NaviCust: Humor's and Poem's words between MegaMan's briefings, Humor forced and its emotion bug in a battle, Fish's aqua battle, Millions' data opened, and the encounter bug's battle where no other board meets one. |
 | `tests/scenarios/programs_found.py` | [The programs a run finds beside its guardians' drafts](../game/navicust.md): the one in the Undernet's blue Mystery Data, taken, kept through a CONTINUE, on the side layer and on no other area's; a Server won, its program or a chip taken; the draft before the Undernet with FlotShoe; and FlotShoe on a field of poison beside MegaMan without it. |
 | `tests/test_den.c`, `test_den.h` | In test_core, try every recruit first and last. Check the [habitats](../game/virus-partner.md#habitats) stay reachable and the residents can walk back to a song. |

@@ -11,6 +11,7 @@
 #include "bn6_field_games.h"
 #include "bytes.h"
 #include "claims.h"
+#include "cross_tricks.h"
 #include "emu.h"
 #include "flags.h"
 #include "kitchen_words.h"
@@ -20,7 +21,9 @@
 #include "net_shapes.h"
 #include "netmap.h"
 #include "pacing.h"
+#include "rom.h"
 #include "run.h"
+#include "scene_bytes.h"
 #include "text.h"
 
 #define WHOLE    40    /* grams a vegetable gives, all six keys in time */
@@ -41,24 +44,6 @@ void kitchen_sprites(NpcList *npcs) {
  * the run is */
 static int stage(void) { return pacing_loop(run.depth) ? 2 : layer.game.level; }
 
-static int put_word(uint8_t *s, int n, int op, uint32_t word) {
-	s[n] = (uint8_t)op;
-	put32(s + n + 1, word);
-	return n + 5;
-}
-
-static int put_flag(uint8_t *s, int n, int op, int flag) {
-	s[n] = (uint8_t)op;
-	s[n + 1] = 0xFF;
-	put16(s + n + 2, (uint32_t)flag);
-	return n + 4;
-}
-
-static int put_all(uint8_t *s, int n, const uint8_t *b, int len) {
-	memcpy(s + n, b, (size_t)len);
-	return n + len;
-}
-
 /* What the scene says: BN6's game asks for its script 0 and, after the
  * cut, for one of 10 to 15 where more is left, which say nothing here */
 static uint32_t words(void) {
@@ -77,9 +62,9 @@ static uint32_t words(void) {
 /* At full HP he leaves it standing */
 static uint32_t fed_scene(uint32_t says) {
 	uint8_t s[24] = { BN6_CS_PLAYER, 0 };
-	int n = put_word(s, 2, BN6_CS_TEXTS, says);
+	int n = scene_word(s, 2, BN6_CS_TEXTS, says);
 	const uint8_t rest[] = { BN6_CS_SAY, 0xFF, SAY_NOT_HUNGRY, BN6_CS_BOX_SHUT, 0x80, BN6_CS_PLAYER, 4, BN6_CS_END };
-	n = put_all(s, n, rest, sizeof rest);
+	n = scene_bytes(s, n, rest, sizeof rest);
 	return mapslot_alloc(s, n);
 }
 
@@ -88,21 +73,21 @@ static uint32_t fed_scene(uint32_t says) {
  * heals once kitchen_update has written it down */
 static uint32_t cut_scene(uint32_t says, uint32_t fed) {
 	uint8_t s[72];
-	int n = put_flag(s, 0, BN6_CS_IF_FLAG, LAYER_HP_FULL_FLAG);
+	int n = scene_flag(s, 0, BN6_CS_IF_FLAG, LAYER_HP_FULL_FLAG);
 	put32(s + n, fed);
 	n += 4;
 	const uint8_t out[] = { BN6_CS_PLAYER, 0, BN6_CS_FADE, 0xFF, 0x0C, 8, BN6_CS_FADED };
-	n = put_all(s, n, out, sizeof out);
-	n = put_word(s, n, BN6_CS_TEXTS, says);
+	n = scene_bytes(s, n, out, sizeof out);
+	n = scene_word(s, n, BN6_CS_TEXTS, says);
 	const uint8_t stage_set[] = { BN6_CS_OBJECTS, 5, BN6_CS_PLAYER, 0x1C };
-	n = put_all(s, n, stage_set, sizeof stage_set);
-	n = put_word(s, n, BN6_CS_CALL, BN6_COOK_GAME);
-	n = put_flag(s, n, BN6_CS_SET_FLAG, KITCHEN_CUT_FLAG);
+	n = scene_bytes(s, n, stage_set, sizeof stage_set);
+	n = scene_word(s, n, BN6_CS_CALL, BN6_COOK_GAME);
+	n = scene_flag(s, n, BN6_CS_SET_FLAG, KITCHEN_CUT_FLAG);
 	const uint8_t in[] = { BN6_CS_OBJECTS, 3, BN6_CS_PAUSE, 0xFF, 8, BN6_CS_FADE, 0xFF, 0x08, 8, BN6_CS_FADED, BN6_CS_SAY, 0xFF };
-	n = put_all(s, n, in, sizeof in);
+	n = scene_bytes(s, n, in, sizeof in);
 	int word = n;
 	const uint8_t end[] = { SAY_BAD, BN6_CS_BOX_SHUT, 0x80, BN6_CS_PLAYER, 0x18, BN6_CS_PLAYER, 4, BN6_CS_END };
-	n = put_all(s, n, end, sizeof end);
+	n = scene_bytes(s, n, end, sizeof end);
 	uint32_t at = mapslot_alloc(s, n);
 	said = at + (uint32_t)word;
 	return at;
@@ -129,13 +114,22 @@ static uint32_t places(void) {
 	return mapslot_alloc(list, 8 * layer.game.n + 2);
 }
 
+/* The clock of the class's map `k`, half as long again for a Navi who cuts
+ * for a living: the frames it starts from and the two it goes bad at */
+static uint32_t clock_of(uint32_t k) {
+	uint32_t at = get32(R.data + rom_off(BN6_COOK_TIMES) + 4 * k);
+	if (!cross_trick(GAME_KITCHEN)) return at;
+	uint8_t times[12];
+	for (int i = 0; i < 3; ++i) put32(times + 4 * i, get32(R.data + rom_off(at) + 4 * i) * 3 / 2);
+	return mapslot_alloc(times, sizeof times);
+}
+
 bool kitchen_install(int group, int number) {
 	if (layer.game.kind != GAME_KITCHEN) return true;
 	static const uint8_t none[8] = { 0 };
 	uint32_t says = words(), fed = says ? fed_scene(says) : 0, cut = fed ? cut_scene(says, fed) : 0;
-	uint32_t at = places(), exits = mapslot_alloc(none, sizeof none);
-	if (!cut || !at || !exits) return false;
-	uint32_t k = (uint32_t)stage();
+	uint32_t k = (uint32_t)stage(), at = places(), exits = mapslot_alloc(none, sizeof none), times = clock_of(k);
+	if (!cut || !at || !exits || !times) return false;
 	claims_begin("the vegetables (kitchen.c)");
 	/* (the map found at its place alone: the ones before it name no map) */
 	for (uint32_t i = 0; i <= k; ++i)
@@ -143,6 +137,7 @@ bool kitchen_install(int group, int number) {
 	emu_write32(BN6_COOK_PLACES + 4 * k, at);
 	emu_write32(BN6_COOK_EXITS + 4 * k, exits);
 	emu_write32(BN6_COOK_GOALS + 4 * k, (uint32_t)(WHOLE * layer.game.n));
+	emu_write32(BN6_COOK_TIMES + 4 * k, times);
 	emu_write32(BN6_COOK_SCENE_AT, cut);
 	/* (what is cut stays cut: BN6 begins afresh for whoever comes from
 	 * another map, a CONTINUE among them) */
@@ -153,9 +148,7 @@ bool kitchen_install(int group, int number) {
 	emu_write(BN6_COOK_GAUGE, first, sizeof first);
 	claims_end();
 	uint8_t enter[12];
-	int n = put_word(enter, 0, BN6_MS_CALL, BN6_COOK_ENTER);
-	put32(enter + n, 0);
-	n += 4;
+	int n = scene_start(enter, 0, BN6_MS_CALL, BN6_COOK_ENTER);
 	enter[n++] = 0;
 	return mapslot_scripts(group, number, enter, n, NULL, 0);
 }
@@ -231,5 +224,5 @@ void kitchen_describe(FILE *f) {
 		fprintf(f, "vegetable %d at %d %d from %c %s\n", i + 1, p->x, p->y, ways[p->dir & 3], gone(i) ? "gone" : "there");
 	}
 	int next = kitchen_asks();
-	fprintf(f, "vegetables %d\ngrams %u\ncutnext %s\n", left(), (unsigned)emu_read32(BN6_COOK_GRAMS), next < 0 ? "none" : keys[next]);
+	fprintf(f, "vegetables %d\ngrams %u\ncutnext %s\ncutclock %u\n", left(), (unsigned)emu_read32(BN6_COOK_GRAMS), next < 0 ? "none" : keys[next], (unsigned)emu_read32(BN6_COOK_CLOCK));
 }

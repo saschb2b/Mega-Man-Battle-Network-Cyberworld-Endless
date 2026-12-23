@@ -9,6 +9,7 @@
 #include "blockers.h"
 #include "bytes.h"
 #include "debug.h"
+#include "firestorm.h"
 #include "kitchen.h"
 #include "layer_objs.h"
 #include "lookouts.h"
@@ -67,6 +68,7 @@ uint32_t layer_props_objects(NpcList *npcs) {
 	/* (before the props': a layer reads without a tree of its own, not without its game) */
 	lookouts_sprites(npcs);
 	kitchen_sprites(npcs);
+	firestorm_sprites(npcs);
 	for (int i = 0; i < layer.nprops; ++i) {
 		const NetProp *p = &layer.props[i];
 		if (p->kind != PROP_SPRITE) continue;

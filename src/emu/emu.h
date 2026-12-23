@@ -8,6 +8,7 @@
 
 #include "free_space.h"   /* EMU_FREE and the plan of what goes past it */
 #include "hook.h"
+#include "picture_ink.h"
 
 #define EMU_W 240
 #define EMU_H 160
@@ -86,6 +87,9 @@ extern const char *emu_draw_part, *emu_draw_waited;
 void emu_quit(void);
 /* The last frame, 240x160 pixels, R in the low byte (SDL ABGR8888). */
 const uint32_t *emu_video(void);
+/* ... in the picture's own pixels (picture_ink.h): the same ones on mGBA,
+ * and on a PSP the 16 bit ones its core drew */
+const PictureInk *emu_video_inks(void);
 /* The pictures the core has made so far (a frame unshown makes none):
  * one more where emu_video has a new one (lcd_frame.h blends each once) */
 uint32_t emu_pictures(void);
@@ -93,6 +97,16 @@ uint32_t emu_pictures(void);
  * town's hour, a liberation's panels and the GBA's screen on it
  * (emu_picture.c) */
 void emu_picture_draw(int x, int y);
+/* ... while it is drawn, its pixels as emu_video's, to draw into; made when
+ * first asked for, so what has nothing to draw does not ask */
+uint32_t *emu_picture_pixels(void);
+/* ... for a drawing that paints every one of them over: the buffer as it is,
+ * the picture not put into it first */
+uint32_t *emu_picture_blank(void);
+/* ... the same picture in its own pixels (picture_ink.h: a PSP's are 16
+ * bits), for what lays whole colours on it. Each call may move the other
+ * one's: a pointer lasts until the other is asked for */
+PictureInk *emu_picture_inks(void);
 /* Its own pixels again over what the engine drew on it since, at the same
  * (x, y): those `mask` names (240x160, non-zero) inside `box`, 64x64 at
  * most. MegaMan in front of somebody of ours (patrol_floor.c) */

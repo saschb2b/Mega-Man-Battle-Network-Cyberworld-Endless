@@ -47,7 +47,7 @@ bool ambush_enter(int t, bool there);
 bool ambush_speak(bool final);
 void ambush_stage(int phase, int t);
 void ambush_describe(FILE *f);
-void ambush_picture(uint32_t *pixels);
+void ambush_picture(void);
 void ambush_draw(int chat_top, int bar);
 void ambush_title(int depth);
 const char *ambush_words(bool final, const char *host);
@@ -66,7 +66,7 @@ void caller_lost(void);
 int caller_lean(int apart);
 void caller_stage(int phase, int t);
 void caller_describe(FILE *f);
-void caller_picture(uint32_t *pixels);
+void caller_picture(void);
 /* Whether the voice has the small light for a face by now */
 bool caller_face(void);
 

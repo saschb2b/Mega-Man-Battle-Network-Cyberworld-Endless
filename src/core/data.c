@@ -7,6 +7,7 @@
 
 #include "bn6.h"
 #include "bytes.h"
+#include "chip_power.h"
 #include "chips.h"
 #include "rom.h"
 #include "xprograms.h"
@@ -135,13 +136,6 @@ bool chip_standard(int rom_id) {
 	return c && c[BN6_CHIP_LIBRARY_TYPE] == 0;
 }
 
-/* Whether chip `rom_id` is a Navi's, in any of its three versions. */
-static bool navi_chip_of(int rom_id) {
-	for (int i = 0; i < chip_def_count; ++i)
-		if (chip_defs[i].kind == CK_NAVI && rom_id >= chip_defs[i].rom_id && rom_id < chip_defs[i].rom_id + 3) return true;
-	return false;
-}
-
 void chip_info(int rom_id, ChipInfo *out) {
 	memset(out, 0, sizeof *out);
 	const uint8_t *rec = chips_record(rom_id);
@@ -164,9 +158,10 @@ void chip_info(int rom_id, ChipInfo *out) {
 	}
 	out->codes[out->ncodes] = 0;
 	const ChipDef *d = chip_def(rom_id);
-	/* (a Navi chip's power is 1000 and a tenth of it, in its V1, EX and SP
-	 * alike: a playtester's vault offered "DiveManSP D 1013") */
-	if (navi_chip_of(rom_id) && out->power > 1000) out->power = out->power % 1000 * 10;
+	/* (1000 and up names a routine that computes it, no damage: a Navi chip
+	 * SP's the number on his card) */
+	int fresh = out->power >= BN6_CHIP_POWER_FIRST ? chip_power_fresh(rom_id) : CHIP_POWER_NONE;
+	if (fresh >= 0) out->power = fresh;
 	if (d->kind == CK_RECOVER) out->power = d->param;
 }
 

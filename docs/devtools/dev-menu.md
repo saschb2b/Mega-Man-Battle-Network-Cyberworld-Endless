@@ -3,7 +3,7 @@ type: Tool
 title: "Dev menu: shorter test runs"
 description: "Select+R opens the dev menu in battle or on the net (can't die, one-hit enemies, speed, next layer), and `--dev` sets those switches and many with no menu entry (`fragile`, `dark`, `souls=MASK`, `folder=ID`, `hp=N`)."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:31Z }
 ---
 
 # Dev menu: shorter test runs
@@ -203,7 +203,8 @@ path; `pieces=32` to look at an area's arrow lane and ride it;
 path's end; `--talk battler:FRAME` opens his offer, and the debug log
 names where he stands: `battler K at X Y`, for `place`), and
 `game=K` (the area's game K on every layer that may play one: 1 the
-Undernet's lookouts, 2 Green's vegetables; -1 none anywhere,
+Undernet's lookouts, 2 Green's vegetables, 3 Robot Control's fire,
+which stays in its own area; -1 none anywhere,
 [an area plays its own game](../game/field-games.md)), and
 `viruses=MASK` (the profile's BtlrCard held with the families of the
 mask's bits, a bit per AI index 1-29, beside Mettaur and Gunner:

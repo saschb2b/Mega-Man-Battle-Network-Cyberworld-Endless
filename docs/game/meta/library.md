@@ -3,7 +3,7 @@ type: Design
 title: "The Library, a page per entry"
 description: "The chip Library as a dex over the entries: the PET's Library row opens a screen of ours, BN6's own Library to the pixel, with pages for BN6, BN5 and BN4, each game's own Library in its own order and numbers, counting what a run can hand out; the owner's calls, what each page lists today, what the vaults and the title's marks count, and what is left out."
 tags: [game, meta, pet, multirom]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:33:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:52:14Z }
 sources:
   - id: bn6-rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6"
@@ -42,7 +42,9 @@ Library that has a Cannon.
   screen of ours that is BN6's own Library to the pixel wherever BN6's
   has the part: its card at its place and size (the cut corner, the hole,
   the grip, the contacts; a Mega's cyan, a Giga's pink), the picture, the
-  element and the power on the dark, the description in the game's own
+  element and the power on the dark
+  ([a number, `???` or none](../../multirom/chips-code.md#a-chips-power-on-a-card),
+  as Folder Edit's card has it), the description in the game's own
   three lines; the cyan panel and the navy field of seven rows; a row's
   number, icon, name and stars in BN6's own letters and cells; the class
   between the page arrows, the count's pill, the scroll bar's capsule, the

@@ -24,6 +24,7 @@
 #include "flags.h"
 #include "gamecall.h"
 #include "guardians.h"
+#include "picture_ink.h"
 #include "platform.h"
 #include "talk.h"
 
@@ -265,12 +266,13 @@ void caller_describe(FILE *f) {
 /* ---- the picture ---- */
 
 /* A pixel `k` of 256 of the way to the light's colour */
-static uint32_t warmer(uint32_t c, int k, int r, int g, int b) {
+static PictureInk warmer(PictureInk ink, int k, int r, int g, int b) {
+	uint32_t c = picture_colour(ink);
 	int cr = (int)(c & 255), cg = (int)(c >> 8 & 255), cb = (int)(c >> 16 & 255);
 	cr += (r - cr) * k / 256;
 	cg += (g - cg) * k / 256;
 	cb += (b - cb) * k / 256;
-	return (c & 0xFF000000u) | (uint32_t)cr | (uint32_t)cg << 8 | (uint32_t)cb << 16;
+	return picture_ink((c & 0xFF000000u) | (uint32_t)cr | (uint32_t)cg << 8 | (uint32_t)cb << 16);
 }
 
 enum { GLOW = 15, POOL_W = 17, POOL_H = 8 };
@@ -280,30 +282,29 @@ typedef struct { int x, y, floor, him_x, him_y; } Where;
 /* Whether it is behind MegaMan at (x, y): that pixel has one of his colours,
  * where he stands. (No layer names him: a floor with a light of BN6's own
  * blended over it has none either, and the PSP's core names nothing.) */
-static bool hidden(uint32_t c, int x, int y, const Where *s) {
+static bool hidden(PictureInk c, int x, int y, const Where *s) {
 	if (!C.behind || x < s->him_x - 14 || x > s->him_x + 14 || y < s->him_y - 32 || y > s->him_y + 4) return false;
-	uint16_t c555 = (uint16_t)((c >> 3 & 31) | (c >> 11 & 31) << 5 | (c >> 19 & 31) << 10);
-	for (int i = 1; i < 16; ++i) if (C.his[i] == c555) return true;
+	for (int i = 1; i < 16; ++i) if (C.his[i] == picture_rgb555(c)) return true;
 	return false;
 }
 
 /* What it puts on the floor under it, on the map alone */
-static void pool(uint32_t *px, const Where *s) {
+static void pool(PictureInk *px, const Where *s) {
 	for (int j = -POOL_H; j <= POOL_H; ++j) for (int i = -POOL_W; i <= POOL_W; ++i) {
 		int x = s->x + i, y = s->floor + j, off = i * i * 256 / (POOL_W * POOL_W) + j * j * 256 / (POOL_H * POOL_H);
 		if (off >= 256 || x < 0 || y < 0 || x >= EMU_W || y >= EMU_H) continue;
-		uint32_t *p = &px[y * EMU_W + x];
-		if (hidden(*p, x, y, s) || (seen.chat && chat_box_has(*p, x, y))) continue;
+		PictureInk *p = &px[y * EMU_W + x];
+		if (hidden(*p, x, y, s) || chat_box_has(*p, x, y)) continue;
 		*p = warmer(*p, (256 - off) * C.lit / 256 * 90 / 256, 255, 232, 140);
 	}
 }
 
-static void light(uint32_t *px, const Where *s) {
+static void light(PictureInk *px, const Where *s) {
 	for (int j = -GLOW; j <= GLOW; ++j) for (int i = -GLOW; i <= GLOW; ++i) {
 		int x = s->x + i, y = s->y + j, off = i * i + j * j;
 		if (off > GLOW * GLOW || x < 0 || y < 0 || x >= EMU_W || y >= EMU_H) continue;
-		uint32_t *p = &px[y * EMU_W + x];
-		if (hidden(*p, x, y, s) || (seen.chat && chat_box_has(*p, x, y))) continue;
+		PictureInk *p = &px[y * EMU_W + x];
+		if (hidden(*p, x, y, s) || chat_box_has(*p, x, y)) continue;
 		if (off <= 2 && !C.body) { *p = warmer(*p, C.lit, 255, 246, 204); continue; }
 		int far = GLOW * GLOW - off, k = 300 * 9 / (9 + off) + 40 * far / (GLOW * GLOW);
 		*p = warmer(*p, (k > 230 ? 230 : k) * C.lit / 256, 255, 222, 112);
@@ -323,30 +324,37 @@ static uint32_t lamplit(uint32_t c, int near) {
 
 /* The rest of the layer darker, and what is near it in its light: BN6's
  * chat box as it is */
-static void dusk(uint32_t *px, const Where *s) {
+static void dusk(PictureInk *px, const Where *s) {
 	enum { NEAR = 2048 };   /* (the square of 45 pixels) */
 	for (int y = 0; y < EMU_H; ++y) {
-		uint32_t *row = px + y * EMU_W;
+		PictureInk *row = px + y * EMU_W, was = row[0], dark = picture_ink(darker(picture_colour(was), C.dusk));
 		bool box = chat_box_row(y);
 		int dy = (y - s->y) * (y - s->y);
 		for (int x = 0; x < EMU_W; ++x) {
-			uint32_t c = row[x];
+			PictureInk c = row[x];
 			if (box && chat_box_has(c, x, y)) continue;
 			int off = dy + (x - s->x) * (x - s->x);
-			row[x] = off >= NEAR ? darker(c, C.dusk) : lamplit(darker(c, C.dusk * off / NEAR), (NEAR - off) * C.dusk / DUSK * 256 / NEAR);
+			if (off < NEAR) {
+				row[x] = picture_ink(lamplit(darker(picture_colour(c), C.dusk * off / NEAR), (NEAR - off) * C.dusk / DUSK * 256 / NEAR));
+				continue;
+			}
+			/* (many of one colour side by side) */
+			if (c != was) was = c, dark = picture_ink(darker(picture_colour(c), C.dusk));
+			row[x] = dark;
 		}
 	}
 }
 
-void caller_picture(uint32_t *pixels) {
+void caller_picture(void) {
 	int cover = director_cover();
 	if (C.lit <= 0 || !D.active || D.town || (cover != COVER_NONE && cover != COVER_CHAT)) return;
 	SDL_Point p = cinema_point((int)lroundf(C.at.x), (int)lroundf(C.at.y), (int)lroundf(C.at.z)), him = cinema_point(seen.px, seen.py, D.objs.guardian.z);
 	Where s = { .x = p.x - P.core_x + (int)lroundf(C.at.u), .floor = p.y - P.core_y + (int)lroundf(C.at.v), .him_x = him.x - P.core_x, .him_y = him.y - P.core_y };
 	s.y = s.floor - (int)lroundf(C.at.up);
 	/* (BN6's chat box as it is on layers nobody else has looked for) */
-	chat_box_find(pixels, seen.chat);
-	if (!C.body) pool(pixels, &s);
-	light(pixels, &s);
-	if (C.dusk) dusk(pixels, &s);
+	PictureInk *px = emu_picture_inks();
+	chat_box_find(emu_video_inks(), seen.chat);
+	if (!C.body) pool(px, &s);
+	light(px, &s);
+	if (C.dusk) dusk(px, &s);
 }

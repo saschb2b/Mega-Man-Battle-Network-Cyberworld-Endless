@@ -634,6 +634,18 @@ static uint32_t chat_keys(uint32_t frame) {
 	return (frame / 4) & 1 ? KEY_A : 0;
 }
 
+/* The panel he makes for on a layer, `talk` where somebody stands on it;
+ * false while he stays where he is */
+static bool layer_goal(int *x, int *y, bool *talk) {
+	if (!director_goal_panel(x, y, talk)) return false;
+	/* (weak walks as its pictures were timed, hurt or not) */
+	if (!weak() && heal_panel(*talk, x, y)) *talk = true;
+	bool there;
+	if (!autopilot_game_shelter(x, y, &there)) return true;
+	*talk = false;
+	return !there;
+}
+
 uint32_t autopilot_keys(void) {
 	static uint32_t frame;
 	++frame;
@@ -653,9 +665,7 @@ uint32_t autopilot_keys(void) {
 	int home = home_goal(px, py, frame, &wx, &wy, &home_keys);
 	if (home == HOME_KEYS) return home_keys;
 	if (home == AWAY) {
-		if (!netmap_panel(px, py, &cx, &cy) || !director_goal_panel(&ex, &ey, &talk)) return 0;
-		/* (weak walks as its pictures were timed, hurt or not) */
-		if (!weak() && heal_panel(talk, &ex, &ey)) talk = true;
+		if (!netmap_panel(px, py, &cx, &cy) || !layer_goal(&ex, &ey, &talk)) return 0;
 		if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H || !next_panel(cx, cy, ex, ey, &nx, &ny)) { nx = ex; ny = ey; }
 		netmap_world(nx, ny, &wx, &wy);
 	}

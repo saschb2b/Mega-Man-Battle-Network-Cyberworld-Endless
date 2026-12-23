@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T21:14:54Z }
 ---
 
 # The player's guide
@@ -1133,6 +1133,14 @@ bracket on the floor is his look. Stay in it too long and he comes at
 you. Go through while he looks away, or walk up to him from any other
 side: the battle is the same, but part of his ground is yours. He's gone
 after it. A SneakRun hides you from all of them for as long as it lasts.
+With EraseCross or DustCross, press A right beside one: he's gone, and
+there is no battle.
+
+Robot Control Comp catches fire. When you come near a steel cube the
+floor turns red and embers fly in from one side: the flames come from
+there. Get to the other side of the cube and stay behind it until the
+floor is itself again. A flame takes a little of your HP and the fire is
+over. Each cube has one. HeatCross and SpoutCross walk right through.
 
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
@@ -1325,7 +1333,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | NaviCust vendor (a pink navi), on every act's middle layer | NaviCust programs and a rare chip, for BugFrags |
 | Chip Trader | Three chips in, one out |
 | BugFrag Trader | The game's BugFrag trades |
-| Recovery Mr. Prog | Restores HP. In Green he has two vegetables instead: press A in front of one and then the six keys it shows, before the clock runs out. Every key you get heals MegaMan a little, all six a third of his HP |
+| Recovery Mr. Prog | Restores HP. In Green he has two vegetables instead: press A in front of one and then the six keys it shows, before the clock runs out. Every key you get heals MegaMan a little, all six a third of his HP. SlashCross and TomahawkCross have longer |
 | Server | A strong virus signal: an optional harder battle that pays your pick of three better chips or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
@@ -1422,9 +1430,9 @@ Navis and viruses in BN6's net), Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
-and Area games (the Undernet's lookouts and Green's vegetables; off, the
-one has random battles and the other a Recovery Mr. Prog's patch, like
-any other area). A run keeps what it was started with, counts for
+and Area games (the Undernet's lookouts, Green's vegetables and Robot
+Control's fire; off, the first has random battles, the second a Recovery
+Mr. Prog's patch and the third a quiet floor, like any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on

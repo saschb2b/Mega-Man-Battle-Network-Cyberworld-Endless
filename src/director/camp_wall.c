@@ -32,35 +32,6 @@ static void paint(void) {
 
 /* ---- the room ---- */
 
-/* A room has few colours, and many of one side by side: what came of the
- * pixel before holds for the next in the same light. A small handheld also
- * keeps what comes of each colour in each light, for the frame. */
-enum { KEEPS = LEAN_COARSE_LIGHT, KEPT_BITS = KEEPS ? 10 : 0 };
-static struct { uint32_t c, by, out; } kept[1 << KEPT_BITS];
-
-void camp_light(uint32_t *px, const uint32_t *v, CampLightRow *row_of, CampLook *look) {
-	uint32_t row[EMU_W];
-	memset(kept, 0, sizeof kept);
-	for (int y = 0; y < EMU_H; ++y, px += EMU_W, v += EMU_W) {
-		uint32_t was = ~v[0], in = 0, out = 0;
-		bool boxed = chat_box_row(y);
-		if (y % CAMP_LIT_H == 0) row_of(row, y + CAMP_LIT_H / 2);
-		for (int x = 0; x < EMU_W; ++x) {
-			uint32_t c = v[x], by = row[x / CAMP_LIT_W];
-			if (boxed && chat_box_has(c, x, y)) continue;
-			if (c != was || by != in) {
-				uint32_t at = (c * 0x9E3779B1u ^ by * 0x85EBCA6Bu) >> 16 >> (16 - KEPT_BITS);
-				bool here = false;
-				out = KEEPS && kept[at].c == c && kept[at].by == by ? kept[at].out : look(c, by, x, y, &here);
-				was = here ? ~c : c;
-				in = by;
-				if (KEEPS && !here) { kept[at].c = c; kept[at].by = by; kept[at].out = out; }
-			}
-			px[x] = out;
-		}
-	}
-}
-
 /* The light by the hour, and over it the display's, calm and alarmed, or on
  * the Nest's floor the one who forms there: each colour in 256ths */
 static const int16_t hours[4][3] = { { 256, 256, 256 }, { 262, 246, 222 }, { 214, 156, 128 }, { 84, 96, 148 } };
@@ -186,7 +157,7 @@ static uint32_t look(uint32_t c, uint32_t by, int x, int y, bool *here) {
 	return kind ? (c & 0xFF000000u) | own_light(c, kind, x - camp.left, y - camp.top) : camp_lit(c, by);
 }
 
-static void lay_screen(uint32_t *px, const uint32_t *v) {
+static void lay_screen(PictureInk *px, const PictureInk *v) {
 	uint32_t on = (uint32_t)(256 - camp.cut.now);
 	paint();
 	for (int y = 0; y < SCREEN_H; ++y) {
@@ -194,37 +165,65 @@ static void lay_screen(uint32_t *px, const uint32_t *v) {
 		for (int x = 0; x < SCREEN_W; ++x) {
 			int u = camp.left + x, w = camp.top + y - x / 2;
 			if (u < 0 || u >= EMU_W || w < 0 || w >= EMU_H || !camp_of_map(v[w * EMU_W + u]) || chat_box_has(v[w * EMU_W + u], u, w)) continue;
-			uint32_t c = row[x], *p = &px[w * EMU_W + u];
-			*p = (*p & 0xFF000000u) | (c >> 24) * on >> 8 | ((c >> 16 & 0xFF) * on >> 8) << 8 | ((c >> 8 & 0xFF) * on >> 8) << 16;
+			uint32_t c = row[x];
+			PictureInk *p = &px[w * EMU_W + u];
+			*p = picture_ink((picture_colour(*p) & 0xFF000000u) | (c >> 24) * on >> 8 | ((c >> 16 & 0xFF) * on >> 8) << 8 | ((c >> 8 & 0xFF) * on >> 8) << 16);
 		}
 	}
+}
+
+/* A row's pixels from `a` to before `b` taken from `dx` on in `from`, that
+ * row or another, whose ends are drawn out */
+static void moved(PictureInk *to, const PictureInk *from, int dx, int a, int b) {
+	const PictureInk before = from[0], after = from[EMU_W - 1];
+	int x = a, first = dx < 0 ? -dx : 0, end = dx > 0 ? EMU_W - dx : EMU_W;
+	int own = a > first ? a : first, until = b < end ? b : end;
+	if (until > own) memmove(to + own, from + own + dx, (size_t)(until - own) * sizeof *to);
+	for (; x < b && x < first; ++x) to[x] = before;
+	for (x = a > end ? a : end; x < b; ++x) to[x] = after;
 }
 
 /* The ground shakes, along both ways at paces of their own: all of the
  * picture but the chat box, which stands in no room. In place, from the
  * side it comes from. */
-static void shaken(uint32_t *px, const uint32_t *v) {
+static void shaken(PictureInk *px, const PictureInk *v) {
 	float by = (float)(camp.shake_by * camp.shake) / (float)camp.shake_len, t = (float)camp.time;
 	int dx = (int)lroundf(by * sinf(t * 1.9f)), dy = (int)lroundf(by * .8f * sinf(t * 2.7f + 1));
 	bool back = dy < 0 || (!dy && dx < 0);
 	for (int j = 0; j < EMU_H; ++j) {
 		int y = back ? EMU_H - 1 - j : j, w = y + dy;
 		w = w < 0 ? 0 : w >= EMU_H ? EMU_H - 1 : w;
-		uint32_t *to = px + y * EMU_W;
-		const uint32_t *from = px + w * EMU_W, *a = v + y * EMU_W, *b = v + w * EMU_W;
-		bool boxed = chat_box_row(y) || chat_box_row(w);
+		PictureInk *to = px + y * EMU_W;
+		const PictureInk *from = px + w * EMU_W, *a = v + y * EMU_W, *b = v + w * EMU_W;
+		/* (from the box's first column to its last nothing moves, here and where it would come from) */
+		int first = EMU_W, last = -1, l = 0, r = 0;
+		bool here = chat_box_span(y, &l, &r);
+		if (here) first = l, last = r;
+		bool there = chat_box_span(w, &l, &r);
+		if (there && l - dx < first) first = l - dx;
+		if (there && r - dx > last) last = r - dx;
+		if (chat_box_row(y) == here && chat_box_row(w) == there) {
+			moved(to, from, dx, 0, first);
+			if (last >= 0) moved(to, from, dx, last + 1, EMU_W);
+			continue;
+		}
+		/* (its tab is a pixel here and there) */
 		for (int n = 0; n < EMU_W; ++n) {
 			int x = back ? EMU_W - 1 - n : n, u = x + dx;
 			u = u < 0 ? 0 : u >= EMU_W ? EMU_W - 1 : u;
-			if (!boxed || (!chat_box_has(a[x], x, y) && !chat_box_has(b[u], u, w))) to[x] = from[u];
+			if (!chat_box_has(a[x], x, y) && !chat_box_has(b[u], u, w)) to[x] = from[u];
 		}
 	}
 }
 
-static void place(uint32_t *px, const uint32_t *v) {
+static void shot(uint32_t *px) {
+	int fired = camp.shot == SHOT_FIRES ? camp.shot_t : 0;
+	if (camp.shot == SHOT_FALLS) camp_fall_picture(px, camp.shot_t, camp.shot_len);
+	else camp_aim_picture(px, camp.aimed + fired, fired);
+}
+
+static void place(PictureInk *px, const PictureInk *v) {
 	if (camp.room) { camp_bed_picture(px, v); return; }
-	if (camp.shot == SHOT_FALLS) { camp_fall_picture(px, camp.shot_t, camp.shot_len); return; }
-	if (camp.shot) { camp_aim_picture(px, camp.aimed + (camp.shot == SHOT_FIRES ? camp.shot_t : 0), camp.shot == SHOT_FIRES ? camp.shot_t : 0); return; }
 	if (camp.close && camp.place == AT_LAB) { camp_screen_picture(px, v); return; }
 	lights_now();
 	camp_light(px, v, light_row, look);
@@ -232,17 +231,19 @@ static void place(uint32_t *px, const uint32_t *v) {
 }
 
 /* The place, and in the chat box whose face is not MegaMan's own */
-static void picture(uint32_t *px, const uint32_t *v) {
+static void picture(PictureInk *px, const PictureInk *v) {
 	place(px, v);
 	if (!camp_playing()) return;
 	if (camp.voice == 'E') echo_face_ink(px, false, false);
 	if (camp.voice == 'V') echo_face_light(px, camp.time);
 }
 
-void director_camp_picture(uint32_t *px, const uint32_t *v) {
+void director_camp_picture(void) {
 	/* (a frame played to catch up is not shown: glitch.c) */
 	if (!director_camp_lights() || (P.skip_present && !P.blend)) return;
+	const PictureInk *v = emu_video_inks();
 	chat_box_find(v, camp.chat);
-	picture(px, v);
-	if (camp.shake > 0) shaken(px, v);
+	if (camp.shot && !camp.room) shot(emu_picture_blank());
+	else picture(emu_picture_inks(), v);
+	if (camp.shake > 0) shaken(emu_picture_inks(), v);
 }

@@ -175,6 +175,14 @@ MANY = {
         ] + TAKE + ON_LAYER + [
             ('expect', 'layer=7'),
         ]),
+    'area-games-on-the-rows': dict(
+        GUARDS="Two ways on whose first layer holds the same tournament: each row says the game its area plays, which is what the choice is about (docs/game/field-games.md).",
+        START='--scene home --run-depth 7 --seed 6',
+        STEPS=ARRIVED + PANEL + [
+            ('expect', 'wayto=Green HP'), ('expect', 'wayfact=Fresh veggies'),
+            ('do', 'press DOWN; wait 10'),
+            ('expect', 'wayto=Robot Control Comp'), ('expect', 'wayfact=Firestorm'),
+        ]),
     'way-taken-then-quit': dict(
         GUARDS="The other way taken, and the game quit as BN6's link takes MegaMan off (issue #1038's question: home_rebuild "
                "works the ways out again with the first taken): CONTINUE finds home as it was saved, its ways the same two, "

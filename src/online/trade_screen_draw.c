@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 
+#include "chip_power.h"
 #include "chips.h"
 #include "data.h"
 #include "minifont.h"
@@ -60,23 +61,17 @@ static void picture(int id, int x, int y, SDL_Color edge) {
 	second_chip_art(id, x + 1, y + 1, 1);
 }
 
-/* the chip's power as its card shows it, "" none */
-static void power_words(const ChipInfo *ci, char *out, size_t n) {
-	if (ci->power > 0) snprintf(out, n, "%d", ci->power);
-	else if (n) out[0] = 0;
-}
-
 /* the strip under a card's picture, as the Library's: the code, the
- * element's icon and the power on the dark, 58 x 16 from (x, y) */
+ * element's icon and the power on the dark, 58 x 16 from (x, y). A power
+ * that is MegaMan's to say, a Navi chip SP's, is so on both cards, the
+ * other player's chip as it would be here (docs/online/trade-central.md). */
 static void card_strip(int id, int code, int x, int y) {
-	ChipInfo ci;
-	chip_info(id, &ci);
 	fill_rect(x, y, 58, 16, LOOK_CARD_DARK);
 	char c[2] = { code_char((uint8_t)code), 0 }, power[12];
 	text_draw(x + 3, y + 4, c, LOOK_GOLD, TEXT_LEFT);
 	int el = second_chip_element(id);
 	if (el >= 0) second_element_icon(el, x + 14, y + 1);
-	power_words(&ci, power, sizeof power);
+	chip_power_words(id, power, sizeof power);
 	text_draw(x + 55, y + 4, power, LOOK_TEXT, TEXT_RIGHT);
 }
 

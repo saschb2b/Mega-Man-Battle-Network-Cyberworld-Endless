@@ -24,6 +24,7 @@ PPSSPP counts about a cycle for each MIPS instruction and no cache misses,
 so a time it gives is the least the PSP itself would take.
 """
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -38,6 +39,7 @@ GPSP_COMMIT = '5819380c2ffb0900219d700a382ee68c464ebb99'     # libretro/gpsp, 19
 MGBA_VER = '0.10.5'
 MGBA_SHA = '91d6fbd32abcbdf030d58d3f562de25ebbc9d56040d513ff8e5c19bee9dacf14'
 PPSSPP_IMAGE = 'cw-psp-bench-ppsspp'
+PPSSPP_PATCH = os.path.join(ROOT, 'tools', 'psp_bench', 'ppsspp.patch')   # a PSP's memory, and a profile
 SCENES = {   # name: (romlab's state or None, the input script)
     'battle': ('running.ss', None),
     'intro': ('cont.ss', None),
@@ -88,25 +90,35 @@ def docker(work, image, script, name):
 
 
 def setup_ppsspp(work):
-    exe = os.path.join(work, 'ppsspp', 'build-headless', 'PPSSPPHeadless')
-    if os.path.exists(exe):
-        return
+    """PPSSPP's headless runner in `work`, ppsspp.patch over it; built where there is none, and again where the patch changed"""
+    src = os.path.join(work, 'ppsspp')
+    exe = os.path.join(src, 'build-headless', 'PPSSPPHeadless')
+    stamp = os.path.join(src, 'build-headless', 'cw-patch')
+    with open(PPSSPP_PATCH, 'rb') as f:
+        patch = PPSSPP_COMMIT + ' ' + hashlib.sha256(f.read()).hexdigest()
+    if os.path.exists(exe) and os.path.exists(stamp):
+        with open(stamp, encoding='utf-8') as f:
+            if f.read() == patch:
+                return
     img = os.path.join(work, 'ppsspp-image')
     os.makedirs(img, exist_ok=True)
     with open(os.path.join(img, 'Dockerfile'), 'w') as f:
         f.write(PPSSPP_DOCKERFILE)
     sh(['docker', 'build', '-q', '-t', PPSSPP_IMAGE, img])
-    src = os.path.join(work, 'ppsspp')
     if not os.path.isdir(src):
         sh(['git', 'init', '-q', src])
         sh(['git', '-C', src, 'fetch', '-q', '--depth', '1', 'https://github.com/hrydgard/ppsspp.git', PPSSPP_COMMIT])
         sh(['git', '-C', src, 'checkout', '-q', 'FETCH_HEAD'])
         sh(['git', '-C', src, 'submodule', 'update', '-q', '--init', '--depth', '1', '--recursive'])
+    sh(['git', '-C', src, 'checkout', '-q', '--', 'Core'])
+    sh(['git', '-C', src, 'apply', PPSSPP_PATCH])
     # (headless without SDL: HEADLESS_CROSS; the build itself nice'd, other
     # sessions share the machine)
     docker(work, PPSSPP_IMAGE, 'cd ppsspp && cmake -B build-headless -DHEADLESS=ON -DHEADLESS_CROSS=ON '
            '-DCMAKE_BUILD_TYPE=Release -DUSE_DISCORD=OFF -DUSE_MINIUPNPC=OFF -DUNITTEST=OFF >/dev/null && '
            'nice -n 10 cmake --build build-headless --target PPSSPPHeadless -j 12 >/dev/null', 'cw-psp-bench-ppsspp')
+    with open(stamp, 'w', encoding='utf-8') as f:
+        f.write(patch)
 
 
 def setup_cores(work):

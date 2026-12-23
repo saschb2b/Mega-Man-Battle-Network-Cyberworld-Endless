@@ -37,12 +37,19 @@
   "archive_text:row.labels": {
    "line": 50
   },
+  "area_game_words:firestorm_words": {
+   "header": "... and as the first firestorm of an act comes, by the layer's seed",
+   "line": 30
+  },
+  "area_game_words:firestorm_words.words": {
+   "line": 37
+  },
   "area_game_words:lookout_arrival": {
-   "header": "MegaMan and Lan on arriving where lookouts stand: the Undernet's act (`act`), or its copy at a fork",
-   "line": 19
+   "header": "MegaMan and Lan on arriving where lookouts stand: the Undernet's act (`act`), or its copy at a fork; `cross` the Cross that has a trick for them (cross_tricks.h), NULL none",
+   "line": 21
   },
   "area_game_words:lookout_shout.shouts": {
-   "line": 6
+   "line": 8
   },
   "arena_text:arena_again_asked": {
    "header": "The rematch asked, and the other's answer as it comes: wants another, my Yes waiting on his, gone or not this time",
@@ -935,65 +942,69 @@
   },
   "fork_panel_text:fork_text_back": {
    "header": "A way back: what the trip holds; its price beside the name, behind the slot's diamond, how much every guardian ahead grows with the Net's clock at `clock` after the trip; and the same in words over the slot, two lines apart by '|'",
-   "line": 79
+   "line": 82
   },
   "fork_panel_text:fork_text_back_note": {
-   "line": 83
+   "line": 86
   },
   "fork_panel_text:fork_text_dark": {
-   "line": 63
+   "line": 66
   },
   "fork_panel_text:fork_text_dark_name": {
-   "line": 65
+   "line": 68
+  },
+  "fork_panel_text:fork_text_first.games": {
+   "line": 47
   },
   "fork_panel_text:fork_text_glitch": {
-   "line": 67
+   "line": 70
   },
   "fork_panel_text:fork_text_hp": {
    "header": "MegaMan's HP, the NAVIGATOR box's tag: the panel stands over the field's HP box",
-   "line": 85
+   "line": 88
   },
   "fork_panel_text:fork_text_middle": {
    "header": "An act's second layer as it is: its Net Dealer and heal, and its strongest call",
-   "line": 48
+   "line": 51
   },
   "fork_panel_text:fork_text_missed_side": {
    "header": "A dark layer's route left unfound, beside its row's \"???\": where it stayed",
-   "line": 75
+   "line": 78
   },
   "fork_panel_text:fork_text_page": {
    "header": "The two tabs in Lan's HP, where an earlier area can be revisited.",
-   "line": 77
+   "line": 80
   },
   "fork_panel_text:fork_text_sealed_side": {
-   "line": 73
+   "line": 76
   },
   "fork_panel_text:fork_text_stake": {
-   "line": 69
+   "line": 72
   },
   "fork_panel_text:fork_text_undernet": {
    "comment": "(with its lookouts, which are what the way asks of a player: the viruses are MegaMan's read's, undernet_way_words)",
    "header": "A risked layer: what it is and pays (the Undernet's, a dark layer's and its name, the Glitch layer's), and what taking it gives up, the act's second layer's dealer and heal",
-   "line": 59
+   "line": 62
   },
   "fork_words:calls": {
-   "line": 18
+   "comment": "(`mine`: how he starts where a Cross of his has a trick for the area's game)",
+   "line": 21
   },
   "fork_words:fork_radio_clear": {
-   "line": 58
+   "line": 65
   },
   "fork_words:fork_radio_gate": {
-   "line": 54
+   "line": 61
   },
   "fork_words:fork_radio_read": {
-   "line": 48
+   "line": 55
   },
   "fork_words:fork_radio_words": {
-   "line": 44
+   "line": 51
   },
   "fork_words:fork_words": {
    "header": "His read of a layer that holds `holds` (HOLDS_* bits, net.h), `dark` a dark layer's board: up to two calls at a pad, one at home, as ta_talk's boxes; NULL at a portal with nothing to tell (the Net Dealer waits on every act's first layer)",
-   "line": 30
+   "line": 35
   },
   "forms_text:forms_bn4_soul_kinds": {
    "line": 46
@@ -1625,15 +1636,15 @@
   },
   "kitchen_words:ta_kitchen_ate": {
    "header": "After the cut, four scripts: the HP it gives, given in the first with its bytes at `meal` (written before it is said) and to full in the second; one gone bad; and MegaMan at full HP before one",
-   "line": 18
+   "line": 24
   },
   "kitchen_words:ta_kitchen_cook": {
-   "header": "The Mr. Prog they stand round, who has no patch: how it goes, and once `told_flag` is set (nothing left to cut) his thanks",
-   "line": 6
+   "header": "The Mr. Prog they stand round, who has no patch: how it goes, for whom the clock runs longer (`cross`, cross_tricks.h's, NULL nobody), and once `told_flag` is set (nothing left to cut) his thanks",
+   "line": 9
   },
   "kitchen_words:ta_kitchen_ready": {
    "header": "Before the clock starts",
-   "line": 16
+   "line": 22
   },
   "lab_text:lab_ask_leave": {
    "header": "B at a page's own place: the question, and its two answers",
@@ -3924,7 +3935,7 @@
    "comment": "The layers' games' words (area_game_words.h). A HeelNavi on watch talks tough, one box, and the battle is on.",
    "domain": "Other",
    "kind": "speech",
-   "lines": 10,
+   "lines": 18,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "area_game_words"
@@ -4077,7 +4088,7 @@
    "comment": "fork_panel_text.h. The panel speaks as the PET's own screens do: a name on the band, a list's lines in the chat font, a fact a line and never a sentence, BN6's comma without a space (docs/voice/rules.md, the PET's text). What a way holds is its kind, never its contents: no chip, no price in zenny, no count (docs/world/level-design/fork-read.md). MegaMan's own words on a way are his reads' (fork_words.c, home_words.c, service_words.c), shown in the NAVIGATOR box. The words were small capitals at first, three lines a row; a review by players of other run-based games and the owner found them hard to read, and what a risked way gives up unsaid (docs/game/ways-on.md, The review).",
    "domain": "Other",
    "kind": "speech",
-   "lines": 25,
+   "lines": 26,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "fork_panel_text"
@@ -4401,7 +4412,7 @@
    "comment": "fork_words.h. MegaMan's read of the next layer at a fork, as BN6's MegaMan reads a signal (\"A strong Navi's signal...\"): what he senses, never a place he has not seen (docs/voice/rules.md; Hades' doors, which show the kind of reward behind them). He says it straight, the call alone: the ROUTE panel's row names where the way leads (docs/game/ways-on.md), and an opener before the call (\"Where this pad leads...\", \"Out there...\") was no way he talks (the owner, 29 November 2026: docs/voice/rules.md, Directions from the owner).",
    "domain": "Other",
    "kind": "speech",
-   "lines": 19,
+   "lines": 25,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "fork_words"
@@ -4432,7 +4443,7 @@
    "comment": "The vegetables' words (kitchen_words.h).",
    "domain": "Other",
    "kind": "speech",
-   "lines": 6,
+   "lines": 7,
    "shows": [],
    "speaker": "MegaMan",
    "stem": "kitchen_words"
@@ -4914,7 +4925,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 6361,
+  "boxes": 6384,
   "domains": {
    "Arena": {
     "files": [
@@ -5131,8 +5142,8 @@
      "src/world/order_looks_words.c"
     ],
     "flagged": 163,
-    "lines": 2013,
-    "speech": 1970
+    "lines": 2029,
+    "speech": 1986
    },
    "Powers": {
     "files": [
@@ -5319,10 +5330,10 @@
    "Lan": {
     "bangs_per_box": 0.06,
     "bn6": "Lan",
-    "boxes": 378,
-    "dots_per_box": 0.17,
-    "end_ask": 0.29,
-    "end_bang": 0.56,
+    "boxes": 384,
+    "dots_per_box": 0.16,
+    "end_ask": 0.28,
+    "end_bang": 0.57,
     "end_dots": 0.06,
     "openers": [
      "Then",
@@ -5332,13 +5343,13 @@
      "Alright",
      "I"
     ],
-    "stutters": "1 box in 189",
+    "stutters": "1 box in 192",
     "words_per_box": 4.2
    },
    "MegaMan": {
     "bangs_per_box": 0.03,
     "bn6": "MegaMan",
-    "boxes": 2903,
+    "boxes": 2916,
     "dots_per_box": 0.21,
     "end_ask": 0.14,
     "end_bang": 0.48,
@@ -5351,13 +5362,13 @@
      "He",
      "You"
     ],
-    "stutters": "1 box in 171",
+    "stutters": "1 box in 172",
     "words_per_box": 4.7
    },
    "Mr.Prog": {
     "bangs_per_box": 0.05,
     "bn6": "Mr.Prog",
-    "boxes": 316,
+    "boxes": 319,
     "dots_per_box": 0.05,
     "end_ask": 0.11,
     "end_bang": 0.84,
@@ -5393,7 +5404,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 4520,
+  "lines": 4536,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -5713,10 +5724,10 @@
    "Lan": {
     "bangs_per_box": 0.06,
     "bn6": "Lan",
-    "boxes": 378,
-    "dots_per_box": 0.17,
-    "end_ask": 0.29,
-    "end_bang": 0.56,
+    "boxes": 384,
+    "dots_per_box": 0.16,
+    "end_ask": 0.28,
+    "end_bang": 0.57,
     "end_dots": 0.06,
     "openers": [
      "Then",
@@ -5726,7 +5737,7 @@
      "Alright",
      "I"
     ],
-    "stutters": "1 box in 189",
+    "stutters": "1 box in 192",
     "words_per_box": 4.2
    },
    "MagnetMan": {
@@ -5789,7 +5800,7 @@
    "MegaMan": {
     "bangs_per_box": 0.03,
     "bn6": "MegaMan",
-    "boxes": 2903,
+    "boxes": 2916,
     "dots_per_box": 0.21,
     "end_ask": 0.14,
     "end_bang": 0.48,
@@ -5802,7 +5813,7 @@
      "He",
      "You"
     ],
-    "stutters": "1 box in 171",
+    "stutters": "1 box in 172",
     "words_per_box": 4.7
    },
    "Mick": {
@@ -5861,7 +5872,7 @@
    "Mr.Prog": {
     "bangs_per_box": 0.05,
     "bn6": "Mr.Prog",
-    "boxes": 316,
+    "boxes": 319,
     "dots_per_box": 0.05,
     "end_ask": 0.11,
     "end_bang": 0.84,
@@ -6195,7 +6206,7 @@
     "words_per_box": 5.2
    }
   },
-  "speech": 3622
+  "speech": 3638
  },
  "version": 1,
  "conversations": [
@@ -6827,8 +6838,10 @@
   {"container":"archive_text:info","domain":"Other","file":"src/director/archive_text.c","id":"archive_text:info","line":133,"lines":["archive_text:info:0","archive_text:info:1","archive_text:info:2","archive_text:info:3","archive_text:info:4","archive_text:info:5","archive_text:info:6","archive_text:info:7","archive_text:info:8","archive_text:info:9"],"speakers":["MegaMan"],"title":"Info","when":""},
   {"container":"archive_text:arena","domain":"Other","file":"src/director/archive_text.c","id":"archive_text:arena","line":155,"lines":["archive_text:arena:0","archive_text:arena:1","archive_text:arena:2","archive_text:arena:3","archive_text:arena:4","archive_text:arena:5","archive_text:arena:6","archive_text:arena:7","archive_text:arena:8","archive_text:arena:9","archive_text:arena:10"],"speakers":["MegaMan","Mr.Prog"],"title":"Arena","when":""},
   {"container":"archive_text:question","domain":"Other","file":"src/director/archive_text.c","id":"archive_text:question","line":194,"lines":["archive_text:question:0","archive_text:question:1","archive_text:question:2","archive_text:question:3","archive_text:question:4","archive_text:question:5","archive_text:question:6","archive_text:question:7"],"speakers":["MegaMan"],"title":"Question","when":""},
-  {"container":"area_game_words:lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","id":"area_game_words:lookout_shout.shouts","line":7,"lines":["area_game_words:lookout_shout.shouts:0","area_game_words:lookout_shout.shouts:1","area_game_words:lookout_shout.shouts:2","area_game_words:lookout_shout.shouts:3","area_game_words:lookout_shout.shouts:4","area_game_words:lookout_shout.shouts:5","area_game_words:lookout_shout.shouts:6","area_game_words:lookout_shout.shouts:7"],"speakers":["MegaMan"],"title":"Lookout shout: shouts","when":""},
-  {"container":"area_game_words:lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","id":"area_game_words:lookout_arrival","line":20,"lines":["area_game_words:lookout_arrival:0","area_game_words:lookout_arrival:1"],"speakers":["MegaMan","Lan"],"title":"MegaMan and Lan on arriving where lookouts stand","when":"MegaMan and Lan on arriving where lookouts stand: the Undernet's act (`act`), or its copy at a fork"},
+  {"container":"area_game_words:lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","id":"area_game_words:lookout_shout.shouts","line":9,"lines":["area_game_words:lookout_shout.shouts:0","area_game_words:lookout_shout.shouts:1","area_game_words:lookout_shout.shouts:2","area_game_words:lookout_shout.shouts:3","area_game_words:lookout_shout.shouts:4","area_game_words:lookout_shout.shouts:5","area_game_words:lookout_shout.shouts:6","area_game_words:lookout_shout.shouts:7"],"speakers":["MegaMan"],"title":"Lookout shout: shouts","when":""},
+  {"container":"area_game_words:lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","id":"area_game_words:lookout_arrival","line":23,"lines":["area_game_words:lookout_arrival:0","area_game_words:lookout_arrival:1","area_game_words:lookout_arrival:2","area_game_words:lookout_arrival:3","area_game_words:lookout_arrival:4"],"speakers":["MegaMan","Lan"],"title":"MegaMan and Lan on arriving where lookouts stand","when":"MegaMan and Lan on arriving where lookouts stand: the Undernet's act (`act`), or its copy at a fork; `cross` the Cross that has a trick for them (cross_tricks.h), NULL none"},
+  {"container":"area_game_words:firestorm_words","domain":"Other","file":"src/director/area_game_words.c","id":"area_game_words:firestorm_words","line":33,"lines":["area_game_words:firestorm_words:0","area_game_words:firestorm_words:1"],"speakers":["MegaMan","Lan"],"title":"Firestorm words","when":"... and as the first firestorm of an act comes, by the layer's seed"},
+  {"container":"area_game_words:firestorm_words.words","domain":"Other","file":"src/director/area_game_words.c","id":"area_game_words:firestorm_words.words","line":38,"lines":["area_game_words:firestorm_words.words:0","area_game_words:firestorm_words.words:1","area_game_words:firestorm_words.words:2"],"speakers":["MegaMan","Lan"],"title":"Firestorm words: words","when":""},
   {"container":"battler_words:answers","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:answers","line":17,"lines":["battler_words:answers:0","battler_words:answers:1","battler_words:answers:2"],"speakers":["Mr.Prog"],"title":"Answers","when":""},
   {"container":"battler_words:offer","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:offer","line":34,"lines":["battler_words:offer:0","battler_words:offer:1"],"speakers":["Mr.Prog"],"title":"The pair after `lead`","when":"The pair after `lead` (its boxes, or its line in the pair's box), the stake and the question, then the stake taken, into the script under way: the box opened (`first`)"},
   {"container":"battler_words:card","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:card","line":47,"lines":["battler_words:card:0","battler_words:card:1","battler_words:card:2","battler_words:card:3"],"speakers":["Mr.Prog","MegaMan","Lan"],"title":"The BtlrCard, BN6's own","when":"The BtlrCard, BN6's own: its key item and the flags BN6's HeelNavi sets as he sells it (the card, Mettaur's and Gunner's data), and his rules"},
@@ -6980,24 +6993,25 @@
   {"container":"extras_text:extra_season_note","domain":"Other","file":"src/core/extras_text.c","id":"extras_text:extra_season_note","line":27,"lines":["extras_text:extra_season_note:0","extras_text:extra_season_note:1"],"speakers":["MegaMan"],"title":"The Seasonal extra's note, dim under it","when":"The Seasonal extra's note, dim under it: the season today's runs take, or the next"},
   {"container":"fork_panel_text:fork_text_air","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_air","line":25,"lines":["fork_panel_text:fork_text_air:0"],"speakers":["MegaMan"],"title":"Fork text air","when":""},
   {"container":"fork_panel_text:call.calls","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:call.calls","line":32,"lines":["fork_panel_text:call.calls:0.call","fork_panel_text:call.calls:2.call","fork_panel_text:call.calls:3.call","fork_panel_text:call.calls:4.call","fork_panel_text:call.calls:5.call","fork_panel_text:call.calls:6.call","fork_panel_text:call.calls:7.call"],"speakers":["MegaMan"],"title":"Call: calls","when":""},
-  {"container":"fork_panel_text:fork_text_middle","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_middle","line":49,"lines":["fork_panel_text:fork_text_middle:0","fork_panel_text:fork_text_middle:1"],"speakers":["MegaMan"],"title":"An act's second layer as it is","when":"An act's second layer as it is: its Net Dealer and heal, and its strongest call"},
-  {"container":"fork_panel_text:fork_text_undernet","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_undernet","line":60,"lines":["fork_panel_text:fork_text_undernet:0","fork_panel_text:fork_text_undernet:1"],"speakers":["MegaMan"],"title":"A risked layer","when":"(with its lookouts, which are what the way asks of a player: the viruses are MegaMan's read's, undernet_way_words)"},
-  {"container":"fork_panel_text:fork_text_dark","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_dark","line":63,"lines":["fork_panel_text:fork_text_dark:0"],"speakers":["MegaMan"],"title":"Fork text dark","when":""},
-  {"container":"fork_panel_text:fork_text_dark_name","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_dark_name","line":65,"lines":["fork_panel_text:fork_text_dark_name:0"],"speakers":["MegaMan"],"title":"Fork text dark name","when":""},
-  {"container":"fork_panel_text:fork_text_glitch","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_glitch","line":67,"lines":["fork_panel_text:fork_text_glitch:0"],"speakers":["MegaMan"],"title":"Fork text glitch","when":""},
-  {"container":"fork_panel_text:fork_text_stake","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_stake","line":69,"lines":["fork_panel_text:fork_text_stake:0","fork_panel_text:fork_text_stake:1"],"speakers":["MegaMan"],"title":"Fork text stake","when":""},
-  {"container":"fork_panel_text:fork_text_sealed_side","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_sealed_side","line":73,"lines":["fork_panel_text:fork_text_sealed_side:0"],"speakers":["MegaMan"],"title":"Fork text sealed side","when":""},
-  {"container":"fork_panel_text:fork_text_missed_side","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_missed_side","line":75,"lines":["fork_panel_text:fork_text_missed_side:0"],"speakers":["MegaMan"],"title":"A dark layer's route left unfound, beside its row's \"???\"","when":"A dark layer's route left unfound, beside its row's \"???\": where it stayed"},
-  {"container":"fork_panel_text:fork_text_page","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_page","line":77,"lines":["fork_panel_text:fork_text_page:0","fork_panel_text:fork_text_page:1"],"speakers":["Mr.Prog"],"title":"The two tabs in Lan's HP, where an earlier area can be revisited","when":"The two tabs in Lan's HP, where an earlier area can be revisited."},
-  {"container":"fork_panel_text:fork_text_back","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_back","line":79,"lines":["fork_panel_text:fork_text_back:0","fork_panel_text:fork_text_back:1"],"speakers":["MegaMan"],"title":"A way back","when":"A way back: what the trip holds; its price beside the name, behind the slot's diamond, how much every guardian ahead grows with the Net's clock at `clock` after the trip; and the same in words over the slot, two lines apart by '|'"},
-  {"container":"fork_panel_text:fork_text_back_note","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_back_note","line":83,"lines":["fork_panel_text:fork_text_back_note:0"],"speakers":["Mr.Prog","MegaMan"],"title":"Fork text back note","when":""},
-  {"container":"fork_panel_text:fork_text_hp","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_hp","line":85,"lines":["fork_panel_text:fork_text_hp:0"],"speakers":["MegaMan"],"title":"MegaMan's HP, the NAVIGATOR box's tag","when":"MegaMan's HP, the NAVIGATOR box's tag: the panel stands over the field's HP box"},
-  {"container":"fork_words:calls","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:calls","line":19,"lines":["fork_words:calls:0.line","fork_words:calls:1.line","fork_words:calls:2.line","fork_words:calls:3.line","fork_words:calls:4.line","fork_words:calls:5.line","fork_words:calls:6.line","fork_words:calls:7.line","fork_words:calls:8.line"],"speakers":["MegaMan"],"title":"Calls","when":""},
-  {"container":"fork_words:fork_words","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_words","line":33,"lines":["fork_words:fork_words:0","fork_words:fork_words:1"],"speakers":["MegaMan"],"title":"Fork words: his read of a layer that holds `holds`","when":"His read of a layer that holds `holds` (HOLDS_* bits, net.h), `dark` a dark layer's board: up to two calls at a pad, one at home, as ta_talk's boxes; NULL at a portal with nothing to tell (the Net Dealer waits on every act's first layer)"},
-  {"container":"fork_words:fork_radio_words","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_radio_words","line":45,"lines":["fork_words:fork_radio_words:0"],"speakers":["MegaMan"],"title":"Fork radio words","when":""},
-  {"container":"fork_words:fork_radio_read","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_radio_read","line":49,"lines":["fork_words:fork_radio_read:0","fork_words:fork_radio_read:1","fork_words:fork_radio_read:2"],"speakers":["MegaMan"],"title":"Fork radio read","when":""},
-  {"container":"fork_words:fork_radio_gate","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_radio_gate","line":55,"lines":["fork_words:fork_radio_gate:0"],"speakers":["Mr.Prog"],"title":"Fork radio gate","when":""},
-  {"container":"fork_words:fork_radio_clear","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_radio_clear","line":59,"lines":["fork_words:fork_radio_clear:0","fork_words:fork_radio_clear:1","fork_words:fork_radio_clear:2"],"speakers":["MegaMan"],"title":"Fork radio clear","when":""},
+  {"container":"fork_panel_text:fork_text_first.games","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_first.games","line":47,"lines":["fork_panel_text:fork_text_first.games:GAME_KITCHEN"],"speakers":["MegaMan"],"title":"Fork text first: games","when":""},
+  {"container":"fork_panel_text:fork_text_middle","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_middle","line":52,"lines":["fork_panel_text:fork_text_middle:0","fork_panel_text:fork_text_middle:1"],"speakers":["MegaMan"],"title":"An act's second layer as it is","when":"An act's second layer as it is: its Net Dealer and heal, and its strongest call"},
+  {"container":"fork_panel_text:fork_text_undernet","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_undernet","line":63,"lines":["fork_panel_text:fork_text_undernet:0","fork_panel_text:fork_text_undernet:1"],"speakers":["MegaMan"],"title":"A risked layer","when":"(with its lookouts, which are what the way asks of a player: the viruses are MegaMan's read's, undernet_way_words)"},
+  {"container":"fork_panel_text:fork_text_dark","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_dark","line":66,"lines":["fork_panel_text:fork_text_dark:0"],"speakers":["MegaMan"],"title":"Fork text dark","when":""},
+  {"container":"fork_panel_text:fork_text_dark_name","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_dark_name","line":68,"lines":["fork_panel_text:fork_text_dark_name:0"],"speakers":["MegaMan"],"title":"Fork text dark name","when":""},
+  {"container":"fork_panel_text:fork_text_glitch","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_glitch","line":70,"lines":["fork_panel_text:fork_text_glitch:0"],"speakers":["MegaMan"],"title":"Fork text glitch","when":""},
+  {"container":"fork_panel_text:fork_text_stake","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_stake","line":72,"lines":["fork_panel_text:fork_text_stake:0","fork_panel_text:fork_text_stake:1"],"speakers":["MegaMan"],"title":"Fork text stake","when":""},
+  {"container":"fork_panel_text:fork_text_sealed_side","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_sealed_side","line":76,"lines":["fork_panel_text:fork_text_sealed_side:0"],"speakers":["MegaMan"],"title":"Fork text sealed side","when":""},
+  {"container":"fork_panel_text:fork_text_missed_side","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_missed_side","line":78,"lines":["fork_panel_text:fork_text_missed_side:0"],"speakers":["MegaMan"],"title":"A dark layer's route left unfound, beside its row's \"???\"","when":"A dark layer's route left unfound, beside its row's \"???\": where it stayed"},
+  {"container":"fork_panel_text:fork_text_page","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_page","line":80,"lines":["fork_panel_text:fork_text_page:0","fork_panel_text:fork_text_page:1"],"speakers":["Mr.Prog"],"title":"The two tabs in Lan's HP, where an earlier area can be revisited","when":"The two tabs in Lan's HP, where an earlier area can be revisited."},
+  {"container":"fork_panel_text:fork_text_back","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_back","line":82,"lines":["fork_panel_text:fork_text_back:0","fork_panel_text:fork_text_back:1"],"speakers":["MegaMan"],"title":"A way back","when":"A way back: what the trip holds; its price beside the name, behind the slot's diamond, how much every guardian ahead grows with the Net's clock at `clock` after the trip; and the same in words over the slot, two lines apart by '|'"},
+  {"container":"fork_panel_text:fork_text_back_note","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_back_note","line":86,"lines":["fork_panel_text:fork_text_back_note:0"],"speakers":["Mr.Prog","MegaMan"],"title":"Fork text back note","when":""},
+  {"container":"fork_panel_text:fork_text_hp","domain":"Other","file":"src/director/fork_panel_text.c","id":"fork_panel_text:fork_text_hp","line":88,"lines":["fork_panel_text:fork_text_hp:0"],"speakers":["MegaMan"],"title":"MegaMan's HP, the NAVIGATOR box's tag","when":"MegaMan's HP, the NAVIGATOR box's tag: the panel stands over the field's HP box"},
+  {"container":"fork_words:calls","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:calls","line":22,"lines":["fork_words:calls:0.line","fork_words:calls:1.line","fork_words:calls:2.line","fork_words:calls:3.line","fork_words:calls:4.line","fork_words:calls:4.mine","fork_words:calls:5.line","fork_words:calls:5.mine","fork_words:calls:6.line","fork_words:calls:6.mine","fork_words:calls:7.line","fork_words:calls:8.line","fork_words:calls:9.line","fork_words:calls:10.line"],"speakers":["MegaMan"],"title":"Calls","when":"(`mine`: how he starts where a Cross of his has a trick for the area's game)"},
+  {"container":"fork_words:fork_words","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_words","line":38,"lines":["fork_words:fork_words:0","fork_words:fork_words:1","fork_words:fork_words:2"],"speakers":["MegaMan"],"title":"Fork words: his read of a layer that holds `holds`","when":"His read of a layer that holds `holds` (HOLDS_* bits, net.h), `dark` a dark layer's board: up to two calls at a pad, one at home, as ta_talk's boxes; NULL at a portal with nothing to tell (the Net Dealer waits on every act's first layer)"},
+  {"container":"fork_words:fork_radio_words","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_radio_words","line":52,"lines":["fork_words:fork_radio_words:0"],"speakers":["MegaMan"],"title":"Fork radio words","when":""},
+  {"container":"fork_words:fork_radio_read","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_radio_read","line":56,"lines":["fork_words:fork_radio_read:0","fork_words:fork_radio_read:1","fork_words:fork_radio_read:2"],"speakers":["MegaMan"],"title":"Fork radio read","when":""},
+  {"container":"fork_words:fork_radio_gate","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_radio_gate","line":62,"lines":["fork_words:fork_radio_gate:0"],"speakers":["Mr.Prog"],"title":"Fork radio gate","when":""},
+  {"container":"fork_words:fork_radio_clear","domain":"Other","file":"src/layer/fork_words.c","id":"fork_words:fork_radio_clear","line":66,"lines":["fork_words:fork_radio_clear:0","fork_words:fork_radio_clear:1","fork_words:fork_radio_clear:2"],"speakers":["MegaMan"],"title":"Fork radio clear","when":""},
   {"container":"forms_text:forms_word.words","domain":"Other","file":"src/forms/forms_text.c","id":"forms_text:forms_word.words","line":12,"lines":["forms_text:forms_word.words:6","forms_text:forms_word.words:7"],"speakers":["MegaMan"],"title":"Forms word: words","when":""},
   {"container":"forms_text:forms_cross_words","domain":"Other","file":"src/forms/forms_text.c","id":"forms_text:forms_cross_words","line":19,"lines":["forms_text:forms_cross_words:0"],"speakers":["MegaMan"],"title":"The box on a Cross","when":"The box on a Cross: its name and weakness, then what it does more (\"Fire chips +50, Buster +1\")"},
   {"container":"forms_text:forms_taken_words","domain":"Other","file":"src/forms/forms_text.c","id":"forms_text:forms_taken_words","line":22,"lines":["forms_text:forms_taken_words:0"],"speakers":["MegaMan"],"title":"Forms taken words","when":"... on a Cross taken up, the cursor on the other side: what A does there"},
@@ -7050,9 +7064,9 @@
   {"container":"jukebox_text:jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_empty","line":138,"lines":["jukebox_text:jukebox_empty:0"],"speakers":["MegaMan"],"title":"Jukebox empty","when":""},
   {"container":"jukebox_text:jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_find","line":139,"lines":["jukebox_text:jukebox_find:0","jukebox_text:jukebox_find:1","jukebox_text:jukebox_find:2"],"speakers":["MegaMan"],"title":"Jukebox find","when":""},
   {"container":"jukebox_text:jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_number_words","line":141,"lines":["jukebox_text:jukebox_number_words:0"],"speakers":["MegaMan"],"title":"Jukebox number words","when":"\"No. 13\" as the card shows a song's number"},
-  {"container":"kitchen_words:ta_kitchen_cook","domain":"Other","file":"src/layer/kitchen_words.c","id":"kitchen_words:ta_kitchen_cook","line":7,"lines":["kitchen_words:ta_kitchen_cook:0","kitchen_words:ta_kitchen_cook:1"],"speakers":["Mr.Prog"],"title":"The Mr","when":"The Mr. Prog they stand round, who has no patch: how it goes, and once `told_flag` is set (nothing left to cut) his thanks"},
-  {"container":"kitchen_words:ta_kitchen_ready","domain":"Other","file":"src/layer/kitchen_words.c","id":"kitchen_words:ta_kitchen_ready","line":16,"lines":["kitchen_words:ta_kitchen_ready:0"],"speakers":["Lan"],"title":"Before the clock starts","when":"Before the clock starts"},
-  {"container":"kitchen_words:ta_kitchen_ate","domain":"Other","file":"src/layer/kitchen_words.c","id":"kitchen_words:ta_kitchen_ate","line":24,"lines":["kitchen_words:ta_kitchen_ate:0","kitchen_words:ta_kitchen_ate:1","kitchen_words:ta_kitchen_ate:2"],"speakers":["Narration","MegaMan"],"title":"After the cut, four scripts","when":"After the cut, four scripts: the HP it gives, given in the first with its bytes at `meal` (written before it is said) and to full in the second; one gone bad; and MegaMan at full HP before one"},
+  {"container":"kitchen_words:ta_kitchen_cook","domain":"Other","file":"src/layer/kitchen_words.c","id":"kitchen_words:ta_kitchen_cook","line":11,"lines":["kitchen_words:ta_kitchen_cook:0","kitchen_words:ta_kitchen_cook:1","kitchen_words:ta_kitchen_cook:2"],"speakers":["Mr.Prog"],"title":"The Mr","when":"The Mr. Prog they stand round, who has no patch: how it goes, for whom the clock runs longer (`cross`, cross_tricks.h's, NULL nobody), and once `told_flag` is set (nothing left to cut) his thanks"},
+  {"container":"kitchen_words:ta_kitchen_ready","domain":"Other","file":"src/layer/kitchen_words.c","id":"kitchen_words:ta_kitchen_ready","line":22,"lines":["kitchen_words:ta_kitchen_ready:0"],"speakers":["Lan"],"title":"Before the clock starts","when":"Before the clock starts"},
+  {"container":"kitchen_words:ta_kitchen_ate","domain":"Other","file":"src/layer/kitchen_words.c","id":"kitchen_words:ta_kitchen_ate","line":30,"lines":["kitchen_words:ta_kitchen_ate:0","kitchen_words:ta_kitchen_ate:1","kitchen_words:ta_kitchen_ate:2"],"speakers":["Narration","MegaMan"],"title":"After the cut, four scripts","when":"After the cut, four scripts: the HP it gives, given in the first with its bytes at `meal` (written before it is said) and to full in the second; one gone bad; and MegaMan at full HP before one"},
   {"container":"lab_text:lab_title","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_title","line":11,"lines":["lab_text:lab_title:0"],"speakers":["MegaMan"],"title":"Lab title","when":""},
   {"container":"lab_text:lab_go","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_go","line":13,"lines":["lab_text:lab_go:0"],"speakers":["Mr.Prog"],"title":"Lab go","when":""},
   {"container":"lab_text:lab_preset_hint","domain":"Other","file":"src/director/lab_text.c","id":"lab_text:lab_preset_hint","line":16,"lines":["lab_text:lab_preset_hint:0"],"speakers":["MegaMan"],"title":"Lab preset hint","when":""},
@@ -7846,16 +7860,24 @@
   {"boxes":[{"pages":[["Only your PvP","folder."]],"speaker":"MegaMan","text":"Only your PvP folder."}],"container":"question","domain":"Other","file":"src/director/archive_text.c","flags":[],"id":"archive_text:question:5","kind":"speech","line":205,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Only your PvP folder.","text_hash":"82bd482c5a96"},
   {"boxes":[{"pages":[["Partner food stays."]],"speaker":"MegaMan","text":"Partner food stays."}],"container":"question","domain":"Other","file":"src/director/archive_text.c","flags":[],"id":"archive_text:question:6","kind":"speech","line":206,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Partner food stays.","text_hash":"1d2988a85da2"},
   {"boxes":[{"pages":[["Folder chips stay."]],"speaker":"MegaMan","text":"Folder chips stay."}],"container":"question","domain":"Other","file":"src/director/archive_text.c","flags":[],"id":"archive_text:question:7","kind":"speech","line":206,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Folder chips stay.","text_hash":"e481b78a1316"},
-  {"boxes":[{"pages":[["Hey! Who goes","there!?"]],"speaker":"MegaMan","text":"Hey! Who goes there!?"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:0","kind":"speech","line":7,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Hey! Who goes there!?","text_hash":"5470201ea8e9"},
-  {"boxes":[{"pages":[["Heh heh heh... I see","you,kid!"]],"speaker":"MegaMan","text":"Heh heh heh... I see you,kid!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:1","kind":"speech","line":8,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Heh heh heh... I see you,kid!","text_hash":"e6d4a0d19ccb"},
-  {"boxes":[{"pages":[["Hold it right there!"]],"speaker":"MegaMan","text":"Hold it right there!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:2","kind":"speech","line":9,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Hold it right there!","text_hash":"26ac148ac17a"},
-  {"boxes":[{"pages":[["Intruder! Get him!"]],"speaker":"MegaMan","text":"Intruder! Get him!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:3","kind":"speech","line":10,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Intruder! Get him!","text_hash":"476eff67e942"},
-  {"boxes":[{"pages":[["Nobody sneaks past","me!"]],"speaker":"MegaMan","text":"Nobody sneaks past me!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:4","kind":"speech","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Nobody sneaks past me!","text_hash":"4f8a1cab4b43"},
-  {"boxes":[{"pages":[["Heh! Wrong turn,blue","boy!"]],"speaker":"MegaMan","text":"Heh! Wrong turn,blue boy!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:5","kind":"speech","line":12,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Heh! Wrong turn,blue boy!","text_hash":"84e0f1fce5bd"},
-  {"boxes":[{"pages":[["You're not from","around here..."]],"speaker":"MegaMan","text":"You're not from around here..."}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:6","kind":"speech","line":13,"speaker":"MegaMan","speakers":["MegaMan"],"text":"You're not from around here...","text_hash":"33879246db95"},
-  {"boxes":[{"pages":[["Gotcha! Viruses,he's","all yours!"]],"speaker":"MegaMan","text":"Gotcha! Viruses,he's all yours!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:7","kind":"speech","line":14,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Gotcha! Viruses,he's all yours!","text_hash":"ff5abca5d380"},
-  {"boxes":[{"pages":[["Even the Undernet","got copied..."]],"speaker":"MegaMan","text":"Even the Undernet got copied..."},{"pages":[["Lan,somebody's","keeping watch in","here!"]],"speaker":"MegaMan","text":"Lan,somebody's keeping watch in here!"},{"pages":[["Then let's stay out","of sight!"]],"speaker":"Lan","text":"Then let's stay out of sight!"}],"container":"lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_arrival:0","kind":"speech","line":20,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Even the Undernet got copied...|@M Lan,somebody's keeping watch in here!|@L Then let's stay out of sight!","text_hash":"bb03a3a77058"},
-  {"boxes":[{"pages":[["A copy of the","Undernet..."]],"speaker":"MegaMan","text":"A copy of the Undernet..."},{"pages":[["Those Navis are on","the lookout,Lan."]],"speaker":"MegaMan","text":"Those Navis are on the lookout,Lan."},{"pages":[["Then we sneak past!"]],"speaker":"Lan","text":"Then we sneak past!"},{"pages":[["Or up behind 'em!"]],"speaker":"MegaMan","text":"Or up behind 'em!"}],"container":"lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_arrival:1","kind":"speech","line":21,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M A copy of the Undernet...|@M Those Navis are on the lookout,Lan.|@L Then we sneak past!|@M Or up behind 'em!","text_hash":"3ca4825f77af"},
+  {"boxes":[{"pages":[["Hey! Who goes","there!?"]],"speaker":"MegaMan","text":"Hey! Who goes there!?"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:0","kind":"speech","line":9,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Hey! Who goes there!?","text_hash":"5470201ea8e9"},
+  {"boxes":[{"pages":[["Heh heh heh... I see","you,kid!"]],"speaker":"MegaMan","text":"Heh heh heh... I see you,kid!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:1","kind":"speech","line":10,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Heh heh heh... I see you,kid!","text_hash":"e6d4a0d19ccb"},
+  {"boxes":[{"pages":[["Hold it right there!"]],"speaker":"MegaMan","text":"Hold it right there!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:2","kind":"speech","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Hold it right there!","text_hash":"26ac148ac17a"},
+  {"boxes":[{"pages":[["Intruder! Get him!"]],"speaker":"MegaMan","text":"Intruder! Get him!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:3","kind":"speech","line":12,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Intruder! Get him!","text_hash":"476eff67e942"},
+  {"boxes":[{"pages":[["Nobody sneaks past","me!"]],"speaker":"MegaMan","text":"Nobody sneaks past me!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:4","kind":"speech","line":13,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Nobody sneaks past me!","text_hash":"4f8a1cab4b43"},
+  {"boxes":[{"pages":[["Heh! Wrong turn,blue","boy!"]],"speaker":"MegaMan","text":"Heh! Wrong turn,blue boy!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:5","kind":"speech","line":14,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Heh! Wrong turn,blue boy!","text_hash":"84e0f1fce5bd"},
+  {"boxes":[{"pages":[["You're not from","around here..."]],"speaker":"MegaMan","text":"You're not from around here..."}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:6","kind":"speech","line":15,"speaker":"MegaMan","speakers":["MegaMan"],"text":"You're not from around here...","text_hash":"33879246db95"},
+  {"boxes":[{"pages":[["Gotcha! Viruses,he's","all yours!"]],"speaker":"MegaMan","text":"Gotcha! Viruses,he's all yours!"}],"container":"lookout_shout.shouts","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_shout.shouts:7","kind":"speech","line":16,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Gotcha! Viruses,he's all yours!","text_hash":"ff5abca5d380"},
+  {"boxes":[{"pages":[["Even the Undernet","got copied..."]],"speaker":"MegaMan","text":"Even the Undernet got copied..."},{"pages":[["Lan,somebody's","keeping watch in","here!"]],"speaker":"MegaMan","text":"Lan,somebody's keeping watch in here!"}],"container":"lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_arrival:0","kind":"speech","line":23,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Even the Undernet got copied...|@M Lan,somebody's keeping watch in here!","text_hash":"37033a23cd71"},
+  {"boxes":[{"pages":[["A copy of the","Undernet..."]],"speaker":"MegaMan","text":"A copy of the Undernet..."},{"pages":[["Those Navis are on","the lookout,Lan."]],"speaker":"MegaMan","text":"Those Navis are on the lookout,Lan."}],"container":"lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_arrival:1","kind":"speech","line":24,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M A copy of the Undernet...|@M Those Navis are on the lookout,Lan.","text_hash":"c114937a8e36"},
+  {"boxes":[{"pages":[["{there}"]],"speaker":"MegaMan","text":"{there}"},{"pages":[["{cross} can get rid","of 'em!"]],"speaker":"Lan","text":"{cross} can get rid of 'em!"},{"pages":[["Then get me close","and hit A,Lan!"]],"speaker":"MegaMan","text":"Then get me close and hit A,Lan!"}],"container":"lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_arrival:2","kind":"speech","line":25,"placeholders":[{"name":"there","spec":"%s"},{"name":"cross","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"{there}|@L {cross} can get rid of 'em!|@M Then get me close and hit A,Lan!","text_hash":"1854b12b3499"},
+  {"boxes":[{"pages":[["Then let's stay out","of sight!"]],"speaker":"Lan","text":"Then let's stay out of sight!"}],"container":"lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_arrival:3","kind":"speech","line":26,"speaker":"Lan","speakers":["Lan"],"text":"@L Then let's stay out of sight!","text_hash":"13239dbd8f96"},
+  {"boxes":[{"pages":[["Then we sneak past!"]],"speaker":"Lan","text":"Then we sneak past!"},{"pages":[["Or up behind 'em!"]],"speaker":"MegaMan","text":"Or up behind 'em!"}],"container":"lookout_arrival","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:lookout_arrival:4","kind":"speech","line":26,"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L Then we sneak past!|@M Or up behind 'em!","text_hash":"4abdb2d861bd"},
+  {"boxes":[{"pages":[["Lan! The floor's","heating up!"]],"speaker":"MegaMan","text":"Lan! The floor's heating up!"},{"pages":[["Let it burn! You've","got {cross}!"]],"speaker":"Lan","text":"Let it burn! You've got {cross}!"}],"container":"firestorm_words","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:firestorm_words:0","kind":"speech","line":33,"placeholders":[{"name":"cross","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan! The floor's heating up!|@L Let it burn! You've got {cross}!","text_hash":"5b1b2e5fbc06"},
+  {"boxes":[{"pages":[["Is it getting hot in","here...?"]],"speaker":"MegaMan","text":"Is it getting hot in here...?"},{"pages":[["Not for {cross}!","Walk right through!"]],"speaker":"Lan","text":"Not for {cross}! Walk right through!"}],"container":"firestorm_words","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:firestorm_words:1","kind":"speech","line":34,"placeholders":[{"name":"cross","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Is it getting hot in here...?|@L Not for {cross}! Walk right through!","text_hash":"7e176ec1fc9d"},
+  {"boxes":[{"pages":[["Lan! The floor's","heating up!"]],"speaker":"MegaMan","text":"Lan! The floor's heating up!"},{"pages":[["Quick! Behind that","steel cube!"]],"speaker":"Lan","text":"Quick! Behind that steel cube!"}],"container":"firestorm_words.words","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:firestorm_words.words:0","kind":"speech","line":38,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan! The floor's heating up!|@L Quick! Behind that steel cube!","text_hash":"0e9e2420181e"},
+  {"boxes":[{"pages":[["Is it getting hot in","here...?"]],"speaker":"MegaMan","text":"Is it getting hot in here...?"},{"pages":[["MegaMan! Get behind","the cube!"]],"speaker":"Lan","text":"MegaMan! Get behind the cube!"}],"container":"firestorm_words.words","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:firestorm_words.words:1","kind":"speech","line":39,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Is it getting hot in here...?|@L MegaMan! Get behind the cube!","text_hash":"36339477fc86"},
+  {"boxes":[{"pages":[["Sparks! A fire's","coming,Lan!"]],"speaker":"MegaMan","text":"Sparks! A fire's coming,Lan!"},{"pages":[["Put that steel cube","in its way!"]],"speaker":"Lan","text":"Put that steel cube in its way!"}],"container":"firestorm_words.words","domain":"Other","file":"src/director/area_game_words.c","flags":[],"id":"area_game_words:firestorm_words.words:2","kind":"speech","line":40,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Sparks! A fire's coming,Lan!|@L Put that steel cube in its way!","text_hash":"f5caebe604ce"},
   {"boxes":[{"pages":[["Lan,{off} isn't","on our board!"]],"speaker":"MegaMan","text":"Lan,{off} isn't on our board!"}],"container":"off_board_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:off_board_words:0","kind":"speech","line":23,"placeholders":[{"name":"off","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan,{off} isn't on our board!","text_hash":"3edd5c32995d"},
   {"boxes":[{"pages":[["A RegUp,Lan! Our Reg","memory's {reg} MB now!"]],"speaker":"MegaMan","text":"A RegUp,Lan! Our Reg memory's {reg} MB now!"}],"container":"reg_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:reg_words:0","kind":"speech","line":34,"placeholders":[{"name":"reg","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M A RegUp,Lan! Our Reg memory's {reg} MB now!","text_hash":"fbefd1c61377"},
   {"boxes":[{"pages":[["Reg memory up! It's","{reg} MB now,Lan!"]],"speaker":"MegaMan","text":"Reg memory up! It's {reg} MB now,Lan!"}],"container":"reg_words","domain":"NaviCust","file":"src/director/board_words.c","flags":[],"id":"board_words:reg_words:1","kind":"speech","line":35,"placeholders":[{"name":"reg","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Reg memory up! It's {reg} MB now,Lan!","text_hash":"04019d8ad4c1"},
@@ -8859,23 +8881,24 @@
   {"boxes":[{"pages":[["Chip Trader"]],"speaker":"MegaMan","text":"Chip Trader"}],"container":"call.calls","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:call.calls:5.call","kind":"speech","line":37,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Chip Trader","text_hash":"009880e7af35"},
   {"boxes":[{"pages":[["BugFrag Trader"]],"speaker":"MegaMan","text":"BugFrag Trader"}],"container":"call.calls","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:call.calls:6.call","kind":"speech","line":38,"speaker":"MegaMan","speakers":["MegaMan"],"text":"BugFrag Trader","text_hash":"a94304825a27"},
   {"boxes":[{"pages":[["Net Dealer"]],"speaker":"MegaMan","text":"Net Dealer"}],"container":"call.calls","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:call.calls:7.call","kind":"speech","line":39,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Net Dealer","text_hash":"4b21d73e9f93"},
-  {"boxes":[{"pages":[["Shop + Heal"]],"speaker":"MegaMan","text":"Shop + Heal"}],"container":"fork_text_middle","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_middle:0","kind":"speech","line":49,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Shop + Heal","text_hash":"b1a475825a69"},
-  {"boxes":[{"pages":[["Chip Trader"]],"speaker":"MegaMan","text":"Chip Trader"}],"container":"fork_text_middle","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_middle:1","kind":"speech","line":50,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Chip Trader","text_hash":"009880e7af35"},
-  {"boxes":[{"pages":[["Lookouts,better data"]],"speaker":"MegaMan","text":"Lookouts,better data"}],"container":"fork_text_undernet","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_undernet:0","kind":"speech","line":60,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lookouts,better data","text_hash":"6338f7a48cc5"},
-  {"boxes":[{"pages":[["Tough viruses,better","data"]],"speaker":"MegaMan","text":"Tough viruses,better data"}],"container":"fork_text_undernet","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_undernet:1","kind":"speech","line":60,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Tough viruses,better data","text_hash":"6a419a8426a9"},
-  {"boxes":[{"pages":[["Liberation / Par","bonus"]],"speaker":"MegaMan","text":"Liberation / Par bonus"}],"container":"fork_text_dark","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_dark:0","kind":"speech","line":63,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Liberation / Par bonus","text_hash":"94554918c751"},
-  {"boxes":[{"pages":[["Dark layer"]],"speaker":"MegaMan","text":"Dark layer"}],"container":"fork_text_dark_name","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"id":"fork_panel_text:fork_text_dark_name:0","kind":"screen","line":65,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Dark layer","text_hash":"80c2958d096f"},
-  {"boxes":[{"pages":[["Unstable signal"]],"speaker":"MegaMan","text":"Unstable signal"}],"container":"fork_text_glitch","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_glitch:0","kind":"speech","line":67,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Unstable signal","text_hash":"99f7cc629ec3"},
-  {"boxes":[{"pages":[["No shop"]],"speaker":"MegaMan","text":"No shop"}],"container":"fork_text_stake","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_stake:0","kind":"speech","line":69,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No shop","text_hash":"dcc5daa173a2"},
-  {"boxes":[{"pages":[["No shop/heal"]],"speaker":"MegaMan","text":"No shop/heal"}],"container":"fork_text_stake","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_stake:1","kind":"speech","line":69,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No shop/heal","text_hash":"98f124e52d3a"},
-  {"boxes":[{"pages":[["Clear Secret Area"]],"speaker":"MegaMan","text":"Clear Secret Area"}],"container":"fork_text_sealed_side","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_sealed_side:0","kind":"speech","line":73,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Clear Secret Area","text_hash":"82f9fcf72fb5"},
-  {"boxes":[{"pages":[["Signal lost"]],"speaker":"MegaMan","text":"Signal lost"}],"container":"fork_text_missed_side","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_missed_side:0","kind":"speech","line":75,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Signal lost","text_hash":"43db66d8dc16"},
-  {"boxes":[{"pages":[["REVISIT AREAS"]],"speaker":"Mr.Prog","text":"REVISIT AREAS"}],"container":"fork_text_page","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_page:0","kind":"speech","line":77,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"REVISIT AREAS","text_hash":"3f763ac171d5"},
-  {"boxes":[{"pages":[["NEXT ACT"]],"speaker":"Mr.Prog","text":"NEXT ACT"}],"container":"fork_text_page","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_page:1","kind":"speech","line":77,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEXT ACT","text_hash":"315263bf5722"},
-  {"boxes":[{"pages":[["Shop + Heal + Data"]],"speaker":"MegaMan","text":"Shop + Heal + Data"}],"container":"fork_text_back","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_back:0","kind":"speech","line":79,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Shop + Heal + Data","text_hash":"7602e8a040ac"},
-  {"boxes":[{"pages":[["Shop + Data"]],"speaker":"MegaMan","text":"Shop + Data"}],"container":"fork_text_back","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_back:1","kind":"speech","line":79,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Shop + Data","text_hash":"d049afeb2557"},
-  {"boxes":[{"pages":[["GUARDIANS"]],"speaker":"Mr.Prog","text":"GUARDIANS"},{"pages":[["+{RUN_CLOCK_PERCENT}% HP"]],"speaker":"MegaMan","text":"+{RUN_CLOCK_PERCENT}% HP"}],"container":"fork_text_back_note","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"id":"fork_panel_text:fork_text_back_note:0","kind":"speech","line":83,"placeholders":[{"name":"RUN_CLOCK_PERCENT","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog","MegaMan"],"text":"GUARDIANS|+{RUN_CLOCK_PERCENT}% HP","text_hash":"1c16ea7c73a1"},
-  {"boxes":[{"pages":[["HP {hp}/{max}"]],"speaker":"MegaMan","text":"HP {hp}/{max}"}],"container":"fork_text_hp","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_hp:0","kind":"speech","line":85,"placeholders":[{"name":"hp","spec":"%d"},{"name":"max","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"HP {hp}/{max}","text_hash":"f08b9e4ec9bf"},
+  {"boxes":[{"pages":[["Fresh veggies"]],"speaker":"MegaMan","text":"Fresh veggies"}],"container":"fork_text_first.games","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_first.games:GAME_KITCHEN","kind":"speech","line":47,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Fresh veggies","text_hash":"f6b196d94e03"},
+  {"boxes":[{"pages":[["Shop + Heal"]],"speaker":"MegaMan","text":"Shop + Heal"}],"container":"fork_text_middle","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_middle:0","kind":"speech","line":52,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Shop + Heal","text_hash":"b1a475825a69"},
+  {"boxes":[{"pages":[["Chip Trader"]],"speaker":"MegaMan","text":"Chip Trader"}],"container":"fork_text_middle","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_middle:1","kind":"speech","line":53,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Chip Trader","text_hash":"009880e7af35"},
+  {"boxes":[{"pages":[["Lookouts,better data"]],"speaker":"MegaMan","text":"Lookouts,better data"}],"container":"fork_text_undernet","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_undernet:0","kind":"speech","line":63,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lookouts,better data","text_hash":"6338f7a48cc5"},
+  {"boxes":[{"pages":[["Tough viruses,better","data"]],"speaker":"MegaMan","text":"Tough viruses,better data"}],"container":"fork_text_undernet","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_undernet:1","kind":"speech","line":63,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Tough viruses,better data","text_hash":"6a419a8426a9"},
+  {"boxes":[{"pages":[["Liberation / Par","bonus"]],"speaker":"MegaMan","text":"Liberation / Par bonus"}],"container":"fork_text_dark","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_dark:0","kind":"speech","line":66,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Liberation / Par bonus","text_hash":"94554918c751"},
+  {"boxes":[{"pages":[["Dark layer"]],"speaker":"MegaMan","text":"Dark layer"}],"container":"fork_text_dark_name","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"id":"fork_panel_text:fork_text_dark_name:0","kind":"screen","line":68,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Dark layer","text_hash":"80c2958d096f"},
+  {"boxes":[{"pages":[["Unstable signal"]],"speaker":"MegaMan","text":"Unstable signal"}],"container":"fork_text_glitch","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_glitch:0","kind":"speech","line":70,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Unstable signal","text_hash":"99f7cc629ec3"},
+  {"boxes":[{"pages":[["No shop"]],"speaker":"MegaMan","text":"No shop"}],"container":"fork_text_stake","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_stake:0","kind":"speech","line":72,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No shop","text_hash":"dcc5daa173a2"},
+  {"boxes":[{"pages":[["No shop/heal"]],"speaker":"MegaMan","text":"No shop/heal"}],"container":"fork_text_stake","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_stake:1","kind":"speech","line":72,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No shop/heal","text_hash":"98f124e52d3a"},
+  {"boxes":[{"pages":[["Clear Secret Area"]],"speaker":"MegaMan","text":"Clear Secret Area"}],"container":"fork_text_sealed_side","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_sealed_side:0","kind":"speech","line":76,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Clear Secret Area","text_hash":"82f9fcf72fb5"},
+  {"boxes":[{"pages":[["Signal lost"]],"speaker":"MegaMan","text":"Signal lost"}],"container":"fork_text_missed_side","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_missed_side:0","kind":"speech","line":78,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Signal lost","text_hash":"43db66d8dc16"},
+  {"boxes":[{"pages":[["REVISIT AREAS"]],"speaker":"Mr.Prog","text":"REVISIT AREAS"}],"container":"fork_text_page","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_page:0","kind":"speech","line":80,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"REVISIT AREAS","text_hash":"3f763ac171d5"},
+  {"boxes":[{"pages":[["NEXT ACT"]],"speaker":"Mr.Prog","text":"NEXT ACT"}],"container":"fork_text_page","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_page:1","kind":"speech","line":80,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEXT ACT","text_hash":"315263bf5722"},
+  {"boxes":[{"pages":[["Shop + Heal + Data"]],"speaker":"MegaMan","text":"Shop + Heal + Data"}],"container":"fork_text_back","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_back:0","kind":"speech","line":82,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Shop + Heal + Data","text_hash":"7602e8a040ac"},
+  {"boxes":[{"pages":[["Shop + Data"]],"speaker":"MegaMan","text":"Shop + Data"}],"container":"fork_text_back","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_back:1","kind":"speech","line":82,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Shop + Data","text_hash":"d049afeb2557"},
+  {"boxes":[{"pages":[["GUARDIANS"]],"speaker":"Mr.Prog","text":"GUARDIANS"},{"pages":[["+{RUN_CLOCK_PERCENT}% HP"]],"speaker":"MegaMan","text":"+{RUN_CLOCK_PERCENT}% HP"}],"container":"fork_text_back_note","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"id":"fork_panel_text:fork_text_back_note:0","kind":"speech","line":86,"placeholders":[{"name":"RUN_CLOCK_PERCENT","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog","MegaMan"],"text":"GUARDIANS|+{RUN_CLOCK_PERCENT}% HP","text_hash":"1c16ea7c73a1"},
+  {"boxes":[{"pages":[["HP {hp}/{max}"]],"speaker":"MegaMan","text":"HP {hp}/{max}"}],"container":"fork_text_hp","domain":"Other","file":"src/director/fork_panel_text.c","flags":[],"fragment":true,"id":"fork_panel_text:fork_text_hp:0","kind":"speech","line":88,"placeholders":[{"name":"hp","spec":"%d"},{"name":"max","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"HP {hp}/{max}","text_hash":"f08b9e4ec9bf"},
   {"boxes":[{"pages":[["UNITE for 3 turns","with GunDelSol or","Django"]],"speaker":"MegaMan","text":"UNITE for 3 turns with GunDelSol or Django"}],"container":"forms_ds_cost","domain":"Other","file":"src/director/forms_words.c","flags":[],"fragment":true,"id":"forms_words:forms_ds_cost:0","kind":"speech","line":19,"speaker":"MegaMan","speakers":["MegaMan"],"text":"UNITE for 3 turns with GunDelSol or Django","text_hash":"1e8306847bcb"},
   {"boxes":[{"pages":[["UNITE for 3 turns","with a non-elemental","attack chip"]],"speaker":"MegaMan","text":"UNITE for 3 turns with a non-elemental attack chip"}],"container":"forms_ds_cost","domain":"Other","file":"src/director/forms_words.c","flags":[],"fragment":true,"id":"forms_words:forms_ds_cost:1","kind":"speech","line":19,"speaker":"MegaMan","speakers":["MegaMan"],"text":"UNITE for 3 turns with a non-elemental attack chip","text_hash":"e5c2cb5d7ac8"},
   {"boxes":[{"pages":[["a Fire"]],"speaker":"MegaMan","text":"a Fire"}],"container":"kind_words.words","domain":"Other","file":"src/director/forms_words.c","flags":[],"fragment":true,"id":"forms_words:kind_words.words:1","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"a Fire","text_hash":"4814624996a7"},
@@ -10184,25 +10207,31 @@
   {"boxes":[{"pages":[["AND FOR YOUR FIRST","WIN..."]],"speaker":"Mr.Prog","text":"AND FOR YOUR FIRST WIN..."},{"pages":[["TAKE THIS!"]],"speaker":"Mr.Prog","text":"TAKE THIS!"}],"container":"series_won","domain":"Other","file":"src/layer/battler_words.c","flags":[],"id":"battler_words:series_won:1","kind":"speech","line":133,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"AND FOR YOUR FIRST WIN...|TAKE THIS!","text_hash":"731ee4c7d321"},
   {"boxes":[{"pages":[["TIME UP! A DRAW!"]],"speaker":"Mr.Prog","text":"TIME UP! A DRAW!"},{"pages":[["A DRAW GOES TO ME!"]],"speaker":"Mr.Prog","text":"A DRAW GOES TO ME!"},{"pages":[["THE {pot} ZENNY'S","MINE!"]],"speaker":"Mr.Prog","text":"THE {pot} ZENNY'S MINE!"}],"container":"ta_battler_after","domain":"Other","file":"src/layer/battler_words.c","flags":[],"id":"battler_words:ta_battler_after:0","kind":"speech","line":154,"placeholders":[{"name":"pot","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"TIME UP! A DRAW!|A DRAW GOES TO ME!|THE {pot} ZENNY'S MINE!","text_hash":"64178801f1d7"},
   {"boxes":[{"pages":[["MY VIRUSES WIN!"]],"speaker":"Mr.Prog","text":"MY VIRUSES WIN!"},{"pages":[["THE {pot} ZENNY'S","MINE! THANKS!"]],"speaker":"Mr.Prog","text":"THE {pot} ZENNY'S MINE! THANKS!"}],"container":"ta_battler_after","domain":"Other","file":"src/layer/battler_words.c","flags":[],"id":"battler_words:ta_battler_after:1","kind":"speech","line":155,"placeholders":[{"name":"pot","spec":"%d"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"MY VIRUSES WIN!|THE {pot} ZENNY'S MINE! THANKS!","text_hash":"12f383b8de12"},
-  {"boxes":[{"pages":[["Whoa! What a strong","Navi signal!"]],"speaker":"MegaMan","text":"Whoa! What a strong Navi signal!"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:0.line","kind":"speech","line":19,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Whoa! What a strong Navi signal!","text_hash":"31aee950d4b6"},
-  {"boxes":[{"pages":[["Lan,hear that crowd","cheering!?"]],"speaker":"MegaMan","text":"Lan,hear that crowd cheering!?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:1.line","kind":"speech","line":20,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lan,hear that crowd cheering!?","text_hash":"d706c6a51d16"},
-  {"boxes":[{"pages":[["Hey! Is that Dad's","relay?"]],"speaker":"MegaMan","text":"Hey! Is that Dad's relay?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:2.line","kind":"speech","line":21,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Hey! Is that Dad's relay?","text_hash":"71db82948a93"},
-  {"boxes":[{"pages":[["That signal's from a","virus!?"]],"speaker":"MegaMan","text":"That signal's from a virus!?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:3.line","kind":"speech","line":22,"speaker":"MegaMan","speakers":["MegaMan"],"text":"That signal's from a virus!?","text_hash":"d6f84a920b7e"},
-  {"boxes":[{"pages":[["Sniff,sniff... Fresh","veggies!?"]],"speaker":"MegaMan","text":"Sniff,sniff... Fresh veggies!?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:4.line","kind":"speech","line":23,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Sniff,sniff... Fresh veggies!?","text_hash":"3149c1cd9a8a"},
-  {"boxes":[{"pages":[["Huh? Programs for","sale?"]],"speaker":"MegaMan","text":"Huh? Programs for sale?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:5.line","kind":"speech","line":24,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Huh? Programs for sale?","text_hash":"533b459cab30"},
-  {"boxes":[{"pages":[["Ka-chunk! A Chip","Trader?"]],"speaker":"MegaMan","text":"Ka-chunk! A Chip Trader?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:6.line","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Ka-chunk! A Chip Trader?","text_hash":"208999387691"},
-  {"boxes":[{"pages":[["Who's asking for","BugFrags?"]],"speaker":"MegaMan","text":"Who's asking for BugFrags?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:7.line","kind":"speech","line":26,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Who's asking for BugFrags?","text_hash":"6c3bfac43dc0"},
-  {"boxes":[{"pages":[["Is that a Net Dealer","I hear?"]],"speaker":"MegaMan","text":"Is that a Net Dealer I hear?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:8.line","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Is that a Net Dealer I hear?","text_hash":"2a1bea49325b"},
-  {"boxes":[{"pages":[["Lan!? It just went","dark!"]],"speaker":"MegaMan","text":"Lan!? It just went dark!"},{"pages":[["This feeling...","Nebula!?"]],"speaker":"MegaMan","text":"This feeling... Nebula!?"}],"container":"fork_words","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_words:0","kind":"speech","line":33,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan!? It just went dark!|@M This feeling... Nebula!?","text_hash":"1185eb5d229c"},
-  {"boxes":[{"pages":[["It's quiet,Lan."]],"speaker":"MegaMan","text":"It's quiet,Lan."}],"container":"fork_words","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_words:1","kind":"speech","line":41,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M It's quiet,Lan.","text_hash":"6c1b2971085d"},
-  {"boxes":[{"pages":[["Lan...? Did you just","call me?"]],"speaker":"MegaMan","text":"Lan...? Did you just call me?"}],"container":"fork_radio_words","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_words:0","kind":"speech","line":45,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lan...? Did you just call me?","text_hash":"62f2dea04f85"},
-  {"boxes":[{"pages":[["Hey,even my echo's","got an echo!"]],"speaker":"MegaMan","text":"Hey,even my echo's got an echo!"}],"container":"fork_radio_read","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_read:0","kind":"speech","line":49,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Hey,even my echo's got an echo!","text_hash":"ca511f84f4cd"},
-  {"boxes":[{"pages":[["This one keeps","cutting in and","out..."]],"speaker":"MegaMan","text":"This one keeps cutting in and out..."}],"container":"fork_radio_read","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_read:1","kind":"speech","line":50,"speaker":"MegaMan","speakers":["MegaMan"],"text":"This one keeps cutting in and out...","text_hash":"650aba5191a0"},
-  {"boxes":[{"pages":[["It's faint... Can","you hear it too,Lan?"]],"speaker":"MegaMan","text":"It's faint... Can you hear it too,Lan?"}],"container":"fork_radio_read","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_read:2","kind":"speech","line":51,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It's faint... Can you hear it too,Lan?","text_hash":"1c20235d2f9f"},
-  {"boxes":[{"pages":[["SHHH! I NEED TO HEAR","BOTH RELAYS!"]],"speaker":"Mr.Prog","text":"SHHH! I NEED TO HEAR BOTH RELAYS!"}],"container":"fork_radio_gate","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_gate:0","kind":"speech","line":55,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"SHHH! I NEED TO HEAR BOTH RELAYS!","text_hash":"8854f8d5c496"},
-  {"boxes":[{"pages":[["Lan! Both signals","are heading the same","way!"]],"speaker":"MegaMan","text":"Lan! Both signals are heading the same way!"}],"container":"fork_radio_clear","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_clear:0","kind":"speech","line":59,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan! Both signals are heading the same way!","text_hash":"bff719e4700c"},
-  {"boxes":[{"pages":[["Only the blue line's","buzzing now!"]],"speaker":"MegaMan","text":"Only the blue line's buzzing now!"}],"container":"fork_radio_clear","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_clear:1","kind":"speech","line":60,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Only the blue line's buzzing now!","text_hash":"ae5a513795f7"},
-  {"boxes":[{"pages":[["Only the pink line's","buzzing now!"]],"speaker":"MegaMan","text":"Only the pink line's buzzing now!"}],"container":"fork_radio_clear","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_clear:2","kind":"speech","line":61,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Only the pink line's buzzing now!","text_hash":"241f0a680da6"},
+  {"boxes":[{"pages":[["Whoa! What a strong","Navi signal!"]],"speaker":"MegaMan","text":"Whoa! What a strong Navi signal!"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:0.line","kind":"speech","line":22,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Whoa! What a strong Navi signal!","text_hash":"31aee950d4b6"},
+  {"boxes":[{"pages":[["Lan,hear that crowd","cheering!?"]],"speaker":"MegaMan","text":"Lan,hear that crowd cheering!?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:1.line","kind":"speech","line":23,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lan,hear that crowd cheering!?","text_hash":"d706c6a51d16"},
+  {"boxes":[{"pages":[["Hey! Is that Dad's","relay?"]],"speaker":"MegaMan","text":"Hey! Is that Dad's relay?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:2.line","kind":"speech","line":24,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Hey! Is that Dad's relay?","text_hash":"71db82948a93"},
+  {"boxes":[{"pages":[["That signal's from a","virus!?"]],"speaker":"MegaMan","text":"That signal's from a virus!?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:3.line","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"That signal's from a virus!?","text_hash":"d6f84a920b7e"},
+  {"boxes":[{"pages":[["Lan... I feel eyes","on us!"]],"speaker":"MegaMan","text":"Lan... I feel eyes on us!"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:4.line","kind":"speech","line":26,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lan... I feel eyes on us!","text_hash":"bc7c849a9362"},
+  {"boxes":[{"pages":[["Eyes on us..."]],"speaker":"MegaMan","text":"Eyes on us..."}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:4.mine","kind":"speech","line":26,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Eyes on us...","text_hash":"9af3478e2168"},
+  {"boxes":[{"pages":[["Sniff,sniff... Fresh","veggies!?"]],"speaker":"MegaMan","text":"Sniff,sniff... Fresh veggies!?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:5.line","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Sniff,sniff... Fresh veggies!?","text_hash":"3149c1cd9a8a"},
+  {"boxes":[{"pages":[["Fresh veggies!"]],"speaker":"MegaMan","text":"Fresh veggies!"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:5.mine","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Fresh veggies!","text_hash":"51002ac271f5"},
+  {"boxes":[{"pages":[["Ouch! This pad's","hot,Lan!"]],"speaker":"MegaMan","text":"Ouch! This pad's hot,Lan!"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:6.line","kind":"speech","line":28,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Ouch! This pad's hot,Lan!","text_hash":"b3eaea4b2995"},
+  {"boxes":[{"pages":[["This pad's hot!"]],"speaker":"MegaMan","text":"This pad's hot!"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:6.mine","kind":"speech","line":28,"speaker":"MegaMan","speakers":["MegaMan"],"text":"This pad's hot!","text_hash":"eef141178a9c"},
+  {"boxes":[{"pages":[["Huh? Programs for","sale?"]],"speaker":"MegaMan","text":"Huh? Programs for sale?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:7.line","kind":"speech","line":29,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Huh? Programs for sale?","text_hash":"533b459cab30"},
+  {"boxes":[{"pages":[["Ka-chunk! A Chip","Trader?"]],"speaker":"MegaMan","text":"Ka-chunk! A Chip Trader?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:8.line","kind":"speech","line":30,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Ka-chunk! A Chip Trader?","text_hash":"208999387691"},
+  {"boxes":[{"pages":[["Who's asking for","BugFrags?"]],"speaker":"MegaMan","text":"Who's asking for BugFrags?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:9.line","kind":"speech","line":31,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Who's asking for BugFrags?","text_hash":"6c3bfac43dc0"},
+  {"boxes":[{"pages":[["Is that a Net Dealer","I hear?"]],"speaker":"MegaMan","text":"Is that a Net Dealer I hear?"}],"container":"calls","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:calls:10.line","kind":"speech","line":32,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Is that a Net Dealer I hear?","text_hash":"2a1bea49325b"},
+  {"boxes":[{"pages":[["Lan!? It just went","dark!"]],"speaker":"MegaMan","text":"Lan!? It just went dark!"},{"pages":[["This feeling...","Nebula!?"]],"speaker":"MegaMan","text":"This feeling... Nebula!?"}],"container":"fork_words","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_words:0","kind":"speech","line":38,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan!? It just went dark!|@M This feeling... Nebula!?","text_hash":"1185eb5d229c"},
+  {"boxes":[{"pages":[["{next}{mine}","{cross} time!"]],"speaker":"MegaMan","text":"{next}{mine} {cross} time!"}],"container":"fork_words","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_words:1","kind":"speech","line":43,"placeholders":[{"name":"next","spec":"%s"},{"name":"mine","spec":"%s"},{"name":"cross","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{next}@M {mine} {cross} time!","text_hash":"282e6f3d739b"},
+  {"boxes":[{"pages":[["It's quiet,Lan."]],"speaker":"MegaMan","text":"It's quiet,Lan."}],"container":"fork_words","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_words:2","kind":"speech","line":48,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M It's quiet,Lan.","text_hash":"6c1b2971085d"},
+  {"boxes":[{"pages":[["Lan...? Did you just","call me?"]],"speaker":"MegaMan","text":"Lan...? Did you just call me?"}],"container":"fork_radio_words","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_words:0","kind":"speech","line":52,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lan...? Did you just call me?","text_hash":"62f2dea04f85"},
+  {"boxes":[{"pages":[["Hey,even my echo's","got an echo!"]],"speaker":"MegaMan","text":"Hey,even my echo's got an echo!"}],"container":"fork_radio_read","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_read:0","kind":"speech","line":56,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Hey,even my echo's got an echo!","text_hash":"ca511f84f4cd"},
+  {"boxes":[{"pages":[["This one keeps","cutting in and","out..."]],"speaker":"MegaMan","text":"This one keeps cutting in and out..."}],"container":"fork_radio_read","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_read:1","kind":"speech","line":57,"speaker":"MegaMan","speakers":["MegaMan"],"text":"This one keeps cutting in and out...","text_hash":"650aba5191a0"},
+  {"boxes":[{"pages":[["It's faint... Can","you hear it too,Lan?"]],"speaker":"MegaMan","text":"It's faint... Can you hear it too,Lan?"}],"container":"fork_radio_read","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_read:2","kind":"speech","line":58,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It's faint... Can you hear it too,Lan?","text_hash":"1c20235d2f9f"},
+  {"boxes":[{"pages":[["SHHH! I NEED TO HEAR","BOTH RELAYS!"]],"speaker":"Mr.Prog","text":"SHHH! I NEED TO HEAR BOTH RELAYS!"}],"container":"fork_radio_gate","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_gate:0","kind":"speech","line":62,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"SHHH! I NEED TO HEAR BOTH RELAYS!","text_hash":"8854f8d5c496"},
+  {"boxes":[{"pages":[["Lan! Both signals","are heading the same","way!"]],"speaker":"MegaMan","text":"Lan! Both signals are heading the same way!"}],"container":"fork_radio_clear","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_clear:0","kind":"speech","line":66,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Lan! Both signals are heading the same way!","text_hash":"bff719e4700c"},
+  {"boxes":[{"pages":[["Only the blue line's","buzzing now!"]],"speaker":"MegaMan","text":"Only the blue line's buzzing now!"}],"container":"fork_radio_clear","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_clear:1","kind":"speech","line":67,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Only the blue line's buzzing now!","text_hash":"ae5a513795f7"},
+  {"boxes":[{"pages":[["Only the pink line's","buzzing now!"]],"speaker":"MegaMan","text":"Only the pink line's buzzing now!"}],"container":"fork_radio_clear","domain":"Other","file":"src/layer/fork_words.c","flags":[],"id":"fork_words:fork_radio_clear:2","kind":"speech","line":68,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Only the pink line's buzzing now!","text_hash":"241f0a680da6"},
   {"boxes":[{"pages":[["It's still","changing,Lan..."]],"speaker":"MegaMan","text":"It's still changing,Lan..."}],"container":"ta_glitch_pad","domain":"Other","file":"src/layer/glitch_words.c","flags":[],"id":"glitch_words:ta_glitch_pad:0","kind":"speech","line":18,"speaker":"MegaMan","speakers":["MegaMan"],"text":"It's still changing,Lan...","text_hash":"4fe72a91d3d6"},
   {"boxes":[{"pages":[["Huh? I lost the","signal!"]],"speaker":"MegaMan","text":"Huh? I lost the signal!"},{"pages":[["There! ...It's gone","again!"]],"speaker":"MegaMan","text":"There! ...It's gone again!"}],"container":"glitch_way_words","domain":"Other","file":"src/layer/glitch_words.c","flags":[],"id":"glitch_words:glitch_way_words:0","kind":"speech","line":21,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M Huh? I lost the signal!|@M There! ...It's gone again!","text_hash":"457d34fe9e33"},
   {"boxes":[{"pages":[["Win,and one's ours!","Take it on?"]],"speaker":"MegaMan","text":"Win,and one's ours!\nTake it on?\n"}],"container":"ta_copy","domain":"Other","file":"src/layer/glitch_words.c","flags":[],"id":"glitch_words:ta_copy:0","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Win,and one's ours!\nTake it on?\n","text_hash":"dda6410a6c48"},
@@ -10483,12 +10512,13 @@
   {"boxes":[{"pages":[["Pick {kinds} chip","last."]],"speaker":"MegaMan","text":"Pick {kinds} chip last."}],"container":"guardian_soul_words","continues":true,"domain":"Guardians","file":"src/layer/guardian_lines.c","flags":[],"id":"guardian_lines:guardian_soul_words:4","kind":"speech","line":501,"note":"(BN5's Soul Unison in BN6's battles, every one of them, docs/multirom/one-net.md, One net: the last chip picked of its kind given up for UNITE), said the first time; after it, the narration alone","placeholders":[{"name":"kinds","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"|@M Pick {kinds} chip last.","text_hash":"898ce7bbf750"},
   {"boxes":[{"pages":[["Then UNITE! Once a","battle."]],"speaker":"MegaMan","text":"Then UNITE! Once a battle."}],"container":"guardian_soul_words","continues":true,"domain":"Guardians","file":"src/layer/guardian_lines.c","flags":[],"id":"guardian_lines:guardian_soul_words:5","kind":"speech","line":502,"speaker":"MegaMan","speakers":["MegaMan"],"text":"|@M Then UNITE! Once a battle.","text_hash":"df40eee9e44c"},
   {"boxes":[{"pages":[["A Soul or a","Cross,though. Not","both!"]],"speaker":"MegaMan","text":"A Soul or a Cross,though. Not both!"}],"container":"guardian_soul_words","continues":true,"domain":"Guardians","file":"src/layer/guardian_lines.c","flags":[],"id":"guardian_lines:guardian_soul_words:6","kind":"speech","line":504,"speaker":"MegaMan","speakers":["MegaMan"],"text":"|@M A Soul or a Cross,though. Not both!","text_hash":"aba95bd35dc4"},
-  {"boxes":[{"pages":[["ALL CHOPPED!","THANKS,MEGAMAN!"]],"speaker":"Mr.Prog","text":"ALL CHOPPED!\nTHANKS,MEGAMAN!"}],"container":"ta_kitchen_cook","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_cook:0","kind":"speech","line":7,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ALL CHOPPED!\nTHANKS,MEGAMAN!","text_hash":"a76011451ed7"},
-  {"boxes":[{"pages":[["NO PATCHES HERE!","JUST FRESH VEGGIES!"]],"speaker":"Mr.Prog","text":"NO PATCHES HERE!\nJUST FRESH VEGGIES!"},{"pages":[["CHOP FAST!","MORE GRAMS,MORE HP!"]],"speaker":"Mr.Prog","text":"CHOP FAST!\nMORE GRAMS,MORE HP!"}],"container":"ta_kitchen_cook","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_cook:1","kind":"speech","line":11,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NO PATCHES HERE!\nJUST FRESH VEGGIES!|CHOP FAST!\nMORE GRAMS,MORE HP!","text_hash":"164b3624362a"},
-  {"boxes":[{"pages":[["Ready... Chop!!"]],"speaker":"Lan","text":"Ready... Chop!!"}],"container":"ta_kitchen_ready","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_ready:0","kind":"speech","line":16,"speaker":"Lan","speakers":["Lan"],"text":"Ready... Chop!!","text_hash":"77812f289f50"},
-  {"boxes":[{"pages":[["MegaMan's HP was","fully restored!"]],"speaker":"Narration","text":"MegaMan's HP was fully restored!"}],"container":"ta_kitchen_ate","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_ate:0","kind":"speech","line":24,"speaker":"Narration","speakers":["Narration"],"text":"MegaMan's HP was fully restored!","text_hash":"cbf4b7a5b836"},
-  {"boxes":[{"pages":[["Yuck... We can't eat","that,Lan!"]],"speaker":"MegaMan","text":"Yuck... We can't eat that,Lan!"}],"container":"ta_kitchen_ate","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_ate:1","kind":"speech","line":26,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Yuck... We can't eat that,Lan!","text_hash":"30aafe916eee"},
-  {"boxes":[{"pages":[["I'm full,Lan! Let's","save it."]],"speaker":"MegaMan","text":"I'm full,Lan! Let's save it."}],"container":"ta_kitchen_ate","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_ate:2","kind":"speech","line":27,"speaker":"MegaMan","speakers":["MegaMan"],"text":"I'm full,Lan! Let's save it.","text_hash":"e92cf23e9839"},
+  {"boxes":[{"pages":[["NO PATCHES HERE!","JUST FRESH VEGGIES!"]],"speaker":"Mr.Prog","text":"NO PATCHES HERE!\nJUST FRESH VEGGIES!"},{"pages":[["MORE GRAMS,MORE HP!"]],"speaker":"Mr.Prog","text":"MORE GRAMS,MORE HP!"},{"pages":[["OH! {cross}!","TAKE YOUR TIME,CHEF!"]],"speaker":"Mr.Prog","text":"OH! {cross}!\nTAKE YOUR TIME,CHEF!"}],"container":"ta_kitchen_cook","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_cook:0","kind":"speech","line":11,"placeholders":[{"name":"cross","spec":"%s"}],"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NO PATCHES HERE!\nJUST FRESH VEGGIES!|MORE GRAMS,MORE HP!|OH! {cross}!\nTAKE YOUR TIME,CHEF!","text_hash":"aa1421c98af2"},
+  {"boxes":[{"pages":[["ALL CHOPPED!","THANKS,MEGAMAN!"]],"speaker":"Mr.Prog","text":"ALL CHOPPED!\nTHANKS,MEGAMAN!"}],"container":"ta_kitchen_cook","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_cook:1","kind":"speech","line":13,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ALL CHOPPED!\nTHANKS,MEGAMAN!","text_hash":"a76011451ed7"},
+  {"boxes":[{"pages":[["NO PATCHES HERE!","JUST FRESH VEGGIES!"]],"speaker":"Mr.Prog","text":"NO PATCHES HERE!\nJUST FRESH VEGGIES!"},{"pages":[["CHOP FAST!","MORE GRAMS,MORE HP!"]],"speaker":"Mr.Prog","text":"CHOP FAST!\nMORE GRAMS,MORE HP!"}],"container":"ta_kitchen_cook","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_cook:2","kind":"speech","line":17,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NO PATCHES HERE!\nJUST FRESH VEGGIES!|CHOP FAST!\nMORE GRAMS,MORE HP!","text_hash":"164b3624362a"},
+  {"boxes":[{"pages":[["Ready... Chop!!"]],"speaker":"Lan","text":"Ready... Chop!!"}],"container":"ta_kitchen_ready","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_ready:0","kind":"speech","line":22,"speaker":"Lan","speakers":["Lan"],"text":"Ready... Chop!!","text_hash":"77812f289f50"},
+  {"boxes":[{"pages":[["MegaMan's HP was","fully restored!"]],"speaker":"Narration","text":"MegaMan's HP was fully restored!"}],"container":"ta_kitchen_ate","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_ate:0","kind":"speech","line":30,"speaker":"Narration","speakers":["Narration"],"text":"MegaMan's HP was fully restored!","text_hash":"cbf4b7a5b836"},
+  {"boxes":[{"pages":[["Yuck... We can't eat","that,Lan!"]],"speaker":"MegaMan","text":"Yuck... We can't eat that,Lan!"}],"container":"ta_kitchen_ate","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_ate:1","kind":"speech","line":32,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Yuck... We can't eat that,Lan!","text_hash":"30aafe916eee"},
+  {"boxes":[{"pages":[["I'm full,Lan! Let's","save it."]],"speaker":"MegaMan","text":"I'm full,Lan! Let's save it."}],"container":"ta_kitchen_ate","domain":"Other","file":"src/layer/kitchen_words.c","flags":[],"id":"kitchen_words:ta_kitchen_ate:2","kind":"speech","line":33,"speaker":"MegaMan","speakers":["MegaMan"],"text":"I'm full,Lan! Let's save it.","text_hash":"e92cf23e9839"},
   {"boxes":[{"pages":[["Enough racing."]],"speaker":"Shop Navi","text":"Enough racing."},{"pages":[["Our next duel is a","NetBattle. You and","me."]],"speaker":"Shop Navi","text":"Our next duel is a NetBattle. You and me."},{"pages":[["Not here. I'll wait","past the next two","guardians."]],"speaker":"Shop Navi","text":"Not here. I'll wait past the next two guardians."}],"container":"netbattle_later_words","domain":"Layers: dealers and finds","file":"src/layer/layer_words.c","flags":[],"id":"layer_words:netbattle_later_words:0","kind":"speech","line":23,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Enough racing.|Our next duel is a NetBattle. You and me.|Not here. I'll wait past the next two guardians.","text_hash":"220dc3a09e94"},
   {"boxes":[{"pages":[["Enough racing."]],"speaker":"Shop Navi","text":"Enough racing."},{"pages":[["Our next duel is a","NetBattle. You and","me."]],"speaker":"Shop Navi","text":"Our next duel is a NetBattle. You and me."},{"pages":[["Not here. I'll wait","past the next","guardian."]],"speaker":"Shop Navi","text":"Not here. I'll wait past the next guardian."}],"container":"netbattle_later_words","domain":"Layers: dealers and finds","file":"src/layer/layer_words.c","flags":[],"id":"layer_words:netbattle_later_words:1","kind":"speech","line":24,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Enough racing.|Our next duel is a NetBattle. You and me.|Not here. I'll wait past the next guardian.","text_hash":"341cc578a84f"},
   {"boxes":[{"flags":[{"at":"4 lines","code":"pages"}],"pages":[["Word is,{name}","can't stand"],["{elem_name}! My pick's","first!"]],"speaker":"Shop Navi","text":"Word is,{name} can't stand {elem_name}! My pick's first!"}],"container":"dealer_word","domain":"Layers: dealers and finds","file":"src/layer/layer_words.c","flags":["pages"],"id":"layer_words:dealer_word:0","kind":"speech","line":45,"placeholders":[{"name":"name","spec":"%s"},{"name":"elem_name","spec":"%s"}],"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Word is,{name} can't stand {elem_name}! My pick's first!","text_hash":"80bb0f8ea233"},
