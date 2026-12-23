@@ -92,8 +92,8 @@
 
 /* ---- words: +0x150000-+0x170000, the director's and the PET's words: text archives, labels, lists ---- */
 #define FREE_TALK            (EMU_FREE + 0x150000u)  /* the director's conversations (talk.c) */
-#define FREE_LABEL           (EMU_FREE + 0x152000u)  /* the map-name label's archive (director_layer.c) */
-#define FREE_PET_LABEL       (EMU_FREE + 0x153000u)  /* the PET's PLACE (director_layer.c) */
+#define FREE_LABEL           (EMU_FREE + 0x152000u)  /* the map-name label's archive (director_label.c) */
+#define FREE_PET_LABEL       (EMU_FREE + 0x153000u)  /* the PET's PLACE (director_label.c) */
 #define FREE_PET_TEXT        (EMU_FREE + 0x154000u)  /* the PET's words: the key items' names (pet_text.c) */
 #define FREE_PET_DESCS       (EMU_FREE + 0x155000u)  /* the key items' descriptions (pet_text.c) */
 #define FREE_PET_MAILS       (EMU_FREE + 0x158000u)  /* the mails' senders and subjects (pet_text.c) */

@@ -70,6 +70,7 @@ const char *square_week_question(bool known, unsigned diving) {
 	else snprintf(s, sizeof s, "%u NAVIS DIVING!\nDIVE IN?\n", diving);
 	return s;
 }
+const char *square_week_rule(void) { return "YOUR OWN NET\nWAITS. ALL FINDS\nSTAY DOWN THERE!"; }
 const char *square_week_closed(void) { return "THE PORTAL'S\nSHUT. NO DEEP NET\nTHIS WEEK."; }
 
 static int line(char *s, size_t n, int place, const WeekEntry *e) {

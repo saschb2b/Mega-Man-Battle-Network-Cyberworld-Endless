@@ -83,6 +83,18 @@ Lan's friends come along.
   three chips, and you pick one of the four. From the third act on a
   guardian's offer often looks ahead: AirShoes when the next area is full
   of holes, FlotShoe before the Undernet's poison.
+- **Your viruses are yours to keep.** The Virus Den and everything you
+  raise in it stay with you from run to run. They always have, but nothing
+  told you. The Virus Battler says so now when he hands you the card, and
+  Grow says it before you spend a chip. After your first run with the card
+  the Partner row in the setup is marked NEW, so you can bring one along.
+- **The weekly dive says what it is.** It's a net of its own next to your
+  runs, and what you find down there stays there. It looked just like a new
+  run, though. Now the portal tells you before your first dive, the first
+  card says Weekly Dive, the map's corner says Deep Net 4 and a save says
+  Dive saved. When it's over, RECORDS points you back to your own run, which
+  waited the whole time. SAVES shows an unfinished dive, too. Thanks to
+  OuidStax for asking where the garden went.
 - **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
   pages for guardians, rival Navis, side trips, the Virus Den and Lan's
   friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay

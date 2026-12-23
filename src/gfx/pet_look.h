@@ -42,6 +42,7 @@
 #define LOOK_SPENT      rgba(107, 156, 173, 255) /* a used chip on the second screen */
 #define LOOK_SLOT_EDGE  rgba(33, 74, 82, 255)    /* a second screen slot's edge */
 #define LOOK_EXIT       rgba(0, 49, 74, 255)     /* dark ink on the PET frame */
+#define LOOK_WEEK       rgba(231, 173, 255, 255) /* the week's net: its portal's light, its dive's card */
 
 /* The screen in w x h from (x, y): the metal rails round it, the dark
  * band with `title` in heavy capitals and its stripes running off to the

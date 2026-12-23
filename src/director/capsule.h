@@ -55,6 +55,10 @@ void capsule_post(const CapsuleNews *news);
 /* ... a line of it for `frames`, and the run's save, the commonest */
 void capsule_say(const char *name, const CapsuleLine *line, int frames);
 void capsule_saved(void);
+/* (capsule_text.c) ... what every word on a save calls it: "Run saved",
+ * and "Dive saved" on the week's dive, a save of its own */
+const char *capsule_saved_words(void);
+const char *capsule_unsaved_words(void);
 /* The news of that name waits or shows; it is taken back */
 bool capsule_has(const char *name);
 void capsule_drop(const char *name);

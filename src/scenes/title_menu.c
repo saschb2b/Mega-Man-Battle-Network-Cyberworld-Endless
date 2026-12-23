@@ -185,7 +185,7 @@ static void band(int x, int y, int half, int h, bool lit) {
 static void continue_pill(const TitleMenu *m, int x, int y, bool active) {
 	if (!m->has_save) return;
 	char buf[24];
-	if (m->dive) snprintf(buf, sizeof buf, "Dive L%d", m->saved_depth);
+	if (m->dive) snprintf(buf, sizeof buf, "Weekly L%d", m->saved_depth);
 	else if (!m->saved_depth) snprintf(buf, sizeof buf, "Unavailable");
 	else if (m->saved_home && m->saved_depth < 1000) snprintf(buf, sizeof buf, "%02d Home L%d", m->slot, m->saved_depth);
 	else snprintf(buf, sizeof buf, "%02d L%d", m->slot, m->saved_depth);

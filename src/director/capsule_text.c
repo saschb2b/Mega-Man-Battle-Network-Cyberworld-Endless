@@ -1,8 +1,13 @@
 /* capsule_text.h. */
 #include "capsule_text.h"
 
+#include "capsule.h"
+#include "save.h"
+
+const char *capsule_saved_words(void) { return save_slot_weekly() ? "Dive saved" : "Run saved"; }
+const char *capsule_unsaved_words(void) { return save_slot_weekly() ? "Dive not saved" : "Run not saved"; }
+
 const char capsule_tap[] = "TAP";
-const char capsule_saved_words[] = "Run saved";
 const char capsule_accepted[] = "ACCEPTED";
 const char capsule_emblem[] = "NEW EMBLEM";
 const char capsule_emblems[] = "EMBLEMS";

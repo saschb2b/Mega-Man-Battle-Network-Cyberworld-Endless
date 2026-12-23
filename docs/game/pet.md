@@ -24,7 +24,7 @@ a use of its own.
 | Options (BN6's Comm) | The game's Options over the PET |
 | Forms (after MegaMan) | The forms screen: the run's Crosses, five marked for CROSSSELECT, and its Souls |
 | Save | Saves the run where MegaMan stands |
-| PLACE | The area beside the layer ("JudgeTree 14") |
+| PLACE | The area beside the layer ("JudgeTree 14"), "Deep Net 14" on [the week's dive](../online/weekly-net.md#telling-a-dive-from-a-run) |
 
 ## Save
 

@@ -971,7 +971,13 @@ here. Take a side path when you have something to do at home.
 - Float a toy at the **pond** and come back after a Guardian. The hosts
   take turns inviting you to their games.
 
-You can also pick a **Partner** in JACK-IN SETUP. Look for **VP**
+Your den is yours for good. The BtlrCard, every virus on it and all you
+raise them to stay with you from run to run, a deletion included, and
+your saved runs share them. The [week's DeepNet](#the-weeks-deepnet) is the exception:
+what you win or raise down there ends with the dive.
+
+You can also pick a **Partner** in JACK-IN SETUP. The row is marked NEW
+after your first run with the card. Look for **VP**
 (Virus Pet) stacked beside its name and a heart in your hand. **Team**
 equips it if there's room for a Mega. Otherwise it waits in the Pack.
 Move it in **ChipFolder**. A new partner takes the same place.
@@ -1457,6 +1463,7 @@ The first Virus Battler you talk to gives you the **BtlrCard** with
 Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
+On a weekly dive it's yours for that dive.
 Back on the layer, watch it warp from your card into the garden in the
 [Data Capsule](#the-data-capsule) as you walk. In Lan's HP, take the last turn on the right before the Net link.
 The blue ring beside Mettaur takes you to the **Virus Den**. You can
@@ -1693,7 +1700,8 @@ own folder, pack, HP, zenny and partner trip. Runs share your Library,
 unlocks, records, Archive and Virus Den. A win or a deletion ends just
 that run.
 
-An unfinished weekly dive has its own slot in **RUNS**. You can resume
+An unfinished weekly dive has its own slot in **RUNS**, called **Weekly**.
+It's apart from your own runs and takes nothing from them. You can resume
 it offline. If you have both kinds of save from an older build, the
 first **CONTINUE** picks your most recent playable personal run.
 
@@ -2102,6 +2110,13 @@ DIVING! DIVE IN?"), and Yes warps MegaMan straight onto the dive's first
 layer. Your first dive of a week hears the week's dates first, its
 cursor on No; after that the cursor starts on Yes.
 
+**A dive is a net of its own, not a new run.** Your own run waits where
+the gate saved it, and everything you find on a dive stays on it: chips,
+zenny, songs and viruses. Your settings and the viruses in your den come
+along. You can tell where you are by the names: the first layer's card
+says **Weekly Dive**, the map's corner says **Deep Net 4** where your own
+run says Layer 4, and saves say **Dive saved**.
+
 You dive it together with everyone on the server who dives it at the
 same time. Whoever stands on your layer walks there as a MegaMan, his
 name over him; you walk through each other. On the layer's map each is a
@@ -2169,14 +2184,14 @@ the net.
   among the week's divers who fought the same battle.
 
 Your personal runs wait in their own slots. If you played the dive
-last, **CONTINUE** shows its layer (for example **Dive L3**). You can
-also pick **Dive** in **RUNS**. Either way you land at your checkpoint.
+last, **CONTINUE** shows its layer (for example **Weekly L3**). You can
+also pick **Weekly** in **RUNS**. Either way you land at your checkpoint.
 If the Square answers, you see the other divers on your layer and your
 crew forms again when you stand together. The
 portal also offers an unfinished dive: Keep diving, Start over or Not
 now. Divers don't trade.
 
-A dive's end has a RESULT of its own, DEEP NET on its band: the layer
+A dive's end has a RESULT of its own, WEEKLY DIVE on its band: the layer
 reached, the crew's battles fought and won, and the dive's place on the
 week's Board. How deep you got goes up on the Board as your dive ends,
 with no visit to the Square needed: the week's
@@ -2186,7 +2201,8 @@ diving right now and on which layer; and the week's fastest busts of
 each guardian, alone and by party size. Dive as often as you like; your
 best counts. The board says the layers are as players report them, and
 nothing is won for one. A dive unlocks nothing and counts in none of
-your records.
+your records. **RECORDS** says where to pick up your own run again:
+**CONTINUE**, or **NEW GAME** if you have none.
 
 #### Servers
 

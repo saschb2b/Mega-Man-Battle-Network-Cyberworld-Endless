@@ -9995,6 +9995,42 @@ static void test_virus_partner(void) {
 	run = run_keep;
 }
 
+/* The setup's Partner row (docs/game/virus-partner.md, Kept across runs):
+ * the first run that ends with the BtlrCard says so, NEW on the row, once;
+ * one given up for a NEW GAME marks the row alone; a card whose viruses
+ * have been brought twice already is no news. */
+static void test_partner_news(void) {
+	static const struct { bool card, over; uint32_t brought; bool said, fresh; } cases[] = {
+		{ false, true, 0, false, false }, { true, true, 0, true, true }, { true, false, 0, false, true }, { true, true, 2, false, false },
+	};
+	Profile keep = profile;
+	Run run_keep = run;
+	for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
+		memset(&profile, 0, sizeof profile);
+		memset(&data_blob, 0, sizeof data_blob);
+		run.seed = 81 + i;
+		battle_data_begin(run.seed);
+		if (cases[i].card) profile.btlr_card = BTLR_CARD_HELD;
+		profile.btlr_data = 1u << 1 | 1u << 23;
+		profile.den[1].runs = cases[i].brought;
+		for (int pass = 0; pass < 2; ++pass) {
+			profile.setup_new = 0;
+			meta_run_quiet();
+			if (cases[i].over) meta_run_over(false);
+			else meta_unlocks_unsaid();
+			const char *what[6];
+			int n = meta_unlocked(what, 6);
+			bool said = false, fresh = (profile.setup_new & SETUP_NEW_PARTNER) != 0;
+			for (int k = 0; k < n; ++k) said |= !strcmp(what[k], "a virus partner");
+			CHECK(said == (!pass && cases[i].said) && fresh == (!pass && cases[i].fresh), "partner news: case %u, end %d: said %d, NEW %d", i, pass, said, fresh);
+		}
+		CHECK(!cases[i].card || (profile.btlr_card & BTLR_CARD_HELD), "partner news: the card gone with the run");
+	}
+	memset(&data_blob, 0, sizeof data_blob);
+	profile = keep;
+	run = run_keep;
+}
+
 static void test_battle_data(void) {
 	Profile keep = profile;
 	Run run_keep = run;
@@ -10652,6 +10688,7 @@ int main(int argc, char **argv) {
 	test_nebula_earned();
 	test_battle_data();
 	test_virus_partner();
+	test_partner_news();
 	test_lab_text();
 	test_heal_again();
 	test_shops_checked();

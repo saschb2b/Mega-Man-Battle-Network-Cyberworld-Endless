@@ -23,11 +23,25 @@ Every Monday at 00:00 UTC each server opens a net of its own, made from a seed n
 
 So is the start: the short net, the Standard [[Starting_folders|folder]], threat 0, no helpers and no [[Crosses|Cross]], and nothing a player's other runs [[Unlocks|unlocked]]. A dive is made with BN5's and BN4's areas, Navis and chips in it, which is why it takes the full set of [[ROMs]]: without them a seed would make another net.
 
+## A net of its own
+
+A dive is not a new run of yours. Your run waits in its own save, untouched, and whatever you find on a dive stays there: chips, zenny, songs and the viruses that join your BtlrCard. The portal says so before your first dive ("YOUR OWN NET WAITS. ALL FINDS STAY DOWN THERE!"), and the names tell the two apart all the way.
+
+| | Your own run | The week's dive |
+| --- | --- | --- |
+| The first layer's card | Act 1 | Weekly Dive |
+| The map's corner | Layer 4 | Deep Net 4 |
+| A save | Run saved | Dive saved |
+| CONTINUE and [[Saves|RUNS]] | 01 L4 | Weekly L4 |
+| The end | RESULT | WEEKLY DIVE |
+
+The viruses of your [[Virus_Den]] come along, each in the form you raised it to. What they learn on the dive ends with it.
+
 ## Diving
 
 Follow WEEKLY from the welcome plaza to the dock. The purple portal offers the dive in one question that says how many dive right now ("3 NAVIS DIVING! DIVE IN?"). Yes warps MegaMan straight onto the dive's first layer. Your first dive of a week hears the week's dates first, its cursor on **No**; after that the cursor starts on Yes.
 
-Your run in progress waits in its own save, untouched. While a dive is unfinished the title's CONTINUE takes you straight back onto its layer (it says "Dive L3"), linked to the Square again as you land. When the dive ends, won or [[Deletion|deleted]], CONTINUE is your run again. The portal also offers an unfinished dive: **Keep diving**, **Start over** or **Not now**.
+If you played the dive last, the title's CONTINUE takes you straight back onto its layer (it says "Weekly L3"), linked to the Square again as you land. RUNS lists an unfinished dive either way. When the dive ends, won or [[Deletion|deleted]], CONTINUE is your run again. The portal also offers an unfinished dive: **Keep diving**, **Start over** or **Not now**.
 
 If the week turns while you dive, the dive keeps its week and its net, and its end is posted to that week while the server still takes it, this week or the last. An unfinished dive of an older week gives way to this week's.
 
@@ -75,7 +89,7 @@ A party meets the guardian a diver alone meets, his HP times the party, and figh
 
 ![The Board's ranking](shots/online-deepnet.png)
 
-A dive's end has a RESULT of its own, DEEP NET on its band: the layer reached, the crew's battles fought and won, and the dive's place on the week's Board. The depth goes up on the Board as the dive ends, with no visit to the Square needed.
+A dive's end has a RESULT of its own, WEEKLY DIVE on its band: the layer reached, the crew's battles fought and won, and the dive's place on the week's Board. The depth goes up on the Board as the dive ends, with no visit to the Square needed. RECORDS says where your own run is: CONTINUE, or NEW GAME if you have none.
 
 The Board in the welcome plaza lists:
 
@@ -89,7 +103,7 @@ Only dives begun with the week’s standard setup and a fresh MegaMan qualify. D
 
 ## What it pays
 
-Nothing, by design. A dive opens nothing in the [[Unlocks|unlocks]], counts in no record of the normal runs, and whatever it earns stays in the dive's own profile and is let go at the next dive. A normal run never makes a dive stronger either: everyone starts from the same standard profile.
+Nothing, by design. A dive opens nothing in the [[Unlocks|unlocks]], counts in no record of the normal runs, and whatever it earns stays in the dive's own profile and is let go at the next dive. Everyone starts from the same standard profile. Only the viruses of the Den differ from player to player.
 
 Divers do not [[Trade_Central|trade]]: every dive plays the same chips, so the clerk turns a diver away. Others change a dive's odds, never its prize.
 

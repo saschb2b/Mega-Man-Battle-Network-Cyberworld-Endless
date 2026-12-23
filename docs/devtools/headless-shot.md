@@ -14,6 +14,7 @@ read-only; `--data-dir` defaults to `.build/data`. `--scene emu` starts a new
 run on the game, `--run-depth N` at depth N, `--net-biome N` in one area (`xN` another game's area N, its ROM beside BN6's: [Other games' ROMs](../multirom/overview.md)),
 `--guardian N` with navi N guarding every area,
 `--seed S` with a given seed, `--scene town` from the town as NEW GAME does,
+`--scene dive` a [week's dive](../online/weekly-net.md#telling-a-dive-from-a-run) as the Square's portal begins one, without its server (`--seed` is its net and its week: the same seed again is that week's second dive), on layer 1 or `--run-depth`'s,
 `--scene launcher` the ROMs screen (the ROMs in `--rom-dir`; `--launcher auto`, `open` or `off` sets a start's own),
 `--scene saves` the SAVES screen,
 `--scene summary` the title's run summary (a win's with `--setup short` at

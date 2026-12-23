@@ -10,6 +10,7 @@
 #include "save.h"
 #include "save_format.h"
 #include "version.h"
+#include "weekly.h"
 
 /* The profile's two volume fields are preferences, even in old saves. */
 void backup_normalize_profile(uint8_t *data, size_t n, const uint8_t *local, size_t local_n) {
@@ -48,7 +49,8 @@ typedef struct {
 	BackupInfo info, manifest;
 	uint32_t played_at;
 	Checkpoint slots[PERSONAL_RUNS];
-	bool ok, have_manifest;
+	int dive;             /* the weekly slot's layer ... */
+	bool ok, have_manifest, diving;   /* ... and whether its dive is unfinished */
 } Read;
 
 static void read_run(Read *r, Checkpoint *c, const uint8_t *data, uint32_t size) {
@@ -59,6 +61,20 @@ static void read_run(Read *r, Checkpoint *c, const uint8_t *data, uint32_t size)
 	c->depth = (int)backup_get32(data + 12 + offset);
 	c->biome = (int)backup_get32(data + 12 + offset + 4);
 	if (c->depth <= 0 || c->depth > 100000 || c->biome < 0 || c->biome >= MAX_BIOMES) r->ok = false;
+}
+
+/* The weekly slot, for its words alone: one that cannot be read is no
+ * reason to refuse the player's own runs. A dive with no checkpoint yet
+ * stands on its first layer (weekly_unfinished's). */
+static void read_dive(Read *r, const char *file, const uint8_t *data, uint32_t size) {
+	size_t running = 12 + offsetof(WeeklyRecord, running), depth = 12 + offsetof(Run, depth);
+	if (!strcmp(file, "weekly.sav")) r->diving = size > running && data[running];
+	else if (!strcmp(file, "weekly-run.sav") && size >= depth + 4 && data[12]) r->dive = (int)backup_get32(data + depth);
+}
+
+static int dive_depth(const Read *r) {
+	if (!r->diving) return 0;
+	return r->dive > 0 && r->dive <= 100000 ? r->dive : 1;
 }
 
 /* Each state belongs to exactly one checkpoint. A later slot may need
@@ -104,6 +120,7 @@ static void read_summary(Read *r, const char *name, const uint8_t *data, uint32_
 		return;
 	}
 	const char *file = name + 9;
+	read_dive(r, file, data, size);
 	Checkpoint *c = &r->slots[run_file_slot(&file)];
 	if (!strcmp(file, "run.sav")) read_run(r, c, data, size);
 	else if (!strcmp(file, "run.make") && size == 16) c->make = backup_get32(data + 12);
@@ -176,6 +193,7 @@ bool backup_info(const uint8_t *bytes, size_t n, BackupInfo *info) {
 		++r.info.checkpoints;
 	}
 	r.info.played_at = r.played_at;
+	r.info.dive_depth = dive_depth(&r);
 	*info = r.info;
 	info->status = backup_check(info, true);
 	return true;

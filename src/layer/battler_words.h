@@ -20,6 +20,7 @@ typedef struct {
 	const char *pair;    /* his first pair (battler_pair) */
 	bool card;           /* the profile holds the BtlrCard */
 	int face;            /* his own Mr.Prog's mugshot (battler_sprite: BN6's face for a Navi of list 6 is his sprite's) */
+	bool dive;           /* on the week's dive: the card he gives goes with it */
 } BattlerOffer;
 int ta_battler(TextArchive *t, const BattlerOffer *b);
 
