@@ -25,9 +25,11 @@
  * teller: the Navi who knows its P-Code; hinter: the one who hints at an
  * invisible path; teleport: a pair's first pad; gap, lane, path: the
  * floor a Rush gap, an arrow lane or an invisible path leaves from;
- * arena: the guardian's way in, two panels short of it);
+ * arena: the guardian's way in, two panels short of it), or a lookout's
+ * (lookout: him, from behind; watched: on the line he keeps);
  * false for none */
 static int by_along;   /* the way a piece leaves the panel (DIR_*), -1 none */
+static int by_from;    /* the side of it MegaMan is put on where he can be (DIR_*) */
 
 /* ... an object of the layer's: the `nth` of `name`'s kind or colour */
 static bool by_object(const char *name, int nth, int *x, int *y) {
@@ -83,6 +85,19 @@ static bool by_piece(const char *name, int *x, int *y) {
 	return false;
 }
 
+/* ... a lookout's: him, or the second panel of his line */
+static bool by_lookout(const char *name, int nth, int *x, int *y) {
+	bool line = !strcmp(name, "watched");
+	if ((!line && strcmp(name, "lookout") != 0) || layer.game.kind != GAME_LOOKOUTS || nth < 1 || nth > layer.game.n) return false;
+	const GameSpot *p = &layer.game.spot[nth - 1];
+	int far = !line ? 0 : p->reach[p->dir] > 1 ? 2 : 1;
+	*x = p->x + dir_dx[p->dir] * far;
+	*y = p->y + dir_dy[p->dir] * far;
+	by_along = line ? p->dir : -1;
+	by_from = (p->dir + 2) % 4;
+	return true;
+}
+
 static bool by_panel(const char *word, int *x, int *y) {
 	/* ("npc2": the layer's second) */
 	char name[16];
@@ -91,7 +106,8 @@ static bool by_panel(const char *word, int *x, int *y) {
 	int nth = name[len] ? atoi(name + len) : 1;
 	name[len] = 0;
 	by_along = -1;
-	return by_object(name, nth, x, y) || by_find(name, x, y) || by_piece(name, x, y);
+	by_from = 0;
+	return by_object(name, nth, x, y) || by_find(name, x, y) || by_piece(name, x, y) || by_lookout(name, nth, x, y);
 }
 
 /* whether panel (x, y) is floor no object stands on */
@@ -142,7 +158,7 @@ bool director_dev_by(const char *name) {
 	/* (a pad is stepped on: MegaMan on it; the rest are talked to from the
 	 * nearest floor beside them he walks to, else any: a prize's island) */
 	static const char *const pads[] = { "exit", "return", "teleport", "gap", "lane", "path", "arena" };
-	bool pad = false;
+	bool pad = !strncmp(name, "watched", 7);
 	for (unsigned i = 0; i < sizeof pads / sizeof *pads; ++i) pad |= !strcmp(name, pads[i]);
 	/* ("exitside": two panels off the pad, clear of its zone, not on it) */
 	char of[16];
@@ -153,8 +169,8 @@ bool director_dev_by(const char *name) {
 	if (!by_panel(name, &x, &y)) { printf("by: no %s on this layer\n", name); return false; }
 	by_walk();
 	for (int pass = pad ? 4 : 0; pass < 5; ++pass)
-		for (int k = 0; k < 4; ++k) {
-			int d = pass == 4 ? 0 : 1 + pass % 2 + side;
+		for (int j = 0; j < 4; ++j) {
+			int k = (by_from + j) % 4, d = pass == 4 ? 0 : 1 + pass % 2 + side;
 			if (d && !by_side(x, y, k, d, pass < 2)) continue;
 			/* (facing it: the grid's +x lies down-right on the screen, +y down-left) */
 			static const int face[4] = { 7, 1, 3, 5 };

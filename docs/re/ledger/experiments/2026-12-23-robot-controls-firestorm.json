@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "Robot Control's firestorm",
+  "result": "Warped in at its story step, a trigger tile reddens the floor, embers drift, then rows of five fireballs sweep across MegaMan's place from one side. HP went from 100 to 90. Its course, times by zone, random side and the cubes that stop fire were read in its code.",
+  "meaning": "The whole storm hangs on two map script calls and the map's group, and a run's Robot Control layer already stands on that group.",
+  "link": "../rom/field-games.md"
+}

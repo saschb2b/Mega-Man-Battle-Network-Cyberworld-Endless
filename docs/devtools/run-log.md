@@ -39,7 +39,11 @@ with its act and kind (`layer`, `undernet`, `secret`, `back`, and `dark`
 for a dark layer's board) and the random battles fought on it, `guardian`
 and his number where one stood (`seed 00000004 depth 6 area 1 act 2 layer
 left battles 0 guardian g12`): a layer without a battle shows, which
-`build.py pacing` counts ([Pacing report](pacing-report.md)). A last
+`build.py pacing` counts ([Pacing report](pacing-report.md)). One that plays its area's game ends
+in that game's name (`left battles 2 lookouts`,
+[an area plays its own game](../game/field-games.md)), its battles
+`lookout` where one saw MegaMan and `ambush` where MegaMan got to him.
+A last
 line gives where the run ended (`run over`, or `run won`) and its
 economy's counts: the chips found and the good among them, the Mystery
 Data opened and the zenny earned, then the same for its first act

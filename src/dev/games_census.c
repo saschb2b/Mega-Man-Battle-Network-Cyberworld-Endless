@@ -1,0 +1,141 @@
+/* The areas' games as runs meet them (docs/game/field-games.md): over runs
+ * of many seeds, each layer that plays its area's game built as the game
+ * builds it, how many of the game's pieces it placed, how far apart they
+ * stand and how much of the way to the exit they hold. The first layers
+ * are drawn in letters, to see where the pieces went. */
+#include "games_census.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "net.h"
+#include "net_gen.h"
+#include "net_games.h"
+#include "netmap.h"
+#include "rom.h"
+#include "run.h"
+
+#define DRAWN 6   /* layers drawn for each game */
+
+/* A game's layers: how many, by the pieces placed, the panels of the way
+ * and those under a piece's eyes, the least panels between two pieces */
+typedef struct { int layers, by_pieces[GAME_SPOTS + 1], way, held, apart[32], pieces, off, cut; } Tally;
+static Tally tallies[GAME_KINDS][2];   /* (on the way, on a risked layer) */
+static int drawn[GAME_KINDS];
+
+/* the panels a piece sees, marked `mark` over the map's letters */
+static int held(char m[MAP_H][MAP_W], const GameSpot *p) {
+	static const int step[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+	int n = 0;
+	for (int k = 1; k <= p->reach[p->dir & 3] && p->reach[p->dir & 3] != GAME_BLIND; ++k) {
+		int x = p->x + step[p->dir & 3][0] * k, y = p->y + step[p->dir & 3][1] * k;
+		n += ng_way_band[y][x] == 2;
+		m[y][x] = ng_way_band[y][x] == 2 ? 'X' : 'x';
+	}
+	return n;
+}
+
+static void draw(FILE *out, char m[MAP_H][MAP_W]) {
+	int x0 = MAP_W, y0 = MAP_H, x1 = 0, y1 = 0;
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) {
+			if (m[y][x] == ' ') continue;
+			if (x < x0) x0 = x;
+			if (x > x1) x1 = x;
+			if (y < y0) y0 = y;
+			if (y > y1) y1 = y;
+		}
+	for (int y = y0; y <= y1; ++y) fprintf(out, "  %.*s\n", x1 - x0 + 1, &m[y][x0]);
+}
+
+static void count(FILE *out, uint32_t seed, int depth, int side) {
+	static char m[MAP_H][MAP_W];
+	const LayerGame *g = &layer.game;
+	if (!g->kind) return;
+	Tally *t = &tallies[g->kind][side != LAYER_NORMAL];
+	++t->layers;
+	++t->by_pieces[g->n];
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) {
+			bool way = ng_floor_cell(x, y) && ng_way_band[y][x] == 2;
+			m[y][x] = way ? '+' : ng_floor_cell(x, y) ? '.' : layer.cell[y][x] ? '#' : ' ';
+			t->way += way;
+		}
+	int least = 31;
+	for (int i = 0; i < g->n; ++i) {
+		t->held += held(m, &g->spot[i]);
+		for (int k = 0; k < i; ++k) {
+			int d = abs(g->spot[i].x - g->spot[k].x) + abs(g->spot[i].y - g->spot[k].y);
+			if (d < least) least = d;
+		}
+	}
+	++t->apart[least];
+	if (drawn[g->kind]++ >= DRAWN) return;
+	for (int i = 0; i < layer.nobj; ++i) {
+		int k = layer.obj[i].type;
+		m[(int)layer.obj[i].y][(int)layer.obj[i].x] = k == OBJ_MYSTERY ? 'm' : k == OBJ_EXIT ? 'E' : i == 0 ? 'S' : 'o';
+	}
+	for (int i = 0; i < g->n; ++i) m[g->spot[i].y][g->spot[i].x] = (char)('1' + i);
+	fprintf(out, "\n%s, seed %08x depth %d%s: %d pieces\n", layer_game_name(g->kind), (unsigned)seed, depth, side ? " risked" : "", g->n);
+	draw(out, m);
+}
+
+/* (what the area's tiles left of a layer's pieces: those off the floor,
+ * and the looks cut shorter, as the map's build settled them) */
+static void left(const LayerGame *made, int side) {
+	Tally *t = &tallies[made->kind][side != LAYER_NORMAL];
+	for (int i = 0; i < made->n; ++i) {
+		const GameSpot *was = &made->spot[i], *is = &layer.game.spot[i];
+		++t->pieces;
+		t->off += !ng_floor_cell(is->x, is->y);
+		t->cut += memcmp(was->reach, is->reach, sizeof was->reach) != 0;
+	}
+}
+
+static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
+	run_new(seed);
+	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : biome_for_depth(depth);
+	if (!layer_game(depth, biome, side)) return;
+	run.depth = depth;
+	run.biome = biome;
+	run.side_kind = side;
+	LayerKit kit;
+	int tiles = run_dress(biome);
+	uint32_t layer_seed = run_layer_seed(depth, side);
+	netmap_kit(tiles, &kit);
+	layer_generate(layer_seed, depth, biome, side, &kit);
+	LayerGame made = layer.game;
+	if (!netmap_build_layer(tiles, layer_seed)) { fprintf(out, "seed %08x depth %d: no map\n", (unsigned)seed, depth); return; }
+	left(&made, side);
+	count(out, seed, depth, side);
+}
+
+int games_census_run(const char *dir, int runs) {
+	char path[600];
+	snprintf(path, sizeof path, "%s/games.txt", dir);
+	FILE *out = fopen(path, "w");
+	if (!out) { fprintf(stderr, "games: cannot write %s\n", path); return 1; }
+	if (runs < 1) runs = 1;
+	for (int s = 1; s <= runs; ++s)
+		for (int depth = 1; depth <= CYCLE_LAYERS; ++depth) {
+			one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_NORMAL);
+			if (layer_in_act(depth) == 1) one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_UNDERNET);
+		}
+	fprintf(out, "\nthe areas' games over %d runs, depths 1-%d\n", runs, CYCLE_LAYERS);
+	int off = 0;
+	for (int k = 1; k < GAME_KINDS; ++k)
+		for (int side = 0; side < 2; ++side) {
+			const Tally *t = &tallies[k][side];
+			if (!t->layers) continue;
+			fprintf(out, "%s%s: %d layers, of the way held %.1f%%; pieces", layer_game_name(k), side ? ", risked" : "", t->layers, t->way ? 100.0 * t->held / t->way : 0);
+			for (int n = 0; n <= GAME_SPOTS; ++n) if (t->by_pieces[n]) fprintf(out, " %d:%d", n, t->by_pieces[n]);
+			fprintf(out, "; least apart");
+			for (int d = 0; d < 32; ++d) if (t->apart[d]) fprintf(out, " %d:%d", d, t->apart[d]);
+			fprintf(out, "; %d pieces, %d off the floor, %d looks cut\n", t->pieces, t->off, t->cut);
+			off += t->off;
+		}
+	fclose(out);
+	printf("the areas' games in %s%s\n", path, off ? ", a piece stands off the floor" : "");
+	return off > 0;
+}

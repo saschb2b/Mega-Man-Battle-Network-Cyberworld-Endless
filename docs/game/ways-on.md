@@ -259,7 +259,7 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 | A way | Its shape | Beside its name | Under its name |
 | --- | --- | --- | --- |
 | An act's second layer as it is | square | nothing | Shop + Heal + NaviCust, using the stops rolled |
-| The Undernet's layer in its place | wedge | No shop/heal or No shop, gold | Tough viruses,better data |
+| The Undernet's layer in its place | wedge | No shop/heal or No shop, gold | Lookouts,better data ([its area's game](field-games.md#the-undernets-lookouts)); Tough viruses,better data with Area games off |
 | A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation / Par bonus |
 | The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal or No shop, gold | Unstable signal |
 | [Crosstalk](crosstalk.md) over Wi-Fi in the endless net | three rising bars | No shop/heal, gold | 3 crossed signals |
@@ -374,7 +374,7 @@ Four beats:
    warp is BN6's own, untouched. B closes the screen the same way.
 4. **The card answers the row.** The Undernet's layer and the Glitch
    layer open on the act's card with the row's own words under the
-   area's name, in a list's light green: "Tough viruses,better data",
+   area's name, in a list's light green: "Lookouts,better data",
    "Unstable signal". Their cards said "Through a dark warp" and
    "Through a glitching warp", warps that left the floor with issue
    #922; they say the act now, as the layer stands in the act's second

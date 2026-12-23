@@ -925,6 +925,7 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	place_last(&gap, pieces, rise, kit, order, n);
 	if (kind == LAYER_GLITCH) ng_glitch_deep();
 	if (!run_extra(EXTRA_BATTLER)) drop_battler();
+	ng_place_game(seed, depth, biome, kind);
 }
 
 bool layer_make_dark;

@@ -112,6 +112,7 @@ MANY = {
     # All three games are required, but a player may still switch off Older nets.
     'extra-older-nets-off': dict(START=SETUP, NEEDS=('bn5', 'bn4'), STEPS=switched('extras', 5, 'extrasoff', 0, 32)),
     'extra-seasonal-off': dict(START=SETUP, STEPS=switched('extras', 6, 'extrasoff', 0, 64)),
+    'extra-area-games-off': dict(START=SETUP, STEPS=switched('extras', 7, 'extrasoff', 0, 128)),
     'extra-older-nets-between-dark-and-seasonal': dict(START=SETUP, STEPS=[
         ('repeat', 'press R; wait 10', 'tab=extras', 3),
         ('repeat', 'press DOWN; wait 6', 'row=4', 8),
@@ -119,6 +120,8 @@ MANY = {
         ('expect', 'row=5'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'row=6'),
+        ('do', 'press DOWN; wait 6'),
+        ('expect', 'row=7'),
         ('do', 'press DOWN; wait 6'),
         ('expect', 'row=foot'),
     ]),

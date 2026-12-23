@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "area_game.h"   /* (the game the layer's floor plays) */
 #include "camera.h"   /* (BN6's camera, whose it is: the state's line, the checkpoint's guard) */
 #include "director_echo.h"
 #include "layer_objs.h"
