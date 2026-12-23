@@ -47,13 +47,13 @@ MANY = {
     'win': dict(
         GUARDS="Three boxes with Tab's Navi's ideas: three chips to choose from, a third off. Quit on the card, CONTINUE, buy one of the same three, once.",
         START=HELPED, STEPS=MEET + ASKED + YES + [FIRST, IDEAS] + FLOWN + NEXT + [IDEAS] + FLOWN + NEXT + [IDEAS] + FLOWN + OVER + [
-            ('expect', 'rescueprize~3 chips'), PICK, ('keep', 'rescueprize'), ('same', 'chips zenny'),
+            ('expect', 'rescueprize~3 chips'), ('expect', 'emblems~[Express delivery]'), PICK, ('keep', 'rescueprize'), ('same', 'chips zenny'),
         ] + CONTINUE + [('until', 'chat=open', 1200), PICK, ('same', 'rescueprize chips zenny')] + taken(1300) + [
             ('expect', 'dutytimes~1 last 1'), ('keep', 'chips zenny'),
         ] + SAVE + CONTINUE + [('until', 'patrol~away', 1200), ('do', 'wait 200'), FREE, ('expect', 'patrol~away'), ('same', 'chips zenny')]),
     'one-box': dict(
         GUARDS="Packed by hand without an idea, then B as the phone rings again: one chip at a dealer's price.",
-        START=RICH, STEPS=ONE + [('expect', 'rescueprize~1 chips'), PICK] + taken(2000) + [('expect', 'dutytimes~1 last 1')]),
+        START=RICH, STEPS=ONE + [('expect', 'rescueprize~1 chips'), ('expect', 'emblems!~[Express delivery]'), PICK] + taken(2000) + [('expect', 'dutytimes~1 last 1')]),
     'minds': dict(
         GUARDS="Hot beside cold is one mark and the box stays open. The sign won't turn, what's in the way hops back, and then it all fits.",
         START=RICH, STEPS=MEET + ASKED + YES + [

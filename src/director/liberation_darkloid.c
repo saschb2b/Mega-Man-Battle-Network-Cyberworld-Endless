@@ -32,6 +32,9 @@ Encounter lib_darkloid_battle(void) {
 }
 
 void lib_darkloid_beaten(void) {
+	/* (his board is free with him, and two phases under par are its best prize) */
+	achievement_earn(AC_LIBERATE);
+	if (LB.phase <= LB.b.par - 2) achievement_earn(AC_PAR);
 	/* (BN5's own, deleted on his board: the version beaten noted for the Battle Lab, as a guardian's is, boss.c;
 	 * lab_navis.h) */
 	if (!guardian_darkloid(LB.darkloid)) return;

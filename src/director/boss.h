@@ -21,6 +21,8 @@ const Encounter *boss_battle(int *hp);
 void boss_battle_frame(void);
 /* Back from the guardian's battle. */
 void boss_battle_over(bool won);
+/* The form MegaMan last stood in on his field (BN6_BATTLE_FORM) */
+int boss_form(void);
 /* MegaMan was deleted: in the guardian's battle, it remembers. */
 void boss_lost(void);
 /* The exit pad works: no guardian, or it is beaten and its data taken. */

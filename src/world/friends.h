@@ -68,6 +68,10 @@ typedef struct {
 	uint8_t out, heard;
 	uint16_t home;
 	uint32_t out_trip;
+	/* (appended) The Navi Log's Emblems of theirs, a bit each from
+	 * AC_FRIENDS up, those read, and whose cafe game was won, a bit each */
+	uint32_t emblems, emblems_seen;
+	uint8_t beaten, spare[3];
 } FriendProgress;
 extern FriendProgress friendship;
 void friends_load(bool enabled);

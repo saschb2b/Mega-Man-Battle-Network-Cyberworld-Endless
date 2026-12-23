@@ -150,6 +150,7 @@ void dark_price(bool bn6) {
 	}
 	snprintf(D.dark_words, sizeof D.dark_words, "%s", dark_price_words(kind, base - v[0]));
 	dark_price_told = true;
+	achievement_earn(AC_DARK);
 }
 
 /* After a battle (docs/game/meta/darkchips.md): where a DarkChip's dark power

@@ -48,7 +48,9 @@ Use a development build with `CYBERWORLD_FRIENDS=1` to try
 [Mayl's walk](../game/by-the-ducks.md) and [the NetCafe](../game/netcafe.md).
 An unset variable, any other value or a build without the dev menu
 keeps the preview off. Weekly runs leave it out. No ordinary
-`--dev` switch bypasses that check.
+`--dev` switch bypasses that check. With the preview on, the
+[Navi Log](../game/meta/achievements.md#lans-friends) has the friends' two
+pages after its own.
 
 For a quick visit, run from the project root.
 
@@ -239,7 +241,9 @@ first N standard kinds in the chip archive at the start (the gift's pack
 from 10, [The chip archive](../game/meta/archive.md)); `alias=ID` makes chip ID a copy of Cannon (an id past
 BN6's records, the proof of chip ids past 511) and `reward=ID` makes every
 battle's reward chip ID in its first code (a chip on the results screen;
-past 511 a reward's wide form); `pack=N` puts a copy of each of the first N chips in the
+past 511 a reward's wide form); `emblems=N` has the [Navi Log's](../game/meta/achievements.md)
+Emblems with a permanent number below N earned at the start (64 at most), the last two of them
+unread, for pictures of the log; `pack=N` puts a copy of each of the first N chips in the
 Pack, in its first code (the folder editor's Pack and its scroll on the
 second screen, issue #75); `programs=N` gives a copy of each of the first
 N NaviCust programs, in the first of its colours the ROM draws, with the

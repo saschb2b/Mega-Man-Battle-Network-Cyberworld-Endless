@@ -36,11 +36,11 @@ static struct {
 	int who, count, names[3], round[CAFE_GAMES];
 	unsigned beat;
 	bool asking, mail, order;
+	uint8_t washed;           /* 1 the cache flushed, 2 the hands dried */
 } visit;
 
-void director_friends_open(bool enabled) {
-	friends_load(enabled);
-	if (!friends_enabled() || director_dev_friends < 4 || director_dev_friends > 11) return;
+/* As far along as a `--dev friends=` from 4 up asks for */
+static void stage_friends(void) {
 	F.walk = 2;
 	F.visits = FRIEND_CLUB | FRIEND_STORE;
 	if (director_dev_friends != 4 && director_dev_friends != 6) {
@@ -56,6 +56,12 @@ void director_friends_open(bool enabled) {
 	if (!F.habit[FRIEND_GUTS]) F.habit[FRIEND_GUTS] = CLUB_PARTNERS;
 	if (!F.club || F.club == CLUB_READ) F.club = F.habit[FRIEND_GUTS];
 	if (director_dev_friends == 6 && F.project[FRIEND_GUTS] < CLUB_HOME) F.project[FRIEND_GUTS] = CLUB_HOME;
+}
+
+void director_friends_open(bool enabled) {
+	friends_load(enabled);
+	if (friends_enabled() && director_dev_friends >= 4 && director_dev_friends <= 11) stage_friends();
+	achievements_refresh(true);
 }
 
 static bool invitation(void) {
@@ -404,6 +410,17 @@ static void finish_greeting(void) {
 	remember();
 }
 
+/* The Navi Log keeps who has been beaten at their own game. */
+static void game_won(int who) {
+	if (who == CAFE_BARISTA) {
+		++visit.round[CAFE_BARISTA];
+		achievement_earn(AC_COFFEE);
+	} else if (who < FRIEND_COUNT && !(F.beaten >> who & 1)) {
+		F.beaten |= (uint8_t)(1u << who);
+		friends_save();
+	}
+}
+
 void home_friends_frame(void) {
 	if (!friends_invited()) return;
 	cafe_radio_frame();
@@ -417,7 +434,7 @@ void home_friends_frame(void) {
 		int result = cafe_game_result();
 		if (result) {
 			cafe_game_end();
-			if (visit.who == CAFE_BARISTA && result == WON) ++visit.round[CAFE_BARISTA];
+			if (result == WON) game_won(visit.who);
 			if (result != WALK_AWAY) say(GAME_END, visit.who, result);
 		}
 		return;
@@ -445,14 +462,21 @@ void home_friends_frame(void) {
 	    (home_in_cafe() && hp_cafe_pad(bn6_player_x(), bn6_player_y(), true))) emu_warp_link(LANHP_CAFE_WARP);
 }
 
+static bool wash(enum FriendScene scene) {
+	if (!say(scene, 0, 0)) return false;
+	visit.washed |= scene == WASH_LEFT ? 1 : 2;
+	if (visit.washed == 3) achievement_earn(AC_HANDS);
+	return true;
+}
+
 bool home_friends_check(void) {
 	if (cafe_game_playing() || !home_in_cafe()) return false;
 	int x = bn6_player_x(), y = bn6_player_y();
 	if (home_in_washroom()) {
 		if (abs(x - WASH_START_X) <= 16 && y >= WASH_EXIT_Y - 20) return through_door(false);
 		if (y > WASH_FIXTURE_Y + 40) return false;
-		if (abs(x - WASH_LEFT_X) <= 16) return say(WASH_LEFT, 0, 0);
-		if (abs(x - WASH_RIGHT_X) <= 16) return say(WASH_RIGHT, 0, 0);
+		if (abs(x - WASH_LEFT_X) <= 16) return wash(WASH_LEFT);
+		if (abs(x - WASH_RIGHT_X) <= 16) return wash(WASH_RIGHT);
 		return false;
 	}
 	if (abs(x - CAFE_DOOR_X) <= 16 && y <= CAFE_DOOR_Y + 36) return through_door(true);

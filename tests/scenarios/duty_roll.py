@@ -39,7 +39,8 @@ MANY = {
     'sung': dict(
         GUARDS="Sing with a caller to the end. Quit before the thanks, CONTINUE and take Roll's chip once. She is gone after it.",
         START=dive(1), STEPS=MEET + ring() + [('expect', 'roll~who 0')] + SING + HOME + [
-            ('expect', 'dutytimes=1 last 1 news 1'), ('expect', 'rollring~calls 0 again 0 known 1'), ('keep', GEAR),
+            ('expect', 'dutytimes=1 last 1 news 1'), ('expect', 'rollring~calls 0 again 0 known 1'), ('expect', 'emblems~[Every note]'),
+            ('keep', GEAR),
         ] + PICK + [('expect', 'offers=chip:221'), ('expect', 'rollchip=221*'), ('same', GEAR)] + CONTINUE + PICK + [
             ('expect', 'offers=chip:221'), ('expect', 'dutytimes=1 last 1 news 1'), ('same', 'chips folder'),
         ] + TAKE + [('moved', 'chips', 1), ('expect', 'spares=1: 221*')] + SAVE + [('keep', GEAR)] + CONTINUE + [
@@ -56,6 +57,7 @@ MANY = {
         START=dive(1), STEPS=MEET + ring() + [
             ('keep', GEAR), ('until', 'rollcall~helped 1', 900), ('expect', 'roll~sings'),
             ('until', 'roll~dead', 900), ('until', 'dutystage=0', 600), ('expect', 'dutytimes=0 last 2 news 2'),
+            ('expect', 'emblems!~[Every note]'),
         ] + CONTINUE + [
             ('repeat', 'press A; wait 70', 'patrol~away', 20), FREE, ('same', GEAR), ('expect', 'subchips~minienrg 1'), ('restart', dive(1, 3)),
         ] + MEET + [('expect', 'rollring~who 0 calls 1 again 1')]),

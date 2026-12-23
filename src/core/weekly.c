@@ -93,6 +93,7 @@ static void standard_profile(void) {
 	memset(p.recent, 0, sizeof p.recent);
 	memset(p.parked, 0, sizeof p.parked);
 	p.achievements = (Achievements){ 0 };
+	p.achievements_more = (AchievementsMore){ 0 };
 	p.runs = p.best_depth = p.last_depth = p.bosses = p.viruses = p.secret_clears = p.nest_clears = 0;
 	p.first_guardian = p.first_area = p.area_before = p.guardian_before = 0;
 	p.threat_open = 0;
@@ -185,7 +186,6 @@ bool weekly_continue(void) {
 	/* (the settings are the player's, whichever slot: the latest) */
 	profile.music_volume = music;
 	profile.sfx_volume = sfx;
-	rivals_load();
 	if (!load_run()) {
 		/* (none saved yet: the dive begins again, on its own week's net) */
 		fprintf(stderr, "weekly: no checkpoint in the slot; the dive begins again\n");
@@ -249,7 +249,6 @@ void weekly_leave(void) {
 	profile.music_volume = music;
 	profile.sfx_volume = sfx;
 	audio_set_volume(music - 1, sfx - 1);
-	rivals_load();
 }
 
 void weekly_started(const WeeklyStart *s) {

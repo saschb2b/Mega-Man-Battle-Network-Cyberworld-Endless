@@ -3,6 +3,7 @@
  * those who came out had with them. */
 #include "duty_mick.h"
 
+#include "achievements.h"
 #include "audio.h"
 #include "cafe_game.h"
 #include "director_state.h"
@@ -130,6 +131,7 @@ static int how(void) {
 	own[MET] = found(m);
 	if (own[PLAYED] < UINT8_MAX) ++own[PLAYED];
 	if (own[MET]) duty_lost_heard();
+	if (J.end == DUTY_WELL) achievement_earn(AC_LIGHT);
 	return J.end;
 }
 

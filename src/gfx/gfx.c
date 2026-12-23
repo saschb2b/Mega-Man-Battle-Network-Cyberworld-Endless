@@ -500,6 +500,14 @@ void gfx_clip(const SDL_Rect *r) {
 	if (!gfx_raw.px) SDL_RenderSetClipRect(P.renderer, r);
 }
 
+bool gfx_clip_within(const SDL_Rect *r, SDL_Rect *was) {
+	SDL_Rect in = *r;
+	*was = raw_clip;
+	if (was->w && !SDL_IntersectRect(was, r, &in)) return false;
+	gfx_clip(&in);
+	return true;
+}
+
 /* ROM tiles as drawn into memory, decoded once: RGBA8888, 0 for colour 0
  * (a second screen's thirty chip icons decoded at each draw were 2 ms of a
  * New 3DS's) */

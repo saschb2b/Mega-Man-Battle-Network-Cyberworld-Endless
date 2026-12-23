@@ -10,7 +10,6 @@
 #include "mirror.h"
 #include "pick.h"
 #include "platform.h"
-#include "rivals.h"
 #include "rom.h"
 #include "save.h"
 #include "saves_cloud.h"
@@ -53,12 +52,9 @@ int saves_actions(int *out) {
 }
 
 void saves_reload(void) {
-	/* (the profile and the rival's record read again over the title; the
+	/* (the profile and the Navis' records read again over the title; the
 	 * launcher's game reads them as it begins) */
-	if (R.data) {
-		save_init();
-		rivals_load();
-	}
+	if (R.data) save_init();
 	platform_persist();
 	saves_refresh();
 }

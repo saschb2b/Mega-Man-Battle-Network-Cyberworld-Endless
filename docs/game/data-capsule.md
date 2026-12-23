@@ -60,11 +60,13 @@ screen are something else.
 | The song that plays now | its title between the note and the level, once each time it changes | opens the player |
 | A song found | NEW SONG and its title | PLAY: it is on at once |
 | An [Emblem](meta/achievements.md#the-emblem-as-a-shortcut) | NEW EMBLEM and its name, or 3 EMBLEMS and the first one's | LOG: the Navi Log, on it |
+| The goal [pinned in the Navi Log](meta/achievements.md#finding-and-earning-emblems), when its count goes up | its name and 9/13 | opens the player |
 | A virus from the [BtlrCard](virus-partner.md) | BTLRCARD, then VIRUS DEN and its land | opens the player |
 | [SciLab's mail](keynote.md#its-mail), once a player | NEW MAIL and The new PET, the PET ringing beside it | WATCH: the keynote |
 
-A request's count is new with it. Until then the player had to open the
-Request BBS or the Navi Log to see whether a battle had counted.
+A request's count is new with it, and a pinned goal's since 23 December
+2026. Until then the player had to open the Request BBS or the Navi Log to
+see whether a battle had counted.
 
 Four things keep a place of their own. Request Clear is the payment's
 scene, not a notice. A partner's recovery at home stands beside the HP it

@@ -10,6 +10,7 @@
 #include "gfx.h"
 #include "patrol_floor.h"
 #include "patrol_props.h"
+#include "people.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "text.h"
@@ -76,7 +77,7 @@ void patrol_beam_draw(int who, int pose, int x, int y, int t, bool arriving) {
 		int frame = t < 4 ? 0 : 1;
 		if (arriving) frame = 2 - frame;
 		if (sprite_frame_count(body, anim) <= frame) { anim = pose; frame = 0; }
-		sprite_draw_frame(body, anim, frame, x, y, false, t >= 5 ? SPRITE_WHITE : cafe_field_palette(who), FX_NO_SHADOW);
+		sprite_draw_frame(body, anim, frame, x, y, false, t >= 5 ? SPRITE_WHITE : people_field_palette(who), FX_NO_SHADOW);
 	}
 	int r = t < 8 ? t + 1 : (20 - t) / 2;
 	if (r) {

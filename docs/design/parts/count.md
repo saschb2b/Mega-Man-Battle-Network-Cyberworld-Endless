@@ -8,7 +8,7 @@ symbols: ["look_box", "look_band_space", "look_slot"]
 roles: ["LOOK_BAND_H", "LOOK_NAVY_LO", "LOOK_TEXT", "LOOK_PANEL_GOLD"]
 contains: []
 variants:
-  log: [76, 0, 57, 15, ["Collection · 0 of 59", "コレクション・59個中0個"]]
+  log: [76, 0, 57, 15, ["Collection · 0 of 82", "コレクション・82個中0個"]]
   library: [175, 17, 51, 15, ["Page · 12 of 200", "ページ・200個中12個"]]
   program: [203, 77, 30, 17, ["Rerolls remaining", "引き直しの残り"]]
   map: [183, 20, 45, 18, ["Map objective", "マップの目標"]]

@@ -13,6 +13,7 @@
 #include "bn6_forms.h"
 #include "cafe_game.h"
 #include "gfx.h"
+#include "people.h"
 #include "pet_look.h"
 #include "platform.h"
 
@@ -144,7 +145,7 @@ static void shape(int face, int pose, int x, int y, int lit, int alpha) {
 	gfx_obj_alpha = alpha;
 	if (lit < 256) sprite_draw_palette(s, pose, 0, x, y, false, black);
 	gfx_obj_alpha = (lit > 255 ? 255 : lit) * alpha / 255;
-	if (lit) sprite_draw_frame(s, pose, 0, x, y, false, cafe_field_palette(face), FX_NO_SHADOW);
+	if (lit) sprite_draw_frame(s, pose, 0, x, y, false, people_field_palette(face), FX_NO_SHADOW);
 	gfx_obj_alpha = 255;
 }
 

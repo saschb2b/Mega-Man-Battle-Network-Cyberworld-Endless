@@ -8,6 +8,7 @@
 #include "cafe_game.h"
 #include "duty.h"
 #include "gfx.h"
+#include "people.h"
 #include "pet_look.h"
 
 enum { AIR = 14, SEATED_UP = 13 };   /* frames of the jump before they run; how high the one on his seat sits */
@@ -30,7 +31,7 @@ int mick_face(const MickRoom *m, const MickShy *s) {
 static int colour(const MickRoom *m, const MickShy *s) {
 	enum { GREEN = 0, ROSE = 2, BLUE = 4 };
 	int i = (int)(s - m->shy);
-	if (i > 1) return cafe_field_palette(mick_face(m, s));
+	if (i > 1) return people_field_palette(mick_face(m, s));
 	return SPRITE_PAL_GROUP + (!i ? BLUE : patrol_passenger_face(m->tonight) == FACE_NAVI_ROSE ? GREEN : ROSE);
 }
 
@@ -279,9 +280,9 @@ void mick_front(const MickRoom *m, int x, int y) {
 	for (int i = 0, seat = 0; i < PATROL_PASSENGERS && seat < m->homes; ++i) {
 		if (!duty_home(i)) continue;
 		int u = guest_x(seat), face = patrol_passenger_face(i);
-		mick_sit(face, cafe_field_palette(face), turned(heard(m, u)), x + u, y + MICK_FRONT, won ? cafe_cheer(won + 7 * ++seat) : 0);
+		mick_sit(face, people_field_palette(face), turned(heard(m, u)), x + u, y + MICK_FRONT, won ? cafe_cheer(won + 7 * ++seat) : 0);
 		if (!won) ++seat;
 	}
-	mick_sit(FACE_MICK_NAVI, cafe_field_palette(FACE_MICK_NAVI), 4, x + MICK_NAVI_X, y + MICK_FRONT, won ? cafe_cheer(won + 3) : side ? 2 : 0);
+	mick_sit(FACE_MICK_NAVI, people_field_palette(FACE_MICK_NAVI), 4, x + MICK_NAVI_X, y + MICK_FRONT, won ? cafe_cheer(won + 3) : side ? 2 : 0);
 	mega(m, x + MICK_MEGA_X, y + MICK_FRONT);
 }

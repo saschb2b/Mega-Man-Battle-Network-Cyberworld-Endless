@@ -3,10 +3,12 @@
  * The next hit keeps the charge alive until MegaMan fires it. */
 #include "converter.h"
 
+#include "achievements.h"
 #include "audio.h"
 #include "cafe_game.h"
 #include "emu.h"
 
+enum { LONG_CHAIN = 10 };   /* the Navi Log's */
 static Converter game;
 
 const Converter *converter_view(void) { return &game; }
@@ -123,7 +125,7 @@ static void clear(int c, int low, int kind) {
 	game.glow[c] = CONV_CLEAR;
 	game.height[c] = low;
 	if (!game.charge) game.chain = 0;
-	++game.chain;
+	if (++game.chain == LONG_CHAIN) achievement_earn(AC_CHAIN);
 	game.pieces += n;
 	/* A taller column takes longer to dissolve. The timer on the
 	 * chain meter renews even if the previous shot is still visible. */

@@ -12,6 +12,7 @@
 #include "chatbox.h"
 #include "controls_prompt.h"
 #include "gfx.h"
+#include "people.h"
 #include "pet_look.h"
 #include "second_art.h"
 #include "text.h"
@@ -295,7 +296,7 @@ static void portrait(int navi, SDL_Rect in, bool talks, int look) {
 	int n = talks ? sprite_frame_count(s, 1) : 0;
 	fill_rect(in.x, in.y, in.w, in.h, LOOK_NAVY);
 	cafe_clip(&in);
-	if (s) sprite_draw_frame(s, n ? 1 : 0, n ? tab.tick / 6 % n : 0, in.x + in.w / 2, in.y + in.h / 2, false, cafe_face_palette(face), look);
+	if (s) sprite_draw_frame(s, n ? 1 : 0, n ? tab.tick / 6 % n : 0, in.x + in.w / 2, in.y + in.h / 2, false, people_face_palette(face), look);
 	cafe_clip(NULL);
 }
 

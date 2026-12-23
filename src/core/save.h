@@ -296,8 +296,8 @@ typedef struct {
 	uint8_t personal, removing, gave_up, keynote;  /* keynote: SciLab's, seen and how often its mail was told of (keynote_mail.c), formerly slots_pad */
 	uint32_t recent[PERSONAL_RUNS];
 	RunNotes parked[PERSONAL_RUNS];
-	/* Shared by all personal slots, including discoveries made before
-	 * the last checkpoint. A shorter profile reads these bytes as zero. */
+	/* Shared by all personal slots, including discoveries made before the last
+	 * checkpoint. A shorter profile reads these bytes as zero. */
 	Achievements achievements;
 	ArchiveFolder arena;
 	uint16_t archive_target;  /* Missing chip to follow on returns to Lan's HP, or 0 */
@@ -305,9 +305,11 @@ typedef struct {
 	 * result across slots, separate from each checkpoint's duel_beat. */
 	uint8_t archive_pad[2];
 	DuelFinish duel_last;
+	AchievementsMore achievements_more;
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
+enum { MOM_TOLD = 1, MOM_DINED = 2 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner */
 enum { BTLR_CARD_HELD = 1 };
 enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_SPAR = 8 /* the sparring HeelNavi in Lan's HP, spar.c */,
 	HEARD_ARCHIVE = 16 /* the archive Mr.Prog in Lan's HP, archive_prog.c */, HEARD_REALOP = 32 /* Dad's Link Relay call, relay.c */,
@@ -336,8 +338,6 @@ static inline RunLoss profile_loss(void) {
  * ProtoMan himself has been beaten (the third rung, a third win). */
 static inline int rival_clearance(void) { return profile.duel_won >= 3 ? 2 : profile.duel_won >= 1 ? 1 : 0; }
 
-/* Whether MegaMan has battled virus family `fam` in any run; noted as a
- * battle with it ends. */
 /* Whether NaviCust program `program`'s compression code has been entered
  * in any run, and how many have (issue #50); noted as the NaviCust
  * compresses it. */
