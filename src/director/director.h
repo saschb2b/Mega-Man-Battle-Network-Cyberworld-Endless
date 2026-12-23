@@ -200,11 +200,19 @@ bool director_den_shown(void);
 void director_den_keys(uint32_t keys);
 /* Development preview only, closed unless explicitly enabled. */
 void director_friends_open(bool enabled);
-extern int director_dev_friends;
+extern int director_dev_friends, director_dev_lost;
 bool director_cafe_playing(void);
 void director_cafe_keys(uint32_t keys);
 void director_draw_cafe(void);
 void director_draw_patrol(void);
+/* A friend's scene on a dive (duty_stage.c), over the held game like a
+ * cafe game's, and shut as the scene leaves */
+bool director_duty_playing(void);
+void director_duty_keys(uint32_t keys);
+void director_draw_duty(void);
+void director_duty_shut(void);
+/* Either of them is over the picture, its wipes and its last words too */
+bool director_scene_shown(void);
 void director_draw_den(void);
 uint32_t director_den_after(uint32_t keys);
 void director_den_shut(void);

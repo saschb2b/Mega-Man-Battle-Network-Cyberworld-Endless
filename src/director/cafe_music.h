@@ -6,6 +6,9 @@
 
 /* The song of the game `who` brings, from its top. Roll's request waits. */
 void cafe_music_start(int who);
+/* ... or song `song` of cartridge `game` (0 BN6's, JUKE_BN5 or JUKE_BN4),
+ * for a friend's scene on a dive (duty_stage.c) */
+void cafe_music_song(int game, int song);
 /* The outcome (cafe_game.h's MISSED, DRAWN or WON): that cartridge's
  * Fanfare for a win, else its cue as the song dies away */
 void cafe_music_result(int result);

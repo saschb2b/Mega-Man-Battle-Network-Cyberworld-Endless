@@ -50,8 +50,12 @@ void ta_mugshot(TextArchive *t, int m);  /* F5 00 m */
 #define FACE_CLERK   0x33   /* AsterLand's clerk, the Order Service's (docs/rom/world.md, Home's shops) */
 #define FACE_PROG    0x3C   /* Mr. Prog */
 #define FACE_NAVI    0x3E   /* a Normal Navi, the Net Dealers' own */
+#define FACE_NAVI_ROSE  0x3F /* ... the same face in rose, in brown */
+#define FACE_NAVI_BROWN 0x40
 #define FACE_TECH    0x45   /* GirlNavi, the NaviCust vendor (shop 3's keeper, 0x42, is the Net Dealer's GreenNavi on the map) */
 #define FACE_HEEL    0x43   /* a HeelNavi */
+#define FACE_HEEL_RED 0x44  /* ... in red */
+#define FACE_TECH_GOLD 0x46 /* GirlNavi in gold */
 #define FACE_LAB     0x41   /* BN6's teal Navi, the Battle Lab's keeper (docs/game/battle-lab.md) */
 #define FACE_CAMP_MAN   0x10   /* the base camp's two (docs/game/base-camp.md): a man in a white coat, */
 #define FACE_CAMP_WOMAN 0x16   /* ... a woman in a light one, glasses on both */
@@ -71,9 +75,10 @@ void ta_pages(TextArchive *t, const char *boxes, int face, bool *first);
  * speaker mark names ("@L Leave it to us!": L Lan, M MegaMan, D Dad, P Mr.
  * Prog, B MegaMan's beast, C Chaud, Y Mayl, H HeelNavi, N no face,
  * E the other MegaMan on the rebuilt Net; R Roll, G GutsMan, I Glide,
- * X Dex, A Yai, K Mick, T Tab; S and W the base camp's man and woman, V a
- * Normal Navi, Z Lan with his eyes shut), and right after it his mood
- * ("@D! NO!", xpeople_face). */
+ * X Dex, A Yai, K Mick, T Tab; whoever got lost: 1 a Normal Navi, 2 in
+ * rose, 3 in brown, 4 GirlNavi, 5 in gold, 6 a HeelNavi in red; S and W the
+ * base camp's man and woman, Z Lan with his eyes shut), and right after it
+ * his mood ("@D! NO!", xpeople_face). */
 int ta_talk(TextArchive *t, const char *boxes, int face);
 /* The same, one box (or as many as `s` fills). */
 int ta_say(TextArchive *t, int face, const char *s);

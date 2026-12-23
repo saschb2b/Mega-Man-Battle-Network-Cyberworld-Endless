@@ -139,6 +139,8 @@ static const char *greeting(int who, bool saved) {
 	if (who != FRIEND_GUTS) {
 		if (F.project[who] >= DUTY_REUNION && F.project[who] < DUTY_CAFE)
 			return friend_duty[who].cafe[F.project[who] - DUTY_REUNION];
+		const char *news = friend_dive_news(who);
+		if (news) return news;
 		if (F.close[who] == 4) return "Saved you a seat!";
 		if (who == FRIEND_ROLL) return "@M What'd you bring,Roll?|A head start!|@M For me?|For me!";
 		return who == FRIEND_GLIDE ? "Good to see you,MegaMan." : "Hey,MegaMan!";

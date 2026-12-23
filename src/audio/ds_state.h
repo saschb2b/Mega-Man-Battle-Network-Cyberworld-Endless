@@ -218,7 +218,7 @@ bool ds_out_mix(DsDriver *d, int16_t *out, int n, int32_t to, int step);
 
 /* A song from its top, on a player that holds nothing (ds_song.c); an
  * effect, with the DS's rule for its place: its slot, -1 where that refuses
- * it (ds_effects.c) */
+ * it or the cartridge has none by that number (ds_effects.c) */
 void ds_song_load(DsSong *s, int song);
 int ds_effect_load(DsEffects *e, int id);
 void ds_effects_clear_all(DsEffects *e);

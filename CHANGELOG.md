@@ -64,6 +64,8 @@ games now fill the ROM slots.
   for its Souls by their BN4 kind, as they were meant to.
 - **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine
   A Stranger. It has the mine's name now and sits with the towns.
+- **Nobody blinks.** When somebody on the Net started to talk, MegaMan and
+  his HP were gone for one frame. They stay now.
 
 ## 0.29.2 (2026-12-21)
 

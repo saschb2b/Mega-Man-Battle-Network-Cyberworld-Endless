@@ -33,6 +33,8 @@ def start(biome, navi, seed, depth=3, hp=None):
 # (MegaMan's max HP where a guardian's one hit takes more than a new run's 100, which god mode's refill after the frame
 # cannot answer: DarkProto's slash)
 HP = {'DarkProto': 600}
+# (the layer's seed where 3's dice keep NumberMan behind his number balls for nine turns)
+SEED = {'NumberMan': 4}
 
 
 def fight(game, biome, navi, name, depth=3, shown=None):
@@ -43,7 +45,7 @@ def fight(game, biome, navi, name, depth=3, shown=None):
     team = 1 << (navi - 59) if navi in TEAM else 0
     hp = HP.get(name)
     return dict(
-        START=start(biome, navi, 3, depth, hp), NEEDS=(game,),
+        START=start(biome, navi, SEED.get(name, 3), depth, hp), NEEDS=(game,),
         GUARDS=f"{game.upper()}'s {name} guarding an act: fought in BN6's engine, deleted, his Guardian Data taken",
         STEPS=[
             ('expect', f'guardianfrom={game}'),

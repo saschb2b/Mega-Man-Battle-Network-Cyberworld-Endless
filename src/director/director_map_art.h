@@ -36,6 +36,9 @@ typedef struct {
 	SDL_Color counter_col;
 } MapPalette;
 
+/* An untaken Mystery Data's crystal there, by its MYSTERY_* colour */
+SDL_Color map_art_mystery(int colour);
+
 /* Marker kinds shown on the map and in its legend. */
 enum { MAP_YOU, MAP_CREW, MAP_DIVER, MAP_EXIT, MAP_HEAL, MAP_SHOP, MAP_TRADER, MAP_BOSS, MAP_EVENT, MAP_RIVAL, MAP_VAULT, MAP_SEALED, MAP_KEYS };
 
@@ -49,6 +52,8 @@ void map_art_icon(int x, int y, int kind, SDL_Color c, int frame, bool on_map);
 void map_art_sensed(int x, int y, int kind, SDL_Color c, int frame);
 void map_art_megaman(int x, int y, int face, int frame);
 void map_art_crystal(int x, int y, SDL_Color c, bool done, int a, bool sparkle, int frame);
+/* What is in the marked Mystery Data, on a pill beside each (director_map_finds.c) */
+void map_finds(const MapView *m);
 void map_art_pill(int x, int y, int w, int h, SDL_Color edge, SDL_Color fill);
 
 #endif

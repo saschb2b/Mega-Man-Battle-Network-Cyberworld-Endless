@@ -339,7 +339,7 @@ static bool screen_over(void) {
 	int dx, dy;
 	cinema_offset(&dx, &dy);
 	return dx || dy || director_pick_shown() || director_fork_visible() || director_requests_shown() || director_duel_shown() || director_map_over() ||
-		director_den_shown() || director_spar_shown() || director_lab_shown() || director_lab_loading() ||
+		director_den_shown() || director_spar_shown() || director_lab_shown() || director_lab_loading() || director_scene_shown() ||
 		cinema_busy() || jukebox_shown() || library_shown() ||
 		forms_screen_shown() || looks_screen_shown() || options_shown() || (devtools_open_query && devtools_open_query()) || P.quit_prompt;
 }
