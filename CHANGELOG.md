@@ -78,6 +78,17 @@ games now fill the ROM slots.
   PSP's memory, and a run could stay black there. Now it fits with room to
   spare. A few effects are thinner on a PSP, and BN5's songs come from
   BN6's sound engine there. Every area, fight and chip is still in.
+- **No more little hitches while you explore.** The next layer was built
+  the moment you stepped on the exit pad, so the picture and the music
+  stood still before MegaMan even jacked out. He jacks out first now, the
+  layer is built while the screen is black, and the music plays on. The
+  walk itself is smoother too. The game counted 60 frames a second, but
+  most screens refresh a touch slower or faster, so every few seconds a
+  step was never shown, and on a busy phone many more. Each frame gets a
+  refresh of its own now, two at 120 Hz. And the copy of your saves, which
+  Android, iPhone and iPad make by themselves, held the game a moment a few
+  seconds after every save, right as you walked on. It is made beside the
+  game now, and so are cloud saves.
 - **Whole floors on the move.** A strip of floor could go missing at the
   right of the screen as the view moved over a Liberation board or a Glitch
   layer flipped. The floor stays whole now.

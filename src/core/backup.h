@@ -50,6 +50,8 @@ typedef struct {
  * there are none (no profile yet). Unchanged progress keeps its manifest;
  * changed progress writes a new one (savedata/transfer.manifest). */
 uint8_t *backup_pack(const char *data_dir, uint64_t stamp, size_t *n);
+/* ... on a work's own thread, the saves held still for it (save_work.h) */
+uint8_t *backup_pack_still(const char *data_dir, uint64_t stamp, size_t *n);
 /* What a .cwsave holds; false for bytes that are none, or damaged */
 bool backup_info(const uint8_t *bytes, size_t n, BackupInfo *info);
 /* Preflight after backup_info: a refused file never reaches the local saves. */

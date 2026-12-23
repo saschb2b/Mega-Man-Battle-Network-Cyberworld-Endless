@@ -196,8 +196,7 @@ static void pull_audio(void) {
 		bool unheard = frame_how & EMU_FRAME_UNHEARD;
 		emu_sound_beside_mix(unheard ? NULL : tmp, got);
 		if (unheard) continue;
-		emu_sound_mix(tmp, got);
-		emu_sound_put(tmp, got);
+		emu_sound_heard(tmp, got);
 	}
 	double adj = emu_sound_settle();
 	blip_set_rates(blip[0], in_rate, out_rate * adj);

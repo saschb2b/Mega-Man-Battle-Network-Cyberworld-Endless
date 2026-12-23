@@ -2,7 +2,8 @@
  * the data folder itself (pick_none.c: PortMaster, the 3DS), with saves of
  * invented bytes: it writes only where the place's file is absent, its
  * own, or answered; holds over another device's; keeps an answer across a
- * restart (this program run again); and its look writes nothing. */
+ * restart (this program run again); its look writes nothing; and it is
+ * made off the frame, of the saves as they stood when it began. */
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +21,8 @@
 #include "platform.h"
 #include "save_format.h"
 #include "save.h"
+#include "save_queue.h"
+#include "save_work.h"
 
 char g_data_dir[512];
 static Uint32 ticks = 10000;
@@ -42,27 +45,32 @@ static void remove_tree(const char *path) {
 	cw_rmdir(path);
 }
 
-static bool blob(const char *path, uint32_t magic, const void *value, uint32_t size) {
+static uint8_t *blob(uint32_t magic, const void *value, uint32_t size) {
 	uint8_t *bytes = malloc(12 + size);
-	if (!bytes) return false;
+	if (!bytes) return NULL;
 	backup_put32(bytes, magic);
 	backup_put32(bytes + 4, size);
 	backup_put32(bytes + 8, backup_fnv(value, size, 2166136261u));
 	memcpy(bytes + 12, value, size);
-	bool ok = backup_write_file(path, bytes, size + 12);
-	free(bytes);
-	return ok;
+	return bytes;
 }
 
-/* invented progress in `dir`: `runs` runs */
-static bool progress(const char *dir, int runs) {
+/* invented progress in `dir`: `runs` runs, written at once or as the
+ * game's saves are, by the queue */
+static bool progress_by(const char *dir, int runs, bool queue) {
 	char path[700];
 	snprintf(path, sizeof path, "%s/savedata", dir);
 	cw_mkdir(path);
 	Profile p = { .runs = runs, .best_depth = 3 + runs };
 	snprintf(path, sizeof path, "%s/savedata/profile.sav", dir);
-	return blob(path, PROFILE_MAGIC, &p, sizeof p);
+	uint8_t *bytes = blob(PROFILE_MAGIC, &p, sizeof p);
+	if (bytes && queue && save_queue_file(path, bytes, sizeof p + 12)) return true;
+	bool ok = bytes && !queue && backup_write_file(path, bytes, sizeof p + 12);
+	free(bytes);
+	return ok;
 }
+
+static bool progress(const char *dir, int runs) { return progress_by(dir, runs, false); }
 
 /* the saves of another device with `runs` runs, as a .cwsave in `path` */
 static bool foreign(const char *base, const char *path, int runs) {
@@ -88,10 +96,23 @@ static bool same_bytes(const char *path, const uint8_t *b, size_t n) {
 	return same;
 }
 
-/* the saves rest, then a frame */
+/* the saves rest, all written, then a frame; the copy it began made, its receipts written */
 static void rest(void) {
 	ticks += 4000;
+	save_queue_wait();
 	mirror_tick();
+	save_work_wait();
+	save_queue_wait();
+}
+
+/* the runs in the saves of the .cwsave at `path`, -1 for none */
+static int copied_runs(const char *path) {
+	size_t n = 0;
+	uint8_t *b = backup_read_file(path, &n);
+	BackupInfo info;
+	int runs = b && backup_info(b, n, &info) ? info.runs : -1;
+	free(b);
+	return runs;
 }
 
 /* (a folder's files, their sizes and times: a look must change none) */
@@ -128,6 +149,7 @@ static bool same_listing(const Entry *a, int na, const Entry *b, int nb) {
 /* This program run again on `dir`, as a restart: its exit status says
  * whether its first look found saves to compare (1), or none (0) */
 static int fresh_look(const char *self, const char *dir) {
+	save_queue_wait();   /* (as the game's end does) */
 	pid_t pid = fork();
 	if (pid == 0) {
 		execl(self, self, "--look", dir, (char *)NULL);
@@ -227,6 +249,61 @@ static void test_copy(const char *self, const char *base) {
 	CHECK(access(receipts, F_OK) == 0, "transfer: the receipts kept in the data folder");
 }
 
+/* The copy off the frame: a frame begins it and goes on, a save made
+ * meanwhile neither waits nor is in it, and the app going away waits */
+static void test_off_the_frame(const char *base) {
+	snprintf(g_data_dir, sizeof g_data_dir, "%s/walking", base);
+	remove_tree(g_data_dir);
+	cw_mkdir(g_data_dir);
+	char ini[700], place_file[700];
+	snprintf(ini, sizeof ini, "%s/saves.ini", g_data_dir);
+	snprintf(place_file, sizeof place_file, "%s/%s", g_data_dir, BACKUP_NAME);
+	CHECK(backup_write_file(ini, (const uint8_t *)"auto=1\nfolder=\n", 15) && progress(g_data_dir, 6), "transfer: a device whose player walks on");
+	mirror_rescan();
+	mirror_note();
+	ticks += 4000;
+	mirror_tick();
+	CHECK(!save_work_free(), "transfer: the copy is made beside the frame that began it");
+	CHECK(progress_by(g_data_dir, 7, true), "transfer: a save while the copy is made is taken by the queue");
+	mirror_note();
+	mirror_tick();
+	save_work_wait();
+	save_queue_wait();
+	BackupInfo here;
+	CHECK(copied_runs(place_file) == 6, "transfer: the copy holds the saves as they stood when it began (%d runs)", copied_runs(place_file));
+	CHECK(mirror_local(&here) && here.runs == 7, "transfer: ... and the later save was written (%d runs)", here.runs);
+	rest();
+	CHECK(copied_runs(place_file) == 7, "transfer: ... and copied in its turn (%d runs)", copied_runs(place_file));
+	CHECK(progress_by(g_data_dir, 8, true), "transfer: a last save");
+	mirror_note();
+	mirror_flush();
+	CHECK(save_work_free() && copied_runs(place_file) == 8, "transfer: the app going away has the copy made before it goes (%d runs)", copied_runs(place_file));
+
+	/* another device's file met by the copy itself, as after a resume */
+	CHECK(foreign(base, place_file, 20) && progress(g_data_dir, 9), "transfer: another device's file while the app was away");
+	mirror_rescan();
+	mirror_note();
+	rest();
+	MirrorStatus m;
+	mirror_status(&m);
+	CHECK(copied_runs(place_file) == 20 && m.state == MIRROR_HELD, "transfer: the copy looks first and holds (state %d)", (int)m.state);
+	CHECK(mirror_incoming(), "transfer: ... and what it found is offered");
+	mirror_answer(true);
+	rest();
+	CHECK(copied_runs(place_file) == 9, "transfer: ... till KEEP THESE, the save it held then copied (%d runs)", copied_runs(place_file));
+
+	/* the very saves here in another's file: no copy of them again */
+	CHECK(foreign(base, place_file, 9), "transfer: the same saves from another device");
+	size_t n = 0;
+	uint8_t *same = read_all(place_file, &n);
+	mirror_rescan();
+	mirror_note();
+	rest();
+	mirror_status(&m);
+	CHECK(same && same_bytes(place_file, same, n) && m.state == MIRROR_COPIED && !mirror_incoming(), "transfer: the same saves are neither offered nor copied (state %d)", (int)m.state);
+	free(same);
+}
+
 int main(int argc, char **argv) {
 	if (argc == 3 && !strcmp(argv[1], "--look")) {
 		snprintf(g_data_dir, sizeof g_data_dir, "%s", argv[2]);
@@ -237,8 +314,10 @@ int main(int argc, char **argv) {
 	remove_tree(base);
 	cw_mkdir(base);
 	test_copy(argv[0], base);
+	test_off_the_frame(base);
+	save_queue_quit();
 	remove_tree(base);
 	if (failures) return 1;
-	printf("transfer: the copy writes only its own, holds over another device's, keeps answers, looks without writing\n");
+	printf("transfer: the copy writes only its own, holds over another device's, keeps answers, looks without writing, off the frame\n");
 	return 0;
 }

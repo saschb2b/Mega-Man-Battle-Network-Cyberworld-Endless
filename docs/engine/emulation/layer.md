@@ -19,22 +19,66 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 4. `gamecall.c` warps MegaMan in with the game's own warp routine.
 
 The exit pad is the game's own warp pad: trigger cells that take warp 1 of
-the map's warp list. When MegaMan steps on it, the game starts its jack-out;
-the director builds the next layer meanwhile and points warp 1 at its start,
-so the game jacks him in there. A guardian keeps the pad hidden and shut
+the map's warp list. When MegaMan steps on it, the game starts its jack-out,
+and the director makes the next layer once that has the screen black and
+points warp 1 at its start, so the game jacks him in there ([Leaving a
+layer](#leaving-a-layer)). A guardian keeps the pad hidden and shut
 (flag `0x16F1`) until its Guardian Data is taken ([Guardians and super bosses](../../game/bosses/overview.md)). A Yes to the Undernet or the Secret Area
-starts the same departure (`0x080059B5`) to a side layer built at once.
+starts the same departure (`0x080059B5`) to a side layer.
 On an act's last layer the pad leads home instead ([Home](../../world/home/overview.md),
-`director_home.c`): the next layer is built as ever, Lan's HP is
+`director_home.c`): the next layer is made as ever, Lan's HP is
 installed (`lanhp.c`) with that layer behind its first portal, and warp 1
 points at its arrival, BN6's blue pad, where Lan's PC's jack-in lands. In
 Lan's HP the director holds the open links' story flags every frame (BN6's
-link markers lock the others), and a portal's warp, seen pending as it
-starts, builds its way's layer where another's was built and points the
-portal's own warp entry at it before the game reads it. The run's town
+link markers lock the others), and where the way out forks, the way taken
+has its layer made, and the pink pad's warp entry pointed at it, under that
+warp's black. The run's town
 stays installed, its jack-in to Lan's HP's arrival, and GameState's saved
 real-world place at its port, so BN6's own jack-out from Lan's HP (R, or
 the blue pad's warp) sets Lan down there.
+
+## Leaving a layer
+
+`director_leave.c` follows every way on: the exit pad, a side layer's way
+in, the ways out of Lan's HP. A layer takes a computer 50 to 150 ms to
+make, most of it the tiles' choice, and the first of an area 100 to 400
+more, whose original maps are read for it. A handheld takes many times that
+(a run's first about 20 seconds on the New 3DS, [The PSP and the DS,
+measured](psp-and-ds.md)). It was made as MegaMan stepped on the pad, the
+map still on the screen: the picture stood, the music with it, and only
+then did he jack out. That was the largest part of a player's "it lags a
+tiny bit exploring", who had put it down to the layout being generated, and
+was right ([The loop's pacing](../frame-pacing.md), The three causes).
+
+BN6 has the place for it. A pad's departure ends in a sub-mode of its own
+(`BN6_SUB_WARP`, bn6f `sub_800536E`) that waits for the fade, then for a
+count of frames (`BN6_WARP_WAIT`, none by a pad), and only then reads where
+the warp leads. The director sees the fade done, holds the count up for the
+two frames the black takes to reach the screen (three with [Smooth
+motion](../../GUIDE.md#screen), which mixes in the frame before), makes the
+layer there, points warp 1 at it and lets the count go. The core stands
+still while a layer is made, so the engine plays the song on meanwhile and
+gives it back ([The engine's own sound](engine-sound.md), The game's music
+under the engine's screens). Where making the last one took 300 ms or more
+the black says "Building the next layer...".
+
+What leaving does to the run (its depth, what the layer left had found and
+earned) is done there too, not on the pad. A quit during the fade runs the
+game on through it, as below; on the way home, where the run's last save is
+kept, it does not. A warp that ends with no layer made is forgotten and
+MegaMan has the map back.
+
+The new layer's frames (`D.frame`) go on from the step on the pad. What
+waits by them (Chaud's call, the checkpoint, a liberation board's opening)
+comes as MegaMan is let go. Counted from the making it came a third of a
+second later, and Chaud called him back from his first steps.
+
+In the state, `leaving` is `fade` from the pad to the black (`home` where
+the way leads home), `made` until he has arrived, else `no`, and `fade` how
+much of the picture BN6's fade has taken:
+`tests/scenarios/next_layer_in_the_dark.py` holds the making to `fade 100%`.
+
+## What the director watches
 
 `director.c` then watches the game: the exit pad's warp, choices made in text (event flags set by
 Yes), battles won (viruses counted, bosses beaten), the game's GAME OVER

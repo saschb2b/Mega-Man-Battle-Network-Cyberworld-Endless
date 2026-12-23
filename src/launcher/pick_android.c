@@ -1,5 +1,6 @@
 /* pick.h on Android: GameActivity's methods (android/.../GameActivity.java,
- * with RomLook.java), called on the game's thread with SDL's JNIEnv.
+ * with RomLook.java), called with SDL's JNIEnv, each thread's own: on the
+ * game's thread, but the saves' copy's from its work's (save_work.h).
  * Android's own pickers, the folder's document tree (its access kept,
  * read and write, for the looks at later starts and the saves' copy) or
  * files, several at once. All three games are checked by header and

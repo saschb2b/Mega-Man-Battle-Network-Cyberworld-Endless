@@ -61,6 +61,7 @@ static int louder_level(void) {
  * late, its first part the last mix's end (ds_late); its PSG keeps the
  * frame's edge, where the two hand its notes over (music_fast.c). */
 static bool in_ring;
+static bool in_place;   /* (as late too, in the place of the game's own sound: audio_in_place) */
 #define CORE_SOUND_LINE 175
 #define GBA_LINES 228
 static int8_t ds_late[2][704];
@@ -91,6 +92,21 @@ static void theme_parts(void) {
  * Team DS's its cartridge is there to play, rather than its copy for MP2K */
 static bool on_ds(int rom, int song) { return rom == 1 + XROM_BN5_DS_US && ds_song_has(song); }
 
+/* A frame of the mixes made played out: in the core's ring or in its place
+ * each as late in it as the core's */
+static void mixes_play(int n) {
+	if (!in_ring && !in_place) { gba_sound_frame(prev_right, prev_left, n); return; }
+	int late = n * CORE_SOUND_LINE / GBA_LINES;
+	int8_t right[704], left[704];
+	memcpy(right, ds_late[0], (size_t)late);
+	memcpy(left, ds_late[1], (size_t)late);
+	memcpy(right + late, prev_right, (size_t)(n - late));
+	memcpy(left + late, prev_left, (size_t)(n - late));
+	gba_sound_frame(right, left, n);
+	memcpy(ds_late[0], prev_right + n - late, (size_t)late);
+	memcpy(ds_late[1], prev_left + n - late, (size_t)late);
+}
+
 static void engine_frame(void) {
 	int louder = louder_level(), music = sound_heard_share(music_level(), louder);
 	if (theme.on && !theme.ds) {
@@ -102,17 +118,7 @@ static void engine_frame(void) {
 	mp2k_frame();
 	if (theme.on && !theme.ds) SDL_AtomicSet(&theme_place, mp2k_song_place(theme.rom, theme.song));
 	int n = mp2k_per_frame();
-	if (in_ring) {
-		int late = n * CORE_SOUND_LINE / GBA_LINES;
-		int8_t right[704], left[704];
-		memcpy(right, ds_late[0], (size_t)late);
-		memcpy(left, ds_late[1], (size_t)late);
-		memcpy(right + late, prev_right, (size_t)(n - late));
-		memcpy(left + late, prev_left, (size_t)(n - late));
-		gba_sound_frame(right, left, n);
-		memcpy(ds_late[0], prev_right + n - late, (size_t)late);
-		memcpy(ds_late[1], prev_left + n - late, (size_t)late);
-	} else gba_sound_frame(prev_right, prev_left, n);
+	mixes_play(n);
 	memcpy(prev_right, mp2k_mix_right(), (size_t)n);
 	memcpy(prev_left, mp2k_mix_left(), (size_t)n);
 }
@@ -182,18 +188,51 @@ void audio_movie(AudioSource src) {
 	audio_unlock();
 }
 
+/* The engine's sound in the place of the game's (audio_in_place): it waits
+ * till what the game's ring held is played out */
+static bool after_game;
+
+void audio_in_place(bool on) {
+	in_place = after_game = on;
+	if (!on) return;
+	int n = mp2k_per_frame(), late = n * CORE_SOUND_LINE / GBA_LINES;
+	int8_t was[2][704];   /* the frame the game played last */
+	for (int side = 0; side < 2; ++side) {
+		const int8_t *one = mp2k_mix_before(side, 1), *two = mp2k_mix_before(side, 2);
+		memcpy(was[side], two + n - late, (size_t)late);
+		memcpy(was[side] + late, one, (size_t)(n - late));
+		memcpy(ds_late[side], one + n - late, (size_t)late);
+	}
+	/* (played over unheard, with whatever the engine played last: its
+	 * output then stands where the game's does) */
+	gba_sound_frame(was[0], was[1], n);
+	int16_t old[256 * 2];
+	while (audio_rest(old, 256) > 0) {}
+	memcpy(prev_right, mp2k_mix_right(), (size_t)n);
+	memcpy(prev_left, mp2k_mix_left(), (size_t)n);
+}
+
+int audio_rest(int16_t *out, int frames) { return gba_sound_read(out, frames); }
+
+int audio_next(int16_t *out, int frames) {
+	mixes_play(mp2k_per_frame());
+	return audio_rest(out, frames);
+}
+
 static void mix_sources(int16_t *out, int frames) {
 	if (!external) {
 		render(out, frames);
 		if (chime_at >= 0) chime_mix(out, frames);
 		return;
 	}
-	external(out, frames);
+	int had = external(out, frames);
 	/* (a PET screen's sounds over the held game: the Arena's way in and its card, Trade Central;
 	 * the engine's music while a screen of its own holds the game: the game's song carried on, music_carry.h) */
 	if (in_ring || !mp2k_busy()) return;
 	static int16_t fx[4096 * 2];
-	for (int done = 0; done < frames;) {
+	int from = after_game ? had : 0;
+	if (had < frames) after_game = false;
+	for (int done = from; done < frames;) {
 		int n = frames - done < 4096 ? frames - done : 4096;
 		render(fx, n);
 		for (int i = 0; i < n * 2; ++i) {

@@ -586,8 +586,9 @@ def helps():
 def scenario_interrupt():
     """Interrupting outer build.py / verify.py during a multiplayer scenario stops all its games and servers
     and leaves unrelated runs in other folders untouched (issue #1156)."""
-    if os.name == 'nt' or not os.path.exists(cw.BIN) or 'bn6' not in scenarios.have_roms():
-        print("agents' tools: scenario_interrupt skipped (needs POSIX, host build and BN6 ROM)")
+    # (the Square's scenario is skipped where another game's ROM is missing, and nothing of it starts)
+    if os.name == 'nt' or not os.path.exists(cw.BIN) or not {'bn6', *scenarios.online.NEEDS} <= set(scenarios.have_roms()):
+        print("agents' tools: scenario_interrupt skipped (needs POSIX, host build and the three games' ROMs)")
         return
     import glob
     import shutil

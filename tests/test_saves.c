@@ -24,6 +24,8 @@
 #include "rom.h"
 #include "save.h"
 #include "save_format.h"
+#include "save_queue.h"
+#include "save_work.h"
 #include "saves.h"
 #include "saves_actions.h"
 #include "saves_cloud.h"
@@ -409,6 +411,7 @@ static void test_place_file(const char *base) {
 	choose(SAVES_KEEP);
 	char receipts[700];
 	snprintf(receipts, sizeof receipts, "%s/saves-receipts.txt", g_data_dir);
+	save_queue_wait();
 	size_t n = 0;
 	uint8_t *r = backup_read_file(receipts, &n);
 	CHECK(r && strstr((const char *)r, "folder ") != NULL, "saves: the answer kept in saves-receipts.txt");
@@ -579,7 +582,39 @@ static void test_cloud(const char *base) {
 	CHECK(choose(SAVES_KEEP) && FC.pushes == 1 && FC.pushed_from == 5 && local_runs() == 8,
 		"cloud: KEEP THESE pushes this device's from the slot's generation (%d pushes, from %u)", FC.pushes, (unsigned)FC.pushed_from);
 	press(BTN_B);
+
+	/* a save pushed once it rests, packed beside the frame */
+	int pushes = FC.pushes;
+	FC.st.generation = 6;
+	FC.st.hash = local_hash();
+	CHECK(progress(g_data_dir, 9, 12, 3), "cloud: another save here");
+	mirror_note();
+	mirror_tick();
+	CHECK(save_work_free(), "cloud: nothing packed before the saves rest");
+	ticks += 4000;
+	mirror_tick();
+	CHECK(!save_work_free() && FC.pushes == pushes, "cloud: packed beside the frame that began it");
+	save_work_wait();
+	CHECK(FC.pushes == pushes + 1 && FC.pushed_from == 6, "cloud: ... then pushed from the slot's generation (%d pushes, from %u)", FC.pushes - pushes, (unsigned)FC.pushed_from);
+	/* a pack that a pull taken in outdates: never pushed over it */
+	CHECK(progress(g_data_dir, 10, 12, 3), "cloud: a save whose pack is under way ...");
+	mirror_note();
+	ticks += 4000;
+	mirror_tick();
+	CHECK(!save_work_free() && progress(g_data_dir, 20, 30, 9), "cloud: ... as another device's saves are taken in");
+	mirror_note();
+	fc_synced(7, 0);
+	save_work_wait();
+	CHECK(FC.pushes == pushes + 1, "cloud: the outdated pack is not pushed from the slot's new generation");
+	ticks += 4000;
+	mirror_tick();
+	save_work_wait();
+	CHECK(FC.pushes == pushes + 2 && FC.pushed_from == 7, "cloud: ... these saves are, once they rest (%d pushes, from %u)", FC.pushes - pushes, (unsigned)FC.pushed_from);
+	mirror_note();
+	mirror_flush();
+	CHECK(FC.pushes == pushes + 3 && save_work_free(), "cloud: the app going away has them packed and pushed before it goes");
 	cloud_link_set(NULL);
+	save_queue_quit();
 }
 
 int main(void) {

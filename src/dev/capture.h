@@ -1,5 +1,5 @@
 /* Headless runs' input and pictures (capture.c), for main.c's command line
- * and frame. */
+ * and the loop's frame (frame_loop.c). */
 #ifndef CW_CAPTURE_H
 #define CW_CAPTURE_H
 

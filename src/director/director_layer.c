@@ -25,7 +25,6 @@
 #include "encounter.h"
 #include "game.h"
 #include "gamecall.h"
-#include "gfx.h"
 #include "guardians.h"
 #include "loot.h"
 #include "meta.h"
@@ -269,24 +268,6 @@ static void server_roll(void) {
 	}
 }
 
-/* A layer takes a second to make on a New 3DS, seconds more where a new
- * area's tiles are learned: where the last took long, the next one's
- * making is named over the still picture as MegaMan leaves a layer, or the
- * pause reads as a hang (a player on a 3DS: "felt like it froze"). A PC's
- * 60 ms show nothing. */
-#define SLOW_BUILD_MS 100
-static double build_ms;
-
-static void building_word(void) {
-	if (build_ms < SLOW_BUILD_MS) return;
-	static const char *word = "Building the next layer...";
-	int w = text_width(word) + 12, y = P.core_y + EMU_H - 38;
-	platform_draw_over();
-	fill_rect(P.core_x + (EMU_W - w) / 2, y, w, 16, rgba(0, 16, 40, 200));
-	text_draw(P.core_x + EMU_W / 2, y + 4, word, WHITE, TEXT_CENTER);
-	platform_present_now();
-}
-
 /* The net area a layer is drawn in: the biome's own, another game's that
  * dresses it in this run (run_dress), or the test hook's area of another
  * game (docs/multirom/), laid out as the BN6 area it is like, which then
@@ -303,6 +284,22 @@ static int layer_area(int *biome) {
 	if (!x) return run.side_kind == LAYER_NORMAL || run.side_kind == LAYER_BACK ? run_dress(*biome) : *biome;
 	*biome = x->like;
 	return director_debug_area;
+}
+
+/* ... of the run's layer as it stands, a dark layer's its mission's, and
+ * its biome */
+static int layer_drawn_in(int *biome) {
+	*biome = layer_biome();
+	int tiles = layer_area(biome);
+	return lib_layer_dark() ? lib_layer_tiles(tiles, *biome) : tiles;
+}
+
+/* how long the last layer took without its area's maps, and the last maps learned */
+static double made_ms, learned_ms;
+
+double layer_make_ms(void) {
+	int biome, tiles = layer_drawn_in(&biome);
+	return made_ms + (netmap_known(tiles) ? 0 : learned_ms);
 }
 
 /* The song an area's layers play: another game's area its own theme,
@@ -442,8 +439,7 @@ static void prepare_layer_objects(void) {
 }
 
 static bool build_layer(void) {
-	int biome = layer_biome(), tiles = layer_area(&biome);
-	if (lib_layer_dark()) tiles = lib_layer_tiles(tiles, biome);
+	int biome, tiles = layer_drawn_in(&biome);
 	run.biome = biome;
 	D.layer_tiles = tiles;
 	/* The crossing's seed includes the wiring frozen at the fork. */
@@ -528,9 +524,9 @@ static bool build_layer(void) {
 	return true;
 }
 
-/* build_layer timed (build_ms), named first where MegaMan leaves a layer */
-bool new_layer(bool leaving) {
-	if (leaving) building_word();
+/* build_layer timed (layer_make_ms) */
+bool new_layer(void) {
+	leave_forget();
 	/* (no battle watched: a duel's, left by a battle never finished) */
 	emu_battle_unwatch();
 	/* (the chip records as the run's helpers have them, in the ROM copy,
@@ -542,9 +538,11 @@ bool new_layer(bool leaving) {
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	netmap_times_begin();
 	bool ok = build_layer();
-	build_ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
+	double ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
+	made_ms = ms - netmap_times.learn;
+	if (netmap_times.learn > 0) learned_ms = netmap_times.learn;
 	/* (its parts, for a slow system's log.txt: docs/devtools/profiling.md) */
-	printf("net: layer made in %.0f ms: maps learned %.0f, floor %.0f, tiles %.0f, coordinates %.0f\n", build_ms, netmap_times.learn,
+	printf("net: layer made in %.0f ms: maps learned %.0f, floor %.0f, tiles %.0f, coordinates %.0f\n", ms, netmap_times.learn,
 		netmap_times.fix, netmap_times.pick, netmap_times.coords);
 	return ok;
 }
@@ -588,7 +586,7 @@ bool director_start_run(void) {
 	bool abandoned = meta_run_was_open();
 	/* the first layer, behind Lan's HP's portal, which the town's port
 	 * reaches (director_home.c) */
-	if (!new_layer(false)) return false;
+	if (!new_layer()) return false;
 	if (home_run_start(abandoned)) return true;
 	fprintf(stderr, "town: not built; starting in the net\n");
 	lock_run();
@@ -624,7 +622,7 @@ bool director_start_layer(void) {
 	note_folder_codes();
 	meta_library_from_here();
 	director_start_noted();
-	if (!new_layer(false)) return false;
+	if (!new_layer()) return false;
 	lock_run();
 	emu_warp(D.group, D.number, D.start_x, D.start_y, D.start_face);
 	D.checkpoint = true;

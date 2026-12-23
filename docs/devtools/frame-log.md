@@ -3,7 +3,7 @@ type: Tool
 title: "Frame log: pacing on a player's machine"
 description: "`CYBERWORLD_FRAME_LOG=1` (on the 3DS `frame_log = on` in `settings.ini`) prints a line a second of frames shown and played, the gaps between them and each frame's update, drawing and present times, plus the 3DS's heap."
 tags: [devtools]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T00:48:53Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # Frame log: pacing on a player's machine
@@ -15,8 +15,12 @@ and 30 ms and over), then a frame's update, drawing and present, and the
 longest update and drawing of the second (a hitch the means hide: BN5's
 boot, [Other games' ROMs](../multirom/overview.md), ran beside BN6's frames without one). 60 shown
 with gaps near 16.7 ms is the GBA's pace;
-fewer shown with more played is the loop catching up (a slow machine, a
-missed refresh). On the Steam Deck OLED in Desktop Mode it showed 60 shown
+fewer shown with more played is the loop catching up (a slow machine).
+Each line counts those frames ("N never shown") beside the display's
+refresh as the system tells it (0 where it does not) and how much longer
+a frame lasts than a 60th of a second: "the display at 59 Hz, a frame
+lasts a 60th +0.10%" is a 59.94 Hz screen with a frame to each refresh
+([The loop's pacing](../engine/frame-pacing.md)). On the Steam Deck OLED in Desktop Mode it showed 60 shown
 and played a second, gaps 15-18 ms, after the first layer's first seconds
 (27 shown, 52 played, while the layer is made). On the 3DS (`frame_log =
 on` in `settings.ini`) each line ends with the heap: its use and its

@@ -22,6 +22,8 @@
 #include "platform.h"
 #include "save.h"
 #include "save_format.h"
+#include "save_queue.h"
+#include "save_work.h"
 
 char g_data_dir[512];
 static char downloads[600];
@@ -97,6 +99,15 @@ static int held_runs(void) {
 	return mirror_held(&b, &n) && backup_info(b, n, &info) ? info.runs : -1;
 }
 
+/* files saved, then the frame that begins their copy once they rest, and the copy made */
+static void rest(void) {
+	mirror_note();
+	ticks += 4000;
+	save_queue_wait();
+	mirror_tick();
+	save_work_wait();
+}
+
 static void test_place(const char *base) {
 	snprintf(g_data_dir, sizeof g_data_dir, "%s/data", base);
 	snprintf(downloads, sizeof downloads, "%s/Downloads", base);
@@ -141,9 +152,7 @@ static void test_place(const char *base) {
 	mirror_status(&m);
 	CHECK(!strcmp(m.place, chosen) && held_runs() < 0, "discovery: the chosen folder is the place, nothing held there");
 	pick_saves_auto(true);
-	mirror_note();
-	ticks += 4000;
-	mirror_tick();
+	rest();
 	snprintf(file, sizeof file, "%s/%s", chosen, BACKUP_NAME);
 	mirror_status(&m);
 	CHECK(!stat(file, &st) && m.state == MIRROR_COPIED, "discovery: the copy made in the chosen folder (state %d)", (int)m.state);
@@ -152,9 +161,7 @@ static void test_place(const char *base) {
 	remove_tree(downloads);
 	CHECK(saves_folder_keep(""), "discovery: back to Downloads");
 	mirror_new_folder();
-	mirror_note();
-	ticks += 4000;
-	mirror_tick();
+	rest();
 	snprintf(file, sizeof file, "%s/%s", downloads, BACKUP_NAME);
 	CHECK(!stat(file, &st), "discovery: Downloads made by the copy's write, the copy in it");
 }
