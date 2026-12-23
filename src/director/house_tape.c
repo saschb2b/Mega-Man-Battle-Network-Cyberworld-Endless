@@ -86,7 +86,8 @@ bool house_tape_kept(void) {
 }
 
 const uint16_t *house_tape_next(void) {
-	if (recording || (!tape && !load())) {
+	if (recording) return NULL;
+	if (!tape && !load()) {
 		kept = NONE;
 		return NULL;
 	}

@@ -94,6 +94,7 @@ DOMAINS = {
     'town_words': ('The town', 'Townsfolk', 'speech'),
     'place_lines': ('AsterLand and the Academy', 'Townsfolk', 'speech'),
     'job_words': ('Requests', 'Townsfolk', 'speech'),
+    'mom_words': ("Lan's house", 'Mom', 'speech'),
     'home_words': ("Lan's HP and the gate", 'MegaMan', 'speech'),
     'gate_words': ("Lan's HP and the gate", 'MegaMan', 'speech'),
     'square_words': ('Net Square', 'MegaMan', 'speech'),

@@ -329,6 +329,7 @@ void mom_frame(bool spoken_with) {
 	else if (x * x + y * y > 16 * 16 * REACH * REACH) M.mom.wide = WIDE;
 	put_body(&M.mom);
 	if (!M.dad.at) return;
-	M.dad.anim = spoken_with ? facing(&M.dad, lan_x(), lan_y()) : M.seen % 460 < 380 ? 1 : 7;
+	bool greets = M.seen >= HEARS && M.seen < HEARS + LOOKS;
+	M.dad.anim = spoken_with || greets ? facing(&M.dad, lan_x(), lan_y()) : M.seen % 460 < 380 ? 1 : 7;
 	put_body(&M.dad);
 }

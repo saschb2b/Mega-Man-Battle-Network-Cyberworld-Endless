@@ -44,7 +44,7 @@ static const char *const chore_lines[MOM_CHORES][LINES] = {
 
 /* Evenings: what is in the fridge is dinner, the steak BN6's own check of the stove has in the pan; December's is a
  * cake, and the mail has said so (looks_words.c) */
-static const char fridge_evening[] = "@O Carrots,onions,steak...|@L STEAK!?|@O It was going to be a surprise.";
+static const char fridge_evening[] = "@O Onions,steak...|@L STEAK!?|@O It was going to be a surprise.";
 static const char *const cake_lines[LINES] = {
 	"@O Don't open the oven!|@L What's in there?|@O Nothing.|@M It's a cake!",
 	"@O Hands off the frosting,Lan!|@L I didn't touch it!|@O It's on your nose." };
@@ -134,7 +134,7 @@ static const char *const dinner_lines[] = {
 	"@L Dad!? What happened?|@D Nothing! I just came home!|@O I put it on the calendar.",
 	"@L Dad! You're home!|@D I was in the neighborhood.|@L You LIVE here!",
 	"@O Look who found the house!|@D It's bigger than I remember.|@O You were here on Sunday,honey." };
-static const char cake_dinner[] = "@O Sit down,Lan! There's cake!|@D I came home for the cake!|@L And for us!|@D ...And for you!";
+static const char cake_dinner[] = "@O Just in time,Lan! There's cake!|@D I came home for the cake!|@L And for us!|@D ...And for you!";
 static const char *const late_lines[] = {
 	"@O You ate all your carrots.|@O Something big is coming,isn't it?|@L ...How did you know!?|@O I'm your mother.",
 	"@O Come home in one piece,you two.|@M We will,Mom!" };
@@ -152,7 +152,7 @@ const char *mom_husband_words(int nth) { return husband_lines[nth % 2]; }
 
 /* ---- unasked ---- */
 
-const char mom_calls[] = "@O Laaan! Come downstairs!|@L C-Coming,Mom!";
+const char mom_calls[] = "@O Laaan! Come downstairs!|@L Coming,Mom!";
 const char mom_keynote[] = "@O Lan! I was in the front row!|@L You told Dad it was evening.|@O Well,somebody had to.|"
 	"@L And then he said \"homework\"!|@L In front of everybody!|@O Oh,that?|@O That was my idea.";
 const char mom_dinner_calls[] = "@O Laaan! Dinner!|@L Coming!";
