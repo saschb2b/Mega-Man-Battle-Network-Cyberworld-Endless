@@ -42,14 +42,6 @@ static inline void grain(uint32_t *px, int i, int j, uint32_t c) {
 	for (int y = j; y < j + GRAIN; ++y) for (int x = i; x < i + GRAIN; ++x) px[y * EMU_W + x] = c;
 }
 
-static unsigned hash(unsigned x) {
-	x ^= x >> 15; x *= 0x2C1B3C6Du;
-	x ^= x >> 12; x *= 0x297A2D39u;
-	return x ^ x >> 15;
-}
-/* 0 to 1, `k` the which of `n`'s own numbers */
-static float chance(unsigned n, unsigned k) { return (float)(hash(n * 8 + k) & 0xFFFF) / 65536; }
-
 /* ---- made once, while Lan throws the plug ---- */
 
 /* The mean of `w` by `h` of the board's pixels from (u, v) */
@@ -195,8 +187,7 @@ static void quad(uint32_t *px, const Spot p[4], uint32_t c, int k) {
 	}
 }
 
-/* A round light about (x, y), white in its middle, `c` at its edge */
-static void glow(uint32_t *px, float x, float y, float r, uint32_t c, float strength) {
+void glow(uint32_t *px, float x, float y, float r, uint32_t c, float strength) {
 	int from = (int)fmaxf(y - r, 0), to = (int)fminf(y + r, EMU_H - 1), l = (int)fmaxf(x - r, 0), e = (int)fminf(x + r, EMU_W - 1);
 	for (int j = from; j <= to; ++j) for (int i = l; i <= e; ++i) {
 		float dx = (float)i - x, dy = (float)j - y, k = 1 - (dx * dx + dy * dy) / (r * r);

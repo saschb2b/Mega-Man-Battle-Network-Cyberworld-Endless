@@ -27,6 +27,9 @@ void jack_art_free(JackArt *a);
 void jack_art_ride(const JackArt *a, uint32_t *px, float t);
 void jack_art_body(const JackArt *a, uint32_t *px, float t);
 
+/* A round light about (x, y), white in its middle, `c` at its edge */
+void glow(uint32_t *px, float x, float y, float r, uint32_t c, float strength);
+
 /* ---- a pixel's arithmetic ---- */
 
 /* 0 to 1 as `x` goes from `from` to `to`, slow at both ends */
@@ -43,6 +46,14 @@ static inline uint32_t mix(uint32_t a, uint32_t b, int k) {
 	uint32_t n = (uint32_t)k, m = 256 - n;
 	return (((a & 0xFF00FF) * m + (b & 0xFF00FF) * n) >> 8 & 0xFF00FF) | (((a & 0xFF00) * m + (b & 0xFF00) * n) >> 8 & 0xFF00);
 }
+
+static inline unsigned hash(unsigned x) {
+	x ^= x >> 15; x *= 0x2C1B3C6Du;
+	x ^= x >> 12; x *= 0x297A2D39u;
+	return x ^ x >> 15;
+}
+/* 0 to 1, `k` the which of `n`'s own numbers */
+static inline float chance(unsigned n, unsigned k) { return (float)(hash(n * 8 + k) & 0xFFFF) / 65536; }
 
 static inline void dot(uint32_t *px, int x, int y, uint32_t c, int k) {
 	if (x >= 0 && x < EMU_W && y >= 0 && y < EMU_H) px[y * EMU_W + x] = mix(px[y * EMU_W + x], c, k);

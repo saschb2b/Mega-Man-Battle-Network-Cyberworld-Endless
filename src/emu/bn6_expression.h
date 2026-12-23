@@ -110,6 +110,13 @@
 #define BN6_SOUND_CURSOR        0x7F   /* a menu's cursor moved (bn6f SOUND_MENU_CUR_MOVE) */
 #define BN6_SOUND_FADE          0x8E   /* bn6f SOUND_FADE_8E, its use not looked up (assumed soft) */
 #define BN6_SOUND_LOG_OUT       0x76   /* the beam (bn6f SOUND_LOG_OUT_76): a Navi's log-in and log-out alike */
+/* (named for what is heard of them, docs/rom/sound.md: the jack-in's, src/director/jack_in.c) */
+#define BN6_SOUND_CHARGED       0x72   /* a bright ring, as a charge is full */
+#define BN6_SOUND_PASSES        0x8C   /* a rush of air, dull at its end: something large goes by */
+#define BN6_SOUND_SWISH         0xB0   /* a blade through the air */
+#define BN6_SOUND_SWELL         0x141  /* wind that comes nearer and stops */
+#define BN6_SOUND_GUST          0x15C  /* a long gust, up and away again, a second and a half */
+#define BN6_SOUND_RUSH          0x17D  /* wind past the ear, all at once and long away */
 #define BN6_SOUND_LINK_NAVI     0x8F   /* "... became Lan's LinkNavi!" */
 #define BN6_SOUND_APPEAR        0x94   /* a sparkle as something appears */
 #define BN6_SOUND_BEEP          0xCD   /* "*BEEP! BEEP!*", an alarm */

@@ -11,18 +11,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "audio.h"
 #include "bn6.h"
 #include "bn6_map.h"
 #include "director.h"
 #include "director_state.h"
 #include "emu.h"
-#include "gfx.h"
 #include "jack_in_art.h"
+#include "jack_in_diver.h"
 #include "lanhp.h"
-#include "look_apply.h"
 #include "mapslot.h"
 #include "net.h"
-#include "net_picture.h"
+#include "net_fall.h"
 #include "rom.h"
 #include "run.h"
 
@@ -39,7 +39,6 @@ enum { NET_GROUP = 0x90, NET_NUMBER = 2 };   /* (Central Area 3, the great hole'
 /* The frames of it: out of white the ride, then his body, then the dive,
  * and white again */
 enum { CLEAR = 14, BODY_FROM = JACK_RIDE, DIVE_FROM = BODY_FROM + JACK_BODY, DIVE_TO = 153, WHITE_FROM = 141, LAST = 161 };
-enum { BODY = 64 };
 
 static struct {
 	bool on;                      /* a jack-in under way, from Lan's line on */
@@ -47,12 +46,12 @@ static struct {
 	NetPicture *map[MAPS];
 	unsigned wanted, whole;       /* a bit a map: still to be made, and made */
 	int land_x, land_y;           /* where he sets down (world) */
-	struct { int map, u, v; float deep; } floor[FLOORS];   /* (`deep` under the first, as the log of their sizes) */
+	FallFloor floor[FLOORS];
 	int floors, above;            /* those there are; those he falls past before he lands */
-	int t;                        /* BN6's frame of its tunnel, 0 outside it */
-	uint32_t body[BODY][BODY];    /* RGBA8888, gfx_draw_into's */
+	int t, heard;                 /* BN6's frame of its tunnel, 0 outside it; the last one heard */
 	JackArt *art;
-	bool drawn;                   /* it is whole */
+	Diver *diver;
+	bool drawn;                   /* both are whole */
 } J;
 
 /* ---- its maps, made while Lan throws the plug ---- */
@@ -67,6 +66,7 @@ static void choose(void) {
 	if (!mapslot_jack_original(emu_read8(BN6_CUTSCENE_ARG), &group, &number, &J.land_x, &J.land_y, &facing)) return;
 	const Look worn = looks_worn();
 	J.art = jack_art_begin(&worn);
+	J.diver = diver_begin(&worn);
 	want(LANDS, NET_PICTURE_INSTALLED, group, number, 0);
 	if (group != LANHP_GROUP || number != LANHP_NUMBER) return;   /* (a thing's own comp: it lies alone) */
 	want(THE_NET, SLOT_BN6, NET_GROUP, NET_NUMBER, 0);
@@ -80,7 +80,7 @@ static void choose(void) {
 /* A few milliseconds' work */
 static void make(void) {
 	int k = 0;
-	if (!J.drawn && J.art) { J.drawn = jack_art_step(J.art); return; }
+	if (!J.drawn && J.art && J.diver) { J.drawn = jack_art_step(J.art) && diver_step(J.diver); return; }
 	while (k < MAPS && !(J.wanted >> k & 1)) ++k;
 	if (k == MAPS) return;
 	if (!J.map[k]) {
@@ -92,45 +92,15 @@ static void make(void) {
 	}
 }
 
-#define GAP 1.62f   /* from a floor to the one under it */
-
-/* `map` laid `gap` under the last one */
+/* `map` laid `gap` under the last one; what lies under where he lands is
+ * still to come, and dark */
 static void lay(int map, float gap) {
 	if (!(J.whole >> map & 1) || J.floors == FLOORS) return;
 	int u, v;
-	J.floor[J.floors].deep = J.floors ? J.floor[J.floors - 1].deep + gap : 0;
 	if (map == LANDS) net_picture_at(J.map[map], J.land_x, J.land_y, &u, &v);
 	else net_picture_gap(J.map[map], &u, &v);
-	J.floor[J.floors].map = map;
-	J.floor[J.floors].u = u;
-	J.floor[J.floors++].v = v;
-}
-
-/* MegaMan as he dives, drawn once: his battle body in the look he wears,
- * without its shadow */
-static void figure(void) {
-	enum { DIVES = 6, FRAME = 2, FEET_X = 32, FEET_Y = 48, SHADOW = 1, MARK = 0x7C1F };
-	const uint32_t MARKED = 0xFF00FFFF;
-	const Look look = looks_worn();
-	uint16_t colour[16];
-	uint8_t pal[32];
-	Sprite *body = sprite_get(SPR_BATTLE, 0);
-	if (!body || !look_palette_of(&look, LOOK_SPRITE_BATTLE, colour)) return;
-	colour[SHADOW] = MARK;
-	for (int i = 0; i < 16; ++i) { pal[2 * i] = (uint8_t)colour[i]; pal[2 * i + 1] = (uint8_t)(colour[i] >> 8); }
-	gfx_draw_into(J.body[0], BODY, BODY, BODY * 4);
-	sprite_draw_into_as(body, DIVES, FRAME, FEET_X, FEET_Y, pal);
-	gfx_draw_into(NULL, 0, 0, 0);
-	/* (the shadow is what of that colour the outside reaches; the rest is his own) */
-	for (bool more = true; more;) {
-		more = false;
-		for (int v = 1; v < BODY - 1; ++v) for (int u = 1; u < BODY - 1; ++u) {
-			if (J.body[v][u] != MARKED || (J.body[v][u - 1] && J.body[v][u + 1] && J.body[v - 1][u] && J.body[v + 1][u])) continue;
-			J.body[v][u] = 0;
-			more = true;
-		}
-	}
-	for (int v = 0; v < BODY; ++v) for (int u = 0; u < BODY; ++u) if (J.body[v][u] == MARKED) J.body[v][u] = 0x101018FF;
+	float deep = J.floors ? J.floor[J.floors - 1].deep + gap : 0;
+	J.floor[J.floors++] = (FallFloor){ J.map[map], u, v, deep, map == NEXT ? .5f : 0 };
 }
 
 static void plan(void) {
@@ -141,17 +111,40 @@ static void plan(void) {
 	}
 	J.wanted = 0;
 	if (!(J.whole >> LANDS & 1) || !J.drawn) return;
-	figure();
 	lay(THE_NET, 0);
-	for (int k = WON; k < MAPS; ++k) lay(k, GAP);
+	for (int k = WON; k < MAPS; ++k) lay(k, FALL_GAP);
 	J.above = J.floors;
-	lay(LANDS, GAP);
+	lay(LANDS, FALL_GAP);
 	for (int k = 0; k < UNDER; ++k) lay(NEXT, .8f + .3f * (float)k);
+}
+
+/* How deep the eye is at frame `t`, faster as it falls: from high over the
+ * first floor to where he sets down */
+static float deep_at(int t) {
+	float k = (float)(t - DIVE_FROM) / (DIVE_TO - DIVE_FROM), from = logf(.13f);
+	k = k < 0 ? 0 : k > 1 ? 1 : k;
+	k = k * k * .35f + k * .65f;
+	return from + (J.floor[J.above].deep + logf(.62f) - from) * k;
+}
+
+/* What is heard of it over BN6's own rush through the tunnel, as frame
+ * `to` comes after `from`: he shoots ahead of the eye and back at it, the
+ * squares are thrown and he has his colours, his arm goes past, the wind
+ * of the fall, and each floor he falls through */
+static void hear(int from, int to) {
+	static const struct { uint8_t at; uint16_t sound; } cue[] = {
+		{ 3, BN6_SOUND_RUSH }, { 27, BN6_SOUND_SWELL }, { BODY_FROM + 2, BN6_SOUND_APPEAR }, { BODY_FROM + 12, BN6_SOUND_CHARGED },
+		{ DIVE_FROM - 10, BN6_SOUND_SWISH }, { DIVE_FROM + 2, BN6_SOUND_GUST },
+	};
+	const float near = logf(.7f);   /* (a floor under him yet: its rush is loudest as he is through) */
+	for (size_t i = 0; i < sizeof cue / sizeof *cue; ++i) if (from < cue[i].at && cue[i].at <= to) audio_sfx_from(SLOT_BN6, cue[i].sound);
+	for (int k = 0; k < J.above; ++k) if (deep_at(from) - J.floor[k].deep < near && deep_at(to) - J.floor[k].deep >= near) audio_sfx_from(SLOT_BN6, BN6_SOUND_PASSES);
 }
 
 void jack_in_shut(void) {
 	for (int k = 0; k < MAPS; ++k) net_picture_free(J.map[k]);
 	jack_art_free(J.art);
+	diver_free(J.diver);
 	memset(&J, 0, sizeof J);
 }
 
@@ -170,96 +163,84 @@ void jack_in_frame(void) {
 	else if (throws) make();
 	else if (J.on && mode != BN6_MODE_JACK_IN) jack_in_shut();
 	else if (J.on && !J.floors) plan();
+	if (J.t > J.heard && J.floors) { hear(J.heard, J.t); J.heard = J.t; }
 }
 
 /* ---- drawn (the picture's red in its low byte) ---- */
 
-/* The dark between the floors, lighter about (x, y) */
-static void dark(uint32_t *px, int x, int y, int most) {
-	for (int j = 0; j < EMU_H; ++j) for (int i = 0; i < EMU_W; ++i) {
-		int far = (i - x) * (i - x) + 2 * (j - y) * (j - y), k = far < 25600 ? most * (25600 - far) / 25600 : 0;
-		px[j * EMU_W + i] = mix(colour(5, 8, 28), colour(22, 44, 128), k);
-	}
+static void floors(uint32_t *px, int t, int x, int y) {
+	net_fall_floors(px, J.floor, J.floors, deep_at(t), (int)(5 * sinf((float)t * .07f)), x, y);
 }
 
-/* Bits of the Net's light coming up from (x, y) and past the eye, `t` how
- * far they are on their way */
-static void bits(uint32_t *px, float x, float y, float t, int strength) {
-	enum { MANY = 52 };
-	static const uint8_t hue[4][3] = { { 120, 220, 255 }, { 70, 150, 255 }, { 190, 250, 255 }, { 255, 226, 120 } };
-	for (int i = 0; i < MANY; ++i) {
-		float turn = (float)(i * 137 % 360) * .0174533f, near = (float)(i * 23 % MANY) / MANY + t;
-		near -= floorf(near);
-		float r = 7 / (1.03f - near), length = r * .16f + 1, dx = cosf(turn), dy = sinf(turn) * .8f;
-		uint32_t c = colour(hue[i & 3][0], hue[i & 3][1], hue[i & 3][2]);
-		for (float d = 0; d < length; d += 1) {
-			int u = (int)(x + dx * (r + d)), v = (int)(y + dy * (r + d)), k = (int)((float)strength * near * (.3f + .7f * d / length));
-			dot(px, u, v, c, k);
-			if (r > 50) dot(px, u, v + 1, c, k);
+/* He is past the eye, and it looks down after him: he shoots away from it
+ * in mid-leap, goes over tucked up, falls head first, legs kicking, and
+ * comes over onto his feet at the last. `t` from the dive's first frame. */
+static DiverAt falls_at(float t) {
+	enum { AWAY = 5, OVER = 19, LANDS_FROM = 44, LANDS_TO = 60, KICK = 7 };
+	float away = expf(-t / AWAY), sway = smooth(t, OVER - 6, OVER + 8);
+	DiverAt at = { .x = 120 - 150 * away + 3 * sway * sinf(t * .12f), .y = 76 - 88 * away + 2 * sway * sinf(t * .17f), .size = 1.5f + 1.7f * away - .003f * t - .6f * smooth(t, LANDS_FROM, 68) };
+	at.turn = .25f + 2.85f * smooth(t, 1, OVER) + .09f * sway * sinf(t * .21f) + 3.2f * smooth(t, LANDS_FROM, LANDS_TO);
+	at.swing = 3.4f * sway * sinf(t * .33f) * (1 - smooth(t, LANDS_FROM - 4, LANDS_FROM));
+	at.pose = t < 5 ? DIVER_LEAPS : t < 12 ? DIVER_TUCKS : t < OVER ? DIVER_DIVES : t > LANDS_TO - 4 ? DIVER_LANDS : t > LANDS_FROM + 3 ? DIVER_TUCKS
+		: (int)(t - OVER) / KICK & 1 ? DIVER_DIVES : DIVER_KICKS;
+	return at;
+}
+
+/* The light he falls in, as BN6 sends him down: a shaft from the eye that
+ * narrows to where he is, streaks running up it, and a glow about him */
+static void shaft(uint32_t *px, DiverAt at, float t, float strength) {
+	enum { STREAKS = 18 };
+	const uint32_t edge = colour(56, 150, 255), core = colour(216, 250, 255);
+	glow(px, at.x, at.y, 34 * at.size, colour(90, 190, 255), .5f * strength);
+	for (int j = 0; j < (int)at.y && j < EMU_H; ++j) {
+		float up = 1 - (float)j / at.y, wide = at.size * (8 + 12 * up);
+		for (int i = (int)(at.x - wide); i <= (int)(at.x + wide); ++i) {
+			float off = ((float)i - at.x) / wide, k = 1 - off * off;
+			unsigned n = (unsigned)((off + 1) * (STREAKS / 2));
+			if (k <= 0) continue;
+			float flows = chance(n, 0) + (.6f + .5f * chance(n, 1)) * (up * 1.4f - t * .09f);
+			flows -= floorf(flows);
+			k *= (.45f + 2.2f * flows * (1 - flows)) * (1 - .45f * up);
+			dot(px, i, j, mix(edge, core, (int)(256 * k)), (int)(250 * k * strength));
 		}
 	}
 }
 
-/* The beam of light MegaMan falls in, BN6's own of his arrival: down to him
- * from where he came in, brighter bands running along it, round at its end */
-static void beam(uint32_t *px, float x, float y, float size, int t, float strength) {
-	const uint32_t edge = colour(50, 160, 255), core = colour(206, 248, 255);
-	float wide = 16 * size, end = y + 14 * size;
-	for (int j = 0; j < (int)(end + wide) && j < EMU_H; ++j) {
-		float under = (float)j > end ? ((float)j - end) / wide : 0, band = .86f + .14f * sinf((float)j * .13f - (float)t * .7f);
-		for (int i = (int)(x - wide); i <= (int)(x + wide); ++i) {
-			float off = ((float)i - x) / wide, k = 1 - off * off - under * under;
-			if (k > 0) dot(px, i, j, mix(edge, core, (int)(256 * k)), (int)(236 * k * band * strength));
-		}
+/* What comes off him in the wind of it: squares of the data he is made of */
+static void scraps(uint32_t *px, float t) {
+	enum { LIVES = 20 };
+	for (int n = (int)t; n > (int)t - LIVES && n > 4; --n) {
+		DiverAt was = falls_at((float)n);
+		float age = t - (float)n, x = was.x + (chance((unsigned)n, 2) - .5f) * 26 * was.size * (1 + age * .03f), y = was.y - 10 - age * (2.4f + 2 * chance((unsigned)n, 3));
+		int side = age < LIVES / 3 ? 3 : age < 2 * LIVES / 3 ? 2 : 1, k = (int)(230 * (1 - age / LIVES));
+		uint32_t c = mix(colour(60, 160, 255), colour(224, 252, 255), (int)(256 * chance((unsigned)n, 4)));
+		for (int j = 0; j < side; ++j) for (int i = 0; i < side; ++i) dot(px, (int)x + i, (int)y + j, c, k);
 	}
 }
 
-/* MegaMan about (x, y), `size` times as large as in battle, turned by `roll` */
-static void megaman(uint32_t *px, float x, float y, float size, float roll) {
-	enum { MIDDLE_X = 32, MIDDLE_Y = 30 };
-	const uint32_t light = colour(200, 246, 255);
-	int reach = (int)(size * 34);
-	float cs = cosf(roll) / size, sn = sinf(roll) / size;
-	for (int j = (int)y - reach; j <= (int)y + reach; ++j) for (int i = (int)x - reach; i <= (int)x + reach; ++i) {
-		float dx = (float)i - x, dy = (float)j - y;
-		int u = (int)floorf(dx * cs + dy * sn) + MIDDLE_X, v = (int)floorf(dy * cs - dx * sn) + MIDDLE_Y;
-		if (u < 1 || v < 1 || u >= BODY - 1 || v >= BODY - 1) continue;
-		uint32_t s = J.body[v][u];
-		if (s) dot(px, i, j, colour((int)(s >> 24), (int)(s >> 16 & 0xFF), (int)(s >> 8 & 0xFF)), 256);
-		else if (J.body[v][u - 1] || J.body[v][u + 1] || J.body[v - 1][u] || J.body[v + 1][u]) dot(px, i, j, light, 170);
+/* His arm, which hid everything, is his own blue going away from the eye:
+ * it draws together into him */
+static void arm(uint32_t *px, DiverAt at, float t) {
+	const uint32_t blue = colour(26, 62, 128);
+	float r = 420 * expf(-t / 2.4f), left = 1 - smooth(t, 3, 8);
+	for (int j = 0; left > 0 && j < EMU_H; ++j) for (int i = 0; i < EMU_W; ++i) {
+		float dx = (float)i - at.x, dy = (float)j - at.y, in = (r - sqrtf(dx * dx + dy * dy)) / (r * .3f);
+		if (in > 0) px[j * EMU_W + i] = mix(px[j * EMU_W + i], blue, (int)(256 * left * fminf(in, 1)));
 	}
 }
 
-/* The floors at frame `t`, `y` the look's middle down the picture */
-static void floors(uint32_t *px, int t, float y) {
-	NetFloor f[8];
-	int n = 0;
-	float k = (float)(t - DIVE_FROM) / (DIVE_TO - DIVE_FROM);
-	k = k < 0 ? 0 : k > 1 ? 1 : k;
-	k = k * k * .35f + k * .65f;   /* (faster as he falls) */
-	float from = logf(.13f), at = from + (J.floor[J.above].deep + logf(.62f) - from) * k, sway = 5 * sinf((float)t * .07f);
-	for (int i = 0; i < J.floors && n < 8; ++i) {
-		float lg = at - J.floor[i].deep, size = expf(lg), deep = 1 - smooth(lg, logf(.02f), logf(.42f));
-		if (size > 14 || size < .008f) continue;
-		if (i > J.above) deep = deep * .5f + .5f;   /* (what is still to come lies dark) */
-		f[n++] = (NetFloor){ J.map[J.floor[i].map], J.floor[i].u + (int)sway, J.floor[i].v, (int)(size * 65536), (int)(deep * 256), (int)(smooth(lg, logf(2.2f), logf(5.5f)) * 256) };
-	}
-	net_picture_draw(px, f, n, EMU_W / 2, (int)y);
-}
-
-/* He is past the eye, and it looks down after him: a leap across the
- * picture, big and near, that tips over into the fall */
 static void dive(uint32_t *px, int t) {
-	enum { LOOK_X = EMU_W / 2, LOOK_Y = 84 };
-	float time = (float)t, comes = smooth(time, DIVE_FROM + 1, DIVE_FROM + 25), left = 1 - comes, goes = smooth(time, WHITE_FROM - 4, LAST);
-	float x = LOOK_X + 3 * sinf(time * .09f) - 170 * left * left, y = 74 - 128 * left * comes - 26 * left + 8 * goes, size = 1 + 1.5f * left - .4f * goes;
-	dark(px, LOOK_X, LOOK_Y, 200);
-	floors(px, t, LOOK_Y);
-	bits(px, LOOK_X, LOOK_Y, time * time * .00018f, 150);
-	beam(px, x, y, size, t, comes * comes);
-	megaman(px, x, y, size, 1.88f - 2.1f * left + .07f * sinf(time * .11f));
-	int arm = (int)(256 * (1 - smooth(time, DIVE_FROM - 1, DIVE_FROM + 9)));   /* (his arm, still over all of it) */
-	for (int i = 0; arm && i < EMU_W * EMU_H; ++i) px[i] = mix(px[i], colour(26, 62, 128), arm);
+	enum { LOOK_X = EMU_W / 2, LOOK_Y = 84, KEPT = 6 };
+	float time = (float)t, on = time - DIVE_FROM;
+	DiverAt at = falls_at(on);
+	net_fall_dark(px, LOOK_X, LOOK_Y, 200);
+	floors(px, t, LOOK_X, LOOK_Y);
+	net_fall_bits(px, LOOK_X, LOOK_Y, time * time * .00018f, 150);
+	shaft(px, at, on, smooth(on, 5, 20));
+	arm(px, at, on);
+	scraps(px, on);
+	for (int k = KEPT; k > 0; --k) diver_draw(J.diver, px, falls_at(on - (float)k * .45f), 60 - 7 * k, 150);
+	diver_draw(J.diver, px, at, 256, (int)(240 * (1 - smooth(on, 1, 8))));
 }
 
 void director_jack_in_picture(uint32_t *px) {
