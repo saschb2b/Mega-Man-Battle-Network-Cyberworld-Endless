@@ -173,6 +173,9 @@
                                            * BN6_NAVI_POWER or a power of 1000 and under as its record has it), r5 the card's
                                            * state, its +BN6_CARD_CHIP the chip; reached only by a chip whose power shows */
 #define BN6_CARD_CHIP         0x0E        /* ... u16 */
+#define BN6_PACK_POWER        0x08121D5Cu /* what the pack's Attack sort sorts chip r0 by (bn6f sub_811FF80), the card's own reading of a
+                                           * record: r0 BN6_SORT_POWER_ODD and r1 1 where the card draws "???", r0 BN6_SORT_NO_POWER where it
+                                           * draws none, else r0 the number it draws, r1 0 */
 
 #include "bn6_navicust.h"   /* the NaviCust programs' tables and the words that name them, for a program of another game */
 

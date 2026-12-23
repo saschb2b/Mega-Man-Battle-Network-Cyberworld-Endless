@@ -360,8 +360,10 @@ watch|trade`, `sentlast emote|phrase K (N)`, `heardlast emote|phrase K from NAME
 `squarenote WORDS` (the capsule's own line there, `-` none), `trade
 none|offered|waiting|answered|accepted|done|cancelled` with `tradewith`,
 `gives`, `gets`, `tradescreen none|list|deal` with `listrow K/N`,
-`listchip`, `deal ask|wait|swap|swapped`, `dealcursor`
-(`trade_screen_describe`), `tradeboard N` with `tradeoffer NAME has 20F wants W` and
+`listchip`, `deal ask|wait|swap|swapped`, `dealcursor` and the power each
+card shows, `listpower`, `givepower` and `getpower` (`220`, `???` or `none`;
+`trade_screen_describe`), after the dev step `trade powers` `powerschecked N`,
+`powerswrong K` and `powerwrong ID OURS BN6'S`, `tradeboard N` with `tradeoffer NAME has 20F wants W` and
 `myoffer`, `challenge none|to NAME|from NAME`, `arena idle|sent|...|
 battle|over` with `arenacard won|lost|stopped`, `arenahp MINE HIS`, `rematch`,
 `arenalooks on|none` (the bout's looks, [Looks in a NetBattle](../online/arena/looks.md))

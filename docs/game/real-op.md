@@ -71,7 +71,9 @@ bottom of the screen.
   - Real-Op deals straight to the field. For a chip with calculated power,
     the [battle routine](../rom/online.md) runs before the first chance
     to use it. The Lab checks CosmoMan SP at 80 on a fresh save. The
-    record's 1145 selects the routine. Armed boosts stay separate.
+    record's 1145 selects the routine. Armed boosts stay separate. Each
+    slot shows [the power on its chip's card](../multirom/chips-code.md#a-chips-power-on-a-card),
+    the armed boosts added to a number, `???` where the battle alone knows it.
   - Program Advances are matched live across the 3 slots by reading BN6's own PA
     recipe list (`BN6_PA_LIST_REF`, covering BN6, BN5, and BN4 recipes).
 - **Autonomous MegaMan AI (`src/director/op_battle_ai.c`):**

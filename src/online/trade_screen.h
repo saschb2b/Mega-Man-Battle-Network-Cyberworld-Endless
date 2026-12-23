@@ -48,7 +48,8 @@ int trade_screen_event(TradeChip *chip);
 /* The screen up in the state's words (online_describe.h): `tradescreen
  * none|list|deal`, the list's cursor (`listrow K/N`, `listchip 20F`), the
  * chip trade's stage and cursor (`deal ask|wait|swap|swapped`,
- * `dealcursor no|yes`) */
+ * `dealcursor no|yes`), and the power each card shows (`listpower`, the
+ * deal's `givepower` and `getpower`: `220`, `???` or `none`) */
 void trade_screen_describe(FILE *f);
 /* A screen up; the chip trade's */
 bool trade_screen_shown(void);

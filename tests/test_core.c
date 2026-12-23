@@ -50,6 +50,7 @@
 #include "scripts.h"
 #include "shop.h"
 #include "test_backup.h"
+#include "test_chip_power.h"
 #include "test_discord.h"
 #include "test_frame_pace.h"
 #include "test_rom_file.h"
@@ -7317,6 +7318,13 @@ static void test_chip_records(void) {
 	CHECK(get16(out + BN6_CHIP_ATTACK_POWER) == 1000 + XREG4_POWER_FIRST + 2 && (out[BN6_CHIP_EFFECT_FLAGS] & (BN6_CHIP_COMPUTED_POWER | BN6_CHIP_SHOWS_POWER)) ==
 		(BN6_CHIP_COMPUTED_POWER | BN6_CHIP_SHOWS_POWER), "records: a moved BN4 chip's computed power (GutsMnSP's 1002) at BN6's grown entry of BN4's (%d, %02x)",
 		get16(out + BN6_CHIP_ATTACK_POWER), out[BN6_CHIP_EFFECT_FLAGS]);
+	bool number4 = !(out[BN6_CHIP_EFFECT_FLAGS] & BN6_SORT_ODD_FLAG), odd4 = true;
+	for (int k = 0; k < 2; ++k) {
+		put16(rec4 + BN6_CHIP_ATTACK_POWER, k ? BN4_NUMBRBL_POWER_NO : BN4_DRKCANON_POWER_NO);
+		xrec_from_bn4(&in_sp, out);
+		odd4 = odd4 && (out[BN6_CHIP_EFFECT_FLAGS] & BN6_SORT_ODD_FLAG) && (out[BN6_CHIP_EFFECT_FLAGS] & BN6_CHIP_SHOWS_POWER);
+	}
+	CHECK(number4 && odd4, "records: BN4's powers by MegaMan's HP, NumbrBl's and DrkCanon's, show as BN6's own do, ???");
 	rec4[BN4_CHIP_KIND] = 14;
 	put16(rec4 + BN6_CHIP_ATTACK_POWER, 300);
 	xrec_from_bn4(&in4, out);
@@ -10806,6 +10814,7 @@ int main(int argc, char **argv) {
 	failures += test_den();
 	failures += test_duty_tab();
 	failures += test_programs();
+	failures += test_chip_power();
 	failures += test_cartridge();
 	failures += test_games(&kit, &test_weekly);
 	failures += test_ds_song();
