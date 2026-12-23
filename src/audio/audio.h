@@ -94,7 +94,8 @@ int audio_theme_frame(void);
  * notes it is on. It goes on from tick `tick`, further on than it is, at once.
  * Another start has all of it back as the song has it.
  * audio_theme_place: how far the song has come, as mp2k_tune.h counts it,
- * AUDIO_NO_PLACE where none sounds or it has ended */
+ * AUDIO_NO_PLACE where none sounds or it has ended. One of Double Team
+ * DS's, which the DS's driver plays, stays whole and has no place */
 #define AUDIO_NO_PLACE (-0x7FFFFFFF)   /* mp2k.h, MP2K_NO_PLACE */
 void audio_theme_part(int track, int level, int frames);
 void audio_theme_pace(int factor);
@@ -143,6 +144,33 @@ void music_fast_update(bool fast);
 void music_fast_held(void);
 /* The game left (its scene, a soft reset): nothing given back */
 void music_fast_drop(void);
+
+/* Double Team DS's songs in the game (music_ds.c; docs/multirom/music.md,
+ * The DS's own sound). BN6's music player plays a copy of each, written
+ * for its own sound engine (xsong.h). Where the cartridge's are kept as
+ * they are (rom_ds_songs.h) that copy runs on unheard and keeps the game's
+ * time alone, and the DS's own driver (ds_song.h) plays the song: begun,
+ * stopped, faded and slowed as the game's player is, at its own pace under
+ * fast forward and on under a screen that holds the game.
+ * music_ds_install: as the core starts, its hooks in; music_ds_frame:
+ * after a frame of the game, or a frame it is held; music_ds_hold: the
+ * game held in silence, the song where it is till the next frame;
+ * music_ds_drop: the game left. music_ds_song: whether the game's player
+ * holds one of these; music_ds_plays: whether one sounds */
+void music_ds_install(void);
+void music_ds_frame(void);
+void music_ds_hold(void);
+void music_ds_drop(void);
+bool music_ds_song(void);
+bool music_ds_plays(void);
+
+/* ... and its sound effects (effects_ds.c), whose copies never begin: the
+ * DS's driver plays each where BN6's engine is asked for it, in the core's
+ * own sound, under fast forward and on the core's thread as that is.
+ * effects_ds_install: as the core starts, its hooks in; effects_ds_drop:
+ * the game left */
+void effects_ds_install(void);
+void effects_ds_drop(void);
 
 /* The engine's sound heard through the core's ring rather than beside it
  * (true): audio_engine_add's alone, a frame of the core's at a time, in

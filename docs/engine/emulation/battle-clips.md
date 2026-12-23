@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Saving a battle clip"
 description: "How the client keeps a run battle in memory and renders a video with stereo sound on request from RESULT or the deletion summary."
 tags: [engine, emulation, battle, replay]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T21:07:08Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 sources:
   - { id: gallery, resource: "src/core/replay_gallery.c", title: "Navi Log grid and file details" }
   - { id: player, resource: "src/core/replay_player.c", title: "Playback, pause and the sound clock" }
@@ -120,7 +120,13 @@ run `python3 tools/clip_brand.py` with Pillow, qrcode 8.2 and the
 per two GBA frames, about 30 pictures a second. Every frame contributes
 to the sound, even when its picture is skipped. The playback core runs
 at the GBA's pace. Its two channels go straight to the movie at 32 kHz,
-independent of the device volume and the live audio buffer. [^video]
+independent of the device volume and the live audio buffer. The tape
+holds the writes that silenced [Double Team DS's songs](../../multirom/music.md#the-dss-own-sound),
+so that core plays their copies silent as well. `battle_clip.c` follows
+its music player and lays the DS's song over each frame's samples. The
+tape also says where the core comes past a hook (`tape_watch`), so
+[the DS's effects](../../multirom/music.md#the-sound-effects) begin there
+as they did in the game. [^video]
 
 The number of stereo samples from the core sets each H.264 picture's
 duration, so rounding the GBA's frame rate cannot accumulate drift. The

@@ -32,6 +32,8 @@ bool mp2k_busy(void);
 void mp2k_song_start_in(int rom, int song);
 void mp2k_song_fade_in(int rom, int song, int speed);
 void mp2k_song_stop_in(int rom, int song);
+/* The music's player (MP2K_MUSIC) stopped, whatever it plays */
+void mp2k_music_stop(void);
 /* While song `song` of ROM `rom` plays: the times its first track has gone
  * back to its loop since it began (-1 where it does not play), and its
  * tracks' loudness now (0-255 each, at most `max`, its channels'

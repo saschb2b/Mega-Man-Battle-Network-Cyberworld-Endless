@@ -86,6 +86,8 @@ static void enter(void) {
 	printf("3ds: the core started, the installs done; %s\n", heap);
 #endif
 	game_hooks_install();
+	music_ds_install();
+	effects_ds_install();
 	emu_video_before_frame(emu_picture_prepare);
 	cinema_reset();
 	if (emu_resume_requested) {
@@ -118,6 +120,8 @@ static void leave(void) {
 	if (!title_summary) battle_clip_close();
 	music_fast_drop();
 	music_carry_drop();
+	music_ds_drop();
+	effects_ds_drop();
 	director_duty_shut();
 	pet_leave();
 	director_pick_shut();
@@ -158,13 +162,14 @@ static uint32_t frame_keys(void) {
 static void after_frame(void) {
 	if (save_masked()) return;
 	TIMED("online", online_visit_update());
-	if (online_visit_away()) { pet_away(); TIMED("second", second_update()); emu_debug_frame(); return; }
+	if (online_visit_away()) { pet_away(); music_ds_frame(); TIMED("second", second_update()); emu_debug_frame(); return; }
 	director_see();
 	director_update();
 	director_lab_watch();
 	director_hold_watch();
 	director_settle_watch();
 	pet_update();
+	music_ds_frame();
 	devtools_update();
 	tour_update();
 	cinema_update();
@@ -284,12 +289,14 @@ static bool frame_goes_on(int i, int speed) {
 
 /* the game held under a screen of the engine's this frame, and the scene's
  * own Options and the touch controls' menu (main.c): its music carried on
- * under it (audio.h, music_carry_held), where no screen plays its own (the
- * Jukebox) and no other core sounds (a NetBattle from the Net Square) */
+ * under it (audio.h, music_carry_held, music_ds_frame), where no screen plays its
+ * own (the Jukebox) and no other core sounds (a NetBattle from the Net Square) */
 static void held(void) {
 	music_fast_held();
 	pet_held();
-	if (!pet_plays_music() && !online_visit_held() && !online_visit_waiting()) music_carry_held();
+	if (pet_plays_music() || online_visit_held() || online_visit_waiting()) { music_ds_hold(); return; }
+	music_ds_frame();
+	music_carry_held();
 }
 
 /* fast forward's state read before the update's frames (none at the dev
@@ -337,11 +344,11 @@ static void update(void) {
 	emu_drawing = false;
 	director_fork_tick();
 	if (soft_reset()) return;
-	if (battle_clip_update(false)) return;
+	if (battle_clip_update(false)) { music_ds_hold(); return; }
 	/* (a NetBattle from the Net Square: the game's core holds still under it) */
-	if (online_visit_held()) { music_fast_held(); online_visit_held_frame(keys_from_buttons()); return; }
+	if (online_visit_held()) { music_fast_held(); music_ds_hold(); online_visit_held_frame(keys_from_buttons()); return; }
 	/* (the link to the Square dropped: the game's core holds still under the wait) */
-	if (online_visit_waiting()) { music_fast_held(); online_visit_wait_frame(); return; }
+	if (online_visit_waiting()) { music_fast_held(); music_ds_hold(); online_visit_wait_frame(); return; }
 	if (panel_frame()) { held(); return; }
 	/* (the PET's Jukebox or Library up: the game's core, its music with it, holds still under it) */
 	if (pet_holds()) {
