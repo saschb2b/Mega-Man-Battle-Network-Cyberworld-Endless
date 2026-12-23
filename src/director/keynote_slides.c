@@ -300,10 +300,10 @@ static void songs(int t, const char *n) {
 	where(slide_songs_where);
 }
 
-/* Emblems, one after another */
+/* The Navi Log's first page, one after another */
 static void emblems(int t) {
 	blue();
-	for (int i = 0; i < 10 && t > 5 * i; ++i) {
+	for (int i = 0; i < achievement_rows(0) && t > 5 * i; ++i) {
 		AchievementRow r = achievement_row(0, i);
 		r.earned = true;
 		r.pinned = r.fresh = false;
