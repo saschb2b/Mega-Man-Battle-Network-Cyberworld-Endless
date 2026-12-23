@@ -3,7 +3,7 @@ type: Design
 title: "Last one back"
 description: "Dad trusts each of Lan’s friends with a job on the deep Net. Follow the rescue drill, the cornered Navis who pay with GutsMan’s chip on every dive, and four other assignments."
 tags: [game, design, events, friends, netcafe]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:35:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - resource: "Owner’s request of 21 December 2026 for friends with a purpose on a dive, each taking a part of their own side objective while MegaMan fights"
   - resource: "Owner’s decisions of 21 December 2026 on a safe club exercise, GutsMan’s opening hammer, Dad’s rescue assignment and occasional escorts on deeper layers"

@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "emu.h"
+#include "lean.h"
 #include "looks.h"
 
 typedef struct JackArt JackArt;
@@ -53,6 +54,13 @@ static inline uint32_t mix(uint32_t a, uint32_t b, int k) {
 	return (((a & 0xFF00FF) * m + (b & 0xFF00FF) * n) >> 8 & 0xFF00FF) | (((a & 0xFF00) * m + (b & 0xFF00) * n) >> 8 & 0xFF00);
 }
 
+/* A colour laid on many pixels, on each as mix() takes it to `c` */
+typedef struct { uint32_t rb, g, left; } Wash;
+static inline Wash wash_of(uint32_t c, int k) { return (Wash){ (c & 0xFF00FF) * (uint32_t)k, (c & 0xFF00) * (uint32_t)k, 256 - (uint32_t)k }; }
+static inline uint32_t washed(uint32_t a, Wash w) {
+	return (((a & 0xFF00FF) * w.left + w.rb) >> 8 & 0xFF00FF) | (((a & 0xFF00) * w.left + w.g) >> 8 & 0xFF00);
+}
+
 static inline unsigned hash(unsigned x) {
 	x ^= x >> 15; x *= 0x2C1B3C6Du;
 	x ^= x >> 12; x *= 0x297A2D39u;
@@ -60,6 +68,13 @@ static inline unsigned hash(unsigned x) {
 }
 /* 0 to 1, `k` the which of `n`'s own numbers */
 static inline float chance(unsigned n, unsigned k) { return (float)(hash(n * 8 + k) & 0xFFFF) / 65536; }
+
+/* What fills the picture behind him goes by too fast to be looked at: a
+ * small handheld draws a pixel for GRAIN of them each way */
+enum { GRAIN = LEAN_COARSE_LIGHT ? 2 : 1 };
+static inline void grain(uint32_t *px, int i, int j, uint32_t c) {
+	for (int y = j; y < j + GRAIN; ++y) for (int x = i; x < i + GRAIN; ++x) px[y * EMU_W + x] = c;
+}
 
 static inline void dot(uint32_t *px, int x, int y, uint32_t c, int k) {
 	if (x >= 0 && x < EMU_W && y >= 0 && y < EMU_H) px[y * EMU_W + x] = mix(px[y * EMU_W + x], c, k);

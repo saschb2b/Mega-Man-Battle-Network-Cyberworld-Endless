@@ -96,6 +96,14 @@ unsigned navicust_spins(void);
  * Soul the run has none of yet, and his draft offers SoulT+1 where it fits
  * and is not held, in the place of its build's pick. Neither until set. */
 void navicust_set_soul(bool held, bool lead);
+/* OilBody, Fish, Battery and Jungle bring more viruses of an element, which
+ * they do to a layer's own battles alone: closed to every offer where a
+ * run's battles are the same for all (a dive's, director_crew.c), where
+ * they would do nothing. Open until set. */
+void navicust_set_lures(bool open);
+/* The element whose viruses `program` brings (data.h's ELEM_FIRE to
+ * ELEM_WOOD), 0 for none. */
+int navicust_lure(int program);
 /* The board's size after `expmemry` ExpMemry (0-2): 4x4, 5x4, 5x5. */
 void navicust_board(int expmemry, int *w, int *h);
 /* BugFrags a guardian's draft pays when none is taken, at `depth`. */

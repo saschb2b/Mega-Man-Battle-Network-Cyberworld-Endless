@@ -63,6 +63,12 @@ Lan's friends come along.
   Square and one more thing. It takes two and a half minutes and START
   skips it. You are told once. It stays in your E-Mail, so you can watch
   it again.
+- **Seven more NaviCust programs.** Guardians now offer the ones that work
+  on the net. OilBody, Fish, Battery and Jungle bring battles with fire,
+  aqua, elec or wood viruses, and Millions turns a layer's green Mystery
+  Data to zenny. With Humor or Poem, press L a second time and MegaMan
+  has a joke or a poem for you. Force one onto the board and you get its
+  bug too, the emotion window's among them. Thanks to unprimed_hunter.
 - **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
   pages for guardians, rival Navis, side trips, the Virus Den and Lan's
   friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay
@@ -103,7 +109,9 @@ Lan's friends come along.
 - **It fits a PSP again.** With three games on board it had outgrown a
   PSP's memory, and a run could stay black there. Now it fits with room to
   spare. A few effects are thinner on a PSP, and BN5's songs come from
-  BN6's sound engine there. Every area, fight and chip is still in.
+  BN6's sound engine there. Every area, fight and chip is still in. Dad's
+  night at SciLab and the jump into the Net keep their speed on it, in
+  light that's a little coarser.
 - **No more little hitches while you explore.** The next layer was built
   the moment you stepped on the exit pad, so the picture and the music
   stood still before MegaMan even jacked out. He jacks out first now, the

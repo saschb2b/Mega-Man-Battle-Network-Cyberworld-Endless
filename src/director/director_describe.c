@@ -164,6 +164,7 @@ void director_describe(FILE *f) {
 	if (D.town) return;
 	fprintf(f, "layer %d\narea %s\nscrtdata %d\n", run.depth, guardian_area_in_text(run.biome, run.side_kind), run.fragments);
 	layer_describe(f);
+	programs_describe(f);   /* (what the board's programs do on the layer, and its bugs) */
 	/* (the run's tally, the card that shows, the rival, the guardian's course: each its own part's) */
 	tally_describe(f);
 	cinema_describe(f);

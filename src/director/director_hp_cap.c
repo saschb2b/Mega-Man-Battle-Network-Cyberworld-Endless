@@ -56,8 +56,7 @@ static void dealer_row(bool capped) {
 	}
 }
 
-/* Mystery Data k's content, its eight copies, made `c` where it is not */
-static void md_hold(int k, const uint8_t c[8]) {
+void md_hold(int k, const uint8_t c[8]) {
 	uint32_t at = mapslot_md_content(k);
 	if (!at) return;
 	for (int b = 0; b < 8; ++b)

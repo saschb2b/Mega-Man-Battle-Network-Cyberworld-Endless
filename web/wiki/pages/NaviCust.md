@@ -9,7 +9,7 @@ caption: A guardian's draft of three programs, or BugFrags
 infobox:
   Board: 4x4, then 5x4 and 5x5
   Grows at: The guardians of acts 2 and 4
-  Programs in runs: 35 of BN6's 46, and BN5's SoulT+1
+  Programs in runs: 42 of BN6's 46, and BN5's SoulT+1
   Bought with: BugFrags
   Kept between runs: Compression codes entered, Spins found, programs once run with (as offers)
 ---
@@ -31,7 +31,7 @@ The programs come by tier: the small ones in acts 1 and 2, the middle ones from 
 | Buster | Attack+1, Speed+1, Charge+1, BustPack, AttckMAX, SpeedMAX, ChargMAX | The buster between chips |
 | Hand | Custom1, Custom2, MegFldr1, MegFldr2, GigFldr1, FldrPak1, FldrPak2, ChpShufl, NumbrOpn | Chips a turn, Megas and a Giga in the folder |
 | Guard | SuprArmr, FstBarr, Shield, Reflect, AntiDmg, UnderSht, BodyPack | Defence |
-| Field | FlotShoe, AirShoes, AutoHeal, SlipRunr, Collect, BugStop | Panels, drops, the bugs |
+| Field | FlotShoe, AirShoes, AutoHeal, SlipRunr, Collect, BugStop, OilBody, Fish, Battery, Jungle, Millions, Humor, Poem | Panels, drops, the net, the bugs |
 
 HP+50 to HP+500 are plus parts of any build ([[HP]]).
 
@@ -51,9 +51,23 @@ Zenny buys chips, HPMemory and SubChips; BugFrags buy programs. They come from g
 
 BN6's RUN says "RUN complete!" over a bugged board. In a run a red note names the cause at once, and back on the map MegaMan names each bug and what it does. The rules that make a bug are BN6's, unchanged.
 
+### Programs that work on the net
+
+Seven programs do their work between battles. In a run they do it on the layer MegaMan stands on, and any guardian from the first act on can have them.
+
+| Program | On a layer |
+| --- | --- |
+| OilBody, Fish, Battery, Jungle | More battles with fire, aqua, elec or wood viruses. An area that has battles with one brings those, and the family the act's card names comes with one beside it. A Server's challenge, a duel and a dive into the [[DeepNet]] stay as they are, and so does an area that has no such virus. |
+| Millions | Every green Mystery Data still on the layer is zenny. |
+| Humor, Poem | L is MegaMan's word on the way first. Press it again and he tells one of BN6's jokes, or a poem. The arrow shows the way all the same. |
+
+Of the four elements only the one furthest right on the command line runs, as in BN6, and so with Humor and Poem. A draft counts the four as one program, and those two as one.
+
+Forced onto the board they bring bugs few others have. Humor and Poem have the emotion bug: MegaMan's emotion changes every second of a battle, to Full Synchro and anger too. The elements have the encounter bug, which brings battles sooner. Millions has the reward bug, as Collect does: zenny where a chip would come.
+
 ### Programs left out
 
-Eleven of BN6's programs never appear, because they do nothing or do harm in a run: Humor and Poem (L is MegaMan's word in a run), Rush, Beat and Tango (VS battles only), OilBody, Fish, Battery and Jungle (they steer BN6's encounter roll, which the run replaces), Millions, and SneakRun, which would call off a layer's battles.
+Four of BN6's programs never appear. Rush, Beat and Tango act in NetBattles alone, and SneakRun would call off a layer's battles.
 
 ### Spins
 

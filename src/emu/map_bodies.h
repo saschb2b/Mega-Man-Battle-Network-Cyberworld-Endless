@@ -11,8 +11,10 @@
  * Whatever a body is asked about, MegaMan or a spot ahead of him is the
  * other half, but for an NPC's next step onto a map object. So a body whose
  * edge lies more than MAP_BODY_NEAR from him, either way, never gets in: a
- * hook at the add routine's entry, on every map. The pairs go with the
- * square of the list, so a crowd costs BN6 less of its frame too. */
+ * hook at the add routine's entry, on a layer whose area's game has put
+ * something down. BN6 keeps its list everywhere else, and its time with it:
+ * the pairs go with the square of the list, and a frame that much shorter
+ * draws other random numbers (battle_mystery_data.py's prizes). */
 #ifndef CW_MAP_BODIES_H
 #define CW_MAP_BODIES_H
 
@@ -29,5 +31,7 @@ static inline bool map_body_far(int dx, int dy, int radius) {
 
 /* The hook, as the core starts (npc_reach_install) */
 void map_bodies_install(void);
+/* The map it is for, the layer's as it is installed; group -1 none */
+void map_bodies_near_only(int group, int number);
 
 #endif

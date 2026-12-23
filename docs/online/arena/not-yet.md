@@ -3,7 +3,7 @@ type: Status
 title: "Not yet"
 description: "What the Arena has not yet done or tried: two a side's open points, teams of three, battle sound, NaviCust effects, rollback between devices, the stands on phones, Battle mode, the browser with a screen."
 tags: [online, arena]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:23:15Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:18:00Z }
 ---
 
 # Not yet
@@ -55,7 +55,9 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:23:15Z }
 - The NaviCust's programs are written as the board; BN6 makes HP from
   the base HP and the board again in the menus (seen: the max HP alone
   was put back to 100), but the other programs' effects in a NetBattle
-  are not yet checked one by one.
+  are not yet checked one by one. Rush, Beat and Tango act nowhere else
+  ([The NaviCust](../../game/navicust.md), 12): with them seen here, a
+  way to have them has its reason.
 - After the battle the engine stops once both cores have left it; the
   game's own way back to the Comm menu is not shown (the result card
   rises from BN6's fade instead).
