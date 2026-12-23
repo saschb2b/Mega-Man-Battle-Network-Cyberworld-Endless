@@ -10,7 +10,11 @@
 
 /* The panels a map shows and their shapes; false without memory. */
 static bool laid_open(Laid *d, const TileBook *books, int nbooks, const TileGrid *g, TileFloor floor, const void *ctx) {
-	tl_panels_box(g, 0, &d->A0, &d->B0, &d->w, &d->h);
+	d->A0 = g->laid.A0;
+	d->B0 = g->laid.B0;
+	d->w = g->laid.w;
+	d->h = g->laid.h;
+	if (!d->w) tl_panels_box(g, 0, &d->A0, &d->B0, &d->w, &d->h);
 	size_t n = (size_t)d->w * d->h;
 	d->shape = malloc(n * sizeof *d->shape);
 	d->book = malloc(n);

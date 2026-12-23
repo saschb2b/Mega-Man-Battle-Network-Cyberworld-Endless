@@ -131,7 +131,10 @@ typedef struct {
 	bool square_pads;  /* framed squares (TILES_SQUARE_PADS), with straight walkways under their upper rims */
 	bool undernet;     /* the pixel test allows clamps above platform rims and pins beside their corners */
 	const struct Circuit *circuit;   /* SciLab Area only, its straight runs before stacking */
-	int x0, y0;        /* where its first tile lies on the map, a stretch of which it is (tilemap.c) */
+	/* of a stretch of a map (tilemap.c): where its first tile lies on it, and
+	 * the panels to lay (w 0: those its tiles lie in) */
+	int x0, y0;
+	struct { int A0, B0, w, h; } laid;
 } TileGrid;
 
 /* TileGrid.rules: an end's panels lend a panel that is no end nothing; a

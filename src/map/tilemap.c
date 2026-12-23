@@ -167,24 +167,27 @@ static bool on_floor(const Picked *p, int tx, int ty) {
 	return false;
 }
 
-/* Whether a tile on the rim of the grid is laid. */
-static bool rim_laid(const Picked *p) {
+/* Whether a tile at one of the grid's sides `cut` (bit k: left, above,
+ * right, below) is laid. */
+static bool rim_laid(const Picked *p, unsigned cut) {
 	int tw = p->g->tw, th = p->g->th;
-	for (int tx = 0; tx < tw; ++tx) if (p->whole[tx] || p->whole[(size_t)(th - 1) * tw + tx]) return true;
-	for (int ty = 0; ty < th; ++ty) if (p->whole[(size_t)ty * tw] || p->whole[(size_t)ty * tw + tw - 1]) return true;
+	for (int tx = 0; tx < tw; ++tx)
+		if ((cut & 2 && p->whole[tx]) || (cut & 8 && p->whole[(size_t)(th - 1) * tw + tx])) return true;
+	for (int ty = 0; ty < th; ++ty)
+		if ((cut & 1 && p->whole[(size_t)ty * tw]) || (cut & 4 && p->whole[(size_t)ty * tw + tw - 1])) return true;
 	return false;
 }
 
 /* The original's panels whole where the floor has them, then the rest
  * tile by tile; then each panel whose tiles meet those picked beside them
  * badly is tried tile by tile too (take_up). False, and nothing picked,
- * where the grid is a `part` of the map and they are laid up to its rim. */
-static bool lay_whole(Picked *p, bool part) {
+ * where they are laid up to a side where the map is `cut` (rim_laid). */
+static bool lay_whole(Picked *p, unsigned cut) {
 	int tw = p->g->tw, th = p->g->th;
 	size_t cells = (size_t)tw * th;
 	panels_lay(p->books, p->nbooks, p->seams, p->g, p->floor, p->ctx, p->pick);
 	for (size_t i = 0; i < cells; ++i) p->whole[i] = p->pick[i].look != SEAM_ANY;
-	if (part && rim_laid(p)) return false;
+	if (rim_laid(p, cut)) return false;
 	for (int ty = 0; ty < th; ++ty)
 		for (int tx = 0; tx < tw; ++tx) {
 			size_t i = (size_t)ty * tw + tx;
@@ -382,37 +385,50 @@ static int asked_floor(int A, int B, const void *ctx) {
 	return x < (unsigned)f->w && y < (unsigned)f->h ? f->of[y * (unsigned)f->w + x] : f->floor(A, B, f->ctx);
 }
 
-/* The tiles of the map [x0, x1) x [y0, y1) that floor f can show on: those
- * whose own panel is floor or beside one, and AROUND tiles more, where a
- * border's art goes on (panels_lay.c) and a tile of nothing ends it. A
- * floor in pieces is picked a dozen times over, a dozen panels of it at a
- * time: each on its own stretch, not on the map's fifteen thousand tiles.
- * The whole map where the stretch would reach past its edge. */
-typedef struct { int x0, y0, x1, y1; } Stretch;
-#define AROUND 4
-static Stretch stretch_of(const TileGrid *g, const Asked *f) {
-	Stretch all = { 0, 0, g->tw, g->th };
-	int s0 = INT_MAX, s1 = INT_MIN, d0 = INT_MAX, d1 = INT_MIN;   /* (of A + B, across the screen, and of B - A, down it) */
+/* The panels a floor has: the first and the last of A, of B, of A + B
+ * (across the screen) and of B - A (down it). False: none. */
+typedef struct { int a0, a1, b0, b1, s0, s1, d0, d1; } Reach;
+
+static bool reach_of(const Asked *f, Reach *r) {
+	*r = (Reach){ INT_MAX, INT_MIN, INT_MAX, INT_MIN, INT_MAX, INT_MIN, INT_MAX, INT_MIN };
 	for (int i = 0; i < f->w * f->h; ++i) {
 		if (!TILE_MATERIAL(f->of[i])) continue;
-		int s = f->A0 + f->B0 + i % f->w + i / f->w, d = f->B0 - f->A0 + i / f->w - i % f->w;
-		if (s < s0) s0 = s;
-		if (s > s1) s1 = s;
-		if (d < d0) d0 = d;
-		if (d > d1) d1 = d;
+		int a = f->A0 + i % f->w, b = f->B0 + i / f->w;
+		if (a < r->a0) r->a0 = a;
+		if (a > r->a1) r->a1 = a;
+		if (b < r->b0) r->b0 = b;
+		if (b > r->b1) r->b1 = b;
+		if (a + b < r->s0) r->s0 = a + b;
+		if (a + b > r->s1) r->s1 = a + b;
+		if (b - a < r->d0) r->d0 = b - a;
+		if (b - a > r->d1) r->d1 = b - a;
 	}
-	if (s1 < s0) return (Stretch){ 0, 0, 0, 0 };
+	return r->a0 <= r->a1;
+}
+
+/* The tiles of the map [x0, x1) x [y0, y1) that a floor can show on: those
+ * whose own panel is floor or beside one, and `around` tiles more, where a
+ * border's art goes on (panels_lay.c) and a tile of nothing ends it. A
+ * floor in pieces is picked a dozen times over, a dozen panels of it at a
+ * time: each on its own stretch, not on the map's fifteen thousand tiles. */
+typedef struct { int x0, y0, x1, y1; } Stretch;
+#define AROUND 4
+
+static int within(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+static Stretch stretch_of(const TileGrid *g, const Reach *r, int around) {
 	/* (from the panel up and left of the first to the far corner of the one
 	 * past the last, as tile_class has a tile's middle) */
 	int u = g->ex + g->ey + g->tw * 4 - 4, v = (g->ey - g->ex) / 2 + g->th * 4 - 4;
-	Stretch at = { tl_floor_shift(u + 32 * (s0 - 2), 3) - AROUND, tl_floor_shift(v + 16 * (d0 - 3), 3) - AROUND,
-		tl_floor_shift(u + 32 * (s1 + 4), 3) + 1 + AROUND, tl_floor_shift(v + 16 * (d1 + 3), 3) + 2 + AROUND };
-	return g->circuit || at.x0 < 0 || at.y0 < 0 || at.x1 > g->tw || at.y1 > g->th ? all : at;
+	return (Stretch){ within(tl_floor_shift(u + 32 * (r->s0 - 2), 3) - around, 0, g->tw), within(tl_floor_shift(v + 16 * (r->d0 - 3), 3) - around, 0, g->th),
+		within(tl_floor_shift(u + 32 * (r->s1 + 4), 3) + 1 + around, 0, g->tw), within(tl_floor_shift(v + 16 * (r->d1 + 3), 3) + 2 + around, 0, g->th) };
 }
 
 /* Grid g's stretch `at` as a grid of its own: its tiles lie among the
- * panels as they do on the map. */
-static TileGrid stretch_grid(const TileGrid *g, const Stretch *at) {
+ * panels as they do on the map. The panels to lay are its tiles' and the
+ * floor's, with those beside them, as far as the map has them laid: past its
+ * edge they show nothing, and decide with the rest what suits beside them. */
+static TileGrid stretch_grid(const TileGrid *g, const Stretch *at, const Reach *r) {
 	TileGrid own = *g;
 	own.tw = at->x1 - at->x0;
 	own.th = at->y1 - at->y0;
@@ -421,6 +437,14 @@ static TileGrid stretch_grid(const TileGrid *g, const Stretch *at) {
 	int across = 4 * at->x0 + 2 * (own.tw - g->tw), down = 8 * at->y0 + 4 * (own.th - g->th);   /* (its middle from the map's, in world units) */
 	own.ex -= across - down;
 	own.ey -= across + down;
+	int A0, B0, w, h, oA, oB, ow, oh;
+	tl_panels_box(g, 0, &A0, &B0, &w, &h);
+	tl_panels_box(&own, 0, &oA, &oB, &ow, &oh);
+	int a0 = within(r->a0 - 1, A0, oA), b0 = within(r->b0 - 1, B0, oB);
+	own.laid.A0 = a0;
+	own.laid.B0 = b0;
+	own.laid.w = within(r->a1 + 2, oA + ow, A0 + w) - a0;
+	own.laid.h = within(r->b1 + 2, oB + oh, B0 + h) - b0;
 	return own;
 }
 
@@ -439,23 +463,22 @@ static void picks_out(const Picked *p, const TileGrid *g, const Stretch *at, uin
 }
 
 /* The tiles of grid g's stretch `at` picked into `map` and `left`, both of
- * g's size; false, and nothing picked, where something is laid up to the
- * stretch's rim. */
-static bool pick_stretch(Picked *p, const TileGrid *g, const Stretch *at, uint16_t *map, uint8_t *left) {
-	TileGrid own = stretch_grid(g, at);
-	p->g = &own;
-	if (!picked_open(p, (size_t)own.tw * own.th)) return true;   /* (no memory: a map of nothing) */
-	tiles_keep_books(p->books, p->nbooks, &own);
-	if (!lay_whole(p, own.tw < g->tw || own.th < g->th)) {
+ * g's size, `own` the stretch as a grid; false, and nothing picked, where
+ * something is laid up to a rim of it that is not the map's. */
+static bool pick_stretch(Picked *p, const TileGrid *g, const Stretch *at, const TileGrid *own, uint16_t *map, uint8_t *left) {
+	p->g = own;
+	if (!picked_open(p, (size_t)own->tw * own->th)) return true;   /* (no memory: a map of nothing) */
+	tiles_keep_books(p->books, p->nbooks, own);
+	if (!lay_whole(p, (at->x0 > 0) | (at->y0 > 0) << 1 | (at->x1 < g->tw) << 2 | (at->y1 < g->th) << 3)) {
 		picked_close(p);
 		return false;
 	}
 	TileStats first = tiles_stats;   /* (the passes below would count twice) */
 	for (int pass = 0; pass < PASSES; ++pass)
-		if (!relax_pass(p, own.tw, own.th)) break;
+		if (!relax_pass(p, own->tw, own->th)) break;
 	gaps_apart(p);
 	refine(p);
-	if (own.circuit) circuit_fit(&own, p->floor, p->ctx, p->pick);
+	if (own->circuit) circuit_fit(own, p->floor, p->ctx, p->pick);
 	tiles_stats = first;
 	picks_out(p, g, at, map, left);
 	picked_close(p);
@@ -471,15 +494,22 @@ static Stretch pick_all(const TileBook *books, int nbooks, const TileSeams *seam
 	memset(left, 0, cells);
 	Asked f;
 	Picked p = { .books = books, .nbooks = nbooks, .seams = seams, .floor = floor, .ctx = ctx };
-	Stretch all = { 0, 0, g->tw, g->th }, at = all;
-	if (asked_open(&f, g, floor, ctx)) {   /* (no memory for it: asked again and again) */
-		p.floor = asked_floor;
-		p.ctx = &f;
-		at = stretch_of(g, &f);
+	Reach r;
+	Stretch at = { 0, 0, g->tw, g->th };
+	if (!asked_open(&f, g, floor, ctx)) {   /* (no memory for it: asked again and again, the whole map) */
+		pick_stretch(&p, g, &at, g, map, left);
+		return at;
 	}
-	if (at.x0 < at.x1 && !pick_stretch(&p, g, &at, map, left)) {
-		at = all;
-		pick_stretch(&p, g, &at, map, left);
+	p.floor = asked_floor;
+	p.ctx = &f;
+	bool some = reach_of(&f, &r);
+	if (g->circuit) pick_stretch(&p, g, &at, g, map, left);
+	/* (further out where the art goes on that far, at last to the map's edges) */
+	for (int around = AROUND; !g->circuit; around *= 3) {
+		at = some ? stretch_of(g, &r, around) : (Stretch){ 0, 0, 0, 0 };
+		if (at.x0 >= at.x1 || at.y0 >= at.y1) break;   /* (no floor on it) */
+		TileGrid own = stretch_grid(g, &at, &r);
+		if (pick_stretch(&p, g, &at, &own, map, left)) break;
 	}
 	free(f.of);
 	return at;
