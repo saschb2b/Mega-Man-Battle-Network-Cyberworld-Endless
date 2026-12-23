@@ -87,6 +87,7 @@ static void enter(void) {
 #endif
 	game_hooks_install();
 	music_ds_install();
+	effects_ds_install();
 	emu_video_before_frame(emu_picture_prepare);
 	cinema_reset();
 	if (emu_resume_requested) {
@@ -121,6 +122,7 @@ static void leave(void) {
 	music_fast_drop();
 	music_carry_drop();
 	music_ds_drop();
+	effects_ds_drop();
 	pet_leave();
 	director_pick_shut();
 	director_fork_shut();

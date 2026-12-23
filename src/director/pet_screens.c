@@ -4,6 +4,7 @@
 
 #include "bn6.h"
 #include "director_folder.h"
+#include "effects_ds.h"
 #include "emu.h"
 #include "flags.h"
 #include "jukebox.h"
@@ -51,6 +52,7 @@ void pet_describe(FILE *f) {
 	jukebox_describe(f);
 	run_music_describe(f);
 	music_ds_describe(f);
+	effects_ds_describe(f);
 	library_describe(f);
 	pet_menu_describe(f);
 	pet_options_describe(f);

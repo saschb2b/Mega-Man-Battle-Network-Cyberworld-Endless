@@ -150,6 +150,14 @@ void music_ds_drop(void);
 bool music_ds_song(void);
 bool music_ds_plays(void);
 
+/* ... and its sound effects (effects_ds.c), whose copies never begin: the
+ * DS's driver plays each where BN6's engine is asked for it, in the core's
+ * own sound, under fast forward and on the core's thread as that is.
+ * effects_ds_install: as the core starts, its hooks in; effects_ds_drop:
+ * the game left */
+void effects_ds_install(void);
+void effects_ds_drop(void);
+
 /* The engine's sound heard through the core's ring rather than beside it
  * (true): audio_engine_add's alone, a frame of the core's at a time, in
  * step with the game's own sound (fast forward's music, music_fast_update) */

@@ -19,6 +19,7 @@
 #include "controls_prompt.h"
 #include "director.h"
 #include "ds_follow.h"
+#include "effects_ds.h"
 #include "emu.h"
 #include "gfx.h"
 #include "music_ds.h"
@@ -137,6 +138,8 @@ static bool open_file(void) {
 	return false;
 }
 
+static void hook_met(uint32_t pc, uint32_t r0) { effects_ds_met(DS_EFFECTS_OF_CLIP, pc, r0); }
+
 static bool start_export(void) {
 	emu_sync();
 	C.at = C.blanks = C.cards = 0;
@@ -144,6 +147,8 @@ static bool start_export(void) {
 	if (!C.pixels) return false;
 	C.player = arena_core_new(R.data, ROM_SIZE, C.pixels, false);
 	ds_follow_reset(&C.music, DS_OF_CLIP);
+	effects_ds_reset(DS_EFFECTS_OF_CLIP);
+	tape_watch(hook_met);
 	return C.player && tape_rewind(C.player) && arena_core_snap_load(C.player, C.snap) && open_file();
 }
 
@@ -181,9 +186,11 @@ static void race_clock(DuelDisplay race) {
 
 static void player_read(uint32_t addr, uint8_t *out, uint32_t size) { arena_core_read(C.player, addr, out, size); }
 
-/* Double Team DS's song over the frame's sound: the core plays its copy
- * unheard, as the game did (audio.h, music_ds_frame) */
-static void music(int16_t *samples, int n) {
+/* Double Team DS's effects and song over the frame's sound: the core begins
+ * none of the first and plays its copy of the other unheard, as the game
+ * did (audio.h, effects_ds_install, music_ds_frame) */
+static void ds_sound(int16_t *samples, int n) {
+	effects_ds_mix(DS_EFFECTS_OF_CLIP, samples, n);
 	DsCopy copy;
 	ds_copy_read(&copy, player_read);
 	ds_follow(&C.music, DS_OF_CLIP, &copy, music_ds_of(copy.header));
@@ -200,7 +207,7 @@ static bool export_frame(void) {
 		return true;
 	}
 	DuelDisplay race = C.match.duel;
-	if (!tape_step(&race.elapsed, &race.hit) || !clip_video_audio(C.video, music)) return false;
+	if (!tape_step(&race.elapsed, &race.hit) || !clip_video_audio(C.video, ds_sound)) return false;
 	++C.at;
 	if (C.at % 2 && C.at < C.frames) return true;
 	bool first = C.at <= C.blanks + 2;

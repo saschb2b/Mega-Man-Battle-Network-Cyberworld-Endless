@@ -103,6 +103,7 @@
 #define BN6_M4A_MPLAY_MAIN    0x0814FDB0u /* MPlayMain: a music player's frame */
 #define BN6_M4A_PLY_NOTE      0x081500A8u /* ply_note: a note given a channel by priority */
 #define BN6_M4A_SONG_START    0x08150474u /* m4aSongNumStart: the song table's entry on its player (MPlayStart 0x08150C54) */
+#define BN6_M4A_ALL_STOP      0x081505A8u /* m4aMPlayAllStop: every player stopped, its notes cut (MPlayStop 0x08150D38). All of BN6's stops of an effect come to it: PlayMusic's 0x63, and 0x08000784, a scene's end */
 #define BN6_M4A_CGB_SOUND     0x08151058u /* CgbSound: the PSG's envelopes and registers */
 #define BN6_M4A_TRK_VOL_PIT_SET 0x08150E40u /* TrkVolPitSet: r0 the player, r1 its track; the track's volume worked out where its flags ask (BN6_TRACK_VOL_SET), then its pitch */
 #define BN6_M4A_SOUND_MODE    0x0800059Cu /* the word m4aSoundMode is given at the start: 0x0093040D (4 channels, rate 3) */
