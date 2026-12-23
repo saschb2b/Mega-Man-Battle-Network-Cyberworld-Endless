@@ -7,9 +7,10 @@ Zenny for Q through *. Check both rewards and what reached the map."""
 def battle(seed, wait, foes, reward, find, chips, zenny, *, gem=False, older=False):
     # Gentle keeps the area's own formations. Seed 34 has the reported
     # pair and the data naturally. One frame changes which prize BN6 draws
-    # (so does a talk before it, with an update more or less in it: talk.c).
+    # (so does a talk before it, with an update more or less in it: talk.c,
+    # and so do the Undernet's lookouts: game=-1 leaves them out).
     area = 5 if older else 2
-    dev = 'quiet,god,hp=1000' + (',gem' if gem else '')
+    dev = 'quiet,god,hp=1000,game=-1' + (',gem' if gem else '')
     return dict(
         START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed {seed} --net-biome {area} --run-depth 8 --setup endless,0,0,4 --dev {dev}',
         NEEDS=('bn5', 'bn4') if older else (),
