@@ -785,4 +785,8 @@ int pet_text_refresh(void) {
 	return got;
 }
 
-const char *pet_saved_text(void) { return "Run saved."; }
+const char *pet_saved_text(void) {
+	static char s[24];
+	snprintf(s, sizeof s, "%s.", capsule_saved_words());
+	return s;
+}

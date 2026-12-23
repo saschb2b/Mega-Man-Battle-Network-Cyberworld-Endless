@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Quicker on the wire"
 description: "Issue #167's netcode quick wins: BN6's link battle's own three frames of input delay measured, the delay's floor at 1, no Nagle or worker sleep, sounds through a rollback, the time sync's waits split evenly."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T14:22:21Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Quicker on the wire (issue #167)
@@ -123,8 +123,11 @@ other's keys over the last second once a second (ARENA_HASH's lag note,
 frame 0xFFFFFFFD, `arena_link_net.c`; never kept for the stands), and the
 one whose lag is two ticks or more past the other's holds a tick
 (`arena_sync.c`): a hold takes a tick from its lag and gives one to the
-other's, so the two meet within a tick, and after a hold it waits 180
-ticks for the other's next note to show it. Before the first note it
+other's, so the two meet within a tick, and after a hold it waited 180
+ticks for the other's next note to show it (since 23 December 2026 20:
+its holds since are reckoned into the note, and the lag is not the least
+of the second's but what a third of its keys came with, [Late
+keys](../late-keys.md)). Before the first note it
 holds by the old rule. And a hold waits for a tick nobody sees: my GBA on
 the Custom screen, or my keys unchanged for half a second (as GGPO holds
 only on idle input), two seconds at most before it holds anyway. The

@@ -243,6 +243,24 @@ MANY = {
         soon('arena=over', 'beta', 600),
         ('@beta', 'expect', 'arenacard=lost'),
     )),
+    # (a bad network between both games and the server: everything 40 ms on its way, nothing through for some 120 ms every
+    # second or two, no datagrams. The other's keys fall short here again and again, so each game asks for frames of delay on
+    # them and is lent them over the server, and the battle goes to its end on both, every hash agreeing, on delays that
+    # changed under way. How often a picture stood is tests/test_arena_pace.c's to say: a loaded machine makes waits of its own)
+    'late-keys': dict(NEEDS=online.NEEDS, SERVER=dict(network='--way 40 --noise 3 --every 1.5 --block 120 --no-udp --seed 5'),
+                      START=FIGHT.replace('arenadelay=6', 'arenawindow=3'), GAMES={'beta': FIGHT_WEAK.replace('arenadelay=6,arenahp=5', 'arenawindow=3,arenahp=60')},
+                      STEPS=online.course(
+        MEET, CHALLENGE,
+        soon('arena=battle', '', 1500),
+        soon('arena=battle', 'beta', 900),
+        ('expect', 'arenalink~udpdown'),
+        soon('arenapace!~asked 0', '', 1800),
+        soon('arenapace!~lent 0', 'beta', 600),
+        soon('arena=over', '', 6000),
+        ('expect', 'arenacard=won'),
+        soon('arena=over', 'beta', 600),
+        ('@beta', 'expect', 'arenacard=lost'),
+    )),
     # (a first NetBattle on fresh data folders, its delay the server's: the window asked with guessed from the run's
     # own core, no battle's cost kept yet (issue #180); fought to its end on both, every hash agreeing. The delays START
     # gives are the server's rule's (server/tests' test_own_delays) and this machine's speed: own 0 0 on an idle one, its

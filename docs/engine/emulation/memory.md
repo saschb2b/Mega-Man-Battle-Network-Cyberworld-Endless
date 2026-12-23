@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Memory the engine writes"
 description: "The free space plan for the core's ROM copy past BN6's 8 MB, region by region from `EMU_FREE` (`src/emu/free_space.h`, `claims.c`), BN6's tables patched in place, and the EWRAM BN6 leaves alone (`RAM_*`)."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 ---
 
 # Memory the engine writes
@@ -79,8 +79,8 @@ offers NetBattles; not in a New 3DS's runs, which offer none (there for
 | `+0x13F000`-`+0x141000` | `FREE_SONG_TABLE` | BN6's song table grown: its 474 entries, then SONG_GROWN_SLOTS more for other games' sounds | `song_table.c` |
 | `+0x141000`-`+0x150000` | `FREE_TEAM_SHARED_MORE` | The Navis' shared art's third room (a sprite of any Navi's once FREE_TEAM_SHARED is full: GyroMan's overlay first) | `xnavi_install.c` |
 | `+0x150000`-`+0x152000` | `FREE_TALK` | The director's conversations: one text archive, rewritten for each | `talk.c` |
-| `+0x152000`-`+0x153000` | `FREE_LABEL` | The map-name label's archive: a copy of the game's with its 244 names pointed at where the run is ("Layer 12", "ACDC Town"); its other scripts (the PET's HP, zenny and BugFrags, 0xF0-0xF2) kept | `director_layer.c` |
-| `+0x153000`-`+0x154000` | `FREE_PET_LABEL` | The PET's PLACE: the same copy, its names pointed at the area and the layer ("JudgeTree 14") | `director_layer.c` |
+| `+0x152000`-`+0x153000` | `FREE_LABEL` | The map-name label's archive: a copy of the game's with its 244 names pointed at where the run is ("Layer 12", "ACDC Town"); its other scripts (the PET's HP, zenny and BugFrags, 0xF0-0xF2) kept | `director_label.c` |
+| `+0x153000`-`+0x154000` | `FREE_PET_LABEL` | The PET's PLACE: the same copy, its names pointed at the area and the layer ("JudgeTree 14") | `director_label.c` |
 | `+0x154000`-`+0x155000` | `FREE_PET_TEXT` | The PET's words: the key items' names | `pet_text.c` |
 | `+0x155000`-`+0x158000` | `FREE_PET_DESCS` | The key items' descriptions | `pet_text.c` |
 | `+0x158000`-`+0x15A000` | `FREE_PET_MAILS` | The mails' senders and subjects | `pet_text.c` |

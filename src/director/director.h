@@ -326,6 +326,9 @@ bool director_quit_keeps(void);
 /* The map's name as BN6 shows it on entering, and the PET's PLACE: the
  * run's (map_label) or, for the Net Square, its own. */
 void director_map_label(const char *name, const char *place);
+/* A layer of the run in a label's letters: "Layer 4", and "Deep Net 4" on
+ * the week's dive, a net of its own */
+const char *director_layer_label(int depth);
 /* The PET's Save: a checkpoint where MegaMan stands, once he is free to
  * move on the map; whether one is due (none in the town before the run's
  * first layer, a note says so). */

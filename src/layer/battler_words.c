@@ -41,7 +41,8 @@ static void offer(TextArchive *t, const BattlerOffer *b, const Answers *a, bool 
 
 /* The BtlrCard, BN6's own: its key item and the flags BN6's HeelNavi sets
  * as he sells it (the card, Mettaur's and Gunner's data), and his rules */
-static void card(TextArchive *t, int stake, int face) {
+static void card(TextArchive *t, const BattlerOffer *b) {
+	int stake = b->stake, face = b->face;
 	bool first = true;
 	ta_pages(t, "HI THERE! I'M A VIRUS BATTLER!|YOUR VIRUSES BATTLE MINE!|BUT FIRST,TAKE THIS!", face, &first);
 	uint8_t give[] = { 0xF4, 0x00, BN6_ITEM_BTLRCARD, 1 };   /* ts_item_give */
@@ -51,10 +52,11 @@ static void card(TextArchive *t, int stake, int face) {
 	ta_flag_set(t, BN6_FLAG_VIRUS_DATA + 23);
 	ta_flag_set(t, BATTLER_TOLD_FLAG);
 	ta_got(t, "BtlrCard", &first);
-	char s[240];
-	snprintf(s, sizeof s, "METTAUR AND GUNNER ARE ON IT!|DELETE A RARE VIRUS,AND IT JOINS THEM!|@M A card of viruses,Lan!|"
+	/* (how long it lasts first: a player who won his on the week's dive took it for theirs, and asked) */
+	char s[280];
+	snprintf(s, sizeof s, "%s\nMETTAUR AND GUNNER\nARE ON IT!|DELETE A RARE VIRUS,AND IT JOINS THEM!|@M A card of viruses,Lan!|"
 		"ENTRY'S %d ZENNY.|EACH WIN ADDS %d TO THE POT!|STOP AFTER ANY WIN. IT'S YOURS!|@L And if we lose?|THEN IT'S ALL MINE!",
-		stake, stake);
+		b->dive ? "ONLY FOR THIS DIVE!" : "YOURS FOR GOOD!", stake, stake);
 	ta_pages(t, s, face, &first);
 }
 
@@ -80,7 +82,7 @@ int ta_battler(TextArchive *t, const BattlerOffer *b) {
 		ta_jump(t, ask);
 		return i;
 	}
-	card(t, b->stake, b->face);
+	card(t, b);
 	snprintf(lead, sizeof lead, "%d ROUNDS!|", b->rounds);
 	offer(t, b, &a, false, lead);
 	return i;

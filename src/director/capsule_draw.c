@@ -144,7 +144,7 @@ void capsule_say(const char *name, const CapsuleLine *line, int frames) {
 
 void capsule_saved(void) {
 	CapsuleLine line = { .mark = CAPSULE_CHECK };
-	SDL_strlcpy(line.text, capsule_saved_words, sizeof line.text);
+	SDL_strlcpy(line.text, capsule_saved_words(), sizeof line.text);
 	capsule_say("saved", &line, 150);
 }
 

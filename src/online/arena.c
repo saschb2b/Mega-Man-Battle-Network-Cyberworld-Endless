@@ -14,12 +14,15 @@
  * keys for it are known: every client and spectator agrees on those. W 0
  * is the delay alone: a frame runs once its keys have all come.
  *
- * A frame due that may not run yet is a stall; the frames behind are
- * caught up CATCH_UP a tick. A stall moves my clock: the tick after it
- * samples nothing and runs the frame that waited, so a wait shows one
- * frame twice and never skips one; and the game that leads holds a tick
- * now and then, spread out, until it no longer does (arena_sync.h): a
- * stall is then a game truly fallen behind.
+ * A frame due that may not run yet is a stall: its picture stands, my
+ * keys go on, and the frames behind are caught up CATCH_UP a tick once
+ * his keys are there (arena_pace.h). Only the game that leads holds its
+ * clock a tick now and then, where nobody sees it, until it no longer
+ * does (arena_sync.h), and one that waits long: a late key is then the
+ * wait of the game it came late to, and not the other's too. Past the
+ * window it asked with, a game goes on guessing a few frames more in need
+ * (`reach`), and where his keys fall short again and again he lends them a
+ * frame more of delay.
  *
  * Each player's own delay (protocol v31, issue #180): my keys go to frame
  * t + own (the link's, at most D), the other's come from t + his; a frame
@@ -41,10 +44,10 @@
 
 #include "arena_boot.h"
 #include "arena_looks.h"
+#include "arena_pace.h"
 #include "arena_pair.h"
 #include "arena_roll.h"
 #include "arena_seats.h"
-#include "arena_sync.h"
 #include "arena_window.h"
 #include "arena_wire.h"
 #include "bn6.h"
@@ -52,11 +55,6 @@
 #include "stands_report.h"
 
 #define CATCH_UP 2       /* frames of the pair a tick may run */
-/* frames my keys may run past the pair's next one: past it a tick samples
- * none and waits, so the other game held still (its app sent to the
- * background, its window dragged) stalls the battle rather than filling
- * the ring (ARENA_RING) and stopping it four seconds on */
-#define LEAD     (ARENA_RING / 2)
 #define PENDING  8       /* my hashes waiting for the peer's */
 #define SETTLE   300     /* frames of the battle after which the clocks have settled (arena_sync.h): its uneven ticks counted apart */
 #define LOG      64      /* frames whose outcome waits to be taken up: past the largest window and a tick's catch-up */
@@ -93,11 +91,10 @@ struct Arena {
 	ArenaKey key;
 	bool from_kept;            /* the way in from a kept pair */
 	ArenaInput input;
-	ArenaSync sync;
-	uint32_t tick, stalls, hashes;
+	ArenaPace pace;            /* my clock, my keys' delay and the frames that may run on a guess (arena_pace.h) */
+	uint32_t hashes;
 	uint32_t ticks, uneven;    /* the battle's ticks, and those that ran no frame or more than one */
 	uint32_t settled;          /* ... of them, once the clocks have settled (past SETTLE frames) */
-	bool owed;                 /* a stall last tick: this one holds my clock and runs the frame that waited */
 	uint16_t last_keys;        /* my keys the tick before ... */
 	uint32_t idle;             /* ... the same for this many ticks: a hold then is not seen (arena_sync.h) */
 	int roll_window;           /* --dev arena's rollback tried (arena_roll.h): its frames; 0 the game's hash said alone; -1 none */
@@ -108,8 +105,9 @@ struct Arena {
 	int show;                  /* arena_show: the GBA whose picture is drawn and shown, -1 mine */
 	int window_asked;          /* arena_window: the rollback window set, -1 this system's own */
 	unsigned window;           /* frames that may run on a guess: 0 the delay alone */
-	unsigned own;              /* my keys' delay (the link's own, v31): 1 at least without a window, which guesses my next */
-	ArenaPairSnap *snap[ARENA_WINDOW_MOST];   /* the pair before each frame that ran on a guess, by frame % window */
+	unsigned reach;            /* ... and in need (arena_reach_for): as many snapshots there are */
+	unsigned own;              /* my keys' delay as START said it (the link's own, v31): 1 at least without a window, which guesses my next */
+	ArenaPairSnap *snap[ARENA_WINDOW_MOST + ARENA_REACH_MOST];   /* the pair before each frame that ran on a guess, by frame % reach */
 	Ran ran[LOG];              /* by frame % LOG */
 	uint32_t done;             /* the frames taken up: their keys all known, their hashes sent, the end looked for */
 	uint32_t rollbacks, again, deepest;   /* the rollbacks, the frames they ran again, the most at once */
@@ -121,7 +119,6 @@ struct Arena {
 	unsigned npending;
 	ArenaReading reading;      /* the last settled frame's, for the stands' report */
 	bool read;                 /* ... once one is */
-	uint32_t waited;           /* the ticks stalled in a row, up to this one */
 	uint32_t shaken;           /* the tick of the last rollback or stall, 0 none */
 	ArenaReport tally;         /* both sides' HP and chips used, from the settled frames (stands_report.h) */
 	ReportSeen seen;
@@ -188,7 +185,7 @@ void arena_free(Arena *a) {
 	if (!a) return;
 	arena_boot_free(a->boot);
 	arena_roll_free(a->roll);
-	for (unsigned i = 0; i < ARENA_WINDOW_MOST; ++i) arena_pair_snap_free(a->snap[i]);
+	for (unsigned i = 0; i < sizeof a->snap / sizeof *a->snap; ++i) arena_pair_snap_free(a->snap[i]);
 	arena_pair_snap_free(a->kept);
 	arena_pair_close(a->pair);
 	if (a->link && a->link->close) a->link->close(a->link);
@@ -218,7 +215,8 @@ bool arena_again(const Arena *a) { return a->from_kept; }
 
 /* the window this battle rolls back: --dev arena's rollback tried has its
  * own; one set (arena_window); else what a frame of the pair costs here,
- * as the way in timed it; a snapshot made for each of its frames */
+ * as the way in timed it; a snapshot made for each of its frames, and for
+ * those it reaches past it in need as the memory allows */
 static bool open_window(Arena *a) {
 	double ms = arena_boot_frame_ms(a->boot, false);
 	if (a->roll) a->window = 0;
@@ -226,8 +224,12 @@ static bool open_window(Arena *a) {
 	else a->window = arena_window_for(ms * ARENA_MENUS_TO_BATTLE);
 	for (unsigned i = 0; i < a->window; ++i)
 		if (!(a->snap[i] = arena_pair_snap_new(a->pair))) return false;
-	printf("arena: a frame of the pair %.2f ms here (the worst %.2f): rolling back %u frames at most\n", ms,
-		arena_boot_frame_ms(a->boot, true), a->window);
+	/* (a window set by hand is what is tried: nothing past it) */
+	unsigned most = a->window_asked >= 0 ? a->window : arena_reach_for(ms * ARENA_MENUS_TO_BATTLE, a->window);
+	for (a->reach = a->window; a->reach < most; ++a->reach)
+		if (!(a->snap[a->reach] = arena_pair_snap_new(a->pair))) break;
+	printf("arena: a frame of the pair %.2f ms here (the worst %.2f): rolling back %u frames at most, %u in need\n", ms,
+		arena_boot_frame_ms(a->boot, true), a->window, a->reach);
 	return true;
 }
 
@@ -256,13 +258,13 @@ ArenaStage arena_connect(Arena *a, unsigned frames) {
 	}
 	arena_input_init(&a->input, a->link->delay);
 	if (a->players > 2 && a->link->poll_player) arena_input_players(&a->input, a->players);
-	arena_sync_init(&a->sync);
 	if (a->roll_window > 0 && !(a->roll = arena_roll_new(a->pair, (unsigned)a->roll_window))) return fail(a, "no room for the rollback's snapshots");
 	bool room = open_window(a);
 	a->own = a->link->own < a->input.delay ? a->link->own : a->input.delay;
 	if (!a->own && !a->window) a->own = 1;
 	if (a->own != a->input.delay || a->link->peer_own != a->input.delay)
 		printf("arena: my keys' own delay %u frames, the other's %u (the battle's %u)\n", a->own, a->link->peer_own, a->input.delay);
+	arena_pace_init(&a->pace, a->link, a->own, a->window, a->reach);
 	arena_boot_free(a->boot);
 	a->boot = NULL;
 	if (!room) return fail(a, "no room for the rollback's snapshots");
@@ -285,8 +287,7 @@ static bool take_peer(Arena *a) {
 	unsigned peer = l->side ^ 1, mine = arena_link_seat(l);
 	uint16_t keys;
 	while (l->poll(l, a->input.known[peer], &keys)) {
-		/* (its lag: my tick now, less the tick the other game sampled it on, by his own delay) */
-		arena_sync_arrived(&a->sync, (int32_t)(a->tick - 1) - ((int32_t)a->input.known[peer] - (int32_t)l->peer_own));
+		arena_pace_came(&a->pace, a->input.known[peer]);
 		if (arena_input_put(&a->input, peer, a->input.known[peer], keys) != ARENA_PUT_OK) return false;
 	}
 	for (unsigned p = 0; p < a->input.players; ++p) {
@@ -339,9 +340,9 @@ static void note(Arena *a, uint32_t frame) {
  * keys taken (the other's not yet come guessed), what it left noted */
 static bool run_frame(Arena *a) {
 	uint32_t frame = a->input.next;
-	if (a->window && frame >= arena_input_settled(&a->input) && !arena_pair_save(a->pair, a->snap[frame % a->window])) return false;
+	if (a->reach && frame >= arena_input_settled(&a->input) && !arena_pair_save(a->pair, a->snap[frame % a->reach])) return false;
 	uint16_t keys[ARENA_LOOKAHEAD][ARENA_PLAYERS];
-	if (!arena_input_take(&a->input, a->window, keys)) return false;
+	if (!arena_input_take(&a->input, a->reach, keys)) return false;
 	if (a->roll) arena_roll_before(a->roll, frame, (const uint16_t (*)[ARENA_PLAYERS])keys);
 	uint64_t sound = emu_audio_mark();
 	uint64_t t = SDL_GetPerformanceCounter();
@@ -368,7 +369,7 @@ static bool roll_back(Arena *a) {
 	if (from == ARENA_NO_FRAME) return true;
 	arena_input_rewind(&a->input, from);
 	if (from >= until) return true;
-	if (!a->window || from < a->done || !arena_pair_load(a->pair, a->snap[from % a->window])) return false;
+	if (!a->reach || from < a->done || !arena_pair_load(a->pair, a->snap[from % a->reach])) return false;
 	/* (the guess's sound from the first frame run again: what is not yet
 	 * heard cut, and what was heard skipped in the sound run again) */
 	arena_pair_mute(a->pair);
@@ -393,8 +394,9 @@ static void hash_out(Arena *a, uint32_t frame, uint64_t h) {
 		--a->npending;
 	}
 	a->pending[a->npending++] = (Hashed){ frame, h };
-	/* (and the ticks waited on keys so far, of the battle's: a stall's when in the log, issue #1033) */
-	printf("arena: frame %" PRIu32 " hash %016" PRIx64 " (stalls %" PRIu32 " in %" PRIu32 " ticks)\n", frame, h, a->stalls, a->ticks);
+	/* (and the ticks waited on keys so far, of the battle's, those held and my keys' delay: a stall's when in the log, issue #1033) */
+	printf("arena: frame %" PRIu32 " hash %016" PRIx64 " (stalls %" PRIu32 " in %" PRIu32 " ticks, %" PRIu32 " held, my delay %u)\n", frame, h,
+		a->pace.stalls, a->ticks, a->pace.sync.held, a->pace.own);
 	/* (--dev arena's rollback tried compares these: the game's state, without the sound's fields) */
 	if (a->roll_window >= 0) printf("arena: frame %" PRIu32 " the game's hash %016" PRIx64 "\n", frame, h);
 }
@@ -421,17 +423,17 @@ static void over(Arena *a, uint32_t frame, const Ran *r) {
 	a->result = r->result[0];
 	printf("arena: over at frame %" PRIu32 ": result %u and the other's %u (1 won, 2 lost), %" PRIu32 " ticks stalled, %" PRIu32
 		" held, %" PRIu32 " of %" PRIu32 " uneven (%" PRIu32 " after frame %u), %" PRIu32 " hashes agreed, %u cable transfers\n",
-		frame, a->result, r->result[1], a->stalls, a->sync.held, a->uneven, a->ticks, a->settled, SETTLE, a->hashes,
+		frame, a->result, r->result[1], a->pace.stalls, a->pace.sync.held, a->uneven, a->ticks, a->settled, SETTLE, a->hashes,
 		arena_pair_transfers(a->pair));
 	arena_looks_probe_report();
-	printf("arena: window %u, delay %u (my own %u, the other's %u): %" PRIu32 " rollbacks, %" PRIu32 " frames run again, %" PRIu32
+	printf("arena: window %u, %u in need, delay %u (my own %u, the other's %u): %" PRIu32 " rollbacks, %" PRIu32 " frames run again, %" PRIu32
 		" the most at once; a frame of the pair %.2f ms (the worst %.2f), a tick at worst %.2f ms, %" PRIu32 " past a 60th\n",
-		a->window, a->input.delay, a->own, a->link->peer_own, a->rollbacks, a->again,
+		a->window, a->reach, a->input.delay, a->own, a->link->peer_own, a->rollbacks, a->again,
 		a->deepest, a->costed ? a->cost / a->costed : 0, a->worst, a->tick_worst, a->late);
 	int lag = 0;
-	arena_sync_least(&a->sync, &lag);
-	printf("arena: the other's keys' least lag %d ticks, his of mine %d as he last said it%s\n", lag, a->sync.peer_lag,
-		a->sync.peer_known ? "" : " (none said)");
+	arena_sync_lag(&a->pace.sync, &lag);
+	printf("arena: the other's keys' lag %d ticks, his of mine %d as he last said it%s; %u frames of delay lent him at the end, %u asked for\n",
+		lag, a->pace.sync.peer_lag, a->pace.sync.peer_known ? "" : " (none said)", a->pace.lent, a->pace.asked);
 	arena_roll_say(a->roll);
 	/* (what a frame costs here, kept for the window the next challenge asks by) */
 	if (a->costed) arena_window_keep(a->cost / a->costed);
@@ -458,15 +460,6 @@ static void settle(Arena *a) {
 	hashes_in(a);
 }
 
-/* the time sync's notes: mine to the other once a second, his taken
- * (protocol v11; a link without them, the local one, keeps the old rule) */
-static void lag_notes(Arena *a) {
-	ArenaLink *l = a->link;
-	int lag;
-	if (l->poll_lag && l->poll_lag(l, &lag)) arena_sync_peer(&a->sync, lag);
-	if (l->send_lag && a->ticks % ARENA_SYNC_NOTE == 0 && arena_sync_least(&a->sync, &lag)) l->send_lag(l, lag);
-}
-
 /* a hold now would not be seen: my GBA on the Custom screen, or my keys
  * unchanged half a second (issue #167) */
 #define IDLE_TICKS 30
@@ -474,16 +467,20 @@ static bool quiet(const Arena *a) {
 	return a->idle >= IDLE_TICKS || arena_phase(a, a->link->side) == BN6_PHASE_CUSTOM;
 }
 
-/* my clock held this tick, nothing sampled: after a stall, or the leading game's */
-static bool hold(Arena *a) {
-	bool held = a->owed;
-	if (held) arena_sync_shift(&a->sync);
-	else if ((held = arena_sync_hold(&a->sync, quiet(a))))
-		printf("arena: a tick held at frame %" PRIu32 " (%s), the other's keys' lag past %s %d\n", a->input.next,
-			quiet(a) ? "quiet" : "a quiet one waited for too long", a->sync.peer_known ? "his of mine," : "my round trip's,",
-			a->sync.peer_known ? a->sync.peer_lag : (int)arena_sync_target(&a->sync));
-	a->owed = false;
-	return held;
+/* this tick's keys to the frames they are for: one, none on a held tick,
+ * two where a frame of delay is lent (arena_pace.h) */
+static bool send_keys(Arena *a, uint16_t keys) {
+	ArenaLink *l = a->link;
+	uint32_t frame = 0;
+	unsigned n = arena_pace_keys(&a->pace, a->input.next, quiet(a), a->idle, &frame);
+	/* (a 2v2's partner: his stream made from them, his Custom screen's picks among it) */
+	if (n) keys = a->stream ? a->stream(a->stream_context, a, frame, keys) : keys & ARENA_KEYS_MASK;
+	for (; n; --n, ++frame) {
+		/* (below the battle's delay a frame is released on every stream: my own delay's first ticks send none) */
+		if (frame < a->input.delay) continue;
+		if (arena_input_put(&a->input, arena_link_seat(l), frame, keys) != ARENA_PUT_OK || !l->send(l, frame, keys)) return false;
+	}
+	return true;
 }
 
 static ArenaStage tick(Arena *a, uint16_t keys) {
@@ -492,31 +489,16 @@ static ArenaStage tick(Arena *a, uint16_t keys) {
 	++a->ticks;
 	a->idle = (keys & ARENA_KEYS_MASK) == a->last_keys ? a->idle + 1 : 0;
 	a->last_keys = keys & ARENA_KEYS_MASK;
-	lag_notes(a);
-	bool held = hold(a);
-	uint32_t now = a->tick - 1;
-	if (!held && a->tick + a->own < a->input.next + LEAD) {
-		uint32_t frame = (now = a->tick++) + a->own;
-		/* (a 2v2's partner: his stream made from them, his Custom screen's picks among it) */
-		keys = a->stream ? a->stream(a->stream_context, a, frame, keys) : keys & ARENA_KEYS_MASK;
-		/* (below the battle's delay a frame is released on every stream: my own delay's first ticks send none) */
-		if (frame >= a->input.delay &&
-		    (arena_input_put(&a->input, arena_link_seat(l), frame, keys) != ARENA_PUT_OK || !l->send(l, frame, keys)))
-			return fail(a, "my keys could not be sent");
-	}
+	arena_pace_notes(&a->pace, l);
+	if (!send_keys(a, keys)) return fail(a, "my keys could not be sent");
 	if (!take_peer(a)) return fail(a, "the other player's keys came out of order");
 	const char *broken = l->broken(l);
 	if (broken) return fail(a, broken);
 	if (!roll_back(a)) return fail(a, "the cable between the two cores stuck");
 	bool settled = a->input.next >= SETTLE;
 	uint32_t ran = a->input.next;
-	if (a->input.next <= now && !arena_input_ready(&a->input, a->window)) {
-		++a->stalls;
-		++a->waited;
-		a->shaken = a->ticks;
-		a->owed = true;
-	} else a->waited = 0;
-	for (unsigned i = 0; i < CATCH_UP && a->input.next <= now && arena_input_ready(&a->input, a->window); ++i)
+	if (arena_pace_stalls(&a->pace, &a->input)) a->shaken = a->ticks;
+	for (unsigned i = 0; i < CATCH_UP && arena_pace_due(&a->pace, &a->input); ++i)
 		if (!run_frame(a)) return fail(a, "the cable between the two cores stuck");
 	settle(a);
 	if (a->input.next - ran != 1) { ++a->uneven; a->settled += settled; }
@@ -542,7 +524,7 @@ uint16_t arena_bot_keys(const Arena *a, unsigned side, uint32_t tick) {
 	return tick % 120 < 100u + 4 * side ? KEY_B : 0;   /* (the second lets go a little later: one of them wins) */
 }
 
-void arena_rtt(Arena *a, uint32_t ms) { arena_sync_rtt(&a->sync, ms); }
+void arena_rtt(Arena *a, uint32_t ms) { arena_sync_rtt(&a->pace.sync, ms); }
 void arena_rollback(Arena *a, int window) { a->roll_window = window; }
 void arena_window(Arena *a, int window) { a->window_asked = window; }
 void arena_players(Arena *a, unsigned players) { a->players = players; }
@@ -569,10 +551,10 @@ unsigned arena_phase(const Arena *a, unsigned side) {
 
 unsigned arena_result(const Arena *a) { return a->result; }
 bool arena_apart(const Arena *a) { return a->apart; }
-uint32_t arena_waited(const Arena *a) { return a->waited; }
+uint32_t arena_waited(const Arena *a) { return a->pace.waited; }
 
 ArenaLinkState arena_link_state(const Arena *a) {
-	if (a->waited >= ARENA_LINK_STALL) return ARENA_LINK_STALLED;
+	if (a->pace.waited >= ARENA_LINK_STALL) return ARENA_LINK_STALLED;
 	return a->shaken && a->ticks - a->shaken < ARENA_LINK_SHAKY ? ARENA_LINK_ROLLING : ARENA_LINK_STEADY;
 }
 
@@ -595,7 +577,7 @@ unsigned arena_waiting_on(const Arena *a) {
 }
 
 void arena_numbers(const Arena *a, ArenaNumbers *out) {
-	*out = (ArenaNumbers){ a->input.delay, a->window, a->rollbacks, a->deepest, a->stalls, a->done, a->tick_worst };
+	*out = (ArenaNumbers){ a->input.delay, a->window, a->rollbacks, a->deepest, a->pace.stalls, a->done, a->tick_worst, a->pace.sync.held, a->pace.lent, a->pace.asked };
 }
 
 const ArenaReading *arena_reading(const Arena *a) { return a->read ? &a->reading : NULL; }

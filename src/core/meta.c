@@ -578,7 +578,21 @@ static void open_forms(bool tell) {
 	}
 }
 
+/* the setup's Partner row, once a run has won the BtlrCard: its viruses are
+ * the player's in every run after it, and nothing else at a run's end says
+ * so (23 December 2026: a player asked whether they are kept). Whoever has
+ * brought one twice has long found the row */
+static void open_partner(bool tell) {
+	if ((profile.btlr_card & BTLR_CARD_TOLD) || !partner_next(0, 1, false)) return;
+	profile.btlr_card |= BTLR_CARD_TOLD;
+	for (int ai = 1; ai <= PARTNER_FAMILIES; ++ai)
+		if (profile.den[ai].runs > 1) return;
+	if (tell) say("%s", "a virus partner");
+	profile.setup_new |= SETUP_NEW_PARTNER;
+}
+
 void meta_unlocks_unsaid(void) {
+	open_partner(false);
 	open_forms(false);
 	open_folders(false);
 	open_crosses(false);
@@ -662,6 +676,7 @@ void meta_run_over(bool won) {
 	}
 	open_crosses(true);
 	open_forms(true);
+	open_partner(true);
 	earn_marks(won);
 	/* (and MegaMan's colours for what it earned, the top rung's Hazard among
 	 * them: docs/game/looks-earning.md, Earning; he says so at the next start) */

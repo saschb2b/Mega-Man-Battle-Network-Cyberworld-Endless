@@ -145,8 +145,8 @@ class DailyTests(unittest.IsolatedAsyncioTestCase):
             if today["dives"]:
                 break
             await asyncio.sleep(0.02)
-        self.assertEqual({field: today[field] for field in ("trades", "battles_started", "battles_finished", "watched", "dives")},
-                         {"trades": 1, "battles_started": 2, "battles_finished": 1, "watched": 1, "dives": 1})
+        self.assertEqual({field: today[field] for field in ("trades", "battles_started", "battles_finished", "battles_udp", "watched", "dives")},
+                         {"trades": 1, "battles_started": 2, "battles_finished": 1, "battles_udp": 0, "watched": 1, "dives": 1})
         self.assertEqual(today["peak"], 3)
 
     async def test_a_day_is_written_at_its_end_and_as_the_server_stops(self):
@@ -182,7 +182,7 @@ class DailyTests(unittest.IsolatedAsyncioTestCase):
         # nothing personal in the file, nor at /stats
         self.assert_nothing_personal((self.dir / stats.LOG).read_text())
         self.assertEqual(set(days[0]), {"day", "joins", "identities", "peak", "trades", "battles_started",
-                                        "battles_finished", "watched", "dives", "transfers_held", "transfers_taken",
+                                        "battles_finished", "battles_udp", "watched", "dives", "transfers_held", "transfers_taken",
                                         "sync_pulls", "sync_pushes", "sync_slots", "dives_flagged",
                                         "versions"})
 
