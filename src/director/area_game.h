@@ -23,6 +23,14 @@ void area_game_battle_over(void);
 /* The battle under way as the run log names it, NULL where the game
  * didn't start it */
 const char *area_game_battle(void);
+/* The things of the game an A works on, for A's reach (talk_reach.h):
+ * where the i-th stands in the world, and its ring; 0 where there is none */
+#define AREA_GAME_TALKS 2
+int area_game_talk(int i, int *x, int *y);
+/* Whether a scene of the game's runs: MegaMan and the pad are BN6's */
+bool area_game_scene(void);
+/* The key the game asks MegaMan for next, in kitchen_asks' order; -1 none */
+int area_game_asks(void);
 void area_game_describe(FILE *f);
 
 #endif

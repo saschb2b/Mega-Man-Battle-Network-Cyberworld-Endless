@@ -3,7 +3,7 @@ type: Design
 title: "The structure"
 description: "The progression structure: depth decides difficulty, the short and endless nets, per-act HP and damage targets, how battles, BN5's records, areas and guardians are chosen, the battle floor, growth, risk the player chooses, the Cybeast, later cycles."
 tags: [game, progression]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:33:31Z }
 ---
 
 # The structure
@@ -39,7 +39,7 @@ personal Endless run, [later cycles](#later-cycles) change its battles.
 | Layer | Battles | Services |
 | --- | --- | --- |
 | First | The easier half of the act's band (the run's first layer: its first two battles) | Mystery Data; a Net Dealer from act 2 on (a shop at 50% on the run's first layer) |
-| Second | The full band; a marked Server challenge may appear | Net Dealer and Recovery Mr. Prog, always |
+| Second | The full band; a marked Server challenge may appear | Net Dealer and Recovery Mr. Prog, always (in Green [his vegetables](../field-games.md#greens-kitchen) in place of his patch) |
 | Third | The full band | Heal and Net Dealer before the arena, then the guardian |
 
 The guardian leaves its reward (see [Growth](#growth)). A trip to

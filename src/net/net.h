@@ -289,7 +289,7 @@ extern bool layer_make_dark;
  * the caller knows whether it is one) */
 enum {
 	HOLDS_DEALER = 1u << 0, HOLDS_HEAL = 1u << 1, HOLDS_TRADER = 1u << 2, HOLDS_PROGRAMS = 1u << 3,
-	HOLDS_BUGTRADER = 1u << 4, HOLDS_SERVER = 1u << 5, HOLDS_DUEL = 1u << 6,
+	HOLDS_BUGTRADER = 1u << 4, HOLDS_SERVER = 1u << 5, HOLDS_DUEL = 1u << 6, HOLDS_KITCHEN = 1u << 7,
 	HOLDS_GATE = 1u << 8, HOLDS_GUARDIAN = 1u << 9, HOLDS_TOURNEY = 1u << 10, HOLDS_RELAY = 1u << 11
 };
 unsigned layer_holds(uint32_t seed, int depth, int biome, int kind);

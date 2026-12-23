@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "How many bodies a map can hold",
+  "result": "On layer 29 with fifteen NPCs the list at 0x020081D0 has all 32 places taken, thirty of them by the NPCs with two bodies each, and none by a vegetable or a lookout, whose handlers run after theirs. A in front of the vegetable did nothing and MegaMan walked through the lookout. With the add routine (0x080037AC) returning at once for bodies more than 48 units and their radius from MegaMan, both answer.",
+  "meaning": "The list drops whatever comes after its 32nd entry and says nothing. Only MegaMan's surroundings matter to it, so far bodies can stay out.",
+  "link": "../rom/field-games.md"
+}

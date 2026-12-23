@@ -27,6 +27,7 @@
 #include "bn6_map.h"
 #include "bytes.h"
 #include "emu.h"
+#include "map_bodies.h"
 #include "mapslot.h"
 #include "npc_sprite.h"
 #include "rom.h"
@@ -121,7 +122,10 @@ void npc_reach(bool wide) {
 	}
 }
 
-void npc_reach_install(void) { npc_reach(true); }
+void npc_reach_install(void) {
+	npc_reach(true);
+	map_bodies_install();
+}
 
 void npc_probe(int face, int *dx, int *dy) {
 	uint32_t o = (BN6_TALK_PROBES & 0x1FFFFFF) + (uint32_t)(face & 7) * 24;

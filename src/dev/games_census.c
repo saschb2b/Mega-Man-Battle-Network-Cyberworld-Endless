@@ -19,8 +19,9 @@
 #define DRAWN 6   /* layers drawn for each game */
 
 /* A game's layers: how many, by the pieces placed, the panels of the way
- * and those under a piece's eyes, the least panels between two pieces */
-typedef struct { int layers, by_pieces[GAME_SPOTS + 1], way, held, apart[32], pieces, off, cut; } Tally;
+ * and those under a piece's eyes, the least panels between two pieces;
+ * and the layers of its areas that have none of it */
+typedef struct { int layers, by_pieces[GAME_SPOTS + 1], way, held, apart[32], pieces, off, cut, without; } Tally;
 static Tally tallies[GAME_KINDS][2];   /* (on the way, on a risked layer) */
 static int drawn[GAME_KINDS];
 
@@ -95,8 +96,8 @@ static void left(const LayerGame *made, int side) {
 
 static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
 	run_new(seed);
-	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : biome_for_depth(depth);
-	if (!layer_game(depth, biome, side)) return;
+	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : biome_for_depth(depth), game = layer_game(depth, biome, side);
+	if (!game) return;
 	run.depth = depth;
 	run.biome = biome;
 	run.side_kind = side;
@@ -106,6 +107,7 @@ static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
 	netmap_kit(tiles, &kit);
 	layer_generate(layer_seed, depth, biome, side, &kit);
 	LayerGame made = layer.game;
+	tallies[game][side != LAYER_NORMAL].without += !made.kind;
 	if (!netmap_build_layer(tiles, layer_seed)) { fprintf(out, "seed %08x depth %d: no map\n", (unsigned)seed, depth); return; }
 	left(&made, side);
 	count(out, seed, depth, side);
@@ -128,7 +130,7 @@ int games_census_run(const char *dir, int runs) {
 		for (int side = 0; side < 2; ++side) {
 			const Tally *t = &tallies[k][side];
 			if (!t->layers) continue;
-			fprintf(out, "%s%s: %d layers, of the way held %.1f%%; pieces", layer_game_name(k), side ? ", risked" : "", t->layers, t->way ? 100.0 * t->held / t->way : 0);
+			fprintf(out, "%s%s: %d layers, %d without; of the way held %.1f%%; pieces", layer_game_name(k), side ? ", risked" : "", t->layers, t->without, t->way ? 100.0 * t->held / t->way : 0);
 			for (int n = 0; n <= GAME_SPOTS; ++n) if (t->by_pieces[n]) fprintf(out, " %d:%d", n, t->by_pieces[n]);
 			fprintf(out, "; least apart");
 			for (int d = 0; d < 32; ++d) if (t->apart[d]) fprintf(out, " %d:%d", d, t->apart[d]);

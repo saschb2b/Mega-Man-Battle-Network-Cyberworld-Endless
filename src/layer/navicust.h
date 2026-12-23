@@ -89,6 +89,11 @@ bool navicust_pack(const NaviShape *shapes, int n, int w, int h);
 void navicust_set_spins(unsigned mask);
 /* ... and the Spins set so (navicust_words.c, what turns) */
 unsigned navicust_spins(void);
+/* The programs whose compression codes the profile knows, a bit each (1-47):
+ * they are compressed from a run's start (director_board.c codes_bring), so
+ * the drafts fit them by the smaller shape, those on the board and those
+ * offered alike. None until set. */
+void navicust_set_codes(uint64_t programs);
 /* The older Net's program (docs/game/navicust.md, 11): SoulT+1, program 48,
  * which BN5's ROM brings (xprograms.h). In the pool only while `held`: the
  * run holds a Soul as its layer is made, or the layer's guardian gives
@@ -131,6 +136,21 @@ const char *navicust_bug_cause(const uint8_t grid[NAVICUST_GRID * NAVICUST_GRID]
  * playtester's Guardian Data program fitted only after he moved two, and
  * nothing had said so.) */
 bool navicust_fits_free(const uint8_t grid[NAVICUST_GRID * NAVICUST_GRID], const NaviPart *parts, int n, const NaviShape *shape, int w, int h);
+/* A board as BN6 keeps it: its grid, a cell its program's index in `parts` +
+ * 1, and its size in cells. */
+typedef struct { uint8_t *grid; const NaviPart *parts; int n, w, h; } NaviBoard;
+/* Where a program stands on it: the grid's cell under its shape's middle,
+ * and its quarter turns (BN6's placed entry, +3 to +5). */
+typedef struct { int col, row, turns; } NaviSpot;
+/* The program at index `slot`, standing at `at`, given its compressed shape
+ * `small`: the cells it loses go off the grid where it stands. A program
+ * part whose cells on the command line all go is moved to the nearest place
+ * where it is on it and breaks no rule; false where there is none, and the
+ * grid as it was (BN6 clears a program's cells by its index as it is picked
+ * up, so it is compressed once set again). */
+bool navicust_shrink(const NaviBoard *b, int slot, const NaviShape *small, NaviSpot *at);
+/* The blocks of a shape. */
+int navicust_blocks(const NaviShape *s);
 /* Colour `c`'s name (1-6: white, yellow, pink, red, blue, green), "" for
  * none. */
 const char *navicust_color_name(int c);

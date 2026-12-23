@@ -1,0 +1,8 @@
+{
+  "name": "BN6's NaviCust compression, sold on a layer",
+  "state": "works",
+  "now": "The NaviCust vendor sets BN6's own compressed flags for a program MegaMan has, for BugFrags, and a program on the board gets its smaller shape where it stands (src/director/workshop.c, navicust_shrink in src/layer/navicust.c). BN6's NaviCust screen draws the result, its RUN finds no bug, and it picks the program up and sets it as its own. The placed list is read past the slots BN6 leaves empty. Seven scenarios play it (tests/scenarios/programs_workshop.py).",
+  "left": "Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one.",
+  "updated": "2026-12-23",
+  "link": "../rom/navicust.md"
+}

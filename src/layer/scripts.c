@@ -2,7 +2,8 @@
  * of (a question, a choice, a flag, a jump, a chip given and its "got"),
  * on the text archives of text.c, and the speaker marks the chat box draws.
  * The chats themselves: service_words.c (the services), reward_words.c (the
- * rewards, gates and gifts), lock_words.c (the set pieces' locks). */
+ * rewards, gates and gifts), lock_words.c (the set pieces' locks),
+ * vendor_words.c (the NaviCust vendor). */
 #include "scripts.h"
 
 #include <stdio.h>

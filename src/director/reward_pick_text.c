@@ -11,7 +11,7 @@
 
 const char *reward_pick_title(int kind) {
 	static const char *const titles[PICK_KINDS] = {
-		"PROGRAM DATA", "CHIP VAULT", "CHIP ORDER", "MEGACHIP VAULT", "SERVER DATA", "GLITCH DATA", "DIVE GIFT", "SYNCHRO DATA", "FRIEND DATA",
+		"PROGRAM DATA", "CHIP VAULT", "CHIP ORDER", "MEGACHIP VAULT", "SERVER DATA", "GLITCH DATA", "DIVE GIFT", "WORKSHOP", "SYNCHRO DATA", "FRIEND DATA",
 	};
 	return kind >= 0 && kind < PICK_KINDS ? titles[kind] : "";
 }
@@ -45,6 +45,16 @@ void reward_pick_hp_info(char *out, size_t n, int gain, int max_hp) {
 }
 
 void reward_pick_skip_info(char *out, size_t n, int frags) { snprintf(out, n, "The data breaks into %d BugFrags.", frags); }
+
+const char *reward_pick_purse(void) { return "BUGFRAGS"; }
+const char *reward_pick_blocks(void) { return "BLOCKS"; }
+const char *reward_pick_compress(void) { return "COMPRESS"; }
+const char *reward_pick_working(void) { return "Compressing..."; }
+
+void reward_pick_room_for(char *out, size_t n, const char *program) {
+	if (program) snprintf(out, n, "Makes room for %s.", program);
+	else snprintf(out, n, "Makes it fit the board.");
+}
 
 const char *reward_pick_skip_name(void) { return "BugFrags"; }
 
