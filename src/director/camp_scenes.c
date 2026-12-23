@@ -10,17 +10,13 @@
 #include "camp_words.h"
 #include "xpeople.h"
 
-/* Lan's room, his bed beside its window: the camera on it, on him at the
- * window, and at his PC */
-enum { BED_X = 2, BED_Y = 46, BY_WINDOW_X = 22, BY_WINDOW_Y = 22, BY_PC_X = -9, BY_PC_Y = 15 };
-
 /* MegaMan's Buster drawing one breath of its charge */
 #define A_CHARGE { CB_SOUND, BN6_SOUND_BUSTER_CHARGE }, { CB_WAIT, 38 }
 
 static const CampBeat opening[] = {
 	/* four in the morning: a city asleep, and someone still at his keys */
 	{ CB_ROOM, 3 },
-	{ CB_CAST, DAD, DESK_X, DESK_Y }, { CB_TURN, DAD, WALL },
+	AT_HIS_DESK,
 	{ CB_CAST, WOMAN, WITH_HIM_X, WITH_HIM_Y }, { CB_TURN, WOMAN, WALL },
 	{ CB_CAST, MAN, AT_IT_X, AT_IT_Y }, { CB_TURN, MAN, WALL },
 	{ CB_CAST, CLERK, GLOBE_X, GLOBE_Y }, { CB_TURN, CLERK, WALL },

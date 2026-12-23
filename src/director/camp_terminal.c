@@ -101,11 +101,12 @@ static void pair(int t) {
 /* ---- what he was at that night ---- */
 
 /* A new helper, and he tells it what it's to do: in whole sentences, as one
- * would a person. It nods at each; the third has no end. A letter every KEY
- * frames, a moment more between two words */
+ * would a person. It nods at each; the third has no end, till he writes it
+ * much later. A letter every KEY frames, a moment more between two words */
 enum { KEY = 4, WORD = 4, FIRST_KEY = 14, HOP = 14 };
-static const int says[] = { READ_WATCH, READ_BRING, READ_THIRD };
-enum { SENTENCES = sizeof says / sizeof *says, GOES = SENTENCES + 1 };   /* CB_ROWS': one is typed, and then it goes */
+static const int says[] = { READ_WATCH, READ_BRING, READ_THIRD, READ_REST };
+enum { SENTENCES = sizeof says / sizeof *says - 1 };
+_Static_assert(TYPED_GOES == SENTENCES + 1, "It goes once they are typed");
 
 static int key_takes(char c) { return KEY + (c == ' ' || c == '|' ? WORD : 0); }
 static int typed(const char *s, int t) {
@@ -114,11 +115,15 @@ static int typed(const char *s, int t) {
 	return n;
 }
 
-static bool types(void) { return camp.page == PAGE_TYPED && camp.rows >= 1 && camp.rows <= SENTENCES; }
-static const char *sentence(void) { return camp_word(says[camp.rows - 1]); }
+/* Which of those he is at, less than none where he isn't */
+static int types(void) {
+	int k = camp.rows == TYPED_REST ? SENTENCES : camp.rows <= SENTENCES ? camp.rows - 1 : -1;
+	return camp.page == PAGE_TYPED ? k : -1;
+}
+static const char *sentence(void) { return camp_word(says[types()]); }
 
 bool camp_typed_key(void) {
-	if (!types()) return false;
+	if (types() < 0) return false;
 	int n = typed(sentence(), camp.row_t);
 	return n && n != typed(sentence(), camp.row_t - 1) && !strchr(" |", sentence()[n - 1]);
 }
@@ -134,15 +139,22 @@ static int since(void) {
  * writes in, down beside his last word, where it looks for more; and on
  * out of the page */
 enum { NODS_AFTER = 10, STAYS = 60, WAKES = 24, LOOKS_AT = 7, LOOKS = 76, FRAME_X = 15, FRAME_Y = 21, FRAME = 18, BOX_Y = 42 };
-static const struct { int16_t x, y; } way[] = {
+static const SDL_Point way[] = {
 	{ FRAME_X + FRAME / 2, FRAME_Y + FRAME / 2 }, { 45, BOX_Y - 3 }, { 65, BOX_Y - 3 }, { 85, BOX_Y - 3 }, { 105, BOX_Y - 3 }, { 125, BOX_Y - 3 }, { 145, BOX_Y - 3 },
 	{ 164, 77 }, { 184, 77 }, { 204, 77 }, { 224, 77 }, { 244, 77 }, { 264, 77 },
 };
 enum { STEPS = sizeof way / sizeof *way - 1 };
 
+/* `k` frames into its hop from `a` to `b`: a little off the ground, and
+ * down as one falls or up as one jumps */
+static SDL_Point hop(SDL_Point a, SDL_Point b, int k) {
+	int falls = b.y > a.y ? k * k : 2 * HOP * k - k * k;
+	return (SDL_Point){ a.x + (b.x - a.x) * k / HOP, a.y + (b.y - a.y) * falls / (HOP * HOP) - k * (HOP - k) / 6 };
+}
+
 /* `t` frames after it has been told all it waits for; true as a hop begins */
 static bool goes(int t, SDL_Point *at) {
-	*at = (SDL_Point){ way[0].x, way[0].y };
+	*at = way[0];
 	if ((t -= STAYS + WAKES) < 0) return false;
 	int looks = t - LOOKS_AT * HOP;
 	if (looks >= 0 && looks < LOOKS) {
@@ -153,32 +165,54 @@ static bool goes(int t, SDL_Point *at) {
 	}
 	if (looks >= LOOKS) t -= LOOKS;
 	int n = t / HOP, k = t % HOP;
-	if (n >= STEPS) { *at = (SDL_Point){ way[STEPS].x, way[STEPS].y }; return false; }
-	at->x = way[n].x + (way[n + 1].x - way[n].x) * k / HOP;
-	at->y = way[n].y + (way[n + 1].y - way[n].y) * k * k / (HOP * HOP) - k * (HOP - k) / 6;
-	return !k;
+	*at = n < STEPS ? hop(way[n], way[n + 1], k) : way[STEPS];
+	return n < STEPS && !k;
 }
 
-bool camp_typed_gone(void) { return camp.rows == GOES && camp.row_t >= STAYS + WAKES + LOOKS + STEPS * HOP; }
+/* ... and as it comes, once he has written the end of it: from where it
+ * went, to that and a look at it, and home over the box */
+static const SDL_Point back[] = {
+	{ 264, 77 }, { 245, 77 }, { 226, 77 }, { 205, BOX_Y - 3 }, { 185, BOX_Y - 3 }, { 165, BOX_Y - 3 }, { 145, BOX_Y - 3 }, { 125, BOX_Y - 3 }, { 105, BOX_Y - 3 },
+	{ 85, BOX_Y - 3 }, { 65, BOX_Y - 3 }, { 45, BOX_Y - 3 }, { FRAME_X + FRAME / 2, FRAME_Y + FRAME / 2 },
+};
+enum { READS_AT = 2, READS = 70, HOPS = sizeof back / sizeof *back - 1 };
+static bool comes(int t, SDL_Point *at) {
+	int reads = t - READS_AT * HOP;
+	if (reads >= 0 && reads < READS) {
+		*at = (SDL_Point){ back[READS_AT].x - (reads > 14 && reads < 54 ? 3 : 0), back[READS_AT].y };
+		return false;
+	}
+	if (reads >= READS) t -= READS;
+	int n = t / HOP, k = t % HOP;
+	*at = n < HOPS ? hop(back[n], back[n + 1], k) : back[HOPS];
+	return n < HOPS && !k;
+}
 
-static bool nods(void) { return types() && camp.rows < SENTENCES && since() >= NODS_AFTER && since() < NODS_AFTER + HOP; }
+bool camp_typed_gone(void) {
+	return (camp.rows == TYPED_GOES && camp.row_t >= STAYS + WAKES + LOOKS + STEPS * HOP) || (camp.rows == TYPED_BACK && camp.row_t >= READS + HOPS * HOP);
+}
+
+static bool nods(void) { return types() >= 0 && types() < SENTENCES - 1 && since() >= NODS_AFTER && since() < NODS_AFTER + HOP; }
 
 bool camp_typed_step(void) {
 	SDL_Point at;
-	return (nods() && since() == NODS_AFTER) || (camp.page == PAGE_TYPED && camp.rows == GOES && goes(camp.row_t, &at));
+	if (camp.page != PAGE_TYPED) return false;
+	return (nods() && since() == NODS_AFTER) || (camp.rows == TYPED_GOES && goes(camp.row_t, &at)) || (camp.rows == TYPED_BACK && comes(camp.row_t, &at));
 }
 
-/* Itself, in its frame until it leaves it. It breathes, quicker as it
- * thinks. */
+/* Itself, in its frame until it leaves it: dark from then on, till it's
+ * back. It breathes, quicker as it thinks. */
 static void helper(bool thinks) {
-	SDL_Point at = { way[0].x, way[0].y };
+	SDL_Point at = way[0];
 	SDL_Rect in = look_slot(P.core_x + FRAME_X, P.core_y + FRAME_Y, FRAME, FRAME);
 	fill_rect(in.x, in.y, in.w, in.h, LOOK_NAVY_LO);   /* (dark, so that it's the light that shows) */
+	if (camp.rows == TYPED_LEFT || camp.rows == TYPED_REST) return;
 	int beat = thinks ? 48 : 128, k = camp.page_t % beat, lit = 150 + 106 * camp_ease(k < beat / 2 ? k : beat - k, beat / 2) / 256;
-	if (camp.rows == GOES) goes(camp.row_t, &at);
+	if (camp.rows == TYPED_GOES) goes(camp.row_t, &at);
+	else if (camp.rows == TYPED_BACK) comes(camp.row_t, &at);
 	else if (nods()) { int up = since() - NODS_AFTER; at.y -= up * (HOP - up) / 9; }
 	bool out = at.x != way[0].x;
-	if (camp.rows == GOES && camp.row_t >= STAYS) lit = 256;
+	if (out || (camp.rows == TYPED_GOES && camp.row_t >= STAYS)) lit = 256;
 	gfx_clip(out ? &(SDL_Rect){ P.core_x, P.core_y, CORE_W, CORE_H } : &in);
 	small_light(P.core_x + at.x, P.core_y + at.y, lit);
 	gfx_clip(NULL);
@@ -188,9 +222,10 @@ static void helper(bool thinks) {
 static SDL_Point written(int x, int y) {
 	char line[40];
 	size_t n = 0;
-	for (int k = 0; k < camp.rows && k < SENTENCES; ++k) {
+	int there = camp.rows >= TYPED_REST ? SENTENCES + 1 : camp.rows < SENTENCES ? camp.rows : SENTENCES;
+	for (int k = 0; k < there; ++k) {
 		const char *s = camp_word(says[k]);
-		int len = k == camp.rows - 1 ? typed(s, camp.row_t) : (int)strlen(s);
+		int len = k == types() ? typed(s, camp.row_t) : (int)strlen(s);
 		if (s[len] == '|') ++len;   /* (a full line's mark stands on the next, not on the box's edge) */
 		for (int i = 0; i < len && n + 1 < sizeof line; ++i) {
 			if (s[i] != '|') { line[n++] = s[i]; continue; }
@@ -205,6 +240,19 @@ static SDL_Point written(int x, int y) {
 	return (SDL_Point){ x + look_text_width(line) + (n ? 1 : 0), y };
 }
 
+/* What it says it is at */
+static int is_at(void) {
+	switch (camp.rows) {
+	case SENTENCES: return READ_THINKS;   /* (it takes it for the end before it is) */
+	case SENTENCES - 1: return since() > NODS_AFTER + HOP ? READ_THINKS : READ_LISTENS;
+	case TYPED_GOES: return camp.row_t < STAYS ? READ_THINKS : READ_STARTS;
+	case TYPED_LEFT: return READ_STARTS;
+	case TYPED_REST: return since() > NODS_AFTER ? READ_THINKS : READ_LISTENS;
+	case TYPED_BACK: return camp_typed_gone() ? READ_DONE : READ_THINKS;
+	default: return READ_LISTENS;
+	}
+}
+
 /* The page: who it is (its name's field has nothing in it), what it is at,
  * and what he tells it */
 static void new_one(void) {
@@ -213,23 +261,23 @@ static void new_one(void) {
 	int x = P.core_x, y = P.core_y + FRAME_Y + 3, right = f.x + f.w - 4;
 	look_text(x + NAME_X, y, camp_word(READ_NAME_OF), LOOK_GOLD, LOOK_NAVY_LO, TEXT_LEFT);
 	look_slot(x + FIELD_X, y - 2, FIELD_W, FIELD_H);
-	bool thinks = camp.rows == SENTENCES || (camp.rows == SENTENCES - 1 && since() > NODS_AFTER + HOP) || (camp.rows == GOES && camp.row_t < STAYS);
-	if (thinks) {
+	int at = is_at();
+	const char *word = camp_word(at);
+	if (at == READ_THINKS) {
 		char dots[24];
-		const char *word = camp_word(READ_THINKS);
 		snprintf(dots, sizeof dots, "%s%.*s", word, camp.page_t / BLINK % 4, "...");
 		look_text(right - look_text_width(word) - look_text_width("..."), y, dots, LOOK_GOLD, LOOK_NAVY_LO, TEXT_LEFT);
-	} else look_text(right, y, camp_word(camp.rows == GOES ? READ_STARTS : READ_LISTENS), camp.rows == GOES ? LOOK_GOLD : LOOK_EDGE_HI, LOOK_NAVY_LO, TEXT_RIGHT);
+	} else look_text(right, y, word, at == READ_LISTENS ? LOOK_EDGE_HI : LOOK_GOLD, LOOK_NAVY_LO, TEXT_RIGHT);
 
 	SDL_Rect box = { f.x + 3, P.core_y + BOX_Y, f.w - 6, f.y + f.h - 3 - (P.core_y + BOX_Y) };
 	fill_rect(box.x, box.y, box.w, box.h, LOOK_EDGE_HI);
 	fill_rect(box.x + 1, box.y + 1, box.w - 2, box.h - 2, LOOK_NAVY_LO);
 	SDL_Point next = written(box.x + 5, box.y + 2);
 	if (!camp.rows) look_text(next.x + 8, next.y, camp_word(READ_TELL), LOOK_DIM, LOOK_NAVY, TEXT_LEFT);
-	/* (lit as long as he types, as any is) */
-	bool busy = types() && since() < KEY;
-	if (busy || camp.page_t / BLINK % 2 == 0) fill_rect(next.x + 1, next.y + 1, 5, 10, LOOK_GOLD);
-	helper(thinks);
+	/* (lit as long as he types, as any is; and gone once there is nothing left to say) */
+	bool busy = types() >= 0 && since() < KEY;
+	if (at != READ_DONE && (busy || camp.page_t / BLINK % 2 == 0)) fill_rect(next.x + 1, next.y + 1, 5, 10, LOOK_GOLD);
+	helper(at == READ_THINKS);
 }
 
 /* 0 to 255 and back, `in` frames at each end of `len` */

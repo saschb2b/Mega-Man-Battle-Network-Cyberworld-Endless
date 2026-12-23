@@ -36,10 +36,14 @@ enum { AT_IT_X = 24, AT_IT_Y = 12, KEYS_X = -20, KEYS_Y = 14, HIS_KEYS_X = 5, HI
 	{ CB_CAST, MAN, AT_IT_X, AT_IT_Y }, { CB_TURN, MAN, WALL }, \
 	{ CB_CAST, WOMAN, KEYS_X, KEYS_Y }, { CB_TURN, WOMAN, WALL }, \
 	{ CB_CAST, CLERK, GLOBE_X, GLOBE_Y }, { CB_TURN, CLERK, WALL }
-#define AT_HIS_DESK  { CB_CAST, DAD, DESK_X, DESK_Y }, { CB_TURN, DAD, WALL }
+#define AT_HIS_DESK  { CB_CAST, DAD, DESK_X, DESK_Y }, { CB_TURN, DAD, WALL }, { CB_LAMP, CAMP_NOW }
 #define BEHIND_THEM  { CB_CAST, DAD, NEAR_X, NEAR_Y }, { CB_TURN, DAD, WALL }
 #define HE_COMES     { CB_RUN, DAD, ROUND_X, ROUND_Y }, { CB_ON, DAD, NEAR_X, NEAR_Y }, { CB_SOUND, BN6_SOUND_STEPS }
 #define TO_HIS_PHONE TO_DESK, { CB_WAIT, 60 }, { CB_SETTLE, CORNER_X, CORNER_Y }, { CB_THERE }, { CB_TURN, DAD, OUT }
+
+/* Lan's room, his bed beside its window: the camera on it, on him at the
+ * window, and at his PC */
+enum { BED_X = 2, BED_Y = 46, BY_WINDOW_X = 22, BY_WINDOW_Y = 22, BY_PC_X = -9, BY_PC_Y = 15 };
 
 /* His stand, between the globe and the sofas, in the picture with the
  * display; where he steps off it, and where Dr. Hikari waits for him. Its

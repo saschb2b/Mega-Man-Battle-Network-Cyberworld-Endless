@@ -18,6 +18,8 @@ const char home_rebuild_words[] = "@M Lan... The Net's rebuilding.|@L Then we di
 
 const char *home_words(const char *beaten, int ways, bool sealed, bool route) {
 	static char words[400];
+	/* (whoever went ahead by the exit pad has passed here, and the lab is next) */
+	if (camp_story_door()) return "@M ...It's not here,Lan.|@L Then where'd it go?";
 	const char *who = beaten ? beaten : "The guardian";
 	int act = (run.depth - 1) % CYCLE_LAYERS / 3;   /* (acts cleared in this cycle, the Nest's 0) */
 	if (act == 0)

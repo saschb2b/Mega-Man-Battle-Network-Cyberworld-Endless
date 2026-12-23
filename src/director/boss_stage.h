@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "foes.h"
+#include "guardian_objs.h"
 
 enum {
 	ARENA_OFF, ARENA_SEAL, ARENA_TITLE, ARENA_AFTER, ARENA_FALL, ARENA_DROP, ARENA_OPEN
@@ -50,5 +51,23 @@ void ambush_picture(uint32_t *pixels);
 void ambush_draw(int chat_top, int bar);
 void ambush_title(int depth);
 const char *ambush_words(bool final, const char *host);
+
+/* Whoever came up (boss_caller.c; docs/game/unknown-caller.md, The last
+ * fight), on the layer they stand on: the same stage again, its guardian's
+ * body and battle, and nobody in it. Told at the layer's making whether that
+ * is this one; the words over the body before the battle, begun; the light
+ * left after it, all it does and says (true once it has gone on); and
+ * MegaMan deleted by it. `caller_lean`: how far the camera goes from the
+ * guardian's place towards MegaMan's, `apart` from it. */
+void caller_begin(const GuardianStage *g);
+bool caller_speak(void);
+bool caller_farewell(void);
+void caller_lost(void);
+int caller_lean(int apart);
+void caller_stage(int phase, int t);
+void caller_describe(FILE *f);
+void caller_picture(uint32_t *pixels);
+/* Whether the voice has the small light for a face by now */
+bool caller_face(void);
 
 #endif

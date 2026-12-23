@@ -101,7 +101,14 @@ bool camp_story_start(void) {
 	/* (an ending quit halfway: the run it ended is over and kept, so it is
 	 * told here, before the next) */
 	if (profile.story_now == CAMP_ENDING && !told(CAMP_ENDING)) return camp_begin(CAMP_ENDING, CAMP_TO_ROOM, CAMP_AT_ONCE);
-	return !told(CAMP_OPENING) && camp_begin(CAMP_OPENING, CAMP_TO_ROOM, CAMP_AT_ONCE);
+	if (!told(CAMP_OPENING)) return camp_begin(CAMP_OPENING, CAMP_TO_ROOM, CAMP_AT_ONCE);
+	return told(CAMP_RISES) && !told(CAMP_STOPPED) && profile.story_dive != run.seed && camp_begin(CAMP_STOPPED, CAMP_TO_ROOM, CAMP_AT_ONCE);
+}
+
+/* Whether whoever waits down there has come up again since the last dive:
+ * not on the one that began with it standing there */
+static bool comes_closer(void) {
+	return told(CAMP_STOPPED) && !camp_story_noted(NOTE_MET) && profile.story_dive != run.seed && story_stands_on() > FIRST_ACT && story_closer() < STORY_ACTS_CLOSER;
 }
 
 int camp_story_call(void) {
@@ -110,11 +117,19 @@ int camp_story_call(void) {
 	 * looks back on that night) */
 	if (!told(CAMP_OPENING)) return profile.seen_intro ? TOWN_CALL_NONE : TOWN_CALL_MORNING;
 	if (told(VOICE) && told(CAMP_ALBUM) && !camp_story_noted(NOTE_SAID_SO)) return TOWN_CALL_SCARED;
+	if (comes_closer()) {
+		story_comes_closer();
+		profile.story_dive = run.seed;
+		profile_save();
+		return TOWN_CALL_CLOSER;
+	}
 	if (run.mode != RUN_ENDLESS) return TOWN_CALL_NONE;
 	/* (whoever has heard him wait down there knows whose voice it is) */
 	if (told(CAMP_ENDING) && !told(CAMP_CALLING) && !other_home() && !(profile.story & DEEPER_HEARD)) return TOWN_CALL_DEEPER;
 	return !other_waits() ? TOWN_CALL_NONE : told(CALLED) ? TOWN_CALL_WAITS : TOWN_CALL_SOMEONE;
 }
+
+bool camp_story_more_to_say(void) { return run_beast_start() && !(profile.beast & BEAST_TAUGHT); }
 
 void camp_story_called(int call) {
 	if (call == TOWN_CALL_SCARED) camp_story_note(NOTE_SAID_SO);
@@ -155,6 +170,8 @@ static int friend_due(void) {
 	return CAMP_NONE;
 }
 
+bool camp_story_door(void) { return on() && camp_story_noted(NOTE_MET) && !told(CAMP_DOOR); }
+
 /* The next scene of the story this homecoming has the hour for: the other
  * MegaMan's first evening at the lab before anything else, then Lan at his
  * window for whoever has been past that evening without it. The first
@@ -164,6 +181,7 @@ static int friend_due(void) {
  * ended has no first way home any more. */
 static int story_due(void) {
 	int hour = home_hour();
+	if (camp_story_door()) return CAMP_DOOR;
 	if (other_home() && !told(CAMP_HE_IS_HOME)) return CAMP_HE_IS_HOME;
 	if (hour == HOME_EVENING && !told(CAMP_WINDOW) && (told(CAMP_LATE) || told(CAMP_LAST_NIGHT) || knows_him())) return CAMP_WINDOW;
 	if (!its_place() || other_home()) return CAMP_NONE;
@@ -220,6 +238,7 @@ static int fall_scene(void) {
 	if (!on() || !told(CAMP_OPENING)) return CAMP_NONE;
 	if (!told(CAMP_ENDING) && !told(CAMP_FELL) && its_place() && !other_home()) return CAMP_FELL;
 	if (run.mode == RUN_ENDLESS && knows_him() && !other_home() && !told(CAMP_CALLING)) return CAMP_CALLING;
+	if (camp_story_door()) return CAMP_DOOR;
 	return run.depth <= FIRST_ACT ? later_due() : CAMP_NONE;
 }
 
@@ -255,5 +274,6 @@ void camp_describe(FILE *f) {
 		profile.story_now, profile.story_count, town_call, camp.morning, camp.scene);
 	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp_count_shown(),
 		camp.chat ? camp.line : -1, camp.black, camp.past ? "yes" : "no", !camp.result ? "none" : camp.runs_on ? "runs-on" : "up", shots[camp.shot]);
-	if (camp_playing() && camp.scene == CAMP_RISES) fprintf(f, "campdeep %d\n", camp_deep_shown());
+	if (camp_playing() && (camp.scene == CAMP_RISES || camp.scene == CAMP_DOOR)) fprintf(f, "campdeep %d\n", camp_deep_shown());
+	if (camp_playing() && camp.scene == CAMP_DOOR) fprintf(f, "campholds %d\ncamplamp %s\n", camp_door_holds(), camp.lamp.to ? "on" : "off");
 }

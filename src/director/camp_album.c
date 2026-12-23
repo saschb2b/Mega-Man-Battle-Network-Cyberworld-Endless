@@ -15,8 +15,9 @@
 #include "net_picture.h"
 #include "rom.h"
 
-enum { ACROSS = 5, DOWN = 4, PLACES = ACROSS * DOWN, AREAS = PLACES - 1, GREY = AREAS };
-enum { PAGE_W = 44, PAGE_H = 36, SMALL_W = 18, SMALL_H = 9 };      /* a page as large as the picture has it, its edge with it, and on the wall */
+enum { ACROSS = 5, DOWN = 4, PLACES = ACROSS * DOWN, AREAS = CAMP_PAGES, GREY = AREAS };
+enum { PAGE_W = CAMP_PAGE_W, PAGE_H = CAMP_PAGE_H, SMALL_W = CAMP_SLIP_W, SMALL_H = CAMP_SLIP_H };      /* a page as large as the picture has it, its edge with it, and on the wall */
+_Static_assert(PLACES == AREAS + 1, "A place for each of them and one more");
 enum { QUARTER = 65536 / 4, A_TILE = 65536 / 8, SPAN_W = PAGE_W / 2, SPAN_H = PAGE_H / 2 };   /* a pixel to four of the map's; to a tile of it, and a page in those */
 enum { FIRST_IN = 24, EACH_IN = 11, FALLS_IN = 5, GREY_IN = 90 };  /* frames: the first page, the least to the next, and how long one is on its way down; and that one */
 
@@ -160,6 +161,10 @@ void camp_album_drop(void) {
 	if (A) net_picture_free(A->map);
 	free(A);
 	A = NULL;
+}
+
+const uint32_t *camp_album_page(int page, bool large) {
+	return !A || page < 0 || page >= A->at ? NULL : large ? A->page[page].large[0] : A->page[page].small[0];
 }
 
 /* ---- shown ---- */

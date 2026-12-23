@@ -28,6 +28,8 @@ enum CampScene {
 	CAMP_TYPED,        /* what Dr. Hikari was at that night, before the ground shook */
 	CAMP_ALBUM,        /* everywhere MegaMan has ever been, and a page that is not his */
 	CAMP_RISES,        /* something comes up, and nobody may shut off what brings him home */
+	CAMP_STOPPED,      /* a run begins before anybody is up: it has stopped, and stands there */
+	CAMP_DOOR,         /* it is at the lab's door with all of the Net, and Dr. Hikari ends his sentence */
 	CAMP_SCENES
 };
 bool story_told(int scene);
@@ -43,9 +45,23 @@ enum CampNote {
 	NOTE_YOUR_DAD,  /* on a layer, in his voice: "It's your dad!" (layer_story.c), */
 	NOTE_DINNER,    /* ... and that somebody's dinner is getting cold */
 	NOTE_SAID_SO,   /* Lan's dad has said what he knows of it (town.h's TOWN_CALL_SCARED) */
-	NOTE_BOTTOM     /* and what growls at the bottom is a page of MegaMan's own */
+	NOTE_BOTTOM,    /* and what growls at the bottom is a page of MegaMan's own */
+	NOTE_MET,       /* whoever came up has been met, and what was said after it is read (boss_caller.c), */
+	NOTE_SCARED,    /* ... and had deleted MegaMan before that */
+	NOTE_SITTER,    /* Lan and MegaMan have it from his dad what it is (home_calls.c), */
+	NOTE_NAMED,     /* ... and it has a name (layer_story.c) */
+	NOTE_CLOSER = 28   /* two bits, a number: the acts it has come up since it stopped */
 };
 bool story_noted(int note);
+
+/* The layer it stands on in this run, an act's last: the third act's, in the
+ * short net the second's, and for whoever did not get there, or not past it,
+ * an act higher on every dive since, up to the first's. As many acts as
+ * that; and one more, for the dives after this one. */
+#define STORY_ACTS_CLOSER 2
+int story_stands_on(void);
+int story_closer(void);
+void story_comes_closer(void);
 
 /* --dev storytold=N, storynoted=N: ... and these, in a headless run */
 extern int story_dev_told, story_dev_noted;

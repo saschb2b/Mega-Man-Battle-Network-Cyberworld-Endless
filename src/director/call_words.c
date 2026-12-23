@@ -9,6 +9,14 @@ const char *call_thanks_words(bool gift) {
 		: "@L Thanks for the Mr.Prog,Dad!|@D+ The Archiver? Sure!|@L No,the one who patched us up!|@D? ......|@D+ ...You're welcome.";
 }
 
+const char *call_sitter_words(void) {
+	return "@M Dad got me a BABYSITTER!?|@L We're in SIXTH GRADE!!|@D+ ...It was just for one night.|@E It's leaving the Net up. For you.";
+}
+
+const char *call_name_words(void) {
+	return "@L So what do we call it?|@E Dad never got that far.|@L What's it say on the screen?|@E ...UNKNOWN.|@L Then that's it! Hi,Unknown!|@M Lan,that's not a NAME!|@L It is now!";
+}
+
 const char *call_your_dad_words(bool again, bool bass) {
 	static char w[240];
 	snprintf(w, sizeof w, "@V Lan! Wake up! It's your dad!|@L I'M UP!! ...Huh?|%s%s",
@@ -19,6 +27,27 @@ const char *call_your_dad_words(bool again, bool bass) {
 
 const char *call_dinner_words(void) {
 	return "@V Hi,Dad! Your dinner's getting cold!|@M That's what I said on the phone!|@L Why's it telling US that?|@E ...It's not talking to us.";
+}
+
+const char *caller_there_words(int depth) {
+	static char w[80];
+	snprintf(w, sizeof w, "@M This is layer %d,Lan.|@L ...Is it there?|@M ...I can't see anyone.", depth);
+	return w;
+}
+
+const char *caller_meets_words(const char *whose, bool again) {
+	static char w[180];
+	if (again) snprintf(w, sizeof w, "@V Don't scare me like that!|@M ...It sounds glad,Lan.|@M It's raising its hand! Look out!!");
+	else snprintf(w, sizeof w, "@M %s!? ...No. That's somebody else.|@V ...Lan? Can you hear me?|@L ...Yeah. We hear you.|@M It's raising its hand! Look out!!", whose);
+	return w;
+}
+
+/* (its first two boxes are the first of the game: camp_words.c) */
+const char *caller_tells_words(int part, bool gift) {
+	if (!part) return "@V Go home,Doctor! You promised your boys breakfast.|@V ...Five more minutes.";
+	if (part == 1) return gift ? "@F ...That's US,Doctor. BEFORE it came.|@L It TOLD us,Dad! On layer ONE! \"DR.HIKARI SENT ME!\"|@D~ ...I did."
+		: "@F ...That's US,Doctor. BEFORE it came.|@L It TOLD us,Dad! \"DR.HIKARI SENT ME!\"|@D~ ...I did.";
+	return "@L ...It's waiting for you,Dad.|@D? ...How do you know?|@L ...I do that,too.";
 }
 
 /* (camp_words.c's SAY_NOT_MY_LOG: the sunny ones on top) */

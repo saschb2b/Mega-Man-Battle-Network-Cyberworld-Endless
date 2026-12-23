@@ -38,6 +38,10 @@ enum CampLine {
 	SAY_EVERYWHERE, SAY_HIS_LOG, SAY_ACDC, SAY_GREY_PAGE, SAY_NOT_MY_LOG, SAY_SENT_US, SAY_DID_NOT_SEND, SAY_YOU_SAID, SAY_BAIT, SAY_PATCHES_UP,
 	/* ... and it comes up */
 	SAY_IT_MOVES, SAY_SCARE_ME, SAY_THATS_ME, SAY_ONE_AREA, SAY_HOW_MANY, SAY_SHUT_IT_OFF, SAY_WANTS_ME, SAY_NOT_ALONE,
+	/* ... and has stopped, and they ring before anybody is up; */
+	SAY_IS_LAN_UP, SAY_LET_IT, SAY_IT_STANDS, SAY_THE_WORD, SAY_ASK_IT,
+	/* ... and it's at the door */
+	SAY_AT_THE_DOOR, SAY_LIKE_THAT_NIGHT, SAY_CUTTING_IT, SAY_LEAVE_OPEN, SAY_SORRY_LATE, SAY_I_HEAR_YOU, SAY_ITS_GOOD, SAY_YOUR_LAMP,
 	/* before each friend's job: Roll, GutsMan, Glide, Mick's Navi, Tab's (friends.h's order) */
 	SAY_FOR_ROLL, SAY_FOR_GUTS, SAY_FOR_GLIDE, SAY_FOR_MICK, SAY_FOR_TAB,
 	CAMP_LINES
@@ -52,7 +56,8 @@ enum CampRead {
 	READ_FIRST_HOUR, READ_THAT_NIGHT, READ_NO_END_YET, READ_SIX,
 	READ_NAME, READ_ENDING, READ_SIGNAL, READ_LOST, READ_NO_END, READ_UNKNOWN,
 	READ_NEW, READ_NAME_OF, READ_TELL, READ_LISTENS, READ_THINKS, READ_STARTS,   /* (the page he was at that night, */
-	READ_WATCH, READ_BRING, READ_THIRD,   /* and what he wrote on it: '|' its next line) */
+	READ_WATCH, READ_BRING, READ_THIRD,   /* and what he wrote on it: '|' its next line; */
+	READ_REST, READ_DONE, READ_FIVE,   /* the end of the third, much later) */
 	READ_STARTED, READ_BY,
 	READ_THE, READ_ENDLESS,   /* (in the letters of capitals.c) */
 	READ_SKIP,

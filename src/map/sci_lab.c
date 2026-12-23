@@ -23,7 +23,8 @@ enum { W = SCI_LAB_W, H = SCI_LAB_H, OX = 112, TW = W / 8, TH = H / 8, CELLS = T
 /* 256 inks each: the lab BN5's Dr. Hikari works in, the room of its
  * mainframe, its lobby, the control room of BN4's NAXA; and ours */
 enum { DESK = 0, MAIN = 256, LOBBY = 512, NAXA = 768, OURS = 1024, INKS = OURS + 64 };
-enum { BANDS = 12, CITY = OURS + 3 * BANDS, CITY_LIT, SCREEN, SCREEN_LINE };
+enum { BANDS = 12, CITY = OURS + 3 * BANDS, CITY_LIT, SCREEN, SCREEN_LINE, LAMP, LAMP_BULB = LAMP + 4, LAMP_INKS = 9 };
+_Static_assert(LAMP + LAMP_INKS <= INKS, "Too many inks of ours");
 
 typedef struct {
 	AreaSrc src;
@@ -144,6 +145,11 @@ static const uint8_t sky[3][3][3] = {
 static const uint16_t pane_tint[3][3] = { { 200, 224, 232 }, { 256, 256, 256 }, { 224, 200, 248 } };
 static const uint8_t city[4][3] = { { 120, 144, 184 }, { 104, 136, 176 }, { 64, 40, 88 }, { 8, 10, 34 } };
 
+/* His lamp's: its line, the shade's three, the bulb's two, the arm, the foot's two */
+static const uint8_t lamp[LAMP_INKS][3] = {
+	{ 28, 24, 34 }, { 244, 236, 208 }, { 212, 196, 160 }, { 156, 136, 116 }, { 255, 214, 120 }, { 255, 246, 204 }, { 150, 152, 168 }, { 92, 92, 112 }, { 140, 140, 160 },
+};
+
 static uint16_t rgb555(int r, int g, int b) { return (uint16_t)(r >> 3 | g >> 3 << 5 | b >> 3 << 10); }
 
 static void our_inks(Lab *r, int hour) {
@@ -159,6 +165,7 @@ static void our_inks(Lab *r, int hour) {
 	r->ink[CITY_LIT] = rgb555(255, 224, 128);
 	r->ink[SCREEN] = rgb555(24, 72, 120);
 	r->ink[SCREEN_LINE] = rgb555(120, 232, 240);
+	for (int k = 0; k < LAMP_INKS; ++k) r->ink[LAMP + k] = rgb555(lamp[k][0], lamp[k][1], lamp[k][2]);
 }
 
 static int sill(int u) { return u >= BAY && u < BAY_END ? SILL : foot(u) - SILL_UP; }
@@ -288,6 +295,20 @@ static void desk_end(Lab *r) {
 	piece(r, DESK, &(Piece){ .u = 210, .v = 317, .w = 11, .h = 11, .to_u = 44, .to_v = 242, .drop = table });
 }
 
+/* His lamp on it, its head bent over his keys. A scene has it on or not. */
+static void desk_lamp(Lab *r) {
+	static const char inks[] = "oWcdyYabB";
+	static const char *const rows[] = {
+		"....ooo", "...oWWco", "..oWWccdo", ".oWWccddoo", "oWWccddo.ao", "oWccddo..oao", "oyyydo....oao", ".oYyo.....oao", "..........oao",
+		".........oao", ".........oao", "........oao", "........oao", ".......ooaoo", "......obBBbbo", "......obbbbbo", ".......ooooo",
+	};
+	enum { U = 25, V = 225, ROWS = sizeof rows / sizeof *rows };
+	for (int k = 0; k < ROWS; ++k) for (int i = 0; rows[k][i]; ++i) {
+		const char *ink = strchr(inks, rows[k][i]);
+		if (ink) dot(r, U + i, V + k, LAMP + (int)(ink - inks));
+	}
+}
+
 static void his_corner(Lab *r) {
 	static const uint8_t room[] = { 1, 2, 3, 4, 39, 40, 41, 42, 43, 44, 45, 46, 101, 0 };
 	static const uint8_t wall[] = { 39, 40, 41, 44, 0 };
@@ -301,6 +322,7 @@ static void his_corner(Lab *r) {
 	};
 	for (size_t k = 0; k < sizeof parts / sizeof *parts; ++k) piece(r, DESK, &parts[k]);
 	desk_end(r);
+	desk_lamp(r);
 	pc_screen(r);
 }
 
@@ -364,6 +386,7 @@ static int ink_light(int ink) {
 		{ LOBBY, SCI_LAB_LIT, { 82, 161, 162, 170, 171, 172, 173, 174, 175 } }, /* the wall's line, the sign */
 		{ MAIN, SCI_LAB_LAMP, { 21, 33, 76, 83, 86, 107, 124, 145 } },
 	};
+	if (ink >= LAMP) return ink == LAMP_BULB || ink == LAMP_BULB + 1 ? SCI_LAB_BULB : SCI_LAB_UNLIT;
 	if (ink >= OURS) return ink == CITY ? SCI_LAB_UNLIT : ink == CITY_LIT ? SCI_LAB_TOWN : ink == SCREEN_LINE ? SCI_LAB_TEXT : SCI_LAB_LIT;
 	for (size_t k = 0; k < sizeof lit / sizeof *lit; ++k)
 		if (ink >= lit[k].inks && ink < lit[k].inks + 256 && in(lit[k].c, ink - lit[k].inks)) return lit[k].light;

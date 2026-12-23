@@ -55,9 +55,9 @@ extern bool town_after_abandon;
  * or his call to Lan's mother, on the evening its scene is told. In the
  * endless net who waits where MegaMan fell last: Dad's word of him, and
  * from then on MegaMan's (docs/game/both-of-them.md). And in either net
- * what he knows of the one who has that voice since
- * (docs/game/unknown-caller.md). */
-enum { TOWN_CALL_NONE, TOWN_CALL_DEEPER, TOWN_CALL_MORNING, TOWN_CALL_HOME, TOWN_CALL_SOMEONE, TOWN_CALL_WAITS, TOWN_CALL_SCARED };
+ * what he knows of the one who has that voice since, and that it has come
+ * up another act and stands there (docs/game/unknown-caller.md). */
+enum { TOWN_CALL_NONE, TOWN_CALL_DEEPER, TOWN_CALL_MORNING, TOWN_CALL_HOME, TOWN_CALL_SOMEONE, TOWN_CALL_WAITS, TOWN_CALL_SCARED, TOWN_CALL_CLOSER };
 extern int town_call;
 /* Whether world position (x, y) is a jack-in cell (R jacks in there). */
 bool town_on_port(int x, int y);

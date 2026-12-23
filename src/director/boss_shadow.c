@@ -41,7 +41,7 @@ int ambush_resume(int navi) {
 
 static bool waiting(void) {
 	int navi = D.objs.guardian.navi;
-	return D.echo.rescue.stage == RESCUE_TAKEN && run.depth >= profile_loss().depth + 2 &&
+	return D.echo.rescue.stage == RESCUE_TAKEN && !caller_here() && run.depth >= profile_loss().depth + 2 &&
 		run.mode == RUN_ENDLESS && run.side_kind == LAYER_NORMAL && !layer.dark &&
 		run.biome != BIOME_NEST && navi && !super_grand(navi) && !guardian_legend(navi);
 }

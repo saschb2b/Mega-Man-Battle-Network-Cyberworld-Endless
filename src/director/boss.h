@@ -73,6 +73,11 @@ extern bool (*boss_party_fight)(const Encounter *e, int own_hp, int fought_hp);
 void boss_resume(void);
 /* The Navi MegaMan fights or is about to: the guardian's */
 int boss_foe(void);
+/* Whether it is whoever came up that stands here in this one's place, for
+ * whoever has a word on the guardian, and whether they have been met and gone
+ * on by the exit pad (boss_caller.c) */
+bool caller_here(void);
+bool caller_ahead(void);
 
 /* His course in the state's words: his version, whether he is known, his
  * Guardian Data (hidden, fresh, waiting, taken) and the exit pad; in his

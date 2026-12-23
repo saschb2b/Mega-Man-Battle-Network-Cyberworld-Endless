@@ -8,6 +8,7 @@
 #include "blockers.h"
 #include "bn4.h"
 #include "bn6_fields.h"
+#include "boss.h"
 #include "boss_actor.h"
 #include "boss_rounds.h"
 #include "cinema.h"
@@ -55,11 +56,13 @@ bool boss_stage_enter(int t, bool there) {
 		flag_set(LAYER_BOSS_APPEAR_FLAG);
 	}
 	if (t == SEAL_LAND) {
-		game_call(BN6_CHAT_RUN_SCRIPT, D.objs.archive, (uint32_t)g->prelude);
+		/* (whoever came up has no music of their own) */
+		if (!caller_here()) game_call(BN6_CHAT_RUN_SCRIPT, D.objs.archive, (uint32_t)g->prelude);
 		cinema_shake(12, 3);
 	}
 	if (t < SEAL_TITLE || !there) return false;
-	boss_title(g->navi, g->version, -1);
+	if (caller_here()) boss_title_unknown();
+	else boss_title(g->navi, g->version, -1);
 	return true;
 }
 
@@ -113,6 +116,7 @@ static void frame_arena(const GuardianStage *g, int path, int t) {
 	/* Gregar's tail reaches a hundred pixels behind him. */
 	int margin = g->navi == SUPER_CYBEAST ? 9 : 3;
 	int across = headroom && g->stand_face >= 0 ? (g->stand_x - g->x) * (256 - path) / (256 * margin) : 0;
+	if ((S.phase == ARENA_FALL || S.phase == ARENA_DROP) && g->stand_face >= 0) across = caller_lean(g->stand_x - g->x);
 	int x = g->x + across + headroom + (dx * door / 16 - headroom) * path / 256;
 	int y = g->y + across - headroom + (dy * door / 16 + headroom) * path / 256;
 	camera_focus(x, y, S.strength);
@@ -122,6 +126,7 @@ static void frame_arena(const GuardianStage *g, int path, int t) {
  * or the centre of the Nest well before the beast rises. */
 void boss_stage_frame(int phase, int t) {
 	ambush_stage(phase, t);
+	caller_stage(phase, t);
 	if (phase == ARENA_OFF && !S.phase) return;
 	S.phase = phase;
 	const GuardianStage *g = &D.objs.guardian;
@@ -154,6 +159,7 @@ void boss_stage_describe(FILE *f) {
 	static const char *const phases[] = { "off", "approach", "pose", "defeated", "logout", "crystal", "opening" };
 	fprintf(f, "staging %s\n", phases[S.phase]);
 	fprintf(f, "vignette %s\n", S.shadow ? "dark" : "clear");
+	caller_describe(f);
 	const GuardianStage *g = &D.objs.guardian;
 	if (guardian_battle_body(g->navi)) boss_actor_describe(f, g->stand_x < g->x);
 	if (layer.arena_gate.kind == BLOCK_ARENA)
