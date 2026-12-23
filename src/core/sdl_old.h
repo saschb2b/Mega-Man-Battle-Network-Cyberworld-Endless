@@ -1,7 +1,7 @@
-/* What SDL 2.0.9, the PS4's (OpenOrbis's), lacks of what the game calls:
- * stand-ins, which the PS4's build reads before every file (the
- * Makefile's -include). Every other build's SDL has them all, and this
- * adds nothing there. */
+/* What SDL 2.0.9, the PS4's (OpenOrbis's), and 2.0.14, the PortMaster
+ * port's, lack of what the game calls: stand-ins, which those two builds
+ * read before every file (the Makefile's -include). Every other build's SDL
+ * has them all, and this adds nothing there. */
 #ifndef CW_SDL_OLD_H
 #define CW_SDL_OLD_H
 
@@ -30,6 +30,10 @@ static inline SDL_GameControllerType SDL_GameControllerGetType(SDL_GameControlle
 #if !SDL_VERSION_ATLEAST(2, 0, 14)
 /* (the button 2.0.14 added after the D-pad: none of the PS4's pads') */
 #define SDL_CONTROLLER_BUTTON_MISC1 15
+#endif
+
+#if !SDL_VERSION_ATLEAST(2, 0, 18)
+#define SDL_clamp(x, a, b) ((x) < (a) ? (a) : (x) > (b) ? (b) : (x))
 #endif
 
 #endif

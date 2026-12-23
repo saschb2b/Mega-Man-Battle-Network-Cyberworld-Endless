@@ -87,6 +87,10 @@ WARN := -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wsh
 WARN_GCC := -Wlogical-op -Wduplicated-cond -Wduplicated-branches
 CFLAGS += -Ishared/online -isystem third_party/monocypher -isystem third_party/minih264 -isystem third_party/h264bsd -std=c11 -O2 -g $(WARN) $(if $(filter web macos ios ps4 ps5,$(TARGET)),,$(WARN_GCC)) \
           -D_DEFAULT_SOURCE -MMD -MP $(addprefix -I,$(SRC_DIRS)) $(patsubst -I%,-isystem %,$(shell $(PKGCONF) --cflags sdl2))
+# (the PortMaster port's SDL is 2.0.14: src/core/sdl_old.h stands in for what it lacks)
+ifeq ($(TARGET),aarch64)
+CFLAGS += -include src/core/sdl_old.h
+endif
 # CI builds with WERROR=1: a warning in the game's own code fails the build
 ifdef WERROR
 CFLAGS += -Werror
@@ -437,8 +441,9 @@ $(OUT)/obj/%.o: src/%.c | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -I$(GEN) -c -o $@ $<
 
-# (its loops over a row's bytes: GCC takes them 16 at a time from -O3 on)
-$(OUT)/obj/core/platform_paint.o: private CFLAGS += -O3
+# (its loops over a row's bytes: GCC takes them 16 at a time from -O3 on.
+# Not `private`: a Mac's make is 3.81, which takes the word for a file)
+$(OUT)/obj/core/platform_paint.o: CFLAGS += -O3
 
 # PS5 lacks __assert. On Vita the weak __assert_func in mGBA pulls in
 # its entire standalone frontend. Build just the encoder without asserts.
