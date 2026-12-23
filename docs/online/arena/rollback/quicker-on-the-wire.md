@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Quicker on the wire"
 description: "Issue #167's netcode quick wins: BN6's link battle's own three frames of input delay measured, the delay's floor at 1, no Nagle or worker sleep, sounds through a rollback, the time sync's waits split evenly."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T14:22:21Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Quicker on the wire (issue #167)

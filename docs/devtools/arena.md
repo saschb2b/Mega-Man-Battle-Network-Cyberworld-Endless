@@ -3,7 +3,7 @@ type: Tool
 title: "The Arena on one machine"
 description: "`--dev arena` runs BN6's Practice NetBattle between two linked cores on one machine, with switches for delay, lag, rollback, seeds, desyncs, two MegaMen a side (`arena2v2`) and mutations, and `--dev rollbench` timing a rollback's cost."
 tags: [devtools]
-generated: { by: claude-code/unrecorded, at: 2026-10-22T17:15:21Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # The Arena on one machine

@@ -3,7 +3,7 @@ type: Code Map
 title: "Online play's client"
 description: "What `src/online/` holds, file by file: the transport, a visit and the Square, emotes, Trade Central, the Arena's linked cores and rollback, Team NetBattles and two MegaMen a side, and the stands."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Online play's client

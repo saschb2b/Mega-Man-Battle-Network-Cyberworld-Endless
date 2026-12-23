@@ -3,7 +3,7 @@ type: Status
 title: "Not yet"
 description: "What the Arena has not yet done or tried: two a side's open points, teams of three, battle sound, NaviCust effects, rollback between devices, the stands on phones, Battle mode, the browser with a screen."
 tags: [online, arena]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:18:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Not yet

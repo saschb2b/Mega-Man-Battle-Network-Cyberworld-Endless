@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Each player's own delay"
 description: "Each player's own input delay (issue #180, protocol v31): the server gives each game's keys the delay the other's window needs, down to 0 with the sender's own next key guessed through the rollback; the battle's delay stays the released frames' edge."
 tags: [online, arena, netcode]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T14:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Each player's own delay

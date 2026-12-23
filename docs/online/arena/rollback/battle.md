@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The battle (arena.c)"
 description: "How `arena.c` runs a battle with rollback: each frame at its tick on the other's last keys held, a ring of snapshots (`ArenaPairSnap`), a wrong guess rolled back and rerun, hashes settled on known keys."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T13:53:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # The battle (`arena.c`)
