@@ -25,6 +25,7 @@ PKG_aarch64 := PKG_CONFIG_PATH=/usr/lib/aarch64-linux-gnu/pkgconfig PKG_CONFIG_L
 PKG_linux := PKG_CONFIG_PATH=/opt/sdl2/lib/pkgconfig
 PKG_windows := PKG_CONFIG_PATH=/opt/sdl2/lib/pkgconfig
 PKG_3ds := PKG_CONFIG_PATH=/opt/sdl2/lib/pkgconfig
+PKG_psp := PKG_CONFIG_LIBDIR=/opt/sdl2/lib/pkgconfig
 PKG_switch := PKG_CONFIG_PATH=/opt/devkitpro/portlibs/switch/lib/pkgconfig PKG_CONFIG_LIBDIR=/opt/devkitpro/portlibs/switch/lib/pkgconfig
 PKG_vita := PKG_CONFIG_PATH=/usr/local/vitasdk/arm-vita-eabi/lib/pkgconfig PKG_CONFIG_LIBDIR=/usr/local/vitasdk/arm-vita-eabi/lib/pkgconfig
 CC := $(CC_$(TARGET))
@@ -108,9 +109,6 @@ PKGCONF := true   # SDL2 comes with the OpenOrbis toolchain
 endif
 ifeq ($(TARGET),ps5)
 PKGCONF := true   # SDL2 comes from PacBrew, docker/Dockerfile.ps5
-endif
-ifeq ($(TARGET),psp)
-PKGCONF := psp-pkg-config   # pspdev's SDL2, docker/Dockerfile.psp
 endif
 MGBA := /opt/mgba/$(MGBA_TARGET)
 MGBA_LICENSE := /opt/mgba/LICENSE
@@ -262,13 +260,15 @@ endif
 # Allegrex, its SDL2 (the GU renderer) and mGBA linked in, made a PRX and
 # packed into an EBOOT.PBP with its title and icon (-Wno-format: uint32_t is
 # an unsigned long there, as on the 3DS); MEMSIZE=1 asks for the
-# PSP-2000's and later's 52 MB (a PSP-1000 has 24, too few: psp/README.md)
+# PSP-2000's and later's 51 MB (a PSP-1000 has 24, too few: psp/README.md);
+# the three allocators go by start_psp.c, which logs what found no room
 ifeq ($(TARGET),psp)
 PSPSDK := /usr/local/pspdev/psp/sdk
 CFLAGS := $(filter-out -g -O2,$(CFLAGS)) -Os -G0 -ffunction-sections -fdata-sections -D_PSP_FW_VERSION=600 -isystem $(PSPSDK)/include -Wno-format
 LDLIBS := $(PSPSDK)/lib/prxexports.o $(MGBA)/lib/libmgba.a $(shell $(PKGCONF) --libs sdl2) -lpspdebug -lpspdisplay -lpspge \
           -lpspctrl -lpsppower -lpsprtc -lpspnet -lpspnet_apctl -lm -L$(PSPSDK)/lib -specs=$(PSPSDK)/lib/prxspecs \
-          -Wl,-q,-T$(PSPSDK)/lib/linkfile.prx -Wl,-zmax-page-size=128 -Wl,--gc-sections
+          -Wl,-q,-T$(PSPSDK)/lib/linkfile.prx -Wl,-zmax-page-size=128 -Wl,--gc-sections \
+          -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc
 all: $(OUT)/EBOOT.PBP
 $(OUT)/cyberworld-endless.prx: $(BIN)
 	psp-fixup-imports $(BIN)
@@ -498,7 +498,7 @@ clean:
 # ROM-free unit tests (host only), with the address and undefined-behaviour
 # sanitizers
 TEST_SAN := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
-TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_ds_songs.c src/core/rom_file.c src/core/inflate.c src/core/pacing.c src/net/net_gen.c src/net/net_detours.c src/net/net_landmarks.c src/net/net_set_pieces.c src/net/net_pieces.c src/net/net_arena.c src/net/net_height.c src/net/net_shapes.c src/net/net_layouts.c src/net/net_trails.c src/net/net_seaside.c src/net/net_route.c src/net/net_way.c src/net/net_plan.c src/net/net_games.c src/net/net_lookouts.c src/net/net_signature.c src/net/net_services.c src/net/net_glitch.c src/net/net_crosstalk.c src/core/run_crosstalk.c src/net/net_tourney.c src/net/net_relay.c src/core/run_glitch.c src/core/run_tourney.c src/core/run_relay.c src/core/run_battler.c \
+TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c tests/test_rom_spare.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_spare.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_ds_songs.c src/core/rom_file.c src/core/inflate.c src/core/pacing.c src/net/net_gen.c src/net/net_detours.c src/net/net_landmarks.c src/net/net_set_pieces.c src/net/net_pieces.c src/net/net_arena.c src/net/net_height.c src/net/net_shapes.c src/net/net_layouts.c src/net/net_trails.c src/net/net_seaside.c src/net/net_route.c src/net/net_way.c src/net/net_plan.c src/net/net_games.c src/net/net_lookouts.c src/net/net_signature.c src/net/net_services.c src/net/net_glitch.c src/net/net_crosstalk.c src/core/run_crosstalk.c src/net/net_tourney.c src/net/net_relay.c src/core/run_glitch.c src/core/run_tourney.c src/core/run_relay.c src/core/run_battler.c \
 	src/core/xprograms.c src/layer/navicust.c src/layer/navicust_words.c src/layer/npc_lines.c src/layer/guardians.c src/layer/npc_sprite.c src/layer/xguardian_bn4.c src/layer/guardian_lines.c src/layer/legend.c src/layer/legend_lines.c src/core/rivals.c src/director/powers.c src/director/powers_words.c src/director/forms.c src/director/forms_words.c src/layer/text.c src/layer/scripts.c src/layer/service_words.c src/core/touch_layout.c src/core/padmap.c \
 	src/audio/xsong.c src/layer/xnavi.c src/emu/thumb_reloc.c src/emu/battle_rng.c src/emu/xvirus_recipe.c src/emu/xvirus_dispatch.c src/emu/xvirus_moved.c src/emu/xvirus_families.c src/emu/xvirus_bn5.c src/emu/xvirus_bn4.c src/emu/xvirus_shim.c src/emu/xnavi_recipe.c src/emu/xnavi_bn5.c src/emu/xnavi_bn4.c src/emu/xchips_bn5.c src/emu/xchips_bn4.c src/emu/song_table.c src/emu/soulcode_bn5.c \
 	src/core/data.c src/core/xchips.c src/core/chips.c src/core/xchips_registry.c src/core/xchips_registry_bn4.c src/core/xchips_record.c src/core/xchips_moved.c src/core/xchips_pas.c src/core/xchips_pas_bn4.c src/core/xchips_text.c src/core/xchips_cells.c src/core/xchips_folder.c src/emu/claims.c src/emu/free_space_watch.c src/emu/soulkinds.c src/director/souls.c src/director/darkchips.c src/director/liberation_board.c src/director/liberation_rules.c src/director/liberation_plan.c src/gfx/qr.c src/director/home_words.c src/layer/fork_words.c src/director/fork_read.c src/layer/glitch_words.c src/core/jobs.c src/core/achievements.c src/core/achievement_list.c \

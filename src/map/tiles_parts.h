@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "lean.h"
 #include "tiles.h"
 
 /* Multiple phases, neighbourhoods and variations share these colours.
@@ -66,11 +67,7 @@ static inline int tl_popcount64(uint64_t x) {
 /* unplain's answers through a map's pick as well: a pair and the tile's
  * deep pixels decide them, and a map's tiles share them (the pick's passes
  * ask again besides) */
-#if defined(__PSP__) || defined(CW_HEAP_PSP)
-#define MEMO_SIZE (1 << 12)
-#else
-#define MEMO_SIZE (1 << 16)
-#endif
+#define MEMO_SIZE (LEAN_SMALL_TABLES ? 1 << 12 : 1 << 16)
 
 #define MEMO_PROBES 8
 

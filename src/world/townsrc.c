@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include "area_src.h"
+#include "lean.h"
 #include "rom.h"
 
 #define SAMPLES 16
@@ -732,7 +733,7 @@ TownBook *townsrc_book(int style, int group, int number, TownMatOf mat_of) {
 }
 
 void townsrc_installed(void) {
-#if defined(__PSP__) || defined(CW_HEAP_PSP)
+#if LEAN_NO_TOWN_KEPT
 	for (int i = 0; i < KEPT_STYLES; ++i) {
 		townsrc_free(kept[i]);
 		kept[i] = NULL;

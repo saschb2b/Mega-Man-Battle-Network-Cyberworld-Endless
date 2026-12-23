@@ -21,6 +21,7 @@
 #include "update_text.h"
 #include "version.h"   /* CW_VERSION, from the build (Makefile) */
 #include "analytics_http.h"
+#include "lean.h"
 
 /* (the systems whose own library fetches it on a thread of the game's,
  * analytics_http.c's: Linux and the PortMaster handhelds, Windows, and the
@@ -45,7 +46,7 @@
 /* the newest release's own, which GitHub sends on to that release's file */
 #define MANIFEST_URL "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases/latest/download/update.json"
 #define MANIFEST_MAX (64 * 1024)   /* (its changes, a release's CHANGELOG section, 40 KB at most) */
-#define CHANGES_MAX (48 * 1024)
+#define CHANGES_MAX (LEAN_OFFLINE ? 1 : 48 * 1024)
 
 static struct {
 	bool settled, looked, here, on, offered, ended, asking;

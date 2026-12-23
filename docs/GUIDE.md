@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
 
 # The player's guide
@@ -523,7 +523,8 @@ Put your three unmodified ROMs (two `.gba` files and one `.nds`) in
 `PSP/GAME/cyberworld-endless/rom/`. The game also checks `ms0:/ROMS/GBA`,
 `ms0:/ROMS` and `ms0:/PSP/GAME/gpSP`. Any file names work.
 PSP plays offline, with no Net Square, NetBattles, trades
-or cloud saves. Cross is the GBA's A and Circle its B. HOME's Exit Game
+or cloud saves. A few effects are thinned out to fit its memory; the game
+is whole. Cross is the GBA's A and Circle its B. HOME's Exit Game
 ends it at once, so a run goes on from its last checkpoint. A new
 version is the new zip unpacked over the old folder; your saves stay
 beside the EBOOT. Its GBA core is gpSP rather than mGBA, so this build is

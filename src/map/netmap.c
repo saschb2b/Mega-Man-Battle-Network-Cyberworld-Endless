@@ -43,17 +43,6 @@ size_t netmap_tilemap_bytes(void) { return tilemap_bytes; }
 /* the centrepieces' tiles (the four surface areas share their tile set) */
 const int nm_ornament_tile[3] = { 0x379, 0x372, 0x375 };
 
-/* A learned area holds several MiB. PSP and New 3DS keep only the
- * current one and learn it afresh on a return visit. The host can
- * exercise the same eviction with tools/heap3ds.py or set AREAS_KEPT
- * for another limit (docs/engine/emulation/3ds-memory.md). */
-#ifndef AREAS_KEPT
-#if defined(__3DS__) || defined(CW_HEAP_3DS) || defined(__PSP__) || defined(CW_HEAP_PSP)
-#define AREAS_KEPT 1
-#else
-#define AREAS_KEPT 0   /* (all) */
-#endif
-#endif
 static Learned pool[AREAS_KEPT ? AREAS_KEPT : NET_AREAS + XAREAS_MAX];
 static Learned *learned[NET_AREAS + XAREAS_MAX];
 static unsigned area_used[NET_AREAS + XAREAS_MAX], area_clock;
