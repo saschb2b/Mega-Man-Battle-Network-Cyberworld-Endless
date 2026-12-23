@@ -16,7 +16,7 @@
 #define NEAR  4   /* the steps from its lee MegaMan sets a storm off at */
 #define SIDE  3   /* ... and those from there to the way, at the most */
 #define QUIET 7   /* the panels of walk from the arrival without one */
-#define APART 9   /* the panels between two cubes */
+#define APART (2 * NEAR + 1)   /* the panels between two lees: nowhere is near both */
 
 #define SPAN (2 * NEAR + 1)
 static int8_t steps[SPAN][SPAN];   /* the walk from the middle panel, -1 past NEAR */
@@ -60,11 +60,23 @@ static bool clear(int x, int y) {
 	return true;
 }
 
-/* ... and a cube can stand on it: off the way, away from everybody */
+/* ... and a cube can stand on it: off the way, away from everybody, and
+ * not right before anything, which it would hide */
 static bool stands(int x, int y) {
 	if (!clear(x, y) || ng_way_band[y][x] == 2 || !ng_cell_free(x, y) || ng_near_talker(x, y) || ng_cuts_way(x, y)) return false;
-	for (int i = 0; i < layer.game.n; ++i)
-		if (abs(layer.game.spot[i].x - x) + abs(layer.game.spot[i].y - y) < APART) return false;
+	for (int i = 0; i < layer.nobj; ++i)
+		if (abs((int)layer.obj[i].x - x) < 2 && abs((int)layer.obj[i].y - y) < 2) return false;
+	for (int i = 0; i < layer.nprops; ++i)
+		if (abs(layer.props[i].x - x) < 2 && abs(layer.props[i].y - y) < 2) return false;
+	return true;
+}
+
+/* Whether a storm's lee on (x, y) leaves the others' alone */
+static bool apart(int x, int y) {
+	for (int i = 0; i < layer.game.n; ++i) {
+		const GameSpot *p = &layer.game.spot[i];
+		if (abs(p->x + dir_dx[p->dir] - x) + abs(p->y + dir_dy[p->dir] - y) < APART) return false;
+	}
 	return true;
 }
 
@@ -72,7 +84,7 @@ static bool stands(int x, int y) {
  * towards `dir`, SIDE + 1 where nobody could get there */
 static int lee(int x, int y, int dir) {
 	int lx = x + dir_dx[dir], ly = y + dir_dy[dir];
-	if (!clear(lx, ly)) return SIDE + 1;
+	if (!clear(lx, ly) || !apart(lx, ly)) return SIDE + 1;
 	layer.cell[y][x] = C_SOLID;
 	measure_steps(lx, ly);
 	int off = to_way(lx, ly);

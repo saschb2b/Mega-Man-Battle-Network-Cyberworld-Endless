@@ -166,7 +166,7 @@
 #define BN6_STORM_FADES_FLOOR 0x081429ECu /* the same back to their own and over, the floor's */
 #define BN6_STORM_FADES_REST  0x08142A24u /* ... and the sprites' */
 #define BN6_STORM_CUBE_PLACES 0x080A69C4u /* a pointer a number to its cubes' places, s16 x and y: a cube's middle is 8 less and 8 more */
-#define BN6_STORM_STOP_PLACES 0x080A6BF4u /* ... the same for what stops a flame, 12 along and 32 across, */
+#define BN6_STORM_STOP_PLACES 0x080A6BF4u /* ... the same for what stops a flame, 8 less and 8 more against its object: 12 along and 32 across, 24 where it flies to -y, */
 #define BN6_STORM_STOP_COUNTS 0x080A6C00u /* ... and how many, a byte a number: two at the least, 1 is a flame that waits */
 #define BN6_STORM_TOUCH       0x080A6C24u /* a flame's test of MegaMan, r5 its object: any flame has him, off the floor trigger 0xC0 + the storm's way */
 #define BN6_STORM_FLAME       5           /* the map-object handler of a flame: +5 it is on the screen, +0xC and +0x10 x and y (16.16), 16 less and 16 more than its middle */

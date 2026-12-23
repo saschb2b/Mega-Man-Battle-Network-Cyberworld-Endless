@@ -32,6 +32,8 @@
 #define ACROSS    25   /* how far aside of a flame's middle it has him: half of what lies between two rows, */
 #define ALONG     12   /* ... and before and behind it, more than it flies in a frame */
 #define LOW       12   /* the height its rows fly under: a raised floor is over them */
+#define SHADOW    52   /* how far behind a cube's middle nothing has him, the lee's panel and a step, */
+#define BREADTH   20   /* ... and how far aside of it */
 #define FIRE      90   /* the frames the rows come for, BN6's, */
 #define COOLS     40   /* ... and those the floor cools for */
 enum { WARMS = 1, BURNS = 3, ENDS = 5 };   /* (BN6_STORM_STATE's first byte) */
@@ -71,16 +73,17 @@ static bool scripts(int group, int number) {
 	return end && course && mapslot_scripts(group, number, s, n, each, m);
 }
 
-/* The cubes' places as BN6's handler draws them, their middles on their
- * panels' */
-static uint32_t places(void) {
+/* The cubes' places, each `x` and `y` from its panel's middle: BN6 draws a
+ * cube 8 aside of the place it is given, and stops a flame 8 aside of
+ * another */
+static uint32_t places(int x, int y) {
 	uint8_t list[4 * (GAME_SPOTS + 1)];
 	int n = 0;
 	for (int i = 0; i < layer.game.n; ++i, n += 4) {
 		int wx, wy;
 		netmap_world(layer.game.spot[i].x, layer.game.spot[i].y, &wx, &wy);
-		put16(list + n, (uint32_t)(wx + 8) & 0xFFFF);
-		put16(list + n + 2, (uint32_t)(wy - 8) & 0xFFFF);
+		put16(list + n, (uint32_t)(wx + x) & 0xFFFF);
+		put16(list + n + 2, (uint32_t)(wy + y) & 0xFFFF);
 	}
 	/* (the last one twice, for BN6_STORM_STOP_COUNTS) */
 	memcpy(list + n, list + n - 4, 4);
@@ -89,14 +92,14 @@ static uint32_t places(void) {
 
 bool firestorm_install(int group, int number) {
 	if (layer.game.kind != GAME_FIRESTORM) return true;
-	uint32_t at = places(), k = (uint32_t)number;
-	if (group != 0x80 || number > 2 || !at || !scripts(group, number)) return false;
+	uint32_t cubes = places(8, -8), stops = places(-8, 8), k = (uint32_t)number;
+	if (number > 2 || !cubes || !stops || !scripts(group, number)) return false;
 	/* (mov pc, lr: the effect's runner calls with mov lr, pc, and bx would leave Thumb) */
 	static const uint8_t back[2] = { 0xF7, 0x46 };
 	claims_begin("the firestorm (firestorm.c)");
 	emu_write8(BN6_STORM_CUBES, (uint8_t)layer.game.n);
-	emu_write32(BN6_STORM_CUBE_PLACES + 4 * k, at);
-	emu_write32(BN6_STORM_STOP_PLACES + 4 * k, at);
+	emu_write32(BN6_STORM_CUBE_PLACES + 4 * k, cubes);
+	emu_write32(BN6_STORM_STOP_PLACES + 4 * k, stops);
 	emu_write8(BN6_STORM_STOP_COUNTS + k, (uint8_t)(layer.game.n > 1 ? layer.game.n : 2));
 	emu_write(BN6_STORM_TOUCH, back, sizeof back);
 	emu_write(BN6_EMBERS_FRAME, back, sizeof back);
@@ -144,10 +147,24 @@ void firestorm_start(int i) {
 
 bool firestorm_on(void) { return layer.game.kind == GAME_FIRESTORM && flag_get(BN6_FLAG_STORM); }
 
+/* Whether MegaMan at (px, py) is right behind a cube, as a fire flies
+ * `way`: rows on their way past it reach a little into its lee */
+static bool sheltered(int px, int py, int way) {
+	for (int i = 0; i < layer.game.n; ++i) {
+		int cx, cy;
+		netmap_world(layer.game.spot[i].x, layer.game.spot[i].y, &cx, &cy);
+		int dx = px - cx, dy = py - cy, behind = way & 1 ? dy : dx, aside = way & 1 ? dx : dy;
+		if (way > 1) behind = -behind;
+		if (behind > 0 && behind <= SHADOW && abs(aside) <= BREADTH) return true;
+	}
+	return false;
+}
+
 /* Whether a flame meets MegaMan this frame */
 static bool met(void) {
-	int px = bn6_player_x(), py = bn6_player_y();
-	bool down = emu_read8(BN6_STORM_STATE + 5) & 1;   /* (they fly along y) */
+	int px = bn6_player_x(), py = bn6_player_y(), way = emu_read8(BN6_STORM_STATE + 5) & 3;
+	bool down = way & 1;   /* (they fly along y) */
+	if (sheltered(px, py, way)) return false;
 	for (uint32_t i = 0; i < BN6_OW_OBJECT_SLOTS; ++i) {
 		uint8_t o[0x14];
 		emu_read_bytes(BN6_OW_OBJECTS + i * BN6_OW_OBJECT_BYTES, o, sizeof o);

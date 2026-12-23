@@ -656,6 +656,11 @@ uint32_t autopilot_keys(void) {
 		if (!netmap_panel(px, py, &cx, &cy) || !director_goal_panel(&ex, &ey, &talk)) return 0;
 		/* (weak walks as its pictures were timed, hurt or not) */
 		if (!weak() && heal_panel(talk, &ex, &ey)) talk = true;
+		bool there;
+		if (autopilot_game_shelter(&ex, &ey, &there)) {
+			if (there) return 0;
+			talk = false;
+		}
 		if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H || !next_panel(cx, cy, ex, ey, &nx, &ny)) { nx = ex; ny = ey; }
 		netmap_world(nx, ny, &wx, &wy);
 	}

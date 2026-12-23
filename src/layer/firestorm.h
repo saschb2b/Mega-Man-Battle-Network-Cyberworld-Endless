@@ -20,8 +20,8 @@
  * mapslot_install */
 void firestorm_sprites(NpcList *npcs);
 /* Stands the layer's cubes on map (group, number), after it: true where the
- * layer has none, false where the map is none of BN6's Robot Control's or
- * has no room for them. */
+ * layer has none, false where the map is past a group's first three, BN6's
+ * tables' end, or has no room for them. */
 bool firestorm_install(int group, int number);
 /* As a layer begins: every storm is still to come, and on an act's first
  * layer its words */

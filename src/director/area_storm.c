@@ -22,6 +22,7 @@ void area_storm_update(void) {
 	if (on) firestorm_update();
 	else if (burning) director_crew_steps_reset();
 	burning = on;
+	area_embers_update();
 	int i = on || !area_free() || D.map_shown ? -1 : firestorm_near();
 	if (i < 0) return;
 	/* (what he feels first, on an act's first layer: the floor does the rest) */

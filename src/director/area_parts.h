@@ -1,5 +1,5 @@
 /* What the areas' games share in the director, a file each beside
- * area_game.c: area_lookouts.c, area_storm.c. */
+ * area_game.c: area_lookouts.c, area_storm.c and its embers_draw.c. */
 #ifndef CW_AREA_PARTS_H
 #define CW_AREA_PARTS_H
 
@@ -19,5 +19,6 @@ void area_lookouts_update(void);
 /* Robot Control's fire, as a layer begins, and a frame of it */
 void area_storm_begin(void);
 void area_storm_update(void);
+void area_embers_update(void);   /* its embers as they are to be drawn (embers_draw.c) */
 
 #endif

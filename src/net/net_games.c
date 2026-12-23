@@ -44,7 +44,7 @@ int layer_game(int depth, int biome, int kind) {
 	if (kind == LAYER_SECRET || kind == LAYER_GLITCH || kind == LAYER_CROSSTALK) return GAME_NONE;
 	if (kind == LAYER_NORMAL && is_boss_depth(depth)) return GAME_NONE;
 	int game = layer_game_forced > 0 ? layer_game_forced : area_game(biome);
-	if (game == GAME_FIRESTORM && biome != BIOME_ROBOT_COMP) return GAME_NONE;   /* (forced: BN6's fire knows its own maps alone) */
+	if (game == GAME_FIRESTORM && biome != BIOME_ROBOT_COMP) return GAME_NONE;   /* (forced: BN6's tables hold the first three maps of a group) */
 	return held_back(game, depth) ? GAME_NONE : game;
 }
 
