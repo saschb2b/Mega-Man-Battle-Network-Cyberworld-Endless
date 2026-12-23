@@ -162,21 +162,21 @@ MANY = {
             ('expect', 'vbprize=open'),
         ]),
     'rare-joins-the-card': dict(
-        GUARDS="A new family travels from the card to the grass. SELECT pauses the picture. MegaMan can walk "
-               "through it. A Rare 2 of the same family on a later run gives no second arrival.",
+        GUARDS="On the capsule a new family travels from the card to the grass while MegaMan walks. SELECT's map puts it "
+               "off, and it is told whole after it, then the Emblem. A Rare 2 of the same family on a later run gives no second arrival.",
         START=WITH_CARD,
         STEPS=[
             *ARRIVE,
             ('expect', 'btlrcard=held'), ('expect', 'virusdata=2'),
             *delete_rare('B'),                          # Piranha's first Rare
-            ('expect', 'virusdata=3'), ('expect', 'recruit~card family 2 visible 1'),
-            ('do', 'press SELECT; wait 20'), ('expect', 'recruit~card family 2 visible 0'),
+            ('expect', 'virusdata=3'), ('expect', 'recruit~card family 2'), ('expect', 'capsule~news virus'),
+            ('do', 'press SELECT; wait 20'), ('expect', 'recruit~card family 2'), ('expect', 'capsule~off'),
             ('keep', 'recruit'), ('do', 'wait 160'), ('same', 'recruit'),
-            ('do', 'press SELECT'), ('keep', 'pos'),
+            ('do', 'press SELECT; wait 20'), ('expect', 'capsule~news virus'), ('keep', 'pos'),
             ('do', 'hold UP+RIGHT 22'), ('moved', 'pos', '>=10'),
-            ('repeat', 'wait 3', 'recruit~warp family 2 visible 1', 20),
-            ('do', 'wait 30'), ('expect', 'recruit~den family 2 visible 1'),
-            ('do', 'wait 86'), ('expect', 'recruit~none'), ('expect', 'doing=map'),
+            ('repeat', 'wait 3', 'recruit~warp family 2', 20),
+            ('do', 'wait 30'), ('expect', 'recruit~den family 2'),
+            ('do', 'wait 100'), ('expect', 'recruit~none'), ('expect', 'doing=map'), ('expect', 'capsule~news emblem'),
             ('restart', WITH_CARD), *ARRIVE,
             ('expect', 'virusdata=3'), ('expect', 'recruit~none'),
             *delete_rare('C'), ('expect', 'virusdata=3'), ('expect', 'recruit~none'),
@@ -185,7 +185,7 @@ MANY = {
         GUARDS="A Rare 2 is also a first encounter. Leaving during the arrival keeps the data and clears the animation.",
         START=WITH_CARD,
         STEPS=[
-            *ARRIVE, *delete_rare('C'), ('expect', 'recruit~card family 2 visible 1'),
+            *ARRIVE, *delete_rare('C'), ('expect', 'recruit~card family 2'),
             ('restart', WITH_CARD), *ARRIVE, ('expect', 'virusdata=3'), ('expect', 'recruit~none'),
         ]),
     'off': dict(

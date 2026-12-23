@@ -10,7 +10,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
 
 | Path | Contents |
 | --- | --- |
-| `src/director/emblem_popup.c`, `emblem_popup.h` | [New Emblem](../game/meta/achievements.md) on the free field, its touch target and the short hold of START that opens the matching page. |
+| `src/director/capsule.c`, `capsule.h`, `capsule_state.h`, `capsule_draw.c`, `capsule_player.c`, `capsule_text.c`, `capsule_text.h` | [The Data Capsule](../game/data-capsule.md) at the picture's top centre. `capsule.c` keeps the news that waits, whose turn it is, the box's spring and its place. `capsule_draw.c` draws its shape, the song's line, a line of news and an alert. `capsule_player.c` is the player it opens to. |
+| `src/director/emblem_news.c`, `emblem_news.h` | [A new Emblem](../game/meta/achievements.md#the-emblem-as-a-shortcut) as the capsule tells it, and the matching page behind its button. |
 | `src/director/vault_access.c` | [Capsule access](../game/reward-pick.md#capsule-access), the Security Cube and its PET readout. |
 | `src/director/duel_card.c` | [ProtoMan's invitation](../game/rival.md#the-duel), choice input, race clocks and the result beside Chaud's reply. |
 | `src/director/request_clear.c` | The [Request Clear](../world/home/jobs.md) animation after a handoff in town or Lan's HP. |
@@ -28,9 +29,9 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
 | `src/director/cafe_book_lines.c`, `cafe_books.h` | Four sections of the [library](../game/netcafe.md#the-room). Each book returns to its own title, with the conversation holding the bookmark. |
 | `src/director/converter.c`, `converter.h`, `converter_draw.c` | [Energy Converter](../game/netcafe.md#energy-converter) runs the falling pieces, swaps, chain and virus fight on its own clock. |
 | `src/director/cafe_radio.c`, `cafe_radio.h` | Roll takes requests from the Jukebox and remembers the album slot. The radio breaks off for [a small game’s own song](../game/netcafe.md#music-and-wipes) and starts the request again after it. |
-| `src/director/run_music.c`, `run_music.h` | [The song on a run](../game/pet.md#the-song-on-a-run). Reads BN6's music player after each frame, holds or fades the PET's song with the layer's own and draws the pill that names it. |
+| `src/director/run_music.c`, `run_music.h` | [The song on a run](../game/pet.md#the-song-on-a-run). Reads BN6's music player after each frame, holds or fades the PET's song with the layer's own, and has the [capsule](../game/data-capsule.md) name it. |
 | `src/director/den.c`, `den.h`, `den_walk.c`, `den_pond.c`, `den_music.c`, `den_draw.c`, `den_text.c` | The [Virus Den](../game/virus-partner.md), its warps, neighbours visiting each other's [habitats](../game/virus-partner.md#habitats), pond invitations, Beach Day, song discoveries and dances, PET card and diary. |
-| `src/director/den_arrival.c` | [A new family joins the den](../game/virus-partner.md#joining-the-den) on the layer. The BtlrCard's new bits queue a portrait, a warp and a landing naming the new habitat. A [recovered partner](../game/virus-partner.md#returning-home) appears briefly after the greeting at home. |
+| `src/director/den_arrival.c` | [A new family joins the den](../game/virus-partner.md#joining-the-den) on the layer. The BtlrCard's new bits queue a portrait, a warp and a landing naming the new habitat, in the [capsule](../game/data-capsule.md). A [recovered partner](../game/virus-partner.md#returning-home) appears briefly after the greeting at home. |
 | `src/director/den_story.c`, `den_story_draw.c` | [Three story games](../game/den-minigames/story-games.md), their deals, gestures, cameras and scores. |
 | `src/director/den_pinball.c`, `den_pinball_draw.c` | [Tree Pinball](../game/den-minigames/trips.md#tree-pinball), the shell, flippers, switches and scrolling Judge Tree. |
 | `src/director/den_trip.c`, `den_trip_draw.c` | [Lunch Rush and Buoy Hop](../game/den-minigames/trips.md), the orders, heat, drifting floats and three pond keepsakes. |

@@ -78,7 +78,7 @@ next](#what-comes-next).
   Later was said, and Options' line says why (`Not installed last
   time`). Before this the only sign was the version under the logo, and
   a failure the old launcher left in `update.log` was not seen at all.
-  The note box is the title's own (`cinema_note_box`): the line beside
+  The note box is the title's own (`title_note_draw`): the line beside
   the version runs into the keyboard's centred `ENTER` hint.
 
 The notes come in update.json's `changes`, written by

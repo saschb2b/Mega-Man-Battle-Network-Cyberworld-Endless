@@ -183,13 +183,13 @@ MANY = {
             ('do', 'press RIGHT; press A; wait 70'),
             ('expect', 'jukebox~playing bn6:13'), ('expect', 'juketime=1'),
             ('do', 'press B; wait 36; press B; wait 45; press B; wait 90'),
-            ('expect', 'screen=map'), ('expect', 'runmusic~bn6:13 plays'), ('expect', 'runmusic!~pill 0'),
-            ('do', 'wait 200'), ('expect', 'runmusic=bn6:13 plays pill 0'),
+            ('expect', 'screen=map'), ('expect', 'runmusic=bn6:13 plays'), ('expect', 'capsule~song title'),
+            ('do', 'wait 200'), ('expect', 'capsule~song -'),
             ('do', 'battle'), ('until', 'turn>=1', 1200), ('expect', 'runmusic~bn6:13 held'),
             ('do', 'wait 90; press START; wait 10; press A'), ('until', 'custom>0', 600), ('do', WIN),
             ('expect', 'runmusic~bn6:13 held'),                      # (the win's jingle is BN6's)
             ('repeat', 'mash A 45; wait 35', 'screen=map', 16), ('do', 'wait 60'),
-            ('expect', 'runmusic=bn6:13 plays pill 0'),              # (told once a layer)
+            ('expect', 'runmusic=bn6:13 plays'), ('until', 'capsule!~news', 400), ('expect', 'capsule~song -'),   # (an Emblem first; the song named once)
             ('restart', '--scene title --dev quiet,recordings'), *CONTINUE,
             ('until', 'runmusic~bn6:13 plays', 600),
             ('repeat', 'press B; wait 30', 'held=none', 20),
@@ -197,7 +197,7 @@ MANY = {
             ('expect', 'jukebox~row 1 of 10 playing bn6:13 mode repeat'),
             ('do', 'press A; wait 10'), ('expect', 'jukebox~row 1 of 10 playing none'),
             ('do', 'press B; wait 36; press B; wait 45; press B; wait 60'),
-            ('expect', 'screen=map'), ('expect', 'runmusic=none'),
+            ('expect', 'screen=map'), ('expect', 'runmusic=none'), ('expect', 'capsule~off'),
         ]),
     'jukebox-run-song-act': dict(
         GUARDS="An act with a song left on: it plays on into the next layer, waits for the guardian's prelude and battle, goes on over his arena, and is held at home until the next layer.",
@@ -219,10 +219,10 @@ MANY = {
         FILES=left_on('0 13'),
         STEPS=[
             ('until', 'held=none', 900), ('do', 'wait 60'),
-            ('expect', 'sidelayer=crosstalk'), ('expect', 'runmusic=bn6:13 held pill 0'),
+            ('expect', 'sidelayer=crosstalk'), ('expect', 'runmusic=bn6:13 held'), ('expect', 'capsule~off'),
             ('restart', '--scene emu --seed 3 --run-depth 8 --marks 08 --dev side=2,quiet,recordings'),
             ('until', 'held=none', 900), ('do', 'wait 60'),
-            ('expect', 'bassfield=full'), ('expect', 'bassmusic=9'), ('expect', 'runmusic=bn6:13 held pill 0'),
+            ('expect', 'bassfield=full'), ('expect', 'bassmusic=9'), ('expect', 'runmusic=bn6:13 held'), ('expect', 'capsule~off'),
         ]),
     'jukebox-pictures': dict(
         GUARDS="A release picture can play all three cartridges. A normal restart still has the empty album.",

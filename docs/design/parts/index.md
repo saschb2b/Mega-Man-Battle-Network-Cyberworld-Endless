@@ -24,7 +24,7 @@ An atom is a single mark. A component assembles parts for a repeatable task. A s
 * [Navigator page](speaker-page.md) - A speaker explains the selection, its effect or the next decision.
 * [Item preview](item-preview.md) - The preview shows what the selected entry would give the player.
 * [In-place question](in-place-question.md) - An in-place question lets the player check a consequence against the current offer.
-* [Field notice](field-notice.md) - A notice acknowledges an event while the field stays in view.
+* [Data Capsule](data-capsule.md) - One small box at the top of the field tells what happened, holds what goes on and opens to its controls.
 * [Signal path](signal-path.md) - The highlighted trace connects the selected route to its destination.
 * [PET screen frame](screen-frame.md) - The title band, side rails and foot define the area that a full PET page can use.
 * [Selection row](selection-row.md) - A row can have focus even when its action is unavailable.
@@ -42,7 +42,7 @@ An atom is a single mark. A component assembles parts for a repeatable task. A s
 
 ## Screen patterns
 
-* [Arrival and reveal](arrival-banner.md) - An arrival names the area. A reveal gives a known opponent the foreground.
+* [Arrival and reveal](arrival-banner.md) - An arrival names the area. A reveal gives a known opponent the foreground. A ribbon marks a request paid.
 * [Rival challenge](rival-card.md) - The rival card pairs the time to beat with the challenger and the terms of the challenge.
 * [Map viewport](map-viewport.md) - A framed viewport holds the projected area, route and position marks beneath the place name.
 * [Virus Den resident](resident-panel.md) - The resident anchors the Den while actions, facts and play change around it.

@@ -5,7 +5,7 @@
 
 #include "bn6.h"
 #include "cafe_radio.h"
-#include "cinema.h"
+#include "capsule.h"
 #include "den.h"
 #include "director.h"
 #include "emu.h"
@@ -109,7 +109,7 @@ void pet_update(void) {
 	}
 	/* the checkpoint taken: the PET's box says so, and takes the next A,
 	 * as BN6's own Save ends on its words (HandleSaveMenu8132B88, bn6f) */
-	if (director_pet_saved() && !talk_start(pet_saved_text(), FACE_NONE)) cinema_saved(150);
+	if (director_pet_saved() && !talk_start(pet_saved_text(), FACE_NONE)) capsule_saved();
 }
 
 int pet_key_item(void) {
@@ -149,21 +149,26 @@ bool pet_holds(void) {
 
 bool pet_second_follows(void) { return library_shown() || pet_screens_second(); }
 
-bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme || cafe_radio_holds_music() || run_music_plays(); }
+bool pet_plays_music(void) { return jukebox_shown() || den.concert || den.theme || cafe_radio_holds_music() || run_music_heard(); }
 
-void pet_held(void) { run_music_held(); }
+void pet_held(void) {
+	run_music_held();
+	capsule_held();
+}
 
-void pet_away(void) { run_music_rest(); }
+void pet_away(void) {
+	run_music_rest();
+	capsule_away();
+}
 
 void pet_leave(void) {
+	capsule_leave();
 	cafe_radio_leave();
 	jukebox_shut();
 	run_music_leave();
 	library_shut();
 	pet_screens_leave();
 }
-
-void pet_draw_song(void) { run_music_draw(); }
 
 void pet_draw(void) {
 	uint64_t t = frame_part_begin();

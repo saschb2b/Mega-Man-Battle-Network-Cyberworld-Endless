@@ -52,6 +52,8 @@ bool touch_finger(uint32_t type, SDL_FingerID id, float x, float y);
 /* While a screen over the game shares them (controls_takes_buttons): a
  * finger coming down on one of them, MENU aside, or one they hold. */
 bool touch_takes(uint32_t type, SDL_FingerID id, float x, float y);
+/* ... one of them shown at (x, y), MENU too */
+bool touch_on_control(float x, float y);
 /* The buttons fingers hold now, and those pressed since the last call
  * (a tap shorter than a frame counts). */
 uint32_t touch_held(void);

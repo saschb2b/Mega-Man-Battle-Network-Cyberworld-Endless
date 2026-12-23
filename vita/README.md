@@ -22,8 +22,8 @@ signed title.
 - Saves, `settings.ini`, `keys.ini` and `log.txt` are in
   `ux0:data/cyberworld-endless/`.
 - The GBA's buttons are on the Vita's: Cross is A, Circle B, L and R,
-  START and SELECT, the D-pad or the left stick; Options' Controls moves
-  them. The front touch screen shows the touch controls, as on a phone.
+  START and SELECT, the D-pad or the left stick. Triangle opens the Data
+  Capsule. Options' Controls moves them. The front touch screen shows the touch controls, as on a phone.
 - Online is as on every system: the gate in Lan's HP, the Net Square,
   NetBattles, trades and the DeepNet, over the Vita's Wi-Fi.
 - Closing the game from the LiveArea ends it at once, as every Vita game:

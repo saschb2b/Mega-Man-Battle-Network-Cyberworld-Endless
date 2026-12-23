@@ -48,4 +48,4 @@ Hold the opening key, release and cancel. Check the row and its value have survi
 
 ## Related
 
-See [Confirm in place](../confirmation.md) for behaviour and review checks. Compare [Field notice](field-notice.md).
+See [Confirm in place](../confirmation.md) for behaviour and review checks. Compare [Data Capsule](data-capsule.md).

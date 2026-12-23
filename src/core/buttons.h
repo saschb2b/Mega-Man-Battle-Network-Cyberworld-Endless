@@ -13,8 +13,10 @@ enum {
 	BTN_R = 1 << 7,
 	BTN_START = 1 << 8,
 	BTN_SELECT = 1 << 9,
-	/* (the engine's own, never the GBA's: fast forward, fast_forward.h) */
+	/* (the engine's own, never the GBA's: fast forward, fast_forward.h,
+	 * and the capsule at the picture's top, src/director/capsule.h) */
 	BTN_FAST = 1 << 10,
+	BTN_CAPSULE = 1 << 11,
 };
 
 #endif

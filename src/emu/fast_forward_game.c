@@ -90,7 +90,7 @@ unsigned fast_forward_how(int i) {
 void fast_forward_draw(void) {
 	if (!running || updated_at != P.frame) return;
 	int under = director_counts_bottom();
-	int x = P.core_x + 240 - MARK_W - 3, y = P.core_y + (under ? under + 2 : 3 + cinema_note_height());
+	int x = P.core_x + 240 - MARK_W - 3, y = P.core_y + (under ? under + 2 : 3);
 	look_cursor(x, y);
 	look_cursor(x + MARK_GAP, y);
 }

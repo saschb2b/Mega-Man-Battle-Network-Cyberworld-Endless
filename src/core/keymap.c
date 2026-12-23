@@ -13,6 +13,7 @@
  * Collection): WASD moves, J and K are A and B, Q and E are L and R, Enter
  * is Start and R is Select. The arrows with X and Z also work, as on most
  * GBA emulators, and fast forward is on Tab, as mGBA has it, and Space.
+ * The capsule is on I, over the right hand's keys.
  * Keys are positions (scancodes), not letters, so an AZERTY keyboard moves
  * with ZQSD. keys.ini in the data folder changes them. */
 static const struct { const char *name; uint32_t bit; const char *keys; } key_defaults[KEYS_ROWS] = {
@@ -27,6 +28,7 @@ static const struct { const char *name; uint32_t bit; const char *keys; } key_de
 	{ "START", BTN_START, "Return, Keypad Enter" },
 	{ "SELECT", BTN_SELECT, "R, Backspace" },
 	{ "FAST", BTN_FAST, "Tab, Space" },
+	{ "CAPSULE", BTN_CAPSULE, "I" },
 };
 static KeyMap in_play;                         /* each button's keys in order, the first its MAIN */
 static uint32_t key_map[SDL_NUM_SCANCODES];    /* (per key its buttons, made from in_play) */
@@ -130,7 +132,7 @@ int platform_keys_set_slot(KeyMap *k, int gba, int slot, int sc) {
 		}
 	int old = slot < n ? row[slot] : 0;
 	/* a GBA button whose only key it is gives it up for the one replaced,
-	 * or, with none replaced, keeps it (fast forward's may go) */
+	 * or, with none replaced, keeps it (the engine's own may go) */
 	for (int g = 0; g < KEYS_FAST; ++g)
 		if (g != gba && count_of(k, g) == 1 && k->slot[g][0] == sc && !old) return KEYS_REFUSED;
 	int from = KEYS_ALONE;
@@ -144,7 +146,7 @@ int platform_keys_set_slot(KeyMap *k, int gba, int slot, int sc) {
 }
 
 bool platform_keys_clear_slot(KeyMap *k, int gba, int slot) {
-	if (gba < 0 || gba >= KEYS_ROWS || slot < 0 || slot >= count_of(k, gba) || (count_of(k, gba) < 2 && gba != KEYS_FAST)) return false;
+	if (gba < 0 || gba >= KEYS_ROWS || slot < 0 || slot >= count_of(k, gba) || (count_of(k, gba) < 2 && gba < KEYS_FAST)) return false;
 	take_key(k->slot[gba], k->slot[gba][slot]);
 	return true;
 }
@@ -152,7 +154,8 @@ bool platform_keys_clear_slot(KeyMap *k, int gba, int slot) {
 static const char keys_header[] =
 	"# Cyberworld Endless: the keyboard. Each line gives a Game Boy Advance\n"
 	"# button its keys, separated by commas, the first its main one; FAST is\n"
-	"# fast forward's, which may have none. Keys are\n"
+	"# fast forward's and CAPSULE opens the capsule at the picture's top, and\n"
+	"# either may have none. Keys are\n"
 	"# named as on a US keyboard (A-Z, 0-9, Up, Down, Left, Right, Space, Return,\n"
 	"# Backspace, Tab, Left Shift, Right Shift, Left Ctrl, Keypad 8, Keypad\n"
 	"# Enter...) and mean that position: on an AZERTY keyboard W is the key\n"
@@ -210,10 +213,11 @@ void platform_load_keys(const char *path) {
 		bind_keys(&in_play, (int)i, eq + 1, where);
 	}
 	fclose(f);
-	/* (a file from before fast forward, or one that gave its keys to a GBA
-	 * button: they stay the GBA button's) */
-	for (int g = 0; g < KEYS_FAST; ++g)
-		for (int i = 0; i < KEYS_PER && in_play.slot[g][i]; ++i) take_key(in_play.slot[KEYS_FAST], in_play.slot[g][i]);
+	/* (a file from before one of the engine's own buttons, or one that gave
+	 * its keys to a button before it: they stay that button's) */
+	for (int own = KEYS_FAST; own < KEYS_ROWS; ++own)
+		for (int g = 0; g < own; ++g)
+			for (int i = 0; i < KEYS_PER && in_play.slot[g][i]; ++i) take_key(in_play.slot[own], in_play.slot[g][i]);
 	rebuild();
 }
 
