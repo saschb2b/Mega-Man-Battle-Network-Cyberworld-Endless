@@ -115,10 +115,15 @@ static void card(void) {
 
 /* START's prompt: as a scene lights up, and as a player looks for the way
  * on. The terminal's pages leave it no room. */
+enum { PROMPT_Y = 5 };
+static bool prompted(void) { return camp.hint > 0 && !camp.skip && camp.page == PAGE_NONE && (camp.black < 256 || camp.card_len); }
+
+int director_camp_hint(void) { return camp_playing() && prompted() ? PROMPT_Y + CONTROL_KEY_H : 0; }
+
 static void skip_prompt(void) {
-	if (camp.hint <= 0 || camp.skip || camp.page != PAGE_NONE || (camp.black >= 256 && !camp.card_len)) return;
+	if (!prompted()) return;
 	const char *word = camp_word(READ_SKIP);
-	int w = control_hint_width(BTN_START, word), x = P.core_x + CORE_W - 8 - w, y = P.core_y + 5;
+	int w = control_hint_width(BTN_START, word), x = P.core_x + CORE_W - 8 - w, y = P.core_y + PROMPT_Y;
 	fill_rect(x + 2, y + 1, w + 3, CONTROL_KEY_H - 2, LOOK_NAVY);
 	control_hint(x, y, BTN_START, word);
 }

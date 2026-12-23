@@ -192,6 +192,10 @@ uint32_t director_lab_edit_keys(uint32_t keys);
  * frames in place of the director's own update, what is drawn over the picture; and its end, all put back (none on: nothing) */
 bool director_keynote_on(void);
 bool director_keynote_shown(void);   /* ... and the picture is the hall's, not the game's own on its way into the dark */
+/* The row under START's hint in the picture's corner, there and in a scene
+ * at the base camp, else 0: fast forward's mark goes under it */
+int director_keynote_hint(void);
+int director_camp_hint(void);
 uint32_t director_keynote_keys(uint32_t keys);
 void director_keynote_frame(void);
 void director_keynote_draw(void);

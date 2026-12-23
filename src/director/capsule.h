@@ -20,11 +20,13 @@
 #include <stdint.h>
 #include <stdio.h>
 
-/* A tall news' height, a picture's, and the widest it goes, clear of
- * MegaMan's HP */
+/* A tall news' height, a picture's, and the widest it goes at the picture's
+ * centre, clear of MegaMan's HP. An alert with a long name beside a wide key
+ * ("BTN 4") goes on to the right from there */
 #define CAPSULE_ALERT_H 28
 #define CAPSULE_SHOW_H 48
 #define CAPSULE_MOST 148
+#define CAPSULE_ALERT_MOST 184
 
 /* A line of news: a mark, `label` in gold capitals (the caller's to keep,
  * NULL none), its words, and in gold at its end `value` */
