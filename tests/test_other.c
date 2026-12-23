@@ -7,7 +7,9 @@
 #include "boss_stage.h"
 #include "camp.h"
 #include "cinema.h"
+#include "director_echo.h"
 #include "director_state.h"
+#include "emu.h"
 #include "group_arc.h"
 #include "run.h"
 
@@ -103,6 +105,32 @@ static void at_home(void (*talk)(const char *, const char *)) {
 	CHECK(strcmp(was, other_call_words(1, false, false)) && strcmp(was, other_call_words(1, true, true)), "the second one, too, and by whose battle it was");
 }
 
+/* ---- his face in the box ---- */
+
+/* The box on a map BN6 blends a light over: the same paper all round the
+ * face, and in each pixel's top byte what mGBA notes of what lies under it,
+ * another as the map scrolls */
+static void in_the_box(bool open, bool light) {
+	enum { X = 5, Y = 104, W = 40, H = 48, PAPER = 0xF7FFF7, EDGE = 0xF7BD4A, SKIN = 0x427BDE };
+	static PictureInk px[EMU_W * EMU_H];
+	const int middle = (Y + H / 2) * EMU_W + X + W / 2, corner = Y * EMU_W + X;
+	for (int scrolled = 0; scrolled < 4; ++scrolled) {
+		for (int i = 0; i < EMU_W * EMU_H; ++i) {
+			int x = i % EMU_W, y = i / EMU_W;
+			bool face = x >= X && x < X + W && y >= Y && y < Y + H, paper = y > Y - 2 + !open && y < EMU_H - 4;
+			px[i] = (PictureInk)(x + y + scrolled) % 4 << 25 | (face ? SKIN : paper ? PAPER : EDGE);
+		}
+		uint32_t beside = px[middle] >> 24;
+		if (light) echo_face_light(px, 0);
+		else echo_face_ink(px, false, false);
+		uint32_t is = px[middle] & 0xFFFFFF, red = is & 255;
+		CHECK((is != SKIN) == open, "his face with the box %s: %06X", open ? "open" : "on its way", (unsigned)is);
+		CHECK(!open || (light ? red > 200 && (px[corner] & 255) < 40 : red < 200), "%s: %06X", light ? "no light in the dark" : "no light on him", (unsigned)is);
+		CHECK(px[middle] >> 24 == beside, "what mGBA notes beside a pixel is gone");
+		CHECK((px[corner - EMU_W] & 0xFFFFFF) == (open ? PAPER : EDGE), "paint past his face");
+	}
+}
+
 int test_other(void (*talk)(const char *what, const char *s)) {
 	Run was = run;
 	DirectorState before = D;
@@ -113,6 +141,7 @@ int test_other(void (*talk)(const char *what, const char *s)) {
 		at_the_loss(talk);
 	}
 	at_home(talk);
+	for (int k = 0; k < 4; ++k) in_the_box(k & 1, k & 2);
 	run = was;
 	D = before;
 	return failures;
