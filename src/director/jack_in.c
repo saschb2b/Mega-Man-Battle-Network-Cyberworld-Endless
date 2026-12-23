@@ -233,9 +233,9 @@ static void arm(uint32_t *px, DiverAt at, float t) {
 		float dy = (float)j - at.y, wide = r * r - dy * dy;
 		if (wide <= 0) continue;
 		wide = sqrtf(wide);
-		for (int i = (int)fmaxf(at.x - wide, 0), to = (int)fminf(at.x + wide, EMU_W - 1); i <= to; ++i) {
+		for (int i = (int)larger(at.x - wide, 0), to = (int)smaller(at.x + wide, EMU_W - 1); i <= to; ++i) {
 			float dx = (float)i - at.x, far = dx * dx + dy * dy;
-			px[i] = far <= inner * inner ? washed(px[i], whole) : mix(px[i], blue, (int)(left * fmaxf((r - sqrtf(far)) / (r * .3f), 0)));
+			px[i] = far <= inner * inner ? washed(px[i], whole) : mix(px[i], blue, (int)(left * larger((r - sqrtf(far)) / (r * .3f), 0)));
 		}
 	}
 }
@@ -258,8 +258,9 @@ static void dive(uint32_t *px, int t) {
 /* (not its last: the frame after it is the game's) */
 unsigned director_frame_how(void) { return J.t && J.floors && J.t < LAST - 1 ? EMU_FRAME_COVERED : 0; }
 
-void director_jack_in_picture(uint32_t *px) {
+void director_jack_in_picture(void) {
 	if (!J.t || !J.floors || (P.skip_present && !P.blend)) return;   /* (a frame nobody sees, played to catch up) */
+	uint32_t *px = emu_picture_blank();
 	float t = (float)J.t;
 	if (J.t < BODY_FROM) jack_art_ride(J.art, px, t);
 	else if (J.t < DIVE_FROM) jack_art_body(J.art, px, t - BODY_FROM);

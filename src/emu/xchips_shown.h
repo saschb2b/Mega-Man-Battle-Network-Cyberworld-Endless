@@ -18,6 +18,11 @@
  * false where one is refused. */
 bool xchips_shown_install(void);
 
+/* MegaMan's best times against BN6's Navis as the running game has them,
+ * after its frame (the update's: scene_emu.c), for the cards the engine
+ * draws (chip_power.h) */
+void xchips_shown_see(void);
+
 /* The power the folder editor's card last drew and its chip, as BN6 drew
  * them (BN6_CARD_POWER_DRAWN), for the state's lines (tests/scenarios);
  * false where it drew none since the core started. */

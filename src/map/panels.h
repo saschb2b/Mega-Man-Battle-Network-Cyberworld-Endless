@@ -40,6 +40,11 @@
  * and which of them have a pad's look (bit k: panel (A + k % 3 - 1,
  * B + k / 3 - 1)). */
 #define PANEL_SHAPE(oa, ob, pads) ((uint32_t)(oa) << 18 | (uint32_t)(ob) << 9 | (uint32_t)(pads))
+/* Which of them are floor; whether the middle one is, and whether it is a
+ * floor's end then: floor on one of its four sides at most. */
+static inline unsigned panel_floors(uint32_t shape) { return (shape >> 18 | shape >> 9) & 0x1FF; }
+static inline bool panel_floor(uint32_t shape) { return panel_floors(shape) & 0x10; }
+static inline bool panel_end(uint32_t shape) { return panel_floor(shape) && __builtin_popcount(panel_floors(shape) & 0xAA) <= 1; }
 
 /* ---- learning (tiles_learn.c): a map's tiles told one by one ---- */
 
@@ -79,8 +84,15 @@ void panels_drop_pads(TilePanels *p);
 /* Once an area's books are settled: their tiles' colours freed. */
 void panels_settle(TilePanels *p);
 
-/* Index of a source panel in the book, or -1. */
-int panels_at(const TilePanels *p, int A, int B);
+/* The book's panel at (A, B), -1 none: read from its grid where it has
+ * one, else found by halving the book */
+int panels_find(const TilePanels *p, int A, int B);
+static inline int panels_at(const TilePanels *p, int A, int B) {
+	if (!p->grid) return panels_find(p, A, B);
+	unsigned a = (unsigned)(A - p->grid_a0), b = (unsigned)(B - p->grid_b0);
+	int i = a < (unsigned)p->grid_w && b < (unsigned)p->grid_h ? p->grid[b * (unsigned)p->grid_w + a] : PANEL_NO_TILE;
+	return i == PANEL_NO_TILE ? -1 : i;
+}
 
 /* A complete frame panel or interior from one book's framed pads.
  * On success, the source panel index for each tile slot. */

@@ -3,7 +3,7 @@ type: Feature
 title: "Trade Central"
 description: "Trade Central (`trade_central.c`): one spare chip for another player's, swapped in the Square at once and kept in `trade.pending` until home has it, one trade a visit, the spares list and chip trade screens (`trade_screen.c`, issue #145), and the trade board."
 tags: [online]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:52:14Z }
 ---
 
 # Trade Central
@@ -74,7 +74,9 @@ it is let go). The clerk's chat boxes stay for the talk around them
   chip under the cursor: its picture and palette, name, code, element
   icon, power and description, read from the player's ROM as it is drawn
   (`second_art.c`'s readers, the chip registry's for BN5's chips, so
-  nothing of Capcom's is kept in a file); on the right MegaMan's spares
+  nothing of Capcom's is kept in a file; the power
+  [as BN6's own card shows it](../multirom/chips-code.md#a-chips-power-on-a-card),
+  `???` for NumbrBl and none for AreaGrab); on the right MegaMan's spares
   (copies past those his three folders hold), each row its icon, name,
   code and count, the cursor's lit, six at a time with a scroll bar.
   UP and DOWN move (round at the ends), LEFT and RIGHT a page, START
@@ -97,7 +99,10 @@ it is let go). The clerk's chat boxes stay for the talk around them
   closes and MegaMan says the trade's off. MegaMan's own answer or take
   opens it at once; an answer to his offer, or his board offer taken,
   first has his word ("Lan! Beta answered us!", "Lan! Alpha took our
-  offer!"), wherever he stands.
+  offer!"), wherever he stands. A Navi chip SP's power goes by MegaMan's
+  best time against the Navi. The other player's times aren't sent, so both
+  cards go by ours, as BN6's own trade screen does: the card says what the
+  chip will do in our folder.
 
 The design (the game-design skill, interface): an exchange that can't be
 undone gets a screen that shows exactly what changes hands (error

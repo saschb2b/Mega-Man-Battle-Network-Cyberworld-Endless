@@ -286,7 +286,7 @@ static void crossing(void) {
 	uint8_t rear[64], pixels[64], mask[64];
 	uint16_t back = 7, top = 9;
 	AreaSrc a = { .tw = 1, .th = 1, .layers = 2, .tile = { &back, &top },
-		.idx = pixels, .idx0 = rear, .front = mask, .colors = { 0, 0xFF080000, 0xFF100000 } };
+		.idx = pixels, .idx0 = rear, .front = mask, .colors = { 0, 0xFF080000, 0xFF100000 }, .gba = { 0, 1, 2 } };
 	for (int i = 0; i < 64; ++i) {
 		mask[i] = i < 32;
 		rear[i] = 1;
@@ -564,7 +564,7 @@ static void join(bool hole, bool cut) {
 	uint16_t entries[] = { 1, 2 }, map[4];
 	for (int i = 0; i < 128; ++i) pixels[i] = i % 16 < 8 ? 1 : 2;
 	AreaSrc src = { .tw = 2, .th = 1, .idx = pixels, .idx0 = pixels,
-		.tile = { entries }, .colors = { 0, 0xFF080000, 0xFF100000 } };
+		.tile = { entries }, .colors = { 0, 0xFF080000, 0xFF100000 }, .gba = { 0, 1, 2 } };
 	TileSeams seams = { 0 };
 	seams_add(&seams, &src, false);
 	TileGrid grid = { .tw = 2, .th = 1 };
@@ -654,7 +654,7 @@ static int diamond(int a, int b, const void *ctx) {
 
 static bool allowed(const TileGrid *g, int material, int x, int y) {
 	uint64_t must, never, deep;
-	tl_expect(g, x / 8, y / 8, diamond, &material, material, &must, &never, &deep);
+	tl_expect(&(TileSpot){ g, x / 8, y / 8, diamond, &material, material }, &must, &never, &deep);
 	return !(never >> ((y % 8) * 8 + x % 8) & 1);
 }
 
@@ -676,7 +676,7 @@ static void solid_rim(void) {
 	uint8_t pixels[64];
 	uint64_t art = UINT64_MAX;
 	memset(pixels, 1, sizeof pixels);
-	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 } };
+	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 }, .gba = { 0, 1, 2 } };
 	Src src = { .a = &a, .styles = TILES_BRANCHES, .art = &art };
 	TileGrid grid = { .tw = 1, .th = 1 };
 	assert(!tl_filler(&src, &grid, 0, 0, true));
@@ -911,12 +911,13 @@ static int wire_floor(int a, int b, const void *ctx) {
  * rim belongs to the circuit above. The whole run must then stay put. */
 static void test_wire(bool flip) {
 	enum { W = 144, H = 88, N = W * H };
-	static uint16_t source[N], map[2 * N];
+	static uint16_t source[N];
 	static uint8_t pixels[64 * N];
-	static TilePick pick[N];
+	static TilePick pick[N], was[N];
 	AreaSrc a = { .rom = 1 + XROM_BN5_DS_US, .group = 0x90, .number = 5, .tw = W, .th = H,
 		.ex = 20, .ey = 12, .tile = { source }, .idx0 = pixels };
 	a.colors[1] = 0xFFFFFFFFu;
+	a.gba[1] = 0x7FFF;
 	memset(pixels, 1, sizeof pixels);
 	for (int k = 0; k < 4; ++k) source[27 * W + 83 + k] = source[51 * W + 83 + k] = 0x14 + k;
 	Circuit *c = circuit_learn(&a);
@@ -924,15 +925,16 @@ static void test_wire(bool flip) {
 	TileGrid g = { .tw = W, .th = H, .ex = 20, .ey = 12, .circuit = c };
 	int d = flip ? -1 : 1, wire = (H / 2 - 5) * W + W / 2 + 8 + (flip ? -4 : 3);
 	memset(pick, 0, sizeof pick);
-	for (int i = 0; i < 2 * N; ++i) map[i] = 99;
+	for (int i = 0; i < N; ++i) pick[i].e0 = pick[i].e1 = 99;
 	pick[wire].mask = 1;
-	circuit_fit(&g, wire_floor, &flip, pick, map);
-	for (int i = 0; i < 2 * N; ++i) assert(map[i] == 99);
+	memcpy(was, pick, sizeof pick);
+	circuit_fit(&g, wire_floor, &flip, pick);
+	assert(!memcmp(was, pick, sizeof pick));
 	pick[wire].mask = 0;
-	circuit_fit(&g, wire_floor, &flip, pick, map);
+	circuit_fit(&g, wire_floor, &flip, pick);
 	for (int k = 0; k < 3; ++k) {
-		assert(map[wire + k * d] == (flip ? 0x414 : 0x14) + k);
-		assert(!map[wire + k * d + N]);
+		assert(pick[wire + k * d].e0 == (flip ? 0x414 : 0x14) + k);
+		assert(!pick[wire + k * d].e1);
 	}
 	free(c);
 	source[27 * W + 84] = 0;

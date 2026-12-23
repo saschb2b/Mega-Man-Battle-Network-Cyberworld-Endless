@@ -3,7 +3,7 @@ type: Feature
 title: "The extras"
 description: "The extras: what a run adds to BN6 that a player may leave out (Liberation Missions, the tournament, the Glitch layer, the Virus Battler, the DarkChips' flames, the older nets, the seasons, the areas' own games), each on or off on the JACK-IN SETUP's EXTRAS page, all on by default, kept for the run and named on its summary; the owner's calls of 5 November 2026."
 tags: [game, meta, setup]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:33:31Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:31Z }
 sources:
   - id: owner
     resource: "The owner's brief and calls, given in the project's sessions on 5 November 2026"
@@ -60,7 +60,8 @@ note under it saying so (the owner's call); with the bracket in runs
    switch stands with the others ([seasons](../seasons/overview.md)).
 5. **The eighth, Area games** (23 December 2026, with the first of them):
    the one switch for all of them. A player who wants the Undernet's
-   random battles back has them here.
+   random battles, Green's patch or a cool floor in Robot Control has
+   them here.
 6. **The screen in tabs** (the owner's direction, as Options' pages):
    RUN, HELP and EXTRAS, L and R between them, NEXT at each page's foot
    and JACK IN! at the last's.

@@ -35,6 +35,9 @@ bool ng_fits(int rise);
 bool ng_fits_with(int rise, int x0, int y0, int x1, int y1);
 bool ng_floor_cell(int x, int y);
 bool ng_void_cell(int x, int y);
+/* A walk over the floor from (sx, sy): every cell's steps into d, -1 where
+ * it is not reached */
+void ng_walk_from(int sx, int sy, int16_t d[MAP_H][MAP_W]);
 void ng_route_distances(void);
 int ng_far_from_way(int x, int y);
 int ng_npcs_for(int want);

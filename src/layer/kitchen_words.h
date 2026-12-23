@@ -5,9 +5,10 @@
 
 #include "scripts.h"
 
-/* The Mr. Prog they stand round, who has no patch: how it goes, and once
+/* The Mr. Prog they stand round, who has no patch: how it goes, for whom
+ * the clock runs longer (`cross`, cross_tricks.h's, NULL nobody), and once
  * `told_flag` is set (nothing left to cut) his thanks */
-int ta_kitchen_cook(TextArchive *t, int told_flag);
+int ta_kitchen_cook(TextArchive *t, int told_flag, const char *cross);
 /* Before the clock starts */
 int ta_kitchen_ready(TextArchive *t);
 /* After the cut, four scripts: the HP it gives, given in the first with

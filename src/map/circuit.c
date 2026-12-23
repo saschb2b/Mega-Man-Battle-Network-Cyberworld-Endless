@@ -85,7 +85,6 @@ typedef struct {
 	TileFloor floor;
 	const void *ctx;
 	TilePick *pick;
-	uint16_t *map;
 	int da, db;
 } RunView;
 
@@ -119,8 +118,6 @@ static bool strip(const RunView *r, int x, int y, int part, bool write) {
 		}
 		uint16_t e = t.mask ? t.e ^ (r->db ? 0x400 : 0) : 0;
 		r->pick[i] = (TilePick){ e, 0, e ? e : SEAM_VOID, r->db ? mirror(t.mask) : t.mask, NULL };
-		r->map[i] = e;
-		r->map[i + g->tw * g->th] = 0;
 	}
 	return true;
 }
@@ -142,8 +139,8 @@ static void fit_run(const RunView *r, int a, int b) {
 		}
 }
 
-void circuit_fit(const TileGrid *g, TileFloor floor, const void *ctx, TilePick *pick, uint16_t *map) {
-	RunView right = { g, floor, ctx, pick, map, 1, 0 }, left = { g, floor, ctx, pick, map, 0, -1 };
+void circuit_fit(const TileGrid *g, TileFloor floor, const void *ctx, TilePick *pick) {
+	RunView right = { g, floor, ctx, pick, 1, 0 }, left = { g, floor, ctx, pick, 0, -1 };
 	for (int ty = 0; ty < g->th; ++ty)
 		for (int tx = 0; tx < g->tw; ++tx) {
 			int a, b, phase;

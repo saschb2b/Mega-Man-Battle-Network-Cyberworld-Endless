@@ -443,16 +443,17 @@ void pet_menu_under(const uint32_t *v, uint32_t (*shade)(uint32_t c, int y)) {
 	was = now;
 }
 
-void pet_menu_frame(uint32_t *px) {
+void pet_menu_frame(void) {
 	bool had = taken;
 	taken = false;
 	if (have_field && !field_dark) {
 		/* Prefer the finished picture, including the town's tint. */
-		const uint32_t *from = opening ? px : field;
+		const uint32_t *from = opening ? emu_picture_pixels() : field;
 		for (int i = BAND * W; i < W * H; ++i) field[i] = darker(from[i]);
 		field_dark = true;
 	}
 	if (!seen.up || !over(seen.state) || !seen.kit) return;
+	uint32_t *px = emu_picture_pixels();
 	if (!had) {
 		for (int y = 0; y < SRC_H; ++y) memcpy(src + y * SRC_W, px + (y + SRC_Y) * W + SRC_X, SRC_W * sizeof *src);
 	}

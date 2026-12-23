@@ -56,19 +56,25 @@ int director_route_portal(void);
 #define TOWN_DAWN 4
 int director_town_hour(void);
 int director_town_tint(bool *box);
-/* Lan's footprints in December, on the exposed pavement. */
-void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags);
-void director_house_tv(uint32_t *px);
+/* What is drawn into the core's own picture asks for it (emu_picture_inks,
+ * emu_picture_pixels) once it has something to draw: a PSP shows a picture
+ * nobody asked for as gpSP made it. Lan's footprints in December, on the
+ * exposed pavement (into `world` in rows of `stride`, voxel mode's map;
+ * NULL the picture); and his house's TV. */
+void director_snow_steps(uint32_t *world, int stride);
+void director_house_tv(void);
+/* Robot Control's embers in the picture; over voxel mode's world, `hud` then
+ * its pixels the canvas keeps, each of theirs one of them (NULL otherwise) */
+void director_embers(uint8_t *hud);
 /* The base camp's scenes (camp.h): the wall's screen and the room's light
- * in the picture's copy `px` (`v` the core's own, its layers in the top
- * byte), and what is drawn over the picture */
-void director_camp_picture(uint32_t *px, const uint32_t *v);
+ * in the picture, and what is drawn over it */
+void director_camp_picture(void);
 void director_draw_camp(void);
 bool director_camp_lights(void);   /* whether every pixel of the map is that picture's own */
 /* The way into the Net in the place of BN6's tunnel (jack_in.c), as long as
  * that is under way; and how the game's next frame is to run: covered by it
  * (emu.h's EMU_FRAME_COVERED) or 0 */
-void director_jack_in_picture(uint32_t *px);
+void director_jack_in_picture(void);
 unsigned director_frame_how(void);
 /* The small light on the pad MegaMan has left by (leave_light.c) */
 void director_draw_leave_light(void);
@@ -182,8 +188,8 @@ bool director_radio_at(void);
 bool director_radio_action(bool cut, bool listen);
 void director_draw_radio(void);
 void director_draw_echo(void);
-void director_echo_frame(uint32_t *pixels);
-void director_radio_frame(uint32_t *pixels);
+void director_echo_frame(void);
+void director_radio_frame(void);
 /* The Battle Lab's builder (lab.h; docs/game/battle-lab.md): whether its
  * screen is up over the held game, its keys a frame, its picture, and the
  * watch after each frame of the game that brings it back as its battle
@@ -265,12 +271,12 @@ int director_pack_now(uint16_t *entry, uint8_t *count, int most);
  * battle object's in a battle */
 void director_megaman_hp(int *hp, int *max);
 /* A liberation's board (docs/game/liberation/): its dark panels recoloured
- * in the core's frame `px` (240 x 160, the core's own pixels), and its
- * phase, par, banner and command menu over the picture. */
-void director_tint_board(uint32_t *px);
-/* The Glitch layer's tears and its copy over the core's frame `px`
- * (glitch.c, docs/game/glitch-layer.md). Reads the update's state. */
-void director_glitch_frame(uint32_t *px);
+ * in the core's picture, and its phase, par, banner and command menu over
+ * it. */
+void director_tint_board(void);
+/* The Glitch layer's tears and its copy over the core's picture (glitch.c,
+ * docs/game/glitch-layer.md). Reads the update's state. */
+void director_glitch_frame(void);
 void director_draw_board(void);
 /* ... and where its corner starts, the Order Points at the picture's top
  * right: the picture's right edge where no board is up */

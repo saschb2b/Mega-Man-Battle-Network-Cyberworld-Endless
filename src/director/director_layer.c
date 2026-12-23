@@ -465,8 +465,9 @@ bool new_layer(void) {
 	darkbn6_records();
 	D.dark_pack_due = true;
 	uint64_t t0 = SDL_GetPerformanceCounter();
-	netmap_times_begin();
+	netmap_make_begin();
 	bool ok = build_layer();
+	netmap_make_end();
 	double ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
 	made_ms = ms - netmap_times.learn;
 	if (netmap_times.learn > 0) learned_ms = netmap_times.learn;

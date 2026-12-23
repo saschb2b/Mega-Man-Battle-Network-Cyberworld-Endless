@@ -6,6 +6,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 
 typedef struct {
 	bool god;       /* MegaMan's HP stays full, in battle and out */
@@ -217,9 +218,12 @@ extern char devtools_shot[512];
  * gives some), "trade deal ID CODE ID CODE" shows the chip trade of the
  * two (MegaMan's first) and "trade swap" swaps its cards as a done trade
  * does. The other player is "Beta"; nothing is sent, and what is chosen is
- * printed. */
+ * printed. "trade powers" holds every chip's power as the cards show it
+ * against BN6's own word (power_check.h). */
 void trade_preview(const char *spec);
 bool trade_preview_on(void);
+/* ... in the state's words, its screen's own (trade_screen_describe) */
+void trade_preview_describe(FILE *f);
 /* While one is up: its frame, the game's keys none */
 uint32_t trade_preview_keys(uint32_t keys);
 void trade_preview_draw(void);

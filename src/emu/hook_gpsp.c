@@ -30,6 +30,7 @@ typedef struct {
 	EmuHook fn;   /* NULL: an event hook, queuing its kind */
 	void *user;
 	int kind;
+	uint16_t next;   /* the next in its bucket, a slot + 1, 0 none */
 } Hook;
 
 static Hook hooks[HOOK_MAX];
@@ -44,16 +45,19 @@ static uint32_t bucket_of(uint32_t addr) { return (addr >> 1 ^ addr >> 9) & (BUC
 
 static void buckets_make(void) {
 	memset(bucket, 0, sizeof bucket);
-	for (int i = 0; i < nhooks; ++i) bucket[bucket_of(hooks[i].addr)] = (uint16_t)(i + 1);
+	for (int i = 0; i < nhooks; ++i) {
+		uint16_t *b = &bucket[bucket_of(hooks[i].addr)];
+		hooks[i].next = *b;
+		*b = (uint16_t)(i + 1);
+	}
 	changed = true;
 }
 
+/* (asked of every instruction gpSP translates: all of the game's anew after
+ * the engine writes to its code) */
 static Hook *find(uint32_t addr) {
-	int b = bucket[bucket_of(addr)];
-	if (!b) return NULL;
-	if (hooks[b - 1].addr == addr) return &hooks[b - 1];
-	for (int i = 0; i < nhooks; ++i)
-		if (hooks[i].addr == addr) return &hooks[i];
+	for (int b = bucket[bucket_of(addr)]; b; b = hooks[b - 1].next)
+		if (hooks[b - 1].addr == addr) return &hooks[b - 1];
 	return NULL;
 }
 

@@ -203,9 +203,10 @@ static uint32_t run_seed(uint32_t layer_seed) { return atlas_run_seed ? atlas_ru
  * its milliseconds, its parts' in *parts */
 static int built_as_game(int area, uint32_t seed, NetmapTimes *parts) {
 	tiles_measure = false;
-	netmap_times_begin();
 	clock_t t0 = clock();
+	netmap_make_begin();
 	netmap_build_layer(area, seed);
+	netmap_make_end();
 	*parts = netmap_times;
 	return (int)((clock() - t0) * 1000 / CLOCKS_PER_SEC);
 }
@@ -352,8 +353,9 @@ static void source_view(const char *dir, const NetAreaDef *na, int biome, int gr
 	}
 	/* (... and as its roads are learned, netmap_learn.c) */
 	snprintf(path, sizeof path, "%s/roads_b%02d_%02x_%d%s.txt", dir, biome, group, number, tag);
-	netmap_times_begin();
+	netmap_make_begin();
 	unsigned roads = netmap_road_hues(biome);
+	netmap_make_end();
 	learn_timed(dir, biome);
 	f = roads ? fopen(path, "w") : NULL;
 	if (f) {

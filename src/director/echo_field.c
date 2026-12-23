@@ -252,15 +252,15 @@ static bool transfer(void) { return F.call == CALL_SEND || F.call == CALL_RETURN
  * opens from the middle. NULL until the one-pixel margin above and below
  * the face is there, so no colour lands on the map. */
 enum { BOX_FACE_X = 5, BOX_FACE_Y = 104, BOX_FACE_W = 40, BOX_FACE_H = 48 };
-static uint32_t *box_face(uint32_t *pixels) {
-	uint32_t *face = pixels + BOX_FACE_Y * EMU_W + BOX_FACE_X;
-	uint32_t paper = face[-EMU_W];
+static PictureInk *box_face(PictureInk *pixels) {
+	PictureInk *face = pixels + BOX_FACE_Y * EMU_W + BOX_FACE_X;
+	PictureInk paper = face[-EMU_W];
 	return paper != face[BOX_FACE_H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W] ? NULL : face;
 }
 
 /* It never holds still, and never goes anywhere */
-void echo_face_light(uint32_t *pixels, int t) {
-	uint32_t *face = box_face(pixels);
+void echo_face_light(PictureInk *pixels, int t) {
+	PictureInk *face = box_face(pixels);
 	if (!face) return;
 	const float turn = 6.2831853f, at = (float)t;
 	float cx = BOX_FACE_W / 2.f - .5f + 3 * sinf(at * turn / 190), cy = BOX_FACE_H / 2.f - .5f + 2.5f * sinf(at * turn / 126);
@@ -270,34 +270,34 @@ void echo_face_light(uint32_t *pixels, int t) {
 		float core = off < 5 ? 1 : 0, soft = lit * (.62f / (1 + off / 16) + .2f / (1 + off / 120));
 		float k = core > 0 ? 1 : soft > 1 ? 1 : soft;
 		unsigned r = (unsigned)(8 + 247 * k), g = (unsigned)(12 + (core > 0 ? 234 : 200) * k), b = (unsigned)(26 + (core > 0 ? 180 : 70) * k);
-		uint32_t *p = &face[y * EMU_W + x];
-		*p = (*p & 0xFF000000u) | r | g << 8 | b << 16;
+		PictureInk *p = &face[y * EMU_W + x];
+		*p = picture_ink((picture_colour(*p) & 0xFF000000u) | r | g << 8 | b << 16);
 	}
 }
 
-void echo_face_ink(uint32_t *pixels, bool dark, bool torn) {
-	uint32_t *face = box_face(pixels);
+void echo_face_ink(PictureInk *pixels, bool dark, bool torn) {
+	PictureInk *face = box_face(pixels);
 	if (!face) return;
-	uint32_t paper = face[-EMU_W];
+	PictureInk paper = face[-EMU_W];
 	for (int y = 0; y < BOX_FACE_H; ++y) {
-		uint32_t *row = face + y * EMU_W;
+		PictureInk *row = face + y * EMU_W;
 		for (int x = 0; x < BOX_FACE_W; ++x) {
 			if (row[x] == paper) continue;
-			row[x] = signal_ink(row[x], y % 4 == 3, dark);
+			uint32_t c = signal_ink(picture_colour(row[x]), y % 4 == 3, dark);
 			/* The same torn gold diagonal as the stone, out of his eyes. */
-			if (torn && x + y == 56 && (y & 7) != 0)
-				row[x] = (row[x] & 0xFF000000u) | 0x52C4FFu;
+			if (torn && x + y == 56 && (y & 7) != 0) c = (c & 0xFF000000u) | 0x52C4FFu;
+			row[x] = picture_ink(c);
 		}
 	}
 }
 
-void director_echo_frame(uint32_t *pixels) {
+void director_echo_frame(void) {
 	/* (off the layers nothing tells director_cover of a chat: home_other.c does) */
 	if (D.town) {
-		if (home_other_face()) echo_face_ink(pixels, false, false);
+		if (home_other_face()) echo_face_ink(emu_picture_inks(), false, false);
 		return;
 	}
-	ambush_picture(pixels);
+	ambush_picture();
 	if (D.warping || D.area_card || director_cover() != COVER_CHAT) return;
 	bool stolen = bass_voice(), copy = stolen || echo_copied_face();
 	if (!F.ready && !copy) return;
@@ -305,9 +305,9 @@ void director_echo_frame(uint32_t *pixels) {
 		int strength = F.age < 12 ? F.age * 20 : 256;
 		if (F.voice == ECHO_LIVE || transfer()) strength = 256;
 		if (severed()) strength = remaining();
-		echo_rift(pixels, F.px, F.x, F.pulse, strength, transfer(), 96);
+		echo_rift(emu_picture_pixels(), F.px, F.x, F.pulse, strength, transfer(), 96);
 	}
-	if (copy) echo_face_ink(pixels, stolen || echo_strange_face(), stolen);
+	if (copy) echo_face_ink(emu_picture_inks(), stolen || echo_strange_face(), stolen);
 }
 
 /* Broken cyan and violet edges distinguish the projection from a real

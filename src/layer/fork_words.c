@@ -10,17 +10,22 @@
 
 #include <stdio.h>
 
+#include "cross_tricks.h"
 #include "net.h"
+#include "net_games.h"
 
 /* At home the area and guardian already have a box each. Leave room
  * for one more sound. At the exit, let him pick out two. */
 #define EXIT_ALONE (HOLDS_GUARDIAN | HOLDS_DEALER)
-static const struct { unsigned holds; const char *line; } calls[] = {
+/* (`mine`: how he starts where a Cross of his has a trick for the area's game) */
+static const struct { unsigned holds; const char *line, *mine; int game; } calls[] = {
 	{ HOLDS_GUARDIAN, "Whoa! What a strong Navi signal!" },
 	{ HOLDS_TOURNEY, "Lan,hear that crowd cheering!?" },
 	{ HOLDS_RELAY, "Hey! Is that Dad's relay?" },
 	{ HOLDS_SERVER, "That signal's from a virus!?" },
-	{ HOLDS_KITCHEN, "Sniff,sniff... Fresh veggies!?" },
+	{ HOLDS_LOOKOUTS, "Lan... I feel eyes on us!", "Eyes on us...", GAME_LOOKOUTS },
+	{ HOLDS_KITCHEN, "Sniff,sniff... Fresh veggies!?", "Fresh veggies!", GAME_KITCHEN },
+	{ HOLDS_FIRE, "Ouch! This pad's hot,Lan!", "This pad's hot!", GAME_FIRESTORM },
 	{ HOLDS_PROGRAMS, "Huh? Programs for sale?" },
 	{ HOLDS_TRADER, "Ka-chunk! A Chip Trader?" },
 	{ HOLDS_BUGTRADER, "Who's asking for BugFrags?" },
@@ -34,7 +39,9 @@ const char *fork_words(unsigned holds, bool dark, int where) {
 	int k = 0, left = pad ? 2 : 1;
 	for (size_t i = 0; i < sizeof calls / sizeof *calls && left; ++i) {
 		if (!(holds & calls[i].holds) || (!pad && (calls[i].holds & EXIT_ALONE))) continue;
-		k += snprintf(words + k, sizeof words - (size_t)k, "%s@M %s", k ? "|" : "", calls[i].line);
+		const char *cross = cross_trick(calls[i].game), *next = k ? "|" : "";
+		k += cross ? snprintf(words + k, sizeof words - (size_t)k, "%s@M %s %s time!", next, calls[i].mine, cross) :
+			snprintf(words + k, sizeof words - (size_t)k, "%s@M %s", next, calls[i].line);
 		--left;
 	}
 	if (k) return words;

@@ -6,15 +6,20 @@
 #define CHAT_BOX_H
 
 #include <stdbool.h>
-#include <stdint.h>
 
-/* Finds it in the picture `v`, `open` where one is up. */
-void chat_box_find(const uint32_t *v, bool open);
+#include "picture_ink.h"
+
+/* Finds it in the core's frame `v` (emu_video_inks), `open` where one is up. */
+void chat_box_find(const PictureInk *v, bool open);
 /* Whether row `y` of that picture has any of it, and whether the pixel at
  * (x, y), `c` there, is the box's. */
 bool chat_box_row(int y);
-bool chat_box_has(uint32_t c, int x, int y);
-/* The box in `px`, a copy of `v` in other colours, as it is in `v`. */
-void chat_box_keep(uint32_t *px, const uint32_t *v);
+bool chat_box_has(PictureInk c, int x, int y);
+/* ... and the first and last pixel of row `y` that are, all between them
+ * too; false where it has none and on the rows of its tab */
+bool chat_box_span(int y, int *first, int *last);
+/* What row `y` has of the box in `px`, a copy of that row of `v` in other
+ * colours, as it is in `v`. */
+void chat_box_keep(PictureInk *px, const PictureInk *v, int y);
 
 #endif

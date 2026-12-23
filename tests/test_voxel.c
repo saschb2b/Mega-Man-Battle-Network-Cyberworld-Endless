@@ -119,13 +119,16 @@ static void test_glitch_field(bool sparse) {
 	NetmapLook look = { entries, 24, 16, { { tiles }, { sizeof tiles }, { 32 }, { 0 }, 6 } };
 	put16(look.gfx.pal, 2, 0x1F);
 	put16(look.gfx.pal, 4, 0x3E0);
+	static PictureInk colours[256];   /* (the small handhelds' drawing takes them made) */
+	for (unsigned k = 1; k < 3; ++k) colours[k] = picture_ink(gba_shown(gba_rd16(look.gfx.pal, 2 * k)));
 	GlitchField f = { .looks = &look, .n = 1, .seed = 3, .tick = 113, .x = -80, .y = -48,
-		.sx = 80, .sy = 48, .sparse = sparse, .arms = true, .tip = { { -64, 13 }, { 58, 36 } }, .strength = 82, .shown = -1 };
+		.colours = sparse ? colours : NULL, .sx = 80, .sy = 48, .arms = true, .tip = { { -64, 13 }, { 58, 36 } }, .strength = 82, .shown = -1 };
 	memset(mask, 1, sizeof mask);
 	mask[0] = 0;
 	mask[48 * W + 80] = GBA_LAYER_OBJ;
 	for (int i = 0; i < W * H; ++i) whole[i] = part[i] = 0xFF202020u;
-	glitch_field_draw(&f, &(GbaWindow){ 0, 0, W, H, W, whole, NULL }, mask, NULL);
+	if (sparse) glitch_sparse_draw(&f, &(GlitchPicture){ 0, 0, W, H, W, whole, mask });
+	else glitch_field_draw(&f, &(GbaWindow){ 0, 0, W, H, W, whole, NULL }, mask, NULL);
 	CHECK(whole[0] == 0xFF202020u && whole[48 * W + 80] == whole[0], "glitch: HUD and body over the pulse");
 	int red = 0, green = 0;
 	for (int i = 0; i < W * H; ++i) {
@@ -135,7 +138,8 @@ static void test_glitch_field(bool sparse) {
 	CHECK(red > 80 && green > 80, "glitch: both colours from the borrowed tiles, %d red, %d green", red, green);
 	f.x += 5; f.sx -= 5;
 	int at = 23 * W + 5;
-	glitch_field_draw(&f, &(GbaWindow){ 0, 23, W - 5, H - 23, W, part + at, NULL }, mask + at, NULL);
+	if (sparse) glitch_sparse_draw(&f, &(GlitchPicture){ 0, 23, W - 5, H - 23, W, part + at, mask + at });
+	else glitch_field_draw(&f, &(GbaWindow){ 0, 23, W - 5, H - 23, W, part + at, NULL }, mask + at, NULL);
 	for (int y = 23; y < H; ++y) {
 		int i = y * W + 5;
 		CHECK(!memcmp(whole + i, part + i, (W - 5) * sizeof *part), "glitch: world row %d moved with the camera", y);

@@ -5,6 +5,8 @@
 
 /* (BN6's save's mask, marked by one of them: the scene waits through it) */
 #include "save_mask.h"
+/* (MegaMan's best times, which the PET's card one of them hooks shows a Navi chip's power by: the scene has them seen after each frame) */
+#include "xchips_shown.h"
 
 /* Those the boot already needs: BN6's chip tables (xchips_install.h), game
  * calls, the idle VBlank wait, the NPCs' reach, the chat's marks, the PET's

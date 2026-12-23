@@ -1,0 +1,1 @@
+Weigh a Navi chip SP by the power on his card in a Server's pick, and leave the chips whose card has none, Recov200 among them, to Tab's box that helps.

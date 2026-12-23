@@ -11,9 +11,12 @@ void net_fall_dark(uint32_t *px, int x, int y, int most) {
 	enum { REACH = 160 * 160 };
 	uint32_t by[257];
 	for (int k = 0; k <= most; ++k) by[k] = mix(colour(5, 8, 28), colour(22, 44, 128), k);
-	for (int j = 0; j < EMU_H; j += GRAIN) for (int i = 0; i < EMU_W; i += GRAIN) {
-		int far = (i - x) * (i - x) + 2 * (j - y) * (j - y);
-		grain(px, i, j, by[far < REACH ? most * (REACH - far) / REACH : 0]);
+	for (int j = 0; j < EMU_H; j += GRAIN, px += GRAIN * EMU_W) {
+		const int here = REACH - 2 * (j - y) * (j - y);
+		for (int i = 0; i < EMU_W; i += GRAIN) {
+			int near = here - (i - x) * (i - x);
+			grain(px, i, 0, by[near > 0 ? (unsigned)(most * near) / REACH : 0]);
+		}
 	}
 }
 

@@ -89,8 +89,15 @@ static int beaten_by(int e) {
 	return e >= 1 && e <= 4 ? by[e] : 0;
 }
 
-/* a group at its versions: the families and each one's version there */
-typedef struct { const GroupFam *f[GROUP_SIZE]; int v[GROUP_SIZE], n; } At;
+/* a group at its versions: the families and each one's version there; and
+ * what was measured of these families together (together()), looked up once
+ * for all the versions they are tried at */
+typedef struct {
+	const GroupFam *f[GROUP_SIZE];
+	int v[GROUP_SIZE], n;
+	const GroupMulti *multi;             /* several of one family */
+	const GroupPair *pair[GROUP_SIZE];   /* the first two, the first and the third, the last two */
+} At;
 
 static const GroupVer *ver(const At *a, int i) { return &a->f[i]->ver[a->v[i]]; }
 
@@ -114,34 +121,76 @@ static const GroupMulti *multi_of(const At *a) {
 	return m->pressure1 && m->cost1 ? m : NULL;
 }
 
-/* (family `i`'s hit at the version fought over its V1's) */
-static double scale_of(const At *a, int i) {
-	int v1 = a->f[i]->ver[0].hit > 1 ? a->f[i]->ver[0].hit : 1;
-	return (double)ver(a, i)->hit / (double)v1;
+static void together(At *a) {
+	a->multi = multi_of(a);
+	for (int i = 0; i < a->n; ++i)
+		for (int k = i + 1; k < a->n; ++k)
+			a->pair[i + k - 1] = a->multi || a->f[i] == a->f[k] ? NULL : pair_of(a->f[i]->net, a->f[i]->family, a->f[k]->net, a->f[k]->family);
 }
 
-/* A group's pressure (`cost` false) or its cost, predicted: several of
- * one family their measured number by the hit's scale; else each family's
- * own alone at V1 by its hit at the version fought over its V1's, added
- * up, and for each two of them the pairs' passes found pressing or
- * costing more together, that excess by the larger of their two scales.
- * -1 where one was not measured. */
-static int predicted(const At *a, bool cost) {
-	const GroupMulti *m = multi_of(a);
-	if (m) return (int)lrint((double)((cost ? m->cost1 : m->pressure1) - 1) * scale_of(a, 0));
-	double sum = 0;
+/* What a group's pressure (`cost` false) or its cost is predicted from:
+ * measured numbers at V1, each by one family's hit at the version fought
+ * over its V1's. Several of one family: their measured number together;
+ * else each family's own alone (`own` of them), and for each two of them
+ * what the pairs' passes found pressing or costing more together, by the
+ * larger of their two scales. */
+typedef struct { int n, own, of[2 * GROUP_SIZE], by[2 * GROUP_SIZE]; } Parts;
+
+static int first_hit(const At *a, int i) { return a->f[i]->ver[0].hit > 1 ? a->f[i]->ver[0].hit : 1; }
+
+/* (false where a family was not measured) */
+static bool parts_of(const At *a, bool cost, Parts *p) {
+	const GroupMulti *m = a->multi;
+	if (m) {
+		*p = (Parts){ .n = 1, .of = { (cost ? m->cost1 : m->pressure1) - 1 } };
+		return true;
+	}
+	p->n = p->own = a->n;
 	for (int i = 0; i < a->n; ++i) {
-		int own = cost ? a->f[i]->cost : a->f[i]->pressure, v1 = a->f[i]->ver[0].hit > 1 ? a->f[i]->ver[0].hit : 1;
-		if (own < 0) return -1;
-		sum += (double)(own * ver(a, i)->hit) / (double)v1;
+		p->of[i] = cost ? a->f[i]->cost : a->f[i]->pressure;
+		p->by[i] = i;
+		if (p->of[i] < 0) return false;
 	}
 	for (int i = 0; i < a->n; ++i)
 		for (int k = i + 1; k < a->n; ++k) {
-			if (a->f[i] == a->f[k]) continue;
-			const GroupPair *p = pair_of(a->f[i]->net, a->f[i]->family, a->f[k]->net, a->f[k]->family);
-			int extra = p ? (cost ? p->cost : p->extra) : 0;
-			if (extra) sum += extra * (scale_of(a, i) > scale_of(a, k) ? scale_of(a, i) : scale_of(a, k));
+			const GroupPair *of = a->pair[i + k - 1];
+			int extra = of ? (cost ? of->cost : of->extra) : 0;
+			if (!extra) continue;
+			p->of[p->n] = extra;
+			p->by[p->n++] = ver(a, i)->hit * first_hit(a, k) > ver(a, k)->hit * first_hit(a, i) ? i : k;
 		}
+	return true;
+}
+
+/* Their sum in whole numbers: a PSP divides a double in software, and an
+ * act's arc asks for some hundred thousand of these (seconds of a layer
+ * there). In 256ths, each part rounded down, so up to one short for each;
+ * NOT_SURE where what is missing could round the sum to another number, or
+ * a part does not fit. */
+#define NOT_SURE (-2)
+#define PART_MOST (1 << 20)
+static int sum_near(const At *a, const Parts *p) {
+	uint32_t sum = 128;
+	for (int j = 0; j < p->n; ++j) {
+		int hit = ver(a, p->by[j])->hit;
+		if (p->of[j] < 0 || hit < 0 || p->of[j] * hit >= PART_MOST) return NOT_SURE;
+		sum += (uint32_t)(p->of[j] * hit) * 256 / (uint32_t)first_hit(a, p->by[j]);
+	}
+	return !(sum & 255) || (sum & 255) + (uint32_t)p->n > 255 ? NOT_SURE : (int)(sum >> 8);
+}
+
+/* The group's pressure or its cost, predicted; -1 where one of its
+ * families was not measured. */
+static int predicted(const At *a, bool cost) {
+	Parts p;
+	if (!parts_of(a, cost, &p)) return -1;
+	int near = sum_near(a, &p);
+	if (near != NOT_SURE) return near;
+	double sum = 0;
+	for (int j = 0; j < p.n; ++j) {
+		double hit = ver(a, p.by[j])->hit, v1 = first_hit(a, p.by[j]);
+		sum += j < p.own ? p.of[j] * hit / v1 : p.of[j] * (hit / v1);
+	}
 	return (int)lrint(sum);
 }
 
@@ -215,9 +264,10 @@ typedef struct { int16_t family; int8_t v; } Carrier;
 
 static bool carrier_pair(const GroupFam *pool, const GroupLimits *l, Carrier a, Carrier b) {
 	if (a.family == b.family) return false;
-	At pair = { { &pool[a.family], &pool[b.family] }, { a.v, b.v }, 2 };
+	At pair = { .f = { &pool[a.family], &pool[b.family] }, .v = { a.v, b.v }, .n = 2 };
 	int hp = ver(&pair, 0)->hp + ver(&pair, 1)->hp;
 	if (hp < l->band.lo || hp > l->band.hi) return false;
+	together(&pair);
 	int p = pressure_of(&pair);
 	return p >= 0 && p <= l->pressure && cost_fits(&pair, l);
 }
@@ -259,6 +309,7 @@ typedef struct {
 	const GroupLimits *l;
 	int t, count, most;   /* (most: the walk ends once it has counted as many) */
 	int with;             /* (0 or more: only the groups that hold this pool family are tried) */
+	bool *open;           /* (or only those of two that hold one marked here, which one that fits closes: group_unpaired) */
 	void (*each)(const GroupFill *g, void *ctx);
 	void *ctx;
 } Walk;
@@ -266,14 +317,17 @@ typedef struct {
 /* (the group of pool families `idx`, tried and counted where it fits) */
 static bool try_group(Walk *w, const int *idx, int n) {
 	if (w->with >= 0 && idx[0] != w->with && idx[1] != w->with && (n < 3 || idx[2] != w->with)) return false;
-	At a = { { NULL }, { 0 }, n };
+	if (w->open && !w->open[idx[0]] && !w->open[idx[1]]) return false;
+	At a = { .n = n };
 	GroupFill g = { (int8_t)w->t, (int8_t)n, { 0 }, { 0 }, 0, 0, 0 };
 	for (int i = 0; i < n; ++i) {
 		a.f[i] = &w->pool[idx[i]];
 		g.fam[i] = (int16_t)idx[i];
 	}
+	together(&a);
 	if (!fit(&a, TEMPLATES[w->t].test, w->l, &g)) return false;
 	++w->count;
+	if (w->open) w->open[idx[0]] = w->open[idx[1]] = false;
 	if (w->each) w->each(&g, w->ctx);
 	return true;
 }
@@ -283,7 +337,8 @@ bool group_same(const GroupFam *pool, int i, int count, bool floor, const GroupL
 	if (count < 1 || count > GROUP_SIZE || !group_in_pool(f, l)) return false;
 	for (int v = GROUP_VERSIONS - 1; v >= 0; --v) {
 		if (!version_fits(f, v, l)) continue;
-		At a = { { f, f, f }, { v, v, v }, count };
+		At a = { .f = { f, f, f }, .v = { v, v, v }, .n = count };
+		together(&a);
 		int hp = count * f->ver[v].hp, p = pressure_of(&a);
 		if ((floor && hp < l->band.lo) || hp > l->band.hi || p < 0 || p > l->pressure || !cost_fits(&a, l)) continue;
 		*out = (GroupFill){ (int8_t)(count == 3 ? GROUP_SWARM : GROUP_ALONE), (int8_t)count, { (int16_t)i, (int16_t)i, (int16_t)i },
@@ -338,9 +393,17 @@ int group_fillings(const GroupFam *pool, int n, const GroupLimits *l, int t, voi
 
 int group_fillings_with(const GroupFam *pool, int n, const GroupLimits *l, int t, int with, void (*each)(const GroupFill *g, void *ctx), void *ctx) {
 	if (t < 0 || t >= GROUP_TEMPLATES || n > GROUP_POOL_MAX) return 0;
-	Walk w = { pool, l, t, 0, 0x7FFFFFFF, with, each, ctx };
+	Walk w = { .pool = pool, .l = l, .t = t, .most = 0x7FFFFFFF, .with = with, .each = each, .ctx = ctx };
 	walk(&w, n);
 	return w.count;
+}
+
+void group_unpaired(const GroupFam *pool, int n, const GroupLimits *l, bool open[GROUP_POOL_MAX]) {
+	for (int t = 0; t < GROUP_TEMPLATES && n <= GROUP_POOL_MAX; ++t) {
+		if (TEMPLATES[t].n != 2) continue;
+		Walk w = { .pool = pool, .l = l, .t = t, .most = 0x7FFFFFFF, .with = -1, .open = open };
+		walk(&w, n);
+	}
 }
 
 static uint32_t mix(uint32_t k) {
@@ -356,7 +419,7 @@ static void last(const GroupFill *g, void *ctx) { *(GroupFill *)ctx = *g; }
 
 bool group_pick_counted(const GroupFam *pool, int n, const GroupLimits *l, int t, int count, uint32_t roll, GroupFill *out) {
 	if (t < 0 || t >= GROUP_TEMPLATES || n > GROUP_POOL_MAX || count <= 0) return false;
-	Walk w = { pool, l, t, 0, 1 + (int)(mix(roll ^ 0x47525550u) % (uint32_t)count), -1, last, out };   /* ("GRUP") */
+	Walk w = { .pool = pool, .l = l, .t = t, .most = 1 + (int)(mix(roll ^ 0x47525550u) % (uint32_t)count), .with = -1, .each = last, .ctx = out };   /* ("GRUP") */
 	walk(&w, n);
 	return w.count == w.most;
 }
@@ -423,7 +486,8 @@ GroupLimits group_limits_kind(int depth, int stage, unsigned nets, int kind) {
  * including the excess pressure and cost of every pair. */
 bool group_support(const GroupFam *pool, const GroupLimits *l, const GroupFill *pair, int third, int rare, GroupFill *out) {
 	if (pair->n != 2 || third == pair->fam[0] || third == pair->fam[1] || !group_in_pool(&pool[third], l)) return false;
-	At a = { { &pool[pair->fam[0]], &pool[pair->fam[1]], &pool[third] }, { pair->ver[0], pair->ver[1], 0 }, 3 };
+	At a = { .f = { &pool[pair->fam[0]], &pool[pair->fam[1]], &pool[third] }, .v = { pair->ver[0], pair->ver[1] }, .n = 3 };
+	together(&a);
 	GroupLimits allowed = *l;
 	if (rare >= 0 && rare < GROUP_VERSIONS) allowed.top[a.f[2]->net] = (int8_t)rare;
 	for (int v = GROUP_VERSIONS - 1; v >= 0; --v) {
