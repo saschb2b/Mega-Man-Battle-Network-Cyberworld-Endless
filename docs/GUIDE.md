@@ -1128,6 +1128,12 @@ you. Go through while he looks away, or walk up to him from any other
 side: the battle is the same, but part of his ground is yours. He's gone
 after it. A SneakRun hides you from all of them for as long as it lasts.
 
+Robot Control Comp catches fire. When you come near a steel cube the
+floor turns red and embers fly in from one side: the flames come from
+there. Get to the other side of the cube and stay behind it until the
+floor is itself again. A flame takes a little of your HP and the fire is
+over. Each cube has one.
+
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
 pad on the first island and watch the two lights in the corner.
@@ -1412,9 +1418,9 @@ Navis and viruses in BN6's net), Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
-and Area games (the Undernet's lookouts and Green's vegetables; off, the
-one has random battles and the other a Recovery Mr. Prog's patch, like
-any other area). A run keeps what it was started with, counts for
+and Area games (the Undernet's lookouts, Green's vegetables and Robot
+Control's fire; off, the first has random battles, the second a Recovery
+Mr. Prog's patch and the third a quiet floor, like any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on

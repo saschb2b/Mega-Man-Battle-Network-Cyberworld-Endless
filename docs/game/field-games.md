@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Games for a layer's floor"
-description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts and Green's kitchen as built, the others as refined and what was cut."
+description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen and Robot Control's firestorm as built, the others as refined and what was cut."
 tags: [game, design, events, world, story]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
 sources:
@@ -20,6 +20,9 @@ sources:
   - id: census
     resource: "build/host/cyberworld --headless --atlas games:games:60, 23 December 2026"
     title: "480 layers of the Undernet built, their lookouts counted"
+  - id: fire
+    resource: "build/host/cyberworld --headless --net-biome 11 --atlas games:games:300, and the autopilot through the same 20 layers with the game and without, 23 December 2026"
+    title: "600 layers of Robot Control built, their cubes counted, and the battles there"
 ---
 
 # Games for a layer's floor
@@ -48,7 +51,7 @@ who picks Sky over Green at the fork picks the dark over the vegetables.
 | --- | --- | --- | --- |
 | Undernet, and every fork's Undernet | Get past the lookouts, or don't | EraseMan's class | **Built** |
 | Green and its homepage | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | **Built** |
-| Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | Next |
+| Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | **Built** |
 | Sky | Dodge Navis on their rounds, in the light and then without it | ElecMan's class | Next |
 | Aquarium | Bring a lost Mr. Prog past the sharks | Aquarium Comp | Refined |
 | Mr. Weather | Rain, and seven colours to collect on the way | Mr. Weather Comp | Refined |
@@ -74,8 +77,11 @@ What all of them keep to:
 - **No lock, no gathering, no currency.** [Eight kinds of lock](core-loop.md#what-has-grown-that-should-not-have)
   are enough. You can always walk past.
 - **The ROUTE screen says it.** The Undernet's row reads
-  "Lookouts,better data". Green has no room left in its row, so MegaMan
-  has it on his nose: "Sniff,sniff... Fresh veggies!?"
+  "Lookouts,better data". Green and Robot Control have no room left in
+  theirs, so MegaMan has it on his nose or under his feet:
+  "Sniff,sniff... Fresh veggies!?", "Ouch! This pad's hot,Lan!" At home,
+  where a way is a whole act, the line under its name is the game:
+  "Lookouts", "Fresh veggies", "Firestorm".
 - **One switch**, Area games among [the extras](meta/extras.md).
 
 None on [the week's dive](../online/shared-dive.md). A crew shares its
@@ -191,19 +197,63 @@ MegaMan walked straight through them. Now only what stands near him
 takes a place ([the record](../rom/field-games.md),
 `src/emu/map_bodies.h`).
 
+## Behind the cube
+
+**Robot Control burns.** MegaMan comes up to a steel cube, the floor goes
+red and embers fly in from one side. The fire comes from there. "Quick!
+Behind that steel cube!"
+
+It comes in rows, over the whole floor. The cube stops what hits it, and
+the panel behind it is the one place on the layer that stays cool.
+
+- **The cube sets it off.** A storm starts when MegaMan is within four
+  steps of that panel, so there's always a cube to run to and time to
+  get there. One storm a cube. After it the cube is furniture.
+- **The embers are the whole puzzle.** They fly the way the fire will.
+  The seed picks the side, and it's another one at the next cube.
+- **Two and a half seconds** on an act's first layer, two on its second,
+  one and a half from the second cycle on. With the fire and the floor
+  cooling down a storm takes 4.7, 4.2 or 3.7 seconds.
+- **One cube on a first layer, up to three on a second.**
+- **One flame and it's over.** It takes a twentieth of max HP and never
+  the last one. Reading it wrong is quick.
+- **It stands in for battles.** Nothing attacks during a storm, and the
+  walk to the next battle begins anew after it. The layer still owes
+  [the one every layer owes](progression/structure.md#the-battle-floor-26-october-2026).
+- **It never hits a MegaMan who can't move.** A chat holds the fire. A
+  shop or a battle ends the storm. A raised floor is above it.
+
+Does it really replace something? The autopilot walked straight to the
+exit of the same twenty layers with the game and without. Second layers
+had 1.00 battles with it and 1.30 without, first layers 1.05 and 1.20.
+
+### Where they stand
+
+Over 300 runs, second layers had three cubes 177 times, two 70 times and
+one 53 times. Robot Control is small platforms on thin bridges, and the
+rest have no room for more. None of the 600 layers was left without one.
+
+A cube stands off the way with its cool panel three steps from it at
+most, and beside nothing it could hide. Two cool panels are nine steps
+apart or more. They have to be. On an early build two cubes stood close
+together, only the first ever counted, and MegaMan walked past the other
+as if it were painted on.
+
+### The rules under it
+
+`src/net/net_firestorm.c` finds the places from the layer's seed. From
+there it is BN6's own storm, its cubes, flames and red floor, fed with
+our places (`src/layer/firestorm.c`). An act dressed as one of BN4's
+comps stands on another of BN6's maps and burns all the same.
+
+Two things didn't survive the move. BN6 calls MegaMan hit when any flame
+is on the screen, unless he stands on a trigger its maps have behind
+their cubes. Our floors have none, so the engine looks where the flames
+are and where he is. And BN6's embers lie in the tile layer that holds
+the upper half of our floors, so the engine draws the same sparks over
+the frame (`src/director/embers_draw.c`, [the record](../rom/field-games.md)).
+
 ## The next ones
-
-### Behind the cube (Robot Control)
-
-The floor goes red. Embers drift in from one side. That is the side the
-fire comes from, and you have a second and a half. Every platform where
-it can start has a steel cube on it. Get behind it.
-
-BN6's own storm runs there from its own tables, and the run's layer
-already stands on its map. A storm takes about ten seconds of a layer
-and nobody fights during it. One on an act's first layer, two or three
-on its second. A hit costs a twentieth of MegaMan's HP. The direction
-is new each time, so the cube is an answer and not a parking spot.
 
 ### Lights out (Sky)
 
@@ -370,4 +420,6 @@ ended on:
 Mine, to be told no to: SneakRun hides MegaMan from the lookouts. The
 week's dive has none of these games. Green's vegetables stand in for the
 Recovery Mr. Prog's patch, a third of max HP each, and its homepage has
-them too.
+them too. The storm's three warnings, a twentieth of max HP for a burn,
+and a cube that is always the answer. Home's ROUTE rows name each area's
+game, and leave out what every way there has.

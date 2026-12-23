@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "Robot Control's storm on another group's map",
+  "result": "Its tables go by the map's number in its group, 0 to 2, and never ask for the group beyond 0x85, the Pavilion's. Run on 0x90:0 with places of its own it spawned its cubes, reddened the floor, stopped at the cubes and burned MegaMan as on 0x80:1.",
+  "meaning": "An act dressed as an older net's comp, which stands on Central's map, can have the storm too.",
+  "link": "../rom/field-games.md"
+}
