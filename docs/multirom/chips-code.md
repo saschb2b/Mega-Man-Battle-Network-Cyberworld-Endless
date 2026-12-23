@@ -44,8 +44,9 @@ chip's power):
 
 Every card, list and sort the engine draws asks `src/core/chip_power.c`,
 which reads the record the same way: [Trade Central's two screens](../online/trade-central.md#the-two-screens),
-the [Library](../game/meta/library.md), the second screen, Real Operation's
-buttons and the [Order Service](../world/home/home-shop.md)'s Attack sort.
+the [Library](../game/meta/library.md) and every prize to pick, which has the
+Library's card, the second screen, Real Operation's buttons and the
+[Order Service](../world/home/home-shop.md)'s Attack sort.
 
 - MegaMan's best times are the running game's. The update reads them after
   each of its frames (`xchips_shown_see`), since
