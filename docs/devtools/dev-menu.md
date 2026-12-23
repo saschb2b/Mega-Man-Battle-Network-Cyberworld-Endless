@@ -88,12 +88,12 @@ in the order of `patrol_lines.c`. E.g.
 
 Leave the switch out to play from the first guardian meeting.
 What the friends remember is `friends.sav` beside the profile, one of
-[the files that travel](../engine/saves.md#what-travels). It's read as a
-run begins or goes on and written through the usual checksummed save
-queue. An older, shorter file reads on with nobody rescued yet. It adds
-nothing to Profile or Run. GutsMan's chip lies in the run's Pack like any
-other. A café or washroom save whose friends' file is lost or damaged goes
-on in the HP.
+[the files that travel](../engine/saves.md#what-travels). It's read with
+the profile, as the game starts, and written through the usual
+checksummed save queue. An older, shorter file reads on with nobody
+rescued yet. It adds nothing to Profile or Run. GutsMan's chip lies in
+the run's Pack like any other. A café or washroom save whose friends'
+file is lost or damaged goes on in the HP.
 
 Until 23 December 2026 all of this was behind `CYBERWORLD_FRIENDS=1` in
 development builds. The file was called `friends-preview.sav` then, and it

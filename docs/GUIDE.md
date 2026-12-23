@@ -763,6 +763,21 @@ to one a step or two before him, for running through a layer without
 lining up with each thing; never over a gap or off a ledge, where he
 walks there as in BN6. The real world is BN6's either way.
 
+### How it begins
+
+Your first run opens at SciLab, hours before Lan is up. **A** turns the
+page, **START** skips to the next part and then to your run. From then on
+the game looks in on Dr. Hikari now and then: when you come home after an
+act, after MegaMan's first deletion and at the end of a short net. You see
+each of these once. The short net's end plays every time you win one, with
+your results in the middle of it.
+
+Nothing in these scenes changes your run. If you've played before, your
+next new run shows you the opening once, as a look back. Quit in the
+middle and it starts over next time. The
+[week's DeepNet](#the-weeks-deepnet) and a run on a seed you typed in have
+none of them.
+
 ### SciLab's keynote
 
 The first time you are out on the Net the PET rings: SciLab has sent a
@@ -916,6 +931,9 @@ here. Take a side path when you have something to do at home.
   extends a clearing. Follow the sand behind the Jukebox to find
   Piranha at the **Tide Pools**, or look for Cragger among the rocks
   in the **Quarry**. The ring, pond and Jukebox stay put.
+- Once Mayl has been in town, the ring with the steaming cup leads to the
+  **NetCafe** ([Lan's friends](#lans-friends)). Take the last turn down,
+  then the path off its side before the lawn.
 - Press A on the grass to call nearby friends over, beside one to
   pet it and again to play fetch. L opens its card. Pick **Team** and
   a chip code, or flip through the families with L and R. Leave by the
@@ -1598,6 +1616,47 @@ damage). Clearing a Protocol pays a folder-aware `SYNCHRO DATA` pick
 (Protocol 1 targets missing third chips for two-of-three Program Advances
 in your folder) and unlocks **Real-Op** on the Battle Lab's `STAGE`
 screen.
+
+### Lan's friends
+
+Come home after your first battle with a guardian, won or lost, and there
+is a mail from Mayl: **The ducks!** Meet her at the LevBus stop in Central
+Town before dark, then check the blue bird on the plaza and choose who to
+see first, Dex in class 6-1 or Yai at AsterLand. See both and the bird
+calls everybody together.
+
+After the first walk Roll has the **NetCafe** open, day and night, and
+everything in it is free.
+
+- **Talk** to the Navi at the table and choose what the two of you do from
+  now on. Come back after a dive and they have something on their mind.
+  Then go and see their operator in town. That's where Dad calls the two
+  of them to work.
+- **Play** their own game. There's nothing to win or lose in it.
+- At the counter, have a coffee, save somebody a seat for next time or
+  take the orders yourself.
+
+Dad's work is getting lost Navis out of the Endless Net, so you run into
+the friends near the entrance of a layer. Walk past or stop. The first two
+times you only talk. After that each of them needs a minute of your help,
+on every dive.
+
+| Layer | Who | What you do | What you get |
+| --- | --- | --- | --- |
+| 1 and 10 | Roll | Follow a frightened caller's song up and down until they aren't afraid any more | Her chip |
+| 1 and 10 | Mick's Navi | Shine a light beside the ones who hide, never at them, until they come out | A NaviCust program |
+| 4 and 13 | Glide | Point the way home at the forks of this layer | The act's Mystery Data on your map |
+| 4 and 13 | Tab's Navi | Pack a box for somebody who can't walk any more | One of three good chips, for zenny |
+| 7 and 16 | GutsMan | Fight for a cornered Navi. Pick the virus you take and he hammers the other | His punch, or his Navi chip after the first time |
+
+Past layer 19 the count starts again. The two of a pair take turns from
+dive to dive. On layer 1 the present takes the place of Mr.Prog's Dive
+Gift, so have a look at both. GutsMan's battle is a real one, with your HP
+and your folder. The other jobs can only cost you the present.
+
+What they remember about you stays from run to run and is in your
+[backups](#moving-saves-between-devices). The week's DeepNet has none of
+them.
 
 ### Saving and losing
 
