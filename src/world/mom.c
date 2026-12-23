@@ -15,7 +15,8 @@ enum { PEOPLE = 6, MOM = 0x06, DAD = 0x05 };   /* BN6's list of its people, and 
 enum { WALKS = 8 };                            /* a facing's walk is its standing animation + WALKS */
 enum { STRIDE = 8, SHUFFLE = 5 };              /* 16ths of a unit a frame: BN6's own for her in a scene is 8, strolling 6 */
 enum { NARROW = 4, WIDE = 8 };                 /* how wide she is to walk into: walking, BN6's own; standing, wide enough to speak to from any side, and to get past in the kitchen */
-enum { REACH = 14, PATIENCE = 90 };            /* Lan this near ahead is in her way, and for so long she waits */
+enum { REACH = 14, PATIENCE = 90, STAYS = 360 };   /* Lan this near ahead is in her way, and for so long she waits; for whom she finds at the front door */
+enum { CLEAR = 24 };                           /* ... and this near she is not put down beside him */
 enum { HEARS = 34, LOOKS = 50, NEAR = 36, CALM = 600 };   /* frames till she looks up as he comes in, for how long; from how near later, how seldom */
 enum { SOON = 24, COMES = HEARS + SOON };      /* ... and with something to tell she looks no longer than this before she goes to meet him */
 
@@ -112,7 +113,7 @@ static const struct { uint8_t corner, rounds, n; Step step[5]; } chores[MOM_CHOR
 	[MOM_WATCHING] = { SEAT, 1, 2, { { 0, 0, 7, 240 }, { 6, 0, 7, 120 } } },
 };
 
-/* What there is to do at each hour, and what she is at as Lan comes down the stairs, or in at the front door */
+/* What there is to do at each hour, and which of it as Lan first comes down the stairs, or in at the front door */
 enum { AN_HOUR = 4 };
 static const struct { uint8_t n, chore[AN_HOUR], from[2]; } hours[MOM_HOURS] = {
 	[MOM_MORNING] = { 4, { MOM_SINK, MOM_WINDOW, MOM_PLANT, MOM_TV }, { 0, 1 } },
@@ -128,7 +129,7 @@ static struct {
 	int hour;
 	bool watching, here;
 	int seen;                      /* frames Lan has been in the house */
-	int came;                      /* how often he came in, this time home */
+	int came[2];                   /* how often he came down the stairs, in at the front door, this time home */
 	int which;                     /* her chore's place among the hour's */
 	MomChore chore;
 	int step, round, rest;
@@ -145,7 +146,7 @@ void mom_day(int hour, bool watching) {
 void mom_indoors(NpcList *npcs, int group, int number) {
 	if (group != LAN_HOUSE_GROUP || number != LAN_HOUSE) return;
 	M.here = false;
-	M.came = 0;
+	M.came[0] = M.came[1] = 0;
 	M.mom.at = M.dad.at = 0;
 	make_body(&M.mom, npcs, MOM, MOM_FLAG, corners[PREP].x, corners[PREP].y, 5);
 	if (M.hour == MOM_NIGHT) make_body(&M.dad, npcs, DAD, DAD_FLAG, DAD_X, DAD_Y, 1);
@@ -254,7 +255,7 @@ static void go(void) {
 	if (walk(16 * corners[to].x, 16 * corners[to].y, -1, STRIDE)) {
 		M.corner = to;
 		--M.legs;
-	} else if (M.stopped > PATIENCE) {
+	} else if (M.stopped > (to == ENTRY ? STAYS : PATIENCE)) {
 		M.stopped = 0;
 		if (!leave(M.which)) next_chore();
 	}
@@ -275,19 +276,35 @@ static void work(void) {
 	} else if (M.round >= chores[M.chore].rounds) next_chore();
 }
 
-/* Lan comes in: she has been at it for a while */
+static bool lan_by(int corner) {
+	int x = bn6_player_x() - corners[corner].x, y = bn6_player_y() - corners[corner].y;
+	return x * x + y * y < CLEAR * CLEAR;
+}
+
+/* Lan comes in: she has been at it for a while, or, where it is at the door he came in by, she is on her way there */
 static void arrive(void) {
 	const int n = hours[M.hour].n;
-	bool front = bn6_player_y() > 0;
+	bool front = lan_by(ENTRY);
+	int first = hours[M.hour].from[front] + M.came[front]++;
 	M.here = true;
 	M.seen = M.step = M.round = M.rest = M.legs = M.look = M.calm = M.stopped = 0;
-	M.which = (hours[M.hour].from[front] + M.came++) % n;
-	M.chore = M.watching ? MOM_WATCHING : (MomChore)hours[M.hour].chore[M.which];
-	M.corner = chores[M.chore].corner;
-	const Step *s = chores[M.chore].step;
-	M.mom.x = 16 * (corners[M.corner].x + s->dx);
-	M.mom.y = 16 * (corners[M.corner].y + s->dy);
-	M.mom.anim = s->face;
+	for (int k = 0; k < n; ++k) {
+		M.which = (first + k) % n;
+		M.chore = M.watching ? MOM_WATCHING : (MomChore)hours[M.hour].chore[M.which];
+		M.corner = chores[M.chore].corner;
+		if (front || !lan_by(M.corner)) break;
+	}
+	Step s = chores[M.chore].step[0];
+	if (front && lan_by(M.corner)) {
+		M.way[M.legs++] = (uint8_t)M.corner;
+		if (M.corner != ENTRY) M.way[M.legs++] = ENTRY;
+		M.corner = HALL;
+		s = (Step){ .face = 5 };
+	}
+	M.mom.x = 16 * (corners[M.corner].x + s.dx);
+	M.mom.y = 16 * (corners[M.corner].y + s.dy);
+	M.mom.anim = s.face;
+	M.mom.wide = NARROW;
 }
 
 void mom_away(void) { M.here = false; }
@@ -319,7 +336,10 @@ void mom_frame(bool spoken_with) {
 	if (!M.here) arrive();
 	++M.seen;
 	meet();
-	if (spoken_with) M.look = LOOKS / 2;
+	if (spoken_with) {
+		M.look = LOOKS / 2;
+		M.stopped = 0;
+	}
 	if (looks_up() || (M.watching && M.corner == MEETS && !M.legs)) M.mom.anim = facing(&M.mom, lan_x(), lan_y());
 	else if (M.legs) go();
 	else work();

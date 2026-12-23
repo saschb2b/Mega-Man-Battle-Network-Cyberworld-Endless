@@ -113,11 +113,13 @@ static void answer(bool husband) {
 		else say(mom_late_words(V.late++));
 		return;
 	}
-	const char *mind = V.asked++ % 2 ? NULL : mom_mind(&m, V.mind);
 	bool walks;
 	MomChore at = mom_chore(&walks);
+	/* (on her way to the front door, where she may meet him, it is that first and foremost) */
+	bool door = walks && (at == MOM_DOOR || at == MOM_SHOES);
+	const char *mind = V.asked++ % 2 || door ? NULL : mom_mind(&m, V.mind);
 	if (mind) { ++V.mind; say(mind); }
-	else if (walks) say(mom_walking_words(V.walking++));
+	else if (walks && !door) say(mom_walking_words(V.walking++));
 	else say(mom_chore_words(&m, at, V.chore[at]++));
 }
 

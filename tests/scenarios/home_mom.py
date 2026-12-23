@@ -12,7 +12,8 @@ from keynote import OPENS, RINGS, SKIPPED, WATCHED  # noqa: E402
 
 ROOM = 'CYBERWORLD_STATE_POS=1 --scene town --seed 2'
 SETTLED = ('do', 'wait 40; mash A 460; wait 30')                    # Dad's call paged
-STAIRS, UP = OUT[:3], [('do', 'place 16 -108 7; wait 10; hold UP+LEFT 40'), ('until', "place=Lan's Room", 600), FREE]
+STAIRS, FRONT = OUT[:3], OUT[3:] + [('do', 'hold UP 30'), ('until', "place=Lan's House", 600), FREE]   # down from his room; out of the front door and in again
+UP = [('do', 'place 16 -108 7; wait 10; hold UP+LEFT 40'), ('until', "place=Lan's Room", 600), FREE]
 TITLE = 'CYBERWORLD_STATE_POS=1 --scene title --dev quiet'
 CONTINUE = [('repeat', 'press START; wait 40', 'title=menu'), ('expect', 'cursor=continue'), ('repeat', 'press A; wait 40', 'scene=emu'),
             ('until', "place~Lan's", 1200), ('do', 'wait 120')]
@@ -78,6 +79,15 @@ MANY = {
             ('do', 'place 20 -40 3'), ('until', 'mom~plant walks', 3000), ('until', 'mom~plant walks at 14 -', 900),
             ('do', 'place -12 -104 5'), ('until', 'mom~tv|mom~sink|mom~window', 3000), ('expect', 'chat=closed'),
         ]),
+    'front-door': dict(
+        GUARDS="Lan in at his front door: his mother is on her way there, in the evening to listen for her husband, in the afternoon to the shoes, "
+               "stops before him, answers there, and goes on; and she is about something else as he comes in the next time.",
+        START=after(4)[0],
+        STEPS=after(4)[1] + JACK_OUT + [FREE] + STAIRS + FRONT + [
+            ('expect', 'mom~door walks'), ('until', 'mom~door walks at -3', 400), ('do', 'press A; wait 30'), ('expect', 'chat=open'), PAGED, FREE,
+            ('do', 'press A; wait 30'), ('expect', 'chat=open'), PAGED, FREE, ('expect', 'momasked=2 told 0 dined 0'),
+            ('until', 'mom~fridge busy', 3000), *FRONT, ('expect', 'mom~fridge busy'),
+        ]),
     'no-running': dict(
         GUARDS="Lan running about the house for six seconds: his mother tells him not to, once, and he is free again.",
         START=ROOM,
@@ -124,10 +134,13 @@ MANY = {
             ('until', 'chat=open', 400), PAGED, FREE, ('expect', 'momasked=0 told 1 dined 0'),
         ]),
     'continue-in-the-house': dict(
-        GUARDS="The game quit in Lan's house and gone on with: his mother is there, at a chore of the hour, answers, and goes on with her round.",
+        GUARDS="The game quit by the fridge in Lan's house and gone on with: his mother is there, not where he stands but at another chore of the hour; "
+               "he is free, and she comes to the fridge, answers, and goes on with her round.",
         START=after(2)[0],
         STEPS=after(2)[1] + JACK_OUT + [FREE] + STAIRS + [
-            ('until', 'mom~picture busy', 3000), ('do', 'press START; wait 40; press UP; wait 10; press A; wait 60'), ('expect', 'chat=open'), PAGED, FREE,
-            ('restart', TITLE), *CONTINUE, FREE, ('expect', "place=Lan's House"), ('expect', 'mom~busy'),
-            ('until', 'mom~fridge busy', 4000), *asks(72, -44, 7), ('until', 'mom~shoes busy', 3000)]),
+            ('until', 'mom~picture busy', 3000),
+            ('do', 'place 72 -48 7; wait 10; press START; wait 40; press UP; wait 10; press A; wait 60'), ('expect', 'chat=open'), PAGED, FREE,
+            ('restart', TITLE), *CONTINUE, FREE, ('expect', "place=Lan's House"), ('expect', 'mom~shoes busy'),
+            ('expect', 'pos~72 -48 '), ('do', 'hold DOWN+RIGHT 16; wait 10'), ('expect', 'pos!~72 -48 '), ('do', 'place 72 -48 7'),
+            ('until', 'mom~fridge busy', 6000), *asks(72, -44, 7), ('until', 'mom~shoes busy', 3000)]),
 }
