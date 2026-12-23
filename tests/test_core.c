@@ -1,4 +1,5 @@
 /* ROM-free checks: hashing, decompression and map generation. */
+#include <ctype.h>
 #include <math.h>
 #include <dirent.h>
 #include <stdio.h>
@@ -70,6 +71,8 @@
 #include "glitch_words.h"
 #include "super_boss.h"
 #include "home_words.h"
+#include "camp_words.h"
+#include "xpeople.h"
 #include "economy.h"
 #include "jobs.h"
 #include "album.h"
@@ -242,6 +245,9 @@ int chip_pool_class_count(int cls) { (void)cls; return 0; }
 bool chip_pool_older(int rom_id) { (void)rom_id; return false; }
 int chip_pool_tier(int rom_id) { (void)rom_id; return -1; }
 bool town_after_abandon;
+int town_call;
+/* (a face in a mood is the player's BN5 cartridge's, xpeople.c: his plain one) */
+int xpeople_face(int face, char mood) { (void)mood; return face; }
 /* (the older net's chips' share, home's requests' rolls; BN6's stages by depth) */
 int loot_older_share, loot_older_net;
 int loot_stage_allowed(int depth) { return depth > 12 ? 2 : depth > 6 ? 1 : 0; }
@@ -1909,7 +1915,7 @@ static void check_pages(const char *what, const char *s);
 static void check_talk(const char *what, const char *s) {
 	if (!s) return;
 	check_pages(what, s);
-	static const char marks[] = "LMDPBCYHNE";
+	static const char marks[] = "LMDPBCYHNESWZ1";
 	static const char punct[] = " *-=:%?+!&,.;'\"~/()>_\n|";
 	int box = 0, word = 0;
 	for (const char *p = s; *p; ++p) {
@@ -2232,7 +2238,7 @@ static void check_pages(const char *what, const char *s) {
 					CHECK(page_lines[k] > 1 || total == 1, "%s: a line alone on a page", what);
 				}
 				pages = 0;
-				i += t.buf[i + 1] == 0x00 ? 2 : 1;   /* F5 00 face, F5 01 */
+				i += t.buf[i + 1] == 0x01 ? 1 : 2;   /* F5 00 face, F5 01, F5 03 animation */
 			}
 			continue;
 		}
@@ -2443,6 +2449,37 @@ static void test_home_words(void) {
 	run.depth = 1;
 }
 
+
+/* The base camp's story (docs/game/base-camp.md): every line there, in the
+ * chat box's characters and pages, and none longer to say than BN6's own
+ * longest, twelve words (docs/voice/rules.md). */
+static void test_camp_words(void) {
+	Run was = run;
+	uint8_t heard = profile.heard;
+	for (int k = 0; k < 4; ++k) {
+		run.mode = k & 1 ? RUN_ENDLESS : RUN_SHORT;
+		run.extras_off = (uint16_t)((k & 1 ? (unsigned)SEASON_DECEMBER : 0u) << RUN_SEASON_SHIFT);
+		profile.heard = k & 2 ? HEARD_CHAUD : 0;
+		for (int i = 0; i < CAMP_LINES; ++i) {
+			char what[40];
+			snprintf(what, sizeof what, "the base camp's line %d", i);
+			const char *s = camp_line(i);
+			CHECK(strcmp(s, "...") && s[0] == '@', "%s: no words, or nobody to say them", what);
+			check_talk(what, s);
+			int words = 0, most = 0;
+			for (const char *p = s; *p; ++p) {
+				if (*p == '|' || *p == '@') words = 0;
+				else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)p[-1]) && p[-1] != '\'' && p[-1] != '@' && ++words > most) most = words;
+				CHECK(*p != ',' || p[1] != ' ', "%s: BN6 has no space after a comma: \"%s\"", what, s);
+			}
+			CHECK(most <= 12, "%s: %d words in one breath: \"%s\"", what, most, s);
+		}
+	}
+	for (int i = 0; i < CAMP_READS; ++i) CHECK(camp_word(i)[0], "the lab's screens: word %d is there", i);
+	for (int i = 0; i < CAMP_FILES; ++i) CHECK(camp_file(i)[0], "the closed files: name %d is there", i);
+	run = was;
+	profile.heard = heard;
+}
 
 /* Following the arrow gets MegaMan there: from the arrival and from each
  * room, walking the way it shows at a run's pace (a look every 5 frames, a
@@ -10624,6 +10661,7 @@ int main(int argc, char **argv) {
 	test_economy();
 	test_zenny();
 	test_home_words();
+	test_camp_words();
 	test_lz77();
 	test_pad_art();
 	test_obstacle_crosses();
