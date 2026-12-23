@@ -21,7 +21,7 @@ extern const char keynote_skip[];
 /* ---- its mail: the PET as it rings, MegaMan's words, the capsule's; and where it is not shown, in the Net Square ---- */
 extern const char keynote_rings[], keynote_mailed[];
 extern const char keynote_new_mail[], keynote_subject[], keynote_does[];
-extern const char keynote_at_home[];
+extern const char keynote_at_home[], keynote_no_room[];
 
 /* ---- on the screen ---- */
 extern const char slide_pet[], slide_number[];

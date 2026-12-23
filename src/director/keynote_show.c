@@ -32,6 +32,7 @@ static struct {
 	int cover;           /* 0 clear to COVER black */
 	int hint;            /* frames the hint stays */
 	const char *from;    /* the scene a dev step asked for */
+	void (*told)(bool);  /* who asked for it */
 	uint64_t over;       /* the frame it ended on, 0 never */
 } S;
 
@@ -48,10 +49,10 @@ static bool make_hall(void) {
 	return ok;
 }
 
-bool keynote_open(void) {
+bool keynote_open(void (*told)(bool stands)) {
 	if (S.state != OFF || !rom_undo_begin()) return false;
 	if (!lab_battle_keep()) { rom_undo_end(); return false; }
-	S = (__typeof__(S)){ .state = DIMS, .hint = HINT };
+	S = (__typeof__(S)){ .state = DIMS, .hint = HINT, .told = told };
 	return true;
 }
 
@@ -74,7 +75,8 @@ static bool on_the_map(void) {
 
 static bool go_in(void) {
 	if (!map_free() && !on_the_map()) return false;
-	if (!slides_open() || !make_hall()) return false;
+	/* (the slides after the hall, whose making takes the most memory) */
+	if (!make_hall() || !slides_open()) return false;
 	emu_warp(HALL_GROUP, HALL_NUMBER, HALL_AWAY_X, HALL_AWAY_Y, 0);
 	keynote_begin();
 	return true;
@@ -113,7 +115,9 @@ static void dims(void) {
 	if (++S.cover < COVER) return;
 	S.t = 0;
 	S.state = GOES_IN;
-	if (go_in()) return;
+	bool stands = go_in();
+	if (S.told) S.told(stands);
+	if (stands) return;
 	fprintf(stderr, "keynote: the hall could not be made\n");
 	S.state = DIMS;
 	director_keynote_end();
@@ -163,5 +167,5 @@ void keynote_show_describe(FILE *f) {
 void keynote_open_at(const char *scene) {
 	static char at[16];
 	snprintf(at, sizeof at, "%s", scene);
-	if (keynote_open()) S.from = at;
+	if (keynote_open(NULL)) S.from = at;
 }

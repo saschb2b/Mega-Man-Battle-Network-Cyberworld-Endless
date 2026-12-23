@@ -2,6 +2,7 @@
 #include "keynote_mail.h"
 
 #include <stdint.h>
+#include <stdio.h>
 
 #include "bn6.h"
 #include "bn6_expression.h"
@@ -18,6 +19,7 @@
 
 #define FRAMES 600   /* the capsule offers it for, */
 #define READ 90      /* ... and enough of them */
+#define SAID 180     /* ... it says why there is no show for */
 
 /* Profile.keynote: once seen, and how often MegaMan told of the mail */
 enum { KEYNOTE_SEEN = 0x80, KEYNOTE_TOLD = 0x7F /* the count's bits */ };
@@ -30,13 +32,24 @@ static bool rings, counted;
 bool keynote_seen(void) { return (profile.keynote & KEYNOTE_SEEN) != 0; }
 int keynote_offered(void) { return profile.keynote & KEYNOTE_TOLD; }
 
+/* It counts as seen as it begins, and not where the game could not be kept or its hall made */
+static void told(bool stands) {
+	if (!stands) {
+		CapsuleLine line = { .mark = CAPSULE_WARN };
+		snprintf(line.text, sizeof line.text, "%s", keynote_no_room);
+		capsule_say("video", &line, SAID);
+	} else if (!keynote_seen()) {
+		profile.keynote |= KEYNOTE_SEEN;
+		profile_save();
+	}
+}
+
 static bool watch(void) {
 	/* (the week's dive runs against the others' clocks) */
-	if (save_slot_weekly() || !keynote_open()) return false;
-	if (keynote_seen()) return true;
-	profile.keynote |= KEYNOTE_SEEN;
-	profile_save();
-	return true;
+	if (save_slot_weekly()) return false;
+	bool opens = keynote_open(told);
+	if (!opens) told(false);
+	return opens;
 }
 
 /* ---- on the Data Capsule ---- */

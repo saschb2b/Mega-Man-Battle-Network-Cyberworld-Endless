@@ -56,7 +56,7 @@ const char keynote_rings[] = "*beep beep!*",
 	keynote_mailed[] = "@M Lan,you've got mail!|@L From who?|@M SciLab! It's a video!";
 /* ... on the Data Capsule, its subject as E-Mail has it (pet_text.c) */
 const char keynote_new_mail[] = "NEW MAIL", keynote_subject[] = "The new PET", keynote_does[] = "WATCH",
-	keynote_at_home[] = "Watch it back home";
+	keynote_at_home[] = "Watch it back home", keynote_no_room[] = "Not enough memory";
 
 /* ---- on the screen ---- */
 

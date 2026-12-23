@@ -19,10 +19,25 @@ enum { AISLE = 20 };                   /* half the runner's width down the aisle
 
 /* ---- a pixel ---- */
 
-/* A source map's pixel as BGR555, -1 where it draws none */
-static int pick(const AreaSrc *a, int x, int y) {
-	if (x < 0 || y < 0 || x >= 8 * a->tw || y >= 8 * a->th) return -1;
-	uint8_t c = a->idx[y * 8 * a->tw + x];
+/* The part of a map's picture all its pieces are in, from (x, y) on: a colour's number a pixel */
+typedef struct { int x, y, w, h; uint8_t *idx; uint32_t colors[256]; } Cut;
+
+static bool cut_out(Cut *c, int group, int number) {
+	AreaSrc a = { 0 };
+	c->idx = malloc((size_t)c->w * c->h);
+	bool ok = c->idx && area_src_load(group, number, &a) && c->x + c->w <= 8 * a.tw && c->y + c->h <= 8 * a.th;
+	for (int y = 0; ok && y < c->h; ++y) memcpy(c->idx + y * c->w, a.idx + (c->y + y) * 8 * a.tw + c->x, (size_t)c->w);
+	memcpy(c->colors, a.colors, sizeof c->colors);
+	area_src_free(&a);
+	return ok;
+}
+
+/* The map's pixel as BGR555, -1 where it draws none */
+static int pick(const Cut *a, int x, int y) {
+	x -= a->x;
+	y -= a->y;
+	if (x < 0 || y < 0 || x >= a->w || y >= a->h) return -1;
+	uint8_t c = a->idx[y * a->w + x];
 	return c ? (int)RGB(a->colors[c]) : -1;
 }
 
@@ -60,7 +75,7 @@ static bool one_of(const int *of, int n, int c) {
 	return n > 0;
 }
 
-static void put(HallPicture *h, const AreaSrc *a, const Piece *p, int u, int v, bool mirror, HallLight light) {
+static void put(HallPicture *h, const Cut *a, const Piece *p, int u, int v, bool mirror, HallLight light) {
 	for (int y = p->y; y < p->y + p->h; ++y)
 		for (int x = p->x; x < p->x + p->w; ++x) {
 			int c = pick(a, x, y);
@@ -99,10 +114,10 @@ static int warm(int c, int k) {
 }
 
 /* The courthouse's carpet, its weave of three blues */
-static int carpet(const AreaSrc *court, int u, int v) { return pick(court, 96 + (u & 31), 360 + (v & 15)); }
+static int carpet(const Cut *court, int u, int v) { return pick(court, 96 + (u & 31), 360 + (v & 15)); }
 
 /* The pavilion's dark plates up the walls, the carpet on the floor */
-static void room(HallPicture *h, const AreaSrc *pavilion, const AreaSrc *court) {
+static void room(HallPicture *h, const Cut *pavilion, const Cut *court) {
 	static const int seam[] = { RGB(0x7373EF), RGB(0xB5A5FF), RGB(0xB5A5FF), RGB(0xA594EF) };
 	for (int v = -H / 2; v < H / 2; ++v)
 		for (int u = -W / 2; u < W / 2; ++u) {
@@ -113,7 +128,7 @@ static void room(HallPicture *h, const AreaSrc *pavilion, const AreaSrc *court) 
 }
 
 /* The runner down the aisle: the same weave in the benches' red, the flags' gold along both sides */
-static void runner(HallPicture *h, const AreaSrc *court) {
+static void runner(HallPicture *h, const Cut *court) {
 	static const int rim[] = { RGB(0x7B0029), RGB(0xD6AD18), RGB(0xFFE718), RGB(0xD6AD18), RGB(0x7B0029) };
 	for (int v = 0; v < H / 2; ++v)
 		for (int u = -AISLE; u < AISLE; ++u) {
@@ -126,7 +141,7 @@ static void runner(HallPicture *h, const AreaSrc *court) {
 /* ---- the flags ---- */
 
 /* The courthouse's, and in place of its leaf the number of the year's PET */
-static void flag(HallPicture *h, const AreaSrc *court, int at, bool mirror) {
+static void flag(HallPicture *h, const Cut *court, int at, bool mirror) {
 	enum { X = 83, Y = 256, CLOTH = RGB(0xD61039), GOLD = RGB(0xFFE718), SHADE = RGB(0x7B0029) };
 	static const int own[] = { CLOTH, SHADE, GOLD, RGB(0xAD0029), RGB(0xD6AD18), RGB(0xFFF784), RGB(0x9C5200) };
 	static const int leaf[] = { RGB(0x9CE79C), RGB(0x63CE84), RGB(0x4AAD63), RGB(0x399442) };
@@ -153,7 +168,7 @@ static bool in_spot(int u, int v) { return u * u + 4 * v * v < 32 * 32; }
 
 /* The pavilion's platform: its left half and that half's mirror for the top, for the side the light misses its dark
  * twin on the map */
-static void stage(HallPicture *h, const AreaSrc *pavilion) {
+static void stage(HallPicture *h, const Cut *pavilion) {
 	enum { MID_X = 160, MID_Y = 304 };   /* the platform's middle on its map */
 	for (int v = -HALL_STAGE - HALL_RISE - 2; v < HALL_STAGE + 8; ++v)
 		for (int u = -2 * HALL_STAGE; u < 2 * HALL_STAGE; ++u) {
@@ -188,7 +203,7 @@ static const int blossom[] = {
 #define SHADOW RGB(0x5A5ACE)       /* the carpet beside what stands on it (the benches' own) */
 
 /* A tall plant, its pot's foot at (u, v) */
-static void plant(HallPicture *h, const AreaSrc *hall, int u, int v, bool mirror) {
+static void plant(HallPicture *h, const Cut *hall, int u, int v, bool mirror) {
 	static const int pot[] = {
 		RGB(0x5A6363), RGB(0xD6DEDE), RGB(0x4A4A4A), RGB(0xF7FFFF), RGB(0x7B7B7B), RGB(0xA5ADAD), RGB(0x005208), RGB(0x4A9408), RGB(0x106331),
 	};
@@ -197,7 +212,7 @@ static void plant(HallPicture *h, const AreaSrc *hall, int u, int v, bool mirror
 }
 
 /* A box of flowers, its near corner's foot at (u, v): as low as the stage, so what stands on it is seen */
-static void flowers(HallPicture *h, const AreaSrc *hall, int u, int v, bool mirror) {
+static void flowers(HallPicture *h, const Cut *hall, int u, int v, bool mirror) {
 	enum { X = 360, CORNER = 384, END = 391, FOOT = 383, HIGH = 14, DOWN = 9 };
 	static const Piece bloom = PIECE(X, 344, END - X, 41, CORNER, FOOT - DOWN, blossom);
 	for (int k = 0; k < 2 * (END - X); ++k) {
@@ -230,7 +245,7 @@ static void pool(HallPicture *h, int u, int v) {
 }
 
 /* The entrance hall's post, one of its three lamps left, its foot at (u, v): it hides who goes by behind it */
-static void post(HallPicture *h, const AreaSrc *hall, int u, int v, bool mirror) {
+static void post(HallPicture *h, const Cut *hall, int u, int v, bool mirror) {
 	enum { X = 280, WIDE = 16, MID = 288, TOP = 284, LAMP_FOOT = 310, BAND = 325, FOOT = 336, HIGH = LAMP_FOOT - TOP + FOOT - BAND };
 	static const int own[] = {
 		RGB(0xCEDECE), RGB(0x63735A), RGB(0x7B8C73), RGB(0x4A5239), RGB(0x94A594), RGB(0x5A6363), RGB(0xD6DECE), RGB(0xDEEFDE),
@@ -271,7 +286,7 @@ static bool bench_ink(int c, int x) {
 
 /* Column `x` of it `k` pixels along a row whose left end stands at (u, v), or that row's mirror: the back is in front
  * of who sits there */
-static void bench_column(HallPicture *h, const AreaSrc *court, const HallRow *row, int x, int k, bool mirror) {
+static void bench_column(HallPicture *h, const Cut *court, const HallRow *row, int x, int k, bool mirror) {
 	int top = bench_top(x), u = row->x + row->y + k, v = (row->y - row->x) / 2 - 353 + (k - (x - BENCH_LEFT)) / 2;
 	for (int y = x < BENCH_LEFT + 14 ? top + 5 : top; y < (x < BENCH_END ? top + 27 : 432); ++y) {
 		int c = pick(court, x, y);
@@ -280,7 +295,7 @@ static void bench_column(HallPicture *h, const AreaSrc *court, const HallRow *ro
 	}
 }
 
-static void bench(HallPicture *h, const AreaSrc *court, const HallRow *row, bool mirror) {
+static void bench(HallPicture *h, const Cut *court, const HallRow *row, bool mirror) {
 	for (int s = 0; s < row->seats; ++s) {
 		int from = s == 0 ? BENCH_LEFT : s == row->seats - 1 ? BENCH_LAST : BENCH_MIDDLE;
 		for (int k = 0; k < HALL_SEAT; ++k) bench_column(h, court, row, from + k, HALL_SEAT * s + k, mirror);
@@ -290,7 +305,7 @@ static void bench(HallPicture *h, const AreaSrc *court, const HallRow *row, bool
 
 /* ---- all of it ---- */
 
-static void furnish(HallPicture *h, const AreaSrc *pavilion, const AreaSrc *court, const AreaSrc *hall) {
+static void furnish(HallPicture *h, const Cut *pavilion, const Cut *court, const Cut *hall) {
 	static const struct { int16_t u, v; } box_at[] = { { -28, 46 }, { -66, 27 } }, plant_at[] = { { -124, 0 }, { -188, 0 } };
 	int post_u[HALL_ROWS], post_v[HALL_ROWS];
 	for (int i = 0; i < HALL_ROWS; ++i) {
@@ -309,17 +324,16 @@ static void furnish(HallPicture *h, const AreaSrc *pavilion, const AreaSrc *cour
 }
 
 bool hall_draw(HallPicture *h) {
-	AreaSrc pavilion = { 0 }, court = { 0 }, hall = { 0 };
+	Cut pavilion = { .x = 64, .y = 144, .w = 128, .h = 226 }, court = { .x = 83, .y = 256, .w = 209, .h = 178 }, hall = { .x = 280, .y = 143, .w = 111, .h = 242 };
 	h->inks = 1;
-	bool ok = area_src_load(6, 1, &pavilion) && area_src_keep_image(&pavilion) && area_src_load(4, 2, &court) && area_src_keep_image(&court) &&
-		area_src_load(4, 1, &hall) && area_src_keep_image(&hall);
+	bool ok = cut_out(&pavilion, 6, 1) && cut_out(&court, 4, 2) && cut_out(&hall, 4, 1);
 	if (ok) {
 		room(h, &pavilion, &court);
 		runner(h, &court);
 		furnish(h, &pavilion, &court, &hall);
 	}
-	area_src_free(&pavilion);
-	area_src_free(&court);
-	area_src_free(&hall);
+	free(pavilion.idx);
+	free(court.idx);
+	free(hall.idx);
 	return ok && !h->full;
 }

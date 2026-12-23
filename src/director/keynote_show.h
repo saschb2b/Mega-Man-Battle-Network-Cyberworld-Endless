@@ -15,8 +15,10 @@
 #include <stdio.h>
 
 /* It begins, from the map or from BN6's PET open over it: the picture goes
- * dark, and comes back so at its end; false where the game cannot be kept now */
-bool keynote_open(void);
+ * dark, and comes back so at its end; false where the game cannot be kept
+ * now. In the dark `told` (NULL none) hears whether the hall stands: it
+ * wants 1.5 MB, which a small device may not have */
+bool keynote_open(void (*told)(bool stands));
 /* ... from the scene of that name on (a dev step's) */
 void keynote_open_at(const char *scene);
 /* `keynote STATE cue N box K/N` while it is on; reads only */
