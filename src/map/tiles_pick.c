@@ -53,19 +53,19 @@ static bool breaks(const TileSeams *s, uint64_t mask, const uint32_t *side, cons
 	return !(k < 2 ? seams_strip_seen(s, n->side[k], side[k], k & 1) : seams_strip_seen(s, side[k], n->side[k], k & 1));
 }
 
+int tiles_trouble_at(const TileSeams *s, uint32_t look, uint64_t mask, const uint32_t *side, const TileNeighbours *n, int k) {
+	if (n->look[k] == SEAM_ANY) return 0;
+	int t = k == 1 ? cut(n->mask[1], mask) : k == 3 ? cut(mask, n->mask[3]) : 0;
+	if (seams_seen(s, k < 2 ? n->look[k] : look, k < 2 ? look : n->look[k], k & 1)) return t;
+	/* (inside the floor, where both tiles are drawn whole, the classes keep
+	 * the look: pairs the originals happen not to show there are no seam) */
+	if (!(mask == ~0ull && n->mask[k] == ~0ull)) t += SEAM_COST;
+	return breaks(s, mask, side, n, k) ? t + BREAK_COST : t;
+}
+
 int tiles_trouble(const TileSeams *s, uint32_t look, uint64_t mask, const uint32_t *side, const TileNeighbours *n) {
 	int t = 0;
-	for (int k = 0; k < 4; ++k) {
-		if (n->look[k] == SEAM_ANY) continue;
-		uint32_t first = k < 2 ? n->look[k] : look, second = k < 2 ? look : n->look[k];
-		if (seams_seen(s, first, second, k & 1)) continue;
-		/* (inside the floor, where both tiles are drawn whole, the classes keep
-		 * the look: pairs the originals happen not to show there are no seam) */
-		if (!(mask == ~0ull && n->mask[k] == ~0ull)) t += SEAM_COST;
-		if (breaks(s, mask, side, n, k)) t += BREAK_COST;
-	}
-	if (n->look[1] != SEAM_ANY) t += cut(n->mask[1], mask);
-	if (n->look[3] != SEAM_ANY) t += cut(mask, n->mask[3]);
+	for (int k = 0; k < 4; ++k) t += tiles_trouble_at(s, look, mask, side, n, k);
 	return t;
 }
 

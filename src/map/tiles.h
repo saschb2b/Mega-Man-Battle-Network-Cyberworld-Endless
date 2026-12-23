@@ -65,7 +65,9 @@ typedef struct {
 	uint32_t shape;
 	int16_t A, B;
 	uint16_t tile[PANEL_TILES];
-	uint16_t rare;   /* its look is one its shape seldom has in its map (a third as often as the usual one, or less): not laid */
+	uint16_t rare : 14;   /* its look is one its shape seldom has in its map (a third as often as the usual one, or less): not laid */
+	uint16_t two : 1;     /* one of its tiles draws on both layers */
+	uint16_t ends : 1;    /* it is a floor's end, or lies beside one in its map (panel_end) */
 	uint16_t has;    /* the slots it has a tile for */
 	uint16_t no;     /* the panels round it (bit k, as its shape's) that are floor of another kind: like no layer's */
 	uint16_t edge;   /* the slots whose tile holds a border's art past where a tile may draw, the floor's own by its colour and place in its map: laid on trust, and followed from the tile beside it (panels_lay.c) */
@@ -376,6 +378,8 @@ void tiles_sides(const uint16_t *px, uint64_t mask, uint32_t side[4]);
 #define BREAK_COST 4
 #define CUT_EDGE 3
 int tiles_trouble(const TileSeams *s, uint32_t look, uint64_t mask, const uint32_t *side, const TileNeighbours *n);
+/* ... with neighbour k alone. */
+int tiles_trouble_at(const TileSeams *s, uint32_t look, uint64_t mask, const uint32_t *side, const TileNeighbours *n, int k);
 
 /* The layer entries for tile (tx, ty) of a map whose floor is `floor`: of
  * the pairs whose pixels cover the floor there, do not reach beyond it and

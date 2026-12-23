@@ -215,7 +215,7 @@ static void mark_rare(TilePanels *p) {
 			int same = 0;
 			for (int k = i; k < p->n && p->panel[k].shape == p->panel[i].shape; ++k)
 				same += !memcmp(p->panel[k].tile, p->panel[j].tile, sizeof p->panel[j].tile);
-			p->panel[j].rare = (uint16_t)(same > 0xFFFF ? 0xFFFF : same);
+			p->panel[j].rare = (same > 0x3FFF ? 0x3FFF : same) & 0x3FFF;
 			if (same > most) most = same;
 		}
 		for (int k = i; k < j; ++k) p->panel[k].rare = p->panel[k].rare * RARE <= most && most > 1;
@@ -240,6 +240,7 @@ static void keep_panel(const PanelsLearn *l, const Src *src, const uint8_t *pads
 }
 
 static void grid(TilePanels *p);
+static void mark_kinds(TilePanels *p);
 
 static int tile_count(const PanelsLearn *l, int i) {
 	if (!l->row[i / SPAN]) return 0;
@@ -282,6 +283,7 @@ void panels_end(PanelsLearn *l, const Src *src, const uint8_t *pads, TileBook *o
 		p->px = l->px;
 		l->tiles = NULL;
 		l->px = NULL;
+		mark_kinds(p);
 		for (int phase = 0, k = 0; phase < 64; ++phase)
 			if (l->slot[phase] >= 0) p->slot[phase] = (int8_t)k++;
 	} else {
@@ -334,6 +336,20 @@ static void grid(TilePanels *p) {
 	p->grid_h = h;
 }
 
+/* What laying asks of every panel of a book for each shape of a floor's. */
+static void mark_kinds(TilePanels *p) {
+	for (int i = 0; i < p->n + p->npart; ++i) {
+		TilePanel *t = &p->panel[i];
+		t->two = t->ends = 0;
+		for (int k = 0; k < PANEL_TILES; ++k)
+			if (t->tile[k] != NO_TILE && (p->tile[t->tile[k]].e0 & 0x3FF) && (p->tile[t->tile[k]].e1 & 0x3FF)) t->two = 1;
+		for (int k = 0; k < 9; ++k) {
+			int n = k == 4 ? i : panels_at(p, t->A + k % 3 - 1, t->B + k / 3 - 1);
+			if (n >= 0 && panel_end(p->panel[n].shape)) t->ends = 1;
+		}
+	}
+}
+
 /* The panels marked in `drop` left out. */
 static void leave_out(TilePanels *p, const uint8_t *drop) {
 	int n = 0, all = p->n + p->npart, whole = 0;
@@ -348,6 +364,7 @@ static void leave_out(TilePanels *p, const uint8_t *drop) {
 	sort_base = p->panel;
 	qsort(p->at, (size_t)n, sizeof *p->at, cmp_place);
 	grid(p);
+	mark_kinds(p);
 }
 
 void panels_other_colours(TilePanels *p, const uint8_t seen[TILE_COLOURS]) {

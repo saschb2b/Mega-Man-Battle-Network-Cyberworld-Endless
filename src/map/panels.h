@@ -40,6 +40,11 @@
  * and which of them have a pad's look (bit k: panel (A + k % 3 - 1,
  * B + k / 3 - 1)). */
 #define PANEL_SHAPE(oa, ob, pads) ((uint32_t)(oa) << 18 | (uint32_t)(ob) << 9 | (uint32_t)(pads))
+/* Which of them are floor; whether the middle one is, and whether it is a
+ * floor's end then: floor on one of its four sides at most. */
+static inline unsigned panel_floors(uint32_t shape) { return (shape >> 18 | shape >> 9) & 0x1FF; }
+static inline bool panel_floor(uint32_t shape) { return panel_floors(shape) & 0x10; }
+static inline bool panel_end(uint32_t shape) { return panel_floor(shape) && __builtin_popcount(panel_floors(shape) & 0xAA) <= 1; }
 
 /* ---- learning (tiles_learn.c): a map's tiles told one by one ---- */
 

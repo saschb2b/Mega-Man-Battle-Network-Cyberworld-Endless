@@ -60,11 +60,14 @@ static bool picked_open(Picked *p, size_t cells) {
 	return true;
 }
 
-/* Tile (tx, ty)'s four neighbours: left, above, right, below. */
-static void neighbours(const Picked *p, int tx, int ty, TileNeighbours *n) {
+/* Tile (tx, ty)'s neighbours: left, above, right, below (bit k of `ask`:
+ * the others SEAM_ANY). */
+#define ALL_SIDES 0xF
+static void neighbours(const Picked *p, int tx, int ty, unsigned ask, TileNeighbours *n) {
 	static const int d[4][2] = { { -1, 0 }, { 0, -1 }, { 1, 0 }, { 0, 1 } };
 	n->known = 0;
 	for (int k = 0; k < 4; ++k) {
+		if (!(ask >> k & 1)) { n->look[k] = SEAM_ANY; n->mask[k] = 0; n->side[k] = 0; continue; }
 		int x = tx + d[k][0], y = ty + d[k][1];
 		bool off = x < 0 || y < 0 || x >= p->g->tw || y >= p->g->th;
 		const TilePick *t = off ? NULL : &p->pick[y * p->g->tw + x];
@@ -78,7 +81,7 @@ static void neighbours(const Picked *p, int tx, int ty, TileNeighbours *n) {
 static bool pick_one(Picked *p, int tx, int ty) {
 	size_t i = (size_t)ty * p->g->tw + tx;
 	TileNeighbours n;
-	neighbours(p, tx, ty, &n);
+	neighbours(p, tx, ty, ALL_SIDES, &n);
 	p->pick[i] = (TilePick){ 0, 0, SEAM_VOID, 0, NULL };
 	bool on = tiles_pick(p->books, p->nbooks, p->g, tx, ty, p->floor, p->ctx, p->seams, &n, &p->pick[i]);
 	if (!on) p->pick[i] = (TilePick){ 0, 0, SEAM_VOID, 0, NULL };
@@ -86,30 +89,25 @@ static bool pick_one(Picked *p, int tx, int ty) {
 	return on;
 }
 
-/* The sides (bit k: left, above, right, below) where tile (tx, ty) meets its
- * neighbour badly; with `seams`, only where no original map sets the two
- * side by side (the seams the tile test counts: the breaks in the picture
- * it counts in the picture itself, breaks.h). */
-static unsigned trouble(const Picked *p, int tx, int ty, bool seams) {
-	size_t i = (size_t)ty * p->g->tw + tx;
-	TileNeighbours n = { { 0 }, { 0 }, { 0 }, 0 };
-	neighbours(p, tx, ty, &n);
+/* Those of the sides `ask` (bit k: left, above, right, below) where tile
+ * (tx, ty) meets its neighbour badly; with `seams`, only where no original
+ * map sets the two side by side (the seams the tile test counts: the breaks
+ * in the picture it counts in the picture itself, breaks.h). */
+static unsigned trouble(const Picked *p, int tx, int ty, unsigned ask, bool seams) {
+	const TilePick *t = &p->pick[(size_t)ty * p->g->tw + tx];
+	TileNeighbours n;
+	neighbours(p, tx, ty, ask, &n);
+	if (seams) n.known = 0;
 	unsigned sides = 0;
-	for (int k = 0; k < 4; ++k) {
-		TileNeighbours one = { { SEAM_ANY, SEAM_ANY, SEAM_ANY, SEAM_ANY }, { 0 }, { 0 }, 0 };
-		one.look[k] = n.look[k];
-		one.mask[k] = n.mask[k];
-		one.side[k] = n.side[k];
-		one.known = seams ? 0 : n.known & 1u << k;
-		if (tiles_trouble(p->seams, p->pick[i].look, p->pick[i].mask, p->pick[i].side, &one)) sides |= 1u << k;
-	}
+	for (int k = 0; k < 4; ++k)
+		if (ask >> k & 1 && tiles_trouble_at(p->seams, t->look, t->mask, t->side, &n, k)) sides |= 1u << k;
 	return sides;
 }
 
 /* How many sides the tiles `at` (n of them) meet a neighbour badly on. */
 static int troubles(const Picked *p, const size_t *at, int n) {
 	int sum = 0;
-	for (int k = 0; k < n; ++k) sum += __builtin_popcount(trouble(p, (int)(at[k] % (size_t)p->g->tw), (int)(at[k] / (size_t)p->g->tw), false));
+	for (int k = 0; k < n; ++k) sum += __builtin_popcount(trouble(p, (int)(at[k] % (size_t)p->g->tw), (int)(at[k] / (size_t)p->g->tw), ALL_SIDES, false));
 	return sum;
 }
 
@@ -199,7 +197,7 @@ static bool lay_whole(Picked *p, unsigned cut) {
 	uint8_t *up = p->g->thin ? NULL : calloc(cells, 1);
 	for (int ty = 0; up && ty < th; ++ty)
 		for (int tx = 0; tx < tw; ++tx)
-			if (p->whole[ty * tw + tx] && trouble(p, tx, ty, false)) take_up(p, tx, ty, up);
+			if (p->whole[ty * tw + tx] && trouble(p, tx, ty, ALL_SIDES, false)) take_up(p, tx, ty, up);
 	free(up);
 	int whole = 0;
 	for (size_t i = 0; i < cells; ++i) {
@@ -325,7 +323,7 @@ static void refine(Picked *p) {
 			TilePick *old = &p->pick[i];
 			if (p->whole[i] || !old->mask || !old->side) continue;
 			TileNeighbours n;
-			neighbours(p, x, y, &n);
+			neighbours(p, x, y, ALL_SIDES, &n);
 			for (int k = 0; k < 4; ++k) if (!n.mask[k]) n.side[k] = blank[0];
 			unsigned good = joined(p->seams, &n, old->side, blank[0]);
 			if (good == n.known) continue;
@@ -345,7 +343,7 @@ static int relax_pass(Picked *p, int tw, int th) {
 			size_t i = (size_t)ty * tw + tx;
 			if (!p->dirty[i] || !p->on[i]) continue;
 			p->dirty[i] = 0;
-			unsigned sides = trouble(p, tx, ty, false);
+			unsigned sides = trouble(p, tx, ty, ALL_SIDES, false);
 			/* the tile, then the neighbours it meets badly */
 			for (int k = 0; sides && k < 5; ++k) {
 				if (k && !(sides >> (k - 1) & 1)) continue;
@@ -455,10 +453,9 @@ static void picks_out(const Picked *p, const TileGrid *g, const Stretch *at, uin
 	for (int ty = 0, i = 0; ty < p->g->th; ++ty)
 		for (int tx = 0; tx < p->g->tw; ++tx, ++i) {
 			size_t to = (size_t)(at->y0 + ty) * g->tw + at->x0 + tx;
-			unsigned sides = trouble(p, tx, ty, true);
 			map[to] = p->pick[i].e0;
 			map[cells + to] = p->pick[i].e1;
-			left[to] = (uint8_t)((sides >> 2 & 1) | (sides >> 3 & 1) << 1 | p->off[i] << 2);   /* (off: bits 2-3, why: 4-6, other: 7) */
+			left[to] = (uint8_t)(trouble(p, tx, ty, 1u << 2 | 1u << 3, true) >> 2 | p->off[i] << 2);   /* (off: bits 2-3, why: 4-6, other: 7) */
 		}
 }
 

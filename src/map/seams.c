@@ -32,7 +32,7 @@ static void put(TileSeams *s, uint64_t h) {
 
 /* (false where memory ran out: the table kept as it was) */
 static bool grow(TileSeams *s) {
-	TileSeams t = { calloc(s->cap ? s->cap * 2 : 1u << 14, sizeof *t.slot), s->cap ? s->cap * 2 : 1u << 14, 0 };
+	TileSeams t = { calloc(s->cap ? s->cap * 2 : 1u << 14, sizeof *t.slot), s->cap ? s->cap * 2 : 1u << 14, 0, { s->bare[0], s->bare[1] } };
 	if (!t.slot) return false;
 	for (unsigned i = 0; i < s->cap; ++i) if (s->slot[i]) put(&t, s->slot[i]);
 	free(s->slot);
@@ -154,6 +154,7 @@ void seams_add(TileSeams *s, const AreaSrc *a, bool bg_in_map) {
 				if (v ? ty + 1 >= a->th : tx + 1 >= a->tw) continue;
 				uint32_t there = v ? k[(ty + 1) * a->tw + tx] : k[ty * a->tw + tx + 1];
 				if (fresh(m->tiles[v], here, there)) put(s, hash(here, there, v));
+				if (here == SEAM_VOID && there == SEAM_VOID) s->bare[v] = true;
 				strips_put(m, tx, ty, v);
 			}
 		}
@@ -190,6 +191,7 @@ static bool kept(const TileSeams *s, uint32_t first, uint32_t second, bool verti
 
 bool seams_seen(const TileSeams *s, uint32_t first, uint32_t second, bool vertical) {
 	if (first == SEAM_ANY || second == SEAM_ANY || !s->cap) return true;
+	if (first == SEAM_VOID && second == SEAM_VOID) return s->bare[vertical];
 	return kept(s, first, second, vertical, false);
 }
 

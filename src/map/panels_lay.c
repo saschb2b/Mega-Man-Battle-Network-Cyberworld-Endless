@@ -124,7 +124,7 @@ static bool mirrored(const PanelTile *left, const PanelTile *right) {
  * lies two panels under the floor it meets (tilemap.c), never drawn, and
  * how the panel before it meets it is nothing to take a panel up for. */
 static bool hidden_end(const TileGrid *g, const Laid *d, size_t i, size_t j) {
-	return g->thin && (is_end(d->shape[i]) || is_end(d->shape[j]));
+	return g->thin && (panel_end(d->shape[i]) || panel_end(d->shape[j]));
 }
 
 /* Two tiles laid side by side that no map lays so must still meet as the
@@ -211,7 +211,7 @@ static bool panel_meets(Laid *d, size_t i) {
 
 /* A straight panel between two of its own shape: inside a straight run. */
 static bool in_run(const Laid *d, size_t i) {
-	unsigned f = floors_of(d->shape[i]);
+	unsigned f = panel_floors(d->shape[i]);
 	int A = d->A0 + (int)(i % d->w), B = d->B0 + (int)(i / d->w);
 	if (!(f & 0x10)) return false;
 	if ((f & 0xAA) == 0x82) return shape_at(d, A, B - 1) == d->shape[i] && shape_at(d, A, B + 1) == d->shape[i];
@@ -236,7 +236,7 @@ static bool in_the_open(const TilePanels *p, int c) {
 typedef struct { int8_t book; uint16_t index; } Whole;
 
 static bool plain_panel(const TileBook *books, int nbooks, const TileSeams *seams, const TileGrid *g, Laid *d, size_t i, Whole *out) {
-	bool along_b = (floors_of(d->shape[i]) & 0xAA) == 0x82, found = false;
+	bool along_b = (panel_floors(d->shape[i]) & 0xAA) == 0x82, found = false;
 	size_t at[3] = { i - (along_b ? (size_t)d->w : 1), i, i + (along_b ? (size_t)d->w : 1) };
 	int8_t was_book[3];
 	uint16_t was_index[3];
@@ -244,7 +244,7 @@ static bool plain_panel(const TileBook *books, int nbooks, const TileSeams *seam
 	for (int k = 0; k < nbooks; ++k) {
 		const TilePanels *p = &books[k].panels;
 		for (int c = d->lend[k] ? pl_first_of(p, d->shape[i]) : p->n; c < p->n && p->panel[c].shape == d->shape[i]; ++c) {
-			if (p->panel[c].rare || (g->single && pl_two_layers(p, &p->panel[c])) || (found && !in_the_open(p, c))) continue;
+			if (p->panel[c].rare || (g->single && p->panel[c].two) || (found && !in_the_open(p, c))) continue;
 			for (int m = 0; m < 3; ++m) { d->book[at[m]] = (int8_t)k; d->index[at[m]] = (uint16_t)c; }
 			if (!panel_meets(d, i)) continue;
 			*out = (Whole){ (int8_t)k, (uint16_t)c };
@@ -288,11 +288,11 @@ static void lay_plain(const TileBook *books, int nbooks, const TileSeams *seams,
  * panel taken up came out as plain floor, its rim a gap. */
 static void lay_again(const TileBook *books, int nbooks, const TileSeams *seams, const TileGrid *g, Laid *d) {
 	for (size_t i = 0, n = (size_t)d->w * d->h; i < n; ++i) {
-		if (!is_floor(d->shape[i]) || d->book[i] >= 0 || d->pieced[i] >= 0) continue;
+		if (!panel_floor(d->shape[i]) || d->book[i] >= 0 || d->pieced[i] >= 0) continue;
 		for (int k = 0; k < nbooks && d->book[i] < 0; ++k) {
 			const TilePanels *p = &books[k].panels;
 			for (int c = d->lend[k] ? pl_first_of(p, d->shape[i]) : p->n; c < p->n && p->panel[c].shape == d->shape[i] && d->book[i] < 0; ++c) {
-				if (p->panel[c].rare || (g->single && pl_two_layers(p, &p->panel[c]))) continue;
+				if (p->panel[c].rare || (g->single && p->panel[c].two)) continue;
 				d->book[i] = (int8_t)k;
 				d->index[i] = (uint16_t)c;
 				if (!panel_meets(d, i)) d->book[i] = -1;
@@ -405,7 +405,7 @@ static bool on_floor(const Laid *d, int tx, int ty) {
 	int phase, A, B;
 	if (tx < 0 || ty < 0 || tx >= d->g->tw || ty >= d->g->th) return false;
 	tile_class(d->g, tx, ty, &phase, &A, &B);
-	return is_floor(shape_at(d, A, B));
+	return panel_floor(shape_at(d, A, B));
 }
 
 /* What is drawn off the floor hangs on it: a tile laid there that no row of
@@ -465,7 +465,7 @@ static void keep_slot(Laid *d, size_t i, int s) {
 
 static void keep_to_whole(const TileGrid *g, Laid *d) {
 	for (size_t i = 0, n = (size_t)d->w * d->h; rule(g, LAY_KEEP_TO_WHOLE) && i < n; ++i) {
-		if (d->pieced[i] < 0 || is_floor(d->shape[i])) continue;
+		if (d->pieced[i] < 0 || panel_floor(d->shape[i])) continue;
 		for (int s = 0; s < PANEL_TILES; ++s) keep_slot(d, i, s);
 	}
 }
@@ -477,12 +477,12 @@ static void lay_thin(const TileBook *books, int nbooks, const TileSeams *seams, 
 	if (!seams || !rule(g, LAY_AGAIN)) return;
 	lay_again(books, nbooks, seams, g, d);
 	for (size_t i = 0; i < n; ++i)
-		if ((d->pieced[i] >= 0 || d->book[i] < 0) && is_floor(d->shape[i])) pl_lay_pieces(d, i, false);
+		if ((d->pieced[i] >= 0 || d->book[i] < 0) && panel_floor(d->shape[i])) pl_lay_pieces(d, i, false);
 	pl_lay_around(d);
 	/* (and what is still open round the floor from any panel alike,
 	 * beside what is laid as its map has it or not) */
 	for (size_t i = 0; i < n; ++i)
-		if (!is_floor(d->shape[i]) && d->shape[i] >> 9) pl_lay_pieces(d, i, true);
+		if (!panel_floor(d->shape[i]) && d->shape[i] >> 9) pl_lay_pieces(d, i, true);
 }
 
 /* A plain strip three panels wide has just one row of centres.
@@ -549,7 +549,7 @@ int panels_lay(const TileBook *books, int nbooks, const TileSeams *seams, const 
 	 * the floor (its faces, legs and walls), each by the panels laid beside
 	 * it: a void's neighbourhood does not say what floor it lies under */
 	for (size_t i = 0; i < n; ++i) {
-		if (!is_floor(d.shape[i]) || (middles && d.shape[i] == PANEL_SHAPE(0x1FF, 0, 0))) continue;
+		if (!panel_floor(d.shape[i]) || (middles && d.shape[i] == PANEL_SHAPE(0x1FF, 0, 0))) continue;
 		if (g->rules & LAY_PADS_WHOLE && !(d.shape[i] & 0x10)) continue;   /* (its pads alone) */
 		if (!pl_lay_whole(&d, i)) pl_lay_pieces(&d, i, false);
 		if (d.pieced[i] >= 0 && d.apart[i]) pl_lay_more(&d, i);

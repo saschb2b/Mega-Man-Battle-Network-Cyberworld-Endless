@@ -6,12 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-bool pl_two_layers(const TilePanels *p, const TilePanel *t) {
-	for (int k = 0; k < PANEL_TILES; ++k)
-		if (t->tile[k] != NO_TILE && (p->tile[t->tile[k]].e0 & 0x3FF) && (p->tile[t->tile[k]].e1 & 0x3FF)) return true;
-	return false;
-}
-
 int pl_first_of(const TilePanels *p, uint32_t shape) {
 	int lo = 0, hi = p->n;
 	while (lo < hi) {
@@ -86,7 +80,7 @@ void pl_views(Laid *d) {
  * differs beside it is something the map has and the floor has not: the tile
  * then shows its own panel's art and none of a join. */
 static unsigned slots_like(const Laid *d, const TilePanel *t, uint32_t shape, bool tight) {
-	unsigned differ = floors_of(t->shape ^ shape) | ((t->shape ^ shape) & 0x1FF) | t->no, voids = ~floors_of(shape) & 0x1FF, off;
+	unsigned differ = panel_floors(t->shape ^ shape) | ((t->shape ^ shape) & 0x1FF) | t->no, voids = ~panel_floors(shape) & 0x1FF, off;
 	if (differ & 0x10) return 0;
 	const SlotSet *near = voids & 0x10 ? &d->wide : &d->near;
 	if (tight) off = slots_by(near, differ & ~voids) | slots_by(&d->lies, differ) | (slots_by(&d->lies, voids) & slots_by(&d->far, differ));
@@ -217,7 +211,7 @@ bool pl_lay_whole(Laid *d, size_t i) {
 	for (int k = 0; k < d->nbooks; ++k) {
 		const TilePanels *p = &d->books[k].panels;
 		for (int c = d->lend[k] ? pl_first_of(p, d->shape[i]) : p->n; c < p->n && p->panel[c].shape == d->shape[i]; ++c) {
-			if (p->panel[c].rare || (d->g->single && pl_two_layers(p, &p->panel[c]))) continue;
+			if (p->panel[c].rare || (d->g->single && p->panel[c].two)) continue;
 			int score = goes_with(&round, p, k, c, best + 1 - ROUND_MOST);
 			if (score < 0) continue;
 			score += alike_round(&round, p, c);
@@ -238,21 +232,10 @@ bool pl_lay_whole(Laid *d, size_t i) {
 typedef struct { int8_t k; uint8_t ends : 1, n : 7; uint16_t c, like; } Liked;
 struct Likes { uint32_t shape; int n; Liked *e; };
 
-/* Whether the book's panel c is an end or lies beside one in its map. */
-static bool ends_near(const TilePanels *p, int c) {
-	for (int k = 0; k < 9; ++k) {
-		int n = k == 4 ? c : panels_at(p, p->panel[c].A + k % 3 - 1, p->panel[c].B + k / 3 - 1);
-		if (n >= 0 && is_end(p->panel[n].shape)) return true;
-	}
-	return false;
-}
-
-/* Whether panel c of book k, some of whose tiles suit a floor's panel of
+/* Whether a book's panel t, some of whose tiles suit a floor's panel of
  * `shape`, may lend it any. */
-static bool lends_pieces(const Laid *d, int k, int c, uint32_t shape) {
-	const TilePanels *p = &d->books[k].panels;
-	const TilePanel *t = &p->panel[c];
-	if (t->rare || (d->g->single && pl_two_layers(p, t))) return false;
+static bool lends_pieces(const Laid *d, const TilePanel *t, uint32_t shape) {
+	if (t->rare || (d->g->single && t->two)) return false;
 	/* (LAY_RIM_OWN: a room's rim is no walkway, and a panel with platform
 	 * floor beside it takes no piece of one with none. CopyBot Comp's pools
 	 * stood in the walkways' pattern, where its maps frame them in stone) */
@@ -281,7 +264,7 @@ static const struct Likes *likes_of(Laid *d, uint32_t shape) {
 		const TilePanels *p = &d->books[k].panels;
 		for (int c = 0; d->lend[k] && c < p->n + p->npart; ++c) {
 			unsigned like = slots_like(d, &p->panel[c], shape, false);
-			if (!like || !lends_pieces(d, k, c, shape)) continue;
+			if (!like || !lends_pieces(d, &p->panel[c], shape)) continue;
 			if (l.n == cap) {
 				Liked *more = realloc(l.e, (size_t)(cap = cap ? 2 * cap : 64) * sizeof *more);
 				if (!more) { free(l.e); return NULL; }
@@ -290,7 +273,7 @@ static const struct Likes *likes_of(Laid *d, uint32_t shape) {
 			/* (thin books, a road's: its ends are arrows' heads, wider than
 			 * their panel; an end and the panels round it lend nothing where
 			 * the floor has no end) */
-			bool ends = rule(d->g, LAY_NO_END_ART) && ends_near(p, c);
+			bool ends = rule(d->g, LAY_NO_END_ART) && p->panel[c].ends;
 			l.e[l.n++] = (Liked){ (int8_t)k, ends, (uint8_t)__builtin_popcount(like), (uint16_t)c, (uint16_t)like };
 		}
 	}
@@ -335,8 +318,8 @@ static int go_on(const Laid *d, uint32_t shape, const Search *q) {
 		const TilePanel *laid = &p->panel[q->round->laid[i].c];
 		int c = panels_at(p, laid->A - round8[way][0], laid->B - round8[way][1]);
 		unsigned like = c >= 0 ? slots_like(d, &p->panel[c], shape, false) : 0;
-		if (!like || !lends_pieces(d, k, c, shape)) continue;
-		bool ends = rule(d->g, LAY_NO_END_ART) && ends_near(p, c);
+		if (!like || !lends_pieces(d, &p->panel[c], shape)) continue;
+		bool ends = rule(d->g, LAY_NO_END_ART) && p->panel[c].ends;
 		int score = score_of(d, &(Liked){ (int8_t)k, ends, (uint8_t)__builtin_popcount(like), (uint16_t)c, (uint16_t)like }, q);
 		if (score > most) most = score;
 	}
@@ -375,14 +358,14 @@ bool pl_lay_pieces(Laid *d, size_t i, bool loose) {
 	uint32_t shape = d->shape[i];
 	bool any = false;
 	Beside round;
-	Search q = { .round = &round, .alone = loose || is_floor(shape), .open = 0xFFFF };
+	Search q = { .round = &round, .alone = loose || panel_floor(shape), .open = 0xFFFF };
 	for (int s = 0; at >= 0 && s < PANEL_TILES; ++s)
 		if (d->pieces[at].book[s] >= 0) q.open &= ~(1u << s);
 	if (!q.open) return false;
 	const struct Likes *likes = likes_of(d, shape);
 	if (!likes) return false;
 	beside_of(d, i, true, &round);
-	for (int k = 0; k < 9 && rule(d->g, LAY_NO_END_ART); ++k) q.ends |= is_end(round.shape[k]);
+	for (int k = 0; k < 9 && rule(d->g, LAY_NO_END_ART); ++k) q.ends |= panel_end(round.shape[k]);
 	while (q.open && seek(d, likes, &q)) {
 		if (at < 0) {
 			if ((at = pl_pieced_new(d)) < 0) return false;
@@ -444,7 +427,7 @@ void pl_lay_around(Laid *d) {
 	for (bool laid = true; laid;) {
 		laid = false;
 		for (size_t i = 0; i < n; ++i) {
-			if (is_floor(d->shape[i]) || !(d->shape[i] >> 9) || (again && !again[i])) continue;
+			if (panel_floor(d->shape[i]) || !(d->shape[i] >> 9) || (again && !again[i])) continue;
 			if (again) again[i] = 0;
 			if (!pl_lay_pieces(d, i, false)) continue;
 			if (d->apart[i]) pl_lay_more(d, i);

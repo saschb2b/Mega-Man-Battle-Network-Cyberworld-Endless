@@ -53,18 +53,9 @@ static inline uint32_t shape_at(const Laid *d, int A, int B) {
 	return A < d->A0 || B < d->B0 || A >= d->A0 + d->w || B >= d->B0 + d->h ? 0 : d->shape[(size_t)(B - d->B0) * d->w + A - d->A0];
 }
 
-/* The panels with floor in their neighbourhood; whether the middle one of a
- * shape is floor, and whether it is a floor's end: floor on one of its four
- * sides at most. */
-static inline unsigned floors_of(uint32_t shape) { return (shape >> 18 | shape >> 9) & 0x1FF; }
-static inline bool is_floor(uint32_t shape) { return floors_of(shape) & 0x10; }
-static inline bool is_end(uint32_t shape) { return is_floor(shape) && __builtin_popcount(floors_of(shape) & 0xAA) <= 1; }
-
 /* The panels round one: its sides, then its corners. */
 static const int round8[8][2] = { { -1, 0 }, { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } };
 
-/* Whether a panel draws on both layers in some tile. */
-bool pl_two_layers(const TilePanels *p, const TilePanel *t);
 /* A book's first whole panel of `shape` (they lie together), p->n none. */
 int pl_first_of(const TilePanels *p, uint32_t shape);
 
