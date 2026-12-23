@@ -1,6 +1,7 @@
 /* The NaviCust as a run's second build axis (navicust.h, docs/game/navicust.md). */
 #include "navicust.h"
 
+#include "data.h"
 #include "game.h"
 #include "pacing.h"
 #include "rom.h"
@@ -19,26 +20,36 @@ enum {
 	SETS_BODY = SETS_ARMOR | SETS_FLOAT | SETS_AIR | SETS_UNDER,
 	SETS_SOULT = 1 << 16,
 	SETS_HAND10 = 1 << 17,   /* (NumbrOpn: the hand made ten chips, which Custom1 and Custom2 no longer add to) */
+	/* (the net's programs: the four elements share one byte, and one category, so the rightmost on the command line alone
+	 * runs; Humor and Poem a byte each and one category, so both together never talk) */
+	SETS_LURE_FIRE = 1 << 18, SETS_LURE_AQUA = 1 << 19, SETS_LURE_ELEC = 1 << 20, SETS_LURE_WOOD = 1 << 21,
+	SETS_JOKES = 1 << 22, SETS_POEMS = 1 << 23, SETS_MILLIONS = 1 << 24,
 };
+
+/* Programs of one kind, which a draft counts as one between them: the four
+ * that bring an element's viruses, and the two that change what L says.
+ * Each as likely as any other of the Field build, they would take six of
+ * its places. */
+enum { KIN_NONE, KIN_LURE, KIN_TALK, KINS };
 
 /* The pool: BN6's programs a run can be offered, the act (0-5 of the first
  * cycle, 7 the second cycle) from which a guardian may offer each, its
  * build (what it does: navicust_words.c), what it sets and what it is
  * spent by (navicust_adds_nothing: all of `spent` set by programs held).
- * Left out: Humor and Poem (they answer the L
- * button, which the engine takes), Rush, Beat and Tango (VS battles only),
- * OilBody, Fish, Battery and Jungle (they steer the game's encounter roll,
- * which the engine replaces), Millions (its Mystery Data rule loops
- * forever on the engine's single-entry Mystery Data) and SneakRun (it judges
+ * Left out: Rush, Beat and Tango (NetBattles only) and SneakRun (it judges
  * BN6's rolled battle before the engine's takes its place, and would call
  * off a layer's every battle, the battle floor's owed one too:
- * docs/multirom/bn6-gaps.md). NumbrOpn makes the Custom screen's hand ten
- * chips (BN6_NUMBROPN_CHECK), a 5x5 block: the whole of the act 4 guardian's
- * board, offered where it fits. The tiers follow the board: 4x4 until the act 2
- * guardian's ExpMemry, 5x4 until the act 4 guardian's, then 5x5. */
+ * docs/multirom/bn6-gaps.md). What BN6 does on the net for OilBody, Fish,
+ * Battery, Jungle, Humor, Poem and Millions the director carries on a
+ * run's layers (src/director/director_programs.c). NumbrOpn makes the
+ * Custom screen's hand ten chips (BN6_NUMBROPN_CHECK), a 5x5 block: the
+ * whole of the act 4 guardian's board, offered where it fits. The tiers
+ * follow the board: 4x4 until the act 2 guardian's ExpMemry, 5x4 until the
+ * act 4 guardian's, then 5x5. */
 static const struct {
 	uint8_t program, tier, build;
 	uint32_t sets, spent;
+	uint8_t kin;
 } POOL[] = {
 	{ 1, 0, BUILD_GUARD, SETS_ARMOR, SETS_ARMOR },
 	{ 2, 0, BUILD_HAND, 0, SETS_HAND10 },
@@ -55,7 +66,14 @@ static const struct {
 	{ 13, 0, BUILD_GUARD, SETS_UNDER, SETS_UNDER },
 	{ 14, 4, BUILD_HAND, SETS_SHUFFLE, SETS_SHUFFLE },
 	{ 15, 4, BUILD_HAND, SETS_HAND10, SETS_HAND10 },
+	{ 17, 0, BUILD_FIELD, SETS_LURE_FIRE, SETS_LURE_FIRE, KIN_LURE },
+	{ 18, 0, BUILD_FIELD, SETS_LURE_AQUA, SETS_LURE_AQUA, KIN_LURE },
+	{ 19, 0, BUILD_FIELD, SETS_LURE_ELEC, SETS_LURE_ELEC, KIN_LURE },
+	{ 20, 0, BUILD_FIELD, SETS_LURE_WOOD, SETS_LURE_WOOD, KIN_LURE },
 	{ 21, 2, BUILD_FIELD, SETS_COLLECT, SETS_COLLECT },
+	{ 22, 0, BUILD_FIELD, SETS_MILLIONS, SETS_MILLIONS },
+	{ 23, 0, BUILD_FIELD, SETS_JOKES, SETS_JOKES, KIN_TALK },
+	{ 24, 0, BUILD_FIELD, SETS_POEMS, SETS_POEMS, KIN_TALK },
 	{ 25, 0, BUILD_FIELD, SETS_SLIP, SETS_SLIP },
 	{ 26, 2, BUILD_FIELD, SETS_HEAL, SETS_HEAL },
 	{ 27, 2, BUILD_BUSTER, 0, SETS_ATTACK | SETS_SPEED | SETS_CHARGE },
@@ -95,7 +113,19 @@ static int find(int program) {
 static bool soul_held, soul_lead;
 void navicust_set_soul(bool held, bool lead) { soul_held = held; soul_lead = held && lead; }
 static bool soult_open(void) { return soul_held && xprogram_soult(); }
-static bool open_now(int i) { return POOL[i].program != XPROGRAM_SOULT || soult_open(); }
+/* (the four that bring an element's viruses: navicust_set_lures) */
+static bool lures_open = true;
+void navicust_set_lures(bool open) { lures_open = open; }
+static bool open_now(int i) {
+	if (POOL[i].kin == KIN_LURE) return lures_open;
+	return POOL[i].program != XPROGRAM_SOULT || soult_open();
+}
+
+int navicust_lure(int program) {
+	int i = find(program);
+	return i < 0 || POOL[i].kin != KIN_LURE ? 0 : POOL[i].sets == SETS_LURE_FIRE ? ELEM_FIRE : POOL[i].sets == SETS_LURE_AQUA ? ELEM_AQUA :
+		POOL[i].sets == SETS_LURE_ELEC ? ELEM_ELEC : ELEM_WOOD;
+}
 
 bool navicust_in_pool(int program) { return find(program) >= 0 && (program != XPROGRAM_SOULT || xprogram_soult()); }
 int navicust_build(int program) { int i = find(program); return i < 0 ? -1 : POOL[i].build; }
@@ -148,6 +178,32 @@ static int candidates(int build, int top, const uint8_t *have, int nhave, int fi
 	return n;
 }
 
+/* Two of `fit`, exchanged */
+static void trade(int *fit, int a, int b) {
+	int t = fit[a];
+	fit[a] = fit[b];
+	fit[b] = t;
+}
+
+/* The candidates in the order a draft tries them, each as likely as any to
+ * come first, but a kin's programs as one between them: one of each kin
+ * stands among the others, the rest of it after them all, tried where none
+ * of those fits. */
+static void deal(int fit[POOL_N], int nfit) {
+	int heads = nfit;
+	for (int k = KIN_NONE + 1; k < KINS; ++k) {
+		int in[POOL_N], n = 0;
+		for (int i = 0; i < heads; ++i)
+			if (POOL[fit[i]].kin == k) in[n++] = i;
+		if (n < 2) continue;
+		int keep = rng_range(0, n - 1);
+		for (int j = n - 1; j >= 0; --j)
+			if (j != keep) trade(fit, in[j], --heads);
+	}
+	for (int i = heads - 1; i > 0; --i) trade(fit, i, rng_range(0, i));
+	for (int i = nfit - 1; i > heads; --i) trade(fit, i, rng_range(heads, i));
+}
+
 static int draft_any(int depth, NaviProgram out[NAVICUST_DRAFT], const uint8_t *have, int nhave) {
 	int builds[BUILD_COUNT];
 	shuffle_builds(builds);
@@ -155,7 +211,8 @@ static int draft_any(int depth, NaviProgram out[NAVICUST_DRAFT], const uint8_t *
 	for (int b = 0; b < BUILD_COUNT && n < NAVICUST_DRAFT; ++b) {
 		int fit[POOL_N], nfit = candidates(builds[b], top, have, nhave, fit);
 		if (!nfit) continue;
-		out[n].program = POOL[fit[rng_range(0, nfit - 1)]].program;
+		deal(fit, nfit);
+		out[n].program = POOL[fit[0]].program;
 		out[n++].color = 0;
 	}
 	return n;
@@ -189,11 +246,7 @@ int navicust_draft_fitting(int depth, NaviProgram out[NAVICUST_DRAFT], const uin
 	int n = 0, top = reached(depth);
 	for (int b = 0; b < BUILD_COUNT && n < NAVICUST_DRAFT; ++b) {
 		int fit[POOL_N], nfit = candidates(builds[b], top, have, nhave, fit);
-		for (int i = nfit - 1; i > 0; --i) {
-			int j = rng_range(0, i), t = fit[i];
-			fit[i] = fit[j];
-			fit[j] = t;
-		}
+		deal(fit, nfit);
 		for (int i = 0; i < nfit; ++i) {
 			int c = fitting_color(POOL[fit[i]].program, have, nhave, w, h);
 			if (!c) continue;

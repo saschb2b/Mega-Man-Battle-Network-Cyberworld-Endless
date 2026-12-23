@@ -221,6 +221,10 @@ bool op_battle_active(void);
 uint32_t op_battle_keys(uint32_t keys);
 void op_battle_update(void);
 
+/* Mystery Data k's content, its eight copies in the ROM copy, made `c`
+ * where it is not, and what the run counts of it (director_hp_cap.c) */
+void md_hold(int k, const uint8_t c[8]);
+
 /* The shared dive (director_crew.c, docs/online/shared-dive.md): whether a
  * dive is under way, and the layer's random battle `index` as every
  * diver's game makes it, from the layer's seed and the index alone, so the

@@ -70,6 +70,16 @@ int group_arc_depth(int depth);
  * family can be a signature. */
 bool group_arc_make(const GroupFam *pool, int n, const ArcRules *r, uint32_t roll, GroupArc *out);
 
+/* Whether filling `g` holds a virus of element `elem` (data.h's ELEM_*) */
+bool group_fill_holds(const GroupFam *pool, const GroupFill *g, int elem);
+/* Beat `beat` (ARC_*) of an arc of signature `sig` with a virus of element
+ * `elem` beside the signature, which stays (a program's lure on the
+ * NaviCust's board, loot.h's loot_lure): one of the fillings under the
+ * beat's own limits `l` that hold both, by `roll`; the constellation's of
+ * three families where one does, else of two, the others' of two. False
+ * where none holds both. */
+bool group_arc_lured(const GroupFam *pool, int n, const GroupLimits *l, int sig, int beat, int elem, uint32_t roll, GroupFill *out);
+
 /* The first act of a rebuilt Net. Both pairs keep the very same rear
  * attacker. Only the escort changes. Indices into the current pool are
  * transient, never part of a checkpoint. */

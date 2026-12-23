@@ -20,6 +20,7 @@
 #include "director_duel.h"
 #include "director_folder.h"
 #include "director_home.h"
+#include "director_programs.h"
 #include "director_state.h"
 #include "emu.h"
 #include "encounter.h"
@@ -220,8 +221,10 @@ void roll_encounter(void) {
 	bool mixed = false;
 	glitch_battle(&depth, &mixed);
 	loot_groups_always = dev.group > 0 ? 1 + dev.group : dev.groups || mixed;
+	loot_lure = programs_lure();   /* (OilBody's, Fish's, Battery's or Jungle's: these rolls' alone) */
 	Encounter e = loot_random_battle(depth, run.biome, encounter_kind(D.battles), run.layer_seed, D.battles);
 	echo_encounter(&e);
+	loot_lure = 0;
 	if (dev.gem) loot_add_gem(&e);
 	if (e.arc_beat && emu_debug_on()) {
 		static int said = -1;
@@ -429,6 +432,7 @@ static void prepare_layer_objects(void) {
 	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
 	navicust_set_spins(meta_spins());   /* (the draft fits what turns) */
 	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
+	navicust_set_lures(!dive_battles());   /* (... and an element's lure where a layer's battles are the run's own) */
 	D.duel_call_due = false;
 	for (int i = 0; i < layer.nobj; ++i)
 		if (layer.obj[i].type == OBJ_DUEL) duel_roll();
