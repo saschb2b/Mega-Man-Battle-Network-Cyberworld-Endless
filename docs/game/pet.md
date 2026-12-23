@@ -3,7 +3,7 @@ type: Feature
 title: "The PET"
 description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items and the Jukebox, and the hooks that take them over."
 tags: [game, pet]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 ---
 
 # The PET
@@ -19,7 +19,7 @@ a use of its own.
 | ChipFolder, MegaMan | BN6's own |
 | SubChip | [Heal25%, Heal50%, Heal100%](economy/subchips.md) in order on BN6's screen. The description shows how much HP this use will restore. Heal25% always offers at least 50 HP, limited by the HP missing. Untrap secures the next [Red Data](../world/level-design/red-data.md) in advance. |
 | Library | The run's own over the PET: a page per entry (BN6, BN5, BN4) |
-| E-Mail | BN6's screen: Dad's mails, the dive and the records first, the Battle Lab's once the lab has sent it ([the Battle Lab](battle-lab.md)), then the battle data on each guardian met |
+| E-Mail | BN6's screen: Dad's mails, the dive and the records first, the Battle Lab's once the lab has sent it ([the Battle Lab](battle-lab.md)), SciLab's [keynote](keynote.md), then the battle data on each guardian met |
 | KeyItem | BN6's screen: the profile's own items beside the run's |
 | Options (BN6's Comm) | The game's Options over the PET |
 | Forms (after MegaMan) | The forms screen: the run's Crosses, five marked for CROSSSELECT, and its Souls |
@@ -132,6 +132,9 @@ again on each layer, read and never marked NEW:
   each new code ([The meta layer](meta/overview.md)).
 - **Endless Net** (from NetBBS): netizens' threads about the net, more as
   the profile goes deeper, NEW with each new post ([Rumors](meta/rumors.md)).
+- **The new PET** (from SciLab), from the start: [their keynote](keynote.md),
+  which shows what this game adds to the PET. It plays as the letter is
+  closed, any number of times, and is NEW until it has been seen.
 - **Colors**, from the first palette past Classic, NEW once: where MegaMan
   changes his colours and that AsterLand sells some
   ([MegaMan's palettes, earned](looks-earning.md)).

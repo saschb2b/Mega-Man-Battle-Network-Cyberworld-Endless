@@ -51,6 +51,7 @@
 #include "test_discord.h"
 #include "test_rom_file.h"
 #include "test_den.h"
+#include "test_keynote.h"
 #include "test_duty_tab.h"
 #include "test_ds_song.h"
 #include "test_transfer_code.h"
@@ -1915,7 +1916,7 @@ static void check_pages(const char *what, const char *s);
 static void check_talk(const char *what, const char *s) {
 	if (!s) return;
 	check_pages(what, s);
-	static const char marks[] = "LMDPBCYHNESWZ1";
+	static const char marks[] = "LMDPBCYHNERGIXAKTOJWSFZ1";
 	static const char punct[] = " *-=:%?+!&,.;'\"~/()>_\n|";
 	int box = 0, word = 0;
 	for (const char *p = s; *p; ++p) {
@@ -10751,6 +10752,7 @@ int main(int argc, char **argv) {
 	failures += test_duty_tab();
 	failures += test_ds_song();
 	failures += test_discord();
+	failures += test_keynote(check_talk);
 	failures += test_transfer_code();
 	failures += test_rom_file();
 	test_launcher();

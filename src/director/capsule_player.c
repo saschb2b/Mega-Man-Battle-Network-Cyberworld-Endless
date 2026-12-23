@@ -22,10 +22,8 @@
 #define KEYS_X 7         /* ... from its corner */
 #define KEYS_Y 34
 #define TITLE_X 20
-#define SLIDE 8          /* frames another song's title takes to come in */
-#define LIT 6            /* ... and a button pressed stays lit */
+#define LIT 6            /* frames a button pressed stays lit */
 
-enum { MODE, BACK, PLAY, NEXT, LIST, BUTTONS };
 
 static struct {
 	int at;              /* the button in focus, -1 none yet: opened by a tap */
@@ -48,16 +46,16 @@ static void play(int song, int way) {
 static void press(int button) {
 	pl.lit = button;
 	pl.lit_t = LIT;
-	if (button == LIST) { pl.list = true; return; }
+	if (button == CAPSULE_LIST) { pl.list = true; return; }
 	if (!any()) { audio_sfx(SFX_ERROR); return; }
 	switch (button) {
-	case MODE:
+	case CAPSULE_MODE:
 		pet_player_mode_next();
 		pl.changed = true;
 		audio_sfx(SFX_SELECT);
 		break;
-	case BACK: play(pet_player_beside(-1), -1); break;
-	case NEXT: play(pet_player_beside(1), 1); break;
+	case CAPSULE_BACK: play(pet_player_beside(-1), -1); break;
+	case CAPSULE_NEXT: play(pet_player_beside(1), 1); break;
 	default:
 		if (run_music_heard()) {
 			play(-1, 0);
@@ -73,7 +71,7 @@ static bool taps(void) {
 	int x, y;
 	if (!platform_zone_tap(&x, &y)) return true;
 	SDL_Point p = { x - P.core_x - cap.grown.x, y - P.core_y - cap.grown.y };
-	for (int i = 0; i < BUTTONS; ++i) {
+	for (int i = 0; i < CAPSULE_BUTTONS; ++i) {
 		SDL_Rect r = button_at(i);
 		/* (a finger lands a little beside it: the gaps and the rims are its too) */
 		r = (SDL_Rect){ r.x - 1, r.y - 4, r.w + 2, r.h + 10 };
@@ -87,24 +85,24 @@ static bool taps(void) {
 
 void capsule_player_open(bool key) {
 	den_music_load();
-	pl = (__typeof__(pl)){ .at = key ? any() ? run_music_heard() ? NEXT : PLAY : LIST : -1, .song = pet_player()->song, .slide = SLIDE, .lit = -1 };
+	pl = (__typeof__(pl)){ .at = key ? any() ? run_music_heard() ? CAPSULE_NEXT : CAPSULE_PLAY : CAPSULE_LIST : -1, .song = pet_player()->song, .slide = CAPSULE_SLIDE, .lit = -1 };
 	audio_sfx(SFX_DESC_OPEN);
 }
 
 bool capsule_player_keys(void) {
-	if (pl.slide < SLIDE) ++pl.slide;
+	if (pl.slide < CAPSULE_SLIDE) ++pl.slide;
 	if (pl.lit_t && !--pl.lit_t) pl.lit = -1;
 	int by = btn_repeat(BTN_RIGHT) - btn_repeat(BTN_LEFT);
 	bool stays = !btn_pressed(BTN_B | BTN_CAPSULE) && taps();
 	if (!stays) return false;
 	if (by) {
-		pl.at = pl.at < 0 ? PLAY : (pl.at + by + BUTTONS) % BUTTONS;
+		pl.at = pl.at < 0 ? CAPSULE_PLAY : (pl.at + by + CAPSULE_BUTTONS) % CAPSULE_BUTTONS;
 		audio_sfx(SFX_CURSOR);
-	} else if (btn_pressed(BTN_L)) press(BACK);
-	else if (btn_pressed(BTN_R)) press(NEXT);
-	else if (btn_pressed(BTN_START | BTN_SELECT)) press(MODE);
+	} else if (btn_pressed(BTN_L)) press(CAPSULE_BACK);
+	else if (btn_pressed(BTN_R)) press(CAPSULE_NEXT);
+	else if (btn_pressed(BTN_START | BTN_SELECT)) press(CAPSULE_MODE);
 	else if (btn_pressed(BTN_A)) {
-		if (pl.at < 0) pl.at = PLAY;
+		if (pl.at < 0) pl.at = CAPSULE_PLAY;
 		press(pl.at);
 	}
 	/* (its mode may have gone on to another too) */
@@ -142,7 +140,7 @@ static void icon(int x, int y, const char *const rows[ICON_H], SDL_Color c) {
 	fill_rects(px, n, c);
 }
 
-static const char *const *icon_of(int button) {
+static const char *const *icon_of(int button, const CapsuleFace *f) {
 	static const char *const modes[JUKE_MODES][ICON_H] = {
 		{ "       #   ", "  #######  ", " #     #  #", " #        #", " #        #", " #        #", " #  #     #", "   ####### ", "    #      " },
 		{ "           ", "#######    ", "           ", "       #   ", "#######.## ", "       #   ", "           ", "#######    ", "           " },
@@ -154,67 +152,73 @@ static const char *const *icon_of(int button) {
 	static const char *const stop[ICON_H] = { "           ", "  #######  ", "  #######  ", "  #######  ", "  #######  ", "  #######  ", "  #######  ", "  #######  ", "           " };
 	static const char *const list[ICON_H] = { "           ", "## ########", "## ########", "           ", "## ########", "## ########", "           ", "## ########", "## ########" };
 	switch (button) {
-	case MODE: return modes[pet_player()->mode];
-	case BACK: return back;
-	case NEXT: return next;
-	case LIST: return list;
-	default: return run_music_heard() ? stop : start;
+	case CAPSULE_MODE: return modes[f->mode];
+	case CAPSULE_BACK: return back;
+	case CAPSULE_NEXT: return next;
+	case CAPSULE_LIST: return list;
+	default: return f->heard ? stop : start;
 	}
 }
 
-static const char *does(int button) {
-	switch (button) {
-	case MODE: return capsule_mode_does[pet_player()->mode];
-	case BACK: return capsule_back_does;
-	case NEXT: return capsule_next_does;
-	case LIST: return capsule_list_does;
-	default: return run_music_heard() ? capsule_stop_does : capsule_play_does;
+static const char *does(const CapsuleFace *f) {
+	switch (f->at) {
+	case CAPSULE_MODE: return capsule_mode_does[f->mode];
+	case CAPSULE_BACK: return capsule_back_does;
+	case CAPSULE_NEXT: return capsule_next_does;
+	case CAPSULE_LIST: return capsule_list_does;
+	default: return f->heard ? capsule_stop_does : capsule_play_does;
 	}
 }
 
 /* The one in focus lit as the PET lights a menu's; pressed, brighter still */
-static void buttons(int x, int y) {
-	bool songs = any();
-	for (int i = 0; i < BUTTONS; ++i) {
+static void buttons(int x, int y, const CapsuleFace *f) {
+	for (int i = 0; i < CAPSULE_BUTTONS; ++i) {
 		SDL_Rect r = button_at(i);
 		r.x += x;
 		r.y += y;
-		bool focus = i == pl.at, lit = i == pl.lit, can = songs || i == LIST;
+		bool focus = i == f->at, lit = i == f->lit, can = f->songs || i == CAPSULE_LIST;
 		SDL_Color face = lit ? LOOK_TEXT : focus ? LOOK_GOLD : LOOK_NAVY, rim = focus || lit ? LOOK_TEXT : LOOK_SHADE;
 		SDL_Color ink = focus || lit ? LOOK_NAVY_LO : can ? LOOK_TEXT : LOOK_SHADE;
 		fill_rect(r.x + 1, r.y, r.w - 2, r.h, rim);
 		fill_rect(r.x, r.y + 1, r.w, r.h - 2, rim);
 		fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, face);
-		icon(r.x + (r.w - ICON_W) / 2, r.y + (r.h - ICON_H) / 2, icon_of(i), ink);
+		icon(r.x + (r.w - ICON_W) / 2, r.y + (r.h - ICON_H) / 2, icon_of(i, f), ink);
 	}
 }
 
 /* Another song's title comes in from the side it was turned to */
-static void title(int x, int y, const char *name) {
-	int left = SLIDE - pl.slide;
+static void title(int x, int y, const CapsuleFace *f) {
+	int left = CAPSULE_SLIDE - f->slide;
 	SDL_Color c = LOOK_TEXT;
-	c.a = (Uint8)(255 - left * 255 / SLIDE);
+	c.a = (Uint8)(255 - left * 255 / CAPSULE_SLIDE);
 	/* (inside the capsule's box, which clips) */
-	look_text(x + TITLE_X + (pl.way * left * left) / 4, y + 5, name, c, NONE, TEXT_LEFT);
+	look_text(x + TITLE_X + (f->way * left * left) / 4, y + 5, f->name, c, NONE, TEXT_LEFT);
+}
+
+void capsule_face_draw(int x, int y, const CapsuleFace *f) {
+	title(x, y, f);
+	int u = x + 9, v = y + 20;
+	if (f->game >= 0) {
+		look_tag(u, v, 24, 9, jukebox_game_tags[f->game], LOOK_GREEN_LO);
+		u += 29;
+	}
+	if (f->under) look_caps(u, v + 2, f->under, LOOK_GOLD, NONE);
+	if (f->at >= 0 && f->songs) {
+		const char *word = does(f);
+		look_caps(x + CAPSULE_MOST - 9 - look_caps_width(word), v + 2, word, LOOK_EDGE_HI, NONE);
+	}
+	buttons(x, y, f);
 }
 
 void capsule_player_draw(int x, int y) {
+	const PetPlayer *p = pet_player();
 	bool songs = any();
-	int song = pet_player()->song;
-	title(x, y, song >= 0 ? jukebox_songs[song].title : songs ? capsule_song_off : capsule_song_none);
-	int u = x + 9, v = y + 20;
-	if (song >= 0) {
-		look_tag(u, v, 24, 9, jukebox_game_tags[jukebox_songs[song].game], LOOK_GREEN_LO);
-		u += 29;
-	}
+	CapsuleFace f = { .at = pl.at, .lit = pl.lit, .mode = p->mode, .game = -1, .songs = songs, .heard = run_music_heard(), .slide = pl.slide, .way = pl.way };
+	f.name = p->song >= 0 ? jukebox_songs[p->song].title : songs ? capsule_song_off : capsule_song_none;
+	if (p->song >= 0) f.game = jukebox_songs[p->song].game;
 	/* (at home it is the next run's: told where the run is not on) */
-	if (!songs) look_caps(u, v + 2, capsule_song_where, LOOK_GOLD, NONE);
-	else if (D.town) look_caps(u, v + 2, jukebox_next_label, LOOK_GOLD, NONE);
-	if (pl.at >= 0 && songs) {
-		const char *word = does(pl.at);
-		look_caps(x + cap.grown.w - 9 - look_caps_width(word), v + 2, word, LOOK_EDGE_HI, NONE);
-	}
-	buttons(x, y);
+	f.under = !songs ? capsule_song_where : D.town ? jukebox_next_label : NULL;
+	capsule_face_draw(x, y, &f);
 }
 
 void capsule_player_describe(FILE *f) {

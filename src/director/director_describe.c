@@ -110,6 +110,7 @@ void director_describe(FILE *f) {
 		emu_read8(BN6_CHATBOX) ? "open" : "closed", talk_busy() ? "director" : "none");
 	/* (what of BN6 holds him, issue #23: none where Lan or MegaMan stands free) */
 	fprintf(f, "held %s\n", held_names(bn6_held()));
+	director_keynote_describe(f);
 	describe_body(f);
 	capsule_describe(f);
 	looks_describe(f);   /* (MegaMan's look and the palettes holding it: docs/game/looks.md) */

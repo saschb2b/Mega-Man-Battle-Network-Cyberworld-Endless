@@ -3,7 +3,7 @@ type: Code Map
 title: "The director: the run on the game"
 description: "What `src/director/` holds, file by file: the frame's course and its shared state, layers, checkpoints, encounters, bosses, home and Lan's HP, the requests, a dark layer's liberation, and the words files."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 ---
 
 # The director: the run on the game
@@ -12,6 +12,10 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:10:00Z }
 | --- | --- |
 | `src/director/capsule.c`, `capsule.h`, `capsule_state.h`, `capsule_draw.c`, `capsule_player.c`, `capsule_text.c`, `capsule_text.h` | [The Data Capsule](../game/data-capsule.md) at the picture's top centre. `capsule.c` keeps the news that waits, whose turn it is, the box's spring and its place. `capsule_draw.c` draws its shape, the song's line, a line of news and an alert. `capsule_player.c` is the player it opens to. |
 | `src/director/emblem_news.c`, `emblem_news.h` | [A new Emblem](../game/meta/achievements.md#the-emblem-as-a-shortcut) as the capsule tells it, and the matching page behind its button. |
+| `src/director/keynote_show.c`, `keynote_show.h`, `keynote_state.h`, `keynote_script.c`, `keynote_cues.c`, `keynote_words.c`, `keynote_words.h` | [SciLab's keynote](../game/keynote.md), played by the running game. `keynote_show.c` keeps the game, takes it into the hall and puts it back. `keynote_script.c` is the course, a cue a line, `keynote_cues.c` what a cue does, `keynote_words.c` all that is said and shown. |
+| `src/director/keynote_cast.c`, `keynote_cast.h`, `keynote_crowd.c`, `keynote_crowd.h`, `keynote_slides.c`, `keynote_slides.h`, `capsule_show.c`, `capsule_show.h` | What stands in the hall: BN6's characters as its own NPCs, their walks, hops, beams and light; the crowd's moods; the pictures on the screen over the stage; and the capsule as it is shown there. |
+| `src/director/look_sprite.c`, `look_sprite.h` | [Other operators' MegaMen in their own colours](../online/square/looks.md): one copy of BN6's field MegaMan with a palette a puppet, for the Net Square, the shared dive and the keynote's three guests. |
+| `src/director/keynote_news.c`, `keynote_mail.c`, `keynote_mail.h` | [Its mail](../game/keynote.md#its-mail): who is told of it and when, the capsule's offer, and the letter in E-Mail that plays it again. |
 | `src/director/vault_access.c` | [Capsule access](../game/reward-pick.md#capsule-access), the Security Cube and its PET readout. |
 | `src/director/duel_card.c` | [ProtoMan's invitation](../game/rival.md#the-duel), choice input, race clocks and the result beside Chaud's reply. |
 | `src/director/request_clear.c` | The [Request Clear](../world/home/jobs.md) animation after a handoff in town or Lan's HP. |

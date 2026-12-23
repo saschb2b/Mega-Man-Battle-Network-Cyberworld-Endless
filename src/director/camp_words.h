@@ -4,7 +4,7 @@
 #define CW_CAMP_WORDS_H
 
 /* The lines, in the order they are heard: talk.h's boxes, S the man in the
- * white coat, W the woman with him, 1 his Navi, Z Lan asleep */
+ * white coat, F the woman with him, 1 his Navi, Z Lan asleep */
 enum CampLine {
 	/* the opening */
 	SAY_BREAKFAST, SAY_DOCTOR, SAY_TWO_AREAS, SAY_SAME_PROGS, SAY_SAME_WARPS, SAY_PATHS, SAY_SENDING, SAY_KEEP_OUT,

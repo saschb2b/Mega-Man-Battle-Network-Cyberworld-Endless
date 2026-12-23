@@ -38,7 +38,7 @@ Platform P;
 Rom R;
 XRom XR[XROM_COUNT];
 char g_data_dir[512];
-bool emu_resume_requested, title_menu, title_runs;
+bool emu_resume_requested, emu_from_title, title_menu, title_runs;
 const Scene scene_title = { .name = "title" };
 const Scene scene_intro = { .name = "intro" };
 const Scene scene_emu = { .name = "emu" };

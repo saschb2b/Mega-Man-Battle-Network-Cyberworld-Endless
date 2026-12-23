@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -96,6 +96,11 @@ STEPS = [
     ('expect', 'rules=plain'),
 ]
 ```
+
+[SciLab's mail](../game/keynote.md#its-mail) does not come in a scenario:
+its words would take the keys meant for the map. `CYBERWORLD_KEYNOTE=on`
+first in the START asks for it (`tests/scenarios/keynote.py`), and so it
+is `off` for the pictures `build.py` takes.
 
 Each game is given a folder of BN6's ROM and those its scenario needs, no
 other (links under `.build/`), so a scenario is the same game on every
@@ -211,8 +216,9 @@ on every seed ([tools/play.py](play.md) has the steps):
 | `runmusic none`, or `runmusic bn6:13 plays`: the [song left on in the Jukebox](../game/pet.md#the-song-on-a-run) by its cartridge and number, and whether it `plays` in place of the layer's own, is `held`, or is `tried` at home on the open capsule | a run, at home too | `run_music_describe`, `run_music.c` |
 | `dsmusic none`, or `dsmusic 13 plays level 256 tempo 256 pitch 0`: the [DS's song](../multirom/music.md#the-dss-own-sound) that BN6's music player holds a copy of, whether it `plays`, is `held` or is `over` (the copy at its end), and what it follows: the level and the tempo in 256ths, the pitch in 64ths of a semitone | a run, at home too | `music_ds_describe`, `music_ds.c` |
 | `dseffects none asked 0 last 000`, or `dseffects 0BD asked 1 last 0BD`: the [DS's sound effects](../multirom/music.md#the-sound-effects) that sound now, by their numbers, how many BN6 has asked for since the start and the last of them | a run, at home too | `effects_ds_describe`, `effects_ds.c` |
-| `capsule off`, `song title` or `song -`, `news NAME` (`saved`, `request`, `recording`, `emblem`, `virus`, `nextrun`) or `open -`, then `t` the frames it has shown that, `w` and `h` its box now and `waits` the news behind it ([The Data Capsule](../game/data-capsule.md)); a line's words on `capsulesays Run saved`; open, `player at next mode repeat heard 1`, `at none` after a tap | a run, at home too | `capsule_describe`, `capsule.c` |
+| `capsule off`, `song title` or `song -`, `news NAME` (`saved`, `request`, `recording`, `emblem`, `virus`, `nextrun`, `mail`) or `open -`, then `t` the frames it has shown that, `w` and `h` its box now and `waits` the news behind it ([The Data Capsule](../game/data-capsule.md)); a line's words on `capsulesays Run saved`; open, `player at next mode repeat heard 1`, `at none` after a tap | a run, at home too | `capsule_describe`, `capsule.c` |
 | `emblemnotice NAME`: the [new Emblem](../game/meta/achievements.md#the-emblem-as-a-shortcut) that waits for its turn or shows, `off` for none | a run, at home too | `emblem_news_describe`, `emblem_news.c` |
+| `keynotemail told 1 seen 0 due`: how often the capsule has offered [SciLab's mail](../game/keynote.md#its-mail), whether the keynote was seen, and whether the mail is `due`, `offered` or `quiet`; while the show is on `keynote 3 cue 40 box 2/5`, its state (3: it plays), cue and chat box, and `screen=keynote` | a run, at home too | `director_keynote_describe`, `keynote_news.c` |
 | `map open`, `hidden` (opened by a press, under a chat for now) or `closed`: the layer's map over the picture (issue #840) | a layer | `director_describe`, `director_describe.c` |
 | `choice K/N` (the cursor on option K of the N a chat box asks) | while BN6's box shows a question | `talk_describe`, `talk.c` |
 | `pickat K/N` the cursor's row as a player counts it, `pickof hp`, `chip`, `program` or `skip` what that row is (with the pick's other lines, `pick`, `offers`, `pickrows`, `pickrow`, `pickready`, below) | a reward pick's screen | `director_pick_describe`, `reward_pick.c` |
@@ -336,7 +342,8 @@ could give, id and code), `pending 20F for 411M` (a swap kept for home),
 K/N`, `squarex`, `squarey`, `facing`, `part plaza|trade|arena|stage`,
 `channel K/N`, `peers N: NAMES`, `peer NAME at X Y in PART free|battle|
 watch|trade`, `sentlast emote|phrase K (N)`, `heardlast emote|phrase K from NAME
-(N)`, `link up|quiet|reconnecting`, `resumes N`, `notice CODE`, `trade
+(N)`, `link up|quiet|reconnecting`, `resumes N`, `notice CODE`,
+`squarenote WORDS` (the capsule's own line there, `-` none), `trade
 none|offered|waiting|answered|accepted|done|cancelled` with `tradewith`,
 `gives`, `gets`, `tradescreen none|list|deal` with `listrow K/N`,
 `listchip`, `deal ask|wait|swap|swapped`, `dealcursor`

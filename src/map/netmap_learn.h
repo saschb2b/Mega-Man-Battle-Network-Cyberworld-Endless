@@ -8,6 +8,7 @@
 
 int nm_floordiv(int a, int b);
 bool nm_learn(int area, Learned *L);
+void nm_forget(Learned *L);
 void nm_kit_profiles(const Learned *L, LayerKit *kit);
 /* Original map indices in the order the seed chooses from. */
 int nm_lead_books(const Learned *L, TileBook led[MAX_BOOKS], int *ndeck);

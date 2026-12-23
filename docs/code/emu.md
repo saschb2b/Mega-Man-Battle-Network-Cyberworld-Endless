@@ -3,7 +3,7 @@ type: Code Map
 title: "The emulator, its hooks and the moved code"
 description: "What `src/emu/` holds, file by file: the mGBA core, hooks and gamecalls, the moved virus families, Navis, chips and Souls, BN5's panels, free space and write claims, and the bn6*.h headers naming BN6's addresses."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 ---
 
 # The emulator, its hooks and the moved code
@@ -14,6 +14,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
 | `src/emu/replay_movie.c`, `replay_movie.h`, `replay_aac.c`, `replay_aac.h` | Read the game’s [saved clips](../engine/emulation/battle-clips.md#watching-a-saved-clip), decode a thumbnail or play both tracks. Android decodes its AAC packets through MediaCodec. |
 | `src/emu/clip_match.c`, `clip_card.c`, `clip_card.h`, `clip_brand.h`, `clip_opening.h`, `clip_closing.h` | The [battle movie](../engine/emulation/battle-clips.md) introduces both sides from a first-turn frame, stamps the fight and closes on the game logo and download QR. |
 | `src/emu/bn5_cross.h` | [DS Crosses](../game/meta/forms.md#double-team-ds-crosses) in the shared Power slot and the chip ids for SolCross. |
+| `src/emu/rom_undo.c`, `rom_undo.h` | A visit's writes into the ROM copy, kept 256 bytes at a time before the first and put back at its end ([the keynote's hall](../game/keynote.md#the-run-meanwhile)). |
 | `src/emu/bn5_ds.h` | [Double Team DS](../rom/bn5-ds.md) cartridge, card, bank and view offsets for the game and comparison tool. |
 | `src/emu/bn4_blue.h` | [Blue Moon](../rom/bn4.md#blue-moon) file ranges and displacements relative to the BN4 recipes. |
 | `src/emu/partner_call.c`, `partner_call.h` | The [call chip](../game/virus-partner.md) attack, the native spawn, time, HP and credit for finishes per core and caller. |

@@ -9,29 +9,29 @@
 #include "season.h"
 
 static const char *const said[CAMP_LINES] = {
-	[SAY_BREAKFAST] = "@W Go home,Doctor! You promised your boys breakfast.|@D+ ...Five more minutes.",
+	[SAY_BREAKFAST] = "@F Go home,Doctor! You promised your boys breakfast.|@D+ ...Five more minutes.",
 	[SAY_DOCTOR] = "@S DOCTOR!!!",
-	[SAY_TWO_AREAS] = "@S There's two of them!|@W With the same name!?|@D? ...That can't be right.",
+	[SAY_TWO_AREAS] = "@S There's two of them!|@F With the same name!?|@D? ...That can't be right.",
 	[SAY_SAME_PROGS] = "@D? Same Mr.Progs...",
 	[SAY_SAME_WARPS] = "@D? ...Same warps...",
 	[SAY_PATHS] = "@D? ...The paths won't hold still.",
 	[SAY_SENDING] = "@S My Navi's right there! I'll send him in!",
 	[SAY_KEEP_OUT] = "@D! NO! Keep him out!!",
 	[SAY_ANSWER] = "@S Hey! Say something!",
-	[SAY_HES_OUT] = "@W There! He's out!|@S Don't scare me like that!",
+	[SAY_HES_OUT] = "@F There! He's out!|@S Don't scare me like that!",
 	[SAY_MADE_IT] = "@1 Sir! I made it out!",
 	[SAY_WHICH] = "@S ...Which one's mine?",
 	[SAY_I_AM] = "@1 I am,sir!",
 	[SAY_CUT_IT] = "@D! Cut the line!!",
 	[SAY_NO] = "@S NO! He's still in there!!",
-	[SAY_ON_THE_FLOOR] = "@W DOCTOR!!",
+	[SAY_ON_THE_FLOOR] = "@F DOCTOR!!",
 	[SAY_ALL_RIGHT] = "@D~ ...I'm all right.",
-	[SAY_ALL_DARK] = "@W The whole city's dark...",
+	[SAY_ALL_DARK] = "@F The whole city's dark...",
 	[SAY_TOOK_HIM] = "@S ...It took them both.",
 	[SAY_GET_BACK] = "@D? We'll get him back.|@S How!? It'll copy anyone we send!",
-	[SAY_SAME_NAME] = "@W L.Hikari... L.Hikari...|@W It's the same name every time!|@S Hikari!? Doctor,who is that?",
+	[SAY_SAME_NAME] = "@F L.Hikari... L.Hikari...|@F It's the same name every time!|@S Hikari!? Doctor,who is that?",
 	[SAY_MY_SON] = "@D? ...My son. He's in sixth grade.|@S SIXTH GRADE!?",
-	[SAY_HIS_NAVI] = "@W But it'll copy his Navi,too!",
+	[SAY_HIS_NAVI] = "@F But it'll copy his Navi,too!",
 	/* (as the man had to; the crew asks it for him in SAY_BOTH_BACKUPS) */
 	[SAY_WONT_ASK] = "@D+ ...Lan won't have to ask which one's his.",
 
@@ -47,15 +47,15 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_WHAT_STAYS] = "@L Can we keep the chips we find!?|@D? They vanish after a dive. The Zenny,too.|@M Our Library keeps their data,though!|@D+ ...Stay close,you two.",
 	[SAY_FROM_PC] = "@M Let's jack in from your PC,Lan!",
 
-	[SAY_ONE_AGAIN] = "@W Doctor! There's only one again!",
-	[SAY_HES_HOME] = "@S My Navi! He's home!|@W ...Just one of him?|@S Just one!!",
+	[SAY_ONE_AGAIN] = "@F Doctor! There's only one again!",
+	[SAY_HES_HOME] = "@S My Navi! He's home!|@F ...Just one of him?|@S Just one!!",
 	[SAY_MY_BOYS] = "@D+ ...That's my boys.",
-	[SAY_STOPPED] = "@S It's stopped copying the Net.|@W That's good... right?",
+	[SAY_STOPPED] = "@S It's stopped copying the Net.|@F That's good... right?",
 	[SAY_WHAT_NOW] = "@D? Then what's it copying now?",
 	[SAY_CHAUD] = "@D? Chaud? It's Dr.Hikari.|@C ...ProtoMan's already on his way.|@D? Don't tell Lan I asked.|@C I wasn't going to.",
 
-	[SAY_GO_HOME] = "@W Go home,Doctor. I'll call you.|@D+ ...Five more minutes.",
-	[SAY_YESTERDAY] = "@W You said that yesterday.",
+	[SAY_GO_HOME] = "@F Go home,Doctor. I'll call you.|@D+ ...Five more minutes.",
+	[SAY_YESTERDAY] = "@F You said that yesterday.",
 	[SAY_ONE_NIGHT] = "@D? A whole area took it one night...",
 	[SAY_ALL_DAY] = "@D? This one's taken it all day.",
 	/* (home, and nobody there is to worry; then the first of Lan's friends) */
@@ -66,30 +66,30 @@ static const char *const said[CAMP_LINES] = {
 
 	[SAY_BACKUP] = "@D? Is the backup ready?|@S Ready!",
 	[SAY_CHECK_AGAIN] = "@D? ...Check it again.",
-	[SAY_THIRD_TIME] = "@W That's the third time,Doctor.",
+	[SAY_THIRD_TIME] = "@F That's the third time,Doctor.",
 	[SAY_HUNDRED] = "@S What happens at a hundred?",
 	[SAY_FIRST] = "@D? ...Lan'll be there first.",
 
-	[SAY_GONE] = "@W MegaMan's signal is gone!!|@D! Run the backup!!",
+	[SAY_GONE] = "@F MegaMan's signal is gone!!|@D! Run the backup!!",
 	[SAY_HOME_SAFE] = "@S ...He's home! He's safe!",
 	[SAY_GOOD] = "@D~ ......Good.",
-	[SAY_MOVED] = "@W Doctor... It moved when he fell.",
+	[SAY_MOVED] = "@F Doctor... It moved when he fell.",
 	[SAY_NOTHING] = "@D? ......",
 
-	[SAY_IT_STOPPED] = "@S It's stopped!!|@W They did it,Doctor!!",
-	[SAY_SLEEP] = "@D+ Go home,everyone. Get some sleep.|@W You too,Doctor!",
+	[SAY_IT_STOPPED] = "@S It's stopped!!|@F They did it,Doctor!!",
+	[SAY_SLEEP] = "@D+ Go home,everyone. Get some sleep.|@F You too,Doctor!",
 	/* (he told them dinner was on him, out on the map: final_words) */
 	[SAY_IS_HE_THERE] = "@D? Lan? Is MegaMan there with you?|@L! Huh? He's right here!|@M Hi,Dad! Your dinner's getting cold!|@D~ ...Start without me.",
 	[SAY_WHO] = "@D? ...Then who's that?",
 	[SAY_HEAR_ME] = "@E ...Lan?|@E Can you hear me?",
 	[SAY_GROWL] = "@B Grrrrrr......",
 
-	[SAY_TWO_SIGNALS] = "@S Two signals,Doctor.|@W But they're both MegaMan!",
+	[SAY_TWO_SIGNALS] = "@S Two signals,Doctor.|@F But they're both MegaMan!",
 	[SAY_TELL_THEM] = "@S Shouldn't you tell them?",
 	[SAY_WHEN_SURE] = "@D~ ...When I'm sure.",
-	[SAY_SECOND_MOVES] = "@S The second one's moving!|@W Is it running away?",
+	[SAY_SECOND_MOVES] = "@S The second one's moving!|@F Is it running away?",
 	[SAY_LOOKING] = "@D? ...No. He's looking for someone.",
-	[SAY_THEN_WHAT] = "@W It's not copying anymore.|@S Then what's it doing?",
+	[SAY_THEN_WHAT] = "@F It's not copying anymore.|@S Then what's it doing?",
 	[SAY_CALLING] = "@D? ...Calling.",
 	/* (the question Lan never has to ask: SAY_WONT_ASK) */
 	[SAY_BOTH_BACKUPS] = "@D? Get the backup ready.|@S ...Which one's Lan's?",
@@ -97,11 +97,11 @@ static const char *const said[CAMP_LINES] = {
 
 	/* (who's lost, and what his team tried: the friend it takes is the one
 	 * he calls next, duty_words.c) */
-	[SAY_FOR_ROLL] = "@W He hung up again!|@S That's nine so far!|@D? ...We need someone who'll wait.",
-	[SAY_FOR_GUTS] = "@W There's viruses on both sides of him!|@S Who'd go THAT deep for a stranger?|@D+ ...I know a club.",
-	[SAY_FOR_GLIDE] = "@S Three Navis walked in a circle!|@W They followed our map.|@D? ...Who drew that map?|@S You did,Doctor.",
-	[SAY_FOR_MICK] = "@S HEY!! WE'RE HERE TO HELP!!|@W ...They hid again.|@D? ...I wonder why.",
-	[SAY_FOR_TAB] = "@S Keep walking! You're almost home!|@W She can't take another step.|@D? ...Then we'll go to her.",
+	[SAY_FOR_ROLL] = "@F He hung up again!|@S That's nine so far!|@D? ...We need someone who'll wait.",
+	[SAY_FOR_GUTS] = "@F There's viruses on both sides of him!|@S Who'd go THAT deep for a stranger?|@D+ ...I know a club.",
+	[SAY_FOR_GLIDE] = "@S Three Navis walked in a circle!|@F They followed our map.|@D? ...Who drew that map?|@S You did,Doctor.",
+	[SAY_FOR_MICK] = "@S HEY!! WE'RE HERE TO HELP!!|@F ...They hid again.|@D? ...I wonder why.",
+	[SAY_FOR_TAB] = "@S Keep walking! You're almost home!|@F She can't take another step.|@D? ...Then we'll go to her.",
 };
 
 /* The call to Chaud goes by whether Lan has heard from him yet. The Nest is

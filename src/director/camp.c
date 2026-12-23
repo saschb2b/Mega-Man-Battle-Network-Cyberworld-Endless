@@ -98,7 +98,7 @@ static void lan_shown(bool on) {
 	uint8_t flags = emu_read8(BN6_PLAYER);
 	emu_write8(BN6_PLAYER, on ? flags | BN6_OBJECT_VISIBLE : flags & (uint8_t)~BN6_OBJECT_VISIBLE);
 	/* (his PET's icon in the corner with him) */
-	emu_write8(BN6_PET_CORNER, on ? BN6_PET_CORNER_SHOWN : BN6_PET_CORNER_NONE);
+	emu_write8(BN6_PET_ICON, on);
 }
 
 /* The game on its way to the room, the picture black till it is there */

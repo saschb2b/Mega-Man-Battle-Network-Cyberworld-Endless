@@ -49,6 +49,14 @@ void camera_focus(int x, int y, int weight) {
 	emu_write32(cam + BN6_CAMERA_Y, (uint32_t)(py * 256 + (y - py) * weight) * 256u);
 }
 
+void camera_place(int u, int v) {
+	camera_focus(0, 0, 256);
+	if (!focused) return;
+	uint32_t cam = camera_at();
+	emu_write32(cam + BN6_CAMERA_X, (uint32_t)((u / 2 - v) * 256));
+	emu_write32(cam + BN6_CAMERA_Y, (uint32_t)((u / 2 + v) * 256));
+}
+
 const char *camera_holder(void) {
 	uint32_t cam = camera_at();
 	if (!cam) return "other";

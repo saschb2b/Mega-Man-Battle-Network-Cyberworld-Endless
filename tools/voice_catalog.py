@@ -123,6 +123,7 @@ DOMAINS = {
     'options_text': ('Options', 'Screen', 'screen'),
     'discord_text': ('Discord', 'Screen', 'screen'),
     'second_text': ('The second screen', 'Screen', 'screen'),
+    'keynote_words': ("SciLab's keynote", 'Dad', 'speech'),
 }
 DEFAULT_DOMAIN = ('Other', 'MegaMan', 'speech')
 
@@ -163,6 +164,8 @@ OVERRIDES = [
     (r'^pet_text:(report_text|records_text|where_text|codes_known|codes_text|install_descriptions|install_mails\.subjects)\b', 'Screen', 'screen'),
     (r'^pet_text:bbs_posts\b', 'Bystander', None),
     (r'^pet_text:(mail_body|cross_words)\b', 'Dad', None),
+    (r'^keynote_words:keynote_rings\b', 'Narration', None),
+    (r'^keynote_words:(slide_\w+|keynote_(skip|new_mail|subject|does|at_home))\b', 'Screen', 'screen'),
     (r':[\w.]*(options|buttons|labels?|titles?|hints?|names?)\b[\w.]*:', None, 'screen'),
 ]
 
@@ -178,14 +181,15 @@ PLAIN = {'Narration', 'Screen'}
 MARKS = {'L': 'Lan', 'M': 'MegaMan', 'D': 'Dad', 'P': 'Mr.Prog', 'B': 'MegaMan', 'C': 'Chaud',
          'Y': 'Mayl', 'H': 'HeelNavi', 'N': 'Narration', 'E': 'MegaMan',
          'R': 'Roll', 'G': 'GutsMan', 'I': 'Glide', 'X': 'Dex', 'A': 'Yai', 'K': 'Mick', 'T': 'Tab',
-         'S': "Dad's crew", 'W': "Dad's crew", 'V': 'Bystander', 'Z': 'Lan'}
+         'O': 'Mom', 'J': 'Old man', 'W': 'Wily', 'S': "Dad's crew", 'F': "Dad's crew", 'Z': 'Lan'}
 # A call's face (src/layer/text.h): its speaker. FACE_NE and the like are
 # facings, not faces, and are not here.
 FACES = {'FACE_NONE': 'Narration', 'FACE_LAN': 'Lan', 'FACE_MAYL': 'Mayl', 'FACE_CHAUD': 'Chaud',
          'FACE_DAD': 'Dad', 'FACE_MEGAMAN': 'MegaMan', 'FACE_CLERK': 'Shop Navi', 'FACE_PROG': 'Mr.Prog',
          'FACE_NAVI': 'Shop Navi', 'FACE_TECH': 'Shop Navi', 'FACE_HEEL': 'HeelNavi', 'FACE_BEAST': 'MegaMan',
          'FACE_ROLL': 'Roll', 'FACE_GUTS': 'GutsMan', 'FACE_GLIDE': 'Glide', 'FACE_DEX': 'Dex',
-         'FACE_YAI': 'Yai', 'FACE_MICK': 'Mick', 'FACE_MICK_NAVI': "Mick's Navi"}
+         'FACE_YAI': 'Yai', 'FACE_MICK': 'Mick', 'FACE_MICK_NAVI': "Mick's Navi",
+         'FACE_MOM': 'Mom', 'FACE_ELDER': 'Old man', 'FACE_WILY': 'Wily'}
 # Our speakers in docs/voice/rules.md's table of numbers (The numbers).
 NUMBERS_GROUP = {'Lan': 'Lan', 'MegaMan': 'MegaMan', 'Mr.Prog': 'Mr.Prog', 'Dad': 'Dad', 'Chaud': 'Chaud',
                  'Guardian': 'Navis (bosses, bystanders)', 'Bystander': 'Navis (bosses, bystanders)',
@@ -224,6 +228,7 @@ SHOWS = {
     'saves_text': ['screenshots/saves-home.png', 'screenshots/saves-compare.png'],
     'analytics_text': ['screenshots/stats-ask.png'],
     'second_text': ['screenshots/second-screen.png', 'screenshots/second-status.png'],
+    'keynote_words': ['screenshots/ui-keynote.png', 'screenshots/ui-keynote-fast.png'],
 }
 
 # ---- the checks (docs/voice/rules.md) ----

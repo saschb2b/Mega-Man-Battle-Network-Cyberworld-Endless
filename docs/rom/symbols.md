@@ -101,23 +101,23 @@ how to verify it.
 | Code (routines, hooks, instructions) | 510 | 53 | 204 |
 | ROM data (tables, text, literals) | 415 | 311 | 275 |
 | ROM, code or data not told | 954 | 828 | 524 |
-| RAM (variables, structures) | 164 | 67 | 44 |
+| RAM (variables, structures) | 165 | 67 | 44 |
 | I/O registers | 4 | 0 | 0 |
 | Fields of structures | 204 | 47 | 3 |
 | Event flags | 40 | 3 | 4 |
 | Values of fields | 121 | 16 | 3 |
-| Constants, sizes and counts | 891 | 320 | 440 |
-| All | 3303 | 1645 | 1497 |
+| Constants, sizes and counts | 895 | 320 | 440 |
+| All | 3308 | 1645 | 1497 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
-| PET, mail and key items | 85 | 6 | 3 |
+| PET, mail and key items | 87 | 6 | 3 |
 | Shops and traders | 56 | 0 | 0 |
 | NaviCust | 22 | 2 | 1 |
 | Chips and folders | 443 | 286 | 172 |
 | Battle | 716 | 489 | 389 |
 | Text and fonts | 53 | 8 | 4 |
-| Sound | 44 | 30 | 14 |
+| Sound | 47 | 30 | 14 |
 | Maps and the overworld | 188 | 44 | 32 |
 | Events and progress | 84 | 21 | 17 |
 | Engine core | 1612 | 759 | 865 |

@@ -305,6 +305,8 @@ def docker(*cmd, mounts=(), image=IMAGE, env=()):
     # A capture mounting individual cartridges isolates a recorded route.
     if any(guest == '/rom/bn6.gba:ro' for _, guest in mounts):
         args += ['-e', 'CYBERWORLD_TEST_ROMS=partial']
+    # (SciLab's mail would come after a route's CONTINUE: docs/game/keynote.md)
+    args += ['-e', 'CYBERWORLD_KEYNOTE=off']
     for name, value in env:
         args += ['-e', f'{name}={value}']
     for var in ('CYBERWORLD_AUDIO_DUMP', 'CYBERWORLD_SOUND_MUTE', 'CYBERWORLD_SOUND_PHASE', 'CYBERWORLD_SFX_LOG', 'CYBERWORLD_AUDIO_OFFLINE', 'CYBERWORLD_EMU_DEBUG', 'CYBERWORLD_FREE_SPACE', 'CYBERWORLD_WATCH', 'CYBERWORLD_BTRACE', 'CYBERWORLD_AUTOPILOT_BACK', 'CYBERWORLD_AUTOPILOT_ROUTE', 'CYBERWORLD_TILE_AT', 'CYBERWORLD_VOIDS', 'CYBERWORLD_AUTOPILOT', 'CYBERWORLD_TOWN_DEBUG', 'CYBERWORLD_TOWN_STYLE', 'CYBERWORLD_TOWN_VARIANT', 'CYBERWORLD_TOWN_TILE', 'CYBERWORLD_TOWN_START', 'CYBERWORLD_EMU_THREAD', 'CYBERWORLD_XDRAWS', 'CYBERWORLD_XBRACKET_MUTATE', 'CYBERWORLD_XBRACKET_FACES', 'CYBERWORLD_BATTLE_PROBE', 'CYBERWORLD_ARENA_LOOKS_PROBE'):

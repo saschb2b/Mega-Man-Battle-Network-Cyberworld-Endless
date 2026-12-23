@@ -3,7 +3,7 @@ type: Design
 title: "The Data Capsule"
 description: "The small box at the picture's top centre (`src/director/capsule.c`): the run's song and its player, and each passing notice in turn, from a saved run to a new Emblem or a virus come to the Den. What it shows, what opens it, its turns, its place and why it is shaped so."
 tags: [game, pet, ui]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 sources:
   - resource: src/director/capsule.h
   - resource: src/director/capsule.c
@@ -61,6 +61,7 @@ screen are something else.
 | A song found | NEW SONG and its title | PLAY: it is on at once |
 | An [Emblem](meta/achievements.md#the-emblem-as-a-shortcut) | NEW EMBLEM and its name, or 3 EMBLEMS and the first one's | LOG: the Navi Log, on it |
 | A virus from the [BtlrCard](virus-partner.md) | BTLRCARD, then VIRUS DEN and its land | opens the player |
+| [SciLab's mail](keynote.md#its-mail), once a player | NEW MAIL and The new PET, the PET ringing beside it | WATCH: the keynote |
 
 A request's count is new with it. Until then the player had to open the
 Request BBS or the Navi Log to see whether a battle had counted.

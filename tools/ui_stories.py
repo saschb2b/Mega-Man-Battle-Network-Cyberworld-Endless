@@ -38,6 +38,11 @@ def through(case, expect):
     return steps[:at + 1]
 
 
+def keynote(scene, box):
+    """SciLab's show from that scene of it to that page of its talk."""
+    return ['keynote ' + scene, ('until', 'keynote~3 ', 900), ('repeat', 'press A; wait 20', box, 60)]
+
+
 def stories():
     hp = scenario('home_hp')
     controls = scenario('screens_controls')
@@ -93,6 +98,11 @@ def stories():
         Story('joins', 'Capsule · a virus joins', joins['START'], 'capsule~news virus', through(joins, 'capsule~news virus'), 16, 12),
         Story('count', 'Capsule · request count', counted['START'], 'capsulesays=Speed Busting! 1/3',
               through(counted, 'capsulesays=Speed Busting! 1/3'), 12, 4),
+        Story('mail-news', "Capsule · SciLab's mail", 'hp', 'capsule~news mail', ['keynote mail', ('until', 'chat=open', 600),
+              ('repeat', 'mash A 60; wait 20', 'capsule~news mail', 20)], 14, 3),
+        Story('keynote', 'Keynote · the way to it', 'hp', 'keynote~box 1/2', keynote('virus', 'keynote~box 1/2') + ['wait 30'], 12, 4),
+        Story('keynote-fast', 'Keynote · its button', 'hp', 'keynote~box 1/3', keynote('time', 'keynote~box 1/3') + ['wait 20'], 12, 4),
+        Story('keynote-capsule', 'Keynote · one more thing', 'hp', 'keynote~box 4/6', keynote('capsule', 'keynote~box 4/6'), 14, 6),
         Story('archive', 'Archive · spares', archive.HOME, 'screen=archive', archive.ARRIVED + archive.SPARES + archive.OPEN),
         Story('spar', 'Practice rounds', spar.HOME + ' --dev viruses=0x10000', 'screen=spar', spar.ARRIVED + spar.SCREEN + ['wait 36']),
         Story('operator', 'Real-Op · chip dock', operator.START, 'opbattle=active',

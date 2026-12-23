@@ -55,7 +55,7 @@ bool camp_room_install(int hour, const CampActor *cast, int n) {
 
 void camp_actor_set(int who, int x, int y, int z, int anim) {
 	if (who < 0 || who >= CAMP_CAST || !actor[who].pose_at) return;
-	emu_write8(actor[who].pose_at, (uint8_t)anim);
+	emu_write_data(actor[who].pose_at, &(uint8_t){ (uint8_t)anim }, 1);
 	/* (the game sets its people down in the list's order) */
 	uint32_t o = BN6_NPC_OBJECTS + (uint32_t)who * BN6_NPC_SIZE;
 	if (!(emu_read8(o) & 1)) return;

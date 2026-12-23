@@ -432,6 +432,8 @@ def start(h, spec, fresh, roms):
     seed, args = cw.take_seed(args, 1)
     if roms in PARTIAL_FOLDERS:
         env.setdefault('CYBERWORLD_TEST_ROMS', 'partial')
+    # (SciLab's mail comes after the title, and its words would take the keys meant for the map: keynote.py asks for it)
+    env.setdefault('CYBERWORLD_KEYNOTE', 'off')
     # (every game a scenario or the fuzz starts goes online on this machine alone: tools/scenarios_online.py)
     play.launch(h, seed, fresh, args + ['--rom-dir', roms], {**online.ENV, **env}, cw.BIN, keep_bin=False,
                 stopping=lambda: bool(STOPPING), spawn_lock=online.SPAWN_LOCK)

@@ -142,6 +142,7 @@
 #define BN6_SOUND_RUMBLE        0xE3   /* the ground under a boss, a second of it (docs/game/bosses/super-bosses.md) */
 #define BN6_SOUND_REVEAL        0x100  /* ... and its white, all at once and a second going */
 #define BN6_SOUND_APPEAR        0x94   /* a sparkle as something appears */
+#define BN6_SOUND_MAIL          0x9A   /* the PET as a mail or a call comes, "*beep beep!*": BN6's own effect 2 rings it every 96 frames (bn6f sub_8033D88) */
 #define BN6_SOUND_BEEP          0xCD   /* "*BEEP! BEEP!*", an alarm */
 #define BN6_SOUND_FALL          0x14B  /* "Waaa!!", "*thud*": a fall */
 #define BN6_SOUND_CHIME         0x14F  /* "*ding,dong, ding,doooong*" */

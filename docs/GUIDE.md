@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 ---
 
 # The player's guide
@@ -762,6 +762,20 @@ talks to the navi and opens the Mystery Data MegaMan faces and touches.
 to one a step or two before him, for running through a layer without
 lining up with each thing; never over a gap or off a ledge, where he
 walks there as in BN6. The real world is BN6's either way.
+
+### SciLab's keynote
+
+The first time you are out on the Net the PET rings: SciLab has sent a
+mail about the new PET. [The Data Capsule](#the-data-capsule) offers it
+right there and its button starts the show. Dad stands on a stage and
+shows a full hall what this game adds to BN6's PET, and the screen behind
+him says where you find it. It takes about two and a half minutes. A
+turns the page, holding B hurries, Start skips the whole thing.
+
+A run you already have going gets the mail too, where MegaMan stands. You
+are told of it once. After that it lies in E-Mail in every run, and
+closing the letter plays it again. Your run waits meanwhile and goes on
+exactly as it was.
 
 ### The Data Capsule
 

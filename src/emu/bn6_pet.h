@@ -16,6 +16,7 @@
 #define BN6_PET_HOLD          (BN6_PET_MENU + 0x09) /* a count that holds its input off */
 #define BN6_PET_MENU_TAKEN    (BN6_PET_MENU + 0x0F) /* the entry the engine's hook on its input took (2 Library, 6 Options, 7 Save) */
 #define BN6_KEYS_PRESSED      0x0200A272u           /* eJoypad +2: the keys just pressed (u16, the GBA's bits) */
+#define BN6_PET_ICON          0x02011E34u           /* the PET in the map's corner and MegaMan in it (bn6f doPETEffect_8033fc0 writes it, dispatch_80339CC draws by it): 0 none, 1 there, 2 it rings, 3 a new mail */
 #define BN6_PET_INPUT_PTR     0x08120B1Cu /* the state table's pointer to its input handler */
 #define BN6_PET_INPUT         0x08120B91u /* that handler (Thumb) */
 #define BN6_PET_GREY_SAVE     0x08120F26u /* the grey's store to Save's colour */
@@ -51,12 +52,6 @@
  * row k in slot k + 1, its animation k, 8 the Status icon), the u16 table
  * of the height each row's icon comes to rest at (0x20 + 16k, eight), and
  * each one's literal */
-/* The map's corner icons, the PET and MegaMan in it (bn6f doPETEffect_8033fc0
- * writes the state, dispatch_80339CC draws by it each frame) */
-#define BN6_PET_CORNER        0x02011E34u
-#define BN6_PET_CORNER_NONE   0           /* ... neither drawn */
-#define BN6_PET_CORNER_SHOWN  1           /* ... as ever */
-#define BN6_PET_CORNER_RINGS  2           /* ... a call coming in ("*beep beep!*") */
 #define BN6_PET_ICONS         0x08120954u
 #define BN6_PET_ICONS_LIT     0x08120B84u
 #define BN6_PET_ICONS_BACK    0x08120980u

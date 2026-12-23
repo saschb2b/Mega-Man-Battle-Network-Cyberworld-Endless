@@ -254,7 +254,9 @@ static void item_set(int id, int count) {
  * story's, which a run never delivers); then the lab's two */
 static bool mail_of(int navi) { return guardian_mailed(navi); }
 enum { MAIL_REPORT = 19, MAIL_RECORDS = 20, MAIL_CODES = 21, MAIL_BBS = 22, MAIL_LAB = 23, MAIL_LOOKS = 24,
-	MAIL_HOLIDAY = 25, MAIL_FRIEND = 26, MAIL_CLUB = 27, MAIL_PATROL = 28, MAIL_LAST = MAIL_PATROL };
+	MAIL_HOLIDAY = 25, MAIL_FRIEND = 26, MAIL_CLUB = 27, MAIL_PATROL = 28, MAIL_FILM = PET_MAIL_FILM, MAIL_LAST = MAIL_FILM };
+/* (the friends' letters: the week's net has none) */
+static bool mail_kept_back(int m) { return m >= MAIL_FRIEND && m <= MAIL_PATROL && !friends_enabled(); }
 
 /* (the profile owns a palette past Classic: Dad's mail on the colours,
  * docs/game/looks-earning.md, Earning) */
@@ -540,9 +542,14 @@ static void lab_mail_text(char *out, size_t n) {
 		"So far the data is\ncomplete on %d\nvirus families.", battle_data_families_complete());
 }
 
+/* SciLab's, of its keynote (docs/game/keynote.md, The mail): the show
+ * begins as it is closed, so it is a page */
+static const char film_letter[] = "Lan,our new PET is\nhere! The show is in\nthis video.";
+
 static const char *mail_sender(int m) {
 	if (m == MAIL_FRIEND) return "Mayl";
 	if (m == MAIL_CLUB) return "Dex";
+	if (m == MAIL_FILM) return "SciLab";
 	return m == MAIL_BBS ? "NetBBS" : "Dad";
 }
 
@@ -555,6 +562,7 @@ static void note_text(int m, char *text, int size) {
 	else if (m == MAIL_FRIEND) friend_note(text, size);
 	else if (m == MAIL_PATROL) snprintf(text, size, "%s", friend_patrol_letter());
 	else if (m == MAIL_CLUB) snprintf(text, size, "%s", friend_club_letter());
+	else if (m == MAIL_FILM) snprintf(text, size, "%s", film_letter);
 	else codes_text(text, size);
 }
 
@@ -565,13 +573,13 @@ static void install_mails(void) {
 	int ns = u16at(senders, 0) / 2, nb = u16at(bodies, 0) / 2;
 	static uint8_t sout[MAILS_MAX], bout[BODIES_MAX], from[MAIL_LAST + 1][LINE_BYTES], about[MAIL_LAST + 1][LINE_BYTES], body[MAIL_LAST + 1][BODY_BYTES];
 	Script srep[512] = { 0 }, brep[256] = { 0 };
-	int last = friends_enabled() ? MAIL_LAST : MAIL_HOLIDAY;
-	if (ns > 512 || nb > 256 || ns < 2 * (last + 1) || nb < last + 1) { free(senders); free(bodies); return; }
+	if (ns > 512 || nb > 256 || ns < 2 * (MAIL_LAST + 1) || nb < MAIL_LAST + 1) { free(senders); free(bodies); return; }
 	static const uint8_t tail[] = { 0xE7, 0x00, 0xE6 };
-	for (int m = 1; m <= last; ++m) {
+	for (int m = 1; m <= MAIL_LAST; ++m) {
+		if (mail_kept_back(m)) continue;
 		if (m >= MAIL_REPORT) {
 			static char text[2000];
-			static const char *const subjects[] = { "Dive report", "Records", "Compression", "Endless Net", "Battle Lab", NULL, NULL, "The ducks!", "Come early?", "Rescue duty" };
+			static const char *const subjects[] = { "Dive report", "Records", "Compression", "Endless Net", "Battle Lab", NULL, NULL, "The ducks!", "Come early?", "Rescue duty", "The new PET" };
 			note_text(m, text, sizeof text);
 			srep[2 * m] = (Script){ from[m], words(mail_sender(m), tail, 3, from[m], sizeof from[m]) };
 			const char *subject = m == MAIL_LOOKS ? looks_mail_subject() : m == MAIL_HOLIDAY ? looks_holiday_mail_subject() : subjects[m - MAIL_REPORT];
@@ -605,7 +613,7 @@ int pet_mail_face(int m) {
 	if (m == MAIL_CLUB && friends_enabled()) return FACE_DEX;
 	if (m == MAIL_PATROL && friends_enabled()) return FACE_DAD;
 	if (m == MAIL_BBS) return FACE_NONE;
-	return (m >= MAIL_REPORT && m <= MAIL_CODES) || m == MAIL_LAB || m == MAIL_LOOKS || m == MAIL_HOLIDAY || mail_of(m) ? FACE_DAD : FACE_NONE;
+	return (m >= MAIL_REPORT && m <= MAIL_CODES) || m == MAIL_LAB || m == MAIL_LOOKS || m == MAIL_HOLIDAY || m == MAIL_FILM || mail_of(m) ? FACE_DAD : FACE_NONE;
 }
 
 /* The game's own giving of mail `m` (bn6f addMail_802f238), done here:
@@ -658,6 +666,13 @@ static void patrol_mail(void) {
 		flag_clear(BN6_FLAG_MAIL_NEW + MAIL_PATROL);
 		flag_set(BN6_FLAG_MAIL_READ + MAIL_PATROL);
 	}
+}
+
+void pet_mail_film(bool seen) {
+	mail_deliver(MAIL_FILM);
+	if (!seen || !flag_get(BN6_FLAG_MAIL_NEW + MAIL_FILM)) return;
+	flag_clear(BN6_FLAG_MAIL_NEW + MAIL_FILM);
+	flag_set(BN6_FLAG_MAIL_READ + MAIL_FILM);
 }
 
 /* Preserve the letter on later visits. Reading it or answering
@@ -747,6 +762,7 @@ static void lab_mails(bool there[MAIL_LAST + 1], bool news[MAIL_LAST + 1]) {
 	there[MAIL_FRIEND] = news[MAIL_FRIEND] = false;
 	there[MAIL_CLUB] = news[MAIL_CLUB] = false;
 	there[MAIL_PATROL] = news[MAIL_PATROL] = false;
+	there[MAIL_FILM] = news[MAIL_FILM] = false;   /* (keynote_news.c's) */
 	there[MAIL_HOLIDAY] = run_season() == SEASON_DECEMBER;
 	news[MAIL_HOLIDAY] = false;
 }

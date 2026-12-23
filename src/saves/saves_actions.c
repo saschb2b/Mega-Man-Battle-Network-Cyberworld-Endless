@@ -155,7 +155,7 @@ static void continue_run(void) {
 		saves_result(saves_no_continue());
 		return;
 	}
-	emu_resume_requested = true;
+	emu_resume_requested = emu_from_title = true;
 	scene_set(&scene_emu);
 }
 

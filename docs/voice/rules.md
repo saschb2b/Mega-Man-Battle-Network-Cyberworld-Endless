@@ -3,7 +3,7 @@ type: Style Guide
 title: "Voice"
 description: "Voice guide for every character line, measured from BN6's script: about six words a box, how BN6's people talk, the cast, what reads machine-written, what nobody says, where lines live, checks before committing."
 tags: [voice]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:32:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 ---
 
 # Voice
@@ -431,6 +431,7 @@ any that creep back (`words` in `tests/lint/smells.txt`).
 | The title's summary of a run: MegaMan in its NAVIGATOR box (how he came home, his word); its PET text (the screens' names, the rows, how the run ended) | `src/scenes/title_lines.c`, `src/scenes/title_summary_text.c` |
 | The stands in the Net Square (issue #128): the referee Mr.Prog calling the channel's NetBattle (who fights whom, the HP, the last chips, who watches, the winner, the cheers) and his "WANNA WATCH?", the Board's posts on it; the watching screen's heading, keys and end | `src/online/stands_words.c`, `src/online/stands_text.c` |
 | MegaMan on a Practice NetBattle in the Net Square: the challenge sent, a challenge refused (busy, gone, the Arena closed, the stamp), the question a challenge asks, the folder he carries, a MegaMan who can't go, the word after the battle | `src/online/arena_words.c` |
+| SciLab's keynote: Dad on its stage, the hall's answers, what the screen behind him says; MegaMan and Lan on its mail | `src/director/keynote_words.c` |
 | A NetBattle's PET screens (issue #167): the way in's panel, the result card and the rematch asked on it with the other's answer, the stall's note, a stop's line | `src/online/arena_text.c` |
 
 ## The voice review

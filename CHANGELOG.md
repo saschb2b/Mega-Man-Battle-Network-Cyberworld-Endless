@@ -30,6 +30,13 @@ games now fill the ROM slots.
   a small note up while it plays. Battles, guardians and Lan's home keep
   their own music. Stop gives you the layer's own back. Thanks to
   xBluePoisonx for the idea.
+- **SciLab's keynote.** Out on the Net you get a mail about the new PET,
+  in a fresh run and in the one you have going. Open it and Dad runs onto
+  a stage and shows a full hall what this game adds: fast forward, the
+  map, MegaMan's colours, the Virus Den, the Jukebox, the Emblems, the Net
+  Square and one more thing. It takes two and a half minutes and START
+  skips it. You are told once. It stays in your E-Mail, so you can watch
+  it again.
 - **BN5's music and sounds as the DS plays them.** They ran through BN6's
   sound engine, which has four voices for songs written for sixteen, so
   parts went missing and the rest came out dull. The game now plays them

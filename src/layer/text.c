@@ -188,15 +188,15 @@ void ta_page(TextArchive *t, int face, const char *s, bool first) {
 	ta_wait(t);
 }
 
-/* The face a box's speaker mark names, or `face`. */
-static int speaker(const char **s, int face) {
+int ta_speaker(const char **s, int face) {
 	static const struct { char mark; int face; } marks[] = {
 		{ 'L', FACE_LAN }, { 'M', FACE_MEGAMAN }, { 'D', FACE_DAD }, { 'P', FACE_PROG }, { 'B', FACE_BEAST },
 		{ 'R', FACE_ROLL }, { 'G', FACE_GUTS }, { 'I', FACE_GLIDE }, { 'X', FACE_DEX },
 		{ 'A', FACE_YAI }, { 'K', FACE_MICK }, { 'T', FACE_CLERK },
 		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE }, { 'E', FACE_MEGAMAN },
+		{ 'O', FACE_MOM }, { 'J', FACE_ELDER }, { 'W', FACE_WILY },
 		{ '1', FACE_NAVI }, { '2', FACE_NAVI_ROSE }, { '3', FACE_NAVI_BROWN }, { '4', FACE_TECH }, { '5', FACE_TECH_GOLD }, { '6', FACE_HEEL_RED },
-		{ 'S', FACE_CAMP_MAN }, { 'W', FACE_CAMP_WOMAN }, { 'Z', FACE_LAN },
+		{ 'S', FACE_CAMP_MAN }, { 'F', FACE_CAMP_WOMAN }, { 'Z', FACE_LAN },
 	};
 	const char *p = *s;
 	if (p[0] != '@') return face;
@@ -224,7 +224,7 @@ void ta_pages(TextArchive *t, const char *boxes, int face, bool *first) {
 		k = 0;
 		const char *b = box;
 		bool echo = box[0] == '@' && box[1] == 'E', asleep = box[0] == '@' && box[1] == 'Z';
-		int f = speaker(&b, face);
+		int f = ta_speaker(&b, face);
 		/* Keep the mark through wrapping and the wait, then drop it
 		 * before the next speaker, even if they have the same face. */
 		if (echo) ta_flag_set(t, LAYER_ECHO_FACE_FLAG);

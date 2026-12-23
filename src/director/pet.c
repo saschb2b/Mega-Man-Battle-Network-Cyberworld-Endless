@@ -84,7 +84,8 @@ void pet_update(void) {
 	if ((director_in_town() || director_in_hp()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME && !pet_text_items_held())
 		pet_text_items();
 	pet_options_update();
-	pet_screens_update();
+	const char *note = pet_screens_update(online_visit_away());
+	if (note) square_pet_say(note);
 	/* (A on Library: the Library opens over the PET's menu, the game held under it) */
 	if (emu_read8(BN6_PET_MENU_TAKEN) == BN6_PET_ENTRY_LIBRARY) {
 		emu_write8(BN6_PET_MENU_TAKEN, 0);
