@@ -9,10 +9,16 @@ sources:
     author: human:saschb2b
   - resource: "Owner's calls of 22 and 23 December 2026 on what was shown: a lab of its own in place of the Cyber Academy's staff room, Lan half asleep in bed in the dark, the result card told as part of the ending, and the ending seen again by whoever wins another short net"
     author: human:saschb2b
+  - resource: "Owner's calls of 23 December 2026 on the opening: the sealed area and the count to two confused, it was too staged and not dynamic, real or dangerous enough, Dr. Hikari should rush between his computer and his team with more camera and walking, what story-driven games do should be looked up first, a grade is no name, and his desk was cut off"
+    author: human:saschb2b
+  - resource: "docs/research/sources.md, Danger without explaining it"
+    title: "The games, films and people the opening's method comes from"
   - resource: "bn6f CompText87B0A9C and CompText87A41C8, https://github.com/dism-exe/bn6f"
     title: "BN6 calls for a base camp of its own, and calls Dr. Hikari a Net specialist"
   - resource: "BN5 Double Team DS's maps 0x01:00, 0x01:03 and 0x01:04, BN4 Red Sun's 0x05:00, read by src/map/area_src.c"
     title: "His lab, the mainframe's room and the lobby at SciLab, and NAXA's control room"
+  - resource: "BN5 Double Team DS's data/rom/a/man05.bin, face05, face34 and face43 to face45, read by src/layer/xpeople.c"
+    title: "Dr. Hikari's poses and what his face can say"
   - resource: "src/director/camp.c, camp_story.c, camp_scenes.c, camp_words.c, src/map/sci_lab.c and tests/scenarios/base_camp.py"
     title: "The scenes, when they play, the lab and what is checked"
 ---
@@ -22,28 +28,58 @@ sources:
 A run used to begin with two sentences from Dad and a map. They said
 where to go. They gave nobody a reason to mind.
 
-Now it begins at 4:12 in the morning at SciLab, with four people who have
-just sealed off a piece of the Net and are about to count it twice.
+Now it begins at 4:12 in the morning at SciLab. A woman tells Dr. Hikari
+to go home, because he has promised his boys breakfast. Five more
+minutes, he says.
 
 ## One question
 
-The copy has copied the seal, too. So whatever the crew sends in comes
-back as two.
+A second Central Area grows on the wall beside the first. It has the same
+name, the same Mr. Progs and the same warps, but its paths won't hold
+still. The man at the console sends his Navi in to look, against Dr.
+Hikari's shout. The Navi comes out again. Then he comes out again.
 
-> **Man in the white coat** · Then what do we send in?
+> **Man in the white coat** · ...Which one's mine?
 >
-> **Dr. Hikari** · ...Something it can't copy.
+> **Both of them** · I am,sir!
 
-He opens the closed files. WWW, Gospel, Alpha, Asteroid, Nebula: five
-times somebody ended it, and the same name is signed under each. An
-Official? He's in sixth grade. And it'll copy his Navi, the woman says.
+It takes the two of them back, and the light in the lab and the city
+with them. In the dark Dr. Hikari opens the closed files. WWW, Gospel,
+Alpha, Asteroid, Nebula: five times somebody ended it, and the same name
+is signed under each. His son's. But it'll copy his Navi too, the woman
+says.
 
-> **Dr. Hikari** · Not those two.
+> **Dr. Hikari** · ...I'd know those two anywhere.
 
 Every scene after that leans on this line, and the short net's end is
 the answer to it. Nobody at the camp ever says what's going on. They say
 what they see on the wall. The player, who has just been down there, can
 put it together before they do.
+
+## How it gets dangerous
+
+The first opening had the crew talk about a sealed area that had been
+copied. The owner was confused by the seal, and by the two, and found it
+staged. What [story-driven games and films do](../research/sources.md#danger-without-explaining-it-23-december-2026)
+came to eight habits:
+
+| Habit | In the opening |
+| --- | --- |
+| Start with an ordinary night | Breakfast, and five more minutes. Lan asks for the same five at six |
+| Show it before anyone names it | The second area grows on the display for nearly five seconds before a word is said |
+| One new fact at a time | Two areas, then two Navis. The comparison comes up a row at a time while he mumbles over it |
+| Let somebody we've met pay for it | The man's own Navi, and the man goes on typing on the dead console |
+| Bring it closer | A rumble far off, a quake, the display torn, the lab's light gone, him on the floor, then the city |
+| Don't say what it is | Nobody knows, and nobody guesses |
+| Move the people, and the camera for them | It follows whoever runs: the woman to his desk, him to the display, back to his own screen to make sure, and to the display again. The clerk goes to the window, so we see the city |
+| Give every sound a cause | Keys, steps, the alarm, a machine running down and the same machine starting up |
+
+No music plays until the second area is there and none from the moment
+the man's Navi goes in. Then it's keys, steps and voices for well over a
+minute, until the power comes back and with it
+[BN5's Hope](../multirom/music.md), which BN5 plays where MegaMan's voice
+is heard again. It goes on over the cut to Lan asleep and has faded by
+the first ring.
 
 ## The count
 
@@ -67,8 +103,8 @@ after an act, after its end. Nothing of a dive waits for one.
 
 | Scene | When | What is seen |
 | --- | --- | --- |
-| **The opening** | Before a profile's first dive | The seal, the second area, the files. Then six in the morning in Lan's room: dark, him in bed, MegaMan shouting from the PET. He's up with "I'M UP!!" and nods off sitting. The sun comes in as Dad says he needs the two of them |
-| **One again** | The first act won | One of the two areas goes out. "That's my boys." Then the count, and a call to Chaud that Lan isn't to hear about |
+| **The opening** | Before a profile's first dive | The second area, the second Navi, the blackout, the files. Then six in the morning in Lan's room: dark, him in bed, MegaMan shouting from the PET. He's up with "I'M UP!!" and nods off sitting. The sun comes in as Dad says he needs the two of them |
+| **One again** | The first act won | The second area goes out, and the man's Navi is home. Just one of him? Just one! "That's my boys." Then the count, and a call to Chaud that Lan isn't to hear about |
 | **The evening** | Home after act 2 | Dad alone in his corner, sent home twice. He calls Lan's mother: he'll be late again |
 | **The night before the Nest** | Home after act 3 | The backup checked for the third time. "What happens at a hundred?" "...Lan'll be there first." |
 | **The signal** | MegaMan's first deletion, before the run's summary | The other end of Game Over: NO SIGNAL, the backup, "He's home! He's safe!", and the count that moved when he fell |
@@ -169,12 +205,17 @@ The room is now one of our own, made of the player's three games: BN5's
 lobby wall with SciLab's sign, its mainframe's console and his whole
 corner, BN4's great display and the bay window with the globe from NAXA.
 The city outside is ours. It's small and it's lived in, with sofas nobody
-has sat on for a while. Lines: `src/map/sci_lab.c`, its format in
-[the real world's maps](../rom/world.md).
+has sat on for a while. In BN5 a machine stands before the short side of
+his desk, so there was nothing under it. Here that side is finished: its
+drawers go on to an end of their own, and his coffee stands on it. It's
+built in `src/map/sci_lab.c`, its format in [the real world's maps](../rom/world.md).
 
-The people are BN6's own: Dr. Hikari, a man in a white coat, a woman with
-him and a clerk at the far end of the console who never says a word. None
-of the crew has a name.
+The crew are BN6's: a man in a white coat, a woman, and a clerk who never
+says a word. None of them has a name. Dr. Hikari is BN5's, whose same
+figure can also be thrown to the floor and get up, and whose portraits
+are drawn troubled, shouting, hurt and smiling where BN6's only smiles.
+Lan's startled face is from there, too (`src/layer/xpeople.c`,
+[BN5 DS's people](../rom/bn5-ds.md#people)).
 
 ## How they talk
 
@@ -182,6 +223,10 @@ of the crew has a name.
 breath, six words or so. A line that says what the scene means is cut,
 and the picture has to do it. The jokes are the crew's and MegaMan's.
 Dad's are the ones he doesn't notice.
+
+A line can carry its speaker's mood, a mark after the speaker's letter:
+`@D?` troubled, `@D!` shouting, `@D~` hurt or worn out, `@D+` smiling,
+`@L!` Lan startled. Only faces the games have drawn are there to use.
 
 ## What it leaves alone
 

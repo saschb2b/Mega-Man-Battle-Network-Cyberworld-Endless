@@ -477,6 +477,10 @@ Net can choose. Each virus keeps the HP and damage of its own version.
 
 ## The last command
 
+[Dr. Hikari's night crew](../base-camp.md) sees him first, at the end of
+the short net and between the endless net's acts: a second signal of
+MegaMan's name that isn't running away.
+
 When the Net rebuilds, one of the things it copies is Lan's last few
 commands. The other MegaMan remembers walking the path. He can still
 call Lan. Can Lan get a new command through to him?

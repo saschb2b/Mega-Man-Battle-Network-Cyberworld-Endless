@@ -1176,6 +1176,56 @@ For Options' Audio ([The sound out](../engine/sound-out.md)):
   volumes; stereo converted to mono on both channels): verified, read on
   their pages.
 
+## Where Dr. Hikari works (22 December 2026)
+
+For [the base camp](../game/base-camp.md):
+
+- **SciLab**, since the first game: verified in BN5, whose map `0x01:00`
+  is his own lab (the desk, the chair, his coat over the screen) beside
+  the lobby `0x01:04` with SciLab's sign and the mainframe's room
+  `0x01:03`, all read from Double Team DS by `src/map/area_src.c`.
+- **A Net specialist**: verified, bn6f's CompText87A41C8. BN6 has no map
+  of his lab, and he's met in other places.
+- **A base camp**: verified, the words are BN6's own, bn6f's
+  CompText87B0A9C ("In any case,we must quickly create our own base
+  camp!").
+
+## Danger without explaining it (23 December 2026)
+
+The owner asked how story-driven games build tension and get the basics
+across without telling them to your face, after the base camp's first
+opening had confused them. Each quotation was read on its page. What we
+took from them is in [the base camp](../game/base-camp.md#how-it-gets-dangerous).
+
+- **Naughty Dog**, [Building the opening scene](https://www.naughtydog.com/blog/building_the_last_of_us_opening_scene)
+  of The Last of Us. Neil Druckmann: "we don't have to sell the sadness
+  or the drama of it, just sell the mechanics of it." Phil Kovats, on
+  sound: "There always had to be a reason for what you heard, and there
+  always had to be an emotion tied to it." Erick Pangilinan: "when things
+  go bad, we move the lighting a little further."
+- **The same scene, read by others.** An ordinary home first, then an
+  explosion on the news and the same one through the window
+  ([Den of Geek](https://www.denofgeek.com/games/the-last-of-us-prologue-analysis-retrospective-breakdown-masterpiece/)).
+  Its first version was dropped because "it felt like "I've seen this.""
+  ([TheGamer](https://www.thegamer.com/the-last-of-us-intro-joel-ellie/)).
+- **Marc Laidlaw** of Half-Life, loosely after James Tiptree Jr.:
+  "Start your story 500 feet underground on a dark day and then…don't
+  tell them." ([Game Developer](https://gamedeveloper.com/design/marc-laidlaw-on-story-and-narrative))
+- **Al Hope** on Alien: Isolation: "If you can predict what it's going to
+  do moment to moment, that destroys the fear, and the tension
+  evaporates" ([Game Developer](https://www.gamedeveloper.com/design/fear-in-unpredictability-i-alien-isolation-i-s-brand-of-survival-horror)).
+- **Cory Barlog** on God of War's camera: "I needed someone who wouldn't
+  just move the camera with no motivation,"
+  ([Variety, on Yahoo](https://www.yahoo.com/entertainment/god-war-offers-fantasy-world-164529203.html)).
+- **Craig Mazin** on Chernobyl: "you only got as much science as you
+  could take before you then returned to the people and back to emotion."
+  ([IndieWire, on Yahoo](https://www.yahoo.com/entertainment/chernobyl-unveiling-nuclear-science-behind-020010800.html))
+- **Alfred Hitchcock**: "whenever possible the public must be informed."
+  ([No Film School](https://nofilmschool.com/alfred-hitchcock-and-francois-truffaut-explain-surprise-vs-suspense))
+- **Moving the actors** rather than the talk:
+  [Raiders of the Lost Ark's blocking](https://nofilmschool.com/spielberg-raiders-blocking-soderbergh)
+  and [Blocking, not boring](https://nofilmschool.com/blocking-not-boring).
+
 ## Learned from players
 
 | What | Who, where | Verified |

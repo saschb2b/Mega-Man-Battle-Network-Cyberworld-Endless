@@ -1,6 +1,7 @@
 # The run: how it plays
 
 * [The core loop, reviewed](core-loop.md) - The core loop reviewed in October 2026 with the game-design skill, a team of six analysts, a devil's advocate and the players' own statistics: what works, what it lacks, what has grown, the next evolution's phases, what it freezes and the owner's decisions.
+* [Base camp](base-camp.md) - Dr. Hikari's night crew at SciLab, seen between Lan's dives: the night the Net was copied, why he calls his two boys, what he watches while they're down there, and a short net whose end opens the endless one.
 * [How an event grows](event-playbook.md) - A proposal for making a decision on one dive matter hours later, with a playbook for new events and a first experiment at the Virus Battler's practice court.
 * [By the Ducks](by-the-ducks.md) - Lan meets Mayl at the LevBus and visits both groups of school friends, bringing their Navis to the NetCafe.
 * [Save me a seat](netcafe.md) - A NetCafe off Lan’s HP where MegaMan can drop in on friends, pick a game together and see what they did while he was away.

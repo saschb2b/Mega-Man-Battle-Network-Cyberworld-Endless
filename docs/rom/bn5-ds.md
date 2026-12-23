@@ -55,7 +55,7 @@ A deflated member uses a rolling history for back references.
 The view is sparse and lives
 in memory. Only the original file is kept by the launcher. The game checks
 the whole prepared view against SHA-1
-`4154be7be88e8c26f482562a334a55116aa08d93` before exposing it. The
+`322dc208460312fbc9382d714732f76b3d5bf103` before exposing it. The
 differential's GBA guest cannot boot this view.
 
 **Both teams' cards.** A match somewhere in the file does not establish
@@ -76,8 +76,9 @@ overlap. No extra ROM buffer is needed.
 panel lists. The six remaining boards had no list in the prepared view.
 Without the list the floor learner inferred a different outline from the
 map walls. The complete lists use one more 32 KiB page of the view.
-That left 74 spare pages. With the three Crosses the same host check
-finds [73 spare pages](../engine/emulation/psp-and-ds.md).
+That left 74 spare pages, and 73 with the three Crosses. The [cels,
+rooms and people of the story](#people) took eight more: the same host
+check finds [65 spare pages](../engine/emulation/psp-and-ds.md).
 
 The addresses below are file offsets unless marked as positions in the
 view. `src/emu/bn5_ds.h` names the boundaries. The three numerical tables
@@ -372,6 +373,51 @@ the spans out fails it by the piece's name.
 before "L or". The sprite is longer than Team Colonel's at
 `0x7E4274`, so it has a place of its own in the view.
 
+## People
+
+[The base camp](../game/base-camp.md) and [the jack-in](../world/home/jack-in.md)
+use art that Team Colonel has as well (the rooms, his figure) and art it
+hasn't (the moods, the cels). All of it is copied whole from the files
+of the DS, the same bytes in either edition.
+
+| What | Files in `data/rom/` | USA | View | Bytes |
+| --- | --- | --- | --- | --- |
+| Three rooms of SciLab, `0x01:00`, `:03` and `:04` (`src/map/sci_lab.c`) | `a/st0100`, `st0103`, `st0104`: `.clb` the colours, `.pib` the tiles, `.srb` the map | `0x6A6400`, `0x6B2A00`, `0x6B5E00` | where Team Colonel's room table points | 36,804 in all |
+| Dr. Hikari (`BN5_DS_HIKARI`) | `a/man05.bin` | `0x4C9400` | `0x4A8000`, Team Colonel's list 5, number `0x27` | `0x5B1C` |
+| Dr. Hikari troubled (`BN5_DS_MOODS`) | `a/face05.bin` | `0x405E00` | `0x4ADC00` | `0x18AC` |
+| ... shouting | `a/face44.bin` | `0x459200` | `0x4AF600` | `0x1128` |
+| ... hurt | `a/face43.bin` | `0x457800` | `0x4B1000` | `0x184C` |
+| ... smiling | `a/face45.bin` | `0x45A400` | `0x4B2A00` | `0x188C` |
+| Lan startled | `a/face34.bin` | `0x441000` | `0x4B4400` | `0x198C` |
+| The opening's cels (`BN5_DS_CEL_*`, `src/gfx/cel.c`) | `db/op300a` laid out by `op300b`, `op410a` to `op413a` | `0xBFEC00` and on | `src/emu/bn5_ds.h` | 179,308 in all |
+
+**His poses.** 38 animations. The first 25 are the ones BN6's own Dr.
+Hikari (list 5, `0x25`) has, a few pixels apart, so one figure can do for
+both. After them: `0x19` and `0x22` lying on the floor, the head to the
+left or right, `0x1A` to `0x1D` bent over a console facing each way,
+`0x1E` to `0x21` the same held still, `0x23` and `0x24` tied up, `0x25`
+knocked down. The bent ones don't fit his desk's height, so he types
+standing.
+
+**The faces.** A mood is a portrait of its own, with the three animations
+any BN6 portrait has: still, blinking, speaking. Its frames each bring
+their own tiles where BN6's share one set, so `src/layer/xpeople.c` folds
+the shared ones together before it adds the portrait to BN6's list 8.
+Files `30` to `42` are Lan's, Mayl's, Dex's and Yai's in that order, `43`
+to `45` and `05` Dr. Hikari's. MegaMan's (`80` and `AC` to `B1`) aren't
+used: a player's [own colours](../game/looks.md) wouldn't reach them.
+
+**Where they go in BN6.** Its sprite lists 1, 3, 5 and more are moved to
+longer tables as the core starts (`src/emu/xvirus_grow.c`), so an entry is written
+where the core has the list then. Written into the table of the ROM it
+does nothing, and BN6 draws its white dot in the sprite's place. The
+new entries take numbers that all point at one placeholder sprite in
+BN6: list 5's `0x27` (at `0x084DC040`), list 8's `0x1F`, `0x21` and `0x23`
+to `0x25` (at `0x084F6BBC`).
+
+`tools/bn5_ds.py` compares every one of these with the cartridge's own
+file, and the rooms with Team Colonel too.
+
 ## In play
 
 Point `CYBERWORLD_ROM_DIR` at Gregar, Double Team DS and one supported
@@ -393,16 +439,16 @@ reads them as if they came from there.
 
 | Table | What it says | How to check it |
 | --- | --- | --- |
-| `jp_piece` | 99 runs equal in both files: this one's offset, the USA one's, bytes | Compare the two files at both offsets. |
+| `jp_piece` | 108 runs equal in both files: this one's offset, the USA one's, bytes | Compare the two files at both offsets. |
 | `jp_words` | 15 texts of its own, each at the view's place for the USA text: names, descriptions, the missions' words, the L view's and the tally, and the Darkloids' lines | Find the archive in the filename table (`chipname0.msg` and its like) and compare it string by string. |
 | `jp_table` | Three tables of offsets into those texts, raised from one entry on where a text's upper half moved | Follow the last entry to its string. |
 | `jp_half` | 45 halfwords of the view that no run brings | Follow each to its routine or record in Team Colonel. |
 | `BN5_DS_JP_SDAT`, `BN5_DS_JP_SOUND_BYTES`, `BN5_DS_JP_BANKS`, `BN5_DS_JP_VOICE_COUNT` | `sound_data.sdat` at `0x11FA600`, `0x34F270` bytes through music bank 2's waves, 84 banks and 273 voice calls | Read the SDAT header as above. |
 
-The prepared view, SHA-1 `d196f1791c7772792df3fae59dff1cc4de2348c0`, is the
+The prepared view, SHA-1 `02f4de8881aed23965e40ee27761a1bc89be5658`, is the
 USA one but for the texts, the sprites with the Liberation banners' and L
 view's words and each chip's place in the alphabet. `python3 tools/bn5_ds.py TWIN_LEADERS.nds`
 checks maps, the boards' pieces and sprites, the portraits, all 482 code ranges,
-424 chip records, seven text archives and the songs. The checks above of the
+424 chip records, seven text archives, the songs and what the story uses. The checks above of the
 Crosses and the Darkloids' lines run on Double Team only. What both Japanese slots share is in
 [The Japanese cartridges](japan.md).

@@ -27,7 +27,8 @@ home safe last time." after a plain quit), and Dad's backup only after a
 deletion. BN6's own jack-in from
 the PC (destination 1) runs a line of its story's that turns Lan back
 ("Lan,let's check out the town first!"), so the room's table goes
-through the town's destination with Lan's plain "Jack in!". The house
+through the town's destination with Lan's plain "Jack in!". What is seen
+between the throw and the landing is [ours](jack-in.md). The house
 and the room are BN6's maps, their furniture, checks and song (`0x04`)
 kept, no people or story scripts; the room's stairs and the house's
 front door and stairs are BN6's doors, the bathroom's left out, and the

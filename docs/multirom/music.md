@@ -120,6 +120,7 @@ Each cue is the moment's own in BN5, read in its code or scripts
 | 0x18, Area Liberated | a mission won: its board's routine 6, the Colonel's tally of target and actual phases | a dark layer won, as the words of its par begin; the board's own song again once the prize is given |
 | 0x24, One-Turn Win | a liberation's battle won in its first turn, in place of the win's usual song (0x08007A82) | a liberation's battle won in its first turn, BN6's own win answered by a hook on its song (`BN6_WIN_SONG`, `win_song.c`, armed by `liberation_cues.c`) |
 | 0x17, Final Battle | Nebula Grey's two story records (0x4F, 0x68) | Nebula Grey's battle, the run's last act's guardian where BN5 dresses the Graveyard (issue #1057; copied at the grown slot 0x1FC on the music player (the themes' twelve slots are taken) and begun by a hook on the battle's start, `win_song_start`, the record's byte holding the boss theme; `guardian_nebula_grey_song`, set with the layer's songs; [BN5's Navis](../game/bosses/bn5-navis.md), Nebula Grey) |
+| 0x0E, Hope | where help comes: the friends' Navis, MegaMan's voice heard again, the last rally | [the base camp](../game/base-camp.md), where Dr. Hikari counts on the two of them: the power back in the opening, over the cut to Lan asleep, and "They're both coming home." before the endless net's Nest (`src/director/camp_music.c`, its copy at the fixed slot 0x376 in `XSOUNDS`, on the music player) |
 | 0x19, Victory, and 0x1F, Fanfare | a battle won (`BN5_BATTLE_WIN_SONG`, 0x08007530, and a liberation's, 0x08007A82): 0x19 for its battle kinds 4 and 5 or where the options' bit 2 is set, else 0x1F. BN6's win picks between its own 0x19 and 0x1F the same way (kind 8 too), so the numbers name the same moments in both games | a battle won on a layer drawn in BN5's areas or a dark layer's mission maps: BN6's win's pick kept, its number answered by BN5's song of that number (`win_song.c`, the same hook; their copies at the fixed slots 0x370 and 0x371, beside BN5's other sounds, `XSOUNDS`). BN4's areas keep BN6's (their win not traced) |
 
 **Why these** (the game-design skill's lens): music is a cue of where
@@ -134,9 +135,10 @@ mission, a beat apart from every battle's fanfare. The prelude keeps a
 BN5 area BN5's through the guardian's whole scene: its theme, its
 before-the-boss song, its boss theme, as its battles' music already is
 (a super boss's staging keeps BN6's, [Guardians and super bosses](../game/bosses/overview.md)). Weighed and left
-out: Nebula 0x02 (no scene of Nebula's own in a run), Hope 0x0E (no
-friends arriving), Challenge 0x23 (no such place), Sorrow 0x0D (BN6's
-own defeat and game over already speak at a run's losses).
+out: Nebula 0x02 (no scene of Nebula's own in a run), Challenge 0x23
+(no such place), Sorrow 0x0D (BN6's own defeat and game over already
+speak at a run's losses). Hope 0x0E was left out too while no friend
+arrived in a run. The base camp has the moment for it.
 
 **Beach Day** (`0x06`) plays in the [Virus Den](../game/virus-partner.md#by-the-trees)
 by the owner's choice. The Jukebox's MP2K player reads the song directly

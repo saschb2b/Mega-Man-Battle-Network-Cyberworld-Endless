@@ -33,3 +33,10 @@ evening and night before the Nest (the endless net two acts an hour, a
 new morning with each cycle). [December](../../game/seasons/december.md) brings BN6's snow and
 gusts. The snow on the ground and the falling flakes take the hour
 together, including on the [3DS](../../engine/stereo.md#falling-snow).
+
+A profile's first morning is told by [the base camp](../../game/base-camp.md),
+and it starts before the sun is up. Lan's room is dark at six and the light
+comes in as Dad says he needs him. That first light (`TOWN_DAWN`) stays in
+his room, his house and the town until he first comes home. The lab's own
+light and the night in its window follow `home_hour`, except in the
+opening and at the short net's end, which are always at night.
