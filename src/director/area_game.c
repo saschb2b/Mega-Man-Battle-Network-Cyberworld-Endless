@@ -16,6 +16,7 @@
 #include "kitchen.h"
 #include "liberation_field.h"
 #include "lookouts.h"
+#include "map_bodies.h"
 #include "net.h"
 #include "talk.h"
 
@@ -24,7 +25,10 @@
 static const char *fight;   /* the battle the game has started, as the run log names it */
 static int grace;
 
-bool area_game_install(int group, int number) { return lookouts_install(group, number) && kitchen_install(group, number); }
+bool area_game_install(int group, int number) {
+	map_bodies_near_only(layer.game.n ? group : -1, number);
+	return lookouts_install(group, number) && kitchen_install(group, number);
+}
 
 void area_game_begin(void) {
 	fight = NULL;
