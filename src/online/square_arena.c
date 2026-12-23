@@ -79,6 +79,7 @@
 
 #define LOADOUT_WAIT_MS 15000    /* the other's MegaMan, after START */
 #define READY_WAIT_MS   60000    /* the other's way in (a slow machine's) */
+#define START_WAIT_MS   500      /* the first tick's wait for the other's at most: a round trip measured past it is a hitch's */
 #define SENT_WAIT_MS    5000     /* the server's word on a challenge */
 
 SquareArenaState SA;
@@ -148,8 +149,9 @@ static void counted(int how) {
 	SA.counted = true;
 	ArenaNumbers n;
 	arena_numbers(SA.arena, &n);
+	uint32_t came = SA.link.by_udp + SA.link.by_socket;
 	AnalyticsBattle b = { how, (int)SA.link.link.side, (int)n.delay, (int)n.window, (int)n.rollbacks, (int)n.deepest,
-		(int)n.stalls, n.worst_tick_ms, (int)n.frames };
+		(int)n.stalls, n.worst_tick_ms, (int)n.frames, (int)n.lent, came ? (int)(100.0 * SA.link.by_udp / came + 0.5) : 0 };
 	analytics_netbattle(&b);
 }
 
@@ -739,13 +741,17 @@ static void connecting(void) {
 	SA.since = SDL_GetTicks();
 }
 
-static void ready(void) {
+static void ready(uint32_t rtt_ms) {
 	uint64_t theirs;
 	if (!arena_link_net_peer_ready(&SA.link, &theirs)) {
 		if (SDL_GetTicks() - SA.since > READY_WAIT_MS) fail("the other PET never got ready", ARENA_STOP_NOT_READY);
 		return;
 	}
 	if (apart()) return;
+	/* (a battle of two: each game's first tick a round trip after its own ready went, when the other has it too. The one
+	 * ready last had his at hand already and began a whole trip ahead of him, his keys late until the clocks met) */
+	uint32_t wait = rtt_ms < START_WAIT_MS ? rtt_ms : START_WAIT_MS;
+	if (SA.link.seats == 2 && SDL_GetTicks() - SA.since < wait) return;
 	/* (the frames from START: a rematch from the kept pair's about a second, docs/online/arena/) */
 	printf("arena: both ready, the battle begins %u frames after START%s\n", (unsigned)SA.t,
 		arena_again(SA.arena) ? ", the way in again from the kept pair" : "");
@@ -927,7 +933,7 @@ void square_arena_frame(uint32_t keys) {
 		else if (SDL_GetTicks() - SA.since > LOADOUT_WAIT_MS) fail("the other MegaMan never came", ARENA_STOP_NEVER_CAME);
 		break;
 	case SA_CONNECTING: connecting(); break;
-	case SA_READY: ready(); break;
+	case SA_READY: ready(s.latency_ms); break;
 	case SA_BATTLE: battle(keys, s.latency_ms); break;
 	default: break;
 	}

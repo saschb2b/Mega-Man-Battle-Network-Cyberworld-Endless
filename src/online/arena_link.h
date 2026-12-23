@@ -30,7 +30,7 @@ struct ArenaLink {
 	void (*close)(ArenaLink *link);
 	unsigned side;    /* my player: 0 the cable's first GBA, 1 the second */
 	unsigned delay;   /* D: frames from a key's sampling to its frame (ARENA_DELAY_MIN..MAX) */
-	/* my least lag of the other's keys over the last second, in ticks, for
+	/* my lag of the other's keys over the last second, in ticks, for
 	 * his time sync (arena_sync.h, protocol v11); and his, once a new note
 	 * has come. NULL where the link carries none (the local one) */
 	void (*send_lag)(ArenaLink *link, int lag);
@@ -51,6 +51,12 @@ struct ArenaLink {
 	 * covers the whole trip, my own next key then guessed (arena.c). Both
 	 * `delay` where the link says none */
 	unsigned own, peer_own;
+	/* the frames of delay I ask of the other's keys past his own, which come
+	 * too late here again and again (arena_pace.h); and those he asks of
+	 * mine, once he has said so anew. NULL where the link carries none (the
+	 * local one, more than two seats) */
+	void (*send_ask)(ArenaLink *link, unsigned frames);
+	bool (*poll_ask)(ArenaLink *link, unsigned *frames);
 };
 
 /* the stream my keys go in: my seat's, else my side's player's */

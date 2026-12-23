@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The battle (arena.c)"
 description: "How `arena.c` runs a battle with rollback: each frame at its tick on the other's last keys held, a ring of snapshots (`ArenaPairSnap`), a wrong guess rolled back and rerun, hashes settled on known keys."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T13:53:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # The battle (`arena.c`)
@@ -31,12 +31,13 @@ generated: { by: claude-code/unrecorded, at: 2026-10-21T13:53:33Z }
 - **The hash** leaves out the sound's lazily kept PSG fields
   (`arena_pair_hash`; below), on every game since v8: a state loaded and
   run again is not byte-equal there to the same frames run straight.
-- A frame that may not run (*W* on a guess already) waits as before, and
-  the clock moves as the smoothed delay has it; the time sync still holds
-  the leading game. `--dev arena` takes the same engine with its local
+- A frame that may not run (*W* on a guess already, and up to five more in
+  need) waits. My keys go on meanwhile and the frames owed are caught up;
+  only the leading game holds its clock ([Late keys](../late-keys.md)).
+  `--dev arena` takes the same engine with its local
   link (`arenawindow=W`, `arenabusy`); `arenaroll=W`, the rollback tried,
   runs with no window of its own.
 - At the battle's end the game says its rollbacks: `arena: window 7,
-  delay 2: 93 rollbacks, 300 frames run again, 5 the most at once; a
+  12 in need, delay 2: 93 rollbacks, 300 frames run again, 5 the most at once; a
   frame of the pair 1.61 ms (the worst 2.31), a tick at worst 9.63 ms, 0
   past a 60th`.

@@ -93,7 +93,7 @@ typedef struct {
 	int mail_shown, mail_unread;
 	int hp, max_hp;
 	unsigned zenny, bugfrags;
-	int depth;                    /* the run's layer */
+	char layer[16];               /* the run's layer as the map's label names it, empty in the real world */
 	char area[32];                /* the place's name */
 	/* the folders and the editor (issue #75) */
 	uint16_t folder[BN6_FOLDER_ENTRIES];   /* chip | code << 9 */

@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler"
 description: "BN6's Virus Battler in a run: his Mr.Prog on a side path, the BtlrCard on the profile, battle mode 6's VIRUS LIST and timed fight, the five Battlers' series, the stake and the pot, by BN6's own code."
 tags: [world, level-design]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 ---
 
 # The Virus Battler
@@ -56,6 +56,9 @@ NPC command, which gives his sprite its colour, as it does everyone's who
 BtlrCard and one bit per family (`Profile.btlr_card`, `btlr_data`).
 The first Battler gives the card, Mettaur and Gunner before asking
 for the stake. Declining still leaves both starters on the card.
+How long it lasts comes first, YOURS FOR GOOD! on a run of one's own and
+ONLY FOR THIS DIVE! on the week's ([Kept across
+runs](../../game/virus-partner.md#kept-across-runs)).
 On each layer the game receives the stored flags and the key item.
 After each battle the director reads back any new Virus Data registered
 by BN6's results screen and saves it to the profile.

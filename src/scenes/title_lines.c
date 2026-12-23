@@ -15,4 +15,4 @@ const char *summary_words(int which) {
 	return which >= 0 && which < SUMMARY_LINES ? said[which] : "";
 }
 
-const char *summary_dive_words(bool again) { return again ? "The portal's open. Let's dive again!" : "That's our dive,Lan..."; }
+const char *summary_dive_words(bool home) { return home ? "Our own net's waiting!" : "That's our dive,Lan..."; }

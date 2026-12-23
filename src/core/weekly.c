@@ -66,6 +66,16 @@ void weekly_intro_mark(void) {
 	record_write();
 }
 
+bool weekly_intro_first(void) { return weekly_on() && !weekly_record()->intro_week; }
+
+bool weekly_told(void) { return weekly_record()->told != 0; }
+
+void weekly_tell(void) {
+	if (weekly_told()) return;
+	W.told = 1;
+	record_write();
+}
+
 /* a dive's act at layer `depth`: three layers an act, the Nest the fourth */
 static int weekly_act(int depth) {
 	int act = depth >= 1 ? (depth - 1) / 3 + 1 : 0;

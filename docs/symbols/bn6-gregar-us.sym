@@ -618,6 +618,7 @@
 0800E4C8 BN6_STEP_DIRECTION
 0800E4E8 BN6_DIRECTION_STEPS
 0800E5AC BN6_STEP_PANEL_TAKES
+0800E618 panel_stepped_on
 0800E6E8 BN6_CHIP_MOVEMENT
 0800E728 routines_tables
 0800E730 virus_families_moved
@@ -1031,7 +1032,8 @@
 0801A3A6 bn5_magnet_panel.from
 0801A3CE BN6_ARRIVED_TYPE
 0801A3D8 BN6_ARRIVED_END
-0801A400 for_conveyors_alone
+0801A3DA flotshoe_airshoes_on.ice
+0801A400 flotshoe_airshoes_on.conveyors
 0801A4DC nebula_grey_bn6
 0801A554 meddysoul_capsules_on_4
 0801A7CC BN6_BARRIER_SET

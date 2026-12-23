@@ -8,7 +8,7 @@
 
 const char *setup_partner_note(char *buf, size_t n, int ai, int editing) {
 	if (editing) return "Choose a chip code.|{A}Keep {B}Undo";
-	if (!ai) return "{<>}Choose a partner|One Mega slot. 4 sec.";
+	if (!ai) return "{<>}Bring one from your card|One Mega slot. 4 sec.";
 	const PartnerHistory *h = &profile.den[ai];
 	int form = partner_home_form(ai);
 	if (!h->runs) {

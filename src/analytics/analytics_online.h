@@ -57,6 +57,8 @@ typedef struct {
 	int stalls;               /* ticks waiting for the other's keys */
 	double worst_tick_ms;     /* a tick's longest */
 	int frames;               /* the battle's frames run (0 none) */
+	int lent;                 /* frames of delay lent the other at the end (arena_pace.h) */
+	int udp;                  /* his keys that came first by a datagram, in percent: 0 the WebSocket's alone */
 } AnalyticsBattle;
 void analytics_netbattle(const AnalyticsBattle *b);
 

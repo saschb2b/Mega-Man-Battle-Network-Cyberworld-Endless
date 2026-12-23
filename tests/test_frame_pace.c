@@ -237,11 +237,15 @@ static void test_by_the_clock(void) {
 	Display bare = { .hz = 60, .queue = NO_SYNC, .work = 4 };
 	Seen s = run(&bare, 120);
 	CHECK(fabs(s.played - 60) < 0.02 && s.unshown < 0.1, "pace: %s: %.2f played a second, %.1f a minute never shown", words(&bare), s.played, s.unshown);
-	/* others play on beside it: nothing is let go, on any display */
+	/* others play on beside it: nothing is let go, on any display, nor of a
+	 * hitch of a sixth of a second. (Past a tenth all of it was let go: the
+	 * other player's game of a NetBattle waited nine frames for this one.) */
 	for (double hz = 59.5; hz <= 60.6; hz += 0.5) {
-		Display d = { .hz = hz, .queue = 1, .work = 4, .spike = 50, .clock = true };
-		s = run(&d, 120);
-		CHECK(fabs(s.played - 60) < 0.02 && fabs(s.slow) < 1e-9, "pace: %s, others playing on: %.3f played a second", words(&d), s.played);
+		for (double spike = 50; spike <= 170; spike += 60) {
+			Display d = { .hz = hz, .queue = 1, .work = 4, .spike = spike, .clock = true };
+			s = run(&d, 120);
+			CHECK(fabs(s.played - 60) < 0.02 && fabs(s.slow) < 1e-9, "pace: %s of %.0f ms, others playing on: %.3f played a second", words(&d), spike, s.played);
+		}
 	}
 	/* the core on a thread of its own: no frame is ever played unshown */
 	Display threaded = { .hz = 60, .queue = 1, .work = 20, .shown = true };

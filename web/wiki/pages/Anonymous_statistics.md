@@ -40,7 +40,7 @@ Online play's statistics go under the same answer: counts and settings only, so 
 | When | What is sent |
 | --- | --- |
 | A visit to a Net Square ends | The system, how it ended (left, no answer, another version, full, the connection lost and so on), the minutes in the Square, and whether the server was the official one, never its address |
-| A NetBattle ends | The system, which side of the cable the player was, the input delay and rollback window, the rollbacks and the deepest, the longest tick in milliseconds, the stalls waiting for the other's keys, its seconds, and how it ended |
+| A NetBattle ends | The system, which side of the cable the player was, the input delay and rollback window, the rollbacks and the deepest, the longest tick in milliseconds, the stalls waiting for the other's keys, the frames of delay lent to a slow link, the share of the other's keys that came over UDP, its seconds, and how it ended |
 | A trade is done | That one was, and whether it began with a trade board's offer |
 | A watched battle is left | How (its end, left, too slow, stopped, the connection lost) and its seconds |
 | The week's [[DeepNet|dive]] begins | MegaMan's form, whether its setup was the week's standard one and MegaMan a new game's, and a hash of its starting folder (a number, never the chips) |

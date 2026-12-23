@@ -68,7 +68,7 @@ void second_home_draw(SDL_Rect b) {
 	/* (three ways on and the ways back: four lines) */
 	y = item_of("Ways", S2.home_ways, x, y, b.w - 12, bottom, 4);
 	y = item("The Net's clock", S2.home_clock, x, y, b.w - 12, bottom);
-	item("The run", S2.home_setup, x, y, b.w - 12, bottom);
+	item(second_setup_head(), S2.home_setup, x, y, b.w - 12, bottom);
 	if (S2.context == SECOND_PET) accessing(b);
 }
 

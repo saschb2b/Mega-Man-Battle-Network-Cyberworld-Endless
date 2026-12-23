@@ -98,11 +98,14 @@ void arena_tally(const Arena *a, ArenaTally *out);
 /* the battle's network as counted, for the statistics' NetBattle
  * (analytics_online.h): the delay and the window, the rollbacks and the
  * most frames at once, the ticks stalled, a tick's longest, the frames
- * settled */
+ * settled; the ticks my clock was held, and the frames of delay lent the
+ * other and asked of him now (arena_pace.h) */
 typedef struct {
 	unsigned delay, window;
 	uint32_t rollbacks, deepest, stalls, frames;
 	double worst_tick_ms;
+	uint32_t held;
+	unsigned lent, asked;
 } ArenaNumbers;
 void arena_numbers(const Arena *a, ArenaNumbers *out);
 /* what the stands' report reads of the battle (arena_report.h): each

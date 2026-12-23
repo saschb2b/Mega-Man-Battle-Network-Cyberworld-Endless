@@ -3,7 +3,7 @@ type: Design
 title: "Unknown caller"
 description: "The whole story on one page, from the first picture to the last: what copies the Net, why it does, how it gets the name Unknown, every scene and call in the order a player meets them with what each plants and pays, who knows what when, and the Glitch that nobody ever explains."
 tags: [game, design, story, friends, home, glitch]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
 sources:
   - id: arc
     resource: "Owner's request of 23 December 2026: the well-meant babysitter is a good twist, but its character needs meat, a past and an arc of its own, and the arcs mustn't contradict each other, so that people can follow, fill gaps and be surprised"

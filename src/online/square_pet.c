@@ -183,8 +183,10 @@ bool square_pet_frame(void) {
 
 /* The note's words while it shows; NULL */
 static const char *note_words(void) {
+	static char saved[40];
 	if (!S.note || (!S.says && S.open)) return NULL;
-	return S.says ? S.says : "Run saved at the gate";
+	snprintf(saved, sizeof saved, "%s at the gate", capsule_saved_words());
+	return S.says ? S.says : saved;
 }
 
 void square_pet_draw(void) {
