@@ -20,7 +20,7 @@
  * (a trader of either kind as --talk tells them), its exit or return pad,
  * a Mystery Data by its colour (green, blue, purple, red) or by the key item
  * it holds (scrtdata, regup; rich: one that holds an HPMemory below
- * BN6's cap, director_hp_cap.c), a number after a kind or a colour for a
+ * BN6's cap, director_hp_cap.c; program: a NaviCust program), a number after a kind or a colour for a
  * later one ("npc2", "blue3"), or a set piece's (block: a lock;
  * teller: the Navi who knows its P-Code; hinter: the one who hints at an
  * invisible path; teleport: a pair's first pad; gap, lane, path: the
@@ -47,16 +47,22 @@ static bool by_object(const char *name, int nth, int *x, int *y) {
 	return false;
 }
 
+static bool by_data(int k, int *x, int *y) {
+	const NetObj *o = &layer.obj[D.objs.md_obj[k]];
+	*x = (int)o->x; *y = (int)o->y;
+	return true;
+}
+
 /* ... the Mystery Data that holds a ScrtData, the layer's RegUp, or the
- * run's rare find of colours (ColrData): a key item's, kind 4 */
+ * run's rare find of colours (ColrData): a key item's, kind 4; or the
+ * Undernet's NaviCust program */
 static bool by_find(const char *name, int *x, int *y) {
 	for (int k = 0; k < D.objs.nmd; ++k) {
 		unsigned item = D.objs.md_find[k] >> 16 == 4 ? D.objs.md_find[k] & 0xFFFFu : 0;
 		bool regup = item >= SCRIPTS_REG_UP1 && item <= SCRIPTS_REG_UP1 + 2;
+		if (D.objs.md_find[k] >> 16 == MD_KIND_PROGRAM && !strcmp(name, "program")) return by_data(k, x, y);
 		const char *what = D.objs.md_rich[k][0] ? "rich" : item == SCRIPTS_SECRET_DATA ? "scrtdata" : item == SCRIPTS_COLOR_DATA ? "colrdata" : regup ? "regup" : "";
-		if (!*what || strcmp(name, what) != 0) continue;
-		*x = (int)layer.obj[D.objs.md_obj[k]].x; *y = (int)layer.obj[D.objs.md_obj[k]].y;
-		return true;
+		if (*what && !strcmp(name, what)) return by_data(k, x, y);
 	}
 	return false;
 }

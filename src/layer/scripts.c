@@ -228,6 +228,20 @@ void ta_program_name(TextArchive *t, int program) {
 	ta_bytes(t, b, sizeof b);
 }
 
+void ta_got_program(TextArchive *t, int program, int color, bool *first) {
+	uint8_t give[] = { 0xEF, 0x1B, (uint8_t)program, 1, (uint8_t)color };   /* ts_item_give_navi_cust_program */
+	static const uint8_t no_face[] = { 0xF5, 0x01 };   /* (the options kept their speaker's) */
+	ta_bytes(t, give, sizeof give);
+	ta_bytes(t, no_face, sizeof no_face);
+	if (*first) ta_open(t);
+	else ta_clear(t);
+	*first = false;
+	ta_text(t, "MegaMan got:\n\"");
+	ta_program_name(t, program);
+	ta_text(t, "\"!!");
+	ta_wait(t);
+}
+
 void ta_flag_clear(TextArchive *t, int flag) {
 	uint8_t b[] = { 0xEA, 0x01, (uint8_t)flag, (uint8_t)(flag >> 8) };
 	ta_bytes(t, b, sizeof b);

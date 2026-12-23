@@ -241,6 +241,7 @@ typedef struct {
 	const ShopItem *stock;
 	int nstock;
 	int look_palette, look_md;   /* the run's rare find of colours here (looks_routes.h), -1 none; its Mystery Data */
+	int program_md;              /* the Undernet's NaviCust program's (layer_programs.c), -1 none */
 } MysteryPlan;
 
 /* The plan's RegUp: its MB and Mystery Data, where the layer has one
@@ -249,6 +250,8 @@ static void plan_regup(MysteryPlan *p) {
 	p->reg_mb = layer_regup(run.depth, run.side_kind);
 	p->reg_md = p->reg_mb ? regup_md(p->spin_md) : -1;
 	p->look_md = p->look_palette >= 0 ? layer_look_md(p->spin_md, p->reg_md) : -1;
+	const int taken[LAYER_FINDS] = { p->spin_md, p->reg_md, p->look_md };
+	p->program_md = layer_hides_program(run.side_kind, run.biome) ? layer_program_md(taken, p->fragment + p->key_here) : -1;
 }
 
 static void fill_mystery(MysteryData *m, const NetObj *o, int i, MysteryPlan *p, LayerObjs *out) {
@@ -265,6 +268,10 @@ static void fill_mystery(MysteryData *m, const NetObj *o, int i, MysteryPlan *p,
 		memcpy(m->content, c, 8);
 		m->type = MYSTERY_BLUE;
 		if (emu_debug_on()) fprintf(stderr, "regup: +%d MB in the Mystery Data at %d %d%s\n", p->reg_mb, m->x, m->y, o->prize ? " (a set piece's)" : "");
+	} else if (i == p->program_md) {
+		/* (its own roll first, kept where no program fits) */
+		mystery_content(o, m->content, rich);
+		layer_program_put(m);
 	} else if (p->fragment && o->param != MD_PURPLE) {
 		p->fragment = false;
 		p->fragment_placed = true;
@@ -506,7 +513,7 @@ static void install_begin(Install *in) {
 	/* the run's Spin, in the best Mystery Data of one layer of 4-8 (docs/
 	 * docs/game/meta/spins.md: one a run, a colour the profile lacks, kept for good) */
 	int spin_colour = run.side_kind != LAYER_CROSSTALK && meta_spin_here() ? meta_spin_colour() : 0;
-	in->plan = (MysteryPlan){ spin_colour ? best_mystery() : -1, spin_colour, -1, -1, fragment, false, false, NULL, 0, -1, -1 };
+	in->plan = (MysteryPlan){ spin_colour ? best_mystery() : -1, spin_colour, -1, -1, fragment, false, false, NULL, 0, -1, -1, -1 };
 	in->plan.look_palette = run.side_kind == LAYER_CROSSTALK ? -1 : layer_look_find();   /* (the run's rare find of colours: layer_looks.c) */
 	in->spin_first = meta_spins() == 0;
 	/* the Net Dealer's stock, before his words (they say how many of his
@@ -600,8 +607,9 @@ static void install_vendor(Install *in, Talker *tk) {
 	tk->script = ta_vendor(in->text, names, nnames);
 }
 
-/* A Server: a win pays a pick of one chip from three (docs/game/core-loop.md,
- * Phase 2), well past Mystery Data, each the hardest hitting of four from
+/* A Server: a win pays a pick of one chip from three, or a program
+ * (docs/game/core-loop.md, Phase 2), well past Mystery Data, each chip the
+ * hardest hitting of four from
  * where the Net Dealer finds his picks, two layers deeper (a WhiCapsl, a
  * FireBrn1 for 120 HP, then an M-Cannon beside his DolThdr2 were poor
  * prizes for the risk); the three, named in its offer, into in->server */
@@ -643,6 +651,7 @@ static void install_server(Install *in, Talker *tk) {
 		vault_chip(v, k, chip, code);
 		if (emu_debug_on()) fprintf(stderr, "server: pick %d %s %c\n", k, ci.name, code);
 	}
+	layer_program_server(v, in->out->programs, in->out->nprograms);
 	in->out->challenge_reward = ta_server_pick(in->text, LAYER_SERVER_TAKEN_FLAG, v);
 }
 

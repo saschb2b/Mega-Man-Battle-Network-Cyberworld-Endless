@@ -70,7 +70,7 @@ static bool offer_has_chip(const PickOffer *o, int id) {
 }
 
 static void add_chip(PickOffer *o, int id, uint8_t code) {
-	if (o->n >= PICK_MOST || id <= 0) return;
+	if (o->n >= PICK_CHIPS || id <= 0) return;
 	PickChoice *c = &o->c[o->n++];
 	memset(c, 0, sizeof *c);
 	c->what = PICK_CHIP;
@@ -120,7 +120,7 @@ void relay_round_offer(int rank, int navi, int ver, PickOffer *out) {
 		int pa_code = 26;
 		int pa_id = op_find_pa_missing(folder, BN6_FOLDER_ENTRIES, &pa_code);
 		if (pa_id > 0) add_chip(out, pa_id, (uint8_t)pa_code);
-		while (out->n < PICK_MOST) add_rolled_chip(out, run.depth + 1, 2);
+		while (out->n < PICK_CHIPS) add_rolled_chip(out, run.depth + 1, 2);
 		return;
 	}
 	if (rank == 1) {
@@ -135,7 +135,7 @@ void relay_round_offer(int rank, int navi, int ver, PickOffer *out) {
 		int c = 26, id = bracket_chip(navi, ver, run.depth, false, &c);
 		if (id > 0) add_chip(out, id, (uint8_t)c);
 	}
-	while (out->n < PICK_MOST) add_rolled_chip(out, run.depth + 4, 5);
+	while (out->n < PICK_CHIPS) add_rolled_chip(out, run.depth + 4, 5);
 }
 
 bool relay_round_give(const PickChoice *c, bool full_heal, int taken_flag) {

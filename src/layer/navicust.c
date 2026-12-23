@@ -241,6 +241,27 @@ static int fitting_color(int program, const uint8_t *have, int nhave, int w, int
 	return ncolors ? colors[rng_range(0, ncolors - 1)] : 0;
 }
 
+/* One of `build`'s programs of a tier up to `top`, in a colour whose shape
+ * fits beside `have`: the first in a random order that does; program 0
+ * where none. */
+static NaviProgram one_of(int build, int top, const uint8_t *have, int nhave, int w, int h) {
+	int fit[POOL_N], nfit = candidates(build, top, have, nhave, fit);
+	deal(fit, nfit);
+	for (int i = 0; i < nfit; ++i) {
+		int c = fitting_color(POOL[fit[i]].program, have, nhave, w, h);
+		if (c) return (NaviProgram){ (uint8_t)POOL[fit[i]].program, (uint8_t)c };
+	}
+	return (NaviProgram){ 0, 0 };
+}
+
+NaviProgram navicust_find(int depth, const uint8_t *have, int nhave, int w, int h) {
+	int builds[BUILD_COUNT];
+	NaviProgram p = { 0, 0 };
+	shuffle_builds(builds);
+	for (int b = 0; b < BUILD_COUNT && !p.program; ++b) p = one_of(builds[b], reached(depth), have, nhave, w, h);
+	return p;
+}
+
 int navicust_draft_fitting(int depth, NaviProgram out[NAVICUST_DRAFT], const uint8_t *have, int nhave, int w, int h) {
 	if (!R.data) return draft_any(depth, out, have, nhave);
 	/* as navicust_draft, three builds in a random order; in each, its
@@ -249,17 +270,10 @@ int navicust_draft_fitting(int depth, NaviProgram out[NAVICUST_DRAFT], const uin
 	 * and nothing said so) */
 	int builds[BUILD_COUNT];
 	shuffle_builds(builds);
-	int n = 0, top = reached(depth);
+	int n = 0;
 	for (int b = 0; b < BUILD_COUNT && n < NAVICUST_DRAFT; ++b) {
-		int fit[POOL_N], nfit = candidates(builds[b], top, have, nhave, fit);
-		deal(fit, nfit);
-		for (int i = 0; i < nfit; ++i) {
-			int c = fitting_color(POOL[fit[i]].program, have, nhave, w, h);
-			if (!c) continue;
-			out[n].program = POOL[fit[i]].program;
-			out[n++].color = (uint8_t)c;
-			break;
-		}
+		NaviProgram p = one_of(builds[b], reached(depth), have, nhave, w, h);
+		if (p.program) out[n++] = p;
 	}
 	/* (a guardian who gives a Soul the run has none of: SoulT+1 with it where it fits and is not held, in its build's
 	 * pick's place, else the last's, else one more) */

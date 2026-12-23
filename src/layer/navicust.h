@@ -60,6 +60,11 @@ typedef struct {
  * (navicust_adds_nothing); fewer than three where not enough fit. Without
  * a ROM as navicust_draft, colours left 0. */
 int navicust_draft_fitting(int depth, NaviProgram out[NAVICUST_DRAFT], const uint8_t *have, int nhave, int w, int h);
+/* One program found at `depth` (docs/game/navicust.md, 2), of any build: as
+ * the draft's, a tier the act has reached, in a colour that fits a `w` x
+ * `h` board beside the `nhave` variants held, and nothing they already
+ * give; program 0 where none fits, or without a ROM. */
+NaviProgram navicust_find(int depth, const uint8_t *have, int nhave, int w, int h);
 /* The shape of variant `variant` from the ROM; false without one. As it
  * stands once compressed by its code (`compressed`), the record's smaller
  * shape (issue #54); navicust_shape, as it comes. */
