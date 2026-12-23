@@ -13,6 +13,9 @@ const char *camera_holder(void);
 /* Frame a level stage between MegaMan and (x, y). 256 centres on that
  * point, zero gives BN6 back its follow camera. */
 void camera_focus(int x, int y, int weight);
+/* The picture's middle `u` right of and `v` below where world (0, 0) is
+ * in it, in 256ths of a pixel: held till camera_focus' zero */
+void camera_place(int u, int v);
 
 /* At a layer's checkpoint (its arrival, the PET's Save), MegaMan free:
  * a camera left still or on another place by a hold that was never let

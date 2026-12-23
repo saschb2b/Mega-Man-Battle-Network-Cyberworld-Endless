@@ -399,6 +399,31 @@
   "cafe_book_lines:shelves": {
    "line": 23
   },
+  "capsule_text:capsule_emblem": {
+   "header": "news with a button: a heading (an Emblem's, several of them's count) and what the button does",
+   "line": 7
+  },
+  "capsule_text:capsule_mode_does": {
+   "header": "... what each of its buttons does: the mode's by its name",
+   "line": 15
+  },
+  "capsule_text:capsule_saved_words": {
+   "header": "a run saved, and a request taken, before its title",
+   "line": 5
+  },
+  "capsule_text:capsule_song_new": {
+   "line": 10
+  },
+  "capsule_text:capsule_song_none": {
+   "line": 13
+  },
+  "capsule_text:capsule_song_off": {
+   "header": "the player: no song on, none found and where they are, and under its title at home, what is on is for the run to come",
+   "line": 12
+  },
+  "capsule_text:capsule_song_where": {
+   "line": 14
+  },
   "crew_words:crew_pull_back_words": {
    "line": 3
   },
@@ -1131,7 +1156,7 @@
    "line": 132
   },
   "jukebox_text:jukebox_next_label": {
-   "header": "on the run's pill at home, before the song's name (src/director/run_music.c)",
+   "header": "on the capsule at home, before the next run's song (src/director/run_music.c)",
    "line": 137
   },
   "jukebox_text:jukebox_now_label": {
@@ -1143,6 +1168,183 @@
   },
   "jukebox_text:jukebox_songs": {
    "line": 11
+  },
+  "keynote_words:keynote_at_home": {
+   "comment": "... on the Data Capsule, its subject as E-Mail has it (pet_text.c)",
+   "line": 58
+  },
+  "keynote_words:keynote_back_row": {
+   "comment": "The map, and who it finds",
+   "line": 18
+  },
+  "keynote_words:keynote_blue": {
+   "comment": "MegaMan's colours",
+   "line": 23
+  },
+  "keynote_words:keynote_bye": {
+   "comment": "What there is no time for",
+   "line": 40
+  },
+  "keynote_words:keynote_capsule": {
+   "comment": "One more thing: the Data Capsule",
+   "line": 44
+  },
+  "keynote_words:keynote_changes": {
+   "comment": "He is late, as ever, and he worked through the night",
+   "line": 8
+  },
+  "keynote_words:keynote_emblems": {
+   "comment": "The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems",
+   "line": 32
+  },
+  "keynote_words:keynote_everybody": {
+   "comment": "The Net Square: everybody else's MegaMan",
+   "line": 36
+  },
+  "keynote_words:keynote_feed": {
+   "comment": "The Virus Den",
+   "line": 28
+  },
+  "keynote_words:keynote_homework": {
+   "comment": "One more thing: the Data Capsule",
+   "line": 44
+  },
+  "keynote_words:keynote_lan": {
+   "comment": "One more thing: the Data Capsule",
+   "line": 44
+  },
+  "keynote_words:keynote_look_up": {
+   "comment": "One more thing: the Data Capsule",
+   "line": 44
+  },
+  "keynote_words:keynote_mailed": {
+   "comment": "---- its mail ----",
+   "line": 55
+  },
+  "keynote_words:keynote_map": {
+   "comment": "The map, and who it finds",
+   "line": 18
+  },
+  "keynote_words:keynote_megaman": {
+   "comment": "MegaMan's colours",
+   "line": 23
+  },
+  "keynote_words:keynote_more": {
+   "comment": "What there is no time for",
+   "line": 40
+  },
+  "keynote_words:keynote_morning": {
+   "comment": "He is late, as ever, and he worked through the night",
+   "header": "---- what they say, in the order of the show ----",
+   "line": 8
+  },
+  "keynote_words:keynote_new_mail": {
+   "comment": "... on the Data Capsule, its subject as E-Mail has it (pet_text.c)",
+   "line": 58
+  },
+  "keynote_words:keynote_new_pet": {
+   "comment": "He is late, as ever, and he worked through the night",
+   "line": 8
+  },
+  "keynote_words:keynote_next": {
+   "comment": "The map, and who it finds",
+   "line": 18
+  },
+  "keynote_words:keynote_one_more": {
+   "comment": "One more thing: the Data Capsule",
+   "line": 44
+  },
+  "keynote_words:keynote_pink": {
+   "comment": "MegaMan's colours",
+   "line": 23
+  },
+  "keynote_words:keynote_please": {
+   "comment": "One more thing: the Data Capsule",
+   "line": 44
+  },
+  "keynote_words:keynote_price": {
+   "comment": "One more thing: the Data Capsule",
+   "line": 44
+  },
+  "keynote_words:keynote_rings": {
+   "comment": "---- its mail ----",
+   "header": "---- its mail: the PET as it rings, MegaMan's words, the capsule's; and where it is not shown, in the Net Square ----",
+   "line": 55
+  },
+  "keynote_words:keynote_slowly": {
+   "comment": "Fast forward: an old man crosses the stage, and then he does it again",
+   "line": 13
+  },
+  "keynote_words:keynote_songs": {
+   "comment": "The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems",
+   "line": 32
+  },
+  "keynote_words:keynote_square": {
+   "comment": "The Net Square: everybody else's MegaMan",
+   "line": 36
+  },
+  "keynote_words:keynote_subject": {
+   "comment": "... on the Data Capsule, its subject as E-Mail has it (pet_text.c)",
+   "line": 58
+  },
+  "keynote_words:keynote_time": {
+   "comment": "Fast forward: an old man crosses the stage, and then he does it again",
+   "line": 13
+  },
+  "keynote_words:keynote_virus": {
+   "comment": "The Virus Den",
+   "line": 28
+  },
+  "keynote_words:keynote_walking": {
+   "comment": "Fast forward: an old man crosses the stage, and then he does it again",
+   "line": 13
+  },
+  "keynote_words:slide_capsule": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_cards": {
+   "line": 74
+  },
+  "keynote_words:slide_colours_where": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_den": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_den_where": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_emblems_where": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_fast": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_night": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_songs_where": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_square": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_square_where": {
+   "comment": "---- on the screen ----",
+   "line": 63
+  },
+  "keynote_words:slide_thing": {
+   "comment": "---- on the screen ----",
+   "line": 63
   },
   "lab_text:lab_ask_leave": {
    "header": "B at a page's own place: the question, and its two answers",
@@ -1905,10 +2107,10 @@
    "line": 49
   },
   "pet_text:bbs_posts": {
-   "line": 425
+   "line": 427
   },
   "pet_text:bbs_posts.told": {
-   "line": 457
+   "line": 459
   },
   "pet_text:codes_known": {
    "comment": "The guardians whose code MegaMan has (deleted GATE_CODE times, in any runs): how many, and into `text` (NULL: none) what the NaviCode says of them, two by name at most (three lines of twenty letters: four names pushed the end off the box).",
@@ -1916,41 +2118,45 @@
   },
   "pet_text:codes_text": {
    "comment": "The compression codes entered in any run (issue #50), three a page: the programs Dad's lab compresses before every dive (docs/game/meta/), each as the NaviCust lists it (SuprArmr, as eight letters allow), its code five and five, a line of twenty. (Not how to enter one, nor that entered again it undoes itself: BN6's own, its button named, and the mail comes only after one was entered, docs/voice/rules.md, What nobody says)",
-   "line": 404
+   "line": 406
   },
   "pet_text:cross_words": {
    "comment": "The Cross the run brought, after its folder (\" and HeatCross (fire chips +50...; Aqua attacks do 2x to it).\", or \".\"), with what it does to a Navi where that differs",
-   "line": 305
+   "line": 307
+  },
+  "pet_text:film_letter": {
+   "comment": "SciLab's, of its keynote (docs/game/keynote.md, The mail): the show begins as it is closed, so it is a page",
+   "line": 547
   },
   "pet_text:install_descriptions": {
    "line": 165
   },
   "pet_text:install_mails.subjects": {
-   "line": 574
+   "line": 582
   },
   "pet_text:lab_mail_text": {
    "comment": "Dad's mail on the Battle Lab (docs/game/battle-lab.md, How it is earned): what the lab made, where it waits and when MegaMan is there (the mail comes on a layer, and a playtester looked for a way home mid-act to reach it, session 77), then what it holds so far",
-   "line": 535
+   "line": 537
   },
   "pet_text:mail_body": {
    "comment": "A guardian's mail: Dad's face and words, then MegaMan's, the warning as he logged it (the briefing's: the tip's boxes, \"|@M \" apart), in BN6's own mail form (a face set up with FC 06 and F5 02/03, the box opened with E8 10; the map chat's F5/E8 00 drew the mail as a chat box, its banner garbled).",
-   "line": 504
+   "line": 506
   },
   "pet_text:pet_saved_text": {
    "header": "The PET's own box after its Save (no face: no character speaks of a save, docs/voice/rules.md), which the next A closes as BN6's save screen's last words are closed (pet.c)",
-   "line": 798
+   "line": 814
   },
   "pet_text:records_text": {
    "comment": "Every guardian met, in any run, with how their battles went, a line each, and whose code MegaMan holds",
-   "line": 366
+   "line": 368
   },
   "pet_text:report_text": {
    "comment": "The dive as the lab sees it: where, what waits, what was brought (the SciLab link that Comm had opened, as Dad's mail: BN6's own screen, its own music)",
-   "line": 335
+   "line": 337
   },
   "pet_text:where_text": {
    "comment": "The report's where: the layer and the act's area, or a trip back (docs/world/home/); the new length",
-   "line": 321
+   "line": 323
   },
   "pick_text:pick_text_downloads": {
    "header": "Where the browser's export went",
@@ -3292,6 +3498,15 @@
    "speaker": "MegaMan",
    "stem": "cafe_book_lines"
   },
+  "src/director/capsule_text.c": {
+   "comment": "capsule_text.h.",
+   "domain": "Other",
+   "kind": "speech",
+   "lines": 7,
+   "shows": [],
+   "speaker": "MegaMan",
+   "stem": "capsule_text"
+  },
   "src/director/crew_words.c": {
    "comment": "",
    "domain": "Other",
@@ -3397,6 +3612,18 @@
    ],
    "speaker": "MegaMan",
    "stem": "home_words"
+  },
+  "src/director/keynote_words.c": {
+   "comment": "keynote_words.h. Dad shows the new PET as a maker of phones shows its new one each autumn: he loves every bit of it, the hall loves all of it, and what he shows is really there. A box is one beat, and the joke is in what the hall does with it.",
+   "domain": "SciLab's keynote",
+   "kind": "speech",
+   "lines": 57,
+   "shows": [
+    "screenshots/ui-keynote.png",
+    "screenshots/ui-keynote-fast.png"
+   ],
+   "speaker": "Dad",
+   "stem": "keynote_words"
   },
   "src/director/lab_text.c": {
    "comment": "The Battle Lab's builder's words (lab_text.h).",
@@ -3512,7 +3739,7 @@
    "comment": "The PET's KeyItem and E-Mail screens with the run's own words (docs/game/pet.md, docs/rom/).",
    "domain": "The PET",
    "kind": "speech",
-   "lines": 79,
+   "lines": 81,
    "shows": [
     "screenshots/pet-mail.png",
     "screenshots/bbs.png",
@@ -4136,7 +4363,7 @@
     "words_per_box": 6.2
    }
   },
-  "boxes": 4863,
+  "boxes": 4943,
   "domains": {
    "Arena": {
     "files": [
@@ -4301,6 +4528,7 @@
      "src/core/rom_text.c",
      "src/director/archive_text.c",
      "src/director/cafe_book_lines.c",
+     "src/director/capsule_text.c",
      "src/director/crew_words.c",
      "src/director/den_text.c",
      "src/director/duty_words.c",
@@ -4336,9 +4564,9 @@
      "src/update/update_text.c",
      "src/world/order_looks_words.c"
     ],
-    "flagged": 146,
-    "lines": 1428,
-    "speech": 1388
+    "flagged": 147,
+    "lines": 1435,
+    "speech": 1395
    },
    "Powers": {
     "files": [
@@ -4364,6 +4592,14 @@
     "lines": 126,
     "speech": 0
    },
+   "SciLab's keynote": {
+    "files": [
+     "src/director/keynote_words.c"
+    ],
+    "flagged": 1,
+    "lines": 57,
+    "speech": 29
+   },
    "Statistics": {
     "files": [
      "src/analytics/analytics_text.c"
@@ -4386,8 +4622,8 @@
      "src/director/pet_text.c"
     ],
     "flagged": 2,
-    "lines": 104,
-    "speech": 35
+    "lines": 106,
+    "speech": 36
    },
    "The ROMs screen": {
     "files": [
@@ -4453,7 +4689,7 @@
     "speech": 11
    }
   },
-  "flagged": 247,
+  "flagged": 249,
   "flags": {
    "beats": 6,
    "box-words": 15,
@@ -4461,8 +4697,8 @@
    "colon": 66,
    "comma-space": 17,
    "line-long": 18,
-   "long-speech": 94,
-   "meta": 32,
+   "long-speech": 95,
+   "meta": 33,
    "pages": 33,
    "paren": 4,
    "prog-caps": 7,
@@ -4476,8 +4712,8 @@
    "Chaud": {
     "bangs_per_box": 0.0,
     "bn6": "Chaud",
-    "boxes": 84,
-    "dots_per_box": 0.13,
+    "boxes": 87,
+    "dots_per_box": 0.15,
     "end_ask": 0.13,
     "end_bang": 0.01,
     "end_dots": 0.05,
@@ -4495,28 +4731,28 @@
    "Dad": {
     "bangs_per_box": 0.0,
     "bn6": "Dad",
-    "boxes": 65,
-    "dots_per_box": 0.05,
-    "end_ask": 0.11,
-    "end_bang": 0.25,
-    "end_dots": 0.03,
+    "boxes": 109,
+    "dots_per_box": 0.06,
+    "end_ask": 0.1,
+    "end_bang": 0.35,
+    "end_dots": 0.02,
     "openers": [
-     "Lan",
      "It's",
+     "Lan",
+     "And",
+     "You",
      "MegaMan",
-     "Its",
-     "The",
-     "But"
+     "The"
     ],
     "stutters": "never",
-    "words_per_box": 7.0
+    "words_per_box": 5.7
    },
    "Lan": {
     "bangs_per_box": 0.07,
     "bn6": "Lan",
-    "boxes": 262,
+    "boxes": 263,
     "dots_per_box": 0.15,
-    "end_ask": 0.28,
+    "end_ask": 0.29,
     "end_bang": 0.57,
     "end_dots": 0.07,
     "openers": [
@@ -4527,15 +4763,15 @@
      "Alright",
      "Hey"
     ],
-    "stutters": "1 box in 131",
+    "stutters": "1 box in 132",
     "words_per_box": 4.4
    },
    "MegaMan": {
     "bangs_per_box": 0.03,
     "bn6": "MegaMan",
-    "boxes": 2091,
+    "boxes": 2101,
     "dots_per_box": 0.19,
-    "end_ask": 0.13,
+    "end_ask": 0.14,
     "end_bang": 0.47,
     "end_dots": 0.08,
     "openers": [
@@ -4546,13 +4782,13 @@
      "A",
      "It's"
     ],
-    "stutters": "1 box in 149",
+    "stutters": "1 box in 150",
     "words_per_box": 4.9
    },
    "Mr.Prog": {
     "bangs_per_box": 0.05,
     "bn6": "Mr.Prog",
-    "boxes": 322,
+    "boxes": 323,
     "dots_per_box": 0.05,
     "end_ask": 0.11,
     "end_bang": 0.83,
@@ -4588,7 +4824,7 @@
     "words_per_box": 5.6
    }
   },
-  "lines": 3656,
+  "lines": 3722,
   "numbers": {
    "Bass": {
     "bangs_per_box": 0.0,
@@ -4649,8 +4885,8 @@
    "Chaud": {
     "bangs_per_box": 0.0,
     "bn6": "Chaud",
-    "boxes": 84,
-    "dots_per_box": 0.13,
+    "boxes": 87,
+    "dots_per_box": 0.15,
     "end_ask": 0.13,
     "end_bang": 0.01,
     "end_dots": 0.05,
@@ -4687,29 +4923,29 @@
    "Dad": {
     "bangs_per_box": 0.0,
     "bn6": "Dad",
-    "boxes": 65,
-    "dots_per_box": 0.05,
-    "end_ask": 0.11,
-    "end_bang": 0.25,
-    "end_dots": 0.03,
+    "boxes": 109,
+    "dots_per_box": 0.06,
+    "end_ask": 0.1,
+    "end_bang": 0.35,
+    "end_dots": 0.02,
     "openers": [
-     "Lan",
      "It's",
+     "Lan",
+     "And",
+     "You",
      "MegaMan",
-     "Its",
-     "The",
-     "But"
+     "The"
     ],
     "stutters": "never",
-    "words_per_box": 7.0
+    "words_per_box": 5.7
    },
    "Dex": {
     "bangs_per_box": 0.07,
     "bn6": null,
-    "boxes": 40,
-    "dots_per_box": 0.28,
-    "end_ask": 0.3,
-    "end_bang": 0.35,
+    "boxes": 42,
+    "dots_per_box": 0.26,
+    "end_ask": 0.33,
+    "end_bang": 0.33,
     "end_dots": 0.1,
     "openers": [
      "Lan",
@@ -4719,8 +4955,8 @@
      "I",
      "...He"
     ],
-    "stutters": "never",
-    "words_per_box": 5.6
+    "stutters": "1 box in 42",
+    "words_per_box": 5.5
    },
    "ElecMan": {
     "bangs_per_box": 0.0,
@@ -4889,9 +5125,9 @@
    "Lan": {
     "bangs_per_box": 0.07,
     "bn6": "Lan",
-    "boxes": 262,
+    "boxes": 263,
     "dots_per_box": 0.15,
-    "end_ask": 0.28,
+    "end_ask": 0.29,
     "end_bang": 0.57,
     "end_dots": 0.07,
     "openers": [
@@ -4902,7 +5138,7 @@
      "Alright",
      "Hey"
     ],
-    "stutters": "1 box in 131",
+    "stutters": "1 box in 132",
     "words_per_box": 4.4
    },
    "MagnetMan": {
@@ -4927,11 +5163,11 @@
    "Mayl": {
     "bangs_per_box": 0.0,
     "bn6": null,
-    "boxes": 40,
-    "dots_per_box": 0.05,
-    "end_ask": 0.2,
-    "end_bang": 0.62,
-    "end_dots": 0.03,
+    "boxes": 42,
+    "dots_per_box": 0.07,
+    "end_ask": 0.19,
+    "end_bang": 0.64,
+    "end_dots": 0.02,
     "openers": [
      "I",
      "Let's",
@@ -4941,7 +5177,7 @@
      "Take"
     ],
     "stutters": "never",
-    "words_per_box": 5.2
+    "words_per_box": 5.1
    },
    "Meddy": {
     "bangs_per_box": 0.0,
@@ -4965,9 +5201,9 @@
    "MegaMan": {
     "bangs_per_box": 0.03,
     "bn6": "MegaMan",
-    "boxes": 2091,
+    "boxes": 2101,
     "dots_per_box": 0.19,
-    "end_ask": 0.13,
+    "end_ask": 0.14,
     "end_bang": 0.47,
     "end_dots": 0.08,
     "openers": [
@@ -4978,7 +5214,7 @@
      "A",
      "It's"
     ],
-    "stutters": "1 box in 149",
+    "stutters": "1 box in 150",
     "words_per_box": 4.9
    },
    "Mick": {
@@ -5015,10 +5251,24 @@
     "stutters": "never",
     "words_per_box": 3.5
    },
+   "Mom": {
+    "bangs_per_box": 0.0,
+    "bn6": null,
+    "boxes": 1,
+    "dots_per_box": 0.0,
+    "end_ask": 0.0,
+    "end_bang": 0.0,
+    "end_dots": 0.0,
+    "openers": [
+     "It's"
+    ],
+    "stutters": "never",
+    "words_per_box": 3.0
+   },
    "Mr.Prog": {
     "bangs_per_box": 0.05,
     "bn6": "Mr.Prog",
-    "boxes": 322,
+    "boxes": 323,
     "dots_per_box": 0.05,
     "end_ask": 0.11,
     "end_bang": 0.83,
@@ -5056,18 +5306,18 @@
    "Narration": {
     "bangs_per_box": 0.27,
     "bn6": null,
-    "boxes": 59,
-    "dots_per_box": 0.31,
+    "boxes": 60,
+    "dots_per_box": 0.3,
     "end_ask": 0.08,
     "end_bang": 0.47,
-    "end_dots": 0.14,
+    "end_dots": 0.13,
     "openers": [
      "MegaMan",
      "The",
      "...Hmm",
      "Hmm",
      "Paid",
-     "..."
+     "*"
     ],
     "stutters": "1 box in 30",
     "words_per_box": 4.0
@@ -5091,24 +5341,39 @@
     "stutters": "never",
     "words_per_box": 5.0
    },
+   "Old man": {
+    "bangs_per_box": 0.5,
+    "bn6": null,
+    "boxes": 2,
+    "dots_per_box": 1.5,
+    "end_ask": 0.0,
+    "end_bang": 0.5,
+    "end_dots": 0.5,
+    "openers": [
+     "Don't",
+     "Whoooooa"
+    ],
+    "stutters": "never",
+    "words_per_box": 2.0
+   },
    "PET": {
     "bangs_per_box": 0.0,
     "bn6": null,
-    "boxes": 6,
+    "boxes": 7,
     "dots_per_box": 0.0,
-    "end_ask": 0.17,
+    "end_ask": 0.14,
     "end_bang": 0.0,
     "end_dots": 0.0,
     "openers": [
-     "A",
      "Lan",
+     "A",
      "Our",
      "Run",
      "So",
      "Stop"
     ],
     "stutters": "never",
-    "words_per_box": 8.8
+    "words_per_box": 9.3
    },
    "Players": {
     "bangs_per_box": 0.0,
@@ -5304,27 +5569,41 @@
     "stutters": "never",
     "words_per_box": 5.7
    },
-   "Yai": {
+   "Wily": {
     "bangs_per_box": 0.0,
     "bn6": null,
-    "boxes": 28,
-    "dots_per_box": 0.0,
-    "end_ask": 0.25,
-    "end_bang": 0.64,
+    "boxes": 1,
+    "dots_per_box": 1.0,
+    "end_ask": 0.0,
+    "end_bang": 0.0,
     "end_dots": 0.0,
     "openers": [
-     "Glide",
-     "I",
-     "Good",
-     "Exactly",
-     "Glide's",
-     "Go"
+     "...Just"
     ],
     "stutters": "never",
-    "words_per_box": 4.6
+    "words_per_box": 2.0
+   },
+   "Yai": {
+    "bangs_per_box": 0.09,
+    "bn6": null,
+    "boxes": 32,
+    "dots_per_box": 0.0,
+    "end_ask": 0.25,
+    "end_bang": 0.66,
+    "end_dots": 0.0,
+    "openers": [
+     "I",
+     "Glide",
+     "Good",
+     "What",
+     "Everything",
+     "Exactly"
+    ],
+    "stutters": "never",
+    "words_per_box": 4.4
    }
   },
-  "speech": 2804
+  "speech": 2841
  },
  "version": 1,
  "conversations": [
@@ -5623,17 +5902,18 @@
   {"container":"nets_words:nets_words_due","domain":"Where the nets meet","file":"src/director/nets_words.c","id":"nets_words:nets_words_due","line":100,"lines":["nets_words:nets_words_due:0","nets_words:nets_words_due:1","nets_words:nets_words_due:2","nets_words:nets_words_due:3","nets_words:nets_words_due:4"],"speakers":["MegaMan","Lan"],"title":"MegaMan on the first family of another net a profile met","when":"MegaMan on the first family of another net a profile met: one of the older Net's (BN5's or BN4's) in a battle of ours, or one of ours in the older Net's (docs/multirom/one-net.md, One net: the telegraph), named by its family"},
   {"container":"pet_text:codes_known","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:codes_known","line":148,"lines":["pet_text:codes_known:0","pet_text:codes_known:1","pet_text:codes_known:2","pet_text:codes_known:3"],"speakers":["Screen"],"title":"The guardians whose code MegaMan has","when":"The guardians whose code MegaMan has (deleted GATE_CODE times, in any runs): how many, and into `text` (NULL: none) what the NaviCode says of them, two by name at most (three lines of twenty letters: four names pushed the end off the box)."},
   {"container":"pet_text:install_descriptions","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:install_descriptions","line":174,"lines":["pet_text:install_descriptions:0","pet_text:install_descriptions:1","pet_text:install_descriptions:2","pet_text:install_descriptions:3","pet_text:install_descriptions:4","pet_text:install_descriptions:5","pet_text:install_descriptions:6","pet_text:install_descriptions:7","pet_text:install_descriptions:8"],"speakers":["Screen"],"title":"Install descriptions","when":""},
-  {"container":"pet_text:cross_words","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:cross_words","line":312,"lines":["pet_text:cross_words:0","pet_text:cross_words:1","pet_text:cross_words:2"],"speakers":["Dad"],"title":"The Cross the run brought, after its folder","when":"The Cross the run brought, after its folder (\" and HeatCross (fire chips +50...; Aqua attacks do 2x to it).\", or \".\"), with what it does to a Navi where that differs"},
-  {"container":"pet_text:where_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:where_text","line":323,"lines":["pet_text:where_text:0","pet_text:where_text:1","pet_text:where_text:2","pet_text:where_text:3","pet_text:where_text:4"],"speakers":["Screen"],"title":"The report's where","when":"The report's where: the layer and the act's area, or a trip back (docs/world/home/); the new length"},
-  {"container":"pet_text:report_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:report_text","line":338,"lines":["pet_text:report_text:0","pet_text:report_text:1","pet_text:report_text:2","pet_text:report_text:3","pet_text:report_text:4","pet_text:report_text:5","pet_text:report_text:6","pet_text:report_text:7","pet_text:report_text:8","pet_text:report_text:9","pet_text:report_text:10","pet_text:report_text:11"],"speakers":["Screen"],"title":"The dive as the lab sees it","when":"The dive as the lab sees it: where, what waits, what was brought (the SciLab link that Comm had opened, as Dad's mail: BN6's own screen, its own music)"},
-  {"container":"pet_text:records_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:records_text","line":370,"lines":["pet_text:records_text:0","pet_text:records_text:1","pet_text:records_text:2","pet_text:records_text:3","pet_text:records_text:4","pet_text:records_text:5","pet_text:records_text:6"],"speakers":["Screen"],"title":"Records text","when":"Every guardian met, in any run, with how their battles went, a line each, and whose code MegaMan holds"},
-  {"container":"pet_text:codes_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:codes_text","line":407,"lines":["pet_text:codes_text:0"],"speakers":["Screen"],"title":"The compression codes entered in any run","when":"The compression codes entered in any run (issue #50), three a page: the programs Dad's lab compresses before every dive (docs/game/meta/), each as the NaviCust lists it (SuprArmr, as eight letters allow), its code five and five, a line of twenty. (Not how to enter one, nor that entered again it undoes itself: BN6's own, its button named, and the mail comes only after one was entered, docs/voice/rules.md, What nobody says)"},
-  {"container":"pet_text:bbs_posts","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:bbs_posts","line":428,"lines":["pet_text:bbs_posts:0","pet_text:bbs_posts:1","pet_text:bbs_posts:2","pet_text:bbs_posts:3","pet_text:bbs_posts:4","pet_text:bbs_posts:5","pet_text:bbs_posts:6","pet_text:bbs_posts:7","pet_text:bbs_posts:8","pet_text:bbs_posts:9","pet_text:bbs_posts:10","pet_text:bbs_posts:11","pet_text:bbs_posts:12","pet_text:bbs_posts:13","pet_text:bbs_posts:14","pet_text:bbs_posts:15","pet_text:bbs_posts:16","pet_text:bbs_posts:17","pet_text:bbs_posts:18"],"speakers":["Bystander","Shop Navi","HeelNavi","Mr.Prog"],"title":"Bbs posts","when":""},
-  {"container":"pet_text:bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:bbs_posts.told","line":458,"lines":["pet_text:bbs_posts.told:FOLDER_BLADE.what","pet_text:bbs_posts.told:FOLDER_STORM.what","pet_text:bbs_posts.told:FOLDER_ZCANON.what","pet_text:bbs_posts.told:FOLDER_BUSTING.what","pet_text:bbs_posts.told:FOLDER_LEAN.what","pet_text:bbs_posts.told:FOLDER_STEADY.what","pet_text:bbs_posts.told:FOLDER_NAVI.what","pet_text:bbs_posts.told:FOLDER_EMBER.what","pet_text:bbs_posts.told:FOLDER_TIDE.what","pet_text:bbs_posts.told:FOLDER_BREAKER.what"],"speakers":["Bystander"],"title":"Bbs posts: told","when":""},
-  {"container":"pet_text:mail_body","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:mail_body","line":512,"lines":["pet_text:mail_body:0"],"speakers":["Dad"],"title":"A guardian's mail","when":"A guardian's mail: Dad's face and words, then MegaMan's, the warning as he logged it (the briefing's: the tip's boxes, \"|@M \" apart), in BN6's own mail form (a face set up with FC 06 and F5 02/03, the box opened with E8 10; the map chat's F5/E8 00 drew the mail as a chat box, its banner garbled)."},
-  {"container":"pet_text:lab_mail_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:lab_mail_text","line":536,"lines":["pet_text:lab_mail_text:0"],"speakers":["PET"],"title":"Dad's mail on the Battle Lab","when":"Dad's mail on the Battle Lab (docs/game/battle-lab.md, How it is earned): what the lab made, where it waits and when MegaMan is there (the mail comes on a layer, and a playtester looked for a way home mid-act to reach it, session 77), then what it holds so far"},
-  {"container":"pet_text:install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:install_mails.subjects","line":574,"lines":["pet_text:install_mails.subjects:0","pet_text:install_mails.subjects:3","pet_text:install_mails.subjects:4","pet_text:install_mails.subjects:7","pet_text:install_mails.subjects:8","pet_text:install_mails.subjects:9"],"speakers":["Screen"],"title":"Install mails: subjects","when":""},
-  {"container":"pet_text:pet_saved_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:pet_saved_text","line":798,"lines":["pet_text:pet_saved_text:0"],"speakers":["PET"],"title":"The PET's own box after its Save","when":"The PET's own box after its Save (no face: no character speaks of a save, docs/voice/rules.md), which the next A closes as BN6's save screen's last words are closed (pet.c)"},
+  {"container":"pet_text:cross_words","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:cross_words","line":314,"lines":["pet_text:cross_words:0","pet_text:cross_words:1","pet_text:cross_words:2"],"speakers":["Dad"],"title":"The Cross the run brought, after its folder","when":"The Cross the run brought, after its folder (\" and HeatCross (fire chips +50...; Aqua attacks do 2x to it).\", or \".\"), with what it does to a Navi where that differs"},
+  {"container":"pet_text:where_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:where_text","line":325,"lines":["pet_text:where_text:0","pet_text:where_text:1","pet_text:where_text:2","pet_text:where_text:3","pet_text:where_text:4"],"speakers":["Screen"],"title":"The report's where","when":"The report's where: the layer and the act's area, or a trip back (docs/world/home/); the new length"},
+  {"container":"pet_text:report_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:report_text","line":340,"lines":["pet_text:report_text:0","pet_text:report_text:1","pet_text:report_text:2","pet_text:report_text:3","pet_text:report_text:4","pet_text:report_text:5","pet_text:report_text:6","pet_text:report_text:7","pet_text:report_text:8","pet_text:report_text:9","pet_text:report_text:10","pet_text:report_text:11"],"speakers":["Screen"],"title":"The dive as the lab sees it","when":"The dive as the lab sees it: where, what waits, what was brought (the SciLab link that Comm had opened, as Dad's mail: BN6's own screen, its own music)"},
+  {"container":"pet_text:records_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:records_text","line":372,"lines":["pet_text:records_text:0","pet_text:records_text:1","pet_text:records_text:2","pet_text:records_text:3","pet_text:records_text:4","pet_text:records_text:5","pet_text:records_text:6"],"speakers":["Screen"],"title":"Records text","when":"Every guardian met, in any run, with how their battles went, a line each, and whose code MegaMan holds"},
+  {"container":"pet_text:codes_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:codes_text","line":409,"lines":["pet_text:codes_text:0"],"speakers":["Screen"],"title":"The compression codes entered in any run","when":"The compression codes entered in any run (issue #50), three a page: the programs Dad's lab compresses before every dive (docs/game/meta/), each as the NaviCust lists it (SuprArmr, as eight letters allow), its code five and five, a line of twenty. (Not how to enter one, nor that entered again it undoes itself: BN6's own, its button named, and the mail comes only after one was entered, docs/voice/rules.md, What nobody says)"},
+  {"container":"pet_text:bbs_posts","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:bbs_posts","line":430,"lines":["pet_text:bbs_posts:0","pet_text:bbs_posts:1","pet_text:bbs_posts:2","pet_text:bbs_posts:3","pet_text:bbs_posts:4","pet_text:bbs_posts:5","pet_text:bbs_posts:6","pet_text:bbs_posts:7","pet_text:bbs_posts:8","pet_text:bbs_posts:9","pet_text:bbs_posts:10","pet_text:bbs_posts:11","pet_text:bbs_posts:12","pet_text:bbs_posts:13","pet_text:bbs_posts:14","pet_text:bbs_posts:15","pet_text:bbs_posts:16","pet_text:bbs_posts:17","pet_text:bbs_posts:18"],"speakers":["Bystander","Shop Navi","HeelNavi","Mr.Prog"],"title":"Bbs posts","when":""},
+  {"container":"pet_text:bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:bbs_posts.told","line":460,"lines":["pet_text:bbs_posts.told:FOLDER_BLADE.what","pet_text:bbs_posts.told:FOLDER_STORM.what","pet_text:bbs_posts.told:FOLDER_ZCANON.what","pet_text:bbs_posts.told:FOLDER_BUSTING.what","pet_text:bbs_posts.told:FOLDER_LEAN.what","pet_text:bbs_posts.told:FOLDER_STEADY.what","pet_text:bbs_posts.told:FOLDER_NAVI.what","pet_text:bbs_posts.told:FOLDER_EMBER.what","pet_text:bbs_posts.told:FOLDER_TIDE.what","pet_text:bbs_posts.told:FOLDER_BREAKER.what"],"speakers":["Bystander"],"title":"Bbs posts: told","when":""},
+  {"container":"pet_text:mail_body","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:mail_body","line":514,"lines":["pet_text:mail_body:0"],"speakers":["Dad"],"title":"A guardian's mail","when":"A guardian's mail: Dad's face and words, then MegaMan's, the warning as he logged it (the briefing's: the tip's boxes, \"|@M \" apart), in BN6's own mail form (a face set up with FC 06 and F5 02/03, the box opened with E8 10; the map chat's F5/E8 00 drew the mail as a chat box, its banner garbled)."},
+  {"container":"pet_text:lab_mail_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:lab_mail_text","line":538,"lines":["pet_text:lab_mail_text:0"],"speakers":["PET"],"title":"Dad's mail on the Battle Lab","when":"Dad's mail on the Battle Lab (docs/game/battle-lab.md, How it is earned): what the lab made, where it waits and when MegaMan is there (the mail comes on a layer, and a playtester looked for a way home mid-act to reach it, session 77), then what it holds so far"},
+  {"container":"pet_text:film_letter","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:film_letter","line":547,"lines":["pet_text:film_letter:0"],"speakers":["PET"],"title":"SciLab's, of its keynote","when":"SciLab's, of its keynote (docs/game/keynote.md, The mail): the show begins as it is closed, so it is a page"},
+  {"container":"pet_text:install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:install_mails.subjects","line":582,"lines":["pet_text:install_mails.subjects:0","pet_text:install_mails.subjects:3","pet_text:install_mails.subjects:4","pet_text:install_mails.subjects:7","pet_text:install_mails.subjects:8","pet_text:install_mails.subjects:9","pet_text:install_mails.subjects:10"],"speakers":["Screen"],"title":"Install mails: subjects","when":""},
+  {"container":"pet_text:pet_saved_text","domain":"The PET","file":"src/director/pet_text.c","id":"pet_text:pet_saved_text","line":814,"lines":["pet_text:pet_saved_text:0"],"speakers":["PET"],"title":"The PET's own box after its Save","when":"The PET's own box after its Save (no face: no character speaks of a save, docs/voice/rules.md), which the next A closes as BN6's save screen's last words are closed (pet.c)"},
   {"container":"xchips_text:xchips_text_card.lines","domain":"The PET","file":"src/core/xchips_text.c","id":"xchips_text:xchips_text_card.lines","line":12,"lines":["xchips_text:xchips_text_card.lines:0.0","xchips_text:xchips_text_card.lines:0.2","xchips_text:xchips_text_card.lines:1.0","xchips_text:xchips_text_card.lines:1.2","xchips_text:xchips_text_card.lines:2.0","xchips_text:xchips_text_card.lines:2.1","xchips_text:xchips_text_card.lines:2.2","xchips_text:xchips_text_card.lines:3.0","xchips_text:xchips_text_card.lines:3.1","xchips_text:xchips_text_card.lines:3.2","xchips_text:xchips_text_card.lines:4.0","xchips_text:xchips_text_card.lines:4.1","xchips_text:xchips_text_card.lines:4.2"],"speakers":["Screen"],"title":"Xchips text card: lines","when":""},
   {"container":"xchips_text:xchips_text_desc","domain":"The PET","file":"src/core/xchips_text.c","id":"xchips_text:xchips_text_desc","line":25,"lines":["xchips_text:xchips_text_desc:1"],"speakers":["Screen"],"title":"Xchips text desc: its description, three lines as the folder's box shows them","when":"Its description, three lines as the folder's box shows them (nine letters at most, as BN6's own)"},
   {"container":"xchips_text:bn6_dark_desc","domain":"The PET","file":"src/core/xchips_text.c","id":"xchips_text:bn6_dark_desc","line":31,"lines":["xchips_text:bn6_dark_desc:0.0","xchips_text:bn6_dark_desc:0.1","xchips_text:bn6_dark_desc:1.0","xchips_text:bn6_dark_desc:2.0","xchips_text:bn6_dark_desc:2.1","xchips_text:bn6_dark_desc:3.0","xchips_text:bn6_dark_desc:3.1","xchips_text:bn6_dark_desc:4.0","xchips_text:bn6_dark_desc:4.1"],"speakers":["Screen"],"title":"BN6's own DarkChips","when":"BN6's own DarkChips (286-290, BN5's names) where BN5's ROM is not read: BN6 keeps no description for them (its archive's entries are three empty lines), so ours, nine letters a line as BN6's are (docs/game/meta/bn6-darkchips.md: each power takes a BugFrag, and without one the chip is its base chip). With BN5's ROM read, BN5's own descriptions are shown instead (chips.c)."},
@@ -5944,6 +6224,13 @@
   {"container":"battler_words:ta_battler_after","domain":"Other","file":"src/layer/battler_words.c","id":"battler_words:ta_battler_after","line":152,"lines":["battler_words:ta_battler_after:0","battler_words:ta_battler_after:1"],"speakers":["Mr.Prog"],"title":"Battler after","when":""},
   {"container":"cafe_book_lines:shelves","domain":"Other","file":"src/director/cafe_book_lines.c","id":"cafe_book_lines:shelves","line":24,"lines":["cafe_book_lines:shelves:0.label","cafe_book_lines:shelves:0.set.0.0","cafe_book_lines:shelves:0.set.0.1.0","cafe_book_lines:shelves:0.set.0.1.1","cafe_book_lines:shelves:0.set.0.1.2","cafe_book_lines:shelves:0.set.0.2.0","cafe_book_lines:shelves:0.set.0.2.1","cafe_book_lines:shelves:0.set.0.2.2","cafe_book_lines:shelves:0.set.1.0","cafe_book_lines:shelves:0.set.1.1.0","cafe_book_lines:shelves:0.set.1.1.1","cafe_book_lines:shelves:0.set.1.1.2","cafe_book_lines:shelves:0.set.1.2.0","cafe_book_lines:shelves:0.set.1.2.1","cafe_book_lines:shelves:0.set.1.2.2","cafe_book_lines:shelves:0.set.2.0","cafe_book_lines:shelves:0.set.2.1.0","cafe_book_lines:shelves:0.set.2.1.1","cafe_book_lines:shelves:0.set.2.1.2","cafe_book_lines:shelves:0.set.2.2.0","cafe_book_lines:shelves:0.set.2.2.1","cafe_book_lines:shelves:0.set.2.2.2","cafe_book_lines:shelves:1.label","cafe_book_lines:shelves:1.set.0.1.0","cafe_book_lines:shelves:1.set.0.1.1","cafe_book_lines:shelves:1.set.0.1.2","cafe_book_lines:shelves:1.set.0.2.0","cafe_book_lines:shelves:1.set.0.2.1","cafe_book_lines:shelves:1.set.0.2.2","cafe_book_lines:shelves:1.set.1.0","cafe_book_lines:shelves:1.set.1.1.0","cafe_book_lines:shelves:1.set.1.1.1","cafe_book_lines:shelves:1.set.1.1.2","cafe_book_lines:shelves:1.set.1.2.0","cafe_book_lines:shelves:1.set.1.2.1","cafe_book_lines:shelves:1.set.1.2.2","cafe_book_lines:shelves:1.set.2.0","cafe_book_lines:shelves:1.set.2.1.0","cafe_book_lines:shelves:1.set.2.1.1","cafe_book_lines:shelves:1.set.2.1.2","cafe_book_lines:shelves:1.set.2.2.0","cafe_book_lines:shelves:1.set.2.2.1","cafe_book_lines:shelves:1.set.2.2.2","cafe_book_lines:shelves:2.label","cafe_book_lines:shelves:2.set.0.0","cafe_book_lines:shelves:2.set.0.1.0","cafe_book_lines:shelves:2.set.0.1.1","cafe_book_lines:shelves:2.set.0.1.2","cafe_book_lines:shelves:2.set.0.2.0","cafe_book_lines:shelves:2.set.0.2.1","cafe_book_lines:shelves:2.set.0.2.2","cafe_book_lines:shelves:2.set.1.0","cafe_book_lines:shelves:2.set.1.1.0","cafe_book_lines:shelves:2.set.1.2.0","cafe_book_lines:shelves:2.set.1.2.1","cafe_book_lines:shelves:2.set.1.2.2","cafe_book_lines:shelves:2.set.2.0","cafe_book_lines:shelves:2.set.2.1.0","cafe_book_lines:shelves:2.set.2.1.1","cafe_book_lines:shelves:2.set.2.1.2","cafe_book_lines:shelves:2.set.2.2.0","cafe_book_lines:shelves:2.set.2.2.1","cafe_book_lines:shelves:2.set.2.2.2","cafe_book_lines:shelves:3.label","cafe_book_lines:shelves:3.set.0.0","cafe_book_lines:shelves:3.set.0.1.0","cafe_book_lines:shelves:3.set.0.1.1","cafe_book_lines:shelves:3.set.0.1.2","cafe_book_lines:shelves:3.set.0.2.0","cafe_book_lines:shelves:3.set.0.2.1","cafe_book_lines:shelves:3.set.0.2.2","cafe_book_lines:shelves:3.set.1.0","cafe_book_lines:shelves:3.set.1.1.0","cafe_book_lines:shelves:3.set.1.1.1","cafe_book_lines:shelves:3.set.1.1.2","cafe_book_lines:shelves:3.set.1.2.0","cafe_book_lines:shelves:3.set.1.2.1","cafe_book_lines:shelves:3.set.1.2.2","cafe_book_lines:shelves:3.set.2.0","cafe_book_lines:shelves:3.set.2.1.0","cafe_book_lines:shelves:3.set.2.1.1","cafe_book_lines:shelves:3.set.2.1.2","cafe_book_lines:shelves:3.set.2.2.0","cafe_book_lines:shelves:3.set.2.2.1"],"speakers":["MegaMan","Mr.Prog","Narration","Roll","Lan","Dex","GutsMan","Glide","Yai","Tab","Mick","Mayl"],"title":"Shelves","when":""},
   {"container":"cafe_book_lines:album","domain":"Other","file":"src/director/cafe_book_lines.c","id":"cafe_book_lines:album","line":98,"lines":["cafe_book_lines:album:0","cafe_book_lines:album:1","cafe_book_lines:album:2","cafe_book_lines:album:3","cafe_book_lines:album:4"],"speakers":["MegaMan","Lan"],"title":"The last page in Dear Reader changes with Lan's actual visit","when":"The last page in Dear Reader changes with Lan's actual visit. Keep even the first photo true if he only met Mayl."},
+  {"container":"capsule_text:capsule_saved_words","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_saved_words","line":5,"lines":["capsule_text:capsule_saved_words:0"],"speakers":["MegaMan"],"title":"A run saved, and a request taken, before its title","when":"a run saved, and a request taken, before its title"},
+  {"container":"capsule_text:capsule_emblem","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_emblem","line":7,"lines":["capsule_text:capsule_emblem:0"],"speakers":["Mr.Prog"],"title":"News with a button","when":"news with a button: a heading (an Emblem's, several of them's count) and what the button does"},
+  {"container":"capsule_text:capsule_song_new","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_song_new","line":10,"lines":["capsule_text:capsule_song_new:0"],"speakers":["Mr.Prog"],"title":"Capsule song new","when":""},
+  {"container":"capsule_text:capsule_song_off","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_song_off","line":12,"lines":["capsule_text:capsule_song_off:0"],"speakers":["MegaMan"],"title":"The player","when":"the player: no song on, none found and where they are, and under its title at home, what is on is for the run to come"},
+  {"container":"capsule_text:capsule_song_none","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_song_none","line":13,"lines":["capsule_text:capsule_song_none:0"],"speakers":["MegaMan"],"title":"Capsule song none","when":""},
+  {"container":"capsule_text:capsule_song_where","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_song_where","line":14,"lines":["capsule_text:capsule_song_where:0"],"speakers":["Mr.Prog"],"title":"Capsule song where","when":""},
+  {"container":"capsule_text:capsule_mode_does","domain":"Other","file":"src/director/capsule_text.c","id":"capsule_text:capsule_mode_does","line":15,"lines":["capsule_text:capsule_mode_does:1"],"speakers":["Mr.Prog"],"title":"Capsule mode does","when":"... what each of its buttons does: the mode's by its name"},
   {"container":"crew_words:crew_pull_back_words","domain":"Other","file":"src/director/crew_words.c","id":"crew_words:crew_pull_back_words","line":3,"lines":["crew_words:crew_pull_back_words:0"],"speakers":["MegaMan"],"title":"Crew pull back words","when":""},
   {"container":"crew_words:crew_pull_gave_words","domain":"Other","file":"src/director/crew_words.c","id":"crew_words:crew_pull_gave_words","line":5,"lines":["crew_words:crew_pull_gave_words:0"],"speakers":["MegaMan"],"title":"Crew pull gave words","when":""},
   {"container":"den_text:games","domain":"Other","file":"src/director/den_text.c","id":"den_text:games","line":13,"lines":["den_text:games:0.name","den_text:games:0.goal","den_text:games:1.name","den_text:games:1.goal","den_text:games:2.name","den_text:games:2.goal","den_text:games:3.name","den_text:games:3.goal","den_text:games:3.place","den_text:games:4.name","den_text:games:4.goal","den_text:games:4.place","den_text:games:5.name","den_text:games:5.goal","den_text:games:5.place","den_text:games:6.name","den_text:games:6.goal","den_text:games:6.place","den_text:games:7.name","den_text:games:7.goal","den_text:games:7.place"],"speakers":["MegaMan","Mr.Prog"],"title":"Order is also the saved keepsake bit","when":"Order is also the saved keepsake bit. New hosts follow the existing ones."},
@@ -6066,7 +6353,7 @@
   {"container":"jukebox_text:jukebox_kind_names","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_kind_names","line":130,"lines":["jukebox_text:jukebox_kind_names:1"],"speakers":["MegaMan"],"title":"The sections' names, and each game's short name on its cartridge","when":"the sections' names, and each game's short name on its cartridge"},
   {"container":"jukebox_text:jukebox_mode_names","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_mode_names","line":132,"lines":["jukebox_text:jukebox_mode_names:1"],"speakers":["MegaMan"],"title":"The play modes' names","when":"the play modes' names (jukebox.h's JukeMode order)"},
   {"container":"jukebox_text:jukebox_now_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_now_label","line":135,"lines":["jukebox_text:jukebox_now_label:0"],"speakers":["MegaMan"],"title":"Jukebox now label","when":""},
-  {"container":"jukebox_text:jukebox_next_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_next_label","line":137,"lines":["jukebox_text:jukebox_next_label:0"],"speakers":["MegaMan"],"title":"On the run's pill at home, before the song's name","when":"on the run's pill at home, before the song's name (src/director/run_music.c)"},
+  {"container":"jukebox_text:jukebox_next_label","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_next_label","line":137,"lines":["jukebox_text:jukebox_next_label:0"],"speakers":["MegaMan"],"title":"On the capsule at home, before the next run's song","when":"on the capsule at home, before the next run's song (src/director/run_music.c)"},
   {"container":"jukebox_text:jukebox_empty","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_empty","line":138,"lines":["jukebox_text:jukebox_empty:0"],"speakers":["MegaMan"],"title":"Jukebox empty","when":""},
   {"container":"jukebox_text:jukebox_find","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_find","line":139,"lines":["jukebox_text:jukebox_find:0","jukebox_text:jukebox_find:1","jukebox_text:jukebox_find:2"],"speakers":["MegaMan"],"title":"Jukebox find","when":""},
   {"container":"jukebox_text:jukebox_number_words","domain":"Other","file":"src/jukebox/jukebox_text.c","id":"jukebox_text:jukebox_number_words","line":141,"lines":["jukebox_text:jukebox_number_words:0"],"speakers":["MegaMan"],"title":"Jukebox number words","when":"\"No. 13\" as the card shows a song's number"},
@@ -6252,7 +6539,51 @@
   {"container":"options_text:options_blend_note","domain":"Options","file":"src/core/options_text.c","id":"options_text:options_blend_note","line":263,"lines":["options_text:options_blend_note:0"],"speakers":["Screen"],"title":"Options blend note","when":""},
   {"container":"options_text:options_lcd3x_note","domain":"Options","file":"src/core/options_text.c","id":"options_text:options_lcd3x_note","line":272,"lines":["options_text:options_lcd3x_note:0"],"speakers":["Screen"],"title":"Options lcd3x note","when":""},
   {"container":"options_text:options_voxel_note","domain":"Options","file":"src/core/options_text.c","id":"options_text:options_voxel_note","line":280,"lines":["options_text:options_voxel_note:0","options_text:options_voxel_note:1"],"speakers":["Screen"],"title":"Options voxel note","when":""},
-  {"container":"options_text:options_fullscreen_note","domain":"Options","file":"src/core/options_text.c","id":"options_text:options_fullscreen_note","line":294,"lines":["options_text:options_fullscreen_note:0"],"speakers":["Screen"],"title":"Options fullscreen note","when":""}
+  {"container":"options_text:options_fullscreen_note","domain":"Options","file":"src/core/options_text.c","id":"options_text:options_fullscreen_note","line":294,"lines":["options_text:options_fullscreen_note:0"],"speakers":["Screen"],"title":"Options fullscreen note","when":""},
+  {"container":"keynote_words:keynote_morning","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_morning","line":8,"lines":["keynote_words:keynote_morning:0"],"speakers":["Dad","Mom"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
+  {"container":"keynote_words:keynote_changes","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_changes","line":9,"lines":["keynote_words:keynote_changes:0"],"speakers":["Dad"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
+  {"container":"keynote_words:keynote_new_pet","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_new_pet","line":10,"lines":["keynote_words:keynote_new_pet:0"],"speakers":["Dad","Chaud"],"title":"He is late, as ever, and he worked through the night","when":"He is late, as ever, and he worked through the night"},
+  {"container":"keynote_words:keynote_walking","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_walking","line":13,"lines":["keynote_words:keynote_walking:0"],"speakers":["Dad"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
+  {"container":"keynote_words:keynote_slowly","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_slowly","line":14,"lines":["keynote_words:keynote_slowly:0"],"speakers":["Old man"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
+  {"container":"keynote_words:keynote_time","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_time","line":15,"lines":["keynote_words:keynote_time:0"],"speakers":["Dad","Old man"],"title":"Fast forward","when":"Fast forward: an old man crosses the stage, and then he does it again"},
+  {"container":"keynote_words:keynote_next","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_next","line":18,"lines":["keynote_words:keynote_next:0"],"speakers":["Dad"],"title":"The map, and who it finds","when":"The map, and who it finds"},
+  {"container":"keynote_words:keynote_map","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_map","line":19,"lines":["keynote_words:keynote_map:0"],"speakers":["Dad","Mr.Prog"],"title":"The map, and who it finds","when":"The map, and who it finds"},
+  {"container":"keynote_words:keynote_back_row","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_back_row","line":20,"lines":["keynote_words:keynote_back_row:0"],"speakers":["Wily"],"title":"The map, and who it finds","when":"The map, and who it finds"},
+  {"container":"keynote_words:keynote_megaman","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_megaman","line":23,"lines":["keynote_words:keynote_megaman:0"],"speakers":["Dad"],"title":"MegaMan's colours","when":"MegaMan's colours"},
+  {"container":"keynote_words:keynote_blue","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_blue","line":24,"lines":["keynote_words:keynote_blue:0"],"speakers":["MegaMan","Dad"],"title":"MegaMan's colours","when":"MegaMan's colours"},
+  {"container":"keynote_words:keynote_pink","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_pink","line":25,"lines":["keynote_words:keynote_pink:0"],"speakers":["MegaMan","Mayl"],"title":"MegaMan's colours","when":"MegaMan's colours"},
+  {"container":"keynote_words:keynote_virus","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_virus","line":28,"lines":["keynote_words:keynote_virus:0"],"speakers":["Dex","Dad"],"title":"The Virus Den","when":"The Virus Den"},
+  {"container":"keynote_words:keynote_feed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_feed","line":29,"lines":["keynote_words:keynote_feed:0"],"speakers":["Dad","Mayl"],"title":"The Virus Den","when":"The Virus Den"},
+  {"container":"keynote_words:keynote_songs","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_songs","line":32,"lines":["keynote_words:keynote_songs:0"],"speakers":["Dad","Chaud"],"title":"The Jukebox","when":"The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems"},
+  {"container":"keynote_words:keynote_emblems","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_emblems","line":33,"lines":["keynote_words:keynote_emblems:0"],"speakers":["Dad","Yai"],"title":"The Jukebox","when":"The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems"},
+  {"container":"keynote_words:keynote_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_square","line":36,"lines":["keynote_words:keynote_square:0"],"speakers":["Dad"],"title":"The Net Square","when":"The Net Square: everybody else's MegaMan"},
+  {"container":"keynote_words:keynote_everybody","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_everybody","line":37,"lines":["keynote_words:keynote_everybody:0"],"speakers":["MegaMan"],"title":"The Net Square","when":"The Net Square: everybody else's MegaMan"},
+  {"container":"keynote_words:keynote_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_more","line":40,"lines":["keynote_words:keynote_more:0"],"speakers":["Dad"],"title":"What there is no time for","when":"What there is no time for"},
+  {"container":"keynote_words:keynote_bye","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_bye","line":41,"lines":["keynote_words:keynote_bye:0"],"speakers":["Dad"],"title":"What there is no time for","when":"What there is no time for"},
+  {"container":"keynote_words:keynote_one_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_one_more","line":44,"lines":["keynote_words:keynote_one_more:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_look_up","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_look_up","line":45,"lines":["keynote_words:keynote_look_up:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_capsule","line":46,"lines":["keynote_words:keynote_capsule:0"],"speakers":["MegaMan","Dad","Chaud"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_price","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_price","line":47,"lines":["keynote_words:keynote_price:0"],"speakers":["Dad","Yai"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_please","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_please","line":48,"lines":["keynote_words:keynote_please:0"],"speakers":["MegaMan","Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_homework","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_homework","line":49,"lines":["keynote_words:keynote_homework:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_lan","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_lan","line":49,"lines":["keynote_words:keynote_lan:0"],"speakers":["Dad"],"title":"One more thing","when":"One more thing: the Data Capsule"},
+  {"container":"keynote_words:keynote_rings","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_rings","line":55,"lines":["keynote_words:keynote_rings:0"],"speakers":["Narration"],"title":"Keynote rings: its mail","when":"---- its mail ----"},
+  {"container":"keynote_words:keynote_mailed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_mailed","line":56,"lines":["keynote_words:keynote_mailed:0"],"speakers":["MegaMan","Lan"],"title":"Keynote mailed: its mail","when":"---- its mail ----"},
+  {"container":"keynote_words:keynote_new_mail","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_new_mail","line":58,"lines":["keynote_words:keynote_new_mail:0"],"speakers":["Screen"],"title":"Keynote new mail","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
+  {"container":"keynote_words:keynote_subject","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_subject","line":58,"lines":["keynote_words:keynote_subject:0"],"speakers":["Screen"],"title":"Keynote subject","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
+  {"container":"keynote_words:keynote_at_home","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:keynote_at_home","line":59,"lines":["keynote_words:keynote_at_home:0"],"speakers":["Screen"],"title":"Keynote at home","when":"... on the Data Capsule, its subject as E-Mail has it (pet_text.c)"},
+  {"container":"keynote_words:slide_fast","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_fast","line":64,"lines":["keynote_words:slide_fast:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_colours_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_colours_where","line":65,"lines":["keynote_words:slide_colours_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_den","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_den","line":66,"lines":["keynote_words:slide_den:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_den_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_den_where","line":66,"lines":["keynote_words:slide_den_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_songs_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_songs_where","line":67,"lines":["keynote_words:slide_songs_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_emblems_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_emblems_where","line":68,"lines":["keynote_words:slide_emblems_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_square","line":69,"lines":["keynote_words:slide_square:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_square_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_square_where","line":69,"lines":["keynote_words:slide_square_where:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_night","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_night","line":70,"lines":["keynote_words:slide_night:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_thing","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_thing","line":70,"lines":["keynote_words:slide_thing:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_capsule","line":71,"lines":["keynote_words:slide_capsule:0"],"speakers":["Screen"],"title":"On the screen","when":"---- on the screen ----"},
+  {"container":"keynote_words:slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","id":"keynote_words:slide_cards","line":75,"lines":["keynote_words:slide_cards:0.0","keynote_words:slide_cards:0.1","keynote_words:slide_cards:1.0","keynote_words:slide_cards:1.1","keynote_words:slide_cards:2.0","keynote_words:slide_cards:2.1","keynote_words:slide_cards:3.0","keynote_words:slide_cards:3.1","keynote_words:slide_cards:4.0","keynote_words:slide_cards:4.1","keynote_words:slide_cards:5.0","keynote_words:slide_cards:5.1","keynote_words:slide_cards:6.0","keynote_words:slide_cards:6.1"],"speakers":["Screen"],"title":"Slide cards","when":""}
  ],
  "sweep": [
   {"group":"home","id":"town_lines:central_folk:12.5","ids":["town_lines:central_folk:12.5"],"live":["town_lines:central_folk:12.5"],"status":"cut","text":"Ack! I'm late for the Academy's NetBattle club!|Everyone's hunting for Program Advances!|**Three chips in the right order make a new one!**","why":"3: a bystander explains Program Advances; the gossip stays"},
@@ -6915,6 +7246,13 @@
   {"boxes":[{"pages":[["A picture of class","6-1..."]],"speaker":"MegaMan","text":"A picture of class 6-1..."},{"pages":[["Mick blinked!"]],"speaker":"MegaMan","text":"Mick blinked!"},{"pages":[["No,he's winking!"]],"speaker":"Lan","text":"No,he's winking!"},{"pages":[["With both eyes?"]],"speaker":"MegaMan","text":"With both eyes?"}],"container":"album","domain":"Other","file":"src/director/cafe_book_lines.c","flags":[],"id":"cafe_book_lines:album:2","kind":"speech","line":102,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"A picture of class 6-1...|@M Mick blinked!|@L No,he's winking!|@M With both eyes?","text_hash":"ca4e5e21c2d7"},
   {"boxes":[{"pages":[["The gang at","AsterLand..."]],"speaker":"MegaMan","text":"The gang at AsterLand..."},{"pages":[["Where's Tab?"]],"speaker":"MegaMan","text":"Where's Tab?"},{"pages":[["He's in the window!"]],"speaker":"Lan","text":"He's in the window!"},{"pages":[["Oh! He's taking the","picture!"]],"speaker":"MegaMan","text":"Oh! He's taking the picture!"}],"container":"album","domain":"Other","file":"src/director/cafe_book_lines.c","flags":[],"id":"cafe_book_lines:album:3","kind":"speech","line":104,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"The gang at AsterLand...|@M Where's Tab?|@L He's in the window!|@M Oh! He's taking the picture!","text_hash":"521f6de713e0"},
   {"boxes":[{"pages":[["Mayl and Lan by the","blue bird..."]],"speaker":"MegaMan","text":"Mayl and Lan by the blue bird..."},{"pages":[["Lan,how many times","did you take this?"]],"speaker":"MegaMan","text":"Lan,how many times did you take this?"},{"pages":[["Her eyes kept","closing!"]],"speaker":"Lan","text":"Her eyes kept closing!"},{"pages":[["Those are YOUR eyes!"]],"speaker":"MegaMan","text":"Those are YOUR eyes!"}],"container":"album","domain":"Other","file":"src/director/cafe_book_lines.c","flags":[],"id":"cafe_book_lines:album:4","kind":"speech","line":105,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"Mayl and Lan by the blue bird...|@M Lan,how many times did you take this?|@L Her eyes kept closing!|@M Those are YOUR eyes!","text_hash":"9c33af88790e"},
+  {"boxes":[{"flags":[{"at":"saved","code":"meta"}],"pages":[["Run saved"]],"speaker":"MegaMan","text":"Run saved"}],"container":"capsule_saved_words","domain":"Other","file":"src/director/capsule_text.c","flags":["meta"],"fragment":true,"id":"capsule_text:capsule_saved_words:0","kind":"speech","line":5,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Run saved","text_hash":"19a3042aefdf"},
+  {"boxes":[{"pages":[["NEW EMBLEM"]],"speaker":"Mr.Prog","text":"NEW EMBLEM"}],"container":"capsule_emblem","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_emblem:0","kind":"speech","line":7,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEW EMBLEM","text_hash":"2d7069b364d4"},
+  {"boxes":[{"pages":[["NEW SONG"]],"speaker":"Mr.Prog","text":"NEW SONG"}],"container":"capsule_song_new","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_song_new:0","kind":"speech","line":10,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"NEW SONG","text_hash":"39cef4dce6b9"},
+  {"boxes":[{"pages":[["Layer's own"]],"speaker":"MegaMan","text":"Layer's own"}],"container":"capsule_song_off","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_song_off:0","kind":"speech","line":12,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Layer's own","text_hash":"79899ade0017"},
+  {"boxes":[{"pages":[["No songs yet"]],"speaker":"MegaMan","text":"No songs yet"}],"container":"capsule_song_none","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_song_none:0","kind":"speech","line":13,"speaker":"MegaMan","speakers":["MegaMan"],"text":"No songs yet","text_hash":"70cd5c188453"},
+  {"boxes":[{"pages":[["IN MYSTERY DATA"]],"speaker":"Mr.Prog","text":"IN MYSTERY DATA"}],"container":"capsule_song_where","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_song_where:0","kind":"speech","line":14,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"IN MYSTERY DATA","text_hash":"9ca91a1f2f03"},
+  {"boxes":[{"pages":[["IN ORDER"]],"speaker":"Mr.Prog","text":"IN ORDER"}],"container":"capsule_mode_does","domain":"Other","file":"src/director/capsule_text.c","flags":[],"fragment":true,"id":"capsule_text:capsule_mode_does:1","kind":"speech","line":15,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"IN ORDER","text_hash":"e0832f5fa57f"},
   {"boxes":[{"pages":[["Phew... The crew","pulled us back!"]],"speaker":"MegaMan","text":"Phew... The crew pulled us back!"}],"container":"crew_pull_back_words","domain":"Other","file":"src/director/crew_words.c","flags":[],"id":"crew_words:crew_pull_back_words:0","kind":"speech","line":3,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Phew... The crew pulled us back!","text_hash":"41dac9839adf"},
   {"boxes":[{"pages":[["Lan,we shared our","HP. They're back!"]],"speaker":"MegaMan","text":"Lan,we shared our HP. They're back!"}],"container":"crew_pull_gave_words","domain":"Other","file":"src/director/crew_words.c","flags":[],"id":"crew_words:crew_pull_gave_words:0","kind":"speech","line":5,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Lan,we shared our HP. They're back!","text_hash":"e9046272b47d"},
   {"boxes":[{"pages":[["That bug's gone now.","But something","stays..."]],"speaker":"MegaMan","text":"That bug's gone now. But something stays..."},{"pages":[["My max HP fell by","{lost},for this whole","dive."]],"speaker":"MegaMan","text":"My max HP fell by {lost},for this whole dive."}],"container":"dark_price_words","domain":"DarkChips","file":"src/director/dark_words.c","flags":[],"id":"dark_words:dark_price_words:0","kind":"speech","line":12,"placeholders":[{"name":"lost","spec":"%d"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M That bug's gone now. But something stays...|@M My max HP fell by {lost},for this whole dive.","text_hash":"5be4e0a97fc3"},
@@ -7536,6 +7874,63 @@
   {"boxes":[{"pages":[["A WWW-ID"]],"speaker":"Mr.Prog","text":"A WWW-ID"}],"container":"home_courier_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"fragment":true,"id":"home_words:home_courier_words:1","kind":"speech","line":170,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"A WWW-ID","text_hash":"74d37e848e02"},
   {"boxes":[{"pages":[["ASTERLAND HAS"]],"speaker":"Mr.Prog","text":"ASTERLAND HAS "}],"container":"home_courier_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"fragment":true,"id":"home_words:home_courier_words:2","kind":"speech","line":172,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"ASTERLAND HAS ","text_hash":"a01238ddce70"},
   {"boxes":[{"pages":[["Brrr! Glad I wore my","thermo shorts!"]],"speaker":"Lan","text":"Brrr! Glad I wore my thermo shorts!"},{"pages":[["What about your","knees,Lan?"]],"speaker":"MegaMan","text":"What about your knees,Lan?"}],"container":"home_snow_words","domain":"Lan's HP and the gate","file":"src/director/home_words.c","flags":[],"id":"home_words:home_snow_words:0","kind":"speech","line":179,"speaker":"Lan","speakers":["Lan","MegaMan"],"text":"@L Brrr! Glad I wore my thermo shorts!|@M What about your knees,Lan?","text_hash":"239d7e647d03"},
+  {"boxes":[{"pages":[["Sorry! I'm late!"]],"speaker":"Dad","text":"Sorry! I'm late!"},{"pages":[["Good morning!"]],"speaker":"Dad","text":"Good morning!"},{"pages":[["...It is","morning,right?"]],"speaker":"Dad","text":"...It is morning,right?"},{"pages":[["It's evening,dear."]],"speaker":"Mom","text":"It's evening,dear."},{"pages":[["Good evening!"]],"speaker":"Dad","text":"Good evening!"}],"container":"keynote_morning","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_morning:0","kind":"speech","line":8,"speaker":"Dad","speakers":["Dad","Mom"],"text":"@D Sorry! I'm late!|@D Good morning!|@D ...It is morning,right?|@O It's evening,dear.|@D Good evening!","text_hash":"e12063375e00"},
+  {"boxes":[{"pages":[["Today changes","everything!"]],"speaker":"Dad","text":"Today changes everything!"},{"pages":[["Again."]],"speaker":"Dad","text":"Again."}],"container":"keynote_changes","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_changes:0","kind":"speech","line":9,"speaker":"Dad","speakers":["Dad"],"text":"@D Today changes everything!|@D Again.","text_hash":"cf5c7aed7e28"},
+  {"boxes":[{"pages":[["This is PET 27!"]],"speaker":"Dad","text":"This is PET 27!"},{"pages":[["...It looks like PET","26."]],"speaker":"Chaud","text":"...It looks like PET 26."},{"pages":[["It's bluer!"]],"speaker":"Dad","text":"It's bluer!"}],"container":"keynote_new_pet","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_new_pet:0","kind":"speech","line":10,"speaker":"Dad","speakers":["Dad","Chaud"],"text":"@D This is PET 27!|@C ...It looks like PET 26.|@D It's bluer!","text_hash":"6e05f82b82ca"},
+  {"boxes":[{"pages":[["You said walking","takes time."]],"speaker":"Dad","text":"You said walking takes time."}],"container":"keynote_walking","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_walking:0","kind":"speech","line":13,"speaker":"Dad","speakers":["Dad"],"text":"@D You said walking takes time.","text_hash":"bea7febbf711"},
+  {"boxes":[{"pages":[["Don't... mind...","me..."]],"speaker":"Old man","text":"Don't... mind... me..."}],"container":"keynote_slowly","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_slowly:0","kind":"speech","line":14,"speaker":"Old man","speakers":["Old man"],"text":"@J Don't... mind... me...","text_hash":"71abf303b4c1"},
+  {"boxes":[{"pages":[["So we fixed time."]],"speaker":"Dad","text":"So we fixed time."},{"pages":[["Whoooooa!!"]],"speaker":"Old man","text":"Whoooooa!!"},{"pages":[["Never in battle. We","tried."]],"speaker":"Dad","text":"Never in battle. We tried."}],"container":"keynote_time","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_time:0","kind":"speech","line":15,"speaker":"Dad","speakers":["Dad","Old man"],"text":"@D So we fixed time.|@J Whoooooa!!|@D Never in battle. We tried.","text_hash":"25a4fb9a6411"},
+  {"boxes":[{"pages":[["Next is something","nobody has ever","seen."]],"speaker":"Dad","text":"Next is something nobody has ever seen."}],"container":"keynote_next","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_next:0","kind":"speech","line":18,"speaker":"Dad","speakers":["Dad"],"text":"@D Next is something nobody has ever seen.","text_hash":"830c44231413"},
+  {"boxes":[{"pages":[["A map."]],"speaker":"Dad","text":"A map."},{"pages":[["IT SHOWS WHERE","THINGS ARE!!"]],"speaker":"Mr.Prog","text":"IT SHOWS WHERE THINGS ARE!!"},{"pages":[["Look! There's","everybody!"]],"speaker":"Dad","text":"Look! There's everybody!"},{"pages":[["...And who's that in","the back?"]],"speaker":"Dad","text":"...And who's that in the back?"}],"container":"keynote_map","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_map:0","kind":"speech","line":19,"speaker":"Dad","speakers":["Dad","Mr.Prog"],"text":"@D A map.|@P IT SHOWS WHERE THINGS ARE!!|@D Look! There's everybody!|@D ...And who's that in the back?","text_hash":"6771222ddcbf"},
+  {"boxes":[{"pages":[["...Just looking."]],"speaker":"Wily","text":"...Just looking."}],"container":"keynote_back_row","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_back_row:0","kind":"speech","line":20,"speaker":"Wily","speakers":["Wily"],"text":"@W ...Just looking.","text_hash":"e2585ce622d4"},
+  {"boxes":[{"pages":[["You all know","MegaMan."]],"speaker":"Dad","text":"You all know MegaMan."}],"container":"keynote_megaman","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_megaman:0","kind":"speech","line":23,"speaker":"Dad","speakers":["Dad"],"text":"@D You all know MegaMan.","text_hash":"dc5674c30d73"},
+  {"boxes":[{"pages":[["Hi,everybody!"]],"speaker":"MegaMan","text":"Hi,everybody!"},{"pages":[["He's blue."]],"speaker":"Dad","text":"He's blue."},{"pages":[["Not anymore!"]],"speaker":"Dad","text":"Not anymore!"}],"container":"keynote_blue","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_blue:0","kind":"speech","line":24,"speaker":"MegaMan","speakers":["MegaMan","Dad"],"text":"@M Hi,everybody!|@D He's blue.|@D Not anymore!","text_hash":"ceb159870840"},
+  {"boxes":[{"pages":[["...What was wrong","with blue?"]],"speaker":"MegaMan","text":"...What was wrong with blue?"},{"pages":[["Pink looks great on","you!"]],"speaker":"Mayl","text":"Pink looks great on you!"}],"container":"keynote_pink","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_pink:0","kind":"speech","line":25,"speaker":"MegaMan","speakers":["MegaMan","Mayl"],"text":"@M ...What was wrong with blue?|@Y Pink looks great on you!","text_hash":"d66abe5879e9"},
+  {"boxes":[{"pages":[["W-W-What's that!?"]],"speaker":"Dex","text":"W-W-What's that!?"},{"pages":[["A virus. It's in","your PET."]],"speaker":"Dad","text":"A virus. It's in your PET."},{"pages":[["WHAT!?"]],"speaker":"Dex","text":"WHAT!?"},{"pages":[["We put it there."]],"speaker":"Dad","text":"We put it there."}],"container":"keynote_virus","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_virus:0","kind":"speech","line":28,"speaker":"Dex","speakers":["Dex","Dad"],"text":"@X W-W-What's that!?|@D A virus. It's in your PET.|@X WHAT!?|@D We put it there.","text_hash":"2c9cf17f71ba"},
+  {"boxes":[{"pages":[["You can feed it!"]],"speaker":"Dad","text":"You can feed it!"},{"pages":[["...Aww!"]],"speaker":"Mayl","text":"...Aww!"}],"container":"keynote_feed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_feed:0","kind":"speech","line":29,"speaker":"Dad","speakers":["Dad","Mayl"],"text":"@D You can feed it!|@Y ...Aww!","text_hash":"53ac8eaabebd"},
+  {"boxes":[{"pages":[["And 1,000 songs in","your pocket!"]],"speaker":"Dad","text":"And 1,000 songs in your pocket!"},{"pages":[["I counted 37."]],"speaker":"Chaud","text":"I counted 37."},{"pages":[["And 37 songs in your","pocket!"]],"speaker":"Dad","text":"And 37 songs in your pocket!"}],"container":"keynote_songs","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_songs:0","kind":"speech","line":32,"speaker":"Dad","speakers":["Dad","Chaud"],"text":"@D And 1,000 songs in your pocket!|@C I counted 37.|@D And 37 songs in your pocket!","text_hash":"85d3db0d620e"},
+  {"boxes":[{"pages":[["And Emblems! 59 of","them!"]],"speaker":"Dad","text":"And Emblems! 59 of them!"},{"pages":[["What do they do?"]],"speaker":"Yai","text":"What do they do?"},{"pages":[["Nothing!"]],"speaker":"Dad","text":"Nothing!"},{"pages":[["I want them all!!"]],"speaker":"Yai","text":"I want them all!!"}],"container":"keynote_emblems","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_emblems:0","kind":"speech","line":33,"speaker":"Dad","speakers":["Dad","Yai"],"text":"@D And Emblems! 59 of them!|@A What do they do?|@D Nothing!|@A I want them all!!","text_hash":"655e454cf2da"},
+  {"boxes":[{"pages":[["Now meet everybody","else's MegaMan!"]],"speaker":"Dad","text":"Now meet everybody else's MegaMan!"}],"container":"keynote_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_square:0","kind":"speech","line":36,"speaker":"Dad","speakers":["Dad"],"text":"@D Now meet everybody else's MegaMan!","text_hash":"8bbe563e70ac"},
+  {"boxes":[{"pages":[["I'm MegaMan!"]],"speaker":"MegaMan","text":"I'm MegaMan!"},{"pages":[["No,I am!"]],"speaker":"MegaMan","text":"No,I am!"},{"pages":[["Me,too!"]],"speaker":"MegaMan","text":"Me,too!"},{"pages":[["...I need to sit","down."]],"speaker":"MegaMan","text":"...I need to sit down."}],"container":"keynote_everybody","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":["long-speech"],"id":"keynote_words:keynote_everybody:0","kind":"speech","line":37,"speaker":"MegaMan","speakers":["MegaMan"],"text":"@M I'm MegaMan!|@M No,I am!|@M Me,too!|@M ...I need to sit down.","text_hash":"a5e3c32fbfbb"},
+  {"boxes":[{"pages":[["There's so much","more!"]],"speaker":"Dad","text":"There's so much more!"},{"pages":[["But it's late. Look","faster!"]],"speaker":"Dad","text":"But it's late. Look faster!"}],"container":"keynote_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_more:0","kind":"speech","line":40,"speaker":"Dad","speakers":["Dad"],"text":"@D There's so much more!|@D But it's late. Look faster!","text_hash":"adb4ba394ece"},
+  {"boxes":[{"pages":[["Oh,and we kept the","jack."]],"speaker":"Dad","text":"Oh,and we kept the jack."},{"pages":[["That's all! Good","night!"]],"speaker":"Dad","text":"That's all! Good night!"}],"container":"keynote_bye","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_bye:0","kind":"speech","line":41,"speaker":"Dad","speakers":["Dad"],"text":"@D Oh,and we kept the jack.|@D That's all! Good night!","text_hash":"59dc9d8b1abc"},
+  {"boxes":[{"pages":[["...One more thing."]],"speaker":"Dad","text":"...One more thing."}],"container":"keynote_one_more","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_one_more:0","kind":"speech","line":44,"speaker":"Dad","speakers":["Dad"],"text":"@D ...One more thing.","text_hash":"74ba93c46184"},
+  {"boxes":[{"pages":[["It's small. It's","round."]],"speaker":"Dad","text":"It's small. It's round."},{"pages":[["Look up!"]],"speaker":"Dad","text":"Look up!"}],"container":"keynote_look_up","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_look_up:0","kind":"speech","line":45,"speaker":"Dad","speakers":["Dad"],"text":"@D It's small. It's round.|@D Look up!","text_hash":"bd822547650b"},
+  {"boxes":[{"pages":[["Whoa! What is it?"]],"speaker":"MegaMan","text":"Whoa! What is it?"},{"pages":[["The Data Capsule!"]],"speaker":"Dad","text":"The Data Capsule!"},{"pages":[["It tells you what's","new."]],"speaker":"Dad","text":"It tells you what's new."},{"pages":[["And it plays your","songs."]],"speaker":"Dad","text":"And it plays your songs."},{"pages":[["...It's a box."]],"speaker":"Chaud","text":"...It's a box."},{"pages":[["It's a round box!"]],"speaker":"Dad","text":"It's a round box!"}],"container":"keynote_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_capsule:0","kind":"speech","line":46,"speaker":"MegaMan","speakers":["MegaMan","Dad","Chaud"],"text":"@M Whoa! What is it?|@D The Data Capsule!|@D It tells you what's new.|@D And it plays your songs.|@C ...It's a box.|@D It's a round box!","text_hash":"21e92f77e9d5"},
+  {"boxes":[{"pages":[["What would you pay","for this?"]],"speaker":"Dad","text":"What would you pay for this?"},{"pages":[["Everything!!"]],"speaker":"Yai","text":"Everything!!"},{"pages":[["It's free!"]],"speaker":"Dad","text":"It's free!"},{"pages":[["I'll take ten!!"]],"speaker":"Yai","text":"I'll take ten!!"},{"pages":[["It's already on your","PET."]],"speaker":"Dad","text":"It's already on your PET."},{"pages":[["We didn't ask."]],"speaker":"Dad","text":"We didn't ask."}],"container":"keynote_price","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_price:0","kind":"speech","line":47,"speaker":"Dad","speakers":["Dad","Yai"],"text":"@D What would you pay for this?|@A Everything!!|@D It's free!|@A I'll take ten!!|@D It's already on your PET.|@D We didn't ask.","text_hash":"f9d32214527c"},
+  {"boxes":[{"pages":[["Can I be blue again?"]],"speaker":"MegaMan","text":"Can I be blue again?"},{"pages":[["Coming later this","year!"]],"speaker":"Dad","text":"Coming later this year!"}],"container":"keynote_please","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_please:0","kind":"speech","line":48,"speaker":"MegaMan","speakers":["MegaMan","Dad"],"text":"@M Can I be blue again?|@D Coming later this year!","text_hash":"34d119628d33"},
+  {"boxes":[{"pages":[["...Oh,and Lan?"]],"speaker":"Dad","text":"...Oh,and Lan?"}],"container":"keynote_lan","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_lan:0","kind":"speech","line":49,"speaker":"Dad","speakers":["Dad"],"text":"@D ...Oh,and Lan?","text_hash":"861c7fc93035"},
+  {"boxes":[{"pages":[["Homework."]],"speaker":"Dad","text":"Homework."}],"container":"keynote_homework","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_homework:0","kind":"speech","line":49,"speaker":"Dad","speakers":["Dad"],"text":"@D Homework.","text_hash":"7087f5e52d4c"},
+  {"boxes":[{"pages":[["*beep beep!*"]],"speaker":"Narration","text":"*beep beep!*"}],"container":"keynote_rings","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_rings:0","kind":"speech","line":55,"speaker":"Narration","speakers":["Narration"],"text":"*beep beep!*","text_hash":"701b252201f9"},
+  {"boxes":[{"pages":[["Lan,you've got mail!"]],"speaker":"MegaMan","text":"Lan,you've got mail!"},{"pages":[["From who?"]],"speaker":"Lan","text":"From who?"},{"pages":[["SciLab! It's a","video!"]],"speaker":"MegaMan","text":"SciLab! It's a video!"}],"container":"keynote_mailed","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_mailed:0","kind":"speech","line":56,"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"@M Lan,you've got mail!|@L From who?|@M SciLab! It's a video!","text_hash":"79fe540eb896"},
+  {"boxes":[{"pages":[["NEW MAIL"]],"speaker":"Screen","text":"NEW MAIL"}],"container":"keynote_new_mail","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_new_mail:0","kind":"screen","line":58,"speaker":"Screen","speakers":["Screen"],"text":"NEW MAIL","text_hash":"5ba134f47059"},
+  {"boxes":[{"pages":[["The new PET"]],"speaker":"Screen","text":"The new PET"}],"container":"keynote_subject","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_subject:0","kind":"screen","line":58,"speaker":"Screen","speakers":["Screen"],"text":"The new PET","text_hash":"8cffde16b286"},
+  {"boxes":[{"pages":[["Watch it back home"]],"speaker":"Screen","text":"Watch it back home"}],"container":"keynote_at_home","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:keynote_at_home:0","kind":"screen","line":59,"speaker":"Screen","speakers":["Screen"],"text":"Watch it back home","text_hash":"f1abc9c177df"},
+  {"boxes":[{"pages":[["FAST FORWARD"]],"speaker":"Screen","text":"FAST FORWARD"}],"container":"slide_fast","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_fast:0","kind":"screen","line":64,"speaker":"Screen","speakers":["Screen"],"text":"FAST FORWARD","text_hash":"8c31d50bc219"},
+  {"boxes":[{"pages":[["PET > COLOURS"]],"speaker":"Screen","text":"PET > COLOURS"}],"container":"slide_colours_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_colours_where:0","kind":"screen","line":65,"speaker":"Screen","speakers":["Screen"],"text":"PET > COLOURS","text_hash":"8346cc938fa4"},
+  {"boxes":[{"pages":[["VIRUS DEN"]],"speaker":"Screen","text":"VIRUS DEN"}],"container":"slide_den","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_den:0","kind":"screen","line":66,"speaker":"Screen","speakers":["Screen"],"text":"VIRUS DEN","text_hash":"714ad7441e9f"},
+  {"boxes":[{"pages":[["LAN'S HP > BLUE RING"]],"speaker":"Screen","text":"LAN'S HP > BLUE RING"}],"container":"slide_den_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_den_where:0","kind":"screen","line":66,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP > BLUE RING","text_hash":"aa652134e42f"},
+  {"boxes":[{"pages":[["KEYITEM > JUKEBOX"]],"speaker":"Screen","text":"KEYITEM > JUKEBOX"}],"container":"slide_songs_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_songs_where:0","kind":"screen","line":67,"speaker":"Screen","speakers":["Screen"],"text":"KEYITEM > JUKEBOX","text_hash":"f06d84a92785"},
+  {"boxes":[{"pages":[["PET > NAVI LOG"]],"speaker":"Screen","text":"PET > NAVI LOG"}],"container":"slide_emblems_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_emblems_where:0","kind":"screen","line":68,"speaker":"Screen","speakers":["Screen"],"text":"PET > NAVI LOG","text_hash":"00d458f5a270"},
+  {"boxes":[{"pages":[["NET SQUARE"]],"speaker":"Screen","text":"NET SQUARE"}],"container":"slide_square","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_square:0","kind":"screen","line":69,"speaker":"Screen","speakers":["Screen"],"text":"NET SQUARE","text_hash":"f36051372d4b"},
+  {"boxes":[{"pages":[["LAN'S HP > GATE"]],"speaker":"Screen","text":"LAN'S HP > GATE"}],"container":"slide_square_where","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_square_where:0","kind":"screen","line":69,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP > GATE","text_hash":"52f6c3028a82"},
+  {"boxes":[{"pages":[["night!"]],"speaker":"Screen","text":"night!"}],"container":"slide_night","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"fragment":true,"id":"keynote_words:slide_night:0","kind":"screen","line":70,"speaker":"Screen","speakers":["Screen"],"text":"night!","text_hash":"3296949cd209"},
+  {"boxes":[{"pages":[["One more thing..."]],"speaker":"Screen","text":"One more thing..."}],"container":"slide_thing","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_thing:0","kind":"screen","line":70,"speaker":"Screen","speakers":["Screen"],"text":"One more thing...","text_hash":"86fb393d7f09"},
+  {"boxes":[{"pages":[["DATA CAPSULE"]],"speaker":"Screen","text":"DATA CAPSULE"}],"container":"slide_capsule","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_capsule:0","kind":"screen","line":71,"speaker":"Screen","speakers":["Screen"],"text":"DATA CAPSULE","text_hash":"1ccb1121af0e"},
+  {"boxes":[{"pages":[["ALWAYS RUN"]],"speaker":"Screen","text":"ALWAYS RUN"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:0.0","kind":"screen","line":75,"speaker":"Screen","speakers":["Screen"],"text":"ALWAYS RUN","text_hash":"676f577f99d3"},
+  {"boxes":[{"pages":[["OPTIONS > RUN"]],"speaker":"Screen","text":"OPTIONS > RUN"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:0.1","kind":"screen","line":75,"speaker":"Screen","speakers":["Screen"],"text":"OPTIONS > RUN","text_hash":"aae016c37091"},
+  {"boxes":[{"pages":[["A REACHES FAR"]],"speaker":"Screen","text":"A REACHES FAR"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:1.0","kind":"screen","line":76,"speaker":"Screen","speakers":["Screen"],"text":"A REACHES FAR","text_hash":"be14be714657"},
+  {"boxes":[{"pages":[["OPTIONS > A'S REACH"]],"speaker":"Screen","text":"OPTIONS > A'S REACH"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:1.1","kind":"screen","line":76,"speaker":"Screen","speakers":["Screen"],"text":"OPTIONS > A'S REACH","text_hash":"bdedbf808fa3"},
+  {"boxes":[{"pages":[["QUIT ANYWHERE"]],"speaker":"Screen","text":"QUIT ANYWHERE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:2.0","kind":"screen","line":77,"speaker":"Screen","speakers":["Screen"],"text":"QUIT ANYWHERE","text_hash":"13099f345ec1"},
+  {"boxes":[{"pages":[["IT IS SAVED"]],"speaker":"Screen","text":"IT IS SAVED"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:2.1","kind":"screen","line":77,"speaker":"Screen","speakers":["Screen"],"text":"IT IS SAVED","text_hash":"b7941d50d105"},
+  {"boxes":[{"pages":[["THREE RUNS"]],"speaker":"Screen","text":"THREE RUNS"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:3.0","kind":"screen","line":78,"speaker":"Screen","speakers":["Screen"],"text":"THREE RUNS","text_hash":"ecc6e6c378d3"},
+  {"boxes":[{"pages":[["TITLE > RUNS"]],"speaker":"Screen","text":"TITLE > RUNS"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:3.1","kind":"screen","line":78,"speaker":"Screen","speakers":["Screen"],"text":"TITLE > RUNS","text_hash":"b878f14825ae"},
+  {"boxes":[{"pages":[["CHIP ARCHIVE"]],"speaker":"Screen","text":"CHIP ARCHIVE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:4.0","kind":"screen","line":79,"speaker":"Screen","speakers":["Screen"],"text":"CHIP ARCHIVE","text_hash":"d1df9727d9bb"},
+  {"boxes":[{"pages":[["LAN'S HP"]],"speaker":"Screen","text":"LAN'S HP"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:4.1","kind":"screen","line":79,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP","text_hash":"d305f38eb09b"},
+  {"boxes":[{"pages":[["BATTLE LAB"]],"speaker":"Screen","text":"BATTLE LAB"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:5.0","kind":"screen","line":80,"speaker":"Screen","speakers":["Screen"],"text":"BATTLE LAB","text_hash":"630dc8c3857a"},
+  {"boxes":[{"pages":[["LAN'S HP"]],"speaker":"Screen","text":"LAN'S HP"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:5.1","kind":"screen","line":80,"speaker":"Screen","speakers":["Screen"],"text":"LAN'S HP","text_hash":"d305f38eb09b"},
+  {"boxes":[{"pages":[["THE JACK"]],"speaker":"Screen","text":"THE JACK"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:6.0","kind":"screen","line":81,"speaker":"Screen","speakers":["Screen"],"text":"THE JACK","text_hash":"9012ddddc8d4"},
+  {"boxes":[{"pages":[["STILL HERE"]],"speaker":"Screen","text":"STILL HERE"}],"container":"slide_cards","domain":"SciLab's keynote","file":"src/director/keynote_words.c","flags":[],"id":"keynote_words:slide_cards:6.1","kind":"screen","line":81,"speaker":"Screen","speakers":["Screen"],"text":"STILL HERE","text_hash":"a056a79e831c"},
   {"boxes":[{"pages":[["BATTLE LAB"]],"speaker":"MegaMan","text":"BATTLE LAB"}],"container":"lab_title","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_title:0","kind":"screen","line":11,"speaker":"MegaMan","speakers":["MegaMan"],"text":"BATTLE LAB","text_hash":"630dc8c3857a"},
   {"boxes":[{"pages":[["BATTLE!"]],"speaker":"Mr.Prog","text":"BATTLE!"}],"container":"lab_go","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_go:0","kind":"speech","line":13,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"BATTLE!","text_hash":"d5a73634e967"},
   {"boxes":[{"pages":[["Changes all 18","panels."]],"speaker":"MegaMan","text":"Changes all 18 panels."}],"container":"lab_preset_hint","domain":"Other","file":"src/director/lab_text.c","flags":[],"id":"lab_text:lab_preset_hint:0","kind":"screen","line":16,"speaker":"MegaMan","speakers":["MegaMan"],"text":"Changes all 18 panels.","text_hash":"d99c997f70ae"},
@@ -7887,72 +8282,74 @@
   {"boxes":[{"pages":[["Press A for your","songs. Leave one on","for your run!"]],"speaker":"Screen","text":"Press A for your songs. Leave one on for your run!"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:6","kind":"screen","line":189,"note":"(what a vault holds: a playtester saw its count move and knew nothing else of it)","speaker":"Screen","speakers":["Screen"],"text":"Press A for your songs. Leave one on for your run!","text_hash":"3833eceff764"},
   {"boxes":[{"pages":[["The Battle Lab's","pass. Data on {battle_data_families_complete}","virus families."]],"speaker":"Screen","text":"The Battle Lab's pass. Data on {battle_data_families_complete} virus families."}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_descriptions:7","kind":"screen","line":191,"note":"(the Battle Lab's pass, docs/game/battle-lab.md: what the lab holds)","placeholders":[{"name":"battle_data_families_complete","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"The Battle Lab's pass. Data on {battle_data_families_complete} virus families.","text_hash":"7661e92918a0"},
   {"boxes":[{"pages":[["the shop's item","descriptions","(pet_text.c)"]],"speaker":"Screen","text":"the shop's item descriptions (pet_text.c)"}],"container":"install_descriptions","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:install_descriptions:8","kind":"screen","line":199,"speaker":"Screen","speakers":["Screen"],"text":"the shop's item descriptions (pet_text.c)","text_hash":"40ac244ccb5c"},
-  {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."},{"pages":[["In","it,{strong}{strong}."]],"speaker":"Dad","text":"In it,{strong}{strong}."},{"pages":[["{navis}{navis}{weak}","attacks do double to","it,and break it."]],"speaker":"Dad","text":"{navis}{navis}{weak} attacks do double to it,and break it."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:0","kind":"speech","line":312,"placeholders":[{"name":"powers_cross_name","spec":"%s"},{"name":"strong","spec":"%c"},{"name":"strong","spec":"%s"},{"name":"navis","spec":"%s"},{"name":"navis","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.\fIn it,{strong}{strong}.\f{navis}{navis}{weak} attacks do double to it,and break it.","text_hash":"31e142cb4817"},
-  {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."},{"pages":[["{weak} attacks do","double to it,and","break it."]],"speaker":"Dad","text":"{weak} attacks do double to it,and break it."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:1","kind":"speech","line":314,"placeholders":[{"name":"powers_cross_name","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.\f{weak} attacks do double to it,and break it.","text_hash":"6c3255f4ba44"},
-  {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:2","kind":"speech","line":315,"placeholders":[{"name":"powers_cross_name","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.","text_hash":"9c2ad31ddaaa"},
-  {"boxes":[{"pages":[["You went back to","{area}."]],"speaker":"Screen","text":"You went back to {area}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:where_text:0","kind":"screen","line":323,"placeholders":[{"name":"area","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"You went back to {area}.","text_hash":"9cc9cad87ee1"},
-  {"boxes":[{"pages":[["You're on layer {depth}","of {SHORT_LAYERS}."]],"speaker":"Screen","text":"You're on layer {depth} of {SHORT_LAYERS}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:where_text:1","kind":"screen","line":324,"placeholders":[{"name":"depth","spec":"%d"},{"name":"SHORT_LAYERS","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"You're on layer {depth} of {SHORT_LAYERS}.","text_hash":"dc09c34ef00c"},
-  {"boxes":[{"pages":[["You're on layer {depth}."]],"speaker":"Screen","text":"You're on layer {depth}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:where_text:2","kind":"screen","line":325,"placeholders":[{"name":"depth","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"You're on layer {depth}.","text_hash":"d15e5f9ff780"},
-  {"boxes":[{"pages":[["Act {CYCLE_LAYERS} is {area}."]],"speaker":"Screen","text":" Act {CYCLE_LAYERS} is {area}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:where_text:3","kind":"screen","line":326,"placeholders":[{"name":"CYCLE_LAYERS","spec":"%d"},{"name":"area","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":" Act {CYCLE_LAYERS} is {area}.","text_hash":"37b53769f810"},
-  {"boxes":[{"pages":[["You're in {area}."]],"speaker":"Screen","text":" You're in {area}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:where_text:4","kind":"screen","line":327,"placeholders":[{"name":"area","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":" You're in {area}.","text_hash":"1a280afaf80c"},
-  {"boxes":[{"pages":[["Lan,here's your dive","as the lab sees it."]],"speaker":"Screen","text":"Lan,here's your dive as the lab sees it."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:0","kind":"screen","line":338,"speaker":"Screen","speakers":["Screen"],"text":"Lan,here's your dive as the lab sees it.\f","text_hash":"d38890fd2695"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["{name} is deleted!","The whole Net has","gone quiet."]],"speaker":"Screen","text":"{name} is deleted! The whole Net has gone quiet."},{"pages":[["Jack out and come","home,Lan!"]],"speaker":"Screen","text":"Jack out and come home,Lan!"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:1","kind":"screen","line":346,"note":"(made again as his battle ends: a playtester read \"guards this act's end\" after deleting the Nest's last guardian)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\f{name} is deleted! The whole Net has gone quiet.\fJack out and come home,Lan!","text_hash":"73b6faea57a2"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["{name} is deleted.","The way on is open!"]],"speaker":"Screen","text":"{name} is deleted. The way on is open!"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:2","kind":"screen","line":347,"note":"(made again as his battle ends: a playtester read \"guards this act's end\" after deleting the Nest's last guardian)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\f{name} is deleted. The way on is open!","text_hash":"9efad7849cee"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["{name} guards this","act's end. MegaMan","knows him."]],"speaker":"Screen","text":"{name} guards this act's end. MegaMan knows him."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:3","kind":"screen","line":349,"note":"(met at his arena, a battle ended or not: the act's card names him too)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\f{name} guards this act's end. MegaMan knows him.","text_hash":"2cb9866690d1"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["The Net says","{name} guards this","act."]],"speaker":"Screen","text":"The Net says {name} guards this act."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:4","kind":"screen","line":350,"note":"(met at his arena, a battle ended or not: the act's card names him too)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fThe Net says {name} guards this act.","text_hash":"09b5a05ea2ea"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["A strong Navi guards","this act's end. We","don't know who yet."]],"speaker":"Screen","text":"A strong Navi guards this act's end. We don't know who yet."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:5","kind":"screen","line":351,"note":"(met at his arena, a battle ended or not: the act's card names him too)","speaker":"Screen","speakers":["Screen"],"text":"\fA strong Navi guards this act's end. We don't know who yet.","text_hash":"e16f09fe4ee5"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["You've found {fragments} of","3 ScrtData{secret_cleared}."]],"speaker":"Screen","text":"You've found {fragments} of 3 ScrtData{secret_cleared}."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:6","kind":"screen","line":352,"note":"(met at his arena, a battle ended or not: the act's card names him too)","placeholders":[{"name":"fragments","spec":"%d"},{"name":"secret_cleared","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fYou've found {fragments} of 3 ScrtData{secret_cleared}.","text_hash":"96f5c7869c5b"},
-  {"boxes":[{"pages":[[",and the gate's open"]],"speaker":"Screen","text":",and the gate's open"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:report_text:7","kind":"screen","line":352,"note":"(met at his arena, a battle ended or not: the act's card names him too)","speaker":"Screen","speakers":["Screen"],"text":",and the gate's open","text_hash":"e64dd83af7ed"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["Trips back: {clock}. The","Net kept copying:"],["the guardians ahead","are {RUN_CLOCK_PERCENT}% tougher."]],"speaker":"Screen","text":"Trips back: {clock}. The Net kept copying: the guardians ahead are {RUN_CLOCK_PERCENT}% tougher."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:8","kind":"screen","line":353,"placeholders":[{"name":"clock","spec":"%d"},{"name":"RUN_CLOCK_PERCENT","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"\fTrips back: {clock}. The Net kept copying: the guardians ahead are {RUN_CLOCK_PERCENT}% tougher.","text_hash":"d25dea3c383a"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["You brought the","{name}","folder{cross_words}"]],"speaker":"Screen","text":"You brought the {name} folder{cross_words}"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:9","kind":"screen","line":354,"placeholders":[{"name":"name","spec":"%s"},{"name":"cross_words","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fYou brought the {name} folder{cross_words}","text_hash":"7f4532651857"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["The threat is {threat}."]],"speaker":"Screen","text":"The threat is {threat}."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:10","kind":"screen","line":355,"placeholders":[{"name":"threat","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"\fThe threat is {threat}.","text_hash":"dcec95be3b2d"},
-  {"boxes":[{"pages":[["Your helpers are"]],"speaker":"Screen","text":" Your helpers are"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:report_text:11","kind":"screen","line":357,"speaker":"Screen","speakers":["Screen"],"text":" Your helpers are","text_hash":"c60fe48cb351"},
-  {"boxes":[{"pages":[["Lan,MegaMan's battle","records! Wins,then","losses."]],"speaker":"Screen","text":"Lan,MegaMan's battle records! Wins,then losses."}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:0","kind":"screen","line":370,"speaker":"Screen","speakers":["Screen"],"text":"Lan,MegaMan's battle records! Wins,then losses.\f","text_hash":"82b73a4d313b"},
-  {"boxes":[{"pages":[["No guardians met","yet."]],"speaker":"Screen","text":"No guardians met yet.\n"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:1","kind":"screen","line":377,"speaker":"Screen","speakers":["Screen"],"text":"No guardians met yet.\n","text_hash":"0eb6e09fb8b9"},
-  {"boxes":[{"pages":[["\"code\" means we hold","his NaviCode."]],"speaker":"Screen","text":"\"code\" means we hold his NaviCode.\n"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:2","kind":"screen","line":380,"note":"(what \", code\" means, once one is held)","speaker":"Screen","speakers":["Screen"],"text":"\"code\" means we hold his NaviCode.\n","text_hash":"80d353f55faa"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["ProtoMan duels","{duel_won}W {duel_lost}L","Next: {duel_next}"]],"speaker":"Screen","text":"ProtoMan duels\n{duel_won}W  {duel_lost}L\nNext: {duel_next}"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:3","kind":"screen","line":383,"note":"(the rival's duels: docs/game/rival.md)","placeholders":[{"name":"duel_won","spec":"%d"},{"name":"duel_lost","spec":"%d"},{"name":"duel_next","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fProtoMan duels\n{duel_won}W  {duel_lost}L\nNext: {duel_next}","text_hash":"50ab4f1bb210"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["Last race","Us {mine}","Him {his}"]],"speaker":"Screen","text":"Last race\nUs  {mine}\nHim {his}"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:4","kind":"screen","line":389,"placeholders":[{"name":"mine","spec":"%s"},{"name":"his","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fLast race\nUs  {mine}\nHim {his}","text_hash":"32688c9a7c99"},
-  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["{met} of {navis} guardians","met. Your best dive","reached layer {best_depth}"]],"speaker":"Screen","text":"{met} of {navis} guardians met. Your best dive reached layer {best_depth}"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:5","kind":"screen","line":392,"placeholders":[{"name":"met","spec":"%d"},{"name":"navis","spec":"%d"},{"name":"best_depth","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"\f{met} of {navis} guardians met. Your best dive reached layer {best_depth}","text_hash":"3f508b730134"},
-  {"boxes":[{"pages":[[",and you beat the","Nest {nest_clears}","time{nest_clears}"]],"speaker":"Screen","text":",and you beat the Nest {nest_clears} time{nest_clears}"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:records_text:6","kind":"screen","line":393,"placeholders":[{"name":"nest_clears","spec":"%d"},{"name":"nest_clears","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":",and you beat the Nest {nest_clears} time{nest_clears}","text_hash":"982bccee1ab0"},
-  {"boxes":[{"pages":[["Lan,I compress these","for MegaMan before","every dive."]],"speaker":"Screen","text":"Lan,I compress these for MegaMan before every dive."}],"container":"codes_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:codes_text:0","kind":"screen","line":407,"speaker":"Screen","speakers":["Screen"],"text":"Lan,I compress these for MegaMan before every dive.\f","text_hash":"26f431000732"},
-  {"boxes":[{"pages":[["Jacked in at the","statue again. The"],["paths were all","different. AGAIN!"]],"speaker":"Bystander","text":"Jacked in at the statue again. The paths were all different. AGAIN!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:0","kind":"speech","line":428,"speaker":"Bystander","speakers":["Bystander"],"text":"Jacked in at the statue again. The paths were all different. AGAIN!","text_hash":"e890ab592895"},
-  {"boxes":[{"pages":[["Every dive,kid. And","it only goes down."]],"speaker":"Shop Navi","text":"Every dive,kid. And it only goes down."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:1","kind":"speech","line":429,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Every dive,kid. And it only goes down.","text_hash":"b683d594332a"},
-  {"boxes":[{"pages":[["The kids say there's","a Giga chip under"],["the bus in Central","Town!"]],"speaker":"Bystander","text":"The kids say there's a Giga chip under the bus in Central Town!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:2","kind":"speech","line":430,"speaker":"Bystander","speakers":["Bystander"],"text":"The kids say there's a Giga chip under the bus in Central Town!","text_hash":"cbbcc55f58f6"},
-  {"boxes":[{"pages":[["I checked. Gum","wrapper."]],"speaker":"HeelNavi","text":"I checked. Gum wrapper."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:3","kind":"speech","line":431,"speaker":"HeelNavi","speakers":["HeelNavi"],"text":"I checked. Gum wrapper.","text_hash":"2cda995a66ad"},
-  {"boxes":[{"pages":[["...They said it only","shows at midnight."]],"speaker":"Bystander","text":"...They said it only shows at midnight."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:bbs_posts:4","kind":"speech","line":432,"speaker":"Bystander","speakers":["Bystander"],"text":"...They said it only shows at midnight.","text_hash":"ddcd992c719c"},
-  {"boxes":[{"pages":[["Sword,WideSwrd,then","LongSwrd. One"],["code,in that order.","Trust me!"]],"speaker":"Shop Navi","text":"Sword,WideSwrd,then LongSwrd. One code,in that order. Trust me!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:5","kind":"speech","line":433,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Sword,WideSwrd,then LongSwrd. One code,in that order. Trust me!","text_hash":"a0d6aa542b0e"},
-  {"boxes":[{"flags":[{"at":"No","code":"prog-caps"}],"pages":[["No way... LifeSrd!","It's real!"]],"speaker":"Mr.Prog","text":"No way... LifeSrd! It's real!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":["prog-caps"],"id":"pet_text:bbs_posts:6","kind":"speech","line":434,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"No way... LifeSrd! It's real!","text_hash":"16d4dda417f6"},
-  {"boxes":[{"pages":[["Mr.Famous says he","finished the Endless"],["Net blindfolded!","Wow!"]],"speaker":"Bystander","text":"Mr.Famous says he finished the Endless Net blindfolded! Wow!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:7","kind":"speech","line":435,"speaker":"Bystander","speakers":["Bystander"],"text":"Mr.Famous says he finished the Endless Net blindfolded! Wow!","text_hash":"f32718a18dc1"},
-  {"boxes":[{"pages":[["It's endless. Nobody","finishes it."]],"speaker":"Shop Navi","text":"It's endless. Nobody finishes it."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:8","kind":"speech","line":436,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"It's endless. Nobody finishes it.","text_hash":"c7fa3af2d388"},
-  {"boxes":[{"pages":[["The guardians down","there fight like the"],["real ones. Learn","their moves!"]],"speaker":"HeelNavi","text":"The guardians down there fight like the real ones. Learn their moves!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:9","kind":"speech","line":437,"speaker":"HeelNavi","speakers":["HeelNavi"],"text":"The guardians down there fight like the real ones. Learn their moves!","text_hash":"67b99b4b53ba"},
-  {"boxes":[{"pages":[["I swear I walked on","nothing past a"],["walkway. Some floor","can't be seen!"]],"speaker":"Bystander","text":"I swear I walked on nothing past a walkway. Some floor can't be seen!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:10","kind":"speech","line":439,"speaker":"Bystander","speakers":["Bystander"],"text":"I swear I walked on nothing past a walkway. Some floor can't be seen!","text_hash":"23f3c7182371"},
-  {"boxes":[{"pages":[["Look for a lonely","pad out in the void."]],"speaker":"Bystander","text":"Look for a lonely pad out in the void."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:11","kind":"speech","line":440,"speaker":"Bystander","speakers":["Bystander"],"text":"Look for a lonely pad out in the void.","text_hash":"980ab1248285"},
-  {"boxes":[{"pages":[["Found a Spin in a","blue Mystery Data."],["Now my programs","turn!"]],"speaker":"Shop Navi","text":"Found a Spin in a blue Mystery Data. Now my programs turn!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:12","kind":"speech","line":442,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Found a Spin in a blue Mystery Data. Now my programs turn!","text_hash":"8c10ab8de4e9"},
-  {"boxes":[{"pages":[["Beat ProtoMan's","time,and Chaud shows"],["you TagChips. Worth","it!"]],"speaker":"Bystander","text":"Beat ProtoMan's time,and Chaud shows you TagChips. Worth it!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:13","kind":"speech","line":443,"speaker":"Bystander","speakers":["Bystander"],"text":"Beat ProtoMan's time,and Chaud shows you TagChips. Worth it!","text_hash":"dfe3a4e9dae8"},
-  {"boxes":[{"pages":[["I reached the Nest.","Something down there"],["copies everything...","Spooky."]],"speaker":"Shop Navi","text":"I reached the Nest. Something down there copies everything... Spooky."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:14","kind":"speech","line":444,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"I reached the Nest. Something down there copies everything... Spooky.","text_hash":"1f0427d05a2e"},
-  {"boxes":[{"pages":[["A cloaked Navi in","the Secret Area! It","deleted a copy in"],["one blow... then","went still as stone."]],"speaker":"Bystander","text":"A cloaked Navi in the Secret Area! It deleted a copy in one blow... then went still as stone."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:15","kind":"speech","line":449,"note":"(Bass waits in the Secret Area once it has been cleared: docs/game/bosses/super-bosses.md, Super bosses)","speaker":"Bystander","speakers":["Bystander"],"text":"A cloaked Navi in the Secret Area! It deleted a copy in one blow... then went still as stone.","text_hash":"6fa271ff00dd"},
-  {"boxes":[{"pages":[["It was the cloaked","Navi who called out","to Lan! This time"],["the kid answered","him."]],"speaker":"Bystander","text":"It was the cloaked Navi who called out to Lan! This time the kid answered him."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:16","kind":"speech","line":450,"note":"(Bass waits in the Secret Area once it has been cleared: docs/game/bosses/super-bosses.md, Super bosses)","speaker":"Bystander","speakers":["Bystander"],"text":"It was the cloaked Navi who called out to Lan! This time the kid answered him.","text_hash":"980006974bc5"},
-  {"boxes":[{"pages":[["The cloaked Navi's","still waiting. Said","he'd know them by"],["the gold or silver","armor."]],"speaker":"Bystander","text":"The cloaked Navi's still waiting. Said he'd know them by the gold or silver armor."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:17","kind":"speech","line":451,"speaker":"Bystander","speakers":["Bystander"],"text":"The cloaked Navi's still waiting. Said he'd know them by the gold or silver armor.","text_hash":"fc5d990cb411"},
-  {"boxes":[{"pages":[["Who's Lan? Some kid","behind the golden","gate keeps asking if"],["he's ready.","Creepy..."]],"speaker":"Bystander","text":"Who's Lan? Some kid behind the golden gate keeps asking if he's ready. Creepy..."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:18","kind":"speech","line":452,"speaker":"Bystander","speakers":["Bystander"],"text":"Who's Lan? Some kid behind the golden gate keeps asking if he's ready. Creepy...","text_hash":"e61370836534"},
-  {"boxes":[{"pages":[["Deleted my first","guardian. Next"],["dive,my whole folder","was swords!"]],"speaker":"Bystander","text":"Deleted my first guardian. Next dive,my whole folder was swords!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_BLADE.what","kind":"speech","line":458,"note":"(the shelf's floor: a starting folder still locked three finished runs on, told here plainly, NEW with the post; docs/game/meta/shelf.md)","speaker":"Bystander","speakers":["Bystander"],"text":"Deleted my first guardian. Next dive,my whole folder was swords!","text_hash":"db49d5b49494"},
-  {"boxes":[{"pages":[["Took down an Aqua","guardian. Ever"],["since,I dive with","Elec chips. ZAP!"]],"speaker":"Bystander","text":"Took down an Aqua guardian. Ever since,I dive with Elec chips. ZAP!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_STORM.what","kind":"speech","line":459,"note":"(the shelf's floor: a starting folder still locked three finished runs on, told here plainly, NEW with the post; docs/game/meta/shelf.md)","speaker":"Bystander","speakers":["Bystander"],"text":"Took down an Aqua guardian. Ever since,I dive with Elec chips. ZAP!","text_hash":"d80eb78db7c5"},
-  {"boxes":[{"pages":[["Pulled off my first","Program Advance!"],["Next dive my folder","was packed with","combos!"]],"speaker":"Bystander","text":"Pulled off my first Program Advance! Next dive my folder was packed with combos!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_ZCANON.what","kind":"speech","line":460,"note":"(the shelf's floor: a starting folder still locked three finished runs on, told here plainly, NEW with the post; docs/game/meta/shelf.md)","speaker":"Bystander","speakers":["Bystander"],"text":"Pulled off my first Program Advance! Next dive my folder was packed with combos!","text_hash":"a4a13bbae04c"},
-  {"boxes":[{"pages":[["Cleared a whole area","without one Recovery","chip. Next"],["dive,heavy hitters","only!"]],"speaker":"Bystander","text":"Cleared a whole area without one Recovery chip. Next dive,heavy hitters only!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_BUSTING.what","kind":"speech","line":461,"speaker":"Bystander","speakers":["Bystander"],"text":"Cleared a whole area without one Recovery chip. Next dive,heavy hitters only!","text_hash":"bf2713335a36"},
-  {"boxes":[{"pages":[["Made it ten layers","down! Now any five"],["of my chips make a","hand."]],"speaker":"Bystander","text":"Made it ten layers down! Now any five of my chips make a hand."}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_LEAN.what","kind":"speech","line":462,"speaker":"Bystander","speakers":["Bystander"],"text":"Made it ten layers down! Now any five of my chips make a hand.","text_hash":"b4fd9b50d0a6"},
-  {"boxes":[{"pages":[["Made it to the third","area! Next dive my"],["folder had Recov30s","to spare."]],"speaker":"Bystander","text":"Made it to the third area! Next dive my folder had Recov30s to spare."}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_STEADY.what","kind":"speech","line":463,"speaker":"Bystander","speakers":["Bystander"],"text":"Made it to the third area! Next dive my folder had Recov30s to spare.","text_hash":"631f49ee640d"},
-  {"boxes":[{"pages":[["Used my first Navi","chip. Next","dive,three Navis"],["came along in my","folder!"]],"speaker":"Bystander","text":"Used my first Navi chip. Next dive,three Navis came along in my folder!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_NAVI.what","kind":"speech","line":464,"speaker":"Bystander","speakers":["Bystander"],"text":"Used my first Navi chip. Next dive,three Navis came along in my folder!","text_hash":"d2ff6aa0a329"},
-  {"boxes":[{"pages":[["Beat a guardian as","HeatCross. Next"],["dive,I set grass and","burned it. Toasty!"]],"speaker":"Bystander","text":"Beat a guardian as HeatCross. Next dive,I set grass and burned it. Toasty!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_EMBER.what","kind":"speech","line":465,"speaker":"Bystander","speakers":["Bystander"],"text":"Beat a guardian as HeatCross. Next dive,I set grass and burned it. Toasty!","text_hash":"03b066d0407d"},
-  {"boxes":[{"pages":[["Put out a Fire","guardian. Ever"],["since,I dive with","Aqua chips. Splash!"]],"speaker":"Bystander","text":"Put out a Fire guardian. Ever since,I dive with Aqua chips. Splash!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_TIDE.what","kind":"speech","line":466,"speaker":"Bystander","speakers":["Bystander"],"text":"Put out a Fire guardian. Ever since,I dive with Aqua chips. Splash!","text_hash":"aeba56b3e4ff"},
-  {"boxes":[{"pages":[["Won a battle with","the viruses down to","three panels! Next"],["dive,I grabbed and","broke the rest."]],"speaker":"Bystander","text":"Won a battle with the viruses down to three panels! Next dive,I grabbed and broke the rest."}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_BREAKER.what","kind":"speech","line":467,"speaker":"Bystander","speakers":["Bystander"],"text":"Won a battle with the viruses down to three panels! Next dive,I grabbed and broke the rest.","text_hash":"e382a24db930"},
-  {"boxes":[{"pages":[["Lan,I sorted out","MegaMan's data on","{name}'s copy."]],"speaker":"Dad","text":"Lan,I sorted out MegaMan's data on {name}'s copy."},{"pages":[["Here it is,just as","he logged it."]],"speaker":"Dad","text":"Here it is,just as he logged it."}],"container":"mail_body","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:mail_body:0","kind":"speech","line":512,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":"Lan,I sorted out MegaMan's data on {name}'s copy.\fHere it is,just as he logged it.","text_hash":"0d93bcd78540"},
-  {"boxes":[{"pages":[["Lan,the lab built","something from your","battle data."]],"speaker":"PET","text":"Lan,the lab built\nsomething from your\nbattle data."},{"pages":[["A place to fight","copies of viruses","MegaMan knows well."]],"speaker":"PET","text":"A place to fight\ncopies of viruses\nMegaMan knows well."},{"pages":[["Our lab's Navi waits","in your HP. No copy","can delete MegaMan."]],"speaker":"PET","text":"Our lab's Navi waits\nin your HP. No copy\ncan delete MegaMan."},{"pages":[["Stop by when you","come home after a","guardian,OK?"]],"speaker":"PET","text":"Stop by when you\ncome home after a\nguardian,OK?"},{"pages":[["So far the data is","complete on {battle_data_families_complete}","virus families."]],"speaker":"PET","text":"So far the data is\ncomplete on {battle_data_families_complete}\nvirus families."}],"container":"lab_mail_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:lab_mail_text:0","kind":"speech","line":536,"placeholders":[{"name":"battle_data_families_complete","spec":"%d"}],"speaker":"PET","speakers":["PET"],"text":"Lan,the lab built\nsomething from your\nbattle data.\fA place to fight\ncopies of viruses\nMegaMan knows well.\fOur lab's Navi waits\nin your HP. No copy\ncan delete MegaMan.\fStop by when you\ncome home after a\nguardian,OK?\fSo far the data is\ncomplete on {battle_data_families_complete}\nvirus families.","text_hash":"8e7fc80c65c1"},
-  {"boxes":[{"pages":[["Dive report"]],"speaker":"Screen","text":"Dive report"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:0","kind":"screen","line":574,"speaker":"Screen","speakers":["Screen"],"text":"Dive report","text_hash":"10723cf513aa"},
-  {"boxes":[{"pages":[["Endless Net"]],"speaker":"Screen","text":"Endless Net"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:3","kind":"screen","line":574,"speaker":"Screen","speakers":["Screen"],"text":"Endless Net","text_hash":"55f7c0f022a0"},
-  {"boxes":[{"pages":[["Battle Lab"]],"speaker":"Screen","text":"Battle Lab"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:4","kind":"screen","line":574,"speaker":"Screen","speakers":["Screen"],"text":"Battle Lab","text_hash":"5147aeebc0eb"},
-  {"boxes":[{"pages":[["The ducks!"]],"speaker":"Screen","text":"The ducks!"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:7","kind":"screen","line":574,"speaker":"Screen","speakers":["Screen"],"text":"The ducks!","text_hash":"3b393710cc74"},
-  {"boxes":[{"pages":[["Come early?"]],"speaker":"Screen","text":"Come early?"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:8","kind":"screen","line":574,"speaker":"Screen","speakers":["Screen"],"text":"Come early?","text_hash":"16b91e910bcf"},
-  {"boxes":[{"pages":[["Rescue duty"]],"speaker":"Screen","text":"Rescue duty"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:9","kind":"screen","line":574,"speaker":"Screen","speakers":["Screen"],"text":"Rescue duty","text_hash":"8a5665898270"},
-  {"boxes":[{"flags":[{"at":"saved","code":"meta"}],"pages":[["Run saved."]],"speaker":"PET","text":"Run saved."}],"container":"pet_saved_text","domain":"The PET","file":"src/director/pet_text.c","flags":["meta"],"id":"pet_text:pet_saved_text:0","kind":"speech","line":798,"speaker":"PET","speakers":["PET"],"text":"Run saved.","text_hash":"a05913956f6b"},
+  {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."},{"pages":[["In","it,{strong}{strong}."]],"speaker":"Dad","text":"In it,{strong}{strong}."},{"pages":[["{navis}{navis}{weak}","attacks do double to","it,and break it."]],"speaker":"Dad","text":"{navis}{navis}{weak} attacks do double to it,and break it."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:0","kind":"speech","line":314,"placeholders":[{"name":"powers_cross_name","spec":"%s"},{"name":"strong","spec":"%c"},{"name":"strong","spec":"%s"},{"name":"navis","spec":"%s"},{"name":"navis","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.\fIn it,{strong}{strong}.\f{navis}{navis}{weak} attacks do double to it,and break it.","text_hash":"31e142cb4817"},
+  {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."},{"pages":[["{weak} attacks do","double to it,and","break it."]],"speaker":"Dad","text":"{weak} attacks do double to it,and break it."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:1","kind":"speech","line":316,"placeholders":[{"name":"powers_cross_name","spec":"%s"},{"name":"weak","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.\f{weak} attacks do double to it,and break it.","text_hash":"6c3255f4ba44"},
+  {"boxes":[{"pages":[["and {powers_cross_name}."]],"speaker":"Dad","text":" and {powers_cross_name}."}],"container":"cross_words","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:cross_words:2","kind":"speech","line":317,"placeholders":[{"name":"powers_cross_name","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":" and {powers_cross_name}.","text_hash":"9c2ad31ddaaa"},
+  {"boxes":[{"pages":[["You went back to","{area}."]],"speaker":"Screen","text":"You went back to {area}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:where_text:0","kind":"screen","line":325,"placeholders":[{"name":"area","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"You went back to {area}.","text_hash":"9cc9cad87ee1"},
+  {"boxes":[{"pages":[["You're on layer {depth}","of {SHORT_LAYERS}."]],"speaker":"Screen","text":"You're on layer {depth} of {SHORT_LAYERS}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:where_text:1","kind":"screen","line":326,"placeholders":[{"name":"depth","spec":"%d"},{"name":"SHORT_LAYERS","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"You're on layer {depth} of {SHORT_LAYERS}.","text_hash":"dc09c34ef00c"},
+  {"boxes":[{"pages":[["You're on layer {depth}."]],"speaker":"Screen","text":"You're on layer {depth}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:where_text:2","kind":"screen","line":327,"placeholders":[{"name":"depth","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"You're on layer {depth}.","text_hash":"d15e5f9ff780"},
+  {"boxes":[{"pages":[["Act {CYCLE_LAYERS} is {area}."]],"speaker":"Screen","text":" Act {CYCLE_LAYERS} is {area}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:where_text:3","kind":"screen","line":328,"placeholders":[{"name":"CYCLE_LAYERS","spec":"%d"},{"name":"area","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":" Act {CYCLE_LAYERS} is {area}.","text_hash":"37b53769f810"},
+  {"boxes":[{"pages":[["You're in {area}."]],"speaker":"Screen","text":" You're in {area}."}],"container":"where_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:where_text:4","kind":"screen","line":329,"placeholders":[{"name":"area","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":" You're in {area}.","text_hash":"1a280afaf80c"},
+  {"boxes":[{"pages":[["Lan,here's your dive","as the lab sees it."]],"speaker":"Screen","text":"Lan,here's your dive as the lab sees it."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:0","kind":"screen","line":340,"speaker":"Screen","speakers":["Screen"],"text":"Lan,here's your dive as the lab sees it.\f","text_hash":"d38890fd2695"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["{name} is deleted!","The whole Net has","gone quiet."]],"speaker":"Screen","text":"{name} is deleted! The whole Net has gone quiet."},{"pages":[["Jack out and come","home,Lan!"]],"speaker":"Screen","text":"Jack out and come home,Lan!"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:1","kind":"screen","line":348,"note":"(made again as his battle ends: a playtester read \"guards this act's end\" after deleting the Nest's last guardian)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\f{name} is deleted! The whole Net has gone quiet.\fJack out and come home,Lan!","text_hash":"73b6faea57a2"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["{name} is deleted.","The way on is open!"]],"speaker":"Screen","text":"{name} is deleted. The way on is open!"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:2","kind":"screen","line":349,"note":"(made again as his battle ends: a playtester read \"guards this act's end\" after deleting the Nest's last guardian)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\f{name} is deleted. The way on is open!","text_hash":"9efad7849cee"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["{name} guards this","act's end. MegaMan","knows him."]],"speaker":"Screen","text":"{name} guards this act's end. MegaMan knows him."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:3","kind":"screen","line":351,"note":"(met at his arena, a battle ended or not: the act's card names him too)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\f{name} guards this act's end. MegaMan knows him.","text_hash":"2cb9866690d1"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["The Net says","{name} guards this","act."]],"speaker":"Screen","text":"The Net says {name} guards this act."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:4","kind":"screen","line":352,"note":"(met at his arena, a battle ended or not: the act's card names him too)","placeholders":[{"name":"name","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fThe Net says {name} guards this act.","text_hash":"09b5a05ea2ea"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["A strong Navi guards","this act's end. We","don't know who yet."]],"speaker":"Screen","text":"A strong Navi guards this act's end. We don't know who yet."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:5","kind":"screen","line":353,"note":"(met at his arena, a battle ended or not: the act's card names him too)","speaker":"Screen","speakers":["Screen"],"text":"\fA strong Navi guards this act's end. We don't know who yet.","text_hash":"e16f09fe4ee5"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["You've found {fragments} of","3 ScrtData{secret_cleared}."]],"speaker":"Screen","text":"You've found {fragments} of 3 ScrtData{secret_cleared}."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:6","kind":"screen","line":354,"note":"(met at his arena, a battle ended or not: the act's card names him too)","placeholders":[{"name":"fragments","spec":"%d"},{"name":"secret_cleared","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fYou've found {fragments} of 3 ScrtData{secret_cleared}.","text_hash":"96f5c7869c5b"},
+  {"boxes":[{"pages":[[",and the gate's open"]],"speaker":"Screen","text":",and the gate's open"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:report_text:7","kind":"screen","line":354,"note":"(met at his arena, a battle ended or not: the act's card names him too)","speaker":"Screen","speakers":["Screen"],"text":",and the gate's open","text_hash":"e64dd83af7ed"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["Trips back: {clock}. The","Net kept copying:"],["the guardians ahead","are {RUN_CLOCK_PERCENT}% tougher."]],"speaker":"Screen","text":"Trips back: {clock}. The Net kept copying: the guardians ahead are {RUN_CLOCK_PERCENT}% tougher."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:8","kind":"screen","line":355,"placeholders":[{"name":"clock","spec":"%d"},{"name":"RUN_CLOCK_PERCENT","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"\fTrips back: {clock}. The Net kept copying: the guardians ahead are {RUN_CLOCK_PERCENT}% tougher.","text_hash":"d25dea3c383a"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["You brought the","{name}","folder{cross_words}"]],"speaker":"Screen","text":"You brought the {name} folder{cross_words}"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:9","kind":"screen","line":356,"placeholders":[{"name":"name","spec":"%s"},{"name":"cross_words","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fYou brought the {name} folder{cross_words}","text_hash":"7f4532651857"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["The threat is {threat}."]],"speaker":"Screen","text":"The threat is {threat}."}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:report_text:10","kind":"screen","line":357,"placeholders":[{"name":"threat","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"\fThe threat is {threat}.","text_hash":"dcec95be3b2d"},
+  {"boxes":[{"pages":[["Your helpers are"]],"speaker":"Screen","text":" Your helpers are"}],"container":"report_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:report_text:11","kind":"screen","line":359,"speaker":"Screen","speakers":["Screen"],"text":" Your helpers are","text_hash":"c60fe48cb351"},
+  {"boxes":[{"pages":[["Lan,MegaMan's battle","records! Wins,then","losses."]],"speaker":"Screen","text":"Lan,MegaMan's battle records! Wins,then losses."}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:0","kind":"screen","line":372,"speaker":"Screen","speakers":["Screen"],"text":"Lan,MegaMan's battle records! Wins,then losses.\f","text_hash":"82b73a4d313b"},
+  {"boxes":[{"pages":[["No guardians met","yet."]],"speaker":"Screen","text":"No guardians met yet.\n"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:1","kind":"screen","line":379,"speaker":"Screen","speakers":["Screen"],"text":"No guardians met yet.\n","text_hash":"0eb6e09fb8b9"},
+  {"boxes":[{"pages":[["\"code\" means we hold","his NaviCode."]],"speaker":"Screen","text":"\"code\" means we hold his NaviCode.\n"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:2","kind":"screen","line":382,"note":"(what \", code\" means, once one is held)","speaker":"Screen","speakers":["Screen"],"text":"\"code\" means we hold his NaviCode.\n","text_hash":"80d353f55faa"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["ProtoMan duels","{duel_won}W {duel_lost}L","Next: {duel_next}"]],"speaker":"Screen","text":"ProtoMan duels\n{duel_won}W  {duel_lost}L\nNext: {duel_next}"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:3","kind":"screen","line":385,"note":"(the rival's duels: docs/game/rival.md)","placeholders":[{"name":"duel_won","spec":"%d"},{"name":"duel_lost","spec":"%d"},{"name":"duel_next","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fProtoMan duels\n{duel_won}W  {duel_lost}L\nNext: {duel_next}","text_hash":"50ab4f1bb210"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["Last race","Us {mine}","Him {his}"]],"speaker":"Screen","text":"Last race\nUs  {mine}\nHim {his}"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:4","kind":"screen","line":391,"placeholders":[{"name":"mine","spec":"%s"},{"name":"his","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":"\fLast race\nUs  {mine}\nHim {his}","text_hash":"32688c9a7c99"},
+  {"boxes":[{"pages":[],"speaker":"Screen","text":""},{"pages":[["{met} of {navis} guardians","met. Your best dive","reached layer {best_depth}"]],"speaker":"Screen","text":"{met} of {navis} guardians met. Your best dive reached layer {best_depth}"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:records_text:5","kind":"screen","line":394,"placeholders":[{"name":"met","spec":"%d"},{"name":"navis","spec":"%d"},{"name":"best_depth","spec":"%d"}],"speaker":"Screen","speakers":["Screen"],"text":"\f{met} of {navis} guardians met. Your best dive reached layer {best_depth}","text_hash":"3f508b730134"},
+  {"boxes":[{"pages":[[",and you beat the","Nest {nest_clears}","time{nest_clears}"]],"speaker":"Screen","text":",and you beat the Nest {nest_clears} time{nest_clears}"}],"container":"records_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:records_text:6","kind":"screen","line":395,"placeholders":[{"name":"nest_clears","spec":"%d"},{"name":"nest_clears","spec":"%s"}],"speaker":"Screen","speakers":["Screen"],"text":",and you beat the Nest {nest_clears} time{nest_clears}","text_hash":"982bccee1ab0"},
+  {"boxes":[{"pages":[["Lan,I compress these","for MegaMan before","every dive."]],"speaker":"Screen","text":"Lan,I compress these for MegaMan before every dive."}],"container":"codes_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:codes_text:0","kind":"screen","line":409,"speaker":"Screen","speakers":["Screen"],"text":"Lan,I compress these for MegaMan before every dive.\f","text_hash":"26f431000732"},
+  {"boxes":[{"pages":[["Jacked in at the","statue again. The"],["paths were all","different. AGAIN!"]],"speaker":"Bystander","text":"Jacked in at the statue again. The paths were all different. AGAIN!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:0","kind":"speech","line":430,"speaker":"Bystander","speakers":["Bystander"],"text":"Jacked in at the statue again. The paths were all different. AGAIN!","text_hash":"e890ab592895"},
+  {"boxes":[{"pages":[["Every dive,kid. And","it only goes down."]],"speaker":"Shop Navi","text":"Every dive,kid. And it only goes down."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:1","kind":"speech","line":431,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Every dive,kid. And it only goes down.","text_hash":"b683d594332a"},
+  {"boxes":[{"pages":[["The kids say there's","a Giga chip under"],["the bus in Central","Town!"]],"speaker":"Bystander","text":"The kids say there's a Giga chip under the bus in Central Town!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:2","kind":"speech","line":432,"speaker":"Bystander","speakers":["Bystander"],"text":"The kids say there's a Giga chip under the bus in Central Town!","text_hash":"cbbcc55f58f6"},
+  {"boxes":[{"pages":[["I checked. Gum","wrapper."]],"speaker":"HeelNavi","text":"I checked. Gum wrapper."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:3","kind":"speech","line":433,"speaker":"HeelNavi","speakers":["HeelNavi"],"text":"I checked. Gum wrapper.","text_hash":"2cda995a66ad"},
+  {"boxes":[{"pages":[["...They said it only","shows at midnight."]],"speaker":"Bystander","text":"...They said it only shows at midnight."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"fragment":true,"id":"pet_text:bbs_posts:4","kind":"speech","line":434,"speaker":"Bystander","speakers":["Bystander"],"text":"...They said it only shows at midnight.","text_hash":"ddcd992c719c"},
+  {"boxes":[{"pages":[["Sword,WideSwrd,then","LongSwrd. One"],["code,in that order.","Trust me!"]],"speaker":"Shop Navi","text":"Sword,WideSwrd,then LongSwrd. One code,in that order. Trust me!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:5","kind":"speech","line":435,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Sword,WideSwrd,then LongSwrd. One code,in that order. Trust me!","text_hash":"a0d6aa542b0e"},
+  {"boxes":[{"flags":[{"at":"No","code":"prog-caps"}],"pages":[["No way... LifeSrd!","It's real!"]],"speaker":"Mr.Prog","text":"No way... LifeSrd! It's real!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":["prog-caps"],"id":"pet_text:bbs_posts:6","kind":"speech","line":436,"speaker":"Mr.Prog","speakers":["Mr.Prog"],"text":"No way... LifeSrd! It's real!","text_hash":"16d4dda417f6"},
+  {"boxes":[{"pages":[["Mr.Famous says he","finished the Endless"],["Net blindfolded!","Wow!"]],"speaker":"Bystander","text":"Mr.Famous says he finished the Endless Net blindfolded! Wow!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:7","kind":"speech","line":437,"speaker":"Bystander","speakers":["Bystander"],"text":"Mr.Famous says he finished the Endless Net blindfolded! Wow!","text_hash":"f32718a18dc1"},
+  {"boxes":[{"pages":[["It's endless. Nobody","finishes it."]],"speaker":"Shop Navi","text":"It's endless. Nobody finishes it."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:8","kind":"speech","line":438,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"It's endless. Nobody finishes it.","text_hash":"c7fa3af2d388"},
+  {"boxes":[{"pages":[["The guardians down","there fight like the"],["real ones. Learn","their moves!"]],"speaker":"HeelNavi","text":"The guardians down there fight like the real ones. Learn their moves!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:9","kind":"speech","line":439,"speaker":"HeelNavi","speakers":["HeelNavi"],"text":"The guardians down there fight like the real ones. Learn their moves!","text_hash":"67b99b4b53ba"},
+  {"boxes":[{"pages":[["I swear I walked on","nothing past a"],["walkway. Some floor","can't be seen!"]],"speaker":"Bystander","text":"I swear I walked on nothing past a walkway. Some floor can't be seen!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:10","kind":"speech","line":441,"speaker":"Bystander","speakers":["Bystander"],"text":"I swear I walked on nothing past a walkway. Some floor can't be seen!","text_hash":"23f3c7182371"},
+  {"boxes":[{"pages":[["Look for a lonely","pad out in the void."]],"speaker":"Bystander","text":"Look for a lonely pad out in the void."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:11","kind":"speech","line":442,"speaker":"Bystander","speakers":["Bystander"],"text":"Look for a lonely pad out in the void.","text_hash":"980ab1248285"},
+  {"boxes":[{"pages":[["Found a Spin in a","blue Mystery Data."],["Now my programs","turn!"]],"speaker":"Shop Navi","text":"Found a Spin in a blue Mystery Data. Now my programs turn!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:12","kind":"speech","line":444,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"Found a Spin in a blue Mystery Data. Now my programs turn!","text_hash":"8c10ab8de4e9"},
+  {"boxes":[{"pages":[["Beat ProtoMan's","time,and Chaud shows"],["you TagChips. Worth","it!"]],"speaker":"Bystander","text":"Beat ProtoMan's time,and Chaud shows you TagChips. Worth it!"}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:13","kind":"speech","line":445,"speaker":"Bystander","speakers":["Bystander"],"text":"Beat ProtoMan's time,and Chaud shows you TagChips. Worth it!","text_hash":"dfe3a4e9dae8"},
+  {"boxes":[{"pages":[["I reached the Nest.","Something down there"],["copies everything...","Spooky."]],"speaker":"Shop Navi","text":"I reached the Nest. Something down there copies everything... Spooky."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:14","kind":"speech","line":446,"speaker":"Shop Navi","speakers":["Shop Navi"],"text":"I reached the Nest. Something down there copies everything... Spooky.","text_hash":"1f0427d05a2e"},
+  {"boxes":[{"pages":[["A cloaked Navi in","the Secret Area! It","deleted a copy in"],["one blow... then","went still as stone."]],"speaker":"Bystander","text":"A cloaked Navi in the Secret Area! It deleted a copy in one blow... then went still as stone."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:15","kind":"speech","line":451,"note":"(Bass waits in the Secret Area once it has been cleared: docs/game/bosses/super-bosses.md, Super bosses)","speaker":"Bystander","speakers":["Bystander"],"text":"A cloaked Navi in the Secret Area! It deleted a copy in one blow... then went still as stone.","text_hash":"6fa271ff00dd"},
+  {"boxes":[{"pages":[["It was the cloaked","Navi who called out","to Lan! This time"],["the kid answered","him."]],"speaker":"Bystander","text":"It was the cloaked Navi who called out to Lan! This time the kid answered him."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:16","kind":"speech","line":452,"note":"(Bass waits in the Secret Area once it has been cleared: docs/game/bosses/super-bosses.md, Super bosses)","speaker":"Bystander","speakers":["Bystander"],"text":"It was the cloaked Navi who called out to Lan! This time the kid answered him.","text_hash":"980006974bc5"},
+  {"boxes":[{"pages":[["The cloaked Navi's","still waiting. Said","he'd know them by"],["the gold or silver","armor."]],"speaker":"Bystander","text":"The cloaked Navi's still waiting. Said he'd know them by the gold or silver armor."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:17","kind":"speech","line":453,"speaker":"Bystander","speakers":["Bystander"],"text":"The cloaked Navi's still waiting. Said he'd know them by the gold or silver armor.","text_hash":"fc5d990cb411"},
+  {"boxes":[{"pages":[["Who's Lan? Some kid","behind the golden","gate keeps asking if"],["he's ready.","Creepy..."]],"speaker":"Bystander","text":"Who's Lan? Some kid behind the golden gate keeps asking if he's ready. Creepy..."}],"container":"bbs_posts","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts:18","kind":"speech","line":454,"speaker":"Bystander","speakers":["Bystander"],"text":"Who's Lan? Some kid behind the golden gate keeps asking if he's ready. Creepy...","text_hash":"e61370836534"},
+  {"boxes":[{"pages":[["Deleted my first","guardian. Next"],["dive,my whole folder","was swords!"]],"speaker":"Bystander","text":"Deleted my first guardian. Next dive,my whole folder was swords!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_BLADE.what","kind":"speech","line":460,"note":"(the shelf's floor: a starting folder still locked three finished runs on, told here plainly, NEW with the post; docs/game/meta/shelf.md)","speaker":"Bystander","speakers":["Bystander"],"text":"Deleted my first guardian. Next dive,my whole folder was swords!","text_hash":"db49d5b49494"},
+  {"boxes":[{"pages":[["Took down an Aqua","guardian. Ever"],["since,I dive with","Elec chips. ZAP!"]],"speaker":"Bystander","text":"Took down an Aqua guardian. Ever since,I dive with Elec chips. ZAP!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_STORM.what","kind":"speech","line":461,"note":"(the shelf's floor: a starting folder still locked three finished runs on, told here plainly, NEW with the post; docs/game/meta/shelf.md)","speaker":"Bystander","speakers":["Bystander"],"text":"Took down an Aqua guardian. Ever since,I dive with Elec chips. ZAP!","text_hash":"d80eb78db7c5"},
+  {"boxes":[{"pages":[["Pulled off my first","Program Advance!"],["Next dive my folder","was packed with","combos!"]],"speaker":"Bystander","text":"Pulled off my first Program Advance! Next dive my folder was packed with combos!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_ZCANON.what","kind":"speech","line":462,"note":"(the shelf's floor: a starting folder still locked three finished runs on, told here plainly, NEW with the post; docs/game/meta/shelf.md)","speaker":"Bystander","speakers":["Bystander"],"text":"Pulled off my first Program Advance! Next dive my folder was packed with combos!","text_hash":"a4a13bbae04c"},
+  {"boxes":[{"pages":[["Cleared a whole area","without one Recovery","chip. Next"],["dive,heavy hitters","only!"]],"speaker":"Bystander","text":"Cleared a whole area without one Recovery chip. Next dive,heavy hitters only!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_BUSTING.what","kind":"speech","line":463,"speaker":"Bystander","speakers":["Bystander"],"text":"Cleared a whole area without one Recovery chip. Next dive,heavy hitters only!","text_hash":"bf2713335a36"},
+  {"boxes":[{"pages":[["Made it ten layers","down! Now any five"],["of my chips make a","hand."]],"speaker":"Bystander","text":"Made it ten layers down! Now any five of my chips make a hand."}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_LEAN.what","kind":"speech","line":464,"speaker":"Bystander","speakers":["Bystander"],"text":"Made it ten layers down! Now any five of my chips make a hand.","text_hash":"b4fd9b50d0a6"},
+  {"boxes":[{"pages":[["Made it to the third","area! Next dive my"],["folder had Recov30s","to spare."]],"speaker":"Bystander","text":"Made it to the third area! Next dive my folder had Recov30s to spare."}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_STEADY.what","kind":"speech","line":465,"speaker":"Bystander","speakers":["Bystander"],"text":"Made it to the third area! Next dive my folder had Recov30s to spare.","text_hash":"631f49ee640d"},
+  {"boxes":[{"pages":[["Used my first Navi","chip. Next","dive,three Navis"],["came along in my","folder!"]],"speaker":"Bystander","text":"Used my first Navi chip. Next dive,three Navis came along in my folder!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_NAVI.what","kind":"speech","line":466,"speaker":"Bystander","speakers":["Bystander"],"text":"Used my first Navi chip. Next dive,three Navis came along in my folder!","text_hash":"d2ff6aa0a329"},
+  {"boxes":[{"pages":[["Beat a guardian as","HeatCross. Next"],["dive,I set grass and","burned it. Toasty!"]],"speaker":"Bystander","text":"Beat a guardian as HeatCross. Next dive,I set grass and burned it. Toasty!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_EMBER.what","kind":"speech","line":467,"speaker":"Bystander","speakers":["Bystander"],"text":"Beat a guardian as HeatCross. Next dive,I set grass and burned it. Toasty!","text_hash":"03b066d0407d"},
+  {"boxes":[{"pages":[["Put out a Fire","guardian. Ever"],["since,I dive with","Aqua chips. Splash!"]],"speaker":"Bystander","text":"Put out a Fire guardian. Ever since,I dive with Aqua chips. Splash!"}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_TIDE.what","kind":"speech","line":468,"speaker":"Bystander","speakers":["Bystander"],"text":"Put out a Fire guardian. Ever since,I dive with Aqua chips. Splash!","text_hash":"aeba56b3e4ff"},
+  {"boxes":[{"pages":[["Won a battle with","the viruses down to","three panels! Next"],["dive,I grabbed and","broke the rest."]],"speaker":"Bystander","text":"Won a battle with the viruses down to three panels! Next dive,I grabbed and broke the rest."}],"container":"bbs_posts.told","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:bbs_posts.told:FOLDER_BREAKER.what","kind":"speech","line":469,"speaker":"Bystander","speakers":["Bystander"],"text":"Won a battle with the viruses down to three panels! Next dive,I grabbed and broke the rest.","text_hash":"e382a24db930"},
+  {"boxes":[{"pages":[["Lan,I sorted out","MegaMan's data on","{name}'s copy."]],"speaker":"Dad","text":"Lan,I sorted out MegaMan's data on {name}'s copy."},{"pages":[["Here it is,just as","he logged it."]],"speaker":"Dad","text":"Here it is,just as he logged it."}],"container":"mail_body","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:mail_body:0","kind":"speech","line":514,"placeholders":[{"name":"name","spec":"%s"}],"speaker":"Dad","speakers":["Dad"],"text":"Lan,I sorted out MegaMan's data on {name}'s copy.\fHere it is,just as he logged it.","text_hash":"0d93bcd78540"},
+  {"boxes":[{"pages":[["Lan,the lab built","something from your","battle data."]],"speaker":"PET","text":"Lan,the lab built\nsomething from your\nbattle data."},{"pages":[["A place to fight","copies of viruses","MegaMan knows well."]],"speaker":"PET","text":"A place to fight\ncopies of viruses\nMegaMan knows well."},{"pages":[["Our lab's Navi waits","in your HP. No copy","can delete MegaMan."]],"speaker":"PET","text":"Our lab's Navi waits\nin your HP. No copy\ncan delete MegaMan."},{"pages":[["Stop by when you","come home after a","guardian,OK?"]],"speaker":"PET","text":"Stop by when you\ncome home after a\nguardian,OK?"},{"pages":[["So far the data is","complete on {battle_data_families_complete}","virus families."]],"speaker":"PET","text":"So far the data is\ncomplete on {battle_data_families_complete}\nvirus families."}],"container":"lab_mail_text","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:lab_mail_text:0","kind":"speech","line":538,"placeholders":[{"name":"battle_data_families_complete","spec":"%d"}],"speaker":"PET","speakers":["PET"],"text":"Lan,the lab built\nsomething from your\nbattle data.\fA place to fight\ncopies of viruses\nMegaMan knows well.\fOur lab's Navi waits\nin your HP. No copy\ncan delete MegaMan.\fStop by when you\ncome home after a\nguardian,OK?\fSo far the data is\ncomplete on {battle_data_families_complete}\nvirus families.","text_hash":"8e7fc80c65c1"},
+  {"boxes":[{"pages":[["Lan,our new PET is","here! The show is in","this video."]],"speaker":"PET","text":"Lan,our new PET is\nhere! The show is in\nthis video."}],"container":"film_letter","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:film_letter:0","kind":"speech","line":547,"speaker":"PET","speakers":["PET"],"text":"Lan,our new PET is\nhere! The show is in\nthis video.","text_hash":"fb373f879359"},
+  {"boxes":[{"pages":[["Dive report"]],"speaker":"Screen","text":"Dive report"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:0","kind":"screen","line":582,"speaker":"Screen","speakers":["Screen"],"text":"Dive report","text_hash":"10723cf513aa"},
+  {"boxes":[{"pages":[["Endless Net"]],"speaker":"Screen","text":"Endless Net"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:3","kind":"screen","line":582,"speaker":"Screen","speakers":["Screen"],"text":"Endless Net","text_hash":"55f7c0f022a0"},
+  {"boxes":[{"pages":[["Battle Lab"]],"speaker":"Screen","text":"Battle Lab"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:4","kind":"screen","line":582,"speaker":"Screen","speakers":["Screen"],"text":"Battle Lab","text_hash":"5147aeebc0eb"},
+  {"boxes":[{"pages":[["The ducks!"]],"speaker":"Screen","text":"The ducks!"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:7","kind":"screen","line":582,"speaker":"Screen","speakers":["Screen"],"text":"The ducks!","text_hash":"3b393710cc74"},
+  {"boxes":[{"pages":[["Come early?"]],"speaker":"Screen","text":"Come early?"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:8","kind":"screen","line":582,"speaker":"Screen","speakers":["Screen"],"text":"Come early?","text_hash":"16b91e910bcf"},
+  {"boxes":[{"pages":[["Rescue duty"]],"speaker":"Screen","text":"Rescue duty"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:9","kind":"screen","line":582,"speaker":"Screen","speakers":["Screen"],"text":"Rescue duty","text_hash":"8a5665898270"},
+  {"boxes":[{"pages":[["The new PET"]],"speaker":"Screen","text":"The new PET"}],"container":"install_mails.subjects","domain":"The PET","file":"src/director/pet_text.c","flags":[],"id":"pet_text:install_mails.subjects:10","kind":"screen","line":582,"speaker":"Screen","speakers":["Screen"],"text":"The new PET","text_hash":"8cffde16b286"},
+  {"boxes":[{"flags":[{"at":"saved","code":"meta"}],"pages":[["Run saved."]],"speaker":"PET","text":"Run saved."}],"container":"pet_saved_text","domain":"The PET","file":"src/director/pet_text.c","flags":["meta"],"id":"pet_text:pet_saved_text:0","kind":"speech","line":814,"speaker":"PET","speakers":["PET"],"text":"Run saved.","text_hash":"a05913956f6b"},
   {"boxes":[{"flags":[{"at":"4 lines","code":"pages"}],"pages":[["{k}{name}'s","Cross data... We"],["already brought his","Cross!"]],"speaker":"MegaMan","text":"{k}{name}'s Cross data... We already brought his Cross!"}],"container":"powers_reward_words","domain":"Powers","file":"src/director/powers_words.c","flags":["pages"],"id":"powers_words:powers_reward_words:0","kind":"speech","line":23,"placeholders":[{"name":"k","spec":"%s"},{"name":"name","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{k}@M {name}'s Cross data... We already brought his Cross!","text_hash":"f2e09e342630"},
   {"boxes":[{"pages":[["{k}{name}'s","Cross data... We","keep our {brought}."]],"speaker":"MegaMan","text":"{k}{name}'s Cross data... We keep our {brought}."}],"container":"powers_reward_words","domain":"Powers","file":"src/director/powers_words.c","flags":[],"id":"powers_words:powers_reward_words:1","kind":"speech","line":31,"note":"(said as the net's fact, not a rule's: \"One Cross a run!\" put the game's word in MegaMan's mouth; and said as settled, the brought one kept: \"It won't fit beside our SlashCross\" read to a playtester as an offer to swap, which never came, session 64. That a first win opens its start for the next dive is the setup's to show, never MegaMan's: the voice sweep, docs/voice/sweep/net.md; one box since the main path's words cut)","placeholders":[{"name":"k","spec":"%s"},{"name":"name","spec":"%s"},{"name":"brought","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan"],"text":"{k}@M {name}'s Cross data... We keep our {brought}.","text_hash":"9fdea9f58057"},
   {"boxes":[{"pages":[["{k}Grrrr...!"]],"speaker":"MegaMan","text":"{k}Grrrr...!"},{"pages":[["L-Lan... The Nest is","calling to the","Cybeast in me!"]],"speaker":"MegaMan","text":"L-Lan... The Nest is calling to the Cybeast in me!"},{"pages":[["Easy,MegaMan! You've","kept it in check all","along!"]],"speaker":"Lan","text":"Easy,MegaMan! You've kept it in check all along!"},{"pages":[["...Right. I won't","let it take","over,Lan."]],"speaker":"MegaMan","text":"...Right. I won't let it take over,Lan."}],"container":"powers_reward_words","domain":"Powers","file":"src/director/powers_words.c","flags":[],"id":"powers_words:powers_reward_words:2","kind":"speech","line":37,"note":"(the Nest's call, and Lan's word, no unlocking: the beast stirs here, and its power comes once MegaMan has beaten it at the Nest, issue #109; a run that brought BeastOut hears the same)","placeholders":[{"name":"k","spec":"%s"}],"speaker":"MegaMan","speakers":["MegaMan","Lan"],"text":"{k}@B Grrrr...!|@M L-Lan... The Nest is calling to the Cybeast in me!|@L Easy,MegaMan! You've kept it in check all along!|@M ...Right. I won't let it take over,Lan.","text_hash":"2e845a68fd4f"},

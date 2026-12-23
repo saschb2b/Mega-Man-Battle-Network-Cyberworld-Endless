@@ -112,10 +112,11 @@ bool mapslot_checks(int group, int number, const uint8_t script[16], const uint8
 
 /* Allocation from the town's own space (on) or the layers' (off): the
  * layers' halves are reused while the town still runs. Lan's HP has a space
- * of its own as well, Lan's house and room another, and home's other places
- * a third. */
+ * of its own as well, Lan's house and room another, home's other places a
+ * third, and SciLab's hall one while it stands (hall_map.h). */
 void mapslot_town(bool on);
 void mapslot_cafe(bool on);
+void mapslot_hall(bool on);
 void mapslot_hp(bool on);
 void mapslot_house(bool on);
 /* ... and home's other places, each a part of its own (`part` 1

@@ -767,6 +767,7 @@ static void news_update(void) {
 	 * a short quiet spell that would otherwise consume the Emblem. */
 	if (field && looks_due_here()) field = false;
 	if (D.town && home_job_clear_frame(field)) field = false;
+	director_keynote_news(field);
 	capsule_frame(field);
 }
 

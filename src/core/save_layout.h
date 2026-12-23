@@ -31,7 +31,7 @@ _Static_assert(offsetof(Profile, snow_year) == 3362, "Profile.snow_year save off
 _Static_assert(offsetof(Profile, story_best) == 3364 && offsetof(Profile, story_round) == 3370, "Story games moved");
 _Static_assert(offsetof(Profile, trip_best) == 3376 && offsetof(Profile, trip_round) == 3382, "Den trips moved");
 _Static_assert(offsetof(Profile, echo_foe) == 3388 && offsetof(Profile, echo_hp) == 3390 && offsetof(Profile, echo_max) == 3392, "Endless loss moved");
-_Static_assert(offsetof(Profile, personal) == 3396 && offsetof(Profile, recent) == 3400 && offsetof(Profile, parked) == 3412, "Run slots moved");
+_Static_assert(offsetof(Profile, personal) == 3396 && offsetof(Profile, keynote) == 3399 && offsetof(Profile, recent) == 3400 && offsetof(Profile, parked) == 3412, "Run slots moved");
 _Static_assert(sizeof(RunNotes) == 52 && offsetof(RunNotes, library_new) == 32 && offsetof(RunNotes, run_open) == 36, "Parked counters moved");
 _Static_assert(offsetof(RunNotes, loss) == 42 && sizeof(RunLoss) == 10, "Run's loss moved");
 _Static_assert(offsetof(Profile, achievements) == 3568 && sizeof(Achievements) == 24, "Achievements moved");

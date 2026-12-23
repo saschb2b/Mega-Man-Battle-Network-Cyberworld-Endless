@@ -274,7 +274,7 @@ void save_checkpoint(void) {
 }
 
 bool director_can_suspend(void) {
-	return D.active && !D.town && !D.gameover && !D.warping && boss_idle() && !D.challenge && !D.battler_series && hold_save_ok();
+	return D.active && !D.lab && !D.town && !D.gameover && !D.warping && boss_idle() && !D.challenge && !D.battler_series && hold_save_ok();
 }
 
 /* where the run was last saved, for the quit prompt */

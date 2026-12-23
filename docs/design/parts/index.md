@@ -46,4 +46,5 @@ An atom is a single mark. A component assembles parts for a repeatable task. A s
 * [Rival challenge](rival-card.md) - The rival card pairs the time to beat with the challenger and the terms of the challenge.
 * [Map viewport](map-viewport.md) - A framed viewport holds the projected area, route and position marks beneath the place name.
 * [Virus Den resident](resident-panel.md) - The resident anchors the Den while actions, facts and play change around it.
+* [Stage slide](stage-slide.md) - The screen over the keynote’s stage gives one feature its name and the way to it.
 * [Run summary](result-summary.md) - Result gives the cause and totals, then Records puts that run in context.

@@ -169,6 +169,20 @@ void director_lab_keys(uint32_t keys);
 /* ... the Lab's folder in BN6's own folder editor (lab_folder.h): whether it is up, and the keys BN6 gets there */
 bool director_lab_editing(void);
 uint32_t director_lab_edit_keys(uint32_t keys);
+/* SciLab's keynote on the core's frames (keynote_show.h): while it is on, the keys the game gets, what follows each of its
+ * frames in place of the director's own update, what is drawn over the picture; and its end, all put back (none on: nothing) */
+bool director_keynote_on(void);
+bool director_keynote_shown(void);   /* ... and the picture is the hall's, not the game's own on its way into the dark */
+uint32_t director_keynote_keys(uint32_t keys);
+void director_keynote_frame(void);
+void director_keynote_draw(void);
+void director_keynote_end(void);
+/* ... and SciLab's mail of it (keynote_news.c), told of after a frame of the run's or home's; `field`: the map is free for news */
+void director_keynote_news(bool field);
+/* `keynotemail told N seen 0|1 due|offered|quiet`, and `keynote STATE cue N box K/N` while the show is on (tests/scenarios);
+ * and a dev step's: from its scene `at` on, or its mail due (`mail`) */
+void director_keynote_describe(FILE *f);
+void director_dev_keynote(const char *at);
 void director_draw_lab(void);
 void director_lab_watch(void);
 /* ... and the keys the game gets after it: none held as it left, until let go */

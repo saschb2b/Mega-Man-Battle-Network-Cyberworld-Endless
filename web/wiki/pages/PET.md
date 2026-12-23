@@ -68,6 +68,7 @@ Dad's lab watches the dive, and its mails head BN6's list:
 | Records | Dad | Every guardian met in any run with MegaMan's wins and losses, "code" beside those whose NaviCode he holds; how many he has met, the best layer and the Nest's wins |
 | Compression | Dad | Every compression code entered in any run, a line each, the program with its ten buttons. From the first code entered |
 | Endless Net | NetBBS | Netizens' threads about the net, more as the profile goes deeper; a locked [[Starting_folders|starting folder]]'s deed may be posted here ([[Rumors]]) |
+| The new PET | SciLab | [[SciLab's_keynote|SciLab's keynote]], which plays as the letter is closed. From the start |
 | Colors | Dad | Where MegaMan changes his colours, and that AsterLand sells some. From the first palette past Classic |
 | Battle Lab | Dad | That the lab's Navi stands in Lan's HP. Once the [[Battle_Lab]] is there |
 | A guardian's name | Dad | MegaMan's battle data on that guardian: his warning, as the layer's briefing said it. One for every guardian battled in any run |

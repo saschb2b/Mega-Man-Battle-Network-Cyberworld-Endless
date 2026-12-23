@@ -16,6 +16,7 @@
 #define BN6_PET_HOLD          (BN6_PET_MENU + 0x09) /* a count that holds its input off */
 #define BN6_PET_MENU_TAKEN    (BN6_PET_MENU + 0x0F) /* the entry the engine's hook on its input took (2 Library, 6 Options, 7 Save) */
 #define BN6_KEYS_PRESSED      0x0200A272u           /* eJoypad +2: the keys just pressed (u16, the GBA's bits) */
+#define BN6_PET_ICON          0x02011E34u           /* the PET in the real world's corner: 0 none, 1 there, 2 it rings, 3 a new mail */
 #define BN6_PET_INPUT_PTR     0x08120B1Cu /* the state table's pointer to its input handler */
 #define BN6_PET_INPUT         0x08120B91u /* that handler (Thumb) */
 #define BN6_PET_GREY_SAVE     0x08120F26u /* the grey's store to Save's colour */

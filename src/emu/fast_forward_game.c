@@ -34,7 +34,7 @@ static double ms_since(uint64_t t) { return (double)(SDL_GetPerformanceCounter()
 
 static bool allowed(void) {
 	FastScene s = {
-		.run = director_on_layer() || director_in_town() || director_in_hp(),
+		.run = director_on_layer() || director_in_town() || director_in_hp() || director_keynote_on(),
 		.apart = online_visit_active() || pet_holds() || devtools_open(),
 	};
 	if (s.run && !s.apart) {
@@ -51,8 +51,8 @@ void fast_forward_update(void) {
 	can = fast_speed() > FAST_OFF && allowed();
 	/* (a press where it cannot run does nothing; one held into a fight is let go) */
 	fast_button(&button, can && btn_held(BTN_FAST));
-	running = button.on && can;
-	planned = running ? fast_speed() : 1;
+	running = (button.on && can) || fast_shown();
+	planned = !running ? 1 : can ? fast_speed() : FAST_DEFAULT;
 	updated_at = P.frame;
 	begun = stamp = SDL_GetPerformanceCounter();
 	last_ms = 0;
@@ -65,7 +65,7 @@ bool fast_forward_goes_on(int i) {
 	double budget = P.headless ? 1e9 : BUDGET_MS;
 	if (!fast_batch_more(planned, i, ms_since(begun), last_ms, budget)) return false;
 	/* (the frame before opened a fight or a menu: BN6's pace from here) */
-	if (!allowed()) { running = can = false; return false; }
+	if (!fast_shown() && !allowed()) { running = can = false; return false; }
 	return true;
 }
 

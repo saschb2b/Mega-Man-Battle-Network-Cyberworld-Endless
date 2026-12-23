@@ -19,6 +19,7 @@
 #include "bytes.h"
 #include "emu.h"
 #include "flags.h"
+#include "hall_map.h"
 #include "lz.h"
 #include "run.h"
 
@@ -31,6 +32,7 @@
 #define NO_MYSTERY   FREE_NO_MYSTERY      /* an empty Mystery Data list, for every map but the layer's */
 #define TOWN_ARENA   FREE_TOWN             /* the town's data, apart from the layers' */
 #define TOWN_SIZE    0x8000
+#define HALL_ARENA   (FREE_KEYNOTE_HALL + HALL_FOLK)   /* SciLab's hall's (hall_map.h) */
 #define HP_ARENA     FREE_LAN_HP           /* Lan's HP's (docs/world/home/) */
 #define HP_SIZE      0x8000
 #define INDOORS_ARENA FREE_INDOORS          /* home's other places: AsterLand, the Cyber Academy */
@@ -68,6 +70,7 @@ static void use_arena(uint32_t base, uint32_t size) {
 
 void mapslot_town(bool on) { use_arena(on ? TOWN_ARENA : 0, TOWN_SIZE); }
 void mapslot_cafe(bool on) { use_arena(on ? FREE_CAFE_FOLK : 0, FREE_CAFE_FOLK_END - FREE_CAFE_FOLK); }
+void mapslot_hall(bool on) { use_arena(on ? HALL_ARENA : 0, FREE_KEYNOTE_HALL_END - HALL_ARENA); }
 void mapslot_hp(bool on) { use_arena(on ? HP_ARENA : 0, HP_SIZE / 2); }
 void mapslot_house(bool on) { use_arena(on ? HP_ARENA + HP_SIZE / 2 : 0, HP_SIZE / 2); }
 void mapslot_indoors(int part) {

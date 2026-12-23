@@ -2,6 +2,8 @@
  * of news. The player it opens to is capsule_player.c's. */
 #include "capsule_state.h"
 
+#include <string.h>
+
 #include "capsule_text.h"
 #include "controls.h"
 #include "controls_glyph.h"
@@ -41,9 +43,7 @@ static void rounded(SDL_Rect r, const uint8_t in[ROUND], SDL_Color c) {
 
 static SDL_Rect inside(SDL_Rect r, int by) { return (SDL_Rect){ r.x + by, r.y + by, r.w - 2 * by, r.h - 2 * by }; }
 
-/* A dark edge on any ground, a line in its news' colour, and its own dark
- * ground, each round within the last */
-static void shape(SDL_Rect r, SDL_Color rim) {
+void capsule_shape(SDL_Rect r, SDL_Color rim) {
 	static const uint8_t edge[ROUND] = { 5, 3, 2, 1, 1 }, line[ROUND] = { 4, 2, 1, 1, 0 }, ground[ROUND] = { 3, 1, 1, 0, 0 };
 	rounded(r, edge, LOOK_CARD_DARK);
 	rounded(inside(r, 1), line, rim);
@@ -51,6 +51,10 @@ static void shape(SDL_Rect r, SDL_Color rim) {
 }
 
 static SDL_Color faded(SDL_Color c, int alpha) { c.a = (Uint8)alpha; return c; }
+
+void capsule_veil(SDL_Rect r, int up) {
+	if (up < 255) rounded(inside(r, 2), (const uint8_t[ROUND]){ 0 }, faded(LOOK_NAVY_LO, 255 - up));
+}
 
 /* ---- its button ---- */
 
@@ -74,18 +78,16 @@ int capsule_song_width(bool title) {
 	return w + (w & 1);
 }
 
-/* The song's note at its left end and its level at its right, wherever
- * they are; `open` 256ths of the way from its line to the player */
-static void marks(SDL_Rect box, int open, int alpha) {
-	int in = EDGE + 2 * open / 256, down = TEXT_Y + 3 * open / 256;
-	SDL_Color gold = faded(pet_player()->song >= 0 ? LOOK_GOLD : LOOK_SHADE, alpha), dim = faded(LOOK_SHADE, alpha);
+void capsule_marks(SDL_Rect box, const CapsuleMarks *m) {
+	int in = EDGE + 2 * m->open / 256, down = TEXT_Y + 3 * m->open / 256;
+	SDL_Color gold = faded(m->on ? LOOK_GOLD : LOOK_SHADE, m->alpha), dim = faded(LOOK_SHADE, m->alpha);
 	jukebox_note(box.x + in, box.y + down - 1, gold);
 	SDL_Rect under[CAPSULE_BARS], lit[CAPSULE_BARS];
 	int foot = box.y + down + CAPSULE_BAR_MOST;
 	for (int b = 0; b < CAPSULE_BARS; ++b) {
 		int x = box.x + box.w - in - BARS_W + 3 * b;
-		under[b] = (SDL_Rect){ x, foot - CAPSULE_BAR_MOST, 2, CAPSULE_BAR_MOST - cap.bar[b] };
-		lit[b] = (SDL_Rect){ x, foot - cap.bar[b], 2, cap.bar[b] };
+		under[b] = (SDL_Rect){ x, foot - CAPSULE_BAR_MOST, 2, CAPSULE_BAR_MOST - m->bar[b] };
+		lit[b] = (SDL_Rect){ x, foot - m->bar[b], 2, m->bar[b] };
 	}
 	fill_rects(under, CAPSULE_BARS, dim);
 	fill_rects(lit, CAPSULE_BARS, gold);
@@ -151,7 +153,7 @@ void capsule_line_draw(int x0, int y0, const CapsuleLine *line, int t, int frame
 	int w = line_width(line), y = y0 + 2 - off * off / 3;
 	platform_detail_begin();
 	gfx_clip(&(SDL_Rect){ x0, y0, CORE_W, CORE_H });
-	shape((SDL_Rect){ x0 + (CORE_W - w) / 2, y, w, CAPSULE_LINE_H }, line_rim(line->mark));
+	capsule_shape((SDL_Rect){ x0 + (CORE_W - w) / 2, y, w, CAPSULE_LINE_H }, line_rim(line->mark));
 	line_draw(line, x0 + (CORE_W - w) / 2, y);
 	gfx_clip(NULL);
 }
@@ -170,14 +172,16 @@ int capsule_alert_width(const char *heading, const char *name, const char *verb)
 	return w < CAPSULE_MOST ? w : CAPSULE_MOST;
 }
 
-void capsule_alert_draw(int x, int y, const char *heading, const char *name, const char *verb) {
+void capsule_alert_words(int x, int y, int w, const char *heading, const char *name, const char *verb) {
 	look_caps(x + WORDS_X, y + 6, heading, LOOK_GOLD, NONE);
 	pixfont_draw(x + WORDS_X, y + 15, name, LOOK_TEXT, NONE, PIXFONT_LEFT, 1);
-	int wide = does_width(verb), mid = x + cap.grown.w - EDGE - 1 - wide + wide / 2;
+	int wide = does_width(verb), mid = x + w - EDGE - 1 - wide + wide / 2;
 	if (touch_shown()) look_caps(mid - look_caps_width(capsule_tap) / 2, y + 7, capsule_tap, LOOK_EDGE_HI, NONE);
 	else control_key(mid - control_key_width(BTN_CAPSULE) / 2, y + 3, BTN_CAPSULE, false);
 	look_caps(mid - look_caps_width(verb) / 2, y + 17, verb, LOOK_EDGE_HI, NONE);
 }
+
+void capsule_alert_draw(int x, int y, const char *heading, const char *name, const char *verb) { capsule_alert_words(x, y, cap.grown.w, heading, name, verb); }
 
 /* ---- the frame ---- */
 
@@ -206,7 +210,9 @@ static void song_marks(SDL_Rect box) {
 	if (way > 256) way = 256;
 	bool opened = cap.show == CAPSULE_OPENED, shuts = cap.show == CAPSULE_REST && cap.was == CAPSULE_OPENED;
 	bool stays = cap.show == CAPSULE_NONE || cap.was != CAPSULE_TELLS;
-	marks(box, opened ? way : shuts ? 256 - way : 0, stays && !cap.go ? 255 : up());
+	CapsuleMarks m = { .open = opened ? way : shuts ? 256 - way : 0, .alpha = stays && !cap.go ? 255 : up(), .on = pet_player()->song >= 0 };
+	memcpy(m.bar, cap.bar, sizeof m.bar);
+	capsule_marks(box, &m);
 }
 
 void capsule_draw(void) {
@@ -217,7 +223,7 @@ void capsule_draw(void) {
 	if (cap.dim > 0) fill_rect(core.x, core.y, core.w, core.h, rgba(0, 0, 0, cap.dim));
 	gfx_clip(&core);
 	SDL_Color rim = cap.show == CAPSULE_TELLS ? cap.now.rim : LOOK_EDGE;
-	shape(box, rim);
+	capsule_shape(box, rim);
 	if (SDL_IntersectRect(&in, &core, &within)) {
 		gfx_clip(&within);
 		int x = core.x + cap.grown.x, y = core.y + cap.grown.y, a = up();
@@ -226,7 +232,7 @@ void capsule_draw(void) {
 		else if (cap.show == CAPSULE_OPENED) capsule_player_draw(x, y);
 		else if (cap.show == CAPSULE_REST) title(x, y);
 		bool all = cap.show == CAPSULE_TELLS || cap.show == CAPSULE_OPENED;
-		if (all && a < 255) rounded(in, (const uint8_t[ROUND]){ 0 }, faded(LOOK_NAVY_LO, 255 - a));
+		if (all) capsule_veil(box, a);
 		song_marks(box);
 	}
 	gfx_clip(NULL);

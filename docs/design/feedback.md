@@ -5,11 +5,11 @@ description: "Reserve attention in proportion to the event and keep the next act
 tags: [design, pet, ui]
 group: Patterns
 symbols: ["capsule_draw", "capsule_post", "capsule_say", "capsule_alert_draw", "capsule_player_draw", "director_draw_request_clear", "emblem_notice_draw", "emblem_slot"]
-stories: ["save", "run-song", "player", "new-song", "joins", "count", "clear", "emblem", "log", "act", "arrival", "guardian"]
+stories: ["save", "run-song", "player", "new-song", "joins", "mail-news", "count", "clear", "emblem", "log", "act", "arrival", "guardian"]
 roles: ["LOOK_PANEL_GOLD", "LOOK_TEXT", "LOOK_CARD_DARK", "LOOK_CAPS_H"]
 ja_rules: {"Usage": "知るだけのことは1行で、操作できることはバッジとボタンのあるお知らせで伝えます。どちらもデータカプセルに出します。判断が必要なときだけ質問します。", "Avoid": "達成の帯に報酬を重ねると理由が隠れます。知らせごとに場所を変えると、どこを見ればよいか分かりません。", "Accessibility": "音を切ってお知らせを読みます。ボタンを押さずに見送り、後でナビログから報酬を探します。タップも試します。", "Behaviour": "依頼達成の帯が消えてからエンブレムを出します。カプセルのボタンかタップでナビログの該当項目が開きます。放っておいても消えます。読む前に戦闘や会話が始まったら、終わった後に最初から出します。セーブには顔も入力も不要です。", "Review": "明暗の違う背景で登場、静止、中断、終了を見ます。お知らせの表示中と待機中にボタンを押し比べ、二重に受け取らず、音と表示が対応するかを確かめます。"}
 states: [[["Request clear", "依頼達成"], ["Finish the ribbon before the award appears.", "達成の帯が消えてから報酬を出します。"]], [["Capsule button or tap on an alert", "お知らせ中にボタン・タップ"], ["Do what the alert says. An Emblem opens Navi Log at the earned entry.", "お知らせに書かれた操作をします。エンブレムならナビログの該当項目を開きます。"]], [["Capsule button or tap otherwise", "それ以外でボタン・タップ"], ["Open the player and hold the game under it.", "プレイヤーを開き、ゲームを止めます。"]]]
-site: {"story": "emblem", "label": ["New Emblem", "新しいエンブレム"], "also": {"player": ["Data Capsule, open", "開いたデータカプセル"], "run-song": ["Song on the run", "ランの曲"], "joins": ["A virus joins", "ウイルスが仲間に"]}}
+site: {"story": "emblem", "label": ["New Emblem", "新しいエンブレム"], "also": {"player": ["Data Capsule, open", "開いたデータカプセル"], "mail-news": ["New mail", "新着メール"], "run-song": ["Song on the run", "ランの曲"], "joins": ["A virus joins", "ウイルスが仲間に"]}}
 ja: ["通知と報酬", "出来事の大きさに合わせて目立たせ方を変え、次にできることを伝えます。", "セーブは画面上部のデータカプセルに1行で出します。エンブレムや新しい曲は、バッジと名前、操作の表示が入る大きさに広がります。依頼達成には帯を使います。"]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T17:14:00Z }
 sources:

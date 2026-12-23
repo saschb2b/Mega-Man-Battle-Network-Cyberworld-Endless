@@ -55,7 +55,9 @@ F (the next Cross chosen on CROSSSELECT committed as form F, with --dev
 soulproxy form 8 HeatCross's copy: docs/devtools/proxy-form.md),
 stuck NAME (the run saved with BN6 holding MegaMan so: fade,
 chat, lock, script, conveyor, npc, pet, paused or all, apart by commas;
-its CONTINUE lets him go, issue #23), dump NAME (the video memory into
+its CONTINUE lets him go, issue #23), keynote SCENE (SciLab's keynote from
+one of its scenes on, start its first, or mail, its mail as after the
+title: docs/game/keynote.md), dump NAME (the video memory into
 NAME/NAMEv.bin, p, i and o.bin in the session's folder, for
 tools/romlab/labtrace.py), drop PATH (a file dropped on the game's
 window, as a player drops one: a ROM on the ROMs screen, a .cwsave on
@@ -91,7 +93,7 @@ ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn
 BUTTONS = {'A', 'B', 'L', 'R', 'START', 'SELECT', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'FAST', 'CAPSULE', 'AHEAD'}   # (FAST and CAPSULE: the engine's own buttons, BTN_FAST and BTN_CAPSULE; AHEAD: the d-pad the way MegaMan faces)
 SCALE = 3
 DEV_STEPS = ('place', 'flags', 'battle', 'home', 'onehit', 'wipe', 'foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'sig', 'guardian', 'by', 'board', 'camera', 'dump', 'second',
-             'stuck', 'drop', 'emote', 'trade', 'reconnect', 'look')   # (steps of no frames)
+             'stuck', 'drop', 'emote', 'trade', 'reconnect', 'look', 'keynote')   # (steps of no frames)
 MAX_SHOTS = 24
 
 
@@ -150,9 +152,10 @@ def steps(commands):
                 out.append(('chip', ' '.join([args[0]] + [a.upper() for a in args[1:2]] + args[2:3])))
             elif op == 'cross':
                 out.append(('cross', str(int(args[0], 0))))
-            elif op in ('emote', 'trade', 'reconnect', 'look'):
+            elif op in ('emote', 'trade', 'reconnect', 'look', 'keynote'):
                 # (online play's dev steps, docs/devtools/net-square.md: an emote sent in the Square,
-                # Trade Central's screens in a run, a dropped link's wait drawn; MegaMan's look worn, issue #854)
+                # Trade Central's screens in a run, a dropped link's wait drawn; MegaMan's look worn, issue #854;
+                # SciLab's keynote from a scene of it, docs/game/keynote.md)
                 out.append((op, ' '.join(args)))
             elif op in ('sig', 'guardian'):
                 out.append((op,))
@@ -168,7 +171,7 @@ def steps(commands):
                 # (a file dropped on the game's window: a ROM on the ROMs screen, a .cwsave on the title)
                 out.append(('drop', args[0]))
             else:
-                sys.exit(f'unknown command {op!r} (press, hold, wait, mash, shot; dev: place, flags, battle, home, onehit, wipe, foes, lab, swap, status, xrecord, chip, cross, sig, guardian, by, board, stuck, dump, drop, emote, trade, reconnect, look)')
+                sys.exit(f'unknown command {op!r} (press, hold, wait, mash, shot; dev: place, flags, battle, home, onehit, wipe, foes, lab, swap, status, xrecord, chip, cross, sig, guardian, by, board, stuck, dump, drop, emote, trade, reconnect, look, keynote)')
         except (IndexError, ValueError):
             sys.exit(f'bad command {cmd.strip()!r}')
     return out
@@ -415,7 +418,7 @@ def send(h, seq, record=None):
             items.append(s[0])
         elif s[0] == 'stuck':
             items.append(f'stuck {s[1]}')
-        elif s[0] in ('foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'by', 'board', 'camera', 'emote', 'trade', 'reconnect', 'look'):
+        elif s[0] in ('foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'by', 'board', 'camera', 'emote', 'trade', 'reconnect', 'look', 'keynote'):
             items.append(f'{s[0]} {s[1]}'.strip())
         elif s[0] == 'drop':
             items.append(f'drop {short(s[1]) if os.path.isabs(s[1]) else s[1]}')

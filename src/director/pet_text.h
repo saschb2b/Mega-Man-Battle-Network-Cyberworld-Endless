@@ -11,6 +11,9 @@
 /* The Jukebox's (docs/game/pet.md, The Jukebox): A on it opens it (pet.h) */
 #define PET_ITEM_JUKEBOX 0x4B
 
+/* SciLab's mail with the video of its keynote (keynote_mail.h): the id it has in E-Mail */
+#define PET_MAIL_FILM 29
+
 /* The archives, once on the core's ROM copy (the key items' names and
  * descriptions, the mails' senders, subjects and bodies). */
 void pet_text_install(void);
@@ -27,12 +30,14 @@ void pet_friend_restore(void);
 void pet_friend_refresh(void);
 bool pet_club_read(void);
 void pet_patrol_read(void);
+/* SciLab's mail in the inbox, on top and NEW as it comes; not NEW any more once the keynote was seen */
+void pet_mail_film(bool seen);
 /* On a layer: pet_text_items, and a mail delivered for each
  * guardian MegaMan has battle data on and the list lacks. Returns the navi
  * of a mail delivered now (the last), 0 for none. */
 int pet_text_refresh(void);
 /* The face of mail `m`'s sender, as the run writes its mails: Dad's for
- * the lab's and the guardians'; FACE_NONE for the BBS's (a board, its
+ * the lab's, SciLab's and the guardians'; FACE_NONE for the BBS's (a board, its
  * posts in their posters' faces) and BN6's own, which a run never sends. */
 int pet_mail_face(int m);
 /* The PET's own box after its Save (no face: no character speaks of a

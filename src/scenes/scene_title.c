@@ -499,6 +499,7 @@ static void leave_step(void) {
 		meta_run_begun();
 		emu_start_in_town = true;
 	}
+	emu_from_title = true;
 	scene_set(&scene_emu);
 }
 

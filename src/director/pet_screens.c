@@ -7,6 +7,7 @@
 #include "emu.h"
 #include "flags.h"
 #include "jukebox.h"
+#include "keynote_mail.h"
 #include "library.h"
 #include "looks_screen.h"
 #include "pet.h"
@@ -16,7 +17,10 @@
 #include "run_music.h"
 #include "shop.h"
 
-void pet_screens_update(void) { pet_forms_update(); }
+const char *pet_screens_update(bool visiting) {
+	pet_forms_update();
+	return keynote_mail_frame(visiting);
+}
 
 bool pet_screens_holds(void) {
 	bool forms = pet_forms_holds(), looks = looks_screen_update();

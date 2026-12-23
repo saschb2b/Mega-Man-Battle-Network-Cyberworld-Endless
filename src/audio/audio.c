@@ -10,6 +10,7 @@
 
 #include <SDL.h>
 
+#include "applause.h"
 #include "bn6_sound.h"
 #include "gba_sound.h"
 #include "intro_chime.h"
@@ -176,6 +177,7 @@ static void mix_out(int16_t *out, int frames) {
 	else {
 		mix_sources(out, frames);
 		radio_mix(out, frames, sound_heard_share(music_level(), louder_level()));
+		applause_mix(out, frames, sound_heard_share(sound_heard_effects(), louder_level()) * sfx_volume / 8);
 	}
 	sound_filter_run(out, frames, louder_level());
 }

@@ -55,6 +55,9 @@
 /* ... and the cafe's small games (src/director/cafe_music.c; where each plays: docs/game/pet.md, The Jukebox) */
 #define BN6_SONG_SKY_TOWN     0x07        /* group 0x05's first map */
 #define BN6_SONG_ROBOT_CONTROL 0x10       /* group 0x80, Robot Control Comp */
+#define BN6_SONG_EXPO         0x25        /* bn6f's SONG_EXPO: the Expo's opening day */
+#define BN6_SONG_GOOD_TIMES   0x0E        /* the light scenes' song (the Jukebox's name for it) */
+#define BN6_SONG_PAVILION     0x18        /* the Expo's pavilions */
 #define BN6_SONG_FANFARE      0x1F        /* a battle's win, by its options, else Victory 0x19 */
 /* the five words that name the table, one a routine of the sound engine's that takes a song's number (m4aSongNumStart,
  * StartOrChange, StartOrContinue, Stop and Continue, in the library's order: each ldr r1,=table; lsls r0,#16; lsrs r0,#13;

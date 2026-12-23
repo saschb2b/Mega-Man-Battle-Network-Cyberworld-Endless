@@ -11,6 +11,7 @@
 #include "free_space_watch.h"
 #include "platform.h"
 #include "ram_survey.h"
+#include "rom_undo.h"
 #include "xchips_pack.h"
 #include "save_queue.h"
 #include "save_mask.h"
@@ -507,6 +508,7 @@ void emu_write8(uint32_t a, uint8_t v) {
 	wait_frame();
 	claims_note(a, 1);
 	free_space_write(a, 1);
+	rom_undo_note(a, 1);
 	xlog_write(a, &v, 1);
 	tape_write(a, v, 1);
 	if (core) core->rawWrite8(core, a, -1, v);
@@ -516,6 +518,7 @@ void emu_write32(uint32_t a, uint32_t v) {
 	wait_frame();
 	claims_note(a, 4);
 	free_space_write(a, 4);
+	rom_undo_note(a, 4);
 	const uint8_t b[4] = { (uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24) };
 	xlog_write(a, b, sizeof b);
 	tape_write(a, v, 4);
@@ -564,6 +567,7 @@ void emu_write_audio(uint32_t a, const void *data, const void *shared, size_t le
 	wait_frame();
 	claims_note(a, (uint32_t)len);
 	free_space_write(a, (uint32_t)len);
+	rom_undo_note(a, (uint32_t)len);
 	if (shared) xlog_write(a, shared, len);
 	tape_bytes(a, data, len);
 	if (cart_write(a, p, len) || ram_write(a, p, len)) return;

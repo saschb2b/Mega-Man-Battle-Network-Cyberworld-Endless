@@ -40,7 +40,32 @@ SDL_Rect capsule_box(void);
 /* the width of the song's line, its title told or its note and level alone */
 int capsule_song_width(bool title);
 
+/* One frame of the way its box takes to `to`, a little past it and back */
+void capsule_spring(CapsuleSpring *s, float to);
+
+/* ---- its parts, as they are told to look (capsule_draw.c) ---- */
+
+/* The box: a dark edge on any ground, a line in its news' colour, and its
+ * own dark ground, each round within the last; and that ground over what it
+ * holds, less as this comes up, 0-255 */
+void capsule_shape(SDL_Rect r, SDL_Color rim);
+void capsule_veil(SDL_Rect r, int up);
+/* The song's note at its left end and its level at its right, wherever
+ * they are; `open` 256ths of the way from its line to the player */
+typedef struct { uint8_t bar[CAPSULE_BARS]; int open, alpha; bool on; } CapsuleMarks;
+void capsule_marks(SDL_Rect box, const CapsuleMarks *m);
+/* capsule_alert_draw's, in a box `w` wide */
+void capsule_alert_words(int x, int y, int w, const char *heading, const char *name, const char *verb);
+
 /* ---- the player (capsule_player.c) ---- */
+
+/* Its face: a song's title, frames since it came on (CAPSULE_SLIDE: in its
+ * place) and from which side, its game (-1 none), gold words beside that
+ * (NULL none), and its buttons: the one in focus and the one lit (-1 none) */
+#define CAPSULE_SLIDE 8
+enum { CAPSULE_MODE, CAPSULE_BACK, CAPSULE_PLAY, CAPSULE_NEXT, CAPSULE_LIST, CAPSULE_BUTTONS };
+typedef struct { const char *name, *under; int slide, way, game, at, lit, mode; bool songs, heard; } CapsuleFace;
+void capsule_face_draw(int x, int y, const CapsuleFace *f);
 
 /* Opened by its button (the focus on one of its own) or by a tap */
 void capsule_player_open(bool key);

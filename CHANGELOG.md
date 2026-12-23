@@ -30,6 +30,13 @@ games now fill the ROM slots.
   a small note up while it plays. Battles, guardians and Lan's home keep
   their own music. Stop gives you the layer's own back. Thanks to
   xBluePoisonx for the idea.
+- **SciLab's keynote.** Out on the Net you get a mail about the new PET,
+  in a fresh run and in the one you have going. Open it and Dad runs onto
+  a stage and shows a full hall what this game adds: fast forward, the
+  map, MegaMan's colours, the Virus Den, the Jukebox, the Emblems, the Net
+  Square and one more thing. It takes two and a half minutes and START
+  skips it. You are told once. It stays in your E-Mail, so you can watch
+  it again.
 - **Your title marks, whole and in BN6's colours.** They stand in one row
   above the logo. Before, their colours were wrong, some had lost a corner
   and two ran into the name. Bass's emblem marks the endless net's Nest and
