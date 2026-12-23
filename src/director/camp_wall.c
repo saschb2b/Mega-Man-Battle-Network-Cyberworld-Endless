@@ -66,12 +66,16 @@ static const int16_t deep[3] = { 52, 60, 108 };
 static const int16_t glow_calm[3] = { 74, 112, 104 }, glow_alarm[3] = { 176, 34, 10 }, glow_copy[3] = { 20, 120, 150 };
 enum { GLOW_REACH = 120, COPY_REACH = 84 };
 /* People stand out of the night a little, and calm light never colours them
- * whole: a face under the display is pale, not white */
-enum { NIGHT = 3, NIGHT_PEOPLE = 316, THEIR_OWN = 150 };
+ * whole, nor makes them brighter than they are: the display's on top of the
+ * day's bleached every face beside it. */
+enum { NIGHT = 3, NIGHT_PEOPLE = 316, THEIR_OWN = 150, AS_BRIGHT = 264 };
 static uint32_t on_people(uint32_t by) {
 	int m[3] = { (int)(by & 0x3FF), (int)(by >> 10 & 0x3FF), (int)(by >> 20) };
-	int even = (m[0] * 77 + m[1] * 150 + m[2] * 29) >> 8, own = THEIR_OWN * (256 - camp.alarm) / 256;
+	int even = (m[0] * 77 + m[1] * 150 + m[2] * 29) >> 8, own = THEIR_OWN * (256 - camp.alarm) / 256, most = AS_BRIGHT + camp.alarm;
 	for (int i = 0; i < 3; ++i) m[i] = (m[i] + (even - m[i]) * own / 256) * (camp.light == NIGHT ? NIGHT_PEOPLE : 256) >> 8;
+	int is = m[0] > m[1] ? m[0] : m[1];
+	if (m[2] > is) is = m[2];
+	if (is > most) for (int i = 0; i < 3; ++i) m[i] = m[i] * most / is;
 	return camp_light_of(m[0], m[1], m[2]);
 }
 /* An alarm takes the whole room's colour some way, and its lamp turns: a
