@@ -20,7 +20,7 @@ from new_game_reaches_the_net import STEPS as NEW_GAME  # noqa: E402
 NEEDS = ('bn4', 'bn5')
 ROOM = 'CYBERWORLD_STATE_POS=1 --scene town --seed 2 --dev story=99'
 OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, TWO_SIGNALS = range(1, 8)
-FOR_GUTS, WINDOW = 11, 16
+FOR_GUTS, WINDOW, DUST = 11, 16, 17
 PROMISED, ASKED = 29, 30   # (no scenes: what Lan promised the other MegaMan, and MegaMan's question about it)
 GIFT, PATCHED, THANKED, FILED = range(4)   # (storynoted=, a bit each by enum CampNote)
 FREE = ('until', 'held=none', 900)
@@ -289,6 +289,17 @@ MANY = {
         ] + TAKES_THE_GIFT + [('expect', f'storynoted={told(GIFT):x}')]),
     'home-from-the-endless-net': visit(TWO_SIGNALS, 3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, setup='endless',
                                        guards="The endless net's first act won: two signals on the wall"),
+    'something-on-the-glass': dict(
+        GUARDS="Once a short net is won, the first way home with nothing else to tell has the man at the spot on the display, once; never on the "
+               "night before a Nest.",
+        NEEDS=NEEDS, START=in_the_hp(3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, WINDOW), STEPS=[
+            ('repeat', 'mash A 60', 'held=none', 20), ('do', 'wait 200'), ('expect', 'camp=0'),
+            ('restart', in_the_hp(1, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, WINDOW)),
+            *heard(DUST),
+            ('expect', f'storytold={told(DUST):x}'),
+            ('restart', in_the_hp(1, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, WINDOW)),
+            ('repeat', 'mash A 60', 'held=none', 20), ('do', 'wait 200'), ('expect', 'camp=0'),
+        ]),
     'where-will-he-sleep': dict(
         GUARDS="On the endless net's layer 22 Lan promises the other MegaMan to come and get him: the profile keeps it, and MegaMan asks about "
                "him the first time home.",

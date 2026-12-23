@@ -168,12 +168,16 @@ static int story_due(void) {
 	return run.depth >= DEEP_MOVES && !told(CAMP_ONE_MOVES) ? CAMP_ONE_MOVES : CAMP_NONE;
 }
 
+/* ... and the first with nothing else to tell, once the short net is won */
+static bool dust_due(void) { return told(CAMP_ENDING) && !told(CAMP_DUST); }
+
 bool camp_story_visited(void) { return visit.depth && visit.seed == run.seed && visit.depth == run.depth; }
 
 bool camp_story_home(void) {
 	if (!on() || !told(CAMP_OPENING) || camp_story_visited()) return false;
 	int scene = story_due();
 	if (!scene) scene = friend_due();
+	if (!scene && dust_due()) scene = CAMP_DUST;
 	/* (on the night before a Nest, when Dad is home for dinner (mom.h), only
 	 * what ends with him on his way there, and what nothing puts off) */
 	if (home_hour() == HOME_NIGHT && scene != CAMP_LAST_NIGHT && scene != CAMP_HE_IS_HOME) scene = CAMP_NONE;

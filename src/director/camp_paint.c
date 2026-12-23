@@ -9,6 +9,7 @@
 #include "camp.h"
 #include "camp_words.h"
 #include "gfx.h"
+#include "other_mega.h"
 #include "pet_look.h"
 #include "run.h"
 #include "save.h"
@@ -21,6 +22,7 @@
 #define COPY_IN rgba(176, 40, 64, 255)
 #define SAFE    rgba(160, 248, 176, 255)
 #define SMALL   rgba(255, 228, 132, 255)
+#define EMBER   rgba(184, 116, 24, 255)
 #define NONE    rgba(0, 0, 0, 0)
 
 enum { W = SCI_LAB_GLASS_W, H = SCI_LAB_GLASS_H };
@@ -80,22 +82,41 @@ static void depth(void) {
 	text_draw_scaled(76, 10, number, past ? COPY : NET, TEXT_CENTER, 2);
 }
 
+/* The small one, wherever it is down there: yellow, and it breathes, `lit`
+ * to 256. By way of an ember's colour: halfway to the field it was as grey
+ * as the spot, and is not to be taken for that. */
+static void small(int x, int y, int lit) {
+	SDL_Color c = lit < 128 ? between(FIELD, EMBER, lit * 2) : between(EMBER, SMALL, lit * 2 - 256);
+	box(x - 1, y, 3, 1, c);
+	box(x, y - 1, 1, 3, c);
+}
+
 /* The second one, down there: a light among the lines, on its way to one
- * place and the next (and in a friend's scene the Navi who is lost) */
-enum { LEG = 70, LEG_MOVES = 46 };
+ * place and the next (and in a friend's scene the Navi who is lost). A
+ * layer over him, where he was a moment ago, the small one. */
+enum { LEG = 70, LEG_MOVES = 46, OVER_HIM = 2 * LINE_GAP, BEHIND_HIM = 22 };
 static void below(int scroll) {
 	for (int y = 1 - scroll % LINE_GAP, n = 20 + scroll / LINE_GAP; y < H; y += LINE_GAP, ++n)
 		if (y >= 0) box(6 + inset(n), y, W - 12 - 2 * inset(n), 1, NET_IN);
 }
 
-static void moves(void) {
-	int t = camp.wall_t;
-	below(t / 3);
-	static const int8_t stop[][2] = { { 30, 20 }, { 58, 12 }, { 44, 28 }, { 74, 24 }, { 22, 10 }, { 62, 32 } };
+static void on_his_way(int t, int *x, int *y) {
+	static const int8_t stop[][2] = { { 30, 20 }, { 58, 12 }, { 44, 28 }, { 74, 24 }, { 22, 14 }, { 62, 32 } };
 	enum { STOPS = sizeof stop / sizeof *stop };
 	int k = t / LEG % STOPS, n = (k + 1) % STOPS, e = camp_ease(t % LEG, LEG_MOVES);
-	int x = stop[k][0] + (stop[n][0] - stop[k][0]) * e / 256, y = stop[k][1] + (stop[n][1] - stop[k][1]) * e / 256;
+	*x = stop[k][0] + (stop[n][0] - stop[k][0]) * e / 256;
+	*y = stop[k][1] + (stop[n][1] - stop[k][1]) * e / 256;
+}
+
+static void moves(void) {
+	int t = camp.wall_t, x, y;
 	bool lost = camp.scene >= CAMP_FOR_FRIEND;
+	below(t / 3);
+	if (!lost) {
+		on_his_way(t > BEHIND_HIM ? t - BEHIND_HIM : 0, &x, &y);
+		small(x, y - OVER_HIM, 80 + camp_breath(t) * 176 / 256);
+	}
+	on_his_way(t, &x, &y);
 	box(x - 3, y - 3, 7, 7, lost ? NET_IN : COPY_IN);
 	box(x - 1, y - 1, 3, 3, lost ? SAFE : COPY);
 }
@@ -110,21 +131,30 @@ static void waits(void) {
 	int x = 4 + LINES_W / 2 - 16 * way / 256, y = mid - 11 * way / 256;
 	box(x - 3, y - 3, 7, 7, t < RESTS ? COPY_IN : between(FIELD, COPY_IN, camp_breath(t - RESTS)));
 	box(x - 1, y - 1, 3, 3, COPY);
+	small(x, y - OVER_HIM, 80 + camp_breath(t) * 176 / 256);
 	if (t < RESTS + NUMBER) return;
 	char number[12];
 	snprintf(number, sizeof number, "%d", at);
 	text_draw_scaled(76, 10, number, COPY, TEXT_CENTER, 2);
 }
 
-/* Something small a long way down, and it's awake */
-enum { NOBODY_AFTER = 110, NOBODY_X = 61, NOBODY_Y = 33 };
+/* Something small a long way down, and it's awake. The glass has a name
+ * for the two above it, and for this one what any machine has. */
+enum { NOBODY_AFTER = 110, NOBODY_X = 61, NOBODY_Y = 33, NOBODY_CLEAR = 7 };
 static void nobody(void) {
 	int t = camp.wall_t - NOBODY_AFTER;
 	below(camp.wall_t < NOBODY_AFTER ? camp_ease(camp.wall_t, NOBODY_AFTER) * 28 / 256 : 28);
 	if (t < 0) return;
-	SDL_Color c = between(FIELD, SMALL, camp_breath(t));
-	box(NOBODY_X - 1, NOBODY_Y, 3, 1, c);
-	box(NOBODY_X, NOBODY_Y - 1, 1, 3, c);
+	small(NOBODY_X, NOBODY_Y, camp_breath(t));
+	const char *word = camp_word(READ_UNKNOWN);
+	char shown[12];
+	int letters = (camp.wall_t - CAMP_UNKNOWN_FROM) / CAMP_LETTER_FRAMES + 1;
+	if (camp.wall_t < CAMP_UNKNOWN_FROM) return;
+	snprintf(shown, sizeof shown, "%.*s", letters < (int)sizeof shown ? letters : (int)sizeof shown - 1, word);
+	/* (the lines give way to it: with one of them through it an O read as an N) */
+	int x = NOBODY_X - NOBODY_CLEAR - look_title_width(word), y = NOBODY_Y - 3;
+	box(x - 2, y - 2, look_title_width(shown) + 4, 11, FIELD);
+	look_title(x, y, shown, SMALL);
 }
 
 /* ---- MegaMan's signal ---- */
@@ -151,16 +181,17 @@ static void whose(int y, SDL_Color c) { look_caps(4, y, camp_word(READ_SIGNAL), 
 
 static void signals(void) {
 	int t = camp.wall_t + W;   /* (the glass is full as it comes on) */
-	if (camp.wall == WALL_SIGNAL) {
+	int wall = camp.wall != WALL_NOW ? camp.wall : other_home() ? WALL_SAFE : camp_story_told(CAMP_TWO_SIGNALS) ? WALL_BOTH : WALL_BACK;
+	if (wall == WALL_SIGNAL) {
 		bool gone = camp.wall_t > SIGNAL_CUT;
 		whose(4, gone ? COPY : NET);
 		trace(25, t, 0, W + SIGNAL_CUT, gone ? COPY : SAFE);
 		if (camp.wall_t > SIGNAL_CUT + 30) look_caps(4, 32, camp_word(READ_LOST), COPY, NONE);
-	} else if (camp.wall == WALL_BACK) {
+	} else if (wall == WALL_BACK) {
 		whose(4, NET);
 		trace(25, t, W + SIGNAL_BACK, LONG, SAFE);
 	} else {
-		bool safe = camp.wall == WALL_SAFE;
+		bool safe = wall == WALL_SAFE;
 		whose(3, NET);
 		trace(14, t, 0, LONG, SAFE);
 		whose(23, safe ? NET : COPY);
@@ -172,9 +203,10 @@ static void signals(void) {
 
 /* A spot, from the first way home on, over whatever else the glass shows:
  * grey, and no edge to it. It has a beat, it never moves, and it's bigger
- * when one looks again: by a scene told, and by MegaMan's first deletion
- * twice as much. The glass has a word for each of its lights, and none for
- * this one (docs/game/unknown-caller.md, What nobody knows). */
+ * when one looks again: by a scene told, by MegaMan's first deletion twice
+ * as much, and once while they all have looked away for a moment. The glass
+ * has a word for each of its lights, and none for this one
+ * (docs/game/unknown-caller.md, What nobody knows). */
 enum { SPOT_X = 84, SPOT_Y = 31, SPOT_AFTER = 190, SPOT_COMES = 160 };
 enum { SPOT_FIRST = 40, SPOT_BY = 8, SPOT_MOST = 128 };   /* (how far it reaches, in 16ths of a pixel) */
 
@@ -187,7 +219,7 @@ static int spot_here(void) {
 }
 
 static int spot_reach(void) {
-	int seen = 2 * (camp_story_told(CAMP_FELL) || (camp.scene == CAMP_FELL && camp.wall == WALL_COUNT));
+	int seen = 2 * (camp_story_told(CAMP_FELL) || (camp.scene == CAMP_FELL && camp.wall == WALL_COUNT)) + 3 * (camp_story_told(CAMP_DUST) || camp.grown);
 	for (int scene = CAMP_FIRST_HOME; scene <= CAMP_HE_IS_HOME; ++scene) seen += scene != CAMP_FELL && camp_story_told(scene);
 	int reach = SPOT_FIRST + SPOT_BY * seen;
 	return reach < SPOT_MOST ? reach : SPOT_MOST;
@@ -229,7 +261,7 @@ void camp_paint(uint32_t *to) {
 	case WALL_MOVES: moves(); break;
 	case WALL_WAITS: waits(); break;
 	case WALL_NOBODY: nobody(); break;
-	case WALL_SIGNAL: case WALL_BACK: case WALL_BOTH: case WALL_SAFE: signals(); break;
+	case WALL_SIGNAL: case WALL_BACK: case WALL_BOTH: case WALL_SAFE: case WALL_NOW: signals(); break;
 	default: camp_screen_paint(to); break;
 	}
 	spot(to);

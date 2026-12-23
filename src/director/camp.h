@@ -28,6 +28,7 @@ enum CampScene {
 	CAMP_FOR_FRIEND,   /* before each friend's job, FRIEND_COUNT of them (friends.h) */
 	CAMP_HE_IS_HOME = CAMP_FOR_FRIEND + 5,   /* the other MegaMan brought home (other_mega.h) */
 	CAMP_WINDOW,       /* Lan at his window, the end of the evening's: alone for whoever had it before that was there */
+	CAMP_DUST,         /* the short net won: the man at a spot on the display, with his sleeve */
 	CAMP_SCENES
 };
 
@@ -82,7 +83,8 @@ enum CampNote {
 	NOTE_GIFT,      /* the first layer's Mr.Prog had a gift for MegaMan, */
 	NOTE_PATCHED,   /* ... and one down there patched him up */
 	NOTE_THANKED,   /* Lan has thanked his dad for one of them (home_calls.c) */
-	NOTE_FILED      /* and the Archiver knows of no gift he sent */
+	NOTE_FILED,     /* and the Archiver knows of no gift he sent */
+	NOTE_HAND       /* the battle the other MegaMan was found in was a Navi's: he raised his hand (other_words.h) */
 };
 bool camp_story_noted(int note);
 void camp_story_note(int note);

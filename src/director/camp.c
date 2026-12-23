@@ -212,6 +212,7 @@ static bool screens_set(const CampBeat *b) {
 	case CB_SPEAKS: camp.speaks = b->a; break;
 	case CB_COUNT: count_to(b->a, b->b); break;
 	case CB_TWITCH: camp.twitch = b->a; break;
+	case CB_GROWS: camp.grown = true; break;
 	case CB_HALT: camp.halted = b->a; break;
 	case CB_ALARM: camp.alarm_to = b->a; if (b->b) camp.alarm = b->a; break;
 	case CB_CUT: ramp_to(&camp.cut, b->a, b->b); break;

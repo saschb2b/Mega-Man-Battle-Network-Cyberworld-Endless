@@ -88,17 +88,19 @@ static void at_home(void (*talk)(const char *, const char *)) {
 	talk("at the gate, never called", other_gate_words(false, 0, 0));
 	CHECK(!strstr(other_gate_words(false, 0, 0), "HP"), "nobody counts HP that was never asked for");
 	int last = 0;
-	for (int helped = 0; helped < 2; ++helped) {
+	for (int k = 0; k < 4; ++k) {
 		int n = 0;
-		for (const char *words; (words = other_call_words(n, helped)) != NULL; ++n) {
+		for (const char *words; (words = other_call_words(n, k & 1, k & 2)) != NULL; ++n) {
 			talk("on the phone", words);
 			CHECK(strstr(words, "@E"), "a call of his without him: \"%s\"", words);
 		}
 		CHECK(n >= 2 && (!last || n == last), "%d calls, and %d the other way", n, last);
 		last = n;
 	}
-	CHECK(strcmp(other_call_words(0, true), other_call_words(0, false)) && strcmp(other_call_words(1, true), other_call_words(1, false)),
-		"the first two calls go by what MegaMan did");
+	char was[240];
+	CHECK(strcmp(other_call_words(0, true, false), other_call_words(0, false, false)), "the first call goes by what MegaMan did");
+	snprintf(was, sizeof was, "%s", other_call_words(1, true, false));
+	CHECK(strcmp(was, other_call_words(1, false, false)) && strcmp(was, other_call_words(1, true, true)), "the second one, too, and by whose battle it was");
 }
 
 int test_other(void (*talk)(const char *what, const char *s)) {

@@ -11,22 +11,26 @@ const char *other_exit_words(bool freed) {
 }
 
 const char *other_gate_words(bool freed, int left, int sent) {
-	static char words[640];
+	static char words[720];
 	int k = snprintf(words, sizeof words, "@E ...It's just like I left it.|");
-	if (freed) k += snprintf(words + k, sizeof words - (size_t)k, "@E You didn't send me any HP.|@L ...No.|@E But you came back.|");
+	if (freed) k += snprintf(words + k, sizeof words - (size_t)k, "@E You didn't send me any HP.|@L ...No.|@E ...I was so angry,Lan.|@E But you came back.|");
 	else if (sent) k += snprintf(words + k, sizeof words - (size_t)k, "@E You had %d HP left.|@E You sent me %d.|@M ...You counted?|@E I counted.|", left, sent);
 	snprintf(words + k, sizeof words - (size_t)k, "@E ...Lan? Which one of us is yours?|@L Him.|@M You didn't even look!|@L I don't have to!|"
-		"@E ...Heh. That's Lan.|@L Come on! You're BOTH coming up!|@M Lan,you've only got one PET!|@L I've got two hands!");
+		"@E ...Heh. That's Lan.|@E Go on,then. I'll wait here.|@L What!? You're BOTH coming up!|@M Lan,you've only got one PET!|@L I've got two hands!");
 	return words;
 }
 
-const char *other_call_words(int nth, bool helped) {
-	/* (the two of them part where MegaMan fell: one was brought home, and the
-	 * other got through it, or did not) */
-	static const char *const part[] = {
-		"@M What's the last thing you remember?|@E That last hit. ...And then?|@M ...Then I was home.|@E ...Oh.",
-		"@E I keep thinking about that battle.|@M ...The one I lost.|@E The one I won.|@M With MY HP!",
-	};
+/* The two of them part where MegaMan fell: one was brought home, and the
+ * other got through it, or did not. What he did there he tells as a joke. */
+static const char *that_battle(bool helped, bool hand) {
+	static char words[240];
+	const char *waved = hand ? "He raised his hand,so I waved back." : "It came right up,so I waved.";
+	if (helped) snprintf(words, sizeof words, "@E I keep thinking about that battle.|@M The one you won? With MY HP?|@E %s|@E ...It hurt.", waved);
+	else snprintf(words, sizeof words, "@M What's the last thing you remember?|@E %s|@E ...It hurt. And then?|@M ...Then I was home.|@E ...Oh.", waved);
+	return words;
+}
+
+const char *other_call_words(int nth, bool helped, bool hand) {
 	static const char *const calls[] = {
 		"@L Dad! Mom says dinner's ready!|@D ...Five more minutes!|@E ...Five more minutes!|@M Lan... Now there are two of Dad.",
 		"@E Lan? Don't laugh.|@E My battery's dead. I'm on the floor.|@L Didn't Dad notice!?|@E ...He said good morning.",
@@ -40,6 +44,6 @@ const char *other_call_words(int nth, bool helped) {
 	if (!nth)
 		return "@M He hasn't called,Lan.|@L ...Then we'll call him!|@E ...Lan? Is something wrong?|@L Nope! How's the coffee?|"
 			"@E ...Bad. Really bad.|@E ...Thanks for calling.";
-	if (nth == 1) return part[helped];
+	if (nth == 1) return that_battle(helped, hand);
 	return nth > 1 && nth < 2 + (int)(sizeof calls / sizeof *calls) ? calls[nth - 2] : NULL;
 }

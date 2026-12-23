@@ -131,9 +131,10 @@ after an act, after its end. Nothing of a dive waits for one.
 | **The signal** | MegaMan's first deletion, before the run's summary | The other end of Game Over: NO SIGNAL, and a backup nobody has ever used. Lan with a dark PET in both hands. "...MegaMan?" It lights up. Then the lab again, and the count that moved when he fell |
 | **The short net's end** | Every short net won | [Below](#the-short-nets-end) |
 | **Two signals** | The endless net, an act won | Two of one name on the wall. "Shouldn't you tell them?" |
-| **The second one moves** | The endless net from layer 10 | It isn't running away. "He's looking for someone." |
-| **Where he waits** | MegaMan's first deletion in the endless net, before the run's summary | The backup, as on any night. Then the second signal, which stands on the layer he fell on. He's calling. "Get the backup ready." "...Which one's Lan's?" |
-| **He's home** | The first time home with [the other MegaMan](both-of-them.md) | Both signals at Lan's. A body for him, a name he has already, and Dad's question who's in there |
+| **The second one moves** | The endless net from layer 10 | It isn't running away. "He's looking for someone." There's a small yellow light a layer above it, and it goes where he goes. "...Then what's looking for HIM?" |
+| **Something on the glass** | The short net won, the first way home with nothing else to tell | [Below](#what-nobody-mentions) |
+| **Where he waits** | MegaMan's first deletion in the endless net, before the run's summary | The backup, as on any night, and nobody has touched a key. "...Who started it?" Then the second signal, which stands on the layer he fell on. He's calling. "Get the backup ready." "...Which one's Lan's?" |
+| **He's home** | The first time home with [the other MegaMan](both-of-them.md) | Both signals at Lan's. A body for him, a name he has already, what he remembers, and Dad's question who's in there. "...Nobody. I looked." And on the wall, a long way down, UNKNOWN |
 | **Before a friend's job** | Home, once a friend is trusted with it | [Below](#the-friends) |
 
 The hours are the [town's own](../world/home/time-of-day.md). The bay
@@ -205,7 +206,10 @@ Two things are only ever seen.
   time (`src/director/leave_light.c`).
 - **The spot on the wall.** It's grey, and it stands where the second
   area went out. It's there in every scene at the lab after that, a
-  little bigger each time.
+  little bigger each time. One scene has the man in the white coat at it
+  with his sleeve. He has put in new glass already. "Dust that grows when
+  nobody's looking?" They all look at it for a while, one after the other
+  turns back to their work, and he's the last who looks away.
 
 [The whole story](unknown-caller.md) has what the first one is. Nobody
 knows what the second one is, that page says as much, and no code or

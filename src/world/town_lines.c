@@ -151,19 +151,19 @@ static const char *beast_words(bool called) {
 
 /* Dad's call down into the endless net, where the base camp's story has it
  * (camp_story.c): what its ending let the player hear and these two did
- * not, Dad does not say either. */
+ * not. He says that there is a voice, and not yet whose. */
 static const char *const deeper_call =
 	"@D Lan. There's more Net below the Nest.|@L How much more?|@D ...I can't find the bottom.|@M So it really IS endless!?|"
-	"@D Whatever I'm hearing,it's down there.|@L Then we'll dive till we find it!|@D ...MegaMan. Stay close to Lan.|@M Huh? I always do,Dad!";
+	"@D? I heard a voice down there.|@L Whose?|@D~ ...I'm not sure yet.|@L Then we'll go find out!|@D ...MegaMan. Stay close to Lan.|@M Huh? I always do,Dad!";
 
 /* Who waits on the layer the last endless run was lost on: Dad has him on
- * the wall and says so once, and they know from then on. */
+ * the wall and says who it is, once, and they know from then on. */
 static const char *someone_calls(void) {
-	static char words[200];
+	static char words[240];
 	int depth = profile_loss().depth;
 	if (town_call == TOWN_CALL_WAITS) snprintf(words, sizeof words, "@M He's still on layer %d,Lan.|@L Then that's where we're going!", depth);
 	else snprintf(words, sizeof words, "@D? Lan? Someone's calling. From layer %d.|@L That's where we lost!|@M Who is it,Dad?|"
-		"@D+ ...You'll know him. Bring him home.", depth);
+		"@D? ...It's you,MegaMan.|@L HUH!? But he's right HERE!|@D+ ...Bring him home.", depth);
 	return words;
 }
 

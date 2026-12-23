@@ -108,8 +108,16 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_WHEN_SURE] = "@D~ ...When I'm sure.",
 	[SAY_SECOND_MOVES] = "@S The second one's moving!|" "@F Is it running away?",
 	[SAY_LOOKING] = "@D? ...No. He's looking for someone.",
+	[SAY_LOOKS_FOR_HIM] = "@S ...Then what's looking for HIM?",
+
+	/* (nobody there makes anything of it, and nobody says what it is) */
+	[SAY_COME_OFF] = "@S It won't come off.|" "@F Use the other sleeve!",
+	[SAY_NEW_GLASS] = "@S I put in new GLASS,and it's still there!|" "@F Then it's dust.",
+	[SAY_DUST] = "@S Dust that grows when nobody's looking?|" "@F ...Then keep looking.",
+	[SAY_BIGGER] = "@S ...It's bigger.|" "@F It is NOT.",
 
 	[SAY_ALREADY] = "@F He's down,Doctor!|" "@D! The backup!|" "@S It's already running!",
+	[SAY_WHO_STARTED] = "@F ...Who started it?",
 	/* (SAY_STANDS by whether they have seen the second signal: camp_line) */
 	[SAY_WHAT_FOR] = "@S What's he doing there?",
 	[SAY_CALLING] = "@D? ...Calling.",
@@ -124,6 +132,10 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_HEAVY] = "@E Whoa!|" "@E ...Everything's so heavy up here.",
 	[SAY_HIS_NAME] = "@S Doctor... What do we call him?|" "@D+ MegaMan.|" "@F And the other one?|" "@D+ ...MegaMan.",
 	[SAY_STILL_DAD] = "@E ...Can I still say Dad?|" "@D+ What else would you say?",
+	[SAY_REMEMBERS] = "@D? What do you remember?|" "@E Everything he does.|" "@E Then I was falling. For a long time.",
+	[SAY_THAT_BATTLE] = "@E And then the battle you lost was all around me.",
+	[SAY_SINCE_WHEN] = "@L ...Since WHEN did you know,Dad!?|" "@D~ ...Since the Nest.",
+	[SAY_SAY_SO] = "@L Next time just SAY so!|" "@D+ ...I will.",
 	[SAY_WHO_COPIES] = "@D? Who's copying everything down there?|" "@E ...The core.|" "@D? And who's in there?",
 	[SAY_LOOKED] = "@E ...Nobody. I looked.",
 
@@ -167,7 +179,7 @@ static const char *const read[CAMP_READS] = {
 	[READ_WARPS] = "WARPS", [READ_PATHS] = "PATHS", [READ_FILES] = "CLOSED FILES", [READ_SIGNED] = "L.Hikari", [READ_PAIR] = "L.HIKARI",
 	[READ_FIRST_HOUR] = "4:12 A.M.", [READ_THAT_NIGHT] = "The night it all began...", [READ_NO_END_YET] = "The night it didn't end...",
 	[READ_SIX] = "6:00 A.M.", [READ_NAME] = "MEGAMAN", [READ_ENDING] = ".EXE", [READ_SIGNAL] = "MEGAMAN.EXE", [READ_LOST] = "NO SIGNAL",
-	[READ_NO_END] = "--", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab",
+	[READ_NO_END] = "--", [READ_UNKNOWN] = "UNKNOWN", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab",
 };
 
 const char *camp_word(int word) {

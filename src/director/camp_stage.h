@@ -32,7 +32,7 @@ enum CampOp {
 	CB_THERE,   /* held until everyone has arrived */
 	CB_TURN,    /* who, facing */
 	CB_HOP,     /* who */
-	CB_TYPE,    /* who, frames: at the keyboard before him, 0 no more */
+	CB_TYPE,    /* who, frames: at the keyboard before him, 0 no more; 1: at the display with his sleeve */
 	CB_PAN,     /* x, y, frames: the camera on its way */
 	CB_FOLLOW,  /* who: the camera after him, a little late */
 	CB_SETTLE,  /* x, y: ... and from wherever it is, to rest there */
@@ -45,6 +45,7 @@ enum CampOp {
 	CB_COUNT,   /* percent, frames: the count runs up to it (CAMP_JUMP: what a deletion brings it to) */
 	CB_TWITCH,  /* frames: ... it's one more, and then it is not */
 	CB_HALT,    /* 1: the count stands still, and says so; 0 */
+	CB_GROWS,   /* the spot on the display is bigger than it was a moment ago */
 	CB_ALARM,   /* 0-256, at once: the red in the room's light, else reached slowly */
 	CB_CUT,     /* 0-256, frames: how much of the lab's power is gone */
 	CB_CITY,    /* 0-256, frames: ... and of the city's behind the window */
@@ -93,9 +94,11 @@ enum CampWall {
 	WALL_MOVES,    /* the second one on its way below */
 	WALL_WAITS,    /* ... and it stands still, on the layer MegaMan fell on */
 	WALL_SAFE,     /* both of them home */
-	WALL_NOBODY,   /* a light a long way down, and no name to it */
+	WALL_NOBODY,   /* a light a long way down, and no name to it: UNKNOWN, a letter at a time */
+	WALL_NOW,      /* MegaMan's signal, or both, as they are these days */
 };
 enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
+#define CAMP_UNKNOWN_FROM 210   /* WALL_NOBODY's frames until its first letter */
 #define CAMP_HOUR_FRAMES 200   /* the corner's line */
 
 /* A picture of its own, in the room's place */
@@ -149,6 +152,7 @@ typedef struct {
 	int x, y, gx, gy, face;
 	int leg[CAMP_LEGS][2], legs;
 	int hop, type;
+	bool rubs;
 	bool runs, walks;
 } CampWho;
 /* A number on its way from one to another */
@@ -175,6 +179,7 @@ typedef struct {
 	int count, count_from, count_to, count_t, count_len;
 	bool halted;
 	int twitch;               /* the count's one more, frames left */
+	bool grown;               /* the spot has grown before our eyes */
 	int alarm, alarm_to;
 	CampRamp cut, city;       /* the power gone, the lab's and the city's: 0 none of it to 256 */
 	int shake, shake_len, shake_by;   /* the ground shaking: the frames left of them all, and how far at first */

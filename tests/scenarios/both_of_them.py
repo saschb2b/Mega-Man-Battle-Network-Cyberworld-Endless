@@ -7,12 +7,12 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from base_camp import ENDING, FELL, FIRST_HOME, FREE, LAST_NIGHT, LATE, NEEDS, OPENING, TWO_SIGNALS, paged, told  # noqa: E402
+from base_camp import DUST, ENDING, FELL, FIRST_HOME, FREE, LAST_NIGHT, LATE, NEEDS, OPENING, TWO_SIGNALS, paged, told  # noqa: E402
 from echo_rebuild import ARRIVE, CONTINUE, DELETED, GIVE, OFFER, ambush  # noqa: E402
 from home_mom import CALLED as TO_THE_TABLE, JACK_OUT, asks  # noqa: E402
 
 CALLING, HE_IS_HOME, VOICE, CALLED = 9, 15, 27, 28   # (the last two no scenes: a call that was not his, and Dad told Lan who calls)
-BEFORE = (OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, TWO_SIGNALS)
+BEFORE = (OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, DUST, TWO_SIGNALS)
 AT_THE_LAB = (*BEFORE, CALLING, HE_IS_HOME)
 HELPED = 1   # (--dev otherhome=, enum OtherHome)
 

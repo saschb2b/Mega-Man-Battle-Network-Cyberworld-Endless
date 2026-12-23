@@ -372,10 +372,10 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 
 ### Until he's home
 
-10. **There's more below** (built, two boxes changed). He doesn't say whose
+10. **There's more below** (built). He doesn't say whose
     voice, but he says that there is one: "@D? I heard a voice down there." "@L
     Whose?" "@D~ ...I'm not sure yet." Then **two signals, and the second one
-    moves** (built, one box new). A layer above the second dot a small yellow
+    moves** (built). A layer above the second dot a small yellow
     one, and it goes where he goes.
 ```
 @S The second one's moving!
@@ -385,7 +385,7 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 ```
     *Believes:* he's lost, not dangerous, and something's after him. *Plants:*
     "It was CATCHING me."
-11. **X. It won't come off** (new). The lab, in the first dive after a won short
+11. **X. It won't come off** (built). The lab, in the first dive after a won short
     net that has nothing else to tell, at the latest before C. The man rubs at
     the wall with his sleeve. *Believes:* that has nothing to do with the rest.
     Or does it? *Plants:* the Glitch.
@@ -399,11 +399,10 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 @S ...It's bigger.
 @F It is NOT.   [It is.]
 ```
-12. **The first endless loss** (built, one picture changed, one box new). "@D!
+12. **The first endless loss** (built). "@D!
     The backup!" "@S It's already running!" "@F ...Who started it?" Nobody
-    answers. Today the man types while he says it. From now on nobody touches a
-    key. *Believes:* he was quick. *Plants:* A.
-13. **Who's calling** (built, one box changed, two new). Dad has said "I'm not
+    answers, and nobody has touched a key. *Believes:* he was quick. *Plants:* A.
+13. **Who's calling** (built). Dad has said "I'm not
     sure yet". Now he is, and he says it. *Believes:* this is going to be hard.
 ```
 @D? Lan? Someone's calling. From layer 14.
@@ -413,7 +412,7 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 @L HUH!? But he's right HERE!
 @D+ ...Bring him home.
 ```
-14. **He comes home** (built, nine boxes new or changed). HP or no HP, the gate,
+14. **He comes home** (built). HP or no HP, the gate,
     the CopyBot, "Who's copying everything down there?" "...The core." "And
     who's in there?" "...Nobody. I looked." Far down on the wall a small yellow
     light breathes. The two signals above it have MEGAMAN.EXE beside them.
@@ -455,11 +454,10 @@ It makes no difference whether it's the short net or the endless one, and the
 hour doesn't either: A, B, C and D say nothing about it. E, F and Y have an hour
 of their own, so they stand where the opening and the ending do, before a dive
 or after one. [His other calls](both-of-them.md#he-rings) come in between, at
-home after an act. One of them, about the lost battle, gets two new boxes, for
-call 9: "@E I keep thinking about that battle." "@M ...The one I lost." "@E He
-raised his hand,so I waved back." "@E ...It hurt." (If it was a virus: "It came
-right up,so I waved.") Whoever is deleted before the first act is won sees the
-scene after the run, where the first deletion's stands.
+home after an act. One of them, about the lost battle, has two boxes for call 9
+(built): "@E He raised his hand,so I waved back." "@E ...It hurt." (If it was a
+virus: "It came right up,so I waved.") Whoever is deleted before the first act
+is won sees the scene after the run, where the first deletion's stands.
 
 **A. What he typed.** The lab. Dad, the man, the woman, the second MegaMan on
 his stand.
@@ -935,22 +933,12 @@ it's also the kindest one in the story. A child sees a small light that wants it
 | --- | --- | --- |
 | `src/layer/service_words.c` | "DR.HIKARI SENT ME!", one of his three greetings | After call 8: "UNKNOWN SENT ME!" |
 | `src/director/home_words.c` | "NOT ONE'S MISSING!", the Archiver's, once after call 1 | After E, once: "SOMEBODY CAME FOR THEM!" "MY LIST SAYS UNKNOWN!" "HE SAID THANKS!" |
-| `src/director/camp_words.c`, the second signal moves | "...No. He's looking for someone." | After it: "@S ...Then what's looking for HIM?" and the small light a layer above his |
-| the same, the endless loss | "@S It's already running!" | After it: "@F ...Who started it?" |
-| `src/world/town_lines.c`, more Net below | "Whatever I'm hearing,it's down there." | "@D? I heard a voice down there." "@L Whose?" "@D~ ...I'm not sure yet." |
-| the same, somebody's calling | "@D+ ...You'll know him. Bring him home." | "@D? ...It's you,MegaMan." "@L HUH!? But he's right HERE!" "@D+ ...Bring him home." |
-| the same, after a won short net | "But something below it is still awake..." | After D: "@D+ It's made you a new one,Lan." |
-| `src/director/other_words.c`, the gate | "You didn't send me any HP." "...No." "But you came back." "...Heh. That's Lan." | "...I was so angry,Lan." before the last of the three. After "That's Lan.": "Go on,then. I'll wait here." "@L What!? You're BOTH coming up!" |
-| the same, his second call | "I keep thinking about that battle." and "What's the last thing you remember?" | For both: "He raised his hand,so I waved back." "...It hurt." |
-| his first evening at the lab | A small light, and no word beside it | "What do you remember?" to "...I will.", and UNKNOWN beside the light |
-| `src/director/echo_words.c`, DarkMegaMan | "Taken by the core" on his card, "The core kept what was left of me." "...It sent you back?" "It gave me HeatMan's body,too!" | "Not quite himself". "@E ...I was gone. Then I wasn't." "@M ...In HeatMan's place!?" The voice loses the last box, it never got a body from anybody |
-| the same, the voice | "@M You're not him!" "@V ...Not who?" | "@V ...Lan?", since it never says a word it hasn't heard. And the first time: "...It just says UNKNOWN." |
-| the same, after D | "...That wasn't me,Lan." "It's still copying me." "...Don't answer it,Lan." "That's my voice,Lan." "What'd it see,Lan?" "That voice again..." "The core's pulling it in!" "@L Who ARE you!?" "But he's home..." "...Who are you?" "Stay away from Lan!" | "It wants to come,too." "It's playing me again." "@L Any time!" "It never forgets,Lan." "...Unknown saw something,Lan." "@M I'm not THAT dramatic!" "@M It's going back down." "@L You did it,Unknown!" "Just saying hello" "@L Loud and clear!" "@M It's waving again,Lan!" In its box the small light, not MegaMan's face |
+| `src/world/town_lines.c`, after a won short net | "But something below it is still awake..." | After D: "@D+ It's made you a new one,Lan." |
+| `src/director/echo_words.c`, after D | "...That wasn't me,Lan." "It's still copying me." "...Don't answer it,Lan." "That's my voice,Lan." "What'd it see,Lan?" "It says UNKNOWN again..." "The core's pulling it in!" "@L Who ARE you!?" "But he's home..." "...Who are you?" "Stay away from Lan!" | "It wants to come,too." "It's playing me again." "@L Any time!" "It never forgets,Lan." "...Unknown saw something,Lan." "@M I'm not THAT dramatic!" "@M It's going back down." "@L You did it,Unknown!" "Just saying hello" "@L Loud and clear!" "@M It's waving again,Lan!" In its box the small light, not MegaMan's face |
 | `src/layer/glitch_words.c` | "It's quiet here now,Lan." | The first time instead: "@M ...It said "us",Lan." "@L Us WHO?" "@M ...I don't know." |
 | the same, `src/layer/layer_objs.c`, `src/scenes/title_summary_text.c` | "It's that copy again!" "...y-you... a-again...", never shown, and "GLITCH COPY" on the run's card | "It's that THING again!" with words out of the table above, shown, and "???" |
 | `src/layer/glitch_words.c`, at the pad | "@M Huh? I lost the signal!" | Once he's home, the first time: his three boxes |
 | the Glitch layer's sound | Only the song drags | One low note on its beat |
-| `src/director/camp_endless.c`, the endless loss | The man types as he says "It's already running!" | Nobody touches a key |
 | `src/director/story_words.c`, the Nest | "@M ...There's nobody here." "@B Grrrr..." "@L There's SOMEBODY here!!" on every dive | After B: "@L What growls down there?" "@M ...The page I keep at the bottom." For whoever has fought the beast: "@L Why's the beast always at the bottom?" "@E It puts the nice ones first." "@M ...And that's where I keep it." |
 | `src/layer/super_lines.c` | "@D That beast's what's been copying everything!" | An honest mistake until A. After it: "@D It's awake! Put it back to sleep!" |
 | [the Glitch layer](glitch-layer.md), [the base camp](base-camp.md), [both of them](both-of-them.md) and the pages that say the beast is no copy | A Nest's copy that went wrong. The count is what the Net has of him | It isn't one. The second MegaMan wakes at the short net's end, falls, gets every page up to the battle he's found in, and has a log of his own from there. The count is how much of its picture is done |
