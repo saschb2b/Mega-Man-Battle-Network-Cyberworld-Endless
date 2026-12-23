@@ -99,6 +99,7 @@ void diver_draw(const Diver *d, uint32_t *px, DiverAt at, int strength, int blue
 	const uint32_t light = colour(190, 244, 255), haze = colour(52, 122, 214);
 	const uint8_t *pose = d->px[at.pose][0];
 	float roll = at.turn - drawn[at.pose].head, reach = at.size * REACH;
+	int places = strength < 256 ? 1 : 4;   /* (looked at in a pixel: one will do for what is gone in a moment) */
 	int cs = (int)(cosf(roll) / at.size * FINE * ONE), sn = (int)(sinf(roll) / at.size * FINE * ONE);
 	int from_x = (int)fmaxf(at.x - reach, 0), to_x = (int)fminf(at.x + reach, EMU_W - 1), from_y = (int)fmaxf(at.y - reach, 0), to_y = (int)fminf(at.y + reach, EMU_H - 1);
 	for (int j = from_y; j <= to_y; ++j) {
@@ -106,7 +107,7 @@ void diver_draw(const Diver *d, uint32_t *px, DiverAt at, int strength, int blue
 		int u = (int)(d->x[at.pose] * ONE + dx * (float)cs + dy * (float)sn), v = (int)(d->y[at.pose] * ONE + dy * (float)cs - dx * (float)sn);
 		for (int i = from_x; i <= to_x; ++i, u += cs, v -= sn) {
 			int n = 0, line = 0, r = 0, g = 0, b = 0;
-			for (int k = 0; k < 4; ++k) {   /* (four places in a pixel) */
+			for (int k = 0; k < places; ++k) {
 				int a = k & 1, e = k >> 1, su = (u + (a * cs + e * sn) / 2) >> 16, sv = (v + (e * cs - a * sn) / 2) >> 16;
 				uint8_t p = (unsigned)su < PIXELS && (unsigned)sv < PIXELS ? pose[sv * PIXELS + su] : 0;
 				if (!p) continue;
@@ -119,8 +120,8 @@ void diver_draw(const Diver *d, uint32_t *px, DiverAt at, int strength, int blue
 			if (!n) continue;
 			int au = (u - LIT * sn) >> 16, av = (v - LIT * cs) >> 16;
 			bool edge = (unsigned)au >= PIXELS || (unsigned)av >= PIXELS || !pose[av * PIXELS + au];
-			uint32_t c = mix(mix(colour(r / n, g / n, b / n), light, edge ? 40 * (n - line) : 0), haze, blue);
-			px[j * EMU_W + i] = mix(px[j * EMU_W + i], c, n * strength / 4);
+			uint32_t c = mix(mix(colour(r / n, g / n, b / n), light, edge ? 160 * (n - line) / places : 0), haze, blue);
+			px[j * EMU_W + i] = mix(px[j * EMU_W + i], c, n * strength / places);
 		}
 	}
 }

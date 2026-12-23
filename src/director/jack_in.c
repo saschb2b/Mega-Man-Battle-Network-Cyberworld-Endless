@@ -191,14 +191,16 @@ static DiverAt falls_at(float t) {
 static void shaft(uint32_t *px, DiverAt at, float t, float strength) {
 	enum { STREAKS = 18 };
 	const uint32_t edge = colour(56, 150, 255), core = colour(216, 250, 255);
+	float start[STREAKS], pace[STREAKS];
+	for (unsigned n = 0; n < STREAKS; ++n) { start[n] = chance(n, 0); pace[n] = .6f + .5f * chance(n, 1); }
 	glow(px, at.x, at.y, 34 * at.size, colour(90, 190, 255), .5f * strength);
 	for (int j = 0; j < (int)at.y && j < EMU_H; ++j) {
 		float up = 1 - (float)j / at.y, wide = at.size * (8 + 12 * up);
 		for (int i = (int)(at.x - wide); i <= (int)(at.x + wide); ++i) {
 			float off = ((float)i - at.x) / wide, k = 1 - off * off;
-			unsigned n = (unsigned)((off + 1) * (STREAKS / 2));
 			if (k <= 0) continue;
-			float flows = chance(n, 0) + (.6f + .5f * chance(n, 1)) * (up * 1.4f - t * .09f);
+			int n = (int)((off + 1) * (STREAKS / 2));
+			float flows = start[n] + pace[n] * (up * 1.4f - t * .09f);
 			flows -= floorf(flows);
 			k *= (.45f + 2.2f * flows * (1 - flows)) * (1 - .45f * up);
 			dot(px, i, j, mix(edge, core, (int)(256 * k)), (int)(250 * k * strength));
