@@ -41,6 +41,10 @@ refused with a request to extract the ROM first.
   the same digest and data preparation in 32 KiB chunks. The last 32 KiB
   of output are also DEFLATE's history, so a ZIP needs no second 32 MiB
   buffer. The SHA-1 check covers the same uncompressed bytes either way.
+  A start that has checked the cartridge before asks for [some of the
+  chunks](../rom/bn5-ds.md#preparing-the-bn5-input): a loose or stored
+  file's others are passed over unread, a deflated one's are unpacked and
+  not looked at.
   The zip's CRC32 is not checked: the SHA-1 says more.
 
 `src/core/inflate.c` is DEFLATE (RFC 1951) after the shape of Mark

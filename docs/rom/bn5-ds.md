@@ -58,6 +58,15 @@ the whole prepared view against SHA-1
 `36c33b5f6f9c956467397266dce905782279f4c6` before exposing it. The
 differential's GBA guest cannot boot this view.
 
+**Checked whole once.** A start that found the file good keeps two sums of
+it beside the other ROMs' hashes (`rom_hashes.txt`): of the 32 KiB chunks
+the view takes something from, two fifths of the file, and of the view made
+of them. A later start, the file as long and as old as it was, reads those
+chunks alone and holds both sums against the kept ones. Where one differs,
+another file or a build that makes the view another way, the whole file is
+hashed as on the first day. A PSP's second start spent 5 of its 6 seconds
+on that hash.
+
 **Both teams' cards.** A match somewhere in the file does not establish
 which chip owns a picture. The GBA reference points BigHook and OmegaRkt
 at the same picture. Following the DS records separates them. Record 308

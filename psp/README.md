@@ -35,8 +35,8 @@ and a `SOURCE.txt` that says so.
   DeepNet), the anonymous statistics, the second screen, rumble and the
   voxel views. It also leaves out [some fluff](../docs/engine/emulation/small-handhelds.md)
   to fit: fewer sparkles in the garden's games, two looks on a Glitch layer
-  instead of three, and BN5's songs from BN6's sound engine. The game itself
-  is whole.
+  instead of three, a coarser light in the story's scenes, and BN5's songs
+  from BN6's sound engine. The game itself is whole.
 - `nt-warrior.ctv` beside the EBOOT is what plays on the TV at Lan's home.
   Without it the TV shows BN6's picture.
 - HOME and Exit Game end it at once: the run goes on from its last
@@ -44,7 +44,9 @@ and a `SOURCE.txt` that says so.
 
 ## Building
 
-If the local PSP image is from before 23 December 2026, refresh it once with
+Refresh a local PSP image after a change to `docker/gpsp-cyberworld.patch`
+or `docker/sdl2-psp.patch` (last on the evening of 23 December 2026; with
+an older one the build stops at `cw_bgr555`):
 `docker build -t cyberworld-psp -f docker/Dockerfile.psp docker`. It
 contains the small SDL2, gpSP's settings and the audio-only mGBA library.
 
@@ -87,25 +89,25 @@ What differs from the other builds:
   still uses mGBA.
 - **The picture** fills the 480x272 screen at 1.70x, smoothly from 1x:
   the PSP's 2 MB of video memory holds no sharp texture beside the
-  canvas.
+  canvas. It stays in the GBA's own 16 bits from gpSP to the screen
+  ([a frame in the PSP's own pixels](../docs/engine/emulation/psp-and-ds.md#a-frame-in-the-psps-own-pixels)).
 
 ## Testing on a PSP and in PPSSPP
 
-- **PPSSPP**: `tools/psp_bench.py` builds PPSSPP's headless runner at a
-  pinned commit into `.build/psp-bench`; run the EBOOT there with
-  `--memstick` set to a folder holding `PSP/GAME/cyberworld-endless/`
-  (the EBOOT, `rom/`), `--timeout-emulated`, `--press` and
-  `--screenshot-at`. Its times are emulated, a cycle an instruction: the
-  least a PSP takes.
+- **PPSSPP**: `tools/psp_play.py` plays the EBOOT through nine scripted
+  sessions, from the title to a guardian, in PPSSPP's headless runner with
+  the 51 MB a PSP gives, and judges each by its frames, its heap and what
+  SDL refused ([the PSP's build played in PPSSPP](../docs/devtools/psp-play.md)).
+  Its times are emulated, a cycle an instruction: the least a PSP takes.
 - **args.txt and env.txt** beside the EBOOT stand in for the command
   line a PSP's start has not: `args.txt`'s words follow argv's (`--scene
   emu` starts in a run's first layer), and `env.txt` sets a variable a
   line (`CYBERWORLD_AUTOPILOT=1`, the autopilot).
 - **frame_log** (`frame_log = on` in `settings.ini`): a line a second in
-  `log.txt`, its frames, their times and the heap in use and at most.
-  **PPSSPP gives 5 MB more than a PSP**, so "at most" has to stay 5,120 KB
-  under the heap's size. `psp: no room in the heap for N bytes` is an
-  allocation that failed.
+  `log.txt`, its frames, their times and the heap in use and at most. In a
+  PPSSPP of your own, which gives 5 MB more than a PSP, "at most" has to
+  stay 5,120 KB under the heap's size. `psp: no room in the heap for N
+  bytes` is an allocation that failed, `psp: SDL:` an error of SDL's.
 - On a PSP: the frames' times in `log.txt` at 333 MHz, a run to its
   first guardian with the heap's "at most" under its room, HOME's exit
   and CONTINUE.

@@ -141,8 +141,11 @@ The claims keep every range they are given, the list grown as a start
 needs (a start with BN6's, BN5's and BN4's ROMs keeps 2,580 ranges of
 7,348 claims, 39 writers); until December 2026 it held 2,048 and
 looked at nothing past them, so that a write over a range kept after
-that went untold. Two kinds of claim stand on another installer's bytes
-on purpose, and are claimed as that installer's, whose bytes they are:
+that went untold. A PSP keeps none (`LEAN_NO_CLAIMS`, [Small
+handhelds](small-handhelds.md)): every other build runs the same
+installers over the same ROMs and keeps theirs. Two kinds of claim
+stand on another installer's bytes on purpose, and are claimed as that
+installer's, whose bytes they are:
 
 - **An entry in a table another installer grew.** Its owner wrote the
   whole table, its entries past the original's a fill, and claimed it;

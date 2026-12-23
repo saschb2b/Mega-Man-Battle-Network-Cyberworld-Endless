@@ -278,6 +278,55 @@ session now makes its layer, saves, continues and plays the whole show,
 with 33.9 of the heap's 36.4 MB held at most, 1.3 of them the test's own
 script. No PSP has tried it yet.
 
+### A frame in the PSP's own pixels
+
+The GBA has five bits a channel, and so has every texture with an alpha
+that SDL makes on a PSP (ABGR1555). Between the two, each of gpSP's frames
+was made 32 bits a pixel for the engine and 16 again for the screen, the
+second in a loop of SDL's that takes 70 instructions a pixel. Since 23
+December 2026:
+
+- **gpSP keeps the GBA's own pixels**, red in the low bits
+  (`USE_XBGR1555_FORMAT` in `docker/gpsp-cyberworld.patch`). A frame nothing
+  is drawn into goes to its texture two pixels at a time, only the alpha
+  bit set: SDL's renderer draws no pixel without it. The town's hour is a
+  table of 32 values a channel.
+- **32 bits are made when something asks for them**: `emu_video` for the
+  frame as the core left it, `emu_picture_pixels` for the picture that is
+  drawn into. Both kinds share one buffer and turn into each other in
+  place. One turn each way takes 3.6 ms of a frame, so what has nothing to
+  draw must not ask. What paints all of the picture over, as the way into
+  the Net does, takes the buffer unfilled (`emu_picture_blank`).
+- **What lays whole colours on the picture** asks for the PSP's own pixels
+  instead (`emu_picture_inks`, `src/emu/picture_ink.h`): Lan's footprints
+  and his TV, a Crosstalk layer, a Glitch layer, Dr. Hikari's scenes.
+  `emu_video_inks` is the core's own frame in them, where BN6's chat box is
+  found by its outline and kept as it is (`chat_box.c`). On mGBA's builds
+  an ink is the 32 bit pixel it always was.
+- **A room's light is two looks into tables** (`camp_light.c`). Each colour
+  met has a number, and each light of the frame a table of what the numbers
+  come to in it: few of either fall into one room. It takes 96 KB while a
+  scene is lit.
+- **SDL's own way to 1555** is a short loop now (`docker/sdl2-psp.patch`),
+  for the textures the engine still makes from 32 bits. The title went from
+  52 to 55 frames a second to 60 with it.
+
+The rest of a frame's gain is work nobody needed: the GBA's sound chip was
+asked for each of a frame's 1,097 slots and is asked now when one of its
+channels steps (`src/audio/gba_sound.c`), a Crosstalk layer's lines are
+drawn panel by panel along them, not by asking each pixel of the floor
+(`crosstalk_field.c`), a field's mask is marked four pixels at a time
+(`gba_layers.c`), and gpSP's translator looks a hook up in its bucket alone
+(`hook_gpsp.c`). The program is compiled for size. What every frame's sound
+runs in and what a layer is made with are compiled for speed (the
+Makefile's list), 33 KB more.
+
+A texture is 512 pixels wide and high at most. SDL refuses a larger one,
+draws nothing in its place and says so in a log nobody read: the engine's
+two fonts lay on strips of 2,048 pixels, so **none of its own words was ever
+drawn on a PSP** until 23 December 2026. They lie in rows of 32 letters
+now, and SDL's errors are lines of `log.txt` (`psp: SDL:`).
+
 ## The DS
 
 No GBA core runs on a DS, and none was built for one. A DS's ARM9 runs at
