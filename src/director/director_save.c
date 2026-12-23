@@ -57,7 +57,7 @@ typedef struct {
 	EchoNote echo;
 	uint32_t gift_rerolled;
 } ActNote;
-_Static_assert(sizeof(ActNote) == 148 && offsetof(ActNote, gift_rerolled) == 144 && offsetof(ActNote, echo.third) == 140 &&
+_Static_assert(sizeof(ActNote) == 148 && offsetof(ActNote, gift_rerolled) == 144 && offsetof(ActNote, echo.third) == 140 && offsetof(ActNote, echo.stranger) == 141 &&
 	offsetof(ActNote, echo.rescue) == 136 && offsetof(ActNote, echo) == 52 &&
 	offsetof(ActNote, archive) == 40 && offsetof(ActNote, seed) == 0 && offsetof(ActNote, act) == 4 &&
 	offsetof(ActNote, viruses) == 8 && offsetof(ActNote, frames) == 12 && offsetof(ActNote, dealer) == 16 &&
@@ -277,8 +277,12 @@ bool director_can_suspend(void) {
 	return D.active && !D.lab && !D.town && !D.gameover && !D.warping && boss_idle() && !D.challenge && !D.battler_series && hold_save_ok();
 }
 
-/* where the run was last saved, for the quit prompt */
-static const char *saved_where(void) { return D.saved_at ? D.saved_at : "Run saved at the layer's start"; }
+/* where the run was last saved, for the quit prompt; the week's dive by its own name: its save is not the run's */
+static const char *saved_where(const char *place) {
+	static char s[64];
+	snprintf(s, sizeof s, "%s %s", capsule_saved_words(), place);
+	return s;
+}
 
 /* the PET's Save's checkpoint taken, its box still to open (pet.c) */
 static bool pet_said;
@@ -313,7 +317,7 @@ void arena_door_save(void) {
 	D.checkpoint_door = true;
 	save_checkpoint();
 	D.checkpoint_door = false;
-	D.saved_at = "Run saved at the arena's door";
+	D.saved_at = "at the arena's door";
 	cinema_saved(66);   /* in the lower bar, clear by the login beam */
 }
 
@@ -321,7 +325,7 @@ void arena_door_save(void) {
  * capsule) */
 static void home_save(bool pet) {
 	save_checkpoint();
-	D.saved_at = "Run saved at home";
+	D.saved_at = "at home";
 	if (pet) pet_said = true;
 	else capsule_saved();
 }
@@ -359,8 +363,7 @@ void checkpoint_update(void) {
 	save_checkpoint();
 	/* (said: a playtester who plays in short sessions asked where it is
 	 * safe to stop) */
-	D.saved_at = D.checkpoint_here ? "Run saved where you saved it" : D.checkpoint_data ? "Run saved at the Guardian Data" :
-		"Run saved at the layer's start";
+	D.saved_at = D.checkpoint_here ? "where you saved it" : D.checkpoint_data ? "at the Guardian Data" : "at the layer's start";
 	if (D.checkpoint_here) pet_said = true;
 	else capsule_saved();
 	D.checkpoint_data = D.checkpoint_here = false;
@@ -388,20 +391,21 @@ bool director_suspend(void) {
 
 /* the quit prompt's line on where the run goes on from */
 const char *director_quit_where(void) {
-	if (director_quit_keeps()) return "Your run is saved right here";
-	if (held_stands()) return held_kind == SAVED_PET ? "Run saved before the PET" : "Run saved before this talk";
-	return saved_where();
+	if (director_quit_keeps()) return save_slot_weekly() ? "Your dive is saved right here" : "Your run is saved right here";
+	if (held_stands()) return saved_where(held_kind == SAVED_PET ? "before the PET" : "before this talk");
+	return saved_where(D.saved_at ? D.saved_at : "at the layer's start");
 }
 
 /* For a state: what a quit now would keep, in a word (here: where MegaMan
  * stands; after: where a won battle or a layer's exit leaves him, the
  * game run on; talk, pet: the run as it stood before the box; checkpoint:
- * the last one saved), and the checkpoints this start has saved. The fuzz
- * of quits reads them (tools/scenarios_fuzz.py; docs/devtools/scenarios.md,
- * A quit at any frame). */
+ * the last one saved), what the quit prompt says of it, and the
+ * checkpoints this start has saved. The fuzz of quits reads them
+ * (tools/scenarios_fuzz.py; docs/devtools/scenarios.md, A quit at any
+ * frame). */
 void director_quit_describe(FILE *f) {
-	fprintf(f, "quit %s\nsaves %d\n", director_can_suspend() ? "here" : director_settles() ? "after" :
-		!held_stands() ? "checkpoint" : held_kind == SAVED_PET ? "pet" : "talk", saves);
+	fprintf(f, "quit %s\nquitsays %s\nsaves %d\n", director_can_suspend() ? "here" : director_settles() ? "after" :
+		!held_stands() ? "checkpoint" : held_kind == SAVED_PET ? "pet" : "talk", director_quit_where(), saves);
 }
 
 /* Whether the layer just rebuilt is the one the checkpoint saved: made by
@@ -494,7 +498,7 @@ bool director_resume(void) {
 	D.home_save_due = pet_said = false;
 	off_board_load();
 	forget_heard();
-	D.saved_at = "Run saved where you continued";
+	D.saved_at = "where you continued";
 	folder_made_load();
 	act_note_read();
 	dark_load(run.seed);
@@ -565,6 +569,7 @@ bool director_resume(void) {
 		hold_watch_arm();
 		/* where they are, again; the arrival's words were said before */
 		begin_area(false);
+		D.dive_card = save_slot_weekly();   /* (and which of the player's nets this is) */
 		act_note_apply();
 		/* (the layer's battles fought before it count on: its next is
 		 * rolled by them, as it would have been without the quit) */

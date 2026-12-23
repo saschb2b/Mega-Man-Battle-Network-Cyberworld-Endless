@@ -329,7 +329,7 @@ static void enter(void) {
 	/* (the second screen: the PET at rest, issue #79) */
 	platform_second_screen(second_title_draw, second_title_changed);
 	platform_second_screen_soon();
-	if (S.summary) title_summary_open();
+	if (S.summary) title_summary_open(S.list.count > 0);
 	if (S.summary || from != TITLE_PLAIN) show_area(run.biome);
 	else if (S.list.slots[S.list.latest].readable) show_area(S.list.slots[S.list.latest].run.biome);
 	else show_next();

@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "director_steps.h"
 #include "net.h"
 #include "net_gen.h"
 #include "net_games.h"
@@ -19,8 +20,9 @@
 #define DRAWN 6   /* layers drawn for each game */
 
 /* A game's layers: how many, by the pieces placed, the panels of the way
- * and those under a piece's eyes, the least panels between two pieces */
-typedef struct { int layers, by_pieces[GAME_SPOTS + 1], way, held, apart[32], pieces, off, cut; } Tally;
+ * and those under a piece's eyes, the least panels between two pieces;
+ * and the layers of its areas that have none of it */
+typedef struct { int layers, by_pieces[GAME_SPOTS + 1], way, held, apart[32], pieces, off, cut, without; } Tally;
 static Tally tallies[GAME_KINDS][2];   /* (on the way, on a risked layer) */
 static int drawn[GAME_KINDS];
 
@@ -88,15 +90,17 @@ static void left(const LayerGame *made, int side) {
 	for (int i = 0; i < made->n; ++i) {
 		const GameSpot *was = &made->spot[i], *is = &layer.game.spot[i];
 		++t->pieces;
-		t->off += !ng_floor_cell(is->x, is->y);
+		/* (a cube is no floor itself: the panel behind it is) */
+		bool cube = made->kind == GAME_FIRESTORM;
+		t->off += cube ? layer.cell[is->y][is->x] != C_SOLID || !ng_floor_cell(is->x + dir_dx[is->dir & 3], is->y + dir_dy[is->dir & 3]) : !ng_floor_cell(is->x, is->y);
 		t->cut += memcmp(was->reach, is->reach, sizeof was->reach) != 0;
 	}
 }
 
 static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
 	run_new(seed);
-	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : biome_for_depth(depth);
-	if (!layer_game(depth, biome, side)) return;
+	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : director_debug_biome >= 0 ? director_debug_biome : biome_for_depth(depth), game = layer_game(depth, biome, side);
+	if (!game) return;
 	run.depth = depth;
 	run.biome = biome;
 	run.side_kind = side;
@@ -106,6 +110,7 @@ static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
 	netmap_kit(tiles, &kit);
 	layer_generate(layer_seed, depth, biome, side, &kit);
 	LayerGame made = layer.game;
+	tallies[game][side != LAYER_NORMAL].without += !made.kind;
 	if (!netmap_build_layer(tiles, layer_seed)) { fprintf(out, "seed %08x depth %d: no map\n", (unsigned)seed, depth); return; }
 	left(&made, side);
 	count(out, seed, depth, side);
@@ -117,18 +122,20 @@ int games_census_run(const char *dir, int runs) {
 	FILE *out = fopen(path, "w");
 	if (!out) { fprintf(stderr, "games: cannot write %s\n", path); return 1; }
 	if (runs < 1) runs = 1;
+	bool alone = director_debug_biome >= 0;   /* (--net-biome N: act 2's layers of that area and no others) */
+	int first = alone ? 4 : 1, last = alone ? 5 : CYCLE_LAYERS;
 	for (int s = 1; s <= runs; ++s)
-		for (int depth = 1; depth <= CYCLE_LAYERS; ++depth) {
+		for (int depth = first; depth <= last; ++depth) {
 			one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_NORMAL);
-			if (layer_in_act(depth) == 1) one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_UNDERNET);
+			if (layer_in_act(depth) == 1 && !alone) one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_UNDERNET);
 		}
-	fprintf(out, "\nthe areas' games over %d runs, depths 1-%d\n", runs, CYCLE_LAYERS);
+	fprintf(out, "\nthe areas' games over %d runs, depths %d-%d\n", runs, first, last);
 	int off = 0;
 	for (int k = 1; k < GAME_KINDS; ++k)
 		for (int side = 0; side < 2; ++side) {
 			const Tally *t = &tallies[k][side];
 			if (!t->layers) continue;
-			fprintf(out, "%s%s: %d layers, of the way held %.1f%%; pieces", layer_game_name(k), side ? ", risked" : "", t->layers, t->way ? 100.0 * t->held / t->way : 0);
+			fprintf(out, "%s%s: %d layers, %d without; of the way held %.1f%%; pieces", layer_game_name(k), side ? ", risked" : "", t->layers, t->without, t->way ? 100.0 * t->held / t->way : 0);
 			for (int n = 0; n <= GAME_SPOTS; ++n) if (t->by_pieces[n]) fprintf(out, " %d:%d", n, t->by_pieces[n]);
 			fprintf(out, "; least apart");
 			for (int d = 0; d < 32; ++d) if (t->apart[d]) fprintf(out, " %d:%d", d, t->apart[d]);

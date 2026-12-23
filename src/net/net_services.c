@@ -4,6 +4,7 @@
 
 #include "game.h"
 #include "net.h"
+#include "net_games.h"
 #include "pacing.h"
 #include "run.h"
 
@@ -90,7 +91,10 @@ unsigned layer_holds(uint32_t seed, int depth, int biome, int kind) {
 	 * briefing_words.c; the dealer's counter found no room on one in a few
 	 * hundred, and a read never promises what is not built) */
 	if (boss) s.shop = s.heal = false;
-	return (s.shop ? HOLDS_DEALER : 0u) | (s.heal ? HOLDS_HEAL : 0u) | (s.trader ? HOLDS_TRADER : 0u) |
+	static const unsigned games[GAME_KINDS] = { [GAME_LOOKOUTS] = HOLDS_LOOKOUTS, [GAME_KITCHEN] = HOLDS_KITCHEN, [GAME_FIRESTORM] = HOLDS_FIRE };
+	unsigned game = games[layer_game(depth, biome, kind)];
+	if (game == HOLDS_KITCHEN && !s.heal) game = 0;   /* (in place of his patch) */
+	return game | (s.shop ? HOLDS_DEALER : 0u) | (s.heal ? HOLDS_HEAL : 0u) | (s.trader ? HOLDS_TRADER : 0u) |
 		(s.programs ? HOLDS_PROGRAMS : 0u) | (s.bugtrader ? HOLDS_BUGTRADER : 0u) | (s.challenge ? HOLDS_SERVER : 0u) |
 		(s.duel ? HOLDS_DUEL : 0u) | (s.navi_gate || s.vault || s.official ? HOLDS_GATE : 0u) |
 		(boss ? HOLDS_GUARDIAN : 0u) | (layer_tourney(depth, kind) ? HOLDS_TOURNEY : 0u) |

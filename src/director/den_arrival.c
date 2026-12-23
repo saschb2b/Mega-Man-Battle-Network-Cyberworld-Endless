@@ -159,6 +159,10 @@ static void recovery_draw(void) {
 #define SHOW_Y 5
 #define WORDS_X (SHOW_X + VIEW + 7)
 
+/* the third line once it has landed: the family's land, and on the week's
+ * dive how long it stays there */
+static const char *landed(const DenArrival *a) { return den_lasts() ? den_lasts() : den_land_name(den_native(a->ai)); }
+
 static void news_draw(int x, int y, int t) {
 	const DenArrival *a = &den.arrival;
 	bool grass = t >= CROSS;
@@ -167,7 +171,7 @@ static void news_draw(int x, int y, int t) {
 	int u = x + WORDS_X;
 	look_caps(u, y + 8, grass ? "VIRUS DEN" : "BTLRCARD", LOOK_GOLD, LOOK_NAVY_LO);
 	look_text(u, y + 16, a->name, LOOK_TEXT, LOOK_NAVY_LO, TEXT_LEFT);
-	look_caps(u, y + 34, grass ? den_land_name(den_native(a->ai)) : count, LOOK_EDGE_HI, LOOK_NAVY_LO);
+	look_caps(u, y + 34, grass ? landed(a) : count, grass && den_lasts() ? LOOK_WEEK : LOOK_EDGE_HI, LOOK_NAVY_LO);
 	SDL_Rect r = { x + SHOW_X, y + SHOW_Y, VIEW, CAPSULE_SHOW_H - 2 * SHOW_Y };
 	if (!capsule_window(&r)) return;
 	portrait(a, r, t);
@@ -197,7 +201,7 @@ void den_arrival_frame(void) {
 	}
 	if (a->ai) return;
 	take_next(a);
-	int name = look_text_width(a->name), land = look_caps_width(den_land_name(den_native(a->ai))), w = look_caps_width("VIRUS DEN");
+	int name = look_text_width(a->name), land = look_caps_width(landed(a)), w = look_caps_width("VIRUS DEN");
 	w = WORDS_X + SDL_max(w, SDL_max(name, land)) + 9;
 	capsule_post(&(CapsuleNews){ .name = "virus", .w = SDL_min(w + (w & 1), CAPSULE_MOST), .h = CAPSULE_SHOW_H, .frames = CLOSE, .read = TOUCHDOWN,
 		.rim = LOOK_GREEN_HI, .draw = news_draw, .tick = news_tick, .done = news_done });

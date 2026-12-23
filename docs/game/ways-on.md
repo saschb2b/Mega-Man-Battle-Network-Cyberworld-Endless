@@ -212,8 +212,9 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
   and gold plate move together. The diamond beside a guardian is hollow
   with NEW until MegaMan knows the signal. Then it fills in and the PET
   names the guardian. A long name can use the PET's short area name.
-  Where there is room, the line below tells what the way offers. The
-  first layer's call drops out when all the ways share it. Two trips
+  Where there is room, the line below tells what the way offers. At
+  home that is [the area's game](field-games.md), or its first
+  layer's call where it has none. What all the ways share drops out. Two trips
   back with the same stops share one line below the rows.
 - **The shapes**, each a silhouette of its own and never a colour alone:
   a layer a square, the Undernet's a wedge down, a dark layer's a frame
@@ -263,7 +264,7 @@ for its kind; three rounds of review changed it ([The review](#the-review)).
 | A dark layer in its place ("Dark layer") | frame round a core | No shop/heal, gold | Liberation / Par bonus |
 | The Glitch layer in its place ("???", its letters breaking up) | torn square | No shop/heal or No shop, gold | Unstable signal |
 | [Crosstalk](crosstalk.md) over Wi-Fi in the endless net | three rising bars | No shop/heal, gold | 3 crossed signals |
-| An act's area | square | The guardian's diamond and his name, or NEW | Its first layer's call, where the ways differ in it |
+| An act's area | square | The guardian's diamond and his name, or NEW | [Its game](field-games.md) (Lookouts, Fresh veggies, Firestorm), or its first layer's call, where the ways differ in it |
 | A special route | plus | as an act's area | nothing: three rows leave no second line |
 | The dark way, sealed ("Sealed") | barred frame | Clear Secret Area | no A takes it |
 | A dark layer's route left unfound ("???") | a frame's corners | Signal lost | no A takes it |

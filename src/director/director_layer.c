@@ -1,6 +1,6 @@
 /* Layers made and entered: the area a layer is drawn in and its host map,
  * its song, its flags, the run's start in the town and the layer's start,
- * the label the map shows and the next random battle's roll. */
+ * and the next random battle's roll. */
 #include "director_layer.h"
 
 #include <stdio.h>
@@ -54,89 +54,12 @@ int director_debug_area = -1;
  * region on entering it. */
 void begin_area(bool new_act) {
 	D.area_card = true;
+	D.dive_card = false;
 	D.arrived = 0;
 	if (!new_act) return;
 	D.act_viruses = run.viruses_deleted;
 	D.act_frames = 0;
 	D.act_resumed = false;
-}
-
-/* The label the game keeps at the map's bottom right: its own name for the
- * original map ("AquarumComp3") gave way to where the run is. The game's
- * label routine is pointed at an archive of ours whose every name is it. */
-#define LABEL_AT    FREE_LABEL
-#define LABEL_SIZE  0x1000
-#define PET_LABEL_AT FREE_PET_LABEL          /* the PET's PLACE: the area and the layer (docs/engine/emulation/) */
-
-#define LABEL_LETTERS 12
-
-/* The archive holds more than names: the PET prints its HP, zenny and
- * BugFrags by scripts 0xF0-0xF2, and others are placeholders. A copy of the
- * player's own archive is written with only its twelve-letter names pointed
- * at the label. */
-static int label_archive(const char *label, uint8_t *out, int max) {
-	uint32_t src = rom_u32(BN6_MAP_NAMES_PTR - 0x08000000u) - 0x08000000u;
-	if (src + 2 > ROM_SIZE) return 0;
-	int n = rom_u16(src) / 2, end = 0;
-	if (n <= 0 || n > 512) return 0;
-	for (int k = 0; k < n; ++k) {
-		int o = rom_u16(src + 2 * (uint32_t)k), j = o;
-		while (src + (uint32_t)j < ROM_SIZE && R.data[src + (uint32_t)j] != 0xE6) ++j;
-		if (j + 1 > end) end = j + 1;
-	}
-	if (end + 2 * LABEL_LETTERS + 1 > max) return 0;
-	memcpy(out, R.data + src, (size_t)end);
-	char padded[20];
-	snprintf(padded, sizeof padded, "%*.*s", LABEL_LETTERS, LABEL_LETTERS, label);
-	int len = end + ta_encode(padded, out + end, 2 * LABEL_LETTERS);
-	out[len++] = 0xE6;
-	for (int k = 0; k < n; ++k) {
-		const uint8_t *s = R.data + src + rom_u16(src + 2 * (uint32_t)k);
-		int letters = 0;
-		while (*s < 0xE5 && letters <= LABEL_LETTERS) { s += rom_code_len(s, 2); ++letters; }
-		if (*s != 0xE6 || letters != LABEL_LETTERS) continue;
-		out[2 * k] = (uint8_t)end;
-		out[2 * k + 1] = (uint8_t)(end >> 8);
-	}
-	return len;
-}
-
-void map_label(void) {
-	char name[16];
-	if (D.town) snprintf(name, sizeof name, "%s", home_place_name());
-	else if (run.side_kind == LAYER_UNDERNET) snprintf(name, sizeof name, "Undernet");
-	else if (run.side_kind == LAYER_SECRET) snprintf(name, sizeof name, "Secret Area");
-	else if (run.side_kind == LAYER_CROSSTALK) snprintf(name, sizeof name, "Crosstalk");
-	else if (run.side_kind == LAYER_GLITCH) snprintf(name, sizeof name, "Layer %d?", run.depth);
-	else if (run.side_kind == LAYER_BACK) snprintf(name, sizeof name, "%s", guardian_area_short(run.biome));
-	else if (run.biome == BIOME_NEST) snprintf(name, sizeof name, "Cybeast Nest");
-	else snprintf(name, sizeof name, "Layer %d", run.depth);
-	/* the PET's PLACE says where, beside the layer ("ACDC HP 8"): a
-	 * label of its own, the map's entry keeping "Layer 8" */
-	char place[16];
-	if (D.town || run.side_kind != LAYER_NORMAL || run.biome == BIOME_NEST) snprintf(place, sizeof place, "%s", name);
-	else snprintf(place, sizeof place, "%s %d", guardian_area_short(run.biome), run.depth);
-	director_map_label(home_in_hp() || home_in_den() || home_in_cafe() ? home_hp_label() : name, place);
-}
-
-void director_map_label(const char *name, const char *place) {
-	static char last[16], last_place[16];
-	if (!strcmp(name, last) && !strcmp(place, last_place) && emu_read32(BN6_MAP_NAMES_PTR) == LABEL_AT &&
-		emu_read32(BN6_PET_MAP_NAMES_PTR) == PET_LABEL_AT) return;
-	snprintf(last, sizeof last, "%s", name);
-	snprintf(last_place, sizeof last_place, "%s", place);
-	/* (right-aligned with spaces: the game pads its own with underscores,
-	 * which show) */
-	static uint8_t a[LABEL_SIZE];
-	int len = label_archive(name, a, sizeof a);
-	if (!len) return;
-	emu_write(LABEL_AT, a, (size_t)len);
-	emu_write32(BN6_MAP_NAMES_PTR, LABEL_AT);
-	int plen = label_archive(place, a, sizeof a);
-	if (plen) {
-		emu_write(PET_LABEL_AT, a, (size_t)plen);
-		emu_write32(BN6_PET_MAP_NAMES_PTR, PET_LABEL_AT);
-	} else emu_write32(BN6_PET_MAP_NAMES_PTR, LABEL_AT);
 }
 
 /* A Navi on the net has named the act's guardian this session: the first
@@ -345,7 +268,7 @@ static void layer_flags_clear(void) {
 		LAYER_OFFICIAL_FLAG, LAYER_DUEL_CALLED_FLAG, LAYER_PCODE_FLAG, LAYER_NUMBER_SEALED_FLAG, LAYER_DARK_TAKEN_FLAG, LAYER_SERVER_WON_FLAG,
 		LAYER_SERVER_TAKEN_FLAG, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, LAYER_TOURNEY_IN_FLAG, LAYER_TOURNEY_WON_FLAG,
 		LAYER_TOURNEY_LOST_FLAG, LAYER_RELAY_IN_FLAG, LAYER_RELAY_WON_FLAG, LAYER_RELAY_LOST_FLAG, LAYER_RELAY_TAKEN_FLAG,
-		LAYER_RESCUE_WON_FLAG, LAYER_RESCUE_PAID_FLAG };
+		LAYER_RESCUE_WON_FLAG, LAYER_RESCUE_PAID_FLAG, LAYER_VOICE_FACE_FLAG };
 	for (unsigned k = 0; k < sizeof flags / sizeof *flags; ++k) flag_clear(flags[k]);
 	for (int k = 0; k < LAYER_DUTY_FLAGS; ++k) flag_clear(LAYER_DUTY_FLAG + k);
 	for (int f = LAYER_TOLD_BASE; f <= LAYER_TOLD_FLAME; ++f) flag_clear(f);
@@ -429,8 +352,9 @@ static void prepare_layer_objects(void) {
 	if (D.layer_act && flag_get(LAYER_DEALER_TOLD_FLAG) && layer_objs_dealer_named) D.dealer_act = D.layer_act;
 	D.layer_act = run.side_kind == LAYER_NORMAL ? (run.depth - 1) / 3 + 1 : 0;
 	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
-	navicust_set_spins(meta_spins());   /* (the draft fits what turns) */
+	drafts_sync();   /* (the draft fits what turns, and what is compressed) */
 	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
+	floor_sync();   /* (... and what the next area's floors ask for) */
 	navicust_set_lures(!dive_battles());   /* (... and an element's lure where a layer's battles are the run's own) */
 	D.duel_call_due = false;
 	for (int i = 0; i < layer.nobj; ++i)

@@ -131,6 +131,8 @@ const char *mom_mind(const MomKnows *m, int k) {
 
 static const char four_plates[] = "@O There you are,Lan! It's steak!|@D I made it home for dinner!|@D ...It is dinner,right?|@O It's dinner,honey.|"
 	"@L Who's the fourth plate for?|@O For MegaMan,of course.|@M ...Thanks,Mom.";
+static const char five_plates[] = "@O There you are,Lan! It's steak!|@D I made it home for dinner!|@L ...Five plates?|@O Your father said BOTH of them.|"
+	"@M He's still up at the lab,Mom...|@O Then your father can carry it up there.|@D ...Yes,dear.";
 static const char *const dinner_lines[] = {
 	"@L Dad!? What happened?|@D Nothing! I just came home!|@O I put it on the calendar.",
 	"@L Dad! You're home!|@D I was in the neighborhood.|@L You LIVE here!",
@@ -144,6 +146,7 @@ static const char *const husband_lines[] = {
 	"@D My PET's right here,just in case.|@O Not at the table.|@D ...Yes,dear." };
 
 const char *mom_dinner_words(const MomKnows *m, bool first) {
+	if (m->five) return five_plates;
 	if (first) return four_plates;
 	return m->december ? cake_dinner : dinner_lines[m->runs % (int)(sizeof dinner_lines / sizeof *dinner_lines)];
 }

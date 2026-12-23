@@ -1,9 +1,9 @@
 ---
 type: Design
 title: "Games for a layer's floor"
-description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts as built, the others as refined and what was cut."
+description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen and Robot Control's firestorm as built, the trick each Link Navi's Cross adds, the others as refined and what was cut."
 tags: [game, design, events, world, story]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:33:31Z }
 sources:
   - id: brief
     resource: "Owner's request of 23 December 2026 for enrichments, mechanics, stories, chains or lore around the doodads the three ROMs still hold, and the go on the proposals the same day"
@@ -20,6 +20,9 @@ sources:
   - id: census
     resource: "build/host/cyberworld --headless --atlas games:games:60, 23 December 2026"
     title: "480 layers of the Undernet built, their lookouts counted"
+  - id: fire
+    resource: "build/host/cyberworld --headless --net-biome 11 --atlas games:games:300, and the autopilot through the same 20 layers with the game and without, 23 December 2026"
+    title: "600 layers of Robot Control built, their cubes counted, and the battles there"
 ---
 
 # Games for a layer's floor
@@ -47,15 +50,15 @@ who picks Sky over Green at the fork picks the dark over the vegetables.
 | Area | What you do there | Whose it is in BN6 | In a run |
 | --- | --- | --- | --- |
 | Undernet, and every fork's Undernet | Get past the lookouts, or don't | EraseMan's class | **Built** |
-| Green | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | Next |
-| Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | Next |
+| Green and its homepage | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | **Built** |
+| Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | **Built** |
 | Sky | Dodge Navis on their rounds, in the light and then without it | ElecMan's class | Next |
 | Aquarium | Bring a lost Mr. Prog past the sharks | Aquarium Comp | Refined |
 | Mr. Weather | Rain, and seven colours to collect on the way | Mr. Weather Comp | Refined |
 | Central and Seaside from the second cycle on | Clear the spirits the beast left, with five strikes | The last chapter | Refined |
 | Judge Tree | Never step back | Judge Tree Comp | Refined, last |
 | The first cycle's Central and Seaside | Nothing. Theirs [didn't hold](#what-i-cut) | HeatMan's class | |
-| CopyBot, homepages, the Graveyard | Nothing. BN6 plays none there | | |
+| CopyBot, the other homepages, the Graveyard | Nothing. BN6 plays none there | | |
 
 An act dressed as an older net's area keeps the game of the BN6 area it
 stands in for. BN5's Undernet has its lookouts, in BN5's own HeelNavis.
@@ -74,7 +77,11 @@ What all of them keep to:
 - **No lock, no gathering, no currency.** [Eight kinds of lock](core-loop.md#what-has-grown-that-should-not-have)
   are enough. You can always walk past.
 - **The ROUTE screen says it.** The Undernet's row reads
-  "Lookouts,better data".
+  "Lookouts,better data". Green and Robot Control have no room left in
+  theirs, so MegaMan has it on his nose or under his feet:
+  "Sniff,sniff... Fresh veggies!?", "Ouch! This pad's hot,Lan!" At home,
+  where a way is a whole act, the line under its name is the game:
+  "Lookouts", "Fresh veggies", "Firestorm".
 - **One switch**, Area games among [the extras](meta/extras.md).
 
 None on [the week's dive](../online/shared-dive.md). A crew shares its
@@ -141,19 +148,112 @@ One thing had to change in BN6's code. Its class deletes a lookout with
 A. MegaMan could run straight through one and nothing happened. Now any
 touch counts ([the record](../rom/field-games.md)).
 
+## Green's kitchen
+
+**The Recovery Mr. Prog has no patch here.** He has vegetables. "NO
+PATCHES HERE! JUST FRESH VEGGIES!" Two of them stand a few steps from
+him, and A in front of one starts BN6's own game: six keys on a band, and
+a clock. MegaMan eats what he cut, on the spot.
+
+A patch gives half his HP to anybody who asks for it. This gives what you
+can cut.
+
+- **Five grams a key, ten more for all six in time.** A whole one is
+  forty grams and a third of MegaMan's max HP. Two clean cuts give him
+  more than the patch did, one gives him less, and a vegetable that
+  spoils is worth nothing.
+- **The keys get harder where the run does.** A cabbage on an act's first
+  layer, arrows alone, five seconds. A carrot on its second, A and B with
+  them, four seconds. From the second cycle on it's a radish, L and R
+  too, in three. BN6's three floors in BN6's order.
+- **It waits for you.** At full HP MegaMan leaves it standing ("I'm
+  full,Lan! Let's save it."), and what's cut stays cut, through a battle
+  and a CONTINUE.
+- **You can walk past**, take one, or take both. A cut lasts about eleven
+  seconds with BN6's own scene round it.
+- **His patch comes back** with the Heals helper on, which promises one
+  as often as asked, and while a request's vow forbids it.
+
+A run meets it on every Green act's second layer, where the patch always
+was, and on a first one whenever a Recovery Mr. Prog stands there. Not
+before the guardian. His patch there is the full bar and the fight is
+measured for it. From the third cycle on
+[he isn't sure to be there](progression/structure.md#later-cycles), so neither are
+they.
+
+Over 60 runs, 26 of 38 layers of Green and its homepage had a Mr. Prog,
+and all 26 their two vegetables. `src/net/net_kitchen.c` walks out from
+him and takes the nearest panels with room beside them for MegaMan, eight
+steps at most, or 24 where his platform is full. They stand two panels
+from everybody, or an A meant for a cabbage starts a chat. What's cut
+stands in BN6's event flags and the grams in its RAM, both in the run's
+save. The scene round the game is ours (`src/layer/kitchen.c`), so
+nothing of the class' story runs.
+
+On one layer A did nothing at all. BN6 has 32 places for bodies that can
+be touched, fifteen Navis take thirty of them, and the vegetables come
+last. The Undernet's lookouts had the same hole. On a crowded layer
+MegaMan walked straight through them. Now only what stands near him
+takes a place ([the record](../rom/field-games.md),
+`src/emu/map_bodies.h`).
+
+## Behind the cube
+
+**Robot Control burns.** MegaMan comes up to a steel cube, the floor goes
+red and embers fly in from one side. The fire comes from there. "Quick!
+Behind that steel cube!"
+
+It comes in rows, over the whole floor. The cube stops what hits it, and
+the panel behind it is the one place on the layer that stays cool.
+
+- **The cube sets it off.** A storm starts when MegaMan is within four
+  steps of that panel, so there's always a cube to run to and time to
+  get there. One storm a cube. After it the cube is furniture.
+- **The embers are the whole puzzle.** They fly the way the fire will.
+  The seed picks the side, and it's another one at the next cube.
+- **Two and a half seconds** on an act's first layer, two on its second,
+  one and a half from the second cycle on. With the fire and the floor
+  cooling down a storm takes 4.7, 4.2 or 3.7 seconds.
+- **One cube on a first layer, up to three on a second.**
+- **One flame and it's over.** It takes a twentieth of max HP and never
+  the last one. Reading it wrong is quick.
+- **It stands in for battles.** Nothing attacks during a storm, and the
+  walk to the next battle begins anew after it. The layer still owes
+  [the one every layer owes](progression/structure.md#the-battle-floor-26-october-2026).
+- **It never hits a MegaMan who can't move.** A chat holds the fire. A
+  shop or a battle ends the storm. A raised floor is above it.
+
+Does it really replace something? The autopilot walked straight to the
+exit of the same twenty layers with the game and without. Second layers
+had 1.00 battles with it and 1.30 without, first layers 1.05 and 1.20.
+
+### Where they stand
+
+Over 300 runs, second layers had three cubes 177 times, two 70 times and
+one 53 times. Robot Control is small platforms on thin bridges, and the
+rest have no room for more. None of the 600 layers was left without one.
+
+A cube stands off the way with its cool panel three steps from it at
+most, and beside nothing it could hide. Two cool panels are nine steps
+apart or more. They have to be. On an early build two cubes stood close
+together, only the first ever counted, and MegaMan walked past the other
+as if it were painted on.
+
+### The rules under it
+
+`src/net/net_firestorm.c` finds the places from the layer's seed. From
+there it is BN6's own storm, its cubes, flames and red floor, fed with
+our places (`src/layer/firestorm.c`). An act dressed as one of BN4's
+comps stands on another of BN6's maps and burns all the same.
+
+Two things didn't survive the move. BN6 calls MegaMan hit when any flame
+is on the screen, unless he stands on a trigger its maps have behind
+their cubes. Our floors have none, so the engine looks where the flames
+are and where he is. And BN6's embers lie in the tile layer that holds
+the upper half of our floors, so the engine draws the same sparks over
+the frame (`src/director/embers_draw.c`, [the record](../rom/field-games.md)).
+
 ## The next ones
-
-### Behind the cube (Robot Control)
-
-The floor goes red. Embers drift in from one side. That is the side the
-fire comes from, and you have a second and a half. Every platform where
-it can start has a steel cube on it. Get behind it.
-
-BN6's own storm runs there from its own tables, and the run's layer
-already stands on its map. A storm takes about ten seconds of a layer
-and nobody fights during it. One on an act's first layer, two or three
-on its second. A hit costs a twentieth of MegaMan's HP. The direction
-is new each time, so the cube is an answer and not a parking spot.
 
 ### Lights out (Sky)
 
@@ -171,15 +271,6 @@ the way itself.
 BN6 writes a round as a short list, walk this far, wait, start over, so
 one can follow any floor. This is the game that could be only slow. It
 gets played before it stays.
-
-### Six keys (Green)
-
-A carrot, a radish or a cabbage stands in a field off the way. A starts
-it: six keys on a band, four seconds, five grams a key, ten more for all
-six in time. It heals by the gram, on the spot. Nothing to carry.
-
-BN6's game as it is. The amount has to stay below what
-[a dealer's heal](economy/subchips.md) buys, or nobody pays for one.
 
 ### Bring one back (Aquarium)
 
@@ -230,17 +321,35 @@ MegaMan wears their Crosses, and [the obstacles](../world/level-design/link-navi
 already ask which ones he has. **So the floor asks too.** Everybody can
 play every game. Having the Cross adds a trick.
 
-| Cross | The trick |
-| --- | --- |
-| EraseCross | A beside a lookout deletes him. No shout, no battle, no pay |
-| ElecCross | His light never shrinks |
-| SlashCross | Longer on the clock |
-| HeatCross | Walks through the fire |
-| ChargeCross | The train's engine glows in half the time |
+| The game | Gregar's | Falzar's | The trick |
+| --- | --- | --- | --- |
+| Lookouts | EraseCross | DustCross | A beside one deletes him. No shout, no battle, no pay |
+| Vegetables | SlashCross | TomahawkCross | Half as long again on the clock |
+| Firestorm | HeatCross | SpoutCross | Walks through the fire |
+| The dark | ElecCross | | His light never shrinks. With Sky |
+| The train | ChargeCross | | The engine glows in half the time. With the train |
 
 Now the guardian you picked at a fork changes what you can do on the
 next floors. No path needs one. A Soul run gets the floors without the
-tricks, as it gets the obstacles. Built once three areas have their game.
+tricks, as it gets the obstacles.
+
+A trick is one more thing to choose and takes nothing away. With
+EraseCross you can still walk into a lookout and have the battle, a
+column of his ground and its pay. A HeatCross can still wait behind the
+cube.
+
+You hear about it where it counts. At the pad: "This pad's hot!
+HeatCross time!" Among the lookouts: "Then get me close and hit A,Lan!"
+From the cook: "OH! SLASHCROSS! TAKE YOUR TIME,CHEF!"
+
+Falzar's Navis come from the other cartridge, which isn't in the
+project. Here each stands beside the one who does the same work: an axe
+chops too, water is the end of a fire, and somebody has to take out the
+trash.
+
+`src/layer/cross_tricks.c` is the table, by the Crosses the run holds
+right now, spares on the Forms screen among them. A lookout deleted this
+way goes in BN6's own bursts.
 
 ## The train
 
@@ -321,10 +430,16 @@ ended on:
    crossed without one. **Built.**
 2. The haunted net and the other areas' games. Yes, by area.
 3. The train. A way on, after the areas.
-4. A Cross as its Navi's class. Yes, a trick and never a key.
+4. A Cross as its Navi's class. Yes, a trick and never a key. **Built**
+   for the three areas that have their game.
 5. What follows you, for the rest of a cycle. With the haunted net.
 6. The mirror. After the areas. What its fight pays is still open.
 7. The two babies. Cut by the owner's own measure, above.
 
 Mine, to be told no to: SneakRun hides MegaMan from the lookouts. The
-week's dive has none of these games.
+week's dive has none of these games. Green's vegetables stand in for the
+Recovery Mr. Prog's patch, a third of max HP each, and its homepage has
+them too. The storm's three warnings, a twentieth of max HP for a burn,
+and a cube that is always the answer. Home's ROUTE rows name each area's
+game, and leave out what every way there has. Falzar's Crosses share
+the tricks of Gregar's.

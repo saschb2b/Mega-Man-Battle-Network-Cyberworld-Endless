@@ -3,7 +3,8 @@
  * Tree's law, and the classes of ChargeMan, ElecMan, EraseMan and SlashMan
  * (docs/rom/field-games.md). Each is a call in a map's enter script, a call
  * its continuous script makes every frame, and map objects of its own.
- * EraseMan's lookouts stand on a run's layers (src/layer/lookouts.c);
+ * EraseMan's lookouts, SlashMan's vegetables and Robot Control's fire are
+ * on a run's layers (src/layer/lookouts.c, kitchen.c, firestorm.c);
  * docs/game/field-games.md says what the others are for and
  * docs/multirom/doodads.md what else stands unused. A routine is written
  * as the map scripts hold it, its Thumb bit set. */
@@ -14,12 +15,22 @@
 #define BN6_MS_CALL           0x25        /* map script: a routine (u32) called with a word (u32) */
 #define BN6_MS_CUTSCENE       0x26        /* map script: a cutscene (u32) started with a word (u32) */
 #define BN6_MS_SET_FLAG       0x1F        /* map script: 0xFF, an event flag (u16) set */
+#define BN6_MS_CLEAR_FLAG     0x20        /* map script: 0xFF, an event flag (u16) cleared */
+#define BN6_MS_UNLESS_FLAG    0x05        /* map script: 0xFF, an event flag (u16) that is clear: on from there (u32) */
 /* ... and a cutscene's, for a scene of ours in one's place (bn6f cutscene_script.inc) */
 #define BN6_CS_END            0x00        /* cutscene: over */
 #define BN6_CS_PAUSE          0x02        /* cutscene: 0xFF, frames (u8) */
+#define BN6_CS_BOX_SHUT       0x04        /* cutscene: 0x80, held until the chat box is shut */
+#define BN6_CS_FADED          0x07        /* cutscene: held until the fade is done */
+#define BN6_CS_IF_FLAG        0x17        /* cutscene: 0xFF, an event flag (u16) that is set: on from there (u32) */
+#define BN6_CS_FADE           0x27        /* cutscene: 0xFF, the fade (0x0C to black, 0x08 from it), its speed */
 #define BN6_CS_SET_FLAG       0x29        /* cutscene: 0xFF, an event flag (u16) set */
 #define BN6_CS_CLEAR_FLAG     0x2A        /* cutscene: 0xFF, an event flag (u16) cleared */
-#define BN6_CS_PLAYER         0x3F        /* cutscene: MegaMan held (0) or let go (4) */
+#define BN6_CS_SAY            0x3A        /* cutscene: 0xFF, a script (u8) of its text archive in the chat box */
+#define BN6_CS_TEXTS          0x3E        /* cutscene: its text archive (u32) */
+#define BN6_CS_PLAYER         0x3F        /* cutscene: MegaMan held (0) or let go (4), through the walls (0x1C) or not (0x18) */
+#define BN6_CS_THINGS         0x49        /* cutscene: 0x40, the map objects its own calls stood are freed (BN6_GAZE_BLINK's burst, and the lookout with it) */
+#define BN6_CS_OBJECTS        0x4A        /* cutscene: the map's NPCs away (5) or stood anew (3) */
 #define BN6_CS_CALL           0x4B        /* cutscene: a routine (u32) called each frame until it returns 0 */
 #define BN6_CS_SOUND          0x4D        /* cutscene: a sound (u16) */
 
@@ -104,10 +115,35 @@
 #define BN6_FLAG_GAZE_DONE    0x0D04      /* set, the enter call leaves the first map alone */
 #define BN6_FLAG_GAZE_BATTLE  0x0D06      /* set by BN6's own scene: the enter call settles the battle it started */
 
-/* SlashMan's class: a vegetable cut by the keys on the band, before the time is up */
+/* SlashMan's class: a vegetable cut by the keys on the band, before the
+ * time is up. Its maps are three, and with a map comes the vegetable, the
+ * keys and the clock: 8C:10 the cabbage, UP to LEFT and 5 seconds, 92:0 the
+ * carrot, A and B with them and 4, 92:1 the radish, L and R too and 3. */
 #define BN6_COOK_ENTER        0x08144415u /* BN6_MS_CALL in the enter scripts of Green Area 1 and 2 and of the comp 8C:10 */
-#define BN6_COOK_PLACES       0x0814433Cu /* a pointer a map (8C:10, 92:0, 92:1) to its vegetables (list 7's 0x5B), 8 bytes each, FF ends: 3, 4 and 5 */
+#define BN6_COOK_MAPS         0x081444D8u /* its three maps, a halfword each (the group, the number << 8), 0 ends: another map's here makes that map one */
+#define BN6_COOK_PLACES       0x0814433Cu /* a pointer a map to its vegetables (list 7's BN6_COOK_SPRITE), 8 bytes each: its place in the list, */
+                                          /* ... the side MegaMan cuts it from (1 the panel at world +x of it, 3 +y, 5 -x, 7 -y), s16 x, y, z; FF and how many there are end it */
+#define BN6_COOK_GOALS        0x08144704u /* the grams a map asks for, a word each: 80, 120, 160 */
 #define BN6_COOK_TIMES        0x08144354u /* a pointer a map to three counts of frames (u32): what the clock starts from, then two under it */
+#define BN6_COOK_EXITS        0x0814462Cu /* a pointer a map to the ways out the enter call shuts, 8 bytes each, a 0 byte ends */
+#define BN6_COOK_AFRESH       0x0814444Au /* the enter call's bl to the grams and vegetables begun afresh, as MegaMan comes from another map */
+#define BN6_COOK_SCENE_AT     0x080A99CCu /* the scene an A in front of one starts, as the handler (0x15) names it (BN6's 0x0808CFC0) */
+#define BN6_COOK_GAME         0x0808D15Du /* the scene's call (BN6_CS_CALL) that plays the game through: script 0 of its text archive before the clock starts, 10 to 12 and 15 after */
+#define BN6_COOK_STATE        0x02001010u /* the map's own game and its HUD, 0x48 bytes (0x08003A64 starts one): 1 while it runs, which one, */
+#define BN6_COOK_STATE_BYTES  0x48        /* ... 1 kept over a map's change, 1 as its HUD is to be drawn anew; the rest its own */
+#define BN6_COOK_KIND         0x02001011u /* which one of them runs: the vegetables' BN6_COOK_HUD, the light's 3 */
+#define BN6_COOK_HUD          1           /* the grams of the goal in the top right corner (0x081447E2; none once BN6_FLAG_COOK_DONE is set) */
+#define BN6_COOK_CLOCK        0x02001020u /* u32: frames left of the one being cut */
+#define BN6_COOK_GAUGE        0x081207A6u /* the HUD's object's bl to the map's place, which picks the goal it shows, 80, 120 or 160 g (its icon comes from another) */
+#define BN6_COOK_GRAMS        0x02001024u /* u32: grams cut on the map so far, 5 a key and 10 for all six in time */
+#define BN6_COOK_KEYS         0x02001028u /* the six keys asked, a byte each: 0 A, 1 B, 2 L, 3 R, 4 UP, 5 RIGHT, 6 DOWN, 7 LEFT */
+#define BN6_COOK_CUT          0x02001038u /* ... and pressed so far, 0xFF none yet */
+#define BN6_COOK_SPRITE       0x5B        /* list 7's: the three vegetables, four stages of going bad each */
+#define BN6_COOK_PIECES       0x61        /* ... what flies off one at a cut, two animations a vegetable */
+#define BN6_COOK_5G           0x6D        /* ... the grams over it, 1g and 5g: compressed as the others are, so the map loads all three */
+#define BN6_COOK_RING         8           /* its body's radius on the map (the handler's literal at 0x080A9988) */
+#define BN6_FLAG_COOK_DONE    0x0995      /* + the map's place: its grams are in, the enter call leaves it alone */
+#define BN6_FLAG_COOK_GONE    0x0998      /* + 16 a map's place + the vegetable's: cut, or gone bad */
 
 /* HeatMan's class: Kettles that stand on the floor, each an NPC who asks */
 #define BN6_KETTLE_SPRITE     0x4C        /* list 7's, compressed: a Kettle on its flame, animation 3 */
@@ -115,13 +151,46 @@
 #define BN6_FLAG_KETTLE_ASKED 0x063B      /* set by the Yes, the map's continuous script starts the battle */
 #define BN6_FLAG_KETTLE_WON   0x0659      /* set by the win: he stands no more */
 
-/* Robot Control Comp's firestorm: the floor reddens, embers show the side, rows of fire cross it */
+/* Robot Control Comp's firestorm: the floor reddens, embers fly the way the
+ * fire will, five rows of flames cross the floor from that side, round
+ * where MegaMan stood, and stop at a steel cube. Its tables go by the
+ * map's number in group 0x80, 0 to 2. */
 #define BN6_STORM_ENTER       0x08084CFDu /* BN6_MS_CALL in a floor's enter script: its steel cubes (handler 4) */
+#define BN6_STORM_CUBES       0x08084D0Cu /* ... its instruction with how many a floor has: movs r6, #0xb */
 #define BN6_STORM_RESUME      0x08084E85u /* ... on the way back into one mid-storm */
 #define BN6_STORM_CHECK       0x08084D2Du /* ... in its continuous script: a storm begins on a trigger tile, once each */
-#define BN6_STORM_COURSE      0x08084EB1u /* ... its course while BN6_FLAG_STORM stands */
-#define BN6_STORM_STATE       0x02013960u /* its state, kept over a battle at 0x02000AC0 */
+#define BN6_STORM_COURSE      0x08084EB1u /* ... its course while BN6_FLAG_STORM stands; it waits while a scene or a box runs */
+#define BN6_STORM_BURNT       0x08084DC4u /* cutscene, the continuous script's while BN6_FLAG_STORM_HIT stands: his head on fire, his HP, the storm's end */
+#define BN6_STORM_BURN_MOST   0x08085374u /* ... its two instructions with the HP it takes: cmp r0, #0xa, MegaMan left with 1 at so many or less, */
+#define BN6_STORM_BURN        0x0808537Cu /* ... and movs r2, #0xa */
+#define BN6_STORM_COOLS_FLOOR 0x08085138u /* the colours the floor is given as a storm ends (u32), a pulse with no end; */
+#define BN6_STORM_COOLS_REST  0x0808513Cu /* ... and the sprites */
+#define BN6_STORM_FADES_FLOOR 0x081429ECu /* the same back to their own and over, the floor's */
+#define BN6_STORM_FADES_REST  0x08142A24u /* ... and the sprites' */
+#define BN6_STORM_CUBE_PLACES 0x080A69C4u /* a pointer a number to its cubes' places, s16 x and y: a cube's middle is 8 less and 8 more */
+#define BN6_STORM_STOP_PLACES 0x080A6BF4u /* ... the same for what stops a flame, 8 less and 8 more against its object: 12 along and 32 across, 24 where it flies to -y, */
+#define BN6_STORM_STOP_COUNTS 0x080A6C00u /* ... and how many, a byte a number: two at the least, 1 is a flame that waits */
+#define BN6_STORM_TOUCH       0x080A6C24u /* a flame's test of MegaMan, r5 its object: any flame has him, off the floor trigger 0xC0 + the storm's way */
+#define BN6_STORM_FLAME       5           /* the map-object handler of a flame: +5 it is on the screen, +0xC and +0x10 x and y (16.16), 16 less and 16 more than its middle */
+#define BN6_STORM_CUBE_SPRITE 0x0C        /* list 7's, compressed as the flame's is */
+#define BN6_STORM_FIRE_SPRITE 0x0B
+#define BN6_STORM_STATE       0x02013960u /* its state, kept over a battle at 0x02000AC0: +0 its part, 1 the embers, 2 and 3 the fire, 4 and 5 the end; */
+#define BN6_STORM_STATE_BYTES 0x20
+#define BN6_STORM_WAY         0x02013965u /* ... the way it flies (0 world +x, 1 +y, 2 -x, 3 -y), */
+#define BN6_STORM_WARNS       0x0201396Bu /* ... the frames of embers before the fire, */
+#define BN6_STORM_COOLING     0x02013972u /* ... those left of the end, */
+#define BN6_STORM_LEFT        0x02013974u /* ... those left of the part it is in (u16), */
+#define BN6_STORM_WARNING     0x02013976u /* ... and those left before the fire (u16) */
 #define BN6_FLAG_STORM        0x04E9      /* a storm is on */
+#define BN6_FLAG_STORM_HIT    0x04EA      /* a flame has MegaMan */
+#define BN6_FLAG_STORM_OVER   0x04EB      /* it ends now */
+#define BN6_FLAG_STORM_DONE   0x04F2      /* + a trigger of the second floor's nine: its storm has been */
+/* ... its embers, over the floor's second tile layer (BG2, the net's own on a layer): */
+#define BN6_EMBERS_FRAME      0x0804CE1Cu /* the map effect's routine, push first, */
+#define BN6_EMBERS_END        0x0804CE38u /* ... and its end's */
+#define BN6_EMBERS_COLOURS    0x086998C8u /* its 16 colours, */
+#define BN6_EMBERS_TILES      0x086998E8u /* ... six 4-bit tiles, the first empty, */
+#define BN6_EMBERS_LOOKS      0x0804CF78u /* ... and a pointer to each of its eight looks, ten frames each: 32 by 32 screen entries, tiles from 0x260 on */
 
 /* The Aquarium Comp's escort: a lost FishPrgm follows, sharks (handler 7) carry it off */
 #define BN6_ESCORT_ENTER      0x08087EB9u /* BN6_MS_CALL in a floor's enter script */
@@ -135,6 +204,7 @@
 /* What overlaps what on the map: everything that can be met adds itself each frame */
 #define BN6_OVERLAPS          0x020081D0u /* 0x14 bytes each, 0x20 at most: s16 x, y, z, u8 radius, height; +8 what it is, +0xC what it meets, */
 #define BN6_OVERLAPS_COUNT    0x0200AC18u /* ... +0x10 where the kinds it met are written (docs/rom/field-games.md has the kinds) */
+#define BN6_OVERLAPS_ADD      0x080037ACu /* adds one: r0-r2 its place (16.16), r3 radius and height << 8, r4-r6 the rest; dropped once 0x20 are in (src/emu/map_bodies.c) */
 
 /* A map object of BN6's own handlers: 0x08004724 their table, 0x2F of them */
 #define BN6_OW_HANDLERS       0x08004724u

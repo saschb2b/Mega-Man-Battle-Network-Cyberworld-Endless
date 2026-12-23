@@ -43,6 +43,7 @@
 #define BN6_TOOLKIT_NC_GRID    0x58        /* eToolkit +0x58: the NaviCust's board (BN6_NAVICUST_GRID) */
 #define BN6_NCP_PLACED_COLUMN  3           /* a placed program's entry (BN6_NAVICUST_PLACED, 8 bytes): +0 u16 its variant, its column, */
 #define BN6_NCP_PLACED_ROW     4           /* ... its row: its shape's seven by seven lands three left of and above them */
+#define BN6_NCP_PLACED_TURNS   5           /* ... its quarter turns, clockwise (bn6f sub_813B7A0) */
 #define BN6_NAVI_STAT_SET      0x0801379Eu /* a NaviStats byte set: r0 the Navi (0 MegaMan), r1 its offset, r2 the value (bn6f SetCurPETNaviStatsByte) */
 #define BN6_NAVI_STAT_GET      0x080137B6u /* ... read, into r0 */
 

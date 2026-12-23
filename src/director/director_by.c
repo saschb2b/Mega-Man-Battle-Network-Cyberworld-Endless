@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "area_game.h"
 #include "bn6_fields.h"
 #include "director.h"
 #include "director_dev.h"
@@ -20,14 +21,13 @@
  * (a trader of either kind as --talk tells them), its exit or return pad,
  * a Mystery Data by its colour (green, blue, purple, red) or by the key item
  * it holds (scrtdata, regup; rich: one that holds an HPMemory below
- * BN6's cap, director_hp_cap.c), a number after a kind or a colour for a
+ * BN6's cap, director_hp_cap.c; program: a NaviCust program), a number after a kind or a colour for a
  * later one ("npc2", "blue3"), or a set piece's (block: a lock;
  * teller: the Navi who knows its P-Code; hinter: the one who hints at an
  * invisible path; teleport: a pair's first pad; gap, lane, path: the
  * floor a Rush gap, an arrow lane or an invisible path leaves from;
- * arena: the guardian's way in, two panels short of it), or a lookout's
- * (lookout: him, from behind; watched: on the line he keeps);
- * false for none */
+ * arena: the guardian's way in, two panels short of it), or a piece of
+ * its area's game (by_game); false for none */
 static int by_along;   /* the way a piece leaves the panel (DIR_*), -1 none */
 static int by_from;    /* the side of it MegaMan is put on where he can be (DIR_*) */
 
@@ -47,16 +47,22 @@ static bool by_object(const char *name, int nth, int *x, int *y) {
 	return false;
 }
 
+static bool by_data(int k, int *x, int *y) {
+	const NetObj *o = &layer.obj[D.objs.md_obj[k]];
+	*x = (int)o->x; *y = (int)o->y;
+	return true;
+}
+
 /* ... the Mystery Data that holds a ScrtData, the layer's RegUp, or the
- * run's rare find of colours (ColrData): a key item's, kind 4 */
+ * run's rare find of colours (ColrData): a key item's, kind 4; or the
+ * Undernet's NaviCust program */
 static bool by_find(const char *name, int *x, int *y) {
 	for (int k = 0; k < D.objs.nmd; ++k) {
 		unsigned item = D.objs.md_find[k] >> 16 == 4 ? D.objs.md_find[k] & 0xFFFFu : 0;
 		bool regup = item >= SCRIPTS_REG_UP1 && item <= SCRIPTS_REG_UP1 + 2;
+		if (D.objs.md_find[k] >> 16 == MD_KIND_PROGRAM && !strcmp(name, "program")) return by_data(k, x, y);
 		const char *what = D.objs.md_rich[k][0] ? "rich" : item == SCRIPTS_SECRET_DATA ? "scrtdata" : item == SCRIPTS_COLOR_DATA ? "colrdata" : regup ? "regup" : "";
-		if (!*what || strcmp(name, what) != 0) continue;
-		*x = (int)layer.obj[D.objs.md_obj[k]].x; *y = (int)layer.obj[D.objs.md_obj[k]].y;
-		return true;
+		if (*what && !strcmp(name, what)) return by_data(k, x, y);
 	}
 	return false;
 }
@@ -85,16 +91,25 @@ static bool by_piece(const char *name, int *x, int *y) {
 	return false;
 }
 
-/* ... a lookout's: him, or the second panel of his line */
-static bool by_lookout(const char *name, int nth, int *x, int *y) {
-	bool line = !strcmp(name, "watched");
-	if ((!line && strcmp(name, "lookout") != 0) || layer.game.kind != GAME_LOOKOUTS || nth < 1 || nth > layer.game.n) return false;
+/* ... one of its area's game's (net_games.h): a lookout, from behind him,
+ * or the second panel of the line he keeps (watched); a vegetable, from
+ * the side it is cut from; a steel cube, from where its fire comes, or the
+ * panel behind it (lee) */
+static bool by_game(const char *name, int nth, int *x, int *y) {
+	static const struct { const char *name; int game, from; } pieces[] = {
+		{ "lookout", GAME_LOOKOUTS, 2 }, { "watched", GAME_LOOKOUTS, 2 }, { "vegetable", GAME_KITCHEN, 0 },
+		{ "cube", GAME_FIRESTORM, 2 }, { "lee", GAME_FIRESTORM, 2 },
+	};
+	size_t k = 0;
+	while (k < sizeof pieces / sizeof *pieces && strcmp(name, pieces[k].name) != 0) ++k;
+	if (k == sizeof pieces / sizeof *pieces || layer.game.kind != pieces[k].game || nth < 1 || nth > layer.game.n) return false;
 	const GameSpot *p = &layer.game.spot[nth - 1];
-	int far = !line ? 0 : p->reach[p->dir] > 1 ? 2 : 1;
+	bool lee = !strcmp(name, "lee"), line = lee || !strcmp(name, "watched");
+	int far = !line ? 0 : !lee && p->reach[p->dir] > 1 ? 2 : 1;
 	*x = p->x + dir_dx[p->dir] * far;
 	*y = p->y + dir_dy[p->dir] * far;
 	by_along = line ? p->dir : -1;
-	by_from = (p->dir + 2) % 4;
+	by_from = (p->dir + pieces[k].from) % 4;
 	return true;
 }
 
@@ -107,7 +122,7 @@ static bool by_panel(const char *word, int *x, int *y) {
 	name[len] = 0;
 	by_along = -1;
 	by_from = 0;
-	return by_object(name, nth, x, y) || by_find(name, x, y) || by_piece(name, x, y) || by_lookout(name, nth, x, y);
+	return by_object(name, nth, x, y) || by_find(name, x, y) || by_piece(name, x, y) || by_game(name, nth, x, y);
 }
 
 /* whether panel (x, y) is floor no object stands on */
@@ -151,6 +166,7 @@ static bool by_side(int x, int y, int k, int d, bool walked) {
 }
 
 int director_dev_facing(void) { return emu_read8(BN6_PLAYER_FACING) & 7; }
+int director_dev_asked(void) { return area_game_asks(); }
 
 bool director_dev_by(const char *name) {
 	int x, y, wx, wy;
@@ -158,7 +174,7 @@ bool director_dev_by(const char *name) {
 	/* (a pad is stepped on: MegaMan on it; the rest are talked to from the
 	 * nearest floor beside them he walks to, else any: a prize's island) */
 	static const char *const pads[] = { "exit", "return", "teleport", "gap", "lane", "path", "arena" };
-	bool pad = !strncmp(name, "watched", 7);
+	bool pad = !strncmp(name, "watched", 7) || !strncmp(name, "lee", 3);
 	for (unsigned i = 0; i < sizeof pads / sizeof *pads; ++i) pad |= !strcmp(name, pads[i]);
 	/* ("exitside": two panels off the pad, clear of its zone, not on it) */
 	char of[16];

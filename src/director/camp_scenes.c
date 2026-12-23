@@ -1,57 +1,20 @@
-/* The base camp's scenes (camp.h), a beat a line. */
+/* The base camp's scenes (camp.h), a beat a line: those up to the short
+ * net's end. The endless net's are camp_endless.c's. */
 #include "camp_stage.h"
 
 #include <stddef.h>
 
 #include "bn6_expression.h"
 #include "camp.h"
+#include "camp_places.h"
 #include "camp_words.h"
 #include "xpeople.h"
-
-/* The lab: the camera where the display fills the picture's upper left and
- * the globe stands in its bay, and the way out past the sofas. Facings: 1
- * +x, along the wall to the right; 3 +y, into the room; 5 -x, along the
- * wall to the left; 7 -y, to the wall. */
-enum { VIEW_X = 27, VIEW_Y = 7, AWAY_X = 60, AWAY_Y = 130 };
-/* the bay, the night in it, and SciLab's sign beside it, and a place at its
- * window; and his own corner */
-enum { BAY_X = 146, BAY_Y = -2, PANE_X = 88, PANE_Y = 46, CORNER_X = -98, CORNER_Y = -26 };
-enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7 };
-enum { TO_US = 4, ASIDE = 6 };   /* (the one who forms: BN6's Navis') */
-#define THE_VIEW { CB_PAN, VIEW_X, VIEW_Y, 0 }
-#define THE_PHONE  { CB_SOUND, BN6_SOUND_PHONE }, { CB_WAIT, 56 }
-
-/* His corner: he stands at his keyboard, whoever comes to him behind him,
- * the way out past the sofas' near end */
-enum { DESK_X = -121, DESK_Y = -49, BY_X = -109, BY_Y = -9, DOOR_X = -80, DOOR_Y = 166 };
-
-/* That night they stand where their work is: the man right at the display,
- * the woman with the clerk by the globe. Dr. Hikari runs from his desk
- * round the corner of the wall to a place behind them, and back. */
-enum { AT_IT_X = 24, AT_IT_Y = 12, KEYS_X = -20, KEYS_Y = 14, HIS_KEYS_X = 5, HIS_KEYS_Y = 14, GLOBE_X = 70, GLOBE_Y = 26, WITH_HIM_X = 58, WITH_HIM_Y = 42,
-	NEAR_X = 28, NEAR_Y = 44, BEHIND_X = 2, BEHIND_Y = 36, ROUND_X = -97, ROUND_Y = 13, FELL_X = -46, FELL_Y = 26,
-	HALFWAY = -50, PACE_FROM = 12, PACE_TO = 64, PACE_HALT = 48, PACE_Y = 40, PAST_HIM_Y = 28 };
-#define TO_DISPLAY { CB_RUN, DAD, ROUND_X, ROUND_Y }, { CB_ON, DAD, BEHIND_X, BEHIND_Y }, { CB_SOUND, BN6_SOUND_STEPS }, { CB_FOLLOW, DAD }
-#define TO_DESK    { CB_RUN, DAD, ROUND_X, ROUND_Y }, { CB_ON, DAD, DESK_X, DESK_Y }, { CB_SOUND, BN6_SOUND_STEPS }, { CB_FOLLOW, DAD }
-
-/* On the days after it they are at their work, and he is at his desk or
- * behind them. He comes when he is called, the picture staying where it
- * is, and goes to the phone in his corner, the camera with him. */
-#define AT_WORK \
-	{ CB_CAST, MAN, AT_IT_X, AT_IT_Y }, { CB_TURN, MAN, WALL }, \
-	{ CB_CAST, WOMAN, KEYS_X, KEYS_Y }, { CB_TURN, WOMAN, WALL }, \
-	{ CB_CAST, CLERK, GLOBE_X, GLOBE_Y }, { CB_TURN, CLERK, WALL }
-#define AT_HIS_DESK  { CB_CAST, DAD, DESK_X, DESK_Y }, { CB_TURN, DAD, WALL }
-#define BEHIND_THEM  { CB_CAST, DAD, NEAR_X, NEAR_Y }, { CB_TURN, DAD, WALL }
-#define HE_COMES     { CB_RUN, DAD, ROUND_X, ROUND_Y }, { CB_ON, DAD, NEAR_X, NEAR_Y }, { CB_SOUND, BN6_SOUND_STEPS }
-#define TO_HIS_PHONE TO_DESK, { CB_WAIT, 60 }, { CB_SETTLE, CORNER_X, CORNER_Y }, { CB_THERE }, { CB_TURN, DAD, OUT }
 
 /* Lan's room, his bed under its window: the camera on it */
 enum { BED_X = 2, BED_Y = 46 };
 
-/* BN6's songs a scene plays (docs/rom/world.md's real-world music) */
-enum { SONG_HOME = 0x04, SONG_UP = 0x0B, SONG_CRISIS = 0x0C, SONG_RUSH = 0x0F /* the jack-in's */, SONG_CREDITS = 0x1D };
-enum { RED = 256, WHOLE = 999, LONG = 9999, LIGHTS_OUT = 110 };   /* the alarm's light; a screen as it stands once it is drawn; typing, till he stops; the lab with only its screens on */
+/* MegaMan's Buster drawing one breath of its charge */
+#define A_CHARGE { CB_SOUND, BN6_SOUND_BUSTER_CHARGE }, { CB_WAIT, 38 }
 
 static const CampBeat opening[] = {
 	/* four in the morning: a city asleep, and someone still at his keys */
@@ -700,10 +663,7 @@ static const CampBeat ending[] = {
 	/* what growled sees him aim, and what his shot opens */
 	{ CB_SHOT, SHOT_AIMS },
 	{ CB_WAIT, 10 },
-	{ CB_SOUND, BN6_SOUND_BUSTER_CHARGE },
-	{ CB_WAIT, 38 },
-	{ CB_SOUND, BN6_SOUND_BUSTER_CHARGE },
-	{ CB_WAIT, 38 },
+	A_CHARGE, A_CHARGE,
 	{ CB_SOUND, BN6_SOUND_CHARGED },
 	{ CB_WAIT, 50 },
 	{ CB_SHOT, SHOT_FIRES },
@@ -726,131 +686,10 @@ static const CampBeat ending[] = {
 	{ CB_END },
 };
 
-/* ---- the endless net ---- */
-
-static const CampBeat two_signals[] = {
-	{ CB_ROOM, CAMP_NOW },
-	AT_WORK,
-	BEHIND_THEM,
-	THE_VIEW,
-	{ CB_SONG, CAMP_HUSH },
-	{ CB_WALL, WALL_BOTH },
-	{ CB_LIGHT, 50 },
-	{ CB_WAIT, 70 },
-	{ CB_SAY, SAY_TWO_SIGNALS },
-	{ CB_WAIT, 50 },
-	{ CB_TURN, MAN, OUT },
-	{ CB_SAY, SAY_TELL_THEM },
-	{ CB_WAIT, 30 },
-	/* (he is on his way out of it before he answers) */
-	{ CB_WALK, DAD, NEAR_X, BEHIND_Y }, { CB_ON, DAD, HALFWAY, BEHIND_Y },
-	{ CB_FOLLOW, DAD },
-	{ CB_THERE },
-	{ CB_WAIT, 60 },
-	{ CB_SAY, SAY_WHEN_SURE },
-	{ CB_WALK, DAD, BY_X, BY_Y },
-	{ CB_WAIT, 10 },
-	{ CB_DARK, 60 },
-	{ CB_END },
-};
-
-static const CampBeat one_moves[] = {
-	{ CB_ROOM, CAMP_NOW },
-	AT_WORK,
-	AT_HIS_DESK,
-	THE_VIEW,
-	{ CB_SONG, CAMP_HUSH },
-	{ CB_WALL, WALL_MOVES },
-	{ CB_LIGHT, 50 },
-	{ CB_WAIT, 60 },
-	{ CB_HOP, MAN },
-	HE_COMES,
-	{ CB_SAY, SAY_SECOND_MOVES },
-	{ CB_THERE },
-	{ CB_WALK, DAD, HIS_KEYS_X, HIS_KEYS_Y },
-	{ CB_PAN, VIEW_X - 14, VIEW_Y - 8, 150 },
-	{ CB_THERE },
-	{ CB_TURN, DAD, WALL },
-	{ CB_WAIT, 120 },
-	{ CB_SAY, SAY_LOOKING },
-	{ CB_WAIT, 80 },
-	{ CB_DARK, 50 },
-	{ CB_END },
-};
-
-static const CampBeat calling[] = {
-	{ CB_ROOM, CAMP_NOW },
-	AT_WORK,
-	BEHIND_THEM,
-	THE_VIEW,
-	{ CB_SONG, CAMP_HUSH },
-	{ CB_WALL, WALL_BOTH },
-	{ CB_LIGHT, 60 },
-	{ CB_WAIT, 60 },
-	{ CB_SAY, SAY_THEN_WHAT },
-	{ CB_WAIT, 20 },
-	{ CB_WALK, DAD, HIS_KEYS_X, HIS_KEYS_Y },
-	{ CB_THERE },
-	{ CB_TURN, DAD, WALL },
-	{ CB_WAIT, 70 },
-	{ CB_SAY, SAY_CALLING },
-	{ CB_WAIT, 60 },
-	{ CB_TURN, DAD, OUT },
-	{ CB_TURN, MAN, LEFT },
-	{ CB_TURN, WOMAN, RIGHT },
-	{ CB_SAY, SAY_BOTH_BACKUPS },
-	{ CB_SONG, CAMP_HOPE },
-	{ CB_WAIT, 40 },
-	{ CB_SAY, SAY_BOTH_HOME },
-	/* (the two of them at it, him on his way home, and the town they are all coming home to) */
-	{ CB_TURN, MAN, WALL }, { CB_TYPE, MAN, LONG },
-	{ CB_TURN, WOMAN, WALL }, { CB_TYPE, WOMAN, LONG },
-	{ CB_WALK, DAD, HIS_KEYS_X, PACE_Y }, { CB_ON, DAD, DOOR_X, DOOR_Y },
-	{ CB_WAIT, 50 },
-	{ CB_PAN, BAY_X, BAY_Y, 130 },
-	{ CB_WAIT, 170 },
-	{ CB_FADE, 160 },
-	{ CB_DARK, 90 },
-	{ CB_WAIT, 60 },
-	{ CB_END },
-};
-
-/* ---- before a friend's job: who is lost, why the camp cannot help, and
- * him on his way to the phone ---- */
-
-#define FOR_FRIEND(name, line) \
-	static const CampBeat name[] = { \
-		{ CB_ROOM, CAMP_NOW }, \
-		AT_WORK, \
-		BEHIND_THEM, \
-		THE_VIEW, \
-		{ CB_SONG, SONG_CRISIS }, \
-		{ CB_WALL, WALL_MOVES }, \
-		{ CB_TYPE, MAN, 100 }, \
-		{ CB_LIGHT, 40 }, \
-		{ CB_WAIT, 60 }, \
-		{ CB_HOP, WOMAN }, \
-		{ CB_TURN, WOMAN, OUT }, \
-		{ CB_SAY, line }, \
-		{ CB_WAIT, 20 }, \
-		TO_HIS_PHONE, \
-		{ CB_SOUND, BN6_SOUND_PHONE }, \
-		{ CB_WAIT, 30 }, \
-		{ CB_DARK, 40 }, \
-		{ CB_END }, \
-	}
-FOR_FRIEND(for_roll, SAY_FOR_ROLL);
-FOR_FRIEND(for_guts, SAY_FOR_GUTS);
-FOR_FRIEND(for_glide, SAY_FOR_GLIDE);
-FOR_FRIEND(for_mick, SAY_FOR_MICK);
-FOR_FRIEND(for_tab, SAY_FOR_TAB);
-
 const CampBeat *camp_beats(int scene) {
-	static const CampBeat *const of[CAMP_SCENES] = {
+	static const CampBeat *const of[CAMP_TWO_SIGNALS] = {
 		[CAMP_OPENING] = opening, [CAMP_FIRST_HOME] = first_home, [CAMP_LATE] = late, [CAMP_LAST_NIGHT] = last_night,
 		[CAMP_FELL] = fell, [CAMP_ENDING] = ending,
-		[CAMP_TWO_SIGNALS] = two_signals, [CAMP_ONE_MOVES] = one_moves, [CAMP_CALLING] = calling,
-		[CAMP_FOR_FRIEND] = for_roll, for_guts, for_glide, for_mick, for_tab,
 	};
-	return scene > CAMP_NONE && scene < CAMP_SCENES ? of[scene] : NULL;
+	return scene > CAMP_NONE && scene < CAMP_TWO_SIGNALS ? of[scene] : camp_endless_beats(scene);
 }

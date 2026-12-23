@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:18:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
 ---
 
 # The player's guide
@@ -971,7 +971,13 @@ here. Take a side path when you have something to do at home.
 - Float a toy at the **pond** and come back after a Guardian. The hosts
   take turns inviting you to their games.
 
-You can also pick a **Partner** in JACK-IN SETUP. Look for **VP**
+Your den is yours for good. The BtlrCard, every virus on it and all you
+raise them to stay with you from run to run, a deletion included, and
+your saved runs share them. The [week's DeepNet](#the-weeks-deepnet) is the exception:
+what you win or raise down there ends with the dive.
+
+You can also pick a **Partner** in JACK-IN SETUP. The row is marked NEW
+after your first run with the card. Look for **VP**
 (Virus Pet) stacked beside its name and a heart in your hand. **Team**
 equips it if there's room for a Mega. Otherwise it waits in the Pack.
 Move it in **ChipFolder**. A new partner takes the same place.
@@ -1127,6 +1133,14 @@ bracket on the floor is his look. Stay in it too long and he comes at
 you. Go through while he looks away, or walk up to him from any other
 side: the battle is the same, but part of his ground is yours. He's gone
 after it. A SneakRun hides you from all of them for as long as it lasts.
+With EraseCross or DustCross, press A right beside one: he's gone, and
+there is no battle.
+
+Robot Control Comp catches fire. When you come near a steel cube the
+floor turns red and embers fly in from one side: the flames come from
+there. Get to the other side of the cube and stay behind it until the
+floor is itself again. A flame takes a little of your HP and the fire is
+over. Each cube has one. HeatCross and SpoutCross walk right through.
 
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
@@ -1251,7 +1265,8 @@ guardian. A run meets two at most, one a fork, and the short net none.
   from each of three builds (buster, hand, guard, field, HP), or BugFrags
   if you take none. BugFrags are what the NaviCust vendor takes, and a
   battle won with bugs on the board pays a BugFrag a bug level, five at
-  most. A program you already hold shows how many beside its
+  most. The Undernet hides one program in a blue Mystery Data on each of
+  its layers, and a Server's prize has one beside its chips. A program you already hold shows how many beside its
   name ("Held 1"), and one a copy would add nothing to (a second UnderSht
   or SuperArmor, SuperArmor beside BodyPack, Attack+1 beside AttckMAX) is
   not offered. The second and fourth acts' guardians grow the board
@@ -1266,7 +1281,10 @@ guardian. A run meets two at most, one a fork, and the short net none.
   A program's compression code, once you enter it (hold RIGHT on the
   program in the NaviCust and press its ten buttons), is kept: in every run
   after, the program comes compressed, and Dad's Compression mail lists its
-  code. Entered again, the code undoes it for that run, as in BN6.
+  code. Entered again, the code undoes it for that run, as in BN6. The
+  NaviCust vendor enters one for you, 3 BugFrags for each block it takes
+  off: his screen shows the shape it leaves and which of your programs
+  would then fit, and a program on the board shrinks where it stands.
 - **Reg memory.** Each layer before a guardian hides a RegUp, behind a
   lock or at a detour's end: Reg memory grows from 4 MB to about 20 by the
   third act, and a Regular Chip that fits (the folder's EDIT, SELECT)
@@ -1315,8 +1333,8 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | NaviCust vendor (a pink navi), on every act's middle layer | NaviCust programs and a rare chip, for BugFrags |
 | Chip Trader | Three chips in, one out |
 | BugFrag Trader | The game's BugFrag trades |
-| Recovery Mr. Prog | Restores HP |
-| Server | A strong virus signal: an optional harder battle that pays your pick of three better chips, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
+| Recovery Mr. Prog | Restores HP. In Green he has two vegetables instead: press A in front of one and then the six keys it shows, before the clock runs out. Every key you get heals MegaMan a little, all six a third of his HP. SlashCross and TomahawkCross have longer |
+| Server | A strong virus signal: an optional harder battle that pays your pick of three better chips or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
@@ -1412,8 +1430,9 @@ Navis and viruses in BN6's net), Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
-and Area games (the Undernet's lookouts; off, it has random battles like
-any other area). A run keeps what it was started with, counts for
+and Area games (the Undernet's lookouts, Green's vegetables and Robot
+Control's fire; off, the first has random battles, the second a Recovery
+Mr. Prog's patch and the third a quiet floor, like any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on
@@ -1452,6 +1471,7 @@ The first Virus Battler you talk to gives you the **BtlrCard** with
 Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
+On a weekly dive it's yours for that dive.
 Back on the layer, watch it warp from your card into the garden in the
 [Data Capsule](#the-data-capsule) as you walk. In Lan's HP, take the last turn on the right before the Net link.
 The blue ring beside Mettaur takes you to the **Virus Den**. You can
@@ -1688,7 +1708,8 @@ own folder, pack, HP, zenny and partner trip. Runs share your Library,
 unlocks, records, Archive and Virus Den. A win or a deletion ends just
 that run.
 
-An unfinished weekly dive has its own slot in **RUNS**. You can resume
+An unfinished weekly dive has its own slot in **RUNS**, called **Weekly**.
+It's apart from your own runs and takes nothing from them. You can resume
 it offline. If you have both kinds of save from an older build, the
 first **CONTINUE** picks your most recent playable personal run.
 
@@ -2097,6 +2118,13 @@ DIVING! DIVE IN?"), and Yes warps MegaMan straight onto the dive's first
 layer. Your first dive of a week hears the week's dates first, its
 cursor on No; after that the cursor starts on Yes.
 
+**A dive is a net of its own, not a new run.** Your own run waits where
+the gate saved it, and everything you find on a dive stays on it: chips,
+zenny, songs and viruses. Your settings and the viruses in your den come
+along. You can tell where you are by the names: the first layer's card
+says **Weekly Dive**, the map's corner says **Deep Net 4** where your own
+run says Layer 4, and saves say **Dive saved**.
+
 You dive it together with everyone on the server who dives it at the
 same time. Whoever stands on your layer walks there as a MegaMan, his
 name over him; you walk through each other. On the layer's map each is a
@@ -2164,14 +2192,14 @@ the net.
   among the week's divers who fought the same battle.
 
 Your personal runs wait in their own slots. If you played the dive
-last, **CONTINUE** shows its layer (for example **Dive L3**). You can
-also pick **Dive** in **RUNS**. Either way you land at your checkpoint.
+last, **CONTINUE** shows its layer (for example **Weekly L3**). You can
+also pick **Weekly** in **RUNS**. Either way you land at your checkpoint.
 If the Square answers, you see the other divers on your layer and your
 crew forms again when you stand together. The
 portal also offers an unfinished dive: Keep diving, Start over or Not
 now. Divers don't trade.
 
-A dive's end has a RESULT of its own, DEEP NET on its band: the layer
+A dive's end has a RESULT of its own, WEEKLY DIVE on its band: the layer
 reached, the crew's battles fought and won, and the dive's place on the
 week's Board. How deep you got goes up on the Board as your dive ends,
 with no visit to the Square needed: the week's
@@ -2181,7 +2209,8 @@ diving right now and on which layer; and the week's fastest busts of
 each guardian, alone and by party size. Dive as often as you like; your
 best counts. The board says the layers are as players report them, and
 nothing is won for one. A dive unlocks nothing and counts in none of
-your records.
+your records. **RECORDS** says where to pick up your own run again:
+**CONTINUE**, or **NEW GAME** if you have none.
 
 #### Servers
 
@@ -2523,7 +2552,7 @@ rollback are tuned on real networks.
 | When | What is sent |
 | --- | --- |
 | A visit to a Net Square ends | the system, how it ended (left, called off, no answer, another version, another ROM, the name refused, full, barred, removed, the connection lost, gone to dive, under maintenance, an older server, another Square after the connection came back, the game closed), the minutes in the Square, and whether the server was the official one (never its address) |
-| A NetBattle ends | the system, which side of the cable you were, the input delay and rollback window, the rollbacks and the deepest, the longest tick in milliseconds, the stalls waiting for the other's keys, its seconds, and how it ended (won, lost, disconnected, the two games apart, stopped, left) |
+| A NetBattle ends | the system, which side of the cable you were, the input delay and rollback window, the rollbacks and the deepest, the longest tick in milliseconds, the stalls waiting for the other's keys, the frames of delay lent to a slow link, how much of the other's keys came by the faster way (UDP) in percent, its seconds, and how it ended (won, lost, disconnected, the two games apart, stopped, left) |
 | A trade is done | that one was, and whether it began with a trade board's offer |
 | You stop watching a battle | how (its end, left, too slow, stopped, the connection lost) and its seconds |
 | The week's dive begins | MegaMan's form, whether its setup was the week's standard one and MegaMan a new game's, and a hash of its starting folder (a number, never the chips) |

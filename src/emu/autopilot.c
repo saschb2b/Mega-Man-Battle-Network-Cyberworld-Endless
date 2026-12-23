@@ -549,7 +549,8 @@ static bool heal_panel(bool guardian, int *x, int *y) {
 		return false;
 	}
 	if (healed_on == run.depth && hp * 2 > max && !guardian) return false;
-	for (int i = 0; i < layer.nobj; ++i)
+	if (autopilot_game_heal(x, y)) { going = run.depth; return true; }
+	for (int i = 0; i < layer.nobj && layer.game.kind != GAME_KITCHEN; ++i)
 		if (layer.obj[i].type == OBJ_HEAL) {
 			*x = (int)layer.obj[i].x;
 			*y = (int)layer.obj[i].y;
@@ -598,6 +599,7 @@ static uint32_t route_keys(uint32_t frame) {
 static int home_goal(int px, int py, uint32_t frame, int *wx, int *wy, uint32_t *keys) {
 	/* (a liberation's board, docs/game/liberation/: its own play) */
 	if (lib_on()) { *keys = lib_auto_keys((int)frame); return HOME_KEYS; }
+	if (autopilot_game_keys(frame, keys)) return HOME_KEYS;
 	/* (a reward pick's screen: its first row taken, as the chat box's
 	 * options were, A after a rest, as its keys want: reward_pick_state.h) */
 	if (director_pick_shown()) { *keys = frame % 32 < 2 ? KEY_A : 0; return HOME_KEYS; }
@@ -632,6 +634,18 @@ static uint32_t chat_keys(uint32_t frame) {
 	return (frame / 4) & 1 ? KEY_A : 0;
 }
 
+/* The panel he makes for on a layer, `talk` where somebody stands on it;
+ * false while he stays where he is */
+static bool layer_goal(int *x, int *y, bool *talk) {
+	if (!director_goal_panel(x, y, talk)) return false;
+	/* (weak walks as its pictures were timed, hurt or not) */
+	if (!weak() && heal_panel(*talk, x, y)) *talk = true;
+	bool there;
+	if (!autopilot_game_shelter(x, y, &there)) return true;
+	*talk = false;
+	return !there;
+}
+
 uint32_t autopilot_keys(void) {
 	static uint32_t frame;
 	++frame;
@@ -651,9 +665,7 @@ uint32_t autopilot_keys(void) {
 	int home = home_goal(px, py, frame, &wx, &wy, &home_keys);
 	if (home == HOME_KEYS) return home_keys;
 	if (home == AWAY) {
-		if (!netmap_panel(px, py, &cx, &cy) || !director_goal_panel(&ex, &ey, &talk)) return 0;
-		/* (weak walks as its pictures were timed, hurt or not) */
-		if (!weak() && heal_panel(talk, &ex, &ey)) talk = true;
+		if (!netmap_panel(px, py, &cx, &cy) || !layer_goal(&ex, &ey, &talk)) return 0;
 		if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H || !next_panel(cx, cy, ex, ey, &nx, &ny)) { nx = ex; ny = ey; }
 		netmap_world(nx, ny, &wx, &wy);
 	}

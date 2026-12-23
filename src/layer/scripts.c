@@ -2,7 +2,8 @@
  * of (a question, a choice, a flag, a jump, a chip given and its "got"),
  * on the text archives of text.c, and the speaker marks the chat box draws.
  * The chats themselves: service_words.c (the services), reward_words.c (the
- * rewards, gates and gifts), lock_words.c (the set pieces' locks). */
+ * rewards, gates and gifts), lock_words.c (the set pieces' locks),
+ * vendor_words.c (the NaviCust vendor). */
 #include "scripts.h"
 
 #include <stdio.h>
@@ -222,9 +223,23 @@ void ta_end_or(TextArchive *t, int next) {
  * archive by one; a direct FA takes the name's index (bn6f chatbox_8041FB4:
  * a buffered value goes (value - 0x90) >> 2). The id itself read past the
  * 75 names for most programs and printed garbage into the gift's menu. */
-void ta_program_name(TextArchive *t, int program) {
+static void ta_program_name(TextArchive *t, int program) {
 	uint8_t b[] = { 0xFA, 0x00, (uint8_t)(program >> 2), 0x05 };
 	ta_bytes(t, b, sizeof b);
+}
+
+void ta_got_program(TextArchive *t, int program, int color, bool *first) {
+	uint8_t give[] = { 0xEF, 0x1B, (uint8_t)program, 1, (uint8_t)color };   /* ts_item_give_navi_cust_program */
+	static const uint8_t no_face[] = { 0xF5, 0x01 };   /* (the options kept their speaker's) */
+	ta_bytes(t, give, sizeof give);
+	ta_bytes(t, no_face, sizeof no_face);
+	if (*first) ta_open(t);
+	else ta_clear(t);
+	*first = false;
+	ta_text(t, "MegaMan got:\n\"");
+	ta_program_name(t, program);
+	ta_text(t, "\"!!");
+	ta_wait(t);
 }
 
 void ta_flag_clear(TextArchive *t, int flag) {

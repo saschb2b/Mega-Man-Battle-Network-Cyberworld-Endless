@@ -85,9 +85,7 @@ SDL_Rect second_frame_body(int w, int h) { return (SDL_Rect){ 4, BODY_Y, w - 8, 
 
 SDL_Rect second_frame(int w, int h, const char *title, int slide) {
 	SDL_Rect body = frame(w, h, title, slide, BODY_Y);
-	char layer[16] = "";
-	if (!S2.town) snprintf(layer, sizeof layer, "Layer %d", S2.depth);
-	place(w, S2.area, layer);
+	place(w, S2.area, S2.layer);
 	strip(w);
 	return body;
 }

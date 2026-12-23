@@ -11,4 +11,11 @@ bool autopilot_on(void);
 /* GBA keys for this frame. */
 uint32_t autopilot_keys(void);
 
+/* At an area's game (autopilot_games.c): the keys its scene asks for while
+ * one runs, the panel its HP is got from in place of a Prog's patch, and
+ * the one MegaMan waits on until it is over, `there` once he stands on it */
+bool autopilot_game_keys(uint32_t frame, uint32_t *keys);
+bool autopilot_game_heal(int *x, int *y);
+bool autopilot_game_shelter(int *x, int *y, bool *there);
+
 #endif

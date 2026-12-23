@@ -3,7 +3,7 @@ type: Design
 title: "The Data Capsule"
 description: "The small box at the picture's top centre (`src/director/capsule.c`): the run's song and its player, and each passing notice in turn, from a saved run to a new Emblem or a virus come to the Den. What it shows, what opens it, its turns, its place and why it is shaped so."
 tags: [game, pet, ui]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 sources:
   - resource: src/director/capsule.h
   - resource: src/director/capsule.c
@@ -54,7 +54,7 @@ screen are something else.
 
 | News | Its words | Its button |
 | --- | --- | --- |
-| The run saved, or not | Run saved, Run not saved | opens the player |
+| The run saved, or not | Run saved, Run not saved; on [the week's dive](../online/weekly-net.md#telling-a-dive-from-a-run) Dive saved, Dive not saved | opens the player |
 | A CONTINUE | where it goes on from, "From the layer's start" | opens the player |
 | A [request](../world/home/jobs.md) taken, and its count after a battle or a layer that moved it | ACCEPTED and its title, then its title and 1/3 | opens the player |
 | The song that plays now | its title between the note and the level, once each time it changes | opens the player |

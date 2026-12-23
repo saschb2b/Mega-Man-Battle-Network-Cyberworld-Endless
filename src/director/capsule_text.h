@@ -4,8 +4,8 @@
 
 /* its button on a touch screen, over what a tap does */
 extern const char capsule_tap[];
-/* a run saved, and a request taken, before its title */
-extern const char capsule_saved_words[], capsule_accepted[];
+/* a request taken, before its title */
+extern const char capsule_accepted[];
 /* news with a button: a heading (an Emblem's, several of them's count) and
  * what the button does */
 extern const char capsule_emblem[], capsule_emblems[], capsule_emblem_does[];

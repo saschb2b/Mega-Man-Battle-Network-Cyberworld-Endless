@@ -12,6 +12,7 @@
 #include "guardians.h"
 #include "net.h"
 #include "run.h"
+#include "save.h"
 
 const char home_rebuild_words[] = "@M Lan... The Net's rebuilding.|@L Then we dive again! Ready,MegaMan?";
 
@@ -25,7 +26,9 @@ const char *home_words(const char *beaten, int ways, bool sealed, bool route) {
 		snprintf(words, sizeof words, "@M Phew... %s's deleted,Lan.|@M The Nest is next.|@L Then we get ready. Together!", who);
 	else if (act == 1)
 		/* (who fell unsaid: the act's card over the way home names him) */
-		snprintf(words, sizeof words, "@M Phew! We're home,Lan!|@L Nice one,MegaMan! Let's catch our breath.");
+		/* (on the week's dive, home is a stop on the way: the dive goes on) */
+		snprintf(words, sizeof words, "@M Phew! We're home,Lan!|@L %s", save_slot_weekly() ?
+			"Nice one! Quick break,then back to the Deep Net!" : "Nice one,MegaMan! Let's catch our breath.");
 	else if (act == 2)
 		snprintf(words, sizeof words, "@M Whew... %s was tough.|@L But we won! Home sweet home!", who);
 	else

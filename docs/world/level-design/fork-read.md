@@ -3,7 +3,7 @@ type: Feature
 title: "A fork's read"
 description: "MegaMan reads the layer behind each way at a fork (an exit pad beside a dark warp, the warp itself, Lan's HP's portals): a Server's signal, the NaviCust vendor, a trader, the Net Dealer, a dark board, from the seed before the layer is built (`layer_holds`, `fork_words.c`)."
 tags: [world, level-design, design, voice]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T05:34:42Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:33:31Z }
 sources:
   - id: core-loop
     resource: "docs/game/core-loop.md, Phase 2: MegaMan reads the next layer at a fork"
@@ -137,7 +137,13 @@ cursor, in its NAVIGATOR box. What changed here:
 On [ROUTE](../../game/ways-on.md) the PET lists stops and costs. The
 bracket shows whether the roads meet. MegaMan hears someone call out
 or feels a signal drop. He can recognize a guardian he has fought or
-remember finding a link behind a barrier. At home the area's feel and
+remember finding a link behind a barrier. He smells
+[Green's vegetables](../../game/field-games.md#greens-kitchen), burns his
+feet on [Robot Control's](../../game/field-games.md#behind-the-cube) pad
+and feels [the Undernet's](../../game/field-games.md#the-undernets-lookouts)
+eyes on him. With the Cross whose Navi
+[knows that floor](../../game/field-games.md#his-cross-is-his-class) he
+looks forward to it ("This pad's hot! HeatCross time!"). At home the area's feel and
 the guardian leave room for one more call. At an exit he can pick out
 two. Each fits one NAVIGATOR page.
 

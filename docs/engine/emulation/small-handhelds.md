@@ -28,7 +28,7 @@ the machine.
 
 | Gate | PSP | New 3DS | The difference | What it gives back |
 | --- | --- | --- | --- | --- |
-| `LEAN_FEW_SPARKS` | yes | yes | Half the motes, bubbles, streaks and light bands in the garden's games and a Virus's evolution. A guardian's shadow has two steps | Time while they are on screen |
+| `LEAN_FEW_SPARKS` | yes | yes | Half the motes, bubbles, streaks and light bands in the garden's games and a Virus's evolution. A guardian's shadow has two steps. [A firestorm's](../../game/field-games.md#behind-the-cube) embers are half as many | Time while they are on screen |
 | `LEAN_TWO_LOOKS` | yes | yes | A [Glitch layer](../../game/glitch-layer.md) turns between two looks, not three | A second of a New 3DS's making of the layer, some 20 of a PSP's |
 | `LEAN_COARSE_LIGHT` | yes | yes | On [the way into the Net](../../world/home/jack-in.md) the circuits and the light around MegaMan are drawn in blocks of two to eight pixels, and half as many of him trail behind. In [Dr. Hikari's scenes](../../game/base-camp.md) the light on the lab and on Lan's dark room is worked out once for eight pixels, and a torn display shows each row twice | [The PSP's time](#the-psps-time), not measured apart from the rest there |
 | `LEAN_FEW_AREAS_SEEN` | yes | | He falls past one won area on the way in, not two, and past two areas at [the short net's end](../../game/base-camp.md), not five. No picture of an area is kept at half its size as well | 2 MB on the way in, 4 MB in the fall |

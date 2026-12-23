@@ -24,7 +24,6 @@ typedef struct {
 } DealerTalk;
 
 ShopWords dealer_words(const DealerTalk *d);
-ShopWords vendor_words(char names[][16], int n);
 /* ProtoMan's word where his netbattle waits for a later act */
 const char *netbattle_later_words(void);
 void duel_terms(char *terms, size_t n, int foes, int rung);

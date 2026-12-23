@@ -29,6 +29,15 @@ void reward_pick_odds(char *out, size_t n, int room);
 void reward_pick_hp_value(char *out, size_t n, int gain);
 void reward_pick_hp_info(char *out, size_t n, int gain, int max_hp);
 void reward_pick_skip_info(char *out, size_t n, int frags);
+/* The workshop's: the BugFrags MegaMan has, over the prices, a program's
+ * blocks, and the information box's: the program the board has room for
+ * once this one is compressed (NULL: this one itself), or the work under
+ * way */
+const char *reward_pick_purse(void);
+const char *reward_pick_blocks(void);
+const char *reward_pick_compress(void);
+const char *reward_pick_working(void);
+void reward_pick_room_for(char *out, size_t n, const char *program);
 /* The skip's row and HPMemory's row */
 const char *reward_pick_skip_name(void);
 const char *reward_pick_hp_name(void);

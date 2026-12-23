@@ -66,6 +66,17 @@ MANY = {
             *WIN,
             ('expect', 'battles=1'), ('expect', 'lookoutsgone=1'),
         ]),
+    'caught-in-a-crowd': dict(
+        GUARDS='The same on a layer with fifteen Navis, whose bodies filled BN6\'s 32 places for what overlaps: his was dropped and '
+               'MegaMan walked through him (src/emu/map_bodies.h).',
+        START=undernet(seed=13, depth=29, dev='god,quiet') + ' --net-biome 5', NEEDS=('bn5', 'bn4'),
+        STEPS=[
+            *ARRIVE,
+            ('expect', 'areagame=lookouts'),
+            ('do', 'wait 130; by lookout; hold AHEAD 40'),
+            ('until', 'screen=battle', 600),
+            ('expect', 'battle=ambush'), ('expect', 'lookoutsgone=1'),
+        ]),
     'left-under-the-shout': dict(
         GUARDS='The game quit as he shouts: the CONTINUE has MegaMan where he was seen, the shout again and his battle, once.',
         START=undernet(),

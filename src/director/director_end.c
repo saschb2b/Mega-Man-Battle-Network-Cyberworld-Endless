@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 
+#include "boss_stage.h"
 #include "camp.h"
 #include "director_folder.h"
 #include "director_jobs.h"
@@ -59,6 +60,7 @@ void end_run(void) {
 		profile.echo_foe = (uint16_t)title_end.foe_id;
 		profile.echo_hp = (uint16_t)title_end.mm_hp;
 		profile.echo_max = (uint16_t)title_end.mm_max_hp;
+		other_fell(ambush_active());
 	}
 	/* (nor a typed seed's run: docs/game/meta/seeded-runs.md) */
 	if (dive || profile_run_seeded()) meta_run_quiet(); else meta_run_over(false);

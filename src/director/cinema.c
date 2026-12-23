@@ -9,7 +9,7 @@
 #include "bn6_forms.h"
 #include "boss_actor.h"
 #include "boss_stage.h"
-#include "capsule_text.h"
+#include "capsule.h"
 #include "emu.h"
 #include "fork_panel.h"
 #include "gfx.h"
@@ -232,10 +232,14 @@ void cinema_on_map(bool on_map) {
 }
 
 /* The card that shows, in the state's words (director_describe's; tests/
- * scenarios reads them): its kind, and its lines in one. Reads alone. */
+ * scenarios reads them): its kind, none without one, and its lines in one.
+ * Reads alone. */
 void cinema_describe(FILE *f) {
 	static const char *const kinds[] = { "none", "title", "area", "grand", "title" };
-	if (C.card == CARD_NONE) return;
+	if (C.card == CARD_NONE) {
+		fputs("card none\n", f);
+		return;
+	}
 	fprintf(f, "card %s\ncardsays %s / %s / %s / %s / %s\n", kinds[C.card], C.top, C.name, C.line1, C.line2, "");
 }
 
@@ -567,7 +571,7 @@ static void draw_arrow(int x0, int y0) {
 static void draw_saved(int x0, int y0) {
 	int a = C.note_len ? ease(C.note_t, 9) * ease(C.note_len - C.note_t, 0) / 255 : 0;
 	if (a && C.bars && !C.card && C.bar == BAR_FRAMES && !unseen())
-		text_draw(x0 + CORE_W / 2, y0 + CORE_H - BAR_H + 2, capsule_saved_words, rgba(200, 236, 255, a), TEXT_CENTER);
+		text_draw(x0 + CORE_W / 2, y0 + CORE_H - BAR_H + 2, capsule_saved_words(), rgba(200, 236, 255, a), TEXT_CENTER);
 }
 
 /* The slow white: up over its `in`, held, down over its `out` */

@@ -82,6 +82,7 @@ typedef struct {
 	int astray;            /* frames MegaMan has spent on another map */
 	bool warping;          /* the exit pad's warp is under way */
 	bool area_card;        /* show the area's title card once MegaMan is in */
+	bool dive_card;        /* ... the week's dive's own in its place: on its first layer and wherever it is continued */
 	bool arrival_hold;     /* MegaMan held for the arrival's cards and the words after them */
 	int arrived;           /* frames on the layer's map since the warp ended */
 	int act_viruses;       /* viruses deleted when the act began */
@@ -93,6 +94,7 @@ typedef struct {
 	bool portal_taken;     /* ... a portal's way is under way */
 	const char *home_beaten;   /* ... guardian's name until the greeting and heal */
 	bool home_back;        /* ... home from a trip back (docs/world/home/going-back.md), not an act */
+	bool other_comes;      /* ... and with the other MegaMan, from an act's last exit until their words at home (home_other.c) */
 	bool home_saved;       /* ... and the run saved there */
 	bool home_hp_capped;   /* ... MegaMan's HPMemory at BN6's cap as the visit began: a vow pays zenny (director_jobs.c; kept across a CONTINUE: act_note) */
 	bool home_save_due;    /* the PET's Save at home, waiting for MegaMan (or Lan) free */
@@ -138,7 +140,7 @@ typedef struct {
 	bool checkpoint_data;  /* the checkpoint due is the Guardian Data's ... */
 	bool checkpoint_here;  /* ... or the PET's Save's, where MegaMan stands */
 	bool checkpoint_door;  /* the checkpoint being saved is the arena's door's */
-	const char *saved_at;  /* where the run was last saved, for the quit prompt */
+	const char *saved_at;  /* where the run was last saved ("at home"), for the quit prompt */
 	int lost_to;           /* the guardian MegaMan was deleted by, 0 none */
 	bool nest_cleared;     /* the Nest's guardian fell; the profile counts it at the checkpoint */
 	uint8_t bugs[NAVICUST_BUGS];   /* the NaviCust's bug counts MegaMan last spoke of */
@@ -251,6 +253,12 @@ int programs_lure(void);
 bool programs_talk(void);
 void programs_frame(void);
 void programs_describe(FILE *f);
+/* The NaviCust vendor's workbench (workshop.c): LAYER_WORKSHOP_FLAG kept on
+ * his layer and the work paid for done (each frame on the map); its screen,
+ * as his talk asks for it; and the board in the state's words. */
+void workshop_frame(void);
+void workshop_open(void);
+void workshop_describe(FILE *f);
 
 /* The shared dive (director_crew.c, docs/online/shared-dive.md): whether a
  * dive is under way, and the layer's random battle `index` as every
