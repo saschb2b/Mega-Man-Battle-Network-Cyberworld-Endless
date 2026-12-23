@@ -320,16 +320,29 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     },
     {
       "name": "The games BN6 plays on its maps",
-      "state": "proven",
-      "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played in the lab and their tables, state and starts named (src/emu/bn6_field_games.h). The spirits and the dark start on a device comp from data alone, the comp being the map group a layer uses.",
-      "left": "HeatMan's Kettles and the games of Robot Control, Aquarium and Mr. Weather Comp are read in their text alone. The Judge Tree's grass is not drawn on another floor yet. How a cyberbattery is charged and how a lookout is deleted from behind are open: A does neither for MegaMan, so both may be their Link Navis' to do. Nothing is in a run: each waits on the owner (docs/game/field-games.md).",
+      "state": "building",
+      "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts, and all ten have been seen in the lab. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played and their tables, state and starts named (src/emu/bn6_field_games.h). The lookouts stand on a run's Undernet: BN6's own object turns them, draws the bracket and sees MegaMan, the records and both scenes are the engine's. Robot Control's firestorm was played through once and its code read. The dark's batteries are picked up by walking onto one, its patrols read programs of seven commands, and a Kettle takes fire to beat.",
+      "left": "Next on a run's layers are the vegetables, Robot Control's firestorm and the dark with its patrols, then the Aquarium's escort, the spirits, Mr. Weather's colours and the law (docs/game/field-games.md). Not played: the Kettles' own battles, a shark, Mr. Weather's ring. The Judge Tree's grass is not drawn on another floor yet. None of it was read in the Japanese cartridge.",
       "updated": "2026-12-23",
       "link": "../rom/field-games.md",
-      "state_text": "Proven in research, not built"
+      "state_text": "Being built"
+    },
+    {
+      "name": "BN6's NaviCust programs on the net",
+      "state": "works",
+      "now": "OilBody, Fish, Battery, Jungle, Millions, Humor and Poem work on a run's layers. BN6's own effects set their bytes as the board runs; the engine's rolls read the element, the layer's green Mystery Data turn to zenny, and L's words are found in the player's ROM by BN6's own script (src/director/director_programs.c, src/layer/program_talk.c). The three bugs they bring were read in the code, two of them seen in play. Seven scenarios play each program from the PET's NaviCust (tests/scenarios/programs_net.py).",
+      "left": "The reward bug was read, not played. Rush, Beat and Tango act in a NetBattle alone, their effect there not tried. SneakRun is the owner's call. None of it was run on the Japanese cartridge: tools/rom_jp_audit.py needs one.",
+      "updated": "2026-12-23",
+      "link": "../rom/navicust.md",
+      "state_text": "Works"
     }
   ],
   "decisions": [],
   "since": [
+    {
+      "date": "2026-12-23",
+      "what": "Named BN6's jack-in cutscene, the step and the frame count of its tunnel, the table that says which head and which palette a figure shared by several people wears, and the state of the map's corner icons. Read five cels of Double Team DS's opening film, Dr. Hikari's field sprite with his fall and five portraits with a mood from the same cartridge, and Battle Network 4's frames of MegaMan in the air. Built a room of BN6's real world out of four rooms of the other two games."
+    },
     {
       "date": "2026-12-23",
       "what": "Compared everything the Liberation boards read of BN5 with both DS cartridges. Twenty ranges were short in the prepared view, seven of them empty. Each is held whole now."
@@ -348,7 +361,19 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     },
     {
       "date": "2026-12-23",
+      "what": "EraseMan's lookouts stand on a run's Undernet in place of its random battles, the first of BN6's ten games on the map in a run. The four that were known from their text alone were found and seen in the lab."
+    },
+    {
+      "date": "2026-12-23",
       "what": "Read how Gregar draws a map's new columns and rows as the camera moves, and the record it keeps of the tile it last drew them round. A floor the engine changes is written into the picture from that record now."
+    },
+    {
+      "date": "2026-12-23",
+      "what": "Seven of BN6's NaviCust programs that a run had left out work on its layers: the four that bring an element's viruses, Millions, Humor and Poem. Their bytes, the places that read them and the three bugs they bring are on the map."
+    },
+    {
+      "date": "2026-12-23",
+      "what": "Found the title pictures of Double Team DS, Twin Leaders and all four Battle Network 4 editions, and the checksum every DS card has in its header. The ROMs screen prints each game's own title on its cartridge."
     },
     {
       "date": "2026-12-23",
@@ -356,6 +381,38 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     }
   ],
   "experiments": [
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-23",
+      "name": "What picks a cyberbattery up",
+      "result": "A pressed at one does nothing. MegaMan set within 8 units of it each way, at its height, has it at once: event 0x0B12 up, the battery gone, the light as it was. The class lowers the light when a patrol catches him and never raises it but to begin again.",
+      "meaning": "The dark needs no key and no talk. A layer decides for itself what a battery gives back.",
+      "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-23",
+      "name": "A Kettle in battle",
+      "result": "Enemy 0x49 alone in the engine's own battle. The buster and a Cannon did nothing, FireBrn1 heated it to 66 °C, it lost 1 °C every 4 frames and in 800 frames it never attacked.",
+      "meaning": "A battle with one can't be asked of every folder, so Kettles are no visible battles for a layer.",
+      "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-23",
+      "name": "What a lookout takes for a touch",
+      "result": "A pressed within about 20 units of one deletes him from any side. MegaMan walking through him does nothing: the handler's test looks at bit 0 alone, the spot A opens ahead of MegaMan, and MegaMan himself is another bit of the same word. With the test replaced by cmp r0, #0 in the loaded copy, any contact starts his scene.",
+      "meaning": "The list of overlaps names who met whom, so one patched instruction chooses between a button and a touch.",
+      "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-23",
+      "name": "A scene that ends with MegaMan held",
+      "result": "A cutscene that holds MegaMan and ends without the command that lets him go leaves him held for good, through a battle and the map's reload too. Letting him go two frames before its end is enough.",
+      "meaning": "Every scene of the engine's own has to end with BN6_CS_PLAYER 4, and a battle may start only once the scene is over.",
+      "link": "../rom/field-games.md"
+    },
     {
       "feature": "Double Team DS as a BN5 source",
       "date": "2026-12-23",
@@ -381,12 +438,36 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "link": "../rom/net-maps.md"
     },
     {
+      "feature": "BN6's NaviCust programs on the net",
+      "date": "2026-12-23",
+      "name": "How Humor and Poem find their words",
+      "result": "Each is an archive of 81 scripts whose first reads on by the map's group, its number and the version, then draws one of eight by weight. An area leads to six of its own, the Underground, the Undernet and the Graveyard to one line between them. In the 19 areas a layer is made in, six asks of Humor and six of Poem were each answered and closed with MegaMan free to walk.",
+      "meaning": "The choice is data, not code, so following that one script gives the words BN6 would have said, with nothing of them in the engine.",
+      "link": "../rom/navicust.md"
+    },
+    {
       "feature": "BN5's Liberation Missions",
       "date": "2026-12-23",
       "name": "L held on a board after the first mail",
       "result": "With flag 0x1CA0 set, L opened Lan's word on jacking out over the L view. Gregar set 0x1731 and held MegaMan, the view stayed open under the box and the camera drifted by the direction held at the press. Without that flag nothing showed: a board's map plays script 5, silent until the first mail. With the button kept from Gregar on a board the view opens, moves and closes by L alone.",
       "meaning": "BN6's own check at 0x08034D7C reads L on every map, a board's too. A button the engine gives a meaning of its own must be taken from BN6 there.",
       "link": "../rom/game-state.md"
+    },
+    {
+      "feature": "BN6's NaviCust programs on the net",
+      "date": "2026-12-23",
+      "name": "Millions on a layer's Mystery Data",
+      "result": "With NaviStats +0x33 set, the opening of a green Mystery Data (0x080A1176) walks its eight contents for one of kind 3 or 7 and starts again at the eighth. A layer writes one content eight times over, so a data without zenny is walked for good. With the branch at 0x080A11DA a nop and the layer's green data given their zenny, one opens and pays.",
+      "meaning": "BN6 never asks whether a zenny content is there, since each of its own green data has one. The hang is in the walk, so the walk goes and the content is put right before it.",
+      "link": "../rom/navicust.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-23",
+      "name": "Robot Control's firestorm",
+      "result": "Warped in at its story step, a trigger tile reddens the floor, embers drift, then rows of five fireballs sweep across MegaMan's place from one side. HP went from 100 to 90. Its course, times by zone, random side and the cubes that stop fire were read in its code.",
+      "meaning": "The whole storm hangs on two map script calls and the map's group, and a run's Robot Control layer already stands on that group.",
+      "link": "../rom/field-games.md"
     },
     {
       "feature": "BN5's Liberation Missions",
@@ -411,6 +492,22 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "result": "The map script command that starts Central Town's snow starts ElecMan's dark on 8C:4 with other words. Writing 1 to 5 to one byte shows its five sizes.",
       "meaning": "A dark layer of BN6's own costs one command and one byte. It takes the same single effect a map may run as the snow does.",
       "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "BN6's NaviCust programs on the net",
+      "date": "2026-12-23",
+      "name": "What the emotion window's bug does",
+      "result": "0x08013DA0 draws his emotion again once in 60 frames of a battle: of sixteen, worried eight, calm six, angry one, Full Synchro one, never the one he is in. With Humor forced past the board's edge one battle showed all four.",
+      "meaning": "The window is not a picture gone wrong. The emotion behind it changes, Full Synchro and anger included.",
+      "link": "../rom/navicust.md"
+    },
+    {
+      "feature": "BN6's NaviCust programs on the net",
+      "date": "2026-12-23",
+      "name": "The encounter bug on a layer",
+      "result": "The roll reads the map's class as 0, whose odds begin at 0x80 walked. With Fish forced a battle came inside 0x90 walked; with Fish placed right the same walk met none, as every class a layer's map has gives none before 0x140.",
+      "meaning": "BN6's own roll still decides when a layer's battle comes, so its bug works there with nothing added.",
+      "link": "../rom/navicust.md"
     },
     {
       "feature": "The games BN6 plays on its maps",

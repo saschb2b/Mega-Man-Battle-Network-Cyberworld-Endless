@@ -3,7 +3,7 @@ type: ROM Map
 title: "The PET and the second screen"
 description: "Addresses behind the PET menu, its labels and KeyItem and E-Mail words, the KeyItem screen's cursor, and every panel the second screen reads (chips, shops, NaviCustomizer, battle, Library, E-Mail)."
 tags: [rom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, read in tools/romlab and the engine"

@@ -3,7 +3,7 @@ type: Design
 title: "The NaviCust"
 description: "The NaviCust as a run's second build axis: fit it or force it, the board grown by ExpMemry at acts 2 and 4, guardian drafts from 42 of BN6's 46 programs and BN5's SoulT+1 while the run holds a Soul, the seven that work on the net (OilBody, Fish, Battery, Jungle, Millions, Humor, Poem), readable bugs, and what is built (`src/layer/navicust.c`)."
 tags: [game, navicust]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T19:08:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:18:00Z }
 ---
 
 # The NaviCust
