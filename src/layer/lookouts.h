@@ -19,6 +19,9 @@
 #define LOOKOUT_TOUCHED_FLAG 0x0D11
 /* The first who saw MegaMan on this layer has shouted */
 #define LOOKOUT_SHOUT_FLAG   0x0D12
+/* The one MegaMan touched is deleted, no battle: an A did it, with the
+ * Cross for that (cross_tricks.h), and not a walk into him */
+#define LOOKOUT_STRUCK_FLAG  0x0D13
 
 /* Stands the layer's lookouts on map (group, number), after
  * mapslot_install: nothing where the layer has none. False where the map

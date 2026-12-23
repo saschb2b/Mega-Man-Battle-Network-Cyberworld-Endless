@@ -29,6 +29,7 @@
 #define BN6_CS_SAY            0x3A        /* cutscene: 0xFF, a script (u8) of its text archive in the chat box */
 #define BN6_CS_TEXTS          0x3E        /* cutscene: its text archive (u32) */
 #define BN6_CS_PLAYER         0x3F        /* cutscene: MegaMan held (0) or let go (4), through the walls (0x1C) or not (0x18) */
+#define BN6_CS_THINGS         0x49        /* cutscene: 0x40, the map objects its own calls stood are freed (BN6_GAZE_BLINK's burst, and the lookout with it) */
 #define BN6_CS_OBJECTS        0x4A        /* cutscene: the map's NPCs away (5) or stood anew (3) */
 #define BN6_CS_CALL           0x4B        /* cutscene: a routine (u32) called each frame until it returns 0 */
 #define BN6_CS_SOUND          0x4D        /* cutscene: a sound (u16) */

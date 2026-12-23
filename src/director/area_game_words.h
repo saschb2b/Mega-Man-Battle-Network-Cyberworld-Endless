@@ -8,9 +8,10 @@
 /* The first lookout to see MegaMan on a layer, by the layer's seed */
 const char *lookout_shout(uint32_t seed);
 /* MegaMan and Lan on arriving where lookouts stand: the Undernet's act
- * (`act`), or its copy at a fork */
-const char *lookout_arrival(int act);
+ * (`act`), or its copy at a fork; `cross` the Cross that has a trick for
+ * them (cross_tricks.h), NULL none */
+const char *lookout_arrival(int act, const char *cross);
 /* ... and as the first firestorm of an act comes, by the layer's seed */
-const char *firestorm_words(uint32_t seed);
+const char *firestorm_words(uint32_t seed, const char *cross);
 
 #endif

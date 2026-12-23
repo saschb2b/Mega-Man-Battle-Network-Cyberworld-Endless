@@ -6,6 +6,7 @@
 #include "area_parts.h"
 #include "bn6.h"
 #include "cinema.h"
+#include "cross_tricks.h"
 #include "director.h"
 #include "director_hold.h"
 #include "director_layer.h"
@@ -37,7 +38,7 @@ void area_game_begin(void) {
 	area_storm_begin();
 }
 
-const char *area_game_arrival(bool act) { return layer.game.kind == GAME_LOOKOUTS ? lookout_arrival(act) : NULL; }
+const char *area_game_arrival(bool act) { return layer.game.kind == GAME_LOOKOUTS ? lookout_arrival(act, cross_trick(GAME_LOOKOUTS)) : NULL; }
 
 bool area_free(void) { return !grace && hold_save_ok() && cinema_input_mode() == CINEMA_FREE && !director_pick_shown(); }
 
@@ -68,7 +69,8 @@ bool area_game_scene(void) { return layer.game.kind == GAME_KITCHEN && emu_read3
 int area_game_asks(void) { return layer.game.kind == GAME_KITCHEN ? kitchen_asks() : -1; }
 
 void area_game_describe(FILE *f) {
-	fprintf(f, "areagame %s\n", layer_game_name(layer.game.kind));
+	const char *cross = cross_trick(layer.game.kind);
+	fprintf(f, "areagame %s\ntrick %s\n", layer_game_name(layer.game.kind), cross ? cross : "none");
 	if (layer.game.kind == GAME_LOOKOUTS) lookouts_describe(f);
 	if (layer.game.kind == GAME_KITCHEN) kitchen_describe(f);
 	if (layer.game.kind == GAME_FIRESTORM) firestorm_describe(f);

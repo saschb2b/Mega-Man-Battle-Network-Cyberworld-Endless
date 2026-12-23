@@ -11,6 +11,7 @@
 #include "bn6_field_games.h"
 #include "bytes.h"
 #include "claims.h"
+#include "cross_tricks.h"
 #include "emu.h"
 #include "flags.h"
 #include "kitchen_words.h"
@@ -20,6 +21,7 @@
 #include "net_shapes.h"
 #include "netmap.h"
 #include "pacing.h"
+#include "rom.h"
 #include "run.h"
 #include "scene_bytes.h"
 #include "text.h"
@@ -112,13 +114,22 @@ static uint32_t places(void) {
 	return mapslot_alloc(list, 8 * layer.game.n + 2);
 }
 
+/* The clock of the class's map `k`, half as long again for a Navi who cuts
+ * for a living: the frames it starts from and the two it goes bad at */
+static uint32_t clock_of(uint32_t k) {
+	uint32_t at = get32(R.data + rom_off(BN6_COOK_TIMES) + 4 * k);
+	if (!cross_trick(GAME_KITCHEN)) return at;
+	uint8_t times[12];
+	for (int i = 0; i < 3; ++i) put32(times + 4 * i, get32(R.data + rom_off(at) + 4 * i) * 3 / 2);
+	return mapslot_alloc(times, sizeof times);
+}
+
 bool kitchen_install(int group, int number) {
 	if (layer.game.kind != GAME_KITCHEN) return true;
 	static const uint8_t none[8] = { 0 };
 	uint32_t says = words(), fed = says ? fed_scene(says) : 0, cut = fed ? cut_scene(says, fed) : 0;
-	uint32_t at = places(), exits = mapslot_alloc(none, sizeof none);
-	if (!cut || !at || !exits) return false;
-	uint32_t k = (uint32_t)stage();
+	uint32_t k = (uint32_t)stage(), at = places(), exits = mapslot_alloc(none, sizeof none), times = clock_of(k);
+	if (!cut || !at || !exits || !times) return false;
 	claims_begin("the vegetables (kitchen.c)");
 	/* (the map found at its place alone: the ones before it name no map) */
 	for (uint32_t i = 0; i <= k; ++i)
@@ -126,6 +137,7 @@ bool kitchen_install(int group, int number) {
 	emu_write32(BN6_COOK_PLACES + 4 * k, at);
 	emu_write32(BN6_COOK_EXITS + 4 * k, exits);
 	emu_write32(BN6_COOK_GOALS + 4 * k, (uint32_t)(WHOLE * layer.game.n));
+	emu_write32(BN6_COOK_TIMES + 4 * k, times);
 	emu_write32(BN6_COOK_SCENE_AT, cut);
 	/* (what is cut stays cut: BN6 begins afresh for whoever comes from
 	 * another map, a CONTINUE among them) */
@@ -212,5 +224,5 @@ void kitchen_describe(FILE *f) {
 		fprintf(f, "vegetable %d at %d %d from %c %s\n", i + 1, p->x, p->y, ways[p->dir & 3], gone(i) ? "gone" : "there");
 	}
 	int next = kitchen_asks();
-	fprintf(f, "vegetables %d\ngrams %u\ncutnext %s\n", left(), (unsigned)emu_read32(BN6_COOK_GRAMS), next < 0 ? "none" : keys[next]);
+	fprintf(f, "vegetables %d\ngrams %u\ncutnext %s\ncutclock %u\n", left(), (unsigned)emu_read32(BN6_COOK_GRAMS), next < 0 ? "none" : keys[next], (unsigned)emu_read32(BN6_COOK_CLOCK));
 }

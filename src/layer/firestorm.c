@@ -16,6 +16,7 @@
 #include "bn6_fields.h"
 #include "bytes.h"
 #include "claims.h"
+#include "cross_tricks.h"
 #include "emu.h"
 #include "flags.h"
 #include "mapslot.h"
@@ -177,7 +178,8 @@ static bool met(void) {
 
 void firestorm_update(void) {
 	if (emu_read8(BN6_STORM_STATE) != BURNS || flag_get(BN6_FLAG_STORM_HIT) || flag_get(BN6_FLAG_STORM_OVER) || emu_read32(BN6_CUTSCENE_POS)) return;
-	if (bn6_player_z() < LOW && met()) flag_set(BN6_FLAG_STORM_HIT);
+	/* (HeatMan's and SpoutMan's Crosses walk through it) */
+	if (bn6_player_z() < LOW && !cross_trick(GAME_FIRESTORM) && met()) flag_set(BN6_FLAG_STORM_HIT);
 }
 
 bool firestorm_lee(int *x, int *y) {
