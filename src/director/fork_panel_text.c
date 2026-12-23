@@ -43,7 +43,10 @@ static const char *call(unsigned holds, bool portal) {
 	return "";
 }
 
-void fork_text_first(char *out, size_t n, unsigned holds) { snprintf(out, n, "%s", call(holds, true)); }
+void fork_text_first(char *out, size_t n, int game, unsigned holds) {
+	static const char *const games[GAME_KINDS] = { [GAME_LOOKOUTS] = "Lookouts", [GAME_KITCHEN] = "Fresh veggies", [GAME_FIRESTORM] = "Firestorm" };
+	snprintf(out, n, "%s", game > GAME_NONE && game < GAME_KINDS ? games[game] : call(holds, true));
+}
 
 void fork_text_middle(char *out, size_t n, unsigned holds) {
 	const char *stops = holds & HOLDS_HEAL ? "Shop + Heal" : "Shop";

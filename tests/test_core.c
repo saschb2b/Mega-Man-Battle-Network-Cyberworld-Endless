@@ -2008,7 +2008,7 @@ static void test_fork_read(void) {
 		}
 	}
 	CHECK(wrong == 0, "a fork's read differs from the layer built in %d of %d calls", wrong, read);
-	for (unsigned h = 0; h < 1u << 10; ++h) {
+	for (unsigned h = 0; h < HOLDS_LOOKOUTS << 1; ++h) {
 		check_talk("a fork's read at its pad", fork_words(h, false, FORK_PAD));
 		const char *portal = fork_words(h, false, FORK_PORTAL);
 		if (portal) check_talk("a fork's read at a portal", portal);
@@ -2080,7 +2080,7 @@ static void check_route_read(const char *what, const char *read) {
 static void test_route_reads(void) {
 	Run before = run;
 	char what[96];
-	for (unsigned h = 0; h < 1u << 12; ++h) check_route_read("an act's fork, the second layer", fork_words(h, false, FORK_PAD));
+	for (unsigned h = 0; h < HOLDS_LOOKOUTS << 1; ++h) check_route_read("an act's fork, the second layer", fork_words(h, false, FORK_PAD));
 	check_route_read("an act's fork, a dark layer", fork_words(0, true, FORK_PAD));
 	check_route_read("an act's fork, the Glitch layer", glitch_way_words());
 	check_route_read("an act's fork, Crosstalk", fork_radio_words());
@@ -2096,7 +2096,8 @@ static void test_route_reads(void) {
 	}
 	for (int deeper = 0; deeper <= 1; ++deeper)
 		for (int server = 0; server <= 1; ++server) check_route_read("an act's fork, the Undernet", undernet_way_words(deeper, server));
-	static const unsigned portal[] = { HOLDS_TOURNEY, HOLDS_SERVER, HOLDS_PROGRAMS, HOLDS_TRADER };
+	enum { CALLS = 7 };
+	static const unsigned portal[CALLS] = { HOLDS_TOURNEY, HOLDS_SERVER, HOLDS_LOOKOUTS, HOLDS_KITCHEN, HOLDS_FIRE, HOLDS_PROGRAMS, HOLDS_TRADER };
 	/* (a box is laid out alone, so each guardian's with no call and each
 	 * mix of calls with one guardian's reach every box there is) */
 	for (int met = 0; met <= 1; ++met) {
@@ -2104,10 +2105,10 @@ static void test_route_reads(void) {
 			for (int navi = 1; navi <= GUARDIAN_BN4_LAST; ++navi) rival_result(navi, RIVAL_MEGAMAN_WON, NULL, 1);
 		for (int b = 0; b < BIOME_COUNT; ++b)
 			for (int navi = 0; navi <= GUARDIAN_BN4_LAST; ++navi)
-				for (unsigned m = 0; m < 1u << 4; ++m) {
+				for (unsigned m = 0; m < 1u << CALLS; ++m) {
 					if (m && navi != SUPER_CYBEAST && navi != 1) continue;
 					unsigned holds = 0;
-					for (int i = 0; i < 4; ++i) holds |= m & (1u << i) ? portal[i] : 0;
+					for (int i = 0; i < CALLS; ++i) holds |= m & (1u << i) ? portal[i] : 0;
 					snprintf(what, sizeof what, "Lan's HP, area %d's way (guardian %d%s)", b, navi, met ? ", met" : "");
 					for (int dark = 0; dark <= 1; ++dark)
 						for (int route = 0; route <= 1; ++route) check_route_read(what, home_port_words(b, navi, dark, false, route, holds));
@@ -2791,13 +2792,11 @@ static bool arrow_goal(int *tx, int *ty) {
 static bool arrow_start(int r, int tx, int ty, int *x, int *y) {
 	if (r >= 0 && island_room(r)) return false;
 	int sx = r < 0 ? (int)layer.obj[0].x : layer.rooms[r].ax, sy = r < 0 ? (int)layer.obj[0].y : layer.rooms[r].ay;
-	for (int i = 1; i < layer.nobj; ++i) {
-		if (!layer.obj[i].solid || (int)layer.obj[i].x != sx || (int)layer.obj[i].y != sy) continue;
-		static const int d4[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-		for (int k = 0; k < 4; ++k)
-			if (layer.cell[sy + d4[k][1]][sx + d4[k][0]] == C_PATH) { sx += d4[k][0]; sy += d4[k][1]; break; }
-		break;
-	}
+	bool taken = layer.cell[sy][sx] == C_SOLID;   /* (a firestorm's cube, net_firestorm.c) */
+	for (int i = 1; i < layer.nobj; ++i) taken |= layer.obj[i].solid && (int)layer.obj[i].x == sx && (int)layer.obj[i].y == sy;
+	static const int d4[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+	for (int k = 0; taken && k < 4; ++k)
+		if (layer.cell[sy + d4[k][1]][sx + d4[k][0]] == C_PATH) { sx += d4[k][0]; sy += d4[k][1]; break; }
 	*x = sx;
 	*y = sy;
 	return abs(sx - tx) + abs(sy - ty) > 1;

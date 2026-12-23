@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "Whom a flame of Robot Control's storm meets",
+  "result": "Its test (0x080A6C24) never compares places. Any flame on the screen sets event 0x04EA unless MegaMan stands on floor trigger 0xC0 + the fire's way, which only BN6's own maps have, behind their cubes. On a run's floor he burned behind every cube. With the test returning at once and the flames' places compared in C, he stood behind cubes with the fire from all four sides, in the panel's middle and 10 off it each way, and kept 200 of 200 HP. In the open he went to 190.",
+  "meaning": "The cover is painted into the map's triggers and not worked out, so a storm moved to another floor needs its own test.",
+  "link": "../rom/field-games.md"
+}

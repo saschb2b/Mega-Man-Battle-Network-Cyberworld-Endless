@@ -109,7 +109,8 @@ for [the areas' games](../game/field-games.md): over SEEDS runs, each
 layer that plays one, how many pieces it placed, how far apart, how much
 of the way they hold, how many of its area's layers go without, and the first six layers of each drawn in letters,
 in `DIR/games.txt` (`src/dev/games_census.c`). It builds each layer's map
-too and fails where one left a piece off the floor.
+too and fails where one left a piece off the floor. With `--net-biome N`
+it builds that area's alone, the first two layers of its act for each seed.
 
 The seams pictures frame the tiles whose top showed a hole, the
 background through a walkable panel ([holes in the floor](../world/level-design/floor-holes.md)):
