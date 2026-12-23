@@ -20,6 +20,10 @@ int pacing_groups_report(FILE *out);
  * past one. */
 int pacing_arcs_report(FILE *out);
 
+/* ... and on the battles the NaviCust's OilBody, Fish, Battery and Jungle bring (pacing_lures.c): the share that hold their
+ * element with and without the program, by act and area. How many more lie past the band with it. */
+int pacing_lures_report(FILE *out);
+
 /* ... and on issue #1057's Navis (pacing_legends.c): the older Net's legends' forms beside the deep acts' bands and how often
  * a fork offers each, and where the nine are met over a first cycle. How many legends' first forms lie inside their band. */
 int pacing_legends_report(FILE *out);

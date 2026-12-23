@@ -3,7 +3,7 @@ type: Research
 title: "SubChips for a long run"
 description: "How a carried heal grows with MegaMan, why each counter sells one and two field tools to consider later."
 tags: [game, economy, progression, subchips]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T18:16:29Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
 sources:
   - id: player
     resource: "Aguiargo 100's suggestion relayed by the owner on 21 December 2026"

@@ -24,6 +24,17 @@ Encounter loot_random_battle(int depth, int biome, int kind, uint32_t layer_seed
  * --dev groups; 0 none, 1 of any template, 1 + N of template N from 1,
  * --dev group=N. The build's step 1: no run of a player's sets it) */
 extern int loot_groups_always;
+/* The element whose viruses a program on the NaviCust's board brings
+ * (ELEM_FIRE to ELEM_WOOD: OilBody's, Fish's, Battery's and Jungle's; 0
+ * none), set by the director around a layer's own rolls alone. As BN6's
+ * roll keeps the area's records that hold one where it has any
+ * (docs/rom/navicust.md, The net's programs), so do these: the area's
+ * battles that hold one inside the act's band, else its battles as they
+ * come; and the act's arc keeps its signature, with one of the element
+ * beside it (docs/game/navicust.md, 12). Never a Server's or a duel's. */
+extern int loot_lure;
+/* Whether a virus of element `elem` is among battle `e`'s foes */
+bool loot_holds(const Encounter *e, int elem);
 /* The acts' arcs (group_arc.h; docs/game/progression/encounter-groups.md):
  * each layer of the main path has one group battle, its first random
  * battle (on the run's first layer its second), and the Server's challenge
@@ -113,6 +124,9 @@ LootFind loot_mystery_roll(int param, int depth);
  * HPMemory is at BN6's cap (issue 967): its other find, a chip three tiers
  * up, rolled aside, the layer's other rolls left as they were */
 LootFind loot_rich_chip(int depth);
+/* The zenny a green Mystery Data holds where it is zenny: what every one
+ * of a layer's holds with Millions on the board (docs/game/navicust.md, 12) */
+int loot_green_zenny(int depth);
 /* An in-battle Mystery Data's four rewards. RESULT reads a reward_chip
  * (including its wide form), never a folder entry (docs/rom/battle.md,
  * The second reward). Three chips a tier above a blue Mystery Data's,

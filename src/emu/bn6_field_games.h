@@ -101,7 +101,7 @@
 #define BN6_GAZE_TURN         0x08094871u /* a scene's call (BN6_CS_CALL): MegaMan turns to the lookout the scene was started with */
 #define BN6_GAZE_MARK         0x080948E1u /* ... a mark over that lookout (list 7's BN6_GAZE_MARK_SPRITE, compressed: the map loads it), its sound, his place in the list kept (u32 past the toolkit's 0x40, at +0x34) */
 #define BN6_GAZE_MARK_SPRITE  0x7C        /* "!!" in a yellow burst, one animation of 4 frames */
-#define BN6_GAZE_MARK_SOUND   0xA5
+#define BN6_GAZE_MARK_SOUND   0xA5        /* ... the sound it comes with */
 #define BN6_GAZE_BLINK        0x080948ADu /* ... he blinks out, a burst over him */
 #define BN6_GAZE_STATE        0x02000000u /* the lookouts as they stand, BN6_GAZE_STANDS bytes each: +0 the way he looks in its low two bits, 0x40 MegaMan in it; */
 #define BN6_GAZE_STANDS       6

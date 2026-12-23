@@ -37,7 +37,9 @@
  * learned as the layer begins, a second on a New 3DS) */
 #define LEAN_TWO_LOOKS (LEAN_LEVEL >= 1)
 
-/* the light MegaMan rides into the Net in blocks of four pixels */
+/* the way into the Net in blocks of four pixels, half as many of MegaMan
+ * trailing behind him; and in Dr. Hikari's scenes a room's light worked
+ * out once for eight, a torn display's rows shown twice */
 #define LEAN_COARSE_LIGHT (LEAN_LEVEL >= 1)
 
 /* fewer areas to fall past, there and at the short net's end, and none of

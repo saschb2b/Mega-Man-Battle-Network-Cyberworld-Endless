@@ -3,7 +3,7 @@ type: Design
 title: "The rescue pack"
 description: "The job of Tab's Navi: somebody deep down can't take another step. Turn everything they need until it fits the box, mind the stickers, and Lan's Beat flies it over."
 tags: [game, design, events, friends, puzzle, economy]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - resource: "Owner's rework of 23 December 2026: no side-scroller, a packing puzzle with odd shapes that turn, things that can't lie next to each other, something only Lan can put in, and then it flies by itself"
     author: human:saschb2b

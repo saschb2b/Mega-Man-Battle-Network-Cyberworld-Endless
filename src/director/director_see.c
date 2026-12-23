@@ -187,7 +187,10 @@ static void see_bug_note(void) {
 	seen.bug_note_t = 300;
 }
 
-/* The note over the PET (see_bug_note), wrapped in a box at the top */
+/* The note over the PET (see_bug_note), wrapped in a box at the top (its
+ * lines two pixels apart: the apostrophe of "board's" read as a comma after
+ * the "A bug!" over it) */
+#define NOTE_LINE (TEXT_H + 2)
 void director_draw_bug_note(void) {
 	if (seen.bug_note_t <= 0) return;
 	char lines[4][64];
@@ -206,10 +209,10 @@ void director_draw_bug_note(void) {
 		s += cut;
 		while (*s == ' ') ++s;
 	}
-	int a = seen.bug_note_t < 16 ? seen.bug_note_t * 255 / 16 : 255, h = n * TEXT_H + 6;
+	int a = seen.bug_note_t < 16 ? seen.bug_note_t * 255 / 16 : 255, h = n * NOTE_LINE + 4;
 	fill_rect(x0, y0, w, h, rgba(40, 0, 16, (Uint8)(220 * a / 255)));
 	fill_rect(x0, y0 + h - 1, w, 1, rgba(255, 110, 110, (Uint8)(220 * a / 255)));
-	for (int i = 0; i < n; ++i) text_draw(x0 + 4, y0 + 3 + i * TEXT_H, lines[i], rgba(255, 230, 230, (Uint8)a), TEXT_LEFT);
+	for (int i = 0; i < n; ++i) text_draw(x0 + 4, y0 + 3 + i * NOTE_LINE, lines[i], rgba(255, 230, 230, (Uint8)a), TEXT_LEFT);
 }
 
 void director_see(void) {

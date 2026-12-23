@@ -3,7 +3,7 @@ type: Design
 title: "By the Ducks"
 description: "Lan meets Mayl at the LevBus and visits both groups of school friends, bringing their Navis to the NetCafe."
 tags: [game, design, events, home, friends, story]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T19:18:07Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - id: brief
     resource: "Owner's request of 21 December 2026 to explore Lan's school friends, their shared history and how their Navis could help MegaMan"

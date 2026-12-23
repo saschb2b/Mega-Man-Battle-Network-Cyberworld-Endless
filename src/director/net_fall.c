@@ -8,9 +8,12 @@
 #include "jack_in_art.h"
 
 void net_fall_dark(uint32_t *px, int x, int y, int most) {
-	for (int j = 0; j < EMU_H; ++j) for (int i = 0; i < EMU_W; ++i) {
-		int far = (i - x) * (i - x) + 2 * (j - y) * (j - y), k = far < 25600 ? most * (25600 - far) / 25600 : 0;
-		px[j * EMU_W + i] = mix(colour(5, 8, 28), colour(22, 44, 128), k);
+	enum { REACH = 160 * 160 };
+	uint32_t by[257];
+	for (int k = 0; k <= most; ++k) by[k] = mix(colour(5, 8, 28), colour(22, 44, 128), k);
+	for (int j = 0; j < EMU_H; j += GRAIN) for (int i = 0; i < EMU_W; i += GRAIN) {
+		int far = (i - x) * (i - x) + 2 * (j - y) * (j - y);
+		grain(px, i, j, by[far < REACH ? most * (REACH - far) / REACH : 0]);
 	}
 }
 

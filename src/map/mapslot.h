@@ -30,6 +30,8 @@ typedef struct {
 	uint8_t content[8];
 } MysteryData;
 
+#define MD_KIND_ZENNY  3   /* (a content's first byte, where it holds zenny) */
+
 #define MYSTERY_BLUE   1
 #define MYSTERY_PURPLE 3   /* locked: the game's text asks for an Unlocker (item 0x85) and takes it */
 #define MYSTERY_GREEN  5

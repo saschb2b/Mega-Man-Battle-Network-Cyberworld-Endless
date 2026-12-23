@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Fast forward"
 description: "Fast forward's frame batches in `scene_emu.c`: where BN6's state allows it (`fast_forward_game.c`, never the Custom screen or a fight), the 10 ms budget, the music at its own pace on the engine's MP2K and handed back, the effects kept at pitch by crossfaded grains, run time in game frames."
 tags: [engine, emulation]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:45:00Z }
 ---
 
 # Fast forward
@@ -34,7 +34,10 @@ played only where the batch's time and the last frame's still fit, so a
 machine that cannot run 3x runs what it can, and the loop's own pace is
 kept (headless, it runs at the speed set). Every frame but the last is
 played unshown, mGBA's `frameskipCounter` set so the core draws no
-picture for it, as for a frame the loop catches up with. On the core's
+picture for it, as for a frame the loop catches up with. The PSP's gpSP
+does the same since 23 December 2026: it leaves a picture out where its
+frontend says the sound is about to run dry, so it is told so before each
+frame nobody sees (`leaves_out`, `src/emu/emu_gpsp.c`). On the core's
 own thread (the New 3DS) each frame of the batch waits for the one before
 it, so the budget lets fewer through: not measured on a 3DS yet.
 
