@@ -725,7 +725,7 @@ void director_update(void) {
 	if (D.town) { home_update(); return; }
 	++D.frame;
 	++D.act_frames;
-	if (gameover_update() || leave_frame()) return;
+	if (gameover_update() || leave_frame()) { echo_leaves(); return; }
 	map_label();   /* (once MegaMan has arrived: not over the jack-out) */
 	/* (no way-on arrow over a liberation's board: its way is the board's) */
 	if (!lib_on()) arrow_update();
@@ -737,7 +737,7 @@ void director_update(void) {
 	 * after every fight) */
 	int screen = emu_read8(BN6_GAMESTATE);
 	if (main_mode() != BN6_MODE_GAME ? main_mode() != BN6_MODE_GAME_OVER : screen == BN6_SUB_PET) D.pet_seen = true;
-	if (on_map()) { unwedge(); if (!lib_on()) push_arrow(); exit_pad_step(); floor_walk(); hp_full_watch(); heal_turn_watch(); bug_watch(); spin_watch(); grant_spins(); bugfrag_trade(); code_watch(); reg_watch(); draft_skip_watch(); home_jobs_watch(); runlog_walked(); dealer_heard(); programs_frame(); }
+	if (on_map()) { unwedge(); if (!lib_on()) push_arrow(); exit_pad_step(); floor_walk(); hp_full_watch(); heal_turn_watch(); bug_watch(); spin_watch(); grant_spins(); bugfrag_trade(); code_watch(); reg_watch(); draft_skip_watch(); home_jobs_watch(); runlog_walked(); dealer_heard(); programs_frame(); workshop_frame(); }
 	cinema_on_map(on_map());
 	if (!on_map()) {
 		patrol_dissolve();

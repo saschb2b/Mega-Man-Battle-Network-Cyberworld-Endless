@@ -59,6 +59,10 @@ bool lanhp_spar_say(const uint8_t *archive, int n);
  * lanhp_archive_say */
 #define LANHP_ARCHIVE_GONE_FLAG 0x14E3
 bool lanhp_archive_say(const uint8_t *archive, int n);
+/* The other MegaMan of a visit with a `guest` in it (docs/game/both-of-them.md),
+ * set down at world (x, y) in animation `anim`, off the map until then;
+ * nobody bumps into him. */
+void lanhp_guest(int x, int y, int anim);
 /* The gate's core flickering while a call is under way (each frame), else
  * lit. */
 void lanhp_gate_calling(bool on);

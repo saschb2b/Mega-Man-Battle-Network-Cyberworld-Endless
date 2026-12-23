@@ -14,7 +14,6 @@
 #include "cinema.h"
 #include "director_see.h"
 #include "director_state.h"
-#include "flags.h"
 #include "gamecall.h"
 #include "gfx.h"
 #include "guardians.h"
@@ -66,7 +65,7 @@ bool ambush_wait(void) {
 bool ambush_active(void) { return A.active; }
 bool ambush_dark(void) { return A.active && A.dark; }
 bool ambush_face(void) { return A.active && A.face; }
-bool ambush_corrupt(void) { return A.active && A.phase == ARENA_TITLE; }
+bool ambush_corrupt(void) { return A.active && (A.phase == ARENA_TITLE || D.echo.stranger); }
 
 /* Use the scheduled guardian's actual version and clock even when the
  * battle belongs to DarkMegaMan. The reward stays the area's own. */
@@ -108,7 +107,7 @@ void ambush_stage(int phase, int t) {
 	if (!A.active) return;
 	A.phase = phase;
 	A.t = t;
-	bool face = (phase == ARENA_TITLE || phase == ARENA_AFTER) && flag_get(LAYER_ECHO_FACE_FLAG);
+	bool face = (phase == ARENA_TITLE || phase == ARENA_AFTER) && talk_voice();
 	if (!A.face && face) ++A.voices;
 	A.face = face;
 	if (phase == ARENA_TITLE && !A.dark && A.voices == 3 && !A.borrowed) {

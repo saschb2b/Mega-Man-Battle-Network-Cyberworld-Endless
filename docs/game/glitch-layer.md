@@ -3,7 +3,7 @@ type: Design
 title: "The Glitch layer"
 description: "A rare side layer behind a glitching exit pad: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026."
 tags: [game, design, glitch]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
 sources:
   - id: owner
     resource: "The owner's brief, given in the project's sessions on 4 November 2026"
@@ -33,7 +33,8 @@ and a reward worth it.
 
 This page is the design, run through the game-design skill and checked
 against [the core loop's review](core-loop.md), with the owner's calls
-at the end.
+at the end. What the layer is to the story, and what nobody ever says
+about it, is [a part of that](unknown-caller.md#what-nobody-knows).
 
 ## The experience
 

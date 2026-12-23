@@ -13,6 +13,7 @@
 #include "emu.h"
 #include "flags.h"
 #include "gamecall.h"
+#include "layer_objs.h"
 #include "place_lines.h"
 #include "script_kit.h"
 #include "text.h"
@@ -23,6 +24,7 @@
 static struct {
 	bool running, seen, refused;
 	int t;
+	int voice, next;   /* (the picture's box, and the one its script has just run) */
 } K;
 
 /* whether a talk may begin: none under way, no chat box of the game's, none refused */
@@ -137,6 +139,18 @@ void talk_describe(FILE *f) {
 }
 
 bool talk_busy(void) { return K.running; }
+
+int talk_voice(void) { return K.voice; }
+
+void talk_see(void) {
+	enum { SCRIPT_END = 0xE6 };   /* (ta_end) */
+	K.voice = K.next;
+	bool open = emu_read8(BN6_CHATBOX) != 0;
+	int voice = flag_get(LAYER_VOICE_FACE_FLAG) ? 'V' : flag_get(LAYER_ECHO_FACE_FLAG) ? 'E' : 0;
+	/* (all said, and the last page stands a few frames more, till BN6 closes the box on it) */
+	if (open && !voice && emu_read8(emu_read32(BN6_CHATBOX_SCRIPT_AT)) == SCRIPT_END) return;
+	K.next = open ? voice : 0;
+}
 
 void talk_reset(void) {
 	if (K.running && cinema_input_mode() == CINEMA_TALK) cinema_input(CINEMA_FREE);

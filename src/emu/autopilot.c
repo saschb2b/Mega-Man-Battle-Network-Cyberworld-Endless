@@ -549,7 +549,8 @@ static bool heal_panel(bool guardian, int *x, int *y) {
 		return false;
 	}
 	if (healed_on == run.depth && hp * 2 > max && !guardian) return false;
-	for (int i = 0; i < layer.nobj; ++i)
+	if (autopilot_game_heal(x, y)) { going = run.depth; return true; }
+	for (int i = 0; i < layer.nobj && layer.game.kind != GAME_KITCHEN; ++i)
 		if (layer.obj[i].type == OBJ_HEAL) {
 			*x = (int)layer.obj[i].x;
 			*y = (int)layer.obj[i].y;
@@ -598,6 +599,7 @@ static uint32_t route_keys(uint32_t frame) {
 static int home_goal(int px, int py, uint32_t frame, int *wx, int *wy, uint32_t *keys) {
 	/* (a liberation's board, docs/game/liberation/: its own play) */
 	if (lib_on()) { *keys = lib_auto_keys((int)frame); return HOME_KEYS; }
+	if (autopilot_game_keys(frame, keys)) return HOME_KEYS;
 	/* (a reward pick's screen: its first row taken, as the chat box's
 	 * options were, A after a rest, as its keys want: reward_pick_state.h) */
 	if (director_pick_shown()) { *keys = frame % 32 < 2 ? KEY_A : 0; return HOME_KEYS; }

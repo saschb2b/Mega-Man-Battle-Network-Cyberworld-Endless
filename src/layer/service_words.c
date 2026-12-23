@@ -9,6 +9,7 @@
 
 #include "bn6.h"
 #include "darkchips.h"
+#include "data.h"
 #include "guardians.h"
 #include "rom.h"
 #include "run.h"
@@ -61,6 +62,16 @@ static int heal_got(TextArchive *t, int amount) {
 	ta_bytes(t, got, sizeof got);
 	ta_wait(t);
 	return at;
+}
+
+HealSpot ta_heal_given(TextArchive *t, int amount) {
+	uint8_t a[2], got[HEAL_GOT_LEN];
+	ta_heal_bytes(amount, a, got);
+	uint8_t heal[] = { 0xFB, 0x08, a[0], a[1] };   /* ts_start_heal, BN6's own, no higher than his max, at once (bn6f chatbox_804252C) */
+	int at = t->len + 2;
+	ta_bytes(t, heal, sizeof heal);
+	ta_open(t);
+	return (HealSpot){ at, heal_got(t, amount) };
 }
 
 int ta_heal(TextArchive *t, int variant, int told_flag, int full_flag, int amount, bool vow, HealSpot *spot) {
@@ -207,14 +218,22 @@ static void challenge_ask(TextArchive *t, ScriptsChoice c, int no) {
 	ta_end(t);
 }
 
+static char letter(int code) { return code == 26 ? '*' : (char)('A' + code); }
+
+/* What it pays, each by name: "a good chip" left a playtester guessing
+ * whether the risk was worth it */
+static void server_holds(char *out, size_t n, const ScriptsVault *v) {
+	char program[ROM_NAME] = "";
+	if (v->program) program_name(v->program, program, sizeof program);
+	snprintf(out, n, "It holds %s %c,%s %c%s%s %c%s%s!", v->name[0], letter(v->code[0]), v->name[1], letter(v->code[1]),
+		*program ? "," : " and ", v->name[2], letter(v->code[2]), *program ? " and " : "", program);
+}
+
 int ta_challenge(TextArchive *t, ScriptsChoice c, int won_flag, int pick, const ScriptsVault *v, const char *navi) {
 	int quiet = ta_say(t, FACE_MEGAMAN, "The signal's quiet now,Lan.");
 	int no = ta_closing(t);
-	/* (what it pays, the three by name: "a good chip" left a playtester
-	 * guessing whether the risk was worth it) */
-	char held[160];
-	snprintf(held, sizeof held, "It holds %s %c,%s %c and %s %c!", v->name[0], v->code[0] == 26 ? '*' : 'A' + v->code[0],
-		v->name[1], v->code[1] == 26 ? '*' : 'A' + v->code[1], v->name[2], v->code[2] == 26 ? '*' : 'A' + v->code[2]);
+	char held[192];
+	server_holds(held, sizeof held, v);
 	/* (said on the layer, a later talk, after a No or a run from its
 	 * battle, is the three and the question: session 78) */
 	int later = ta_script(t);

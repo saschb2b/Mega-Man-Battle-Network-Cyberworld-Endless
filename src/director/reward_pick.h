@@ -17,11 +17,14 @@
 #include <stdint.h>
 
 /* the picks: the screen each opens takes its name (reward_pick_text.c) */
-enum { PICK_DRAFT, PICK_VAULT, PICK_ORDER, PICK_OFFICIAL, PICK_SERVER, PICK_COPY, PICK_GIFT, PICK_RELAY,
-	PICK_FRIEND /* (past what the kind's three flags hold: opened by reward_pick_open_cb alone) */, PICK_KINDS };
+enum { PICK_DRAFT, PICK_VAULT, PICK_ORDER, PICK_OFFICIAL, PICK_SERVER, PICK_COPY, PICK_GIFT,
+	PICK_WORKSHOP /* the NaviCust vendor's workbench: a program compressed, paid for in BugFrags (workshop.c) */,
+	PICK_RELAY, PICK_FRIEND /* (past what the kind's three flags hold: opened by reward_pick_open_cb alone) */, PICK_KINDS };
 /* what a choice is */
 enum { PICK_CHIP, PICK_PROGRAM, PICK_HP };
-#define PICK_MOST 3
+#define PICK_CHIPS 3  /* a pick's chips, its programs or the gift's three */
+#define PICK_MOST 4   /* ... and a Server's program beside its chips */
+#define PICK_ROOM 12  /* ... and the workshop's: a list, which scrolls */
 #define PICK_MORE 2   /* a chip row's pack: chips past its own */
 /* B on a pick: its skip's script (the draft's BugFrags, a row of its
  * own), or none: B leaves (a vault's, which keeps), or does nothing (the
@@ -47,11 +50,14 @@ typedef struct {
 	bool archived;      /* the Archiver supplied the lead chip */
 	uint16_t more_id[PICK_MORE];
 	uint8_t more_code[PICK_MORE];
+	/* the workshop's: its price in BugFrags, and the program that fits the board once this one is compressed (this one among
+	 * them), 0 where none waits for it */
+	uint8_t price, lets;
 } PickChoice;
 
 typedef struct {
 	uint8_t n;
-	PickChoice c[PICK_MOST];
+	PickChoice c[PICK_ROOM];
 	int16_t skip;       /* B's script, or PICK_B_LEAVES, PICK_B_NOTHING */
 	int16_t frags;      /* the skip's BugFrags, its row under the choices (0: no row) */
 } PickOffer;

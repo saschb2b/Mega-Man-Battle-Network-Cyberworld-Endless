@@ -8,6 +8,8 @@
 #include <stdio.h>
 
 #include "foes.h"
+#include "other_mega.h"   /* (who it is that calls, in the story, */
+#include "other_words.h"  /* ... and what he says on the way home) */
 #include "picture_ink.h"
 
 #define ECHO_STEPS 24
@@ -22,10 +24,11 @@ typedef struct {
 	EchoStep step[ECHO_STEPS];
 	EchoRescue rescue;    /* appended to old notes, independent of the next recording */
 	uint8_t third;        /* the third family, zero in notes with only a pair */
+	uint8_t stranger;     /* whoever called this run was not him: he was home (other_mega.h) */
 } EchoNote;
 
 enum { ECHO_NONE, ECHO_BROKEN, ECHO_HEARD, ECHO_LOST, ECHO_FRONT, ECHO_GROUND };
-enum { ECHO_HIDDEN, ECHO_TRACE, ECHO_CLOSE, ECHO_TOGETHER, ECHO_STOP, ECHO_STEP, ECHO_CORE };
+enum { ECHO_HIDDEN, ECHO_TRACE, ECHO_CLOSE, ECHO_TOGETHER, ECHO_STOP, ECHO_STEP, ECHO_CORE, ECHO_WAITS };
 
 enum { ECHO_QUIET, ECHO_REPLAY, ECHO_LIVE };
 /* The loan belongs to the current run. A second visit, a return from
@@ -38,11 +41,15 @@ void echo_encounter(Encounter *e);
 void echo_battle_start(void);
 void echo_battle_end(bool won);
 void echo_update(void);
+/* ... and with a warp off the layer under way */
+void echo_leaves(void);
 bool echo_pending(void);
 /* The last run calls on this layer, now or as soon as MegaMan has arrived */
 bool echo_calls(void);
 bool echo_core(void);
 bool echo_copied_face(void);
+/* ... and it is not his: the voice that has his words once he is home */
+bool echo_strange_face(void);
 int echo_signature(void);
 void echo_describe(FILE *f);
 void echo_field_begin(void);
@@ -51,9 +58,13 @@ void echo_rift(uint32_t *pixels, int player, int copy, int pulse, int strength, 
  * once the box is open: `dark` the ambush's colours, `torn` Bass's gold */
 void echo_face_ink(PictureInk *pixels, bool dark, bool torn);
 /* The other MegaMan standing at (x, y), as the layers' signal shows him */
-typedef struct { struct Sprite *sprite; int pose, frame, alpha, pulse; } EchoFigure;   /* (gfx.h's Sprite) */
+typedef struct { struct Sprite *sprite; int pose, frame, alpha, pulse; bool strange; } EchoFigure;   /* (gfx.h's Sprite; `strange`: not him, the light in him another) */
 void echo_figure(const EchoFigure *e, int x, int y);
 void echo_field_update(int scene, int voice, int call);
+/* He goes where MegaMan goes, a frame of it */
+void echo_field_leaves(void);
+/* Him in the picture, clear of the chat box */
+bool echo_field_shows(void);
 bool echo_start_arrival(void);
 void echo_arrival_words(void);
 const char *echo_core_call(void);

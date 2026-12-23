@@ -93,6 +93,7 @@ typedef struct {
 	bool portal_taken;     /* ... a portal's way is under way */
 	const char *home_beaten;   /* ... guardian's name until the greeting and heal */
 	bool home_back;        /* ... home from a trip back (docs/world/home/going-back.md), not an act */
+	bool other_comes;      /* ... and with the other MegaMan, from an act's last exit until their words at home (home_other.c) */
 	bool home_saved;       /* ... and the run saved there */
 	bool home_hp_capped;   /* ... MegaMan's HPMemory at BN6's cap as the visit began: a vow pays zenny (director_jobs.c; kept across a CONTINUE: act_note) */
 	bool home_save_due;    /* the PET's Save at home, waiting for MegaMan (or Lan) free */
@@ -251,6 +252,12 @@ int programs_lure(void);
 bool programs_talk(void);
 void programs_frame(void);
 void programs_describe(FILE *f);
+/* The NaviCust vendor's workbench (workshop.c): LAYER_WORKSHOP_FLAG kept on
+ * his layer and the work paid for done (each frame on the map); its screen,
+ * as his talk asks for it; and the board in the state's words. */
+void workshop_frame(void);
+void workshop_open(void);
+void workshop_describe(FILE *f);
 
 /* The shared dive (director_crew.c, docs/online/shared-dive.md): whether a
  * dive is under way, and the layer's random battle `index` as every

@@ -67,6 +67,8 @@ def stories():
     duel = scenario('battle_duel')
     gates = scenario('layer_gates')
     red = scenario('red_data')
+    bench = scenario('programs_workshop').MANY['what-fits']
+    server = scenario('programs_found').MANY['server-program']
     boss = scenario('battle_guardian')
     board = scenario('liberation_board')
     setup = hp.ARRIVED + hp.PANEL + [('until', 'wayready=yes', 200)]
@@ -87,6 +89,8 @@ def stories():
         Story('chip-pad', 'Dive Gift · chip', opening + ' --pad xbox', 'pickof=chip', gift.OPEN + ['press PAD.dpdown; wait 18'], device='Xbox'),
         Story('program', 'Dive Gift · program', opening, 'pickof=program', gift.OPEN + ['press DOWN; press DOWN; wait 18']),
         Story('reroll', 'Reroll · cancel selected', opening, 'giftroll=no', gift.OPEN + ['press R; wait 12']),
+        Story('workshop', 'Workshop · what fits then', bench['START'], 'workfits=3', through(bench, 'workfits=3') + ['wait 24']),
+        Story('compress', 'Workshop · compressing', bench['START'], 'working=yes', through(bench, 'workfits=3') + ['wait 24; press A; wait 2'], 14, 3),
         Story('log', 'Navi Log', 'pet/navi-log', 'screen=navi-log', frames=10, stride=5),
         Story('log-later', 'Navi Log · a finished page and a new Emblem elsewhere', 'pet/navi-log --dev emblems=59', 'category=Folders II',
               ['press L; wait 40'], frames=10, stride=5),
@@ -127,6 +131,7 @@ def stories():
         Story('vault', 'Vault · locked', gates.VAULT, 'vaultlock=vault', gates.ARRIVE + ['by vault; wait 10; press A; wait 40']),
         Story('scan', 'Vault · chip scan', gates.MANY['vault-pays-one-chip']['START'], 'pickof=chip',
               gates.ARRIVE + ['by vault; wait 10; press A; wait 1'], 16, 3),
+        Story('server', "Server · a program beside its chips", server['START'], 'pickof=program', through(server, 'pickof=program') + ['wait 24']),
         Story('guardian', 'Guardian announced', boss.START, 'card=title',
               [('until', 'staging=approach', 3000), ('repeat', 'wait 4', 'card=title', 90)], 16, 5),
         Story('act', 'Arrival · unknown guardian', hp.HOME, 'card=area',

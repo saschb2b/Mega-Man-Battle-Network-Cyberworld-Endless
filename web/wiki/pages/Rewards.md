@@ -24,7 +24,7 @@ A run's **rewards** are what MegaMan gathers on the way down: chips, zenny, HPMe
 | [[Mystery_Data]] | Chips, [[Zenny|zenny]], BugFrags; from the rich blue ones an HPMemory now and then; the run's Spin, an Unlocker, ScrtData |
 | The gift | On the first layer a Mr.Prog offers one of three: two HPMemory, a ★3 chip or a NaviCust program. If the last run ended before its first guardian, he gives one HPMemory first |
 | A [[Guardians|guardian]] | His Guardian Data, below |
-| A Server | A pick of one chip from three, each the hardest hitting of four rolled two layers deeper, in the folder's codes or \* |
+| A Server | A pick of one from four: three chips, each the hardest hitting of four rolled two layers deeper, in the folder's codes or \*, and a [[NaviCust]] program that fits the board |
 | A collector's vault | Three rare chips, one to take |
 | A sealed gate's SP Navi | His SP chip |
 | Bass | One of BN6's GigaChips ([[Super_bosses]]) |
@@ -58,7 +58,7 @@ BN6 hands its rewards out one at a time and has no screen for a pick of one amon
 | A guardian's draft | Up to three programs, then BugFrags | Moves to the BugFrags' row | PROGRAM DATA |
 | A collector's vault | Three chips | Leaves; the vault keeps them | VAULT |
 | An official gate ([[Rival]]) | Three chips | Leaves; the gate keeps them | CHIP ORDER, OFFICIAL VAULT |
-| A won Server | Three chips | Leaves; the Server's talk opens the pick again | SERVER DATA |
+| A won Server | Three chips and a program | Leaves; the Server's talk opens the pick again | SERVER DATA |
 | A glitch layer's copy | Three chips | Leaves | GLITCH DATA |
 | The gift | Two HPMemory, a chip, a program | Nothing: it waits for a pick | GIFT |
 

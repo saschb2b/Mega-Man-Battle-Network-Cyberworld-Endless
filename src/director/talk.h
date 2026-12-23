@@ -23,6 +23,13 @@ bool talk_script(uint32_t archive, int script);
 /* Each frame: gives the keys back once the conversation has closed. */
 void talk_update(void);
 bool talk_busy(void);
+/* Whose words the chat box in the picture has, for the light its face stands
+ * in: 'E' the other MegaMan's, 'V' the voice's, else 0. BN6 shows a page the
+ * frame after its script has run, and the marks (ta_pages) go with the script:
+ * read as they are, they lit the face before, and his own went plain for a
+ * frame. talk_see takes them down, each frame before anyone asks. */
+int talk_voice(void);
+void talk_see(void);
 /* No talk begins while on (a quit running the game on to MegaMan free: director_settle.c) */
 void talk_refuse(bool on);
 bool talk_refused(void);
