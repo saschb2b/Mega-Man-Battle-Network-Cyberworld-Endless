@@ -365,7 +365,7 @@ static void pick_all(const TileBook *books, int nbooks, const TileSeams *seams, 
 	memset(map, 0, cells * 2 * sizeof *map);   /* (off the floor a tile keeps nothing) */
 	memset(left, 0, cells);
 	if (!picked_open(&p, cells)) return;   /* (no memory: a map of nothing) */
-	tiles_keep_begin(g, floor, ctx, true);
+	tiles_keep_begin(true);
 	lay_whole(&p);
 	TileStats first = tiles_stats;   /* (the passes below would count twice) */
 	for (int pass = 0; pass < PASSES; ++pass)

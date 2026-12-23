@@ -23,6 +23,19 @@
 #define PIECES_MAX   10
 #define TRIES       500
 
+/* A row's pixels x0 to x1 marked, a bit each */
+static void mark_row(uint8_t *row, int W, int x0, int x1) {
+	if (x0 < 0) x0 = 0;
+	if (x1 >= W) x1 = W - 1;
+	if (x0 > x1) return;
+	uint8_t first = (uint8_t)(0xFF << (x0 & 7)), last = (uint8_t)(0xFF >> (7 - (x1 & 7)));
+	int i = x0 / 8, end = x1 / 8;
+	if (i == end) { row[i] |= first & last; return; }
+	row[i] |= first;
+	while (++i < end) row[i] = 0xFF;
+	row[end] |= last;
+}
+
 /* Pixels of floor, faces and legs, over the whole map; `reach` pixels
  * under its lower edges are the floor's (0: FACE_REACH). */
 static uint8_t *footprint(const AreaSrc *a, int reach) {
@@ -38,15 +51,11 @@ static uint8_t *footprint(const AreaSrc *a, int reach) {
 			if (z == HEIGHT_UNEVEN) z = 0;
 			int cx = area_px(a->tw, X, Y), cy = area_py(a->th, X, Y) - z;
 			if (cx < 0 || cy < 0 || cx >= W || cy >= H || !a->idx[(size_t)cy * W + cx]) continue;
-			/* the diamond (64 x 32), and under it its faces */
-			for (int dx = -32 - PAD; dx <= 32 + PAD; ++dx) {
-				int half = (32 - abs(dx)) / 2;
-				if (half < 0) half = 0;
-				int top = cy - half - PAD, bottom = cy + half + reach + PAD;
-				for (int y = top; y <= bottom; ++y) {
-					int x = cx + dx;
-					if (x >= 0 && y >= 0 && x < W && y < H) fp[(size_t)y * a->tw + x / 8] |= (uint8_t)(1u << (x % 8));
-				}
+			/* the diamond (64 x 32), and under it its faces, row by row */
+			for (int r = -16 - PAD; r <= 16 + reach + PAD; ++r) {
+				/* (its half height where the row crosses it, 0 past its upper and lower corners' band) */
+				int cut = -r - PAD > r - reach - PAD ? -r - PAD : r - reach - PAD, side = cut > 0 ? 32 - 2 * cut : 32 + PAD;
+				if (cy + r >= 0 && cy + r < H) mark_row(fp + (size_t)(cy + r) * a->tw, W, cx - side, cx + side);
 			}
 		}
 	return fp;
@@ -106,14 +115,18 @@ static void scenery_tiles(const AreaSrc *a, bool bg_in_map, const uint8_t *fp, u
 	int W = a->tw * 8, tw = a->tw, th = a->th;
 	for (int ty = 0; ty < th; ++ty)
 		for (int tx = 0; tx < tw; ++tx) {
-			int drawn = 0, on_floor = 0;
-			for (int y = 0; y < 8; ++y)
-				for (int x = 0; x < 8; ++x) {
-					size_t i = (size_t)(ty * 8 + y) * W + tx * 8 + x;
-					if (!(bg_in_map ? a->idx0 : a->idx)[i]) continue;
-					++drawn;
-					on_floor += fp[i / 8] >> (i % 8) & 1;
-				}
+			int drawn = 0;
+			bool on_floor = false;
+			const uint8_t *px = (bg_in_map ? a->idx0 : a->idx) + (size_t)(ty * 8) * W + tx * 8;
+			for (int y = 0; y < 8; ++y, px += W) {
+				uint32_t four[2];
+				memcpy(four, px, sizeof four);
+				if (!(four[0] | four[1])) continue;
+				unsigned row = 0;
+				for (int x = 0; x < 8; ++x) row |= (px[x] ? 1u : 0u) << x;
+				drawn += __builtin_popcount(row);
+				on_floor |= (row & fp[(size_t)(ty * 8 + y) * tw + tx]) != 0;
+			}
 			if (drawn && !on_floor && !flat(a, tx, ty)) kind[ty * tw + tx] = 1;
 			else if (drawn) kind[ty * tw + tx] = 3;   /* other art */
 			pixels[ty * tw + tx] = (uint8_t)drawn;

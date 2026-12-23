@@ -82,34 +82,49 @@ static uint8_t *map_gfx(uint32_t ts, uint32_t pal, uint32_t colors[256]) {
 	return vram;
 }
 
-/* Draws tile maps into px (tw * 8 x th * 8) and its colour indices into
- * idx, each where given, layer `top` over the others, marking its pixels
- * in front when given. The real world's maps use 256-colour
- * tiles (64 bytes, a colour index per pixel), the internet's 16-colour
- * ones (32 bytes, a bank per map entry). */
-static void draw_layers(const uint8_t *vram, const uint32_t colors[256], uint16_t *const *tile, int layers, int top, int tw, int th, uint32_t *px, uint8_t *front, uint8_t *idx, bool bpp8) {
-	int W = tw * 8;
-	for (int k = 0; k < layers; ++k) {
-		int l = k == layers - 1 ? top : k < top ? k : k + 1;   /* the others first, then `top` */
-		for (int ty = 0; ty < th; ++ty)
-			for (int tx = 0; tx < tw; ++tx) {
-				uint16_t e = tile[l][ty * tw + tx];
-				if (!(e & 0x3FF)) continue;
-				const uint8_t *t = vram + (e & 0x3FF) * (bpp8 ? 64 : 32);
-				if ((e & 0x3FF) * (bpp8 ? 64 : 32) + (bpp8 ? 64 : 32) > 0x10000) continue;
-				for (int y = 0; y < 8; ++y)
-					for (int x = 0; x < 8; ++x) {
-						int ci;
-						if (bpp8) ci = t[y * 8 + x];
-						else { uint8_t v = t[y * 4 + x / 2]; ci = (x & 1) ? v >> 4 : v & 15; }
-						if (!ci) continue;
-						int X = (e & 0x400) ? 7 - x : x, Y = (e & 0x800) ? 7 - y : y;
-						if (px) px[(size_t)(ty * 8 + Y) * W + tx * 8 + X] = colors[bpp8 ? ci : (e >> 12) * 16 + ci];
-						if (idx) idx[(size_t)(ty * 8 + Y) * W + tx * 8 + X] = (uint8_t)(bpp8 ? ci : (e >> 12) * 16 + ci);
-						if (l == top && front) front[(size_t)(ty * 8 + Y) * W + tx * 8 + X] = 1;
-					}
-			}
+/* Tile e's row y (in the map) as its eight pixels' colour indices, the
+ * first in the lowest four or eight bits, of 16-colour graphics without
+ * their bank; false where it draws nothing. The real world's maps use
+ * 256-colour tiles (64 bytes, a colour index per pixel), the internet's
+ * 16-colour ones (32 bytes, a bank per map entry). */
+static inline bool tile_row(const uint8_t *t, uint16_t e, int y, bool bpp8, uint8_t row[8]) {
+	if (e & 0x800) y = 7 - y;
+	uint32_t four[2];
+	if (bpp8) {
+		memcpy(four, t + y * 8, sizeof four);
+		if (!(four[0] | four[1])) return false;
+		for (int x = 0; x < 8; ++x) row[e & 0x400 ? 7 - x : x] = t[y * 8 + x];
+		return true;
 	}
+	const uint8_t *p = t + y * 4;
+	uint32_t v = (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+	if (!v) return false;
+	uint8_t bank = (uint8_t)(e >> 12 << 4);
+	for (int x = 0; x < 8; ++x, v >>= 4) row[e & 0x400 ? 7 - x : x] = v & 15 ? (uint8_t)(bank | (v & 15)) : 0;
+	return true;
+}
+
+/* Draws a tile map over px (tw * 8 x th * 8, ARGB) and over its colour
+ * indices idx, and marks its pixels in front, each where given. */
+static void draw_layer(const uint8_t *vram, const uint32_t colors[256], const uint16_t *tile, int tw, int th, uint32_t *px, uint8_t *front, uint8_t *idx, bool bpp8) {
+	int W = tw * 8;
+	size_t size = bpp8 ? 64 : 32;
+	for (int ty = 0; ty < th; ++ty)
+		for (int tx = 0; tx < tw; ++tx) {
+			uint16_t e = tile[ty * tw + tx];
+			if (!(e & 0x3FF) || ((e & 0x3FF) + 1) * size > 0x10000) continue;
+			for (int y = 0; y < 8; ++y) {
+				uint8_t row[8];
+				if (!tile_row(vram + (e & 0x3FF) * size, e, y, bpp8, row)) continue;
+				size_t at = (size_t)(ty * 8 + y) * W + tx * 8;
+				for (int x = 0; x < 8; ++x) {
+					if (!row[x]) continue;
+					if (px) px[at + x] = colors[row[x]];
+					if (idx) idx[at + x] = row[x];
+					if (front) front[at + x] = 1;
+				}
+			}
+		}
 }
 
 /* The map's tiles 256-colour (64 bytes a tile, a colour index a pixel):
@@ -147,8 +162,9 @@ static bool draw_map(AreaSrc *a, uint32_t ts, uint32_t pal, uint32_t tm) {
 	if (!vram) return false;
 	bool rw = map_bpp8(a->group, tm);
 	memcpy(a->colors, colors, sizeof a->colors);
-	draw_layers(vram, colors, a->tile, a->layers, a->layers - 1, a->tw, a->th, NULL, a->front, a->idx, rw);
-	draw_layers(vram, colors, a->tile, 1, 0, a->tw, a->th, NULL, NULL, a->idx0, rw);
+	draw_layer(vram, colors, a->tile[0], a->tw, a->th, NULL, a->layers > 1 ? NULL : a->front, a->idx0, rw);
+	memcpy(a->idx, a->idx0, (size_t)a->tw * a->th * 64);
+	if (a->layers > 1) draw_layer(vram, colors, a->tile[1], a->tw, a->th, NULL, a->front, a->idx, rw);
 	free(vram);
 	return true;
 }
@@ -212,12 +228,9 @@ uint32_t *area_src_render(int rom, int group, int number, const uint16_t *tiles,
 	uint8_t *vram = map_gfx(ts, pal, colors);
 	uint32_t *px = calloc((size_t)tw * th * 64, 4);
 	if (!vram || !px) { free(vram); free(px); return NULL; }
-	/* (draw_layers only reads them) */
-	union { const uint16_t *c; uint16_t *v; } t = { tiles };
-	uint16_t *layers[2] = { t.v, t.v + (size_t)tw * th };
 	/* as the game shows them, in the real world and the internet alike: the
 	 * second layer (BG2, priority 2) over the first (BG1, priority 3) */
-	draw_layers(vram, colors, layers, 2, 1, tw, th, px, NULL, NULL, map_bpp8(group, tm));
+	for (int l = 0; l < 2; ++l) draw_layer(vram, colors, tiles + (size_t)l * tw * th, tw, th, px, NULL, NULL, map_bpp8(group, tm));
 	free(vram);
 	return px;
 }
@@ -837,6 +850,23 @@ bool area_src_raise(const AreaSrc *a, int z, AreaSrc *r) {
  * A copy was a whole map's pixels twice, and the New 3DS's heap held a
  * map, a raised view and that view's mirror at once only just. */
 
+/* A plane's rows turned left to right, four pixels at a time from both ends
+ * (a map's rows are whole tiles; byte by byte, the planes of an area's
+ * maps took a second on a PSP) */
+static void flip_rows(uint8_t *plane, int W, int H) {
+	for (int y = 0; y < H; ++y)
+		for (uint8_t *l = plane + (size_t)y * W, *r = l + W - 4; l < r; l += 4, r -= 4) {
+			uint32_t a, b;
+			memcpy(&a, __builtin_assume_aligned(l, 4), 4);
+			memcpy(&b, __builtin_assume_aligned(r, 4), 4);
+			if (!(a | b)) continue;
+			a = __builtin_bswap32(a);
+			b = __builtin_bswap32(b);
+			memcpy(__builtin_assume_aligned(l, 4), &b, 4);
+			memcpy(__builtin_assume_aligned(r, 4), &a, 4);
+		}
+}
+
 /* (a map's tiles and pixels flipped left-right, as area_src_mirror's copy
  * holds them; again, back as they were) */
 static void flip_in_place(const AreaSrc *a) {
@@ -852,15 +882,9 @@ static void flip_in_place(const AreaSrc *a) {
 			}
 		}
 	}
-	for (int y = 0; y < H; ++y) {
-		size_t at = (size_t)y * W;
-		for (int i = 0, j = W - 1; i < j; ++i, --j) {
-			uint8_t c = a->idx[at + i], c0 = a->idx0[at + i], f = a->front[at + i];
-			a->idx[at + i] = a->idx[at + j]; a->idx[at + j] = c;
-			a->idx0[at + i] = a->idx0[at + j]; a->idx0[at + j] = c0;
-			a->front[at + i] = a->front[at + j]; a->front[at + j] = f;
-		}
-	}
+	flip_rows(a->idx, W, H);
+	flip_rows(a->idx0, W, H);
+	flip_rows(a->front, W, H);
 }
 
 bool area_src_mirror_in(AreaSrc *a, AreaSrc *m) {

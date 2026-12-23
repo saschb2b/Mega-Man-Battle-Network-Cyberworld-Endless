@@ -1,4 +1,4 @@
-/* What a tile is checked by (tiles.c), for learning and picking tiles (tiles_learn.c, tiles_pick.c). */
+/* What a tile is checked by (tiles.c, tiles_look.c), for learning and picking tiles (tiles_learn.c, tiles_pick.c). */
 #ifndef CW_TILES_PARTS_H
 #define CW_TILES_PARTS_H
 
@@ -78,26 +78,65 @@ extern PlainMemo *tl_plain_memo;
 
 #define OUT 3               /* pixels beyond the floor's edge that may be drawn */
 #define TILE_OUT OUT
-#define WIN (8 + 2 * OUT)   /* the columns a tile's pixels look at */
 
-typedef struct {
-	int up[8][WIN];   /* per pixel and the OUT columns beside the tile, how far up the nearest floor is (NO_FLOOR: none as far as looked) */
-	uint64_t inner, below, deep;
-} Look;
+/* Where map pixel (px, py) lies among the grid's panels, 128 a panel: it
+ * shows the floor of panel (*a / 128, *b / 128) at z 0, rounded down, with
+ * the floor drawn dv pixels below it (the world point under the pixel's
+ * centre, X = (u - 2v) / 2 and Y = (u + 2v) / 2, in quarter units). Each
+ * pixel to the right adds 2 to both, each one down takes 4 from *a and
+ * adds 4 to *b. */
+static inline void tl_pixel_place(const TileGrid *g, int px, int py, int *a, int *b) {
+	int u2 = 2 * px + 1 - g->tw * 8, v2 = 2 * (py - g->dv) + 1 - g->th * 8;
+	*a = u2 - 2 * v2 - 4 * g->ex;
+	*b = u2 + 2 * v2 - 4 * g->ey;
+}
+/* v / 2^n rounded down (a call to divide, a few per pixel, was a tenth of
+ * learning an area on a PSP) */
+static inline int tl_floor_shift(int v, int n) { return v >> n; }
+_Static_assert(-1 >> 1 == -1, "a shift rounds down below zero too");
+/* The panel whose floor map pixel (px, py) shows, drawn where the grid
+ * draws its floor. */
+static inline void tl_pixel_panel(const TileGrid *g, int px, int py, int *A, int *B) {
+	tl_pixel_place(g, px, py, A, B);
+	*A = tl_floor_shift(*A, 7);
+	*B = tl_floor_shift(*B, 7);
+}
 
 int tl_reach_of(int face, int hang);
-void tl_expect_look(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, int reach, Look *l);
-void tl_expect_for(const Look *l, int face, int hang, int map_face, uint64_t *must, uint64_t *never);
+/* The pixel test of tile (tx, ty) for the floor `floor`, its middle of
+ * material `cm`, by the faces and legs of one book after another: begun
+ * with the furthest any of them reaches (tl_reach_of), then for each its
+ * pixels that must be drawn and those that must not (faces beside it no
+ * deeper than `side`, where given); `deep`, those well inside floor of
+ * material cm, known from the first on. */
+struct TileView;
+typedef struct {
+	const TileGrid *g;
+	int tx, ty, cm, reach;
+	TileFloor floor;
+	const void *ctx;
+	const struct TileView *view;   /* the panels it looks at (NULL: tested afresh each time) */
+	uint64_t id, panels;           /* ... and their materials */
+	uint64_t deep;
+} TileLook;
+void tl_look_at(TileLook *t, const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, int reach);
+void tl_look_for(TileLook *t, int face, int hang, int side, uint64_t *must, uint64_t *never);
+/* ... all at once, by the grid's own faces */
 void tl_expect(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, uint64_t *must, uint64_t *never, uint64_t *deep);
+/* The pixels of a tile drawing `mask` that miss its test (no pixel is in
+ * both: a pick asks this of a few thousand pairs a tile) */
 static inline int tl_misses(uint64_t mask, uint64_t must, uint64_t never) {
-	return tl_popcount64(must & ~mask) + tl_popcount64(never & mask);
+	uint32_t a = ((uint32_t)must & ~(uint32_t)mask) | ((uint32_t)never & (uint32_t)mask);
+	uint32_t b = ((uint32_t)(must >> 32) & ~(uint32_t)(mask >> 32)) | ((uint32_t)(never >> 32) & (uint32_t)(mask >> 32));
+	if (!(a | b)) return 0;
+	a -= a >> 1 & 0x55555555u;
+	b -= b >> 1 & 0x55555555u;
+	a = (a & 0x33333333u) + (a >> 2 & 0x33333333u) + (b & 0x33333333u) + (b >> 2 & 0x33333333u);
+	return (int)(((a & 0x0F0F0F0Fu) + (a >> 4 & 0x0F0F0F0Fu)) * 0x01010101u >> 24);
 }
 /* The tile's pixels up to `band` pixels straight above floor: where a wall
  * stands on a floor's upper edge. */
 uint64_t tl_above_floor(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int band);
-/* The panel whose floor map pixel (px, py) shows, drawn where the grid
- * draws its floor. */
-void tl_pixel_panel(const TileGrid *g, int px, int py, int *A, int *B);
 /* The panels round tile (tx, ty)'s own (bit k: (A + k % 3 - 1,
  * B + k / 3 - 1)) that its pixels lie on, each looked for `out` pixels to
  * its sides too (half as far up and down), and from `up` pixels above it to

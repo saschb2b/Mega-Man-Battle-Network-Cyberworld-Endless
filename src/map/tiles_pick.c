@@ -145,9 +145,10 @@ int tiles_pick_off, tiles_pick_why, tiles_pick_other;
 /* The panel under map pixel (px, py) at z 0, as bit k of the 3x3 around
  * (A, B); -1 beyond them. */
 static int panel_k(const TileGrid *g, int px, int py, int A, int B) {
-	int u2 = 2 * px + 1 - g->tw * 8, v2 = 2 * (py - g->dv) + 1 - g->th * 8;
-	int X4 = u2 - 2 * v2, Y4 = u2 + 2 * v2;
-	int dA = tl_floordiv(X4 - 4 * g->ex, 128) - A, dB = tl_floordiv(Y4 - 4 * g->ey, 128) - B;
+	int dA, dB;
+	tl_pixel_panel(g, px, py, &dA, &dB);
+	dA -= A;
+	dB -= B;
 	return dA < -1 || dA > 1 || dB < -1 || dB > 1 ? -1 : dA + 1 + 3 * (dB + 1);
 }
 
@@ -358,15 +359,15 @@ static const TileCand *best(const TileBook *books, int nbooks, const TileGrid *g
 	 * map draws it: a tile from a map measured to draw it higher would step
 	 * out of the edge beside it; and a raised view's faces, which reach down
 	 * to the ground, with this map's (its floor lies on the ground here) */
-	Look look;
+	TileLook look;
 	int reach = 0;
 	for (int k = 0; k < nbooks; ++k) {
 		int r = map_depth(g, &books[k]) ? tl_reach_of(g->face, g->hang) : tl_reach_of(books[k].face, books[k].hang);
 		if (r > reach) reach = r;
 	}
-	tl_expect_look(g, tx, ty, floor, ctx, cm, reach, &look);
-	uint64_t must = 0, never = 0, deep = look.deep;
-	int allowed = tl_popcount64(deep) / 8, kface = -1, khang = -1;
+	tl_look_at(&look, g, tx, ty, floor, ctx, cm, reach);
+	uint64_t must = 0, never = 0, deep = 0;
+	int allowed = 0, kface = -1, khang = -1;
 	const TileCand *fit = NULL, *any = NULL, *shows = NULL;
 	int fit_d = INT_MAX, any_score = INT_MAX, fit_k = -1, fit_p = 0, any_p = 0, shows_d = INT_MAX, shows_p = 0;
 	/* the walkway floor in a 2 x 2 block with the tile's panel: a field of it
@@ -392,7 +393,8 @@ static const TileCand *best(const TileBook *books, int nbooks, const TileGrid *g
 		if (face != kface || hang != khang) {
 			kface = face; khang = hang;
 			/* (outlines beside its faces as deep as this map's) */
-			tl_expect_for(&look, face, hang, g->face, &must, &never);
+			tl_look_for(&look, face, hang, g->face, &must, &never);
+			if (!k) { deep = look.deep; allowed = tl_popcount64(deep) / 8; }
 		}
 		const uint8_t *w = weights(phase, b->face > TALL_FACE);
 		for (int j = tl_first_class(b, KEY(phase, 0, 0)); j < b->ncls && KEY_PHASE(b->cls[j].key) == phase; ++j) {

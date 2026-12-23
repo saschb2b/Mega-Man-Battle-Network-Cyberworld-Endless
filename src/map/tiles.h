@@ -386,9 +386,10 @@ bool tiles_pick(const TileBook *books, int nbooks, const TileGrid *g, int tx, in
  * in tile (tx, ty): whether fa shows in front. A floor's top in front of the
  * other's side faces; where only faces meet, the floor lower on screen. */
 bool tiles_in_front(const TileGrid *g, int tx, int ty, TileFloor fa, const void *ca, TileFloor fb, const void *cb);
-/* From here to tiles_keep_end, what `floor` answers for grid g's pixels is
- * kept per pixel: the floor must not change meanwhile (a map's pick). */
-void tiles_keep_begin(const TileGrid *g, TileFloor floor, const void *ctx, bool picking);
+/* From here to tiles_keep_end the tiles' pixel tests are kept, by the
+ * panels each looks at (tiles_look.c), and while `picking` a map's tiles
+ * how plain each pair's middle looks: its books must not change meanwhile. */
+void tiles_keep_begin(bool picking);
 void tiles_keep_end(void);
 /* A panel's neighbourhood: its 3 x 3 panels' floors (bit k: panel
  * (A + k % 3 - 1, B + k / 3 - 1)) and whether it lies on a pad. */

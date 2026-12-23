@@ -395,6 +395,7 @@ static void learn_variety(TileBook *out) {
 }
 
 /* What learning a map's tiles holds as it goes over them. */
+typedef struct { int16_t A, B; bool known; uint32_t floors; } Around;
 typedef struct {
 	const AreaSrc *a;
 	const Src *src;
@@ -402,20 +403,31 @@ typedef struct {
 	const uint8_t *pads;
 	const TileStyle *style;
 	PanelsLearn *whole;   /* its panels learned too (TILES_WHOLE), or NULL */
+	Around *around;       /* floors_around's: 32 x 32 by the panel's last bits */
 } Learning;
 
-/* The platform and walkway floors round panel (A, B); true where floor of
- * another kind, or floor whose tiles are not learned, lies among them. */
-static bool floors_around(const Src *src, int A, int B, unsigned *oa, unsigned *ob) {
+/* The platform and walkway floors round panel (A, B), as TILE_SHAPE's
+ * bits; AROUND_MIXED where floor of another kind, or floor whose tiles are
+ * not learned, lies among them. */
+#define AROUND_MIXED 1u
+static uint32_t around_now(const Src *src, int A, int B) {
+	unsigned oa = 0, ob = 0;
 	bool mixed = false;
-	*oa = *ob = 0;
 	for (int k = 0; k < 9; ++k) {
 		int st = tl_src_panel(src, A + k % 3 - 1, B + k / 3 - 1);
 		if (st == OTHER || tl_skipped(src, A + k % 3 - 1, B + k / 3 - 1)) mixed = true;
-		if (st == TILE_A) *oa |= 1u << k;
-		if (st == TILE_B) *ob |= 1u << k;
+		if (st == TILE_A) oa |= 1u << k;
+		if (st == TILE_B) ob |= 1u << k;
 	}
-	return mixed;
+	return TILE_SHAPE(oa, ob, false) | (mixed ? AROUND_MIXED : 0);
+}
+
+/* ... kept by the panel: a panel has sixteen tiles, and a row of them goes
+ * through its panels one after another */
+static uint32_t floors_around(Learning *L, int A, int B) {
+	Around *m = &L->around[((unsigned)A & 31) << 5 | ((unsigned)B & 31)];
+	if (!m->known || m->A != A || m->B != B) *m = (Around){ (int16_t)A, (int16_t)B, true, around_now(L->src, A, B) };
+	return m->floors;
 }
 
 /* A tile that is no pair of the floor's, left to its panel, which may keep
@@ -463,14 +475,15 @@ bool tl_read_tile(const AreaSrc *a, const TileStyle *style, int tx, int ty, uint
 
 /* Tile (tx, ty) of the map: its sample in *sample where it is one of the floor's
  * (true); and for the map's panels, the tile or what its panel lacks. */
-static bool learn_tile(const Learning *L, int tx, int ty, Sample *sample) {
+static bool learn_tile(Learning *L, int tx, int ty, Sample *sample) {
 	uint16_t px[64];
 	TileCand tile = { .px = px }, *t = &tile;
 	const AreaSrc *a = L->a;
 	int phase, A, B;
 	tile_class(L->g, tx, ty, &phase, &A, &B);
-	unsigned oa, ob;
-	bool mixed = floors_around(L->src, A, B, &oa, &ob), off_floor = !((oa | ob) & 0x10);
+	uint32_t floors = floors_around(L, A, B);
+	unsigned oa = floors >> 10 & 0x1FF, ob = floors >> 1 & 0x1FF;
+	bool mixed = floors & AROUND_MIXED, off_floor = !((oa | ob) & 0x10);
 	if (!(oa | ob) || (mixed && !L->whole)) return false;
 	/* (an arrow lane's panel: its art an arrow's, no pair of the floor's and
 	 * no panel to lend; a walkway drawn from it showed an arrow where
@@ -547,22 +560,22 @@ void tiles_learn(const AreaSrc *a, const AreaSrc *layout, const TileStyle *style
 	out->face = g.face;
 	out->hang = g.hang;
 	size_t n = 0;
-	Learning L = { a, &src, &g, pads, style, NULL };
-	/* (the original map's pixels kept as its tiles are tested: learning an
-	 * area asked after each a thousand times, three quarters of the time) */
-	tiles_keep_begin(&g, tl_src_floor, &src, false);
+	Around *around = calloc(32 * 32, sizeof *around);
+	Learning L = { a, &src, &g, pads, style, NULL, around };
+	tiles_keep_begin(false);
 	/* (the floor's own art, for its panels' borders; from its pads' colours
 	 * alone where it lends only them) */
 	uint8_t *seeds = styles & TILES_PADS_ALONE ? tl_pad_colours(&src, &g) : NULL;
 	uint64_t *art = (styles & TILES_WHOLE) || seeds ? tl_own_art(&src, &g, seeds) : NULL;
 	free(seeds);
 	src.art = art;
-	Sample *c = malloc(((size_t)a->tw * a->th + 1) * sizeof *c);
-	if (!c) { tiles_keep_end(); src_close(&src); free(pads); free(art); return; }
+	Sample *c = around ? malloc(((size_t)a->tw * a->th + 1) * sizeof *c) : NULL;
+	if (!c) { tiles_keep_end(); src_close(&src); free(pads); free(art); free(around); return; }
 	if (styles & TILES_WHOLE) L.whole = panels_begin();
 	for (int ty = 0; ty < a->th; ++ty)
 		for (int tx = 0; tx < a->tw; ++tx) n += learn_tile(&L, tx, ty, &c[n]);
 	tiles_keep_end();
+	free(around);
 	free(art);
 	src.art = NULL;
 	if (a == layout) learn_shapes(&src, pads, out);
