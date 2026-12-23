@@ -54,8 +54,9 @@
  *   darkshown N, facedshown N    the picture's (liberation_draw.c)
  *   boardart NAMES|none    BN5's sprites over the board now: outline (the panel
  *                    faced), a freed item's icon (heart, key, orderpoints, zenny,
- *                    chip), the Darkloids' phase's (warp, flame, blow, heal); each
- *                    NAME:blank where it has nothing to show, its data not there */
+ *                    chip), the Darkloids' phase's (warp, flame, blow, heal),
+ *                    roulette (its slot's icon); each NAME:blank where it has
+ *                    nothing to show, its data not there */
 #include "liberation.h"
 
 #include <stdlib.h>

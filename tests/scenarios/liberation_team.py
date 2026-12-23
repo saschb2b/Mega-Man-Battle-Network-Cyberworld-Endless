@@ -209,7 +209,7 @@ def roulette(slot, before, *after):
     c = Course(('keep', 'bonuspanels orderpoints guardians darkloidhp boardphase'))
     c.command('bonus').add(('expect', 'takes=yes'), ('do', 'press A; wait 10'), ('repeat', 'press A; wait 20', 'board=bonus', 20),
                            ('repeat', 'wait 1', f'roulette={before}', 400), ('repeat', 'wait 1', f'roulette={slot}', 8),
-                           ('do', 'press A; wait 4'), ('repeat', 'press A; wait 20', 'board=move', 40),
+                           ('do', 'press A; wait 4'), ('expect', 'boardart=roulette'), ('repeat', 'press A; wait 20', 'board=move', 40),
                            ('expect', f'bonus={slot}'), ('moved', 'bonuspanels', -1), ('moved', 'boardphase', 0), ('expect', 'mate0~inplay'), *after)
     return c.steps
 

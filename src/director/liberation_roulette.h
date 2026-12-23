@@ -8,6 +8,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "gfx.h"
+
+/* The slot's icon after the roulette's frame (lib_bonus_update): its
+ * animation begun as the slot comes up, a frame on in each */
+void lib_roulette_icon_run(void);
+/* ... the one that shows, NULL none (the state's boardart) */
+const Anim *lib_roulette_icon(void);
 /* The picture, over the board and its pieces. Draws only. */
 void lib_roulette_draw(void);
 
