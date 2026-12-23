@@ -587,7 +587,7 @@ build/host/test_tiles_order: tests/test_tiles_order.c src/map/tiles.c src/map/ti
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
 		-o $@ tests/test_tiles_order.c src/map/tiles.c -lm
 
-TEST_LAYER_ART := tests/test_layer_art.c tests/test_plateau.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
+TEST_LAYER_ART := tests/test_layer_art.c tests/test_plateau.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_best.c tiles_learn.c tiles_look.c tiles_pick.c seams.c panels.c panels_lay.c)
 TEST_LAYER_ART += src/map/aquarium.c
 TEST_LAYER_ART += src/map/judge_tree.c
 TEST_LAYER_ART += src/map/rim_runs.c src/map/circuit.c src/map/bn4_net.c
@@ -598,12 +598,12 @@ build/host/test_layer_art: $(TEST_LAYER_ART) src/map/*.h
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
 		-o $@ $(TEST_LAYER_ART) -lm
 
-# The floor's holes mended (src/map/voids.c): its tiles' checks from tiles.c, the tile set the test's own.
-build/host/test_voids: tests/test_voids.c src/map/voids.c src/map/voids.h src/map/tiles.c src/map/tiles_parts.h src/map/tiles.h
+# The floor's holes mended (src/map/voids.c): its tiles' checks from tiles.c and tiles_look.c, the tile set the test's own.
+build/host/test_voids: tests/test_voids.c src/map/voids.c src/map/voids.h src/map/tiles.c src/map/tiles_look.c src/map/tiles_parts.h src/map/tiles.h
 	@mkdir -p build/host
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror) \
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
-		-o $@ tests/test_voids.c src/map/voids.c src/map/tiles.c -lm
+		-o $@ tests/test_voids.c src/map/voids.c src/map/tiles.c src/map/tiles_look.c -lm
 
 NETWORK_TEST_SRCS := tests/test_network.c src/online/network_prefs.c src/online/network_address.c src/online/network_identity.c \
 	src/online/network_server_identity.c src/core/text_input.c src/core/compat.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_ds_songs.c src/emu/thumb_reloc.c src/core/rom_file.c src/core/inflate.c

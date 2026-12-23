@@ -286,7 +286,7 @@ static void crossing(void) {
 	uint8_t rear[64], pixels[64], mask[64];
 	uint16_t back = 7, top = 9;
 	AreaSrc a = { .tw = 1, .th = 1, .layers = 2, .tile = { &back, &top },
-		.idx = pixels, .idx0 = rear, .front = mask, .colors = { 0, 0xFF080000, 0xFF100000 } };
+		.idx = pixels, .idx0 = rear, .front = mask, .colors = { 0, 0xFF080000, 0xFF100000 }, .gba = { 0, 1, 2 } };
 	for (int i = 0; i < 64; ++i) {
 		mask[i] = i < 32;
 		rear[i] = 1;
@@ -564,7 +564,7 @@ static void join(bool hole, bool cut) {
 	uint16_t entries[] = { 1, 2 }, map[4];
 	for (int i = 0; i < 128; ++i) pixels[i] = i % 16 < 8 ? 1 : 2;
 	AreaSrc src = { .tw = 2, .th = 1, .idx = pixels, .idx0 = pixels,
-		.tile = { entries }, .colors = { 0, 0xFF080000, 0xFF100000 } };
+		.tile = { entries }, .colors = { 0, 0xFF080000, 0xFF100000 }, .gba = { 0, 1, 2 } };
 	TileSeams seams = { 0 };
 	seams_add(&seams, &src, false);
 	TileGrid grid = { .tw = 2, .th = 1 };
@@ -676,7 +676,7 @@ static void solid_rim(void) {
 	uint8_t pixels[64];
 	uint64_t art = UINT64_MAX;
 	memset(pixels, 1, sizeof pixels);
-	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 } };
+	AreaSrc a = { .tw = 1, .th = 1, .idx = pixels, .idx0 = pixels, .colors = { 0, 0xFF080000, 0xFF100000 }, .gba = { 0, 1, 2 } };
 	Src src = { .a = &a, .styles = TILES_BRANCHES, .art = &art };
 	TileGrid grid = { .tw = 1, .th = 1 };
 	assert(!tl_filler(&src, &grid, 0, 0, true));
@@ -917,6 +917,7 @@ static void test_wire(bool flip) {
 	AreaSrc a = { .rom = 1 + XROM_BN5_DS_US, .group = 0x90, .number = 5, .tw = W, .th = H,
 		.ex = 20, .ey = 12, .tile = { source }, .idx0 = pixels };
 	a.colors[1] = 0xFFFFFFFFu;
+	a.gba[1] = 0x7FFF;
 	memset(pixels, 1, sizeof pixels);
 	for (int k = 0; k < 4; ++k) source[27 * W + 83 + k] = source[51 * W + 83 + k] = 0x14 + k;
 	Circuit *c = circuit_learn(&a);
