@@ -31,6 +31,7 @@
 #include "aster_land.h"
 #include "bn6.h"
 #include "bytes.h"
+#include "chip_power.h"
 #include "chips.h"
 #include "emu.h"
 #include "hook.h"
@@ -110,29 +111,10 @@ void order_sort_words(void) {
 
 /* ---- the keys (bn6f sub_811FE7C's, the pack's list) ---- */
 
-/* frames as BN6 times them, h:m:s and hundredths in BCD (bn6f
- * memory_bcd_8000D84; a u16 never reaches its cap) */
-static uint32_t bcd2(unsigned v) { return (v / 10 % 10) << 4 | v % 10; }
-static uint32_t time_bcd(unsigned frames) {
-	return bcd2(frames / 216000) << 24 | bcd2(frames % 216000 / 3600) << 16 | bcd2(frames % 3600 / 60) << 8 | bcd2(frames % 60 * 100 / 60);
-}
-
-/* a power BN6 computes, a Navi chip's, by MegaMan's best time against the
- * Navi (bn6f sub_8010C76) */
-static int computed_power(int power) {
-	if (power < BN6_NAVI_POWER_FIRST) return power;
-	uint32_t n = (uint32_t)(power - BN6_NAVI_POWER_FIRST), t = time_bcd(emu_read16(BN6_NAVI_TIMES + 2 * n)), step = 0;
-	while (step < BN6_NAVI_TIME_STEP_COUNT && t > emu_read32(BN6_NAVI_TIME_STEPS + 4 * step)) ++step;
-	return emu_read16(BN6_NAVI_POWERS + BN6_NAVI_POWER_STEPS * 2 * n + 2 * step);
-}
-
-/* the Attack sort's (bn6f sub_811FF80) */
-static uint32_t attack(const uint8_t *rec) {
-	uint8_t flags = rec[BN6_CHIP_EFFECT_FLAGS];
-	if (flags & BN6_SORT_ODD_FLAG) return BN6_SORT_POWER_ODD;
-	if (!(flags & BN6_CHIP_SHOWS_POWER)) return BN6_SORT_NO_POWER;
-	int power = get16(rec + BN6_CHIP_ATTACK_POWER);
-	return (uint32_t)(power > BN6_SORT_COMPUTED ? computed_power(power) : power);
+/* the Attack sort's (bn6f sub_811FF80), the number on the chip's card */
+static uint32_t attack(int chip) {
+	int power = chip_power_shown(chip);
+	return power >= 0 ? (uint32_t)power : power == CHIP_POWER_ODD ? BN6_SORT_POWER_ODD : BN6_SORT_NO_POWER;
 }
 
 /* MegaMan's copies of `entry` (chip | code << 9): the pack's count, which
@@ -159,7 +141,7 @@ static uint32_t key_of(const uint8_t *rec, int chip, int code) {
 	switch (key) {
 	case SORT_ABCDE: return get16(rec + BN6_CHIP_ALPHA_SORT);
 	case SORT_CODE: return (uint32_t)code;
-	case SORT_ATTACK: return attack(rec);
+	case SORT_ATTACK: return attack(chip);
 	case SORT_ELEMENT: {
 		uint8_t e = rec[BN6_CHIP_ELEMENT];
 		return e < BN6_SORT_ELEMENT_COUNT ? emu_read8(BN6_SORT_ELEMENTS + e) : e;

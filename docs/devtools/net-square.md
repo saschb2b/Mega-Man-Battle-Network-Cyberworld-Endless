@@ -54,7 +54,10 @@ those that meet a want (online_board.h's numbers, 1 a Fire chip), and
 `trade deal 20 5 411 12` shows the chip trade of FireBrn1 F for MrkCan1
 M, `trade swap` then swapping its cards as a done trade does. The other
 player is "Beta"; nothing is sent, and what is chosen is printed
-("trade preview: picked 411 12"):
+("trade preview: picked 411 12"). `trade powers` holds
+[the power each chip's card shows](../multirom/chips-code.md#a-chips-power-on-a-card)
+against BN6's own routine, run in the game for every chip id
+(`src/dev/power_check.c`), and prints each that differs:
 
 ```bash
 CHIPS="250:,0:chip 1 A 1,0:chip 20 F 1,0:chip 411 M 1,0:chip 413 E 1"

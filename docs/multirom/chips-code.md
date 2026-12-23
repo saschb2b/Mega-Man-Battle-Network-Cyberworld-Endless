@@ -26,6 +26,54 @@ layouts differ from t34. The test checks the object's presence on
 every frame through deletion in each game, separately from that
 initial comparison.
 
+## A chip's power on a card
+
+Two players traded NumbrBl N on the Net Square and both cards read 1021.
+That is what its record holds, and it is no damage: from 1000 on the
+number names the routine that computes the power (Computed powers,
+below). BN6's own card in the PET knows better. It reads the record in
+this order ([the routine](../rom/chips-code.md), What BN6's cards show of a
+chip's power):
+
+| The record | The card shows | Such as |
+| --- | --- | --- |
+| Flag 0x10 | `???` | NumbrBl and Muramasa, whose power MegaMan's HP decides in the battle; BN5's Navi chips DS, CustSwrd and CusVolt; BN4's NumbrBl1 to 3 and DrkCanon |
+| Flag 0x02 not set | nothing, whatever the record holds | AreaGrab (10), RockCube (200), Atk+10, the recovery chips |
+| A power up to 1000 | the number | JustcOne's 220 |
+| 1001 and up | the Navi's power by MegaMan's best time against that Navi, the last of its row where there is none | ProtoMnSP, 190 on a new save |
+
+Every card, list and sort the engine draws asks `src/core/chip_power.c`,
+which reads the record the same way: [Trade Central's two screens](../online/trade-central.md#the-two-screens),
+the [Library](../game/meta/library.md), the second screen, Real Operation's
+buttons and the [Order Service](../world/home/home-shop.md)'s Attack sort.
+
+- MegaMan's best times are the running game's. The update reads them after
+  each of its frames (`xchips_shown_see`), since
+  [nothing drawn reads the game](../engine/emulation/thread.md).
+- BN5's and BN4's Navis have no time in BN6's save, so their chips show the
+  last of their row, and BN4's RedSun and BlueMoon the 100 and 200 their
+  routines start from. That is what the routines moved into BN6 answer in
+  the PET.
+- BN4's NumbrBl1 to 3 and DrkCanon read `0` in Folder Edit until 23 December
+  2026: their routines look for MegaMan in a battle and find none. Their
+  records now carry BN6's flag 0x10. BN4's own PET shows `???` for every
+  computed power, its Navi chips' too. Ours keep the number BN6 would show.
+- BN6's DarkChips show their base chip's power until MegaMan holds a BugFrag.
+  The engine writes that into the game's records and tells the cards
+  (`chip_power_written`).
+- In a battle BN6's Custom screen gives a `???` chip its number of the
+  moment (NumbrBl 47 at 2047 HP). The second screen keeps the card's `???`.
+
+The rolls weigh a chip by `ChipInfo.power` instead, which reads no save, so a
+seed makes the same picks for everybody: a Navi chip SP counts as his card
+stands on a new save, a recovery chip by its HP. A `???` chip keeps its
+record's 1000 and up there, so it still ranks above any number.
+
+`build.py scenarios trade-chip-power` runs BN6's own routine for the pack's
+Attack sort, which reads a record as the card does, for every chip id, and
+for BN6's 18 Navi chips SP on both sides of each time limit: 1,408 powers,
+and no card says otherwise.
+
 ## Earlier chip work
 
 Issue #82's C2 and C3: a chip of BN5's proven to play as BN5 plays it,

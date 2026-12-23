@@ -363,8 +363,17 @@
 #define BN4_SP_POWER      0x0801949Eu /* a Navi chip SP's power: his row of BN4_DS_POWERS (power less 1001, its pool 0x080197C4), its column
                                        * the first of ten BCD limits (0x080194F0, 0x1000-0x2800) his best deletion time does not pass, 5
                                        * where BN4_FLAG_1187_TEST is set */
+#define BN4_SP_POWER_FIRST 1001       /* ... the first SP chip's computed power's number (a record's +0x1A) */
 #define BN4_DRKCANON_POWER 0x080195AEu /* DrkCanon (1046): BN4_FIND_PLAYER's max HP less current HP, capped at 999, 0 without a player */
 #define BN4_NUMBRBL_POWER  0x0801963Eu /* NumbrBl1-3 (1049): BN4_FIND_PLAYER's HP modulo 100, 0 without a player */
+#define BN4_REDSUN_POWER   0x080195CEu /* RedSun (1047): 100, and 40 for each whole ten of its side's count (s16, 0x0203BE72, 8 a side), of
+                                       * 100 at most; 300 where BN4_FLAG_1187_TEST is set */
+#define BN4_BLUEMOON_POWER 0x08019606u /* ... BlueMoon (1048): 200 the same way, or 400 */
+#define BN4_SUN_BASE       0x0C        /* ... their movs r0 with the 100 and the 200, whose low byte it is */
+#define BN4_DRKCANON_POWER_NO 1046     /* DrkCanon's computed power's number (a record's +0x1A) */
+#define BN4_REDSUN_POWER_NO   1047     /* ... RedSun's */
+#define BN4_BLUEMOON_POWER_NO 1048     /* ... BlueMoon's */
+#define BN4_NUMBRBL_POWER_NO  1049     /* ... NumbrBl1-3's */
 #define BN4_SP_TIMES      0x02037C80u /* ... the best deletion times it reads (u16 frames by power less 1001, 0x2C a side) */
 #define BN4_BCD_TIME      0x08000BBCu /* frames (r0) as a BCD time, hours to hundredths: six digits by the frames in ten hours to a second
                                        * (0x08000C00), the rest x 0x1AAAA >> 16 by 0x08000A38 (BN6's 0x08000C00); 0x99595999 from

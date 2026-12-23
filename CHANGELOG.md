@@ -128,6 +128,12 @@ Lan's friends come along.
   layer flipped. The floor stays whole now.
 - **Moloko with Blue Moon.** BN4's Moloko never showed up with Blue Moon in
   the BN4 slot. The family is back in the net.
+- **The power on a chip's card.** NumbrBl went over the counter at Trade
+  Central with an attack of 1021. A trade, the Library and the second
+  screen now show what the PET's own Folder Edit does: `???` for NumbrBl, a
+  Navi chip SP's power by your best time, and no number on a chip like
+  AreaGrab. BN4's NumbrBl had a 0 in Folder Edit and gets its `???` too.
+  Thanks to unprimed_hunter and IronSour.
 - **Chips for BN4's Souls.** Some 30 BN6 chips that BN4 has too now count
   for its Souls by their BN4 kind, as they were meant to.
 - **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine

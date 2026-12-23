@@ -91,6 +91,12 @@
 #define BN5_CHAOS_LEVEL_TOP   4           /* the chaos level's most (0x080F0446) */
 #define BN5_DARK_SOUL_TIMER   0x88        /* the Dark Soul's AIData +0x88: 0 ends it (BN5_CHAOS_OUT) */
 
+/* A Navi chip SP's power, by the routine 0x0800E8D6 (docs/rom/chips-code.md): */
+#define BN5_SP_POWERS      0x0801D27Au /* his row by his record's power less BN5_SP_POWER_FIRST: eleven u16, a column a step of his best deletion
+                                        * time and the last none's (BN6_NAVI_POWERS' and BN4_DS_POWERS' shape) */
+#define BN5_SP_POWER_FIRST 1001
+#define BN5_SP_POWER_ROWS  22          /* ... those with numbers (zeros after) */
+
 #define BN5_CHIP_LIBRARY_ORDER 0x1C /* a chip record's +0x1C, u16: its place in BN5's Library, one run of numbers over the classes (1 Cannon to 180
                                     * ColorPt, the Megas 181-261, the Gigas 262-274, then the DarkChips); BN6's IDSortPos (tools/library_pages.py; docs/rom/chips-code.md) */
 

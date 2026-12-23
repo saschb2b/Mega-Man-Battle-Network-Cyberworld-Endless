@@ -7,8 +7,8 @@
 #include <string.h>
 
 #include "bn6_chips.h"
+#include "chip_power.h"
 #include "chips.h"
-#include "data.h"
 #include "gfx.h"
 #include "library_text.h"
 #include "pet_look.h"
@@ -139,12 +139,9 @@ static void card_picture(int x, int y, int id, int right) {
 	second_chip_art(id, x, y, 1);
 	int el = second_chip_element(id);
 	if (el >= 0) second_element_icon(el, x + 12, y + 48);
-	ChipInfo ci;
-	chip_info(id, &ci);
-	/* (a power the game computes, 1001 and up, is none to show) */
 	char power[8];
-	int digits = snprintf(power, sizeof power, "%d", ci.power);
-	if (ci.power > 0 && ci.power <= 1000) text_draw_cells(right - 8 * digits, y + 49, power, rgba(231, 231, 231, 255), LOOK_CARD_DARK);
+	chip_power_words(id, power, sizeof power);
+	if (power[0]) text_draw_cells(right - 8 * (int)strlen(power), y + 49, power, rgba(231, 231, 231, 255), LOOK_CARD_DARK);
 }
 
 void library_card_compact(int x, int y, int id) {
