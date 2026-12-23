@@ -3,10 +3,10 @@
  * Tree's law, and the classes of ChargeMan, ElecMan, EraseMan and SlashMan
  * (docs/rom/field-games.md). Each is a call in a map's enter script, a call
  * its continuous script makes every frame, and map objects of its own.
- * EraseMan's lookouts stand on a run's layers (src/layer/lookouts.c);
- * docs/game/field-games.md says what the others are for and
- * docs/multirom/doodads.md what else stands unused. A routine is written
- * as the map scripts hold it, its Thumb bit set. */
+ * EraseMan's lookouts and SlashMan's vegetables stand on a run's layers
+ * (src/layer/lookouts.c, kitchen.c); docs/game/field-games.md says what the
+ * others are for and docs/multirom/doodads.md what else stands unused. A
+ * routine is written as the map scripts hold it, its Thumb bit set. */
 #ifndef CW_BN6_FIELD_GAMES_H
 #define CW_BN6_FIELD_GAMES_H
 
@@ -113,8 +113,8 @@
 
 /* SlashMan's class: a vegetable cut by the keys on the band, before the
  * time is up. Its maps are three, and with a map comes the vegetable, the
- * keys and the clock: 8C:10 the radish, UP to LEFT and 5 seconds, 92:0 the
- * carrot, A and B with them and 4, 92:1 the cabbage, L and R too and 3. */
+ * keys and the clock: 8C:10 the cabbage, UP to LEFT and 5 seconds, 92:0 the
+ * carrot, A and B with them and 4, 92:1 the radish, L and R too and 3. */
 #define BN6_COOK_ENTER        0x08144415u /* BN6_MS_CALL in the enter scripts of Green Area 1 and 2 and of the comp 8C:10 */
 #define BN6_COOK_MAPS         0x081444D8u /* its three maps, a halfword each (the group, the number << 8), 0 ends: another map's here makes that map one */
 #define BN6_COOK_PLACES       0x0814433Cu /* a pointer a map to its vegetables (list 7's BN6_COOK_SPRITE), 8 bytes each: its place in the list, */

@@ -107,7 +107,7 @@ by BN6's areas and the dressed ones and by area, and in which act each
 run met its first lock, in `DIR/pieces.txt` (`src/dev/pieces_census.c`). `games` does the same
 for [the areas' games](../game/field-games.md): over SEEDS runs, each
 layer that plays one, how many pieces it placed, how far apart, how much
-of the way they hold, and the first six layers of each drawn in letters,
+of the way they hold, how many of its area's layers go without, and the first six layers of each drawn in letters,
 in `DIR/games.txt` (`src/dev/games_census.c`). It builds each layer's map
 too and fails where one left a piece off the floor.
 

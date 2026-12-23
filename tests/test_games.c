@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "game.h"
+#include "map_bodies.h"
 #include "net_games.h"
 #include "net_gen.h"
 #include "run.h"
@@ -205,11 +206,24 @@ static void kitchens(const LayerKit *kit) {
 	CHECK(far * 20 < cooked * 2, "%d vegetables of %d stand far from their Mr. Prog", far, 2 * cooked);
 }
 
+/* What MegaMan can touch from where he stands keeps its place among BN6's
+ * bodies (his furthest spot is 8 ahead of him and 8 wide, and he runs 2 a
+ * frame), what stands two panels off loses it. */
+static void bodies(void) {
+	static const int radius[] = { 4, 8, 10, 20 };
+	for (int i = 0; i < 4; ++i) {
+		int r = radius[i], touch = r + 8 + 8 + 2;
+		CHECK(!map_body_far(touch, -touch, r) && !map_body_far(0, touch, r), "a body %d wide is let go within MegaMan's reach", r);
+		CHECK(map_body_far(64 + r, 0, r) && map_body_far(3, -64 - r, r), "a body %d wide keeps its place two panels off", r);
+	}
+}
+
 int test_games(const LayerKit *kit, bool *weekly) {
 	Run before = run;
 	chosen(weekly);
 	lookouts(kit);
 	kitchens(kit);
+	bodies();
 	run = before;
 	return failures;
 }

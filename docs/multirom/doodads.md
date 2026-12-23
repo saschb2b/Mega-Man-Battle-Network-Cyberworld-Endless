@@ -1,7 +1,7 @@
 ---
 type: Status
 title: "Doodads nobody has stood yet"
-description: "The audit of 23 December 2026: every map object of BN6 Gregar, BN5 and BN4 looked at, BN6's ten games on the map found among them and all ten seen in the lab, the first of them now on a run's layers, and what is left standing in each ROM, what it did there and what it costs to bring."
+description: "The audit of 23 December 2026: every map object of BN6 Gregar, BN5 and BN4 looked at, BN6's ten games on the map found among them and all ten seen in the lab, two of them now on a run's layers, and what is left standing in each ROM, what it did there and what it costs to bring."
 tags: [multirom, world, status]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T09:00:00Z }
 sources:
@@ -25,7 +25,8 @@ sources:
 All ten have been seen in the lab since, six of them played through. Two,
 the EvilSpirits and the dark, were started on a device comp that never
 had them, by data alone. EraseMan's lookouts now stand on a run's
-Undernet. They need no other game's ROM. The rest of the haul is props
+Undernet and SlashMan's vegetables on its Green. They need no other
+game's ROM. The rest of the haul is props
 with a story attached, and three pieces of BN4 and BN5 that deserve
 better than a corner.
 
@@ -52,7 +53,7 @@ Addresses and how each was checked are in
 | ChargeMan's train | Drives on three tracks, picks up Mr. Progs, goes round boulders or charges and rams them. Four angry passengers end it | `0x47` tram, `0x95` station signs | Played from Central Area 3 to Seaside Area 3 without an angry passenger, and to failure | **M**. A whole scene with its own picture, started by one command. Where it lets MegaMan off needs a change |
 | ElecMan's dark | Walks in a circle of light, picks up cyberbatteries, keeps clear of HeelNavis on their rounds. One who walks into him costs a size of light | `0x74` batteries, `0x73` floor switch, BG3's black with a hole | Looked round in Sky Area, a battery picked up. All five sizes of light shown on 8C:4 | **S** for the dark, **M** with batteries and patrols |
 | EraseMan's lookouts | Crosses the Undernet unseen. Each HeelNavi's look is a bracket on the floor. Being seen is a battle, A beside one deletes him | Handler `0x24` round a HeelNavi | Played, seen and deleted | **In a run**, [the Undernet's](../game/field-games.md#the-undernets-lookouts) |
-| SlashMan's vegetables | Cuts a carrot, radish or cabbage by six keys against the clock, for grams | `0x5B` | Played, won and lost | **S to M** for one vegetable |
+| SlashMan's vegetables | Cuts a carrot, radish or cabbage by six keys against the clock, for grams | `0x5B`, `0x61`, `0x6D` | Played, won and lost | **In a run**, [Green's](../game/field-games.md#greens-kitchen) |
 | HeatMan's Kettles | Fights the burning Kettles on Central Area's floor, each after a Yes | `0x4C` | Seen standing, asked. One fought in the engine: only fire heats it up, and it never attacks | **Cut**. A folder without fire can't win it |
 | Robot Control Comp | Crosses under fireballs, hides behind steel cubes, reads the embers for where the next comes from | `0x0B` fireballs, `0x0C` cube, `0x10` | Played through one storm, its code read | **M**. Its tables go by map group, and the layer stands on that group |
 | Aquarium Comp | Leads lost FishPrgms to the right tank by hints. A shark in the water carries them off | `0x2F` sharks, `0x35`, `0x45`, `0x46` | One followed, no shark met. Its calls and objects read | **M to L** |
@@ -64,8 +65,8 @@ Gregar. Falzar has five of its own, in a cartridge no run asks for.
 **Shown in the lab, not in a run.** The spirits and the dark ran in the
 plain ROM with a map script of ours written into its memory. No layer was
 made with them, and none of the engine's own checks (the exit's lock,
-saves, random battles, the shared dive) met them. The lookouts did all
-of that.
+saves, random battles, the shared dive) met them. The lookouts and the
+vegetables did all of that.
 
 ## BN6's props with a story
 

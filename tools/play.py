@@ -30,7 +30,8 @@ signature, the room it is remembered by: docs/world/level-design/identity.md,
 Identity), by NAME (MegaMan beside the layer's first NAME, facing it: a
 --talk's kind, green, blue or purple Mystery Data, block, teller, exit;
 docs/devtools/scenarios.md, What stands on a layer; "hold AHEAD 40" then
-holds the d-pad the way he faces), board KIND (on a dark layer's board, the Navi in play beside
+holds the d-pad the way he faces, "hold ASKED 1" the key the area's game
+asks for on that frame), board KIND (on a dark layer's board, the Navi in play beside
 the nearest panel of that kind his walk reaches, facing it: dark, pair,
 sneak, item, trap, bonus, darkhole, ring, guardian, darkloid, mate, an item's
 by what it holds: orderpoints, heart, key, zenny, chip, route, next
