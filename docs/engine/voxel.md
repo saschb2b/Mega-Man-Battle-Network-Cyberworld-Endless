@@ -3,7 +3,7 @@ type: Feature
 title: "Depth lighting: the world lit in 3D"
 description: "Options' Display's Depth lighting (off by default, `depth_lighting` in settings.ini; the code's `voxel_` files, its first name) lights the world as the game runs, on the net, in town and in battle (a sun with soft shadows, shaded sides, a glow, what is far out of focus), and on a net layer rebuilds the picture as columns under a camera a little lower than BN6's: how a frame is read, lifted over the layer's own floor, lit and drawn at the screen's scale, what it costs a frame, where it runs, what it leaves alone, and what is still open."
 tags: [engine, display, options, voxel]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-14T20:48:06Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T04:11:22Z }
 sources:
   - id: reference-mod
     resource: "https://github.com/scottcandy34/DramaticShapeVoxelMod-latest"
