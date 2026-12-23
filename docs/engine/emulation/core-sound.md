@@ -1,7 +1,7 @@
 ---
 type: Engine Mechanism
 title: "The core's sound"
-description: "How the core's sound reaches the device: `audio_pace.c` nudges mGBA's resampling by the ring's averaged fill, settings.ini's `sound` and `output` shape it, and a hook on TrkVolPitSet (`sound_quiet.c`) makes the quieter of music and effects quieter or silent."
+description: "How the core's sound reaches the device: `audio_pace.c` nudges mGBA's resampling by the ring's averaged fill and fills the ring again after a hitch, settings.ini's `sound` and `output` shape it, and a hook on TrkVolPitSet (`sound_quiet.c`) makes the quieter of music and effects quieter or silent."
 tags: [engine, emulation]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
 ---
@@ -24,12 +24,54 @@ cents from one frame to the next in a model of those reads (40 with
 the old way). A ring past `LAT_MAX` is still cut to its target, the
 average with it.
 
+On a display a little off 60 Hz a frame lasts as long as its refresh
+([The loop's pacing](../frame-pacing.md)) and makes as much more or less
+sound: `P.slow` is multiplied on, 0.1% at 59.94 Hz. The nudge alone holds
+the ring at 59.94, but in the model it ran dry nine times a second at
+59.5. `test_audio_pace` runs 59.1, 59.94 and 60.9 Hz too.
+
 On 3DS the ring targets 2,336 stereo frames at 48 kHz. The extra 800
 frames give a late update one refresh of room. The device reads 1,024
 frames at once. In `test_audio_pace` one update misses a refresh every
 121 frames and catches up on the next. The old 1,536 target ran dry
 six times in a minute of those reads. The 3DS target held throughout.
 Longer stalls can still drain it.
+
+**After a hitch.** The device plays on while the game stands. Where a frame
+took longer, or the display held a picture for a refresh more, the ring is
+as much emptier, and a read that finds it dry is a crack. The loop used to
+make up for that time with a frame nobody saw, whose sound filled the ring
+again. It lets the time go now ([The loop's pacing](../frame-pacing.md),
+What is let go), and the nudge alone takes a second or two to fill the
+ring, in which each frame a little late was another crack. So the next
+frame is heard longer: by what the hitch took, or by all the ring lacks
+once a read has found it dry, up to half a read over its target
+(`audio_pace_lacks`). Its end is heard twice, joined by a crossfade of 5 ms
+where it is most like what came before (`audio_longer`), and the frame
+after it goes on where that one ends. No frame is played for it and no
+silence added.
+
+Cracks a minute in a simulation of the loop, the display and the device's
+reads at 59.94 Hz, something standing still for 4 to 40 ms about every five
+seconds (23 December 2026, 80 minutes each):
+
+| The ring | What stands still | The loop before | The time let go, no more | Now |
+| --- | --- | --- | --- | --- |
+| 1024, read 512 at a time (a desktop) | the display | 10.4 | 32.8 | 10.7 |
+| | the game | 7.8 | 9.6 | 8.1 |
+| 1536, read 1024 at a time (a handheld) | the display | 6.4 | 17.2 | 4.9 |
+| | the game | 6.2 | 7.7 | 5.1 |
+| 2336, read 1024 at a time (the 3DS) | the display | 1.2 | 2.0 | 0.6 |
+
+A game of 18 ms a frame, too slow for its pace, was silent for 4.6 seconds
+of each minute, and is now for half a second. `tests/test_frame_pace.c`
+(`test_holes`) holds the cracks to that and fails without either part.
+
+A ring that is merely low starts none of it: a sound server that reads in
+bursts leaves it low 18 to 20 times a minute. Nor does a hitch where the
+clock paces the loop (75, 90, 144 Hz). The frames after it come the sooner
+there and fill the ring by themselves; made longer as well, they saved no
+crack and put the pitch over 15 cents off for 14% of the time.
 
 What the device hears then goes through settings.ini's `sound`
 (`src/audio/sound_filter.c`, the engine's own sound too): `gba` as it is,

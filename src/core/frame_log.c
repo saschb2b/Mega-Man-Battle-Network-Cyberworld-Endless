@@ -192,6 +192,14 @@ void frame_log_note(const char *line) {
  * say: on the 3DS written to the SD card only where say() writes) */
 static uint64_t present_longest, wrote;
 
+/* The loop's pacing (frame_pace.h): the second's frames played and never
+ * shown, the display's refresh as the system tells it (0: it does not),
+ * and how much longer a frame lasts on it than a 60th of a second */
+static void pace_say(char *out, size_t n, int unshown) {
+	size_t at = strlen(out);
+	snprintf(out + at, n - at, "; %d never shown, the display at %d Hz, a frame lasts a 60th %+.2f%%", unshown > 0 ? unshown : 0, platform_refresh(), P.slow * 100);
+}
+
 /* The line's end: the core's sound, the longest present, what the line
  * before took, and the reads of the game that waited while drawing */
 static void tail_say(char *out, size_t n, double ms) {
@@ -280,6 +288,7 @@ void frame_log_present(uint64_t present) {
 			depth_ticks = 0;
 			depth_frames = 0;
 		}
+		pace_say(bottom, sizeof bottom, part_played - shown);
 		tail_say(bottom, sizeof bottom, ms);
 #ifdef __3DS__
 		/* (and the heap, whose high-water mark a layer's learning raises:

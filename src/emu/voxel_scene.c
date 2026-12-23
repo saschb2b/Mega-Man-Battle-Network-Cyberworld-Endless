@@ -63,6 +63,7 @@ static struct Vox {
 	/* the tile map's place: its pixel at the frame's (0, 0) less the camera's, found by matching */
 	int place_x, place_y, placed_tw, placed_th;
 	uint64_t live;        /* P.frame + 1 of the frame the picture is of */
+	unsigned made;        /* the pictures made (platform.h) */
 	int slow, scale_most; /* frames in a row over the budget; the scale it then keeps to (0 none) */
 } *vox;
 #define V (*vox)
@@ -332,11 +333,11 @@ static uint32_t by_lut(uint32_t c) { return V.lut[(c >> 3 & 31u) | (c >> 11 & 31
 static bool under(const SDL_Rect *canvas, PlatformPicture *out) {
 	/* (the picture of a frame the present shows: this one's, or, with
 	 * smooth motion, which presents after the frames it mixes have ended
-	 * (main.c's blend_frames), the last one's or the one before; held to
-	 * this frame alone, smooth motion's world showed black) */
+	 * (frame_loop.c's blend_frames), the last one's or the one before; held
+	 * to this frame alone, smooth motion's world showed black) */
 	if (!vox || !V.out || V.live + 1 < P.frame) return false;
 	*out = (PlatformPicture){ V.out, VOX_W * V.scale, VOX_H * V.scale,
-		{ canvas->x + P.core_x * canvas->w / P.w, canvas->y + P.core_y * canvas->h / P.h, VOX_W * canvas->w / P.w, VOX_H * canvas->h / P.h } };
+		{ canvas->x + P.core_x * canvas->w / P.w, canvas->y + P.core_y * canvas->h / P.h, VOX_W * canvas->w / P.w, VOX_H * canvas->h / P.h }, V.made };
 	return true;
 }
 
@@ -438,6 +439,7 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	if (kind == SCENE_BATTLE) look.focus = 0;
 	voxel_light(&V.scene, &V.ground, &look, V.lit_map, V.lit_sprite);
 	if (!voxel_draw(&V.scene, V.lit_map, V.lit_sprite, &look, &cam, V.scale, V.out)) return false;
+	++V.made;
 	/* (a system the frame takes too long on draws it smaller: a scale less
 	 * after a second of frames over the budget, and no more again) */
 	uint64_t took = SDL_GetPerformanceCounter() - t0;

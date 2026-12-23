@@ -513,12 +513,13 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/cor
 	tests/test_keynote.c src/director/keynote_words.c \
 	tests/test_emblems.c src/core/emblem_text.c \
 	tests/test_update.c src/update/update_manifest.c src/update/update_sha256.c src/update/update_swap.c src/update/update_port.c \
-	tests/test_transfer_code.c src/online/transfer_box.c third_party/monocypher/monocypher.c
+	tests/test_transfer_code.c src/online/transfer_box.c third_party/monocypher/monocypher.c \
+	tests/test_frame_pace.c src/core/frame_pace.c
 # (each source its own object, so make -j compiles them side by side and keeps the unchanged; apart with -Werror and
 # without, so an object built without it never stands in for one CI's flags would refuse)
 TEST_OBJ_DIR := build/test$(if $(WERROR),-werror)
 TEST_OBJS := $(patsubst %.c,$(TEST_OBJ_DIR)/%.o,$(TEST_SRCS))
-$(TEST_OBJ_DIR)/%.o: %.c src/*/*.h tests/test_backup.h tests/test_paint.h tests/test_voxel.h tests/test_stereo.h tests/test_ds_song.h tests/backup_fixture.h tests/backup_fixture_v2.h $(LAYER_MAKE_GEN) $(CHANNEL_GEN) | $(GEN)/version.h
+$(TEST_OBJ_DIR)/%.o: %.c src/*/*.h tests/test_backup.h tests/test_paint.h tests/test_voxel.h tests/test_stereo.h tests/test_frame_pace.h tests/test_ds_song.h tests/backup_fixture.h tests/backup_fixture_v2.h $(LAYER_MAKE_GEN) $(CHANNEL_GEN) | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(TEST_WARN) -D_DEFAULT_SOURCE -I$(GEN) -Ishared/online -isystem third_party/monocypher $(addprefix -I,$(SRC_DIRS)) $(TEST_OBJ_SDL) -c -o $@ $<
 TEST_WARN = $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror)

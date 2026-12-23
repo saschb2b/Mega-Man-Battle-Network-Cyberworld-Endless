@@ -172,7 +172,7 @@ SCENES = {
 # its games at once, each the host build in the build image as capture() runs a scene, reaching the server
 # at Docker's bridge address. Nothing to build but the host build.
 #
-# A headless game keeps the clock's pace only in the Square and on a party's field (src/core/main.c), and
+# A headless game keeps the clock's pace only in the Square and on a party's field (src/core/frame_loop.c), and
 # two games meet on a dive's layer only where both do: every game here runs with CYBERWORLD_AUDIO_DUMP
 # (to /dev/null), which holds the whole run to 60 frames a second, so a script's frame F is F / 60 seconds
 # after the game's start on every game, and the scripts below are written by that clock.

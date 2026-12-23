@@ -176,27 +176,19 @@ void emu_audio_rate(int rate) {
 /* Fast forward's sound (emu_frame_as): the frame running's EMU_FRAME_*;
  * the first samples of the first frame not heard after one heard, which
  * carry on where that one stopped, and the next heard frame's first faded
- * in over them */
-#define XFADE 240   /* stereo samples: 5 ms at 48 kHz, a third of a frame's */
+ * in over them (emu_sound_join) */
 static unsigned frame_how;
-static int16_t tail[XFADE * 2];
-static int tail_n, tail_at;
+static int16_t tail[EMU_SOUND_JOIN * 2];
+static int tail_n;
 static bool tail_wanted;
 
 /* `got` samples of an unheard frame: the tail taken from them where one is wanted */
 static void tail_take(const int16_t *tmp, int got) {
 	if (!tail_wanted) return;
-	int n = got < XFADE - tail_n ? got : XFADE - tail_n;
+	int n = got < EMU_SOUND_JOIN - tail_n ? got : EMU_SOUND_JOIN - tail_n;
 	memcpy(tail + tail_n * 2, tmp, (size_t)n * 4);
 	tail_n += n;
-	if (tail_n == XFADE) tail_wanted = false;
-}
-
-/* ... and of a heard one: the tail faded out under its first */
-static void tail_join(int16_t *tmp, int got) {
-	for (int i = 0; i < got && tail_at < tail_n; ++i, ++tail_at)
-		for (int ch = 0; ch < 2; ++ch)
-			tmp[i * 2 + ch] = (int16_t)((tail[tail_at * 2 + ch] * (tail_n - tail_at) + tmp[i * 2 + ch] * tail_at) / tail_n);
+	if (tail_n == EMU_SOUND_JOIN) tail_wanted = false;
 }
 
 /* (a core's sound into the ring: BN6's, or the differential's second core's) */
@@ -212,14 +204,14 @@ static void pull_audio_from(struct mCore *c) {
 		if (own) emu_sound_beside_mix(unheard && !tail_wanted ? NULL : tmp, got);
 		if (unheard) { tail_take(tmp, got); continue; }
 		if (own) {
-			tail_join(tmp, got);
-			emu_sound_mix(tmp, got);
-		}
-		emu_sound_put(tmp, got);
+			if (tail_n) emu_sound_join(tail, tail_n);
+			tail_n = 0;
+			emu_sound_heard(tmp, got);
+		} else emu_sound_put(tmp, got);
 	}
 	/* (a frame heard: the next unheard one's first samples are its tail) */
 	if (own && !unheard) {
-		tail_n = tail_at = 0;
+		tail_n = 0;
 		tail_wanted = true;
 	}
 	double adj = emu_sound_settle();
