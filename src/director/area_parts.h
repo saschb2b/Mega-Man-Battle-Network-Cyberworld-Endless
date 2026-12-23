@@ -44,9 +44,11 @@ int area_dark_since(void);
 bool area_dark_turns(int frame);
 void area_dark_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud);
 /* What lies over the world in the core's picture `tags`, its text, MegaMan's
- * HP, the blackout's gauge, an open box (`chat`): found once a frame,
+ * HP, the blackout's gauge, an open box (`chat`): the layer's name read out
+ * of the game, a frame; the rest found in the picture, once a drawing,
  * `fades` while BN6 fades it and no colour is its own; and then 1 for each
  * of row y's pixels [from, to) that has any of it (area_picture.c) */
+void area_world_see(void);
 void area_world_find(const uint32_t *tags, bool chat, bool fades);
 void area_world_row(const uint32_t *tags, int y, int from, int to, uint8_t *over);
 

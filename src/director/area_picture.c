@@ -1,19 +1,24 @@
 /* Where the core's picture shows the world, and not text, a gauge or an
  * open box (area_parts.h), for what an area's game puts into the frame: its
  * embers (embers_draw.c) and its dark (blackout_draw.c). mGBA names a
- * pixel's layer in its top byte, and gpSP, the PSP's core, names none. What
- * BN6 draws in sprites goes by its place and its colours. */
+ * pixel's layer in its top byte, but only some of the pixels of the layer's
+ * name, and gpSP, the PSP's core, names none. So the name is read as BN6
+ * wrote it, and what BN6 draws in sprites goes by its place and its
+ * colours. */
 #include <string.h>
 
 #include "area_parts.h"
+#include "bn6_map.h"
 #include "chat_box.h"
 #include "emu.h"
 
 /* MegaMan's HP in the corner: its place, its frame's colour and its
  * panel's (picture_five_bits) */
 enum { HP_X = 2, HP_W = 44, HP_H = 16, HP_FRAME = 0x7FDE, HP_PANEL = 0x3547 };
-/* The layer's name in the one across from it */
-enum { NAME_X = 144, NAME_Y = 144, NAME_WHITE = 0x7BFE, NAME_GREY = 0x2928 };
+/* The layer's name in the one across from it: its tiles, TALL to a column,
+ * and what BN6 wrote on them, a bit a pixel */
+enum { WIDE = 12, TALL = 2, NAME_X = EMU_W - 8 * WIDE, NAME_Y = EMU_H - 8 * TALL };
+static uint8_t name[8 * TALL][WIDE];
 /* The blackout's gauge in the third, a bulb and five cells: its outline's
  * colour, and each row's first pixel and its last from GAUGE_Y on */
 enum { GAUGE_Y = 2, GAUGE_ROWS = 22, GAUGE_INK = 0x0C63 };
@@ -26,6 +31,18 @@ static const uint8_t cells[GAUGE_ROWS][2] = {
 static bool hp, gauge;   /* whether the picture has either: they go while a scene is on */
 
 static bool is(const uint32_t *v, int x, int y, int colour) { return picture_five_bits(v[y * EMU_W + x]) == colour; }
+
+void area_world_see(void) {
+	memset(name, 0, sizeof name);
+	for (int i = 0; i < WIDE * TALL; ++i) {
+		int col = i / TALL, row = i % TALL;
+		if ((emu_read16(BN6_BG0_SCREEN + 2u * (uint32_t)(32 * (NAME_Y / 8 + row) + NAME_X / 8 + col)) & 0x3FF) != BN6_NAME_TILE + i) continue;
+		for (int y = 0; y < 8; ++y) {
+			uint32_t inks = emu_read32(BN6_NAME_TILES + 32u * (uint32_t)i + 4u * (uint32_t)y);
+			for (int x = 0; x < 8; ++x) name[8 * row + y][col] |= (uint8_t)((inks >> 4 * x & 15 ? 1 : 0) << x);
+		}
+	}
+}
 
 void area_world_find(const uint32_t *tags, bool chat, bool fades) {
 	chat_box_find(tags, chat);
@@ -46,8 +63,7 @@ void area_world_row(const uint32_t *tags, int y, int from, int to, uint8_t *over
 	for (int x = from; x < to; ++x) {
 		unsigned of = row[x] >> 24;
 		uint8_t text = (of & 0x08) && !(of >> 4 & 3);
-		/* (the name loses its tag where a backdrop shines through under it) */
-		if (named && x >= NAME_X && (!of || of == 0xFF)) text |= picture_five_bits(row[x]) == NAME_WHITE || picture_five_bits(row[x]) == NAME_GREY;
+		if (named && x >= NAME_X) text |= name[y - NAME_Y][(x - NAME_X) / 8] >> ((x - NAME_X) & 7) & 1;
 		if (boxed) text |= chat_box_has(row[x], x, y);
 		over[x - from] = text;
 	}

@@ -81,6 +81,7 @@ static void see_lights(void) {
 	dark.white = emu_read16(BN6_FADE_TO) != BN6_FADE_WHITE ? 0 : gone > 256 ? 256 : gone;
 	dark.block = (emu_read8(GBA_MOSAIC) & 15) + 1;
 	dark.chat = seen.chat;
+	area_world_see();
 }
 
 /* Whether the picture has the layer's floor in it: the map, the PET's menu

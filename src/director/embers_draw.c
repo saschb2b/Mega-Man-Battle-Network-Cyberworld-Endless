@@ -34,6 +34,7 @@ void area_embers_update(void) {
 	air.u = emu_read16(GBA_BG1HOFS);
 	air.v = emu_read16(GBA_BG1VOFS);
 	air.frame = D.frame;
+	if (air.e.strength) area_world_see();
 }
 
 static uint32_t mix(uint32_t under, uint32_t over, int strength) {
