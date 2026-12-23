@@ -154,8 +154,8 @@ static void warp_look_next(int frames) {
 	int list = D.objs.look_list[G.look_k], sprite = D.objs.look_sprite[G.look_k];
 	uint8_t was[4] = { (uint8_t)sprite, (uint8_t)(list * 4), 0x16, (uint8_t)npc_sprite_stand(list, sprite, D.objs.look_anim[G.look_k]) },
 		m[2] = { LOOK_MOSAIC, LOOK_MOSAIC };
-	emu_write(w->look + 1, was, sizeof was);
-	emu_write(w->look + 6, m, 2);
+	emu_write_data(w->look + 1, was, sizeof was);
+	emu_write_data(w->look + 6, m, 2);
 	if (G.on && emu_debug_on()) fprintf(stderr, "glitch: the copy's body now look %d, list %d sprite %#x\n", G.look_k, list, sprite);
 	G.look_set = LOOK_SET;
 	/* Leave the new form legible during a long floor flip. */
@@ -164,7 +164,8 @@ static void warp_look_next(int frames) {
 }
 
 /* Each frame: the warp's loop pointed at its new look's snippet, then at
- * its mosaic clearing, then back at itself */
+ * its mosaic clearing, then back at itself. Written as data: a frame of the
+ * mosaic each, gpSP would start its translations over in every one. */
 static void warp_look_step(void) {
 	const NpcLooks *w = &D.objs.glitch_warp;
 	if (!w->jump_at) return;
@@ -176,10 +177,11 @@ static void warp_look_step(void) {
 		--G.blur;
 		int size = G.blur > 2 ? LOOK_MOSAIC * (G.blur - 2) / G.blur_len : 0;
 		uint8_t m[2] = { (uint8_t)size, (uint8_t)size };
-		emu_write(w->blur + 1, m, 2);
+		emu_write_data(w->blur + 1, m, 2);
 		target = w->blur;
 	}
-	if (emu_read32(w->jump_at) != target) emu_write32(w->jump_at, target);
+	const uint8_t to[4] = { (uint8_t)target, (uint8_t)(target >> 8), (uint8_t)(target >> 16), (uint8_t)(target >> 24) };
+	if (emu_read32(w->jump_at) != target) emu_write_data(w->jump_at, to, sizeof to);
 }
 
 /* Between the warp's glitches, now and then a frame or two of a few rows
