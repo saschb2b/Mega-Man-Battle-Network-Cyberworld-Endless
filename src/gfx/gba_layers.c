@@ -246,27 +246,47 @@ void gba_obj_pixels(const GbaVideo *v, const uint8_t want[GBA_OBJS], uint8_t *ma
 	mark_objects(v, want, mask, drew);
 }
 
-/* A mask needs only opacity. Visit each screen entry once and fill an
- * opaque row in one go. Expanding three screens of palette indices every
- * frame cost over 10 ms in PPSSPP. */
+/* A mask needs only opacity. Visit each screen entry once and mark a row
+ * of its tile four pixels at a time. Expanding three screens of palette
+ * indices every frame cost over 10 ms in PPSSPP, a pixel at a time 1.6. */
+typedef struct { uint32_t of; } __attribute__((packed, may_alias)) Four;   /* four bytes, wherever they lie */
+
+/* Four pixels' bytes from a bit each, and from the bits of a tile turned round */
+#define BYTES(n)  (((n) & 1 ? 0xFFu : 0) | ((n) & 2 ? 0xFF00u : 0) | ((n) & 4 ? 0xFF0000u : 0) | ((n) & 8 ? 0xFF000000u : 0))
+#define TURNED(n) (((n) & 8 ? 0xFFu : 0) | ((n) & 4 ? 0xFF00u : 0) | ((n) & 2 ? 0xFF0000u : 0) | ((n) & 1 ? 0xFF000000u : 0))
+#define SIXTEEN(of) { of(0), of(1), of(2), of(3), of(4), of(5), of(6), of(7), of(8), of(9), of(10), of(11), of(12), of(13), of(14), of(15) }
+static const uint32_t opaque_bytes[2][16] = { SIXTEEN(BYTES), SIXTEEN(TURNED) };
+
+static void mark_four(Four *to, uint32_t opaque, uint32_t four) { to->of = (to->of & ~opaque) | (four & opaque); }
+
+/* A tile's row of eight pixels, four bits each (`bits`, not 0), its opaque ones marked */
+static void mark_row(uint8_t *dst, uint32_t bits, bool turned, uint32_t four) {
+	Four *to = (Four *)dst;
+	bits |= bits >> 2;
+	bits |= bits >> 1;
+	bits &= 0x11111111u;
+	if (bits == 0x11111111u) {
+		to[0].of = to[1].of = four;
+		return;
+	}
+	/* (0x1248: bits 0, 4, 8 and 12 brought together at 12 to 15) */
+	mark_four(&to[turned], opaque_bytes[turned][(bits & 0x1111u) * 0x1248u >> 12 & 15u], four);
+	mark_four(&to[!turned], opaque_bytes[turned][(bits >> 16) * 0x1248u >> 12 & 15u], four);
+}
+
 static void mask_tile(const uint8_t *tile, unsigned e, bool wide, int x, int y, uint8_t *mask, uint8_t value) {
 	int start = x < 0 ? -x : 0, end = x + 8 > W ? W - x : 8;
+	bool turned = (e & 0x400u) != 0, whole = !wide && start == 0 && end == 8;
 	for (int j = y < 0 ? -y : 0; j < 8 && y + j < H; ++j) {
 		const uint8_t *row = tile + ((e & 0x800u) ? 7 - j : j) * (wide ? 8 : 4);
 		uint8_t *dst = mask + ((y + j) * W + x + start);
 		if (!wide) {
-			uint32_t bits;
-			memcpy(&bits, row, sizeof bits);
-			if (!bits) continue;
-			bits |= bits >> 2;
-			bits |= bits >> 1;
-			if ((bits & 0x11111111u) == 0x11111111u) {
-				memset(dst, value, (size_t)(end - start));
-				continue;
-			}
+			uint32_t bits = ((const Four *)row)->of;
+			if (whole && bits) mark_row(dst, bits, turned, value * 0x01010101u);
+			if (whole || !bits) continue;
 		}
 		for (int i = start; i < end; ++i) {
-			int k = e & 0x400u ? 7 - i : i;
+			int k = turned ? 7 - i : i;
 			unsigned c = wide ? row[k] : row[k >> 1] >> (4 * (k & 1)) & 15u;
 			if (c) dst[i - start] = value;
 		}
