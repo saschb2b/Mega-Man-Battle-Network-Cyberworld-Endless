@@ -4,6 +4,25 @@
  * what the hall does with it. */
 #include "keynote_words.h"
 
+#include <stdio.h>
+#include <string.h>
+
+#include "achievement_view.h"
+#include "album.h"
+#include "rom.h"
+
+void keynote_counted(char *out, size_t n, const char *words, KeynoteCount what) {
+	int count = what == KEYNOTE_SONGS ? album_count(NULL, roms_loaded()) : what == KEYNOTE_EMBLEMS ? achievement_total() : 0;
+	size_t len = 0;
+	out[0] = 0;
+	while (*words && len + 1 < n) {
+		size_t plain = strcspn(words, "#");
+		if (plain) len += (size_t)snprintf(out + len, n - len, "%.*s", (int)plain, words);
+		else len += (size_t)snprintf(out + len, n - len, "%d", count);
+		words += plain ? plain : 1;
+	}
+}
+
 /* He is late, as ever, and he worked through the night */
 const char keynote_morning[] = "@D Sorry! I'm late!|@D Good morning!|@D ...It is morning,right?|@O It's evening,honey.|@D Good evening!",
 	keynote_changes[] = "@D Today changes everything!|@D Again.",
@@ -28,9 +47,9 @@ const char keynote_megaman[] = "@D You all know MegaMan.",
 const char keynote_virus[] = "@X W-W-What's that!?|@D A virus. It's in your PET.|@X WHAT!?|@D We put it there.",
 	keynote_feed[] = "@D You can feed it!|@Y ...Aww!";
 
-/* The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems */
-const char keynote_songs[] = "@D And 1,000 songs in your pocket!|@C I counted 37.|@D And 37 songs in your pocket!",
-	keynote_emblems[] = "@D And Emblems! 82 of them!|@A What do they do?|@D Nothing!|@A I want them all!!";
+/* The Jukebox, the Emblems: # is how many there are as the show is on */
+const char keynote_songs[] = "@D And 1,000 songs in your pocket!|@C I counted #.|@D And # songs in your pocket!",
+	keynote_emblems[] = "@D And Emblems! # of them!|@A What do they do?|@D Nothing!|@A I want them all!!";
 
 /* The Net Square: everybody else's MegaMan */
 const char keynote_square[] = "@D Now meet everybody else's MegaMan!",
@@ -64,7 +83,7 @@ const char slide_pet[] = "PET", slide_number[] = "27",
 	slide_fast[] = "FAST FORWARD", slide_map[] = "MAP",
 	slide_colours[] = "COLOURS", slide_colours_where[] = "PET > COLOURS",
 	slide_den[] = "VIRUS DEN", slide_den_where[] = "LAN'S HP > BLUE RING",
-	slide_thousand[] = "1,000", slide_counted[] = "37", slide_songs[] = "SONGS", slide_songs_where[] = "KEYITEM > JUKEBOX",
+	slide_thousand[] = "1,000", slide_counted[] = "#", slide_songs[] = "SONGS", slide_songs_where[] = "KEYITEM > JUKEBOX",
 	slide_emblems_where[] = "PET > NAVI LOG",
 	slide_square[] = "NET SQUARE", slide_square_where[] = "LAN'S HP > GATE",
 	slide_good[] = "Good", slide_night[] = "night!", slide_thing[] = "One more thing...",

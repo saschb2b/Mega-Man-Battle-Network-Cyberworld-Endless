@@ -3,6 +3,13 @@
 #ifndef CW_KEYNOTE_WORDS_H
 #define CW_KEYNOTE_WORDS_H
 
+#include <stddef.h>
+
+/* What is counted as the show is on: the Jukebox's songs, the Navi Log's Emblems */
+typedef enum { KEYNOTE_NO_COUNT, KEYNOTE_SONGS, KEYNOTE_EMBLEMS } KeynoteCount;
+/* `words` with that number at each # in them */
+void keynote_counted(char *out, size_t n, const char *words, KeynoteCount what);
+
 /* ---- what they say, in the order of the show ---- */
 extern const char keynote_morning[], keynote_changes[], keynote_new_pet[];
 extern const char keynote_walking[], keynote_slowly[], keynote_time[];

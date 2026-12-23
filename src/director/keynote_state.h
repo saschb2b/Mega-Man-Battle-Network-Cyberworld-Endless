@@ -31,7 +31,8 @@ extern const KeynoteCue keynote_script[];
 bool cue_scene(const KeynoteCue *c, int t);
 /* `words`' boxes begin, each with its speaker's mark (text.h); the script
  * goes on beside them. As a box comes up its speaker turns to whoever
- * watches and the camera to them; `who` CAST_COUNT: nobody does */
+ * watches and the camera to them; `who` CAST_COUNT: nobody does. `a` is
+ * what a # in them counts (KeynoteCount) */
 bool cue_say(const KeynoteCue *c, int t);
 /* Till box `a` of them is up (1 the first), or they are over; till they are over */
 bool cue_box(const KeynoteCue *c, int t);

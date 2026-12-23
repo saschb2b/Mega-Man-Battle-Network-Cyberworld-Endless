@@ -106,7 +106,7 @@ const KeynoteCue keynote_script[] = {
 	{ cue_hush }, { cue_walk, CAST_VIRUS, 1, 12, .way = virus_aside }, { cue_hop, CAST_VIRUS, 6, 4 },
 	/* ---- the songs ---- */
 	{ cue_scene, .words = "songs" },
-	{ cue_say, .words = keynote_songs },
+	{ cue_say, .a = KEYNOTE_SONGS, .words = keynote_songs },
 	{ cue_box, .a = 1 }, { cue_slide, .a = SLIDE_THOUSAND }, { cue_clap, .a = 220, .b = 80 }, { cue_crowd, .a = CROWD_DANCES },
 	{ cue_box, .a = 2 }, { cue_song }, { cue_clap }, { cue_crowd, .a = CROWD_SITS },
 	{ cue_box, .a = 3 }, { cue_song, .a = BN6_SONG_GOOD_TIMES }, { cue_slide, .a = SLIDE_COUNTED }, { cue_clap, .a = 220, .b = 80 }, { cue_crowd, .a = CROWD_DANCES },
@@ -114,7 +114,7 @@ const KeynoteCue keynote_script[] = {
 	/* ---- Emblems ---- */
 	{ cue_scene, .words = "emblems" },
 	{ cue_slide, .a = SLIDE_EMBLEMS }, { cue_sound, .a = BN6_SOUND_INSTALLED }, { cue_wait, .a = 24 },
-	{ cue_say, .words = keynote_emblems },
+	{ cue_say, .a = KEYNOTE_EMBLEMS, .words = keynote_emblems },
 	{ cue_box, .a = 1 }, { cue_clap, .a = 200, .b = 60 },
 	{ cue_box, .a = 3 }, { cue_clap, .a = 256, .b = 160 }, { cue_crowd, .a = CROWD_WILD },
 	{ cue_box, .a = 4 }, { cue_hop, CAST_YAI, 8, 8 },

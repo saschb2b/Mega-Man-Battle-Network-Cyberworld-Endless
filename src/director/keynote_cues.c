@@ -17,6 +17,7 @@
 #include "house_tape.h"
 #include "keynote_crowd.h"
 #include "keynote_slides.h"
+#include "keynote_words.h"
 #include "look_apply.h"
 #include "run_music.h"
 #include "script_kit.h"
@@ -83,7 +84,7 @@ bool cue_say(const KeynoteCue *c, int t) {
 	(void)t;
 	if (talk_busy()) return false;
 	static TextArchive a;
-	char box[96];
+	char box[96], counted[96];
 	bool first = true;
 	ta_begin(&a);
 	ta_script(&a);
@@ -93,7 +94,8 @@ bool cue_say(const KeynoteCue *c, int t) {
 		if (n >= sizeof box) n = sizeof box - 1;
 		memcpy(box, s, n);
 		box[n] = 0;
-		const char *said = box;
+		keynote_counted(counted, sizeof counted, box, (KeynoteCount)c->a);
+		const char *said = counted;
 		int face = ta_speaker(&said, FACE_NONE);
 		stage.faces[stage.boxes] = (int8_t)(c->who == CAST_COUNT ? -1 : cast_of_face(face));
 		flag_clear(BOX_FLAG + stage.boxes);
