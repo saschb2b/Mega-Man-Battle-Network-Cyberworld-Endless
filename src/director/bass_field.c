@@ -130,7 +130,7 @@ static int light(void) {
 
 bool bass_field_update(bool map) {
 	if (!B.room && !B.gate) return false;
-	bool voice = map && emu_read8(BN6_CHATBOX) && flag_get(LAYER_ECHO_FACE_FLAG);
+	bool voice = map && talk_voice() == 'E';
 	if (voice && !B.voice) audio_sfx(SFX_DESC_OPEN);
 	B.voice = voice;
 	if (map && B.room) {

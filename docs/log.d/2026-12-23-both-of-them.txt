@@ -1,0 +1,4 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-23T17:12:00Z
+* **Update**: game/both-of-them.md (no plan any longer, built: the other MegaMan waits where the last endless run was lost, is brought home whether he got HP or not, lives at Dad's lab and rings, and whoever calls down there after that isn't him), game/base-camp.md (where he waits is told at MegaMan's first deletion in the endless net, not on the night before its Nest, and the evening he gets to the lab), game/progression/structure.md (the last command, the fight he lost and the voice the core kept lead home once the lab has seen him wait, and have other lines after that).
+* **Update**: world/home/mom.md (a fifth plate), world/home/lans-hp.md (two on the blue pad), engine/emulation/layer.md (flag `0x14FF`, whose face the box shows), voice/README.md (the mark `@V`), devtools/dev-menu.md (`otherhome=`), devtools/scenarios.md (his words in the state), code/director.md and code/tests.md (the new files).

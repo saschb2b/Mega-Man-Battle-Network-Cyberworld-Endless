@@ -725,7 +725,7 @@ void director_update(void) {
 	if (D.town) { home_update(); return; }
 	++D.frame;
 	++D.act_frames;
-	if (gameover_update() || leave_frame()) return;
+	if (gameover_update() || leave_frame()) { echo_leaves(); return; }
 	map_label();   /* (once MegaMan has arrived: not over the jack-out) */
 	/* (no way-on arrow over a liberation's board: its way is the board's) */
 	if (!lib_on()) arrow_update();

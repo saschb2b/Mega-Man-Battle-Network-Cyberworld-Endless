@@ -10,7 +10,9 @@
 
 #include "bn6_expression.h"
 #include "camera.h"
+#include "camp.h"
 #include "camp_room.h"
+#include "other_mega.h"
 
 enum {
 	HOP_FRAMES = 16,
@@ -20,10 +22,34 @@ enum {
 	KEY = 7, KEYS = 9,        /* typing: the frames of a key, and the keys to a pause */
 	UNIT = 256,               /* the camera's */
 	PULL = 4, DRAG = 64,      /* its way after someone, 256ths a frame: as fast as it comes to rest without going past */
+	UNDER = 12,               /* the stand, drawn under whoever is on it: so far back in the room, and as much lower */
 };
 
 /* (down, below 0 too: a truncated place stood still for a frame as it went past it) */
 static int whole(int v, int of) { return v >= 0 ? v / of : -((of - 1 - v) / of); }
+
+/* ---- who they are ---- */
+
+#define OFF_STAGE -2000   /* a place no camera sees */
+static const struct { int list, sprite; } looks[CAMP_ALL] = {
+	[DAD] = { CAMP_PEOPLE, 0x25 }, [MAN] = { CAMP_PEOPLE, 0x30 }, [WOMAN] = { CAMP_PEOPLE, 0x36 }, [CLERK] = { CAMP_PEOPLE, 0x35 },
+	[HIM] = { CAMP_NAVIS, BN6_OW_MEGAMAN }, [DUMMY] = { CAMP_THINGS, 0x17 }, [STAND] = { CAMP_THINGS, 0x56 },
+};
+
+bool camp_cast_install(int scene) {
+	CampActor cast[CAMP_ALL];
+	int n = scene == CAMP_HE_IS_HOME || other_home() ? CAMP_ALL : CAMP_CREW;
+	for (int i = 0; i < n; ++i) cast[i] = (CampActor){ looks[i].list, looks[i].sprite, OFF_STAGE, OFF_STAGE, 3 };
+	return camp_room_install(camp.light, cast, n);
+}
+
+void camp_cast_off(void) {
+	for (int i = 0; i < CAMP_ALL; ++i) {
+		memset(&camp.who[i], 0, sizeof camp.who[i]);
+		camp.who[i].x = camp.who[i].gx = camp.who[i].y = camp.who[i].gy = OFF_STAGE * 16;
+		camp.who[i].face = 3;
+	}
+}
 
 /* ---- the people ---- */
 
@@ -69,21 +95,21 @@ static int types(CampWho *w) {
 }
 
 void camp_people_tick(void) {
-	for (int i = 0; i < CAMP_CREW; ++i) {
+	for (int i = 0; i < CAMP_ALL; ++i) {
 		CampWho *w = &camp.who[i];
-		int z = 0;
+		int z = 0, back = i == STAND ? UNDER : 0;
 		w->walks = step(w);
 		if (w->hop) {
 			int t = HOP_FRAMES - w->hop--;
 			z = t * (HOP_FRAMES - t) / 8;
 		}
 		if (w->type) z += types(w);
-		camp_actor_set(i, whole(w->x, 16), whole(w->y, 16), z, w->face + (!w->walks ? 0 : w->runs ? RUNS : WALKS));
+		camp_actor_set(i, whole(w->x, 16) + back, whole(w->y, 16) - back, z - back, w->face + (!w->walks ? 0 : w->runs ? RUNS : WALKS));
 	}
 }
 
 bool camp_cast_busy(void) {
-	for (int i = 0; i < CAMP_CREW; ++i) if (camp.who[i].walks || camp.who[i].hop) return true;
+	for (int i = 0; i < CAMP_ALL; ++i) if (camp.who[i].walks || camp.who[i].hop) return true;
 	return false;
 }
 
@@ -136,7 +162,7 @@ static void goes_on(CampWho *w, const CampBeat *b) {
 }
 
 bool camp_cast_beat(const CampBeat *b) {
-	CampWho *w = &camp.who[b->a >= 0 && b->a < CAMP_CREW ? b->a : 0];
+	CampWho *w = &camp.who[b->a >= 0 && b->a < CAMP_ALL ? b->a : 0];
 	switch (b->op) {
 	case CB_CAST: goes(w, b, false); w->x = w->gx; w->y = w->gy; break;
 	case CB_WALK: goes(w, b, false); break;

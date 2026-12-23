@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "12. Lan's mother"
-description: "Lan's mother in his house (`src/world/mom.c`, `src/director/home_mom.c`): her chores at each hour of the run's day, how she and Lan keep out of each other's way, what she says asked and unasked, the night his father is home for dinner, and her husband's keynote, which she was at."
+description: "Lan's mother in his house (`src/world/mom.c`, `src/director/home_mom.c`): her chores at each hour of the run's day, how she and Lan keep out of each other's way, what she says asked and unasked, the night his father is home for dinner, with a fifth plate once two MegaMen are home, and her husband's keynote, which she was at."
 tags: [world, home, voice, town]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
@@ -108,7 +108,8 @@ seen him [leave the lab](../../game/base-camp.md#what-is-heard-at-home)
 for it.
 
 The first such night is the same for everybody. Later ones differ, and in
-December he came for the cake. Asked again, she has a word for the two who
+December he came for the cake. The first after [the other MegaMan has come
+home](../../game/both-of-them.md#a-fifth-plate) has five plates. Asked again, she has a word for the two who
 leave in the morning, and he would like to measure his dinner.
 
 ## Her husband's keynote

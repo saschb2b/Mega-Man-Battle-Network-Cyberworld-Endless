@@ -57,7 +57,7 @@ typedef struct {
 	EchoNote echo;
 	uint32_t gift_rerolled;
 } ActNote;
-_Static_assert(sizeof(ActNote) == 148 && offsetof(ActNote, gift_rerolled) == 144 && offsetof(ActNote, echo.third) == 140 &&
+_Static_assert(sizeof(ActNote) == 148 && offsetof(ActNote, gift_rerolled) == 144 && offsetof(ActNote, echo.third) == 140 && offsetof(ActNote, echo.stranger) == 141 &&
 	offsetof(ActNote, echo.rescue) == 136 && offsetof(ActNote, echo) == 52 &&
 	offsetof(ActNote, archive) == 40 && offsetof(ActNote, seed) == 0 && offsetof(ActNote, act) == 4 &&
 	offsetof(ActNote, viruses) == 8 && offsetof(ActNote, frames) == 12 && offsetof(ActNote, dealer) == 16 &&

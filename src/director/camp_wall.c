@@ -201,7 +201,7 @@ static void picture(uint32_t *px, const uint32_t *v) {
 	lights_now();
 	camp_light(px, v, light_row, look);
 	if (camp.place == AT_LAB) lay_screen(px, v);
-	if (camp.chat && camp.line == SAY_HEAR_ME) echo_face_ink(px, false, false);
+	if (camp.copied) echo_face_ink(px, false, false);
 }
 
 void director_camp_picture(uint32_t *px, const uint32_t *v) {

@@ -44,11 +44,12 @@ line is one line of the diff. A line holds:
   out of view. **`placeholders`** lists each with its conversion.
 - **`boxes`**: the text split at `|` (and at `\f`, a page of the PET's
   mails), each box's **`speaker`** from its mark (`@M`, `@L`, `@D`, `@P`,
-  `@C`, `@B`, `@Y`, `@H`, `@N`, `@E` in `src/layer/text.c`), else the call's
+  `@C`, `@B`, `@Y`, `@H`, `@N`, `@E`, `@V` in `src/layer/text.c`), else the call's
   face (`FACE_DAD`), else capitals (Mr.Prog's), else the place's or the
   file's own (`DOMAINS` and `OVERRIDES` in the tool). `@E` marks the
   [other MegaMan](../game/progression/structure.md#the-last-command).
-  He speaks in MegaMan's voice and has his own portrait treatment.
+  He speaks in MegaMan's voice and has his own portrait treatment. `@V` is
+  [whoever has his words](../game/both-of-them.md#the-voice) once he's home.
   **`pages`** is the box
   as the game wraps it: twenty characters a line, three lines a page,
   pages spread as src/layer/text.c's `wrap()` spreads them; a placeholder

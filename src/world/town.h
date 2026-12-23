@@ -52,8 +52,10 @@ extern bool town_after_abandon;
  * down into the endless net after its ending, as a run begins; or the
  * first of all, told by its opening, and it is the morning after the
  * lights went out all over town (town_lines.h); none once Lan comes home,
- * or his call to Lan's mother, on the evening its scene is told. */
-enum { TOWN_CALL_NONE, TOWN_CALL_DEEPER, TOWN_CALL_MORNING, TOWN_CALL_HOME };
+ * or his call to Lan's mother, on the evening its scene is told. In the
+ * endless net who waits where MegaMan fell last: Dad's word of him, and
+ * from then on MegaMan's (docs/game/both-of-them.md). */
+enum { TOWN_CALL_NONE, TOWN_CALL_DEEPER, TOWN_CALL_MORNING, TOWN_CALL_HOME, TOWN_CALL_SOMEONE, TOWN_CALL_WAITS };
 extern int town_call;
 /* Whether world position (x, y) is a jack-in cell (R jacks in there). */
 bool town_on_port(int x, int y);

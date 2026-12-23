@@ -127,9 +127,9 @@ const char *home_status(void) {
 }
 
 /* home: Lan held while the act's card shows, A ending it early, as on a
- * layer */
+ * layer, and while the other MegaMan comes in behind him */
 static void home_hold(void) {
-	bool hold = D.home && D.town_seen && cinema_busy();
+	bool hold = D.home && D.town_seen && (cinema_busy() || home_other_lands());
 	if (hold && cinema_input_mode() == CINEMA_FREE) cinema_input(CINEMA_HOLD);
 	else if (!hold && D.arrival_hold && cinema_input_mode() == CINEMA_HOLD) cinema_input(CINEMA_FREE);
 	D.arrival_hold = hold;
@@ -157,6 +157,8 @@ static void hp_greeting(void) {
 	bool teach = !D.home && !profile.hp_taught;
 	if (introduce) {
 		if (!home_archive_greet(profile.hp_taught)) return;
+	} else if (D.other_comes) {
+		if (!home_other_greets()) return;
 	} else if (!talk_start(D.home ? arrival_words() : home_hp_words(profile.hp_taught), FACE_MEGAMAN)) return;
 	if (D.home) D.intro_said = true;
 	else D.hp_said = true;
@@ -303,6 +305,7 @@ void home_update(void) {
 	was_hp = hp;
 	if (on_map() && home_map(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER))) { D.town_seen = true; ++D.town_frames; }
 	talk_update();
+	home_other_frame();
 	home_hold();
 	home_talk();
 	home_saves();

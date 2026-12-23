@@ -511,7 +511,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c tests/t
 	tests/test_games.c \
 	tests/test_ds_song.c src/audio/ds_song.c src/audio/ds_seq.c src/audio/ds_channel.c src/audio/ds_spu.c src/audio/ds_out.c src/audio/ds_effects.c src/audio/ds_follow.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \
-	tests/test_keynote.c src/director/keynote_words.c tests/test_mom.c src/director/mom_words.c \
+	tests/test_keynote.c src/director/keynote_words.c tests/test_mom.c src/director/mom_words.c tests/test_other.c src/director/other_words.c src/director/echo_words.c \
 	tests/test_emblems.c src/core/emblem_text.c \
 	tests/test_update.c src/update/update_manifest.c src/update/update_sha256.c src/update/update_swap.c src/update/update_port.c \
 	tests/test_transfer_code.c src/online/transfer_box.c third_party/monocypher/monocypher.c \
@@ -528,6 +528,8 @@ TEST_WARN = $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror)
 $(TEST_OBJ_DIR)/third_party/%.o: TEST_WARN =
 # (a map's views, tests/test_core.c's test_area_views: area_src.c reads gfx.h's colours, and gfx.h includes SDL's header)
 $(TEST_OBJ_DIR)/src/map/area_src.o: TEST_OBJ_SDL = $(TEST_SDL)
+# (the other MegaMan's words: director_state.h's and cinema.h's colours)
+$(TEST_OBJ_DIR)/tests/test_other.o $(TEST_OBJ_DIR)/src/director/echo_words.o: TEST_OBJ_SDL = $(TEST_SDL)
 build/host/test_core: $(TEST_OBJS)
 	@mkdir -p build/host
 	$(CC_host) $(TEST_SAN) -o $@ $(TEST_OBJS) -lm

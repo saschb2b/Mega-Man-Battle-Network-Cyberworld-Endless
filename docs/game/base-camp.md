@@ -52,15 +52,14 @@ says.
 > **Dr. Hikari** · ...Lan won't have to ask which one's his.
 
 Every scene after that leans on this line. The short net's end puts it to
-the test, and the last scene in the lab asks it again. That's the night
-before the endless net's Nest. Under it the other MegaMan calls, and Lan
-takes him for his own.
+the test, and the crew asks it again on the evening MegaMan first falls in
+the endless net. Somebody with his name stands where he fell, and calls.
 
 > **Man in the white coat** · ...Which one's Lan's?
 >
 > **Dr. Hikari** · ...Both. They're both coming home.
 
-What comes of that promise is [a plan of its own](both-of-them.md).
+What comes of that promise is [the next part](both-of-them.md).
 
 Nobody at the camp ever says what's going on. They say what they see on
 the wall. The player, who has just been down there, can put it together
@@ -128,7 +127,8 @@ after an act, after its end. Nothing of a dive waits for one.
 | **The short net's end** | Every short net won | [Below](#the-short-nets-end) |
 | **Two signals** | The endless net, an act won | Two of one name on the wall. "Shouldn't you tell them?" |
 | **The second one moves** | The endless net from layer 10 | It isn't running away. "He's looking for someone." |
-| **Calling** | The night before the endless net's Nest | It isn't copying anything anymore. It's calling. "Get the backup ready." "...Which one's Lan's?" It leads to [the last command](progression/structure.md#the-last-command), where MegaMan meets him |
+| **Where he waits** | MegaMan's first deletion in the endless net, before the run's summary | The backup, as on any night. Then the second signal, which stands on the layer he fell on. He's calling. "Get the backup ready." "...Which one's Lan's?" |
+| **He's home** | The first time home with [the other MegaMan](both-of-them.md) | Both signals at Lan's. A body for him, a name he has already, and Dad's question who's in there |
 | **Before a friend's job** | Home, once a friend is trusted with it | [Below](#the-friends) |
 
 The hours are the [town's own](../world/home/time-of-day.md). The bay
@@ -150,7 +150,8 @@ was before all this. No news rings during a scene.
 ## What is heard at home
 
 [Lan's mother](../world/home/mom.md) isn't told anything. She asks what
-he left out, for whoever comes downstairs and talks to her.
+he left out, for whoever comes downstairs and talks to her. The one thing
+he does tell her is how many of them are [coming for dinner](both-of-them.md#a-fifth-plate).
 
 | After | What she says |
 | --- | --- |
@@ -167,9 +168,9 @@ tells him. He looks at the number and goes.
 > **Woman** · ...I know.
 
 Then it's dinner time in Lan's house, and [he's there](../world/home/mom.md#the-night-he-is-home).
-Before the endless net's Nest it's the same: "They're both coming home",
-and he walks out past them. So nothing else is told on those two nights.
-A friend's scene waits for the next visit.
+He's there on the night before the endless net's Nest, too. Nothing else is
+told on those two nights, but for the evening the other MegaMan gets to the
+lab. A friend's scene waits for the next visit.
 
 MegaMan has a question of his own. On the endless net's layer 22 Lan
 [gives the other MegaMan his word](progression/structure.md#the-last-command)
@@ -223,7 +224,7 @@ they were standing on a minute ago.
 | --- | --- |
 | New | All of it as it happens, each scene once |
 | Has dived before the story was there | The opening once, as "The night it all began...". The rest as it comes |
-| Has been past the endless net's first Nest | The same opening. The scenes at home only in a short net, until its end has been told: they've met the other MegaMan, so in the endless net it would be told backwards |
+| Has been past the endless net's first Nest | The same opening. The scenes at home only in a short net, until its end has been told: they've met the other MegaMan, so in the endless net it would be told backwards. Where he waits they see at their next deletion there |
 | Wins another short net | The ending every time, as "The night it didn't end..." |
 | The week's net, a typed seed | Nothing. Someone may be racing it |
 
@@ -311,8 +312,9 @@ that won't fit) is skipped and the run goes on as it did before.
 
 ## Built and checked
 
-`camp_scenes.c` holds each scene as a list of beats, one a line, and
-`camp_words.c` every word. `--dev story=N` rehearses scene N as a run
+`camp_scenes.c` holds each scene as a list of beats, one a line, those of
+the endless net and the friends are in `camp_endless.c`, and `camp_words.c`
+has every word. `--dev story=N` rehearses scene N as a run
 begins and leaves the profile alone, `story=99` tells a headless run the
 story as one of the title's gets it, `storytold=BITS` says what it has
 been told. The [state's words](../devtools/scenarios.md#the-screens-lines)

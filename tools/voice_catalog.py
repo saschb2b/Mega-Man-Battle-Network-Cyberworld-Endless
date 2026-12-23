@@ -74,6 +74,7 @@ DOMAINS = {
     'briefing_words': ('Briefing', 'MegaMan', 'speech'),
     'story_words': ('The story', 'MegaMan', 'speech'),
     'camp_words': ('The story', "Dad's crew", 'speech'),
+    'other_words': ('The story', 'MegaMan', 'speech'),
     'duel_words': ('Chaud and ProtoMan', 'Chaud', 'speech'),
     'board_words': ('NaviCust', 'MegaMan', 'speech'),
     'navicust_words': ('NaviCust', 'MegaMan', 'speech'),
@@ -182,7 +183,7 @@ PLAIN = {'Narration', 'Screen'}
 MARKS = {'L': 'Lan', 'M': 'MegaMan', 'D': 'Dad', 'P': 'Mr.Prog', 'B': 'MegaMan', 'C': 'Chaud',
          'Y': 'Mayl', 'H': 'HeelNavi', 'N': 'Narration', 'E': 'MegaMan',
          'R': 'Roll', 'G': 'GutsMan', 'I': 'Glide', 'X': 'Dex', 'A': 'Yai', 'K': 'Mick', 'T': 'Tab',
-         'O': 'Mom', 'J': 'Old man', 'W': 'Wily', 'S': "Dad's crew", 'F': "Dad's crew", 'Z': 'Lan'}
+         'O': 'Mom', 'J': 'Old man', 'W': 'Wily', 'S': "Dad's crew", 'F': "Dad's crew", 'Z': 'Lan', 'V': 'MegaMan'}
 # A call's face (src/layer/text.h): its speaker. FACE_NE and the like are
 # facings, not faces, and are not here.
 FACES = {'FACE_NONE': 'Narration', 'FACE_LAN': 'Lan', 'FACE_MAYL': 'Mayl', 'FACE_CHAUD': 'Chaud',

@@ -1,26 +1,28 @@
 ---
 type: Design
 title: "Both of them"
-description: "A plan for the chapter after Dr. Hikari's promise that both MegaMen are coming home: Lan's friends bring the second one up, Lan tells the two apart, and he finds a place of his own and a reason to go back down."
+description: "The other MegaMan comes home: he waits where the last endless run was lost, HP or no HP decides how he's met, he lands behind MegaMan at Lan's HP, lives at Dad's lab and rings now and then, and from that day whoever calls down there isn't him."
 tags: [game, design, story, friends, home]
-status: draft
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T16:00:00Z }
 sources:
   - id: brief
     resource: "Owner's question of 23 December 2026 on the night crew's last line: with both coming home there are two MegaMen at the end, so what comes of it? Good as a hook, but the story can't end there and it mustn't go to waste"
     author: human:saschb2b
-  - id: words
-    resource: "src/director/echo_words.c, src/director/camp_words.c and src/layer/super_lines.c"
-    title: "What the two MegaMen, the crew and Bass say today"
-  - id: jobs
-    resource: "docs/game/friend-duties/four-jobs.md, The Navi who is lost tonight"
-    title: "The twelve who take turns being lost"
+  - id: answers
+    resource: "Owner's answers of 23 December 2026: he's good in Dad's hand and bound to Lan, so the two are in touch now and then, he's Dad's assistant with the endless net as his home, and nobody plays as him"
+    author: human:saschb2b
+  - id: branch
+    resource: "Owner's question of 23 December 2026: we either help the copied MegaMan or we meet him as DarkMegaMan, so is he still there to be taken home?"
+    author: human:saschb2b
+  - id: code
+    resource: "src/director/other_mega.c, other_words.c, home_other.c, echo_words.c, camp_endless.c and tests/scenarios/both_of_them.py"
+    title: "What the profile keeps of him, what is said, and what is checked"
+  - id: copybot
+    resource: "bn6f CompText8781048, CompText8773730 and CompText8758D98, https://github.com/dism-exe/bn6f"
+    title: "BN6's CopyBot: Lan sends MegaMan into one, its battery runs flat, and there's a charger at the foot of its stand"
   - id: depth
     resource: "docs/game/core-loop.md, the players' statistics of 6 to 26 October 2026"
     title: "How deep players get"
-  - id: endings
-    resource: "docs/research/sources.md, Two MegaMen, and the series' endings"
-    title: "How BN3 and BN6 end"
 ---
 
 # Both of them
@@ -29,179 +31,241 @@ sources:
 >
 > **Dr. Hikari** · ...Both. They're both coming home.
 
-This is the last thing [the night crew](base-camp.md) says before the
-endless net's Nest. The owner asked what comes of it. Two MegaMen, and
-then?
+This used to be the last thing [the night crew](base-camp.md) said, and
+the owner asked what comes of it. Two MegaMen, and then?
 
-This page is a proposal. The promise is [remembered](#what-stands-already).
-Nothing else of it is built, and the [owner's calls](#the-owners-calls) are
-open.
+**He comes home, he stays himself, and he goes to work with Dad.**
 
-**He comes home, he stays himself, and then he goes back down for the
-next one.**
+## There is one of him
 
-## What the game does with it today
+The game shows another MegaMan in five places and never said whether it's
+the same one.
 
-| Where | What happens |
+| Where | What he says |
 | --- | --- |
-| The short net's end | He wakes up on the Nest's floor. "...Lan? Can you hear me?" |
-| Layer 20 | Lan and MegaMan [meet him](progression/structure.md#the-last-command). "How long have you been waiting!?" "...Since you went home." |
-| Layer 22 | "When you jack out... Can I go home,too?" Lan gives his word |
-| The first way home after that | "...Where's he going to sleep?" "Who?" "...Me." |
-| Layer 38 | Lan calls them both home. On the way out he stops and looks back |
-| Layer 39 | "...Which two,Lan?" A third one has heard them |
+| The short net's end, on the Nest's floor | "...Lan? Can you hear me?" |
+| [Where the last endless run was lost](progression/structure.md#the-fight-he-lost) | "Lan! I've only got 12 HP left!" |
+| In a guardian's place, [as DarkMegaMan](progression/structure.md#the-voice-the-core-kept), if he got no HP | "The core kept what was left of me." |
+| [Layer 20](progression/structure.md#the-last-command) | "How long have you been waiting!?" "...Since you went home." |
+| Layer 38 | "...Both of us?" |
 
-At home nobody ever sees him.
+A run forgot him when it was over, so it couldn't be one story. Now it's
+him each time, and he remembers.
 
-Few players get that far. Of 43 endless runs that ended in October 2026
-three ended at Gregar on 19. The rest fell sooner. But everybody who has
-won a short net has heard him call. So the chapter starts there and not on 22.
+Two endings come to mind for him, and both break Dad's promise. If the two
+become one, one of them is gone and nobody will say which. BN6 has [told
+that story](../research/sources.md#two-megamen-and-the-series-endings-23-december-2026)
+with Colonel and Iris. If he gives himself up, as BN3 ends, he was the
+spare one.
 
-## Who he is
+## Where he waits
 
-MegaMan, as the Net had him at 100%. The game already has a test for
-that. At the golden gate Bass uses MegaMan's voice, and Lan isn't
-fooled.
+An endless run ends somewhere, and he goes there. The lab sees it on the
+night of the first one, before the run's summary.
 
-> **Bass** · How did you know?
+> **Woman** · Doctor. The other one's stopped walking.
 >
-> **Lan** · He'd wait.
+> **Man in the white coat** · That's where MegaMan fell! What's he doing
+> there?
+>
+> **Dr. Hikari** · ...Calling.
 
-The one in the Nest has been waiting since the short net's end. He
-passes. So "both" isn't Dad getting out of the question. It's true.
+"Get the backup ready," he says, and then come the two lines at the top.
+The layer's number stands on the wall. The player has just lost there. A
+run lost in its first act shows the lab [the second signal](base-camp.md#what-is-told-and-when)
+for the first time.
 
-Two endings come to mind first, and both break the promise:
+Dad is on the phone as the next run begins. "Someone's calling. From layer
+4." "That's where we lost!" "You'll know him. Bring him home." After that
+it's MegaMan who says how deep.
 
-- **The two become one.** Then one of them is gone and nobody will say
-  which. BN6 has [told that story](../research/sources.md#two-megamen-and-the-series-endings-23-december-2026)
-  with Colonel and Iris.
-- **He gives himself up.** BN3 ends that way, and here it would make him
-  the spare one.
+"Both" used to be said on the night before the endless net's Nest, and few
+get there: of 43 endless runs that ended in October 2026 three ended at its
+Gregar. Now everyone hears it who has lost an endless run.
 
-## The thirteenth
+## HP or no HP
 
-Dad's work is lost Navis. [Twelve of them take turns](friend-duties/four-jobs.md#the-navi-who-is-lost-tonight),
-and each one goes through all five friends' hands on the way home. The
-thirteenth is him.
+He calls from the fight he's about to lose and MegaMan can send him a
+quarter of his own HP. The question and its price are what they were. Both
+answers lead home.
 
-Dad doesn't tell Lan. "Shouldn't you tell them?" the crew asked, and he
-said he would when he's sure. He tells the friends. So they know who
-they're helping, the player knows, and Lan and MegaMan don't.
-
-| Who | Every other night | This night |
+| | MegaMan sends it | MegaMan doesn't |
 | --- | --- | --- |
-| Roll, on the phone | A stranger's song | "...Lan? Can you hear me?" She knows that voice. Every caller sings a song of theirs, and his is [Hope](../multirom/music.md), the one that came back with the light on the first night |
-| Mick's Navi, not looking | They hide because they're scared | He hides because he's seen MegaMan go by |
-| Glide, the way home | Everyone has a habit | He turns round at each sign to see if somebody's coming |
-| Tab's Navi, the pack | You guess what they need | MegaMan packs it without asking and doesn't know why |
-| GutsMan, the corner | You take one virus, he takes the other | GutsMan steps back. "...I think this one's yours." |
+| There | "Lan! We did it!!" "Wait for us at the exit!" | "...Lan? Can you hear me?" The core pulls him in |
+| After that | He goes on ahead and once sends HP back | Two layers down or more he stands in the guardian's place. That's DarkMegaMan. Beaten, he has his own face again |
+| At the end of that act | He stands at the exit and walks out with them | The same |
+| MegaMan falls first | He waits where MegaMan fell this time | The same. If it was DarkMegaMan who beat him, he calls about that: "I can't stop it!" "My arm... It's moving by itself!" |
 
-In the corner they see each other for the first time, and the line from
-layer 20 is said here: "Lan,that Navi... It's me!" Someone who has been
-to 20 says "It's you!" instead. That's what the profile keeps the promise
-for.
+Nobody is locked out by a No. It costs a fight against somebody stronger
+than the guardian whose place he takes. And he has counted.
 
-The count on the lab's wall comes back, too. It went up to a hundred with
-seven blank letters. Now the letters stand and the number goes down: how
-many layers he still has to climb. Every run moves it, short or endless.
+> **MegaMan, the other** · You didn't send me any HP.
+>
+> **Lan** · ...No.
+>
+> **MegaMan, the other** · But you came back.
+
+Whoever sent some hears their own numbers.
+
+> **MegaMan, the other** · You had 60 HP left. You sent me 15.
+>
+> **MegaMan** · ...You counted?
+>
+> **MegaMan, the other** · I counted.
+
+A run that gets past the Nest without him meets him on layer 20, and he
+walks out of the second Nest with them.
 
 ## Two at the gate
 
-He stands in front of [Lan's HP](../world/home/lans-hp.md) and doesn't
-come in.
+That act's exit leads to [Lan's HP](../world/home/lans-hp.md), as always.
+This time a second beam comes down on the blue pad, behind MegaMan.
 
-> **The other one** · ...Which one of us is yours?
-
-Lan points at ours before the question is over. He doesn't have to ask,
-as Dad said on the first night. Then he takes the other one along as well.
-
-> **MegaMan** · Lan,you've only got one PET!
+> **MegaMan, the other** · ...Lan? Which one of us is yours?
 >
-> **Lan** · I've got two hands!
-
-The man in the white coat gets his answer at the same time. He asked the
-question first, about his own Navi. When the second area went out there
-was only one again, and nobody thought to ask which. The other one was
-still down there. He has come up with MegaMan.
-
-> **Man in the white coat** · ...Which one's mi... Never mind. Come here,you two!
-
-## Where he belongs
-
-The joke needs a quiet minute after it. He's home, and everything is
-where he left it, and it's somebody else's. Nobody says so. He looks
-around MegaMan's HP, and MegaMan lets him.
-
-At dinner Lan's mother has always set [a fourth plate](../world/home/mom.md#the-night-he-is-home),
-for MegaMan. That evening there are five.
-
-> **Lan** · Who's the fifth one for?
+> **Lan** · Him.
 >
-> **Mom** · Your father said both.
-
-Dad has no Navi in this game. So the second one goes to work with him.
-
-- **The lab** has MegaMan in it from then on. He's the first one Dad
-  listens to at four in the morning.
-- **On the line** he calls in now and then where Dad does now. He's the
-  only one at the camp who has been down there.
-- **At the café** somebody has [saved him a seat](netcafe.md).
-- **In a dive** nothing changes. One MegaMan stands at Lan's side, and
-  every line and every battle of the game is made for that. He gives no
-  HP, no chip and no easier layer.
-
-The chapter's last picture is the lab in the evening. The two of them
-walk out past the crew.
-
-> **Man in the white coat** · Where are they going?
+> **MegaMan** · You didn't even look!
 >
-> **Woman** · ...Home. Both of them.
+> **Lan** · I don't have to!
 
-It's the same line, and now it means the two who always work late.
+Dad said so on the first night: Lan won't have to ask. Then he takes the
+other one along as well. "Lan,you've only got one PET!" "I've got two
+hands!"
 
-## What he goes back for
+## A body
 
-Later that night the lab is empty. A third signal comes up on the wall.
-"...Lan? Can you hear me?" He's the one on duty.
+The next thing we see is the lab. BN6 has the CopyBot, a machine a Navi can
+jump into and walk about in the real world. The cartridge draws MegaMan for
+it, and [SciLab's keynote](keynote.md) uses that figure already. Dad has
+one. His MegaMan walks about in it and Lan's stays in the PET, so nobody on
+the screen can take one for the other.
 
-> **MegaMan, Dad's** · I hear you. Stay there. I'm coming to get you.
+He gets into it and falls over, because everything's so heavy up here. Then
+somebody has to ask.
 
-The one they came for goes and gets the next one. The endless net's own
-words already lead there. On 38 he stops on the way out and looks back,
-because he has heard somebody. On 39 it's them: "...Which two,Lan?"
+> **Man in the white coat** · Doctor... What do we call him?
+>
+> **Dr. Hikari** · MegaMan.
+>
+> **Woman** · And the other one?
+>
+> **Dr. Hikari** · ...MegaMan.
 
-What the Net wants with all these MegaMen stays open for the chapter
-after. One idea: it copies the one who always comes back for people.
-Nobody has ever come back for whatever is down there.
+From then on he's in the lab's scenes, on the CopyBot's stand beside Dad's
+desk. In a dive nothing changes. One MegaMan stands at Lan's side, and
+every line and every battle of the game is made for that. The one at the
+lab gives no HP, no chip and no easier layer.
 
-## What it takes
+## He rings
 
-| Part | Stands already | New |
-| --- | --- | --- |
-| The thirteenth's turn | The five jobs and how the twelve take turns | His words, his song, his things in Tab's box, a fight beside him |
-| The count | The wall and its digits | Layers instead of per cent |
-| The gate and the lab | The scenes' engine, the other MegaMan's face and figure | Four scenes, MegaMan in the lab |
-| Who knows what | The promise | Who has met him, and the words that go by it |
-| Layers 20 to 22 | The meeting | Other words for whoever has brought him home: it's the third one now |
+Once a run at most, at Lan's HP, when nobody is saying anything else. There
+are seven calls and each is told once.
 
-Two MegaMen on one side of a battle [run in BN6's engine](../online/arena/two-a-side/overview.md)
-online. Whether a dive can have one for the corner's fight isn't tried.
-Without it he can take a virus as GutsMan does.
+Whoever sent him HP hears the PET ring a single time. He has hung up again,
+so Lan calls back.
 
-## What stands already
+> **MegaMan, the other** · ...Lan? The coffee here's really bad.
+>
+> **Lan** · Is that why you called?
+>
+> **MegaMan, the other** · ...Yeah.
+>
+> **MegaMan** · He just wanted to hear you,Lan.
 
-The profile keeps that Lan gave his word on 22 (`camp_story_promised()`
-in `src/director/camp_story.c`), and that MegaMan has asked where he'll
-sleep. Both are bits of `profile.story`. A profile that was on 22 before
-23 December 2026 has no such bit. Its best depth says so, but for
-[Gentle runs](meta/decisions.md), which leave the meeting out.
+Whoever didn't hears nothing. "He hasn't called,Lan," says MegaMan, and
+it's Lan who has to.
 
-## The owner's calls
+The second call is about the one evening they don't share. The two are the
+same up to MegaMan's fall. One was home a moment later. The other still had
+the hit to come.
 
-1. **Dad's or Lan's?** The plan gives him to Dad. If Lan keeps both,
-   every line on a dive needs a second MegaMan in it.
-2. **A run as him?** From the Nest up to Lan's HP, layers counting down,
-   the last run's folder, no way home and nobody on the line. It would be
-   a mode of its own, and the player would have been both of them.
-3. **Where "Both" is said.** Today it comes the night before the endless
-   net's Nest, where few hear it. The chapter could open with it.
+> **MegaMan** · What's the last thing you remember?
+>
+> **MegaMan, the other** · That last hit. ...And then?
+>
+> **MegaMan** · ...Then I was home.
+>
+> **MegaMan, the other** · ...Oh.
+
+The other five are what living with Dad does to him.
+
+## A fifth plate
+
+On the night Dad is [home for dinner](../world/home/mom.md#the-night-he-is-home)
+Lan's mother lays a fourth plate, for MegaMan. The first such night after
+the other one is back there are five.
+
+> **Mom** · Your father said BOTH of them.
+>
+> **MegaMan** · He's still up at the lab,Mom...
+>
+> **Mom** · Then your father can carry it up there.
+
+## The voice
+
+He's home, and somebody still calls from where the last run was lost, with
+the words he had there. He hears it, up at the lab.
+
+> **Lan** · It's him!
+>
+> **MegaMan, the other** · ...Lan? I'm at the lab.
+>
+> **MegaMan** · Then who's that!?
+
+Everything he was out on the layers is somebody else's from then on: the
+call from the loss, the figure that walks along on layers 20 to 22, the
+answer out of the core on 38, and DarkMegaMan, whose card reads "But he's
+home...". HP can still be sent, to "it". The face in the box has its
+scanlines on violet, where his are on blue. On 22 nobody promises anything.
+BN6 shows a page the frame after its script has run, so the mark that lights
+the face is read a frame late (`talk_voice`, `src/director/talk.c`), and his
+last page keeps it until the box has closed.
+
+> **MegaMan, the other** · ...Don't answer it,Lan.
+>
+> **Lan** · ...Where's home?
+>
+> **The voice** · ......
+
+Nobody says who it is, because nobody knows.
+
+## What it leaves alone
+
+No rule, number, price or seed. The call from the loss, the loan,
+DarkMegaMan and the walk after the rebuild come where they always came, and
+missing him costs a run nothing.
+
+| Profile | What it gets |
+| --- | --- |
+| Hasn't lost an endless run since the short net's end | Nothing of this yet |
+| Has lost one since | Where he waits, Dad's call, and the way home in any later run |
+| Was past the first Nest before this was there | The same, from its next loss on |
+| The week's net, a typed seed, [Gentle](meta/decisions.md)'s rebuilt layers | The words they had. Someone may be racing the first two, and Gentle leaves the meeting out |
+
+## Built and checked
+
+`other_mega.c` says whether he's out there, at the gate or at the lab. Six
+fields at the end of the profile keep it: how he came home, how often he
+has rung and in which run last, whether MegaMan fell to him, and the HP
+MegaMan had and sent. What he says is in `other_words.c` (the exit, the
+gate, the phone) and `echo_words.c` (on a layer), where each line has a
+twin for the voice. The two scenes at the lab are lists of beats in
+`camp_endless.c`.
+
+`--dev otherhome=1` or `2` puts him at the lab, by whether MegaMan had sent
+him HP. `story=9` rehearses the night the lab sees him wait and `story=15`
+the one he gets his body.
+
+`tests/scenarios/both_of_them.py` plays the loss, Dad's call, both ways
+home, a quit on his first evening, the calls, the fifth plate and the call
+that isn't his. `tests/test_other.c` checks every line in every state he
+can be met in, and that the voice is never heard while he's still out
+there.
+
+## Open
+
+- **Who's in the core?** "...Nobody. I looked," he says on his first
+  evening. The next part of the story begins there.
+- **Can Lan walk into the lab?** Asked on 23 December 2026, not answered
+  yet.

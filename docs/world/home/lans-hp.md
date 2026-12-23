@@ -22,7 +22,9 @@ greeting closes, BN6's green numbers climb to his new maximum and the
 checkpoint records full HP. He shares one recovery sound with any
 [partner who rested](../../game/virus-partner.md#returning-home).
 A trip back to an old layer, another save or CONTINUE grants MegaMan
-no extra heal.
+no extra heal. One of these returns he doesn't make alone:
+[the other MegaMan](../../game/both-of-them.md#two-at-the-gate) beams down
+on the blue pad behind him, and the greeting is theirs.
 R asks to jack out, as does walking back onto the blue pad. Lan can
 visit [Central Town](central-town.md) or go straight back through his
 PC. The short net ends at the Nest as before, with its second guardian

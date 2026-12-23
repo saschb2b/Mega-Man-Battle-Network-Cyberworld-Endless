@@ -47,6 +47,20 @@ void home_mom_frame(void);
 const char *home_mom_reads(const char *says);
 bool home_mom_records(void);
 void home_mom_describe(FILE *f);
+/* Words begun with Lan or MegaMan turned `way` first, one of the pad's
+ * eight, who stays so after them; `face` for unmarked boxes. */
+bool home_speak_up(const char *words, int face, int way);
+/* The other MegaMan at Lan's HP (home_other.c, docs/game/both-of-them.md):
+ * a visit begins, after its map is made; he comes in behind MegaMan, who
+ * is held till he stands there, and they speak, true once they do; each
+ * frame at home; and in words, whether he is away, at the gate or at the
+ * lab and how he got there, the calls he has made and what he remembers. */
+void home_other_visit(void);
+bool home_other_lands(void);
+bool home_other_greets(void);
+void home_other_frame(void);
+bool home_other_face(void);   /* (he is the one who speaks: his face in the light of director_echo.h's echo_face_ink) */
+void home_other_describe(FILE *f);
 uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r);
 void home_den_describe(FILE *f);
 
@@ -189,6 +203,7 @@ const char *home_way(int *far);
 /* L at home: MegaMan's word on that way. */
 const char *home_status(void);
 /* The town's hour at this visit (director_town_hour). */
+enum { HOME_MORNING, HOME_AFTERNOON, HOME_EVENING, HOME_NIGHT };
 int home_hour(void);
 /* The state in words, at home: BN6's map Lan or MegaMan stands on (its
  * group and number), the portals lit in Lan's HP (ways on, ways back), the layer the way on leads to, the Net's clock, AsterLand's

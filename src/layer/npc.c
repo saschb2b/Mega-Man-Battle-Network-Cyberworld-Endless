@@ -197,6 +197,14 @@ uint32_t npc_floor_live(int category, int index, int x, int y, int anim, uint32_
 	return live_and_write(s, n, anim, anim_at);
 }
 
+void npc_set_down(int slot, uint32_t anim_at, int x, int y, int z, int anim) {
+	emu_write_data(anim_at, &(uint8_t){ (uint8_t)anim }, 1);
+	uint32_t o = BN6_NPC_OBJECTS + (uint32_t)slot * BN6_NPC_SIZE;
+	if (!(emu_read8(o) & 1)) return;
+	const struct { uint32_t at; int v; } axis[] = { { BN6_NPC_X16, x }, { BN6_NPC_Y16, y }, { BN6_NPC_Z16, z } };
+	for (int i = 0; i < 3; ++i) emu_write(o + axis[i].at, (uint8_t[]){ (uint8_t)axis[i].v, (uint8_t)(axis[i].v >> 8) }, 2);
+}
+
 uint32_t npc_live(int category, int index, int x, int y, int z, int anim, uint32_t *anim_at) {
 	uint8_t s[48] = {
 		0x08,
