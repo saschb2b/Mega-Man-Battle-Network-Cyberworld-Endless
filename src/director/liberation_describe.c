@@ -10,6 +10,9 @@
  *                    layer with no board, the one line there
  *   boardlook HOW    bn5 (BN5's own map, panels and pieces, its ROM beside
  *                    BN6's), plain (the act's floor recoloured)
+ *   boardview open|shut    BN5's L view, L held in his phase
+ *   cameraoff X Y    the board's camera off the Navi in play, pixels across
+ *                    and down the picture (0 0: on him)
  *   side WHOSE       player, darkloids: whose phase it is, or is about to be
  *   boardphase N     the phase (a battle's own `phase` is another's line), and
  *   par N, orderpoints N
@@ -48,7 +51,11 @@
  *                    banners (issue #794: 0, the battle paused under them)
  *   teampick NAMES, teamrow NAME|GO    the arrival's pick (liberation_pick.h)
  *   roulette SLOT, bonus SLOT    a BonusPanel's (liberation_bonus.h)
- *   darkshown N, facedshown N    the picture's (liberation_draw.c) */
+ *   darkshown N, facedshown N    the picture's (liberation_draw.c)
+ *   boardart NAMES|none    BN5's sprites over the board now: outline (the panel
+ *                    faced), a freed item's icon (heart, key, orderpoints, zenny,
+ *                    chip), the Darkloids' phase's (warp, flame, blow, heal); each
+ *                    NAME:blank where it has nothing to show, its data not there */
 #include "liberation.h"
 
 #include <stdlib.h>
@@ -170,6 +177,13 @@ static void describe_sealed(FILE *f) {
 		LB.route_found ? "found" : LB.b.sealed && LB.b.route_x >= 0 ? "hidden" : "none");
 }
 
+static void describe_view(FILE *f) {
+	int wx, wy, dx = 0, dy = 0;
+	if (lib_camera_place(&wx, &wy)) { dx = wx - bn6_player_x(); dy = wy - bn6_player_y(); }
+	/* (a world step on the picture, liberation_camera.c) */
+	fprintf(f, "boardview %s\ncameraoff %d %d\n", lib_viewing() ? "open" : "shut", dx + dy, (dy - dx) / 2);
+}
+
 void lib_describe(FILE *f) {
 	static const char *const steps[] = { "opening", "banner", "move", "menu", "battle", "darkloids", "talk", "prize", "done", "bonus", "clear", "switch", "pick" };
 	static const char *const prizes[] = { "under", "par", "over" };
@@ -179,6 +193,7 @@ void lib_describe(FILE *f) {
 	if (!LB.on) { fprintf(f, "board none\n"); return; }
 	int dark = dark_now();
 	fprintf(f, "boardlook %s\n", lib_look_on() ? "bn5" : "plain");
+	describe_view(f);
 	fprintf(f, "board %s\nside %s\nboardphase %d\npar %d\norderpoints %d\n", LB.step >= 0 && LB.step < (int)(sizeof steps / sizeof *steps) ? steps[LB.step] : "none",
 		LB.enemy_banner || LB.step == LIB_STEP_ENEMY ? "darkloids" : "player", LB.phase, LB.b.par, LB.op);
 	fprintf(f, "darkpanels %d\nfreed %d\nitems %d\ntraps %d\nbonuspanels %d\nbarriers %d\n", dark, LB.b.dark - dark, count(LIB_ITEM), count(LIB_TRAP),

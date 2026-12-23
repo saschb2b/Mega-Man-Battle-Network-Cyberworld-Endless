@@ -277,7 +277,7 @@ void lib_look_freed(int x, int y) {
  * planner reads (docs/game/liberation/quality-bar.md, 4); BN5's L view
  * shows none, so it takes the red BN5 lights a strike's reach in */
 static void view_reach(void) {
-	bool view = D.l_held && LB.step == LIB_STEP_MOVE;
+	bool view = lib_viewing();
 	if (view && !K.view)
 		for (int y = 0; y < MAP_H; ++y)
 			for (int x = 0; x < MAP_W; ++x) K.threat[y][x] = LB.b.kind[y][x] != LIB_VOID && lib_threat(&LB.b, x, y) > 0;

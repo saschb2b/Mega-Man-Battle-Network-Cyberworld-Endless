@@ -11,17 +11,23 @@
 /* (the endless net's fifth act is the Undernet's, layers 13-15: run.c's
  * biome_order[4]; a best dive past 12 went into it) */
 #define UNDERNET_DEPTH 13
-/* (BN5's Darkloids' navi numbers, guardians.h's GUARDIAN_DARKLOID_FIRST and
- * _LAST: ShadeMan, Cosmo's three) */
+/* (BN5's Darkloids' navi numbers, guardians.h's guardian_darkloid: ShadeMan,
+ * Cosmo's three and DarkMegaMan; tests/test_core.c holds the two together) */
 #define DARKLOID_FIRST 30
 #define DARKLOID_LAST 33
+#define DARKMEGA 23
 
 static bool quiet(void) { return save_slot_weekly(); }
 
+/* (one deleted on his board is kept by the version beaten alone, the Battle
+ * Lab's byte: a Darkloid has no rival's record there, liberation_darkloid.c.
+ * DarkMegaMan in an empty arena is a guardian's battle, with one, boss.c) */
+static bool deleted(int navi) { return profile.lab_navi_versions[navi] || rival(navi)->megaman_won > 0; }
+
 static bool darkloid_beaten(void) {
 	for (int navi = DARKLOID_FIRST; navi <= DARKLOID_LAST; ++navi)
-		if (rival(navi)->megaman_won > 0) return true;
-	return false;
+		if (deleted(navi)) return true;
+	return deleted(DARKMEGA);
 }
 
 /* (as meta.c's beast_earned: Bass's mark, or a Nest cleared past the short

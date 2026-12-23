@@ -48,9 +48,7 @@ static const uint8_t *sprite_bytes(int index) {
 	return unpacked ? unpacked + 8 : NULL;
 }
 
-/* Its first frame's sub-animation `sub` at (x, y), as BN5's OBJs show it;
- * its OBJ `only` alone, all of them for -1 */
-static void draw_sub(const uint8_t *b, int sub, int only, int x, int y) {
+void lib_sprite_draw(const uint8_t *b, int sub, int obj, int x, int y) {
 	static const uint8_t dims[3][4][2] = {
 		{ { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 } }, { { 2, 1 }, { 4, 1 }, { 4, 2 }, { 8, 4 } }, { { 1, 2 }, { 1, 4 }, { 2, 4 }, { 4, 8 } },
 	};
@@ -62,15 +60,15 @@ static void draw_sub(const uint8_t *b, int sub, int only, int x, int y) {
 	int k = 0;
 	for (const uint8_t *o = objtab + le32(objtab + 4 * list); !(o[0] == 0xFF && o[1] == 0xFF); o += 5, ++k) {
 		int shape = o[4] & 3, size = o[3] & 3;
-		if (shape > 2 || (only >= 0 && k != only)) continue;
-		xtiles_draw(tiles + 32u * o[0], pals + 32 * (o[4] >> 4), x + (int8_t)o[1], y + (int8_t)o[2], dims[shape][size][0], dims[shape][size][1],
+		if (shape > 2 || (obj >= 0 && k != obj)) continue;
+		xtiles_draw(tiles + 32u * o[0], pals + 32 * (o[4] >> 4), P.core_x + x + (int8_t)o[1], P.core_y + y + (int8_t)o[2], dims[shape][size][0], dims[shape][size][1],
 			(o[3] & 0x40 ? 1 : 0) | (o[3] & 0x80 ? 2 : 0));
 	}
 }
 
 bool lib_words_there(void) { return sprite_bytes(BN5_LIB_BONUS_WORDS) != NULL; }
 
-void lib_words_draw(int sub, int obj, int x, int y) { draw_sub(sprite_bytes(BN5_LIB_BONUS_WORDS), sub, obj, P.core_x + x, P.core_y + y); }
+void lib_words_draw(int sub, int obj, int x, int y) { lib_sprite_draw(sprite_bytes(BN5_LIB_BONUS_WORDS), sub, obj, x, y); }
 
 void lib_roulette_draw(void) {
 	LibBonusView v;
@@ -85,7 +83,7 @@ void lib_roulette_draw(void) {
 	gfx_clip(&core);
 	/* (the slot's icon: its sprite and sub-animation, BN5_LIB_BONUS_ICONS) */
 	const uint8_t *e = v.icon && v.slot >= 0 && v.slot < LIB_BONUS_SLOTS ? bn5(BN5_LIB_BONUS_ICONS + 4u * (uint32_t)v.slot, 4) : NULL;
-	if (e) draw_sub(sprite_bytes(e[0]), e[1], -1, P.core_x + v.icon_x, P.core_y + BN5_LIB_BONUS_ICON_Y);
+	if (e) lib_sprite_draw(sprite_bytes(e[0]), e[1], -1, v.icon_x, BN5_LIB_BONUS_ICON_Y);
 	if (v.words >= 0) lib_words_draw(v.words, -1, BN5_LIB_BONUS_WORDS_X, BN5_LIB_BONUS_WORDS_Y);
 	gfx_clip(NULL);
 }
