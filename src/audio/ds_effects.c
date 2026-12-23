@@ -56,7 +56,9 @@ static int place(DsEffects *e, int player, int priority) {
 
 int ds_effect_load(DsEffects *e, int id) {
 	const DsMusic *music = rom_ds_songs();
-	const uint8_t *row = row_of(id), *commands = music->effects + get32(music->effects + COMMANDS_AT);
+	const uint8_t *row = row_of(id);
+	if (!row) return -1;
+	const uint8_t *commands = music->effects + get32(music->effects + COMMANDS_AT);
 	int player = row[9] % DS_SOUND_PLAYERS, slot = place(e, player, row[8]);
 	if (slot < 0) return -1;
 	e->effect[slot] = (DsEffect){ .id = id, .player = (uint8_t)player, .priority = row[8] };
