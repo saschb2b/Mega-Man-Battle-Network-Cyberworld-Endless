@@ -47,7 +47,7 @@ void emu_picture_tint_world(uint32_t *px, int n) {
 
 /* The picture being drawn: its hour and box, the core's rows it shows (the
  * PET's menu of ours leaves its band's alone, pet_menu.h), and its pixels
- * once one was to be drawn into them: emu_video's, or a PSP's own
+ * once one was to be drawn into them: as emu_video's, or a PSP's own
  * (picture_ink.h), the one made of the other where both are asked for */
 static struct {
 	int hour, rows;
@@ -58,16 +58,6 @@ static struct {
 #endif
 } pic;
 static uint32_t shade(uint32_t c, int y) { return tinted(c, pic.hour, pic.box && y >= TINT_BOX_TOP); }
-
-static uint32_t *colours_make(uint32_t *px) {
-	const uint32_t *v = emu_video();
-	/* (no hour to show, the net's every frame: the frame copied whole, not a pixel at a time asking the hour) */
-	if (!pic.hour) memcpy(px, v, (size_t)pic.rows * EMU_W * sizeof *v);
-	else for (int i = 0; i < EMU_W * pic.rows; ++i) px[i] = shade(v[i], i / EMU_W);
-	/* (where the core names no layer, the chat box too got the hour's colours) */
-	chat_box_keep(px, v);
-	return px;
-}
 
 #ifdef CW_GPSP
 /* gpSP's frame in its own pixels, each opaque (SDL's renderer on a PSP draws
@@ -104,8 +94,8 @@ static void own_rows(PictureInk *out, int stride, const uint16_t *own) {
 			unsigned c = own[x];
 			out[x] = by[0][c & 31] | by[1][c >> 5 & 31] | by[2][c >> 10 & 31];
 		}
-		for (int x = 0; chat_box_row(y) && x < EMU_W; ++x)
-			if (chat_box_has(picture_colour(own[x]), x, y)) out[x] = own[x] | OPAQUE;
+		/* (gpSP names no layer: the chat box got the hour's colours too) */
+		chat_box_keep(out, own, y);
 	}
 }
 
@@ -113,33 +103,41 @@ static void own_rows(PictureInk *out, int stride, const uint16_t *own) {
 typedef union { uint32_t px[EMU_W * EMU_H]; PictureInk inks[EMU_W * EMU_H]; } Buffer;
 static Buffer *buffer(void) { return (Buffer *)platform_pixels(); }
 
+PictureInk *emu_picture_inks(void) {
+	if (pic.inks) return pic.inks;
+	Buffer *b = buffer();
+	if (!pic.px) own_rows(b->inks, EMU_W, emu_video_inks());
+	else for (int i = 0; i < EMU_W * EMU_H; ++i) b->inks[i] = picture_ink(b->px[i]);
+	pic.px = NULL;
+	return pic.inks = b->inks;
+}
+
 uint32_t *emu_picture_pixels(void) {
 	if (pic.px) return pic.px;
+	emu_picture_inks();
 	Buffer *b = buffer();
-	if (!pic.inks) return pic.px = colours_make(b->px);
 	for (int i = EMU_W * EMU_H - 1; i >= 0; --i) b->px[i] = picture_colour(b->inks[i]);
 	pic.inks = NULL;
 	return pic.px = b->px;
 }
 
-PictureInk *emu_picture_inks(void) {
-	if (pic.inks) return pic.inks;
-	Buffer *b = buffer();
-	const uint16_t *own = pic.px ? NULL : emu_video_own();
-	if (own) own_rows(b->inks, EMU_W, own);
-	else {
-		emu_picture_pixels();
-		for (int i = 0; i < EMU_W * EMU_H; ++i) b->inks[i] = picture_ink(b->px[i]);
-		pic.px = NULL;
-	}
-	return pic.inks = b->inks;
+uint32_t *emu_picture_blank(void) {
+	pic.inks = NULL;
+	return pic.px = buffer()->px;
 }
 #else
 uint32_t *emu_picture_pixels(void) {
-	if (!pic.px) pic.px = colours_make(platform_pixels());
-	return pic.px;
+	if (pic.px) return pic.px;
+	uint32_t *px = pic.px = platform_pixels();
+	const uint32_t *v = emu_video();
+	/* (no hour to show, the net's every frame: the frame copied whole, not a pixel at a time asking the hour) */
+	if (!pic.hour) memcpy(px, v, (size_t)pic.rows * EMU_W * sizeof *v);
+	else for (int i = 0; i < EMU_W * pic.rows; ++i) px[i] = shade(v[i], i / EMU_W);
+	for (int y = 0; pic.hour && y < pic.rows; ++y) chat_box_keep(px + y * EMU_W, v + y * EMU_W, y);
+	return px;
 }
 PictureInk *emu_picture_inks(void) { return emu_picture_pixels(); }
+uint32_t *emu_picture_blank(void) { return pic.px = platform_pixels(); }
 #endif
 
 static SDL_Texture *tex, *front;
@@ -217,10 +215,10 @@ static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t
 static void to_texture(void) {
 	void *at;
 	int pitch;
-	const uint16_t *own = pic.px || pic.inks ? NULL : emu_video_own();
-	const PictureInk *from = own ? NULL : emu_picture_inks();
+	const bool as_it_is = !pic.px && !pic.inks;
+	const PictureInk *from = as_it_is ? emu_video_inks() : emu_picture_inks();
 	if (SDL_LockTexture(tex, NULL, &at, &pitch)) return;
-	if (own) own_rows(at, pitch / (int)sizeof *from, own);
+	if (as_it_is) own_rows(at, pitch / (int)sizeof *from, from);
 	else for (int y = 0; y < EMU_H; ++y) memcpy((uint8_t *)at + y * pitch, from + y * EMU_W, EMU_W * sizeof *from);
 	SDL_UnlockTexture(tex);
 }
@@ -243,8 +241,7 @@ void emu_picture_draw(int x, int y) {
 	pic.box = false;
 	pic.hour = away ? 0 : director_town_tint(&pic.box);
 	pic.rows = !away && pet_menu_covers() ? PET_MENU_BAND : EMU_H;
-	const bool boxed = pic.hour && pic.box;
-	chat_box_find(boxed ? emu_video() : NULL, boxed);
+	chat_box_find(emu_video_inks(), pic.hour && pic.box);
 	if (pic.rows < EMU_H) pet_menu_under(emu_video(), pic.hour ? shade : NULL);
 	else if (!away) {
 		director_house_tv();

@@ -87,11 +87,9 @@ extern const char *emu_draw_part, *emu_draw_waited;
 void emu_quit(void);
 /* The last frame, 240x160 pixels, R in the low byte (SDL ABGR8888). */
 const uint32_t *emu_video(void);
-#ifdef CW_GPSP
-/* ... in the core's own 16 bit pixels (SDL ABGR1555), which a PSP's GPU
- * draws as they are; NULL where it has others or drew none yet */
-const uint16_t *emu_video_own(void);
-#endif
+/* ... in the picture's own pixels (picture_ink.h): the same ones on mGBA,
+ * and on a PSP the 16 bit ones its core drew */
+const PictureInk *emu_video_inks(void);
 /* The pictures the core has made so far (a frame unshown makes none):
  * one more where emu_video has a new one (lcd_frame.h blends each once) */
 uint32_t emu_pictures(void);
@@ -102,6 +100,9 @@ void emu_picture_draw(int x, int y);
 /* ... while it is drawn, its pixels as emu_video's, to draw into; made when
  * first asked for, so what has nothing to draw does not ask */
 uint32_t *emu_picture_pixels(void);
+/* ... for a drawing that paints every one of them over: the buffer as it is,
+ * the picture not put into it first */
+uint32_t *emu_picture_blank(void);
 /* ... the same picture in its own pixels (picture_ink.h: a PSP's are 16
  * bits), for what lays whole colours on it. Each call may move the other
  * one's: a pointer lasts until the other is asked for */

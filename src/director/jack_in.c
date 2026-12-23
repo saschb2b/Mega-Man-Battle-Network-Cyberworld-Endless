@@ -260,7 +260,7 @@ unsigned director_frame_how(void) { return J.t && J.floors && J.t < LAST - 1 ? E
 
 void director_jack_in_picture(void) {
 	if (!J.t || !J.floors || (P.skip_present && !P.blend)) return;   /* (a frame nobody sees, played to catch up) */
-	uint32_t *px = emu_picture_pixels();
+	uint32_t *px = emu_picture_blank();
 	float t = (float)J.t;
 	if (J.t < BODY_FROM) jack_art_ride(J.art, px, t);
 	else if (J.t < DIVE_FROM) jack_art_body(J.art, px, t - BODY_FROM);

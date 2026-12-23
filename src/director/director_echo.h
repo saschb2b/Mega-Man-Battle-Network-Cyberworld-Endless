@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "foes.h"
+#include "picture_ink.h"
 
 #define ECHO_STEPS 24
 #define ECHO_PROMISE (CYCLE_LAYERS + 3)   /* the layer on which he asks whether he can come home, too, and Lan gives his word */
@@ -48,7 +49,7 @@ void echo_field_begin(void);
 void echo_rift(uint32_t *pixels, int player, int copy, int pulse, int strength, bool bright, int height);
 /* The copied voice's face in the chat box, inked in the core's picture
  * once the box is open: `dark` the ambush's colours, `torn` Bass's gold */
-void echo_face_ink(uint32_t *pixels, bool dark, bool torn);
+void echo_face_ink(PictureInk *pixels, bool dark, bool torn);
 /* The other MegaMan standing at (x, y), as the layers' signal shows him */
 typedef struct { struct Sprite *sprite; int pose, frame, alpha, pulse; } EchoFigure;   /* (gfx.h's Sprite) */
 void echo_figure(const EchoFigure *e, int x, int y);

@@ -80,8 +80,7 @@ void home_snow_update(void) {
 static bool snow_at(int i) {
 #ifdef CW_GPSP
 	/* gpSP has no layer tags. Stay on light snow away from the chat. */
-	const uint16_t *own = emu_video_own();
-	uint32_t c = own ? picture_colour(own[i]) : emu_video()[i];
+	uint32_t c = picture_colour(emu_video_inks()[i]);
 	return (c & 255) >= 160 && (c >> 16 & 255) >= 200 && !(D.tint_box && i >= 96 * EMU_W);
 #else
 	return (emu_video()[i] >> 24 & 0x38) == 0x18;

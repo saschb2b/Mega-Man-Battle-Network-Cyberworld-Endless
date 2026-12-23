@@ -233,7 +233,7 @@ static void paint(const Glass *g, uint32_t *to) {
 
 void camp_screen_paint(uint32_t *to) { paint(&glass[0], to); }
 
-void camp_screen_picture(uint32_t *px, const uint32_t *v) {
+void camp_screen_picture(PictureInk *px, const PictureInk *v) {
 	if (!whole && !(whole = malloc(sizeof *whole * EMU_W * EMU_H))) return;
 	gfx_draw_into(whole, EMU_W, EMU_H, EMU_W * 4);
 	camp_paint_field(EMU_W, EMU_H);
@@ -244,11 +244,11 @@ void camp_screen_picture(uint32_t *px, const uint32_t *v) {
 	const uint32_t *from = NULL;
 	for (int y = 0; y < EMU_H; ++y, px += EMU_W, v += EMU_W) {
 		if (!twice || !(y & 1)) from = camp_screen_row(whole, EMU_W, EMU_H, y);
-		bool boxed = chat_box_row(y);
 		for (int x = 0; x < EMU_W; ++x) {
 			uint32_t c = from[x];
-			if (!boxed || !chat_box_has(v[x], x, y)) px[x] = (v[x] & 0xFF000000u) | c >> 24 | (c >> 8 & 0xFF00) | (c & 0xFF00) << 8;
+			px[x] = picture_ink((picture_colour(v[x]) & 0xFF000000u) | c >> 24 | (c >> 8 & 0xFF00) | (c & 0xFF00) << 8);
 		}
+		chat_box_keep(px, v, y);
 	}
 }
 

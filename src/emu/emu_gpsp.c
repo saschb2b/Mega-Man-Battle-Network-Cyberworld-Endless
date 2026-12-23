@@ -62,7 +62,7 @@ void flush_translation_cache_ram(void);
 static bool ready;
 static const uint16_t *drawn;           /* the core's own picture, in its pixels (cw.h's cw_bgr555) */
 static uint32_t video[EMU_W * EMU_H];   /* the same as ABGR, as mGBA draws it (emu_picture.c), made where it is asked for */
-static bool video_made;
+static bool video_made, inks_made;
 static uint32_t pictures;
 static int out_rate = 48000;
 static unsigned cur_keys;
@@ -260,7 +260,7 @@ int emu_audio_out_rate(void) { return out_rate; }
 static void cb_video(const void *data, unsigned w, unsigned h, size_t pitch) {
 	if (!data || w != EMU_W || h != EMU_H || pitch != EMU_W * sizeof *drawn) return;
 	drawn = data;
-	video_made = false;
+	video_made = inks_made = false;
 }
 
 /* a colour's five bits a channel, each to eight */
@@ -486,7 +486,17 @@ const uint32_t *emu_video(void) {
 	if (!video_made) video_make();
 	return video;
 }
-const uint16_t *emu_video_own(void) { return cw_bgr555 ? drawn : NULL; }
+/* (a computer's gpSP draws in RGB565, and none has before its first frame:
+ * made of those pixels then) */
+const PictureInk *emu_video_inks(void) {
+	static PictureInk *made;
+	if (cw_bgr555 && drawn) return drawn;
+	const uint32_t *v = emu_video();
+	if (!made && !(made = malloc(EMU_W * EMU_H * sizeof *made))) return (const PictureInk *)video;
+	for (int i = 0; !inks_made && i < EMU_W * EMU_H; ++i) made[i] = picture_ink(v[i]);
+	inks_made = true;
+	return made;
+}
 uint32_t emu_pictures(void) { return pictures; }
 
 uint8_t emu_read8(uint32_t a) { return ready ? raw_read8(a) : 0; }

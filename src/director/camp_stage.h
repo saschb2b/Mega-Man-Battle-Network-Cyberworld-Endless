@@ -9,6 +9,7 @@
 
 #include "camp_room.h"
 #include "lean.h"
+#include "picture_ink.h"
 #include "sci_lab.h"
 
 /* Who stands in the camp: the cast's places, and CAMP_CREW of them. */
@@ -242,18 +243,19 @@ static inline uint32_t camp_lit(uint32_t c, uint32_t by) {
 	uint32_t r = (c & 0xFF) * (by & 0x3FF) >> 8, g = (c >> 8 & 0xFF) * (by >> 10 & 0x3FF) >> 8, b = (c >> 16 & 0xFF) * (by >> 20) >> 8;
 	return (c & 0xFF000000u) | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r);
 }
-/* The core's picture `v` in a room's light, into `px` (camp_wall.c), all but
- * the chat box. `row_of` gives that light for a row, `look` what a colour
- * comes to in it, `*here` set where that is so at this one place alone. The
- * light is each pixel's own, on a small handheld a block's of them, and
- * falls off in steps there (lean.h). */
+/* The core's picture `v` in a room's light, into `px` (camp_light.c), all but
+ * the chat box, both in the picture's own pixels. `row_of` gives that light
+ * for a row, `look` what a colour comes to in it, `*here` set where that is
+ * so at this one place alone. The light is each pixel's own, on a small
+ * handheld a block's of them, and falls off in steps there (lean.h). */
 enum { CAMP_LIT_W = LEAN_COARSE_LIGHT ? 4 : 1, CAMP_LIT_H = LEAN_COARSE_LIGHT ? 2 : 1, CAMP_LIT_STEP = LEAN_COARSE_LIGHT ? 8 : 1 };
 typedef void CampLightRow(uint32_t *row, int y);
 typedef uint32_t CampLook(uint32_t c, uint32_t by, int x, int y, bool *here);
-void camp_light(uint32_t *px, const uint32_t *v, CampLightRow *row_of, CampLook *look);
+void camp_light(PictureInk *px, const PictureInk *v, CampLightRow *row_of, CampLook *look);
+void camp_light_drop(void);
 
 /* Lan's room lit as it is at six in the morning, and him in his bed. */
-void camp_bed_picture(uint32_t *px, const uint32_t *v);
+void camp_bed_picture(PictureInk *px, const PictureInk *v);
 /* World (0, 0) in that room's picture, and where he stands beside his bed,
  * in world units, and faces */
 enum { CAMP_ROOM_U = 152, CAMP_ROOM_V = 128 };
@@ -283,7 +285,7 @@ void camp_area_copy(uint32_t *px, int w, int x, int y, bool large, int grown, in
  * `y` of the `w` by `h` painted in `from`, torn or drawn together as the
  * display is at this frame. Whether a blip is heard now. */
 void camp_screen_paint(uint32_t *to);
-void camp_screen_picture(uint32_t *px, const uint32_t *v);
+void camp_screen_picture(PictureInk *px, const PictureInk *v);
 const uint32_t *camp_screen_row(const uint32_t *from, int w, int h, int y);
 bool camp_screen_ping(void);
 void camp_screen_drop(void);

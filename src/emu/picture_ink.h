@@ -21,11 +21,18 @@ static inline uint32_t picture_colour(PictureInk k) {
 	uint32_t c = (k & 0x1Fu) | (k & 0x3E0u) << 3 | (k & 0x7C00u) << 6;
 	return 0xFF000000u | c << 3 | (c >> 2 & 0x070707u);
 }
+
+/* A pixel of the core's own frame (emu_video_inks) as the picture takes it,
+ * and its colour alone, five bits a channel */
+static inline PictureInk picture_own(PictureInk k) { return k | 0x8000u; }
+static inline int picture_rgb555(PictureInk k) { return k & 0x7FFF; }
 #else
 typedef uint32_t PictureInk;
 
 static inline PictureInk picture_ink(uint32_t c) { return c; }
 static inline uint32_t picture_colour(PictureInk k) { return k; }
+static inline PictureInk picture_own(PictureInk k) { return k; }
+static inline int picture_rgb555(PictureInk k) { return (int)((k >> 3 & 0x1F) | (k >> 6 & 0x3E0) | (k >> 9 & 0x7C00)); }
 #endif
 
 #endif
