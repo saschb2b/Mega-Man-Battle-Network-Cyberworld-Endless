@@ -19,7 +19,7 @@ variants:
   reroll: [81, 77, 19, 18, ["Action in progress", "確認中の操作"]]
   result: [8, 114, 18, 14, ["Save video", "動画を保存"]]
 ja: ["キー表示", "見つけにくい操作の現在の割り当てを示します。", "使用中の機器と割り当てから幅を測り、同じ引き直しをキーとパッドで比べます。", "MachGun3のBをボタンにしません。どの機器でもチップコードは文字のままです。", "現在の割り当てを取得し、キー単体ならcontrol_key_width、ラベル付きの帯ならcontrol_tag_widthで測ります。", "同じ候補でキーからパッドに替え、形と文字を確認します。長いキー名でも操作が見えるか試します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 sources:
   - resource: docs/design/shortcuts.md
   - resource: docs/engine/ui.md

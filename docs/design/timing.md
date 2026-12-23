@@ -11,7 +11,7 @@ ja_rules: {"Usage": "起点を決めます。カーソルは反復、ページ�
 states: [[["Page opens", "画面を開く"], ["Use the PET fade once on entry.", "入るときに一度フェードします。"]], [["Row in focus", "選択中"], ["Repeat three cursor poses, six game frames each.", "3つの姿勢を各6フレームで繰り返します。"]], [["Ribbon exits", "帯が消える"], ["Give the next notice its own readable hold.", "次の通知に読む時間を確保します。"]], [["Capsule changes shape", "カプセルの形が変わる"], ["Move the box first. Its words follow three frames later.", "枠を先に動かし、文字は3フレーム遅れて出します。"]]]
 site: {"story": "clear", "clip": "courier-pays", "label": ["Request clear", "依頼達成"]}
 ja: ["動きと操作のタイミング", "状態の変化を動きで伝え、次にいつ操作できるか分かるようにします。", "きっかけ、登場、読める時間、退場を決めます。よく見る合図は短く、特別な登場には間を取ります。ページはフェードで切り替え、カーソルは一定のリズムで動かします。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h

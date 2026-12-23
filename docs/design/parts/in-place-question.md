@@ -14,7 +14,7 @@ variants:
   defaults: [5, 90, 230, 65, ["Reset · keep page settings visible", "初期化・設定を残す"]]
   accept: [24, 78, 193, 53, ["Invitation · Race selected", "挑戦状・挑む"]]
 ja: ["その場での確認", "今の候補を見ながら操作の結果を確かめられます。", "対象を残して答えの上に質問を置き、取り消すと元の選択に戻します。", "一時的な通知には使いません。質問を開いた入力でそのまま決定させません。", "候補を残し、説明を質問に替えます。話者がいれば左に置き、答えは両方とも最終行に並べます。", "開いたキーを押し続けてから離し、取り消します。行と値を確認し、次は押し直して決定し、操作が1回だけ起きるか試します。"]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T17:13:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 sources:
   - resource: docs/design/confirmation.md
   - resource: docs/engine/ui.md
