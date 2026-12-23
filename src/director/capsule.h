@@ -56,8 +56,8 @@ void capsule_saved(void);
 /* The news of that name waits or shows; it is taken back */
 bool capsule_has(const char *name);
 void capsule_drop(const char *name);
-/* Some news shows now */
-bool capsule_telling(void);
+/* An alert shows now: wide, where a line leaves the picture's corners free */
+bool capsule_alerts(void);
 /* A line's picture alone, `t` frames into `frames`, over the picture at
  * (x0, y0), where no capsule runs (the Net Square) */
 void capsule_line_draw(int x0, int y0, const CapsuleLine *line, int t, int frames);

@@ -61,7 +61,9 @@ static void take(int i) {
 
 static bool telling(void) { return cap.show == CAPSULE_TELLS; }
 
-bool capsule_telling(void) { return telling(); }
+static bool alert(const CapsuleNews *news) { return news->h > CAPSULE_LINE_H; }
+
+bool capsule_alerts(void) { return telling() && alert(&cap.now); }
 
 bool capsule_has(const char *name) { return place_of(name) >= 0 || (telling() && !strcmp(cap.now.name, name)); }
 
@@ -94,10 +96,13 @@ static bool song_sounds(void) {
 	return run_music_plays() && (cover == COVER_NONE || cover == COVER_CHAT) && !D.arrival_hold && !cinema_bars();
 }
 
+/* Bass's call has the picture's top right: a line goes beside it, an alert after it */
+static bool fits(const CapsuleNews *news) { return !alert(news) || !bass_field_calls(); }
+
 static int wanted(void) {
 	if (cap.show == CAPSULE_OPENED) return CAPSULE_OPENED;
 	bool more = telling() && !cap.go && cap.t < cap.now.frames;
-	if (cap.quiet && (more || waiting)) return CAPSULE_TELLS;
+	if (cap.quiet && (more || waiting) && fits(more ? &cap.now : &queue[0].news)) return CAPSULE_TELLS;
 	return song_sounds() ? CAPSULE_REST : CAPSULE_NONE;
 }
 
@@ -262,7 +267,7 @@ static void count(void) {
 
 void capsule_frame(bool field) {
 	cap.field = field && director_cover() == COVER_NONE && !D.arrival_hold && !cinema_bars();
-	cap.quiet = cap.field && !seen.counts_a && !bass_field_calls();
+	cap.quiet = cap.field && !seen.counts_a;
 	stale_out();
 	emblem_news_frame(cap.quiet);
 	if (cap.frame == P.frame) return;

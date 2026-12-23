@@ -72,7 +72,7 @@ enum { LINE_FRAMES = 124, PAUSE = 76 };
 static void approach(bool map) {
 	if (!B.rematch) return;
 	if (!map || !boss_idle() || B.gone || D.warping || D.map_shown || D.arrival_hold ||
-		D.area_card || capsule_telling() || cinema_busy() || emu_read8(BN6_CHATBOX) || talk_busy()) {
+		D.area_card || capsule_alerts() || cinema_busy() || emu_read8(BN6_CHATBOX) || talk_busy()) {
 		B.left = 0;
 		return;
 	}
