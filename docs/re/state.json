@@ -242,8 +242,8 @@
     {
       "name": "The games BN6 plays on its maps",
       "state": "building",
-      "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts, and all ten have been seen in the lab. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played and their tables, state and starts named (src/emu/bn6_field_games.h). The lookouts stand on a run's Undernet: BN6's own object turns them, draws the bracket and sees MegaMan, the records and both scenes are the engine's. Robot Control's firestorm was played through once and its code read. The dark's batteries are picked up by walking onto one, its patrols read programs of seven commands, and a Kettle takes fire to beat.",
-      "left": "Next on a run's layers are the vegetables, Robot Control's firestorm and the dark with its patrols, then the Aquarium's escort, the spirits, Mr. Weather's colours and the law (docs/game/field-games.md). Not played: the Kettles' own battles, a shark, Mr. Weather's ring. The Judge Tree's grass is not drawn on another floor yet. None of it was read in the Japanese cartridge.",
+      "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts, and all ten have been seen in the lab. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played and their tables, state and starts named (src/emu/bn6_field_games.h). The lookouts stand on a run's Undernet and the vegetables on its Green: BN6's own objects, brackets, keys, clock and gauge, with the records and the scenes round them the engine's. A map's list of what overlaps what holds 32 bodies, which a crowded layer fills, so the engine keeps what is far from MegaMan out of it. Robot Control's firestorm was played through once and its code read. The dark's batteries are picked up by walking onto one, its patrols read programs of seven commands, and a Kettle takes fire to beat.",
+      "left": "Next on a run's layers are Robot Control's firestorm and the dark with its patrols, then the Aquarium's escort, the spirits, Mr. Weather's colours and the law (docs/game/field-games.md). Not played: the Kettles' own battles, a shark, Mr. Weather's ring. The Judge Tree's grass is not drawn on another floor yet. None of it was read in the Japanese cartridge.",
       "updated": "2026-12-23",
       "link": "../rom/field-games.md",
       "state_text": "Being built"
@@ -253,6 +253,15 @@
       "state": "works",
       "now": "OilBody, Fish, Battery, Jungle, Millions, Humor and Poem work on a run's layers. BN6's own effects set their bytes as the board runs; the engine's rolls read the element, the layer's green Mystery Data turn to zenny, and L's words are found in the player's ROM by BN6's own script (src/director/director_programs.c, src/layer/program_talk.c). The three bugs they bring were read in the code, two of them seen in play. Seven scenarios play each program from the PET's NaviCust (tests/scenarios/programs_net.py).",
       "left": "The reward bug was read, not played. Rush, Beat and Tango act in a NetBattle alone, their effect there not tried. SneakRun is the owner's call. None of it was run on the Japanese cartridge: tools/rom_jp_audit.py needs one.",
+      "updated": "2026-12-23",
+      "link": "../rom/navicust.md",
+      "state_text": "Works"
+    },
+    {
+      "name": "BN6's NaviCust compression, sold on a layer",
+      "state": "works",
+      "now": "The NaviCust vendor sets BN6's own compressed flags for a program MegaMan has, for BugFrags, and a program on the board gets its smaller shape where it stands (src/director/workshop.c, navicust_shrink in src/layer/navicust.c). BN6's NaviCust screen draws the result, its RUN finds no bug, and it picks the program up and sets it as its own. The placed list is read past the slots BN6 leaves empty. Seven scenarios play it (tests/scenarios/programs_workshop.py).",
+      "left": "Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one.",
       "updated": "2026-12-23",
       "link": "../rom/navicust.md",
       "state_text": "Works"
@@ -298,6 +307,10 @@
     },
     {
       "date": "2026-12-23",
+      "what": "SlashMan's vegetables stand on a run's Green in place of the Recovery Mr. Prog's patch, the second of BN6's ten games on the map in a run. The lookouts and they answer on crowded layers too."
+    },
+    {
+      "date": "2026-12-23",
       "what": "Read how a pad's warp ends: a sub-mode that waits for the fade, then for a count of frames, and only then reads where the warp leads. The next layer is made there now, with the screen black, where it had held the picture as MegaMan stepped on the exit pad."
     }
   ],
@@ -327,11 +340,27 @@
       "link": "../rom/field-games.md"
     },
     {
+      "feature": "BN6's NaviCust compression, sold on a layer",
+      "date": "2026-12-23",
+      "name": "A placed program and its compressed flags",
+      "result": "SuprArmr set on the board, then its four flags set in RAM: it stood at 7 blocks through BN6's own RUN. Moved and set again on BN6's screen it had 4, with none of its old cells left.",
+      "meaning": "BN6 reads the shape only as a program is picked up or set, and clears one by its index, so the board's cells have to be written with the flags for the change to show at once.",
+      "link": "../rom/navicust.md"
+    },
+    {
       "feature": "The games BN6 plays on its maps",
       "date": "2026-12-23",
       "name": "A scene that ends with MegaMan held",
       "result": "A cutscene that holds MegaMan and ends without the command that lets him go leaves him held for good, through a battle and the map's reload too. Letting him go two frames before its end is enough.",
       "meaning": "Every scene of the engine's own has to end with BN6_CS_PLAYER 4, and a battle may start only once the scene is over.",
+      "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-23",
+      "name": "What flies off a cut vegetable",
+      "result": "BN6's three maps load list 7's 0x5B, 0x61 and 0x6D, all compressed. A layer that loaded only the first cut correctly and showed a white ball at each key in place of the pieces and the 5g. With all three in the map's sprite list the frames match the plain ROM's.",
+      "meaning": "A class' objects bring sprites its own maps preload. The per-map sprite list of a game's own maps is the list to copy.",
       "link": "../rom/field-games.md"
     },
     {
@@ -431,6 +460,14 @@
       "link": "../rom/navicust.md"
     },
     {
+      "feature": "BN6's NaviCust compression, sold on a layer",
+      "date": "2026-12-23",
+      "name": "The placed list's empty slots",
+      "result": "UnderSht set first and SuprArmr second, then UnderSht taken off: BN6's list read 0, then SuprArmr. The build before stopped at the 0, and MegaMan said SuperArmor was not on the board while it was.",
+      "meaning": "A 0 in the list is an empty slot, not its end. Every reader walks all 49.",
+      "link": "../rom/navicust.md"
+    },
+    {
       "feature": "The games BN6 plays on its maps",
       "date": "2026-12-23",
       "name": "The train's charge",
@@ -444,6 +481,14 @@
       "name": "The train's ride from end to end",
       "result": "Central Area 3 to Seaside Area 3 with the count of angry passengers written back to 0 each 6 frames: START to GOAL in about 2,300 frames, the backdrop changed in a tunnel on the way, MegaMan let off under the other sign.",
       "meaning": "The whole game is one cutscene of 38 seconds. Only where it ends belongs to the map it came from.",
+      "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-23",
+      "name": "How many bodies a map can hold",
+      "result": "On layer 29 with fifteen NPCs the list at 0x020081D0 has all 32 places taken, thirty of them by the NPCs with two bodies each, and none by a vegetable or a lookout, whose handlers run after theirs. A in front of the vegetable did nothing and MegaMan walked through the lookout. With the add routine (0x080037AC) returning at once for bodies more than 48 units and their radius from MegaMan, both answer.",
+      "meaning": "The list drops whatever comes after its 32nd entry and says nothing. Only MegaMan's surroundings matter to it, so far bodies can stay out.",
       "link": "../rom/field-games.md"
     },
     {

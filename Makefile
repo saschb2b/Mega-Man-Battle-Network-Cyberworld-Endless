@@ -499,7 +499,7 @@ clean:
 # sanitizers
 TEST_SAN := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c tests/test_cartridge.c tests/test_rom_spare.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_spare.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_ds_songs.c src/core/rom_file.c src/core/inflate.c src/core/pacing.c src/net/net_gen.c src/net/net_detours.c src/net/net_landmarks.c src/net/net_set_pieces.c src/net/net_pieces.c src/net/net_arena.c src/net/net_height.c src/net/net_shapes.c src/net/net_layouts.c src/net/net_trails.c src/net/net_seaside.c src/net/net_route.c src/net/net_way.c src/net/net_plan.c src/net/net_games.c src/net/net_firestorm.c src/net/net_kitchen.c src/net/net_lookouts.c src/net/net_signature.c src/net/net_services.c src/net/net_glitch.c src/net/net_crosstalk.c src/core/run_crosstalk.c src/net/net_tourney.c src/net/net_relay.c src/core/run_glitch.c src/core/run_tourney.c src/core/run_relay.c src/core/run_battler.c \
-	src/core/xprograms.c src/layer/navicust.c src/layer/navicust_words.c src/layer/program_talk.c src/layer/npc_lines.c src/layer/guardians.c src/layer/npc_sprite.c src/layer/xguardian_bn4.c src/layer/guardian_lines.c src/layer/legend.c src/layer/legend_lines.c src/core/rivals.c src/director/powers.c src/director/powers_words.c src/director/forms.c src/director/forms_words.c src/layer/text.c src/layer/scripts.c src/layer/service_words.c src/core/touch_layout.c src/core/padmap.c \
+	src/core/xprograms.c src/layer/navicust.c src/layer/navicust_words.c src/layer/layer_programs.c src/layer/program_talk.c src/layer/npc_lines.c src/layer/guardians.c src/layer/npc_sprite.c src/layer/xguardian_bn4.c src/layer/guardian_lines.c src/layer/legend.c src/layer/legend_lines.c src/core/rivals.c src/director/powers.c src/director/powers_words.c src/director/forms.c src/director/forms_words.c src/layer/text.c src/layer/scripts.c src/layer/service_words.c src/core/touch_layout.c src/core/padmap.c \
 	src/audio/xsong.c src/layer/xnavi.c src/emu/thumb_reloc.c src/emu/battle_rng.c src/emu/xvirus_recipe.c src/emu/xvirus_dispatch.c src/emu/xvirus_moved.c src/emu/xvirus_families.c src/emu/xvirus_bn5.c src/emu/xvirus_bn4.c src/emu/xvirus_shim.c src/emu/xnavi_recipe.c src/emu/xnavi_bn5.c src/emu/xnavi_bn4.c src/emu/xchips_bn5.c src/emu/xchips_bn4.c src/emu/song_table.c src/emu/soulcode_bn5.c \
 	src/core/data.c src/core/xchips.c src/core/chips.c src/core/xchips_registry.c src/core/xchips_registry_bn4.c src/core/xchips_record.c src/core/xchips_moved.c src/core/xchips_pas.c src/core/xchips_pas_bn4.c src/core/xchips_text.c src/core/xchips_cells.c src/core/xchips_folder.c src/emu/claims.c src/emu/free_space_watch.c src/emu/soulkinds.c src/director/souls.c src/director/darkchips.c src/director/liberation_board.c src/director/liberation_rules.c src/director/liberation_plan.c src/gfx/qr.c src/director/home_words.c src/director/camp_words.c src/layer/fork_words.c src/director/fork_read.c src/layer/glitch_words.c src/core/jobs.c src/core/achievements.c src/core/achievement_list.c \
 	src/core/economy.c src/core/backup.c src/core/backup_info.c src/core/backup_manifest.c src/core/backup_restore.c src/core/compat.c src/launcher/launcher_text.c src/launcher/launcher_label.c src/core/meta.c src/core/meta_text.c src/core/looks.c src/core/looks_text.c src/core/looks_profile.c src/core/looks_routes.c src/core/battle_data.c src/core/partner.c src/director/lab_text.c src/world/town_lines.c \
@@ -511,7 +511,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c tests/t
 	tests/test_games.c \
 	tests/test_ds_song.c src/audio/ds_song.c src/audio/ds_seq.c src/audio/ds_channel.c src/audio/ds_spu.c src/audio/ds_out.c src/audio/ds_effects.c src/audio/ds_follow.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \
-	tests/test_keynote.c src/director/keynote_words.c tests/test_mom.c src/director/mom_words.c \
+	tests/test_keynote.c src/director/keynote_words.c tests/test_mom.c src/director/mom_words.c tests/test_other.c src/director/other_words.c src/director/echo_words.c \
 	tests/test_emblems.c src/core/emblem_text.c \
 	tests/test_update.c src/update/update_manifest.c src/update/update_sha256.c src/update/update_swap.c src/update/update_port.c \
 	tests/test_transfer_code.c src/online/transfer_box.c third_party/monocypher/monocypher.c \
@@ -528,6 +528,8 @@ TEST_WARN = $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror)
 $(TEST_OBJ_DIR)/third_party/%.o: TEST_WARN =
 # (a map's views, tests/test_core.c's test_area_views: area_src.c reads gfx.h's colours, and gfx.h includes SDL's header)
 $(TEST_OBJ_DIR)/src/map/area_src.o: TEST_OBJ_SDL = $(TEST_SDL)
+# (the other MegaMan's words: director_state.h's and cinema.h's colours)
+$(TEST_OBJ_DIR)/tests/test_other.o $(TEST_OBJ_DIR)/src/director/echo_words.o: TEST_OBJ_SDL = $(TEST_SDL)
 build/host/test_core: $(TEST_OBJS)
 	@mkdir -p build/host
 	$(CC_host) $(TEST_SAN) -o $@ $(TEST_OBJS) -lm
@@ -618,11 +620,11 @@ build/host/test_online: $(ONLINE_TEST_SRCS) src/online/online_types.h src/online
 
 # the Arena's ROM-free parts: its keys' buffer, the local link, a carried MegaMan checked and written,
 # its messages on the wire and the network's link (issue #120)
-ARENA_TEST_SRCS := tests/test_arena.c src/online/team_outbox.c src/online/team_check.c src/online/arena_input.c src/online/arena_link_local.c src/online/arena_loadout.c \
-	src/online/arena_wire.c src/online/arena_link_net.c src/online/arena_format.c src/online/arena_sync.c \
+ARENA_TEST_SRCS := tests/test_arena.c tests/test_arena_pace.c src/online/team_outbox.c src/online/team_check.c src/online/arena_input.c src/online/arena_link_local.c src/online/arena_loadout.c \
+	src/online/arena_wire.c src/online/arena_link_net.c src/online/arena_format.c src/online/arena_sync.c src/online/arena_pace.c \
 	src/online/stands_wire.c src/online/stands_report.c src/online/watch_keys.c src/online/arena_text.c src/core/looks.c
 build/host/test_arena: $(ARENA_TEST_SRCS) src/online/arena_input.h src/online/arena_text.h src/online/arena_link.h src/online/arena_loadout.h src/online/online_snapshot.h src/online/online_chips.h \
-	src/online/arena_format.h src/online/arena_sync.h \
+	src/online/arena_format.h src/online/arena_sync.h src/online/arena_pace.h tests/test_arena_pace.h \
 	src/online/arena_wire.h src/online/arena_link_net.h shared/online/protocol.h src/online/stands_wire.h src/online/stands_report.h \
 	src/online/watch_keys.h
 	@mkdir -p $(@D)

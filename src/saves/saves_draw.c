@@ -153,24 +153,25 @@ static SDL_Rect undo_hint(SDL_Rect b) {
  * where it fits, the area */
 static void strip(SDL_Rect r) {
 	SDL_Rect f = look_box(r.x, r.y, r.w, r.h, LOOK_NAVY);
-	char rows[4][64];
+	char rows[4][64], date[32] = "", brief[64] = "";
 	int n = saves_rows(&SV.here, SV.unreadable, false, rows), at = f.y + 1;
 	const char *name = saves_word_device();
 	int left = f.x + 4, right = f.x + f.w - 4;
 	look_caps(left, at + 2, name, PET_GOLD, LOOK_SHADE);
-	/* (the run, or the record where there is none, after the name) */
-	int room = right - left - look_caps_width(name) - 8;
-	char date[32];
-	saves_play_date(&SV.here, date);
-	if (*date && !SV.unreadable) {
-		pixfont_draw(right, at, date, PET_WHITE, shade(), PIXFONT_RIGHT, 1);
-		room -= pixfont_width(date, 1) + 6;
-		right -= pixfont_width(date, 1) + 6;
-		if (pixfont_width(rows[0], 1) > room) {
-			if (SV.here.checkpoints > 1) snprintf(rows[0], 64, "%d runs", SV.here.checkpoints);
-			else if (SV.here.run_depth > 0) snprintf(rows[0], 64, "L%d", SV.here.run_depth);
-		}
+	if (!SV.unreadable) {
+		saves_play_date(&SV.here, date);
+		saves_brief(&SV.here, brief, sizeof brief);
 	}
+	/* (the run, or the record where there is none, after the name; a slim
+	 * strip's one line has an unfinished dive beside the run, and gives up
+	 * the date where the two need its room) */
+	int room = right - left - look_caps_width(name) - 8, dated = *date ? pixfont_width(date, 1) + 6 : 0;
+	bool both = r.h < 20 && SV.here.dive_depth > 0;
+	if (*brief && (both || pixfont_width(rows[0], 1) > room - dated)) snprintf(rows[0], 64, "%s", brief);
+	if (both && pixfont_width(rows[0], 1) > room - dated) dated = 0;
+	if (dated) pixfont_draw(right, at, date, PET_WHITE, shade(), PIXFONT_RIGHT, 1);
+	room -= dated;
+	right -= dated;
 	if (room > 0) clipped(right - (pixfont_width(rows[0], 1) < room ? pixfont_width(rows[0], 1) : room), at, rows[0], room, PET_CYAN_HI);
 	right = f.x + f.w - 4;
 	if (r.h < 20 || n < 2) return;

@@ -27,6 +27,7 @@
 #include "net_shapes.h"
 #include "net_signature.h"
 #include "layer_make.h"
+#include "layer_objs.h"
 #include "layer_make_record.h"   /* LAYER_MAKE_RECORD and its hash, from the build (tests/layer_make_hash.txt) */
 #include "letters.h"
 #include "navicust.h"
@@ -57,6 +58,7 @@
 #include "test_emblems.h"
 #include "test_keynote.h"
 #include "test_mom.h"
+#include "test_other.h"
 #include "test_duty_tab.h"
 #include "test_programs.h"
 #include "test_cartridge.h"
@@ -193,6 +195,8 @@ int run_guardian(int biome) { return run.boss_order[biome]; }
 /* (what Lan promised the other MegaMan, camp_story.c: home_words.c asks) */
 static bool promised_him;
 bool camp_story_asks(void) { return promised_him; }
+static bool scenes_told;
+bool camp_story_told(int scene) { return scenes_told && scene; }
 void camp_story_asked(void) { promised_him = false; }
 /* Two dark forks when enabled, to test that the radio roll keeps off them. */
 bool run_dark_act(int act) { return run_extra(EXTRA_LIBERATION) && (act == 2 || act == 3); }
@@ -1452,19 +1456,19 @@ static void test_seasons(void) {
 	int december = 0;
 	for (int i = 0; i < 12; ++i) december += strstr(npc_line(2, i), "Brrr") || strstr(npc_line(2, i), "winter") || strstr(npc_line(2, i), "ice") || strstr(npc_line(2, i), "scarf");
 	CHECK(december >= 3, "one bystander in three speaks of December, %d of 12", december);
-	/* (the morning after the base camp's opening, in December too: five of
+	/* (the morning after the base camp's opening, in December too: seven of
 	 * them and Lan's own door speak of the night, docs/game/base-camp.md) */
 	town_call = TOWN_CALL_MORNING;
 	t = town_lines_of(0);
 	CHECK(strstr(t->checks[0], "pancakes") && strstr(t->checks[9], "scarf"), "the morning after the opening: his door's words over December's");
 	check_talk("his door on the morning after the opening", t->checks[0]);
-	static const struct { int cat, sprite; } up[] = { { 7, 0x0F }, { 5, 0x34 }, { 5, 0x38 }, { 5, 0x39 }, { 5, 0x2D } };
+	static const struct { int cat, sprite; } up[] = { { 7, 0x0F }, { 5, 0x34 }, { 5, 0x36 }, { 5, 0x2E }, { 5, 0x38 }, { 5, 0x39 }, { 5, 0x2D } };
 	for (size_t k = 0; k < sizeof up / sizeof *up; ++k) {
 		const char *said = town_morning_folk(up[k].cat, up[k].sprite);
 		CHECK(said, "%d:%02x speaks of the night the lights went out", up[k].cat, up[k].sprite);
 		check_talk("the town on the morning after the opening", said);
 	}
-	CHECK(!town_morning_folk(5, 0x36), "whoever slept through it says what they always say");
+	CHECK(!town_morning_folk(5, 0x2C), "whoever slept through it says what they always say");
 	run.extras_off = 0;
 	t = town_lines_of(0);
 	CHECK(strstr(t->checks[0], "pancakes") && t->checks[9] == town_lines[0].checks[9], "... and out of the season over the town's own");
@@ -1953,7 +1957,7 @@ static void check_pages(const char *what, const char *s);
 static void check_talk(const char *what, const char *s) {
 	if (!s) return;
 	check_pages(what, s);
-	static const char marks[] = "LMDPBCYHNERGIXAKTOJWSFZ1";
+	static const char marks[] = "LMDPBCYHNERGIXAKTOJWSFZ1V";
 	static const char punct[] = " *-=:%?+!&,.;'\"~/()>_\n|";
 	int box = 0, word = 0;
 	for (const char *p = s; *p; ++p) {
@@ -2501,32 +2505,64 @@ static void test_home_words(void) {
 /* The base camp's story (docs/game/base-camp.md): every line there, in the
  * chat box's characters and pages, and none longer to say than BN6's own
  * longest, twelve words (docs/voice/rules.md). */
+/* A box is a breath, twelve words at most (docs/voice/rules.md) */
+static void check_breath(const char *what, const char *s) {
+	check_talk(what, s);
+	int words = 0, most = 0;
+	for (const char *p = s; *p; ++p) {
+		if (*p == '|' || *p == '@') words = 0;
+		else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)p[-1]) && p[-1] != '\'' && p[-1] != '@' && ++words > most) most = words;
+		CHECK(*p != ',' || p[1] != ' ', "%s: BN6 has no space after a comma: \"%s\"", what, s);
+	}
+	CHECK(most <= 12, "%s: %d words in one breath: \"%s\"", what, most, s);
+}
+
+/* A flag of a layer's map is one thing there. Two branches have taken the
+ * same number more than once, each of them right on its own. (What means to
+ * share one is defined by the other's name.) */
+static void test_layer_flags(void) {
+	static const struct { int first, n; } of[] = {
+		{ LAYER_FLAG_BASE, LAYER_MAX_CHOICES }, { LAYER_BOSS_GONE_FLAG, 1 }, { LAYER_BOSS_APPEAR_FLAG, 1 }, { LAYER_REWARD_FLAG, 1 },
+		{ LAYER_REWARD_TAKEN_FLAG, 1 }, { LAYER_EXIT_OPEN_FLAG, 1 }, { LAYER_SUPER_SEAL_FLAG, 1 }, { LAYER_SUPER_POSE_FLAG, 1 },
+		{ LAYER_GIFT_FLAG, 1 }, { LAYER_TOLD_FLAG, 1 }, { LAYER_DEALER_TOLD_FLAG, 1 }, { LAYER_VENDOR_TOLD_FLAG, 1 }, { LAYER_HEAL_TOLD_FLAG, 1 },
+		{ LAYER_WORKSHOP_FLAG, 1 }, { LAYER_VAULT_FLAG, 1 }, { LAYER_OFFICIAL_FLAG, 1 }, { LAYER_CLEARED_FLAG, 1 }, { LAYER_DUEL_CALLED_FLAG, 1 },
+		{ LAYER_HP_FULL_FLAG, 1 }, { LAYER_HP_CAPPED_FLAG, 1 }, { LAYER_PCODE_FLAG, 1 }, { LAYER_NUMBER_SEALED_FLAG, 1 }, { LAYER_DARK_TAKEN_FLAG, 1 },
+		{ LAYER_SERVER_WON_FLAG, 1 }, { LAYER_SERVER_TAKEN_FLAG, 1 }, { LAYER_COPY_WON_FLAG, 1 }, { LAYER_COPY_TAKEN_FLAG, 1 }, { LAYER_VOICE_FACE_FLAG, 1 },
+		{ LAYER_TOLD_BASE, LAYER_MAX_CHOICES + 1 }, { LAYER_TOURNEY_IN_FLAG, 1 }, { LAYER_TOURNEY_WON_FLAG, 1 }, { LAYER_TOURNEY_LOST_FLAG, 1 },
+		{ LAYER_DUTY_FLAG, LAYER_DUTY_FLAGS }, { LAYER_RESCUE_WON_FLAG, 1 }, { LAYER_RESCUE_PAID_FLAG, 1 }, { LAYER_RELAY_IN_FLAG, 1 },
+		{ LAYER_RELAY_WON_FLAG, 1 }, { LAYER_RELAY_LOST_FLAG, 1 }, { LAYER_RELAY_TAKEN_FLAG, 1 }, { RELAY_RANK_FLAG, 2 },
+		{ TOURNEY_RANK_FLAG, 2 }, { TOURNEY_REMATCH_FLAG, 7 },
+	};
+	enum { FROM = 0x1400, FLAGS = 0x100 };
+	bool taken[FLAGS] = { false };
+	for (unsigned i = 0; i < sizeof of / sizeof *of; ++i) for (int k = 0; k < of[i].n; ++k) {
+		int at = of[i].first + k - FROM;
+		CHECK(at >= 0 && at < FLAGS && !taken[at], "flag 0x%X is two things on a layer", of[i].first + k);
+		if (at >= 0 && at < FLAGS) taken[at] = true;
+	}
+}
+
 static void test_camp_words(void) {
 	Run was = run;
 	uint8_t heard = profile.heard;
-	for (int k = 0; k < 4; ++k) {
+	for (int k = 0; k < 8; ++k) {
 		run.mode = k & 1 ? RUN_ENDLESS : RUN_SHORT;
 		run.extras_off = (uint16_t)((k & 1 ? (unsigned)SEASON_DECEMBER : 0u) << RUN_SEASON_SHIFT);
 		profile.heard = k & 2 ? HEARD_CHAUD : 0;
+		scenes_told = k & 4;
 		for (int i = 0; i < CAMP_LINES; ++i) {
 			char what[40];
 			snprintf(what, sizeof what, "the base camp's line %d", i);
 			const char *s = camp_line(i);
 			CHECK(strcmp(s, "...") && s[0] == '@', "%s: no words, or nobody to say them", what);
-			check_talk(what, s);
-			int words = 0, most = 0;
-			for (const char *p = s; *p; ++p) {
-				if (*p == '|' || *p == '@') words = 0;
-				else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)p[-1]) && p[-1] != '\'' && p[-1] != '@' && ++words > most) most = words;
-				CHECK(*p != ',' || p[1] != ' ', "%s: BN6 has no space after a comma: \"%s\"", what, s);
-			}
-			CHECK(most <= 12, "%s: %d words in one breath: \"%s\"", what, most, s);
+			check_breath(what, s);
 		}
 	}
 	for (int i = 0; i < CAMP_READS; ++i) CHECK(camp_word(i)[0], "the lab's screens: word %d is there", i);
 	for (int i = 0; i < CAMP_FILES; ++i) CHECK(camp_file(i)[0], "the closed files: name %d is there", i);
 	run = was;
 	profile.heard = heard;
+	scenes_told = false;
 }
 
 /* Following the arrow gets MegaMan there: from the arrival and from each
@@ -9120,7 +9156,7 @@ static bool stats_keys_only(const char *json, const char *const *keys, int n) {
 
 static void test_analytics_online(void) {
 	static const char *const allowed[] = { "system", "pass", "ended", "minutes", "official", "result", "side", "delay", "window",
-		"rollbacks", "deepest", "stalls", "worst_tick_ms", "seconds", "board", "layer", "act", "won",
+		"rollbacks", "deepest", "stalls", "worst_tick_ms", "lent", "udp", "seconds", "board", "layer", "act", "won",
 		"layers", "shared", "most", "crew", "parties", "party" };
 	const int nallowed = (int)(sizeof allowed / sizeof *allowed);
 	char base[64], settings[128];
@@ -9153,15 +9189,15 @@ static void test_analytics_online(void) {
 		!strcmp(ends[VISIT_END_REMOVED], "removed") && !strcmp(ends[VISIT_END_LOST], "lost"), "online statistics: the ends' words");
 	/* a NetBattle's end and its network's numbers */
 	stats_posts = 0;
-	AnalyticsBattle b = { ANALYTICS_BATTLE_WON, 1, 4, 3, 39, 2, 5, 7.6, 1731 };
+	AnalyticsBattle b = { ANALYTICS_BATTLE_WON, 1, 4, 3, 39, 2, 5, 7.6, 1731, 2, 97 };
 	analytics_netbattle(&b);
 	CHECK(stats_posts == 1 && strstr(stats_sent[0], "\"name\":\"netbattle\",\"data\":{\"system\":\"linux\",\"result\":\"won\",\"side\":1,"
-		"\"delay\":4,\"window\":3,\"rollbacks\":39,\"deepest\":2,\"stalls\":5,\"worst_tick_ms\":8,\"seconds\":29}"),
-		"online statistics: netbattle names the end, the delay, the window, the rollbacks, the worst tick and the stalls (%s)", stats_sent[0]);
+		"\"delay\":4,\"window\":3,\"rollbacks\":39,\"deepest\":2,\"stalls\":5,\"worst_tick_ms\":8,\"lent\":2,\"udp\":97,\"seconds\":29}"),
+		"online statistics: netbattle names the end, the delay, the window, the rollbacks, the worst tick, the stalls, the delay lent and the datagrams' share (%s)", stats_sent[0]);
 	static const char *const results[] = { "won", "lost", "over", "disconnected", "apart", "stopped", "left" };
 	for (int h = ANALYTICS_BATTLE_WON; h <= ANALYTICS_BATTLE_LEFT; ++h) {
 		char want[32];
-		b = (AnalyticsBattle){ h, 0, 2, 0, 0, 0, 0, 0, 0 };
+		b = (AnalyticsBattle){ h, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0 };
 		analytics_netbattle(&b);
 		snprintf(want, sizeof want, "\"result\":\"%s\"", results[h]);
 		CHECK(strstr(stats_sent[stats_posts - 1], want) && !strstr(stats_sent[stats_posts - 1], "\"seconds\""),
@@ -9183,7 +9219,7 @@ static void test_analytics_online(void) {
 		"online statistics: online-trade, online-watch and deepnet-post (%s %s %s)", stats_sent[0], stats_sent[1], stats_sent[3]);
 	/* nothing but the keys named, every payload within its size */
 	analytics_visit(VISIT_END_LEFT, 60, true);
-	b = (AnalyticsBattle){ ANALYTICS_BATTLE_APART, 0, 30, 16, 1 << 30, 1 << 30, 1 << 30, 1e9, 1 << 30 };
+	b = (AnalyticsBattle){ ANALYTICS_BATTLE_APART, 0, 30, 16, 1 << 30, 1 << 30, 1 << 30, 1e9, 1 << 30, 5, 100 };
 	analytics_netbattle(&b);
 	for (int i = 0; i < stats_posts; ++i) {
 		CHECK(stats_keys_only(stats_sent[i], allowed, nallowed), "online statistics: payload %d holds only the keys named (%s)", i, stats_sent[i]);
@@ -9958,6 +9994,42 @@ static void test_virus_partner(void) {
 	run = run_keep;
 }
 
+/* The setup's Partner row (docs/game/virus-partner.md, Kept across runs):
+ * the first run that ends with the BtlrCard says so, NEW on the row, once;
+ * one given up for a NEW GAME marks the row alone; a card whose viruses
+ * have been brought twice already is no news. */
+static void test_partner_news(void) {
+	static const struct { bool card, over; uint32_t brought; bool said, fresh; } cases[] = {
+		{ false, true, 0, false, false }, { true, true, 0, true, true }, { true, false, 0, false, true }, { true, true, 2, false, false },
+	};
+	Profile keep = profile;
+	Run run_keep = run;
+	for (unsigned i = 0; i < sizeof cases / sizeof *cases; ++i) {
+		memset(&profile, 0, sizeof profile);
+		memset(&data_blob, 0, sizeof data_blob);
+		run.seed = 81 + i;
+		battle_data_begin(run.seed);
+		if (cases[i].card) profile.btlr_card = BTLR_CARD_HELD;
+		profile.btlr_data = 1u << 1 | 1u << 23;
+		profile.den[1].runs = cases[i].brought;
+		for (int pass = 0; pass < 2; ++pass) {
+			profile.setup_new = 0;
+			meta_run_quiet();
+			if (cases[i].over) meta_run_over(false);
+			else meta_unlocks_unsaid();
+			const char *what[6];
+			int n = meta_unlocked(what, 6);
+			bool said = false, fresh = (profile.setup_new & SETUP_NEW_PARTNER) != 0;
+			for (int k = 0; k < n; ++k) said |= !strcmp(what[k], "a virus partner");
+			CHECK(said == (!pass && cases[i].said) && fresh == (!pass && cases[i].fresh), "partner news: case %u, end %d: said %d, NEW %d", i, pass, said, fresh);
+		}
+		CHECK(!cases[i].card || (profile.btlr_card & BTLR_CARD_HELD), "partner news: the card gone with the run");
+	}
+	memset(&data_blob, 0, sizeof data_blob);
+	profile = keep;
+	run = run_keep;
+}
+
 static void test_battle_data(void) {
 	Profile keep = profile;
 	Run run_keep = run;
@@ -10615,6 +10687,7 @@ int main(int argc, char **argv) {
 	test_nebula_earned();
 	test_battle_data();
 	test_virus_partner();
+	test_partner_news();
 	test_lab_text();
 	test_heal_again();
 	test_shops_checked();
@@ -10630,6 +10703,7 @@ int main(int argc, char **argv) {
 	test_economy();
 	test_zenny();
 	test_home_words();
+	test_layer_flags();
 	test_camp_words();
 	test_lz77();
 	test_pad_art();
@@ -10726,6 +10800,7 @@ int main(int argc, char **argv) {
 	failures += test_discord();
 	failures += test_keynote(check_talk);
 	failures += test_mom(check_talk);
+	failures += test_other(check_breath);
 	failures += test_transfer_code();
 	failures += test_rom_file();
 	failures += test_rom_spare();

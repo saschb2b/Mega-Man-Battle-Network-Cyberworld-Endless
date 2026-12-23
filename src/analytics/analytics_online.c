@@ -61,6 +61,8 @@ void analytics_netbattle(const AnalyticsBattle *b) {
 	json_int(&j, "deepest", b->deepest);
 	json_int(&j, "stalls", b->stalls);
 	json_int(&j, "worst_tick_ms", b->worst_tick_ms > 0 ? (int)(b->worst_tick_ms + 0.5) : 0);
+	json_int(&j, "lent", b->lent);
+	json_int(&j, "udp", b->udp);
 	if (b->frames > 0) json_int(&j, "seconds", (b->frames + 30) / 60);
 	analytics_event_send(&j);
 }

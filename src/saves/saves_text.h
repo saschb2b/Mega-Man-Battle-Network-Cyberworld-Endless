@@ -21,10 +21,15 @@ const char *saves_label(int action);
 /* A panel's title: this device's, or the file's */
 const char *saves_panel_title(bool file);
 /* A panel's rows (up to 4, of `width` characters at most): the run, its
- * area, the runs and best, and with `source` the system and the date;
- * a damaged file's only says so. The number of rows. */
+ * area or an unfinished weekly dive, the runs and best, and with `source`
+ * the system and the date; a damaged file's only says so. The number of
+ * rows. */
 void saves_play_date(const BackupInfo *info, char out[32]);
 int saves_rows(const BackupInfo *info, bool damaged, bool source, char rows[4][64]);
+/* ... and in a word for a slim strip: "L4" or "2 runs", an unfinished
+ * weekly dive beside it as the title names it ("L4  Weekly L5"); empty
+ * without either */
+void saves_brief(const BackupInfo *info, char *out, size_t n);
 /* The title's note of a CONTINUE whose checkpoint did not load, the run
  * kept as it was (issue #1000; one line, the picture's width) */
 const char *saves_unloaded_text(void);

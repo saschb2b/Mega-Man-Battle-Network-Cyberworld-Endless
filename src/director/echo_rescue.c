@@ -4,6 +4,7 @@
 #include "director_echo.h"
 
 #include "bn6.h"
+#include "camp.h"
 #include "data.h"
 #include "director_save.h"
 #include "director_state.h"
@@ -92,7 +93,11 @@ static void settle(void) {
 	bool yes = flag_get(LAYER_ECHO_FLAG);
 	flag_clear(LAYER_ECHO_FLAG);
 	int hp = current_hp();
-	if (!yes || !contact.offered || hp <= contact.offered) {
+	bool sends = yes && contact.offered && hp > contact.offered;
+	if (other_waits()) other_lent(hp, sends ? contact.offered : 0);
+	if (other_voice()) camp_story_voiced();
+	D.echo.stranger = other_voice();
+	if (!sends) {
 		D.echo.rescue.stage = RESCUE_MISSED;
 		return;
 	}

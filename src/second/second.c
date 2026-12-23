@@ -109,7 +109,7 @@ void second_update(void) {
 	director_megaman_hp(&S2.hp, &S2.max_hp);
 	S2.zenny = emu_read32(BN6_ZENNY);
 	S2.bugfrags = emu_read32(BN6_BUGFRAGS);
-	S2.depth = run_reached();
+	snprintf(S2.layer, sizeof S2.layer, "%s", S2.town ? "" : director_layer_label(run_reached()));
 	snprintf(S2.area, sizeof S2.area, "%s", S2.town ? director_place_name() : guardian_area_in_text(run.biome, run.side_kind));
 	Panel p = panel_for(c);
 	if (p == PANEL_FOLDER) second_read_folder();
@@ -162,7 +162,7 @@ static const char *panel_title(void) {
 /* The PET's frame, its body left for the panel; where the memory keeps
  * the last picture and the frame's facts are as they were, it stands as
  * drawn (a third of the map's draw on the 3DS's bottom screen) */
-typedef struct { int w, h, slide, hp, max_hp, depth; unsigned zenny, bugfrags; bool town; const char *title; char area[32]; } FrameFacts;
+typedef struct { int w, h, slide, hp, max_hp; unsigned zenny, bugfrags; bool town; const char *title; char area[32], layer[16]; } FrameFacts;
 static bool framed;   /* the memory holds a frame second_draw drew (not the title's) */
 
 void second_frame_forget(void) { framed = false; }
@@ -173,10 +173,11 @@ static SDL_Rect frame(int w, int h) {
 	memset(&now, 0, sizeof now);
 	now.w = w; now.h = h;
 	now.slide = panel_since == 0 ? 24 : panel_since == 1 ? 8 : 0;
-	now.hp = S2.hp; now.max_hp = S2.max_hp; now.depth = S2.depth;
+	now.hp = S2.hp; now.max_hp = S2.max_hp;
 	now.zenny = S2.zenny; now.bugfrags = S2.bugfrags; now.town = S2.town;
 	now.title = panel_title();
 	memcpy(now.area, S2.area, sizeof now.area);
+	memcpy(now.layer, S2.layer, sizeof now.layer);
 	bool same = framed && platform_second_screen_kept() && !memcmp(&now, &was, sizeof now);
 	was = now;
 	framed = true;

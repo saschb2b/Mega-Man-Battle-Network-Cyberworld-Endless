@@ -10,7 +10,9 @@ its server.
 
 A scenario asks for them so:
 
-  SERVER = True                   a server (or a dict: seed=, weeks=, settings=)
+  SERVER = True                   a server (or a dict: seed=, weeks=, settings=, and
+                                  network=, the way to it as tools/link_relay.py's
+                                  switches: '--way 40 --no-udp')
   GAMES = {'beta': START}         other games, started after the first
   FILES = {'network.ini': '...'}  into every game's data folder
   ('@beta', 'do', 'press A')      a step in game beta (no name: the first)
@@ -55,7 +57,8 @@ FIRST = 'alpha'                   # the first game's name, where a place asks it
 ADDRESS = re.compile(r'wss?://', re.I)
 PLACE = re.compile(r'\{(\w+)\}')
 PLACES = ('server', 'nowhere', 'share', 'name', 'identity')
-SERVER_KEYS = ('seed', 'weeks', 'settings')
+SERVER_KEYS = ('seed', 'weeks', 'settings', 'network')
+NETWORK = ('--way', '--noise', '--every', '--block', '--loss', '--no-udp', '--seed')   # of tools/link_relay.py's switches
 # (('link', MODE): how the proxy before the server takes each new connection from then on, and 'cut' the live
 # ones broken in the middle of a message, the new ones taken as the last mode said; issue #925)
 LINKS = {
@@ -107,6 +110,9 @@ def written(name, s):
     server, games, files = s.get('server'), s.get('games') or {}, s.get('files') or {}
     if server not in (None, False, True) and (not isinstance(server, dict) or set(server) - set(SERVER_KEYS)):
         out.append(f'{name}: SERVER is True or a dict of {", ".join(SERVER_KEYS)}')
+    network = server.get('network', '') if isinstance(server, dict) else ''
+    if set(re.findall(r'--[a-z-]+', network)) - set(NETWORK):
+        out.append(f'{name}: SERVER\'s network {network!r}: of {" ".join(NETWORK)} (where the relay stands is the run\'s)')
     texts = [s['start'], *games.values(), *files.values()]
     texts += [step[1] for step in (split(x)[1] for x in s['steps']) if step and step[0] == 'restart' and len(step) > 1]
     for text in texts:
@@ -144,15 +150,37 @@ def written(name, s):
 
 # ---- the server ----
 
+def kill(proc, folder):
+    """A process of the run's own group gone at once, its pid file in `folder` with it."""
+    if proc and proc.poll() is None:
+        if os.name != 'nt':
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                proc.kill()
+        else:
+            proc.kill()
+        try:
+            proc.wait(10)
+        except subprocess.SubprocessError:
+            pass
+    try:
+        os.remove(os.path.join(folder, 'pid'))
+    except OSError:
+        pass
+
+
 class Server:
     """The ROM-free server from the checkout on 127.0.0.1, its state in
     `folder`: seed its Square's, weeks the week's Board's posts before it
     starts ((name, depth, won, minutes) each), settings others of
     server.example.ini over these (dict(capacity=1), dict(maintenance=
-    'until 14:00 UTC'))."""
+    'until 14:00 UTC')), network a relay's switches the games' way to it
+    goes by (tools/link_relay.py: a distance, a bad network)."""
 
-    def __init__(self, folder, seed=120, weeks=(), settings=None, faults=False):
+    def __init__(self, folder, seed=120, weeks=(), settings=None, faults=False, network=''):
         self.folder, self.port, self.proc, self.log = folder, free_port(), None, None
+        self.network, self.relay, self.relay_port = network, None, free_port() if network else 0
         shutil.rmtree(folder, ignore_errors=True)
         os.makedirs(os.path.join(folder, 'state'))
         # (the games' way to it through a proxy whose link a step breaks: Faults)
@@ -179,7 +207,33 @@ class Server:
 
     @property
     def url(self):
-        return address(self.faults.port if self.faults else self.port)
+        return address(self.relay_port or (self.faults.port if self.faults else self.port))
+
+    def between(self):
+        """The relay before the server, once: its log and pid in relay/ beside the server's."""
+        if not self.network or self.relay:
+            return
+        folder = os.path.join(self.folder, 'relay')
+        os.makedirs(folder, exist_ok=True)
+        with SPAWN_LOCK:
+            if STOPPING:
+                raise SystemExit('the run is ending')
+            with open(os.path.join(folder, 'log.txt'), 'w') as log:
+                self.relay = subprocess.Popen([sys.executable, os.path.join(ROOT, 'tools', 'link_relay.py'), '--listen', str(self.relay_port),
+                                               '--to', f'127.0.0.1:{self.faults.port if self.faults else self.port}',
+                                               '--control', str(free_port()), *self.network.split()],
+                                              stdout=log, stderr=subprocess.STDOUT, cwd=folder, start_new_session=(os.name != 'nt'))
+            with open(os.path.join(folder, 'pid'), 'w') as f:
+                f.write(str(self.relay.pid))
+        for _ in range(200):
+            if self.relay.poll() is not None:
+                break
+            try:
+                socket.create_connection(('127.0.0.1', self.relay_port), 0.2).close()
+                return
+            except OSError:
+                time.sleep(0.05)
+        raise SystemExit(f'the relay did not start: {os.path.relpath(os.path.join(folder, "log.txt"), ROOT)}')
 
     def start(self):
         """Started (again, on the same port and state), waited for until it listens."""
@@ -204,6 +258,7 @@ class Server:
                 break
             try:
                 socket.create_connection(('127.0.0.1', self.port), 0.2).close()
+                self.between()
                 return
             except OSError:
                 time.sleep(0.05)
@@ -211,23 +266,7 @@ class Server:
 
     def stop(self):
         """Gone at once, as a server that fell over (no goodbye to its games)."""
-        proc = self.proc
-        if proc and proc.poll() is None:
-            if os.name != 'nt':
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except OSError:
-                    proc.kill()
-            else:
-                proc.kill()
-            try:
-                proc.wait(10)
-            except subprocess.SubprocessError:
-                pass
-        try:
-            os.remove(os.path.join(self.folder, 'pid'))
-        except OSError:
-            pass
+        kill(self.proc, self.folder)
         if self.log:
             try:
                 self.log.close()
@@ -236,8 +275,11 @@ class Server:
             self.log = None
 
     def end(self):
-        """Stopped for good, its proxy with it."""
+        """Stopped for good, its relay and its proxy with it."""
         self.stop()
+        if self.relay:
+            kill(self.relay, os.path.join(self.folder, 'relay'))
+            self.relay = None
         if self.faults:
             self.faults.close()
             self.faults = None
@@ -418,7 +460,7 @@ def stop_all():
     STOPPING.append(True)
     for server in list(LIVE):
         try:
-            server.stop()
+            server.end()
         except (OSError, subprocess.SubprocessError):
             pass
 

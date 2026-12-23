@@ -3,7 +3,7 @@ type: Design
 title: "The structure"
 description: "The progression structure: depth decides difficulty, the short and endless nets, per-act HP and damage targets, how battles, BN5's records, areas and guardians are chosen, the battle floor, growth, risk the player chooses, the Cybeast, later cycles."
 tags: [game, progression]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
 ---
 
 # The structure
@@ -401,7 +401,8 @@ prize's code as BN6 does, three in four one the pack lacks.
   reward, on the collector's vault's screen: each the hardest hitting of
   four rolled two layers deeper, the ones the layer's Net Dealer doesn't
   sell first, in the folder's codes or their *, all three named in the
-  offer. B leaves them at the Server, whose talk opens the pick again
+  offer. Beside them stands a NaviCust program, one of the four to take
+  ([The NaviCust](../navicust.md), 2). B leaves them at the Server, whose talk opens the pick again
   until one is taken. From act 4 it may hold the area's SP Navi, who keeps his own
   HP: never Bass BX, MegaMan's beast or the place of the Navi the US
   version cut, whose records the Graveyard's and the Nest's tables hold
@@ -481,7 +482,10 @@ Net can choose. Each virus keeps the HP and damage of its own version.
 
 [Dr. Hikari's night crew](../base-camp.md) sees him first, at the end of
 the short net and between the endless net's acts: a second signal of
-MegaMan's name that isn't running away.
+MegaMan's name that isn't running away. It's one MegaMan in all of this,
+who remembers from run to run until [he's brought home](../both-of-them.md).
+From then on it's [somebody else](../both-of-them.md#the-voice) in his
+words, and the scenes below have a second set of lines for that.
 
 When the Net rebuilds, one of the things it copies is Lan's last few
 commands. The other MegaMan remembers walking the path. He can still
@@ -521,14 +525,14 @@ and can never block the walk.
   he can come home too. He turns to hear Lan's promise, even if the data
   broke or the player got here without a virus fight. The profile keeps
   the promise, and [at home MegaMan asks about it](../base-camp.md#what-is-heard-at-home).
-  What it could lead to is [a plan](../both-of-them.md). A first ordinary
-  fight here takes the family's pincer where one fits. The guardian
-  keeps its own battle.
+  A first ordinary fight here takes the family's pincer where one fits.
+  The guardian keeps its own battle.
 - **The second Nest.** Dad picks up a signal from the core. Lan asks
   again. This time both MegaMen answer and Lan calls them both home.
   On the way out the two walk in step until the copy stops and looks
-  back. The next Net plays their last words back. A third voice wants
-  to know which two Lan meant.
+  back. Once the lab has seen him wait he [comes along](../both-of-them.md#two-at-the-gate).
+  The next Net plays their last words back. A third voice wants to know
+  which two Lan meant.
 
 The two conversations share their lines with the places the Net copied.
 The game's chat script marks the pages on the other line and clears the
@@ -578,7 +582,8 @@ appears once the line is quiet again.
   opens on No. Below 4 HP it waits for a recovery on this layer. Decline
   and the line breaks. Accept and a pulse travels from MegaMan to the
   other side. The copy survives. At the first rebuild he can recognize
-  the voice of the one who saved him.
+  the voice of the one who saved him. Once the lab has seen him wait he
+  stands at this act's exit and [comes along](../both-of-them.md#two-at-the-gate).
 - On the next main layer he takes the step he never got to take. Only
   then can he help. After a later ordinary victory that leaves MegaMan
   down HP from the start of that fight, the pulse can travel back once.
@@ -602,5 +607,6 @@ The owner chose [the empty arena](../bosses/sequence.md#the-empty-arena)
 for his return. Leave a layer clear, then take the place of the first
 ordinary guardian. His question to Lan is word for word the last thing
 he said before he fell. When MegaMan wins, the line clears and Lan can
-finally answer. This ends the ambush. A later rebuild can make a new
-recording, but the core never sends this one twice.
+finally answer. This ends the ambush, and he [comes along](../both-of-them.md#two-at-the-gate)
+from the act's exit. A later rebuild can make a new recording, but the core
+never sends this one twice.

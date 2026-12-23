@@ -225,6 +225,7 @@ static bool home_install(bool fresh) {
 		home_spar_visit();
 		home_den_visit();
 		home_archive_visit();
+		home_other_visit();
 	}
 	return ok;
 }
@@ -257,6 +258,7 @@ bool home_run_start(bool abandoned) {
 	town_after_abandon = abandoned;
 	town_call = camp_story_call();
 	D.home_hp_capped = false;   /* (a run begins at 100) */
+	D.other_comes = false;
 	work_out_ways();
 	town_ways(1);   /* (the town's ports are no ways: docs/world/home/) */
 	if (!home_install(true)) return false;
@@ -284,6 +286,7 @@ bool home_run_start(bool abandoned) {
 static bool home_arrive(const char *beaten, bool back) {
 	D.home_hp_capped = emu_read16(BN6_NAVI_BASE_MAX_HP) >= BN6_HP_MEMORY_LIMIT;
 	town_call = TOWN_CALL_NONE;
+	if (back) D.other_comes = false;
 	work_out_ways();
 	if (!home_install(true)) return false;
 	if (!back) shop_home_new_act();

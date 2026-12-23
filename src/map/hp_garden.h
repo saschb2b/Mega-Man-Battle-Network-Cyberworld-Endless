@@ -12,6 +12,7 @@ typedef struct {
 	bool lab, spar;
 	uint32_t residents; /* family bits on the BtlrCard at this visit */
 	bool cafe, meeting;
+	bool guest;         /* the other MegaMan comes home with MegaMan, or has (docs/game/both-of-them.md) */
 } HpVisit;
 
 /* World positions, shared with the people and their talk scripts. */

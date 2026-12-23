@@ -83,7 +83,8 @@ const char *square_week_board_words(void) {
 void square_week_describe(FILE *f) {
 	static const char *const offers[] = { "none", "new", "again", "on", "trade" };
 	unsigned offer = (unsigned)square_week_offer();
-	fprintf(f, "weekoffer %s\nweek %u\nweekboard ", offer < sizeof offers / sizeof *offers ? offers[offer] : "other", Q.s.week);
+	fprintf(f, "weekoffer %s\nweekrule %s\nweek %u\nweekboard ", offer < sizeof offers / sizeof *offers ? offers[offer] : "other",
+		weekly_told() ? "told" : "due", Q.s.week);
 	for (const char *p = square_week_board_words(); *p; ++p) fputc(*p == '\n' || *p == '|' ? ' ' : *p, f);
 	fputc('\n', f);
 }
@@ -103,6 +104,8 @@ unsigned square_week_said(void) { return (unsigned)square_week_offer() | (unsign
 void square_week_choose(bool over) {
 	/* (1 a new dive, 2 the unfinished one kept on) */
 	Q.choice = !over && square_week_offer() == WEEK_OFFER_AGAIN ? 2 : 1;
+	/* (a Yes past the portal's rule: not said again) */
+	if (square_week_offer() == WEEK_OFFER_NEW) weekly_tell();
 	Q.week = Q.s.week;
 	Q.seed = Q.s.week_seed;
 }
@@ -117,11 +120,13 @@ bool square_week_dive(void) {
 }
 
 /* a new dive: one box, its question with how many dive now, Yes or No (script 1 the No's), the cursor on No until
- * MegaMan has dived this week; Yes goes at once, no box after it (issue #779) */
+ * MegaMan has dived this week; Yes goes at once, no box after it (issue #779). Before a player's first, one page
+ * says a dive is its own */
 static void ask(TextArchive *t, const char *words) {
 	ta_script(t);
 	bool first = true;
 	if (*words) ta_pages(t, words, FACE_NONE, &first);
+	if (!weekly_told()) ta_pages(t, square_week_rule(), FACE_NONE, &first);
 	ta_ask_in(t, FACE_NONE, square_week_question(dive_pack_heard(), dive_pack_now()->total), 1, !first, first_of_week());
 	ta_flag_set(t, SQUARE_DIVE_FLAG);
 	ta_end(t);

@@ -121,6 +121,21 @@ static bool open_now(int i) {
 	return POOL[i].program != XPROGRAM_SOULT || soult_open();
 }
 
+/* (the floor of the act to come: navicust_set_floor) */
+static int floor_answer[2];
+void navicust_set_floor(const int answer[2]) { for (int k = 0; k < 2; ++k) floor_answer[k] = answer[k]; }
+
+#define FLOOR_ASKS 25   /* of a hundred battles, more than this */
+void navicust_floor(int holes, int bad, int answer[2]) {
+	int n = 0;
+	answer[0] = answer[1] = 0;
+	if (bad > FLOOR_ASKS) answer[n++] = PROGRAM_FLOTSHOE;
+	if (holes > FLOOR_ASKS) answer[n++] = PROGRAM_AIRSHOES;
+	if (n < 2 || bad > holes) return;
+	answer[0] = PROGRAM_AIRSHOES;
+	answer[1] = PROGRAM_FLOTSHOE;
+}
+
 int navicust_lure(int program) {
 	int i = find(program);
 	return i < 0 || POOL[i].kin != KIN_LURE ? 0 : POOL[i].sets == SETS_LURE_FIRE ? ELEM_FIRE : POOL[i].sets == SETS_LURE_AQUA ? ELEM_AQUA :
@@ -220,19 +235,60 @@ static int draft_any(int depth, NaviProgram out[NAVICUST_DRAFT], const uint8_t *
 
 int navicust_draft(int depth, NaviProgram out[NAVICUST_DRAFT]) { return draft_any(depth, out, NULL, 0); }
 
+static uint64_t codes;
+void navicust_set_codes(uint64_t programs) { codes = programs; }
+
+/* Variant `v`'s shape as a run of this profile's has it */
+static bool shape_known(int v, NaviShape *out) { return navicust_shape_as(v, codes >> (v / 4) & 1, out); }
+
 /* A colour variant of `program` that fits beside `have`, chosen at random
  * among those that do: its colour, 0 for none. */
 static int fitting_color(int program, const uint8_t *have, int nhave, int w, int h) {
 	NaviShape s[PACK_MAX];
 	int n = 0;
 	for (int i = 0; i < nhave && n < PACK_MAX - 1; ++i)
-		if (navicust_shape(have[i], &s[n])) ++n;
+		if (shape_known(have[i], &s[n])) ++n;
 	int colors[4], ncolors = 0;
 	for (int v = 0; v < 4; ++v) {
-		if (!navicust_shape(program * 4 + v, &s[n])) continue;
+		if (!shape_known(program * 4 + v, &s[n])) continue;
 		if (navicust_pack(s, n + 1, w, h)) colors[ncolors++] = s[n].color;
 	}
 	return ncolors ? colors[rng_range(0, ncolors - 1)] : 0;
+}
+
+/* One of `build`'s programs of a tier up to `top`, in a colour whose shape
+ * fits beside `have`: the first in a random order that does; program 0
+ * where none. */
+static NaviProgram one_of(int build, int top, const uint8_t *have, int nhave, int w, int h) {
+	int fit[POOL_N], nfit = candidates(build, top, have, nhave, fit);
+	deal(fit, nfit);
+	for (int i = 0; i < nfit; ++i) {
+		int c = fitting_color(POOL[fit[i]].program, have, nhave, w, h);
+		if (c) return (NaviProgram){ (uint8_t)POOL[fit[i]].program, (uint8_t)c };
+	}
+	return (NaviProgram){ 0, 0 };
+}
+
+/* The answer to the floor ahead for a draft's Field pick, one time in two
+ * (always, and FlotShoe would be every run's before the Undernet, and
+ * Collect or BugStop none's); program 0 for none */
+static NaviProgram floor_pick(int depth, const uint8_t *have, int nhave, int w, int h) {
+	if (!floor_answer[0] || rng_range(0, 1)) return (NaviProgram){ 0, 0 };
+	for (int k = 0; k < 2; ++k) {
+		int p = floor_answer[k];
+		if (!navicust_offerable(p, depth) || navicust_adds_nothing(p, have, nhave)) continue;
+		int c = fitting_color(p, have, nhave, w, h);
+		if (c) return (NaviProgram){ (uint8_t)p, (uint8_t)c };
+	}
+	return (NaviProgram){ 0, 0 };
+}
+
+NaviProgram navicust_find(int depth, const uint8_t *have, int nhave, int w, int h) {
+	int builds[BUILD_COUNT];
+	NaviProgram p = { 0, 0 };
+	shuffle_builds(builds);
+	for (int b = 0; b < BUILD_COUNT && !p.program; ++b) p = one_of(builds[b], reached(depth), have, nhave, w, h);
+	return p;
 }
 
 int navicust_draft_fitting(int depth, NaviProgram out[NAVICUST_DRAFT], const uint8_t *have, int nhave, int w, int h) {
@@ -243,17 +299,16 @@ int navicust_draft_fitting(int depth, NaviProgram out[NAVICUST_DRAFT], const uin
 	 * and nothing said so) */
 	int builds[BUILD_COUNT];
 	shuffle_builds(builds);
-	int n = 0, top = reached(depth);
+	int n = 0;
 	for (int b = 0; b < BUILD_COUNT && n < NAVICUST_DRAFT; ++b) {
-		int fit[POOL_N], nfit = candidates(builds[b], top, have, nhave, fit);
-		deal(fit, nfit);
-		for (int i = 0; i < nfit; ++i) {
-			int c = fitting_color(POOL[fit[i]].program, have, nhave, w, h);
-			if (!c) continue;
-			out[n].program = POOL[fit[i]].program;
-			out[n++].color = (uint8_t)c;
-			break;
-		}
+		NaviProgram p = one_of(builds[b], reached(depth), have, nhave, w, h);
+		if (p.program) out[n++] = p;
+	}
+	for (int k = 0; k < n; ++k) {
+		if (navicust_build(out[k].program) != BUILD_FIELD) continue;
+		NaviProgram p = floor_pick(depth, have, nhave, w, h);
+		if (p.program) out[k] = p;
+		break;
 	}
 	/* (a guardian who gives a Soul the run has none of: SoulT+1 with it where it fits and is not held, in its build's
 	 * pick's place, else the last's, else one more) */
@@ -521,6 +576,82 @@ bool navicust_fits_free(const uint8_t grid[NAVICUST_GRID * NAVICUST_GRID], const
 			}
 	}
 	return false;
+}
+
+int navicust_blocks(const NaviShape *s) {
+	int n = 0;
+	for (int i = 0; i < 49; ++i) n += s->cell[i / 7][i % 7] != 0;
+	return n;
+}
+
+/* ---- a program compressed where it stands ---- */
+
+#define GRID_LINE (COMMAND_ROW + 1)   /* the command line, the grid's row */
+
+/* The grid's cells under `s` at `at` (bn6f sub_813B7A0 turns a shape, its
+ * middle on the placed entry's cell); how many, none past the grid. */
+static int cells_at(const NaviShape *s, const NaviSpot *at, int cell[49]) {
+	int n = 0;
+	for (int i = 0; i < 49; ++i) {
+		int x = i % 7, y = i / 7;
+		if (!s->cell[y][x]) continue;
+		for (int q = 0; q < (at->turns & 3); ++q) { int t = 6 - y; y = x; x = t; }
+		x += at->col - 3;
+		y += at->row - 3;
+		if (x >= 0 && y >= 0 && x < NAVICUST_GRID && y < NAVICUST_GRID) cell[n++] = y * NAVICUST_GRID + x;
+	}
+	return n;
+}
+
+static bool line_cell(const NaviBoard *b, int i) { return i / NAVICUST_GRID == GRID_LINE && i % NAVICUST_GRID >= 1 && i % NAVICUST_GRID <= b->w; }
+
+/* Whether a program part on the cells `cell` breaks no rule: all on the
+ * board, over no other program, one on the command line, none beside a
+ * program of its colour. */
+static bool clean_at(const NaviBoard *b, int slot, const int *cell, int n) {
+	static const int side[4] = { 1, -1, NAVICUST_GRID, -NAVICUST_GRID };
+	bool line = false;
+	for (int i = 0; i < n; ++i) {
+		int x = cell[i] % NAVICUST_GRID, y = cell[i] / NAVICUST_GRID, over = b->grid[cell[i]];
+		if (x < 1 || y < 1 || x > b->w || y > b->h || (over && over != slot + 1)) return false;
+		line |= line_cell(b, cell[i]);
+		for (int k = 0; k < 4; ++k) {   /* (a cell of the board has all four on the grid) */
+			int p = b->grid[cell[i] + side[k]];
+			if (p && p != slot + 1 && p <= b->n && b->parts[p - 1].color == b->parts[slot].color) return false;
+		}
+	}
+	return line;
+}
+
+/* The nearest place to `at` where `small` breaks no rule, its cells into
+ * `cell`; false for none. */
+static bool nearest_clean(const NaviBoard *b, int slot, const NaviShape *small, NaviSpot *at, int cell[49], int *n) {
+	for (int reach = 1; reach < 2 * NAVICUST_GRID; ++reach)
+		for (int dy = -reach; dy <= reach; ++dy)
+			for (int side = -1; side <= 1; side += 2) {
+				NaviSpot to = { at->col + side * (reach - (dy < 0 ? -dy : dy)), at->row + dy, at->turns };
+				*n = cells_at(small, &to, cell);
+				if (*n < navicust_blocks(small) || !clean_at(b, slot, cell, *n)) continue;
+				*at = to;
+				return true;
+			}
+	return false;
+}
+
+bool navicust_shrink(const NaviBoard *b, int slot, const NaviShape *small, NaviSpot *at) {
+	int cell[49], n = cells_at(small, at, cell);
+	bool keep[NAVICUST_GRID * NAVICUST_GRID] = { false }, was = false, line = false;
+	for (int i = 0; i < NAVICUST_GRID * NAVICUST_GRID; ++i) was |= b->grid[i] == slot + 1 && line_cell(b, i);
+	for (int i = 0; i < n; ++i) line |= line_cell(b, cell[i]);
+	/* (where it stands, fewer of the same cells break no rule but this one) */
+	bool off = b->parts[slot].kind == NAVI_PART && was && !line;
+	if (!n || (off && !nearest_clean(b, slot, small, at, cell, &n))) return false;
+	for (int i = 0; i < n; ++i) keep[cell[i]] = true;
+	for (int i = 0; i < NAVICUST_GRID * NAVICUST_GRID; ++i) {
+		if (keep[i] && !b->grid[i]) b->grid[i] = (uint8_t)(slot + 1);
+		else if (!keep[i] && b->grid[i] == slot + 1) b->grid[i] = 0;
+	}
+	return true;
 }
 
 int navicust_skip_frags(int depth) { return 10 + 5 * (pacing_act(depth) + 7 * pacing_loop(depth)); }

@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Each player's own delay"
 description: "Each player's own input delay (issue #180, protocol v31): the server gives each game's keys the delay the other's window needs, down to 0 with the sender's own next key guessed through the rollback; the battle's delay stays the released frames' edge."
 tags: [online, arena, netcode]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T14:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Each player's own delay
@@ -94,6 +94,13 @@ cores): START gave own delays 0 and 0 and the battle's 1; the battle was
 fought to its end on both games, 12 hashes agreeing, no stall, 29
 rollbacks of 31 frames, 2 at most. The other Arena and team scenarios
 (`arenadelay=6`: 6 on both streams) passed unchanged.
+
+## A frame lent
+
+START's own delay stood for the whole battle until 23 December 2026. Since
+then a game whose other's keys come short again and again asks for a frame
+more on them, five at most, and gives it back once they come in time
+([Late keys](late-keys.md)).
 
 ## Not yet
 

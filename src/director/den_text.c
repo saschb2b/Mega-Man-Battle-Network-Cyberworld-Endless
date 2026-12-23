@@ -25,6 +25,8 @@ _Static_assert(TRIP_FIRST - GARDEN_GAMES == sizeof profile.story_best / sizeof p
 _Static_assert(DEN_GAMES - TRIP_FIRST == sizeof profile.trip_best / sizeof profile.trip_best[0], "One record per trip");
 _Static_assert(DEN_GAMES <= 8, "Each keepsake needs a bit");
 
+const char *den_lasts(void) { return save_slot_weekly() ? "THIS DIVE" : NULL; }
+
 int den_host(int index) {
 	return index >= 0 && index < DEN_GAMES ? games[index].ai : 0;
 }
@@ -45,7 +47,8 @@ static const char *partner_goal(char *out, size_t n) {
 	if (partner_ready(den.ai, form)) snprintf(out, n, "%s is ready!|{A}View form", partner_rank(form));
 	else snprintf(out, n, "%s    Care %d/2   Chips %d/%d|{A}Check goals", partner_rank(form),
 		partner_care_count(den.ai) >= 2 ? 2 : partner_care_count(den.ai), g->food, partner_food(form));
-	return "GROWTH";
+	/* (raising one takes time and chips: how long it is for, before any of it is spent) */
+	return den_lasts() ? "THIS DIVE ONLY" : "KEPT ACROSS RUNS";
 }
 
 static void journal(char *out, size_t n, const PartnerTrip *t, const PartnerHistory *h) {
@@ -111,11 +114,12 @@ static const char *team(char *s, size_t n) {
 const char *den_note(char *line, size_t n, const PartnerTrip *t, const PartnerHistory *h) {
 	const char *title;
 	int game = den_host_index(den.ai);
-	if (den.action == DEN_STORY) { journal(line, n, t, h); title = h->runs ? "DEN RECORD" : "THIS RUN"; }
+	if (den.action == DEN_STORY) { journal(line, n, t, h); title = h->runs ? "DEN RECORD" : den_lasts() ? den_lasts() : "THIS RUN"; }
 	else if (den.action == DEN_TEAM) {
 		title = team(line, n);
-	} else if (den.action == DEN_GROW) title = partner_goal(line, n);
-	else if (game >= 0) {
+	} else if (den.action == DEN_GROW) {
+		title = partner_goal(line, n);
+	} else if (game >= 0) {
 		snprintf(line, n, "{A}Play %s|%s", games[game].name, games[game].goal);
 		title = games[game].place;
 	} else { snprintf(line, n, "{A}Call over and pet|{A}Play fetch nearby"); title = "PET"; }
@@ -193,7 +197,7 @@ const char *den_goal_note(char *s, size_t n) {
 	if (den.row == GROW_FEAT) { feat_note(s, n); return "PARTNER FEAT"; }
 	if (partner_learned(den.ai, den.goal)) {
 		if (den.goal == partner_form_now(den.ai)) snprintf(s, n, "Current form|{<>}Browse");
-		else snprintf(s, n, "{A}Use %s|For this run and the next", partner_rank(den.goal));
+		else snprintf(s, n, den_lasts() ? "{A}Use %s|For this dive only" : "{A}Use %s|For this run and the next", partner_rank(den.goal));
 		return "FORMS";
 	}
 	if (partner_ready(den.ai, den.goal)) {

@@ -110,7 +110,7 @@ static void pack(int x, int y) {
 void den_grow_draw(int x, int y) {
 	char line[128];
 	bool bag = den.page != DEN_GOALS;
-	look_screen(x, y, 240, 160, bag ? "FEED SPARE CHIPS" : "GROWTH");
+	den_screen(x, y, bag ? "FEED SPARE CHIPS" : "GROWTH");
 	if (bag) pack(x + 7, y + 17);
 	else goals(x + 7, y + 17);
 	const char *tag = den_goal_note(line, sizeof line);

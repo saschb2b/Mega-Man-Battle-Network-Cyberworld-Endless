@@ -8,6 +8,7 @@
 
 #include "area_src.h"
 #include "bn6.h"
+#include "bn6_expression.h"
 #include "emu.h"
 #include "flags.h"
 #include "gamecall.h"
@@ -30,6 +31,7 @@
 static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 
 /* The courier at the bulletin board, with BN6's burst for news. */
+#define OFF_THE_MAP (-2000)  /* where no camera sees whoever waits there */
 #define COURIER_FACE 3     /* +y: towards the room, from the board */
 #define COURIER_SPRITE 60
 #define MARK_SPRITE 0x07
@@ -103,6 +105,7 @@ static struct {
 	uint32_t spar_text;                   /* the sparring HeelNavi's */
 	uint32_t archive_text;                /* the chip archive's Mr.Prog's */
 	uint32_t gate_anim;                   /* the gate's animation byte, 0 none */
+	uint32_t guest_anim;                  /* the other MegaMan's */
 } H;
 
 static bool read_spots(void) {
@@ -165,6 +168,18 @@ static void courier(NpcList *npcs) {
 		uint32_t board = npc_talker(7, 0x34, HP_BOARD_X, HP_BOARD_Y, 0, 0, H.courier_text, 0, LANHP_COURIER_GONE_FLAG, false);
 		if (board) npcs->script[npcs->n++] = board;
 	}
+}
+
+/* the other MegaMan into `npcs`, the first of them: his object is the
+ * game's first, and what the room has no space for with him is a bench */
+static void guest(NpcList *npcs) {
+	if (!npc_need_sprite(npcs, 6, BN6_OW_MEGAMAN)) return;
+	uint32_t at = npc_live(6, BN6_OW_MEGAMAN, OFF_THE_MAP, OFF_THE_MAP, 0, 0, &H.guest_anim);
+	npcs->script[npcs->n++] = at;
+}
+
+void lanhp_guest(int x, int y, int anim) {
+	if (H.guest_anim) npc_set_down(0, H.guest_anim, x, y, 0, anim);
 }
 
 /* the gate and its keeper into `npcs`, his words' room cleared */
@@ -306,6 +321,8 @@ bool lanhp_install(const HpVisit *visit, int layer_group, int layer_number) {
 	if (!read_spots() || !garden_install(visit)) return false;
 	NpcList npcs = { 0 };
 	mapslot_hp(true);
+	H.guest_anim = 0;
+	if (visit->guest) guest(&npcs);
 	courier(&npcs);
 	gate(&npcs);
 	lab(&npcs, visit->lab);

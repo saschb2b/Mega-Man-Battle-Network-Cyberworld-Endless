@@ -76,6 +76,7 @@ unsigned director_frame_how(void);
 bool director_in_camp(void);   /* that picture is what shows: a scene under way, or Lan's room in the morning after it */
 extern int director_dev_story;   /* --dev story=N: its scene N as the run begins; 99 the story as a run of the title's has it */
 extern int director_dev_told;    /* --dev storytold=N: scenes told before, bits by their numbers (2 the opening) */
+extern int director_dev_other;   /* --dev otherhome=N: the other MegaMan is at the lab, 1 helped, 2 left (other_mega.h) */
 /* A deletion's scene waits for the game to be booted again (GAME OVER left
  * it on its own title), and begins once it is; the game's scene left: a
  * scene under way there ends untold. */
@@ -117,9 +118,12 @@ int director_trader_kind(void);
 int director_guardian_waiting(void);
 /* The NaviCust's board as it stands (the second screen, issue #76): why
  * RUN would bug, in MegaMan's words, or NULL; whether program variant `v`
- * (program * 4 + its colour's) fits its free cells as they stand */
+ * (program * 4 + its colour's) fits its free cells as they stand; the
+ * variant in slot `slot` of its BN6_NAVICUST_SLOTS, 0 for an empty one,
+ * which others may follow */
 const char *director_board_bug(void);
 bool director_board_fits(int v);
+int director_board_program(int slot);
 /* What the drawing reads of the game, taken after each frame, before the
  * update: on a 3DS the next frame runs on another core while this one is
  * drawn, and a read of the game then waits for it. */
@@ -323,6 +327,9 @@ bool director_quit_keeps(void);
 /* The map's name as BN6 shows it on entering, and the PET's PLACE: the
  * run's (map_label) or, for the Net Square, its own. */
 void director_map_label(const char *name, const char *place);
+/* A layer of the run in a label's letters: "Layer 4", and "Deep Net 4" on
+ * the week's dive, a net of its own */
+const char *director_layer_label(int depth);
 /* The PET's Save: a checkpoint where MegaMan stands, once he is free to
  * move on the map; whether one is due (none in the town before the run's
  * first layer, a note says so). */

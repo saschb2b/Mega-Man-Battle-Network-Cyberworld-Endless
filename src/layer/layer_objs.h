@@ -48,6 +48,9 @@
 /* ... and the NaviCust vendor his, and a Recovery Mr. Prog. */
 #define LAYER_VENDOR_TOLD_FLAG 0x1450
 #define LAYER_HEAL_TOLD_FLAG   0x1451
+/* MegaMan has a program the NaviCust vendor can compress (the director
+ * keeps it on the vendor's layer: workshop.c): his talk offers it. */
+#define LAYER_WORKSHOP_FLAG    0x14FF
 /* The layer's vault gave its chip (docs/game/meta/phase-two.md, gates). */
 #define LAYER_VAULT_FLAG       0x1453
 /* The layer's official gate gave its chip (docs/game/rival.md). */
@@ -92,6 +95,9 @@
  * speaker there and in Bass's scenes at the gate and the stone. */
 #define LAYER_ECHO_FLAG         LAYER_COPY_WON_FLAG
 #define LAYER_ECHO_FACE_FLAG    LAYER_COPY_TAKEN_FLAG
+/* ... and the third the voice that says his words once he is home
+ * (AsterLand's too: ORDER_NONE_FLAG, which is kept there as one comes in) */
+#define LAYER_VOICE_FACE_FLAG   0x14F4
 /* A tournament on the layer (docs/game/tournament.md): entered at its
  * Mr.Prog (the checkpoint taken then keeps it: a CONTINUE comes back into
  * it, round 1 again), and over, won or lost: one try. Cleared as a layer
@@ -299,5 +305,19 @@ void layer_fragment_content(uint8_t out[8]);
 int layer_look_find(void);
 int layer_look_md(int spin_md, int reg_md);
 int layer_look_put(MysteryData *m, int palette);
+/* The NaviCust programs a layer holds beside its guardian's draft
+ * (layer_programs.c; docs/game/navicust.md, 2). Whether a layer of `kind`
+ * in `biome` hides one in a Mystery Data: the Undernet's do. Which: the
+ * least of its blue ones, none of `taken` (the Spin's, the RegUp's, the
+ * rare find's; -1 for none), where `others` blue ones more are left for
+ * what else the layer hides; -1 none. Its content then a program that fits
+ * MegaMan's board, or its own where none does. And a Server's, from the
+ * tier two layers deeper as its chips, none of the `n` the layer's vendor
+ * lists. */
+#define LAYER_FINDS 3
+bool layer_hides_program(int kind, int biome);
+int layer_program_md(const int taken[LAYER_FINDS], int others);
+void layer_program_put(MysteryData *m);
+void layer_program_server(ScriptsVault *v, const ShopItem *vendor, int n);
 
 #endif

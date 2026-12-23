@@ -69,6 +69,12 @@ int ta_duel(TextArchive *t, ScriptsChoice c, int face, const char *terms);
  * (the flag set) and `again` after; `sold_out` instead of both, and no
  * screen, once nothing is left to buy. */
 int ta_shop(TextArchive *t, int shop, int face, const char *greeting, const char *again, const char *sold_out, int told_flag);
+/* The NaviCust vendor's (vendor_words.c): his greeting, which names the
+ * programs MegaMan used in earlier runs that lead his list (`names`, `n` of
+ * them, two at most), then the list; where MegaMan has a program he can
+ * compress (LAYER_WORKSHOP_FLAG), a choice of the list or his workbench,
+ * and on the layer again that choice alone. */
+int ta_vendor(TextArchive *t, char names[][16], int n);
 /* A counter: `greeting`, then shop `shop`'s screen; while event flag
  * `closed_flag` is set (-1 never), `closed` instead and no screen (home's
  * one order a visit); `sold_out` instead, and no screen, once nothing is
@@ -178,22 +184,24 @@ int ta_cube_number(TextArchive *t, int present, int sealed, int answer, unsigned
 /* A Navi gate's win: his SP chip. */
 int ta_gate_reward(TextArchive *t, const char *navi, int chip, const char *chip_name, int code);
 /* A collector's vault (docs/game/meta/phase-two.md, gates): its three chips (`code`
- * A=0 .. *=26), named; the pick's screen shows the rest (reward_pick.h). */
+ * A=0 .. *=26), named; the pick's screen shows the rest (reward_pick.h).
+ * A Server's: a NaviCust program beside them, its number and colour (0 none). */
 typedef struct {
 	int chip[3], code[3];
 	char name[3][ROM_NAME];
+	int program, color;
 } ScriptsVault;
 /* A glass capsule. Level 0 is the collector's vault, 1 Chip Order,
  * 2 the official vault. The native receipt sets `flag` and retires it. */
 int ta_vault(TextArchive *t, int flag, int level, const ScriptsVault *v);
 /* A Server's challenge (docs/game/core-loop.md, Phase 2): its signal and
- * the three chips `v` it holds, then Yes sets `c.flag` (cleared again where
+ * what it holds, `v`, then Yes sets `c.flag` (cleared again where
  * MegaMan ran from the battle: the signal stands, and asks again). Once
  * `won_flag` is set (the director sets it as the battle is won), its talk
  * is the pick, `pick` (ta_server_pick). */
 int ta_challenge(TextArchive *t, ScriptsChoice c, int won_flag, int pick, const ScriptsVault *v, const char *navi);
-/* A won challenge's own reward: its three chips, one to take (event flag
- * `taken_flag` set as it is, after which the signal is quiet; B leaves
+/* A won challenge's own reward: its three chips and its program, one to
+ * take (event flag `taken_flag` set as it is, after which the signal is quiet; B leaves
  * them, for the Server's talk to open again). */
 int ta_server_pick(TextArchive *t, int taken_flag, const ScriptsVault *v);
 /* A Glitch layer's copy deleted (docs/game/glitch-layer.md): the glitch

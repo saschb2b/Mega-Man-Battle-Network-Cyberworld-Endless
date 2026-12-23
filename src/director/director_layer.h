@@ -12,7 +12,10 @@
 #include "runlog.h"
 
 void begin_area(bool new_act);
+/* (director_label.c) The map's label and the PET's PLACE: where the run is */
 void map_label(void);
+/* ... both as last written, for a state (`label`, `petplace`) */
+void label_describe(FILE *f);
 /* (extras_describe.c) What the layer holds of the run's extras, in a
  * state's words, for director_describe: the side layer and the ways off
  * the run's own, the Glitch layer, the tournament's bracket, the Virus

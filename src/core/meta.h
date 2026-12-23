@@ -181,7 +181,7 @@ int meta_vault_need(int depth);
 
 /* The setup's rows with news since the last summary (profile.setup_new):
  * the setup opens on the first, marked NEW, until the next jack-in. */
-enum { SETUP_NEW_NET = 1, SETUP_NEW_FOLDER = 2, SETUP_NEW_CROSS = 4, SETUP_NEW_THREAT = 8, SETUP_NEW_HELP = 16, SETUP_NEW_FORM = 32 };
+enum { SETUP_NEW_NET = 1, SETUP_NEW_FOLDER = 2, SETUP_NEW_CROSS = 4, SETUP_NEW_THREAT = 8, SETUP_NEW_HELP = 16, SETUP_NEW_FORM = 32, SETUP_NEW_PARTNER = 64 };
 /* What a run opened that no summary announced (a run given up for a NEW
  * GAME): open, and NEW in the setup. */
 void meta_unlocks_unsaid(void);

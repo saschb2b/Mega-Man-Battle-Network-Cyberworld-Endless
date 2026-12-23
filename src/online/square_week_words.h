@@ -32,6 +32,10 @@ const char *square_week_post(WeekOffer offer, uint16_t week, int posted, bool fi
 /* ... a new dive's question, one box (its end a '\n'): the week's net and,
  * `known` (the server's DIVERS heard), how many dive now; two lines */
 const char *square_week_question(bool known, unsigned diving);
+/* ... and the one page before it a player's first dive has: a dive is its
+ * own, and what is found on it stays there (23 December 2026: a player
+ * took one for their run, and their BtlrCard's viruses for lost) */
+const char *square_week_rule(void);
 /* The portal's words where the server names no week. */
 const char *square_week_closed(void);
 /* The Board's posts of the week's net: its dates, its deepest dives as
