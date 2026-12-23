@@ -60,8 +60,8 @@ bool home_map(int group, int number) {
 bool home_indoors(void) { return D.town && place_here() != HOME_PLACE_NONE; }
 
 const char *home_check(void) {
-	return D.town ? home_places_check(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER), bn6_player_x(), bn6_player_y(),
-		emu_read8(BN6_PLAYER_FACING) & 7, house_tv_playing()) : NULL;
+	return D.town ? home_mom_reads(home_places_check(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER), bn6_player_x(), bn6_player_y(),
+		emu_read8(BN6_PLAYER_FACING) & 7, house_tv_playing())) : NULL;
 }
 
 bool home_counter(uint32_t *archive, int *script) {
@@ -289,6 +289,7 @@ void home_update(void) {
 	home_order_watch();
 	if (on_map()) looks_due_frame();
 	home_places_frame(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER));
+	home_mom_frame();
 	town_tint();
 	was_hp = hp;
 	if (on_map() && home_map(emu_read8(BN6_MAP_GROUP), emu_read8(BN6_MAP_NUMBER))) { D.town_seen = true; ++D.town_frames; }

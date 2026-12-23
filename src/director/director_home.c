@@ -213,6 +213,7 @@ static bool home_install(bool fresh) {
 	/* (what the askers say at this visit, before their scripts are made,
 	 * and their flags as the run's job has them after) */
 	home_jobs_visit();
+	home_mom_visit();
 	bool ok = town_plan(town_seed(run.seed)) && town_install(LANHP_GROUP, LANHP_NUMBER, x, y) &&
 		home_places_install(LANHP_GROUP, LANHP_NUMBER, x, y) && hp_ready();
 	if (ok) {

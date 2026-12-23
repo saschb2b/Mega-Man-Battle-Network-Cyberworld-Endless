@@ -1,0 +1,39 @@
+/* What is said at home by Lan's mother, and by his father on the night he
+ * is there (home_mom.c, docs/world/home/mom.md). */
+#ifndef CW_MOM_WORDS_H
+#define CW_MOM_WORDS_H
+
+#include <stdbool.h>
+
+#include "mom.h"
+
+/* What she knows as she speaks. */
+typedef struct {
+	int hour;                /* MOM_MORNING to MOM_NIGHT */
+	int runs;                /* the dives that ended before this one: which of her words come round */
+	bool won;                /* ... and the last of them brought the Nest down */
+	bool december;
+	const char *guardian;    /* the last whose copy fell on this one, NULL none */
+	int beaten;              /* ... and how many did */
+	bool seen, mailed;       /* her husband's keynote: watched, or its mail at least there */
+	bool recorded;           /* ... and the TV plays it */
+} MomKnows;
+
+/* What is on her mind at this visit, the `k`th from 0; NULL past the last. */
+const char *mom_mind(const MomKnows *m, int k);
+/* Of what she is at, or, walking, of anything; asked the `nth` time from 0. */
+const char *mom_chore_words(const MomKnows *m, MomChore chore, int nth);
+const char *mom_walking_words(int nth);
+/* The night he is home: the three of them and MegaMan (`first`: as it is
+ * the first such night of all), then she alone, then he. */
+const char *mom_dinner_words(const MomKnows *m, bool first);
+const char *mom_late_words(int nth);
+const char *mom_husband_words(int nth);
+
+/* Unasked: his keynote watched, up the stairs and then face to face; the
+ * table laid; Lan running about; at her fridge, at her pan. */
+extern const char mom_calls[], mom_keynote[], mom_dinner_calls[], mom_running[], mom_fridge[], mom_pan[];
+/* Lan and MegaMan at the TV that recorded it. */
+extern const char mom_recording[];
+
+#endif
