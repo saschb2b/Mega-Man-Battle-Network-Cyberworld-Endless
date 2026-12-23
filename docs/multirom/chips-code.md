@@ -65,10 +65,19 @@ Library's card, the second screen, Real Operation's buttons and the
 - In a battle BN6's Custom screen gives a `???` chip its number of the
   moment (NumbrBl 47 at 2047 HP). The second screen keeps the card's `???`.
 
-The rolls weigh a chip by `ChipInfo.power` instead, which reads no save, so a
-seed makes the same picks for everybody: a Navi chip SP counts as his card
-stands on a new save, a recovery chip by its HP. A `???` chip keeps its
-record's 1000 and up there, so it still ranks above any number.
+The rolls read no save, so a seed makes the same picks for everybody:
+
+- A Server offers [the hardest hitting of four](../game/progression/structure.md#risk-the-player-chooses).
+  It goes by `ChipInfo.power`, and asks only about chips that hit outright
+  (`chip_direct`). A Navi chip SP counts there as its card stands on a new
+  save. Until 23 December 2026 HeatManSP counted as 10 and BN5's CosmoMnSP
+  as 1145. A `???` chip keeps its record's 1000 and up, so Muramasa, BN4's
+  NumbrBl1 to 3 and BN5's Navi chips DS still rank above any number, and
+  BN6's NumbrBl counts as no attack.
+- Tab's box to hit with takes the chips whose card has a number
+  (`chip_power_fresh`). Recov150, Recov200, PoisSeed, GrabBnsh and Navi+20
+  were in it by their HP or their record's 10 and 20. They are in the box
+  that helps now.
 
 `build.py scenarios trade-chip-power` runs BN6's own routine for the pack's
 Attack sort, which reads a record as the card does, for every chip id, and

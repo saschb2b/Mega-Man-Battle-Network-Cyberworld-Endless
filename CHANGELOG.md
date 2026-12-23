@@ -167,7 +167,8 @@ Lan's friends come along.
   the second screen now show what the PET's own Folder Edit does: `???` for
   NumbrBl, a Navi chip SP's power by your best time, and no number on a
   chip like AreaGrab. BN4's NumbrBl had a 0 in Folder Edit and gets its
-  `???` too. Thanks to unprimed_hunter and IronSour.
+  `???` too. A Server and Tab pick their chips by the number on the card as
+  well. Thanks to unprimed_hunter and IronSour.
 - **Chips for BN4's Souls.** Some 30 BN6 chips that BN4 has too now count
   for its Souls by their BN4 kind, as they were meant to.
 - **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine
