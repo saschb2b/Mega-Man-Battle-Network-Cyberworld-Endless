@@ -449,7 +449,7 @@ $(OUT)/obj/core/platform_paint.o: CFLAGS += -O3
 # every frame's sound runs and BN5's sounds, taken over at every start:
 # docs/engine/emulation/psp-and-ds.md)
 ifeq ($(TARGET),psp)
-$(addprefix $(OUT)/obj/,$(addsuffix .o,map/area_src map/decor map/legal map/panels map/panels_lay map/seams map/tilemap map/tiles map/tiles_art map/tiles_best \
+$(addprefix $(OUT)/obj/,$(addsuffix .o,map/area_src map/decor map/legal map/panels map/panels_lay map/panels_seek map/seams map/tilemap map/tiles map/tiles_art map/tiles_best \
 	map/tiles_learn map/tiles_look map/tiles_pick map/voids audio/gba_sound audio/mp2k_mix core/rom_ds_music)): CFLAGS += -O2
 endif
 
@@ -587,7 +587,7 @@ build/host/test_tiles_order: tests/test_tiles_order.c src/map/tiles.c src/map/ti
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
 		-o $@ tests/test_tiles_order.c src/map/tiles.c -lm
 
-TEST_LAYER_ART := tests/test_layer_art.c tests/test_plateau.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_best.c tiles_learn.c tiles_look.c tiles_pick.c seams.c panels.c panels_lay.c)
+TEST_LAYER_ART := tests/test_layer_art.c tests/test_plateau.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_best.c tiles_learn.c tiles_look.c tiles_pick.c seams.c panels.c panels_lay.c panels_seek.c)
 TEST_LAYER_ART += src/map/aquarium.c
 TEST_LAYER_ART += src/map/judge_tree.c
 TEST_LAYER_ART += src/map/rim_runs.c src/map/circuit.c src/map/bn4_net.c
