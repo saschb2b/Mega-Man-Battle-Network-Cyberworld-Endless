@@ -69,7 +69,7 @@ static const struct { int chip; const char *memory; int face; } entries[AC_IDS] 
 	[AC_CLOCK] = { 144, "We went back twice...|They sure got tough!" },
 	[AC_STOCK] = { 2, "Remember our first|folder? It held up!" },
 	[AC_TWICE] = { 117, "Lan! We're back here|a THIRD time!?" },
-	[AC_ECHO] = { 187, "That was us,Lan...|And he's home now!" },
+	[AC_ECHO] = { 187, "That was us,Lan...|And he made it!" },
 	[AC_DARK] = { 186, "That power...|Never again,Lan. OK?" },
 	[AC_SYNC] = { 191, "I could feel every|move you made,Lan!" },
 	[AC_PAYBACK] = { 165, "We owed that Navi one!|Now we're even!" },

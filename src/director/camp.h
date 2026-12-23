@@ -1,5 +1,5 @@
 /* Base camp (docs/game/base-camp.md): Dr. Hikari and the night crew, seen
- * between Lan's dives. A scene is a list of beats (camp_scenes.c) played in
+ * between Lan's dives. A scene is a list of beats (camp_scenes.c, camp_endless.c) played in
  * their lab, and in Lan's room the morning he is called, on BN6's own
  * engine (camp.c), its lines in BN6's chat box (camp_words.c), its light,
  * its screens and the dark drawn over it (camp_wall.c, camp_bed.c,
@@ -24,9 +24,10 @@ enum CampScene {
 	CAMP_ENDING,       /* the short net won: the count reaches the end */
 	CAMP_TWO_SIGNALS,  /* the endless net: an act won, */
 	CAMP_ONE_MOVES,    /* ... later, */
-	CAMP_CALLING,      /* ... the night before its Nest */
+	CAMP_CALLING,      /* MegaMan deleted there: the other one waits where he fell */
 	CAMP_FOR_FRIEND,   /* before each friend's job, FRIEND_COUNT of them (friends.h) */
-	CAMP_SCENES = CAMP_FOR_FRIEND + 5
+	CAMP_HE_IS_HOME = CAMP_FOR_FRIEND + 5,   /* the other MegaMan brought home (other_mega.h) */
+	CAMP_SCENES
 };
 
 /* How the game gets to a scene, and where the scene leads. */
@@ -56,6 +57,10 @@ void camp_describe(FILE *f);
 
 /* ---- the story (camp_story.c) ---- */
 
+/* Whether this run tells it (one of the title's: no dive of the week's,
+ * no typed seed's), and whether `scene` has been told. */
+bool camp_story_on(void);
+bool camp_story_told(int scene);
 /* The scene the run begins with, begun: the opening before a profile's
  * first dive (an older profile looks back on that night), or an ending
  * quit halfway. False where none is due. */
@@ -67,6 +72,8 @@ void camp_story_called(int call);
 /* Home, the run saved there and its words said: the scene of the visit,
  * once; true where one begins. */
 bool camp_story_home(void);
+/* ... one was, at this visit */
+bool camp_story_visited(void);
 /* Lan has promised the other MegaMan to come and get him (echo_words.c,
  * the endless net's layer 22): the profile keeps it, for what comes of it
  * (docs/game/both-of-them.md). The first time home after that MegaMan asks
@@ -74,6 +81,11 @@ bool camp_story_home(void);
 void camp_story_promised(void);
 bool camp_story_asks(void);
 void camp_story_asked(void);
+/* Once he is home, whoever calls down there is somebody else
+ * (other_mega.h's other_voice): whether they have heard it before, and
+ * that they have now. */
+bool camp_story_voice(void);
+void camp_story_voiced(void);
 /* The run just ended, by a deletion or on the short net's last exit: true
  * where a scene comes before the title's summary. After a deletion the
  * game is booted again for it first (director.h's director_camp_boots). */

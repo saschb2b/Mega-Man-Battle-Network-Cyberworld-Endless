@@ -22,8 +22,12 @@ enum CampLine {
 	SAY_GONE, SAY_HOME_SAFE, SAY_GOOD, SAY_MOVED, SAY_NOTHING,
 	/* the short net won */
 	SAY_IT_STOPPED, SAY_SLEEP, SAY_IS_HE_THERE, SAY_WHO, SAY_HEAR_ME, SAY_GROWL,
-	/* the endless net's three */
-	SAY_TWO_SIGNALS, SAY_TELL_THEM, SAY_WHEN_SURE, SAY_SECOND_MOVES, SAY_LOOKING, SAY_THEN_WHAT, SAY_CALLING, SAY_BOTH_BACKUPS, SAY_BOTH_HOME,
+	/* the endless net: two of them, and what the second one does; */
+	SAY_TWO_SIGNALS, SAY_TELL_THEM, SAY_WHEN_SURE, SAY_SECOND_MOVES, SAY_LOOKING,
+	/* ... MegaMan deleted there, and he waits where he fell; */
+	SAY_ALREADY, SAY_STANDS, SAY_WHAT_FOR, SAY_CALLING, SAY_BOTH_BACKUPS, SAY_BOTH_HOME,
+	/* ... and he's home */
+	SAY_AT_LANS, SAY_HERE_HE_COMES, SAY_A_BODY, SAY_HEAVY, SAY_HIS_NAME, SAY_STILL_DAD, SAY_WHO_COPIES, SAY_LOOKED,
 	/* before each friend's job: Roll, GutsMan, Glide, Mick's Navi, Tab's (friends.h's order) */
 	SAY_FOR_ROLL, SAY_FOR_GUTS, SAY_FOR_GLIDE, SAY_FOR_MICK, SAY_FOR_TAB,
 	CAMP_LINES

@@ -18,6 +18,7 @@ typedef struct {
 	bool seen, mailed;       /* her husband's keynote: watched, or its mail at least there */
 	bool recorded;           /* ... and the TV plays it */
 	int call;                /* his father's, where the base camp's story has one (town.h's TOWN_CALL_*) */
+	bool five;               /* the other MegaMan is at the lab (other_mega.h), and she has not laid his plate yet */
 } MomKnows;
 
 /* What is on her mind at this visit, the `k`th from 0; NULL past the last. */

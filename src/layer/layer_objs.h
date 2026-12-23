@@ -95,6 +95,9 @@
  * speaker there and in Bass's scenes at the gate and the stone. */
 #define LAYER_ECHO_FLAG         LAYER_COPY_WON_FLAG
 #define LAYER_ECHO_FACE_FLAG    LAYER_COPY_TAKEN_FLAG
+/* ... and the third the voice that says his words once he is home
+ * (AsterLand's too: ORDER_NONE_FLAG, which is kept there as one comes in) */
+#define LAYER_VOICE_FACE_FLAG   0x14F4
 /* A tournament on the layer (docs/game/tournament.md): entered at its
  * Mr.Prog (the checkpoint taken then keeps it: a CONTINUE comes back into
  * it, round 1 again), and over, won or lost: one try. Cleared as a layer

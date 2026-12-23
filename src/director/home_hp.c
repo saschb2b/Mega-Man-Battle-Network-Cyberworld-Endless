@@ -16,7 +16,8 @@
 #include "save.h"
 
 bool home_hp_install(int acts) {
-	HpVisit visit = { acts, save_slot_weekly() ? -1 : archive_pack(), lab_there(), card_held(), profile.btlr_data, friend_known(FRIEND_ROLL), friends_day() };
+	HpVisit visit = { acts, save_slot_weekly() ? -1 : archive_pack(), lab_there(), card_held(), profile.btlr_data, friend_known(FRIEND_ROLL), friends_day(),
+		D.other_comes || other_at_the_gate() };
 	return lanhp_install(&visit, D.group, D.number) && friends_furnish();
 }
 

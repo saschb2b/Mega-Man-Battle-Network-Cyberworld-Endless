@@ -11,6 +11,7 @@
 #include "gfx.h"
 #include "pet_look.h"
 #include "run.h"
+#include "save.h"
 
 #define FIELD   rgba(10, 32, 72, 255)
 #define GRID    rgba(20, 52, 104, 255)
@@ -19,6 +20,7 @@
 #define COPY    rgba(255, 136, 120, 255)
 #define COPY_IN rgba(176, 40, 64, 255)
 #define SAFE    rgba(160, 248, 176, 255)
+#define SMALL   rgba(255, 228, 132, 255)
 #define NONE    rgba(0, 0, 0, 0)
 
 enum { W = SCI_LAB_GLASS_W, H = SCI_LAB_GLASS_H };
@@ -79,10 +81,14 @@ static void depth(void) {
 /* The second one, down there: a light among the lines, on its way to one
  * place and the next (and in a friend's scene the Navi who is lost) */
 enum { LEG = 70, LEG_MOVES = 46 };
-static void moves(void) {
-	int t = camp.wall_t, scroll = t / 3;
+static void below(int scroll) {
 	for (int y = 1 - scroll % LINE_GAP, n = 20 + scroll / LINE_GAP; y < H; y += LINE_GAP, ++n)
 		if (y >= 0) box(6 + inset(n), y, W - 12 - 2 * inset(n), 1, NET_IN);
+}
+
+static void moves(void) {
+	int t = camp.wall_t;
+	below(t / 3);
 	static const int8_t stop[][2] = { { 30, 20 }, { 58, 12 }, { 44, 28 }, { 74, 24 }, { 22, 10 }, { 62, 32 } };
 	enum { STOPS = sizeof stop / sizeof *stop };
 	int k = t / LEG % STOPS, n = (k + 1) % STOPS, e = camp_ease(t % LEG, LEG_MOVES);
@@ -90,6 +96,33 @@ static void moves(void) {
 	bool lost = camp.scene >= CAMP_FOR_FRIEND;
 	box(x - 3, y - 3, 7, 7, lost ? NET_IN : COPY_IN);
 	box(x - 1, y - 1, 3, 3, lost ? SAFE : COPY);
+}
+
+/* It comes to rest on the line of the layer MegaMan fell on, and that
+ * layer's number comes up beside it */
+enum { RESTS = 80, NUMBER = 24 };
+static void waits(void) {
+	int t = camp.wall_t, way = 256 - camp_ease(t, RESTS), at = profile.echo_depth ? profile.echo_depth : run.depth, mid = H / 2 + 1;
+	for (int k = -mid / LINE_GAP; mid + k * LINE_GAP < H; ++k)
+		if (at + k > 0) box(4 + inset(at + k), mid + k * LINE_GAP, LINES_W - 2 * inset(at + k), 1, !k && t >= RESTS ? NET : NET_IN);
+	int x = 4 + LINES_W / 2 - 16 * way / 256, y = mid - 11 * way / 256;
+	box(x - 3, y - 3, 7, 7, t < RESTS ? COPY_IN : between(FIELD, COPY_IN, camp_breath(t - RESTS)));
+	box(x - 1, y - 1, 3, 3, COPY);
+	if (t < RESTS + NUMBER) return;
+	char number[12];
+	snprintf(number, sizeof number, "%d", at);
+	text_draw_scaled(76, 10, number, COPY, TEXT_CENTER, 2);
+}
+
+/* Something small a long way down, and it's awake */
+enum { NOBODY_AFTER = 110, NOBODY_X = 61, NOBODY_Y = 33 };
+static void nobody(void) {
+	int t = camp.wall_t - NOBODY_AFTER;
+	below(camp.wall_t < NOBODY_AFTER ? camp_ease(camp.wall_t, NOBODY_AFTER) * 28 / 256 : 28);
+	if (t < 0) return;
+	SDL_Color c = between(FIELD, SMALL, camp_breath(t));
+	box(NOBODY_X - 1, NOBODY_Y, 3, 1, c);
+	box(NOBODY_X, NOBODY_Y - 1, 1, 3, c);
 }
 
 /* ---- MegaMan's signal ---- */
@@ -126,10 +159,11 @@ static void signals(void) {
 		whose(4, NET);
 		trace(25, t, W + SIGNAL_BACK, LONG, SAFE);
 	} else {
+		bool safe = camp.wall == WALL_SAFE;
 		whose(3, NET);
 		trace(14, t, 0, LONG, SAFE);
-		whose(23, COPY);
-		trace(34, t + PULSE / 2, 0, LONG, COPY);
+		whose(23, safe ? NET : COPY);
+		trace(34, t + PULSE / 2, 0, LONG, safe ? SAFE : COPY);
 	}
 }
 
@@ -149,6 +183,8 @@ void camp_paint(uint32_t *to) {
 	case WALL_COUNT: case WALL_NAME: count(); break;
 	case WALL_DEPTH: depth(); break;
 	case WALL_MOVES: moves(); break;
+	case WALL_WAITS: waits(); break;
+	case WALL_NOBODY: nobody(); break;
 	default: signals(); break;
 	}
 }

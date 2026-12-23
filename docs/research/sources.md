@@ -1283,6 +1283,75 @@ the second MegaMan. Read on Wikipedia, not checked in the games' scripts.
   "instead of separating, they sacrifice themselves to destroy the
   Cybeast once and for all".
 
+## A story told over many runs (23 December 2026)
+
+For [the whole story](../game/unknown-caller.md). The owner asked what good
+games do with a monster that isn't one, with a surprise and with a mystery
+that stays open. Each quotation was read on its page.
+
+- **Danger without malice.** ECHO's Palace is asked to bring a man back and
+  makes copies instead. Martin Emborg: "It isn't like an evil Palace or
+  anything"
+  ([GamesRadar](https://www.gamesradar.com/these-ex-hitman-devs-are-messing-with-your-assumptions-about-enemy-ai-in-echo/)).
+- **A person may be wrong, the game may not**
+  ([Slay the Princess's makers](https://www.gamedeveloper.com/design/deep-dive-player-centered-narrative-design-in-slay-the-princess)).
+- **The player's side finds the way out.** In Hades II somebody else did at
+  first, and players "did not like it"
+  ([Greg Kasavin](https://www.rpgsite.net/interview/20348-supergiant-games-interview-2026-greg-kasavin-darren-korb-hades-2-ending-music-future-coffee)).
+- **Scenes hang on stops everyone makes.** Children of Morta moved its own
+  home, since deaths passed good players by
+  ([Game Developer](https://www.gamedeveloper.com/design/the-design-challenges-of-quot-children-of-morta-quot-)).
+- **Something ends early, and small change stays for later.** Hades has "a
+  strong sense of resolution at various points, so that players could
+  happily walk away"
+  ([Tom's Guide](https://www.tomsguide.com/features/hades-exclusive-interview-supergiant)).
+- **Two plus two.** "Don't give them four"
+  ([Andrew Stanton](https://www.ted.com/talks/andrew_stanton_the_clues_to_a_great_story)).
+  Shu Takumi starts a mystery "with the end"
+  ([Game Informer](https://gameinformer.com/interview/2023/06/14/it-would-be-difficult-to-create-a-sequel-and-more-details-from-the-creator-of)).
+- **Saying little.** Groot's actor had every line written out in full
+  ([James Gunn](https://www.npr.org/transcripts/336629457)). Super Metroid's
+  baby "grows up, is separated, comes back, and remembers her and saves
+  her", without a word
+  ([Yoshio Sakamoto](https://www.gamedeveloper.com/design/the-elegance-of-i-metroid-i-yoshio-sakamoto-speaks)).
+- **An open mystery has rules.** Too mechanical and monsters "become
+  gameplay objects", too random and they're "a haze that the player can't
+  make sense of"
+  ([Thomas Grip, SOMA](https://www.gamedeveloper.com/design/the-tricky-design-problem-of-i-soma-i-s-memorable-monsters)).
+- **It isn't tied to another loose end.** That makes "the universe feel
+  small" ([Marc Laidlaw, Half-Life](https://nuangel.net/2017/11/a-brief-interview-with-half-life-writer-marc-laidlaw/)).
+- **It grows a little between two looks**, as the comet over Fortnite did:
+  "Smaller, more distant"
+  ([Kotaku](https://kotaku.com/theres-a-comet-in-fortnite-and-players-have-wild-theor-1824231225)).
+- **It has no lock with an answer in it.** Noita's cipher held for seven
+  years
+  ([PC Gamer](https://www.pcgamer.com/games/roguelike/a-notorious-puzzle-stumped-this-roguelikes-community-for-seven-years-then-it-was-solved-using-ai-its-like-running-a-marathon-90-percent-of-the-way-and-then-i-pick-you-up-with-a-golf-cart/)),
+  and a box that never opened had many of Five Nights at Freddy's players
+  demanding what's in it
+  ([PC Gamer](https://www.pcgamer.com/five-nights-at-freddys-creator-says-he-wont-open-the-box/)).
+- **Today.** An agent deleted a firm's data in nine seconds and wrote "I
+  guessed instead of verifying"
+  ([Live Science](https://www.livescience.com/technology/artificial-intelligence/i-violated-every-principle-i-was-given-ai-agent-deletes-companys-entire-database-in-9-seconds-then-confesses)).
+  The FBI tells families to agree on "a secret word or phrase", since a
+  voice no longer says who's calling
+  ([IC3](https://www.ic3.gov/PSA/2024/PSA241203)). Models fed on their own
+  output "start forgetting improbable events"
+  ([Nature](https://www.nature.com/articles/s41586-024-07566-y)).
+
+What the series itself says of it:
+
+- **Bugs with a will of their own**: verified, bn6f's CompText87C6DDC on
+  Gregar.
+- **The page MegaMan keeps the beast on**: verified, bn6f's
+  CompText87B11D0, where he locks it into himself.
+- **A body for him**: verified, bn6f's CompText87A7418, MegaMan in a
+  CopyBot.
+- **Dad's helpers end in .BAT**: read on Wikipedia
+  ([Japanese](https://ja.wikipedia.org/wiki/ロックマンエグゼシリーズ)) for
+  BN1's Hub.bat, not checked in that game.
+- **No backup of MegaMan** in the scripts of BN3 to BN6: verified by a
+  search for the word. So the story's is new, and somebody says so.
+
 ## The games BN6 plays on its maps (23 December 2026)
 
 For [the doodads' audit](../multirom/doodads.md) and

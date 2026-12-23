@@ -1,0 +1,6 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-23T19:36:00Z
+* **Creation**: game/unknown-caller.md, the whole story on one page with the owner's answers of 23 December 2026: the program's name is Unknown, Lan is in the lab only in scenes for now, and the page may stand in the repository.
+* **Update**: game/both-of-them.md (no plan any longer, built: the other MegaMan waits where the last endless run was lost, is brought home whether he got HP or not, lives at Dad's lab and rings, and whoever calls down there after that isn't him), game/base-camp.md (where he waits is told at MegaMan's first deletion in the endless net, not on the night before its Nest, and the evening he gets to the lab), game/progression/structure.md (the last command, the fight he lost and the voice the core kept lead home once the lab has seen him wait, and have other lines after that).
+* **Update**: game/glitch-layer.md (a link to what the layer is to the story), research/sources.md (A story told over many runs).
+* **Update**: world/home/mom.md (a fifth plate), world/home/lans-hp.md (two on the blue pad), engine/emulation/layer.md (flag `0x14FF`, whose face the box shows), voice/README.md (the mark `@V`), devtools/dev-menu.md (`otherhome=`), devtools/scenarios.md (his words in the state), code/director.md and code/tests.md (the new files).

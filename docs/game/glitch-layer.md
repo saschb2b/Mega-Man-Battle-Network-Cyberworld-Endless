@@ -33,7 +33,8 @@ and a reward worth it.
 
 This page is the design, run through the game-design skill and checked
 against [the core loop's review](core-loop.md), with the owner's calls
-at the end.
+at the end. What the layer is to the story, and what nobody ever says
+about it, is [a part of that](unknown-caller.md#what-nobody-knows).
 
 ## The experience
 

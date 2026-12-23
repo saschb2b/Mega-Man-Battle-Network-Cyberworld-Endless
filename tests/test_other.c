@@ -1,0 +1,117 @@
+/* test_other.h. */
+#include "test_other.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "boss_stage.h"
+#include "camp.h"
+#include "cinema.h"
+#include "director_state.h"
+#include "group_arc.h"
+#include "run.h"
+
+static int failures;
+#define CHECK(cond, ...) do { if (!(cond)) { ++failures; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
+
+/* ---- the director's and the profile's part, as the words ask for it ---- */
+
+DirectorState D;
+static struct { bool home, waits, called, turned, heard, saved; } S;
+bool other_voice(void) { return S.home; }
+bool other_waits(void) { return S.waits; }
+bool other_called(void) { return S.called; }
+bool other_turned(void) { return S.turned; }
+bool camp_story_voice(void) { return S.heard; }
+bool rescue_saved(void) { return S.saved; }
+static const char *card;
+void cinema_title(const char *top, const char *name, const char *epithet, SDL_Color accent, int frames, bool arena) {
+	(void)top; (void)name; (void)accent; (void)frames; (void)arena;
+	card = epithet;
+}
+
+/* Whose words they are: his own (@E) at the lab or out there, or the
+ * voice's (@V), never where he is still to be brought home */
+static void whose(const char *what, const char *s, bool voice) {
+	CHECK(voice || !strstr(s, "@V"), "%s: the voice speaks and he isn't home: \"%s\"", what, s);
+}
+
+static void said(void (*talk)(const char *, const char *), const char *what, const char *s) {
+	talk(what, s);
+	whose(what, s, S.home);
+}
+
+/* ---- on a layer ---- */
+
+/* The longest names of a virus and a guardian */
+static const char front[] = "Swordy-N", ground[] = "Champy-DX", host[] = "DiveMan";
+
+static void on_the_layer(void (*talk)(const char *, const char *)) {
+	static const int depths[] = { CYCLE_LAYERS + 1, ECHO_PROMISE, 2 * CYCLE_LAYERS, 2 * CYCLE_LAYERS + 1, 3 * CYCLE_LAYERS + 3 };
+	said(talk, "the core's signal", echo_core_call());
+	for (size_t i = 0; i < sizeof depths / sizeof *depths; ++i) {
+		run.depth = depths[i];
+		for (int signal = ECHO_NONE; signal <= ECHO_GROUND; ++signal)
+			for (int beat = 0; beat < ARC_BEATS; ++beat) {
+				D.echo.signal = (uint8_t)signal;
+				D.beat[0] = 0;
+				const char *played = echo_arrival(beat, front, ground);
+				if (played) said(talk, "played back", played);
+				if (D.beat[0]) said(talk, "as they arrive", D.beat);
+			}
+		said(talk, "he got through", echo_received(front, ground));
+	}
+	said(talk, "he didn't", echo_lost());
+}
+
+static void at_the_loss(void (*talk)(const char *, const char *)) {
+	for (int hp = 0; hp < 1000; hp += 999)
+		for (int named = 0; named < 2; ++named) said(talk, "he calls from the loss", rescue_offer(named ? ground : "", hp));
+	const char *asks = rescue_question(1000, 250);
+	for (const char *line = asks; *line; line += strcspn(line, "\n") + 1) CHECK(strcspn(line, "\n") <= 20, "the question is too wide: \"%s\"", line);
+	D.echo.stranger = S.home;
+	static const int calls[] = { CALL_BREAK, CALL_SEND, CALL_STEP, CALL_RETURN };
+	for (size_t i = 0; i < sizeof calls / sizeof *calls; ++i) said(talk, "what comes of it", rescue_response(calls[i], 250, 375));
+	for (int last = 0; last < 2; ++last)
+		for (int borrowed = 0; borrowed < 2; ++borrowed) said(talk, "DarkMegaMan", ambush_words(last, borrowed ? host : NULL));
+	ambush_title(12);
+	CHECK(card && (strstr(card, "home") != NULL) == S.home, "his card says he's home where he is: \"%s\"", card ? card : "");
+}
+
+/* ---- home, and on the phone ---- */
+
+static void at_home(void (*talk)(const char *, const char *)) {
+	for (int freed = 0; freed < 2; ++freed) {
+		talk("at the exit", other_exit_words(freed));
+		talk("at the gate", other_gate_words(freed, 1000, freed ? 0 : 250));
+	}
+	talk("at the gate, never called", other_gate_words(false, 0, 0));
+	CHECK(!strstr(other_gate_words(false, 0, 0), "HP"), "nobody counts HP that was never asked for");
+	int last = 0;
+	for (int helped = 0; helped < 2; ++helped) {
+		int n = 0;
+		for (const char *words; (words = other_call_words(n, helped)) != NULL; ++n) {
+			talk("on the phone", words);
+			CHECK(strstr(words, "@E"), "a call of his without him: \"%s\"", words);
+		}
+		CHECK(n >= 2 && (!last || n == last), "%d calls, and %d the other way", n, last);
+		last = n;
+	}
+	CHECK(strcmp(other_call_words(0, true), other_call_words(0, false)) && strcmp(other_call_words(1, true), other_call_words(1, false)),
+		"the first two calls go by what MegaMan did");
+}
+
+int test_other(void (*talk)(const char *what, const char *s)) {
+	Run was = run;
+	DirectorState before = D;
+	/* (every state he can be met in: not in the story yet, awaited, home) */
+	for (int k = 0; k < 64; ++k) {
+		S.home = k & 1; S.waits = !S.home && (k & 2); S.called = k & 4; S.turned = k & 8; S.heard = k & 16; S.saved = k & 32;
+		on_the_layer(talk);
+		at_the_loss(talk);
+	}
+	at_home(talk);
+	run = was;
+	D = before;
+	return failures;
+}
