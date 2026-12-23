@@ -1,0 +1,8 @@
+{
+  "feature": "BN5's Liberation Missions",
+  "date": "2026-12-23",
+  "name": "The bonus roulette's icons by their record",
+  "result": "BN5's object 0x23 takes a slot's second byte as its sprite's animation (0x08126CE0): 0 for the shield and the skull, 2 for the heart, the Order Point and the chip. Read as a part of the first animation, those three drew nothing. Played as animations all five show, on the USA and Japanese DS cartridges.",
+  "meaning": "The words under them are parts of one frame, the icons are not. The state names the icon now, and a slot with nothing to show fails its scenario.",
+  "link": "../rom/liberation.md"
+}

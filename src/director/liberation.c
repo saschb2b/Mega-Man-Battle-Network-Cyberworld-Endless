@@ -886,6 +886,8 @@ static void hp_roll(void) {
 
 bool lib_megaman_hp_shown(void) { return LB.step == LIB_STEP_ENEMY || (LB.step == LIB_STEP_BANNER && LB.enemy_banner); }
 
+bool lib_viewing(void) { return viewing && LB.step == LIB_STEP_MOVE; }
+
 void lib_update(void) {
 	if (!LB.on || !D.active || D.town || !on_map()) return;
 	if (LB.step != LIB_STEP_DONE) flag_set(BN6_FLAG_NO_ENCOUNTERS);
@@ -901,7 +903,7 @@ void lib_update(void) {
 	 * in its next frame) */
 	units_show();
 	/* (the L view's camera, and back on MegaMan once L is let go) */
-	if (viewing && LB.step == LIB_STEP_MOVE) lib_camera_nudge(nudge_x, nudge_y);
+	if (lib_viewing()) lib_camera_nudge(nudge_x, nudge_y);
 	else if (LB.step == LIB_STEP_MOVE || LB.step == LIB_STEP_MENU) lib_camera_home();
 }
 
@@ -943,8 +945,11 @@ uint32_t lib_keys(uint32_t keys) {
 	static uint32_t pick_held;
 	pick_held &= keys;
 	keys &= ~pick_held;
-	uint32_t pressed = keys & ~LB.held;
+	uint32_t pressed = keys & ~LB.held, held = keys;
 	LB.held = keys;
+	/* (L is the board's alone: BN6's own word on it stood MegaMan under a chat box) */
+	keys &= ~(uint32_t)KEY_L;
+	viewing = false;
 	/* (a chat box's: its pages, its questions) */
 	if (talk_busy() || emu_read8(BN6_CHATBOX)) return keys;
 	/* his phase: he walks as BN6 walks him, and A beside what he can
@@ -952,7 +957,7 @@ uint32_t lib_keys(uint32_t keys) {
 	if (LB.step == LIB_STEP_MOVE) {
 		/* (L held, BN5's view: the D-pad moves the camera, B faster, and
 		 * MegaMan stands) */
-		viewing = (keys & KEY_L) && lib_look_on();
+		viewing = (held & KEY_L) && lib_look_on();
 		if (viewing) {
 			int s = keys & KEY_B ? BN5_LIB_CAMERA_FAST : BN5_LIB_CAMERA_STEP;
 			nudge_x = (keys & KEY_RIGHT ? s : 0) - (keys & KEY_LEFT ? s : 0);
@@ -981,10 +986,9 @@ uint32_t lib_keys(uint32_t keys) {
 		}
 		return keys;
 	}
-	viewing = false;
 	if (LB.step == LIB_STEP_PICK) {
 		lib_pick_step(pressed);
-		if (LB.step != LIB_STEP_PICK) pick_held = keys;
+		if (LB.step != LIB_STEP_PICK) pick_held = held;
 		return 0;
 	}
 	if (LB.step == LIB_STEP_MENU) menu_keys(pressed);

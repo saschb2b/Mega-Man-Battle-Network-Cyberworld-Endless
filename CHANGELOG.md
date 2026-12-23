@@ -26,6 +26,21 @@ games now fill the ROM slots.
   and two ran into the name. Bass's emblem marks the endless net's Nest and
   ProtoMan a win on threat 10: the two had each other's picture. Thanks to
   Pink5G.
+- **Look around a Liberation board.** Holding L let Lan talk about jacking
+  out and left the camera stuck. It moves the view now, as in BN5, and the
+  two empty panels show BN5's keys and phases again. Thanks to
+  unprimed_hunter.
+- **Liberation with Double Team DS.** Since 0.29.0 the Navis of your Souls
+  stayed away from the third act on. They join you again. HP digits, a few
+  icons and the words after a win are right too, and CosmoMan stands on his
+  board in his own body.
+- **Nebula's colours.** They stayed locked after you deleted a Darkloid on
+  his board. Now they open, and one you beat before counts too.
+- **The BonusPanel's roulette.** The heart, the Order Point and the chip
+  turn up on it now. Their slots were empty.
+- **Whole floors on the move.** A strip of floor could go missing at the
+  right of the screen as the view moved over a Liberation board or a Glitch
+  layer flipped. The floor stays whole now.
 - **Moloko with Blue Moon.** BN4's Moloko never showed up with Blue Moon in
   the BN4 slot. The family is back in the net.
 - **Chips for BN4's Souls.** Some 30 BN6 chips that BN4 has too now count

@@ -1,0 +1,8 @@
+{
+  "feature": "BN5's Liberation Missions",
+  "date": "2026-12-23",
+  "name": "The floor's picture made again as the camera moves right",
+  "result": "The window written again was taken from the scroll registers, a frame behind Gregar's own drawing. Where the last write fell on a step right, the newest column was covered with one gone by: 12 wrong tiles in the L view of seed 5's board, 21 after 3 of 14 flips of a Glitch layer's floor. Taken from Gregar's record at 0x0200BE70 it leaves none, on the USA and the Japanese cartridge.",
+  "meaning": "Work RAM is ahead of the registers by a frame. What is written into the game's own screen maps must go by the game's own record of them.",
+  "link": "../rom/net-maps.md"
+}

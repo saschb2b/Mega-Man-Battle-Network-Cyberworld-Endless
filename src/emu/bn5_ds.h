@@ -45,6 +45,10 @@
 #define BN5_DS_LIB_HUD_MASKS  0x111C14u
 #define BN5_DS_LIB_HUD_DIGITS 0x15DCE00u
 #define BN5_DS_LIB_NAVI_HP    0xF1DB8u
+/* The L view's words (libe_cockpit00.bin), a sprite as Team Colonel's at BN5_LIB_LVIEW_SPRITE but longer, so it
+ * has a place of its own in the view. Its list 0's third object (BN5_DS_LVIEW_BACK) is the key that goes back. */
+#define BN5_DS_VIEW_LVIEW     0x7E6600u
+#define BN5_DS_LVIEW_BACK     2
 #define BN5_DS_SOUL_FACES     0x4A6300u
 #define BN5_DS_SOUL_PALS      0x4A2AC0u
 #define BN5_DS_VIEW_PL00      0x1C9800u

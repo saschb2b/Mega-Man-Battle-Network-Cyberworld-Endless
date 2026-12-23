@@ -3,7 +3,7 @@ type: Design
 title: "The Glitch layer"
 description: "A rare side layer behind a glitching exit pad: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026."
 tags: [game, design, glitch]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T03:46:06Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
 sources:
   - id: owner
     resource: "The owner's brief, given in the project's sessions on 4 November 2026"
@@ -212,7 +212,8 @@ floor as it stands (`netmap_look`: the areas that draw the run's this
 run, BN5's among them where its ROM is there, the layer's own props left
 out, two looks on the 3DS and PSP), and a flip writes a look's tile sets and colours
 into VRAM and the palette buffer in one director step and its tile map
-into BN6's buffer and the screen maps in the next (`glitch_look.c`): the
+into BN6's buffer and the screen maps in the next (`glitch_look.c`,
+`src/map/screen_maps.c`): the
 frame between, one area's tile map read with the other's tiles, is the
 corruption a GBA really shows, kept as the flip's edge. The way back
 writes what the look covered, read before it came. Sprites, MegaMan, the

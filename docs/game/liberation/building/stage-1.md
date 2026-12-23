@@ -3,7 +3,7 @@ type: Feature
 title: "Stage 1, as built"
 description: "Stage 1 as built: the dark layer behind an act's fork (`run_dark_area`), its board made from the seed (`liberation_board.c`), the phases' course, fences, BN5's look, camera and music, and `run.lib` across a CONTINUE."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:25:50Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:51:00Z }
 ---
 
 # Stage 1, as built (23 October 2026)
@@ -167,7 +167,10 @@ frames, then three frames down and up, 216 frames round; the DarkHoles'
 back. BN6 reads the tile map in place and builds each BG's
 screen map in IWRAM, copied to VRAM every frame (`src/emu/bn6_map.h`): a
 look goes into the map's layer 1, and BG2's screen map is made from it for
-the picture a while after the looks change (the map's layer 1 and BG2
+the picture a while after the looks change (`src/map/screen_maps.c`, round
+the tile [BN6 last drew it round](../../../rom/net-maps.md): a window taken
+from the scroll was a tile behind, and left a strip of the wrong floor at
+the right of a moving picture; the map's layer 1 and BG2
 cleared first, as BN5's BG2 holds the looks alone; again after a battle,
 whose return loads the tile map afresh). A panel freed blinks as BN5's
 do (traced): its old look while the board fades back in (27 frames), then
@@ -190,7 +193,8 @@ and red every 16 frames) no longer runs there. BN5's own pieces are drawn over i
 gauge at the top right (its six OBJs, the frame's tiles from its pieces,
 the bar masked by the count as BN5 masks it, filling from the right),
 the L view while L is held ("PHASE" and "TRGT PHASE" with their numbers,
-without BN5's corner arrows: BN6's camera stays on MegaMan), the command
+BN5's arrows and cross, the D-pad moving the camera: [The board's words
+and banners](words-and-banners.md)), the command
 window in BN5's frame on BG0's place with its cursor (its words in BN6's
 menu font, white, a command not to be taken in the paler colour of
 BN5's letters' edges), "LIBERATE SUCCESS!" or "1 TURN LIBERATE!" squashed in and out

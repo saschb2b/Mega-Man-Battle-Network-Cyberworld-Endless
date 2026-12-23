@@ -14,9 +14,10 @@
  * Undernet (a run reached the endless net's Undernet act: the best dive
  * past layer 12), Gregar (the Cybeast's fall at the endless Nest), ProtoMan
  * (Chaud's second clearance: his netbattle won), Nebula (one of BN5's
- * Darkloids deleted, rivals.sav), Hazard (a win on the top threat rung,
- * the title's disc). The tournament has no record before this; its final
- * won grants Tournament at the moment (looks_milestone). Cheap, and
+ * Darkloids deleted: his version in Profile.lab_navi_versions, or a win over
+ * DarkMegaMan in rivals.sav), Hazard (a win on the top threat rung, the
+ * title's disc). The tournament has no record before this; its final won
+ * grants Tournament at the moment (looks_milestone). Cheap, and
  * called every frame on the map: a record made is a palette at once, and a
  * profile from before palettes gets its own at its next start. The
  * palettes new here, a bit each (1 << LookPalette). */
