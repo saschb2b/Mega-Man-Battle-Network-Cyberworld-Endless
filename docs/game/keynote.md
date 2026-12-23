@@ -100,7 +100,10 @@ own. The screen over the stage is 128 by 56 pixels of the map itself, so
 whoever stands before it is before it.
 
 Sixteen people is all BN6 keeps on a map, and all of them have a part: Dad,
-MegaMan and the Mettaur on the stage, thirteen in the benches. The crowd
+MegaMan and the Mettaur on the stage, thirteen in the benches. They are
+dressed by BN6's own [sprite command](../rom/scripts-and-shops.md), since
+Dad's figure has a colleague's head in it as well, over his own until that
+is hidden. The crowd
 has moods (`src/director/keynote_crowd.c`): it cheers, dances to the
 song, starts, looks back at Wily, leaves and returns, each in their own
 time and the same way every time. The applause is noise made as it is
@@ -140,9 +143,9 @@ By scenarios on the host build with BN6's ROM alone
 (`tests/scenarios/keynote.py`): NEW GAME from the title to the end of
 the show, a run saved before there was a mail, three starts without
 watching, a second run, a quit and a soft reset in the hall, a Jukebox
-song on the layer, each with the run compared before and after, and the
-letter closed in the Net Square (that one with BN4's and BN5's ROMs too,
-as every visit there). The ROM copy's and the RAM's hashes were the same
+song on the layer, each with the run compared before and after, and with
+the other games' ROMs a layer's song of Double Team DS and the letter
+closed in the Net Square. The ROM copy's and the RAM's hashes were the same
 before and after from Lan's room, from Lan's HP and from a layer
 (`CYBERWORLD_EMU_DEBUG`). By eye on whole 240 by 160 frames of every
 scene.

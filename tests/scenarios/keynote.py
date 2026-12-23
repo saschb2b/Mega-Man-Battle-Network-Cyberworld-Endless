@@ -114,4 +114,11 @@ MANY = {
             ('until', 'keynote~3 ', 900), ('do', 'wait 60'), ('expect', 'runmusic!~plays')] + SKIPPED + [
             ('same', NET), ('until', 'runmusic=bn6:13 plays', 120), SEEN,
         ]),
+    'over-a-ds-song': dict(
+        GUARDS="A layer's song of Double Team DS, on the DS's own driver: gone while the keynote plays, on again after it.",
+        START=LAYER + ' --net-biome x0', NEEDS=('bn5',),
+        STEPS=OLD_SAVE[:3] + [
+            ('expect', 'dsmusic~13 plays'), ('keep', NET), ('do', 'keynote start'), ('until', 'keynote~3 ', 900), ('do', 'wait 60'),
+            ('expect', 'dsmusic=none')] + SKIPPED[1:] + [('until', 'dsmusic~13 plays', 120), ('same', NET),
+        ]),
 }
