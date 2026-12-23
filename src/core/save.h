@@ -307,6 +307,7 @@ typedef struct {
 	uint8_t story_now, story_count;    /* ... the one begun and not over, and the count on its wall */
 	uint8_t other_home, other_calls;   /* the other MegaMan (other_mega.h): how he came home, how often he has rung since, */
 	uint16_t other_rang, other_dark, other_left, other_sent;   /* ... last in which run; whether MegaMan fell to him; MegaMan's HP as he called, how much he sent */
+	uint32_t story_more;               /* what else of the story has been, a bit each (camp.h's enum CampNote) */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
@@ -322,7 +323,6 @@ enum { FEAT_HEAT_GUARDIAN = 0x20 /* a guardian deleted in HeatCross: Ember */,
 	FEAT_THIN_GROUND = 0x40 /* a battle won with three enemy panels or fewer standing: Breaker */ };
 #define RUN_OPEN 0xA5
 enum { BEAST_OPEN = 1, BEAST_TAUGHT = 2, BEAST_OLD_TOLD = 4 /* (unused since the guest core left runs) */ };
-
 enum { MARK_SERVER = 1, MARK_WARP = 2, MARK_GATE = 4, MARK_NAVI_GATE = 8, MARK_VAULT = 16, MARK_COUNTS = 32 /* the Mystery Data counters */ };
 
 extern Profile profile;

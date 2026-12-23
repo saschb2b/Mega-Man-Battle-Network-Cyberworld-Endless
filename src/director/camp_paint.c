@@ -39,9 +39,11 @@ int camp_breath(int t) { t &= 127; return camp_ease(t < 64 ? t : 128 - t, 64); }
  * Navi's has; filled from the left as the count runs. As the count is
  * full each block turns into its letter. */
 enum { BLOCK_W = 9, BLOCK_H = 12, BLOCK_Y = 7 };
+int camp_count_shown(void) { return camp.count + (camp.twitch > 0); }
+
 static void count(void) {
 	const char *name = camp_word(READ_NAME), *end = camp_word(READ_ENDING);
-	int wide = CAMP_BLOCKS * (BLOCK_W + 1) + 1 + look_title_width(end), x = (W - wide) / 2, full = CAMP_BLOCKS * BLOCK_W * camp.count / 100;
+	int percent = camp_count_shown(), wide = CAMP_BLOCKS * (BLOCK_W + 1) + 1 + look_title_width(end), x = (W - wide) / 2, full = CAMP_BLOCKS * BLOCK_W * percent / 100;
 	for (int k = 0; k < CAMP_BLOCKS; ++k, full -= BLOCK_W) {
 		int bx = x + k * (BLOCK_W + 1), w = full > BLOCK_W ? BLOCK_W : full;
 		box(bx, BLOCK_Y, BLOCK_W, BLOCK_H, NET_IN);
@@ -54,7 +56,7 @@ static void count(void) {
 	}
 	look_title(x + CAMP_BLOCKS * (BLOCK_W + 1) + 1, BLOCK_Y + 3, end, COPY);
 	char number[8];
-	snprintf(number, sizeof number, "%d%%", camp.count);
+	snprintf(number, sizeof number, "%d%%", percent);
 	text_draw(W / 2, BLOCK_Y + BLOCK_H + 6, number, camp.halted ? SAFE : NET, TEXT_CENTER);
 	if (camp.halted) box(x, BLOCK_Y + BLOCK_H + 2, wide, 1, SAFE);
 }
@@ -153,8 +155,7 @@ static void signals(void) {
 		bool gone = camp.wall_t > SIGNAL_CUT;
 		whose(4, gone ? COPY : NET);
 		trace(25, t, 0, W + SIGNAL_CUT, gone ? COPY : SAFE);
-		const char *lost = camp_word(READ_LOST);
-		if (camp.wall_t > SIGNAL_CUT + 30) look_caps(W - 4 - look_caps_width(lost), 32, lost, COPY, NONE);
+		if (camp.wall_t > SIGNAL_CUT + 30) look_caps(4, 32, camp_word(READ_LOST), COPY, NONE);
 	} else if (camp.wall == WALL_BACK) {
 		whose(4, NET);
 		trace(25, t, W + SIGNAL_BACK, LONG, SAFE);
@@ -167,6 +168,50 @@ static void signals(void) {
 	}
 }
 
+/* ---- and where the second area stood ---- */
+
+/* A spot, from the first way home on, over whatever else the glass shows:
+ * grey, and no edge to it. It has a beat, it never moves, and it's bigger
+ * when one looks again: by a scene told, and by MegaMan's first deletion
+ * twice as much. The glass has a word for each of its lights, and none for
+ * this one (docs/game/unknown-caller.md, What nobody knows). */
+enum { SPOT_X = 84, SPOT_Y = 31, SPOT_AFTER = 190, SPOT_COMES = 160 };
+enum { SPOT_FIRST = 40, SPOT_BY = 8, SPOT_MOST = 128 };   /* (how far it reaches, in 16ths of a pixel) */
+
+/* How much of it there is, 0-256, and how far it reaches */
+static int spot_here(void) {
+	bool gone = camp_story_told(CAMP_FIRST_HOME);
+	if (camp.scene == CAMP_OPENING || (camp.scene == CAMP_FELL && !gone)) return 0;
+	if (camp.scene != CAMP_FIRST_HOME || camp.wall >= WALL_COUNT) return 256;
+	return camp.wall == WALL_GONE ? camp_ease(camp.wall_t - SPOT_AFTER, SPOT_COMES) : 0;
+}
+
+static int spot_reach(void) {
+	int seen = 2 * (camp_story_told(CAMP_FELL) || (camp.scene == CAMP_FELL && camp.wall == WALL_COUNT));
+	for (int scene = CAMP_FIRST_HOME; scene <= CAMP_HE_IS_HOME; ++scene) seen += scene != CAMP_FELL && camp_story_told(scene);
+	int reach = SPOT_FIRST + SPOT_BY * seen;
+	return reach < SPOT_MOST ? reach : SPOT_MOST;
+}
+
+static void spot(uint32_t *to) {
+	static const int grey[3] = { 104, 108, 116 };
+	int here = spot_here(), reach = spot_reach(), all = reach * reach, far = (reach + 15) / 16;
+	if (!here) return;
+	here = here * (120 + camp_breath(camp.time) * 90 / 256) / 256;
+	for (int y = -far; y <= far; ++y) for (int x = -far; x <= far; ++x) {
+		int k = (all - 256 * (x * x + y * y)) * 256 / all;
+		if (k <= 0) continue;
+		k = k * k / 256 * here / 256;
+		uint32_t *p = &to[(SPOT_Y + y) * W + SPOT_X + x], out = 0xFF;
+		for (int shift = 24; shift; shift -= 8) {
+			int c = (int)(*p >> shift & 0xFF);
+			out |= (uint32_t)(c + (grey[3 - shift / 8] - c) * k / 256) << shift;
+		}
+		*p = out;
+	}
+}
+_Static_assert(SPOT_X + SPOT_MOST / 16 < W && SPOT_Y + SPOT_MOST / 16 < H, "The spot reaches off the glass");
+
 void camp_paint_field(int w, int h) {
 	box(0, 0, w, h, FIELD);
 	for (int u = 9; u < w; u += 10) box(u, 0, 1, h, GRID);
@@ -178,13 +223,14 @@ void camp_paint_field(int w, int h) {
 
 void camp_paint(uint32_t *to) {
 	camp_paint_field(W, H);
-	if (camp.wall < WALL_COUNT) { camp_screen_paint(to); return; }
 	switch (camp.wall) {
 	case WALL_COUNT: case WALL_NAME: count(); break;
 	case WALL_DEPTH: depth(); break;
 	case WALL_MOVES: moves(); break;
 	case WALL_WAITS: waits(); break;
 	case WALL_NOBODY: nobody(); break;
-	default: signals(); break;
+	case WALL_SIGNAL: case WALL_BACK: case WALL_BOTH: case WALL_SAFE: signals(); break;
+	default: camp_screen_paint(to); break;
 	}
+	spot(to);
 }

@@ -43,6 +43,7 @@ enum CampOp {
 	CB_CLOSE,   /* 1: ... and it alone, from right before it; 0 */
 	CB_SPEAKS,  /* which of the two faces on it does, a bit each */
 	CB_COUNT,   /* percent, frames: the count runs up to it (CAMP_JUMP: what a deletion brings it to) */
+	CB_TWITCH,  /* frames: ... it's one more, and then it is not */
 	CB_HALT,    /* 1: the count stands still, and says so; 0 */
 	CB_ALARM,   /* 0-256, at once: the red in the room's light, else reached slowly */
 	CB_CUT,     /* 0-256, frames: how much of the lab's power is gone */
@@ -59,10 +60,11 @@ enum CampOp {
 	CB_RUNS_ON, /* the best layer on them runs on, and all but it goes dark */
 	CB_SHOT,    /* what fills the picture from here (enum CampShot), the frames it stands: goes on beside the next */
 	CB_SHOWN,   /* held until it has stood them */
-	CB_HOME,    /* from the lab to Lan's room, under black, him asleep in it. A part of its own: START in the lab leads here */
+	CB_HOME,    /* from the lab to Lan's room, under black, him asleep in it; 1 a part of its own: START in the lab leads here */
 	CB_LAN,     /* what he does there (enum CampLan) */
 	CB_RING,    /* his PET (enum CampPet) */
-	CB_DAWN,    /* 0-256, frames: from the night to the morning */
+	CB_DAWN,    /* 0-256, frames: from the night to the morning (CAMP_NOW: as it is at the run's hour) */
+	CB_UNTOLD,  /* scene: the rest is that one's too, and left out where it has been told */
 };
 typedef struct { uint8_t op; int16_t a, b, c; } CampBeat;
 
@@ -132,7 +134,10 @@ enum CampLan {
 	LAN_NODS,     /* ... and is asleep again, sitting */
 	LAN_JUMPS,    /* out of the bed, */
 	LAN_LISTENS,  /* ... and stands there with his PET */
-	LAN_HERE      /* puts it away: the game's own Lan, at the same place */
+	LAN_HERE,     /* puts it away: the game's own Lan, at the same place */
+	LAN_AT_PC,    /* before his PC, the PET in both hands */
+	LAN_AT_WINDOW,  /* his back to us */
+	LAN_LOOKS_ROUND /* ... and from there to his PET, on the headboard */
 };
 enum { LAN_JUMP = 26, LAN_PUT = 12 };   /* the frames of it, and until the game's own is there */
 enum CampPet { PET_DARK, PET_RINGS, PET_ON };
@@ -169,6 +174,7 @@ typedef struct {
 	int speaks;               /* the faces on it that do */
 	int count, count_from, count_to, count_t, count_len;
 	bool halted;
+	int twitch;               /* the count's one more, frames left */
 	int alarm, alarm_to;
 	CampRamp cut, city;       /* the power gone, the lab's and the city's: 0 none of it to 256 */
 	int shake, shake_len, shake_by;   /* the ground shaking: the frames left of them all, and how far at first */
@@ -185,10 +191,10 @@ typedef struct {
 	bool white;               /* the scene ended in white, not in black */
 	int lan, lan_t;           /* Lan in his room, and the frames of it */
 	int pet, pet_t, pet_glow; /* his PET, its frames and its light, 0-256 */
-	int dawn, dawn_from, dawn_to, dawn_t, dawn_len;   /* 0 the night to 256 the morning */
+	CampRamp dawn;            /* 0 the night to 256 the morning */
 	bool past;                /* told as that night looked back on: it leads to today */
 	bool brief;               /* ... and left with START: after the run's card, its end */
-	bool morning;             /* the scene over, its morning still in Lan's house and the town */
+	bool morning;             /* the opening over, its morning still in Lan's house and the town */
 	bool gone;                /* the scene over, and the game has left its place since */
 	int copy_t, copy_len, copy_face;   /* he forms: his frames, and the frames it takes, 0 none of him yet */
 	int hint;                 /* START's hint, frames left */
@@ -272,8 +278,10 @@ enum { CAMP_ROOM_U = 152, CAMP_ROOM_V = 128 };
 enum { CAMP_BESIDE_X = 4, CAMP_BESIDE_Y = 22, CAMP_BESIDE_FACE = 5 };
 
 /* What the display shows, painted flat, its glass's size, RGBA8888
- * (camp_paint.c); and its field, which all of it is painted on. */
+ * (camp_paint.c), the count as it stands there, and its field, which all of
+ * it is painted on. */
 void camp_paint(uint32_t *to);
+int camp_count_shown(void);
 void camp_paint_field(int w, int h);
 /* 0 to 256 and back every 128 frames, slow at both ends */
 int camp_breath(int t);

@@ -77,7 +77,9 @@ by turns. On her mind is the guardian who fell ("That's nice! Did you
 eat?"), the last run, or her husband's speech, and before any of them what
 [the base camp's story](../../game/base-camp.md#what-is-heard-at-home) let
 her hear: Lan shouted out of bed, a call in the evening, a dinner nobody
-came to. Each chore has two lines,
+came to. After all of them comes one small thing she wonders about: a letter
+that went to their old house, or the plant Lan waters every hour because she
+never said when to stop. Each chore has two lines,
 and which comes first goes by the dives so far. In December there is a cake
 in the oven. She never knows more than a mother at home would: a name, that
 he was on the news, that her umbrella is gone. The owner took the picture

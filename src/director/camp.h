@@ -18,7 +18,7 @@ enum CampScene {
 	CAMP_NONE,
 	CAMP_OPENING,      /* before the first dive: the copy, the old files, and Lan called out of bed */
 	CAMP_FIRST_HOME,   /* an act won: one of the two areas goes dark */
-	CAMP_LATE,         /* the evening: Dad alone with it */
+	CAMP_LATE,         /* the evening: Dad alone with it, and Lan at his window */
 	CAMP_LAST_NIGHT,   /* the night before the Nest */
 	CAMP_FELL,         /* MegaMan's first deletion: the backup */
 	CAMP_ENDING,       /* the short net won: the count reaches the end */
@@ -27,6 +27,7 @@ enum CampScene {
 	CAMP_CALLING,      /* MegaMan deleted there: the other one waits where he fell */
 	CAMP_FOR_FRIEND,   /* before each friend's job, FRIEND_COUNT of them (friends.h) */
 	CAMP_HE_IS_HOME = CAMP_FOR_FRIEND + 5,   /* the other MegaMan brought home (other_mega.h) */
+	CAMP_WINDOW,       /* Lan at his window, the end of the evening's: alone for whoever had it before that was there */
 	CAMP_SCENES
 };
 
@@ -74,6 +75,20 @@ void camp_story_called(int call);
 bool camp_story_home(void);
 /* ... one was, at this visit */
 bool camp_story_visited(void);
+/* What else of the story the profile keeps, a bit each of its story_more:
+ * a number once given keeps its thing. Whether it has been, and that it has
+ * now, in a run that tells the story. */
+enum CampNote {
+	NOTE_GIFT,      /* the first layer's Mr.Prog had a gift for MegaMan, */
+	NOTE_PATCHED,   /* ... and one down there patched him up */
+	NOTE_THANKED,   /* Lan has thanked his dad for one of them (home_calls.c) */
+	NOTE_FILED      /* and the Archiver knows of no gift he sent */
+};
+bool camp_story_noted(int note);
+void camp_story_note(int note);
+/* MegaMan leaves the layer he stands on for a deeper one, its objects and
+ * flags as he leaves it: what he met there is noted. */
+void camp_story_left(void);
 /* Lan has promised the other MegaMan to come and get him (echo_words.c,
  * the endless net's layer 22): the profile keeps it, for what comes of it
  * (docs/game/both-of-them.md). The first time home after that MegaMan asks

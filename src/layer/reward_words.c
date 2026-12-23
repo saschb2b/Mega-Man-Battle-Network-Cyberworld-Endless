@@ -366,9 +366,11 @@ int ta_gift(TextArchive *t, const ScriptsGift *g, const ScriptsGift *again) {
 	/* (the extras first, then the pick: given just before the options,
 	 * a head start's two HPMemory read as the first option given twice) */
 	bool extras = g->head_start || g->comfort;
-	if (g->brief) ta_pages(t, extras ? "YOU'RE BACK,MEGAMAN!" : "YOU'RE BACK,MEGAMAN!|PICK YOUR GIFT!",
+	/* (who sent him is said on every dive, word for word: a call home asks
+	 * after it, docs/game/unknown-caller.md) */
+	if (g->brief) ta_pages(t, extras ? "YOU'RE BACK,MEGAMAN!\nDR.HIKARI SENT ME!" : "YOU'RE BACK,MEGAMAN!\nDR.HIKARI SENT ME!|PICK YOUR GIFT!",
 		FACE_PROG, &first);
-	else ta_pages(t, "HELLO,MEGAMAN!|I'M DR.HIKARI'S DIVE SUPPORT PROGRAM!|SO HERE'S A GIFT!", FACE_PROG, &first);
+	else ta_pages(t, "HELLO,MEGAMAN!|DR.HIKARI SENT ME!|SO HERE'S A GIFT!", FACE_PROG, &first);
 	if (g->head_start) {
 		/* the head-start helper (docs/game/meta/) */
 		ta_page(t, FACE_PROG, "FIRST,A HEAD START!\nTAKE THESE!", false);

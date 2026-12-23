@@ -103,15 +103,15 @@ the first ring.
 
 ## The count
 
-Once an act is won the Net stops being copied and the wall shows a
-number with seven blank letters over it. It's how much of MegaMan the
-Net has. He takes it down there himself, a dive at a time.
+Once an act is won the Net lets go of the second area. The wall shows a
+number then, with seven blank letters over it. It's how much of MegaMan
+the Net has. He takes it down there himself, a dive at a time.
 
 | Seen | On the wall |
 | --- | --- |
 | The first way home | 12% |
 | The evening | 58%, and 61% while Dad stands there |
-| The night before the Nest | 97% |
+| The night before the Nest | 97%. Each time the backup has been tried it's 98 for half a second. Only Dad is looking |
 | A deletion | It jumps: past the last number seen, short of the next. The Net keeps what he had on him |
 | The Nest fallen | 99%, and it stops |
 | Everybody gone home | 100%. **MEGAMAN** |
@@ -124,10 +124,11 @@ after an act, after its end. Nothing of a dive waits for one.
 | Scene | When | What is seen |
 | --- | --- | --- |
 | **The opening** | Before a profile's first dive | The second area, the second Navi, the blackout, the files. Then six in the morning in Lan's room: dark, him in bed, MegaMan shouting from the PET. He's up with "I'M UP!!" and nods off sitting. The sun comes in as Dad says he needs the two of them |
-| **One again** | The first act won | The second area goes out, and the man's Navi is home. Just one of him? Just one! "That's my boys." Then the count, and a call to Chaud that Lan isn't to hear about |
-| **The evening** | Home after act 2 | Dad alone in his corner, sent home twice. He calls home. He'll be late again, and they're both fine. Then he looks at the wall, and calls Mayl |
-| **The night before the Nest** | Home after act 3 | The backup checked for the third time. "What happens at a hundred?" "...Lan'll be there first." Then he [goes home](#what-is-heard-at-home) for dinner |
-| **The signal** | MegaMan's first deletion, before the run's summary | The other end of Game Over: NO SIGNAL, the backup, "He's home! He's safe!", and the count that moved when he fell |
+| **One again** | The first act won | The second area goes out, and the man's Navi is home. Just one of him? Just one! "That's my boys." He says nobody was in there. "...Which one says that?" Then the count, and a call to Chaud that Lan isn't to hear about |
+| **The evening** | Home after act 2 | Dad alone in his corner, sent home twice. He calls home. He'll be late again, and they're both fine. Then he looks at the wall, and calls Mayl. The scene ends at home, where Lan stands [at his window](#at-the-window) |
+| **At the window** | Another evening, for whoever had the last one before it ended there | The window alone |
+| **The night before the Nest** | Home after act 3 | The backup checked for the third time, and the number that stirs. "What happens at a hundred?" "...Lan'll be there first." Then he [goes home](#what-is-heard-at-home) for dinner |
+| **The signal** | MegaMan's first deletion, before the run's summary | The other end of Game Over: NO SIGNAL, and a backup nobody has ever used. Lan with a dark PET in both hands. "...MegaMan?" It lights up. Then the lab again, and the count that moved when he fell |
 | **The short net's end** | Every short net won | [Below](#the-short-nets-end) |
 | **Two signals** | The endless net, an act won | Two of one name on the wall. "Shouldn't you tell them?" |
 | **The second one moves** | The endless net from layer 10 | It isn't running away. "He's looking for someone." |
@@ -143,13 +144,72 @@ light still in his room and the town until he first comes home. Dad's
 old call isn't said on top of it.
 
 Outside they talk about the night. The plaza's Mr.Prog was switched off
-and wants to know what he missed, an old lady has never seen so many
-stars, and there's a plate of pancakes left for Dad. He'll be home for
-dinner, MegaMan says at the front door.
+and wants to know what he missed, and there's a plate of pancakes left
+for Dad. He'll be home for dinner, MegaMan says at the front door. An old
+lady has never seen so many stars. She goes on about them all through the
+first run.
 
 A few minutes later MegaMan has [SciLab's mail](keynote.md) for him, with
 Dad in a good mood on a stage. It's from last week, he says, so the show
-was before all this. No news rings during a scene.
+was before all this. SciLab still had their old address. No news rings
+during a scene.
+
+## At the window
+
+Lan makes a joke of it every time his father doesn't come home. This is
+the one time we see him wait.
+
+> **MegaMan** · Bed,Lan. Dad's going to be late.
+>
+> **Lan** · I'm not waiting for him!
+>
+> **MegaMan** · ...You're at the window.
+>
+> **Lan** · ...It's a nice window.
+
+It's his own room, dark but for the PET on the headboard and the city in
+the panes, and he has his back to us. It says nothing about the Net.
+Two of the people in this story have told a small lie that day, and both
+of them out of love.
+
+## The Mr.Prog on layer 1
+
+"DR.HIKARI SENT ME!" says the one with [the gift](meta/design.md), on
+every dive now, word for word. A page before, Dad was told that the Net
+copies whoever they send. So Lan thanks him for it, once, on his way from
+his HP into the next act.
+
+> **Lan** · Thanks for the Mr.Prog,Dad!
+>
+> **Dr. Hikari** · The Archiver? Sure!
+>
+> **Lan** · No,the one with the GIFT! On layer 1!
+>
+> **Dr. Hikari** · ......
+>
+> **Dr. Hikari** · ...You're welcome.
+
+Whoever took no gift down there thanks him for the one who patched them
+up. Asked after that, [the Archiver](meta/archive.md) says something of
+his own before he opens his file: nobody has ever come for one of his
+chips, and not one is missing.
+
+## What nobody mentions
+
+Two things are only ever seen.
+
+- **The light on the pad.** MegaMan steps on an exit and is gone. As the
+  picture goes dark a small yellow light comes in from the side and stops
+  on the empty pad. It waits there a moment, then drops after him. It's
+  drawn over the dark the next layer is made in, so it costs the dive no
+  time (`src/director/leave_light.c`).
+- **The spot on the wall.** It's grey, and it stands where the second
+  area went out. It's there in every scene at the lab after that, a
+  little bigger each time.
+
+[The whole story](unknown-caller.md) has what the first one is. Nobody
+knows what the second one is, that page says as much, and no code or
+document says more.
 
 ## What is heard at home
 
@@ -162,6 +222,8 @@ he does tell her is how many of them are [coming for dinner](both-of-them.md#a-f
 | The opening | "I heard you're up,Lan." "...You heard that?" "The whole street heard that." |
 | The evening, once he has rung her | "Your father called. He says you're fine." "We ARE fine,Mom!" "Then why did he call?" |
 | The short net's end | "Your father's dinner is still on the table." "He said to start without him." "It's breakfast time,Lan." |
+| Any day | "Another letter went to our old house." "Who still writes there?" "Your father." |
+| Any other day | "Lan? Did you water my plant?" "Yeah! Every hour!" "...Every hour." "You never said when to stop!" |
 
 He's told to go home at four that first morning and again in the evening,
 and says five more minutes each time. The night before the Nest nobody
@@ -321,14 +383,15 @@ the endless net and the friends are in `camp_endless.c`, and `camp_words.c`
 has every word. `--dev story=N` rehearses scene N as a run
 begins and leaves the profile alone, `story=99` tells a headless run the
 story as one of the title's gets it, `storytold=BITS` says what it has
-been told. The [state's words](../devtools/scenarios.md#the-screens-lines)
+been told and `storynoted=BITS` what else has been (`enum CampNote`). The [state's words](../devtools/scenarios.md#the-screens-lines)
 name the scene, its beat, its place and the line in the box.
 
 `tests/scenarios/base_camp.py` plays the opening told, skipped, quit and
-looked back on, the homecomings, the dinner, a friend's scene that waits
-for the next visit, the promise, the deletion, and the ending won once,
-twice, by a veteran, skipped and quit. `tests/test_core.c` checks that
-every line fits its box.
+looked back on, the homecomings, the window alone, the call about the
+gift, the dinner, a friend's scene that waits for the next visit, the
+promise, the deletion, and the ending won once, twice, by a veteran,
+skipped and quit. `tests/test_core.c` checks that every line fits its
+box.
 
 Measured on 23 December 2026 on the development laptop, each scene filmed
 from its first frame to its last:

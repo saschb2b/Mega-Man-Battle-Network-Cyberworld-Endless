@@ -31,10 +31,17 @@ bool leave_homeward(void);
 void leave_unwatched(bool on);
 /* No layer waits to be made any more: one was, or the game is left. */
 void leave_forget(void);
+/* The small light that comes to a layer's exit pad as he is gone
+ * (leave_light.c, drawn by director.h's director_draw_leave_light): it sets
+ * out with a way out by the pad (`on`), or there is none; its frame, each of
+ * the director's; and whether it is on its way, there, or dropping after him. */
+void leave_light(bool on);
+void leave_light_frame(void);
+const char *leave_light_is(void);
 /* For a state: `leaving` fade (the warp under way, the next layer not made
  * yet), home (the same, the way leading home), made (on his way into it) or
  * no; `fade` how much of the picture BN6's fade has taken, 100% its black
- * or its white alone */
+ * or its white alone; `padlight` none, comes, there or drops */
 void leave_describe(FILE *f);
 
 #endif

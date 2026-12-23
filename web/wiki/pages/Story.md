@@ -25,7 +25,7 @@ The **story** of Cyberworld Endless is told in short scenes before, between and 
 | The signal | MegaMan's first [[Deletion|deletion]], before the run's summary |
 | The short net's end | Every short net won |
 | Four more | The [[Endless_Net|endless net]]: after an act, from layer 10 on, MegaMan's first deletion there, and a way home after that |
-| Calls | [[Lan's_HP]], one a run once the last of those has been seen, seven in all |
+| Calls | [[Lan's_HP]]: one on the way back to the Net, once you've been to the first layer. Then one a run after the last of those scenes, seven more |
 | A friend's job | Home, before one of [[Lan's_friends|Lan's friends]] is asked for the first time |
 
 A scene at home plays once MegaMan has said his words in [[Lan's_HP]], one a visit at most. The short net's end has the run's results in the middle of it, and what it opens is the endless net.

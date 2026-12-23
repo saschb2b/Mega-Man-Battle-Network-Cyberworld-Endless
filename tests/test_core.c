@@ -83,6 +83,7 @@
 #include "glitch_words.h"
 #include "super_boss.h"
 #include "home_words.h"
+#include "call_words.h"
 #include "camp.h"
 #include "camp_words.h"
 #include "xpeople.h"
@@ -2508,9 +2509,10 @@ static void test_home_words(void) {
 static void check_breath(const char *what, const char *s) {
 	check_talk(what, s);
 	int words = 0, most = 0;
-	for (const char *p = s; *p; ++p) {
+	char before = ' ';   /* (a box can begin without a mark: its first word is one) */
+	for (const char *p = s; *p; before = *p++) {
 		if (*p == '|' || *p == '@') words = 0;
-		else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)p[-1]) && p[-1] != '\'' && p[-1] != '@' && ++words > most) most = words;
+		else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)before) && before != '\'' && before != '@' && ++words > most) most = words;
 		CHECK(*p != ',' || p[1] != ' ', "%s: BN6 has no space after a comma: \"%s\"", what, s);
 	}
 	CHECK(most <= 12, "%s: %d words in one breath: \"%s\"", what, most, s);
@@ -2544,8 +2546,10 @@ static void test_layer_flags(void) {
 static void test_camp_words(void) {
 	Run was = run;
 	uint8_t heard = profile.heard;
-	for (int k = 0; k < 8; ++k) {
+	uint32_t runs = profile.runs;
+	for (int k = 0; k < 16; ++k) {
 		run.mode = k & 1 ? RUN_ENDLESS : RUN_SHORT;
+		profile.runs = k & 8 ? 5 : 0;   /* (the backup has been run before, or never) */
 		run.extras_off = (uint16_t)((k & 1 ? (unsigned)SEASON_DECEMBER : 0u) << RUN_SEASON_SHIFT);
 		profile.heard = k & 2 ? HEARD_CHAUD : 0;
 		scenes_told = k & 4;
@@ -2559,8 +2563,12 @@ static void test_camp_words(void) {
 	}
 	for (int i = 0; i < CAMP_READS; ++i) CHECK(camp_word(i)[0], "the lab's screens: word %d is there", i);
 	for (int i = 0; i < CAMP_FILES; ++i) CHECK(camp_file(i)[0], "the closed files: name %d is there", i);
+	/* (between two dives: Lan's call about the gift, and the Archiver, who sent none) */
+	for (int gift = 0; gift < 2; ++gift) check_breath("the call about the gift", call_thanks_words(gift));
+	check_breath("the Archiver, asked about it", home_filed_words);
 	run = was;
 	profile.heard = heard;
+	profile.runs = runs;
 	scenes_told = false;
 }
 

@@ -62,6 +62,12 @@ gives it back ([The engine's own sound](engine-sound.md), The game's music
 under the engine's screens). Where making the last one took 300 ms or more
 the black says "Building the next layer...".
 
+In the runs that tell [the story](../../game/base-camp.md#what-nobody-mentions)
+a small light comes to the empty pad during the fade, stands on it in the
+black while the next layer is made, and drops out of the picture before the
+next one comes up. It's drawn over the game's picture and waits for nothing,
+so the way takes the same number of frames with it and without.
+
 What leaving does to the run (its depth, what the layer left had found and
 earned) is done there too, not on the pad. A quit during the fade runs the
 game on through it, as below; on the way home, where the run's last save is

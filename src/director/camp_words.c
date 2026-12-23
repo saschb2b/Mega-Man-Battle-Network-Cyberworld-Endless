@@ -41,7 +41,7 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_FIVE_MORE] = "@Z ...Five more minutes...",
 	[SAY_LAN] = "@M LAN!!!",
 	[SAY_IT_IS_SIX] = "@L! I'M UP!! ...Is it breakfast?|" "@D+ ...Not today,Lan.",
-	[SAY_COPYING] = "@D? Something's copying the Net. It took CentralArea.",
+	[SAY_COPYING] = "@D? Something's copying the Net. It's got one of our Navis.",
 	[SAY_EVERYONE] = "@M It's all over the boards! They call it the Endless Net!|" "@D? Its paths never stay the same.",
 	/* (SAY_REACH_IT names how deep: camp_line) */
 	[SAY_LEAVE_IT] = "@L Leave it to us,Dad!",
@@ -52,22 +52,30 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_ONE_AGAIN] = "@F Doctor! There's only one again!",
 	[SAY_HES_HOME] = "@S My Navi! He's home!|" "@F ...Just one of him?|" "@S Just one!!",
 	[SAY_MY_BOYS] = "@D+ ...That's my boys.",
-	[SAY_STOPPED] = "@S It's stopped copying the Net.|" "@F That's good... right?",
+	/* (one of the two it had is home: which one, nobody there can say) */
+	[SAY_NOBODY_THERE] = "@S He says nobody was in there!",
+	[SAY_WHICH_SAYS] = "@F ...Which one says that?|" "@S ......",
+	[SAY_LET_GO] = "@S It let go of CentralArea!|" "@F That's good... right?",
 	[SAY_WHAT_NOW] = "@D? Then what's it copying now?",
 	[SAY_CHAUD] = "@D? Chaud? It's Dr.Hikari.|" "@C ...ProtoMan's already on his way.|" "@D? Don't tell Lan I asked.|" "@C I wasn't going to.",
 
 	[SAY_GO_HOME] = "@F Go home,Doctor. I'll call you.|" "@D+ ...Five more minutes.",
 	/* (his first word that very morning, on a run that has come this far in a day: camp_line) */
 	[SAY_YESTERDAY] = "@F You said that yesterday.",
-	[SAY_ONE_NIGHT] = "@D? A whole area took it one night...",
+	[SAY_ONE_NIGHT] = "@D? It copied a whole area in one night...",
 	[SAY_ALL_DAY] = "@D? This one's taken it all day.",
 	/* (home, and nobody there is to worry; then the first of Lan's friends) */
 	[SAY_LATE_AGAIN] = "@D~ It's me. I'll be late again.",
 	[SAY_HES_FINE] = "@D+ ...He's fine. They both are.",
 	[SAY_MAYL] = "@D? Mayl? It's Lan's dad.",
 	[SAY_A_MINUTE] = "@D? ...Do you have a minute?",
+	/* (and at home, that same evening) */
+	[SAY_TO_BED] = "@M Bed,Lan. Dad's going to be late.",
+	[SAY_NOT_WAITING] = "@L I'm not waiting for him!",
+	[SAY_AT_THE_WINDOW] = "@M ...You're at the window.",
+	[SAY_NICE_WINDOW] = "@L ...It's a nice window.",
 
-	[SAY_BACKUP] = "@D? Is the backup ready?|" "@S Ready!",
+	[SAY_BACKUP] = "@D? Is MegaMan's backup ready?|" "@S Ready!",
 	[SAY_CHECK_AGAIN] = "@D? ...Check it again.",
 	[SAY_THIRD_TIME] = "@F That's the third time,Doctor.",
 	[SAY_HUNDRED] = "@S What happens at a hundred?",
@@ -77,6 +85,10 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_NEVER_HOME] = "@S He never goes home.|" "@F ...I know.",
 
 	[SAY_GONE] = "@F MegaMan's signal is gone!!|" "@D! Run the backup!!",
+	/* (at the other end of the line) */
+	[SAY_NO_ANSWER] = "@L ...MegaMan?",
+	[SAY_HOW_HOME] = "@M ...Lan? How'd I get home?",
+	[SAY_NOT_AGAIN] = "@L ...Don't EVER do that again.",
 	[SAY_HOME_SAFE] = "@S ...He's home! He's safe!",
 	[SAY_GOOD] = "@D~ ......Good.",
 	[SAY_MOVED] = "@F Doctor... It moved when he fell.",
@@ -132,13 +144,16 @@ static const char *const said[CAMP_LINES] = {
 const char *camp_line(int line) {
 	static char words[160];
 	if (line == SAY_REACH_IT) {
-		snprintf(words, sizeof words, "@D? There's a Nest,%d layers down. It's in there.|@D? I need you two to reach it.",
+		snprintf(words, sizeof words, "@D? We can see %d layers down. It has a Nest there.|@D? I need you two to reach it.",
 			run.mode == RUN_SHORT ? SHORT_LAYERS : CYCLE_LAYERS);
 		return words;
 	}
 	if (line == SAY_STANDS) return camp_story_told(CAMP_TWO_SIGNALS) ? "@F Doctor. The other one's stopped walking.|@S That's where MegaMan fell!"
 		: "@F Doctor! There's a second signal!|@S It's MegaMan,too!|@F ...It's right where he fell.";
 	if (line == SAY_YESTERDAY && !profile.runs) return "@F You said that this morning.";
+	/* (a backup nobody has needed yet: MegaMan's first deletion ends the first run there is) */
+	if (line == SAY_BACKUP && !profile.runs) return "@D? Is MegaMan's backup ready?|@S Ready! ...We've never tried it.";
+	if (line == SAY_GONE && profile.runs <= 1) return "@F MegaMan's signal is gone!!|@D! Run the backup!!|@S It's never been used!|@D! RUN IT!!";
 	/* (nobody at the lab has seen that number before) */
 	if (line == SAY_MOVED && !camp_story_told(CAMP_FIRST_HOME)) return "@F Doctor... That wasn't there before he fell.";
 	if (line == SAY_FROM_PC && run_season() == SEASON_DECEMBER) return "@L Whoa! MegaMan,it's snowing!|@M Hehe. To your PC,before you catch a cold!";

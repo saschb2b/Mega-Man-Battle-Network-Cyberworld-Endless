@@ -294,21 +294,20 @@ gone. "See you tomorrow!"
 
 ### The first run
 
-1. **The opening** (built, two boxes clearer). Two areas, two Navis, a dark
+1. **The opening** (built). Two areas, two Navis, a dark
    city, five files, six in the morning. "@D? Something's copying the Net.
    It's got one of our Navis." "@D? We can see 10 layers down. It has a Nest
    there." *Believes:* something copies the Net, and it's clever. *Plants:*
    everything, the first two boxes above all. And that they can only SEE ten.
-2. **Layer 1, the gift** (built, one box changed). "HELLO,MEGAMAN!" "DR.HIKARI
+2. **Layer 1, the gift** (built). "HELLO,MEGAMAN!" "DR.HIKARI
    SENT ME!" "SO HERE'S A GIFT!" Later dives say it, too: "YOU'RE
    BACK,MEGAMAN!" "DR.HIKARI SENT ME!" *Believes:* Dad's looking after us.
    *Plants:* the answer to the whole story.
-3. **Every pad, from the first on** (new, no words). MegaMan is gone. A small
-   yellow light comes in from the side, stops on the empty pad, and the
-   picture is over. *Believes:* a spark. *Plants:* it's always a moment too
-   late.
-4. **Home after act 1, one again** (built, three boxes new). After "Just
-   one!!":
+3. **Every pad, from the first on** (built, no words). MegaMan is gone. A small
+   yellow light comes in from the side, stops on the empty pad a moment too
+   late, and drops after him through the dark. *Believes:* a spark.
+   *Plants:* it's looking for him.
+4. **Home after act 1, one again** (built). After "...That's my boys.":
 ```
 @S He says nobody was in there!
 @F ...Which one says that?
@@ -318,7 +317,7 @@ gone. "See you tomorrow!"
    wall, and where it stood a grey dot stays. *Believes:* it's after MegaMan.
    *Plants:* "nobody", E, and the spot. The man looks at his Navi a little too
    long from now on.
-5. **Call 1.** As he leaves for act 2, or at the next leave from home for
+5. **Call 1** (built). As he leaves for act 2, or at the next leave from home for
    whoever is past that. Dad did send one Mr.Prog: the Archiver, who stands in
    Lan's HP before the first dive and files spare chips. *Believes:* Dad isn't
    telling us something. *Plants:* B.
@@ -329,8 +328,8 @@ gone. "See you tomorrow!"
 @D? ......
 @D+ ...You're welcome.
 ```
-6. **Home after act 2, the evening** (built, one box clearer: "It copied a
-   whole area in one night..." "This one's taken it all day."). At its end
+6. **Home after act 2, the evening** (built). "It copied a whole area in one
+   night..." "This one's taken it all day." At its end
    **call 2**, in Lan's room, dark, the city in his window. Whoever has the
    evening scene behind them gets it alone, on their next evening. *Believes:*
    poor kid. *Plants:* the last fight. Father and son have now told one small
@@ -341,11 +340,11 @@ gone. "See you tomorrow!"
 @M ...You're at the window.
 @L ...It's a nice window.
 ```
-7. **Home after act 3, the night before the Nest** (built, one picture new, and
-   "Is MegaMan's backup ready?"). Each time the man has tested the backup the
+7. **Home after act 3, the night before the Nest** (built). "Is MegaMan's
+   backup ready?" Each time the man has tested the backup the
    number twitches, 97, 98, 97. Only Dad sees it. *Believes:* something's about
    to happen. *Plants:* the backup and the number belong together.
-8. **The first deletion** (built, five boxes and Lan's room new). *Believes:*
+8. **The first deletion** (built). *Believes:*
    that was close, and something kept a piece of him. *Plants:* the backup is
    new, which fans will ask about, the woman had to start it by hand, and he
    doesn't know how he got home. ("It's never been used!" and "RUN IT!!" only
@@ -362,7 +361,7 @@ gone. "See you tomorrow!"
 @D~ ......Good.
 @F Doctor... It moved when he fell.
 ```
-9. **The short net won** (built, one box changed). As they come into the Nest:
+9. **The short net won** (built). As they come into the Nest:
    "@M Lan... This is it. The Nest." "@M ...There's nobody here." "@B
    Grrrr..." "@L There's SOMEBODY here!!" It stops at 99. Everybody goes home.
    100. "...Then who's that?" *Believes:* there are two now. *Plants:* that
@@ -934,21 +933,13 @@ it's also the kindest one in the story. A child sees a small light that wants it
 
 | File | Now | New |
 | --- | --- | --- |
-| `src/layer/reward_words.c` | "YOU'RE BACK,MEGAMAN!" and "I'M DR.HIKARI'S DIVE SUPPORT PROGRAM!" | "DR.HIKARI SENT ME!" in both, so that every player has read that sentence word for word |
 | `src/layer/service_words.c` | "DR.HIKARI SENT ME!", one of his three greetings | After call 8: "UNKNOWN SENT ME!" |
-| `src/director/reward_pick_text.c` | "FROM THE ARCHIVER" on a chip out of the file | "FROM THE ARCHIVE". He files them, he never sent one |
-| `src/director/home_words.c` | "I'M THE ARCHIVER! I FILE SPARE CHIPS FOR DIVE GIFTS!" | His lines after call 1 and after E, once, before the file opens |
-| `src/director/camp_words.c`, the opening | "Something's copying the Net. It took CentralArea." "There's a Nest,10 layers down. It's in there." | "...It's got one of our Navis." "We can see 10 layers down. It has a Nest there." |
-| the same, home after act 1 | "@S Just one!!" "@S It's stopped copying the Net." | After the first: "He says nobody was in there!" "...Which one says that?" "......" The second: "@S It let go of CentralArea!", since it goes on copying |
-| the same, the evening | "A whole area took it one night..." | "It copied a whole area in one night..." |
-| the same, the first deletion | "@D! Run the backup!!" | After it: "@S It's never been used!" "@D! RUN IT!!", then Lan's room |
-| the same, the night before | "Is the backup ready?" "@S Ready!" | "Is MegaMan's backup ready?" For whoever never fell: "@S Ready! ...We've never tried it." |
-| the same, the second signal moves | "...No. He's looking for someone." | After it: "@S ...Then what's looking for HIM?" and the small light a layer above his |
+| `src/director/home_words.c` | "NOT ONE'S MISSING!", the Archiver's, once after call 1 | After E, once: "SOMEBODY CAME FOR THEM!" "MY LIST SAYS UNKNOWN!" "HE SAID THANKS!" |
+| `src/director/camp_words.c`, the second signal moves | "...No. He's looking for someone." | After it: "@S ...Then what's looking for HIM?" and the small light a layer above his |
 | the same, the endless loss | "@S It's already running!" | After it: "@F ...Who started it?" |
 | `src/world/town_lines.c`, more Net below | "Whatever I'm hearing,it's down there." | "@D? I heard a voice down there." "@L Whose?" "@D~ ...I'm not sure yet." |
 | the same, somebody's calling | "@D+ ...You'll know him. Bring him home." | "@D? ...It's you,MegaMan." "@L HUH!? But he's right HERE!" "@D+ ...Bring him home." |
 | the same, after a won short net | "But something below it is still awake..." | After D: "@D+ It's made you a new one,Lan." |
-| the same, the first morning | The old lady, that morning only | All through the first run |
 | `src/director/other_words.c`, the gate | "You didn't send me any HP." "...No." "But you came back." "...Heh. That's Lan." | "...I was so angry,Lan." before the last of the three. After "That's Lan.": "Go on,then. I'll wait here." "@L What!? You're BOTH coming up!" |
 | the same, his second call | "I keep thinking about that battle." and "What's the last thing you remember?" | For both: "He raised his hand,so I waved back." "...It hurt." |
 | his first evening at the lab | A small light, and no word beside it | "What do you remember?" to "...I will.", and UNKNOWN beside the light |
@@ -959,20 +950,13 @@ it's also the kindest one in the story. A child sees a small light that wants it
 | the same, `src/layer/layer_objs.c`, `src/scenes/title_summary_text.c` | "It's that copy again!" "...y-you... a-again...", never shown, and "GLITCH COPY" on the run's card | "It's that THING again!" with words out of the table above, shown, and "???" |
 | `src/layer/glitch_words.c`, at the pad | "@M Huh? I lost the signal!" | Once he's home, the first time: his three boxes |
 | the Glitch layer's sound | Only the song drags | One low note on its beat |
-| `src/director/camp_scenes.c`, the night before | 97 stands still, the clerk looks out of the window | It twitches as the backup is tested. The clerk turns to the wall |
 | `src/director/camp_endless.c`, the endless loss | The man types as he says "It's already running!" | Nobody touches a key |
-| `src/director/camp_paint.c`, `camp_screen.c` | | The grey spot on every wall from the first way home on. Not in the opening |
-| `src/director/keynote_words.c` | "@M ...It's from last week." | After it: "@M They still had our old address!" |
-| `src/director/story_words.c`, the Nest | "@M Something down here is copying everything..." "@L Hang on,MegaMan! Whatever it is,we'll find it!" | "@M ...There's nobody here." "@B Grrrr..." "@L There's SOMEBODY here!!" After B: "@L What growls down there?" "@M ...The page I keep at the bottom." For whoever has fought the beast: "@L Why's the beast always at the bottom?" "@E It puts the nice ones first." "@M ...And that's where I keep it." |
-| the same, and `src/layer/guardians.c` | "The bottom of the Net" and "Lair of the Cybeasts" on the Nest's cards | "As far as we can see" in the short net, "What it keeps at the bottom" |
+| `src/director/story_words.c`, the Nest | "@M ...There's nobody here." "@B Grrrr..." "@L There's SOMEBODY here!!" on every dive | After B: "@L What growls down there?" "@M ...The page I keep at the bottom." For whoever has fought the beast: "@L Why's the beast always at the bottom?" "@E It puts the nice ones first." "@M ...And that's where I keep it." |
 | `src/layer/super_lines.c` | "@D That beast's what's been copying everything!" | An honest mistake until A. After it: "@D It's awake! Put it back to sleep!" |
-| `src/layer/guardians.c` | "It copies everything" on its card | "The beast within". A card mustn't be wrong |
-| the exit pads | The picture darkens some 15 frames after he's gone (seen once, not measured) | It stands long enough for the light to come in |
-| `src/core/save.h` | 12 free marks for what's been told | This needs 21 or more, so a second word of them |
 | [the Glitch layer](glitch-layer.md), [the base camp](base-camp.md), [both of them](both-of-them.md) and the pages that say the beast is no copy | A Nest's copy that went wrong. The count is what the Net has of him | It isn't one. The second MegaMan wakes at the short net's end, falls, gets every page up to the battle he's found in, and has a log of his own from there. The count is how much of its picture is done |
 
-**Must stay as it is,** because it pays later: the opening but for the two boxes above,
-"...Nobody. I looked.", "Nobody's found a way back up yet!" (`npc_lines.c`), "Nobody's
+**Must stay as it is,** because it pays later: the opening, the gift's "DR.HIKARI SENT
+ME!", "...Nobody. I looked.", "Nobody's found a way back up yet!" (`npc_lines.c`), "Nobody's
 left down there,Lan. Nobody!" (`emblem_text.c`), "It's endless. Nobody finishes it."
 (`pet_text.c`), "The paths were all new. EVERY time!" (`town_lines.c`), "YOU'RE
 BACK,MEGAMAN!", "It's my turn to go home."

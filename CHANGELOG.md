@@ -13,8 +13,9 @@ Lan's friends come along.
   Dad. Now you see his night at SciLab. The Net does something it
   shouldn't, and at six in the morning he calls Lan out of bed. You're
   back in his lab when you come home between dives, and after MegaMan's
-  first deletion. If you've played before, you get the opening once, as a
-  look back. START skips it.
+  first deletion. Not everything you see is talked about, so keep your
+  eyes open. If you've played before, you get the opening once, as a look
+  back. START skips it.
 - **The Short Net's end.** It closes with a scene now, your results in the
   middle of it, and you'll see why there's an Endless Net under it. It
   plays after every Short Net you win, so you haven't missed it.

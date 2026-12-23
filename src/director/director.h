@@ -69,9 +69,12 @@ bool director_camp_lights(void);   /* whether every pixel of the map is that pic
  * (emu.h's EMU_FRAME_COVERED) or 0 */
 void director_jack_in_picture(uint32_t *px);
 unsigned director_frame_how(void);
+/* The small light on the pad MegaMan has left by (leave_light.c) */
+void director_draw_leave_light(void);
 bool director_in_camp(void);   /* that picture is what shows: a scene under way, or Lan's room in the morning after it */
 extern int director_dev_story;   /* --dev story=N: its scene N as the run begins; 99 the story as a run of the title's has it */
 extern int director_dev_told;    /* --dev storytold=N: scenes told before, bits by their numbers (2 the opening) */
+extern int director_dev_noted;   /* --dev storynoted=N: ... and what else has been, bits by camp.h's enum CampNote */
 extern int director_dev_other;   /* --dev otherhome=N: the other MegaMan is at the lab, 1 helped, 2 left (other_mega.h) */
 /* A deletion's scene waits for the game to be booted again (GAME OVER left
  * it on its own title), and begins once it is; the game's scene left: a

@@ -83,15 +83,14 @@ static int super_here(void) {
  * guardian, not the Cybeast), or the Nest's own words */
 static const char *nest_arrival(void) {
 	if (run_short_nest(run.depth) && !run_short_last(run.depth))
-		return "@M Lan... This is it. The Nest.|@M Something down here is copying everything...|@B Grrrr...|"
+		return "@M Lan... This is it. The Nest.|@M ...There's nobody here.|@B Grrrr...|"
 			"@M And it's not alone. A second guardian waits below!|@L Then we beat them both,MegaMan!";
 	if (run_short_nest(run.depth) && run.depth > SHORT_LAYERS)
 		return "@M Below the Nest... The second guardian's here,Lan.|@B Grrrr...|@L The last one,MegaMan! Let's finish this!";
 	if (by_route())
 		return "@M Lan... Our route led all the way down.|@M The Nest. But that signal isn't the beast's...|"
 			"@L Then whoever's down here,we take 'em on!";
-	return "@M Lan... This is it. The Nest.|@M Something down here is copying everything...|@B Grrrr...|"
-		"@L Hang on,MegaMan! Whatever it is,we'll find it!";
+	return "@M Lan... This is it. The Nest.|@M ...There's nobody here.|@B Grrrr...|@L There's SOMEBODY here!!";
 }
 
 /* The first layer's words, `area` its area's name: the first dive's once a
@@ -257,7 +256,8 @@ void area_card(void) {
 	else if (run.side_kind == LAYER_BACK) snprintf(act, sizeof act, "A trip back");
 	else if (biome == BIOME_NEST && run_short_nest(run.depth) && run.depth > SHORT_LAYERS) snprintf(act, sizeof act, "Below the Nest");
 	else if (biome == BIOME_NEST && net_version() > 1) snprintf(act, sizeof act, "The bottom of Net V%d", net_version());
-	else if (biome == BIOME_NEST) snprintf(act, sizeof act, "The bottom of the Net");
+	/* (as deep as Dad's lab sees from there: camp_words.c) */
+	else if (biome == BIOME_NEST) snprintf(act, sizeof act, "%s", run.mode == RUN_SHORT ? "As far as we can see" : "The bottom of the Net");
 	else if (net_version() > 1) snprintf(act, sizeof act, "Net V%d - Act %d", net_version(), act_no);
 	else snprintf(act, sizeof act, "Act %d", act_no);
 	/* the guardian ahead, from the start, so the folder can be set for it

@@ -28,8 +28,11 @@ int test_mom(void (*talk)(const char *what, const char *s)) {
 	for (int id = 1; id <= GUARDIAN_OLDER_LAST; ++id)
 		for (int k = 0; k < 8; ++k) {
 			MomKnows m = { .hour = MOM_AFTERNOON, .runs = k % 4, .guardian = guardian(id)->name, .beaten = 1 + k / 4, .seen = true };
-			CHECK(minds(talk, &m) == 1, "a guardian down, and nothing else on her mind");
+			CHECK(minds(talk, &m) == 2 && strstr(mom_mind(&m, 1), (m.runs + m.beaten) % 2 ? "plant" : "letter"),
+				"a guardian down, and one small thing on her mind: her plant, or a letter");
 		}
+	MomKnows night = { .hour = MOM_NIGHT, .runs = 2 };
+	CHECK(!minds(talk, &night), "nothing on her mind the night he is home");
 	/* (the story's words before any other, and none of them at the table) */
 	static const struct { int call; const char *word; } story[] = {
 		{ TOWN_CALL_MORNING, "street" }, { TOWN_CALL_HOME, "Then why" }, { TOWN_CALL_DEEPER, "breakfast" } };
@@ -37,10 +40,10 @@ int test_mom(void (*talk)(const char *what, const char *s)) {
 		MomKnows m = { .hour = MOM_MORNING, .call = story[i].call };
 		int n = minds(talk, &m);
 		const char *first = mom_mind(&m, 0);
-		CHECK(n == 3 && first && strstr(first, story[i].word), "call %d: %d things on her mind, first \"%s\"", story[i].call, n, first ? first : "");
+		CHECK(n == 4 && first && strstr(first, story[i].word), "call %d: %d things on her mind, first \"%s\"", story[i].call, n, first ? first : "");
 	}
 	MomKnows quiet = { .hour = MOM_MORNING, .runs = 2, .mailed = true };
-	CHECK(minds(talk, &quiet) == 2 && strstr(mom_mind(&quiet, 1), "front row"), "no call: the last dive, then the video nobody watched");
+	CHECK(minds(talk, &quiet) == 3 && strstr(mom_mind(&quiet, 1), "front row"), "no call: the last dive, then the video nobody watched");
 	for (int nth = 0; nth < 2; ++nth) {
 		talk("Mom on her way", mom_walking_words(nth));
 		talk("Mom, late", mom_late_words(nth));

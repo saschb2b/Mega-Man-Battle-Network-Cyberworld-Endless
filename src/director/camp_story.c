@@ -8,8 +8,11 @@
 #include "camp_stage.h"
 #include "director.h"
 #include "director_home.h"
+#include "duty.h"
+#include "flags.h"
 #include "friends.h"
 #include "game.h"
+#include "layer_objs.h"
 #include "meta.h"
 #include "other_mega.h"
 #include "run.h"
@@ -56,7 +59,10 @@ void camp_scene_told(int scene, int count) {
 	profile.story_now = CAMP_NONE;
 	/* (Dad's first call is the scene's; and Lan's mother has had his of the evening) */
 	if (scene == CAMP_OPENING) profile.seen_intro = true;
-	if (scene == CAMP_LATE) town_call = TOWN_CALL_HOME;
+	if (scene == CAMP_LATE) {
+		town_call = TOWN_CALL_HOME;
+		profile.story |= 1u << CAMP_WINDOW;
+	}
 	if (count > profile.story_count) profile.story_count = (uint8_t)count;
 	profile_save();
 }
@@ -66,6 +72,22 @@ int camp_count_before(void) { return rehearsed() ? 0 : profile.story_count; }
 /* (a deletion hands it what MegaMan had on him: always more than the last
  * scene left, never as much as the next one finds) */
 int camp_count_fallen(void) { return told(CAMP_LAST_NIGHT) ? 98 : told(CAMP_LATE) ? 78 : told(CAMP_FIRST_HOME) ? 31 : 4; }
+
+/* ---- what else has been ---- */
+
+bool camp_story_noted(int note) { return (profile.story_more | (uint32_t)director_dev_noted) >> note & 1; }
+
+void camp_story_note(int note) {
+	if (!on() || camp_story_noted(note)) return;
+	profile.story_more |= 1u << note;
+	profile_save();
+}
+
+void camp_story_left(void) {
+	/* (a friend's thanks in its place sends Mr.Prog off, his gift not taken) */
+	if (duty_gift_gone() && duty_gift_row() < 0) camp_story_note(NOTE_GIFT);
+	if (flag_get(LAYER_HEAL_TOLD_FLAG)) camp_story_note(NOTE_PATCHED);
+}
 
 /* ---- a run's start ---- */
 
@@ -127,12 +149,14 @@ static int friend_due(void) {
 }
 
 /* The next scene of the story this homecoming has the hour for: the other
- * MegaMan's first evening at the lab before anything else. The first
+ * MegaMan's first evening at the lab before anything else, then Lan at his
+ * window for whoever has been past that evening without it. The first
  * evening's is left out once the last night has been told, and what the
  * second signal does down there once the lab has seen him wait. */
 static int story_due(void) {
 	int hour = home_hour();
 	if (other_home() && !told(CAMP_HE_IS_HOME)) return CAMP_HE_IS_HOME;
+	if (hour == HOME_EVENING && !told(CAMP_WINDOW) && (told(CAMP_LATE) || told(CAMP_LAST_NIGHT) || knows_him())) return CAMP_WINDOW;
 	if (!its_place()) return CAMP_NONE;
 	if (!told(CAMP_ENDING)) {
 		if (!told(CAMP_FIRST_HOME)) return CAMP_FIRST_HOME;
@@ -197,8 +221,8 @@ bool camp_story_won(void) {
 void camp_describe(FILE *f) {
 	static const char *const places[] = { [AT_LAB] = "lab", [AT_NEST] = "nest", [AT_DARK] = "dark", [AT_HOME] = "home" };
 	static const char *const shots[] = { [SHOT_NONE] = "none", [SHOT_AIMS] = "aims", [SHOT_FIRES] = "fires", [SHOT_FALLS] = "falls" };
-	fprintf(f, "storytold %x\nstorynow %d\nstorycount %d\nstorycall %d\ncampmorning %d\ncamp %d\n", (unsigned)profile.story, profile.story_now, profile.story_count,
-		town_call, camp.morning, camp.scene);
-	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp.count,
+	fprintf(f, "storytold %x\nstorynoted %x\nstorynow %d\nstorycount %d\nstorycall %d\ncampmorning %d\ncamp %d\n", (unsigned)profile.story, (unsigned)profile.story_more,
+		profile.story_now, profile.story_count, town_call, camp.morning, camp.scene);
+	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp_count_shown(),
 		camp.chat ? camp.line : -1, camp.black, camp.past ? "yes" : "no", !camp.result ? "none" : camp.runs_on ? "runs-on" : "up", shots[camp.shot]);
 }
