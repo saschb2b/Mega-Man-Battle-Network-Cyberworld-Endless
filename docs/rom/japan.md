@@ -3,7 +3,7 @@ type: ROM Map
 title: "The Japanese cartridges"
 description: "How Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and EXE 4 Red Sun and Blue Moon (Japan) fill the three ROM slots: each laid out in memory at the addresses of its USA build, what a run takes as the USA build has it, how their letters are read and drawn, and how to check all of it."
 tags: [rom, bn6, bn5, bn4, multirom, text]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T00:40:00Z }
 sources:
   - id: exe6
     resource: "Rockman EXE 6: Dennoujuu Gregar (Japan), BR5J, SHA-1 48472efa4657db47cd3b6d146d9fe9fe730c4439"
@@ -141,7 +141,7 @@ written down as characters in `rom_text.c`.
 
 | Font (USA address) | Japanese build | Used for |
 | --- | --- | --- |
-| Chat font `0x6AACAC`, widths `0x043C74` | Kana and kanji to `0x1D0`, every letter eleven pixels wide. The USA build's font has the same kana and kanji at other codes: katakana `0x3A` further, hiragana `0x1A`, from `0x107` on alike. | Dialogue, and the engine's English on every set |
+| Chat font `0x6AACAC`, widths `0x043C74` | Kana and kanji to `0x1D0`, every letter eleven pixels wide. The USA build's font has the same kana and kanji at other codes: katakana `0x3A` further, hiragana `0x1A`, from `0x107` on alike. The two kanji of Lan's name stand among the katakana (`0x37` and `0x38`) and move with them. | Dialogue, and the engine's English on every set |
 | Menu font `0x6A3CAC` | The same letters thin, 8x16 | Running Japanese text in the engine's panels |
 | Chip font `0x6B5A2C` | Bold, 8x16, without small Latin letters | Names |
 

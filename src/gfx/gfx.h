@@ -53,6 +53,9 @@ void anim_play(Anim *a, Sprite *s, int anim);
 void anim_update(Anim *a);
 /* Draws with the sprite origin at (x, y). pal selects a palette bank. */
 void anim_draw(const Anim *a, int x, int y, bool flip, int pal, int fx);
+/* Whether the animation it plays has a pixel to show, in any of its frames
+ * (another game's, read from a view of its ROM, may lack its data) */
+bool anim_shows(const Anim *a);
 /* The form's complete set of palette banks, including accessories. */
 int virus_palette(int ai, int form);
 /* Animation sharing the body's pivot, or -1 for a single sprite. */

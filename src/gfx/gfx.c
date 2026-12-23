@@ -30,9 +30,10 @@ struct Sprite {
 };
 
 static Sprite *sprite_table[10][256];
-/* (other games' sprites, a few kept: the launcher's cartridges' faces, a
- * liberation's board's pieces) */
-#define KEPT 32
+/* (other games' sprites, kept once read: the launcher's cartridges' faces, a
+ * liberation's board's pieces and its team's faces, the guest guardians'
+ * bodies; past this many none is read, and what asks for one shows nothing) */
+#define KEPT 96
 static struct { const uint8_t *rom; int cat, idx; Sprite *s; } kept[KEPT];
 
 static inline uint32_t le32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }

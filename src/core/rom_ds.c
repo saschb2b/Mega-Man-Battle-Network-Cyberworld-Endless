@@ -24,7 +24,7 @@
 
 static const uint32_t us_piece[][3] = { { 0, 0, BN5_DS_SIZE } };
 const RomDs rom_ds_us = { .piece = us_piece, .pieces = ROWS(us_piece), .sdat = BN5_DS_SDAT, .sound_bytes = BN5_DS_SOUND_BYTES,
-	.banks = BN5_DS_BANKS, .calls = BN5_DS_VOICE_COUNT, .view = "94de4a0daf3a427737bc1daa8c37c6d569b100d2" };
+	.banks = BN5_DS_BANKS, .calls = BN5_DS_VOICE_COUNT, .view = "89687ea877c160d01266265c85d032f4c0b47529" };
 const RomDs rom_ds_jp = { jp_piece, jp_words, jp_table, jp_half, ROWS(jp_piece), ROWS(jp_words), ROWS(jp_table), ROWS(jp_half),
 	.sdat = BN5_DS_JP_SDAT, .sound_bytes = BN5_DS_JP_SOUND_BYTES, .banks = BN5_DS_JP_BANKS, .calls = BN5_DS_JP_VOICE_COUNT,
 	.view = JP_VIEW };
@@ -273,7 +273,7 @@ static bool portraits(uint8_t *view) {
 	DsFace *f = malloc(sizeof *f);
 	if (!f) return false;
 	bool ok = true;
-	for (int face = 60; ok && face <= 77; ++face) {
+	for (int face = 60; ok && face <= 78; ++face) {
 		if (face == 61 || face == 63) continue;
 		uint32_t pos = get32(view + list + 4 * face) - 0x08000000u;
 		ok = false;
@@ -286,6 +286,21 @@ static bool portraits(uint8_t *view) {
 	return ok;
 }
 
+/* The L view's keys: the DS says "L or R" goes back where Team Colonel says
+ * "L", and on our boards R passes play. So its own L stands over the R, a
+ * column further left as Team Colonel has it (its shadow's last column is
+ * the next tile's first), and the list ends before "L or", its last object. */
+static void lview_keys(uint8_t *view) {
+	uint8_t *b = view + BN5_DS_VIEW_LVIEW + 4, *frame = b + get32(b);
+	uint8_t *tiles = b + get32(frame) + 4, *obj = b + get32(frame + 12);
+	obj += get32(obj);
+	uint8_t *r = tiles + 32 * obj[5 * BN5_DS_LVIEW_BACK];
+	while (get16(obj + 5) != 0xffff) obj += 5;
+	const uint8_t *l = tiles + 32 * obj[0];
+	for (int i = 0; i < 32; i += 4) put32(r + i, get32(l + i) >> 4 | (uint32_t)(l[32 + i] & 15) << 28);
+	put16(obj, 0xffff);
+}
+
 bool rom_ds_prepare(uint8_t *view, const DsSource *src) {
 	const RomDs *ds = src->ds;
 	calls(view);
@@ -295,6 +310,7 @@ bool rom_ds_prepare(uint8_t *view, const DsSource *src) {
 	for (unsigned i = 0; i < ds->halves; ++i) put16(view + ds->half[i][0], (uint16_t)ds->half[i][1]);
 	EACH(ds_call) if (!thumb_bl_write(view, r[0], 0, r[1])) return false;
 	put16(view + BN5_CHIP_ICON_PAL + 18, 8 * 0x421);   /* grey outline in the BN6 palette */
+	lview_keys(view);
 	return portraits(view) && rom_ds_music(view, src->sound, ds);
 }
 

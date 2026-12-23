@@ -146,6 +146,7 @@
 0200AD04 bn5_chips_code.byte
 0200AF70 BN6_OBJECT_RUNNING
 0200B1B0 link_lib_out_other
+0200BE70 what_map_bn6.0_1_tile_map_width_height
 0200DF20 BN6_PET_MENU
 0200DF24 BN6_PET_CURSOR
 0200DF25 BN6_PET_MENU_OPEN
@@ -1306,6 +1307,7 @@
 080301E8 gutsman_attack_against.bn6
 08030284 gutsman_attack_against.bn6_2
 080302A8 soul_look.at_080302a8
+08030580 what_map_bn6.routine
 08030904 real_world_map_jumps
 08030920 one_word_per_real_world_group
 0803093C BN6_ENTER_GROUP
@@ -1346,6 +1348,7 @@
 080347E0 BN6_NPC_LISTS
 0803483C BN6_OBJ_SPAWNERS
 08034CB6 jack_routine
+08034D7C check_on_map
 08034E60 machines_map_lists
 08034E74 chip_traders_maps
 08034E80 number_trader_maps
@@ -1381,6 +1384,7 @@
 0803FA7C pack_save_ram_2
 0803FAF4 pack_save_ram_3
 08040358 BN6_CHAT_RUN_SCRIPT
+08040744 four_lists_texts
 08040794 map_text_archive_table
 08040798 text_archives
 08040858 operation_battle_starts.red_sun_3
@@ -1395,6 +1399,7 @@
 08043C74 BN6_CHAT_FONT_WIDTHS
 08044214 BN6_MUGSHOT_BANKS
 08044230 BN6_MUGSHOT_ANIMS
+0804454C l_on_net
 08046B68 BN6_SHOP_DESCS
 08046C88 order_service_descriptor
 080471F4 BN6_NCP_DESCS_SHOP_REF
@@ -1499,6 +1504,8 @@
 08099A00 jack_destinations
 0809A5F0 BN6_VB_START_SCENE
 0809A674 BN6_VB_START_BATTLE
+0809A72C bn6_own_word.cutscene
+0809A750 routine_it_calls
 0809B7E4 BN6_TRADER_KINDS
 0809D2B2 bn6_player_another.at_0809d2b2
 0809D628 rush_gaps.table

@@ -9,6 +9,16 @@
  * world's under it (bn6f's map groups; Lan's HP 0x88, a layer 0x8C) */
 #define BN6_GROUP_INTERNET    0x80
 
+/* BN6's own word on L (docs/rom/game-state.md): newly pressed on a map, L
+ * starts a cutscene that stands MegaMan under a chat box, the text the
+ * map's and the story's. The engine keeps L from BN6 on its layers and
+ * boards (director_keys.c, liberation.c), where L is its own. */
+#define BN6_L_TALK_CHECK      0x08034D7Cu /* bn6f sub_8034D7C: no cutscene, no slide, L pressed and the flag below clear */
+#define BN6_L_TALK            0x0809A72Cu /* its cutscene (bn6f CutsceneScriptLMessage_80991F4) */
+#define BN6_L_TALK_TEXTS      0x0804454Cu /* its texts on the Net: a list a map group from 0x80, an archive for GameState's +8, a script for its +0x15 */
+#define BN6_FLAG_L_TALK_OFF   0x1728      /* EVENT_L_MESSAGE_ACTIVE: while set L starts none */
+#define BN6_FLAG_IN_CUTSCENE  0x1731      /* set by a cutscene as it holds MegaMan, the L talk's among them */
+
 /* The SubChip screen sets this flag. Red Data honours it once.
  * List 7's crystal has four adjacent palette banks (docs/rom/net-maps.md). */
 #define BN6_FLAG_UNTRAP       0x1709
@@ -63,6 +73,11 @@
 #define BN6_BG1_SCREEN        0x03002DC0u /* the map's layer 0 */
 #define BN6_BG2_SCREEN        0x030035C0u /* the map's layer 1 */
 #define BN6_BG_SCREEN_SIZE    0x800
+/* The tile the screen maps were last drawn round, from the map's middle: a
+ * camera that comes to another has its new column and row drawn, 0x08030580
+ * (docs/rom/net-maps.md, What of a map BN6 last drew) */
+#define BN6_MAP_DRAWN_X       0x0200BE74u /* s16: its column, the picture's middle: 15 tiles are drawn left of it and 15 right */
+#define BN6_MAP_DRAWN_Y       0x0200BE76u /* s16: its row, 10 tiles drawn over it and 10 under */
 /* The BGs' controls, copied to their registers each frame (bn6f
  * render_800172C) from RenderInfo, which eToolkit names; the map's BG1 and
  * BG2 are 16-colour on the net, as BN6 sets them entering a map, 256-colour

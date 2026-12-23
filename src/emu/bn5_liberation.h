@@ -250,9 +250,16 @@
 #define BN5_LIB_LVIEW_BLINK  0x100       /* ... and their second look this far on, shown 8 frames of every 32 */
 #define BN5_LIB_LVIEW_CROSS  0x087E4F24u /* the cross at the camera's middle, a 16x16 OBJ at (112, 72) */
 #define BN5_LIB_UNIT_HOLD    15          /* frames the camera rests on a unit in the Darkloids' phase before its move, after its pan */
-/* The L view's keys' help: eight OBJs at the picture's top right (OBJ palette 13, BN5_LIB_PHASE_PAL; read in its OAM), "+ MoveCam",
- * "B+ + MoveCam(F)", "L Back", on the band's fill in WIN0 */
-#define BN5_LIB_LVIEW_HELP   0x087E4294u /* ... their 21 tiles, uncompressed, OBJ tiles 960-980 */
+/* The L view's words: one uncompressed sprite, two sub-animations of its only frame, on OBJ palette 13 (read in its OAM). The DS
+ * cartridges' own, longer, is at BN5_DS_VIEW_LVIEW (bn5_ds.h) */
+#define BN5_LIB_LVIEW_SPRITE 0x087E4274u /* ... from its 4-byte header on, */
+#define BN5_LIB_LVIEW_KEYS   0           /* ... the keys' help at the picture's top right, eight OBJs: "+ MoveCam", "B+ + MoveCam(F)", "L Back", */
+#define BN5_LIB_LVIEW_KEYS_X 172         /* ... its origin on the screen, across */
+#define BN5_LIB_LVIEW_KEYS_Y 28          /* ... and down, */
+#define BN5_LIB_LVIEW_PHASES 1           /* ... "PHASE" and "TRGT PHASE", */
+#define BN5_LIB_LVIEW_PHASES_X 92        /* ... its origin on the screen, across */
+#define BN5_LIB_LVIEW_PHASES_Y 135       /* ... and down */
+#define BN5_LIB_LVIEW_HELP   0x087E4294u /* ... its tiles: the help's 21 (OBJ tiles 960-980), then BN5_LIB_PHASE_TILES; the help stands on the band's fill in WIN0 */
 #define BN5_LIB_HELP_PANEL_X 123         /* ... WIN0: x 123-219 */
 #define BN5_LIB_HELP_PANEL_Y 12          /* ... y 12-42 */
 #define BN5_LIB_HELP_PANEL_W 97          /* ... its width */

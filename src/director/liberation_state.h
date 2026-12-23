@@ -131,6 +131,9 @@ bool lib_quiet(void);
 /* ... whether no Navi is in play and each shows his HP under him, as
  * BN5 shows them: the Darkloids' phase (its banner's too) */
 bool lib_megaman_hp_shown(void);
+/* ... and whether BN5's view is open: L held in MegaMan's phase, the
+ * D-pad moving the camera (its panels, its keys and the units' reach shown) */
+bool lib_viewing(void);
 /* (liberation_turn.c) Unit u's turn in the Darkloids' phase as BN5 plays
  * it, a frame at a time: true once over */
 bool lib_turn(int u);
