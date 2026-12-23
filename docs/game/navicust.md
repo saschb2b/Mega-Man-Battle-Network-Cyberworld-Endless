@@ -417,9 +417,10 @@ The emotion bug is the one a player may want: two of its sixteen are
 emotions a fight has to earn otherwise. All three pay BugFrags as every
 bug does (3).
 
-How often a battle holds the element, without its program and with it
-(`build.py pacing`, 40 runs an area, the four elements and the act's areas
-together):
+How often a battle holds the element, without its program and with it, the
+four elements and the act's areas together. Measured over 40 runs an area;
+`build.py pacing` prints the same table over 12, so its figures wander by a
+few points:
 
 | Act | The area's own battles | The act's beat |
 | --- | --- | --- |
