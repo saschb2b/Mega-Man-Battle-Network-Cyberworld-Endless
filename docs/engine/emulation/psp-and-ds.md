@@ -294,9 +294,11 @@ December 2026:
 - **32 bits are made when something asks for them**: `emu_video` for the
   frame as the core left it, `emu_picture_pixels` for the picture that is
   drawn into. Both kinds share one buffer and turn into each other in
-  place. One turn each way takes 3.6 ms of a frame, so what has nothing to
-  draw must not ask. What paints all of the picture over, as the way into
-  the Net does, takes the buffer unfilled (`emu_picture_blank`).
+  place. Making the 32 bits takes 1.7 ms of a frame, so what has nothing to
+  draw must not ask. The way back took 1.9 and takes 0.4 since the PSP's
+  vector unit does it, which has an instruction for four such pixels
+  (`vt5551.q`). What paints all of the picture over, as the way into the
+  Net does, takes the buffer unfilled (`emu_picture_blank`).
 - **What lays whole colours on the picture** asks for the PSP's own pixels
   instead (`emu_picture_inks`, `src/emu/picture_ink.h`): Lan's footprints
   and his TV, a Crosstalk layer, a Glitch layer, Dr. Hikari's scenes.
@@ -317,9 +319,22 @@ channels steps (`src/audio/gba_sound.c`), a Crosstalk layer's lines are
 drawn panel by panel along them, not by asking each pixel of the floor
 (`crosstalk_field.c`), a field's mask is marked four pixels at a time
 (`gba_layers.c`), and gpSP's translator looks a hook up in its bucket alone
-(`hook_gpsp.c`). The program is compiled for size. What every frame's sound
-runs in and what a layer is made with are compiled for speed (the
-Makefile's list), 33 KB more.
+(`hook_gpsp.c`). The way into the Net looks at a floor's columns only where
+no nearer floor has filled them (`net_picture.c`), and at MegaMan's pose
+only where it can be (`jack_in_diver.c`).
+
+The program is compiled for size. What every frame's sound runs in, what a
+layer is made with, and what paints the story's scenes and the way into the
+Net are compiled for speed (the Makefile's list), 46 KB more. A root is the
+one instruction the PSP has for it and not a call (`-fno-math-errno`), and
+a drawing's minimum, maximum and next whole number are its own
+(`jack_in_art.h`): the library asks first what kind of number it was given.
+
+**What is left** of a Glitch layer's slower moments is gpSP starting its
+translations over. It drops them all when the engine writes into the ROM,
+be it code or data, and a Glitch layer writes data there every tenth frame:
+244 times in 2,400 frames, where the other layers have 10 to 17. It would
+have to know which parts of the ROM it has translated.
 
 A texture is 512 pixels wide and high at most. SDL refuses a larger one,
 draws nothing in its place and says so in a log nobody read: the engine's

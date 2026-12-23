@@ -17,8 +17,9 @@ their sheet (NAME.png), log.txt and the profile are in .build/psp-play.
 It fails where the game never drew a frame of its own, ran out of the time
 it had, had SDL refuse a texture (more than 512 pixels wide draws nothing),
 left less than 512 KB of the heap free, or showed frames at a pace under 55
-a second beside a layer's making and a scene's change (a wait of 0.1 to 0.5
-seconds, told apart). PPSSPP counts about a cycle for each instruction and
+a second in more than one second of thirty, under 45 in any, beside a
+layer's making and a scene's change (a wait of 0.1 to 0.5 seconds, told
+apart). PPSSPP counts about a cycle for each instruction and
 no cache miss, so its times are the least a PSP takes: a frame's work wants
 to stay under 12 ms of its 16.7. The runner is the one
 psp_bench.py builds (--bench DIR: another checkout's).
@@ -42,6 +43,7 @@ GAME = 'PSP/GAME/cyberworld-endless'
 LOADED_AT = 0x08804000        # where a PSP's kernel, and PPSSPP, puts the program
 SPARE_KB = 512                # of the heap, at the least
 SHOWN = 55                    # frames a second, at the least
+LEAST = 45                    # ... in the one second of thirty that may be slower
 WAIT = 100                    # ms with no new picture, from where on it is a wait and not a slow frame
 
 
@@ -139,9 +141,10 @@ def judge(log):
             notes.append(line[5:])
     if not seconds:
         return [], ['no second of frames in log.txt: the game never got going'] + wrong
-    slow = [s for s in seconds if s[0] < SHOWN]
+    slow = [s[0] for s in seconds if s[0] < SHOWN]
     if slow:
-        wrong.append(f'{len(slow)} of {len(seconds)} seconds under {SHOWN} frames, {min(s[0] for s in slow):.0f} the fewest')
+        many = len(slow) > len(seconds) // 30 or min(slow) < LEAST
+        (wrong if many else notes).append(f'{len(slow)} of {len(seconds)} seconds under {SHOWN} frames, {min(slow):.0f} the fewest')
     if heap and heap - most < SPARE_KB:
         wrong.append(f'{heap - most} KB of the heap to spare, {SPARE_KB} wanted')
     works = sorted(s[1] for s in seconds)

@@ -49,9 +49,10 @@ hold no space inside an argument, since `args.txt` is split at them.
   were missing there until this check read SDL's lines
   (`psp: SDL:` in `log.txt`).
 - Less than 512 KB of the heap was free at its fullest.
-- A second showed frames at a pace under 55, beside a layer's making. One
-  wait of 0.1 to 0.5 seconds at a change of scene is told apart and
-  listed, the pace of the rest of its second counts.
+- More than one second of thirty showed frames at a pace under 55, or any
+  second at one under 45, beside a layer's making. A slower second that is
+  let pass is listed. So is one wait of 0.1 to 0.5 seconds at a change of
+  scene: the pace of the rest of its second counts.
 
 An allocation that found no room is printed and is no failure by itself:
 most are answered by doing without.

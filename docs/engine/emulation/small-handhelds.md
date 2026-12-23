@@ -30,7 +30,7 @@ the machine.
 | --- | --- | --- | --- | --- |
 | `LEAN_FEW_SPARKS` | yes | yes | Half the motes, bubbles, streaks and light bands in the garden's games and a Virus's evolution. A guardian's shadow has two steps | Time while they are on screen |
 | `LEAN_TWO_LOOKS` | yes | yes | A [Glitch layer](../../game/glitch-layer.md) turns between two looks, not three | A second of a New 3DS's making of the layer, three to four of a PSP's |
-| `LEAN_SPARSE_GLITCH` | yes | yes | Its cuts, waves and the copy's circuit are drawn on its floor and sky as they are, without the darkness, the echo and the data falling behind | Half of a PSP's frame there, once 14 pictures a second and 30 since |
+| `LEAN_SPARSE_GLITCH` | yes | yes | Its cuts, waves and the copy's circuit are drawn on its floor and sky as they are, without the darkness, the echo and the data falling behind | Half of a PSP's frame there when it was measured: 14 pictures a second with them, 30 without |
 | `LEAN_COARSE_LIGHT` | yes | yes | On [the way into the Net](../../world/home/jack-in.md) the circuits and the light around MegaMan are drawn in blocks of two to eight pixels, and half as many of him trail behind. In [Dr. Hikari's scenes](../../game/base-camp.md) the light on the lab and on Lan's dark room is worked out once for eight pixels, and a torn display shows each row twice | [The PSP's time](#the-psps-time), not measured apart from the rest there |
 | `LEAN_FEW_AREAS_SEEN` | yes | | He falls past one won area on the way in, not two, and past two areas at [the short net's end](../../game/base-camp.md), not five. No picture of an area is kept at half its size as well | 2 MB on the way in, 4 MB in the fall |
 | `LEAN_NO_DS_SOUND` | yes | | [BN5's songs and sounds](../../multirom/music.md) come from BN6's own sound engine, not the DS's | 1.8 MB, 2.4 to 3.5 ms a frame |
@@ -54,14 +54,15 @@ that the game had outgrown the PSP: held to 51, `dev`'s build of 22 December
 
 | | KB |
 | --- | --- |
-| The program (code, tables, static arrays), 17,849 before | 15,032 |
+| The program (code, tables, static arrays), 17,849 before | 15,429 |
 | The main thread's stack, 1,024 before. The deepest use was 28 | 256 |
 | Left for the other threads' stacks and the system | 256 |
-| The heap | 36,406 |
+| The heap | 36,009 |
 | ... of it the three games | 24,576 |
-| ... the most held by the autopilot, three layers and a guardian's battle | 31,527 |
+| ... the most held by the autopilot, three layers and a guardian's battle | 32,006 |
 | ... the most held in a new game, its CONTINUE and the whole [keynote](../../game/keynote.md), 1,300 of it the test's own script | 33,895 |
-| ... the most held in [Dr. Hikari's scenes](../../game/base-camp.md): the opening into layer 1, the first way home, the short net's end | 32,696 |
+| ... the most held in the story's opening, from [the lab](../../game/base-camp.md) into layer 1 | 33,714 |
+| ... the most held in the other sessions, on a layer in the evening | 33,966 |
 
 Most of what was won leaves nothing out:
 
@@ -89,8 +90,27 @@ Most of what was won leaves nothing out:
 
 A frame has 16.7 ms. PPSSPP counts about one cycle for each instruction and
 nothing for a wait on memory, so a PSP takes longer than these figures. On
-23 December 2026 the story's scenes were timed there piece by piece, in
-milliseconds a frame:
+23 December 2026 [nine sessions](../../devtools/psp-play.md) were played there
+with the first build that fit into 51 MB, and with the one after it:
+
+| | Before | Since |
+| --- | --- | --- |
+| A run's first layer, made | 30.9 s | 5.8 s |
+| The next layers of the same area | 6.8 and 8.6 s | 1.7 and 2.3 s |
+| The first layer of a later area | 53 s | 7.6 to 8.2 s |
+| ... a Glitch layer, which learns two areas more | 75 s | 11.7 s |
+| ... a liberation's | 8.6 s | 2.4 s |
+| Lan's HP, made | 13.2 s | 2.6 s |
+| The start and the title | 50 frames a second | 60 |
+| A Glitch layer | 50 | 59 |
+| A Crosstalk layer | 47 | 60 |
+| A liberation | 57 | 60 |
+| The story's opening | 53 | 60 |
+
+Nothing was left out for it. [The making of a layer](../../devtools/profiling.md#what-the-psps-profile-found-23-december-2026)
+is the same layer for less, on every machine, and [a frame](psp-and-ds.md#a-frame-in-the-psps-own-pixels)
+stays in the PSP's own pixels. The story's scenes had been timed piece by
+piece before that, in milliseconds a frame:
 
 | | Before | Since |
 | --- | --- | --- |
@@ -106,6 +126,9 @@ next to its like not worked out again, no evening's shade under a scene that
 lights the room itself. And gpSP draws no picture where nobody sees it: a
 frame [played to catch up](../frame-pacing.md), the way into the Net, a batch
 of [fast forward](fast-forward.md).
+
+Tables for the light and the PSP's own pixels took another 3.5 ms off the
+opening's frames later that day.
 
 The opening from the lab to layer 1 took 281 seconds, at 34.9 frames a
 second, and its sound ran dry for 46.7 of them. It takes 140 now, at 59.5
