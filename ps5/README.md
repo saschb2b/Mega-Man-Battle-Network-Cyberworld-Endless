@@ -124,10 +124,12 @@ What differs from the other builds:
   the pixels' order (the canvas is ARGB), multiplies (LCD 3x, twice),
   blends (Depth lighting's world under the canvas) or smooths (Scale's
   Fill and Stretch) goes pixel by pixel, 6 to 20 ms of a desktop's core at
-  1080p. The first of them left 30 frames a second up to 0.27.0; and as
-  the game plays two frames at most for each one shown, LCD 3x and Depth
-  lighting slowed the game itself up to 0.29.2. So SDL draws the canvas at
-  its own size alone, into a copy in the window's order
+  1080p. The game plays two frames at most for each one shown, so what
+  takes longer than two refreshes slows the game itself. The first of the
+  steps left 30 frames a second up to 0.27.0, and Smooth motion, with two
+  of them a frame, half the game's speed; LCD 3x and Depth lighting slowed
+  it up to 0.29.2. So SDL draws the canvas at its own size alone, into a
+  copy in the window's order
   (`src/core/platform_window.c`), and the game's own loops paint the
   window from that (`src/core/platform_paint.c`): 0.3 ms of the same core
   as the picture comes, 0.8 with LCD 3x, 3 with Fill, Depth lighting and
