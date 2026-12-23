@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "bn6_chips.h"
+#include "bn6_expression.h"
 #include "chips.h"
 #include "gfx_raw.h"
 #include "platform.h"
@@ -26,6 +27,7 @@ struct Sprite {
 	size_t size;
 	uint8_t *owned;
 	int anims;
+	uint8_t hides;       /* the pieces of its frames left out, bit 7 the first: other people's heads */
 	CachedFrame *cache;
 };
 
@@ -67,10 +69,23 @@ static Sprite *sprite_load(const uint8_t *rom, uint32_t lists, int cat, int idx)
 	return s;
 }
 
+/* One of BN6's sprites can be several people, a head a piece of it. What it
+ * leaves out of person `idx`'s as its NPCs are dressed (npc_sprite_bytes) */
+static uint8_t other_heads(int idx) {
+	const uint8_t *d = R.data + rom_off(BN6_NPC_DRESS);
+	for (int i = 0; i < BN6_NPC_DRESS_MOST && d[0] != 0xFF; ++i, d += BN6_NPC_DRESS_SIZE)
+		if (d[0] == idx) return d[1];
+	return 0;
+}
+
 Sprite *sprite_get(int cat, int idx) {
 	if (cat < 0 || cat >= 10 || idx < 0 || idx >= 256 || !R.layout) return NULL;
-	if (!sprite_table[cat][idx]) sprite_table[cat][idx] = sprite_load(R.data, R.layout->sprite_lists, cat, idx);
-	return sprite_table[cat][idx];
+	Sprite **s = &sprite_table[cat][idx];
+	if (!*s) {
+		*s = sprite_load(R.data, R.layout->sprite_lists, cat, idx);
+		if (*s && cat == SPR_NPC) (*s)->hides = other_heads(idx);
+	}
+	return *s;
 }
 
 Sprite *sprite_get_rom(const uint8_t *rom, uint32_t lists, int cat, int idx) {
@@ -142,15 +157,21 @@ static void blit_obj(uint32_t *px, int W, const uint8_t *o, int x, int y, const 
 	}
 }
 
-/* A frame's objects' bounds (object part - 1 alone where part > 0): how
- * many objects it has */
-static int frame_bounds(const uint8_t *obj, int part, int *minx, int *miny, int *maxx, int *maxy) {
+/* Whether a frame's object `k` is drawn: object part - 1 alone where
+ * part > 0, else all but those of `hides` */
+static bool obj_drawn(const uint8_t *o, int k, int part, uint8_t hides) {
+	if ((o[4] & 3) > 2) return false;
+	return part > 0 ? k == part - 1 : !(k < 8 && hides & 0x80 >> k);
+}
+
+/* The bounds of a frame's drawn objects: how many it has */
+static int frame_bounds(const uint8_t *obj, int part, uint8_t hides, int *minx, int *miny, int *maxx, int *maxy) {
 	int count = 0, seen = 0;
 	*minx = *miny = 1 << 20;
 	*maxx = *maxy = -(1 << 20);
 	for (const uint8_t *o = obj; !(o[0] == 0xFF && o[1] == 0xFF) && seen < 128; o += 5, ++seen) {
+		if (!obj_drawn(o, seen, part, hides)) continue;
 		int shape = o[4] & 3, size = o[3] & 3;
-		if (shape > 2 || (part > 0 && seen != part - 1)) continue;
 		++count;
 		int x = (int8_t)o[1], y = (int8_t)o[2];
 		int w = obj_dims[shape][size][0], h = obj_dims[shape][size][1];
@@ -191,7 +212,7 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	const uint8_t *objtab = b + le32(f + 12);
 	const uint8_t *obj = objtab + le32(objtab + list * 4);
 
-	int minx, miny, maxx, maxy, count = frame_bounds(obj, part, &minx, &miny, &maxx, &maxy);
+	int minx, miny, maxx, maxy, count = frame_bounds(obj, part, s->hides, &minx, &miny, &maxx, &maxy);
 	CachedFrame *cf = calloc(1, sizeof *cf);
 	if (!cf) return NULL;
 	cf->frame_off = (uint32_t)(f - b);
@@ -206,7 +227,7 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	int k = 0;
 	bool no_shadow = part == SHADOWLESS_PART || (part <= VARIANT_BASE && VARIANT_NO_SHADOW(part));
 	for (const uint8_t *o = obj; !(o[0] == 0xFF && o[1] == 0xFF); o += 5, ++k) {
-		if ((o[4] & 3) > 2 || (part > 0 && k != part - 1)) continue;
+		if (!obj_drawn(o, k, part, s->hides)) continue;
 		const uint8_t *dim = obj_dims[o[4] & 3][o[3] & 3];
 		if (no_shadow && k < 2 && virus_shadow(o, tiles, tiles_len, dim[0], dim[1])) continue;
 		const uint8_t *pl = frame_palette(s, pals, banks, o[4] >> 4, pal);
