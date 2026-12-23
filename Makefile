@@ -441,8 +441,9 @@ $(OUT)/obj/%.o: src/%.c | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -I$(GEN) -c -o $@ $<
 
-# (its loops over a row's bytes: GCC takes them 16 at a time from -O3 on)
-$(OUT)/obj/core/platform_paint.o: private CFLAGS += -O3
+# (its loops over a row's bytes: GCC takes them 16 at a time from -O3 on.
+# Not `private`: a Mac's make is 3.81, which takes the word for a file)
+$(OUT)/obj/core/platform_paint.o: CFLAGS += -O3
 
 # PS5 lacks __assert. On Vita the weak __assert_func in mGBA pulls in
 # its entire standalone frontend. Build just the encoder without asserts.
