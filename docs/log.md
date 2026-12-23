@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-23
+* **Update**: game/keynote.md (the songs and the Emblems counted as the show is on, 111 songs of all three cartridges in place of BN6's 37).
 * **Update**: rom/field-games.md, multirom/doodads.md, research/sources.md and game/field-games.md (ChargeMan's train: A charges the engine and lets it ram a boulder, the whole ride driven clean with the keys alone).
 * **Creation**: multirom/doodads.md (the audit of the three cartridges' map objects), rom/field-games.md (the addresses of six games BN6 plays on its maps), game/field-games.md (what they could become, for the owner).
 * **Update**: rom/bn4.md (the map objects and the mirror), multirom/bn6-gaps.md (the comps' games read), research/sources.md (what was verified of them), code/emu.md (the two headers of names).
