@@ -50,6 +50,7 @@
 #include "hook.h"
 #include "platform.h"
 #include "save_queue.h"
+#include "save_work.h"
 #include "sound_heard.h"
 #include "sound_quiet.h"
 #include "thumb_reloc.h"
@@ -334,6 +335,74 @@ static bool file_is(const char *path, uint8_t mark, size_t n) {
 	return ok;
 }
 
+/* Work on the saves off the frame (save_work.c): a reader that takes its
+ * time, let on by the test */
+static struct {
+	const char *path;
+	SDL_sem *reading, *read_on, *went_on, *end;
+	SDL_threadID worker, taker;
+	bool as_it_stood;
+	int done;
+} WK;
+
+static void slow_reader(void *user) {
+	WK.worker = SDL_ThreadID();
+	SDL_SemPost(WK.reading);
+	SDL_SemWait(WK.read_on);
+	WK.as_it_stood = file_is(WK.path, *(uint8_t *)user, 10);
+	save_queue_go();
+	SDL_SemPost(WK.went_on);
+	SDL_SemWait(WK.end);
+}
+
+static void taken_in(void *user) {
+	(void)user;
+	WK.taker = SDL_ThreadID();
+	++WK.done;
+}
+
+static void save_work_checks(const char *a, const char *b) {
+	WK.path = a;
+	WK.reading = SDL_CreateSemaphore(0);
+	WK.read_on = SDL_CreateSemaphore(0);
+	WK.went_on = SDL_CreateSemaphore(0);
+	WK.end = SDL_CreateSemaphore(0);
+	uint8_t mark = 80;
+	save_queue_file(a, filled(mark, 10), 10);   /* (queued before: written before it reads) */
+	save_work_start(slow_reader, taken_in, &mark);
+	SDL_SemWait(WK.reading);
+	CHECK(!save_work_free() && WK.worker != SDL_ThreadID(), "the work runs beside the frame that began it");
+	save_queue_file(a, filled(81, 10), 10);   /* (these return at once: a frame that saves is not held) */
+	save_queue_file(b, filled(82, 10), 10);
+	SDL_Delay(20);
+	CHECK(file_is(a, 80, 10), "a file queued while the saves are read is not written yet");
+	save_work_tick();
+	CHECK(!WK.done, "a work under way is not handed back");
+	SDL_SemPost(WK.read_on);
+	SDL_SemWait(WK.went_on);
+	save_queue_wait();
+	CHECK(WK.as_it_stood, "the work reads the saves as they stood when it began");
+	CHECK(file_is(a, 81, 10) && file_is(b, 82, 10) && !save_work_free(), "the files queued meanwhile are written once it has read, the work still going on");
+	SDL_SemPost(WK.end);
+	for (int i = 0; i < 2000 && !WK.done; ++i) { save_work_tick(); SDL_Delay(1); }
+	CHECK(WK.done == 1 && WK.taker == SDL_ThreadID() && save_work_free(), "an ended work is handed back once, on the game's thread");
+	/* one begun as another goes on waits for it; a wait hands the last back */
+	SDL_SemPost(WK.read_on);
+	SDL_SemPost(WK.end);
+	SDL_SemPost(WK.read_on);
+	SDL_SemPost(WK.end);
+	mark = 81;
+	save_work_start(slow_reader, taken_in, &mark);
+	save_work_start(slow_reader, taken_in, &mark);
+	CHECK(WK.done == 2 && !save_work_free(), "one work at a time");
+	save_work_wait();
+	CHECK(WK.done == 3 && WK.as_it_stood && save_work_free(), "a wait hands the work back");
+	SDL_DestroySemaphore(WK.reading);
+	SDL_DestroySemaphore(WK.read_on);
+	SDL_DestroySemaphore(WK.went_on);
+	SDL_DestroySemaphore(WK.end);
+}
+
 static void save_queue_checks(void) {
 	char dir[] = "/tmp/cw-saves-XXXXXX", a[64], b[64], tmp[80];
 	if (!mkdtemp(dir)) { ++failures; printf("FAIL: no folder for the save queue's files\n"); return; }
@@ -400,6 +469,7 @@ static void save_queue_checks(void) {
 	save_queue_release();
 	save_queue_wait();
 	CHECK(!save_queue_held() && file_is(a, 72, 10), "a spoilt set is dropped as the hold ends");
+	save_work_checks(a, b);
 	save_queue_quit();
 	remove(a);
 	remove(b);

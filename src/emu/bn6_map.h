@@ -9,6 +9,13 @@
  * world's under it (bn6f's map groups; Lan's HP 0x88, a layer 0x8C) */
 #define BN6_GROUP_INTERNET    0x80
 
+/* A warp's departure over, the map left once its fade is: a sub-mode of
+ * BN6_GAMESTATE's (bn6f sub_800536E; docs/rom/game-state.md). It waits for
+ * the fade, then in the dark for a count of frames, and only then reads
+ * where the warp leads (src/director/director_leave.c). */
+#define BN6_SUB_WARP          0x10
+#define BN6_WARP_WAIT         (BN6_GAMESTATE + 0x68) /* Unk_68, u32: the count, none by a pad */
+
 /* BN6's own word on L (docs/rom/game-state.md): newly pressed on a map, L
  * starts a cutscene that stands MegaMan under a chat box, the text the
  * map's and the story's. The engine keeps L from BN6 on its layers and

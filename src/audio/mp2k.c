@@ -17,7 +17,6 @@ Mp2k M;
  * 0x0093040D): any reverb bits its reverb (13), 4 DirectSound channels, rate
  * 3, which is 176 samples a frame (romlab: docs/rom/sound.md, The sound's mix) */
 #define BN6_PER_FRAME 176
-#define BN6_RING 1584
 #define BN6_MASTER_VOLUME 15
 
 /* the game's ROM copy, as its core holds it (mp2k_game_rom) */
@@ -99,7 +98,7 @@ bool mp2k_init(void) {
 	if (M.max_chans > MP2K_DS_MAX) M.max_chans = MP2K_DS_MAX;
 	M.master_volume = mode >> 12 & 0xF ? mode >> 12 & 0xF : BN6_MASTER_VOLUME;
 	M.per_frame = BN6_PER_FRAME;
-	M.dma_period = BN6_RING / BN6_PER_FRAME;
+	M.dma_period = MP2K_RING / BN6_PER_FRAME;
 	M.dma_counter = M.dma_period;
 	M.div_freq = (16777216u / 10512u + 1) >> 1;
 	for (int i = 0; i < MP2K_CHANS; ++i) M.chans[i].track = M.chans[i].prev = M.chans[i].next = MP2K_NONE;
@@ -308,11 +307,13 @@ static void vsync(void) {
 	if (--M.dma_counter == 0) M.dma_counter = M.dma_period;
 }
 
+/* (SoundMain: the slice a frame mixes at the DMA's count) */
+static int slice_at(int count) { return count > 1 ? M.dma_period - (count - 1) : 0; }
+
 void mp2k_frame(void) {
 	if (!M.ready) return;
 	vsync();
-	/* (SoundMain: the slice this frame mixes, the ring's next) */
-	M.slice = M.dma_counter > 1 ? M.dma_period - (M.dma_counter - 1) : 0;
+	M.slice = slice_at(M.dma_counter);   /* (the ring's next) */
 	mp2k_players_frame();
 	mp2k_cgb_frame();
 	mp2k_mix_frame();
@@ -322,6 +323,25 @@ void mp2k_frame(void) {
 const int8_t *mp2k_mix_right(void) { return &M.ring[0][M.slice * M.per_frame]; }
 const int8_t *mp2k_mix_left(void) { return &M.ring[1][M.slice * M.per_frame]; }
 int mp2k_per_frame(void) { return M.per_frame; }
+
+/* the ring's place of the slice mixed `back` frames before the one at `slice` */
+static size_t slice_before(int slice, int back) { return (size_t)((slice - back + M.dma_period) % M.dma_period * M.per_frame); }
+
+const int8_t *mp2k_mix_before(int side, int back) { return &M.ring[side][slice_before(M.slice, back)]; }
+
+bool mp2k_ring_in(const int8_t ring[2][MP2K_RING], int count) {
+	if (!M.ready || count < 1 || count > M.dma_period) return false;
+	for (int side = 0; side < 2; ++side) memcpy(M.ring[side], ring[side], MP2K_RING);
+	M.dma_counter = (uint8_t)count;
+	M.slice = slice_at(count);
+	return true;
+}
+
+void mp2k_ring_out(int8_t ring[2][MP2K_RING], int count) {
+	for (int side = 0; side < 2; ++side)
+		for (int back = 0; back < M.dma_period; ++back)
+			memcpy(ring[side] + slice_before(slice_at(count), back), M.ring[side] + slice_before(M.slice, back), (size_t)M.per_frame);
+}
 
 /* (a change of its share: its tracks that play work their volume out again) */
 void mp2k_player_louder(Mp2kPlayer *pl) {

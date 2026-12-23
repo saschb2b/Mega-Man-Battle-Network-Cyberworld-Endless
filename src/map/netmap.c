@@ -87,6 +87,8 @@ static Learned *learn_area(int area) {
 	return learned[area];
 }
 
+bool netmap_known(int area) { return !net_area_def(area) || learned[area]; }
+
 void netmap_forget(void) {
 	for (int a = 0; a < NET_AREAS + XAREAS_MAX; ++a)
 		if (learned[a]) { nm_forget(learned[a]); learned[a] = NULL; }

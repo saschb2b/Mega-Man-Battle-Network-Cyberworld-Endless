@@ -133,17 +133,24 @@ static void fork_open(void) {
 	if (emu_debug_on()) fprintf(stderr, "home: the pink pad's panel, %d ways on%s, %d rows\n", n, sealed ? " and the sealed dark way" : "", rows);
 }
 
+/* MegaMan leaves by the way of row `row`, its layer made on his way out */
 static bool fork_take(int row) {
 	if (row < 0 || row >= rows || row_way[row] < 0) return false;
 	int k = row_way[row];
-	if (k >= BACK_FIRST) {
-		if (!home_go_back(k)) return false;
+	if (k >= BACK_FIRST && home_older(k) < 0) return false;
+	leave_home(k);
+	return true;
+}
+
+void home_fork_make(int k) {
+	if (k < BACK_FIRST) {
+		if (!home_take_way(k)) return;
+	} else {
+		if (!home_go_back(k)) return;
 		if (!profile.back_taught) { profile.back_taught = 1; profile_save(); }
-	} else if (!home_take_way(k)) return false;
+	}
 	/* (every way leaves by the pink pad: its warp to the layer built) */
 	lanhp_portal(0, D.group, D.number, D.start_x, D.start_y, D.start_face);
-	lanhp_take(0);
-	return true;
 }
 
 int home_fork_frame(bool on_pad, bool may_open) {

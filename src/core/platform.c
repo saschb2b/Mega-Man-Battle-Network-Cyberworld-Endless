@@ -50,7 +50,7 @@ bool platform_pad_present(void) { return pads_present(); }
 
 /* Smooth motion (settings.ini): the game's two latest frames, each kept
  * whole as it ends, mixed at each refresh of the display by how far the
- * next one is due (main.c's loop). The game runs at the GBA's 60 frames a
+ * next one is due (frame_loop.c). The game runs at the GBA's 60 frames a
  * second; a 90 or 144 Hz display shows each for one refresh or two, or two
  * or three, in turn, which reads as judder; mixed, motion is even, a little
  * blurred, and a frame later. */
@@ -394,7 +394,7 @@ static void finger(const SDL_Event *e) {
 
 #ifdef CW_IOS
 /* The app sent to the background and back, as it happens (an event watch,
- * as iOS wants these: the app may be held right after them): main.c's
+ * as iOS wants these: the app may be held right after them): the frame
  * loop keeps the run and draws nothing meanwhile */
 static int app_moved(void *user, SDL_Event *e) {
 	(void)user;
@@ -549,8 +549,8 @@ void platform_shutdown(void) {
 	/* (the saves as the game ends them, written and then copied before it
 	 * goes: save_queue.h, mirror.h; a statistics' request under way given
 	 * up) */
-	save_queue_quit();
 	mirror_flush();
+	save_queue_quit();
 	analytics_net_quit();
 	feel_close();
 	pads_close();
@@ -661,6 +661,7 @@ static void poll_event(const SDL_Event *e) {
 		SDL_free(e->drop.file);
 		break;
 	case SDL_WINDOWEVENT:
+		platform_refresh_forget();
 		if (e->window.event == SDL_WINDOWEVENT_SIZE_CHANGED) resized();
 		if (e->window.event == SDL_WINDOWEVENT_FOCUS_LOST) let_go();
 		if (e->window.event == SDL_WINDOWEVENT_LEAVE) platform_mouse(e);
@@ -834,17 +835,20 @@ static void copy_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha, con
 static bool draw_under(const PlatformPicture *p) {
 	static SDL_Texture *tex;
 	static int w, h, lost;   /* (its size; P.textures_lost when it was made) */
+	static unsigned held;    /* (the picture on it) */
 	if (!tex || w != p->w || h != p->h || lost != P.textures_lost) {
 		if (tex && lost == P.textures_lost) SDL_DestroyTexture(tex);
 		tex = SDL_CreateTexture(P.renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, p->w, p->h);
 		w = p->w;
 		h = p->h;
 		lost = P.textures_lost;
+		held = 0;
 		if (!tex) return false;
 		SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
 	}
 	SDL_SetTextureScaleMode(tex, p->at.w % p->w == 0 ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
-	SDL_UpdateTexture(tex, NULL, p->px, p->w * 4);
+	if (held != p->made) SDL_UpdateTexture(tex, NULL, p->px, p->w * 4);
+	held = p->made;
 	SDL_RenderCopy(P.renderer, tex, NULL, &p->at);
 	return true;
 }
@@ -883,15 +887,7 @@ static void show_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha) {
 void platform_present_blend(double w) {
 	/* (a display at a multiple of 60 Hz shows every frame for the same
 	 * refreshes: mixing would only show it a frame later) */
-	static int hz = -1;
-	if (hz < 0) {
-#ifdef __EMSCRIPTEN__
-		hz = 0;   /* (a page is not told its screen's refresh) */
-#else
-		SDL_DisplayMode m;
-		hz = SDL_GetWindowDisplayMode(P.window, &m) == 0 ? m.refresh_rate : 0;
-#endif
-	}
+	int hz = platform_refresh();
 	if (hz > 0 && (hz % 60 <= 1 || hz % 60 >= 59)) w = 1;
 	if (blend_n == 0) {
 		if (P.canvas) show_frames(P.canvas, NULL, 255);

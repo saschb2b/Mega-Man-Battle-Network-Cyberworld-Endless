@@ -223,6 +223,7 @@ on every seed ([tools/play.py](play.md) has the steps):
 | `keynotemail told 1 seen 0 due`: how often the capsule has offered [SciLab's mail](../game/keynote.md#its-mail), whether the keynote was seen, and whether the mail is `due`, `offered` or `quiet`; while the show is on `keynote 3 cue 40 box 2/5`, its state (3: it plays), cue and chat box, and `screen=keynote` | a run, at home too | `director_keynote_describe`, `keynote_news.c` |
 | `mom fridge busy at 72 -62` or `mom fridge walks at 68 -30`: what [Lan's mother](../world/home/mom.md) is at or on her way to and where she is, `momasked N told T dined D` how often she was asked this visit and what the profile has of her, `dad home` or `out`, `tv keynote` or `opening` | Lan's house | `home_mom_describe`, `home_mom.c` |
 | `map open`, `hidden` (opened by a press, under a chat for now) or `closed`: the layer's map over the picture (issue #840) | a layer | `director_describe`, `director_describe.c` |
+| `leaving no`, `fade` (BN6's warp out has begun, the next layer not made yet), `home` (the same, by an exit that leads home) or `made` (it is, MegaMan on his way in), and `fade N%`, how much of the picture BN6's fade has taken, 100% its black or its white alone ([Leaving a layer](../engine/emulation/layer.md#leaving-a-layer)). The black lasts some twenty frames and an `until` looks every sixty: `('repeat', 'wait 2', 'leaving=made', 60)` | a run, at home too | `leave_describe`, `director_leave.c` |
 | `choice K/N` (the cursor on option K of the N a chat box asks) | while BN6's box shows a question | `talk_describe`, `talk.c` |
 | `pickat K/N` the cursor's row as a player counts it, `pickof hp`, `chip`, `program` or `skip` what that row is (with the pick's other lines, `pick`, `offers`, `pickrows`, `pickrow`, `pickready`, below) | a reward pick's screen | `director_pick_describe`, `reward_pick.c` |
 | `shoprows N`, and of the row under the cursor `price N` (as shown, zenny or BugFrags) and `stock N` | BN6's shop screen | `shop_describe`, `shop.c` |
@@ -456,7 +457,7 @@ quit found the run in, told from the state as a player sees it:
 | **battle**: a battle under way, to its RESULT | nothing new | the last checkpoint saved, on this layer: the battle is not kept, and neither is what was won since that checkpoint |
 | **guardian**: his staging, his fight and his end, to his Guardian Data | nothing new | the last checkpoint saved: the arena's door, or the Guardian Data once it stands |
 | **guardian** during [the opening pan](../game/bosses/sequence.md), `quit here` with `data taken` (7/4) | the pick already taken | The same layer, HP, funds and ScrtData as at the quit. The same guardian is done, the data taken and the exit pad open. |
-| **home**: in the town | nothing new | the last checkpoint saved: Lan's HP's or the PET's Save's; before the HP's, the layer left, at its Guardian Data |
+| **home**: in the town, or in an exit's warp there (`leaving home`) | nothing new | the last checkpoint saved: Lan's HP's or the PET's Save's; before the HP's, the layer left, at its Guardian Data |
 
 and after every CONTINUE the game goes on: MegaMan is free within 900
 frames (issue #23's kind: a state that came back held), and the game's

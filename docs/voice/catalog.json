@@ -1732,7 +1732,7 @@
    "line": 134
   },
   "launcher_text:quit_words": {
-   "header": "\"Press Esc again to quit\", as main.c says it where there is a ROM",
+   "header": "\"Press Esc again to quit\", as frame_loop.c says it where there is a ROM",
    "line": 213
   },
   "launcher_text:refuse_why": {
@@ -6550,7 +6550,7 @@
   {"container":"launcher_text:refuse_why","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","id":"launcher_text:refuse_why","line":191,"lines":["launcher_text:refuse_why:0","launcher_text:refuse_why:1"],"speakers":["Screen"],"title":"Refuse why","when":""},
   {"container":"launcher_text:saves_line_desktop","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","id":"launcher_text:saves_line_desktop","line":200,"lines":["launcher_text:saves_line_desktop:0"],"speakers":["Screen"],"title":"The saves' line","when":"The saves' line: where they are kept. A phone's is two lines, the first one standing alone where there is room for no more: its folder's name (NULL or \"\": none chosen), whether automatic copies are enabled, and `refused` where the last copy could not be written there"},
   {"container":"launcher_text:saves_line_phone","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","id":"launcher_text:saves_line_phone","line":207,"lines":["launcher_text:saves_line_phone:0","launcher_text:saves_line_phone:1","launcher_text:saves_line_phone:2","launcher_text:saves_line_phone:3"],"speakers":["Screen"],"title":"Saves line phone","when":""},
-  {"container":"launcher_text:quit_words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","id":"launcher_text:quit_words","line":215,"lines":["launcher_text:quit_words:0","launcher_text:quit_words:1","launcher_text:quit_words:2","launcher_text:quit_words:3"],"speakers":["Screen"],"title":"\"Press Esc again to quit\", as main.c says it where there is a ROM","when":"\"Press Esc again to quit\", as main.c says it where there is a ROM"},
+  {"container":"launcher_text:quit_words","domain":"The ROMs screen","file":"src/launcher/launcher_text.c","id":"launcher_text:quit_words","line":215,"lines":["launcher_text:quit_words:0","launcher_text:quit_words:1","launcher_text:quit_words:2","launcher_text:quit_words:3"],"speakers":["Screen"],"title":"\"Press Esc again to quit\", as frame_loop.c says it where there is a ROM","when":"\"Press Esc again to quit\", as frame_loop.c says it where there is a ROM"},
   {"container":"launcher_share_text:copy_button_text","domain":"The ROMs screen","file":"src/launcher/launcher_share_text.c","id":"launcher_share_text:copy_button_text","line":7,"lines":["launcher_share_text:copy_button_text:0"],"speakers":["Screen"],"title":"The device lacking ROMs","when":"The device lacking ROMs: the offer (its button and note), the wait for the other player, the copy, and how one ended (\"\" where it is whole)"},
   {"container":"launcher_share_text:copy_offer_text","domain":"The ROMs screen","file":"src/launcher/launcher_share_text.c","id":"launcher_share_text:copy_offer_text","line":10,"lines":["launcher_share_text:copy_offer_text:0"],"speakers":["Screen"],"title":"Copy offer text","when":""},
   {"container":"launcher_share_text:copy_asking_text","domain":"The ROMs screen","file":"src/launcher/launcher_share_text.c","id":"launcher_share_text:copy_asking_text","line":13,"lines":["launcher_share_text:copy_asking_text:0"],"speakers":["Screen"],"title":"Copy asking text","when":""},

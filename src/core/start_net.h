@@ -3,7 +3,7 @@
  * saves sent by a code (transfer_link.h) and kept in step
  * (cloud_link.h, saves_cloud.h: a pull due as the title comes up), over
  * the official Square's server or --dev online's; and Discord's presence
- * (discord.h), its frame and its end handed to main.c's loop. None opens
+ * (discord.h), its frame and its end handed to the frame loop. None opens
  * a connection here. */
 #ifndef CW_START_NET_H
 #define CW_START_NET_H

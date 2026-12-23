@@ -114,12 +114,25 @@ bool audio_render_wav(int rom, int song, int seconds, const char *path);
  * (docs/engine/emulation/engine-sound.md, The game's music under the
  * engine's screens). Nothing where there is no sound to play on.
  * music_carry_held: a frame the core is held under such a screen, the song
- * taken at the first; music_carry_resume: the core about to run again, the
- * song given back; music_carry_drop: the game left (its scene, a soft
- * reset), the engine's song stopped, nothing given back. */
+ * taken at the first; music_carry_still: the core about to be held through
+ * one long step with no screen over it (a layer's making,
+ * director_leave.c), the game's song taken alone, none played where it
+ * plays none; music_carry_resume: the core about to run again, the song
+ * given back; music_carry_drop: the game left (its scene, a soft reset),
+ * the engine's song stopped, nothing given back. */
 void music_carry_held(void);
+void music_carry_still(void);
 void music_carry_resume(void);
 void music_carry_drop(void);
+/* (theirs, under audio_lock: the engine's sound put in the place of the
+ * game's, `on`, the game's ring taken in with its song (mp2k_ring_in): heard
+ * from where the core's sound is played out, the two mixes the game has not
+ * finished playing first, and each as late in its frame as the core's. At
+ * its end, what the engine has made and not played, and after that what it
+ * would play next, how many frames of either given) */
+void audio_in_place(bool on);
+int audio_rest(int16_t *out, int frames);
+int audio_next(int16_t *out, int frames);
 
 /* Fast forward's music (music_fast.c; docs/engine/emulation/fast-forward.md,
  * The music): while the game runs fast, its song plays on at the GBA's pace on the

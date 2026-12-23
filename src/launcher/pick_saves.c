@@ -15,6 +15,7 @@
 #include "game.h"
 #include "pick.h"
 #include "platform.h"
+#include "save_work.h"
 #ifdef CW_DESKTOP
 #include "desktop.h"
 #endif
@@ -51,6 +52,7 @@ static bool prefs_write(void) {
 }
 
 bool saves_folder_keep(const char *path) {
+	save_work_wait();   /* (a copy under way reads the folder) */
 	prefs_load();
 	if (strlen(path) >= sizeof folder || strpbrk(path, "\r\n")) return false;
 	snprintf(folder, sizeof folder, "%s", path);

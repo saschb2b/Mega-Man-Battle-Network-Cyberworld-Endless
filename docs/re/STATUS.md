@@ -47,6 +47,7 @@ Updated 23 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 - 23 Dec 2026: Looked at every map object of the three cartridges and played six of the ten games BN6 has on its maps, none of which a run uses.
 - 23 Dec 2026: Followed Gregar's word on L from its check on the map to the cutscene that holds MegaMan, its two flags and the lists of its texts.
 - 23 Dec 2026: Read how Gregar draws a map's new columns and rows as the camera moves, and the record it keeps of the tile it last drew them round. A floor the engine changes is written into the picture from that record now.
+- 23 Dec 2026: Read how a pad's warp ends: a sub-mode that waits for the fade, then for a count of frames, and only then reads where the warp leads. The next layer is made there now, with the screen black, where it had held the picture as MegaMan stepped on the exit pad.
 
 ## Experiments
 
