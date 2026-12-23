@@ -169,6 +169,9 @@ int key_item(int id);
 void jack_in_see(void);
 void jack_in_frame(void);
 void jack_in_shut(void);
+/* ... in a state's words: `jackin` BN6's frame of the tunnel ours is drawn
+ * over, 0 outside it, and `jackinfloors` the floors MegaMan falls past */
+void jack_in_describe(FILE *f);
 void end_run(void);
 /* The short net won: its Nest's guardian fell and MegaMan stepped on its
  * exit (director_end.c, as end_run) */

@@ -101,6 +101,7 @@ static void describe_place(FILE *f) {
 
 void director_describe(FILE *f) {
 	camp_describe(f);
+	jack_in_describe(f);
 	/* (off the run's maps, the Net Square's visit: where MegaMan stands, for a tour's walk) */
 	if (!D.active) { fprintf(f, "where none\npos %d %d %d\n", bn6_player_x(), bn6_player_y(), bn6_player_z()); return; }
 	int sub = emu_read8(BN6_GAMESTATE), hp, max;

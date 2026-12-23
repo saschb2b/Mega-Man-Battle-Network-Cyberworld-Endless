@@ -1,7 +1,9 @@
 """Dr. Hikari's base camp (docs/game/base-camp.md), its scenes met as a
 player meets them: before the first dive, on the way home, after a deletion
 and at the short net's end, each told once a profile (the short net's end
-after every win), START through any of them, and none lost to a quit."""
+after every win), START through any of them, and none lost to a quit. A
+typed seed's run hears none of it, nor does the week's dive
+(online_week.py)."""
 
 # (story=99: a headless run told the story as one of the title's is;
 # storytold=: the scenes told before, a bit each by enum CampScene)
@@ -15,7 +17,7 @@ def told(*scenes):
     return sum(1 << s for s in scenes)
 
 
-def paged(cond, times=140):
+def paged(cond, times=300):   # (the opening's lab alone is two minutes with every line left at once)
     return ('repeat', 'press A; wait 24', cond, times)
 
 
@@ -30,9 +32,10 @@ def nest(*before):
     return f'CYBERWORLD_AUTOPILOT=weak --scene emu --seed 3 --run-depth 10 --setup short --dev quiet,story=99,storytold={told(*before)}'
 
 
-def visit(scene, depth, *before, setup='short', bit=None):
+def visit(scene, depth, *before, setup='short', guards):
     """The scene of a homecoming: once, and MegaMan left where he came home."""
-    return dict(NEEDS=NEEDS, START=home(depth, *before, setup=setup), STEPS=[
+    return dict(GUARDS=guards + ', told once, and MegaMan is in the HP after it as he came home.', NEEDS=NEEDS,
+                START=home(depth, *before, setup=setup), STEPS=[
         ('until', 'exitpad=open', 9000),
         ('until', 'where=town', 3000),
         ('until', f'camp={scene}', 1500),
@@ -110,6 +113,35 @@ MANY = {
             ('expect', "place=Lan's Room"),
             ('expect', 'chat=closed'),
         ]),
+    'opening-from-the-title': dict(
+        GUARDS="NEW GAME on a fresh profile, its first setup jacked in: the lab, then Lan's room, as from any other start.",
+        NEEDS=NEEDS, START='CYBERWORLD_STATE_POS=1 --scene title --dev story=99', STEPS=[
+            ('repeat', 'press START; wait 40', 'title=menu'),
+            ('expect', 'cursor=new'),
+            ('repeat', 'press A; wait 40', 'title=setup|title=leaving|scene=emu'),
+            ('repeat', 'press START; wait 60', 'scene=emu'),
+            ('until', f'camp={OPENING}', 600),
+            ('expect', 'campplace=lab'),
+            ('expect', 'campback=no'),
+            *TO_LAN,
+            ('expect', 'story=2'),
+        ]),
+    'typed-seed-silent': dict(
+        GUARDS="A run on a seed of the player's own hears nothing of the story, for anyone may be racing it: Dad's own call, and Lan in his room.",
+        NEEDS=NEEDS, START='CYBERWORLD_STATE_POS=1 --scene setup --dev story=99', STEPS=[
+            ('until', 'title=setup', 600),
+            ('do', 'wait 30; press UP; wait 10'),
+            ('expect', 'row=seed'),
+            ('do', 'press A; wait 6; press UP; wait 4; press A; wait 10'),
+            ('repeat', 'press START; wait 60', 'scene=emu'),
+            ('until', 'chat=open', 900),
+            ('expect', 'camp=0'),
+            ('repeat', 'mash A 60', 'chat=closed'),
+            FREE,
+            ('expect', 'camp=0'),
+            ('expect', 'story=0'),
+            ('expect', "place=Lan's Room"),
+        ]),
     'opening-quit': dict(
         GUARDS="Quit in the opening, it is told from its start the next time.",
         NEEDS=NEEDS, START=ROOM, STEPS=[
@@ -137,10 +169,11 @@ MANY = {
             ('expect', 'campmorning=0'),
             ('expect', 'story=2'),
         ]),
-    'home-after-an-act': visit(FIRST_HOME, 3, OPENING),
-    'home-in-the-evening': visit(LATE, 6, OPENING, FIRST_HOME),
-    'home-the-night-before-the-nest': visit(LAST_NIGHT, 9, OPENING, FIRST_HOME, LATE),
-    'home-from-the-endless-net': visit(TWO_SIGNALS, 3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, setup='endless'),
+    'home-after-an-act': visit(FIRST_HOME, 3, OPENING, guards="The first act won: the second area goes out"),
+    'home-in-the-evening': visit(LATE, 6, OPENING, FIRST_HOME, guards='Home in the evening: Dr. Hikari alone, his two calls'),
+    'home-the-night-before-the-nest': visit(LAST_NIGHT, 9, OPENING, FIRST_HOME, LATE, guards='The night before the Nest: the third time he asks'),
+    'home-from-the-endless-net': visit(TWO_SIGNALS, 3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, setup='endless',
+                                       guards="The endless net's first act won: two signals on the wall"),
     'fell': dict(
         GUARDS="MegaMan's first deletion: the camp's side of it, then the run's summary; the second one the summary alone.",
         NEEDS=NEEDS, START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile,story=99,storytold={told(OPENING)}', STEPS=[

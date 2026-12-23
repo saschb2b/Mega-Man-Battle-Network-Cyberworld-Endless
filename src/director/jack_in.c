@@ -154,6 +154,11 @@ void jack_in_see(void) {
 	J.t = (int)emu_read32(BN6_JACK_IN_FRAME);
 }
 
+void jack_in_describe(FILE *f) {
+	bool seen = J.t && J.floors;
+	fprintf(f, "jackin %d\njackinfloors %d\n", seen ? J.t : 0, seen ? J.above : 0);
+}
+
 void jack_in_frame(void) {
 	enum { REAL_WORLD = 0x80 };
 	int mode = main_mode();

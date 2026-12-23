@@ -3,7 +3,8 @@ lans-hp.md): R at Lan's PC, on its cells and a step short of them, takes
 MegaMan to Lan's HP, and R away from it has him say where the PC is; in
 Lan's HP the pink pad leads to the first layer, walked onto from the
 corridor, from its left rim and stood on its pink middle (BN6's trigger
-stops short of the pad's art, sessions 74 and 75)."""
+stops short of the pad's art, sessions 74 and 75). What is seen on the
+way is ours (docs/world/home/jack-in.md)."""
 
 ROOM = 'room'
 FREE = ('until', 'held=none', 600)
@@ -52,6 +53,18 @@ MANY = {
             ('do', 'press LEFT; wait 20'),
             ('repeat', 'press A; wait 40', "place=Lan's Room", 20), FREE,
             ('expect', 'megaman=in'),
+        ]),
+    'our-own-way-in': dict(
+        GUARDS="The picture of the jack-in is our own while BN6 counts its tunnel, a floor or more to fall past, and it's let go once MegaMan stands in Lan's HP.",
+        NEEDS=('bn4', 'bn5'), START=ROOM,
+        STEPS=[
+            ('expect', 'jackin=0'),
+            ('do', 'place -40 -8 7; wait 10; press R; wait 40'),
+            ('until', 'jackin>100', 600),
+            ('expect', 'jackinfloors=1'),       # (the great hole: a first run has won no act to fall past)
+            ('until', "place=Lan's HP", 900),
+            ('expect', 'jackin=0'),
+            ('expect', 'jackinfloors=0'),
         ]),
     'pc-a-step-short': dict(
         GUARDS="R a step in front of the PC's cells (two playtesters at the desk heard \"The PC's straight up,Lan!\"): Lan steps onto them and jacks in.",
