@@ -330,11 +330,12 @@ one instruction the PSP has for it and not a call (`-fno-math-errno`), and
 a drawing's minimum, maximum and next whole number are its own
 (`jack_in_art.h`): the library asks first what kind of number it was given.
 
-**What is left** of a Glitch layer's slower moments is gpSP starting its
-translations over. It drops them all when the engine writes into the ROM,
-be it code or data, and a Glitch layer writes data there every tenth frame:
-244 times in 2,400 frames, where the other layers have 10 to 17. It would
-have to know which parts of the ROM it has translated.
+gpSP drops all its translations when the engine writes into the ROM, and
+making them anew takes two frames' time. What the game only reads there is
+written as data, which leaves them standing (`emu_write_data`). A Glitch
+layer's copy wrote its script as code, each frame of its mosaic: 226 of the
+244 times gpSP started over in that session, where the other layers have
+10 to 17.
 
 A texture is 512 pixels wide and high at most. SDL refuses a larger one,
 draws nothing in its place and says so in a log nobody read: the engine's

@@ -1,5 +1,5 @@
 by: claude-code/claude-opus-5-6
-at: 2026-12-23T21:55:00Z
+at: 2026-12-23T22:15:00Z
 * **Addition**: devtools/psp-play.md (`tools/psp_play.py`: the PSP's build played through nine sessions in PPSSPP with a PSP's 51 MB, each judged by its frames, its heap and what SDL refused, with a profile by function), devtools/index.md and code/tools.md (its line and row, `tools/psp_bench/ppsspp.patch`), project/agent-guide.md (the PSP's check is that tool's).
 * **Update**: engine/emulation/small-handhelds.md (what the PSP waits for a layer and shows in a second before and since, its memory again, `LEAN_SPARSE_GLITCH`, `LEAN_NO_CLAIMS`, what a new feature is held to), engine/emulation/psp-and-ds.md (a frame kept in the PSP's own pixels from gpSP to the screen, a room's light by two tables, the engine's own words that were never drawn on a PSP), devtools/profiling.md (what a PSP's profile found in making a layer: the pixel tests, the best pairs, an area's maps, the act's battles).
 * **Update**: rom/bn5-ds.md and engine/zipped-roms.md (the cartridge hashed whole once, then the chunks the view takes), engine/emulation/free-space.md (a PSP keeps no claims), game/glitch-layer.md (the small handhelds' own drawing), code/net-and-map.md, code/director.md and code/emu.md (rows of the new files).

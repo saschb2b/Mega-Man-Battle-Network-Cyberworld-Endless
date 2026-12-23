@@ -102,7 +102,7 @@ with the first build that fit into 51 MB, and with the one after it:
 | ... a liberation's | 8.6 s | 2.4 s |
 | Lan's HP, made | 13.2 s | 2.6 s |
 | The start and the title | 50 frames a second | 60 |
-| A Glitch layer | 50 | 59 |
+| A Glitch layer | 50 | 60 |
 | A Crosstalk layer | 47 | 60 |
 | A liberation | 57 | 60 |
 | The story's opening | 53 | 60 |
