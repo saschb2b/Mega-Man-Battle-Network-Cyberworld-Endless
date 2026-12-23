@@ -1,86 +1,81 @@
 /* The rescue pack's rules, with nothing drawn and nothing of the game's
- * read: a way home of four places, the things on Tab's shelf, a pack of a
- * few squares and how whoever walks with it gets on. The scene and the
- * solver (tab_solve, tests/test_duty_tab.c) run the same tab_walk.
- * docs/game/friend-duties/rescue-pack.md */
+ * read: things in cartons of a few squares, the stickers that say what
+ * each puts up with, a box they fill to the last square and a solver that
+ * knows every way they go in. The scene and tests/test_duty_tab.c use the
+ * same ones. docs/game/friend-duties/rescue-pack.md */
 #ifndef CW_DUTY_TAB_RULES_H
 #define CW_DUTY_TAB_RULES_H
 
 #include <stdbool.h>
 #include <stdint.h>
 
-/* The lost Navis in patrol_lines.c's order. Each turns the packing round. */
+/* The lost Navis in patrol_lines.c's order */
 enum { LOST_CIRCLES, LOST_WHISPERS, LOST_LATE, LOST_MAP, LOST_THERE_YET, LOST_SITTER,
 	LOST_CAMERA, LOST_ONE_MORE, LOST_BROTHERS, LOST_SINGER, LOST_HEEL, LOST_GUIDE, LOST_COUNT };
 
-/* On the kid's map there's a dragon. It isn't there. */
-enum { PLACE_DARK, PLACE_WIND, PLACE_STAIRS, PLACE_GAP, PLACE_COLD, PLACE_KINDS, PLACE_DRAGON = PLACE_KINDS };
+enum { THING_RICE, THING_YARN, THING_COMIC, THING_COMPASS, THING_FISH,
+	THING_TEA, THING_LAMP, THING_FLOWER, THING_CAKE, THING_ICE, THING_RADIO, THING_CAMERA, THING_SLIPPERS,
+	THING_UMBRELLA, THING_CHAIR, THING_TEDDY,
+	THING_BLANKET, THING_SOUP, THING_COOLER, THING_PRESENT, THING_ROPE, THING_LIGHTS,
+	THING_SWEATER, THING_SIGN, THING_SOCK, THING_FLAG, THING_SCARF, THING_PAN, THINGS };
 
-enum { THING_LAMP, THING_UMBRELLA, THING_CAKE, THING_BLANKET, THING_TEA, THING_ROPE, THING_BEAR, THING_RADIO,
-	THING_YARN, THING_COMIC, THING_STOOL, THING_GIFT, THINGS };
+/* The stickers: hot and cold can't touch, this way up can't be turned,
+ * nothing goes on top of glass. The last is only on a HeelNavi's teddy:
+ * nobody may see it, so something has to lie on it. */
+enum { STICK_HOT = 1, STICK_COLD = 2, STICK_UP = 4, STICK_GLASS = 8, STICK_SECRET = 16 };
+int tab_stickers(int thing);
 
-enum { PACK_W = 4, PACK_H = 3, PLACES = 4, SHELF_STOCK = 6, SHELF_MOST = 7, PACKED_MOST = 9, GLITTER = 3, SITS = 3 };
+/* A square of the box is y * BOX_W + x, and a bit each in a mask. */
+enum { BOX_W = 6, BOX_H = 4, SQUARES = BOX_W * BOX_H, THINGS_MOST = 8, FORM_MOST = 5 };
 
-/* Squares are a bit each: square x, y is bit y * PACK_W + x. A thing is
- * held by its top left one and can't be turned. */
-int tab_squares(uint16_t mask);
-int tab_wide(int thing);
-int tab_tall(int thing);
-
-typedef struct { uint8_t thing, at; } TabPut;   /* `at` its top left square */
-typedef struct { int n; TabPut put[PACKED_MOST]; } TabBag;
-
-/* A layer's job */
+/* A carton's squares, from its top left corner, turned right `turn` times */
 typedef struct {
-	uint8_t navi, place[PLACES];
-	uint8_t shelf[SHELF_MOST], shelves;
-	uint16_t room;       /* the pack's own squares */
-	uint8_t glitter;     /* bit i: something glitters on the way to place i, PLACES at the top */
-	TabPut fixed;        /* the late birthday present, THINGS nothing */
-} TabDeal;
+	uint8_t w, h, n, x[FORM_MOST], y[FORM_MOST];
+	bool again;         /* the same squares as with fewer turns */
+	uint32_t mask;      /* with its corner in the box's */
+} TabForm;
+const TabForm *tab_form(int thing, int turn);
 
-uint16_t tab_taken(const TabBag *b);
-/* The thing's squares at `at`, 0 where they'd stick out of the grid */
-uint16_t tab_mask(int thing, int at);
-/* Whether it goes in there with what's packed already */
-bool tab_fits(const TabDeal *d, const TabBag *b, int thing, int at);
+typedef struct { uint8_t thing, turn, at; } TabPut;   /* `at` its top left corner's square */
 
-/* The way up, a step at a time */
-enum { STEP_SHINE, STEP_NO_ROOM, STEP_SWAP, STEP_USE, STEP_SIT, STEP_FREE, STEP_AGAIN, STEP_SNACK, STEP_HOARSE, STEP_HOME, STEP_STAY };
 typedef struct {
-	uint8_t what;
-	uint8_t place;       /* of PLACES, PLACES at the top */
-	uint8_t thing;       /* what helped, what was eaten, what would have helped or had to go */
-	uint8_t put;         /* where it is in the bag */
-} TabStep;
-enum { WALK_MOST = 32 };
-typedef struct {
-	TabStep step[WALK_MOST];
-	int steps, sits, finds;
-	bool home;
-} TabWalk;
-TabWalk tab_walk(const TabDeal *d, const TabBag *b);
-/* How often they can sit down before they stay */
-int tab_patience(const TabDeal *d);
+	uint8_t navi, w, h;
+	uint8_t socket;               /* the square Beat's program goes in */
+	uint8_t n, thing[THINGS_MOST];
+	bool packed;                  /* the first of them is in there already, and it stays: the late present */
+	bool one_more;                /* the last of them is only asked for once the others are in */
+	TabPut way[THINGS_MOST];      /* a way to pack it, in the things' order */
+	uint8_t ways;                 /* how many there are, counted to one more than there should be */
+	/* Where each lies on the counter, its carton's corner in pixels */
+	int16_t x[THINGS_MOST], y[THINGS_MOST];
+} TabBox;
 
-/* Whether `thing` is any good to them at place `i`, were it all they had */
-bool tab_helps(const TabDeal *d, int thing, int i);
-/* The first place on their way they'd have to sit down at, PLACES none */
-int tab_worry(const TabDeal *d, const TabBag *b);
+/* The box on the 240 x 160 picture and the counter to its left and right */
+enum { SQUARE = 16, BOX_FOOT = 132, BOX_RIM = 5, COUNTER_TOP = 55, COUNTER_FOOT = 158 };
+int tab_box_x(const TabBox *b);
+int tab_box_y(const TabBox *b);
 
-/* Every set of the shelf's things that fits, walked. A good one gets them
- * home without sitting down and with two finds or more, and nothing in it
- * could stay behind. With more than GOOD_MOST of them it stops there. */
-enum { GOOD_LEAST = 2, GOOD_MOST = 3 };
-typedef struct {
-	int packs, good, best;    /* how many fit, how many are good, the most finds without a sit */
-	unsigned good_set[GOOD_MOST];      /* the good ones as bits of the shelf's row */
-	int obvious_sits, obvious_finds;   /* one thing for each place, what first comes to mind */
-	bool all;                 /* the whole shelf goes in */
-} TabSolved;
-TabSolved tab_solve(const TabDeal *d);
-bool tab_fair(const TabSolved *s);
-/* The layer's deal: the first fair one its seed comes to */
-TabDeal tab_deal(uint32_t seed, int navi);
+/* The squares of a carton at `at`, 0 where it sticks out of the box */
+uint32_t tab_mask(const TabBox *b, const TabPut *p);
+/* The squares things can go in: all but the socket */
+uint32_t tab_room(const TabBox *b);
+
+/* What's wrong with a box: two of its things that can't lie like that. `a`
+ * is the one that minds. */
+enum { CLASH_HEAT, CLASH_TOP, CLASH_SEEN };
+typedef struct { uint8_t what, a, b, square; bool below; } TabClash;   /* at the edge right of the square, or under it */
+enum { CLASHES = 12 };
+/* `in`: a bit for each of `put` that is in the box. Until it's `full`
+ * something may still be put over what nobody may see. */
+int tab_clashes(const TabBox *b, const TabPut *put, unsigned in, bool full, TabClash out[CLASHES]);
+
+/* Every way to fill the box, `most` at most, into `out` (or NULL) in the
+ * things' order; `free` without a look at the stickers. How many */
+int tab_ways(const TabBox *b, bool free, TabPut (*out)[THINGS_MOST], int most);
+
+/* The box for one of them. `size` from 0 (four things) to 3 (seven): the
+ * bigger, the fewer ways */
+enum { BOX_SIZES = 4, WAYS_MOST = 24 };
+TabBox tab_deal(uint32_t seed, int navi, int size);
 
 #endif

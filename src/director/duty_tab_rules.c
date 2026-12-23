@@ -1,357 +1,249 @@
-/* duty_tab_rules.h: one walk for the scene and for the solver. */
+/* The rescue pack's rules (duty_tab_rules.h). Nothing of the game's is
+ * read here, so the unit test packs every box on its own. */
 #include "duty_tab_rules.h"
 
 #include <string.h>
 
-#define ON(p) (1u << (p))
-
-enum { ALWAYS = 99 };
-
-/* Its squares, the places it's good for and how often. Food is gone once
- * it's eaten and leaves its squares free. A flask stays, empty. */
-static const struct { uint16_t shape; uint8_t good, uses; bool food; } thing_of[THINGS] = {
-	[THING_LAMP]     = { 0x011, ON(PLACE_DARK) | ON(PLACE_COLD), ALWAYS, false },
-	[THING_UMBRELLA] = { 0x007, ON(PLACE_WIND) | ON(PLACE_GAP), ALWAYS, false },
-	[THING_CAKE]     = { 0x003, ON(PLACE_STAIRS), 1, true },
-	[THING_BLANKET]  = { 0x033, ON(PLACE_COLD) | ON(PLACE_WIND), ALWAYS, false },
-	[THING_TEA]      = { 0x011, ON(PLACE_COLD) | ON(PLACE_STAIRS), 1, false },
-	[THING_ROPE]     = { 0x003, ON(PLACE_GAP) | ON(PLACE_STAIRS), ALWAYS, false },
-	[THING_BEAR]     = { 0x031, ON(PLACE_DARK), ALWAYS, false },
-	[THING_RADIO]    = { 0x003, ON(PLACE_DARK) | ON(PLACE_STAIRS), ALWAYS, false },
-	[THING_YARN]     = { 0x001, 0, ALWAYS, false },
-	[THING_COMIC]    = { 0x001, 0, ALWAYS, false },
-	[THING_STOOL]    = { 0x031, 0, 1, true },
-	[THING_GIFT]     = { 0x033, 0, ALWAYS, false },
+/* How each lies on the counter, and what's stuck on it */
+static const struct { const char *form; uint8_t stickers; } thing_of[THINGS] = {
+	[THING_RICE] = { "#", 0 }, [THING_YARN] = { "#", 0 }, [THING_COMIC] = { "#", 0 }, [THING_COMPASS] = { "#", 0 },
+	[THING_FISH] = { "#", STICK_UP | STICK_GLASS }, [THING_FLOWER] = { "#|#", STICK_UP | STICK_GLASS },
+	[THING_TEA] = { "#|#", STICK_HOT }, [THING_LAMP] = { "#|#", STICK_UP }, [THING_CAKE] = { "##", STICK_UP | STICK_GLASS },
+	[THING_ICE] = { "##", STICK_COLD }, [THING_RADIO] = { "##", 0 }, [THING_CAMERA] = { "##", STICK_GLASS }, [THING_SLIPPERS] = { "##", 0 },
+	[THING_UMBRELLA] = { "###", 0 }, [THING_CHAIR] = { "#.|##", 0 }, [THING_TEDDY] = { "#.|##", 0 },
+	[THING_BLANKET] = { "##|##", 0 }, [THING_SOUP] = { "##|##", STICK_HOT }, [THING_COOLER] = { "##|##", STICK_COLD },
+	[THING_PRESENT] = { "##|##", STICK_UP | STICK_GLASS }, [THING_ROPE] = { ".##|##.", 0 }, [THING_LIGHTS] = { "##.|.##", 0 },
+	[THING_SWEATER] = { "###|.#.", 0 }, [THING_SIGN] = { "###|.#.", STICK_UP }, [THING_SOCK] = { "###|#..", 0 },
+	[THING_FLAG] = { "###|..#", 0 }, [THING_SCARF] = { "####", 0 }, [THING_PAN] = { "##.|###", STICK_HOT }
 };
 
-int tab_squares(uint16_t mask) {
+int tab_stickers(int thing) { return thing_of[thing].stickers; }
+
+/* ---- cartons ---- */
+
+static void turned(const TabForm *f, TabForm *to) {
+	*to = (TabForm){ .w = f->h, .h = f->w, .n = f->n };
+	for (int i = 0; i < f->n; ++i) {
+		to->x[i] = (uint8_t)(f->h - 1 - f->y[i]);
+		to->y[i] = f->x[i];
+	}
+}
+
+/* The square furthest up, of those the one furthest left, comes first:
+ * the solver fills a box in that order. */
+static void sorted(TabForm *f) {
+	for (int i = 0; i < f->n; ++i)
+		for (int k = i + 1; k < f->n; ++k) {
+			if (f->y[k] * 8 + f->x[k] >= f->y[i] * 8 + f->x[i]) continue;
+			uint8_t x = f->x[i], y = f->y[i];
+			f->x[i] = f->x[k];
+			f->y[i] = f->y[k];
+			f->x[k] = x;
+			f->y[k] = y;
+		}
+}
+
+const TabForm *tab_form(int thing, int turn) {
+	static TabForm all[THINGS][4];
+	TabForm *f = all[thing];
+	if (!f->n) {
+		int x = 0, y = 0;
+		for (const char *c = thing_of[thing].form; *c; ++c) {
+			if (*c == '|') { ++y; x = 0; continue; }
+			if (*c == '#') {
+				f->x[f->n] = (uint8_t)x;
+				f->y[f->n++] = (uint8_t)y;
+			}
+			if (++x > f->w) f->w = (uint8_t)x;
+		}
+		f->h = (uint8_t)(y + 1);
+		for (int i = 1; i < 4; ++i) turned(&f[i - 1], &f[i]);
+		for (int i = 0; i < 4; ++i) {
+			sorted(&f[i]);
+			for (int k = 0; k < f->n; ++k) f[i].mask |= 1u << (f[i].y[k] * BOX_W + f[i].x[k]);
+			for (int k = 0; k < i; ++k) f[i].again |= f[k].mask == f[i].mask;
+		}
+	}
+	return &f[turn & 3];
+}
+
+/* ---- the box ---- */
+
+int tab_box_x(const TabBox *b) { return 120 - b->w * SQUARE / 2; }
+int tab_box_y(const TabBox *b) { return BOX_FOOT - b->h * SQUARE; }
+
+uint32_t tab_mask(const TabBox *b, const TabPut *p) {
+	const TabForm *f = tab_form(p->thing, p->turn);
+	return p->at % BOX_W + f->w > b->w || p->at / BOX_W + f->h > b->h ? 0 : f->mask << p->at;
+}
+
+uint32_t tab_room(const TabBox *b) {
+	uint32_t m = 0;
+	for (int y = 0; y < b->h; ++y) m |= ((1u << b->w) - 1) << y * BOX_W;
+	return m & ~(1u << b->socket);
+}
+
+/* Which thing lies on each square: -1 none, -2 the socket */
+typedef struct { int8_t on[SQUARES]; } Plan;
+
+static Plan plan_of(const TabBox *b, const TabPut *put, unsigned in) {
+	Plan p;
+	memset(p.on, -1, sizeof p.on);
+	p.on[b->socket] = -2;
+	for (int i = 0; i < b->n; ++i) {
+		uint32_t m = in >> i & 1 ? tab_mask(b, &put[i]) : 0;
+		for (int s = 0; m; ++s, m >>= 1)
+			if (m & 1) p.on[s] = (int8_t)i;
+	}
+	return p;
+}
+
+/* What the thing at `s` has against the one beside or below it */
+static int against(const TabBox *b, const Plan *p, int s, int other) {
+	int a = p->on[s], c = p->on[other];
+	if (a < 0 || c < 0 || a == c) return -1;
+	int here = tab_stickers(b->thing[a]), there = tab_stickers(b->thing[c]);
+	if ((here & STICK_HOT && there & STICK_COLD) || (here & STICK_COLD && there & STICK_HOT)) return CLASH_HEAT;
+	return other == s + BOX_W && there & STICK_GLASS ? CLASH_TOP : -1;
+}
+
+static bool secret(const TabBox *b, int i) { return b->navi == LOST_HEEL && b->thing[i] == THING_TEDDY; }
+
+/* Beat won't tell anybody, so his square covers it as well. */
+static bool in_sight(const TabBox *b, const Plan *p, int s, bool full) {
+	if (p->on[s] < 0 || !secret(b, p->on[s])) return false;
+	return s < BOX_W || (full && p->on[s - BOX_W] == -1);
+}
+
+int tab_clashes(const TabBox *b, const TabPut *put, unsigned in, bool full, TabClash out[CLASHES]) {
+	Plan p = plan_of(b, put, in);
 	int n = 0;
-	for (; mask; mask &= (uint16_t)(mask - 1)) ++n;
+	for (int s = 0; s < SQUARES && n < CLASHES - 2; ++s) {
+		int right = s % BOX_W + 1 < b->w ? against(b, &p, s, s + 1) : -1, down = s / BOX_W + 1 < b->h ? against(b, &p, s, s + BOX_W) : -1;
+		if (right >= 0) out[n++] = (TabClash){ (uint8_t)right, (uint8_t)p.on[s], (uint8_t)p.on[s + 1], (uint8_t)s, false };
+		if (down >= 0) {
+			bool top = down == CLASH_TOP;
+			out[n++] = (TabClash){ (uint8_t)down, (uint8_t)p.on[top ? s + BOX_W : s], (uint8_t)p.on[top ? s : s + BOX_W], (uint8_t)s, true };
+		}
+		if (in_sight(b, &p, s, full) && n < CLASHES) out[n++] = (TabClash){ CLASH_SEEN, (uint8_t)p.on[s], (uint8_t)p.on[s], (uint8_t)s, false };
+	}
 	return n;
-}
-
-int tab_wide(int thing) {
-	uint16_t s = thing_of[thing].shape, across = s | s >> PACK_W | s >> 2 * PACK_W;
-	int w = 1;
-	while (w < PACK_W && across >> w & 1) ++w;
-	return w;
-}
-
-int tab_tall(int thing) {
-	uint16_t s = thing_of[thing].shape;
-	return s >> (2 * PACK_W) ? 3 : s >> PACK_W ? 2 : 1;
-}
-
-uint16_t tab_mask(int thing, int at) {
-	if (at % PACK_W + tab_wide(thing) > PACK_W || at / PACK_W + tab_tall(thing) > PACK_H) return 0;
-	return (uint16_t)(thing_of[thing].shape << at);
-}
-
-uint16_t tab_taken(const TabBag *b) {
-	uint16_t m = 0;
-	for (int i = 0; i < b->n; ++i) m |= tab_mask(b->put[i].thing, b->put[i].at);
-	return m;
-}
-
-bool tab_fits(const TabDeal *d, const TabBag *b, int thing, int at) {
-	uint16_t m = tab_mask(thing, at);
-	return m && (m & d->room) == m && !(m & tab_taken(b));
-}
-
-/* ---- who gets on how ---- */
-
-static bool loud(int thing) { return thing == THING_UMBRELLA || thing == THING_RADIO; }
-
-/* A flash is lamp enough, whoever sings isn't afraid, and nobody ever
- * met the dragon. */
-static bool easy(const TabDeal *d, int i) {
-	int p = d->place[i];
-	return p == PLACE_DRAGON || (p == PLACE_DARK && (d->navi == LOST_CAMERA || d->navi == LOST_SINGER));
-}
-
-bool tab_helps(const TabDeal *d, int thing, int i) {
-	int who = d->navi, p = d->place[i];
-	if (easy(d, i)) return false;
-	if (thing == THING_STOOL) return who == LOST_SITTER;
-	if (who == LOST_WHISPERS && loud(thing)) return false;
-	if (who == LOST_CAMERA && thing == THING_UMBRELLA && p == PLACE_WIND) return false;   /* both hands on the camera */
-	if (who == LOST_HEEL && thing == THING_BEAR && p == PLACE_COLD) return true;
-	return thing_of[thing].good >> p & 1;
-}
-
-typedef struct { const TabDeal *d; const TabBag *b; int left[PACKED_MOST], free; TabWalk w; } Walker;
-
-static void step(Walker *k, int what, int place, int put) {
-	if (k->w.steps == WALK_MOST) return;
-	int thing = put < 0 ? THINGS : k->b->put[put].thing;
-	k->w.step[k->w.steps++] = (TabStep){ (uint8_t)what, (uint8_t)place, (uint8_t)thing, (uint8_t)(put < 0 ? PACKED_MOST : put) };
-}
-
-static int size_of(const Walker *k, int put) { return tab_squares(thing_of[k->b->put[put].thing].shape); }
-
-/* What stays whole goes before food, and of the food whatever is no good
- * for anything else. */
-static int pick(const Walker *k, int place, int not_this) {
-	int best = -1, score = 0;
-	for (int i = 0; i < k->b->n; ++i) {
-		int t = k->b->put[i].thing;
-		if (i == not_this || !k->left[i] || !tab_helps(k->d, t, place)) continue;
-		int s = t == THING_STOOL ? 1 : k->left[i] == ALWAYS ? 9 : t == THING_CAKE ? 3 : 2;
-		if (s > score) { best = i; score = s; }
-	}
-	return best;
-}
-
-static void used(Walker *k, int put) {
-	if (k->left[put] == ALWAYS || --k->left[put]) return;
-	if (thing_of[k->b->put[put].thing].food) k->free += size_of(k, put);
-}
-
-static void sit(Walker *k, int place) {
-	step(k, STEP_SIT, place, -1);
-	++k->w.sits;
-}
-
-/* First stop, first thing! He goes by the order it was packed in, and
- * after the last of them he starts again. */
-static void stop(Walker *k, int i) {
-	int put = k->b->n ? i % k->b->n : -1;
-	if (put >= 0 && k->left[put] && tab_helps(k->d, k->b->put[put].thing, i)) {
-		step(k, STEP_USE, i, put);
-		used(k, put);
-		return;
-	}
-	step(k, STEP_SIT, i, put);
-	++k->w.sits;
-}
-
-static void place(Walker *k, int i) {
-	const TabDeal *d = k->d;
-	if (easy(d, i)) { step(k, STEP_FREE, i, -1); return; }
-	if (d->navi == LOST_GUIDE) { stop(k, i); return; }
-	int put = pick(k, i, -1), other = -1;
-	if (put >= 0 && d->navi == LOST_BROTHERS && thing_of[k->b->put[put].thing].uses == 1) {
-		/* a slice for one of them */
-		other = pick(k, i, put);
-		if (other < 0) put = -1;
-	}
-	if (put < 0) { sit(k, i); return; }
-	step(k, STEP_USE, i, put);
-	used(k, put);
-	if (other >= 0) used(k, other);
-}
-
-/* He can't leave it lying there. Something else has to stay, the biggest
- * of what he's got. */
-static bool swap(Walker *k, int slot) {
-	int big = -1;
-	for (int i = 0; i < k->b->n; ++i)
-		if (k->left[i] && (big < 0 || size_of(k, i) > size_of(k, big))) big = i;
-	if (big < 0) return false;
-	step(k, STEP_SWAP, slot, big);
-	k->left[big] = 0;
-	k->free += size_of(k, big);
-	return true;
-}
-
-static void shine(Walker *k, int slot) {
-	if (!(k->d->glitter >> slot & 1)) return;
-	if (k->free <= 0 && !(k->d->navi == LOST_ONE_MORE && swap(k, slot))) { step(k, STEP_NO_ROOM, slot, -1); return; }
-	--k->free;
-	++k->w.finds;
-	step(k, STEP_SHINE, slot, -1);
-}
-
-static bool has(const TabBag *b, int thing) {
-	for (int i = 0; i < b->n; ++i)
-		if (b->put[i].thing == thing) return true;
-	return false;
-}
-
-/* "Are we there yet?" Nothing to eat gets further than the first step
- * while there's nothing to do. */
-static void snack(Walker *k) {
-	if (k->d->navi != LOST_THERE_YET || has(k->b, THING_COMIC)) return;
-	for (int i = 0; i < k->b->n; ++i) {
-		if (k->left[i] != 1) continue;
-		step(k, STEP_SNACK, 0, i);
-		used(k, i);
-	}
-}
-
-/* The guide only ever has one chance at each stop. */
-int tab_patience(const TabDeal *d) { return d->navi == LOST_GUIDE ? SITS + 1 : SITS; }
-
-TabWalk tab_walk(const TabDeal *d, const TabBag *b) {
-	int most = tab_patience(d);
-	Walker k = { .d = d, .b = b, .free = tab_squares(d->room) - tab_squares(tab_taken(b)) };
-	for (int i = 0; i < b->n; ++i) k.left[i] = thing_of[b->put[i].thing].uses;
-	bool lost = d->navi == LOST_CIRCLES && !has(b, THING_YARN);
-	snack(&k);
-	for (int i = 0; i < PLACES && k.w.sits < most; ++i) {
-		shine(&k, i);
-		place(&k, i);
-		if (i == 1 && lost && k.w.sits < most) {
-			step(&k, STEP_AGAIN, 1, -1);
-			lost = false;
-			place(&k, 0);
-			if (k.w.sits < most) place(&k, 1);
-		}
-	}
-	if (k.w.sits < most) {
-		shine(&k, PLACES);
-		if (d->navi == LOST_SINGER) {
-			int tea = -1;
-			for (int i = 0; i < b->n; ++i)
-				if (b->put[i].thing == THING_TEA && k.left[i]) tea = i;
-			step(&k, tea < 0 ? STEP_SIT : STEP_HOARSE, PLACES, tea);
-			k.w.sits += tea < 0;
-		}
-	}
-	k.w.home = k.w.sits < most;
-	step(&k, k.w.home ? STEP_HOME : STEP_STAY, PLACES, -1);
-	return k.w;
-}
-
-int tab_worry(const TabDeal *d, const TabBag *b) {
-	TabWalk w = tab_walk(d, b);
-	for (int i = 0; i < w.steps; ++i)
-		if (w.step[i].what == STEP_SIT) return w.step[i].place;
-	return PLACES;
 }
 
 /* ---- the solver ---- */
 
-/* Where each of the shelf's things can lie in the pack, the present after
- * them. A layer's deal takes a hundred tries now and then, each with every
- * set of them, so nothing is worked out twice. */
-typedef struct { int n; uint16_t mask[PACK_W * PACK_H]; uint8_t at[PACK_W * PACK_H]; } Spots;
-typedef struct { const TabDeal *d; Spots spot[SHELF_MOST + 1]; } Table;
+typedef struct {
+	const TabBox *b;
+	TabPut (*out)[THINGS_MOST];
+	TabPut put[THINGS_MOST];
+	int n, most;
+	bool free;
+} Search;
+/* The squares still open, those of hot things and of cold ones */
+typedef struct { uint32_t open, hot, cold; } Filled;
 
-static void lay_out(const TabDeal *d, Table *t) {
-	t->d = d;
-	for (int i = 0; i <= d->shelves; ++i) {
-		int thing = i < d->shelves ? d->shelf[i] : d->fixed.thing;
-		Spots *s = &t->spot[i];
-		s->n = 0;
-		for (int at = 0; at < PACK_W * PACK_H && thing < THINGS; ++at) {
-			uint16_t m = tab_mask(thing, at);
-			if (!m || (m & d->room) != m) continue;
-			s->mask[s->n] = m;
-			s->at[s->n++] = (uint8_t)at;
+/* The squares beside, above and below */
+static uint32_t round_it(uint32_t m) {
+	const uint32_t first = 0x041041u, last = first << (BOX_W - 1);
+	return (m & ~last) << 1 | (m & ~first) >> 1 | m << BOX_W | m >> BOX_W;
+}
+
+/* Whether it minds what's there. The box fills from the top, so what goes
+ * over it is known already. */
+static bool minds(const TabBox *b, int i, uint32_t m, const Filled *f) {
+	int s = tab_stickers(b->thing[i]);
+	uint32_t over = m >> BOX_W & ~m, things = tab_room(b) & ~f->open;
+	if ((s & STICK_HOT && round_it(m) & f->cold) || (s & STICK_COLD && round_it(m) & f->hot)) return true;
+	return (s & STICK_GLASS && over & things) || (secret(b, i) && m & ((1u << BOX_W) - 1));
+}
+
+/* The first square still open has to be somebody's first square. */
+static void fill(Search *f, unsigned left, Filled now) {
+	const TabBox *b = f->b;
+	if (!left) {
+		if (now.open) return;
+		if (f->out) memcpy(f->out[f->n], f->put, sizeof f->put);
+		++f->n;
+		return;
+	}
+	int s = 0;
+	while (s < SQUARES && !(now.open >> s & 1)) ++s;
+	for (int i = 0; i < b->n && s < SQUARES; ++i) {
+		if (!(left >> i & 1)) continue;
+		int stickers = tab_stickers(b->thing[i]);
+		for (int turn = 0; turn < (stickers & STICK_UP ? 1 : 4); ++turn) {
+			const TabForm *form = tab_form(b->thing[i], turn);
+			if (form->again || s % BOX_W < form->x[0]) continue;
+			TabPut p = { b->thing[i], (uint8_t)turn, (uint8_t)(s - form->x[0]) };
+			uint32_t m = tab_mask(b, &p);
+			if (!m || (m & now.open) != m || (!f->free && minds(b, i, m, &now))) continue;
+			f->put[i] = p;
+			fill(f, left & ~(1u << i), (Filled){ now.open & ~m, now.hot | (stickers & STICK_HOT ? m : 0), now.cold | (stickers & STICK_COLD ? m : 0) });
+			if (f->n == f->most) return;
 		}
 	}
 }
 
-static bool fit_from(const Table *t, unsigned set, int i, uint16_t taken, TabBag *b) {
-	while (i < t->d->shelves && !(set >> i & 1)) ++i;
-	if (i == t->d->shelves) return true;
-	const Spots *s = &t->spot[i];
-	for (int k = 0; k < s->n; ++k) {
-		if (s->mask[k] & taken) continue;
-		b->put[b->n++] = (TabPut){ t->d->shelf[i], s->at[k] };
-		if (fit_from(t, set, i + 1, taken | s->mask[k], b)) return true;
-		--b->n;
+/* (the present that's in there already is neither hot nor cold, and what
+ * goes on top of it is only seen at the end) */
+int tab_ways(const TabBox *b, bool free, TabPut (*out)[THINGS_MOST], int most) {
+	Search f = { .b = b, .out = out, .most = most, .free = free };
+	Filled now = { .open = tab_room(b) };
+	unsigned left = (1u << b->n) - 1;
+	if (b->packed) {
+		uint32_t m = tab_mask(b, &b->way[0]);
+		if (!free && m >> BOX_W & ~m & now.open) return 0;
+		f.put[0] = b->way[0];
+		now.open &= ~m;
+		left &= ~1u;
 	}
-	return false;
+	fill(&f, left, now);
+	return f.n;
 }
 
-/* The present can be moved out of the way, but it stays. */
-static bool pack_set(const Table *t, unsigned set, TabBag *b) {
-	const TabDeal *d = t->d;
-	bool gift = d->fixed.thing < THINGS;
-	int squares = gift ? tab_squares(thing_of[d->fixed.thing].shape) : 0;
-	for (int i = 0; i < d->shelves; ++i)
-		if (set >> i & 1) squares += tab_squares(thing_of[d->shelf[i]].shape);
-	*b = (TabBag){ 0 };
-	if (squares > tab_squares(d->room)) return false;
-	if (!gift) return fit_from(t, set, 0, 0, b);
-	const Spots *s = &t->spot[d->shelves];
-	for (int k = 0; k < s->n; ++k) {
-		b->n = 1;
-		b->put[0] = (TabPut){ d->fixed.thing, s->at[k] };
-		if (fit_from(t, set, 0, s->mask[k], b)) return true;
-	}
-	return false;
-}
+/* ---- the counter ---- */
 
-static bool good(const TabWalk *w) { return w->home && !w->sits && w->finds >= 2; }
+typedef struct { int side, y, high, wide; } Shelf;
 
-/* One thing for each place, the one it makes you think of */
-static const uint8_t first[PLACE_KINDS] = {
-	[PLACE_DARK] = THING_LAMP, [PLACE_WIND] = THING_UMBRELLA, [PLACE_STAIRS] = THING_CAKE,
-	[PLACE_GAP] = THING_ROPE, [PLACE_COLD] = THING_BLANKET
-};
-
-static unsigned obvious(const TabDeal *d, const bool *in) {
-	unsigned set = 0;
-	for (int i = 0; i < PLACES; ++i)
-		for (int k = 0; k < d->shelves && d->place[i] < PLACE_KINDS; ++k)
-			if (d->shelf[k] == first[d->place[i]] && in[set | 1u << k]) set |= 1u << k;
-	return set;
-}
-
-static bool better(const TabWalk *a, const TabWalk *b) {
-	if (a->home != b->home) return a->home;
-	return a->sits != b->sits ? a->sits < b->sits : a->finds > b->finds;
-}
-
-/* The best that can be made of a bag. Only the guide minds the order. */
-static TabWalk best_of(const TabDeal *d, TabBag *b, int from) {
-	TabWalk best = tab_walk(d, b);
-	if (d->navi != LOST_GUIDE || b->n > PLACES) return best;
-	for (int i = from; i < b->n; ++i)
+/* Rows to the left and to the right of the box, the tall ones first, and
+ * beside each other whatever is slim enough. False: no room for them */
+static bool laid_out(TabBox *b) {
+	enum { GAP = 3, EDGE = 2 };
+	int room = tab_box_x(b) - BOX_RIM - 2 * EDGE, order[THINGS_MOST], rows = 0, foot[2] = { COUNTER_TOP, COUNTER_TOP };
+	Shelf row[THINGS_MOST];
+	int in[THINGS_MOST], left[THINGS_MOST];
+	for (int i = 0; i < b->n; ++i) order[i] = i;
+	for (int i = 0; i < b->n; ++i)
 		for (int k = i + 1; k < b->n; ++k) {
-			TabPut t = b->put[i];
-			b->put[i] = b->put[k];
-			b->put[k] = t;
-			TabWalk w = best_of(d, b, i + 1);
-			if (better(&w, &best)) best = w;
-			b->put[k] = b->put[i];
-			b->put[i] = t;
+			const TabForm *a = tab_form(b->thing[order[i]], 0), *c = tab_form(b->thing[order[k]], 0);
+			if (c->h * 8 + c->w <= a->h * 8 + a->w) continue;
+			int t = order[i];
+			order[i] = order[k];
+			order[k] = t;
 		}
-	return best;
-}
-
-/* Without any one of them it already doesn't go in. */
-static bool too_much(const TabDeal *d, unsigned set, const bool *in) {
-	for (int i = 0; i < d->shelves; ++i)
-		if (set >> i & 1 && !in[set & ~(1u << i)]) return true;
-	return false;
-}
-
-TabSolved tab_solve(const TabDeal *d) {
-	TabSolved s = { .best = -1 };
-	TabWalk w[1 << SHELF_MOST];
-	bool in[1 << SHELF_MOST];
-	unsigned sets = 1u << d->shelves;
-	Table t;
-	TabBag b;
-	lay_out(d, &t);
-	for (unsigned m = 0; m < sets; ++m) {
-		in[m] = !too_much(d, m, in) && pack_set(&t, m, &b);
-		if (!in[m]) continue;
-		++s.packs;
-		w[m] = best_of(d, &b, 0);
-		if (w[m].home && !w[m].sits && w[m].finds > s.best) s.best = w[m].finds;
-		if (!good(&w[m])) continue;
-		/* Whatever is in it for nothing isn't another way to pack. */
-		bool lean = true;
-		for (int i = 0; i < d->shelves && lean; ++i)
-			lean = !(m >> i & 1) || !good(&w[m & ~(1u << i)]);
-		if (!lean) continue;
-		if (s.good == GOOD_MOST) { ++s.good; return s; }   /* (too many, however many) */
-		s.good_set[s.good++] = m;
+	for (int k = 0; k < b->n; ++k) {
+		int i = order[k], r = 0;
+		if (b->packed && !i) continue;   /* (in the box) */
+		const TabForm *f = tab_form(b->thing[i], 0);
+		int w = f->w * SQUARE, h = f->h * SQUARE;
+		while (r < rows && (row[r].high < h || row[r].wide + GAP + w > room)) ++r;
+		if (r == rows) {
+			int side = foot[1] < foot[0];
+			if (w > room || foot[side] + h > COUNTER_FOOT) return false;
+			row[rows++] = (Shelf){ side, foot[side], h, -GAP };
+			foot[side] += h + GAP;
+		}
+		in[i] = r;
+		left[i] = row[r].wide + GAP;
+		row[r].wide += GAP + w;
 	}
-	s.all = in[sets - 1];
-	unsigned plain = obvious(d, in);
-	s.obvious_sits = w[plain].sits;
-	s.obvious_finds = w[plain].finds;
-	return s;
-}
-
-bool tab_fair(const TabSolved *s) {
-	return !s->all && s->good >= GOOD_LEAST && s->good <= GOOD_MOST && (s->obvious_sits || s->obvious_finds < 2);
+	for (int i = b->packed; i < b->n; ++i) {
+		const Shelf *r = &row[in[i]];
+		int spare = (COUNTER_FOOT + GAP - foot[r->side]) / 2, from = r->side ? tab_box_x(b) + b->w * SQUARE + BOX_RIM + EDGE : EDGE;
+		b->x[i] = (int16_t)(from + (room - r->wide) / 2 + left[i]);
+		b->y[i] = (int16_t)(r->y + spare + (r->high - tab_form(b->thing[i], 0)->h * SQUARE) / 2);
+	}
+	return true;
 }
 
 /* ---- the deal ---- */
@@ -361,57 +253,92 @@ static uint32_t mix(uint32_t h) {
 	h ^= h >> 15; h *= 0x846CA68Bu;
 	return h ^ h >> 16;
 }
-
 static uint32_t draw(uint32_t *h) { return *h = mix(*h + 0x9E3779B9u); }
+static int below(uint32_t *h, int n) { return (int)(draw(h) % (uint32_t)n); }
 
-static void shuffle(uint8_t *v, int n, uint32_t *h) {
-	for (int i = n - 1; i > 0; --i) {
-		int k = (int)(draw(h) % (uint32_t)(i + 1));
-		uint8_t t = v[i];
-		v[i] = v[k];
-		v[k] = t;
+/* What nobody but them would ask for */
+static const uint8_t own[LOST_COUNT] = {
+	[LOST_CIRCLES] = THING_SIGN, [LOST_WHISPERS] = THING_SLIPPERS, [LOST_LATE] = THING_PRESENT, [LOST_MAP] = THING_COMPASS,
+	[LOST_THERE_YET] = THING_COMIC, [LOST_SITTER] = THING_CHAIR, [LOST_CAMERA] = THING_CAMERA, [LOST_ONE_MORE] = THING_RICE,
+	[LOST_BROTHERS] = THING_CAKE, [LOST_SINGER] = THING_TEA, [LOST_HEEL] = THING_TEDDY, [LOST_GUIDE] = THING_FLAG
+};
+/* ... and what's on Tab's shelves for everybody */
+static const uint8_t stock[] = { THING_RICE, THING_YARN, THING_FISH, THING_TEA, THING_LAMP, THING_FLOWER, THING_CAKE, THING_ICE, THING_RADIO, THING_UMBRELLA, THING_TEDDY,
+	THING_BLANKET, THING_SOUP, THING_COOLER, THING_ROPE, THING_LIGHTS, THING_SWEATER, THING_SOCK, THING_SCARF, THING_PAN };
+enum { STOCK = sizeof stock };
+
+static const struct { uint8_t w, h, n, least, most; } size_of[BOX_SIZES] = { { 4, 3, 4, 4, 20 }, { 4, 4, 5, 2, 8 }, { 5, 4, 6, 1, 4 }, { 6, 4, 7, 1, 3 } };
+
+static bool has(const TabBox *b, int stickers) {
+	for (int i = 0; i < b->n; ++i)
+		if (tab_stickers(b->thing[i]) & stickers) return true;
+	return false;
+}
+
+static int squares(const TabBox *b) {
+	int n = 0;
+	for (int i = 0; i < b->n; ++i) n += tab_form(b->thing[i], 0)->n;
+	return n;
+}
+
+/* Their own things, then what comes to hand, until the box is full to the
+ * square. The first box is about hot and cold, the others about all of it.
+ * (Two cakes are enough to think about.) */
+static bool chosen(TabBox *b, int size, uint32_t *h) {
+	int most = size_of[size].n, want = b->w * b->h - 1, small = 0;
+	bool last = b->navi == LOST_ONE_MORE;
+	b->n = 0;
+	if (!last) b->thing[b->n++] = own[b->navi];
+	if (b->navi == LOST_BROTHERS) b->thing[b->n++] = THING_CAKE;
+	while (b->n < most - last) {
+		int t = stock[below(h, STOCK)];
+		bool no = memchr(b->thing, t, b->n) || (tab_form(t, 0)->n == 1 && small++) || (last && t == THING_RICE) || (size == 3 && t == THING_SCARF);
+		if (!no) b->thing[b->n++] = (uint8_t)t;
 	}
+	if (last) b->thing[b->n++] = own[b->navi];
+	if (squares(b) != want) return false;
+	bool heat = b->navi == LOST_BROTHERS || (has(b, STICK_HOT) && has(b, STICK_COLD));
+	return size ? has(b, STICK_GLASS) && (size == 1 || heat) : heat;
 }
 
-static const uint16_t rooms[] = { 0x377, 0x777, 0x7F7, 0xFF6, 0x6FF, 0x7FF, 0xFF7 };
-
-/* What only they can use */
-static const uint8_t own[LOST_COUNT] = { [LOST_CIRCLES] = THING_YARN, [LOST_THERE_YET] = THING_COMIC, [LOST_SITTER] = THING_STOOL };
-
-/* What each place makes you think of is on the shelf, and two things more. */
-static void stock(TabDeal *d, uint32_t *h) {
-	uint8_t more[] = { THING_LAMP, THING_UMBRELLA, THING_CAKE, THING_BLANKET, THING_TEA, THING_ROPE, THING_BEAR, THING_RADIO };
-	enum { MORE = sizeof more };
-	for (int i = 0; i < PLACES; ++i)
-		if (d->place[i] < PLACE_KINDS) d->shelf[d->shelves++] = first[d->place[i]];
-	shuffle(more, MORE, h);
-	for (int i = 0; i < MORE && d->shelves < SHELF_STOCK; ++i)
-		if (!memchr(d->shelf, more[i], d->shelves)) d->shelf[d->shelves++] = more[i];
-	shuffle(d->shelf, d->shelves, h);
-	if (own[d->navi]) d->shelf[d->shelves++] = own[d->navi];
+/* One of the ways to pack it is taken for the present that's in there
+ * already, and only those with it in that place count then. */
+static int counted(TabBox *b, uint32_t *h, int most) {
+	TabPut way[WAYS_MOST + 1][THINGS_MOST];
+	int n = tab_ways(b, false, way, most + 1);
+	if (!n) return 0;
+	memcpy(b->way, way[below(h, n)], sizeof b->way);
+	if (b->navi != LOST_LATE) return n;
+	b->packed = true;
+	return tab_ways(b, false, NULL, most + 1);
 }
 
-static TabDeal make(uint32_t seed, int navi) {
-	uint32_t h = mix(seed ^ (uint32_t)navi * 0x9E3779B9u);
-	TabDeal d = { .navi = (uint8_t)navi, .fixed = { THINGS, 0 }, .room = 0xFFF };
-	uint8_t kinds[PLACE_KINDS] = { PLACE_DARK, PLACE_WIND, PLACE_STAIRS, PLACE_GAP, PLACE_COLD }, slots[PLACES + 1] = { 0, 1, 2, 3, 4 };
-	shuffle(kinds, PLACE_KINDS, &h);
-	memcpy(d.place, kinds, PLACES);
-	if (navi == LOST_MAP) d.place[draw(&h) % PLACES] = PLACE_DRAGON;
-	stock(&d, &h);
-	if (navi == LOST_LATE) d.fixed = (TabPut){ THING_GIFT, 1 };
-	else d.room = rooms[draw(&h) % (sizeof rooms / sizeof *rooms)];
-	shuffle(slots, PLACES + 1, &h);
-	for (int i = 0; i < GLITTER; ++i) d.glitter |= (uint8_t)(1u << slots[i]);
-	return d;
+/* How far it is from a good one: the right number of ways, and more of
+ * them if it weren't for the stickers */
+static int off(const TabBox *b, int size) {
+	int least = size_of[size].least, most = size_of[size].most, n = b->ways;
+	if (n < least) return least - n + 1;
+	if (n > most) return most + 1;
+	return tab_ways(b, true, NULL, n + 1) == n;
 }
 
-TabDeal tab_deal(uint32_t seed, int navi) {
-	TabDeal d = make(seed, navi);
-	for (uint32_t i = 1; i < 400; ++i) {
-		TabSolved s = tab_solve(&d);
-		if (tab_fair(&s)) break;
-		d = make(seed + i * 0x632BE59Bu, navi);
+TabBox tab_deal(uint32_t seed, int navi, int size) {
+	enum { TRIES = 6000, LOOKS = 90 };
+	uint32_t h = mix(seed ^ (uint32_t)navi * 0x9E3779B9u ^ (uint32_t)size << 20);
+	TabBox good = { 0 };
+	int best = 1 << 8;
+	for (int i = 0, looks = 0; i < TRIES && best && looks < LOOKS; ++i) {
+		TabBox b = { .navi = (uint8_t)navi, .w = size_of[size].w, .h = size_of[size].h, .one_more = navi == LOST_ONE_MORE };
+		if (!chosen(&b, size, &h)) continue;
+		b.socket = (uint8_t)(below(&h, b.h) * BOX_W + below(&h, b.w));
+		if (!laid_out(&b)) continue;
+		++looks;
+		int n = counted(&b, &h, size_of[size].most);
+		b.ways = (uint8_t)n;
+		int far = n ? off(&b, size) : best;
+		if (far >= best) continue;
+		best = far;
+		good = b;
 	}
-	return d;
+	return good;
 }

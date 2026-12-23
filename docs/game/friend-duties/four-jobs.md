@@ -12,6 +12,8 @@ sources:
     author: human:saschb2b
   - resource: "Owner's objection of 22 December 2026 to a class with MegaMan as the virus and a coffee counter as jobs from Dr. Hikari, and his choice of the hiding Navis for Mick and the rescue pack for Tab"
     author: human:saschb2b
+  - resource: "Owner's verdict of 23 December 2026 on the rescue pack as a side-scroller, and his request for a packing puzzle"
+    author: human:saschb2b
   - resource: "Owner's verdict of 21 December 2026 on the first Guts Quake: things from nowhere, sliding, clipping, a beeping countdown and no music"
     author: human:saschb2b
   - resource: "src/director/duty.h, duty.c, duty_plan.c, duty_stage.c, duty_gift.c and patrol.c"
@@ -89,8 +91,10 @@ time". Nobody loses HP, chips or Zenny to a job.
 
 * **A minute.** About 45 to 60 seconds from the question to the thanks.
   Walking is what players complain about most, so nobody is sent anywhere.
+  One of Tab's boxes is a minute, and he can stop after any of the three.
 * **One verb.** The pad and one button. Understood in the first five seconds by doing
-  it, with no page of rules.
+  it, with no page of rules. The player does it. What they only get to watch is
+  a few seconds long.
 * **Somebody on the other end.** The good moments come from a person: a caller
   who starts to laugh, a toe that comes out from behind a crate.
 * **Another one next time.** Twelve in turn, and the job is a little different

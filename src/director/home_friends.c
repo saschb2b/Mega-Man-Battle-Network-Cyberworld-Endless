@@ -26,7 +26,8 @@
 #include "talk.h"
 
 int director_dev_friends; /* --dev friends=1 walk, 2 Roll, 3 both outings, 4 patrol, 5 other jobs, 6 GutsMan's rescues,
-                           * 7 Roll's job past its two meetings, 8 Glide's, 9 Mick's Navi's, 10 Tab's */
+                           * 7 Roll's job past its two meetings, 8 Glide's, 9 Mick's Navi's, 10 Tab's,
+                           * 11 the same with his ideas at once */
 
 #define F friendship
 
@@ -39,7 +40,7 @@ static struct {
 
 void director_friends_open(bool enabled) {
 	friends_load(enabled);
-	if (!friends_enabled() || director_dev_friends < 4 || director_dev_friends > 10) return;
+	if (!friends_enabled() || director_dev_friends < 4 || director_dev_friends > 11) return;
 	F.walk = 2;
 	F.visits = FRIEND_CLUB | FRIEND_STORE;
 	if (director_dev_friends != 4 && director_dev_friends != 6) {

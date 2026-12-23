@@ -1,226 +1,208 @@
-/* What the lost Navis say into the phone while Tab packs, what they say to
- * each thing and on the way up, and what Tab's Navi makes of it
- * (docs/game/friend-duties/rescue-pack.md). A line on the phone has room
- * for about thirty letters. */
+/* What everybody says while the rescue box is packed: whoever is on the
+ * phone, Tab's Navi, and Lan (docs/game/friend-duties/rescue-pack.md). A
+ * bubble at the counter has two rows of about twenty letters. */
 #include "duty_tab.h"
 
 #include <stdio.h>
 
-#include "duty.h"
-
-/* ---- on the phone ---- */
+/* ---- the plate ---- */
 
 const char *tab_name(int thing) {
 	static const char *const names[THINGS] = {
-		[THING_LAMP] = "LAMP", [THING_UMBRELLA] = "UMBRELLA", [THING_CAKE] = "CAKE", [THING_BLANKET] = "BLANKET", [THING_TEA] = "TEA",
-		[THING_ROPE] = "ROPE", [THING_BEAR] = "TEDDY", [THING_RADIO] = "RADIO", [THING_YARN] = "YARN", [THING_COMIC] = "COMIC",
-		[THING_STOOL] = "CHAIR", [THING_GIFT] = "PRESENT"
+		[THING_RICE] = "RICE BALL", [THING_YARN] = "YARN", [THING_COMIC] = "COMIC", [THING_COMPASS] = "COMPASS", [THING_FISH] = "GOLDFISH",
+		[THING_TEA] = "TEA", [THING_LAMP] = "LAMP", [THING_FLOWER] = "FLOWER", [THING_CAKE] = "CAKE", [THING_ICE] = "ICE POP",
+		[THING_RADIO] = "RADIO", [THING_CAMERA] = "CAMERA", [THING_SLIPPERS] = "SLIPPERS", [THING_UMBRELLA] = "UMBRELLA", [THING_CHAIR] = "CHAIR",
+		[THING_TEDDY] = "TEDDY", [THING_BLANKET] = "BLANKET", [THING_SOUP] = "SOUP", [THING_COOLER] = "COOLER", [THING_PRESENT] = "PRESENT",
+		[THING_ROPE] = "ROPE", [THING_LIGHTS] = "LIGHTS", [THING_SWEATER] = "SWEATER", [THING_SIGN] = "SIGN", [THING_SOCK] = "SOCK",
+		[THING_FLAG] = "FLAG", [THING_SCARF] = "SCARF", [THING_PAN] = "PANCAKES"
 	};
 	return names[thing];
 }
 
-/* Who they are, and how somebody got through to them before (a friend's
- * number and one) */
-const char *tab_hello(int navi, int n, int voice) {
-	static const char *const say[LOST_COUNT][2] = {
-		[LOST_CIRCLES] = { "I know this sign. I put it up!", "...Twice." },
-		[LOST_WHISPERS] = { "Shhh! My operator's asleep!", "...He snores. It's cute." },
-		[LOST_LATE] = { "The present comes,too!", "...It's only a year late." },
-		[LOST_MAP] = { "A kid drew this map for me.", "It says there's a DRAGON!" },
-		[LOST_THERE_YET] = { "Are we there yet?", "...How about now?" },
-		[LOST_SITTER] = { "I'll just sit down a minute.", "...I said that an hour ago." },
-		[LOST_CAMERA] = { "Say cheese! ...It's just me.", "At least my flash still works!" },
-		[LOST_ONE_MORE] = { "Ooh,what's that shiny thing?", "Just one more! Then I'll go!" },
-		[LOST_BROTHERS] = { "My brother's down here,too!", "If he gets cake,I get cake!" },
-		[LOST_SINGER] = { "La la! I sing when I'm scared!", "...My throat's kind of dry." },
-		[LOST_HEEL] = { "Heh heh! I need NOTHING!", "...You're still there,right?" },
-		[LOST_GUIDE] = { "Welcome to... Where are we?", "First stop,first thing out!" }
-	};
-	if (n == 2 && voice == FRIEND_ROLL + 1) return "A nice girl called me before!";
-	if (n == 2 && voice == FRIEND_MICK + 1) return "I was hiding SO well before!";
-	return say[navi][n % 2];
-}
-
-/* One thing, and then what they mean by it. HeelNavis never mean it. */
-const char *tab_afraid(const TabDeal *d, int place, int n) {
-	static const char *const say[PLACE_KINDS + 1][2][2] = {
-		[PLACE_DARK] = { { "I'm not afraid of the dark!", "...Is it dark up there?" }, { "Something blinked at me!", "...I blinked back." } },
-		[PLACE_WIND] = { { "It's only a breeze!", "...My hat's gone." }, { "Did a hat just fly by?", "...It was a nice hat." } },
-		[PLACE_STAIRS] = { { "Stairs? No problem!", "...How MANY stairs?" }, { "One,two,three...", "...I'm counting stairs." } },
-		[PLACE_GAP] = { { "I can jump that!", "...I could last year." }, { "Who took the floor?", "...I was going to use that!" } },
-		[PLACE_COLD] = { { "My teeth aren't chattering!", "...Th-That's a s-song." }, { "I built a snowman!", "...He's warmer than me." } },
-		[PLACE_DRAGON] = { { "Do dragons like cake?", "...Do I look like cake?" }, { "The dragon's smiling at me!", "...I can see his teeth." } }
-	};
-	static const char *const heel[PLACE_KINDS][2] = {
-		[PLACE_DARK] = { "I LOVE the dark!", "...Leave the light on." }, [PLACE_WIND] = { "Wind? It fixes my hair!", "...It took my hair." },
-		[PLACE_STAIRS] = { "I could do twice as many!", "...Please don't add any." }, [PLACE_GAP] = { "I'm not looking down!", "...I looked down." },
-		[PLACE_COLD] = { "I'm not cold! I'm COOL!", "...S-So c-cool." }
-	};
-	if (place == PLACES) return n % 2 ? "...Was that ME?" : "La la... *cough*";
-	int kind = d->place[place];
-	if (d->navi == LOST_HEEL && kind < PLACE_KINDS) return heel[kind][n % 2];
-	return say[kind][(d->room >> 2 ^ place) & 1][n % 2];
-}
-
-/* It's good for that place. */
-const char *tab_answer(const TabDeal *d, int thing, int place, bool alone) {
-	static const char *const say[THINGS][PLACE_KINDS] = {
-		[THING_LAMP] = { [PLACE_DARK] = "Ooh! ...Not that I'm scared!", [PLACE_COLD] = "...Ooh. It's warm,too!" },
-		[THING_UMBRELLA] = { [PLACE_WIND] = "Ha! Let it blow!", [PLACE_GAP] = "...Could I FLY with that?" },
-		[THING_CAKE] = { [PLACE_STAIRS] = "CAKE!? I'll run up there!" },
-		[THING_BLANKET] = { [PLACE_COLD] = "Ooh... It's so fluffy!", [PLACE_WIND] = "Nothing blows through THAT!" },
-		[THING_TEA] = { [PLACE_COLD] = "Is it hot? Please be hot!", [PLACE_STAIRS] = "One cup and I'm off!" },
-		[THING_ROPE] = { [PLACE_GAP] = "I can reach the other side!", [PLACE_STAIRS] = "I'll pull myself up!" },
-		[THING_BEAR] = { [PLACE_DARK] = "Can he hold my hand?", [PLACE_COLD] = "He's warm! ...I mean,dumb!" },
-		[THING_RADIO] = { [PLACE_DARK] = "Ooh! We'll scare the dark!", [PLACE_STAIRS] = "Left,right! Left,right!" }
-	};
-	if (place == PLACES) return "Tea! I can sing again!";
-	if (alone) return "...Just one? For BOTH of us?";
-	if (thing == THING_STOOL) return "Is that a CHAIR!?";
-	const char *s = say[thing][d->place[place]];
-	return s ? s : "Ooh!";
-}
-
-/* It isn't. */
-const char *tab_shrug(const TabDeal *d, int thing, int n) {
-	static const char *const say[] = { "...What's THAT for?", "...Um. Thanks?", "...Is that yours?" };
-	if (d->navi == LOST_WHISPERS && thing == THING_UMBRELLA) return "Shhh! That goes FWUMP!";
-	if (d->navi == LOST_WHISPERS && thing == THING_RADIO) return "Shhh! You'll wake him up!";
-	if (d->navi == LOST_CIRCLES && thing == THING_YARN) return "Then I'll see where I've been!";
-	if (d->navi == LOST_THERE_YET && thing == THING_COMIC) return "I haven't read that one yet!";
-	if (d->navi == LOST_CAMERA && thing == THING_UMBRELLA) return "I need both hands for this!";
-	if (d->navi == LOST_GUIDE) return "...Not at the next stop.";
-	if (d->navi == LOST_MAP) return "...Do dragons like that?";
-	return say[(thing + n) % 3];
-}
-
-/* The pack's all right. `room` what's left for what they find */
-const char *tab_ready(const TabDeal *d, int room, int n) {
-	if (n % 2) return d->navi == LOST_HEEL ? "...Is that all for ME?" : "I think I can make it!";
-	return room ? "OK! There's even room left!" : "...And where do I put a find?";
-}
-const char *tab_not_the_box(void) { return "Not the box! It's fragile!!"; }
-const char *tab_leaving(void) { return "...Hello? Still there?"; }
-
-/* Whoever is home by now has signed it. */
-const char *tab_opens(bool note) {
-	bool signed_it = false;
-	for (int i = 0; i < LOST_COUNT; ++i) signed_it |= duty_home(i);
-	return !note ? "There's cake under the lid!" : signed_it ? "Ooh! A note! Everybody signed!" : "Ooh! A note! \"You can do it!\"";
-}
-
-/* ---- on the way up ---- */
-
-static const char *with(const TabDeal *d, int thing, int place) {
-	static const char *const say[THINGS][PLACE_KINDS] = {
-		[THING_LAMP] = { [PLACE_DARK] = "...Oh. You're kind of cute!", [PLACE_COLD] = "Ahh! My hands are back!" },
-		[THING_UMBRELLA] = { [PLACE_WIND] = "FWUMP! Ha! Missed me!", [PLACE_GAP] = "I'm flying! I'M FLYING!!" },
-		[THING_CAKE] = { [PLACE_STAIRS] = "*munch* Here I gooo!" },
-		[THING_BLANKET] = { [PLACE_COLD] = "I'm never taking this off!", [PLACE_WIND] = "Can't get in! Can't get in!" },
-		[THING_TEA] = { [PLACE_COLD] = "*slurp* ...Ahhh!", [PLACE_STAIRS] = "*slurp* OK,stairs! Let's go!" },
-		[THING_ROPE] = { [PLACE_GAP] = "Don't look down. Don't look-", [PLACE_STAIRS] = "Heave... ho! Heave... ho!" },
-		[THING_BEAR] = { [PLACE_DARK] = "Don't be scared,Teddy!", [PLACE_COLD] = "...Nobody saw that,right?" },
-		[THING_RADIO] = { [PLACE_DARK] = "Come on! Dance with me!", [PLACE_STAIRS] = "One,two! One,two!" }
-	};
-	if (thing == THING_STOOL) return "Ahhh... ...OK! All better!";
-	const char *s = place < PLACES ? say[thing][d->place[place]] : NULL;
-	return s ? s : "Here I go!";
-}
-
-static const char *without(const TabDeal *d, int place) {
-	static const char *const say[PLACE_KINDS] = {
-		[PLACE_DARK] = "...I'll just close my eyes.", [PLACE_WIND] = "It keeps blowing me back!", [PLACE_STAIRS] = "...Just a short break.",
-		[PLACE_GAP] = "...I'm climbing THAT!?", [PLACE_COLD] = "B-Brrr! Just a minute!"
-	};
-	return place == PLACES ? "La... *cough,cough*" : d->place[place] < PLACE_KINDS ? say[d->place[place]] : "...I'm fine. Really.";
-}
-
-const char *tab_cheers(const TabDeal *d, int what, int thing, int place) {
-	static const char *const shiny[] = { "Ooh! Shiny!", "Finders keepers!", "Is this a chip!?" };
-	switch (what) {
-	case STEP_SHINE: return shiny[place % 3];
-	case STEP_NO_ROOM: return "Aww... It won't fit!";
-	case STEP_SWAP: return "Just one more!";
-	case STEP_AGAIN: return "...Wasn't I just here?";
-	case STEP_SNACK: return "...I couldn't wait!";
-	case STEP_HOARSE: return "*gulp* ...La! It's back!";
-	case STEP_SIT: return without(d, place);
-	case STEP_FREE: return d->place[place] == PLACE_DRAGON ? "...Oh. It's a drawing." : d->navi == LOST_CAMERA ? "Everybody say cheese!" : "La la! La la LAAA!";
-	default: return with(d, thing, place);
+const char *tab_rule(int sticker) {
+	switch (sticker) {
+	case STICK_HOT: return "KEEP HOT";
+	case STICK_COLD: return "KEEP COLD";
+	case STICK_GLASS: return "DO NOT STACK";
+	case STICK_UP: return "THIS WAY UP";
+	default: return "KEEP HIDDEN";
 	}
 }
 
-const char *tab_home(const TabDeal *d) {
-	static const char *const say[LOST_COUNT] = {
-		[LOST_CIRCLES] = "THIS WAY UP! It was right!", [LOST_WHISPERS] = "I made it!! ...Shhh!", [LOST_LATE] = "Happy birthday! ...Almost!",
-		[LOST_MAP] = "X marks the spot! I'm HOME!", [LOST_THERE_YET] = "Are we there yet? WE ARE!!", [LOST_SITTER] = "...Can I sit down now?",
-		[LOST_CAMERA] = "THAT one's going on the wall!", [LOST_ONE_MORE] = "OK! NOW I'm going home!", [LOST_BROTHERS] = "We did it! ...He helped,too.",
-		[LOST_SINGER] = "LAAAA! Thank you! Thank you!", [LOST_HEEL] = "...Thanks. Don't tell anyone.", [LOST_GUIDE] = "Last stop! Everybody off!"
+/* ---- on the phone ---- */
+
+/* What's wrong with them, and how somebody got through to them before (a
+ * friend's number and one) */
+const char *tab_hello(int navi, int n, int voice) {
+	static const char *const say[LOST_COUNT][2] = {
+		[LOST_CIRCLES] = { "I know this sign! It's MINE!", "...Seven times. My poor legs!" },
+		[LOST_WHISPERS] = { "Shhh! My operator's asleep!", "...And now my feet are,too." },
+		[LOST_LATE] = { "It's her birthday! ...Last year.", "The present goes with it!" },
+		[LOST_MAP] = { "A kid drew this map for me.", "...Is this road a noodle?" },
+		[LOST_THERE_YET] = { "Are we there yet?", "...My legs say no." },
+		[LOST_SITTER] = { "I only sat down for a minute.", "...That was on Tuesday." },
+		[LOST_CAMERA] = { "Say cheese! ...I MISS cheese.", "I'm out of film AND legs!" },
+		[LOST_ONE_MORE] = { "I'm not tired! Just one more!", "...One more STEP,I mean." },
+		[LOST_BROTHERS] = { "My brother's tired! No,HE is!", "Two of us! So TWO cakes!" },
+		[LOST_SINGER] = { "La la... *cough*", "I'm all out of song." },
+		[LOST_HEEL] = { "I don't need help! GOT THAT!?", "...What took you so long?" },
+		[LOST_GUIDE] = { "On your left,my sore feet.", "On your right,the other one." }
 	};
-	return say[d->navi];
+	if (n == 2) return voice == FRIEND_MICK + 1 ? "I was hiding SO well before!" : "A nice girl called me before!";
+	return say[navi][n];
 }
-const char *tab_stays(bool blanket) { return blanket ? "OK. It's a really nice blanket." : "...OK. I'll wait right here."; }
+
+/* What nobody but them would say about it */
+static const char *own_words(int navi, int thing) {
+	static const struct { int8_t navi, thing; const char *say; } own[] = {
+		{ LOST_CIRCLES, THING_SIGN, "My sign! It goes THIS way up!" }, { LOST_CIRCLES, THING_YARN, "Then I'll see where I've been!" },
+		{ LOST_WHISPERS, THING_SLIPPERS, "Nobody'll hear me in these!" }, { LOST_WHISPERS, THING_RADIO, "Shhh! You'll wake him up!" },
+		{ LOST_LATE, THING_PRESENT, "It's only a year late!" }, { LOST_MAP, THING_COMPASS, "Does it know where dragons are?" },
+		{ LOST_THERE_YET, THING_COMIC, "I haven't read that one yet!" }, { LOST_CAMERA, THING_CAMERA, "My camera! I'd LOST that!" },
+		{ LOST_BROTHERS, THING_CAKE, "One for him? And one for ME!" }, { LOST_SINGER, THING_TEA, "Tea! Then I can sing again!" },
+		{ LOST_HEEL, THING_TEDDY, "That's NOT mine! ...Hide him!" }, { LOST_HEEL, THING_LAMP, "I LOVE the dark! ...Pack it." },
+		{ LOST_GUIDE, THING_FLAG, "My tour flag! Follow me!" }, { LOST_ONE_MORE, THING_RICE, "That's the last one! ...Maybe." }
+	};
+	for (unsigned i = 0; i < sizeof own / sizeof *own; ++i)
+		if (own[i].navi == navi && own[i].thing == thing) return own[i].say;
+	return NULL;
+}
+
+const char *tab_wants(int navi, int thing) {
+	static const char *const say[THINGS] = {
+		[THING_RICE] = "No lunch today! ...Or dinner.", [THING_YARN] = "I'll never get lost again!", [THING_COMIC] = "I need to know how it ends!",
+		[THING_COMPASS] = "Which way's up again?", [THING_FISH] = "Finally! Somebody who listens!", [THING_TEA] = "My throat's like sandpaper.",
+		[THING_LAMP] = "It's dark. ...I'm NOT scared!", [THING_FLOWER] = "It's so grey down here.", [THING_CAKE] = "No cake,no walking!",
+		[THING_ICE] = "My feet are on FIRE!", [THING_RADIO] = "It's too quiet. ...I hear me.", [THING_CAMERA] = "I can't go home without it!",
+		[THING_SLIPPERS] = "My feet hurt SO much!", [THING_UMBRELLA] = "Something's dripping on me!", [THING_CHAIR] = "Just for a minute! Promise!",
+		[THING_TEDDY] = "It's for... a friend.", [THING_BLANKET] = "It's c-c-cold down here!", [THING_SOUP] = "I can smell it from HERE!",
+		[THING_COOLER] = "Cold drinks!? For ME!?", [THING_PRESENT] = "It's only a year late!", [THING_ROPE] = "There's a hole in the road!",
+		[THING_LIGHTS] = "So somebody finds me!", [THING_SWEATER] = "My operator knitted that!", [THING_SIGN] = "It goes THIS way up!",
+		[THING_SOCK] = "That's where my other one is!", [THING_FLAG] = "Follow me!", [THING_SCARF] = "There's such a draft here!",
+		[THING_PAN] = "Pancakes!? ...I'm up! I'm UP!"
+	};
+	const char *s = own_words(navi, thing);
+	return s ? s : say[thing];
+}
+
+const char *tab_one_more(void) { return "Just ONE more! A small one!"; }
+
+/* Two things that can't lie like that */
+const char *tab_minds(const TabBox *b, const TabClash *c) {
+	int thing = b->thing[c->a];
+	if (c->what == CLASH_SEEN) return "They can SEE him! Hide him!!";
+	if (c->what == CLASH_HEAT) return thing == THING_ICE || b->thing[c->b] == THING_ICE ? "The ice! It's MELTING!" : "Hot and cold!? It's steaming!";
+	switch (thing) {
+	case THING_CAKE: return "You're squashing the cake!!";
+	case THING_FISH: return "You can't put that on Goldie!!";
+	case THING_FLOWER: return "My poor flower!";
+	case THING_PRESENT: return "Not on the present!!";
+	default: return "Careful! That's GLASS!";
+	}
+}
+
+/* It can't be turned. */
+const char *tab_upright(int thing) {
+	switch (thing) {
+	case THING_FISH: return "You'll spill Goldie!!";
+	case THING_CAKE: return "The cherry falls off!";
+	case THING_LAMP: return "The oil runs out!";
+	case THING_FLOWER: return "It's a flower! Not a bat!";
+	case THING_SIGN: return "It says UP! UP!!";
+	default: return "It says THIS WAY UP!";
+	}
+}
+
+const char *tab_stays(void) { return "Don't touch the present!"; }
+
+const char *tab_ready(int navi) {
+	switch (navi) {
+	case LOST_WHISPERS: return "YES!! ...I mean,yes.";
+	case LOST_ONE_MORE: return "All of it!? Even the last one!?";
+	case LOST_BROTHERS: return "Is my half bigger? Is it!?";
+	case LOST_SINGER: return "It all fits! La... *cough*";
+	case LOST_HEEL: return "...Is that all for ME?";
+	case LOST_GUIDE: return "And in the middle... LUNCH!";
+	default: return "It all FITS!? How!?";
+	}
+}
+
+/* The lid's open, and they stand on their own two feet. */
+const char *tab_opens(int navi) {
+	static const char *const say[LOST_COUNT] = {
+		[LOST_CIRCLES] = "I'll put this sign up at HOME!", [LOST_WHISPERS] = "Thank you! ...Shhh! I said shhh!", [LOST_LATE] = "OK! Now I'm only a year late!",
+		[LOST_MAP] = "I can walk! Where's that dragon!?", [LOST_THERE_YET] = "Are we there yet? ...Let's GO!", [LOST_SITTER] = "...Can I sit down in it first?",
+		[LOST_CAMERA] = "One with the bird! Say cheese!", [LOST_ONE_MORE] = "It's all there! ...Is that all?", [LOST_BROTHERS] = "Mine's bigger! ...No,MINE!",
+		[LOST_SINGER] = "La la LAAA! I'm back!!", [LOST_HEEL] = "...Who told you I like it!?", [LOST_GUIDE] = "And on your left... a BIRD!"
+	};
+	return say[navi];
+}
+
+/* ---- behind the counter ---- */
+
+const char *tab_too_long(void) { return "It's too long to turn!"; }
+const char *tab_pilot(void) { return "That's where the pilot sits!"; }
+const char *tab_leaving(void) { return "Are we closing?"; }
+const char *tab_rings(int call) { return call == 1 ? "The phone! Here's another one!" : "Two down! One more call!"; }
+
+/* `n` the frames until he has one, or how often he has had one */
+const char *tab_idea(int what, int n) {
+	if (what == IDEA_OFFERS) return "Psst! Want to know my idea?";
+	if (what == IDEA_PUTS) return n % 2 ? "...Not bad,right?" : "That goes HERE!";
+	return n > 15 * 60 ? "Hmm... Give me a minute!" : "Almost! I've ALMOST got it!";
+}
+
+const char *tab_jack_in(void) { return "Jack in! Beat,Execute!!"; }
 
 /* ---- at the entrance ---- */
 
-static int last_one(void) { return friendship.duty[FRIEND_TAB].own[TAB_WHO]; }
-
 const char *tab_ask(bool again) {
 	const DutyMemory *m = &friendship.duty[FRIEND_TAB];
-	if (again) return "The pack's still open. Ready?";
-	if (m->last == DUTY_SHORT) return "GutsMan carried the last one up.|We'll pack a better one! Ready?";
-	if (!m->times) return "Somebody down there can't walk home!|We deliver! Help me pack?";
-	return m->times % 2 ? "Another call! They sound REALLY tired.|What do we send down this time?"
-		: "I folded the pack myself!|...It's still too small. Help me?";
+	if (again) return "The box is still open. Ready?";
+	if (!m->times) return "They can't walk home! Not one more step!|We deliver! But it won't fit. Help me pack?";
+	return m->times % 2 ? "The phone won't stop ringing!|They're all SO tired. Help me pack?"
+		: "I packed one all by myself!|...The lid won't close. Help me?";
 }
 const char *const tab_rows[] = { "Let's pack!", "Not now" };
 
-/* What the pack brought, and what one of them costs */
-const char *tab_tell(int how, bool back, const TabPrize *z) {
+/* What Beat brought back, and what one of them costs */
+const char *tab_tell(bool back, const TabPrize *z) {
+	static const char *const why[CALLS] = { "That pays for the next box!", "Two boxes! I took a bit off!", "THREE boxes! A third off!" };
 	static char say[200];
-	if (how != DUTY_WELL) return "GutsMan's on his way down there!|@M We forgot something,didn't we?|...Lunch for GutsMan.";
-	if (!z->n) return back ? "Nothing left but crumbs!" : "They made it! On their own two feet!|...The pack was too full for a find.";
-	if (z->purse < z->price) {
-		snprintf(say, sizeof say, "%s|They're %d Zenny each. ...Next time!|I'll keep them right here!",
-			back ? "Your finds are still here!" : "They made it! And look at these!", z->price);
-		return say;
-	}
-	const char *why = z->sits > 1 ? "That's for the next pack!" : z->sits ? "I took a bit off!" : "They never even sat down! A third off!";
-	snprintf(say, sizeof say, "%s|%s|%d Zenny for one!", back ? "Your finds are still here!" : "They made it! And look what they found!", why, z->price);
+	if (!z->n) return back ? "Nothing left but crumbs!" : "They're back on their feet!|...Beat ate what he found.";
+	const char *first = back ? "Beat's chips are still here!" : "They're back on their feet!|And look what Beat found!";
+	if (z->purse < z->price) snprintf(say, sizeof say, "%s|They're %d Zenny each. ...Next time!|I'll keep them right here!", first, z->price);
+	else snprintf(say, sizeof say, "%s|%s|%d Zenny for one!", first, why[z->sent > 0 ? z->sent - 1 : 0], z->price);
 	return say;
 }
 
 DutyGift tab_give(const TabPrize *z) {
 	static char say[80];
-	snprintf(say, sizeof say, "%d Zenny! That fills the next pack!", z->price);
+	snprintf(say, sizeof say, "%d Zenny! That fills the next box!", z->price);
 	return (DutyGift){ say, "We deliver!|...I always wanted to say that.", z->price };
 }
-const char *tab_small(int how) { return how == DUTY_WELL ? "This was stuck to the lid!" : "This fell out of the pack!"; }
-const char *tab_bye(void) { return "The next one gets it with cake!"; }
+const char *tab_small(void) { return "This was stuck to the lid!"; }
+const char *tab_bye(void) { return "The next box gets two cakes!"; }
 
 /* ---- afterwards ---- */
 
 const char *tab_news(void) {
 	static const char *const say[LOST_COUNT] = {
-		[LOST_CIRCLES] = "The guy with the sign walked home!|@M In a straight line?|...He waved at me four times.",
-		[LOST_WHISPERS] = "He tiptoed the whole way up!|@M Is his operator awake now?|...Why are YOU whispering?",
+		[LOST_CIRCLES] = "The guy with the sign wrote us!|@M What's it say?|THIS WAY UP. ...It's upside down.",
+		[LOST_WHISPERS] = "He whispered thank you for an hour!|@M Is his operator awake now?|...Why are YOU whispering?",
 		[LOST_LATE] = "That present got there!|@M In one piece?|It smells like lunch now.",
-		[LOST_MAP] = "He drew our pack on his map!|@M That's us?|...That's the dragon.",
-		[LOST_THERE_YET] = "He asked me forty times!|@M Are we there yet?|...Forty-one.",
-		[LOST_SITTER] = "He walked home! He won't sit down now!|@M Why not?|He says he missed standing.",
-		[LOST_CAMERA] = "She sent a picture of her lunch!|@M I don't see any lunch.|She was hungry.",
-		[LOST_ONE_MORE] = "He sent the pack back!|@M Empty?|There's a note. \"Just one more?\"",
-		[LOST_BROTHERS] = "Both brothers got home!|@M Did they share the cake?|...They're still measuring.",
-		[LOST_SINGER] = "She sang all the way home!|@M How was it?|...I'm out of tea.",
-		[LOST_HEEL] = "That HeelNavi sent the pack back!|@M He didn't like it?|There's a cake in it. He BAKED it!",
-		[LOST_GUIDE] = "He gives tours of our pack now!|@M What's there to see?|And on your left... Crumbs!"
+		[LOST_MAP] = "He drew our box on his map!|@M Which one is it?|...The one with the wings.",
+		[LOST_THERE_YET] = "He called me forty times!|@M Are we there yet?|...Forty-one.",
+		[LOST_SITTER] = "He sent the chair back!|@M He's done sitting?|He bought a sofa.",
+		[LOST_CAMERA] = "She sent a picture of the box!|@M It's empty.|\"Before\" is on the back.",
+		[LOST_ONE_MORE] = "He sent the box back!|@M Empty?|There's a note. \"Just one more?\"",
+		[LOST_BROTHERS] = "Both brothers got their cake!|@M Did they share?|...They're still measuring.",
+		[LOST_SINGER] = "She sang to me on the phone!|@M How was it?|...I'm out of tea.",
+		[LOST_HEEL] = "That HeelNavi sent the box back!|@M He didn't like it?|There's a cake in it. He BAKED it!",
+		[LOST_GUIDE] = "He gives tours of our box now!|@M What's there to see?|And on your left... Crumbs!"
 	};
-	int who = last_one();
-	if (friendship.duty[FRIEND_TAB].news == DUTY_WELL) return say[(who ? who - 1 : 0) % LOST_COUNT];
-	return "GutsMan carried the last one up.|@M What did we forget?|He won't say. He has crumbs on his face.";
+	int who = friendship.duty[FRIEND_TAB].own[TAB_WHO];
+	return say[(who ? who - 1 : 0) % LOST_COUNT];
 }
 
-const char *tab_town(void) {
-	return friendship.duty[FRIEND_TAB].word == DUTY_WELL ? "My Navi says MegaMan packs like a pro!|@L He never packs for ME!|@M You ate my last one,Lan."
-		: "My Navi's making a bigger pack!|@L How big?|...GutsMan big.";
-}
+const char *tab_town(void) { return "My Navi says MegaMan packs like a pro!|@L He never packs for ME!|@M You ate my last one,Lan."; }

@@ -1,158 +1,156 @@
 ---
 type: Design
 title: "The rescue pack"
-description: "The job of Tab's Navi: somebody deep down can't take another step and says what's wrong, more or less. Pack the right things into a small bag, then watch them walk up with it."
+description: "The job of Tab's Navi: somebody deep down can't take another step. Turn everything they need until it fits the box, mind the stickers, and Lan's Beat flies it over."
 tags: [game, design, events, friends, puzzle, economy]
 status: draft
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:30:00Z }
 sources:
-  - resource: "Owner's choice of 22 December 2026 for Tab's job: each stranded Navi tells you what is wrong, and the right things go into a bag with little room"
+  - resource: "Owner's rework of 23 December 2026: no side-scroller, a packing puzzle with odd shapes that turn, things that can't lie next to each other, something only Lan can put in, and then it flies by itself"
+    author: human:saschb2b
+  - resource: "Owner's choice of 22 December 2026 for Tab's job: send down a rescue pack"
     author: human:saschb2b
   - resource: "docs/game/last-one-back.md, Tab and his Navi send a pack down"
     title: "A slice of cake or a note, and what became of it"
   - resource: "src/director/duty_tab_rules.c, tests/test_duty_tab.c"
-    title: "The rules the walk and the solver share, and the check of all twelve travellers"
+    title: "The stickers, the solver and the check of every box"
 ---
 
 # The rescue pack
 
 In the preview (`CYBERWORLD_FRIENDS=1`). What [the four jobs](four-jobs.md) share is on its own page.
 
-Some of the lost Navis are too tired to walk home, too deep down for anybody to carry them. Dad asks
+Some of the lost Navis can't walk another step, too deep down for anybody to carry them. Dad asks
 Tab what he does when a customer can't come to the shop. ["We deliver!"](../last-one-back.md#tab-and-his-navi-send-a-pack-down)
+Only one Navi knows how to send a thing to somebody who doesn't know where they are, and he only
+listens to Lan.
 
-The feeling: packing lunch for somebody you worry about. Then you get to see
-their face when they open it.
+The feeling: packing a suitcase for somebody you worry about. It never fits, then you turn one
+thing round and all of it does.
 
 ## The picture
 
-Above is the way home, cut open like a doll's house. Somebody sits on a ledge at the far left. Four
-places follow, and at the right a warp pad takes them home. In between, three things glitter on the
-floor. Below is Tab's shop: his things on two boards, the open pack, and the yellow hatch it goes
-down through. Their voice is a bubble between the two, and it points at whoever is talking.
+Tab's counter. Behind it stand MegaMan and Tab's Navi, at the left somebody is on the phone, at the
+right are three places for what comes back. The box stands open in the middle and everything they
+need lies around it, each thing in a carton of its own shape. Under the box a plate says what the
+thing in hand is called and what it puts up with.
 
-## One pack
+## One box
 
-1. **Listen.** They say who they are and what's on their mind, and gold corners mark the place
-   they mean. "I'm not afraid of the dark!" "...Is it dark up there?"
-2. **Pack.** The pad hops from thing to thing. A picks one up, and it's over the first gap it
-   fits. The pad moves it from square to square, green where it's free and orange where
-   something has to make room. A puts it in, B puts it back. Whatever was in the way hops back
-   onto the shelf. Only a birthday present stays where it is.
-3. **Hear about it.** While a thing is over the pack they answer. "CAKE!? I'll run up there!"
-   "...What's THAT for?" A thing that's good for two places gets two answers, and the corners
-   show which place each is about. Nothing at the hatch or on the shelf says what's missing. They do.
-4. **Down it goes.** The lid closes, the hatch opens and the pack comes down on a parachute. Under the
-   lid is a slice of cake or [the note everybody signed](../last-one-back.md#tab-and-his-navi-send-a-pack-down).
-   Then they hold up the first thing that went in.
-5. **They walk.** Every thing has its own act. The lamp opens the dark and there are only
-   Mettaurs in it. The umbrella fills, and it floats them across the gap. The cake is gone in three
-   bites and they run up the stairs. A cheers from the shop floor, and gets them up sooner
-   after a rest.
-6. **Home.** They warp out, the hatch opens, and up comes the pack. What they found jumps out of it.
+1. **They call.** Who they are and what's wrong with them. "I only sat down for a minute."
+   "...That was on Tuesday." Tab's Navi throws everything over the counter, one thing after the other.
+2. **Pack.** The pad hops from thing to thing and A picks one up. It's over the box then, moves by the
+   square and turns with L and R. A puts it in, B puts it back. It always goes in: whatever was in the way
+   hops back onto the counter. While the pad rests on a thing they say why they want it.
+3. **It fits.** The last thing goes in, everything in the box gives a jump, and one square is
+   left. It has a light in it.
+4. **Only Lan.** "Jack in! Beat,Execute!!" His program drops into that square, and out comes Beat, the bird
+   from BN6's NaviCust. The lid closes. He takes the box by its handle, flaps until his feathers fly, and
+   it comes off the counter.
+5. **It flies by itself.** The picture goes up with him to Green Area, the Graveyard or the Undernet, another
+   one for each call. Somebody sits on the floor. Beat puts the box down beside them, it opens, and everything
+   that was packed jumps up once to be seen. They get up, swing the box on their back and run after him.
+6. **He comes back** with a chip in his claws, and the phone rings again.
 
-Where something is missing they sit down. A thought shows the pale picture of a thing on the
-shelf that would have helped, and then they get past on their own, slowly. After the third time they
-stay. "OK. It's a really nice blanket." GutsMan is on his way.
+Up to three calls. B at the ringing phone ends the job with the boxes that got there, and everybody who
+got one has sent a picture for the counter. B twice in the middle of a box leaves too. With none sent he
+can be asked again, and finds the same boxes.
 
-Nothing hurries while you pack. B on an empty pack hangs up, the second time it's pressed. They can be
-called again, with the same way home and the same shelf.
+Nothing hurries. There's no clock and no way to lose, only a box that isn't full yet.
 
-## Room is worth something
+## What they put up with
 
-What they find goes into the squares left free, and those glint while you pack. No room, no
-find: "Aww... It won't fit!" So a pack full of comfort gets anybody home and brings little back.
-Cake leaves its squares free once it's eaten. An empty flask of tea doesn't.
+The stickers are the ones on any parcel, and the plate says them in the same words.
 
-| Thing | Squares | Good for |
+| Sticker | The plate | On |
 | --- | --- | --- |
-| Lamp | 2 tall | The dark, cold hands |
-| Umbrella | 3 wide | Wind, a gap |
-| Cake | 2 wide | Stairs, once |
-| Blanket | 2 by 2 | Cold, wind |
-| Tea | 2 tall | Cold or stairs, once |
-| Rope | 2 wide | A gap, stairs |
-| Teddy | 3 in a corner | The dark |
-| Radio | 2 wide | The dark, stairs |
+| Flame | KEEP HOT | Tea, soup, pancakes |
+| Snowflake | KEEP COLD | Ice pop, cooler |
+| Tape round the rim | DO NOT STACK | Goldfish, cake, flower, camera, present |
+| Green arrows | THIS WAY UP | Goldfish, cake, flower, lamp, sign, present |
 
-The pack has eight to eleven squares of twelve. Nothing can be turned.
+What says this way up can't be turned. Hot and cold can't touch along an edge. Corner to corner is fine.
+Beat's square lies between any two of them and on top of anything.
+
+Something that can't lie like that goes in all the same. It trembles, a red mark hops where the two
+meet, and whoever is on the phone minds. "You're squashing the cake!!" The plate blinks with
+the rule. Nothing is lost by it, and the box isn't done until nobody minds.
+
+## Stuck
+
+After 45 seconds Tab's Navi has an idea, and every 25 after that. SELECT and he puts one thing where it
+goes. He looks for the way that has the most right already, so he builds on the player's box and
+doesn't start his own. Of two that are the same, like the brothers' cakes, either will do for him.
 
 ## Twelve of them
 
-[Tonight's lost Navi](four-jobs.md#the-navi-who-is-lost-tonight), each with something
-that turns the packing around.
+[Tonight's lost Navi](four-jobs.md#the-navi-who-is-lost-tonight) calls first, then two of the others who
+aren't home yet. Each wants one thing nobody else would, and some change the puzzle.
 
 | Who | What's different |
 | --- | --- |
-| Left a warning sign for himself | Walks the first two places twice, and the cake is gone by then. One ball of yarn and he sees where he's been |
-| His operator fell asleep | The umbrella goes FWUMP and the radio is a radio. Neither is any good to him |
-| A year late with a present | It's in the pack already, four squares of twelve. It can be moved, but it stays |
-| A kid's map | One place is a dragon. It's a drawing. He asks for help with it all the same |
-| Are we there yet? | Eats everything before the first step. With a comic he waits |
-| Only wanted to sit down | A chair is good for any place, once. It's three squares |
-| Photographer | Her flash is lamp enough, and she needs both hands in the wind |
-| Just one more | Never leaves a find. With no room he throws out the biggest thing he has |
-| The two brothers | Both of them walk, one pack. Cake or tea for one is none |
-| Sings when she's scared | The dark is no trouble. At the top her throat is dry and only tea helps |
-| HeelNavi | Says the opposite of what he means, and a teddy keeps him warm |
-| Tour guide | First stop, first thing out. The order counts, so each thing in the pack shows its number |
+| Left a warning sign for himself | The sign goes in. It says which way is up |
+| His operator fell asleep | Slippers, so nobody hears him |
+| A year late with a present | It's in the box already, four squares. It stays, and nothing goes on top |
+| A kid's map | A compass, for the dragon |
+| Are we there yet? | A comic he hasn't read |
+| Only wanted to sit down | A whole chair |
+| Photographer | Her camera is glass |
+| Just one more | It's all in, one square is empty, and then he asks for one more |
+| The two brothers | Two cakes, nothing on top of either, and two of them sit there |
+| Sings when she's scared | Tea, and it's hot |
+| HeelNavi | A teddy nobody may see. KEEP HIDDEN: something has to lie on it |
+| Tour guide | His flag |
 
-If Roll had them on the phone on 1, or Mick's Navi got them out of hiding, they say so. Once
-they've walked home by themselves [they tell GutsMan about it](four-jobs.md#the-navi-who-is-lost-tonight)
+If Roll had them on the phone on 1, or Mick's Navi got them out of hiding, they say so. After the box
+they walk on by themselves, and [they tell GutsMan about it](four-jobs.md#the-navi-who-is-lost-tonight)
 when he finds them a few layers up.
 
-## Every pack was tried
+## Every box can be packed
 
-`duty_tab_rules.c` has one walk, and the scene and a solver both use it. The solver tries all 64
-sets of the shelf's things, or 128 with a seventh. A layer only gets a deal where
+`duty_tab_rules.c` picks things until they fill the box to the last square, then a solver finds every way
+they go in. A box is only used if it has the right number of ways, and more of them without the
+stickers. Over 300 layers for each of the twelve:
 
-- two or three packs are good: nobody sits down, two finds or more, nothing in it that could stay behind,
-- the obvious pack, one thing for each place, isn't one of them,
-- the whole shelf doesn't fit.
+| Box | Things | Ways to pack it | ... if there were no stickers |
+| --- | --- | --- | --- |
+| 4 by 3 | 4 | 5.7 | 18 |
+| 4 by 4 | 5 | 3.8 | 13 |
+| 5 by 4 | 6 | 2.4 | 41 |
+| 6 by 4 | 7 | 2.0 | 75 |
 
-Over 300 layers for each traveller:
-
-| Traveller | Good packs | The obvious one: sits, finds | A random pack gets home | ... without a sit |
-| --- | --- | --- | --- | --- |
-| Warning sign | 2.5 | 0.6, 1.4 | 84% | 21% |
-| Operator asleep | 2.3 | 0.8, 2.0 | 90% | 19% |
-| Late present | 2.2 | 0.9, 0.9 | 98% | 16% |
-| Kid's map | 2.6 | 0.4, 1.4 | 99% | 35% |
-| Are we there yet? | 2.4 | 1.0, 2.2 | 91% | 21% |
-| Wanted to sit | 2.5 | 0.4, 0.7 | 98% | 23% |
-| Photographer | 2.4 | 0.6, 1.5 | 99% | 29% |
-| Just one more | 2.7 | 1.1, 3.0 | 98% | 18% |
-| Two brothers | 2.4 | 0.5, 1.3 | 93% | 29% |
-| Sings | 2.5 | 1.1, 1.8 | 95% | 17% |
-| HeelNavi | 2.5 | 0.5, 1.2 | 99% | 36% |
-| Tour guide | 2.4 | 0.9, 2.4 | 85% | 2% |
-
-`tests/test_duty_tab.c` holds each of them to it.
+The first job has the first three sizes. The second starts with 4 by 4, and from the third on the last box
+is 6 by 4. `tests/test_duty_tab.c` holds every size of every one of them to it, and counts some of
+the small ones the slow way.
 
 ## What it's worth
 
-The pack comes back up with what they found, from further down than any dealer gets. Every find is
-[a good chip](four-jobs.md#what-they-give-and-for-how-much) to choose from, up to three, in a code
-the folder can use. The first one hits hard, the second one helps. MegaMan buys one of them, and the
-Zenny fills the next pack. The same layer has the same three.
+Beat never comes back with empty claws. Every box sent is [a good chip](four-jobs.md#what-they-give-and-for-how-much)
+more to choose from, in a code the folder can use. The first one hits hard, the second one helps. MegaMan
+buys one of them, and the Zenny fills the next box. The same layer has the same three.
 
-| The walk | Price against a dealer's |
-| --- | --- |
-| Sat down twice | The same |
-| Once | A seventh off |
-| Never | A third off |
+| Boxes | Chips to choose from | Price against a dealer's |
+| --- | --- | --- |
+| 1 | 1 | The same |
+| 2 | 2 | A seventh off |
+| 3 | 3 | A third off |
 
-A purse too light still sees the walk and hears "Next time!", and the finds stay with Tab's Navi for as
-long as the layer lasts. B on the finds leaves them there as well. If GutsMan has to go, or nothing
-came back, a BugFrag was in the lid.
+With a purse too light the chips stay with Tab's Navi for as long as the layer lasts. B on the
+pick leaves them there as well.
 
 ## Music
 
-BN6's Green Town while the pack is open. Once it's on its way down, "Hope" from BN5 or BN4 if the
-player has one of them, else BN6's Good Times, and the win's jingle as the finds come up.
+BN6's Green Town. It starts with its lead, its bass and a pad. The drums come in as the box fills up, then the
+second voice, and with everything in all of the song is there until Beat is back. The win's jingle comes at the end.
 
 ## What it isn't
 
-Not [Rush Order](../netcafe.md#what-they-play). There you pack what's on the slip, against
-a clock. Here nobody gives you a list, no picture shows what's needed before they've had to sit down
-without it, and nothing hurries.
+Not [Rush Order](../netcafe.md#what-they-play). There you match a slip against a clock. Not the
+NaviCust either: nothing here has a color or a command line, and the box has to be full.
+
+## What it was first
+
+A bag with little room, and then you watched somebody walk home in a picture cut open like a doll's
+house, with what you had packed or without. The owner on 23 December 2026: "That game looks honestly
+the least good. Why is it a side scroller?" The walk took longer than the packing, and nothing in it was
+the player's to do.

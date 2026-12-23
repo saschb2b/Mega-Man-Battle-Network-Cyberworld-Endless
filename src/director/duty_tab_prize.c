@@ -1,6 +1,6 @@
-/* What came up with the pack, what one of them costs, and the way from the
- * question to the thanks (duty_plan.c). The chips are the layer's own, by
- * its seed alone, so a CONTINUE finds the same ones. */
+/* What Beat brings back from each box, what one of them costs, and the way
+ * from the question to the thanks (duty_plan.c). The chips are the layer's
+ * own, by its seed alone, so a CONTINUE finds the same ones. */
 #include "duty_tab.h"
 
 #include "bn6.h"
@@ -62,18 +62,19 @@ static void find(TabPrize *z, uint32_t *h) {
 	z->chip[z->n++] = best;
 }
 
-/* A dealer's price where they sat down twice, a bit off for once and a
- * third off for never */
-static int asked(int chip, int sits) {
+/* A dealer's price for one box, a bit off for two and a third off for all
+ * three */
+static int asked(int chip, int sent) {
 	int full = econ_retail(chip_price(chip) / 100, run.threat);
-	return 100 * (sits > 1 ? full : sits ? full - (full + 6) / 7 : (2 * full + 1) / 3);
+	return 100 * (sent < 2 ? full : sent < CALLS ? full - (full + 6) / 7 : (2 * full + 1) / 3);
 }
 
-TabPrize tab_prize(int finds, int sits) {
-	TabPrize z = { .sits = sits, .purse = (int)emu_read32(BN6_ZENNY) };
+/* A chip for every box that got there */
+TabPrize tab_prize(int sent) {
+	TabPrize z = { .sent = sent, .purse = (int)emu_read32(BN6_ZENNY) };
 	uint32_t h = duty_here() ^ 0x7AB0F00Du;
-	for (int i = 0; i < finds && i < GLITTER; ++i) find(&z, &h);
-	if (z.n) z.price = asked(z.chip[0], sits);
+	for (int i = 0; i < sent && i < CALLS; ++i) find(&z, &h);
+	if (z.n) z.price = asked(z.chip[0], sent);
 	return z;
 }
 
@@ -81,26 +82,24 @@ TabPrize tab_prize(int finds, int sits) {
 
 void tab_remember(void) {
 	uint8_t *own = friendship.duty[FRIEND_TAB].own;
-	own[TAB_WHO] = (uint8_t)(tab.deal.navi + 1);
-	own[TAB_SITS] = (uint8_t)tab.walk.sits;
-	own[TAB_FINDS] = (uint8_t)(tab.walk.home ? tab.walk.finds : 0);
+	own[TAB_WHO] = (uint8_t)(tab.navi[0] + 1);
+	own[TAB_SENT] = (uint8_t)tab.sent;
 }
 
-TabPrize tab_prize_kept(void) {
-	const uint8_t *own = friendship.duty[FRIEND_TAB].own;
-	return tab_prize(own[TAB_FINDS], own[TAB_SITS]);
-}
+TabPrize tab_prize_kept(void) { return tab_prize(friendship.duty[FRIEND_TAB].own[TAB_SENT]); }
 
 /* ---- the way through it ---- */
 
 static const char *tell(int how, bool back) {
+	(void)how;
 	TabPrize z = tab_prize_kept();
-	return tab_tell(how, back || flag_get(LAYER_DUTY_FLAG), &z);
+	return tab_tell(back || flag_get(LAYER_DUTY_FLAG), &z);
 }
 
 static bool offer(int how, PickOffer *o) {
+	(void)how;
 	TabPrize z = tab_prize_kept();
-	if (how != DUTY_WELL || z.purse < z.price) return false;
+	if (z.purse < z.price) return false;
 	for (int i = 0; i < z.n; ++i)
 		o->c[o->n++] = (PickChoice){ .what = PICK_CHIP, .id = (uint16_t)z.chip[i], .code = (uint8_t)z.code[i], .script = -1 };
 	return o->n > 0;
@@ -112,14 +111,14 @@ static DutyGift give(int row) {
 	return tab_give(&z);
 }
 
-/* Nothing in the pack is worth a BugFrag. With a purse too light the finds
- * stay with them. They've said so already, and need not cheer again. */
+/* No chip he could use is worth a BugFrag. With a purse too light they
+ * stay with him. He has said so already, and need not cheer again. */
 static bool small(int how) {
-	TabPrize z = tab_prize_kept();
-	if (how != DUTY_WELL || !z.n) return duty_gift_frags(friend_face(FRIEND_TAB), tab_small(how), tab_bye(), 1);
+	(void)how;
+	if (!tab_prize_kept().n) return duty_gift_frags(friend_face(FRIEND_TAB), tab_small(), tab_bye(), 1);
 	flag_set(LAYER_DUTY_FLAG);
 	return true;
 }
 
 const DutyPlan tab_plan = { .ask = tab_ask, .row = tab_rows, .rows = 2, .deal = tab_begin, .stage = &tab_stage, .how = tab_how,
-	.tell = tell, .instead = true, .offer = offer, .give = give, .small = small };
+	.tell = tell, .offer = offer, .give = give, .small = small };

@@ -24,11 +24,11 @@ uint32_t duty_here(void) { return run.layer_seed ? run.layer_seed : 1; }
 
 /* ---- whose turn ---- */
 
-/* `--dev friends=7` Roll, 8 Glide, 9 Mick's Navi, 10 Tab's */
+/* `--dev friends=7` Roll, 8 Glide, 9 Mick's Navi, 10 and 11 Tab's */
 static int asked_for(void) {
-	static const int who[] = { FRIEND_ROLL, FRIEND_GLIDE, FRIEND_MICK, FRIEND_TAB };
+	static const int who[] = { FRIEND_ROLL, FRIEND_GLIDE, FRIEND_MICK, FRIEND_TAB, FRIEND_TAB };
 	int n = director_dev_friends - 7;
-	return n >= 0 && n < 4 ? who[n] : -1;
+	return n >= 0 && n < 5 ? who[n] : -1;
 }
 
 /* The first meeting is for the early floors, and nobody comes back on the
