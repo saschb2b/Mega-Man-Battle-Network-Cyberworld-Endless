@@ -9,7 +9,6 @@
 #include "formations.h"
 #include "rom.h"
 #include "xbattles.h"
-#include "xfields.h"
 #include "xrecords.h"
 
 #define BUS 0x08000000u
@@ -27,19 +26,19 @@ int floors_panel(const uint8_t *d, uint32_t table, int field, int col, int row) 
 	return (int)(w >> (4 * col) & 15);
 }
 
-/* (BN5's panels by BN6's numbers, its lava's among them: xfields.h) */
-static bool asked(const uint8_t *d, uint32_t table, int field, unsigned types) {
+/* (another game's panels by BN6's numbers as `bn6_type` has them, NULL for BN6's own) */
+static bool asked(const uint8_t *d, uint32_t table, int field, unsigned types, int (*bn6_type)(int type)) {
 	bool has = false;
 	for (int i = 0; i < 3 * HIS; ++i) {
 		int t = floors_panel(d, table, field, i % HIS, i / HIS);
-		if (table == BN5_FIELDS) t = xfield_type(t);
+		if (bn6_type) t = bn6_type(t);
 		has |= t >= 0 && (types >> t & 1);
 	}
 	return has;
 }
 
 /* The records an area of BN5's fights in BN6's engine, its three maps' */
-static Share territory(int tiles, unsigned types) {
+static Share territory(int tiles, unsigned types, int (*bn6_type)(int type)) {
 	Share s = { 0, 0 };
 	const NetAreaDef *a = net_area_def(tiles);
 	const uint8_t *d = XR[XROM_BN5_DS_US].data;
@@ -48,22 +47,22 @@ static Share territory(int tiles, unsigned types) {
 			uint32_t r = xrecords_at(a->xrom - 1, a->xbattles[m][0], a->xbattles[m][1], i);
 			if (d[r - BUS + 7]) continue;   /* (a story's: never a random battle) */
 			++s.all;
-			s.with += asked(d, BN5_FIELDS, d[r - BUS], types);
+			s.with += asked(d, BN5_FIELDS, d[r - BUS], types, bn6_type);
 		}
 	return s;
 }
 
-int floors_share(int biome, int tiles, unsigned types) {
+int floors_share(int biome, int tiles, unsigned types, int (*bn6_type)(int type)) {
 	const Formation *f;
 	Share own = { 0, 0 }, beats = { 0, 0 };
 	for (int i = 0, n = formations_of(biome, &f); i < n; ++i) {
-		bool has = asked(R.data, BN6_FIELDS, f[i].battlefield, types), again = false;
+		bool has = asked(R.data, BN6_FIELDS, f[i].battlefield, types, NULL), again = false;
 		own.all += f[i].weight;
 		own.with += has ? f[i].weight : 0;
 		for (int k = 0; k < i && !again; ++k) again = f[k].battlefield == f[i].battlefield;
 		beats.all += !again;
 		beats.with += !again && has;
 	}
-	if (xterritory_native(tiles)) own = territory(tiles, types);
+	if (xterritory_native(tiles)) own = territory(tiles, types, bn6_type);
 	return (percent(own) + percent(beats)) / 2;
 }

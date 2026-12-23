@@ -139,7 +139,7 @@ static int floor_fought(int first, int last, int biome, unsigned types) {
 
 static int floor_line(FILE *out, int act, int biome, int tiles, const char *name) {
 	int first = act * 3 + 1, last = act == 6 ? first : first + 2, answer[2];
-	int holes = floors_share(biome, tiles, NAVICUST_HOLES), bad = floors_share(biome, tiles, NAVICUST_BAD_FLOOR);
+	int holes = floors_share(biome, tiles, NAVICUST_HOLES, xfield_type), bad = floors_share(biome, tiles, NAVICUST_BAD_FLOOR, xfield_type);
 	navicust_floor(holes, bad, answer);
 	fprintf(out, "  act %d %-18s  AirShoes %3d / %3d  FlotShoe %3d / %3d ", act + 1, name, holes, floor_fought(first, last, biome, NAVICUST_HOLES),
 		bad, floor_fought(first, last, biome, NAVICUST_BAD_FLOOR));

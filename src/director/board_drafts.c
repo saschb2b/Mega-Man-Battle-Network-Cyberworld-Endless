@@ -15,6 +15,7 @@
 #include "save.h"
 #include "souls.h"
 #include "super_boss.h"
+#include "xfields.h"
 #include "xncp.h"
 
 void drafts_sync(void) {
@@ -52,7 +53,7 @@ void soult_sync(void) {
 void floor_sync(void) {
 	int answer[2] = { 0, 0 }, biome = biome_for_depth(run.depth + 1), tiles = run_dress(biome);
 	if (run.side_kind == LAYER_NORMAL && is_boss_depth(run.depth))
-		navicust_floor(floors_share(biome, tiles, NAVICUST_HOLES), floors_share(biome, tiles, NAVICUST_BAD_FLOOR), answer);
+		navicust_floor(floors_share(biome, tiles, NAVICUST_HOLES, xfield_type), floors_share(biome, tiles, NAVICUST_BAD_FLOOR, xfield_type), answer);
 	navicust_set_floor(answer);
 	if (answer[0] && emu_debug_on()) fprintf(stderr, "floor: area %d (%d) asks for program %d, then %d\n", biome, tiles, answer[0], answer[1]);
 }
