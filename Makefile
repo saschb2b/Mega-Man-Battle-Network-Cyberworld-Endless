@@ -448,7 +448,7 @@ $(OUT)/obj/core/platform_paint.o: CFLAGS += -O3
 # (the PSP's program is made small, but for what a layer is made with and
 # what every frame's sound runs: docs/engine/emulation/psp-and-ds.md)
 ifeq ($(TARGET),psp)
-$(addprefix $(OUT)/obj/,$(addsuffix .o,map/area_src map/decor map/legal map/panels map/panels_lay map/seams map/tilemap map/tiles map/tiles_art \
+$(addprefix $(OUT)/obj/,$(addsuffix .o,map/area_src map/decor map/legal map/panels map/panels_lay map/seams map/tilemap map/tiles map/tiles_art map/tiles_best \
 	map/tiles_learn map/tiles_look map/tiles_pick map/voids audio/gba_sound audio/mp2k_mix)): CFLAGS += -O2
 endif
 

@@ -65,16 +65,6 @@ static inline int tl_popcount64(uint64_t x) {
 
 #define KEY_B(k) ((k) & 0x1FFu)
 
-/* unplain's answers through a map's pick as well: a pair and the tile's
- * deep pixels decide them, and a map's tiles share them (the pick's passes
- * ask again besides) */
-#define MEMO_SIZE (LEAN_SMALL_TABLES ? 1 << 12 : 1 << 16)
-
-#define MEMO_PROBES 8
-
-typedef struct { const void *pair; uint64_t deep; int m, value; } PlainMemo;
-extern PlainMemo *tl_plain_memo;
-
 #define FACE_TALL 32        /* taller faces are a raised floor's, down to the ground */
 
 #define OUT 3               /* pixels beyond the floor's edge that may be drawn */
@@ -151,6 +141,22 @@ int tl_cmp_count(const void *a, const void *b);
 void tl_find_plain(TileBook *b);
 bool tl_pad_look(const Src *s, const uint8_t *pads, int A, int B);
 bool tl_skipped(const Src *s, int A, int B);
+
+/* A pair as its neighbours see it. */
+static inline uint32_t tl_look_of(const TileCand *c) { return c->mask ? c->e0 : SEAM_VOID; }
+
+/* The tile being picked, where it lies and what is round it. */
+typedef struct { const TileBook *books; int nbooks; const TileGrid *g; int tx, ty; const TileNeighbours *n; } TileAt;
+/* ... and the floor it is to show: its panels' materials (tl_occupancy) and
+ * whether its own is a pad's; with `single`, by a pair without a back tile. */
+typedef struct { TileFloor floor; const void *ctx; unsigned oa, ob; bool pad, single; } TileShown;
+/* The best pair for it (tiles_best.c), NULL where there is none at all; how
+ * near it came (-1: none fits) and how far off it was seen (TILE_EXACT ...).
+ * With `seams` it also meets the tiles beside it. */
+const TileCand *tl_best(const TileAt *at, const TileSeams *seams, const TileShown *shown, int *dist, int *off);
+/* From here on a map's tiles are picked, and what they share is kept */
+void tl_best_begin(void);
+void tl_best_end(void);
 
 /* (dev) Whether tile (tx, ty) is one CYBERWORLD_TILE_AT names, "x,y;x,y": its picks and its laid panel printed */
 bool tl_tile_debug(int tx, int ty);

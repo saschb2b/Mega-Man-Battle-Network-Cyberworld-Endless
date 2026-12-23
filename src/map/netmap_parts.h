@@ -21,6 +21,7 @@
 #include "toyrobo.h"
 
 #define MAX_BOOKS (4 * (1 + NET_MORE_MAPS))   /* maps, their mirrors, two heights each */
+_Static_assert(MAX_BOOKS <= TILE_BOOKS_MOST, "a tile picked from an area's books");
 
 typedef struct {
 	bool ok;

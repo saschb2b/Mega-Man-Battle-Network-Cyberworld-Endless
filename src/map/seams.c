@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* (a number for the sets as they are: seams_seen's answers kept) */
+static uint32_t asked_of = 1;
+
 static uint64_t mix(uint64_t x) {
 	x ^= x >> 30; x *= 0xBF58476D1CE4E5B9ull;
 	x ^= x >> 27; x *= 0x94D049BB133111EBull;
@@ -134,6 +137,7 @@ static void strips_put(Adding *m, int tx, int ty, bool vertical) {
 /* (a map's pairs left out where memory ran out: tools/heap3ds.py's 3DS
  * crashed here, learning a layer's area in a long run) */
 void seams_add(TileSeams *s, const AreaSrc *a, bool bg_in_map) {
+	++asked_of;
 	uint32_t *k = calloc((size_t)a->tw * a->th, sizeof *k);
 	Adding *m = calloc(1, sizeof *m);
 	if (!k || !m) { free(k); free(m); return; }
@@ -158,6 +162,7 @@ void seams_add(TileSeams *s, const AreaSrc *a, bool bg_in_map) {
 }
 
 void seams_free(TileSeams *s) {
+	++asked_of;
 	free(s->slot);
 	memset(s, 0, sizeof *s);
 }
@@ -168,11 +173,26 @@ static bool has(const TileSeams *s, uint64_t h) {
 	return false;
 }
 
+/* The answers given last, by a few bits of their pair: a layer's tiles ask
+ * after the same few hundred again and again, and each time the hash and the
+ * set, which lies all over the memory, were a tenth of picking them on a
+ * PSP. An answer holds for the set as it was (`of`, a number of its own
+ * each time any set changes). */
+typedef struct { uint32_t first, second, of; const uint64_t *slot; bool in; } Asked;
+static Asked asked[4][MET];   /* (by `vertical`, tiles and strips) */
+
+static bool kept(const TileSeams *s, uint32_t first, uint32_t second, bool vertical, bool strip) {
+	Asked *k = &asked[strip * 2 + vertical][met_at(first, second)];
+	if (k->of != asked_of || k->slot != s->slot || k->first != first || k->second != second)
+		*k = (Asked){ first, second, asked_of, s->slot, has(s, strip ? strip_hash(first, second, vertical) : hash(first, second, vertical)) };
+	return k->in;
+}
+
 bool seams_seen(const TileSeams *s, uint32_t first, uint32_t second, bool vertical) {
 	if (first == SEAM_ANY || second == SEAM_ANY || !s->cap) return true;
-	return has(s, hash(first, second, vertical));
+	return kept(s, first, second, vertical, false);
 }
 
 bool seams_strip_seen(const TileSeams *s, uint32_t first, uint32_t second, bool vertical) {
-	return !s->cap || has(s, strip_hash(first, second, vertical));
+	return !s->cap || kept(s, first, second, vertical, true);
 }

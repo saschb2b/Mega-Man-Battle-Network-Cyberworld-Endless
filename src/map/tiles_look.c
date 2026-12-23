@@ -163,11 +163,9 @@ static const View *view_of(const TileGrid *g, int tx, int ty, int phase) {
 	return v->n <= VIEW_PANELS ? v : NULL;
 }
 
-PlainMemo *tl_plain_memo;
-
 void tiles_keep_begin(bool picking) {
 	tiles_keep_end();
-	if (picking) tl_plain_memo = calloc(MEMO_SIZE, sizeof *tl_plain_memo);
+	if (picking) tl_best_begin();
 	look.slot = calloc(KEPT, sizeof *look.slot);   /* (none: each tile tested afresh) */
 	look.have = 0;
 }
@@ -175,8 +173,7 @@ void tiles_keep_begin(bool picking) {
 void tiles_keep_end(void) {
 	free(look.slot);
 	look.slot = NULL;
-	free(tl_plain_memo);
-	tl_plain_memo = NULL;
+	tl_best_end();
 }
 
 /* ---- the test ---- */

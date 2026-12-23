@@ -112,6 +112,8 @@ typedef struct TileBook {   /* sorted by key and then most common first */
 	TilePanels panels;                  /* its panels whole */
 } TileBook;
 
+#define TILE_BOOKS_MOST 32   /* books a tile is picked from at most */
+
 /* Map size, panel origin (world units mod 32) and the book's floor
  * offset, face height and reach below the edge, in pixels. */
 typedef struct {
