@@ -3,7 +3,7 @@ type: Feature
 title: "4. Central Town, home"
 description: "Central Town as every run's home (issue #94): its original width, Lan's house and room taken over (`lan_house.c`), his PC the run's jack-in to Lan's HP, and his room's words recalling the last run."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-15T02:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # 4. Central Town, home

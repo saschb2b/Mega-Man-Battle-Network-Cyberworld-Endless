@@ -3,7 +3,7 @@ type: Decision Record
 title: "The owner's decisions"
 description: "The owner's decisions on home (October 2026): home after every act, Lan's HP as the run's warp zone, going back priced by the Net's clock, Central Town always home, AsterLand and the Academy opened."
 tags: [world, home]
-generated: { by: claude-code/unrecorded, at: 2026-10-06T00:18:57Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 sources:
   - id: owner
     resource: "The owner's decisions, given in the project's sessions and written down here"

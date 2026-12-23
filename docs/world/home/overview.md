@@ -3,7 +3,7 @@ type: Overview
 title: "Home"
 description: "Home in a run: Central Town and Lan's HP, the warp zone where the run's portals grow; its design, the owner's decisions, going back, jobs, the shop, a town that remembers, the Square's gate."
 tags: [world, home]
-generated: { by: claude-code/unrecorded, at: 2026-10-05T20:36:44Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # Home

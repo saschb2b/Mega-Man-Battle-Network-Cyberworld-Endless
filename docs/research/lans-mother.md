@@ -3,7 +3,7 @@ type: Research
 title: "Lan's mother in Battle Network 6"
 description: "What Lan's mother does all day in BN6, where in the house it has her stand, how she talks measured from the English script, what she knows of MegaMan, and what each check in the house says is there."
 tags: [research, voice, home, bn6]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T05:50:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 sources:
   - id: script
     resource: "https://github.com/dism-exe/bn6f/tree/d57c1968d27452de1042eff78b5dfbf124922666/data/textscript/compressed"
