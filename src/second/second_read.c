@@ -108,10 +108,10 @@ void second_read_navicust(void) {
 		held = S2.nc_variant;
 	}
 	S2.nc_nboard = 0;
-	for (int e = 0; S2.nc_on == NC_RUN && e < BN6_NAVICUST_PLACED_MAX && S2.nc_nboard < 8; ++e) {
-		int p = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
+	for (int e = 0; S2.nc_on == NC_RUN && e < BN6_NAVICUST_SLOTS && S2.nc_nboard < 8; ++e) {
+		int p = director_board_program(e);
 		NaviShape s;
-		if (!p) break;
+		if (!p) continue;
 		program_name(p / 4, S2.nc_board[S2.nc_nboard].name, sizeof S2.nc_board[0].name);
 		S2.nc_board[S2.nc_nboard++].color = p < 47 * 4 && navicust_shape(p, &s) ? s.color : 0;
 	}
@@ -261,10 +261,10 @@ void second_read_status(void) {
 	char *p = S2.st_programs;
 	size_t left = sizeof S2.st_programs;
 	*p = 0;
-	for (int e = 0; e < BN6_NAVICUST_PLACED_MAX; ++e) {
-		int v = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
+	for (int e = 0; e < BN6_NAVICUST_SLOTS; ++e) {
+		int v = director_board_program(e);
 		char name[ROM_NAME];
-		if (!v) break;
+		if (!v) continue;
 		program_name(v / 4, name, sizeof name);
 		int k = snprintf(p, left, "%s%s", *S2.st_programs ? ", " : "", name);
 		if (k < 0 || (size_t)k >= left) break;
@@ -399,11 +399,7 @@ static void shop_program(int program, int color) {
 	program_name(program, S2.sh_name, sizeof S2.sh_name);
 	S2.sh_held = S2.sh_variant ? key_count(BN6_PROGRAM_ITEMS + S2.sh_variant) : 0;
 	S2.sh_placed = 0;
-	for (int e = 0; e < BN6_NAVICUST_PLACED_MAX; ++e) {
-		int v = emu_read16(BN6_NAVICUST_PLACED + (uint32_t)e * 8);
-		if (!v) break;
-		S2.sh_placed += v == S2.sh_variant;
-	}
+	for (int e = 0; S2.sh_variant && e < BN6_NAVICUST_SLOTS; ++e) S2.sh_placed += director_board_program(e) == S2.sh_variant;
 }
 
 /* A shop: the entry under its cursor (its kind, id, code, the shop's

@@ -68,6 +68,7 @@ def stories():
     duel = scenario('battle_duel')
     gates = scenario('layer_gates')
     red = scenario('red_data')
+    bench = scenario('programs_workshop').MANY['what-fits']
     boss = scenario('battle_guardian')
     board = scenario('liberation_board')
     setup = hp.ARRIVED + hp.PANEL + [('until', 'wayready=yes', 200)]
@@ -88,6 +89,8 @@ def stories():
         Story('chip-pad', 'Dive Gift · chip', opening + ' --pad xbox', 'pickof=chip', gift.OPEN + ['press PAD.dpdown; wait 18'], device='Xbox'),
         Story('program', 'Dive Gift · program', opening, 'pickof=program', gift.OPEN + ['press DOWN; press DOWN; wait 18']),
         Story('reroll', 'Reroll · cancel selected', opening, 'giftroll=no', gift.OPEN + ['press R; wait 12']),
+        Story('workshop', 'Workshop · what fits then', bench['START'], 'workfits=3', through(bench, 'workfits=3') + ['wait 24']),
+        Story('compress', 'Workshop · compressing', bench['START'], 'working=yes', through(bench, 'workfits=3') + ['wait 24; press A; wait 2'], 14, 3),
         Story('log', 'Navi Log', 'pet/navi-log', 'screen=navi-log', frames=10, stride=5),
         Story('log-later', 'Navi Log · a finished page and a new Emblem elsewhere', 'pet/navi-log --dev emblems=59', 'category=Folders II',
               ['press L; wait 40'], frames=10, stride=5),

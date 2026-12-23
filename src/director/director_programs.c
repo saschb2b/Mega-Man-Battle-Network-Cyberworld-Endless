@@ -159,6 +159,7 @@ static void emotion_describe(FILE *f) {
 
 void programs_describe(FILE *f) {
 	static const char *const names[] = { [ELEM_FIRE] = "fire", [ELEM_AQUA] = "aqua", [ELEM_ELEC] = "elec", [ELEM_WOOD] = "wood" };
+	workshop_describe(f);
 	bugs_describe(f);
 	emotion_describe(f);
 	int lure = programs_lure(), green = 0, zenny = 0;

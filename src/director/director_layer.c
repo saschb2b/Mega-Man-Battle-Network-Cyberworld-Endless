@@ -352,7 +352,7 @@ static void prepare_layer_objects(void) {
 	if (D.layer_act && flag_get(LAYER_DEALER_TOLD_FLAG) && layer_objs_dealer_named) D.dealer_act = D.layer_act;
 	D.layer_act = run.side_kind == LAYER_NORMAL ? (run.depth - 1) / 3 + 1 : 0;
 	layer_objs_dealer_again = D.layer_act && D.dealer_act == D.layer_act;
-	navicust_set_spins(meta_spins());   /* (the draft fits what turns) */
+	drafts_sync();   /* (the draft fits what turns, and what is compressed) */
 	soult_sync();   /* (... and offers the older Net's program while the run holds a Soul) */
 	navicust_set_lures(!dive_battles());   /* (... and an element's lure where a layer's battles are the run's own) */
 	D.duel_call_due = false;

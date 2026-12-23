@@ -38,6 +38,7 @@ void game_hooks_install(void) {
 #endif
 	/* (the music or effects off: Options' Audio) */
 	sound_quiet_install();
+	/* (whom he reaches on a map, and whom he cannot meet: map_bodies.h) */
 	npc_reach_install();
 	chat_marks_install();
 	pet_install();

@@ -1,9 +1,12 @@
 /* BN6's programs that work on the net (docs/game/navicust.md, 12): how the
  * drafts offer them, which of Humor's and Poem's words the map leads to (on
- * a made-up archive), and the groups a lure changes. */
+ * a made-up archive), and the groups a lure changes. And the vendor's
+ * workbench (4): a program on the board given its compressed shape, and the
+ * drafts' packing by the codes the profile knows. */
 #include "test_programs.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "data.h"
@@ -12,6 +15,7 @@
 #include "group_endless.h"
 #include "navicust.h"
 #include "program_talk.h"
+#include "rom.h"
 
 static int failures;
 #define CHECK(cond, ...) do { if (!(cond)) { ++failures; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -155,8 +159,135 @@ static void lured_endless(void) {
 	CHECK(group_endless_pick(pool, 4, &f, &g) && g.n == 3 && group_fill_holds(pool, &g, ELEM_WOOD), "... among the three of a later fight");
 }
 
+/* ---- a program compressed on the board ---- */
+
+/* A shape from its rows, '#' a block */
+static NaviShape shape_of(const char *const rows[7], int kind, int color) {
+	NaviShape s = { .kind = kind, .color = color };
+	for (int i = 0; i < 49; ++i) s.cell[i / 7][i % 7] = rows[i / 7][i % 7] == '#';
+	return s;
+}
+
+/* The grid's rows as text, '.' an empty cell, else a program's index + 1 */
+static bool grid_is(const uint8_t *grid, const char *const rows[NAVICUST_GRID]) {
+	for (int i = 0; i < NAVICUST_GRID * NAVICUST_GRID; ++i) {
+		char c = grid[i] ? (char)('0' + grid[i]) : '.';
+		if (c == rows[i / NAVICUST_GRID][i % NAVICUST_GRID]) continue;
+		for (int y = 0; y < NAVICUST_GRID; ++y) {
+			for (int x = 0; x < NAVICUST_GRID; ++x) printf("%c", grid[y * NAVICUST_GRID + x] ? '0' + grid[y * NAVICUST_GRID + x] : '.');
+			printf(" %s\n", rows[y]);
+		}
+		return false;
+	}
+	return true;
+}
+
+static void grid_set(uint8_t *grid, const char *const rows[NAVICUST_GRID]) {
+	for (int i = 0; i < NAVICUST_GRID * NAVICUST_GRID; ++i) {
+		char c = rows[i / NAVICUST_GRID][i % NAVICUST_GRID];
+		grid[i] = c == '.' ? 0 : (uint8_t)(c - '0');
+	}
+}
+
+enum { RED = 4, BLUE = 5, GREEN = 6 };
+
+/* On a 4x4 board, its command line the grid's fourth row: a hat, seven
+ * blocks, that loses its lowest row */
+static void shrink(void) {
+	static const char *const full[7] = { ".......", ".......", "...#...", "..###..", "..###..", ".......", "......." };
+	NaviShape small = shape_of(full, NAVI_PART, RED);
+	for (int x = 0; x < 7; ++x) small.cell[4][x] = false;
+	CHECK(navicust_blocks(&small) == 4, "a shape's blocks");
+	uint8_t grid[NAVICUST_GRID * NAVICUST_GRID];
+	NaviPart parts[3] = { { "SuperArmor", NAVI_PART, RED }, { "HP", NAVI_PLUS, BLUE }, { "Attack", NAVI_PLUS, RED } };
+	NaviBoard b = { grid, parts, 2, 4, 4 };
+	NaviSpot at = { 2, 3, 0 };
+	grid_set(grid, (const char *const[]){ ".......", ".......", "..1.2..", ".1112..", ".111...", ".......", "......." });
+	CHECK(navicust_shrink(&b, 0, &small, &at) && at.col == 2 && at.row == 3 &&
+		grid_is(grid, (const char *const[]){ ".......", ".......", "..1.2..", ".1112..", ".......", ".......", "......." }), "it loses its blocks where it stands, on the line still");
+	/* (its lowest row was the one on the line) */
+	at = (NaviSpot){ 2, 2, 0 };
+	grid_set(grid, (const char *const[]){ ".......", "..1.2..", ".1112..", ".111...", ".......", ".......", "......." });
+	CHECK(navicust_shrink(&b, 0, &small, &at) && at.col == 2 && at.row == 3 &&
+		grid_is(grid, (const char *const[]){ ".......", "....2..", "..1.2..", ".111...", ".......", ".......", "......." }), "off the line, it goes a row down onto it");
+	/* (a program of its colour there) */
+	b.n = 3;
+	at = (NaviSpot){ 2, 2, 0 };
+	grid_set(grid, (const char *const[]){ ".......", "..1....", ".111...", ".1113..", ".......", ".......", "......." });
+	CHECK(navicust_shrink(&b, 0, &small, &at) && at.col == 2 && at.row == 4 &&
+		grid_is(grid, (const char *const[]){ ".......", ".......", ".......", "..1.3..", ".111...", ".......", "......." }), "... past the place beside its own colour");
+	/* (its colour all round it) */
+	at = (NaviSpot){ 2, 2, 0 };
+	static const char *const packed[NAVICUST_GRID] = { ".......", ".313...", ".1113..", ".1113..", ".3333..", ".......", "......." };
+	grid_set(grid, packed);
+	CHECK(!navicust_shrink(&b, 0, &small, &at) && at.row == 2 && grid_is(grid, packed), "... and keeps its blocks where there is none");
+	/* (off the line before, by the player's own hand: a bug he chose) */
+	at = (NaviSpot){ 2, 1, 0 };
+	grid_set(grid, (const char *const[]){ "..1....", ".111...", ".111...", "....2..", ".......", ".......", "......." });
+	CHECK(navicust_shrink(&b, 0, &small, &at) && at.row == 1 &&
+		grid_is(grid, (const char *const[]){ "..1....", ".111...", ".......", "....2..", ".......", ".......", "......." }), "a program off the line stays off it, past the edge or not");
+	/* (a plus part needs no line, and must not lie on it) */
+	parts[0].kind = NAVI_PLUS;
+	at = (NaviSpot){ 2, 2, 0 };
+	grid_set(grid, (const char *const[]){ ".......", "..1....", ".111...", ".111...", ".......", ".......", "......." });
+	CHECK(navicust_shrink(&b, 0, &small, &at) && at.row == 2 &&
+		grid_is(grid, (const char *const[]){ ".......", "..1....", ".111...", ".......", ".......", ".......", "......." }), "a plus part stays where it is");
+	parts[0].kind = NAVI_PART;
+	/* (a quarter turn: the hat's top to the right, its lowest row the left column) */
+	at = (NaviSpot){ 2, 3, 1 };
+	grid_set(grid, (const char *const[]){ ".......", ".......", ".11....", ".111...", ".11....", ".......", "......." });
+	CHECK(navicust_shrink(&b, 0, &small, &at) && at.col == 2 && at.row == 3 &&
+		grid_is(grid, (const char *const[]){ ".......", ".......", "..1....", "..11...", "..1....", ".......", "......." }), "turned, it loses the same blocks");
+}
+
+/* ---- the drafts by the codes known ---- */
+
+/* A made-up ROM where a program fills three rows of the 4x4 board, and
+ * compressed a block: Millions on it, one fits beside it once either is
+ * known */
+static void codes(void) {
+	enum { TABLE = 0x13B22C, FULL = 0x1000, SMALL = 0x1040 };
+	static RomLayout layout;
+	uint8_t *was = R.data;
+	const RomLayout *was_layout = R.layout;
+	R.data = calloc(ROM_SIZE, 1);
+	if (!R.data) { CHECK(false, "no memory for a made-up ROM"); R.data = was; return; }
+	layout = (RomLayout){ .navicust_programs = TABLE };
+	R.layout = &layout;
+	for (int p = 1; p < 47; ++p) {
+		uint8_t *rec = R.data + TABLE + p * 4 * 16;
+		rec[1] = NAVI_PART;
+		rec[3] = (uint8_t)(p % 6 + 1);
+		uint32_t full = 0x08000000u + FULL, small = 0x08000000u + SMALL;
+		for (int i = 0; i < 4; ++i) { rec[8 + i] = (uint8_t)(full >> 8 * i); rec[12 + i] = (uint8_t)(small >> 8 * i); }
+	}
+	for (int y = 2; y < 5; ++y)
+		for (int x = 1; x < 5; ++x) R.data[FULL + y * 7 + x] = 1;
+	R.data[SMALL + 3 * 7 + 3] = 1;
+	const uint8_t held[] = { MILLIONS * 4 };
+	NaviProgram p[NAVICUST_DRAFT];
+	for (int k = 0; k < 4; ++k) {
+		uint64_t known = (k & 1 ? 1ull << MILLIONS : 0) | (k & 2 ? 1ull << SLIPRUNR : 0);
+		navicust_set_codes(known);
+		int slip = 0, others = 0;
+		for (uint32_t seed = 1; seed <= 200; ++seed) {
+			rng_seed(seed * 2654435761u);
+			int n = navicust_draft_fitting(3, p, held, 1, 4, 4);
+			for (int i = 0; i < n; ++i) { slip += p[i].program == SLIPRUNR; others += p[i].program != SLIPRUNR; }
+		}
+		if (!k) CHECK(!slip && !others, "nothing fits beside it, no code known");
+		else CHECK(slip && (others > 0) == (k & 1), "codes %d: SlipRunr %d times, others %d", k, slip, others);
+	}
+	navicust_set_codes(0);
+	free(R.data);
+	R.data = was;
+	R.layout = was_layout;
+}
+
 int test_programs(void) {
 	failures = 0;
+	shrink();
+	codes();
 	drafts();
 	words();
 	lured_arc();

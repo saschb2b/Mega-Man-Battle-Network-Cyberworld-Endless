@@ -30,7 +30,8 @@ signature, the room it is remembered by: docs/world/level-design/identity.md,
 Identity), by NAME (MegaMan beside the layer's first NAME, facing it: a
 --talk's kind, green, blue or purple Mystery Data, block, teller, exit;
 docs/devtools/scenarios.md, What stands on a layer; "hold AHEAD 40" then
-holds the d-pad the way he faces), board KIND (on a dark layer's board, the Navi in play beside
+holds the d-pad the way he faces, "hold ASKED 1" the key the area's game
+asks for on that frame), board KIND (on a dark layer's board, the Navi in play beside
 the nearest panel of that kind his walk reaches, facing it: dark, pair,
 sneak, item, trap, bonus, darkhole, ring, guardian, darkloid, mate, an item's
 by what it holds: orderpoints, heart, key, zenny, chip, route, next
@@ -90,7 +91,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (CYBERWORLD_PLAY_BIN: another build, e.g. a session's own bin/ copy, to replay it exactly)
 BINARY = os.environ.get('CYBERWORLD_PLAY_BIN', os.path.join(ROOT, 'build', 'linux', 'cyberworld'))
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
-BUTTONS = {'A', 'B', 'L', 'R', 'START', 'SELECT', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'FAST', 'CAPSULE', 'AHEAD'}   # (FAST and CAPSULE: the engine's own buttons, BTN_FAST and BTN_CAPSULE; AHEAD: the d-pad the way MegaMan faces)
+BUTTONS = {'A', 'B', 'L', 'R', 'START', 'SELECT', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'FAST', 'CAPSULE', 'AHEAD', 'ASKED'}   # (FAST and CAPSULE: the engine's own buttons, BTN_FAST and BTN_CAPSULE; AHEAD: the d-pad the way MegaMan faces; ASKED: the key the area's game asks for)
 SCALE = 3
 DEV_STEPS = ('place', 'flags', 'battle', 'home', 'onehit', 'wipe', 'foes', 'lab', 'swap', 'status', 'xrecord', 'chip', 'cross', 'sig', 'guardian', 'by', 'board', 'camera', 'dump', 'second',
              'stuck', 'drop', 'emote', 'trade', 'reconnect', 'look', 'keynote')   # (steps of no frames)

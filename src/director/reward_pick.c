@@ -37,18 +37,20 @@ void reward_pick_reroll(const PickOffer *o) { reroll = *o; }
 void reward_pick_offer(int kind, const PickOffer *o) {
 	if (kind < 0 || kind >= PICK_KINDS || !o) return;
 	offers[kind] = *o;
-	if (offers[kind].n > PICK_MOST) offers[kind].n = PICK_MOST;
+	int room = kind == PICK_WORKSHOP ? PICK_ROOM : PICK_MOST;
+	if (offers[kind].n > room) offers[kind].n = (uint8_t)room;
 	offered[kind] = true;
 }
 
 int reward_pick_rows(void) { return RP.o.n + (RP.o.frags > 0); }
 
-/* Browsing Guardian Data is deliberate. The first row still needs
- * the full pause if the player only paged through the last dialogue.
- * Moving never carries a held or repeatedly pressed A into a pick. */
+/* Browsing Guardian Data or the workshop's list is deliberate. The first
+ * row still needs the full pause if the player only paged through the last
+ * dialogue. Moving never carries a held or repeatedly pressed A into a
+ * pick. */
 bool reward_pick_ready(void) {
-	bool browsed = RP.kind == PICK_DRAFT && RP.moved > 0;
-	return !roll_asking() && (browsed || RP.t + 1 >= PICK_SEEN) && RP.rest >= PICK_REST;
+	bool browsed = (RP.kind == PICK_DRAFT || RP.kind == PICK_WORKSHOP) && RP.moved > 0;
+	return !roll_asking() && !RP.work && (browsed || RP.t + 1 >= PICK_SEEN) && RP.rest >= PICK_REST;
 }
 
 /* A choice's variant `mark` (a code, a colour), its count `held` more:
@@ -97,6 +99,7 @@ static void count_held(void) {
 	director_folder_now(folder);
 	int np = director_pack_now(pack, copies, PICK_PACK_MOST), hp;
 	director_megaman_hp(&hp, &RP.max_hp);
+	RP.purse = (int)emu_read32(BN6_BUGFRAGS);
 	/* (HPMemory's offer at BN6's soft cap is none: out of the pick, the other choices in its place, issue 934) */
 	int room = (int)BN6_HP_MEMORY_LIMIT - emu_read16(BN6_NAVI_BASE_MAX_HP);
 	RP.hp_room = room;
@@ -181,7 +184,8 @@ void director_pick_watch(void) {
 	/* (the pick's script has ended, the RAM its own: its flags go with it) */
 	for (int b = 0; b < REWARD_KIND_BITS; ++b) flag_clear(REWARD_KIND_FLAG + b);
 	flag_clear(REWARD_PICK_FLAG);
-	if (kind < PICK_KINDS && offered[kind] && offers[kind].n > 0) open_kind(kind);
+	if (kind == PICK_WORKSHOP) workshop_open();
+	else if (kind < PICK_KINDS && offered[kind] && offers[kind].n > 0) open_kind(kind);
 }
 
 static void choose(int script, int idx) {
@@ -228,6 +232,33 @@ static bool roll_gifts(uint32_t now) {
 	return true;
 }
 
+/* The workshop's A: its price paid, and the work on the screen before it
+ * closes; a purse too light takes nothing */
+static void work(void) {
+	bool paid = RP.o.c[RP.cursor].price <= RP.purse;
+	audio_sfx(paid ? SFX_COMPRESS : SFX_ERROR);
+	RP.work = paid;
+}
+
+static bool working(void) {
+	if (!RP.work) return false;
+	if (++RP.work > PICK_WORK) choose(-1, RP.cursor);
+	return true;
+}
+
+static void act(uint32_t now, bool ready) {
+	if ((now & KEY_A) && ready) {
+		if (RP.kind == PICK_WORKSHOP) work();
+		/* (the choice's script, or the skip's from its row) */
+		else choose(RP.cursor < RP.o.n ? RP.o.c[RP.cursor].script : RP.o.skip, RP.cursor);
+	} else if (now & KEY_B) {
+		/* (a skip with a row: B goes to it, A takes it; a vault's leaves) */
+		if (RP.o.frags > 0) RP.cursor = RP.o.n;
+		else if (RP.o.skip == PICK_B_LEAVES) choose(-1, -1);
+		else if (RP.o.skip >= 0) choose(RP.o.skip, -1);
+	}
+}
+
 /* A locked cube takes a dismissal. While a vault opens, only Back
  * reaches the list so the player can still leave. */
 static bool vault_waiting(uint32_t now, bool tap) {
@@ -258,8 +289,8 @@ void director_pick_keys(uint32_t keys) {
 	RP.rest = keys & KEY_A ? 0 : RP.rest + 1;
 	int x, y;
 	bool tap = RP.vault && platform_tap(&x, &y);
-	if (vault_waiting(now, tap)) return;
-	int open = RP.kind == PICK_DRAFT ? LOOK_FADE_IN : PICK_LOCK;
+	if (vault_waiting(now, tap) || working()) return;
+	int open = RP.kind == PICK_DRAFT || RP.kind == PICK_WORKSHOP ? LOOK_FADE_IN : PICK_LOCK;
 	if (RP.t < open || roll_gifts(now)) return;
 	int rows = reward_pick_rows(), was = RP.cursor;
 	if (tap && vault_list_hit(x, y, rows)) {
@@ -269,19 +300,11 @@ void director_pick_keys(uint32_t keys) {
 	}
 	if (now & KEY_UP) RP.cursor = (RP.cursor + rows - 1) % rows;
 	else if (now & KEY_DOWN) RP.cursor = (RP.cursor + 1) % rows;
-	else if ((now & KEY_A) && ready) {
-		/* (the choice's script, or the skip's from its row) */
-		choose(RP.cursor < RP.o.n ? RP.o.c[RP.cursor].script : RP.o.skip, RP.cursor);
-	} else if (now & KEY_B) {
-		/* (a skip with a row: B goes to it, A takes it; a vault's leaves) */
-		if (RP.o.frags > 0) RP.cursor = RP.o.n;
-		else if (RP.o.skip == PICK_B_LEAVES) choose(-1, -1);
-		else if (RP.o.skip >= 0) choose(RP.o.skip, -1);
-	}
+	else act(now, ready);
 	if (RP.cursor != was) {
 		RP.moved = RP.t;
 		if (RP.vault) audio_sfx(SFX_CHIP_CURSOR);
-		else if (RP.kind == PICK_GIFT) audio_sfx(SFX_CURSOR);
+		else if (RP.kind == PICK_GIFT || RP.kind == PICK_WORKSHOP) audio_sfx(SFX_CURSOR);
 	}
 }
 
@@ -324,7 +347,7 @@ static void describe_gift(FILE *f, const PickChoice *c) {
  * what that row is (`pickof` chip, program, hp or skip), and whether an A
  * would take it yet. Reads alone. */
 void director_pick_describe(FILE *f) {
-	static const char *const kinds[PICK_KINDS] = { "draft", "vault", "order", "official", "server", "copy", "gift", "relay", "friend" };
+	static const char *const kinds[PICK_KINDS] = { "draft", "vault", "order", "official", "server", "copy", "gift", "workshop", "relay", "friend" };
 	static const char *const what[3] = { "chip", "program", "hpmemory" };
 	static const char *const of[3] = { "chip", "program", "hp" };
 	if (!RP.up) return;
@@ -337,6 +360,8 @@ void director_pick_describe(FILE *f) {
 	fprintf(f, "%s\npickrows %d\npickrow %d\npickat %d/%d\npickof %s\npickready %s\n", RP.o.frags > 0 ? " bugfrags" : "", reward_pick_rows(),
 		RP.cursor, RP.cursor + 1, reward_pick_rows(), RP.cursor < RP.o.n && RP.o.c[RP.cursor].what <= PICK_HP ? of[RP.o.c[RP.cursor].what] : "skip",
 		reward_pick_ready() ? "yes" : "no");
+	if (RP.kind == PICK_WORKSHOP)
+		fprintf(f, "workprice %d\nworkfits %d\nworking %s\n", RP.o.c[RP.cursor].price, RP.o.c[RP.cursor].lets, RP.work ? "yes" : "no");
 	if (RP.kind == PICK_GIFT)
 		for (int k = 0; k < RP.o.n; ++k)
 			if (RP.o.c[k].what == PICK_CHIP) describe_gift(f, &RP.o.c[k]);

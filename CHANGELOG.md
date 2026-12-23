@@ -77,6 +77,12 @@ Lan's friends come along.
   Data to zenny. With Humor or Poem, press L a second time and MegaMan
   has a joke or a poem for you. Force one onto the board and you get its
   bug too, the emotion window's among them. Thanks to unprimed_hunter.
+- **The NaviCust vendor compresses.** Bring him a program and he enters its
+  compression code for you, 3 BugFrags a block. His screen shows the shape
+  it leaves and what fits on your board then. A program on the board
+  shrinks where it stands, and every later run starts with it small.
+  Guardians count on the small shapes now when they pick what fits. And
+  MegaMan no longer says a program isn't on your board when it is.
 - **Your viruses are yours to keep.** The Virus Den and everything you
   raise in it stay with you from run to run. They always have, but nothing
   told you. The Virus Battler says so now when he hands you the card, and
