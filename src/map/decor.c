@@ -411,25 +411,25 @@ static const DecorPiece *figure_at(const AreaSrc *a, const DecorBook *b, int x, 
 static void add_row(DecorBook *b, const DecorPiece *const *figures, int dy, int count) {
 	if (b->n >= DECOR_MAX) return;
 	int w = 4 * count - 1, h = 2 * count + 2;
-	DecorPiece row = { .w = (uint8_t)w, .h = (uint8_t)h, .row = (int8_t)dy };
-	row.e0 = calloc((size_t)w * h, sizeof *row.e0);
-	row.e1 = calloc((size_t)w * h, sizeof *row.e1);
-	if (row.e0 && row.e1) {
-		for (int i = 0; i < count; ++i) {
-			int y = dy < 0 ? h - 4 + dy * i : dy * i;
-			for (int j = 0; j < 4; ++j)
-				memcpy(row.e0 + (y + j) * w + 4 * i, figures[i]->e0 + 3 * j, 3 * sizeof *row.e0);
-		}
-		bool dup = false;
-		for (int i = 0; i < b->n; ++i) dup |= same_piece(&b->piece[i], &row);
-		if (!dup) {
-			b->piece[b->n++] = row;
-			++b->rows;
-			return;
-		}
+	DecorPiece *row = &b->piece[b->n];   /* (the next free place, its own once it is no row the book has) */
+	*row = (DecorPiece){ .w = (uint8_t)w, .h = (uint8_t)h, .row = (int8_t)dy };
+	row->e0 = calloc((size_t)w * h, sizeof *row->e0);
+	row->e1 = calloc((size_t)w * h, sizeof *row->e1);
+	bool fresh = row->e0 && row->e1;
+	for (int i = 0; fresh && i < count; ++i) {
+		int y = dy < 0 ? h - 4 + dy * i : dy * i;
+		for (int j = 0; j < 4; ++j)
+			memcpy(row->e0 + (y + j) * w + 4 * i, figures[i]->e0 + 3 * j, 3 * sizeof *row->e0);
 	}
-	free(row.e0);
-	free(row.e1);
+	for (int i = 0; fresh && i < b->n; ++i) fresh = !same_piece(&b->piece[i], row);
+	if (fresh) {
+		++b->n;
+		++b->rows;
+		return;
+	}
+	free(row->e0);
+	free(row->e1);
+	*row = (DecorPiece){ 0 };
 }
 
 void decor_learn_robot(const AreaSrc *a, DecorBook *out) {

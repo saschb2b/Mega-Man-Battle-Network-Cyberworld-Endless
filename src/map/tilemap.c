@@ -365,43 +365,42 @@ static int relax_pass(Picked *p, int tw, int th) {
 
 /* ---- a floor's own stretch of the map ---- */
 
-/* A floor, each panel of the map asked once. */
-typedef struct { TileFloor floor; const void *ctx; int A0, B0, w, h; uint8_t *of; } Asked;
+/* The panels a floor has: the first and the last of A, of B, of A + B
+ * (across the screen) and of B - A (down it). None: a0 past a1. */
+typedef struct { int a0, a1, b0, b1, s0, s1, d0, d1; } Reach;
+
+static void reach_to(Reach *r, int a, int b) {
+	if (a < r->a0) r->a0 = a;
+	if (a > r->a1) r->a1 = a;
+	if (b < r->b0) r->b0 = b;
+	if (b > r->b1) r->b1 = b;
+	if (a + b < r->s0) r->s0 = a + b;
+	if (a + b > r->s1) r->s1 = a + b;
+	if (b - a < r->d0) r->d0 = b - a;
+	if (b - a > r->d1) r->d1 = b - a;
+}
+
+/* A floor, each panel of the map asked once, and the panels it has */
+typedef struct { TileFloor floor; const void *ctx; int A0, B0, w, h; uint8_t *of; Reach has; } Asked;
 
 _Static_assert(TILE_ROAD < 256, "a panel's floor in a byte");
 static bool asked_open(Asked *f, const TileGrid *g, TileFloor floor, const void *ctx) {
-	*f = (Asked){ .floor = floor, .ctx = ctx };
+	*f = (Asked){ .floor = floor, .ctx = ctx, .has = { INT_MAX, INT_MIN, INT_MAX, INT_MIN, INT_MAX, INT_MIN, INT_MAX, INT_MIN } };
 	tl_panels_box(g, 1, &f->A0, &f->B0, &f->w, &f->h);
 	f->of = malloc((size_t)f->w * f->h);
-	for (int i = 0; f->of && i < f->w * f->h; ++i) f->of[i] = (uint8_t)floor(f->A0 + i % f->w, f->B0 + i / f->w, ctx);
-	return f->of;
+	if (!f->of) return false;
+	for (int i = 0; i < f->w * f->h; ++i) {
+		int a = f->A0 + i % f->w, b = f->B0 + i / f->w, panel = floor(a, b, ctx);
+		f->of[i] = (uint8_t)panel;
+		if (TILE_MATERIAL(panel)) reach_to(&f->has, a, b);
+	}
+	return true;
 }
 
 static int asked_floor(int A, int B, const void *ctx) {
 	const Asked *f = ctx;
 	unsigned x = (unsigned)(A - f->A0), y = (unsigned)(B - f->B0);
 	return x < (unsigned)f->w && y < (unsigned)f->h ? f->of[y * (unsigned)f->w + x] : f->floor(A, B, f->ctx);
-}
-
-/* The panels a floor has: the first and the last of A, of B, of A + B
- * (across the screen) and of B - A (down it). False: none. */
-typedef struct { int a0, a1, b0, b1, s0, s1, d0, d1; } Reach;
-
-static bool reach_of(const Asked *f, Reach *r) {
-	*r = (Reach){ INT_MAX, INT_MIN, INT_MAX, INT_MIN, INT_MAX, INT_MIN, INT_MAX, INT_MIN };
-	for (int i = 0; i < f->w * f->h; ++i) {
-		if (!TILE_MATERIAL(f->of[i])) continue;
-		int a = f->A0 + i % f->w, b = f->B0 + i / f->w;
-		if (a < r->a0) r->a0 = a;
-		if (a > r->a1) r->a1 = a;
-		if (b < r->b0) r->b0 = b;
-		if (b > r->b1) r->b1 = b;
-		if (a + b < r->s0) r->s0 = a + b;
-		if (a + b > r->s1) r->s1 = a + b;
-		if (b - a < r->d0) r->d0 = b - a;
-		if (b - a > r->d1) r->d1 = b - a;
-	}
-	return r->a0 <= r->a1;
 }
 
 /* The tiles of the map [x0, x1) x [y0, y1) that a floor can show on: those
@@ -491,7 +490,6 @@ static Stretch pick_all(const TileBook *books, int nbooks, const TileSeams *seam
 	memset(left, 0, cells);
 	Asked f;
 	Picked p = { .books = books, .nbooks = nbooks, .seams = seams, .floor = floor, .ctx = ctx };
-	Reach r;
 	Stretch at = { 0, 0, g->tw, g->th };
 	if (!asked_open(&f, g, floor, ctx)) {   /* (no memory for it: asked again and again, the whole map) */
 		pick_stretch(&p, g, &at, g, map, left);
@@ -499,13 +497,13 @@ static Stretch pick_all(const TileBook *books, int nbooks, const TileSeams *seam
 	}
 	p.floor = asked_floor;
 	p.ctx = &f;
-	bool some = reach_of(&f, &r);
+	const Reach *has = &f.has;
 	if (g->circuit) pick_stretch(&p, g, &at, g, map, left);
 	/* (further out where the art goes on that far, at last to the map's edges) */
 	for (int around = AROUND; !g->circuit; around *= 3) {
-		at = some ? stretch_of(g, &r, around) : (Stretch){ 0, 0, 0, 0 };
+		at = has->a0 <= has->a1 ? stretch_of(g, has, around) : (Stretch){ 0, 0, 0, 0 };
 		if (at.x0 >= at.x1 || at.y0 >= at.y1) break;   /* (no floor on it) */
-		TileGrid own = stretch_grid(g, &at, &r);
+		TileGrid own = stretch_grid(g, &at, has);
 		if (pick_stretch(&p, g, &at, &own, map, left)) break;
 	}
 	free(f.of);

@@ -392,32 +392,35 @@ static uint32_t over(uint32_t under, uint32_t nearer, int past) {
 	return (((nearer & 0xFF00FF) * n + (under & 0xFF00FF) * k) >> 8 & 0xFF00FF) | (((nearer & 0xFF00) * n + (under & 0xFF00) * k) >> 8 & 0xFF00);
 }
 
-/* Columns of a row with nothing in them yet, `from` the first to before
- * `to`; there is one with something between any two of them */
-typedef struct { uint8_t from, to; } Open;
-enum { OPEN_MOST = CORE_W / 2 + 1 };
+/* The columns of a row with nothing in them yet, in stretches from `from` to
+ * before `to`; there is one with something between any two of them */
+typedef struct { int n; struct { uint8_t from, to; } at[CORE_W / 2 + 1]; } Open;
 
-/* A row of a floor into what is open of it, which is what it leaves open
- * then: in how many places */
-static int lay_row(const View *w, int row, uint32_t *px, Open *open, int n) {
-	Open left[OPEN_MOST];
+static inline void leave(Open *o, int from, int to) {
+	if (from >= to) return;
+	o->at[o->n].from = (uint8_t)from;
+	o->at[o->n++].to = (uint8_t)to;
+}
+
+/* A row of a floor into what is `open` of it, and what it leaves open then.
+ * False: the floor has no such row. */
+static bool lay_row(const View *w, int row, uint32_t *px, const Open *open, Open *left) {
 	TileRow t;
 	Along a;
-	int m = 0;
-	if (!along(w, row, &a, &t)) return n;
+	if (!along(w, row, &a, &t)) return false;
 	const uint32_t start = a.u - a.step * (uint32_t)w->left;
-	for (int k = 0; k < n; ++k) {
-		int from = open[k].from, i = from > w->left ? from : w->left, to = open[k].to < w->right ? open[k].to : w->right;
+	left->n = 0;
+	for (int k = 0; k < open->n; ++k) {
+		int from = open->at[k].from, end = open->at[k].to, i = from > w->left ? from : w->left, to = end < w->right ? end : w->right;
 		for (a.u = start + a.step * (uint32_t)i; i < to; ++i) {
 			if (!seen(&a, &t)) continue;
 			px[i] = a.shown;
-			if (from < i) left[m++] = (Open){ (uint8_t)from, (uint8_t)i };
+			leave(left, from, i);
 			from = i + 1;
 		}
-		if (from < open[k].to) left[m++] = (Open){ (uint8_t)from, open[k].to };
+		leave(left, from, end);
 	}
-	memcpy(open, left, (size_t)m * sizeof *open);
-	return m;
+	return true;
 }
 
 void net_picture_draw(uint32_t *px, const NetFloor *floor, int n, int x, int y) {
@@ -428,10 +431,12 @@ void net_picture_draw(uint32_t *px, const NetFloor *floor, int n, int x, int y) 
 	for (int k = 0; k < n; ++k) view[k] = view_of(&floor[k], x, y);
 	int first = view[0].past > 0;
 	for (int row = 0; row < CORE_H; row += ROWS, px += ROWS * CORE_W) {
-		Open open[OPEN_MOST] = { { 0, CORE_W } };
+		Open open[2];   /* (before a floor and after it, by turns) */
 		TileRow t;
 		Along a;
-		for (int k = first, places = 1; k < n && places; ++k) places = lay_row(&view[k], row, px, open, places);
+		open[0].n = 0;
+		leave(&open[0], 0, CORE_W);
+		for (int k = first, now = 0; k < n && open[now].n; ++k) if (lay_row(&view[k], row, px, &open[now], &open[!now])) now = !now;
 		const View *w = &view[0];
 		if (first && w->past < 256 && along(w, row, &a, &t)) for (int i = w->left; i < w->right; ++i)
 			if (seen(&a, &t)) px[i] = over(px[i], a.shown, w->past);

@@ -510,12 +510,12 @@ static bool fitting(Want *w, int from, int most, int (*take)(void *ctx, const Fi
 	uint16_t first[FAR + 1] = { 0 };
 	Asking q = { .w = w, .from = from, .most = most, .all = true, .take = take, .ctx = ctx };
 	want_all(w);
-	for (int k = 0, kface = -1, khang = -1; k < w->nbooks; ++k) {
+	for (int k = 0, kface = 0, khang = 0; k < w->nbooks; ++k) {
 		int face, hang;
 		faces_of(w, k, &face, &hang);
 		/* (outlines beside its faces as deep as this map's) */
-		if (face != kface || hang != khang) tl_look_for(&w->look, face, hang, w->g->face, &q.test[k].must, &q.test[k].never);
-		else q.test[k] = q.test[k - 1];
+		if (k && face == kface && hang == khang) q.test[k] = q.test[k - 1];
+		else tl_look_for(&w->look, face, hang, w->g->face, &q.test[k].must, &q.test[k].never);
 		kface = face; khang = hang;
 	}
 	const uint8_t *weight[2] = { weights(w->phase, false), weights(w->phase, true) };
