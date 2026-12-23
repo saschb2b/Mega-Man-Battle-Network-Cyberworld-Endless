@@ -44,6 +44,7 @@
 #define BN6_MPLAY_TEMPO_U     0x1E /* u16: its tempo's factor in 256ths (0x100 at a song's start: m4aMPlayTempoControl's) */
 #define BN6_MPLAY_TEMPO_I     0x20 /* u16: the two worked out, D x U >> 8, which MPlayMain adds each frame */
 #define BN6_MPLAY_FADE_OI     0x24 /* u16: a fade's frames a step (m4aMPlayFadeOut's), 0 none under way */
+#define BN6_MPLAY_FADE_OC     0x26 /* u16: ... those left to its next step */
 #define BN6_MPLAY_FADE_OV     0x28 /* u16: ... its level now, 0x100 to 0 by 0x10 a step, bit 0 a fade that pauses the song at its end, bit 1 one that comes in */
 /* a song's entry in the song table (RomLayout.song_table), 8 bytes */
 #define BN6_SONG_ROW          8

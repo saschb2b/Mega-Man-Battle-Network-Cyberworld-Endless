@@ -73,6 +73,7 @@ VERSION = 1
 DOMAINS = {
     'briefing_words': ('Briefing', 'MegaMan', 'speech'),
     'story_words': ('The story', 'MegaMan', 'speech'),
+    'camp_words': ('The story', "Dad's crew", 'speech'),
     'duel_words': ('Chaud and ProtoMan', 'Chaud', 'speech'),
     'board_words': ('NaviCust', 'MegaMan', 'speech'),
     'navicust_words': ('NaviCust', 'MegaMan', 'speech'),
@@ -158,6 +159,7 @@ OVERRIDES = [
     (r'^liberation_team_words:lib_soul_form_name\b', 'Screen', 'screen'),
     (r'^trade_screen_text:trade_text_(ask|waiting|swapping|traded)\b', 'MegaMan', 'speech'),
     (r'^story_words:(area_card|nets_card|clear_card)\b', 'Screen', 'screen'),
+    (r'^camp_words:(read|camp_word|camp_file)\b', 'Screen', 'screen'),
     (r'^pet_text:(report_text|records_text|where_text|codes_known|codes_text|install_descriptions|install_mails\.subjects)\b', 'Screen', 'screen'),
     (r'^pet_text:bbs_posts\b', 'Bystander', None),
     (r'^pet_text:(mail_body|cross_words)\b', 'Dad', None),
@@ -175,7 +177,8 @@ PLAIN = {'Narration', 'Screen'}
 # A box's mark (src/layer/text.c, speaker()): its speaker.
 MARKS = {'L': 'Lan', 'M': 'MegaMan', 'D': 'Dad', 'P': 'Mr.Prog', 'B': 'MegaMan', 'C': 'Chaud',
          'Y': 'Mayl', 'H': 'HeelNavi', 'N': 'Narration', 'E': 'MegaMan',
-         'R': 'Roll', 'G': 'GutsMan', 'I': 'Glide', 'X': 'Dex', 'A': 'Yai', 'K': 'Mick', 'T': 'Tab'}
+         'R': 'Roll', 'G': 'GutsMan', 'I': 'Glide', 'X': 'Dex', 'A': 'Yai', 'K': 'Mick', 'T': 'Tab',
+         'S': "Dad's crew", 'W': "Dad's crew", 'V': 'Bystander', 'Z': 'Lan'}
 # A call's face (src/layer/text.h): its speaker. FACE_NE and the like are
 # facings, not faces, and are not here.
 FACES = {'FACE_NONE': 'Narration', 'FACE_LAN': 'Lan', 'FACE_MAYL': 'Mayl', 'FACE_CHAUD': 'Chaud',
@@ -874,8 +877,8 @@ def is_line(text):
 
 
 def box_speaker(box, default, kind, row_face):
-    # (a mark may follow a placeholder that holds boxes of its own: "%s@C ...")
-    m = re.match(r'((?:\{[^}]*\})*)@([A-Z]) ?', box)
+    # (a mark may follow a placeholder that holds boxes of its own: "%s@C ..."; his mood may follow it: "@D! NO!")
+    m = re.match(r'((?:\{[^}]*\})*)@([A-Z])[?!~+]? ?', box)
     if m and m.group(2) in MARKS:
         return MARKS[m.group(2)], m.group(1) + box[m.end():]
     if row_face:
@@ -1219,7 +1222,7 @@ def sweep_ids(cell):
 
 
 def plain_words(text):
-    text = re.sub(r'\{[^{}]*\}|@[A-Z]\b|\*\*|`', ' ', text.replace('|', ' '))
+    text = re.sub(r'\{[^{}]*\}|@[A-Z][?!~+]?(?!\w)|\*\*|`', ' ', text.replace('|', ' '))
     return re.findall(r"[a-z0-9']+", text.lower())
 
 

@@ -209,6 +209,8 @@
 /* ---- art: +0x7A0000-+0x800000, art copied whole, a place each ---- */
 #define FREE_LIB_TEAM        (EMU_FREE + 0x7A0000u)  /* a liberation's teammates: BN5's Navis' overworld sprites and mugshots, a place each (xnavi.c) */
 #define FREE_LIB_TEAM_END    (EMU_FREE + 0x7FA000u)
+#define FREE_CAMP_FOLK       (EMU_FREE + 0x7F0000u)  /* Dr. Hikari's base camp's people from BN5's DS cartridge, in the last teammate's place: his field sprite, his portraits' moods (no mission is on while a scene plays) (xpeople.c) */
+#define FREE_CAMP_FOLK_END   (EMU_FREE + 0x7FA000u)
 #define FREE_NAVI_SHARED_FOUR (EMU_FREE + 0x7FA000u) /* the Navis' shared art's fourth room (a sprite of any Navi's once FREE_TEAM_SHARED_MORE is full: Meddy's last two first, CloudMan's before hers) (xnavi_install.c) */
 #define FREE_NAVI_SHARED_FOUR_END (EMU_FREE + 0x800000u)
 
@@ -367,6 +369,7 @@
 	X("FREE_BRACKET_FACES", (EMU_FREE + 0x78C000u), (EMU_FREE + 0x790000u), "", "code") \
 	X("FREE_BRACKET", (EMU_FREE + 0x790000u), (EMU_FREE + 0x7A0000u), "", "code") \
 	X("FREE_LIB_TEAM", (EMU_FREE + 0x7A0000u), (EMU_FREE + 0x7FA000u), "", "art") \
+	X("FREE_CAMP_FOLK", (EMU_FREE + 0x7F0000u), (EMU_FREE + 0x7FA000u), "FREE_LIB_TEAM", "art") \
 	X("FREE_NAVI_SHARED_FOUR", (EMU_FREE + 0x7FA000u), (EMU_FREE + 0x800000u), "", "art")
 #define FREE_SPACE_ROM_ZONES(X) \
 	X("engine", (EMU_FREE + 0x000000u), (EMU_FREE + 0x002F00u)) \

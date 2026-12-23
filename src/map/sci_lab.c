@@ -70,7 +70,7 @@ static void piece(Lab *r, int inks, const Piece *p) {
 
 /* The walls from left to right: his corner's own two (they meet at NOOK),
  * the long one to the bay, the bay, and the right one */
-enum { LEFT = -80, NOOK = 26, NOOK_END = 90, BAY = 240, BAY_END = 304, RIGHT = 464, WALL_H = 160 };
+enum { LEFT = -OX, NOOK = 26, NOOK_END = 90, BAY = 240, BAY_END = 304, RIGHT = 464, WALL_H = 160 };
 
 /* The row a wall's foot is in at column u: the floor's first */
 static int foot(int u) {
@@ -90,26 +90,29 @@ static bool lab_floor(int cx, int cy) {
 }
 
 /* Light walls face the lights, dark ones do not. The long one is the
- * lobby's own, its orange line with it. */
+ * lobby's own, its orange line with it, and past the corner without the
+ * half of a box that would come out of it. */
 static void walls(Lab *r) {
-	enum { RIM = LOBBY + 41, RIM_ROWS = 20, LINE_ROWS = 25, PANEL = 48 };
+	enum { RIM = LOBBY + 41, RIM_ROWS = 20, LINE_ROWS = 25, PANEL = 48, BOX_END = 96, BOX_ROW = 80 };
 	for (int u = LEFT; u < RIGHT; ++u) {
 		bool light = (u >= NOOK && u < NOOK_END) || u >= BAY_END, lobby = u >= NOOK_END && u < BAY, bay = u >= BAY && u < BAY_END;
 		int s = 64 + (u - PANEL + 2 * PANEL) % PANEL;
 		for (int k = 0; k < WALL_H; ++k) {
 			int c = k < RIM_ROWS ? RIM : k < LINE_ROWS ? LOBBY + (light ? 39 : 43) : LOBBY + (light ? 40 : bay ? 42 : 44);
-			if (lobby) c = LOBBY + donor(r, s, 167 - s / 2 + k);
+			if (lobby && (u >= BOX_END || k < BOX_ROW)) c = LOBBY + donor(r, s, 167 - s / 2 + k);
 			dot(r, u, foot(u) - WALL_H + k, c);
 		}
 	}
 }
+
+static int floor_ink(const Lab *r, int u, int v) { return DESK + donor(r, 144 + ((u - 16) & 63), 208 + (v & 31)); }
 
 /* 32 rows of what the floor is laid on, under its two edges */
 static void floor_of(Lab *r) {
 	enum { SKIRT = 32 };
 	for (int u = LEFT; u < RIGHT; ++u) {
 		under(r, u, foot(u), LOBBY + 132);
-		for (int v = foot(u); v < edge(u); ++v) under(r, u, v, DESK + donor(r, 144 + ((u - 16) & 63), 208 + (v & 31)));
+		for (int v = foot(u); v < edge(u); ++v) under(r, u, v, floor_ink(r, u, v));
 		for (int k = 0; k < SKIRT; ++k) under(r, u, edge(u) + k, LOBBY + (edge_left(u) <= edge_right(u) ? 40 : 44));
 	}
 }
@@ -264,27 +267,50 @@ static void pc_screen(Lab *r) {
 		for (int k = 0; k < 10; ++k) dot(r, U + i, V - (i + 1) / 2 + k, i && i <= text[k] ? SCREEN_LINE : SCREEN);
 }
 
+/* His desk goes round the corner. In BN5's room a machine stands before the
+ * end of that side: here it has its drawers twice, an end of its own and
+ * what he has been drinking all night. */
+enum { DESK_DU = NOOK - 304, DESK_DV = 107 };
+static void desk_end(Lab *r) {
+	enum { TOP = DESK + 8, RIM = DESK + 9, SOFT = DESK + 10, FACE_RIM = DESK + 11, BACK = DESK + 12, FACE = DESK + 13, LINE = DESK + 14 };
+	enum { FROM = 38, CORNER = 48, END = 62, DEEP = 16 };
+	static const uint8_t table[] = { 64, 65, 66, 67, 68, 154, 155, 157, 84, 85, 0 };
+	for (int u = FROM; u < END; ++u) {
+		int back = 235 + (u - NOOK) / 2, front = 259 - (u - CORNER) / 2;
+		dot(r, u, back, BACK);
+		for (int v = back + 1; v < (u < CORNER ? back + 14 : front); ++v) dot(r, u, v, v == back + 1 && u & 1 ? SOFT : TOP);
+		for (int k = 0; u >= CORNER && k <= DEEP; ++k)
+			dot(r, u, front + k, k == 0 ? RIM : k < 3 ? FACE_RIM : k == 3 || k == DEEP || u == CORNER || u == END - 1 ? LINE : FACE);
+	}
+	piece(r, DESK, &(Piece){ .u = 306, .v = 142, .w = CORNER - FROM, .h = 18, .to_u = FROM, .to_v = 147 + DESK_DV, .falls = true });
+	for (int u = CORNER; u < END; ++u) for (int k = 1; k < 5; ++k) shade(r, u, 259 + DEEP - (u - CORNER) / 2 + k);
+	piece(r, DESK, &(Piece){ .u = 210, .v = 317, .w = 11, .h = 11, .to_u = 44, .to_v = 242, .drop = table });
+}
+
 static void his_corner(Lab *r) {
 	static const uint8_t room[] = { 1, 2, 3, 4, 39, 40, 41, 42, 43, 44, 45, 46, 101, 0 };
 	static const uint8_t wall[] = { 39, 40, 41, 44, 0 };
 	static const uint8_t machine[] = { 1, 2, 3, 4, 39, 40, 41, 42, 43, 44, 45, 46, 101, 16, 17, 18, 0 };
-	enum { DU = NOOK - 304, DV = 107 };
+	enum { DU = DESK_DU, DV = DESK_DV };
 	static const Piece parts[] = {
 		{ .u = 240, .v = 95, .w = 57, .h = 50, .to_u = 240 + DU, .to_v = 95 + DV, .drop = room },       /* what he pinned up */
 		{ .u = 306, .v = 110, .w = 14, .h = 24, .to_u = 306 + DU, .to_v = 110 + DV, .drop = wall },
 		{ .u = 224, .v = 118, .w = 78, .h = 92, .to_u = 224 + DU, .to_v = 118 + DV, .drop = room },     /* the desk, the chair, the coat on the screen */
-		{ .u = 298, .v = 126, .w = 22, .h = 40, .to_u = 298 + DU, .to_v = 126 + DV, .drop = machine },
+		{ .u = 298, .v = 126, .w = 18, .h = 37, .to_u = 298 + DU, .to_v = 126 + DV, .drop = machine },
 	};
 	for (size_t k = 0; k < sizeof parts / sizeof *parts; ++k) piece(r, DESK, &parts[k]);
+	desk_end(r);
 	pc_screen(r);
 }
 
 static void sofas(Lab *r) {
-	static const uint8_t ground[] = { 1, 2, 3, 4, 40, 44, 132, 154, 155, 156, 157, 158, 0 };
+	static const uint8_t ground[] = { 1, 2, 3, 4, 6, 40, 44, 132, 154, 155, 156, 157, 158, 0 };
 	shade_oval(r, 228, 304, 40, 17);
 	shade_oval(r, 252, 318, 32, 14);
 	shade_oval(r, 280, 328, 40, 15);
 	piece(r, DESK, &(Piece){ .u = 167, .v = 282, .w = 124, .h = 84, .to_u = 191, .to_v = 264, .drop = ground });
+	/* (what looks over the nearer one's back in the donor is a few pixels of its other arm) */
+	for (int u = 291; u < 298; ++u) for (int v = 301 - (u - 291) / 2; v < 303 - (u - 291) / 2; ++v) dot(r, u, v, floor_ink(r, u, v));
 }
 
 /* ---- the room ---- */
@@ -317,7 +343,7 @@ static bool compose(Lab *r, int hour) {
 	if (!from(r, XROM_BN5_DS_US, 0x01, 0, DESK)) return false;
 	floor_of(r);
 	shade_oval(r, 272, 206, 40, 14);
-	for (int u = 108; u < 214; ++u) for (int k = 1; k < 17; ++k) shade(r, u, foot(u) + k);
+	for (int k = 1; k < 17; ++k) for (int u = 108 + k; u < 214 + k; ++u) shade(r, u, foot(u) + k);
 	his_corner(r);
 	sofas(r);
 	return true;
@@ -337,7 +363,7 @@ static int ink_light(int ink) {
 		{ LOBBY, SCI_LAB_LIT, { 82, 161, 162, 170, 171, 172, 173, 174, 175 } }, /* the wall's line, the sign */
 		{ MAIN, SCI_LAB_LAMP, { 21, 33, 76, 83, 86, 107, 124, 145 } },
 	};
-	if (ink >= OURS) return ink == CITY ? SCI_LAB_UNLIT : SCI_LAB_LIT;
+	if (ink >= OURS) return ink == CITY ? SCI_LAB_UNLIT : ink == CITY_LIT ? SCI_LAB_TOWN : ink == SCREEN_LINE ? SCI_LAB_TEXT : SCI_LAB_LIT;
 	for (size_t k = 0; k < sizeof lit / sizeof *lit; ++k)
 		if (ink >= lit[k].inks && ink < lit[k].inks + 256 && in(lit[k].c, ink - lit[k].inks)) return lit[k].light;
 	return SCI_LAB_UNLIT;

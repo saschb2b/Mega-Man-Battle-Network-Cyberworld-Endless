@@ -24,7 +24,7 @@
 
 static const uint32_t us_piece[][3] = { { 0, 0, BN5_DS_SIZE } };
 const RomDs rom_ds_us = { .piece = us_piece, .pieces = ROWS(us_piece), .sdat = BN5_DS_SDAT, .sound_bytes = BN5_DS_SOUND_BYTES,
-	.banks = BN5_DS_BANKS, .calls = BN5_DS_VOICE_COUNT, .view = "89687ea877c160d01266265c85d032f4c0b47529" };
+	.banks = BN5_DS_BANKS, .calls = BN5_DS_VOICE_COUNT, .view = "322dc208460312fbc9382d714732f76b3d5bf103" };
 const RomDs rom_ds_jp = { jp_piece, jp_words, jp_table, jp_half, ROWS(jp_piece), ROWS(jp_words), ROWS(jp_table), ROWS(jp_half),
 	.sdat = BN5_DS_JP_SDAT, .sound_bytes = BN5_DS_JP_SOUND_BYTES, .banks = BN5_DS_JP_BANKS, .calls = BN5_DS_JP_VOICE_COUNT,
 	.view = JP_VIEW };

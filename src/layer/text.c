@@ -11,6 +11,7 @@
 #include "mapslot.h"
 #include "rom_text.h"
 #include "script_kit.h"
+#include "xpeople.h"
 
 /* The version marks chip names carry as bytes 1-6 (rom_text.h): the chat
  * box's font has kanji where the chip font has them, so they are spelt
@@ -194,16 +195,18 @@ static int speaker(const char **s, int face) {
 		{ 'R', FACE_ROLL }, { 'G', FACE_GUTS }, { 'I', FACE_GLIDE }, { 'X', FACE_DEX },
 		{ 'A', FACE_YAI }, { 'K', FACE_MICK }, { 'T', FACE_CLERK },
 		{ 'C', FACE_CHAUD }, { 'Y', FACE_MAYL }, { 'H', FACE_HEEL }, { 'N', FACE_NONE }, { 'E', FACE_MEGAMAN },
-		{ 'S', FACE_CAMP_MAN }, { 'W', FACE_CAMP_WOMAN }, { 'Z', FACE_LAN },
+		{ 'S', FACE_CAMP_MAN }, { 'W', FACE_CAMP_WOMAN }, { 'V', FACE_NAVI }, { 'Z', FACE_LAN },
 	};
 	const char *p = *s;
 	if (p[0] != '@') return face;
 	for (unsigned i = 0; i < sizeof marks / sizeof *marks; ++i)
 		if (p[1] == marks[i].mark) {
+			int who = marks[i].face;
 			p += 2;
+			if (*p && strchr(XPEOPLE_MOODS, *p)) who = xpeople_face(who, *p++);
 			while (*p == ' ') ++p;
 			*s = p;
-			return marks[i].face;
+			return who;
 		}
 	return face;
 }

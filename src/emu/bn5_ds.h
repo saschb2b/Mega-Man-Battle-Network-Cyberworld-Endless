@@ -73,6 +73,13 @@
 #define BN5_DS_CEL_SMALL      0x60DA00u
 #define BN5_DS_CEL_STEP       0xA60u
 #define BN5_DS_CEL_MAP        0x230u
+/* Dr. Hikari's field sprite (data/rom/a/man05.bin), Team Colonel's own at list 5's 0x27, and five of its
+ * portraits with a mood, which that has none of, one every BN5_DS_MOOD_STEP: face05, 44, 43, 45 and
+ * Lan's 34 (src/layer/xpeople.c). Each has the face still, blinking and speaking as whole frames */
+#define BN5_DS_HIKARI         0x4A8000u
+#define BN5_DS_HIKARI_SIZE    0x5B1Cu
+#define BN5_DS_MOODS          0x4ADC00u
+#define BN5_DS_MOOD_STEP      0x1A00u
 #define BN5_DS_CODE          0x0Cu
 #define BN5_DS_ARM9          0x20u
 #define BN5_DS_ARM9_RAM       0x28u  /* ARM9 load address, used by the chip icons */

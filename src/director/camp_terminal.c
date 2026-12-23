@@ -6,6 +6,7 @@
 #include "camp_stage.h"
 
 #include <stddef.h>
+#include <stdio.h>
 
 #include "camp.h"
 #include "camp_words.h"
@@ -40,6 +41,30 @@ static void portrait(int x, int y, int face, int t) {
 	if (row >= s.h) return;
 	fill_rect(s.x, s.y + row, s.w, s.h - row, LOOK_SLOT);
 	fill_rect(s.x, s.y + row, s.w, 1, LOOK_EDGE_HI);
+}
+
+/* The two areas on his own computer, a row at a time, each in its colour of
+ * the great display's: what the second has is what the first has, but that
+ * its paths will not hold still */
+#define FIRST  rgba(148, 222, 255, 255)
+#define SECOND rgba(255, 148, 132, 255)
+static void same(void) {
+	enum { ROW = 16, SPINS = 7 };
+	static const struct { int word, both; } rows[CAMP_ROWS] = { { READ_MADE, 0 }, { READ_PROGS, 3 }, { READ_WARPS, 2 }, { READ_PATHS, 23 } };
+	SDL_Rect f = terminal(camp_word(READ_AREA));
+	int one = f.x + 122, two = f.x + f.w - 8, between = (one + two - 8) / 2;
+	for (int k = 0; k < camp.rows && k < CAMP_ROWS; ++k) {
+		int y = f.y + 5 + k * ROW;
+		bool last = k == camp.rows - 1, paths = rows[k].word == READ_PATHS;
+		char left[12], right[12];
+		if (last && camp.row_t < 8) fill_rect(f.x + 2, y - 1, f.w - 4, ROW - 3, LOOK_SHADE);
+		snprintf(left, sizeof left, "%d", rows[k].both);
+		snprintf(right, sizeof right, "%d", paths ? 11 + (camp.row_t / SPINS * 37 + 5) % 78 : rows[k].both);
+		look_text(f.x + 8, y, camp_word(rows[k].word), LOOK_TEXT, LOOK_SHADE, TEXT_LEFT);
+		look_text(one, y, k ? left : camp_word(READ_YEARS), FIRST, LOOK_NAVY_LO, TEXT_RIGHT);
+		if (!last || camp.row_t >= 12) look_text(two, y, k ? right : camp_word(READ_FIRST_HOUR), SECOND, LOOK_NAVY_LO, TEXT_RIGHT);
+		if (k && !paths && (!last || camp.row_t >= 20)) look_text(between, y, "=", LOOK_GOLD, LOOK_NAVY_LO, TEXT_CENTER);
+	}
 }
 
 /* The files, a row each as it is opened, and who closed them; then his
@@ -100,6 +125,7 @@ static void skip_prompt(void) {
 
 static void page(void) {
 	switch (camp.page) {
+	case PAGE_SAME: same(); break;
 	case PAGE_FILES: files(false, camp.page_t); break;
 	case PAGE_WHO: files(true, camp.page_t); break;
 	case PAGE_PAIR: pair(camp.page_t); break;

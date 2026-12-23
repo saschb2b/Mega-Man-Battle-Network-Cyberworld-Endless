@@ -118,6 +118,14 @@
 #define BN6_SOUND_SWELL         0x141  /* wind that comes nearer and stops */
 #define BN6_SOUND_GUST          0x15C  /* a long gust, up and away again, a second and a half */
 #define BN6_SOUND_RUSH          0x17D  /* wind past the ear, all at once and long away */
+/* (... and the base camp's, src/director/camp_scenes.c) */
+#define BN6_SOUND_PING          0xC2   /* a clear high note, a third of a second going */
+#define BN6_SOUND_DATA_TORN     0xE5   /* noise cut into pieces, faster and faster, under a second */
+#define BN6_SOUND_FAR_RUMBLE    0xE7   /* the ground a long way off, a second and a half */
+#define BN6_SOUND_QUAKE         0x15F  /* ... and right under it, two seconds and loud */
+#define BN6_SOUND_RUNS_DOWN     0x18C  /* a large machine slowing till it stands, three seconds */
+#define BN6_SOUND_RUNS_UP       0x18D  /* ... and the same one starting again, as long */
+#define BN6_SOUND_STEPS         0x1B7  /* "*thump,thump...*": someone running, a second and a half */
 #define BN6_SOUND_LINK_NAVI     0x8F   /* "... became Lan's LinkNavi!" */
 #define BN6_SOUND_RUMBLE        0xE3   /* the ground under a boss, a second of it (docs/game/bosses/super-bosses.md) */
 #define BN6_SOUND_REVEAL        0x100  /* ... and its white, all at once and a second going */

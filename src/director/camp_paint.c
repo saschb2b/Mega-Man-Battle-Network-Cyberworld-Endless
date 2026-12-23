@@ -18,7 +18,7 @@
 #define NET_IN  rgba(40, 112, 184, 255)
 #define COPY    rgba(255, 136, 120, 255)
 #define COPY_IN rgba(176, 40, 64, 255)
-#define SEAL    rgba(160, 248, 176, 255)
+#define SAFE    rgba(160, 248, 176, 255)
 #define NONE    rgba(0, 0, 0, 0)
 
 enum { W = SCI_LAB_GLASS_W, H = SCI_LAB_GLASS_H };
@@ -30,53 +30,6 @@ static SDL_Color between(SDL_Color a, SDL_Color b, int k) {
 }
 
 int camp_breath(int t) { t &= 127; return camp_ease(t < 64 ? t : 128 - t, 64); }
-
-/* ---- the Net's areas ---- */
-
-/* An area of the Net from above, its parts in the order it is drawn in */
-enum { AREA_W = 32, AREA_H = 22, AREA_PARTS = 9, AREA_Y = 5, FIRST_X = 9, SECOND_X = 58, PART_FRAMES = 11, GONE_FROM = 40 };
-static const SDL_Rect area[AREA_PARTS] = {
-	{ 0, 8, 9, 7 }, { 9, 10, 5, 3 }, { 14, 6, 8, 10 }, { 16, 1, 3, 5 }, { 19, 0, 13, 5 },
-	{ 22, 10, 4, 3 }, { 26, 8, 6, 9 }, { 17, 16, 3, 3 }, { 7, 18, 16, 4 },
-};
-
-static void draw_area(int x, int parts, SDL_Color line, SDL_Color fill) {
-	SDL_Rect r[AREA_PARTS];
-	for (int k = 0; k < parts; ++k) r[k] = (SDL_Rect){ x + area[k].x - 1, AREA_Y + area[k].y - 1, area[k].w + 2, area[k].h + 2 };
-	fill_rects(r, parts, line);
-	for (int k = 0; k < parts; ++k) r[k] = (SDL_Rect){ x + area[k].x, AREA_Y + area[k].y, area[k].w, area[k].h };
-	fill_rects(r, parts, fill);
-}
-
-/* The seal closing round the area at `x`, `t` frames in: four corners
- * coming together, then the frame whole and its word */
-enum { SEAL_FRAMES = 32 };
-static void draw_seal(int x, int t, SDL_Color c) {
-	if (t < 0) return;
-	int out = 3 + 9 * (256 - camp_ease(t, SEAL_FRAMES)) / 256;
-	int l = x - out, r = x + AREA_W + out, u = AREA_Y - out, d = AREA_Y + AREA_H + out;
-	int w = t < SEAL_FRAMES ? 6 : (r - l) / 2, h = t < SEAL_FRAMES ? 5 : (d - u) / 2;
-	const SDL_Rect corner[] = {
-		{ l, u, w, 1 }, { l, u, 1, h }, { r - w, u, w, 1 }, { r - 1, u, 1, h },
-		{ l, d - 1, w, 1 }, { l, d - h, 1, h }, { r - w, d - 1, w, 1 }, { r - 1, d - h, 1, h },
-	};
-	fill_rects(corner, 8, c);
-	if (t >= SEAL_FRAMES + 6) look_caps(x + (AREA_W - look_caps_width("SEALED")) / 2, AREA_Y + AREA_H + 6, "SEALED", c, NONE);
-}
-
-enum { SEAL_FROM = 70, SEAL_DONE = 999 };   /* the first seal closes as the room's light has come up */
-static void areas(void) {
-	int t = camp.wall_t;
-	draw_area(FIRST_X, AREA_PARTS, NET, NET_IN);
-	draw_seal(FIRST_X, camp.wall == WALL_AREA ? t - SEAL_FROM : SEAL_DONE, SEAL);
-	if (camp.wall == WALL_AREA) return;
-	int whole = AREA_PARTS * PART_FRAMES, parts, sealed;
-	if (camp.wall == WALL_TWICE) { parts = t / PART_FRAMES + 1; sealed = t - whole; }
-	else { parts = t < GONE_FROM ? AREA_PARTS : AREA_PARTS - (t - GONE_FROM) / PART_FRAMES; sealed = t < GONE_FROM / 2 ? SEAL_DONE : -1; }
-	if (parts > AREA_PARTS) parts = AREA_PARTS;
-	if (parts > 0) draw_area(SECOND_X, parts, COPY, between(COPY_IN, rgba(224, 72, 80, 255), camp_breath(t)));
-	draw_seal(SECOND_X, sealed, COPY);
-}
 
 /* ---- what it copies ---- */
 
@@ -100,8 +53,8 @@ static void count(void) {
 	look_title(x + CAMP_BLOCKS * (BLOCK_W + 1) + 1, BLOCK_Y + 3, end, COPY);
 	char number[8];
 	snprintf(number, sizeof number, "%d%%", camp.count);
-	text_draw(W / 2, BLOCK_Y + BLOCK_H + 6, number, camp.halted ? SEAL : NET, TEXT_CENTER);
-	if (camp.halted) box(x, BLOCK_Y + BLOCK_H + 2, wide, 1, SEAL);
+	text_draw(W / 2, BLOCK_Y + BLOCK_H + 6, number, camp.halted ? SAFE : NET, TEXT_CENTER);
+	if (camp.halted) box(x, BLOCK_Y + BLOCK_H + 2, wide, 1, SAFE);
 }
 
 /* ---- the Net from its side ---- */
@@ -136,7 +89,7 @@ static void moves(void) {
 	int x = stop[k][0] + (stop[n][0] - stop[k][0]) * e / 256, y = stop[k][1] + (stop[n][1] - stop[k][1]) * e / 256;
 	bool lost = camp.scene >= CAMP_FOR_FRIEND;
 	box(x - 3, y - 3, 7, 7, lost ? NET_IN : COPY_IN);
-	box(x - 1, y - 1, 3, 3, lost ? SEAL : COPY);
+	box(x - 1, y - 1, 3, 3, lost ? SAFE : COPY);
 }
 
 /* ---- MegaMan's signal ---- */
@@ -166,32 +119,36 @@ static void signals(void) {
 	if (camp.wall == WALL_SIGNAL) {
 		bool gone = camp.wall_t > SIGNAL_CUT;
 		whose(4, gone ? COPY : NET);
-		trace(25, t, 0, W + SIGNAL_CUT, gone ? COPY : SEAL);
+		trace(25, t, 0, W + SIGNAL_CUT, gone ? COPY : SAFE);
 		const char *lost = camp_word(READ_LOST);
 		if (camp.wall_t > SIGNAL_CUT + 30) look_caps(W - 4 - look_caps_width(lost), 32, lost, COPY, NONE);
 	} else if (camp.wall == WALL_BACK) {
 		whose(4, NET);
-		trace(25, t, W + SIGNAL_BACK, LONG, SEAL);
+		trace(25, t, W + SIGNAL_BACK, LONG, SAFE);
 	} else {
 		whose(3, NET);
-		trace(14, t, 0, LONG, SEAL);
+		trace(14, t, 0, LONG, SAFE);
 		whose(23, COPY);
 		trace(34, t + PULSE / 2, 0, LONG, COPY);
 	}
 }
 
-void camp_paint(void) {
-	box(0, 0, W, H, FIELD);
-	for (int u = 9; u < W; u += 10) box(u, 0, 1, H, GRID);
-	for (int v = 6; v < H; v += 10) box(0, v, W, 1, GRID);
+void camp_paint_field(int w, int h) {
+	box(0, 0, w, h, FIELD);
+	for (int u = 9; u < w; u += 10) box(u, 0, 1, h, GRID);
+	for (int v = 6; v < h; v += 10) box(0, v, w, 1, GRID);
+	/* (a line of light down the glass, slowly) */
+	int glint = camp.wall_t / 5 % (h + 30);
+	if (glint < h) box(0, glint, w, 1, rgba(180, 220, 255, 40));
+}
+
+void camp_paint(uint32_t *to) {
+	camp_paint_field(W, H);
+	if (camp.wall < WALL_COUNT) { camp_screen_paint(to); return; }
 	switch (camp.wall) {
-	case WALL_AREA: case WALL_TWICE: case WALL_GONE: areas(); break;
 	case WALL_COUNT: case WALL_NAME: count(); break;
 	case WALL_DEPTH: depth(); break;
 	case WALL_MOVES: moves(); break;
 	default: signals(); break;
 	}
-	/* (a line of light down the glass, slowly) */
-	int glint = camp.wall_t / 5 % (H + 30);
-	if (glint < H) box(0, glint, W, 1, rgba(180, 220, 255, 40));
 }

@@ -45,6 +45,8 @@ ROOMS = 0x0331B4
 LAB = (1, (0, 3, 4))
 # The opening's cels in cel.c's order: the files of their tiles and colours, and of the map that lays them out.
 CELS = dict(BOARD=('op300a', 'op300b'), BURSTS_IN=('op410a',) * 2, ARM_PAST=('op411a',) * 2, AIMS=('op412a',) * 2, FIRES=('op413a',) * 2)
+# Dr. Hikari in the field, and the portraits with a mood in xpeople.c's order.
+PEOPLE = ('man05', 'face05', 'face44', 'face43', 'face45', 'face34')
 
 
 def constants(header, prefix):
@@ -223,7 +225,8 @@ def sprites(gba, ds, view, files, h):
 
 
 def story(gba, ds, view, files, h):
-    """What Dr. Hikari's lab is made of (sci_lab.c) and the opening's five cels (cel.c), whole in either view."""
+    """What Dr. Hikari's lab is made of (sci_lab.c), he and the moods of its people (xpeople.c), and the opening's five
+    cels (cel.c), whole in either view."""
     at = ROOMS + 4 * LAB[0]
     check(word(view, at) == word(gba, at), 'SciLab room table')
     for room in LAB[1]:
@@ -238,7 +241,11 @@ def story(gba, ds, view, files, h):
         for file, start in ((name + '_ch', h['CEL_' + key]), (name + '_pl', small), (drawn + '_sc', small + h['CEL_MAP'])):
             lo, hi = files[f'data/rom/db/{file}.bin']
             check(view[start:start + hi - lo] == ds[lo:hi], f'cel {file}')
-    print(f'The story: {len(LAB[1])} rooms of SciLab and {len(CELS)} cels of the opening, whole')
+    for i, name in enumerate(PEOPLE):
+        lo, hi = files[f'data/rom/a/{name}.bin']
+        start = h['MOODS'] + (i - 1) * h['MOOD_STEP'] if i else h['HIKARI']
+        check(view[start:start + hi - lo] == ds[lo:hi] and hi - lo <= (h['MOOD_STEP'] if i else h['HIKARI_SIZE']), name)
+    print(f'The story: {len(LAB[1])} rooms of SciLab, {len(PEOPLE)} of its people\'s sprites and {len(CELS)} cels of the opening, whole')
 
 
 def chips(gba, ds, files, header):

@@ -328,7 +328,6 @@ void camp_bed_picture(uint32_t *px, const uint32_t *v) {
 	}
 	breath = camp_breath(camp.time * 3 / 5);
 	white = whiteness();
-	camp_find_box(v);
 	room(px, v);
 	if (run_season() == SEASON_DECEMBER) snow(px);
 	if (camp.morning || (camp.lan == LAN_HERE && camp.lan_t >= LAN_PUT)) return;

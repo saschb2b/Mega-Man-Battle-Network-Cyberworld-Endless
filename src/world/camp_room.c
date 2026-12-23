@@ -12,8 +12,9 @@
 #include "mapslot.h"
 #include "npc.h"
 #include "sci_lab.h"
+#include "xpeople.h"
 
-#define PEOPLE 5   /* (sprite list 5: the real world's people) */
+enum { PEOPLE = 5, HIKARI = 0x25 };   /* sprite list 5, the real world's people, and Dr. Hikari in it: BN5's for his poses */
 
 static uint32_t pose_at[CAMP_CAST];
 
@@ -29,8 +30,9 @@ bool camp_room_install(int hour, const CampActor *cast, int n) {
 	mapslot_camp(true);
 	bool ok = true;
 	for (int i = 0; i < n && i < CAMP_CAST; ++i) {
-		ok &= npc_need_sprite(&npcs, PEOPLE, cast[i].sprite);
-		uint32_t at = npc_live(PEOPLE, cast[i].sprite, cast[i].x, cast[i].y, 0, cast[i].anim, &pose_at[i]);
+		int sprite = cast[i].sprite == HIKARI ? xpeople_hikari() : cast[i].sprite;
+		ok &= npc_need_sprite(&npcs, PEOPLE, sprite);
+		uint32_t at = npc_live(PEOPLE, sprite, cast[i].x, cast[i].y, 0, cast[i].anim, &pose_at[i]);
 		ok &= at != 0;
 		npcs.script[npcs.n++] = at;
 	}

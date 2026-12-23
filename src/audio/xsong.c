@@ -513,6 +513,8 @@ static const struct { uint8_t xrom; uint16_t song; uint16_t slot; uint8_t player
 	/* These battles pass the full number at the start hook. */
 	{ XROM_BN4_RED_SUN_US, BN4_SONG_DUO, 0x374, BGM_PLAYER },
 	{ XROM_BN4_RED_SUN_US, BN4_SONG_TOURNAMENT, 0x375, BGM_PLAYER },
+	/* (the base camp's: src/director/camp_music.c) */
+	{ XROM_BN5_DS_US, BN5_SONG_HOPE, 0x376, BGM_PLAYER },
 	{ XROM_BN5_DS_US, 0x119, 0x1FB, 14 }, { XROM_BN5_DS_US, 0x8E, 0x4C, 20 }, { XROM_BN5_DS_US, 0x148, 0x4B, 5 },
 	/* (the Darkloids', from the first slot up: the chips' own go down, PileDrvr's 0x148 at 0x4B, from 0x4A) */
 	{ XROM_BN5_DS_US, 0xE3, 0x40, 29 },

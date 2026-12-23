@@ -27,6 +27,8 @@ enum SciLabLight {
 	SCI_LAB_LAMP,    /* ... on the console, going on and off */
 	SCI_LAB_GLOBE,   /* the globe's picture of the Net */
 	SCI_LAB_STAR,
+	SCI_LAB_TOWN,    /* a window of the city's, someone up behind it */
+	SCI_LAB_TEXT,    /* what his screen says */
 };
 int sci_lab_light(uint16_t colour);
 
