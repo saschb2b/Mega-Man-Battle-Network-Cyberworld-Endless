@@ -263,9 +263,12 @@ that isn't his. `tests/test_other.c` checks every line in every state he
 can be met in, and that the voice is never heard while he's still out
 there.
 
-## Open
+## What comes next
 
-- **Who's in the core?** "...Nobody. I looked," he says on his first
-  evening. The next part of the story begins there.
-- **Can Lan walk into the lab?** Asked on 23 December 2026, not answered
-  yet.
+"...Nobody. I looked," he says on his first evening, and a long way down on
+the wall there's a small light. [The whole story](unknown-caller.md) goes on
+from there: who that is, what it wants, and what the two of them have to do
+with it.
+
+Lan sees the lab only in scenes. Walking about in it was left out for now
+([the owner's answer](unknown-caller.md) of 23 December 2026).

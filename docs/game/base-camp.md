@@ -32,6 +32,10 @@ Now it begins at 4:12 in the morning at SciLab. A woman tells Dr. Hikari
 to go home, because he has promised his boys breakfast. Five more
 minutes, he says.
 
+This page is what's built of it. What those five minutes come to is in
+[the whole story](unknown-caller.md), and every scene is checked against
+that.
+
 ## One question
 
 A second Central Area grows on the wall beside the first. It has the same
