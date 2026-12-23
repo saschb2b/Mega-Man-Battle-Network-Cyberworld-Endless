@@ -6,7 +6,6 @@
 #include "lcd_grid.h"
 
 #include <math.h>
-#include <stdint.h>
 #include <stdlib.h>
 
 #include "platform.h"
@@ -40,6 +39,15 @@ static void column(int x, int across, int w, uint8_t rgb[3]) {
 static uint8_t row(int y, int down, int h) {
 	float angle = ((float)y + 0.5f) / (float)down * (PI * 2.0f * (float)h);
 	return to255((BRIGHTEN_SCANLINES + sinf(angle)) / (BRIGHTEN_SCANLINES + 1.0f));
+}
+
+void lcd_grid_factors(const SDL_PixelFormat *f, const SDL_Rect *dst, int w, int h, uint32_t *columns, uint8_t *rows) {
+	for (int x = 0; x < dst->w; ++x) {
+		uint8_t rgb[3];
+		column(x, dst->w, w, rgb);
+		columns[x] = SDL_MapRGB(f, rgb[0], rgb[1], rgb[2]);
+	}
+	for (int y = 0; y < dst->h; ++y) rows[y] = row(y, dst->h, h);
 }
 
 /* ---- the strips: a row of the columns' factors, a column of the rows',

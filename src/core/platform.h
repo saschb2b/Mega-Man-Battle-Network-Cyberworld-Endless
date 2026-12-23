@@ -167,10 +167,12 @@ static inline void frame_part_end(const char *name, uint64_t begun) {
 /* The canvas as drawn so far on the display at once, before a long wait
  * (no frame counted; none headless). */
 /* A picture under the canvas (voxel mode's, src/emu/voxel_scene.c): at
- * each present `fn` draws onto the screen, `canvas` the canvas's place on
- * it, and says whether it did; the canvas is then laid over it, clear
- * where its pixels' alpha is 0. */
-typedef bool (*PlatformUnder)(SDL_Renderer *r, const SDL_Rect *canvas);
+ * each present `fn` tells it, `canvas` the canvas's place on the screen, or
+ * false where there is none now: w by h pixels (ABGR8888, opaque), and their
+ * own place, within the canvas's. The canvas is laid over it, clear where
+ * its pixels' alpha is 0. */
+typedef struct { const uint32_t *px; int w, h; SDL_Rect at; } PlatformPicture;
+typedef bool (*PlatformUnder)(const SDL_Rect *canvas, PlatformPicture *out);
 void platform_set_under(PlatformUnder fn);
 void platform_present_now(void);
 /* Draws from here onto the canvas as last shown, not cleared: a word over

@@ -62,9 +62,6 @@ static struct Vox {
 	int scale, out_scale;
 	/* the tile map's place: its pixel at the frame's (0, 0) less the camera's, found by matching */
 	int place_x, place_y, placed_tw, placed_th;
-	SDL_Texture *tex;
-	SDL_Renderer *on;
-	int tex_scale, lost;
 	uint64_t live;        /* P.frame + 1 of the frame the picture is of */
 	int slow, scale_most; /* frames in a row over the budget; the scale it then keeps to (0 none) */
 } *vox;
@@ -332,25 +329,14 @@ static uint32_t by_lut(uint32_t c) { return V.lut[(c >> 3 & 31u) | (c >> 11 & 31
 
 /* ---- the picture, and its place under the canvas ---- */
 
-static bool under(SDL_Renderer *r, const SDL_Rect *canvas) {
+static bool under(const SDL_Rect *canvas, PlatformPicture *out) {
 	/* (the picture of a frame the present shows: this one's, or, with
 	 * smooth motion, which presents after the frames it mixes have ended
 	 * (main.c's blend_frames), the last one's or the one before; held to
 	 * this frame alone, smooth motion's world showed black) */
 	if (!vox || !V.out || V.live + 1 < P.frame) return false;
-	SDL_Rect dst = { canvas->x + P.core_x * canvas->w / P.w, canvas->y + P.core_y * canvas->h / P.h, VOX_W * canvas->w / P.w, VOX_H * canvas->h / P.h };
-	if (!V.tex || V.on != r || V.tex_scale != V.scale || V.lost != P.textures_lost) {
-		if (V.tex && V.on == r && V.lost == P.textures_lost) SDL_DestroyTexture(V.tex);
-		V.tex = SDL_CreateTexture(r, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, VOX_W * V.scale, VOX_H * V.scale);
-		V.on = r;
-		V.tex_scale = V.scale;
-		V.lost = P.textures_lost;
-		if (!V.tex) return false;
-		SDL_SetTextureBlendMode(V.tex, SDL_BLENDMODE_NONE);
-	}
-	SDL_SetTextureScaleMode(V.tex, dst.w % (VOX_W * V.scale) == 0 ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
-	SDL_UpdateTexture(V.tex, NULL, V.out, VOX_W * V.scale * 4);
-	SDL_RenderCopy(r, V.tex, NULL, &dst);
+	*out = (PlatformPicture){ V.out, VOX_W * V.scale, VOX_H * V.scale,
+		{ canvas->x + P.core_x * canvas->w / P.w, canvas->y + P.core_y * canvas->h / P.h, VOX_W * canvas->w / P.w, VOX_H * canvas->h / P.h } };
 	return true;
 }
 

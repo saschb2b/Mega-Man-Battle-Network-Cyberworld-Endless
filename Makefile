@@ -437,6 +437,9 @@ $(OUT)/obj/%.o: src/%.c | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -I$(GEN) -c -o $@ $<
 
+# (its loops over a row's bytes: GCC takes them 16 at a time from -O3 on)
+$(OUT)/obj/core/platform_paint.o: private CFLAGS += -O3
+
 # PS5 lacks __assert. On Vita the weak __assert_func in mGBA pulls in
 # its entire standalone frontend. Build just the encoder without asserts.
 ifneq ($(filter vita ps5,$(TARGET)),)
@@ -496,7 +499,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/cor
 	src/core/data.c src/core/xchips.c src/core/chips.c src/core/xchips_registry.c src/core/xchips_registry_bn4.c src/core/xchips_record.c src/core/xchips_moved.c src/core/xchips_pas.c src/core/xchips_pas_bn4.c src/core/xchips_text.c src/core/xchips_cells.c src/core/xchips_folder.c src/emu/claims.c src/emu/free_space_watch.c src/emu/soulkinds.c src/director/souls.c src/director/darkchips.c src/director/liberation_board.c src/director/liberation_rules.c src/director/liberation_plan.c src/gfx/qr.c src/director/home_words.c src/layer/fork_words.c src/director/fork_read.c src/layer/glitch_words.c src/core/jobs.c src/core/achievements.c \
 	src/core/economy.c src/core/backup.c src/core/backup_info.c src/core/backup_manifest.c src/core/backup_restore.c src/core/compat.c src/launcher/launcher_text.c src/core/meta.c src/core/meta_text.c src/core/looks.c src/core/looks_text.c src/core/looks_profile.c src/core/looks_routes.c src/core/battle_data.c src/core/partner.c src/director/lab_text.c src/world/town_lines.c \
 	src/core/super_boss.c src/layer/super_lines.c src/core/visitors.c src/core/groups.c src/core/group_arc.c src/core/group_endless.c src/core/group_tags.c src/core/extras.c src/core/extras_text.c src/core/season.c src/map/pad_art.c src/core/meta_shelf.c \
-	src/analytics/analytics.c src/analytics/analytics_text.c src/analytics/analytics_online.c src/emu/audio_pace.c src/audio/sound_filter.c src/audio/crossfeed.c src/audio/sound_heard.c src/core/settings_line.c src/gfx/letters.c src/gfx/lcd_frame.c tests/test_voxel.c src/director/glitch_field.c src/gfx/gba_layers.c src/gfx/gba_world.c src/gfx/voxel_lift.c src/gfx/voxel_light.c src/gfx/voxel_draw.c tests/test_stereo.c src/gfx/stereo.c src/gfx/stereo_battle.c \
+	src/analytics/analytics.c src/analytics/analytics_text.c src/analytics/analytics_online.c src/emu/audio_pace.c src/audio/sound_filter.c src/audio/crossfeed.c src/audio/sound_heard.c src/core/settings_line.c src/gfx/letters.c src/gfx/lcd_frame.c tests/test_paint.c src/core/platform_paint.c tests/test_voxel.c src/director/glitch_field.c src/gfx/gba_layers.c src/gfx/gba_world.c src/gfx/voxel_lift.c src/gfx/voxel_light.c src/gfx/voxel_draw.c tests/test_stereo.c src/gfx/stereo.c src/gfx/stereo_battle.c \
 	src/jukebox/jukebox_text.c src/jukebox/album.c src/core/library_pages.c src/core/library_pages_data.c src/core/archive.c src/core/fast_forward.c src/core/feel.c src/map/area_src.c src/map/area_jp.c src/map/lz.c \
 	tests/test_den.c src/map/den_habitat.c src/map/hp_garden.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \
@@ -506,7 +509,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c src/cor
 # without, so an object built without it never stands in for one CI's flags would refuse)
 TEST_OBJ_DIR := build/test$(if $(WERROR),-werror)
 TEST_OBJS := $(patsubst %.c,$(TEST_OBJ_DIR)/%.o,$(TEST_SRCS))
-$(TEST_OBJ_DIR)/%.o: %.c src/*/*.h tests/test_backup.h tests/test_voxel.h tests/test_stereo.h tests/backup_fixture.h tests/backup_fixture_v2.h $(LAYER_MAKE_GEN) $(CHANNEL_GEN) | $(GEN)/version.h
+$(TEST_OBJ_DIR)/%.o: %.c src/*/*.h tests/test_backup.h tests/test_paint.h tests/test_voxel.h tests/test_stereo.h tests/backup_fixture.h tests/backup_fixture_v2.h $(LAYER_MAKE_GEN) $(CHANNEL_GEN) | $(GEN)/version.h
 	@mkdir -p $(dir $@)
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(TEST_WARN) -D_DEFAULT_SOURCE -I$(GEN) -Ishared/online -isystem third_party/monocypher $(addprefix -I,$(SRC_DIRS)) $(TEST_OBJ_SDL) -c -o $@ $<
 TEST_WARN = $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror)

@@ -52,6 +52,7 @@
 #include "test_den.h"
 #include "test_transfer_code.h"
 #include "test_update.h"
+#include "test_paint.h"
 #include "test_stereo.h"
 #include "test_voxel.h"
 #include "chip_pool.h"
@@ -10704,6 +10705,7 @@ int main(int argc, char **argv) {
 	test_enemy_moved();
 	test_qr();
 	failures += test_backup();
+	failures += test_paint();
 	failures += test_voxel();
 	failures += test_stereo();
 	failures += test_update();
