@@ -318,11 +318,11 @@ MANY = {
         ] + BACK,
     ),
     'setup': dict(
-        GUARDS="The BtlrCard adds the partner choice. A letter picked there makes it into the run.",
+        GUARDS="The BtlrCard adds the partner choice, and the setup starts on it while it is news. A letter picked there makes it into the run.",
         START='--scene setup --seed 3 --dev viruses=1',
         STEPS=[
-            ('do', 'wait 60; press UP; wait 6; press UP; wait 6; press UP; wait 6; press RIGHT; wait 20'),
-            ('expect', 'row=partner'), ('expect', 'startpartner=1 A'),
+            ('do', 'wait 60'), ('expect', 'row=partner'),
+            ('do', 'press RIGHT; wait 20'), ('expect', 'startpartner=1 A'),
             ('do', 'press A; wait 8; press RIGHT; wait 10'), ('expect', 'startpartner=1 B'),
             ('do', 'press B; wait 10'), ('expect', 'startpartner=1 A'),
             ('do', 'press A; wait 6; press RIGHT; wait 6; press A; wait 10; press START; wait 550'),
