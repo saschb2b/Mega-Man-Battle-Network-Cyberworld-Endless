@@ -58,31 +58,6 @@ static Learned pool[AREAS_KEPT ? AREAS_KEPT : NET_AREAS + XAREAS_MAX];
 static Learned *learned[NET_AREAS + XAREAS_MAX];
 static unsigned area_used[NET_AREAS + XAREAS_MAX], area_clock;
 
-/* What `L` learned, freed: the area is learned afresh where it is asked
- * for again */
-static void forget(Learned *L) {
-	for (int k = 0; k < MAX_BOOKS; ++k) tiles_free(&L->book[k]);
-	for (int k = 0; k < 2; ++k) tiles_free(&L->road[k]);
-	seams_free(&L->seams);
-	breaks_add(&L->breaks, NULL);
-	decor_free(&L->decor);
-	free(L->judge);
-	free(L->circuit);
-	free(L->comp);
-	free(L->plateau);
-	free(L->bn4_net);
-	free(L->toy);
-	for (int k = 0; k < L->sides.n; ++k) { free(L->sides.piece[k].tiles); free(L->sides.piece[k].prio); }
-	free(L->sides.piece);
-	free(L->hole.tiles);
-	free(L->hole.prio);
-	stairs_free(L->stairs);
-	PropStamp *stamps[] = { &L->counter[0], &L->counter[1], &L->ornament[0], &L->ornament[1], &L->ornament[2], &L->bush[0],
-		&L->bush[1], &L->emblem, &L->pad, &L->arrow[0], &L->arrow[1], &L->arrow[2], &L->arrow[3] };
-	for (size_t i = 0; i < sizeof stamps / sizeof *stamps; ++i) props_free(stamps[i]);
-	memset(L, 0, sizeof *L);
-}
-
 /* Allocate only the records we can keep. Reuse the oldest slot once
  * the pool fills, releasing its maps before learning the next area. */
 static Learned *area_slot(int area) {
@@ -96,7 +71,7 @@ static Learned *area_slot(int area) {
 	if (held < AREAS_KEPT) return &pool[held];
 	printf("netmap: area %d's learned maps forgotten for area %d's (%d kept)\n", oldest, area, AREAS_KEPT);
 	Learned *slot = learned[oldest];
-	forget(slot);
+	nm_forget(slot);
 	learned[oldest] = NULL;
 	return slot;
 }
@@ -110,6 +85,11 @@ static Learned *learn_area(int area) {
 	}
 	area_used[area] = ++area_clock;
 	return learned[area];
+}
+
+void netmap_forget(void) {
+	for (int a = 0; a < NET_AREAS + XAREAS_MAX; ++a)
+		if (learned[a]) { nm_forget(learned[a]); learned[a] = NULL; }
 }
 
 unsigned netmap_road_hues(int area) { return net_area_def(area) && learn_area(area)->ok ? learn_area(area)->road_hues : 0; }

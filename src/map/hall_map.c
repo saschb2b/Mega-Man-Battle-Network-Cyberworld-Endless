@@ -16,6 +16,7 @@
 #include "emu.h"
 #include "hall_draw.h"
 #include "lz.h"
+#include "netmap.h"
 
 enum { TW = HALL_TW, TH = HALL_TH, CELLS = TW * TH };
 enum { TILE = 64, TILES_MAX = 760 };   /* (the chat box's own tiles start where a 256-colour map's 836th would) */
@@ -133,7 +134,7 @@ static bool walls(CoordCell *behind, uint32_t slot) {
 	return coords_write_hall(slot, waiting_place, &(CoordExtra){ { NULL, NULL, behind }, { 0, 0, n } });
 }
 
-bool hall_map_install(const NpcList *npcs) {
+static bool install(const NpcList *npcs) {
 	uint32_t desc, coord;
 	Hall *h = calloc(1, sizeof *h);
 	bool ok = h && area_src_slots(HALL_GROUP, HALL_NUMBER, &desc, &coord) && hall_draw(&h->pic);
@@ -146,8 +147,16 @@ bool hall_map_install(const NpcList *npcs) {
 	}
 	if (emu_debug_on() && h) fprintf(stderr, "hall: %d tiles, %d colours\n", h->ntiles, h->pic.inks);
 	free(h);
-	if (!ok) fprintf(stderr, "hall: the room could not be made\n");
 	return ok;
+}
+
+bool hall_map_install(const NpcList *npcs) {
+	if (install(npcs)) return true;
+	/* (three ROMs and a layer leave a PSP 0.9 MB) */
+	netmap_forget();
+	if (install(npcs)) return true;
+	fprintf(stderr, "hall: the room could not be made\n");
+	return false;
 }
 
 /* ---- while it stands ---- */
