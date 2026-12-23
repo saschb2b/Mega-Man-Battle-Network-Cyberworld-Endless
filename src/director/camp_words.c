@@ -47,7 +47,8 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_WHAT_STAYS] = "@L Can we keep the chips we find!?|@D? They vanish after a dive. The Zenny,too.|@M Our Library keeps their data,though!|@D+ ...Stay close,you two.",
 	[SAY_FROM_PC] = "@M Let's jack in from your PC,Lan!",
 
-	[SAY_ONE_AGAIN] = "@W Doctor! There's only one again!|@S My Navi! He's home!|@W ...Just one of him?|@S Just one!!",
+	[SAY_ONE_AGAIN] = "@W Doctor! There's only one again!",
+	[SAY_HES_HOME] = "@S My Navi! He's home!|@W ...Just one of him?|@S Just one!!",
 	[SAY_MY_BOYS] = "@D+ ...That's my boys.",
 	[SAY_STOPPED] = "@S It's stopped copying the Net.|@W That's good... right?",
 	[SAY_WHAT_NOW] = "@D? Then what's it copying now?",
@@ -81,12 +82,14 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_GROWL] = "@B Grrrrrr......",
 
 	[SAY_TWO_SIGNALS] = "@S Two signals,Doctor.|@W But they're both MegaMan!",
-	[SAY_TELL_THEM] = "@S Shouldn't you tell them?|@D~ ...When I'm sure.",
+	[SAY_TELL_THEM] = "@S Shouldn't you tell them?",
+	[SAY_WHEN_SURE] = "@D~ ...When I'm sure.",
 	[SAY_SECOND_MOVES] = "@S The second one's moving!|@W Is it running away?",
 	[SAY_LOOKING] = "@D? ...No. He's looking for someone.",
 	[SAY_THEN_WHAT] = "@W It's not copying anymore.|@S Then what's it doing?",
 	[SAY_CALLING] = "@D? ...Calling.",
-	[SAY_BOTH_HOME] = "@D? Get the backup ready.|@S For which one?|@D+ ...Both. They're both coming home.",
+	[SAY_BOTH_BACKUPS] = "@D? Get the backup ready.|@S For which one?",
+	[SAY_BOTH_HOME] = "@D+ ...Both. They're both coming home.",
 
 	/* (who's lost, and what his team tried: the friend it takes is the one
 	 * he calls next, duty_words.c) */
