@@ -71,7 +71,7 @@ Fast forward works, on the show as in it.
 | `map` | MAP | Everybody's mark in the hall, and one in the last row: Wily, just looking |
 | `colours` | COLOURS, PET > COLOURS | MegaMan in six of his colours. He stays pink |
 | `virus` | VIRUS DEN, LAN'S HP > BLUE RING | A Mettaur falls onto the stage. "It's in your PET. We put it there." |
-| `songs` | 1,000 SONGS, then 37 SONGS, KEYITEM > JUKEBOX | Chaud has counted |
+| `songs` | 1,000 SONGS, then 111 SONGS, KEYITEM > JUKEBOX | Chaud has counted |
 | `emblems` | 82 EMBLEMS, PET > NAVI LOG | They do nothing. Yai wants them all |
 | `square` | NET SQUARE, LAN'S HP > GATE | Three more MegaMen beam in, each sure to be the one |
 | `more` | seven cards | What there is no time for, with fast forward on: always running, A's reach, quitting anywhere, three runs, the chip archive, the Battle Lab, and the jack, which stays |
@@ -141,8 +141,10 @@ off the picture the player saw, and plays it while she cooks.
   line a cue. `keynote SCENE` in a test's commands
   ([Playing headless](../devtools/play.md)) starts at a scene of the table, `keynote mail` brings
   the mail.
-- 82 Emblems and 37 songs are counted by `tests/test_keynote.c`. One more
-  of either fails the test until Dad and Chaud have counted again.
+- The Emblems and the songs are counted as the show is on (`keynote_counted`:
+  a `#` in the words). The 82 are the Navi Log's, 98 with the
+  friends' preview open. The 111 are [the Jukebox's](pet.md#the-jukebox)
+  of all three cartridges. The first show had BN6's 37 alone.
 - A feature that moves takes its card with it: the screen names the menu
   it is in.
 - A new show for a later version needs a note of its own in the profile.
