@@ -9,22 +9,16 @@
 #include "xpeople.h"
 
 /* The lab: the camera where the display fills the picture's upper left and
- * the globe stands in its bay, three in a row between them, Dad nearest the
- * console, and a clerk at its other end. Facings: 1 +x, along the wall to
- * the right; 3 +y, into the room; 5 -x, along the wall to the left; 7 -y,
- * to the wall. */
-enum { VIEW_X = 27, VIEW_Y = 7, CONSOLE_X = 2, CONSOLE_Y = 14, AWAY_X = 60, AWAY_Y = 130, OFF_X = -130, OFF_Y = 15 };
+ * the globe stands in its bay, and the way out past the sofas. Facings: 1
+ * +x, along the wall to the right; 3 +y, into the room; 5 -x, along the
+ * wall to the left; 7 -y, to the wall. */
+enum { VIEW_X = 27, VIEW_Y = 7, AWAY_X = 60, AWAY_Y = 130 };
 /* the bay, the night in it, and SciLab's sign beside it, and a place at its
  * window; and his own corner */
 enum { BAY_X = 146, BAY_Y = -2, PANE_X = 88, PANE_Y = 46, CORNER_X = -98, CORNER_Y = -26 };
 enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7 };
 enum { TO_US = 4, ASIDE = 6 };   /* (the one who forms: BN6's Navis') */
 #define THE_VIEW { CB_PAN, VIEW_X, VIEW_Y, 0 }
-#define CREW \
-	{ CB_CAST, DAD, 21, 17 }, { CB_TURN, DAD, WALL }, \
-	{ CB_CAST, MAN, 40, 32 }, { CB_TURN, MAN, WALL }, \
-	{ CB_CAST, WOMAN, 55, 51 }, { CB_TURN, WOMAN, WALL }, \
-	{ CB_CAST, CLERK, -49, 15 }, { CB_TURN, CLERK, WALL }
 #define THE_PHONE  { CB_SOUND, BN6_SOUND_PHONE }, { CB_WAIT, 56 }
 
 /* His corner: he stands at his keyboard, whoever comes to him behind him,
@@ -35,8 +29,8 @@ enum { DESK_X = -121, DESK_Y = -49, BY_X = -109, BY_Y = -9, DOOR_X = -40, DOOR_Y
  * the woman with the clerk by the globe. Dr. Hikari runs from his desk
  * round the corner of the wall to a place behind them, and back. */
 enum { AT_IT_X = 24, AT_IT_Y = 12, KEYS_X = -20, KEYS_Y = 14, HIS_KEYS_X = 5, HIS_KEYS_Y = 14, GLOBE_X = 70, GLOBE_Y = 26, WITH_HIM_X = 58, WITH_HIM_Y = 42,
-	NEAR_X = 46, NEAR_Y = 38, BEHIND_X = 2, BEHIND_Y = 36, ROUND_X = -97, ROUND_Y = 13, FELL_X = -46, FELL_Y = 26,
-	HALFWAY = -50, PACE_FROM = 12, PACE_TO = 64, PACE_Y = 40 };
+	NEAR_X = 28, NEAR_Y = 44, BEHIND_X = 2, BEHIND_Y = 36, ROUND_X = -97, ROUND_Y = 13, FELL_X = -46, FELL_Y = 26,
+	HALFWAY = -50, PACE_FROM = 12, PACE_TO = 64, PACE_HALT = 48, PACE_Y = 40, PAST_HIM_Y = 28 };
 #define TO_DISPLAY { CB_RUN, DAD, ROUND_X, ROUND_Y }, { CB_ON, DAD, BEHIND_X, BEHIND_Y }, { CB_SOUND, BN6_SOUND_STEPS }, { CB_FOLLOW, DAD }
 #define TO_DESK    { CB_RUN, DAD, ROUND_X, ROUND_Y }, { CB_ON, DAD, DESK_X, DESK_Y }, { CB_SOUND, BN6_SOUND_STEPS }, { CB_FOLLOW, DAD }
 
@@ -454,6 +448,7 @@ static const CampBeat late[] = {
 	{ CB_SOUND, BN6_SOUND_CURSOR },
 	{ CB_CUT, LIGHTS_OUT, 30 },
 	{ CB_WAIT, 40 },
+	{ CB_CAST, WOMAN, AWAY_X, AWAY_Y },
 	{ CB_TYPE, DAD, 0 },
 	{ CB_WAIT, 60 },
 	{ CB_TURN, DAD, OUT },
@@ -491,6 +486,7 @@ static const CampBeat late[] = {
 static const CampBeat last_night[] = {
 	{ CB_ROOM, CAMP_NOW },
 	AT_WORK,
+	{ CB_CAST, CLERK, PANE_X, PANE_Y },
 	{ CB_CAST, DAD, PACE_FROM, PACE_Y },
 	THE_VIEW,
 	{ CB_SONG, SONG_CRISIS },
@@ -591,37 +587,52 @@ static const CampBeat fell[] = {
  * best on it does not. */
 static const CampBeat ending[] = {
 	{ CB_ROOM, 3 },
-	CREW,
+	AT_WORK,
+	{ CB_CAST, DAD, PACE_FROM, PACE_Y },
 	THE_VIEW,
 	{ CB_CARD, READ_NO_END_YET, 150 },
 	{ CB_SONG, SONG_CRISIS },
 	{ CB_ALARM, RED, 1 },
 	{ CB_WALL, WALL_COUNT },
 	{ CB_COUNT, 97, 0 },
+	{ CB_TYPE, MAN, LONG },
+	{ CB_TYPE, WOMAN, LONG },
+	{ CB_WALK, DAD, PACE_TO, PACE_Y }, { CB_ON, DAD, PACE_FROM, PACE_Y }, { CB_ON, DAD, PACE_HALT, PACE_Y },
 	{ CB_LIGHT, 40 },
 	{ CB_COUNT, 99, 110 },
-	{ CB_WAIT, 140 },
+	{ CB_WAIT, 120 },
+	/* (his steps, their keys and the song stop with it; then he goes to see
+	 * for himself) */
 	{ CB_HALT, 1 },
 	{ CB_SONG, CAMP_HUSH },
 	{ CB_ALARM, 0 },
-	{ CB_WAIT, 90 },
+	{ CB_TYPE, MAN, 0 },
+	{ CB_TYPE, WOMAN, 0 },
+	{ CB_THERE },
+	{ CB_TURN, DAD, WALL },
+	{ CB_WAIT, 50 },
+	{ CB_WALK, DAD, HIS_KEYS_X, HIS_KEYS_Y },
+	{ CB_THERE },
+	{ CB_TURN, DAD, WALL },
+	{ CB_WAIT, 40 },
 	{ CB_SONG, SONG_UP },
 	{ CB_SOUND, BN6_SOUND_RANK_UP },
 	{ CB_HOP, MAN },
 	{ CB_HOP, WOMAN },
-	{ CB_TURN, MAN, RIGHT },
-	{ CB_TURN, WOMAN, LEFT },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_TURN, WOMAN, RIGHT },
 	{ CB_SAY, SAY_IT_STOPPED },
 	{ CB_WAIT, 40 },
-	{ CB_TURN, DAD, RIGHT },
-	{ CB_TURN, MAN, LEFT },
+	{ CB_TURN, DAD, OUT },
 	{ CB_SAY, SAY_SLEEP },
-	{ CB_WALK, WOMAN, AWAY_X, AWAY_Y },
-	{ CB_WALK, CLERK, OFF_X, OFF_Y },
+	/* (out past him, one after the other, and he turns back to it) */
+	{ CB_WALK, CLERK, AWAY_X, AWAY_Y },
+	{ CB_WALK, WOMAN, KEYS_X, PAST_HIM_Y }, { CB_ON, WOMAN, AWAY_X, AWAY_Y },
 	{ CB_WAIT, 30 },
-	{ CB_WALK, MAN, AWAY_X, AWAY_Y },
-	{ CB_THERE },
-	{ CB_WAIT, 40 },
+	{ CB_WALK, MAN, AT_IT_X, PAST_HIM_Y }, { CB_ON, MAN, AWAY_X, AWAY_Y },
+	{ CB_WAIT, 150 },
+	{ CB_TURN, DAD, WALL },
+	{ CB_WAIT, 50 },
 	{ CB_DARK, 50 },
 	{ CB_RESULT, SONG_CREDITS },
 	{ CB_SONG, CAMP_HUSH },
@@ -629,7 +640,7 @@ static const CampBeat ending[] = {
 
 	/* he has stayed */
 	{ CB_ROOM, 3 },
-	{ CB_CAST, DAD, CONSOLE_X, CONSOLE_Y },
+	{ CB_CAST, DAD, HIS_KEYS_X, HIS_KEYS_Y },
 	{ CB_TURN, DAD, WALL },
 	THE_VIEW,
 	{ CB_SONG, CAMP_HUSH },
@@ -721,7 +732,7 @@ static const CampBeat two_signals[] = {
 	{ CB_SAY, SAY_TELL_THEM },
 	{ CB_WAIT, 30 },
 	/* (he is on his way out of it before he answers) */
-	{ CB_WALK, DAD, HALFWAY, NEAR_Y },
+	{ CB_WALK, DAD, NEAR_X, BEHIND_Y }, { CB_ON, DAD, HALFWAY, BEHIND_Y },
 	{ CB_FOLLOW, DAD },
 	{ CB_THERE },
 	{ CB_WAIT, 60 },
