@@ -94,8 +94,10 @@ static void press(uint32_t *px, int stride, const uint32_t *tags, int x, int y, 
 	*at = (c & 0xFF000000u) | r | g << 8 | b << 16;
 }
 
-void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags) {
-	if (!D.active || !D.town) return;
+void director_snow_steps(uint32_t *px, int stride) {
+	if (!D.active || !D.town || !trail.n) return;
+	const uint32_t *tags = emu_video();
+	if (!px) px = emu_picture_pixels();
 	for (int k = 0; k < trail.n; ++k) {
 		const Print *p = &trail.print[(trail.next + PRINTS - 1 - k) % PRINTS];
 		int x = EMU_W / 2 + p->u - trail.cam_u, y = EMU_H / 2 + p->v - trail.cam_v;

@@ -480,8 +480,9 @@ static bool field_visible(void) {
 	return cover == COVER_NONE || cover == COVER_CHAT;
 }
 
-void director_glitch_frame(uint32_t *px) {
-	if (!field_visible()) return;
+void director_glitch_frame(void) {
+	if (!field_visible() || !(G.bass || G.on || G.warp)) return;
+	uint32_t *px = emu_picture_pixels();
 	GbaWindow w = { 0, 0, EMU_W, G.box && !G.bass ? BOX_TOP : EMU_H, EMU_W, px, NULL };
 	if (G.bass) bass_field_draw(&G.field, &w, G.mask, NULL);
 	else if (G.on) glitch_field_draw(&G.field, &w, G.mask, NULL);

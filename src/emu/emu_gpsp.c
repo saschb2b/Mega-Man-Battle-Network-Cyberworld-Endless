@@ -60,7 +60,9 @@ void flush_translation_cache_ram(void);
 #define PAGE 0x8000u
 
 static bool ready;
-static uint32_t video[EMU_W * EMU_H];   /* ABGR, as mGBA draws it (emu_picture.c) */
+static const uint16_t *drawn;           /* the core's own picture, in its pixels (cw.h's cw_bgr555) */
+static uint32_t video[EMU_W * EMU_H];   /* the same as ABGR, as mGBA draws it (emu_picture.c), made where it is asked for */
+static bool video_made;
 static uint32_t pictures;
 static int out_rate = 48000;
 static unsigned cur_keys;
@@ -113,6 +115,21 @@ static void ram_code_check(uint32_t a) {
 	if (mark && (mark[0] | mark[1])) ram_code_written = true;
 }
 
+/* The bytes at `a` where they lie in a row in memory, *n of them cut to
+ * those that do: a page of the ROM, or a RAM to its end. NULL elsewhere. */
+static const uint8_t *row_at(uint32_t a, uint32_t *n) {
+	uint32_t left;
+	const uint8_t *p;
+	if (is_rom(a)) {
+		p = memory_map_read[a >> 15] + (a & (PAGE - 1));
+		left = PAGE - (a & (PAGE - 1));
+	} else if ((p = ram_at(a))) {
+		left = (a >> 24) == 0x02 ? 0x40000u - (a & 0x3FFFFu) : (a >> 24) == 0x03 ? 0x8000u - (a & 0x7FFFu) : (uint32_t)(vram + sizeof vram - p);
+	} else return NULL;
+	if (*n > left) *n = left;
+	return p;
+}
+
 static uint8_t raw_read8(uint32_t a) {
 	/* BG0..3 scroll is write-only on the bus. Like mGBA's raw reads,
 	 * let the renderer see the offsets the core actually used. */
@@ -159,6 +176,29 @@ static void raw_write8(uint32_t a, uint8_t v) {
 		return;
 	}
 	write_memory8(a, v);
+}
+
+/* ... `len` bytes the same way, a row at a time: byte by byte, the installs
+ * took two of a PSP's seconds at every start */
+static void raw_write(uint32_t a, const uint8_t *p, uint32_t len) {
+	while (len) {
+		uint32_t n = len;
+		const uint8_t *row = row_at(a, &n);
+		if (!row) {
+			n = 1;
+			raw_write8(a, *p);
+		} else if (!is_rom(a)) {
+			memcpy(ram_at(a), p, n);
+			for (uint32_t i = 0; i < n; i += 2) ram_code_check(a + i);
+			ram_code_check(a + n - 1);
+		} else if (memcmp(row, p, n)) {
+			uint8_t *to = rom_write_at(a);
+			if (to) memcpy(to, p, n);
+		}
+		a += n;
+		p += n;
+		len -= n;
+	}
 }
 
 /* ---- sound: gpSP's samples through a resampler into the ring, as emu.c's
@@ -216,17 +256,28 @@ void emu_audio_drop_from(void *core) { (void)core; }
 int emu_audio_out_rate(void) { return out_rate; }
 
 /* ---- libretro's calls ---- */
+/* (the picture stays the core's, which draws over it in its next frame) */
 static void cb_video(const void *data, unsigned w, unsigned h, size_t pitch) {
-	if (!data || w < EMU_W || h < EMU_H) return;
-	for (int y = 0; y < EMU_H; ++y) {
-		const uint16_t *row = (const uint16_t *)((const uint8_t *)data + (size_t)y * pitch);
-		uint32_t *out = video + y * EMU_W;
-		for (int x = 0; x < EMU_W; ++x) {
-			uint16_t p = row[x];   /* RGB565 */
-			uint32_t r = (uint32_t)(p >> 11) << 3, g = (uint32_t)(p >> 5 & 63) << 2, b = (uint32_t)(p & 31) << 3;
-			out[x] = 0xFF000000u | (b | b >> 5) << 16 | (g | g >> 6) << 8 | (r | r >> 5);
-		}
-	}
+	if (!data || w != EMU_W || h != EMU_H || pitch != EMU_W * sizeof *drawn) return;
+	drawn = data;
+	video_made = false;
+	++pictures;
+}
+
+/* a colour's five bits a channel, each to eight */
+static inline uint32_t spread(uint32_t r, uint32_t g, uint32_t b) {
+	uint32_t c = r | g << 8 | b << 16;
+	return 0xFF000000u | c << 3 | (c >> 2 & 0x070707u);
+}
+
+/* The core's picture as ABGR. Its pixels are the GBA's own (cw_bgr555) or
+ * RGB565. */
+static void video_make(void) {
+	video_made = true;
+	if (!drawn) return;
+	const uint16_t *from = drawn;
+	if (cw_bgr555) for (int i = 0; i < EMU_W * EMU_H; ++i) video[i] = spread(from[i] & 31u, from[i] >> 5 & 31u, from[i] >> 10 & 31u);
+	else for (int i = 0; i < EMU_W * EMU_H; ++i) video[i] = spread(from[i] >> 11, from[i] >> 6 & 31u, from[i] & 31u);
 }
 
 static void cb_poll(void) {}
@@ -258,10 +309,12 @@ static bool cb_environment(unsigned cmd, void *data) {
 	case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT: return *(const enum retro_pixel_format *)data == RETRO_PIXEL_FORMAT_RGB565;
 	case RETRO_ENVIRONMENT_GET_VARIABLE: {
 		/* (gpSP's own BIOS, the game booted as the player's cart starts it, the
-		 * dynarec on, every frame drawn) */
+		 * dynarec on, every frame drawn but those cw_unshown names, the sound at
+		 * the GBA's own 32768 samples a second, as mGBA has it) */
 		struct retro_variable *v = data;
 		v->value = !strcmp(v->key, "gpsp_bios") ? "builtin" : !strcmp(v->key, "gpsp_boot_mode") ? "game" :
-			!strcmp(v->key, "gpsp_drc") ? "enabled" : !strcmp(v->key, "gpsp_frameskip") ? "disabled" : NULL;
+			!strcmp(v->key, "gpsp_drc") ? "enabled" : !strcmp(v->key, "gpsp_frameskip") ? "disabled" :
+			!strcmp(v->key, "gpsp_sound_rate") ? "32768" : NULL;
 		return v->value != NULL;
 	}
 	case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool *)data = false; return true;
@@ -356,6 +409,8 @@ const uint8_t *emu_memory(uint32_t a, uint32_t len) {
 	/* A Glitch layer reads the displayed tiles in place, as on mGBA. */
 	uint32_t off = a - 0x06000000u;
 	if (ready && off < sizeof vram && len <= sizeof vram - off) return vram + off;
+	/* (the ROM's too, where all of it is in one page) */
+	if (ready && is_rom(a) && len <= PAGE - (a & (PAGE - 1))) return memory_map_read[a >> 15] + (a & (PAGE - 1));
 	return NULL;
 }
 bool emu_drawing;
@@ -405,6 +460,9 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 	else if (ram_code_written) flush_translation_cache_ram();
 	rom_written = ram_code_written = false;
 	cur_keys = keys;
+	/* (a frame the loop plays to catch up, one of fast forward's batch or
+	 * under a menu of ours: played whole, no picture drawn, as emu.c's) */
+	cw_unshown = (P.skip_present && !P.blend) || (how & EMU_FRAME_UNSHOWN);
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	retro_run();
 	uint64_t dt = SDL_GetPerformanceCounter() - t0;
@@ -413,17 +471,40 @@ void emu_frame_as(uint32_t keys, unsigned how) {
 	timed_ticks += dt;
 	++timed_frames;
 	pull_audio();
-	++pictures;
 }
 
-const uint32_t *emu_video(void) { return video; }
+const uint32_t *emu_video(void) {
+	if (!video_made) video_make();
+	return video;
+}
+const uint16_t *emu_video_own(void) { return cw_bgr555 ? drawn : NULL; }
 uint32_t emu_pictures(void) { return pictures; }
 
 uint8_t emu_read8(uint32_t a) { return ready ? raw_read8(a) : 0; }
-uint16_t emu_read16(uint32_t a) { return (uint16_t)(emu_read8(a) | emu_read8(a + 1) << 8); }
-uint32_t emu_read32(uint32_t a) { return (uint32_t)emu_read16(a) | (uint32_t)emu_read16(a + 2) << 16; }
+uint16_t emu_read16(uint32_t a) {
+	uint32_t n = 2;
+	const uint8_t *p = ready ? row_at(a, &n) : NULL;
+	return p && n == 2 ? (uint16_t)(p[0] | p[1] << 8) : (uint16_t)(emu_read8(a) | emu_read8(a + 1) << 8);
+}
+uint32_t emu_read32(uint32_t a) {
+	uint32_t n = 4;
+	const uint8_t *p = ready ? row_at(a, &n) : NULL;
+	return p && n == 4 ? p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24 :
+		(uint32_t)emu_read16(a) | (uint32_t)emu_read16(a + 2) << 16;
+}
 void emu_read_bytes(uint32_t a, uint8_t *out, uint32_t len) {
-	for (uint32_t i = 0; i < len; ++i) out[i] = emu_read8(a + i);
+	while (len) {
+		uint32_t n = len;
+		const uint8_t *row = ready ? row_at(a, &n) : NULL;
+		if (row) memcpy(out, row, n);
+		else {
+			n = 1;
+			*out = emu_read8(a);
+		}
+		a += n;
+		out += n;
+		len -= n;
+	}
 }
 
 void emu_write8(uint32_t a, uint8_t v) {
@@ -443,7 +524,7 @@ void emu_write32(uint32_t a, uint32_t v) {
 	/* (the I/O as one word, as the game writes it: a byte at a time would
 	 * act on each half) */
 	if (ready && (a >> 24) == 0x04) { write_memory32(a, v); return; }
-	for (int i = 0; ready && i < 4; ++i) raw_write8(a + (uint32_t)i, b[i]);
+	if (ready) raw_write(a, b, sizeof b);
 }
 
 uint8_t emu_rom_byte(uint32_t a) { return ready && is_rom(a) ? raw_read8(a) : 0; }
@@ -473,7 +554,7 @@ void emu_write_audio(uint32_t a, const void *data, const void *shared, size_t le
 	free_space_write(a, (uint32_t)len);
 	rom_undo_note(a, (uint32_t)len);
 	if (shared) xlog_write(a, shared, len);
-	for (size_t i = 0; ready && i < len; ++i) raw_write8(a + (uint32_t)i, p[i]);
+	if (ready) raw_write(a, p, (uint32_t)len);
 }
 
 /* (the pages the engine copied to write, a line of frame_log's: the ROM's

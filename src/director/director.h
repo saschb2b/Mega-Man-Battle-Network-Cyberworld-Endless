@@ -52,9 +52,13 @@ int director_route_portal(void);
  * over it (the drawing reads them: draws change nothing). */
 int director_town_hour(void);
 int director_town_tint(bool *box);
-/* Lan's footprints in December, on the exposed pavement. */
-void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags);
-void director_house_tv(uint32_t *px);
+/* What is drawn into the core's own picture asks for it (emu_picture_pixels)
+ * once it has something to draw: a PSP shows a picture nobody asked for as
+ * gpSP made it. Lan's footprints in December, on the exposed pavement (into
+ * `px` in rows of `stride`, voxel mode's map; NULL the picture); and his
+ * house's TV. */
+void director_snow_steps(uint32_t *px, int stride);
+void director_house_tv(void);
 /* The ways lit at home (Lan's HP's portals, docs/world/home/): each one's area,
  * its guardian (0 none: a trip back), and whether it goes back to an area
  * won; at most `most`, how many. */
@@ -153,8 +157,8 @@ bool director_radio_at(void);
 bool director_radio_action(bool cut, bool listen);
 void director_draw_radio(void);
 void director_draw_echo(void);
-void director_echo_frame(uint32_t *pixels);
-void director_radio_frame(uint32_t *pixels);
+void director_echo_frame(void);
+void director_radio_frame(void);
 /* The Battle Lab's builder (lab.h; docs/game/battle-lab.md): whether its
  * screen is up over the held game, its keys a frame, its picture, and the
  * watch after each frame of the game that brings it back as its battle
@@ -231,12 +235,12 @@ int director_pack_now(uint16_t *entry, uint8_t *count, int most);
  * battle object's in a battle */
 void director_megaman_hp(int *hp, int *max);
 /* A liberation's board (docs/game/liberation/): its dark panels recoloured
- * in the core's frame `px` (240 x 160, the core's own pixels), and its
- * phase, par, banner and command menu over the picture. */
-void director_tint_board(uint32_t *px);
-/* The Glitch layer's tears and its copy over the core's frame `px`
- * (glitch.c, docs/game/glitch-layer.md). Reads the update's state. */
-void director_glitch_frame(uint32_t *px);
+ * in the core's picture, and its phase, par, banner and command menu over
+ * it. */
+void director_tint_board(void);
+/* The Glitch layer's tears and its copy over the core's picture (glitch.c,
+ * docs/game/glitch-layer.md). Reads the update's state. */
+void director_glitch_frame(void);
 void director_draw_board(void);
 /* ... and where its corner starts, the Order Points at the picture's top
  * right: the picture's right edge where no board is up */

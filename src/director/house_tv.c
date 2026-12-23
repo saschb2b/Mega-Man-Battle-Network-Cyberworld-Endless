@@ -170,8 +170,9 @@ void house_tv_see(void) {
 	visible = left > -WIDTH && left < EMU_W && top > -HEIGHT && top - (WIDTH / 2 - 1) < EMU_H;
 }
 
-void director_house_tv(uint32_t *px) {
+void director_house_tv(void) {
 	if (!visible) return;
+	uint32_t *px = emu_picture_pixels();
 	for (int x = 0; x < WIDTH; ++x) {
 		int u = left + x;
 		if (u < 0 || u >= EMU_W) continue;

@@ -1,11 +1,14 @@
 diff --git a/Makefile b/Makefile
-index f5e3bf2..61b85ce 100644
+index f5e3bf2..ce2efe9 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -247,6 +247,9 @@ else ifeq ($(platform), psp1)
+@@ -247,6 +247,12 @@ else ifeq ($(platform), psp1)
  	STATIC_LINKING = 1
  	HAVE_DYNAREC = 1
  	CPU_ARCH := mips
++# (Cyberworld Endless: a pixel as the GBA and the PSP's own GPU have it, red
++# in the low bits, so the picture is a texture as it is, cw.h)
++	CFLAGS += -DUSE_XBGR1555_FORMAT
 +# (Cyberworld Endless: the translator for its size, 240 KB less of the PSP's
 +# memory; what it writes, the code that runs all the time, is the same)
 +cpu_threaded.o ./cpu_threaded.o: OPTIMIZE := -Os -DNDEBUG
@@ -72,10 +75,10 @@ index 923d962..624c23e 100644
      block_data_position++;
 diff --git a/cw.c b/cw.c
 new file mode 100644
-index 0000000..b5d4eb6
+index 0000000..bcbdbb3
 --- /dev/null
 +++ b/cw.c
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,39 @@
 +/* cw.h: Cyberworld Endless's additions to gpSP (GPL-2.0 as gpSP) */
 +#include "common.h"
 +#include "cw.h"
@@ -83,6 +86,12 @@ index 0000000..b5d4eb6
 +bool cw_mode;
 +uint8_t *cw_rom_pages[CW_PAGES];
 +bool (*cw_hooked)(uint32_t pc);
++bool cw_unshown;
++#ifdef USE_XBGR1555_FORMAT
++const bool cw_bgr555 = true;
++#else
++const bool cw_bgr555 = false;
++#endif
 +
 +void cw_rom_page_set(uint32_t index, uint8_t *page)
 +{
@@ -111,10 +120,10 @@ index 0000000..b5d4eb6
 +}
 diff --git a/cw.h b/cw.h
 new file mode 100644
-index 0000000..67904f4
+index 0000000..88b3311
 --- /dev/null
 +++ b/cw.h
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,38 @@
 +/* Cyberworld Endless's additions to gpSP (the game's docker/gpsp-cyberworld.patch,
 + * GPL-2.0 as gpSP), included by gpSP and by the game alike: the ROM taken
 + * from the game's own pages, and hooks the translator calls out to at
@@ -138,6 +147,13 @@ index 0000000..67904f4
 + * hooks changed, between frames */
 +void cw_flush(void);
 +
++/* A frame that is not to be drawn, set before retro_run and left as it is:
++ * the game runs the same, the picture stays the one before */
++extern bool cw_unshown;
++/* The picture's pixels are the GBA's own, five bits a channel with red in
++ * the low ones (USE_XBGR1555_FORMAT), else RGB565 */
++extern const bool cw_bgr555;
++
 +/* Hooks: whether the instruction at pc is hooked (asked as a block is
 + * translated), and the call the translated code makes before it runs:
 + * 0 to run the instruction, else the address to go on at, bit 0 set for
@@ -147,7 +163,7 @@ index 0000000..67904f4
 +
 +#endif
 diff --git a/gba_memory.c b/gba_memory.c
-index 1e304ee..2ba1157 100644
+index 1e304ee..d9ca890 100644
 --- a/gba_memory.c
 +++ b/gba_memory.c
 @@ -18,6 +18,7 @@
@@ -176,6 +192,17 @@ index 1e304ee..2ba1157 100644
    gamepak_file_large = filestream_open(name, RETRO_VFS_FILE_ACCESS_READ,
                                         RETRO_VFS_FILE_ACCESS_HINT_NONE);
    if(gamepak_file_large)
+@@ -3184,7 +3196,9 @@ u32 load_gamepak(const struct retro_game_info* info, const char *name,
+ 
+    load_game_config_over(game_code);
+ 
+-   if (backup_type_reset == BACKUP_UNKN)
++   /* (Cyberworld Endless: BN6 names its save memory past the first megabyte,
++    * so the search found none, in half a second of a PSP's start) */
++   if (backup_type_reset == BACKUP_UNKN && !cw_mode)
+    {
+       u32 scan_size = gamepak_size < (1024*1024) ? gamepak_size : (1024*1024);
+       detect_backup_subcircuit(gamepak_buffers[0], scan_size);
 diff --git a/gba_over.h b/gba_over.h
 index fd77e08..4815664 100644
 --- a/gba_over.h
@@ -213,7 +240,7 @@ index 625f46e..baf8b6b 100644
  
  /* RFU Multiplayer config, do not mess around too much with it */
 diff --git a/libretro/libretro.c b/libretro/libretro.c
-index ed2a7d2..ec1bda5 100644
+index ed2a7d2..1250bb7 100644
 --- a/libretro/libretro.c
 +++ b/libretro/libretro.c
 @@ -13,7 +13,7 @@
@@ -266,6 +293,16 @@ index ed2a7d2..ec1bda5 100644
     {
        error_msg("Not enough memory to allocate the ROM buffer.");
        return false;
+@@ -1435,6 +1432,9 @@ void retro_run(void)
+       }
+    }
+ 
++   if (cw_unshown)
++      skip_next_frame = 1;
++
+    /* If frameskip settings have changed, update
+     * frontend audio latency */
+    if (update_audio_latency)
 diff --git a/mips/mips_emit.h b/mips/mips_emit.h
 index 61e02da..043bf29 100644
 --- a/mips/mips_emit.h

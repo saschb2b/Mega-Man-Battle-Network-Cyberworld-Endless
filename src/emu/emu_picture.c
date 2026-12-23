@@ -43,10 +43,25 @@ void emu_picture_tint_world(uint32_t *px, int n) {
 	for (int i = 0; hour && i < n; ++i) px[i] = tinted(px[i] | 0x18000000u, hour, false) | 0xFF000000u;
 }
 
-/* (a pixel of row `y` at the hour and box of the picture being made) */
-static int shade_hour;
-static bool shade_box;
-static uint32_t shade(uint32_t c, int y) { return tinted(c, shade_hour, shade_box && y >= TINT_BOX_TOP); }
+/* The picture being drawn: its hour and box, the core's rows it shows (the
+ * PET's menu of ours leaves its band's alone, pet_menu.h), and its pixels
+ * once one was to be drawn into them */
+static struct {
+	int hour, rows;
+	bool box;
+	uint32_t *px;
+} pic;
+static uint32_t shade(uint32_t c, int y) { return tinted(c, pic.hour, pic.box && y >= TINT_BOX_TOP); }
+
+uint32_t *emu_picture_pixels(void) {
+	if (pic.px) return pic.px;
+	const uint32_t *v = emu_video();
+	pic.px = platform_pixels();
+	/* (no hour to show, the net's every frame: the frame copied whole, not a pixel at a time asking the hour) */
+	if (!pic.hour) memcpy(pic.px, v, (size_t)pic.rows * EMU_W * sizeof *v);
+	else for (int i = 0; i < EMU_W * pic.rows; ++i) pic.px[i] = shade(v[i], i / EMU_W);
+	return pic.px;
+}
 
 static SDL_Texture *tex, *front;
 /* on the 3DS in the canvas's order, so the copy onto it converts
@@ -57,6 +72,12 @@ static SDL_Texture *tex, *front;
 static bool as_canvas;   /* the kept frame is in that order already */
 #else
 #define PICTURE_FORMAT SDL_PIXELFORMAT_ABGR8888
+#endif
+/* on a PSP gpSP's own, which SDL makes there of every texture with an alpha */
+#ifdef __PSP__
+#define TEXTURE_FORMAT SDL_PIXELFORMAT_ABGR1555
+#else
+#define TEXTURE_FORMAT PICTURE_FORMAT
 #endif
 
 void emu_picture_prepare(void) {
@@ -111,57 +132,106 @@ static void to_3ds_argb(const uint32_t *src, const uint32_t *tags, const uint8_t
 }
 #endif
 
+#ifdef __PSP__
+/* The picture into its texture, each pixel opaque: SDL's renderer draws
+ * none with an alpha of 0. gpSP's own where nothing was drawn into it, two
+ * at a time; with the hour as `tinted` has it (gpSP names no layers, so a
+ * chat box's rows are left alone); else the 32 bit picture's top fives. */
+#define OPAQUE 0x8000u
+static void own_row(uint16_t *out, const uint16_t *own) {
+	uint32_t *to = __builtin_assume_aligned(out, 4);
+	const uint32_t *from = __builtin_assume_aligned(own, 4);
+	for (int x = 0; x < EMU_W / 2; x += 4) {
+		uint32_t a = from[x], b = from[x + 1], c = from[x + 2], d = from[x + 3];
+		to[x] = a | OPAQUE << 16 | OPAQUE;
+		to[x + 1] = b | OPAQUE << 16 | OPAQUE;
+		to[x + 2] = c | OPAQUE << 16 | OPAQUE;
+		to[x + 3] = d | OPAQUE << 16 | OPAQUE;
+	}
+}
+
+static void hour_of(uint16_t by[3][32]) {
+	for (uint32_t i = 0; i < 32; ++i) {
+		uint32_t c = tinted((i << 3 | i >> 2) * 0x10101u, pic.hour, false);
+		by[0][i] = (uint16_t)(OPAQUE | (c >> 3 & 0x1F));
+		by[1][i] = (uint16_t)(c >> 6 & 0x3E0);
+		by[2][i] = (uint16_t)(c >> 9 & 0x7C00);
+	}
+}
+
+static void to_psp(void) {
+	const uint16_t *own = pic.px ? NULL : emu_video_own();
+	const uint32_t *px = own ? NULL : emu_picture_pixels();
+	uint16_t by[3][32];
+	void *at;
+	int pitch;
+	if (SDL_LockTexture(tex, NULL, &at, &pitch)) return;
+	if (own && pic.hour) hour_of(by);
+	for (int y = 0; y < EMU_H; ++y) {
+		uint16_t *out = (uint16_t *)((uint8_t *)at + y * pitch);
+		if (!own) for (int x = 0; x < EMU_W; ++x, ++px) out[x] = (uint16_t)(OPAQUE | (*px >> 3 & 0x1F) | (*px >> 6 & 0x3E0) | (*px >> 9 & 0x7C00));
+		else if (!pic.hour || (pic.box && y >= TINT_BOX_TOP)) own_row(out, own + y * EMU_W);
+		else for (int x = 0; x < EMU_W; ++x) {
+			unsigned c = own[y * EMU_W + x];
+			out[x] = by[0][c & 31] | by[1][c >> 5 & 31] | by[2][c >> 10 & 31];
+		}
+	}
+	SDL_UnlockTexture(tex);
+}
+#endif
+
 void emu_picture_draw(int x, int y) {
 	if (!tex) {
-		tex = SDL_CreateTexture(P.renderer, PICTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, EMU_W, EMU_H);
+		tex = SDL_CreateTexture(P.renderer, TEXTURE_FORMAT, SDL_TEXTUREACCESS_STREAMING, EMU_W, EMU_H);
 		SDL_SetTextureScaleMode(tex, SDL_ScaleModeNearest);
 		SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
 	}
-	/* mGBA keeps layer flags in the top byte; GL renderers read it as alpha */
-	uint32_t *px = platform_pixels();
-	const uint32_t *v = emu_video();
-	bool box = false;
-	int hour = online_visit_away() ? 0 : director_town_tint(&box);
-	/* (no hour to show, the net's every frame: the frame copied whole, not a pixel at a time asking the hour) */
+	const bool away = online_visit_away();
 	uint64_t tint_t = frame_part_begin();
 	/* (the PET's menu of ours over the frame: its band's rows alone are the frame's, the rest the menu's to fill,
 	 * pet_menu.h; nothing else edits the picture then, the board's, the way's and a Glitch layer's all on the map alone) */
-	int rows = !online_visit_away() && pet_menu_covers() ? PET_MENU_BAND : EMU_H;
-	shade_hour = hour;
-	shade_box = box;
-	if (!hour) memcpy(px, v, (size_t)rows * EMU_W * sizeof *px);
-	else for (int i = 0; i < EMU_W * rows; ++i) px[i] = shade(v[i], i / EMU_W);
-	if (rows < EMU_H) pet_menu_under(v, hour ? shade : NULL);
-	else if (!online_visit_away()) {
-		director_house_tv(px);
-		director_snow_steps(px, EMU_W, v);
-		director_echo_frame(px);
+	pic.px = NULL;
+	pic.box = false;
+	pic.hour = away ? 0 : director_town_tint(&pic.box);
+	pic.rows = !away && pet_menu_covers() ? PET_MENU_BAND : EMU_H;
+	if (pic.rows < EMU_H) pet_menu_under(emu_video(), pic.hour ? shade : NULL);
+	else if (!away) {
+		director_house_tv();
+		director_snow_steps(NULL, EMU_W);
+		director_echo_frame();
 	}
+#ifndef __PSP__   /* (every other machine shows these pixels: their copy counts here) */
+	emu_picture_pixels();
+#endif
 	frame_part_end("picture: tint", tint_t);
 	/* (a liberation's dark panels, docs/game/liberation/) */
-	PART("picture: board", director_tint_board(px));
+	PART("picture: board", director_tint_board());
 	/* (a Glitch layer's, docs/game/glitch-layer.md) */
-	PART("picture: glitch", director_glitch_frame(px));
-	PART("picture: radio", director_radio_frame(px));
+	PART("picture: glitch", director_glitch_frame());
+	PART("picture: radio", director_radio_frame());
 	/* (the PET's start menu of ours, BN6's own menu laid out again, docs/game/pet-menu.md; not in the Net Square, whose PET is BN6's) */
-	if (!online_visit_away()) PART("picture: pet menu", pet_menu_frame(px));
+	if (!away) PART("picture: pet menu", pet_menu_frame());
 	/* (each picture the core made blended once, as a frontend blends each
 	 * frame it is given; the game paused, the last one's frame again) */
 	static uint32_t seen;
 	uint32_t made = emu_pictures();
-	PART("picture: lcd", lcd_frame(px, EMU_W * EMU_H, made != seen));
+	if (lcd_frame_on()) PART("picture: lcd", lcd_frame(emu_picture_pixels(), EMU_W * EMU_H, made != seen));
 	seen = made;
+	SDL_Rect dst = { x, y, EMU_W, EMU_H };
+#ifdef __PSP__
+	/* (the canvas alone, no 3D buffers of the picture's) */
+	PART("picture: onto the canvas", to_psp(); SDL_RenderCopy(P.renderer, tex, NULL, &dst));
+#else
+	/* (mGBA keeps layer flags in the top byte; GL renderers read it as alpha) */
+	uint32_t *px = emu_picture_pixels();
 #ifdef __3DS__
 	uint32_t *out = x == 0 && y == 0 ? present3ds_canvas() : NULL;
 	PART("picture: 3d", stereo_scene_frame(px));
 	bool battle_3d = stereo_scene_battle();
-	if (battle_3d) stereo_scene_battle_floor(px, v);
-	to_3ds_argb(px, v, stereo_scene_sprites(), stereo_scene_sky(), battle_3d, out ? out : px);
+	if (battle_3d) stereo_scene_battle_floor(px, emu_video());
+	to_3ds_argb(px, emu_video(), stereo_scene_sprites(), stereo_scene_sky(), battle_3d, out ? out : px);
 	as_canvas = !out;
 	if (out) return;
-#elif defined(__PSP__)
-	/* The PSP displays the canvas alone. Drop the unused 3D buffers. */
-	for (int i = 0; i < EMU_W * EMU_H; ++i) px[i] |= 0xFF000000u;
 #else
 	static uint8_t hud[EMU_W * EMU_H];
 	bool voxel = voxel_scene_frame(px, hud);
@@ -169,8 +239,8 @@ void emu_picture_draw(int x, int y) {
 	/* (the 3DS's 3D depth, stereo_scene.h: the frame's rows in depth at its present) */
 	PART("picture: 3d", stereo_scene_frame(px));
 #endif
-	SDL_Rect dst = { x, y, EMU_W, EMU_H };
 	PART("picture: onto the canvas", SDL_UpdateTexture(tex, NULL, px, EMU_W * 4); SDL_RenderCopy(P.renderer, tex, NULL, &dst));
+#endif
 }
 
 /* (a kept pixel of the frame as the canvas takes it, opaque: a standing
@@ -178,6 +248,8 @@ void emu_picture_draw(int x, int y) {
 static uint32_t front_pixel(uint32_t c) {
 #ifdef __3DS__
 	if (!as_canvas) c = (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
+	return c | 0xFF000000u;
+#elif defined(__PSP__)
 	return c | 0xFF000000u;
 #else
 	return c;
@@ -195,7 +267,7 @@ void emu_picture_front(int x, int y, const SDL_Rect *box, const uint8_t *mask) {
 		SDL_SetTextureScaleMode(front, SDL_ScaleModeNearest);
 		SDL_SetTextureBlendMode(front, SDL_BLENDMODE_BLEND);
 	}
-	const uint32_t *px = platform_pixels();
+	const uint32_t *px = emu_picture_pixels();
 	for (int j = 0; j < b.h; ++j)
 		for (int i = 0; i < b.w; ++i) {
 			int at = (b.y + j) * EMU_W + b.x + i;

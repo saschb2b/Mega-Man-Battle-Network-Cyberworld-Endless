@@ -222,8 +222,8 @@ static bool linked(void) {
 
 static bool transfer(void) { return F.call == CALL_SEND || F.call == CALL_RETURN; }
 
-void director_echo_frame(uint32_t *pixels) {
-	ambush_picture(pixels);
+void director_echo_frame(void) {
+	ambush_picture();
 	bool stolen = bass_voice(), copy = stolen || echo_copied_face();
 	if (!F.ready && !copy) return;
 	if (D.town || D.warping || D.area_card || director_cover() != COVER_CHAT) return;
@@ -231,13 +231,13 @@ void director_echo_frame(uint32_t *pixels) {
 		int strength = F.age < 12 ? F.age * 20 : 256;
 		if (F.voice == ECHO_LIVE || transfer()) strength = 256;
 		if (severed()) strength = remaining();
-		echo_rift(pixels, F.px, F.x, F.pulse, strength, transfer(), 96);
+		echo_rift(emu_picture_pixels(), F.px, F.x, F.pulse, strength, transfer(), 96);
 	}
 	if (!copy) return;
 	/* The frame opens from the middle. Wait for the one-pixel margin
 	 * above and below the face, so no colour lands on the map. */
 	enum { X = 5, Y = 104, W = 40, H = 48 };
-	uint32_t *face = pixels + Y * EMU_W + X;
+	uint32_t *face = emu_picture_pixels() + Y * EMU_W + X;
 	uint32_t paper = face[-EMU_W];
 	if (paper != face[H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W]) return;
 	bool dark = stolen || ambush_corrupt();

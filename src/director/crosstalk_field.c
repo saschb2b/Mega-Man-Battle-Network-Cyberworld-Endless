@@ -210,11 +210,12 @@ static uint32_t surface(int x, int dy, const uint32_t *sky_row, int u_off, bool 
 	return span && abs(v) < 29 ? bridge(u, v, back) : back;
 }
 
-void director_radio_frame(uint32_t *pixels) {
+void director_radio_frame(void) {
 	if (!scene.visible || !CT.here) return;
 	int cover = director_cover();
 	if (cover != COVER_NONE && cover != COVER_CHAT && cover != COVER_CARD) return;
 	sky_cache_update();
+	uint32_t *pixels = emu_picture_pixels();
 	int u_off = -(scene.tick >> 1), v_off = scene.tick >> 2;
 	for (int y = 0; y < EMU_H; ++y) {
 		const uint32_t *sky_row = scene.sky_tile[(y + v_off) & 63];

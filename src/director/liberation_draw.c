@@ -222,9 +222,10 @@ static uint32_t mix(uint32_t a, uint32_t b, int w) {
  * over the frame's pixels about him: a sprite's told by its colours (the
  * sprites' that no background has), the floor under a block its first
  * floor pixel's */
-static void rise_mosaic(uint32_t *px) {
+static void rise_mosaic(void) {
 	int u = LB.rise_unit, m = LB.rise_mosaic + 1, w = 16 - LB.rise_mosaic;
 	if (!S.on || u < 0 || LB.rise_mosaic <= 0) return;
+	uint32_t *px = emu_picture_pixels();
 	int sx = LB.ux[u] + LB.uy[u] - S.cam_u + CAM_X, sy = (LB.uy[u] - LB.ux[u]) / 2 - S.cam_v + CAM_Y;
 	int x0 = sx - 32 < 0 ? 0 : (sx - 32) / m * m, y0 = sy - 56 < 0 ? 0 : (sy - 56) / m * m;
 	for (int by = y0; by < sy + 16 && by < EMU_H; by += m)
@@ -240,10 +241,11 @@ static void rise_mosaic(uint32_t *px) {
 		}
 }
 
-void director_tint_board(uint32_t *px) {
-	rise_mosaic(px);
+void director_tint_board(void) {
+	rise_mosaic();
 	shown_dark = shown_faced = 0;
 	if (!S.on || S.look) return;
+	uint32_t *px = emu_picture_pixels();
 	for (int y = 0; y < (S.box ? BOX_TOP : EMU_H); ++y)
 		for (int x = 0; x < EMU_W; ++x) {
 			uint32_t c = px[y * EMU_W + x];
