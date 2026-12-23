@@ -107,10 +107,10 @@ from the title. A headless start is told none of them, so that no
 
 | Switch | What it does |
 | --- | --- |
-| `story=N` | Rehearses scene N as the run begins, and leaves the profile as it was. The numbers are `enum CampScene`'s in `src/director/camp.h`: 1 the opening, 6 the short net's end, 10 to 14 the friends', 15 the other MegaMan's first evening, 16 Lan at his window, 17 the man at the spot |
+| `story=N` | Rehearses scene N as the run begins, and leaves the profile as it was. The numbers are `enum CampScene`'s in `src/core/story.h`: 1 the opening, 6 the short net's end, 10 to 14 the friends', 15 the other MegaMan's first evening, 16 Lan at his window, 17 the man at the spot, 18 what Dad told a helper, 19 the picture book, 20 what comes up |
 | `story=99` | Tells a headless run the story as the title's gets it |
 | `storytold=BITS` | ... with these scenes behind it, a bit each by the same numbers |
-| `storynoted=BITS` | ... and these smaller things, a bit each by `enum CampNote`: 1 the gift on layer 1 taken, 2 patched up down there, 4 Lan has thanked his dad, 8 the Archiver has said that he sent nothing, 10 the other MegaMan was found in a battle with a Navi |
+| `storynoted=BITS` | ... and these smaller things, a bit each by `enum CampNote`: 1 the gift on layer 1 taken, 2 patched up down there, 4 Lan has thanked his dad, 8 the Archiver has said that he sent nothing, 10 the other MegaMan was found in a battle with a Navi, 20 and 40 [the two calls on a layer](../game/unknown.md#on-the-way-down), 80 Dad has told Lan what he knows of them, 100 whose page it is that growls in the Nest |
 | `otherhome=1` or `2` | Puts [the other MegaMan](../game/both-of-them.md) at the lab: 1 MegaMan had sent him HP, 2 he hadn't. Lan's HP then has the two of them at the gate, or his calls once `storytold=` has scene 15 (`8000`) |
 
 The light in a rehearsed scene is the run's: `--run-depth 6` with

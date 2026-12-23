@@ -54,6 +54,7 @@ const char *other_rings(void) {
 }
 
 void other_rang(void) {
+	camp_story_visit();
 	if (profile.other_calls < UINT8_MAX) ++profile.other_calls;
 	profile.other_rang = this_run();
 	profile_save();

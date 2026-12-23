@@ -416,6 +416,8 @@ any that creep back (`words` in `tests/lint/smells.txt`).
 | L's briefing: where they are, what is here, the way on; the last stop before an arena | `src/director/briefing_words.c` |
 | Arriving somewhere new, Dad's calls and mail, the act's cards, the short net's end, Chaud after the Secret Area | `src/director/story_words.c` |
 | The base camp: Dr. Hikari and his crew, his calls home, the one down there, and what their screens say | `src/director/camp_words.c` |
+| The other MegaMan and whoever has his words: on a layer; at the exit, the gate and on the phone | `src/director/echo_words.c`, `src/director/other_words.c` |
+| The story's calls between two dives and on the way down, and whose page growls in the Nest | `src/director/call_words.c` |
 | Chaud's duel call and verdict | `src/director/duel_words.c` |
 | MegaMan on the NaviCust: programs off the board, no room, compression, Reg memory | `src/director/board_words.c`, `src/layer/navicust_words.c` (what each program does, which turn, its bugs) |
 | MegaMan on DarkChips: a price paid, a DarkChip run as its base chip | `src/director/dark_words.c` |

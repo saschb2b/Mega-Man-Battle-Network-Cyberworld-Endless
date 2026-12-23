@@ -167,6 +167,11 @@ static const char *someone_calls(void) {
 	return words;
 }
 
+/* They have heard it call, and seen what else is down there: Lan rings his
+ * dad, who had said that he would tell them (docs/game/unknown-caller.md) */
+static const char scared_call[] = "@L Dad! Something down there does MegaMan's voice!|@D? ...And it has a program of mine.|@L You said you'd SAY so!|"
+	"@D~ I didn't want to scare you.|@L ...That's what scares me.";
+
 /* Dad's call about the Endless Net on the first dive ever, where no base
  * camp told of it. A first dive is the short net, its Nest at the bottom
  * (docs/game/progression/structure.md); the endless net's words, a Net that
@@ -233,6 +238,7 @@ const char *town_intro(const char *arrival) {
 	bool someone = town_call == TOWN_CALL_SOMEONE || town_call == TOWN_CALL_WAITS, called = town_call != TOWN_CALL_WAITS;
 	const char *words;
 	if (town_call == TOWN_CALL_DEEPER) words = deeper_call;
+	else if (town_call == TOWN_CALL_SCARED) words = scared_call;
 	else if (someone) words = someone_calls();
 	else if (!profile.seen_intro) words = first_call();
 	else if (profile.nest_clears > 0 && profile.runs % 2) words = profile.short_wins > 0 ? nest_down : nest_seen;

@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "camp.h"
 #include "camp_words.h"
@@ -138,23 +139,51 @@ static void waits(void) {
 	text_draw_scaled(76, 10, number, COPY, TEXT_CENTER, 2);
 }
 
+/* A word on the glass a letter every `each` frames, `t` after its first.
+ * The lines give way to it: with one of them through it an O read as an N. */
+static void lettered(int x, int y, const char *word, int t, int each, SDL_Color c) {
+	char shown[12];
+	int letters = t / each + 1;
+	if (t < 0) return;
+	snprintf(shown, sizeof shown, "%.*s", letters < (int)sizeof shown ? letters : (int)sizeof shown - 1, word);
+	box(x - 2, y - 2, look_title_width(shown) + 4, 11, FIELD);
+	look_title(x, y, shown, c);
+}
+
 /* Something small a long way down, and it's awake. The glass has a name
  * for the two above it, and for this one what any machine has. */
-enum { NOBODY_AFTER = 110, NOBODY_X = 61, NOBODY_Y = 33, NOBODY_CLEAR = 7 };
+enum { NOBODY_AFTER = 110, NOBODY_X = 61, NOBODY_Y = 33, NOBODY_CLEAR = 7, DOWN_THERE = 28 };
+static void unknown(int t) {
+	const char *word = camp_word(READ_UNKNOWN);
+	lettered(NOBODY_X - NOBODY_CLEAR - look_title_width(word), NOBODY_Y - 3, word, t, CAMP_LETTER_FRAMES, SMALL);
+}
+
 static void nobody(void) {
 	int t = camp.wall_t - NOBODY_AFTER;
-	below(camp.wall_t < NOBODY_AFTER ? camp_ease(camp.wall_t, NOBODY_AFTER) * 28 / 256 : 28);
+	below(camp.wall_t < NOBODY_AFTER ? camp_ease(camp.wall_t, NOBODY_AFTER) * DOWN_THERE / 256 : DOWN_THERE);
 	if (t < 0) return;
 	small(NOBODY_X, NOBODY_Y, camp_breath(t));
-	const char *word = camp_word(READ_UNKNOWN);
-	char shown[12];
-	int letters = (camp.wall_t - CAMP_UNKNOWN_FROM) / CAMP_LETTER_FRAMES + 1;
-	if (camp.wall_t < CAMP_UNKNOWN_FROM) return;
-	snprintf(shown, sizeof shown, "%.*s", letters < (int)sizeof shown ? letters : (int)sizeof shown - 1, word);
-	/* (the lines give way to it: with one of them through it an O read as an N) */
-	int x = NOBODY_X - NOBODY_CLEAR - look_title_width(word), y = NOBODY_Y - 3;
-	box(x - 2, y - 2, look_title_width(shown) + 4, 11, FIELD);
-	look_title(x, y, shown, SMALL);
+	unknown(camp.wall_t - CAMP_UNKNOWN_FROM);
+}
+
+/* Who started the backup, asked of the one who keeps the record of it. It
+ * prints what it always prints, and comes to the only name it has. */
+enum { STARTED_KEY = 5, STARTED_FROM = 30, STARTED_BY = 76, STARTED_NAME = 190, STARTED_X = 5, STARTED_Y = 4, STARTED_LINE = 10 };
+static void started(void) {
+	below(DOWN_THERE);
+	small(NOBODY_X, NOBODY_Y, camp_breath(camp.time));
+	lettered(STARTED_X, STARTED_Y, camp_word(READ_STARTED), camp.wall_t - STARTED_FROM, STARTED_KEY, NET);
+	lettered(STARTED_X, STARTED_Y + STARTED_LINE, camp_word(READ_BY), camp.wall_t - STARTED_BY, STARTED_KEY, NET);
+	unknown(camp.wall_t - STARTED_NAME);
+}
+
+/* (whether word `read` has its next letter at that frame) */
+static bool comes(int read, int t, int each) { return t >= 0 && t % each == 0 && (size_t)(t / each) < strlen(camp_word(read)); }
+
+bool camp_started_key(void) {
+	int t = camp.wall_t;
+	return camp.wall == WALL_STARTED && (comes(READ_STARTED, t - STARTED_FROM, STARTED_KEY) || comes(READ_BY, t - STARTED_BY, STARTED_KEY) ||
+		comes(READ_UNKNOWN, t - STARTED_NAME, CAMP_LETTER_FRAMES));
 }
 
 /* ---- MegaMan's signal ---- */
@@ -244,6 +273,53 @@ static void spot(uint32_t *to) {
 }
 _Static_assert(SPOT_X + SPOT_MOST / 16 < W && SPOT_Y + SPOT_MOST / 16 < H, "The spot reaches off the glass");
 
+/* ---- it comes up ---- */
+
+/* The layers go down past it, and it goes up the glass: from right under
+ * the spot, by the long way round it, to the top. It leaves a dot of itself
+ * every few pixels. */
+enum { A_LAYER = 16, RISE_FROM = 34 * A_LAYER, RISE_TO = 12 * A_LAYER };                     /* (CB_DEEP's, in 16ths of a layer) */
+enum { RISE_X = SPOT_X, RISE_LOW = 38, RISE_HIGH = 7, ROUND_BY = 19, ROUND_FROM = 13, LINES_FROM = 56, DOT_EACH = 3 };
+
+static int deep_at(int t) { return camp.deep.from + (camp.deep.to - camp.deep.from) * camp_ease(t, camp.deep.len) / 256; }
+static int layer_of(int deep) { return (deep + A_LAYER / 2) / A_LAYER; }
+int camp_deep_shown(void) { return layer_of(camp.deep.now); }
+bool camp_deep_passes(void) {
+	return camp.wall == WALL_RISES && camp.deep.t && camp.deep.len && layer_of(deep_at(camp.deep.t)) != layer_of(deep_at(camp.deep.t - 1));
+}
+
+/* Where it is on the glass, having come up to `deep` (both in 16ths of a pixel till they are) */
+static void rise_at(int deep, int *x, int *y) {
+	int v = 16 * RISE_LOW + 16 * (RISE_HIGH - RISE_LOW) * (RISE_FROM - deep) / (RISE_FROM - RISE_TO), off = abs(v - 16 * SPOT_Y);
+	*x = RISE_X - (ROUND_BY * camp_ease(16 * ROUND_FROM - off, 16 * ROUND_FROM) + 128) / 256;
+	*y = (v + 8) / 16;
+}
+
+static void rises(void) {
+	int deep = camp.deep.now, x, y;
+	rise_at(deep, &x, &y);
+	for (int n = 1; n < 100; ++n) {
+		int v = y + (n * A_LAYER - deep) * LINE_GAP / A_LAYER;
+		if (v >= 0 && v < H) box(LINES_FROM + inset(n), v, W - 3 - LINES_FROM - 2 * inset(n), 1, NET_IN);
+	}
+	for (int was = RISE_FROM, last_u = -DOT_EACH, last_v = 0; was > deep; --was) {
+		int u, v;
+		rise_at(was, &u, &v);
+		if ((u - last_u) * (u - last_u) + (v - last_v) * (v - last_v) < DOT_EACH * DOT_EACH || (abs(u - x) < DOT_EACH && abs(v - y) < DOT_EACH)) continue;
+		box(last_u = u, last_v = v, 1, 1, EMBER);
+	}
+	/* (near by it is not as small as that) */
+	int lit = 128 + camp_breath(camp.time * 2) / 2;
+	SDL_Color round_it = between(FIELD, EMBER, lit * 5 / 8);
+	box(x - 2, y - 1, 5, 3, round_it);
+	box(x - 1, y - 2, 3, 5, round_it);
+	small(x, y, lit);
+	look_title(STARTED_X, STARTED_Y, camp_word(READ_UNKNOWN), SMALL);
+	char number[12];
+	snprintf(number, sizeof number, "%d", camp_deep_shown());
+	text_draw_scaled(LINES_FROM / 2, 14, number, COPY, TEXT_CENTER, 2);
+}
+
 void camp_paint_field(int w, int h) {
 	box(0, 0, w, h, FIELD);
 	for (int u = 9; u < w; u += 10) box(u, 0, 1, h, GRID);
@@ -261,8 +337,11 @@ void camp_paint(uint32_t *to) {
 	case WALL_MOVES: moves(); break;
 	case WALL_WAITS: waits(); break;
 	case WALL_NOBODY: nobody(); break;
+	case WALL_STARTED: started(); break;
+	case WALL_RISES: rises(); break;
 	case WALL_SIGNAL: case WALL_BACK: case WALL_BOTH: case WALL_SAFE: case WALL_NOW: signals(); break;
 	default: camp_screen_paint(to); break;
 	}
-	spot(to);
+	/* (among the pages it is one of them: camp_album.c) */
+	if (camp.wall != WALL_ALBUM) spot(to);
 }

@@ -1,0 +1,5 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-23T22:00:00Z
+* **New**: game/unknown.md (three evenings at the lab once the other MegaMan has rung: what Dad told a new helper, the picture book, the light that climbs; two calls on an act's last layer, and what Dad, Lan's mother, AsterLand's seller and MegaMan at the Nest say of it).
+* **Update**: game/unknown-caller.md (built up to "It's coming up"; he tells the helper what he wants in plain words and is stopped in the third sentence, which ends at the door), game/base-camp.md (the three evenings, nothing from before the other MegaMan once he lives at the lab), game/both-of-them.md (where the voice calls later), world/home/mom.md (two more things she's asked).
+* **Update**: code/director.md (camp_unknown.c, camp_album.c, layer_story.c, small_light.c), code/core.md (story.c), code/tests.md (unknown_caller.py), voice/rules.md and voice/README.md (where the story's calls are written, @V at the lab), devtools/dev-menu.md and devtools/scenarios.md (scenes 18 to 20, `storynoted` 20 to 100, `storycall` 6, `campdeep`, `momheard`).

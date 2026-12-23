@@ -500,6 +500,7 @@ static bool build_layer(void) {
 	bool first_of_act = run.side_kind == LAYER_NORMAL && layer_in_act(run.depth) == 0;
 	if (first_of_act || run.side_kind != LAYER_NORMAL || biome == BIOME_NEST) begin_area(first_of_act);
 	arrival_words();
+	layer_story_due();
 	memset(D.seen, 0, sizeof D.seen);
 	D.layer_told = false;
 	D.fragment_due = false;

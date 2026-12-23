@@ -247,7 +247,8 @@ last page keeps it until the box has closed.
 > **The voice** · ......
 
 Nobody says who it is, because nobody knows. It uses the words he had there
-and no others.
+and no others. Later it calls [from other layers, too](unknown.md#on-the-way-down),
+with words of somebody else's.
 
 ## What it leaves alone
 
@@ -286,9 +287,10 @@ there.
 
 "...Nobody. I looked," he says on his first evening, and a long way down on
 the wall there's a small light. The two signals above it have a name beside
-them, so the wall gives this one the name it has for such cases: UNKNOWN. [The whole story](unknown-caller.md) goes on
-from there: who that is, what it wants, and what the two of them have to do
-with it.
+them, so the wall gives this one the name it has for such cases: UNKNOWN.
+His first call from the lab opens the next part, [three evenings and what
+calls in between](unknown.md). [The whole story](unknown-caller.md) has who
+that is, what it wants, and what the two of them have to do with it.
 
 Lan sees the lab only in scenes. Walking about in it was left out for now
 ([the owner's answer](unknown-caller.md) of 23 December 2026).

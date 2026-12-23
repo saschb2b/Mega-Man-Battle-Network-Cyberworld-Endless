@@ -303,15 +303,15 @@ typedef struct {
 	uint8_t archive_pad[2];
 	DuelFinish duel_last;
 	AchievementsMore achievements_more;
-	uint32_t story;                    /* the base camp's scenes told, a bit each (camp_story.c) */
+	uint32_t story;                    /* the base camp's scenes told, a bit each (story.h) */
 	uint8_t story_now, story_count;    /* ... the one begun and not over, and the count on its wall */
 	uint8_t other_home, other_calls;   /* the other MegaMan (other_mega.h): how he came home, how often he has rung since, */
 	uint16_t other_rang, other_dark, other_left, other_sent;   /* ... last in which run; whether MegaMan fell to him; MegaMan's HP as he called, how much he sent */
-	uint32_t story_more;               /* what else of the story has been, a bit each (camp.h's enum CampNote) */
+	uint32_t story_more, story_dive;   /* what else of the story has been, a bit each (story.h); the seed of the run its last step was told in, one a dive (camp_story.c) */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
-enum { MOM_TOLD = 1, MOM_DINED = 2, MOM_FIVE = 4 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner, and with a fifth plate */
+enum { MOM_TOLD = 1, MOM_DINED = 2, MOM_FIVE = 4, MOM_COPIES = 8, MOM_RANG = 16 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner, and with a fifth plate; who copies everything he sees; that he rang her, which he didn't */
 enum { BTLR_CARD_HELD = 1 };
 enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_SPAR = 8 /* the sparring HeelNavi in Lan's HP, spar.c */,
 	HEARD_ARCHIVE = 16 /* the archive Mr.Prog in Lan's HP, archive_prog.c */, HEARD_REALOP = 32 /* Dad's Link Relay call, relay.c */,

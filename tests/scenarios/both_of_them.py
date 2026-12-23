@@ -14,6 +14,7 @@ from home_mom import CALLED as TO_THE_TABLE, JACK_OUT, asks  # noqa: E402
 CALLING, HE_IS_HOME, VOICE, CALLED = 9, 15, 27, 28   # (the last two no scenes: a call that was not his, and Dad told Lan who calls)
 BEFORE = (OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, DUST, TWO_SIGNALS)
 AT_THE_LAB = (*BEFORE, CALLING, HE_IS_HOME)
+LATER = (18, 19, 20)   # (the evenings about who else calls: unknown_caller.py)
 HELPED = 1   # (--dev otherhome=, enum OtherHome)
 
 
@@ -72,12 +73,12 @@ MANY = {
             ('expect', 'title=summary'),
         ]),
     'dad-sends-them': dict(
-        GUARDS="Dad says once who calls from the layer they lost on, as an endless run begins and after his word on what is below the Nest; "
-               "from then on they know.",
+        GUARDS="Dad's word on what is below the Nest comes before the lab has seen him wait. Then he says once who calls from the layer they "
+               "lost on, as an endless run begins, and from then on they know.",
         NEEDS=NEEDS, START=lost(2, *BEFORE, CALLING), STEPS=[
             *DELETED,
-            *[step for call in (1, 4, 5) for step in (
-                ('restart', f'--scene town --seed 3 --setup endless --dev {story(*BEFORE, CALLING)}'),
+            *[step for call, seen in ((1, BEFORE), (4, (*BEFORE, CALLING)), (5, (*BEFORE, CALLING))) for step in (
+                ('restart', f'--scene town --seed 3 --setup endless --dev {story(*seen)}'),
                 ('until', 'chat=open', 1500), ('expect', f'storycall={call}'))],
             ('expect', f'storytold={told(CALLED) | 1:x}'),
         ]),
@@ -113,10 +114,10 @@ MANY = {
         ]),
     'he-calls': dict(
         GUARDS="Living at the lab he calls them at Lan's HP, once a run, the next call in the next run.",
-        NEEDS=NEEDS, START=in_the_hp(HELPED, 3, *AT_THE_LAB), STEPS=[
+        NEEDS=NEEDS, START=in_the_hp(HELPED, 3, *AT_THE_LAB, *LATER), STEPS=[
             *RINGS, ('expect', 'othercalls=1'),
             ('do', 'wait 400'), ('expect', 'chat=closed'), ('expect', 'othercalls=1'),
-            ('restart', in_the_hp(HELPED, 4, *AT_THE_LAB)),
+            ('restart', in_the_hp(HELPED, 5, *AT_THE_LAB, *LATER)),
             *RINGS, ('expect', 'othercalls=2'),
         ]),
     'a-fifth-plate': dict(

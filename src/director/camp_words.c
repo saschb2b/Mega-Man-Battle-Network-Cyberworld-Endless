@@ -139,6 +139,41 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_WHO_COPIES] = "@D? Who's copying everything down there?|" "@E ...The core.|" "@D? And who's in there?",
 	[SAY_LOOKED] = "@E ...Nobody. I looked.",
 
+	/* (what he said before anything else in the opening, and she to him: we stand behind him this time) */
+	[SAY_SOMEBODY] = "@S Nobody!? SOMEBODY's got to be down there!",
+	[SAY_OF_MINE] = "@D? ...It has something of mine.",
+	[SAY_PROMISED] = "@F Go home,Doctor! You promised your boys breakfast.",
+	[SAY_FIVE_MINUTES] = "@D+ ...Five more minutes.",
+	[SAY_WATCH_HIM] = "@D? I was still telling it what to do.|" "@D? ...Then it was gone.",
+	[SAY_TOOK_YOURS] = "@S It took yours,too!?",
+	/* (SAY_WHO_STARTED: each of the two has thought it was the other) */
+	[SAY_WHO_STARTS] = "@D? ...Who keeps starting the backup?",
+	[SAY_SHE_DOES] = "@S SHE does!",
+	[SAY_HE_DOES] = "@F HE does!",
+
+	[SAY_EVERYWHERE] = "@M Lan! That's everywhere we've ever BEEN!",
+	[SAY_HIS_LOG] = "@D+ ...Your log. I kept all I could.",
+	[SAY_ACDC] = "@L Look! ACDC Area! We used to live there!",
+	[SAY_GREY_PAGE] = "@F What's this grey page?",
+	/* (nobody answers him) */
+	[SAY_NOT_MY_LOG] = "@M ...That's not from MY log.",
+	/* (call_words.c: he was thanked for it, and said so) */
+	[SAY_SENT_US] = "@L And you even sent us a Mr.Prog,Dad!",
+	[SAY_DID_NOT_SEND] = "@D~ ...I didn't send him,Lan.",
+	[SAY_YOU_SAID] = "@L You said \"You're welcome\"!",
+	[SAY_BAIT] = "@S It's bait! ALL of it!",
+	[SAY_PATCHES_UP] = "@F ...What kind of bait patches you up?",
+
+	/* (it says what the man called after his Navi that night: SAY_HES_OUT) */
+	[SAY_IT_MOVES] = "@S It's moving! It's on 31! ...30!",
+	[SAY_SCARE_ME] = "@V Don't scare me like that!",
+	[SAY_THATS_ME] = "@S ...That's ME! I said that! That night!",
+	[SAY_ONE_AREA] = "@F That night it had ONE area.|" "@S ...And the whole city went dark.",
+	[SAY_HOW_MANY] = "@F How many has it got NOW?",
+	[SAY_SHUT_IT_OFF] = "@S Shut it off! The backup,ALL of it!|" "@D! NO! It's all that brings him home!",
+	[SAY_WANTS_ME] = "@E ...It wants me. I'll go back. It'll stop.",
+	[SAY_NOT_ALONE] = "@D~ Nobody goes back down alone.",
+
 	/* (who's lost, and what his team tried: the friend it takes is the one
 	 * he calls next, duty_words.c) */
 	[SAY_FOR_ROLL] = "@F He hung up again!|" "@S That's nine so far!|" "@D? ...We need someone who'll wait.",
@@ -179,6 +214,9 @@ static const char *const read[CAMP_READS] = {
 	[READ_WARPS] = "WARPS", [READ_PATHS] = "PATHS", [READ_FILES] = "CLOSED FILES", [READ_SIGNED] = "L.Hikari", [READ_PAIR] = "L.HIKARI",
 	[READ_FIRST_HOUR] = "4:12 A.M.", [READ_THAT_NIGHT] = "The night it all began...", [READ_NO_END_YET] = "The night it didn't end...",
 	[READ_SIX] = "6:00 A.M.", [READ_NAME] = "MEGAMAN", [READ_ENDING] = ".EXE", [READ_SIGNAL] = "MEGAMAN.EXE", [READ_LOST] = "NO SIGNAL",
+	[READ_NEW] = "NEW HELPER", [READ_NAME_OF] = "NAME", [READ_TELL] = "TELL IT WHAT TO DO", [READ_LISTENS] = "LISTENING", [READ_THINKS] = "THINKING", [READ_STARTS] = "STARTED",
+	[READ_WATCH] = "Please watch over MegaMan.|", [READ_BRING] = "If he's lost,bring him home.|", [READ_THIRD] = "When he's home,",
+	[READ_STARTED] = "BACKUP", [READ_BY] = "STARTED BY",
 	[READ_NO_END] = "--", [READ_UNKNOWN] = "UNKNOWN", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab",
 };
 

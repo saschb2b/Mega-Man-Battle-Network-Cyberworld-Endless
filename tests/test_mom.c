@@ -42,6 +42,10 @@ int test_mom(void (*talk)(const char *what, const char *s)) {
 		const char *first = mom_mind(&m, 0);
 		CHECK(n == 4 && first && strstr(first, story[i].word), "call %d: %d things on her mind, first \"%s\"", story[i].call, n, first ? first : "");
 	}
+	/* (what copies everything, then who rang her: one of them a visit) */
+	MomKnows copies = { .hour = MOM_AFTERNOON, .runs = 2, .copies = true, .rang = true }, rang = { .hour = MOM_AFTERNOON, .runs = 2, .rang = true };
+	CHECK(minds(talk, &copies) == 4 && mom_mind(&copies, 0) == mom_copies, "all it copied seen: Lan asks her what does that, before anything else");
+	CHECK(minds(talk, &rang) == 4 && mom_mind(&rang, 0) == mom_rang, "it rang her, too, and she says so");
 	MomKnows quiet = { .hour = MOM_MORNING, .runs = 2, .mailed = true };
 	CHECK(minds(talk, &quiet) == 3 && strstr(mom_mind(&quiet, 1), "front row"), "no call: the last dive, then the video nobody watched");
 	for (int nth = 0; nth < 2; ++nth) {

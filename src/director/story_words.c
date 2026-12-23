@@ -39,6 +39,7 @@ static bool by_route(void) {
  * said for the profile. */
 void beat_said(void) {
 	if (run.biome == BIOME_NEST) cinema_shake(30, 3);
+	layer_story_said();
 	D.beat[0] = 0;
 	if (D.beat_ours) { profile.navis_ours_told = profile.native_taught = 1; profile_save(); }
 	if (D.beat_native) { profile.native_taught = 1; profile_save(); }
@@ -54,6 +55,8 @@ void beat_said(void) {
 const char *bass_call_words(int call) { return call == 1 ? "Lan...? Can you hear me?" : "Answer me,Lan..."; }
 
 static const char *super_arrival(int navi, int version, bool known) {
+	const char *page = navi == SUPER_CYBEAST && known ? layer_story_bottom(true) : NULL;
+	if (page) return page;
 	if (navi == SUPER_CYBEAST)
 		return known ? "@M The bottom again,Lan...|@B GRRRRR...|@M The Cybeast's back. I can feel it.|@L Then we beat it again!"
 			: "@M Lan... This is the bottom of the Net.|@B Grrrr...|@M That growl... The beast in me is answering!|"
@@ -90,7 +93,8 @@ static const char *nest_arrival(void) {
 	if (by_route())
 		return "@M Lan... Our route led all the way down.|@M The Nest. But that signal isn't the beast's...|"
 			"@L Then whoever's down here,we take 'em on!";
-	return "@M Lan... This is it. The Nest.|@M ...There's nobody here.|@B Grrrr...|@L There's SOMEBODY here!!";
+	const char *page = layer_story_bottom(false);
+	return page ? page : "@M Lan... This is it. The Nest.|@M ...There's nobody here.|@B Grrrr...|@L There's SOMEBODY here!!";
 }
 
 /* The first layer's words, `area` its area's name: the first dive's once a

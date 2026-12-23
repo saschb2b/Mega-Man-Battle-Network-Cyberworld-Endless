@@ -39,7 +39,8 @@ _Static_assert(offsetof(Profile, arena) == 3592 && sizeof(ArchiveFolder) == 64, 
 _Static_assert(offsetof(Profile, archive_target) == 3656 && offsetof(Profile, duel_last) == 3660, "Duel record moved");
 _Static_assert(offsetof(Profile, achievements_more) == 3672 && sizeof(AchievementsMore) == 16, "Achievements past 64 moved");
 _Static_assert(offsetof(Profile, story) == 3688 && offsetof(Profile, story_now) == 3692 && offsetof(Profile, other_home) == 3694, "Profile's story moved");
-_Static_assert(offsetof(Profile, other_rang) == 3696 && offsetof(Profile, other_sent) == 3702 && offsetof(Profile, story_more) == 3704 && sizeof(Profile) == 3708, "Profile save size changed");
+_Static_assert(offsetof(Profile, other_rang) == 3696 && offsetof(Profile, other_sent) == 3702 && offsetof(Profile, story_more) == 3704, "Profile's story moved");
+_Static_assert(offsetof(Profile, story_dive) == 3708 && sizeof(Profile) == 3712, "Profile save size changed");
 _Static_assert(offsetof(Profile, archive) == 1152, "Profile.archive save offset changed");
 _Static_assert(offsetof(Profile, crosses_falzar) == 1109, "Profile.crosses_falzar save offset changed");
 _Static_assert(offsetof(Profile, runs) == 0, "Profile.runs save offset changed");

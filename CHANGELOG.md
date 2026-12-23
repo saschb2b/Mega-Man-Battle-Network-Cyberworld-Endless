@@ -21,7 +21,8 @@ Lan's friends come along.
   plays after every Short Net you win, so you haven't missed it.
 - **The other MegaMan.** He remembers you now. He waits on the layer your
   last Endless Net run was lost on, and whether you send him HP or not, a
-  run can bring him home. Dad will tell you where to look.
+  run can bring him home. Dad will tell you where to look. Once he lives at
+  the lab the story goes on, an evening a run. And somebody keeps calling.
 - **Jacking in.** MegaMan rides the line into the Net, takes shape and
   dives past the areas your run has won.
 - **Lan's friends.** Mayl writes to Lan after a guardian fight. Meet her at

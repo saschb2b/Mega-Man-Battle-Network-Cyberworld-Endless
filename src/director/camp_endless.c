@@ -242,10 +242,8 @@ static const CampBeat he_is_home[] = {
 	{ CB_WAIT, 70 },
 
 	/* what he is, once and in his own words; and Lan is still on the line */
-	{ CB_SAY, SAY_REMEMBERS },
-	{ CB_WAIT, 40 },
-	{ CB_SAY, SAY_THAT_BATTLE },
-	{ CB_WAIT, 50 },
+	{ CB_SAY, SAY_REMEMBERS }, { CB_WAIT, 40 },
+	{ CB_SAY, SAY_THAT_BATTLE }, { CB_WAIT, 50 },
 	{ CB_TURN, DAD, OUT },
 	{ CB_SAY, SAY_SINCE_WHEN },
 	{ CB_WAIT, 20 },
@@ -302,9 +300,9 @@ FOR_FRIEND(for_mick, SAY_FOR_MICK);
 FOR_FRIEND(for_tab, SAY_FOR_TAB);
 
 const CampBeat *camp_endless_beats(int scene) {
-	static const CampBeat *const of[CAMP_SCENES] = {
+	static const CampBeat *const of[CAMP_TYPED] = {
 		[CAMP_TWO_SIGNALS] = two_signals, [CAMP_ONE_MOVES] = one_moves, [CAMP_CALLING] = calling,
 		[CAMP_FOR_FRIEND] = for_roll, for_guts, for_glide, for_mick, for_tab, [CAMP_HE_IS_HOME] = he_is_home, [CAMP_DUST] = dust,
 	};
-	return scene > CAMP_NONE && scene < CAMP_SCENES ? of[scene] : NULL;
+	return scene >= CAMP_TYPED ? camp_unknown_beats(scene) : scene > CAMP_NONE ? of[scene] : NULL;
 }

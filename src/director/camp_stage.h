@@ -46,13 +46,15 @@ enum CampOp {
 	CB_TWITCH,  /* frames: ... it's one more, and then it is not */
 	CB_HALT,    /* 1: the count stands still, and says so; 0 */
 	CB_GROWS,   /* the spot on the display is bigger than it was a moment ago */
+	CB_DEEP,    /* layer, frames: what comes up is on its way there (WALL_RISES) */
 	CB_ALARM,   /* 0-256, at once: the red in the room's light, else reached slowly */
 	CB_CUT,     /* 0-256, frames: how much of the lab's power is gone */
 	CB_CITY,    /* 0-256, frames: ... and of the city's behind the window */
 	CB_PAGE,    /* the terminal's page (enum CampPage), from its start */
-	CB_ROWS,    /* PAGE_SAME's rows there, the last of them now */
+	CB_ROWS,    /* PAGE_SAME's rows there, the last of them now; PAGE_TYPED's sentences, and one more as the light goes */
+	CB_GONE,    /* held until it is off that page */
 	CB_HOUR,    /* line: the hour in the corner */
-	CB_CARD,    /* line, frames: a line alone on the black, where the scene is looked back on */
+	CB_CARD,    /* line, frames: a line alone on the black, where the scene is looked back on; 1 in any */
 	CB_SHAKE,   /* frames, pixels: the ground, less and less (the chat box holds still) */
 	CB_NEST,    /* from the lab to the Nest's floor, under black (the black alone where the run's Nest is gone) */
 	CB_COPY,    /* frames: he forms there, a row at a time */
@@ -96,6 +98,9 @@ enum CampWall {
 	WALL_SAFE,     /* both of them home */
 	WALL_NOBODY,   /* a light a long way down, and no name to it: UNKNOWN, a letter at a time */
 	WALL_NOW,      /* MegaMan's signal, or both, as they are these days */
+	WALL_STARTED,  /* who started the backup, a letter at a time: the one with no name to it */
+	WALL_RISES,    /* ... on its way up, its layer beside it (CB_DEEP) */
+	WALL_ALBUM,    /* every area of MegaMan's log a page (camp_album.c) */
 };
 enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
 #define CAMP_UNKNOWN_FROM 210   /* WALL_NOBODY's frames until its first letter */
@@ -116,6 +121,7 @@ enum CampPage {
 	PAGE_FILES,    /* the old files opened, one after the other */
 	PAGE_WHO,      /* ... and whose name is on them */
 	PAGE_PAIR,     /* he and his Navi */
+	PAGE_TYPED,    /* a new helper with no name yet, a small light in its frame, and what he tells it a sentence at a time */
 };
 #define CAMP_FILE_FROM   16   /* PAGE_FILES' first row, and the frames to the next */
 #define CAMP_FILE_FRAMES 22
@@ -180,6 +186,7 @@ typedef struct {
 	bool halted;
 	int twitch;               /* the count's one more, frames left */
 	bool grown;               /* the spot has grown before our eyes */
+	CampRamp deep;            /* the layer it has come up to, in 16ths */
 	int alarm, alarm_to;
 	CampRamp cut, city;       /* the power gone, the lab's and the city's: 0 none of it to 256 */
 	int shake, shake_len, shake_by;   /* the ground shaking: the frames left of them all, and how far at first */
@@ -206,7 +213,7 @@ typedef struct {
 	int line;                 /* the line last said */
 	/* read from the game for the drawing (camp_see) */
 	bool here, chat;
-	bool copied;              /* ... the other MegaMan's face is in the box (script_kit.h's @E) */
+	int voice;                /* ... whose words the box has, where they are not Lan's MegaMan's (talk_voice) */
 	bool room;                /* Lan's room shows, in the light of the scene or its morning (camp_bed.c) */
 	int left, top;            /* in the picture: the display's glass, or that room's own corner */
 	uint16_t behind;          /* the colour behind the map */
@@ -214,9 +221,11 @@ typedef struct {
 extern CampStage camp;
 
 /* `scene`'s beats, the room's first; and of those the endless net's
- * (camp_endless.c), NULL for no scene */
+ * (camp_endless.c), and the ones from there on that are about the caller
+ * nobody knows (camp_unknown.c), NULL for no scene */
 const CampBeat *camp_beats(int scene);
 const CampBeat *camp_endless_beats(int scene);
+const CampBeat *camp_unknown_beats(int scene);
 
 /* 0 to 256 over `len` frames, slow at both ends */
 int camp_ease(int t, int len);
@@ -312,6 +321,23 @@ void camp_screen_picture(uint32_t *px, const uint32_t *v);
 const uint32_t *camp_screen_row(const uint32_t *from, int w, int h, int y);
 bool camp_screen_ping(void);
 void camp_screen_drop(void);
+/* The pages of MegaMan's log (camp_album.c), made a step a frame like
+ * those, true once they are; and WALL_ALBUM painted, as camp_screen_paint's
+ * or as large as the picture; whether one of its pages is laid down now. */
+bool camp_album_make(void);
+void camp_album_drop(void);
+void camp_album_paint(uint32_t *to, bool large);
+bool camp_album_lands(void);
+/* Whether a letter comes on it at this frame: PAGE_TYPED's (camp_terminal.c),
+ * WALL_STARTED's (camp_paint.c). The layer WALL_RISES reads, and whether it
+ * is another than a frame ago. And whether the light on PAGE_TYPED nods or
+ * hops at it, and whether it is off the page. */
+bool camp_typed_key(void);
+bool camp_typed_step(void);
+bool camp_typed_gone(void);
+bool camp_started_key(void);
+int camp_deep_shown(void);
+bool camp_deep_passes(void);
 /* The one who forms on the Nest's floor, his feet at (CAMP_COPY_X, _Y) in
  * the picture (camp_nest.c). */
 enum { CAMP_COPY_X = 120, CAMP_COPY_Y = 84 };

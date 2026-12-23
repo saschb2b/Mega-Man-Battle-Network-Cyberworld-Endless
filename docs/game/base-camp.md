@@ -135,6 +135,7 @@ after an act, after its end. Nothing of a dive waits for one.
 | **Something on the glass** | The short net won, the first way home with nothing else to tell | [Below](#what-nobody-mentions) |
 | **Where he waits** | MegaMan's first deletion in the endless net, before the run's summary | The backup, as on any night, and nobody has touched a key. "...Who started it?" Then the second signal, which stands on the layer he fell on. He's calling. "Get the backup ready." "...Which one's Lan's?" |
 | **He's home** | The first time home with [the other MegaMan](both-of-them.md) | Both signals at Lan's. A body for him, a name he has already, what he remembers, and Dad's question who's in there. "...Nobody. I looked." And on the wall, a long way down, UNKNOWN |
+| **Three more evenings** | Home, one a dive, once the other MegaMan has rung | [Unknown](unknown.md#a-step-a-dive) |
 | **Before a friend's job** | Home, once a friend is trusted with it | [Below](#the-friends) |
 
 The hours are the [town's own](../world/home/time-of-day.md). The bay
@@ -294,7 +295,7 @@ they were standing on a minute ago.
 | --- | --- |
 | New | All of it as it happens, each scene once |
 | Has dived before the story was there | The opening once, as "The night it all began...". The rest as it comes |
-| Has been past the endless net's first Nest | The same opening. The scenes at home only in a short net, until its end has been told: they've met the other MegaMan, so in the endless net it would be told backwards. Where he waits they see at their next deletion there |
+| Has been past the endless net's first Nest | The same opening. The scenes at home only in a short net, until its end has been told: they've met the other MegaMan, so in the endless net it would be told backwards. Where he waits they see at their next deletion there. Once he lives at the lab, everything from before him is over |
 | Wins another short net | The ending every time, as "The night it didn't end..." |
 | The week's net, a typed seed | Nothing. Someone may be racing it |
 
@@ -383,11 +384,12 @@ that won't fit) is skipped and the run goes on as it did before.
 ## Built and checked
 
 `camp_scenes.c` holds each scene as a list of beats, one a line, those of
-the endless net and the friends are in `camp_endless.c`, and `camp_words.c`
+the endless net and the friends are in `camp_endless.c`, those [after the
+other MegaMan's first call](unknown.md) in `camp_unknown.c`, and `camp_words.c`
 has every word. `--dev story=N` rehearses scene N as a run
 begins and leaves the profile alone, `story=99` tells a headless run the
 story as one of the title's gets it, `storytold=BITS` says what it has
-been told and `storynoted=BITS` what else has been (`enum CampNote`). The [state's words](../devtools/scenarios.md#the-screens-lines)
+been told and `storynoted=BITS` what else has been (both numbered in `src/core/story.h`). The [state's words](../devtools/scenarios.md#the-screens-lines)
 name the scene, its beat, its place and the line in the box.
 
 `tests/scenarios/base_camp.py` plays the opening told, skipped, quit and

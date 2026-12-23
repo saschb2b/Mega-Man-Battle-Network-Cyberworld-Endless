@@ -2,6 +2,7 @@
  * The echo has no map object, hit box, or effect on the player's path. */
 #include "director_echo.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -247,17 +248,40 @@ static bool linked(void) {
 
 static bool transfer(void) { return F.call == CALL_SEND || F.call == CALL_RETURN; }
 
-/* The face in the chat box, inked. The frame opens from the middle. Wait
- * for the one-pixel margin above and below the face, so no colour lands
- * on the map. */
-void echo_face_ink(uint32_t *pixels, bool dark, bool torn) {
-	enum { X = 5, Y = 104, W = 40, H = 48 };
-	uint32_t *face = pixels + Y * EMU_W + X;
+/* The face in the chat box, its first pixel in the picture. The frame
+ * opens from the middle. NULL until the one-pixel margin above and below
+ * the face is there, so no colour lands on the map. */
+enum { BOX_FACE_X = 5, BOX_FACE_Y = 104, BOX_FACE_W = 40, BOX_FACE_H = 48 };
+static uint32_t *box_face(uint32_t *pixels) {
+	uint32_t *face = pixels + BOX_FACE_Y * EMU_W + BOX_FACE_X;
 	uint32_t paper = face[-EMU_W];
-	if (paper != face[H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W]) return;
-	for (int y = 0; y < H; ++y) {
+	return paper != face[BOX_FACE_H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W] ? NULL : face;
+}
+
+/* It never holds still, and never goes anywhere */
+void echo_face_light(uint32_t *pixels, int t) {
+	uint32_t *face = box_face(pixels);
+	if (!face) return;
+	const float turn = 6.2831853f, at = (float)t;
+	float cx = BOX_FACE_W / 2.f - .5f + 3 * sinf(at * turn / 190), cy = BOX_FACE_H / 2.f - .5f + 2.5f * sinf(at * turn / 126);
+	float lit = .82f + .18f * sinf(at * turn / 128);
+	for (int y = 0; y < BOX_FACE_H; ++y) for (int x = 0; x < BOX_FACE_W; ++x) {
+		float dx = (float)x - cx, dy = (float)y - cy, off = dx * dx + dy * dy;
+		float core = off < 5 ? 1 : 0, soft = lit * (.62f / (1 + off / 16) + .2f / (1 + off / 120));
+		float k = core > 0 ? 1 : soft > 1 ? 1 : soft;
+		unsigned r = (unsigned)(8 + 247 * k), g = (unsigned)(12 + (core > 0 ? 234 : 200) * k), b = (unsigned)(26 + (core > 0 ? 180 : 70) * k);
+		uint32_t *p = &face[y * EMU_W + x];
+		*p = (*p & 0xFF000000u) | r | g << 8 | b << 16;
+	}
+}
+
+void echo_face_ink(uint32_t *pixels, bool dark, bool torn) {
+	uint32_t *face = box_face(pixels);
+	if (!face) return;
+	uint32_t paper = face[-EMU_W];
+	for (int y = 0; y < BOX_FACE_H; ++y) {
 		uint32_t *row = face + y * EMU_W;
-		for (int x = 0; x < W; ++x) {
+		for (int x = 0; x < BOX_FACE_W; ++x) {
 			if (row[x] == paper) continue;
 			row[x] = signal_ink(row[x], y % 4 == 3, dark);
 			/* The same torn gold diagonal as the stone, out of his eyes. */

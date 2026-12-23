@@ -19,6 +19,7 @@
 #include "gfx.h"
 #include "map_label.h"
 #include "platform.h"
+#include "small_light.h"
 
 /* Frames from his step on the pad: his beam takes him from 10 to 13, and
  * BN6's fade has the screen black at 18, or some twenty later behind a
@@ -65,14 +66,6 @@ const char *leave_light_is(void) {
 
 /* ---- the picture ---- */
 
-static void disc(int x, int y, int r, SDL_Color c) {
-	for (int j = -r; j <= r; ++j) {
-		int w = 0;
-		while ((w + 1) * (w + 1) + j * j <= r * r + r) ++w;
-		fill_rect(x - w, y + j, 2 * w + 1, 1, c);
-	}
-}
-
 /* Where it is in frame `t`, the black's `dark`th: fast at first, and it
  * stops; then down, faster and faster */
 static void place(int t, int dark, int *x, int *y) {
@@ -83,7 +76,6 @@ static void place(int t, int dark, int *x, int *y) {
 }
 
 void director_draw_leave_light(void) {
-	static const struct { int r, a; } soft[] = { { 10, 22 }, { 7, 30 }, { 4, 58 }, { 2, 120 } };
 	int x, y;
 	if (!L.on || !L.found || L.t < SETS_OUT) return;
 	gfx_clip(&(SDL_Rect){ P.core_x, P.core_y, EMU_W, EMU_H });
@@ -91,10 +83,9 @@ void director_draw_leave_light(void) {
 		int was = L.t - k * APART, dark = L.dark - k * APART;
 		if (was < SETS_OUT || (was >= THERE && dark <= DROPS)) continue;
 		place(was, dark, &x, &y);
-		disc(x, y, 1, rgba(255, 214, 92, 150 - 40 * k));
+		small_light_trail(x, y, k);
 	}
 	place(L.t, L.dark, &x, &y);
-	for (size_t k = 0; k < sizeof soft / sizeof *soft; ++k) disc(x, y, soft[k].r, rgba(255, 222, 112, soft[k].a));
-	disc(x, y, 1, rgba(255, 246, 204, 255));
+	small_light(x, y, 256);
 	gfx_clip(NULL);
 }

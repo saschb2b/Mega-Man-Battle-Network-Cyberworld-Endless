@@ -38,7 +38,7 @@ static const struct { int list, sprite; } looks[CAMP_ALL] = {
 
 bool camp_cast_install(int scene) {
 	CampActor cast[CAMP_ALL];
-	int n = scene == CAMP_HE_IS_HOME || other_home() ? CAMP_ALL : CAMP_CREW;
+	int n = scene == CAMP_HE_IS_HOME || scene >= CAMP_TYPED || other_home() ? CAMP_ALL : CAMP_CREW;
 	for (int i = 0; i < n; ++i) cast[i] = (CampActor){ looks[i].list, looks[i].sprite, OFF_STAGE, OFF_STAGE, 3 };
 	return camp_room_install(camp.light, cast, n);
 }

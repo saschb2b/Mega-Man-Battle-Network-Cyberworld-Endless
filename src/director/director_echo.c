@@ -145,6 +145,7 @@ static bool call_due(void) {
 bool echo_pending(void) { return call_due() || (E.here && rescue_pending()); }
 
 bool echo_calls(void) { return E.here && rescue_calls(); }
+bool echo_quiet(void) { return !E.here || (E.scene == ECHO_HIDDEN && !E.rebuilt && !echo_calls()); }
 
 /* The two warn each other. When the signal gets through he can cover
  * MegaMan's side. The first fight already decided whether he heard. */
@@ -188,7 +189,11 @@ void echo_leaves(void) {
 }
 
 void echo_update(void) {
-	E.copied = E.strange = false;
+	/* (the story's calls come on any layer, layer_story.c; on a Glitch layer
+	 * that flag is its copy's) */
+	int who = talk_busy() && run.side_kind == LAYER_NORMAL ? talk_voice() : 0;
+	E.strange = who == 'V';
+	E.copied = who != 0;
 	if (!E.here || D.warping || D.area_card || cinema_busy() || boss_cinematic() || lib_on()) return;
 	transmission();
 	if (call_due()) answer();
@@ -202,8 +207,8 @@ void echo_update(void) {
 	 * gets through to the other MegaMan, only his replies are copies. */
 	if (talk_busy() && (E.rebuilt || E.scene >= ECHO_CORE || call)) {
 		bool recorded = E.scene == ECHO_TRACE && E.voice == ECHO_REPLAY;
-		E.strange = talk_voice() == 'V' || (recorded && other_voice());
-		E.copied = E.strange || recorded || talk_voice();
+		E.strange = who == 'V' || (recorded && other_voice());
+		E.copied = E.strange || recorded || who;
 	}
 	echo_field_update(E.scene, E.voice, call);
 }
@@ -211,12 +216,13 @@ void echo_update(void) {
 void echo_describe(FILE *f) {
 	static const char *const scene[] = { "none", "trace", "near", "together", "stop", "step", "core", "waits" };
 	static const char *const signal[] = { "none", "broken", "heard", "lost", "front", "ground" };
-	if (!E.here || D.town) return;
+	if (D.town) return;
+	fprintf(f, "echoface %s\n", E.strange ? "voice" : E.copied ? "copy" : "normal");
+	if (!E.here) return;
 	fprintf(f, "echo %s\nechosteps %d\nechosignal %s\n", scene[E.scene], D.echo.count, signal[D.echo.signal]);
 	static const char *const voice[] = { "none", "recorded", "live" };
 	fprintf(f, "echovoice %s\n", voice[E.voice]);
 	rescue_describe(f);
-	fprintf(f, "echoface %s\n", E.strange ? "voice" : E.copied ? "copy" : "normal");
 	if (D.echo.met[0]) fprintf(f, "remembered %u+%u+%u\n", D.echo.met[0], D.echo.met[1], D.echo.third);
 	if (E.roll.fill.n) fprintf(f, "formation %s\nformationcount %d\n", group_template_name(E.roll.fill.template), E.roll.fill.n);
 	if (E.rebuilt) fprintf(f, "echoescorts %s / %s\n", E.front, E.ground);

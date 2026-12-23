@@ -1,9 +1,9 @@
 /* Base camp (docs/game/base-camp.md): Dr. Hikari and the night crew, seen
- * between Lan's dives. A scene is a list of beats (camp_scenes.c, camp_endless.c) played in
- * their lab, and in Lan's room the morning he is called, on BN6's own
+ * between Lan's dives. A scene is a list of beats (camp_scenes.c, camp_endless.c,
+ * camp_unknown.c) played in their lab, and in Lan's room the morning he is called, on BN6's own
  * engine (camp.c), its lines in BN6's chat box (camp_words.c), its light,
  * its screens and the dark drawn over it (camp_wall.c, camp_bed.c,
- * camp_paint.c, camp_terminal.c, camp_nest.c). Which one is due, and what
+ * camp_paint.c, camp_album.c, camp_terminal.c, camp_nest.c). Which one is due, and what
  * the profile keeps of the story, is camp_story.c's. */
 #ifndef CW_CAMP_H
 #define CW_CAMP_H
@@ -12,25 +12,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-/* Each is told once a profile, its bit in profile.story by its number: a
- * number once given keeps its scene. */
-enum CampScene {
-	CAMP_NONE,
-	CAMP_OPENING,      /* before the first dive: the copy, the old files, and Lan called out of bed */
-	CAMP_FIRST_HOME,   /* an act won: one of the two areas goes dark */
-	CAMP_LATE,         /* the evening: Dad alone with it, and Lan at his window */
-	CAMP_LAST_NIGHT,   /* the night before the Nest */
-	CAMP_FELL,         /* MegaMan's first deletion: the backup */
-	CAMP_ENDING,       /* the short net won: the count reaches the end */
-	CAMP_TWO_SIGNALS,  /* the endless net: an act won, */
-	CAMP_ONE_MOVES,    /* ... later, */
-	CAMP_CALLING,      /* MegaMan deleted there: the other one waits where he fell */
-	CAMP_FOR_FRIEND,   /* before each friend's job, FRIEND_COUNT of them (friends.h) */
-	CAMP_HE_IS_HOME = CAMP_FOR_FRIEND + 5,   /* the other MegaMan brought home (other_mega.h) */
-	CAMP_WINDOW,       /* Lan at his window, the end of the evening's: alone for whoever had it before that was there */
-	CAMP_DUST,         /* the short net won: the man at a spot on the display, with his sleeve */
-	CAMP_SCENES
-};
+#include "story.h"   /* (its scenes) */
 
 /* How the game gets to a scene, and where the scene leads. */
 enum CampWay { CAMP_AT_ONCE, CAMP_FADE, CAMP_BY_EXIT };
@@ -74,18 +56,12 @@ void camp_story_called(int call);
 /* Home, the run saved there and its words said: the scene of the visit,
  * once; true where one begins. */
 bool camp_story_home(void);
-/* ... one was, at this visit */
+/* ... one was, at this visit; or a call from the lab was, which it has
+ * no scene after */
 bool camp_story_visited(void);
-/* What else of the story the profile keeps, a bit each of its story_more:
- * a number once given keeps its thing. Whether it has been, and that it has
- * now, in a run that tells the story. */
-enum CampNote {
-	NOTE_GIFT,      /* the first layer's Mr.Prog had a gift for MegaMan, */
-	NOTE_PATCHED,   /* ... and one down there patched him up */
-	NOTE_THANKED,   /* Lan has thanked his dad for one of them (home_calls.c) */
-	NOTE_FILED,     /* and the Archiver knows of no gift he sent */
-	NOTE_HAND       /* the battle the other MegaMan was found in was a Navi's: he raised his hand (other_words.h) */
-};
+void camp_story_visit(void);
+/* What else of the story has been (story.h's enum CampNote): whether it
+ * has, and that it has now, in a run that tells the story. */
 bool camp_story_noted(int note);
 void camp_story_note(int note);
 /* MegaMan leaves the layer he stands on for a deeper one, its objects and

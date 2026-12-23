@@ -32,6 +32,12 @@ enum CampLine {
 	/* ... and he's home */
 	SAY_AT_LANS, SAY_HERE_HE_COMES, SAY_A_BODY, SAY_HEAVY, SAY_HIS_NAME, SAY_STILL_DAD,
 	SAY_REMEMBERS, SAY_THAT_BATTLE, SAY_SINCE_WHEN, SAY_SAY_SO, SAY_WHO_COPIES, SAY_LOOKED,
+	/* what calls down there since: the page he was at that night; */
+	SAY_SOMEBODY, SAY_OF_MINE, SAY_PROMISED, SAY_FIVE_MINUTES, SAY_WATCH_HIM, SAY_TOOK_YOURS, SAY_WHO_STARTS, SAY_SHE_DOES, SAY_HE_DOES,
+	/* ... everywhere MegaMan has ever been; */
+	SAY_EVERYWHERE, SAY_HIS_LOG, SAY_ACDC, SAY_GREY_PAGE, SAY_NOT_MY_LOG, SAY_SENT_US, SAY_DID_NOT_SEND, SAY_YOU_SAID, SAY_BAIT, SAY_PATCHES_UP,
+	/* ... and it comes up */
+	SAY_IT_MOVES, SAY_SCARE_ME, SAY_THATS_ME, SAY_ONE_AREA, SAY_HOW_MANY, SAY_SHUT_IT_OFF, SAY_WANTS_ME, SAY_NOT_ALONE,
 	/* before each friend's job: Roll, GutsMan, Glide, Mick's Navi, Tab's (friends.h's order) */
 	SAY_FOR_ROLL, SAY_FOR_GUTS, SAY_FOR_GLIDE, SAY_FOR_MICK, SAY_FOR_TAB,
 	CAMP_LINES
@@ -45,6 +51,9 @@ enum CampRead {
 	READ_FILES, READ_SIGNED, READ_PAIR,
 	READ_FIRST_HOUR, READ_THAT_NIGHT, READ_NO_END_YET, READ_SIX,
 	READ_NAME, READ_ENDING, READ_SIGNAL, READ_LOST, READ_NO_END, READ_UNKNOWN,
+	READ_NEW, READ_NAME_OF, READ_TELL, READ_LISTENS, READ_THINKS, READ_STARTS,   /* (the page he was at that night, */
+	READ_WATCH, READ_BRING, READ_THIRD,   /* and what he wrote on it: '|' its next line) */
+	READ_STARTED, READ_BY,
 	READ_THE, READ_ENDLESS,   /* (in the letters of capitals.c) */
 	READ_SKIP,
 	READ_CAMP,   /* (where one is, on the second screen and Discord) */
