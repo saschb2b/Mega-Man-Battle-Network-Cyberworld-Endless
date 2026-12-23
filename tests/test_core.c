@@ -153,6 +153,7 @@
 #include "xvirus_shim.h"
 #include "soul_room.h"
 #include "looks.h"
+#include "looks_routes.h"
 #include "extras.h"
 #include "extras_text.h"
 #include "season.h"
@@ -314,6 +315,29 @@ static void test_looks(void) {
 		}
 		CHECK(distinct == LOOK_COLOURS, "palette %d's sixteen colours differ (%d)", p, distinct);
 	}
+	profile = keep;
+}
+
+/* The Nebula palette (src/core/looks_routes.c): one of BN5's Darkloids
+ * deleted, on his board (his version noted, no rival's record) or as a
+ * guardian; any other Navi's version is noted as he is met, and is none */
+static void test_nebula_earned(void) {
+	Profile keep = profile;
+	const unsigned nebula = 1u << LOOK_NEBULA;
+	for (int how = 0; how < 2; ++how)
+		for (int navi = 1; navi < RIVAL_NAVIS; ++navi) {
+			memset(&profile, 0, sizeof profile);
+			looks_profile_loaded();
+			rivals_load();
+			CHECK(!(looks_milestones() & nebula) && !looks_owned(LOOK_NEBULA), "no Darkloid deleted, no Nebula colours");
+			if (how) rival_result(navi, RIVAL_MEGAMAN_WON, NULL, 1);
+			else profile.lab_navi_versions[navi] = 1;
+			unsigned got = looks_milestones();
+			CHECK(!!(got & nebula) == guardian_darkloid(navi) && looks_owned(LOOK_NEBULA) == guardian_darkloid(navi),
+			      "navi %d %s: the Nebula colours %s", navi, how ? "beaten" : "noted in the Battle Lab", got & nebula ? "given" : "not given");
+			CHECK(!(looks_milestones() & nebula), "the Nebula colours given once");
+		}
+	rivals_load();
 	profile = keep;
 }
 
@@ -10532,6 +10556,7 @@ int main(int argc, char **argv) {
 	if (argc == 4 && !strcmp(argv[1], "--liberation-board")) return liberation_board_text((uint32_t)atoi(argv[2]), atoi(argv[3]));
 	test_sha1();
 	test_looks();
+	test_nebula_earned();
 	test_battle_data();
 	test_virus_partner();
 	test_lab_text();
