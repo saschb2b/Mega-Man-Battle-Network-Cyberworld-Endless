@@ -522,18 +522,18 @@ MANY['rescue-ran'] = dict(
     ])
 MANY['rescue-lost'] = dict(
     GUARDS="Deleted beside GutsMan. On the next dive the last run calls first. Then he comes out, glad to see MegaMan.",
-    START=rescue(2, 7, 'hp=20/100') + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + ALARM + fight(1) + [
+    START=rescue(2, 7, 'hp=20/100') + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + [('expect', 'passenger=0')] + ALARM + fight(1) + [
         ('repeat', 'press START; wait 10; press A; wait 240', 'scene=title', 30), ('expect', 'ended=deleted'),
         ('restart', rescue(5, 7)), ('repeat', 'press A; wait 60', 'choice~/2', 30), ('expect', 'patrol~arriving'),
         ('repeat', 'press RIGHT; wait 12', 'choice=2/2', 4), ('do', 'press A; wait 60'), ('repeat', 'press A; wait 60', 'chat=closed', 12),
-        ('until', 'patrol~trapped', 900), ('expect', 'lasttrip=2'), ('expect', 'passenger=0'),
+        ('until', 'patrol~trapped', 900), ('expect', 'lasttrip=2'), ('expect', 'passenger=1'),
     ] + ALARM)
 MANY['rescue-past'] = dict(
     GUARDS="Walk by without a word. GutsMan remembers it on the next dive.",
     START=rescue(2, 7) + ',friends=6', NEEDS=('bn4',), STEPS=FOUND + [
-        ('expect', 'lasttrip=0'), ('do', 'by exit; wait 60'), ('repeat', 'press A; wait 18', 'layer~8', 60),
+        ('expect', 'lasttrip=0'), ('expect', 'passenger=0'), ('do', 'by exit; wait 60'), ('repeat', 'press A; wait 18', 'layer~8', 60),
         ('restart', rescue(5, 7)),
-    ] + FOUND + [('expect', 'lasttrip=3'), ('expect', 'passenger=0')] + ALARM)
+    ] + FOUND + [('expect', 'lasttrip=3'), ('expect', 'passenger=1')] + ALARM)
 MANY['rescue-bare'] = dict(
     GUARDS="A test set without BN4 has no chip of his to give. He only brings somebody by.",
     START=rescue(2, 7) + ',friends=6', STEPS=MEET + [
