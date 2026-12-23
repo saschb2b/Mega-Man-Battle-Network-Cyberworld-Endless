@@ -2153,6 +2153,7 @@
 0813D580 shape_lookup
 0813D5C8 shape_lookup_flag_literal
 0813DE44 BN6_NCP_RECORD_REFS.1
+0813E16E sound_number
 0813E178 BN6_NCP_CODES_REF
 0813E18C BN6_NAVICUST_RELOAD
 0813E238 for_pet_megaman_it_calls

@@ -335,6 +335,15 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "updated": "2026-12-23",
       "link": "../rom/navicust.md",
       "state_text": "Works"
+    },
+    {
+      "name": "BN6's NaviCust compression, sold on a layer",
+      "state": "works",
+      "now": "The NaviCust vendor sets BN6's own compressed flags for a program MegaMan has, for BugFrags, and a program on the board gets its smaller shape where it stands (src/director/workshop.c, navicust_shrink in src/layer/navicust.c). BN6's NaviCust screen draws the result, its RUN finds no bug, and it picks the program up and sets it as its own. The placed list is read past the slots BN6 leaves empty. Seven scenarios play it (tests/scenarios/programs_workshop.py).",
+      "left": "Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one.",
+      "updated": "2026-12-23",
+      "link": "../rom/navicust.md",
+      "state_text": "Works"
     }
   ],
   "decisions": [],
@@ -408,6 +417,14 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "result": "A pressed within about 20 units of one deletes him from any side. MegaMan walking through him does nothing: the handler's test looks at bit 0 alone, the spot A opens ahead of MegaMan, and MegaMan himself is another bit of the same word. With the test replaced by cmp r0, #0 in the loaded copy, any contact starts his scene.",
       "meaning": "The list of overlaps names who met whom, so one patched instruction chooses between a button and a touch.",
       "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "BN6's NaviCust compression, sold on a layer",
+      "date": "2026-12-23",
+      "name": "A placed program and its compressed flags",
+      "result": "SuprArmr set on the board, then its four flags set in RAM: it stood at 7 blocks through BN6's own RUN. Moved and set again on BN6's screen it had 4, with none of its old cells left.",
+      "meaning": "BN6 reads the shape only as a program is picked up or set, and clears one by its index, so the board's cells have to be written with the flags for the change to show at once.",
+      "link": "../rom/navicust.md"
     },
     {
       "feature": "The games BN6 plays on its maps",
@@ -519,6 +536,14 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "name": "The encounter bug on a layer",
       "result": "The roll reads the map's class as 0, whose odds begin at 0x80 walked. With Fish forced a battle came inside 0x90 walked; with Fish placed right the same walk met none, as every class a layer's map has gives none before 0x140.",
       "meaning": "BN6's own roll still decides when a layer's battle comes, so its bug works there with nothing added.",
+      "link": "../rom/navicust.md"
+    },
+    {
+      "feature": "BN6's NaviCust compression, sold on a layer",
+      "date": "2026-12-23",
+      "name": "The placed list's empty slots",
+      "result": "UnderSht set first and SuprArmr second, then UnderSht taken off: BN6's list read 0, then SuprArmr. The build before stopped at the 0, and MegaMan said SuperArmor was not on the board while it was.",
+      "meaning": "A 0 in the list is an empty slot, not its end. Every reader walks all 49.",
       "link": "../rom/navicust.md"
     },
     {
