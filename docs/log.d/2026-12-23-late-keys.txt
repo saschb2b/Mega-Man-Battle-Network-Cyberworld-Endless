@@ -1,4 +1,4 @@
 by: claude-code/claude-opus-5-6
-at: 2026-12-23T20:10:00Z
+at: 2026-12-23T20:55:42Z
 * **Creation**: online/arena/late-keys.md (a NetBattle's key that comes late: why two players' battle over the official server froze again and again, what a tick does with one now, the frame of delay lent, measured over modelled links and between two games).
 * **Update**: online/arena/smoothed-delay.md, online/arena/rollback/quicker-on-the-wire.md, online/arena/rollback/battle.md and online/arena/what-runs.md (a wait no longer holds the clock, `arena_pace.c`), online/arena/rollback/window-and-delay.md (the frames past the window in need), online/arena/own-delay.md (a frame lent on top of START's), online/arena/keys-over-udp.md (what a battle without datagrams costs, and where a server says whether they come through), online/arena/not-yet.md (distance and the least delay, the owner's call), engine/frame-pacing.md (a hitch made up for whole where others play on), devtools/net-square.md (`tools/link_relay.py` as a bad network), devtools/arena.md (the log's new words), devtools/scenarios.md (a server behind a bad network, `network`), code/online.md and code/tests.md (their rows).

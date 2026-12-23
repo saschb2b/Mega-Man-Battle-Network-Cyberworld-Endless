@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Late keys"
 description: "What a NetBattle does with a key that comes late (`arena_pace.c`): the game that waits goes on sending, only the leading one holds its clock, a few frames more run on a guess in need, and where one player's keys fall short again and again his game lends the other's a frame more of delay. The two players' \"lagfest\" of 23 December 2026, its cause, and both rules measured over modelled links and between two games."
 tags: [online, arena, netcode]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Late keys
@@ -129,7 +129,27 @@ done, since it plays fewer. Now all of those are single frames and half of
 them unseen. With one of the two games a version behind, US East over
 Wi-Fi is 14 and 16.
 
-@@REAL@@
+### Between two games
+
+Two host builds on one machine fight over a local server, each behind a
+`tools/link_relay.py` of its own that makes the link, both played by the
+bot (`arenaboth`), a minute and a half to a battle. Frames a minute the
+picture stood, from frame 600 on:
+
+| Link | Before | Now |
+| --- | --- | --- |
+| Germany, cable | 14, 14 | 0, 0 |
+| Germany, Wi-Fi, no datagrams | 736, 669 | 7, 5 |
+| US East, cable, no datagrams | 293, 283 | 0, 0 |
+| US East, Wi-Fi | 78, 48 | 1, 8 |
+| US East, Wi-Fi, no datagrams | 183, 178 | 5, 19 |
+| US East, a bad Wi-Fi: nothing for some 80 ms every second or two, 2% lost | 182, 176 | 8, 19 |
+
+The machine had other work, so a battle's windows came out anywhere from 0
+to 5 frames and are not the same in both columns: the size of the step is
+the result, not the last digit. With one game a version behind, US East
+over Wi-Fi was 0 for the new one and 4 for the old. All 1,286 hashes of the
+thirteen battles agreed, on delays that changed under way.
 
 ## What is left
 
@@ -140,8 +160,8 @@ Wi-Fi is 14 and 16.
   a server nearer them or more delay on every press would change it. The
   own delay down to 0 was the owner's choice for the hands ([Each player's
   own delay](own-delay.md)).
-- **Whether datagrams pass on the official server.** The two last rows of
-  the table are what a closed UDP port does. `/health` now says how many of
+- **Whether datagrams pass on the official server.** The rows without
+  datagrams are what a closed UDP port does. `/health` now says how many of
   the players there have theirs through (`"udp"`), and `/stats` in how many
   battles of the day both had (`battles_udp`).
 - **Seen on one machine**, not yet between two devices or by players. The
