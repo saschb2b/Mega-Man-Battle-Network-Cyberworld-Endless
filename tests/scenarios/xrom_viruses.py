@@ -23,12 +23,18 @@ WON = [
 ]
 
 
+# (the frames the pilot has to himself before a fight he can lose: CirKill gets him in one of five, and in none begun 49 to 109
+# frames on)
+LATER = {'CirKill': 79}
+
+
 def family(game, first, name):
+    later = f'wait {LATER[name]}; ' if name in LATER else ''
     return dict(
         START=START, NEEDS=(game,),
         GUARDS=f"{game.upper()}'s {name} in BN6's engine: met under its name, deleted, the battle won",
         STEPS=ARRIVE + [
-            ('do', f'foes {first:X}@52'),
+            ('do', f'{later}foes {first:X}@52'),
             ('until', 'foes>=1', 1200),
             ('expect', f'enemynames~{name}'),
             ('expect', 'olderfoes>=1'),
