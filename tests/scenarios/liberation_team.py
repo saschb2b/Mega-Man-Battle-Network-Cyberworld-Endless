@@ -56,6 +56,11 @@ c.add(('expect', 'boardphase=2'), ('expect', 'inplay=MegaMan'), ('expect', 'mate
 scene('turns', """The team's turns: Colonel beside MegaMan at BN5's 200 HP; MegaMan's command passes play to him, his to the
       Darkloids' phase, and the next phase begins with MegaMan again.""", soul(1, ',god', 1), c.steps)
 
+# (his HP is BN5's own for a mission further on; where the DS's view lacked those he was left out unsaid)
+scene('later-acts', """A Soul's Navi joins on the third act's board as on the second's, at BN5's 350 HP, and takes his turn.""",
+      '--scene emu --seed 1 --run-depth 8 --dev dark,souls=1',
+      BRIEFED + [('expect', 'layer=8'), ('expect', 'mate1=Colonel 350/350 ready'), *in_play('Colonel')])
+
 c = Course()
 c.bonus()
 for _ in range(6):
@@ -68,6 +73,13 @@ c.add(RESULT, ('expect', 'darkloid=ShadeMan deleted'), ('expect', 'prize=under')
 scene('cleared', """BN5's board cleared by MegaMan alone in eight phases (a BonusPanel first), well under its par of 19:
       ShadeMan deleted in his own battle from the board's 500 HP (act 2's, held under BN5's), the best prize, the exit open where he stood and the next layer a plain
       one.""", board(',god'), c.steps)
+
+# (seed 8's act 3 board: its first battle frees a panel of zenny and one of Order Points beside it. The boardart line
+# says NAME:blank for a sprite with nothing in it, as a DS cartridge's view had zenny's and a key's)
+c = Course()
+c.command('next').take().win(1)
+c.add(RESULT, ('until', 'boardart~zenny', 300), ('expect', 'boardart=orderpoints zenny'))
+scene('icons', """BN5's icon of each item a battle frees stands over its panel.""", '--scene emu --seed 8 --run-depth 8 --dev dark,god', c.steps)
 
 # (seed 2's act 3 board with HeatMan: two BonusPanels, two battles, the third BonusPanel, then MegaMan's and HeatMan's
 # battles in turn, the ring freed by phase 6, where HeatMan walks to the Darkloid and his battle is the last)

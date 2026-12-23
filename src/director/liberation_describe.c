@@ -51,7 +51,11 @@
  *                    banners (issue #794: 0, the battle paused under them)
  *   teampick NAMES, teamrow NAME|GO    the arrival's pick (liberation_pick.h)
  *   roulette SLOT, bonus SLOT    a BonusPanel's (liberation_bonus.h)
- *   darkshown N, facedshown N    the picture's (liberation_draw.c) */
+ *   darkshown N, facedshown N    the picture's (liberation_draw.c)
+ *   boardart NAMES|none    BN5's sprites over the board now: outline (the panel
+ *                    faced), a freed item's icon (heart, key, orderpoints, zenny,
+ *                    chip), the Darkloids' phase's (warp, flame, blow, heal); each
+ *                    NAME:blank where it has nothing to show, its data not there */
 #include "liberation.h"
 
 #include <stdlib.h>

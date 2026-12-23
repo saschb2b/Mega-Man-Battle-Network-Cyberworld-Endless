@@ -30,7 +30,11 @@ every sprite as a run does (`src/layer/xnavi.c`) and reads each through
 `src/layer/npc_sprite.c`, the engine's own reader of a sprite's table:
 its count (the first offset over four) and whether an animation's first
 frame draws anything (an object list that is not empty, tiles not all
-colour 0: BN4's blank facings are one tile of nothing). A line per NPC:
+colour 0: BN4's blank facings are one tile of nothing). A sprite whose
+own game's ROM is there and that is not copied in fails as well: its NPC
+stands as BN6's HeelNavi, or not at all, without a word. CosmoMan stood
+so on his board with a DS cartridge until December 2026 ([Double Team DS
+and the BN5 slot](../rom/bn5-ds.md)). A line per NPC:
 
 | NPC | What its code tells it | Checked |
 | --- | --- | --- |
