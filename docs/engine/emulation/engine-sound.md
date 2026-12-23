@@ -184,7 +184,8 @@ level over a few frames (the track's own volume control, `vol_x`), so a part can
 and come back without a click. `audio_theme_pace` slows the whole song down or holds it.
 `audio_theme_from` moves on to a tick at once, each track's commands read on the way, so voice,
 volume and key are what they'd be there. `audio_theme_place` is where the song is, for a
-picture that keeps time with it.
+picture that keeps time with it. All four are for songs on BN6's engine. One of Double Team
+DS's on [the DS's own driver](../../multirom/music.md) stays whole and has no place.
 
 It was checked against the player itself: every song of BN6's (0x00 to 0x25) and BN4's (0x00 to
 0x21) for 90 seconds, the reader's list beside what the live tracks started frame by frame.

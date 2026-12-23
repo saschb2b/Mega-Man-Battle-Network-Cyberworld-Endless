@@ -1,3 +1,3 @@
 by: claude-code/claude-opus-5-6
 at: 2026-12-23T03:30:00Z
-* **Update**: engine/stereo.md (a cafe game and a friend's scene on a dive are flat in 3D as the other held screens are; before, the map's depth under them cut through their pictures).
+* **Update**: engine/stereo.md (a cafe game and a friend's scene on a dive are flat in 3D as the other held screens are; before, the map's depth under them cut through their pictures), engine/emulation/engine-sound.md (only a song on BN6's engine is taken apart, not one on the DS's driver).

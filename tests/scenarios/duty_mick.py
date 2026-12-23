@@ -98,6 +98,13 @@ MANY = {
             ('expect', 'runmusic=bn6:13 held'), ('expect', 'capsule~off'), ('do', 'hold B 60'), OVER,
             ('until', 'runmusic=bn6:13 plays', 120), ('expect', 'capsule~song'),
         ]),
+    'ds-song': dict(
+        GUARDS="A layer's song on the DS's own driver is silent under the scene as well, and goes on after it.",
+        START=dive(1).replace('--dev', '--net-biome x0 --dev'), NEEDS=('bn5',), STEPS=MEET + [
+            ('expect', 'dsmusic~13 plays'), WALK, ROWS,
+        ] + LIGHT + [
+            ('expect', 'dsmusic~13 held'), ('do', 'hold B 60'), OVER, ('until', 'dsmusic~13 plays', 120),
+        ]),
     'gift-first': dict(
         GUARDS="Mr.Prog's Dive Gift or theirs, never both. With his in the bag there is still something under the crate.",
         START=dive(1), STEPS=MEET + [
