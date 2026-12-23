@@ -3,7 +3,7 @@ type: Research
 title: "Run summary screens elsewhere: reworking RESULT and RECORDS"
 description: "How roguelikes and handheld dungeon crawlers showcase the cause of defeat, balance forensic clarity with emotional closure, and respect the player's time (Hades, The Binding of Isaac, Slay the Spire, Enter the Gungeon, Noita, Balatro, Pokemon Mystery Dungeon, Shiren the Wanderer), applied to a 240x160 PET screen with RESULT and RECORDS tabs, a visual culprit slot and a forensic HP readout."
 tags: [engine, ui, summary, research]
-generated: { by: antigravity/gemini-4-neon, at: 2026-12-10T14:55:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 sources:
   - id: game-design-interface
     resource: ".claude/skills/game-design/references/interface/menus-and-screens.md"
@@ -70,7 +70,7 @@ Following [The PET's screens](ui.md) and the tabbed grammar established in
 [Save screens elsewhere](saves-screens.md):
 
 - **Clean band and `look_tabs`.** The band stays clear (`RESULT` or
-  `DEEP NET`), never crowded by modifiers or seeds. Two tabs (`RESULT` and
+  `WEEKLY DIVE`), never crowded by modifiers or seeds. Two tabs (`RESULT` and
   `RECORDS`, turned freely with L/R or Left/Right, B returning from
   RECORDS, A/START stepping RESULT -> RECORDS -> title) make both pages
   visible up front; an orange `NEW` badge perches on the RECORDS tab's
@@ -100,4 +100,7 @@ Following [The PET's screens](ui.md) and the tabbed grammar established in
   on a dive), a middle box showing up to four `NEW` unlocks or, when
   nothing unlocked, the run's loadout (`Folder`, `Form`, `Net` and
   `Threat`), and the `INFORMATION` box at the foot with `SEED` in its
-  header tag and the closest goal on its page.
+  header tag and the closest goal on its page. A dive opens nothing, so
+  the box says in the goal's place that finds stay in the Deep Net and
+  which row of the title is the player's own run, CONTINUE or NEW GAME
+  ([Telling a dive from a run](../online/weekly-net.md#telling-a-dive-from-a-run)).

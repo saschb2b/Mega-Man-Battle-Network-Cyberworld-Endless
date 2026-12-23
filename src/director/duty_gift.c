@@ -30,22 +30,11 @@ static bool dive_gift_here(void) { return run.depth == 1 && D.objs.script_of[OBJ
 bool duty_gift_gone(void) { return dive_gift_here() && flag_get(LAYER_GIFT_FLAG); }
 
 static void thing(TextArchive *t, const PickChoice *c, bool *first) {
-	static const uint8_t no_face[] = { 0xF5, 0x01 };
 	if (c->what == PICK_HP) {
 		ta_give_hp_memory(t, c->id);
 		ta_got_hp(t, c->id, first);
-	} else if (c->what == PICK_PROGRAM) {
-		uint8_t give[] = { 0xEF, 0x1B, (uint8_t)(c->id * 4), 1, c->code };   /* ts_item_give_navi_cust_program */
-		ta_bytes(t, give, sizeof give);
-		ta_bytes(t, no_face, sizeof no_face);
-		if (*first) ta_open(t);
-		else ta_clear(t);
-		*first = false;
-		ta_text(t, "MegaMan got:\n\"");
-		ta_program_name(t, c->id * 4);
-		ta_text(t, "\"!!");
-		ta_wait(t);
-	} else {
+	} else if (c->what == PICK_PROGRAM) ta_got_program(t, c->id * 4, c->code, first);
+	else {
 		ChipInfo ci;
 		chip_info(c->id, &ci);
 		ta_give_chip(t, c->id, c->code, 1);

@@ -121,6 +121,21 @@ static bool open_now(int i) {
 	return POOL[i].program != XPROGRAM_SOULT || soult_open();
 }
 
+/* (the floor of the act to come: navicust_set_floor) */
+static int floor_answer[2];
+void navicust_set_floor(const int answer[2]) { for (int k = 0; k < 2; ++k) floor_answer[k] = answer[k]; }
+
+#define FLOOR_ASKS 25   /* of a hundred battles, more than this */
+void navicust_floor(int holes, int bad, int answer[2]) {
+	int n = 0;
+	answer[0] = answer[1] = 0;
+	if (bad > FLOOR_ASKS) answer[n++] = PROGRAM_FLOTSHOE;
+	if (holes > FLOOR_ASKS) answer[n++] = PROGRAM_AIRSHOES;
+	if (n < 2 || bad > holes) return;
+	answer[0] = PROGRAM_AIRSHOES;
+	answer[1] = PROGRAM_FLOTSHOE;
+}
+
 int navicust_lure(int program) {
 	int i = find(program);
 	return i < 0 || POOL[i].kin != KIN_LURE ? 0 : POOL[i].sets == SETS_LURE_FIRE ? ELEM_FIRE : POOL[i].sets == SETS_LURE_AQUA ? ELEM_AQUA :
@@ -241,6 +256,41 @@ static int fitting_color(int program, const uint8_t *have, int nhave, int w, int
 	return ncolors ? colors[rng_range(0, ncolors - 1)] : 0;
 }
 
+/* One of `build`'s programs of a tier up to `top`, in a colour whose shape
+ * fits beside `have`: the first in a random order that does; program 0
+ * where none. */
+static NaviProgram one_of(int build, int top, const uint8_t *have, int nhave, int w, int h) {
+	int fit[POOL_N], nfit = candidates(build, top, have, nhave, fit);
+	deal(fit, nfit);
+	for (int i = 0; i < nfit; ++i) {
+		int c = fitting_color(POOL[fit[i]].program, have, nhave, w, h);
+		if (c) return (NaviProgram){ (uint8_t)POOL[fit[i]].program, (uint8_t)c };
+	}
+	return (NaviProgram){ 0, 0 };
+}
+
+/* The answer to the floor ahead for a draft's Field pick, one time in two
+ * (always, and FlotShoe would be every run's before the Undernet, and
+ * Collect or BugStop none's); program 0 for none */
+static NaviProgram floor_pick(int depth, const uint8_t *have, int nhave, int w, int h) {
+	if (!floor_answer[0] || rng_range(0, 1)) return (NaviProgram){ 0, 0 };
+	for (int k = 0; k < 2; ++k) {
+		int p = floor_answer[k];
+		if (!navicust_offerable(p, depth) || navicust_adds_nothing(p, have, nhave)) continue;
+		int c = fitting_color(p, have, nhave, w, h);
+		if (c) return (NaviProgram){ (uint8_t)p, (uint8_t)c };
+	}
+	return (NaviProgram){ 0, 0 };
+}
+
+NaviProgram navicust_find(int depth, const uint8_t *have, int nhave, int w, int h) {
+	int builds[BUILD_COUNT];
+	NaviProgram p = { 0, 0 };
+	shuffle_builds(builds);
+	for (int b = 0; b < BUILD_COUNT && !p.program; ++b) p = one_of(builds[b], reached(depth), have, nhave, w, h);
+	return p;
+}
+
 int navicust_draft_fitting(int depth, NaviProgram out[NAVICUST_DRAFT], const uint8_t *have, int nhave, int w, int h) {
 	if (!R.data) return draft_any(depth, out, have, nhave);
 	/* as navicust_draft, three builds in a random order; in each, its
@@ -249,17 +299,16 @@ int navicust_draft_fitting(int depth, NaviProgram out[NAVICUST_DRAFT], const uin
 	 * and nothing said so) */
 	int builds[BUILD_COUNT];
 	shuffle_builds(builds);
-	int n = 0, top = reached(depth);
+	int n = 0;
 	for (int b = 0; b < BUILD_COUNT && n < NAVICUST_DRAFT; ++b) {
-		int fit[POOL_N], nfit = candidates(builds[b], top, have, nhave, fit);
-		deal(fit, nfit);
-		for (int i = 0; i < nfit; ++i) {
-			int c = fitting_color(POOL[fit[i]].program, have, nhave, w, h);
-			if (!c) continue;
-			out[n].program = POOL[fit[i]].program;
-			out[n++].color = (uint8_t)c;
-			break;
-		}
+		NaviProgram p = one_of(builds[b], reached(depth), have, nhave, w, h);
+		if (p.program) out[n++] = p;
+	}
+	for (int k = 0; k < n; ++k) {
+		if (navicust_build(out[k].program) != BUILD_FIELD) continue;
+		NaviProgram p = floor_pick(depth, have, nhave, w, h);
+		if (p.program) out[k] = p;
+		break;
 	}
 	/* (a guardian who gives a Soul the run has none of: SoulT+1 with it where it fits and is not held, in its build's
 	 * pick's place, else the last's, else one more) */

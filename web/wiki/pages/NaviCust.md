@@ -18,9 +18,10 @@ The **NaviCust** is BN6's Navi Customizer, and in a run it is [[MegaMan]]'s seco
 ## Obtaining
 
 - **The gift.** One of the three picks on the first layer is a program that changes a first act at once: SuperArmor, Custom1, Attack+1 or Charge+1.
-- **A guardian's draft.** Every Guardian Data but the run's last offers three programs, one from each of three builds, or BugFrags for taking none (10, and 5 more an act). Only programs that fit the board beside those MegaMan holds are offered, each in a colour that fits too, and one whose compression code the profile knows counts in its smaller shape. A program held shows its count ("HP+50 (white) Held 1"), and one a copy would add nothing to is not offered: a second UnderSht or SuperArmor, SuperArmor beside BodyPack, Attack+1 beside AttckMAX.
+- **A guardian's draft.** Every Guardian Data but the run's last offers three programs, one from each of three builds, or BugFrags for taking none (10, and 5 more an act). Only programs that fit the board beside those MegaMan holds are offered, each in a colour that fits too, and one whose compression code the profile knows counts in its smaller shape. A program held shows its count ("HP+50 (white) Held 1"), and one a copy would add nothing to is not offered: a second UnderSht or SuperArmor, SuperArmor beside BodyPack, Attack+1 beside AttckMAX. From act 3's guardian on, the Field build's program is often the one for the floors ahead: AirShoes where many of the next area's battles have holes on MegaMan's side, FlotShoe where they have poison, ice or conveyors.
 - **The NaviCust vendor.** A pink Navi on every act's middle layer sells four programs and one rare chip for BugFrags on BN6's own shop screen. Two of the four are programs MegaMan has run with in earlier runs, where the act allows them. He also [[#Compression_codes|compresses]] the programs MegaMan has.
-- **Blue [[Mystery_Data]]** on the Undernet's layers, and a Server's prize.
+- **Blue [[Mystery_Data]].** Each layer of the Undernet hides one program, one that fits the board.
+- **A Server's prize.** A program stands beside a won [[Battles|Server]]'s three chips, one of the four to take.
 
 The programs come by tier: the small ones in acts 1 and 2, the middle ones from act 3, the large ones (Custom2, GigFldr1, AttckMAX, BodyPack, BugStop, NumbrOpn) from act 5.
 

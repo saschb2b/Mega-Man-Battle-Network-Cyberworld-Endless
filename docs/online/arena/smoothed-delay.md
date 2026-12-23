@@ -1,9 +1,9 @@
 ---
 type: Engine Mechanism
 title: "Smoothed delay"
-description: "Smoothed delay (issue #128's first step): a wait moves the game's clock, the leading game holds a tick (`arena_sync.c`), the server's `delay_for` fits the delay to both games' pings, measured through a relay."
+description: "Smoothed delay (issue #128's first step): the leading game holds a tick (`arena_sync.c`), the server's `delay_for` fits the delay to both games' pings, a wait moved the game's clock until December 2026, measured through a relay."
 tags: [online, arena]
-generated: { by: claude-code/unrecorded, at: 2026-10-21T14:31:15Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 ---
 
 # Smoothed delay
@@ -27,7 +27,9 @@ each game's.
 
 **What changed** (no message on the wire):
 
-- *A wait moves the clock.* A frame whose keys have not come still waits,
+- *A wait moves the clock* (until 23 December 2026: with a rollback
+  window it handed one player's late key on to the other, [Late
+  keys](late-keys.md)). A frame whose keys have not come still waits,
   but the tick after it samples no key and runs that frame instead of two
   (`arena.c`): the game's clock is a tick later, the wait is one frame
   shown twice and none skipped, and a game that led waits only as many

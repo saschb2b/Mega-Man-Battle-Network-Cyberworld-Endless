@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 ---
 
 # Portable saves
@@ -69,7 +69,7 @@ explain the list. [Saving and losing](../GUIDE.md#saving-and-losing)
 covers the controls.
 
 - With a save, the title opens on CONTINUE. Its label names the last
-  playable run and layer, such as 02 L3 or Dive L10. One step down,
+  playable run and layer, such as 02 L3 or Weekly L10. One step down,
   RUNS lists the personal slots, an unfinished weekly dive and New run
   when a personal slot is free. SAVES still handles transfers.
 - `title_runs.c` keeps slot order fixed and selects the most recently
@@ -119,6 +119,12 @@ Options' kin: the pages CLOUD, CODE and FILE as its tabs, turned by L
 and R or a tap (no row where the system has FILE alone: the PSP, a 3DS
 build without libcurl). The THIS DEVICE strip shows the run and the
 latest recorded play date across personal slots and the weekly dive.
+An unfinished dive is named with the run, as it is saved and carried with
+it: "L4  Weekly L5" on a slim strip, which gives up the date where the two
+need its room, and "Weekly Dive L5" in the area's place on a tall one and
+in a comparison (`BackupInfo.dive_depth`, read from the files by
+`read_dive`). Until 23 December 2026 a device with a dive alone read "No
+runs yet".
 A tall strip also shows the record ("3 runs, best
 Layer 9", or "No runs yet", which a first start's device, its `savedata/`
 not yet made, reads too: `backup_local_info` takes a missing folder for
@@ -279,8 +285,9 @@ and `weekly.sav` (`src/core/weekly.h`, magic `CWW1`, 76 bytes,
 week and seed, unfinished or not, whether its crew has pulled it
 back, [the shared dive](../online/shared-dive.md), and how it began,
 [the week's net](../online/weekly-net.md), The start's fingerprint), a dive's end waiting
-to be posted and the deepest layer of the week's dives (the summary's
-"This week"). It grows at its end: a file of an older build (28 or 36
+to be posted, the deepest layer of the week's dives (the summary's
+"This week") and whether the portal has said what a dive is (byte 35,
+`told`, spare until 23 December 2026). It grows at its end: a file of an older build (28 or 36
 bytes) reads with the new bytes zero, its dive's start none read.
 The normal slot's files are not written while a dive is played: a
 playtest hashed all twelve before a dive began and after it ended, the

@@ -120,6 +120,8 @@ void square_arena_describe(FILE *f) {
 		ArenaNumbers n;
 		arena_numbers(SA.arena, &n);
 		fprintf(f, "arenastalls %u\narenaframes %u\n", (unsigned)n.stalls, (unsigned)n.frames);
+		/* (the ticks my clock was held, the frames of delay lent him and asked of him: arena_pace.h) */
+		fprintf(f, "arenapace held %u lent %u asked %u\n", (unsigned)n.held, n.lent, n.asked);
 	}
 	const SquareBout *b = square_arena_last();
 	fprintf(f, "bouts %u\nbout %s", b->bouts, b->result < 5 ? results[b->result] : "other");

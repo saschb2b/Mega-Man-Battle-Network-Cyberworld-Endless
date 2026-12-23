@@ -236,6 +236,21 @@ static bool net_poll_lag(ArenaLink *link, int *lag) {
 	return false;
 }
 
+/* (a battle of two's: the lag note's own frame, which every server relays as it stands) */
+static void net_send_ask(ArenaLink *link, unsigned frames) {
+	ArenaNetLink *l = of(link);
+	uint8_t data[ARENA_HASH_BYTES];
+	if (arena_wire_hash(data, l->match, ARENA_NET_LAG, (uint64_t)ARENA_NET_ASKS << 48 | (frames & 0xFFu))) l->out(l->context, data, sizeof data);
+}
+
+static bool net_poll_ask(ArenaLink *link, unsigned *frames) {
+	ArenaNetSeat *s = &of(link)->from[peer_seat(of(link))];
+	if (!s->asks_delay) return false;
+	s->asks_delay = false;
+	*frames = s->delay;
+	return true;
+}
+
 static void net_tick(ArenaLink *link) {
 	ArenaNetLink *l = of(link);
 	++l->ticks;
@@ -266,6 +281,8 @@ ArenaLink *arena_link_net(ArenaNetLink *l, uint32_t match, unsigned side, unsign
 	l->match = match;
 	l->seats = 2;
 	l->link.own = l->link.peer_own = delay;
+	l->link.send_ask = net_send_ask;
+	l->link.poll_ask = net_poll_ask;
 	/* (the first D frames are released keys on every side: each stream begins at D) */
 	l->sent = l->flushed = delay;
 	for (unsigned k = 0; k < ONLINE_SEATS; ++k) l->from[k].next = l->from[k].polled = l->from[k].lacks = delay;
@@ -282,6 +299,8 @@ void arena_link_net_seats(ArenaNetLink *l, unsigned seat) {
 	l->link.seat = seat < ONLINE_SEATS ? seat : 0;
 	l->link.side = seat & 1u;
 	l->link.poll_player = net_poll_player;
+	l->link.send_ask = NULL;
+	l->link.poll_ask = NULL;
 }
 
 void arena_link_net_party(ArenaNetLink *l, unsigned seat, unsigned n) {
@@ -290,6 +309,8 @@ void arena_link_net_party(ArenaNetLink *l, unsigned seat, unsigned n) {
 	l->link.seat = seat < l->seats ? seat : 0;
 	l->link.side = l->link.seat & 1u;   /* (arena_link_seat: a seat below 2 by its side) */
 	l->link.poll_player = net_poll_player;
+	l->link.send_ask = NULL;
+	l->link.poll_ask = NULL;
 }
 
 void arena_link_net_gone(ArenaNetLink *l, unsigned seat) {
@@ -323,6 +344,11 @@ static void my_hashes_again(ArenaNetLink *l) {
 
 static void decode_lag(ArenaNetLink *l, unsigned seat, uint64_t hash) {
 	ArenaNetSeat *s = &l->from[seat];
+	if (hash >> 48 == ARENA_NET_ASKS) {
+		s->asks_delay = true;
+		s->delay = (uint8_t)hash;
+		return;
+	}
 	if ((hash >> 16) != 0) {
 		/* Multi-seat format: 16 bits per target seat, bit 15 = valid, low 15 bits signed lag. */
 		for (unsigned k = 0; k < ONLINE_SEATS; ++k) {

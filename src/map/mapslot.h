@@ -31,6 +31,7 @@ typedef struct {
 } MysteryData;
 
 #define MD_KIND_ZENNY  3   /* (a content's first byte, where it holds zenny) */
+#define MD_KIND_PROGRAM 9  /* ... a NaviCust program: its value the program's key item (BN6_PROGRAM_ITEMS + program * 4), its colour where a chip's code is */
 
 #define MYSTERY_BLUE   1
 #define MYSTERY_PURPLE 3   /* locked: the game's text asks for an Unlocker (item 0x85) and takes it */

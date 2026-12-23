@@ -12,13 +12,13 @@
 #include "director_layer.h"
 #include "director_state.h"
 #include "fork_panel_text.h"
-#include "gfx.h"
 #include "guardians.h"
 #include "liberation.h"
 #include "liberation_words.h"
 #include "loot.h"
 #include "meta.h"
 #include "nets_words.h"
+#include "pet_look.h"
 #include "powers.h"
 #include "rivals.h"
 #include "save.h"
@@ -116,6 +116,17 @@ static void first_dive(const char *area) {
 	D.beat_first = !(profile.heard & HEARD_FIRST_DIVE);
 }
 
+/* The first layer of the week's dive: whose net this is, before anything on
+ * it. A player's first of all hears that their own waits; a later week's,
+ * that this one is new (docs/online/weekly-net.md, Telling a dive from a
+ * run). The words of a run's first dive stay unsaid for that run. */
+static void week_dive(void) {
+	snprintf(D.beat, sizeof D.beat, "%s", weekly_intro_first()
+		? "@M Whoa... So this is the Deep Net!|@M It's new every week,Lan!|@L Then our own net can wait! Let's find the exit pad!"
+		: "@M A whole new Deep Net,Lan!|@L Alright! Let's see how deep we get!");
+	D.dive_card = true;
+}
+
 /* Arriving where a super boss waits, or on the first layer of the act whose
  * end the older Net's legend the run took waits at (docs/game/bosses/legends.md):
  * what MegaMan senses of him; NULL for neither */
@@ -177,6 +188,7 @@ void arrival_words(void) {
 	else if (run.depth == 1) {
 		/* (the week's dive: its first layer's words and the act's card once a week, not every dive; issue #779) */
 		if (heard_this_week) D.area_card = false;
+		else if (weekly_on()) week_dive();
 		else first_dive(area);
 		weekly_intro_mark();
 	}
@@ -250,20 +262,25 @@ const char *bracket_round_label(int round) {
 	return labels[round < 0 ? 0 : round > 2 ? 2 : round];
 }
 
-void area_card(void) {
-	char act[CINEMA_LINE];
-	int biome = run.biome, act_no = ((run.depth - 1) % CYCLE_LAYERS) / 3 + 1;
+/* ... over the area's name: the act, or what the place is to the run */
+static void card_top(char *act, size_t n, int biome) {
+	int act_no = ((run.depth - 1) % CYCLE_LAYERS) / 3 + 1;
 	/* (the Undernet's layer and the Glitch layer stand in the act's second
 	 * layer's place since issue #922, no warp of their own on a floor:
 	 * their card is the act's, as "Through a dark warp" was no longer) */
-	if (run.side_kind == LAYER_SECRET) snprintf(act, sizeof act, "Beyond the sealed gate");
-	else if (run.side_kind == LAYER_BACK) snprintf(act, sizeof act, "A trip back");
-	else if (biome == BIOME_NEST && run_short_nest(run.depth) && run.depth > SHORT_LAYERS) snprintf(act, sizeof act, "Below the Nest");
-	else if (biome == BIOME_NEST && net_version() > 1) snprintf(act, sizeof act, "The bottom of Net V%d", net_version());
-	/* (as deep as Dad's lab sees from there: camp_words.c) */
-	else if (biome == BIOME_NEST) snprintf(act, sizeof act, "%s", run.mode == RUN_SHORT ? "As far as we can see" : "The bottom of the Net");
-	else if (net_version() > 1) snprintf(act, sizeof act, "Net V%d - Act %d", net_version(), act_no);
-	else snprintf(act, sizeof act, "Act %d", act_no);
+	if (run.side_kind == LAYER_SECRET) snprintf(act, n, "Beyond the sealed gate");
+	else if (run.side_kind == LAYER_BACK) snprintf(act, n, "A trip back");
+	else if (biome == BIOME_NEST && run_short_nest(run.depth) && run.depth > SHORT_LAYERS) snprintf(act, n, "Below the Nest");
+	else if (biome == BIOME_NEST && net_version() > 1) snprintf(act, n, "The bottom of Net V%d", net_version());
+	/* (as deep as Dad's lab sees from there: camp_words.c; the week's dive is another net) */
+	else if (biome == BIOME_NEST) snprintf(act, n, "%s", weekly_on() ? "The bottom of the Deep Net" : run.mode == RUN_SHORT ? "As far as we can see" : "The bottom of the Net");
+	else if (net_version() > 1) snprintf(act, n, "Net V%d - Act %d", net_version(), act_no);
+	else snprintf(act, n, "Act %d", act_no);
+}
+
+/* The card's last line into `ahead`, empty for none; true where nothing yet
+ * says who waits (the moving signal) */
+static bool card_ahead(char *ahead, size_t n, int biome) {
 	/* the guardian ahead, from the start, so the folder can be set for it
 	 * (as Slay the Spire shows each act's boss), where MegaMan has met him
 	 * (his title card at the arena the reveal: a CONTINUE from its door said
@@ -272,26 +289,46 @@ void area_card(void) {
 	 * CONTINUE past the rumor, session 63): else "???", as nothing yet says
 	 * who (docs/game/meta/what-megaman-knows.md, what MegaMan knows; his
 	 * element alone gave SpoutMan away) */
-	char ahead[48] = "";
 	bool signal = false;
+	ahead[0] = 0;
 	if (run.side_kind == LAYER_NORMAL || (run.side_kind == LAYER_SECRET && layer.boss_layer)) {
 		int navi = run.side_kind == LAYER_NORMAL ? run_guardian(biome) : run.boss_order[biome];
 		bool heard = run.side_kind == LAYER_NORMAL && guardian_heard(), met = guardian_met(navi);
 		signal = !met;
-		snprintf(ahead, sizeof ahead, "Guardian: %s%s", met || heard ? guardian(navi)->name : "???", !met && heard ? "?" : "");
+		snprintf(ahead, n, "Guardian: %s%s", met || heard ? guardian(navi)->name : "???", !met && heard ? "?" : "");
 	}
 	/* (a CONTINUE by a guardian already deleted: it said he waited) */
 	if (D.objs.guardian.navi && boss_beaten()) {
 		signal = false;
-		snprintf(ahead, sizeof ahead, "%s deleted", guardian(D.objs.guardian.navi)->name);
+		snprintf(ahead, n, "%s deleted", guardian(D.objs.guardian.navi)->name);
 	}
 	/* (a trip back: what it has cost, docs/world/home/) */
-	if (run.side_kind == LAYER_BACK) snprintf(ahead, sizeof ahead, "The Net's clock: %d", run.clock);
-	size_t k = strlen(act);
-	snprintf(act + k, sizeof act - k, "%s", nets_card(biome));
+	if (run.side_kind == LAYER_BACK) snprintf(ahead, n, "The Net's clock: %d", run.clock);
+	return signal;
+}
+
+/* The week's dive's name where an act's card has its area, and under it what
+ * becomes of what is found; the area and the act's signal over it, the
+ * guardian ahead as on every card. A player took a dive for their run, and
+ * the viruses on its BtlrCard for lost ones (23 December 2026): the act's
+ * card was a run's to the letter. */
+static const char dive_name[] = "Weekly Dive", dive_motto[] = "What you find here stays here";
+
+void area_card(void) {
+	char act[CINEMA_LINE], ahead[48];
+	int biome = run.biome;
 	SDL_Color accent;
 	const char *motto = card_motto(biome, &accent);
 	const char *area = run.side_kind == LAYER_CROSSTALK ? fork_text_radio() : guardian_area_name(biome);
+	bool signal = card_ahead(ahead, sizeof ahead, biome);
+	if (D.dive_card) {
+		snprintf(act, sizeof act, "%s", area);
+		area = dive_name;
+		motto = dive_motto;
+		accent = LOOK_WEEK;
+	} else card_top(act, sizeof act, biome);
+	size_t k = strlen(act);
+	snprintf(act + k, sizeof act - k, "%s", nets_card(biome));
 	cinema_card(act, area, motto, ahead[0] ? ahead : NULL, accent, 200, signal);
 }
 

@@ -466,6 +466,14 @@ static void week(void) {
 	/* (issue #779: one box, the count the server's, none said where it has not told it) */
 	assert(!strcmp(square_week_question(true, 3), "3 NAVIS DIVING!\nDIVE IN?\n") && strstr(square_week_question(true, 1), "1 NAVI DIVING!") &&
 		strstr(square_week_question(true, 0), "NO NAVI") && !strstr(square_week_question(false, 0), "NAVI"));
+	/* (the page before a player's first dive: one box, three lines of sixteen letters at most) */
+	const char *rule = square_week_rule();
+	int lines = 1, wide = 0;
+	for (const char *c = rule; *c; ++c) {
+		if (*c == '\n') { ++lines; wide = 0; } else ++wide;
+		assert(wide <= 16);
+	}
+	assert(lines == 3 && strstr(rule, "YOUR OWN NET\nWAITS"));
 	WeeklyRecord post = { 0 };
 	post.r_week = 2963; post.r_seed = 0xF521FE36u; post.r_depth = 5; post.r_act = 2; post.r_minutes = 12; post.r_hash = 0x1234;
 	assert(online_week_post(&post, 0) && sent_size == ONLINE_WEEK_POST_BYTES);

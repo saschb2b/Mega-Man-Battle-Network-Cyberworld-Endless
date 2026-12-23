@@ -76,6 +76,7 @@
 static struct {
 	bool up;
 	bool records;
+	bool own_run;   /* a run of the player's own waits on the title */
 	EmblemNotice emblem;
 	int t;
 	int past;     /* layers the best has run on past what it was (title_summary_run_on) */
@@ -88,10 +89,11 @@ static void snap_release(void) {
 	U.snap_ready = false;
 }
 
-void title_summary_open(void) {
+void title_summary_open(bool own_run) {
 	snap_release();
 	memset(&U, 0, sizeof U);
 	U.up = true;
+	U.own_run = own_run;
 }
 
 bool title_summary_shown(void) { return U.up; }
@@ -410,7 +412,7 @@ static void records_middle_draw(int x0, int y0) {
 	summary_form(form, sizeof form, meta_form_name(run.form), run.cross ? guardian(run.cross)->name : NULL);
 	loadout_row(f, 0, summary_text(SM_FOLDER), meta_folder(run.folder)->name);
 	loadout_row(f, 1, summary_text(SM_FORM), form);
-	loadout_row(f, 2, summary_text(SM_NET), title_dive ? summary_text(SM_DIVE) : summary_net_mode(net, sizeof net, run.mode, run.threat));
+	loadout_row(f, 2, summary_text(SM_NET), title_dive ? summary_text(SM_NET_DEEP) : summary_net_mode(net, sizeof net, run.mode, run.threat));
 }
 
 static void records_note_draw(int x0, int y0) {
@@ -430,7 +432,8 @@ static void records_note_draw(int x0, int y0) {
 		emblem_notice_draw(&U.emblem, r);
 		return;
 	}
-	const char *next = title_dive ? summary_dive_words(true) : profile_run_seeded() ? summary_text(SM_SEEDED) : meta_next_goal();
+	/* (a dive's: what becomes of what was found there, and where the player's own run is) */
+	const char *next = title_dive ? summary_text(U.own_run ? SM_DIVE_BACK : SM_DIVE_NEW) : profile_run_seeded() ? summary_text(SM_SEEDED) : meta_next_goal();
 	if (next) look_wrapped(next, r.x + 5, r.y + 1, r.w - 10, NOTE_LINES, LOOK_INK, LOOK_INK_SHADE);
 }
 

@@ -3,7 +3,7 @@ type: Feature
 title: "The PET"
 description: "The PET in a run (`src/director/pet.c`): BN6's screens, Save taking a checkpoint, Options in Comm's place, E-Mail as Dad's lab, KeyItem's profile items and the Jukebox, and the hooks that take them over."
 tags: [game, pet]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 ---
 
 # The PET
@@ -24,7 +24,7 @@ a use of its own.
 | Options (BN6's Comm) | The game's Options over the PET |
 | Forms (after MegaMan) | The forms screen: the run's Crosses, five marked for CROSSSELECT, and its Souls |
 | Save | Saves the run where MegaMan stands |
-| PLACE | The area beside the layer ("JudgeTree 14") |
+| PLACE | The area beside the layer ("JudgeTree 14"), "Deep Net 14" on [the week's dive](../online/weekly-net.md#telling-a-dive-from-a-run) |
 
 ## Save
 

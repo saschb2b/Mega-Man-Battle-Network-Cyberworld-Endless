@@ -171,6 +171,33 @@ class UdpTests(unittest.IsolatedAsyncioTestCase):
         ga.send(udp.KEYS_KIND, keys(match, 12, [2]), sequence=2)
         await gb.nothing()
 
+    async def test_whether_datagrams_come_through_is_told(self):
+        """A closed UDP port shows in /health and in the day's totals: the players bound, and the battles both sides'
+        keys came as datagrams in, not those where one's came over the WebSocket alone"""
+        a, a_id, ga = await self.connect("Alpha")
+        self.assertEqual((self.server.health()["players"], self.server.health()["udp"]), (1, 0))
+        await ga.hello()
+        self.assertEqual(self.server.health()["udp"], 1)
+        b, b_id, gb = await self.connect("Beta")
+        await gb.hello()
+        for both in (False, True):
+            await a.send(protocol.ARENA.pack(SPEC["arena"], 1, b_id, 0, 0, 7))
+            match = protocol.ARENA_STATE.unpack(await a.message(SPEC["arena_state"]))[2]
+            await b.message(SPEC["arena_state"])
+            await b.send(protocol.ARENA.pack(SPEC["arena"], 2, match, 0, 0, 7))
+            await a.message(SPEC["arena_state"])
+            await b.message(SPEC["arena_state"])
+            ga.send(udp.KEYS_KIND, keys(match, 4, [1]))
+            await gb.take()
+            if both:
+                gb.send(udp.KEYS_KIND, keys(match, 4, [2]))
+                await ga.take()
+            await a.send(protocol.ARENA.pack(SPEC["arena"], 4, match, 0, 0, 7))
+            await a.message(SPEC["arena_state"])
+            await b.message(SPEC["arena_state"])
+            today = self.server.daily.snapshot()
+            self.assertEqual((today["battles_finished"], today["battles_udp"]), (2, 1) if both else (1, 0))
+
     async def test_no_battle_nothing_relayed(self):
         a, a_id, ga = await self.connect("Alpha")
         b, b_id, gb = await self.connect("Beta")

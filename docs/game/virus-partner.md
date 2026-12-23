@@ -3,7 +3,7 @@ type: Design
 title: "The Virus Den and MegaMan's partner"
 description: "The Virus Den, the BtlrCard families you can bring on a run, how a call chip works and grows, what the den remembers, and the design choices behind it."
 tags: [game, design, viruses, meta]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 sources:
   - id: discord
     resource: "https://discord.com/channels/1572977737558265896/1572978639568511006 (the ideas forum: Virus \"Pet\" System, Gotcha Force Style Virus Mode, Greg's idea, Operation Battle Mode) and #general, read through the owner's signed-in browser"
@@ -57,6 +57,37 @@ set family bits queue a visit. The two starters, a repeat Rare and a
 restored card skip it.
 The profile already has the family when the picture starts. A quit
 during the warp keeps the resident without replaying the animation.
+
+## Kept across runs
+
+The den belongs to the player, not to a run. The BtlrCard and its
+families, each one's forms, care, meals, feats and diary, the songs and
+the games' best scores are on the profile, which all of a player's own
+runs share. A run holds only who travels with it, under which code, and
+the HP each family has left. Raising a virus takes many visits home,
+which is why it lasts.
+
+On 23 December 2026 a 3DS player asked whether the garden is kept.
+Nothing on the way had told them. Now it is said where it matters, once
+each:
+
+- The Virus Battler hands over the card with YOURS FOR GOOD!
+- Grow's strip reads KEPT ACROSS RUNS before a chip is spent.
+- RECORDS lists "a virus partner" after the first run with the card.
+- The next run's setup opens on its Partner row, marked NEW: "Bring one
+  from your card". Somebody who has brought one on two runs already has
+  found the row and is told neither.
+
+The viruses this player missed were on the week's dive, which has
+[a den of its own](../online/weekly-net.md#telling-a-dive-from-a-run). A
+dive begins with the card as it is at home, so a Mettaur raised to V2
+comes along as a V2. What joins, grows or is learned down there ends with
+the dive, and the same places say so: ONLY FOR THIS DIVE!, THIS DIVE
+ONLY, and no row in RECORDS.
+
+`virus-partner/kept-across-runs` wins the card and a Rare in one run,
+cares for one at home, is deleted and finds all of it in the next run.
+`weekly-dive/viruses-stay-down-there` holds the other half.
 
 ## The clearing
 

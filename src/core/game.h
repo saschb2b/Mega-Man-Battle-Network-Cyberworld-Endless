@@ -118,8 +118,9 @@ void title_describe(FILE *f);
  * title, and in the base camp's ending over the game (camp.c). Opened on
  * the run; a frame of it, true as the player closes it (A or START turns to
  * the records, then closes them); whether it shows; its picture's top left
- * at (x0, y0). */
-void title_summary_open(void);
+ * at (x0, y0). `own_run`: a run of the player's own waits on the title,
+ * which a dive's end sends them back to. */
+void title_summary_open(bool own_run);
 bool title_summary_update(void);
 bool title_summary_shown(void);
 void title_summary_draw(int x0, int y0);

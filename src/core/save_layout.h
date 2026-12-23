@@ -208,6 +208,7 @@ _Static_assert(offsetof(WeeklyStart, off) == 9, "WeeklyStart.off save offset cha
 _Static_assert(offsetof(WeeklyStart, pack) == 15, "WeeklyStart.pack save offset changed");
 _Static_assert(offsetof(WeeklyStart, kept) == 16, "WeeklyStart.kept save offset changed");
 _Static_assert(offsetof(WeeklyRecord, older_slots) == 34, "WeeklyRecord.older_slots save offset changed");
+_Static_assert(offsetof(WeeklyRecord, told) == 35, "WeeklyRecord.told save offset changed");
 _Static_assert(offsetof(WeeklyRecord, intro_week) == 32, "WeeklyRecord.intro_week save offset changed");
 _Static_assert(offsetof(WeeklyRecord, week) == 0, "WeeklyRecord.week save offset changed");
 _Static_assert(offsetof(WeeklyRecord, running) == 2, "WeeklyRecord.running save offset changed");

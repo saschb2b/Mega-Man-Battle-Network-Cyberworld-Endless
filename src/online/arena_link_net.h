@@ -60,7 +60,9 @@ typedef bool (*ArenaSend)(void *context, const uint8_t *data, size_t size);
 #define ARENA_NET_HASHES  16
 #define ARENA_NET_READY   0xFFFFFFFFu   /* ARENA_HASH's frame for "ready, my pair's hash at the Custom screen" */
 #define ARENA_NET_RECORD  0xFFFFFFFEu   /* ... for "my cores' installs' record" (xinstall_log.h's hash, 0 none), sent before the ready */
-#define ARENA_NET_LAG     0xFFFFFFFDu   /* ... for "my least lag of your keys", its low 16 bits signed ticks (protocol v11, arena_sync.h) */
+#define ARENA_NET_LAG     0xFFFFFFFDu   /* ... for "my lag of your keys", its low 16 bits signed ticks (protocol v11, arena_sync.h) */
+#define ARENA_NET_ASKS    1u            /* ... the lag note's bits 48-63, "frames of delay I ask of your keys" in its low byte instead (arena_pace.h): a
+                                         * lag for each of four seats has bit 15 set in each, so an older game reads none of it */
 #define ARENA_NET_HAVE    0xFFFFFFFCu   /* ... for "send your keys again from this frame", its low 32 bits the frame, bits 32-35 whose seat's (v21) */
 #define ARENA_NET_ASK     30            /* ticks between two asks for one seat's keys while a gap lasts */
 #define ARENA_NET_FLUSH   1             /* my keys a message, the outbox willing */
@@ -85,6 +87,8 @@ typedef struct {
 	int16_t lag;
 	bool seat_lagged[ONLINE_SEATS];   /* multi-seat lag notes reported by this seat (indexed by target seat) */
 	int16_t seat_lag[ONLINE_SEATS];
+	bool asks_delay;                  /* frames of delay asked of my keys, not yet taken */
+	uint8_t delay;
 	bool asked;                       /* its keys asked for again (v21), at asked_at */
 	uint32_t asked_at;
 	uint32_t lacks;                   /* the first of my frames it lacks, as its last datagram said (v32) */

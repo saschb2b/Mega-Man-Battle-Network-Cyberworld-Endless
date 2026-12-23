@@ -24,6 +24,7 @@
 #include "stands_wire.h"
 #include "team_check.h"
 #include "team_outbox.h"
+#include "test_arena_pace.h"
 #include "watch_keys.h"
 
 /* (the game's chip records, no ROM here: every id to chip_last known but one the test names, online_chips.h) */
@@ -691,9 +692,10 @@ static void play_four(unsigned delay, unsigned latency, unsigned ticks, unsigned
  * ticks of wall time run, each game holding as its sync says. With
  * `notes`, each says its least lag to the other once a second, as v11's
  * games do (arriving the two halves later). `loud` the ticks a game's keys
- * are not quiet, from the first (a hold waits for a quiet tick). Returns
- * the holds of each, in `late` the keys that came after their frame was
- * due, from the fifth second on, and each game's least lag at the end */
+ * are not quiet, from the first (a hold waits for a quiet tick, unless it
+ * leads by far). Returns the holds of each, in `late` the keys that came
+ * after their frame was due, from the fifth second on, and each game's lag
+ * at the end */
 typedef struct { uint32_t holds[2], late, last_hold[2]; int lag[2]; } SyncRun;
 
 static SyncRun sync_notes(unsigned offset, const unsigned half[2], unsigned delay, unsigned ticks, bool notes, unsigned loud) {
@@ -712,16 +714,18 @@ static SyncRun sync_notes(unsigned offset, const unsigned half[2], unsigned dela
 		for (unsigned i = 0; i < 2; ++i) {
 			if (i == 1 && w < offset) continue;
 			int lag;
-			if (notes && w % ARENA_SYNC_NOTE == 0 && arena_sync_least(&sync[i], &lag)) {
+			if (notes && w % ARENA_SYNC_NOTE == 0 && arena_sync_lag(&sync[i], &lag)) {
 				unsigned k = ntail[i]++ % NOTES;
 				note[i][k].at = w + half[0] + half[1];
 				note[i][k].lag = lag;
 			}
 			while (nhead[i ^ 1] != ntail[i ^ 1] && note[i ^ 1][nhead[i ^ 1] % NOTES].at <= w)
 				arena_sync_peer(&sync[i], note[i ^ 1][nhead[i ^ 1]++ % NOTES].lag);
-			if (arena_sync_hold(&sync[i], w >= loud)) {
+			int lead = 0;
+			bool far = arena_sync_lead(&sync[i], &lead) && lead >= ARENA_SYNC_FAR;
+			if (arena_sync_hold(&sync[i], w >= loud, 0)) {
 				assert(!r.holds[i] || w - r.last_hold[i] >= ARENA_SYNC_SPREAD);
-				assert(w >= loud || w - (i ? offset : 0) >= ARENA_SYNC_LOUD);
+				assert(far || w >= loud || w - (i ? offset : 0) >= ARENA_SYNC_LOUD);
 				++r.holds[i];
 				r.last_hold[i] = w;
 			} else {
@@ -739,7 +743,7 @@ static SyncRun sync_notes(unsigned offset, const unsigned half[2], unsigned dela
 			}
 		}
 	}
-	for (unsigned i = 0; i < 2; ++i) arena_sync_least(&sync[i], &r.lag[i]);
+	for (unsigned i = 0; i < 2; ++i) arena_sync_lag(&sync[i], &r.lag[i]);
 	return r;
 }
 
@@ -758,7 +762,7 @@ static void sync(void) {
 	/* no hold before a second's keys are judged, nor without a round trip */
 	ArenaSync none;
 	arena_sync_init(&none);
-	for (int i = 0; i < 200; ++i) { arena_sync_arrived(&none, 40); assert(!arena_sync_hold(&none, true)); }
+	for (int i = 0; i < 200; ++i) { arena_sync_arrived(&none, 40); assert(!arena_sync_hold(&none, true, 0)); }
 	/* the game whose ready came last leads by the one way (here four ticks, each 2 from the server) and
 	 * at the server's delay (3, a tick, the round trip) its keys came late: it holds, spread out, until
 	 * its lag is its round trip and a tick, then never again; the other never holds; nothing is late */
@@ -786,6 +790,36 @@ static void sync(void) {
 	assert(r.holds[0] > 0 && abs(r.lag[0] - r.lag[1]) <= 1);
 	r = sync_notes(4, uneven, 3 + 1 + 6, 3600, true, 240);
 	assert(r.holds[0] > 0 && r.last_hold[0] >= 240 && abs(r.lag[0] - r.lag[1]) <= 1);
+	/* the other's note is of keys from before my clock's last holds: they are reckoned in as it comes, so the game
+	 * that led by 6 holds three times, 20 ticks apart, and not a fourth for a note that knows of none of them */
+	arena_sync_init(&s);
+	arena_sync_rtt(&s, 100);
+	for (int i = 0; i < 60; ++i) arena_sync_arrived(&s, 10);
+	arena_sync_peer(&s, 4);
+	uint32_t at[8], held = 0;
+	for (uint32_t w = 0; w < 120; ++w) {
+		if (w == 45 || w == 105) arena_sync_peer(&s, 4);
+		if (arena_sync_hold(&s, true, 0)) at[held++ & 7] = w;
+		else if (w > 60) arena_sync_arrived(&s, 7);
+	}
+	int lag, lead;
+	assert(held == 3 && at[1] - at[0] == ARENA_SYNC_SPREAD && arena_sync_lead(&s, &lead) && lead < ARENA_SYNC_EVEN);
+	/* ... and once it knows them, he is taken at his word */
+	for (uint32_t w = 0; w < 200; ++w) arena_sync_hold(&s, true, 0);
+	arena_sync_peer(&s, 7);
+	assert(s.peer_lag == 7 && s.held == 3);
+	/* a hitch: the keys that piled up while my game stood still come with no lag, which is no lead of the other's */
+	arena_sync_init(&s);
+	for (int i = 0; i < 60; ++i) arena_sync_arrived(&s, i >= 30 && i < 48 ? i - 40 : 8);
+	assert(arena_sync_lag(&s, &lag) && lag == 8);
+	/* frames of my pair owed: a held tick runs them, so nobody sees it, and I hold as long as I lead */
+	arena_sync_init(&s);
+	arena_sync_rtt(&s, 100);
+	assert(arena_sync_hold(&s, false, 1) && !arena_sync_hold(&s, false, 0));   /* (before anything is known: my clock waits) */
+	for (int i = 0; i < 60; ++i) arena_sync_arrived(&s, 10);
+	arena_sync_peer(&s, 3);
+	for (held = 0; held < 60 && arena_sync_hold(&s, false, 5); ++held) {}
+	assert(held == 3 && arena_sync_lag(&s, &lag) && lag == 7);
 	/* the round trips said for the delay: mean and twice the spread, one a ping */
 	ArenaPings p;
 	memset(&p, 0, sizeof p);
@@ -799,6 +833,9 @@ static void sync(void) {
 	assert(p.n == ARENA_SYNC_PINGS && arena_pings_latency(&p) == 60);
 	/* the window a frame's cost affords (the Nova's 1.07 ms a battle frame: 9; this machine's 0.9: 10, the most), and the latency said less what it covers */
 	assert(arena_window_for(1.07) == 9 && arena_window_for(0.9) == ARENA_WINDOW_MOST && arena_window_for(6.0) == 0 && arena_window_for(0) == 0);
+	/* ... and what it reaches to in need: five frames more, fewer where a tick and a half would not do, none without a window */
+	assert(arena_reach_for(1.07, 9) == 14 && arena_reach_for(0.9, 10) == 15 && arena_reach_for(2.7, 3) == 7 && arena_reach_for(5.3, 1) == 3);
+	assert(arena_reach_for(6.0, 0) == 0 && arena_reach_for(0, 4) == 4 && arena_reach_for(30, 4) == 4);
 	/* (the window but a frame: the tick a key waits to be taken, issue #167) */
 	assert(arena_ask_ms(100, 0) == 117 && arena_ask_ms(100, 4) == 50 && arena_ask_ms(60, 4) == 10 && arena_ask_ms(50, 4) == 0);
 	assert(arena_ask_ms(0, 1) == 0 && arena_ask_ms(16, 1) == 16 && arena_ask_ms(0, 0) == 17);
@@ -1437,7 +1474,8 @@ static void checks(void) {
 	assert(team_check_pa(pa_read, NULL, lists, 336, stars, 3) && team_check_pa(pa_read, NULL, lists, 320, kind4, 2));
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+	if (argc > 1 && !strcmp(argv[1], "--links")) { arena_pace_table(); return 0; }
 	pet_text();
 	formats();
 	buffer();
@@ -1453,6 +1491,7 @@ int main(void) {
 	udp_keys();
 	link_net();
 	sync();
+	test_arena_pace();
 	stands();
 	watch_keys();
 	report();

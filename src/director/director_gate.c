@@ -132,14 +132,16 @@ bool home_gate_save(void) {
 	save_queue_wait();
 	if (save_write_failures() != failures) return false;
 	D.home_save_due = false;
-	D.saved_at = "Run saved at the Net Square's gate";
+	D.saved_at = "at the Net Square's gate";
 	return true;
 }
 
 /* The checkpoint not written: told on the capsule, as "Run saved" is, and
  * MegaMan stays home */
 static void stay(void) {
-	capsule_say("saved", &(CapsuleLine){ CAPSULE_WARN, NULL, "Run not saved", "" }, 150);
+	CapsuleLine line = { .mark = CAPSULE_WARN };
+	SDL_strlcpy(line.text, capsule_unsaved_words(), sizeof line.text);
+	capsule_say("saved", &line, 150);
 	talk_start(gate_save_failed(), FACE_MEGAMAN);
 }
 

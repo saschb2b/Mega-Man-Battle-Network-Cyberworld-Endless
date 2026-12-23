@@ -19,10 +19,12 @@ bool fits_beside_placed(int v);
 bool fits_beside_with(int v, int program);
 void grant_spins(void);
 void spins_sync(void);
-/* What the profile knows, for the drafts' packing: the Spins found and the compression codes (navicust_set_spins, navicust_set_codes) */
+/* board_drafts.c: what the profile knows, for the drafts' packing: the Spins found and the compression codes (navicust_set_spins, navicust_set_codes) */
 void drafts_sync(void);
 /* SoulT+1 open to the layer's draft and vendor, or not (navicust_set_soul): once its objects are known, before their scripts */
 void soult_sync(void);
+/* ... and the floor of the act to come open to its guardian's draft (navicust_set_floor) */
+void floor_sync(void);
 void item_given(int item);
 void spin_watch(void);
 void reg_watch(void);

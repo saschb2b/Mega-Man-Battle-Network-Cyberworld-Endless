@@ -119,6 +119,16 @@ void den_info(int x, int y, const char *title, const char *line) {
 	control_info(line, f.x + 6, f.y + 4, f.w - 12, 2);
 }
 
+void den_screen(int x, int y, const char *title) {
+	enum { AFTER = 8, STRIPES = 40 };   /* the gap past the title, and what the band's stripes keep */
+	look_screen(x, y, CORE_W, CORE_H, title);
+	const char *tag = den_lasts();
+	int at = 16 + look_title_width(title) + AFTER, end = tag ? at + look_caps_width(tag) : 0;
+	if (!tag || end > CORE_W - STRIPES) return;
+	look_band_space(x, y, CORE_W, title, end);
+	look_caps(x + at, y + 6, tag, LOOK_WEEK, LOOK_GREEN_LO);
+}
+
 void director_draw_den(void) {
 	if (jukebox_shown()) return;
 	den_arrival_draw();
@@ -132,7 +142,7 @@ void director_draw_den(void) {
 	shown.form = (uint8_t)partner_form_now(den.ai);
 	const PartnerTrip *t = &shown;
 	const PartnerHistory *h = &profile.den[den.ai];
-	look_screen(x, y, CORE_W, CORE_H, "VIRUS DEN");
+	den_screen(x, y, "VIRUS DEN");
 	card(x + 7, y + 17, t, h);
 	actions(x + 165, y + 17);
 	char line[128];

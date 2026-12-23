@@ -23,6 +23,7 @@
 #include "tools.h"
 #include "touch.h"
 #include "tour.h"
+#include "weekly.h"
 
 char g_data_dir[512] = ".";
 
@@ -236,7 +237,8 @@ static void start_run(const Options *o, bool home, int net, int folder, int thre
 }
 
 /* The first scene, and the run it starts on: --scene's ("town" a new run
- * from the town as NEW GAME starts one, "setup" the title's setup,
+ * from the town as NEW GAME starts one, "setup" the title's setup, "dive"
+ * the week's dive as the portal starts one, in its own save slot,
  * "summary" a made-up run's), --setup's run, --run-depth, --guardian */
 static void start_scene(const Options *o) {
 	audio_init();
@@ -248,7 +250,10 @@ static void start_scene(const Options *o) {
 	/* "home": a run at home before the act at --run-depth (4), as an act's
 	 * exit takes it (docs/world/home/) */
 	bool home = !strcmp(o->start_scene, "home");
-	const Scene *s = town || home ? &scene_emu : scene_by_name(o->start_scene);
+	/* "dive": a week's dive without its server, --seed's net and its week,
+	 * on its first layer or --run-depth's */
+	bool dive = !strcmp(o->start_scene, "dive");
+	const Scene *s = town || home || dive ? &scene_emu : scene_by_name(o->start_scene);
 	int net = town ? RUN_SHORT : RUN_ENDLESS, folder = 0, threat = 0, helpers = 0, cross = 0, off = 0;
 	if (o->setup_spec) {
 		net = !strncmp(o->setup_spec, "short", 5) ? RUN_SHORT : RUN_ENDLESS;
@@ -291,7 +296,12 @@ static void start_scene(const Options *o) {
 		title_summary = true;
 		s = &scene_title;
 	}
-	if (s == &scene_emu) {
+	if (dive) {
+		uint32_t seed = o->seed ? o->seed : 1;
+		profile_save();   /* (the player's own, written by the time they reach a portal) */
+		weekly_dive((uint16_t)seed, seed);
+		if (o->run_depth > 0) run.depth = o->run_depth;
+	} else if (s == &scene_emu) {
 		start_run(o, home, net, folder, threat, helpers, cross);
 		run_setup_extras(off);
 		run_take_season();

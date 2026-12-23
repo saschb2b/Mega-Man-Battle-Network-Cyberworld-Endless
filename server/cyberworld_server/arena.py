@@ -124,6 +124,7 @@ class Match:
         self.window = {p: 1 for p in self.seats}
         self.window[self.challenger] = window
         self.started = False
+        self.datagrams = []     # each seat's keys' datagrams taken before START (udp.py)
         self.finished = False   # over, from the cable's first (not a leave)
         self.team = team        # a team match's bout: its id (teams.py), both fighters' accepts before START
         self.teamed = teamed    # a team challenge: its Yes begins a team match, not a battle
@@ -208,8 +209,14 @@ class Arena:
         if match.team:
             self.server.teams.bout_over(match, match.finished)
 
+    def datagrams(self, match):
+        """Each seat's keys' datagrams taken so far, in this battle or before it (udp.py)"""
+        players = [self.server.players.get(p) for p in match.seats]
+        return [p.udp.datagrams if p and p.udp else 0 for p in players]
+
     def start(self, match):
         match.started = True
+        match.datagrams = self.datagrams(match)
         if not match.team and not match.teamed:
             self.sides[frozenset((match.a, match.b))] = match.a
         # (a battle of two's from its keys' path, each player's own; a 2v2's the longest of its four needs: every stream rides it)
@@ -286,6 +293,8 @@ class Arena:
             # (a leave, a decline, or the battle over: everyone told)
             if action == OVER and match.started:
                 self.server.daily.count("battles_finished")
+                if all(now > before for now, before in zip(self.datagrams(match), match.datagrams)):
+                    self.server.daily.count("battles_udp")
                 match.finished = True
             self.end(match)
 

@@ -2274,6 +2274,7 @@ SCREENSHOTS = [
     # (a won Server pays a pick: seed 8's layer 4, its offer naming the
     # three, Yes, the battle won by the buster down each row, then the pick)
     ('server-pick', SERVER_8 + ['--input', SERVER_PICK], [(546, 'server-offer'), (2556, 'server-pick')], {}),
+    ('server-names', SERVER_8 + ['--input', SERVER_PICK], [(546, 'server-names')], {}),
     # (BugFrags buy programs: seed 3's layer 2, an act's middle layer, 50
     # BugFrags given, Chaud's call paged, MegaMan beside the NaviCust
     # vendor; her greeting, then BN6's shop screen in BugFrags; with BN5's
