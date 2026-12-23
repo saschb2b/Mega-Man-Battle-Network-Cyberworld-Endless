@@ -44,7 +44,7 @@ void director_camp_shut(void) {
 	jack_in_shut();
 }
 
-static const int sprite_of[CAMP_CREW] = { 0x25, 0x30, 0x36, 0x30 };
+static const int sprite_of[CAMP_CREW] = { 0x25, 0x30, 0x36, 0x35 };
 #define OFF_STAGE -2000   /* a place no camera sees */
 /* the GBA's: the scroll of the map's layer, and the first palette colour, shown where no layer is */
 #define SCROLL_X  0x04000014u
@@ -123,7 +123,6 @@ bool camp_begin(int scene, int then, int way) {
 	camp.then = then;
 	camp_scene_begun(scene);
 	camp.count = camp.past ? 0 : camp_count_before();
-	emblem_popup_close();   /* (it would stand still over the scene) */
 	if (way == CAMP_FADE) { camp.out = OUT_FRAMES; cinema_input(CINEMA_HOLD); }
 	else if (way == CAMP_BY_EXIT) mapslot_exit_to(CAMP_GROUP, CAMP_NUMBER, 0, 0, 1);
 	else enter_room();

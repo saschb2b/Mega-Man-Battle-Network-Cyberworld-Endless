@@ -14,7 +14,8 @@ enum { CAMP_GROUP = 0x02, CAMP_NUMBER = 0x09 };
 #define CAMP_CAST 5
 /* One of the scene's people: sprite `sprite` of list 5 at world (x, y),
  * standing as animation `anim` (facings 1 +x, 3 +y, 5 -x, 7 -y; walking 8
- * more, running 16; Dr. Hikari's own past those in xpeople.h). */
+ * more, running 16; Dr. Hikari's own past those in xpeople.h). 0x25 is Dr.
+ * Hikari and 0x35 one of SciLab's staff, each with the head that is his. */
 typedef struct { int sprite, x, y, anim; } CampActor;
 
 /* The room built for `hour` (home_hour's) with the `n` people of `cast`.

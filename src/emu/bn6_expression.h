@@ -54,6 +54,11 @@
  * BN6_NPC_STATE): AnimationSelect, the animation of its sprite it plays,
  * which the NPC scripts' command 0x16 sets */
 #define BN6_NPC_ANIM            0x14
+/* ... and HiddenOAMPieces: the pieces of its sprite's frames left out, bit 31
+ * the first of them. Several people can be one sprite, a head a piece of it
+ * (bn6f OverworldNPCSpriteVariations: list 6's 0x05 and 0x15, list 5's 0x25
+ * and 0x35, are Dr. Hikari and SciLab's staff) */
+#define BN6_NPC_HIDES           0x68
 #define BN6_NPCSCRIPT_MIRROR    0x26   /* toggle the NPC's horizontal flip, across animation changes (docs/rom/graphics.md) */
 
 /* The NPC script's hop in place, as BN6's excited bystanders do it (bn6f
