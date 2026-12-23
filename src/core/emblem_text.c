@@ -12,7 +12,7 @@
 static const struct { int chip; const char *memory; int face; } entries[AC_IDS] = {
 	[AC_GUARD] = { 151, "The gate lit up!|We made it,Lan!" },
 	[AC_SHORT] = { 272, "That last jack-out...|Home sure felt good." },
-	[AC_DEEP] = { 23, "Layer 13!|Still with me,Lan?" },
+	[AC_DEEP] = { 24, "Layer 13!|Still with me,Lan?" },
 	[AC_CYCLE] = { 142, "Another Net down here!?|Let's see how deep!" },
 	[AC_SECRET] = { 177, "So that's what was|behind that door..." },
 	[AC_THREE] = { 107, "Past threat 2!|How high does it go?" },

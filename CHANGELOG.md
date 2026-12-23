@@ -37,6 +37,16 @@ games now fill the ROM slots.
   Square and one more thing. It takes two and a half minutes and START
   skips it. You are told once. It stays in your E-Mail, so you can watch
   it again.
+- **82 Emblems.** The Navi Log had 59 and now covers the whole game, with
+  pages for guardians, rival Navis, side trips and the Virus Den. Beat a
+  guardian in a Cross, end a fight in Full Synchro, pay back a Navi who
+  deleted you or bring home all 27 virus families. What you have already
+  done counts from the first start. Marks under the page show what is
+  finished and where something new waits. Pin a goal and the capsule tells
+  you when you get closer.
+- **Somebody's home.** Lan's mother lives in his house now. She has things
+  to do at every hour, from the dishes to her plant, and tells you what is
+  on her mind when you ask. Once a run Dad makes it home for dinner.
 - **BN5's music and sounds as the DS plays them.** They ran through BN6's
   sound engine, which has four voices for songs written for sixteen, so
   parts went missing and the rest came out dull. The game now plays them
