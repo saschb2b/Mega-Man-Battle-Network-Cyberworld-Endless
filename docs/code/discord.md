@@ -3,7 +3,7 @@ type: Code Map
 title: "Discord's presence"
 description: "What `src/discord/` holds: the setting and the connection's course, the pipe to the Discord app on each desktop, the frames and JSON of the wire, the words friends read, and the part that reads the game for them."
 tags: [code, discord]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-18T16:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 ---
 
 # Discord's presence

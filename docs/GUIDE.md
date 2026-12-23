@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:46:00Z }
 ---
 
 # The player's guide
@@ -1319,7 +1319,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | NaviCust vendor (a pink navi), on every act's middle layer | NaviCust programs and a rare chip, for BugFrags |
 | Chip Trader | Three chips in, one out |
 | BugFrag Trader | The game's BugFrag trades |
-| Recovery Mr. Prog | Restores HP |
+| Recovery Mr. Prog | Restores HP. In Green he has two vegetables instead: press A in front of one and then the six keys it shows, before the clock runs out. Every key you get heals MegaMan a little, all six a third of his HP |
 | Server | A strong virus signal: an optional harder battle that pays your pick of three better chips or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
@@ -1416,7 +1416,8 @@ Navis and viruses in BN6's net), Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
-and Area games (the Undernet's lookouts; off, it has random battles like
+and Area games (the Undernet's lookouts and Green's vegetables; off, the
+one has random battles and the other a Recovery Mr. Prog's patch, like
 any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 

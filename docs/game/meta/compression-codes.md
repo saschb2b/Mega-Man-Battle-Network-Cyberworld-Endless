@@ -3,7 +3,7 @@ type: Feature
 title: "Compression codes, kept once entered"
 description: "NaviCust compression codes kept once entered (issue #50) and, since 23 October 2026, applied as every run begins by setting BN6's colour flags (`0x2660` + variant); Dad's Compression mail lists the known codes."
 tags: [game, meta]
-generated: { by: claude-code/unrecorded, at: 2026-10-23T20:35:40Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T18:46:00Z }
 ---
 
 # Compression codes, kept once entered (3 October 2026; applied, 23 October 2026)

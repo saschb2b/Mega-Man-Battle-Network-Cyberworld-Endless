@@ -98,29 +98,29 @@ how to verify it.
 
 | Symbols | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
-| Code (routines, hooks, instructions) | 523 | 53 | 204 |
-| ROM data (tables, text, literals) | 425 | 311 | 280 |
-| ROM, code or data not told | 972 | 828 | 526 |
-| RAM (variables, structures) | 171 | 67 | 44 |
+| Code (routines, hooks, instructions) | 538 | 53 | 204 |
+| ROM data (tables, text, literals) | 438 | 310 | 281 |
+| ROM, code or data not told | 1016 | 829 | 528 |
+| RAM (variables, structures) | 184 | 67 | 44 |
 | I/O registers | 4 | 0 | 0 |
-| Fields of structures | 211 | 47 | 3 |
-| Event flags | 43 | 3 | 5 |
+| Fields of structures | 214 | 47 | 3 |
+| Event flags | 52 | 3 | 5 |
 | Values of fields | 121 | 16 | 3 |
-| Constants, sizes and counts | 898 | 320 | 441 |
-| All | 3368 | 1645 | 1506 |
+| Constants, sizes and counts | 953 | 321 | 444 |
+| All | 3520 | 1646 | 1512 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
 | PET, mail and key items | 87 | 6 | 3 |
 | Shops and traders | 56 | 0 | 0 |
-| NaviCust | 22 | 2 | 1 |
+| NaviCust | 21 | 2 | 1 |
 | Chips and folders | 443 | 286 | 172 |
-| Battle | 716 | 489 | 392 |
-| Text and fonts | 55 | 8 | 4 |
-| Sound | 47 | 30 | 14 |
-| Maps and the overworld | 201 | 44 | 33 |
-| Events and progress | 87 | 21 | 18 |
-| Engine core | 1654 | 759 | 869 |
+| Battle | 726 | 489 | 393 |
+| Text and fonts | 56 | 8 | 4 |
+| Sound | 47 | 31 | 14 |
+| Maps and the overworld | 228 | 50 | 36 |
+| Events and progress | 99 | 21 | 18 |
+| Engine core | 1757 | 753 | 871 |
 
 <!-- end of what tools/symbols.py writes -->
 

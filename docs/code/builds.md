@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The builds: desktop and browser"
 description: "How the desktop builds differ (CW_DESKTOP: a window, saves and the ROM in the user's data folder) and the browser build's limits (no threads, one frame per 1/60 s, IndexedDB through `platform_persist()`, BN5 read as data)."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
 ---
 
 # The builds: desktop and browser

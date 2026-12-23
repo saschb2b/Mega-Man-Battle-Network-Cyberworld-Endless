@@ -64,6 +64,16 @@ static int heal_got(TextArchive *t, int amount) {
 	return at;
 }
 
+HealSpot ta_heal_given(TextArchive *t, int amount) {
+	uint8_t a[2], got[HEAL_GOT_LEN];
+	ta_heal_bytes(amount, a, got);
+	uint8_t heal[] = { 0xFB, 0x08, a[0], a[1] };   /* ts_start_heal, BN6's own, no higher than his max, at once (bn6f chatbox_804252C) */
+	int at = t->len + 2;
+	ta_bytes(t, heal, sizeof heal);
+	ta_open(t);
+	return (HealSpot){ at, heal_got(t, amount) };
+}
+
 int ta_heal(TextArchive *t, int variant, int told_flag, int full_flag, int amount, bool vow, HealSpot *spot) {
 	static const char full[] = "MegaMan's HP was fully restored!";
 	static const char *const hello[] = {

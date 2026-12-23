@@ -1,9 +1,9 @@
 ---
 type: Design
 title: "Games for a layer's floor"
-description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts as built, the others as refined and what was cut."
+description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts and Green's kitchen as built, the others as refined and what was cut."
 tags: [game, design, events, world, story]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T09:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:33:31Z }
 sources:
   - id: brief
     resource: "Owner's request of 23 December 2026 for enrichments, mechanics, stories, chains or lore around the doodads the three ROMs still hold, and the go on the proposals the same day"
@@ -47,7 +47,7 @@ who picks Sky over Green at the fork picks the dark over the vegetables.
 | Area | What you do there | Whose it is in BN6 | In a run |
 | --- | --- | --- | --- |
 | Undernet, and every fork's Undernet | Get past the lookouts, or don't | EraseMan's class | **Built** |
-| Green | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | Next |
+| Green and its homepage | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | **Built** |
 | Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | Next |
 | Sky | Dodge Navis on their rounds, in the light and then without it | ElecMan's class | Next |
 | Aquarium | Bring a lost Mr. Prog past the sharks | Aquarium Comp | Refined |
@@ -55,7 +55,7 @@ who picks Sky over Green at the fork picks the dark over the vegetables.
 | Central and Seaside from the second cycle on | Clear the spirits the beast left, with five strikes | The last chapter | Refined |
 | Judge Tree | Never step back | Judge Tree Comp | Refined, last |
 | The first cycle's Central and Seaside | Nothing. Theirs [didn't hold](#what-i-cut) | HeatMan's class | |
-| CopyBot, homepages, the Graveyard | Nothing. BN6 plays none there | | |
+| CopyBot, the other homepages, the Graveyard | Nothing. BN6 plays none there | | |
 
 An act dressed as an older net's area keeps the game of the BN6 area it
 stands in for. BN5's Undernet has its lookouts, in BN5's own HeelNavis.
@@ -74,7 +74,8 @@ What all of them keep to:
 - **No lock, no gathering, no currency.** [Eight kinds of lock](core-loop.md#what-has-grown-that-should-not-have)
   are enough. You can always walk past.
 - **The ROUTE screen says it.** The Undernet's row reads
-  "Lookouts,better data".
+  "Lookouts,better data". Green has no room left in its row, so MegaMan
+  has it on his nose: "Sniff,sniff... Fresh veggies!?"
 - **One switch**, Area games among [the extras](meta/extras.md).
 
 None on [the week's dive](../online/shared-dive.md). A crew shares its
@@ -141,6 +142,55 @@ One thing had to change in BN6's code. Its class deletes a lookout with
 A. MegaMan could run straight through one and nothing happened. Now any
 touch counts ([the record](../rom/field-games.md)).
 
+## Green's kitchen
+
+**The Recovery Mr. Prog has no patch here.** He has vegetables. "NO
+PATCHES HERE! JUST FRESH VEGGIES!" Two of them stand a few steps from
+him, and A in front of one starts BN6's own game: six keys on a band, and
+a clock. MegaMan eats what he cut, on the spot.
+
+A patch gives half his HP to anybody who asks for it. This gives what you
+can cut.
+
+- **Five grams a key, ten more for all six in time.** A whole one is
+  forty grams and a third of MegaMan's max HP. Two clean cuts give him
+  more than the patch did, one gives him less, and a vegetable that
+  spoils is worth nothing.
+- **The keys get harder where the run does.** A cabbage on an act's first
+  layer, arrows alone, five seconds. A carrot on its second, A and B with
+  them, four seconds. From the second cycle on it's a radish, L and R
+  too, in three. BN6's three floors in BN6's order.
+- **It waits for you.** At full HP MegaMan leaves it standing ("I'm
+  full,Lan! Let's save it."), and what's cut stays cut, through a battle
+  and a CONTINUE.
+- **You can walk past**, take one, or take both. A cut lasts about eleven
+  seconds with BN6's own scene round it.
+- **His patch comes back** with the Heals helper on, which promises one
+  as often as asked, and while a request's vow forbids it.
+
+A run meets it on every Green act's second layer, where the patch always
+was, and on a first one whenever a Recovery Mr. Prog stands there. Not
+before the guardian. His patch there is the full bar and the fight is
+measured for it. From the third cycle on
+[he isn't sure to be there](progression/structure.md#later-cycles), so neither are
+they.
+
+Over 60 runs, 26 of 38 layers of Green and its homepage had a Mr. Prog,
+and all 26 their two vegetables. `src/net/net_kitchen.c` walks out from
+him and takes the nearest panels with room beside them for MegaMan, eight
+steps at most, or 24 where his platform is full. They stand two panels
+from everybody, or an A meant for a cabbage starts a chat. What's cut
+stands in BN6's event flags and the grams in its RAM, both in the run's
+save. The scene round the game is ours (`src/layer/kitchen.c`), so
+nothing of the class' story runs.
+
+On one layer A did nothing at all. BN6 has 32 places for bodies that can
+be touched, fifteen Navis take thirty of them, and the vegetables come
+last. The Undernet's lookouts had the same hole. On a crowded layer
+MegaMan walked straight through them. Now only what stands near him
+takes a place ([the record](../rom/field-games.md),
+`src/emu/map_bodies.h`).
+
 ## The next ones
 
 ### Behind the cube (Robot Control)
@@ -171,15 +221,6 @@ the way itself.
 BN6 writes a round as a short list, walk this far, wait, start over, so
 one can follow any floor. This is the game that could be only slow. It
 gets played before it stays.
-
-### Six keys (Green)
-
-A carrot, a radish or a cabbage stands in a field off the way. A starts
-it: six keys on a band, four seconds, five grams a key, ten more for all
-six in time. It heals by the gram, on the spot. Nothing to carry.
-
-BN6's game as it is. The amount has to stay below what
-[a dealer's heal](economy/subchips.md) buys, or nobody pays for one.
 
 ### Bring one back (Aquarium)
 
@@ -327,4 +368,6 @@ ended on:
 7. The two babies. Cut by the owner's own measure, above.
 
 Mine, to be told no to: SneakRun hides MegaMan from the lookouts. The
-week's dive has none of these games.
+week's dive has none of these games. Green's vegetables stand in for the
+Recovery Mr. Prog's patch, a third of max HP each, and its homepage has
+them too.

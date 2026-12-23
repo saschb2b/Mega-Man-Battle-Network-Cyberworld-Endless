@@ -7,6 +7,7 @@
 
 #include "bn6.h"
 #include "emu.h"
+#include "kitchen_words.h"
 #include "run.h"
 
 /* Half of MegaMan's max HP, as BN6's RAM holds it now, 1 at least (the
@@ -17,12 +18,17 @@ static int heal_half(void) {
 	return half > 0 ? half : 1;
 }
 
-/* (to full before the arena, where the guardian is met as his band
- * assumes) */
-int layer_heal_amount(void) {
+/* (as ta_heal takes it: 0 to full, before the arena, where the guardian is
+ * met as his band assumes; -1 as often as asked) */
+static int layer_heal_amount(void) {
 	if (run.helpers & HELP_HEALS) return -1;
 	if (layer.boss_layer) return 0;
 	return heal_half();
+}
+
+int layer_heal_talk(TextArchive *t, int variant, HealSpot *spot) {
+	if (layer.game.kind == GAME_KITCHEN) return ta_kitchen_cook(t, LAYER_HEAL_TOLD_FLAG);
+	return ta_heal(t, variant, LAYER_HEAL_TOLD_FLAG, LAYER_HP_FULL_FLAG, layer_heal_amount(), jobs_vow_holds(&run.job, run.depth), spot);
 }
 
 /* (the archive's offsets first, two bytes a script, then the scripts'

@@ -225,10 +225,11 @@ int layer_whisper_talk(TextArchive *text, LayerObjs *out, int who);
  * stays bought). */
 void layer_objs_shops(const LayerObjs *o, bool saved);
 
-/* (layer_heal.c) What the layer's Recovery Mr.Prog's patch gives, as
- * ta_heal takes it: half of MegaMan's max HP; 0 to full, on a guardian's
- * layer; -1 to full as often as asked, the Heals helper's (issue #71). */
-int layer_heal_amount(void);
+/* (layer_heal.c) The layer's Recovery Mr.Prog's talk: his patch, half of
+ * MegaMan's max HP, to full on a guardian's layer, or as often as asked,
+ * the Heals helper's (issue #71); by Green's vegetables, that he has none.
+ * `variant` picks his words; `spot` as ta_heal's. */
+int layer_heal_talk(TextArchive *t, int variant, HealSpot *spot);
 /* ... where its amount lies (`spot`, ta_heal's) in the archive at
  * `archive` of `scripts` scripts, into `out` (none: 0) */
 void layer_heal_place(LayerObjs *out, uint32_t archive, int scripts, const HealSpot *spot);

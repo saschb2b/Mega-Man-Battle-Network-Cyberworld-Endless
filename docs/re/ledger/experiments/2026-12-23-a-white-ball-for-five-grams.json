@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "What flies off a cut vegetable",
+  "result": "BN6's three maps load list 7's 0x5B, 0x61 and 0x6D, all compressed. A layer that loaded only the first cut correctly and showed a white ball at each key in place of the pieces and the 5g. With all three in the map's sprite list the frames match the plain ROM's.",
+  "meaning": "A class' objects bring sprites its own maps preload. The per-map sprite list of a game's own maps is the list to copy.",
+  "link": "../rom/field-games.md"
+}

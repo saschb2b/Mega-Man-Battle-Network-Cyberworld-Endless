@@ -102,7 +102,8 @@ void npc_objects_sprites(NpcList *npcs);
 
 /* MegaMan's reach for talking widened (`wide`, in the Net) or BN6's own
  * (the real world, where A's checks look along it too), in the core's ROM
- * copy; npc_reach_install widens it as the core starts. */
+ * copy; npc_reach_install widens it as the core starts, and hooks what is
+ * too far to meet him out of BN6's list (map_bodies.h). */
 void npc_reach(bool wide);
 void npc_reach_install(void);
 /* Where BN6's own probe for A looks from the player facing `face` (0-7):

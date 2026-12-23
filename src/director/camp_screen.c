@@ -189,26 +189,41 @@ static unsigned rough(int a, int b, int c) {
  * is left of it red; then drawn together into a line of light, and out */
 enum { TEARS = 60, SHUTS = 16, LINE = 12, BAND = 5, ROLLS = 4, DARK = 0x060A16FF };
 
-static uint32_t torn(const uint32_t *from, int w, int x, int y, int t) {
+static uint32_t row[EMU_W];   /* (one of them, as it is seen) */
+
+static void torn(const uint32_t *from, int w, int y, int t) {
 	int k = t < TEARS ? t * 256 / TEARS : 256, now = t / ROLLS;
 	unsigned r = rough(y / BAND, now, 7);
 	int off = (int)(r & 255) < k * 5 / 8 ? ((int)(r >> 8 & 31) - 10) * k * w / (256 * 100) : 0;
-	uint32_t c = from[y * w + ((x - off) % w + w) % w];
-	if ((int)(rough(x / 2, y, now) & 255) < k * 3 / 16) { uint32_t n = 40 + (rough(x / 2, y, now + 99) & 127); c = n << 24 | n * 3 / 5 << 16 | n * 3 / 5 << 8 | 0xFF; }
-	uint32_t red = c >> 24;
-	red += (255 - red) * (uint32_t)k / 900;
-	return red << 24 | (dimmed(c, 256 - k * 3 / 8) & 0xFFFF00) | 0xFF;
+	uint32_t snow = 0, dim = (uint32_t)(256 - k * 3 / 8), red = (uint32_t)k * 65536 / 900;
+	from += y * w;
+	for (int x = 0; x < w; ++x) {
+		int at = x - off;
+		uint32_t c = from[at < 0 ? at + w : at >= w ? at - w : at];
+		if (!(x & 1)) {
+			uint32_t n = (int)(rough(x / 2, y, now) & 255) < k * 3 / 16 ? 40 + (rough(x / 2, y, now + 99) & 127) : 0;
+			snow = n ? n << 24 | n * 3 / 5 << 16 | n * 3 / 5 << 8 | 0xFF : 0;
+		}
+		if (snow) c = snow;
+		uint32_t lit = c >> 24;
+		row[x] = (lit + ((255 - lit) * red >> 16)) << 24 | ((c >> 8 & 0xFF00) * dim & 0xFF0000) | ((c >> 8 & 0xFF) * dim & 0xFF00) | 0xFF;
+	}
 }
 
-uint32_t camp_screen_pixel(const uint32_t *from, int w, int h, int x, int y) {
-	if (camp.wall == WALL_TAKEN) return torn(from, w, x, y, camp.wall_t);
-	if (camp.wall != WALL_SHUT) return from[y * w + x];
+const uint32_t *camp_screen_row(const uint32_t *from, int w, int h, int y) {
+	if (camp.wall == WALL_TAKEN) { torn(from, w, y, camp.wall_t); return row; }
+	if (camp.wall != WALL_SHUT) return from + y * w;
 	int t = camp.wall_t, high = t < SHUTS ? h - h * camp_ease(t, SHUTS) / 256 : 0, wide = t < SHUTS ? w : w - w * camp_ease(t - SHUTS, LINE) / 256;
 	if (high < 1) high = 1;
-	if (t >= SHUTS + LINE || y < (h - high) / 2 || y >= (h - high) / 2 + high || abs(2 * x - w) > wide) return DARK;
-	uint32_t c = torn(from, w, x, (y - (h - high) / 2) * h / high, TEARS + t);
+	bool dark = t >= SHUTS + LINE || y < (h - high) / 2 || y >= (h - high) / 2 + high;
+	if (!dark) torn(from, w, (y - (h - high) / 2) * h / high, TEARS + t);
 	uint32_t k = t < SHUTS ? (uint32_t)(t * 256 / SHUTS) : 256;
-	return ((c >> 24) + (255 - (c >> 24)) * k / 256) << 24 | ((c >> 16 & 0xFF) + (255 - (c >> 16 & 0xFF)) * k / 256) << 16 | ((c >> 8 & 0xFF) + (255 - (c >> 8 & 0xFF)) * k / 256) << 8 | 0xFF;
+	for (int x = 0; x < w; ++x) {
+		uint32_t c = row[x];
+		row[x] = dark || abs(2 * x - w) > wide ? DARK : ((c >> 24) + (255 - (c >> 24)) * k / 256) << 24 | ((c >> 16 & 0xFF) + (255 - (c >> 16 & 0xFF)) * k / 256) << 16
+			| ((c >> 8 & 0xFF) + (255 - (c >> 8 & 0xFF)) * k / 256) << 8 | 0xFF;
+	}
+	return row;
 }
 
 static void paint(const Glass *g, uint32_t *to) {
@@ -224,10 +239,16 @@ void camp_screen_picture(uint32_t *px, const uint32_t *v) {
 	camp_paint_field(EMU_W, EMU_H);
 	paint(&glass[1], whole);
 	gfx_draw_into(NULL, 0, 0, 0);
-	for (int y = 0, i = 0; y < EMU_H; ++y) for (int x = 0; x < EMU_W; ++x, ++i) {
-		if (chat_box_has(v[i], x, y)) continue;
-		uint32_t c = camp_screen_pixel(whole, EMU_W, EMU_H, x, y);
-		px[i] = (px[i] & 0xFF000000u) | c >> 24 | (c >> 16 & 0xFF) << 8 | (c >> 8 & 0xFF) << 16;
+	/* (torn, a small handheld shows each of its rows twice) */
+	const bool twice = LEAN_COARSE_LIGHT && (camp.wall == WALL_TAKEN || camp.wall == WALL_SHUT);
+	const uint32_t *from = NULL;
+	for (int y = 0; y < EMU_H; ++y, px += EMU_W, v += EMU_W) {
+		if (!twice || !(y & 1)) from = camp_screen_row(whole, EMU_W, EMU_H, y);
+		bool boxed = chat_box_row(y);
+		for (int x = 0; x < EMU_W; ++x) {
+			uint32_t c = from[x];
+			if (!boxed || !chat_box_has(v[x], x, y)) px[x] = (v[x] & 0xFF000000u) | c >> 24 | (c >> 8 & 0xFF00) | (c & 0xFF00) << 8;
+		}
 	}
 }
 

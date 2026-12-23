@@ -3,7 +3,7 @@ type: Design
 title: "Stay on the line"
 description: "Roll's job: a frightened Navi on the phone whose voice is a song, followed up and down until the song is whole and you see who has been calling."
 tags: [game, design, events, friends, music]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
 sources:
   - resource: "Owner's requests of 21 and 22 December 2026, quoted in four-jobs.md"
     author: human:saschb2b

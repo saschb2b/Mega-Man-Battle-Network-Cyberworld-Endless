@@ -63,8 +63,12 @@ void director_house_tv(uint32_t *px);
  * byte), and what is drawn over the picture */
 void director_camp_picture(uint32_t *px, const uint32_t *v);
 void director_draw_camp(void);
-/* The way into the Net in the place of BN6's tunnel (jack_in.c), as long as that is under way */
+bool director_camp_lights(void);   /* whether every pixel of the map is that picture's own */
+/* The way into the Net in the place of BN6's tunnel (jack_in.c), as long as
+ * that is under way; and how the game's next frame is to run: covered by it
+ * (emu.h's EMU_FRAME_COVERED) or 0 */
 void director_jack_in_picture(uint32_t *px);
+unsigned director_frame_how(void);
 bool director_in_camp(void);   /* that picture is what shows: a scene under way, or Lan's room in the morning after it */
 extern int director_dev_story;   /* --dev story=N: its scene N as the run begins; 99 the story as a run of the title's has it */
 extern int director_dev_told;    /* --dev storytold=N: scenes told before, bits by their numbers (2 the opening) */

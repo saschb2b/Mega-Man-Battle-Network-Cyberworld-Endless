@@ -36,7 +36,7 @@
 /* ---- scripted input and captures for headless tests ---- */
 /* A step holds buttons for some frames; one of no frames takes a picture
  * or writes the state instead (remote play). */
-typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], camera[8], drop[160], look[32], keynote[24]; int place[4], flags[3], stap[3], cross, folder, emote, sig, onehit; unsigned hold; bool placed, flagged, battle, held, lab, ahead, home; } InputStep;
+typedef struct { int frames; uint32_t buttons; uint64_t pad; int key; char shot[160], second[160], state[160], dump[160], foes[64], swap[48], status[48], xrecord[32], bracket[64], chip[24], trade[40], reconnect[16], by[16], board[16], camera[8], drop[160], look[32], keynote[24]; int place[4], flags[3], stap[3], cross, folder, emote, sig, onehit; unsigned hold; bool asked, placed, flagged, battle, held, lab, ahead, home; } InputStep;
 /* (the steps taken from the heap by the first script, as only headless
  * tests and remote play have one: a megabyte no game holds otherwise) */
 #define SCRIPT_MAX 1024
@@ -44,7 +44,8 @@ static InputStep *script;
 static int script_len, script_pos, script_left;
 
 /* "UP+A": the GBA's buttons injected as held, "AHEAD" the d-pad the way
- * MegaMan faces as each frame begins; "pad.x", "pad.-lefty" a
+ * MegaMan faces as each frame begins, "ASKED" the key the area's game asks
+ * for (area_game.h); "pad.x", "pad.-lefty" a
  * virtual controller's (--pad), and "key.K" a key, through SDL as a
  * player's are (the controls screen and the maps in tests) */
 static void parse_buttons(const char *s, InputStep *step) {
@@ -65,6 +66,7 @@ static void parse_buttons(const char *s, InputStep *step) {
 		if (!SDL_strncasecmp(t, "key.", 4)) step->key = SDL_GetScancodeFromName(t + 4);
 		/* (the d-pad held the way MegaMan faces: a walk on from the "by" step, wherever the layer's seed laid it) */
 		if (!strcmp(t, "AHEAD")) step->ahead = true;
+		if (!strcmp(t, "ASKED")) step->asked = true;
 		for (size_t i = 0; i < sizeof names / sizeof *names; ++i)
 			if (!strcmp(t, names[i].n)) step->buttons |= names[i].b;
 	}
@@ -461,8 +463,10 @@ void capture_input(void) {
 	if (done) { platform_inject(0); return; }
 	/* (UP first, clockwise: BN6's eight facings) */
 	static const uint32_t ahead[8] = { BTN_UP, BTN_UP | BTN_RIGHT, BTN_RIGHT, BTN_DOWN | BTN_RIGHT, BTN_DOWN, BTN_DOWN | BTN_LEFT, BTN_LEFT, BTN_UP | BTN_LEFT };
-	bool faced = script[script_pos].ahead && scene_current() == &scene_emu;
-	platform_inject(script[script_pos].buttons | (faced ? ahead[director_dev_facing() & 7] : 0));
+	static const uint32_t asked[8] = { BTN_A, BTN_B, BTN_L, BTN_R, BTN_UP, BTN_RIGHT, BTN_DOWN, BTN_LEFT };
+	bool emu = scene_current() == &scene_emu;
+	int ask = script[script_pos].asked && emu ? director_dev_asked() : -1;
+	platform_inject(script[script_pos].buttons | (script[script_pos].ahead && emu ? ahead[director_dev_facing() & 7] : 0) | (ask >= 0 ? asked[ask] : 0));
 	if (--script_left <= 0 && ++script_pos < script_len) script_left = script[script_pos].frames;
 }
 

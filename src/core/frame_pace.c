@@ -12,7 +12,8 @@
 #define LATE_MOST 6.0     /* ... which makes up no more than this (a tenth of a second) */
 #define WINS 1.75         /* two frames in less than this many alone: playing one unshown wins time */
 #define TRIES 3           /* ... judged from as many */
-#define REST 240          /* ... and where it does not, not tried again for four seconds */
+#define REST 8            /* ... and where it does not, not tried again for as many frames */
+#define REST_MOST 240     /* ... four times as many each time it still does not, up to four seconds */
 #define PATIENCE 30       /* frames the clock paced before the display's queue is filled */
 #define PATIENCE_MOST 3600
 #define DEEP_MOST 3
@@ -48,16 +49,28 @@ static double early(const FramePace *p, PaceHow how) {
 	return p->again + 1 < how.stands ? 0.06 : held(0.5 / how.stands, 0, 0.25);
 }
 
-/* How long the frame before took, alone or as two: whether two win time. */
+/* Whether two frames win time. The frames alone they are held against may
+ * be from before the game fell behind, in a scene that cost less, and one
+ * of the two may have been a hitch: so where they lose, both are timed
+ * anew after a few frames, and the twos given up by degrees. */
+static void judge(FramePace *p) {
+	bool wins = p->two_len <= WINS * p->one_len;
+	p->rested = wins ? 0 : p->rested ? 4 * p->rested : REST;
+	if (p->rested > REST_MOST) p->rested = REST_MOST;
+	p->rest = p->rested;
+	if (!wins && p->rested < REST_MOST) p->twos = 0;
+}
+
+/* How long the frame before took, alone or as two */
 static void measure(FramePace *p) {
 	double len = held(p->since, 0, 6);
 	if (!p->two) {
-		p->one_len += (len - p->one_len) / (p->one_len > 0 ? 16 : 1);
+		p->one_len += (len - p->one_len) / (p->one_len <= 0 ? 1 : p->rest && !p->twos ? 4 : 16);
 		if (p->rest) --p->rest;
 	} else {
 		p->two_len += (len - p->two_len) / (p->twos ? 4 : 1);
 		if (p->twos < TRIES) ++p->twos;
-		if (p->twos == TRIES && p->two_len > WINS * p->one_len) p->rest = REST;
+		if (p->twos == TRIES) judge(p);
 	}
 	p->since = 0;
 }

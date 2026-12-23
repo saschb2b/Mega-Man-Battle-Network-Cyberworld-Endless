@@ -10,7 +10,9 @@
 
 /* Finds it in the picture `v`, `open` where one is up. */
 void chat_box_find(const uint32_t *v, bool open);
-/* Whether the pixel at (x, y) of that picture, `c` there, is the box's. */
+/* Whether row `y` of that picture has any of it, and whether the pixel at
+ * (x, y), `c` there, is the box's. */
+bool chat_box_row(int y);
 bool chat_box_has(uint32_t c, int x, int y);
 /* The box in `px`, a copy of `v` in other colours, as it is in `v`. */
 void chat_box_keep(uint32_t *px, const uint32_t *v);
