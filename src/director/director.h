@@ -190,6 +190,8 @@ bool director_duty_playing(void);
 void director_duty_keys(uint32_t keys);
 void director_draw_duty(void);
 void director_duty_shut(void);
+/* Either of them is over the picture, its wipes and its last words too */
+bool director_scene_shown(void);
 void director_draw_den(void);
 uint32_t director_den_after(uint32_t keys);
 void director_den_shut(void);

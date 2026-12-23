@@ -22,6 +22,7 @@ static struct {
 
 bool duty_stage_up(void) { return S.on != NULL; }
 bool director_duty_playing(void) { return duty_stage_up(); }
+bool director_scene_shown(void) { return duty_stage_up() || cafe_game_playing(); }
 
 void duty_stage_open(const DutyStage *s) {
 	S = (__typeof__(S)){ .on = s, .was = ~0u, .seen = P.frame };
