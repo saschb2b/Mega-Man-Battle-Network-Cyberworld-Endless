@@ -3,7 +3,7 @@ type: Design
 title: "SciLab's keynote"
 description: "The show that introduces what the game adds to BN6's PET (`src/director/keynote_show.c`): a mail from SciLab once MegaMan is out on the Net, a hall of our own played by BN6's own characters, who gets it and how often, its scenes, and how the run is kept meanwhile."
 tags: [game, pet, home, onboarding]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 sources:
   - resource: src/director/keynote_show.h
   - resource: src/director/keynote_script.c
@@ -74,7 +74,7 @@ Fast forward works, on the show as in it.
 | `colours` | COLOURS, PET > COLOURS | MegaMan in six of his colours. He stays pink |
 | `virus` | VIRUS DEN, LAN'S HP > BLUE RING | A Mettaur falls onto the stage. "It's in your PET. We put it there." |
 | `songs` | 1,000 SONGS, then 37 SONGS, KEYITEM > JUKEBOX | Chaud has counted |
-| `emblems` | 59 EMBLEMS, PET > NAVI LOG | They do nothing. Yai wants them all |
+| `emblems` | 98 EMBLEMS, PET > NAVI LOG | They do nothing. Yai wants them all |
 | `square` | NET SQUARE, LAN'S HP > GATE | Three more MegaMen beam in, each sure to be the one |
 | `more` | seven cards | What there is no time for, with fast forward on: always running, A's reach, quitting anywhere, three runs, the chip archive, the Battle Lab, and the jack, which stays |
 | `leave`, `thing` | One more thing... | Everybody goes home, and runs back in |
@@ -143,7 +143,7 @@ off the picture the player saw, and plays it while she cooks.
   line a cue. `keynote SCENE` in a test's commands
   ([Playing headless](../devtools/play.md)) starts at a scene of the table, `keynote mail` brings
   the mail.
-- 59 Emblems and 37 songs are counted by `tests/test_keynote.c`. One more
+- 98 Emblems and 37 songs are counted by `tests/test_keynote.c`. One more
   of either fails the test until Dad and Chaud have counted again.
 - A feature that moves takes its card with it: the screen names the menu
   it is in.

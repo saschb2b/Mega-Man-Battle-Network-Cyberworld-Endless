@@ -30,7 +30,7 @@ const char keynote_virus[] = "@X W-W-What's that!?|@D A virus. It's in your PET.
 
 /* The Jukebox (its songs of BN6 counted: jukebox_text.c), the Emblems */
 const char keynote_songs[] = "@D And 1,000 songs in your pocket!|@C I counted 37.|@D And 37 songs in your pocket!",
-	keynote_emblems[] = "@D And Emblems! 59 of them!|@A What do they do?|@D Nothing!|@A I want them all!!";
+	keynote_emblems[] = "@D And Emblems! 98 of them!|@A What do they do?|@D Nothing!|@A I want them all!!";
 
 /* The Net Square: everybody else's MegaMan */
 const char keynote_square[] = "@D Now meet everybody else's MegaMan!",

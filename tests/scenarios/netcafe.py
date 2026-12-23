@@ -111,7 +111,7 @@ MANY = {
             ('do', 'hold UP+LEFT 30; wait 6; hold DOWN+LEFT 32; wait 6; press A; wait 60'),
             ('expect', 'bay=Cache Flush'), ('expect', 'chat=open'), PAGED, FREE,
             ('do', 'wait 30; hold UP+RIGHT 64; wait 6; press A; wait 60'),
-            ('expect', 'bay=Hand Dryer'), ('expect', 'chat=open'), PAGED, FREE,
+            ('expect', 'bay=Hand Dryer'), ('expect', 'chat=open'), PAGED, FREE, ('expect', 'emblems=[Both hands]'),
             ('do', 'wait 30; hold DOWN+LEFT 32; wait 6; hold DOWN+RIGHT 76; wait 200'),
             ('expect', 'place=NetCafe'), FREE, ('same', 'friends table chips folder zenny'),
             ('do', 'press R; wait 200'), ('expect', "place=Lan's HP"),
@@ -138,7 +138,7 @@ MANY = {
             ('expect', 'brew~step 0 cup 1000 want 0000 choice 1 fix 1'),
             ('do', 'press LEFT; press A; wait 26'), ('expect', 'brew~step 4 cup 0000'),
             ('do', 'press A; wait 100'), ('expect', 'chat=open'), ask(2), pick(1), TICKET,
-            ('do', 'press B; wait 40'), FREE, ('same', 'hp zenny table friend1 chips folder'),
+            ('expect', 'emblems=[On the house]'), ('do', 'press B; wait 40'), FREE, ('same', 'hp zenny table friend1 chips folder'),
         ]),
     'turn': dict(
         GUARDS="Take the fork before the Virus Den, walk off the cafe's ring, then walk back through it. The Den still opens.",
@@ -200,7 +200,7 @@ MANY = {
             ('do', 'wait 113; hold LEFT 1'), ('expect', 'quake~crash blow 4 lane 1 safe 0 hits 3 late'),
         ] + LEAVE),
     'patrol': dict(
-        GUARDS="One gust moves all three Catacks. Remove the last one and try a fresh puzzle with Glide.",
+        GUARDS="One gust moves all three Catacks. Remove the last one and try a fresh puzzle with Glide. Two wins are one friend's in the Navi Log.",
         START=HOME, STEPS=PATROL + [
             ('do', 'press UP; press A; wait 20'), ('expect', 'wind~tanks 5 2 3'),
             ('do', 'press DOWN; press DOWN; press A; wait 20; press UP; press A; wait 20; press UP; press A; wait 20'),
@@ -208,7 +208,10 @@ MANY = {
             ('expect', 'wind~tanks 3 4 2'),
             ('do', 'press A; wait 20; press UP; press A; wait 18'), ('expect', 'wind~tanks 5 7 0'),
             ('do', 'wait 80'), ask(2), pick(1), ('expect', 'wind~tanks 4 2 3'),
-        ] + LEAVE),
+        ] + LEAVE + [
+            ('do', 'press START; wait 40; press RIGHT; wait 12; press A; wait 30; press L; wait 8; press L; wait 8; press LEFT; wait 8'),
+            ('expect', 'award=Game night'), ('expect', 'progress=1/5'),
+        ]),
     'options': dict(
         GUARDS="Open Options from the touch menu in the middle of a game. The press that closes them doesn't walk away from it.",
         START=HOME + ' --touch --size 960x540 --dpi 160 --taps 3000:770,122;3040:480,310', STEPS=PATROL + [
@@ -431,6 +434,7 @@ MANY['rescue-front'] = dict(
     ] + SWING + [
         ('expect', 'hammer~hit target 133'), ('expect', 'patrolface=right'),
         ('do', 'mash B 208; wait 45'), RESULT, ('expect', 'patrol~side 0 club 4'), PAGED, FREE, ('same', GEAR),
+        ('expect', 'emblems~[Back to back]'),
         ('restart', DIVE.replace('depth 1', 'depth 3')),
     ] + MEET + [
         ('expect', 'patrol~bend'), HELLO, ('expect', 'patrol~together'), ('expect', 'patrol~club 6'),
@@ -493,7 +497,7 @@ MANY['rescue-win'] = dict(
         ('expect', 'brought=0'), ('expect', 'gifts=669G'),
     ] + ALARM + win(1) + CONTINUE + [
         ('until', 'patrol~freed', 1200), ('repeat', 'press A; wait 60', 'pick~friend', 25), ('do', 'wait 60'), ('same', 'chips'),
-    ] + TAKEN + [('expect', 'brought=1'), ('keep', 'chips folder')] + SAVE + CONTINUE + [
+    ] + TAKEN + [('expect', 'brought=1'), ('expect', 'emblems~[Nobody left behind]'), ('keep', 'chips folder')] + SAVE + CONTINUE + [
         ('until', 'patrol~gone', 1200), ('do', 'wait 200'), FREE, ('expect', 'patrol~gone'), ('same', 'chips folder'),
         ('restart', rescue(4, 16)),
     ] + FOUND + [('expect', 'passenger=1'), ('expect', 'lasttrip=1')] + ALARM + win(2) + [

@@ -51,6 +51,7 @@
 #include "test_discord.h"
 #include "test_rom_file.h"
 #include "test_den.h"
+#include "test_emblems.h"
 #include "test_keynote.h"
 #include "test_mom.h"
 #include "test_duty_tab.h"
@@ -8846,95 +8847,6 @@ static void test_new_jobs(void) {
 	CHECK(j.state == JOB_DONE, "one Program Advance instead");
 }
 
-static void test_achievements(void) {
-	Profile keep = profile;
-	Profile old = { .best_depth = 15, .short_wins = 1, .spins = 63 };
-	memset(&profile, 0, sizeof profile);
-	memcpy(&profile, &old, 3568);
-	achievements_refresh(true);
-	CHECK(achievement_row(0, 2).earned && !achievement_row(0, 3).earned && achievement_row(4, 2).earned, "old records credited");
-	int page, at;
-	CHECK(!achievement_won_with(FOLDER_STANDARD) && !achievement_notice(&page, &at), "don't guess a starting folder or flood the map");
-	memset(&profile, 0, sizeof profile);
-	achievement_pin(1, 0);
-	CHECK(achievement_target() && achievement_row(1, 0).pinned, "pin a goal");
-	profile.personal = 1;
-	achievement_battle(1, 301, 11, 4);
-	CHECK(!achievement_target() && achievement_count(true) == 1, "an S on another slot clears the pin");
-	achievement_read(1, 0);
-	achievement_battle(1, 301, 11, 4);
-	CHECK(!achievement_count(true) && achievement_count(false) == 1, "replay doesn't grant or announce twice");
-	achievement_battle(0, 300, 10, 3);
-	CHECK(achievement_count(true) == 2, "one victory may meet several goals");
-	CHECK(achievement_notice(&page, &at) == 2 && achievement_row(page, at).id == AC_FLASH, "one notice, both emblems");
-	CHECK(!achievement_notice(&page, &at) && achievement_count(true) == 2, "no repeat or automatic read");
-	achievement_earn(AC_POT);
-	CHECK(achievement_notice(&page, &at) == 1 && achievement_row(page, at).id == AC_POT, "skip older unread emblems");
-	achievement_guardian(100, 100, 900);
-	CHECK(achievement_row(1, 6).earned && !achievement_row(1, 5).earned, "full HP and fifteen seconds together");
-	achievement_guardian(10, 100, 0);
-	CHECK(achievement_row(1, 5).earned, "ten percent is enough");
-	achievement_paid(JOB_BRING);
-	achievement_paid(JOB_BRING);
-	achievements_refresh(false);
-	CHECK(achievement_row(3, 7).value == 1 && achievement_row(3, 1).earned, "distinct jobs, not number of payments");
-	for (int k = 1; k < JOB_KINDS; ++k) achievement_paid(k);
-	achievements_refresh(false);
-	for (int i = 0; i < achievement_rows(3); ++i) CHECK(achievement_row(3, i).earned, "request emblem %d", i);
-	achievement_win(FOLDER_STANDARD, 0, 0);
-	achievement_win(FOLDER_STANDARD, 0, 0);
-	achievement_win(FOLDER_BLADE, 0, 0);
-	achievement_win(FOLDER_EMBER, 0, 0);
-	achievement_win(FOLDER_TIDE, 0, 0);
-	CHECK(achievement_row(6, 5).value == 4, "four different folders");
-	achievement_win(FOLDER_BREAKER, 0, 0);
-	achievements_refresh(false);
-	CHECK(achievement_won_with(FOLDER_BREAKER) && achievement_row(6, 5).earned, "five folders, including late starts");
-	Run saved_run = run;
-	run.depth = 4;
-	run.home_depth = 0;
-	jobs_dev(&run.job, 1, 4, false, JOB_LINK, 0);
-	meta_chip_used(320, false);
-	CHECK(!achievement_row(7, 0).earned && !run.job.got, "a practice Advance counts for neither goal");
-	run.home_depth = 4;
-	meta_chip_used(257, true);
-	CHECK(!run.job.got, "a trip back cannot advance Link Test");
-	run.home_depth = 0;
-	meta_chip_used(320, true);
-	CHECK(achievement_row(7, 0).earned && run.job.state == JOB_DONE, "one live Advance meets both goals");
-	run = saved_run;
-	int grades[4] = { 0 };
-	for (int p = 0; p < achievement_pages(); ++p)
-		for (int i = 0; i < achievement_rows(p); ++i) {
-			AchievementRow r = achievement_row(p, i);
-			CHECK(r.grade >= EMBLEM_STANDARD && r.grade <= EMBLEM_GIGA, "grade for %s", r.name);
-			if (r.grade >= 1 && r.grade <= 3) ++grades[r.grade];
-		}
-	CHECK(achievement_total() == 59 && grades[1] == 18 && grades[2] == 34 && grades[3] == 7, "grade distribution");
-	CHECK(achievement_row(7, 3).earned, "both dares filed");
-	achievement_battle(-1, 601, 11, -1);
-	CHECK(!achievement_row(7, 1).earned && !achievement_row(7, 2).earned, "no rush or known panels");
-	achievement_battle(-1, 600, 11, 3);
-	CHECK(achievement_row(7, 1).earned && achievement_row(7, 2).earned, "both feats in one fight");
-	achievement_win(FOLDER_BLADE, 1, 6);
-	achievement_win(FOLDER_STANDARD, 1, 5);
-	CHECK(!achievement_row(7, 4).earned && !achievement_row(7, 5).earned, "combine conditions within one win");
-	achievement_win(FOLDER_STANDARD, 2, 6);
-	CHECK(achievement_row(7, 4).earned && achievement_row(7, 5).earned, "two trips and Standard at threat six");
-	profile.best_depth = 39;
-	achievements_refresh(true);
-	CHECK(achievement_row(7, 6).earned, "two complete cycles on record");
-	test_weekly = true;
-	achievement_earn(AC_CUP);
-	test_weekly = false;
-	profile.seeded_on = 1;
-	profile.seeded_run = run.seed;
-	achievement_earn(AC_CUP);
-	CHECK(!achievement_row(2, 7).earned, "weekly and typed runs do not claim a personal win");
-	profile = keep;
-	achievements_refresh(true);
-}
-
 /* ---- the anonymous statistics (issue #104): the answer, the events'
  * payloads, the queue's cap and the tries, none of it sent ---- */
 
@@ -10636,7 +10548,7 @@ int main(int argc, char **argv) {
 	if (argc == 2 && !strcmp(argv[1], "--requests")) {
 		test_jobs();
 		test_new_jobs();
-		test_achievements();
+		failures += test_emblems(&test_weekly);
 		printf("%d failed\n", failures);
 		return failures != 0;
 	}
@@ -10678,7 +10590,7 @@ int main(int argc, char **argv) {
 	test_liberation_heal();
 	test_jobs();
 	test_new_jobs();
-	test_achievements();
+	failures += test_emblems(&test_weekly);
 	test_economy();
 	test_zenny();
 	test_home_words();

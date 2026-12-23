@@ -110,6 +110,7 @@
 #define BN6_OW_OBJECT_IDS       0xF4   /* ... how many ids (0x00-0xF3) */
 #define BN6_OW_OBJECT_TRANSMIT  0x14   /* ... an id: list 5's 0x03 animation 1, a circle drawn and a mark in it (0xB2: its animation 2, lines and rings) */
 #define BN6_OW_OBJECT_UNUSED    0x1F   /* ... an id whose record is all 0xFF, as 0x20, 0xB4, 0xB5 and 0xBF are */
+#include "bn6_field_games.h"   /* the games some of them play: EvilSpirits, the Judge Tree's law, four Link Navis' classes */
 
 /* Sounds BN6's scripts play at a moment of feeling (bn6f SoundOffsets.inc's
  * numbers; the words beside them in its text) */

@@ -98,6 +98,7 @@ static void settle(void) {
 	}
 	set_hp(hp - contact.offered);
 	D.echo.rescue = (EchoRescue){ RESCUE_SENT, (uint16_t)contact.offered };
+	achievement_earn(AC_ECHO);
 }
 
 /* Start the receipt after the debit. A quit in it saves the paid

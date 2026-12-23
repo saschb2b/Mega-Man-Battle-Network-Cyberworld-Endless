@@ -533,6 +533,7 @@ static bool game_ready(const Options *o) {
 	}
 	say_roms();
 	save_init();
+	director_friends_open();
 	devtools_veteran();
 	if (o->marks_spec >= 0) profile.marks = (uint16_t)o->marks_spec;
 	return true;

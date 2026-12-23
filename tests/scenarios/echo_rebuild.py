@@ -121,7 +121,7 @@ MANY = {
         ('expect', 'echovoice=none'),
     ]),
     'memory': dict(START=LOSS, STEPS=[
-        *MEMORY, *RESUME, *OFFER, *GIVE, *RESUME, *ARRIVE,
+        *MEMORY, *RESUME, *OFFER, *GIVE, ('expect', 'emblems~[Second chance]'), *RESUME, *ARRIVE,
         ('expect', 'rescue=saved'), ('expect', 'loan=25'), ('expect', 'hp=75/100'),
         *NEXT, ('expect', 'echo=step'), ('expect', 'rescue=beyond'), ('expect', 'loan=25'),
         # Losing ten leaves room for 35, short of the entire 38.
@@ -153,7 +153,7 @@ MANY = {
     'dark': ambush(True),
     'retry': ambush(True, again=True),
     'decline': dict(START=LOSS, STEPS=[
-        *MEMORY, ('do', 'press A; mash A 250; wait 30'), ('expect', 'rescue=taken'),
+        *MEMORY, ('do', 'press A; mash A 250; wait 30'), ('expect', 'rescue=taken'), ('expect', 'emblems!~[Second chance]'),
         ('expect', 'loan=0'), ('expect', 'hp=100/100'), *NEXT,
         ('expect', 'rescue=taken'), ('expect', 'echo=none'),
         # Layer 3 is too early. The next ordinary arena, past a trip home, is his.

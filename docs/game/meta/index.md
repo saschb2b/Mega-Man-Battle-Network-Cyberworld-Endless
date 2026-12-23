@@ -1,6 +1,6 @@
 # The meta layer
 
-* [The Navi Log](achievements.md) - The 59 Emblems shared across personal runs, their eight pages and three challenge grades, how to pin a goal, which records carry over and the game comparisons behind the requests and Emblems.
+* [The Navi Log](achievements.md) - The 98 Emblems shared across personal runs, their twelve pages and three challenge grades, two pages of them about Lan's friends, how to pin a goal, which records carry over and the game comparisons behind the requests and Emblems.
 * [The meta layer](overview.md) - The meta layer, what a run leaves for the next so the tenth starts differently: its design and decisions, the helpers, Spins, compression codes, rumors, DarkChips, Souls, BeastOut, what MegaMan knows and the title's marks.
 * [The arena's door](arena-door.md) - The arena-door save: the run saves the frame MegaMan steps into a guardian's arena, so a quit or crash mid-fight resumes from the door with the HP and chips he walked in with.
 * [The title's marks](title-marks.md) - The title's marks: BN6's own title sprites in one row above the logo, standing for a profile's milestones (a short net won, Library comps, the endless Nest, the top threat rung, the Secret Area); trophies, never keys.

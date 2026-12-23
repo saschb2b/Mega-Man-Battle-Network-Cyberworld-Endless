@@ -221,7 +221,9 @@ void home_jobs_battle_frame(void) {
 
 void home_jobs_battle_end(bool won, int hp, int frames) {
 	if (frames < 0) frames = J.frames;
-	if (won && !D.town && !D.lab) achievement_battle(J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground);
+	if (won && !D.town && !D.lab)
+		achievement_battle(&(AchievementBattle){ J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground,
+			emu_read8(BN6_MOOD_KEPT) == BN6_MOOD_SYNCHRO });
 	if (live() && jobs_battle(&run.job, won, J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground)) J.words = job_done_words(&run.job);
 	count_told(J.got_before);
 	if (emu_debug_on() && run.job.state)
@@ -249,7 +251,7 @@ void home_jobs_layer_left(void) {
 }
 
 void home_jobs_guardian(int hp, int max_hp) {
-	achievement_guardian(hp, max_hp, J.frames);
+	achievement_guardian(hp, max_hp, J.frames, boss_form());
 	if (live() && run.side_kind == LAYER_NORMAL && jobs_guardian(&run.job, hp, max_hp, J.frames))
 		J.words = job_done_words(&run.job);
 }

@@ -180,7 +180,8 @@ void profile_load(void) {
 	if (profile.shelf.kept != SHELF_KEPT) profile.shelf = (FolderShelf){ .kept = SHELF_KEPT };
 	if (profile.personal >= PERSONAL_RUNS) profile.personal = 0;
 	looks_profile_loaded();
-	achievements_refresh(true);
+	rivals_load();   /* (the Navi Log reads both) */
+	achievements_loaded();
 }
 
 void save_init(void) {

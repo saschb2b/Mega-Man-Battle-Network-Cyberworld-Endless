@@ -3,7 +3,7 @@ type: Code Map
 title: "The emulator, its hooks and the moved code"
 description: "What `src/emu/` holds, file by file: the mGBA core, hooks and gamecalls, the moved virus families, Navis, chips and Souls, BN5's panels, free space and write claims, and the bn6*.h headers naming BN6's addresses."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T09:00:00Z }
 ---
 
 # The emulator, its hooks and the moved code
@@ -15,9 +15,11 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 | `src/emu/clip_match.c`, `clip_card.c`, `clip_card.h`, `clip_brand.h`, `clip_opening.h`, `clip_closing.h` | The [battle movie](../engine/emulation/battle-clips.md) introduces both sides from a first-turn frame, stamps the fight and closes on the game logo and download QR. |
 | `src/emu/bn5_cross.h` | [DS Crosses](../game/meta/forms.md#double-team-ds-crosses) in the shared Power slot and the chip ids for SolCross. |
 | `src/emu/rom_undo.c`, `rom_undo.h` | A visit's writes into the ROM copy, kept 256 bytes at a time before the first and put back at its end ([the keynote's hall](../game/keynote.md#the-run-meanwhile)). |
+| `src/emu/bn6_faces.h` | BN6's speakers by their [mugshot](../rom/graphics.md), and the townsfolk's sprites that go with it. |
 | `src/emu/bn5_ds.h` | [Double Team DS](../rom/bn5-ds.md) cartridge, card, bank and view offsets for the game and comparison tool. |
 | `src/emu/bn4_blue.h` | [Blue Moon](../rom/bn4.md#blue-moon) file ranges and displacements relative to the BN4 recipes. |
 | `src/emu/partner_call.c`, `partner_call.h` | The [call chip](../game/virus-partner.md) attack, the native spawn, time, HP and credit for finishes per core and caller. |
+| `src/emu/bn6_field_games.h`, `bn4_objects.h` | Addresses of [the games BN6 plays on the map](../rom/field-games.md) and of [BN4's map objects](../rom/bn4.md), read for [the doodads' audit](../multirom/doodads.md). Nothing in a run uses them yet. |
 | `src/emu/bn4_chip_units.h`, `bn6_holding.h` | [BN4 chip routines](../rom/bn4.md), their Gregar counterparts and the movement and display hooks for Holding. |
 | `src/emu/xchips_barrier.c` | BlakBarr’s break and recharge in Gregar’s barrier routine. |
 | `src/emu/xchips_support.c`, `xchips_bugs.h` | BugChain’s link check and bug transfer and SignlRed’s first animation step. |

@@ -3,7 +3,7 @@ type: Tool
 title: "Dev menu: shorter test runs"
 description: "Select+R opens the dev menu in battle or on the net (can't die, one-hit enemies, speed, next layer), and `--dev` sets those switches and many with no menu entry (`fragile`, `dark`, `souls=MASK`, `folder=ID`, `hp=N`)."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:40:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 ---
 
 # Dev menu: shorter test runs
@@ -47,7 +47,8 @@ and stay in every build: a device test of a release (`--dev statscheck`,
 [Mayl's walk](../game/by-the-ducks.md), [the NetCafe](../game/netcafe.md)
 and [the friends' jobs](../game/last-one-back.md) are in every run but the
 week's net. `friends=N` starts further into them, so nobody has to play up
-to the part they want to see.
+to the part they want to see. Their two pages of the
+[Navi Log](../game/meta/achievements.md#lans-friends) fill with them.
 
 For a quick visit, run from the project root.
 
@@ -263,7 +264,9 @@ first N standard kinds in the chip archive at the start (the gift's pack
 from 10, [The chip archive](../game/meta/archive.md)); `alias=ID` makes chip ID a copy of Cannon (an id past
 BN6's records, the proof of chip ids past 511) and `reward=ID` makes every
 battle's reward chip ID in its first code (a chip on the results screen;
-past 511 a reward's wide form); `pack=N` puts a copy of each of the first N chips in the
+past 511 a reward's wide form); `emblems=N` has the [Navi Log's](../game/meta/achievements.md)
+Emblems with a permanent number below N earned at the start (64 at most), the last two of them
+unread, for pictures of the log; `pack=N` puts a copy of each of the first N chips in the
 Pack, in its first code (the folder editor's Pack and its scroll on the
 second screen, issue #75); `programs=N` gives a copy of each of the first
 N NaviCust programs, in the first of its colours the ROM draws, with the

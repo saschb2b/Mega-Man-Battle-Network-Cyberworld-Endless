@@ -14,7 +14,15 @@ enum {
 	AC_SHELF = 32, AC_LIBRARY, AC_SPINS, AC_PROGRAMS, AC_CODES, AC_SONGS, AC_ARCHIVE, AC_COLORS,
 	AC_STANDARD = 40, AC_BLADE, AC_STORM, AC_ZCANON, AC_BUSTING, AC_LEAN, AC_STEADY, AC_NAVI,
 	AC_EMBER = 48, AC_TIDE, AC_BREAKER, AC_VARIETY,
-	AC_ADVANCE = 52, AC_SURGE, AC_GRIDLOCK, AC_DARES, AC_CLOCK, AC_STOCK, AC_TWICE, AC_COUNT
+	AC_ADVANCE = 52, AC_SURGE, AC_GRIDLOCK, AC_DARES, AC_CLOCK, AC_STOCK, AC_TWICE,
+	AC_ECHO = 59, AC_DARK, AC_SYNC, AC_PAYBACK, AC_CROSS, AC_BEAST, AC_WHO, AC_BASS,
+	AC_LIBERATE = 67, AC_PAR, AC_RELAY, AC_PROTOCOL,
+	AC_PARTNER = 71, AC_GROWN, AC_GAMES, AC_TEN_HOME, AC_FINISH, AC_RARE, AC_TUNES, AC_DEN,
+	AC_DINNER = 79, AC_GUIDE, AC_STD, AC_COUNT,
+	/* Lan's friends: their bits are in their own file (src/world/friends.h) */
+	AC_FRIENDS = 128,
+	AC_DUCKS = 128, AC_CONFIDE, AC_FIVE, AC_PLAYED, AC_COFFEE, AC_CHAIN, AC_COMFORT, AC_HANDS,
+	AC_DRILL = 136, AC_RESCUE, AC_DUET, AC_SIGNS, AC_LIGHT, AC_BOXES, AC_KNOWN, AC_TWELVE, AC_IDS
 };
 
 enum { EMBLEM_STANDARD = 1, EMBLEM_MEGA, EMBLEM_GIGA };
@@ -24,13 +32,15 @@ typedef struct {
 	int value, target;
 	bool earned, fresh, pinned;
 	int id, grade;
+	int no;   /* its place in the log, on its card */
 } AchievementRow;
 
 bool achievements_available(void);
 int achievement_notice(int *page, int *row);
 int achievement_pages(void);
 void achievement_pin(int page, int row);
-const char *achievement_target(void);
+/* The pinned goal, false where none stands */
+bool achievement_pinned(AchievementRow *row);
 bool achievement_won_with(int folder);
 const char *achievement_grade(int grade);
 const char *achievement_page(int page);
@@ -39,5 +49,7 @@ AchievementRow achievement_row(int page, int row);
 void achievement_read(int page, int row);
 int achievement_count(bool unread);
 int achievement_total(void);
+/* A page's own: how many of it are earned, or yet unread */
+int achievement_page_count(int page, bool unread);
 
 #endif

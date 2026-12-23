@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-23",
+  "name": "The train's charge",
+  "result": "A held for 80 frames and let go takes the engine through a boulder with nobody angry; 79 frames do not. Against the wall on all three tracks before the GOAL it works when let go up to 58 frames ahead. A search over the keys then drove the whole ride with no angry passenger.",
+  "meaning": "The ride is dodging and a charge shot. Its last wall can only be passed clean with a charge ready.",
+  "link": "../rom/field-games.md"
+}

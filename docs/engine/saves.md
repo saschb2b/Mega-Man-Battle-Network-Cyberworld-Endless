@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 ---
 
 # Portable saves
@@ -46,8 +46,10 @@ which keeps the run as a quit does and shows the title's menu.
 ## Personal runs
 
 The [Navi Log](../game/meta/achievements.md) travels with the common
-profile. Its 24 bytes begin at byte 3568. Older profiles load with that
-tail zeroed and the log credits established records on load. The earned
+profile. Its 24 bytes begin at byte 3568 and hold the first 64 goals. The
+next 64 have 16 bytes at 3,672, the end of the 3,688-byte profile. Older
+profiles load with that tail zeroed and the log credits established
+records on load. The earned
 and read bits, paid request types and pin stay in place when changing
 personal slots. A checkpoint keeps the active job in its existing Run
 fields. A save import replaces the profile along with its log.

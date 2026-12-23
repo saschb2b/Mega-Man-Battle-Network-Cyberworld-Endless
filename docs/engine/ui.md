@@ -3,7 +3,7 @@ type: Style Guide
 title: "The PET's screens: Battle Network's rules"
 description: "BN6's PET screens' rules measured from Gregar (band, windows, information box, cursor, motion, keys, letters, colours) and what the engine's own screens (the Jukebox, Options and its pages and scene, Trade Central) take from them through `pet_look.c`."
 tags: [engine, ui]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 ---
 
 # The PET's screens: Battle Network's rules
@@ -89,7 +89,8 @@ with `look_band_space`.
 
 The cursor selects a request. Mr.Prog describes that row, then asks
 Yes or No in the same space. The Navi Log's page arrows belong by
-the page name. PIN or CHAT belongs with the Navigator's goal. Both
+the page name, and a mark for each page on the window's lower frame.
+PIN or CHAT belongs with the Navigator's goal. Both
 screens use the usual confirm and cancel inputs without a legend.
 
 A shortcut a player has little reason to guess stays visible. Put

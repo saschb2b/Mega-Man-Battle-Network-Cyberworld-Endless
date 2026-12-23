@@ -296,11 +296,12 @@ def cleared(*after):
 
 scene('cleared/under-par', """The board cleared two phases under its par or better (phase 7, par 20): the best prize, a chip; the
       exit open where the Darkloid stood, and the next layer a plain one.""", DARK + ',god', cleared(
-    ('expect', 'par=20'), ('expect', 'prize=under'), PRIZED, ('expect', 'boardexit=open'), ('moved', 'zenny', 0),
+    ('expect', 'par=20'), ('expect', 'prize=under'), ('expect', 'emblems~[Lights on]'), ('expect', 'emblems~[Ahead of time]'), PRIZED, ('expect', 'boardexit=open'), ('moved', 'zenny', 0),
     # (MegaMan stands beside the exit)
     ('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=6', 1200), ('until', 'board=none', 1200)))
 scene('cleared/at-par', """The board cleared at its par or a phase under (--dev libpar=7): the second prize, a chip.""",
-      DARK + ',god,libpar=7', cleared(('expect', 'par=7'), ('expect', 'prize=par'), PRIZED, ('expect', 'boardexit=open'), ('moved', 'zenny', 0)))
+      DARK + ',god,libpar=7', cleared(('expect', 'par=7'), ('expect', 'prize=par'),
+      ('expect', 'emblems~[Lights on]'), ('expect', 'emblems!~[Ahead of time]'), PRIZED, ('expect', 'boardexit=open'), ('moved', 'zenny', 0)))
 scene('cleared/over-par', """The board cleared over its par (--dev libpar=5): zenny, BN5's 1000 at the second act by the economy's
       zenny curve (653: docs/game/liberation/building/par-prize.md).""",
       DARK + ',god,libpar=5', cleared(('expect', 'par=5'), ('expect', 'prize=over'), PRIZED, ('expect', 'boardexit=open'), ('moved', 'zenny', 653)))

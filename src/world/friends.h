@@ -68,10 +68,14 @@ typedef struct {
 	uint8_t out, heard;
 	uint16_t home;
 	uint32_t out_trip;
+	/* (appended) The Navi Log's Emblems of theirs, a bit each from
+	 * AC_FRIENDS up, those read, and whose cafe game was won, a bit each */
+	uint32_t emblems, emblems_seen;
+	uint8_t beaten, spare[3];
 } FriendProgress;
 extern FriendProgress friendship;
-/* It is read as a run begins or goes on. The week's net has none of them,
- * and leaves what was read as it is. */
+/* Read with the profile. In the week's net none of them is met and nothing
+ * of theirs is written; the Navi Log shows their pages there, too. */
 void friends_load(void);
 bool friends_enabled(void);
 void friends_save(void);

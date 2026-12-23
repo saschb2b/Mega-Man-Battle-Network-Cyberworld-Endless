@@ -3,7 +3,7 @@ type: Code Map
 title: "Graphics, sound and the Jukebox"
 description: "What `src/gfx/` (sprites, ROM tiles, fonts, BN6's PET look, the QR code, BN5's tiles), `src/audio/` (the engine's MP2K, the DS's sound driver, the device, the sound filter) and `src/jukebox/` hold, file by file."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 ---
 
 # Graphics, sound and the Jukebox
@@ -21,6 +21,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
 | `src/gfx/map_label.c`, `map_label.h` | Project a map point through the displayed camera for the archive desk, Net Square and shared dives. Draw nameplates and the player cursor. |
 | `src/gfx/pet_type.c`, `pet_type.h` | [PET typography](../engine/ui.md#display-density) on larger screens. The game builds the letter masks from the loaded chat font and the engine's own letters. |
 | `src/gfx/portrait.c`, `sprite_frame.h` | Shared virus palettes for setup and the [den](../game/virus-partner.md). Body and accessory frames share a pivot. The lawn can cache a frame without its battle shadow. `sprite_draw_scaled` enlarges animation frames about their own pivot, keeping GutsMan’s feet planted through the [five slams](../game/netcafe.md#the-room). |
+| `src/gfx/people.c`, `people.h` | BN6's people away from the map: a field sprite's and a mugshot's own palette, a face for the [Navi Log's card](../game/meta/achievements.md#lans-friends) and its head for a socket. The [friends' jobs](../game/friend-duties/four-jobs.md) and the [café](../game/netcafe.md) read the same. |
 | `src/gfx/second_art.c`, `second_art.h` | Chip icons and art read from the ROM for either screen and the gift picker. |
 | `src/gfx/backdrop.c`, `backdrop.h` | Battle backgrounds read from the ROM with their moving tiles and colours, for the title, a [den story](../game/den-minigames/story-games.md) and [the café's games](../game/netcafe.md#music-and-wipes). `backdrop_load_bn4` takes one of [BN4's](../rom/bn4.md). |
 | `src/gfx/cel.c`, `cel.h` | MegaMan as the [Double Team DS's opening](../rom/bn5-ds.md) draws him, large, read a cel at a time and coloured by the look he wears: for [the jack-in](../world/home/jack-in.md) and [the short net's end](../game/base-camp.md#the-short-nets-end). |

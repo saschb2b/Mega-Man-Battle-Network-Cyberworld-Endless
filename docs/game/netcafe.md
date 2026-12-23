@@ -3,7 +3,7 @@ type: Design
 title: "Save me a seat"
 description: "A NetCafe off Lan’s HP where MegaMan can drop in on friends, pick a game together and see what they did while he was away."
 tags: [game, design, events, home, friends, netcafe]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T22:35:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 sources:
   - id: brief
     resource: "Owner’s request of 21 December 2026 for friendship progression, friends’ own plans and a café through a second portal near the Virus Den"
@@ -311,7 +311,9 @@ Only pass along what the pair agreed to share. GutsMan can know to
 set up a game without hearing what Dex told Lan over the desks.
 
 A [file of the friends' own](../engine/saves.md#what-travels) keeps these memories across personal dives. A repeat chat, a win, a
-gift or another lap through the portal earns no credit. Time away
+gift or another lap through the portal earns no credit. The [Navi Log's
+Friends page](meta/achievements.md#lans-friends) keeps the firsts, once
+each. Time away
 costs nothing. There is no romance route, daily obligation or
 competition for a best friend. Favouring one person changes whose
 story you know best and who comes looking for you.

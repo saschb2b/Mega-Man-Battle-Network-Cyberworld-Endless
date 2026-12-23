@@ -32,4 +32,6 @@ typedef struct CachedFrame {
 } CachedFrame;
 
 CachedFrame *gfx_frame_part(Sprite *s, int anim, int frame, int pal, int part);
+/* The part of a frame that has any ink, from the sprite's origin; w 0 none */
+SDL_Rect sprite_ink(Sprite *spr, int anim, int frame);
 #endif

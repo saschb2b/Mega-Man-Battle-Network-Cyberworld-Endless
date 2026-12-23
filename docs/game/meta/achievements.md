@@ -1,9 +1,9 @@
 ---
 type: Feature
 title: "The Navi Log"
-description: "The 59 Emblems shared across personal runs, their eight pages and three challenge grades, how to pin a goal, which records carry over and the game comparisons behind the requests and Emblems."
+description: "The 98 Emblems shared across personal runs, their twelve pages and three challenge grades, two pages of them about Lan's friends, how to pin a goal, which records carry over and the game comparisons behind the requests and Emblems."
 tags: [game, meta, achievements, requests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 sources:
   - id: orderspay
     resource: "https://eremitegames.com/time-is-money-update/"
@@ -90,24 +90,34 @@ to turn down a request if the route or the folder wants something else.
 
 Open **NAVI LOG** on the title even with no checkpoint, or go right from
 ChipFolder in the [PET](../pet-menu.md) during a run. SELECT on the
-personal run's Records page opens the same log. L and R turn the eight
-pages. The direction pad moves between the sockets. On touch, tap a
-space, tap again to act, or tap the top band to close.
+personal run's Records page opens the same log. L and R turn the
+twelve pages, and go on turning while held. The direction pad moves between the
+sockets. On touch, tap a space, tap again to act, or tap the top band to
+close.
+
+A row of marks on the window's lower edge stands for the pages, the open
+one's twice as wide. A mark turns gold once its page has nothing left to
+earn, and so do the page's name and count. A page with an unread Emblem
+has the red-framed lamp of an unread socket instead. A tap on a mark opens
+its page.
 
 The Library's card on the left shows the selected emblem's subject.
 Each space uses a chip picture and its matching folder icon from the
-player's loaded ROM. The illustration gives the emblem a theme. Earning
-one never puts a chip in the Pack. The sockets use blue glass for an
-unearned emblem, bright contacts and a gold circuit for a filled space. The
-ChipFolder's brackets and PET arrow mark focus independently of color.
+player's loaded ROM. No two Emblems share a chip, and those on a page are
+picked to look apart at the size of an icon. The card's number is the
+Emblem's place in the log. The illustration gives the emblem a theme.
+Earning one never puts a chip in the Pack. The sockets use blue glass for
+an unearned emblem, bright contacts and a gold circuit for a filled space.
+The ChipFolder's brackets and PET arrow mark focus independently of color.
 The Navigator gives the condition, with a count for goals in progress.
 The [control cues](../../engine/ui.md#clear-title-stripes) follow the
 selected emblem. Only the log's name and count precede the stripes.
 
 A pins one unearned goal or takes the pin off. On a layer MegaMan can
-repeat that goal on L alongside the current job. Earning it frees the
-pin. The log opens on a new emblem first, then the pinned goal.
-Leaving an emblem marks only that one read.
+repeat that goal on L alongside the current job. When its count goes up
+during a run, the [Data Capsule](../data-capsule.md) says so, as in Past
+the shallows 9/13. Earning it frees the pin. The log opens on a new emblem
+first, then the pinned goal. Leaving an emblem marks only that one read.
 On a filled space A opens CHAT, a line about that particular feat.
 A again turns to the next unread emblem if there is one, otherwise back
 to the goal. B returns to the screen that opened the log.
@@ -136,17 +146,26 @@ that exact space even with older emblems unread. At the end of a run,
 RECORDS uses its information box and SELECT for the same shortcut.
 Continuing a save never replays old chimes.
 
-### Eight pages
+### The pages
 
-| Page | What changes across runs |
-| --- | --- |
-| The Net | First guardian, short finish, layers 13 and 20 in Endless, Secret Area, and threat 3, 6 and 10 wins. |
-| Battle | S, five seconds clean, three enemy panels or fewer. Guardian finishes in 30 seconds, at full HP, at 10% or less, in 15 seconds at full HP, or without a Recovery chip that act. |
-| Side trips | AsterLand order, duel and NetBattle victories, Undernet, Glitch, Virus Battler cash-out, Battle Lab and tournament win. |
-| Requests | A first payment, a chip trade, the patch vow, all three clients, three different jobs per client and twelve types overall. |
-| Collection | Chip Library, Spins, NaviCust programs and codes, jukebox recordings, chip archive and palettes. Existing collections count. |
-| Folders I and II | A short win starting with each of eleven folders and an emblem for any five different starts. Changing the folder later is fine. WON marks a successful start at setup. |
-| Trials | Use a Program Advance, gain HP in a ten-second field win, earn S with at most three enemy panels, settle two named bets, win after two trips back, win at threat 6 or higher starting with Standard, or reach layer 39. |
+| Page | Goals | What changes across runs |
+| --- | ---: | --- |
+| The Net | 10 | The short Net, then at threat 3, 6 and 10, at 6 or more from the Standard folder, and after two trips back. Layers 13, 20 and 39 in Endless. The Secret Area. |
+| Battle | 9 | S, five seconds clean, HP gained within ten, three enemy panels or fewer, and S on those three. A Program Advance, a finish in Full Synchro, a [DarkChip](darkchips.md), a test battle in the [Battle Lab](../battle-lab.md). |
+| Guardians | 8 | The first one deleted. A finish at full HP, at 10% or less, without a Recovery chip that act, within 30 seconds, within 15 at full HP, in a Cross or a [Soul](souls.md), and in Beast Out. |
+| Rivals | 7 | A duel and a NetBattle won against [ProtoMan](../rival.md), a Navi who once deleted MegaMan, twelve different Navis, a [tournament](../tournament.md), help for the [MegaMan lost in Endless](../progression/structure.md#the-last-command), and Bass. |
+| Side trips | 8 | Undernet, Glitch, a Virus Battler's pot, a [Link Relay](../real-op.md) and one at Protocol 3, a [dark layer](../liberation/overview.md) and one two phases under par, and [dinner](../../world/home/mom.md) at Lan's house. |
+| Virus Den | 8 | A [partner](../virus-partner.md) called, raised, raised to SP or Rare2 and trusted with a guardian's last hit. All eight of the garden's games, five families danced with to their own songs, ten families at home and all 27. |
+| Requests | 10 | A first payment, a chip trade, an order at AsterLand, the patch vow, two bets, three different jobs per client, all three clients and twelve types overall. |
+| Collection | 10 | The Chip Library at 50, at 180 and with every Standard chip. Chip archive, virus data, programs, codes, Spins, recordings and palettes. Existing collections count. |
+| Folders I and II | 6 and 6 | A short win starting with each of eleven folders and an emblem for any five different starts. Changing the folder later is fine. WON marks a successful start at setup. |
+
+The owner asked on 23 December 2026 for a polish and an update. The log
+had 59 goals on eight pages since 20 December, none of them about a Link
+Relay, a dark layer, the Virus Den or dinner at home. It got 23 more. Each
+page is now about a place or a kind of fight. The seven goals of a page
+called Trials went where they belong, layer 39 to the Net and Gridlock to
+the battles.
 
 The long tail comes from different decisions. A guardian finish at
 full HP and one on the last sliver take different victories. Revisiting
@@ -155,6 +174,21 @@ eleven successful runs. Players can reach the five-folder and twelve-job
 goals while skipping choices they dislike. A clock, a daily login or a
 streak of successful runs would put pressure on an unfinished dive.
 There is no deadline. Time to completion needs player data across runs.
+
+### Lan's friends
+
+The last two pages are about the [friends](../netcafe.md), 16 goals in
+all. They came with the friends' preview and are everybody's since the
+friends are.
+
+| Page | Goals | What earns them |
+| --- | ---: | --- |
+| Friends | 8 | Everybody [by the ducks](../by-the-ducks.md). A friend heard out and met in town, and all five. A cup served at [Cafe Shift](../netcafe.md#cafe-shift), a chain of ten in the [Energy Converter](../netcafe.md#energy-converter), a win in each friend's game, and a rematch won after telling somebody of a loss. The flush in the WC, with both hands dried. |
+| On duty | 8 | The rescue drill and the first lost Navi with GutsMan. A whole call [with Roll](../friend-duties/stay-on-the-line.md), no note missed. Everybody home on the first try of [Glide's map](../friend-duties/the-way-home.md). All three [with Mick's Navi](../friend-duties/not-looking.md). All three boxes [with Tab's](../friend-duties/rescue-pack.md). A lost Navi a friend had reached before, and all [twelve](../last-one-back.md#somebody-new-every-time) home. |
+
+The card shows the friend's own face where a goal is about one of them.
+Each goal names something the two do together. None counts visits or days,
+and none asks for a gift.
 
 ### Reading the challenge grade
 
@@ -166,14 +200,15 @@ its subject and the gold rim shows whether the player earned it.
 
 | Grade | Count | Design test |
 | --- | ---: | --- |
-| Standard | 18 | Try a system or achieve a first success, such as firing a Program Advance. |
-| Mega | 34 | Shape a route, build or collection. Overtime asks for two trips back, which give the guardians ahead [more HP](../../world/home/going-back.md). |
-| Giga | 7 | Combine hard conditions or show sustained mastery. Gridlock needs S and three enemy panels or fewer in the same win. Second lap requires two complete Endless cycles. |
+| Standard | 32 | Try a system or achieve a first success, such as firing a Program Advance. |
+| Mega | 55 | Shape a route, build or collection. Overtime asks for two trips back, which give the guardians ahead [more HP](../../world/home/going-back.md). |
+| Giga | 11 | Combine hard conditions or show sustained mastery. Gridlock needs S and three enemy panels or fewer in the same win. Second lap requires two complete Endless cycles. |
 
-The seven Giga goals cover threat 10, Perfect tempo, twelve kinds of
-paid jobs, five winning starts, Gridlock, Factory spec and Second lap.
-Factory spec checks the starting folder and threat together. Grade
-never changes an older Emblem's earned, read or pinned state.
+The eleven Giga goals cover threat 10, Factory spec, Second lap, Gridlock,
+Perfect tempo, Bass, all 27 virus families, twelve kinds of paid jobs,
+every Standard chip, five winning starts and the twelve lost Navis.
+Factory spec checks the starting folder and threat together. Grade never
+changes an older Emblem's earned, read or pinned state.
 
 ## What other games do
 
@@ -221,18 +256,26 @@ login. A separate service would need account identity and conflict
 handling for disconnected devices. The log has no independent server
 record, competitive proof or merge between separate profile copies.
 
-The profile appends two words of earned bits, two of read bits, one of
-paid request types and the pin. IDs are permanent. Loading an older
-profile fills in what the stored records prove, including depth,
-victories, threat and collections. It cannot reconstruct a past run's
-starting folder from the last selected one, or infer a paid request from
-a job once held. Multiple qualifying events, reloaded checkpoints and
-repeated payments set the same bits. The [weekly dive](weekly-net.md)
-has its own isolated state. A [typed seed](seeded-runs.md) grants no
-performance or payment emblems. A collection the profile itself keeps
-remains visible.
+The profile keeps two words of earned bits, two of read bits, one of
+paid request types and the pin. A second block at its end holds the same
+bits for IDs 64 to 127. IDs are permanent. Loading an older profile fills
+in what the stored records prove, including depth, victories, threat,
+collections, the Den and each Navi's wins and losses. It cannot
+reconstruct a past run's starting folder from the last selected one, or
+infer a paid request from a job once held. Multiple qualifying events,
+reloaded checkpoints and repeated payments set the same bits. The
+[weekly dive](weekly-net.md) has its own isolated state. A
+[typed seed](seeded-runs.md) grants no performance or payment emblems. A
+collection the profile itself keeps remains visible.
 
-When adding an emblem, reserve an unused ID, choose its grade and Library subject, write its memory, name the exact
-event or durable fact, and place it on a page. Keep existing IDs stable
-and expand the storage before the 65th emblem. For request conditions
-and settlement see [Jobs](../../world/home/jobs.md).
+IDs from 128 are the friends'. Their bits lie in the friends' own file
+beside the profile (`src/world/friends.c`), and the profile holds no more
+of them than a pin. The file is read again wherever the profile is
+(`achievements_loaded`), so a backup put back over the title brings both.
+
+When adding an emblem, reserve an unused ID, choose its grade and Library
+subject, write its memory, name the exact event or durable fact, and place
+it on a page (`src/core/achievement_list.c`). A page holds ten at most.
+Keep existing IDs stable. `tests/test_emblems.c` counts the pages, the
+grades and the words of each, and that no two share a chip. For request
+conditions and settlement see [Jobs](../../world/home/jobs.md).

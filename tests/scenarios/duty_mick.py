@@ -41,6 +41,7 @@ MANY = {
         GUARDS="Wait beside three of them until they come out. Quit before the thanks, CONTINUE and take one of three programs, once.",
         START=dive(1), STEPS=MEET + [('keep', GEAR), WALK, ROWS] + LIGHT + ALL + [
             ('expect', 'dutytimes=1 last 1 news 1'), ('expect', 'mick~played 1 came 3 met 1 here 3 guest 1'), ('same', GEAR),
+            ('expect', 'emblems~[Not looking]'),
         ] + PICK + CONTINUE + PICK + [
             ('expect', 'dutytimes=1 last 1 news 1'), ('expect', 'mick~here 3'), ('same', GEAR),
         ] + TAKE + [('moved', 'programs', 1), ('same', 'hp zenny bugfrags folder chips')] + SAVE + [('keep', GEAR)] + CONTINUE + [

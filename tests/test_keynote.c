@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "achievement_view.h"
+#include "achievement_list.h"
 #include "jukebox_text.h"
 #include "keynote_words.h"
 
@@ -29,7 +29,9 @@ int test_keynote(void (*talk)(const char *what, const char *s)) {
 	for (size_t i = 0; i < sizeof said / sizeof *said; ++i) talk("the keynote", said[i]);
 
 	/* (one more Emblem, or a song of BN6's named: Dad and Chaud count again) */
-	CHECK(tells(keynote_emblems, "Emblems! ", achievement_total(), " of them!"), "Dad's Emblems are not %d: %s", achievement_total(), keynote_emblems);
+	int emblems = 0;
+	for (int p = 0; p < LOG_PAGES + LOG_FRIEND_PAGES; ++p) emblems += achievement_log[p].count;
+	CHECK(tells(keynote_emblems, "Emblems! ", emblems, " of them!"), "Dad's Emblems are not %d: %s", emblems, keynote_emblems);
 	int songs = 0;
 	for (int i = 0; i < jukebox_song_count; ++i) songs += jukebox_songs[i].game == 0;
 	CHECK(tells(keynote_songs, "I counted ", songs, ".") && tells(keynote_songs, "And ", songs, " songs") && atoi(slide_counted) == songs,

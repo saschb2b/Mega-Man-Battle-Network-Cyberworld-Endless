@@ -192,6 +192,8 @@ void partner_battle(int chip, int hp, int calls, int finishes, int result) {
 	t->calls = count(t->calls + calls);
 	t->finishes = count(t->finishes + finishes);
 	t->guardians = count(t->guardians + !!(result & FEAT_LAST));
+	achievement_earn(AC_PARTNER);
+	if (result & FEAT_LAST) achievement_earn(AC_FINISH);
 	int max = partner_max(p->active, t->form);
 	t->hp = (uint16_t)(hp < 0 ? 0 : hp > max ? max : hp);
 	feats(p->active, t, finishes, result);

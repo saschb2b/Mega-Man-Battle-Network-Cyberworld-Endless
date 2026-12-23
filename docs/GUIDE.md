@@ -1457,12 +1457,17 @@ the PET or press **SELECT** on RECORDS after a personal run. Where you
 can save video, press **SELECT** in the log to switch between Emblems
 and [Replays](#saving-a-battle-clip).
 
-On the **Emblems** tab, **L** and **R** switch categories. On a
-keyboard, **Q** and **E** turn pages by default. The **R** key on
-the other tab means **SELECT**. Move over an Emblem to see its goal. Press
-**A** to pin the goal for MegaMan to remember on **L** in the Net.
-Press **A** again to unpin it. When a socket lights up, press **A**
-to hear what MegaMan remembers about that moment.
+On the **Emblems** tab, press or hold **L** and **R** to turn the pages.
+On a keyboard, **Q** and **E** turn pages by default. The **R** key on
+the other tab means **SELECT**. The marks under the grid stand for the
+pages. A gold mark is a finished page and a red one has something new. Tap
+a mark to go there.
+
+Move over an Emblem to see its goal. Press **A** to pin the goal for
+MegaMan to remember on **L** in the Net. The
+[Data Capsule](#the-data-capsule) tells you when a pinned goal's count goes
+up. Press **A** again to unpin it. When a socket lights up, press **A** to
+hear what MegaMan remembers about that moment.
 
 Listen for a chime and watch for **NEW EMBLEM** in the
 [Data Capsule](#the-data-capsule). Press its button while it shows or tap
@@ -1470,15 +1475,14 @@ it on a touchscreen. The log opens on that Emblem. **B** takes you
 straight back to the field. If the run ends as you earn an Emblem, look
 for it on RECORDS and press **SELECT**.
 
-All three personal runs share the Navi Log offline. Each of the 59
-Emblems records a goal once. Look for Standard, Mega and Giga grades
-and seven goals on the Trials page. Clients pay for requests during a run.
-Emblems give no rewards. Losing or abandoning a run leaves the log intact.
-Try a five-second clean win, a
-guardian finish with a scrap of HP or a new starting folder. Look for
-**WON** when choosing a folder you've already taken through the short
-Net. Weekly dives have their own rules and typed seeds keep no personal
-performance records.
+All three personal runs share the Navi Log offline. Each of the 98
+Emblems records a goal once, and its grade says how hard it is: Standard,
+Mega or Giga. Clients pay for requests during a run. Emblems give no
+rewards. Losing or abandoning a run leaves the log intact. Try a
+five-second clean win, a guardian finished in a Cross, a round of every
+game in the Virus Den or a new starting folder. Look for **WON** when
+choosing a folder you've already taken through the short Net. Weekly dives
+have their own rules and typed seeds keep no personal performance records.
 
 ### MegaMan's colours
 

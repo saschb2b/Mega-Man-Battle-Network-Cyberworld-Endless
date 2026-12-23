@@ -52,12 +52,12 @@ MANY = {
     # The R key is Select. A controller's R shoulder remains a page turn.
     'navi-log-replays': dict(START=FRESH + ' --size 240x160 --pad xbox', STEPS=[
         *NAVI_LOG, ('do', 'press PAD.rightshoulder; wait 6; press PAD.dpdown; press PAD.dpright; shot'),
-        ('expect', 'category=Battle'), ('expect', 'award=Hanging on'),
+        ('expect', 'category=Battle'), ('expect', 'award=In sync'),
         ('do', 'press PAD.back; wait 8; shot'), ('expect', 'category=Replays'), ('expect', 'replays=0'),
         ('do', 'press PAD.leftshoulder; press PAD.rightshoulder; press A; press START'),
         ('expect', 'category=Replays'), ('do', 'press KEY.R; wait 8; shot'),
-        ('expect', 'category=Battle'), ('expect', 'award=Hanging on'),
-        ('do', 'press PAD.leftshoulder; wait 8'), ('expect', 'award=Open the gate'),
+        ('expect', 'category=Battle'), ('expect', 'award=In sync'),
+        ('do', 'press PAD.leftshoulder; wait 8'), ('expect', 'award=Home in time'),
         ('do', 'press B; wait 10'), ('expect', 'cursor=navi-log'),
     ]),
     'navi-log-density': dict(START=FRESH + ' --size 720x480', STEPS=[
@@ -70,19 +70,39 @@ MANY = {
         ('expect', 'uidensity=3'), ('expect', 'award=Top marks'), ('expect', 'pinned=yes'),
     ]),
     'navi-log-pin': dict(START=FRESH, STEPS=[
-        *NAVI_LOG, ('expect', 'award=Open the gate'), ('expect', 'clippedgoals=0'),
+        *NAVI_LOG, ('expect', 'award=Home in time'), ('expect', 'awards~0/98'), ('expect', 'clippedgoals=0'),
         ('do', 'press R; wait 6; press DOWN; wait 6; press RIGHT; wait 6; press A; wait 10'),
-        ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
+        ('expect', 'award=In sync'), ('expect', 'pinned=yes'),
         ('do', 'press B; wait 10'), ('expect', 'cursor=navi-log'),
-        ('restart', FRESH), *NAVI_LOG, ('expect', 'award=Hanging on'), ('expect', 'pinned=yes'),
+        ('restart', FRESH), *NAVI_LOG, ('expect', 'award=In sync'), ('expect', 'pinned=yes'),
         ('do', 'press A; wait 6'), ('expect', 'pinned=no'),
-        ('do', 'press L; wait 6; press L; wait 6; press LEFT; wait 6'),
-        ('expect', 'award=Double dare'), ('expect', 'grade=MEGA'),
-        ('do', 'press DOWN; wait 6'), ('expect', 'award=Second lap'), ('expect', 'grade=GIGA'),
-        ('do', 'press RIGHT; wait 6'), ('expect', 'award=Overtime'),
-        ('do', 'press UP; wait 6'), ('expect', 'award=All together'), ('expect', 'grade=STANDARD'),
-        ('do', 'press L; wait 6; press LEFT; wait 6'), ('expect', 'award=Brush fire'),
+        # (over the front page and the friends' two at the end)
+        ('do', 'press L; wait 6; press L; wait 6; press L; wait 6; press L; wait 6; press LEFT; wait 6'),
+        ('expect', 'award=Brush fire'), ('expect', 'grade=MEGA'),
+        ('do', 'press DOWN; wait 6'), ('expect', 'award=Change of plan'), ('expect', 'grade=GIGA'),
+        ('do', 'press LEFT; wait 6'), ('expect', 'award=Fault line'),
+        ('do', 'press UP; wait 6; press L; wait 6'), ('expect', 'award=Old faithful'), ('expect', 'grade=STANDARD'),
     ]),
+    'navi-log-pages': dict(
+        GUARDS="A tap on a page's mark opens it. L and R held go on turning. Emblems earned show on their pages, the first unread one opens the log.",
+        # (its finger on the seventh mark, Requests, then on the last one, On duty)
+        START=FRESH + ' --size 720x480 --taps 700:481,267;900:615,267', STEPS=[
+            *NAVI_LOG, ('expect', 'category=The Net'),
+            ('until', 'category=Requests', 700), ('expect', 'award=First request'),
+            ('until', 'category=On duty', 300),
+            ('do', 'hold R 60; wait 6'), ('expect', 'category!=The Net'), ('do', 'hold L 60; wait 6'), ('expect', 'category=On duty'),
+            ('restart', FRESH + ' --dev emblems=59'), *NAVI_LOG,
+            ('expect', 'awards=59/98 new 2'), ('expect', 'award=Factory spec'),
+            ('do', 'press A; wait 6; press A; wait 6'), ('expect', 'award=Second lap'), ('expect', 'awards~new 1'),
+        ]),
+    'navi-log-friends': dict(
+        GUARDS="The friends' two pages stand at the log's end. A goal of theirs pinned there is still pinned at the next start.",
+        START=FRESH, STEPS=[
+            *NAVI_LOG, ('expect', 'award=Home in time'), ('expect', 'awards~0/98'), ('expect', 'clippedgoals=0'),
+            ('do', 'press L; wait 6'), ('expect', 'category=On duty'), ('expect', 'award=Back to back'),
+            ('do', 'press L; wait 6; press A; wait 10'), ('expect', 'award=By the ducks'), ('expect', 'pinned=yes'),
+            ('restart', FRESH), *NAVI_LOG, ('expect', 'award=By the ducks'), ('expect', 'pinned=yes'),
+        ]),
     # no saved run: PRESS START, then NEW GAME, NAVI LOG and OPTIONS, round; no CONTINUE
     'rows-without-a-save': dict(START=FRESH, STEPS=[
         ('do', 'wait 30'),

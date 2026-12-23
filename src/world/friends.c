@@ -6,6 +6,7 @@
 #include <SDL.h>
 #include <stdlib.h>
 #include "academy.h"
+#include "achievements.h"
 #include "aster_land.h"
 #include "lanhp.h"
 #include "npc.h"
@@ -20,8 +21,30 @@
 
 FriendProgress friendship;
 
+static int bits(unsigned v) {
+	int n = 0;
+	for (; v; v &= v - 1) ++n;
+	return n;
+}
+
+/* What is known of an Emblem's goal without having watched it */
+static int emblem_value(int id) {
+	int close = 0;
+	for (int i = 0; i < FRIEND_COUNT; ++i) close += friendship.close[i] == 4;
+	switch (id) {
+	case AC_DUCKS: return friendship.party;
+	case AC_CONFIDE: return close > 0;
+	case AC_FIVE: return close;
+	case AC_PLAYED: return bits(friendship.beaten);
+	case AC_DRILL: return friendship.project[FRIEND_GUTS] >= CLUB_FRONT;
+	case AC_RESCUE: return friendship.rescues > 0;
+	case AC_TWELVE: return bits(friendship.home);
+	default: return 0;
+	}
+}
+
 void friends_load(void) {
-	if (!friends_enabled()) return;
+	static const FriendEmblems store = { &friendship.emblems, &friendship.emblems_seen, emblem_value, friends_save, friends_load };
 	if (!save_read_blob_upto(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship) &&
 	    !save_read_blob_upto(FRIEND_PREVIEW, FRIEND_MAGIC, &friendship, sizeof friendship))
 		friendship = (FriendProgress){ 0 };
@@ -30,17 +53,23 @@ void friends_load(void) {
 		friendship.home = (uint16_t)((1u << SDL_min(friendship.rescues, LOST_NAVIS)) - 1);
 		friendship.brought = friendship.out = (uint8_t)((friendship.rescues - 1) % LOST_NAVIS + 1);
 	}
+	achievement_friends(&store);
 }
 
 bool friends_enabled(void) { return !save_slot_weekly(); }
 
 void friends_save(void) {
-	if (friends_enabled()) save_write_blob(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship);
+	if (!friends_enabled()) return;
+	achievements_refresh(false);
+	save_write_blob(FRIEND_FILE, FRIEND_MAGIC, &friendship, sizeof friendship);
 }
 
 void friends_result(int foe, int version, int result) {
 	if (!friends_enabled()) return;
-	if (friendship.shared && friendship.follow == foe) friendship.answer = (uint8_t)result;
+	if (friendship.shared && friendship.follow == foe) {
+		friendship.answer = (uint8_t)result;
+		if (result == RIVAL_MEGAMAN_WON) achievement_earn(AC_COMFORT);
+	}
 	if (result == RIVAL_NAVI_WON) {
 		friendship.lost = (uint8_t)foe;
 		friendship.version = (uint8_t)version;

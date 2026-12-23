@@ -3,7 +3,7 @@ type: Research
 title: "Sources"
 description: "Where to look for claims about BN6 and BN5 (romlab, the bn6f disassembly, community wikis, players), how a claim is verified, and the findings: Japanese names, link battles, Chip Trader codes, Liberation, BN4's reception, music, players' reports."
 tags: [research]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T09:00:00Z }
 ---
 
 # Sources
@@ -1266,6 +1266,40 @@ cartridge. Both are the project's own drawings, no picture copied.
   and [another](https://commons.wikimedia.org/wiki/File:WarioWareTwisted_Cartridge.jpg);
   [DS cards](https://commons.wikimedia.org/wiki/File:Nintendo_game_cards.jpg)
   and [one beside a 3DS's](https://commons.wikimedia.org/wiki/File:Nintendo-3ds-ds-cartridge.jpg).
+
+## The games BN6 plays on its maps (23 December 2026)
+
+For [the doodads' audit](../multirom/doodads.md) and
+[what could be made of them](../game/field-games.md). The addresses and
+the steps to see each again are in [the ROM's record](../rom/field-games.md).
+
+- **Verified in Gregar USA, played in romlab.** A SoulWeapon takes one
+  level off a spirit, all of them from behind, and a survivor beside
+  MegaMan bites for 10, 20 or 30 HP by its level. The Judge Tree counts a
+  step on grass as a crime and its trial leaves 1 HP. A passenger of
+  ChargeMan's train is angry for each Mr. Prog left behind and each
+  boulder struck, and the fourth stops the ride. A held for 80 frames and
+  let go takes the engine through a boulder with nobody angry. A HeelNavi
+  who sees MegaMan in EraseMan's class starts a virus battle. A vegetable
+  of SlashMan's class is cut by six keys against a clock.
+- **Verified on another floor.** The spirits and ElecMan's circle of light
+  start on a device comp that never had them, from a map script and
+  tables alone. The Judge Tree's count does, its grass does not.
+- **From Gregar's text alone.** The fireballs, cubes and embers of Robot
+  Control Comp, the lost FishPrgms and the shark of Aquarium Comp, the
+  seven colours of Mr. Weather Comp, HeatMan's Kettles, the officer who
+  hands over the SoulWeapons, the cyberspring's power against evil, the
+  steam train its operator was refused.
+- **From walkthroughs.** [MMHP's BN6 page](https://mmhp.net/GameHints/MMBN6.html):
+  SoulWeapons left over become BugFrags, and the typhoon goes when a
+  circle is drawn round it. [Its BN5 page](https://mmhp.net/GameHints/MMBN5.html):
+  the VisionBursts stand at hidden spots. [Tartarus' BN4 walkthrough](https://tartarus.rpgclassics.com/mmbn4/walkthrough25a.shtml):
+  the torches' chips are FlmLine1 F, HeatShot C, HeatBrth K and BlkBomb Z.
+- **Assumed.** That a cyberbattery answers ElecMan alone (MegaMan got no
+  word from one). That BN4's mirror, the Mirror of Truth to the
+  community, ends in a fight with MegaMan's own reflection: its record
+  names one foe of kind 4, and a web search for the fight brought nothing
+  to check it against.
 
 ## Learned from players
 

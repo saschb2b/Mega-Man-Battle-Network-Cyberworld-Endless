@@ -4,6 +4,7 @@
  * to three calls, and nothing hurries. duty_tab_pack.c is the packing. */
 #include "duty_tab.h"
 
+#include "achievements.h"
 #include "audio.h"
 #include "cafe_game.h"
 #include "emu.h"
@@ -231,6 +232,7 @@ int tab_how(void) {
 	if (tab.end == DUTY_WELL) {
 		duty_lost_heard();
 		tab_remember();
+		if (tab.sent == CALLS) achievement_earn(AC_BOXES);
 	}
 	return tab.end;
 }

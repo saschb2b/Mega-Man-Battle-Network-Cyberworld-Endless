@@ -379,8 +379,8 @@ const char *status_words(void) {
 	/* (a vow held: no patch for us, a heal from the dealer instead) */
 	if (vow) ADD("@M No patch-ups,Lan. We made a vow!|");
 	if (hurt && ((!vow && h.heal) || h.shop)) k = heal_note(buf, k, (int)sizeof buf, !vow && h.heal);
-	const char *target = achievement_target();
-	if (target) ADD("@M Log goal: %s|", target);
+	AchievementRow pinned;
+	if (achievement_pinned(&pinned)) ADD("@M Log goal: %s|", pinned.goal);
 	const char *request = request_status(vow);
 	if (request) ADD("@M %s|", request);
 	k = goal_words(buf, k, (int)sizeof buf, hurt && h.heal, told);

@@ -4,6 +4,7 @@
  * friendship.duty between runs. */
 #include "duty_roll.h"
 
+#include "achievements.h"
 #include "chip_pool.h"
 #include "data.h"
 #include "director_state.h"
@@ -62,6 +63,7 @@ static int how(void) {
 	own[HEARD_LOW] |= (uint8_t)(1 << who);
 	own[HEARD_HIGH] |= (uint8_t)(1 << who >> 8);
 	if (who == duty_lost()) duty_lost_heard();
+	if (own[PERCENT] >= ROLL_FLAWLESS) achievement_earn(AC_DUET);
 	return end;
 }
 
