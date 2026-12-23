@@ -91,9 +91,10 @@ unsigned layer_holds(uint32_t seed, int depth, int biome, int kind) {
 	 * briefing_words.c; the dealer's counter found no room on one in a few
 	 * hundred, and a read never promises what is not built) */
 	if (boss) s.shop = s.heal = false;
-	static const unsigned games[GAME_KINDS] = { [GAME_LOOKOUTS] = HOLDS_LOOKOUTS, [GAME_KITCHEN] = HOLDS_KITCHEN, [GAME_FIRESTORM] = HOLDS_FIRE };
+	static const unsigned games[GAME_KINDS] = { [GAME_LOOKOUTS] = HOLDS_LOOKOUTS, [GAME_KITCHEN] = HOLDS_KITCHEN, [GAME_FIRESTORM] = HOLDS_FIRE, [GAME_BLACKOUT] = HOLDS_BLACKOUT };
 	unsigned game = games[layer_game(depth, biome, kind)];
 	if (game == HOLDS_KITCHEN && !s.heal) game = 0;   /* (in place of his patch) */
+	if (game == HOLDS_BLACKOUT && !layer_in_act(depth)) game = HOLDS_PATROLS;
 	return game | (s.shop ? HOLDS_DEALER : 0u) | (s.heal ? HOLDS_HEAL : 0u) | (s.trader ? HOLDS_TRADER : 0u) |
 		(s.programs ? HOLDS_PROGRAMS : 0u) | (s.bugtrader ? HOLDS_BUGTRADER : 0u) | (s.challenge ? HOLDS_SERVER : 0u) |
 		(s.duel ? HOLDS_DUEL : 0u) | (s.navi_gate || s.vault || s.official ? HOLDS_GATE : 0u) |

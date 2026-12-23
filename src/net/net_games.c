@@ -4,6 +4,7 @@
 
 #include "game.h"
 #include "net.h"
+#include "net_blackout.h"
 #include "net_firestorm.h"
 #include "net_gen.h"
 #include "net_kitchen.h"
@@ -15,7 +16,7 @@
 int layer_game_forced;
 
 const char *layer_game_name(int game) {
-	static const char *const names[GAME_KINDS] = { "none", "lookouts", "kitchen", "firestorm" };
+	static const char *const names[GAME_KINDS] = { "none", "lookouts", "kitchen", "firestorm", "blackout" };
 	return game >= 0 && game < GAME_KINDS ? names[game] : "?";
 }
 
@@ -26,6 +27,7 @@ static int area_game(int biome) {
 	case BIOME_UNDERNET: return GAME_LOOKOUTS;
 	case BIOME_GREEN: case BIOME_GREEN_HP: return GAME_KITCHEN;
 	case BIOME_ROBOT_COMP: return GAME_FIRESTORM;
+	case BIOME_SKY: return GAME_BLACKOUT;
 	default: return GAME_NONE;
 	}
 }
@@ -66,15 +68,19 @@ void ng_place_game(uint32_t seed, int depth, int biome, int kind) {
 	if (game == GAME_LOOKOUTS) ng_place_lookouts(4 + layer.game.level);
 	if (game == GAME_KITCHEN) ng_place_kitchen();
 	if (game == GAME_FIRESTORM) ng_place_firestorm(layer.game.level ? 3 : 1);
+	if (game == GAME_BLACKOUT) ng_place_blackout(4, layer.game.level > 0);
 	if (layer.game.n) layer.game.kind = game;
 	rng_restore(before);
 }
 
 /* A piece with the floor round it, for a walk past, and the line a lookout
- * keeps; where he turns to may lose its floor. */
+ * keeps, where he turns to may lose its floor, or a round's panels */
 void layer_keep_game(uint8_t keep[MAP_H][MAP_W]) {
 	for (int i = 0; i < layer.game.n; ++i) {
 		const GameSpot *p = &layer.game.spot[i];
+		uint8_t at[ROUND_PANELS][2];
+		int n = layer.game.kind == GAME_BLACKOUT && p->what == SKY_ROUND ? layer_round_panels(p, at) : 0;
+		for (int k = 0; k < n; ++k) keep[at[k][1]][at[k][0]] = 1;
 		for (int y = p->y - 1; y <= p->y + 1; ++y)
 			for (int x = p->x - 1; x <= p->x + 1; ++x) keep[y][x] = 1;
 		for (int k = 1; layer.game.kind == GAME_LOOKOUTS && k <= p->reach[p->dir]; ++k) keep[p->y + dir_dy[p->dir] * k][p->x + dir_dx[p->dir] * k] = 1;

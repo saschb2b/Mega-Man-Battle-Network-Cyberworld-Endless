@@ -8,6 +8,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* A pixel's colour as the GBA has it, five bits a channel, red lowest
+ * (gpSP keeps six of green) */
+static inline int picture_five_bits(uint32_t c) { return (int)((c >> 3 & 0x1F) | (c >> 6 & 0x3E0) | (c >> 9 & 0x7C00)); }
+
 /* Finds it in the picture `v`, `open` where one is up. */
 void chat_box_find(const uint32_t *v, bool open);
 /* Whether row `y` of that picture has any of it, and whether the pixel at

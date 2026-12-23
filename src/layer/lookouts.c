@@ -38,21 +38,10 @@ void lookouts_sprites(NpcList *npcs) {
 	mark = layer.game.kind == GAME_LOOKOUTS && npc_need_sprite(npcs, 7, BN6_GAZE_MARK_SPRITE);
 }
 
-/* He has seen MegaMan: they face each other, his mark, his sound. MegaMan
- * is let go two frames after the flag, once lookouts_call has ended the
- * look: held, he stood there for good after the battle; let go with it, he
- * was seen again. */
+/* He has seen MegaMan */
 static uint32_t seen_scene(void) {
 	uint8_t s[32] = { BN6_CS_PLAYER, 0 };
-	int n = scene_word(s, 2, BN6_CS_CALL, BN6_GAZE_TURN);
-	if (mark) n = scene_word(s, n, BN6_CS_CALL, BN6_GAZE_MARK);
-	else { s[n++] = BN6_CS_SOUND; s[n++] = BN6_GAZE_MARK_SOUND; s[n++] = 0; }
-	s[n++] = BN6_CS_PAUSE; s[n++] = 0xFF; s[n++] = 24;
-	n = scene_flag(s, n, BN6_CS_SET_FLAG, LOOKOUT_SEEN_FLAG);
-	s[n++] = BN6_CS_PAUSE; s[n++] = 0xFF; s[n++] = 2;
-	s[n++] = BN6_CS_PLAYER; s[n++] = 4;
-	s[n++] = BN6_CS_END;
-	return mapslot_alloc(s, n);
+	return mapslot_alloc(s, scene_met(s, scene_seen(s, 2, mark), LOOKOUT_SEEN_FLAG));
 }
 
 /* EraseMan's way, no battle: he is gone when the bursts are */

@@ -58,10 +58,11 @@ int director_town_tint(bool *box);
 /* Lan's footprints in December, on the exposed pavement. */
 void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags);
 void director_house_tv(uint32_t *px);
-/* Robot Control's embers in the picture `px` (`tags` the core's own, its
- * layers in the top byte); over voxel mode's world, `hud` then its pixels
- * the canvas keeps, each of theirs one of them (NULL otherwise) */
-void director_embers(uint32_t *px, const uint32_t *tags, uint8_t *hud);
+/* An area's game's own in the picture `px`, Robot Control's embers and
+ * Sky's dark (`tags` the core's, its layers in the top byte); over voxel
+ * mode's world, `hud` then the pixels the canvas keeps, each of theirs one
+ * of them (NULL otherwise) */
+void director_area_picture(uint32_t *px, const uint32_t *tags, uint8_t *hud);
 /* The base camp's scenes (camp.h): the wall's screen and the room's light
  * in the picture's copy `px` (`v` the core's own, its layers in the top
  * byte), and what is drawn over the picture */

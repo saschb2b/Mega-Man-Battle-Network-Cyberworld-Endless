@@ -4,7 +4,9 @@
 
 #include "area_game_words.h"
 #include "area_parts.h"
+#include "blackout.h"
 #include "bn6.h"
+#include "bn6_fields.h"
 #include "cinema.h"
 #include "cross_tricks.h"
 #include "director.h"
@@ -22,12 +24,13 @@
 
 static const char *fight;   /* the battle the game has started, as the run log names it */
 static int grace;
+static bool reads;          /* MegaMan stands, the map open before him */
 
 bool area_game_install(int group, int number) {
 	/* (a cube is a wall: nothing meets it) */
 	bool met = layer.game.kind == GAME_LOOKOUTS || layer.game.kind == GAME_KITCHEN;
 	map_bodies_near_only(met ? group : -1, number);
-	return lookouts_install(group, number) && kitchen_install(group, number) && firestorm_install(group, number);
+	return lookouts_install(group, number) && kitchen_install(group, number) && firestorm_install(group, number) && blackout_install(group, number);
 }
 
 void area_game_begin(void) {
@@ -36,11 +39,23 @@ void area_game_begin(void) {
 	lookouts_begin();
 	kitchen_begin();
 	area_storm_begin();
+	blackout_begin();
+	area_dark_begin();
 }
 
-const char *area_game_arrival(bool act) { return layer.game.kind == GAME_LOOKOUTS ? lookout_arrival(act, cross_trick(GAME_LOOKOUTS)) : NULL; }
+const char *area_game_arrival(bool act) {
+	if (layer.game.kind == GAME_LOOKOUTS) return lookout_arrival(act, cross_trick(GAME_LOOKOUTS));
+	return layer.game.kind == GAME_BLACKOUT ? patrol_arrival() : NULL;
+}
 
-bool area_free(void) { return !grace && hold_save_ok() && cinema_input_mode() == CINEMA_FREE && !director_pick_shown(); }
+static void see_reading(void) {
+	static int x, y;
+	reads = D.map_shown && bn6_player_x() == x && bn6_player_y() == y;
+	x = bn6_player_x();
+	y = bn6_player_y();
+}
+
+bool area_free(void) { return !grace && !reads && hold_save_ok() && cinema_input_mode() == CINEMA_FREE && !director_pick_shown(); }
 
 void area_battle(const Encounter *e, const char *name) {
 	fight = name;
@@ -50,9 +65,11 @@ void area_battle(const Encounter *e, const char *name) {
 void area_game_update(void) {
 	if (D.warping || D.in_battle || emu_battle_forcing()) return;
 	if (grace > 0) --grace;
+	see_reading();
 	if (layer.game.kind == GAME_LOOKOUTS) area_lookouts_update();
 	if (layer.game.kind == GAME_KITCHEN) kitchen_update();
 	if (layer.game.kind == GAME_FIRESTORM) area_storm_update();
+	if (layer.game.kind == GAME_BLACKOUT) area_blackout_update();
 }
 
 void area_game_battle_over(void) {
@@ -74,4 +91,12 @@ void area_game_describe(FILE *f) {
 	if (layer.game.kind == GAME_LOOKOUTS) lookouts_describe(f);
 	if (layer.game.kind == GAME_KITCHEN) kitchen_describe(f);
 	if (layer.game.kind == GAME_FIRESTORM) firestorm_describe(f);
+	if (layer.game.kind == GAME_BLACKOUT) blackout_describe(f);
 }
+
+void director_area_picture(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
+	if (layer.game.kind == GAME_FIRESTORM) area_embers_draw(px, tags, hud);
+	if (layer.game.kind == GAME_BLACKOUT) area_dark_draw(px, tags, hud);
+}
+
+int area_game_sight(void) { return blackout_dark() ? blackout_reach() : 0; }

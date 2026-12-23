@@ -8,7 +8,7 @@
 #include "bn6.h"
 #include "bn6_field_games.h"
 #include "bytes.h"
-#include "director.h"
+#include "chat_box.h"
 #include "director_state.h"
 #include "emu.h"
 #include "firestorm.h"
@@ -22,6 +22,7 @@
 enum { SPARKS = 32, TILE = 8, TILE_BYTES = 32, TILES = 6, LOOKS = 8, LOOK_FRAMES = 10 };
 enum { FIRST = 0xD260 };          /* the screen entry of the first tile, the empty one */
 enum { HP_W = 46, HP_H = 17 };    /* MegaMan's HP, in the corner */
+enum { NAME_X = 144, NAME_Y = 144, NAME_WHITE = 0x7BFE, NAME_GREY = 0x2928 };
 
 /* as the last frame left them, for the drawing: it reads nothing of the game's */
 static struct {
@@ -38,11 +39,13 @@ void area_embers_update(void) {
 	air.frame = D.frame;
 }
 
-/* Whether the frame shows the world at a pixel, by the core's layer tags
- * (emu_picture.c); a core without them has the HP's corner alone */
-static bool world(uint32_t tag, int x, int y) {
-	unsigned of = tag >> 24;
-	return !((of & 0x08) && !(of >> 4 & 3)) && (x >= HP_W || y >= HP_H);
+bool area_world_at(uint32_t pixel, int x, int y) {
+	unsigned of = pixel >> 24;
+	if (((of & 0x08) && !(of >> 4 & 3)) || (x < HP_W && y < HP_H)) return false;
+	/* (the layer's name at the bottom right loses its tag where a backdrop shines
+	 * through under it, and gpSP has none: its letters by their two colours) */
+	int c = picture_five_bits(pixel);
+	return x < NAME_X || y < NAME_Y || (of && of != 0xFF) || (c != NAME_WHITE && c != NAME_GREY);
 }
 
 static uint32_t mix(uint32_t under, uint32_t over, int strength) {
@@ -54,7 +57,7 @@ static uint32_t mix(uint32_t under, uint32_t over, int strength) {
 	return out;
 }
 
-void director_embers(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
+void area_embers_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
 	if (!air.e.strength || air.frame != D.frame) return;
 	const uint8_t *look = R.data + rom_off(get32(R.data + rom_off(BN6_EMBERS_LOOKS) + 4 * (uint32_t)(air.e.flown / LOOK_FRAMES % LOOKS)));
 	const uint8_t *tiles = R.data + rom_off(BN6_EMBERS_TILES);
@@ -69,7 +72,7 @@ void director_embers(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
 		for (int i = 0; i < TILE * TILE; ++i) {
 			int x = left + i % TILE, y = top + i / TILE, at = y * EMU_W + x;
 			int c = tiles[tile * TILE_BYTES + i / 2] >> (i & 1) * 4 & 15;
-			if (!c || (unsigned)x >= EMU_W || (unsigned)y >= EMU_H || !world(tags[at], x, y)) continue;
+			if (!c || (unsigned)x >= EMU_W || (unsigned)y >= EMU_H || !area_world_at(tags[at], x, y)) continue;
 			px[at] = mix(px[at], colour[c], air.e.strength);
 			if (hud) hud[at] = 1;
 		}
