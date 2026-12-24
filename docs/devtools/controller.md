@@ -1,7 +1,7 @@
 ---
 type: Tool
 title: "A controller in a test"
-description: "`--pad KIND` (xbox, playstation, ps5, nintendo, generic) attaches an SDL virtual controller to a headless shot or `tools/play.py` game, and `pad.NAME` and `key.NAME` steps press its buttons and keyboard keys as a player's."
+description: "`--pad KIND` (xbox, playstation, ps5, nintendo, generic, raw, keyboard) attaches an SDL virtual controller to a headless shot or `tools/play.py` game, and `pad.NAME` and `key.NAME` steps press its buttons and keyboard keys as a player's."
 tags: [devtools]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
 ---
@@ -31,5 +31,11 @@ reads no `settings.ini`; [The player's guide](../GUIDE.md#fast-forward), Fast fo
 `CAPSULE` the [Data Capsule's](../game/data-capsule.md). It needs SDL 2.24 (every
 build but the handhelds' PortMaster binary, linked against 2.0.14, where
 `--pad` says it has none).
+`raw` is a joystick SDL has no layout for, read as it is (`pad.b9`,
+`pad.h0.1`). `keyboard` is the same by another name, which the game doesn't
+read at all: Linux splits some keyboards into parts, "NAME System Control" with
+the power and sleep keys among them, and SDL takes that one for a joystick.
+Until 24 December 2026 the game did, too. On such a laptop its hints named
+buttons ("BTN 10") until the first key was pressed.
 What the game sends it, rumble and a DualSense's trigger effects, it says
 on stdout: [The controller's feel: what was sent](feel.md).

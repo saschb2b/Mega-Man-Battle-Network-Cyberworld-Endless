@@ -121,6 +121,8 @@ MANY = {
         ('do', 'press L; wait 6'),
         ('expect', 'device=keyboard'),
     ]),
+    # the part of a keyboard that Linux takes for a joystick is no controller: the screen opens on the keyboard's tab
+    'half-a-keyboard': dict(START=f'{TITLE} --pad keyboard', STEPS=[*OPEN, ('expect', 'device=keyboard')]),
     # a controller (a virtual Xbox pad, used last): its preset turned gives B another button,
     # kept with the pad's new A, and there after a restart (pad.ini)
     'a-controller-preset-kept': dict(START=PAD, STEPS=[

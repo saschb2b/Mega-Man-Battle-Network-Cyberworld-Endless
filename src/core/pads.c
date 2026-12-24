@@ -242,9 +242,22 @@ static void open_controller(int s, int i, SDL_JoystickID id) {
 	say("controller: %s, %s", name ? name : "(no name)", styles[slot[s].style]);
 }
 
+/* Whether it is a part of a keyboard or a mouse. Linux names a device's parts
+ * after what they are for, and SDL takes the one with a laptop's power and
+ * sleep keys for a joystick of nineteen buttons. */
+static bool of_a_keyboard(const char *name) {
+	static const char *const part[] = { " System Control", " Consumer Control", " Wireless Radio Control", " Keyboard", " Mouse", " Touchpad" };
+	const size_t n = name ? strlen(name) : 0;
+	for (size_t i = 0; i < sizeof part / sizeof *part; ++i) {
+		const size_t len = strlen(part[i]);
+		if (n > len && !strcmp(name + n - len, part[i])) return true;
+	}
+	return false;
+}
+
 /* A joystick SDL makes no controller of, read as it is (issue #112), if
  * it has buttons: Android's and iOS's accelerometer, also a joystick to
- * SDL, has none */
+ * SDL, has none. A keyboard's part is no joystick at all. */
 static void open_raw(int s, int i, SDL_JoystickID id) {
 	static SDL_JoystickID refused[8];
 	static int nrefused;
@@ -254,7 +267,7 @@ static void open_raw(int s, int i, SDL_JoystickID id) {
 	if (!j) return;
 	const char *name = SDL_JoystickName(j);
 	int buttons = SDL_JoystickNumButtons(j);
-	if (buttons < 2) {
+	if (buttons < 2 || of_a_keyboard(name)) {
 		say("joystick: %s, %d buttons: not read", name ? name : "(no name)", buttons);
 		if (nrefused < 8) refused[nrefused++] = id;
 		SDL_JoystickClose(j);
@@ -614,8 +627,9 @@ static int SDLCALL virtual_effect(void *user, const void *data, int size) {
 }
 
 /* (raw: a joystick SDL makes no controller of, as an 8BitDo Micro in its
- * D-input mode is on SDL 2.32: sixteen buttons, two axes, a hat; ps5 a
- * DualSense, which takes the feel's rumble and trigger effects) */
+ * D-input mode is on SDL 2.32: sixteen buttons, two axes, a hat; keyboard
+ * the same by the name of a keyboard's part; ps5 a DualSense, which takes
+ * the feel's rumble and trigger effects) */
 bool pads_virtual(const char *kind) {
 	static const struct { const char *kind, *name; Uint16 vendor, product; } kinds[] = {
 		{ "xbox", "Xbox 360 Controller", 0x045e, 0x028e },
@@ -624,11 +638,12 @@ bool pads_virtual(const char *kind) {
 		{ "nintendo", "Nintendo Switch Pro Controller", 0x057e, 0x2009 },
 		{ "generic", "Virtual Controller", 0, 0 },
 		{ "raw", "8BitDo Micro gamepad", 0x2dc8, 0x9020 },
+		{ "keyboard", "USB Keyboard System Control", 0, 0 },
 	};
 	size_t k = 0;
 	while (k < sizeof kinds / sizeof *kinds && strcmp(kinds[k].kind, kind)) ++k;
 	if (k == sizeof kinds / sizeof *kinds) return false;
-	vjoy_raw = !strcmp(kind, "raw");
+	vjoy_raw = !strcmp(kind, "raw") || !strcmp(kind, "keyboard");
 	SDL_VirtualJoystickDesc d;
 	SDL_zero(d);
 	d.version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
