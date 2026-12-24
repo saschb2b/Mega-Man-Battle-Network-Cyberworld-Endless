@@ -40,11 +40,14 @@ static void offer(TextArchive *t, const BattlerOffer *b, const Answers *a, bool 
 }
 
 /* The BtlrCard, BN6's own: its key item and the flags BN6's HeelNavi sets
- * as he sells it (the card, Mettaur's and Gunner's data), and his rules */
+ * as he sells it (the card, Mettaur's and Gunner's data), and his rules. A
+ * player with a Virus Den knows them, and hears where their own card is
+ * instead (one took a dive's missing viruses for gone, 23 December 2026) */
 static void card(TextArchive *t, const BattlerOffer *b) {
 	int stake = b->stake, face = b->face;
 	bool first = true;
-	ta_pages(t, "HI THERE! I'M A VIRUS BATTLER!|YOUR VIRUSES BATTLE MINE!|BUT FIRST,TAKE THIS!", face, &first);
+	ta_pages(t, b->home ? "VIRUS BATTLE! GOT YOUR CARD?|@M It's at home with our viruses!|NO PROBLEM! BORROW MINE!" :
+		"HI THERE! I'M A VIRUS BATTLER!|YOUR VIRUSES BATTLE MINE!|BUT FIRST,TAKE THIS!", face, &first);
 	uint8_t give[] = { 0xF4, 0x00, BN6_ITEM_BTLRCARD, 1 };   /* ts_item_give */
 	ta_bytes(t, give, sizeof give);
 	ta_flag_set(t, BN6_FLAG_BTLRCARD);
@@ -54,9 +57,10 @@ static void card(TextArchive *t, const BattlerOffer *b) {
 	ta_got(t, "BtlrCard", &first);
 	/* (how long it lasts first: a player who won his on the week's dive took it for theirs, and asked) */
 	char s[280];
-	snprintf(s, sizeof s, "%s\nMETTAUR AND GUNNER\nARE ON IT!|DELETE A RARE VIRUS,AND IT JOINS THEM!|@M A card of viruses,Lan!|"
-		"ENTRY'S %d ZENNY.|EACH WIN ADDS %d TO THE POT!|STOP AFTER ANY WIN. IT'S YOURS!|@L And if we lose?|THEN IT'S ALL MINE!",
-		b->dive ? "ONLY FOR THIS DIVE!" : "YOURS FOR GOOD!", stake, stake);
+	int n = snprintf(s, sizeof s, "%s\nMETTAUR AND GUNNER\nARE ON IT!", b->dive ? "ONLY FOR THIS DIVE!" : "YOURS FOR GOOD!");
+	if (!b->home)
+		snprintf(s + n, sizeof s - (size_t)n, "|DELETE A RARE VIRUS,AND IT JOINS THEM!|@M A card of viruses,Lan!|"
+			"ENTRY'S %d ZENNY.|EACH WIN ADDS %d TO THE POT!|STOP AFTER ANY WIN. IT'S YOURS!|@L And if we lose?|THEN IT'S ALL MINE!", stake, stake);
 	ta_pages(t, s, face, &first);
 }
 
@@ -83,7 +87,8 @@ int ta_battler(TextArchive *t, const BattlerOffer *b) {
 		return i;
 	}
 	card(t, b);
-	snprintf(lead, sizeof lead, "%d ROUNDS!|", b->rounds);
+	int n = snprintf(lead, sizeof lead, "%d ROUNDS!|", b->rounds);
+	if (b->home) snprintf(lead + n, sizeof lead - (size_t)n, "EACH WIN ADDS %d ZENNY!|", b->stake);
 	offer(t, b, &a, false, lead);
 	return i;
 }

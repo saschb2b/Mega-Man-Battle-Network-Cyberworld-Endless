@@ -5,10 +5,10 @@ description: "Help the player try a choice within the world where it matters."
 tags: [design, pet, ui]
 group: Screens
 symbols: ["archive_screen_draw", "director_draw_lab", "director_draw_spar", "director_draw_den", "director_draw_cafe", "den_game_picture", "den_story_picture", "den_pet_portrait", "den_info"]
-stories: ["archive", "lab", "spar", "den", "den-dive", "net-tag", "guts-quake", "wind-patrol", "fire-crew", "rush-order", "energy-converter", "cafe-shift", "school"]
+stories: ["archive", "lab", "spar", "den", "net-tag", "guts-quake", "wind-patrol", "fire-crew", "rush-order", "energy-converter", "cafe-shift", "school"]
 roles: ["LOOK_CURSOR_W", "LOOK_ARROW_W", "LOOK_NAVY", "LOOK_TEXT"]
-ja_rules: {"Usage": "何をするか選ぶ間もウイルスやバトルパネルを残します。庭では行動リストの隣にウイルスを置きます。", "Avoid": "動く対象に説明を重ねるとタイミングが分かりません。操作のそばに印を置き、遊ぶ場所を空けます。危険はどこから来るかを必ず見せ、プレイヤーをすり抜けさせません。拍は秒読みの音ではなく曲で伝えます。", "Accessibility": "移動の両端を静止画と消音した動きで見比べ、進めなくなると方向表示が変わるか確認します。", "Behaviour": "画面下に操作一覧を置かず、操作の場所に印を置き、移動判定と方向表示を一致させます。動いても対象と得点を隠さず、再挑戦の前に結果を見せます。ミニゲームにはそれぞれ専用の曲を流します。時間のかかるものには、どれだけ残るかを始める前に示します。", "Review": "移動の両端、入力の時間、静かな庭、最初の選択、練習バトルからの復帰を試します。プレイ中の場所を文で覆いません。"}
-site: {"story": "den", "label": ["Virus Den", "ウイルスの庭"], "also": {"den-dive": ["The Den on a dive", "ダイブ中の庭"], "lab": ["Battle Lab", "バトルラボ"], "school": ["School Call", "スクールコール"]}}
+ja_rules: {"Usage": "何をするか選ぶ間もウイルスやバトルパネルを残します。庭では行動リストの隣にウイルスを置きます。", "Avoid": "動く対象に説明を重ねるとタイミングが分かりません。操作のそばに印を置き、遊ぶ場所を空けます。危険はどこから来るかを必ず見せ、プレイヤーをすり抜けさせません。拍は秒読みの音ではなく曲で伝えます。", "Accessibility": "移動の両端を静止画と消音した動きで見比べ、進めなくなると方向表示が変わるか確認します。", "Behaviour": "画面下に操作一覧を置かず、操作の場所に印を置き、移動判定と方向表示を一致させます。動いても対象と得点を隠さず、再挑戦の前に結果を見せます。ミニゲームにはそれぞれ専用の曲を流します。時間のかかるものには、どれだけ残るかを始める前に示します。残らない場所では開きません。", "Review": "移動の両端、入力の時間、静かな庭、最初の選択、練習バトルからの復帰を試します。プレイ中の場所を文で覆いません。"}
+site: {"story": "den", "label": ["Virus Den", "ウイルスの庭"], "also": {"lab": ["Battle Lab", "バトルラボ"], "school": ["School Call", "スクールコール"]}}
 ja: ["アーカイブ、ラボ、ウイルスの庭", "選んだものを、実際に使う場所で試せるようにします。", "アーカイブにはコードと詳細、バトルラボの敵配置には実際のパネル、練習には対戦リストと案内役を出します。ウイルスの庭ではウイルスと遊び場が中心です。"]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
 sources:
@@ -58,7 +58,7 @@ Never let a hazard appear out of nowhere, slide along the floor or pass through 
 
 Place a prompt at the action. The same movement check drives the direction mark and the input. Keep the target and score clear as an actor moves. Show the result before offering replay.
 
-Say how long something lasts before the player puts time into it. Grow’s strip reads KEPT ACROSS RUNS over the chips a virus still needs. On [the week’s dive](../online/weekly-net.md#telling-a-dive-from-a-run) it reads THIS DIVE ONLY, and the band says THIS DIVE beside the title in the dive’s own colour (`LOOK_WEEK`).
+Say how long something lasts before the player puts time into it. Grow’s strip reads KEPT ACROSS RUNS over the chips a virus still needs. Where the time would be lost, close the activity: [the week’s dive](../online/weekly-net.md#telling-a-dive-from-a-run) has no Virus Den.
 
 Give every small game [a song of its own](../game/netcafe.md#music-and-wipes) and wipe it in and out of the room. Let the winner cheer through the Fanfare. After a loss keep it short and let A move on.
 

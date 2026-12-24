@@ -103,6 +103,11 @@ Lan's friends come along.
   Dive saved. When it's over, RECORDS points you back to your own run, which
   waited the whole time. SAVES shows an unfinished dive, too. Thanks to
   OuidStax for asking where the garden went.
+- **Everyone starts a weekly dive alike.** Your Virus Den and your partners
+  stay home now. A raised partner gave you a head start on the Board, and a
+  virus you raised down there was gone with the dive. The Virus Battler lends
+  you a card of his own for his battles, with Mettaur and Gunner on it. A dive
+  you have already begun keeps its partner until it ends.
 - **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
   pages for guardians, rival Navis, side trips, the Virus Den and Lan's
   friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay

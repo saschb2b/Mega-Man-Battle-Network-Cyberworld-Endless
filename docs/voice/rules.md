@@ -430,7 +430,7 @@ any that creep back (`words` in `tests/lint/smells.txt`).
 | The Net Dealer, ProtoMan's terms, a rumor, the invisible path's hint, a ScrtData, a Spin | `src/layer/layer_words.c` |
 | The NaviCust vendor: his greeting, his programs, his compression | `src/layer/vendor_words.c` |
 | Services' chats: Mr.Prog's heal, shops, a Server, flames of darkness, the duel, dark warps, the golden gate | `src/layer/service_words.c` |
-| A Virus Battler Mr.Prog: the BtlrCard and his rules (once a profile), his pair and stake, a round's result, the pot, TAKE THE POT or FIGHT ON, a series won and his prize | `src/layer/battler_words.c` |
+| A Virus Battler Mr.Prog: the BtlrCard and his rules (once a profile; on a weekly dive his own card lent, in short to a player who has one at home), his pair and stake, a round's result, the pot, TAKE THE POT or FIGHT ON, a series won and his prize | `src/layer/battler_words.c` |
 | Rewards' chats: Guardian Data and its draft, a Navi gate, a vault, an official gate, the gift | `src/layer/reward_words.c` |
 | Locks: security cubes, skull and number doors, the P-Code's teller, a Link Navi's obstacle | `src/layer/lock_words.c` |
 | Bystanders' small talk; the net's whispers | `src/layer/npc_lines.c`; `src/layer/rumor_lines.c` |

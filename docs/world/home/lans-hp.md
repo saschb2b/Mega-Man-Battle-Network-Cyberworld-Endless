@@ -51,6 +51,8 @@ panels square to three. From the boardwalk, walk straight through the
 blue ring to visit the den. Mettaur now waits to one side of the ring.
 Talking to it still takes MegaMan in. The two entrances share the same
 ring, shown against green on the landing and grass in the clearing.
+On a weekly dive both stay lookouts, since [the den stays
+home](../../game/virus-partner.md#closed-on-a-weekly-dive).
 The bridge, stairs and turns stay put whichever opens first. A flower
 opens along the walk for each act won this cycle. The planters beside
 the archive show the size of the pack the profile has earned, refreshed

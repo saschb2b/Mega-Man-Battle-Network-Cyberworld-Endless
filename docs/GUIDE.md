@@ -973,8 +973,8 @@ here. Take a side path when you have something to do at home.
 
 Your den is yours for good. The BtlrCard, every virus on it and all you
 raise them to stay with you from run to run, a deletion included, and
-your saved runs share them. The [week's DeepNet](#the-weeks-deepnet) is the exception:
-what you win or raise down there ends with the dive.
+your saved runs share them. The den and your partners stay home when you
+dive the [week's DeepNet](#the-weeks-deepnet).
 
 You can also pick a **Partner** in JACK-IN SETUP. The row is marked NEW
 after your first run with the card. Look for **VP**
@@ -1471,7 +1471,8 @@ The first Virus Battler you talk to gives you the **BtlrCard** with
 Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
-On a weekly dive it's yours for that dive.
+On a weekly dive the card is the Battler's, and what joins it is gone with
+the dive.
 Back on the layer, watch it warp from your card into the garden in the
 [Data Capsule](#the-data-capsule) as you walk. In Lan's HP, take the last turn on the right before the Net link.
 The blue ring beside Mettaur takes you to the **Virus Den**. You can
@@ -2119,10 +2120,11 @@ layer. Your first dive of a week hears the week's dates first, its
 cursor on No; after that the cursor starts on Yes.
 
 **A dive is a net of its own, not a new run.** Your own run waits where
-the gate saved it, and everything you find on a dive stays on it: chips,
-zenny, songs and viruses. Your settings and the viruses in your den come
-along. You can tell where you are by the names: the first layer's card
-says **Weekly Dive**, the map's corner says **Deep Net 4** where your own
+the gate saved it, and everything you find on a dive stays on it:
+chips, zenny, songs and viruses. Your settings come along. Your Virus
+Den stays home and so do your partners, so everyone starts alike. You
+can tell where you are by the names: the first layer's card says
+**Weekly Dive**, the map's corner says **Deep Net 4** where your own
 run says Layer 4, and saves say **Dive saved**.
 
 You dive it together with everyone on the server who dives it at the

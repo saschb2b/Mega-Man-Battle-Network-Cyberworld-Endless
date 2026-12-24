@@ -20,7 +20,9 @@ void arena_sync_arrived(ArenaSync *s, int32_t lag) {
 	if (s->n < ARENA_SYNC_WINDOW) ++s->n;
 }
 
-unsigned arena_sync_target(const ArenaSync *s) { return (unsigned)ceil(s->rtt_ms / TICK_MS) + 1; }
+/* the lag the game holds itself at: ticks of its least round trip, and one
+ * for the tick a key waits to be taken */
+static unsigned target(const ArenaSync *s) { return (unsigned)ceil(s->rtt_ms / TICK_MS) + 1; }
 
 bool arena_sync_lag(const ArenaSync *s, int *lag) {
 	if (s->n < ARENA_SYNC_JUDGED) return false;
@@ -37,7 +39,7 @@ bool arena_sync_lag(const ArenaSync *s, int *lag) {
 /* (the ticks back his note does not know yet: the second it is of, and
  * the trip of my keys to him and of his note to me) */
 static unsigned unknown(const ArenaSync *s) {
-	unsigned back = ARENA_SYNC_WINDOW + 2 * arena_sync_target(s), n = 0;
+	unsigned back = ARENA_SYNC_WINDOW + 2 * target(s), n = 0;
 	if (back >= ARENA_SYNC_RECENT) back = ARENA_SYNC_RECENT - 1;
 	for (unsigned i = 0; i < back; ++i) n += s->later[(s->now - i) % ARENA_SYNC_RECENT];
 	return n;
@@ -55,7 +57,7 @@ void arena_sync_peer(ArenaSync *s, int lag) {
 bool arena_sync_lead(const ArenaSync *s, int *lead) {
 	int lag;
 	if (!s->rtt_ms || !arena_sync_lag(s, &lag)) return false;
-	*lead = s->peer_known ? lag - s->peer_lag : lag - (int)arena_sync_target(s) + ARENA_SYNC_EVEN - 1;
+	*lead = s->peer_known ? lag - s->peer_lag : lag - (int)target(s) + ARENA_SYNC_EVEN - 1;
 	return true;
 }
 
