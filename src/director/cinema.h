@@ -35,8 +35,9 @@ int cinema_input_mode(void);
 /* The keys MegaMan walks by this frame, in CINEMA_WALK. */
 void cinema_walk(uint32_t keys);
 void cinema_letterbox(bool on);
-/* ... on, or still on their way out */
-bool cinema_bars(void);
+/* ... on, or still on their way out, or MegaMan held still without them for
+ * something to be seen: no news of the PET's comes into it */
+bool cinema_staged(void);
 void cinema_shake(int frames, int amplitude);
 /* An arrow pointing the way on for `frames` (screen direction 0 right,
  * then clockwise in eighths). */

@@ -47,13 +47,14 @@ enum CampOp {
 	CB_TWITCH,  /* frames: ... it's one more, and then it is not */
 	CB_HALT,    /* 1: the count stands still, and says so; 0 */
 	CB_GROWS,   /* the spot on the display is bigger than it was a moment ago */
-	CB_DEEP,    /* layer, frames: what comes up is on its way there (WALL_RISES) */
+	CB_DEEP,    /* layer, frames: what comes up is on its way there (WALL_RISES); CAMP_JUMP: where it stood and waited */
 	CB_ALARM,   /* 0-256, at once: the red in the room's light, else reached slowly */
 	CB_CUT,     /* 0-256, frames: how much of the lab's power is gone */
 	CB_CITY,    /* 0-256, frames: ... and of the city's behind the window */
+	CB_LAMP,    /* 1, frames: the lamp in Dr. Hikari's corner goes on; 0; CAMP_NOW: as he has it at that hour, on after dark */
 	CB_PAGE,    /* the terminal's page (enum CampPage), from its start */
-	CB_ROWS,    /* PAGE_SAME's rows there, the last of them now; PAGE_TYPED's sentences, and one more as the light goes */
-	CB_GONE,    /* held until it is off that page */
+	CB_ROWS,    /* PAGE_SAME's rows there, the last of them now; PAGE_TYPED's sentences, and what comes after them (enum CampTyped) */
+	CB_GONE,    /* held until it is off that page, or back in its frame */
 	CB_HOUR,    /* line: the hour in the corner */
 	CB_CARD,    /* line, frames: a line alone on the black, where the scene is looked back on; 1 in any */
 	CB_SHAKE,   /* frames, pixels: the ground, less and less (the chat box holds still) */
@@ -102,7 +103,11 @@ enum CampWall {
 	WALL_STARTED,  /* who started the backup, a letter at a time: the one with no name to it */
 	WALL_RISES,    /* ... on its way up, its layer beside it (CB_DEEP) */
 	WALL_ALBUM,    /* every area of MegaMan's log a page (camp_album.c) */
+	WALL_DOOR,     /* it's at the top, and all of them hang on it (camp_door.c) */
+	WALL_LETS_GO,  /* ... it lets go of them, one after the other, and goes down with the last */
+	WALL_ALONE,    /* ... and up it comes with nothing on it, and out of the glass */
 };
+enum { CAMP_LETS_GO = 460 };   /* WALL_LETS_GO's frames until the glass is empty */
 enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
 #define CAMP_UNKNOWN_FROM 210   /* WALL_NOBODY's frames until its first letter */
 #define CAMP_HOUR_FRAMES 200   /* the corner's line */
@@ -124,6 +129,9 @@ enum CampPage {
 	PAGE_PAIR,     /* he and his Navi */
 	PAGE_TYPED,    /* a new helper with no name yet, a small light in its frame, and what he tells it a sentence at a time */
 };
+/* PAGE_TYPED past the last of those: it has gone without the end of it, the
+ * page as it left it, he writes that end, and it is back */
+enum CampTyped { TYPED_GOES = 4, TYPED_LEFT, TYPED_REST, TYPED_BACK };
 #define CAMP_FILE_FROM   16   /* PAGE_FILES' first row, and the frames to the next */
 #define CAMP_FILE_FRAMES 22
 enum { CAMP_ROWS = 4 };         /* PAGE_SAME's */
@@ -190,6 +198,7 @@ typedef struct {
 	CampRamp deep;            /* the layer it has come up to, in 16ths */
 	int alarm, alarm_to;
 	CampRamp cut, city;       /* the power gone, the lab's and the city's: 0 none of it to 256 */
+	CampRamp lamp;            /* his lamp's light: 0 out to 256 */
 	int shake, shake_len, shake_by;   /* the ground shaking: the frames left of them all, and how far at first */
 	int light;                /* the hour its light is of (home_hour) */
 	int page, page_t;
@@ -299,6 +308,10 @@ enum { CAMP_BESIDE_X = 4, CAMP_BESIDE_Y = 22, CAMP_BESIDE_FACE = 5 };
 void camp_paint(uint32_t *to);
 int camp_count_shown(void);
 void camp_paint_field(int w, int h);
+/* The small light on the wall's glass, `lit` to 256; and the grey spot, on
+ * that or as large as the picture */
+void camp_paint_small(int x, int y, int lit);
+void camp_paint_spot(uint32_t *to, bool large);
 /* 0 to 256 and back every 128 frames, slow at both ends */
 int camp_breath(int t);
 
@@ -330,6 +343,16 @@ bool camp_album_make(void);
 void camp_album_drop(void);
 void camp_album_paint(uint32_t *to, bool large);
 bool camp_album_lands(void);
+/* One of those pages, RGBA8888, CAMP_PAGE_W by _H or on the wall's glass
+ * CAMP_SLIP_W by _H; NULL while it is not made. The second is Central Area.
+ * And all of them on the light at the lab's door (camp_door.c): WALL_DOOR
+ * and WALL_LETS_GO painted, the pages it still holds, and whether it lets
+ * go of one now. */
+enum { CAMP_PAGES = 19, CAMP_PAGE_CENTRAL = 1, CAMP_PAGE_W = 44, CAMP_PAGE_H = 36, CAMP_SLIP_W = 18, CAMP_SLIP_H = 9 };
+const uint32_t *camp_album_page(int page, bool large);
+void camp_door_paint(uint32_t *to, bool large);
+int camp_door_holds(void);
+bool camp_door_lets_go(void);
 /* Whether a letter comes on it at this frame: PAGE_TYPED's (camp_terminal.c),
  * WALL_STARTED's (camp_paint.c). The layer WALL_RISES reads, and whether it
  * is another than a frame ago. And whether the light on PAGE_TYPED nods or

@@ -281,6 +281,9 @@ static void card_top(char *act, size_t n, int biome) {
 	else snprintf(act, n, "Act %d", act_no);
 }
 
+/* Who fell to MegaMan on this layer, for the cards: `navi`, or nobody did (boss_caller.c) */
+static const char *fallen(const char *navi) { return caller_ahead() ? "Nobody" : navi; }
+
 /* The card's last line into `ahead`, empty for none; true where nothing yet
  * says who waits (the moving signal) */
 static bool card_ahead(char *ahead, size_t n, int biome) {
@@ -303,7 +306,7 @@ static bool card_ahead(char *ahead, size_t n, int biome) {
 	/* (a CONTINUE by a guardian already deleted: it said he waited) */
 	if (D.objs.guardian.navi && boss_beaten()) {
 		signal = false;
-		snprintf(ahead, n, "%s deleted", guardian(D.objs.guardian.navi)->name);
+		snprintf(ahead, n, "%s deleted", fallen(guardian(D.objs.guardian.navi)->name));
 	}
 	/* (a trip back: what it has cost, docs/world/home/) */
 	if (run.side_kind == LAYER_BACK) snprintf(ahead, n, "The Net's clock: %d", run.clock);
@@ -339,7 +342,7 @@ void area_card(void) {
 void clear_card(void) {
 	char who[48], stats[48];
 	int secs = D.act_frames / 60;
-	snprintf(who, sizeof who, "%s deleted", D.act_guardian ? D.act_guardian : "Guardian");
+	snprintf(who, sizeof who, "%s deleted", fallen(D.act_guardian ? D.act_guardian : "Guardian"));
 	snprintf(stats, sizeof stats, "Viruses %d   Time %d:%02d", run.viruses_deleted - D.act_viruses, secs / 60, secs % 60);
 	/* (an act continued from a checkpoint has no whole count) */
 	cinema_card(guardian_area_name(run.biome), "AREA CLEAR", who, D.act_resumed ? NULL : stats, rgba(248, 208, 88, 255), 220, false);

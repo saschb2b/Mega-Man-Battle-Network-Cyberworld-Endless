@@ -10,17 +10,13 @@
 #include "camp_words.h"
 #include "xpeople.h"
 
-/* Lan's room, his bed beside its window: the camera on it, on him at the
- * window, and at his PC */
-enum { BED_X = 2, BED_Y = 46, BY_WINDOW_X = 22, BY_WINDOW_Y = 22, BY_PC_X = -9, BY_PC_Y = 15 };
-
 /* MegaMan's Buster drawing one breath of its charge */
 #define A_CHARGE { CB_SOUND, BN6_SOUND_BUSTER_CHARGE }, { CB_WAIT, 38 }
 
 static const CampBeat opening[] = {
 	/* four in the morning: a city asleep, and someone still at his keys */
 	{ CB_ROOM, 3 },
-	{ CB_CAST, DAD, DESK_X, DESK_Y }, { CB_TURN, DAD, WALL },
+	AT_HIS_DESK,
 	{ CB_CAST, WOMAN, WITH_HIM_X, WITH_HIM_Y }, { CB_TURN, WOMAN, WALL },
 	{ CB_CAST, MAN, AT_IT_X, AT_IT_Y }, { CB_TURN, MAN, WALL },
 	{ CB_CAST, CLERK, GLOBE_X, GLOBE_Y }, { CB_TURN, CLERK, WALL },
@@ -314,23 +310,12 @@ static const CampBeat opening[] = {
 	{ CB_SAY, SAY_REACH_IT },
 	{ CB_WAIT, 30 },
 	/* (what gets him out of bed is that they need him: the sun with it) */
-	{ CB_SONG, SONG_HOME },
-	{ CB_DAWN, 256, 240 },
-	{ CB_WAIT, 24 },
-	{ CB_LAN, LAN_JUMPS },
-	{ CB_RING, PET_DARK },
-	{ CB_WAIT, LAN_JUMP + 4 },
-	{ CB_LAN, LAN_LISTENS },
+	HE_GETS_UP,
 	{ CB_WAIT, 50 },
-	{ CB_SAY, SAY_LEAVE_IT },
-	{ CB_WAIT, 20 },
-	{ CB_SAY, SAY_WHAT_STAYS },
-	{ CB_WAIT, 30 },
+	{ CB_SAY, SAY_LEAVE_IT }, { CB_WAIT, 20 },
+	{ CB_SAY, SAY_WHAT_STAYS }, { CB_WAIT, 30 },
 	{ CB_SAY, SAY_FROM_PC },
-	{ CB_LAN, LAN_HERE },
-	{ CB_PAN, CAMP_BESIDE_X, CAMP_BESIDE_Y, 50 },
-	{ CB_WAIT, 50 },
-	{ CB_END },
+	INTO_THE_DAY,
 };
 
 /* An act won: the second area goes out, and what it copies now shows */
@@ -537,10 +522,8 @@ static const CampBeat last_night[] = {
 	{ CB_WAIT, 90 },
 	{ CB_TURN, WOMAN, OUT },
 	{ CB_WAIT, 130 },
-	{ CB_SAY, SAY_NEVER_HOME },
-	{ CB_WAIT, 40 },
-	{ CB_DARK, 60 },
-	{ CB_END },
+	{ CB_SAY, SAY_NEVER_HOME }, { CB_WAIT, 40 },
+	{ CB_DARK, 60 }, { CB_END },
 };
 
 /* MegaMan's first deletion, from both ends of the line */
@@ -604,14 +587,10 @@ static const CampBeat fell[] = {
 	{ CB_COUNT, CAMP_JUMP, 30 },
 	{ CB_WAIT, 60 },
 	{ CB_TURN, WOMAN, OUT },
-	{ CB_SAY, SAY_MOVED },
-	{ CB_WAIT, 20 },
-	{ CB_TURN, DAD, WALL },
-	{ CB_WAIT, 30 },
-	{ CB_SAY, SAY_NOTHING },
-	{ CB_WAIT, 20 },
-	{ CB_DARK, 50 },
-	{ CB_END },
+	{ CB_SAY, SAY_MOVED }, { CB_WAIT, 20 },
+	{ CB_TURN, DAD, WALL }, { CB_WAIT, 30 },
+	{ CB_SAY, SAY_NOTHING }, { CB_WAIT, 20 },
+	{ CB_DARK, 50 }, { CB_END },
 };
 
 /* The short net won: it stops. Then the run's card, as any run's, and the
@@ -730,14 +709,10 @@ static const CampBeat ending[] = {
 	/* (the jack-in's rush is over as the name is on its way; the wind of it
 	 * is loudest as it stands there, and again as it goes past) */
 	{ CB_SHOT, SHOT_FALLS, 420 },
-	{ CB_SONG, SONG_RUSH },
-	{ CB_WAIT, 186 },
-	{ CB_SOUND, BN6_SOUND_GUST },
-	{ CB_WAIT, 64 },
-	{ CB_SOUND, BN6_SOUND_RUMBLE },
-	{ CB_WAIT, 104 },
-	{ CB_SOUND, BN6_SOUND_SWELL },
-	{ CB_WAIT, 24 },
+	{ CB_SONG, SONG_RUSH }, { CB_WAIT, 186 },
+	{ CB_SOUND, BN6_SOUND_GUST }, { CB_WAIT, 64 },
+	{ CB_SOUND, BN6_SOUND_RUMBLE }, { CB_WAIT, 104 },
+	{ CB_SOUND, BN6_SOUND_SWELL }, { CB_WAIT, 24 },
 	{ CB_SOUND, BN6_SOUND_REVEAL },
 	{ CB_SHOWN },
 	{ CB_END },

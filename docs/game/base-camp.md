@@ -136,6 +136,8 @@ after an act, after its end. Nothing of a dive waits for one.
 | **Where he waits** | MegaMan's first deletion in the endless net, before the run's summary | The backup, as on any night, and nobody has touched a key. "...Who started it?" Then the second signal, which stands on the layer he fell on. He's calling. "Get the backup ready." "...Which one's Lan's?" |
 | **He's home** | The first time home with [the other MegaMan](both-of-them.md) | Both signals at Lan's. A body for him, a name he has already, what he remembers, and Dad's question who's in there. "...Nobody. I looked." And on the wall, a long way down, UNKNOWN |
 | **Three more evenings** | Home, one a dive, once the other MegaMan has rung | [Unknown](unknown.md#a-step-a-dive) |
+| **Five in the morning** | The dive after them begins | Lan asleep, two of one name on the line, and Dad who says so at once. [What stands there](unknown.md#it-stands-there) |
+| **The door** | Home from [the last fight](unknown.md#the-last-fight) | The first night once more, and this time nobody cuts the line. [How he ends his sentence](unknown.md#the-door) |
 | **Before a friend's job** | Home, once a friend is trusted with it | [Below](#the-friends) |
 
 The hours are the [town's own](../world/home/time-of-day.md). The bay
@@ -204,7 +206,8 @@ Two things are only ever seen.
   picture goes dark a small yellow light comes in from the side and stops
   on the empty pad. It waits there a moment, then drops after him. It's
   drawn over the dark the next layer is made in, so it costs the dive no
-  time (`src/director/leave_light.c`).
+  time (`src/director/leave_light.c`). After [the door](unknown.md#the-door)
+  it's there first, and waits beside him.
 - **The spot on the wall.** It's grey, and it stands where the second
   area went out. It's there in every scene at the lab after that, a
   little bigger each time. One scene has the man in the white coat at it
@@ -344,7 +347,9 @@ whose stand is red out of Red Sun and blue out of Blue Moon. The city
 outside is ours. It's small and it's lived in, with sofas nobody has sat
 on for a while. In BN5 a machine stands before the short side of
 his desk, so there was nothing under it. Here that side is finished: its
-drawers go on to an end of their own, and his coffee stands on it. It's
+drawers go on to an end of their own, and his coffee stands on it. So does
+a lamp of our own drawing. From the evening on it's the light he sits in,
+and when the power goes it goes, too. It's
 built in `src/map/sci_lab.c`, its format in [the real world's maps](../rom/world.md).
 
 The crew are BN6's: a man in a white coat, a woman, and one of SciLab's

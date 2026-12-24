@@ -15,6 +15,7 @@
 #include "run.h"
 #include "script_kit.h"
 #include "shop.h"
+#include "story.h"
 
 /* The patch's end: under a vow, the Mr.Prog's word that it was the
  * layer's one; the patch marked given. */
@@ -76,9 +77,10 @@ HealSpot ta_heal_given(TextArchive *t, int amount) {
 
 int ta_heal(TextArchive *t, int variant, int told_flag, int full_flag, int amount, bool vow, HealSpot *spot) {
 	static const char full[] = "MegaMan's HP was fully restored!";
-	static const char *const hello[] = {
+	const char *const hello[] = {
 		"HELLO,MEGAMAN!\nLET ME PATCH YOU UP!",
-		"DR.HIKARI SENT ME!\nOUCH,YOU'RE HURT!",
+		/* (whoever sends them, once Lan has a name for it: docs/game/unknown-caller.md) */
+		story_noted(NOTE_NAMED) ? "UNKNOWN SENT ME!\nOUCH,YOU'RE HURT!" : "DR.HIKARI SENT ME!\nOUCH,YOU'RE HURT!",
 		/* (ready, not "GO!": the patch waits on his question, kai5) */
 		"RECOVERY PROGRAM,\nREADY TO GO!",
 	};

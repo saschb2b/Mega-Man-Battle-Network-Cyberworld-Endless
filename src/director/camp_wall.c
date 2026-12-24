@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "camp.h"
+#include "camp_places.h"
 #include "camp_words.h"
 #include "chat_box.h"
 #include "director.h"
@@ -74,6 +76,19 @@ static int window_lit(int u, int v) {
 	return camp.city.now >= 256 || order < camp.city.now ? 34 : 256;
 }
 
+/* This frame's light: what is left of each colour by the hour, in 256ths,
+ * and 256 times that what the display adds (or the one who forms), by how
+ * far off it a pixel is, and the beam, by the column it goes over: a row
+ * half a column on, so it leans as the room does. And how bright the lamp
+ * in his corner is, which has a switch of its own: the lights put out are
+ * none of its. */
+static struct { int by[3], from_it[GLOW_REACH + 1][3], beam[EMU_W + EMU_H / 2][3], lamp; bool nest; } lights;
+
+static int lamp_now(void) {
+	int off = camp.cut.now - LIGHTS_OUT;
+	return off <= 0 ? camp.lamp.now : camp.lamp.now * (256 - LIGHTS_OUT - off) / (256 - LIGHTS_OUT);
+}
+
 /* What gives light of its own, (u, v) from the glass's corner: the
  * console's lamps come and go, the stars flicker, his screen scrolls, and
  * the globe turns red with the alarm. All but the stars live on the power. */
@@ -84,6 +99,7 @@ static uint32_t own_light(uint32_t c, int kind, int u, int v) {
 	else if (kind == SCI_LAB_GLOBE) { k = 216 + camp_breath(camp.time) * 40 / 256; red = camp.alarm; }
 	else if (kind == SCI_LAB_TOWN) { k = window_lit(u, v); on = 256; }
 	else if (kind == SCI_LAB_TEXT) k = (v + camp.time / 9) % 5 < 3 ? 256 : 120;
+	else if (kind == SCI_LAB_BULB) { k = lights.lamp + (256 - lights.lamp) * lights.by[1] / 800; on = 256; }
 	k = k * on >> 8;
 	int r = (int)(c & 0xFF), g = (int)(c >> 8 & 0xFF), b = (int)(c >> 16 & 0xFF), low = r < g ? r : g;
 	int most = g > b ? g : b;
@@ -93,17 +109,12 @@ static uint32_t own_light(uint32_t c, int kind, int u, int v) {
 	return (uint32_t)(r * k >> 8) | (uint32_t)(g * k >> 8) << 8 | (uint32_t)(b * k >> 8) << 16;
 }
 
-/* This frame's light: what is left of each colour by the hour, in 256ths,
- * and 256 times that what the display adds (or the one who forms), by how
- * far off it a pixel is, and the beam, by the column it goes over: a row
- * half a column on, so it leans as the room does */
-static struct { int by[3], from_it[GLOW_REACH + 1][3], beam[EMU_W + EMU_H / 2][3]; bool nest; } lights;
-
 static void lights_now(void) {
 	static const int16_t none[3];
 	bool nest = lights.nest = camp.place != AT_LAB;
 	const int16_t *of = !nest ? hours[camp.light & 3] : camp.place == AT_NEST ? deep : none;
 	int reach = nest ? COPY_REACH : GLOW_REACH, on = 256 - camp.cut.now;
+	lights.lamp = nest ? 0 : lamp_now();
 	for (int i = 0; i < 3; ++i) {
 		lights.by[i] = nest ? of[i] : (of[i] + alarmed[i] * camp.alarm / 256) * (on + camp.cut.now * 2 / 5) / 256;
 		int glow = of == none ? 0 : nest ? glow_copy[i] * camp_glow() / 256 : (glow_calm[i] + (glow_alarm[i] - glow_calm[i]) * camp.alarm / 256) * on / 256;
@@ -117,11 +128,24 @@ static void lights_now(void) {
 	}
 }
 
+/* The lamp's light lies on the desk under it, (LAMP_U, LAMP_V) from the
+ * glass's corner, and is soon at its end: how much of it there is a pixel
+ * `a` along from there and `b` twice as far as it is up or down, to 256 */
+enum { LAMP_U = -77, LAMP_V = 37, LAMP_REACH = 56 };
+static const int16_t warm[3] = { 150, 104, 36 };
+static int lamp_on(int a, int b) {
+	int left = LAMP_REACH * LAMP_REACH - a * a - b * b, k = left * 256 / (LAMP_REACH * LAMP_REACH);
+	return left <= 0 ? 0 : (k * k / 256 * lights.lamp / 256) & -CAMP_LIT_STEP;
+}
+
 static void light_row(uint32_t *row, int y) {
+	int down = 2 * (y - camp.top - LAMP_V);
+	bool lamp = lights.lamp && abs(down) < LAMP_REACH;
 	for (int x = CAMP_LIT_W / 2; x < EMU_W; x += CAMP_LIT_W) {
-		int far = lights.nest ? off_copy(x, y) : off_screen(x, y);
+		int far = lights.nest ? off_copy(x, y) : off_screen(x, y), l = lamp ? lamp_on(x - camp.left - LAMP_U, down) : 0;
 		const int *a = lights.from_it[far < GLOW_REACH ? far & -CAMP_LIT_STEP : GLOW_REACH], *b = lights.beam[x + y / 2];
-		*row++ = camp_light_of(lights.by[0] + ((a[0] + b[0]) >> 8), lights.by[1] + ((a[1] + b[1]) >> 8), lights.by[2] + ((a[2] + b[2]) >> 8));
+		*row++ = camp_light_of(lights.by[0] + ((a[0] + b[0] + l * warm[0]) >> 8), lights.by[1] + ((a[1] + b[1] + l * warm[1]) >> 8),
+			lights.by[2] + ((a[2] + b[2] + l * warm[2]) >> 8));
 	}
 }
 
@@ -198,12 +222,18 @@ static void shot(uint32_t *px) {
 	else camp_aim_picture(px, camp.aimed + fired, fired);
 }
 
-static void picture(PictureInk *px, const PictureInk *v) {
+static void place(PictureInk *px, const PictureInk *v) {
 	if (camp.room) { camp_bed_picture(px, v); return; }
 	if (camp.close && camp.place == AT_LAB) { camp_screen_picture(px, v); return; }
 	lights_now();
 	camp_light(px, v, light_row, look);
 	if (camp.place == AT_LAB) lay_screen(px, v);
+}
+
+/* The place, and in the chat box whose face is not MegaMan's own */
+static void picture(PictureInk *px, const PictureInk *v) {
+	place(px, v);
+	if (!camp_playing()) return;
 	if (camp.voice == 'E') echo_face_ink(px, false, false);
 	if (camp.voice == 'V') echo_face_light(px, camp.time);
 }

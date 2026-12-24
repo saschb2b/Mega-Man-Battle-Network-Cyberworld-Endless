@@ -240,6 +240,7 @@ void director_echo_frame(void) {
 		return;
 	}
 	ambush_picture();
+	caller_picture();
 	if (D.warping || D.area_card || director_cover() != COVER_CHAT) return;
 	bool stolen = bass_voice(), copy = stolen || echo_copied_face();
 	if (!F.ready && !copy) return;
@@ -249,7 +250,10 @@ void director_echo_frame(void) {
 		if (severed()) strength = remaining();
 		echo_rift(emu_picture_pixels(), F.px, F.x, F.pulse, strength, transfer(), 96);
 	}
-	if (copy) echo_face_ink(emu_picture_inks(), stolen || echo_strange_face(), stolen);
+	if (!copy) return;
+	/* (whoever has been met has no other face any more) */
+	if (!stolen && !ambush_active() && echo_strange_face() && caller_face()) echo_face_light(emu_picture_inks(), (int)P.frame);
+	else echo_face_ink(emu_picture_inks(), stolen || echo_strange_face(), stolen);
 }
 
 /* Broken cyan and violet edges distinguish the projection from a real

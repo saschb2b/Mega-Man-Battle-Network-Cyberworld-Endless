@@ -12,6 +12,7 @@
 #include "emu.h"
 #include "group_arc.h"
 #include "run.h"
+#include "story.h"
 
 static int failures;
 #define CHECK(cond, ...) do { if (!(cond)) { ++failures; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -38,9 +39,16 @@ static void whose(const char *what, const char *s, bool voice) {
 	CHECK(voice || !strstr(s, "@V"), "%s: the voice speaks and he isn't home: \"%s\"", what, s);
 }
 
+/* What nobody asks any more once it has been at the lab's door */
+static void known(const char *what, const char *s) {
+	static const char *const asked[] = { "Who ARE you", "That's my voice", "That wasn't me", "still copying me", "Still not me", "Don't answer it", "Where's home", "The core's pulling" };
+	for (size_t i = 0; i < sizeof asked / sizeof *asked; ++i) CHECK(!strstr(s, asked[i]), "%s: they know by now: \"%s\"", what, s);
+}
+
 static void said(void (*talk)(const char *, const char *), const char *what, const char *s) {
 	talk(what, s);
 	whose(what, s, S.home);
+	if (story_told(CAMP_DOOR)) known(what, s);
 }
 
 /* ---- on a layer ---- */
@@ -77,7 +85,7 @@ static void at_the_loss(void (*talk)(const char *, const char *)) {
 	for (int last = 0; last < 2; ++last)
 		for (int borrowed = 0; borrowed < 2; ++borrowed) said(talk, "DarkMegaMan", ambush_words(last, borrowed ? host : NULL));
 	ambush_title(12);
-	CHECK(card && (strstr(card, "home") != NULL) == S.home, "his card says he's home where he is: \"%s\"", card ? card : "");
+	CHECK(card && (strstr(card, "home") != NULL) == (S.home && !story_told(CAMP_DOOR)), "his card says he's home where he is, and nobody wonders: \"%s\"", card ? card : "");
 }
 
 /* ---- home, and on the phone ---- */
@@ -137,9 +145,15 @@ int test_other(void (*talk)(const char *what, const char *s)) {
 	/* (every state he can be met in: not in the story yet, awaited, home) */
 	for (int k = 0; k < 64; ++k) {
 		S.home = k & 1; S.waits = !S.home && (k & 2); S.called = k & 4; S.turned = k & 8; S.heard = k & 16; S.saved = k & 32;
-		on_the_layer(talk);
-		at_the_loss(talk);
+		/* (and home: before they know whose the voice is, after that, and once it has a name) */
+		for (int later = 0; later < (S.home ? 3 : 1); ++later) {
+			story_dev_told = later ? 1 << CAMP_DOOR : 0;
+			story_dev_noted = later > 1 ? 1 << NOTE_NAMED : 0;
+			on_the_layer(talk);
+			at_the_loss(talk);
+		}
 	}
+	story_dev_told = story_dev_noted = 0;
 	at_home(talk);
 	for (int k = 0; k < 4; ++k) in_the_box(k & 1, k & 2);
 	run = was;

@@ -53,6 +53,8 @@ void echo_begin(void) {
 	echo_field_begin();
 	rescue_begin();
 	if (run.mode != RUN_ENDLESS || run.side_kind != LAYER_NORMAL || dive_battles() || profile_run_seeded()) return;
+	/* (whoever came up has this one to themselves: boss_caller.c) */
+	if (caller_here() || caller_ahead()) return;
 	E.here = true;
 	int pos = (run.depth - 1) % CYCLE_LAYERS;
 	if (D.echo.count > ECHO_STEPS || D.echo.signal > ECHO_GROUND) D.echo = (EchoNote){ 0 };

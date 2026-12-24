@@ -8,6 +8,7 @@
 
 #include "run.h"
 #include "save.h"
+#include "story.h"
 #include "town.h"
 
 /* Its people: at the statue, the shop, the school gate, the bus stop, the
@@ -172,6 +173,13 @@ static const char *someone_calls(void) {
 static const char scared_call[] = "@L Dad! Something down there does MegaMan's voice!|@D? ...And it has a program of mine.|@L You said you'd SAY so!|"
 	"@D~ I didn't want to scare you.|@L ...That's what scares me.";
 
+/* ... and it stands where they did not get to it, one act nearer */
+static const char *closer_call(void) {
+	static char words[120];
+	snprintf(words, sizeof words, "@D? Lan? It's come up to layer %d. It's waiting again.|@L Good! Less running!|@M ...I do the running,Lan.", story_stands_on());
+	return words;
+}
+
 /* Dad's call about the Endless Net on the first dive ever, where no base
  * camp told of it. A first dive is the short net, its Nest at the bottom
  * (docs/game/progression/structure.md); the endless net's words, a Net that
@@ -234,14 +242,16 @@ const char *town_intro(const char *arrival) {
 	 * playtester who had won) */
 	static const char *const nest_down = "@D You two brought the Nest down,Lan.|@D But something below it is still awake...|"
 		"@D The Net's changed again. Be careful!|@L Got it,Dad!";
+	static const char *const nest_new = "@D You two brought the Nest down,Lan.|@D+ It's made you a new one!|@L Alright! Let's go see it!";
 	static const char *const nest_seen = "@D Lan,you two reached the Nest before.|@D But it's all changed again. Be careful!|@L Got it,Dad!";
 	bool someone = town_call == TOWN_CALL_SOMEONE || town_call == TOWN_CALL_WAITS, called = town_call != TOWN_CALL_WAITS;
 	const char *words;
 	if (town_call == TOWN_CALL_DEEPER) words = deeper_call;
 	else if (town_call == TOWN_CALL_SCARED) words = scared_call;
+	else if (town_call == TOWN_CALL_CLOSER) words = closer_call();
 	else if (someone) words = someone_calls();
 	else if (!profile.seen_intro) words = first_call();
-	else if (profile.nest_clears > 0 && profile.runs % 2) words = profile.short_wins > 0 ? nest_down : nest_seen;
+	else if (profile.nest_clears > 0 && profile.runs % 2) words = profile.short_wins <= 0 ? nest_seen : story_told(CAMP_DOOR) ? nest_new : nest_down;
 	else words = last_dive(), called = false;
 	/* (December's first look out of the window, docs/game/seasons/december.md) */
 	const char *snow = run_season() == SEASON_DECEMBER ? "@L Whoa! MegaMan,it's snowing!|@M Hehe. Let's dive before you catch a cold,Lan!|" : "";

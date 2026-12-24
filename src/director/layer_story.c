@@ -11,6 +11,7 @@
 
 #include "bn6_expression.h"
 #include "bn6_fields.h"
+#include "boss.h"
 #include "call_words.h"
 #include "camp.h"
 #include "director_state.h"
@@ -29,9 +30,14 @@ static const char *has(int note, bool rings, const char *words) {
 }
 
 void layer_story_due(void) {
+	/* (where whoever came up stands, that alone, after what the Net has new) */
+	size_t k = strlen(D.beat);
+	if (caller_here()) snprintf(D.beat + k, sizeof D.beat - k, "%s%s", k ? "|" : "", caller_there_words(run.depth));
 	if (!other_voice() || run.side_kind != LAYER_NORMAL || layer_in_act(run.depth) != 2 || layer.dark || D.beat[0] || !echo_quiet()) return;
 	const char *words = NULL;
-	if (story_told(CAMP_TYPED) && !story_noted(NOTE_YOUR_DAD) && profile.story_dive != run.seed)
+	/* (what it was is told by then, and what it said before that is not said again) */
+	if (story_told(CAMP_DOOR)) words = !story_noted(NOTE_SITTER) || story_noted(NOTE_NAMED) ? NULL : has(NOTE_NAMED, false, call_name_words());
+	else if (story_told(CAMP_TYPED) && !story_noted(NOTE_YOUR_DAD) && profile.story_dive != run.seed)
 		words = has(NOTE_YOUR_DAD, true, call_your_dad_words(camp_story_voice(), guardian_known(SUPER_BASS)));
 	else if (story_noted(NOTE_SAID_SO) && story_told(CAMP_ENDING) && !story_noted(NOTE_DINNER))
 		words = has(NOTE_DINNER, true, call_dinner_words());

@@ -8,14 +8,18 @@
 #include "npc_lines.h"
 
 #include "run.h"
+#include "story.h"
 
 #define N(a) (int)(sizeof a / sizeof *a)
 
-/* the first two areas */
+/* the first two areas (and what one of them says once somebody has been at the
+ * lab's door: docs/game/unknown-caller.md) */
+enum { NO_WAY_UP = 2 };
+static const char somebody_up[] = "SOMEBODY found a way up!|My PET says UNKNOWN!";
 static const char *const early[] = {
 	"Hey! You jacked in at the statue too?|These paths weren't here yesterday!",
 	"It's all copied data down here. Even the viruses!|They still hurt,though... Ow.",
-	"The exit pads only go down...|Nobody's found a way back up yet!",
+	[NO_WAY_UP] = "The exit pads only go down...|Nobody's found a way back up yet!",
 	"Did you hear? Every area ends with a guardian!|Its exit pad stays shut until it's deleted!",
 	"Net Dealers sell on each area's first layers!|There's one by every guardian! Save up!",
 };
@@ -62,5 +66,6 @@ const char *npc_line(int depth, int i) {
 	/* in a rebuilt net every other bystander remembers */
 	if (run_season() == SEASON_DECEMBER && i % 3 == 1) return december[((i / 3) % N(december) + N(december)) % N(december)];
 	if (depth > CYCLE_LAYERS && i % 2 == 0) return again[((i / 2) % N(again) + N(again)) % N(again)];
-	return tiers[t].line[((i % n) + n) % n];
+	int k = (i % n + n) % n;
+	return !t && k == NO_WAY_UP && story_told(CAMP_DOOR) ? somebody_up : tiers[t].line[k];
 }

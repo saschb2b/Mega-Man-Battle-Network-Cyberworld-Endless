@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include "friend_words.h"
 #include "lab_battle.h"
+#include "story.h"
 
 const char *friend_patrol_letter(void) {
 	return "Lan,some Navis got\nlost deep in the\nEndless Net.\f"
@@ -51,6 +52,10 @@ const char *patrol_waits(void) {
 		return "@M GutsMan! Did you find those lost Navis?|Yep! Got 'em all back up safe!"
 		       "|@M Then who are you waiting for?|...You gonna make me say it?"
 		       "|@M ...|@M C'mon,partner.|Link up! I've got your back!";
+	/* (docs/game/unknown-caller.md, What stays different) */
+	if (story_told(CAMP_DOOR))
+		return "@M Did you find those lost Navis?|Yeah! Last guy beat me back to the top!|Some little light showed him the way!"
+		       "|@M You came all the way back here for me?|Race you to the top!!|@M But we're going DOWN!|...Then let's link up!";
 	return "@M Did you find those lost Navis?|Yeah! Last guy beat me back to the top!"
 	       "|@M You came all the way back here for me?|Don't get any ideas!"
 	       "|Race you to the top!!|@M But we're going DOWN!|...Then let's link up!";

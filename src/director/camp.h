@@ -49,13 +49,20 @@ bool camp_story_told(int scene);
  * first dive (an older profile looks back on that night), or an ending
  * quit halfway. False where none is due. */
 bool camp_story_start(void);
-/* What Dad's call as the run begins is about (town.h's TOWN_CALL_*), and
- * that it was said. */
+/* What Dad's call as the run begins is about (town.h's TOWN_CALL_*; asked
+ * once a run: where it is that somebody has come closer, they have from
+ * here on), and that it was said. And whether a run that begins with a
+ * scene in Lan's room has more to say there after it: a power brought for
+ * the first time. */
 int camp_story_call(void);
+bool camp_story_more_to_say(void);
 void camp_story_called(int call);
 /* Home, the run saved there and its words said: the scene of the visit,
  * once; true where one begins. */
 bool camp_story_home(void);
+/* Whoever came up has been met and has gone on ahead of them (boss_caller.c):
+ * they are at the lab's door next */
+bool camp_story_door(void);
 /* ... one was, at this visit; or a call from the lab was, which it has
  * no scene after */
 bool camp_story_visited(void);

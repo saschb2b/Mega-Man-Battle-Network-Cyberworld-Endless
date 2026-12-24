@@ -174,6 +174,25 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_WANTS_ME] = "@E ...It wants me. I'll go back. It'll stop.",
 	[SAY_NOT_ALONE] = "@D~ Nobody goes back down alone.",
 
+	/* (the two of them, while Lan is asleep) */
+	[SAY_IS_LAN_UP] = "@E MegaMan? Is Lan up yet?|" "@M Lan? Never. ...What's wrong?",
+	[SAY_LET_IT] = "@E If it wants me... let it.|" "@M No way. Who'd I share him with?",
+	/* (SAY_IT_STANDS says on which layer: camp_line. And Dad says so, as he promised) */
+	[SAY_THE_WORD] = "@C One word,Dr.Hikari. And the line's cut.|" "@D! Not yet!",
+	[SAY_ASK_IT] = "@L Then let's go ask it!|" "@M ...At FIVE in the morning!?|" "@L It's up,too!",
+
+	/* (SAY_CUT_IT and SAY_NO of that first night, the other way round) */
+	[SAY_AT_THE_DOOR] = "@S It's at the door!! With ALL of it!",
+	[SAY_LIKE_THAT_NIGHT] = "@F The lights,Doctor! Just like that night!",
+	[SAY_CUTTING_IT] = "@S I'm cutting the line!!",
+	[SAY_LEAVE_OPEN] = "@D! NO!!|" "@D~ ...Leave it open.",
+	[SAY_SORRY_LATE] = "@D~ ...Sorry I'm late.",
+	/* (as he said it himself, of MegaMan's first deletion: SAY_HOME_SAFE, SAY_GOOD) */
+	[SAY_I_HEAR_YOU] = "@V ...Can you hear me?|" "@D+ I hear you.|" "@D+ ...He's home. He's safe.",
+	[SAY_ITS_GOOD] = "@V ......Good.",
+	/* (SAY_LOOKED, word for word) */
+	[SAY_YOUR_LAMP] = "@F Doctor... Who left your lamp on?|" "@E ...Nobody. I looked.",
+
 	/* (who's lost, and what his team tried: the friend it takes is the one
 	 * he calls next, duty_words.c) */
 	[SAY_FOR_ROLL] = "@F He hung up again!|" "@S That's nine so far!|" "@D? ...We need someone who'll wait.",
@@ -197,6 +216,11 @@ const char *camp_line(int line) {
 	}
 	if (line == SAY_STANDS) return camp_story_told(CAMP_TWO_SIGNALS) ? "@F Doctor. The other one's stopped walking.|@S That's where MegaMan fell!"
 		: "@F Doctor! There's a second signal!|@S It's MegaMan,too!|@F ...It's right where he fell.";
+	if (line == SAY_IT_STANDS) {
+		snprintf(words, sizeof words, "@D? Something came up last night,Lan.|@D? It's on layer %d.|@L What's it doing?|@D? ...Standing there. Like it's waiting.",
+			story_stands_on());
+		return words;
+	}
 	if (line == SAY_YESTERDAY && !profile.runs) return "@F You said that this morning.";
 	/* (a backup nobody has needed yet: MegaMan's first deletion ends the first run there is) */
 	if (line == SAY_BACKUP && !profile.runs) return "@D? Is MegaMan's backup ready?|@S Ready! ...We've never tried it.";
@@ -216,6 +240,7 @@ static const char *const read[CAMP_READS] = {
 	[READ_SIX] = "6:00 A.M.", [READ_NAME] = "MEGAMAN", [READ_ENDING] = ".EXE", [READ_SIGNAL] = "MEGAMAN.EXE", [READ_LOST] = "NO SIGNAL",
 	[READ_NEW] = "NEW HELPER", [READ_NAME_OF] = "NAME", [READ_TELL] = "TELL IT WHAT TO DO", [READ_LISTENS] = "LISTENING", [READ_THINKS] = "THINKING", [READ_STARTS] = "STARTED",
 	[READ_WATCH] = "Please watch over MegaMan.|", [READ_BRING] = "If he's lost,bring him home.|", [READ_THIRD] = "When he's home,",
+	[READ_REST] = "come home.", [READ_DONE] = "DONE", [READ_FIVE] = "5:00 A.M.",
 	[READ_STARTED] = "BACKUP", [READ_BY] = "STARTED BY",
 	[READ_NO_END] = "--", [READ_UNKNOWN] = "UNKNOWN", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab",
 };

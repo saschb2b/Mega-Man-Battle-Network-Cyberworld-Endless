@@ -37,6 +37,12 @@ void boss_title(int navi, int version, int round) {
 	cinema_title(top, name, gd->epithet, rgba(gd->r, gd->g, gd->b, 255), frames, round < 0);
 }
 
+void boss_title_unknown(void) {
+	char top[24];
+	snprintf(top, sizeof top, "Layer %d", run.depth);
+	cinema_title(top, "UNKNOWN", "Who's in there?", rgba(255, 222, 112, 255), 154, true);
+}
+
 void boss_bracket_open(const RunBracket *b, int won, bool out) {
 	XbrEntrant e[BN4_ENTRANTS];
 	bracket_entrants(b, won, out, e);

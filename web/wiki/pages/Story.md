@@ -2,7 +2,7 @@
 title: Story
 summary: The story of Cyberworld Endless is told in short scenes before, between and after dives. Most play at SciLab, where Dr. Hikari and his night crew watch the copied Net.
 categories: Gameplay, Home
-sources: docs/GUIDE.md, docs/game/base-camp.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/layer_story.c, src/map/sci_lab.c
+sources: docs/GUIDE.md, docs/game/base-camp.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
 redirects: Opening, Dr._Hikari
 image: shots/story-lab.png
 caption: SciLab at 4:12 in the morning
@@ -27,8 +27,9 @@ The **story** of Cyberworld Endless is told in short scenes before, between and 
 | Four more | The [[Endless_Net|endless net]]: after an act, from layer 10 on, MegaMan's first deletion there, and a way home after that |
 | One more | Home with nothing else to tell, once a short net is won |
 | Three after that | Home, one a run at most, once the first call from the lab has come |
-| Calls | [[Lan's_HP]]: one on the way back to the Net, once you've been to the first layer. Then one a run after the last of the four, seven more |
-| Calls on a layer | Two, as MegaMan lands on an act's last layer |
+| Two more | Before the run after the last of those three, and home from the guardian that run is about |
+| Calls | [[Lan's_HP]]: one on the way back to the Net, once you've been to the first layer. Then one a run after the last of the four, seven more. And one after the lab's last scene |
+| Calls on a layer | Three, as MegaMan lands on an act's last layer |
 | A friend's job | Home, before one of [[Lan's_friends|Lan's friends]] is asked for the first time |
 
 A scene at home plays once MegaMan has said his words in [[Lan's_HP]], one a visit at most. The short net's end has the run's results in the middle of it, and what it opens is the endless net.
@@ -38,6 +39,8 @@ A scene at home plays once MegaMan has said his words in [[Lan's_HP]], one a vis
 The scenes at home, the calls and those after a deletion play once a profile. The short net's end plays every time a short net is won, from the second time on as a look back.
 
 A profile that was playing before the game had a story sees the opening once, as a look back, before its next new run. One that has been past the endless net's first Nest gets the scenes at home in a short net, until it has seen how that ends.
+
+One guardian belongs to the story. If you lose to him or don't get that far, he waits an act earlier in your next run, until that's the first act.
 
 Quit in the middle of a scene and it starts over next time. A dive of the week's [[DeepNet]] and a run on a typed [[Seeds|seed]] have no scenes.
 

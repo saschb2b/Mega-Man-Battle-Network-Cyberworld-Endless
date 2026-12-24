@@ -29,6 +29,7 @@ enum SciLabLight {
 	SCI_LAB_STAR,
 	SCI_LAB_TOWN,    /* a window of the city's, someone up behind it */
 	SCI_LAB_TEXT,    /* what his screen says */
+	SCI_LAB_BULB,    /* his lamp's, on or not */
 };
 int sci_lab_light(uint16_t colour);
 

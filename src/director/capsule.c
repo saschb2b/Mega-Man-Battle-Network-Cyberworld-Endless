@@ -93,7 +93,7 @@ void capsule_song(void) { cap.told = true; }
 /* The song's note stays through a conversation at the picture's foot, and beside L's counts */
 static bool song_sounds(void) {
 	int cover = director_cover();
-	return run_music_plays() && (cover == COVER_NONE || cover == COVER_CHAT) && !D.arrival_hold && !cinema_bars();
+	return run_music_plays() && (cover == COVER_NONE || cover == COVER_CHAT) && !D.arrival_hold && !cinema_staged();
 }
 
 /* Bass's call has the picture's top right: a line goes beside it, an alert after it */
@@ -266,7 +266,7 @@ static void count(void) {
 }
 
 void capsule_frame(bool field) {
-	cap.field = field && director_cover() == COVER_NONE && !D.arrival_hold && !cinema_bars();
+	cap.field = field && director_cover() == COVER_NONE && !D.arrival_hold && !cinema_staged();
 	cap.quiet = cap.field && !seen.counts_a;
 	stale_out();
 	emblem_news_frame(cap.quiet);
