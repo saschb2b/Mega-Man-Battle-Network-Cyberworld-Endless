@@ -1,5 +1,9 @@
 # The blueprint: one series of trailers
 
+For a release that is a list of features, or whose news has to be
+understood to be wanted. A release with a name gets the cinematic kind,
+the default since 24 December 2026 (`cinematic.md`; `SKILL.md`, Two kinds).
+
 The owner (15 November 2026): "We need to find a good consens to have
 stable trailers. like a blueprint. So that not every trailer looks
 completetly different. Yet has as much freedom to showcase its changes to
@@ -53,6 +57,24 @@ A release with one headline takes two long segments, not four thin ones.
 
 Order the segments by what a player would tell a friend, but put the one
 with the best pictures last: the climax's bars are the band's fullest.
+
+The skeleton is older than the series. On 26 October 2026 the owner asked
+for "structure, and professional polish, while still making each trailer
+unique and interesting to consume" and gave two update trailers to study
+frame by frame, Cyberpunk 2077's Edgerunners II overview and The Blood of
+Dawnwalker's Update 1.1. Both run on it: the moment, the name, a chapter
+for each headline, one grid for the rest ("1100+ other fixes and
+improvements"), the logo, a card that can be read. The labels keep one
+grammar through all of it:
+
+- **Never two words change at once.** A caption stays at least 1.5
+  seconds (about three words a second), its change on a beat.
+- **A caption is concrete, and counted where it can be** ("5 BATTLERS, 33
+  ROUNDS").
+- **One type family and one place for each kind of word.** Nothing moves
+  between shots but the words themselves.
+- **Inside the safe area** (5% of each edge), at 1280x720: captions at
+  least 28 px tall, labels 18 px.
 
 ## The frame
 
@@ -226,7 +248,9 @@ laid on the slots by `arrangement(FORM, TUNE)`.
 
 ## Leaving the blueprint
 
-Only on the owner's word, for one trailer, said in its lessons entry: a
-release whose news cannot be shown in this frame at all. A new device
-that works (a readout, a cut, a field) goes into `pet.py` as an option
-for the next cut, so the series grows instead of forking.
+A release with a name leaves it for the cinematic kind (`cinematic.md`). A
+release that stays on it keeps all of it: a slot is left out or a frame
+changed only on the owner's word, for one trailer, said in its lessons
+entry. A new device that works (a readout, a cut, a field) goes into
+`pet.py` as an option for the next cut, so the series grows instead of
+forking.

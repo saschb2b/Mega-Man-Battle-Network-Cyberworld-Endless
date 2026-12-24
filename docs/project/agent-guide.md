@@ -408,15 +408,18 @@ back to him. His design calls on each feature are in its concept (an
 A release whose news changes how the game looks or plays (a minor
 version, 0.N.0, as a rule) gets a trailer of its own (the trailer skill,
 `.claude/skills/trailer/`), which replaces the last one everywhere: the project's face changes with the game rather than
-piling up. From 0.22.0 the trailers are one series, made on a blueprint
-(the skill's `blueprint.md`): the slots, the frame, the band and the
-narrator (Dad, in BN6's own chat box, his hello and his thanks) are the
-series' and fixed in `tools/trailers/house.py` and `house_music.py`;
-the name, the accent, the motif, the tune, the segments and their shots
-are the release's, never the last one's again. A cut is `tools/trailers/vX_Y_Z.py` (its footage, from
-scripted runs, and the release's half of the look) with `vX_Y_Z_music.py` (an
-original tune on the house band, in the manner of a Battle Network song, written from its
-habits, never its notes) and `CURRENT` in `tools/trailers/__init__.py`.
+piling up. There are two kinds. A release with a name gets a cinematic one,
+the default since 24 December 2026 (the skill's `cinematic.md`): one title,
+the story and its people without a spoiler, the rest in a breath, few words
+and one hit. A release that is a list of features gets one on the blueprint
+(`blueprint.md`), the series of 0.22.0 to 0.29.0: its slots, frame, band and
+narrator are fixed in `tools/trailers/house.py`, `pet.py` and
+`house_music.py`, the rest is the release's. Either way nothing of the last
+one is used again. A cut is `tools/trailers/vX_Y_Z.py` (its footage, from
+scripted runs) with `vX_Y_Z_music.py` (an original piece in the manner of a
+Battle Network song, written from its habits, never its notes) and
+`CURRENT` in `tools/trailers/__init__.py`. It stands in `PREVIEWS` until the
+owner has seen it.
 `python3 tools/trailer.py` writes `docs/clips/trailer.*`, which the
 project page's hero, every page's preview picture, the README, the
 AltStore source and the 3DS banner's sound (the piece's `BANNER`) follow

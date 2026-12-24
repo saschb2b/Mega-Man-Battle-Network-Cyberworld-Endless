@@ -16,7 +16,8 @@ VERSION is a trailer's (tools/trailers/), the current one by default;
 --source GAME SONG [--offset TICKS] reads the song the piece is in the
 manner of from the ROM (song_habits.py's reader) and sets each part's
 motion beside its own: how many notes a bar, how many different pitches,
-how often a note repeats, steps or leaps (music_rules.md, Discipline). AUDIO
+how often a note repeats, steps or leaps (music_rules.md, Discipline), and
+fails a piece that has a run of the song's own notes. AUDIO
 is any recording ffmpeg reads (the owner's, kept in .build/ and never
 committed); it is decoded to 8 kHz mono in the build's ffmpeg image. The
 wave, the roll and the decoded reference go to .build/trailer-VERSION/.
@@ -132,14 +133,16 @@ def clashes(piece):
 MOTION = ('same', 'step', 'skip', 'leap', 'big leap')
 
 
-def motion(notes):
+def motion(notes, lines=None):
     """A part's motion from its (tick, key) onsets: notes and different
     pitches a bar (means over the bars it plays in) and its intervals'
     shares, %: the same note, a step (1-2 semitones), a skip (3-4), a leap
-    (5-7), a big leap (more)."""
+    (5-7), a big leap (more). `lines` are the part's voices where several
+    instruments share it (an orchestra's), each heard by itself."""
     notes = sorted(notes)
-    ks = [k for _, k in notes]
-    ivs = [b - a for a, b in zip(ks, ks[1:])]
+    if lines:
+        notes = sorted(max(lines, key=len))
+    ivs = [b - a for line in (lines or [notes]) for (_, a), (_, b) in zip(sorted(line), sorted(line)[1:])]
     size = {m: 0 for m in MOTION}
     for i in ivs:
         a = abs(i)
@@ -177,6 +180,23 @@ def piece_parts(piece):
     if sampled:
         parts['sampled lead'] = sampled
     return parts
+
+
+def voices(piece):
+    """An orchestra piece's parts (trailer_orchestra.py), an instrument a
+    voice: of what it strikes together the top note, a bass's lowest."""
+    if not getattr(piece, 'ORCHESTRA', None):
+        return {}
+    s, out = piece.arrangement(), {}
+    for role, insts in getattr(piece, 'SAMPLED_PARTS', {}).items():
+        for inst in insts:
+            line = {}
+            for t, n, i, k, *_ in s.ds:
+                if i == inst:
+                    line[t] = (min if role == 'bass' else max)(k, line.get(t, k))
+            if len(line) > 3:
+                out.setdefault(role, []).append(sorted(line.items()))
+    return out
 
 
 def source_parts(game, song_id, offset):
@@ -221,7 +241,8 @@ def discipline(piece, source=None):
     is flagged. The owner's word on a first sketch for 0.15.0, its bass
     walking to a new note on every place and every part moving at once:
     "all over the place" (music_rules.md, Discipline)."""
-    mine = {role: motion(notes) for role, notes in piece_parts(piece).items()}
+    band = voices(piece)
+    mine = {role: motion(notes, band.get(role)) for role, notes in piece_parts(piece).items()}
     theirs = {role: motion(notes) for role, notes in source_parts(*source).items()} if source else {}
     print('parts\' motion (notes a bar, different pitches a bar; intervals %: ' + ', '.join(MOTION) + ')'
           + (', the source\'s under each' if theirs else ''))
@@ -234,14 +255,54 @@ def discipline(piece, source=None):
         print(f'  {"(source)":12s} {o["notes"]:5.1f} {o["pitches"]:4.1f}  ' + ' '.join(f'{o[k]:3.0f}' for k in MOTION))
         if m['pitches'] > 1.5 * o['pitches'] + 0.5:
             flags.append(f'{role}: {m["pitches"]:.1f} different pitches a bar against {o["pitches"]:.1f}')
-        if m['leap'] + m['big leap'] > o['leap'] + o['big leap'] + 15:
+        if m['leap'] + m['big leap'] > o['leap'] + o['big leap'] + 15 and (m['notes'] > o['notes'] / 2 or not band):
             flags.append(f'{role}: leaps {m["leap"] + m["big leap"]:.0f}% against {o["leap"] + o["big leap"]:.0f}%')
-        if m['same'] < o['same'] - 15:
+        if m['same'] < o['same'] - 15 and m['notes'] > o['notes'] / 2:       # (a note held for a bar repeats nothing)
             flags.append(f'{role}: repeats {m["same"]:.0f}% against {o["same"]:.0f}%')
     if theirs:
         print('busier than the source: ' + ('; '.join(flags) if flags else 'none'))
     else:
         print('(no --source: nothing to hold the parts against)')
+
+
+def runs(notes):
+    """A part's tune, its lowest of several notes at once left out, as (interval, whether the note before it is long) pairs."""
+    top = {}
+    for t, k in notes:
+        top[t] = max(k, top.get(t, 0))
+    ks = [k for _, k in sorted(top.items())]
+    return [b - a for a, b in zip(ks, ks[1:])]
+
+
+def borrowed(piece, source):
+    """The longest run of intervals a part of the piece shares with one of
+    the song it is in the manner of (its habits, never its notes: gate 2,
+    SKILL.md), runs that only repeat a note or swing between two left out.
+    Seven notes in a row with three different steps in them are a tune:
+    that fails."""
+    worst, fails = 0, []
+    theirs = {role: runs(n) for role, n in source_parts(*source).items()}
+    band = voices(piece)
+    parts = [(role, line) for role, lines in band.items() for line in lines] if band else list(piece_parts(piece).items())
+    for role, notes in parts:
+        mine = runs(notes)
+        for other, song in theirs.items():
+            at = collections.defaultdict(list)
+            for i in range(len(song) - 2):
+                at[tuple(song[i:i + 3])].append(i)
+            for i in range(len(mine) - 2):
+                for j in at[tuple(mine[i:i + 3])]:
+                    n = 3
+                    while i + n < len(mine) and j + n < len(song) and mine[i + n] == song[j + n]:
+                        n += 1
+                    run = mine[i:i + n]
+                    if len({abs(v) for v in run if v}) < 3:
+                        continue
+                    worst = max(worst, n)
+                    if n >= 6:
+                        fails.append(f'{role} from its note {i} has {n + 1} notes of the source\'s {other}: {run}')
+    print(f'the longest run shared with the source: {worst + 1 if worst else 0} notes' + (' FAIL: ' + '; '.join(fails[:3]) if fails else ', no tune of its'))
+    return fails
 
 
 SAMPLED_SHARE = 0.8   # (of a role's notes, at least, on the soundfont's instruments)
@@ -375,7 +436,7 @@ def main():
         print(f'reference highs above 3 kHz: {highs(y[44100 * 10:44100 * 26] or y, 44100):.1f}%')
     clashes(piece)
     discipline(piece, source)
-    fails = soundfont(piece)
+    fails = soundfont(piece) + (borrowed(piece, source) if source else [])
     roll(piece.arrangement(), piece.BARS, os.path.join(work, 'roll.png'))
     print('wrote', os.path.relpath(path, ROOT), 'and', os.path.relpath(os.path.join(work, 'roll.png'), ROOT))
     if fails:
